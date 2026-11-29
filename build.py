@@ -778,7 +778,7 @@ def site(analytics=True):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import site_versions
     site_versions.build(out)
-    # (the wiki's articles from their sources, web/wiki/pages: docs/project/wiki.md)
+    # (the wiki's articles from their sources, web/wiki/pages; in the sitemap once none is planned: docs/project/wiki.md)
     import site_wiki
     wiki_pages = site_wiki.build(out)
     if analytics:
