@@ -575,9 +575,15 @@ static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t 
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
+	/* (the ROUTE panel, docs/game/ways-on.md: the run's own way, its first
+	 * row; in Lan's HP the special route's where it is sought) */
+	if (director_fork_shown()) {
+		int want = director_in_hp() && route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0;
+		*keys = frame % 32 >= 2 ? 0 : director_fork_row() != want ? KEY_DOWN : KEY_A;
+		return HOME_KEYS;
+	}
 	if (director_in_hp()) {
 		int k = run.clock < trips_wanted() ? director_older_portal() : -1, ax, ay;
-		if (k < 0 && route_wanted()) k = director_route_portal();
 		lanhp_portal_spot(k < 0 ? 0 : k, wx, wy);
 		/* (an older portal: out of the blue pad's alcove first, along +X,
 		 * as its walls stand between the pad and the links) */

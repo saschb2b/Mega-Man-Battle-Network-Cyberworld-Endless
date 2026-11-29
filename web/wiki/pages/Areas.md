@@ -35,7 +35,7 @@ The areas whose viruses come late in BN6 come late in a run. The seed draws the 
 
 Act 1 draws from the opening tier, act 2 from opening or middle, act 3 from middle or late, act 4 from late; no area comes twice in a run. From act 2 the fork in [[Lan's_HP]] offers a second area of the same tiers, with a guardian of its own. The short net ends after act 3 at the [[Nest]] on layer 10. The [[Endless_Net|endless net]] goes on through its fourth act to the [[Undernet]] (act 5), the [[Graveyard]] (act 6) and the Cybeast's den on layer 19, then starts again, harder.
 
-Two more places lie off the way: an Undernet side layer behind a dark flame, and the [[Secret_Area]] behind the golden gate.
+Two more places lie off the way: an Undernet side layer, chosen at an exit pad that forks ([[Layers#The_way_on]]), and the [[Secret_Area]] behind the golden gate.
 
 ## Battle Network 6
 

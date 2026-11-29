@@ -174,7 +174,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 - `by NAME` puts MegaMan beside the layer's first NAME, facing it, on
   floor he can walk to: a `--talk` kind (`shop`, `heal`, `programs`,
   `npc`, `vault`, `navigate`, `official`, `challenge`, `duel`, `trader`,
-  `bugtrader`, `undernet`, `gate`, `gift`), a Mystery Data by its colour
+  `bugtrader`, `gate`, `gift`), the exit pad (`exit`: on a layer that forks it opens the ROUTE panel, `ways up`), a Mystery Data by its colour
   (`green`, `blue`, `purple`) or by the key item in it (`scrtdata`,
   `regup`), a lock (`block`), the Navi who knows its P-Code (`teller`) or
   hints at an invisible path (`hinter`); a number after a kind or a colour
@@ -490,6 +490,7 @@ its own part and called from `director_describe` (the summary's from
 | `version N`, `known yes` or `no`, `data hidden`, `fresh`, `waiting` or `taken` (the exit pad's line is the layer's, above); in his fight `guardianhp N` | `boss_describe` (`boss.c`), beside `guardian NAME waiting` ... | the guardian's course: his version, whether MegaMan has battle data on him, his Guardian Data (`fresh` its first second, when no A takes it) and the exit pad |
 | `duel none`, `waiting`, `on` or `fought`; `rung N`; `duelswon N`, `duelslost N`, `clearance N`; `chaud new` or `known`; `verdict none`, `beat`, `slow`, `hit` or `lost` | `duel_describe` (`director_duel.c`) | the rival: the layer's duel and its rung, the record, what his respect has opened, whether Chaud has called before, the last verdict |
 | `pick gift`, `draft`, `vault`, `order`, `official`, `server` or `copy`; `offers hpmemory:2 chip:137 program:1 [bugfrags]`; `pickrows N`, `pickrow N`, `pickready yes` or `no` | `director_pick_describe` (`reward_pick.c`) | a reward pick while it is up: its rows, the cursor's, whether an A would take one yet |
+| `ways none` or `up`; up, `waykinds line detour` (each row's kind: `line`, `detour`, `glitch`, `dark`, `special`, `sealed`), `wayrows N`, `wayrow N` the cursor's from 0, `wayto NAME` its row's name, `wayready yes` or `no` (an A would take it) | the ROUTE panel at a pink pad that forks ([the ways on](../game/ways-on.md)) | `director_fork_describe` (`fork_panel.c`) |
 | `card title`, `area` or `grand`; `cardsays TOP / NAME / LINE / LINE / LINE` | `cinema_describe` (`cinema.c`) | the card that shows: a guardian's title, the act's ("Guardian: ???") |
 | `page result` or `records`; `ended deleted` or `won`; `cause in RoboDog Comp`; `reached N`, `viruses N`, `navis N`; `learned NAME` or `none`; `newbest yes` or `no`; `opened the endless net, threat 1` or `nothing`; `nextgoal` the closest unlock's sentence, or `none` | `title_summary_describe` (`title_summary.c`) | the finished run's summary over the title, both its screens' facts while it shows |
 
@@ -555,7 +556,7 @@ there are:
 
 - **A talk** is opened by the start's `--talk NAME:FRAME`
   ([a capture's options](headless-shot.md): `glitch`, `copy`, `battler`,
-  `undernet`, `gate`, `dark`; `zenny`, `bugfrag` and `scrtdata` give what
+  `gate`, `dark`; `zenny`, `bugfrag` and `scrtdata` give what
   a talk wants), after the arrival's words are paged, and waited for with
   `('until', 'chat=open')`. A later talk on the layer is a second entry
   (`copy:800,copy:2600`).
@@ -581,8 +582,8 @@ there are:
 
 | The state says | Where | Written by |
 | --- | --- | --- |
-| `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none`, `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
-| `glitchwarp here` or `none`; on a Glitch layer `glitchstage N` (0-4), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
+| `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's way at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
+| `glitchwarp here` or `none` (the Glitch layer's way at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
 | `bracket none`, `ahead`, `door` (MegaMan stepped in: its one save), `screen` (BN4's, off the map), `round` or `won`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `roundchips N` (the two rounds' Navi chips held) | a layer | `boss_bracket_describe`, `boss.c` |
 | `btlrcard held` or `none`, `virusdata N`; `battler N` or `none`, `stake N`, `vbrounds N`, `series none`, `on` or `over`, `vbround N`, `vbwins N`, `pot N`, `vblast none`, `won`, `lost` or `draw`, `vbprize open` or `taken`; after a round won `potchoice up`; in a round `vbscreen list`, `ok`, `placing`, `confirm` or `fight`, `vbpicked N`, `vbplaced N` | a layer | `battler_describe`, `director_battler.c` |
 | `flame none`, `burning` or `taken`, `flamechip NAME`, `flamenet bn6` or `bn5`; `darkchips N` (kinds the run holds), `darkpack N` (their chips in the Pack and folder), `basehp N` (the max HP a DarkChip's price lowers), `darktaught none`, or `flame`, `price`, `bn5` joined by `+` (the profile's) | a layer | `dark_describe`, `director_dark.c` |

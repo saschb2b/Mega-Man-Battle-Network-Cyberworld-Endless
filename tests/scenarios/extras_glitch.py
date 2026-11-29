@@ -1,5 +1,5 @@
-"""The Glitch layer (docs/game/glitch-layer.md): its warp on an act's first
-layer taken and refused, the layer behind it at each stage of its coming
+"""The Glitch layer (docs/game/glitch-layer.md): its way at the exit pad of an
+act's first layer (docs/game/ways-on.md) taken and left, the layer behind it at each stage of its coming
 apart, the copy at its heart refused, fought, deleted and paid, the layer
 left by its exit for the run's own next, and none of it with the setup's
 Glitch switched off."""
@@ -23,7 +23,10 @@ CONTINUE = [
     ('repeat', 'press A; wait 40', 'scene=emu'),
     ('until', 'screen=map', 2400),
 ]
-# (act 2's first layer, the warp forced there; quiet: no random battles)
+# (the exit pad of the layer that forks to it, stepped on: the ROUTE panel up, its second row the Glitch layer's)
+PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line glitch')]
+TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
+# (act 2's first layer, the fork forced there; quiet: no random battles)
 WARP = '--scene emu --seed 3 --run-depth 4 --dev glitch,quiet'
 # (a run begun on a Glitch layer)
 LAYER = '--scene emu --seed 3 --run-depth 4 --dev glitch,quiet,side=4'
@@ -60,16 +63,19 @@ def stage(n):
 
 MANY = {
     'warp-taken': dict(
-        GUARDS="The Glitch warp's Yes: a Glitch layer of the same depth and area at stage 0, its copy waiting; a quit and "
-               'CONTINUE keeps it; its exit leads to the act\'s next layer, the run\'s own.',
-        START=WARP + ' --talk glitch:800',
+        GUARDS="The Glitch layer's row on the exit pad's panel: a Glitch layer of the same depth and area at stage 0, its copy "
+               'waiting; a quit and CONTINUE keeps it; its exit leads to the act\'s next layer, the run\'s own.',
+        START=WARP,
         STEPS=[
             *ARRIVE,
             ('expect', 'glitchwarp=here'),
             ('expect', 'sidelayer=none'),
             ('keep', 'layer area'),
-            ('until', 'chat=open', 900),
-            ('repeat', YES, 'sidelayer=glitch', 30),
+            *PANEL,
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayrow=1'),
+            *TAKE,
+            ('until', 'sidelayer=glitch', 600),
             ('until', 'chat=open', 1200),             # the Glitch layer's arrival
             ('repeat', 'mash A 60; wait 30', 'chat=closed'),
             ('until', 'screen=map', 600),
@@ -86,17 +92,17 @@ MANY = {
             ('expect', 'glitchwarp=none'),
         ]),
     'warp-refused': dict(
-        GUARDS="The Glitch warp's No, and a later talk's No: MegaMan stays on the layer, its warp still there; the layer's own "
-               'exit leads on.',
-        START=WARP + ' --talk glitch:800,glitch:1400',
+        GUARDS="The panel left with B, twice: MegaMan stays on the layer, its fork still there; a CONTINUE and the autopilot "
+               'take its own way on.',
+        START=WARP,
         STEPS=[
             *ARRIVE,
-            ('until', 'chat=open', 900),
-            ('repeat', NO, 'chat=closed', 30),
+            *PANEL,
+            ('do', 'press B; wait 60'),
             ('expect', 'sidelayer=none'),
-            ('until', 'chat=open', 900),              # talked to again
-            ('repeat', NO, 'chat=closed', 30),
-            ('do', 'wait 120'),
+            ('do', 'by exitside; wait 30'),
+            *PANEL,
+            ('do', 'press B; wait 120'),
             ('expect', 'sidelayer=none'),
             ('expect', 'glitchwarp=here'),
             ('expect', 'screen=map'),

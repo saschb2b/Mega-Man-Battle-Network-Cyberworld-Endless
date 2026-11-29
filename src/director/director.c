@@ -161,14 +161,10 @@ static bool act_on_choices(void) {
 			D.duel_call_due = false;
 			flag_set(LAYER_DUEL_CALLED_FLAG);
 			return true;
-		case OBJ_UNDERNET:
 		case OBJ_SECRET_GATE:
-		case OBJ_GLITCH: {
-			int t = D.objs.choice[i].type;
-			run.side_kind = t == OBJ_UNDERNET ? LAYER_UNDERNET : t == OBJ_GLITCH ? LAYER_GLITCH : LAYER_SECRET;
+			run.side_kind = LAYER_SECRET;
 			enter_side_layer();
 			return true;
-		}
 		case OBJ_COPY:
 			/* (the Glitch layer's copy, docs/game/glitch-layer.md) */
 			glitch_copy_fight();
@@ -199,6 +195,26 @@ static bool act_on_choices(void) {
 		}
 	}
 	return false;
+}
+
+/* A layer's fork at its exit pad (director_fork.h): the run's own way
+ * opens the pad and takes its warp, as MegaMan's step on it does; the side
+ * way is the side layer, built while he jacks out */
+static void exit_flag(bool entered);
+static bool act_on_fork(void) {
+	int side = LAYER_NORMAL;
+	switch (fork_layer_frame(&side)) {
+	case FORK_LINE:
+		exit_flag(false);
+		emu_warp_link(1);
+		return true;
+	case FORK_SIDE:
+		run.side_kind = (uint8_t)side;
+		enter_side_layer();
+		return true;
+	default:
+		return false;
+	}
 }
 
 /* What the run keeps as MegaMan leaves a layer by its exit: past the short
@@ -256,7 +272,7 @@ static bool follow_exit_warp(void) {
  * as the guardian's state changes and after the game enters a map (bn6f
  * EnterMap clears the map's flags, 0x1640-0x16FF: EV_MAP_ENTER). */
 static void exit_flag(bool entered) {
-	bool shut = !boss_exit_open() || lib_exit_shut() || floor_owed();
+	bool shut = !boss_exit_open() || lib_exit_shut() || floor_owed() || fork_exit_held();
 	if (!entered && shut == D.exit_shut) return;
 	D.exit_shut = shut;
 	if (shut) flag_set(BN6_FLAG_WARP_OFF + 1);
@@ -404,7 +420,6 @@ static void map_update(void) {
 	 * began as a playtester reached the Net Dealer, and took his A,
 	 * session 77) */
 	if (!talk_in_reach()) last_stop(cx, cy);
-	fork_pad_read(cx, cy);
 	final_update();
 }
 
@@ -711,7 +726,7 @@ void director_update(void) {
 	lib_update();
 	dev_steps();
 	battler_update();
-	if (act_on_choices()) return;
+	if (act_on_choices() || act_on_fork()) return;
 	checkpoint_update();
 	if (astray_update()) return;
 	/* (not over a battle that is about to start) */

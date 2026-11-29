@@ -6,11 +6,11 @@
 #include <stdbool.h>
 
 /* Their words on arriving in Lan's HP, `beaten` the guardian just deleted
- * (NULL unknown), the run at the next act's first layer; its ways open,
- * `ports[0..ways)` the portals' names ("pink pad"), `sealed` where a
- * dark way's stands shut (NULL none), and `route` the portal of a special
- * route's way (docs/game/liberation/special-routes.md; -1 none). */
-const char *home_words(const char *beaten, int ways, const char *const ports[3], const char *sealed, int route);
+ * (NULL unknown), the run at the next act's first layer; how many ways
+ * lead on (the pink pad's panel shows them, docs/game/ways-on.md),
+ * `sealed` a dark way standing shut beside them, `route` a special
+ * route's way among them (docs/game/liberation/special-routes.md). */
+const char *home_words(const char *beaten, int ways, bool sealed, bool route);
 /* MegaMan at a portal (docs/world/home/): what he reads through the link of
  * area `biome` (its data, never its name: he has not been there) and of
  * `navi` its guardian (his signal named where MegaMan has battled him);
@@ -19,8 +19,6 @@ const char *home_words(const char *beaten, int ways, const char *const ports[3],
  * found on a dark layer opened; `holds` what the way's first layer holds
  * (fork_holds_in, its HOLDS_* bits: docs/world/level-design/fork-read.md). */
 const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool board, bool route, unsigned holds);
-/* Lan's HP's portal `k` (lanhp.h) as MegaMan names it, after "the". */
-const char *home_portal_name(int k);
 /* MegaMan in Lan's HP the run's first time there: what it is, or, to a
  * profile `taught` that, a word. */
 const char *home_hp_words(bool taught);
@@ -47,8 +45,6 @@ const char *home_back_portal_words(int biome, bool taught, int clock);
 const char *home_back_words(int clock);
 /* MegaMan's question before a trip back (talk_ask's). */
 const char *home_back_question(void);
-/* ... and before a way on through a link. */
-const char *home_on_question(void);
 /* The courier in Lan's HP (docs/world/home/lans-hp.md, piece 2), a box
  * each (a held request he settles, job_courier_script): the `n_offers` requests posted on AsterLand's BBS, new
  * after an act, simply up at the run's first visit (`first`), what each

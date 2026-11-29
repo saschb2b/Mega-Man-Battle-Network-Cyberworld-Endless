@@ -1,6 +1,6 @@
 """Lan's HP after an act (docs/world/home/lans-hp.md, going-back.md): the
-arrival and what it shows, the ways on (the pink pad unasked, a link after
-its question), a way back's question and its trip, the Net's clock a notch
+arrival and what it shows, the ways on (the pink pad's ROUTE panel where the
+run forks, docs/game/ways-on.md; no link a way on), a way back's question and its trip, the Net's clock a notch
 on and kept, the courier heard, the jack-out to Lan's room and back, and a
 CONTINUE that finds home as it was."""
 
@@ -10,9 +10,13 @@ FREE = ('until', 'held=none', 600)
 PAGED = ('repeat', 'press A; wait 20', 'chat=closed', 40)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
 # (the portals' spots, BN6's map's own: the pink pad at the corridor's end,
-# the link up top a way on, the link on the left a way back)
+# the link up top, a way on before issue #922 and dark now, the link on the left a way back)
 # (a link asks where MegaMan steps onto its art, as a walk meets it: its front, 32 before its cells' middle)
 LINK_ON = 'place 68 -40 7; wait 30'
+# (the pink pad walked onto where the run forks: the ROUTE panel up)
+PAD = 'place 171 0 1; wait 10; hold UP+RIGHT 25'
+PANEL = [('do', PAD), ('until', 'ways=up', 300), ('expect', 'wayrows=2')]
+TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
 LINK_BACK = 'place -27 -70 1; wait 30'
 # (a box's words take up to 40 frames to print, and its question's options come last)
 ASKED = ('repeat', 'press A; wait 40', 'choice=1/2|choice=2/2', 30)
@@ -35,38 +39,39 @@ MANY = {
             ('expect', 'hp=100/100'),
             ('expect', 'lab=none'),
         ]),
-    'pink-pad-goes-on': dict(
-        GUARDS="The pink pad, the act's own way, unasked: the next act's first layer, no trip and no notch on the clock.",
+    'pink-pad-asks': dict(
+        GUARDS="The pink pad where two ways lead on: the ROUTE panel, B leaves it and MegaMan stays home; stepped on anew it asks again, and its row is the next act's first layer, no trip and no notch on the clock.",
         START=HOME,
-        STEPS=ARRIVED + [('do', 'place 171 0 1; wait 10; hold UP+RIGHT 25')] + ON_LAYER + [
-            ('expect', 'layer=7'),
-        ]),
-    'link-on-asks': dict(
-        GUARDS="A way on through a link asks first, its cursor on No (a playtester's act was chosen unasked, session 73): No stays home; asked again, Yes goes to layer 7.",
-        START=HOME,
-        STEPS=ARRIVED + [
-            ('do', LINK_ON), ASKED, NO,
-            ('do', 'press A; wait 60'),
-            FREE,
+        STEPS=ARRIVED + PANEL + [
+            ('expect', 'screen=route'),
+            ('do', 'press B; wait 60'),
+            ('expect', 'ways=none'),
             ('expect', "place=Lan's HP"),
-            ('do', 'place 100 -20 1; wait 30; ' + LINK_ON), ASKED, NO,  # off it and on again
-            ('do', 'press LEFT; wait 20'),
-            ('expect', 'choice=1/2'),
-            ('do', 'press A; wait 40'),
-        ] + ON_LAYER + [
+            ('do', 'place 100 -20 1; wait 30'),                         # off it and on again
+        ] + PANEL + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
-    'link-on-no-holds': dict(
-        GUARDS="A way on's link answered No takes MegaMan nowhere, though he walks on across its square.",
-        KNOWN="after No on a way on's link, a step further onto its cells warps MegaMan to the next act unasked: BN6's link marker, "
-              "shown while the link's story flag is set, keeps its warp on whatever the engine's warp-off flag says (lanhp_lit)",
+    'pink-pad-risked-way': dict(
+        GUARDS="Seed 3's fork before act 3 holds a dark layer on the act's own way: the panel's cursor starts on the plain way, never the risked one; moved there, its row is taken as any.",
+        START=HOME,
+        STEPS=ARRIVED + PANEL + [
+            ('expect', 'waykinds=dark line'),
+            ('expect', 'wayrow=1'),
+            ('do', 'press UP; wait 10'),
+            ('expect', 'wayrow=0'),
+        ] + TAKE + ON_LAYER + [
+            ('expect', 'layer=7'),
+        ]),
+    'link-is-no-way-on': dict(
+        GUARDS="The link that was a way on (issue #922: every way on is the pink pad's): stepped on and walked across, it asks nothing and takes MegaMan nowhere.",
         START=HOME,
         STEPS=ARRIVED + [
-            ('do', LINK_ON), ASKED, NO,
-            ('do', 'press A; wait 60'),
-            FREE,
+            ('do', LINK_ON),
+            ('do', 'wait 60'),
+            ('expect', 'chat=closed'),
             ('do', 'hold UP+LEFT 30; wait 120'),                        # on up the square, onto its cells
             ('expect', "place=Lan's HP"),
+            ('expect', 'chat=closed'),
         ]),
     'way-back-asks': dict(
         GUARDS="A way back asks with its cursor on No: No stays home, the clock unmoved and both ways back still lit; Yes is a trip to a layer won, a notch on the Net's clock.",
@@ -114,12 +119,12 @@ MANY = {
             ('same', 'clock portals ahead zenny hp folder'),
         ]),
     'portal-checked': dict(
-        GUARDS="A facing the pink pad from its edge: MegaMan's words on what he reads through it, and he stays home until he steps on it.",
+        GUARDS="A facing the pink pad from its edge where the run forks: nothing said (its ways are the panel's), and he stays home until he steps on it.",
         START=HOME,
         STEPS=ARRIVED + [
             ('do', 'place 165 -15 1; wait 30; press A; wait 40'),
-            ('expect', 'talk=director'),
-            PAGED, FREE,
+            ('expect', 'chat=closed'),
+            ('expect', 'ways=none'),
             ('expect', "place=Lan's HP"),
         ]),
     'courier-heard': dict(

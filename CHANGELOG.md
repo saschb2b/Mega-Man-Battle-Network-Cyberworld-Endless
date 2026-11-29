@@ -3,6 +3,28 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Where the run forks, you choose on one panel.** The run has branched
+  for a long time, and a player deep into the game had not seen it: the
+  Undernet's way was a second pad at a detour's end, an act's other
+  area a link square off the corridor in Lan's HP. Now the choice is on
+  the pad you take anyway. Step on an exit pad or on Lan's HP's pink pad
+  where more than one way leads on, and the ROUTE panel opens: a row for
+  each way with what it holds and a word for its kind (DETOUR, DARK,
+  GLITCH, SPECIAL), a small picture of the act's layers with the way
+  under the cursor drawn on them, and MegaMan's read of that way. A
+  takes it, B closes the panel. The cursor never starts on a risked
+  way, so a dark layer is no longer walked into by taking the pad that
+  asked nothing. The dark warp and the Glitch warp no longer stand on a
+  layer's floor, and Lan's HP's links are the ways back alone. Runs
+  saved by an older build continue with their layer made afresh
+  (issue #922). Thanks to Agergo100 for the idea.
+
+- **MegaMan says what he senses, straight.** His reads at a fork opened
+  with "Where this pad leads..." and "Out there...". Both are gone: "A
+  strong virus signal!"
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

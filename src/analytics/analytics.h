@@ -106,12 +106,15 @@ void analytics_guardian(int navi, int result, int hp, int max_hp, int frames);
  * the Undernet's and dark layers entered, ProtoMan's duels and netbattles
  * taken and won, folder edits between layers, Virus Battlers' series
  * begun, rounds fought on after a win and pots taken, the Battle Lab's test
- * battles fought; and the frames on a layer's
+ * battles fought, the layers whose exit pad showed a side way beside the
+ * run's own (docs/game/ways-on.md: the Undernet's and the Glitch layers
+ * entered against them is how often it is taken) and the Glitch layers
+ * entered; and the frames on a layer's
  * map (its talks and menus among them) against those in battle. */
 enum {
 	CHOICE_JOB, CHOICE_JOB_KEPT, CHOICE_VOW, CHOICE_ORDER, CHOICE_DRAFT_SKIP, CHOICE_UNDERNET, CHOICE_DARK_LAYER,
 	CHOICE_DUEL, CHOICE_DUEL_WON, CHOICE_NETBATTLE, CHOICE_NETBATTLE_WON, CHOICE_FOLDER_EDIT,
-	CHOICE_BATTLER, CHOICE_BATTLER_ON, CHOICE_BATTLER_CASH, CHOICE_LAB, CHOICES
+	CHOICE_BATTLER, CHOICE_BATTLER_ON, CHOICE_BATTLER_CASH, CHOICE_LAB, CHOICE_FORK, CHOICE_GLITCH, CHOICES
 };
 /* ... and an act's random battles (docs/game/progression/encounter-groups.md,
  * the statistics' event): the area's own and an encounter group's apart,
@@ -139,6 +142,7 @@ typedef struct {
 	uint32_t map_frames, battle_frames;
 	uint32_t folder;    /* (the folder as last noted, a hash: its edits counted against it) */
 	uint32_t entered;   /* (the last layer whose kind was counted: a CONTINUE's rebuild counts it once) */
+	uint32_t forked;    /* (the last layer whose fork was counted: its panel shown again counts it once) */
 	AnalyticsAct act;   /* (the act being fought: sent as it ends, analytics_act) */
 } AnalyticsEconomy;
 /* A chip found (`good` one), a Mystery Data opened, zenny earned, on the

@@ -533,7 +533,7 @@ static int gap_layers, gap_panels, teleport_layers, teleport_islands, block_laye
 static bool talker_near(int x, int y, int reach) {
 	for (int i = 0; i < layer.nobj; ++i) {
 		int t = layer.obj[i].type;
-		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_UNDERNET || t == OBJ_RETURN) continue;
+		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_RETURN) continue;
 		if (abs((int)layer.obj[i].x - x) <= reach && abs((int)layer.obj[i].y - y) <= reach) return true;
 	}
 	return false;
@@ -1802,7 +1802,7 @@ static void test_fork_read(void) {
 	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
 	static const struct { int type; unsigned holds; } told[] = {
 		{ OBJ_CHALLENGE, HOLDS_SERVER }, { OBJ_PROGRAMS, HOLDS_PROGRAMS }, { OBJ_TRADER, HOLDS_TRADER },
-		{ OBJ_BUGTRADER, HOLDS_BUGTRADER }, { OBJ_SHOP, HOLDS_DEALER }, { OBJ_UNDERNET, HOLDS_UNDERNET },
+		{ OBJ_BUGTRADER, HOLDS_BUGTRADER }, { OBJ_SHOP, HOLDS_DEALER },
 	};
 	int wrong = 0, read = 0;
 	for (uint32_t s = 1; s <= 300; ++s) {
@@ -1839,22 +1839,16 @@ static void test_fork_read(void) {
  * deeper the farther off the way, and the copy's forms are guardians, none
  * twice, none a super boss nor the act's guardian ahead */
 static void glitch_layers(uint32_t seed, int depth) {
-	int biome = biome_for_depth(depth), warps = 0, darks = 0, copies = 0, exits = 0, deep_far = 0, deep_way = 0;
-	layer_generate(seed, depth, biome, LAYER_NORMAL, &kit);
-	for (int i = 0; i < layer.nobj; ++i) {
-		const NetObj *o = &layer.obj[i];
-		warps += o->type == OBJ_GLITCH;
-		darks += o->type == OBJ_UNDERNET;
-		if (o->type == OBJ_GLITCH)
-			CHECK(abs((int)o->x - layer.rooms[0].ax) + abs((int)o->y - layer.rooms[0].ay) >= 4, "seed %u: the Glitch warp by the arrival", (unsigned)seed);
-	}
-	CHECK(warps == 1 && darks == 0, "seed %u depth %d: %d Glitch warps, %d dark warps", (unsigned)seed, depth, warps, darks);
+	int biome = biome_for_depth(depth), copies = 0, exits = 0, deep_far = 0, deep_way = 0;
+	/* (its way in the exit pad's fork of that layer, the Undernet's detour never beside it: docs/game/ways-on.md) */
+	unsigned holds = layer_holds(seed, depth, biome, LAYER_NORMAL);
+	CHECK((holds & HOLDS_GLITCH) && !(holds & HOLDS_UNDERNET), "seed %u depth %d: the layer's fork holds %#x", (unsigned)seed, depth, holds);
 	layer_generate(seed ^ 0x77u, depth, biome, LAYER_GLITCH, &kit);
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		copies += o->type == OBJ_COPY;
 		exits += o->type == OBJ_RETURN;
-		CHECK(o->type != OBJ_EXIT && o->type != OBJ_GLITCH && o->type != OBJ_BOSS, "seed %u: a Glitch layer holds object %d", (unsigned)seed, o->type);
+		CHECK(o->type != OBJ_EXIT && o->type != OBJ_BOSS, "seed %u: a Glitch layer holds object %d", (unsigned)seed, o->type);
 		if (o->type == OBJ_MYSTERY) { deep_far += o->deep == 6; deep_way += o->deep == 0; }
 	}
 	CHECK(copies == 1 && exits == 1, "seed %u: a Glitch layer with %d copies and %d exits", (unsigned)seed, copies, exits);
@@ -2068,8 +2062,6 @@ static void test_talk(void) {
  * together), a dark way sealed or open; and what Lan's HP is, the run's
  * first time there. */
 static void test_home_words(void) {
-	const char *ports[3] = { home_portal_name(0), home_portal_name(2), home_portal_name(4) };
-	for (int k = 0; k < 5; ++k) CHECK(home_portal_name(k)[0], "portal %d has a name", k);
 	/* (where the nets meet, issue #82, nets_words.c: the first arrival at
 	 * an older net's area, our way, for a profile new to it and one told
 	 * the old way on the guest core that has left runs; the deep's both
@@ -2119,10 +2111,10 @@ static void test_home_words(void) {
 			for (int ways = 1; ways <= 3; ++ways) {
 				char what[80];
 				snprintf(what, sizeof what, "home's words at layer %d (net %d, %d ways)", depth, mode, ways);
-				check_talk(what, home_words("TomahawkMan", ways, ports, ways == 2 ? ports[2] : NULL, -1));
-				check_talk(what, home_words(NULL, ways, ports, NULL, -1));
+				check_talk(what, home_words("TomahawkMan", ways, ways == 2, false));
+				check_talk(what, home_words(NULL, ways, false, false));
 				/* (a special route's way: the fork's third, the Nest's second) */
-				if (ways >= 2) check_talk(what, home_words("TomahawkMan", ways, ports, NULL, ways - 1));
+				if (ways >= 2) check_talk(what, home_words("TomahawkMan", ways, false, true));
 			}
 		}
 	for (int b = 0; b < BIOME_COUNT; ++b) {
@@ -7804,7 +7796,7 @@ static void test_analytics(void) {
 	analytics_run_choices(false, 3, &econ);
 	CHECK(stats_posts == 7 && strstr(stats_sent[6], "\"name\":\"run-choices\",\"data\":{\"won\":false,\"layer\":7,\"net\":\"short\",\"threat\":2,\"trips\":3,"
 		"\"jobs\":2,\"kept\":1,\"vows\":1,\"orders\":1,\"skips\":1,\"undernet\":1,\"dark\":1,\"duels\":1,\"duelswon\":1,\"netbattles\":1,"
-		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"mapseconds\":754,\"battleseconds\":321}"),
+		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"forks\":1,\"glitch\":1,\"mapseconds\":754,\"battleseconds\":321}"),
 		"statistics: run-choices counts what the run chose, the seconds on the map and in battle (%s)", stats_sent[6]);
 	analytics_run_choices(true, 0, NULL);
 	CHECK(stats_posts == 7, "statistics: no counts, no run-choices");

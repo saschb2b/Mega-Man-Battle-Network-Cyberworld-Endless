@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and behind a dark flame.
+The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and as the detour at an exit pad that forks.
 
 ## In a run
 

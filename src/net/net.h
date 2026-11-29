@@ -27,7 +27,6 @@ typedef enum {
 	OBJ_TRADER,
 	OBJ_BUGTRADER,
 	OBJ_BOSS,        /* the layer's guardian, in its arena; param: navi */
-	OBJ_UNDERNET,    /* warp to an Undernet layer */
 	OBJ_SECRET_GATE, /* needs three secret fragments */
 	OBJ_NPC,
 	OBJ_CHALLENGE,   /* optional hard battle */
@@ -41,7 +40,6 @@ typedef enum {
 	OBJ_UNIT,        /* a dark layer's unit, a DarkHole's guardian or the Darkloid, or a Navi of its team (docs/game/liberation/);
 	                    param: its sprite | animation << 8 | its sprite list << 16 | its number << 20 (the team's after the units') */
 	OBJ_BATTLER,     /* a Virus Battler Mr.Prog, BN6's minigame (docs/world/level-design/virus-battler.md); param: his Battler, 1-5 */
-	OBJ_GLITCH,      /* a glitching warp to the run's Glitch layer (docs/game/glitch-layer.md) */
 	OBJ_COPY,        /* the copy at a Glitch layer's heart, fought in its forms (docs/game/glitch-layer.md) */
 	OBJ_KINDS
 } ObjType;

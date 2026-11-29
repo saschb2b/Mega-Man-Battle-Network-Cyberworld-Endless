@@ -34,7 +34,6 @@ A layer is made from the run's seed alone, so a CONTINUE finds it as it was. An 
 | Recovery Mr.Prog | Restores HP, once a layer ([[Healing]]) |
 | Bystanders | Navis with a word: a rumor, the guardian's name, a [[Starting_folders|folder]]'s deed |
 | Server | A strong virus signal: an optional harder [[Battles|battle]] that pays a pick of three better chips, named before the fight. From the fourth act it may hold an SP Navi. Never on a run's first layer |
-| Dark flame | Enters the Undernet: a side layer of tougher viruses and better data, whose exit comes out one layer deeper |
 | Golden gate | Three ScrtData open the Secret Area; once it has been cleared, Bass waits behind it ([[Super_bosses]]) |
 | Sealed gate | From the third act: sealed with a Navi's code, earned by deleting him twice as a guardian, in any runs. It opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a [[Library]] of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
@@ -49,7 +48,7 @@ BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, t
 | --- | --- |
 | A layer of the way | The first two of an act: an exit pad at the end |
 | A guardian's layer | The third of an act: a last stop with a heal and the Net Dealer, then the arena |
-| An Undernet side layer | Entered by a dark flame; its exit skips a layer |
+| An Undernet side layer | A detour chosen at an exit pad that forks ([[#The_way_on]]): tougher viruses and better data, and its exit leads to the layer the pad led to |
 | A trip back | One layer of an area already won, from [[Lan's_HP]], which moves the Net's clock ([[Endless_Net#Going_back]]) |
 | A dark layer | A [[Liberation_Missions|Liberation Mission]]'s board |
 | A [[Glitch_layer|glitch layer]] | Labelled "Layer 8?" |
@@ -65,6 +64,8 @@ Layers count from 1 at the first one under Lan's HP. As MegaMan arrives the corn
 BN6 has no arrow, since its maps are few and learned. A run's layers are new each time, so the engine draws a cyan arrow by MegaMan that points the way on along the floor: to the exit pad, or to the guardian while he stands. It shows while L's words last and ten seconds after, while MegaMan walks, after the map closes, and after a while of pushing where the pad goes nowhere.
 
 While MegaMan is below three quarters of his HP and the layer's patch is unspent, the arrow is green and leads to the Recovery Mr.Prog first. Walking away from the heal turns it back to the exit for the rest of the layer, until L is pressed again.
+
+Some exit pads fork. Stepping on one opens the **ROUTE** panel: the next layer as its first row, and under it a side layer, the Undernet's (`DETOUR`) or a [[Glitch_layer|Glitch layer]] (`GLITCH`). Each row says what it holds, a small picture beside the rows shows the detour leaving the way and coming back to it, and MegaMan says what he senses of the row under the cursor. A takes the row; B closes the panel, and the pad asks again when MegaMan steps on it anew. A side layer's exit leads to the same next layer. The Undernet's detour waits on about one layer in eight from layer 4, never on a guardian's. Before this the side layers stood behind a second pad on the floor, a dark flame or a glitching warp.
 
 SELECT opens the map of the layer so far: where MegaMan has been, the services he has reached or senses, the way to the exit, and the Mystery Data he knows of. L asks MegaMan where they are and what is ahead, and shows the layer's Mystery Data counters at the top right for a few seconds.
 

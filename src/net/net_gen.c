@@ -51,8 +51,8 @@ NetObj *ng_add_obj(int type, int x, int y) {
 	o->type = type;
 	o->x = (float)x + 0.5f;
 	o->y = (float)y + 0.5f;
-	o->solid = type != OBJ_WARP_IN && type != OBJ_EXIT && type != OBJ_UNDERNET && type != OBJ_SECRET_GATE && type != OBJ_RETURN &&
-		type != OBJ_NAVI_GATE && type != OBJ_VAULT && type != OBJ_OFFICIAL && type != OBJ_GLITCH;
+	o->solid = type != OBJ_WARP_IN && type != OBJ_EXIT && type != OBJ_SECRET_GATE && type != OBJ_RETURN &&
+		type != OBJ_NAVI_GATE && type != OBJ_VAULT && type != OBJ_OFFICIAL;
 	o->prop = -1;
 	return o;
 }
@@ -253,7 +253,7 @@ bool ng_near_talker(int x, int y) {
 bool ng_navi_near(int x, int y) {
 	for (int i = 0; i < layer.nobj; ++i) {
 		int t = layer.obj[i].type;
-		bool navi = t != OBJ_WARP_IN && t != OBJ_EXIT && t != OBJ_MYSTERY && t != OBJ_UNDERNET && t != OBJ_RETURN;
+		bool navi = t != OBJ_WARP_IN && t != OBJ_EXIT && t != OBJ_MYSTERY && t != OBJ_RETURN;
 		if (navi && abs((int)layer.obj[i].x - x) <= PIECE_QUIET && abs((int)layer.obj[i].y - y) <= PIECE_QUIET) return true;
 	}
 	return false;
@@ -659,7 +659,7 @@ static void place_services(Services *s, int depth, int kind, const LayerKit *kit
 	if (s->programs) { PLACE(OBJ_PROGRAMS); ++*next; }
 	if (s->bugtrader) { PLACE(OBJ_BUGTRADER); ++*next; }
 	if (s->challenge) { PLACE(OBJ_CHALLENGE); ++*next; }
-	if (s->undernet) { PLACE(OBJ_UNDERNET); ++*next; }
+	/* (the Undernet's detour and the Glitch layer's way stand on no panel: the exit pad's fork, docs/game/ways-on.md) */
 	if (s->secret) { PLACE(OBJ_SECRET_GATE); ++*next; }
 	if (s->navi_gate) { NetObj *g = PLACE(OBJ_NAVI_GATE); if (g) g->param = s->gate_navi; ++*next; }
 	if (s->vault) { PLACE(OBJ_VAULT); ++*next; }
@@ -913,7 +913,6 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	GapSite gap = { -1, -1, 0, 0, -1 };
 	unsigned pieces = layer_pieces(depth, biome, kind);
 	ng_measure_detours();
-	if (s.glitch) ng_place_glitch(order, n);
 	if (kind == LAYER_GLITCH) ng_place_copy(order, n, &next);
 	if (pieces & PIECE_RUSH) {
 		gap = ng_plan_gap(layer_rush_len(depth, biome));

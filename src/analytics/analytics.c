@@ -362,7 +362,7 @@ void analytics_run_choices(bool won, int trips, const AnalyticsEconomy *e) {
 	if (!sends() || !e) return;
 	static const char *const names[CHOICES] = {
 		"jobs", "kept", "vows", "orders", "skips", "undernet", "dark", "duels", "duelswon", "netbattles", "netbattleswon", "edits",
-		"battlers", "fighton", "cashed", "labs",
+		"battlers", "fighton", "cashed", "labs", "forks", "glitch",
 	};
 	char out[ANALYTICS_PAYLOAD];
 	Json j;

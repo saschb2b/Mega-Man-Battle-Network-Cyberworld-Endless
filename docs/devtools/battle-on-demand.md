@@ -212,9 +212,10 @@ path's gate set: its MaxHP its struct2 row's, deleted, the results, BN6's
 delete counts and the rare path's byte untouched through every frame.
 
 The `glitch` step (`--input`'s `0:glitch`, play.py's `glitch`) puts
-MegaMan two panels from the layer's Glitch warp, or a Glitch layer's
-copy ([the Glitch layer](../game/glitch-layer.md)); `--talk glitch:FRAME` and
-`--talk copy:FRAME` open their talk.
+MegaMan two panels from the exit pad that leads to the Glitch layer
+([the ways on](../game/ways-on.md)), or from a Glitch layer's copy
+([the Glitch layer](../game/glitch-layer.md)); `--talk copy:FRAME` opens
+the copy's talk.
 
 The `sig` step (`--input`'s `0:sig`, play.py's `sig`) puts MegaMan in the
 layer's signature, the room it is remembered by ([Identity](../world/level-design/identity.md),

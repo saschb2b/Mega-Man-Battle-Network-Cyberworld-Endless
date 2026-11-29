@@ -39,17 +39,31 @@ const RunWay *home_ways(int *n, bool *dark_sealed);
  * and the portal pointed at it; the older portals open again for the next
  * visit. */
 bool home_take_way(int k);
+/* The act's fork on the ROUTE panel (home_fork.c; docs/game/ways-on.md):
+ * whether more than one way leads on, so the pink pad asks; the panel
+ * opened with the ways; and its row taken, that way's first layer built
+ * and the pink pad's warp to it played. */
+bool home_forks(void);
+/* ... each frame in Lan's HP while it forks: `on_pad` MegaMan on the pink
+ * pad, `may_open` nothing else has him (no talk, no warp). The panel
+ * opens once each time he steps on the pad; HOME_FORK_HOLDS while the pad
+ * is the fork's (no warp of BN6's), HOME_FORK_TOOK as a row's way was
+ * taken, its first layer built and the pink pad's warp to it played */
+enum { HOME_FORK_IDLE, HOME_FORK_HOLDS, HOME_FORK_TOOK };
+int home_fork_frame(bool on_pad, bool may_open);
 /* MegaMan arrived on the next act's first layer from home: a special
  * route the fork offered spent (run.route_found), and whether its way was
  * the one taken kept for the act's card (run.route_way; docs/game/liberation/special-routes.md,
  * Special routes). */
 void home_route_passed(void);
-/* The portals lit in Lan's HP (a bit each, lanhp_lit): the ways, and the
- * older portals not yet taken this visit; of them the older ones, the ways
- * back, which look their own and ask first (issue #110). */
+/* The portals lit in Lan's HP (a bit each, lanhp_lit): the pink pad where
+ * one way leads on (where more do it asks, home_fork.c, its own warp off),
+ * and the older portals not yet taken this visit, the ways back, which
+ * look their own and ask first (issue #110). No link is a way on
+ * (docs/game/ways-on.md). */
 unsigned home_lit(void);
 unsigned home_lit_back(void);
-/* Set by a link's Yes (talk_ask): a trip back's, or a way on's. */
+/* Set by a link's Yes (talk_ask): a trip back's. */
 #define HOME_LINK_FLAG 0x146F
 /* A in Lan's HP facing a portal: MegaMan's words on it, or a lit link's
  * question; true where a talk began. */

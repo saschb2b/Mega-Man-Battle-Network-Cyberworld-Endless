@@ -64,7 +64,7 @@ static void work_out_ways(void) {
 }
 
 unsigned home_lit(void) {
-	unsigned lit = (1u << nways) - 1;
+	unsigned lit = nways > 1 ? 0u : 1u;
 	for (int j = 0; j < nolder; ++j) if (!(run.back_spent >> j & 1)) lit |= 1u << (HOME_WAYS + j);
 	return lit;
 }

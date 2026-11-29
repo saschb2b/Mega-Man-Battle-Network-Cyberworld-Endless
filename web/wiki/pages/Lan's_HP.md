@@ -13,32 +13,34 @@ infobox:
   Online: The gate to the [[Net_Square]]
   Since: {{v|0.11.0}}
 ---
-**Lan's HP** is MegaMan's homepage and the run's warp zone: every jack-in lands on its blue pad, and after each [[Acts|act]] its pink pad and link squares light up as the ways on. It is BN6's map as it stands, with its tiles, its link markers and the homepages' song. BN6's people and Mystery Data are left out, and where its pads and links lead is the run's.
+**Lan's HP** is MegaMan's homepage and the run's warp zone: every jack-in lands on its blue pad, and after each [[Acts|act]] its pink pad holds the ways on and its link squares the ways back. It is BN6's map as it stands, with its tiles, its link markers and the homepages' song. BN6's people and Mystery Data are left out, and where its pads and links lead is the run's.
 
 ## The ways on
 
-A [[Run|run]] starts with the HP bare: one way, the pink pad, into the first act. Each [[Guardians|guardian]] deleted lights the next act's ways as MegaMan arrives, and he says how many are open and where ("Two ways are open this time! The pink pad,and the link up top!").
+A [[Run|run]] starts with the HP bare: one way, the pink pad, into the first act. Each [[Guardians|guardian]] deleted opens the next act's ways as MegaMan arrives, and he says how many ("Two ways open this time!").
 
-| Portal | Where it leads |
+Every way on is chosen at the pink pad. Where one way leads on, the pad warps as BN6's does, unasked. Where the run forks, stepping on it opens the **ROUTE** panel ([[Layers#The_way_on]]): a row for each way with its area, its guardian ("???" for one MegaMan has not met), what its first layer holds, and a pill for what sets it apart.
+
+| Row | Where it leads |
 | --- | --- |
-| The pink pad, at the corridor's end | The act's own area |
-| The link up top | The act's other way, where it has one |
-| The link on the right | The dark way into the [[Undernet]], once the Secret Area has been cleared; or the special route found on a dark layer ([[Liberation_Missions]]) |
-| The link on the left, the link down front | Back to the last two areas won ([[#Going_back|Going back]]) |
+| No pill | The act's own area, or its other way |
+| `DARK` | A way whose second layer is a dark layer ([[Liberation_Missions]]) |
+| `SPECIAL` | The special route found on a dark layer |
+| `SEALED` | The dark way into the [[Undernet]] while the Secret Area stands uncleared; no A takes it |
 
-Before the [[Nest]] the pink pad is the one way on. A special route found on the act before adds a second way into it at the link up top, to a different last guardian.
+The cursor starts on a way without a pill. A takes the row, B closes the panel, and the pad asks again when MegaMan steps on it anew. Once the Secret Area has been cleared the dark way is a row like the others.
 
-MegaMan arrives on the blue pad facing up the corridor, so a step forward is the way on. The pink pad warps as BN6's does, unasked. A link asks first, "Go this way,Lan?", with the cursor on No.
+Before the [[Nest]] the pink pad is the one way on. A special route found on the act before adds a second row, to a different last guardian.
 
-A way on keeps BN6's link marker with its emblem. A link that is not open is BN6's locked link.
+MegaMan arrives on the blue pad facing up the corridor, so a step forward is the way on. The link on the left and the link down front lead back to the last two areas won ([[#Going_back|Going back]]); they ask first, with the cursor on No. A link that is not open is BN6's locked link.
 
 ## What MegaMan reads
 
-MegaMan has not been through a way on, so he never says where it leads. A facing a portal from its edge has him say what he reads through it: the feel of its data ("Whoa,salty data! Like the sea!", "The data over there is old!" for the older net's) and a strong Navi's signal. He names the Navi only where he has battled him before. Where part of the way has gone dark, he says that too. The act's card on arrival is the reveal, as on any [[Layers|layer]].
+MegaMan has not been through a way on, so he never says where it leads; the panel's rows name the areas, as the PET knows them. Under the rows he says what he reads through the way under the cursor: the feel of its data ("Whoa,salty data! Like the sea!", "The data over there is old!" for the older net's) and a strong Navi's signal. He names the Navi only where he has battled him before. Where part of the way has gone dark, he says that too. The act's card on arrival is the reveal, as on any [[Layers|layer]].
 
-At the sealed dark way he says it is sealed and what would open it.
+Of the sealed dark way he says it is sealed and what would open it.
 
-He speaks of a portal only when asked. Walking past one says nothing.
+Where one way leads on there is no panel, and A facing the pink pad from its edge has him read it.
 
 ## Going back
 
@@ -93,6 +95,7 @@ Once a profile's battle data on three virus families is complete, a Navi of Dad'
 - {{v|0.13.0}}: the gate to the Net Square and its keeper.
 - {{v|0.15.1}}: a special route lights a third way at the link on the right.
 - {{v|0.21.0}}: the Battle Lab's Navi.
+- Next release: every way on is chosen at the pink pad, on the ROUTE panel; the links are ways back only.
 
 ## Gallery
 

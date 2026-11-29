@@ -106,10 +106,26 @@ of its own ([the voice rules](../../voice/rules.md), Where the lines live);
 the Undernet's line is in `service_words.c` with the warp's other words.
 Each call is one box of six words or fewer, no flags in the catalog.
 
-## Where it goes next
+## On the ROUTE panel (29 November 2026)
 
-The read is built and the fork is still not shown: a player deep into
+The read was built and the fork was still not shown: a player deep into
 the game had not seen that the run branches (issue #922).
-[A layer's ways on, chosen at the pad](../../game/ways-on.md) proposes
-the choice on a panel at the pink pad, both ways in view, where these
-lines become MegaMan's word on the way under the cursor.
+[A layer's ways on, chosen at the pad](../../game/ways-on.md) puts the
+choice on a panel at the pink pad, both ways in view, and these lines
+are MegaMan's word there on the way under the cursor, in its NAVIGATOR
+box. What changed here:
+
+- **Where he reads.** No longer within three panels of the exit pad
+  (`fork_pad_read` is gone), nor at a dark warp or a way's link, which
+  stand no more: on the panel, at a layer's exit pad that forks and at
+  Lan's HP's pink pad where more than one way leads on. Where one way
+  leads on, A facing Lan's HP's pink pad still has him read it.
+- **No opener.** "Where this pad leads..." and "Out there..." are cut,
+  the owner's direction at the panel's first build
+  ([the voice rules](../../voice/rules.md), Directions from the owner):
+  he says the call alone, "A strong virus signal!", and with nothing of
+  note "It's quiet,Lan."; of a dark layer, "Lan... It's gone dark!" and
+  "Dark panels,like Nebula's!". The row names where the way leads.
+- **The same roll.** The panel's rows and their small capitals come
+  from `layer_holds` as the read does (`fork_text_calls`,
+  `fork_panel_text.c`).

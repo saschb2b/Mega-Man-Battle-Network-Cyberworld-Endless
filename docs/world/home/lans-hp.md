@@ -8,6 +8,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:00:00Z }
 
 # Lan's HP after an act, the warp zone
 
+Since 29 November 2026 every way on is chosen at the pink pad, on the
+ROUTE panel ([A layer's ways on, chosen at the pad](../../game/ways-on.md),
+issue #922): where the run forks the pad opens the panel, a way a row,
+and no link square is a way on. A link is a way back, and nothing else.
+MegaMan's arrival says how many ways are open and no longer where, and
+"Go this way,Lan?" went with the links. What follows tells how the ways
+on stood at their portals before, and all else as it stands.
+
 ## 1. After an act: Lan's HP
 
 The exit pad of an act's last layer, the guardian deleted, takes MegaMan

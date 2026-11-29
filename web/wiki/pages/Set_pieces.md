@@ -75,7 +75,7 @@ Which set pieces a layer holds comes from the run's seed and the depth alone, so
 - **None** on a run's first layer or in the Secret Area.
 - **One** on half of the acts' first layers.
 - **Two** on every act's middle layer, the dealer's, one of them always a lock. The run's second layer is the first to hold one, and each act teaches its locks there.
-- **One** on four guardians' layers in ten, and on six in ten of the layers that hold a dark flame.
+- **One** on four guardians' layers in ten, and on six in ten of the layers whose exit pad forks to the Undernet.
 
 Never one kind twice on a layer. Over 200 runs, 38.7% of layers hold a lock and 88.5% of the acts' middle layers; every run meets its first lock by act 2.
 
@@ -104,7 +104,7 @@ The larger things a run can hold have pages of their own.
 | [[Glitch_layer]] | Behind a warp on an act's first layer | The run's own |
 | The [[Rival|rival]]'s duel | An act's second layer | The run's own, on BN6's DeleteTime |
 
-A layer can also hold a gate or a challenge, each described with what it leads to: a Server's strong virus signal ([[Battles]]), the dark flame into the Undernet, the golden gate that three ScrtData open ([[Super_bosses]]), a sealed gate with a Navi's code ([[Guardians]]), a Collector's vault ([[Library]]) and Chaud's official gates ([[Rival]]).
+A layer can also hold a gate or a challenge, each described with what it leads to: a Server's strong virus signal ([[Battles]]), the golden gate that three ScrtData open ([[Super_bosses]]), a sealed gate with a Navi's code ([[Guardians]]), a Collector's vault ([[Library]]) and Chaud's official gates ([[Rival]]).
 
 ## Notes
 

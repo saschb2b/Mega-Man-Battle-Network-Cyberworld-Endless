@@ -101,6 +101,17 @@ void director_draw_pick(void);
 void director_pick_shut(void);
 /* ... in the state's words: which pick, its rows' offers, the cursor's row and what it is, whether A would take it */
 void director_pick_describe(FILE *f);
+/* The ROUTE panel (fork_panel.h; docs/game/ways-on.md): up while the run's
+ * ways on are chosen at a pink pad, the game held under it; a frame of its
+ * keys, its picture over the darkened field, put away as the scene is
+ * left, and in the state's words (ways, waykinds, wayrow, wayto, wayready) */
+bool director_fork_shown(void);
+/* ... the row its cursor is on, from 0 */
+int director_fork_row(void);
+void director_fork_keys(uint32_t keys);
+void director_draw_fork(void);
+void director_fork_shut(void);
+void director_fork_describe(FILE *f);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
  * watch after each frame of the game that brings it back as its battle

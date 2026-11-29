@@ -136,6 +136,15 @@ the exit to the next layer).
 
 ## The warp
 
+Since 29 November 2026 the warp is the exit pad itself
+([A layer's ways on, chosen at the pad](ways-on.md), issue #922): no
+second pad stands on a spur. The exit pad of the layer that holds the
+way glitches as the warp did (torn rows, another pad's look under BN6's
+mosaic), stepping on it opens the ROUTE panel, and the Glitch layer is
+its second row, "???" with its letters breaking up, MegaMan's read of
+it his old words at the warp. What follows describes the warp as it
+stood on its spur.
+
 A pad on the floor, one of BN6's own overworld objects (sprite list 7:
 the big framed warp pad 0x06, the green oval pad 0x22, the
 orange-framed pad 0x36), never in the Undernet's purple: its colours

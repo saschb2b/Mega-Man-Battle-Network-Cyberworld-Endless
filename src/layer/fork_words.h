@@ -5,8 +5,9 @@
 
 #include <stdbool.h>
 
-/* Where he reads it: at a fork's exit pad (a dark warp on the layer too),
- * or at a portal of Lan's HP, whose own words have said the guardian */
+/* Which way he reads on the ROUTE panel (docs/game/ways-on.md): a layer's
+ * next past its exit pad, or an act's way from Lan's HP, whose own words
+ * have said the guardian */
 enum { FORK_PAD, FORK_PORTAL };
 
 /* His read of a layer that holds `holds` (HOLDS_* bits, net.h), `dark` a
