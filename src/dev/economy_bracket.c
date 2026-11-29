@@ -9,11 +9,14 @@
 #include "xguardian.h"
 
 int economy_bracket_rounds(int depth, int biome, Encounter enc[2], int chip[2], int code[2]) {
-	/* (a profile past the Nest's: where the coin puts a bracket for one,
-	 * the screen's faces aside) */
+	/* (a profile past the Nest's, where the arena's door offers the
+	 * tournament, the screen's faces aside; and one offer in two taken, by a
+	 * coin of the seed and the act: assumed, until the statistics read how
+	 * often its Yes is said, docs/game/tournament.md, Measured) */
 	int best = profile.best_depth;
 	profile.best_depth = SHORT_LAYERS;
-	bool stands = run_bracket_at(depth);
+	uint32_t h = (run.seed ^ 0x54524E59u ^ (uint32_t)((depth - 1) / 3) * 0x9E3779B9u) * 2654435761u;   /* "TRNY" */
+	bool stands = run_bracket_at(depth) && (h >> 8 & 1);
 	profile.best_depth = best;
 	int final = run_guardian(biome);
 	if (!stands || final <= 0) return 0;

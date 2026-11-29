@@ -121,7 +121,7 @@ and UNITE with it in every battle after.
 <p align="center">
 Put <i>Red Sun (USA)</i> there too, and BN4's five areas join the runs in its own tiles, music and battle
 backgrounds, with its viruses, its chips and its Navis as guardians. Once you have reached
-the Nest, half the runs hold a tournament in act 3's arena: three Navis in a row on BN4's own bracket.
+the Nest, act 3's arena offers a tournament: three Navis in a row on BN4's own bracket, or the guardian alone.
 Online, the two fill your NetPass.
 </p>
 

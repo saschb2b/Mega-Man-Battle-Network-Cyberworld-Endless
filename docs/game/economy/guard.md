@@ -21,9 +21,11 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T20:00:00Z }
    beside those in `economy.c`, `--write` sets them, and the report run
    again says 0 outside (Re-centring, below). A
    run measured is a profile's past the Nest: the tournament's two rounds
-   pay their results screens and Navi chips where its coin puts a bracket,
-   and acts 3 to 5's chips and zenny were set with them on 5 November 2026
-   ([the tournament](../tournament.md), As built).
+   pay their results screens and Navi chips where it is entered, taken as
+   one offer in two by a coin of the seed and the act (assumed, until the
+   statistics read the rate), and acts 3 to 5's chips and zenny were set
+   with them on 5 November 2026 ([the tournament](../tournament.md), As
+   built, and A choice at the arena's door).
    `--economy-plan flat` plays a game under the flat plan, to set beside
    the one in play ([Dev tools](../../devtools/overview.md)).
 2. **The curves' tests.** `tests/test_core.c`'s `test_economy`: the

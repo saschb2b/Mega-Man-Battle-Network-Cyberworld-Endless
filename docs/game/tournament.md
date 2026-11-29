@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "The tournament"
-description: "The tournament, an act's climax in BN4's manner: in some acts the arena holds three Navis in a row, two below the act's guardian band and the final at it, MegaMan's HP carried with the arena's heal before the first alone; where and how often, each round's band, a loss, the prize, the card, the entrants, the door's save, beside the rival and the Glitch layer, the owner's seven calls, and as built (in runs where BN4's ROM is read, for a profile that has reached the Nest; BN6's and BN5's Navis and BN4's twelve proved ones its entrants)."
+description: "The tournament, an act's climax in BN4's manner and a choice at the arena's door: from act 3 MegaMan asks whether to enter, No the act's guardian alone, Yes three Navis in a row, two below the act's guardian band and the final the guardian, MegaMan's HP carried with the arena's heal before the first alone; where it is offered, each round's band, a loss, the prize, the card, the entrants, the door's save, beside the rival and the Glitch layer, the owner's calls, and as built (in runs where BN4's ROM is read, for a profile that has reached the Nest; BN6's and BN5's Navis and BN4's twelve proved ones its entrants)."
 tags: [game, design, tournament, bn4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T19:17:08Z }
 sources:
@@ -21,6 +21,9 @@ sources:
   - id: built
     resource: "src/core/run_tourney.c, src/layer/bracket.c, src/director/boss.c, src/dev/pacing_bracket.c, src/dev/economy_bracket.c; build.py pacing and economy, autopilot runs, 5 November 2026"
     title: "The tournament as built"
+  - id: optional
+    resource: "Issue #922 (Agergo100, Discord, 25 November 2026) and the owner's answer of 29 November 2026; src/director/boss.c (door_asks), src/director/boss_rounds.c (boss_tourney_*), src/director/story_words.c (bracket_ask_words); tests/scenarios/extras_tourney.py"
+    title: "The tournament as a choice at the arena's door"
 ---
 
 # The tournament
@@ -34,6 +37,13 @@ alone; the act's card shows the bracket; the prize is the final's
 Guardian Data. This page is its design, reasoned with the game-design
 skill and checked against [the core loop's review](core-loop.md), with
 the owner's calls at the end, and how it was built (As built, below).
+
+Since 29 November 2026 the bracket is no longer put in the guardian's
+place by the seed: it is offered at the arena's door, and the act's
+guardian is fought alone unless the player says Yes ([A choice at the
+arena's door](#a-choice-at-the-arenas-door-29-november-2026), below, which
+outranks the sections before it where they differ: where and how often,
+the card, and who chooses).
 
 ## The experience
 
@@ -339,7 +349,7 @@ the final a retry of the final at the HP carried, and needs the round in
 | --- | --- | --- | --- |
 | Its verb | a race against BN6's DeleteTime; at the top a netbattle | one battle, forms swapped mid-fight on one pool of HP | three battles, MegaMan's HP carried |
 | Where | each act's duel layer, never a guardian's | a side layer behind a warp, an act's first layer from act 2 | the guardian's arena, acts 3 to 5 |
-| Chosen | yes, its choice starting on No | yes, behind a Yes | no: the act's way on, shown on its card |
+| Chosen | yes, its choice starting on No | yes, behind a Yes | yes, at the arena's door, its choice starting on No (until 29 November 2026 no: the seed put it in the guardian's place) |
 | Its Navis | ProtoMan, Chaud's | the run's beaten guardians, the last first | Navis the run has not met, the act's guardian last |
 | A loss costs | the HP (the netbattle's blow leaves 1) | the run, as any battle | the run, as a guardian |
 | It pays | standing and access | a pick of its forms' Navi chips | the final's Guardian Data |
@@ -577,6 +587,143 @@ of 100, round 2 begun at 70; a CONTINUE from the title came back "From the
 arena's door", the card ("1: ShadowMan", now met), the bracket, round 1
 at 100.
 
+## A choice at the arena's door (29 November 2026)
+
+A player, Agergo100, on Discord (25 November 2026, issue #922): "taking
+down 3 navies with no break is challenging. So why not put the tournament
+aside, like giving you the choice of fighting in a tournament for a big
+reward or playing it safe and skipping it. Similar to ProtoMan's
+challenge." The owner, 29 November 2026: "forcing it as guardian was
+really a bad idea". The tournament is an optional event now, as
+[the rival's](rival.md) duel is.
+
+### Reasoned with the game-design skill
+
+- **The dialectic** is the run's, what you bring against what you find,
+  at the last place it can be asked: press on into three fights for two
+  Navi chips, or take the act's climax as the one fight it is in any
+  act. Before, the seed answered it for the player.
+- **The loop layer** is the act's climax, as before, feeding the run's
+  (two Navi chips, two results screens) and the meta by memory alone.
+- **The patterns.** *Bonus with drawback* (the catalog's pitfall: "a
+  drawback so harsh nobody takes it, or so cosmetic it does not bite"):
+  the prize is two Navi chips, the drawback two battles' damage carried
+  into the guardian's, and two more fights that can end the run.
+  *Telegraph the stakes, not the outcome* (the catalog's duty of a
+  choice): the question says what the tournament is in kind and starts
+  on No, as every risk of the run asks. *The honest telegraph* stays the
+  act's card.
+- **Why not a way on the ROUTE screen** (issue #922's own screen, the
+  run's ways on chosen at the pink pad): its final is the act's guardian,
+  so the choice is how to fight the act's climax, not where to go next.
+  And it is asked after the guardian's layer's last heal and Net Dealer,
+  where the HP and the folder it is decided on are known.
+- **The smells.** *Dominant strategy:* neither answer wins everywhere. A
+  full folder and a deep HP bar take two Navi chips for a minute's work;
+  a thin one keeps the run. The statistics watch both ways: Yes said to
+  nearly every offer means the rounds do not bite, to nearly none that
+  the prize does not pay (Measured, from here, below). *No opportunity
+  cost:* a Yes costs HP in the final and a No two Navi chips.
+  *Complexity over depth:* one question, no new screen, object or
+  currency; BN4's bracket is the screen a Yes opens. *Forced resonance:*
+  none, a tournament is entered. *Ethics:* a No costs nothing and is
+  where the cursor stands.
+
+### The answers
+
+- **Who asks, and where.** MegaMan, on the step into the arena, as the
+  layer's other risks are asked by him (a race against ProtoMan's time, a
+  dark warp, a glitching one). No new actor and no new screen: BN6's own
+  chat box and its Yes and No, and on a Yes BN4's bracket, which was
+  already the first thing a tournament showed. Who takes entries in BN4's
+  own tournaments was not looked up (assumed: someone in the real world,
+  as its story goes; nothing here rests on it): a run's net has no such
+  place, and an official drawn for it would be the one new piece.
+- **What he says** ([the voice rules](../voice/rules.md)): what it is in
+  kind, never who is in it, which the act's card has told since its first
+  layer. "Lan! A tournament's on here!", "Three NetBattles in a row. No
+  patch-ups!", "And a Navi chip for every win!", "X's the final. Or we
+  just fight him." (the guardian by name where MegaMan knows him), then
+  "Enter the tournament?", Yes and No, the cursor on No. That a lost
+  NetBattle ends the dive is the run's own rule everywhere and is not
+  said again.
+- **No costs nothing.** The act's guardian logs in as in any act: his
+  card, his words, his battle, his Guardian Data.
+- **A round lost still ends the run** (call 4 stands). The design pass
+  looked for a reason to soften it, as ProtoMan's netbattle leaves 1 HP,
+  and found none: a tournament left at 1 HP would stand before the same
+  guardian a moment later, and a climax that cannot end the run does not
+  bite. Being chosen, the stake is now the player's own.
+- **How often: every act that can hold one** (call 8). The short net's
+  act 3 in every run, the endless net's acts 3, 4 and 5 each cycle,
+  BN4's three tournaments in the order of its titles here (Den Battle,
+  Eagle, Red Sun); still never the act of the run's Glitch layer. The
+  coin's two reasons (a peak, not the act's shape; a bracket and a single
+  guardian side by side in the statistics) are both the choice's now, and
+  a choice hidden in half the runs can be neither learned nor planned
+  for: BN4's players reset to steer what a draw hid (The experience,
+  above). With the Glitch layer's act left out, about five short nets in
+  six offer one.
+- **To whom: still a profile that has reached the Nest** (call 2
+  stands). The question's No is gentle, but its Yes ends runs, and the
+  core loop's review counted what novelties cost first runs (the first
+  rival duel, chosen too, cost one before it was tuned). A profile that
+  has never beaten act 3's guardian is not asked whether to fight two
+  more before him.
+- **The extras' switch** ([the extras](meta/extras.md)) off: never
+  offered. **A shared dive** ([the shared dive](../online/shared-dive.md)):
+  never offered, the guardian alone; its party fights on one field, and
+  one diver's Yes beside another's No would be two battles.
+
+### As built
+
+- **Offered** where `run_bracket_at` (`src/core/run_tourney.c`) says and
+  BN4's ROM is read (`bracket_here`, `src/layer/bracket.c`): the arena's
+  layer holds the bracket's draw and its rounds' prize scripts
+  (`GuardianStage.bracket`), fought only on a Yes. `--dev tourney` offers
+  it whatever the profile; `--dev tourneyyes` answers Yes unasked, for
+  the autopilot, whose A says No.
+- **The question** (`door_asks`, `src/director/boss.c`; its talk and its
+  memory `boss_tourney_*`, `src/director/boss_rounds.c`; its words
+  `bracket_ask_words`, `src/director/story_words.c`): on the frame
+  MegaMan steps in, after a slide's end and before the door's save,
+  `talk_ask` with the cursor on No.
+- **The answer** is two of BN6's event flags of the layer, `0x14E0`
+  (asked) and `0x14E1` (Yes) (`LAYER_TOURNEY_ASKED_FLAG`,
+  `LAYER_TOURNEY_FLAG`, `src/layer/guardian_objs.h`), cleared as a layer
+  is made. `Run` is unchanged. The door's save is taken after the answer
+  and holds the flags, so a CONTINUE "From the arena's door" comes back
+  to the answer given: the bracket again from round 1, or the guardian
+  alone, never the question. A quit with the question open keeps the run
+  as it stood before the talk, MegaMan on the step in, and he asks again.
+- **The act's card.** Offered and not answered: "Guardian: Z" as in any
+  act, and under it "Tournament: X, Y", the two rounds' Navis ("???" for
+  one never met). Entered, on a CONTINUE from the door: the bracket in the
+  guardian's place as before, "1: X   2: Y" and "Final: Z". Declined: the
+  guardian's line alone. MegaMan's read at Lan's HP ("Three strong
+  signals,Lan!") stands: three Navis wait there either way.
+- **Counted.** The run's choices (`CHOICE_TOURNEY_ASKED`,
+  `CHOICE_TOURNEY`, `src/analytics/analytics.h`): the run log's choices
+  line says `tourneys TAKEN/ASKED`, and the run-choices event carries
+  `tourneysasked` and `tourneys`. A dev's Yes counts as one.
+- **What a layer seed makes** changed where the coin had kept the bracket
+  out: those arenas' text archives now hold the rounds' prize scripts
+  (`LAYER_MAKE`, `src/net/layer_make.d/`).
+- **The economy's report** ([Measuring it](economy/measuring.md)) takes
+  one offer in two as entered, by a coin of the seed and the act
+  (`src/dev/economy_bracket.c`): assumed, until the statistics read the
+  rate.
+
+### Measured, from here
+
+The take rate (`tourneys` over `tourneysasked` of the run-choices event)
+and, among takers, the target that stands (the bracket won 75 to 90% of
+the time). Under one Yes in five offers, the prize is looked at first
+(a round's chip, never the bands); over four in five, the rounds' shares
+(The target, above). Today's numbers are the before-value: a tournament
+met in about five short nets in twelve, by a profile past the Nest,
+unasked.
+
 ## The owner's calls
 
 Decided, 5 November 2026:
@@ -613,3 +760,16 @@ Decided, 6 November 2026:
    chips**, drawn from that round's band as BN6's own rounds' chips are,
    so every round pays a Navi chip; his own chip replaces the stand-in
    when BN4's chips come. Over a round that pays its results screen alone.
+
+Decided, 29 November 2026 (the owner: "forcing it as guardian was really
+a bad idea"; a player's idea, Agergo100's, issue #922):
+
+8. **The tournament is a choice, not the act's shape.** Asked at the
+   arena's door by MegaMan, the cursor on No; No is the act's guardian
+   alone and costs nothing; Yes is the bracket as built. Offered in every
+   act that can hold one (the short net's act 3, the endless net's acts 3
+   to 5 each cycle), over call 1's coin; calls 2 to 7 stand, a round lost
+   ending the run among them.
+9. **No way of the ROUTE screen.** Its final is the act's guardian: it
+   is how the act's climax is fought, asked where the HP and the folder
+   are known.
