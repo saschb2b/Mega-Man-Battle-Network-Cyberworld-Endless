@@ -78,6 +78,24 @@ def date_or_none(record, key, where):
     return value
 
 
+def link_or_none(record, where):
+    """A record's link as STATUS.md will hold it: an address, or a path that
+    leads from docs/re/ to a file that is there (`../rom/game-state.md`). One
+    written from the repository's root passed here and broke the page that
+    dev's workflow wrote from it, for every branch after (29 November 2026)."""
+    value = record.get('link')
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
+        raise LedgerError(f'{where}: "link" is not a string or null')
+    if re.match(r'https?://', value):
+        return value
+    if not (DOCS / value.split('#', 1)[0]).is_file():
+        raise LedgerError(f'{where}: "link" {value} leads to no file from docs/re/ '
+                          f'(a concept is linked as ../rom/NAME.md)')
+    return value
+
+
 def check(ledger):
     """The ledger's shape; the page and STATUS.md read nothing else."""
     if ledger.get('schema') != 're-ledger/2':
@@ -94,6 +112,7 @@ def check(ledger):
         need(f, 'now', where)
         need(f, 'left', where, empty=True)
         date_or_none(f, 'updated', where)
+        link_or_none(f, where)
     for i, d in enumerate(need(ledger, 'decisions', 'ledger', list, empty=True)):
         need(d, 'question', f'decisions[{i}]')
         need(d, 'options', f'decisions[{i}]', list)
@@ -106,6 +125,7 @@ def check(ledger):
         for key in ('feature', 'name', 'result', 'meaning'):
             need(e, key, f'experiments[{i}]')
         date_or_none(e, 'date', f'experiments[{i}]')
+        link_or_none(e, f'experiments[{i}]')
     need(ledger, 'method', 'ledger', dict)
     for i, g in enumerate(need(ledger, 'glossary', 'ledger', list, empty=True)):
         need(g, 'term', f'glossary[{i}]')
