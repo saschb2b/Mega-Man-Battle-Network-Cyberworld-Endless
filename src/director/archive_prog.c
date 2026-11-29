@@ -6,6 +6,7 @@
 #include "director_home.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #include "archive.h"
 #include "archive_words.h"
@@ -88,13 +89,12 @@ static void words(void) {
 
 /* the list looked at again: his words written where it changed */
 static void relist(bool always) {
+	/* (whole lists compared and copied, the places past `n` zero) */
 	Offer now[ARCHIVE_LISTED];
+	memset(now, 0, sizeof now);
 	int n = offers(now);
-	if (n > ARCHIVE_LISTED) n = ARCHIVE_LISTED;
-	bool same = n == A.n;
-	for (int k = 0; same && k < n; ++k) same = now[k].id == A.offer[k].id && now[k].code == A.offer[k].code && now[k].left == A.offer[k].left;
-	if (same && !always) return;
-	for (int k = 0; k < n; ++k) A.offer[k] = now[k];
+	if (!always && n == A.n && !memcmp(now, A.offer, sizeof now)) return;
+	memcpy(A.offer, now, sizeof now);
 	A.n = n;
 	words();
 }
