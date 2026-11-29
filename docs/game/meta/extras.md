@@ -27,7 +27,7 @@ page of their own, EXTRAS, beside the run's choices and the
 | Extra | What it brings | Off: where it is held back |
 | --- | --- | --- |
 | Liberation | BN5's Liberation Missions on a dark layer past some forks ([Liberation Missions](../liberation/overview.md)) | `run_dark_area` (`src/core/run.c`) and `lib_way_dark` (`src/director/liberation_way.c`): the act's second layer is a plain one, as in the acts that hold no dark layer; no special route can be found |
-| Tournament | The tournament offered at an arena's door from act 3: three Navis in a row for a Navi chip a round, or the guardian alone ([the tournament](../tournament.md)) | `run_bracket_at` (`src/core/run_tourney.c`), which the bracket asks (`bracket_here`, `src/layer/bracket.c`): where it is offered (the owner's calls 2 and 8), and never with the switch off, `--dev tourney`'s offer included: MegaMan asks nothing at the door |
+| Tournament | A tournament's Mr.Prog on an act's first layer, rarely: three Navis in a row for its champion's prize, a loss leaving 1 HP ([the tournament](../tournament.md)) | `run_tourney_at` (`src/core/run_tourney.c`), which the generator asks (`layer_tourney`, `src/net/net_pieces.c`): no Mr.Prog on any layer with the switch off, `--dev tourney`'s included |
 | Glitch | The rare glitching warp to a [Glitch layer](../glitch-layer.md) | `run_glitch_at` (`src/core/run_glitch.c`): the layer keeps the dark warp its seed rolled |
 | Virus Battler | BN6's [Virus Battler](../../world/level-design/virus-battler.md) at a side path's end | `fill_layer` (`src/net/net_gen.c`): placed as ever, then taken away, so every other object stands where it would (`test_extras`) |
 | DarkChips | The flame of darkness offering a DarkChip on each act's middle layer ([DarkChips](darkchips.md), [BN6's own](bn6-darkchips.md)) | `dark_flame_setup` (`src/director/director_dark.c`): no flame, BN5's or BN6's |
@@ -46,9 +46,9 @@ note under it saying so (the owner's call); with the bracket in runs
    older nets and the Virus Battler. The rival's duels stay without a
    switch (never forced, the duel starts on No, and his clearance opens
    official gates and TagChips), as do the Mystery Data's pieces (the
-   economy's, held to its bands). Since 29 November 2026 the tournament
-   is never forced either, its question starting on No too; its switch
-   stays, for a run that is not to be asked.
+   economy's, held to its bands). Since 30 November 2026 the tournament
+   is an event off the way too, its question starting on No; its switch
+   stays, for a run that is to hold none.
 2. **The tournament's line shown now**, before the bracket reaches runs.
 3. **A run with extras off counts as any run**: toward unlocks, marks
    and records, as a helped run does ([Decisions](decisions.md), 3); its
@@ -68,8 +68,9 @@ Reasoned with the game-design skill:
   from MegaMan's: DarkChips and the older nets' Souls are power the run
   offers, and switching them off makes a run poorer, not easier. The
   tournament was the one switch that eased a run while its bracket stood
-  in the guardian's place (until 29 November 2026); now it only takes a
-  question away, and the run's summary names what was off as before.
+  in the guardian's place (until 29 November 2026); now it takes an
+  optional event away, as the others do, and the run's summary names
+  what was off as before.
 - **The loop layer** is the meta's setup, feeding the run's: the choice
   is made once, before the first layer, and holds for the whole run
   (`run.extras_off`, set at JACK IN! and never changed after). A switch

@@ -159,8 +159,6 @@ bool chips_all_star(void) { return run_all_star(); }
  * guardian is the run's pick) */
 int run_dress(int biome) { return biome; }
 int run_guardian(int biome) { return run.boss_order[biome]; }
-/* (no ROM, so no BN4 screen: no bracket where its words ask, bracket.h) */
-bool bracket_here(int depth) { (void)depth; return false; }
 static uint32_t rng_s = 1;
 /* (as the game's: the seed mixed first) */
 void rng_seed(uint32_t s) {
@@ -1200,10 +1198,11 @@ static void test_battler(void) {
 	run = before;
 }
 
-/* The tournament's draw (docs/game/tournament.md, The entrants): two rounds
- * of Navis in their bands, apart from each other, the final and the run's
- * past guardians wherever another fits, the same whichever final the way
- * taken brings; the rounds' bands and versions as the design's table */
+/* A tournament's draw (docs/game/tournament.md, The entrants, The ranks):
+ * three Navis in their rounds' bands at the tournament's rank, apart from
+ * each other and from the run's guardians, this act's too, wherever another
+ * fits; the Navi the last one ended on back in the second round; the
+ * rounds' bands and versions as the design's table */
 static void test_bracket_stand_in(const BracketPool *pool);
 static void test_bracket_draw(void) {
 	static const struct { int navi, hp[3]; } bn6[] = {
@@ -1217,16 +1216,23 @@ static void test_bracket_draw(void) {
 		pool.navi[pool.n] = (uint8_t)bn6[i].navi;
 		for (int v = 0; v < 4; ++v) pool.hp[pool.n][v] = (int16_t)(v < 3 ? bn6[i].hp[v] : -1);
 	}
+	/* (act 3's guardian band is 800-1000: each rank's three rounds of it) */
+	static const int bands[PACING_RANKS][3][2] = {
+		{ { 400, 600 }, { 560, 800 }, { 680, 1000 } }, { { 480, 700 }, { 640, 900 }, { 800, 1100 } },
+		{ { 560, 800 }, { 720, 1000 }, { 800, 1250 } }, { { 640, 900 }, { 800, 1100 }, { 880, 1400 } },
+	};
 	int lo, hi;
-	pacing_round_band(2, 0, &lo, &hi);
-	CHECK(lo == 400 && hi == 600, "act 3's round 1 band %d-%d, not 400-600", lo, hi);
-	pacing_round_band(2, 1, &lo, &hi);
-	CHECK(lo == 560 && hi == 800, "act 3's round 2 band %d-%d, not 560-800", lo, hi);
-	pacing_round_band(3, 1, &lo, &hi);
-	CHECK(lo == 700 && hi == 1040, "act 4's round 2 band %d-%d, not 700-1040", lo, hi);
-	const int dive[3] = { 500, 1000, 1500 };
-	CHECK(pacing_round_version(dive, 2, 1, 0) == 0 && pacing_round_version(dive, 3, 1, 0) == 1 && pacing_round_version(dive, 3, 0, 0) == 0,
+	for (int rank = 0; rank < PACING_RANKS; ++rank)
+		for (int r = 0; r < 3; ++r) {
+			pacing_round_band(2, rank, r, &lo, &hi);
+			CHECK(lo == bands[rank][r][0] && hi == bands[rank][r][1], "act 3, rank %d, round %d: band %d-%d, not %d-%d", rank, r + 1, lo, hi,
+				bands[rank][r][0], bands[rank][r][1]);
+		}
+	const int dive[3] = { 500, 1000, 1500 }, blast[3] = { 400, 800, 1200 };
+	CHECK(pacing_round_version(dive, 2, 0, 1, 0) == 0 && pacing_round_version(dive, 3, 0, 1, 0) == 1 && pacing_round_version(dive, 3, 0, 0, 0) == 0,
 		"DiveMan V1 in act 3, EX in act 4's round 2 (1000 in 700-1040), V1 in its round 1");
+	CHECK(pacing_round_version(blast, 1, 2, 2, 0) == 1 && pacing_round_version(blast, 1, 0, 2, 0) == 0 && pacing_round_version(blast, 1, 2, 1, 0) == 0,
+		"BlastMan EX in act 2 in The Red Sun Tournament's final alone (800 in 600-875)");
 	Run before = run;
 	int seen[19] = { 0 };
 	for (uint32_t s = 1; s <= 600; ++s) {
@@ -1234,40 +1240,44 @@ static void test_bracket_draw(void) {
 		run.seed = s * 2654435761u;
 		run.biome_order[0] = 0;
 		run.biome_order[1] = 1;
-		run.boss_order[0] = 1;   /* (act 1's guardian BlastMan, act 2's HeatMan) */
+		run.biome_order[2] = 2;
+		run.boss_order[0] = 1;   /* (act 1's guardian BlastMan, act 2's HeatMan, this act's GroundMan) */
 		run.boss_order[1] = 5;
-		RunBracket b, other;
-		run_bracket_draw(9, 8, 0, 900, &pool, &b);
-		run_bracket_draw(9, 3, 0, 600, &pool, &other);
-		for (int r = 0; r < 2; ++r) {
-			int v = 0, hp = -1;
-			pacing_round_band(2, r, &lo, &hi);
+		run.boss_order[2] = 8;
+		RunBracket b, back;
+		run_bracket_draw(7, 0, 0, &pool, &b);
+		CHECK(b.rank == 0, "seed %u: the bracket's rank %d", (unsigned)s, b.rank);
+		for (int r = 0; r < 3; ++r) {
+			int hp = -1;
 			for (int i = 0; i < pool.n; ++i)
-				if (pool.navi[i] == b.navi[r]) hp = pool.hp[i][b.version[r]], v = b.version[r];
-			CHECK(hp >= lo && hp <= hi && hp == b.hp[r] && v == 0, "seed %u: round %d's navi %d at %d HP, version %d, outside %d-%d", (unsigned)s, r + 1,
-				b.navi[r], hp, v, lo, hi);
-			CHECK(b.navi[r] != 1 && b.navi[r] != 5 && b.navi[r] != 8, "seed %u: round %d's navi %d a past guardian or the final", (unsigned)s, r + 1, b.navi[r]);
-			CHECK(other.navi[r] != 3, "seed %u: round %d drew the final", (unsigned)s, r + 1);
-			CHECK(b.navi[0] == 3 || b.navi[1] == 3 || other.navi[r] == b.navi[r], "seed %u: round %d's navi %d changed with the final (%d)", (unsigned)s, r + 1, b.navi[r],
-				other.navi[r]);
-			if (b.navi[r] > 0 && b.navi[r] < 19) seen[b.navi[r]]++;
+				if (pool.navi[i] == b.navi[r]) hp = pool.hp[i][b.version[r]];
+			CHECK(hp >= bands[0][r][0] && hp <= bands[0][r][1] && hp == b.hp[r] && b.version[r] == 0, "seed %u: round %d's navi %d at %d HP, version %d, outside %d-%d",
+				(unsigned)s, r + 1, b.navi[r], hp, b.version[r], bands[0][r][0], bands[0][r][1]);
+			CHECK(b.navi[r] != 1 && b.navi[r] != 5 && b.navi[r] != 8, "seed %u: round %d's navi %d one of the run's guardians", (unsigned)s, r + 1, b.navi[r]);
+			CHECK(b.prize[r] == b.navi[r] && b.prize_version[r] == b.version[r], "seed %u: round %d's chip not its Navi's", (unsigned)s, r + 1);
+			if (r == 0 && b.navi[r] > 0 && b.navi[r] < 19) seen[b.navi[r]]++;
 		}
-		CHECK(b.navi[0] != b.navi[1] && b.navi[2] == 8 && b.hp[2] == 900, "seed %u: the rounds %d and %d, the final %d", (unsigned)s, b.navi[0], b.navi[1], b.navi[2]);
+		CHECK(b.navi[0] != b.navi[1] && b.navi[0] != b.navi[2] && b.navi[1] != b.navi[2], "seed %u: the rounds %d, %d and %d", (unsigned)s, b.navi[0], b.navi[1],
+			b.navi[2]);
 		for (int o = 0; o < BRACKET_OTHERS; ++o) {
-			CHECK(b.others[o] > 0 && b.others[o] != b.navi[0] && b.others[o] != b.navi[1] && b.others[o] != 8, "seed %u: the other %d is navi %d", (unsigned)s, o,
-				b.others[o]);
+			CHECK(b.others[o] > 0 && b.others[o] != b.navi[0] && b.others[o] != b.navi[1] && b.others[o] != b.navi[2], "seed %u: the other %d is navi %d", (unsigned)s,
+				o, b.others[o]);
 			for (int k = 0; k < o; ++k) CHECK(b.others[k] != b.others[o], "seed %u: navi %d twice among the others", (unsigned)s, b.others[o]);
 		}
+		/* (the Navi the last tournament ended on, SlashMan: back in the second round, The Eagle Tournament's) */
+		run_bracket_draw(7, 1, 6, &pool, &back);
+		CHECK(back.rank == 1 && back.navi[1] == 6 && back.hp[1] == 800 && back.navi[0] != 6 && back.navi[2] != 6, "seed %u: the rematch: rounds %d, %d and %d",
+			(unsigned)s, back.navi[0], back.navi[1], back.navi[2]);
 	}
-	/* (each Navi that fits as likely as another: round 1's two, 2 and 3) */
-	CHECK(seen[2] > 150 && seen[3] > 150, "round 1 drew DiveMan %d and SpoutMan %d times in 600, not each about half", seen[2], seen[3]);
+	/* (each Navi that fits as likely as another: round 1's two, DiveMan and SpoutMan) */
+	CHECK(seen[2] > 200 && seen[3] > 200, "round 1 drew DiveMan %d and SpoutMan %d times in 600, not each about half", seen[2], seen[3]);
 	test_bracket_stand_in(&pool);
 	run = before;
 }
 
 /* A stand-in's round (BN4's GutsMan, navi 35, until BN4's chips come: the
- * owner's call of 6 November 2026) pays one of BN6's own Navis' chips
- * drawn from its band; the rounds are drawn as without it */
+ * owner's call of 6 November 2026) counts one of BN6's own Navis' chips
+ * drawn from its band toward the prize; the rounds are drawn as without it */
 static void test_bracket_stand_in(const BracketPool *pool) {
 	int lo, hi;
 	BracketPool with = *pool, plain;
@@ -1283,9 +1293,9 @@ static void test_bracket_stand_in(const BracketPool *pool) {
 		memset(&run, 0, sizeof run);
 		run.seed = s * 2654435761u;
 		RunBracket b, c;
-		run_bracket_draw(9, 8, 0, 900, &with, &b);
-		run_bracket_draw(9, 8, 0, 900, &plain, &c);
-		for (int r = 0; r < 2; ++r) {
+		run_bracket_draw(7, 0, 0, &with, &b);
+		run_bracket_draw(7, 0, 0, &plain, &c);
+		for (int r = 0; r < 3; ++r) {
 			CHECK(b.navi[r] == c.navi[r] && b.version[r] == c.version[r] && b.hp[r] == c.hp[r], "seed %u: round %d drawn otherwise with a stand-in", (unsigned)s, r + 1);
 			CHECK(c.prize[r] == c.navi[r] && c.prize_version[r] == c.version[r], "seed %u: round %d's own chip not its Navi's", (unsigned)s, r + 1);
 			if (b.navi[r] != 35) {
@@ -1294,49 +1304,54 @@ static void test_bracket_stand_in(const BracketPool *pool) {
 			}
 			++stood;
 			int hp = -1;
-			pacing_round_band(2, r, &lo, &hi);
+			pacing_round_band(2, 0, r, &lo, &hi);
 			for (int i = 0; i < pool->n; ++i)
 				if (pool->navi[i] == b.prize[r] && b.prize_version[r] >= 0 && b.prize_version[r] < 3) hp = pool->hp[i][b.prize_version[r]];
-			CHECK(hp >= lo && hp <= hi, "seed %u: GutsMan's round %d pays navi %d's chip at version %d (%d HP), outside %d-%d", (unsigned)s, r + 1,
+			CHECK(hp >= lo && hp <= hi, "seed %u: GutsMan's round %d counts navi %d's chip at version %d (%d HP), outside %d-%d", (unsigned)s, r + 1,
 				b.prize[r], b.prize_version[r], hp, lo, hi);
 		}
 	}
-	CHECK(stood > 20, "GutsMan drawn in %d rounds of 600, too few to check his stand-in", stood);
+	CHECK(stood > 20, "GutsMan drawn in %d rounds of 900, too few to check his stand-in", stood);
 }
 
 /* The run's extras switched off (docs/game/meta/extras.md): no Glitch
- * warp, no bracket, and a layer without its Virus Battler the layer with
- * him but for him; the tournament offered in the acts the owner's calls of
- * 5 and 29 November 2026 place it in (docs/game/tournament.md) */
+ * warp, no tournament, and a layer without its Virus Battler the layer
+ * with him but for him; a tournament's layers where the owner's calls of
+ * 30 November 2026 place them (docs/game/tournament.md) */
 static void test_extras(void) {
 	Run before = run;
 	int best = profile.best_depth, glitches = 0, shorts = 0, brackets = 0, dropped = 0;
+	static uint8_t fake_rom[4];
+	uint8_t *was4 = XR[XROM_BN4_RED_SUN_US].data;
+	XR[XROM_BN4_RED_SUN_US].data = NULL;
 	for (uint32_t s = 1; s <= 600; ++s) {
 		memset(&run, 0, sizeof run);
 		run.seed = s * 2654435761u;
 		run.mode = s % 2 ? RUN_SHORT : RUN_ENDLESS;
-		int glitch = 0, held[3] = { 0 };
+		int glitch = 0;
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) glitch = run_glitch_at(d) ? d : glitch;
-		profile.best_depth = 9;
-		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) CHECK(!run_bracket_at(d), "seed %u: a bracket on layer %d before the Nest was reached", (unsigned)s, d);
-		profile.best_depth = 10;
-		int glitched[3] = { 0 };
+		XR[XROM_BN4_RED_SUN_US].data = NULL;
+		/* (without BN4's ROM none: its screen shows every bracket) */
+		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) CHECK(!run_tourney_at(d), "seed %u: a tournament on layer %d without BN4's ROM", (unsigned)s, d);
+		XR[XROM_BN4_RED_SUN_US].data = fake_rom;
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) {
-			int loop = (d - 1) / CYCLE_LAYERS, act = (d - 1) % CYCLE_LAYERS / 3;
-			bool can = run.mode == RUN_SHORT ? !loop && act == 2 : act >= 2 && act <= 4, own = glitch && (glitch - 1) / 3 == (d - 1) / 3;
-			if (can && own && (d - 1) % 3 == 0) ++glitched[loop];
-			/* (offered in every act that can hold one, but the Glitch layer's) */
-			CHECK(run_bracket_at(d) == (can && !own), "seed %u: act %d of cycle %d %s the tournament", (unsigned)s, act + 1, loop + 1,
-				run_bracket_at(d) ? "offers" : "does not offer");
-			if (run_bracket_at(d) && loop < 3 && (d - 1) % 3 == 0) ++held[loop];
+			int loop = (d - 1) / CYCLE_LAYERS, p = (d - 1) % CYCLE_LAYERS, act = p / 3;
+			/* (an act's first layer from the second act, never the Nest's, nor the Glitch warp's) */
+			bool can = p < 18 && p % 3 == 0 && (loop || act >= 1) && (run.mode != RUN_SHORT || (!loop && act <= 2)) && d != glitch;
+			CHECK(can || !run_tourney_at(d), "seed %u: a tournament on layer %d (act %d of cycle %d)", (unsigned)s, d, act + 1, loop + 1);
+			run_debug_bracket = true;
+			CHECK(run_tourney_at(d) == can, "seed %u: the dev's tournament on layer %d %s", (unsigned)s, d, can ? "missing" : "where none can stand");
+			run_debug_bracket = false;
+			if (can) { ++shorts; brackets += run_tourney_at(d); }
 		}
-		if (run.mode == RUN_SHORT) { ++shorts; brackets += held[0]; }
-		else CHECK(held[1] + glitched[1] == 3, "seed %u: %d tournaments offered in the endless net's second cycle", (unsigned)s, held[1]);
 		run.extras_off = 1 << EXTRA_GLITCH | 1 << EXTRA_TOURNEY;
+		run_debug_bracket = true;
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) {
 			CHECK(!run_glitch_at(d), "seed %u: a Glitch warp on layer %d with the Glitch layer off", (unsigned)s, d);
-			CHECK(!run_bracket_at(d), "seed %u: a bracket on layer %d with the tournament off", (unsigned)s, d);
+			CHECK(!run_tourney_at(d), "seed %u: a tournament on layer %d with the tournament off", (unsigned)s, d);
 		}
+		run_debug_bracket = false;
+		XR[XROM_BN4_RED_SUN_US].data = was4;
 		glitches += glitch != 0;
 		/* (a Battler's layer made with him and without: the same but for him) */
 		run.extras_off = 0;
@@ -1353,7 +1368,7 @@ static void test_extras(void) {
 			++dropped;
 		}
 	}
-	CHECK(brackets * 100 >= shorts * 70 && brackets * 100 <= shorts * 95, "the tournament offered in %d short nets of %d, not about five in six", brackets, shorts);
+	CHECK(brackets * 100 >= shorts * 18 && brackets * 100 <= shorts * 32, "a tournament on %d of the %d layers that can hold one, not about one in four", brackets, shorts);
 	CHECK(glitches > 0 && dropped == 12, "%d Glitch layers, %d Battlers' layers made without him", glitches, dropped);
 	profile.best_depth = best;
 	run = before;
@@ -7829,7 +7844,7 @@ static void test_analytics(void) {
 	analytics_run_choices(false, 3, &econ);
 	CHECK(stats_posts == 7 && strstr(stats_sent[6], "\"name\":\"run-choices\",\"data\":{\"won\":false,\"layer\":7,\"net\":\"short\",\"threat\":2,\"trips\":3,"
 		"\"jobs\":2,\"kept\":1,\"vows\":1,\"orders\":1,\"skips\":1,\"undernet\":1,\"dark\":1,\"duels\":1,\"duelswon\":1,\"netbattles\":1,"
-		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"tourneysasked\":1,\"tourneys\":1,"
+		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"tourneysasked\":1,\"tourneys\":1,\"tourneyswon\":1,"
 		"\"mapseconds\":754,\"battleseconds\":321}"),
 		"statistics: run-choices counts what the run chose, the seconds on the map and in battle (%s)", stats_sent[6]);
 	analytics_run_choices(true, 0, NULL);

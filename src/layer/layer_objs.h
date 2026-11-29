@@ -75,6 +75,13 @@
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
 #define LAYER_COPY_TAKEN_FLAG   0x147B
+/* A tournament on the layer (docs/game/tournament.md): entered at its
+ * Mr.Prog (the checkpoint taken then keeps it: a CONTINUE comes back into
+ * it, round 1 again), and over, won or lost: one try. Cleared as a layer
+ * begins. (0x14DF is the HPMemory cap's, above.) */
+#define LAYER_TOURNEY_IN_FLAG   0x14E0
+#define LAYER_TOURNEY_WON_FLAG  0x14E1
+#define LAYER_TOURNEY_LOST_FLAG 0x14E2
 /* A Glitch warp's looks: BN6's own pads (sprite list 7), the first its
  * own, the others it glitches into (docs/game/glitch-layer.md) */
 #define GLITCH_LOOKS 3

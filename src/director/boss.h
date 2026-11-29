@@ -69,19 +69,8 @@ extern bool (*boss_party_fight)(const Encounter *e, int own_hp, int fought_hp);
 /* After a run saved mid-layer is loaded: the guardian's state from its
  * flags. */
 void boss_resume(void);
-/* The Navi MegaMan fights or is about to: the guardian's, or in a
- * tournament's bracket the round's (docs/game/tournament.md) */
+/* The Navi MegaMan fights or is about to: the guardian's */
 int boss_foe(void);
-/* The tournament's bracket in a state's words: bracket, round, roundfoe,
- * roundchips (director_describe) */
-void boss_bracket_describe(FILE *f);
-/* What the arena's door has heard of the tournament it offers
- * (docs/game/tournament.md, The question): -1 none offered here or not yet
- * answered, 0 No (the guardian alone), 1 Yes (the bracket in his place) */
-int boss_bracket_answer(void);
-/* The layer's tournament won: its final's Navi deleted (MegaMan's
- * Tournament colors: docs/game/looks-earning.md, Earning) */
-bool boss_bracket_won(void);
 
 /* His course in the state's words: his version, whether he is known, his
  * Guardian Data (hidden, fresh, waiting, taken) and the exit pad; in his

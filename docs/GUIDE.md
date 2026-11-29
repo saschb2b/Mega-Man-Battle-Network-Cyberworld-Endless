@@ -96,9 +96,10 @@ statistics, troubleshooting and building the game yourself.
   lists on BN4's page. A chip of BN4's that does not play yet pays 200
   zenny, and its dark chips stay out of a run. Its songs join the
   [Jukebox](#the-jukebox), and online its ROM is part of the
-  [NetPass](#the-netpass)'s full set. Once a run has reached the Nest, it
-  also brings a tournament you can enter at act 3's arena: three Navis
-  in a row on BN4's own bracket, BN4's among them ([A run](#a-run)). The
+  [NetPass](#the-netpass)'s full set. It
+  also brings tournaments: now and then a Mr.Prog runs one off the way
+  on a layer, three Navis in a row on BN4's own bracket, BN4's among
+  them ([A run](#a-run)). The
   title's note says "BN4 found" as the game starts. Wherever BN5 can be added, BN4 can, the same ways, the
   New 3DS among them: it reads both (until 0.24.0, one of them).
 
@@ -884,19 +885,23 @@ BombLiberation. A teammate's battles are MegaMan's in that Navi's Soul
 or Cross from the first turn, on that Navi's own HP: if it runs out, he
 leaves the board, not the run.
 
-With BN4 Red Sun's ROM beside BN6's, once a run has reached the Nest, act
-3's arena offers a tournament (in the endless net, acts 3, 4 and 5 each
-cycle). At the arena's door MegaMan asks whether to enter, the cursor on
-No: No is the act's guardian alone, as in any act, and costs nothing; Yes
-is three Navis in a row, the guardian the final, shown on BN4's own
-bracket screen. The act's card names the two before him under the
-guardian. The answer is saved at the door.
-They come from BN6's and BN5's Navis and BN4's own (GutsMan, ThunderMan,
-WindMan, FireMan, SearchMan, AquaMan, WoodMan, JunkMan, Roll, BurnerMan,
-SparkMan and TopMan). MegaMan's HP carries from
-round to round. Each round pays a Navi chip (its Navi's own, or for one
-of BN4's a BN6 Navi's) and the final his Guardian Data; a round lost
-ends the run.
+With BN4 Red Sun's ROM beside BN6's, a layer now and then holds a
+tournament: on an act's first layer from act 2, about one act in four, a
+Mr.Prog stands at the end of a side path, as ProtoMan waits for his duel.
+He says its terms and asks, the cursor on No; a No leaves him standing.
+A Yes is one try: BN4's own bracket screen, then three Navis in a row,
+MegaMan's HP carried from round to round. They come from BN6's and BN5's
+Navis and BN4's own (GutsMan, ThunderMan, WindMan, FireMan, SearchMan,
+AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan and TopMan). A round
+lost does not end the run: MegaMan is left with 1 HP, as in ProtoMan's
+netbattle, and is out. Only the champion is paid, with a Navi chip (the
+final's own, or for one of BN4's a BN6 Navi's) and a full heal.
+
+Tournaments grow over a run. Each one won makes the next a bigger one, in
+BN4's own order: the Den Battle Tournament, the Eagle Tournament (tougher
+rounds, two Navi chips), the Red Sun Tournament (three) and the Free
+Tournament, and the Navi beaten in the last final is back in the next
+bracket for a rematch. One lost or left alone does not move you up.
 
 A run is **the short net**: three acts, then the Cybeast Nest on layer 10,
 about an hour. When the Nest's guardian falls, the run is won, and that
@@ -1049,8 +1054,8 @@ first battle. Helped runs count for everything.
 
 EXTRAS holds what the run adds to BN6, each on or off, all on unless you
 switch one off: Liberation (BN5's Liberation Missions on a dark layer),
-Tournament (three Navis in a row, offered at an act's arena from the third, once
-a run has reached the Nest, with BN4 Red Sun's ROM, on BN4's own bracket;
+Tournament (a rare event on a layer: three Navis in a row for a champion's prize,
+with BN4 Red Sun's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
 darkness) and, where another game's ROM is read, Older nets (its areas,

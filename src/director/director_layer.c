@@ -326,7 +326,8 @@ static int layer_song(int tiles, int song) {
 static void layer_flags_clear(void) {
 	static const int flags[] = { LAYER_TOLD_FLAG, LAYER_DEALER_TOLD_FLAG, LAYER_VENDOR_TOLD_FLAG, LAYER_HEAL_TOLD_FLAG, LAYER_VAULT_FLAG,
 		LAYER_OFFICIAL_FLAG, LAYER_DUEL_CALLED_FLAG, LAYER_PCODE_FLAG, LAYER_NUMBER_SEALED_FLAG, LAYER_DARK_TAKEN_FLAG, LAYER_SERVER_WON_FLAG,
-		LAYER_SERVER_TAKEN_FLAG, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG };
+		LAYER_SERVER_TAKEN_FLAG, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, LAYER_TOURNEY_IN_FLAG, LAYER_TOURNEY_WON_FLAG,
+		LAYER_TOURNEY_LOST_FLAG };
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
 	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
 }
@@ -391,13 +392,14 @@ static bool dark_again(int *tiles, int biome, LayerKit *kit) {
  * docs/game/meta/extras.md) */
 static void extras_log(int tiles) {
 	if (!emu_debug_on()) return;
-	int glitch = 0, battler = 0;
+	int glitch = 0, battler = 0, tourney = 0;
 	for (int i = 0; i < layer.nobj; ++i) {
+		tourney += layer.obj[i].type == OBJ_TOURNEY;
 		glitch += layer.obj[i].type == OBJ_GLITCH;
 		battler += layer.obj[i].type == OBJ_BATTLER;
 	}
 	fprintf(stderr, "layer extras: off %d dark %d bracket %d glitch %d battler %d flame %d older area %d guardian %d\n", run.extras_off, layer.dark,
-		run.side_kind == LAYER_NORMAL && run_bracket_at(run.depth), glitch, battler, D.dark_kind >= 0, tiles >= NET_AREAS,
+		tourney, glitch, battler, D.dark_kind >= 0, tiles >= NET_AREAS,
 		guardian_moved(run_layer_guardian()));
 }
 
@@ -451,6 +453,7 @@ static bool build_layer(void) {
 	mapslot_music(D.group, D.number, lib_board_song(song));
 	D.chosen = D.choices_due = 0;
 	boss_begin_layer(D.objs.archive, &D.objs.guardian);
+	tourney_begin_layer();
 
 	D.battles = 0;
 	roll_encounter();

@@ -838,7 +838,7 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 		: o->type == OBJ_BATTLER ? battler_offer(in->text, flag, o->param)
 		: o->type == OBJ_GLITCH ? ta_glitch_warp(in->text, c)
 		: o->type == OBJ_COPY ? ta_copy(in->text, c, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, out->copy_reward, &in->copy, false)
-		: ta_secret_gate(in->text, flag);
+		: o->type == OBJ_TOURNEY ? ta_tourney(in->text, flag, LAYER_TOURNEY_WON_FLAG, LAYER_TOURNEY_LOST_FLAG) : ta_secret_gate(in->text, flag);
 	/* not chosen yet, nor its words said */
 	flag_clear(flag);
 	flag_clear(c.told);
@@ -908,6 +908,7 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_NAVI_GATE: return install_navi_gate(in, o, tk);
 	case OBJ_OFFICIAL: install_official(in, o, tk); return false;
 	case OBJ_VAULT: install_vault(in, tk); return false;
+	case OBJ_TOURNEY: return true;   /* (a tournament's Mr.Prog: the talkers' own look) */
 	case OBJ_BATTLER:
 		/* (his own Mr.Prog, as BN6 dresses each of its five) */
 		tk->sprite = battler_sprite(o->param);

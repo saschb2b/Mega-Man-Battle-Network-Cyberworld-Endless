@@ -200,6 +200,11 @@ int ta_copy_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
  * holds (`v`, its three chips named), the question, Yes setting `flag`;
  * once `won_flag` is set the copy's talk is its pick, `pick`, once
  * `taken_flag` a quiet line; `met` the copy met in an earlier run. */
+/* A tournament's Mr.Prog (tourney_words.c; docs/game/tournament.md): a box
+ * of welcome, then `asked` set, the director's cue for his terms and the
+ * question; once it is over, his word on its champion (`won` set) or on
+ * the one who fell (`lost`). */
+int ta_tourney(TextArchive *t, int asked, int won, int lost);
 int ta_glitch_warp(TextArchive *t, ScriptsChoice c);
 int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met);
 /* What a dark layer's item panel held (docs/game/liberation/): a chip, its

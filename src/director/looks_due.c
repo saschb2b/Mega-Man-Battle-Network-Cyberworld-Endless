@@ -20,6 +20,7 @@
 #include "save.h"
 #include "scripts.h"
 #include "talk.h"
+#include "tourney.h"
 
 /* (frames of calm on the map before MegaMan speaks: a map entered or a
  * chat box closed settles first) */
@@ -43,12 +44,12 @@ static void shop_watch(void) {
 }
 
 /* the milestones the profile keeps no record of: the Undernet as a layer
- * of it begins (the endless net's fifth act, or the dark warp's), the
- * tournament as its final falls */
+ * of it begins (the endless net's fifth act, or the dark warp's), a
+ * tournament as its champion takes the prize */
 static void moments(void) {
 	bool undernet = run.side_kind == LAYER_UNDERNET || (run.side_kind == LAYER_NORMAL && run.biome == BIOME_UNDERNET);
 	if (D.active && !D.town && undernet) looks_milestone(LOOK_UNDERNET);
-	if (boss_bracket_won()) looks_milestone(LOOK_TOURNAMENT);
+	if (tourney_won()) looks_milestone(LOOK_TOURNAMENT);
 }
 
 void looks_due_frame(void) {

@@ -107,6 +107,7 @@ int director_guardian_waiting(void) { return D.active && !D.town && D.objs.guard
  * cut short by the guardian's) */
 static void guardian_update(void) {
 	if (D.area_card && boss_idle()) return;
+	tourney_update();
 	boss_update();
 	if (boss_take_door()) arena_door_save();
 }
@@ -180,6 +181,12 @@ static bool act_on_choices(void) {
 		case CHOICE_WHISPER:
 			/* ... or told how a starting folder opens */
 			layer_whisper_heard();
+			break;
+		case OBJ_TOURNEY:
+			/* (its Mr.Prog's cue, his welcome read: his terms and the question; asked again at a later talk) */
+			tourney_asked();
+			D.chosen &= ~(1u << i);
+			flag_clear(D.objs.choice[i].flag);
 			break;
 		case OBJ_BATTLER:
 			/* (his stake paid: BN6's own first round, docs/world/level-design/) */
@@ -534,6 +541,7 @@ static void after_forced(void) {
 		D.challenge = false;
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
 		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
+		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch());
 		else if (D.battler) battler_round_over(emu_read8(BN6_BATTLE_RESULT));
 		else if (D.gate_fight) {
 			D.gate_due = won && D.objs.gate_reward >= 0;

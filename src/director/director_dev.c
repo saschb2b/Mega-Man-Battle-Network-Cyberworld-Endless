@@ -154,7 +154,7 @@ static const struct { const char *name; int type; } kinds[] = {
 	{ "npc", OBJ_NPC }, { "shop", OBJ_SHOP }, { "heal", OBJ_HEAL }, { "programs", OBJ_PROGRAMS },
 	{ "gift", OBJ_GIFT }, { "challenge", OBJ_CHALLENGE }, { "duel", OBJ_DUEL }, { "official", OBJ_OFFICIAL }, { "undernet", OBJ_UNDERNET }, { "gate", OBJ_SECRET_GATE },
 	{ "navigate", OBJ_NAVI_GATE }, { "vault", OBJ_VAULT }, { "trader", OBJ_TRADER }, { "bugtrader", OBJ_BUGTRADER }, { "battler", OBJ_BATTLER },
-	{ "glitch", OBJ_GLITCH }, { "copy", OBJ_COPY },
+	{ "glitch", OBJ_GLITCH }, { "copy", OBJ_COPY }, { "tourney", OBJ_TOURNEY },
 };
 
 int director_dev_kind(const char *name) {

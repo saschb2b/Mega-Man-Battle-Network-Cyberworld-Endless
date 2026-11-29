@@ -235,7 +235,7 @@ static bool gap_on_way(int x, int y) {
  * navi, who stays where he stands. */
 static bool talks(int t) {
 	return t == OBJ_SHOP || t == OBJ_HEAL || t == OBJ_TRADER || t == OBJ_BUGTRADER || t == OBJ_NPC ||
-		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER;
+		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY;
 }
 
 /* Whether one MegaMan talks to stands within two panels of (x, y), three
@@ -782,6 +782,18 @@ static void place_battler(int battler, uint8_t *taken, const int *order, int n, 
 	if (o) o->param = battler;
 }
 
+/* A tournament's Mr.Prog (net_pieces.c's layer_tourney): off the way as
+ * ProtoMan's ring is, at a side path's end the data left free, the longest
+ * first; else in a room */
+static void place_tourney(uint8_t *taken, const int *order, int n, int *next) {
+	int x, y;
+	DetourEnd end;
+	NetObj *o = NULL;
+	for (int min = DETOUR_BLUE; min >= 1 && !o; min -= 2)
+		if (ng_detour_end(min, taken, &end)) o = ng_add_obj(OBJ_TOURNEY, end.x, end.y);
+	if (!o) { o = PLACE(OBJ_TOURNEY); ++*next; }
+}
+
 /* ... taken away once the layer is whole, where the run's extras have no
  * Virus Battler (docs/game/meta/extras.md): every other object stands
  * where his layer would have it */
@@ -823,6 +835,11 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 	if (battler) {
 		--npcs_held;
 		place_battler(battler, taken, order, n, next);
+	}
+	/* (and a tournament's, after him) */
+	if (layer_tourney(depth, kind)) {
+		--npcs_held;
+		place_tourney(taken, order, n, next);
 	}
 	static int dx[256], dy[256];
 	int nde = dead_ends(dx, dy, 256), di = 0;
@@ -929,6 +946,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
+	npcs_held += layer_tourney(depth, kind);             /* (a tournament's Mr.Prog, after him) */
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
 	npcs_held = 0;
