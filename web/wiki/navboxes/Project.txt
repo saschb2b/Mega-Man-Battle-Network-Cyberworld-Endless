@@ -1,0 +1,12 @@
+# The project's navbox: the game itself, the other games' ROMs a run can
+# read, and the ways to take part.
+title: Project
+title.ja: プロジェクト
+page: Cyberworld_Endless
+
+The game | このゲーム
+  Fidelity, Engine, Credits, Frequently_asked_questions
+Other games' ROMs | ほかのゲームのROM
+  Battle_Network_5, Battle_Network_4
+Taking part | 参加する
+  Community, Reporting_bugs, Building

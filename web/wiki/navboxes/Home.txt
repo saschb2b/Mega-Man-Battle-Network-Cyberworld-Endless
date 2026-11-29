@@ -1,0 +1,9 @@
+# Home's navbox: the places a run comes home to, and what belongs to a visit.
+title: Home
+title.ja: ホーム
+page: Home
+
+Places | 場所
+  Home, Central_Town, Lan's_HP, Home_shop, Real_world, Nest
+Related | 関連
+  Jobs, Rumors, Net_Square, Second_screen, Colours

@@ -1,0 +1,14 @@
+# The areas' navbox (docs/project/wiki.md, A navbox): the class's page and
+# every area's, grouped by the game its maps come from.
+title: Areas
+title.ja: エリア
+page: Areas
+
+Battle Network 6: the net | エグゼ6：ネット
+  Central_Area, Seaside_Area, Green_Area, Sky_Area, Undernet, Graveyard, Secret_Area, Nest
+Battle Network 6: comps and homepages | エグゼ6：電脳とホームページ
+  RoboDog_Comp, Lab_Comps, Robot_Control_Comp, Aquarium_Comp, Judge_Tree_Comp, Mr._Weather_Comp, CopyBot's_Comp, Aquarium_HP, Green_HP, Sky_HP, ACDC_HP
+Battle Network 5 | エグゼ5
+  ACDC_Area_(BN5), End_Area, Oran_Area, SciLab_Area, Undernet_(BN5), Nebula_Area
+Battle Network 4 | エグゼ4
+  ACDC_Area_(BN4), Town_Area, Park_Area, Net_countries, Undernet_(BN4)

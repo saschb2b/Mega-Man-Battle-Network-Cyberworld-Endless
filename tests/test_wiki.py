@@ -191,6 +191,10 @@ check('class="navbox"' in out['wiki/Places/index.html'], 'tests/wiki: a class\'s
 check('class="thumb"' in arena and 'class="gallery"' in arena and '<video' in arena, 'tests/wiki: a thumb, a gallery, a clip as a video')
 check('href="../Lan\'s_desk/#Drawers"' in html.unescape(arena), 'tests/wiki: a link to a section')
 check('id="Drawers"' in desk and 'id="Drawers_2"' in desk, 'tests/wiki: a heading named twice takes a number')
+check('>Lan&#x27;s desk § Drawers</a>' in arena and '<a href="#Notes">Notes</a>' in arena,
+      'tests/wiki: a link to a section under no words is named by the section (after its page, where that is another)')
+check('>熱斗の机 § 引き出し</a>' in ja_arena and '<a href="#Notes">メモ</a>' in ja_arena,
+      'tests/wiki: on a Japanese page such a link takes the section\'s Japanese heading')
 check('class="new"' in arena and 'page does not exist' in arena, 'tests/wiki: a red link to a planned page')
 check('予定のページ' in ja_arena, 'tests/wiki: a planned page\'s Japanese title on a Japanese page')
 check('id="Behavior"' in ja_arena and 'ふるまい' in ja_arena, 'tests/wiki: a Japanese heading takes the English page\'s anchor')

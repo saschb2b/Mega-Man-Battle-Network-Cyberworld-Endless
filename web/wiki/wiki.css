@@ -125,6 +125,8 @@ main.wrap { padding-top: 28px; }
 .navbox li, .catlinks li { display: inline; margin: 0; }
 .navbox li + li::before { content: " \00B7 "; font-weight: 700; color: #007b4a; }
 .navbox .self { color: #214a52; }
+/* (a member's name stays whole on its line; a phone's narrow box may break it) */
+.navbox li a, .navbox li .self { white-space: nowrap; }
 
 /* the categories' line, last */
 .catlinks { clear: both; margin: 1.2em 0 0; padding: 6px 10px; background: #eef7ea; box-shadow: 0 0 0 var(--u) #9ccfd6; font-size: 0.94rem; }
@@ -190,6 +192,7 @@ main.wrap { padding-top: 28px; }
 	.navbox tr { display: block; }
 	.navbox th, .navbox td { display: block; }
 	.navbox th[scope="row"] { width: auto; text-align: left; }
+	.navbox li a, .navbox li .self { white-space: normal; }
 	.wiki-body .table th, .wiki-body .table td { padding: 4px 6px; }
 	.wiki-tiles { gap: 4px 8px; }
 	.wiki-tiles a { font-size: 0.85rem; border-right-width: 24px; min-height: 48px; }
