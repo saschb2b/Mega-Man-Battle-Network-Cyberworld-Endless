@@ -8,6 +8,7 @@
 #include "encounter.h"
 #include "events.h"
 #include "gamecall.h"
+#include "hpmemory_cap.h"
 #include "idle.h"
 #include "look_apply.h"
 #include "npc.h"
@@ -36,6 +37,8 @@ void game_hooks_install(void) {
 	/* (gpSP skips BN6's wait for VBlank as its own idle loop) */
 	idle_install();
 #endif
+	/* (HPMemory counts past BN6's 1000 max HP: issue 934, hpmemory_cap.h) */
+	hpmemory_cap_install();
 	/* (the music or effects off: Options' Audio) */
 	sound_quiet_install();
 	npc_reach_install();
