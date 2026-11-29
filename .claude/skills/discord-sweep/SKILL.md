@@ -1,6 +1,6 @@
 ---
 name: discord-sweep
-description: Sweep Cyberworld Endless's Discord server into GitHub issues through the owner's signed-in Chrome - read the channels where players report (runs-and-folders, general, the help forum) and the ideas forum, save their pictures to pr-media, file one issue a fault and one an idea with leads from the code and docs and the right labels, post each idea's ticket link in its thread and set the forum's On GitHub tag, and answer each bug report with its issue's link, nothing more. Use whenever the owner says there are new bug reports, new ideas or feedback on Discord, asks to check, sweep or triage Discord, the ideas channel or the help forum, pastes a Discord message or screenshot and wants a ticket for it, or asks to turn players' reports or suggestions into issues, even when he only says "got new bugreports" or "some ideas came in".
+description: Sweep Cyberworld Endless's Discord server into GitHub issues through the owner's signed-in Chrome - read the channels where players report (runs-and-folders, general, the help-and-bugs forum) and the ideas forum, save their pictures to pr-media, file one issue a fault and one an idea with leads from the code and docs and the right labels, post each idea's ticket link in its thread and set the forum's On GitHub tag, and answer each bug report with its issue's link, nothing more. Use whenever the owner says there are new bug reports, new ideas or feedback on Discord, asks to check, sweep or triage Discord, the ideas channel or the help forum, pastes a Discord message or screenshot and wants a ticket for it, or asks to turn players' reports or suggestions into issues, even when he only says "got new bugreports" or "some ideas came in".
 ---
 
 # The Discord sweep
@@ -52,11 +52,10 @@ Load the chrome-browser skill, open a tab of your own and go to
 | --- | --- | --- |
 | `#runs-and-folders` | 1572978701002350633 | Most bug reports, with pictures, among talk of runs |
 | `#general` | 1572977738938195990 | Reports and wishes in passing |
-| `help` (forum) | 1572978564767285561 | Setup, saves, "Bug?" posts |
+| `help-and-bugs` (forum, `help` until 29 November 2026) | 1572978564767285561 | Setup, saves, "Bug?" posts |
 | `ideas` (forum) | 1572978639568511006 | A thread an idea, or several in one |
 
-Other channels (`#net-square`, `#screenshots-and-clips`,
-`#battle-network`, `#dev-talk`) only when he names them; `cw.channels()`
+Other channels (`#net-square`, `#dev-log`) only when he names them; `cw.channels()`
 lists what the sidebar shows.
 
 Paste [scripts/discord_page.js](scripts/discord_page.js) whole into one

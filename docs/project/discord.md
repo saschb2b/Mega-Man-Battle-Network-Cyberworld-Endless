@@ -36,9 +36,9 @@ settings read in German there.
 | Category | Channels |
 | --- | --- |
 | Start here (read-only) | `#rules`, `#announcements` (an announcement channel other servers can follow), `#links` |
-| Community | `#general`, `#runs-and-folders`, `#screenshots-and-clips`, `#net-square` (opponents for NetBattles, trades, the week's DeepNet), `#battle-network` (the original games) |
-| Help & ideas | `help`, a forum whose posts need a tag: Solved, Bug?, Setup & ROM, Saves, Online and one a system; `ideas`, a forum with a tag a topic and two only mods set, On GitHub (made an issue) and Not planned |
-| Development | `#dev-talk` |
+| Community | `#general` (the game and anything around it, the original games too), `#net-square` (opponents for NetBattles, trades, the week's DeepNet), `#runs-and-folders` (runs, folders, NaviCust setups, screenshots and clips) |
+| Help & ideas | `help-and-bugs`, a forum whose posts need a tag: Solved, Bug?, Setup & ROM, Saves, Online and one a system; `ideas`, a forum with a tag a topic and two only mods set, On GitHub (made an issue) and Not planned |
+| Development | `#dev-log` (what is being worked on, in pictures, and talk about the source, ports and reverse engineering) |
 | Voice | Lounge |
 | Mods (private) | `#mod-chat`, `#mod-log` (AutoMod's, the raid protection's and Discord's community messages) |
 
@@ -49,6 +49,18 @@ may mention, to find an opponent). Onboarding asks what a player is there for
 (runs, online, development, voice) and which pings they want; the Server
 Guide's tasks are saying hi, showing a run, getting the game, finding a
 NetBattle and reading the rules.
+
+The layout is as wide as the talk (the owner, 29 November 2026). Ten days
+in, 45 messages of 17 people were all in `#general`, runs, questions and
+the original games alike; `#screenshots-and-clips`, `#net-square` and
+`#battle-network` had none, and one player's bug reports with their
+pictures went to `#runs-and-folders`, nothing being named for bugs. So
+the two empty channels of sharing and of the original games went (into
+`#runs-and-folders` and `#general`), `help` became `help-and-bugs`,
+`#dev-talk`, where only the owner posted his work in pictures, became
+`#dev-log`, and `#net-square` moved up under `#general` for what is to
+happen there each week. One busy room makes people post; a topic gets a
+channel of its own again once it crowds `#general`.
 
 ## Support there
 
