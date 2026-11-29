@@ -94,6 +94,13 @@ where a walk goes in (session 76, [the way-on
 arrow](../level-design/way-on-arrow.md)); at home too, pushing a while
 where the pad goes nowhere brings the arrow, as on a layer.
 
+The chip archive's Mr.Prog ([The chip archive](../../game/meta/archive.md),
+issue #918) stands against the room's back wall at world (20, -78),
+right of the link square there and left of BN6's glass table, off every
+walk, facing the room, in every run but the week's net. He takes a
+spare chip in a code the archive lacks, one a talk, from the list he
+writes as the Pack changes (`archive_prog.c`).
+
 The courier (issue #108): playtests jacked out only when told to, and the
 owner wanted no more "take time to explore" talk, so the choice is shown
 where it is made. While the town holds something for the visit a Mr.Prog

@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "archive.h"   /* (the chip archive, the meta layer's too: docs/game/meta/archive.md) */
+
 /* (the ids are kept in profiles and runs, so a folder's never changes;
  * 6 and 7 are BN6's Extra and Navi presets made a start's, 8 stays free
  * (its Support preset, left out), 9-11 the archetypes', issue #865, and
