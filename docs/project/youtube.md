@@ -3,7 +3,7 @@ type: Process
 title: "YouTube"
 description: "The trailers on YouTube: the channel (@Saschb2b), a video per trailer in one playlist, the 4K masters `tools/trailer_youtube.py` makes, the thumbnails `tools/trailer_thumbnail.py` draws, the narrator, what each video's fields hold, how an upload goes, and each release's step."
 tags: [project, youtube, trailers]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T23:58:44Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T19:51:32Z }
 ---
 
 # YouTube
@@ -94,7 +94,7 @@ series' blueprint.
 | Field | Value |
 | --- | --- |
 | Title | `HOOK \| Cyberworld Endless VERSION Trailer`, the cut's `YOUTUBE_HOOK` (the news in its first forty letters, which is what a phone shows). Until 16 November 2026 the ten before 0.22.0 read `Cyberworld Endless VERSION Trailer – TAGLINE`, the tagline the release's notes' `description`; `tools/trailer_youtube.py` still falls back to that for a cut with no hook |
-| Description | the tagline and the notes' first paragraph (without "the Nth beta"), the release date, the links (play in the browser, download, the release on GitHub, itch.io, the source), the ROM it needs, Capcom's notice, three hashtags |
+| Description | the tagline and the notes' first paragraph (without "the Nth beta"), the release date, the links (play in the browser, download, the release on GitHub, itch.io, the Discord, the source, a coffee), the ROM it needs, Capcom's notice, three hashtags |
 | Tags | `trailer_youtube.TAGS` |
 | Language | English |
 | Thumbnail | The cut's thumbnail A, with B and C in Studio's Test & compare where the channel has it (The thumbnail, above). The ten before 0.22.0 have one each, drawn over a picture of their release's notes (`('still', NAME)`), without the green NEW, which is the current trailer's alone |
