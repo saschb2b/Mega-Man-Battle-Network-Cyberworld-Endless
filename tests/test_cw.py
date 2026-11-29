@@ -387,6 +387,20 @@ def scenario_cast():
             cast.close()
 
 
+def input_limit():
+    """shot --input past its 512 steps is refused with the count and the limit, never cut short (src/dev/capture.c):
+    the refusal is at the command line, before any game starts, so the host binary alone shows it (skipped without one)."""
+    if not os.path.exists(cw.BIN):
+        print('agents\' tools: the --input limit skipped (no host build: python3 tools/cw.py build host)')
+        return
+    try:
+        r = subprocess.run([cw.BIN, '--input', ','.join(['0:'] * 513)], capture_output=True, text=True, timeout=60)
+        check(r.returncode == 2 and '513 steps' in r.stderr and 'limit is 512' in r.stderr,
+              'a 513-step --input is refused with its count and the limit')
+    except subprocess.TimeoutExpired:
+        check(False, 'a 513-step --input is refused, not run cut short')
+
+
 def helps():
     """--help and -h answer the usage and start nothing, wherever they stand; a name that starts with a dash is refused."""
     import contextlib
@@ -444,7 +458,7 @@ def helps():
 
 
 def main():
-    for part in (routes, starts, states, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps):
+    for part in (routes, starts, states, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps, input_limit):
         if part is pictures and not pics.Image:
             print('agents\' tools: the pictures skipped (no Pillow here)')
             continue

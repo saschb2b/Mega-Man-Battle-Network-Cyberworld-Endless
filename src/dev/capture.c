@@ -158,7 +158,8 @@ static bool script_room(void) {
 static void parse_script(const char *spec) {
 	if (!script_room()) return;
 	char *copy = strdup(spec);
-	for (char *tok = strtok(copy, ","); tok && script_len < 512; tok = strtok(NULL, ",")) {
+	char *tok = strtok(copy, ",");
+	for (; tok && script_len < 512; tok = strtok(NULL, ",")) {
 		char *colon = strchr(tok, ':');
 		memset(&script[script_len], 0, sizeof script[script_len]);
 		InputStep *s = &script[script_len];
@@ -187,6 +188,12 @@ static void parse_script(const char *spec) {
 			++script_len;
 		}
 		++script_len;
+	}
+	if (tok) {   /* a script past the table's limit is refused, not cut short: it would pass for a game that stood still */
+		int given = 1;
+		for (const char *c = spec; *c; ++c) given += *c == ',';
+		fprintf(stderr, "--input: %d steps; the limit is 512 (a capture never runs a script cut short)\n", given);
+		exit(2);
 	}
 	free(copy);
 	script_left = script_len ? script[0].frames : 0;
