@@ -3,7 +3,7 @@ type: Feature
 title: "3. Going back, and the Net's clock"
 description: "Going back (issue #95): two older portals in Lan's HP lead to one `LAYER_BACK` layer of an area won, and each trip moves the Net's clock (`run.clock`), a tenth more HP for each later guardian."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-12T21:51:29Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 ---
 
 # 3. Going back, and the Net's clock
