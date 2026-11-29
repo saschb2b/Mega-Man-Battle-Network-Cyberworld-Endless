@@ -257,8 +257,6 @@ void profile_seed_begun(bool typed) {
 	profile.seeded_run = typed ? run.seed : 0;
 }
 
-bool profile_run_seeded(void) { return profile.seeded_on && profile.seeded_run == run.seed; }
-
 void profile_record_run(void) {
 	profile.runs++;
 	profile.run_open = 0;

@@ -285,7 +285,8 @@ void profile_record_run(void);
  * (issue #915). Saved with the profile's next save. */
 void profile_seed_begun(bool typed);
 /* Whether the run is one begun on a typed seed: its end opens and counts
- * nothing (docs/game/meta/seeded-runs.md) */
-bool profile_run_seeded(void);
+ * nothing (docs/game/meta/seeded-runs.md). (Inline: the statistics read it
+ * where the tests link no saves) */
+static inline bool profile_run_seeded(void) { return profile.seeded_on && profile.seeded_run == run.seed; }
 
 #endif
