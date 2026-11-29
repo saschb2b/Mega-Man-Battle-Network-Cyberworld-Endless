@@ -3,6 +3,16 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
+  a spare chip in a code the archive lacks. Send a chip in every one of
+  its codes, Cannon A, B, C and \*, and the kind is archived for good.
+  With ten kinds archived, the chip among a dive's first three gifts
+  comes from the archive; with twenty-five it is a pack of two, with
+  fifty of three, still one pick against two HPMemory or a program
+  (issue #918). Thanks to Agergo100 for the idea.
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

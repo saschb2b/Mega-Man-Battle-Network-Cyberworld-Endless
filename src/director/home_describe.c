@@ -37,6 +37,7 @@ void home_describe(FILE *f) {
 	fprintf(f, "order %s\ncourier %s\nhour %s\n", flag_get(HOME_ORDER_FLAG) ? "made" : "open",
 		flag_get(LANHP_COURIER_GONE_FLAG) ? "gone" : flag_get(LANHP_COURIER_TOLD_FLAG) ? "heard" : "waiting", hours[home_hour() & 3]);
 	home_lab_describe(f);
+	home_archive_describe(f);
 }
 
 static void print_near(int id, int x, int y, void *ctx) {

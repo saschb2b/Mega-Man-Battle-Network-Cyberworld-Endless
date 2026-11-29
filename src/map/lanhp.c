@@ -86,6 +86,17 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define LAB_MONITOR_Y (-78)
 #define LAB_TEXT 768
 
+/* The chip archive's Mr.Prog (docs/game/meta/archive.md, issue #918): a
+ * Mr.Prog of Dad's lab against the back wall, right of the link square
+ * there (56 units off its middle) and left of BN6's glass table, off every
+ * walk, facing the room; there in every run but the week's net, his words
+ * an archive of their own, which the director writes */
+#define ARCHIVE_X 20
+#define ARCHIVE_Y (-78)
+#define ARCHIVE_FACE 3     /* +y: towards the room */
+#define ARCHIVE_SPRITE 60
+#define ARCHIVE_TEXT 1280
+
 /* A way back's look (issue #110): BN6's own link marker (list 7's 0x88),
  * whose map objects 0xCB-0xCE show each link square its town's emblem
  * (animations 1-4), in its plain animation 0 instead, a ring on a cyan
@@ -128,6 +139,7 @@ static struct {
 	uint32_t courier_text;                /* the courier's words' room, 0 none */
 	uint32_t keeper_text;                 /* the gate keeper's */
 	uint32_t lab_text;                    /* the Battle Lab's keeper's */
+	uint32_t archive_text;                /* the chip archive's Mr.Prog's */
 	uint32_t gate_anim;                   /* the gate's animation byte, 0 none */
 } H;
 
@@ -208,6 +220,15 @@ static void lab(NpcList *npcs) {
 		if (part[i]) npcs->script[npcs->n++] = part[i];
 }
 
+/* the chip archive's Mr.Prog into `npcs`, his words' room cleared */
+static void archive(NpcList *npcs) {
+	static const uint8_t empty[ARCHIVE_TEXT] = { 2, 0, 0xE6 };
+	H.archive_text = mapslot_alloc(empty, sizeof empty);
+	if (!H.archive_text || !npc_need_sprite(npcs, 6, ARCHIVE_SPRITE)) return;
+	uint32_t prog = npc_talker(6, ARCHIVE_SPRITE, ARCHIVE_X, ARCHIVE_Y, 0, ARCHIVE_FACE, H.archive_text, 0, LANHP_ARCHIVE_GONE_FLAG, false);
+	if (prog) npcs->script[npcs->n++] = prog;
+}
+
 /* the ways back's marks into `npcs` */
 static void back_marks(NpcList *npcs) {
 	if (!npc_need_sprite(npcs, 7, LINK_MARKER)) return;
@@ -230,6 +251,7 @@ bool lanhp_install(void) {
 	courier(&npcs);
 	gate(&npcs);
 	lab(&npcs);
+	archive(&npcs);
 	back_marks(&npcs);
 	bool ok = mapslot_install(LANHP_GROUP, LANHP_NUMBER, &npcs, NULL, 0) &&
 		(H.warps = mapslot_own_warps(LANHP_GROUP, LANHP_NUMBER, H.arrive_x, H.arrive_y, 1)) != 0 &&
@@ -254,6 +276,12 @@ bool lanhp_keeper_say(const uint8_t *archive, int n) {
 bool lanhp_lab_say(const uint8_t *archive, int n) {
 	if (!H.lab_text || n <= 0 || n > LAB_TEXT) return false;
 	emu_write(H.lab_text, archive, (size_t)n);
+	return true;
+}
+
+bool lanhp_archive_say(const uint8_t *archive, int n) {
+	if (!H.archive_text || n <= 0 || n > ARCHIVE_TEXT) return false;
+	emu_write(H.archive_text, archive, (size_t)n);
 	return true;
 }
 

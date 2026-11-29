@@ -299,6 +299,8 @@ int ta_official(TextArchive *t, int flag, int open_flag, int level, int won, boo
 	return i;
 }
 
+_Static_assert(GIFT_MORE == PICK_MORE, "the pick shows the gift's whole pack");
+
 int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	/* what each choice gives, then the flag that it was chosen */
 	int thanks = ta_say(t, FACE_PROG, "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
@@ -312,6 +314,10 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	first = true;
 	ta_give_chip(t, g->chip, g->code, 1);
 	ta_got_chip(t, g->chip_name, g->code, &first);
+	for (int k = 0; k < g->more && k < GIFT_MORE; ++k) {
+		ta_give_chip(t, g->more_chip[k], g->more_code[k], 1);
+		ta_got_chip(t, g->more_name[k], g->more_code[k], &first);
+	}
 	/* (a new chip goes to the pack, as in BN6: the folder is the player's,
 	 * and BN6's own, unsaid) */
 	ta_flag_set(t, g->flag);
@@ -353,6 +359,8 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 		ta_give_hp_memory(t, 1);
 		ta_got_hp(t, 1, &first);
 	}
+	/* (the chip archive's, docs/game/meta/archive.md) */
+	if (g->archive) ta_page(t, FACE_PROG, g->more ? "ONE CHOICE IS A PACK OF CHIPS FROM THE LAB'S ARCHIVE!" : "ONE CHOICE IS A CHIP FROM THE LAB'S ARCHIVE!", false);
 	if (!g->brief) ta_page(t, FACE_PROG, "NOW PICK ONE!", false);
 	else if (extras) ta_page(t, FACE_PROG, "NOW,PICK YOUR GIFT!", false);
 	/* the three on the pick's screen (reward_pick.h), each one's card
@@ -362,6 +370,11 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	PickOffer o = { .n = 3, .skip = PICK_B_NOTHING };
 	o.c[0] = (PickChoice){ .what = PICK_HP, .id = 2, .script = (int16_t)hp };
 	o.c[1] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)g->chip, .code = (uint8_t)g->code, .script = (int16_t)chipped };
+	for (int k = 0; k < g->more && k < PICK_MORE; ++k) {
+		o.c[1].more_id[k] = (uint16_t)g->more_chip[k];
+		o.c[1].more_code[k] = (uint8_t)g->more_code[k];
+		o.c[1].more = (uint8_t)(k + 1);
+	}
 	o.c[2] = (PickChoice){ .what = PICK_PROGRAM, .id = (uint16_t)(g->program / 4), .code = (uint8_t)g->color, .script = (int16_t)programmed };
 	pick_open(t, PICK_GIFT, &o);
 	return i;

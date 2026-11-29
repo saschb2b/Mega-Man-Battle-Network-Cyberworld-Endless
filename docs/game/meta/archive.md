@@ -1,0 +1,128 @@
+---
+type: Design
+title: "The chip archive"
+description: "The chip archive (issue #918): a run's spare chips sent to Dad's lab from Lan's HP, one in each of a chip's codes to archive its kind for good, and the first gift of a dive drawn from the archived kinds once there are ten, a pack of two at twenty-five and three at fifty; the design, the player's proposal and what changed from it."
+tags: [game, meta, home, chips]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
+sources:
+  - id: issue-918
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/918"
+    title: "Chip donations: a starter pack earned by giving a chip in every code (Agergo100, Discord's ideas, 25 November 2026)"
+---
+
+# The chip archive
+
+A player's idea from the Discord (Agergo100, 25 November 2026, issue
+#918): give the lab a chip in every one of its codes, Cannon A, B, C and
+\*, and the kind is "donated", a Pokédex's catch; enough kinds and a run
+starts with a pack of them. The owner called it a fun addition. This page
+is the idea refined through the game-design skill and built.
+
+## What it is
+
+- **Sending.** In Lan's HP a Mr.Prog of Dad's lab stands against the back
+  wall, in every run but the week's net. Talked to, he says how many kinds
+  are archived and what that makes of a dive's first gift, then lists up
+  to six chips MegaMan could send: spares (copies past what his three
+  folders hold, Trade Central's rule) in a code the archive lacks, the
+  kinds nearest whole first. The one picked leaves the Pack, its code is
+  kept in the profile, and the run is saved again with it gone. One chip
+  a talk; a code sent once is never asked for again.
+- **Archived.** A kind is archived once every code its record lists has
+  been sent (Cannon: four, A, B, C and \*; a chip of one code, one). It
+  stays archived in every run after. Every chip a run can hold counts:
+  standard, Mega and Giga, BN6's and the older games' alike.
+- **The gift.** The dive support Mr.Prog on a run's first layer offers
+  one of three: two HPMemory, a chip, a NaviCust program. From ten
+  archived kinds the chip is one of the archived standard kinds instead of
+  his own roll; from twenty-five it is a pack of two, from fifty a pack of
+  three, each a different kind, each in the folder's code where it comes
+  in one. He says so before the pick ("ONE CHOICE IS A PACK OF CHIPS FROM
+  THE LAB'S ARCHIVE!"); the pick's row shows the first chip and "+1" or
+  "+2", its information box names them all. The pack goes to the Pack, as
+  every gift does.
+
+## Through the game-design skill
+
+- **The dialectic** is the meta layer's own, **what you bring against what
+  you find** ([The meta layer's design](design.md)), and inside the run
+  its other half, **prepare or press on**: a spare sent is gone from this
+  run's trades and folder edits for a later run's start. It costs the run
+  something now, which is what makes the archive a choice and not a
+  collection that fills itself as the Library does.
+- **The loop layers.** The session loop (a visit home) gets one more
+  errand that reads the Pack; the meta loop gets a long goal with a
+  visible next step (the Prog names the kinds to the next step, and lists
+  the kinds nearest whole first: the chase is a list, not a search). Its
+  output feeds the next run's first minute, closing the loop.
+- **The patterns.** *Collection with a completion rule* (Pokédex, the
+  Library's own pages): a kind counts only whole, so the codes a run's
+  finds come in matter again past the folder. *Meta unlocks variety*: the
+  first step changes which chip the gift holds, not how many.
+  *Opportunity cost*: the pack is one choice of three, against HPMemory
+  and a program, so it never stacks on them. *Front-load the first reward
+  modestly*: ten kinds is two or three runs of spares, the next steps far
+  enough off to stay a goal.
+- **Ludonarrative.** Dad's first call already says what carries over: a
+  dive's chips vanish, the PET's Library keeps their data. The archive is
+  the lab keeping more than the data's name: a chip sent in each code is a
+  chip the lab can rebuild, and the dive support program, also Dad's,
+  hands it out at the next dive. The archive Prog says the first half in
+  three boxes ("A DIVE'S CHIPS VANISH WHEN IT ENDS. THE LAB KEEPS THEIR
+  DATA,THOUGH!") and nothing of BN6's own chips or codes, which a BN
+  player knows.
+
+## The proposal, and what changed
+
+| The player's proposal | Here | Why |
+| --- | --- | --- |
+| A starter pack given at every new run, lost if skipped, an option to auto-take it | The pack is one of the dive support Mr.Prog's three gifts | A pack on top of the gift moves act 1, which is kept scarce on purpose ([The opening plan](../economy/opening-plan.md)), and meta power is the stance's exception, not its rule. As a choice it costs the HPMemory or the program, and "skipped" is simply the other pick. |
+| Its first level at 20 kinds donated | The first step at 10 kinds, and it changes the gift's chip, not their number | A first reward within two or three runs, as the meta layer's teaching asks; the first step adds no power at all. |
+| Levels: more and better chips, * codes, rares guaranteed, a chance of a Mega or Giga | Two chips at 25 kinds, three at 50; standard chips only, in the folder's code where they have it | Megas and Gigas at the start and guaranteed rares are power across runs ([The meta layer's design](design.md), variety not power). The pack's size is the one dial, and at its most it is two chips more than a gift ever gave, still under the flat economy's act 1. |
+| The pool from the donated chips | The pool is the archived kinds alone | As proposed: the chase decides what the pack can hold. Only whole kinds count, so a pack is never a chip in a code the player never sent. |
+| Donating at the homepage, or on a random layer | In Lan's HP alone | Home is reached after every act and at the run's start; a layer's Mr.Prog already has his errands. One place keeps the rule clear. |
+
+## Its numbers
+
+The steps are `ARCHIVE_STEP_1`-`3` (10, 25, 50) in `src/core/archive.h`.
+What a run hands out is unchanged for a profile with fewer than 25 kinds:
+the first step swaps the gift's chip for another, and `build.py economy`
+runs on a profile with no archive. At 25 and 50 the gift's chip row holds
+one or two chips more, taken in place of two HPMemory or a program: act
+1's chips rise from about 9.5 to 11.5 at most where it is picked, below
+the flat plan's 12.2 ([The opening plan](../economy/opening-plan.md),
+Before and after). The statistics' run-start and run-end events say
+nothing of it yet; how fast profiles reach each step is the number to
+read first if the steps are to move.
+
+## Where it lives
+
+- `src/core/archive.c`: the profile's record (`Profile.archive`, a nibble
+  a chip id, a bit a code by its ChipInfo place), whether a kind is whole,
+  the count, the steps, the pack's draw (the layer's seed, in a stream of
+  its own, so the first layer's other rolls stay as they were). Profiles
+  saved before read it empty: the profile grew at its end, 1152 to 1664
+  bytes; `Run` is untouched.
+- `src/director/archive_prog.c` and `archive_words.c`: the Prog's course at
+  home (his list from the Pack, looked at again every two seconds while
+  he is not talking; a pick's chip taken with BN6's own TakeChips; his
+  word), and his lines. His place is `src/map/lanhp.c`'s `ARCHIVE_X`,
+  `ARCHIVE_Y`, flag `0x14E3` keeping him away in the week's net, his picks
+  `0x14E4`-`0x14E9`, his first words heard `0x14EA`.
+- `src/emu/pack_spares.c`: the Pack's copies of a chip in a code, the
+  folders', the spares past them; Trade Central's spares read the same.
+- `src/layer/layer_objs.c` (`archive_gift`) and `reward_words.c`: the
+  gift's pack, given chip by chip; `src/director/reward_pick_draw.c`: its
+  row's "+N" and its box.
+- `--dev archive=N` archives the first N standard kinds at the start, for
+  pictures and `tests/scenarios/home_archive.py`.
+
+## Not yet
+
+- **A mark in the Library.** The issue's last open point: an archived
+  kind could carry a mark on its Library row, and each page a count of
+  them. The Library is a screen of ours ([The Library, a page per
+  entry](library.md)), so it can; it waits for the owner's word on how it
+  looks beside BN6's own rows.
+- **The archive's own page** listing what is sent, kind by kind, with the
+  codes still missing: the Prog's list names the six nearest whole today.

@@ -394,6 +394,7 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The people of AsterLand and the Cyber Academy (the clerk, the NetBattle club), and the Number Trader's sign | `src/world/place_lines.c` |
 | Requests at home: the askers' offers, waits and pay, the board's post, MegaMan on a request in the Net and at home | `src/world/job_words.c` |
 | MegaMan and Lan coming home to Lan's HP after an act; MegaMan at its portals; the courier Mr.Prog there | `src/director/home_words.c` |
+| The chip archive's Mr.Prog in Lan's HP: his first words, the archive's count and the gift it makes, the chips to send, his word on one sent | `src/director/archive_words.c` |
 | The Net Square's gate in Lan's HP: its keeper Mr.Prog, MegaMan before and after a visit | `src/director/gate_words.c` |
 | The Net Square: MegaMan's menu, another player's card, the channel keeper | `src/online/square_words.c` |
 | The Net Square's life: the greeter and the referee Mr.Progs (the referee's call on a bout and its count), the walking GreenNavi and GirlNavi, the Board's posts (the trade board's offers among them), what a prop is | `src/online/square_life_words.c` |

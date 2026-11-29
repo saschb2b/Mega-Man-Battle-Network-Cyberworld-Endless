@@ -24,6 +24,9 @@ typedef struct {
  * shelf's eight bytes, a byte a bit set and a 32-bit mark, were never
  * released; a profile that held them starts its shelf afresh. */
 #define SHELF_KEPT 0x5753u
+/* The chip archive's bytes: a nibble for each of the Library's 1024 chip
+ * ids (archive.h) */
+#define ARCHIVE_BYTES 512
 
 typedef struct {
 	int runs;
@@ -212,11 +215,17 @@ typedef struct {
 	uint32_t look_find_run;
 	uint16_t looks_told;
 	uint8_t look_find, looks_mailed;
+	/* the chip archive (issue #918, docs/game/meta/archive.md; archive.h): the
+	 * codes of each chip sent to Dad's lab from a run's spares, a nibble a
+	 * chip id (the low one the even id's), bit s its ChipInfo code s; a
+	 * profile saved before reads them 0 */
+	uint8_t archive[ARCHIVE_BYTES];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
 enum { BTLR_CARD_HELD = 1 };
-enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };
+enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4,
+	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };
 enum { FEAT_PA = 1 /* a Program Advance used: Z-Canon */, FEAT_DRY_ACT = 2 /* an act cleared without a Recovery chip: Busting */,
 	FEAT_NAVI = 4 /* a Navi chip used: Navi */ };
 /* (issue #865's archetypes, bits 5-7) */

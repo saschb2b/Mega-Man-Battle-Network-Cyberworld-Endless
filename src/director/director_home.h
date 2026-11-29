@@ -77,6 +77,16 @@ void home_lab_frame(void);
  * test battle ended, "leaving" while it asks "Leave the Lab?"), its battle
  * fought or its folder edited; reads only */
 void home_lab_describe(FILE *f);
+/* The chip archive's Mr.Prog (archive_prog.c; docs/game/meta/archive.md):
+ * a visit of Lan's HP begins, his words written with the spares the
+ * archive lacks, and he there but in the week's net; each frame at home,
+ * a chip picked sent (taken from the Pack, its code kept in the profile,
+ * the run saved again) and his word on it, his list written again as the
+ * Pack changes; and in words, in Lan's HP (`archive prog|none kinds K
+ * pack P offers N`), reads only */
+void home_archive_visit(void);
+void home_archive_frame(void);
+void home_archive_describe(FILE *f);
 /* The place's name for the map's label: Lan's HP, his house or room,
  * AsterLand, the Cyber Academy, or the town's. */
 const char *home_place_name(void);
