@@ -105,3 +105,11 @@ Server it read, and the portal's way the trader.
 of its own ([the voice rules](../../voice/rules.md), Where the lines live);
 the Undernet's line is in `service_words.c` with the warp's other words.
 Each call is one box of six words or fewer, no flags in the catalog.
+
+## Where it goes next
+
+The read is built and the fork is still not shown: a player deep into
+the game had not seen that the run branches (issue #922).
+[A layer's ways on, chosen at the pad](../../game/ways-on.md) proposes
+the choice on a panel at the pink pad, both ways in view, where these
+lines become MegaMan's word on the way under the cursor.
