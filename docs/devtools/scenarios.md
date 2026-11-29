@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T10:55:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T21:30:20Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -176,7 +176,7 @@ on every seed ([tools/play.py](play.md) has the steps):
   `npc`, `vault`, `navigate`, `official`, `challenge`, `duel`, `trader`,
   `bugtrader`, `gate`, `gift`), the exit pad (`exit`: on an act's first layer from the second act it opens the ROUTE screen, `ways up`), a Mystery Data by its colour
   (`green`, `blue`, `purple`) or by the key item in it (`scrtdata`,
-  `regup`), a lock (`block`), the Navi who knows its P-Code (`teller`) or
+  `regup`; `rich` the one that holds an HPMemory below BN6's cap), a lock (`block`), the Navi who knows its P-Code (`teller`) or
   hints at an invisible path (`hinter`); a number after a kind or a colour
   is a later one (`npc2`). A pad is stepped on, so `exit`, `return`,
   `teleport`, `gap`, `lane` and `path` put him on it (`exitside`: two
@@ -196,7 +196,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
-| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `locks N` (still standing), `pcode told`, `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path` | a layer | `layer_describe`, `layer_describe.c` |
+| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `locks N` (still standing), `pcode told`, `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
 
 With `CYBERWORLD_STATE_POS=1` first in its START a scenario also reads
 `held`: `held=none` is MegaMan free, so
