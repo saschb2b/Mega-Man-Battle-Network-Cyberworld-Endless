@@ -57,12 +57,12 @@ lists what the sidebar shows.
 
 Paste [scripts/discord_page.js](scripts/discord_page.js) whole into one
 `javascript_tool` call. It leaves `window.cw` on the page:
-`cw.messages()`, `cw.threads()`, `cw.savePictures()`, `cw.post()`,
-`cw.tag()` and `cw.show(value, from)`, which returns a long answer 900
-characters at a time (the tool cuts longer ones off). The tool's
-`navigate` loads the page afresh and loses it; a click on a channel in
-Discord's sidebar keeps it
-(`document.querySelector('a[href="/channels/GUILD/CHANNEL"]').click()`).
+`cw.messages()`, `cw.older()`, `cw.threads()`, `cw.savePictures()`,
+`cw.post()`, `cw.tag()` and `cw.show(value, from)`, which returns a long
+answer 900 characters at a time (the tool cuts longer ones off). The
+tool's `navigate` loads the page afresh and loses it, so move inside
+Discord with `await cw.go('CHANNEL_ID')` (a click in the sidebar) and
+`await cw.open('THREAD_ID')` (a forum's post, from the forum's page).
 
 ## 2. Find what is new
 
@@ -75,8 +75,10 @@ gh issue list --state all --limit 30 --search "discord.com/channels in:body" \
 ```
 
 A message whose link an issue holds is done. In the text channels read
-back from the newest message to the last one an issue links (scroll up
-and call `cw.messages()` again; ids grow with time). In the forums,
+back from the newest message to the last one an issue links:
+`await cw.older()` scrolls up and returns every message on the way (ids
+grow with time). The page itself holds few: ten, with Chrome's window
+hidden, so `cw.messages()` alone misses most of a day's talk. In the forums,
 `cw.threads()` on the forum's page lists every post with its tags: an
 idea without **On GitHub** or **Not planned** is new, a help post
 without **Solved** is open.
@@ -253,7 +255,18 @@ and why, and the drafted reply. Offer the fixes; do not start them.
 - Screenshots and `zoom` time out while Chrome's window is hidden; the
   page's text and the helpers still work.
 - A message that follows its author's last one carries no name; the
-  helper takes the one before it.
+  helper takes the one before it. A line of the server's ("... ist auf
+  den Server gehüpft") has none either and shows under the last author:
+  it is nobody's message.
+- A reply's row holds the message it answers as a preview, name and
+  text. Read by the first name and text in the row, three messages of a
+  thread came out under each other's authors (29 November 2026); the
+  helper now takes each by the message's own id and gives the preview
+  as `reply_to`.
+- A link in a message (a wiki page) counts among its `pictures` where
+  Discord draws a preview with a picture; `cw.savePictures` saves it
+  like an attachment. Look before pushing: only the players' own
+  screenshots go to `pr-media`.
 - Times on the page are the owner's local time; `cw.messages()` gives
   each message's own UTC time.
 

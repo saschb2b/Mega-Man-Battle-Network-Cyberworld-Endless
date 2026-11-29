@@ -40,24 +40,76 @@ window.cw = (() => {
     }));
   }
 
-  // The messages on screen, oldest first: [{id, author, at, text, pictures}].
-  // A message that follows its author's last one has no name of its own
-  // and takes the one before it. Scroll up and call again for older ones.
+  // The messages on screen, oldest first:
+  // [{id, author, at, text, pictures, reply_to}]. Each part is taken by
+  // the message's own id: a reply carries the message it answers as a
+  // preview, with that one's name and text in it, and the first name or
+  // text found in the row would be the preview's. A message that follows
+  // its author's last one has no name of its own and takes the one
+  // before it; so does a line of the server's ("... joined"), which is
+  // nobody's. Call older() for the ones above.
   function messages() {
     let author = '';
     return [...document.querySelectorAll('li[id^="chat-messages-"]')].map(li => {
-      const u = li.querySelector('[id^="message-username-"]');
+      const id = li.id.split('-').pop();
+      const u = document.getElementById('message-username-' + id);
       if (u) author = u.innerText.split('\n')[0].trim();
-      const t = li.querySelector('time');
-      const c = li.querySelector('[id^="message-content-"]');
+      const t = li.querySelector('time[id^="message-timestamp-"]') || li.querySelector('time');
+      const c = document.getElementById('message-content-' + id);
+      const reply = li.querySelector('[id^="message-reply-context-"]');
       return {
-        id: li.id.split('-').pop(),
+        id,
         author,
         at: t ? t.getAttribute('datetime') : '',
         text: c ? c.innerText : '',
         pictures: li.querySelectorAll('a[class*=originalLink]').length,
+        reply_to: reply ? flat(reply.innerText).slice(0, 80) : '',
       };
     });
+  }
+
+  // Older messages of the channel or thread open now: scrolls its list
+  // to the top PAGES times, Discord loading more each time, and returns
+  // every message seen on the way, oldest first (the page keeps only
+  // some fifty in it, and with Chrome's window hidden far fewer).
+  async function older(pages = 4) {
+    const first = document.querySelector('li[id^="chat-messages-"]');
+    if (!first) return [];
+    let scroller = null;
+    for (let p = first.parentElement; p; p = p.parentElement) {
+      if (/scroll|auto/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) { scroller = p; break; }
+    }
+    const seen = {};
+    const grab = () => messages().forEach(m => { seen[m.id] = m; });
+    grab();
+    for (let i = 0; scroller && i < pages; i++) {
+      scroller.scrollTop = 0;
+      scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
+      await wait(1500);
+      grab();
+    }
+    return Object.values(seen).sort((x, y) => (BigInt(x.id) < BigInt(y.id) ? -1 : 1));
+  }
+
+  // Goes to a channel or forum by its id through the sidebar, which
+  // keeps these helpers loaded (the tool's navigate does not).
+  async function go(channelId) {
+    const a = document.querySelector(`a[href="/channels/${guild()}/${channelId}"]`);
+    if (!a) throw new Error('no such channel in the sidebar');
+    a.click();
+    await wait(4000);
+    return document.title;
+  }
+
+  // Opens a forum's post from the forum's own page, by its id.
+  async function open(threadId) {
+    const card = document.querySelector(`[data-item-id="${threadId}"]`);
+    if (!card) throw new Error('no card for that post on this page (scroll to it)');
+    card.scrollIntoView({ block: 'center' });
+    await wait(300);
+    (card.querySelector('[role=button], a, h3') || card).click();
+    await wait(4000);
+    return location.pathname.split('/').pop();
   }
 
   // A forum's posts, on the forum's own page: [{id, tags_and_text}]. The
@@ -153,6 +205,6 @@ window.cw = (() => {
     return { was_set: was === 'true', card: flat(after.innerText.replace(/\n+/g, ' | ')).slice(0, 120), menus_open: document.querySelectorAll('[role=menu]').length };
   }
 
-  return { show, channels, messages, threads, savePictures, post, tag, wait };
+  return { show, channels, messages, older, go, open, threads, savePictures, post, tag, wait };
 })();
 'cw ready';
