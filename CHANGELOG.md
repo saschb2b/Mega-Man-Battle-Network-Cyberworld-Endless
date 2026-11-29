@@ -3,21 +3,22 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.24.2 (2026-11-29)
 
-- **The site has a wiki, in the FAQ's place.** 128 articles on the game,
+- **The site has a wiki, in the FAQ's place.** 170 articles on the game,
   each in English and Japanese: its setup on every system, a run and
-  what it holds, MegaMan, chips, areas, guardians, events, online play,
+  what it holds, MegaMan, chips, areas, every guardian, events, online play,
   what carries over and how the project works, with a search, categories
   and an **Edit this page** link on each. Every page's bar says **Wiki**
   where FAQ stood; an old link to the FAQ, such as `faq/#rom`, leads to
   the article that answers it.
 
-- **Fixed: HPMemory counts past 1000 HP.** BN6 stops MegaMan's max HP at
-  1000, so in a long run a dealer still took zenny for an HPMemory and a
-  guardian still gave them, and none counted. Max HP now goes on to 9999,
-  20 an HPMemory as before (issue #934). Thanks to BlockMan for the
-  report.
+- **Fixed: the Net Dealer sold HPMemory that counted for nothing.** BN6
+  stops counting HPMemory at 1000 max HP, and a dealer still took zenny
+  for one there. At 1000 he no longer lists it. Past 1000, max HP grows
+  with the NaviCust's HP+ programs alone. A guardian's Guardian Data
+  still names its five there; they cost nothing and count for nothing
+  (issue #934). Thanks to BlockMan for the report.
 
 - **Fixed: a guardian could wait on an ordinary walkway.** A guardian's
   layer could be made without its arena, so he stood on a walkway and was

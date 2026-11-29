@@ -3167,6 +3167,29 @@ WIKI_SHOTS = [
      [(3200, 'glitch-pick')], {}),
 ]
 SCREENSHOTS += WIKI_SHOTS
+
+
+# 0.24.2's notes (a hotfix): a guardian's arena on BN5's area 5 at layer 18 (seed 4, issue #932: it had none), AsterLand's
+# colour counter with the palette question whole (#927, #928; Lan's room to the counter as tests/scenarios/looks_question.py
+# walks it), a BN6 DarkChip's card in Folder Edit with its description (#912), a warp pad's lit centre in the Judge Tree
+# Comp (#913: the arrival pad on layer 2 of seed 9622, MegaMan stepped off it), the PET's menu on layer 1 with no label
+# cut under its strip (#887)
+N242_SHOTS = [
+    n24_run(['guardian-arena-bn5'], '--scene emu --net-biome x5 --run-depth 18 --guardian 26 --seed 4 --dev quiet,god',
+            'wait 150; mash A 400; wait 20; by arena; wait 10; hold AHEAD 60; wait 300; mash A 60; wait 20; hold AHEAD 80; wait 320; shot'),
+    n24_run(['asterland-price'], '--scene town --seed 2 --dev zenny=20000',
+            N24_ROOM + 'place -62 80 3; wait 10; hold DOWN 24; wait 300; place -78 55 1; wait 10; hold DOWN 30; wait 300; '
+            'place -156 -40 7; wait 10; hold UP+LEFT 62; wait 300; place 23 -40 7; wait 10; press A; wait 60; press A; wait 60; '
+            'press A; wait 40; press A; wait 40; wait 20; hold DOWN 6; wait 20; press A; wait 40; wait 90; press A; wait 90; shot'),
+    n24_run(['darkchip-description'], '--scene town --seed 2', N24_ROOM + 'press START; wait 40; chip 286 * 1; ' + N24_FOLDER_EDIT + 'shot'),
+    n24_run(['judge-tree-pad'], '--scene emu --run-depth 1 --net-biome 13 --seed 9622 --dev quiet,god',
+            'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60; by exit; wait 20; hold AHEAD 30; wait 10; mash A 500; wait 100; hold RIGHT 16; wait 30; shot'),
+    n24_run(['pet-menu-no-label'], N24_FIRST, N24_LAYER + 'press START; wait 60; shot'),
+    # (the Net Dealer's list at HPMemory's cap, 45 given by the dev talk: no HP Memry row, issue 934)
+    n24_run(['hp-cap-dealer'], '--scene emu --seed 3 --run-depth 2 --dev quiet --talk hpmemory45:300,zenny:310',
+            'wait 150; mash A 300; wait 20; mash A 600; wait 200; by shop; wait 10; ' + 'press A; wait 30; ' * 3 + 'press A; wait 100; ' * 3 + 'shot'),
+]
+SCREENSHOTS += N242_SHOTS
 WHOLE_ROMS_A += ('3ds-both-roms',)
 # (the shared dive's pictures, docs/screenshots/dive-*.png and docs/clips/dive-crew.gif, are no entries here: two or
 # three games on a local server at the clock's pace, tests/scenarios/online_week.py's and online_crew_view.py's
@@ -4302,3 +4325,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

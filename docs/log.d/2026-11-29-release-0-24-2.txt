@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-29T17:30:00Z
+* **Creation**: releases/v0.24.2.md (0.24.2's notes: players' reports fixed, the site's wiki), releases/index.md and releases/overview.md (its line).
