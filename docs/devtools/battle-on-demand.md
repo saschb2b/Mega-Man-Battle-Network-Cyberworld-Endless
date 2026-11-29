@@ -58,7 +58,10 @@ Navis) take ids 0x1C4-0x1DB, four a Navi (V1, V2, V3, SP): Colonel
 engine (`--dev xnavicontrol` puts the control HeatMan at 0x1C4-0x1C9).
 The `onehit` step (`0:onehit`) holds every enemy at 1 HP from there on,
 as `--dev onehit` does: a long fight's end, the control Navi's `delete`
-spec. A
+spec. The `wipe` step (`0:wipe`, play.py's `wipe`; `--dev wipe` from the
+start) sets every enemy's HP to 0 from there on: each is deleted where it
+stands and the battle won, whatever it holds or wherever it went, the
+[field check](field-check.md)'s end of each battle. A
 layer dressed as BN5's area has longer arrival words, and its random
 battles are BN5's: seed 15's first area is BN6's own.
 

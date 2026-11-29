@@ -39,7 +39,7 @@
 /* ---- scripted input and captures for headless tests ---- */
 /* A step holds buttons for some frames; one of no frames takes a picture
  * or writes the state instead (remote play). */
-typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, netpass, emote, sig; unsigned hold; bool placed, flagged, battle, held, onehit, lab, ahead, home; } InputStep;
+typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, netpass, emote, sig; unsigned hold; bool placed, flagged, battle, held, onehit, wipe, lab, ahead, home; } InputStep;
 /* (the steps taken from the heap by the first script, as only headless
  * tests and remote play have one: a megabyte no game holds otherwise) */
 #define SCRIPT_MAX 1024
@@ -100,10 +100,11 @@ static bool place_parse(const char *words, InputStep *s) {
 }
 
 /* a dev step that takes its words whole ("foes SPEC", "status SPEC",
- * "swap FORMS", "xrecord ADDR", "chip ID CODE [N]" or "chip ID", "cross F", "folder K", "onehit", "by NAME"), into its step;
+ * "swap FORMS", "xrecord ADDR", "chip ID CODE [N]" or "chip ID", "cross F", "folder K", "onehit", "wipe", "by NAME"), into its step;
  * false where `tok` is none */
 static bool text_step(const char *tok, InputStep *s) {
 	if (!strcmp(tok, "onehit")) s->onehit = true;
+	else if (!strcmp(tok, "wipe")) s->wipe = true;
 	else if (!strncmp(tok, "foes ", 5)) snprintf(s->foes, sizeof s->foes, "%s", tok + 5);
 	/* (the foes as the Battle Lab's test battle: lab_battle.h) */
 	else if (!strncmp(tok, "lab ", 4)) { snprintf(s->foes, sizeof s->foes, "%s", tok + 4); s->lab = true; }
@@ -145,7 +146,7 @@ static bool text_step(const char *tok, InputStep *s) {
 /* whether a step is one of the dev steps (no buttons, no frames of its own) */
 static bool dev_step(const InputStep *s) {
 	return s->placed || s->flagged || s->battle || s->home || s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->cross || s->folder || s->sig || s->held ||
-		s->onehit || s->netpass || s->trade[0] || s->reconnect[0] || s->emote || s->stap[2] || s->dump[0] || s->by[0] || s->board[0] || s->drop[0] || s->look[0];
+		s->onehit || s->wipe || s->netpass || s->trade[0] || s->reconnect[0] || s->emote || s->stap[2] || s->dump[0] || s->by[0] || s->board[0] || s->drop[0] || s->look[0];
 }
 
 /* "30:,2:A,10:,2:RIGHT" -> steps of (frames, buttons). */
@@ -296,6 +297,8 @@ static void emu_steps(const InputStep *s) {
 	if (s->held) director_dev_hold(s->hold);
 	/* (every enemy held at 1 HP from now on, as --dev onehit: a long fight's end) */
 	if (s->onehit) devtools_parse("onehit");
+	/* (every enemy's HP 0 from now on: each deleted, the battle won, whatever stands where) */
+	if (s->wipe) devtools_parse("wipe");
 	if (s->netpass == 1) netpass_screen_open();
 	if (s->netpass == 2) netpass_stamp_begin();
 	if (s->netpass == 3) talk_start(square_greeter_grew_words(netpass_full()), FACE_PROG);

@@ -1,0 +1,4 @@
+{
+  "date": "2026-11-30",
+  "what": "A virus's move's end located (bn6_panels.h BN6_MOVE_END 0x0810A9EA, BN5's twin 0x08104B96; docs/rom/liberation.md): BN5 sets the mover's facing from the field there, Surrounded's two pairs facing each other, BN6's twin does not; Shrubby's row walk (0x08113484) then never ended from column 1 facing left (issue #987). A hook sets the facing as BN5's on fields none of BN6's plain ones (src/emu/moved_facing.c)."
+}
