@@ -10,6 +10,7 @@
 typedef struct {
 	bool god;       /* MegaMan's HP stays full, in battle and out */
 	bool onehit;    /* enemies keep 1 HP: one hit deletes them */
+	bool wipe;      /* enemies' HP 0 from now on: every one deleted, the battle won (a field's check, tools/field_check.py) */
 	bool quiet;     /* no random battles */
 	bool sliprun;   /* SlipRunr's slide, as if on the board: B slides MegaMan on the net (issue #697's scenario) */
 	bool fragile;   /* MegaMan keeps 1 HP in battle: the run ends at the first hit */

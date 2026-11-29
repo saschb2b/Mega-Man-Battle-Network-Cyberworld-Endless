@@ -63,6 +63,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   nothing of it stays (issue #921).
   Thanks to Agergo100 for the idea.
 
+- **Fixed: a Shrubby could stop the game in a Surrounded battle.** On a
+  liberation's field with foes on both sides of MegaMan, a Shrubby that
+  moved from the right pair to the left one kept facing left, and its
+  attack ran on past the field's edge for good: the battle stood still.
+  A foe that moves to the other side now turns to face MegaMan, as BN5
+  turns its own on that field, and every virus family has been fought on
+  each of a liberation's fields to make sure each battle can end
+  (issue #987). Thanks to unprimed_hunter for the report.
+
 - **Fixed: HPMemory past 1000 max HP was still given and named.** A
   guardian's Guardian Data said "5 HPMemory", a rich Mystery Data held
   one, and the NetBattler's guardian dare paid two, where BN6 counts none

@@ -40,6 +40,7 @@
 #include "liberation_field.h"
 #include "liberation_state.h"
 #include "liberation_team.h"
+#include "moved_facing.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "soulproxy.h"
@@ -199,6 +200,8 @@ void lib_battle_install(void) {
 	grab_search_install();
 	/* (MegaMan's side's aim turned round between a Surrounded field's two sides: GolmHit's fist, BN4's moved chips) */
 	turned_aim_install();
+	/* (a foe that moved to the other side of a Surrounded field turned to face MegaMan, as BN5 does) */
+	moved_facing_install();
 }
 
 /* ---- the director's ---- */

@@ -128,6 +128,7 @@
 #include "visitor_families.h"
 #include "visitors.h"
 #include "grab_search.h"
+#include "moved_facing.h"
 #include "chip_targets.h"
 #include "group_arc.h"
 #include "groups.h"
@@ -8945,6 +8946,15 @@ int main(int argc, char **argv) {
 	CHECK(!grab_search_lost(1, 1, 0) && grab_search_lost(-1, 1, 0), "grab: an enemy's search, lost once it has walked its own way off the field");
 	CHECK(!grab_search_lost(1, 0, 1) && grab_search_lost(-1, 0, 1) && !grab_search_lost(-1, 1, 1) && grab_search_lost(1, 1, 1),
 		"grab: a search by one turned round (Surrounded's L or R)");
+	/* A foe's facing after a move (moved_facing.h, issue #987): on a Surrounded field, as BN5's 0x08104B96, the left pair
+	 * faces right and the right pair left, whichever side it came from; BN6's own fields left as BN6 leaves them */
+	CHECK(moved_facing_flip(BN6_SIDES_SURROUNDED, 1, 1) == 1 && moved_facing_flip(BN6_SIDES_SURROUNDED, 1, 2) == 1,
+		"moved facing: a foe on the left pair faces right, toward MegaMan");
+	CHECK(moved_facing_flip(BN6_SIDES_SURROUNDED, 1, 5) == 0 && moved_facing_flip(BN6_SIDES_SURROUNDED, 1, 6) == 0,
+		"moved facing: a foe on the right pair faces left, as BN6's own");
+	CHECK(moved_facing_flip(0x31, 1, 1) == 1, "moved facing: BN5's other Surrounded patterns the same");
+	CHECK(moved_facing_flip(BN6_SIDES_PLAIN, 1, 1) < 0 && moved_facing_flip(BN6_SIDES_WIDE, 1, 5) < 0 && moved_facing_flip(BN6_SIDES_NARROW, 1, 3) < 0,
+		"moved facing: BN6's own fields, as BN6 leaves them");
 	/* MegaMan's side's aim turned round (turned_aim.h, issue #838): a row's search from its own column and the way toward
 	 * the enemy as it faces, where the field is none of BN6's three plain ones; a plain field's, and every foe's, as BN6's */
 	CHECK(turned_aim_mends(BN6_SIDES_SURROUNDED, 0) && turned_aim_mends(0x31, 0), "turned aim: MegaMan's between two enemy sides, from his column");
