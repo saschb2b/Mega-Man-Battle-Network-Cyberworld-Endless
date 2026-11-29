@@ -1,5 +1,5 @@
-/* A guardian's title card, and BN4's bracket screen between a tournament's
- * rounds (boss_rounds.h). */
+/* A guardian's title card, the tournament's question at the arena's door
+ * and BN4's bracket screen between its rounds (boss_rounds.h). */
 #include "boss_rounds.h"
 
 #include <stdio.h>

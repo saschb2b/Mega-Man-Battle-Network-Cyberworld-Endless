@@ -1,6 +1,6 @@
-/* A guardian's title card, and BN4's bracket screen between a tournament's
- * rounds (boss_rounds.c), for the guardian's sequence (boss.c;
- * docs/game/tournament.md). */
+/* A guardian's title card, the tournament's question at the arena's door
+ * and BN4's bracket screen between its rounds (boss_rounds.c), for the
+ * guardian's sequence (boss.c; docs/game/tournament.md). */
 #ifndef CW_BOSS_ROUNDS_H
 #define CW_BOSS_ROUNDS_H
 
