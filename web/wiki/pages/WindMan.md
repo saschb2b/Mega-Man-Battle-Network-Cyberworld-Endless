@@ -1,0 +1,68 @@
+---
+title: WindMan
+summary: WindMan of Battle Network 4 as a guardian in a run: where he stands with that game's ROM beside BN6's, how his version and HP are set by the act, and what his Guardian Data holds.
+categories: Guardians, BN4_guardians
+sources: docs/game/bosses/bn4-navis.md, docs/multirom/bn4-navis.md, docs/game/bosses/sequence.md, docs/game/tournament.md, src/layer/xguardian_bn4.c, src/layer/xguardian.c, src/core/run.c, src/core/pacing.c, src/core/rom.c
+image: shots/bn4-windman.png
+caption: WindMan in battle
+infobox:
+  Kind: Guardian
+  Game: Battle Network 4
+  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  Card: Master of the Wind
+  Guards: [[Net_countries]], for [[Sky_Area]]
+  Acts: 3 and 4
+  HP as fought:
+  Act 3: 800 (V1)
+  Act 4: 1200 (V2)
+  Soul: None
+  Navi chip: TenguMan's
+  Since: {{v|0.21.0}}
+---
+**WindMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Net_countries]] dresses, fought in BN6's battle engine. His title card reads "Master of the Wind". His Guardian Data gives TenguMan's Navi chip, and no Cross or Soul.
+
+## Where he guards
+
+BN4's net records place its Navis, and here he guards the area BN4 sets him in. On the guardian layer of an act that [[Net_countries]] dresses (acts 3 and 4) he stands in half the runs, by a coin of the run's seed. The area holds [[ThunderMan]] too, and a coin picks between them. Without BN4's ROM, or on a New 3DS whose memory leaves it unread, BN6's guardian stands there.
+
+| Act | The act's band | Version | BN4's HP | Fought at |
+| --- | --- | --- | --- | --- |
+| 3 | 800 to 1000 | V1 | 800 | 800 |
+| 4 | 1000 to 1300 | V2 | 1200 | 1200 |
+
+He is taken as every Navi of another game is: the lowest of V1 to V3 whose HP reaches the act's band, V2 at least from act 4 (from act 2 on the fourth [[Threat|threat]] rung), SP on later cycles. HP above the band's top is capped as he appears, so the version brings the attacks and the cap keeps the fight's length. Each notch of the Net's clock adds a tenth ([[Guardians#How_one_is_picked|how one is picked]]).
+
+## Behavior
+
+- **The battle.** He fights in BN6's battle engine: his BN4 battle code moved over and held against BN4's own battle frame by frame. So every Cross, Soul, Beast Out and DarkChip of the run comes into it, under the area's boss theme. His attacks and their damage are BN4's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them; in battle he carries BN4's own name for the version.
+- **On the net.** He stands in his own BN4 overworld sprite and speaks with his own BN4 face, read from the player's BN4 ROM. BN4's sprites hold no log-in animation, so he shows and goes with BN6's beam alone; and BN4 draws its Navis in four diagonals, so he stands in the one nearest MegaMan.
+- **His card and words.** The title card carries BN4's mark for his version (V2, V3, SP). He speaks lines written for this game; a first meeting's is the older Net's Navis' line, BN4 being the same older Net as BN5. The battle keeps BN4's backdrop.
+
+## Strategy
+
+MegaMan has no battle data in words on him yet: on his layer he names him and no more. The yellow panels that light before an attack, the net's own telegraph, are the guide.
+
+He has no weak element; the Net Dealer stocks a hard hitter.
+
+## Rewards
+
+Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
+
+| What | Notes |
+| --- | --- |
+| Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
+| A Navi chip | TenguMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
+| A power | None: a Cross from a BN4 Navi would name a power that did not come from him |
+| A full heal | |
+| A draft of three [[NaviCust]] programs | |
+
+## Notes
+
+- He can also be an entrant in a [[Tournament|tournament]]'s rounds.
+- He keeps a record across runs, as every guardian does.
+
+## History
+
+- {{v|0.20.0}}: moved into BN6's battle engine.
+- {{v|0.21.0}}: guards his area.
+- {{v|0.22.0}}: he stands where he can be seen; facing left he had not been drawn at all.

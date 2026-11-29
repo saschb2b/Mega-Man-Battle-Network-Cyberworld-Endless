@@ -3,7 +3,7 @@ title: チーム オブ ブルース
 summary: エグゼ5のもう1つのチームが、ランの敵に。マグネットマン、ジャイロマン、サーチマン、ナパームマン、メディ、ダークブルースが、2つ目の幕から相方のエリアを守り、倒せばソウルをくれる。
 categories: Guardians
 sources: docs/game/team-protoman.md, docs/game/bosses/bn5-navis.md, docs/GUIDE.md, src/layer/xguardian.c, src/layer/guardians.c, src/director/forms.c
-redirects: Team_Protoman, DarkProto
+redirects: Team_Protoman
 hatnote: 本物のブルース（炎山のナビ）は[[Rival]]へ。
 image: shots/team-darkproto-card.png
 caption: ウラインターネットの、ダークブルースのカード
@@ -23,12 +23,12 @@ infobox:
 
 | チーム オブ カーネル | 相方 | カード | エリア |
 | --- | --- | --- | --- |
-| ナイトマン | マグネットマン | Lord of Magnetism | 秋原エリア |
-| シャドーマン | ジャイロマン | Ace of the Skies | オラン島エリア |
-| ナンバーマン | サーチマン | The Silent Scope | エンドエリア |
-| トードマン | メディ | Nurse of the Old Net | エンドエリア |
-| トマホークマン | ナパームマン | The Walking Arsenal | 科学省エリア |
-| カーネル | ダークブルース | Blade of the Old Dark | エグゼ5のウラインターネット |
+| [[KnightMan|ナイトマン]] | [[MagnetMan|マグネットマン]] | Lord of Magnetism | 秋原エリア |
+| [[ShadowMan|シャドーマン]] | [[GyroMan|ジャイロマン]] | Ace of the Skies | オラン島エリア |
+| [[NumberMan|ナンバーマン]] | [[SearchMan_(BN5)|サーチマン]] | The Silent Scope | エンドエリア |
+| [[ToadMan|トードマン]] | [[Meddy|メディ]] | Nurse of the Old Net | エンドエリア |
+| [[TomahawkMan_(BN5)|トマホークマン]] | [[NapalmMan|ナパームマン]] | The Walking Arsenal | 科学省エリア |
+| [[Colonel_(BN5)|カーネル]] | [[DarkProto|ダークブルース]] | Blade of the Old Dark | エグゼ5のウラインターネット |
 
 - **1つ目の幕には出ません。** コインは2つ目の幕から。最初の幕のエグゼ5のガーディアンは、いつもチーム オブ カーネルです。
 - **幕5と6**（ウラインターネットとグレイブヤード）では、6人もその幕のプールに入ります。そのランでもうガーディアンを務めたナビは入りません。

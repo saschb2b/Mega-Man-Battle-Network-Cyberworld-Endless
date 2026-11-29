@@ -3,6 +3,8 @@ title: RoboDog Comp
 summary: RoboDog Comp is one of the three areas a run can open in: a home computer's net of orange fields and green walkways.
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/robodog.png
+caption: A layer of RoboDog Comp
 infobox:
   Game: Battle Network 6
   Acts: 1 and 2

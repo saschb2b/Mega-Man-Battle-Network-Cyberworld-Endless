@@ -48,4 +48,5 @@ SAVESは、タイトルの上と同じようにこの画面の上にも開きま
 
 ![デスクトップで](shots/launcher-desktop.png)
 ![縦に持ったスマートフォンで](shots/launcher-phone.png)
+![ROMではないファイル。理由をそえて断られる](shots/launcher-refused.png)
 ![以前の2スロットと、BN4が加わった3スロット](shots/compare-launcher-bn4.png)

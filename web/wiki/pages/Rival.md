@@ -89,6 +89,7 @@ Wins and losses stay on the profile. Dad's Records mail lists them ("Chaud and P
 ## Gallery
 
 ![The netbattle begins: ProtoMan at 500 HP in act 3](shots/showdown-netbattle.png)
+![The race: ProtoMan's time to beat under the Custom gauge, the clock running](shots/race-start.png)
 
 ## See also
 

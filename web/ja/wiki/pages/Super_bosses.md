@@ -3,7 +3,7 @@ title: 隠しボス
 summary: フォルテと電脳獣グレイガ。ガーディアンより上の2つの戦い。電脳獣はエンドレスネットの底に、フォルテはクリアしたあとのシークレットエリアにいる。
 categories: Guardians
 sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
-redirects: Super_boss, Bass, Cybeast, Gregar
+redirects: Super_boss
 image: shots/cybeast-den.png
 caption: 電脳獣を倒したあと、パパからの電話
 infobox:
@@ -14,7 +14,7 @@ infobox:
   報酬: ガーディアンデータとギガチップ
   登場: {{v|0.11.0}}
 ---
-**隠しボス**は、[[Run|ラン]]に出るナビのうち、[[Guardians|ガーディアン]]のコピーではない2体です。[[Endless_Net|エンドレスネット]]の底で待つ電脳獣グレイガと、シークレットエリアを1度クリアした人を待つフォルテ。どちらもランダムには出ず、演出はガーディアン戦より大がかりです。
+**隠しボス**は、[[Run|ラン]]に出るナビのうち、[[Guardians|ガーディアン]]のコピーではない2体です。[[Endless_Net|エンドレスネット]]の底で待つ[[Gregar|電脳獣グレイガ]]と、シークレットエリアを1度クリアした人を待つ[[Bass|フォルテ]]。どちらもランダムには出ず、演出はガーディアン戦より大がかりです。
 
 ## 電脳獣
 

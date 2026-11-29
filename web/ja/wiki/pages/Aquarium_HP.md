@@ -3,6 +3,8 @@ title: Aquarium HP
 summary: Aquarium HPは、ランの中盤に来る8つのエリアの1つ。ピンクの床と青緑の通路のホームページです。
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/aquarium-hp.png
+caption: Aquarium HPのレイヤー
 infobox:
   ゲーム: ロックマンエグゼ6
   出番: 2つ目と3つ目の幕

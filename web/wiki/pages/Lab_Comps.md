@@ -3,6 +3,8 @@ title: Lab Comps
 summary: The Lab Comps are one of the eight middle areas of a run: small computers' nets of blue fields and pink walkways.
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/lab-comps.png
+caption: A layer of the Lab Comps
 infobox:
   Game: Battle Network 6
   Acts: 2 and 3

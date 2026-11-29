@@ -83,23 +83,23 @@ The seventeen, with the areas whose pool holds each. The earliest act is where h
 
 | Guardian | His card | Areas | V1 HP | Earliest act | Cross |
 | --- | --- | --- | --- | --- | --- |
-| BlastMan | The Living Blast | Central Area, both home computers, Robot Control Comp, ACDC HP | 400 | 1 | None |
-| DiveMan | Terror of the Deep | Seaside Area, Aquarium HP, Aquarium Comp | 500 | 1 | None |
-| SpoutMan | Keeper of Tides | Seaside Area, Aquarium Comp | 600 | 1 | SpoutCross |
-| HeatMan | Flame of the Expo | Seaside Area, Undernet, Robot Control Comp, ACDC HP | 700 | 2 | HeatCross |
-| CircusMan | Ringmaster of Fear | A home computer, Aquarium HP, CopyBot's Comp | 700 | 2 | None |
-| SlashMan | The Swift Claw | Graveyard, Undernet, Judge Tree Comp, Green HP, the Nest | 800 | 3 | SlashCross |
-| EraseMan | The Deleter | Graveyard, Mr. Weather Comp, Sky HP, the Nest | 800 | 3 | EraseCross |
-| TenguMan | Lord of the Gale | Sky Area, Mr. Weather Comp | 800 | 3 | TenguCross |
-| JudgeMan | Voice of Verdict | Sky Area, a home computer, Judge Tree Comp | 800 | 3 | None |
-| ElecMan | Master of Current | Central Area, Seaside Area, Sky Area, Aquarium Comp | 900 | 3 | ElecCross |
-| DustMan | The Scrap Heap | Graveyard, Sky HP | 900 | 3 | DustCross |
-| ElementMan | Lord of Elements | Sky Area, Aquarium HP, Mr. Weather Comp, Sky HP | 900 | 3 | None |
-| ChargeMan | Engine of Ruin | Central Area, Green Area, Robot Control Comp, ACDC HP | 1000 | 3 | ChargeCross |
-| TomahawkMan | Warrior of Green | Green Area, Judge Tree Comp, Green HP | 1000 | 3 | TomahawkCross |
-| GroundMan | Driller of Depths | Green Area, Green HP | 1000 | 3 | GroundCross |
-| Colonel | The Iron Strategist | Both home computers, CopyBot's Comp | 1200 | 4 | None |
-| ProtoMan | Blade of Justice | Undernet, CopyBot's Comp, the Nest, the Secret Area | 1800 | 6 | None |
+| [[BlastMan]] | The Living Blast | Central Area, both home computers, Robot Control Comp, ACDC HP | 400 | 1 | None |
+| [[DiveMan]] | Terror of the Deep | Seaside Area, Aquarium HP, Aquarium Comp | 500 | 1 | None |
+| [[SpoutMan]] | Keeper of Tides | Seaside Area, Aquarium Comp | 600 | 1 | SpoutCross |
+| [[HeatMan]] | Flame of the Expo | Seaside Area, Undernet, Robot Control Comp, ACDC HP | 700 | 2 | HeatCross |
+| [[CircusMan]] | Ringmaster of Fear | A home computer, Aquarium HP, CopyBot's Comp | 700 | 2 | None |
+| [[SlashMan]] | The Swift Claw | Graveyard, Undernet, Judge Tree Comp, Green HP, the Nest | 800 | 3 | SlashCross |
+| [[EraseMan]] | The Deleter | Graveyard, Mr. Weather Comp, Sky HP, the Nest | 800 | 3 | EraseCross |
+| [[TenguMan]] | Lord of the Gale | Sky Area, Mr. Weather Comp | 800 | 3 | TenguCross |
+| [[JudgeMan]] | Voice of Verdict | Sky Area, a home computer, Judge Tree Comp | 800 | 3 | None |
+| [[ElecMan]] | Master of Current | Central Area, Seaside Area, Sky Area, Aquarium Comp | 900 | 3 | ElecCross |
+| [[DustMan]] | The Scrap Heap | Graveyard, Sky HP | 900 | 3 | DustCross |
+| [[ElementMan]] | Lord of Elements | Sky Area, Aquarium HP, Mr. Weather Comp, Sky HP | 900 | 3 | None |
+| [[ChargeMan]] | Engine of Ruin | Central Area, Green Area, Robot Control Comp, ACDC HP | 1000 | 3 | ChargeCross |
+| [[TomahawkMan]] | Warrior of Green | Green Area, Judge Tree Comp, Green HP | 1000 | 3 | TomahawkCross |
+| [[GroundMan]] | Driller of Depths | Green Area, Green HP | 1000 | 3 | GroundCross |
+| [[Colonel]] | The Iron Strategist | Both home computers, CopyBot's Comp | 1200 | 4 | None |
+| [[ProtoMan]] | Blade of Justice | Undernet, CopyBot's Comp, the Nest, the Secret Area | 1800 | 6 | None |
 
 Falzar's five (SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan) have no sprite on Gregar's net, so they stand in their battle sprites. The short net's Nest is guarded by SlashMan, EraseMan or ProtoMan; the endless net's by the Cybeast ([[Super_bosses]]). The Secret Area's first guardian is ProtoMan SP.
 
@@ -109,15 +109,15 @@ With BN5's ROM, on an act one of BN5's areas dresses, a Navi of BN5's guards it 
 
 | Guardian | His card | Guards | Earliest act | Soul, and the chips it unites with | Navi chip |
 | --- | --- | --- | --- | --- | --- |
-| KnightMan | The Iron Fortress | ACDC Area (for Central Area) | 1 | KnightSoul: Break | His own |
-| NumberMan | Master of the Odds | End Area (for Seaside Area) | 1 | NumberSoul: Plus | His own |
-| ToadMan | Maestro of the Marsh | End Area | 1 | ToadSoul: Aqua | His own |
-| ShadowMan | Blade of the Shadows | Oran Area (for Green Area) | 2 | ShadowSoul: Invisible | His own |
-| TomahawkMan | Spirit of the Totem | SciLab (for Sky Area) | 3 | TomahawkSoul: Wood | His own |
-| Colonel | Commander of the Old Net | BN5's Undernet | 5 | ColonelSoul: Obstacle | His own |
-| MagnetMan, SearchMan, Meddy, GyroMan, NapalmMan, DarkProto | | Their partners' areas, from act 2 | 2 | Their own: see [[Team_ProtoMan]] | A chip of the Soul's kind |
-| LarkMan | Talon of Nebula | Acts 5 and 6 alone | 5 | None | His own |
-| GridMan | Bulldozer of Nebula | Acts 5 and 6 alone | 5 | None | His own |
+| [[KnightMan]] | The Iron Fortress | ACDC Area (for Central Area) | 1 | KnightSoul: Break | His own |
+| [[NumberMan]] | Master of the Odds | End Area (for Seaside Area) | 1 | NumberSoul: Plus | His own |
+| [[ToadMan]] | Maestro of the Marsh | End Area | 1 | ToadSoul: Aqua | His own |
+| [[ShadowMan]] | Blade of the Shadows | Oran Area (for Green Area) | 2 | ShadowSoul: Invisible | His own |
+| [[TomahawkMan_(BN5)|TomahawkMan]] | Spirit of the Totem | SciLab (for Sky Area) | 3 | TomahawkSoul: Wood | His own |
+| [[Colonel_(BN5)|Colonel]] | Commander of the Old Net | BN5's Undernet | 5 | ColonelSoul: Obstacle | His own |
+| [[MagnetMan]], [[SearchMan_(BN5)|SearchMan]], [[Meddy]], [[GyroMan]], [[NapalmMan]], [[DarkProto]] | | Their partners' areas, from act 2 | 2 | Their own: see [[Team_ProtoMan]] | A chip of the Soul's kind |
+| [[LarkMan]] | Talon of Nebula | Acts 5 and 6 alone | 5 | None | His own |
+| [[GridMan]] | Bulldozer of Nebula | Acts 5 and 6 alone | 5 | None | His own |
 
 His Navi chip is BN5's V1 of him in the first three acts and his SP from the fourth. BN5's Colonel and TomahawkMan are other Navis' copies than BN6's and keep records of their own. A Soul is BN5's power beside BN6's Crosses: MegaMan wears a Soul or a Cross, never both.
 
@@ -127,15 +127,15 @@ With BN4's ROM, on an act one of BN4's areas dresses, a Navi of BN4's guards it 
 
 | Guardian | His card | Guards | Acts | Navi chip |
 | --- | --- | --- | --- | --- |
-| GutsMan | The Pounding Fist | ACDC Area (for Central Area) | 1, 2 | His own |
-| AquaMan | The Rushing Tide | ACDC Area | 1, 2 | SpoutMan's |
-| FireMan | The Blazing Furnace | Town Area (for Seaside Area) | 1, 2 | HeatMan's |
-| Roll | The Summoning Petal | Town Area | 1, 2 | CircusMan's |
-| WoodMan | The Towering Timber | Park Area (for Green Area) | 2, 3 | TomahawkMan's |
-| ThunderMan | The Thundering Cloud | The far countries' net (for Sky Area) | 3, 4 | ElecMan's |
-| WindMan | Master of the Wind | The far countries' net | 3, 4 | TenguMan's |
-| SearchMan | The Unseen Marksman | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | EraseMan's |
-| JunkMan | The Scrapheap Storm | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | DustMan's |
+| [[GutsMan]] | The Pounding Fist | ACDC Area (for Central Area) | 1, 2 | His own |
+| [[AquaMan]] | The Rushing Tide | ACDC Area | 1, 2 | SpoutMan's |
+| [[FireMan]] | The Blazing Furnace | Town Area (for Seaside Area) | 1, 2 | HeatMan's |
+| [[Roll]] | The Summoning Petal | Town Area | 1, 2 | CircusMan's |
+| [[WoodMan]] | The Towering Timber | Park Area (for Green Area) | 2, 3 | TomahawkMan's |
+| [[ThunderMan]] | The Thundering Cloud | The far countries' net (for Sky Area) | 3, 4 | ElecMan's |
+| [[WindMan]] | Master of the Wind | The far countries' net | 3, 4 | TenguMan's |
+| [[SearchMan_(BN4)|SearchMan]] | The Unseen Marksman | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | EraseMan's |
+| [[JunkMan]] | The Scrapheap Storm | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | DustMan's |
 
 A BN4 Navi's own chip is given where it plays in BN6's battles; so far that is GutsMan's. The others leave the Navi chip of the BN6 Navi nearest them, by element or by kind, at the version fought. Their Guardian Data holds no Cross and no Soul: a Cross from a BN4 Navi would name a power that did not come from him.
 
