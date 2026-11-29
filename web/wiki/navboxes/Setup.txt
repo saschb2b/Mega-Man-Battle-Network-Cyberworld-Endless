@@ -1,0 +1,14 @@
+# The setup section's navbox: what a player sets up before and around a
+# run (Installation and the systems' pages have the platforms' own navbox).
+title: Setup
+title.ja: セットアップ
+page: ROMs
+
+Files | ファイル
+  ROMs, ROMs_screen, Saves
+Playing | 遊ぶ
+  Controls, Fast_forward
+Options | オプション
+  Options, Display, Sound, Anonymous_statistics, Discord_presence
+Upkeep | 手入れ
+  Updates, Troubleshooting
