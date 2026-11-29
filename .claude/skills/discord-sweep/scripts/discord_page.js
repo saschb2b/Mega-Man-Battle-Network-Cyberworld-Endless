@@ -175,6 +175,52 @@ window.cw = (() => {
     return { box: label, left_in_box: flat(el.innerText).length, last_id: last.id, last_author: last.author, last_text: last.text.slice(0, 160) };
   }
 
+  // Answers the message MESSAGE_ID, on the page that shows it, with
+  // TEXT as a reply. WHERE is a piece of the channel's or thread's name
+  // and WHO of the author's: the box must name the one and the reply
+  // bar over it the other, or nothing is typed. Reply mode starts from
+  // the Reply button of the message's hover bar, and only from a whole
+  // press (pointer and mouse down and up, then click): a bare click()
+  // there, or on the context menu's entry, starts nothing.
+  async function reply(messageId, where, who, text) {
+    const li = document.querySelector(`li[id$="-${messageId}"]`);
+    if (!li) throw new Error('that message is not on the page');
+    li.scrollIntoView({ block: 'center' });
+    await wait(600);
+    const content = document.getElementById('message-content-' + messageId) || li;
+    const r = content.getBoundingClientRect();
+    for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove']) {
+      content.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: r.left + 20, clientY: r.top + 8 }));
+    }
+    await wait(600);
+    const button = li.querySelector('[aria-label="Antworten"], [aria-label="Reply"]');
+    if (!button) throw new Error('no reply button on that message');
+    const b = button.getBoundingClientRect();
+    const at = { bubbles: true, cancelable: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, button: 0 };
+    button.dispatchEvent(new PointerEvent('pointerdown', at));
+    button.dispatchEvent(new MouseEvent('mousedown', at));
+    button.dispatchEvent(new PointerEvent('pointerup', at));
+    button.dispatchEvent(new MouseEvent('mouseup', at));
+    button.dispatchEvent(new MouseEvent('click', at));
+    await wait(1200);
+    const el = box();
+    const label = el.getAttribute('aria-label') || '';
+    const bar = flat(el.closest('form').innerText);
+    if (!label.includes(where)) { key(el, 'Escape', 27); throw new Error('the box is for: ' + label); }
+    if (!/Antworten auf|Replying to/.test(bar) || !bar.includes(who)) { key(el, 'Escape', 27); throw new Error('not a reply to ' + who + ': ' + bar.slice(0, 80)); }
+    if (flat(el.innerText)) throw new Error('the box already holds: ' + flat(el.innerText).slice(0, 80));
+    el.focus();
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    await wait(1000);
+    if (flat(el.innerText) !== flat(text)) throw new Error('the box holds: ' + flat(el.innerText).slice(0, 120));
+    key(el, 'Enter', 13);
+    await wait(3000);
+    const last = messages().pop();
+    return { left_in_box: flat(el.innerText).length, last_id: last.id, last_text: last.text.slice(0, 160), reply_to: last.reply_to };
+  }
+
   // Sets a forum post's tag (TAG by its name, "On GitHub"), on the
   // forum's own page where the post's card is listed. Leaves a tag that
   // is set alone. Returns the card's text after, tags first.
@@ -205,6 +251,6 @@ window.cw = (() => {
     return { was_set: was === 'true', card: flat(after.innerText.replace(/\n+/g, ' | ')).slice(0, 120), menus_open: document.querySelectorAll('[role=menu]').length };
   }
 
-  return { show, channels, messages, older, go, open, threads, savePictures, post, tag, wait };
+  return { show, channels, messages, older, go, open, threads, savePictures, post, reply, tag, wait };
 })();
 'cw ready';

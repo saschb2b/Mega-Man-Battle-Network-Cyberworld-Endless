@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-29T13:00:00Z
+* **Update**: project/discord.md (From Discord to GitHub: a bug report is answered with its issue's link alone, the owner's call of 29 November).
