@@ -3,6 +3,8 @@ title: ACDC HP
 summary: ACDC HPは、ランの終盤に来る4つのエリアの1つ。黄色い床に灰色の通路のホームページです。
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/acdc-hp.png
+caption: ACDC HPのレイヤー
 infobox:
   ゲーム: ロックマンエグゼ6
   出番: 3つ目の幕。[[Endless_Net|エンドレスネット]]では4つ目の幕も

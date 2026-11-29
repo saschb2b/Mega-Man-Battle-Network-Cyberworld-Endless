@@ -121,7 +121,9 @@ Options' Audio page sets both: **Vibration** (**Strong**, **Medium**, the defaul
 ## Gallery
 
 ![The controls screen](shots/controls.png)
+![The KEYBOARD tab](shots/controls-keyboard.png)
 ![The touch controls](shots/touch.png)
+![The touch controls' MENU: size, opacity, Options and EDIT LAYOUT](shots/touch-menu.png)
 ![Options' Touch controls line](shots/options-touch.png)
 ![Options' Vibration line](shots/options-vibration.png)
 ![Options' Trigger effects line](shots/options-triggers.png)

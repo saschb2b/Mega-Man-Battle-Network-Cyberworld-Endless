@@ -163,6 +163,10 @@ The sections' sessions and every later edit write to this.
   uses them. Pictures are whole frames from `docs/screenshots/`
   and clips from `docs/clips/` (the site's `shots/`, `clips/`), never a
   sprite, mugshot or logo cropped out.
+  A picture an article lacks is made as the release pictures are: a
+  named entry in `build.py`'s `SCREENSHOTS` (the wiki's own are its
+  `WIKI_SHOTS`), `python3 build.py screenshots NAME`, then its line in
+  the article and in the Japanese one.
 - **Every fact has a source.** It comes from the [player's guide](../GUIDE.md),
   the knowledge base or the code, and the article's `sources:` names the
   docs it rests on. Where the docs are silent, read the code; never guess.

@@ -47,6 +47,8 @@ CROSSSELECT has five rows and a run can hold ten Crosses. The five it lists are 
 
 ## Starting in a Cross
 
+![The setup's Cross row, HeatCross chosen](shots/setup-cross.png)
+
 Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can bring his Cross from the first battle. The row names the weakness. It is then the run's only Cross: a Cross Navi deleted later says his data won't fit beside it. The summary of the run that opened one says so ([[Unlocks]]).
 
 ## With the run's other powers

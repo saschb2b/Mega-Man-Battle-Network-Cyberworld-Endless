@@ -33,6 +33,8 @@ infobox:
 
 ## Opening a rung
 
+![The Threat row at 1, open after a first win](shots/setup-threat.png)
+
 A new profile plays on threat 0. Winning a run on the highest rung open opens the next one; a lost run opens none. The run's summary names a new rung among what the run opened, and the setup starts where the last run's did. [[Unlocks]] lists everything a profile opens.
 
 Helpers and threat are set apart: a helped run counts for everything, a rung's opening too.

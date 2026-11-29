@@ -3,6 +3,8 @@ title: RoboDog Comp
 summary: RoboDog Compは、ランの最初の幕に選ばれる3つのエリアの1つ。オレンジのフィールドと緑の通路の、家庭の電脳です。
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/robodog.png
+caption: RoboDog Compのレイヤー
 infobox:
   ゲーム: ロックマンエグゼ6
   出番: 1つ目と2つ目の幕

@@ -83,4 +83,6 @@ Every layer without a guardian has at least one random battle. Where BN6's roll 
 ![L: where we are, and the layer's Mystery Data counters](shots/counters-l.png)
 ![The map, the way drawn to the heal while MegaMan is hurt](shots/map-heal-way.png)
 ![MegaMan senses what a layer holds](shots/sense.png)
+![A Chip Trader on a layer, after a trade](shots/trader-after-trade.png)
+![A Server names the three chips it holds](shots/server-offer.png)
 ![A layer of Sky Area](clips/sky.gif)
