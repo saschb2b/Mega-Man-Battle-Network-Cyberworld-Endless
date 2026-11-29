@@ -3,7 +3,7 @@ type: Process
 title: "Discord"
 description: "The project's Discord server, the open place to talk beside GitHub: its permanent invite, its channels, forums, roles and onboarding, the rules it keeps (bugs to GitHub, no ROMs), its moderation, where the site links it, and the post each release makes there itself."
 tags: [project, community, discord]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-19T23:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T15:35:00Z }
 ---
 
 # Discord
@@ -20,7 +20,7 @@ Discussions and Reddit only partly gave).
 The invite is <https://discord.gg/mfZyWFvyfG>, made never to expire and
 without a limit of uses. The README's top row, every page's footer on the
 site (English and Japanese), the download page's line on questions and
-runs, the FAQ's answer on new versions and the
+runs, the wiki's [Community](../../web/wiki/pages/Community.md) article and the
 [player's guide](../GUIDE.md)'s Follow updates and the [itch.io page](itch.md)'s Links (from 0.23.0) link it; the home pages
 name it in their `sameAs` too. On GitHub, a question in the Discussions'
 Q&A, "Is there a Discord server?" (#701), holds the invite as its

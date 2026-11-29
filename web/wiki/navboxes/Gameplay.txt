@@ -1,0 +1,12 @@
+# The run's navbox: how one playthrough goes, by its course, its battles
+# and what they pay, and the economy.
+title: Gameplay
+title.ja: ゲームプレイ
+page: Run
+
+The run's course | ランの流れ
+  Endless_Net, Acts, Layers, Deletion, Threat
+Battles and rewards | バトルと報酬
+  Battles, Encounter_groups, Rewards, Healing
+The economy | 経済
+  Mystery_Data, Zenny, Shops

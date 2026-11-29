@@ -1,0 +1,16 @@
+# The foes' navbox (the chips-foes section's): viruses, guardians by game,
+# super bosses.
+title: Foes
+title.ja: 敵
+page: Guardians
+
+Viruses | ウイルス
+  Viruses, Encounter_groups, Virus_Battler
+Guardians, Battle Network 6 | ガーディアン（エグゼ6）
+  Guardians, Rival
+Guardians, Battle Network 5 | ガーディアン（エグゼ5）
+  Team_ProtoMan, Liberation_Missions
+Guardians, Battle Network 4 | ガーディアン（エグゼ4）
+  Tournament
+Super bosses | 隠しボス
+  Super_bosses

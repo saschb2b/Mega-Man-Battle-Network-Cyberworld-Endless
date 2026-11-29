@@ -1,0 +1,11 @@
+# The events' navbox: what a run can hold beside its layers and arenas.
+title: Events
+title.ja: イベント
+page: Category:Events
+
+Special layers | 特別なレイヤー
+  Liberation_Missions, Glitch_layer, Tournament, Virus_Battler
+People | 人びと
+  Rival, Jobs, Rumors
+Set pieces | 仕掛け
+  Set_pieces

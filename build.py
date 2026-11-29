@@ -695,48 +695,29 @@ def deb():
 
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-SITE_PAGES = ('', 'download/', 'play/', 'faq/', 'versions/')
+SITE_PAGES = ('', 'download/', 'play/', 'versions/')
 # (each page's Japanese one: web/ja/, the same pages; tests/test_site.py keeps them in step)
 SITE_JA = 'ja/'
+# (the wiki's article of short answers, which took the FAQ's place: docs/project/wiki.md, The switch-over)
+SITE_FAQ = 'wiki/Frequently_asked_questions/index.html'
 
 
 def faq_structured(page):
-    """The FAQ's letters as schema.org's FAQPage (JSON-LD, for search engines), from the page itself:
-    each letter's heading the question, its paragraphs but the links under them the answer."""
-    import html.parser
+    """The wiki's Frequently asked questions as schema.org's FAQPage (JSON-LD, for search engines),
+    from the written page itself: each section's heading the question, its first paragraph the
+    answer (the contents box's and the sidebar's headings have no paragraph under them)."""
+    import html
     import json
-
-    class Letters(html.parser.HTMLParser):
-        def __init__(self):
-            super().__init__()
-            self.items, self.depth, self.grab = [], 0, None
-        def handle_starttag(self, tag, attrs):
-            a = dict(attrs)
-            if tag == 'article' and 'mail' in (a.get('class') or '').split():
-                self.items.append({'q': '', 'a': []})
-            elif self.items and tag == 'h2':
-                self.grab = 'q'
-            elif self.items and tag == 'p' and 'more' not in (a.get('class') or '').split():
-                self.items[-1]['a'].append('')
-                self.grab = 'a'
-        def handle_endtag(self, tag):
-            if tag in ('h2', 'p'):
-                self.grab = None
-        def handle_data(self, data):
-            if self.grab == 'q':
-                self.items[-1]['q'] += data
-            elif self.grab == 'a':
-                self.items[-1]['a'][-1] += data
+    import re
 
     with open(page, encoding='utf-8') as f:
         text = f.read()
-    letters = Letters()
-    letters.feed(text)
-    squash = lambda t: ' '.join(t.split())
+    words = lambda t: ' '.join(html.unescape(re.sub(r'<[^>]+>', '', t)).split())
     doc = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
-        {'@type': 'Question', 'name': squash(i['q']),
-         'acceptedAnswer': {'@type': 'Answer', 'text': ' '.join(squash(p) for p in i['a'] if p.strip())}}
-        for i in letters.items if i['q'].strip()]}
+        {'@type': 'Question', 'name': words(q), 'acceptedAnswer': {'@type': 'Answer', 'text': words(a)}}
+        for q, a in re.findall(r'<h2 id="[^"]+">((?:(?!</h2>).)*)</h2>\s*<p>(.*?)</p>', text, re.S)]}
+    if not doc['mainEntity']:
+        sys.exit(f'{page}: no question found for its FAQPage data')
     block = '<script type="application/ld+json">\n' + json.dumps(doc, ensure_ascii=False) + '\n</script>\n'
     with open(page, 'w', encoding='utf-8') as f:
         f.write(text.replace('</head>', block + '</head>', 1))
@@ -772,8 +753,6 @@ def site(analytics=True):
     out = os.path.join(ROOT, 'build', 'site')
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, 'web'), out)
-    for faq in ('faq', SITE_JA + 'faq'):
-        faq_structured(os.path.join(out, faq, 'index.html'))
     # (every release's notes on the versions page, and its feed)
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import site_versions
@@ -781,6 +760,8 @@ def site(analytics=True):
     # (the wiki's articles from their sources, web/wiki/pages; in the sitemap once none is planned: docs/project/wiki.md)
     import site_wiki
     wiki_pages = site_wiki.build(out)
+    for where in ('', SITE_JA):
+        faq_structured(os.path.join(out, where + SITE_FAQ))
     if analytics:
         # (each page and its Japanese one, each naming both as their hreflang
         # links do, the English one the default)
