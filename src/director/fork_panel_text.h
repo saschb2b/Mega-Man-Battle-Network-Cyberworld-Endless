@@ -20,9 +20,9 @@ void fork_text_first(char *out, size_t n, unsigned holds);
 /* An act's second layer as it is: its Net Dealer and heal, and its strongest call */
 void fork_text_middle(char *out, size_t n, unsigned holds);
 /* A way's guardian, beside its name: his name where MegaMan knows him, else
- * NEW, as E-Mail marks a new mail; where the act's arena holds a
- * tournament, that three wait */
-void fork_text_guardian(char *out, size_t n, const char *name, bool bracket);
+ * NEW, as E-Mail marks a new mail (a tournament is asked at the arena's
+ * door, docs/game/tournament.md, and changes no row) */
+void fork_text_guardian(char *out, size_t n, const char *name);
 /* A risked layer: what it is and pays (the Undernet's, a dark layer's and
  * its name, the Glitch layer's), and what taking it gives up, the act's
  * second layer's dealer and heal */

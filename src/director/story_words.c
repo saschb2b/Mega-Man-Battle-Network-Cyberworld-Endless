@@ -214,20 +214,46 @@ const char *bracket_round_label(int round) {
 	return labels[round < 0 ? 0 : round > 2 ? 2 : round];
 }
 
-/* The tournament's bracket on the act's card in the guardian's place
- * (docs/game/tournament.md, The card): its rounds in order, the final
- * last; false where the act holds none */
-static bool bracket_card(int biome, char *rounds, size_t n, char *final, size_t m) {
+/* MegaMan at an arena's door that offers the tournament: what it is in
+ * kind, never who is in it (the act's card names them): three NetBattles
+ * with no patch-up between, a Navi chip a win, the guardian its final, and
+ * that he can be fought alone. Said by him as the layer's other risks are
+ * (a race's, a dark warp's), the cursor on No. */
+const char *bracket_ask_words(const char *final) {
+	static char words[240];
+	snprintf(words, sizeof words, "@M Lan! A tournament's on here!|@M Three NetBattles in a row. No patch-ups!|@M And a Navi chip for every win!|"
+		"@M %s%s the final. Or we just fight him.", final ? final : "The guardian", "'s");
+	return words;
+}
+
+const char *bracket_question(void) { return "Enter the\ntournament?\n"; }
+
+/* The tournament on the act's card (docs/game/tournament.md, The card).
+ * Offered and not yet answered: the guardian's line as in any act, and
+ * under it the two Navis of its rounds. Entered at the arena's door (a
+ * CONTINUE from it): the bracket in the guardian's place, its rounds in
+ * order and the final last. Declined, or none offered: nothing. Whether
+ * the card grows a line */
+static bool bracket_card(int biome, char *ahead, size_t n, char *more, size_t m) {
 	RunBracket b;
-	final[0] = 0;
+	more[0] = 0;
 	/* (a CONTINUE by a final already deleted: the card says so, as a guardian's) */
 	if (run.side_kind != LAYER_NORMAL || (D.objs.guardian.navi && boss_beaten()) || !bracket_of(run.depth, run_guardian(biome), &b)) return false;
+	int answer = boss_bracket_answer();
+	if (D.objs.guardian.navi && !answer) return false;
 	char one[20], two[20], last[32];
 	card_navi(one, sizeof one, b.navi[0], b.version[0], false);
 	card_navi(two, sizeof two, b.navi[1], b.version[1], false);
 	card_navi(last, sizeof last, b.navi[2], b.version[2], guardian_heard());
-	snprintf(rounds, n, "1: %s   2: %s", one, two);
-	snprintf(final, m, "Final: %s", last);
+	if (answer > 0) {
+		snprintf(ahead, n, "1: %s   2: %s", one, two);
+		snprintf(more, m, "Final: %s", last);
+		return true;
+	}
+	/* (by name alone, no version's mark: two long names with theirs ran past the card's width) */
+	card_navi(one, sizeof one, b.navi[0], -1, false);
+	card_navi(two, sizeof two, b.navi[1], -1, false);
+	snprintf(more, m, "Tournament: %s, %s", one, two);
 	return true;
 }
 
@@ -266,8 +292,8 @@ void area_card(void) {
 	snprintf(act + k, sizeof act - k, "%s", nets_card(biome));
 	SDL_Color accent;
 	const char *motto = card_motto(biome, &accent);
-	/* (a tournament in the guardian's place: its bracket, two lines) */
-	char final[48];
+	/* (a tournament offered: its rounds' Navis under the guardian; entered: its bracket in his place) */
+	char final[64];
 	bool bracket = bracket_card(biome, ahead, sizeof ahead, final, sizeof final);
 	cinema_card(act, guardian_area_name(biome), motto, ahead[0] ? ahead : NULL, accent, 200 + 40 * bracket);
 	cinema_card_more(final);

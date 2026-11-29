@@ -34,6 +34,19 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **MegaMan says what he senses, straight.** His reads at a fork opened
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"
+
+- **The tournament is your call now.** It no longer takes the guardian's
+  place by the run's seed. At the arena's door, from act 3, MegaMan asks
+  whether to enter: three NetBattles in a row with no heal between and a
+  Navi chip for every win, the act's guardian the final. The cursor
+  starts on No, and No costs nothing: the guardian is fought alone, as
+  in any act. The answer is saved at the door, so a quit and CONTINUE
+  comes back to it. It is offered in every run's act 3 and in acts 3, 4
+  and 5 of each cycle of the endless net, to a profile that has reached
+  the Nest, with Battle Network 4's ROM beside BN6's; the setup's
+  Tournament switch still leaves it out (issue #922).
+  Thanks to Agergo100 for the idea.
+
 - **Run without holding B.** Options' Game page has a **Run** line:
   **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
   the field with no button held and B held walks. In a battle B is still
@@ -65,6 +78,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   comes from the archive; with twenty-five it is a pack of two, with
   fifty of three, still one pick against two HPMemory or a program
   (issue #918). Thanks to Agergo100 for the idea.
+
+- **A seed of your own, for races.** The JACK-IN SETUP's RUN page ends
+  on a Seed row: Random as before, or eight digits you type (0-9 and
+  A-F). The same seed with the same setup, ROMs and version makes the
+  same net for anyone: its areas, guardians and layers. A typed seed's
+  run opens nothing and sets no record, since a known seed can be
+  learned by heart. Every run's seed stands on its summary's RECORDS,
+  so a good one can be passed on (issue #915). Thanks to SkylineGamer for
+  the idea.
 
 ## 0.24.2 (2026-11-29)
 

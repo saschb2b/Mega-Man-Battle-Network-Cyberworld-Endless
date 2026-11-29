@@ -97,7 +97,7 @@ statistics, troubleshooting and building the game yourself.
   zenny, and its dark chips stay out of a run. Its songs join the
   [Jukebox](#the-jukebox), and online its ROM is part of the
   [NetPass](#the-netpass)'s full set. Once a run has reached the Nest, it
-  also brings a tournament to act 3's arena in half the runs: three Navis
+  also brings a tournament you can enter at act 3's arena: three Navis
   in a row on BN4's own bracket, BN4's among them ([A run](#a-run)). The
   title's note says "BN4 found" as the game starts. Wherever BN5 can be added, BN4 can, the same ways, the
   New 3DS among them: it reads both (until 0.24.0, one of them).
@@ -885,9 +885,12 @@ or Cross from the first turn, on that Navi's own HP: if it runs out, he
 leaves the board, not the run.
 
 With BN4 Red Sun's ROM beside BN6's, once a run has reached the Nest, act
-3's arena in half the runs holds a tournament instead of one guardian (in
-the endless net, one of acts 3 to 5 each cycle): three Navis in a row,
-shown on BN4's own bracket screen, the act's card listing all three.
+3's arena offers a tournament (in the endless net, acts 3, 4 and 5 each
+cycle). At the arena's door MegaMan asks whether to enter, the cursor on
+No: No is the act's guardian alone, as in any act, and costs nothing; Yes
+is three Navis in a row, the guardian the final, shown on BN4's own
+bracket screen. The act's card names the two before him under the
+guardian. The answer is saved at the door.
 They come from BN6's and BN5's Navis and BN4's own (GutsMan, ThunderMan,
 WindMan, FireMan, SearchMan, AquaMan, WoodMan, JunkMan, Roll, BurnerMan,
 SparkMan and TopMan). MegaMan's HP carries from
@@ -1029,6 +1032,15 @@ starts it from any page. RUN holds:
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two
   programs, four HPMemory a guardian, a second guardian below the short
   net's Nest), each opened by winning on the one below.
+- **Seed:** Random, a new net each time, or a seed you type for a race.
+  A on the row types eight digits (0-9 and A-F): Up and Down turn one,
+  Left and Right move, A keeps it, B puts the row back. Left and Right on
+  the row bring back the seed you typed last. Anyone who types the same
+  seed with the same setup, the same ROMs and the same version gets the
+  same net: its areas, guardians and layers. A typed seed's run opens
+  nothing and sets no record, as it could be learned by heart. Every
+  run's seed stands on its summary's RECORDS, so a good one can be passed
+  on.
 HELP holds the helpers, each on or off: two more
 HPMemory at the start, a heal on every layer, gentler battles, and All *: every chip of the run in *, the wildcard, so any five
 go in a hand and every Program Advance forms from its chips in order.
@@ -1037,7 +1049,7 @@ first battle. Helped runs count for everything.
 
 EXTRAS holds what the run adds to BN6, each on or off, all on unless you
 switch one off: Liberation (BN5's Liberation Missions on a dark layer),
-Tournament (three Navis in a row in an act's arena from the third, once
+Tournament (three Navis in a row, offered at an act's arena from the third, once
 a run has reached the Nest, with BN4 Red Sun's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
@@ -1864,7 +1876,7 @@ project page's:
 | When | What is sent |
 | --- | --- |
 | The game starts | the system (Linux, Windows, Steam Deck, Android, 3DS, Switch, PS Vita, PS5, the browser...), the version and the screen's size |
-| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off), whether BN5 joins, and how many runs you finished before |
+| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off, whether its seed was typed), whether BN5 joins, and how many runs you finished before |
 | A guardian's battle ends | the guardian, won, lost or left, the layer, net and threat, MegaMan's HP left in percent, the battle's seconds, and how many times you have met him |
 | A run ends | won or lost, the layer and area, who deleted MegaMan (a guardian, ProtoMan or viruses), the minutes played, its setup, and what it found: how many chips and how many of them good ones (3 stars or more, Mega or Giga), how many Mystery Data opened and how much zenny earned, in the whole run and in its first act; and of how many virus families your battle data is complete |
 | An act ends (its guardian falls, or the run ends in it) | the act and cycle, net and threat, whether its guardian fell, and of its random battles how many were fought, won and run from, the HP they cost in percent and the busting levels of those won: the area's own battles, and apart from them those built around the act's signature virus family, with that family's number and which of its battles were fought |

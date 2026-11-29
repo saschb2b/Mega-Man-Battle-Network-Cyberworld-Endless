@@ -401,7 +401,7 @@ act's map, for a fork two ways wide and one layer deep.
   Glitch layers entered (`glitch`) join the run log's choices line and
   the run-choices event beside the Undernet's and dark layers entered,
   so each risked layer's take can be read against what was offered
-  (`run.tally`'s "CTL5").
+  (`run.tally`'s "CTL6").
 - **The autopilot** takes the first row; with `CYBERWORLD_AUTOPILOT_ALT`
   the risked layer, with `CYBERWORLD_AUTOPILOT_ROUTE` the special
   route's row in Lan's HP, with `CYBERWORLD_AUTOPILOT_BACK` a way back

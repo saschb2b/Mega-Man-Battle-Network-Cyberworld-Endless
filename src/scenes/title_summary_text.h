@@ -21,6 +21,7 @@ typedef enum {
 	SM_DIVE,          /* a dive's end's band, its RESULT (issue #769) */
 	SM_DIVE_OVER,     /* how a dive ended deleted */
 	SM_CREW, SM_PLACE,                  /* its rows beside Reached: the crew's battles, the Board's place */
+	SM_SEEDED,        /* a typed seed's run's information box, in the goal's place (issue #915) */
 	SM_COUNT
 } SummaryText;
 const char *summary_text(SummaryText w);
@@ -38,6 +39,8 @@ const char *summary_library(char *buf, size_t n, int count, int added);
  * Glitch"; NULL for none), or how many where the names run long ("HELP: 5
  * ON  OFF: 2"; 0 for none) */
 const char *summary_band(char *buf, size_t n, const char *helpers, const char *off);
+/* the run's seed on RECORDS' band: "SEED 00C0FFEE" */
+const char *summary_seed(char *buf, size_t n, const char *code);
 const char *summary_band_count(char *buf, size_t n, int on, int off);
 
 #endif

@@ -419,8 +419,15 @@ static void leave_step(void) {
 	if (S.choice == 1 && S.dive && weekly_continue()) return;
 	if (S.choice == 1 && load_run()) emu_resume_requested = true;
 	else {
-		run_new_varied(title_seed ? title_seed++ : rng_next() ^ (uint32_t)SDL_GetTicks());
+		/* (a seed typed on the setup: the run made on it as it is, never
+		 * varied by this profile's last runs, so that anyone's is the same;
+		 * docs/game/meta/seeded-runs.md) */
+		uint32_t seed;
+		bool typed = title_setup_seed(&seed);
+		if (typed) run_new(seed);
+		else run_new_varied(title_seed ? title_seed++ : rng_next() ^ (uint32_t)SDL_GetTicks());
 		title_setup_apply();
+		profile_seed_begun(typed);
 		meta_run_begun();
 		emu_start_in_town = true;
 	}

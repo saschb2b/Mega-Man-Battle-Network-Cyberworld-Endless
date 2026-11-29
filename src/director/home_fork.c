@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bracket.h"
 #include "data.h"
 #include "debug.h"
 #include "director_layer.h"
@@ -40,7 +39,7 @@ bool home_forks(void) {
 	return n > 1 || home_lit_back();
 }
 
-static void way_on(ForkWay *f, const RunWay *w, bool dark_way, bool bracket) {
+static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	memset(f, 0, sizeof *f);
 	f->kind = w->route ? WAY_SPECIAL : WAY_LINE;
 	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(w->biome, LAYER_NORMAL));
@@ -49,8 +48,8 @@ static void way_on(ForkWay *f, const RunWay *w, bool dark_way, bool bracket) {
 	const char *who = f->known ? guardian(w->meets)->name : NULL;
 	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
 	/* (beside the name, behind the slot's diamond: his name, or NEW) */
-	fork_text_guardian(f->side, sizeof f->side, who, bracket);
-	f->side_ink = f->known || bracket ? INK_PLAIN : INK_NEW;
+	fork_text_guardian(f->side, sizeof f->side, who);
+	f->side_ink = f->known ? INK_PLAIN : INK_NEW;
 	f->side_guardian = true;
 	unsigned holds = fork_holds_in(run.depth, LAYER_NORMAL, w->biome);
 	fork_text_first(f->fact, sizeof f->fact, holds);
@@ -86,10 +85,9 @@ static void fork_open(void) {
 	ForkOffer o;
 	memset(&o, 0, sizeof o);
 	rows = 0;
-	bool bracket = bracket_here(run.depth);
 	for (int k = 0; k < n && o.n < FORK_MOST; ++k) {
 		row_way[o.n] = k;
-		way_on(&o.w[o.n++], &w[k], k == 2 && w[k].biome == BIOME_UNDERNET, bracket);
+		way_on(&o.w[o.n++], &w[k], k == 2 && w[k].biome == BIOME_UNDERNET);
 	}
 	/* (the dark way while the Secret Area stands uncleared: a row no A takes) */
 	if (sealed && o.n < FORK_MOST) {

@@ -75,6 +75,10 @@ int boss_foe(void);
 /* The tournament's bracket in a state's words: bracket, round, roundfoe,
  * roundchips (director_describe) */
 void boss_bracket_describe(FILE *f);
+/* What the arena's door has heard of the tournament it offers
+ * (docs/game/tournament.md, The question): -1 none offered here or not yet
+ * answered, 0 No (the guardian alone), 1 Yes (the bracket in his place) */
+int boss_bracket_answer(void);
 /* The layer's tournament won: its final's Navi deleted (MegaMan's
  * Tournament colors: docs/game/looks-earning.md, Earning) */
 bool boss_bracket_won(void);

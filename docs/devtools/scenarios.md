@@ -578,13 +578,16 @@ there are:
   step (`MAPSLOT_MD_FLAG`, 0x1400 on), as taking them sets them.
 - **The tournament** needs BN4's ROM (`NEEDS = ('bn4',)`), whose screen
   shows every bracket; its scenarios switch the older nets off, so its
-  Navis are BN6's.
+  Navis are BN6's. `--dev tourney` offers it to a fresh profile; its
+  question is reached by hand (`by arena`, then `hold AHEAD`) and
+  answered as the run's other risky ones are, or answered Yes unasked by
+  `--dev tourneyyes` where the autopilot plays, whose A says No.
 
 | The state says | Where | Written by |
 | --- | --- | --- |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
-| `bracket none`, `ahead`, `door` (MegaMan stepped in: its one save), `screen` (BN4's, off the map), `round` or `won`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `roundchips N` (the two rounds' Navi chips held) | a layer | `boss_bracket_describe`, `boss.c` |
+| `bracket none` (none offered on this layer), `ahead` (offered, not yet answered), `asking` (MegaMan's question open), `declined` (No: the guardian alone), `door` (Yes, MegaMan at the arena's door: its one save), `screen` (BN4's, off the map), `round` or `won`; `round N` (3 the final or the guardian alone, 4 all won), `roundfoe NAME`, `roundchips N` (the two rounds' Navi chips held) | a layer | `boss_bracket_describe`, `boss.c` |
 | `btlrcard held` or `none`, `virusdata N`; `battler N` or `none`, `stake N`, `vbrounds N`, `series none`, `on` or `over`, `vbround N`, `vbwins N`, `pot N`, `vblast none`, `won`, `lost` or `draw`, `vbprize open` or `taken`; after a round won `potchoice up`; in a round `vbscreen list`, `ok`, `placing`, `confirm` or `fight`, `vbpicked N`, `vbplaced N` | a layer | `battler_describe`, `director_battler.c` |
 | `flame none`, `burning` or `taken`, `flamechip NAME`, `flamenet bn6` or `bn5`; `darkchips N` (kinds the run holds), `darkpack N` (their chips in the Pack and folder), `basehp N` (the max HP a DarkChip's price lowers), `darktaught none`, or `flame`, `price`, `bn5` joined by `+` (the profile's) | a layer | `dark_describe`, `director_dark.c` |
 
@@ -636,9 +639,9 @@ change nothing.
 | Where | Lines |
 | --- | --- |
 | The title | `title` its step, `cursor` new, continue or options, `saved` the layer of the run CONTINUE takes (0 none), `asks` typing, no or yes while NEW GAME asks, `runs`, `best` and `marks` (hex) of the profile |
-| The JACK-IN SETUP | `tab` run, help or extras; `row` net, folder, cross, threat, a helper's or an extra's number, or foot; the choice as `net` short or endless, `startfolder`, `startcross`, `threat`, `helpers` and `extrasoff` (bits); what is open as `endless` open or shut, `folders`, `crosses`, `threatmax`, `helpersshown`; the shelf ([The shelf of starting folders](../game/meta/shelf.md)) as `folderlook` (the folder the row shows), `folderstate` locked, heard or open, and `shelf Blade:locked,Storm:heard,...` |
+| The JACK-IN SETUP | `tab` run, help or extras; `row` net, folder, cross, threat, seed, a helper's or an extra's number, or foot; `seed` random or the eight digits typed, and `seedtyping` the digit under the cursor while they are ([A seed of your own](../game/meta/seeded-runs.md)); the choice as `net` short or endless, `startfolder`, `startcross`, `threat`, `helpers` and `extrasoff` (bits); what is open as `endless` open or shut, `folders`, `crosses`, `threatmax`, `helpersshown`; the shelf ([The shelf of starting folders](../game/meta/shelf.md)) as `folderlook` (the folder the row shows), `folderstate` locked, heard or open, and `shelf Blade:locked,Storm:heard,...` |
 | A run | the same six lines of the setup it began with (`net` ... `extrasoff`): kept on the setup with `keep`, they are the `same` in the run |
-| A run's summary | the battles' scenarios' lines (`title_summary_describe`): `page` result or records, `ended` won or deleted, `cause`, `reached`, `viruses`, `navis`, `learned`, `newbest`, `opened` (what it opened, apart by commas; nothing) |
+| A run's summary | the battles' scenarios' lines (`title_summary_describe`): `page` result or records, `ended` won or deleted, `cause`, `reached`, `viruses`, `navis`, `learned`, `newbest`, `opened` (what it opened, apart by commas; nothing), `seed` the run's as RECORDS' band shows it and `seeded` yes where it was typed |
 | Options | `line` the line under the cursor (scale, smooth, colour, blend, lcd3x, depth, music, effects, output, sound, vibration, controls, fast, statistics, update, updates) and `value` as the page shows it; `defaults` no or yes while START asks |
 | The controls screen | `device` controller or keyboard, `button` the row (a, b, dpad, ... or setall, defaults, done), `slot` main or also, `bound` what is on it, `asking` none, slot, dpad, all or keep, `said` its passing word |
 | The statistics | `statistics` on, off or unasked, where the session may hold an answer; `answer` wait, no or yes while the question is up |

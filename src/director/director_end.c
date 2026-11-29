@@ -39,7 +39,7 @@ void end_run(void) {
 	const Rival *rv = D.lost_to ? rival(D.lost_to) : NULL;
 	snprintf(title_learned, sizeof title_learned, "%s", rv && rv->megaman_won + rv->navi_won == 1 ? guardian(D.lost_to)->name : "");
 	/* (a first run is no record to beat) */
-	title_new_best = profile.runs > 0 && run_reached() > profile.best_depth;
+	title_new_best = profile.runs > 0 && run_reached() > profile.best_depth && !profile_run_seeded();
 	title_won = false;
 	profile.last_lost_to = (uint8_t)D.lost_to;
 	profile.last_won = 0;
@@ -51,7 +51,8 @@ void end_run(void) {
 	programs_from_game();
 	/* (a dive of the week's net opens nothing: its own profile's, weekly.h) */
 	bool dive = weekly_on();
-	if (dive) meta_run_quiet(); else meta_run_over(false);
+	/* (nor a typed seed's run: docs/game/meta/seeded-runs.md) */
+	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(false);
 	profile_record_run();
 	save_delete();
 	title_dive = 0;
@@ -69,7 +70,7 @@ void win_run(void) {
 	snprintf(title_cause, sizeof title_cause, "on layer %d", run.depth);
 	title_cause_short[0] = 0;
 	title_learned[0] = 0;
-	title_new_best = run.depth > profile.best_depth;
+	title_new_best = run.depth > profile.best_depth && !profile_run_seeded();
 	title_won = true;
 	profile.last_lost_to = 0;
 	profile.last_won = 1;
@@ -81,8 +82,8 @@ void win_run(void) {
 	/* (before the clear counts: it names what the win opened; a dive of
 	 * the week's net opens nothing) */
 	bool dive = weekly_on();
-	if (dive) meta_run_quiet(); else meta_run_over(true);
-	profile.nest_clears++;
+	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(true);
+	if (!profile_run_seeded()) profile.nest_clears++;
 	profile_record_run();
 	save_delete();
 	title_dive = 0;

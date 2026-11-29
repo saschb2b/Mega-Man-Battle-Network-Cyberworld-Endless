@@ -1306,8 +1306,8 @@ static void test_bracket_stand_in(const BracketPool *pool) {
 
 /* The run's extras switched off (docs/game/meta/extras.md): no Glitch
  * warp, no bracket, and a layer without its Virus Battler the layer with
- * him but for him; the tournament's acts where the owner's calls of 5
- * November 2026 place them (docs/game/tournament.md) */
+ * him but for him; the tournament offered in the acts the owner's calls of
+ * 5 and 29 November 2026 place it in (docs/game/tournament.md) */
 static void test_extras(void) {
 	Run before = run;
 	int best = profile.best_depth, glitches = 0, shorts = 0, brackets = 0, dropped = 0;
@@ -1320,15 +1320,18 @@ static void test_extras(void) {
 		profile.best_depth = 9;
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) CHECK(!run_bracket_at(d), "seed %u: a bracket on layer %d before the Nest was reached", (unsigned)s, d);
 		profile.best_depth = 10;
+		int glitched[3] = { 0 };
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) {
-			if (!run_bracket_at(d)) continue;
 			int loop = (d - 1) / CYCLE_LAYERS, act = (d - 1) % CYCLE_LAYERS / 3;
-			CHECK(run.mode == RUN_SHORT ? !loop && act == 2 : act >= 2 && act <= 4, "seed %u: a bracket in act %d of cycle %d", (unsigned)s, act + 1, loop + 1);
-			CHECK(!glitch || (glitch - 1) / 3 != (d - 1) / 3, "seed %u: a bracket in the Glitch layer's act", (unsigned)s);
-			if (loop < 3 && (d - 1) % 3 == 0) ++held[loop];
+			bool can = run.mode == RUN_SHORT ? !loop && act == 2 : act >= 2 && act <= 4, own = glitch && (glitch - 1) / 3 == (d - 1) / 3;
+			if (can && own && (d - 1) % 3 == 0) ++glitched[loop];
+			/* (offered in every act that can hold one, but the Glitch layer's) */
+			CHECK(run_bracket_at(d) == (can && !own), "seed %u: act %d of cycle %d %s the tournament", (unsigned)s, act + 1, loop + 1,
+				run_bracket_at(d) ? "offers" : "does not offer");
+			if (run_bracket_at(d) && loop < 3 && (d - 1) % 3 == 0) ++held[loop];
 		}
 		if (run.mode == RUN_SHORT) { ++shorts; brackets += held[0]; }
-		else CHECK(held[1] == 1, "seed %u: %d brackets in the endless net's second cycle", (unsigned)s, held[1]);
+		else CHECK(held[1] + glitched[1] == 3, "seed %u: %d tournaments offered in the endless net's second cycle", (unsigned)s, held[1]);
 		run.extras_off = 1 << EXTRA_GLITCH | 1 << EXTRA_TOURNEY;
 		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d) {
 			CHECK(!run_glitch_at(d), "seed %u: a Glitch warp on layer %d with the Glitch layer off", (unsigned)s, d);
@@ -1350,7 +1353,7 @@ static void test_extras(void) {
 			++dropped;
 		}
 	}
-	CHECK(brackets * 100 >= shorts * 30 && brackets * 100 <= shorts * 55, "brackets in %d short nets of %d, not about five in twelve", brackets, shorts);
+	CHECK(brackets * 100 >= shorts * 70 && brackets * 100 <= shorts * 95, "the tournament offered in %d short nets of %d, not about five in six", brackets, shorts);
 	CHECK(glitches > 0 && dropped == 12, "%d Glitch layers, %d Battlers' layers made without him", glitches, dropped);
 	profile.best_depth = best;
 	run = before;
@@ -7816,7 +7819,8 @@ static void test_analytics(void) {
 	analytics_run_choices(false, 3, &econ);
 	CHECK(stats_posts == 7 && strstr(stats_sent[6], "\"name\":\"run-choices\",\"data\":{\"won\":false,\"layer\":7,\"net\":\"short\",\"threat\":2,\"trips\":3,"
 		"\"jobs\":2,\"kept\":1,\"vows\":1,\"orders\":1,\"skips\":1,\"undernet\":1,\"dark\":1,\"duels\":1,\"duelswon\":1,\"netbattles\":1,"
-		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"forks\":1,\"glitch\":1,\"mapseconds\":754,\"battleseconds\":321}"),
+		"\"netbattleswon\":1,\"edits\":1,\"battlers\":1,\"fighton\":1,\"cashed\":1,\"labs\":1,\"tourneysasked\":1,\"tourneys\":1,"
+		"\"forks\":1,\"glitch\":1,\"mapseconds\":754,\"battleseconds\":321}"),
 		"statistics: run-choices counts what the run chose, the seconds on the map and in battle (%s)", stats_sent[6]);
 	analytics_run_choices(true, 0, NULL);
 	CHECK(stats_posts == 7, "statistics: no counts, no run-choices");

@@ -18,6 +18,7 @@
 #include "save.h"
 #include "text.h"
 #include "title_lines.h"
+#include "title_setup_text.h"
 #include "title_summary_text.h"
 #include "weekly.h"
 
@@ -147,7 +148,8 @@ static void records_rows(SDL_Rect f) {
 	int added = title_dive ? 0 : meta_library_new();
 	row_draw(f, 0, summary_text(SM_LIBRARY), summary_library(v, sizeof v, meta_library_count(-1), added));
 	const char *best = summary_text(title_dive ? SM_WEEK : SM_BEST);
-	int layer = title_dive ? title_dive : run_reached() > profile.best_depth ? run_reached() : profile.best_depth;
+	/* (a typed seed's run is no record: the best as it was) */
+	int layer = title_dive ? title_dive : run_reached() > profile.best_depth && !profile_run_seeded() ? run_reached() : profile.best_depth;
 	row_draw(f, 1, best, summary_layer(v, sizeof v, layer));
 	if (title_new_best && !title_dive) look_new(f.x + ROW_IN + look_text_width(best) + 5, f.y + 1 + ROW_H + 3, summary_text(SM_NEW));
 }
@@ -163,11 +165,20 @@ static void opened_draw(int x0, int y0, SDL_Rect f) {
 		look_new(f.x + ROW_IN, y + 3, mark);
 		look_text(f.x + ROW_IN + look_caps_width(mark) + 6, y, open[i], LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	}
-	const char *next = title_dive ? NULL : meta_next_goal();
+	/* (a typed seed's run opened nothing, and says so where the goal goes) */
+	const char *next = title_dive ? NULL : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
 	if (!next) return;
 	SDL_Rect r = look_info(x0 + 7, y0 + NOTE_Y, CORE_W - 14, NOTE_H, summary_text(SM_INFORMATION));
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
 	look_wrapped(next, r.x + 6, r.y + 1, r.w - 12, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
+}
+
+/* the run's seed on the band's right, to pass on: typed, it makes the same
+ * net again (issue #915; a dive's is the week's, never typed) */
+static void seed_draw(int x0, int y0) {
+	if (title_dive) return;
+	char code[12], s[32];
+	look_band_note(x0, y0, CORE_W, summary_seed(s, sizeof s, setup_seed_code(code, sizeof code, run.seed)), LOOK_PAGE);
 }
 
 void title_summary_draw(int x0, int y0) {
@@ -179,6 +190,7 @@ void title_summary_draw(int x0, int y0) {
 		navigator_draw(x0, y0);
 	} else {
 		pet_panel_draw(x0, y0, summary_text(SM_RECORDS));
+		seed_draw(x0, y0);
 		SDL_Rect f = look_window(x0 + 7, y0 + REC_Y, CORE_W - 14, REC_H, 0, false);
 		records_rows(f);
 		opened_draw(x0, y0, f);
@@ -200,8 +212,11 @@ void title_summary_describe(FILE *f) {
 	for (int i = 0; i < n; ++i) fprintf(f, "%s %s", i ? "," : "", open[i]);
 	fprintf(f, "%s\n", n ? "" : " nothing");
 	/* (the closest unlock, the shelf's hint or its plain sentence: issue #864) */
-	const char *next = title_dive ? NULL : meta_next_goal();
+	const char *next = title_dive ? NULL : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
 	fprintf(f, "nextgoal %s\n", next ? next : "none");
+	/* (the run's seed, as the band shows it, and whether it was typed: issue #915) */
+	char code[12];
+	fprintf(f, "seed %s\nseeded %s\n", setup_seed_code(code, sizeof code, run.seed), profile_run_seeded() ? "yes" : "no");
 	/* (a dive's end: its crew's battles and its place, 0 still asked, -1 no answer) */
 	const WeeklyEnd *e = weekly_last_end();
 	if (title_dive) fprintf(f, "diveend crew %d/%d place %d\n", e->crew_won, e->crew_fought, e->place);

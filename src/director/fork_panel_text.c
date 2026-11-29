@@ -47,10 +47,7 @@ void fork_text_middle(char *out, size_t n, unsigned holds) {
 	else snprintf(out, n, "%s", call(holds, false));
 }
 
-void fork_text_guardian(char *out, size_t n, const char *name, bool bracket) {
-	if (bracket) snprintf(out, n, "3 Navis");
-	else snprintf(out, n, "%s", name ? name : "NEW");
-}
+void fork_text_guardian(char *out, size_t n, const char *name) { snprintf(out, n, "%s", name ? name : "NEW"); }
 
 const char *fork_text_undernet(void) { return "Tough viruses,richer data"; }
 

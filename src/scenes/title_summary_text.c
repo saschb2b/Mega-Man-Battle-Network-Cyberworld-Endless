@@ -23,6 +23,7 @@ static const char *const words[] = {
 	"The dive is over",   /* SM_DIVE_OVER */
 	"Crew battles",   /* SM_CREW */
 	"Board this week",   /* SM_PLACE */
+	"A typed seed's net. It opens nothing and sets no record",   /* SM_SEEDED */
 };
 const char *summary_text(SummaryText w) {
 	_Static_assert(sizeof words / sizeof *words == SM_COUNT, "a word for each SummaryText");
@@ -69,5 +70,10 @@ const char *summary_band_count(char *buf, size_t n, int on, int off) {
 	if (on && off) snprintf(buf, n, "HELP: %d ON  OFF: %d", on, off);
 	else if (on) snprintf(buf, n, "HELP: %d ON", on);
 	else snprintf(buf, n, "OFF: %d", off);
+	return buf;
+}
+
+const char *summary_seed(char *buf, size_t n, const char *code) {
+	snprintf(buf, n, "SEED %s", code);
 	return buf;
 }
