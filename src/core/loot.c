@@ -796,6 +796,15 @@ LootFind loot_mystery_roll(int param, int depth) {
 	return f;
 }
 
+LootFind loot_rich_chip(int depth) {
+	uint32_t was = rng_state();
+	rng_seed(was ^ 0x48504D43u);
+	LootFind f = { LOOT_FIND_CHIP, 0, '*' };
+	f.value = lean_find(depth, 3, &f.code);
+	rng_restore(was);
+	return f;
+}
+
 /* (the folder's codes: run.codes, read as each layer is made) */
 char loot_fit_code(int id, char code, bool always) {
 	if (code == '*' || !run.codes[0]) return code;

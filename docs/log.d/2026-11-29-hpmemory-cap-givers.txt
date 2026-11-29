@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-29T21:30:20Z
+* **Update**: game/progression/structure.md (max HP: the guardian's five, a rich Mystery Data's and the vow's at the cap, issue 967), world/home/jobs.md (a vow at the cap pays zenny), code/director.md (its row: director_hp_cap.c in director_shop.c's place), rom/game-state.md (HPMemory's row: the givers at the cap), devtools/scenarios.md (`by rich`, the `hpcap` and `richdata` lines), engine/emulation/layer.md (flag 0x14DD).

@@ -285,6 +285,12 @@ static void mystery_only(uint32_t slot, uint32_t md_at) {
 	emu_write32(slot, md_at);
 }
 
+/* Where each of the last net map's Mystery Data keeps its content's
+ * copies (mapslot_md_content), 0 none */
+static uint32_t md_content_at[32];
+
+uint32_t mapslot_md_content(int i) { return i >= 0 && i < 32 ? md_content_at[i] : 0; }
+
 /* The map's Mystery Data (mapslot_install's, a net map's) */
 static bool install_mystery(int group, int number, const MysteryData *md, int nmd) {
 	/* (none for a map of the run's own, as Lan's HP: the layers' lists
@@ -302,6 +308,7 @@ static bool install_mystery(int group, int number, const MysteryData *md, int nm
 	 * origin, another that said it was locked and printed stray text). */
 	uint8_t entries[33 * 12];
 	if (nmd > 32) nmd = 32;
+	memset(md_content_at, 0, sizeof md_content_at);
 	enum { COPIES = 8 };
 	for (int i = 0; i < nmd; ++i) {
 		uint8_t place[(COPIES + 1) * 8], content[(COPIES + 1) * 8];
@@ -316,6 +323,7 @@ static bool install_mystery(int group, int number, const MysteryData *md, int nm
 			memcpy(content + c * 8, md[i].content, 8);
 		}
 		uint32_t pa = mapslot_alloc(place, (int)sizeof place), ca = mapslot_alloc(content, (int)sizeof content);
+		md_content_at[i] = ca;
 		uint16_t flag = (uint16_t)(MAPSLOT_MD_FLAG + i);
 		uint8_t *e = entries + i * 12;
 		e[0] = (uint8_t)md[i].type; e[1] = 0; e[2] = (uint8_t)flag; e[3] = (uint8_t)(flag >> 8);

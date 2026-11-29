@@ -334,13 +334,38 @@ the Net Dealer's HPMemory row is not on his list (BN6's list leaves out an
 entry with no stock; the row's stock is held aside in its entry's spare
 byte, so a row bought is never given back), zenny is not taken for it, and
 the reward pick drops its HPMemory choice and offers the other two. Below
-the cap all of it is as before. A guardian's five HPMemory are given by the
-script the layer builds, before the run's state is loaded, so they cannot
-yet be gated on MegaMan's max HP without a runtime text hook or a field of
-the run; until that is decided they stay as BN6 gives them (BN6's cap cuts
-what would go over, and the reward names the five). The acts' HP budgets and
-damage caps were measured below 1000 and are not changed here; no price,
-drop rate or battle moved.
+the cap all of it is as before. The acts' HP budgets and damage caps were
+measured below 1000 and are not changed here; no price, drop rate or battle
+moved.
+
+The other three givers (issue 967). A guardian's five, a rich Mystery
+Data's one and the NetBattler's vow (two) were still given and named at the
+cap, and BN6's cap cut them to nothing: a line that said more than happened.
+Their scripts and contents are made with the layer or the visit, before a
+CONTINUE's state is loaded, so the director reads the cap as the game runs
+(`src/director/director_hp_cap.c`, each frame):
+
+- **A guardian's Guardian Data** gives its heal and no HPMemory: its script
+  holds the boxes twice, and branches on an event flag the director keeps
+  (`LAYER_HP_CAPPED_FLAG`, as the Recovery Mr.Prog's `LAYER_HP_FULL_FLAG`).
+  Nothing stands in: the Cross, the chip, the ExpMemry and the program draft
+  are the reward, and anything more past the cap would be the power creep
+  the cap is there to stop.
+- **A rich Mystery Data** that rolled an HPMemory holds what a rich data
+  holds otherwise, a chip three tiers up (`loot_rich_chip`, rolled aside
+  as the layer is made, so the layer's other rolls are as they were). The
+  director writes it over the HPMemory in the data's content in the core's
+  ROM copy, and the HPMemory back if max HP falls under the cap again (a
+  dark battle's 20).
+- **The vow** pays the zenny two HPMemory cost at the act's Net Dealer
+  (threat 3's half again among it) at a visit begun at the cap: the risk
+  is the same, so the pay stays, in what buys the NaviCust's HP+ the cap
+  leaves ([jobs](../../world/home/jobs.md)). The cap as the visit began is
+  kept in the act's note, so a CONTINUE at home offers and pays the same.
+
+These are the game-design lens's hollow reward: a reward named that feeds
+nothing. A reward of a kind the find already holds keeps each giver what it
+was, and none of them is made larger than below the cap.
 
 ## The economy (issue #154)
 

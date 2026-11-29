@@ -81,6 +81,7 @@ typedef struct {
 	const char *home_beaten;   /* ... the guardian deleted on the way */
 	bool home_back;        /* ... home from a trip back (docs/world/home/going-back.md), not an act */
 	bool home_saved;       /* ... and the run saved there */
+	bool home_hp_capped;   /* ... MegaMan's HPMemory at BN6's cap as the visit began: a vow pays zenny (director_jobs.c; kept across a CONTINUE: act_note) */
 	bool home_save_due;    /* the PET's Save at home, waiting for MegaMan (or Lan) free */
 	unsigned home_told;    /* ... the portals MegaMan has named this visit, a bit each */
 	bool town_seen;        /* ... and has got there */
