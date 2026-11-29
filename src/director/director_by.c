@@ -18,7 +18,8 @@
 /* The "by NAME" step's panel: the layer's first object of a --talk's kind
  * (a trader of either kind as --talk tells them), its exit or return pad,
  * a Mystery Data by its colour (green, blue, purple) or by the key item
- * it holds (scrtdata, regup), a number after a kind or a colour for a
+ * it holds (scrtdata, regup; rich: one that holds an HPMemory below
+ * BN6's cap, director_hp_cap.c), a number after a kind or a colour for a
  * later one ("npc2", "blue3"), or a set piece's (block: a lock;
  * teller: the Navi who knows its P-Code; hinter: the one who hints at an
  * invisible path; teleport: a pair's first pad; gap, lane, path: the
@@ -46,8 +47,8 @@ static bool by_find(const char *name, int *x, int *y) {
 	for (int k = 0; k < D.objs.nmd; ++k) {
 		unsigned item = D.objs.md_find[k] >> 16 == 4 ? D.objs.md_find[k] & 0xFFFFu : 0;
 		bool regup = item >= SCRIPTS_REG_UP1 && item <= SCRIPTS_REG_UP1 + 2;
-		const char *what = item == SCRIPTS_SECRET_DATA ? "scrtdata" : item == SCRIPTS_COLOR_DATA ? "colrdata" : regup ? "regup" : "";
-		if (!item || strcmp(name, what) != 0) continue;
+		const char *what = D.objs.md_rich[k][0] ? "rich" : item == SCRIPTS_SECRET_DATA ? "scrtdata" : item == SCRIPTS_COLOR_DATA ? "colrdata" : regup ? "regup" : "";
+		if (!*what || strcmp(name, what) != 0) continue;
 		*x = (int)layer.obj[D.objs.md_obj[k]].x; *y = (int)layer.obj[D.objs.md_obj[k]].y;
 		return true;
 	}

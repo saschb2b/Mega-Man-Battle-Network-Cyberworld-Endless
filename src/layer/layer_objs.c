@@ -67,17 +67,9 @@ bool layer_objs_dark_first;
 #define SPECIAL_FROM    9    /* place in the cycle from which a Chip Trader may be a Special */
 #define SPECIAL_CHANCE  40   /* % of those */
 
-/* The game's 8-byte Mystery Data content: kind 1 chip (code, id), 3 zenny,
- * 4 item, 5 BugFrags (tested in the game; see docs/rom/), as
- * loot_mystery_roll rolls it (loot.h). True for an HPMemory, which the
- * game keeps in blue Mystery Data. */
-static bool mystery_content(const NetObj *o, uint8_t out[8]) {
-	LootFind f = loot_mystery_roll(o->param, run.depth + o->deep);
-	if (f.kind == LOOT_FIND_HP_MEMORY) {
-		const uint8_t c[8] = { 4, 0x20, 0xFF, 0xFF, SCRIPTS_HP_MEMORY, 0, 0, 0 };
-		for (int i = 0; i < 8; ++i) out[i] = c[i];
-		return true;
-	}
+/* A find in the game's 8-byte Mystery Data content: kind 1 chip (code,
+ * id), 3 zenny, 5 BugFrags (tested in the game; see docs/rom/) */
+static void find_content(LootFind f, uint8_t out[8]) {
 	int kind = f.kind == LOOT_FIND_CHIP ? 1 : f.kind == LOOT_FIND_BUGFRAGS ? 5 : 3;
 	out[0] = (uint8_t)kind;
 	out[1] = 0x20;
@@ -86,6 +78,21 @@ static bool mystery_content(const NetObj *o, uint8_t out[8]) {
 	out[4] = (uint8_t)f.value;
 	out[5] = (uint8_t)(f.value >> 8);
 	out[6] = out[7] = 0;
+}
+
+/* What a Mystery Data holds, as loot_mystery_roll rolls it (loot.h). True
+ * for an HPMemory (kind 4, an item), which the game keeps in blue Mystery
+ * Data; `rich` then what it holds instead while MegaMan's HPMemory is at
+ * BN6's cap (loot_rich_chip, issue 967). */
+static bool mystery_content(const NetObj *o, uint8_t out[8], uint8_t rich[8]) {
+	LootFind f = loot_mystery_roll(o->param, run.depth + o->deep);
+	if (f.kind == LOOT_FIND_HP_MEMORY) {
+		const uint8_t c[8] = { 4, 0x20, 0xFF, 0xFF, SCRIPTS_HP_MEMORY, 0, 0, 0 };
+		memcpy(out, c, 8);
+		find_content(loot_rich_chip(run.depth + o->deep), rich);
+		return true;
+	}
+	find_content(f, out);
 	return false;
 }
 
@@ -266,6 +273,7 @@ static void plan_regup(MysteryPlan *p) {
 }
 
 static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p, LayerObjs *out) {
+	uint8_t rich[8] = { 0 };
 	if (p->reg_mb < 0) plan_regup(p);
 	m->type = mystery_colour(o);
 	if (i == p->spin_md) {
@@ -292,11 +300,15 @@ static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p,
 		p->key_here = false;
 		memcpy(m->content, key, 8);
 	} else {
-		if (mystery_content(o, m->content)) m->type = MYSTERY_BLUE;
+		if (mystery_content(o, m->content, rich)) m->type = MYSTERY_BLUE;
 		if (i == p->look_md) out->look_palette = layer_look_put(m, p->look_palette);
 	}
 	if (emu_debug_on()) fprintf(stderr, "mystery: kind %d value %d code %d at %d %d\n", m->content[0], m->content[4] | m->content[5] << 8, m->content[3], m->x, m->y);
 	if (out->nmd < 16) {
+		/* (an HPMemory's stand-in at the cap, where it still holds one) */
+		bool hp = m->content[0] == 4 && m->content[4] == SCRIPTS_HP_MEMORY;
+		if (hp) memcpy(out->md_rich[out->nmd], rich, 8);
+		else memset(out->md_rich[out->nmd], 0, 8);
 		out->md_obj[out->nmd] = (uint8_t)i;
 		out->md_x[out->nmd] = (int16_t)m->x;
 		out->md_y[out->nmd] = (int16_t)m->y;

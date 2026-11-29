@@ -54,6 +54,10 @@
 /* MegaMan's HP is full (the director keeps it on a layer's map, each
  * frame): a Recovery Mr. Prog keeps his patch (session 75). */
 #define LAYER_HP_FULL_FLAG     0x1464
+/* MegaMan's HPMemory is at BN6's cap (BN6_HP_MEMORY_LIMIT; the director
+ * keeps it each frame): a guardian's Guardian Data gives none, its heal
+ * kept (issue 967). */
+#define LAYER_HP_CAPPED_FLAG   0x14DD
 /* A navi of the layer has told its security cube's P-Code (issue #45). */
 #define LAYER_PCODE_FLAG       0x1465
 /* A number door of the layer was answered wrong, and sealed (issue #47). */
@@ -104,6 +108,7 @@ typedef struct {
 	int nmd;                   /* the Mystery Data placed, each one's MYSTERY_* colour and layer.obj index (its flag MAPSLOT_MD_FLAG + its index) */
 	uint8_t md_colour[16], md_obj[16];
 	uint32_t md_find[16];      /* ... and what each holds: its content's kind << 16 | its value (a chip's id, zenny), for the run's counts */
+	uint8_t md_rich[16][8];    /* ... and an HPMemory's in its place at BN6's cap, the game's content (a chip three tiers up; 0s for the rest) */
 	int16_t md_x[16], md_y[16], md_z[16];   /* ... and where each stands in world units (the shared dive's shimmer, dive_traces.c) */
 	int lib_prize[3];          /* a dark layer's prizes by its par (docs/game/liberation/): two under and at par a chip, over zenny; their scripts, -1 none */
 	int lib_loot[6];           /* ... its board's chips found in item panels (liberation_board.h's LIB_LOOT, by their loot index), -1 none */

@@ -212,6 +212,7 @@ void home_order_watch(void) {
 
 bool home_run_start(bool abandoned) {
 	town_after_abandon = abandoned;
+	D.home_hp_capped = false;   /* (a run begins at 100) */
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
 	if (!home_install()) return false;
@@ -240,6 +241,7 @@ bool home_run_start(bool abandoned) {
 /* home after an act or a trip back: Lan's HP and the town installed, the
  * ways worked out, the exit's warp to Lan's HP */
 static bool home_arrive(const char *beaten, bool back) {
+	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
 	work_out_ways();
 	if (!home_install()) return false;
 	flag_clear(HOME_ORDER_FLAG);   /* (a visit's order: a new visit, a new one; a CONTINUE's rebuild keeps it) */

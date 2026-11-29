@@ -3,7 +3,7 @@ type: Feature
 title: "5. Jobs (the Request BBS)"
 description: "Jobs on the Request BBS (`jobs.c`, `director_jobs.c`, `request_bbs.c`, issue #88): three townsfolk post a request each visit on BN6's own Request BBS at AsterLand, Lan takes one at most, the asker pays at the next visit or the courier in Lan's HP in their name, and how vows work."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T22:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T21:30:20Z }
 ---
 
 # 5. Jobs (the Request BBS)
@@ -75,7 +75,10 @@ was deleted on layer 1. It was dishonest: L and the green arrow led to
 the heal it forbade. And it paid one HPMemory, less than a Net Dealer's
 800 zenny for one, for an act's patches, two or three halves of max HP
 and the run with them. So the board posts no vow at a run's first visit;
-a kept vow pays two HPMemory, +40 max HP for the rest of the run; while
+a kept vow pays two HPMemory, +40 max HP for the rest of the run (at a
+visit begun with MegaMan's HPMemory at BN6's cap of 1000, where they would
+count for nothing, the zenny the two cost at the act's Net Dealer, offered
+and paid so: issue 967, [Max HP](../../game/progression/structure.md)); while
 one holds, the heal is no heal for L, the arrow or the room before the
 arena (L names the vow and the dealer's MiniEnrg), and a Recovery
 Mr.Prog's patch asks first ("Patch up anyway?", on No). A vow's reminder
