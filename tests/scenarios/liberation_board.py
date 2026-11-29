@@ -331,11 +331,10 @@ scene('route/kept', """A route found, the board then cleared and left by its exi
 
 # (the same board with no eye for its key: `board next` goes for the Darkloid)
 PLAIN3 = '--scene emu --seed 2 --run-depth 8 --dev dark,god'
+NEXTS = 6   # (its panels to the Darkloid's side, one a win)
 c = Course(('expect', 'sealedroute=hidden'))
 c.bonus()
-c.command('next', 'dark').take().win(1).paged()
-c.command('next', 'guardian').take().win(1).paged()
-for _ in range(4):
+for _ in range(NEXTS):
     c.command('next').take().win(1).paged()
 c.command('darkloid').take().win(1).add(RESULT, PRIZED, ('expect', 'boardexit=open'), ('expect', 'sealedroute=hidden'))
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~missed'))
