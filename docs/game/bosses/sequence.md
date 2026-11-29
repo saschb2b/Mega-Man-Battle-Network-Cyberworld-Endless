@@ -21,8 +21,11 @@ generated: { by: claude-code/claude-haiku-5-5, at: 2026-11-29T14:30:00Z }
 | Reward | The Guardian Data shows (sound 0x94), BN6's Mystery Data crystal turning (its sprite's animation 0); the area's theme returns and MegaMan walks to it. For its first second (`REWARD_SEEN`, 60 frames) no A reaches it, and an A held from then counts only once let go: two playtesters' A's, pressed in step to page the last word, came 5 and 14 frames after it showed, and A's reach turned MegaMan and walked him to it from a panel and a half away (session 78). Taken, it gives in BN6's own "MegaMan got:" boxes, MegaMan's one word on a Cross and on a first meeting's battle data, the heal, and the draft: one box and its menu. Its chat clears the shown flag as it opens, and the crystal goes as the boxes close, before the draft's screen: BN6 runs no NPC's script while its chat is open, as its own Mystery Data goes when its box closes; it had waited for the taken flag at the chat's end, through the pick |
 | Open | Taken: the exit pad appears and its warp works. The pad draws over the map's second layer (layer priority 2), still under MegaMan: BN4's Town Area lays its pale floor there, and the pad under it was unseen (session 78), as BN5's looks hid a dark layer's |
 
-Where the tournament's bracket stands in the guardian's place
-([the tournament](../tournament.md), As built), Enter shows BN4's bracket
+Where an arena's door offers the tournament
+([the tournament](../tournament.md), A choice at the arena's door), Wait
+ends in MegaMan's question on the step in, before the door's save, which
+keeps its answer. On a No the sequence is the table's. On a Yes the
+bracket stands in the guardian's place: Enter shows BN4's bracket
 screen first (Bracket, off the map), and each round comes back to it:
 Round in (a round's Navi straight to his card; the final's log-in as
 above), the title card, the battle, Prize (a round's Navi chip) and the

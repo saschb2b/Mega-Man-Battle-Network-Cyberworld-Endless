@@ -77,8 +77,11 @@ static struct {
 	/* how his battle stands, its last frame his record's (rivals.h):
 	 * MegaMan's form while he stands, and each side's HP and max */
 	int form, hp, max, g_hp, g_max;
-	/* the tournament's bracket in his place (docs/game/tournament.md): the
-	 * round under way (0, 1, 2 the final, 3 won), its Navi and version */
+	/* the tournament at his arena's door (docs/game/tournament.md; offered
+	 * where B.g.bracket): its question open, and answered Yes, the bracket
+	 * in his place; the round under way (0, 1, 2 the final, 3 won), its Navi
+	 * and version */
+	bool asking, taken;
 	int round, foe, foe_version;
 } B;
 
@@ -189,27 +192,34 @@ static uint32_t walk_toward(int x, int y, int near) {
 	return dirs[B.leg].k;
 }
 
-static void title_card(void) { boss_title(B.foe, B.foe_version, B.g.bracket ? B.round : -1); }
+static void title_card(void) { boss_title(B.foe, B.foe_version, B.taken ? B.round : -1); }
 
 /* The bracket's round `round` set to be fought: its Navi and his version */
 static void round_set(int round) {
 	B.round = round;
-	B.foe = B.g.bracket && round < 3 ? B.g.rounds.navi[round] : B.g.navi;
-	B.foe_version = B.g.bracket && round < 3 ? B.g.rounds.version[round] : B.g.version;
+	B.foe = B.taken && round < 3 ? B.g.rounds.navi[round] : B.g.navi;
+	B.foe_version = B.taken && round < 3 ? B.g.rounds.version[round] : B.g.version;
 }
 
-/* The tournament's bracket in a state's words (director_describe;
- * tests/scenarios' extras_tourney): `bracket none` on a layer without
- * one; else ahead (not begun), door (MegaMan stepped in: the arena's
- * door, the bracket's one save), screen (BN4's, off the map), round (one
- * under way: its card, its battle, its prize) or won, the round (1, 2, 3
- * the final, 4 all won), its Navi, and how many of the two rounds' Navi
- * chips the Pack and folder hold */
+/* What the arena's door has heard of the tournament: -1 not offered here
+ * or not yet answered, 0 No (the guardian alone), 1 Yes. The layer's flags,
+ * which the door's save keeps. */
+int boss_bracket_answer(void) { return B.g.bracket ? boss_tourney_answer() : -1; }
+
+/* The tournament in a state's words (director_describe; tests/scenarios'
+ * extras_tourney): `bracket none` on a layer whose arena offers none; else
+ * ahead (offered, its question not yet answered), asking (the question
+ * open), declined (No: the guardian alone), door (Yes, MegaMan at the
+ * arena's door, the bracket's one save), screen (BN4's, off the map), round
+ * (one under way: its card, its battle, its prize) or won, the round (1,
+ * 2, 3 the final, 4 all won), its Navi, and how many of the two rounds'
+ * Navi chips the Pack and folder hold */
 void boss_bracket_describe(FILE *f) {
 	if (!B.g.bracket) { fprintf(f, "bracket none\n"); return; }
-	int held = boss_round_chips(&B.g.rounds);
-	fprintf(f, "bracket %s\nround %d\nroundfoe %s\nroundchips %d\n",
-		B.round > 2 ? "won" : B.state == B_BRACKET ? "screen" : B.state > B_ENTER ? "round" : B.door_taken ? "door" : "ahead", B.round + 1, guardian(B.foe)->name, held);
+	int held = boss_round_chips(&B.g.rounds), answer = B.taken ? 1 : boss_bracket_answer();
+	const char *at = B.asking ? "asking" : answer < 0 ? "ahead" : !answer ? "declined" : B.round > 2 ? "won" : B.state == B_BRACKET ? "screen"
+		: B.state > B_ENTER ? "round" : "door";
+	fprintf(f, "bracket %s\nround %d\nroundfoe %s\nroundchips %d\n", at, B.round + 1, guardian(B.foe)->name, held);
 }
 
 static struct { int n, hp_per, steps; } dev_party = { 0, -1, -1 };
@@ -229,9 +239,10 @@ void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
 		fprintf(stderr, "guardian %d at %d %d, arena entered along %d, MegaMan meets him at %d %d facing %d\n", g->navi, g->x, g->y,
 			layer.arena_dir, g->stand_x, g->stand_y, g->stand_face);
 	B.door = B.door_taken = false;
+	B.asking = B.taken = false;
 	B.party = dev_party.n > 0 ? dev_party.n : 1;
 	emu_encounters_hold(false);
-	round_set(g->bracket ? 0 : 2);
+	round_set(2);
 	to(g->navi ? B_WAIT : B_NONE);
 	cinema_input(CINEMA_FREE);
 	cinema_letterbox(false);
@@ -265,10 +276,41 @@ static bool enter_walk(int frames, int near) {
 	return true;
 }
 
-/* The guardian waits: MegaMan steps in, the run is saved at the arena's
- * door, and the staging begins on the next frame. */
+/* The tournament's question answered (docs/game/tournament.md, The
+ * question): the bracket in the guardian's place on a Yes, and the door's
+ * save taken after it, so the save keeps the answer (a CONTINUE from
+ * before the talk has MegaMan in the arena already) */
+static void door_answered(bool yes_unasked) {
+	B.asking = false;
+	B.taken = boss_tourney_answered(yes_unasked);
+	B.door_taken = false;
+}
+
+/* The tournament offered on the step in, before the door's save: MegaMan
+ * asks, the cursor on No. Whether the staging waits on it. Not in a shared
+ * dive, whose party fights on one field (boss_door_hold): one diver's Yes
+ * beside another's No would be two battles; there the guardian alone. */
+static bool door_asks(void) {
+	if (!B.g.bracket || boss_door_hold || boss_tourney_answer() >= 0) return false;
+	if (run_debug_bracket_yes) {
+		door_answered(true);
+		return false;
+	}
+	if (boss_tourney_ask(B.g.navi)) B.asking = true;
+	return true;
+}
+
+/* The guardian waits: MegaMan steps in, the tournament's question where
+ * one is offered, the run is saved at the arena's door, and the staging
+ * begins on the next frame. */
 static void wait_update(void) {
 	if (!entered()) B.door_taken = false;   /* (out of the arena: the next step in is a new approach) */
+	/* (the question read to its answer, and MegaMan free again: the door's
+	 * save is taken of a free MegaMan, hold_save_ok) */
+	if (B.asking) {
+		if (boss_tourney_asking()) return;
+		door_answered(false);
+	}
 	/* (a super boss's approach: the theme fading near his arena, the
 	 * floor shaking before the Cybeast) */
 	if (super_boss(B.g.navi)) {
@@ -278,6 +320,7 @@ static void wait_update(void) {
 	if (!steps_in()) return;
 	/* (a slide stopped on the step in, before the door's save holds it) */
 	slide_end();
+	if (door_asks()) return;
 	/* the run saved at the arena's door first, on the last frame he is
 	 * free (the owner's: bigger RPGs save before a boss), so a quit in the
 	 * fight goes on from here, not from the layer's start */
@@ -291,7 +334,7 @@ static void wait_update(void) {
 	run_script(B.g.hush);
 	/* (a quit anywhere in a bracket comes back to its door: round 1 again,
 	 * with the HP walked in with, docs/game/tournament.md, The arena's door) */
-	round_set(B.g.bracket ? 0 : 2);
+	round_set(B.taken ? 0 : 2);
 	rival_met(B.foe);
 	B.there = false;
 	B.leg = -1;
@@ -316,7 +359,7 @@ static void reward_taught(void) {
  * measure may raise it (boss_party_dev), as far as his versions go (`most`) */
 static int party_version(int version, int most) {
 	int steps = dev_party.steps >= 0 && B.party > 1 ? dev_party.steps : 0;
-	if (B.g.bracket || super_boss(B.foe)) return version;
+	if (B.taken || super_boss(B.foe)) return version;
 	return version + steps < most ? version + steps : most - 1;
 }
 
@@ -333,7 +376,7 @@ static void fight_begin(void) {
 	/* (BN5's and BN4's in BN6's engine as BN6's are, his moved id at the
 	 * version his act's band takes: docs/game/bosses/bn5-navis.md,
 	 * bn4-navis.md) */
-	bool moved = guardian_moved(B.foe), round = B.g.bracket && B.round < 2;
+	bool moved = guardian_moved(B.foe), round = B.taken && B.round < 2;
 	int version = moved ? party_version(B.foe_version, MOVED_VERSIONS) : 0;
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
 	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
@@ -353,7 +396,7 @@ static void fight_begin(void) {
 	if (run.biome == BIOME_NEST && run.side_kind == LAYER_NORMAL) fought = run_nest_hp(run.depth, B.g.navi, fought);
 	B.fought_hp = party_hp(pacing_clock_hp(fought, run.clock));
 	if (emu_debug_on()) fprintf(stderr, "guardian %d: enemy id %#x, version %d, HP %d fought at %d%s\n", B.foe, e.foes[0].id, e.foes[0].version, own,
-		B.fought_hp, B.g.bracket ? B.round == 0 ? " (round 1)" : B.round == 1 ? " (round 2)" : " (the final)" : "");
+		B.fought_hp, B.taken ? B.round == 0 ? " (round 1)" : B.round == 1 ? " (round 2)" : " (the final)" : "");
 	B.fought = e;
 	/* (the shared dive's party on one field: its own core fights him,
 	 * party_play.c; else this one, his HP raised at his spawn: a fight after
@@ -376,7 +419,7 @@ static void enter_update(void) {
 	}
 	/* (a tournament: its bracket first, the final's Navi logging in after
 	 * the rounds) */
-	if (B.g.bracket) {
+	if (B.taken) {
 		if (B.t >= 40 && there) { boss_bracket_open(&B.g.rounds, 0); to(B_BRACKET); }
 		return;
 	}
@@ -475,7 +518,7 @@ static void bracket_wait(void) {
 /* The title card read: a bracket's round to its battle at once, no words;
  * a guardian's (the final's too) to his intro */
 static void title_done(void) {
-	if (B.g.bracket && B.round < 2) {
+	if (B.taken && B.round < 2) {
 		cinema_letterbox(false);
 		fight_begin();
 		B.form = B.hp = B.max = B.g_hp = B.g_max = 0;
@@ -584,7 +627,7 @@ void boss_battle_over(bool won) {
 		profile_save();
 	}
 	/* (a bracket's round: its prize, then the next) */
-	if (B.g.bracket && B.round < 2) {
+	if (B.taken && B.round < 2) {
 		to(B_PRIZE);
 		return;
 	}
@@ -593,7 +636,7 @@ void boss_battle_over(bool won) {
 	if (run.side_kind == LAYER_SECRET) run.secret_cleared = true;
 	/* (its final: the bracket once more, MegaMan its winner, then his last
 	 * word) */
-	if (B.g.bracket) {
+	if (B.taken) {
 		round_set(3);
 		boss_bracket_open(&B.g.rounds, 3);
 		to(B_BRACKET);
@@ -613,7 +656,7 @@ bool boss_exit_open(void) { return B.state == B_NONE || B.state >= B_OPEN; }
 
 bool boss_beaten(void) { return B.state >= B_AFTER; }
 
-bool boss_bracket_won(void) { return B.g.bracket && B.round > 2; }
+bool boss_bracket_won(void) { return B.taken && B.round > 2; }
 
 bool boss_cinematic(void) { return B.state >= B_ENTER && B.state <= B_LOGOUT && B.state != B_FIGHT; }
 
@@ -642,6 +685,10 @@ void boss_resume(void) {
 	 * at the arena's door, he stands in it, and the staging begins) */
 	if (B.state != B_WAIT) return;
 	B.door_taken = entered();
+	/* (the tournament's answer, as the door's save kept it) */
+	B.asking = false;
+	B.taken = boss_bracket_answer() > 0;
+	round_set(B.taken ? 0 : 2);
 	if (flag_get(LAYER_EXIT_OPEN_FLAG)) to(B_DONE);
 	else if (flag_get(LAYER_REWARD_FLAG) && !flag_get(LAYER_REWARD_TAKEN_FLAG)) to(B_REWARD);
 }

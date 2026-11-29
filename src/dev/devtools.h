@@ -26,7 +26,8 @@ typedef struct {
 
 	bool forms;     /* new runs take MegaMan's form, CROSS unless the setup or form=N chooses (issue #774; run_debug_forms) */
 	int form;       /* form=N: ... form N (run.h's RUN_FORM_*: 1 CROSS, 2 SOUL BN5, 3 SOUL BN4), forms on */
-	bool tourney;   /* every act from the third that can hold one ends in the tournament's bracket, whatever the profile and the coin (docs/game/tournament.md; run_debug_bracket) */
+	bool tourney;   /* every act from the third that can hold one offers the tournament at its arena's door, whatever the profile (docs/game/tournament.md; run_debug_bracket) */
+	bool tourney_yes;   /* ... and its question is answered Yes unasked: the autopilot's A says No (run_debug_bracket_yes) */
 	bool glitch;    /* every act's first layer from the second holds the Glitch warp (docs/game/glitch-layer.md; run_debug_glitch) */
 	int glitch_stage; /* glitchstage=N: a Glitch layer held at stage N - 1 (1-5), its glitches and battles; 0 the floor's */
 	int glitch_look[4]; /* glitchlook=AREA[+AREA...]: a Glitch layer's looks from these areas first (N a BN6 area, xN another game's,

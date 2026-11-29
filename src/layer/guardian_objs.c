@@ -174,8 +174,8 @@ static void draft_make(ScriptsDraft *draft) {
 	}
 }
 
-/* The tournament's bracket where it stands in his place, its rounds' Navi
- * chips' scripts (docs/game/tournament.md, The prize) */
+/* The tournament's bracket where his arena's door offers it, its rounds'
+ * Navi chips' scripts (docs/game/tournament.md, The prize) */
 static void bracket_scripts(TextArchive *text, GuardianStage *g) {
 	g->round_prize[0] = g->round_prize[1] = -1;
 	g->bracket = run.side_kind == LAYER_NORMAL && layer.boss_layer && !super_boss(g->navi) && bracket_of(run.depth, g->navi, &g->rounds);
@@ -219,6 +219,8 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	for (int f = LAYER_BOSS_GONE_FLAG; f <= LAYER_EXIT_OPEN_FLAG; ++f) flag_clear(f);
 	flag_clear(LAYER_SUPER_SEAL_FLAG);
 	flag_clear(LAYER_SUPER_POSE_FLAG);
+	flag_clear(LAYER_TOURNEY_ASKED_FLAG);
+	flag_clear(LAYER_TOURNEY_FLAG);
 }
 
 /* A super boss's actors (docs/game/bosses/super-bosses.md): Bass's dormant

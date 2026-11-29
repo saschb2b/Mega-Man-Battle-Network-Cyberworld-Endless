@@ -97,7 +97,7 @@ statistics, troubleshooting and building the game yourself.
   zenny, and its dark chips stay out of a run. Its songs join the
   [Jukebox](#the-jukebox), and online its ROM is part of the
   [NetPass](#the-netpass)'s full set. Once a run has reached the Nest, it
-  also brings a tournament to act 3's arena in half the runs: three Navis
+  also brings a tournament you can enter at act 3's arena: three Navis
   in a row on BN4's own bracket, BN4's among them ([A run](#a-run)). The
   title's note says "BN4 found" as the game starts. Wherever BN5 can be added, BN4 can, the same ways, the
   New 3DS among them: it reads both (until 0.24.0, one of them).
@@ -885,9 +885,12 @@ or Cross from the first turn, on that Navi's own HP: if it runs out, he
 leaves the board, not the run.
 
 With BN4 Red Sun's ROM beside BN6's, once a run has reached the Nest, act
-3's arena in half the runs holds a tournament instead of one guardian (in
-the endless net, one of acts 3 to 5 each cycle): three Navis in a row,
-shown on BN4's own bracket screen, the act's card listing all three.
+3's arena offers a tournament (in the endless net, acts 3, 4 and 5 each
+cycle). At the arena's door MegaMan asks whether to enter, the cursor on
+No: No is the act's guardian alone, as in any act, and costs nothing; Yes
+is three Navis in a row, the guardian the final, shown on BN4's own
+bracket screen. The act's card names the two before him under the
+guardian. The answer is saved at the door.
 They come from BN6's and BN5's Navis and BN4's own (GutsMan, ThunderMan,
 WindMan, FireMan, SearchMan, AquaMan, WoodMan, JunkMan, Roll, BurnerMan,
 SparkMan and TopMan). MegaMan's HP carries from
@@ -1037,7 +1040,7 @@ first battle. Helped runs count for everything.
 
 EXTRAS holds what the run adds to BN6, each on or off, all on unless you
 switch one off: Liberation (BN5's Liberation Missions on a dark layer),
-Tournament (three Navis in a row in an act's arena from the third, once
+Tournament (three Navis in a row, offered at an act's arena from the third, once
 a run has reached the Nest, with BN4 Red Sun's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of

@@ -463,6 +463,9 @@ bool director_resume(void) {
 			flag_clear(LAYER_NUMBER_SEALED_FLAG);
 			flag_clear(LAYER_SERVER_WON_FLAG);
 			flag_clear(LAYER_SERVER_TAKEN_FLAG);
+			/* (the tournament's question unanswered again, as he is in from the start) */
+			flag_clear(LAYER_TOURNEY_ASKED_FLAG);
+			flag_clear(LAYER_TOURNEY_FLAG);
 			for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
 			for (int i = 0; i <= LAYER_GIFT_FLAG - MAPSLOT_MD_FLAG; ++i) { uint8_t z[2] = { 0, 0 }; emu_write(BN6_MYSTERY_PICKS + 2 * (uint32_t)i, z, 2); }
 			emu_write32(BN6_PLAYER_X, (uint32_t)D.start_x << 16);

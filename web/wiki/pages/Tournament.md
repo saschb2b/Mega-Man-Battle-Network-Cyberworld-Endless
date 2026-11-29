@@ -1,41 +1,50 @@
 ---
 title: Tournament
-summary: The tournament is an act's climax in Battle Network 4's manner: three Navis in a row in the arena instead of one guardian, shown on BN4's own bracket screen, MegaMan's HP carried from round to round.
+summary: The tournament is an optional climax of an act in Battle Network 4's manner: at the arena's door MegaMan asks whether to enter, and a Yes puts three Navis in a row in the guardian's place, shown on BN4's own bracket screen, MegaMan's HP carried from round to round.
 categories: Events
-sources: docs/game/tournament.md, docs/multirom/bn4-tournament.md, docs/multirom/bn4.md, docs/research/sources.md, docs/GUIDE.md, src/core/run_tourney.c, src/layer/bracket.c
+sources: docs/game/tournament.md, docs/multirom/bn4-tournament.md, docs/multirom/bn4.md, docs/research/sources.md, docs/GUIDE.md, src/core/run_tourney.c, src/layer/bracket.c, src/director/story_words.c
 redirects: Tournaments, Bracket
 image: shots/bn4-bracket.png
 caption: BN4's bracket before round 1: MegaMan and seven Navis of BN6, BN5 and BN4
 infobox:
-  Kind: An act's climax, in the guardian's place
-  Comes: Act 3's arena in the short net; one of acts 3 to 5 each cycle of the [[Endless_Net|endless net]]
-  How often: Half the short runs, less the act of a [[Glitch_layer|Glitch layer]]: about five in twelve
+  Kind: An optional event at an act's arena, in the guardian's place on a Yes
+  Comes: Act 3's arena in the short net; acts 3, 4 and 5 each cycle of the [[Endless_Net|endless net]]
+  How often: Offered in every such act but the act of a [[Glitch_layer|Glitch layer]]: about five short runs in six
   Needs: [[Battle_Network_4|Battle Network 4: Red Sun]] (USA); a profile that has reached the [[Nest]]
   Pays: A Navi chip a round; the final's Guardian Data
   A loss: Ends the run, whichever round
   Since: {{v|0.20.0}}
 ---
-The **tournament** is an [[Acts|act]]'s climax in *Battle Network 4*'s manner: the arena holds three Navis in a row instead of one [[Guardians|guardian]], two rounds below the act's guardian and the final at it, shown on BN4's own bracket screen. MegaMan's HP carries from round to round with no heal between, and a round lost ends the [[Run|run]]. It needs the BN4 ROM beside BN6's ([[Battle_Network_4]]).
+The **tournament** is an optional climax of an [[Acts|act]] in *Battle Network 4*'s manner. At the arena's door MegaMan asks whether to enter. On a No the act's [[Guardians|guardian]] is fought alone, as in any act. On a Yes the arena holds three Navis in a row, two rounds below the act's guardian and the final the guardian himself, shown on BN4's own bracket screen. MegaMan's HP carries from round to round with no heal between, each round won pays a Navi chip, and a round lost ends the [[Run|run]]. It needs the BN4 ROM beside BN6's ([[Battle_Network_4]]).
 
-## When one comes
+## When one is offered
 
-A profile meets its first tournament once it has reached the Nest in any run; until then act 3 keeps its single guardian. From then on:
+A profile is offered its first tournament once it has reached the Nest in any run; until then no arena asks. From then on:
 
-- **The short net:** act 3's arena holds one in half the runs, by a coin of the run's seed.
-- **The endless net:** one act each cycle, act 3, 4 or 5, each as likely.
-- **Never** in act 1 or 2, in act 6, at the Nest, in the Secret Area, or in the act of the run's Glitch layer. With that act left out, a short run holds a tournament about five times in twelve.
+- **The short net:** act 3's arena, in every run.
+- **The endless net:** acts 3, 4 and 5, each cycle.
+- **Never** in act 1 or 2, in act 6, at the Nest, in the Secret Area, in the act of the run's Glitch layer, or in a dive shared with others ([[DeepNet]]), whose party fights the guardian together. With the Glitch layer's act left out, about five short runs in six offer one.
 
-The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out. Nothing is rolled as the act goes: the bracket is the seed's, fixed before the act begins, and a reset or a CONTINUE changes none of it.
+The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out: MegaMan asks nothing at the door. Nothing is rolled as the act goes: the bracket is the seed's, fixed before the act begins, and a reset or a CONTINUE changes none of it.
+
+## The question at the door
+
+MegaMan asks on the step into the arena, after the layer's last heal and Net Dealer, so the HP and the folder the answer rests on are known. He says what a tournament is, not who is in it: three NetBattles in a row with no patch-up between, a Navi chip for every win, the guardian the final, or the guardian alone. Then "Enter the tournament?", with the cursor on No.
+
+- **No** costs nothing: the guardian logs in as in any act, and his Guardian Data is the same.
+- **Yes** opens BN4's bracket, and the rounds begin.
+
+The run saves at the door after the answer. A quit and CONTINUE comes back to the answer given, not to the question, so a Yes cannot be taken back once round 1 has been seen.
 
 ## How it is announced
 
-The act's card lists the three in the guardian's place, "1: X   2: Y" and "Final: Z", with "???" for a Navi MegaMan has never met in any run. In [[Lan's_HP]], beside a way whose act holds one, MegaMan reads three strong signals where he would read one ("Three strong signals,Lan!"). The Net Dealer names the final's weakness and stocks his answer, as for any guardian; the rounds are not named again.
+The act's card names the guardian as in any act and, under him, the two Navis of the rounds ("Tournament: X, Y"), with "???" for a Navi MegaMan has never met in any run. Once the tournament is entered, a CONTINUE's card lists the three in the guardian's place, "1: X   2: Y" and "Final: Z". In [[Lan's_HP]], beside a way whose act holds one, MegaMan reads three strong signals where he would read one ("Three strong signals,Lan!"). The Net Dealer names the final's weakness and stocks his answer, as for any guardian; the rounds are not named again.
 
 ## The rounds
 
 ![Round 1's card, then the battle on BN6's Custom screen](clips/bn4-tourney.gif)
 
-MegaMan steps into the arena, the door saves, and BN4's bracket opens with every entrant on it. Then:
+After a Yes the door saves, and BN4's bracket opens with every entrant on it. Then:
 
 1. **Round 1:** a title card ("Round 1" over the Navi's name), no words, his battle at once. Won, his Navi chip, then the bracket with the round settled.
 2. **Round 2,** the same way.
@@ -61,7 +70,7 @@ A Navi of BN6's comes at the version whose HP fits the band, never with his HP c
 
 ### A loss, a quit
 
-A round lost is BN6's GAME OVER and the run's end, as at a guardian ([[Deletion]]). The arena's door is the tournament's only save: a quit or a crash anywhere in it comes back "From the arena's door", round 1 again with the HP and chips MegaMan walked in with.
+A round lost is BN6's GAME OVER and the run's end, as at a guardian ([[Deletion]]). The arena's door is the tournament's only save: a quit or a crash anywhere in it comes back "From the arena's door", still entered, round 1 again with the HP and chips MegaMan walked in with.
 
 ## The entrants
 
@@ -107,5 +116,6 @@ BN4 sets a scenario before each round (an opponent's trouble, an errand) and dra
 
 ## See also
 
-- [[Guardians]], whose place a tournament takes
+- [[Guardians]], whose place a tournament takes on a Yes
+- [[Rival]], whose duel is the run's other challenge that starts on No
 - [[Glitch_layer]], whose copy also fights as several Navis

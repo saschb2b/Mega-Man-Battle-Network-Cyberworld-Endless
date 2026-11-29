@@ -5,6 +5,18 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The tournament is your call now.** It no longer takes the guardian's
+  place by the run's seed. At the arena's door, from act 3, MegaMan asks
+  whether to enter: three NetBattles in a row with no heal between and a
+  Navi chip for every win, the act's guardian the final. The cursor
+  starts on No, and No costs nothing: the guardian is fought alone, as
+  in any act. The answer is saved at the door, so a quit and CONTINUE
+  comes back to it. It is offered in every run's act 3 and in acts 3, 4
+  and 5 of each cycle of the endless net, to a profile that has reached
+  the Nest, with Battle Network 4's ROM beside BN6's; the setup's
+  Tournament switch still leaves it out (issue #922).
+  Thanks to Agergo100 for the idea.
+
 - **Run without holding B.** Options' Game page has a **Run** line:
   **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
   the field with no button held and B held walks. In a battle B is still

@@ -215,17 +215,18 @@ int run_dark_area(int act);
  * first layer from the second holds one, run_debug_glitch) */
 bool run_glitch_at(int depth);
 extern bool run_debug_glitch;
-/* Whether the act of the run's layer at `depth` (a normal layer's) ends in
- * the tournament's bracket of three Navis in place of its guardian
- * (docs/game/tournament.md): once the profile has reached the Nest in any
- * run, the short net's act 3 in half the runs and the endless net's act
- * 3, 4 or 5 each cycle, from the seed; never the Glitch layer's act, nor
- * a run whose extras leave the tournament out. Where the bracket hooks in
- * as it is built. */
+/* Whether the arena of the act of the run's layer at `depth` (a normal
+ * layer's) offers the tournament, a bracket of three Navis whose final is
+ * the act's guardian (docs/game/tournament.md): asked at the arena's door,
+ * the guardian alone on a No. Once the profile has reached the Nest in
+ * any run, every act from the third that can hold one: the short net's
+ * third, the endless net's third to fifth each cycle; never the Glitch
+ * layer's act, nor a run whose extras leave the tournament out. */
 bool run_bracket_at(int depth);
-/* (dev: --dev tourney, a bracket in every act from the third that can
- * hold one, whatever the profile and the coin; the switch still honoured) */
-extern bool run_debug_bracket;
+/* (dev: --dev tourney, the tournament offered whatever the profile, the
+ * switch and the Glitch layer's act still honoured; --dev tourneyyes, its
+ * question answered Yes unasked, for a run no hand plays) */
+extern bool run_debug_bracket, run_debug_bracket_yes;
 /* The bracket of an act (docs/game/tournament.md, The entrants): its
  * three Navis in their rounds' order, the final last, each at the version
  * and HP he is fought at, and four more to fill BN4's eight places, who

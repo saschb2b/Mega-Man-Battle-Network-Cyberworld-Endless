@@ -17,6 +17,12 @@
 #define LAYER_EXIT_OPEN_FLAG     0x144C   /* the exit pad shows */
 #define LAYER_SUPER_SEAL_FLAG    0x1452   /* a super boss's staging (docs/game/bosses/): Bass's stone shakes */
 #define LAYER_SUPER_POSE_FLAG    0x1454   /* ... and he strikes his pose, out of the white */
+/* The tournament offered at the arena's door (docs/game/tournament.md, The
+ * question): its question answered, and answered Yes. In the state the
+ * door's save keeps, so a CONTINUE from the door comes back to the answer
+ * given, never to the question; cleared as a layer is made. */
+#define LAYER_TOURNEY_ASKED_FLAG 0x14DF
+#define LAYER_TOURNEY_FLAG       0x14E0
 
 typedef struct {
 	int navi;                  /* 0: the layer has no guardian */
@@ -32,9 +38,10 @@ typedef struct {
 	 * the area's theme fading out, BN6's rumble (0xE3), the white's sound
 	 * (0x100) and Bass's going (0xD7) */
 	int fade, rumble, reveal, depart;
-	/* the tournament's bracket in his place (docs/game/tournament.md): its
-	 * Navis, the final his, and the scripts of its two rounds' Navi chips
-	 * (-1 none) */
+	/* the tournament offered at his arena's door (docs/game/tournament.md):
+	 * its bracket's Navis, the final his, and the scripts of its two rounds'
+	 * Navi chips (-1 none); fought where its question was answered Yes
+	 * (LAYER_TOURNEY_FLAG), else he alone */
 	bool bracket;
 	RunBracket rounds;
 	int round_prize[2];

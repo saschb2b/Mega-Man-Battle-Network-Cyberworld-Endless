@@ -1,0 +1,1 @@
+The tournament is offered at the arena's door of every act that can hold one (the short net's third, the endless net's third to fifth), where a coin of the seed had put its bracket in half of them: those arenas' text archives now hold the bracket's two rounds' prize scripts (docs/game/tournament.md, A choice at the arena's door).

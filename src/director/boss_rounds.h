@@ -20,6 +20,19 @@ void boss_bracket_open(const RunBracket *b, int won);
  * the map since it opened (frames off the map since, then a beat back on
  * it; or it never showed): the map's arrival it changed put back */
 bool boss_bracket_back(int t);
+/* The tournament's question at the arena's door (docs/game/tournament.md,
+ * The question), the layer's flags its memory (LAYER_TOURNEY_ASKED_FLAG,
+ * LAYER_TOURNEY_FLAG): what was answered, -1 not yet, 0 No, 1 Yes */
+int boss_tourney_answer(void);
+/* MegaMan asks whether to enter, the final `navi`, the cursor on No
+ * (talk_ask); false where no talk can begin yet */
+bool boss_tourney_ask(int navi);
+/* ... and whether it still holds the staging: its talk open, or MegaMan
+ * not yet free after it (the door's save is taken of a free MegaMan) */
+bool boss_tourney_asking(void);
+/* The question answered (`yes_unasked`: Yes without it, --dev tourneyyes):
+ * kept in the flags and counted among the run's choices; whether Yes */
+bool boss_tourney_answered(bool yes_unasked);
 /* How many of the two rounds' Navi chips the Pack and folder hold (a
  * state's words: boss_bracket_describe) */
 int boss_round_chips(const RunBracket *b);
