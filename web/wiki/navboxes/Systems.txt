@@ -1,0 +1,15 @@
+# The systems the game installs on, by kind (the download page's groups).
+title: Systems
+title.ja: 対応機種
+page: Installation
+
+Computers | パソコン
+  Windows, macOS, Linux
+Handhelds | 携帯ゲーム機
+  Steam_Deck, PortMaster, New_3DS, Nintendo_Switch, PS_Vita, PSP
+Consoles | 据え置き機
+  PS4, PS5
+Phones and tablets | スマホ・タブレット
+  Android, iPhone_and_iPad
+Browser | ブラウザ
+  Browser
