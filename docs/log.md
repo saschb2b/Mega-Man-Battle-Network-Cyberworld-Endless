@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: rom/net-maps.md (the Judge Tree Comp's pads: their lit centre stamped inside the ring, the stump left out, the breaks of the centre's edges not counted).
 * **Update**: game/progression/structure.md (max HP past 1000: HPMemory counts past BN6's cap, the acts' budgets unchanged), rom/game-state.md (its row for HPMemory's count into max HP, 0x0803CF10 and 0x0803CF44), code/emu.md (its row: hpmemory_cap.c).
 * **Update**: game/bosses/sequence.md (every guardian's layer holds its arena: a layer none of its tries gives room is made again from another seed, issue 932).
 * **Update**: devtools/headless-shot.md (a shot's --input past 512 steps is refused with its count, not run cut short), project/itch.md (each release file checked against SHA256SUMS.txt before a push; a stalled download cut and fetched again).
