@@ -41,7 +41,7 @@ SITE = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
 REPO = 'https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless'
 ITCH = 'https://saschb2b.itch.io/cyberworld-endless'
 DISCORD = 'https://discord.gg/mfZyWFvyfG'
-COFFEE = 'https://buymeacoffee.com/qohreuukw'
+COFFEE = 'https://buymeacoffee.com/saschb2b'
 TAGS = ['Cyberworld Endless', 'Mega Man Battle Network', 'Mega Man Battle Network 6', 'MMBN6', 'Battle Network',
         'Rockman EXE', 'roguelike', 'fan game', 'GBA', 'trailer']
 

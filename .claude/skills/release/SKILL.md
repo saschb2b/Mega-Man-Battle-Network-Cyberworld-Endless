@@ -26,7 +26,7 @@ comes from `.github/workflows/release.yml` and `src/scenes/scene_title.c`).
   (the owner, 29 November 2026: "more conversion"; the site's coffee link
   had 9 clicks in 90 days against 861 downloads, and players who come
   back for a release are the ones who give): "Cyberworld Endless is free
-  and stays free. If you enjoy it, [a coffee](https://buymeacoffee.com/qohreuukw)
+  and stays free. If you enjoy it, [a coffee](https://buymeacoffee.com/saschb2b)
   helps pay for the Net Square's server." Support for the maker, never a
   price: no early builds, no content and no perks in the game for it.
 - Stale pages are a release bug: GUIDE, the site, the README and
