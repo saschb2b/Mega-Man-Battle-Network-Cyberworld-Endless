@@ -34,7 +34,14 @@ post from a game without it refused with NOTICE notice_pass. A system
 that reads one extra ROM at most (v18) trades with one game beside BN6's
 and still posts none: what a seed makes of a dive goes by the ROMs read
 (BN4's areas, Navis, viruses and chips), so its dive is not the net the
-Board's others dived (docs/online/netpass.md)."""
+Board's others dived (docs/online/netpass.md).
+
+GET /week (`Weeks.public`) says of the week what the Board says, to
+anyone, over HTTP: its number and its first and last second, how many
+Navis have a dive on it, and last week's top three as the Board lists
+them. No seed and no identity: the names are the Board's own. It is what
+the Discord server's weekly post reads (tools/discord_week.py,
+docs/project/discord.md); it is no part of the game's wire."""
 
 import hashlib
 import hmac
@@ -160,6 +167,20 @@ class Weeks:
         top, past = this[:SPEC["week_top"]], last[:SPEC["week_last_top"]]
         head = BOARD_HEAD.pack(SPEC["week_board"], week, len(top), len(past), min(mine[0], 255))
         return head + self.entry(mine[1]) + b"".join(self.entry(e) for e in top + past)
+
+    def public(self):
+        """GET /week: the week's number, when it began and ends (seconds
+        since 1970, UTC), how many Navis have a dive on its Board and on
+        last week's, and last week's top three in the Board's order, each
+        the name the Board shows, its layer, won and minutes. Never the
+        seed (the week's net is the Square's to hand out), an identity, or
+        an entry a moderator hid."""
+        week = week_of(self.clock())
+        last = self.ranked(week - 1)
+        return {"week": week, "starts": week_start(week), "ends": week_start(week + 1),
+                "dives": len(self.ranked(week)), "last_week": week - 1, "last_dives": len(last),
+                "last": [{"name": e["name"], "layer": e["depth"], "won": bool(e["won"]), "minutes": e["minutes"]}
+                         for e in last[:SPEC["week_last_top"]]]}
 
     @staticmethod
     def entry(e):
