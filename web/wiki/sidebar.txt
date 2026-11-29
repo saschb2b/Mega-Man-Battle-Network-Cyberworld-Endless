@@ -1,0 +1,21 @@
+# The sidebar's content groups (tools/site_wiki.py; docs/project/wiki.md,
+# The sidebar): a group's name and its Japanese one, then its head pages.
+# Navigation, Tools and the other language are the build's.
+Setup | セットアップ
+  Installation, ROMs, Controls, Options, Saves, Troubleshooting
+Gameplay | ゲームプレイ
+  Run, Acts, Layers, Battles, Rewards, Shops
+MegaMan | ロックマン
+  MegaMan, NaviCust, Folder, Crosses, Souls, Forms
+Environment | 世界
+  Areas, Home, Central_Town, Lan's_HP, Nest, Real_world
+Entities | チップと敵
+  Chips, Program_Advances, Viruses, Guardians, Super_bosses, Team_ProtoMan
+Events | イベント
+  Liberation_Missions, Glitch_layer, Tournament, Virus_Battler, Rival, Jobs
+Online | オンライン
+  Net_Square, NetPass, Trade_Central, NetBattles, DeepNet, Servers
+Other pages | そのほか
+  Cyberworld_Endless, Unlocks, Library, Battle_Lab, Fidelity, Frequently_asked_questions
+Community | コミュニティ
+  Community, Reporting_bugs, Discord=https://discord.gg/mfZyWFvyfG, GitHub=https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless
