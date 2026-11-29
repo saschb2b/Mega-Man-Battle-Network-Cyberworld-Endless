@@ -57,7 +57,7 @@
 /* MegaMan's HPMemory is at BN6's cap (BN6_HP_MEMORY_LIMIT; the director
  * keeps it each frame): a guardian's Guardian Data gives none, its heal
  * kept (issue 967). */
-#define LAYER_HP_CAPPED_FLAG   0x14DD
+#define LAYER_HP_CAPPED_FLAG   0x14DF
 /* A navi of the layer has told its security cube's P-Code (issue #45). */
 #define LAYER_PCODE_FLAG       0x1465
 /* A number door of the layer was answered wrong, and sealed (issue #47). */
