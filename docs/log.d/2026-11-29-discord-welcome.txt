@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-29T20:59:02Z
+* **Update**: project/discord.md (`#welcome`, where the join notices go now, and why).
