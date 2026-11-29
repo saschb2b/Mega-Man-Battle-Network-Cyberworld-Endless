@@ -61,8 +61,11 @@ the pad the cutscene's): the player's pad is held from the step in to
 the battle, as before, and his own walking is BN6's everywhere else. The
 place is worked out from the arena's way in, so it holds whichever side
 a layer brings MegaMan in from; `tests/test_core.c` checks it on every
-generated arena (floor under his feet, the bridge's side). A layer without
-an arena keeps the old meeting, straight at the guardian.
+generated arena (floor under his feet, the bridge's side). Every guardian's
+layer has one: where no try of its layout gives room for it, the layer is made
+again from another seed (issue 932, `layer_generate` in `src/net/net_gen.c`);
+the old meeting, straight at the guardian, is left for a layer none of those
+makes gives one.
 
 A slide ends at the arena's door (issue #697). SlipRunr on the NaviCust
 slides MegaMan on B until a wall or an object stops him, and a slide

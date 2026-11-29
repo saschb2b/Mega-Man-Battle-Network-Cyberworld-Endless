@@ -1,0 +1,1 @@
+A guardian's layer always holds its arena (issue 932): its last layout try is checked for one as the others are, and a layer none of the tries gave one is made again from the next seed of a fixed run, so no guardian stands on a walkway without his arena.

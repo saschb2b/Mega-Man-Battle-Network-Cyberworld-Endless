@@ -383,7 +383,6 @@ static int nearest_rooms(int from, int *out, int max, int reach) {
 }
 
 #define MIN_FLOOR 120   /* panels a layer has at least */
-#define ARENA_SIZE 5    /* the guardian's arena, panels a side */
 #define HEAL_REACH 8    /* the heal before an arena, its walk from the room at its door at most */
 
 static int floor_cells(void) {
@@ -533,24 +532,6 @@ static void finish_rooms(uint32_t seed, const LayerKit *kit) {
 	layer_raise_rooms(seed, layer.dark ? NULL : kit);
 }
 
-/* A guardian's arena, `arena_n` panels a side, on the layout just built,
- * a guardian's size instead where `fallback` and his finds no room. */
-static bool arena_fits(int arena_n, bool fallback, int rise, ArenaInfo *arena) {
-	/* (a gate the walk meets on its line first, net_arena.c; where its
-	 * arena leaves the layer too big for the map, the side's middle) */
-	static uint8_t cells[MAP_H][MAP_W];
-	memcpy(cells, layer.cell, sizeof cells);
-	int rooms = layer.nrooms;
-	for (int lined = 1; lined >= 0; --lined) {
-		int got = arena_attach(arena_n, arena, lined, rise);
-		if (got < 0 && fallback) got = arena_attach(ARENA_SIZE, arena, lined, rise);
-		if (got >= 0 && ng_fits(rise)) return true;
-		memcpy(layer.cell, cells, sizeof cells);
-		layer.nrooms = rooms;
-	}
-	return false;
-}
-
 /* The layout: the planned one, then any of the area's, last the plainest
  * at its smallest; its signature at its heart, which the first tries keep
  * on until it has room for it; on a guardian's layer an arena of its own at
@@ -574,8 +555,9 @@ static void build_layout(int planned, int sig, int biome, int size, int rise, in
 		choose_arrival();
 		connect_all();
 		if (floor_cells() < MIN_FLOOR || !ng_fits(rise)) continue;
-		/* a guardian waits in an arena of its own at the far end */
-		if (!layer.boss_layer || last) break;
+		/* a guardian waits in an arena of its own at the far end (the last try
+		 * too: it was taken without one, and his arena then stood nowhere) */
+		if (!layer.boss_layer) break;
 		if (arena_fits(arena_n, big && attempt >= tries - 6, rise, arena)) break;
 	}
 
@@ -961,7 +943,8 @@ bool layer_make_dark;
  * never a guardian's */
 static bool make_dark(int kind) { return layer_make_dark && kind == LAYER_NORMAL && !layer.boss_layer; }
 
-void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+/* One make of a layer from `seed` (layer_generate below). */
+static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
 	int rise = kit ? kit->rise : 0;
 	memset(&layer, 0, sizeof layer);
 	memset(ng_reserved, 0, sizeof ng_reserved);
@@ -993,4 +976,15 @@ void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKi
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */
 	if (!layer.dark) fill_layer(seed, depth, biome, kind, size, rise, kit);
+}
+
+/* (a guardian's layer no try of build_layout gave an arena to, rare, is made
+ * again from the next seed of a fixed run of them, so every guardian waits in
+ * his arena; each seed still makes the same layer every time) */
+#define LAYER_AGAINS 8
+void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+	for (uint32_t again = 0;; ++again) {
+		layer_generate_seed(seed + again * 0x9E3779B9u, depth, biome, kind, kit);
+		if (!layer.boss_layer || layer.arena >= 0 || again == LAYER_AGAINS) return;
+	}
 }
