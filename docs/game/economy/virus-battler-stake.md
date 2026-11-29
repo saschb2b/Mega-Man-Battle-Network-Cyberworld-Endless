@@ -43,4 +43,7 @@ The short net's second act has Battler 1, its third Battler 5. About half
 the acts hold one (51% of the endless net's, 63% of the short net's, at
 least one a run). A run's first series won against a Battler also pays his
 BN6 first prize (WindRack \*, HP+500, BugFix \*, FldrPak2, SuprVulc V).
-BN6's other repeat prize, BugFrags, is not staked.
+BN6's other repeat prize, BugFrags, is not staked. The sparring
+HeelNavi in Lan's HP runs the same series with no stake and pays
+nothing, so he stands outside the bands too
+([The Virus Battler](../../world/level-design/virus-battler.md), Practice at home).

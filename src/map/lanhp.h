@@ -38,6 +38,11 @@ bool lanhp_keeper_say(const uint8_t *archive, int n);
  * says nothing until lanhp_lab_say */
 #define LANHP_LAB_GONE_FLAG 0x146E
 bool lanhp_lab_say(const uint8_t *archive, int n);
+/* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
+ * at home): a Virus Battler's series without a stake, there while
+ * LANHP_SPAR_GONE_FLAG is clear, who says nothing until lanhp_spar_say */
+#define LANHP_SPAR_GONE_FLAG 0x14DD
+bool lanhp_spar_say(const uint8_t *archive, int n);
 /* The gate's core flickering while a call is under way (each frame), else
  * lit. */
 void lanhp_gate_calling(bool on);

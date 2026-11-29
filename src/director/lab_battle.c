@@ -9,6 +9,7 @@
 #include "bn6.h"
 #include "bn6_forms.h"
 #include "bn6_panels.h"
+#include "btlr_card.h"
 #include "debug.h"
 #include "director_layer.h"
 #include "director_state.h"
@@ -22,6 +23,7 @@
 static struct {
 	bool due;            /* asked for: begins with the next update */
 	Encounter e;
+	uint32_t record;     /* ... or BN6's own BattleSettings (a Virus Battler's round, lab_battle_record), 0 none */
 	int ask_backdrop;
 	bool show;           /* the builder's: begun to be held with its field up (lab_battle_show) */
 	bool post;           /* begun between frames, the director's update of its first frame already run: none is owed as it ends */
@@ -43,6 +45,7 @@ static struct {
 	bool wide, wide_set; /* ... there is one, and it is written */
 	uint8_t field[BN6_FIELD_SIZE], was[BN6_FIELD_SIZE];   /* ... ours and BN6's */
 	LabResult result, last;   /* the battle under way's, and the last one fought to its end */
+	int record_result;        /* the last record's BN6_BATTLE_RESULT as it ended (0 none yet) */
 } L;
 
 #define LAB_FIELD (BN6_FIELD_COUNT - 1)   /* the field of BN6's a painted one takes the place of while its battle is on */
@@ -61,9 +64,20 @@ void lab_battle_ask(const Encounter *e, int backdrop) {
 	L.e.held = false;
 	L.e.leave = true;
 	L.ask_backdrop = backdrop;
+	L.record = 0;
 	L.show = L.post = false;
 	L.due = true;
 }
+
+void lab_battle_record(uint32_t record) {
+	if (D.lab || !record) return;
+	L.record = record;
+	L.record_result = 0;
+	L.painted = L.show = L.post = false;
+	L.due = true;
+}
+
+int lab_battle_record_result(void) { return L.record_result; }
 
 void lab_battle_panels(const uint8_t *panels) {
 	L.painted = panels != NULL;
@@ -111,6 +125,13 @@ static bool keep(void) {
 /* The battle begun: the game and the director kept first */
 static bool begin(void) {
 	if (!keep()) return false;
+	/* (a Virus Battler's round: BN6's record as it stands, the profile's card in the game for its VIRUS LIST; MegaMan
+	 * off the field, his place the first virus placed, so no blow is watched and the record pays nothing of its own) */
+	if (L.record) {
+		card_to_game();
+		emu_battle_force_record(L.record);
+		return true;
+	}
 	/* (with the Lab's own folder where the profile has it so: lab_folder.h) */
 	if (lab_folder_used()) lab_folder_into_game();
 	encounter_backdrop = L.ask_backdrop;
@@ -153,6 +174,16 @@ static bool put_back(bool *run_same, bool *field_back) {
 /* The battle over, by its end or by a deletion the sparing blow did not
  * meet: its result read, then all put back */
 static void over(bool deleted) {
+	if (L.record) {
+		int result = emu_read8(BN6_BATTLE_RESULT);
+		bool run_same, field_back, back = put_back(&run_same, &field_back);
+		L.record_result = result ? result : BN6_RESULT_LOST;
+		L.record = 0;
+		if (emu_debug_on() || !back || !run_same)
+			fprintf(stderr, "lab: a Battler's round, result %d; the game %s, the run %s\n", result, back ? "put back" : "NOT put back",
+				run_same ? "untouched" : "CHANGED, put back");
+		return;
+	}
 	bool won = !deleted && emu_read8(BN6_BATTLE_RESULT) == 1;
 	int hp = deleted ? 0 : emu_read16(BN6_NAVI_HP);
 	L.result.end = emu_battle_unwatch() || deleted ? LAB_DELETED : won ? LAB_WON : LAB_LEFT;
@@ -205,6 +236,7 @@ void lab_battle_show(const Encounter *e, int backdrop, bool bare) {
 	L.e.held = false;
 	L.e.leave = true;
 	L.ask_backdrop = backdrop;
+	L.record = 0;
 	L.show = L.post = true;
 	L.bare = bare;
 	L.due = false;

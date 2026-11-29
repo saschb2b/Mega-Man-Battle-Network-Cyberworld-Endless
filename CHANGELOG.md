@@ -3,6 +3,17 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Practice for the Virus Battler, in Lan's HP.** Once you hold the
+  BtlrCard, a HeelNavi stands by the Net Square's gate. His screen lists
+  the five Battlers' series, Red's 3 rounds to Gold's 10, L and R turning
+  between them, and any round can be fought: BN6's own rounds, with no
+  entry, no pot and no prize, so a team can be tried before zenny rides
+  on it. Each round comes back to the screen marked won or lost, and
+  nothing of it stays (issue #921).
+  Thanks to Agergo100 for the idea.
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

@@ -125,6 +125,12 @@ change. And the requests are left out of them once L has named them in
 the town this visit (a playtester heard the same news from both,
 session 73).
 
+The sparring HeelNavi (issue #921): once the profile holds the BtlrCard,
+a HeelNavi stands by the Net Square's gate (world 52, 40), off the way
+from the blue pad to the corridor, and runs a Virus Battler's rounds
+without a stake on a screen of his own, each round in a snapshot of the game
+([The Virus Battler](../level-design/virus-battler.md), Practice at home).
+
 Going on against going back (issue #110, the owner after playing):
 MegaMan arrives on the blue pad facing +x, up the corridor to the pink
 pad, so a step out goes the way on, from a layer and from Lan's PC alike

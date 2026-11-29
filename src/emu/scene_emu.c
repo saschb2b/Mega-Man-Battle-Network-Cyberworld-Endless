@@ -108,6 +108,7 @@ static void leave(void) {
 	music_carry_drop();
 	pet_leave();
 	director_pick_shut();
+	director_spar_shut();
 	online_visit_shutdown();
 	audio_external(NULL);
 	platform_second_screen(NULL, NULL);
@@ -284,6 +285,12 @@ static void update(void) {
 		held();
 		return;
 	}
+	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
+	if (director_spar_shown()) {
+		director_spar_keys(keys_from_buttons());
+		held();
+		return;
+	}
 	/* (the Battle Lab's builder up, docs/game/battle-lab.md: the same) */
 	if (director_lab_shown()) {
 		director_lab_keys(keys_from_buttons());
@@ -353,6 +360,7 @@ static void overlays_draw(void) {
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("lab", director_draw_lab());
+	TIMED("spar", director_draw_spar());
 }
 
 static void draw(void) {
