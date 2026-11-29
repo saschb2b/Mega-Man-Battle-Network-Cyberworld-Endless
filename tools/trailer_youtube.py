@@ -184,6 +184,9 @@ def export(version, sha):
 
 
 def main():
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and nothing run
+        print(__doc__)
+        sys.exit(0)
     versions = sys.argv[1:] or list(trailers.VERSIONS)
     found = sources()
     os.makedirs(os.path.join(OUT, 'src'), exist_ok=True)

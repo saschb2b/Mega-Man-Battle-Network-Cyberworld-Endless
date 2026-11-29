@@ -55,6 +55,9 @@ def key(fd, name, down):
 
 
 def main():
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and no virtual keyboard made
+        print(__doc__)
+        sys.exit(0)
     fd = open_device()
     try:
         for step in sys.argv[1].split(';'):
