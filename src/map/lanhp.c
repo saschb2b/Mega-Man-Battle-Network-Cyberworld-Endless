@@ -86,6 +86,18 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define LAB_MONITOR_Y (-78)
 #define LAB_TEXT 768
 
+/* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
+ * at home; issue #921): BN6's own BtlrCard seller's look (list 6's 0x43,
+ * a HeelNavi), by the Net Square's gate against the room's right wall,
+ * off the way from the blue pad to the corridor (y -14), facing the room;
+ * there while the profile holds the card, his words an archive of their
+ * own, which the director writes */
+#define SPAR_X 52
+#define SPAR_Y 40
+#define SPAR_FACE 5        /* -x: towards the room */
+#define SPAR_SPRITE 0x43
+#define SPAR_TEXT 1024
+
 /* The chip archive's Mr.Prog (docs/game/meta/archive.md, issue #918): a
  * Mr.Prog of Dad's lab against the back wall, right of the link square
  * there (56 units off its middle) and left of BN6's glass table, off every
@@ -139,6 +151,7 @@ static struct {
 	uint32_t courier_text;                /* the courier's words' room, 0 none */
 	uint32_t keeper_text;                 /* the gate keeper's */
 	uint32_t lab_text;                    /* the Battle Lab's keeper's */
+	uint32_t spar_text;                   /* the sparring HeelNavi's */
 	uint32_t archive_text;                /* the chip archive's Mr.Prog's */
 	uint32_t gate_anim;                   /* the gate's animation byte, 0 none */
 } H;
@@ -220,6 +233,15 @@ static void lab(NpcList *npcs) {
 		if (part[i]) npcs->script[npcs->n++] = part[i];
 }
 
+/* the sparring HeelNavi into `npcs`, his words' room cleared */
+static void spar(NpcList *npcs) {
+	static const uint8_t empty[SPAR_TEXT] = { 2, 0, 0xE6 };
+	H.spar_text = mapslot_alloc(empty, sizeof empty);
+	if (!H.spar_text || !npc_need_sprite(npcs, 6, SPAR_SPRITE)) return;
+	uint32_t heel = npc_talker(6, SPAR_SPRITE, SPAR_X, SPAR_Y, 0, SPAR_FACE, H.spar_text, 0, LANHP_SPAR_GONE_FLAG, false);
+	if (heel) npcs->script[npcs->n++] = heel;
+}
+
 /* the chip archive's Mr.Prog into `npcs`, his words' room cleared */
 static void archive(NpcList *npcs) {
 	static const uint8_t empty[ARCHIVE_TEXT] = { 2, 0, 0xE6 };
@@ -251,6 +273,7 @@ bool lanhp_install(void) {
 	courier(&npcs);
 	gate(&npcs);
 	lab(&npcs);
+	spar(&npcs);
 	archive(&npcs);
 	back_marks(&npcs);
 	bool ok = mapslot_install(LANHP_GROUP, LANHP_NUMBER, &npcs, NULL, 0) &&
@@ -276,6 +299,12 @@ bool lanhp_keeper_say(const uint8_t *archive, int n) {
 bool lanhp_lab_say(const uint8_t *archive, int n) {
 	if (!H.lab_text || n <= 0 || n > LAB_TEXT) return false;
 	emu_write(H.lab_text, archive, (size_t)n);
+	return true;
+}
+
+bool lanhp_spar_say(const uint8_t *archive, int n) {
+	if (!H.spar_text || n <= 0 || n > SPAR_TEXT) return false;
+	emu_write(H.spar_text, archive, (size_t)n);
 	return true;
 }
 

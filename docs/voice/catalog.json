@@ -1982,6 +1982,21 @@
    "comment": "The dark warp's question, Yes setting its flag",
    "line": 370
   },
+  "spar_words:spar_page": {
+   "line": 38
+  },
+  "spar_words:spar_says": {
+   "header": "His word in his screen's box, SPAR_SAY_* (spar_state.h): on round `round` (1-based) of `rounds` where it names one",
+   "line": 22
+  },
+  "spar_words:spar_title": {
+   "header": "The screen's name on its band, his box's label, a series' page (its Battler 0-4, by his colour, and its rounds), and a round's mark by its last result (BN6_RESULT_*; \"\" none)",
+   "line": 34
+  },
+  "spar_words:ta_spar": {
+   "header": "His talk: his first words once a profile (`first`), else a box; then `flag` set, which opens his screen as the box closes. Its script.",
+   "line": 12
+  },
   "square_life_words:board": {
    "comment": "the Board: a post a box, newest first; the trade board's offers after",
    "line": 129
@@ -2851,6 +2866,15 @@
    "speaker": "Screen",
    "stem": "reward_pick_text"
   },
+  "src/director/spar_words.c": {
+   "comment": "The sparring HeelNavi's words (spar_words.h): tough, a cackle, a box a beat. The series are named by the Battlers' colours, as a run meets them on the net.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 9,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "spar_words"
+  },
   "src/director/story_words.c": {
    "comment": "The run's story beats (docs/voice/rules.md): what MegaMan, Lan and Dad say on arriving somewhere new, and the cards an act begins and ends with.",
    "domain": "The story",
@@ -3376,7 +3400,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 2714,
+  "boxes": 2729,
   "domains": {
    "Arena": {
     "files": [
@@ -3546,6 +3570,7 @@
      "src/director/liberation_team_words.c",
      "src/director/liberation_words.c",
      "src/director/looks_words.c",
+     "src/director/spar_words.c",
      "src/forms/forms_text.c",
      "src/jukebox/jukebox_text.c",
      "src/layer/battler_words.c",
@@ -3557,9 +3582,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 38,
-    "lines": 510,
-    "speech": 486
+    "flagged": 41,
+    "lines": 519,
+    "speech": 494
    },
    "Powers": {
     "files": [
@@ -3681,7 +3706,7 @@
     "speech": 13
    }
   },
-  "flagged": 150,
+  "flagged": 153,
   "flags": {
    "beats": 3,
    "box-words": 9,
@@ -3696,7 +3721,7 @@
    "prog-caps": 1,
    "rule-talk": 5,
    "semicolon": 3,
-   "spelling": 3,
+   "spelling": 6,
    "summary": 1
   },
   "groups": {
@@ -3760,7 +3785,7 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 953,
+    "boxes": 963,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.53,
@@ -3773,7 +3798,7 @@
      "He",
      "Let's"
     ],
-    "stutters": "1 box in 159",
+    "stutters": "1 box in 160",
     "words_per_box": 5.8
    },
    "Mr.Prog": {
@@ -3798,10 +3823,10 @@
    "Navis (bosses, bystanders)": {
     "bangs_per_box": 0.02,
     "bn6": "Navis (bosses, bystanders)",
-    "boxes": 559,
+    "boxes": 563,
     "dots_per_box": 0.28,
-    "end_ask": 0.06,
-    "end_bang": 0.56,
+    "end_ask": 0.07,
+    "end_bang": 0.55,
     "end_dots": 0.1,
     "openers": [
      "You",
@@ -3811,11 +3836,11 @@
      "I",
      "Did"
     ],
-    "stutters": "1 box in 93",
+    "stutters": "1 box in 94",
     "words_per_box": 5.6
    }
   },
-  "lines": 2523,
+  "lines": 2532,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4023,18 +4048,20 @@
    "HeelNavi": {
     "bangs_per_box": 0.0,
     "bn6": "Navis (bosses, bystanders)",
-    "boxes": 3,
-    "dots_per_box": 0.33,
-    "end_ask": 0.0,
-    "end_bang": 0.33,
+    "boxes": 7,
+    "dots_per_box": 0.43,
+    "end_ask": 0.29,
+    "end_bang": 0.14,
     "end_dots": 0.0,
     "openers": [
-     "A",
+     "Heh",
      "I",
+     "A",
+     "Now",
      "The"
     ],
     "stutters": "never",
-    "words_per_box": 11.7
+    "words_per_box": 8.1
    },
    "KnightMan": {
     "bangs_per_box": 0.0,
@@ -4115,7 +4142,7 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 953,
+    "boxes": 963,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.53,
@@ -4128,7 +4155,7 @@
      "He",
      "Let's"
     ],
-    "stutters": "1 box in 159",
+    "stutters": "1 box in 160",
     "words_per_box": 5.8
    },
    "Mr.Prog": {
@@ -4383,7 +4410,7 @@
     "words_per_box": 5.7
    }
   },
-  "speech": 1777
+  "speech": 1785
  },
  "version": 1,
  "conversations": [
@@ -5091,6 +5118,10 @@
   {"container":"order_looks_words:order_looks_broke","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_broke","line":20,"lines":["order_looks_words:order_looks_broke:0"],"speakers":["MegaMan"],"title":"Short of the zenny","when":"Short of the zenny; the palette sold already this visit; as he hands it over"},
   {"container":"order_looks_words:order_looks_sold","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_sold","line":21,"lines":["order_looks_words:order_looks_sold:0"],"speakers":["MegaMan"],"title":"Order looks sold","when":""},
   {"container":"order_looks_words:order_looks_thanks","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_thanks","line":22,"lines":["order_looks_words:order_looks_thanks:0"],"speakers":["MegaMan"],"title":"Order looks thanks","when":""},
+  {"container":"spar_words:ta_spar","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:ta_spar","line":15,"lines":["spar_words:ta_spar:0","spar_words:ta_spar:1"],"speakers":["HeelNavi"],"title":"Spar: his talk","when":"His talk: his first words once a profile (`first`), else a box; then `flag` set, which opens his screen as the box closes. Its script."},
+  {"container":"spar_words:spar_says","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_says","line":25,"lines":["spar_words:spar_says:caseSPAR_SAY_WON.0","spar_words:spar_says:caseSPAR_SAY_SERIES.0","spar_words:spar_says:caseSPAR_SAY_LOST.0","spar_words:spar_says:caseSPAR_SAY_DRAW.0","spar_words:spar_says:casedefault.0"],"speakers":["MegaMan"],"title":"Spar says: his word in his screen's box, SPAR_SAY_*","when":"His word in his screen's box, SPAR_SAY_* (spar_state.h): on round `round` (1-based) of `rounds` where it names one"},
+  {"container":"spar_words:spar_title","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_title","line":34,"lines":["spar_words:spar_title:0"],"speakers":["MegaMan"],"title":"The screen's name on its band, his box's label, a series' page","when":"The screen's name on its band, his box's label, a series' page (its Battler 0-4, by his colour, and its rounds), and a round's mark by its last result (BN6_RESULT_*; \"\" none)"},
+  {"container":"spar_words:spar_page","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_page","line":41,"lines":["spar_words:spar_page:0"],"speakers":["MegaMan"],"title":"Spar page","when":""},
   {"container":"update_text:words","domain":"Other","file":"src/update/update_text.c","id":"update_text:words","line":9,"lines":["update_text:words:1","update_text:words:2","update_text:words:3","update_text:words:4","update_text:words:5","update_text:words:6","update_text:words:7","update_text:words:8","update_text:words:9","update_text:words:10","update_text:words:11","update_text:words:12","update_text:words:13","update_text:words:15","update_text:words:16","update_text:words:17","update_text:words:19","update_text:words:23","update_text:words:24","update_text:words:27","update_text:words:30","update_text:words:31","update_text:words:32","update_text:words:34","update_text:words:35","update_text:words:36","update_text:words:37","update_text:words:38","update_text:words:0"],"speakers":["MegaMan"],"title":"Words","when":"(in UpdateWord's order, its name beside each)"},
   {"container":"update_text:update_setting_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_setting_note","line":60,"lines":["update_text:update_setting_note:0"],"speakers":["MegaMan"],"title":"Settings.ini's comment before the updates line, where one is added","when":"settings.ini's comment before the updates line, where one is added"},
   {"container":"update_text:update_pending_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_pending_note","line":66,"lines":["update_text:update_pending_note:0"],"speakers":["MegaMan"],"title":"Update pending note","when":"... before the update_pending line"},
@@ -6075,6 +6106,15 @@
   {"boxes":[{"pages":[["PROG PART"]],"speaker":"Screen","text":"PROG PART"}],"container":"reward_pick_part","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_part:2","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"PROG PART","text_hash":"3076009d5f0c"},
   {"boxes":[{"pages":[["Max HP {max_hp} now."]],"speaker":"Screen","text":"Max HP {max_hp} now."},{"pages":[["{count} with these."]],"speaker":"Screen","text":"{count} with these."}],"container":"reward_pick_hp_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_hp_info:0","kind":"screen","line":25,"placeholders":[{"name":"max_hp","spec":"%d"},{"name":"count","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Max HP {max_hp} now.|{count} with these.","text_hash":"40f5f6ee5079"},
   {"boxes":[{"pages":[["The data breaks into","{frags} BugFrags."]],"speaker":"Screen","text":"The data breaks into {frags} BugFrags."}],"container":"reward_pick_skip_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_skip_info:0","kind":"screen","line":27,"placeholders":[{"name":"frags","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The data breaks into {frags} BugFrags.","text_hash":"642a1cc4f7c4"},
+  {"boxes":[{"pages":[["Heh heh... A","BtlrCard,huh?"]],"speaker":"HeelNavi","text":"Heh heh... A BtlrCard,huh?"},{"pages":[["I used to sell","those."]],"speaker":"HeelNavi","text":"I used to sell those."},{"flags":[{"at":"zenny -> Zenny","code":"spelling"}],"pages":[["Now I spar. No","zenny,no prizes."]],"speaker":"HeelNavi","text":"Now I spar. No zenny,no prizes."}],"container":"ta_spar","domain":"Other","file":"src/director/spar_words.c","flags":["spelling"],"id":"spar_words:ta_spar:0","kind":"speech","line":15,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"Heh heh... A BtlrCard,huh?|I used to sell those.|Now I spar. No zenny,no prizes.","text_hash":"c90594cbff3f"},
+  {"boxes":[{"pages":[["Heh heh... Back to","practice?"]],"speaker":"HeelNavi","text":"Heh heh... Back to practice?"}],"container":"ta_spar","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:ta_spar:1","kind":"speech","line":15,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"Heh heh... Back to practice?","text_hash":"9573cb60f8af"},
+  {"boxes":[{"pages":[["Heh! Not bad,kid!"]],"speaker":"MegaMan","text":"Heh! Not bad,kid!"},{"pages":[["Round {round}'s up next."]],"speaker":"MegaMan","text":"Round {round}'s up next."}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:spar_says:caseSPAR_SAY_WON.0","kind":"speech","line":25,"placeholders":[{"name":"round","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh! Not bad,kid!|Round {round}'s up next.","text_hash":"9dd4d0541419"},
+  {"boxes":[{"pages":[["Whoa! All {rounds}","rounds!?"]],"speaker":"MegaMan","text":"Whoa! All {rounds} rounds!?"},{"flags":[{"at":"zenny -> Zenny","code":"spelling"}],"pages":[["Now go win it for","zenny!"]],"speaker":"MegaMan","text":"Now go win it for zenny!"}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":["spelling"],"id":"spar_words:spar_says:caseSPAR_SAY_SERIES.0","kind":"speech","line":26,"placeholders":[{"name":"rounds","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Whoa! All {rounds} rounds!?|Now go win it for zenny!","text_hash":"c0b57b6c6b7d"},
+  {"boxes":[{"pages":[["Heh heh heh! My","viruses win!"]],"speaker":"MegaMan","text":"Heh heh heh! My viruses win!"},{"pages":[["Try another team!"]],"speaker":"MegaMan","text":"Try another team!"}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:spar_says:caseSPAR_SAY_LOST.0","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh heh heh! My viruses win!|Try another team!","text_hash":"fea9fe6a984d"},
+  {"boxes":[{"pages":[["Time up! A draw!"]],"speaker":"MegaMan","text":"Time up! A draw!"},{"pages":[["A real Battler keeps","the pot!"]],"speaker":"MegaMan","text":"A real Battler keeps the pot!"}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:spar_says:caseSPAR_SAY_DRAW.0","kind":"speech","line":28,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Time up! A draw!|A real Battler keeps the pot!","text_hash":"bf50fecd127b"},
+  {"boxes":[{"pages":[["Heh heh... Pick one!"]],"speaker":"MegaMan","text":"Heh heh... Pick one!"},{"flags":[{"at":"zenny -> Zenny","code":"spelling"}],"pages":[["No zenny,no prizes."]],"speaker":"MegaMan","text":"No zenny,no prizes."}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":["spelling"],"id":"spar_words:spar_says:casedefault.0","kind":"speech","line":29,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh heh... Pick one!|No zenny,no prizes.","text_hash":"509648d47ecd"},
+  {"boxes":[{"pages":[["VIRUS BATTLER"]],"speaker":"MegaMan","text":"VIRUS BATTLER"}],"container":"spar_title","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:spar_title:0","kind":"screen","line":34,"speaker":"MegaMan","speakers":["MegaMan"],"text":"VIRUS BATTLER","text_hash":"74c67b76e178"},
+  {"boxes":[{"pages":[["{colour} Battler,{rounds}","rounds"]],"speaker":"MegaMan","text":"{colour} Battler,{rounds} rounds"}],"container":"spar_page","domain":"Other","file":"src/director/spar_words.c","flags":[],"fragment":true,"id":"spar_words:spar_page:0","kind":"speech","line":41,"placeholders":[{"name":"colour","spec":"%s"},{"name":"rounds","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{colour} Battler,{rounds} rounds","text_hash":"7e1e959c925d"},
   {"boxes":[{"pages":[["The bottom","again,Lan..."]],"speaker":"MegaMan","text":"The bottom again,Lan..."},{"pages":[["GRRRRR..."]],"speaker":"MegaMan","text":"GRRRRR..."},{"pages":[["The Cybeast's back.","I can feel it."]],"speaker":"MegaMan","text":"The Cybeast's back. I can feel it."},{"pages":[["Then we beat it","again!"]],"speaker":"Lan","text":"Then we beat it again!"}],"container":"super_arrival","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:super_arrival:0","kind":"speech","line":55,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M The bottom again,Lan...|@B GRRRRR...|@M The Cybeast's back. I can feel it.|@L Then we beat it again!","text_hash":"5c26d40581e4"},
   {"boxes":[{"pages":[["Lan... This is the","bottom of the Net."]],"speaker":"MegaMan","text":"Lan... This is the bottom of the Net."},{"pages":[["Grrrr..."]],"speaker":"MegaMan","text":"Grrrr..."},{"pages":[["That growl... The","beast in me is","answering!"]],"speaker":"MegaMan","text":"That growl... The beast in me is answering!"},{"pages":[["Whatever's down","here,we're ready!"]],"speaker":"Lan","text":"Whatever's down here,we're ready!"}],"container":"super_arrival","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:super_arrival:1","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan... This is the bottom of the Net.|@B Grrrr...|@M That growl... The beast in me is answering!|@L Whatever's down here,we're ready!","text_hash":"760935ebd3a6"},
   {"boxes":[{"pages":[["Whoa... So this is","the Secret Area."]],"speaker":"MegaMan","text":"Whoa... So this is the Secret Area."},{"pages":[["There's a signal in","here... Pure","darkness."]],"speaker":"MegaMan","text":"There's a signal in here... Pure darkness."},{"pages":[["I've felt it","before... But where?"]],"speaker":"MegaMan","text":"I've felt it before... But where?"},{"pages":[["*gulp* Stay","sharp,MegaMan!"]],"speaker":"Lan","text":"*gulp* Stay sharp,MegaMan!"}],"container":"super_arrival","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:super_arrival:2","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Whoa... So this is the Secret Area.|@M There's a signal in here... Pure darkness.|@M I've felt it before... But where?|@L *gulp* Stay sharp,MegaMan!","text_hash":"4a7b6e87663d"},

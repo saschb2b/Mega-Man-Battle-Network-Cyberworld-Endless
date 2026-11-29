@@ -77,6 +77,18 @@ void home_lab_frame(void);
  * test battle ended, "leaving" while it asks "Leave the Lab?"), its battle
  * fought or its folder edited; reads only */
 void home_lab_describe(FILE *f);
+/* The sparring HeelNavi (spar.c; docs/world/level-design/virus-battler.md,
+ * Practice at home): a visit of Lan's HP begins, his words written and
+ * his flag as the profile holds the BtlrCard; each frame at home, his
+ * screen opened as his talk asks, and a round picked there fought inside
+ * a snapshot, the screen back after it (its keys and picture are
+ * director.h's); and in words, in Lan's HP (`spar` heel, none, screen or
+ * fighting; on the screen `sparpage` its Battler, `sparat` R/N,
+ * `sparmark` the cursor's round's this visit, `sparsays` his word; in a
+ * round, BN6's VIRUS LIST as the Battler's), reads only */
+void home_spar_visit(void);
+void home_spar_frame(void);
+void home_spar_describe(FILE *f);
 /* The chip archive's Mr.Prog (archive_prog.c; docs/game/meta/archive.md):
  * a visit of Lan's HP begins, his words written with the spares the
  * archive lacks, and he there but in the week's net; each frame at home,

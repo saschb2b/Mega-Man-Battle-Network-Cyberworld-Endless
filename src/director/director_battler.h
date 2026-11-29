@@ -33,5 +33,8 @@ void battler_card_note(void);
  * BN6's screen stands (`vbscreen` list, ok, placing, confirm, fight) and
  * the viruses picked and placed (`vbpicked`, `vbplaced`) */
 void battler_describe(FILE *f);
+/* ... in a round's battle alone (`vbscreen`, `vbpicked`, `vbplaced`): the
+ * sparring HeelNavi's rounds at home too (spar.c) */
+void battler_round_describe(FILE *f);
 
 #endif

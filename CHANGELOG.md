@@ -12,6 +12,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   BN6's own either way; only the button changes (`run` in
   `settings.ini`; issue #916). Thanks to BlockMan for the idea.
 
+- **Practice for the Virus Battler, in Lan's HP.** Once you hold the
+  BtlrCard, a HeelNavi stands by the Net Square's gate. His screen lists
+  the five Battlers' series, Red's 3 rounds to Gold's 10, L and R turning
+  between them, and any round can be fought: BN6's own rounds, with no
+  entry, no pot and no prize, so a team can be tried before zenny rides
+  on it. Each round comes back to the screen marked won or lost, and
+  nothing of it stays (issue #921).
+  Thanks to Agergo100 for the idea.
+
 - **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
   a spare chip in a code the archive lacks. Send a chip in every one of
   its codes, Cannon A, B, C and \*, and the kind is archived for good.
