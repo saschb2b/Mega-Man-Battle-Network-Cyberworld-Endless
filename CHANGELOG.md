@@ -30,6 +30,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   BN5's own text where BN5's ROM is there, and a short one of ours
   otherwise (issue #912). Thanks to Agergo100 for the report.
 
+- **Fixed: the Judge Tree Comp's warp pads had no lit centre.** A pad
+  there was a bare ring with the bark floor running through it. The
+  centre of the comp's own pad is drawn inside the ring now (issue #913).
+  Thanks to Agergo100 for the report.
+
 - **Fixed: the layer's name showed cut under the PET's menu.** With the
   start menu open on a layer, "Layer 1" stood half hidden under the
   menu's strip. It is not drawn while the menu is open (issue #887).
