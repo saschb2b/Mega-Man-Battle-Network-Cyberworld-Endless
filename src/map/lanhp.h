@@ -43,6 +43,11 @@ bool lanhp_lab_say(const uint8_t *archive, int n);
  * LANHP_SPAR_GONE_FLAG is clear, who says nothing until lanhp_spar_say */
 #define LANHP_SPAR_GONE_FLAG 0x14DD
 bool lanhp_spar_say(const uint8_t *archive, int n);
+/* The chip archive's Mr.Prog (docs/game/meta/archive.md): there while
+ * LANHP_ARCHIVE_GONE_FLAG is clear, who says nothing until
+ * lanhp_archive_say */
+#define LANHP_ARCHIVE_GONE_FLAG 0x14E3
+bool lanhp_archive_say(const uint8_t *archive, int n);
 /* The gate's core flickering while a call is under way (each frame), else
  * lit. */
 void lanhp_gate_calling(bool on);

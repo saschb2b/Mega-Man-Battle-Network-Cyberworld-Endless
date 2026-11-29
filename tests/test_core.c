@@ -6867,6 +6867,28 @@ static double db(double r) { return 20.0 * log10(r); }
 /* The Jukebox's songs (docs/game/pet.md, The Jukebox): every song of each
  * game's music player once (BN6's 0x01-0x25; BN5's 0x01-0x24 but its
  * empty 0x0A: docs/rom/), each in a section, each name a row's */
+/* The chip archive (archive.h, docs/game/meta/archive.md): the gift's pack
+ * by the kinds archived, its steps rising and capped; a chip's codes whole
+ * as a mask; and with no ROM no chip is a kind it takes, so nothing is sent
+ * and the profile's archive stays as it was */
+static void test_archive(void) {
+	CHECK(archive_pack_of(0) == 0 && archive_pack_of(ARCHIVE_STEP_1 - 1) == 0 && archive_pack_of(ARCHIVE_STEP_1) == 1,
+		"archive: the first step at %d kinds", ARCHIVE_STEP_1);
+	CHECK(archive_pack_of(ARCHIVE_STEP_2) == 2 && archive_pack_of(ARCHIVE_STEP_3) == ARCHIVE_PACK_MOST && archive_pack_of(1000) == ARCHIVE_PACK_MOST,
+		"archive: two chips at %d, three from %d and never more", ARCHIVE_STEP_2, ARCHIVE_STEP_3);
+	CHECK(ARCHIVE_STEP_1 < ARCHIVE_STEP_2 && ARCHIVE_STEP_2 < ARCHIVE_STEP_3, "archive: the steps rise");
+	CHECK(archive_next_step(0) == ARCHIVE_STEP_1 && archive_next_step(ARCHIVE_STEP_1) == ARCHIVE_STEP_2 &&
+		archive_next_step(ARCHIVE_STEP_3 - 1) == ARCHIVE_STEP_3 && archive_next_step(ARCHIVE_STEP_3) == 0, "archive: the next step, none past the last");
+	CHECK(archive_whole_of(0) == 0 && archive_whole_of(1) == 1 && archive_whole_of(4) == 0xF && archive_whole_of(5) == 0xF, "archive: a chip's codes whole");
+	CHECK((int)sizeof profile.archive * 2 >= META_LIBRARY_IDS, "archive: a nibble for each of the Library's ids");
+	uint8_t before[sizeof profile.archive];
+	memcpy(before, profile.archive, sizeof before);
+	CHECK(archive_send(1, 0) == ARCHIVE_NONE && !archive_takes(1) && !archive_lacks(1, 0), "archive: no ROM, no kind taken");
+	CHECK(!memcmp(before, profile.archive, sizeof before) && archive_kinds() == 0, "archive: nothing sent, nothing kept");
+	int ids[ARCHIVE_PACK_MOST];
+	CHECK(archive_pack_pick(7, ids, ARCHIVE_PACK_MOST) == 0, "archive: an empty archive, an empty pack");
+}
+
 /* The Library's pages (library_pages.h, docs/game/meta/library.md): the
  * other entries' tables hold their rules and the registry's chips, a page
  * lists and counts only what plays, a number kept where a slot is not
@@ -8855,6 +8877,7 @@ int main(int argc, char **argv) {
 	test_sound_levels();
 	test_jukebox_songs();
 	test_library_pages();
+	test_archive();
 	test_settings_line();
 	test_lcd_frame();
 	test_letters();

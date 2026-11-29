@@ -198,6 +198,7 @@ static bool home_install(void) {
 		home_gate_visit();
 		home_lab_visit();
 		home_spar_visit();
+		home_archive_visit();
 	}
 	return ok;
 }

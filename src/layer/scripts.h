@@ -216,6 +216,7 @@ int ta_lib_prize(TextArchive *t, int chip, const char *chip_name, int code);
 int ta_lib_prize_zenny(TextArchive *t, int zenny);
 /* What Dr. Hikari's dive support Mr. Prog offers on the run's first layer
  * (ta_gift). */
+#define GIFT_MORE 2   /* the archive's pack's chips past the first (ARCHIVE_PACK_MOST - 1) */
 typedef struct {
 	int flag;                /* event flag: taken */
 	bool comfort;            /* after a run lost early: an HPMemory more first */
@@ -223,6 +224,11 @@ typedef struct {
 	bool head_start;         /* the head-start helper's two HPMemory first */
 	int chip, code, power;   /* the chip, its code A=0 .. *=26, what it hits for */
 	const char *chip_name;
+	/* the chip archive's pack (docs/game/meta/archive.md): the chip above
+	 * is the archive's, and `more` chips more come with it */
+	bool archive;
+	int more, more_chip[GIFT_MORE], more_code[GIFT_MORE];
+	const char *more_name[GIFT_MORE];
 	int program, color;      /* the NaviCust program, named by the game */
 	const char *about;       /* what the program does, or NULL */
 } ScriptsGift;

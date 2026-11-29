@@ -3,7 +3,7 @@ type: Design
 title: "The reward pick's screen"
 description: "The run's picks of one reward among several (a guardian's NaviCust draft, a vault's, a Server's and a Glitch copy's three chips, an official gate's, Mr.Prog's first gift) on a screen of ours in BN6's PET look: each choice on the Library's card with its picture and details, the skip a row of its own, and how a pick's script opens it (`src/director/reward_pick.c`)."
 tags: [game, ui, navicust, rewards]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T21:11:34Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # The reward pick's screen
@@ -25,7 +25,7 @@ what is built.
 | An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), OFFICIAL VAULT (level 2) |
 | A won Server's pick | three chips | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
-| Mr.Prog's gift on the first layer | HPMemory x2, a chip, a program | nothing: it waits for a pick | GIFT |
+| Mr.Prog's gift on the first layer | HPMemory x2, a chip (from ten archived kinds the chip archive's, a pack of two or three from twenty-five and fifty: its row "+1" or "+2", its box naming them all; [The chip archive](meta/archive.md)), a program | nothing: it waits for a pick | GIFT |
 
 BN6 hands its rewards out one at a time (RESULT's chip, a Mystery Data's
 find, a shop's buy) and has no screen for a pick of one among several;
