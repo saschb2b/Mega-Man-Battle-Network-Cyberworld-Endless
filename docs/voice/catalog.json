@@ -2571,6 +2571,10 @@
    "comment": "(in UpdateWord's order, its name beside each)",
    "line": 7
   },
+  "xchips_text:bn6_dark_desc": {
+   "comment": "BN6's own DarkChips (286-290, BN5's names) where BN5's ROM is not read: BN6 keeps no description for them (its archive's entries are three empty lines), so ours, nine letters a line as BN6's are (docs/game/meta/bn6-darkchips.md: each power takes a BugFrag, and without one the chip is its base chip). With BN5's ROM read, BN5's own descriptions are shown instead (chips.c).",
+   "line": 17
+  },
   "xchips_text:xchips_text_desc": {
    "header": "Its description, three lines as the folder's box shows them (nine letters at most, as BN6's own)",
    "line": 8
@@ -2640,7 +2644,7 @@
    "comment": "The PET's words for a chip of BN5's without its ROM (xchips_text.h).",
    "domain": "The PET",
    "kind": "screen",
-   "lines": 6,
+   "lines": 15,
    "shows": [],
    "speaker": "Screen",
    "stem": "xchips_text"
@@ -3607,7 +3611,7 @@
      "src/director/pet_text.c"
     ],
     "flagged": 2,
-    "lines": 74,
+    "lines": 83,
     "speech": 31
    },
    "The ROMs screen": {
@@ -3807,7 +3811,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2510,
+  "lines": 2519,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4661,6 +4665,7 @@
   {"container":"pet_text:pet_saved_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:pet_saved_text","line":661,"lines":["pet_text:pet_saved_text:0"],"speakers":["PET"],"title":"The PET's own box after its Save","when":"The PET's own box after its Save (no face: no character speaks of a save, docs/voice/rules.md), which the next A closes as BN6's save screen's last words are closed (pet.c)"},
   {"container":"xchips_text:xchips_text_desc","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:xchips_text_desc","line":8,"lines":["xchips_text:xchips_text_desc:0","xchips_text:xchips_text_desc:1","xchips_text:xchips_text_desc:2"],"speakers":["Screen"],"title":"Xchips text desc: its description, three lines as the folder's box shows them","when":"Its description, three lines as the folder's box shows them (nine letters at most, as BN6's own)"},
   {"container":"xchips_text:xchips_text_desc4","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:xchips_text_desc4","line":12,"lines":["xchips_text:xchips_text_desc4:0","xchips_text:xchips_text_desc4:1","xchips_text:xchips_text_desc4:2"],"speakers":["Screen"],"title":"Xchips text desc4","when":""},
+  {"container":"xchips_text:bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:bn6_dark_desc","line":18,"lines":["xchips_text:bn6_dark_desc:0.0","xchips_text:bn6_dark_desc:0.1","xchips_text:bn6_dark_desc:1.0","xchips_text:bn6_dark_desc:2.0","xchips_text:bn6_dark_desc:2.1","xchips_text:bn6_dark_desc:3.0","xchips_text:bn6_dark_desc:3.1","xchips_text:bn6_dark_desc:4.0","xchips_text:bn6_dark_desc:4.1"],"speakers":["Screen"],"title":"BN6's own DarkChips","when":"BN6's own DarkChips (286-290, BN5's names) where BN5's ROM is not read: BN6 keeps no description for them (its archive's entries are three empty lines), so ours, nine letters a line as BN6's are (docs/game/meta/bn6-darkchips.md: each power takes a BugFrag, and without one the chip is its base chip). With BN5's ROM read, BN5's own descriptions are shown instead (chips.c)."},
   {"container":"square_words:square_keeper_options","domain":"Net Square","file":"src/online/square_words.c","id":"square_words:square_keeper_options","line":6,"lines":["square_words:square_keeper_options:0","square_words:square_keeper_options:1"],"speakers":["MegaMan"],"title":"Square keeper options","when":""},
   {"container":"square_words:square_look_option","domain":"Net Square","file":"src/online/square_words.c","id":"square_words:square_look_option","line":8,"lines":["square_words:square_look_option:0"],"speakers":["MegaMan"],"title":"Square look option","when":"L: look around (square_look_words) or the quiet's option; the first time, MegaMan naming SELECT's emotes and phrases (emote_strip.h)."},
   {"container":"square_words:square_strip_hint","domain":"Net Square","file":"src/online/square_words.c","id":"square_words:square_strip_hint","line":10,"lines":["square_words:square_strip_hint:0"],"speakers":["MegaMan"],"title":"Square strip hint","when":""},
@@ -5466,6 +5471,15 @@
   {"boxes":[{"pages":[["Needs BN4"]],"speaker":"Screen","text":"Needs BN4"}],"container":"xchips_text_desc4","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:xchips_text_desc4:0","kind":"screen","line":12,"speaker":"Screen","speakers":["Screen"],"text":"Needs BN4","text_hash":"a784f7c10b92"},
   {"boxes":[{"pages":[["ROM back"]],"speaker":"Screen","text":"ROM back"}],"container":"xchips_text_desc4","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:xchips_text_desc4:1","kind":"screen","line":12,"speaker":"Screen","speakers":["Screen"],"text":"ROM back","text_hash":"e4fe73de06f9"},
   {"boxes":[{"pages":[["to battle"]],"speaker":"Screen","text":"to battle"}],"container":"xchips_text_desc4","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"fragment":true,"id":"xchips_text:xchips_text_desc4:2","kind":"screen","line":12,"speaker":"Screen","speakers":["Screen"],"text":"to battle","text_hash":"932684ca3df2"},
+  {"boxes":[{"pages":[["Sword 400"]],"speaker":"Screen","text":"Sword 400"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:0.0","kind":"screen","line":18,"speaker":"Screen","speakers":["Screen"],"text":"Sword 400","text_hash":"c6a3e7c94a5b"},
+  {"boxes":[{"pages":[["with a"]],"speaker":"Screen","text":"with a"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"fragment":true,"id":"xchips_text:bn6_dark_desc:0.1","kind":"screen","line":18,"speaker":"Screen","speakers":["Screen"],"text":"with a","text_hash":"bc2292dd697a"},
+  {"boxes":[{"pages":[["200 with"]],"speaker":"Screen","text":"200 with"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:1.0","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"200 with","text_hash":"9ed2c01fd02e"},
+  {"boxes":[{"pages":[["1000 HP"]],"speaker":"Screen","text":"1000 HP"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:2.0","kind":"screen","line":20,"speaker":"Screen","speakers":["Screen"],"text":"1000 HP","text_hash":"769115b7e378"},
+  {"boxes":[{"pages":[["back with"]],"speaker":"Screen","text":"back with"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"fragment":true,"id":"xchips_text:bn6_dark_desc:2.1","kind":"screen","line":20,"speaker":"Screen","speakers":["Screen"],"text":"back with","text_hash":"98b99e04aae2"},
+  {"boxes":[{"pages":[["Unhit for"]],"speaker":"Screen","text":"Unhit for"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:3.0","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"Unhit for","text_hash":"046df2a65f8d"},
+  {"boxes":[{"pages":[["8 seconds"]],"speaker":"Screen","text":"8 seconds"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:3.1","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"8 seconds","text_hash":"04ccd7191c2a"},
+  {"boxes":[{"pages":[["Makes a"]],"speaker":"Screen","text":"Makes a"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:bn6_dark_desc:4.0","kind":"screen","line":22,"speaker":"Screen","speakers":["Screen"],"text":"Makes a","text_hash":"bd3338707897"},
+  {"boxes":[{"pages":[["puff and"]],"speaker":"Screen","text":"puff and"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"fragment":true,"id":"xchips_text:bn6_dark_desc:4.1","kind":"screen","line":22,"speaker":"Screen","speakers":["Screen"],"text":"puff and","text_hash":"72ab5e3ac127"},
   {"boxes":[{"pages":[["Lan,{off} isn't","on our board!"]],"speaker":"MegaMan","text":"Lan,{off} isn't on our board!"}],"container":"off_board_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:off_board_words:0","kind":"speech","line":23,"placeholders":[{"name":"off","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,{off} isn't on our board!","text_hash":"3edd5c32995d"},
   {"boxes":[{"pages":[["A RegUp,Lan! Our Reg","memory's {reg} MB now!"]],"speaker":"MegaMan","text":"A RegUp,Lan! Our Reg memory's {reg} MB now!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:0","kind":"speech","line":34,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M A RegUp,Lan! Our Reg memory's {reg} MB now!","text_hash":"fbefd1c61377"},
   {"boxes":[{"pages":[["Reg memory up! It's","{reg} MB now,Lan!"]],"speaker":"MegaMan","text":"Reg memory up! It's {reg} MB now,Lan!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:1","kind":"speech","line":35,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Reg memory up! It's {reg} MB now,Lan!","text_hash":"04019d8ad4c1"},
