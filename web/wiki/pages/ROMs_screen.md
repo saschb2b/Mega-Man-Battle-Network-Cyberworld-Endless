@@ -48,4 +48,5 @@ The handhelds and the consoles have no ROMs screen: the game reads its `rom` fol
 
 ![On a desktop](shots/launcher-desktop.png)
 ![On a phone held upright](shots/launcher-phone.png)
+![A file that is no ROM, refused with its reason](shots/launcher-refused.png)
 ![Two slots before, three with BN4](shots/compare-launcher-bn4.png)

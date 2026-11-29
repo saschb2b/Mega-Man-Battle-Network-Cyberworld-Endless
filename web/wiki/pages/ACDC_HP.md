@@ -3,6 +3,8 @@ title: ACDC HP
 summary: ACDC HP is one of the four late areas of a run: a homepage of yellow floors with grey walkways.
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/acdc-hp.png
+caption: A layer of ACDC HP
 infobox:
   Game: Battle Network 6
   Acts: 3; 4 in the [[Endless_Net|endless net]]

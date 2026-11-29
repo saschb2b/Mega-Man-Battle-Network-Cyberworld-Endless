@@ -3,6 +3,8 @@ title: Aquarium HP
 summary: Aquarium HP is one of the eight middle areas of a run: a homepage of pink floors and teal walkways, with octagonal plazas.
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/aquarium-hp.png
+caption: A layer of Aquarium HP
 infobox:
   Game: Battle Network 6
   Acts: 2 and 3

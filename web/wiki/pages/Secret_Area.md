@@ -29,6 +29,8 @@ Clearing it also opens the short net's dark way, act 3 in the [[Undernet]].
 
 ## Layers
 
+![A layer of the Secret Area: Undernet Zero's stone platforms, a brazier and green Mystery Data](shots/secret-area.png)
+
 The layer is drawn in Undernet Zero's tiles: the Undernet's stone plateaus, crosses and bridges. It is a web of far plateaus half the time, else a route or a hub; its rooms are octagons or pluses. Its signature room is always a court, with the statue and its braziers.
 
 ## Set pieces
