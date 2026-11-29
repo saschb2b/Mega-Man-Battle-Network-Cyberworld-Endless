@@ -325,8 +325,8 @@
 #define BN6_GIVE_BUGFRAGS     0x0803D055u /* GiveBugfrags (count): the protected count and its checks, capped at 9999 (--talk bugfrags) */
 #define BN6_GIVE_ZENNY        0x0803CFCDu /* GiveZenny (amount): ProtectedZenny and its checks, capped at 999999 (Falzar 0x0803CFF9) */
 /* GiveItem's HPMemory branch (item 0x70, r1 the count): 20 max HP each counted into MaxBaseHP, then capped at
- * the word BN6_HP_MEMORY_CAP (1000 in BN6, the thumb ldr at 0x0803CF26 reads its literal pool); the
- * core's copy lifts it to 9999 (hpmemory_cap.c, issue 934; docs/rom/game-state.md) */
+ * the word BN6_HP_MEMORY_CAP: BN6's soft cap of 1000, read not patched (the thumb ldr at 0x0803CF26 reads its
+ * literal pool; issue 934, docs/game/progression/structure.md) */
 #define BN6_HP_MEMORY_ADD     0x0803CF10u /* the HPMemory count into MaxBaseHP, a Thumb routine (push {r4-r7,lr}) */
 #define BN6_HP_MEMORY_CAP     0x0803CF44u /* the word 1000 its cap reads (4 bytes, the pool's only ldr: 0x0803CF26) */
 #define BN6_HP_MEMORY_LIMIT   1000u       /* BN6's MaxBaseHP cap for HPMemory: the word at BN6_HP_MEMORY_CAP */

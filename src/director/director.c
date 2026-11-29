@@ -668,6 +668,7 @@ void director_update(void) {
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */
 	if (lab_battle_frame()) return;
+	director_shop_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */
 	profile_played_frame();
