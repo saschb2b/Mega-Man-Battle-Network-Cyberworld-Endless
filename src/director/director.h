@@ -283,6 +283,8 @@ uint32_t director_keys(uint32_t keys);
 bool director_resume(void);
 /* Once a frame, after the game's frame: exits and encounters. */
 void director_update(void);
+/* Once a frame: the Net Dealer's HPMemory row, out of stock at BN6's soft cap (director_shop.c, issue 934). */
+void director_shop_frame(void);
 /* Where the test autopilot heads (grid panel): the guardian, to talk to
  * (*talk), or the exit pad. */
 bool director_goal_panel(int *x, int *y, bool *talk);

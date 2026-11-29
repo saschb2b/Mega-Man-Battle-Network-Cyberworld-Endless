@@ -297,18 +297,50 @@ offers one of three (two HPMemory, a ★3 chip, a NaviCust program). If the
 last run ended before the first guardian, he gives an HPMemory first
 (`Profile.last_depth`, which took the place of an unused field).
 
-## Max HP past 1000 (issue 934, 29 November 2026)
+## Max HP: a soft cap at 1000 (issue 934, the owner's call of 29 November 2026)
 
-HPMemory counts into max HP past 1000 like any other. BN6's own GiveItem
-capped its count at 1000 (`src/emu/hpmemory_cap.c`, `docs/rom/game-state.md`);
-the core's copy lifts the cap to 9999, the most BN6's four-digit screens
-draw and the 16-bit counts keep. What it serves: an endless net whose
-HPMemory (800 zenny in act 1, 400 more each act; five a guardian) went on
-buying nothing past 1000 is a growth that stops, which the owner called a
-bug. The acts' HP budgets and damage caps above were measured below 1000
-and are not changed here; no price, drop rate or battle moved. A run
-already at 1000 keeps the max it has: HPMemory it bought or won at the cap
-are not given back, and it counts from the next one.
+HPMemory's count into max HP has a soft cap at 1000, BN6's own. Past it,
+HPMemory counts for nothing; max HP grows past 1000 only through NaviCust's
+HP+ parts (HP+50 to HP+500, no cap, held to their tiers in
+[navicust.md](../navicust.md)). This replaces the 29 November reading that
+lifted the cap to 9999: the owner's reason was power creep, and an endless
+HPMemory counter is linear growth bought with zenny.
+
+Why 1000 and not none. A dark battle costs MegaMan 20 max HP
+([DarkChips](../meta/darkchips.md)), and HPMemory is the price's refund.
+Below the soft cap that refund is full, so a dark power is paid for one
+HPMemory a battle and no more. Past it a refund would only raise the
+ceiling, so the cost of a dark battle there is permanent until a NaviCust
+part covers it. Overuse is corrected by the player's choice, not by a rule:
+a player who wants unlimited dark chips pays HPMemory each time, and one who
+does not takes the lower max.
+
+Research: Destiny 2 gates power with a soft cap (below it, most drops raise
+power; past it, gains are limited), a powerful cap (reached only through
+weekly, limited Powerful rewards), and a pinnacle or hard cap (only Pinnacle
+rewards, weekly and limited). The numbers move every season (Shadowkeep 900,
+950, 960; Lightfall 1750, 1800, 1810), so none is copied. What we take is
+the shape: past the soft cap growth is not linear, and it needs a scarcer
+source than the ordinary drop. Sources, as snippets only, not read whole:
+[Gamerant on Powerful rewards](https://gamerant.com/destiny-2-tier-1-2-powerful-rewards/),
+[GamesRadar on Bright Dust and Powerful rewards](https://gamesradar.com/bungie-explains-destiny-2s-new-bright-dust-and-powerful-reward-economies),
+[GamingBolt on Shadowkeep's power progression](https://gamingbolt.com/?p=417625).
+Our scarcer source is NaviCust: a part's HP is a chip-slot trade-off, so its
+growth is bounded by the build and not by the number of HPMemory bought.
+
+Consequences. The uncapping of 29 November (the count lifted to 9999 in the
+core's copy) is withdrawn: BN6's cap stays, read and not patched. At the cap
+the Net Dealer's HPMemory row is not on his list (BN6's list leaves out an
+entry with no stock; the row's stock is held aside in its entry's spare
+byte, so a row bought is never given back), zenny is not taken for it, and
+the reward pick drops its HPMemory choice and offers the other two. Below
+the cap all of it is as before. A guardian's five HPMemory are given by the
+script the layer builds, before the run's state is loaded, so they cannot
+yet be gated on MegaMan's max HP without a runtime text hook or a field of
+the run; until that is decided they stay as BN6 gives them (BN6's cap cuts
+what would go over, and the reward names the five). The acts' HP budgets and
+damage caps were measured below 1000 and are not changed here; no price,
+drop rate or battle moved.
 
 ## The economy (issue #154)
 

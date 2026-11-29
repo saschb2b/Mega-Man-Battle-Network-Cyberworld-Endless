@@ -366,7 +366,16 @@ void emu_before_frame(void (*step)(void)) { before_frame = step; }
 static void (*video_step)(void);
 void emu_video_before_frame(void (*step)(void)) { video_step = step; }
 void emu_video_layer(unsigned id, bool on) {
-	if (core && core->enableVideoLayer) core->enableVideoLayer(core, id, on);
+	static uint8_t off;
+	if (!core || !core->enableVideoLayer || id >= 8 || !(off >> id & 1) == on) return;
+	off = on ? off & (uint8_t)~(1u << id) : off | (uint8_t)(1u << id);
+	core->enableVideoLayer(core, id, on);
+	/* (mGBA's renderer draws a line again only where something it draws
+	 * from changed, and the switch is no such thing: a field standing
+	 * still kept the layer's lines as they were, the map's label among
+	 * them. A colour written as it stands marks every line to be drawn.) */
+	struct GBA *gba = core->board;
+	gba->video.renderer->writePalette(gba->video.renderer, 0, gba->video.palette[0]);
 }
 
 void emu_frame_as(uint32_t keys, unsigned how) {
