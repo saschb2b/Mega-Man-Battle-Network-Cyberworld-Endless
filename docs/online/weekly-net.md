@@ -126,7 +126,8 @@ stands (server/README.md has its JSON).
 
 The week's turn is an event on the project's Discord server: every Monday
 shortly after 00:00 UTC a post in `#net-square` says the new week is open
-and names last week's top three as reported, made from the official
+to take and names last week's top three as reported, the mark to beat,
+made from the official
 server's `/week` by `tools/discord_week.py`
 ([Discord](../project/discord.md#the-weeks-deepnet-there) has the post,
 its settings and what the owner sets up once). It is the Board's words

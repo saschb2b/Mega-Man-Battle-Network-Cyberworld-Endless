@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tools/discord_week.py's post, without Discord or a server: the week's
-words with three entries on last week's Board, two, one and none, the role
+words with three entries on last week's Board, two, one and none (an open
+board to take each time, never a word on how few dived), the role
 pinged only where it is given, a server's answer held to what /week says
 (nothing else reaches the post), and a server that does not answer posting
 nothing. No network."""
@@ -51,7 +52,8 @@ text = dw.post(dw.checked(FULL, now=MONDAY + 1200))['content']
 expect(text.startswith('the net shifted -> this week\'s deepnet is open (dec 7-dec 13 utc)'), 'the week and its dates first')
 expect(f'<t:{MONDAY + dw.WEEK}:R>' in text, 'the week\'s end as a time Discord shows')
 expect('last week\'s top three, as reported:\n1. Gamma -> layer 10, cleared in 55 min\n'
-       '2. Mega\\_Fan\\-2 -> layer 10, cleared in 70 min\n3. Delta -> layer 5, 31 min\n5 navis dived' in text,
+       '2. Mega\\_Fan\\-2 -> layer 10, cleared in 70 min\n3. Delta -> layer 5, 31 min\n5 navis dived\n'
+       'the board is open -> nobody has posted yet, first dive leads' in text,
        'the three as the Board orders them, a name\'s underscore no emphasis')
 expect('gate in lan\'s hp' in text and 'full netpass' in text and 'thread' in text, 'the way there, the pass, the thread')
 plain = text.replace(f'<t:{MONDAY + dw.WEEK}:R>', '')
@@ -60,13 +62,20 @@ for name in ('Gamma', 'Mega\\_Fan\\-2', 'Delta'):
 expect(plain == plain.lower(), 'lowercase but for the names')
 expect(not any(word in text for word in ('prize', 'reward', 'winner', 'wins')), 'nothing promised for a rank')
 
-# (two, one and nobody: each reads as a sentence of its own)
-expect('last week\'s top two, as reported:\n1. Gamma' in dw.post(dw.checked(answer(2)))['content'], 'two')
-expect('navis dived' not in dw.post(dw.checked(answer(2)))['content'], 'two of two: no count after them')
+# (two, one and nobody: the mark to beat where there is one, the open board every time, no word on how few)
+OPEN = 'the board is open -> nobody has posted yet, first dive leads'
+two = dw.post(dw.checked(answer(2)))['content']
+expect('last week\'s top two, as reported:\n1. Gamma' in two and 'navis dived' not in two, 'two, no count after them')
 one = dw.post(dw.checked(answer(1)))['content']
-expect('one navi dived last week, as reported:\nGamma -> layer 10, cleared in 55 min' in one and '1. ' not in one, 'one')
+expect('last week\'s best, as reported:\nGamma -> layer 10, cleared in 55 min\n' + OPEN in one and '1. ' not in one, 'one')
 none = dw.post(dw.checked(answer(0)))['content']
-expect('nobody posted a dive last week' in none and 'as reported' not in none, 'nobody')
+expect('\n\n' + OPEN + '\n\n' in none and 'last week' not in none and 'as reported' not in none, 'nobody: the open board alone')
+for text in (two, one, none):
+    expect(OPEN in text and not any(word in text for word in ('only', 'just one', 'nobody dived', 'empty', 'sorry')),
+           'an invitation, never an apology')
+# (a post made later in the week, by hand: who is on the Board already)
+late = dw.post(dw.checked(dict(answer(1), dives=4)))['content']
+expect('4 on the board already -> go deeper' in late and OPEN not in late, 'dives on this week\'s Board named')
 for count in range(4):
     expect(len(dw.post(dw.checked(answer(count)), role='4' * 19)['content']) <= dw.CONTENT, f'{count}: fits Discord')
 

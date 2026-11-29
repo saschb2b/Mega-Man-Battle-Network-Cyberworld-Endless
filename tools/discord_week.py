@@ -6,9 +6,9 @@ the official server's week turns (.github/workflows/discord-week.yml).
 
 The post is made from the server's GET /week (server/README.md; week.py's
 `public`): the new week is open and when it closes, last week's top three
-as the Board lists them ("as reported": a depth is a claim, and nothing is
-given for one), the way there, and an invitation to show a dive in the
-post's thread. One message a week, plain text in the owner's voice, a ping
+as the mark to beat ("as reported": a depth is a claim, and nothing is
+given for one), this week's Board open to take, the way there, and an
+invitation to show a dive in the post's thread. One message a week, plain text in the owner's voice, a ping
 only for the role members gave themselves.
 
   DISCORD_WEEK_WEBHOOK  #net-square's webhook's address (a secret: never in
@@ -115,12 +115,13 @@ def entry(e):
 
 
 def last_week(week):
-    """Last week's Board in a line or a few: three, two, one or nobody"""
+    """Last week's Board as the mark to beat: its top three, two or one.
+    None where nobody posted: the post then speaks of the open board alone."""
     last, dived = week['last'], week['last_dives']
     if not last:
-        return 'nobody posted a dive last week -> the board is empty, the first dive in tops it'
+        return None
     if len(last) == 1:
-        return 'one navi dived last week, as reported:\n' + entry(last[0])
+        return 'last week\'s best, as reported:\n' + entry(last[0])
     lines = [f'last week\'s top {COUNTS[len(last)]}, as reported:']
     lines += [f'{place}. {entry(e)}' for place, e in enumerate(last, 1)]
     if dived > len(last):
@@ -128,12 +129,22 @@ def last_week(week):
     return '\n'.join(lines)
 
 
+def board(week):
+    """This week's Board as an invitation: open to take, or who is on it already"""
+    if not week['dives']:
+        return 'the board is open -> nobody has posted yet, first dive leads'
+    return f'{week["dives"]} on the board already -> go deeper'
+
+
 def post(week, role=None):
-    """The webhook's message: text alone, the role's ping where one is given"""
+    """The webhook's message: text alone, the role's ping where one is given.
+    It is there to push the week's net (the owner, 29 November 2026): an
+    invitation whatever last week's Board held, never a word on how few."""
+    mark = last_week(week)
     words = [
         f'the net shifted -> this week\'s deepnet is open ({dates(week)} utc)\n'
-        f'one net for every navi, as many dives as you like. it closes <t:{week["ends"]}:R>',
-        last_week(week),
+        f'one net for every navi, as many dives as you like. how deep do you get? it closes <t:{week["ends"]}:R>',
+        (mark + '\n' if mark else '') + board(week),
         'how to get there -> the gate in lan\'s hp, then the portal by the board in the square\'s plaza. '
         'the board reads on every game, a dive needs the full netpass (bn6, bn5 and bn4)\n'
         'dived it? start a thread on this post and show the picture',
