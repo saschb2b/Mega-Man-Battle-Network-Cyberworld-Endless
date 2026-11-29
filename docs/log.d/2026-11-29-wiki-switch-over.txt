@@ -1,3 +1,0 @@
-by: claude-code/claude-fable-5-2
-at: 2026-11-29T15:35:00Z
-* **Update**: project/wiki.md (the switch-over done: Wiki in every page's bar, planned.txt empty and the articles in the sitemap, the FAQPage data on the wiki's Frequently asked questions, the FAQ's old addresses kept as forwarding pages with their map of 25 anchors; a section link under no words reads as the section's heading), code/site-and-media.md (the FAQ's part of the site's row becomes the wiki's and the forwarding pages'), project/discord.md (the invite's place in the wiki's Community article), project/index.md (the wiki's line).

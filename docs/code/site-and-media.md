@@ -3,7 +3,7 @@ type: Code Map
 title: "The site, screenshots and clips"
 description: "What `web/` (the GitHub Pages site in BN6's PET look, its Japanese pages, the player and downloads), `docs/screenshots/` and `docs/clips/` (the trailer included) hold."
 tags: [code]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T14:33:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T15:35:00Z }
 ---
 
 # The site, screenshots and clips
