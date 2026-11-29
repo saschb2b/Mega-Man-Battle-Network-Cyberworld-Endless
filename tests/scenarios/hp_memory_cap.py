@@ -59,5 +59,5 @@ MANY = {
         ('moved', 'zenny', '-price'),
         ('until', 'hp=120/120', 600),
     ]),
-    # a guardian's fight at the cap: his HPMemory is not given (its scenario waits on the run's guardian reward, see docs)
+    # (a guardian's five at the cap are still given and named, and BN6's cap cuts them: docs/game/progression/structure.md)
 }
