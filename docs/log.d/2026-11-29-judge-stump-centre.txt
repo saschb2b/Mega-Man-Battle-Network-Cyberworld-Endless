@@ -1,0 +1,3 @@
+by: claude-code/claude-haiku-5-5
+at: 2026-11-29T14:00:00Z
+* **Update**: rom/net-maps.md (the Judge Tree Comp's pads: their lit centre stamped inside the ring, the stump left out, the breaks of the centre's edges not counted).

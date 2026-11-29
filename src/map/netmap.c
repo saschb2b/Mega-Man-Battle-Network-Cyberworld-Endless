@@ -560,7 +560,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	free(nm_last.breaks);
 	nm_last.breaks = NULL;
 	uint32_t *px = L->breaks && tiles_measure ? area_src_render(L->def->xrom, L->def->group, L->def->number, map, tw, th) : NULL;
-	if (px && (nm_last.breaks = calloc(cells, 1))) breaks_count(L->breaks, px, tw, th, nm_last.breaks, &tiles_stats.breaks, &tiles_stats.nicks);
+	if (px && (nm_last.breaks = calloc(cells, 1))) nm_count_breaks(L->breaks, px, tw, th, &tiles_stats.breaks, &tiles_stats.nicks);
 	free(px);
 	nm_unfoot_breaks(tw, th);
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */

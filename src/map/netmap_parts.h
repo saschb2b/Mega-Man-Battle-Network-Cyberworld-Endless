@@ -51,6 +51,8 @@ extern const int nm_ornament_tile[3];
 /* the last tile map written, both layers (for the dev tools) */
 typedef struct { uint16_t *map; uint8_t *seams; uint8_t *pasted; uint8_t *breaks; int tw, th; } LastMap;
 extern LastMap nm_last;   /* seams: bit 0 right, bit 1 below; pasted: NETMAP_PASTED_*; breaks (where measured): breaks_count's */
+/* the tile test's breaks in a picture, the pads' centres' left out (netmap_breaks.c) */
+void nm_count_breaks(Breaks *b, const uint32_t *px, int tw, int th, int *breaks, int *nicks);
 
 /* the current layer's placement */
 typedef struct { int gx0, gy0, ex, ey; } MapPlace;
