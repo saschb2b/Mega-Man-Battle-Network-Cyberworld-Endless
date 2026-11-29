@@ -228,7 +228,10 @@ put and looked for.
 
 ## The switch-over
 
-Until its articles are written the wiki stands beside the FAQ, and no
-page's bar links it; GitHub Pages publishes `main` only. The last session
-puts **Wiki** into the bars in the FAQ's place, forwards the FAQ's
-addresses to their articles, removes `web/faq/` and empties `planned.txt`.
+Until its articles are written the wiki stands beside the FAQ: no page's
+bar links it, and its articles are not in the site's sitemap while
+`planned.txt` names a page (`site_wiki.sitemap`), so that search engines
+are not sent to a wiki of red links. The last session puts **Wiki** into
+the bars in the FAQ's place, forwards the FAQ's addresses to their
+articles, removes `web/faq/` and empties `planned.txt`, which puts the
+articles into the sitemap.

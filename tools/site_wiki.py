@@ -15,7 +15,7 @@ has the structure, the sources' format and the manual of style).
 build.py site calls build(), which writes wiki/Page_Name/index.html for each
 article (wiki/ itself is Main_Page), wiki/Category/Name/, wiki/Special/AllPages/,
 a stub for each redirect and wiki/search.json, and takes the sources out of
-the built site. tests/test_wiki.py holds what check() finds to nothing.
+the built site; the articles join the sitemap once planned.txt names no page. tests/test_wiki.py holds what check() finds to nothing.
 
   python3 tools/site_wiki.py OUT       # the wiki into OUT/ (web/ copied there first)
   python3 tools/site_wiki.py --check   # what is wrong with the sources, in words
@@ -596,6 +596,13 @@ def check(wiki, out=None):
     return bad
 
 
+def sitemap(wiki):
+    """The articles' addresses for the site's sitemap: none while planned.txt
+    names a page, so that search engines are not sent to a wiki of red links
+    (the switch-over from the FAQ empties the file; docs/project/wiki.md)"""
+    return [] if wiki.planned else ['wiki/' + folder(slug) for slug in sorted(wiki.pages['en'])]
+
+
 def build(out, src=WEB):
     """The wiki in a built site (out/ as web/ copied): its pages written,
     its sources taken out; returns the articles' addresses for the sitemap"""
@@ -611,7 +618,7 @@ def build(out, src=WEB):
         os.makedirs(os.path.dirname(os.path.join(out, path)), exist_ok=True)
         with open(os.path.join(out, path), 'w', encoding='utf-8') as f:
             f.write(text)
-    return ['wiki/' + folder(slug) for slug in sorted(wiki.pages['en'])]
+    return sitemap(wiki)
 
 
 if __name__ == '__main__':

@@ -216,6 +216,13 @@ check(site_wiki.check(both) == [], f'tests/wiki: a page written and still planne
 check('class="new" href="../Places/' not in site_wiki.rendered(both)['wiki/Arena_(online)/index.html'],
       'tests/wiki: a link to a page written and still planned is no red link')
 
+# (the sitemap lists the wiki only once no page is planned: no search engine sent to red links)
+check(site_wiki.sitemap(both) == [], 'tests/wiki: no article in the sitemap while planned.txt names a page')
+both.planned.clear()
+both.pages['en']["Arena_(online)"]['body'] = both.pages['en']["Arena_(online)"]['body'].replace('[[Planned_page]]', 'nothing')
+check(site_wiki.sitemap(both) == ['wiki/Arena_(online)/', "wiki/Lan's_desk/", 'wiki/', 'wiki/Places/'],
+      f'tests/wiki: every article in the sitemap once none is planned ({site_wiki.sitemap(both)})')
+
 
 # ---- each fault, put in and found ----
 
