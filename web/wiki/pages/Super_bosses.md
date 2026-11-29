@@ -3,7 +3,7 @@ title: Super bosses
 summary: Bass and the Cybeast Gregar, the two fights above a guardian's: the Cybeast at the bottom of every endless Net, and Bass in the Secret Area once it has been cleared.
 categories: Guardians
 sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
-redirects: Super_boss, Bass, Cybeast, Gregar
+redirects: Super_boss
 image: shots/cybeast-den.png
 caption: After the Cybeast's fall, Dad calls
 infobox:
@@ -14,7 +14,7 @@ infobox:
   Pay: Guardian Data and a Giga chip
   Since: {{v|0.11.0}}
 ---
-**Super bosses** are the two Navis of a [[Run|run]] that are not a [[Guardians|guardian]]'s copy: the Cybeast Gregar, who waits at the bottom of every [[Endless_Net|endless Net]], and Bass, who waits in the Secret Area for anyone who has cleared it once. Neither comes at random, and each is staged above a guardian's fight.
+**Super bosses** are the two Navis of a [[Run|run]] that are not a [[Guardians|guardian]]'s copy: the Cybeast [[Gregar]], who waits at the bottom of every [[Endless_Net|endless Net]], and [[Bass]], who waits in the Secret Area for anyone who has cleared it once. Neither comes at random, and each is staged above a guardian's fight.
 
 ## The Cybeast
 

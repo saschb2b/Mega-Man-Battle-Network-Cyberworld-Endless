@@ -83,23 +83,23 @@ infobox:
 
 | ガーディアン | カード | エリア | V1のHP | 最初の幕 | クロス |
 | --- | --- | --- | --- | --- | --- |
-| ブラストマン | The Living Blast | セントラルエリア、2つの家の電脳、Robot Control Comp、ACDC HP | 400 | 1 | なし |
-| ダイブマン | Terror of the Deep | シーサイドエリア、Aquarium HP、Aquarium Comp | 500 | 1 | なし |
-| アクアマン（北米版：SpoutMan） | Keeper of Tides | シーサイドエリア、Aquarium Comp | 600 | 1 | アクアクロス |
-| ヒートマン | Flame of the Expo | シーサイドエリア、ウラインターネット、Robot Control Comp、ACDC HP | 700 | 2 | ヒートクロス |
-| サーカスマン | Ringmaster of Fear | 家の電脳の1つ、Aquarium HP、コピーロイドの電脳 | 700 | 2 | なし |
-| スラッシュマン | The Swift Claw | グレイブヤード、ウラインターネット、Judge Tree Comp、Green HP、巣 | 800 | 3 | スラッシュクロス |
-| キラーマン（北米版：EraseMan） | The Deleter | グレイブヤード、Mr. Weather Comp、Sky HP、巣 | 800 | 3 | キラークロス |
-| テングマン | Lord of the Gale | スカイエリア、Mr. Weather Comp | 800 | 3 | テングクロス |
-| ジャッジマン | Voice of Verdict | スカイエリア、家の電脳の1つ、Judge Tree Comp | 800 | 3 | なし |
-| エレキマン | Master of Current | セントラルエリア、シーサイドエリア、スカイエリア、Aquarium Comp | 900 | 3 | エレキクロス |
-| ダストマン | The Scrap Heap | グレイブヤード、Sky HP | 900 | 3 | ダストクロス |
-| エレメントマン | Lord of Elements | スカイエリア、Aquarium HP、Mr. Weather Comp、Sky HP | 900 | 3 | なし |
-| チャージマン | Engine of Ruin | セントラルエリア、グリーンエリア、Robot Control Comp、ACDC HP | 1000 | 3 | チャージクロス |
-| トマホークマン | Warrior of Green | グリーンエリア、Judge Tree Comp、Green HP | 1000 | 3 | トマホーククロス |
-| グランドマン | Driller of Depths | グリーンエリア、Green HP | 1000 | 3 | グランドクロス |
-| カーネル | The Iron Strategist | 2つの家の電脳、コピーロイドの電脳 | 1200 | 4 | なし |
-| ブルース | Blade of Justice | ウラインターネット、コピーロイドの電脳、巣、シークレットエリア | 1800 | 6 | なし |
+| [[BlastMan|ブラストマン]] | The Living Blast | セントラルエリア、2つの家の電脳、Robot Control Comp、ACDC HP | 400 | 1 | なし |
+| [[DiveMan|ダイブマン]] | Terror of the Deep | シーサイドエリア、Aquarium HP、Aquarium Comp | 500 | 1 | なし |
+| [[SpoutMan|アクアマン]]（北米版：SpoutMan） | Keeper of Tides | シーサイドエリア、Aquarium Comp | 600 | 1 | アクアクロス |
+| [[HeatMan|ヒートマン]] | Flame of the Expo | シーサイドエリア、ウラインターネット、Robot Control Comp、ACDC HP | 700 | 2 | ヒートクロス |
+| [[CircusMan|サーカスマン]] | Ringmaster of Fear | 家の電脳の1つ、Aquarium HP、コピーロイドの電脳 | 700 | 2 | なし |
+| [[SlashMan|スラッシュマン]] | The Swift Claw | グレイブヤード、ウラインターネット、Judge Tree Comp、Green HP、巣 | 800 | 3 | スラッシュクロス |
+| [[EraseMan|キラーマン]]（北米版：EraseMan） | The Deleter | グレイブヤード、Mr. Weather Comp、Sky HP、巣 | 800 | 3 | キラークロス |
+| [[TenguMan|テングマン]] | Lord of the Gale | スカイエリア、Mr. Weather Comp | 800 | 3 | テングクロス |
+| [[JudgeMan|ジャッジマン]] | Voice of Verdict | スカイエリア、家の電脳の1つ、Judge Tree Comp | 800 | 3 | なし |
+| [[ElecMan|エレキマン]] | Master of Current | セントラルエリア、シーサイドエリア、スカイエリア、Aquarium Comp | 900 | 3 | エレキクロス |
+| [[DustMan|ダストマン]] | The Scrap Heap | グレイブヤード、Sky HP | 900 | 3 | ダストクロス |
+| [[ElementMan|エレメントマン]] | Lord of Elements | スカイエリア、Aquarium HP、Mr. Weather Comp、Sky HP | 900 | 3 | なし |
+| [[ChargeMan|チャージマン]] | Engine of Ruin | セントラルエリア、グリーンエリア、Robot Control Comp、ACDC HP | 1000 | 3 | チャージクロス |
+| [[TomahawkMan|トマホークマン]] | Warrior of Green | グリーンエリア、Judge Tree Comp、Green HP | 1000 | 3 | トマホーククロス |
+| [[GroundMan|グランドマン]] | Driller of Depths | グリーンエリア、Green HP | 1000 | 3 | グランドクロス |
+| [[Colonel|カーネル]] | The Iron Strategist | 2つの家の電脳、コピーロイドの電脳 | 1200 | 4 | なし |
+| [[ProtoMan|ブルース]] | Blade of Justice | ウラインターネット、コピーロイドの電脳、巣、シークレットエリア | 1800 | 6 | なし |
 
 ファルザー版の5人（アクアマン、トマホークマン、テングマン、グランドマン、ダストマン）は、グレイガ版のネットにスプライトがないので、バトルのスプライトで立ちます。短いネットの巣を守るのは、スラッシュマン、キラーマン、ブルースのだれか。エンドレスネットの巣は電脳獣です（[[Super_bosses]]）。シークレットエリアの最初のガーディアンは、ブルースSPです。
 
@@ -109,15 +109,15 @@ infobox:
 
 | ガーディアン | カード | 守るエリア | 最初の幕 | ソウルと、ユニゾンするチップ | ナビチップ |
 | --- | --- | --- | --- | --- | --- |
-| ナイトマン | The Iron Fortress | 秋原エリア（セントラルエリアの代わり） | 1 | ナイトソウル：ブレイク系 | 自分のもの |
-| ナンバーマン | Master of the Odds | エンドエリア（シーサイドエリアの代わり） | 1 | ナンバーソウル：プラス系 | 自分のもの |
-| トードマン | Maestro of the Marsh | エンドエリア | 1 | トードソウル：水属性 | 自分のもの |
-| シャドーマン | Blade of the Shadows | オラン島エリア（グリーンエリアの代わり） | 2 | シャドーソウル：インビジブル系 | 自分のもの |
-| トマホークマン | Spirit of the Totem | 科学省エリア（スカイエリアの代わり） | 3 | トマホークソウル：木属性 | 自分のもの |
-| カーネル | Commander of the Old Net | エグゼ5のウラインターネット | 5 | カーネルソウル：置物系 | 自分のもの |
-| マグネットマン、サーチマン、メディ、ジャイロマン、ナパームマン、ダークブルース | | 相方のエリア。2つ目の幕から | 2 | それぞれのソウル：[[Team_ProtoMan]]へ | ソウルの種類のチップ |
-| スワローマン（北米版：LarkMan） | Talon of Nebula | 幕5と6だけ | 5 | なし | 自分のもの |
-| フットマン（北米版：GridMan） | Bulldozer of Nebula | 幕5と6だけ | 5 | なし | 自分のもの |
+| [[KnightMan|ナイトマン]] | The Iron Fortress | 秋原エリア（セントラルエリアの代わり） | 1 | ナイトソウル：ブレイク系 | 自分のもの |
+| [[NumberMan|ナンバーマン]] | Master of the Odds | エンドエリア（シーサイドエリアの代わり） | 1 | ナンバーソウル：プラス系 | 自分のもの |
+| [[ToadMan|トードマン]] | Maestro of the Marsh | エンドエリア | 1 | トードソウル：水属性 | 自分のもの |
+| [[ShadowMan|シャドーマン]] | Blade of the Shadows | オラン島エリア（グリーンエリアの代わり） | 2 | シャドーソウル：インビジブル系 | 自分のもの |
+| [[TomahawkMan_(BN5)|トマホークマン]] | Spirit of the Totem | 科学省エリア（スカイエリアの代わり） | 3 | トマホークソウル：木属性 | 自分のもの |
+| [[Colonel_(BN5)|カーネル]] | Commander of the Old Net | エグゼ5のウラインターネット | 5 | カーネルソウル：置物系 | 自分のもの |
+| [[MagnetMan|マグネットマン]]、[[SearchMan_(BN5)|サーチマン]]、[[Meddy|メディ]]、[[GyroMan|ジャイロマン]]、[[NapalmMan|ナパームマン]]、[[DarkProto|ダークブルース]] | | 相方のエリア。2つ目の幕から | 2 | それぞれのソウル：[[Team_ProtoMan]]へ | ソウルの種類のチップ |
+| [[LarkMan|スワローマン]]（北米版：LarkMan） | Talon of Nebula | 幕5と6だけ | 5 | なし | 自分のもの |
+| [[GridMan|フットマン]]（北米版：GridMan） | Bulldozer of Nebula | 幕5と6だけ | 5 | なし | 自分のもの |
 
 ナビチップは、最初の3つの幕ではエグゼ5のV1、4つ目からはSPです。エグゼ5のカーネルとトマホークマンは、エグゼ6のふたりとは別のナビのコピーで、記録も別です。ソウルは、エグゼ6のクロスと並ぶエグゼ5の力です。ロックマンが身につけるのは、ソウルかクロスのどちらか一方です。
 
@@ -127,15 +127,15 @@ infobox:
 
 | ガーディアン | カード | 守るエリア | 幕 | ナビチップ |
 | --- | --- | --- | --- | --- |
-| ガッツマン | The Pounding Fist | 秋原エリア（セントラルエリアの代わり） | 1、2 | 自分のもの |
-| アクアマン | The Rushing Tide | 秋原エリア | 1、2 | エグゼ6のアクアマンのもの |
-| ファイアマン | The Blazing Furnace | Town Area（シーサイドエリアの代わり） | 1、2 | ヒートマンのもの |
-| ロール | The Summoning Petal | Town Area | 1、2 | サーカスマンのもの |
-| ウッドマン | The Towering Timber | Park Area（グリーンエリアの代わり） | 2、3 | トマホークマンのもの |
-| サンダーマン | The Thundering Cloud | 遠い国々のネット（スカイエリアの代わり） | 3、4 | エレキマンのもの |
-| ウインドマン | Master of the Wind | 遠い国々のネット | 3、4 | テングマンのもの |
-| サーチマン | The Unseen Marksman | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | キラーマンのもの |
-| ジャンクマン | The Scrapheap Storm | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | ダストマンのもの |
+| [[GutsMan|ガッツマン]] | The Pounding Fist | 秋原エリア（セントラルエリアの代わり） | 1、2 | 自分のもの |
+| [[AquaMan|アクアマン]] | The Rushing Tide | 秋原エリア | 1、2 | エグゼ6のアクアマンのもの |
+| [[FireMan|ファイアマン]] | The Blazing Furnace | Town Area（シーサイドエリアの代わり） | 1、2 | ヒートマンのもの |
+| [[Roll|ロール]] | The Summoning Petal | Town Area | 1、2 | サーカスマンのもの |
+| [[WoodMan|ウッドマン]] | The Towering Timber | Park Area（グリーンエリアの代わり） | 2、3 | トマホークマンのもの |
+| [[ThunderMan|サンダーマン]] | The Thundering Cloud | 遠い国々のネット（スカイエリアの代わり） | 3、4 | エレキマンのもの |
+| [[WindMan|ウインドマン]] | Master of the Wind | 遠い国々のネット | 3、4 | テングマンのもの |
+| [[SearchMan_(BN4)|サーチマン]] | The Unseen Marksman | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | キラーマンのもの |
+| [[JunkMan|ジャンクマン]] | The Scrapheap Storm | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | ダストマンのもの |
 
 エグゼ4のナビ自身のチップは、エグゼ6のバトルで使えるものだけが出ます。いまはガッツマンのチップです。ほかのナビは、属性か性質がいちばん近いエグゼ6のナビのナビチップを、戦ったバージョンで残します。ガーディアンデータに、クロスもソウルもありません。エグゼ4のナビからクロスが出ると、そのナビのものではない力を、そのナビのものだと言うことになるからです。
 
