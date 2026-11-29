@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: project/discord.md (`#welcome`, where the join notices go now, and why).
 * **Update**: project/discord.md (the channels as of 29 November: two empty ones gone, `help-and-bugs`, `#dev-log`, `#net-square` second, and why).
 * **Update**: project/discord.md (Support there: #links' closing line, the Supporter role, no reminders).
 * **Update**: code/site-and-media.md (the press page in `web/press/` and `web/ja/press/`: what it holds for a writer, the build's stamp of the newest release on it, the footers' link).
