@@ -3,7 +3,7 @@ type: Process
 title: "The wiki"
 description: "The site's wiki (web/wiki/, built by tools/site_wiki.py): MediaWiki's structure as the roguelike wikis on wiki.gg apply it and where it was taken from, the sources' format (frontmatter, wiki links, navboxes, categories, the sidebar, planned pages), the manual of style every article is written to, how to add an article, and the switch-over from the FAQ: the forwarding pages that keep its old addresses and their map."
 tags: [project, site, wiki]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T14:33:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T15:35:00Z }
 sources:
   - { id: mos-layout, title: "Wikipedia's Manual of Style, Layout: an article's order", resource: "https://en.wikipedia.org/wiki/Wikipedia:Manual_of_Style/Layout" }
   - { id: infobox, title: "Wikipedia's Help:Infobox", resource: "https://en.wikipedia.org/wiki/Help:Infobox" }
