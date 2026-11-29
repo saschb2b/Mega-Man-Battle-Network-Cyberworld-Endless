@@ -35,7 +35,7 @@ settings read in German there.
 
 | Category | Channels |
 | --- | --- |
-| Start here (read-only) | `#rules`, `#announcements` (an announcement channel other servers can follow), `#links` |
+| Start here (read-only but for `#welcome`) | `#rules`, `#announcements` (an announcement channel other servers can follow), `#links`, `#welcome` (Discord's join notices and their waves, the one channel there members can post in) |
 | Community | `#general` (the game and anything around it, the original games too), `#net-square` (opponents for NetBattles, trades, the week's DeepNet), `#runs-and-folders` (runs, folders, NaviCust setups, screenshots and clips) |
 | Help & ideas | `help-and-bugs`, a forum whose posts need a tag: Solved, Bug?, Setup & ROM, Saves, Online and one a system; `ideas`, a forum with a tag a topic and two only mods set, On GitHub (made an issue) and Not planned |
 | Development | `#dev-log` (what is being worked on, in pictures, and talk about the source, ports and reverse engineering) |
@@ -61,6 +61,15 @@ the two empty channels of sharing and of the original games went (into
 `#dev-log`, and `#net-square` moved up under `#general` for what is to
 happen there each week. One busy room makes people post; a topic gets a
 channel of its own again once it crowds `#general`.
+
+Arrivals have a room of their own for the same reason. Of 104 rows read
+in `#general`, 59 were Discord's "joined" notices with their wave
+button, and they pushed the talk off the screen. The server's system
+messages channel is `#welcome` since 29 November 2026 (Server Settings,
+Engagement), the welcome message and the sticker prompt left on: the
+joins stay there to be seen and greeted, and `#general` holds what
+people write. The Server Guide's first task still sends a newcomer to
+`#general` to say what they play it on, which is talk, not a wave.
 
 ## Support there
 

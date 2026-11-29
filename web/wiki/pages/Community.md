@@ -14,7 +14,7 @@ The [Discord server](https://discord.gg/mfZyWFvyfG) is where players talk, show 
 
 | Part | What it is for |
 | --- | --- |
-| Start here | The rules, the announcements (a channel other servers can follow) and the project's links |
+| Start here | The rules, the announcements (a channel other servers can follow), the project's links, and a welcome channel where arrivals are greeted |
 | Community | General talk, the original games too; the [[Net_Square]] (opponents, trades, the week's dive); runs, folders, screenshots and clips |
 | Help and ideas | A forum for help and bugs, its posts tagged by topic and system, and an ideas forum; an idea taken up is tagged once it is an issue on GitHub |
 | Development | What is being worked on, in pictures, and talk about the engine and the source |
