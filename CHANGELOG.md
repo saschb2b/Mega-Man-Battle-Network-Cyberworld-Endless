@@ -3,6 +3,15 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Run without holding B.** Options' Game page has a **Run** line:
+  **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
+  the field with no button held and B held walks. In a battle B is still
+  the buster, and menus, chats and the PET keep it as ever. The run is
+  BN6's own either way; only the button changes (`run` in
+  `settings.ini`; issue #916). Thanks to BlockMan for the idea.
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

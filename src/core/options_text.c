@@ -86,7 +86,7 @@ static const char *const words[] = {
 	"DEFAULT",   /* OW_DEFAULT */
 	"Display back as it came?",   /* OW_ASK_DISPLAY */
 	"Audio back as it came?",   /* OW_ASK_AUDIO */
-	"Fast forward back as it came?",   /* OW_ASK_GAME */
+	"Fast forward and Run back as they came?",   /* OW_ASK_GAME */
 	"mGBA",   /* OW_MGBA */
 	"mGBA's Audio Filter, as in RetroArch: its low-pass softens the highs",   /* OW_MGBA_NOTE */
 	"Output",   /* OW_OUTPUT */
@@ -107,6 +107,11 @@ static const char *const words[] = {
 	"Discord",   /* OW_DISCORD */
 	"Your friends on Discord see you play, and how far the run has come",   /* OW_DISCORD_ON_NOTE */
 	"Discord shows nothing of the game",   /* OW_DISCORD_OFF_NOTE */
+	"Run",   /* OW_RUN */
+	"Hold B",   /* OW_HOLD_B */
+	"Always",   /* OW_ALWAYS */
+	"B held runs on the field, as in BN6",   /* OW_RUN_HOLD_NOTE */
+	"MegaMan and Lan run on the field, B held walks. In battle B is the buster",   /* OW_RUN_ALWAYS_NOTE */
 };
 _Static_assert(sizeof words / sizeof *words == OW_COUNT, "a word for each OptionsWord");
 
@@ -187,6 +192,12 @@ const char *options_fast_note(void) {
 const char *options_fast_music_note(void) {
 	return "\n# fast_music: on, the music plays at its own pace while fast forward runs\n"
 		"# the game; off, it plays faster with the game.\n";
+}
+
+const char *options_run_note(void) {
+	return "\n# run: hold_b runs while B is held on the field, as in BN6; always runs\n"
+		"# there with no button held, and B held walks. Battles, menus and chats\n"
+		"# keep B as it is. Options changes it too.\n";
 }
 
 const char *options_vibration_note(void) {
