@@ -44,6 +44,14 @@ void emu_frame_as(uint32_t keys, unsigned how);
  * written as the frame's own (an install's: BN4's Navis' sound pool,
  * xnavi_bn4_sounds.h); NULL none. One at a time. */
 void emu_before_frame(void (*step)(void));
+/* A step run after the core's frame is waited for and before the next is
+ * begun, with the core idle: the only time a renderer's switch may be set
+ * (emu_video_layer). One at a time. */
+void emu_video_before_frame(void (*step)(void));
+/* Draws video layer `id` (0 to 3 the backgrounds) or not from the next
+ * frame on: a renderer's switch, never the game's state. Only in an
+ * emu_video_before_frame step. */
+void emu_video_layer(unsigned id, bool on);
 /* A step after each frame the core ends, before the next begins (the
  * game's memory as the frame left it, the frame the drawing shows: on a
  * system whose core runs the next frame beside the drawing, the drawing's
