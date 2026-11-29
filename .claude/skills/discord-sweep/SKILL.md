@@ -1,6 +1,6 @@
 ---
 name: discord-sweep
-description: Sweep Cyberworld Endless's Discord server into GitHub issues through the owner's signed-in Chrome - read the channels where players report (runs-and-folders, general, the help forum) and the ideas forum, save their pictures to pr-media, file one issue a fault and one an idea with leads from the code and docs and the right labels, post each idea's ticket link in its thread and set the forum's On GitHub tag, and draft the reply to a bug report for the owner to post himself. Use whenever the owner says there are new bug reports, new ideas or feedback on Discord, asks to check, sweep or triage Discord, the ideas channel or the help forum, pastes a Discord message or screenshot and wants a ticket for it, or asks to turn players' reports or suggestions into issues, even when he only says "got new bugreports" or "some ideas came in".
+description: Sweep Cyberworld Endless's Discord server into GitHub issues through the owner's signed-in Chrome - read the channels where players report (runs-and-folders, general, the help forum) and the ideas forum, save their pictures to pr-media, file one issue a fault and one an idea with leads from the code and docs and the right labels, post each idea's ticket link in its thread and set the forum's On GitHub tag, and answer each bug report with its issue's link, nothing more. Use whenever the owner says there are new bug reports, new ideas or feedback on Discord, asks to check, sweep or triage Discord, the ideas channel or the help forum, pastes a Discord message or screenshot and wants a ticket for it, or asks to turn players' reports or suggestions into issues, even when he only says "got new bugreports" or "some ideas came in".
 ---
 
 # The Discord sweep
@@ -23,9 +23,13 @@ German: Tags bearbeiten, Nachricht senden, Post schließen.
 - **An idea's thread gets its ticket's link** as a comment from his
   account, and the forum's **On GitHub** tag (26 November 2026). Short
   and his: `ticket -> URL`.
-- **A bug report gets no reply from an agent.** Draft one in his voice
-  and hand it to him; he posts it. Players read his account's words as
-  his.
+- **A report gets its issue's link as an answer, and nothing else** (29
+  November 2026: "no bloat text. just linking to the github issue that
+  relates to it"): a reply to the message from his account, the address
+  alone; for a message with several faults a line each, two or three
+  words and the address. No thanks, no question, no promise. Players
+  read his account's words as his, so what an issue still lacks (the
+  version, a seed) is a draft handed to him, which he posts or not.
 - **Tickets only.** A sweep files and reports. It starts no fix and no
   session unless he asks in the same breath ("just creating tickets for
   now").
@@ -57,12 +61,12 @@ lists what the sidebar shows.
 
 Paste [scripts/discord_page.js](scripts/discord_page.js) whole into one
 `javascript_tool` call. It leaves `window.cw` on the page:
-`cw.messages()`, `cw.threads()`, `cw.savePictures()`, `cw.post()`,
-`cw.tag()` and `cw.show(value, from)`, which returns a long answer 900
-characters at a time (the tool cuts longer ones off). The tool's
-`navigate` loads the page afresh and loses it; a click on a channel in
-Discord's sidebar keeps it
-(`document.querySelector('a[href="/channels/GUILD/CHANNEL"]').click()`).
+`cw.messages()`, `cw.older()`, `cw.threads()`, `cw.savePictures()`,
+`cw.post()`, `cw.tag()` and `cw.show(value, from)`, which returns a long
+answer 900 characters at a time (the tool cuts longer ones off). The
+tool's `navigate` loads the page afresh and loses it, so move inside
+Discord with `await cw.go('CHANNEL_ID')` (a click in the sidebar) and
+`await cw.open('THREAD_ID')` (a forum's post, from the forum's page).
 
 ## 2. Find what is new
 
@@ -75,8 +79,10 @@ gh issue list --state all --limit 30 --search "discord.com/channels in:body" \
 ```
 
 A message whose link an issue holds is done. In the text channels read
-back from the newest message to the last one an issue links (scroll up
-and call `cw.messages()` again; ids grow with time). In the forums,
+back from the newest message to the last one an issue links:
+`await cw.older()` scrolls up and returns every message on the way (ids
+grow with time). The page itself holds few: ten, with Chrome's window
+hidden, so `cw.messages()` alone misses most of a day's talk. In the forums,
 `cw.threads()` on the forum's page lists every post with its tags: an
 idea without **On GitHub** or **Not planned** is new, a help post
 without **Solved** is open.
@@ -217,17 +223,36 @@ Then, on the forum's own page, `await cw.tag('THREAD_ID', 'On GitHub')`
 for each thread, and after a reload `cw.threads()` shows the tag on each.
 **Not planned** is the owner's to set, never the sweep's.
 
-**A bug report**: a draft for him, in the closing message. His voice is
-short and lowercase, "->" for what follows, no headings, no bold, a
-plain question at the end:
+**A bug report**: its issue's link as a reply to the message, on the
+page that shows it (the tool's `navigate` to
+`.../channels/GUILD/CHANNEL/MESSAGE_ID` brings it up; paste the helper
+again):
 
-> thanks, all three are in ->
-> dark chips without description: URL
-> judge tree pad: URL
-> which version are you on, and which system? if you still have the
-> seed from that run, that'd help a lot
+```js
+await cw.reply('MESSAGE_ID', 'general', 'BlockMan', 'https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/933')
+```
 
-Ask in it for exactly what the `needs info` issues lack.
+The second and third arguments are a piece of the channel's name and of
+the author's: the helper types only if the box names the one and the
+reply bar the other, and returns the sent message with the one it
+answers. One fault, the address alone. Several in one message, a line
+each, the fewest words that tell them apart, the addresses in angle
+brackets:
+
+```
+color shop text: <URL>
+empty shop: <URL>
+tiles: <URL>
+```
+
+In a forum's post (the help forum), the address as a plain message in
+the thread (`cw.post`). A reply pings its author, as Discord's replies
+do.
+
+Where `needs info` issues lack something only the player knows, draft
+the question for the owner in the closing message, in his voice (short,
+lowercase, "->" for what follows, no headings, a plain question): he
+posts it himself.
 
 Close the tab when done.
 
@@ -235,8 +260,8 @@ Close the tab when done.
 
 A table of what was filed (issue, what, from whom, where it stands),
 then only what he must know or decide: which issues wait on a player's
-answer, which of his standing calls an idea touches, what was not filed
-and why, and the drafted reply. Offer the fixes; do not start them.
+answer (and the drafted question for it), which of his standing calls
+an idea touches, and what was not filed and why. Offer the fixes; do not start them.
 
 ## What Discord's page does
 
@@ -247,13 +272,30 @@ and why, and the drafted reply. Offer the fixes; do not start them.
   November 2026); a `keydown` of Enter dispatched on the message box
   does, which is what `cw.post` uses. A scripted paste fills the box;
   typing text with a line break in it would send at the break.
+- Reply mode starts from the Reply button of a message's hover bar
+  (drawn once the mouse is over the message), and only from a whole
+  press: pointerdown, mousedown, pointerup, mouseup, click. A bare
+  `click()` on it, or on the context menu's *Antworten*, starts nothing,
+  and the extension's right click opened no menu while Chrome was hidden
+  (29 November 2026). `cw.reply` does the press.
 - A forum's tags sit in a submenu of the post's context menu, opened by
   a `contextmenu` event on the card and ArrowRight on *Tags bearbeiten*;
   each tag is a checkbox with `aria-checked`.
 - Screenshots and `zoom` time out while Chrome's window is hidden; the
   page's text and the helpers still work.
 - A message that follows its author's last one carries no name; the
-  helper takes the one before it.
+  helper takes the one before it. A line of the server's ("... ist auf
+  den Server gehüpft") has none either and shows under the last author:
+  it is nobody's message.
+- A reply's row holds the message it answers as a preview, name and
+  text. Read by the first name and text in the row, three messages of a
+  thread came out under each other's authors (29 November 2026); the
+  helper now takes each by the message's own id and gives the preview
+  as `reply_to`.
+- A link in a message (a wiki page) counts among its `pictures` where
+  Discord draws a preview with a picture; `cw.savePictures` saves it
+  like an attachment. Look before pushing: only the players' own
+  screenshots go to `pr-media`.
 - Times on the page are the owner's local time; `cw.messages()` gives
   each message's own UTC time.
 

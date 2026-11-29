@@ -87,8 +87,10 @@ issue links is done.
 
 Back on the server, an idea's thread gets its ticket's link as a comment
 from the owner's account and the forum's On GitHub tag (the owner, 26
-November 2026); Not planned stays his to set. A bug report gets no reply
-from an agent: one is drafted in his voice, and he posts it. A sweep
+November 2026); Not planned stays his to set. A bug report gets its
+issue's link as a reply to the message, the link alone (the owner, 29
+November 2026); a question back to a player is drafted in his voice,
+and he posts it. A sweep
 files and reports; it starts no fix unless asked. The first sweeps:
 issues 731 to 734 (21 November), 835 to 842 and 846, 912 to 914 (25
 November) and the ideas forum's first eight, 915 to 922 (26 November).
