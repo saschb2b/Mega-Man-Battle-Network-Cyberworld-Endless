@@ -5,6 +5,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Run without holding B.** Options' Game page has a **Run** line:
+  **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
+  the field with no button held and B held walks. In a battle B is still
+  the buster, and menus, chats and the PET keep it as ever. The run is
+  BN6's own either way; only the button changes (`run` in
+  `settings.ini`; issue #916). Thanks to BlockMan for the idea.
+
 - **A seed of your own, for races.** The JACK-IN SETUP's RUN page ends
   on a Seed row: Random as before, or eight digits you type (0-9 and
   A-F). The same seed with the same setup, ROMs and version makes the
