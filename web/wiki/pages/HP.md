@@ -1,6 +1,6 @@
 ---
 title: HP
-summary: MegaMan's HP in a run of Cyberworld Endless starts at 100 and grows by 20 with each HPMemory, five from every guardian, up to 9999; a battle fought with a DarkChip's power costs 20 max HP for the rest of the run.
+summary: MegaMan's HP in a run of Cyberworld Endless starts at 100 and grows by 20 with each HPMemory, five from every guardian, up to 1000, and past that with the NaviCust's HP+ programs alone; a battle fought with a DarkChip's power costs 20 max HP for the rest of the run.
 categories: MegaMan
 sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/bn6-data.md, docs/game/meta/darkchips.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/meta/decisions.md
 redirects: HPMemory, Max_HP
@@ -11,7 +11,7 @@ infobox:
   At a run's start: 100
   One HPMemory: +20
   A guardian: 5 HPMemory (+100)
-  Most: 9999
+  HPMemory counts to: 1000
   A battle with a DarkChip's power: -20
 ---
 **HP** is [[MegaMan]]'s maximum HP in a run. It starts at BN6's 100 and grows by 20 with every HPMemory, as in BN6; the run decides where HPMemory comes from. It is the plainest of the things he gains, and the one a run can also take back.
@@ -35,7 +35,11 @@ Taking Guardian Data also restores his HP to full. In a [[Tournament|tournament]
 
 ## The cap
 
-BN6 stops counting HPMemory at 1000 max HP. In a long run of the [[Endless_Net|endless net]] a dealer still took zenny for one and a guardian still gave five, and none counted. The game lifts the cap in its copy of the ROM to 9999, the most BN6's four-digit HP display draws. An HPMemory is still 20.
+BN6 stops counting HPMemory at 1000 max HP, and the run keeps that cap: an endless count would be growth bought with zenny, run after run of the [[Endless_Net|endless net]]. Past 1000, max HP grows with the NaviCust's HP+ programs alone, which cost room on the board.
+
+At the cap the Net Dealer no longer lists HPMemory, so no zenny goes for one that counts for nothing. A guardian's Guardian Data still names its five there, as do a rich Mystery Data and a job; BN6's cap cuts them, and they cost nothing.
+
+The cap also sets what a DarkChip's price means late in a run: below 1000 an HPMemory buys the 20 max HP back, and past it nothing does but a program.
 
 ## What DarkChips cost
 
@@ -56,4 +60,4 @@ Nothing of this carries over. A new run starts at 100 again.
 
 - {{v|0.1.0}}: guardians give HPMemory; the Net Dealer sells one.
 - {{v|0.9.0}}: DarkChips, and their price of 20 max HP a battle.
-- After {{v|0.24.1}}: max HP counts past 1000, to 9999.
+- {{v|0.24.2}}: at the cap of 1000 the Net Dealer no longer lists HPMemory.

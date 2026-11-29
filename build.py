@@ -3185,6 +3185,9 @@ N242_SHOTS = [
     n24_run(['judge-tree-pad'], '--scene emu --run-depth 1 --net-biome 13 --seed 9622 --dev quiet,god',
             'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60; by exit; wait 20; hold AHEAD 30; wait 10; mash A 500; wait 100; hold RIGHT 16; wait 30; shot'),
     n24_run(['pet-menu-no-label'], N24_FIRST, N24_LAYER + 'press START; wait 60; shot'),
+    # (the Net Dealer's list at HPMemory's cap, 45 given by the dev talk: no HP Memry row, issue 934)
+    n24_run(['hp-cap-dealer'], '--scene emu --seed 3 --run-depth 2 --dev quiet --talk hpmemory45:300,zenny:310',
+            'wait 150; mash A 300; wait 20; mash A 600; wait 200; by shop; wait 10; ' + 'press A; wait 30; ' * 3 + 'press A; wait 100; ' * 3 + 'shot'),
 ]
 SCREENSHOTS += N242_SHOTS
 WHOLE_ROMS_A += ('3ds-both-roms',)
