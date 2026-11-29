@@ -3,7 +3,7 @@ title: Team ProtoMan
 summary: Battle Network 5's other team as foes in a run: MagnetMan, GyroMan, SearchMan, NapalmMan, Meddy and DarkProto guard their Team Colonel partners' areas from act 2, and each gives his Soul.
 categories: Guardians
 sources: docs/game/team-protoman.md, docs/game/bosses/bn5-navis.md, docs/GUIDE.md, src/layer/xguardian.c, src/layer/guardians.c, src/director/forms.c
-redirects: Team_Protoman, DarkProto
+redirects: Team_Protoman
 hatnote: For the real ProtoMan, Chaud's, see [[Rival]].
 image: shots/team-darkproto-card.png
 caption: DarkProto's card in the Undernet
@@ -23,12 +23,12 @@ BN5's own net pairs each of Team Colonel's Navis with one of Team ProtoMan's on 
 
 | Team Colonel's | Partner | His card | Area |
 | --- | --- | --- | --- |
-| KnightMan | MagnetMan | Lord of Magnetism | ACDC Area |
-| ShadowMan | GyroMan | Ace of the Skies | Oran Area |
-| NumberMan | SearchMan | The Silent Scope | End Area |
-| ToadMan | Meddy | Nurse of the Old Net | End Area |
-| TomahawkMan | NapalmMan | The Walking Arsenal | SciLab |
-| Colonel | DarkProto | Blade of the Old Dark | BN5's Undernet |
+| [[KnightMan]] | [[MagnetMan]] | Lord of Magnetism | ACDC Area |
+| [[ShadowMan]] | [[GyroMan]] | Ace of the Skies | Oran Area |
+| [[NumberMan]] | [[SearchMan_(BN5)|SearchMan]] | The Silent Scope | End Area |
+| [[ToadMan]] | [[Meddy]] | Nurse of the Old Net | End Area |
+| [[TomahawkMan_(BN5)|TomahawkMan]] | [[NapalmMan]] | The Walking Arsenal | SciLab |
+| [[Colonel_(BN5)|Colonel]] | [[DarkProto]] | Blade of the Old Dark | BN5's Undernet |
 
 - **Not in act 1.** The coin applies from act 2, so a first act's BN5 guardian is always Team Colonel's.
 - **In acts 5 and 6**, the Undernet's and the Graveyard's, the six join the one pool those acts draw from, none who already guarded an act of the run.
