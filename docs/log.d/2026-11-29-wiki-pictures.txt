@@ -1,3 +1,0 @@
-by: claude-code/claude-fable-5-2
-at: 2026-11-29T16:45:00Z
-* **Update**: project/wiki.md (the manual of style says how a picture an article lacks is made: a named entry in `build.py`'s `WIKI_SHOTS`; sixteen made and placed, with five that were there unused, and SAVES' pictures made again on a route that reaches its FILE page, in 18 articles and their Japanese ones).
