@@ -1,0 +1,125 @@
+# Articles in flight (tools/site_wiki.py; docs/project/wiki.md, Red links):
+# a link to a page named here is a red link and no fault yet. A line is the
+# page's name and, after a bar, its Japanese title until its page is written.
+# A line may stay once its page is written (the written page wins): a branch
+# that writes pages leaves this file alone, so that no two branches change
+# it. A branch adds a line, at the end, only for a new page another branch is
+# to link before it is written. The switch-over from the FAQ empties the file.
+
+# platforms
+Installation | インストール
+Windows | Windows
+macOS | macOS
+Linux | Linux
+Steam_Deck | Steam Deck
+Android | Android
+iPhone_and_iPad | iPhone・iPad
+PortMaster | PortMaster
+New_3DS | New 3DS
+Nintendo_Switch | Nintendo Switch
+PS_Vita | PS Vita
+PSP | PSP
+PS4 | PS4
+PS5 | PS5
+Browser | ブラウザ
+
+# setup
+ROMs | ROM
+ROMs_screen | ROMの画面
+Controls | 操作
+Options | オプション
+Display | 画面
+Sound | サウンド
+Saves | セーブ
+Updates | アップデート
+Anonymous_statistics | 匿名の統計
+Discord_presence | Discordのステータス
+Troubleshooting | 困ったときは
+Fast_forward | 早送り
+
+# run
+Run | ラン
+Endless_Net | エンドレスネット
+Acts | 幕
+Layers | レイヤー
+Battles | バトル
+Encounter_groups | 敵の編成
+Rewards | 報酬
+Mystery_Data | ミステリーデータ
+Zenny | ゼニー
+Shops | ショップ
+Healing | 回復
+Deletion | デリート
+Threat | 脅威度
+
+# events
+Category:Events | カテゴリ:イベント
+Liberation_Missions | リベレートミッション
+Glitch_layer | グリッチレイヤー
+Tournament | トーナメント
+Virus_Battler | ウイルスバトラー
+Rival | ライバル
+Jobs | 依頼
+Rumors | うわさ
+Set_pieces | 仕掛け
+
+# world
+Areas | エリア
+Home | ホーム
+Central_Town | セントラルタウン
+Lan's_HP | 熱斗のHP
+Home_shop | 町のショップ
+Nest | 電脳獣の巣
+Real_world | 現実世界
+
+# megaman
+MegaMan | ロックマン
+HP | HP
+NaviCust | ナビカスタマイザー
+Folder | フォルダ
+Crosses | クロスシステム
+Beast_Out | 獣化
+Souls | ソウルユニゾン
+Forms | フォーム
+Colours | ロックマンのカラー
+
+# chips-foes
+Chips | バトルチップ
+Program_Advances | プログラムアドバンス
+DarkChips | ダークチップ
+Viruses | ウイルス
+Guardians | ガーディアン
+Super_bosses | 隠しボス
+Team_ProtoMan | チーム オブ ブルース
+
+# online
+Net_Square | ネットスクエア
+NetPass | NetPass
+Trade_Central | トレードセンター
+NetBattles | ネットバトル
+DeepNet | 今週のディープネット
+Servers | サーバー
+Hosting_a_server | サーバーを立てる
+Emotes | エモート
+
+# meta
+Unlocks | 開くもの
+Profiles | プロフィール
+Library | ライブラリ
+Starting_folders | 初期フォルダ
+Title_marks | タイトルのマーク
+Battle_Lab | バトルラボ
+Jukebox | ジュークボックス
+PET | PET
+Second_screen | 2画面目
+
+# project
+Fidelity | 原作との関係
+Engine | エンジン
+Battle_Network_5 | ロックマンエグゼ5
+Battle_Network_4 | ロックマンエグゼ4
+Frequently_asked_questions | よくある質問
+Reporting_bugs | バグ報告
+Community | コミュニティ
+Building | ビルド
+Credits | クレジット

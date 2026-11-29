@@ -1,0 +1,8 @@
+title: Places
+title.ja: 場所
+page: Places
+
+Online | オンライン
+  Arena_(online)
+At home | 家
+  Lan's_desk, Planned_page
