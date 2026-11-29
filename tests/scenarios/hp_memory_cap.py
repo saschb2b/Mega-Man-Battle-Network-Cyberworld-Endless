@@ -36,4 +36,15 @@ MANY = {
         ('moved', 'zenny', '-price'),
         ('until', 'hp=1020/1020', 600),
     ]),
+    # a guardian's fight at 1040: his full heal and his five HPMemory (battle_guardian.py's course), max HP never back to 1000
+    'guardian-heal-at-1040': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet --talk hpmemory47:60', STEPS=[
+        ('until', 'hp=1040/1040', 900),
+        ('until', 'card=title', 3000),
+        ('until', 'battle=guardian', 2400),
+        ('until', 'guardian=HeatMan beaten', 4000),
+        ('until', 'hp=1040/1040|hp=1020/1040|hp=1000/1040', 60),  # the fight: max still 1040 (HP whatever the hits left)
+        ('until', 'screen=reward-pick', 2000),
+        ('until', 'data=taken', 1200),
+        ('until', 'hp=1140/1140', 1200),                       # his heal to the max and five HPMemory (+100), counted
+    ]),
 }
