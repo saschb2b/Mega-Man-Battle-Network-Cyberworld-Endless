@@ -47,7 +47,7 @@ A locked folder can be looked at, not taken: its thirty chips stay hidden, A on 
 
 Each opens in any run, helped or not, and stays open. A deed done before its folder existed counts: a profile that has beaten HeatMan or BlastMan had Tide at once.
 
-In a run of a Soul [[Forms|form]] the Standard folder is that game's own start in place of BN6's: BN5's NEW GAME folder for SOUL BN5, BN4's for SOUL BN4 (AirShot in \* and Vulcan1 in S, codes BN6's records lack swapped for the nearest).
+In a run of a Soul [[Forms|form]], which no released version offers yet ([[Forms#The_FORM_row|the FORM row]]), the Standard folder is that game's own start in place of BN6's: BN5's NEW GAME folder for SOUL BN5, BN4's for SOUL BN4 (AirShot in \* and Vulcan1 in S, codes BN6's records lack swapped for the nearest).
 
 ## Hearing how one opens
 

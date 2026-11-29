@@ -21,7 +21,7 @@ infobox:
 | From | HPMemory |
 | --- | --- |
 | The gift on the first layer | Two, if that is the pick of its three |
-| The same Mr. Prog, when the last run ended before its first guardian | One more, before the gift |
+| The same Mr.Prog, when the last run ended before its first guardian | One more, before the gift |
 | The HP+ helper on the setup's HELP page | Two at the start |
 | Every [[Guardians|guardian]]'s Guardian Data | Five (+100 max HP); four on the [[Threat|threat]] rung that says so |
 | The Net Dealer ([[Shops]]) | One for sale: 800 zenny in act 1, 400 more each act |

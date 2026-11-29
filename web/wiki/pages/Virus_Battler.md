@@ -23,7 +23,7 @@ The **Virus Battler** is BN6's own minigame for the rare viruses, set into a [[R
 
 A Battler stands on an [[Acts|act]]'s first [[Layers|layer]], from the second act to the last before the Nest. Each of those acts holds one by a coin of the run's seed, and where no coin came up, one of them holds one anyway: about half the acts (51% of the endless net's five, 63% of the short net's two), and every run meets one. He never stands on a side layer, a trip back, a guardian's layer or a dark one.
 
-He takes the end of a side path, off the way, as BN6's Battlers stand, and he wears his own Mr.Prog: red, blue, orange, yellow or gold, never the green one. The Virus Battler switch on the EXTRAS page of the run's setup leaves him out.
+He takes the end of a side path, off the way, as BN6's Battlers stand, and he wears his own Mr.Prog: red, blue, orange, yellow or gold, never the green one. The Virus Battler switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves him out.
 
 ## The card
 

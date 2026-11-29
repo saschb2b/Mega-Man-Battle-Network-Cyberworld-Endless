@@ -58,7 +58,7 @@ On the title, Select opens [[Options]], L (Q on a keyboard) opens SAVES ([[Saves
 
 ![A slot waiting for its new button](shots/controls-remap.png)
 
-Options' **Controls** opens the controls screen, on every system but the New 3DS, whose buttons are its own. It has a tab for the controller and, on a PC or in a browser, one for the keyboard: L and R (Tab on a keyboard) switch them.
+Options' **Controls** opens the controls screen, on every system but the New 3DS, whose buttons are its own. [[Options]] itself opens from **OPTIONS** on the title's menu, or from **Options** in the PET's menu in a run. It has a tab for the controller and, on a PC or in a browser, one for the keyboard: L and R (Tab on a keyboard) switch them.
 
 Each GBA button has a row with a **MAIN** and an **ALSO** slot: choose a slot and press the button or key wanted there. A button that another GBA button had moves over, the two swapping where that one would be left with none, and the line under the rows says what moved. X (Backspace or Delete on a keyboard) clears a slot, though every GBA button keeps one. The dot at each row's end lights while its button is pressed, so a map can be tried before it is kept. Fast forward has a row too, **FAST**, which may be left empty.
 

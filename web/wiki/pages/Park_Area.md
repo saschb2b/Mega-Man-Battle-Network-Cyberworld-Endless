@@ -11,7 +11,7 @@ infobox:
   Stands in for: [[Green_Area]]
   Needs: The BN6 ROM and BN4 Red Sun (USA)
   Layouts: Ladder, Route (Green Area's)
-  Set pieces: Teleports, Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
+  Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: WoodMan; else Green Area's
   Music: BN4's The Net
   Since: {{v|0.20.0}}

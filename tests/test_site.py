@@ -3,9 +3,13 @@
 engines and visitors meet them: each page's language, its canonical address,
 its hreflang links to both and the bar's link to the other; the two kept in
 step (the same ids, which the shared scripts look up, the same pictures and
-clips, the same scripts and styles, the FAQ's letters and the downloads'
-systems in the same order); and every link between the pages, to their files
-and to their anchors, there. The versions page is checked as the build makes
+clips, the same scripts and styles and the downloads' systems in the same
+order); and every link between the pages, to their files and to their
+anchors, there, the wiki's articles and sections among them. The FAQ's old
+addresses (faq/, ja/faq/) are held as forwarding pages: each of its 25
+letters' anchors leads to a section the wiki has, both languages by the same
+map, and the FAQPage data the build writes is the wiki's article's. The
+versions page is checked as the build makes
 it (tools/site_versions.py over its template): every release in docs/releases
 and the CHANGELOG there, newest first, in both languages, each with its links,
 and its feed. Standard library only; build.py test runs it after the C tests."""
@@ -21,9 +25,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import site_versions  # noqa: E402
+import site_wiki  # noqa: E402
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-PAGES = ('', 'download/', 'play/', 'faq/', 'versions/')
+PAGES = ('', 'download/', 'play/', 'versions/')
 LANGS = {'en': '', 'ja': 'ja/'}
 LOCALES = {'en': 'en_US', 'ja': 'ja_JP'}
 # what build.py site puts beside the pages: the screenshots, the clips, the
@@ -48,11 +53,11 @@ class Page(html.parser.HTMLParser):
     read their lists from."""
     def __init__(self, path):
         super().__init__()
-        self.path = path            # under web/, e.g. 'ja/faq/index.html'
+        self.path = path            # under web/, e.g. 'ja/download/index.html'
         self.lang = None
         self.links, self.metas = [], {}
         self.ids, self.media, self.code, self.urls = [], [], [], []
-        self.mails, self.systems, self.assets, self.lang_links = [], [], [], []
+        self.systems, self.assets, self.lang_links = [], [], []
         self.releases, self.rows = [], []
         with open(os.path.join(WEB, path), encoding='utf-8') as f:
             self.text = f.read()
@@ -81,8 +86,6 @@ class Page(html.parser.HTMLParser):
             self.media.append(self.site(a['src']))
         if tag == 'video' and 'poster' in a:
             self.media.append(self.site(a['poster']))
-        if tag == 'article' and 'mail' in (a.get('class') or '').split():
-            self.mails.append(a.get('id'))
         if tag == 'li' and 'data-os' in a:
             self.systems.append(a['data-os'])
         if tag == 'article' and 'release' in (a.get('class') or '').split():
@@ -139,6 +142,44 @@ def ids_of(path):
     return ids_cache[path]
 
 
+# the wiki as the build writes it (tools/site_wiki.py): a link into it is held to a
+# written page and, with an anchor, to a section that page has
+WIKI = site_wiki.rendered(site_wiki.Wiki())
+
+
+def wiki_page(path):
+    """A site path's written wiki page (its path in WIKI), or None"""
+    there = path + 'index.html' if path.endswith('/') else path
+    return there if re.match(r'(ja/)?wiki/', there) and there in WIKI else None
+
+
+def wiki_ids(there):
+    if there not in ids_cache:
+        ids_cache[there] = set(re.findall(r'\bid="([^"]*)"', WIKI[there]))
+    return ids_cache[there]
+
+
+def leads(me, p, u):
+    """A link of a page to the site's own: its file there, and its anchor"""
+    if u.startswith(('#', 'mailto:')) or urllib.parse.urlsplit(u).scheme not in ('', 'http', 'https'):
+        return
+    path = p.site(u)
+    if path is None:
+        return
+    frag = urllib.parse.unquote(urllib.parse.urlsplit(u).fragment)
+    if re.match(r'(ja/)?wiki/', path) and not path.endswith(('.css', '.js')):
+        there = wiki_page(path)
+        check(there is not None, f'{me}: {u} leads to a page of the wiki')
+        check(not frag or not there or frag in wiki_ids(there), f'{me}: {u} names a section its article has')
+        return
+    file = target(path)
+    if file is None:
+        return
+    check(os.path.isfile(file), f'{me}: {u} leads to a file ({os.path.relpath(file, ROOT)})')
+    if frag and file.endswith('.html') and os.path.isfile(file):
+        check(frag in ids_of(file), f'{me}: {u} names an anchor its page has')
+
+
 for (lang, page), p in pages.items():
     me = f'{LANGS[lang]}{page}index.html'
     url = SITE_URL + LANGS[lang] + page
@@ -157,18 +198,12 @@ for (lang, page), p in pages.items():
           f'{me}: the bar links to {LANGS[other]}{page} in {other}')
     # (every link to the site's own pages and files leads somewhere, and its anchor too)
     for u in p.urls:
-        if u.startswith(('#', 'mailto:')) or urllib.parse.urlsplit(u).scheme not in ('', 'http', 'https'):
-            continue
-        path = p.site(u)
-        if path is None:
-            continue
-        file = target(path)
-        if file is None:
-            continue
-        check(os.path.isfile(file), f'{me}: {u} leads to a file ({os.path.relpath(file, ROOT)})')
-        frag = urllib.parse.urlsplit(u).fragment
-        if frag and file.endswith('.html') and os.path.isfile(file):
-            check(frag in ids_of(file), f'{me}: {u} names an anchor its page has')
+        leads(me, p, u)
+    # (the bar: Wiki where the FAQ stood, counted as the other links are)
+    bar = re.search(r'<header class="pet-bar">.*?</header>', p.text, re.S)
+    check(bar is not None and re.search(r'<a href="(\.\./)?wiki/" data-umami-event="go-wiki" data-umami-event-from="nav">Wiki</a>', bar.group(0)) is not None,
+          f'{me}: the bar links the wiki')
+    check('faq/' not in p.text, f'{me}: no link to the FAQ\'s old address')
 
 # the Japanese pages kept in step with the English ones
 for page in PAGES:
@@ -180,9 +215,67 @@ for page in PAGES:
     check(not missing and not extra, f'{me}: the same ids as {page}index.html (missing {missing}, extra {extra})')
     check(en.media == ja.media, f'{me}: the same pictures and clips, in order ({sorted(set(en.media) ^ set(ja.media))})')
     check(sorted(en.code) == sorted(ja.code), f'{me}: the same scripts and styles ({sorted(set(en.code) ^ set(ja.code))})')
-    check(en.mails == ja.mails, f'{me}: the FAQ\'s letters in the same order')
     check(en.systems == ja.systems and en.assets == ja.assets, f'{me}: the same systems and files')
     check(en.releases == ja.releases and en.rows == ja.rows, f'{me}: the same releases in the same order')
+
+# the FAQ's old addresses: forwarding pages, each of the 25 letters' anchors an
+# article and section of the wiki that answers it (docs/project/wiki.md, The switch-over)
+LETTERS = ('rom', 'bn5', 'bn4', 'online', 'netpass', 'netbattle', 'deepnet', 'server', 'host', 'why-rom', 'upload',
+           'statistics', 'where', 'deck', 'run', 'stronger', 'deleted', 'carries', 'saves', 'keep-saves', 'keys',
+           'original', 'how', 'bug', 'news')
+ANSWERS = 'wiki/Frequently_asked_questions/'
+moved = {}
+for lang, prefix in LANGS.items():
+    me = f'{prefix}faq/index.html'
+    check(os.path.isfile(os.path.join(WEB, me)), f'{me} is there, forwarding')
+    if not os.path.isfile(os.path.join(WEB, me)):
+        continue
+    p = Page(me)
+    ways = dict(re.findall(r'<a id="([^"]+)" href="([^"]+)"', p.text))
+    moved[lang] = ways
+    check(p.lang == lang, f'{me}: lang="{lang}"')
+    check(tuple(w for w in ways if w != 'all') == LETTERS and 'all' in ways,
+          f'{me}: a link for each of the FAQ\'s 25 letters, by its id, and the bare address\'s ({sorted(set(ways) ^ set(LETTERS + ("all",)))})')
+    check(ways.get('all') == '../' + ANSWERS, f'{me}: the bare address leads to {ANSWERS}')
+    for letter, u in ways.items():
+        there = wiki_page(p.site(u))
+        frag = urllib.parse.unquote(urllib.parse.urlsplit(u).fragment)
+        check(there is not None, f'{me}: #{letter} leads to a page of the wiki ({u})')
+        check(not there or 'http-equiv="refresh"' not in WIKI[there], f'{me}: #{letter} leads to an article, not an old title ({u})')
+        check(not frag or not there or frag in wiki_ids(there), f'{me}: #{letter} leads to a section its article has ({u})')
+    check('<meta name="robots" content="noindex">' in p.text, f'{me}: not indexed')
+    check([l.get('href') for l in p.head('canonical')] == [SITE_URL + prefix + ANSWERS], f'{me}: its canonical address is the wiki\'s article')
+    check(f'<meta http-equiv="refresh" content="0; url=../{ANSWERS}">' in p.text, f'{me}: forwards without a script too')
+    check('location.replace(' in p.text and 'location.hash' in p.text, f'{me}: its script reads the anchor')
+    check(not p.code, f'{me}: no script or style of the old page ({p.code})')
+check(moved.get('en') == moved.get('ja'), 'ja/faq/index.html: the same map as faq/index.html')
+for old in ('faq/faq.css', 'faq/faq.js'):
+    check(not os.path.exists(os.path.join(WEB, old)), f'{old} is gone')
+
+# the FAQPage data (build.py's faq_structured): the wiki's article's questions and answers
+import importlib.util  # noqa: E402
+import tempfile  # noqa: E402
+spec = importlib.util.spec_from_file_location('build', os.path.join(ROOT, 'build.py'))
+build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+check('faq/' not in build.SITE_PAGES, 'build.py: the FAQ is no page of the sitemap')
+for lang, prefix in LANGS.items():
+    article = site_wiki.Wiki().pages[lang]['Frequently_asked_questions']
+    asked = [words for level, words, _ in site_wiki.headings(article['body']) if level == 2]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, 'index.html')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(WIKI[prefix + build.SITE_FAQ])
+        build.faq_structured(path)
+        with open(path, encoding='utf-8') as f:
+            m = re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>\n</head>', f.read(), re.S)
+    data = json.loads(m.group(1)) if m else {}
+    got = data.get('mainEntity', [])
+    check(data.get('@type') == 'FAQPage' and [q['name'] for q in got] == asked,
+          f'{prefix}{build.SITE_FAQ}: its FAQPage data asks the article\'s {len(asked)} questions ({len(got)})')
+    check(len(asked) >= len(LETTERS), f'{prefix}{build.SITE_FAQ}: a question for each of the FAQ\'s letters at least')
+    check(all(len(q['acceptedAnswer']['text']) > 40 and '<' not in q['acceptedAnswer']['text'] for q in got),
+          f'{prefix}{build.SITE_FAQ}: each answer its section\'s first paragraph, as plain words')
 
 # the versions page: every release there, newest first, each with its links
 notes = sorted(re.fullmatch(r'v(.*)\.md', n).group(1) for n in os.listdir(os.path.join(ROOT, 'docs', 'releases'))

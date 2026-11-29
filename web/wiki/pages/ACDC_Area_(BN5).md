@@ -12,7 +12,7 @@ infobox:
   Stands in for: [[Central_Area]]
   Needs: The BN6 ROM and BN5 Team Colonel (USA)
   Layouts: Trail, Field, Comb (Central Area's)
-  Set pieces: Rush's gaps, purple Mystery Data, security cubes, teleports
+  Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: KnightMan, MagnetMan; else Central Area's
   Music: BN5's The Net
   Since: {{v|0.6.0}}

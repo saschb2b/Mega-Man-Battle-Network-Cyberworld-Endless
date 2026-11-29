@@ -78,7 +78,7 @@ Talked to, the keeper says where the gate leads and changes it: the official Squ
 
 ## Others who stand there
 
-Once a profile's battle data on three virus families is complete, a Mr.Prog of Dad's lab stands in the HP and opens the [[Battle_Lab]].
+Once a profile's battle data on three virus families is complete, a Navi of Dad's lab stands in the HP and opens the [[Battle_Lab]].
 
 ## Notes
 
@@ -92,7 +92,7 @@ Once a profile's battle data on three virus families is complete, a Mr.Prog of D
 - {{v|0.11.0}}: Lan's HP becomes the warp zone. Before, the Guardian Data asked "Which way?" and the town had the jack-in. The ways back and the Net's clock, the town's Mr.Prog, and links that ask before they warp came with it.
 - {{v|0.13.0}}: the gate to the Net Square and its keeper.
 - {{v|0.15.1}}: a special route lights a third way at the link on the right.
-- {{v|0.21.0}}: the Battle Lab's Mr.Prog.
+- {{v|0.21.0}}: the Battle Lab's Navi.
 
 ## Gallery
 

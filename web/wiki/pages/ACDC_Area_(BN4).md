@@ -12,7 +12,7 @@ infobox:
   Stands in for: [[Central_Area]]
   Needs: The BN6 ROM and BN4 Red Sun (USA)
   Layouts: Trail, Field, Comb (Central Area's)
-  Set pieces: Rush's gaps, purple Mystery Data, security cubes, teleports
+  Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: GutsMan, AquaMan; else Central Area's
   Music: BN4's The Net
   Since: {{v|0.20.0}}

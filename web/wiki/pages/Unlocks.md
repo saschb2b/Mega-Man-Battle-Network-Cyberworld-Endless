@@ -16,7 +16,7 @@ infobox:
 ---
 **Unlocks** are what a [[Run|run]] leaves behind for the ones after it. MegaMan starts every run as strong as the first time: what earlier runs open is options, a different way to start or a different thing to look for, and never power.
 
-This page answers the question the FAQ carried, what carries over between runs: the run's setup, what the [[Profiles|profile]] keeps for every run, the places and trophies, and the switches that were never locked. A dive of the week's [[DeepNet]] stands apart both ways: it starts from a standard setup and opens nothing here.
+This page goes through what carries over between runs: the run's setup, what the [[Profiles|profile]] keeps for every run, the places and trophies, and the switches that were never locked. A dive of the week's [[DeepNet]] stands apart both ways: it starts from a standard setup and opens nothing here.
 
 ## The run's setup
 
@@ -27,11 +27,11 @@ From the second run, NEW GAME opens the JACK-IN SETUP in three pages, RUN, HELP 
 | The [[Endless_Net|endless net]] | A short net won | The Net row's second choice: nineteen layers down, then around again |
 | [[Starting_folders|Starting folders]] (nine beside Standard) | A deed each, in any run: a guardian deleted, a Program Advance used, layer 10 reached and so on | Another folder to begin with; the net's chips lean to its codes |
 | A [[Crosses|Cross]] from the first battle | Its Navi deleted as a guardian: HeatMan, ElecMan, SlashMan, EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan | That Cross from layer 1. It is the run's only Cross: guardians' Cross data won't fit beside it |
-| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 | A Navi of that game deleted as a guardian (its ROM beside BN6's) | A run on [[Souls]] in place of Crosses, chosen on the FORM row |
+| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 (built, not in a released version yet: [[Forms#The_FORM_row|the FORM row]]) | A Navi of that game deleted as a guardian (its ROM beside BN6's) | A run on [[Souls]] in place of Crosses, chosen on the FORM row |
 | [[Threat]] rungs 1 to 10 | A win on the rung below | One more constraint each: a harder run, by choice |
 | BeastOut from the first battle | The endless net's own [[Nest]] fallen | A fifth helper on the HELP page: [[Beast_Out|BeastOut]] on the Custom screen from layer 1 |
 
-A locked starting folder is shown too, with a hint at the kind of deed that opens it; [[Starting_folders]] has the shelf.
+A locked starting folder is shown too: what it plays like, and a hint at the kind of deed that opens it, never the deed. A bystander in the net may tell the rest, and when three runs have ended with nothing new heard, the Endless Net BBS in the PET's mail posts the next folder's deed ([[Starting_folders#Hearing_how_one_opens|Hearing how one opens]]). [[Starting_folders]] has the shelf.
 
 ## Kept for every run
 
@@ -114,4 +114,4 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.11.0}}: BeastOut from the first battle.
 - {{v|0.20.0}}: the setup in three pages, with the extras.
 - {{v|0.21.0}}: the Battle Lab.
-- {{v|0.24.0}}: every starting folder on the shelf, four more of them, the Soul forms, palettes.
+- {{v|0.24.0}}: every starting folder on the shelf, four more of them, palettes.

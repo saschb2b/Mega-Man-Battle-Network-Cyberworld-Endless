@@ -25,7 +25,7 @@ A profile meets its first tournament once it has reached the Nest in any run; un
 - **The endless net:** one act each cycle, act 3, 4 or 5, each as likely.
 - **Never** in act 1 or 2, in act 6, at the Nest, in the Secret Area, or in the act of the run's Glitch layer. With that act left out, a short run holds a tournament about five times in twelve.
 
-The Tournament switch on the EXTRAS page of the run's setup leaves it out. Nothing is rolled as the act goes: the bracket is the seed's, fixed before the act begins, and a reset or a CONTINUE changes none of it.
+The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out. Nothing is rolled as the act goes: the bracket is the seed's, fixed before the act begins, and a reset or a CONTINUE changes none of it.
 
 ## How it is announced
 

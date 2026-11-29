@@ -22,7 +22,7 @@ He is BN6's own MegaMan: his battles, his Custom screen, his PET and his body ru
 
 ![A guardian's HPMemory, counted into his max HP](shots/reward.png)
 
-- **A gift to start.** On the first [[Layers|layer]] a Mr. Prog lets him pick one of three: two HPMemory, a ★3 chip or a NaviCust program. If the last run ended before its first guardian, Mr. Prog adds an HPMemory first.
+- **A gift to start.** On the first [[Layers|layer]] a Mr.Prog lets him pick one of three: two HPMemory, a ★3 chip or a NaviCust program. If the last run ended before its first guardian, Mr.Prog adds an HPMemory first.
 - **Guardian Data.** Every [[Guardians|guardian]] that falls leaves five HPMemory (100 max HP), his own Navi chip at the version beaten, his Cross where he has one, and a choice of three NaviCust programs. Taking it restores MegaMan's HP. See [[Rewards]].
 - **[[HP]].** He begins at 100 and gains 20 with every HPMemory, from guardians, Net Dealers and rich Mystery Data. Each battle a DarkChip's power ran in takes 20 of it back for the rest of the run.
 - **The [[NaviCust]].** Programs come from the gift, the guardians' drafts and a vendor who takes BugFrags. The second and fourth guardians grow the board from 4x4 to 5x4, then 5x5. His buster grows through its programs alone.

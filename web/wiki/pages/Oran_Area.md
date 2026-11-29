@@ -11,7 +11,7 @@ infobox:
   Stands in for: [[Green_Area]]
   Needs: The BN6 ROM and BN5 Team Colonel (USA)
   Layouts: Ladder, Route (Green Area's)
-  Set pieces: Teleports, Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
+  Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: ShadowMan, GyroMan; else Green Area's
   Music: BN5's The Net
   Since: {{v|0.9.0}}

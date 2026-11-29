@@ -2,7 +2,7 @@
 title: Steam Deck
 summary: Steam Deckで遊ぶCyberworld Endless。Linux版のFlatpakをDiscoverから入れ、Konsoleのコマンド1行で専用の画像つきでSteamに追加する。
 categories: Systems
-sources: docs/GUIDE.md, linux/README.md, docs/code/platforms.md, docs/engine/updates.md, web/faq/index.html
+sources: docs/GUIDE.md, linux/README.md, docs/code/platforms.md, docs/engine/updates.md
 redirects: Deck
 infobox:
   種類: 携帯ゲーム機

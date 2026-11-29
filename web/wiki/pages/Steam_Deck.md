@@ -2,7 +2,7 @@
 title: Steam Deck
 summary: Cyberworld Endless on a Steam Deck: the Linux build as a Flatpak from Discover, added to Steam with its artwork by one command in Konsole.
 categories: Systems
-sources: docs/GUIDE.md, linux/README.md, docs/code/platforms.md, docs/engine/updates.md, web/faq/index.html
+sources: docs/GUIDE.md, linux/README.md, docs/code/platforms.md, docs/engine/updates.md
 redirects: Deck
 infobox:
   Kind: Handheld
