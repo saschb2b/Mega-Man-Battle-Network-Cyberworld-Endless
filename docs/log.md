@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: code/site-and-media.md (the press page in `web/press/` and `web/ja/press/`: what it holds for a writer, the build's stamp of the newest release on it, the footers' link).
 * **Update**: project/youtube.md (a video's description links the Discord and the coffee too).
 * **Update**: code/layers.md (0.24.2's row of the numbers).
 * **Creation**: releases/v0.24.2.md (0.24.2's notes: players' reports fixed, the site's wiki), releases/index.md and releases/overview.md (its line).
