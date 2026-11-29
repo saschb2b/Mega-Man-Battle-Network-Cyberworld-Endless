@@ -1,6 +1,7 @@
 /* What stands on the layer, in the state's words (layer_describe,
  * director_layer.h): the exit pad, the guardian heard of, the Mystery Data
- * taken, the locks, a Navi gate, and what MegaMan stands on. Read by
+ * taken, the locks, a Navi gate, what MegaMan stands on, and HPMemory at
+ * BN6's cap (its flag, and what the rich data holds at it). Read by
  * tests/scenarios (docs/devtools/scenarios.md); nothing here changes the game. */
 #include <stdio.h>
 
@@ -8,19 +9,39 @@
 #include "bn6_fields.h"
 #include "director_layer.h"
 #include "director_state.h"
+#include "emu.h"
 #include "flags.h"
 #include "guardians.h"
+#include "layer_objs.h"
 #include "mapslot.h"
 #include "meta.h"
 #include "net_shapes.h"
 #include "netmap.h"
 #include "rivals.h"
+#include "scripts.h"
 
 /* whether panel (px, py) is one of the `len` panels that lead from (x, y) along `dir` */
 static bool on_run(int px, int py, int x, int y, int dir, int len) {
 	for (int j = 1; j <= len; ++j)
 		if (px == x + dir_dx[dir] * j && py == y + dir_dy[dir] * j) return true;
 	return false;
+}
+
+/* HPMemory at BN6's cap (director_hp_cap.c, issue 967): the flag a Guardian
+ * Data reads, and what the layer's first rich Mystery Data holds now, read
+ * from its content in the ROM copy (hpmemory, chip ID, taken; none where
+ * the layer holds no HPMemory) */
+static void hp_cap_describe(FILE *f) {
+	fprintf(f, "hpcap %s\n", flag_get(LAYER_HP_CAPPED_FLAG) ? "on" : "off");
+	for (int k = 0; k < D.objs.nmd && k < 16; ++k) {
+		uint32_t at = mapslot_md_content(k);
+		if (!D.objs.md_rich[k][0] || !at) continue;
+		if (flag_get(MAPSLOT_MD_FLAG + k)) fprintf(f, "richdata taken\n");
+		else if (emu_read8(at) == 4 && emu_read8(at + 4) == SCRIPTS_HP_MEMORY) fprintf(f, "richdata hpmemory\n");
+		else fprintf(f, "richdata kind %d %d\n", emu_read8(at), emu_read8(at + 4) | emu_read8(at + 5) << 8);
+		return;
+	}
+	fprintf(f, "richdata none\n");
 }
 
 void layer_describe(FILE *f) {
@@ -49,4 +70,5 @@ void layer_describe(FILE *f) {
 	for (int k = 0; k < layer.nlanes; ++k) if (on_run(px, py, layer.lane[k].x, layer.lane[k].y, layer.lane[k].dir, layer.lane[k].len)) on = "lane";
 	for (int k = 0; k < layer.npaths; ++k) if (on_run(px, py, layer.path[k].x, layer.path[k].y, layer.path[k].dir, layer.path[k].len)) on = "path";
 	fprintf(f, "on %s\n", on);
+	hp_cap_describe(f);
 }

@@ -27,6 +27,7 @@
 #include "request_bbs.h"
 #include "run.h"
 #include "save.h"
+#include "shop.h"
 #include "talk.h"
 
 static struct {
@@ -68,6 +69,16 @@ static void bring_chips(JobTalk *jt, int element) {
 	}
 }
 
+/* A vow's HPMemory at a visit begun at BN6's cap: their price at the act's
+ * Net Dealer in zenny (shop.c's, threat 3's half again among it), which
+ * buys the NaviCust's HP+ the cap leaves (issue 967) */
+static void capped_pay(Job *j) {
+	if (!D.home_hp_capped || j->pay_kind != PAY_HPMEMORY) return;
+	int zenny = j->pay * shop_hp_memory_price(run.depth) * 100;
+	j->pay_kind = PAY_ZENNY;
+	j->pay = (uint16_t)(zenny > 60000 ? 60000 : zenny);
+}
+
 void home_jobs_visit(void) {
 	Job offers[JOB_ASKERS];
 	jobs_offers(run.seed, run.depth, offers);
@@ -78,6 +89,7 @@ void home_jobs_visit(void) {
 		bool theirs = run.job.kind != JOB_NONE && run.job.asker == k;
 		jt->mode = theirs ? (due ? JOB_TALK_SETTLE : JOB_TALK_WAIT) : JOB_TALK_OFFER;
 		jt->job = theirs ? run.job : offers[k];
+		capped_pay(&jt->job);
 		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt, run.job.need);
 		jt->lost = jt->mode == JOB_TALK_OFFER && run.depth <= 1 && profile.last_job == k + 1;
 	}
