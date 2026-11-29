@@ -48,6 +48,7 @@ typedef enum {
 	OW_TOUCH, OW_TOUCH_AUTO_NOTE, OW_TOUCH_OFF_NOTE,   /* the Game page's touch controls line (touch.h) */
 	OW_TO_TITLE, OW_TO_TITLE_NOTE, OW_ASK_TITLE,   /* ... its Return to title in a run, and its question */
 	OW_DISCORD, OW_DISCORD_ON_NOTE, OW_DISCORD_OFF_NOTE,   /* ... its Discord line, the desktops' (discord.h) */
+	OW_RUN, OW_HOLD_B, OW_ALWAYS, OW_RUN_HOLD_NOTE, OW_RUN_ALWAYS_NOTE,   /* ... its Run line (run_button.h) */
 	OW_COUNT
 } OptionsWord;
 const char *options_word(OptionsWord w);
@@ -77,6 +78,8 @@ const char *options_voxel_note(void);
 /* ... before fast forward's */
 const char *options_fast_note(void);
 const char *options_fast_music_note(void);
+/* ... before the run's */
+const char *options_run_note(void);
 /* ... before the controller's vibration and trigger effects */
 const char *options_vibration_note(void);
 const char *options_triggers_note(void);
