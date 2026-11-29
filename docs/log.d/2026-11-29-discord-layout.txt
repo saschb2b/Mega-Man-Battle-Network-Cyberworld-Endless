@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-29T20:48:51Z
+* **Update**: project/discord.md (the channels as of 29 November: two empty ones gone, `help-and-bugs`, `#dev-log`, `#net-square` second, and why).
