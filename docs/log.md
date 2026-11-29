@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: GUIDE.md (Options' Run line: Hold B or Always, B held walking on Always, issue #916), game/fidelity.md (Run on Always changes the button, not the walk), code/core.md (`run_button.c`, `settings.ini` read in `start_settings.c`), code/director.md (`field_run.c`).
 * **Update**: project/discord.md (The week's DeepNet there: the Monday post in #net-square from the server's /week, its secret and variable, the owner's one-time steps, the post an invitation by his direction), online/weekly-net.md (GET /week on the server, On Discord), code/tools.md (tools/discord_week.py's row), code/platforms.md (discord-week.yml), code/tests.md (tests/test_discord_week.py), code/server.md (/week).
 * **Update**: project/discord.md (`#welcome`, where the join notices go now, and why).
 * **Update**: project/discord.md (the channels as of 29 November: two empty ones gone, `help-and-bugs`, `#dev-log`, `#net-square` second, and why).

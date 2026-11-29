@@ -5,6 +5,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Run without holding B.** Options' Game page has a **Run** line:
+  **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
+  the field with no button held and B held walks. In a battle B is still
+  the buster, and menus, chats and the PET keep it as ever. The run is
+  BN6's own either way; only the button changes (`run` in
+  `settings.ini`; issue #916). Thanks to BlockMan for the idea.
+
 - **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
   a spare chip in a code the archive lacks. Send a chip in every one of
   its codes, Cannon A, B, C and \*, and the kind is archived for good.

@@ -8,7 +8,6 @@
 
 #include "analytics_ask.h"
 #include "audio.h"
-#include "buttons.h"
 #include "controls.h"
 #include "discord.h"
 #include "display.h"
@@ -21,6 +20,7 @@
 #include "options_state.h"
 #include "options_text.h"
 #include "platform.h"
+#include "run_button.h"
 #include "settings_line.h"
 #include "sound_heard.h"
 #include "touch.h"
@@ -55,6 +55,7 @@ int options_lines(int kinds[LINES_MAX]) {
 #endif
 		if (touch_here()) kinds[n++] = LINE_TOUCH;
 		kinds[n++] = LINE_FAST;
+		kinds[n++] = LINE_RUN;
 		if (analytics_ask_here()) kinds[n++] = LINE_STATS;
 		if (update_here()) kinds[n++] = LINE_UPDATES;
 		if (discord_here()) kinds[n++] = LINE_DISCORD;
@@ -194,6 +195,15 @@ static void fast_keep(int speed) {
 	platform_persist();
 }
 
+/* the run held with B (BN6's) or always on the field, and kept */
+static void run_keep(bool always) {
+	char path[600];
+	run_always_set(always);
+	snprintf(path, sizeof path, "%s/settings.ini", g_data_dir);
+	settings_line_write(path, "run", run_word(always), options_run_note());
+	platform_persist();
+}
+
 /* the touch controls kept away (`off`) or not, and kept */
 static void touch_keep(bool off) {
 	char path[600];
@@ -246,6 +256,7 @@ static void turn(int kind, int dir) {
 	case LINE_UPDATES: update_set_on(!update_on()); break;
 	case LINE_DISCORD: discord_set_on(!discord_on()); break;
 	case LINE_TOUCH: touch_keep(!touch_off()); break;
+	case LINE_RUN: run_keep(!run_always()); break;
 	default: options_sound_keep((SoundFilter)((sound_filter() + SOUND_FILTER_COUNT + (dir < 0 ? -1 : 1)) % SOUND_FILTER_COUNT), true); break;
 	}
 	audio_sfx(SFX_CURSOR);
@@ -269,7 +280,10 @@ static void defaults(void) {
 		if (sound_filter() != SOUND_GBA) options_sound_keep(SOUND_GBA, true);
 		if (feel_here() && feel_level() != FEEL_DEFAULT) feel_keep(LINE_VIBRATION, FEEL_DEFAULT);
 		if (feel_dualsense() && !feel_triggers()) feel_keep(LINE_TRIGGERS, 1);
-	} else if (fast_speed() != FAST_DEFAULT) fast_keep(FAST_DEFAULT);
+	} else {
+		if (fast_speed() != FAST_DEFAULT) fast_keep(FAST_DEFAULT);
+		if (run_always()) run_keep(false);
+	}
 }
 
 /* ---- the lines ---- */
