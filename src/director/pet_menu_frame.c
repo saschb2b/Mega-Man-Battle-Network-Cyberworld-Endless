@@ -74,7 +74,7 @@
 _Static_assert(COL_X >= 0 && ROWS_Y + CELL_TOP > BAND_DRAWN, "the grid off the screen");
 
 /* the stats: each label's rows and its box's in BN6's panel, and its box's
- * width in the strip (HP's BN6's, room for 1000/1000; BUGFRAGS its label's;
+ * width in the strip (HP's BN6's, room for 9999/9999, the most HPMemory counts to, issue 934; BUGFRAGS its label's;
  * ZENNY the rest), 4 pixels apart */
 #define STAT_GAP 4
 #define STAT_X0 (STRIP_X0 + 2)

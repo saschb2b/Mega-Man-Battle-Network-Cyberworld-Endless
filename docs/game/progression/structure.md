@@ -297,6 +297,19 @@ offers one of three (two HPMemory, a ★3 chip, a NaviCust program). If the
 last run ended before the first guardian, he gives an HPMemory first
 (`Profile.last_depth`, which took the place of an unused field).
 
+## Max HP past 1000 (issue 934, 29 November 2026)
+
+HPMemory counts into max HP past 1000 like any other. BN6's own GiveItem
+capped its count at 1000 (`src/emu/hpmemory_cap.c`, `docs/rom/game-state.md`);
+the core's copy lifts the cap to 9999, the most BN6's four-digit screens
+draw and the 16-bit counts keep. What it serves: an endless net whose
+HPMemory (800 zenny in act 1, 400 more each act; five a guardian) went on
+buying nothing past 1000 is a growth that stops, which the owner called a
+bug. The acts' HP budgets and damage caps above were measured below 1000
+and are not changed here; no price, drop rate or battle moved. A run
+already at 1000 keeps the max it has: HPMemory it bought or won at the cap
+are not given back, and it counts from the next one.
+
 ## The economy (issue #154)
 
 What a run finds opens act by act ([Economy](../economy/overview.md), `src/core/economy.c`):

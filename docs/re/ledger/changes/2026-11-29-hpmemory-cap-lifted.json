@@ -1,0 +1,4 @@
+{
+  "date": "2026-11-29",
+  "what": "BN6's HPMemory cap on max HP located and lifted to 9999 in the core's copy (issue 934; docs/rom/game-state.md, the row of HPMemory's count into max HP): GiveItem's item 0x70 branch (BN6_HP_MEMORY_ADD 0x0803CF10) counts 20 each into MaxBaseHP and caps the sum at the word 1000 at 0x0803CF44 (BN6_HP_MEMORY_CAP, loaded only by 0x0803CF26); src/emu/hpmemory_cap.c writes 9999 there as the core starts, the player's ROM never written. Scenario hp_memory_cap (gift and Net Dealer's sale from 1000 to 1040), seen to stop at 1000 on BN6's word. Not checked: the routine at 0x08133500 that writes 1000 to HP and max HP (through a table at 0x08133438), its caller not found."
+}
