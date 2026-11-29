@@ -13,11 +13,11 @@
 #include "gamecall.h"
 #include "online_chips.h"
 #include "online_transport.h"
+#include "pack_spares.h"
 #include "trade_list.h"
 #include "trade_words.h"
 #include "square_arena.h"
 
-#define FOLDERS 3        /* Folder1, Folder2 and the ExtraFolder: 30 entries each, 0x3C apart */
 #define PENDING "trade.pending"
 
 static TradeView T;
@@ -119,37 +119,19 @@ bool online_trade_cancel(void) {
 	return open && send(4, T.id, (TradeChip){ 0, 0 }, (TradeChip){ 0, 0 });
 }
 
-/* ---- the Pack ---- */
+/* ---- the Pack (pack_spares.h) ---- */
 
-/* (an older game's chip in the pack's extension, 0 where a pack counts none
- * of the id: bn6_pack_entry) */
-static uint32_t pack_entry(unsigned id) {
-	uint32_t pack = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_PACK);
-	if (pack < BN6_EWRAM || pack > BN6_EWRAM_END - BN6_PACK_IDS * BN6_PACK_ENTRY || id > ONLINE_CHIP_LAST) return 0;
-	return bn6_pack_entry(pack, id);
-}
-
-/* how many copies of (id, code) MegaMan's three folders hold */
-static int in_folders(TradeChip c) {
-	uint32_t folders = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIPS);
-	if (folders < BN6_EWRAM || folders > BN6_EWRAM_END - FOLDERS * 0x3C) return 99;
-	int n = 0;
-	for (unsigned i = 0; i < FOLDERS * BN6_FOLDER_ENTRIES; ++i) {
-		uint16_t e = emu_read16(folders + 2 * i);
-		n += chip_entry_id(e) == c.id && chip_entry_code(e) == c.code;
-	}
-	return n;
-}
+static int in_folders(TradeChip c) { return pack_in_folders(c.id, c.code); }
 
 int online_trade_spares(TradeChip *out, uint8_t *count, int cap) {
 	int n = 0;
 	for (unsigned id = 1; id <= ONLINE_CHIP_LAST && n < cap; ++id) {
 		const uint8_t *rec = chips_record((int)id);
-		uint32_t at = pack_entry(id);
-		if (!rec || !at || !online_chip_plays(id)) continue;
+		if (!rec || !online_chip_plays(id)) continue;
 		for (unsigned s = 0; s < 4 && n < cap; ++s) {
-			uint8_t code = rec[BN6_CHIP_CODES + s], have = emu_read8(at + s);
-			if (code > ONLINE_CODE_LAST || !have) continue;
+			uint8_t code = rec[BN6_CHIP_CODES + s];
+			int have = code > ONLINE_CODE_LAST ? 0 : pack_held(id, code);
+			if (have <= 0) continue;
 			TradeChip c = { (uint16_t)id, code };
 			int spare = trade_list_spare(have, in_folders(c));
 			if (!spare || !chip_ok(c)) continue;
@@ -219,13 +201,7 @@ bool online_trade_pending(TradeChip *give, TradeChip *get) {
 }
 
 /* the pack's count of (id, code), -1 where the chip has no such code */
-static int pack_count(TradeChip c) {
-	const uint8_t *rec = chips_record(c.id);
-	uint32_t at = pack_entry(c.id);
-	for (unsigned s = 0; rec && at && s < 4; ++s)
-		if (rec[BN6_CHIP_CODES + s] == c.code) return emu_read8(at + s);
-	return -1;
-}
+static int pack_count(TradeChip c) { return pack_held(c.id, c.code); }
 
 static void chip_words(TradeChip c, char *out, size_t n) {
 	char name[24];

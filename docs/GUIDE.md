@@ -1045,6 +1045,14 @@ darkness) and, where another game's ROM is read, Older nets (its areas,
 Navis and viruses in BN6's net). A run keeps what it was started with,
 counts for everything, and its summary names what was off.
 
+Dad's lab keeps chips too. In Lan's HP its archive Mr.Prog takes a
+spare chip (a copy your folders don't hold) in a code the archive lacks,
+one a talk; send a chip in every one of its codes (Cannon A, B, C and
+\*) and its kind is archived for good. He lists the kinds nearest done
+first. Once ten kinds are archived, the chip among the first layer's
+three gifts is one of them; at twenty-five it is a pack of two, at fifty
+of three, still one choice against two HPMemory or a program.
+
 The BtlrCard carries over too: the viruses on it (Mettaur and Gunner, and
 each Rare virus deleted in any run, BN6's "You got new Virus Data") are
 yours in every run, for the Virus Battlers alone.

@@ -12,6 +12,7 @@
 #include "emu.h"
 #include "flags.h"
 #include "game.h"
+#include "gift_archive.h"
 #include "guardians.h"
 #include "layer_props.h"
 #include "layer_words.h"
@@ -690,6 +691,8 @@ static void install_gift(Install *in, Talker *tk) {
 	ScriptsGift gift = { .flag = LAYER_GIFT_FLAG, .comfort = comfort, .brief = profile.runs >= 2, .head_start = (run.helpers & HELP_HEAD_START) != 0,
 		.chip = chip, .code = code == '*' ? 26 : code - 'A', .power = ci.power, .chip_name = ci.name, .program = program.id, .color = program.code,
 		.about = about };
+	ChipInfo packed[ARCHIVE_PACK_MOST];
+	gift_archive(&gift, packed);
 	tk->script = ta_gift(in->text, &gift);
 	/* (and logs out once it is taken: he stood beside the arrival,
 	 * and a playtester's A pressed through the last box talked to
