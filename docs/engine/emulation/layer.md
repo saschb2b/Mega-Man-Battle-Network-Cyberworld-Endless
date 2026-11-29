@@ -110,7 +110,7 @@ boss strikes his pose out of the white (it was the Guardian Data's dark
 way into the Undernet); `0x1455` that the
 layer's official gate gave its chip, `0x1456` that Chaud's clearance
 opens it, `0x1457` that Chaud's call on a duel layer was made,
-`0x14DD` that MegaMan's HPMemory is at BN6's cap, which the director keeps each frame and a Guardian Data's script reads to give its heal alone (issue 967, [Max HP](../../game/progression/structure.md)); `0x14D1`-`0x14D8` that choice 0-7's words were said and `0x14D9` the
+`0x14DF` that MegaMan's HPMemory is at BN6's cap (`0x14DD` is the sparring HeelNavi's in Lan's HP, the two met at one number as #980 and #981 merged), which the director keeps each frame and a Guardian Data's script reads to give its heal alone (issue 967, [Max HP](../../game/progression/structure.md)); `0x14D1`-`0x14D8` that choice 0-7's words were said and `0x14D9` the
 flame of darkness's, so a later talk is a box and the question (session
 78; past the Net Square's own, cleared as a layer begins and by a
 CONTINUE of another build's layer. BN6 names none of them in its code,
