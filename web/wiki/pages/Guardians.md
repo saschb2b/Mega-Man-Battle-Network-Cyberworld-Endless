@@ -87,7 +87,7 @@ The seventeen, with the areas whose pool holds each. The earliest act is where h
 | DiveMan | Terror of the Deep | Seaside Area, Aquarium HP, Aquarium Comp | 500 | 1 | None |
 | SpoutMan | Keeper of Tides | Seaside Area, Aquarium Comp | 600 | 1 | SpoutCross |
 | HeatMan | Flame of the Expo | Seaside Area, Undernet, Robot Control Comp, ACDC HP | 700 | 2 | HeatCross |
-| CircusMan | Ringmaster of Fear | A home computer, Aquarium HP, CopyBot's comp | 700 | 2 | None |
+| CircusMan | Ringmaster of Fear | A home computer, Aquarium HP, CopyBot's Comp | 700 | 2 | None |
 | SlashMan | The Swift Claw | Graveyard, Undernet, Judge Tree Comp, Green HP, the Nest | 800 | 3 | SlashCross |
 | EraseMan | The Deleter | Graveyard, Mr. Weather Comp, Sky HP, the Nest | 800 | 3 | EraseCross |
 | TenguMan | Lord of the Gale | Sky Area, Mr. Weather Comp | 800 | 3 | TenguCross |
@@ -98,8 +98,8 @@ The seventeen, with the areas whose pool holds each. The earliest act is where h
 | ChargeMan | Engine of Ruin | Central Area, Green Area, Robot Control Comp, ACDC HP | 1000 | 3 | ChargeCross |
 | TomahawkMan | Warrior of Green | Green Area, Judge Tree Comp, Green HP | 1000 | 3 | TomahawkCross |
 | GroundMan | Driller of Depths | Green Area, Green HP | 1000 | 3 | GroundCross |
-| Colonel | The Iron Strategist | Both home computers, CopyBot's comp | 1200 | 4 | None |
-| ProtoMan | Blade of Justice | Undernet, CopyBot's comp, the Nest, the Secret Area | 1800 | 6 | None |
+| Colonel | The Iron Strategist | Both home computers, CopyBot's Comp | 1200 | 4 | None |
+| ProtoMan | Blade of Justice | Undernet, CopyBot's Comp, the Nest, the Secret Area | 1800 | 6 | None |
 
 Falzar's five (SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan) have no sprite on Gregar's net, so they stand in their battle sprites. The short net's Nest is guarded by SlashMan, EraseMan or ProtoMan; the endless net's by the Cybeast ([[Super_bosses]]). The Secret Area's first guardian is ProtoMan SP.
 

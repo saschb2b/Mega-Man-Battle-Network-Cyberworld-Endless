@@ -118,7 +118,8 @@ Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle
 ## History
 
 - {{v|0.6.0}}: Battle Network 5 joins the runs.
-- {{v|0.20.0}}: [[Battle_Network_4]] joins beside it, and the NetPass's full set becomes three games.
+- {{v|0.20.0}}: [[Battle_Network_4]] joins beside it.
+- {{v|0.21.0}}: the NetPass's full set becomes three games.
 
 ## Gallery
 

@@ -25,7 +25,7 @@ The numbers are the first cycle's. MegaMan's max HP is what the act expects of a
 | 1 | 1 to 3 | An opening area | 100 | 90 to 160 | 30 | V1 | 400 to 600, V1 |
 | 2 | 4 to 6 | An opening or middle area | 200 | 150 to 280 | 80 | V1 | 600 to 700, V1 |
 | 3 | 7 to 9 | A middle or late area | 300 | 200 to 360 | 120 | V1 to V2 | 800 to 1000, V1 |
-| 4 | 10 to 12 | A late area | 400 | 280 to 420 | 160 | V2 | 1100 to 1300 |
+| 4 | 10 to 12 | A late area | 400 | 280 to 420 | 160 | V2 | 1000 to 1300 |
 | 5 | 13 to 15 | The Undernet | 500 | 350 to 500 | 200 | V2 to V3 | 1100 to 1500, EX |
 | 6 | 16 to 18 | The Graveyard | 600 | 400 to 580 | 240 | V3 | 1200 to 2000, EX |
 | Nest | 19 | The Underground | 700 | 450 to 650 | 280 | V3, SP | Gregar, 2500 |
@@ -38,7 +38,7 @@ In the short net layer 10 is the [[Nest]], paced as a fourth act.
 | --- | --- |
 | Opening | Central Area, the first home computers, Seaside Area |
 | Middle | Judge Tree Comp, Green Area, Green HP, the homepages, the second home computers, Sky HP, Aquarium Comp, Robot Control Comp |
-| Late | Sky Area, Mr. Weather Comp, ACDC HP, CopyBot's comp |
+| Late | Sky Area, Mr. Weather Comp, ACDC HP, CopyBot's Comp |
 
 A new run avoids the last run's first area once. With [[Battle_Network_5]]'s or [[Battle_Network_4]]'s ROM, their areas dress acts too.
 

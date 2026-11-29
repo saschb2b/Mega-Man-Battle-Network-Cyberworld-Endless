@@ -56,7 +56,7 @@ BN4 has 388 chip records. The game's registry holds 174 chips and 19 Program Adv
 
 | Chips of BN4's own | Count |
 | --- | --- |
-| Play in BN6's battles | 77: 69 Standard, 7 Mega, 1 Giga |
+| Play in BN6's battles | 77: 73 Standard, 4 Mega |
 | Dark chips, moved but never handed out | 8 |
 | Not moved yet | 89 |
 
@@ -115,7 +115,8 @@ BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and 
 
 ## History
 
-- {{v|0.20.0}}: Battle Network 4 joins the runs, and the NetPass's full set.
+- {{v|0.20.0}}: Battle Network 4 joins the runs.
+- {{v|0.21.0}}: it joins the NetPass's full set.
 - {{v|0.24.1}}: the New 3DS reads BN4's ROM beside BN5's.
 
 ## Gallery

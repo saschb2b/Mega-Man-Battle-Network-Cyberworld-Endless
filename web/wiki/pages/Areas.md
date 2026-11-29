@@ -47,7 +47,7 @@ Two more places lie off the way: an Undernet side layer behind a dark flame, and
 | [[Seaside_Area|Seaside Area]] | 1, 2 | Field, Route | A great ragged field or a lagoon; a BBS; arrow lanes, a toll barrier | Aquarium Comp | DiveMan, SpoutMan, ElecMan, HeatMan |
 | [[Green_Area|Green Area]] | 2, 3 | Ladder, Route | A grove with the giant cybertree, or a grass plaza; potted bushes; teleports | Judge Tree Comp | TomahawkMan, GroundMan, ChargeMan |
 | [[Sky_Area|Sky Area]] | 3, 4 | Hub, Route | A ring road or an octagonal plaza; the longest Rush gaps | Mr.Weather Comp | ElementMan, JudgeMan, TenguMan, ElecMan |
-| [[Undernet|Undernet]] | 5; side layers | Web, Catwalks, Crosses | A court with the statue and its braziers, or a great plus; number and skull doors | Undernet | ProtoMan, SlashMan, HeatMan |
+| [[Undernet|Undernet]] | 5; 3 by the short net's dark way; side layers | Web, Catwalks, Crosses | A court with the statue and its braziers, or a great plus; number and skull doors | Undernet | ProtoMan, SlashMan, HeatMan |
 | [[Graveyard|Graveyard]] | 6 | Slabs, Web | A slab with a line of holes; the monument, gravestones; all five Link Navi obstacles | Graveyard | EraseMan, DustMan, SlashMan |
 | [[Secret_Area|Secret Area]] | Behind the golden gate | Web, Route, Hub | A court with the statue; no set pieces; Bass | Pavilion Comp | ProtoMan SP, then Bass |
 | [[Nest|Cybeast Nest]] | Layer 10 (short net), layer 19 (endless net) | Crosses, Slabs | The Underground's plus or its slabs; the run's end | Cybeasts | SlashMan, EraseMan, ProtoMan; the Cybeast Gregar in the endless net |
@@ -74,7 +74,7 @@ Their set pieces are a security cube with its P-Code and purple Mystery Data; Ju
 
 ## Battle Network 5
 
-With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, six of BN5's net areas stand in for the BN6 areas they resemble, each in about half the runs that come there. A layer keeps the BN6 area's layouts and set pieces and takes BN5's tiles, music, bystanders, battle backgrounds and battles, the battles fought in BN6's engine. In about half of those runs a Navi of BN5's guards the area, and from act 2 his [[Team_ProtoMan]] partner in half of those; beaten, he gives his [[Souls|Soul]].
+With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, six of BN5's net areas stand in for the BN6 areas they resemble, each in about half the runs that come there. A layer keeps the BN6 area's layouts and set pieces (but teleport pads, whose gem is BN6's) and takes BN5's tiles, music, bystanders, battle backgrounds and battles, the battles fought in BN6's engine. In about half of those runs a Navi of BN5's guards the area, and from act 2 his [[Team_ProtoMan]] partner in half of those; beaten, he gives his [[Souls|Soul]].
 
 | Area | Stands in for | Acts | Its own | Music | Its game's guardians |
 | --- | --- | --- | --- | --- | --- |

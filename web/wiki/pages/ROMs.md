@@ -67,7 +67,7 @@ Nothing else carries a ROM away either. A save file holds none ([[Saves]]), and 
 - {{v|0.6.0}}: Battle Network 5: Team Colonel (USA), optional.
 - {{v|0.11.0}}: the ROMs screen takes the files on a PC, a Mac and a phone.
 - {{v|0.20.0}}: Battle Network 4: Red Sun (USA), optional.
-- {{v|0.24.0}}: the New 3DS reads both optional ROMs; before, one of them.
+- {{v|0.24.1}}: the New 3DS reads both optional ROMs; before, one of them.
 
 ## See also
 

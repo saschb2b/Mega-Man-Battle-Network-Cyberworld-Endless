@@ -27,7 +27,7 @@ From the second run, NEW GAME opens the JACK-IN SETUP in three pages, RUN, HELP 
 | The [[Endless_Net|endless net]] | A short net won | The Net row's second choice: nineteen layers down, then around again |
 | [[Starting_folders|Starting folders]] (nine beside Standard) | A deed each, in any run: a guardian deleted, a Program Advance used, layer 10 reached and so on | Another folder to begin with; the net's chips lean to its codes |
 | A [[Crosses|Cross]] from the first battle | Its Navi deleted as a guardian: HeatMan, ElecMan, SlashMan, EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan | That Cross from layer 1. It is the run's only Cross: guardians' Cross data won't fit beside it |
-| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 | A Navi of that game deleted as a guardian (its ROM beside BN6's) | A run on [[Souls]] in place of Crosses, chosen on the FORM row |
+| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 (built, not in a released version yet: [[Forms#The_FORM_row|the FORM row]]) | A Navi of that game deleted as a guardian (its ROM beside BN6's) | A run on [[Souls]] in place of Crosses, chosen on the FORM row |
 | [[Threat]] rungs 1 to 10 | A win on the rung below | One more constraint each: a harder run, by choice |
 | BeastOut from the first battle | The endless net's own [[Nest]] fallen | A fifth helper on the HELP page: [[Beast_Out|BeastOut]] on the Custom screen from layer 1 |
 
@@ -114,4 +114,4 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.11.0}}: BeastOut from the first battle.
 - {{v|0.20.0}}: the setup in three pages, with the extras.
 - {{v|0.21.0}}: the Battle Lab.
-- {{v|0.24.0}}: every starting folder on the shelf, four more of them, the Soul forms, palettes.
+- {{v|0.24.0}}: every starting folder on the shelf, four more of them, palettes.

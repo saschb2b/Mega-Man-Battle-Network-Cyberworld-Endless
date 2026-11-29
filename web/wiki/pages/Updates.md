@@ -18,7 +18,7 @@ infobox:
 
 ## The look
 
-The look is one request for the newest release's `update.json`, which says its version, what is new in it and its files. Nothing about the player, the game or the device is sent. The [[PSP]] plays offline and does not look.
+The look is one request for the newest release's `update.json`, which says its version, what is new in it and its files. Nothing about the player, the game or the device is sent. The [[PSP]] plays offline and does not look, and four systems have no look yet: [[macOS]], the [[iPhone_and_iPad|iPhone and iPad]], the [[PS4]] and the [[Browser|browser]], which is always the newest version.
 
 ## The update box
 
@@ -41,6 +41,8 @@ Later is kept for that version, so the box does not come back by itself. The tit
 | The New 3DS's CIA, the [[PS_Vita]] | **QR code** (A) shows the release's page as a code for a phone's camera, where the new CIA or VPK is |
 | The [[PS5]] | Nothing: the note names Prospero Store, which lists the new version, and the releases page |
 | [[iPhone_and_iPad]] | Nothing in the game: the app updates through SideStore or AltStore |
+| macOS, the PS4 | Nothing in the game: the new download from the download page goes over the old copy |
+| The browser | Nothing: the page is the newest version |
 | The PSP | Nothing: the new zip unpacked over the old folder updates it |
 
 On a PortMaster handheld whose launcher is older than 0.22.0 (a folder copied over by hand), the game puts the new version in place itself as it closes: start it again from the ports' list.
