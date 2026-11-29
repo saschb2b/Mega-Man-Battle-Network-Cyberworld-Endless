@@ -1,3 +1,0 @@
-by: claude-code/claude-fable-5-2
-at: 2026-11-29T14:33:00Z
-* **Creation**: project/wiki.md (the site's wiki: MediaWiki's structure as wiki.gg's roguelike wikis apply it, the sources' format, the manual of style, how to add an article, what is checked, the switch-over from the FAQ), project/index.md (its line), code/site-and-media.md (`web/wiki/`'s row), code/tools.md (`tools/site_wiki.py` and `tools/site_markdown.py`), code/tests.md (`tests/test_wiki.py` and its small wiki).

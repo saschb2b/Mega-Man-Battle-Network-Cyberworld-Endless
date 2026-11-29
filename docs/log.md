@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Creation**: project/wiki.md (the site's wiki: MediaWiki's structure as wiki.gg's roguelike wikis apply it, the sources' format, the manual of style, how to add an article, what is checked, the switch-over from the FAQ), project/index.md (its line), code/site-and-media.md (`web/wiki/`'s row), code/tools.md (`tools/site_wiki.py` and `tools/site_markdown.py`), code/tests.md (`tests/test_wiki.py` and its small wiki).
 * **Update**: rom/net-maps.md (the Judge Tree Comp's pads: their lit centre stamped inside the ring, the stump left out, the breaks of the centre's edges not counted).
 * **Update**: game/progression/structure.md (max HP past 1000: HPMemory counts past BN6's cap, the acts' budgets unchanged), rom/game-state.md (its row for HPMemory's count into max HP, 0x0803CF10 and 0x0803CF44), code/emu.md (its row: hpmemory_cap.c).
 * **Update**: game/bosses/sequence.md (every guardian's layer holds its arena: a layer none of its tries gives room is made again from another seed, issue 932).
