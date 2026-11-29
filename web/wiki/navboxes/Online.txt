@@ -1,0 +1,12 @@
+# Online play's navbox: the Net Square and what is done there, the servers
+# behind it (the online section's; docs/project/wiki.md, A navbox).
+title: Online
+title.ja: オンライン
+page: Net_Square
+
+Places | 場所
+  Net_Square, Trade_Central
+Play | 遊び
+  NetPass, NetBattles, DeepNet, Emotes
+Servers | サーバー
+  Servers, Hosting_a_server
