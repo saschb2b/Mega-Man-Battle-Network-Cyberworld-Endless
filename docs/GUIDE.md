@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T21:09:39Z }
 ---
 
 # The player's guide
@@ -655,11 +655,18 @@ save folder).
 | Button | In the net | In battle |
 | --- | --- | --- |
 | A | Talk, open Mystery Data | Use a chip |
-| B | Run; in a chat, hold to fast-forward the text | Fire the buster |
+| B | Run (or walk, with Options' Run on **Always**); in a chat, hold to fast-forward the text | Fire the buster |
 | L | Ask MegaMan where you are and what's ahead; the layer's Mystery Data counters show at the top right for a few seconds | Open the Custom screen; on it, try to run (never from a guardian) |
 | R | Jack in (at Lan's PC); in Lan's HP, jack out | Open the Custom screen; on it, describe the chip or Cross under the cursor |
 | Start | Open the PET | Pause |
 | Select | Press for the map of the layer so far, and again to close it (a battle, a chat, the PET or a warp closes it too); or hold it and it shows while held, as you like it. MegaMan walks under it. It shows where you have been, the services (those MegaMan senses but you have not reached as rings where they stand, or arrowheads on the frame pointing their way), the way to the exit or guardian (to the Heal first, in the key's green, while the arrow is green: MegaMan is hurt and the layer's Recovery Mr.Prog has his patch), and the Mystery Data MegaMan knows of by colour: taken, of those seen or sensed behind a set piece (dim once all are taken; there may be more out there), each one seen and not yet taken marked where it stands (and, while you hold an Unlocker, every purple one); let go, and the arrow shows the way on | On the Custom screen, hide it to see the field; again to bring it back |
+
+Options' **Run** line (on its Game page; `run` in `settings.ini`) says
+how BN6's run is held. **Hold B**, as it comes, is BN6's way: B held runs.
+**Always** runs with no button held, on the net and in the real world,
+and B held walks instead, for a player who holds B for the buster in
+battle and would rather not hold it on the field too. A battle, a menu, a
+chat and the PET keep B as it always is. The run is BN6's own either way.
 
 In the net MegaMan walks as in BN6: a single direction goes straight across
 the screen, and two together (like DOWN+LEFT) go along a walkway. A turns
