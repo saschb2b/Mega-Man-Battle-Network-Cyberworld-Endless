@@ -21,8 +21,8 @@
  * question): its question answered, and answered Yes. In the state the
  * door's save keeps, so a CONTINUE from the door comes back to the answer
  * given, never to the question; cleared as a layer is made. */
-#define LAYER_TOURNEY_ASKED_FLAG 0x14DF
-#define LAYER_TOURNEY_FLAG       0x14E0
+#define LAYER_TOURNEY_ASKED_FLAG 0x14E0   /* (0x14DF is the HPMemory cap's, layer_objs.h) */
+#define LAYER_TOURNEY_FLAG       0x14E1
 
 typedef struct {
 	int navi;                  /* 0: the layer has no guardian */

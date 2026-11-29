@@ -688,8 +688,8 @@ really a bad idea". The tournament is an optional event now, as
   `bracket_ask_words`, `src/director/story_words.c`): on the frame
   MegaMan steps in, after a slide's end and before the door's save,
   `talk_ask` with the cursor on No.
-- **The answer** is two of BN6's event flags of the layer, `0x14DF`
-  (asked) and `0x14E0` (Yes) (`LAYER_TOURNEY_ASKED_FLAG`,
+- **The answer** is two of BN6's event flags of the layer, `0x14E0`
+  (asked) and `0x14E1` (Yes) (`LAYER_TOURNEY_ASKED_FLAG`,
   `LAYER_TOURNEY_FLAG`, `src/layer/guardian_objs.h`), cleared as a layer
   is made. `Run` is unchanged. The door's save is taken after the answer
   and holds the flags, so a CONTINUE "From the arena's door" comes back
