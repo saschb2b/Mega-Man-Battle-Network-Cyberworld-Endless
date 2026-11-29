@@ -1,0 +1,11 @@
+# The chips' navbox (the chips-foes section's).
+title: Chips
+title.ja: バトルチップ
+page: Chips
+
+Chips | チップ
+  Chips, Program_Advances, DarkChips
+Getting them | 手に入れる
+  Mystery_Data, Shops, Rewards, Trade_Central
+Keeping them | そろえる
+  Folder, Starting_folders, Library
