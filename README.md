@@ -33,6 +33,11 @@ its battles, chips, PET, shops and music. Cyberworld Endless builds the net
 around it, one layer at a time, keeps the run going, and links players' games in a Net Square.
 </p>
 
+<p align="center"><sub>
+Free, and it stays free. If you like it, a ★ on this repository helps other Battle Network fans find it,
+and <a href="https://buymeacoffee.com/qohreuukw">a coffee</a> helps pay for the Net Square's server.
+</sub></p>
+
 <h2 align="center">The Net Square</h2>
 
 <table align="center">

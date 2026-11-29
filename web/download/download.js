@@ -172,7 +172,7 @@ const OWN_TAB = ['android', 'ios'].includes(detectPlatform());
 // A download (a link to a release's file, which the list's are once the
 // release is read, or a button adding the AltStore source, the iPhone's way
 // to the app) opens a mail from Saschb2b beside it: thanks, a coffee, the
-// repository and its issues. The download goes on as without it: the dialog
+// Discord, the repository and its issues. The download goes on as without it: the dialog
 // opens after the click has done its work, and its own links open a new
 // tab, never over the download's navigation. The 3DS's QR code is scanned
 // by FBI, not clicked here: it has no thanks. Shown after every download.

@@ -40,6 +40,8 @@ CLIP = 'docs/clips/trailer.mp4'
 SITE = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
 REPO = 'https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless'
 ITCH = 'https://saschb2b.itch.io/cyberworld-endless'
+DISCORD = 'https://discord.gg/mfZyWFvyfG'
+COFFEE = 'https://buymeacoffee.com/qohreuukw'
 TAGS = ['Cyberworld Endless', 'Mega Man Battle Network', 'Mega Man Battle Network 6', 'MMBN6', 'Battle Network',
         'Rockman EXE', 'roguelike', 'fan game', 'GBA', 'trailer']
 
@@ -148,7 +150,9 @@ def describe(version):
         f'Download (PC, handhelds, phones, consoles): {SITE}download/',
         f'What {version} brought: {REPO}/releases/tag/v{version}' if date else None,   # (no page before its tag)
         f'itch.io: {ITCH}',
+        f'Discord: {DISCORD}',
         f'Source: {REPO}',
+        f'Free, and it stays free. A coffee towards the server: {COFFEE}',
         '',
         'You need your own ROM: Mega Man Battle Network 6: Cybeast Gregar (USA). No download contains Capcom data.',
         'Mega Man Battle Network is © Capcom. This project is not affiliated with or endorsed by Capcom.',

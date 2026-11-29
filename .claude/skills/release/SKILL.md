@@ -22,6 +22,13 @@ comes from `.github/workflows/release.yml` and `src/scenes/scene_title.c`).
   top, above every version, and each release's notes carry it right under
   their opening paragraph (the owner, 24 November 2026: "we need adoption
   and engagement"). The invite is docs/project/discord.md's.
+- Each release's notes close, after their thanks, with one line of support
+  (the owner, 29 November 2026: "more conversion"; the site's coffee link
+  had 9 clicks in 90 days against 861 downloads, and players who come
+  back for a release are the ones who give): "Cyberworld Endless is free
+  and stays free. If you enjoy it, [a coffee](https://buymeacoffee.com/qohreuukw)
+  helps pay for the Net Square's server." Support for the maker, never a
+  price: no early builds, no content and no perks in the game for it.
 - Stale pages are a release bug: GUIDE, the site, the README and
   `docs/itch/` say what the build does (a "not in runs yet" left behind
   once a feature shipped is caught here).
