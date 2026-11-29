@@ -7,6 +7,7 @@
 #define CW_TITLE_SETUP_TEXT_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 typedef enum {
 	SW_TITLE,          /* the band's name */
@@ -28,6 +29,9 @@ typedef enum {
 	SW_START_REST_NOTE, SW_SOUL_NONE_NOTE, SW_SOUL_GUARDIANS_NOTE,
 	SW_SOULT, SW_SOULT_NOTE,   /* the BeastOut helper's name and note in a Soul form: SoulT+1's turn */
 	SW_LOCKED,         /* a folder of the shelf not yet open: its tag on the FOLDER row (issue #864) */
+	SW_SEED, SW_RANDOM,   /* the SEED row and its value untyped (issue #915) */
+	SW_SEED_RANDOM_NOTE, SW_SEED_NOTE, SW_SEED_QUIET,   /* ... its notes, Random's and a typed seed's (what a race needs alike, that it counts for nothing) */
+	SW_SEED_EDIT_NOTE, SW_SEED_UNDO,   /* ... while its digits are typed */
 	SW_COUNT
 } SetupWord;
 const char *setup_word(SetupWord w);
@@ -45,5 +49,8 @@ const char *setup_helper_note(char *buf, size_t n, const char *about, const char
 const char *setup_folder_count(char *buf, size_t n, int open, int all);
 const char *setup_folder_hint(char *buf, size_t n, const char *hint);
 const char *setup_folder_heard(char *buf, size_t n, const char *opens);
+/* A seed as the SEED row and the summary write it, eight hex digits
+ * ("00C0FFEE"), into buf (9 bytes at least) */
+const char *setup_seed_code(char *buf, size_t n, uint32_t seed);
 
 #endif

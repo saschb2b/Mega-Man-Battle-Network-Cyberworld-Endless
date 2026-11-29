@@ -220,6 +220,15 @@ typedef struct {
 	 * chip id (the low one the even id's), bit s its ChipInfo code s; a
 	 * profile saved before reads them 0 */
 	uint8_t archive[ARCHIVE_BYTES];
+	/* a seed of the player's own (issue #915, docs/game/meta/seeded-runs.md;
+	 * profile_run_seeded): the seed last typed on the setup's SEED row,
+	 * which its arrows bring back; the run begun on a typed seed (its seed)
+	 * and whether the run begun last was one; a profile saved before reads
+	 * them 0 */
+	uint32_t last_seed;
+	uint32_t seeded_run;
+	uint8_t seeded_on;
+	uint8_t seed_pad[3];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
@@ -278,6 +287,15 @@ void profile_played_frame(void);
 /* A new run from the title: the seed's, or the next seed's where its act 1
  * guardian is the last run's (BlastMan six runs running). */
 void run_new_varied(uint32_t seed);
+/* The run's end in the profile: one more run played, and in its records
+ * the best and the totals, where a typed seed's run counts in none */
 void profile_record_run(void);
+/* The run just begun: on a seed the player typed (`typed`), or not
+ * (issue #915). Saved with the profile's next save. */
+void profile_seed_begun(bool typed);
+/* Whether the run is one begun on a typed seed: its end opens and counts
+ * nothing (docs/game/meta/seeded-runs.md). (Inline: the statistics read it
+ * where the tests link no saves) */
+static inline bool profile_run_seeded(void) { return profile.seeded_on && profile.seeded_run == run.seed; }
 
 #endif

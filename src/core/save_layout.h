@@ -18,9 +18,9 @@ _Static_assert(CHAR_BIT == 8 && sizeof(int) == 4 && sizeof(bool) == 1, "Save sca
  * card, for the designed folders' milestones, for the extras the last
  * run left out, for the battle data on virus families and for the Battle
  * Lab's own folder and for the first meetings heard and for MegaMan's
- * forms and his looks and the chip archive, read up to its size: an older profile reads whole, the new fields
+ * forms and his looks and the chip archive and a seed of the player's own, read up to its size: an older profile reads whole, the new fields
  * zero) */
-_Static_assert(sizeof(Profile) == 1664, "Profile save size changed");
+_Static_assert(sizeof(Profile) == 1676, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");
@@ -113,6 +113,8 @@ _Static_assert(offsetof(Profile, looks_owned) == 1122 && offsetof(Profile, look_
 	offsetof(Profile, looks) == 1126 && sizeof(Look) == 6, "Profile.looks save layout changed");
 _Static_assert(offsetof(Profile, look_find_run) == 1144 && offsetof(Profile, looks_told) == 1148 && offsetof(Profile, look_find) == 1150 &&
 	offsetof(Profile, looks_mailed) == 1151, "Profile.look_find_run save layout changed");
+_Static_assert(offsetof(Profile, last_seed) == 1664 && offsetof(Profile, seeded_run) == 1668 && offsetof(Profile, seeded_on) == 1672,
+	"Profile.last_seed save layout changed");
 _Static_assert(offsetof(Profile, lab_sets) == 812 && sizeof(LabSaved) == 42 && offsetof(LabSaved, frames) == 38, "Profile.lab_sets save layout changed");
 
 _Static_assert(sizeof(Run) == 124, "Run save size changed");

@@ -271,6 +271,8 @@ static void setup_json(Json *j) {
 	json_int(j, "threat", run.threat);
 	json_member(j, "helpers", helpers);
 	json_member(j, "off", off);
+	/* (a typed seed's run, counted apart: docs/game/meta/seeded-runs.md) */
+	if (profile_run_seeded()) json_bool(j, "seeded", true);
 }
 
 void analytics_count_chip(AnalyticsEconomy *e, bool good, bool act1) {

@@ -95,6 +95,7 @@ static void standard_profile(void) {
 	p.duel_beat = 0;
 	p.beast &= (uint8_t)~BEAST_OPEN;
 	p.last_lost_to = p.last_won = p.last_job = 0;
+	p.seeded_on = 0;
 	profile = p;
 }
 

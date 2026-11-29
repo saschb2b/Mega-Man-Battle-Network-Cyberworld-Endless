@@ -52,10 +52,22 @@ static const char *const words[] = {
 	"SoulT+1",   /* SW_SOULT */
 	"Each unison a turn longer, from the first battle",   /* SW_SOULT_NOTE */
 	"LOCKED",   /* SW_LOCKED */
+	"Seed",   /* SW_SEED */
+	"Random",   /* SW_RANDOM */
+	"A new net each time.|A: type a seed",   /* SW_SEED_RANDOM_NOTE */
+	"Same seed, setup, ROMs and|version: the same net",   /* SW_SEED_NOTE */
+	"Opens nothing. No record",   /* SW_SEED_QUIET */
+	"Up or Down turns the digit.|Left or Right moves. A: done",   /* SW_SEED_EDIT_NOTE */
+	"B: as it was",   /* SW_SEED_UNDO */
 };
 const char *setup_word(SetupWord w) {
 	_Static_assert(sizeof words / sizeof *words == SW_COUNT, "a word for each SetupWord");
 	return (unsigned)w < SW_COUNT ? words[w] : "";
+}
+
+const char *setup_seed_code(char *buf, size_t n, uint32_t seed) {
+	snprintf(buf, n, "%08X", (unsigned)seed);
+	return buf;
 }
 
 /* (its costs said: BN6's own weakness, which a playtester was told wrong;

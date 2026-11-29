@@ -23,8 +23,11 @@
  * NEXT at the foot of each but the last, whose foot is JACK IN! */
 enum { TAB_RUN, TAB_HELP, TAB_EXTRAS, TABS };
 /* (FORM where the forms are offered, --dev forms until the Souls land;
- * the row after it brings a Cross in CROSS, a Soul in a Soul form) */
-enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_THREAT, RUN_ROWS };
+ * the row after it brings a Cross in CROSS, a Soul in a Soul form; SEED
+ * last, a seed of the player's own: issue #915) */
+enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_THREAT, ROW_SEED, RUN_ROWS };
+#define SEED_DIGITS 8   /* a seed as eight hex digits: run.seed's 32 bits, each seed one way */
+#define SEED_CELL 8     /* ... each in a cell, as BN6 sets a chip's description */
 #define ROWS_MAX 8   /* a page's rows at most */
 
 /* where it draws, from the picture's corner: the tabs under the band, the
@@ -57,6 +60,8 @@ typedef struct {
 	int net, folder, cross, threat, helpers;   /* run_setup's */
 	int form, soul;                            /* run_setup_form's */
 	int extras_off;                            /* run_setup_extras' */
+	bool seeded;                               /* SEED: a typed seed (else Random, as runs were) */
+	uint32_t seed;                             /* ... the seed typed, or the last one */
 } SetupChoice;
 
 static struct {
@@ -67,11 +72,15 @@ static struct {
 	int t;           /* frames since the page came: its fade */
 	SetupChoice c;
 	int look;        /* the folder the FOLDER row shows: the run's, or a locked one looked at (the shelf, issue #864) */
+	bool edit;       /* the SEED row's digits typed, the d-pad's */
+	int digit;       /* ... the digit under the cursor, 0 the first */
+	bool was_seeded; /* ... and the row before A, which B puts back */
+	uint32_t was_seed;
 } S;
 
 /* the rows the last summary's unlocks are on (profile.setup_new) */
 static int row_new(int row) {
-	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, SETUP_NEW_THREAT };
+	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, SETUP_NEW_THREAT, 0 };
 	return row >= 0 && row < RUN_ROWS ? profile.setup_new & bits[row] : 0;
 }
 
@@ -123,6 +132,11 @@ static bool soul_offered(int form, int p) { return meta_soul_open(form, p) && fo
 
 bool title_setup_shown(void) { return S.shown; }
 
+bool title_setup_seed(uint32_t *seed) {
+	if (S.c.seeded && seed) *seed = S.c.seed;
+	return S.c.seeded;
+}
+
 /* the choice is the next setup's to start from (the profile's, saved by
  * the caller) */
 static void remember(void) {
@@ -134,6 +148,7 @@ static void remember(void) {
 	profile.last_threat = (uint8_t)S.c.threat;
 	profile.last_helpers = (uint8_t)S.c.helpers;
 	profile.last_extras_off = (uint16_t)S.c.extras_off;
+	if (S.c.seeded) profile.last_seed = S.c.seed;
 }
 
 /* (remembered here too: a first run jacks in with no setup, and its short
@@ -161,6 +176,11 @@ void title_setup_open(void) {
 	S.c.helpers = profile.last_helpers & ((1 << meta_helpers_shown()) - 1);
 	S.c.extras_off = profile.last_extras_off & ((1 << EXTRAS) - 1);
 	S.look = S.c.folder;
+	/* (Random each time, the last seed typed a press of the arrows away: a
+	 * seeded run opens nothing, so it is never the one a setup starts on) */
+	S.c.seeded = false;
+	S.c.seed = profile.last_seed;
+	S.edit = false;
 	/* (each page's cursor on its foot, so that A goes page by page to
 	 * JACK IN!; but on the row of what the last run opened, as a new
 	 * unlock is spent here: a playtester's A went through a setup that
@@ -185,6 +205,7 @@ void title_setup_open(void) {
 static int value_of(int row) {
 	if (row == ROW_FORM) return S.c.form;
 	if (row == ROW_CROSS) return soul_form() ? S.c.soul : S.c.cross;
+	if (row == ROW_SEED) return S.c.seeded;
 	return row == ROW_NET ? S.c.net : row == ROW_FOLDER ? S.look : S.c.threat;
 }
 
@@ -221,7 +242,8 @@ static void turn(int row, int d) {
 			if (!c || meta_cross_open(c)) { S.c.cross = c; break; }
 		}
 	if (row == ROW_THREAT) S.c.threat = (S.c.threat + d + meta_threat_open() + 1) % (meta_threat_open() + 1);
-	if (value_of(row) != was) audio_sfx(SFX_CURSOR);
+	if (row == ROW_SEED) S.c.seeded = !S.c.seeded;   /* (Random, or the seed last typed) */
+	if (value_of(row) != was || row == ROW_SEED) audio_sfx(SFX_CURSOR);
 }
 
 /* jacking in with these: they are the next setup's to start from */
@@ -246,15 +268,51 @@ static void turn_page(int d, int sfx) {
 static void row_turn(int row, int d, bool a) {
 	/* (A on a locked folder: refused, with BN6's refusal) */
 	if (S.tab == TAB_RUN && row == ROW_FOLDER && a && !meta_folder_open(S.look)) { audio_sfx(SFX_ERROR); return; }
+	/* (A on SEED: its digits typed, from the seed it shows or the last one) */
+	if (S.tab == TAB_RUN && row == ROW_SEED && a) {
+		S.was_seeded = S.c.seeded;
+		S.was_seed = S.c.seed;
+		S.c.seeded = S.edit = true;
+		S.digit = 0;
+		audio_sfx(SFX_SELECT);
+		return;
+	}
 	if (S.tab == TAB_RUN) { turn(row, d); return; }
 	if (S.tab == TAB_HELP) S.c.helpers ^= 1 << row;
 	else S.c.extras_off ^= 1 << row;
 	audio_sfx(a ? SFX_SELECT : SFX_CURSOR);
 }
 
+/* a frame of the SEED row's typing: Up and Down turn the digit under the
+ * cursor through 0-F, Left and Right move it, A keeps the seed, B puts
+ * the row back as it was */
+static void seed_edit(void) {
+	int shift = 4 * (SEED_DIGITS - 1 - S.digit), d = btn_repeat(BTN_UP) ? 1 : btn_repeat(BTN_DOWN) ? -1 : 0;
+	if (d) {
+		uint32_t v = (S.c.seed >> shift & 15u) + 16u + (uint32_t)d;
+		S.c.seed = (S.c.seed & ~(15u << shift)) | (v & 15u) << shift;
+		audio_sfx(SFX_CURSOR);
+	}
+	int m = btn_repeat(BTN_RIGHT) ? 1 : btn_repeat(BTN_LEFT) ? -1 : 0;
+	if (m && S.digit + m >= 0 && S.digit + m < SEED_DIGITS) {
+		S.digit += m;
+		audio_sfx(SFX_CURSOR);
+	}
+	if (btn_pressed(BTN_A)) {
+		S.edit = false;
+		audio_sfx(SFX_SELECT);
+	} else if (btn_pressed(BTN_B)) {
+		S.edit = false;
+		S.c.seeded = S.was_seeded;
+		S.c.seed = S.was_seed;
+		audio_sfx(SFX_CANCEL);
+	}
+}
+
 bool title_setup_update(void) {
 	++S.t;
-	if (btn_pressed(BTN_START)) return go();
+	if (btn_pressed(BTN_START)) { S.edit = false; return go(); }
+	if (S.edit) { seed_edit(); return false; }
 	if (btn_pressed(BTN_B)) { S.shown = false; audio_sfx(SFX_CANCEL); return false; }
 	if (btn_pressed(BTN_L) || btn_pressed(BTN_R)) { turn_page(btn_pressed(BTN_L) ? -1 : 1, SFX_CURSOR); return false; }
 	int n = rows_count(S.tab), *at = &S.at[S.tab];
@@ -333,6 +391,16 @@ static const char *run_note(int row, char *buf, size_t n, char shut[][SHUT_MAX],
 	}
 	case ROW_FORM: return form_note(shut, nshut);
 	case ROW_CROSS: return soul_form() ? soul_note() : cross_note(buf, n, shut, nshut);
+	case ROW_SEED:
+		/* (what a race needs alike, and that the run counts for nothing:
+		 * docs/game/meta/seeded-runs.md) */
+		if (S.edit) {
+			snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_SEED_UNDO));
+			return setup_word(SW_SEED_EDIT_NOTE);
+		}
+		if (!S.c.seeded) return setup_word(SW_SEED_RANDOM_NOTE);
+		snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_SEED_QUIET));
+		return setup_word(SW_SEED_NOTE);
 	default:
 		if (S.c.threat) return meta_threat_rule(S.c.threat);
 		return setup_word(meta_threat_open() ? SW_THREAT0_NOTE : SW_THREAT0_WIN_NOTE);
@@ -418,28 +486,46 @@ static SetupWord run_row_word(int row) {
 	case ROW_FOLDER: return SW_FOLDER;
 	case ROW_FORM: return SW_FORM;
 	case ROW_CROSS: return soul_form() ? SW_SOUL : SW_CROSS;
+	case ROW_SEED: return SW_SEED;
 	default: return SW_THREAT;
+	}
+}
+
+/* the SEED row's value while typed: its eight digits in cells, the one
+ * under the cursor orange over an orange bar (the information box says
+ * which keys turn it) */
+static void seed_edit_draw(int x0, int y) {
+	char code[SEED_DIGITS + 1];
+	setup_seed_code(code, sizeof code, S.c.seed);
+	int r = x0 + VALUE_R, l = r - SEED_DIGITS * SEED_CELL + 2;
+	for (int i = 0; i < SEED_DIGITS; ++i) {
+		char one[2] = { code[i], 0 };
+		int x = l + i * SEED_CELL;
+		look_text(x, y, one, i == S.digit ? PET_ORANGE : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		if (i == S.digit) fill_rect(x - 1, y + 11, SEED_CELL - 1, 1, PET_ORANGE);
 	}
 }
 
 /* a RUN row: its name and value */
 static void run_row_draw(int x0, int y, int row) {
 	if (row < 0 || row >= RUN_ROWS) return;
-	char v[16], count[16];
+	char v[16], count[16], code[SEED_DIGITS + 1];
 	snprintf(v, sizeof v, "%d", S.c.threat);
+	setup_seed_code(code, sizeof code, S.c.seed);
 	int forms = 0, souls = 0;
 	for (int f = RUN_FORM_CROSS; f < RUN_FORMS; ++f) forms += form_offered(f);
 	for (int p = 1; soul_form() && p <= FORM_POWERS; ++p) souls += soul_offered(S.c.form, p);
 	const char *start = soul_form() ? (S.c.soul ? forms_power_name(S.c.form, S.c.soul) : setup_word(SW_NONE))
 		: S.c.cross ? powers_cross_name(S.c.cross) : setup_word(SW_NONE);
 	const char *values[RUN_ROWS] = { setup_word(S.c.net == RUN_ENDLESS ? SW_ENDLESS : SW_SHORT), meta_folder(S.look)->name,
-		meta_form_name(S.c.form), start, v };
+		meta_form_name(S.c.form), start, v, S.c.seeded ? code : setup_word(SW_RANDOM) };
 	/* (the shelf turns through every folder, the open ones counted beside its name) */
-	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, meta_threat_open() > 0 };
+	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, meta_threat_open() > 0, true };
 	if (row == ROW_FOLDER) setup_folder_count(count, sizeof count, meta_folders_open(), meta_folders());
 	/* (NEW, a folder opened, gives way to a locked one's tag while the row shows one) */
 	bool fresh = row_new(row) && (row != ROW_FOLDER || meta_folder_open(S.look));
 	label_draw(x0, y, setup_word(run_row_word(row)), fresh, row == ROW_FOLDER ? count : NULL);
+	if (row == ROW_SEED && S.edit) { seed_edit_draw(x0, y); return; }
 	value_draw(x0, y, values[row], turns[row], row == ROW_FOLDER && !meta_folder_open(S.look) ? setup_word(SW_LOCKED) : NULL);
 }
 
@@ -476,7 +562,7 @@ static void page_draw(int x0, int y0) {
 
 void title_setup_describe(FILE *f) {
 	if (!S.shown) return;
-	static const char *const tabs[TABS] = { "run", "help", "extras" }, *const rows[RUN_ROWS] = { "net", "folder", "form", "cross", "threat" };
+	static const char *const tabs[TABS] = { "run", "help", "extras" }, *const rows[RUN_ROWS] = { "net", "folder", "form", "cross", "threat", "seed" };
 	static const char *const states[] = { "locked", "heard", "open" };
 	int row = row_at(), folders = meta_folders_open();
 	fprintf(f, "tab %s\n", tabs[S.tab]);
@@ -484,6 +570,10 @@ void title_setup_describe(FILE *f) {
 	else if (S.tab == TAB_RUN) fprintf(f, "row %s\n", rows[row]);
 	else fprintf(f, "row %d\n", row);
 	meta_setup_describe(f, S.c.net, S.c.folder, S.c.cross, S.c.threat, S.c.helpers, S.c.extras_off);
+	/* (the SEED row: Random or the seed typed, and while typed the digit under the cursor) */
+	char code[SEED_DIGITS + 1];
+	fprintf(f, "seed %s\n", S.c.seeded ? setup_seed_code(code, sizeof code, S.c.seed) : "random");
+	if (S.edit) fprintf(f, "seedtyping %d\n", S.digit);
 	if (run_debug_forms) fprintf(f, "form %s\nstartsoul %s\n", meta_form_name(S.c.form), S.c.soul ? forms_power_name(S.c.form, S.c.soul) : "none");
 	/* (the shelf: the folder the row shows and its state, each folder's, issue #864) */
 	fprintf(f, "folderlook %s\nfolderstate %s\nshelf", meta_folder(S.look)->name, states[meta_folder_state(S.look)]);
