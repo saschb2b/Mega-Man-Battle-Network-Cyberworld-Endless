@@ -29,6 +29,8 @@ uint32_t battler_record(int k, int round);
 /* ... that round's pair as BN6 names them, in capitals, "METTAUR AND
  * GUNNER" (a Mr.Prog says it); false where the record is not as BN6's */
 bool battler_pair(int k, int round, char *out, size_t n);
+/* ... and as the ROM spells them, "Mettaur and Gunner" (a Navi says it) */
+bool battler_names(int k, int round, char *out, size_t n);
 
 /* His own Mr.Prog's sprite (sprite list 6), as BN6 dresses each Battler */
 int battler_sprite(int k);

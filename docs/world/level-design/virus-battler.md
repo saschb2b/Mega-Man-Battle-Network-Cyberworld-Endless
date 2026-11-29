@@ -87,4 +87,43 @@ loses more than it wins; a card grown over runs (variety, never power)
 turns it into a long series' pot. One series a visit keeps a strong card
 from farming him.
 
+**Practice at home** (issue #921, the owner's call of 29 November 2026:
+another NPC in Lan's HP for training, with a screen of his own). A player asked on Discord to try a
+team before zenny rides on it. Once the profile holds the BtlrCard, a
+HeelNavi stands in Lan's HP by the Net Square's gate (`src/map/lanhp.c`,
+his course `src/director/spar.c`, his lines `spar_words.c`): BN6's own
+BtlrCard seller is a HeelNavi on Class 1-2's blackboard
+([Sources](../../research/sources.md)), so he says he used to sell those
+and spars now. Talked to, he opens a screen of ours over the held game
+(the owner's call: no chat options, a proper screen; BN6 has none for
+it): VIRUS BATTLER on its band, one window with the series shown named on
+its band (Red Battler, 3 rounds, to Gold's 10) between the Library's page
+arrows, which L and R or Left and Right turn, a round a row with its
+pair as the ROM names it and its mark this visit (WON, LOST, DRAW), and
+under it his NAVIGATOR box, labelled HEELNAVI, his face and his word
+(`spar_draw.c`, [The PET's screens](../../engine/ui.md), Ours). A fights
+the round under the cursor, BN6's own record in battle mode 6 as the
+Battler's are, from any round of any series; B leaves. The round over,
+the screen is back with its mark and his word, the cursor on the next
+round after a win. As on the reward pick's screen, A fights only once
+the screen has been up a second and A let go (a mash through his words
+ran on into a round unseen), the cursor faded till then. There is no
+stake, no pot and no prize, and nothing of a round stays: each is fought
+inside a snapshot of the game, as the Battle Lab's test battles are
+([The Battle Lab](../../game/battle-lab.md), `lab_battle_record`), the
+profile's card put in the game for its VIRUS LIST and everything put back
+as the round ends. His first words are said once a profile
+(`HEARD_SPAR`); a later talk is a box and the screen.
+
+Through the game-design skill: the dialectic is the Battler's own,
+prepare or press on, and this is the prepare side, a team learned
+against a pair before a stake is paid. It feeds the run's loop through
+the player's skill alone, and the meta loop's variety (the card's
+viruses tried against every pair). The pattern is a training room at
+home (Hades' Skelly, the Battle Lab). The smell it brushes is a
+dominant strategy: every series's pairs are fixed records, so a player
+can rehearse a Battler before meeting him. That is knowledge, which the
+Battler already shows before each choice (his telegraph); the stake still
+rides on a fight the viruses play on their own.
+
 Not built: BN6's BugFrags as a repeat prize (the zenny alone is staked).

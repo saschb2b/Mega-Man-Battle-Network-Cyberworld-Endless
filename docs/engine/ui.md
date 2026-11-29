@@ -146,6 +146,14 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   the class is whole, a row as BN6's (number, icon, name, the rarity's
   stars; `??` for a number never filled), the entry's whole count at the
   band's right end. The one screen of ours that stands where BN6 has one.
+- The sparring HeelNavi's screen in Lan's HP ([The Virus
+  Battler](../world/level-design/virus-battler.md), Practice at home): the
+  Jukebox's list, one window whose band names the series shown between
+  the Library's page arrows, a round a row (its number, its pair, its
+  mark this visit in small capitals, WON gold and LOST or DRAW dim), and
+  under it BN6's NAVIGATOR box with the HeelNavi's face and words,
+  labelled HEELNAVI; the cursor held still and faded until A would fight,
+  as the reward pick's.
 - The run's reward picks ([the reward pick's screen](../game/reward-pick.md))
   are the Library's layout, BN6 having no screen for a pick of one among
   several: the row under the cursor on the Library's card at the left
