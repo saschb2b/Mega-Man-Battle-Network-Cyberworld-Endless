@@ -68,6 +68,40 @@ BN6's 29 families fight where BN6 sets them. The areas a run walks, with the fam
 
 Sixteen of the 29 are the surface's, six the Undernet's and seven the Graveyard's and deeper. Most rows hold two to five chips in ten.
 
+Each of the 29, with the first act of a first cycle that can hold it: its place in BN6 reached, and its V1 inside the act's HP and under its cap on a hit.
+
+| Family | Element | Its game sets it on | Joins from | Chips in ten, V1 to top |
+| --- | --- | --- | --- | --- |
+| Mettaur | None | The surface | Act 1 | 4 to 3 |
+| Piranha | Aqua | The surface | Act 1 | 3 |
+| HeadyA | None | The Graveyard and deeper | Act 5 | 3 |
+| Swordy | None; Fire and Aqua in its later versions | The surface | Act 1 | 3 to 2 |
+| KillrEye | Elec | The Undernet | Act 3 | 4 to 2 |
+| Quaker | None | The surface | Act 1 | 3 |
+| Catack | None | The surface | Act 2 | 2 |
+| Champy | Fire | The surface | Act 2 | 5 to 3 |
+| WindBox | None | A place the acts do not reach | Never joins | 3 |
+| Trumpy | None | The surface | Act 3 | 5 to 4 |
+| OldStov | Fire | The surface | Act 1 | 4 to 3 |
+| HntdCndl | Fire | The Undernet | Act 3 | 3 to 4 |
+| Kettle | None | The Graveyard and deeper | Act 5 | 0 to 2 |
+| Puffy | Aqua | The surface | Act 2 | 2 |
+| StarFish | Aqua | The surface | Act 1 | 3 to 2 |
+| ErthDrgn | Fire; Elec and Aqua in its later versions | The Graveyard and deeper | Act 5 | 2 |
+| ScarCrow | Elec | The surface | Act 2 | 3 to 2 |
+| PulsBulb | Elec | The Undernet | Act 3 | 3 |
+| BigHat | None | The Undernet | Act 3 | 3 to 2 |
+| BombCorn | Wood | The surface | Act 1 | 5 to 3 |
+| Shrubby | Wood | The Graveyard and deeper | Act 5 | 5 to 2 |
+| HonyBmbr | Wood | The surface | Act 1 | 4 to 3 |
+| Gunner | None | The surface | Act 1 | 3 to 2 |
+| FgtrPlne | None | The surface | Act 1 | 2 |
+| DarkMech | None | The Undernet | Act 3 | 2 |
+| SnakeArm | None | The Undernet | Act 3 | 2 |
+| Armadill | None | The surface | Act 1 | 3 |
+| Cragger | None | The Graveyard and deeper | Act 5 | 2 |
+| Nghtmare | None | The Graveyard and deeper, on special panels alone | Never joins | 3 |
+
 ## Battle Network 5
 
 All 25 of Team Colonel's families that were moved. On a layer one of BN5's areas dresses, the random battles are BN5's own records; elsewhere a family comes as an act's signature or its partner.

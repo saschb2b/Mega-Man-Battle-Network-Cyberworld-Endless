@@ -7,10 +7,13 @@ page: Guardians
 Viruses | ウイルス
   Viruses, Encounter_groups, Virus_Battler
 Guardians, Battle Network 6 | ガーディアン（エグゼ6）
-  Guardians, Rival
+  Guardians, BlastMan, DiveMan, SpoutMan, HeatMan, CircusMan, SlashMan, EraseMan, TenguMan, JudgeMan
+  ElecMan, DustMan, ElementMan, ChargeMan, TomahawkMan, GroundMan, Colonel, ProtoMan, Rival
 Guardians, Battle Network 5 | ガーディアン（エグゼ5）
-  Team_ProtoMan, Liberation_Missions
+  KnightMan, NumberMan, ToadMan, ShadowMan, TomahawkMan_(BN5), Colonel_(BN5), LarkMan, GridMan, Liberation_Missions
+Team ProtoMan | チーム オブ ブルース
+  Team_ProtoMan, MagnetMan, SearchMan_(BN5), Meddy, GyroMan, NapalmMan, DarkProto
 Guardians, Battle Network 4 | ガーディアン（エグゼ4）
-  Tournament
+  GutsMan, AquaMan, FireMan, Roll, WoodMan, ThunderMan, WindMan, SearchMan_(BN4), JunkMan, Tournament
 Super bosses | 隠しボス
-  Super_bosses
+  Super_bosses, Bass, Gregar

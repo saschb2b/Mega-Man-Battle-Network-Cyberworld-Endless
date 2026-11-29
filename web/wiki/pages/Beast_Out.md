@@ -29,6 +29,8 @@ The short net never reaches the Cybeast, so a short run has Beast Out only throu
 
 ## The helper
 
+![MegaMan beasted out in a run's first battle](shots/beast-out.png)
+
 Once the endless net's own [[Nest]] has fallen in any run, the setup's HELP page shows a fifth helper under the other four: BeastOut, "BeastOut from the first battle". Until then the line is hidden. It is off unless switched on, chosen for each run, and works in either net.
 
 With it, Beast Out stands on the Custom screen from the run's first battle. The first time a profile brings it, Dad calls as the run begins. The Cybeast's fall then unlocks nothing more.
@@ -49,3 +51,4 @@ A run with the helper counts for everything, as every helped run does; its summa
 ## Gallery
 
 ![The Cybeast arrives in its den](clips/cybeast-arrival.gif)
+![The Custom screen's Beast emblem, there from the first battle](shots/beast-out-custom.png)

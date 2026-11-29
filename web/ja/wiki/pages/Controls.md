@@ -121,7 +121,9 @@ PS5のDualSenseでは、引くと何かが起きる場面でアダプティブ�
 ## ギャラリー
 
 ![操作設定の画面](shots/controls.png)
+![KEYBOARDのタブ](shots/controls-keyboard.png)
 ![タッチ操作](shots/touch.png)
+![タッチ操作のMENU：大きさ、濃さ、Options、EDIT LAYOUT](shots/touch-menu.png)
 ![OptionsのTouch controlsの行](shots/options-touch.png)
 ![OptionsのVibrationの行](shots/options-vibration.png)
 ![OptionsのTrigger effectsの行](shots/options-triggers.png)

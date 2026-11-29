@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: project/wiki.md (A guardian's page: the 42 pages of the guardians and super bosses, their names, infobox, sections and where their numbers come from).
+* **Update**: project/wiki.md (the manual of style says how a picture an article lacks is made: a named entry in `build.py`'s `WIKI_SHOTS`; sixteen made and placed, with five that were there unused, and SAVES' pictures made again on a route that reaches its FILE page, in 18 articles and their Japanese ones).
 * **Update**: project/wiki.md (the switch-over done: Wiki in every page's bar, planned.txt empty and the articles in the sitemap, the FAQPage data on the wiki's Frequently asked questions, the FAQ's old addresses kept as forwarding pages with their map of 25 anchors; a section link under no words reads as the section's heading), code/site-and-media.md (the FAQ's part of the site's row becomes the wiki's and the forwarding pages'), project/discord.md (the invite's place in the wiki's Community article), project/index.md (the wiki's line).
 * **Creation**: project/wiki.md (the site's wiki: MediaWiki's structure as wiki.gg's roguelike wikis apply it, the sources' format, the manual of style, how to add an article, what is checked, the switch-over from the FAQ), project/index.md (its line), code/site-and-media.md (`web/wiki/`'s row), code/tools.md (`tools/site_wiki.py` and `tools/site_markdown.py`), code/tests.md (`tests/test_wiki.py` and its small wiki).
 

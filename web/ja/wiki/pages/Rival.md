@@ -89,6 +89,7 @@ infobox:
 ## ギャラリー
 
 ![ネットバトルの始まり：幕3ではブルースのHPは500](shots/showdown-netbattle.png)
+![タイム勝負：カスタムゲージの下にブルースのタイム、時計は進む](shots/race-start.png)
 
 ## 関連項目
 

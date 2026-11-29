@@ -83,4 +83,6 @@ SELECTで、これまで歩いたレイヤーのマップが開きます：歩�
 ![L：今いる場所と、レイヤーのミステリーデータのカウンター](shots/counters-l.png)
 ![マップ。ロックマンが傷ついているあいだ、道は回復へ](shots/map-heal-way.png)
 ![ロックマンがレイヤーにあるものを感じ取る](shots/sense.png)
+![レイヤーのチップトレーダー。トレードのあと](shots/trader-after-trade.png)
+![サーバーが、持っている3枚のチップを告げる](shots/server-offer.png)
 ![スカイエリアのレイヤー](clips/sky.gif)

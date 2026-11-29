@@ -67,6 +67,7 @@ A chip's row shows its icon, name and code, and NEW where the Library lacks it; 
 A does nothing until the screen has been up a second and a half, so that a press meant for the talk before it takes nothing unseen: the cursor is held still and faded until A counts, then bobs.
 
 ![The gift on the first layer](shots/pick-gift.png)
+![A won Server's SERVER DATA](shots/server-data.png)
 
 ## History
 

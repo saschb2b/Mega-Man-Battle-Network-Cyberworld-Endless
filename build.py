@@ -1856,8 +1856,8 @@ SCREENSHOTS = [
     # device's, seed 3's layer 8 on a veteran profile, the two side by side;
     # USE THE FILE'S, the result offering CONTINUE and UNDO IMPORT;
     # screenshots() makes both devices' saves, saves_devices)
-    ('saves', ['--scene', 'saves', '--size', '240x160', '--input', '60:,6:RIGHT,20:,6:A,80:,6:A,80:'],
-     [(50, 'saves-home'), (150, 'saves-compare'), (270, 'saves-result')], {}),
+    ('saves', ['--scene', 'saves', '--size', '240x160', '--input', '60:,6:L,40:,6:DOWN,20:,6:A,80:,6:A,80:'],
+     [(100, 'saves-home'), (200, 'saves-compare'), (320, 'saves-result')], {}),
     # (BN5's ACDC Area on a New 3DS's two screens, issue #9: seed 4's first
     # layer walked by the weak autopilot, the layer's map on the bottom one)
     ('3ds-bn5', ['--scene', 'emu', '--net-biome', 'x0', '--seed', '4', '--dev', 'quiet'],
@@ -2308,10 +2308,10 @@ def saves_devices(tmp):
     paged = '100:,' + '4:A,6:,' * 40 + '100:'
     devices = (('other', ['--scene', 'emu', '--run-depth', '8', '--seed', '3', '--dev', 'veteran,quiet']),
                ('here', ['--scene', 'emu', '--run-depth', '2', '--seed', '7', '--dev', 'quiet']),
-               ('other', ['--scene', 'saves', '--size', '240x160', '--input', '60:,6:A,60:']))
+               ('other', ['--scene', 'saves', '--size', '240x160', '--input', '60:,6:L,40:,6:A,60:']))
     for dev, args in devices:
         os.makedirs(os.path.join(work, dev, 'home'), exist_ok=True)
-        run = ['--input', paged, '--frames', '700'] if args[1] == 'emu' else ['--frames', '140']
+        run = ['--input', paged, '--frames', '700'] if args[1] == 'emu' else ['--frames', '190']
         code = docker('build/host/cyberworld', '--headless', '--rom-dir', '/rom', '--data-dir', f'/src/.build/saves-devices/{dev}/data',
                       *args, *run, mounts=docs_rom_mounts(), env=[('HOME', f'/src/.build/saves-devices/{dev}/home')])
         if code:
@@ -2377,6 +2377,9 @@ def screenshots(only=None):
             continue
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(os.path.join(tmp, 'data'))
+        if name in SCREENSHOT_FILES:   # (a file the run drops on the window)
+            with open(os.path.join(tmp, SCREENSHOT_FILES[name][0]), 'wb') as f:
+                f.write(SCREENSHOT_FILES[name][1])
         shots = ','.join(f'{f}:/src/.build/screenshots/{n}.bmp' for f, n in frames)
         dual, alone = whole == ['3ds'], whole == ['second']
         # (the whole screen, the touch controls on it, where the canvas has the game alone)
@@ -2636,7 +2639,7 @@ SCREENSHOTS += [
     # (A prize before the chatter: the Server's pick taken, its prize's box.
     # Mr.Prog's gift, taken unseen: the gift's screen as A is pressed through
     # his lines, its cursor still and faded)
-    ('server-prize', SERVER_8 + ['--input', N22_SERVER], [(3160, 'server-prize')], {}),
+    ('server-prize', SERVER_8 + ['--input', N22_SERVER], [(3050, 'server-data'), (3160, 'server-prize')], {}),
     ('gift-cursor', N22_L1 + ['--talk', 'gift:450', '--input', N22_IN + '80:,' + '6:A,34:,' * 12], [(780, 'gift-cursor')], {}),
     # (RESULT's virus count, and RECORDS' closest goal as a sentence)
     ('result-count', ['--scene', 'summary', '--run-depth', '5', '--seed', '3', '--input', '320:,4:A,36:'],
@@ -3129,6 +3132,41 @@ N241_SHOTS += [
             N241_ARENA + 'press DOWN; ' + N241_UNITED % '143 *' + 'wait 8; shot; wait 12; hold B 90; wait 42; shot; wait 20'),
 ]
 SCREENSHOTS += N241_SHOTS
+
+
+# The wiki's pictures (web/wiki/, docs/project/wiki.md): what its articles lacked when it went live. (The areas with
+# no picture of their own, a first layer walked by the autopilot on seed 3: RoboDog Comp, Aquarium HP, Lab Comps,
+# ACDC HP, Green HP, Sky HP; the Secret Area's layer behind the sealed gate (side=2, the title's S held). The JACK-IN
+# SETUP's Cross row on a veteran's profile, HeatCross chosen, and its Threat row at 1, opened by a won short net's
+# summary. A Beast Out in a run's first battle (powers): the Custom screen's emblem under the cursor, then the
+# fight. The controls screen's KEYBOARD tab; the touch controls' MENU on a phone held sideways, the whole screen
+# halved. A file that is no ROM dropped on the ROMs screen (SCREENSHOT_FILES writes it: zeroes and four letters).
+# The Glitch copy deleted and its pick of three Navi chips, as SCREENSHOT_PREP's settled-glitch plays it. A won
+# Server's SERVER DATA pick comes with 'server-prize' above, SAVES' comparison with 'saves'.)
+def wiki_area(name, biome, frame):
+    return (name, ['--scene', 'emu', '--run-depth', '1', '--seed', '3', '--net-biome', str(biome), '--dev', 'quiet'], [(frame, name)], N22_WEAK)
+
+
+WIKI_GLITCH = ('150:,' + '4:A,6:,' * 30 + '380:,' + '6:LEFT,6:,6:A,26:,' * 10 + '210:,6:START,16:,6:A,186:,' + N221_WIN + '6:A,66:,' +
+               '4:SELECT,4:SELECT+R,6:,6:A,126:,' * 5 + '60:,' + '6:A,46:,' * 4 + '400:')
+SCREENSHOT_FILES = {'launcher-refused': ('wrong.gba', bytes(0xAC) + b'ZZZZ' + bytes(0x1000))}
+WIKI_SHOTS = [
+    wiki_area('robodog', 8, 400), wiki_area('aquarium-hp', 9, 600), wiki_area('lab-comps', 10, 800),
+    wiki_area('acdc-hp', 16, 600), wiki_area('green-hp', 17, 700), wiki_area('sky-hp', 18, 700),
+    ('secret-area', ['--scene', 'emu', '--run-depth', '9', '--seed', '3', '--marks', '08', '--dev', 'quiet,side=2'], [(500, 'secret-area')], N22_WEAK),
+    n24_run(['setup-cross'], '--scene setup --dev veteran --marks 1FF', 'wait 60; press DOWN; wait 10; press RIGHT; wait 60; shot'),
+    n24_run(['setup-threat'], '--scene summary --setup short --run-depth 10', 'wait 100; press A; wait 40; press A; wait 80; press START; wait 60; '
+            'press A; wait 160; ' + 'press DOWN; wait 10; ' * 3 + 'press RIGHT; wait 60; shot'),
+    n24_run(['beast-out-custom', 'beast-out'], '--scene emu --seed 1 --dev quiet,powers,god', N24_LAYER + 'battle; wait 240; ' + 'press RIGHT; wait 8; ' * 5 +
+            'press DOWN; wait 30; shot; press A; wait 60; press UP; wait 14; press A; wait 330; shot'),
+    n24_run(['controls-keyboard'], '--scene title --pad xbox', 'wait 60; press SELECT; wait 40; press L; wait 20; press A; wait 40; press R; wait 40; shot'),
+    ('touch-menu', ['--scene', 'emu', '--run-depth', '4', '--seed', '3', '--net-biome', '1', '--dev', 'quiet', '--touch', '--size', '2400x1080',
+                    '--dpi', '420', '--input', '60:,' + '4:A,6:,' * 20 + '40:', '--taps', '330:2034,284'], [(400, 'touch-menu')], {}, 2),
+    n24_run(['launcher-refused'], '--scene launcher --size 1280x720', 'wait 30; drop /src/.build/screenshots/wrong.gba; wait 40; shot') + (2,),
+    ('glitch-pick', ['--scene', 'emu', '--seed', '3', '--run-depth', '4', '--dev', 'glitch,quiet,side=4', '--talk', 'copy:800', '--input', WIKI_GLITCH],
+     [(3200, 'glitch-pick')], {}),
+]
+SCREENSHOTS += WIKI_SHOTS
 WHOLE_ROMS_A += ('3ds-both-roms',)
 # (the shared dive's pictures, docs/screenshots/dive-*.png and docs/clips/dive-crew.gif, are no entries here: two or
 # three games on a local server at the clock's pace, tests/scenarios/online_week.py's and online_crew_view.py's

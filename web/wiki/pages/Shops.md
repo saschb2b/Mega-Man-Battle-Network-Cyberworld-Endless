@@ -42,6 +42,8 @@ A pink Navi on every act's middle layer, who takes BugFrags: [[NaviCust]] progra
 
 ## Chip Trader
 
+![Three chips in, and the Chip Trader's question](shots/trader-three-in.png)
+
 BN6's Chip Trader, three chips in and one out, on about one layer in four (one in eight on threat 7). It picks a prize's code as BN6's does, three times in four one the Pack holds none of, and its prize is new to the [[Library]] first.
 
 ## BugFrag Trader

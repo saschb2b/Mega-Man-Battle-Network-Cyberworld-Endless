@@ -40,6 +40,8 @@ BN6's chips light a Soul by BN5's kind of their names, BN5's own chips by their 
 
 ### Chaos Unison
 
+![A Chaos Unison in battle](shots/bn5-chaos.png)
+
 A DarkChip of the Soul's kind, given up in a chip's place, unites as BN5's Chaos Unison: one turn, its charged shot the DarkChip's attack, once a battle besides the Soul's own unison. A DarkChip comes into the hand only while MegaMan worries, and UNITE stands only while he does not, so it asks for a DarkChip offered when hurt and kept to a calmer turn. It costs no max HP: BN5 counts the DarkChip as not used ([[HP#What_DarkChips_cost]]).
 
 ## The Souls of BN5

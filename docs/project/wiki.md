@@ -3,7 +3,7 @@ type: Process
 title: "The wiki"
 description: "The site's wiki (web/wiki/, built by tools/site_wiki.py): MediaWiki's structure as the roguelike wikis on wiki.gg apply it and where it was taken from, the sources' format (frontmatter, wiki links, navboxes, categories, the sidebar, planned pages), the manual of style every article is written to, how to add an article, and the switch-over from the FAQ: the forwarding pages that keep its old addresses and their map."
 tags: [project, site, wiki]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T15:35:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T16:45:00Z }
 sources:
   - { id: mos-layout, title: "Wikipedia's Manual of Style, Layout: an article's order", resource: "https://en.wikipedia.org/wiki/Wikipedia:Manual_of_Style/Layout" }
   - { id: infobox, title: "Wikipedia's Help:Infobox", resource: "https://en.wikipedia.org/wiki/Help:Infobox" }
@@ -163,6 +163,10 @@ The sections' sessions and every later edit write to this.
   uses them. Pictures are whole frames from `docs/screenshots/`
   and clips from `docs/clips/` (the site's `shots/`, `clips/`), never a
   sprite, mugshot or logo cropped out.
+  A picture an article lacks is made as the release pictures are: a
+  named entry in `build.py`'s `SCREENSHOTS` (the wiki's own are its
+  `WIKI_SHOTS`), `python3 build.py screenshots NAME`, then its line in
+  the article and in the Japanese one.
 - **Every fact has a source.** It comes from the [player's guide](../GUIDE.md),
   the knowledge base or the code, and the article's `sources:` names the
   docs it rests on. Where the docs are silent, read the code; never guess.
@@ -185,6 +189,36 @@ The sections' sessions and every later edit write to this.
   list page's intro gives its counts, then a table per sub-class.
 - **Links**: a page's first mention of another article links it; a section
   does not link the same page twice. Headings hold no links.
+
+## A guardian's page
+
+Every Navi of the [Guardians](../../web/wiki/pages/Guardians.md) article's
+tables and both super bosses have a page of their own, as the roguelike
+wikis give each boss one. A page says what this game does with the Navi and
+links The Rockman EXE Zone for his own data; it copies none of it.
+
+- **Names**: as the game shows them (`SpoutMan`, `EraseMan`, `LarkMan`); BN6's
+  Navi takes the plain name and another game's of the same name the
+  parentheses (`TomahawkMan_(BN5)`, `Colonel_(BN5)`), and where no BN6 Navi
+  has the name both take them (`SearchMan_(BN5)`, `SearchMan_(BN4)`), each
+  with a hatnote to the other.
+- **Infobox**: kind, game, the ROM needed, his card, his element and
+  weakness (BN6's), the areas, the acts, HP by act under a sub-heading, his
+  Cross or Soul, his Navi chip, since which version.
+- **Sections**: Where he guards (a table of act, band, version and HP),
+  Behavior (only what a run adds: his shape on the net, his words, the
+  net's rumor, the dealer's word), Strategy (MegaMan's battle data,
+  retold from `src/layer/guardian_lines.c`; a line where there is none
+  yet), Rewards (his Guardian Data, and what his record opens), Notes,
+  History, Gallery.
+- **The numbers**: BN6's versions by act follow `src/core/pacing.c`'s bands
+  over the ROM's HP; another game's are the pacing report's
+  ([BN5's Navis](../game/bosses/bn5-navis.md), [BN4's Navis as guardians](../game/bosses/bn4-navis.md)).
+  A change to a band or a pool changes these pages with the `Guardians`
+  tables.
+- **Categories**: `Guardians` and the game's (`BN6_guardians`,
+  `BN5_guardians`, `BN4_guardians`, `Super_bosses`); the `Foes` navbox lists
+  them by game.
 
 ## Adding an article
 

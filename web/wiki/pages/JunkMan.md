@@ -1,0 +1,65 @@
+---
+title: JunkMan
+summary: JunkMan of Battle Network 4 as a guardian in a run: where he stands with that game's ROM beside BN6's, how his version and HP are set by the act, and what his Guardian Data holds.
+categories: Guardians, BN4_guardians
+sources: docs/game/bosses/bn4-navis.md, docs/multirom/bn4-navis.md, docs/game/bosses/sequence.md, docs/game/tournament.md, src/layer/xguardian_bn4.c, src/layer/xguardian.c, src/core/run.c, src/core/pacing.c, src/core/rom.c
+image: shots/bn4-junkman.png
+caption: JunkMan in battle
+infobox:
+  Kind: Guardian
+  Game: Battle Network 4
+  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  Card: The Scrapheap Storm
+  Guards: [[Undernet_(BN4)]]
+  Acts: 5 and 6 (the deep acts' pool)
+  HP as fought:
+  Act 5: 1100 (V2)
+  Act 6: 1500 (V3)
+  Soul: None
+  Navi chip: DustMan's
+  Since: {{v|0.21.0}}
+---
+**JunkMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Undernet_(BN4)]] dresses, fought in BN6's battle engine. His title card reads "The Scrapheap Storm". His Guardian Data gives DustMan's Navi chip, and no Cross or Soul.
+
+## Where he guards
+
+BN4's net records place its Navis, and here he guards the area BN4 sets him in. BN4's Undernet is a deep act, and the deep acts (5 and 6) take their guardian from one pool of every game's Navis that fit the band: where [[Undernet_(BN4)]] dresses the act, he joins that pool with [[SearchMan_(BN4)|SearchMan]]. Without BN4's ROM, or on a New 3DS whose memory leaves it unread, BN6's guardian stands there.
+
+| Act | The act's band | Version | BN4's HP | Fought at |
+| --- | --- | --- | --- | --- |
+| 5 | 1100 to 1500 | V2 | 1100 | 1100 |
+| 6 | 1200 to 2000 | V3 | 1500 | 1500 |
+
+He is taken as every Navi of another game is: the lowest of V1 to V3 whose HP reaches the act's band, V2 at least from act 4 (from act 2 on the fourth [[Threat|threat]] rung), SP on later cycles. HP above the band's top is capped as he appears, so the version brings the attacks and the cap keeps the fight's length. Each notch of the Net's clock adds a tenth ([[Guardians#How_one_is_picked|how one is picked]]).
+
+## Behavior
+
+- **The battle.** He fights in BN6's battle engine: his BN4 battle code moved over and held against BN4's own battle frame by frame. So every Cross, Soul, Beast Out and DarkChip of the run comes into it, under the area's boss theme. His attacks and their damage are BN4's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them; in battle he carries BN4's own name for the version.
+- **On the net.** He stands in his own BN4 overworld sprite and speaks with his own BN4 face, read from the player's BN4 ROM. BN4's sprites hold no log-in animation, so he shows and goes with BN6's beam alone; and BN4 draws its Navis in four diagonals, so he stands in the one nearest MegaMan.
+- **His card and words.** The title card carries BN4's mark for his version (V2, V3, SP). He speaks lines written for this game; a first meeting's is the older Net's Navis' line, BN4 being the same older Net as BN5. The battle keeps BN4's backdrop.
+
+## Strategy
+
+MegaMan has no battle data in words on him yet: on his layer he names him and no more. The yellow panels that light before an attack, the net's own telegraph, are the guide.
+
+He has no weak element; the Net Dealer stocks a hard hitter.
+
+## Rewards
+
+Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
+
+| What | Notes |
+| --- | --- |
+| Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
+| A Navi chip | DustMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
+| A power | None: a Cross from a BN4 Navi would name a power that did not come from him |
+| A full heal | |
+| A draft of three [[NaviCust]] programs | |
+
+## Notes
+
+- He keeps a record across runs, as every guardian does.
+
+## History
+
+- {{v|0.21.0}}: guards his area.

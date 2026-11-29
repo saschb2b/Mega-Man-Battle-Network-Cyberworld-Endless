@@ -78,6 +78,7 @@ Deleting the last form wins a pick of one of its forms' Navi chips, a version ab
 ## Gallery
 
 ![The floor flipped to another area's blocks over the Sky's backdrop](shots/glitch-flip.png)
+![GLITCH DATA: the deleted copy's pick of three Navi chips](shots/glitch-pick.png)
 ![A form deleted, the next arrives on his panel](clips/glitch-copy.gif)
 
 ## See also
