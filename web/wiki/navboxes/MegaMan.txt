@@ -1,0 +1,14 @@
+# MegaMan in a run: what he gains and what he wears (the megaman section's
+# navbox; docs/project/wiki.md, A navbox).
+title: MegaMan
+title.ja: ロックマン
+page: MegaMan
+
+Body | からだ
+  HP
+Loadout | 装備
+  NaviCust, Folder
+Forms | フォーム
+  Crosses, Beast_Out, Souls, Forms
+Look | 見た目
+  Colours
