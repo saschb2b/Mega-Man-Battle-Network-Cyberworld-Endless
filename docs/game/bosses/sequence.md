@@ -3,7 +3,7 @@ type: Feature
 title: "The sequence (src/director/boss.c)"
 description: "The guardian fight's states in `src/director/boss.c` (enter, title card, talk, battle, last word, log-out, Guardian Data, open exit; a tournament's bracket, rounds and prizes between), its event flags, BN6's no-song 0x63 for silence, and MegaMan stepping up beside the guardian (`guardian_stand`)."
 tags: [game, bosses]
-generated: { by: claude-code/claude-haiku-5-5, at: 2026-11-29T14:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T22:25:00Z }
 ---
 
 # The sequence (`src/director/boss.c`)
