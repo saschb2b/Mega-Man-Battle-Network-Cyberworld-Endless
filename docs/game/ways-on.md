@@ -249,7 +249,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation,speed pays |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal, gold | It keeps changing |
 | An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
-| A special route | plus | as an act's area | The route you found |
+| A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
 | A way back | arrowhead | The diamond and "+10%", gold | More data,a shop,a heal |
 

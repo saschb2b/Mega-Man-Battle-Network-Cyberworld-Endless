@@ -413,7 +413,7 @@ static bool build_layer(void) {
 	 * a plain one where no board fits it, its map built again) */
 	/* (a dark layer forced by --dev dark is kept as chosen, for its CONTINUE) */
 	layer_make_dark = lib_layer_dark();
-	if (layer_make_dark) run.dark_taken = 1;
+	run.dark_taken = (uint8_t)(run.dark_taken | (uint8_t)layer_make_dark);
 	layer_generate(run.layer_seed, run.depth, biome, run.side_kind, &kit);
 	layer_make_dark = false;
 	if (emu_debug_on()) fprintf(stderr, "layer depth %d biome %d layout %d stairs %d rise %d\n", run.depth, biome, layer.layout, layer.nstairs, layer.rise);

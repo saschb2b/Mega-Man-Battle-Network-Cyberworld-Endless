@@ -35,7 +35,6 @@ typedef struct {
 
 extern ForkState FK;
 
-bool fork_panel_ready(void);
 /* The page's ways, their places in the offer into `at` (FORK_MOST): how many */
 int fork_panel_rows(int page, int *at);
 

@@ -166,77 +166,84 @@ static void guardian_slot(int x, int y, const ForkWay *w, bool on) {
 	if (on) look_corners(x - 11, y - 11, 22, 22);
 }
 
-static void slot(int x, int y) {
-	SDL_Rect s = look_slot(x, y, SLOT_W, LOOK_NAV_H);
-	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), cx = s.x + s.w / 2, on = -1;
-	for (int i = 0; i < n; ++i) if (at[i] == FK.cursor) on = i;
-	const char *note = FK.o.note[FK.page];
-	/* (its note, a line or two: a way back's price in the price's gold) */
+/* the slot's note, a line or two: a way back's price in the price's gold */
+static void slot_note(SDL_Rect s, const char *note) {
 	int notes = 0;
 	for (const char *l = note; *l; ++notes) {
 		const char *e = strchr(l, '|');
 		char line[24];
 		snprintf(line, sizeof line, "%.*s", e ? (int)(e - l) : (int)strlen(l), l);
 		look_caps(s.x + (s.w - look_caps_width(line)) / 2, s.y + 3 + notes * 7, line, LOOK_GOLD, LOOK_NAVY_LO);
-		if (!e) { ++notes; break; }
+		if (!e) break;
 		l = e + 1;
 	}
-	if (!n) return;
-	int foot = s.y + s.h - 8;
-	if (FK.o.w[at[0]].kind == WAY_BACK) {
-		/* the ways back: a plate each, out from where he stands */
-		int py = s.y + 30, bus = s.y + 39;
-		for (int pass = 0; pass < 2; ++pass)
-			for (int i = 0; i < n; ++i) {
-				if ((i == on) != (pass == 1)) continue;
-				int px = n == 1 ? cx : cx + (i ? 14 : -14);
-				trace(cx, foot - 5, cx, bus, i == on, false);
-				trace(cx, bus, px, bus, i == on, false);
-				trace(px, bus, px, py + 6, i == on, false);
-				plate(px, py, WAY_BACK, i == on, 0);
-			}
-		here(cx, foot);
-		return;
-	}
-	bool alt = n == 2 && FK.o.w[at[1]].alt;
-	if (alt) {
-		/* an act's fork: its second layer and the layer in its place, side by side, both on to the one guardian */
-		int gy = s.y + 11, top = s.y + 24, py = s.y + 32, bus = s.y + 41;
-		for (int pass = 0; pass < 2; ++pass)
-			for (int i = 0; i < 2; ++i) {
-				if ((i == on) != (pass == 1)) continue;
-				int px = cx + (i ? 15 : -15);
-				trace(cx, foot - 5, cx, bus, i == on, false);
-				trace(cx, bus, px, bus, i == on, false);
-				trace(px, bus, px, py + 6, i == on, false);
-				trace(px, py - 6, px, top, i == on, false);
-				trace(px, top, cx, top, i == on, false);
-				trace(cx, top, cx, gy + 9, i == on, false);
-			}
-		for (int i = 0; i < 2; ++i) {
-			const ForkWay *w = &FK.o.w[at[i]];
-			plate(cx + (i ? 15 : -15), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
+}
+
+/* a way's place across the slot, `i` of `n` round its middle, `step` apart */
+static int across(int cx, int i, int n, int step) {
+	if (n == 1) return cx;
+	return n == 2 ? cx + (i ? step : -step) : cx + (i - 1) * 19;
+}
+
+/* the ways back: a plate each, out from where he stands */
+static void slot_back(SDL_Rect s, int n, int on, int cx, int foot) {
+	int py = s.y + 30, bus = s.y + 39;
+	for (int pass = 0; pass < 2; ++pass)
+		for (int i = 0; i < n; ++i) {
+			if ((i == on) != (pass == 1)) continue;
+			int px = across(cx, i, n, 14);
+			trace(cx, foot - 5, cx, bus, i == on, false);
+			trace(cx, bus, px, bus, i == on, false);
+			trace(px, bus, px, py + 6, i == on, false);
+			plate(px, py, WAY_BACK, i == on, 0);
 		}
-		guardian_slot(cx, gy, &FK.o.w[at[0]], on >= 0);
-		here(cx, foot);
-		return;
+}
+
+/* an act's fork: its second layer and the layer in its place, side by side, both on to the one guardian */
+static void slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
+	int gy = s.y + 11, top = s.y + 24, py = s.y + 32, bus = s.y + 41;
+	for (int pass = 0; pass < 2; ++pass)
+		for (int i = 0; i < 2; ++i) {
+			if ((i == on) != (pass == 1)) continue;
+			int px = across(cx, i, 2, 15);
+			trace(cx, foot - 5, cx, bus, i == on, false);
+			trace(cx, bus, px, bus, i == on, false);
+			trace(px, bus, px, py + 6, i == on, false);
+			trace(px, py - 6, px, top, i == on, false);
+			trace(px, top, cx, top, i == on, false);
+			trace(cx, top, cx, gy + 9, i == on, false);
+		}
+	for (int i = 0; i < 2; ++i) {
+		const ForkWay *w = &FK.o.w[at[i]];
+		plate(across(cx, i, 2, 15), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
 	}
-	/* an act's ways: a guardian each, side by side over where he stands */
+	guardian_slot(cx, gy, &FK.o.w[at[0]], on >= 0);
+}
+
+/* an act's ways: a guardian each, side by side over where he stands */
+static void slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot) {
 	int gy = s.y + 13, bus = s.y + 33;
 	for (int pass = 0; pass < 2; ++pass)
 		for (int i = 0; i < n; ++i) {
 			if ((i == on) != (pass == 1)) continue;
-			const ForkWay *w = &FK.o.w[at[i]];
-			int gx = n == 1 ? cx : n == 2 ? cx + (i ? 14 : -14) : cx + (i - 1) * 19;
-			bool sealed = w->kind == WAY_SEALED;
+			int gx = across(cx, i, n, 14);
+			bool sealed = FK.o.w[at[i]].kind == WAY_SEALED;
 			trace(cx, foot - 5, cx, bus, i == on, false);
 			trace(cx, bus, gx, bus, i == on, sealed);
 			trace(gx, bus, gx, gy + 9, i == on, sealed);
 		}
-	for (int i = 0; i < n; ++i) {
-		int gx = n == 1 ? cx : n == 2 ? cx + (i ? 14 : -14) : cx + (i - 1) * 19;
-		guardian_slot(gx, gy, &FK.o.w[at[i]], i == on);
-	}
+	for (int i = 0; i < n; ++i) guardian_slot(across(cx, i, n, 14), gy, &FK.o.w[at[i]], i == on);
+}
+
+static void slot(int x, int y) {
+	SDL_Rect s = look_slot(x, y, SLOT_W, LOOK_NAV_H);
+	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), cx = s.x + s.w / 2, on = -1, foot = s.y + s.h - 8;
+	for (int i = 0; i < n; ++i) if (at[i] == FK.cursor) on = i;
+	slot_note(s, FK.o.note[FK.page]);
+	if (!n) return;
+	if (FK.o.w[at[0]].kind == WAY_BACK) slot_back(s, n, on, cx, foot);
+	else if (n == 2 && FK.o.w[at[1]].alt) slot_fork(s, at, on, cx, foot);
+	else slot_ways(s, at, n, on, cx, foot);
 	here(cx, foot);
 }
 

@@ -277,6 +277,17 @@ static void fast_step(bool dev_fast) {
 	music_fast_update(!dev_fast && fast_forward_running());
 }
 
+/* A screen of the run's choices up, a reward pick or the ROUTE screen: its
+ * keys the player's, or the autopilot's, which takes a row of each */
+static bool choice_screen(void) {
+	bool pick = director_pick_shown();
+	if (!pick && !director_fork_shown()) return false;
+	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
+	if (pick) director_pick_keys(keys);
+	else director_fork_keys(keys);
+	return true;
+}
+
 static void update(void) {
 	emu_drawing = false;
 	if (soft_reset()) return;
@@ -285,17 +296,8 @@ static void update(void) {
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
 	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
 	/* (a reward pick up, docs/game/reward-pick.md: the game's core holds still under it, its keys the screen's) */
-	if (director_pick_shown()) {
-		director_pick_keys(autopilot_on() ? autopilot_keys() : keys_from_buttons());
-		held();
-		return;
-	}
 	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
-	if (director_fork_shown()) {
-		director_fork_keys(autopilot_on() ? autopilot_keys() : keys_from_buttons());
-		held();
-		return;
-	}
+	if (choice_screen()) { held(); return; }
 	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
 	if (director_spar_shown()) {
 		director_spar_keys(keys_from_buttons());

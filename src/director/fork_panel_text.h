@@ -31,7 +31,6 @@ const char *fork_text_dark(void);
 const char *fork_text_dark_name(void);
 const char *fork_text_glitch(void);
 const char *fork_text_stake(void);
-const char *fork_text_special(void);
 const char *fork_text_sealed(void);
 const char *fork_text_sealed_side(void);
 /* A way back: what the trip holds; its price beside the name, behind the

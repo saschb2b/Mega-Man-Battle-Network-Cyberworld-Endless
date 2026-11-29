@@ -62,7 +62,6 @@ const char *fork_text_glitch(void) { return "It keeps changing"; }
 
 const char *fork_text_stake(void) { return "No shop/heal"; }
 
-const char *fork_text_special(void) { return "The route you found"; }
 
 const char *fork_text_sealed(void) { return "Sealed"; }
 

@@ -569,25 +569,29 @@ static bool route_wanted(void) {
 	return want;
 }
 
+/* The ROUTE panel's keys (docs/game/ways-on.md): its first row, the act's
+ * own way or its second layer as it is; in Lan's HP the special route's
+ * where it is sought, and a trip back first where one is wanted (the ways
+ * back's page, its first row) */
+static uint32_t route_keys(uint32_t frame) {
+	static int alt = -1;   /* (CYBERWORLD_AUTOPILOT_ALT: an act's risked layer taken at its first layer's exit pad, the second row) */
+	if (alt < 0) alt = getenv("CYBERWORLD_AUTOPILOT_ALT") != NULL;
+	bool hp = director_in_hp(), back = hp && run.clock < trips_wanted() && director_older_portal() >= 0;
+	if (frame % 32 >= 2) return 0;
+	if (back != (director_fork_page() == 1)) return KEY_R;
+	int want = alt;
+	if (back) want = 0;
+	else if (hp) want = route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0;
+	return director_fork_row() != want ? KEY_DOWN : KEY_A;
+}
+
 static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t *keys) {
 	/* (a liberation's board, docs/game/liberation/: its own play) */
 	if (lib_on()) { *keys = lib_auto_keys((int)frame); return HOME_KEYS; }
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
-	/* (the ROUTE panel, docs/game/ways-on.md: its first row, the act's own
-	 * way or its second layer as it is; in Lan's HP the special route's
-	 * where it is sought) */
-	if (director_fork_shown()) {
-		static int alt = -1;   /* (CYBERWORLD_AUTOPILOT_ALT: an act's risked layer taken at its first layer's exit pad, the second row) */
-		if (alt < 0) alt = getenv("CYBERWORLD_AUTOPILOT_ALT") != NULL;
-		/* (in Lan's HP a trip back first where one is wanted, the ways back's page, its first row) */
-		bool back = director_in_hp() && run.clock < trips_wanted() && director_older_portal() >= 0;
-		if (back != (director_fork_page() == 1)) { *keys = frame % 32 < 2 ? KEY_R : 0; return HOME_KEYS; }
-		int want = back ? 0 : director_in_hp() ? (route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0) : alt;
-		*keys = frame % 32 >= 2 ? 0 : director_fork_row() != want ? KEY_DOWN : KEY_A;
-		return HOME_KEYS;
-	}
+	if (director_fork_shown()) { *keys = route_keys(frame); return HOME_KEYS; }
 	if (director_in_hp()) {
 		lanhp_portal_spot(0, wx, wy);
 		return HOME_WALK;

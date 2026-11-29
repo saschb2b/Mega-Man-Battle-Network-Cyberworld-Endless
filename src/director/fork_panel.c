@@ -41,7 +41,7 @@ void fork_panel_open(const ForkOffer *o) {
 
 bool fork_panel_up(void) { return FK.up; }
 
-bool fork_panel_ready(void) { return FK.t + 1 >= FORK_SEEN && FK.rest >= FORK_REST && FK.o.w[FK.cursor].kind != WAY_SEALED; }
+static bool fork_panel_ready(void) { return FK.t + 1 >= FORK_SEEN && FK.rest >= FORK_REST && FK.o.w[FK.cursor].kind != WAY_SEALED; }
 
 bool fork_panel_taken(int *row) {
 	if (!FK.done) return false;
