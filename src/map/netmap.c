@@ -501,30 +501,6 @@ static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
  * (freed by the caller): the classes' picks, then what is set whole over
  * them (the props' with `props`: their stamps the layer's own area's), the
  * palette banks and the scenery */
-/* The breaks and nicks on the edges of the pad centres (NETMAP_PASTED_CENTRE
- * tiles) are taken out of the count and their bits cleared: the own edge
- * right and below, and the neighbour's edge that meets the centre (its
- * right edge on the left, its lower edge above). */
-static void nm_unbreak_centres(int tw, int th, int *breaks, int *nicks) {
-	uint8_t *out = nm_last.breaks;
-	for (int ty = 0; ty < th; ++ty)
-		for (int tx = 0; tx < tw; ++tx) {
-			size_t i = (size_t)ty * tw + tx;
-			if (!(nm_last.pasted[i] & NETMAP_PASTED_CENTRE)) continue;
-			*breaks -= __builtin_popcount(out[i] & 3);
-			*nicks -= __builtin_popcount(out[i] >> 2 & 3);
-			out[i] = 0;
-			if (tx > 0 && !(nm_last.pasted[i - 1] & NETMAP_PASTED_CENTRE)) {
-				if (out[i - 1] & 1) { --*breaks; out[i - 1] &= ~1; }
-				if (out[i - 1] & 4) { --*nicks; out[i - 1] &= ~4; }
-			}
-			if (ty > 0 && !(nm_last.pasted[i - tw] & NETMAP_PASTED_CENTRE)) {
-				if (out[i - tw] & 2) { --*breaks; out[i - tw] &= ~2; }
-				if (out[i - tw] & 8) { --*nicks; out[i - tw] &= ~8; }
-			}
-		}
-}
-
 static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	size_t cells = (size_t)tw * th;
 	uint16_t *map = calloc(cells * 2, 2);
@@ -584,11 +560,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	free(nm_last.breaks);
 	nm_last.breaks = NULL;
 	uint32_t *px = L->breaks && tiles_measure ? area_src_render(L->def->xrom, L->def->group, L->def->number, map, tw, th) : NULL;
-	if (px && (nm_last.breaks = calloc(cells, 1))) breaks_count(L->breaks, px, tw, th, nm_last.breaks, &tiles_stats.breaks, &tiles_stats.nicks);
-	/* (a pad's lit centre alone, pasted where a round stump stood: the edges
-	 * it has against the floor are the stump's, which no original shows
-	 * there, so they are left out of the count: nm_unbreak_centres) */
-	if (px && nm_last.breaks) nm_unbreak_centres(tw, th, &tiles_stats.breaks, &tiles_stats.nicks);
+	if (px && (nm_last.breaks = calloc(cells, 1))) nm_count_breaks(L->breaks, px, tw, th, &tiles_stats.breaks, &tiles_stats.nicks);
 	free(px);
 	nm_unfoot_breaks(tw, th);
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */
