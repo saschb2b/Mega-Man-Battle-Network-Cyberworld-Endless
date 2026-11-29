@@ -31,7 +31,8 @@ MANY = {
         ('repeat', 'press DOWN; wait 10', 'price=800', 12),                 # the HPMemory row (800 zenny in act 1)
         ('keep', 'price zenny'),
         ('do', 'press A; wait 40; press A; wait 60; press A; wait 60'),     # the row, "Are you sure? > Yes"
-        ('until', 'zenny<10000', 900),                                    # the price taken once the purchase's words are through
+        ('repeat', 'press B; wait 40', 'screen=map', 20),                  # out of the shop, as layer_keepers.py's leave(): the price is taken then
+        ('until', 'held=none', 600),
         ('moved', 'zenny', '-price'),
         ('until', 'hp=1020/1020', 600),
     ]),
