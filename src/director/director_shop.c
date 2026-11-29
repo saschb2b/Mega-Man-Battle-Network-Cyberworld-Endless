@@ -17,11 +17,14 @@
 #define DEALER_ROW_HELD 5
 
 void director_shop_frame(void) {
-	if (!emu_ready() || emu_read32(BN6_SHOP_DESC) != BN6_SHOP_DESCS) return;
+	if (!emu_ready()) return;
+	/* (the Net Dealer's is the first of BN6_SHOP_DESCS: its stock's offset and its entries, as BN6_SHOP_DESC names them) */
+	uint32_t desc = emu_read32(BN6_SHOP_DESC);
+	if (desc != BN6_SHOP_DESCS) return;
 	uint32_t data = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_SHOP_DATA);
 	if (data < BN6_EWRAM || data >= BN6_EWRAM_END) return;
-	uint32_t at = data + emu_read32(BN6_SHOP_DESCS + 8);
-	int slots = (int)emu_read32(BN6_SHOP_DESCS + 12);
+	uint32_t at = data + emu_read32(desc + 8);
+	int slots = (int)emu_read32(desc + 12);
 	bool capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
 	for (int i = 0; i < slots; ++i) {
 		uint32_t e = at + 8u * (uint32_t)i;
