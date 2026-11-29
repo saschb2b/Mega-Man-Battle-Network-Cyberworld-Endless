@@ -10,3 +10,16 @@ const char *const xchips_text_desc[3] = { "Needs BN5", "ROM back", "to battle" }
 void xchips_text_name4(int bn4, char *out, size_t n) { snprintf(out, n, "BN4-%d", bn4); }
 
 const char *const xchips_text_desc4[3] = { "Needs BN4", "ROM back", "to battle" };
+
+/* BN6's own DarkChips (286-290, BN5's names) where BN5's ROM is not read: BN6 keeps no description for them (its archive's
+ * entries are three empty lines), so ours, nine letters a line as BN6's are (docs/game/meta/bn6-darkchips.md: each power takes
+ * a BugFrag, and without one the chip is its base chip). With BN5's ROM read, BN5's own descriptions are shown instead (chips.c). */
+static const char *const bn6_dark_desc[5][3] = {
+	{ "Sword 400", "with a", "BugFrag" },     /* DrkSword, 286 */
+	{ "200 with", "BugFrag,", "paralyses" },  /* DarkThnd, 287 */
+	{ "1000 HP", "back with", "BugFrag" },    /* DrkRecov, 288 */
+	{ "Unhit for", "8 seconds", "BugFrag" },  /* DarkInvs, 289 */
+	{ "Makes a", "puff and", "nothing" },     /* DarkPlus, 290 */
+};
+
+const char *const *xchips_text_bn6_dark(int bn6) { return bn6 >= 286 && bn6 <= 290 ? bn6_dark_desc[bn6 - 286] : NULL; }
