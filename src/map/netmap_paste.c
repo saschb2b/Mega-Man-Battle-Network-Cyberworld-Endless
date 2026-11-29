@@ -10,6 +10,7 @@
 #include "debug.h"
 #include "net_shapes.h"
 #include "netmap_learn.h"
+#include "pad_art.h"
 #include "tilemap.h"
 #include "voids.h"
 
@@ -173,11 +174,32 @@ typedef struct { int x, y; bool (*floor)(int, int); } PadAt;
 /* The area's pad stamped on the 3 x 3 `pad`; `beside`, both layers of the
  * floor round the pad picked with the pad's place taken for void
  * (nm_pick_beside_pads), or NULL */
+/* A pad with no look of its own (TILES_NO_PAD_LOOK with pad_hues: the Judge
+ * Tree Comp's round stumps) is stamped only inside its ring's inner outline,
+ * the lit centre of its stump: the stump's trunk and rings outside it are a
+ * free-standing platform's and tore the floor where they were pasted
+ * (docs/rom/net-maps.md, Warp pads). The ring is 28 by 15 pixels round the
+ * pad's middle (pad_art.h); its rim is 6 across and 5 down, so the centre is
+ * 22 by 10. A tile counts when its middle lies inside it. */
+#define PAD_CENTRE_ACROSS (PAD_RING_ACROSS - 6)
+#define PAD_CENTRE_DOWN (PAD_RING_DOWN - 5)
+static bool inside_centre(int px, int py, int cx, int cy) {
+	long dx = px + 4 - cx, dy = py + 4 - cy;
+	return dx * dx * PAD_CENTRE_DOWN * PAD_CENTRE_DOWN + dy * dy * PAD_CENTRE_ACROSS * PAD_CENTRE_ACROSS
+		<= (long)PAD_CENTRE_ACROSS * PAD_CENTRE_ACROSS * PAD_CENTRE_DOWN * PAD_CENTRE_DOWN;
+}
+
 static void paste_pad(const Learned *L, uint16_t *map, const uint16_t *beside, int tw, int th, const PadAt *pad) {
 	int mx = pad->x, my = pad->y, A, B;
 	nm_grid_to_panel(mx, my + 2, &A, &B);
 	int X0 = nm_place.ex + 32 * A, Y0 = nm_place.ey + 32 * B;
 	int px0 = area_px(tw, X0, Y0), py0 = area_py(th, X0, Y0);
+	/* (the pad's middle: the centre panel of its 3 x 3) */
+	int CA, CB;
+	nm_grid_to_panel(mx + 1, my + 1, &CA, &CB);
+	int cx = area_px(tw, nm_place.ex + 32 * CA + 16, nm_place.ey + 32 * CB + 16), cy = area_py(th, nm_place.ex + 32 * CA + 16, nm_place.ey + 32 * CB + 16);
+	/* (the Judge Tree Comp's stumps alone: the Sky pods share TILES_NO_PAD_LOOK, their look is theirs) */
+	bool centre_only = L->def->group == 0x82 && L->def->number == 2 && L->def->styles & TILES_NO_PAD_LOOK && L->def->pad_hues;
 	size_t cells = (size_t)tw * th;
 	/* the stamp alone over the pad's own panels and the void; never over
 	 * a walkway, whose last panel before the pad its edges and faces cut;
@@ -187,6 +209,7 @@ static void paste_pad(const Learned *L, uint16_t *map, const uint16_t *beside, i
 		if (px < 0 || py < 0 || (px & 7) || (py & 7) || px / 8 >= tw || py / 8 >= th) continue;
 		int over = pad_tile(L, mx, my, px - tw * 4, py - th * 4, pad->floor);
 		if (over & PAD_ON_WALKWAY) continue;
+		if (centre_only && !inside_centre(px, py, cx, cy)) continue;
 		size_t at = (size_t)(py / 8) * tw + px / 8;
 		uint16_t stamp = L->pad.tiles[k].e0, mine = front_of(map[at], map[cells + at]);
 		/* (a platform set flush with the pad, as no map sets one, at the
@@ -214,7 +237,7 @@ static void paste_pad(const Learned *L, uint16_t *map, const uint16_t *beside, i
 			 * there) */
 			map[cells + at] = 0;
 		}
-		if (nm_last.pasted) nm_last.pasted[at] |= NETMAP_PASTED_PAD;
+		if (nm_last.pasted) nm_last.pasted[at] |= NETMAP_PASTED_PAD | (centre_only ? NETMAP_PASTED_CENTRE : 0);
 	}
 }
 
