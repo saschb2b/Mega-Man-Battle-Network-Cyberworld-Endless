@@ -1,7 +1,7 @@
 ---
 type: Process
 title: "Discord"
-description: "The project's Discord server, the open place to talk beside GitHub: its permanent invite, its channels, forums, roles and onboarding, the rules it keeps (bugs to GitHub, no ROMs), its moderation, where the site links it, and the post each release makes there itself."
+description: "The project's Discord server, the open place to talk beside GitHub: its permanent invite, its channels, forums, roles and onboarding, the rules it keeps (bugs to GitHub, no ROMs), its moderation, where the site links it, the post each release makes there itself and the week's DeepNet's post every Monday."
 tags: [project, community, discord]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T15:35:00Z }
 ---
@@ -45,7 +45,8 @@ settings read in German there.
 Roles: Developer (the owner), Moderator (messages, threads, timeouts,
 kicks, bans, the audit log), Contributor, and two a member picks in
 Onboarding, Release pings and NetBattle pings (the one anyone may
-mention, to find an opponent). Onboarding asks what a player is there for
+mention, to find an opponent); a third, DeepNet pings, is the owner's to
+add for [the week's post](#the-weeks-deepnet-there). Onboarding asks what a player is there for
 (runs, online, development, voice) and which pings they want; the Server
 Guide's tasks are saying hi, showing a run, getting the game, finding a
 NetBattle and reading the rules.
@@ -121,3 +122,70 @@ and the variable `DISCORD_RELEASE_ROLE`, the Release pings role's id
 channel reaches the servers that follow it only once someone presses
 **Publish** on it: the owner does, after each release (a webhook cannot
 publish its own posts; a bot could, later).
+
+## The week's DeepNet there
+
+[The week's net](../online/weekly-net.md) turns every Monday 00:00 UTC,
+and its turn is the server's weekly event (the owner, 29 November 2026,
+to give the community something that comes round). One message in
+`#net-square`, from `tools/discord_week.py`, which
+`.github/workflows/discord-week.yml` runs on Mondays at 00:20 UTC: the
+new week is open, its dates and when it closes (a time Discord shows each
+reader in his own), last week's top three "as reported" with layer and
+minutes, the way there (the gate in Lan's HP, the portal by the Board,
+the full NetPass a dive needs) and an invitation to show a dive's picture
+in the post's thread. It is plain text in the owner's voice, lowercase,
+with "->", no embed and no picture. With two entries it says "top two",
+with one "one navi dived last week", with none that the board is empty
+and the first dive in tops it: in November 2026 about three dives a week
+were posted, so the short forms are the usual ones.
+
+What it reads is the official server's `GET /week` (server/README.md),
+the Board's own words over HTTP. The tool holds the answer to what a
+week's is before a word of it is posted: whole numbers, the week it is
+now, three entries at most, each name one the server's HELLO takes
+(letters, digits, space, `_` and `-`, sixteen at most), so nothing else
+can reach the channel through it. Where the server does not answer in
+three tries, or answers something else, nothing is posted and the run
+fails; Discord stays quiet and the run's log says why.
+
+The rules it keeps, the server's own on what nags: one post a week, and a
+ping only for the DeepNet pings role, which a member gives himself. A
+layer on the Board is a claim a modified game can make, so a rank earns
+nothing: no prize, no role, no reward, there as in the game.
+
+A name on the Board is the one thing a player writes himself, and the
+post shows it unread. A moderator who takes an entry down (`--admin hide
+IDENTITY --week N`, server/README.md) before Monday keeps it out of
+`/week` too; a post that went out with a name it should not have is
+deleted by hand.
+
+It needs two settings on the repository, neither in git: the secret
+`DISCORD_WEEK_WEBHOOK`, `#net-square`'s webhook's address (without it the
+tool reads and sends nothing, and the run is green), and the variable
+`DISCORD_WEEK_ROLE`, the DeepNet pings role's id (without it the post
+pings nobody). `python3 tools/discord_week.py --dry-run` prints the post
+from the server's answer, `--dry-run --from tests/discord_week/three.json`
+(or `one.json`, `none.json`) from an answer kept in a file. `gh workflow
+run discord-week.yml` is a dry run too; `-f dry_run=false` posts, for a
+Monday whose post is missing. GitHub runs a schedule from the default
+branch alone, so the Mondays begin with the release that takes the
+workflow to `main`, and it may start a run late.
+
+What the owner sets up once:
+
+1. The official server redeployed on a build that answers `/week`
+   (`curl -s https://cyberworld.saschb2b.com/week`).
+2. A webhook on `#net-square` (the channel's settings, Integrations), its
+   address set as the secret: `gh secret set DISCORD_WEEK_WEBHOOK`.
+3. A role, DeepNet pings, with no permissions and not for members to
+   mention (as Release pings is), added to Onboarding's "Which pings do you want?"; its id as the
+   variable: `gh variable set DISCORD_WEEK_ROLE --body ID`.
+4. Members allowed to start a thread on a message in `#net-square`
+   (Create Public Threads): a webhook cannot open one in a text channel
+   (Discord's Execute Webhook takes `thread_name` in forum and media
+   channels alone), so the first diver to answer starts the week's.
+5. If wanted, Discord's own scheduled event, "The week's DeepNet",
+   weekly from Monday 00:00 UTC, its place `#net-square`: it puts the
+   week in the server's events list and lets a member press Interested
+   for Discord's own reminder, a second opt-in beside the role.

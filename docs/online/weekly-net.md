@@ -113,6 +113,26 @@ changes. A moderator takes an entry down with `--admin hide IDENTITY
 A depth is a claim: a modified game can post any layer, and nothing is
 given for one, so the Board says "as reported".
 
+Over HTTP, beside `/health` and `/stats`, `GET /week` (`Weeks.public`)
+says the same to anyone outside the game: the week's number, its first
+second and the next week's, how many Navis have a dive on this week's
+Board and on last week's, and last week's top three in the Board's order,
+each the name the Board shows, its layer, won and minutes. It leaves out
+the seed (the Square hands a week's net to the games that join it),
+every public identity, and what a moderator hid. It is no message of the wire, so the protocol's version
+stands (server/README.md has its JSON).
+
+## On Discord
+
+The week's turn is an event on the project's Discord server: every Monday
+shortly after 00:00 UTC a post in `#net-square` says the new week is open
+and names last week's top three as reported, made from the official
+server's `/week` by `tools/discord_week.py`
+([Discord](../project/discord.md#the-weeks-deepnet-there) has the post,
+its settings and what the owner sets up once). It is the Board's words
+carried outside the game and no more: nothing is given for a rank there
+either, since a layer is still a claim.
+
 ## In the game
 
 - **The slot** (`src/core/weekly.c`, [Portable saves](../engine/saves.md#the-weekly-slot), The weekly slot):
@@ -164,4 +184,5 @@ in a `.cwsave`, its names (and none else) taken; `tests/test_online.c`
 WELCOME's week, WEEK_BOARD read and refused, the post's bytes and the
 Board's words and dates; `server/tests/test_week.py` the seed, the best
 kept, the refusals, the file read back across a restart and a week's
-turn, and a moderator's hide.
+turn, a moderator's hide, and `/week`'s answer beside the Board's (no
+seed, no identity, no hidden entry).
