@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-29T20:02:32Z
+* **Update**: code/site-and-media.md (the press page in `web/press/` and `web/ja/press/`: what it holds for a writer, the build's stamp of the newest release on it, the footers' link).

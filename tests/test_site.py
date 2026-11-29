@@ -12,7 +12,11 @@ map, and the FAQPage data the build writes is the wiki's article's. The
 versions page is checked as the build makes
 it (tools/site_versions.py over its template): every release in docs/releases
 and the CHANGELOG there, newest first, in both languages, each with its links,
-and its feed. Standard library only; build.py test runs it after the C tests."""
+and its feed. The press page (press/) is held to what a writer takes from it:
+the systems the downloads list, the newest release's version and date from the
+build, the trailer's file, each picture a link to its file, its outbound links
+counted, Capcom's notice, and no word about money; and every page's footer
+leads to it. Standard library only; build.py test runs it after the C tests."""
 import html.parser
 import json
 import os
@@ -28,7 +32,7 @@ import site_versions  # noqa: E402
 import site_wiki  # noqa: E402
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-PAGES = ('', 'download/', 'play/', 'versions/')
+PAGES = ('', 'download/', 'play/', 'versions/', 'press/')
 LANGS = {'en': '', 'ja': 'ja/'}
 LOCALES = {'en': 'en_US', 'ja': 'ja_JP'}
 # what build.py site puts beside the pages: the screenshots, the clips, the
@@ -66,6 +70,10 @@ class Page(html.parser.HTMLParser):
         if lang:
             self.template = self.text
             self.text = site_versions.fill(self.text, lang, RELEASES)
+        # (a page that names the newest release, as the build stamps it)
+        lang = next((l for l, ps in site_versions.STAMPED.items() if path in [p + 'index.html' for p in ps]), None)
+        if lang:
+            self.text = site_versions.stamp(self.text, lang, RELEASES)
         self.feed(self.text)
 
     def handle_starttag(self, tag, attrs):
@@ -321,6 +329,53 @@ check(len(set(map(frozenset, words.values()))) <= 1, f'versions: both pages have
 feed = ET.fromstring(site_versions.feed(RELEASES))
 entries = feed.findall('{http://www.w3.org/2005/Atom}entry')
 check(len(entries) == len(dated), f'versions/feed.xml: one entry a release ({len(entries)} of {len(dated)})')
+
+# the press page: what a writer takes from it
+check('press/' in build.SITE_PAGES, 'build.py: the press page is in the sitemap')
+down = pages.get(('en', 'download/'))
+for lang, prefix in LANGS.items():
+    p = pages.get((lang, 'press/'))
+    if not p:
+        continue
+    me = f'{prefix}press/index.html'
+    main = re.search(r'<main>.*?</main>', p.text, re.S).group(0)
+    check(down is not None and p.systems == down.systems, f'{me}: the systems the downloads list, in their order')
+    newest = dated[0] if dated else {'version': '', 'date': ''}
+    check(re.search(r'<b id="newest">' + re.escape(newest['version']) + '</b>', p.text) is not None, f'{me}: the band names {newest["version"]} newest')
+    check(f'<time datetime="{newest["date"]}">' in main and f'<time datetime="{dated[-1]["date"]}">' in main and '<!-- versions:' not in p.text,
+          f'{me}: the newest release\'s day and the first one\'s, from the build')
+    said = f'{len(dated)} releases since' if lang == 'en' else f'から{len(dated)}回'
+    check(said in re.sub(r'<[^>]+>', '', main), f'{me}: how many releases there have been ({len(dated)})')
+    # (the trailer: the player, and a link to its file)
+    check('clips/trailer.mp4' in p.media and 'clips/trailer.png' in p.media, f'{me}: the trailer plays there, under its poster')
+    check(re.search(r'<a [^>]*href="[^"]*clips/trailer\.mp4"', main) is not None, f'{me}: a link to the trailer\'s file')
+    # (each picture a link to its file at full size: a screenshot's own, a clip's GIF)
+    shots = re.findall(r'<a href="([^"]+)"[^>]*><img src="([^"]+)"', main)
+    check(len(shots) >= 6 and len(shots) == main.count('<img '), f'{me}: every picture a link to its file ({len(shots)} of {main.count("<img ")})')
+    for href, src in shots:
+        check(href == src if src.endswith('.png') and '/shots/' in src else href == src[:-4] + '.gif',
+              f'{me}: {src} links its own file ({href})')
+        check(os.path.isfile(target(p.site(href))), f'{me}: {href} is a file')
+    # (links off the site are counted, each with where it leads)
+    for a in re.findall(r'<a [^>]*href="https?://[^>]*>', main):
+        check('data-umami-event="outbound"' in a and 'data-umami-event-to="' in a, f'{me}: an outbound link counted ({a[:90]})')
+    for there in ('../play/', '../download/', '../versions/', 'versions/feed.xml', 'github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless"',
+                  'discord.gg/', 'saschb2b.itch.io/cyberworld-endless', 'youtube.com/@Saschb2b', '/discussions'):
+        check(there in main, f'{me}: links {there}')
+    check('Saschb2b' in main and 'saschb2b<' not in main, f'{me}: the maker named as Saschb2b')
+    check(('© Capcom' if lang == 'en' else '© CAPCOM') in p.text, f'{me}: Capcom\'s notice')
+    check('mailto:' not in p.text and 'buymeacoffee' not in p.text and 'coffee' not in p.text.lower(), f'{me}: no address to mail, no word about money')
+
+# every page's footer leads to the press page: the pages here, and the wiki's frame
+for (lang, page), p in pages.items():
+    foot = re.search(r'<footer class="site">.*?</footer>', p.text, re.S)
+    links = [p.site(u) for u in re.findall(r'<a [^>]*href="([^"]+)"', foot.group(0))] if foot else []
+    check(LANGS[lang] + 'press/' in links, f'{LANGS[lang]}{page}index.html: its footer links the press page')
+for lang, prefix in LANGS.items():
+    there = prefix + 'wiki/index.html'
+    foot = re.search(r'<footer class="site">.*?</footer>', WIKI.get(there, ''), re.S)
+    links = [urllib.parse.urljoin('https://site/' + there, u) for u in re.findall(r'<a [^>]*href="([^"]+)"', foot.group(0))] if foot else []
+    check('https://site/' + prefix + 'press/' in links, f'{there}: the wiki\'s footer links the press page')
 
 if failed:
     sys.exit(f'{failed} site checks failed')
