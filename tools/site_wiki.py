@@ -8,7 +8,8 @@ has the structure, the sources' format and the manual of style).
   web/wiki/navboxes/NAME.txt       a navbox, both languages' words in it
   web/wiki/categories/Name.md      a category's own words (optional; ja beside it)
   web/wiki/sidebar.txt             the sidebar's content groups
-  web/wiki/planned.txt             articles in flight: a link to one is no fault yet
+  web/wiki/planned.txt             articles in flight: a link to one is no fault yet (a line may
+                                   stay once its page is written; the switch-over empties the file)
   web/wiki/template.html           the frame (web/ja/wiki/template.html the Japanese)
 
 build.py site calls build(), which writes wiki/Page_Name/index.html for each
@@ -586,9 +587,6 @@ def check(wiki, out=None):
                 bad.append(f'{me}: a red link, [[{slug}]]: no such page, and web/wiki/planned.txt does not name it')
         elif section and section not in [h[2] for h in headings(en[slug]['body'])]:
             bad.append(f'{me}: [[{slug}#{section}]] names a section that page does not have')
-    for slug in wiki.planned:
-        if wiki.exists(slug):
-            bad.append(f'planned.txt: {slug} is written now: take its line out')
     for path, text in out.items():
         if path.endswith('.html'):
             kept = re.sub(r'<(code|pre|script)\b.*?</\1>', '', text, flags=re.S)

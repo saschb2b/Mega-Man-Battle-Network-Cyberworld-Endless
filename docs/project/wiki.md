@@ -69,7 +69,7 @@ search's index, not a page of its own.
 | `web/wiki/navboxes/NAME.txt` | A navbox, both languages' words in the one file. |
 | `web/wiki/categories/Name.md` | A category's own title and intro (optional; `web/ja/wiki/categories/` its Japanese one). Without it the category is named by its address. |
 | `web/wiki/sidebar.txt` | The sidebar's content groups, in a navbox's format. |
-| `web/wiki/planned.txt` | Articles in flight: `Page_Name \| 日本語の題`, a line each. |
+| `web/wiki/planned.txt` | Articles in flight: `Page_Name \| 日本語の題`, a line each. A line may stay once its page is written; the written page wins. |
 | `web/wiki/template.html`, `web/ja/wiki/template.html` | The frame, and in a script block of JSON (`wiki-words`) the words the build needs. `{wiki:name}` marks what the build fills. |
 | `web/wiki/wiki.css`, `wiki.js` | The look (the PET's pieces of `web/assets/site.css`) and the search. |
 
@@ -191,10 +191,14 @@ The sections' sessions and every later edit write to this.
 1. Write `web/wiki/pages/Page_Name.md` and `web/ja/wiki/pages/Page_Name.md`.
    No shared file changes: the article joins All pages, the search, its
    categories' pages and the sitemap by being there.
-2. If `web/wiki/planned.txt` names the page, take its line out (the check
-   says so). A link to a page that is neither written nor planned fails;
-   a page a section plans for another branch to link goes into
-   `planned.txt` first.
+2. Leave `web/wiki/planned.txt` alone, also where it names the page: a
+   page both written and planned passes the check, and its links are no
+   red links. The sections' branches are cut from `dev` at once, and if
+   each took its own lines out, their deletions would stand next to each
+   other and conflict on nearly every merge. A link to a page that is
+   neither written nor planned fails. A section adds a line, at the file's
+   end, only where it plans a new page for another branch to link before
+   it is written. The switch-over empties the file.
 3. A class's navbox is a new file in `web/wiki/navboxes/`; an article
    carries it by being listed there.
 4. `python3 tools/site_wiki.py --check` names what is wrong with the
@@ -211,7 +215,8 @@ has its Japanese one with the same headings level by level, the same
 pictures, infobox rows, categories, redirects and sources; a title, a
 summary and sources on each; the lead's bold name; every picture one of
 `docs/screenshots` or `docs/clips`; no link, navbox member or sidebar
-member to a page that is neither written nor planned; every
+member to a page that is neither written nor planned (a page both
+written and planned passes); every
 `[[Page#Section]]` a section there is; every `{{v|...}}` a released
 version; no markdown left as text in a written page. `tests/test_wiki.py`
 adds the written pages' side, as `tests/test_site.py` has it for the other

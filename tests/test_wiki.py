@@ -208,6 +208,14 @@ check('edit/dev/web/wiki/pages/Arena_(online).md' in arena and 'edit/dev/web/ja/
 check([e['r'] for e in json.loads(out['wiki/search.json']) if e['u'] == 'Arena_(online)/'] == [['Ring', 'Old arena']],
       'tests/wiki: the search knows an article\'s old titles')
 
+# (a page both written and planned is no fault: the sections' branches write their
+# pages and leave planned.txt alone, so that no two of them change one file)
+both = copy.deepcopy(small)
+both.planned.update({'Places': '場所', "Lan's_desk": ''})
+check(site_wiki.check(both) == [], f'tests/wiki: a page written and still planned passes ({site_wiki.check(both)[:2]})')
+check('class="new" href="../Places/' not in site_wiki.rendered(both)['wiki/Arena_(online)/index.html'],
+      'tests/wiki: a link to a page written and still planned is no red link')
+
 
 # ---- each fault, put in and found ----
 
@@ -242,7 +250,6 @@ broken(lambda w: w.pages['en']['Places']['meta'].update(summary=''), 'no summary
 broken(lambda w: w.pages['en']['Places'].update(body='Places are where things happen.'), 'the lead opens with the page\'s name in bold')
 broken(lambda w: w.navboxes[0]['groups'][0]['members'].append({'page': 'Missing_member'}), 'a red link, [[Missing_member]]')
 broken(lambda w: w.sidebar[0]['members'].append({'page': 'Missing_side'}), 'a red link, [[Missing_side]]')
-broken(lambda w: w.planned.update({'Places': ''}), 'Places is written now')
 broken(lambda w: w.pages['en'].update({'Bad name': w.pages['en']['Places']}), 'a page\'s name is letters')
 
 if failed:

@@ -1,7 +1,10 @@
 # Articles in flight (tools/site_wiki.py; docs/project/wiki.md, Red links):
 # a link to a page named here is a red link and no fault yet. A line is the
 # page's name and, after a bar, its Japanese title until its page is written.
-# A session that writes a page takes its line out; the last one leaves none.
+# A line may stay once its page is written (the written page wins): a branch
+# that writes pages leaves this file alone, so that no two branches change
+# it. A branch adds a line, at the end, only for a new page another branch is
+# to link before it is written. The switch-over from the FAQ empties the file.
 
 # platforms
 Installation | インストール
