@@ -30,8 +30,19 @@ void push_arrow(void);
 /* MegaMan standing still on the exit pad as drawn: its warp (pad_art.h). */
 void exit_pad_step(void);
 void arrow_update(void);
-/* MegaMan on panel (cx, cy) of a fork's layer: his read of the layer past
- * its exit pad, once he comes near it */
-void fork_pad_read(int cx, int cy);
+/* A layer's fork at its exit pad (director_fork.c; docs/game/ways-on.md):
+ * the pad held shut while its way is not chosen; and each frame on the
+ * map, the ROUTE panel opened as MegaMan stands on the exit pad of a
+ * layer that forks, and what its row took (FORK_SIDE: `*side` the risked
+ * layer, ALT_UNDERNET, ALT_GLITCH or ALT_DARK) */
+bool fork_exit_held(void);
+/* ... the risked layer its exit pad leads to in the act's second layer's
+ * place, ALT_NONE for none */
+enum { ALT_NONE = -1, ALT_UNDERNET, ALT_GLITCH, ALT_DARK };
+int fork_exit_side(void);
+enum { FORK_NONE, FORK_LINE, FORK_SIDE };
+int fork_layer_frame(int *side);
+/* ... and the panel opened on that fork's two rows (fork_offer.c) */
+void fork_offer_open(int side);
 
 #endif

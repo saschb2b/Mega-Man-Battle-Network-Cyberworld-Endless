@@ -239,10 +239,10 @@ static int first_words(char *buf, int k, int size) {
 }
 
 /* The map's violet marks L names among the detours, by their worth: a
- * way on (the Undernet's warp, the Secret Area's gate, a Navi's gate), a
+ * way on (the Secret Area's gate, a Navi's gate), a
  * prize for a fight (a Server's), a vault, Chaud's gate last. */
 static const struct { int type; const char *name; } event_talk[] = {
-	{ OBJ_UNDERNET, "a dark warp" }, { OBJ_SECRET_GATE, "the golden gate" }, { OBJ_NAVI_GATE, NULL },
+	{ OBJ_SECRET_GATE, "the golden gate" }, { OBJ_NAVI_GATE, NULL },
 	{ OBJ_CHALLENGE, "a strong virus signal" }, { OBJ_VAULT, "a collector's vault" }, { OBJ_OFFICIAL, "an official gate" },
 };
 

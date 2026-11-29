@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T11:40:22Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 ---
 
 # Portable saves
@@ -142,7 +142,11 @@ CONTINUE the same picture for picture as the nine-bit build's, and
 without the converter not, from the battle on. A ten-bit run's `.cwsave`
 reads as made by a newer version in a build before it.
 
-`RUN_MAGIC` is "CWEE" since MegaMan's form for a run (issue #774):
+`RUN_MAGIC` is "CWEF" since the act's dark layer became a choice at its
+first layer's exit pad (issue #922, `run.dark_taken`, in the byte the
+struct's end left spare, its size unchanged): a "CWEE" run is read as
+today's, the dark layer taken where it stood behind the way the seed
+darkened (`save.c`, `read_run`). It was "CWEE" since MegaMan's form for a run (issue #774):
 `run.form`, the Soul a Soul form brought (`run.soul_start`), the Crosses
 marked for CROSSSELECT (`run.cross_active`), the Crosses a CROSS run holds
 (`run.cross_held`, and as the layer was made, `run.cross_layer`) and the turn more a unison lasts (`run.soul_turns`) after `run.extras_off`. A "CWED" run is read as

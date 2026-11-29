@@ -219,8 +219,6 @@ static void rise_mosaic(uint32_t *px) {
 }
 
 void director_tint_board(uint32_t *px) {
-	/* (at home, the dark way's portal marked) */
-	lib_way_tint(px);
 	rise_mosaic(px);
 	shown_dark = shown_faced = 0;
 	if (!S.on || S.look) return;

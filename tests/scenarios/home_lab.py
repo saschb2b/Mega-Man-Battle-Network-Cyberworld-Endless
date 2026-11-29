@@ -85,6 +85,9 @@ MANY = {
         ] + LEAVE + [
             ('same', RUN),
             ('do', 'place 171 0 1; wait 10; hold UP+RIGHT 25'),
+            ('until', 'ways=up', 300),                                  # the run forks: the pink pad's panel, its own way
+            ('until', 'wayready=yes', 200),
+            ('repeat', 'press A; wait 30', 'ways=none', 10),
             ('until', 'layer=7', 900),
         ]),
 }

@@ -1,12 +1,12 @@
 """The Undernet's door and what lies behind it (docs/GUIDE.md, Places to
-find; docs/game/bosses/super-bosses.md): a dark warp on a layer taken and
-refused, the Undernet's layer and its exit a layer deeper on the run's
+find; docs/game/bosses/super-bosses.md; docs/game/ways-on.md): the Undernet's
+way at a layer's exit pad taken and left, the Undernet's layer and its exit a layer deeper on the run's
 own; its golden gate shut without three ScrtData, opened and refused with
 them; the Secret Area behind it, its guardian beaten, and its exit back
 to the run's own layers."""
 
 ARRIVE = [('do', 'wait 150; mash A 300; wait 20'), ('repeat', 'mash A 60; wait 30', 'chat=closed')]
-# (the dark warp's question starts on No: LEFT goes round to Yes)
+# (a question of the run's own starts on No: LEFT goes round to Yes)
 YES = 'press LEFT; press A; wait 20'
 NO = 'press A; wait 20'
 # (the golden gate's starts on Yes while no super boss is known behind it, and on No once Bass waits there)
@@ -20,48 +20,55 @@ CONTINUE = [
     ('repeat', 'press A; wait 40', 'scene=emu'),
     ('until', 'screen=map', 2400),
 ]
-# (seed 9's fourth layer holds a dark warp by its seed)
-WARP = '--scene emu --seed 9 --run-depth 4 --dev quiet'
+# (the exit pad of a layer that forks, stepped on: the ROUTE panel up, its second row the Undernet's)
+PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line undernet')]
+TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
+# (act 2's first layer: its exit pad forks; Liberation and the Glitch layer off, so its second row is the Undernet's)
+WARP = '--scene emu --seed 9 --run-depth 4 --setup endless,0,0,0,0,5 --dev quiet'
 # (a run begun on the Undernet's layer, its golden gate there)
 UNDERNET = '--scene emu --seed 9 --run-depth 4 --dev quiet,side=1'
 
 MANY = {
     'warp-taken': dict(
-        GUARDS="A dark warp's Yes: the Undernet's layer at the same depth, its golden gate there; a quit and CONTINUE keeps "
-               "it; its exit leads a layer deeper, on the run's own.",
-        START=WARP + ' --talk undernet:800',
+        GUARDS="The Undernet's row on the exit pad's panel: the Undernet's layer in the act's second layer's place, its golden "
+               "gate there; a quit and CONTINUE keeps it; its exit leads to the guardian's layer, on the run's own.",
+        START=WARP,
         STEPS=[
             *ARRIVE,
             ('expect', 'darkwarp=here'),
             ('expect', 'sidelayer=none'),
             ('expect', 'layer=4'),
             ('expect', 'area!=the Undernet'),
-            ('until', 'chat=open', 900),
-            ('repeat', YES, 'sidelayer=undernet', 30),
+            *PANEL,
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayrow=1'),
+            *TAKE,
+            ('until', 'sidelayer=undernet', 600),
             ('until', 'chat=open', 1200),             # the Undernet's arrival
             ('repeat', 'mash A 60; wait 30', 'chat=closed'),
             ('until', 'screen=map', 600),
-            ('expect', 'layer=4'),
+            ('expect', 'layer=5'),
             ('expect', 'area=the Undernet'),
             ('expect', 'goldgate=here'),
             *CONTINUE,
             ('expect', 'sidelayer=undernet'),
             ('expect', 'area=the Undernet'),
-            ('until', 'layer=5', 20000),              # the autopilot to its exit
+            ('until', 'layer=6', 20000),              # the autopilot to its exit
             ('expect', 'sidelayer=none'),
             ('expect', 'area!=the Undernet'),
         ]),
     'warp-refused': dict(
-        GUARDS="A dark warp's No, and a later talk's: MegaMan stays on the run's layer, whose own exit leads on.",
-        START=WARP + ' --talk undernet:800,undernet:1400',
+        GUARDS="The panel left with B, twice: MegaMan stays on the run's layer; a CONTINUE and the autopilot take its own way on.",
+        START=WARP,
         STEPS=[
             *ARRIVE,
-            ('until', 'chat=open', 900),
-            ('repeat', NO, 'chat=closed', 30),
+            *PANEL,
+            ('do', 'press B; wait 60'),
+            ('expect', 'ways=none'),
             ('expect', 'sidelayer=none'),
-            ('until', 'chat=open', 900),
-            ('repeat', NO, 'chat=closed', 30),
-            ('do', 'wait 120'),
+            ('do', 'by exitside; wait 30'),
+            *PANEL,
+            ('do', 'press B; wait 120'),
             ('expect', 'sidelayer=none'),
             ('expect', 'darkwarp=here'),
             ('expect', 'screen=map'),

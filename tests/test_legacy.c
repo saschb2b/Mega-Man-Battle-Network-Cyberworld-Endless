@@ -214,7 +214,7 @@ static void check_rivals_fourth(void) {
  * folders nine-bit, read as today's Run (load_run converts them once); one
  * of "CWED" read too, its state ten-bit; each as the mix (issue #774), its
  * form's fields whatever the bytes past the old Run held; one of RUN_MAGIC
- * is no older format's */
+ * or of "CWEE", the same bytes, is no older format's */
 static void check_older_runs(void) {
 	const uint32_t magic[3] = { RUN_MAGIC_NINE, RUN_MAGIC_NINE_STOP, RUN_MAGIC_TEN };
 	fixture_magic = 0;
@@ -237,9 +237,13 @@ static void check_older_runs(void) {
 		CHECK(run.form == RUN_FORM_MIX && !run.soul_start && !run.cross_active && !run.cross_held && !run.cross_layer && !run.soul_turns, "older runs: not read as the mix");
 		CHECK(legacy_run_nine() == (k < 2), "older runs: CWEB and CWEC nine-bit, CWED ten");
 	}
+	/* (a "CWEE" run is today's bytes and save.c's to read, read_run: no older format's either) */
 	today_magic = RUN_MAGIC;
 	memset(&run, 0, sizeof run);
-	CHECK(RUN_MAGIC == RUN_MAGIC_FORMS && !legacy_load_run(), "older runs: RUN_MAGIC's run is no older format's");
+	CHECK(RUN_MAGIC == RUN_MAGIC_WAYS && !legacy_load_run(), "older runs: RUN_MAGIC's run is no older format's");
+	today_magic = RUN_MAGIC_FORMS;
+	memset(&run, 0, sizeof run);
+	CHECK(!legacy_load_run(), "older runs: a CWEE run is no older format's");
 	today_magic = 0;
 }
 

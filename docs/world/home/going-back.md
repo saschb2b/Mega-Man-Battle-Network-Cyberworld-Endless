@@ -3,10 +3,18 @@ type: Feature
 title: "3. Going back, and the Net's clock"
 description: "Going back (issue #95): two older portals in Lan's HP lead to one `LAYER_BACK` layer of an area won, and each trip moves the Net's clock (`run.clock`), a tenth more HP for each later guardian."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-12T21:51:29Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 ---
 
 # 3. Going back, and the Net's clock
+
+Since 29 November 2026 a way back is a row on the pink pad's ROUTE
+screen, its second page, GO BACK
+([A layer's ways on, chosen at the pad](../../game/ways-on.md)): the area
+by name, what the trip holds under it, and its price in gold beside it,
+how much every guardian ahead grows. Its A is the trip; the link squares
+that were the older portals are lit no more, and no question is asked
+after the row. The trip, its layer and the clock are as below.
 
 An older portal goes back to an area the run has won: a layer of it at
 its act's band, its battles, dealers and data of its tier. Each trip back

@@ -1247,13 +1247,8 @@ FIT_PAGES = '300:,' + '6:A,134:,' * 4 + '2230:,' + '6:A,174:,' * 12
 
 # 0.15.0's liberation (docs/game/liberation/), with BN5's ROM beside BN6's: an
 # act 2 dark layer (seed 1's, --dev dark) played by the autopilot, its
-# battles won in one hit (onehit, god); and seed 7's fork at home before act
-# 2, its pink pad the dark way: the welcome's pages, MegaMan away from the
-# pad (its swirl shows only then), then at it, A: "Part of it's gone dark."
+# battles won in one hit (onehit, god)
 LIB_BOARD = ['--scene', 'emu', '--run-depth', '5', '--seed', '1', '--dev', 'dark,god,onehit']
-LIB_FORK = ['--scene', 'home', '--run-depth', '4', '--seed', '7', '--dev', 'quiet', '--input',
-            '40:,' + '4:A,12:,' * 4 + '160:,' + '4:A,12:,' * 6 + '0:place 120 -15 1,180:,0:place 165 -15 1,30:,6:A,'
-            + '90:,4:A,60:,4:A,60:,4:A,60:,4:A,60:,4:A,200:']
 # 0.16.0's. (the Cross Navis on a dark board, docs/game/liberation/building/
 # cross-navis-team.md: act 3's board on seed 1 with every Soul held and
 # HeatCross brought, seven Navis for two places, the TEAM screen's cursor
@@ -1552,8 +1547,15 @@ SCREENSHOTS = [
     ('home-hp', HP_7 + ['--input', HP_PAGED + '0:place 0 -20 1,30:'], [(1229, 'home-hp')], {}),
     ('home-courier', HP_7 + ['--dev', 'job=2,jobstate=2', '--input', HP_PAGED + '0:place -84 60 7,10:,6:A,124:'],
      [(1330, 'home-courier')], {}),
-    ('home-back', HP_7 + ['--input', HP_PAGED + '0:place -28 -54 7,10:,' + '6:A,100:,' * 3 + '6:A,130:,6:A,100:'],
-     [(1760, 'home-back')], {}),
+    # (the ROUTE screen, docs/game/ways-on.md: Lan's HP's pink pad, its ways on
+    # and, R, its ways back; and act 2's first exit pad, the dark layer's
+    # row under the cursor. home-back.png, a way back's question at its
+    # link, stays as 0.11.0's notes show it and is made no more)
+    ('route-home', HP_7 + ['--input', HP_PAGED + '0:place 171 0 1,10:,25:UP+RIGHT,120:,6:R,90:'],
+     [(1330, 'route-home'), (1440, 'route-back')], {}),
+    ('route-act', ['--scene', 'emu', '--run-depth', '4', '--seed', '7', '--dev', 'quiet', '--input',
+                   '150:,' + '4:A,6:,' * 40 + '30:,0:by exit,90:,6:DOWN,60:'],
+     [(820, 'route-act')], {}),
     # (home after act 2, issue #92: the plaza's Mr.Prog calls the Net's
     # news at evening; in AsterLand the request board's offer, and the
     # clerk's Order Service with the second screen's card; Lan's HP with
@@ -1872,7 +1874,8 @@ SCREENSHOTS = [
     # Darkloid's line in his phase and his blow's 40 inside his reach lit
     # red, LIBERATE FAILED! as the final turn's gauge fills, the Darkloid's
     # ENEMY DELETED! and the signal's chip at par)
-    ('bn5-lib-fork', LIB_FORK, [(420, 'liberation-fork'), (812, 'liberation-way')], {}),
+    # (liberation-fork.png and liberation-way.png, the dark way's portal in Lan's HP, stay as 0.15.0's notes show them and
+    # are made no more: a dark layer is a row of the ROUTE screen, route-act above)
     # (a guardian's draft beside HP+50 held, issue of #211: Attack+1, HP+50
     # Held 1, MegFldr1; the NaviCust with SuperArmor's known code, #212:
     # held over the board compressed, 4 blocks)

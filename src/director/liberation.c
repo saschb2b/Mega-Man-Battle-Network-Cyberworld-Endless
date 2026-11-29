@@ -65,7 +65,7 @@ bool lib_layer_dark_at(int depth, int side) {
 	if (side != LAYER_NORMAL) return false;
 	int p = (depth - 1) % CYCLE_LAYERS;
 	if (p >= 18 || p % 3 != 1) return false;
-	return lib_way_dark(p / 3, run.biome_order[p / 3]);
+	return lib_dark_taken();
 }
 
 bool lib_on(void) { return D.active && !D.town && LB.on && LB.step != LIB_STEP_DONE; }

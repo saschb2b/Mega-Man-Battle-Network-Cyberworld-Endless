@@ -1,0 +1,142 @@
+/* Lan's HP's pink pad on the ROUTE panel (director_home.h;
+ * docs/game/ways-on.md): every way on is chosen there, and every way back
+ * on a page of its own beside them, where each stood at a portal of its
+ * own before issue #922, the pink pad's taken unasked and the others a
+ * walk off the corridor. A way a row: its
+ * area as the PET names it, its guardian as MegaMan knows him
+ * (docs/game/meta/what-megaman-knows.md), what its first layer holds, and
+ * his read through the link, the words he said at its portal
+ * (home_words.c). The fork asks which area and guardian and nothing else:
+ * the act's dark layer is chosen inside the act (director_fork.c). A way
+ * back's row says its trip and its price on the Net's clock
+ * (docs/world/home/going-back.md), and its A is the trip: the panel is the
+ * question the link asked. No link square is lit. */
+#include "director_home.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "data.h"
+#include "debug.h"
+#include "director_layer.h"
+#include "director_state.h"
+#include "fork_panel.h"
+#include "fork_panel_text.h"
+#include "guardians.h"
+#include "home_words.h"
+#include "lanhp.h"
+#include "net.h"
+#include "pacing.h"
+#include "save.h"
+
+/* the ways back's portals, after the ways on's (director_home.c's HOME_WAYS) */
+#define BACK_FIRST 3
+
+bool home_forks(void) {
+	int n = 1;
+	bool sealed = false;
+	home_ways(&n, &sealed);
+	return n > 1 || home_lit_back();
+}
+
+static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
+	memset(f, 0, sizeof *f);
+	f->kind = w->route ? WAY_SPECIAL : WAY_LINE;
+	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(w->biome, LAYER_NORMAL));
+	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
+	f->known = w->meets && guardian_known(w->meets);
+	const char *who = f->known ? guardian(w->meets)->name : NULL;
+	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
+	/* (beside the name, behind the slot's diamond: his name, or NEW) */
+	fork_text_guardian(f->side, sizeof f->side, who);
+	f->side_ink = f->known ? INK_PLAIN : INK_NEW;
+	f->side_guardian = true;
+	unsigned holds = fork_holds_in(run.depth, LAYER_NORMAL, w->biome);
+	fork_text_first(f->fact, sizeof f->fact, holds);
+	snprintf(f->read, sizeof f->read, "%s", home_port_words(w->biome, w->meets, dark_way, false, w->route, holds));
+	/* (the Nest is its act's one layer) */
+	f->steps = (uint8_t)(w->biome == BIOME_NEST ? 1 : 3);
+	f->mark = -1;
+}
+
+/* a way back: the area won it goes to, and its price */
+static void way_back(ForkWay *f, int biome) {
+	memset(f, 0, sizeof *f);
+	f->kind = WAY_BACK;
+	f->page = FORK_PAGE_BACK;
+	f->mark = -1;
+	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(biome, LAYER_NORMAL));
+	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
+	/* (as a risked layer's row: what it holds under the name, its price in gold beside it) */
+	snprintf(f->fact, sizeof f->fact, "%s", fork_text_back());
+	fork_text_back_price(f->side, sizeof f->side, run.clock);
+	f->side_ink = INK_COST;
+	f->side_guardian = f->known = true;
+	snprintf(f->read, sizeof f->read, "%s", home_back_portal_words(biome, profile.back_taught, run.clock));
+}
+
+/* the panel's rows as they were offered: a way on's place in home_ways, or a way back's portal */
+static int row_way[FORK_WAYS], rows;
+
+static void fork_open(void) {
+	int n = 1;
+	bool sealed = false;
+	const RunWay *w = home_ways(&n, &sealed);
+	ForkOffer o;
+	memset(&o, 0, sizeof o);
+	rows = 0;
+	for (int k = 0; k < n && o.n < FORK_MOST; ++k) {
+		row_way[o.n] = k;
+		way_on(&o.w[o.n++], &w[k], k == 2 && w[k].biome == BIOME_UNDERNET);
+	}
+	/* (the dark way while the Secret Area stands uncleared: a row no A takes) */
+	if (sealed && o.n < FORK_MOST) {
+		ForkWay *f = &o.w[o.n];
+		row_way[o.n++] = -1;
+		memset(f, 0, sizeof *f);
+		f->kind = WAY_SEALED;
+		f->mark = -1;
+		snprintf(f->name, sizeof f->name, "%s", fork_text_sealed());
+		snprintf(f->side, sizeof f->side, "%s", fork_text_sealed_side());
+		snprintf(f->read, sizeof f->read, "%s", home_port_words(0, 0, true, true, false, 0));
+	}
+	for (int k = BACK_FIRST; k < LANHP_PORTALS && o.n < FORK_WAYS; ++k) {
+		if (home_older(k) < 0) continue;
+		row_way[o.n] = k;
+		way_back(&o.w[o.n++], home_older(k));
+	}
+	rows = o.n;
+	/* (rows that differ: a first-layer call every way on shares says nothing of the choice, and goes) */
+	bool same = n > 1;
+	for (int k = 1; k < n && k < o.n; ++k) same &= !strcmp(o.w[k].fact, o.w[0].fact);
+	for (int k = 0; same && k < n && k < o.n; ++k) o.w[k].fact[0] = 0;
+	fork_text_back_note(o.note[FORK_PAGE_BACK], sizeof o.note[0], run.clock);
+	fork_panel_open(&o);
+	if (emu_debug_on()) fprintf(stderr, "home: the pink pad's panel, %d ways on%s, %d rows\n", n, sealed ? " and the sealed dark way" : "", rows);
+}
+
+static bool fork_take(int row) {
+	if (row < 0 || row >= rows || row_way[row] < 0) return false;
+	int k = row_way[row];
+	if (k >= BACK_FIRST) {
+		if (!home_go_back(k)) return false;
+		if (!profile.back_taught) { profile.back_taught = 1; profile_save(); }
+	} else if (!home_take_way(k)) return false;
+	/* (every way leaves by the pink pad: its warp to the layer built) */
+	lanhp_portal(0, D.group, D.number, D.start_x, D.start_y, D.start_face);
+	lanhp_take(0);
+	return true;
+}
+
+int home_fork_frame(bool on_pad, bool may_open) {
+	static bool asked;
+	int row;
+	if (fork_panel_taken(&row)) return row >= 0 && fork_take(row) ? HOME_FORK_TOOK : HOME_FORK_HOLDS;
+	/* (B: asked again once he has left the pad and stepped on anew) */
+	if (!on_pad) { asked = false; return HOME_FORK_IDLE; }
+	if (!asked && may_open) {
+		asked = true;
+		fork_open();
+	}
+	return HOME_FORK_HOLDS;
+}

@@ -283,6 +283,8 @@ int run_dark_area(int act) {
 	return h >> 20 & 1 ? alt : own;
 }
 
+bool run_dark_act(int act) { return run_dark_area(act) >= 0; }
+
 /* BN5's own Darkloid of the act's dark layer, where its ROM brought them
  * into BN6's engine (xnavi_bn5.c): BN5's missions meet BlizzardMan first,
  * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md), so the
@@ -400,10 +402,10 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	 * way to it, its second guardian: docs/game/liberation/special-routes.md) */
 	if (act >= nest_act()) {
 		int g = run.boss_order[BIOME_NEST];
-		way[0] = (RunWay){ BIOME_NEST, g, g, false, false };
+		way[0] = (RunWay){ BIOME_NEST, g, g, false };
 		if (!route) return 1;
 		g = run_nest_second();
-		way[1] = (RunWay){ BIOME_NEST, g, g, false, true };
+		way[1] = (RunWay){ BIOME_NEST, g, g, true };
 		return 2;
 	}
 	int alt_navi = 0, dark_navi = 0, alt = run_route_alt(act, &alt_navi);
@@ -416,7 +418,7 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	if (route && alt >= 0 && dark < 0 && (b[2] = route_third(act, alt, alt_navi, &navi[2])) >= 0) n = 3;
 	for (int k = 0; k < n; ++k) {
 		int x = run_xguardian_at(act, b[k]);
-		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], k < 2 && run_dark_area(act) == b[k], route && k == 2 && !(dark >= 0 && dark_open) };
+		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], route && k == 2 && !(dark >= 0 && dark_open) };
 	}
 	return n;
 }

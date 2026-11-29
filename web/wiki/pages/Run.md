@@ -25,7 +25,7 @@ A run begins at home, in Lan's room in [[Central_Town]]. Step up to his PC and p
 
 Each layer is a new layout of platforms and walkways in the style of one of the game's [[Areas|areas]]. Find the exit pad to go one layer deeper. On the way the area's [[Viruses|viruses]] meet MegaMan in BN6's own random [[Battles|battles]], and each act is about one virus family, named on the act's card ([[Encounter_groups]]). [[Mystery_Data]], a [[Shops|Net Dealer]] and a Recovery Mr.Prog ([[Healing]]) stand along the way.
 
-Three layers make an [[Acts|act]], and a [[Guardians|guardian]] Navi waits in an arena at the end of each. His Guardian Data ([[Rewards]]) takes MegaMan [[Home|home]] to Lan's HP, where two portals lead to the next act's areas. Beside each MegaMan reads the area's data and its guardian's signal, so the player chooses the fight the [[Folder|folder]] answers. Down the stairs and out of the front door is Central Town, which remembers the run: its people speak of it, and three of them post a [[Jobs|request]] for the act ahead.
+Three layers make an [[Acts|act]], and a [[Guardians|guardian]] Navi waits in an arena at the end of each. His Guardian Data ([[Rewards]]) takes MegaMan [[Home|home]] to Lan's HP, where the pink pad's ROUTE screen lists the ways into the next act. For each MegaMan reads the area's data and its guardian's signal, so the player chooses the fight the [[Folder|folder]] answers. Down the stairs and out of the front door is Central Town, which remembers the run: its people speak of it, and three of them post a [[Jobs|request]] for the act ahead.
 
 | Stage | Layers | Ends in |
 | --- | --- | --- |

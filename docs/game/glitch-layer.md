@@ -3,7 +3,7 @@ type: Design
 title: "The Glitch layer"
 description: "A rare side layer behind a glitching warp: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T15:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 sources:
   - id: owner
     resource: "The owner's brief, given in the project's sessions on 4 November 2026"
@@ -135,6 +135,17 @@ the exit to the next layer).
 | Its pay | tougher viruses, better data | BN5's par tiers, a route | data from deeper, the copy's pick |
 
 ## The warp
+
+Since 29 November 2026 the warp is the exit pad itself
+([A layer's ways on, chosen at the pad](ways-on.md), issue #922): no
+second pad stands on a spur. The exit pad of the act's first layer
+glitches as the warp did (torn rows, another pad's look under BN6's
+mosaic), stepping on it opens the ROUTE screen, and the Glitch layer is
+its second row, "???" with its letters breaking up, MegaMan's read of it
+his old words at the warp. It stands in the act's second layer's place,
+at that layer's depth, and its exit leads to the guardian's layer: taking
+it gives up the second layer's dealer and heal, as the row says. What
+follows describes the warp as it stood on its spur, a layer more.
 
 A pad on the floor, one of BN6's own overworld objects (sprite list 7:
 the big framed warp pad 0x06, the green oval pad 0x22, the

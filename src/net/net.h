@@ -27,7 +27,6 @@ typedef enum {
 	OBJ_TRADER,
 	OBJ_BUGTRADER,
 	OBJ_BOSS,        /* the layer's guardian, in its arena; param: navi */
-	OBJ_UNDERNET,    /* warp to an Undernet layer */
 	OBJ_SECRET_GATE, /* needs three secret fragments */
 	OBJ_NPC,
 	OBJ_CHALLENGE,   /* optional hard battle */
@@ -41,7 +40,6 @@ typedef enum {
 	OBJ_UNIT,        /* a dark layer's unit, a DarkHole's guardian or the Darkloid, or a Navi of its team (docs/game/liberation/);
 	                    param: its sprite | animation << 8 | its sprite list << 16 | its number << 20 (the team's after the units') */
 	OBJ_BATTLER,     /* a Virus Battler Mr.Prog, BN6's minigame (docs/world/level-design/virus-battler.md); param: his Battler, 1-5 */
-	OBJ_GLITCH,      /* a glitching warp to the run's Glitch layer (docs/game/glitch-layer.md) */
 	OBJ_COPY,        /* the copy at a Glitch layer's heart, fought in its forms (docs/game/glitch-layer.md) */
 	OBJ_TOURNEY,     /* a tournament's Mr.Prog, off the way: three Navis in a row for its champion's prize (docs/game/tournament.md) */
 	OBJ_KINDS
@@ -243,8 +241,8 @@ extern bool layer_make_dark;
  * the caller knows whether it is one) */
 enum {
 	HOLDS_DEALER = 1u << 0, HOLDS_HEAL = 1u << 1, HOLDS_TRADER = 1u << 2, HOLDS_PROGRAMS = 1u << 3,
-	HOLDS_BUGTRADER = 1u << 4, HOLDS_SERVER = 1u << 5, HOLDS_DUEL = 1u << 6, HOLDS_UNDERNET = 1u << 7,
-	HOLDS_GATE = 1u << 8, HOLDS_GUARDIAN = 1u << 9, HOLDS_GLITCH = 1u << 10, HOLDS_TOURNEY = 1u << 11
+	HOLDS_BUGTRADER = 1u << 4, HOLDS_SERVER = 1u << 5, HOLDS_DUEL = 1u << 6,
+	HOLDS_GATE = 1u << 8, HOLDS_GUARDIAN = 1u << 9, HOLDS_TOURNEY = 1u << 10
 };
 unsigned layer_holds(uint32_t seed, int depth, int biome, int kind);
 /* The game runs at most 16 NPCs on a map (BN6_NPC_COUNT) and leaves the

@@ -48,11 +48,14 @@ void runlog_tally_load(uint32_t seed);
  * the run ends (run-choices): a choice made; a frame on the map, a frame
  * of battle; the folder as a layer notes it (`hash`: an edit where it
  * differs from the last); a layer entered (`key` its depth and kind, so a
- * CONTINUE's rebuild counts it once), dark or the Undernet's */
+ * CONTINUE's rebuild counts it once), dark, or `side` the Undernet's or
+ * the Glitch layer (LAYER_*); a layer's fork shown on the ROUTE panel
+ * (`key` the layer, counted once: docs/game/ways-on.md) */
 void runlog_choice(int choice);
 void runlog_walked(void);
 void runlog_fought(void);
 void runlog_folder(uint32_t hash);
-void runlog_layer_entered(uint32_t key, bool dark, bool undernet);
+void runlog_layer_entered(uint32_t key, bool dark, int side);
+void runlog_fork_shown(uint32_t key);
 
 #endif

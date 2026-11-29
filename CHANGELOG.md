@@ -5,11 +5,41 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Where the run goes next, you choose on one screen.** The run has
+  branched for a long time, and a player deep into the game had not seen
+  it: the Undernet's way was a second pad at a detour's end, an act's
+  other area a link square off the corridor in Lan's HP, and a dark
+  layer could wait behind the pad that asked nothing. Now every choice
+  is on the pad you take anyway, on the new ROUTE screen: a row for each
+  way with what it holds and, in gold, what it costs; the route drawn at
+  its foot, the ways meeting again at the guardian; and MegaMan's read
+  of the way under the cursor, with his HP beside it. A takes the row, B
+  closes the screen (issue #922). Thanks to Agergo100 for the idea.
+  - **In Lan's HP** it lists the ways into the next act, each with its
+    guardian (NEW for one never met), and on a second page (L or R) the
+    ways back with their price. No link square is a portal any more.
+  - **Inside every act from the second**, the first layer's exit pad
+    asks: the act's second layer as it is, with its Net Dealer, heal and
+    NaviCust vendor, or a risked layer in its place. That is the
+    Undernet's layer, a dark layer where the act offers one, or the
+    run's Glitch layer. They no longer come on top of the act's three
+    layers: taking one gives up the shop and the heal before the
+    guardian, and the screen says so. The cursor never starts on the
+    risked row.
+  - The dark warp and the Glitch warp no longer stand on a layer's
+    floor; the exit pad itself glitches where a Glitch layer waits.
+  - Runs saved by an older build continue, their layer made afresh; a
+    run saved on a dark layer stays on it.
+
+- **MegaMan says what he senses, straight.** His reads at a fork opened
+  with "Where this pad leads..." and "Out there...". Both are gone: "A
+  strong virus signal!"
+
 - **The tournament is an event now, off the way, and it grows.** It no
   longer stands in a guardian's place; arenas hold their guardian again.
   On an act's first layer, rarely (about one act in four, from act 2), a
-  Mr.Prog runs a tournament at the end of a side path, as ProtoMan waits
-  for his duel. His terms, then the question, the cursor on No. A Yes is
+  Mr.Prog runs a tournament on a ring of its own, two Navis watching, as
+  ProtoMan waits for his duel. His terms, then the question, the cursor on No. A Yes is
   one try: Battle Network 4's bracket, three Navis in a row with no heal
   between. Lose a round and you are out with 1 HP, as in ProtoMan's
   netbattle, but the dive goes on. Only the champion is paid: a Navi

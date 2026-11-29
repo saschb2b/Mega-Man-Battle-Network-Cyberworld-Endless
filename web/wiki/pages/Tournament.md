@@ -15,15 +15,15 @@ infobox:
   A loss: 1 HP and out; the run goes on
   Since: {{v|0.20.0}}
 ---
-The **tournament** is a rare event on a layer in *Battle Network 4*'s manner. A Mr.Prog runs it at the end of a side path, off the way, as ProtoMan waits for his [[Rival|duel]]. It is entered once or left alone. Entered, it is three Navis in a row on BN4's own bracket screen, MegaMan's HP carried from round to round. A round lost leaves him with 1 HP and out of it, and the [[Run|run]] goes on. Only its champion is paid, and each tournament a run wins makes the next one bigger. It needs the BN4 ROM beside BN6's ([[Battle_Network_4]]).
+The **tournament** is a rare event on a layer in *Battle Network 4*'s manner. A Mr.Prog runs it on a ring of its own, off the way, as ProtoMan waits for his [[Rival|duel]]. It is entered once or left alone. Entered, it is three Navis in a row on BN4's own bracket screen, MegaMan's HP carried from round to round. A round lost leaves him with 1 HP and out of it, and the [[Run|run]] goes on. Only its champion is paid, and each tournament a run wins makes the next one bigger. It needs the BN4 ROM beside BN6's ([[Battle_Network_4]]).
 
 ## Where one stands
 
-- **An [[Acts|act]]'s first layer**, from act 2 on, at the end of a side path the layer's data left free. The rival's duel keeps each act's second layer and the [[Guardians|guardian]] the third.
+- **An [[Acts|act]]'s first layer**, from act 2 on, on a ring: a small framed platform by one bridge, the Mr.Prog at its back and two Navis who came to watch beside him. The rival's duel keeps each act's second layer and the [[Guardians|guardian]] the third.
 - **Rarely:** one act in four, by the run's seed. About 4 short runs in 10 hold one, 1 in 16 two; the [[Endless_Net|endless net]] about three in two cycles.
-- **Never** at the Nest, on a guardian's layer, on a side layer, or on the layer of the run's [[Glitch_layer|Glitch warp]]. It may share its layer with a [[Virus_Battler]].
+- **Never** at the Nest, on a guardian's layer, on a side layer, or on the layer whose exit pad leads to the run's [[Glitch_layer|Glitch layer]]. It may share its layer with a [[Virus_Battler]].
 
-In [[Lan's_HP]], MegaMan's read of a way whose first layer holds one says "A crowd of Navis' signals!". The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out. Nothing is rolled as the act goes: where it stands and who is in it are the seed's, and a reset or a CONTINUE changes none of it.
+In [[Lan's_HP]], the ROUTE screen's row of a way whose first layer holds one says "Tournament", and MegaMan's read of it "A crowd of Navis' signals!". The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out. Nothing is rolled as the act goes: where it stands and who is in it are the seed's, and a reset or a CONTINUE changes none of it.
 
 ## The question
 

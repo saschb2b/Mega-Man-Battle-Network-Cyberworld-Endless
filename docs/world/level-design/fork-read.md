@@ -3,7 +3,7 @@ type: Feature
 title: "A fork's read"
 description: "MegaMan reads the layer behind each way at a fork (an exit pad beside a dark warp, the warp itself, Lan's HP's portals): a Server's signal, the NaviCust vendor, a trader, the Net Dealer, a dark board, from the seed before the layer is built (`layer_holds`, `fork_words.c`)."
 tags: [world, level-design, design, voice]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T00:52:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 sources:
   - id: core-loop
     resource: "docs/game/core-loop.md, Phase 2: MegaMan reads the next layer at a fork"
@@ -105,3 +105,31 @@ Server it read, and the portal's way the trader.
 of its own ([the voice rules](../../voice/rules.md), Where the lines live);
 the Undernet's line is in `service_words.c` with the warp's other words.
 Each call is one box of six words or fewer, no flags in the catalog.
+
+## On the ROUTE screen (29 November 2026)
+
+The read was built and the fork was still not shown: a player deep into
+the game had not seen that the run branches (issue #922).
+[A layer's ways on, chosen at the pad](../../game/ways-on.md) puts every
+choice of where the run goes next on one screen at the pink pad, each way
+a row, and these lines are MegaMan's word there on the way under the
+cursor, in its NAVIGATOR box. What changed here:
+
+- **Where he reads.** No longer within three panels of the exit pad
+  (`fork_pad_read` is gone), nor at a dark warp or a link, which stand no
+  more: on the screen, at the exit pad of an act's first layer from the
+  second act and at Lan's HP's pink pad. Where the pink pad is the one
+  way, A facing it still has him read it.
+- **The forks.** A layer's fork is no roll of its own (12% of layers)
+  but every act's, at its first layer's exit: the act's second layer as
+  it is, or a risked layer in its place. The act's fork in Lan's HP no
+  longer holds a dark layer behind one way, so "Part of it's gone dark"
+  is said no more there; of a dark layer's row he says "Lan... It's gone
+  dark!" and "Dark panels,like Nebula's!".
+- **No opener.** "Where this pad leads..." and "Out there..." are cut,
+  the owner's direction at the first build
+  ([the voice rules](../../voice/rules.md), Directions from the owner):
+  he says the call alone, "A strong virus signal!", and with nothing of
+  note "It's quiet,Lan.". The row names where the way leads.
+- **The same roll.** The rows' own words come from `layer_holds` as the
+  read does (`fork_panel_text.c`).

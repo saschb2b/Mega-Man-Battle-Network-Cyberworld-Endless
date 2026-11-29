@@ -9,5 +9,8 @@
  * are story_words.c's, the warp's talk and the copy's declared in
  * scripts.h */
 const char *glitch_stage_words(int stage);
+/* MegaMan's read of the Glitch layer's way at a layer's fork, a talk's
+ * boxes (the ROUTE panel's, docs/game/ways-on.md) */
+const char *glitch_way_words(void);
 
 #endif

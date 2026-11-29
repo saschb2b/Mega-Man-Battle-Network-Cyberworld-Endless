@@ -3,7 +3,7 @@ type: Style Guide
 title: "Voice"
 description: "Voice guide for every character line, measured from BN6's script: about six words a box, how BN6's people talk, the cast, what reads machine-written, what nobody says, where lines live, checks before committing."
 tags: [voice]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 ---
 
 # Voice
@@ -313,6 +313,9 @@ Check for these before committing a line:
   word or a sound.
 - **No feeling at all:** a box with no reaction, no warmth, no humor,
   where BN6 would put one.
+- **An opener that sets the scene before the fact:** "Where this pad
+  leads... A strong virus signal!" BN6's MegaMan says what he senses and
+  nothing before it: "Lan! A strong virus signal!"
 - **Hedging and politeness padding:** "it seems that", "you might want
   to". BN6's people say it straight.
 
@@ -423,7 +426,12 @@ them applied: docs/voice/README.md says how.
 Standing directions from the dashboard land here, in the owner's words
 with the date, and outrank the rest of this page where they differ.
 
-(None yet.)
+- **29 November 2026, on MegaMan's read at a fork** ("Where this pad
+  leads... Someone's selling programs!"): "that is so ai speak. no way
+  that is how megaman would talk". He says what he senses, straight; no
+  phrase before it that points at the place or frames the sentence
+  ("Where this pad leads...", "Out there..."). Both openers are gone
+  (`fork_words.c`); the same shape in any line is cut the same way.
 
 ## Before you commit a line
 

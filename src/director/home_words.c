@@ -13,7 +13,7 @@
 #include "net.h"
 #include "run.h"
 
-const char *home_words(const char *beaten, int ways, const char *const ports[3], const char *sealed, int route) {
+const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	static char words[400];
 	const char *who = beaten ? beaten : "The guardian";
 	int act = (run.depth - 1) % CYCLE_LAYERS / 3;   /* (acts cleared in this cycle, the Nest's 0) */
@@ -28,19 +28,14 @@ const char *home_words(const char *beaten, int ways, const char *const ports[3],
 		snprintf(words, sizeof words, "@M Whew... %s was tough.|@L But we won! Home sweet home!", who);
 	else
 		snprintf(words, sizeof words, "@M Home again,Lan!|@L Alright! Let's get set for the next dive!");
-	/* (the portals and where they are: docs/world/home/; a special route's
-	 * way where it comes out, docs/game/liberation/) */
+	/* (how many ways lead on: the pink pad shows them, docs/game/ways-on.md;
+	 * a special route's among them, docs/game/liberation/) */
 	size_t k = strlen(words);
-	if (route == 1 && ways == 2)
-		snprintf(words + k, sizeof words - k, "|@M And Lan... The route we found in the dark!|@M It comes out at the %s. Way down,too!", ports[1]);
-	else if (route == 2 && ways == 3)
-		snprintf(words + k, sizeof words - k, "|@M Three ways! The %s,the %s...|@M And the %s! The route we found in the dark!", ports[0], ports[1], ports[2]);
-	else if (ways == 2)
-		snprintf(words + k, sizeof words - k, "|@M Two ways open this time! The %s and the %s!", ports[0], ports[1]);
-	else if (ways == 3)
-		snprintf(words + k, sizeof words - k, "|@M Three ways! The %s,the %s...|@M And something dark at the %s.", ports[0], ports[1], ports[2]);
+	if (route) snprintf(words + k, sizeof words - k, "|@M And Lan... The route we found in the dark!|@M It's open now. Way down,too!");
+	else if (ways == 2) snprintf(words + k, sizeof words - k, "|@M Two ways open this time!");
+	else if (ways == 3) snprintf(words + k, sizeof words - k, "|@M Three ways open this time!");
 	k = strlen(words);
-	if (sealed) snprintf(words + k, sizeof words - k, "|@M Something dark waits at the %s too...", sealed);
+	if (sealed) snprintf(words + k, sizeof words - k, "|@M And something dark,sealed off...");
 	return words;
 }
 
@@ -72,7 +67,7 @@ static const char *area_feel(int biome) {
 	return biome >= BIOME_ACDC_HP && biome <= BIOME_SKY_HP ? "@M Cozy data... A town's homepage?" : "@M Hmm... I can't read much from here.";
 }
 
-const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool board, bool route, unsigned holds) {
+const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool route, unsigned holds) {
 	static char words[400];
 	/* (the Cybeast below the endless Nest: a growl, never a Navi's signal;
 	 * docs/game/bosses/super-bosses.md) */
@@ -93,9 +88,6 @@ const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool bo
 	size_t k = strlen(words);
 	const char *read = sealed ? NULL : fork_words(holds, false, FORK_PORTAL);
 	if (read) snprintf(words + k, sizeof words - k, "|%s", read);
-	/* (its act's dark layer that way: docs/game/liberation/) */
-	k = strlen(words);
-	if (board && !sealed) snprintf(words + k, sizeof words - k, "|@M And Lan... Part of it's gone dark.|@M Dark panels,like Nebula's!");
 	/* (the special route's way: the one they found on a dark layer's
 	 * board, so MegaMan knows it, not where it leads) */
 	if (route && !sealed) {
@@ -104,11 +96,6 @@ const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool bo
 		return ours;
 	}
 	return words;
-}
-
-const char *home_portal_name(int k) {
-	static const char *const names[] = { "pink pad", "link up top", "link on the right", "link on the left", "link down front" };
-	return k >= 0 && k < (int)(sizeof names / sizeof *names) ? names[k] : "link";
 }
 
 /* how far the Net's clock has run, in MegaMan's words */
@@ -127,7 +114,7 @@ const char *home_back_portal_words(int biome, bool taught, int clock) {
 	static char words[240];
 	const char *area = guardian_area_in_text(biome, LAYER_NORMAL);
 	if (!taught)
-		snprintf(words, sizeof words, "@M This link leads back to %s!|@M We could stock up there,Lan.|@M But the Net's clock keeps running...|"
+		snprintf(words, sizeof words, "@M This one leads back to %s!|@M We could stock up there,Lan.|@M But the Net's clock keeps running...|"
 			"@M Each trip back,the guardians ahead get tougher!", area);
 	else if (clock)
 		snprintf(words, sizeof words, "@M This one goes back to %s.|@M Another notch on the Net's clock,though...", area);
@@ -136,9 +123,7 @@ const char *home_back_portal_words(int biome, bool taught, int clock) {
 	return words;
 }
 
-const char *home_back_question(void) { return "Go back,Lan?\n"; }
 
-const char *home_on_question(void) { return "Go this way,Lan?\n"; }
 
 const char *home_back_words(int clock) {
 	if (clock >= 4) return "@M Home again,Lan...|@M The Net's copying fast now.|@L Then no more stalling! Let's dive!";

@@ -3,7 +3,7 @@ type: Tool
 title: "A battle on demand"
 description: "Dev steps for `--input` and `tools/play.py`: `battle` (the layer's next random battle), `foes` (named enemies at their panels), `lab` (the same foes as the Battle Lab's test battle, inside a snapshot of the game), `swap` (a Navi swapped mid-battle for the next), `xrecord` (a BN5 record), `bracket` (BN4's tournament bracket moved into BN6), `status` (a panel's type too), `chip`, `folder` and `sig`, with `tools/xcontrol.py` and `tools/xfamily.py`'s battle checks."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-21T23:10:10Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 ---
 
 # A battle on demand
@@ -212,9 +212,10 @@ path's gate set: its MaxHP its struct2 row's, deleted, the results, BN6's
 delete counts and the rare path's byte untouched through every frame.
 
 The `glitch` step (`--input`'s `0:glitch`, play.py's `glitch`) puts
-MegaMan two panels from the layer's Glitch warp, or a Glitch layer's
-copy ([the Glitch layer](../game/glitch-layer.md)); `--talk glitch:FRAME` and
-`--talk copy:FRAME` open their talk.
+MegaMan two panels from the exit pad that leads to the Glitch layer
+([the ways on](../game/ways-on.md)), or from a Glitch layer's copy
+([the Glitch layer](../game/glitch-layer.md)); `--talk copy:FRAME` opens
+the copy's talk.
 
 The `sig` step (`--input`'s `0:sig`, play.py's `sig`) puts MegaMan in the
 layer's signature, the room it is remembered by ([Identity](../world/level-design/identity.md),

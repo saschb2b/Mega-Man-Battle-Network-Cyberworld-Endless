@@ -653,9 +653,13 @@ run, a Navi chip a round, the act's card), this one holds.
 
 ### Where, and how rare
 
-- **An act's first layer**, at the end of a side path the layer's data
-  left free (the longest first; in a room where it has none): off the
-  way, as ProtoMan's ring is. The rival's duel keeps each act's second
+- **An act's first layer**, on a ring of its own: a 3x3 platform off a
+  far room by one bridge, carved as a guardian's arena is and drawn as
+  the area's own framed pad, as ProtoMan's ring is. The Mr.Prog stands at
+  its back, facing the way in, and beside its middle two Navis who came
+  to watch, each with a line. No data lands on it. (The owner, on the
+  first build's lone Mr.Prog at a side path's end: "it doesn't look like
+  a tournament". A layer with no room for a ring still stands him there.) The rival's duel keeps each act's second
   layer and the guardian the third, so no layer holds two fights with a
   Navi. It may share its layer with a Virus Battler.
 - **One act in four**, by the run's seed, from the second act on (the
@@ -664,17 +668,18 @@ run, a Navi chip a round, the act's card), this one holds.
 - **Never** the Nest, a guardian's layer, a side layer, or the layer of
   the run's Glitch warp (one rare thing a layer); never with the extras'
   switch off, nor without BN4's ROM, whose screen shows every bracket
-  (call 6 stands).
+  (call 6 stands). (The Glitch layer's way is its layer's exit pad's
+  since the ROUTE screen; that layer is still left free.)
 - **No profile gate** (call 2 falls): the gate was there because a Yes
   could end a first run, and it no longer can.
-- **Told at home:** MegaMan's read of a way whose first layer holds one
-  says "A crowd of Navis' signals!" ([a fork's
-  read](../world/level-design/fork-read.md)). The act's card and the
-  arena say nothing of it.
+- **Told at home:** the ROUTE screen's row of a way whose first layer
+  holds one says "Tournament", and MegaMan's read of it "A crowd of
+  Navis' signals!" ([a fork's read](../world/level-design/fork-read.md)).
+  The act's card and the arena say nothing of it.
 
 ### One try
 
-A Mr.Prog runs it (the talkers' own look, BN6's). His welcome, then his
+A Mr.Prog runs it (the talkers' own look, BN6's), the ring's announcer. His welcome, then his
 terms in capitals and in kind: its title, "THREE ROUNDS IN A ROW,NO
 PATCH-UPS!", who is back for a rematch, what its champion takes, "ONE TRY!
 LOSE,AND YOU'RE OUT.", then "ENTER THE TOURNAMENT?", Yes and No, the cursor
@@ -771,9 +776,13 @@ keeps the run as it stood before the talk.
 ### As built
 
 - **Its layers:** `run_tourney_at` (`src/core/run_tourney.c`);
-  `layer_tourney` and the Mr.Prog's place (`src/net/net_pieces.c`,
-  `place_tourney` in `src/net/net_gen.c`, `OBJ_TOURNEY`); `HOLDS_TOURNEY`
-  for the fork's read. `LAYER_MAKE` 180.
+  `layer_tourney` (`src/net/net_pieces.c`); the ring carved with
+  `arena_attach` after the layout (`layer.ring`, `RING_SIZE` 3, a
+  `ROOM_PAD`), its three stood first by `place_ring`, `place_tourney` the
+  side path's end where no ring fits (`src/net/net_gen.c`, `OBJ_TOURNEY`,
+  `param` 1 and 2 the two who watch); `HOLDS_TOURNEY` for a way's read,
+  "Tournament" on the ROUTE screen's row (`fork_panel_text.c`).
+  `LAYER_MAKE`: `180-tournament-on-a-layer.txt`.
 - **His talk:** `ta_tourney` in the layer's archive (a welcome and the
   director's cue), his terms, question, the prize's script and the loss's
   words in `src/layer/tourney_words.c`. The terms are said from the

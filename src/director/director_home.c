@@ -56,20 +56,22 @@ static void work_out_ways(void) {
 		int px, py;
 		lanhp_portal_spot(k, &px, &py);
 		fprintf(stderr, "home: way %d area %d guardian %d (meets %d), portal at %d,%d%s%s%s\n", k, ways[k].biome, ways[k].navi,
-			ways[k].meets, px, py, ways[k].board ? ", a dark layer that way" : "", ways[k].route ? ", the special route's" : "",
+			ways[k].meets, px, py, "", ways[k].route ? ", the special route's" : "",
 			sealed && k == nways - 1 ? ", the dark way sealed after it" : "");
 	}
 	for (int j = 0; j < nolder; ++j) fprintf(stderr, "home: back %d to depth %d area %d%s\n", j, older[j], biome_for_depth(older[j]),
 		run.back_spent >> j & 1 ? ", taken this visit" : "");
 }
 
-unsigned home_lit(void) {
-	unsigned lit = (1u << nways) - 1;
-	for (int j = 0; j < nolder; ++j) if (!(run.back_spent >> j & 1)) lit |= 1u << (HOME_WAYS + j);
-	return lit;
+unsigned home_lit_back(void) {
+	unsigned back = 0;
+	for (int j = 0; j < nolder; ++j) if (!(run.back_spent >> j & 1)) back |= 1u << (HOME_WAYS + j);
+	return back;
 }
 
-unsigned home_lit_back(void) { return home_lit() & ~((1u << HOME_WAYS) - 1); }
+/* (the pink pad's own warp where it is the one way; where the run forks,
+ * or a way back waits, it opens the panel instead: home_fork.c) */
+unsigned home_lit(void) { return nways > 1 || home_lit_back() ? 0u : 1u; }
 
 int home_older(int k) {
 	int j = k - HOME_WAYS;

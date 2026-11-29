@@ -140,7 +140,10 @@ typedef struct {
 	bool last_stop_told;   /* ... and named the Net Dealer and the heal before the guardian's arena */
 	bool heal_declined;    /* ... and MegaMan turned away from the heal the arrow led to: the way on is the exit's again until L (heal_turn_watch) */
 	int heal_near;         /* ... the shortest walk to that heal since, in panels plus one (0: none measured yet) */
-	bool fork_told;        /* ... and, at a fork's exit pad, read the layer past it (director_fork.c) */
+#define FORK_UNROLLED (-2)
+	int fork_side;         /* (FORK_UNROLLED until first asked) the risked layer this layer's exit pad leads to in the act's second layer's place (director_way.h's ALT_UNDERNET, ALT_GLITCH, ALT_DARK), ALT_NONE none (director_fork.c) */
+	bool fork_open;        /* ... the run's own way chosen there: the pad warps */
+	bool fork_asked;       /* ... its panel shown since MegaMan stepped on the pad */
 	bool final_told;       /* ... and, the short net's last guardian fallen, said the run is won */
 	int code_due;          /* a program whose compression code was entered for the first time in any run, until MegaMan says Dad keeps it (issue #50) */
 	bool reg_due;          /* a RegUp just found, until MegaMan says what Reg memory MegaMan has now (issue #51) */

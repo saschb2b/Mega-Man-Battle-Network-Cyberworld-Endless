@@ -366,37 +366,18 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const 
 	return i;
 }
 
-/* The dark warp's question, Yes setting its flag */
-static void undernet_ask(TextArchive *t, ScriptsChoice c, bool deeper, int no) {
-	ta_ask_in(t, FACE_MEGAMAN, deeper ? "Even deeper into the\nUndernet... Go in?\n" : "A warp into the\nUndernet! Go in?\n", no, true, true);
-	ta_flag_set(t, c.flag);
-	ta_end(t);
-}
-
-int ta_undernet(TextArchive *t, ScriptsChoice c, bool deeper, bool server) {
-	int no = ta_closing(t);
-	const char *exit = deeper ? "Its exit leads back to the main path." : "Its exit leads to the next layer.";
-	/* (said on the layer, a later talk is where its exit leads and the
-	 * question, as a choice's are: session 78) */
-	int later = ta_script(t);
-	bool first = true;
-	ta_pages(t, exit, FACE_MEGAMAN, &first);
-	undernet_ask(t, c, deeper, no);
-	int i = ta_script(t);
-	ta_if_told(t, c, later);
-	/* what is in there, where it is chosen (a playtester kept off one, not
-	 * knowing what it was for): the Undernet's viruses, its richer Mystery
-	 * Data and BugFrag Trader, and where its exit leads */
-	first = true;
-	ta_pages(t, deeper ? "Even tougher viruses down there!|And richer data,too!" : "The Undernet,Lan!|Tougher viruses,and richer data!|A BugFrag Trader,too!",
-		FACE_MEGAMAN, &first);
-	/* (what the Undernet behind it holds, read from its seed: a Server's
-	 * signal, as at the exit pad beside it, docs/world/level-design/fork-read.md) */
-	if (server) ta_pages(t, "And a strong virus signal!", FACE_MEGAMAN, &first);
-	ta_pages(t, exit, FACE_MEGAMAN, &first);
-	ta_told(t, c);
-	undernet_ask(t, c, deeper, no);
-	return i;
+/* The Undernet's detour at a layer's fork (docs/game/ways-on.md), MegaMan's
+ * read of it on the ROUTE panel, a talk's boxes: the Undernet's viruses,
+ * its richer Mystery Data and BugFrag Trader (a playtester kept off one,
+ * not knowing what it was for), a Server's signal where the layer behind
+ * it holds one, read from its seed (docs/world/level-design/fork-read.md),
+ * and where its exit leads; `deeper` from the Undernet's own layers */
+const char *undernet_way_words(bool deeper, bool server) {
+	static char words[240];
+	snprintf(words, sizeof words, "%s%s|@M %s",
+		deeper ? "@M Even tougher viruses down there!|@M And richer data,too!" : "@M Tougher viruses,and richer data!|@M A BugFrag Trader,too!",
+		server ? "|@M And a strong virus signal!" : "", deeper ? "Its exit leads back to the main path." : "Its exit leads to the next layer.");
+	return words;
 }
 
 /* What MegaMan senses behind the golden gate where Bass waits (docs/

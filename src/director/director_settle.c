@@ -45,7 +45,7 @@ static bool arriving(void) { return D.warping || (D.checkpoint && on_map() && !e
 
 bool director_settles(void) {
 	return (won_back || arriving()) && D.active && !D.town && !D.gameover && boss_idle() && !D.challenge && !D.battler_series &&
-		!talk_busy() && !director_pick_shown();
+		!talk_busy() && !director_pick_shown() && !director_fork_shown();
 }
 
 /* A on the RESULT's pages, a press every eight frames; none after it, on

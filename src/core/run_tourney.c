@@ -21,7 +21,7 @@ bool run_tourney_at(int depth) {
 	 * opening) */
 	if (p >= 18 || p % 3 || (!loop && act < 1)) return false;
 	if (run.mode == RUN_SHORT && (loop || act > 2)) return false;
-	/* (nor the layer of the run's Glitch warp: one rare thing a layer) */
+	/* (nor the layer whose exit pad leads to the run's Glitch layer: one rare thing a layer) */
 	if (run_glitch_at(depth)) return false;
 	/* (dev: every such layer) */
 	if (run_debug_bracket) return true;
