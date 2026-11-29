@@ -383,7 +383,6 @@ static int nearest_rooms(int from, int *out, int max, int reach) {
 }
 
 #define MIN_FLOOR 120   /* panels a layer has at least */
-#define ARENA_SIZE 5    /* the guardian's arena, panels a side */
 #define HEAL_REACH 8    /* the heal before an arena, its walk from the room at its door at most */
 
 static int floor_cells(void) {
@@ -531,24 +530,6 @@ static void finish_rooms(uint32_t seed, const LayerKit *kit) {
 	}
 	/* (a dark layer flat: the board's units stand on one floor) */
 	layer_raise_rooms(seed, layer.dark ? NULL : kit);
-}
-
-/* A guardian's arena, `arena_n` panels a side, on the layout just built,
- * a guardian's size instead where `fallback` and his finds no room. */
-static bool arena_fits(int arena_n, bool fallback, int rise, ArenaInfo *arena) {
-	/* (a gate the walk meets on its line first, net_arena.c; where its
-	 * arena leaves the layer too big for the map, the side's middle) */
-	static uint8_t cells[MAP_H][MAP_W];
-	memcpy(cells, layer.cell, sizeof cells);
-	int rooms = layer.nrooms;
-	for (int lined = 1; lined >= 0; --lined) {
-		int got = arena_attach(arena_n, arena, lined, rise);
-		if (got < 0 && fallback) got = arena_attach(ARENA_SIZE, arena, lined, rise);
-		if (got >= 0 && ng_fits(rise)) return true;
-		memcpy(layer.cell, cells, sizeof cells);
-		layer.nrooms = rooms;
-	}
-	return false;
 }
 
 /* The layout: the planned one, then any of the area's, last the plainest

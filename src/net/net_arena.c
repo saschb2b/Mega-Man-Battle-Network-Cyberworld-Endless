@@ -125,3 +125,21 @@ bool arena_approach(int x, int y) {
 	int from = d == DIR_S ? r->y + r->h : a->y + a->h, to = d == DIR_S ? a->y : r->y;
 	return x == a->ax && y >= from && y < to;
 }
+
+/* A guardian's arena, `arena_n` panels a side, on the layout just built,
+ * a guardian's size instead where `fallback` and his finds no room. */
+bool arena_fits(int arena_n, bool fallback, int rise, ArenaInfo *arena) {
+	/* (a gate the walk meets on its line first, net_arena.c; where its
+	 * arena leaves the layer too big for the map, the side's middle) */
+	static uint8_t cells[MAP_H][MAP_W];
+	memcpy(cells, layer.cell, sizeof cells);
+	int rooms = layer.nrooms;
+	for (int lined = 1; lined >= 0; --lined) {
+		int got = arena_attach(arena_n, arena, lined, rise);
+		if (got < 0 && fallback) got = arena_attach(ARENA_SIZE, arena, lined, rise);
+		if (got >= 0 && ng_fits(rise)) return true;
+		memcpy(layer.cell, cells, sizeof cells);
+		layer.nrooms = rooms;
+	}
+	return false;
+}
