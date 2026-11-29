@@ -3,7 +3,10 @@
 into MaxBaseHP up to 1000 and no further. At the cap a gift counts for
 nothing, the Net Dealer's HPMemory row is not on his list (so zenny is not
 taken for it), and the reward pick offers its other choices. Below the cap
-an HPMemory still counts 20."""
+an HPMemory still counts 20. Issue 967: at the cap a guardian's Guardian
+Data gives its heal and no HPMemory, a rich Mystery Data that held one
+holds a chip three tiers up, and the NetBattler's vow pays zenny in place
+of its two, through a quit and CONTINUE at home too."""
 
 # (an act's first layer as layer_data.py starts it; the gifts come from the
 # dev talks at the frames named, once no chat is open)
@@ -13,6 +16,14 @@ ARRIVE = [
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
     ('until', 'screen=map', 600),
     ('expect', 'held=none'),
+]
+# (seed 13's fifth layer: a rich Mystery Data that rolled an HPMemory)
+RICH = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 13 --run-depth 5 --dev quiet'
+OPEN_RICH = [
+    ('do', 'by rich; wait 10'),
+    ('repeat', 'press A; wait 30', 'chat=open', 4),
+    ('repeat', 'press A; wait 30', 'chat=closed', 20),
+    ('until', 'held=none', 600),
 ]
 SHOP = [
     ('do', 'by shop; wait 10'),
@@ -59,5 +70,53 @@ MANY = {
         ('moved', 'zenny', '-price'),
         ('until', 'hp=120/120', 600),
     ]),
-    # (a guardian's five at the cap are still given and named, and BN6's cap cuts them: docs/game/progression/structure.md)
+    # a rich Mystery Data below the cap holds its HPMemory, and it counts 20
+    'rich-below-cap': dict(START=RICH, STEPS=ARRIVE + [
+        ('expect', 'hpcap=off'),
+        ('expect', 'richdata=hpmemory'),
+        ('keep', 'hp'),
+    ] + OPEN_RICH + [
+        ('expect', 'richdata=taken'),
+        ('expect', 'hp=120/120'),                # (100 and its 20)
+    ]),
+    # at the cap it holds a chip in its place (issue 967), and max HP stays 1000
+    'rich-at-cap': dict(START=RICH + ' --talk hpmemory45:300', STEPS=ARRIVE + [
+        ('until', 'hp=1000/1000', 1200),
+        ('until', 'hpcap=on', 60),
+        ('expect', 'richdata~kind 1 '),
+        ('keep', 'chips'),
+    ] + OPEN_RICH + [
+        ('moved', 'chips', 1),
+        ('expect', 'richdata=taken'),
+        ('expect', 'hp=1000/1000'),
+    ]),
+    # a guardian's Guardian Data at the cap: no HPMemory, the heal kept and the draft
+    # after; home, a quit and CONTINUE there, and the vow's two HPMemory paid as zenny
+    'guardian-vow-at-cap': dict(
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet,job=5,jobstate=2 --talk hpmemory45:300',
+        STEPS=[
+            ('until', 'hp=1000/1000', 1500),
+            ('expect', 'hpcap=on'),
+            ('until', 'guardian=HeatMan beaten', 9000),
+            ('until', 'screen=reward-pick', 3000),
+            ('expect', 'pick=draft'),
+            ('expect', 'hp=1000/1000'),
+            ('until', 'where=town', 3000),
+            ('until', 'chat=open', 900),            # Lan's HP's arrival words ...
+            ('until', 'held=none', 900),            # ... paged, MegaMan free: the run saved there
+            ('expect', 'request~vow done'),
+            ('restart', '--scene title'),           # (no autopilot from here)
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', "place=Lan's HP", 1200),
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'hp=1000/1000'),
+            ('keep', 'zenny'),
+            ('do', 'place -84 54 7; wait 10; press A; wait 30'),   # the courier, from below him
+            ('expect', 'chat=open'),
+            ('repeat', 'press A; wait 20', 'chat=closed', 40),
+            ('until', 'held=none', 600),
+            ('expect', 'request=none held 0 settled 1'),
+            ('moved', 'zenny', 2400),                # two HPMemory at the visit's act's Net Dealer (act 2: 1200 each)
+        ]),
 }

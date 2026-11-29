@@ -7,6 +7,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "jobs.h"
+
 /* Before home's places are installed: what each asker says at this visit;
  * after: their scripts' flags as the run's job has them. */
 void home_jobs_visit(void);
@@ -38,5 +40,8 @@ void home_jobs_describe(FILE *f);
 /* L at home: `words`, and a word on the held request where it is up for
  * settling. */
 const char *home_jobs_status(const char *words);
+
+/* A vow's HPMemory at a visit begun at BN6's cap made the zenny they cost at the act's Net Dealer (director_hp_cap.c, issue 967). */
+void director_hp_cap_pay(Job *j);
 
 #endif

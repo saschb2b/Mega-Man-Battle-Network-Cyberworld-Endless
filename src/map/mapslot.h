@@ -34,6 +34,12 @@ typedef struct {
 #define MYSTERY_PURPLE 3   /* locked: the game's text asks for an Unlocker (item 0x85) and takes it */
 #define MYSTERY_GREEN  5
 
+/* Where Mystery Data `i` of the last net map installed keeps its content:
+ * eight 8-byte copies in the ROM copy, the picks' (0 none). The director
+ * changes what one holds there (an HPMemory's stand-in at BN6's cap,
+ * director_hp_cap.c). */
+uint32_t mapslot_md_content(int i);
+
 /* Clears map (group, number) of the original's NPCs, scripts, objects and
  * Mystery Data, and installs the layer's (or the town's, in the real world;
  * with `md` NULL a net map of the run's own, as Lan's HP, with none, the

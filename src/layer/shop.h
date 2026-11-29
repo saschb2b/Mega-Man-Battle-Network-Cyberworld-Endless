@@ -52,6 +52,9 @@ bool shop_install(int shop, const ShopItem *items, int n, bool kept);
  * for -1 (a guardian with none), 0 for no such chip; with -1, a chip of
  * element `viruses` (ELEM_*, the act's viruses' weakness) second. */
 int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX_ITEMS]);
+/* The Net Dealer's price of one HPMemory at `depth`, in hundreds of zenny, as his list shows it (threat 3's half again
+ * among it) */
+int shop_hp_memory_price(int depth);
 /* The chip a Net Dealer lists first at `depth` for the element `counter`
  * (-1: a guardian of none, the hardest hitter), as a layer's roll picks it
  * (the pacing report samples it); -1 for none found. */
