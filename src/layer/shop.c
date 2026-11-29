@@ -283,6 +283,15 @@ static int add_subs(ShopItem *out, int n, int depth) {
 	return n;
 }
 
+/* one HPMemory, dearer act by act (800 zenny in the first: about what
+ * a layer's battles and Mystery Data bring) */
+static int hp_memory_base(int depth) { return 8 + 4 * (pacing_act(depth) + 7 * pacing_loop(depth)); }
+
+int shop_hp_memory_price(int depth) {
+	int p = hp_memory_base(depth);
+	return run.threat >= 3 ? p + p / 2 : p;
+}
+
 int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX_ITEMS]) {
 	int n = 0;
 	for (int i = 0; i < 4; ++i) {
@@ -338,10 +347,8 @@ int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX
 		if (i == 0 && counter != 0 && it.price > cap) it.price = (uint16_t)cap;
 		if (!listed(out, n, &it)) out[n++] = it;
 	}
-	/* one HPMemory, dearer act by act (800 zenny in the first: about what
-	 * a layer's battles and Mystery Data bring) */
 	ShopItem hp = { 1, 1, 0x70, 0xFF, 0 };
-	hp.price = (uint16_t)(8 + 4 * (pacing_act(depth) + 7 * pacing_loop(depth)));
+	hp.price = (uint16_t)hp_memory_base(depth);
 	out[n++] = hp;
 	n = add_subs(out, n, depth);
 	/* (threat 3, docs/game/meta/: half again for everything) */

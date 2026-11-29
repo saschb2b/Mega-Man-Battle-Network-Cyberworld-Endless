@@ -107,6 +107,10 @@ int loot_pool_pick(int tier);
 enum { LOOT_FIND_CHIP, LOOT_FIND_ZENNY, LOOT_FIND_BUGFRAGS, LOOT_FIND_HP_MEMORY };
 typedef struct { int kind, value; char code; } LootFind;
 LootFind loot_mystery_roll(int param, int depth);
+/* What a rich Mystery Data holds in an HPMemory's place while MegaMan's
+ * HPMemory is at BN6's cap (issue 967): its other find, a chip three tiers
+ * up, rolled aside, the layer's other rolls left as they were */
+LootFind loot_rich_chip(int depth);
 /* An in-battle Mystery Data's four rewards, the game's encoding (bits
  * 14-15: 0 chip, 1 zenny, 3 BugFrags; a chip's id in bits 0-8, its code
  * in 9-13), one of which the game gives where it survives the battle

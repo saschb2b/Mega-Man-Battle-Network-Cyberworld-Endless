@@ -21,6 +21,7 @@ enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY
 /* what a choice is */
 enum { PICK_CHIP, PICK_PROGRAM, PICK_HP };
 #define PICK_MOST 3
+#define PICK_MORE 2   /* a chip row's pack: chips past its own */
 /* B on a pick: its skip's script (the draft's BugFrags, a row of its
  * own), or none: B leaves (a vault's, which keeps), or does nothing (the
  * gift, which waits for its pick) */
@@ -39,6 +40,11 @@ typedef struct {
 	uint16_t id;        /* the chip's id, the program's number, the HPMemory given */
 	uint8_t code;       /* a chip's code (0-25, 26 '*'), a program's colour (1-6) */
 	int16_t script;     /* what gives it, a script of the layer's text archive */
+	/* a chip's pack (the gift's from the chip archive): the chips that come
+	 * with it, their ids and codes */
+	uint8_t more;
+	uint16_t more_id[PICK_MORE];
+	uint8_t more_code[PICK_MORE];
 } PickChoice;
 
 typedef struct {

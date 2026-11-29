@@ -33,6 +33,22 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   nothing of it stays (issue #921).
   Thanks to Agergo100 for the idea.
 
+- **Fixed: HPMemory past 1000 max HP was still given and named.** A
+  guardian's Guardian Data said "5 HPMemory", a rich Mystery Data held
+  one, and the NetBattler's guardian dare paid two, where BN6 counts none
+  of them. At 1000 the Guardian Data gives its heal and the rest of its
+  reward, a rich Mystery Data holds a chip in the HPMemory's place, and
+  the dare pays the zenny two HPMemory cost at the Net Dealer
+  (issue #967).
+
+- **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
+  a spare chip in a code the archive lacks. Send a chip in every one of
+  its codes, Cannon A, B, C and \*, and the kind is archived for good.
+  With ten kinds archived, the chip among a dive's first three gifts
+  comes from the archive; with twenty-five it is a pack of two, with
+  fifty of three, still one pick against two HPMemory or a program
+  (issue #918). Thanks to Agergo100 for the idea.
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

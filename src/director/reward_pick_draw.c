@@ -170,8 +170,14 @@ static void row(SDL_Rect f, int r) {
 			char code[2] = { c->code >= 26 ? '*' : (char)('A' + c->code), 0 };
 			look_title(f.x + CODE_X + 1, y + 4, code, LOOK_SHADE);
 			look_title(f.x + CODE_X, y + 3, code, CODE_INK);
-			/* (new to the Library: E-Mail's NEW, as a new mail) */
-			if (!meta_library_has(c->id)) look_new(f.x + CODE_X + 11, y + 3, reward_pick_new());
+			/* (a pack, the gift's from the chip archive: how many more come
+			 * with it, where NEW would stand; else new to the Library:
+			 * E-Mail's NEW, as a new mail) */
+			if (c->more) {
+				char more[4] = { '+', (char)('0' + c->more), 0 };
+				look_title(f.x + CODE_X + 12, y + 4, more, LOOK_SHADE);
+				look_title(f.x + CODE_X + 11, y + 3, more, CODE_INK);
+			} else if (!meta_library_has(c->id)) look_new(f.x + CODE_X + 11, y + 3, reward_pick_new());
 		} else if (c->what == PICK_PROGRAM) {
 			second_color_swatch(c->code, f.x + 11, y + 3, 7);
 			program_name(c->id, name, sizeof name);
@@ -236,6 +242,23 @@ static int scrolled(int lines, int room) {
 	return k < extra ? k : extra;
 }
 
+/* a pack's box: its chips in their codes, then the first's description */
+static void pack_info(const PickChoice *c, char *s, size_t n) {
+	size_t at = 0;
+	for (int k = 0; k <= c->more && k <= PICK_MORE; ++k) {
+		char name[24];
+		int id = k ? c->more_id[k - 1] : c->id, code = k ? c->more_code[k - 1] : c->code;
+		chips_name(id, name, sizeof name);
+		int w = snprintf(s + at, n - at, "%s%s %c", k ? ", " : "", name, code >= 26 ? '*' : 'A' + code);
+		if (w < 0 || (size_t)w >= n - at) return;
+		at += (size_t)w;
+	}
+	if (at + 3 >= n) return;
+	s[at++] = '.';
+	s[at++] = ' ';
+	reward_pick_info_text(PICK_CHIP, c->id, s + at, n - at);
+}
+
 static void info(int x, int y, int h) {
 	SDL_Rect r = look_info(x, y, WIN_W, h, reward_pick_label());
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
@@ -243,7 +266,8 @@ static void info(int x, int y, int h) {
 	if (RP.cursor >= RP.o.n) reward_pick_skip_info(s, sizeof s, RP.o.frags);
 	else {
 		const PickChoice *c = &RP.o.c[RP.cursor];
-		if (c->what == PICK_CHIP) reward_pick_info_text(PICK_CHIP, c->id, s, sizeof s);
+		if (c->what == PICK_CHIP && c->more) pack_info(c, s, sizeof s);
+		else if (c->what == PICK_CHIP) reward_pick_info_text(PICK_CHIP, c->id, s, sizeof s);
 		else if (c->what == PICK_PROGRAM) {
 			/* (its part on the box's tag, as KeyItem's box carries KEYITEM) */
 			reward_pick_info_text(PICK_PROGRAM, c->id, s, sizeof s);

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "data.h"
+#include "layer_objs.h"
 #include "navicust.h"
 #include "reward_pick.h"
 #include "script_kit.h"
@@ -106,12 +107,15 @@ static void give(TextArchive *t, const ScriptsReward *r, int kind) {
  * gives only his chip: no HP or heal for a walk to its exit (a playtester
  * given five HPMemory and a program after the final fight), and it stays
  * in the Library. */
-static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first) {
+static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first, bool capped) {
 	const char *thing[4];
 	int kind[4], n = 0;
 	char hp[24], chip[32];
 	if (r->cross) { kind[n] = GOT_CROSS; thing[n++] = r->cross; }
-	if (!r->last) {
+	/* (at BN6's cap of HPMemory none is given or named, the heal kept:
+	 * BN6 would cut them to nothing, issue 967) */
+	if (!r->last && capped) ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
+	else if (!r->last) {
 		if (r->hp_memories > 1) snprintf(hp, sizeof hp, "%d HPMemory", r->hp_memories);
 		else snprintf(hp, sizeof hp, "HPMemory");
 		kind[n] = GOT_HP; thing[n++] = hp;
@@ -134,6 +138,17 @@ static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first) {
 	if (r->last && r->chip > 0) ta_page(t, FACE_MEGAMAN, "It's in our Library\nfor good,Lan!", false);
 }
 
+/* The items, then the way on: the reward taken, or the draft's menu */
+static void reward_rest(TextArchive *t, const ScriptsReward *r, bool first, bool capped, int menu, int next) {
+	reward_items(t, r, &first, capped);
+	if (menu < 0) {
+		ta_flag_set(t, r->taken_flag);
+		ta_end_or(t, next);
+		return;
+	}
+	ta_jump(t, menu);
+}
+
 int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 	/* (the way on, then the draft's branches first: the choices jump to
 	 * them) */
@@ -142,12 +157,20 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 	for (int k = 0; k < n; ++k)
 		take[k] = draft_take(t, r->draft->program[k], r->draft->color[k], r->taken_flag, next);
 	if (n) menu = draft_open(t, r->draft, take, draft_skip(t, r->draft->skip_frags, r->taken_flag, next));
+	/* (the head and the power said first in either: the items as they
+	 * stand at BN6's cap of HPMemory, LAYER_HP_CAPPED_FLAG, its own script) */
+	bool first = !r->head && !r->power;
+	int capped = -1;
+	if (!r->last) {
+		capped = ta_script(t);
+		reward_rest(t, r, first, true, menu, next);
+	}
 	int i = ta_script(t);
 	/* (the crystal gone as it is checked, as the boxes say MegaMan got it:
 	 * it stood through them and the pick until the taken flag at their
 	 * end, and a playtester read it as not taken, session 78) */
 	if (r->shown_flag) ta_flag_clear(t, r->shown_flag);
-	bool first = true;
+	first = true;
 	/* (BN6's own "MegaMan got:" boxes lead, and its own rules go unsaid:
 	 * the Cross's weakness, the Pack, ExpMemry's board, what a program
 	 * does; a super boss's data has its own first line and words, and a
@@ -157,13 +180,8 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 		first = false;
 	}
 	if (r->power) ta_pages(t, r->power, FACE_NONE, &first);
-	reward_items(t, r, &first);
-	if (!n) {
-		ta_flag_set(t, r->taken_flag);
-		ta_end_or(t, next);
-		return i;
-	}
-	ta_jump(t, menu);
+	if (capped >= 0) ta_if_flag(t, LAYER_HP_CAPPED_FLAG, capped);
+	reward_rest(t, r, first, false, menu, next);
 	return i;
 }
 
@@ -299,6 +317,8 @@ int ta_official(TextArchive *t, int flag, int open_flag, int level, int won, boo
 	return i;
 }
 
+_Static_assert(GIFT_MORE == PICK_MORE, "the pick shows the gift's whole pack");
+
 int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	/* what each choice gives, then the flag that it was chosen */
 	int thanks = ta_say(t, FACE_PROG, "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
@@ -312,6 +332,10 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	first = true;
 	ta_give_chip(t, g->chip, g->code, 1);
 	ta_got_chip(t, g->chip_name, g->code, &first);
+	for (int k = 0; k < g->more && k < GIFT_MORE; ++k) {
+		ta_give_chip(t, g->more_chip[k], g->more_code[k], 1);
+		ta_got_chip(t, g->more_name[k], g->more_code[k], &first);
+	}
 	/* (a new chip goes to the pack, as in BN6: the folder is the player's,
 	 * and BN6's own, unsaid) */
 	ta_flag_set(t, g->flag);
@@ -353,6 +377,8 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 		ta_give_hp_memory(t, 1);
 		ta_got_hp(t, 1, &first);
 	}
+	/* (the chip archive's, docs/game/meta/archive.md) */
+	if (g->archive) ta_page(t, FACE_PROG, g->more ? "ONE CHOICE IS A PACK OF CHIPS FROM THE LAB'S ARCHIVE!" : "ONE CHOICE IS A CHIP FROM THE LAB'S ARCHIVE!", false);
 	if (!g->brief) ta_page(t, FACE_PROG, "NOW PICK ONE!", false);
 	else if (extras) ta_page(t, FACE_PROG, "NOW,PICK YOUR GIFT!", false);
 	/* the three on the pick's screen (reward_pick.h), each one's card
@@ -362,6 +388,11 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	PickOffer o = { .n = 3, .skip = PICK_B_NOTHING };
 	o.c[0] = (PickChoice){ .what = PICK_HP, .id = 2, .script = (int16_t)hp };
 	o.c[1] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)g->chip, .code = (uint8_t)g->code, .script = (int16_t)chipped };
+	for (int k = 0; k < g->more && k < PICK_MORE; ++k) {
+		o.c[1].more_id[k] = (uint16_t)g->more_chip[k];
+		o.c[1].more_code[k] = (uint8_t)g->more_code[k];
+		o.c[1].more = (uint8_t)(k + 1);
+	}
 	o.c[2] = (PickChoice){ .what = PICK_PROGRAM, .id = (uint16_t)(g->program / 4), .code = (uint8_t)g->color, .script = (int16_t)programmed };
 	pick_open(t, PICK_GIFT, &o);
 	return i;

@@ -48,11 +48,12 @@
  * across two CONTINUEs (session 77).
  * (A note from before `heard` or `battles` reads it as 0.) */
 #define ACT_NOTE_MAGIC 0x41435432u   /* "ACT2" */
-typedef struct { uint32_t seed; int32_t act, viruses, frames, dealer, unknown, heard, where, battles; } ActNote;
-_Static_assert(sizeof(ActNote) == 36 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
+/* (capped: D.home_hp_capped, a note from before it 0) */
+typedef struct { uint32_t seed; int32_t act, viruses, frames, dealer, unknown, heard, where, battles, capped; } ActNote;
+_Static_assert(sizeof(ActNote) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&
 	offsetof(ActNote, unknown) == 20 && offsetof(ActNote, heard) == 24 && offsetof(ActNote, where) == 28 &&
-	offsetof(ActNote, battles) == 32, "Act save layout changed");
+	offsetof(ActNote, battles) == 32 && offsetof(ActNote, capped) == 36, "Act save layout changed");
 _Static_assert(sizeof(int) == 4 && sizeof D.layer_tiles == 4 && sizeof D.seen == 4096, "Layer save layout changed");
 enum { SAVED_START = 1, SAVED_HERE, SAVED_DATA, SAVED_LEFT, SAVED_DOOR, SAVED_HOME, SAVED_HOME_HERE, SAVED_TALK, SAVED_PET };   /* the checkpoint's place (ActNote's where; 0 a note from before) */
 static bool suspending;   /* the checkpoint being saved is a quit's, where MegaMan stands */
@@ -64,7 +65,7 @@ static void act_note_save(void) {
 	/* (an act already continued without one has no whole count to keep) */
 	ActNote an = { run.seed, (run.depth - 1) / 3, D.act_viruses, D.act_frames, D.dealer_act, D.act_resumed, D.heard_act,
 		before ? before : suspending ? SAVED_LEFT : D.town ? (D.checkpoint_here ? SAVED_HOME_HERE : SAVED_HOME) : D.checkpoint_door ? SAVED_DOOR : D.checkpoint_here ? SAVED_HERE :
-		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles };
+		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped };
 	save_write_blob("run.act", ACT_NOTE_MAGIC, &an, sizeof an);
 }
 
@@ -81,6 +82,7 @@ static void act_note_read(void) {
 	if (act_note_ok) {
 		D.dealer_act = act_note.dealer;
 		D.heard_act = act_note.heard;
+		D.home_hp_capped = act_note.capped != 0;
 	}
 }
 

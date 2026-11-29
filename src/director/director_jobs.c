@@ -78,6 +78,7 @@ void home_jobs_visit(void) {
 		bool theirs = run.job.kind != JOB_NONE && run.job.asker == k;
 		jt->mode = theirs ? (due ? JOB_TALK_SETTLE : JOB_TALK_WAIT) : JOB_TALK_OFFER;
 		jt->job = theirs ? run.job : offers[k];
+		director_hp_cap_pay(&jt->job);
 		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt, run.job.need);
 		jt->lost = jt->mode == JOB_TALK_OFFER && run.depth <= 1 && profile.last_job == k + 1;
 	}
