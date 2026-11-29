@@ -157,7 +157,10 @@ enables only on request. Lato, itch's default, reads cleanly.
 ## The files
 
 `tools/itch.py` takes a release's own files from GitHub and pushes each
-to a butler channel under the release's version:
+to a butler channel under the release's version. Each file is checked
+against the release's `SHA256SUMS.txt` before anything is pushed: a
+download that adds no bytes for two minutes is cut and fetched again, and
+a file still not the release's stops the push, named:
 
 | Channel | The release's file | On the page |
 | --- | --- | --- |
