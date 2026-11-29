@@ -387,7 +387,7 @@ static void desktop_start(Options *o, bool *rom_ok, char *msg, size_t n) {
 static void start_run(const Options *o, bool home, int net, int folder, int threat, int helpers, int cross) {
 	run_new(o->seed ? o->seed : 1);
 	run_setup(net, folder, threat, helpers, cross);
-	if (o->run_depth > 0) { run.depth = o->run_depth; run.dark_taken = RUN_DARK_ASK; }
+	if (o->run_depth > 0) run.depth = o->run_depth;
 	else if (home) run.depth = 4;
 	run.clock = (uint8_t)dev.clock;   /* (--dev clock=N, docs/world/home/) */
 	/* (--dev route: a special route found, at home on the act before's

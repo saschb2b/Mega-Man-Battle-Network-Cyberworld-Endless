@@ -10,8 +10,10 @@ layer's board)."""
 # (seed 5's act 2 board: 2 DarkHoles, a BigBrute on each, a BonusPanel on
 # the way, par 10)
 DARK = '--scene emu --seed 5 --run-depth 5 --dev dark'
-# (seed 7's act 2 offers a dark layer, no dev switch: a run begun on its second layer has taken it)
-OWN = '--scene emu --seed 7 --run-depth 5'
+# (seed 7's act 2 offers a dark layer by its seed; a run begun on its second layer stands on it by the dev switch)
+OWN = '--scene emu --seed 7 --run-depth 5 --dev dark'
+# (... and begun on its first layer it is chosen there, the exit pad's second row: docs/game/ways-on.md)
+CHOSEN = '--scene emu --seed 7 --run-depth 4 --dev quiet'
 # (seed 1's act 5 board: trap panels, from act 5)
 ACT5 = '--scene emu --seed 1 --run-depth 14 --dev dark'
 # (seed 2's act 3 board: a sealed region, its key and its route.
@@ -129,11 +131,17 @@ scene('opens', """A dark layer entered: Lan's briefing, then the board under way
     ('expect', 'screen=map'), ('expect', 'board=move'), ('expect', 'boardphase=1'),
 ])
 
-scene('own-seed', """A dark layer by the run's own seed, no dev switch: seed 7's act 2 offers one, a run begun on its
-      second layer has taken it, and its board begins.""", OWN, BRIEFED + [('expect', 'layer=5'), ('expect', 'boardphase=1'), ('expect', 'darkholes>0')])
+scene('own-seed', """A dark layer by the run's own seed, no dev switch for it: seed 7's act 2 offers one, its row is taken at
+      the act's first exit pad, and its board begins.""", CHOSEN, [
+    ('do', 'wait 150; mash A 400; wait 30; by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line dark'),
+    ('do', 'press DOWN; wait 10'), ('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10),
+    ('until', 'layer=5', 900),
+] + BRIEFED + [('expect', 'layer=5'), ('expect', 'boardphase=1'), ('expect', 'darkholes>0')])
 
-scene('switched-off', """Liberation switched off in the run's setup (EXTRAS; --setup's OFF bit 1): the layer that would be
-      dark is a plain one.""", OWN + ' --setup endless,0,0,0,0,1', [('expect', 'layer=5'), ('expect', 'board=none')])
+scene('switched-off', """Liberation switched off in the run's setup (EXTRAS; --setup's OFF bit 1): the act offers no dark layer,
+      the Undernet's row in its place.""", CHOSEN + ' --setup endless,0,0,0,0,1', [
+    ('do', 'wait 150; mash A 400; wait 30; by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line undernet'),
+])
 scene('switched-off/dev-dark', """Liberation switched off in the run's setup: --dev dark makes no dark layer either.""",
       DARK + ' --setup endless,0,0,0,0,1', [('expect', 'layer=5'), ('expect', 'board=none')])
 

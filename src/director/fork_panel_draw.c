@@ -19,13 +19,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn6.h"
+#include "bytes.h"
+#include "chips.h"
 #include "director.h"
 #include "fork_panel_state.h"
 #include "fork_panel_text.h"
 #include "gfx.h"
 #include "pet_look.h"
 #include "platform.h"
-#include "second_art.h"
+#include "rom.h"
 #include "text.h"
 
 #define WIN_X 6
@@ -138,6 +141,17 @@ static void here(int x, int y) {
 	fill_rect(x - 1, y - 1, 3, 3, LOOK_GREEN_HI);
 }
 
+/* a chip's icon, 16 x 16 from (x, y), as the folder's list shows it: its
+ * record's tiles in the icons' palette, read from the core's copy of the
+ * ROM (docs/rom/pet-and-second-screen.md; the second screen draws its own
+ * so, second_art.c, a unit above this one) */
+static void chip_icon(int chip, int x, int y) {
+	const uint8_t *r = chip > 0 ? chips_record(chip) : NULL;
+	if (!r) return;
+	uint32_t at = get32(r + BN6_CHIP_ICON_PTR);
+	if (chips_bytes(at, 128)) rom_tiles(at - 0x08000000u, R.layout->chip_icon_pal, x, y, 2, 2, 0);
+}
+
 /* the guardian's place, 18 x 18 round (x, y): STATUS's slot with his Navi
  * chip's icon where MegaMan knows him, "?" where he does not; the sealed
  * way's, barred; EQUIP's corners round the one the cursor's way leads to */
@@ -146,7 +160,7 @@ static void guardian_slot(int x, int y, const ForkWay *w, bool on) {
 	fill_rect(x - 9, y - 9, 18, 18, sealed ? SEALED_INK : WHITE);
 	fill_rect(x - 8, y - 8, 16, 16, LOOK_SLOT);
 	if (sealed) shape(x, y, WAY_SEALED, SEALED_INK, 0);
-	else if (w->known && w->boss_chip) second_chip_icon(w->boss_chip, x - 8, y - 8);
+	else if (w->known && w->boss_chip) chip_icon(w->boss_chip, x - 8, y - 8);
 	else if (w->known) { for (int r = 0; r <= 4; ++r) { fill_rect(x - r, y - 4 + r, 2 * r + 1, 1, WHITE); fill_rect(x - r, y + 4 - r, 2 * r + 1, 1, WHITE); } }
 	else look_text(x, y - 6, "?", LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 	if (on) look_corners(x - 11, y - 11, 22, 22);
