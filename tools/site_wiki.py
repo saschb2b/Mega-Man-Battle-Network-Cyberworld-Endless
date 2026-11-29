@@ -617,6 +617,9 @@ def build(out, src=WEB):
 
 
 if __name__ == '__main__':
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and no folder made
+        print(__doc__)
+        sys.exit(0)
     if sys.argv[1:] == ['--check']:
         problems = check(Wiki())
         print('\n'.join(problems) or 'the wiki\'s sources are whole')
