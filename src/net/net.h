@@ -166,6 +166,8 @@ typedef struct {
 	int exit_room;
 	int arena;                     /* the guardian's arena room, -1 for none */
 	int ante;                      /* the room before it, with the last services */
+	int ring, ring_dir;            /* a tournament's ring, a platform of its own by one bridge (docs/game/tournament.md), -1 none;
+	                                  DIR_* from the room its bridge leaves into it */
 	int arena_dir;                 /* DIR_* from the antechamber into the arena */
 	int layout;                    /* LAYOUT_* (net_layouts.h) */
 	NetProp props[MAX_PROPS];

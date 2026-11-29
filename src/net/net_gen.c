@@ -44,8 +44,17 @@ bool is_boss_depth(int depth) {
 	return p % 3 == 2 || p == 18 || run_short_nest(depth);
 }
 
+/* Whether cell (x, y) is on the layer's tournament ring */
+static bool on_ring(int x, int y) {
+	if (layer.ring < 0) return false;
+	const Room *r = &layer.rooms[layer.ring];
+	return x >= r->x && x < r->x + r->w && y >= r->y && y < r->y + r->h;
+}
+
 NetObj *ng_add_obj(int type, int x, int y) {
 	if (layer.nobj >= MAX_OBJS) return NULL;
+	/* (no data on a tournament's ring: it is the three's who stand there) */
+	if (type == OBJ_MYSTERY && on_ring(x, y)) return NULL;
 	NetObj *o = &layer.obj[layer.nobj++];
 	memset(o, 0, sizeof *o);
 	o->type = type;
@@ -634,7 +643,7 @@ static void place_ends(int kind, int biome, const ArenaInfo *arena) {
  * the pads left for the better data. */
 static int room_order(int *order) {
 	int n = 0;
-	for (int i = 0; i < layer.nrooms; ++i) if (i != 0 && i != layer.exit_room) order[n++] = i;
+	for (int i = 0; i < layer.nrooms; ++i) if (i != 0 && i != layer.exit_room && i != layer.ring) order[n++] = i;
 	for (int i = n - 1; i > 0; --i) { int j = rng_range(0, i); int t = order[i]; order[i] = order[j]; order[j] = t; }
 	/* services on the bigger platforms, the pads left for the better data */
 	for (int i = 0, k = 0; i < n; ++i)
@@ -782,13 +791,37 @@ static void place_battler(int battler, uint8_t *taken, const int *order, int n, 
 	if (o) o->param = battler;
 }
 
-/* A tournament's Mr.Prog (net_pieces.c's layer_tourney): off the way as
- * ProtoMan's ring is, at a side path's end the data left free, the longest
- * first; else in a room */
+/* A tournament's ring stood: its Mr.Prog at the back, facing the way in,
+ * and beside the middle the two who came to watch (param 1 and 2); before
+ * anything else is placed, so the ring is theirs. False where the layer
+ * has no ring, or its Mr.Prog found no place on it */
+static bool ring_stands(void) {
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_TOURNEY) return true;
+	return false;
+}
+
+static void place_ring(void) {
+	if (layer.ring < 0) return;
+	const Room *r = &layer.rooms[layer.ring];
+	int d = layer.ring_dir, cx = r->x + r->w / 2, cy = r->y + r->h / 2;
+	if (!ng_add_obj(OBJ_TOURNEY, cx + dir_dx[d], cy + dir_dy[d])) return;
+	for (int k = 1; k <= 2; ++k) {
+		int side = k == 1 ? 1 : -1;
+		NetObj *fan = ng_add_obj(OBJ_TOURNEY, cx + dir_dy[d] * side, cy + dir_dx[d] * side);
+		if (fan) fan->param = k;
+	}
+}
+
+/* A tournament's Mr.Prog (net_pieces.c's layer_tourney): on its ring; where
+ * the layer had no room for one, off the way at a side path's end the data
+ * left free, the longest first; else in a room */
+#define RING_SIZE 3   /* its ring, panels a side */
 static void place_tourney(uint8_t *taken, const int *order, int n, int *next) {
 	int x, y;
 	DetourEnd end;
 	NetObj *o = NULL;
+	if (ring_stands()) return;
 	for (int min = DETOUR_BLUE; min >= 1 && !o; min -= 2)
 		if (ng_detour_end(min, taken, &end)) o = ng_add_obj(OBJ_TOURNEY, end.x, end.y);
 	if (!o) { o = PLACE(OBJ_TOURNEY); ++*next; }
@@ -838,7 +871,7 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 	}
 	/* (and a tournament's, after him) */
 	if (layer_tourney(depth, kind)) {
-		--npcs_held;
+		npcs_held -= 3;
 		place_tourney(taken, order, n, next);
 	}
 	static int dx[256], dy[256];
@@ -915,6 +948,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	Services s;
 	ng_roll_services(&s, seed, depth, biome, kind);
 	int order[MAX_ROOMS], n = room_order(order), next = 0;
+	place_ring();
 	place_services(&s, depth, kind, kit, order, n, &next);
 	/* the area's other props, set as the originals set theirs, before the
 	 * loose Mystery Data and bystanders fill the rooms: rows and the signs
@@ -946,7 +980,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
-	npcs_held += layer_tourney(depth, kind);             /* (a tournament's Mr.Prog, after him) */
+	npcs_held += 3 * layer_tourney(depth, kind);         /* (a tournament's Mr.Prog and the two who watch, after him) */
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
 	npcs_held = 0;
@@ -974,7 +1008,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	layer.boss_layer = kind == LAYER_NORMAL && is_boss_depth(depth);
 	if (kind == LAYER_SECRET) layer.boss_layer = !run.secret_cleared;
 	layer.dark = make_dark(kind);
-	layer.arena = layer.ante = -1;
+	layer.arena = layer.ante = layer.ring = -1;
 	ArenaInfo arena = { -1, -1, 0, 0, 0 };
 
 	/* bigger layouts deeper into a cycle */
@@ -990,6 +1024,14 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	/* (a super boss's arena is bigger: docs/game/bosses/super-bosses.md) */
 	int arena_n = super_boss(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
 	build_layout(planned, sig, biome, size, rise, arena_n, &arena);
+	/* (a tournament's ring: a platform of its own off a far room, carved by
+	 * one bridge as a guardian's arena is, and a pad as ProtoMan's ring
+	 * is; where none fits, its Mr.Prog stands at a side path's end) */
+	ArenaInfo ring;
+	if (layer_tourney(depth, kind) && (layer.ring = arena_attach(RING_SIZE, &ring, false, rise)) >= 0) {
+		layer.ring_dir = ring.dir;
+		layer.rooms[layer.ring].kind = ROOM_PAD;
+	}
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */

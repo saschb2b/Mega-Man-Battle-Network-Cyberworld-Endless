@@ -205,6 +205,9 @@ int ta_copy_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
  * question; once it is over, his word on its champion (`won` set) or on
  * the one who fell (`lost`). */
 int ta_tourney(TextArchive *t, int asked, int won, int lost);
+/* ... and one of the two Navis who came to watch, `k` 1 or 2, with face
+ * `face`: a line while it is on, another once it is won or lost */
+int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost);
 int ta_glitch_warp(TextArchive *t, ScriptsChoice c);
 int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met);
 /* What a dark layer's item panel held (docs/game/liberation/): a chip, its

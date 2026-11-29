@@ -23,6 +23,19 @@ int ta_tourney(TextArchive *t, int asked, int won, int lost) {
 	return i;
 }
 
+int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost) {
+	bool first = k == 1;
+	int cheer = ta_say(t, face, first ? "That was amazing!!|You're the champion!" : "Whoa... What a final!");
+	int sorry = ta_say(t, face, first ? "Aw... Good NetBattle,though!" : "Tough luck... You were close!");
+	int i = ta_script(t);
+	ta_if_flag(t, won, cheer);
+	ta_if_flag(t, lost, sorry);
+	bool top = true;
+	ta_pages(t, first ? "You entering? I'm just watching!" : "Three in a row... I'd never last!", face, &top);
+	ta_end(t);
+	return i;
+}
+
 const char *tourney_terms(int rank, int chips, const char *back, bool again) {
 	/* (who he greets, and the tournament by BN4's own title) */
 	static const char *const greets[4] = {

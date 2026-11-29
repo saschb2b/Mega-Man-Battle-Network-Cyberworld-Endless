@@ -908,7 +908,7 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_NAVI_GATE: return install_navi_gate(in, o, tk);
 	case OBJ_OFFICIAL: install_official(in, o, tk); return false;
 	case OBJ_VAULT: install_vault(in, tk); return false;
-	case OBJ_TOURNEY: return true;   /* (a tournament's Mr.Prog: the talkers' own look) */
+	case OBJ_TOURNEY: return o->param ? (tk->script = ta_tourney_fan(in->text, o->param, tk->sprite = o->param & 1 ? layer_objs_bystander : layer_objs_bystander2, LAYER_TOURNEY_WON_FLAG, LAYER_TOURNEY_LOST_FLAG), false) : true;   /* (a tournament's Mr.Prog, the talkers' own look; `param` 1, 2: the two beside him who came to watch) */
 	case OBJ_BATTLER:
 		/* (his own Mr.Prog, as BN6 dresses each of its five) */
 		tk->sprite = battler_sprite(o->param);
