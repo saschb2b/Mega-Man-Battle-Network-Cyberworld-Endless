@@ -30,6 +30,17 @@ def board(data):
     return number, place, entries[0], entries[1:1 + count], entries[1 + count:]
 
 
+async def page(port, path):
+    """An HTTP GET of the server's: its status line and its body as sent."""
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    writer.write(f"GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+    await writer.drain()
+    response = await reader.read()
+    writer.close()
+    head, body = response.split(b"\r\n\r\n", 1)
+    return head.split(b"\r\n")[0].decode(), body
+
+
 class WeekTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -169,6 +180,52 @@ class WeekTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.board(b))[3], [])
         with self.assertRaises(ValueError):
             admin.perform("ban", self.dir.name, identity, week=number)
+
+    async def test_week_over_http_says_what_the_board_says_and_no_more(self):
+        # (an empty week: its number, its Monday and the next, no dive)
+        status, body = await page(self.port, "/week")
+        self.assertEqual((status, json.loads(body)), ("HTTP/1.1 200 OK", dict(week=2963, starts=MONDAY, ends=MONDAY + 7 * 86400, dives=0,
+                                                    last_week=2962, last_dives=0, last=[])))
+        names = ("Alpha", "Beta", "Gamma", "Delta")
+        clients = [await self.connect(name) for name in names]
+        seed, number = clients[0][1:]
+        dives = ((5, 2, False, 40), (10, 4, True, 70), (10, 4, True, 55), (5, 2, False, 31))
+        for (client, _, _), (depth, act, won, minutes) in zip(clients, dives):
+            await client.send(week.post(number, seed, depth, act, won, minutes, 0x1234))
+        for client, _, _ in clients:    # (each has the Board with all four on it)
+            while len((await self.board(client))[3]) < len(names):
+                pass
+        answer = json.loads((await page(self.port, "/week"))[1])
+        self.assertEqual((answer["dives"], answer["last_dives"], answer["last"]), (4, 0, []))
+        # (the week turns: last week's top three in the Board's order, deeper, won, quicker)
+        hidden = next(p.identity.hex() for p in self.server.players.values() if p.name == "Gamma")
+        self.now += 7 * 86400
+        c, _, _ = await self.connect("Epsilon")
+        _, _, _, _, last = await self.board(c)
+        _, body = await page(self.port, "/week")
+        answer = json.loads(body)
+        self.assertEqual((answer["week"], answer["starts"], answer["ends"], answer["dives"]),
+                         (2964, MONDAY + 7 * 86400, MONDAY + 14 * 86400, 0))
+        self.assertEqual((answer["last_week"], answer["last_dives"]), (2963, 4))
+        self.assertEqual(answer["last"], [dict(name="Gamma", layer=10, won=True, minutes=55),
+                                          dict(name="Beta", layer=10, won=True, minutes=70),
+                                          dict(name="Delta", layer=5, won=False, minutes=31)])
+        self.assertEqual([(e["name"], e["layer"], bool(e["won"]), e["minutes"]) for e in answer["last"]],
+                         [(name, depth, bool(flags & week.WON), minutes) for name, depth, _, flags, minutes in last])
+        # (nothing of the week's seed, either week's, nor of anyone's identity)
+        self.assertEqual(set(answer), {"week", "starts", "ends", "dives", "last_week", "last_dives", "last"})
+        self.assertTrue(all(set(e) == {"name", "layer", "won", "minutes"} for e in answer["last"]))
+        seeds = {self.server.weeks.seed(2963), self.server.weeks.seed(2964)}
+        self.assertFalse(seeds & {v for v in answer.values() if isinstance(v, int)})
+        for player in self.server.players.values():
+            self.assertNotIn(player.identity.hex().encode(), body)
+        self.assertNotIn(b"identity", body)
+        self.assertNotIn(b"seed", body)
+        # (an entry a moderator hid is in neither the count nor the list)
+        admin.perform("hide", self.dir.name, hidden, "test", week=2963)
+        self.server.store.reload()
+        answer = json.loads((await page(self.port, "/week"))[1])
+        self.assertEqual((answer["last_dives"], [e["name"] for e in answer["last"]]), (3, ["Beta", "Delta", "Alpha"]))
 
 
 if __name__ == "__main__":

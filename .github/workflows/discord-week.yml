@@ -1,0 +1,49 @@
+# The week's DeepNet's post in the Discord server's #net-square
+# (tools/discord_week.py; docs/project/discord.md, The week's DeepNet
+# there): every Monday shortly after 00:00 UTC, when the official server's
+# week turns, one message from its GET /week: the new week is open, last
+# week's top three as reported, the way there, and a ping for the DeepNet
+# pings role where DISCORD_WEEK_ROLE names it. Without the
+# DISCORD_WEEK_WEBHOOK secret it reads and posts nothing; where the server
+# does not answer it posts nothing and the run fails. By hand (gh workflow
+# run discord-week.yml) it is a dry run that prints the message, unless
+# -f dry_run=false. GitHub runs a schedule from the default branch alone
+# (main), and may start it late.
+name: Discord week post
+
+on:
+  schedule:
+    - cron: '20 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print the message and send nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-week
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # (a fork's schedule would read the official server for nothing)
+    if: github.repository == 'saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Post
+        env:
+          DISCORD_WEEK_WEBHOOK: ${{ secrets.DISCORD_WEEK_WEBHOOK }}
+          DISCORD_WEEK_ROLE: ${{ vars.DISCORD_WEEK_ROLE }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            python3 tools/discord_week.py --dry-run
+          else
+            python3 tools/discord_week.py
+          fi
