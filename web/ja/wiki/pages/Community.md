@@ -32,6 +32,7 @@ hatnote: Discordのフレンドに見えるランの様子については[[Disco
 | このサイト | 各バージョンで加わったこととトレーラーが、[更新履歴](site:versions/)に新しい順に並んでいます。その[フィード](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/versions/feed.xml)（英語）は、RSSリーダーに追加できます |
 | GitHub（アカウントあり） | リポジトリで**Watch › Custom › Releases**を選ぶと、新しいバージョンが出たときに知らせてくれます |
 | GitHub（アカウントなし） | [リリースフィード](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases.atom)をRSSリーダーに |
+| GitHubのDiscussions | 新しいバージョンは[Discussions](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions)でも告知されます。質問、アイデア、プレイヤーのランと同じ場所です |
 | Discord | お知らせのチャンネルと、リリースのお知らせのロール |
 | itch.io | [ゲームのページ](https://saschb2b.itch.io/cyberworld-endless)に、リリースごとの開発ログが載ります。itchアプリで入れたものは、アプリが自動で更新します |
 | YouTube | リリースごとのトレーラーが、開発者の[チャンネル](https://www.youtube.com/@Saschb2b)にあります |

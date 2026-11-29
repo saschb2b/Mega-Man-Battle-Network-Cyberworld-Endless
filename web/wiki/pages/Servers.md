@@ -15,7 +15,7 @@ infobox:
   Players: 8 a channel, 64 a server by default
   Since: {{v|0.13.0}}
 ---
-**Servers** are the small programs that hold a [[Net_Square]]: each has its own channels, its own moderators and its own week's [[DeepNet]]. The game's gate leads to the official one unless its keeper is told another address, and anyone can [[Hosting_a_server|host one]].
+**Servers** are the small programs that hold a [[Net_Square]]: each has its own channels, its own moderators and its own week's [[DeepNet]]. The game's gate leads to the official one unless its keeper is told another address, and anyone can [[Hosting_a_server|host one]]: the server comes as ready builds for Linux, Windows and macOS and as a Docker image.
 
 A server never runs the game. It passes on where players stand, the phrases and emotes they send and their public cards, settles [[Trade_Central|trades]], pairs players for [[NetBattles]] and hands their button presses on. It holds no ROM and sees no save.
 

@@ -46,7 +46,9 @@ Step on a warp and MegaMan beams across; the warp back to the plaza is right whe
 
 Other players' MegaMen walk the Square under their names, each in the [[Colours|colours]] their player gave them. Two Navis of the Square stroll about, one round the landmark and one before the stage, and chat about who is here and what just happened; every three minutes they parade round the landmark, and you can walk with them. The week's portal calls out who logs in. **A** on a tree, the landmark, the sign or the Board says what it is.
 
-Players talk in [[Emotes|emotes and phrases]] from fixed lists: **SELECT** opens them. There is no free text, and no one can type at you.
+Players talk in [[Emotes|emotes and phrases]] from fixed lists: **SELECT** opens them. MegaMan performs an emote with BN6's own poses and sounds, or says a phrase over his head. L held with a direction sends one of four favourites at once, a [[Second_screen|second screen]] sends any with one tap, and a wave answered within five seconds puts a "!!" between the two. There is no free text, and no one can type at you.
+
+At [[Trade_Central]] one of your spare chips goes for one of another player's, and its board shows what each player offers and wants.
 
 ### Cards
 

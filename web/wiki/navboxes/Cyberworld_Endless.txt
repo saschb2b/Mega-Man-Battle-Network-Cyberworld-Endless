@@ -4,20 +4,20 @@ title: Cyberworld Endless
 page: Cyberworld_Endless
 
 Setup | セットアップ
-  Installation, ROMs, Controls, Options, Saves, Updates, Troubleshooting
+  Installation, ROMs, Controls, Fast_forward, Options, Display, Sound, Saves, Updates, Anonymous_statistics, Troubleshooting
 Gameplay | ゲームプレイ
-  Run, Endless_Net, Acts, Layers, Battles, Rewards, Shops, Threat
+  Run, Endless_Net, Acts, Layers, Battles, Encounter_groups, Rewards, Mystery_Data, Zenny, Shops, Healing, Deletion, Threat
 MegaMan | ロックマン
   MegaMan, NaviCust, Folder, Crosses, Beast_Out, Souls, Forms, Colours
 World | 世界
-  Areas, Home, Central_Town, Lan's_HP, Nest, Real_world
+  Areas, Home, Central_Town, Lan's_HP, Home_shop, Nest, Secret_Area, Real_world
 Chips and foes | チップと敵
   Chips, Program_Advances, DarkChips, Viruses, Guardians, Super_bosses, Team_ProtoMan
 Events | イベント
-  Liberation_Missions, Glitch_layer, Tournament, Virus_Battler, Rival, Jobs
+  Liberation_Missions, Glitch_layer, Tournament, Virus_Battler, Rival, Jobs, Rumors, Set_pieces
 Online | オンライン
-  Net_Square, NetPass, Trade_Central, NetBattles, DeepNet, Servers
+  Net_Square, NetPass, Emotes, Trade_Central, NetBattles, DeepNet, Servers, Hosting_a_server
 Between runs | ランのあいだ
-  Unlocks, Profiles, Library, Starting_folders, Battle_Lab, Jukebox
+  Unlocks, Profiles, Starting_folders, Library, Title_marks, Battle_Lab, PET, Jukebox, Second_screen
 Project | プロジェクト
-  Fidelity, Engine, Battle_Network_5, Battle_Network_4, Frequently_asked_questions, Credits
+  Frequently_asked_questions, Fidelity, Engine, Battle_Network_5, Battle_Network_4, Building, Reporting_bugs, Community, Credits

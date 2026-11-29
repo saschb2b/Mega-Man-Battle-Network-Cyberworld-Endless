@@ -106,7 +106,7 @@ Nothing. A NetBattle wins no chip, no zenny and no record, and a loss takes noth
 
 NetBattles run on computers, phones and tablets, [[PortMaster]] handhelds, the [[Steam_Deck]], the [[Nintendo_Switch]], the [[PS_Vita]], the [[PS4]], the [[PS5]] and in the [[Browser|browser]]. The [[New_3DS]] has none: running both players' GBAs takes it half again a frame's time, so Battle is not offered there whatever the pass, and a challenge sent to one is declined. A 3DS still gets the referee's calls and the Board's posts.
 
-Watching one is described under [[Net_Square#Watching]].
+Anyone else in the channel whose pass holds the Arena stamp can watch a NetBattle from the stands, from its first frame however late they came, and cheer; the players hear the cheers from the referee afterwards. [[Net_Square#Watching|Watching]] in the Square has the stands' buttons.
 
 ## Notes
 

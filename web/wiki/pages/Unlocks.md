@@ -16,7 +16,7 @@ infobox:
 ---
 **Unlocks** are what a [[Run|run]] leaves behind for the ones after it. MegaMan starts every run as strong as the first time: what earlier runs open is options, a different way to start or a different thing to look for, and never power.
 
-This page answers the question the FAQ carried, what carries over between runs: the run's setup, what the [[Profiles|profile]] keeps for every run, the places and trophies, and the switches that were never locked. A dive of the week's [[DeepNet]] stands apart both ways: it starts from a standard setup and opens nothing here.
+This page goes through what carries over between runs: the run's setup, what the [[Profiles|profile]] keeps for every run, the places and trophies, and the switches that were never locked. A dive of the week's [[DeepNet]] stands apart both ways: it starts from a standard setup and opens nothing here.
 
 ## The run's setup
 
@@ -31,7 +31,7 @@ From the second run, NEW GAME opens the JACK-IN SETUP in three pages, RUN, HELP 
 | [[Threat]] rungs 1 to 10 | A win on the rung below | One more constraint each: a harder run, by choice |
 | BeastOut from the first battle | The endless net's own [[Nest]] fallen | A fifth helper on the HELP page: [[Beast_Out|BeastOut]] on the Custom screen from layer 1 |
 
-A locked starting folder is shown too, with a hint at the kind of deed that opens it; [[Starting_folders]] has the shelf.
+A locked starting folder is shown too: what it plays like, and a hint at the kind of deed that opens it, never the deed. A bystander in the net may tell the rest, and when three runs have ended with nothing new heard, the Endless Net BBS in the PET's mail posts the next folder's deed ([[Starting_folders#Hearing_how_one_opens|Hearing how one opens]]). [[Starting_folders]] has the shelf.
 
 ## Kept for every run
 

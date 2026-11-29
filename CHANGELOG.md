@@ -5,6 +5,14 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The site has a wiki, in the FAQ's place.** 128 articles on the game,
+  each in English and Japanese: its setup on every system, a run and
+  what it holds, MegaMan, chips, areas, guardians, events, online play,
+  what carries over and how the project works, with a search, categories
+  and an **Edit this page** link on each. Every page's bar says **Wiki**
+  where FAQ stood; an old link to the FAQ, such as `faq/#rom`, leads to
+  the article that answers it.
+
 - **Fixed: HPMemory counts past 1000 HP.** BN6 stops MegaMan's max HP at
   1000, so in a long run a dealer still took zenny for an HPMemory and a
   guardian still gave them, and none counted. Max HP now goes on to 9999,

@@ -31,8 +31,8 @@ A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its 
 | System | File | The ROM | What differs |
 | --- | --- | --- | --- |
 | [[Steam_Deck]] | `cyberworld-endless.flatpak` | EmuDeck's or RetroDECK's folders, or Downloads | Added to Steam with one command; 5x in Gaming Mode |
-| A handheld with [[PortMaster]] | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` | Fills the screen; updates itself |
-| [[New_3DS]], New 3DS XL, New 2DS XL (Luma3DS) | `cyberworld-endless.cia` or `cyberworld-endless.3dsx` | `sdmc:/3ds/cyberworld-endless/rom/` | The bottom screen is the PET; 3D depth; no [[NetBattles]] |
+| A handheld with [[PortMaster]] (AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and more) | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` | Fills the screen; updates itself |
+| [[New_3DS]], New 3DS XL, New 2DS XL (Luma3DS) | `cyberworld-endless.cia`, a HOME Menu title FBI installs from a QR code, or `cyberworld-endless.3dsx` for the Homebrew Launcher | `sdmc:/3ds/cyberworld-endless/rom/` | The bottom screen is the PET; 3D depth; no [[NetBattles]] |
 | [[Nintendo_Switch]] (Atmosphère) | `cyberworld-endless.nro` | `sdmc:/switch/cyberworld-endless/rom/` | Started from the Homebrew Menu, opened over a game |
 | [[PS_Vita]], PS TV (HENkaku or h-encore) | `cyberworld-endless.vpk` | `ux0:data/cyberworld-endless/rom/` | Closing it ends it at once |
 | [[PSP]]-2000 or later (6.61 PRO or ARK-4) | `cyberworld-endless-psp.zip` | `PSP/GAME/cyberworld-endless/rom/` | BN6's net alone, offline; another GBA core |

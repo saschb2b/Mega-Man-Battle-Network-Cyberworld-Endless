@@ -8,14 +8,15 @@ has the structure, the sources' format and the manual of style).
   web/wiki/navboxes/NAME.txt       a navbox, both languages' words in it
   web/wiki/categories/Name.md      a category's own words (optional; ja beside it)
   web/wiki/sidebar.txt             the sidebar's content groups
-  web/wiki/planned.txt             articles in flight: a link to one is no fault yet (a line may
-                                   stay once its page is written; the switch-over empties the file)
+  web/wiki/planned.txt             articles in flight: a link to one is no fault yet (empty since the
+                                   wiki took the FAQ's place; while it names a page, no sitemap)
   web/wiki/template.html           the frame (web/ja/wiki/template.html the Japanese)
 
 build.py site calls build(), which writes wiki/Page_Name/index.html for each
 article (wiki/ itself is Main_Page), wiki/Category/Name/, wiki/Special/AllPages/,
 a stub for each redirect and wiki/search.json, and takes the sources out of
-the built site; the articles join the sitemap once planned.txt names no page. tests/test_wiki.py holds what check() finds to nothing.
+the built site; the articles are in the sitemap while planned.txt names no page.
+tests/test_wiki.py holds what check() finds to nothing.
 
   python3 tools/site_wiki.py OUT       # the wiki into OUT/ (web/ copied there first)
   python3 tools/site_wiki.py --check   # what is wrong with the sources, in words
@@ -199,6 +200,15 @@ class Wiki:
         """Old titles and where each leads"""
         return {old.replace(' ', '_'): p['slug'] for p in self.pages['en'].values() for old in p['meta']['redirects']}
 
+    def section(self, slug, name, lang):
+        """A section's heading in a language, by its English anchor (a
+        Japanese page's sections are its English page's, by position)"""
+        en, own = self.pages['en'].get(slug), self.pages[lang].get(slug)
+        marks = [a for _, _, a in headings(en['body'])] if en else []
+        words = [w for _, w, _ in headings(own['body'])] if own else []
+        k = marks.index(name) if name in marks else -1
+        return words[k] if 0 <= k < len(words) else name.replace('_', ' ')
+
     def boxes(self, slug):
         """Every navbox that lists a page, or is its class's"""
         return [b for b in self.navboxes if b['facts'].get('page') == slug
@@ -249,8 +259,11 @@ class Text:
         w.uses.append((here.lang, here.slug, slug, section))
         there = w.words[here.lang]
         label = site_markdown.inline(words) if words else html.escape(w.title(slug, here.lang))
-        if section and not words and target:
-            label += ' § ' + html.escape(section.replace('_', ' '))
+        if section and not words:
+            # (a link to a section under no words: the section's heading in the reader's
+            # language, after its page's title where the page is another)
+            name = html.escape(w.section(slug, section, here.lang))
+            label = label + ' § ' + name if target else name
         frag = '#' + html.escape(section) if section else ''
         if not target:
             return f'<a href="{frag}">{label}</a>'
@@ -599,7 +612,7 @@ def check(wiki, out=None):
 def sitemap(wiki):
     """The articles' addresses for the site's sitemap: none while planned.txt
     names a page, so that search engines are not sent to a wiki of red links
-    (the switch-over from the FAQ empties the file; docs/project/wiki.md)"""
+    (the file is empty since the switch-over from the FAQ; docs/project/wiki.md)"""
     return [] if wiki.planned else ['wiki/' + folder(slug) for slug in sorted(wiki.pages['en'])]
 
 

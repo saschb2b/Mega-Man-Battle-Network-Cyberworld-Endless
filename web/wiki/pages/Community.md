@@ -32,6 +32,7 @@ The [repository](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-
 | The site | Every version, what it brought and its trailer, is on the [versions page](site:versions/), the newest first. Its [feed](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/versions/feed.xml) goes into any RSS reader |
 | GitHub, with an account | On the repository, **Watch › Custom › Releases**: GitHub tells you when a new version is out |
 | GitHub, without one | The [release feed](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases.atom) in any RSS reader |
+| GitHub's Discussions | New versions are announced [there](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions) too, beside questions, ideas and players' runs |
 | Discord | The announcements channel, and the release pings role |
 | itch.io | The [game's page](https://saschb2b.itch.io/cyberworld-endless) posts a devlog for each release, and the itch app updates a copy it installed by itself |
 | YouTube | Each release's trailer is on the developer's [channel](https://www.youtube.com/@Saschb2b) |
