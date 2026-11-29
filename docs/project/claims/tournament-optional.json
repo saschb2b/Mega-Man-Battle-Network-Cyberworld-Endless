@@ -1,0 +1,9 @@
+{
+  "branch": "tournament-optional",
+  "what": "The tournament an optional event at the arena's door, as ProtoMan's challenge is: the act's guardian alone, or the bracket's three Navis for its prize (issue #922's discussion; docs/game/tournament.md)",
+  "takes": {},
+  "units": [
+    "the tournament optional at the arena's door"
+  ],
+  "run": false
+}

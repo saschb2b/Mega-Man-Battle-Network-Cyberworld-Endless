@@ -73,7 +73,7 @@ void battler_round_over(int result) {
 void battler_card_note(void) { card_from_game(); }
 
 /* (a round's battle: BN6's VIRUS LIST, the picks placed, its question, the fight) */
-static void round_describe(FILE *f) {
+void battler_round_describe(FILE *f) {
 	static const struct { int phase; const char *word; } lists[] = { { 4, "list" }, { 8, "ok" }, { 0x0C, "placing" }, { 0x14, "confirm" } };
 	int phase = emu_read8(BN6_BATTLE_PHASE), list = emu_read8(BN6_VB_LIST_PHASE);
 	const char *screen = phase == 0x0C ? "fight" : "other";
@@ -99,7 +99,7 @@ void battler_describe(FILE *f) {
 		flag_get(BN6_FLAG_VB_FIRST_PRIZE + B.k - 1) ? "taken" : "open");
 	/* (his word after a win: TAKE THE POT or FIGHT ON showing) */
 	if (on && !round) fprintf(f, "potchoice %s\n", emu_read8(BN6_CHATBOX) && emu_read8(BN6_CHATBOX_OPTIONS) >= 2 ? "up" : "none");
-	if (round) round_describe(f);
+	if (round) battler_round_describe(f);
 }
 
 /* His word on the round just fought: the pot as it stands (the stake and

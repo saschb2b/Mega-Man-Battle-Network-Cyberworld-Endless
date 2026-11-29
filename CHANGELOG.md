@@ -12,6 +12,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   BN6's own either way; only the button changes (`run` in
   `settings.ini`; issue #916). Thanks to BlockMan for the idea.
 
+- **Practice for the Virus Battler, in Lan's HP.** Once you hold the
+  BtlrCard, a HeelNavi stands by the Net Square's gate. His screen lists
+  the five Battlers' series, Red's 3 rounds to Gold's 10, L and R turning
+  between them, and any round can be fought: BN6's own rounds, with no
+  entry, no pot and no prize, so a team can be tried before zenny rides
+  on it. Each round comes back to the screen marked won or lost, and
+  nothing of it stays (issue #921).
+  Thanks to Agergo100 for the idea.
+
 - **A seed of your own, for races.** The JACK-IN SETUP's RUN page ends
   on a Seed row: Random as before, or eight digits you type (0-9 and
   A-F). The same seed with the same setup, ROMs and version makes the
