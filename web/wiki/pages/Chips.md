@@ -71,7 +71,7 @@ The first act is scarce on purpose. Since {{v|0.13.0}} a run's finds follow what
 
 ## Codes
 
-A chip found in Mystery Data or bought from a dealer comes in one of its own codes, picked at random. Half the time it would then come in one of the codes the folder holds most, where the chip has one: the code leans, never the chip. That lean is off in act 1 and grows with the net (about a third of its full strength in the endless net's act 2, full by act 6), so a first act's finds come in whatever code they rolled.
+A chip found in Mystery Data comes in one of its own codes, picked at random. Deeper in a run, up to half of the finds are then moved to one of the codes the folder holds most, where the chip comes in one: the code leans, never the chip. The lean is off in act 1 and grows with the net (about a third of its full strength in the endless net's act 2, full by act 6), so a first act's finds come in whatever code they rolled.
 
 - A chip from a battle comes in the code the Busting Level earns, as in BN6.
 - A Chip Trader's or BugFrag Trader's prize takes its code as BN6's traders do: three times in four one the Pack holds none of.
