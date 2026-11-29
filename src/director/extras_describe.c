@@ -10,6 +10,7 @@
 #include "director_battler.h"
 #include "director_dark.h"
 #include "director_state.h"
+#include "director_way.h"
 #include "glitch.h"
 #include "net.h"
 #include "run.h"
@@ -20,11 +21,9 @@
  * warp and the golden gate, here or none */
 static void side_describe(FILE *f) {
 	static const char *const sides[] = { "none", "undernet", "secret", "back", "glitch" };
-	bool warp = false, gate = false;
-	for (int i = 0; i < layer.nobj; ++i) {
-		warp |= layer.obj[i].type == OBJ_UNDERNET;
-		gate |= layer.obj[i].type == OBJ_SECRET_GATE;
-	}
+	/* (the Undernet's detour: the exit pad's fork, docs/game/ways-on.md) */
+	bool warp = fork_exit_side() == ALT_UNDERNET, gate = false;
+	for (int i = 0; i < layer.nobj; ++i) gate |= layer.obj[i].type == OBJ_SECRET_GATE;
 	fprintf(f, "sidelayer %s\ndarkwarp %s\ngoldgate %s\n", run.side_kind >= 0 && run.side_kind <= LAYER_GLITCH ? sides[run.side_kind] : "?",
 		warp ? "here" : "none", gate ? "here" : "none");
 }

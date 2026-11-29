@@ -39,7 +39,9 @@ way at the next fork (Special routes).
   boards were opened in romlab by setting the mission and entering its map.
 - **The decision (the owner's, 23 October 2026):** a liberation is a kind
   of layer the endless net may hold (a "dark layer"), from act 2, chosen at
-  a route fork and announced on the act card; the team is MegaMan and the
+  a route fork (since 29 November 2026 the act's own, at its first layer's
+  exit pad: [the ways on](../ways-on.md); before, behind one way of the
+  fork in Lan's HP) and announced on its card; the team is MegaMan and the
   Navis whose Souls the run has won, which in Team Colonel are exactly
   BN5's liberation team, each fought as MegaMan in his Soul. Co-op comes
   later over the server; a separate mode may follow on the same generator.

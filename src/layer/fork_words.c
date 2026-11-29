@@ -1,9 +1,11 @@
 /* fork_words.h. MegaMan's read of the next layer at a fork, as BN6's
  * MegaMan reads a signal ("A strong Navi's signal..."): what he senses, never
  * a place he has not seen (docs/voice/rules.md; Hades' doors, which show the
- * kind of reward behind them). At the pad he reads where it leads: "Past this
- * pad" read as this layer's far side, and a playtester walked onto the exit
- * for a shop they took to be on this layer (session 76). */
+ * kind of reward behind them). He says it straight, the call alone: the
+ * ROUTE panel's row names where the way leads (docs/game/ways-on.md), and
+ * an opener before the call ("Where this pad leads...", "Out there...")
+ * was no way he talks (the owner, 29 November 2026: docs/voice/rules.md,
+ * Directions from the owner). */
 #include "fork_words.h"
 
 #include <stdio.h>
@@ -24,14 +26,14 @@ static const struct { unsigned holds; bool portal; const char *first, *too; } ca
 const char *fork_words(unsigned holds, bool dark, int where) {
 	static char words[200];
 	bool pad = where == FORK_PAD;
-	if (dark) return pad ? "@M Lan... Where this pad leads...|@M It's gone dark! Dark panels,like Nebula's!" : NULL;
-	int k = snprintf(words, sizeof words, "%s", pad ? "@M Where this pad leads... " : "@M Out there... ");
-	int said = 0;
+	if (dark) return pad ? "@M Lan... It's gone dark!|@M Dark panels,like Nebula's!" : NULL;
+	int k = 0, said = 0;
+	words[0] = 0;
 	for (size_t i = 0; i < sizeof calls / sizeof *calls && said < 2; ++i) {
 		if (!(holds & calls[i].holds) || (!pad && !calls[i].portal)) continue;
-		k += snprintf(words + k, sizeof words - (size_t)k, "%s%s", said ? "|@M " : "", said ? calls[i].too : calls[i].first);
+		k += snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", said ? "|" : "", said ? calls[i].too : calls[i].first);
 		++said;
 	}
 	if (said) return words;
-	return pad ? "@M Where this pad leads... It's quiet." : NULL;
+	return pad ? "@M It's quiet,Lan." : NULL;
 }

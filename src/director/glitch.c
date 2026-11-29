@@ -94,12 +94,16 @@ void glitch_layer_begin(void) {
 	G.on = run.side_kind == LAYER_GLITCH;
 	G.rng = run.layer_seed ^ 0x9E3779B9u;
 	if (!G.rng) G.rng = 1;
+	/* (the pad that glitches: the exit pad of the layer whose fork leads to
+	 * the Glitch layer, docs/game/ways-on.md, its own look first) */
+	bool fork = run.side_kind == LAYER_NORMAL && !layer.boss_layer && !layer.dark && run_glitch_at(run.depth);
+	if (fork) G.look_k = 1;
 	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_GLITCH || layer.obj[i].type == OBJ_COPY) {
+		if ((fork && layer.obj[i].type == OBJ_EXIT) || layer.obj[i].type == OBJ_COPY) {
 			G.warp = true;
 			netmap_world((int)layer.obj[i].x, (int)layer.obj[i].y, &G.wx, &G.wy);
 			/* (a pad flat on the floor, a Navi standing) */
-			bool pad = layer.obj[i].type == OBJ_GLITCH;
+			bool pad = layer.obj[i].type == OBJ_EXIT;
 			G.box_w = pad ? 36 : 18;
 			G.box_up = pad ? 30 : 52;
 			G.box_down = pad ? 22 : 10;

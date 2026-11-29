@@ -13,9 +13,9 @@
 #include <stdio.h>
 
 /* Whether the layer the run is about to build is a dark one: an act's
- * second layer, from the second act, behind the way at its fork that the
- * run's seed darkened (run_dark_area); every act's second from the second
- * with --dev dark. */
+ * second layer, from the second act, where its row was taken at the act's
+ * first layer's exit pad (lib_dark_taken, docs/game/ways-on.md); every
+ * act's second from the second with --dev dark. */
 bool lib_layer_dark(void);
 /* ... and whether the layer at `depth` of kind `side` (LAYER_*) will be */
 bool lib_layer_dark_at(int depth, int side);
@@ -23,9 +23,11 @@ bool lib_layer_dark_at(int depth, int side);
  * Liberation Mission that area takes (lib_look_mission) where BN5's ROM is
  * there, else `tiles`, the act's own. */
 int lib_layer_tiles(int tiles, int biome);
-/* ... whether act `act`'s way into area `biome` holds its dark layer (the
- * fork's words and the act's card say so) */
-bool lib_way_dark(int act, int biome);
+/* ... whether act `act` (0-based) offers a dark layer in its second
+ * layer's place, at its first layer's exit pad; and whether the run took
+ * it (liberation_way.c) */
+bool lib_dark_offered(int act);
+bool lib_dark_taken(void);
 /* The dark layer just generated (net.h's `layer`) and its map built
  * (netmap_build_layer): its board made from its seed on the map's own
  * floor, its units added as its objects and its exit put where the
@@ -146,11 +148,6 @@ uint32_t lib_auto_keys(int frame);
  * it finds none */
 bool lib_auto_stand(int *x, int *y, int *face);
 
-/* (liberation_way.c) At home, the portal of the way to a dark layer in
- * BN5's dark panels' colours, in the core's frame `px` (240 x 160) */
-void lib_way_tint(uint32_t *px);
-/* ... what it draws by, read in the update as the frame ends (the drawing reads nothing of the game) */
-void lib_way_see(void);
 
 /* (liberation_draw.c) What the drawing reads of the game, after each
  * frame: the camera, the sprites' colours. */

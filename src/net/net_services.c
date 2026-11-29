@@ -34,25 +34,23 @@ static void roll_services(Services *s, int depth, int biome, int kind, bool boss
 	 * no strong virus signal stands (one battle to seek out a layer) */
 	s->duel = kind == LAYER_NORMAL && biome_layer == 1 && biome != BIOME_NEST;
 	s->challenge &= !s->duel;
-	s->undernet = kind == LAYER_NORMAL && depth >= 4 && !boss &&
-		rng_range(0, 99) < (biome == BIOME_GRAVEYARD ? 40 : 12);
 	s->secret = kind == LAYER_UNDERNET && !run.secret_cleared;
 }
 
 /* The gates' rolls, after the services'. */
 static void roll_gates(Services *s, uint32_t seed, int depth, int kind, bool boss) {
 	/* a gate sealed with a Navi's code (docs/game/meta/phase-two.md, gates): from act 3,
-	 * before the guardian's layer, where no dark warp stands; its Navi one
+	 * before the guardian's layer; its Navi one
 	 * of the guardians (but ProtoMan, the Secret Area's) */
-	s->navi_gate = kind == LAYER_NORMAL && pacing_act(depth) >= 2 && !boss && !s->undernet && rng_range(0, 99) < 30;
+	s->navi_gate = kind == LAYER_NORMAL && pacing_act(depth) >= 2 && !boss && rng_range(0, 99) < 30;
 	static const uint8_t gate_navis[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18 };
 	s->gate_navi = s->navi_gate ? gate_navis[rng_range(0, (int)sizeof gate_navis - 1)] : 0;
 	/* a collector's vault (docs/game/meta/phase-two.md, gates): from act 2, before the
-	 * guardian's layer, where no other gate or dark warp stands */
-	s->vault = kind == LAYER_NORMAL && pacing_act(depth) >= 1 && !boss && !s->undernet && !s->navi_gate &&
+	 * guardian's layer, where no other gate stands */
+	s->vault = kind == LAYER_NORMAL && pacing_act(depth) >= 1 && !boss && !s->navi_gate &&
 		rng_range(0, 99) < 20;
 	/* an official gate (docs/game/rival.md): from act 2, where no other gate or
-	 * dark warp stands; sealed until Chaud's clearance reaches its level
+	 * stands; sealed until Chaud's clearance reaches its level
 	 * (from the seed, not the rolls: two rolls more reshuffled the rooms
 	 * of every layer after them). And on every act's duel layer, the prize
 	 * where the duel is offered, its level the act's (1 to the third, then
@@ -61,7 +59,7 @@ static void roll_gates(Services *s, uint32_t seed, int depth, int kind, bool bos
 	if (s->duel) s->navi_gate = s->vault = false;
 	uint32_t oh = (seed ^ 0x0FF1C1A1u) * 2654435761u;
 	s->official = kind == LAYER_NORMAL && !boss &&
-		(s->duel || (pacing_act(depth) >= 1 && !s->undernet && !s->navi_gate && !s->vault && (oh >> 16) % 100 < 25));
+		(s->duel || (pacing_act(depth) >= 1 && !s->navi_gate && !s->vault && (oh >> 16) % 100 < 25));
 	s->official_level = !s->official ? 0 : s->duel ? (pacing_act(depth) >= 2 ? 2 : 1) : 1 + (int)((oh >> 8) & 1);
 }
 
@@ -81,11 +79,6 @@ void ng_roll_services(Services *s, uint32_t seed, int depth, int biome, int kind
 	roll_services(s, depth, biome, kind, boss);
 	roll_gates(s, seed, depth, kind, boss);
 	rng_restore(keep);
-	/* (the run's Glitch warp: from the run's seed, not the rolls, so every
-	 * other layer rolls as before; it takes a dark warp's place, the gates
-	 * rolled as they were, docs/game/glitch-layer.md) */
-	s->glitch = kind == LAYER_NORMAL && !boss && run_glitch_at(depth);
-	if (s->glitch) s->undernet = false;
 }
 
 unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
@@ -99,6 +92,6 @@ unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
 	if (boss) s.shop = s.heal = false;
 	return (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
 		(s.programs ? HOLDS_PROGRAMS : 0u) | (s.bugtrader ? HOLDS_BUGTRADER : 0u) | (s.challenge ? HOLDS_SERVER : 0u) |
-		(s.duel ? HOLDS_DUEL : 0u) | (s.undernet ? HOLDS_UNDERNET : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |
-		(boss ? HOLDS_GUARDIAN : 0u) | (s.glitch ? HOLDS_GLITCH : 0u);
+		(s.duel ? HOLDS_DUEL : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |
+		(boss ? HOLDS_GUARDIAN : 0u);
 }

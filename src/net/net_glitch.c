@@ -1,6 +1,7 @@
 /* The run's Glitch layer in the generator (net_glitch.h;
- * docs/game/glitch-layer.md): its warp on the layer that holds it, its copy
- * at the Glitch layer's heart, and its data pulled from deeper. */
+ * docs/game/glitch-layer.md): its copy at the Glitch layer's heart, and its
+ * data pulled from deeper; its way in is the exit pad's fork of the layer
+ * that holds it (docs/game/ways-on.md). */
 #include "net_glitch.h"
 
 #include <stdlib.h>
@@ -8,27 +9,6 @@
 
 #include "net_detours.h"
 #include "net_gen.h"
-
-/* The run's Glitch warp (docs/game/glitch-layer.md): in view of the way, a
- * rare thing a player who keeps to the way still passes, never by the
- * arrival: the first panels of a spur first, then a room the way crosses,
- * then farther off */
-#define GLITCH_FROM_ARRIVAL 6
-
-void ng_place_glitch(const int *order, int n) {
-	int bx = -1, by = -1, best = 1 << 30, x, y;
-	const Room *arrival = &layer.rooms[0];
-	for (int i = 0; i < n; ++i)
-		for (int tries = 0; tries < 6; ++tries) {
-			if (!ng_room_spot_in(&layer.rooms[order[i]], &x, &y, false) || ng_near_talker(x, y)) continue;
-			int d = ng_detour[y][x];
-			if (d < 0 || abs(x - arrival->ax) + abs(y - arrival->ay) < GLITCH_FROM_ARRIVAL) continue;
-			int score = d >= 1 && d <= 4 ? d : d == 0 ? 6 : 10 + d;
-			if (score < best) { best = score; bx = x; by = y; }
-		}
-	if (bx >= 0) ng_add_obj(OBJ_GLITCH, bx, by);
-	else if (n) ng_place(OBJ_GLITCH, order, n, 0, &x, &y);
-}
 
 /* A Glitch layer's copy at its heart: the farthest end of its detours, or
  * the next room where it has none so long */

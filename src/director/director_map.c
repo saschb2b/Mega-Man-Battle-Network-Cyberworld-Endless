@@ -81,7 +81,7 @@ static int map_kind(int type) {
 	case OBJ_HEAL: return MAP_HEAL;
 	case OBJ_SHOP: case OBJ_PROGRAMS: return MAP_SHOP;
 	case OBJ_TRADER: case OBJ_BUGTRADER: return MAP_TRADER;
-	case OBJ_UNDERNET: case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_VAULT: case OBJ_OFFICIAL:
+	case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_VAULT: case OBJ_OFFICIAL:
 		return MAP_EVENT;
 	case OBJ_DUEL: return MAP_RIVAL;
 	default: return -1;

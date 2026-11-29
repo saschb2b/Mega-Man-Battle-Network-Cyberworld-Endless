@@ -226,6 +226,7 @@ bool legacy_load_run(void) {
 	run.soul_start = 0;
 	run.cross_active = run.cross_held = run.cross_layer = 0;
 	run.soul_turns = 0;
+	run.dark_taken = 0;
 	return true;
 }
 

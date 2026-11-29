@@ -42,6 +42,8 @@ void layer_describe(FILE *f);
  * (HOLDS_* bits, net.h; FORK_DARK where it is a dark layer's board): a
  * fork's read (docs/world/level-design/fork-read.md); `biome` its area,
  * -1 for the run's own */
+/* The area of the run's layer at `depth` of kind `side` */
+int layer_biome_at(int depth, int side);
 #define FORK_DARK (1u << 31)
 unsigned fork_holds_in(int depth, int side, int biome);
 static inline unsigned fork_holds(int depth, int side) { return fork_holds_in(depth, side, -1); }

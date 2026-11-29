@@ -32,7 +32,6 @@
 #define SPR_EXIT_PAD    0x22
 #define SPR_RETURN_PAD  0x81
 #define SPR_GATE        0x36
-#define SPR_DARK_WARP   0x44
 #define SPR_SERVER      0x9B
 #define SPR_CHIP_TRADER 0x5C
 /* Mr. Progs and navis (sprite list 6) */
@@ -60,7 +59,6 @@ const char *layer_objs_dark_does = "";
  * BN6's own words on DarkChips, a rumor before the find) */
 static bool dark_rumor_due;
 const char *layer_objs_server_navi = "";
-bool layer_objs_undernet_server;
 bool layer_objs_dark_first;
 
 #define FRAGMENT_CHANCE 35   /* % a deep layer hides a ScrtData */
@@ -567,6 +565,15 @@ static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
 	in->out->exit_x = wx; in->out->exit_y = wy;
 	set_pads(in->group, in->number, wx, wy);
 	npc_need_sprite(&in->npcs, 7, pad);
+	/* (the pad that leads to the run's Glitch layer too, docs/game/ways-on.md:
+	 * its own look first, the other pads the map loads for the director to
+	 * switch it between, as the Glitch warp was; checked with A, a word) */
+	if (o->type == OBJ_EXIT && run.side_kind == LAYER_NORMAL && !layer.boss_layer && !layer.dark && run_glitch_at(run.depth) && in->ntalk < 16) {
+		Talker tk = { wx, wy, wz, 7, pad, ta_glitch_pad(in->text), -1, true, false, 0, false, -1, 0, 0, true };
+		glitch_warp_looks(&in->npcs, in->out);
+		in->talkers[in->ntalk++] = tk;
+		return;
+	}
 	if (in->npcs.n < 32)
 		in->npcs.script[in->npcs.n++] = layer.boss_layer || layer.dark ? npc_sealed_pad(7, pad, wx, wy, wz, LAYER_EXIT_OPEN_FLAG)
 			: npc_prop(7, pad, wx, wy, wz, 0);
@@ -713,17 +720,6 @@ static bool install_duel(Install *in, Talker *tk, int wx, int wy) {
 	return !layer_objs_duel_later;
 }
 
-/* The run's Glitch warp (docs/game/glitch-layer.md): a pad on the floor in
- * its first look, the others the map loads too, for the director to switch
- * it between */
-static void install_glitch_warp(Install *in, Talker *tk) {
-	tk->cat = 7;
-	tk->sprite = glitch_look_sprite[0];
-	tk->floor = true;
-	tk->looks = true;
-	glitch_warp_looks(&in->npcs, in->out);
-}
-
 /* A Glitch layer's copy (docs/game/glitch-layer.md): its first form's body,
  * and its prize, a pick of its forms' Navi chips a version above the act's
  * (an older net's Navi's as his Guardian Data gives it deep), in the
@@ -833,10 +829,8 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 	}
 	tk->script = o->type == OBJ_DUEL ? ta_duel(in->text, c, guardian_face(11), terms, again, layer_objs_duel_rung != 2)
 		: o->type == OBJ_CHALLENGE ? ta_challenge(in->text, c, LAYER_SERVER_WON_FLAG, out->challenge_reward, &in->server, layer_objs_server_navi)
-		: o->type == OBJ_UNDERNET ? ta_undernet(in->text, c, run.biome == BIOME_UNDERNET, layer_objs_undernet_server)
 		: o->type == OBJ_NAVI_GATE ? ta_navi_gate(in->text, c, guardian(o->param)->name, GATE_CODE, GATE_CODE)
 		: o->type == OBJ_BATTLER ? battler_offer(in->text, flag, o->param)
-		: o->type == OBJ_GLITCH ? ta_glitch_warp(in->text, c)
 		: o->type == OBJ_COPY ? ta_copy(in->text, c, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, out->copy_reward, &in->copy, false)
 		: ta_secret_gate(in->text, flag);
 	/* not chosen yet, nor its words said */
@@ -900,8 +894,6 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_PROGRAMS: install_vendor(in, tk); return false;
 	case OBJ_CHALLENGE: install_server(in, tk); return true;
 	case OBJ_GIFT: install_gift(in, tk); return false;
-	case OBJ_UNDERNET: tk->cat = 7; tk->sprite = SPR_DARK_WARP; return true;
-	case OBJ_GLITCH: install_glitch_warp(in, tk); return true;
 	case OBJ_COPY: install_copy(in, tk); return true;
 	case OBJ_DUEL: return install_duel(in, tk, tk->x, tk->y);
 	case OBJ_SECRET_GATE: tk->cat = 7; tk->sprite = SPR_GATE; tk->floor = true; return true;

@@ -72,9 +72,11 @@ int ta_counter(TextArchive *t, int shop, int face, const char *greeting, int clo
  * (ts_wait, ts_start_shop): a counter's script's last step */
 void ta_shop_open(TextArchive *t, int shop);
 
+/* MegaMan's read of the Undernet's detour at a layer's fork, a talk's boxes
+ * (the ROUTE panel's, docs/game/ways-on.md) */
+const char *undernet_way_words(bool deeper, bool server);
 /* Choices: Yes sets event flag `flag`, which the director acts on (a
  * challenge's, ta_challenge, below). The gate first wants three ScrtData. */
-int ta_undernet(TextArchive *t, ScriptsChoice c, bool deeper, bool server);
 int ta_secret_gate(TextArchive *t, int flag);
 /* Plays song `song` (0x63, BN6's no song, stops the music;
  * SCRIPTS_AREA_MUSIC the map's own) without opening the chat box. */
@@ -195,12 +197,13 @@ int ta_server_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
  * settled, its three chips, one to take (`taken_flag` set as it is; B
  * leaves them, for the copy's talk to open again). */
 int ta_copy_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
-/* The run's Glitch warp and the copy at its layer's heart (glitch_words.c):
- * what MegaMan senses, where the warp's exit leads or what the copy's data
- * holds (`v`, its three chips named), the question, Yes setting `flag`;
- * once `won_flag` is set the copy's talk is its pick, `pick`, once
- * `taken_flag` a quiet line; `met` the copy met in an earlier run. */
-int ta_glitch_warp(TextArchive *t, ScriptsChoice c);
+/* The exit pad that leads to the run's Glitch layer too, checked with A,
+ * and the copy at that layer's heart (glitch_words.c): what MegaMan
+ * senses, what the copy's data holds (`v`, its three chips named), the
+ * question, Yes setting `flag`; once `won_flag` is set the copy's talk is
+ * its pick, `pick`, once `taken_flag` a quiet line; `met` the copy met in
+ * an earlier run. */
+int ta_glitch_pad(TextArchive *t);
 int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met);
 /* What a dark layer's item panel held (docs/game/liberation/): a chip, its
  * code (0-25, 26 '*'), or zenny, given as BN6 gives them and said */

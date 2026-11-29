@@ -15,25 +15,12 @@ static void glitch_ask(TextArchive *t, ScriptsChoice c, const char *question, in
 	ta_end(t);
 }
 
-int ta_glitch_warp(TextArchive *t, ScriptsChoice c) {
-	static const char ask[] = "Something's off in\nthere... Go in?\n";
-	int no = ta_closing(t);
-	/* (said on the layer, a later talk is a box and the question, as a
-	 * choice's are: session 78) */
-	int later = ta_script(t);
-	bool first = true;
-	ta_pages(t, "It's still changing,Lan...", FACE_MEGAMAN, &first);
-	glitch_ask(t, c, ask, no);
-	int i = ta_script(t);
-	ta_if_told(t, c, later);
-	first = true;
-	/* (what it is, as he senses it, and where its exit leads: the fork's
-	 * two ways told apart, as the Undernet's warp tells its own) */
-	ta_pages(t, "W-Whoa... Lan,this warp's wrong.|It keeps changing! Like it can't decide...|Its exit leads to the next layer,though.",
-		FACE_MEGAMAN, &first);
-	ta_told(t, c);
-	glitch_ask(t, c, ask, no);
-	return i;
+int ta_glitch_pad(TextArchive *t) { return ta_say(t, FACE_MEGAMAN, "It's still changing,Lan..."); }
+
+/* (what it is, as he senses it, and where its exit leads: the fork's two
+ * ways told apart, as the Undernet's tells its own) */
+const char *glitch_way_words(void) {
+	return "@M W-Whoa... Lan,this one's wrong.|@M It keeps changing! Like it can't decide...|@M Its exit leads to the next layer,though.";
 }
 
 int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met) {

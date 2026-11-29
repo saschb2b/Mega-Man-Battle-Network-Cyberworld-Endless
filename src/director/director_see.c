@@ -210,7 +210,6 @@ void director_see(void) {
 	see_locks();
 	see_bug_note();
 	lib_see();
-	lib_way_see();
 	seen.gate_strip = home_gate_asking();
 	feel_game_frame();
 }

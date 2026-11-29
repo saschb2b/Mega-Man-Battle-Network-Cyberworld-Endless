@@ -102,7 +102,7 @@ static void guardian_over(int result, int frames) {
 	if (L.guardian) analytics_guardian(L.guardian, result, megaman_hp(), megaman_max(), frames);
 }
 
-#define TALLY_MAGIC 0x43544C35u   /* "CTL5" (CTL4's, without the tournament's two counts, begin anew): run.tally, the run's economy's counts, its choices and its act's battles (an older
+#define TALLY_MAGIC 0x43544C36u   /* "CTL6" (CTL5's, which held the forks' counts in one build and the tournament's in another, and CTL4's begin anew): run.tally, the run's economy's counts, its choices and its act's battles (an older
                                    * one's, without the last, begin anew) */
 static AnalyticsEconomy T;
 
@@ -212,13 +212,22 @@ void runlog_folder(uint32_t hash) {
 	e->folder = hash;
 }
 
-void runlog_layer_entered(uint32_t key, bool dark, bool undernet) {
+void runlog_layer_entered(uint32_t key, bool dark, int side) {
 	bool act1;
 	AnalyticsEconomy *e = tally(&act1);
 	if (e->entered == key) return;
 	e->entered = key;
 	if (dark) analytics_count_choice(e, CHOICE_DARK_LAYER);
-	if (undernet) analytics_count_choice(e, CHOICE_UNDERNET);
+	if (side == LAYER_UNDERNET) analytics_count_choice(e, CHOICE_UNDERNET);
+	if (side == LAYER_GLITCH) analytics_count_choice(e, CHOICE_GLITCH);
+}
+
+void runlog_fork_shown(uint32_t key) {
+	bool act1;
+	AnalyticsEconomy *e = tally(&act1);
+	if (e->forked == key) return;
+	e->forked = key;
+	analytics_count_choice(e, CHOICE_FORK);
 }
 
 /* (a won battle's reward, BN6's word, into the run's economy's counts:
@@ -270,7 +279,7 @@ void runlog_run_end(bool won) {
 		act_battle_end(false, false);
 	}
 	act_over(won);
-	char line[256];
+	char line[320];   /* (the choices' line, its counts at their widest, is 273) */
 	bool act1;
 	const AnalyticsEconomy *e = tally(&act1);
 	snprintf(line, sizeof line, "seed %08x run %s at depth %d area %d viruses %d navis %d chips %d good %d md %d zenny %u (act 1: %d %d %d %u)",
@@ -279,10 +288,10 @@ void runlog_run_end(bool won) {
 	append(line);
 	/* (and what it chose: docs/game/core-loop.md, Phase 0) */
 	const uint16_t *c = e->choice;
-	snprintf(line, sizeof line, "seed %08x choices trips %d jobs %d kept %d vows %d orders %d skips %d undernet %d dark %d duels %d/%d netbattles %d/%d edits %d battlers %d/%d/%d tourneys %d/%d map %us battle %us",
+	snprintf(line, sizeof line, "seed %08x choices trips %d jobs %d kept %d vows %d orders %d skips %d undernet %d dark %d duels %d/%d netbattles %d/%d edits %d battlers %d/%d/%d tourneys %d/%d forks %d glitch %d map %us battle %us",
 		(unsigned)run.seed, run.clock, c[CHOICE_JOB], c[CHOICE_JOB_KEPT], c[CHOICE_VOW], c[CHOICE_ORDER], c[CHOICE_DRAFT_SKIP], c[CHOICE_UNDERNET],
 		c[CHOICE_DARK_LAYER], c[CHOICE_DUEL_WON], c[CHOICE_DUEL], c[CHOICE_NETBATTLE_WON], c[CHOICE_NETBATTLE], c[CHOICE_FOLDER_EDIT],
-		c[CHOICE_BATTLER], c[CHOICE_BATTLER_ON], c[CHOICE_BATTLER_CASH], c[CHOICE_TOURNEY], c[CHOICE_TOURNEY_ASKED],
+		c[CHOICE_BATTLER], c[CHOICE_BATTLER_ON], c[CHOICE_BATTLER_CASH], c[CHOICE_TOURNEY], c[CHOICE_TOURNEY_ASKED], c[CHOICE_FORK], c[CHOICE_GLITCH],
 		(unsigned)(e->map_frames / 60), (unsigned)(e->battle_frames / 60));
 	append(line);
 	analytics_run_end(won, by, e);

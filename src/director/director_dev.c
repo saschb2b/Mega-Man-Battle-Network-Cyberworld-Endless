@@ -94,7 +94,8 @@ bool director_dev_glitch(void) {
 	if (!director_on_map()) return false;
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
-		if (o->type != OBJ_GLITCH && o->type != OBJ_COPY) continue;
+		/* (the exit pad that leads to the Glitch layer, docs/game/ways-on.md, or a Glitch layer's copy) */
+		if (o->type != OBJ_COPY && !(o->type == OBJ_EXIT && run.side_kind == LAYER_NORMAL && run_glitch_at(run.depth))) continue;
 		/* (the nearest free floor two panels off, facing it) */
 		static const int at[4][2] = { { 2, 0 }, { 0, 2 }, { -2, 0 }, { 0, -2 } };
 		for (int k = 0; k < 4; ++k) {
@@ -152,9 +153,9 @@ bool director_goal_panel(int *x, int *y, bool *talk) {
 /* The kinds of object a dev step names: --talk's chats, the "by" step's places (director_by.c) */
 static const struct { const char *name; int type; } kinds[] = {
 	{ "npc", OBJ_NPC }, { "shop", OBJ_SHOP }, { "heal", OBJ_HEAL }, { "programs", OBJ_PROGRAMS },
-	{ "gift", OBJ_GIFT }, { "challenge", OBJ_CHALLENGE }, { "duel", OBJ_DUEL }, { "official", OBJ_OFFICIAL }, { "undernet", OBJ_UNDERNET }, { "gate", OBJ_SECRET_GATE },
+	{ "gift", OBJ_GIFT }, { "challenge", OBJ_CHALLENGE }, { "duel", OBJ_DUEL }, { "official", OBJ_OFFICIAL }, { "gate", OBJ_SECRET_GATE },
 	{ "navigate", OBJ_NAVI_GATE }, { "vault", OBJ_VAULT }, { "trader", OBJ_TRADER }, { "bugtrader", OBJ_BUGTRADER }, { "battler", OBJ_BATTLER },
-	{ "glitch", OBJ_GLITCH }, { "copy", OBJ_COPY },
+	{ "copy", OBJ_COPY },
 };
 
 int director_dev_kind(const char *name) {

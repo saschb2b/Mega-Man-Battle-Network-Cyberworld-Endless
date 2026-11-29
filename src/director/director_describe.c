@@ -143,6 +143,7 @@ void director_describe(FILE *f) {
 	/* (a chat's question, a reward pick's rows, what MegaMan holds, BN6's shop screen's row: tests/scenarios) */
 	talk_describe(f);
 	director_pick_describe(f);
+	director_fork_describe(f);
 	holds_describe(f);
 	shop_describe(f);
 	/* (the PET's and home's own lines, each feature's: docs/devtools/scenarios.md) */

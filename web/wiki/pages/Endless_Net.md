@@ -57,7 +57,7 @@ After the Nest the net starts again at act 1, and the layer numbers go on: layer
 
 ## Going back
 
-At home after an act, two links in [[Lan's_HP]] lead back to the areas already won: one layer of an old area to stock up in, each once a visit. Every such trip moves the Net's clock a notch, and each guardian after it has a tenth more HP for every notch.
+At home after an act, the pink pad's ROUTE screen in [[Lan's_HP]] has a second page that leads back to the areas already won: one layer of an old area to stock up in, each once a visit. Every such trip moves the Net's clock a notch, and each guardian after it has a tenth more HP for every notch.
 
 ## History
 

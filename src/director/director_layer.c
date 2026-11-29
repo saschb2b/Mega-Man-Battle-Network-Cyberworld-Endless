@@ -171,7 +171,7 @@ static const __typeof__(R.layout->net_area[0]) *area(int biome) {
 }
 
 /* The area of the run's layer at `depth` of kind `side` (LAYER_*) */
-static int layer_biome_at(int depth, int side) {
+int layer_biome_at(int depth, int side) {
 	if (director_debug_biome >= 0 && director_debug_biome < BIOME_COUNT) return director_debug_biome;
 	if (side == LAYER_UNDERNET) return BIOME_UNDERNET;
 	if (side == LAYER_SECRET) return BIOME_SECRET;
@@ -391,11 +391,9 @@ static bool dark_again(int *tiles, int biome, LayerKit *kit) {
  * docs/game/meta/extras.md) */
 static void extras_log(int tiles) {
 	if (!emu_debug_on()) return;
-	int glitch = 0, battler = 0;
-	for (int i = 0; i < layer.nobj; ++i) {
-		glitch += layer.obj[i].type == OBJ_GLITCH;
-		battler += layer.obj[i].type == OBJ_BATTLER;
-	}
+	/* (the Glitch layer's way: this layer's exit pad's, docs/game/ways-on.md) */
+	int glitch = run.side_kind == LAYER_NORMAL && !layer.boss_layer && !layer.dark && run_glitch_at(run.depth), battler = 0;
+	for (int i = 0; i < layer.nobj; ++i) battler += layer.obj[i].type == OBJ_BATTLER;
 	fprintf(stderr, "layer extras: off %d dark %d bracket %d glitch %d battler %d flame %d older area %d guardian %d\n", run.extras_off, layer.dark,
 		run.side_kind == LAYER_NORMAL && run_bracket_at(run.depth), glitch, battler, D.dark_kind >= 0, tiles >= NET_AREAS,
 		guardian_moved(run_layer_guardian()));
@@ -413,7 +411,9 @@ static bool build_layer(void) {
 	netmap_kit(tiles, &kit);
 	/* (a dark layer: its map's floor a liberation's board, docs/game/liberation/;
 	 * a plain one where no board fits it, its map built again) */
+	/* (a dark layer forced by --dev dark is kept as chosen, for its CONTINUE) */
 	layer_make_dark = lib_layer_dark();
+	run.dark_taken = (uint8_t)(run.dark_taken | (uint8_t)layer_make_dark);
 	layer_generate(run.layer_seed, run.depth, biome, run.side_kind, &kit);
 	layer_make_dark = false;
 	if (emu_debug_on()) fprintf(stderr, "layer depth %d biome %d layout %d stairs %d rise %d\n", run.depth, biome, layer.layout, layer.nstairs, layer.rise);
@@ -439,15 +439,12 @@ static bool build_layer(void) {
 	D.server_rolled = false;
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].type == OBJ_CHALLENGE) { server_roll(); break; }
-	/* (what the Undernet behind a dark warp holds, for MegaMan's read of it:
-	 * docs/world/level-design/fork-read.md) */
-	layer_objs_undernet_server = (fork_holds(run.depth, LAYER_UNDERNET) & HOLDS_SERVER) != 0;
 	int song = layer_song(tiles, a->song);   /* (before the objects: the guardian's prelude names its song) */
 	if (!layer_objs_install(D.group, D.number, &D.objs)) return false;
 	lib_begin();
 	glitch_layer_begin();
 	/* (the run's choices: a dark layer or the Undernet's entered, once) */
-	runlog_layer_entered((uint32_t)run.depth << 8 | (uint32_t)run.side_kind, layer.dark, run.side_kind == LAYER_UNDERNET);
+	runlog_layer_entered((uint32_t)run.depth << 8 | (uint32_t)run.side_kind, layer.dark, run.side_kind);
 	mapslot_music(D.group, D.number, lib_board_song(song));
 	D.chosen = D.choices_due = 0;
 	boss_begin_layer(D.objs.archive, &D.objs.guardian);
@@ -481,7 +478,8 @@ static bool build_layer(void) {
 	D.last_stop_told = false;
 	D.heal_declined = false;
 	D.heal_near = 0;
-	D.fork_told = false;
+	D.fork_side = FORK_UNROLLED;
+	D.fork_open = D.fork_asked = false;
 	D.final_told = false;
 	D.checkpoint_data = false;
 	D.pet_refreshed = false;
