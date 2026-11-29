@@ -754,6 +754,32 @@ static void empty_ends(int *branches, int *empty, int *empty_wide) {
 	}
 }
 
+/* Every guardian's layer holds its arena, him in it: over 300 seeds, each
+ * boss depth of the cycle (an act's last layer, layer 18, among them, and the
+ * Nest), each area's biome and four kits (the stairs and rises an area's tiles
+ * give differ; BN5's and BN4's areas dress a BN6 biome, so their layers come
+ * out of the same generator under these kits). */
+static void test_guardian_arenas(void) {
+	static const LayerKit rise64 = { .stair_narrow = 3u, .rise = 64, .stair_len = { { 0, 4 }, { 0, 4 } } };
+	static const LayerKit terraced = { .stair_narrow = 3u, .rise = 32, .stair_len = { { 0, 2 }, { 0, 2 } }, .terraced = true };
+	const LayerKit *kits[] = { &kit, &undernet_kit, &rise64, &terraced };
+	memset(&run, 0, sizeof run);
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 5);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	for (uint32_t seed = 1; seed <= 300; ++seed)
+		for (int depth = 1; depth <= CYCLE_LAYERS; ++depth) {
+			if (!is_boss_depth(depth)) continue;
+			int biome = (int)((seed + (uint32_t)depth) % BIOME_COUNT);
+			layer_generate(seed * 7919u + (uint32_t)depth, depth, biome, LAYER_NORMAL, kits[seed % 4]);
+			CHECK(layer.boss_layer && layer.arena >= 0, "seed %u: guardian's layer %d (biome %d) without an arena", seed, depth, biome);
+			if (layer.arena < 0) continue;
+			int bosses = 0;
+			for (int i = 0; i < layer.nobj; ++i) bosses += layer.obj[i].type == OBJ_BOSS;
+			CHECK(bosses == 1, "seed %u: layer %d has %d guardians", seed, depth, bosses);
+			check_arena(seed);
+		}
+}
+
 static void test_generation(void) {
 	static uint8_t seen[MAP_H][MAP_W];
 	int boss_layers = 0, arenas = 0, mouths = 0, standing = 0, hidden = 0, approached = 0, dealers = 0, counters = 0, sprites = 0, holes = 0,
@@ -1018,7 +1044,7 @@ static void test_generation(void) {
 			if (layer.arena >= 0) { arenas++; check_arena(seed); }
 		}
 	}
-	CHECK(arenas * 10 >= boss_layers * 9, "only %d of %d guardians have an arena", arenas, boss_layers);
+	CHECK(arenas == boss_layers, "only %d of %d guardians have an arena", arenas, boss_layers);
 	/* (a detour five panels long or more ends in something: a two-wide band
 	 * that read as the way led a playtester to nothing; 106 of 1589 such
 	 * bands were empty, and 321 detours in all, before fill_empty_detours) */
@@ -6480,6 +6506,19 @@ static void test_chips_image(void) {
 	CHECK(!strcmp(ci.name, "BN4-82") && !strcmp(ci.codes, "*") && ci.mb == 23 && chips_sits_out(527) && chips_bn4(527) && !chips_bn5(527) && !chips_bn4(204) &&
 		!strcmp(desc, "Needs BN4 ROM back to battle") && get16(chips_record(527) + BN6_CHIP_ID_SORT) == 527,
 		"chips: BN4's Hole without its ROM a placeholder of its code and MB, sitting out (%s %s %d: %s)", ci.name, ci.codes, ci.mb, desc);
+	/* (BN6's own DarkChips, which BN6 keeps no description for: ours without BN5's ROM; every DarkChip a run can hand out, the twelve
+	 * kinds' chips and BN4's dark ones, has a description) */
+	chip_desc(286, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Sword 400 with a BugFrag"), "chips: DrkSword's description without BN5's ROM is ours (%s)", desc);
+	for (int k = 0; k < DARK_KINDS; ++k) {
+		int id = dark_chip_id(k);
+		chip_desc(id, desc, sizeof desc);
+		CHECK(id && desc[0], "chips: dark kind %d (chip %d) has a description (%s)", k, id, desc);
+	}
+	for (int i = 0; i < xreg4_dark_count; ++i) {
+		chip_desc(xreg4_dark_ids[i], desc, sizeof desc);
+		CHECK(desc[0], "chips: BN4's dark chip %d has a description (%s)", xreg4_dark_ids[i], desc);
+	}
 	/* (--dev alias=600: chip 600 a copy of Cannon, its record, name and description: ten-bit ids' proof) */
 	chips_alias(600, 1);
 	ChipInfo al;
@@ -8788,6 +8827,7 @@ int main(int argc, char **argv) {
 	test_lz77();
 	test_pad_art();
 	test_generation();
+	test_guardian_arenas();
 	test_mouths();
 	test_battler();
 	test_layer_make();

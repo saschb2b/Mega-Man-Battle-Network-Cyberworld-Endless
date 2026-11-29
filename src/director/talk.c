@@ -105,8 +105,10 @@ void talk_update(void) {
 	if (!K.running) return;
 	bool open = emu_read8(BN6_CHATBOX) != 0;
 	if (open) K.seen = true;
-	/* read to its end (or never shown: a minute on, the keys come back) */
-	if ((K.seen && !open) || ++K.t > 60 * 60) {
+	/* read to its end; a box never shown: a minute on, the keys come back. A box
+	 * shown and still open is BN6's to hold MegaMan for as long as it waits (a
+	 * question's, a minute on, let him walk off the counter, issue #928) */
+	if (K.seen ? !open : ++K.t > 60 * 60) {
 		K.running = false;
 		hold(false);
 		/* (unless a guardian's staging has taken the keys meanwhile) */

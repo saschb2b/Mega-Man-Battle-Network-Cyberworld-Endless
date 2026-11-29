@@ -179,7 +179,7 @@ BN5's SoulT+1 where its ROM is read, 11); `codes=N` has the profile know the com
 programs that have one (SuperArmor, then Custom1), as if entered in a run
 before, kept in its file: the run begins with them compressed and Dad's
 Compression mail lists them ([The meta layer](../game/meta/overview.md); `codes=2,programs=2` for a
-capture of both on the NaviCust screen); `--talk bugfrag:FRAME` gives one BugFrag, as `bugfrags` gives fifty
+capture of both on the NaviCust screen); `--talk bugfrag:FRAME` gives one BugFrag, as `bugfrags` gives fifty, and `--talk hpmemoryN:FRAME` N HPMemory in one gift (`hpmemory` one; the issue 934 scenario)
 (a DarkChip's last). `clock=N` starts the run with the Net's clock at N
 notches ([3. Going back, and the Net's clock](../world/home/going-back.md)): the guardians spawn with its HP, a
 tenth more a notch. `CYBERWORLD_AUTOPILOT_BACK=N` has the autopilot take

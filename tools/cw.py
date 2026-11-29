@@ -540,6 +540,9 @@ def options(rest, flags, values):
 
 
 def main():
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # anywhere: the usage, and nothing run
+        print(__doc__)
+        sys.exit(0)
     if len(sys.argv) < 2 or sys.argv[1] not in ('shot', 'play', 'build', 'routes', 'prune'):
         sys.exit(__doc__)
     op, rest = sys.argv[1], sys.argv[2:]
@@ -551,8 +554,8 @@ def main():
     if op == 'shot':
         reply = shot(' '.join(pos) or 'title', state=got.get('state', 'full'), ref=got.get('ref'), **k)
     elif op == 'play':
-        if not pos:
-            sys.exit('play NAME')
+        if not pos or pos[0].startswith('-'):   # a flag not known here is no game's name
+            sys.exit('play NAME (a name does not start with a dash)')
         reply = play_game(pos[0], start=got.get('start'), fresh=bool(got.get('fresh')), state=got.get('state', 'changes'), **k)
     elif op == 'build':
         reply = build(pos[0] if pos else 'host')

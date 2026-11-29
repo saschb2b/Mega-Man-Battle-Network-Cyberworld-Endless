@@ -7,6 +7,7 @@
 #include "soullook.h"
 #include "soulproxy.h"
 #include "soulunite.h"
+#include "hpmemory_cap.h"
 #include "xbracket.h"
 #include "xchips_code.h"
 #include "xchips_install.h"
@@ -30,6 +31,8 @@ static void bn4_frame(void) {
 void xinstall_core(int families, int navis) {
 	/* (written down for the Arena's cores as they are made: xinstall_log.h) */
 	xlog_begin();
+	/* (HPMemory counts past BN6's 1000 max HP, the word lifted in this copy: issue 934, hpmemory_cap.h) */
+	hpmemory_cap_install();
 	bool bn5 = emu_ready() && XR[XROM_BN5_COLONEL_US].data;
 	/* (BN5's engine objects moved once, before any install whose code runs one: the Navis', the chips' muzzle flashes, WuNote's
 	 * image) */

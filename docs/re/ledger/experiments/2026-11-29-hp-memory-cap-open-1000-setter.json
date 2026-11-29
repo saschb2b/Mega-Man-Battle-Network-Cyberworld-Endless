@@ -1,0 +1,8 @@
+{
+  "feature": "Trade",
+  "date": "2026-11-29",
+  "name": "The routine at 0x08133500 that writes 1000 to HP and max HP (open)",
+  "result": "Open. BN6's ROM has a routine at 0x08133500 (entry 0x08133504) that sets NaviStats +0x42 (max HP) and +0x40 (HP) to 1000 through the write at 0x8013874; its entry is the fifth of five routine pointers at 0x08133438, a table with no direct reference found. Its caller is not found.",
+  "meaning": "If it runs in a normal flow (a full heal, a reset), a run's max HP past 1000 would be put back to 1000 there, and HPMemory past the cap would be lost. Checked on 29 November 2026 for a guardian's full heal: at max HP 1040 it stays 1040 (the scenario hp-memory-cap). Not checked: a Recovery Mr.Prog's heal at max HP 1040.",
+  "link": "../rom/game-state.md"
+}

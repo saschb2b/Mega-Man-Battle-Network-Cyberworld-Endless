@@ -324,6 +324,12 @@
 #define BN6_CHAT_RUN_SCRIPT   0x08040359u /* chatbox_runScript (archive, script index) */
 #define BN6_GIVE_BUGFRAGS     0x0803D055u /* GiveBugfrags (count): the protected count and its checks, capped at 9999 (--talk bugfrags) */
 #define BN6_GIVE_ZENNY        0x0803CFCDu /* GiveZenny (amount): ProtectedZenny and its checks, capped at 999999 (Falzar 0x0803CFF9) */
+/* GiveItem's HPMemory branch (item 0x70, r1 the count): 20 max HP each counted into MaxBaseHP, then capped at
+ * the word BN6_HP_MEMORY_CAP (1000 in BN6, the thumb ldr at 0x0803CF26 reads its literal pool); the
+ * core's copy lifts it to 9999 (hpmemory_cap.c, issue 934; docs/rom/game-state.md) */
+#define BN6_HP_MEMORY_ADD     0x0803CF10u /* the HPMemory count into MaxBaseHP, a Thumb routine (push {r4-r7,lr}) */
+#define BN6_HP_MEMORY_CAP     0x0803CF44u /* the word 1000 its cap reads (4 bytes, the pool's only ldr: 0x0803CF26) */
+#define BN6_HP_MEMORY_LIMIT   1000u       /* BN6's MaxBaseHP cap for HPMemory: the word at BN6_HP_MEMORY_CAP */
 #define BN6_WARP_DEPART_JACK_OUT 0x080059B5u /* warp departure 8: the jack-out cutscene, then warp */
 #define BN6_OW_HOOK           0x080050ECu /* cbGameState_80050EC, run every frame of the game mode: a hook runs the engine's calls in its place */
 /* Random battles (src/director/encounter.c): bn6f checkThenStartBattle

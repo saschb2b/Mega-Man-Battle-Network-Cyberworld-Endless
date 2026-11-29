@@ -78,6 +78,9 @@ def source(tag, size, date):
 
 
 def main():
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and no source written
+        print(__doc__)
+        sys.exit(0)
     if len(sys.argv) != 3:
         sys.exit('usage: altstore_source.py vX.Y.Z path/to/cyberworld-endless.ipa')
     tag, ipa = sys.argv[1], sys.argv[2]

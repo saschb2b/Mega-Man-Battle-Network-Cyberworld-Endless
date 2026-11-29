@@ -216,9 +216,11 @@ static void own_text(const XChipReg *r, bool desc, Entries *e) {
 		static const uint8_t open[7] = { 0xE8, 0x06, 0x01, 0x01, 0xF1, 0x00, 0x00 }, close[2] = { 0xE7, 0x01 };
 		memcpy(b, open, sizeof open);
 		n = sizeof open;
+		const char *const *lines = xchips_text_bn6_dark(r->bn6);   /* (BN6's own DarkChips: ours, BN5's ROM unread) */
+		if (!lines) lines = xchips_text_desc;
 		for (int l = 0; l < 3; ++l) {
 			if (l) b[n++] = 0xE9;
-			n += (uint32_t)ta_encode(xchips_text_desc[l], b + n, (int)(sizeof b - n - 4));
+			n += (uint32_t)ta_encode(lines[l], b + n, (int)(sizeof b - n - 4));
 		}
 		memcpy(b + n, close, sizeof close);
 		n += sizeof close;
@@ -275,6 +277,13 @@ static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
 	entry_add(e, b, n);
 }
 
+/* whether a description entry (`s`, `len` bytes with its end) holds no text: its box and its lines' separators alone */
+static bool empty_text(const uint8_t *s, uint32_t len) {
+	for (uint32_t i = 7; i < len && s[i] != 0xE7 && s[i] != TEXT_END; ++i)
+		if (s[i] != 0xE9) return false;
+	return true;
+}
+
 /* the names' (`desc` false) or descriptions' archive of ids 256 * half on */
 static uint32_t archive_of(bool desc, int half) {
 	static const uint32_t names[4] = { CHIPS_NAMES0, CHIPS_NAMES1, CHIPS_NAMES2, CHIPS_NAMES3 };
@@ -304,6 +313,9 @@ static bool texts_make(bool desc, int half) {
 		const XChipReg4 *r4 = xreg4_at(256 * half + i);
 		if (r4) { own_text4(r4, desc, &e); continue; }
 		if ((uint32_t)i < count) len = entry_at(R.data, arch, (uint32_t)i, &s);
+		/* BN6 keeps no description for a chip of BN5's name whose entry is empty (its own DarkChips, 286-290): BN5's, or ours */
+		const XChipReg *same = desc && empty_text(s, len) ? xreg_named(256 * half + i) : NULL;
+		if (same) { own_text(same, true, &e); continue; }
 		entry_add(&e, s, len);
 	}
 	return archive_write(&e, archive_of(desc, half) - CHIPS_FREE, desc ? CHIPS_DESCS_ROOM : CHIPS_NAMES_ROOM);

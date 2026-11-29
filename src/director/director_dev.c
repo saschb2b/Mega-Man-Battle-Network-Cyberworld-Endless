@@ -169,6 +169,12 @@ int director_dev_kind(const char *name) {
  * RegUP3 (+3 MB of Reg memory). */
 
 static bool dev_gift(const char *name) {
+	/* (hpmemory: one HPMemory; hpmemoryN: N of them in one gift, BN6's own
+	 * GiveItem counting the max HP up together, as the scenario for the cap wants) */
+	if (!strncmp(name, "hpmemory", 8) && (!name[8] || (name[8] >= '0' && name[8] <= '9'))) {
+		game_call(BN6_GIVE_ITEM | 1u, SCRIPTS_HP_MEMORY, name[8] ? (uint32_t)atoi(name + 8) : 1u);
+		return true;
+	}
 	if (!strcmp(name, "bugfrags")) game_call(BN6_GIVE_BUGFRAGS, 50, 0);
 	else if (!strcmp(name, "bugfrag")) game_call(BN6_GIVE_BUGFRAGS, 1, 0);
 	else if (!strcmp(name, "zenny")) devtools_zenny();

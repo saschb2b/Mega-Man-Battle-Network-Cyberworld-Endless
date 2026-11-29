@@ -320,6 +320,9 @@ bool emu_threaded(void) { return false; }
 void emu_sync(void) {}
 void emu_quit(void) {}
 void emu_before_frame(void (*step)(void)) { before_frame = step; }
+/* (the gpSP core has no video layers to switch: the map's name label stays under the PET's menu there) */
+void emu_video_before_frame(void (*step)(void)) { (void)step; }
+void emu_video_layer(unsigned id, bool on) { (void)id; (void)on; }
 /* (the 3DS's 3D screen's alone: none on the PSP) */
 void emu_after_frame(void (*step)(void)) { (void)step; }
 const uint8_t *emu_memory(uint32_t a, uint32_t len) {

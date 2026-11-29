@@ -360,9 +360,19 @@ void emu_frame(uint32_t keys) { emu_frame_as(keys, 0); }
 static void (*before_frame)(void);
 void emu_before_frame(void (*step)(void)) { before_frame = step; }
 
+/* A renderer's switch, not the game's state: the video layer `id` of the
+ * core drawn or not from the next frame on (0 to 3 the backgrounds). Only
+ * from a video step (emu_video_before_frame), the core idle then. */
+static void (*video_step)(void);
+void emu_video_before_frame(void (*step)(void)) { video_step = step; }
+void emu_video_layer(unsigned id, bool on) {
+	if (core && core->enableVideoLayer) core->enableVideoLayer(core, id, on);
+}
+
 void emu_frame_as(uint32_t keys, unsigned how) {
 	if (!core) return;
 	wait_frame();
+	if (video_step) video_step();
 	frame_how = how;
 	/* (the music or effects turned off or on: Options' Audio, sound_quiet.h) */
 	sound_quiet_frame();

@@ -4104,6 +4104,8 @@ def main():
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_generated.py')])
         if code == 0:   # the agents' tools (tools/cw.py and its MCP server)
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_cw.py')])
+        if code == 0:   # tools/itch.py's download, each file checked against the release's sums before a push
+            code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_itch.py')])
         if code == 0:
             code = subprocess.call([sys.executable, '-m', 'unittest', 'discover', '-s', 'server/tests'], cwd=ROOT)
         sys.exit(code)

@@ -1,5 +1,15 @@
 # The knowledge base's log
 
+## 2026-11-29
+* **Update**: game/progression/structure.md (max HP past 1000: HPMemory counts past BN6's cap, the acts' budgets unchanged), rom/game-state.md (its row for HPMemory's count into max HP, 0x0803CF10 and 0x0803CF44), code/emu.md (its row: hpmemory_cap.c).
+* **Update**: game/bosses/sequence.md (every guardian's layer holds its arena: a layer none of its tries gives room is made again from another seed, issue 932).
+* **Update**: devtools/headless-shot.md (a shot's --input past 512 steps is refused with its count, not run cut short), project/itch.md (each release file checked against SHA256SUMS.txt before a push; a stalled download cut and fetched again).
+* **Update**: project/discord.md (From Discord to GitHub: a bug report is answered with its issue's link alone, the owner's call of 29 November).
+
+## 2026-11-26
+* **Update**: code/site-and-media.md (the downloads' thank-you on phones and tablets: the file in a tab of its own, the thanks shown again on the way back).
+* **Update**: project/discord.md (From Discord to GitHub: the sweep that makes players' reports and ideas issues, what it posts back and what stays the owner's), code/tools.md (the discord-sweep skill's row and its two scripts).
+
 ## 2026-11-25
 * **Update**: code/layers.md (0.24.1's row of the numbers).
 * **Creation**: releases/v0.24.1.md (the notes: the 3DS's and the Vita's speed, the Net Square and the start menu on a New 3DS, both ROMs read there, BN4's twelve Souls), releases/overview.md and releases/index.md (its line).

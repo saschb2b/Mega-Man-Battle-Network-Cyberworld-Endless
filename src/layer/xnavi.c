@@ -121,11 +121,11 @@ static void copy_in(int xrom, int navi) {
 /* Each: its game, its list-7 number there (bit 31 of the pointer: LZ77,
  * copied decompressed), the free Gregar number it is listed at, whether
  * its palette is turned purple, and its list there where not 7 */
-static const struct { int xrom; uint8_t index, slot; bool purple; uint8_t list; } objects[XOBJ_COUNT] = {
+static const struct { int xrom; uint8_t index, slot; bool purple; uint8_t list; bool one_bank; } objects[XOBJ_COUNT] = {
 	[XOBJ_DARK_FLAME] = { XROM_BN5_COLONEL_US, 0x68, 0xA0, true },   /* Nebula Area 6's flames of darkness (compressed) */
 	[XOBJ_CUBE] = { XROM_BN5_COLONEL_US, 0x01, 0x92, false },        /* ACDC Area's Security Cubes */
 	[XOBJ_DARK_WALL] = { XROM_BN5_COLONEL_US, 0x5D, 0x8A, false },   /* Nebula Area 6's and End Area 5's walls of dark flames (compressed) */
-	[XOBJ_DARK_HOLE] = { XROM_BN5_COLONEL_US, 0x69, 0x87, false },   /* the dark holes of Nebula Areas 1, 3, 4 and 6 and Undernet 2 */
+	[XOBJ_DARK_HOLE] = { XROM_BN5_COLONEL_US, 0x69, 0x87, false, 0, true },   /* the dark holes of Nebula Areas 1, 3, 4 and 6 and Undernet 2 */
 	[XOBJ_BRUTE] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE, 0x21, false, 6 },       /* a mission's guardians as its board shows them (list 6) */
 	[XOBJ_HAWK] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE + 1, 0x3F, false, 6 },
 	[XOBJ_BLADIA] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE + 2, 0x50, false, 6 },
@@ -186,6 +186,24 @@ uint8_t *xnavi_sprite_bytes(const uint8_t *rom, uint32_t lists, int list, int in
 	return d;
 }
 
+/* A sprite whose frames carry one palette block (one 16-colour bank): each
+ * object's palette bank (bits 4-7 of its fifth byte) folded to bank 0, the
+ * bank it has. Banks 1 and 2 read OBJ palette RAM past that palette, which
+ * holds whatever the net loaded there: one frame of the dark hole drew flat
+ * purple (issue #807). Bits 0-3 kept. `b` past the sprite's header, `m` its bytes. */
+void xnavi_fold_banks(uint8_t *b, uint32_t m) {
+	uint32_t anims = get32(b) / 4;
+	for (uint32_t a = 0; a < anims && 4 * a + 4 <= m; ++a)
+		for (uint32_t f = get32(b + 4 * a), k = 0; k < 256 && f + 20 <= m; ++k, f += 20) {
+			uint32_t tab = get32(b + f + 12);
+			for (uint32_t j = 0; tab + 4 <= m && j < get32(b + tab) / 4; ++j) {
+				uint32_t o = tab + get32(b + tab + 4 * j);
+				for (; o + 5 <= m && !(b[o] == 0xFF && b[o + 1] == 0xFF); o += 5) b[o + 4] &= 0x0F;
+			}
+			if (b[f + 18] & 0x80) break;
+		}
+}
+
 /* Object k's sprite as it is copied (xnavi_sprite_bytes) */
 static uint8_t *object_bytes(int k, uint32_t *len) {
 	return xnavi_sprite_bytes(XR[objects[k].xrom].data, XR[objects[k].xrom].layout->sprite_lists, objects[k].list ? objects[k].list : LIST_OBJECTS,
@@ -201,6 +219,7 @@ static void object_in(int k, uint32_t own) {
 	uint8_t *d = object_bytes(k, &len);
 	if (d && X.next + len <= XNAVI_GUARD_AT) {
 		if (objects[k].purple) tint(d + 4, len - 4);
+		if (objects[k].one_bank) xnavi_fold_banks(d + 4, len - 4);
 		O.sprite[k] = X.next;
 		emu_write(O.sprite[k], d, len);
 		X.next = (O.sprite[k] + len + 3) & ~3u;

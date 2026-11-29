@@ -35,6 +35,9 @@ def gba(rgb):
 
 
 def main():
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and no sheet written
+        print(__doc__)
+        sys.exit(0)
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     pals = palettes()

@@ -3,7 +3,7 @@ type: Process
 title: "itch.io"
 description: "The itch.io page's source, changed here first: its title, tagline, settings, tags, pictures (`tools/itch_art.py`) and theme, the files `tools/itch.py` pushes to butler channels, the browser build there, and each release's steps."
 tags: [project, itch]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T06:40:00Z }
+generated: { by: claude-code/claude-haiku-5-5, at: 2026-11-29T12:25:12Z }
 ---
 
 # itch.io
@@ -157,7 +157,10 @@ enables only on request. Lato, itch's default, reads cleanly.
 ## The files
 
 `tools/itch.py` takes a release's own files from GitHub and pushes each
-to a butler channel under the release's version:
+to a butler channel under the release's version. Each file is checked
+against the release's `SHA256SUMS.txt` before anything is pushed: a
+download that adds no bytes for two minutes is cut and fetched again, and
+a file still not the release's stops the push, named:
 
 | Channel | The release's file | On the page |
 | --- | --- | --- |
