@@ -1,3 +1,0 @@
-by: claude-code/claude-haiku-5-5
-at: 2026-11-29T14:00:00Z
-* **Update**: game/progression/structure.md (max HP past 1000: HPMemory counts past BN6's cap, the acts' budgets unchanged), rom/game-state.md (its row for HPMemory's count into max HP, 0x0803CF10 and 0x0803CF44), code/emu.md (its row: hpmemory_cap.c).
