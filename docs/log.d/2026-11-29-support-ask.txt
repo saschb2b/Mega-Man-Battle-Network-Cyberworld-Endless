@@ -1,3 +1,0 @@
-by: claude-code/claude-fable-5-2
-at: 2026-11-29T19:51:32Z
-* **Update**: project/youtube.md (a video's description links the Discord and the coffee too).

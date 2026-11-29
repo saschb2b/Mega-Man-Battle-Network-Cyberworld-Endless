@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: project/youtube.md (a video's description links the Discord and the coffee too).
 * **Update**: code/layers.md (0.24.2's row of the numbers).
 * **Creation**: releases/v0.24.2.md (0.24.2's notes: players' reports fixed, the site's wiki), releases/index.md and releases/overview.md (its line).
 * **Update**: game/progression/structure.md (max HP: a soft cap at 1000, the uncapping of 29 November withdrawn, the Net Dealer's row and the reward pick's HPMemory choice hidden at the cap; Destiny 2's soft cap researched; a guardian's five left as BN6 gives them), rom/game-state.md (its row for HPMemory's count: read, not patched; the shop and pick reads), code/director.md (its row: director_shop.c), code/emu.md (hpmemory_cap.c removed from its row).
