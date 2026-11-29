@@ -3,6 +3,17 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **A seed of your own, for races.** The JACK-IN SETUP's RUN page ends
+  on a Seed row: Random as before, or eight digits you type (0-9 and
+  A-F). The same seed with the same setup, ROMs and version makes the
+  same net for anyone: its areas, guardians and layers. A typed seed's
+  run opens nothing and sets no record, since a known seed can be
+  learned by heart. Every run's seed stands on its summary's RECORDS,
+  so a good one can be passed on (issue #915). Thanks to SkylineGamer for
+  the idea.
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

@@ -252,11 +252,24 @@ void run_new_varied(uint32_t seed) {
 	profile_save();
 }
 
+void profile_seed_begun(bool typed) {
+	profile.seeded_on = typed;
+	profile.seeded_run = typed ? run.seed : 0;
+}
+
+bool profile_run_seeded(void) { return profile.seeded_on && profile.seeded_run == run.seed; }
+
 void profile_record_run(void) {
 	profile.runs++;
 	profile.run_open = 0;
 	/* (a run ended on a trip back reached its own layer: docs/world/home/) */
 	profile.last_depth = run_reached();
+	/* (a typed seed's run, which may be learned by heart, is played, but
+	 * no record: docs/game/meta/seeded-runs.md) */
+	if (profile_run_seeded()) {
+		profile_save();
+		return;
+	}
 	if (run_reached() > profile.best_depth) profile.best_depth = run_reached();
 	profile.bosses += run.bosses_beaten;
 	profile.viruses += run.viruses_deleted;

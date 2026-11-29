@@ -10,6 +10,7 @@
 #define CW_TITLE_SETUP_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 
 /* The choices a run starts with where no setup was shown: a short net,
@@ -30,6 +31,9 @@ void title_setup_draw(int x0, int y0);
  * what the profile has open (`endless` open or shut, `folders` and
  * `crosses` open, `threatmax`, `helpersshown`). Reads only. */
 void title_setup_describe(FILE *f);
+/* Whether the SEED row has a seed typed (issue #915), it into *seed: the
+ * run is made on it as it is (run_new), else on a random one (run_new_varied) */
+bool title_setup_seed(uint32_t *seed);
 /* The run just made given the choices jacked in with (run_setup, run_setup_extras) */
 void title_setup_apply(void);
 

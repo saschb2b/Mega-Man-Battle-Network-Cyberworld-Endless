@@ -1022,6 +1022,15 @@ starts it from any page. RUN holds:
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two
   programs, four HPMemory a guardian, a second guardian below the short
   net's Nest), each opened by winning on the one below.
+- **Seed:** Random, a new net each time, or a seed you type for a race.
+  A on the row types eight digits (0-9 and A-F): Up and Down turn one,
+  Left and Right move, A keeps it, B puts the row back. Left and Right on
+  the row bring back the seed you typed last. Anyone who types the same
+  seed with the same setup, the same ROMs and the same version gets the
+  same net: its areas, guardians and layers. A typed seed's run opens
+  nothing and sets no record, as it could be learned by heart. Every
+  run's seed stands on its summary's RECORDS, so a good one can be passed
+  on.
 HELP holds the helpers, each on or off: two more
 HPMemory at the start, a heal on every layer, gentler battles, and All *: every chip of the run in *, the wildcard, so any five
 go in a hand and every Program Advance forms from its chips in order.
@@ -1849,7 +1858,7 @@ project page's:
 | When | What is sent |
 | --- | --- |
 | The game starts | the system (Linux, Windows, Steam Deck, Android, 3DS, Switch, PS Vita, PS5, the browser...), the version and the screen's size |
-| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off), whether BN5 joins, and how many runs you finished before |
+| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off, whether its seed was typed), whether BN5 joins, and how many runs you finished before |
 | A guardian's battle ends | the guardian, won, lost or left, the layer, net and threat, MegaMan's HP left in percent, the battle's seconds, and how many times you have met him |
 | A run ends | won or lost, the layer and area, who deleted MegaMan (a guardian, ProtoMan or viruses), the minutes played, its setup, and what it found: how many chips and how many of them good ones (3 stars or more, Mega or Giga), how many Mystery Data opened and how much zenny earned, in the whole run and in its first act; and of how many virus families your battle data is complete |
 | An act ends (its guardian falls, or the run ends in it) | the act and cycle, net and threat, whether its guardian fell, and of its random battles how many were fought, won and run from, the HP they cost in percent and the busting levels of those won: the area's own battles, and apart from them those built around the act's signature virus family, with that family's number and which of its battles were fought |

@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-29T18:00:00Z
+* **Add**: game/meta/seeded-runs.md (a run's seed typed on the setup's SEED row for races, issue #915: the same net, what must match, a typed seed's run opens nothing and keeps no record). **Update**: game/meta/index.md (its line), GUIDE.md (the Seed row, the statistics' seeded tag), devtools/scenarios.md (the setup's and summary's seed lines), code/screens.md (the SEED row).
