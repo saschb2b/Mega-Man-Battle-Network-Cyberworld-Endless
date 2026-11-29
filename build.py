@@ -695,7 +695,7 @@ def deb():
 
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-SITE_PAGES = ('', 'download/', 'play/', 'versions/')
+SITE_PAGES = ('', 'download/', 'play/', 'versions/', 'press/')
 # (each page's Japanese one: web/ja/, the same pages; tests/test_site.py keeps them in step)
 SITE_JA = 'ja/'
 # (the wiki's article of short answers, which took the FAQ's place: docs/project/wiki.md, The switch-over)

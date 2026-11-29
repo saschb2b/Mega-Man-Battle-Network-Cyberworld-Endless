@@ -10,6 +10,11 @@ the releases need (a script block of JSON, id "versions-words") and puts in:
 <!-- versions:newest --> the newest version, <!-- versions:releases --> one
 article a release and <!-- versions:list --> one row a release.
 
+A page that only names the newest release (STAMPED: the press page, web/press/
+and web/ja/press/) takes its marks alone (stamp): <!-- versions:newest -->,
+<!-- versions:date --> the day it came out, <!-- versions:count --> how many
+releases there have been and <!-- versions:first --> the first one's day.
+
 A release's notes name their pictures by paths relative to docs/releases/,
 which tools/release_notes.py turns into the tag's raw files for GitHub. Here
 the newest release's pictures are the site's own copies (shots/, clips/; a
@@ -37,6 +42,8 @@ PAGES = {'en': 'versions/', 'ja': 'ja/versions/'}
 # (docs/ folders the site carries, by their names there)
 SITE_DIRS = {'screenshots': 'shots', 'clips': 'clips'}
 FEED = 'versions/feed.xml'
+# (pages that name the newest release and no more: stamp)
+STAMPED = {'en': ('press/',), 'ja': ('ja/press/',)}
 
 
 # ---- the releases ----
@@ -283,6 +290,17 @@ def structured(rels, lang):
     return '<script type="application/ld+json">\n' + json.dumps(doc, ensure_ascii=False) + '\n</script>\n'
 
 
+def stamp(text, lang, rels=None):
+    """A page's marks for the newest release filled in: its version, the day
+    it came out, how many releases there have been and the first one's day"""
+    rels = [r for r in (rels if rels is not None else releases()) if r['date']]
+    day = lambda r: f'<time datetime="{r["date"]}">{when(r["date"], lang)}</time>'
+    for mark, words in (('newest', rels[0]['version'] if rels else ''), ('date', day(rels[0]) if rels else ''),
+                        ('count', str(len(rels))), ('first', day(rels[-1]) if rels else '')):
+        text = text.replace(f'<!-- versions:{mark} -->', words)
+    return text
+
+
 def fill(template, lang, rels=None):
     """A versions page's template (its text) with the releases in it"""
     rels = rels if rels is not None else releases()
@@ -328,7 +346,8 @@ def feed(rels=None):
 
 
 def build(out):
-    """The two pages in a built site (out/ as web/ copied) and the feed"""
+    """The two pages in a built site (out/ as web/ copied), the pages that name
+    the newest release, and the feed"""
     rels = releases()
     for lang, page in PAGES.items():
         path = os.path.join(out, page, 'index.html')
@@ -336,6 +355,12 @@ def build(out):
             text = f.read()
         with open(path, 'w', encoding='utf-8') as f:
             f.write(fill(text, lang, rels))
+        for page in STAMPED[lang]:
+            path = os.path.join(out, page, 'index.html')
+            with open(path, encoding='utf-8') as f:
+                text = f.read()
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(stamp(text, lang, rels))
     with open(os.path.join(out, FEED), 'w', encoding='utf-8') as f:
         f.write(feed(rels))
 
