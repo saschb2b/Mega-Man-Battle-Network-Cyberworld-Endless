@@ -778,13 +778,16 @@ def site(analytics=True):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import site_versions
     site_versions.build(out)
+    # (the wiki's articles from their sources, web/wiki/pages; in the sitemap once none is planned: docs/project/wiki.md)
+    import site_wiki
+    wiki_pages = site_wiki.build(out)
     if analytics:
         # (each page and its Japanese one, each naming both as their hreflang
         # links do, the English one the default)
         with open(os.path.join(out, 'sitemap.xml'), 'w') as f:
             f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
                     ' xmlns:xhtml="http://www.w3.org/1999/xhtml">\n')
-            for page in SITE_PAGES:
+            for page in SITE_PAGES + tuple(wiki_pages):
                 alternates = ''.join(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{SITE_URL}{where}{page}"/>\n'
                                      for code, where in (('en', ''), ('ja', SITE_JA), ('x-default', '')))
                 for where in ('', SITE_JA):
@@ -4096,6 +4099,8 @@ def main():
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_discord_release.py')])
         if code == 0:
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_site.py')])
+        if code == 0:   # the site's wiki as tools/site_wiki.py makes it (docs/project/wiki.md)
+            code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_wiki.py')])
         if code == 0:   # docs/re's ledger sound (its written files are dev's workflow's: tools/generated.py)
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 're_status.py'), '--lint'])
         if code == 0:   # the voice catalog's reading of C (tools/voice_catalog.py)

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{wiki:pagetitle}</title>
+<meta name="description" content="{wiki:description}">
+{wiki:robots}<link rel="canonical" href="{wiki:canonical}">
+<link rel="alternate" hreflang="en" href="{wiki:en}">
+<link rel="alternate" hreflang="ja" href="{wiki:ja}">
+<link rel="alternate" hreflang="x-default" href="{wiki:en}">
+<meta property="og:site_name" content="Cyberworld Endless">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{wiki:canonical}">
+<meta property="og:title" content="{wiki:pagetitle}">
+<meta property="og:description" content="{wiki:description}">
+<meta property="og:image" content="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/clips/trailer.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Cyberworld Endless: a roguelike for Mega Man Battle Network 6">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4a7b42">
+<link rel="icon" href="{wiki:up}assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{wiki:up}assets/icons/180.png">
+<link rel="preload" href="{wiki:up}assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{wiki:up}assets/fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{wiki:up}assets/site.css">
+<link rel="stylesheet" href="{wiki:up}wiki/wiki.css">
+<script defer src="https://umami.saschb2b.com/script.js" data-website-id="3782c2fc-732a-43b0-b570-4e26cfe29dab" data-domains="saschb2b.github.io" data-exclude-hash="true"></script>
+</head>
+<body class="wiki {wiki:class}">
+
+<header class="pet-bar">
+	<div class="wrap">
+		<a class="brand" href="{wiki:home}"><i class="dot" aria-hidden="true"></i><span>Cyberworld Endless</span></a>
+		<nav aria-label="Site">
+			<a class="opt" href="{wiki:home}#online">Online</a>
+			<a class="opt" href="{wiki:home}#game">Game</a>
+			<a href="{wiki:home}download/" data-umami-event="go-download" data-umami-event-from="nav">Download</a>
+			<a href="{wiki:home}play/" data-umami-event="go-play" data-umami-event-from="nav">Play</a>
+			<a href="{wiki:home}faq/">FAQ</a>
+			<a class="opt" href="{wiki:home}versions/">Versions</a>
+			<a class="opt" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">Source</a>
+			<a class="lang" href="{wiki:other}" hreflang="ja" lang="ja" data-umami-event="lang" data-umami-event-to="ja" data-umami-event-from="nav">日本語</a>
+		</nav>
+	</div>
+</header>
+
+<!-- the wiki's frame (tools/site_wiki.py fills it for each page at build
+     time; docs/project/wiki.md): MediaWiki's parts in the PET's pieces, the
+     search over wiki/search.json, the sidebar, the page in a text box -->
+<script type="application/json" id="wiki-words">
+{
+ "site": "Cyberworld Endless Wiki",
+ "sep": " · ",
+ "article": "Article",
+ "category": "Category",
+ "special": "Special page",
+ "contents": "Contents",
+ "categories": "Categories",
+ "navigation": "Navigation",
+ "mainpage": "Main page",
+ "allpages": "All pages",
+ "random": "Random page",
+ "versions": "Version history",
+ "tools": "Tools",
+ "edit": "Edit this page",
+ "history": "Page history",
+ "report": "Report a mistake",
+ "languages": "Languages",
+ "other": "日本語",
+ "redlink": "{title} (page does not exist)",
+ "redirect": "This page has moved:",
+ "category_count": "{count} pages are in this category.",
+ "category_summary": "Every page of the Cyberworld Endless Wiki in the category {title}.",
+ "allpages_count": "The wiki has {count} articles.",
+ "allpages_summary": "Every article of the Cyberworld Endless Wiki, by name."
+}
+</script>
+<main class="wrap">
+	<div class="wiki-head">
+		<div class="band"><a href="{wiki:wiki}">Wiki</a><span class="hint">{wiki:kind}</span></div>
+		<form class="wiki-search" role="search" action="{wiki:wiki}Special/AllPages/" data-index="{wiki:wiki}search.json" data-root="{wiki:wiki}">
+			<label class="vh" for="wiki-q">Search the wiki</label>
+			<input id="wiki-q" type="search" name="q" autocomplete="off" placeholder="Search the wiki" aria-controls="wiki-results" data-none="No page found">
+			<ul id="wiki-results" class="rows" hidden></ul>
+		</form>
+	</div>
+
+	<div class="wiki-frame">
+		<article class="wiki-page">
+			<p class="jump"><a class="pill" href="#wiki-menu">Menu</a></p>
+			<div class="textbox wiki-body">
+				<h1 id="top">{wiki:title}</h1>
+{wiki:content}
+			</div>
+		</article>
+
+		<nav class="panel wiki-side" id="wiki-menu" aria-label="Wiki">
+{wiki:sidebar}
+		</nav>
+	</div>
+</main>
+
+<footer class="site">
+	<div class="wrap">
+		<p>The wiki describes Cyberworld Endless, and names what is Battle Network's own without copying it: its pictures are screenshots of the game running from
+			a player's ROM. Mega Man Battle Network is © Capcom. Unofficial fan project, not affiliated with or endorsed by Capcom.
+			Code under the <a href="{wiki:up}LICENSE.txt">MIT license</a>; embeds <a href="https://mgba.io">mGBA</a>
+			(<a href="{wiki:up}licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib). Enjoying it? <a href="https://buymeacoffee.com/qohreuukw">Buy me a coffee</a>.</p>
+	</div>
+</footer>
+
+<script src="{wiki:up}assets/site.js"></script>
+<script src="{wiki:up}wiki/wiki.js"></script>
+</body>
+</html>
