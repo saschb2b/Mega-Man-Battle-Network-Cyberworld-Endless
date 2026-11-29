@@ -3,7 +3,7 @@ type: Tool
 title: "The field check: every family's battle won on a liberation's fields"
 description: "`tools/field_check.py` fights three of every virus family the engine holds (BN6's 29, BN5's and BN4's moved ones) on each of a liberation's fields, Surrounded, MegaMan's four columns and his two, then wipes them, failing where the battle cannot end: the game stood still, crashed or kept its battle."
 tags: [devtools, battle, liberation]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T23:27:19Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T23:27:36Z }
 ---
 
 # The field check

@@ -582,6 +582,7 @@
 0800F264 BN6_NAVI_REF_STRUCT2
 0800F26C struct1_list_offset_number
 0800F29C side_megaman_as
+0800F2C6 foe_facing_after
 0800F334 actor_init_palette
 0800F354 BN6_NAVI_PALETTE_VERSIONS
 0800F36C BN6_FAMILY_REF_SPAWN
@@ -1697,8 +1698,12 @@
 0810A378 BN6_FAMILY_TABLES
 0810A952 BN6_FAMILY_NULLSUB
 0810A960 BN6_COUNT_BY_NAME
+0810A990 foe_facing_after.column
+0810A9EA BN6_MOVE_END
 0810ACC9 bn5_handi
+0810AD0A foe_facing_after.state
 0810AD0B bn5_handi_2
+0810AD66 foe_facing_after_2
 0810AE95 bn5_handi_3
 0810AF00 mettaur_struct1
 0810AF08 mettaur_struct2
@@ -1710,9 +1715,12 @@
 0810D8E2 BN6_CATACK_TAKE
 0810D904 BN6_CATACK_TAKE_END
 0810DA20 panel_taken_handed.state_table_2
+08113484 from_column_plus
+08113BAE foe_facing_after_3
 08113C78 bn5_navi_held
 081140F0 gunner_attack_step
 08114154 for_first_panel_front_direction_whose
+08115606 foe_facing_after_4
 08117F18 BN6_PET_ICON_HEIGHTS_LIT
 08117F1C BN6_PET_ICON_HEIGHTS
 081194C4 BN6_NCP_NAME_REFS.3

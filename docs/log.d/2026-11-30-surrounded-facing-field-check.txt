@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-11-29T23:27:36Z
-* **Create**: devtools/field-check.md (every family's battle fought and wiped on a liberation's three fields, issue #987). **Update**: rom/liberation.md (a foe's facing after a move on a Surrounded field, BN6_MOVE_END), devtools/battle-on-demand.md (the wipe step), devtools/index.md (the field check's line), code/tools.md (tools/field_check.py's row), code/emu.md (moved_facing.c).

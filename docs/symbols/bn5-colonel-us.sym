@@ -624,6 +624,7 @@
 0802A5D6 button_stands_where_element_8_is
 0802B3E0 BN5_BATTLE_TYPE
 0802B3F2 battle_win_song.options
+0802B416 foe_facing_after
 0802B4B0 player_chip_ai
 0802B804 BN5_CHIP_AI_RUN
 0802BA18 BN5_CHIP_AI_DARK
@@ -1100,6 +1101,7 @@
 08104AC0 shared_virus_code_start
 08104B1B bn5_handi.hp_80_100_120_150_180
 08104B1C BN5_COUNT_BY_NAME
+08104B96 first_sets_that_facing_from_field
 08104BFD engine_wait
 08104DA9 bn5_handi.engine_steps_jump_table_names_bn5
 08104DEB bn5_handi.engine_steps_jump_table_names_bn5_2
