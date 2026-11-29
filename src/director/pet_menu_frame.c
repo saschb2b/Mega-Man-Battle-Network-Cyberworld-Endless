@@ -320,6 +320,20 @@ static void keep_field(const uint32_t *px) {
 
 bool pet_menu_field_kept(void) { return have_field; }
 
+/* BN6 draws the map's name ("Layer 1") at the bottom right on BG0 every map
+ * frame (the label, docs/rom/graphics.md), and the field the menu stands on
+ * is kept from those frames: under the menu's strip it showed cut. So BG0
+ * is drawn off for the frames the field is kept from: the map with START
+ * down (the frame START opens BN6's PET in included), where keep_field takes
+ * them. A renderer's switch, not the game's state; BG0 is drawn again from
+ * the next frame on, so the label is back once the menu closes. */
+#define LABEL_BG 0
+void pet_menu_label(void) {
+	bool hide = (btn_held(BTN_START) || pet_menu_start()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
+		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP;
+	emu_video_layer(LABEL_BG, !hide);
+}
+
 /* a colour darkened as BN6's PET darkens the field: DARKER off each 5-bit channel */
 static uint32_t darker(uint32_t c) {
 	uint32_t out = c & 0xFF000000u;
