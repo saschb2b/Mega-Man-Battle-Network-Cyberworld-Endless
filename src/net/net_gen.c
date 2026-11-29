@@ -574,8 +574,9 @@ static void build_layout(int planned, int sig, int biome, int size, int rise, in
 		choose_arrival();
 		connect_all();
 		if (floor_cells() < MIN_FLOOR || !ng_fits(rise)) continue;
-		/* a guardian waits in an arena of its own at the far end */
-		if (!layer.boss_layer || last) break;
+		/* a guardian waits in an arena of its own at the far end (the last try
+		 * too: it was taken without one, and his arena then stood nowhere) */
+		if (!layer.boss_layer) break;
 		if (arena_fits(arena_n, big && attempt >= tries - 6, rise, arena)) break;
 	}
 
@@ -961,7 +962,8 @@ bool layer_make_dark;
  * never a guardian's */
 static bool make_dark(int kind) { return layer_make_dark && kind == LAYER_NORMAL && !layer.boss_layer; }
 
-void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+/* One make of a layer from `seed` (layer_generate below). */
+static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
 	int rise = kit ? kit->rise : 0;
 	memset(&layer, 0, sizeof layer);
 	memset(ng_reserved, 0, sizeof ng_reserved);
@@ -993,4 +995,15 @@ void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKi
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */
 	if (!layer.dark) fill_layer(seed, depth, biome, kind, size, rise, kit);
+}
+
+/* (a guardian's layer no try of build_layout gave an arena to, rare, is made
+ * again from the next seed of a fixed run of them, so every guardian waits in
+ * his arena; each seed still makes the same layer every time) */
+#define LAYER_AGAINS 8
+void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+	for (uint32_t again = 0;; ++again) {
+		layer_generate_seed(seed + again * 0x9E3779B9u, depth, biome, kind, kit);
+		if (!layer.boss_layer || layer.arena >= 0 || again == LAYER_AGAINS) return;
+	}
 }
