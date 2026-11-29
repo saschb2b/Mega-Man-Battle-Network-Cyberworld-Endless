@@ -16,7 +16,9 @@ post, and the record of what the page holds.
     python3 tools/itch.py lint                     # the same offline (build.py lint runs it)
 
 `prepare` downloads the release's files (gh) and lays out one folder a
-channel. `push` sends each with butler under the release's version; butler
+channel. Each file is checked against the release's SHA256SUMS.txt before
+anything is laid out or pushed: a download that stalls is cut and fetched
+again, and a file still not the release's stops the run, named. `push` sends each with butler under the release's version; butler
 must be logged in as the page's owner first (`butler login`), whose key
 stays in butler's own file. A new channel's first push makes its upload on
 the page; --hidden keeps it off the page until it is checked there. itch
@@ -27,9 +29,12 @@ import argparse
 import json
 import os
 import re
+import hashlib
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -73,16 +78,92 @@ def latest_tag():
     return out.stdout.strip()
 
 
+SUMS = 'SHA256SUMS.txt'   # the release's own (the workflow's sha256sum of every file it publishes)
+STALL = 120              # seconds without a byte more before a fetch is cut and tried again
+TRIES = 3
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def read_sums(path):
+    """SHA256SUMS.txt's name -> SHA-256 (sha256sum's lines: the hash, two spaces or ' *', the name)."""
+    with open(path, encoding='utf-8') as f:
+        return {m.group(2): m.group(1) for m in re.finditer(r'^([0-9a-f]{64}) [ *](\S.*)$', f.read(), re.M)}
+
+
+def check(folder, names, digests):
+    """(name, why) for each file not whole in folder: missing, not in the sums, or not the release's bytes
+    (a truncated download has its own hash, and the sums' hash is the release's)."""
+    bad = []
+    for name in names:
+        path = os.path.join(folder, name)
+        if not os.path.isfile(path):
+            bad.append((name, 'missing'))
+        elif name not in digests:
+            bad.append((name, 'not in ' + SUMS))
+        elif sha256(path) != digests[name]:
+            bad.append((name, 'not the release\'s file (a partial download?)'))
+    return bad
+
+
+def fetch(tag, names, where):
+    """The named release files into `where`, each only when whole: gh writes into a folder of its own, an attempt
+    that adds no bytes for STALL seconds is killed, and a file moves in only after the fetch is done."""
+    part = tempfile.mkdtemp(prefix='fetch-', dir=where)
+    try:
+        for attempt in range(1, TRIES + 1):
+            cmd = ['gh', 'release', 'download', tag, '--dir', part, '--clobber']
+            for name in names:
+                cmd += ['--pattern', name]
+            proc = subprocess.Popen(cmd, cwd=ROOT)
+            size, quiet = -1, time.monotonic()
+            while True:
+                try:
+                    code = proc.wait(timeout=1)
+                    break
+                except subprocess.TimeoutExpired:
+                    now = sum(os.path.getsize(os.path.join(part, f)) for f in os.listdir(part))
+                    if now != size:
+                        size, quiet = now, time.monotonic()
+                    elif time.monotonic() - quiet > STALL:
+                        proc.kill()
+                        proc.wait()
+                        code = None
+                        break
+            if code == 0:
+                break
+            print(f'{tag}: the download {"stalled" if code is None else "failed"} (try {attempt} of {TRIES})', file=sys.stderr)
+        else:
+            sys.exit(f'{tag}: could not fetch {", ".join(names)}')
+        for name in names:
+            if os.path.isfile(os.path.join(part, name)):
+                os.replace(os.path.join(part, name), os.path.join(where, name))
+    finally:
+        shutil.rmtree(part, ignore_errors=True)
+
+
 def download(tag):
-    """The release's files into .build/itch/TAG/, each fetched once."""
+    """The release's files into .build/itch/TAG/, each checked against the release's SHA256SUMS.txt before
+    anything is pushed; one that is not whole after a fetch stops the push, named."""
     where = os.path.join(WORK, tag)
     os.makedirs(where, exist_ok=True)
-    wanted = [name for _, name, _ in CHANNELS if not os.path.isfile(os.path.join(where, name))]
-    if wanted:
-        cmd = ['gh', 'release', 'download', tag, '--dir', where]
-        for name in wanted:
-            cmd += ['--pattern', name]
-        subprocess.run(cmd, cwd=ROOT, check=True)
+    fetch(tag, [SUMS], where)
+    digests = read_sums(os.path.join(where, SUMS))
+    names = [name for _, name, _ in CHANNELS]
+    bad = check(where, names, digests)
+    for _ in range(TRIES - 1):
+        if not bad:
+            break
+        fetch(tag, [name for name, _ in bad], where)
+        bad = check(where, names, digests)
+    if bad:
+        sys.exit(f'{tag}: not pushed, these files are not the release\'s: ' + '; '.join(f'{n} ({why})' for n, why in bad))
     return where
 
 

@@ -387,8 +387,78 @@ def scenario_cast():
             cast.close()
 
 
+def input_limit():
+    """shot --input past its 512 steps is refused with the count and the limit, never cut short (src/dev/capture.c):
+    the refusal is at the command line, before any game starts, so the host binary alone shows it (skipped without one)."""
+    if not os.path.exists(cw.BIN):
+        print('agents\' tools: the --input limit skipped (no host build: python3 tools/cw.py build host)')
+        return
+    try:
+        r = subprocess.run([cw.BIN, '--input', ','.join(['0:'] * 513)], capture_output=True, text=True, timeout=60)
+        check(r.returncode == 2 and '513 steps' in r.stderr and 'limit is 512' in r.stderr,
+              'a 513-step --input is refused with its count and the limit')
+    except subprocess.TimeoutExpired:
+        check(False, 'a 513-step --input is refused, not run cut short')
+
+
+def helps():
+    """--help and -h answer the usage and start nothing, wherever they stand; a name that starts with a dash is refused."""
+    import contextlib
+    import io
+    import shutil
+    import tempfile
+    import types
+
+    def run(module, argv, names):
+        calls = []
+        saved = {n: getattr(module, n) for n in names}
+        def stand_in(n):   # records the start; answers as cw's functions do
+            def call(*a, **k):
+                calls.append(n)
+                return types.SimpleNamespace(text='', error=None)
+            return call
+        for n in names:
+            setattr(module, n, stand_in(n))
+        old, out, code = sys.argv, io.StringIO(), 'none'
+        sys.argv = argv
+        try:
+            with contextlib.redirect_stdout(out):
+                module.main()
+        except SystemExit as e:
+            code = e.code
+        finally:
+            sys.argv = old
+            for n, f in saved.items():
+                setattr(module, n, f)
+        return code, out.getvalue(), calls
+
+    code, text, calls = run(cw, ['cw.py', 'play', '--help'], ['play_game'])
+    check(code == 0 and 'cw.py play NAME' in text and not calls, 'cw.py play --help answers its usage and starts no game')
+    code, text, calls = run(cw, ['cw.py', 'shot', '--help'], ['shot'])
+    check(code == 0 and 'cw.py shot' in text and not calls, 'cw.py shot --help starts nothing')
+    code, text, calls = run(cw, ['cw.py', '--help'], ['play_game', 'shot', 'build', 'prune'])
+    check(code == 0 and 'cw.py play' in text and not calls, 'cw.py --help answers its usage')
+    code, text, calls = run(cw, ['cw.py', 'play', '--bogus'], ['play_game'])
+    check(code not in (0, 'none') and not calls, 'a play name that starts with a dash is refused, and no game starts')
+    code, text, calls = run(play, ['play.py', 'start', '--help'], ['cmd_start', 'cmd_do', 'cmd_stop', 'cmd_replay'])
+    check(code == 0 and 'play.py start NAME' in text and not calls, 'play.py start --help starts no game')
+    code, text, calls = run(play, ['play.py', 'do', '--help', 'press A'], ['cmd_start', 'cmd_do', 'cmd_stop', 'cmd_replay'])
+    check(code == 0 and not calls, 'play.py do --help runs no commands')
+    code, text, calls = run(play, ['play.py', 'start', '--fresh'], ['cmd_start', 'cmd_do', 'cmd_stop', 'cmd_replay'])
+    check(code not in (0, 'none') and not calls, 'play.py refuses a name that starts with a dash')
+    # site_versions makes a folder named by its argument: run it in a scratch folder, where a --help folder would show
+    tmp = tempfile.mkdtemp(prefix='help-')
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site_versions.py'), '--help'], cwd=tmp,
+                           capture_output=True, text=True, timeout=120)
+        check(r.returncode == 0 and 'site_versions' in r.stdout and os.listdir(tmp) == [],
+              'site_versions.py --help prints its usage and makes no folder')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
-    for part in (routes, starts, states, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast):
+    for part in (routes, starts, states, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps, input_limit):
         if part is pictures and not pics.Image:
             print('agents\' tools: the pictures skipped (no Pillow here)')
             continue

@@ -473,6 +473,9 @@ def build(out):
 
 
 if __name__ == '__main__':
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # the usage, and no folder made
+        print(__doc__)
+        sys.exit(0)
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     import shutil

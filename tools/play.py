@@ -503,7 +503,10 @@ def cmd_stop(name):
 
 
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ('start', 'do', 'stop', 'replay'):
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # anywhere: the usage, and nothing run
+        print(__doc__)
+        sys.exit(0)
+    if len(sys.argv) < 3 or sys.argv[1] not in ('start', 'do', 'stop', 'replay') or sys.argv[2].startswith('-'):
         sys.exit(__doc__)
     op, name, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
     {'start': cmd_start, 'do': cmd_do, 'stop': lambda n, r: cmd_stop(n), 'replay': cmd_replay}[op](name, rest)
