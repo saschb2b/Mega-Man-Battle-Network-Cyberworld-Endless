@@ -20,12 +20,15 @@
 
 #include "bn6.h"
 #include "bn6_shop.h"
+#include "director_jobs.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
 #include "layer_objs.h"
 #include "mapslot.h"
+#include "run.h"
 #include "scripts.h"
+#include "shop.h"
 
 /* the entry's spare byte: the stock the row had before the cap hid it; 0 shown */
 #define DEALER_ROW_HELD 5
@@ -82,4 +85,14 @@ void director_hp_cap_frame(void) {
 	else flag_clear(LAYER_HP_CAPPED_FLAG);
 	rich_data(capped);
 	dealer_row(capped);
+}
+
+/* A vow's HPMemory at a visit begun at BN6's cap: their price at the act's
+ * Net Dealer in zenny (shop.c's, threat 3's half again among it), which
+ * buys the NaviCust's HP+ the cap leaves (issue 967) */
+void director_hp_cap_pay(Job *j) {
+	if (!D.home_hp_capped || j->pay_kind != PAY_HPMEMORY) return;
+	int zenny = j->pay * shop_hp_memory_price(run.depth) * 100;
+	j->pay_kind = PAY_ZENNY;
+	j->pay = (uint16_t)(zenny > 60000 ? 60000 : zenny);
 }
