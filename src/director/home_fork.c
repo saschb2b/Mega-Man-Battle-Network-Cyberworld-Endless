@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bracket.h"
 #include "data.h"
 #include "debug.h"
 #include "director_layer.h"
@@ -28,6 +29,7 @@
 #include "net.h"
 #include "pacing.h"
 #include "save.h"
+#include "super_boss.h"
 
 /* the ways back's portals, after the ways on's (director_home.c's HOME_WAYS) */
 #define BACK_FIRST 3
@@ -47,6 +49,8 @@ static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	f->known = w->meets && guardian_known(w->meets);
 	const char *who = f->known ? guardian(w->meets)->name : NULL;
 	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
+	/* (his signal in the slot where MegaMan cannot name him, as his read tells them apart: home_words.c) */
+	f->signal = w->meets == SUPER_CYBEAST ? SIGNAL_BEAST : dark_way ? SIGNAL_DARK : bracket_here(run.depth) ? SIGNAL_THREE : SIGNAL_NAVI;
 	/* (beside the name, behind the slot's diamond: his name, or NEW) */
 	fork_text_guardian(f->side, sizeof f->side, who);
 	f->side_ink = f->known ? INK_PLAIN : INK_NEW;
@@ -78,6 +82,18 @@ static void way_back(ForkWay *f, int biome) {
 /* the panel's rows as they were offered: a way on's place in home_ways, or a way back's portal */
 static int row_way[FORK_WAYS], rows;
 
+/* a row no A takes, after the ways on: what it is, what would open it, MegaMan's read */
+static void shut_row(ForkOffer *o, int kind, const char *name, const char *side, const char *read) {
+	ForkWay *f = &o->w[o->n];
+	row_way[o->n++] = -1;
+	memset(f, 0, sizeof *f);
+	f->kind = (uint8_t)kind;
+	f->mark = -1;
+	snprintf(f->name, sizeof f->name, "%s", name);
+	snprintf(f->side, sizeof f->side, "%s", side);
+	snprintf(f->read, sizeof f->read, "%s", read);
+}
+
 static void fork_open(void) {
 	int n = 1;
 	bool sealed = false;
@@ -89,17 +105,10 @@ static void fork_open(void) {
 		row_way[o.n] = k;
 		way_on(&o.w[o.n++], &w[k], k == 2 && w[k].biome == BIOME_UNDERNET);
 	}
-	/* (the dark way while the Secret Area stands uncleared: a row no A takes) */
-	if (sealed && o.n < FORK_MOST) {
-		ForkWay *f = &o.w[o.n];
-		row_way[o.n++] = -1;
-		memset(f, 0, sizeof *f);
-		f->kind = WAY_SEALED;
-		f->mark = -1;
-		snprintf(f->name, sizeof f->name, "%s", fork_text_sealed());
-		snprintf(f->side, sizeof f->side, "%s", fork_text_sealed_side());
-		snprintf(f->read, sizeof f->read, "%s", home_port_words(0, 0, true, true, false, 0));
-	}
+	/* (a row no A takes, one at most: the dark way while the Secret Area
+	 * stands uncleared, else the route a dark layer's board kept) */
+	if (sealed && o.n < FORK_MOST) shut_row(&o, WAY_SEALED, fork_text_sealed(), fork_text_sealed_side(), home_port_words(0, 0, true, true, false, 0));
+	else if ((run.dark_taken & RUN_ROUTE_MISSED) && o.n < FORK_MOST) shut_row(&o, WAY_MISSED, fork_text_unknown(), fork_text_missed_side(), home_missed_words());
 	for (int k = BACK_FIRST; k < LANHP_PORTALS && o.n < FORK_WAYS; ++k) {
 		if (home_older(k) < 0) continue;
 		row_way[o.n] = k;

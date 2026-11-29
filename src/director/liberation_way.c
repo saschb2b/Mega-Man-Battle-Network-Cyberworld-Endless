@@ -15,7 +15,7 @@ bool lib_dark_offered(int act) {
 	return dev.dark || run_dark_act(act);
 }
 
-bool lib_dark_taken(void) { return run_extra(EXTRA_LIBERATION) && (dev.dark || run.dark_taken); }
+bool lib_dark_taken(void) { return run_extra(EXTRA_LIBERATION) && (dev.dark || (run.dark_taken & RUN_DARK_TAKEN)); }
 
 int lib_layer_tiles(int tiles, int biome) {
 	int a = lib_look_area(lib_look_mission(biome, (run.depth - 1) % CYCLE_LAYERS / 3));

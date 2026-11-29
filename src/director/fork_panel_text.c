@@ -64,6 +64,8 @@ const char *fork_text_sealed(void) { return "Sealed"; }
 
 const char *fork_text_sealed_side(void) { return "Clear Secret Area"; }
 
+const char *fork_text_missed_side(void) { return "Left in the dark"; }
+
 const char *fork_text_page(int page) { return fork_text_title(page); }
 
 const char *fork_text_back(void) { return "More data,a shop,a heal"; }

@@ -41,6 +41,8 @@ bool lib_on(void);
 /* The board's sealed region opened and its route taken (docs/game/liberation/special-routes.md,
  * Routes that matter): the hook the act's next route reads. */
 bool lib_route_found(void);
+/* ... its board holds one that has not been found */
+bool lib_route_hidden(void);
 /* The exit stays shut: the Darkloid stands. */
 bool lib_exit_shut(void);
 /* Each frame on the layer's map, and each frame of a battle. */

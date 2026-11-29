@@ -19,7 +19,14 @@
 #include <stdint.h>
 
 /* a way's kind: its shape on the slot and before its name (fork_panel_draw.c) */
-enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_KINDS };
+enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_MISSED, WAY_KINDS };
+/* ... a way no A takes, shown for what would open it: the dark way sealed,
+ * a dark layer's route left unfound (docs/game/ways-on.md, The teases) */
+#define WAY_SHUT(kind) ((kind) == WAY_SEALED || (kind) == WAY_MISSED)
+/* a guardian's signal where MegaMan cannot name him, as his read tells
+ * them apart (home_words.c): a Navi's, three one after another (a
+ * tournament's), the Cybeast's, one down a dark way */
+enum { SIGNAL_NAVI, SIGNAL_THREE, SIGNAL_BEAST, SIGNAL_DARK };
 #define FORK_MOST 3    /* rows a page */
 #define FORK_WAYS 6    /* ways in all, on its two pages */
 /* its pages: the ways on, and in Lan's HP the ways back, a page of their own */
@@ -38,6 +45,7 @@ typedef struct {
 	char read[420];             /* MegaMan's read of it, a talk's boxes ("@M ...|@M ...") */
 	bool known;                 /* the slot: its guardian is one MegaMan has met */
 	uint16_t boss_chip;         /* ... his Navi chip, its icon his picture there; 0 none */
+	uint8_t signal;             /* ... SIGNAL_*, the wave drawn there for one not met (the Cybeast's always) */
 	uint8_t steps;              /* the slot: its layers up to the guardian's, that one counted */
 	int8_t mark;                /* (unused by the picture now: a dark layer's node is its kind's shape) */
 	bool alt;                   /* ... a layer in the place of the first way's first, back on its line at its next */

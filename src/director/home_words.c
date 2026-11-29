@@ -39,6 +39,8 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	return words;
 }
 
+const char *home_missed_words(void) { return "@M Lan... That dark spot,back there.|@M What was it hiding?"; }
+
 /* What MegaMan reads of an area through a link he has not taken: its data,
  * never its name (docs/game/meta/what-megaman-knows.md) */
 static const char *area_feel(int biome) {

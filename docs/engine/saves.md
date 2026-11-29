@@ -146,7 +146,7 @@ reads as made by a newer version in a build before it.
 first layer's exit pad (issue #922, `run.dark_taken`, in the byte the
 struct's end left spare, its size unchanged): a "CWEE" run is read as
 today's, the dark layer taken where it stood behind the way the seed
-darkened (`save.c`, `read_run`). It was "CWEE" since MegaMan's form for a run (issue #774):
+darkened (`save.c`, `read_run`); the byte's second bit, a dark layer's route left unfound until the next fork at home (`RUN_ROUTE_MISSED`), reads as 0 in a run saved before it. It was "CWEE" since MegaMan's form for a run (issue #774):
 `run.form`, the Soul a Soul form brought (`run.soul_start`), the Crosses
 marked for CROSSSELECT (`run.cross_active`), the Crosses a CROSS run holds
 (`run.cross_held`, and as the layer was made, `run.cross_layer`) and the turn more a unison lasts (`run.soul_turns`) after `run.extras_off`. A "CWED" run is read as

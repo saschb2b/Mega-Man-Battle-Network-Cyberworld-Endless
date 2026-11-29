@@ -72,6 +72,8 @@ bool lib_on(void) { return D.active && !D.town && LB.on && LB.step != LIB_STEP_D
 
 bool lib_route_found(void) { return LB.on && LB.route_found; }
 
+bool lib_route_hidden(void) { return LB.on && LB.b.sealed && LB.b.route_x >= 0 && !LB.route_found; }
+
 bool lib_exit_shut(void) { return LB.on && LB.step != LIB_STEP_DONE && LB.step != LIB_STEP_PRIZE; }
 
 int lib_unit_at(int x, int y) {

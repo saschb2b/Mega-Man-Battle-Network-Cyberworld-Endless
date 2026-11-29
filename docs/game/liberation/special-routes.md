@@ -62,6 +62,12 @@ signal, named only where he has battled him), and the act's card says
 motto's place, as a dark layer's says its own in Nebula's purple; at the
 endless Nest by the route MegaMan feels the signal is not the beast's.
 
+A route left unfound is told too, since 30 November 2026: Lan's HP after
+that act shows it on the ROUTE screen as a faded row no A takes, "???",
+"Left in the dark", with MegaMan wondering what the dark spot hid
+([the ways on](../ways-on.md), The teases). The board itself says nothing
+more than it did.
+
 **As built** (25 October 2026): `run.route_found`, the act whose board's
 route was found (1-based, 0 none), set as MegaMan leaves the dark layer
 with the route found (`run_route_keep`) and kept until the fork it turns

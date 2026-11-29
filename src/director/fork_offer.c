@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bracket.h"
 #include "data.h"
 #include "debug.h"
 #include "director_layer.h"
@@ -85,6 +86,7 @@ void fork_offer_open(int side) {
 	int g = run_layer_guardian();
 	o.w[0].known = o.w[1].known = g && guardian_known(g);
 	o.w[0].boss_chip = o.w[1].boss_chip = (uint16_t)(g && !guardian_moved(g) && navi_chip(g, 0) > 0 ? navi_chip(g, 0) : 0);
+	o.w[0].signal = o.w[1].signal = bracket_here(run.depth) ? SIGNAL_THREE : SIGNAL_NAVI;
 	fork_panel_open(&o);
 	if (emu_debug_on()) fprintf(stderr, "fork: the exit pad's panel, %s or %s\n", o.w[0].name, o.w[1].name);
 }

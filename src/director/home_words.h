@@ -37,6 +37,10 @@ const char *home_door_words(const char *words, const char *door);
  * clock has run (`clock` its notches); R, BN6's jack-out, unsaid
  * (docs/voice/rules.md, What nobody says). */
 const char *home_hp_status(const char *way, int clock);
+/* A dark layer's route left unfound (docs/game/ways-on.md, The teases):
+ * what MegaMan says of it on the ROUTE panel's faded row. He saw the dark
+ * spot the barrier kept; what it held he does not know. */
+const char *home_missed_words(void);
 /* MegaMan beside an older portal (docs/world/home/going-back.md): where it
  * leads (an area won, so named) and its price on the Net's clock, all of
  * it until `taught`. */
