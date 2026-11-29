@@ -3,6 +3,7 @@ transfer.py): put, get and done over real sockets; no ROM needed."""
 
 import asyncio
 import base64
+import calendar
 import os
 from pathlib import Path
 import struct
@@ -20,6 +21,7 @@ from test_server import Client, masked
 from test_stats import get
 
 SPEC = protocol.SPEC
+WALL_DAY = calendar.timegm((2026, 11, 24, 12, 0, 0))   # noon UTC: the server's wall clock, held on one day
 LOOKUP = bytes(range(16))
 OTHER = bytes(range(16, 32))
 
@@ -94,7 +96,8 @@ class TransferTests(unittest.IsolatedAsyncioTestCase):
         await self.start()
 
     async def start(self, on=True, **limits):
-        self.server = Server(seed=123456, capacity=2, player_cap=2, transfers=on)
+        # (the day's totals on a fixed UTC day: a run past midnight would roll them over in the middle of a test)
+        self.server = Server(seed=123456, capacity=2, player_cap=2, transfers=on, clock=lambda: WALL_DAY)
         self.server.transfers = Transfers(on, self.server.daily.count, clock=self.clock, **limits)
         self.port = await self.server.start("127.0.0.1", 0)
         self.clients = []
