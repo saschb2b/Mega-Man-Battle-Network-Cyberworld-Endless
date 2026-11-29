@@ -90,6 +90,7 @@ static void words(void) {
 static void relist(bool always) {
 	Offer now[ARCHIVE_LISTED];
 	int n = offers(now);
+	if (n > ARCHIVE_LISTED) n = ARCHIVE_LISTED;
 	bool same = n == A.n;
 	for (int k = 0; same && k < n; ++k) same = now[k].id == A.offer[k].id && now[k].code == A.offer[k].code && now[k].left == A.offer[k].left;
 	if (same && !always) return;

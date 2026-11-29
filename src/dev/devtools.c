@@ -167,7 +167,7 @@ void devtools_veteran(void) {
 	/* (library=N: every Nth chip id held, for the Library's pages' pictures;
 	 * not saved by this, as when the screen filled them as it opened) */
 	for (int id = dev.library; dev.library > 0 && id < META_LIBRARY_IDS; id += dev.library) meta_library_add(id);
-	if (dev.archive > 0) archive_fill(dev.archive);
+	archive_fill(dev.archive);   /* (none where 0) */
 	/* (the card as the first Battler gives it, Mettaur's and Gunner's data
 	 * on it, and the mask's: btlr_card.h) */
 	if (dev.viruses) {

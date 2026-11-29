@@ -111,8 +111,8 @@ read first if the steps are to move.
   `0x14E4`-`0x14E9`, his first words heard `0x14EA`.
 - `src/emu/pack_spares.c`: the Pack's copies of a chip in a code, the
   folders', the spares past them; Trade Central's spares read the same.
-- `src/layer/layer_objs.c` (`archive_gift`) and `reward_words.c`: the
-  gift's pack, given chip by chip; `src/director/reward_pick_draw.c`: its
+- `src/layer/gift_archive.c` (`gift_archive`, called by `layer_objs.c`'s
+  gift) and `reward_words.c`: the gift's pack, given chip by chip; `src/director/reward_pick_draw.c`: its
   row's "+N" and its box.
 - `--dev archive=N` archives the first N standard kinds at the start, for
   pictures and `tests/scenarios/home_archive.py`.
