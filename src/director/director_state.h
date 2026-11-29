@@ -140,7 +140,7 @@ typedef struct {
 	bool heal_declined;    /* ... and MegaMan turned away from the heal the arrow led to: the way on is the exit's again until L (heal_turn_watch) */
 	int heal_near;         /* ... the shortest walk to that heal since, in panels plus one (0: none measured yet) */
 #define FORK_UNROLLED (-2)
-	int fork_side;         /* (FORK_UNROLLED until first asked) the side layer this layer's exit pad leads to beside its next (LAYER_UNDERNET, LAYER_GLITCH), -1 none (director_fork.c) */
+	int fork_side;         /* (FORK_UNROLLED until first asked) the risked layer this layer's exit pad leads to in the act's second layer's place (director_way.h's ALT_UNDERNET, ALT_GLITCH, ALT_DARK), ALT_NONE none (director_fork.c) */
 	bool fork_open;        /* ... the run's own way chosen there: the pad warps */
 	bool fork_asked;       /* ... its panel shown since MegaMan stepped on the pad */
 	bool final_told;       /* ... and, the short net's last guardian fallen, said the run is won */

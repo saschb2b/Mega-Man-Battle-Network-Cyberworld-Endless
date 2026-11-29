@@ -197,20 +197,32 @@ static bool act_on_choices(void) {
 	return false;
 }
 
-/* A layer's fork at its exit pad (director_fork.h): the run's own way
- * opens the pad and takes its warp, as MegaMan's step on it does; the side
- * way is the side layer, built while he jacks out */
+/* A layer's fork at its exit pad (director_way.h, docs/game/ways-on.md):
+ * the act's second layer as it is opens the pad and takes its warp, as
+ * MegaMan's step on it does. A dark layer in its place is that same warp,
+ * the choice kept for the layer it builds (run.dark_taken). The Undernet's
+ * or the Glitch layer in its place is a side layer at the second layer's
+ * depth, built while he jacks out, this layer left for good; its exit
+ * leads to the guardian's layer. */
 static void exit_flag(bool entered);
+static void run_left(void);
 static bool act_on_fork(void) {
-	int side = LAYER_NORMAL;
+	int side = ALT_NONE;
 	switch (fork_layer_frame(&side)) {
+	case FORK_SIDE:
+		if (side != ALT_DARK) {
+			run_left();
+			runlog_layer_left(D.battles, D.objs.guardian.navi);
+			run.depth++;
+			run.side_kind = side == ALT_GLITCH ? LAYER_GLITCH : LAYER_UNDERNET;
+			enter_side_layer();
+			return true;
+		}
+		run.dark_taken = 1;
+		/* fall through */
 	case FORK_LINE:
 		exit_flag(false);
 		emu_warp_link(1);
-		return true;
-	case FORK_SIDE:
-		run.side_kind = (uint8_t)side;
-		enter_side_layer();
 		return true;
 	default:
 		return false;
@@ -230,6 +242,8 @@ static void run_left(void) {
 		run_nest_rebuilt();
 	}
 	if (run.side_kind == LAYER_NORMAL && lib_route_found()) run_route_keep(run.depth);
+	/* (the act's dark layer left: its choice spent) */
+	if (run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 1) run.dark_taken = 0;
 }
 
 /* MegaMan stepped on the exit pad: the game plays its warp (jack out, fade,

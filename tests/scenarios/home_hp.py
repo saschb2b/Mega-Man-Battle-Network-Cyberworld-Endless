@@ -1,6 +1,6 @@
 """Lan's HP after an act (docs/world/home/lans-hp.md, going-back.md): the
-arrival and what it shows, the ways on (the pink pad's ROUTE panel where the
-run forks, docs/game/ways-on.md; no link a way on), a way back's question and its trip, the Net's clock a notch
+arrival and what it shows, the pink pad's ROUTE panel (docs/game/ways-on.md): the
+ways on its first page, the ways back its second, no link square a way; a way back's trip, the Net's clock a notch
 on and kept, the courier heard, the jack-out to Lan's room and back, and a
 CONTINUE that finds home as it was."""
 
@@ -18,10 +18,6 @@ PAD = 'place 171 0 1; wait 10; hold UP+RIGHT 25'
 PANEL = [('do', PAD), ('until', 'ways=up', 300), ('expect', 'wayrows=2')]
 TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
 LINK_BACK = 'place -27 -70 1; wait 30'
-# (a box's words take up to 40 frames to print, and its question's options come last)
-ASKED = ('repeat', 'press A; wait 40', 'choice=1/2|choice=2/2', 30)
-# (the options show a moment before BN6 sets the cursor on No)
-NO = ('until', 'choice=2/2', 120)
 ON_LAYER = [('until', 'where=layer', 900), ('repeat', 'mash A 60', 'held=none', 30)]
 
 
@@ -51,14 +47,15 @@ MANY = {
         ] + PANEL + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
-    'pink-pad-risked-way': dict(
-        GUARDS="Seed 3's fork before act 3 holds a dark layer on the act's own way: the panel's cursor starts on the plain way, never the risked one; moved there, its row is taken as any.",
+    'pink-pad-other-way': dict(
+        GUARDS="The panel's other row: the next act's first layer by the other way.",
         START=HOME,
         STEPS=ARRIVED + PANEL + [
-            ('expect', 'waykinds=dark line'),
-            ('expect', 'wayrow=1'),
-            ('do', 'press UP; wait 10'),
+            ('expect', 'waypage=on'),
+            ('expect', 'waykinds=line line'),
             ('expect', 'wayrow=0'),
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayrow=1'),
         ] + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
@@ -73,23 +70,35 @@ MANY = {
             ('expect', "place=Lan's HP"),
             ('expect', 'chat=closed'),
         ]),
-    'way-back-asks': dict(
-        GUARDS="A way back asks with its cursor on No: No stays home, the clock unmoved and both ways back still lit; Yes is a trip to a layer won, a notch on the Net's clock.",
+    'way-back-on-its-page': dict(
+        GUARDS="The ways back are the panel's second page, L or R to it: B from there stays home, the clock unmoved and both ways back still there; its row taken is a trip to a layer won, a notch on the Net's clock.",
         START=HOME,
-        STEPS=ARRIVED + [
-            ('do', LINK_BACK), ASKED, NO,
-            ('do', 'press A; wait 60'),
+        STEPS=ARRIVED + PANEL + [
+            ('expect', 'waypages=2'),
+            ('do', 'press R; wait 20'),
+            ('expect', 'waypage=back'),
+            ('expect', 'waykinds=back back'),
+            ('do', 'press B; wait 60'),
             FREE,
             ('expect', "place=Lan's HP"),
             ('expect', 'portals=on 2 back 2'),
-            ('do', 'place -27 -20 1; wait 30; ' + LINK_BACK), ASKED, NO,
-            ('do', 'press LEFT; wait 20'),
-            ('expect', 'choice=1/2'),
-            ('do', 'press A; wait 40'),
-        ] + ON_LAYER + [
+            ('do', 'place 100 -20 1; wait 30'),
+        ] + PANEL + [
+            ('do', 'press L; wait 20'),
+            ('expect', 'waypage=back'),
+        ] + TAKE + ON_LAYER + [
             ('expect', 'back=from layer 7'),
             ('expect', 'clock=1'),
             ('expect', 'layer<7'),
+        ]),
+    'link-back-is-no-way': dict(
+        GUARDS="The link that was a way back: stepped on, it asks nothing and takes MegaMan nowhere.",
+        START=HOME,
+        STEPS=ARRIVED + [
+            ('do', LINK_BACK),
+            ('do', 'wait 90'),
+            ('expect', 'chat=closed'),
+            ('expect', "place=Lan's HP"),
         ]),
     'trip-back-and-the-clock': dict(
         GUARDS="A trip back by the autopilot: a layer of an act won, the Net's clock at one notch; its exit pad home again, that way back dark for the visit and the clock kept; then the way on to layer 7, the clock still one.",

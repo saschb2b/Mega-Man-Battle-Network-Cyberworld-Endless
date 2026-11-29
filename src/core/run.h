@@ -74,6 +74,10 @@ typedef struct {
 	uint16_t cross_held;     /* in CROSS, the Crosses the run holds, bit navi - 1, the brought one's among them (the mix's are its earlier acts' guardians', powers.c) */
 	uint16_t cross_layer;    /* ... as the layer about to be made was made, what its guardian's data is told by (souls_layer_bn5's twin) */
 	uint8_t soul_turns;      /* in a Soul form, the turns more a unison lasts (BN5's SoulT+1, the Cybeast's or the BeastOut helper's): 0 or 1 */
+	/* (new since the "CWEE" save, in the byte its end left spare) the act's
+	 * dark layer chosen at its first layer's exit pad (docs/game/ways-on.md):
+	 * 1 from that choice until the dark layer, the act's second, is left */
+	uint8_t dark_taken;
 } Run;
 
 #define CYCLE_LAYERS 19      /* 6 acts of 3 layers, then the Cybeast Nest */
@@ -205,8 +209,13 @@ int run_route_dark(int act, int avoid, int *navi);
  * the act's own area or the other way, run_route_alt) holds the act's dark
  * layer, its second (docs/game/liberation/): two acts in three that have a
  * fork, either way by a coin of the seed; -1 none. The fork as it was
- * offered, whichever way was taken since. */
+ * offered, whichever way was taken since. (Until issue #922 the dark layer
+ * stood behind that way; a run saved then is read by it, save.c.) */
 int run_dark_area(int act);
+/* Whether act `act` (0-based) offers a dark layer in its second layer's
+ * place, chosen at its first layer's exit pad (docs/game/ways-on.md): the
+ * acts run_dark_area gave one, whichever area the act took */
+bool run_dark_act(int act);
 /* Whether the run's layer at `depth` holds the warp to its Glitch layer
  * (docs/game/glitch-layer.md): one run in three, from its seed, holds one,
  * on an act's first layer from the second act (the short net's 2 and 3,
@@ -280,7 +289,7 @@ int run_darkloid(int act, int biome);
  * sealed dark way's where the fork has one, else another area's of the
  * act's tier and its guardian; at the Nest, a second way to it, its
  * second guardian (run_nest_second). */
-typedef struct { int biome, navi, meets; bool board, route; } RunWay;   /* (board: its act's dark layer is that way's, run_dark_area; route: the special route's way) */
+typedef struct { int biome, navi, meets; bool route; } RunWay;   /* (route: the special route's way) */
 int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed);
 /* The act (0-based) whose fork the special route found turns: the next
  * one after the board's act with a fork that has room for a third way

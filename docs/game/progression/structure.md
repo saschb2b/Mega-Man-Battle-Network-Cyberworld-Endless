@@ -394,8 +394,12 @@ prize's code as BN6 does, three in four one the pack lacks.
   the Glitch layer's copy stand again after a run the same way
   (`choice_again` in `src/director/director.c`); ProtoMan's race does
   not, a run from it a loss ([the rival](../rival.md)).
-- The dark flame into the Undernet stays a side route with tougher viruses
-  and better Mystery Data.
+- Every act from the second forks at its first layer's exit pad: its
+  second layer as it is, or a risked layer in its place, the Undernet's
+  (tougher viruses and better Mystery Data), a dark layer or the run's
+  Glitch layer, at the price of the second layer's Net Dealer and heal
+  ([A layer's ways on, chosen at the pad](../ways-on.md)). Before 29
+  November 2026 the Undernet's was a layer more behind a dark flame.
 - Busting Level stays the game's: a clean, fast battle already earns better
   drops.
 - Bass, once the Secret Area has been cleared in any run, waits behind its

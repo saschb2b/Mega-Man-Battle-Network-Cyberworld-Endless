@@ -130,9 +130,25 @@ void save_init(void) {
 	audio_set_volume(profile.music_volume - 1, profile.sfx_volume - 1);
 }
 
+/* The run's save as this build writes it, or as the build before did
+ * ("CWEE", the same bytes): there the act's dark layer stood behind the way
+ * the seed darkened, so a run saved on its board, or on the way to it, has
+ * taken it (run.dark_taken, docs/game/ways-on.md) */
+/* (side_kind 0: the run's own layer, net.h's LAYER_NORMAL) */
+static bool read_run(Run *out) {
+	if (save_read_blob("run.sav", RUN_MAGIC, out, sizeof *out)) return out->active;
+	if (!save_read_blob("run.sav", RUN_MAGIC_FORMS, out, sizeof *out) || !out->active) return false;
+	Run keep = run;
+	run = *out;
+	int p = (run.depth - 1) % CYCLE_LAYERS;
+	out->dark_taken = !run.side_kind && p < 18 && p % 3 <= 1 && run_dark_area(p / 3) == run.biome_order[p / 3];
+	run = keep;
+	return true;
+}
+
 bool save_exists(void) {
 	Run tmp;
-	if (save_read_blob("run.sav", RUN_MAGIC, &tmp, sizeof tmp) && tmp.active) return true;
+	if (read_run(&tmp)) return true;
 	Run keep = run;
 	bool old = legacy_load_run();
 	run = keep;
@@ -152,7 +168,7 @@ bool save_run(void) {
 }
 
 bool peek_run(Run *out) {
-	if (save_read_blob("run.sav", RUN_MAGIC, out, sizeof *out) && out->active) return true;
+	if (read_run(out)) return true;
 	/* (an older format's, as CONTINUE would load it) */
 	Run keep = run;
 	bool old = legacy_load_run();
@@ -184,7 +200,7 @@ void save_state_nine_done(void) { state_nine = false; }
 bool load_run(void) {
 	Run tmp;
 	state_nine = false;
-	if (save_read_blob("run.sav", RUN_MAGIC, &tmp, sizeof tmp) && tmp.active) { run = tmp; upgrade_run(); load_battle(); battle_data_load(run.seed); return true; }
+	if (read_run(&tmp)) { run = tmp; upgrade_run(); load_battle(); battle_data_load(run.seed); return true; }
 	if (!legacy_load_run()) return false;
 	state_nine = legacy_run_nine();
 	upgrade_run();

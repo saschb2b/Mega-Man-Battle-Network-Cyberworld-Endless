@@ -8,6 +8,14 @@ generated: { by: claude-code/unrecorded, at: 2026-10-12T21:51:29Z }
 
 # 3. Going back, and the Net's clock
 
+Since 29 November 2026 a way back is a row on the pink pad's ROUTE
+screen, its second page, GO BACK
+([A layer's ways on, chosen at the pad](../../game/ways-on.md)): the area
+by name, what the trip holds under it, and its price in gold beside it,
+how much every guardian ahead grows. Its A is the trip; the link squares
+that were the older portals are lit no more, and no question is asked
+after the row. The trip, its layer and the clock are as below.
+
 An older portal goes back to an area the run has won: a layer of it at
 its act's band, its battles, dealers and data of its tier. Each trip back
 moves the Net's clock a notch: the layers ahead are made a notch harder

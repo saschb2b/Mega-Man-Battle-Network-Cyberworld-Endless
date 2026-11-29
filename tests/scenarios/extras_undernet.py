@@ -21,17 +21,17 @@ CONTINUE = [
     ('until', 'screen=map', 2400),
 ]
 # (the exit pad of a layer that forks, stepped on: the ROUTE panel up, its second row the Undernet's)
-PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line detour')]
+PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line undernet')]
 TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
-# (seed 9's fourth layer forks to the Undernet by its seed)
-WARP = '--scene emu --seed 9 --run-depth 4 --dev quiet'
+# (act 2's first layer: its exit pad forks; Liberation and the Glitch layer off, so its second row is the Undernet's)
+WARP = '--scene emu --seed 9 --run-depth 4 --setup endless,0,0,0,0,5 --dev quiet'
 # (a run begun on the Undernet's layer, its golden gate there)
 UNDERNET = '--scene emu --seed 9 --run-depth 4 --dev quiet,side=1'
 
 MANY = {
     'warp-taken': dict(
-        GUARDS="The Undernet's row on the exit pad's panel: the Undernet's layer at the same depth, its golden gate there; a quit "
-               "and CONTINUE keeps it; its exit leads a layer deeper, on the run's own.",
+        GUARDS="The Undernet's row on the exit pad's panel: the Undernet's layer in the act's second layer's place, its golden "
+               "gate there; a quit and CONTINUE keeps it; its exit leads to the guardian's layer, on the run's own.",
         START=WARP,
         STEPS=[
             *ARRIVE,
@@ -47,13 +47,13 @@ MANY = {
             ('until', 'chat=open', 1200),             # the Undernet's arrival
             ('repeat', 'mash A 60; wait 30', 'chat=closed'),
             ('until', 'screen=map', 600),
-            ('expect', 'layer=4'),
+            ('expect', 'layer=5'),
             ('expect', 'area=the Undernet'),
             ('expect', 'goldgate=here'),
             *CONTINUE,
             ('expect', 'sidelayer=undernet'),
             ('expect', 'area=the Undernet'),
-            ('until', 'layer=5', 20000),              # the autopilot to its exit
+            ('until', 'layer=6', 20000),              # the autopilot to its exit
             ('expect', 'sidelayer=none'),
             ('expect', 'area!=the Undernet'),
         ]),

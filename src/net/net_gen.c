@@ -659,7 +659,6 @@ static void place_services(Services *s, int depth, int kind, const LayerKit *kit
 	if (s->programs) { PLACE(OBJ_PROGRAMS); ++*next; }
 	if (s->bugtrader) { PLACE(OBJ_BUGTRADER); ++*next; }
 	if (s->challenge) { PLACE(OBJ_CHALLENGE); ++*next; }
-	/* (the Undernet's detour and the Glitch layer's way stand on no panel: the exit pad's fork, docs/game/ways-on.md) */
 	if (s->secret) { PLACE(OBJ_SECRET_GATE); ++*next; }
 	if (s->navi_gate) { NetObj *g = PLACE(OBJ_NAVI_GATE); if (g) g->param = s->gate_navi; ++*next; }
 	if (s->vault) { PLACE(OBJ_VAULT); ++*next; }

@@ -1841,8 +1841,7 @@ static void test_fork_read(void) {
 static void glitch_layers(uint32_t seed, int depth) {
 	int biome = biome_for_depth(depth), copies = 0, exits = 0, deep_far = 0, deep_way = 0;
 	/* (its way in the exit pad's fork of that layer, the Undernet's detour never beside it: docs/game/ways-on.md) */
-	unsigned holds = layer_holds(seed, depth, biome, LAYER_NORMAL);
-	CHECK((holds & HOLDS_GLITCH) && !(holds & HOLDS_UNDERNET), "seed %u depth %d: the layer's fork holds %#x", (unsigned)seed, depth, holds);
+	CHECK(run_glitch_at(depth), "seed %u depth %d: the layer's exit pad does not lead to the run's Glitch layer", (unsigned)seed, depth);
 	layer_generate(seed ^ 0x77u, depth, biome, LAYER_GLITCH, &kit);
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
@@ -2049,11 +2048,10 @@ static void test_talk(void) {
 		for (int navi = 0; navi <= 18; ++navi) {
 			if (navi == 17) continue;
 			snprintf(what, sizeof what, "the port's words to area %d (guardian %d)", biome, navi);
-			check_talk(what, home_port_words(biome, navi, false, false, false, false, 0));
-			check_talk(what, home_port_words(biome, navi, true, false, false, false, 0));
-			check_talk(what, home_port_words(biome, navi, false, false, true, false, 0));
+			check_talk(what, home_port_words(biome, navi, false, false, false, 0));
+			check_talk(what, home_port_words(biome, navi, true, false, false, 0));
 		}
-		check_talk("the sealed dark way's words", home_port_words(biome, 0, true, true, false, false, 0));
+		check_talk("the sealed dark way's words", home_port_words(biome, 0, true, true, false, 0));
 	}
 }
 
@@ -2118,8 +2116,8 @@ static void test_home_words(void) {
 			}
 		}
 	for (int b = 0; b < BIOME_COUNT; ++b) {
-		check_talk("a special route's portal", home_port_words(b, 0, b == BIOME_UNDERNET, false, false, true, 0));
-		check_talk("a special route's portal, a guardian known", home_port_words(b, 3, false, false, false, true, 0));
+		check_talk("a special route's portal", home_port_words(b, 0, b == BIOME_UNDERNET, false, true, 0));
+		check_talk("a special route's portal, a guardian known", home_port_words(b, 3, false, false, true, 0));
 	}
 	run.depth = 1;
 }
@@ -7433,7 +7431,7 @@ static void super_words(void) {
 		CHECK(strlen(super_reward_head(navi)) < 48, "super: %d's data's head is long", navi);
 		/* (the net's word on him, and the Nest's port at home, before they
 		 * have met: never his name) */
-		const char *rumor = super_rumor(navi), *port = home_port_words(BIOME_NEST, navi, false, false, false, false, 0);
+		const char *rumor = super_rumor(navi), *port = home_port_words(BIOME_NEST, navi, false, false, false, 0);
 		snprintf(what, sizeof what, "super_rumor(%d)", navi);
 		check_talk(what, rumor);
 		snprintf(what, sizeof what, "the Nest's port with %d unmet", navi);
@@ -7445,7 +7443,7 @@ static void super_words(void) {
 	}
 	rival_met(SUPER_CYBEAST);
 	rival_result(SUPER_CYBEAST, RIVAL_MEGAMAN_WON, NULL, 0);
-	check_talk("the Nest's port with the Cybeast met", home_port_words(BIOME_NEST, SUPER_CYBEAST, false, false, false, false, 0));
+	check_talk("the Nest's port with the Cybeast met", home_port_words(BIOME_NEST, SUPER_CYBEAST, false, false, false, 0));
 }
 
 /* npc_sprite.c's reader over a made-up sprite in BN's layout (numbers only): its animations' count, which

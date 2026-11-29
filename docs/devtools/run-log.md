@@ -51,7 +51,7 @@ trips back home, requests taken, kept and vowed, AsterLand's orders,
 drafts left for their BugFrags, the Undernet's and dark layers entered,
 duels and netbattles won of taken, folder edits between layers, Virus
 Battlers' series begun, rounds fought on and pots taken, the layers
-whose exit pad showed a side way and the Glitch layers entered
+whose exit pad forked and the Glitch layers entered
 ([the ways on](../game/ways-on.md)), and the
 seconds on the map against those in battle; the run-choices event
 carries them, [The core loop, reviewed](../game/core-loop.md), Phase 0). Past 512 KB

@@ -63,14 +63,14 @@ def stage(n):
 
 MANY = {
     'warp-taken': dict(
-        GUARDS="The Glitch layer's row on the exit pad's panel: a Glitch layer of the same depth and area at stage 0, its copy "
-               'waiting; a quit and CONTINUE keeps it; its exit leads to the act\'s next layer, the run\'s own.',
+        GUARDS="The Glitch layer's row on the exit pad's panel: a Glitch layer of the same area in the act's second layer's "
+               'place, at stage 0, its copy waiting; a quit and CONTINUE keeps it; its exit leads to the guardian\'s layer.',
         START=WARP,
         STEPS=[
             *ARRIVE,
             ('expect', 'glitchwarp=here'),
             ('expect', 'sidelayer=none'),
-            ('keep', 'layer area'),
+            ('keep', 'area'),
             *PANEL,
             ('do', 'press DOWN; wait 10'),
             ('expect', 'wayrow=1'),
@@ -79,15 +79,17 @@ MANY = {
             ('until', 'chat=open', 1200),             # the Glitch layer's arrival
             ('repeat', 'mash A 60; wait 30', 'chat=closed'),
             ('until', 'screen=map', 600),
-            ('same', 'layer area'),
+            ('same', 'area'),
+            ('expect', 'layer=5'),
             ('expect', 'glitchwarp=none'),
             ('expect', 'glitchstage=0'),
             ('expect', 'copy=waiting'),
             *CONTINUE,
-            ('same', 'layer area'),
+            ('same', 'area'),
+            ('expect', 'layer=5'),
             ('expect', 'sidelayer=glitch'),
             ('expect', 'copy=waiting'),
-            ('until', 'layer=5', 20000),              # the autopilot to its exit
+            ('until', 'layer=6', 20000),              # the autopilot to its exit
             ('expect', 'sidelayer=none'),
             ('expect', 'glitchwarp=none'),
         ]),

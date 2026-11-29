@@ -192,8 +192,7 @@ static const char *card_motto(int biome, SDL_Color *accent) {
 	/* (the dark layer is the act's second: past it the card says the
 	 * area's motto, a playtester's drop-in on an act's last layer read of
 	 * a dark layer it never saw, session 77) */
-	int p = (run.depth - 1) % CYCLE_LAYERS;
-	bool dark = run.side_kind == LAYER_NORMAL && p % 3 <= 1 && lib_way_dark(p / 3, biome);
+	bool dark = lib_layer_dark_at(run.depth, run.side_kind);
 	*accent = dark ? rgba(184, 120, 248, 255) : rgba(120, 200, 248, 255);
 	return dark ? lib_card_line : guardian_area_motto(biome);
 }

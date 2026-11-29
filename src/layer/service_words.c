@@ -375,7 +375,7 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const 
 const char *undernet_way_words(bool deeper, bool server) {
 	static char words[240];
 	snprintf(words, sizeof words, "%s%s|@M %s",
-		deeper ? "@M Even tougher viruses down there!|@M And richer data,too!" : "@M The Undernet,Lan!|@M Tougher viruses,and richer data!|@M A BugFrag Trader,too!",
+		deeper ? "@M Even tougher viruses down there!|@M And richer data,too!" : "@M Tougher viruses,and richer data!|@M A BugFrag Trader,too!",
 		server ? "|@M And a strong virus signal!" : "", deeper ? "Its exit leads back to the main path." : "Its exit leads to the next layer.");
 	return words;
 }

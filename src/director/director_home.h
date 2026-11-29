@@ -57,22 +57,20 @@ int home_fork_frame(bool on_pad, bool may_open);
  * Special routes). */
 void home_route_passed(void);
 /* The portals lit in Lan's HP (a bit each, lanhp_lit): the pink pad where
- * one way leads on (where more do it asks, home_fork.c, its own warp off),
- * and the older portals not yet taken this visit, the ways back, which
- * look their own and ask first (issue #110). No link is a way on
- * (docs/game/ways-on.md). */
+ * it is the one way (where the run forks or a way back waits it opens
+ * the ROUTE panel, home_fork.c, its own warp off). No link square is lit
+ * (docs/game/ways-on.md). And the ways back not yet taken this visit, a
+ * bit each by the portal that was theirs: the panel's second page. */
 unsigned home_lit(void);
 unsigned home_lit_back(void);
-/* Set by a link's Yes (talk_ask): a trip back's. */
-#define HOME_LINK_FLAG 0x146F
-/* A in Lan's HP facing a portal: MegaMan's words on it, or a lit link's
- * question; true where a talk began. */
+/* A in Lan's HP facing the pink pad where it is the one way: MegaMan's
+ * words on it; true where a talk began. */
 bool home_hp_check(void);
 /* The area older portal `k` goes back to (docs/world/home/going-back.md), -1
  * where `k` is none, or taken this visit. */
 int home_older(int k);
-/* Older portal `k` taken: a notch on the Net's clock, the trip's layer
- * built (the older act's band, LAYER_BACK) and the portal pointed at it;
+/* Way back `k` taken: a notch on the Net's clock, the trip's layer
+ * built (the older act's band, LAYER_BACK) and its portal pointed at it;
  * the run comes home to its own depth (run.home_depth). False where none
  * could be made. */
 bool home_go_back(int k);

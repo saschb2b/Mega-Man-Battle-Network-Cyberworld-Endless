@@ -66,7 +66,7 @@ bool home_counter(uint32_t *archive, int *script) {
  * stopped it) */
 void home_entered(void) {
 	if (!home_in_hp()) return;
-	lanhp_lit(home_lit(), home_lit_back());
+	lanhp_lit(home_lit(), 0);
 	flag_clear(BN6_FLAG_NO_JACK);
 }
 
@@ -178,62 +178,33 @@ static void home_talk(void) {
 	if (run_beast_start() && !(profile.beast & BEAST_TAUGHT)) { profile.beast |= BEAST_TAUGHT; profile_save(); }
 }
 
-/* Lan's HP's portals: the pink pad is the way on, a lit link a way back
- * (issue #110, docs/game/ways-on.md). Where one way leads on the pad
+/* Lan's HP's pink pad (docs/game/ways-on.md): where it is the one way it
  * warps as BN6's does, and A facing it has MegaMan read it; where the run
- * forks it opens the ROUTE panel, once each time he steps on it, and the
- * row taken is the way (home_fork.c). A way back asks before it takes him
- * anywhere, stepped on or checked, the cursor on No, its own warp held
- * off (lanhp_lit) (link_asked: the one asked, until the answer; link_on:
- * the one MegaMan stands on) */
-static int link_asked = -1, link_on = -1;
-
-/* link `k`'s words and its question: a trip back's price */
-static bool ask_link(int k) {
-	if (home_older(k) < 0) return false;
-	flag_clear(HOME_LINK_FLAG);
-	if (!talk_ask(home_back_portal_words(home_older(k), profile.back_taught, run.clock), FACE_MEGAMAN, home_back_question(), HOME_LINK_FLAG))
-		return false;
-	link_asked = k;
-	if (!profile.back_taught) { profile.back_taught = 1; profile_save(); }
-	return true;
-}
-
+ * forks, or a way back waits, it opens the ROUTE panel, once each time he
+ * steps on it, and the row taken is the way on or the trip back
+ * (home_fork.c). No link square takes him anywhere. */
 bool home_hp_check(void) {
-	if (!home_in_hp()) return false;
-	int n = 1, k = lanhp_portal_ahead(bn6_player_x(), bn6_player_y(), emu_read8(BN6_PLAYER_FACING) & 7);
+	if (!home_in_hp() || home_forks()) return false;
+	int n = 1;
 	bool sealed = false;
 	const RunWay *w = home_ways(&n, &sealed);
-	if (k < 0) return false;
-	if (ask_link(k)) return true;
-	/* (the pink pad's one way read; a fork's ways are the panel's) */
-	if (k != 0 || n > 1) return false;
-	return talk_start(home_port_words(w[0].biome, w[0].meets, false, false, w[0].board, w[0].route, fork_holds_in(run.depth, LAYER_NORMAL, w[0].biome)),
+	if (lanhp_portal_ahead(bn6_player_x(), bn6_player_y(), emu_read8(BN6_PLAYER_FACING) & 7) != 0) return false;
+	return talk_start(home_port_words(w[0].biome, w[0].meets, false, false, w[0].route, fork_holds_in(run.depth, LAYER_NORMAL, w[0].biome)),
 		FACE_MEGAMAN);
 }
 
-/* A way back stepped on: its question, once each time he steps on it; the
- * answer, its talk closed: Yes takes its link */
 static void link_portal(void) {
-	if (!home_in_hp()) { link_asked = link_on = -1; return; }
+	if (!home_in_hp()) return;
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX);
-	if (link_asked >= 0 && idle) {
-		if (flag_get(HOME_LINK_FLAG)) lanhp_take(link_asked);
-		flag_clear(HOME_LINK_FLAG);
-		link_asked = -1;
-		return;
-	}
 	/* (the pink pad, portal 0, is BN6's own warp; on its art in front of
 	 * BN6's trigger, the same warp: lanhp_pad_take) */
 	int x = bn6_player_x(), y = bn6_player_y(), k = lanhp_portal_near(x, y, 0);
 	if (home_forks() && !D.portal_taken) {
 		int f = home_fork_frame(k == 0, idle && settled() && !emu_read8(BN6_WARP_PENDING));
 		if (f == HOME_FORK_TOOK) { D.portal_taken = true; lock_run(); }
-		if (f != HOME_FORK_IDLE) return;
+		return;
 	}
-	if (k == 0 && idle && settled() && lanhp_pad_take(x, y)) return;
-	if (k <= 0) link_on = -1;
-	else if (k != link_on && idle && settled() && ask_link(k)) link_on = k;
+	if (k == 0 && idle && settled()) lanhp_pad_take(x, y);
 }
 
 /* MegaMan on a portal: its way's first layer built (another way's than the
@@ -244,8 +215,7 @@ static void portal_taken(void) {
 	int k = lanhp_portal_of(emu_read8(BN6_WARP_INDEX));
 	if (k < 0) return;
 	D.portal_taken = true;
-	if (home_older(k) >= 0) home_go_back(k);
-	else home_take_way(k);
+	home_take_way(k);
 	lock_run();
 }
 

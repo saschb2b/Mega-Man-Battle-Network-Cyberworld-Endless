@@ -575,20 +575,21 @@ static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t 
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
-	/* (the ROUTE panel, docs/game/ways-on.md: the run's own way, its first
-	 * row; in Lan's HP the special route's where it is sought) */
+	/* (the ROUTE panel, docs/game/ways-on.md: its first row, the act's own
+	 * way or its second layer as it is; in Lan's HP the special route's
+	 * where it is sought) */
 	if (director_fork_shown()) {
-		int want = director_in_hp() && route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0;
+		static int alt = -1;   /* (CYBERWORLD_AUTOPILOT_ALT: an act's risked layer taken at its first layer's exit pad, the second row) */
+		if (alt < 0) alt = getenv("CYBERWORLD_AUTOPILOT_ALT") != NULL;
+		/* (in Lan's HP a trip back first where one is wanted, the ways back's page, its first row) */
+		bool back = director_in_hp() && run.clock < trips_wanted() && director_older_portal() >= 0;
+		if (back != (director_fork_page() == 1)) { *keys = frame % 32 < 2 ? KEY_R : 0; return HOME_KEYS; }
+		int want = back ? 0 : director_in_hp() ? (route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0) : alt;
 		*keys = frame % 32 >= 2 ? 0 : director_fork_row() != want ? KEY_DOWN : KEY_A;
 		return HOME_KEYS;
 	}
 	if (director_in_hp()) {
-		int k = run.clock < trips_wanted() ? director_older_portal() : -1, ax, ay;
-		lanhp_portal_spot(k < 0 ? 0 : k, wx, wy);
-		/* (an older portal: out of the blue pad's alcove first, along +X,
-		 * as its walls stand between the pad and the links) */
-		lanhp_arrival(&ax, &ay);
-		if (k >= 0 && px < ax + 90) { *wx = ax + 100; *wy = ay + 14; }
+		lanhp_portal_spot(0, wx, wy);
 		return HOME_WALK;
 	}
 	if (!director_in_town()) return AWAY;

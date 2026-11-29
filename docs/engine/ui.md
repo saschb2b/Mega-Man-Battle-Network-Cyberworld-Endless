@@ -161,17 +161,23 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   turns, codes orange 239, 148, 0, a count in a navy cell under each),
   on the card where the Library's words stand. A and B unnamed; the
   orange arrow on the window's edge.
-- The ROUTE panel ([the ways on](../game/ways-on.md)) is a pop-up over
-  the field, darkened, where the run forks at a pink pad, BN6's own
-  choice of a destination being its chat box's names alone ("Where
-  to?"): the band with the panel's name and the count of ways, the ways
-  in the window, a row each (its name in a list's letters, its facts in
-  small capitals, its kind in a pill at the row's foot), the orange
-  arrow on the row under the cursor, held still and faded while an A
-  would take nothing; STATUS's slot beside it with the act's layers to
-  the guardian's, the cursor's way in the cursor's orange; MegaMan's
-  read of that way in the NAVIGATOR box, a box of his words at a time.
-  A and B unnamed; no fade, as a pop-up has none.
+- The ROUTE screen ([the ways on](../game/ways-on.md)) is where the run
+  forks at a pink pad, BN6's own choice of a destination being its chat
+  box's names alone ("Where to?"): the ways in the window across the
+  screen, a row each in a list's letters and laid out alike (the orange
+  arrow, the kind's shape, the name; at the row's right end its price in
+  the cursor's gold, gold nowhere else; under the name what it holds or
+  pays), the arrow still and faded while an A would take nothing; at the
+  foot STATUS's slot with the act's layers to the guardian's diamond,
+  each kind its shape, the cursor's way orange and thick, and beside it
+  the NAVIGATOR box with MegaMan's read of that row, his HP on its tag
+  as KeyItem's box carries KEYITEM. In Lan's HP its second page takes
+  the band over with its own name, GO BACK, and the band's hint names
+  the keys that turn there, `L/R:GO BACK`, on the body's green, clear of
+  the band's stripes. A and B unnamed. Its first build set a row's facts
+  in the small capitals, three lines and a pill: the capitals are BN6's
+  for labels, and a row of them was hard to read (the owner, and three
+  rounds of review by players of other run-based games).
 - The Battle Lab's builder ([the Battle Lab](../game/battle-lab.md), The
   builder's screen) is Options' kin laid over BN6's own battle, held
   still with its field up: the field, the foes and MegaMan are the

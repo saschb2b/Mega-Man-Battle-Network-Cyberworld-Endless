@@ -138,12 +138,14 @@ the exit to the next layer).
 
 Since 29 November 2026 the warp is the exit pad itself
 ([A layer's ways on, chosen at the pad](ways-on.md), issue #922): no
-second pad stands on a spur. The exit pad of the layer that holds the
-way glitches as the warp did (torn rows, another pad's look under BN6's
-mosaic), stepping on it opens the ROUTE panel, and the Glitch layer is
-its second row, "???" with its letters breaking up, MegaMan's read of
-it his old words at the warp. What follows describes the warp as it
-stood on its spur.
+second pad stands on a spur. The exit pad of the act's first layer
+glitches as the warp did (torn rows, another pad's look under BN6's
+mosaic), stepping on it opens the ROUTE screen, and the Glitch layer is
+its second row, "???" with its letters breaking up, MegaMan's read of it
+his old words at the warp. It stands in the act's second layer's place,
+at that layer's depth, and its exit leads to the guardian's layer: taking
+it gives up the second layer's dealer and heal, as the row says. What
+follows describes the warp as it stood on its spur, a layer more.
 
 A pad on the floor, one of BN6's own overworld objects (sprite list 7:
 the big framed warp pad 0x06, the green oval pad 0x22, the

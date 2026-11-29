@@ -26,9 +26,9 @@ page of their own, EXTRAS, beside the run's choices and the
 
 | Extra | What it brings | Off: where it is held back |
 | --- | --- | --- |
-| Liberation | BN5's Liberation Missions on a dark layer past some forks ([Liberation Missions](../liberation/overview.md)) | `run_dark_area` (`src/core/run.c`) and `lib_way_dark` (`src/director/liberation_way.c`): the act's second layer is a plain one, as in the acts that hold no dark layer; no special route can be found |
+| Liberation | BN5's Liberation Missions on a dark layer past some forks ([Liberation Missions](../liberation/overview.md)) | `lib_dark_offered` and `lib_dark_taken` (`src/director/liberation_way.c`): no act's fork offers a dark layer (the Undernet's stands in its row, [the ways on](../ways-on.md)); no special route can be found |
 | Tournament | Three Navis in a row in act 3's arena, in some runs ([the tournament](../tournament.md)) | `run_bracket_at` (`src/core/run_tourney.c`), which the bracket asks (`bracket_here`, `src/layer/bracket.c`): the owner's calls 1 and 2 placed there, and none with the switch off, `--dev tourney`'s force included |
-| Glitch | The rare glitching warp to a [Glitch layer](../glitch-layer.md) | `run_glitch_at` (`src/core/run_glitch.c`): the layer's exit pad keeps the Undernet's way where its seed rolled one ([the ways on](../ways-on.md)) |
+| Glitch | The rare glitching warp to a [Glitch layer](../glitch-layer.md) | `run_glitch_at` (`src/core/run_glitch.c`): the act's fork at that layer's exit pad offers its dark layer or the Undernet's instead ([the ways on](../ways-on.md)) |
 | Virus Battler | BN6's [Virus Battler](../../world/level-design/virus-battler.md) at a side path's end | `fill_layer` (`src/net/net_gen.c`): placed as ever, then taken away, so every other object stands where it would (`test_extras`) |
 | DarkChips | The flame of darkness offering a DarkChip on each act's middle layer ([DarkChips](darkchips.md), [BN6's own](bn6-darkchips.md)) | `dark_flame_setup` (`src/director/director_dark.c`): no flame, BN5's or BN6's |
 | Older nets | Other games' areas, Navis and viruses in BN6's net ([other games' ROMs](../../multirom/overview.md)) | `run_dress`, `run_xguardian_at`, `run_darkloid` (`src/core/run.c`), `group_nets` (`src/core/group_pool.c`: the acts' arcs draw on BN6's families alone), `loot_layer_nets` (`src/core/loot.c`): BN6's own areas, guardians, Darkloids, battles and finds; no Soul, as no Navi of BN5's is met |
@@ -103,7 +103,7 @@ Reasoned with the game-design skill:
 
 A layer seed makes the same layer with every extra on as before, so
 `LAYER_MAKE` stays. With one off, only what it holds back changes: the
-Glitch layer's fork keeps the Undernet's way where one was rolled, a dark layer's act its plain
+Glitch layer's fork offers its act's other risked layer, a dark layer's act the Undernet's in its row,
 second layer, a Battler's layer loses him alone (`test_extras` makes
 each Battler's layer both ways and compares the rest), and with the older
 nets off the acts take BN6's own areas, as a run whose seed dressed none

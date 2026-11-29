@@ -22,7 +22,7 @@
 static void side_describe(FILE *f) {
 	static const char *const sides[] = { "none", "undernet", "secret", "back", "glitch" };
 	/* (the Undernet's detour: the exit pad's fork, docs/game/ways-on.md) */
-	bool warp = fork_exit_side() == LAYER_UNDERNET, gate = false;
+	bool warp = fork_exit_side() == ALT_UNDERNET, gate = false;
 	for (int i = 0; i < layer.nobj; ++i) gate |= layer.obj[i].type == OBJ_SECRET_GATE;
 	fprintf(f, "sidelayer %s\ndarkwarp %s\ngoldgate %s\n", run.side_kind >= 0 && run.side_kind <= LAYER_GLITCH ? sides[run.side_kind] : "?",
 		warp ? "here" : "none", gate ? "here" : "none");

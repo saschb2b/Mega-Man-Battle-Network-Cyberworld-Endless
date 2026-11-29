@@ -67,7 +67,7 @@ static const char *area_feel(int biome) {
 	return biome >= BIOME_ACDC_HP && biome <= BIOME_SKY_HP ? "@M Cozy data... A town's homepage?" : "@M Hmm... I can't read much from here.";
 }
 
-const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool board, bool route, unsigned holds) {
+const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool route, unsigned holds) {
 	static char words[400];
 	/* (the Cybeast below the endless Nest: a growl, never a Navi's signal;
 	 * docs/game/bosses/super-bosses.md) */
@@ -93,9 +93,6 @@ const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool bo
 	size_t k = strlen(words);
 	const char *read = sealed ? NULL : fork_words(holds, false, FORK_PORTAL);
 	if (read) snprintf(words + k, sizeof words - k, "|%s", read);
-	/* (its act's dark layer that way: docs/game/liberation/) */
-	k = strlen(words);
-	if (board && !sealed) snprintf(words + k, sizeof words - k, "|@M And Lan... Part of it's gone dark.|@M Dark panels,like Nebula's!");
 	/* (the special route's way: the one they found on a dark layer's
 	 * board, so MegaMan knows it, not where it leads) */
 	if (route && !sealed) {
@@ -122,7 +119,7 @@ const char *home_back_portal_words(int biome, bool taught, int clock) {
 	static char words[240];
 	const char *area = guardian_area_in_text(biome, LAYER_NORMAL);
 	if (!taught)
-		snprintf(words, sizeof words, "@M This link leads back to %s!|@M We could stock up there,Lan.|@M But the Net's clock keeps running...|"
+		snprintf(words, sizeof words, "@M This one leads back to %s!|@M We could stock up there,Lan.|@M But the Net's clock keeps running...|"
 			"@M Each trip back,the guardians ahead get tougher!", area);
 	else if (clock)
 		snprintf(words, sizeof words, "@M This one goes back to %s.|@M Another notch on the Net's clock,though...", area);
@@ -131,7 +128,6 @@ const char *home_back_portal_words(int biome, bool taught, int clock) {
 	return words;
 }
 
-const char *home_back_question(void) { return "Go back,Lan?\n"; }
 
 
 const char *home_back_words(int clock) {

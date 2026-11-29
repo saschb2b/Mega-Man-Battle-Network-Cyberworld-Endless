@@ -15,7 +15,11 @@
 #define RUN_MAGIC_NINE_STOP 0x43574543u
 #define RUN_MAGIC_TEN 0x43574544u
 #define RUN_MAGIC_FORMS 0x43574545u
-#define RUN_MAGIC RUN_MAGIC_FORMS
+/* "CWEF": the act's dark layer a choice at its first layer's exit pad
+ * (run.dark_taken, issue #922), read from "CWEE" by the rule it was
+ * made by, the way's area (save.c, read_run) */
+#define RUN_MAGIC_WAYS 0x43574546u
+#define RUN_MAGIC RUN_MAGIC_WAYS
 #define PROFILE_MAGIC 0x43575032u
 #define WEEKLY_MAGIC 0x43575731u  /* "CWW1": weekly.sav, the week's net (weekly.h) */
 

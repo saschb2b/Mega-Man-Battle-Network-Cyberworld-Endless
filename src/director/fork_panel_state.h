@@ -23,7 +23,8 @@
 typedef struct {
 	bool up;
 	ForkOffer o;
-	int cursor;
+	int page;        /* FORK_PAGE_* */
+	int cursor;      /* the way under it, its place in the offer */
 	int t;           /* frames since it opened */
 	int moved;       /* ... at the cursor's last move: his read starts over */
 	uint32_t was;    /* the keys of the frame before */
@@ -35,5 +36,7 @@ typedef struct {
 extern ForkState FK;
 
 bool fork_panel_ready(void);
+/* The page's ways, their places in the offer into `at` (FORK_MOST): how many */
+int fork_panel_rows(int page, int *at);
 
 #endif

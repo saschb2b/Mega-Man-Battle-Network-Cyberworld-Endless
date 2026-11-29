@@ -15,10 +15,10 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route);
  * area `biome` (its data, never its name: he has not been there) and of
  * `navi` its guardian (his signal named where MegaMan has battled him);
  * `dark` the dark way into the Undernet, `sealed` that way still shut;
- * `board` its act's dark layer that way, `route` the way a special route
+ * `route` the way a special route
  * found on a dark layer opened; `holds` what the way's first layer holds
  * (fork_holds_in, its HOLDS_* bits: docs/world/level-design/fork-read.md). */
-const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool board, bool route, unsigned holds);
+const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool route, unsigned holds);
 /* MegaMan in Lan's HP the run's first time there: what it is, or, to a
  * profile `taught` that, a word. */
 const char *home_hp_words(bool taught);
@@ -43,8 +43,6 @@ const char *home_hp_status(const char *way, int clock);
 const char *home_back_portal_words(int biome, bool taught, int clock);
 /* Home again from a trip back, the Net's clock at `clock`. */
 const char *home_back_words(int clock);
-/* MegaMan's question before a trip back (talk_ask's). */
-const char *home_back_question(void);
 /* The courier in Lan's HP (docs/world/home/lans-hp.md, piece 2), a box
  * each (a held request he settles, job_courier_script): the `n_offers` requests posted on AsterLand's BBS, new
  * after an act, simply up at the run's first visit (`first`), what each

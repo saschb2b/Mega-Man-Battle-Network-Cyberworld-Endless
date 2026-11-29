@@ -106,7 +106,8 @@ void director_pick_describe(FILE *f);
  * keys, its picture over the darkened field, put away as the scene is
  * left, and in the state's words (ways, waykinds, wayrow, wayto, wayready) */
 bool director_fork_shown(void);
-/* ... the row its cursor is on, from 0 */
+/* ... the page it shows (0 the ways on, 1 the ways back) and the row of it its cursor is on, from 0 */
+int director_fork_page(void);
 int director_fork_row(void);
 void director_fork_keys(uint32_t keys);
 void director_draw_fork(void);

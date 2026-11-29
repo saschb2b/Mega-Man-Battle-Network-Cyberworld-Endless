@@ -142,7 +142,11 @@ CONTINUE the same picture for picture as the nine-bit build's, and
 without the converter not, from the battle on. A ten-bit run's `.cwsave`
 reads as made by a newer version in a build before it.
 
-`RUN_MAGIC` is "CWEE" since MegaMan's form for a run (issue #774):
+`RUN_MAGIC` is "CWEF" since the act's dark layer became a choice at its
+first layer's exit pad (issue #922, `run.dark_taken`, in the byte the
+struct's end left spare, its size unchanged): a "CWEE" run is read as
+today's, the dark layer taken where it stood behind the way the seed
+darkened (`save.c`, `read_run`). It was "CWEE" since MegaMan's form for a run (issue #774):
 `run.form`, the Soul a Soul form brought (`run.soul_start`), the Crosses
 marked for CROSSSELECT (`run.cross_active`), the Crosses a CROSS run holds
 (`run.cross_held`, and as the layer was made, `run.cross_layer`) and the turn more a unison lasts (`run.soul_turns`) after `run.extras_off`. A "CWED" run is read as

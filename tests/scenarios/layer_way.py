@@ -1,22 +1,23 @@
 """The way on from a layer: a run's first words on it and MegaMan free
 after them, the exit pad shut until the layer's first battle and then down
-to the next layer, shut again on a guardian's, and a layer's fork
-(docs/game/ways-on.md): its exit pad opens the ROUTE panel, B leaves it
-and the pad asks again when stepped on anew, its first row is the next
-layer, its second the Undernet's layer, whose exit leads to that same
-next layer."""
+to the next layer, shut again on a guardian's, and an act's fork at its
+first layer's exit pad (docs/game/ways-on.md): the pad opens the ROUTE
+panel, B leaves it and the pad asks again when stepped on anew, its first
+row is the act's second layer, its second the Undernet's layer in that
+layer's place, and either way's exit leads to the guardian's layer."""
 
 RUN = 'CYBERWORLD_STATE_POS=1 --scene emu --dev quiet'
 MIDDLE = f'{RUN} --seed 3 --run-depth 2'      # an act's middle layer
 LAST = f'{RUN} --seed 3 --run-depth 3'        # ... its last, the guardian's
-FORK = f'{RUN} --seed 4 --run-depth 5'        # a layer whose exit pad forks: the Undernet's detour beside the next layer
+# (act 2's first layer: its exit pad forks; Liberation and the Glitch layer off, so its second row is the Undernet's)
+FORK = f'{RUN} --seed 4 --run-depth 4 --setup endless,0,0,0,0,5'
 
 PAGED = ('repeat', 'press A; wait 30', 'held=none', 30)         # a chat's boxes to its end, MegaMan free again
 # (a layer arrived on: its words, where it has any, an A a box, and MegaMan free on its map)
 ARRIVE = [('do', 'wait 240'), PAGED, ('do', 'wait 30'), PAGED, ('expect', 'screen=map')]
 
 # (the exit pad of a layer that forks, stepped on: the ROUTE panel up)
-PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line detour'), ('expect', 'wayrow=0')]
+PANEL = [('do', 'by exit; wait 2'), ('until', 'ways=up', 300), ('expect', 'waykinds=line undernet'), ('expect', 'wayrow=0')]
 # (A once the panel takes one: a way is never taken by a press from before it opened)
 TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
 
@@ -62,26 +63,27 @@ MANY = {
         ('expect', 'exitpad=shut'),
         ('do', 'press B; wait 60'),
         ('expect', 'ways=none'),
-        ('expect', 'layer=5'),
+        ('expect', 'layer=4'),
         ('expect', 'held=none'),
         ('do', 'wait 200'),
         ('expect', 'ways=none'),                                # not again while he stands on it
         ('do', 'by exitside; wait 30'),
     ] + PANEL),
-    # ... its first row, the run's own way: the next layer
+    # ... its first row, the act's second layer as it is
     'fork-exit-way': dict(START=FORK, STEPS=ARRIVE + [('keep', 'area')] + PANEL + TAKE + [
-        ('until', 'layer=6', 600),
+        ('until', 'layer=5', 600),
         *ARRIVE,
         ('same', 'area'),
+        ('expect', 'sidelayer=none'),
     ]),
     # ... an A held from before the panel takes nothing
     'fork-held-a-takes-nothing': dict(START=FORK, STEPS=ARRIVE + [
         ('do', 'by exit; hold A 200'),
         ('expect', 'ways=up'),
-        ('expect', 'layer=5'),
+        ('expect', 'layer=4'),
     ]),
-    # ... its second row: an Undernet layer, and its exit leads to the same next layer the pad did
-    'fork-detour-rejoins': dict(START=FORK, STEPS=ARRIVE + [('keep', 'area')] + PANEL + [
+    # ... its second row: an Undernet layer in the second layer's place, and its exit leads to the guardian's layer
+    'fork-undernet-in-its-place': dict(START=FORK, STEPS=ARRIVE + [('keep', 'area')] + PANEL + [
         ('do', 'press DOWN; wait 10'),
         ('expect', 'wayrow=1'),
         ('expect', 'wayto=Undernet'),
@@ -89,9 +91,16 @@ MANY = {
         ('until', 'area=the Undernet', 900),
         *ARRIVE,
         ('expect', 'layer=5'),
+        ('expect', 'sidelayer=undernet'),
         ('do', 'by return; wait 2'),                            # a side layer's pad out
         ('until', 'layer=6', 600),
         *ARRIVE,
         ('same', 'area'),
+        ('expect', 'guardian~waiting'),
+    ]),
+    # ... an act's second layer forks no more: its exit pad leads down unasked
+    'second-layer-has-one-way': dict(START=f'{RUN} --seed 4 --run-depth 5', STEPS=ARRIVE + [
+        ('do', 'by exit; wait 2'),
+        ('until', 'layer=6', 600),
     ]),
 }
