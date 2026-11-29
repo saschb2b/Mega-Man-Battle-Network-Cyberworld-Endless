@@ -249,7 +249,12 @@ static bool bracket_card(int biome, char *ahead, size_t n, char *more, size_t m)
 	if (answer > 0) {
 		snprintf(ahead, n, "1: %s   2: %s", one, two);
 		snprintf(more, m, "Final: %s", last);
-	} else snprintf(more, m, "Tournament: %s, %s", one, two);
+		return true;
+	}
+	/* (by name alone, no version's mark: two long names with theirs ran past the card's width) */
+	card_navi(one, sizeof one, b.navi[0], -1, false);
+	card_navi(two, sizeof two, b.navi[1], -1, false);
+	snprintf(more, m, "Tournament: %s, %s", one, two);
 	return true;
 }
 
