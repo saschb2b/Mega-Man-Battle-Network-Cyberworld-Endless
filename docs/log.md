@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-11-29
+* **Creation**: project/wiki.md (the site's wiki: MediaWiki's structure as wiki.gg's roguelike wikis apply it, the sources' format, the manual of style, how to add an article, what is checked, the switch-over from the FAQ), project/index.md (its line), code/site-and-media.md (`web/wiki/`'s row), code/tools.md (`tools/site_wiki.py` and `tools/site_markdown.py`), code/tests.md (`tests/test_wiki.py` and its small wiki).
+
 ## 2026-11-25
 * **Update**: code/layers.md (0.24.1's row of the numbers).
 * **Creation**: releases/v0.24.1.md (the notes: the 3DS's and the Vita's speed, the Net Square and the start menu on a New 3DS, both ROMs read there, BN4's twelve Souls), releases/overview.md and releases/index.md (its line).
