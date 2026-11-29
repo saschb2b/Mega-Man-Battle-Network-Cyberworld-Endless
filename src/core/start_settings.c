@@ -17,6 +17,25 @@
 #include "sound_heard.h"
 #include "touch.h"
 
+/* one line of settings.ini, its `key` and `val`, set where it is a line of
+ * the sound, fast forward, the run, the feel, the touch controls or the frame log */
+static void setting_read(const char *key, const char *val) {
+	if (!strcmp(key, "sound")) sound_filter_set(sound_filter_read(val));
+	if (!strcmp(key, "low_pass")) sound_low_pass_set(atoi(val));
+	if (!strcmp(key, "output")) sound_output_set(sound_output_read(val));
+	bool on = strcmp(val, "off") && strcmp(val, "no") && strcmp(val, "0");
+	if (!strcmp(key, "music")) sound_heard_set(sound_heard_read(val), sound_heard_effects());
+	if (!strcmp(key, "effects")) sound_heard_set(sound_heard_music(), sound_heard_read(val));
+	if (!strcmp(key, "fast_forward")) fast_speed_set(fast_speed_read(val));
+	if (!strcmp(key, "fast_music")) fast_music_set(on);
+	if (!strcmp(key, "run")) run_always_set(run_read(val));
+	if (!strcmp(key, "vibration")) feel_set_level(feel_level_read(val));
+	if (!strcmp(key, "trigger_effects")) feel_set_triggers(on);
+	if (!strcmp(key, "touch_controls")) touch_set_off(!strcmp(val, "off"));
+	/* (not written by default: for a report of a machine's pacing) */
+	if (!strcmp(key, "frame_log")) platform_frame_log = !strcmp(val, "on") || !strcmp(val, "yes") || !strcmp(val, "1");
+}
+
 /* settings.ini in the data folder, made with the defaults where it is
  * missing: the display's lines (display.h), the sound, the music and
  * the effects heard (sound_heard.h), fast forward's speed (fast_forward.h),
@@ -43,20 +62,7 @@ void settings_load(const char *path) {
 	while (fgets(line, sizeof line, f)) {
 		char key[64], val[64];
 		if (line[0] == '#' || sscanf(line, " %63[a-z0-9_] = %63s", key, val) != 2 || display_setting(key, val)) continue;
-		if (!strcmp(key, "sound")) sound_filter_set(sound_filter_read(val));
-		if (!strcmp(key, "low_pass")) sound_low_pass_set(atoi(val));
-		if (!strcmp(key, "output")) sound_output_set(sound_output_read(val));
-		bool on = strcmp(val, "off") && strcmp(val, "no") && strcmp(val, "0");
-		if (!strcmp(key, "music")) sound_heard_set(sound_heard_read(val), sound_heard_effects());
-		if (!strcmp(key, "effects")) sound_heard_set(sound_heard_music(), sound_heard_read(val));
-		if (!strcmp(key, "fast_forward")) fast_speed_set(fast_speed_read(val));
-		if (!strcmp(key, "fast_music")) fast_music_set(on);
-		if (!strcmp(key, "run")) run_always_set(run_read(val));
-		if (!strcmp(key, "vibration")) feel_set_level(feel_level_read(val));
-		if (!strcmp(key, "trigger_effects")) feel_set_triggers(on);
-		if (!strcmp(key, "touch_controls")) touch_set_off(!strcmp(val, "off"));
-		/* (not written by default: for a report of a machine's pacing) */
-		if (!strcmp(key, "frame_log")) platform_frame_log = !strcmp(val, "on") || !strcmp(val, "yes") || !strcmp(val, "1");
+		setting_read(key, val);
 	}
 	fclose(f);
 	/* (the screen setting read after the window opened; logged where it
