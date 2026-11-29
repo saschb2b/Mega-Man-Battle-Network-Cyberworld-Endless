@@ -1,0 +1,23 @@
+{
+  "branch": "wiki-platforms",
+  "what": "The wiki's platforms section: the systems the game installs on",
+  "takes": {},
+  "units": [
+    "wiki article Installation",
+    "wiki article Windows",
+    "wiki article macOS",
+    "wiki article Linux",
+    "wiki article Steam_Deck",
+    "wiki article Android",
+    "wiki article iPhone_and_iPad",
+    "wiki article PortMaster",
+    "wiki article New_3DS",
+    "wiki article Nintendo_Switch",
+    "wiki article PS_Vita",
+    "wiki article PSP",
+    "wiki article PS4",
+    "wiki article PS5",
+    "wiki article Browser"
+  ],
+  "run": false
+}

@@ -1,0 +1,16 @@
+{
+  "branch": "wiki-events",
+  "what": "The wiki's events section: what a run can bring: Liberation Missions, the Glitch layer, the tournament, the Virus Battler, the rival, jobs, rumors, set pieces",
+  "takes": {},
+  "units": [
+    "wiki article Liberation_Missions",
+    "wiki article Glitch_layer",
+    "wiki article Tournament",
+    "wiki article Virus_Battler",
+    "wiki article Rival",
+    "wiki article Jobs",
+    "wiki article Rumors",
+    "wiki article Set_pieces"
+  ],
+  "run": false
+}

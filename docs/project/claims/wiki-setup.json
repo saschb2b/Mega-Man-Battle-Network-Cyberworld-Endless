@@ -1,0 +1,20 @@
+{
+  "branch": "wiki-setup",
+  "what": "The wiki's setup section: ROMs, controls, options, saves, updates, troubleshooting",
+  "takes": {},
+  "units": [
+    "wiki article ROMs",
+    "wiki article ROMs_screen",
+    "wiki article Controls",
+    "wiki article Options",
+    "wiki article Display",
+    "wiki article Sound",
+    "wiki article Saves",
+    "wiki article Updates",
+    "wiki article Anonymous_statistics",
+    "wiki article Discord_presence",
+    "wiki article Troubleshooting",
+    "wiki article Fast_forward"
+  ],
+  "run": false
+}

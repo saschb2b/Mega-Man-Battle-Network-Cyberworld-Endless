@@ -1,0 +1,16 @@
+{
+  "branch": "wiki-online",
+  "what": "The wiki's online section: online play: the Net Square, the NetPass, Trade Central, NetBattles, the week's DeepNet, servers",
+  "takes": {},
+  "units": [
+    "wiki article Net_Square",
+    "wiki article NetPass",
+    "wiki article Trade_Central",
+    "wiki article NetBattles",
+    "wiki article DeepNet",
+    "wiki article Servers",
+    "wiki article Hosting_a_server",
+    "wiki article Emotes"
+  ],
+  "run": false
+}

@@ -1,0 +1,15 @@
+{
+  "branch": "wiki-chips-foes",
+  "what": "The wiki's chips-foes section: chips, Program Advances, DarkChips, viruses, guardians, super bosses, Team ProtoMan",
+  "takes": {},
+  "units": [
+    "wiki article Chips",
+    "wiki article Program_Advances",
+    "wiki article DarkChips",
+    "wiki article Viruses",
+    "wiki article Guardians",
+    "wiki article Super_bosses",
+    "wiki article Team_ProtoMan"
+  ],
+  "run": false
+}

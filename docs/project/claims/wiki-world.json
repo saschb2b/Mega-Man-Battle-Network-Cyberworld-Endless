@@ -1,0 +1,15 @@
+{
+  "branch": "wiki-world",
+  "what": "The wiki's world section: the net's areas of BN6, BN5 and BN4 (each its page), home and the real world",
+  "takes": {},
+  "units": [
+    "wiki article Areas",
+    "wiki article Home",
+    "wiki article Central_Town",
+    "wiki article Lan's_HP",
+    "wiki article Home_shop",
+    "wiki article Nest",
+    "wiki article Real_world"
+  ],
+  "run": false
+}
