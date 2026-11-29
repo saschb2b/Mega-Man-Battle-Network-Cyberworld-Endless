@@ -73,7 +73,7 @@ Ocarina of Time and Majora's Mask run without an emulator in their PC ports, so 
 
 - **No C decompilation of BN6 exists.** There is a disassembly of Cybeast Falzar, nearly all of it assembly, and a native port needs C.
 - **The GBA has no display list.** An N64 game hands its graphics chip lists of commands, which a port can replay on a modern one. BN6 writes tiles, sprites and video registers itself, some of it timed to the scanline, so a native build would still emulate the GBA's video and sound.
-- **A decompiled or recompiled BN6 would ship Capcom's code.** The emulator runs the player's ROM and ships none of it, which is what lets the game be offered on PortMaster, Flathub and GitHub Pages.
+- **A decompiled or recompiled BN6 would ship Capcom's code.** The emulator runs the player's ROM and ships none of it, which is what lets the game be offered as a PortMaster port and played in a browser on GitHub Pages.
 - **Other games' ROMs lend their content as data**; a native build would need each game's code ported too.
 - **Save states are free checkpoints** on every system.
 
