@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler's stake"
 description: "The Virus Battler as a wager: a run stakes zenny on a series of BN6's own rounds, the pot doubling on a first win and lost whole, its stake by act, one series a visit, outside the acts' bands."
 tags: [game, economy]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T17:18:46Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # The Virus Battler's stake (25 October 2026)
@@ -43,4 +43,7 @@ The short net's second act has Battler 1, its third Battler 5. About half
 the acts hold one (51% of the endless net's, 63% of the short net's, at
 least one a run). A run's first series won against a Battler also pays his
 BN6 first prize (WindRack \*, HP+500, BugFix \*, FldrPak2, SuprVulc V).
-BN6's other repeat prize, BugFrags, is not staked.
+BN6's other repeat prize, BugFrags, is not staked. The sparring
+HeelNavi in Lan's HP runs the same series with no stake and pays
+nothing, so he stands outside the bands too
+([The Virus Battler](../../world/level-design/virus-battler.md), Practice at home).

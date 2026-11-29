@@ -109,10 +109,15 @@ static void leave(void) {
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();
+	director_spar_shut();
 	online_visit_shutdown();
 	audio_external(NULL);
 	platform_second_screen(NULL, NULL);
 }
+
+/* The player's B turned round on the field where Options' Run is Always
+ * (field_run.c); the autopilot's keys are its own, B held to run */
+static uint32_t field_run(uint32_t keys) { return autopilot_on() ? keys : director_run_keys(keys); }
 
 static uint32_t frame_keys(void) {
 	/* (BN6's save holding the RAM masked: the player's keys as they are,
@@ -120,13 +125,13 @@ static uint32_t frame_keys(void) {
 	if (save_masked()) return autopilot_on() ? 0 : keys_from_buttons();
 	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
 	/* (in the Net Square the run's own keys rest: docs/online/) */
-	if (online_visit_away()) return online_visit_keys(keys);
+	if (online_visit_away()) return field_run(online_visit_keys(keys));
 	/* (the Battle Lab's folder in BN6's own editor, docs/game/battle-lab.md: its keys alone, no screen of ours over it) */
 	if (director_lab_editing()) return director_lab_edit_keys(keys);
 	/* (the dev menu's keys first: its A is never a dive's A on a diver) */
 	keys = director_keys(pet_keys(online_visit_keys(devtools_keys(keys))));
 	director_before_keys(keys);
-	return keys;
+	return field_run(keys);
 }
 
 /* What follows a frame of the game: the run's logic on it. Not while
@@ -285,9 +290,15 @@ static void update(void) {
 		held();
 		return;
 	}
-	/* (the ROUTE panel up, docs/game/ways-on.md: the same) */
+	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
 	if (director_fork_shown()) {
 		director_fork_keys(autopilot_on() ? autopilot_keys() : keys_from_buttons());
+		held();
+		return;
+	}
+	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
+	if (director_spar_shown()) {
+		director_spar_keys(keys_from_buttons());
 		held();
 		return;
 	}
@@ -361,6 +372,7 @@ static void overlays_draw(void) {
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());
 	TIMED("lab", director_draw_lab());
+	TIMED("spar", director_draw_spar());
 }
 
 static void draw(void) {

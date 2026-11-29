@@ -30,6 +30,14 @@ typedef struct {
  * area's own, as BN6 rolls it):
  * the caller has MegaMan free on a map. It begins with the next frame. */
 void lab_battle_ask(const Encounter *e, int backdrop);
+/* ... or one of BN6's own BattleSettings, a Virus Battler's round (battle
+ * mode 6: the VIRUS LIST, the placing, the fight; MegaMan off the field),
+ * the profile's BtlrCard in the game for it, all put back after as for a
+ * test battle (docs/world/level-design/virus-battler.md, Practice at home);
+ * and how the last one ended, its BN6_RESULT_* (0: none ended yet since
+ * it was asked for) */
+void lab_battle_record(uint32_t record);
+int lab_battle_record_result(void);
 /* ... on a field of these eighteen panels (BN6_PANEL_TYPE each, row by row
  * from the top left; NULL: the battle's own field): written over BN6's
  * last field in the core's copy while the battle is on, and put back */

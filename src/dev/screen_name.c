@@ -26,6 +26,7 @@ const char *screen_name(void) {
 	if (scene_current() != &scene_emu) return scene_current() ? scene_current()->name : "none";
 	if (director_pick_shown()) return "reward-pick";
 	if (director_fork_shown()) return "route";
+	if (director_spar_shown()) return "spar";
 	if (jukebox_shown()) return "jukebox";
 	if (library_shown()) return "library";
 	if (forms_screen_shown()) return "forms";

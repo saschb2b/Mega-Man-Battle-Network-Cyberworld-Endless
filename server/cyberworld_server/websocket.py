@@ -20,9 +20,10 @@ def page(writer, value):
                   "Connection: close\r\nContent-Length: " + str(len(body)) + "\r\n\r\n").encode() + body)
 
 
-async def upgrade(reader, writer, origins, health=None, subprotocols=None, stats=None):
-    """The WebSocket's handshake, or GET /health's JSON (`health`) and
-    GET /stats's (`stats()`, the daily totals: stats.py), then False."""
+async def upgrade(reader, writer, origins, health=None, subprotocols=None, stats=None, week=None):
+    """The WebSocket's handshake, or GET /health's JSON (`health`),
+    GET /stats's (`stats()`, the daily totals: stats.py) and GET /week's
+    (`week()`, the week's net as anyone may read it: week.py), then False."""
     try:
         request = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 5)
         lines = request.decode("ascii").split("\r\n")
@@ -34,7 +35,8 @@ async def upgrade(reader, writer, origins, health=None, subprotocols=None, stats
                 raise ValueError("Duplicate header")
             headers[key] = value.strip()
         served = health if lines[0] == "GET /health HTTP/1.1" else \
-            stats() if lines[0] == "GET /stats HTTP/1.1" and stats is not None else None
+            stats() if lines[0] == "GET /stats HTTP/1.1" and stats is not None else \
+            week() if lines[0] == "GET /week HTTP/1.1" and week is not None else None
         if served is not None:
             page(writer, served)
             await asyncio.wait_for(writer.drain(), 2)

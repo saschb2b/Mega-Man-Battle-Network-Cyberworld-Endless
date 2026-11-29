@@ -3,7 +3,7 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP as the run's warp zone (`lanhp.c`): an act's exit pad leads there, BN6's link squares and pink pad become this run's portals as guardians fall, the courier, ways on and back."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # Lan's HP after an act, the warp zone
@@ -134,6 +134,12 @@ which sends the burst off and which the director clears as his words
 change. And the requests are left out of them once L has named them in
 the town this visit (a playtester heard the same news from both,
 session 73).
+
+The sparring HeelNavi (issue #921): once the profile holds the BtlrCard,
+a HeelNavi stands by the Net Square's gate (world 52, 40), off the way
+from the blue pad to the corridor, and runs a Virus Battler's rounds
+without a stake on a screen of his own, each round in a snapshot of the game
+([The Virus Battler](../level-design/virus-battler.md), Practice at home).
 
 Going on against going back (issue #110, the owner after playing):
 MegaMan arrives on the blue pad facing +x, up the corridor to the pink

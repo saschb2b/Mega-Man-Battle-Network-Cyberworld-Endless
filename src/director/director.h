@@ -131,6 +131,15 @@ void director_draw_lab(void);
 void director_lab_watch(void);
 /* ... and the keys the game gets after it: none held as it left, until let go */
 uint32_t director_lab_after(uint32_t keys);
+/* The sparring HeelNavi's screen in Lan's HP (spar.c; docs/world/level-design/virus-battler.md,
+ * Practice at home): up over the held game, its keys a frame, its
+ * picture, the keys the game gets after it (none held as it left, until
+ * let go), and shut as the scene leaves */
+bool director_spar_shown(void);
+void director_spar_keys(uint32_t keys);
+void director_draw_spar(void);
+uint32_t director_spar_after(uint32_t keys);
+void director_spar_shut(void);
 /* The NaviCust's bug named over the PET as its RUN leaves it, a few seconds. */
 void director_draw_bug_note(void);
 /* The layer's map in w x h from (x, y), for the second screen (issue #73),
@@ -291,6 +300,10 @@ void director_dev_reveal(void);
 /* The pad's keys on their way to the game: on the map L is MegaMan's
  * word on where they are. */
 uint32_t director_keys(uint32_t keys);
+/* ... and last, B turned round where MegaMan or Lan walks free and the
+ * player runs always (run_button.h, field_run.c): the pad alone runs, B
+ * held with it walks; elsewhere the keys as they came */
+uint32_t director_run_keys(uint32_t keys);
 /* Rebuilds the saved run's layer and restores the game at its checkpoint. */
 bool director_resume(void);
 /* Once a frame, after the game's frame: exits and encounters. */

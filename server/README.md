@@ -211,7 +211,7 @@ it nowhere.
 | The roster, `players.json` | public identity, name and channel of each player connected | moderators see who is on | while you are connected |
 | The players' log, `logs/` | when you came, under which name and public identity, in which channel | a host who takes reports can match a name with its identity | not kept on the official server (`log_days = 0`) |
 | The trades' log, `trades.jsonl` | each trade: when, both public identities, the chip each gave | what a moderator checks when a game trades chips it should not have | 14 days |
-| The Board, `weeks.jsonl` | your best dive of a week: public identity, name, layer, act, minutes | the Board shows this week and the last | 2 weeks |
+| The Board, `weeks.jsonl` | your best dive of a week: public identity, name, layer, act, minutes | the Board shows this week and the last; anyone can read how many dived and last week's top three (name, layer, minutes) at `/week`, which the official server's Discord post shows each Monday | 2 weeks |
 | The dive's traces, `dives.jsonl` | what you left on a layer of the week's net (protocol v19): where your dive ended and what deleted MegaMan, the phrase you left and its Waves, the Mystery Data you opened first, your quickest bust of each battle; with your public identity and name | every diver of that week sees them on the layer | 2 weeks |
 | Moderation, `moderation.json` | public identity, when, and the moderator's note, for each ban, mute, kick and hidden Board entry | the server enforces them | a ban or a mute until lifted, a kick until it ends, a hidden entry while its week is kept |
 | The server's console log | when the server started, session numbers coming and going, trades' and battles' numbers, refusals: no names, public identities or IPs | running the server | 3 files of 5 MB, the oldest written over |
@@ -321,6 +321,26 @@ container (the image's default command sets it).
 protocol, occupancy, limits and rules. It contains no player identities.
 `GET /stats` returns the daily totals: today so far and the last 30 days
 ([The daily totals](#the-daily-totals)).
+`GET /week` returns the week's net as the Board says it, for a page or a
+post outside the game (the official server's is read every Monday by the
+project's Discord post, docs/project/discord.md):
+
+```json
+{"week":2970,"starts":1796601600,"ends":1797206400,"dives":2,
+ "last_week":2969,"last_dives":5,
+ "last":[{"name":"Gamma","layer":10,"won":true,"minutes":55}]}
+```
+
+`week` is the week's number, `starts` and `ends` its first second and the
+next week's (seconds since 1970; a week begins Monday 00:00 UTC), `dives`
+and `last_dives` how many Navis have a dive on this week's Board and on
+last week's, and `last` last week's top three in the Board's order
+(deeper, then won, then quicker), each with the name the Board shows. It
+never holds the week's seed, which the Square hands to the games that
+join, nor a public identity, nor an entry a moderator hid. Like the
+Board's, its layers are what games reported. It is no part of the game's
+wire (`shared/online/`), and all three pages are answered with
+`Cache-Control: no-store`.
 `trading` and `arena` (both on unless set `false`) open or close Trade
 Central and the Arena, `transfers` (on unless set `false`) saves sent
 by a code, and `sync` (on unless set `false`) saves kept in step;

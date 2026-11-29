@@ -35,7 +35,7 @@ uint32_t battler_record(int k, int round) {
 
 /* (a record's +12: its entity list, four bytes an entry, 0x11 an enemy and
  * its id at +2, 0xF0 its end; the record's +3 its battle mode) */
-bool battler_pair(int k, int round, char *out, size_t n) {
+bool battler_names(int k, int round, char *out, size_t n) {
 	if (n) *out = 0;
 	uint32_t at = battler_record(k, round);
 	if (!at || !R.data) return false;
@@ -50,7 +50,12 @@ bool battler_pair(int k, int round, char *out, size_t n) {
 		if (R.data[p] == 0x11) enemy_name(rom_u16(p + 2), names[found++], sizeof names[0]);
 	}
 	if (found < 2) return false;
-	snprintf(out, n, "%s AND %s", names[0], names[1]);
+	snprintf(out, n, "%s and %s", names[0], names[1]);
+	return true;
+}
+
+bool battler_pair(int k, int round, char *out, size_t n) {
+	if (!battler_names(k, round, out, n)) return false;
 	for (char *c = out; *c; ++c) *c = (char)toupper((unsigned char)*c);
 	return true;
 }

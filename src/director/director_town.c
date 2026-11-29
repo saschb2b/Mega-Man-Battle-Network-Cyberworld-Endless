@@ -269,6 +269,7 @@ void home_update(void) {
 	home_courier_frame();
 	home_gate_frame();
 	home_lab_frame();
+	home_spar_frame();
 	home_order_watch();
 	if (on_map()) looks_due_frame();
 	/* (after BN6's Chip Trader's screen chose a Bring request's chip) */

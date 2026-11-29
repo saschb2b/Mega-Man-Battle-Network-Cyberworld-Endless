@@ -4142,6 +4142,8 @@ def main():
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_update_manifest.py')])
         if code == 0:   # tools/discord_release.py's post in the Discord server, every release's, unsent
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_discord_release.py')])
+        if code == 0:   # tools/discord_week.py's post of the week's DeepNet, from made-up /week answers, unsent
+            code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_discord_week.py')])
         if code == 0:
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_site.py')])
         if code == 0:   # the site's wiki as tools/site_wiki.py makes it (docs/project/wiki.md)

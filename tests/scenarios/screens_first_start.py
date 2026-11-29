@@ -67,9 +67,11 @@ MANY = {
         ('expect', 'screen=title'),
         ('repeat', 'press SELECT; wait 40', 'screen~options'),
         ('repeat', 'press L; wait 20', 'screen=options-game'),
-        ('expect', 'line=controls'),              # the page's lines: Controls and Fast forward, no Statistics
+        ('expect', 'line=controls'),              # the page's lines: Controls, Fast forward and Run, no Statistics
         ('do', 'press DOWN; wait 6'),
         ('expect', 'line=fast'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'line=run'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'line=controls'),
     ]),
