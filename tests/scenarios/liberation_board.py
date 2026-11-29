@@ -10,7 +10,7 @@ layer's board)."""
 # (seed 5's act 2 board: 2 DarkHoles, a BigBrute on each, a BonusPanel on
 # the way, par 10)
 DARK = '--scene emu --seed 5 --run-depth 5 --dev dark'
-# (seed 7's act 2 holds a dark layer behind its own way, no dev switch)
+# (seed 7's act 2 offers a dark layer, no dev switch: a run begun on its second layer has taken it)
 OWN = '--scene emu --seed 7 --run-depth 5'
 # (seed 1's act 5 board: trap panels, from act 5)
 ACT5 = '--scene emu --seed 1 --run-depth 14 --dev dark'
@@ -129,8 +129,8 @@ scene('opens', """A dark layer entered: Lan's briefing, then the board under way
     ('expect', 'screen=map'), ('expect', 'board=move'), ('expect', 'boardphase=1'),
 ])
 
-scene('own-seed', """A dark layer by the run's own seed, no dev switch: seed 7's act 2 holds one behind its own way,
-      and its board begins.""", OWN, BRIEFED + [('expect', 'layer=5'), ('expect', 'boardphase=1'), ('expect', 'darkholes>0')])
+scene('own-seed', """A dark layer by the run's own seed, no dev switch: seed 7's act 2 offers one, a run begun on its
+      second layer has taken it, and its board begins.""", OWN, BRIEFED + [('expect', 'layer=5'), ('expect', 'boardphase=1'), ('expect', 'darkholes>0')])
 
 scene('switched-off', """Liberation switched off in the run's setup (EXTRAS; --setup's OFF bit 1): the layer that would be
       dark is a plain one.""", OWN + ' --setup endless,0,0,0,0,1', [('expect', 'layer=5'), ('expect', 'board=none')])

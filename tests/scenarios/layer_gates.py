@@ -7,7 +7,7 @@ ten for one, a ScrtData, and the golden gate that three of them open."""
 
 # (--dev last: a scenario adds its own switch to it, ",veteran")
 RUN = 'CYBERWORLD_STATE_POS=1 --scene emu'
-GATE = f'{RUN} --seed 4 --run-depth 7 --dev quiet'        # HeatMan's gate; a veteran's record has deleted him twice
+GATE = f'{RUN} --seed 13 --run-depth 7 --dev quiet'       # SpoutMan's gate; a veteran's record has deleted him twice
 VAULT = f'{RUN} --seed 8 --run-depth 4 --dev quiet'       # a collector's vault; library=1 fills the Library
 OFFICIAL = f'{RUN} --seed 3 --run-depth 2 --dev quiet'    # ProtoMan and his official gate
 SERVER = f'{RUN} --seed 1 --run-depth 3 --dev quiet'      # a Server's strong virus signal

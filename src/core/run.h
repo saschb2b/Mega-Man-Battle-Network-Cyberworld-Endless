@@ -76,10 +76,14 @@ typedef struct {
 	uint8_t soul_turns;      /* in a Soul form, the turns more a unison lasts (BN5's SoulT+1, the Cybeast's or the BeastOut helper's): 0 or 1 */
 	/* (new since the "CWEE" save, in the byte its end left spare) the act's
 	 * dark layer chosen at its first layer's exit pad (docs/game/ways-on.md):
-	 * 1 from that choice until the dark layer, the act's second, is left */
+	 * 1 from that choice until the dark layer, the act's second, is left;
+	 * RUN_DARK_ASK in a run begun at a depth (--run-depth), which takes the
+	 * dark layer its act offers where it begins on that layer (the director
+	 * settles it as it builds its first layer) */
 	uint8_t dark_taken;
 } Run;
 
+#define RUN_DARK_ASK 0xFF
 #define CYCLE_LAYERS 19      /* 6 acts of 3 layers, then the Cybeast Nest */
 /* The short net: three acts, then the Nest on layer 10, whose fall wins
  * the run; the endless net repeats CYCLE_LAYERS, harder each time. */

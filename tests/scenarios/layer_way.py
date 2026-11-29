@@ -98,6 +98,25 @@ MANY = {
         ('same', 'area'),
         ('expect', 'guardian~waiting'),
     ]),
+    # ... a dark layer in the second layer's place, where the act offers one (seed 7's act 2): its row taken, its board
+    'fork-dark-in-its-place': dict(START=f'{RUN} --seed 7 --run-depth 4', STEPS=ARRIVE + [
+        ('do', 'by exit; wait 2'), ('until', 'ways=up', 300),
+        ('expect', 'waykinds=line dark'),
+        ('expect', 'wayrow=0'),                                 # the cursor never starts on the risked way
+        ('do', 'press DOWN; wait 10'),
+    ] + TAKE + [
+        ('until', 'layer=5', 900),
+        ('until', 'board=talk', 1200),
+        ('expect', 'sidelayer=none'),
+    ]),
+    # ... and its first row leaves the act's second layer plain
+    'fork-dark-left': dict(START=f'{RUN} --seed 7 --run-depth 4', STEPS=ARRIVE + [
+        ('do', 'by exit; wait 2'), ('until', 'ways=up', 300),
+    ] + TAKE + [
+        ('until', 'layer=5', 900),
+        *ARRIVE,
+        ('expect', 'board=none'),
+    ]),
     # ... an act's second layer forks no more: its exit pad leads down unasked
     'second-layer-has-one-way': dict(START=f'{RUN} --seed 4 --run-depth 5', STEPS=ARRIVE + [
         ('do', 'by exit; wait 2'),

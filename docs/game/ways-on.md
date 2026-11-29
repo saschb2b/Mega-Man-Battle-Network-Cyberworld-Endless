@@ -194,29 +194,34 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   one laid out alike in a list's letters, the chat font. The orange
   arrow, then **the kind's shape**, then the name as the PET names
   places. At the row's right end **its price in the cursor's gold**
-  ("No dealer/heal", a way back's "+10%" behind the guardian's diamond),
-  gold nowhere else. Under the name, where two rows share the window,
-  **what it holds or pays** in a list's light green ("Dealer,heal and
-  programs", "Tough viruses,richer data"). An act's way names its
-  guardian there ("Guardian DiveMan", "A guardian not met yet"), or
-  beside the name behind the diamond where three rows leave no second
-  line (his name, or NEW).
+  ("No shop/heal", a way back's "+10%" behind a small diamond, the
+  guardians'), gold nowhere else; an act's way has its guardian there,
+  behind the same diamond, hollow and NEW for one not met, filled with
+  his name for one known. Under the name, where two rows share the
+  window, **what it holds or pays** in a list's light green ("Shop,heal
+  and programs", "Tough viruses,richer data").
 - **The shapes**, each a silhouette of its own and never a colour alone:
   a layer a square, the Undernet's a wedge down, a dark layer's a frame
-  round a core, the Glitch layer's a checker that tears, a special
+  round a core, the Glitch layer's a square torn in two, a special
   route's a plus, a way back's an arrowhead, the sealed way's a barred
-  frame. The same shape is the way's node on the slot.
+  frame. The same shape stands on the way's plate on the slot.
 - **The cursor never starts on a risked way.** It starts on the first
   plain row ([the structure](progression/structure.md)'s third
   principle: extra risk is a choice that pays).
-- **The slot**, foot left: the act as a line of its layers from where
-  MegaMan stands (a white square) to the guardian's diamond, hollow for
-  one not met. The way under the cursor is orange and thick, the others
-  pale and thin. A risked layer stands beside the layer it replaces,
-  both lines meeting again at the diamond: one layer swapped, the same
-  guardian. In Lan's HP the ways stand side by side; a way back is a
-  line out to its arrowhead. Over it, the act's number, or a trip
-  back's "CLOCK +1".
+- **The slot**, foot left: the route, drawn as BN draws a bracket (BN4's
+  tournament's: plates joined by lines that run straight and turn
+  square). Where MegaMan stands at the foot; a plate a layer in STATUS's
+  pill colours, its kind's shape on it; at the head the guardian in a
+  slot of his own, his Navi chip's icon from the ROM where MegaMan has
+  met him, "?" where he has not. The way under the cursor is the
+  cursor's gold, its traces a pixel wider, EQUIP's orange corners round
+  the guardian it leads to. A risked layer stands beside the layer it
+  replaces, both traces meeting again under the one guardian: one layer
+  swapped, the same guardian. In Lan's HP a guardian's slot a way, side
+  by side; a way back a plate with its arrowhead, and over them its
+  price in words, "GUARDIANS +10% HP". Its first drawing, squares on
+  slanted lines after the layer's map, the owner called amateur and not
+  BN's, and the layer's map no reference either.
 - **The NAVIGATOR box**, beside it: MegaMan's read of the row under the
   cursor, a box of his words at a time (the lines `fork_words.c`,
   `home_words.c`, `service_words.c` and `glitch_words.c` held already),
@@ -239,14 +244,14 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 
 | A way | Its shape | Beside its name | Under its name |
 | --- | --- | --- | --- |
-| An act's second layer as it is | square | nothing | Dealer,heal and programs (its strongest call) |
-| The Undernet's layer in its place | wedge | No dealer/heal, gold | Tough viruses,richer data |
-| A dark layer in its place | frame round a core | No dealer/heal, gold | Liberation,speed pays |
-| The Glitch layer in its place ("???", its letters breaking up) | checker | No dealer/heal, gold | It keeps changing |
-| An act's area | square | The guardian's name or NEW, where three rows share the window | Its guardian |
+| An act's second layer as it is | square | nothing | Shop,heal and programs (its strongest call) |
+| The Undernet's layer in its place | wedge | No shop/heal, gold | Tough viruses,richer data |
+| A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation,speed pays |
+| The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal, gold | It keeps changing |
+| An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | The route you found |
-| The dark way, sealed | barred frame | Secret Area | no A takes it |
-| A way back | arrowhead | The guardians' growth, gold | More data,a dealer,a heal |
+| The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
+| A way back | arrowhead | The diamond and "+10%", gold | More data,a shop,a heal |
 
 ## What goes, what stays
 
@@ -338,7 +343,8 @@ after the test.
 | 1 | Hades; Slay the Spire and Monster Train; FTL and Into the Breach; Balatro and Dead Cells; a Battle Network veteran with One Step From Eden | All five: the risked row never says what it gives up; a kind should be a shape on the map and in the row; the pill sat in a different place on every row. Four: Lan's HP's rows read alike. Three: the screen covers the HP a risk is weighed against. The band's hint sliced by its stripes; the field showing through the gaps | The price on the row; a shape a kind; the pill gone; a full PET screen; HP on the NAVIGATOR box; the page's own name on the band |
 | - | The owner | "many overlaps and hard to read texts" | Every fact out of the small capitals into the chat font: rows across the screen, the name and its price on one line, what it holds on the next; the slot beside the NAVIGATOR box |
 | 2 | Balatro; a Battle Network veteran; a newcomer on a phone | The act's fork read right, blind, by all three, nothing clipped. Lan's HP: NEW read as a new area and gold as its price; the way back's gold line read as a bonus, its gain unsaid; the shapes one square at a phone's size; the sealed row too faint | Gold a price's alone, NEW in white behind the guardian's diamond; a way back laid out as a risked row; silhouettes; the sealed row readable, its arrow never dimmed |
-| 3 | Hades; a Battle Network veteran | (a last look at the result) | |
+| 3 | Hades; a Battle Network veteran | Both read the act's fork right, blind; nothing clipped or overlapping anywhere. A way back's "+10%" behind its diamond not read alone; Lan's HP's two rows in another form than its three; the Glitch layer's mark read as a letter | The price in words over the slot; one form for Lan's HP's rows; the torn square |
+| - | The owner | The route's picture "looks really amateur and not mmbn like", and the layer's map "no good reference either" | Redrawn as a bracket: plates, square traces, the guardian's chip icon, EQUIP's corners |
 
 What every round said to keep: the two lines meeting again at the
 guardian's diamond with the cursor's way lit ("one layer swapped, same

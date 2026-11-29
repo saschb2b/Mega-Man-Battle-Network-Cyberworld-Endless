@@ -7,7 +7,7 @@ vault's pick still opens from the vault alone (issue #734)."""
 # vault, so its pick is made with the layer; pack=120 chips to trade. The
 # ninth trade's save masks with a key that reads as the vault's pick's flags
 TRADES = 9
-START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 14 --run-depth 4 --dev quiet,library=1,pack=120'
+START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 19 --run-depth 4 --dev quiet,library=1,pack=120'
 
 ARRIVE = [
     ('do', 'wait 150; mash A 300; wait 20'),

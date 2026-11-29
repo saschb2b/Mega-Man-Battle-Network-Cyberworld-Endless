@@ -168,10 +168,12 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   arrow, the kind's shape, the name; at the row's right end its price in
   the cursor's gold, gold nowhere else; under the name what it holds or
   pays), the arrow still and faded while an A would take nothing; at the
-  foot STATUS's slot with the act's layers to the guardian's diamond,
-  each kind its shape, the cursor's way orange and thick, and beside it
-  the NAVIGATOR box with MegaMan's read of that row, his HP on its tag
-  as KeyItem's box carries KEYITEM. In Lan's HP its second page takes
+  foot STATUS's slot with the route as BN4 draws a bracket (plates in
+  STATUS's pill colours joined by square traces, a kind's shape on each,
+  the guardian in a slot of his own, his Navi chip's icon or "?", the
+  cursor's way in the cursor's gold and EQUIP's orange corners round the
+  guardian it leads to), and beside it the NAVIGATOR box with MegaMan's
+  read of that row, his HP on its tag as KeyItem's box carries KEYITEM. In Lan's HP its second page takes
   the band over with its own name, GO BACK, and the band's hint names
   the keys that turn there, `L/R:GO BACK`, on the body's green, clear of
   the band's stripes. A and B unnamed. Its first build set a row's facts

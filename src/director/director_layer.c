@@ -411,7 +411,15 @@ static bool build_layer(void) {
 	netmap_kit(tiles, &kit);
 	/* (a dark layer: its map's floor a liberation's board, docs/game/liberation/;
 	 * a plain one where no board fits it, its map built again) */
+	/* (a run begun at a depth: on an act's second layer it has taken the
+	 * dark layer the act offers, as one that chose it at the pad; and a
+	 * dark layer forced by --dev dark is kept as chosen, for its CONTINUE) */
+	if (run.dark_taken == RUN_DARK_ASK) {
+		int p = (run.depth - 1) % CYCLE_LAYERS;
+		run.dark_taken = run.side_kind == LAYER_NORMAL && p < 18 && p % 3 == 1 && lib_dark_offered(p / 3);
+	}
 	layer_make_dark = lib_layer_dark();
+	if (layer_make_dark) run.dark_taken = 1;
 	layer_generate(run.layer_seed, run.depth, biome, run.side_kind, &kit);
 	layer_make_dark = false;
 	if (emu_debug_on()) fprintf(stderr, "layer depth %d biome %d layout %d stairs %d rise %d\n", run.depth, biome, layer.layout, layer.nstairs, layer.rise);
