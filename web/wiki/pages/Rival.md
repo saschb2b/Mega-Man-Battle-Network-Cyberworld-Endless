@@ -63,7 +63,7 @@ His tells are in MegaMan's battle data on ProtoMan's copy, in Dad's mail once th
 | One | The first duel won | The TagChip system in every run after; official Chip Orders |
 | Two | The netbattle won, the third win | The official vaults |
 
-**Official gates** stand on normal layers from the second act, one layer in four, never with a Navi gate or a vault, nor on a layer whose exit pad forks to the Undernet; each is level one or two and opens as soon as the clearance reaches its level. One more stands on every act's duel layer, beside ProtoMan: level one in the first two acts, level two from the third. That one is the duel's prize and opens to its winner alone. Sealed, a gate says which clearance opens it.
+**Official gates** stand on normal layers from the second act, one layer in four, never with a Navi gate or a vault; each is level one or two and opens as soon as the clearance reaches its level. One more stands on every act's duel layer, beside ProtoMan: level one in the first two acts, level two from the third. That one is the duel's prize and opens to its winner alone. Sealed, a gate says which clearance opens it.
 
 - **An official Chip Order** (level one): three standard chips the [[Library]] holds, one to take, in the [[Folder|folder]]'s codes where they come in them.
 - **An official vault** (level two): three Mega chips, one to take.

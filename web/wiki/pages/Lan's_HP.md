@@ -13,40 +13,43 @@ infobox:
   Online: The gate to the [[Net_Square]]
   Since: {{v|0.11.0}}
 ---
-**Lan's HP** is MegaMan's homepage and the run's warp zone: every jack-in lands on its blue pad, and after each [[Acts|act]] its pink pad holds the ways on and its link squares the ways back. It is BN6's map as it stands, with its tiles, its link markers and the homepages' song. BN6's people and Mystery Data are left out, and where its pads and links lead is the run's.
+**Lan's HP** is MegaMan's homepage and the run's warp zone: every jack-in lands on its blue pad, and after each [[Acts|act]] its pink pad holds every way: on to the next act, and back to the areas won. It is BN6's map as it stands, with its tiles, its link markers and the homepages' song. BN6's people and Mystery Data are left out, and where its pads and links lead is the run's.
 
 ## The ways on
 
 A [[Run|run]] starts with the HP bare: one way, the pink pad, into the first act. Each [[Guardians|guardian]] deleted opens the next act's ways as MegaMan arrives, and he says how many ("Two ways open this time!").
 
-Every way on is chosen at the pink pad. Where one way leads on, the pad warps as BN6's does, unasked. Where the run forks, stepping on it opens the **ROUTE** panel ([[Layers#The_way_on]]): a row for each way with its area, its guardian ("???" for one MegaMan has not met), what its first layer holds, and a pill for what sets it apart.
+Every way is chosen at the pink pad. Where it is the one way, the pad warps as BN6's does, unasked. Where the run forks, or a way back waits, stepping on it opens the **ROUTE** screen ([[Layers#The_way_on]]).
+
+![The ROUTE screen in Lan's HP: two ways on, each with its guardian](shots/route-home.png)
+
+Each way on is a row: its area, and at the row's right end its guardian behind a small diamond, his name where MegaMan has battled him and NEW where he has not. The picture at the foot shows the same: a slot a guardian, his Navi chip's icon or "?".
 
 | Row | Where it leads |
 | --- | --- |
-| No pill | The act's own area, or its other way |
-| `DARK` | A way whose second layer is a dark layer ([[Liberation_Missions]]) |
-| `SPECIAL` | The special route found on a dark layer |
-| `SEALED` | The dark way into the [[Undernet]] while the Secret Area stands uncleared; no A takes it |
+| A square before its name | The act's own area, or its other way |
+| A plus | The special route found on a dark layer ([[Liberation_Missions]]) |
+| "Sealed", a barred frame | The dark way into the [[Undernet]] while the Secret Area stands uncleared; no A takes it |
 
-The cursor starts on a way without a pill. A takes the row, B closes the panel, and the pad asks again when MegaMan steps on it anew. Once the Secret Area has been cleared the dark way is a row like the others.
+A takes the row, B closes the screen, and the pad asks again when MegaMan steps on it anew. Once the Secret Area has been cleared the dark way is a row like the others. L or R turns to the ways back ([[#Going_back|Going back]]).
 
 Before the [[Nest]] the pink pad is the one way on. A special route found on the act before adds a second row, to a different last guardian.
 
-MegaMan arrives on the blue pad facing up the corridor, so a step forward is the way on. The link on the left and the link down front lead back to the last two areas won ([[#Going_back|Going back]]); they ask first, with the cursor on No. A link that is not open is BN6's locked link.
+MegaMan arrives on the blue pad facing up the corridor, so a step forward is the way on. No link square is lit: they are BN6's locked links.
 
 ## What MegaMan reads
 
-MegaMan has not been through a way on, so he never says where it leads; the panel's rows name the areas, as the PET knows them. Under the rows he says what he reads through the way under the cursor: the feel of its data ("Whoa,salty data! Like the sea!", "The data over there is old!" for the older net's) and a strong Navi's signal. He names the Navi only where he has battled him before. Where part of the way has gone dark, he says that too. The act's card on arrival is the reveal, as on any [[Layers|layer]].
+MegaMan has not been through a way on, so he never says where it leads; the rows name the areas, as the PET knows them. Beside the picture he says what he reads through the way under the cursor: the feel of its data ("Whoa,salty data! Like the sea!", "The data over there is old!" for the older net's) and a strong Navi's signal. He names the Navi only where he has battled him before. The act's card on arrival is the reveal, as on any [[Layers|layer]].
 
 Of the sealed dark way he says it is sealed and what would open it.
 
-Where one way leads on there is no panel, and A facing the pink pad from its edge has him read it.
+Where the pink pad is the one way there is no screen, and A facing it from its edge has him read it.
 
 ## Going back
 
-![A way back: its price, then the question](shots/home-back.png)
+![GO BACK, the ROUTE screen's second page: two areas won, each trip's price](shots/route-back.png)
 
-The two links the ways on leave free go back to the last two areas the run has won. A way back shows the marker without an emblem, an orange pad with a red ring. Stepped on or checked, MegaMan names the area (he has been there) and the price, then asks "Go back,Lan?", the cursor on No.
+L or R on the ROUTE screen turns to its second page, GO BACK: a row for each of the last two areas the run has won. Under an area's name is what the trip holds, and at the row's right end its price in gold: how much every guardian ahead grows. A takes the trip; no question follows.
 
 Each way back opens once a visit and costs a notch of the Net's clock: a tenth more HP for every guardian after it. [[Home#Going_back|Home]] has what a trip holds and what the clock does.
 
@@ -95,7 +98,7 @@ Once a profile's battle data on three virus families is complete, a Navi of Dad'
 - {{v|0.13.0}}: the gate to the Net Square and its keeper.
 - {{v|0.15.1}}: a special route lights a third way at the link on the right.
 - {{v|0.21.0}}: the Battle Lab's Navi.
-- Next release: every way on is chosen at the pink pad, on the ROUTE panel; the links are ways back only.
+- Next release: every way, on and back, is chosen at the pink pad on the ROUTE screen; no link is lit.
 
 ## Gallery
 

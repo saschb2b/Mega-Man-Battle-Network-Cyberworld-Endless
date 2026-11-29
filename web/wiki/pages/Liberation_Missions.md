@@ -19,13 +19,13 @@ A **Liberation Mission** is a layer gone dark: one of *Battle Network 5*'s Liber
 
 ## When one comes
 
-From the second [[Acts|act]], the fork in Lan's HP offers two ways into the next act, and at two forks in three one of them leads through a dark layer: the act's second [[Layers|layer]], on the way the run's seed chose. The short net meets dark layers in acts 2 and 3, the endless net in acts 2 to 4, one an act at most.
+From the second [[Acts|act]], every act forks at its first layer's exit pad ([[Layers#The_way_on]]), and in two of three of the acts that have two ways in, the second row there is a dark layer: it stands in the act's second [[Layers|layer]]'s place, whichever area the act took. The short net meets dark layers in acts 2 and 3, the endless net in acts 2 to 4, one an act at most.
 
-![The pink pad in Lan's HP, swirling in the shades of BN5's dark panels](shots/liberation-fork.png)
+![The ROUTE screen at an act's first exit pad: the second layer as it is, or the dark layer in its place](shots/route-act.png)
 
-The way reads dark before it is taken. Its pad or link swirls in the colours of BN5's dark panels, MegaMan says so when he reads it ("Part of it's gone dark. Dark panels,like Nebula's!"), and the act's card says "A layer here has gone dark" in the motto's place.
+The row reads dark before it is taken: "Dark layer", a frame round a core before its name, "Liberation,speed pays" under it, and its price in gold beside it. MegaMan says so too ("Lan... It's gone dark!", "Dark panels,like Nebula's!"). On the layer, its card says "A layer here has gone dark" in the motto's place.
 
-It is a risk the player chooses. A dark layer holds its board and nothing else a second layer holds: no Net Dealer and no Recovery Mr.Prog ([[Shops]], [[Healing]]), no [[Mystery_Data]], no [[Set_pieces|set piece]] and no duel with the [[Rival|rival]]. The Liberation switch on the EXTRAS page of the run's setup leaves dark layers out of a run altogether.
+It is a risk the player chooses, and the cursor never starts on it. A dark layer holds its board and nothing else a second layer holds: no Net Dealer and no Recovery Mr.Prog ([[Shops]], [[Healing]]), no [[Mystery_Data]], no [[Set_pieces|set piece]] and no duel with the [[Rival|rival]]. The Liberation switch on the EXTRAS page of the run's setup leaves dark layers out of a run altogether. Before this the dark layer stood behind one of the two ways in [[Lan's_HP]] by the run's seed, as often as not the pad that asked nothing.
 
 ## The board
 

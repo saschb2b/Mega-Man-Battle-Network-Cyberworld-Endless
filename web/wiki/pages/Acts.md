@@ -66,7 +66,7 @@ His Guardian Data heals MegaMan fully and gives five HPMemory, his Navi chip, hi
 
 ## Home after each
 
-Taking the Guardian Data brings MegaMan [[Home|home]] to [[Lan's_HP]]. Two portals there lead to the next act's areas. Beside each he reads the area's data and its guardian's signal, naming the Navi once he has battled him, and what he senses on its first layer: a strong virus signal, someone selling programs, a trader's call. The day goes on with the run in [[Central_Town]]: morning as it begins, afternoon after the first act, evening after the second, night before the Nest.
+Taking the Guardian Data brings MegaMan [[Home|home]] to [[Lan's_HP]]. The pink pad's ROUTE screen there lists the ways into the next act. For each he reads the area's data and its guardian's signal, naming the Navi once he has battled him, and what he senses on its first layer: a strong virus signal, someone selling programs, a trader's call. Inside the act, its first layer's exit pad asks once more: the second layer as it is, or a risked layer in its place ([[Layers#The_way_on]]). The day goes on with the run in [[Central_Town]]: morning as it begins, afternoon after the first act, evening after the second, night before the Nest.
 
 From the second act, with BN5's ROM, one of the two ways can lead to a layer gone dark, a [[Liberation_Missions|Liberation Mission]]; with BN4's ROM an act's arena can hold a [[Tournament|tournament]] in the guardian's place.
 

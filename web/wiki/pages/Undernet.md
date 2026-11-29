@@ -1,6 +1,6 @@
 ---
 title: Undernet
-summary: The Undernet is the endless net's fifth act and the detour at an exit pad that forks: mauve stone plateaus on red striped bridges, with doors of its own.
+summary: The Undernet is the endless net's fifth act and a risked layer an act's first exit pad may offer: mauve stone plateaus on red striped bridges, with doors of its own.
 categories: Areas, BN6_areas
 sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 hatnote: This page is about BN6's Undernet. For the other games' areas that can stand in for it, see [[Undernet_(BN5)]] and [[Undernet_(BN4)]].
@@ -18,13 +18,13 @@ infobox:
   Since: {{v|0.1.0}}
 ---
 
-The **Undernet** is the fifth [[Acts|act]] of the [[Endless_Net|endless net]] and, where a layer's exit pad forks, a detour before the next layer. Its [[Layers|layers]] are mauve stone plateaus in a red lip with spikes, joined by red striped bridges, in the tiles of BN6's Undernet 1 to 3.
+The **Undernet** is the fifth [[Acts|act]] of the [[Endless_Net|endless net]] and, at an act's first exit pad, a risked layer in its second layer's place. Its [[Layers|layers]] are mauve stone plateaus in a red lip with spikes, joined by red striped bridges, in the tiles of BN6's Undernet 1 to 3.
 
 ## In a run
 
 In the [[Endless_Net|endless net]] the Undernet is always act 5, after the four surface acts and before the [[Graveyard]]. Its battles are lighter than the Graveyard's, which is why it comes first.
 
-Before that a run meets it as a choice. Where a layer's exit pad forks, the ROUTE panel's second row is an Undernet side layer ([[Layers#The_way_on]]): tougher viruses, better [[Mystery_Data]], and an exit to the layer the pad led to. MegaMan says beforehand whether a strong virus signal waits in there. In the short net, once the [[Secret_Area]] has been cleared in any run, the fork before act 3 also offers a dark way: act 3 in the Undernet, with one of its own Navis, harder battles and richer data.
+Before that a run meets it as a choice. At an act's first exit pad the ROUTE screen's second row may be an Undernet side layer in the act's second layer's place ([[Layers#The_way_on]]): tougher viruses and better [[Mystery_Data]], no shop and no heal, and an exit to the guardian's layer. MegaMan says beforehand whether a strong virus signal waits in there. In the short net, once the [[Secret_Area]] has been cleared in any run, the fork before act 3 also offers a dark way: act 3 in the Undernet, with one of its own Navis, harder battles and richer data.
 
 ## Layers
 

@@ -31,7 +31,7 @@ In the [[Endless_Net|endless net]] it goes the same way after each of its acts, 
 
 | Place | What it holds in a run |
 | --- | --- |
-| [[Lan's_HP]] | The ways on, two ways back, the Mr.Prog who pays a request, the gate to the [[Net_Square]] |
+| [[Lan's_HP]] | The pink pad's ROUTE screen (the ways on, two ways back), the Mr.Prog who pays a request, the gate to the [[Net_Square]] |
 | Lan's room and house | His PC, the run's jack-in |
 | [[Central_Town]] | Its people, the plaza's Mr.Prog and his news, the man from the lab |
 | AsterLand | The [[Home_shop|home shop]]: the Order Service, MegaMan's colours, the SubChip seller, the Chip Trader, the Request BBS |
@@ -72,15 +72,15 @@ At each visit three people post a request for the act ahead: the NetBattler at A
 
 ## Going back
 
-![A way back asks first](shots/home-back.png)
+![GO BACK, the ROUTE screen's second page](shots/route-back.png)
 
-Two of Lan's HP's link squares, the one on the left and the one down front, lead back to the last two [[Areas|areas]] the run has won, the newer first. Each opens once a visit, so a short net has room for five trips: one after act 1, two after each of acts 2 and 3.
+The pink pad's ROUTE screen in Lan's HP has a second page, GO BACK (L or R), with a row for each of the last two [[Areas|areas]] the run has won, the newer first. Each opens once a visit, so a short net has room for five trips: one after act 1, two after each of acts 2 and 3.
 
 A trip is one layer of that area at the depth of its act's middle layer, in a new layout each time. It holds what such a layer holds: the area's battles, its [[Mystery_Data]], a Net Dealer whose pick answers the area's viruses, a Recovery Mr.Prog, and the traders and NaviCust vendor as they are rolled. It holds no guardian, no duel and no gate, and no HPMemory, ScrtData or RegUp: what makes MegaMan stronger stays where the run goes on. The exit pad leads home, and the run is saved in Lan's HP.
 
 The price is the Net's clock. The Endless Net keeps copying while MegaMan is away, so each trip moves the clock a notch, and every guardian met after it has a tenth more HP for each notch. A guardian of 400 HP stands at 520 after three trips; two trips cost about what one act adds to a guardian's HP. Random battles are not changed.
 
-The price is said before it is paid. Beside a way back MegaMan names the area and what the trip costs, then asks "Go back,Lan?" with the cursor on No. The trip's card, L in Lan's HP, the [[Second_screen|second screen]] and Dad's report in the PET's Comm all show how far the clock has run.
+The price is said before it is paid: it stands in gold at the row's right end, how much every guardian ahead grows, and MegaMan names the area and what the trip costs. The trip's card, L in Lan's HP, the [[Second_screen|second screen]] and Dad's report in the PET's Comm all show how far the clock has run.
 
 ## On the second screen
 

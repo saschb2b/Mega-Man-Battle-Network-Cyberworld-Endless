@@ -5,21 +5,31 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
-- **Where the run forks, you choose on one panel.** The run has branched
-  for a long time, and a player deep into the game had not seen it: the
-  Undernet's way was a second pad at a detour's end, an act's other
-  area a link square off the corridor in Lan's HP. Now the choice is on
-  the pad you take anyway. Step on an exit pad or on Lan's HP's pink pad
-  where more than one way leads on, and the ROUTE panel opens: a row for
-  each way with what it holds and a word for its kind (DETOUR, DARK,
-  GLITCH, SPECIAL), a small picture of the act's layers with the way
-  under the cursor drawn on them, and MegaMan's read of that way. A
-  takes it, B closes the panel. The cursor never starts on a risked
-  way, so a dark layer is no longer walked into by taking the pad that
-  asked nothing. The dark warp and the Glitch warp no longer stand on a
-  layer's floor, and Lan's HP's links are the ways back alone. Runs
-  saved by an older build continue with their layer made afresh
-  (issue #922). Thanks to Agergo100 for the idea.
+- **Where the run goes next, you choose on one screen.** The run has
+  branched for a long time, and a player deep into the game had not seen
+  it: the Undernet's way was a second pad at a detour's end, an act's
+  other area a link square off the corridor in Lan's HP, and a dark
+  layer could wait behind the pad that asked nothing. Now every choice
+  is on the pad you take anyway, on the new ROUTE screen: a row for each
+  way with what it holds and, in gold, what it costs; the route drawn at
+  its foot, the ways meeting again at the guardian; and MegaMan's read
+  of the way under the cursor, with his HP beside it. A takes the row, B
+  closes the screen (issue #922). Thanks to Agergo100 for the idea.
+  - **In Lan's HP** it lists the ways into the next act, each with its
+    guardian (NEW for one never met), and on a second page (L or R) the
+    ways back with their price. No link square is a portal any more.
+  - **Inside every act from the second**, the first layer's exit pad
+    asks: the act's second layer as it is, with its Net Dealer, heal and
+    NaviCust vendor, or a risked layer in its place. That is the
+    Undernet's layer, a dark layer where the act offers one, or the
+    run's Glitch layer. They no longer come on top of the act's three
+    layers: taking one gives up the shop and the heal before the
+    guardian, and the screen says so. The cursor never starts on the
+    risked row.
+  - The dark warp and the Glitch warp no longer stand on a layer's
+    floor; the exit pad itself glitches where a Glitch layer waits.
+  - Runs saved by an older build continue, their layer made afresh; a
+    run saved on a dark layer stays on it.
 
 - **MegaMan says what he senses, straight.** His reads at a fork opened
   with "Where this pad leads..." and "Out there...". Both are gone: "A

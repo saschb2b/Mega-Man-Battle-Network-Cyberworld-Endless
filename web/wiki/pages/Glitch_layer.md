@@ -8,7 +8,7 @@ image: clips/glitch-layer.gif
 caption: The floor of a Sky layer flips to other areas' looks and back
 infobox:
   Kind: A side layer
-  Comes: The exit pad of an act's first layer: acts 2 and 3 of the short net, 2 to 5 of the [[Endless_Net|endless net]]
+  Comes: The second row at the exit pad of an act's first layer: acts 2 and 3 of the short net, 2 to 5 of the [[Endless_Net|endless net]]
   How often: One run in three, never twice in a run
   Needs: Nothing; other games' ROMs add their areas to its looks
   Pays: Data from up to two acts deeper; a pick of the copy's Navi chips
@@ -18,7 +18,7 @@ The **Glitch layer** is a rare side [[Layers|layer]] behind an exit pad that gli
 
 ## Where it stands
 
-The run's seed decides whether a run holds a Glitch layer and on which act: the first layer of act 2 or 3 in the short net, of acts 2 to 5 in the endless net. It never shares an exit pad with the Undernet's detour, nor stands on a dark layer ([[Liberation_Missions]]) or on a guardian's. The Glitch switch on the EXTRAS page of the run's setup leaves it out.
+The run's seed decides whether a run holds a Glitch layer and on which act: the first layer of act 2 or 3 in the short net, of acts 2 to 5 in the endless net. In its act it takes the place of the act's other risked layer at that exit pad. It never stands on a dark layer ([[Liberation_Missions]]) or on a guardian's. The Glitch switch on the EXTRAS page of the run's setup leaves it out.
 
 The act of a run's Glitch layer holds no [[Tournament|tournament]]: two set pieces of several Navis in one act would be one idea twice.
 
@@ -26,11 +26,11 @@ The act of a run's Glitch layer holds no [[Tournament|tournament]]: two set piec
 
 ![The pad switches between three pads under BN6's mosaic](clips/glitch-warp.gif)
 
-The way in is the exit pad of the layer itself ([[Layers#The_way_on]]). Where a Glitch layer waits behind it the pad glitches: every three to seven seconds it tears sideways for a few frames and comes back as another of three of BN6's floor pads under BN6's sprite mosaic.
+The way in is the exit pad of the act's first layer ([[Layers#The_way_on]]). Where a Glitch layer waits behind it the pad glitches: every three to seven seconds it tears sideways for a few frames and comes back as another of three of BN6's floor pads under BN6's sprite mosaic.
 
-Stepping on it opens the ROUTE panel. The first row is the act's next layer. The second is the Glitch layer: "???" for a name, its letters breaking up now and then, a `GLITCH` pill. MegaMan senses it and names nothing ("W-Whoa... Lan,this one's wrong.", "It keeps changing! Like it can't decide..."), and says where its exit leads. The row takes him to a side layer of the same depth in the same area, whose exit leads on to the act's next layer. So the choice is the next layer at once, or the Glitch layer first.
+Stepping on it opens the ROUTE screen. The first row is the act's second layer as it is. The second is the Glitch layer in its place: "???" for a name, its letters breaking up now and then, a torn square before it, and its price in gold, no shop and no heal. MegaMan senses it and names nothing ("W-Whoa... Lan,this one's wrong.", "It keeps changing! Like it can't decide..."), and says where its exit leads. The row takes him to a Glitch layer of the same area, whose exit leads to the guardian's layer. So the choice is the act's second layer with its dealer and heal, or the Glitch layer.
 
-Before this the warp was a pad of its own on a short spur, and asked at A.
+Before this the warp was a pad of its own on a short spur, asked at A, and its layer came on top of the act's three.
 
 ## How it comes apart
 

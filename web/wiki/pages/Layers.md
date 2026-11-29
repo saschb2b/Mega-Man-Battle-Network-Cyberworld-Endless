@@ -48,7 +48,7 @@ BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, t
 | --- | --- |
 | A layer of the way | The first two of an act: an exit pad at the end |
 | A guardian's layer | The third of an act: a last stop with a heal and the Net Dealer, then the arena |
-| An Undernet side layer | A detour chosen at an exit pad that forks ([[#The_way_on]]): tougher viruses and better data, and its exit leads to the layer the pad led to |
+| An Undernet side layer | Chosen at an act's first exit pad in its second layer's place ([[#The_way_on]]): tougher viruses and better data, no shop or heal, and its exit leads to the guardian's layer |
 | A trip back | One layer of an area already won, from [[Lan's_HP]], which moves the Net's clock ([[Endless_Net#Going_back]]) |
 | A dark layer | A [[Liberation_Missions|Liberation Mission]]'s board |
 | A [[Glitch_layer|glitch layer]] | Labelled "Layer 8?" |
@@ -65,7 +65,14 @@ BN6 has no arrow, since its maps are few and learned. A run's layers are new eac
 
 While MegaMan is below three quarters of his HP and the layer's patch is unspent, the arrow is green and leads to the Recovery Mr.Prog first. Walking away from the heal turns it back to the exit for the rest of the layer, until L is pressed again.
 
-Some exit pads fork. Stepping on one opens the **ROUTE** panel: the next layer as its first row, and under it a side layer, the Undernet's (`DETOUR`) or a [[Glitch_layer|Glitch layer]] (`GLITCH`). Each row says what it holds, a small picture beside the rows shows the detour leaving the way and coming back to it, and MegaMan says what he senses of the row under the cursor. A takes the row; B closes the panel, and the pad asks again when MegaMan steps on it anew. A side layer's exit leads to the same next layer. The Undernet's detour waits on about one layer in eight from layer 4, never on a guardian's. Before this the side layers stood behind a second pad on the floor, a dark flame or a glitching warp.
+From the second [[Acts|act]], every act forks once inside it, at its first layer's exit pad. Stepping on the pad opens the **ROUTE** screen:
+
+![The ROUTE screen at an act's first exit pad: its second layer, or a dark layer in its place](shots/route-act.png)
+
+- **The first row** is the act's second layer as it is: its [[Shops|Net Dealer]], its heal and the NaviCust vendor.
+- **The second row** is a risked layer in its place: the [[Undernet]]'s (tougher viruses, richer data), a dark layer ([[Liberation_Missions]]) where the act offers one, or the run's [[Glitch_layer|Glitch layer]]. Its price stands in gold at the row's right end: no shop, no heal.
+
+Either way the next layer is the guardian's. The picture at the foot shows it: the two layers side by side, both traces meeting under the one guardian, his Navi chip's icon where MegaMan knows him and "?" where he does not. Beside it MegaMan says what he senses of the row under the cursor, with his HP on the box's edge. The cursor starts on the first row. A takes the row; B closes the screen, and the pad asks again when MegaMan steps on it anew. Before this the Undernet's and the Glitch layer were a layer more behind a second pad on the floor, and the dark layer stood behind one of the two ways in [[Lan's_HP]].
 
 SELECT opens the map of the layer so far: where MegaMan has been, the services he has reached or senses, the way to the exit, and the Mystery Data he knows of. L asks MegaMan where they are and what is ahead, and shows the layer's Mystery Data counters at the top right for a few seconds.
 
