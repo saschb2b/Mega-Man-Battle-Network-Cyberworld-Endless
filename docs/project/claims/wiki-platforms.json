@@ -1,6 +1,6 @@
 {
   "branch": "wiki-platforms",
-  "what": "The wiki's platforms section: the systems the game installs on (docs/project/wiki.md)",
+  "what": "The wiki's platforms section: the systems the game installs on",
   "takes": {},
   "units": [
     "wiki article Installation",

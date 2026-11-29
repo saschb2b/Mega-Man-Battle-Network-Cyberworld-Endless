@@ -1,6 +1,6 @@
 {
   "branch": "wiki-meta",
-  "what": "The wiki's meta section: what carries over and the PET's own: unlocks, profiles, the Library, starting folders, the title's marks, the Battle Lab, the Jukebox, the second screen (docs/project/wiki.md)",
+  "what": "The wiki's meta section: what carries over and the PET's own: unlocks, profiles, the Library, starting folders, the title's marks, the Battle Lab, the Jukebox, the second screen",
   "takes": {},
   "units": [
     "wiki article Unlocks",

@@ -1,6 +1,6 @@
 {
   "branch": "wiki-project",
-  "what": "The wiki's project section: the project: fidelity, the engine, BN5 and BN4 beside BN6, the FAQ article, bugs, community, building, credits (docs/project/wiki.md)",
+  "what": "The wiki's project section: the project: fidelity, the engine, BN5 and BN4 beside BN6, the FAQ article, bugs, community, building, credits",
   "takes": {},
   "units": [
     "wiki article Fidelity",

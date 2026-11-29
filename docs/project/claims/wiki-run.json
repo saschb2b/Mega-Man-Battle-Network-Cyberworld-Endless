@@ -1,6 +1,6 @@
 {
   "branch": "wiki-run",
-  "what": "The wiki's run section: how a run goes: acts, layers, battles, rewards, the economy, deletion (docs/project/wiki.md)",
+  "what": "The wiki's run section: how a run goes: acts, layers, battles, rewards, the economy, deletion",
   "takes": {},
   "units": [
     "wiki article Run",

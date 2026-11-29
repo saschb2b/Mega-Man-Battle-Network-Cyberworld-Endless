@@ -1,6 +1,6 @@
 {
   "branch": "wiki-setup",
-  "what": "The wiki's setup section: ROMs, controls, options, saves, updates, troubleshooting (docs/project/wiki.md)",
+  "what": "The wiki's setup section: ROMs, controls, options, saves, updates, troubleshooting",
   "takes": {},
   "units": [
     "wiki article ROMs",
