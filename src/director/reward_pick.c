@@ -81,6 +81,14 @@ static void count_held(void) {
 	director_folder_now(folder);
 	int np = director_pack_now(pack, copies, PICK_PACK_MOST), hp;
 	director_megaman_hp(&hp, &RP.max_hp);
+	/* (HPMemory's offer at BN6's soft cap is none: out of the pick, the other choices in its place, issue 934) */
+	if (emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT)
+		for (int k = 0; k < RP.o.n; ++k)
+			if (RP.o.c[k].what == PICK_HP) {
+				for (int j = k; j + 1 < RP.o.n; ++j) RP.o.c[j] = RP.o.c[j + 1];
+				--RP.o.n;
+				break;
+			}
 	for (int k = 0; k < RP.o.n; ++k) {
 		if (RP.o.c[k].what == PICK_CHIP) chip_held(k, folder, pack, copies, np);
 		else if (RP.o.c[k].what == PICK_PROGRAM) program_held(k);

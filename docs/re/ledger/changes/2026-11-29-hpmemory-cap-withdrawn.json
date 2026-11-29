@@ -1,0 +1,4 @@
+{
+  "date": "2026-11-29",
+  "what": "The HPMemory uncapping (2026-11-29-hpmemory-cap-lifted, issue 934) withdrawn on the owner's call the same day: BN6's own cap of 1000 on MaxBaseHP for HPMemory is kept, read at 0x0803CF44 (BN6_HP_MEMORY_CAP) and no longer written; src/emu/hpmemory_cap.c and its installer call removed. At the cap the Net Dealer's HPMemory row is out of stock (src/director/director_shop.c, its entry's spare byte +5 holding the stock hidden, BN6's list leaving out an entry with no stock) and the reward pick drops its HPMemory choice (src/director/reward_pick.c). Scenario hp-memory-cap: a gift at the cap counts nothing; the dealer's list has one row fewer at the cap (7 rows against 8 below it) and zenny is not taken; below the cap a bought HPMemory counts 20. Not done: a guardian's five HPMemory at the cap (given by the layer's script, built before the run's state loads)."
+}
