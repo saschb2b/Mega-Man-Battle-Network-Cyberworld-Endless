@@ -43,12 +43,28 @@ settings read in German there.
 | Mods (private) | `#mod-chat`, `#mod-log` (AutoMod's, the raid protection's and Discord's community messages) |
 
 Roles: Developer (the owner), Moderator (messages, threads, timeouts,
-kicks, bans, the audit log), Contributor, and two a member picks in
-Onboarding, Release pings and NetBattle pings (the one anyone may
-mention, to find an opponent). Onboarding asks what a player is there for
+kicks, bans, the audit log), Contributor, Supporter, and two a member
+picks in Onboarding, Release pings and NetBattle pings (the one anyone
+may mention, to find an opponent). Onboarding asks what a player is there for
 (runs, online, development, voice) and which pings they want; the Server
 Guide's tasks are saying hi, showing a run, getting the game, finding a
 NetBattle and reading the rules.
+
+## Support there
+
+The server asks for nothing aloud (the owner, 29 November 2026): the way
+to help is there to be found, and said only where there is news.
+
+- `#links` ends with one line, "free, and it stays free. want to help
+  with the server? -> buy me a coffee", the page being
+  <https://buymeacoffee.com/saschb2b>.
+- The Supporter role is the thanks for it: gold, a group of its own in
+  the member list, no permission and no channel beyond anyone's. The
+  owner gives it by hand to a member of the page's Supporter level who
+  says who they are; it is never a paid part of the community.
+- A release's post carries the notes' closing line of support, as the
+  [itch.io](itch.md) devlog does. No bot repeats the link, and nothing
+  about money pings anyone.
 
 ## Moderation
 
