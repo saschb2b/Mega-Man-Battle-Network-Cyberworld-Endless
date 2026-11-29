@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: game/progression/structure.md (max HP: a soft cap at 1000, the uncapping of 29 November withdrawn, the Net Dealer's row and the reward pick's HPMemory choice hidden at the cap; Destiny 2's soft cap researched; a guardian's five left as BN6 gives them), rom/game-state.md (its row for HPMemory's count: read, not patched; the shop and pick reads), code/director.md (its row: director_shop.c), code/emu.md (hpmemory_cap.c removed from its row).
 * **Update**: project/wiki.md (A guardian's page: the 42 pages of the guardians and super bosses, their names, infobox, sections and where their numbers come from).
 * **Update**: project/wiki.md (the manual of style says how a picture an article lacks is made: a named entry in `build.py`'s `WIKI_SHOTS`; sixteen made and placed, with five that were there unused, and SAVES' pictures made again on a route that reaches its FILE page, in 18 articles and their Japanese ones).
 * **Update**: project/wiki.md (the switch-over done: Wiki in every page's bar, planned.txt empty and the articles in the sitemap, the FAQPage data on the wiki's Frequently asked questions, the FAQ's old addresses kept as forwarding pages with their map of 25 anchors; a section link under no words reads as the section's heading), code/site-and-media.md (the FAQ's part of the site's row becomes the wiki's and the forwarding pages'), project/discord.md (the invite's place in the wiki's Community article), project/index.md (the wiki's line).

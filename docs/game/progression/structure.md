@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-haiku-5-5, at: 2026-11-29T14:00:00Z }
+generated: { by: claude-code/claude-haiku-5-5, at: 2026-11-29T16:00:00Z }
 ---
 
 # The structure

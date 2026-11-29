@@ -1,3 +1,0 @@
-by: claude-code/claude-haiku-5-5
-at: 2026-11-29T16:00:00Z
-* **Update**: game/progression/structure.md (max HP: a soft cap at 1000, the uncapping of 29 November withdrawn, the Net Dealer's row and the reward pick's HPMemory choice hidden at the cap; Destiny 2's soft cap researched; a guardian's five left as BN6 gives them), rom/game-state.md (its row for HPMemory's count: read, not patched; the shop and pick reads), code/director.md (its row: director_shop.c), code/emu.md (hpmemory_cap.c removed from its row).
