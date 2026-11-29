@@ -48,6 +48,7 @@ LINES = [
     ('audio', 'output', 'Speakers', 'press RIGHT', 'Headphones'),
     ('audio', 'sound', 'GBA', 'press LEFT', 'mGBA'),            # (Left from the first: round to the last)
     ('game', 'fast', '3x', 'press RIGHT', '4x'),
+    ('game', 'run', 'Hold B', 'press RIGHT', 'Always'),
 ]
 
 MANY = {

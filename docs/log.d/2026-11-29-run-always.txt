@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-29T21:09:39Z
+* **Update**: GUIDE.md (Options' Run line: Hold B or Always, B held walking on Always, issue #916), game/fidelity.md (Run on Always changes the button, not the walk), code/core.md (`run_button.c`, `settings.ini` read in `start_settings.c`), code/director.md (`field_run.c`).
