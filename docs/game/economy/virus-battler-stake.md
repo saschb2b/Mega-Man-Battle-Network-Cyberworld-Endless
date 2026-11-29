@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler's stake"
 description: "The Virus Battler as a wager: a run stakes zenny on a series of BN6's own rounds, the pot doubling on a first win and lost whole, its stake by act, one series a visit, outside the acts' bands."
 tags: [game, economy]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T17:18:46Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # The Virus Battler's stake (25 October 2026)
