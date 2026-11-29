@@ -3,6 +3,41 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Fixed: HPMemory counts past 1000 HP.** BN6 stops MegaMan's max HP at
+  1000, so in a long run a dealer still took zenny for an HPMemory and a
+  guardian still gave them, and none counted. Max HP now goes on to 9999,
+  20 an HPMemory as before (issue #934). Thanks to BlockMan for the
+  report.
+
+- **Fixed: a guardian could wait on an ordinary walkway.** A guardian's
+  layer could be made without its arena, so he stood on a walkway and was
+  fought from there, as NumberMan did on layer 18 of one of BN5's areas.
+  Every guardian's layer holds its arena now (issue #932). Thanks to
+  Agergo100 for the report.
+
+- **Fixed: AsterLand's colour counter let Lan walk away, and garbled its
+  price.** With the clerk's question for a palette left open for a
+  minute, Lan could walk off with the box still on screen; and the
+  question's second line read as stray letters where "6000 Zenny. OK?"
+  belongs. He stays at the counter, and the price reads whole (issues
+  #928 and #927). Thanks to Agergo100 for the report.
+
+- **Fixed: BN6's own DarkChips had no description.** The cards of
+  DrkSword, DarkThnd, DrkRecov, DarkInvs and DarkPlus showed an empty
+  text in Folder Edit, as BN6's ROM keeps none for them. They show
+  BN5's own text where BN5's ROM is there, and a short one of ours
+  otherwise (issue #912). Thanks to Agergo100 for the report.
+
+- **Fixed: the layer's name showed cut under the PET's menu.** With the
+  start menu open on a layer, "Layer 1" stood half hidden under the
+  menu's strip. It is not drawn while the menu is open (issue #887).
+
+- **Fixed: the DeepNet's portal flickered once a loop.** The purple
+  vortex in the Net Square's plaza drew one flat frame in every turn of
+  its animation (issue #807).
+
 ## 0.24.1 (2026-11-25)
 
 - **Fixed: the New 3DS and the PS Vita ran slower since 0.24.0.** The new
