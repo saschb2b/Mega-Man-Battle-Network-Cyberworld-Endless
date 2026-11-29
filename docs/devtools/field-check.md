@@ -29,7 +29,7 @@ field (`--shapes`), a headless game of the host build (`tools/cw.py`'s
 shot, a process each, `--jobs` at once) sets three of it out with the
 `foes` step ([A battle on demand](battle-on-demand.md)), two on the right
 and one on the left where Surrounded; the autopilot fights and MegaMan
-cannot fall (`--dev god`) for `--fight` frames (2400), long enough for
+cannot fall (`--dev god,hp=9999`: a V3's blow takes 100 HP in one) for `--fight` frames (2400), long enough for
 them to move, cross and use what they hold; then the `wipe` step sets
 every foe's HP to 0. The battle must end and the map come back within
 2400 frames. A game that stood still, crashed or kept its battle FAILs,

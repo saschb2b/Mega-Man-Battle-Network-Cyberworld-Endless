@@ -7,7 +7,7 @@ two, or Surrounded, the enemy's columns 1-2 and 5-6 with him between. BN6's own 
 the ones moved from BN5 and BN4 met them only in their own games: Shrubby walked off the field's edge on a Surrounded
 field and the game stood still (issue #987). So every family the engine holds, BN6's 29, BN5's moved and BN4's, at
 each version asked, is fought on each field asked: three of it set out by the foes step, the autopilot fighting and
-MegaMan unable to fall (--dev god), FIGHT frames for them to move, cross and use what they hold, then the wipe step
+MegaMan unable to fall (--dev god, hp=9999: a V3's blow passes 100 HP in one), FIGHT frames for them to move, cross and use what they hold, then the wipe step
 (every foe's HP 0). The battle must then end and the map come back: a game that stood still, crashed or kept its
 battle FAILs, with the frame BN6's own count stopped at.
 
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cw  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-START = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 1 --net-biome 0 --dev god,quiet'
+START = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 1 --net-biome 0 --dev god,quiet,hp=9999'
 XV_FIRST_ID = 0x200   # (src/emu/xvirus.h: the moved families' first enemy id)
 BN6_FAMILIES = 29     # (BN6's virus AI indexes 1-29, version v of family f at enemy id 1 + 6 (f - 1) + v)
 
@@ -72,7 +72,10 @@ def battle(name, first, version, shape, fight):
     state = p.stdout
     if p.returncode or not state.startswith('frame '):
         return 'FAIL', f'{name} v{version} {shape}: the game stopped ({(p.stdout + p.stderr).strip()[-300:]})'
-    if word(state, 'battles') in ('', '0'):
+    # (a battle the autopilot won before the wipe is counted among the deleted, not always among the battles)
+    if '· screen battle ·' not in state.split('\n')[0] and '· screen map ·' not in state.split('\n')[0]:
+        return 'FAIL', f'{name} v{version} {shape}: MegaMan fell or the run ended ({state.splitlines()[0]})'
+    if all(word(state, k) in ('', '0') for k in ('battles', 'viruses', 'navis')):
         return 'SKIP', f'{name} v{version} {shape}: no battle began (foes {spec})'
     end, gameframe = state.split()[1], word(state, 'gameframe')
     if '· screen map ·' in state.split('\n')[0]:
