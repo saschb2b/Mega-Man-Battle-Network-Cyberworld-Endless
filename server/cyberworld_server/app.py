@@ -183,7 +183,8 @@ class Server:
         try:
             try:
                 async with asyncio.timeout(self.handshake_timeout):
-                    if not await websocket.upgrade(reader, writer, self.origins, self.health(), stats=self.daily.public):
+                    if not await websocket.upgrade(reader, writer, self.origins, self.health(), stats=self.daily.public,
+                                                   week=self.weeks.public):
                         return
                     upgraded = True
                     opcode, data = await websocket.receive(reader)
