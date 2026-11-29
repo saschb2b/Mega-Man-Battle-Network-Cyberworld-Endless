@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-29
+* **Update**: devtools/headless-shot.md (a shot's --input past 512 steps is refused with its count, not run cut short), project/itch.md (each release file checked against SHA256SUMS.txt before a push; a stalled download cut and fetched again).
 * **Update**: project/discord.md (From Discord to GitHub: a bug report is answered with its issue's link alone, the owner's call of 29 November).
 
 ## 2026-11-26
