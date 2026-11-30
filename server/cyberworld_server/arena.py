@@ -70,27 +70,51 @@ def delay_for(latency_a, latency_b):
     return max(LEAST, min(MOST, LOCKSTEP + math.ceil(trip / FRAME_MS)))
 
 
-def path_delay(asked, trips):
-    """The delay for a NetBattle of two from the path its keys take (issue
-    #180): a key goes up half its sender's round trip and down half its
-    receiver's, and the games' time sync (v11) holds both games' lags at
-    that trip, so each game's need is what it asked (its own round trip,
-    its jitter, less its window) less half its own round trip and plus half
-    the other's, the round trips the server knows from their PINGs. The
-    longer need decides. Where either game asked 0 (its window covering
-    more than its trip: how much more is not said) or a round trip is
-    unknown, or the battle has more than two seats, the longer latency
-    asked decides as before (delay_for). `asked` and `trips` by player."""
-    players = list(asked)
-    if len(players) != 2 or not all(asked.values()) or not all(trips.get(p) for p in players):
-        return delay_for(max(asked.values()), 0)
+def asked_ms(latency, window):
+    """What a game's keys may come late by, unseen (v31): its round trip
+    with its jitter less what its rollback window covers but a frame, the
+    tick a key waits to be taken (a game with no window a frame more for
+    it); below 0 where the window covers more than the trip. v8 to v30's
+    games said this themselves, clamped at 0, so a window that covered
+    more was never known."""
+    return latency - (window - 1) * FRAME_MS
+
+
+def own_delays(latency, window, trips):
+    """The delays of a NetBattle (issues #128, #167, #180): the battle's,
+    and each player's own, the frames from his keys' sampling to their
+    frame. A key goes up half its sender's round trip and down half its
+    receiver's, and the games' time sync (v11) holds both lags at that
+    trip, so the receiver's need is what he asks (asked_ms) less half his
+    own round trip plus half the sender's, the round trips the server
+    knows from their PINGs (each game's alone where one is unknown). The
+    sender's own delay covers the receiver's need: the lockstep's frame and
+    the need in frames, 0 at least where the sender rolls back (his next
+    key then guessed through his window: the issue's "each player's own
+    delay, down to 0") and 1 where he does not. Before v31 both played
+    the larger of the two needs, 1 at least; now each plays his own, and
+    the battle's delay, below which every stream's frames are released
+    keys (the stands and a resend count from there), is the larger, 1 at
+    least. A battle of more than two seats plays the longest need on every
+    stream. `latency`, `window` and `trips` by player; returns (delay,
+    {player: own delay})."""
+    players = list(latency)
+    need = {p: asked_ms(latency[p], window.get(p, 1)) for p in players}
+    if len(players) != 2:
+        delay = delay_for(max(0, max(need.values())), 0)
+        return delay, {p: delay for p in players}
     a, b = players
-    need = max(asked[a] + (trips[b] - trips[a]) / 2, asked[b] + (trips[a] - trips[b]) / 2)
-    return delay_for(max(0, need), 0)
+    if trips.get(a) and trips.get(b):
+        need = {a: need[a] + (trips[b] - trips[a]) / 2, b: need[b] + (trips[a] - trips[b]) / 2}
+    own = {}
+    for receiver, sender in ((a, b), (b, a)):
+        least = 0 if window.get(sender, 1) >= 1 else 1
+        own[sender] = max(least, min(MOST, LOCKSTEP + math.ceil(need[receiver] / FRAME_MS)))
+    return max(LEAST, *own.values()), own
 
 
 class Match:
-    def __init__(self, match_id, a, b, latency, team=0, teamed=False, challenger=None, form=0, partners=None):
+    def __init__(self, match_id, a, b, latency, team=0, teamed=False, challenger=None, form=0, partners=None, window=1):
         # (a the cable's first side, b the second: the challenger first, but
         # for a rematch, which keeps the last battle's sides, v13)
         self.id, self.a, self.b = match_id, a, b
@@ -100,6 +124,9 @@ class Match:
         self.challenger = challenger or a
         self.latency = {p: 0 for p in self.seats}
         self.latency[self.challenger] = latency
+        # (each seat's rollback window, its ARENA's: v31)
+        self.window = {p: 1 for p in self.seats}
+        self.window[self.challenger] = window
         self.started = False
         self.finished = False   # over, from the cable's first (not a leave)
         self.team = team        # a team match's bout: its id (teams.py), both fighters' accepts before START
@@ -134,15 +161,17 @@ class Arena:
         # (v21: an ENDED that found its player's link down, said again on his resume)
         self.missed = {}
 
-    def send(self, player_id, match, stage, side=0, delay=0):
+    def send(self, player_id, match, stage, side=0, delay=0, own=None):
         player = self.server.players.get(player_id)
         if not player:
             return
         other = self.server.players.get(match.other(player_id))
         identity = other.identity if other else bytes(16)
         seats = match.seats if match.four and stage == START else (0, 0, 0, 0)
+        # (START's own delays, v31: the recipient's keys' and the other GBA's player's)
+        mine, theirs = (own.get(player_id), own.get(match.other(player_id))) if own else (None, None)
         framed = websocket.frame(protocol.arena_state(stage, match.id, match.other(player_id), identity, side, delay,
-                                                      match.form, seats))
+                                                      match.form, seats, mine, theirs))
         if player.writer.is_closing():
             # (his link down, his place held: the battle's end kept for his resume, v21)
             if stage == ENDED and self.server.holds.held(player):
@@ -187,12 +216,13 @@ class Arena:
         match.started = True
         if not match.team and not match.teamed:
             self.sides[frozenset((match.a, match.b))] = match.a
-        # (a battle of two's from its keys' path; a 2v2's the longest of its four latencies: every stream rides it)
+        # (a battle of two's from its keys' path, each player's own; a 2v2's the longest of its four needs: every stream rides it)
         trips = {p: self.server.players[p].round_trip for p in match.seats if p in self.server.players}
-        delay = path_delay(match.latency, trips)
+        delay, own = own_delays(match.latency, match.window, trips)
         for seat, player_id in enumerate(match.seats):
-            self.send(player_id, match, START, seat, delay)
-        self.server.event("arena", match=match.id, a=match.a, b=match.b, delay=delay, team=match.team, seats=len(match.seats))
+            self.send(player_id, match, START, seat, delay, own)
+        self.server.event("arena", match=match.id, a=match.a, b=match.b, delay=delay, own_a=own.get(match.a),
+                          own_b=own.get(match.b), team=match.team, seats=len(match.seats))
         self.server.daily.count("battles_started")
         self.server.stands.begin(match, delay)
         if match.team:
@@ -209,7 +239,7 @@ class Arena:
         return match
 
     async def handle(self, player, data):
-        action, ref, latency, form = protocol.read_arena(data)
+        action, ref, latency, form, window = protocol.read_arena(data)
         # (a party battle of the shared dive's, v19: party.py; a diver's Arena is none other)
         if action in (LEAVE, OVER) and self.server.parties.action(player, action, ref):
             return
@@ -223,7 +253,7 @@ class Arena:
         if action in (CHALLENGE, ACCEPT) and await self.server.without_pass(player):
             return
         if action == CHALLENGE:
-            await self.challenge(player, ref, latency, form)
+            await self.challenge(player, ref, latency, form, window)
             return
         match = self.matches.get(ref)
         if not match or player.id not in match.seats:
@@ -240,6 +270,7 @@ class Arena:
         if action == ACCEPT and match.team and not match.started:
             # (a bout: each fighter ready, the other's START waits for both)
             match.latency[player.id] = latency
+            match.window[player.id] = window
             match.ready.add(player.id)
             if len(match.ready) == len(match.seats):
                 self.start(match)
@@ -252,6 +283,7 @@ class Arena:
             self.server.teams.begin(match.a, match.b, match.form)
         elif action == ACCEPT and player.id != match.challenger and not match.started:
             match.latency[player.id] = latency
+            match.window[player.id] = window
             self.start(match)
         else:
             # (OVER is the cable's first's alone, seat 0, whose report decides the battle: the client sends it from there, and
@@ -264,7 +296,7 @@ class Arena:
                 match.finished = True
             self.end(match)
 
-    async def challenge(self, player, target_id, latency, form=0):
+    async def challenge(self, player, target_id, latency, form=0, window=1):
         target = self.server.players.get(target_id)
         if not target or target.id == player.id or target.channel != player.channel:
             await self.server.notice(player, 17, "That Navi is no longer here")
@@ -289,7 +321,7 @@ class Arena:
         if not teamed and self.sides.get(frozenset((a, b))) == b:
             a, b = b, a
         # (the format is a team challenge's alone: a lone challenge is the NetBattle as ever)
-        match = Match(self.next, a, b, latency, teamed=teamed, challenger=player.id, form=form if teamed else 0)
+        match = Match(self.next, a, b, latency, teamed=teamed, challenger=player.id, form=form if teamed else 0, window=window)
         self.next = self.next % 0xffffffff + 1
         self.matches[match.id] = match
         self.of[player.id] = self.of[target.id] = match.id

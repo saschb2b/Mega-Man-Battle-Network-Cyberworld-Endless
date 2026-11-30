@@ -159,6 +159,8 @@ static void bout(ArenaKept *kept) {
 	ArenaLink *link = arena_link_local(&S.local, delay, lag, peer_keys, NULL);
 	/* (--dev arena2v2: both partners on the local link too, a stream each) */
 	if (dev.arena_2v2 > 0) arena_link_local_partners(&S.local, partner_keys, NULL);
+	/* (arenaown=N: my keys at N frames, the peer's at the battle's delay: v31) */
+	if (dev.arena_own >= 0) arena_link_local_own(&S.local, (unsigned)dev.arena_own, link->delay);
 	/* (arenapeer=2: the second player the checkpoint's MegaMan too) */
 	const OnlineLoadout *loadout[2] = { S.carried.max_hp ? &S.carried : NULL, S.carried.max_hp && peer_plays(1) ? &S.carried : NULL };
 	uint32_t seed = dev.arena_seed ? (uint32_t)dev.arena_seed + S.bouts : 0;

@@ -101,7 +101,7 @@ static void send_over(bool won) {
 	uint8_t m[ONLINE_ARENA_STATUS_BYTES > ONLINE_ARENA_BYTES ? ONLINE_ARENA_STATUS_BYTES : ONLINE_ARENA_BYTES];
 	ArenaReport r = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, (uint8_t)(won ? 1 : 2) };
 	if (!online_transport_send(m, stands_wire_status(m, PP.battle, &r))) fprintf(stderr, "party: the report not sent\n");
-	if (!online_transport_send(m, arena_wire_action(m, ARENA_ACT_OVER, PP.battle, 0, 0))) fprintf(stderr, "party: the end not sent\n");
+	if (!online_transport_send(m, arena_wire_action(m, ARENA_ACT_OVER, PP.battle, 0, 0, 0))) fprintf(stderr, "party: the end not sent\n");
 }
 
 static void stop(void) {
@@ -281,7 +281,7 @@ static void failed(const char *why) {
 	/* (the server's party battle let go of, this seat gone: the others told, a later battle or queue not refused as busy) */
 	if (PP.net) {
 		uint8_t m[ONLINE_ARENA_BYTES];
-		if (!online_transport_send(m, arena_wire_action(m, ARENA_ACT_LEAVE, PP.battle, 0, 0))) fprintf(stderr, "party: the leave not sent\n");
+		if (!online_transport_send(m, arena_wire_action(m, ARENA_ACT_LEAVE, PP.battle, 0, 0, 0))) fprintf(stderr, "party: the leave not sent\n");
 	}
 	if (PP.crew) {
 		/* (a crew's battle: its owner's game fights it alone, as the field would have; a joiner back on his map) */
@@ -595,7 +595,7 @@ static bool held_through(void) {
 	else if (!PP.alone) arena_link_net_resumed(&PP.link);
 	if (PP.alone && !PP.leave_said) {
 		uint8_t m[ONLINE_ARENA_BYTES];
-		PP.leave_said = online_transport_send(m, arena_wire_action(m, ARENA_ACT_LEAVE, PP.battle, 0, 0));
+		PP.leave_said = online_transport_send(m, arena_wire_action(m, ARENA_ACT_LEAVE, PP.battle, 0, 0, 0));
 	}
 	return false;
 }

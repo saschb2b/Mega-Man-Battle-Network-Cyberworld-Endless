@@ -98,7 +98,10 @@ void square_arena_describe(FILE *f) {
 	if (SA.stopped) fprintf(f, "arenastop %s\n", (unsigned)SA.stop < sizeof stops / sizeof *stops ? stops[SA.stop] : "other");
 	square_team_describe(f);
 	/* (the battle's link through a drop, v21: down now, my keys sent again, the others' asked for) */
-	if (SA.link.match) fprintf(f, "arenalink %s resent %u asks %u\n", SA.link_down ? "down" : "up", (unsigned)SA.link.resent, (unsigned)SA.link.asks);
+	/* (v31: then my keys' own delay and the other's, START's) */
+	if (SA.link.match)
+		fprintf(f, "arenalink %s resent %u asks %u own %u %u\n", SA.link_down ? "down" : "up", (unsigned)SA.link.resent,
+			(unsigned)SA.link.asks, SA.link.link.own, SA.link.link.peer_own);
 	const SquareBout *b = square_arena_last();
 	fprintf(f, "bouts %u\nbout %s", b->bouts, b->result < 5 ? results[b->result] : "other");
 	if (b->result && b->name) fprintf(f, " against %s won %u lost %u", b->name, b->won, b->lost);

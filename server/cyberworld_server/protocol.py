@@ -20,8 +20,8 @@ PROFILE = struct.Struct("!HHBBBHHHBHI49s")
 WELCOME = struct.Struct("!BIIHBH16sHIH")
 TRADE = struct.Struct("!BBIHBHB")
 TRADE_STATE = struct.Struct("!BBII16sHBHB")
-ARENA = struct.Struct("!BBIHB")                  # (v15: the format, a team challenge's)
-ARENA_STATE = struct.Struct("!BBII16sBBB4I")     # (v15: the format, and a 2v2's four seats' sessions)
+ARENA = struct.Struct("!BBIHBB")                 # (v15: the format, a team challenge's; v31: the rollback window)
+ARENA_STATE = struct.Struct("!BBII16sBBB4IBB")   # (v15: the format, and a 2v2's four seats' sessions; v31: the own delays)
 ARENA_INPUT = struct.Struct("!BIIB")
 ARENA_HASH = struct.Struct("!BIIQ")
 ARENA_LOADOUT = struct.Struct("!BIH")
@@ -362,16 +362,20 @@ def board(entries):
 def read_arena(data):
     if len(data) != ARENA.size or data[0] != SPEC["arena"]:
         raise ProtocolError("Malformed ARENA")
-    _, action, ref, latency, form = ARENA.unpack(data)
-    if not 1 <= action <= SPEC["arena_seen"] or not ref or latency > 5000 or form > SPEC["team_side_by_side"]:
+    _, action, ref, latency, form, window = ARENA.unpack(data)
+    if (not 1 <= action <= SPEC["arena_seen"] or not ref or latency > 5000 or form > SPEC["team_side_by_side"]
+            or window > SPEC["arena_window_most"]):
         raise ProtocolError("Invalid arena action")
-    return action, ref, latency, form
+    return action, ref, latency, form, window
 
 
-def arena_state(stage, match_id, other, identity, side=0, delay=0, form=0, seats=(0, 0, 0, 0)):
+def arena_state(stage, match_id, other, identity, side=0, delay=0, form=0, seats=(0, 0, 0, 0), own=None, other_own=None):
     """ARENA_STATE: `side` START's (a 2v2's: the recipient's seat, 0..3), `form` a team challenge's format (v15),
-    `seats` a 2v2 START's four sessions in seat order"""
-    return ARENA_STATE.pack(SPEC["arena_state"], stage, match_id, other, identity, side, delay, form, *seats)
+    `seats` a 2v2 START's four sessions in seat order; `own` and `other_own` START's own delays, the recipient's keys'
+    and the other GBA's player's (v31, issue #180: each at most `delay`, which they are where not given)"""
+    own = delay if own is None else min(own, delay)
+    other_own = delay if other_own is None else min(other_own, delay)
+    return ARENA_STATE.pack(SPEC["arena_state"], stage, match_id, other, identity, side, delay, form, *seats, own, other_own)
 
 
 def arena_seat(seat, data):

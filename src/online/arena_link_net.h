@@ -99,6 +99,9 @@ typedef struct {
 
 /* The link for battle `match`, my side and the delay START gave */
 ArenaLink *arena_link_net(ArenaNetLink *l, uint32_t match, unsigned side, unsigned delay, ArenaSend out, void *context);
+/* ... my keys' own delay and the peer's (protocol v31, START's: each at
+ * most the delay; a battle of two's), before any message */
+void arena_link_net_own(ArenaNetLink *l, unsigned own, unsigned peer_own);
 /* ... a 2v2's (protocol v15), before any message: four seats, mine `seat`
  * (link.side its GBA's, seat & 1) */
 void arena_link_net_seats(ArenaNetLink *l, unsigned seat);

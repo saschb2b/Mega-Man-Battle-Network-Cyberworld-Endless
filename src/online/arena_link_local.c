@@ -55,13 +55,15 @@ static void local_queue(ArenaLocalLink *l, unsigned player, uint32_t frame, uint
 }
 
 /* tick `now` begun: the peer (and the partners, where they play) sample
- * their keys for frame now + delay, and they set out */
+ * their keys for frame now + their delay, and they set out (the peer's
+ * own, v31: a frame below the delay is a released one, never sent) */
 static void local_tick(ArenaLink *link) {
 	ArenaLocalLink *l = of(link);
 	if (l->started) ++l->now;
 	l->started = true;
-	uint32_t frame = l->now + l->link.delay;
-	local_queue(l, 1, frame, l->peer ? l->peer(l->peer_context, frame) : 0);
+	uint32_t frame = l->now + l->link.peer_own;
+	if (frame >= l->link.delay) local_queue(l, 1, frame, l->peer ? l->peer(l->peer_context, frame) : 0);
+	frame = l->now + l->link.delay;
 	for (unsigned p = 2; l->partners && p < ARENA_PLAYERS; ++p) local_queue(l, p, frame, l->partners(l->partners_context, p, frame));
 }
 
@@ -77,6 +79,7 @@ ArenaLink *arena_link_local(ArenaLocalLink *l, unsigned delay, unsigned latency,
 	if (delay > ARENA_DELAY_MAX) delay = ARENA_DELAY_MAX;
 	l->link = (ArenaLink){ local_send, local_poll, local_send_hash, local_poll_hash, local_tick, local_broken, local_close, 0, delay };
 	l->link.poll_player = local_poll_player;
+	l->link.own = l->link.peer_own = delay;
 	l->latency = latency;
 	l->peer = peer;
 	l->peer_context = context;
@@ -87,4 +90,9 @@ ArenaLink *arena_link_local(ArenaLocalLink *l, unsigned delay, unsigned latency,
 void arena_link_local_partners(ArenaLocalLink *l, ArenaPartnerKeys partners, void *context) {
 	l->partners = partners;
 	l->partners_context = context;
+}
+
+void arena_link_local_own(ArenaLocalLink *l, unsigned own, unsigned peer_own) {
+	l->link.own = own < l->link.delay ? own : l->link.delay;
+	l->link.peer_own = peer_own < l->link.delay ? peer_own : l->link.delay;
 }

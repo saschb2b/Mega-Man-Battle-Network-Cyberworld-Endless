@@ -19,7 +19,15 @@
  * samples nothing and runs the frame that waited, so a wait shows one
  * frame twice and never skips one; and the game that leads holds a tick
  * now and then, spread out, until it no longer does (arena_sync.h): a
- * stall is then a game truly fallen behind. */
+ * stall is then a game truly fallen behind.
+ *
+ * Each player's own delay (protocol v31, issue #180): my keys go to frame
+ * t + own (the link's, at most D), the other's come from t + his; a frame
+ * below D stays released on every stream. At own 0 my frame t runs at the
+ * tick I sampled its keys, and my key for the frame after it, which its
+ * second core takes (arena_input.h), is guessed as mine held, put right
+ * at the next tick like any guess: a frame of my presses sooner, the other
+ * game's window covering it. */
 #include "arena.h"
 
 #include <inttypes.h>
@@ -100,6 +108,7 @@ struct Arena {
 	int show;                  /* arena_show: the GBA whose picture is drawn and shown, -1 mine */
 	int window_asked;          /* arena_window: the rollback window set, -1 this system's own */
 	unsigned window;           /* frames that may run on a guess: 0 the delay alone */
+	unsigned own;              /* my keys' delay (the link's own, v31): 1 at least without a window, which guesses my next */
 	ArenaPairSnap *snap[ARENA_WINDOW_MOST];   /* the pair before each frame that ran on a guess, by frame % window */
 	Ran ran[LOG];              /* by frame % LOG */
 	uint32_t done;             /* the frames taken up: their keys all known, their hashes sent, the end looked for */
@@ -250,6 +259,10 @@ ArenaStage arena_connect(Arena *a, unsigned frames) {
 	arena_sync_init(&a->sync);
 	if (a->roll_window > 0 && !(a->roll = arena_roll_new(a->pair, (unsigned)a->roll_window))) return fail(a, "no room for the rollback's snapshots");
 	bool room = open_window(a);
+	a->own = a->link->own < a->input.delay ? a->link->own : a->input.delay;
+	if (!a->own && !a->window) a->own = 1;
+	if (a->own != a->input.delay || a->link->peer_own != a->input.delay)
+		printf("arena: my keys' own delay %u frames, the other's %u (the battle's %u)\n", a->own, a->link->peer_own, a->input.delay);
 	arena_boot_free(a->boot);
 	a->boot = NULL;
 	if (!room) return fail(a, "no room for the rollback's snapshots");
@@ -272,8 +285,8 @@ static bool take_peer(Arena *a) {
 	unsigned peer = l->side ^ 1, mine = arena_link_seat(l);
 	uint16_t keys;
 	while (l->poll(l, a->input.known[peer], &keys)) {
-		/* (its lag: my tick now, less the tick the other game sampled it on) */
-		arena_sync_arrived(&a->sync, (int32_t)(a->tick - 1 - (a->input.known[peer] - a->input.delay)));
+		/* (its lag: my tick now, less the tick the other game sampled it on, by his own delay) */
+		arena_sync_arrived(&a->sync, (int32_t)(a->tick - 1) - ((int32_t)a->input.known[peer] - (int32_t)l->peer_own));
 		if (arena_input_put(&a->input, peer, a->input.known[peer], keys) != ARENA_PUT_OK) return false;
 	}
 	for (unsigned p = 0; p < a->input.players; ++p) {
@@ -410,9 +423,9 @@ static void over(Arena *a, uint32_t frame, const Ran *r) {
 		frame, a->result, r->result[1], a->stalls, a->sync.held, a->uneven, a->ticks, a->settled, SETTLE, a->hashes,
 		arena_pair_transfers(a->pair));
 	arena_looks_probe_report();
-	printf("arena: window %u, delay %u: %" PRIu32 " rollbacks, %" PRIu32 " frames run again, %" PRIu32
+	printf("arena: window %u, delay %u (my own %u, the other's %u): %" PRIu32 " rollbacks, %" PRIu32 " frames run again, %" PRIu32
 		" the most at once; a frame of the pair %.2f ms (the worst %.2f), a tick at worst %.2f ms, %" PRIu32 " past a 60th\n",
-		a->window, a->input.delay, a->rollbacks, a->again,
+		a->window, a->input.delay, a->own, a->link->peer_own, a->rollbacks, a->again,
 		a->deepest, a->costed ? a->cost / a->costed : 0, a->worst, a->tick_worst, a->late);
 	int lag = 0;
 	arena_sync_least(&a->sync, &lag);
@@ -481,11 +494,13 @@ static ArenaStage tick(Arena *a, uint16_t keys) {
 	lag_notes(a);
 	bool held = hold(a);
 	uint32_t now = a->tick - 1;
-	if (!held && a->tick + a->input.delay < a->input.next + LEAD) {
-		uint32_t frame = (now = a->tick++) + a->input.delay;
+	if (!held && a->tick + a->own < a->input.next + LEAD) {
+		uint32_t frame = (now = a->tick++) + a->own;
 		/* (a 2v2's partner: his stream made from them, his Custom screen's picks among it) */
 		keys = a->stream ? a->stream(a->stream_context, a, frame, keys) : keys & ARENA_KEYS_MASK;
-		if (arena_input_put(&a->input, arena_link_seat(l), frame, keys) != ARENA_PUT_OK || !l->send(l, frame, keys))
+		/* (below the battle's delay a frame is released on every stream: my own delay's first ticks send none) */
+		if (frame >= a->input.delay &&
+		    (arena_input_put(&a->input, arena_link_seat(l), frame, keys) != ARENA_PUT_OK || !l->send(l, frame, keys)))
 			return fail(a, "my keys could not be sent");
 	}
 	if (!take_peer(a)) return fail(a, "the other player's keys came out of order");

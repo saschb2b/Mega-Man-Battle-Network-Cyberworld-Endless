@@ -44,6 +44,13 @@ struct ArenaLink {
 	/* a 2v2's partner's seat (2 or 3: his stream mine, his side's GBA
 	 * `side`'s; protocol v15, issue #181); 0 my side's player's, as ever */
 	unsigned seat;
+	/* each player's own delay (protocol v31, issue #180): my keys sampled at
+	 * tick t are frame t + own's, the peer's t + peer_own's, each at most
+	 * `delay`, whose first frames stay released keys on every stream (the
+	 * stands and a resend count from there); 0 where the other's window
+	 * covers the whole trip, my own next key then guessed (arena.c). Both
+	 * `delay` where the link says none */
+	unsigned own, peer_own;
 };
 
 /* the stream my keys go in: my seat's, else my side's player's */
@@ -79,6 +86,9 @@ typedef struct {
  * frame t + delay made at tick t, each message delivered `latency` ticks
  * later; the hashes come back as sent, after the same latency */
 ArenaLink *arena_link_local(ArenaLocalLink *l, unsigned delay, unsigned latency, ArenaPeerKeys peer, void *context);
+/* ... my keys at `own` frames and the peer's at `peer_own` (each at most
+ * the delay; --dev arenaown), before its first tick */
+void arena_link_local_own(ArenaLocalLink *l, unsigned own, unsigned peer_own);
 /* ... with both partners on it too (--dev arena2v2: players 2 and 3, by
  * the frame as the peer's, after the same latency), before its first tick */
 void arena_link_local_partners(ArenaLocalLink *l, ArenaPartnerKeys partners, void *context);

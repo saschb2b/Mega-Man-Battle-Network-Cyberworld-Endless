@@ -102,24 +102,30 @@ static bool out(void *context, const uint8_t *data, size_t size) {
 	return online_transport_send(data, size);
 }
 
-/* the latency a challenge or a Yes says (protocol v8): the round trip with
- * its jitter, less what this system's rollback window covers but a frame
- * (the frame's cost kept here, arena_window.h); arenawindow=N's window, or
- * arenadelay=N asking for that delay (the server's: a frame and the
- * latency's, issue #167) */
-static uint32_t asked(void) {
-	if (dev.arena_delay > 0) return dev.arena_delay > 1 ? (uint32_t)((dev.arena_delay - 1) * 1000 / 60) : 0;
-	unsigned window = dev.arena_window >= 0 ? (unsigned)dev.arena_window : arena_window_kept();
-	uint32_t ms = arena_ask_ms(SA.latency, window);
-	printf("arena: asking with %u ms: the round trips' %u ms less a window of %u\n", (unsigned)ms, (unsigned)SA.latency, window);
-	return ms;
+/* the latency a challenge or a Yes says, and the window (protocol v31:
+ * the round trip with its jitter, and this system's rollback window, the
+ * frame's cost kept here, arena_window.h; v8 to v30 said the one less what
+ * the other covers, clamped at 0, so that a window covering more than the
+ * trip was never known and no delay went below 1); arenawindow=N's
+ * window, or arenadelay=N asking for that delay, on both streams (the
+ * server's: a frame and the latency's, issue #167, at a window of 1) */
+static uint32_t asked(unsigned *window) {
+	if (dev.arena_delay > 0) {
+		*window = 1;
+		return dev.arena_delay > 1 ? (uint32_t)((dev.arena_delay - 1) * 1000 / 60) : 0;
+	}
+	*window = dev.arena_window >= 0 ? (unsigned)dev.arena_window : arena_window_kept();
+	printf("arena: asking with the round trips' %u ms and a window of %u (%u ms past it)\n", (unsigned)SA.latency, *window,
+		(unsigned)arena_ask_ms(SA.latency, *window));
+	return SA.latency;
 }
 
 /* (a challenge names its format, a team's: protocol v15) */
 static void act(unsigned action, uint32_t ref) {
 	uint8_t m[ONLINE_ARENA_BYTES];
-	unsigned form = action == ARENA_ACT_CHALLENGE && square_team_partner() ? SA.form : 0;
-	if (arena_wire_action(m, action, ref, asked(), form)) online_transport_send(m, sizeof m);
+	unsigned form = action == ARENA_ACT_CHALLENGE && square_team_partner() ? SA.form : 0, window = 0;
+	uint32_t latency = asked(&window);
+	if (arena_wire_action(m, action, ref, latency, form, window)) online_transport_send(m, sizeof m);
 }
 
 /* my seat: the cable's first's (seat 0) reports the battle and ends it */
@@ -313,6 +319,8 @@ static void start(const ArenaWireState *w) {
 	square_bout_seats(w);
 	arena_link_net(&SA.link, SA.match, side, delay, out, NULL);
 	if (SA.four) arena_link_net_seats(&SA.link, SA.seat);
+	/* (each player's own delay, a battle of two's: v31, issue #180) */
+	else arena_link_net_own(&SA.link, w->own, w->other_own);
 	const OnlineLoadout *carried = online_visit_loadout();
 	static OnlineLoadout tried;
 	/* (the folder picked as the one he fights with) */
@@ -334,7 +342,8 @@ static void start(const ArenaWireState *w) {
 	SA.theirs_in = false;
 	/* (the stands' report is the cable's first's to send: arena_report.h) */
 	if (my_seat() == 0) arena_report_begin(SA.match);
-	printf("arena: match %u starts: side %u, delay %u frames, folder %d%s\n", SA.match, SA.link.link.side, SA.link.link.delay, SA.folder + 1,
+	printf("arena: match %u starts: side %u, delay %u frames (my own %u, the other's %u), folder %d%s\n", SA.match, SA.link.link.side,
+		SA.link.link.delay, SA.link.link.own, SA.link.link.peer_own, SA.folder + 1,
 		SA.four ? ", side by side" : SA.team ? ", a Team NetBattle's bout" : "");
 	if (SA.four)
 		printf("arena: our seat %u: %s and %s against %s and %s (the leads, then their partners: %s, %s, %s, %s)\n", SA.seat,

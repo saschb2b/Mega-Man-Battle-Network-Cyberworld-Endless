@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from cyberworld_server import protocol
 from cyberworld_server.app import Server
-from cyberworld_server.arena import delay_for, path_delay
+from cyberworld_server.arena import delay_for, own_delays
 from test_server import Client
 
 SPEC = protocol.SPEC
@@ -28,8 +28,9 @@ def offer(chip=(0, 0), want=0):
     return protocol.OFFER.pack(SPEC["offer"], chip[0], chip[1], want)
 
 
-def arena(action, ref, latency=0, form=0):
-    return protocol.ARENA.pack(SPEC["arena"], action, ref, latency, form)
+def arena(action, ref, latency=0, form=0, window=1):
+    # (v31: the round trip and the window apart; a window of 1 covers nothing, the latency asked as before)
+    return protocol.ARENA.pack(SPEC["arena"], action, ref, latency, form, window)
 
 
 class PlayTests(unittest.IsolatedAsyncioTestCase):
@@ -151,6 +152,9 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         start_a, start_b = await self.arena_state(a), await self.arena_state(b)
         self.assertEqual((start_a[1], start_a[5], start_a[6]), (3, 0, delay_for(40, 100)))
         self.assertEqual((start_b[1], start_b[5], start_b[6]), (3, 1, delay_for(40, 100)))
+        # (v31: each one's own delay, the other's need: Alpha's keys cover Beta's 100 ms, Beta's Alpha's 40)
+        self.assertEqual(start_a[-2:], (delay_for(100, 0), delay_for(40, 0)))
+        self.assertEqual(start_b[-2:], (delay_for(40, 0), delay_for(100, 0)))
         for frame in range(120):
             keys = protocol.ARENA_INPUT.pack(SPEC["arena_input"], match_id, frame * 2, 2) + struct.pack("!HH", frame, frame + 1)
             await a.send(keys)
@@ -480,13 +484,34 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(delay_for(4000, 0), 30)
 
     def test_delay_from_the_keys_path(self):
-        # (issue #180: a key's trip is half of each game's round trip; the time sync holds both lags at it)
-        self.assertEqual(path_delay({1: 10, 2: 150}, {1: 60, 2: 200}), 6)      # (max 150 gave 10)
-        self.assertEqual(path_delay({1: 100, 2: 100}, {1: 120, 2: 120}), delay_for(100, 100))   # (alike: as before)
-        self.assertEqual(path_delay({1: 0, 2: 83}, {1: 20, 2: 200}), delay_for(0, 83))          # (an ask of 0: as before)
-        self.assertEqual(path_delay({1: 40, 2: 100}, {1: 0, 2: 120}), delay_for(40, 100))       # (a trip unknown: as before)
-        self.assertEqual(path_delay({1: 10, 2: 20, 3: 30, 4: 40}, {1: 5, 2: 5, 3: 5, 4: 5}), delay_for(40, 0))   # (four seats)
-        self.assertEqual(path_delay({1: 30, 2: 30}, {1: 10, 2: 400}), delay_for(225, 0))        # (the near game's need the larger)
+        # (issue #180: a key's trip is half of each game's round trip; the time sync holds both lags at it. At a
+        # window of 1 a latency is asked as it is; the battle's delay is the larger own delay, as v21-v30's was)
+        one = {1: 1, 2: 1}
+        def delay(latency, trips, window=one):
+            return own_delays(latency, window, trips)[0]
+        self.assertEqual(delay({1: 10, 2: 150}, {1: 60, 2: 200}), 6)      # (max 150 gave 10)
+        self.assertEqual(delay({1: 100, 2: 100}, {1: 120, 2: 120}), delay_for(100, 100))   # (alike: as before)
+        self.assertEqual(delay({1: 40, 2: 100}, {1: 0, 2: 120}), delay_for(40, 100))       # (a trip unknown: as before)
+        self.assertEqual(delay({1: 10, 2: 20, 3: 30, 4: 40}, {1: 5, 2: 5, 3: 5, 4: 5},
+                               {1: 1, 2: 1, 3: 1, 4: 1}), delay_for(40, 0))               # (four seats)
+        self.assertEqual(delay({1: 30, 2: 30}, {1: 10, 2: 400}), delay_for(225, 0))        # (the near game's need the larger)
+
+    def test_own_delays(self):
+        # (v31, issue #180: each player's own delay covers the other's need, down to 0 where the other's window covers
+        # the whole trip and he rolls back himself; the battle's the larger, 1 at least)
+        delay, own = own_delays({1: 10, 2: 150}, {1: 1, 2: 1}, {1: 60, 2: 200})
+        self.assertEqual((delay, own), (6, {2: 6, 1: 6}))   # (the path's needs alike: both as before)
+        # (a fast desktop near the server, window 9, and a handheld at 7: both own 0, the battle's 1)
+        self.assertEqual(own_delays({1: 12, 2: 30}, {1: 9, 2: 7}, {1: 10, 2: 20}), (1, {2: 0, 1: 0}))
+        # (the handheld's window covers less: the desktop's keys come at 1, the handheld's own at 0)
+        self.assertEqual(own_delays({1: 12, 2: 200}, {1: 9, 2: 7}, {1: 10, 2: 180}), (2, {2: 0, 1: 2}))
+        # (a game that does not roll back guesses not its own next key: 1 at least, and its need a frame more)
+        self.assertEqual(own_delays({1: 0, 2: 0}, {1: 0, 2: 5}, {1: 5, 2: 5}), (2, {2: 2, 1: 1}))
+        # (arenadelay=N asks (N - 1) frames at a window of 1: N on both streams)
+        self.assertEqual(own_delays({1: 83, 2: 83}, {1: 1, 2: 1}, {1: 1, 2: 1}), (6, {2: 6, 1: 6}))
+        # (four seats: the longest need on every stream)
+        self.assertEqual(own_delays({1: 0, 2: 0, 3: 100, 4: 0}, {1: 9, 2: 9, 3: 1, 4: 9}, {}),
+                         (delay_for(100, 0), {p: delay_for(100, 0) for p in (1, 2, 3, 4)}))
         # (a game whose window covers its trip asks for 0: the floor 1, where the server once gave 2;
         # past the window's edge the delay is what it was, the window's frame said back by the game)
         self.assertEqual(delay_for(16, 0), 2)
