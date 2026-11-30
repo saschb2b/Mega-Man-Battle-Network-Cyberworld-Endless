@@ -250,6 +250,9 @@
 #define BN6_SIDES_TURNER      0x080141F4u /* MegaMan given his turn (BN6_AI_MODES' BN6_AI_TURNS) where the pattern is none of them and the mode not 9 */
 #define BN6_AI_TURNS          0x400       /* ... the bit: L or R turns him round (0x08013072: BN6_AI_FLAGS 0x1000 or 0x2000 by his facing), */
 #define BN6_SIDES_KEYS        0x08013044u /* ... where else, the gauge full, L or R asks the Custom screen (0x0801306A: the battle's flags 0x10) */
+#define BN6_MOVE_END          0x0810A9EAu /* a virus's move ended (the shared teleport's 0x0810AD66 and two families' own moves): its sprite turned by its
+                                           * +0x17 (0x0800F2C6); BN5's twin 0x08104B96 first sets that facing from the field, Surrounded's two sides
+                                           * facing each other, which BN6's dropped (moved_facing.h) */
 /* AreaGrab's column: the grabber's side's hindmost column wholly its own, then the first from there forward that holds a
  * panel of the other side's (bn6f sub_800D58C, 0x0800D58C; AreaGrab's object, the fourth kind's type 3, its action 8 at
  * 0x080E1A90, and four more callers) */

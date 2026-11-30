@@ -28,7 +28,7 @@
 #include "soulunite.h"
 #include "text.h"
 
-DevFlags dev = { .speed = 1, .duels = -1, .arena_lag = -1, .arena_roll = -1, .arena_window = -1, .party_hp_per = -1, .party_steps = -1 };
+DevFlags dev = { .speed = 1, .duels = -1, .arena_lag = -1, .arena_roll = -1, .arena_window = -1, .party_hp_per = -1, .party_steps = -1, .tourney_rank = -1 };
 char devtools_shot[512];
 
 enum { I_GOD, I_ONEHIT, I_QUIET, I_SPEED, I_WIN, I_HEAL, I_ZENNY, I_NEXT, I_GUARDIAN, I_AREA, I_COUNT };
@@ -52,7 +52,7 @@ const char *devtools_boot_from(void) {
 
 static bool dev_switch(const char *t) {
 	static const struct { const char *name; bool *on; } flags[] = {
-		{ "god", &dev.god }, { "onehit", &dev.onehit }, { "quiet", &dev.quiet }, { "sliprun", &dev.sliprun }, { "fragile", &dev.fragile }, { "powers", &dev.powers }, { "lab", &dev.lab },
+		{ "god", &dev.god }, { "onehit", &dev.onehit }, { "wipe", &dev.wipe }, { "quiet", &dev.quiet }, { "sliprun", &dev.sliprun }, { "fragile", &dev.fragile }, { "powers", &dev.powers }, { "lab", &dev.lab },
 		{ "gem", &dev.gem }, { "veteran", &dev.veteran }, { "folders", &dev.folders }, { "mapall", &dev.mapall }, { "worried", &dev.worried },
 		{ "xcontrol", &dev.xcontrol }, { "nofamilies", &dev.nofamilies }, { "soulproxy", &dev.soulproxy }, { "chipai", &dev.chipai }, { "groups", &dev.groups }, { "noarc", &dev.noarc }, { "dark", &dev.dark }, { "bootplayed", &dev.bootplayed }, { "route", &dev.route }, { "missed", &dev.missed }, { "glitch", &dev.glitch }, { "glitchhold", &dev.glitch_hold }, { "tourney", &dev.tourney }, { "tourneyyes", &dev.tourney_yes }, { "forms", &dev.forms },
 		{ "xnavicontrol", &dev.xnavicontrol }, { "nonavis", &dev.nonavis }, { "arena", &dev.arena }, { "arenabusy", &dev.arena_busy }, { "nocarry", &dev.no_carry },
@@ -130,6 +130,7 @@ void devtools_parse(const char *spec) {
 				dev.glitch_look[dev.glitch_looks++] = *a == 'x' ? -1 - atoi(a + 1) : atoi(a);
 		/* (kept past this call: copies of their own) */
 		else if (!strncmp(t, "online=", 7)) { static char url[200]; snprintf(url, sizeof url, "%s", t + 7); dev.online = url; }
+		else if (!strncmp(t, "tourneyrank=", 12)) dev.tourney_rank = atoi(t + 12);
 		else if (!strncmp(t, "arenalook=", 10)) { static char look[32]; snprintf(look, sizeof look, "%s", t + 10); dev.arena_look = look; }
 		else if (!strncmp(t, "onlinename=", 11)) { static char name[17]; snprintf(name, sizeof name, "%s", t + 11); dev.online_name = name; }
 	}
@@ -138,6 +139,7 @@ void devtools_parse(const char *spec) {
 	run_debug_glitch = dev.glitch;
 	run_debug_bracket = dev.tourney;
 	run_debug_bracket_yes = dev.tourney_yes;
+	run_debug_tourney_rank = dev.tourney_rank;
 	run_debug_forms = dev.forms || dev.form > 0;
 	run_debug_form = dev.form;
 }
@@ -355,6 +357,7 @@ void devtools_update(void) {
 	}
 	hold_max_hp();
 	if (dev.onehit) battle_hp(1, 1, false);
+	if (dev.wipe) battle_hp(1, 0, false);
 	if (dev.powers) {
 		flag_set(BN6_FLAG_BEAST_OUT);
 		for (int f = BN6_FLAG_HEAT_CROSS; f <= BN6_FLAG_CHARGE_CROSS; ++f) flag_set(f);

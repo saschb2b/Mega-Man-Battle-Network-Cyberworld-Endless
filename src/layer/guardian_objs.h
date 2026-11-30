@@ -17,12 +17,9 @@
 #define LAYER_EXIT_OPEN_FLAG     0x144C   /* the exit pad shows */
 #define LAYER_SUPER_SEAL_FLAG    0x1452   /* a super boss's staging (docs/game/bosses/): Bass's stone shakes */
 #define LAYER_SUPER_POSE_FLAG    0x1454   /* ... and he strikes his pose, out of the white */
-/* The tournament offered at the arena's door (docs/game/tournament.md, The
- * question): its question answered, and answered Yes. In the state the
- * door's save keeps, so a CONTINUE from the door comes back to the answer
- * given, never to the question; cleared as a layer is made. */
-#define LAYER_TOURNEY_ASKED_FLAG 0x14E0   /* (0x14DF is the HPMemory cap's, layer_objs.h) */
-#define LAYER_TOURNEY_FLAG       0x14E1
+/* The code a Navi chip `chip` of BN6's is given in (0-25, 26 its *): its
+ * letter where the run's folder holds it, else its * where BN6 has one */
+int guardian_chip_code(int chip);
 
 typedef struct {
 	int navi;                  /* 0: the layer has no guardian */
@@ -38,13 +35,6 @@ typedef struct {
 	 * the area's theme fading out, BN6's rumble (0xE3), the white's sound
 	 * (0x100) and Bass's going (0xD7) */
 	int fade, rumble, reveal, depart;
-	/* the tournament offered at his arena's door (docs/game/tournament.md):
-	 * its bracket's Navis, the final his, and the scripts of its two rounds'
-	 * Navi chips (-1 none); fought where its question was answered Yes
-	 * (LAYER_TOURNEY_FLAG), else he alone */
-	bool bracket;
-	RunBracket rounds;
-	int round_prize[2];
 } GuardianStage;
 
 /* The song a guardian's prelude plays as he logs in: BN6's before a

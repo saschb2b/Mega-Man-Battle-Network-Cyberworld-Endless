@@ -20,12 +20,11 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T22:25:00Z }
    `python3 tools/economy_centres.py` shows the centres the report gives
    beside those in `economy.c`, `--write` sets them, and the report run
    again says 0 outside (Re-centring, below). A
-   run measured is a profile's past the Nest: the tournament's two rounds
-   pay their results screens and Navi chips where it is entered, taken as
-   one offer in two by a coin of the seed and the act (assumed, until the
-   statistics read the rate), and acts 3 to 5's chips and zenny were set
-   with them on 5 November 2026 ([the tournament](../tournament.md), As
-   built, and A choice at the arena's door).
+   run measured is a profile's past the Nest: a tournament on an act's
+   first layer pays its champion's prize alone (its rounds nothing),
+   taken as one in two entered and won at its first rank, by a coin of
+   the seed and the layer (assumed, until the statistics read the rates;
+   [the tournament](../tournament.md), A rare event on a layer).
    `--economy-plan flat` plays a game under the flat plan, to set beside
    the one in play ([Dev tools](../../devtools/overview.md)).
 2. **The curves' tests.** `tests/test_core.c`'s `test_economy`: the

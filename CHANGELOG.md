@@ -35,8 +35,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   map: every line open, every stop a box. Now it shows what you cannot
   ride yet, and what MegaMan cannot name.
   - A guardian he has not met is no "?" in a box but his signal, a
-    moving wave: a Navi's, three at once where a tournament waits, the
-    Cybeast's slow and red, a broken purple one down the dark way.
+    moving wave: a Navi's, the Cybeast's slow and red, a broken purple
+    one down the dark way.
   - The sealed dark way has no stop of its own any more. Its line runs
     off the map's edge, barred. A route you found in the dark comes in
     from there, in green.
@@ -58,15 +58,19 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"
 
-- **The tournament is your call now.** It no longer takes the guardian's
-  place by the run's seed. At the arena's door, from act 3, MegaMan asks
-  whether to enter: three NetBattles in a row with no heal between and a
-  Navi chip for every win, the act's guardian the final. The cursor
-  starts on No, and No costs nothing: the guardian is fought alone, as
-  in any act. The answer is saved at the door, so a quit and CONTINUE
-  comes back to it. It is offered in every run's act 3 and in acts 3, 4
-  and 5 of each cycle of the endless net, to a profile that has reached
-  the Nest, with Battle Network 4's ROM beside BN6's; the setup's
+- **The tournament is an event now, off the way, and it grows.** It no
+  longer stands in a guardian's place; arenas hold their guardian again.
+  On an act's first layer, rarely (about one act in four, from act 2), a
+  Mr.Prog runs a tournament on a ring of its own, two Navis watching, as
+  ProtoMan waits for his duel. His terms, then the question, the cursor on No. A Yes is
+  one try: Battle Network 4's bracket, three Navis in a row with no heal
+  between. Lose a round and you are out with 1 HP, as in ProtoMan's
+  netbattle, but the dive goes on. Only the champion is paid: a Navi
+  chip and a full heal. And each one a run wins makes the next a bigger
+  one, in BN4's own order: the Den Battle Tournament, then the Eagle
+  (tougher rounds, two Navi chips), the Red Sun (three) and the Free
+  Tournament, with the Navi you beat in the last final back for a
+  rematch. With Battle Network 4's ROM beside BN6's; the setup's
   Tournament switch still leaves it out (issue #922).
   Thanks to Agergo100 for the idea.
 
@@ -85,6 +89,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   on it. Each round comes back to the screen marked won or lost, and
   nothing of it stays (issue #921).
   Thanks to Agergo100 for the idea.
+
+- **Fixed: a Shrubby could stop the game in a Surrounded battle.** On a
+  liberation's field with foes on both sides of MegaMan, a Shrubby that
+  moved from the right pair to the left one kept facing left, and its
+  attack ran on past the field's edge for good: the battle stood still.
+  A foe that moves to the other side now turns to face MegaMan, as BN5
+  turns its own on that field, and every virus family has been fought on
+  each of a liberation's fields to make sure each battle can end
+  (issue #987). Thanks to unprimed_hunter for the report.
 
 - **Fixed: HPMemory past 1000 max HP was still given and named.** A
   guardian's Guardian Data said "5 HPMemory", a rich Mystery Data held

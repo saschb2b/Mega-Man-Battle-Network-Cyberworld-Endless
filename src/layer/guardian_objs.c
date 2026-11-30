@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bracket.h"
 #include "data.h"
 #include "debug.h"
 #include "flags.h"
@@ -62,12 +61,7 @@ static const Guardian *guardian_faced(int navi) {
  * BN5's and BN4's his own registered (V1, or SP from the fourth act:
  * docs/game/bosses/bn5-navis.md, BN5's Navis; BN4's a BN6 kin's while his
  * own sits out, docs/game/bosses/bn4-navis.md); its code into *code, 0 none */
-static int guardian_chip(const GuardianStage *g, int *code) {
-	*code = 26;
-	if (guardian_moved(g->navi)) return xguardian_chip(g->navi, run.depth, code);
-	/* (a super boss's GigaChip, in its one code: super_boss.h) */
-	int chip = super_boss(g->navi) ? super_chip(g->navi, g->version) : navi_chip(g->navi, g->version);
-	if (chip <= 0) return chip;
+int guardian_chip_code(int chip) {
 	ChipInfo ci;
 	chip_info(chip, &ci);
 	/* (its letter where the folder holds it, else its * where BN6 has one,
@@ -77,7 +71,15 @@ static int guardian_chip(const GuardianStage *g, int *code) {
 	bool held = false;
 	for (int k = 0; k < 3 && run.codes[k]; ++k) held |= c == 'A' + run.codes[k] - 1;
 	if (!held && memchr(ci.codes, '*', (size_t)ci.ncodes)) c = '*';
-	*code = c == '*' ? 26 : c - 'A';
+	return c == '*' ? 26 : c - 'A';
+}
+
+static int guardian_chip(const GuardianStage *g, int *code) {
+	*code = 26;
+	if (guardian_moved(g->navi)) return xguardian_chip(g->navi, run.depth, code);
+	/* (a super boss's GigaChip, in its one code: super_boss.h) */
+	int chip = super_boss(g->navi) ? super_chip(g->navi, g->version) : navi_chip(g->navi, g->version);
+	if (chip > 0) *code = guardian_chip_code(chip);
 	return chip;
 }
 
@@ -174,19 +176,6 @@ static void draft_make(ScriptsDraft *draft) {
 	}
 }
 
-/* The tournament's bracket where his arena's door offers it, its rounds'
- * Navi chips' scripts (docs/game/tournament.md, The prize) */
-static void bracket_scripts(TextArchive *text, GuardianStage *g) {
-	g->round_prize[0] = g->round_prize[1] = -1;
-	g->bracket = run.side_kind == LAYER_NORMAL && layer.boss_layer && !super_boss(g->navi) && bracket_of(run.depth, g->navi, &g->rounds);
-	for (int r = 0; r < 2 && g->bracket; ++r) {
-		int code, chip = bracket_chip(g->rounds.prize[r], g->rounds.prize_version[r], run.depth, &code);
-		ChipInfo ci = { 0 };
-		if (chip > 0) chip_info(chip, &ci);
-		if (chip > 0) g->round_prize[r] = ta_round_prize(text, chip, ci.name, code);
-	}
-}
-
 void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz, GuardianStage *g) {
 	const Guardian *gd = guardian_faced(o->param);
 	g->navi = o->param;
@@ -211,7 +200,6 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 		.taken_flag = LAYER_REWARD_TAKEN_FLAG, .shown_flag = LAYER_REWARD_FLAG, .hp_memories = run.threat >= 9 ? SCRIPTS_BOSS_HP_MEMORIES - 1 : SCRIPTS_BOSS_HP_MEMORIES,
 		.draft = &draft, .head = super_boss(g->navi) ? super_reward_head(g->navi) : NULL };
 	g->reward = ta_guardian_reward(text, &reward);
-	bracket_scripts(text, g);
 	g->prelude = ta_music(text, super_boss(g->navi) ? GUARDIAN_PRELUDE : guardian_prelude_song);   /* (a super boss's staging BN6's: docs/game/bosses/) */
 	g->hush = ta_music(text, SONG_STOP);
 	g->theme = ta_music(text, SCRIPTS_AREA_MUSIC);
@@ -219,8 +207,6 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	for (int f = LAYER_BOSS_GONE_FLAG; f <= LAYER_EXIT_OPEN_FLAG; ++f) flag_clear(f);
 	flag_clear(LAYER_SUPER_SEAL_FLAG);
 	flag_clear(LAYER_SUPER_POSE_FLAG);
-	flag_clear(LAYER_TOURNEY_ASKED_FLAG);
-	flag_clear(LAYER_TOURNEY_FLAG);
 }
 
 /* A super boss's actors (docs/game/bosses/super-bosses.md): Bass's dormant

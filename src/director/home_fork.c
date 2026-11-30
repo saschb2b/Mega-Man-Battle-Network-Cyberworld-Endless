@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bracket.h"
 #include "data.h"
 #include "debug.h"
 #include "director_layer.h"
@@ -50,7 +49,7 @@ static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	const char *who = f->known ? guardian(w->meets)->name : NULL;
 	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
 	/* (his signal in the slot where MegaMan cannot name him, as his read tells them apart: home_words.c) */
-	f->signal = w->meets == SUPER_CYBEAST ? SIGNAL_BEAST : dark_way ? SIGNAL_DARK : bracket_here(run.depth) ? SIGNAL_THREE : SIGNAL_NAVI;
+	f->signal = w->meets == SUPER_CYBEAST ? SIGNAL_BEAST : dark_way ? SIGNAL_DARK : SIGNAL_NAVI;
 	/* (beside the name, behind the slot's diamond: his name, or NEW) */
 	fork_text_guardian(f->side, sizeof f->side, who);
 	f->side_ink = f->known ? INK_PLAIN : INK_NEW;

@@ -93,5 +93,5 @@ unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
 	return (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
 		(s.programs ? HOLDS_PROGRAMS : 0u) | (s.bugtrader ? HOLDS_BUGTRADER : 0u) | (s.challenge ? HOLDS_SERVER : 0u) |
 		(s.duel ? HOLDS_DUEL : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |
-		(boss ? HOLDS_GUARDIAN : 0u);
+		(boss ? HOLDS_GUARDIAN : 0u) | (layer_tourney(depth, kind) ? HOLDS_TOURNEY : 0u);
 }

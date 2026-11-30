@@ -10,6 +10,7 @@
 typedef struct {
 	bool god;       /* MegaMan's HP stays full, in battle and out */
 	bool onehit;    /* enemies keep 1 HP: one hit deletes them */
+	bool wipe;      /* enemies' HP 0 from now on: every one deleted, the battle won (a field's check, tools/field_check.py) */
 	bool quiet;     /* no random battles */
 	bool sliprun;   /* SlipRunr's slide, as if on the board: B slides MegaMan on the net (issue #697's scenario) */
 	bool fragile;   /* MegaMan keeps 1 HP in battle: the run ends at the first hit */
@@ -26,8 +27,9 @@ typedef struct {
 
 	bool forms;     /* new runs take MegaMan's form, CROSS unless the setup or form=N chooses (issue #774; run_debug_forms) */
 	int form;       /* form=N: ... form N (run.h's RUN_FORM_*: 1 CROSS, 2 SOUL BN5, 3 SOUL BN4), forms on */
-	bool tourney;   /* every act from the third that can hold one offers the tournament at its arena's door, whatever the profile (docs/game/tournament.md; run_debug_bracket) */
-	bool tourney_yes;   /* ... and its question is answered Yes unasked: the autopilot's A says No (run_debug_bracket_yes) */
+	bool tourney;   /* a tournament's Mr.Prog on every layer that can hold one, whatever the seed's coin (docs/game/tournament.md; run_debug_bracket) */
+	bool tourney_yes;   /* ... entered unasked once MegaMan stands free on its layer: the autopilot's A says No (run_debug_bracket_yes) */
+	int tourney_rank;   /* tourneyrank=N: its rank whatever the run has won, 0 The Den Battle Tournament to 3 the Free Tournament; -1 the run's (run_debug_tourney_rank) */
 	bool glitch;    /* every act's first layer from the second holds the Glitch warp (docs/game/glitch-layer.md; run_debug_glitch) */
 	int glitch_stage; /* glitchstage=N: a Glitch layer held at stage N - 1 (1-5), its glitches and battles; 0 the floor's */
 	int glitch_look[4]; /* glitchlook=AREA[+AREA...]: a Glitch layer's looks from these areas first (N a BN6 area, xN another game's,

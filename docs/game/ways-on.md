@@ -269,14 +269,15 @@ system:
 - **A signal, where MegaMan cannot name the guardian.** His place on the
   slot held a "?" in a box, which said only that nothing was known. It
   holds his signal now, a wave as a scope draws one, moving: a Navi's
-  quick and even; three of them one over another where the act's arena
-  offers [the tournament](tournament.md); the Cybeast's slow, heavy and
-  red, swelling and sinking, whether he has met it or not; one down the
-  dark way Nebula's purple and breaking up. It is the picture of what
-  his read says in words ("And a strong Navi's signal...", "Whoa...
-  Three strong signals!", "Something's growling down there..."), so
-  picture and words agree. A guardian he knows keeps his Navi chip's
-  icon.
+  quick and even; the Cybeast's slow, heavy and red, swelling and
+  sinking, whether he has met it or not; one down the dark way Nebula's
+  purple and breaking up. It is the picture of what his read says in
+  words ("And a strong Navi's signal...", "Something's growling down
+  there..."), so picture and words agree. (Its first build drew three
+  waves where an act's arena offered [the tournament](tournament.md),
+  for his "Three strong signals!"; the tournament left the arena the
+  same day, his line with it, and the three waves went too.) A
+  guardian he knows keeps his Navi chip's icon.
 - **A way no A takes leaves the map.** The sealed dark way had a
   guardian's place like the others, barred. It has none now: its trace
   turns off the stem under the others' and runs to the slot's edge in
@@ -320,8 +321,8 @@ the lost route. Checked against the smells:
 - **Screen talk** ([the voice rules](../voice/rules.md)): MegaMan
   wonders about what he saw. He does not say what to do about it.
 
-As built: `ForkWay.signal` (`SIGNAL_NAVI`, `SIGNAL_THREE`,
-`SIGNAL_BEAST`, `SIGNAL_DARK`), set where the rows are written
+As built: `ForkWay.signal` (`SIGNAL_NAVI`, `SIGNAL_BEAST`,
+`SIGNAL_DARK`), set where the rows are written
 (`home_fork.c`, `fork_offer.c`) by the same facts `home_port_words`
 reads; `signal_wave`, `off_map` and `slip` in `fork_panel_draw.c`;
 `WAY_MISSED` and `WAY_SHUT`. The lost route is a bit of
