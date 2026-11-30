@@ -25,6 +25,7 @@
 #include "director.h"
 #include "fork_panel_state.h"
 #include "fork_panel_text.h"
+#include "fork_read.h"
 #include "gfx.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -39,6 +40,8 @@
 #define SLOT_X 6
 #define SLOT_W 60
 #define NAV_X (SLOT_X + SLOT_W + 2)
+/* (the NAVIGATOR box's page, look_navigator's 45 short of the box, its words 4 in from either side: fork_read.h's width) */
+_Static_assert(CORE_W - NAV_X - LOOK_RAIL - 1 - 45 - 8 == FORK_READ_W, "FORK_READ_W is the NAVIGATOR page's text width");
 #define FACT rgba(173, 255, 189, 255)   /* a row's second line, FOLDER EDIT's light green */
 #define MARK rgba(189, 107, 231, 255)   /* a dark layer's core */
 #define SEALED_INK rgba(148, 189, 206, 255)   /* the sealed way's row: dimmer than a list's letters, and read */
@@ -454,33 +457,13 @@ static void row(SDL_Rect f, int r, int way, int h, bool two) {
 
 /* ---- MegaMan's read ---- */
 
-/* box `k` of a talk's boxes ("@M ...|@M ..."), its speaker's mark left off; how many there are */
-static int read_box(const char *boxes, int k, char *out, size_t n) {
-	int count = 0;
-	out[0] = 0;
-	for (const char *b = boxes; *b; ) {
-		const char *end = strchr(b, '|');
-		size_t len = end ? (size_t)(end - b) : strlen(b);
-		if (count == k) {
-			const char *t = b;
-			size_t l = len;
-			if (l >= 3 && t[0] == '@' && t[2] == ' ') { t += 3; l -= 3; }
-			snprintf(out, n, "%.*s", (int)l, t);
-		}
-		++count;
-		if (!end) break;
-		b = end + 1;
-	}
-	return count;
-}
-
 static void navigator(int x, int y, int w) {
 	SDL_Rect pg = look_navigator(x, y, w, fork_text_navigator(), FACE_MEGAMAN);
-	const char *read = FK.o.w[FK.cursor].read;
-	char box[160];
-	int n = read_box(read, 0, box, sizeof box);
-	if (n > 1) read_box(read, (FK.t - FK.moved) / FORK_BOX % n, box, sizeof box);
-	look_wrapped(box, pg.x + 4, pg.y + 4, pg.w - 8, 3, LOOK_INK, LOOK_INK_SHADE);
+	/* (his read whole, a page of three lines at a time: a box longer than
+	 * the page turns to a second as BN6's chat box does, fork_read.c) */
+	ForkReadPage page;
+	fork_read_page(FK.o.w[FK.cursor].read, (FK.t - FK.moved) / FORK_BOX, pg.w - 8, look_text_width, &page);
+	for (int i = 0; i < page.n; ++i) look_text(pg.x + 4, pg.y + 4 + i * LOOK_LINE, page.line[i], LOOK_INK, LOOK_INK_SHADE, TEXT_LEFT);
 	/* (his HP, the box's tag as KeyItem's: the panel stands over the field's HP box, and a risk is weighed against it) */
 	int hp = 0, max = 0;
 	director_megaman_hp(&hp, &max);

@@ -66,7 +66,7 @@ course:
 | `('@beta', 'do', COMMANDS)` | any step, in the game `beta` of the scenario's `GAMES` |
 
 `COND` is an until's test of the agents' tools: a state line's first word,
-an operator (`=`, `!=`, `>`, `>=`, `<`, `<=`, `~` contains) and a value,
+an operator (`=`, `!=`, `>`, `>=`, `<`, `<=`, `~` contains, `!~` lacks) and a value,
 several apart by `|` any of them. Issue #669's, whole:
 
 ```python
