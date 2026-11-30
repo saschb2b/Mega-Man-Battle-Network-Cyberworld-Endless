@@ -175,7 +175,21 @@ pings nobody). `python3 tools/discord_week.py --dry-run` prints the post
 from the server's answer, `--dry-run --from tests/discord_week/three.json`
 (or `one.json`, `none.json`) from an answer kept in a file. `gh workflow
 run discord-week.yml` is a dry run too; `-f dry_run=false` posts, for a
-Monday whose post is missing. GitHub runs a schedule from the default
+Monday whose post is missing.
+
+A week is posted once. The tool's `--posted FILE` writes the week sent
+and its message's id to the file, and a run that finds this week there
+sends nothing; the workflow keeps the file in a cache under the week's
+number (`discord-week-N`). So a run by hand and the schedule GitHub
+starts late after it post one message between them, which the first
+Monday, 30 November 2026, would have needed: the schedule had not
+started ten minutes past its time, the week was posted by hand, and
+nothing held a late run back. `-f again=true` posts a week a second time
+on purpose. The cache is the default branch's, so a run by hand goes
+from `main` (as `gh workflow run` does unasked); GitHub drops a cache
+unread for seven days, long after its week, and may drop one sooner
+where the repository's caches outgrow their room, which would let a week
+through twice. GitHub runs a schedule from the default
 branch alone, so the Mondays begin with the release that takes the
 workflow to `main`, and it may start a run late.
 
