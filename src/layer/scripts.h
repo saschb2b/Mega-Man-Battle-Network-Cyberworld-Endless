@@ -202,6 +202,10 @@ int ta_tourney(TextArchive *t, int asked, int won, int lost);
 /* ... and one of the two Navis who came to watch, `k` 1 or 2, with face
  * `face`: a line while it is on, another once it is won or lost */
 int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost);
+/* ... and its projector, checked: MegaMan's word and `study` set, the
+ * director's cue for BN4's bracket; switched off once the tournament is
+ * entered (`entered` set) */
+int ta_tourney_projector(TextArchive *t, int study, int entered);
 /* The exit pad that leads to the run's Glitch layer too, checked with A,
  * and the copy at that layer's heart (glitch_words.c): what MegaMan
  * senses, what the copy's data holds (`v`, its three chips named), the

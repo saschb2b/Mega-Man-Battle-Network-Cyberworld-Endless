@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-30T00:40:00Z
+* **Update**: game/tournament.md (The venue's pieces: BN4's hologram projector on the ring by the tournament's rank, the first round's Navi's hologram, its check opening the bracket, no pairings board by the owner's "Projector only", the ring's standers facing the way in; call 15), multirom/bn4-tournament.md (The venues: the maps, the projector, the hologram, the light cone, the boards, and BN4's own warp in romlab), rom/bn4.md (the venues' projector, holograms and boards: two rows), engine/emulation/memory.md (`FREE_VENUE`), code/layer.md (`tourney_objs.c`, `xnavi_venue.c`), devtools/scenarios.md (the bracket's `study`), GUIDE.md (the projector on the ring).

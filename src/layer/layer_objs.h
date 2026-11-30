@@ -12,6 +12,7 @@
 #include "npc.h"      /* NpcLooks */
 #include "scripts.h"
 #include "shop.h"
+#include "tourney_objs.h"
 
 /* A Navi gate's code: its Navi deleted this many times as a guardian, in
  * any runs (rivals.sav). */

@@ -52,6 +52,9 @@
 #define BN4_TOURNAMENT_SIZE 0x20      /* a tournament's bytes: BN4_ENTRANTS of BN4_ENTRANT_SIZE */
 #define BN4_ENTRANT_SIZE  4           /* an entrant's bytes */
 #define BN4_ENTRANTS      8           /* a tournament's entrants, MegaMan among them */
+#define BN4_PROJECTOR_DEN  0x01        /* the venues' hologram projectors, BN4's list-7 sprites of the map objects on its three stages: the DenDome's (map 2:3), */
+#define BN4_PROJECTOR_EAGLE 0x23      /* ... The Eagle Tournament's (3:3), */
+#define BN4_PROJECTOR_RED_SUN 0x30    /* ... The Red Sun Tournament's (4:4); docs/rom/bn4.md, The tournament venues' projector */
 #define BN4_TOURNAMENT_DEN 0          /* the tournaments by their titles, each seen drawn: The Den Battle Tournament, */
 #define BN4_TOURNAMENT_EAGLE 1        /* ... The Eagle Tournament, */
 #define BN4_TOURNAMENT_RED_SUN 2      /* ... The Red Sun Tournament, */

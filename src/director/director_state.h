@@ -182,12 +182,13 @@ void duel_describe(FILE *f);
  * CONTINUE's state is back (over where the layer's flags say so; entered
  * and not over, on again from its bracket and round 1, with the HP
  * MegaMan walked in with); the Mr.Prog's cue, his welcome read (his terms
- * by its rank and the question, the cursor on No); each frame on the
+ * by its rank and the question, the cursor on No), or its `projector`'s,
+ * checked (BN4's bracket to study, nothing entered); each frame on the
  * layer's map; a round's battle is on, and back from it, `won` or not,
  * `spared` where the deleting blow was taken short. The rest is tourney.h's. */
 void tourney_begin_layer(void);
 void tourney_resume(void);
-void tourney_asked(void);
+void tourney_asked(bool projector);
 void tourney_update(void);
 bool tourney_fighting(void);
 void tourney_battle_over(bool won, bool spared);

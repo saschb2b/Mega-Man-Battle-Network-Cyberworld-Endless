@@ -38,11 +38,12 @@ void ng_place_ring(void) {
 	if (layer.ring < 0) return;
 	const Room *r = &layer.rooms[layer.ring];
 	int d = layer.ring_dir, cx = r->x + r->w / 2, cy = r->y + r->h / 2;
-	if (!ng_add_obj(OBJ_TOURNEY, cx + dir_dx[d], cy + dir_dy[d])) return;
-	for (int k = 1; k <= 2; ++k) {
-		int side = k == 1 ? 1 : -1;
-		NetObj *fan = ng_add_obj(OBJ_TOURNEY, cx + dir_dy[d] * side, cy + dir_dx[d] * side);
-		if (fan) fan->param = k;
+	/* (param: tourney_objs.h's TOURNEY_*: the Mr.Prog first, the layer's first talker of the kind) */
+	static const struct { int8_t far, side, param; } who[] = { { 0, 1, 0 }, { -1, -1, 1 }, { 1, 0, 3 }, { 1, 0, 4 } };
+	for (unsigned k = 0; k < sizeof who / sizeof *who; ++k) {
+		NetObj *o = ng_add_obj(OBJ_TOURNEY, cx + dir_dx[d] * who[k].far + dir_dy[d] * who[k].side, cy + dir_dy[d] * who[k].far + dir_dx[d] * who[k].side);
+		if (!o) return;
+		o->param = who[k].param;
 	}
 }
 

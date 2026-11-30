@@ -30,6 +30,7 @@ enum {
 	T_NONE,     /* no tournament on this layer */
 	T_WAIT,     /* its Mr.Prog stands, not entered */
 	T_ASK,      /* his terms and the question */
+	T_STUDY,    /* its projector checked: BN4's bracket to look at, nothing entered */
 	T_SAVE,     /* entered: the run saved first, its one save */
 	T_SCREEN,   /* BN4's bracket, off the map */
 	T_ROUND_IN, /* back on the map: the next round's card */
@@ -50,6 +51,7 @@ static struct {
 	bool told;           /* his terms said on this layer: a later talk is a box and the question */
 	bool counted;        /* ... and counted among the run's choices */
 	bool ask_due;        /* his cue came while no talk could begin */
+	bool study_due;      /* ... its projector's: the bracket to open */
 	bool won;            /* won on this layer, its prize given */
 	int fought_hp;
 } T;
@@ -72,13 +74,15 @@ void tourney_begin_layer(void) {
 	bool here = run.side_kind == LAYER_NORMAL && on_layer();
 	T.state = here ? T_WAIT : T_NONE;
 	T.t = T.round = T.fought_hp = 0;
-	T.out = T.spared = T.told = T.counted = T.ask_due = T.won = false;
+	T.out = T.spared = T.told = T.counted = T.ask_due = T.study_due = T.won = false;
 	if (here) draw();
 }
 
 void tourney_resume(void) {
 	if (T.state == T_NONE) return;
 	draw();
+	/* (its projector and hologram by the run's record, which the layer's making before the state could not read) */
+	tourney_objs_dress();
 	if (flag_get(LAYER_TOURNEY_WON_FLAG)) { T.won = true; T.round = 3; to(T_DONE); }
 	else if (flag_get(LAYER_TOURNEY_LOST_FLAG)) { T.out = true; to(T_DONE); }
 	else if (flag_get(LAYER_TOURNEY_IN_FLAG)) to(T_SAVE);
@@ -96,9 +100,10 @@ static bool ask(void) {
 	return true;
 }
 
-void tourney_asked(void) {
+void tourney_asked(bool projector) {
 	if (T.state != T_WAIT) return;
-	T.ask_due = true;
+	if (projector) T.study_due = true;
+	else T.ask_due = true;
 }
 
 /* MegaMan free on the map, nothing over it */
@@ -155,7 +160,15 @@ static void wait_update(void) {
 		entered();
 		return;
 	}
-	if (T.ask_due && ask()) { T.ask_due = false; to(T_ASK); }
+	if (T.ask_due && ask()) { T.ask_due = T.study_due = false; to(T_ASK); }
+	/* (its projector checked: the bracket as it stands before round 1) */
+	if (T.state == T_WAIT && T.study_due && free_now()) {
+		T.study_due = false;
+		draw();
+		cinema_input(CINEMA_HOLD);
+		boss_bracket_open(&T.b, 0, false);
+		to(T_STUDY);
+	}
 }
 
 /* Entered: the run saved of a free MegaMan (a CONTINUE comes back here),
@@ -219,6 +232,12 @@ void tourney_update(void) {
 		if (flag_get(LAYER_TOURNEY_IN_FLAG)) entered();
 		else to(T_WAIT);
 		break;
+	case T_STUDY:
+		if (!boss_bracket_back(T.t)) break;
+		cinema_input(CINEMA_FREE);
+		emu_encounters_hold(false);
+		to(T_WAIT);
+		break;
 	case T_SAVE: save_update(); break;
 	case T_SCREEN:
 		if (boss_bracket_back(T.t)) to(T.out ? T_LOST : T.round > 2 ? T_PRIZE : T_ROUND_IN);
@@ -241,7 +260,8 @@ static int foe(void) { return T.b.navi[T.round > 2 ? 2 : T.round]; }
 
 void tourney_describe(FILE *f) {
 	if (T.state == T_NONE) { fprintf(f, "bracket none\n"); return; }
-	const char *at = T.state == T_WAIT ? "waiting" : T.state == T_ASK ? "asking" : T.state == T_SAVE ? "entered" : T.state == T_SCREEN ? "screen"
+	const char *at = T.state == T_WAIT ? "waiting" : T.state == T_ASK ? "asking" : T.state == T_STUDY ? "study" : T.state == T_SAVE ? "entered"
+		: T.state == T_SCREEN ? "screen"
 		: T.state == T_DONE || T.state == T_PRIZE || T.state == T_LOST ? (T.out ? "lost" : "won") : "round";
 	fprintf(f, "bracket %s\nround %d\nroundfoe %s\nrank %d\ntourneyswon %d\n", at, T.round + 1, guardian(foe())->name, T.b.rank, bracket_rank());
 	if (T.state == T_FIGHT) fprintf(f, "roundhp %d\n", T.fought_hp);

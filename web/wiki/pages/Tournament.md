@@ -19,11 +19,15 @@ The **tournament** is a rare event on a layer in *Battle Network 4*'s manner. A 
 
 ## Where one stands
 
-- **An [[Acts|act]]'s first layer**, from act 2 on, on a ring: a small framed platform by one bridge, the Mr.Prog at its back and two Navis who came to watch beside him. The rival's duel keeps each act's second layer and the [[Guardians|guardian]] the third.
+- **An [[Acts|act]]'s first layer**, from act 2 on, on a ring: a small platform by one bridge with BN4's hologram projector at its back, the Mr.Prog and a Navi who came to watch. The rival's duel keeps each act's second layer and the [[Guardians|guardian]] the third.
 - **Rarely:** one act in four, by the run's seed. About 4 short runs in 10 hold one, 1 in 16 two; the [[Endless_Net|endless net]] about three in two cycles.
 - **Never** at the Nest, on a guardian's layer, on a side layer, or on the layer whose exit pad leads to the run's [[Glitch_layer|Glitch layer]]. It may share its layer with a [[Virus_Battler]].
 
 In [[Lan's_HP]], the ROUTE screen's row of a way whose first layer holds one says "Tournament", and MegaMan's read of it "A crowd of Navis' signals!". The Tournament switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out. Nothing is rolled as the act goes: where it stands and who is in it are the seed's, and a reset or a CONTINUE changes none of it.
+
+## The ring
+
+The ring carries BN4's own tournament venue. Its hologram projector stands at the back, read from the BN4 ROM, and it is the venue's by the tournament's rank: the DenDome's red and yellow machine, the Eagle Tournament's gold one, the Red Sun Tournament's white one. Over it stands a hologram of the first opponent in cyan. Checking the projector opens BN4's bracket with every entrant on it, to study before answering; leaving it enters nothing. BN4's pairings board is not there: it is wall art, and a net layer has no wall.
 
 ## The question
 

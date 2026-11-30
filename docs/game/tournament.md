@@ -654,12 +654,14 @@ run, a Navi chip a round, the act's card), this one holds.
 ### Where, and how rare
 
 - **An act's first layer**, on a ring of its own: a 3x3 platform off a
-  far room by one bridge, carved as a guardian's arena is and drawn as
-  the area's own framed pad, as ProtoMan's ring is. The Mr.Prog stands at
-  its back, facing the way in, and beside its middle two Navis who came
-  to watch, each with a line. No data lands on it. (The owner, on the
-  first build's lone Mr.Prog at a side path's end: "it doesn't look like
-  a tournament". A layer with no room for a ring still stands him there.) The rival's duel keeps each act's second
+  far room by one bridge, carved as a guardian's arena is. On it stand
+  BN4's venue's pieces (The venue's pieces, below), the Mr.Prog and a
+  Navi who came to watch, each with a line, all facing the way in (the
+  owner: "the npcs should face my way btw. not look into the void"). No
+  data lands on it, and the layer's way on never stands on it. (The
+  owner, on the first build's lone Mr.Prog at a side path's end: "it
+  doesn't look like a tournament". A layer with no room for a ring still
+  stands him there, alone.) The rival's duel keeps each act's second
   layer and the guardian the third, so no layer holds two fights with a
   Navi. It may share its layer with a Virus Battler.
 - **One act in four**, by the run's seed, from the second act on (the
@@ -676,6 +678,34 @@ run, a Navi chip a round, the act's card), this one holds.
   holds one says "Tournament", and MegaMan's read of it "A crowd of
   Navis' signals!" ([a fork's read](../world/level-design/fork-read.md)).
   The act's card and the arena say nothing of it.
+
+### The venue's pieces
+
+The owner, on the ring's first build: "u used a portal. no. we have this
+wallposter to show the tournament foes on interaction and this machine
+showing holograms of the enemies", with two pictures of BN4's Red Sun
+Tournament. Both were located in BN4's ROM ([The tournament's screens in
+BN4](../multirom/bn4-tournament.md), The venues), and asked how a board
+made for a wall should stand on a net layer, he chose "Projector only".
+
+- **The projector** stands at the ring's back: BN4's own machine, copied
+  from the player's ROM, the venue's by the tournament's rank: the
+  DenDome's red and yellow one for The Den Battle Tournament, the gold
+  one for The Eagle Tournament, the white one for The Red Sun Tournament
+  and the Free Tournament. So the ring's look climbs with the title.
+- **A hologram** of the first round's Navi stands over it in cyan, his
+  own overworld sprite with its palettes turned, as BN4's holograms are
+  their Navis' sprites in a cyan palette. It is gone once the tournament
+  is entered. BN4's green light cone under it is not moved.
+- **Checked**, the projector is the board's stand-in: MegaMan's "The
+  tournament's entrants,Lan!" and BN4's bracket opens with all eight on
+  it, to study before the Yes; A leaves it, nothing entered. Once the
+  tournament is entered it is switched off.
+- **Why by rank at all**, when a layer's objects are made before a
+  CONTINUE's state is back and the rank lives in that state: the layer's
+  NPC list names two fixed list-7 numbers, and which machine and whose
+  hologram they show is copied in as the layer begins and again once the
+  state is back (`tourney_objs_dress`).
 
 ### One try
 
@@ -781,7 +811,10 @@ keeps the run as it stood before the talk.
   `RING_SIZE` 3, a `ROOM_PAD` without the pad's stamp, never the exit's
   room), its three stood first by `ng_place_ring`, `ng_place_tourney` the
   side path's end where no ring fits (`src/net/net_tourney.c`,
-  `OBJ_TOURNEY`, `param` 1 and 2 the two who watch); `HOLDS_TOURNEY` for a way's read,
+  `OBJ_TOURNEY`, its `param` who stands: `src/layer/tourney_objs.h`);
+  the projector and the hologram in `src/layer/xnavi_venue.c`
+  (`FREE_VENUE`, list-7 `0x7D` and `0x0D`), the projector's check the
+  course's `T_STUDY`; `HOLDS_TOURNEY` for a way's read,
   "Tournament" on the ROUTE screen's row (`fork_panel_text.c`).
   `LAYER_MAKE`: `180-tournament-on-a-layer.txt`.
 - **His talk:** `ta_tourney` in the layer's archive (a welcome and the
@@ -880,3 +913,8 @@ layer; the refinements Claude's, shown to him as built):
 14. **The champion's moment is BN4's bracket** with MegaMan under its
     crown, no screen of ours: the owner asked for BN4's own win screen,
     and none was found (The champion's prize).
+15. **BN4's venue at the ring: the projector only.** Its hologram
+    projector by the tournament's rank, a hologram of the next opponent
+    over it, and the bracket shown where it is checked; no pairings
+    board, which is wall art in BN4 ("Projector only"). And whoever
+    stands on the ring faces the way in.

@@ -828,7 +828,7 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 	}
 	/* (and a tournament's, after him) */
 	if (layer_tourney(depth, kind)) {
-		npcs_held -= 3;
+		npcs_held -= 4;
 		ng_place_tourney(taken, order, n, next);
 	}
 	static int dx[256], dy[256];
@@ -936,7 +936,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
-	npcs_held += 3 * layer_tourney(depth, kind);         /* (a tournament's Mr.Prog and the two who watch, after him) */
+	npcs_held += 4 * layer_tourney(depth, kind);         /* (a tournament's Mr.Prog, a watcher, its projector and the hologram, after him) */
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
 	npcs_held = 0;

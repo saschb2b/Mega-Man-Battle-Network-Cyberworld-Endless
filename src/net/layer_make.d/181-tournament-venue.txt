@@ -1,0 +1,1 @@
+A tournament's ring holds BN4's hologram projector at its back with the first round's Navi's hologram over it, its Mr.Prog and one Navi who came to watch beside its middle and at its near corner (net_tourney.c's ng_place_ring; docs/game/tournament.md, The venue's pieces).
