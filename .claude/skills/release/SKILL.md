@@ -101,7 +101,10 @@ the last trailer everywhere; the notes open with it.
 - Discord: the release posts itself in `#announcements` (`discord-release.yml`,
   docs/project/discord.md, Releases there); press **Publish** on it so the
   servers that follow the channel get it. A missing post: `gh workflow run
-  discord-release.yml -f tag=vX.Y.Z`.
+  discord-release.yml -f tag=vX.Y.Z`. Then the threads the release
+  resolved: one line each with the version and link, drafted for the
+  owner's OK, a forum post closed after it (the discord-sweep skill,
+  section 8).
 - A new trailer on YouTube: the youtube-publish skill
   (`.claude/skills/youtube-publish/`; docs/project/youtube.md); once its
   row is on dev, its link to Discord beside the release's post: `gh
