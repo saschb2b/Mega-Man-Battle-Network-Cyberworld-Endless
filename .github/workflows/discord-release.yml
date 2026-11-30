@@ -46,9 +46,10 @@ jobs:
       - name: Post
         env:
           TAG: ${{ inputs.tag }}
-          VIDEO_ONLY: ${{ inputs.video_only && '--video-only' || '' }}
+          VIDEO_ONLY: ${{ inputs.video_only }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           DISCORD_RELEASE_ROLE: ${{ vars.DISCORD_RELEASE_ROLE }}
         run: |
           python3 -m pip install --user --break-system-packages --quiet pillow
-          python3 tools/discord_release.py "$TAG" $VIDEO_ONLY
+          if [ "$VIDEO_ONLY" = "true" ]; then set -- --video-only; fi
+          python3 tools/discord_release.py "$TAG" "$@"
