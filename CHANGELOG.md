@@ -35,15 +35,19 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"
 
-- **The tournament is your call now.** It no longer takes the guardian's
-  place by the run's seed. At the arena's door, from act 3, MegaMan asks
-  whether to enter: three NetBattles in a row with no heal between and a
-  Navi chip for every win, the act's guardian the final. The cursor
-  starts on No, and No costs nothing: the guardian is fought alone, as
-  in any act. The answer is saved at the door, so a quit and CONTINUE
-  comes back to it. It is offered in every run's act 3 and in acts 3, 4
-  and 5 of each cycle of the endless net, to a profile that has reached
-  the Nest, with Battle Network 4's ROM beside BN6's; the setup's
+- **The tournament is an event now, off the way, and it grows.** It no
+  longer stands in a guardian's place; arenas hold their guardian again.
+  On an act's first layer, rarely (about one act in four, from act 2), a
+  Mr.Prog runs a tournament on a ring of its own, two Navis watching, as
+  ProtoMan waits for his duel. His terms, then the question, the cursor on No. A Yes is
+  one try: Battle Network 4's bracket, three Navis in a row with no heal
+  between. Lose a round and you are out with 1 HP, as in ProtoMan's
+  netbattle, but the dive goes on. Only the champion is paid: a Navi
+  chip and a full heal. And each one a run wins makes the next a bigger
+  one, in BN4's own order: the Den Battle Tournament, then the Eagle
+  (tougher rounds, two Navi chips), the Red Sun (three) and the Free
+  Tournament, with the Navi you beat in the last final back for a
+  rematch. With Battle Network 4's ROM beside BN6's; the setup's
   Tournament switch still leaves it out (issue #922).
   Thanks to Agergo100 for the idea.
 

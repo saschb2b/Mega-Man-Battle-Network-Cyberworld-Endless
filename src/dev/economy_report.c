@@ -231,13 +231,11 @@ static void layer_guardian(LayerTally *t, int depth, int biome) {
 		t->g_chip += 1;
 	}
 	t->g_hpmem += 5;
-	/* (a tournament's two rounds before him: their results screens, as his,
-	 * and their Navis' chips) */
-	Encounter round[2];
-	int chips[2], codes[2], n = economy_bracket_rounds(depth, biome, round, chips, codes);
+	/* (a tournament on the act's first layer, entered and won: its
+	 * champion's prize, counted with the act's guardian's; its rounds pay
+	 * nothing) */
+	int chips[3], codes[3], n = economy_tourney_prize(depth - 2, chips, codes);
 	for (int r = 0; r < n; ++r) {
-		gain_reward(t, reward_pick(&round[r], bust_roll(), true, depth), FROM_GUARDIAN);
-		if (chips[r] <= 0) continue;
 		gain_chip(t, chips[r], codes[r] >= 26 ? '*' : (char)('A' + codes[r]));
 		t->g_chip += 1;
 	}

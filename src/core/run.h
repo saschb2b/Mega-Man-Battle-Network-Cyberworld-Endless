@@ -224,28 +224,30 @@ bool run_dark_act(int act);
  * first layer from the second holds one, run_debug_glitch) */
 bool run_glitch_at(int depth);
 extern bool run_debug_glitch;
-/* Whether the arena of the act of the run's layer at `depth` (a normal
- * layer's) offers the tournament, a bracket of three Navis whose final is
- * the act's guardian (docs/game/tournament.md): asked at the arena's door,
- * the guardian alone on a No. Once the profile has reached the Nest in
- * any run, every act from the third that can hold one: the short net's
- * third, the endless net's third to fifth each cycle; never the Glitch
- * layer's act, nor a run whose extras leave the tournament out. */
-bool run_bracket_at(int depth);
-/* (dev: --dev tourney, the tournament offered whatever the profile, the
- * switch and the Glitch layer's act still honoured; --dev tourneyyes, its
- * question answered Yes unasked, for a run no hand plays) */
+/* Whether the run's layer at `depth` (a normal layer's) holds a
+ * tournament (docs/game/tournament.md): an event off the way, entered at
+ * its Mr.Prog or left alone, as the rival's duel is. Rare: an act's first
+ * layer from the second act on, one act in four by the seed; never the
+ * Nest, the layer whose exit pad leads to the run's Glitch layer, nor a run whose extras leave
+ * the tournament out. */
+bool run_tourney_at(int depth);
+/* (dev: --dev tourney, one on every such layer; --dev tourneyyes, entered
+ * unasked once MegaMan stands free on its layer, for a run the autopilot
+ * plays; --dev tourneyrank=N, its rank whatever the run has won, -1 none) */
 extern bool run_debug_bracket, run_debug_bracket_yes;
-/* The bracket of an act (docs/game/tournament.md, The entrants): its
- * three Navis in their rounds' order, the final last, each at the version
- * and HP he is fought at, and four more to fill BN4's eight places, who
- * lose their matches. The rounds are drawn from the seed and the act from
- * `pool`, each Navi whose HP at his version fits his round's band as
- * likely as another, none twice, none of the run's past acts' guardians
- * and not the final wherever another fits (else the nearest by HP); the
- * final is the act's guardian as drawn (`final`, at `final_version` and
- * `final_hp`). The pool is the moved Navis of the games present, which
- * the caller reads from the ROMs (layer/bracket.c). */
+extern int run_debug_tourney_rank;
+/* A tournament's bracket (docs/game/tournament.md, The entrants): its
+ * three Navis in their rounds' order, each at the version and HP he is
+ * fought at, and four more to fill BN4's eight places, who lose their
+ * matches. Drawn from the seed and the act from `pool` at rank `rank` (0
+ * The Den Battle Tournament to 3 the Free Tournament: the tournaments the
+ * run has won, whose rounds' bands rise with it, pacing_round_band), each
+ * Navi whose HP at his version fits his round's band as likely as
+ * another, none twice, none of the run's guardians so far nor this act's
+ * wherever another fits (else the nearest by HP). `rematch`, where the
+ * pool holds him, is the Navi the run's last tournament ended on: he
+ * stands in the second round (0 none). The pool is the moved Navis of the
+ * games present, which the caller reads from the ROMs (layer/bracket.c). */
 #define BRACKET_POOL 48   /* (every Navi a pool can hold: BN6's 16, BN5's six, BN4's 25 seats, layer/bracket.c holds it so;
                              32 dropped BN4's proved past the tenth, SparkMan and BurnerMan, without a word) */
 #define BRACKET_OTHERS 4
@@ -259,13 +261,15 @@ typedef struct {
 } BracketPool;
 typedef struct {
 	int navi[3], version[3], hp[3];
+	int rank;
 	int others[BRACKET_OTHERS];
-	/* the Navi whose chip a round pays and his version: the round's own,
-	 * or for one of `stand_in`, one of BN6's own Navis drawn from the
-	 * round's band as a round's Navi is (from the seed and the act) */
-	int prize[2], prize_version[2];
+	/* the Navi whose chip a round's win counts toward the champion's prize
+	 * and his version: the round's own, or for one of `stand_in`, one of
+	 * BN6's own Navis drawn from the round's band as a round's Navi is
+	 * (from the seed and the act) */
+	int prize[3], prize_version[3];
 } RunBracket;
-void run_bracket_draw(int depth, int final, int final_version, int final_hp, const BracketPool *pool, RunBracket *b);
+void run_bracket_draw(int depth, int rank, int rematch, const BracketPool *pool, RunBracket *b);
 /* The copy's forms at the Glitch layer of `depth` (docs/game/glitch-layer.md):
  * the guardians the run has beaten, the last first, then the one that
  * last deleted MegaMan in any run (rivals.sav), then guardians the run set

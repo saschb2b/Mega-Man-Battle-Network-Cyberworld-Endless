@@ -16,6 +16,7 @@
 #include "net_arena.h"
 #include "net_detours.h"
 #include "net_glitch.h"
+#include "net_tourney.h"
 #include "net_landmarks.h"
 #include "net_layouts.h"
 #include "net_plan.h"
@@ -46,6 +47,7 @@ bool is_boss_depth(int depth) {
 
 NetObj *ng_add_obj(int type, int x, int y) {
 	if (layer.nobj >= MAX_OBJS) return NULL;
+	if (type == OBJ_MYSTERY && ng_on_ring(x, y)) return NULL;   /* (no data on a tournament's ring) */
 	NetObj *o = &layer.obj[layer.nobj++];
 	memset(o, 0, sizeof *o);
 	o->type = type;
@@ -235,7 +237,7 @@ static bool gap_on_way(int x, int y) {
  * navi, who stays where he stands. */
 static bool talks(int t) {
 	return t == OBJ_SHOP || t == OBJ_HEAL || t == OBJ_TRADER || t == OBJ_BUGTRADER || t == OBJ_NPC ||
-		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER;
+		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY;
 }
 
 /* Whether one MegaMan talks to stands within two panels of (x, y), three
@@ -323,6 +325,7 @@ static int exit_far(void) {
 	ng_walk_past_signature(dist);
 	int best = 0, bd = -1;
 	for (int i = 0; i < layer.nrooms; ++i) {
+		if (i == layer.ring) continue;   /* (never a tournament's ring: the way on stood in its middle, a warp pad under the three) */
 		int d = dist[layer.rooms[i].ay][layer.rooms[i].ax];
 		if (d > bd) { bd = d; best = i; }
 	}
@@ -634,7 +637,7 @@ static void place_ends(int kind, int biome, const ArenaInfo *arena) {
  * the pads left for the better data. */
 static int room_order(int *order) {
 	int n = 0;
-	for (int i = 0; i < layer.nrooms; ++i) if (i != 0 && i != layer.exit_room) order[n++] = i;
+	for (int i = 0; i < layer.nrooms; ++i) if (i != 0 && i != layer.exit_room && i != layer.ring) order[n++] = i;
 	for (int i = n - 1; i > 0; --i) { int j = rng_range(0, i); int t = order[i]; order[i] = order[j]; order[j] = t; }
 	/* services on the bigger platforms, the pads left for the better data */
 	for (int i = 0, k = 0; i < n; ++i)
@@ -823,6 +826,11 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 		--npcs_held;
 		place_battler(battler, taken, order, n, next);
 	}
+	/* (and a tournament's, after him) */
+	if (layer_tourney(depth, kind)) {
+		npcs_held -= 3;
+		ng_place_tourney(taken, order, n, next);
+	}
 	static int dx[256], dy[256];
 	int nde = dead_ends(dx, dy, 256), di = 0;
 	for (int i = nde - 1; i > 0; --i) {
@@ -897,6 +905,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	Services s;
 	ng_roll_services(&s, seed, depth, biome, kind);
 	int order[MAX_ROOMS], n = room_order(order), next = 0;
+	ng_place_ring();
 	place_services(&s, depth, kind, kit, order, n, &next);
 	/* the area's other props, set as the originals set theirs, before the
 	 * loose Mystery Data and bystanders fill the rooms: rows and the signs
@@ -927,6 +936,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
+	npcs_held += 3 * layer_tourney(depth, kind);         /* (a tournament's Mr.Prog and the two who watch, after him) */
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
 	npcs_held = 0;
@@ -954,7 +964,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	layer.boss_layer = kind == LAYER_NORMAL && is_boss_depth(depth);
 	if (kind == LAYER_SECRET) layer.boss_layer = !run.secret_cleared;
 	layer.dark = make_dark(kind);
-	layer.arena = layer.ante = -1;
+	layer.arena = layer.ante = layer.ring = -1;
 	ArenaInfo arena = { -1, -1, 0, 0, 0 };
 
 	/* bigger layouts deeper into a cycle */
@@ -970,6 +980,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	/* (a super boss's arena is bigger: docs/game/bosses/super-bosses.md) */
 	int arena_n = super_boss(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
 	build_layout(planned, sig, biome, size, rise, arena_n, &arena);
+	ng_ring_attach(depth, kind, rise);
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */
