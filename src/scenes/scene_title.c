@@ -26,7 +26,6 @@
 #include "saves.h"
 #include "saves_cloud.h"
 #include "second.h"
-#include "title_text.h"
 #include "title_menu.h"
 #include "title_setup.h"
 #include "text.h"
@@ -626,7 +625,7 @@ static void top_draw(int x0, int y0) {
 	/* (the cloud's word, over "BN5 found" where both are up: saves_cloud.h) */
 	if (saves_cloud_note(s, sizeof s, &t, &len)) cinema_note_box(x0, y0, s, t, len);
 	/* (a checkpoint that did not load, over them all: issue #1000) */
-	if (S.unloaded && S.t < UNLOADED_LEN) cinema_note_box(x0, y0, title_unloaded_words(), S.t, UNLOADED_LEN);
+	if (S.unloaded && S.t < UNLOADED_LEN) cinema_note_box(x0, y0, saves_unloaded_note(), S.t, UNLOADED_LEN);
 }
 
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */

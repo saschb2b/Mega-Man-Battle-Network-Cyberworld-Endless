@@ -252,7 +252,7 @@ A run whose `run.state` is missing, cut short or refused by the core
 (another game's, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
 `emu: GBA Savestate: ...`) is not continued: `director_resume` returns
 false having entered and saved nothing, and CONTINUE goes back to the
-title's menu, its note "The run did not load. It is kept." over it
+title's menu, its note "The run did not load. It is kept." (`saves_text.c`) over it
 for seven seconds. Every file of the run stays as it was, for a build or
 a device that loads it. Before, the engine entered the layer on a core
 it had never booted (issue #1000): BN6 ran from its power-on under the

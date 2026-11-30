@@ -24,6 +24,9 @@ const char *saves_panel_title(bool file);
  * area, the runs and best, and with `source` the system and the date;
  * a damaged file's only says so. The number of rows. */
 int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][64]);
+/* The title's note of a CONTINUE whose checkpoint did not load, the run
+ * kept as it was (issue #1000; one line, the picture's width) */
+const char *saves_unloaded_text(void);
 /* The line under home's panel: where the copy goes and how it went;
  * `blocked` where the saves could not be put back (backup_blocked) */
 void saves_status_line(const MirrorStatus *m, bool blocked, bool can_choose, char *out, size_t n);

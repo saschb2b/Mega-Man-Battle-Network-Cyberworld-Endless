@@ -292,6 +292,8 @@ bool saves_key(void) {
 	return true;
 }
 
+const char *saves_unloaded_note(void) { return saves_unloaded_text(); }
+
 void saves_tick(void) {
 	const Scene *scene = scene_current();
 	if (scene != &scene_title && scene != &scene_launcher && scene != &scene_saves) return;
