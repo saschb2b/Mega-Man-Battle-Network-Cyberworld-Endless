@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-11-30
+* **Update**: project/itch.md's record (docs/itch/: the description as 0.25.0 has it, eleven folders, a run's form and the tournament off the way; 0.25.0's devlog post recorded).
+* **Update**: project/youtube.md (0.25.0's trailer up, thumbnail A).
 * **Update**: project/discord.md (a release's trailer on YouTube as its own message beside the release's post, read from dev's table; posted alone once uploaded after the tag), project/youtube.md (the release's step ends with the video's link on Discord).
 * **Update**: multirom/bn4-tournament.md (The Free Tournament in a run: BN4's three tests of tournament 3 in its bracket screen, which skip the plates, the menu sprites' runner and the keys that leave, turned in the move; Not reached updated), rom/bn4.md (the bracket moved into BN6: BN4_BRACKET_FREE_SPAWN, BN4_BRACKET_FREE_RUN, BN4_BRACKET_FREE_KEYS and mode 0x34's routine), game/tournament.md (As built: the Free Tournament's bracket left as the other three), devtools/bracket-diff.md (no t3 case: the move draws the Free Tournament as the other three).
 * **Update**: code/layers.md (0.25.0's row of numbers: hand-written lines, pairs of units that include each other, the baseline's size).
