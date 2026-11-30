@@ -3,20 +3,31 @@ pays a guardian of another game in its own form. CROSS: BN5's ToadMan
 gives SpoutCross by his kind, Aqua, never his Soul. SOUL BN5: BN6's
 HeatMan gives NapalmSoul by his kind, Fire, now that it stands. SOUL BN4:
 HeatMan gives BN4's one moved Soul, ThunSoul, the one the run lacks: the powers line before his data and
-after it is taken; CROSS's and the Soul forms' power then taken in the next
-battle, after a quit and CONTINUE."""
+after it is taken, and his program draft with BN5's SoulT+1 in a Soul form
+and without it in CROSS; CROSS's and the Soul forms' power then taken in
+the next battle, after a quit and CONTINUE."""
 
 # (onehit: a short fight; quiet: no random battle on the way to his arena)
 BASE = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --dev onehit,quiet,'
 
 
-def course(form, power):
+# (BN5's SoulT+1, BN6's program 48: in a guardian's program draft only
+# where the run's form holds Souls, and leading it where he gives one the
+# run lacks; never in CROSS, where it would do nothing (docs/game/navicust.md,
+# 11, No dead option))
+SOULT = 'program:48'
+
+
+def course(form, power, soult=None):
+    """`soult`: SoulT+1 among his draft's offers (True), not (False), unread (None)"""
+    draft = [] if soult is None else [('until', 'pick=draft', 2000), ('expect', f'offers{"~" if soult else "!~"}{SOULT}')]
     return [
         ('expect', f'runform={form}'),
         ('expect', 'powers=none'),
         ('until', 'battle=guardian', 4200),
         ('until', 'data=fresh|data=waiting', 4600),
         ('expect', f'powers={power}'),
+        *draft,
         ('until', 'data=taken', 2000),
         ('expect', f'powers={power}'),
     ]
@@ -71,8 +82,8 @@ MANY = {
     # (no form asked: a new run is CROSS since the forms came out from behind their flag, and ToadMan pays SpoutCross,
     # where the mix, every run's until then, paid ToadSoul)
     'new-run-cross': dict(START=BASE.rstrip(',') + ' --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross')),
-    'cross-bn5-guardian': dict(START=BASE + 'form=1 --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross') + CROSS_USED),
-    'soul-bn5-bn6-guardian': dict(START=BASE + 'form=2 --guardian 1', NEEDS=('bn5',), STEPS=course('SOUL BN5', 'NapalmSoul') + SOUL_USED),
+    'cross-bn5-guardian': dict(START=BASE + 'form=1 --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross', soult=False) + CROSS_USED),
+    'soul-bn5-bn6-guardian': dict(START=BASE + 'form=2 --guardian 1', NEEDS=('bn5',), STEPS=course('SOUL BN5', 'NapalmSoul', soult=True) + SOUL_USED),
     # (SoulT+1 in a Soul form: the BeastOut helper's turn more, four a unison, where CROSS takes BeastOut)
     'soul-bn5-helper-turn': dict(START='layer --seed 15 --net-biome 0 --setup short,0,0,16,0 --dev god,quiet,hp=2000,form=2,souls=0x20,folder=181',
                                  NEEDS=('bn5',), STEPS=[('expect', 'runform=SOUL BN5'), ('expect', 'runsoulturn=1'),
@@ -80,5 +91,5 @@ MANY = {
     # (BN4's Souls unite in the Souls' engine BN5's ROM builds: both ROMs. ElecMan pays ThunSoul by his kind, Elec
     # (src/director/forms.c forms_pay_how); HeatMan's Fire Soul is not moved, so he paid a seeded one of those that are, which
     # turned from ThunSoul to AquaSoul as AquaSoul was moved)
-    'soul-bn4-bn6-guardian': dict(START=BASE + 'form=3 --guardian 2', NEEDS=('bn5', 'bn4'), STEPS=course('SOUL BN4', 'ThunSoul') + SOUL4_USED),
+    'soul-bn4-bn6-guardian': dict(START=BASE + 'form=3 --guardian 2', NEEDS=('bn5', 'bn4'), STEPS=course('SOUL BN4', 'ThunSoul', soult=True) + SOUL4_USED),
 }

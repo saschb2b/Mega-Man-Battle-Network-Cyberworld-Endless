@@ -299,7 +299,20 @@ skill (10 November 2026):
   offers it is a lying signifier, as the pool leaves out Humor and Rush.
   So it is in the pool only while the run holds a Soul as the layer is
   made, or the layer's guardian gives one. The layer-1 gift never has it,
-  nor BN6's own shop lists.
+  nor BN6's own shop lists. By the run's form ([MegaMan's forms](meta/forms.md)):
+  - **CROSS** holds no Soul and is given none, so SoulT+1 is never in its
+    pool, not even after BN5's or BN4's Navis, who pay a Cross there
+    (BN5's ToadMan's draft once listed it beside his SpoutCross).
+  - **SOUL BN5 and SOUL BN4**: the Souls held are the form's own
+    (`forms_held_layer`, as the layer was made), and the guardian who
+    gives one is any whose data pays a Soul the run lacks
+    (`forms_pay`), BN6's Navis and the other game's included; the
+    Cybeast and Bass pay none. A SOUL BN4 run's Souls count as BN5's do:
+    BN4's Souls unite in the Souls' engine BN5's ROM builds and take the
+    same turn more ([MegaMan's forms](meta/forms.md), BeastOut only in CROSS).
+  - **A run of before the forms** (the mix) keeps the rule it was played
+    by: BN5's Souls held, or a guardian of Team Colonel's or Team
+    ProtoMan's whose Soul it lacks.
 - **Where it comes from: the Soul's own guardian.** A guardian of the
   older Net who gives a Soul the run has none of puts SoulT+1 among his
   draft's three, where it fits the board and is not held, in the place of
@@ -332,8 +345,10 @@ skill (10 November 2026):
 Built (10 November 2026): `src/emu/xncp.c` (the program in BN6's tables),
 `src/core/xprograms.c` (BN5's record, name and lines), `navicust.c`'s pool
 entry behind `navicust_set_soul`, which `director_board.c`'s `soult_sync`
-sets as each layer is made from the Souls held then (`souls_layer_bn5`, the
-same on a CONTINUE's rebuild) and the layer's guardian. MegaMan's word for
+sets as each layer is made, by the run's form, from the Souls held then
+(`forms_held_layer`, the same on a CONTINUE's rebuild) and what the layer's
+guardian pays (`forms_pay`); `tests/scenarios/forms.py` reads the draft of
+each form's course. MegaMan's word for
 it: "SoulT+1: a Soul stays one more turn." Proved in both games by each
 game's own compile and battle (`build.py xdiff soul_soult`).
 

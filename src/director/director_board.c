@@ -16,12 +16,14 @@
 #include "director_folder.h"
 #include "director_state.h"
 #include "emu.h"
+#include "forms.h"
 #include "gamecall.h"
 #include "guardians.h"
 #include "meta.h"
 #include "save.h"
 #include "save_blob.h"
 #include "souls.h"
+#include "super_boss.h"
 #include "talk.h"
 #include "xncp.h"
 
@@ -228,18 +230,25 @@ void spins_sync(void) {
 }
 
 /* SoulT+1's place in the layer about to be offered (docs/game/navicust.md,
- * 11; navicust_set_soul): open while the run held a Soul as the layer was
- * made (souls_layer_bn5: the same on a CONTINUE's rebuild) or its guardian,
- * one of BN5's Team Colonel or Team ProtoMan, gives one it held none of, whose draft it
- * leads; never where the core has no program 48 (BN5's ROM not read). */
+ * 11; navicust_set_soul), by the run's form (docs/game/meta/forms.md):
+ * open while the run held a Soul as the layer was made (forms_held_layer:
+ * the same on a CONTINUE's rebuild) or its guardian gives one it held none
+ * of, whose draft it leads; never in CROSS, which holds no Soul and is
+ * given none, nor where the core has no program 48 (BN5's ROM not read).
+ * A run of before forms (the mix) by BN5's Souls alone, as it was: a
+ * guardian of Team Colonel's or Team ProtoMan's whose Soul it lacks. */
 void soult_sync(void) {
+	bool mix = run.form == RUN_FORM_MIX, souls = mix || run.form == RUN_FORM_SOUL_BN5 || run.form == RUN_FORM_SOUL_BN4;
+	unsigned held = mix ? souls_layer_bn5() : forms_held_layer();
 	bool gives = false;
 	for (int i = 0; i < layer.nobj; ++i) {
 		int navi = layer.obj[i].param;
-		if (layer.obj[i].type == OBJ_BOSS && (guardian_older(navi) || guardian_team(navi)))
-			gives = !(souls_layer_bn5() >> (guardian_bn5_ai(navi) - 1) & 1);
+		if (layer.obj[i].type != OBJ_BOSS) continue;
+		/* (the Cybeast and Bass pay no Soul: forms_after_boss) */
+		if (mix) gives = (guardian_older(navi) || guardian_team(navi)) && !(held >> (guardian_bn5_ai(navi) - 1) & 1);
+		else gives = souls && !super_boss(navi) && forms_pay(run.form, navi, held, run.layer_seed) != 0;
 	}
-	navicust_set_soul(xncp_installed() && (souls_layer_bn5() || gives), gives);
+	navicust_set_soul(xncp_installed() && souls && (held || gives), gives);
 }
 
 /* A key item the game gave (EV_ITEM_GIVEN): a ScrtData, which MegaMan
