@@ -145,90 +145,104 @@ void tourney_battle_over(bool won, bool spared) {
 	to(T_AFTER);
 }
 
+/* Its Mr.Prog waits: his cue come, his terms and the question */
+static void wait_update(void) {
+	/* (dev: entered unasked, for a run the autopilot plays, whose A says No) */
+	if (run_debug_bracket_yes && D.frame > 240 && free_now() && !bn6_held()) {
+		draw();
+		T.counted = true;
+		runlog_choice(CHOICE_TOURNEY_ASKED);
+		entered();
+		return;
+	}
+	if (T.ask_due && ask()) { T.ask_due = false; to(T_ASK); }
+}
+
+/* Entered: the run saved of a free MegaMan (a CONTINUE comes back here),
+ * then BN4's bracket, round 1 ahead */
+static void save_update(void) {
+	if ((D.checkpoint || !free_now() || bn6_held()) && T.t < FREE_MOST) return;
+	T.round = 0;
+	T.out = false;
+	screen();
+}
+
+/* Back on the map from the bracket: a beat, the map's theme hushed, then
+ * the round's Navi on his card */
+static void round_in_update(void) {
+	if (T.t == 1) { cinema_letterbox(true); cinema_input(CINEMA_HOLD); }
+	if (T.t < 10 && music_on()) game_call(BN6_PLAY_MUSIC, SONG_STOP, 0);
+	if (T.t < CARD_AFTER) return;
+	rival_met(T.b.navi[T.round]);
+	boss_title(T.b.navi[T.round], T.b.version[T.round], T.round);
+	to(T_TITLE);
+}
+
+/* Back from a round's battle: a beat, then the bracket with it settled */
+static void after_update(void) {
+	if (T.t == 1) { cinema_letterbox(true); cinema_input(CINEMA_HOLD); }
+	if (T.t < SCREEN_AFTER) return;
+	cinema_letterbox(false);
+	screen();
+}
+
+/* Its end's talk, begun a beat after the bracket and read to its close:
+ * whether it is over, MegaMan free again and the run to be saved */
+static bool end_talk(bool begun) {
+	if (T.t == 1) cinema_input(CINEMA_TALK);
+	if (T.t < 20) return false;
+	if (T.t == 20 && !begun) { T.t = 19; return false; }
+	if (talk_busy() || emu_read8(BN6_CHATBOX)) return false;
+	D.checkpoint = true;
+	cinema_input(CINEMA_FREE);
+	emu_encounters_hold(false);
+	to(T_DONE);
+	return true;
+}
+
+/* Its champion's prize (tourney_round.c); given, the run's record a rank
+ * up and the Navi its final ended on back next time */
+static void prize_update(void) {
+	if (!end_talk(T.t != 20 || tourney_prize_talk(&T.b))) return;
+	bracket_record_won(T.b.navi[2]);
+	runlog_choice(CHOICE_TOURNEY_WON);
+	T.won = true;
+}
+
 void tourney_update(void) {
 	if (T.state == T_NONE || T.state == T_DONE) return;
 	++T.t;
 	switch (T.state) {
-	case T_WAIT:
-		/* (dev: entered unasked, for a run the autopilot plays, whose A says No) */
-		if (run_debug_bracket_yes && D.frame > 240 && free_now() && !bn6_held()) { draw(); T.counted = true; runlog_choice(CHOICE_TOURNEY_ASKED); entered(); break; }
-		if (T.ask_due && ask()) { T.ask_due = false; to(T_ASK); }
-		break;
+	case T_WAIT: wait_update(); break;
 	case T_ASK:
 		if (talk_busy() || emu_read8(BN6_CHATBOX)) break;
 		if (flag_get(LAYER_TOURNEY_IN_FLAG)) entered();
 		else to(T_WAIT);
 		break;
-	case T_SAVE:
-		/* (the run saved of a free MegaMan; a CONTINUE comes back here) */
-		if ((D.checkpoint || !free_now() || bn6_held()) && T.t < FREE_MOST) break;
-		T.round = 0;
-		T.out = false;
-		screen();
-		break;
+	case T_SAVE: save_update(); break;
 	case T_SCREEN:
-		if (!boss_bracket_back(T.t)) break;
-		if (T.out) to(T_LOST);
-		else if (T.round > 2) to(T_PRIZE);
-		else to(T_ROUND_IN);
+		if (boss_bracket_back(T.t)) to(T.out ? T_LOST : T.round > 2 ? T_PRIZE : T_ROUND_IN);
 		break;
-	case T_ROUND_IN:
-		if (T.t == 1) { cinema_letterbox(true); cinema_input(CINEMA_HOLD); }
-		/* (the map's theme the map entered again started, hushed) */
-		if (T.t < 10 && music_on()) game_call(BN6_PLAY_MUSIC, SONG_STOP, 0);
-		if (T.t < CARD_AFTER) break;
-		rival_met(T.b.navi[T.round]);
-		boss_title(T.b.navi[T.round], T.b.version[T.round], T.round);
-		to(T_TITLE);
-		break;
+	case T_ROUND_IN: round_in_update(); break;
 	case T_TITLE:
 		if (!cinema_busy()) fight();
 		break;
-	case T_FIGHT: break;
-	case T_AFTER:
-		if (T.t == 1) { cinema_letterbox(true); cinema_input(CINEMA_HOLD); }
-		if (T.t < SCREEN_AFTER) break;
-		cinema_letterbox(false);
-		screen();
-		break;
-	case T_PRIZE:
-		if (T.t == 1) cinema_input(CINEMA_TALK);
-		if (T.t < 20) break;
-		if (T.t == 20 && !tourney_prize_talk(&T.b)) { T.t = 19; break; }
-		if (talk_busy() || emu_read8(BN6_CHATBOX)) break;
-		/* (won: the run's record a rank up, the Navi its final ended on back next time) */
-		bracket_record_won(T.b.navi[2]);
-		runlog_choice(CHOICE_TOURNEY_WON);
-		T.won = true;
-		D.checkpoint = true;
-		cinema_input(CINEMA_FREE);
-		emu_encounters_hold(false);
-		to(T_DONE);
-		break;
-	case T_LOST:
-		if (T.t == 1) cinema_input(CINEMA_TALK);
-		if (T.t < 20) break;
-		if (T.t == 20 && !talk_start(tourney_lost_words(T.spared), FACE_LAN)) { T.t = 19; break; }
-		if (talk_busy() || emu_read8(BN6_CHATBOX)) break;
-		D.checkpoint = true;
-		cinema_input(CINEMA_FREE);
-		emu_encounters_hold(false);
-		to(T_DONE);
-		break;
+	case T_AFTER: after_update(); break;
+	case T_PRIZE: prize_update(); break;
+	case T_LOST: end_talk(T.t != 20 || talk_start(tourney_lost_words(T.spared), FACE_LAN)); break;
 	default: break;
 	}
 }
 
-bool tourney_busy(void) { return T.state >= T_SAVE && T.state < T_DONE; }
-
 bool tourney_won(void) { return T.won; }
 
-int tourney_foe(void) { return T.state == T_NONE ? 0 : T.b.navi[T.round > 2 ? 2 : T.round]; }
+/* The Navi of the round under way */
+static int foe(void) { return T.b.navi[T.round > 2 ? 2 : T.round]; }
 
 void tourney_describe(FILE *f) {
 	if (T.state == T_NONE) { fprintf(f, "bracket none\n"); return; }
 	const char *at = T.state == T_WAIT ? "waiting" : T.state == T_ASK ? "asking" : T.state == T_SAVE ? "entered" : T.state == T_SCREEN ? "screen"
 		: T.state == T_DONE || T.state == T_PRIZE || T.state == T_LOST ? (T.out ? "lost" : "won") : "round";
-	fprintf(f, "bracket %s\nround %d\nroundfoe %s\nrank %d\ntourneyswon %d\n", at, T.round + 1, guardian(tourney_foe())->name, T.b.rank, bracket_rank());
+	fprintf(f, "bracket %s\nround %d\nroundfoe %s\nrank %d\ntourneyswon %d\n", at, T.round + 1, guardian(foe())->name, T.b.rank, bracket_rank());
 	if (T.state == T_FIGHT) fprintf(f, "roundhp %d\n", T.fought_hp);
 }

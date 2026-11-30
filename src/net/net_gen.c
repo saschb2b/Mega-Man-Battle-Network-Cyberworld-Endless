@@ -16,6 +16,7 @@
 #include "net_arena.h"
 #include "net_detours.h"
 #include "net_glitch.h"
+#include "net_tourney.h"
 #include "net_landmarks.h"
 #include "net_layouts.h"
 #include "net_plan.h"
@@ -44,17 +45,9 @@ bool is_boss_depth(int depth) {
 	return p % 3 == 2 || p == 18 || run_short_nest(depth);
 }
 
-/* Whether cell (x, y) is on the layer's tournament ring */
-static bool on_ring(int x, int y) {
-	if (layer.ring < 0) return false;
-	const Room *r = &layer.rooms[layer.ring];
-	return x >= r->x && x < r->x + r->w && y >= r->y && y < r->y + r->h;
-}
-
 NetObj *ng_add_obj(int type, int x, int y) {
 	if (layer.nobj >= MAX_OBJS) return NULL;
-	/* (no data on a tournament's ring: it is the three's who stand there) */
-	if (type == OBJ_MYSTERY && on_ring(x, y)) return NULL;
+	if (type == OBJ_MYSTERY && ng_on_ring(x, y)) return NULL;   /* (no data on a tournament's ring) */
 	NetObj *o = &layer.obj[layer.nobj++];
 	memset(o, 0, sizeof *o);
 	o->type = type;
@@ -332,9 +325,7 @@ static int exit_far(void) {
 	ng_walk_past_signature(dist);
 	int best = 0, bd = -1;
 	for (int i = 0; i < layer.nrooms; ++i) {
-		/* (never a tournament's ring: the way on stood in its middle, a warp
-		 * pad under the three, and the owner took the ring for a portal) */
-		if (i == layer.ring) continue;
+		if (i == layer.ring) continue;   /* (never a tournament's ring: the way on stood in its middle, a warp pad under the three) */
 		int d = dist[layer.rooms[i].ay][layer.rooms[i].ax];
 		if (d > bd) { bd = d; best = i; }
 	}
@@ -793,42 +784,6 @@ static void place_battler(int battler, uint8_t *taken, const int *order, int n, 
 	if (o) o->param = battler;
 }
 
-/* A tournament's ring stood: its Mr.Prog at the back, facing the way in,
- * and beside the middle the two who came to watch (param 1 and 2); before
- * anything else is placed, so the ring is theirs. False where the layer
- * has no ring, or its Mr.Prog found no place on it */
-static bool ring_stands(void) {
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_TOURNEY) return true;
-	return false;
-}
-
-static void place_ring(void) {
-	if (layer.ring < 0) return;
-	const Room *r = &layer.rooms[layer.ring];
-	int d = layer.ring_dir, cx = r->x + r->w / 2, cy = r->y + r->h / 2;
-	if (!ng_add_obj(OBJ_TOURNEY, cx + dir_dx[d], cy + dir_dy[d])) return;
-	for (int k = 1; k <= 2; ++k) {
-		int side = k == 1 ? 1 : -1;
-		NetObj *fan = ng_add_obj(OBJ_TOURNEY, cx + dir_dy[d] * side, cy + dir_dx[d] * side);
-		if (fan) fan->param = k;
-	}
-}
-
-/* A tournament's Mr.Prog (net_pieces.c's layer_tourney): on its ring; where
- * the layer had no room for one, off the way at a side path's end the data
- * left free, the longest first; else in a room */
-#define RING_SIZE 3   /* its ring, panels a side */
-static void place_tourney(uint8_t *taken, const int *order, int n, int *next) {
-	int x, y;
-	DetourEnd end;
-	NetObj *o = NULL;
-	if (ring_stands()) return;
-	for (int min = DETOUR_BLUE; min >= 1 && !o; min -= 2)
-		if (ng_detour_end(min, taken, &end)) o = ng_add_obj(OBJ_TOURNEY, end.x, end.y);
-	if (!o) { o = PLACE(OBJ_TOURNEY); ++*next; }
-}
-
 /* ... taken away once the layer is whole, where the run's extras have no
  * Virus Battler (docs/game/meta/extras.md): every other object stands
  * where his layer would have it */
@@ -874,7 +829,7 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 	/* (and a tournament's, after him) */
 	if (layer_tourney(depth, kind)) {
 		npcs_held -= 3;
-		place_tourney(taken, order, n, next);
+		ng_place_tourney(taken, order, n, next);
 	}
 	static int dx[256], dy[256];
 	int nde = dead_ends(dx, dy, 256), di = 0;
@@ -950,7 +905,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	Services s;
 	ng_roll_services(&s, seed, depth, biome, kind);
 	int order[MAX_ROOMS], n = room_order(order), next = 0;
-	place_ring();
+	ng_place_ring();
 	place_services(&s, depth, kind, kit, order, n, &next);
 	/* the area's other props, set as the originals set theirs, before the
 	 * loose Mystery Data and bystanders fill the rooms: rows and the signs
@@ -1025,14 +980,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	/* (a super boss's arena is bigger: docs/game/bosses/super-bosses.md) */
 	int arena_n = super_boss(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
 	build_layout(planned, sig, biome, size, rise, arena_n, &arena);
-	/* (a tournament's ring: a platform of its own off a far room, carved by
-	 * one bridge as a guardian's arena is, and a pad as ProtoMan's ring
-	 * is; where none fits, its Mr.Prog stands at a side path's end) */
-	ArenaInfo ring;
-	if (layer_tourney(depth, kind) && (layer.ring = arena_attach(RING_SIZE, &ring, false, rise)) >= 0) {
-		layer.ring_dir = ring.dir;
-		layer.rooms[layer.ring].kind = ROOM_PAD;
-	}
+	ng_ring_attach(depth, kind, rise);
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */

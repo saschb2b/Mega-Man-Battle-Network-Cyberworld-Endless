@@ -6,6 +6,7 @@
 #include "chips.h"
 #include "data.h"
 #include "flags.h"
+#include "guardian_objs.h"
 #include "guardians.h"
 #include "loot.h"
 #include "pacing.h"
@@ -104,25 +105,13 @@ int bracket_chip(int navi, int version, int depth, int *code) {
 	if (guardian_bn4(navi)) return 0;
 	int chip = navi_chip(navi, version);
 	if (chip <= 0) return 0;
-	/* (its letter where the folder holds it, else its *, as a guardian's
-	 * Navi chip comes: guardian_objs.c) */
-	ChipInfo ci;
-	chip_info(chip, &ci);
-	char c = ci.ncodes ? ci.codes[0] : '*';
-	bool held = false;
-	for (int k = 0; k < 3 && run.codes[k]; ++k) held |= c == 'A' + run.codes[k] - 1;
-	if (!held && memchr(ci.codes, '*', (size_t)ci.ncodes)) c = '*';
-	*code = c == '*' ? 26 : c - 'A';
+	/* (its letter where the folder holds it, else its *, as a guardian's Navi chip comes) */
+	*code = guardian_chip_code(chip);
 	return chip;
 }
 
 int bracket_tournament(int rank) {
 	return rank >= 3 ? BN4_TOURNAMENT_FREE : rank == 2 ? BN4_TOURNAMENT_RED_SUN : rank == 1 ? BN4_TOURNAMENT_EAGLE : BN4_TOURNAMENT_DEN;
-}
-
-const char *bracket_title(int rank) {
-	static const char *const titles[4] = { "The Den Battle Tournament", "The Eagle Tournament", "The Red Sun Tournament", "The Free Tournament" };
-	return titles[rank < 0 ? 0 : rank > 3 ? 3 : rank];
 }
 
 void bracket_entrants(const RunBracket *b, int won, bool out, XbrEntrant e[BN4_ENTRANTS]) {

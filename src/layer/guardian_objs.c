@@ -61,12 +61,7 @@ static const Guardian *guardian_faced(int navi) {
  * BN5's and BN4's his own registered (V1, or SP from the fourth act:
  * docs/game/bosses/bn5-navis.md, BN5's Navis; BN4's a BN6 kin's while his
  * own sits out, docs/game/bosses/bn4-navis.md); its code into *code, 0 none */
-static int guardian_chip(const GuardianStage *g, int *code) {
-	*code = 26;
-	if (guardian_moved(g->navi)) return xguardian_chip(g->navi, run.depth, code);
-	/* (a super boss's GigaChip, in its one code: super_boss.h) */
-	int chip = super_boss(g->navi) ? super_chip(g->navi, g->version) : navi_chip(g->navi, g->version);
-	if (chip <= 0) return chip;
+int guardian_chip_code(int chip) {
 	ChipInfo ci;
 	chip_info(chip, &ci);
 	/* (its letter where the folder holds it, else its * where BN6 has one,
@@ -76,7 +71,15 @@ static int guardian_chip(const GuardianStage *g, int *code) {
 	bool held = false;
 	for (int k = 0; k < 3 && run.codes[k]; ++k) held |= c == 'A' + run.codes[k] - 1;
 	if (!held && memchr(ci.codes, '*', (size_t)ci.ncodes)) c = '*';
-	*code = c == '*' ? 26 : c - 'A';
+	return c == '*' ? 26 : c - 'A';
+}
+
+static int guardian_chip(const GuardianStage *g, int *code) {
+	*code = 26;
+	if (guardian_moved(g->navi)) return xguardian_chip(g->navi, run.depth, code);
+	/* (a super boss's GigaChip, in its one code: super_boss.h) */
+	int chip = super_boss(g->navi) ? super_chip(g->navi, g->version) : navi_chip(g->navi, g->version);
+	if (chip > 0) *code = guardian_chip_code(chip);
 	return chip;
 }
 

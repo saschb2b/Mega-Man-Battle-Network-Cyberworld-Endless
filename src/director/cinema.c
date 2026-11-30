@@ -43,7 +43,7 @@ static struct {
 	int white_t, white_in, white_hold, white_out;   /* a slow fade to white and back, its frame and its parts */
 	int shake, shake_amp;
 	int card, card_t, card_len;
-	char top[48], name[48], line1[48], line2[48], line3[48];
+	char top[48], name[48], line1[48], line2[48];
 	SDL_Color accent;
 	int arrow_dir, arrow_t, arrow_len;   /* the way-on arrow: screen direction 0-7, frames shown, of */
 	bool arrow_heal;                     /* it leads to the Recovery Mr. Prog: green, the map's Heal */
@@ -175,11 +175,8 @@ static void card(int kind, const char *top, const char *name, const char *l1, co
 	snprintf(C.name, sizeof C.name, "%s", name ? name : "");
 	snprintf(C.line1, sizeof C.line1, "%s", l1 ? l1 : "");
 	snprintf(C.line2, sizeof C.line2, "%s", l2 ? l2 : "");
-	C.line3[0] = 0;
 	C.accent = accent;
 }
-
-void cinema_card_more(const char *line3) { snprintf(C.line3, sizeof C.line3, "%s", line3 ? line3 : ""); }
 
 void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames) {
 	card(CARD_TITLE, top, name, epithet, NULL, accent, frames);
@@ -200,7 +197,7 @@ void cinema_on_map(bool on_map) { C.off_map = !on_map; }
 void cinema_describe(FILE *f) {
 	static const char *const kinds[4] = { "none", "title", "area", "grand" };
 	if (C.card == CARD_NONE) return;
-	fprintf(f, "card %s\ncardsays %s / %s / %s / %s / %s\n", kinds[C.card], C.top, C.name, C.line1, C.line2, C.line3);
+	fprintf(f, "card %s\ncardsays %s / %s / %s / %s / %s\n", kinds[C.card], C.top, C.name, C.line1, C.line2, "");
 }
 
 void cinema_card_yield(void) {
@@ -332,7 +329,7 @@ static void draw_grand(int x0, int y0) {
 /* The area card's parts at (x0, y0), `a` its opacity and `t` its frame */
 static void area_parts(int x0, int y0, int a, int t) {
 	int y = y0 + 44;
-	fill_rect(x0, y - 8, CORE_W, C.line3[0] ? 92 : C.line2[0] ? 80 : 68, rgba(0, 0, 16, 150 * a / 255));
+	fill_rect(x0, y - 8, CORE_W, C.line2[0] ? 80 : 68, rgba(0, 0, 16, 150 * a / 255));
 	text_draw(x0 + CORE_W / 2, y, C.top, with_alpha(C.accent, a * ease(t, 0) / 255), TEXT_CENTER);
 	int in = ease(t, 4);
 	int sc = name_scale(C.name);
@@ -341,7 +338,6 @@ static void area_parts(int x0, int y0, int a, int t) {
 	fill_rect(x0 + (CORE_W - line) / 2, y + 38, line, 1, with_alpha(C.accent, a));
 	text_draw(x0 + CORE_W / 2, y + 42, C.line1, with_alpha(rgba(216, 216, 232, 255), a * ease(t, 14) / 255), TEXT_CENTER);
 	text_draw(x0 + CORE_W / 2, y + 42 + TEXT_H, C.line2, with_alpha(rgba(216, 216, 232, 255), a * ease(t, 18) / 255), TEXT_CENTER);
-	if (C.line3[0]) text_draw(x0 + CORE_W / 2, y + 42 + 2 * TEXT_H, C.line3, with_alpha(rgba(216, 216, 232, 255), a * ease(t, 22) / 255), TEXT_CENTER);
 }
 
 /* The card whole once its parts have come in (its last line EASE_IN
@@ -352,7 +348,7 @@ static void area_parts(int x0, int y0, int a, int t) {
 static struct { SDL_Texture *tex; int serial, lost, h; } still;
 
 static bool area_still(int x0, int y0) {
-	int h = C.line3[0] ? 92 : C.line2[0] ? 80 : 68;
+	int h = C.line2[0] ? 80 : 68;
 	if (!still.tex || still.serial != card_serial || still.lost != P.textures_lost || still.h != h) {
 		if (still.tex && still.lost == P.textures_lost) SDL_DestroyTexture(still.tex);
 		still.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, CORE_W, h);

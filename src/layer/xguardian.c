@@ -55,8 +55,14 @@ static Encounter moved_encounter(int id, int version) {
 	return e;
 }
 
+/* BN4's: his V1's id and the three after it */
+static Encounter bn4_encounter(int navi, int version) {
+	int v1 = xguardian_bn4_v1(navi);
+	return moved_encounter(v1 >= 0 && version >= 0 && version <= 3 ? xnavi_bn4_id(v1 + version) : -1, version);
+}
+
 Encounter xguardian_encounter(int navi, int version) {
-	return guardian_bn4(navi) ? xguardian_bn4_encounter(navi, version) : moved_encounter(xguardian_id(navi, version), version);
+	return guardian_bn4(navi) ? bn4_encounter(navi, version) : moved_encounter(xguardian_id(navi, version), version);
 }
 
 bool xguardian_bn4_fightable(int navi) {
@@ -64,11 +70,6 @@ bool xguardian_bn4_fightable(int navi) {
 	for (int v = 0; v1 >= 0 && v < 4; ++v)
 		if (xnavi_bn4_id(v1 + v) < 0) return false;
 	return v1 >= 0;
-}
-
-Encounter xguardian_bn4_encounter(int navi, int version) {
-	int v1 = xguardian_bn4_v1(navi);
-	return moved_encounter(v1 >= 0 && version >= 0 && version <= 3 ? xnavi_bn4_id(v1 + version) : -1, version);
 }
 
 int xguardian_named(int xrom, int id) {

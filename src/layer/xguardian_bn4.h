@@ -14,7 +14,7 @@
 int xguardian_bn4_count(void);
 int xguardian_bn4_navi(int k);
 /* His BN4 V1 enemy id (his versions the next three), -1 none: whether he is fought here and his battle are xguardian.h's
- * (xguardian_bn4_fightable, xguardian_bn4_encounter) */
+ * (xguardian_bn4_fightable, xguardian_encounter) */
 int xguardian_bn4_v1(int navi);
 /* His name, epithet and colour on a card; NULL for one not proved */
 const Guardian *xguardian_bn4_look(int navi);

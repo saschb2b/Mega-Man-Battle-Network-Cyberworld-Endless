@@ -13,14 +13,9 @@
 /* (Its course's hooks for the director's frame, a layer's begin and a
  * CONTINUE are director_state.h's: tourney_begin_layer, tourney_resume,
  * tourney_asked, tourney_update, tourney_fighting, tourney_battle_over.) */
-/* Its course holds the layer (from the Yes to its end): no warp, no other
- * staging. */
-bool tourney_busy(void);
 /* This layer's tournament won (MegaMan's Tournament colors:
  * docs/game/looks-earning.md, Earning). */
 bool tourney_won(void);
-/* The Navi of the round under way (a battle's foe, for its record). */
-int tourney_foe(void);
 /* The tournament in a state's words (director_describe; tests/scenarios'
  * extras_tourney): `bracket none` on a layer without one; else waiting
  * (its Mr.Prog stands, not entered), asking (his question open), entered

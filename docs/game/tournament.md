@@ -474,7 +474,7 @@ older nets on (`pool_bn4`); BN4's HP ladder (V1 500, V2 900, V3 1300, SP
 1700, read from BN4's records) held to a round's top as BN5's are, so V1
 in round 1 and V2 held to the band's top in round 2. On BN4's bracket he
 stands on BN4's own plate, `0x00`, not a composed face. His battle is his
-moved id (0x384 on) at the round's version (`xguardian_bn4_encounter`),
+moved id (0x384 on) at the round's version (`xguardian_encounter`),
 his battle sprite filled into the room BN4's Navis share as its record is
 written ([Battle sprites by battle](../multirom/bn4-navis.md#battle-sprites-by-battle)).
 He was never a final at first: the final is the act's guardian as drawn
@@ -777,10 +777,11 @@ keeps the run as it stood before the talk.
 
 - **Its layers:** `run_tourney_at` (`src/core/run_tourney.c`);
   `layer_tourney` (`src/net/net_pieces.c`); the ring carved with
-  `arena_attach` after the layout (`layer.ring`, `RING_SIZE` 3, a
-  `ROOM_PAD`), its three stood first by `place_ring`, `place_tourney` the
-  side path's end where no ring fits (`src/net/net_gen.c`, `OBJ_TOURNEY`,
-  `param` 1 and 2 the two who watch); `HOLDS_TOURNEY` for a way's read,
+  `arena_attach` after the layout (`ng_ring_attach`: `layer.ring`,
+  `RING_SIZE` 3, a `ROOM_PAD` without the pad's stamp, never the exit's
+  room), its three stood first by `ng_place_ring`, `ng_place_tourney` the
+  side path's end where no ring fits (`src/net/net_tourney.c`,
+  `OBJ_TOURNEY`, `param` 1 and 2 the two who watch); `HOLDS_TOURNEY` for a way's read,
   "Tournament" on the ROUTE screen's row (`fork_panel_text.c`).
   `LAYER_MAKE`: `180-tournament-on-a-layer.txt`.
 - **His talk:** `ta_tourney` in the layer's archive (a welcome and the

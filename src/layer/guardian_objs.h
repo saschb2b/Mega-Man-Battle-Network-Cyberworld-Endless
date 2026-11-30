@@ -17,6 +17,10 @@
 #define LAYER_EXIT_OPEN_FLAG     0x144C   /* the exit pad shows */
 #define LAYER_SUPER_SEAL_FLAG    0x1452   /* a super boss's staging (docs/game/bosses/): Bass's stone shakes */
 #define LAYER_SUPER_POSE_FLAG    0x1454   /* ... and he strikes his pose, out of the white */
+/* The code a Navi chip `chip` of BN6's is given in (0-25, 26 its *): its
+ * letter where the run's folder holds it, else its * where BN6 has one */
+int guardian_chip_code(int chip);
+
 typedef struct {
 	int navi;                  /* 0: the layer has no guardian */
 	int version;               /* 0-2, as make_boss sets it (a super boss's: BN6's version index, super_boss.h) */

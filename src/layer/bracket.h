@@ -33,9 +33,8 @@ void bracket_draw(int depth, int rank, int rematch, RunBracket *b);
 int bracket_chip(int navi, int version, int depth, int *code);
 /* BN4's tournament whose title the screen shows at rank `rank`: The Den
  * Battle Tournament, The Eagle Tournament, The Red Sun Tournament, then
- * the Free Tournament, BN4's own four in its order; and its name */
+ * the Free Tournament, BN4's own four in its order */
 int bracket_tournament(int rank);
-const char *bracket_title(int rank);
 /* The eight entrants, `won` rounds of MegaMan's settled (0 before the
  * first, 3 after the final): MegaMan first, the first round's Navi beside
  * him, the second's in the next pair, the final's in the other half; the
