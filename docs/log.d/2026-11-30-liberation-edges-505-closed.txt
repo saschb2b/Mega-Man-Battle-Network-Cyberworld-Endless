@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-11-30T12:00:00Z
-* **Update**: world/level-design/side-pieces.md (BN5's Liberation boards take the edge cut: the drips under their faces set, the blobs and fins learned and set nowhere, measured on all nine boards; the survey's kinds 4 and 5 closed with issue #505, each where it stands or why not).
