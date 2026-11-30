@@ -3,7 +3,7 @@ type: Tool
 title: "The bracket's differential"
 description: "`tools/xbracket.py` runs BN4 Red Sun's tournament bracket in romlab and its move into BN6 in the host build from the same entrants, and compares their frames pixel for pixel on the screen's own clock, with mutations of the comparator and of the move."
 tags: [devtools, multirom, bn4, differential]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-05T13:59:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:05:28Z }
 sources:
   - id: tool
     resource: "tools/xbracket.py, tools/xrecipe_bracket.py, src/emu/xbracket.c"

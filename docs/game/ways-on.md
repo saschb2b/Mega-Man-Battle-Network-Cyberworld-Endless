@@ -3,7 +3,7 @@ type: Design
 title: "A layer's ways on, chosen at the pad"
 description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the pink pad (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
 tags: [game, design, ui, progression]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:08:00Z }
 sources:
   - id: issue
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/922"

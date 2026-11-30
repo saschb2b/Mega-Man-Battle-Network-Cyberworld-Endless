@@ -3,7 +3,7 @@ type: Research
 title: "BN4's tournament screens"
 description: "BN4 Red Sun's tournament presentation located in its ROM and driven in romlab: the bracket screen (main mode 0x24) and the RAM it draws from, the four tournaments, how a round's result shows, what opens it in a script, no versus screen found; the two ways into a run measured, the bracket moved into BN6 as its main mode 0x3C by a recipe and proved pixel for pixel against BN4's own, and how BN4 draws a plate, every BN6 and BN5 entrant's face made into one from his own game's art, proved on BN4's bracket and built into the moved one at install."
 tags: [multirom, bn4, tournament, research]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:05:28Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
