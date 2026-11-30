@@ -323,7 +323,7 @@ the lost route. Checked against the smells:
 As built: `ForkWay.signal` (`SIGNAL_NAVI`, `SIGNAL_THREE`,
 `SIGNAL_BEAST`, `SIGNAL_DARK`), set where the rows are written
 (`home_fork.c`, `fork_offer.c`) by the same facts `home_port_words`
-reads; `signal`, `off_map` and `slip` in `fork_panel_draw.c`;
+reads; `signal_wave`, `off_map` and `slip` in `fork_panel_draw.c`;
 `WAY_MISSED` and `WAY_SHUT`. The lost route is a bit of
 `run.dark_taken` (`RUN_ROUTE_MISSED`), set as the dark layer is left
 with its route hidden (`run_left`), cleared as the fork at home is

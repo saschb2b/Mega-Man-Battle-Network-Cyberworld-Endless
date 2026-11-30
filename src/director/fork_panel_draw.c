@@ -199,7 +199,7 @@ static void wave_row(int x, int y, int kind, int phase, int amp) {
 	}
 }
 
-static void signal(int x, int y, int kind) {
+static void signal_wave(int x, int y, int kind) {
 	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
 	if (kind == SIGNAL_THREE) {
 		for (int r = 0; r < 3; ++r) wave_row(x, y - 5 + r * 5, kind, FK.t / 3 + r * 5, 2);
@@ -217,7 +217,7 @@ static void guardian_slot(int x, int y, const ForkWay *w, bool on) {
 	fill_rect(x - 9, y - 9, 18, 18, WHITE);
 	fill_rect(x - 8, y - 8, 16, 16, LOOK_SLOT);
 	if (w->known && w->boss_chip) chip_icon(w->boss_chip, x - 8, y - 8);
-	else if (!w->known || w->signal == SIGNAL_BEAST) signal(x, y, w->signal);
+	else if (!w->known || w->signal == SIGNAL_BEAST) signal_wave(x, y, w->signal);
 	else { for (int r = 0; r <= 4; ++r) { fill_rect(x - r, y - 4 + r, 2 * r + 1, 1, WHITE); fill_rect(x - r, y + 4 - r, 2 * r + 1, 1, WHITE); } }
 	if (on) look_corners(x - 11, y - 11, 22, 22);
 }
