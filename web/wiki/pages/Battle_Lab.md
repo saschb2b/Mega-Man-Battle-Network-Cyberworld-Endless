@@ -8,7 +8,7 @@ image: shots/lab-foes.png
 caption: FOES: two families set on the field, BATTLE! 2/4
 infobox:
   Kind: Practice
-  Place: [[Lan's_HP]], the back left corner
+  Place: [[Lan's_HP]], the row along the back left wall
   Opens: Battle data complete on three virus families
   A family complete: 8 deletions, any version, any run
   Foes a battle: 4 at most; a Navi alone
@@ -20,7 +20,7 @@ infobox:
 
 ## Obtaining
 
-Every virus MegaMan deletes adds to his battle data on its family. At eight, of any version, in any run, the data on that family is complete. Once it is complete on three families, Dad's lab sends one of its Navis to Lan's HP, a teal one beside a glass capsule in the back left corner. He is there from the next run on; Dad's mail **Battle Lab** on the first layer says so, and the LabPass joins the [[PET]]'s KeyItem, with the number of families whose data is complete.
+Every virus MegaMan deletes adds to his battle data on its family. At eight, of any version, in any run, the data on that family is complete. Once it is complete on three families, Dad's lab sends one of its Navis to Lan's HP, a teal one before a glass capsule, in the row along the back left wall. He is there from the next run on; Dad's mail **Battle Lab** on the first layer says so, and the LabPass joins the [[PET]]'s KeyItem, with the number of families whose data is complete.
 
 What counts is a virus deleted in a run's own battle, whether the battle is then won or lost, with helpers on or off. Not counted: a [[Virus_Battler]]'s rounds, a NetBattle, a test battle, and a dive of the week's [[DeepNet]].
 

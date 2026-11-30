@@ -159,7 +159,7 @@ MANY = {
         START=HOME,
         STEPS=ARRIVED + [
             ('expect', 'courier=waiting'),
-            ('do', 'place -84 54 7; wait 10; press A; wait 30'),
+            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),
             ('expect', 'chat=open'),
             PAGED, FREE,
             ('expect', 'courier=heard'),

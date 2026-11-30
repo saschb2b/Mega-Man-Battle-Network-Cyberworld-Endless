@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-30T00:46:47Z
+* **Update**: world/home/lans-hp.md (The row: the courier, the Battle Lab's station, the sparring HeelNavi and the archive's Mr.Prog along the back left wall, the gate alone at the front right; the owner's call), game/battle-lab.md (the station second in the row), world/level-design/virus-battler.md (the HeelNavi third in it), game/meta/archive.md (its Mr.Prog at the row's end).

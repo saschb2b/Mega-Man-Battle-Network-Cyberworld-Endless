@@ -33,14 +33,22 @@
  * then the floor's link squares, nearest the pink pad's side first */
 static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 
-/* The courier (docs/world/home/lans-hp.md, piece 2): a Mr.Prog (sprite list 6's 60) on
- * the floor below the way from the blue pad to the corridor (y -14), 50
- * units and more from every link square, facing the blue pad (-x), BN6's
- * "!!" burst (list 5's 0x07, the counter's sign in AsterLand) over his
- * head; his words an archive of their own, which the director writes */
-#define COURIER_X (-84)
-#define COURIER_Y 38
-#define COURIER_FACE 5
+/* The room's people stand in one row along its back left wall, facing the
+ * room, the owner's call once the link squares were no way any more
+ * (docs/world/home/lans-hp.md, The row): from the corner by the blue pad's
+ * way in, the courier, the Battle Lab's station, the sparring HeelNavi,
+ * the chip archive's Mr.Prog, a step apart as the screen shows them (its
+ * columns x + y: -156, the lab's monitor -125, -92, -62, -28), all 30
+ * units and more off the way from the blue pad to the corridor (y -24 to
+ * -1). The Net Square's gate keeps the room's front right to itself.
+ *
+ * The courier (piece 2): a Mr.Prog (sprite list 6's 60) at the row's
+ * near end, BN6's "!!" burst (list 5's 0x07, the counter's sign in
+ * AsterLand) over his head; his words an archive of their own, which the
+ * director writes */
+#define COURIER_X (-98)
+#define COURIER_Y (-58)
+#define COURIER_FACE 3     /* +y: towards the room, as the whole row */
 #define COURIER_SPRITE 60
 #define MARK_SPRITE 0x07
 #define MARK_Z 46
@@ -65,46 +73,41 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define KEEPER_TEXT 1536
 
 /* The Battle Lab (docs/game/battle-lab.md, Where it lives): the lab's
- * station in the room's back left corner, the first thing in sight on the
- * way in from the blue pad and across the walk from the courier, clear of
- * every link square (the nearest, entry 3's, 57 units along the back).
- * Its keeper, a Navi of Dad's lab (BN6's teal Navi: the owner's call of
- * 12 November 2026, over a Mr.Prog, whose mint read as frozen), stands
- * at its front, facing the room; behind him BN6's own glass capsule (list 7's 61), where the copies
- * are made, and its orange monitor of green bars (149), the gauge. Each
- * talks as the keeper does, whose words are an archive of their own,
- * which the director writes */
-#define LAB_X (-76)
-#define LAB_Y (-52)
+ * station, second in the row. Its keeper, a Navi of Dad's lab (BN6's teal
+ * Navi: the owner's call of 12 November 2026, over a Mr.Prog, whose mint
+ * read as frozen), stands at its front; on the wall behind her BN6's own
+ * glass capsule (list 7's 61), where the copies are made, and beside it,
+ * clear of the courier's burst, its orange monitor of green bars (149),
+ * the gauge. Each talks as the keeper does, whose words are an archive of
+ * their own, which the director writes */
+#define LAB_X (-34)
+#define LAB_Y (-58)
 #define LAB_FACE 3         /* +y: towards the room and whoever walks up to him */
 #define LAB_SPRITE 0x41    /* list 6's teal Navi, by BN6's own variation of her sprite (npc_variation): no one else in a run has this look */
 #define LAB_CAPSULE 61
-#define LAB_CAPSULE_X (-98)
-#define LAB_CAPSULE_Y (-56)
+#define LAB_CAPSULE_X (-12)
+#define LAB_CAPSULE_Y (-82)
 #define LAB_MONITOR 149
-#define LAB_MONITOR_X (-66)
-#define LAB_MONITOR_Y (-78)
+#define LAB_MONITOR_X (-41)
+#define LAB_MONITOR_Y (-84)
 #define LAB_TEXT 768
 
 /* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
  * at home; issue #921): BN6's own BtlrCard seller's look (list 6's 0x43,
- * a HeelNavi), by the Net Square's gate against the room's right wall,
- * off the way from the blue pad to the corridor (y -14), facing the room;
- * there while the profile holds the card, his words an archive of their
- * own, which the director writes */
-#define SPAR_X 52
-#define SPAR_Y 40
-#define SPAR_FACE 5        /* -x: towards the room */
+ * a HeelNavi), third in the row; there while the profile holds the card,
+ * his words an archive of their own, which the director writes */
+#define SPAR_X (-4)
+#define SPAR_Y (-58)
+#define SPAR_FACE 3        /* +y: towards the room */
 #define SPAR_SPRITE 0x43
 #define SPAR_TEXT 1024
 
 /* The chip archive's Mr.Prog (docs/game/meta/archive.md, issue #918): a
- * Mr.Prog of Dad's lab against the back wall, right of the link square
- * there (56 units off its middle) and left of BN6's glass table, off every
- * walk, facing the room; there in every run but the week's net, his words
- * an archive of their own, which the director writes */
-#define ARCHIVE_X 20
-#define ARCHIVE_Y (-78)
+ * Mr.Prog of Dad's lab, the row's far end, left of BN6's glass table;
+ * there in every run but the week's net, his words an archive of their
+ * own, which the director writes */
+#define ARCHIVE_X 30
+#define ARCHIVE_Y (-58)
 #define ARCHIVE_FACE 3     /* +y: towards the room */
 #define ARCHIVE_SPRITE 60
 #define ARCHIVE_TEXT 1280

@@ -20,8 +20,8 @@ is the idea refined through the game-design skill and built.
 
 ## What it is
 
-- **Sending.** In Lan's HP a Mr.Prog of Dad's lab stands against the back
-  wall, in every run but the week's net. Talked to, he says how many kinds
+- **Sending.** In Lan's HP a Mr.Prog of Dad's lab stands at the far end of
+  the row along the back left wall, in every run but the week's net. Talked to, he says how many kinds
   are archived and what that makes of a dive's first gift, then lists up
   to six chips MegaMan could send: spares (copies past what his three
   folders hold, Trade Central's rule) in a code the archive lacks, the

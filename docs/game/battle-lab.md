@@ -481,10 +481,11 @@ is used.
     layer.
   - *The lab's station* (the owner, 12 November 2026: the keeper stood
     behind a link square that becomes a portal, hard to reach once it is
-    one, and looked like any Mr.Prog). It stands in the room's back left
-    corner now, the first thing in sight on the way in from the blue pad,
-    across the walk from the courier and clear of every link square: the
-    keeper at its front, facing the room, behind him BN6's own glass
+    one, and looked like any Mr.Prog). It stood in the room's back left
+    corner then; since 30 November 2026 it is second in the row along
+    the back left wall, between the courier and the sparring HeelNavi
+    ([Lan's HP](../world/home/lans-hp.md), The row): the keeper at its
+    front, facing the room, on the wall behind her BN6's own glass
     capsule (list 7's 61) and its orange monitor of green bars (149).
     Each of the three opens the Lab.
   - *The keeper is a Navi* (the owner's call, 12 November 2026): BN6's

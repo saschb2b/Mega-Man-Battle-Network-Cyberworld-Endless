@@ -90,7 +90,9 @@ from farming him.
 **Practice at home** (issue #921, the owner's call of 29 November 2026:
 another NPC in Lan's HP for training, with a screen of his own). A player asked on Discord to try a
 team before zenny rides on it. Once the profile holds the BtlrCard, a
-HeelNavi stands in Lan's HP by the Net Square's gate (`src/map/lanhp.c`,
+HeelNavi stands in Lan's HP, third in the row along its back left wall
+([Lan's HP](../home/lans-hp.md), The row; by the Net Square's gate
+until 30 November 2026) (`src/map/lanhp.c`,
 his course `src/director/spar.c`, his lines `spar_words.c`): BN6's own
 BtlrCard seller is a HeelNavi on Class 1-2's blackboard
 ([Sources](../../research/sources.md)), so he says he used to sell those
