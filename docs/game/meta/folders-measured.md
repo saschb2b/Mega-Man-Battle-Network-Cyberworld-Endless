@@ -458,3 +458,35 @@ Standard 0 of 6; DiveMan (Aqua) 1 of 2 each, Standard 0 of 2.
   the deepest of any folder, by its virus battles' pace. The players'
   win rate per folder (The players, above) is what settles whether it
   needs a trim, as for Busting.
+
+## 7. After: Breaker, the panel game
+
+What issue #865's last archetype became ([Decisions and phase
+one](decisions.md), Breaker), measured as above (`tools/folder_hands.py`,
+4000 draws; Geddon's holes, AreaGrab's columns and CrakShot's hole are
+not modelled, so its numbers are its damage alone).
+
+| Folder | Kinds | Codes | In `*` | Attack power | Heal | Turn 1: damage, chips | Three turns: damage, heal, chips, PAs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard | 12 | 5 | 8 | 1030 | 40 | 128, 2.5 | 303, 4, 6.5, 0.00 |
+| Breaker | 11 | 2 | 2 | 910 | 40 | 130, 2.5 | 277, 11, 5.9, 0.00 |
+
+The autopilot (this build, seeds 1-12 at threat 1, fresh data folders,
+Standard again beside it; the run log alone, no chip count this time):
+
+| Folder | Layer reached, mean (each seed) | Act-1 guardian won | Deaths: guardian, virus battle | Act-1 virus battles, HP lost each |
+| --- | --- | --- | --- | --- |
+| Standard | 3.3 (3 3 5 3 3 3 3 3 3 3 3 5) | 2 of 11 | 9, 3 | 3.8 |
+| Breaker | 3.4 (3 3 3 5 3 3 3 3 3 3 3 6) | 2 of 12 | 11, 1 | 5.2 |
+
+Act 1's guardian by name, won of met: BlastMan 2 of 4 for both, SpoutMan
+0 of 6 (Standard 0 of 5), DiveMan 0 of 2 for both.
+
+- **Standard's strength, not above it:** a first turn within two points,
+  three turns a tenth lower, the same heals; the same guardians fell. Its
+  cost shows as HP: a little more lost in each act-1 battle (5.2 against
+  3.8), the holes its CrakShot and Geddon open on MegaMan's side.
+- **Two codes, few hands:** A and B never mix, so its hands are Standard's
+  size (2.5 chips) for all its two codes; what it gives is ground, which
+  neither the model nor the autopilot plays for. The players' numbers per
+  folder (The players, above) are the measure for it, as for Tide.
