@@ -25,7 +25,7 @@ infobox:
 
 ## Where he guards
 
-BN5's net records pair each of Team Colonel's six with one of Team ProtoMan's, their SP versions roaming one map, and the pair shares the area here. Where the guardian of an act that [[Undernet_(BN5)]] dresses is [[Colonel_(BN5)|Colonel]], from act 2 a second coin of the seed puts DarkProto there in half the runs. BN5's Undernet is a deep act, so he comes from the deep acts' pool (acts 5 and 6), where every game's Navis that fit share the odds. He is no entrant of a [[Tournament|tournament]]'s rounds, though where a bracket stands in an act he guards, he is its final.
+BN5's net records pair each of Team Colonel's six with one of Team ProtoMan's, their SP versions roaming one map, and the pair shares the area here. Where the guardian of an act that [[Undernet_(BN5)]] dresses is [[Colonel_(BN5)|Colonel]], from act 2 a second coin of the seed puts DarkProto there in half the runs. BN5's Undernet is a deep act, so he comes from the deep acts' pool (acts 5 and 6), where every game's Navis that fit share the odds. He is no entrant of a [[Tournament|tournament]]'s rounds.
 
 | Act | The act's band | Version | BN5's HP | Fought at |
 | --- | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A chip | A Sword chip of BN6's, as his own Navi chip is not in BN6's tables yet; the same at every meeting of the run |
-| ProtoSoul | Unites with a Sword chip; for every battle of the rest of the run ([[Souls]]) |
+| ProtoSoul | Unites with a Sword chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

@@ -39,7 +39,7 @@ The random battles are BN6's, those of Sky Area: BN4's own battle records are no
 
 ## Guardians
 
-In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: ThunderMan or WindMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and no Soul. In the other runs the [[Guardians|guardian]] is one of Sky Area's BN6 Navis.
+In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: ThunderMan or WindMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of Sky Area's BN6 Navis.
 
 ## History
 

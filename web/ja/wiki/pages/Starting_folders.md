@@ -1,6 +1,6 @@
 ---
 title: 初期フォルダ
-summary: ランを始められる10種類のフォルダ。それぞれの戦い方、ロック中に出るヒント、開く条件、どこから来たフォルダか。
+summary: ランを始められる11種類のフォルダ。それぞれの戦い方、ロック中に出るヒント、開く条件、どこから来たフォルダか。
 categories: Between_runs
 sources: docs/GUIDE.md, docs/game/meta/shelf.md, docs/game/meta/decisions.md, docs/game/meta/design.md, docs/game/meta/folders-measured.md, docs/game/meta/forms.md, docs/game/meta/rumors.md, src/core/meta.h, src/core/meta_text.c, CHANGELOG.md
 redirects: Shelf, Starting_folder
@@ -9,20 +9,20 @@ image: shots/shelf-states.png
 caption: Folderの行の3つの状態：開いている、ヒントつきでロック中、開き方を聞いたあと
 infobox:
   種類: [[Unlocks|開くもの]]
-  フォルダ数: 10
+  フォルダ数: 11
   最初から開いている: Standard
   選ぶ場所: JACK-IN SETUPのRUNページ
   登場: {{v|0.2.0}}、棚は{{v|0.24.0}}
 ---
-**初期フォルダ**は、[[Run|ラン]]を始めるときの30枚のフォルダです。全部で10種類。Standardは最初から開いていて、残りの9種類は、どのランでもよいので決まった出来事を起こすと開き、そのあとはずっと使えます。[[Unlocks|開くもの]]のひとつで、同じネットを別の戦い方で進むためのもの。強くなるためのものではありません。
+**初期フォルダ**は、[[Run|ラン]]を始めるときの30枚のフォルダです。全部で11種類。Standardは最初から開いていて、残りの10種類は、どのランでもよいので決まった出来事を起こすと開き、そのあとはずっと使えます。[[Unlocks|開くもの]]のひとつで、同じネットを別の戦い方で進むためのもの。強くなるためのものではありません。
 
 ゲーム内の文章は英語なので、フォルダの名前とヒントは英語のまま書きます。
 
 ## 棚
 
-![0.24.0で加わった4つのフォルダ。10種類すべてが開いた状態](shots/shelf-folders.png)
+![0.24.0で加わった4つのフォルダ](shots/shelf-folders.png)
 
-JACK-IN SETUPのFolderの行は10種類すべてを順に見せ、開いている数を名前の横に出します（"Folder 3/10"）。フォルダの状態は3つです。
+JACK-IN SETUPのFolderの行は11種類すべてを順に見せ、開いている数を名前の横に出します（"Folder 3/11"）。フォルダの状態は3つです。
 
 | 状態 | 行の表示 | インフォメーションの欄 |
 | --- | --- | --- |
@@ -46,10 +46,11 @@ JACK-IN SETUPのFolderの行は10種類すべてを順に見せ、開いてい�
 | Navi | ブラストマン、ダイブマン、サーカスマンのチップと、同じコードの小さなチップ、敵を止める手だて。残りは軽い | Opens when a friend helps（仲間が手を貸すとき） | ナビチップを使う | エグゼ6のNaviフォルダを初期用に、{{v|0.24.0}} |
 | Ember | GrasSeedで草を生やし、その上に炎のチップで2倍。とどく距離は短い | Opens in the heat of a big fight（大勝負の熱のなかで） | ヒートクロスの姿でガーディアンをデリートする | このゲームのもの、{{v|0.24.0}} |
 | Tide | AとTコードの水属性。炎属性には2倍。泡と氷で敵を止める | Opens where the flames burn hottest（炎がいちばん熱いところ） | 炎属性のガーディアン（ヒートマンかブラストマン）をデリートする | このゲームのもの、{{v|0.24.0}} |
+| Breaker | AとBコードのAreaGrab、CrakShot、Geddon。敵のパネルを奪うか壊す。ダメージは小さく、穴は自分の側にも開く | Opens when their ground gives way（相手の足場がくずれるとき） | 敵の立てるパネルが3枚以下の状態でバトルに勝つ（穴は数えない） | このゲームのもの、次のリリース |
 
 どれも、助っ人の有無にかかわらず、どのランでも開き、開いたままです。フォルダができる前にすませていた出来事も数えられます。ヒートマンかブラストマンをすでに倒していたプロフィールでは、Tideは最初から開いていました。
 
-ソウルの[[Forms|フォーム]]のラン（公開版ではまだ選べません：[[Forms#The_FORM_row|FORMの行]]）では、Standardはそのゲームの最初のフォルダになります。SOUL BN5ならエグゼ5の、SOUL BN4ならエグゼ4のNEW GAMEのフォルダです（エグゼ6にないコードは近いものに置きかえ：AirShotは＊、Vulcan1はS）。
+ソウルの[[Forms|フォーム]]のラン（[[Forms#The_FORM_row|FORMの行]]）では、Standardはそのゲームの最初のフォルダになります。SOUL BN5ならエグゼ5の、SOUL BN4ならエグゼ4のNEW GAMEのフォルダです（エグゼ6にないコードは近いものに置きかえ：AirShotは＊、Vulcan1はS）。
 
 ## 開き方を聞く
 
@@ -75,6 +76,7 @@ JACK-IN SETUPのFolderの行は10種類すべてを順に見せ、開いてい�
 - {{v|0.2.0}}：Standardに加えて、BladeとStorm。
 - {{v|0.17.0}}：Z-Canon、Busting、Lean。
 - {{v|0.24.0}}：棚（すべてのフォルダを表示、ロック中はヒント、開き方はネットで聞く）。Steady、Navi、Ember、Tide。Z-Canonは3つのプログラムアドバンスを軸に組みなおし。
+- 次のリリース：Breaker。パネルで戦うフォルダ。
 
 ## ギャラリー
 

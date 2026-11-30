@@ -1,6 +1,6 @@
 ---
 title: Starting folders
-summary: The ten folders a run can begin with: what each plays like, the hint its locked row shows, what opens it and where it came from.
+summary: The eleven folders a run can begin with: what each plays like, the hint its locked row shows, what opens it and where it came from.
 categories: Between_runs
 sources: docs/GUIDE.md, docs/game/meta/shelf.md, docs/game/meta/decisions.md, docs/game/meta/design.md, docs/game/meta/folders-measured.md, docs/game/meta/forms.md, docs/game/meta/rumors.md, src/core/meta.h, src/core/meta_text.c, CHANGELOG.md
 redirects: Shelf, Starting_folder
@@ -9,18 +9,18 @@ image: shots/shelf-states.png
 caption: The Folder row three times: open, locked with its hint, and heard of
 infobox:
   Kind: [[Unlocks|Unlock]]
-  Folders: 10
+  Folders: 11
   Open from the start: Standard
   Chosen at: The JACK-IN SETUP's RUN page
   Since: {{v|0.2.0}}; the shelf {{v|0.24.0}}
 ---
-**Starting folders** are the folders of thirty chips a [[Run|run]] can begin with. There are ten: Standard, open from the start, and nine that each open with a deed done in any run and then stay open. They are among the [[Unlocks|unlocks]]: a different way to play the same net, not a stronger one.
+**Starting folders** are the folders of thirty chips a [[Run|run]] can begin with. There are eleven: Standard, open from the start, and ten that each open with a deed done in any run and then stay open. They are among the [[Unlocks|unlocks]]: a different way to play the same net, not a stronger one.
 
 ## The shelf
 
-![The row on the four folders of 0.24.0, all ten open](shots/shelf-folders.png)
+![The row on the four folders of 0.24.0](shots/shelf-folders.png)
 
-The Folder row of the JACK-IN SETUP turns through all ten and counts the open ones beside its name ("Folder 3/10"). A folder stands on it in one of three states:
+The Folder row of the JACK-IN SETUP turns through all eleven and counts the open ones beside its name ("Folder 3/11"). A folder stands on it in one of three states:
 
 | State | The row | The information box |
 | --- | --- | --- |
@@ -44,10 +44,11 @@ A locked folder can be looked at, not taken: its thirty chips stay hidden, A on 
 | Navi | BlastMan, DiveMan and CircusMan with small chips in their codes and help to hold a foe; the rest hits soft | Opens when a friend helps | Use a Navi chip | BN6's Navi folder made a start's, {{v|0.24.0}} |
 | Ember | GrasSeed's grass, then Fire chips on it for double; short reach | Opens in the heat of a big fight | Delete a guardian in HeatCross | Ours, {{v|0.24.0}} |
 | Tide | Aqua chips in A and T: double on Fire foes, bubbles and ice to hold one | Opens where the flames burn hottest | Delete a Fire guardian (HeatMan or BlastMan) | Ours, {{v|0.24.0}} |
+| Breaker | AreaGrab, CrakShot and Geddon in A and B: the enemies' panels grabbed or broken, little damage, and holes on MegaMan's side too | Opens when their ground gives way | Win a battle with the enemies on three panels or fewer (a hole counts as none) | Ours, next release |
 
 Each opens in any run, helped or not, and stays open. A deed done before its folder existed counts: a profile that has beaten HeatMan or BlastMan had Tide at once.
 
-In a run of a Soul [[Forms|form]], which no released version offers yet ([[Forms#The_FORM_row|the FORM row]]), the Standard folder is that game's own start in place of BN6's: BN5's NEW GAME folder for SOUL BN5, BN4's for SOUL BN4 (AirShot in \* and Vulcan1 in S, codes BN6's records lack swapped for the nearest).
+In a run of a Soul [[Forms|form]] ([[Forms#The_FORM_row|the FORM row]]), the Standard folder is that game's own start in place of BN6's: BN5's NEW GAME folder for SOUL BN5, BN4's for SOUL BN4 (AirShot in \* and Vulcan1 in S, codes BN6's records lack swapped for the nearest).
 
 ## Hearing how one opens
 
@@ -73,6 +74,7 @@ The chips the net gives lean to the codes the starting folder holds most: a chip
 - {{v|0.2.0}}: Blade and Storm beside Standard.
 - {{v|0.17.0}}: Z-Canon, Busting and Lean.
 - {{v|0.24.0}}: the shelf (every folder shown, the locked ones with a hint, the deed heard in the net), Steady, Navi, Ember and Tide, and Z-Canon rebuilt around three Program Advances.
+- Next release: Breaker, the panel game.
 
 ## Gallery
 

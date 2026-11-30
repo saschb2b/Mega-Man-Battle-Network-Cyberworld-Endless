@@ -13,7 +13,7 @@ infobox:
   Helper: Beast Out from the first battle
   Helper opens: Once the endless net's Nest has fallen in any run
 ---
-**Beast Out** is BN6's Cybeast form, and in a run it is the Cybeast's to give: beat the beast, then gain its power. The emblem on the Custom screen, its three turns, the tired MegaMan after and Beast Over are BN6's and play as in BN6. The run decides when the emblem appears.
+**Beast Out** is BN6's Cybeast form, and in a run that plays CROSS as its [[Forms|form]] it is the Cybeast's to give: beat the beast, then gain its power. The emblem on the Custom screen, its three turns, the tired MegaMan after and Beast Over are BN6's and play as in BN6. The run decides when the emblem appears.
 
 ## Obtaining
 
@@ -40,13 +40,14 @@ A run with the helper counts for everything, as every helped run does; its summa
 ## With the run's other powers
 
 - Taken in a Cross, Beast Out is that Cross's Beast, as in BN6.
-- While MegaMan is united with a [[Souls|Soul]] there is no Beast Out, and while the last chip picked lights a held Soul, UNITE stands in the emblem's place.
+- A run of a [[Souls|Soul]] form has no Beast Out: the Cybeast's fall gives SoulT+1 in its place, each unison a turn longer, and the helper brings that from the first battle. In a run saved before forms, there is no Beast Out while MegaMan is united with a Soul, and while the last chip picked lights a held Soul, UNITE stands in the emblem's place.
 - The NaviCust's SoulT+1 lengthens a Soul, not a Beast Out: it stays three turns.
 - Beast Out keeps its own colours, whatever [[Colours|look]] MegaMan wears. The same fall of the Cybeast earns the Gregar palette.
 
 ## History
 
 - {{v|0.11.0}}: Beast Out comes from the Cybeast's fall (until then the Graveyard's guardian gave it); the helper.
+- Next release: Beast Out is the CROSS form's; a Soul form takes SoulT+1 from the Cybeast.
 
 ## Gallery
 

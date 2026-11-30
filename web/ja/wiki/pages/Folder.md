@@ -4,11 +4,11 @@ summary: Cyberworld Endlessのランのフォルダは、初期フォルダ1つ�
 categories: MegaMan
 sources: docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/economy/opening-plan.md, docs/game/economy/flat-plan.md, docs/game/economy/held-soul-kind.md, docs/game/meta/darkchips.md, docs/game/meta/library.md
 redirects: Chip_folder, Pack, Reg_memory, TagChips
-hatnote: このページはランの途中のフォルダについてです。ランの最初に選べる10種類は[[Starting_folders|初期フォルダ]]へ。
+hatnote: このページはランの途中のフォルダについてです。ランの最初に選べる11種類は[[Starting_folders|初期フォルダ]]へ。
 image: shots/regup-folder.png
 caption: ランのFOLDER EDIT。レギュラーメモリは6MB
 infobox:
-  最初: 10種類の[[Starting_folders|初期フォルダ]]から1つ
+  最初: 11種類の[[Starting_folders|初期フォルダ]]から1つ
   編集: PETの、エグゼ6のFOLDER EDIT
   レギュラーメモリ: 4MBから、第3幕までに約20MB
   タッグチップ: 炎山との最初の勝負に勝てば、ずっと
@@ -17,7 +17,7 @@ infobox:
 
 ## ランの最初にあるもの
 
-設定で選んだフォルダは、エグゼ6のNEW GAMEが最初のフォルダを渡すのと同じ形でゲームに書きこまれます。リュック（Pack）も、そのフォルダをもらった直後の状態、つまり予備のチップなしで始まります。Bladeで始めたランのリュックに、代わりのCannonはありません。Standardはエグゼ6の最初のフォルダです。ほかの9種類と開き方は[[Starting_folders|初期フォルダ]]にあります。
+設定で選んだフォルダは、エグゼ6のNEW GAMEが最初のフォルダを渡すのと同じ形でゲームに書きこまれます。リュック（Pack）も、そのフォルダをもらった直後の状態、つまり予備のチップなしで始まります。Bladeで始めたランのリュックに、代わりのCannonはありません。Standardはエグゼ6の最初のフォルダです。ほかの10種類と開き方は[[Starting_folders|初期フォルダ]]にあります。
 
 ## 入手
 

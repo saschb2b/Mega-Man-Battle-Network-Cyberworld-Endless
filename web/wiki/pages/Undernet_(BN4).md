@@ -40,7 +40,7 @@ The random battles are BN6's, those of the Undernet: BN4's own battle records ar
 
 ## Guardians
 
-In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: SearchMan or JunkMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and no Soul. In the other runs the [[Guardians|guardian]] is one of the Undernet's BN6 Navis. In a deep act he joins the one pool of every net's Navis that fit the act's band.
+In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: SearchMan or JunkMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of the Undernet's BN6 Navis. In a deep act he joins the one pool of every net's Navis that fit the act's band.
 
 ## History
 

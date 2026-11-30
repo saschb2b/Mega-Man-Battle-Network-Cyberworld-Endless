@@ -4,11 +4,11 @@ summary: The folder of a run of Cyberworld Endless starts as one starting folder
 categories: MegaMan
 sources: docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/economy/opening-plan.md, docs/game/economy/flat-plan.md, docs/game/economy/held-soul-kind.md, docs/game/meta/darkchips.md, docs/game/meta/library.md
 redirects: Chip_folder, Pack, Reg_memory, TagChips
-hatnote: This page is about the folder during a run. For the ten folders a run can start with, see [[Starting_folders]].
+hatnote: This page is about the folder during a run. For the eleven folders a run can start with, see [[Starting_folders]].
 image: shots/regup-folder.png
 caption: FOLDER EDIT in a run, 6 MB of Reg memory
 infobox:
-  Starts as: One of ten [[Starting_folders|starting folders]]
+  Starts as: One of eleven [[Starting_folders|starting folders]]
   Edited in: BN6's FOLDER EDIT, in the PET
   Reg memory: 4 MB, about 20 by the third act
   TagChips: From Chaud's first duel won, for good
@@ -17,7 +17,7 @@ The **folder** is [[MegaMan]]'s thirty chips, and with the [[NaviCust]] one of a
 
 ## What a run starts with
 
-The folder chosen on the setup is written into the game as BN6's NEW GAME gives its first folder, and the Pack starts as BN6's would after that: empty of spares. A run that starts with Blade has no Cannons in the Pack to fall back on. Standard is BN6's own starting folder; the other nine and how each opens are on [[Starting_folders]].
+The folder chosen on the setup is written into the game as BN6's NEW GAME gives its first folder, and the Pack starts as BN6's would after that: empty of spares. A run that starts with Blade has no Cannons in the Pack to fall back on. Standard is BN6's own starting folder; the other ten and how each opens are on [[Starting_folders]].
 
 ## Obtaining
 

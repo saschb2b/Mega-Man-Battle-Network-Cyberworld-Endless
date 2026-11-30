@@ -80,7 +80,7 @@ If a player leaves, a team match breaks off with no result for either team.
 
 ## Rollback
 
-The battle answers your presses at once. Each game runs it without waiting, guessing the other player's buttons, and when the real presses come in otherwise it rewinds the frames that guessed wrong and plays them again. On a good connection that is 2 frames of input delay. Each system measures how far it can rewind, and asks the server for the delay its connection still needs. Only the players' button presses cross the server.
+The battle answers your presses at once. Each game runs it without waiting, guessing the other player's buttons, and when the real presses come in otherwise it rewinds the frames that guessed wrong and plays them again. Where the other game's rollback covers the whole trip, your keys go in on the frame you press them. Each system measures how far it can rewind, and each player's delay is set on its own: a game on a slower link or system keeps the delay the other needs, and the near player does not wait on the far one's link. Each press also goes to the server over UDP where that gets through, so a lost packet holds back nothing behind it. Only the players' button presses cross the server.
 
 ## The connection's badge
 
@@ -122,6 +122,7 @@ Anyone else in the channel whose pass holds the Arena stamp can watch a NetBattl
 - {{v|0.18.0}}: the Switch, the PS Vita, the PS4 and the PS5 battle too.
 - {{v|0.21.0}}: BN4 Red Sun joins the full set; BN4's chips go into NetBattles as each is proved.
 - {{v|0.24.0}}: a NetBattle rides out a dropped link; each MegaMan fights in his player's colours.
+- Next release: each player's own delay, down to none; a NetBattle's keys over UDP beside the WebSocket. Game and server both need the new version.
 
 ## Gallery
 

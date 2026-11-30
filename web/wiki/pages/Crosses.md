@@ -1,6 +1,6 @@
 ---
 title: Crosses
-summary: In Cyberworld Endless a Cross Navi deleted as an act's guardian gives MegaMan his Cross for the rest of the run, Gregar's five and Falzar's five alike, and a profile can start later runs in one.
+summary: In a CROSS run of Cyberworld Endless a Cross Navi deleted as an act's guardian gives MegaMan his Cross for the rest of the run, Gregar's five and Falzar's five alike, any other guardian the Cross of his kind, and a profile can start later runs in one.
 categories: MegaMan, Forms
 sources: docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/bosses/guardians.md, docs/game/meta/souls.md, docs/game/liberation/index.md
 redirects: Cross, Cross_System
@@ -10,11 +10,11 @@ infobox:
   Crosses: 10
   Gregar's: HeatCross, ElecCross, SlashCross, EraseCross, ChargeCross
   Falzar's: SpoutCross, TomahawkCross, TenguCross, GroundCross, DustCross
-  Given by: Its Navi, deleted as an act's guardian
+  Given by: A guardian of a CROSS run: its Navi, or a Navi of its kind
   Lasts: The rest of the run
   Listed in battle: Five, chosen in [[Forms]]
 ---
-**Crosses** are BN6's Cross System, and in a run each one is a [[Guardians|guardian]]'s to give: delete a Cross Navi at the end of an act and [[MegaMan]] has his Cross for the rest of the run. In battle a Cross is chosen on CROSSSELECT and plays as in BN6. A run can hold all ten, the five of *Cybeast Gregar* and the five of *Cybeast Falzar*.
+**Crosses** are BN6's Cross System, and in a run that plays CROSS as its [[Forms|form]] each one is a [[Guardians|guardian]]'s to give: delete a Cross Navi at the end of an act and [[MegaMan]] has his Cross for the rest of the run. In battle a Cross is chosen on CROSSSELECT and plays as in BN6. A run can hold all ten, the five of *Cybeast Gregar* and the five of *Cybeast Falzar*.
 
 ## The ten
 
@@ -35,7 +35,7 @@ The game runs the Gregar ROM, which holds Falzar's Navis as foes. Their five Cro
 
 ## Obtaining
 
-A Cross comes with its Navi's Guardian Data, in BN6's own "MegaMan got:" box, and MegaMan names the weakness it brings. Which Navi guards an act depends on the areas the run takes and on the act ([[Acts]]); the card at an act's start names him once MegaMan knows him, and at a fork MegaMan reads each way's guardian. A guardian whose Cross the run already holds still leaves the rest of his data.
+A Cross comes with its Navi's Guardian Data, in BN6's own "MegaMan got:" box, and MegaMan names the weakness it brings. Which Navi guards an act depends on the areas the run takes and on the act ([[Acts]]); the card at an act's start names him once MegaMan knows him, and at a fork MegaMan reads each way's guardian. Every guardian of a CROSS run pays a Cross: a Cross Navi his own, any other Navi the Cross of his kind (ToadMan gives SpoutCross), else one the run lacks. A guardian whose Cross the run already holds pays the next of his kind the same way, and a run that holds all ten gets the rest of his data.
 
 A Cross is the run's: nothing of it is carried into the next.
 
@@ -49,11 +49,11 @@ CROSSSELECT has five rows and a run can hold ten Crosses. The five it lists are 
 
 ![The setup's Cross row, HeatCross chosen](shots/setup-cross.png)
 
-Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can bring his Cross from the first battle. The row names the weakness. It is then the run's only Cross: a Cross Navi deleted later says his data won't fit beside it. The summary of the run that opened one says so ([[Unlocks]]).
+Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can bring his Cross from the first battle. The row names the weakness. It is a head start, not the run's only Cross: guardians still pay theirs beside it, the brought one counting as held. The summary of the run that opened one says so ([[Unlocks]]).
 
 ## With the run's other powers
 
-- A Cross and a [[Souls|Soul]] are not worn together; another chosen replaces the one he wears.
+- A CROSS run holds no [[Souls|Soul]]: a Navi of BN5's or BN4's beaten in it gives a Cross of his kind. In a run saved before forms, a Cross and a Soul are not worn together.
 - [[Beast_Out|Beast Out]] taken in a Cross is that Cross's Beast, as in BN6.
 - On a layer gone dark, the Cross Navis whose Crosses the run holds join the team of a [[Liberation_Missions|Liberation Mission]], each with a command borrowed from Team ProtoMan. His battles are MegaMan's in that Cross from the first turn.
 - A Cross keeps its own colours, whatever [[Colours|look]] MegaMan wears.
@@ -63,3 +63,4 @@ Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can
 
 - {{v|0.3.0}}: a Cross from the first battle, on the setup.
 - {{v|0.24.0}}: Falzar's five Crosses; the forms screen for more than five.
+- Next release: Crosses as a run's form: every guardian of a CROSS run pays one, and a Cross brought from the first battle is no longer the run's only one.

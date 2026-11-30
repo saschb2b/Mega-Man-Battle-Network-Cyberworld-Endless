@@ -15,11 +15,11 @@ infobox:
   HP as fought:
   Act 3: 800 (V1)
   Act 4: 1200 (V2)
-  Soul: None
+  Soul: WindSoul, in a SOUL BN4 run
   Navi chip: TenguMan's
   Since: {{v|0.21.0}}
 ---
-**WindMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Net_countries]] dresses, fought in BN6's battle engine. His title card reads "Master of the Wind". His Guardian Data gives TenguMan's Navi chip, and no Cross or Soul.
+**WindMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Net_countries]] dresses, fought in BN6's battle engine. His title card reads "Master of the Wind". His Guardian Data gives TenguMan's Navi chip, and a power by the run's [[Forms|form]]: WindSoul in SOUL BN4, else the Cross or Soul of his kind.
 
 ## Where he guards
 
@@ -52,7 +52,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A Navi chip | TenguMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
-| A power | None: a Cross from a BN4 Navi would name a power that did not come from him |
+| A power | By the run's form: WindSoul in SOUL BN4, else the Cross or Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

@@ -61,7 +61,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | His Navi chip | His own, registered in BN6's chip tables: BN5's V1 of him in the first three acts, his SP from the fourth; in the folder's code or `*` |
-| NumberSoul | Unites with a Plus chip; for every battle of the rest of the run ([[Souls]]) |
+| NumberSoul | Unites with a Plus chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

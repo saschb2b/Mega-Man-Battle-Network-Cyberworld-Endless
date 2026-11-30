@@ -20,7 +20,7 @@ infobox:
   Not read on: [[PSP]]
   Since: {{v|0.20.0}}
 ---
-**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and its tournament takes an act's arena. It goes in wherever [[Battle_Network_5]] does, with it or without it.
+**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, with it or without it.
 
 ## The ROM
 
@@ -90,13 +90,13 @@ Eight of them leave the Navi chip of a BN6 Navi of their kind, since their own c
 
 ![BN4's bracket screen, with a run's Navis on it](shots/bn4-bracket.png)
 
-Once a profile has reached the [[Nest]], BN4's ROM also brings a [[Tournament|tournament]]. In half the runs of the short net act 3's arena holds three Navis in a row in place of one guardian; in the [[Endless_Net|endless net]] it is one of acts 3 to 5 each cycle. The rounds are shown on BN4's own bracket screen, moved into BN6 with BN4's tournament song, under the names of BN4's own tournaments.
+BN4's ROM also brings a [[Tournament|tournament]]. On an act's first layer, about one act in four from act 2, a Mr.Prog runs one on a ring of its own, off the way: three Navis in a row, entered once or left alone. The rounds are shown on BN4's own bracket screen, moved into BN6 with BN4's tournament song, under the names of BN4's own tournaments, and each one a run wins makes the next a bigger one: the Den Battle Tournament, the Eagle, the Red Sun, then the Free Tournament.
 
-The entrants are BN6's Navis, BN5's six where its ROM is read, and twelve of BN4's: the nine guardians and BurnerMan, SparkMan and TopMan. The last round is the act's guardian. Each of the first two rounds pays a Navi chip, and a round lost ends the run. **Tournament** in the run setup's EXTRAS switches it off.
+The entrants are BN6's Navis, BN5's six where its ROM is read, and twelve of BN4's: the nine guardians and BurnerMan, SparkMan and TopMan. None is the act's guardian, who waits in his arena as ever. A round lost leaves MegaMan with 1 HP and out of it, and the run goes on; only the champion is paid, in Navi chips and a full heal. **Tournament** in the run setup's EXTRAS switches it off.
 
 ## Souls
 
-BN4's twelve Souls, Red Sun's six and Blue Moon's six, which Red Sun's ROM also holds, are moved onto the same form of BN6's engine that BN5's [[Souls]] run on. They are not in players' runs yet: a BN4 Navi gives no Soul, and the setup's row that would choose between Crosses, BN5's Souls and BN4's is still a developer's switch ([[Forms]]).
+BN4's twelve Souls, Red Sun's six and Blue Moon's six, which Red Sun's ROM also holds, are moved onto the same form of BN6's engine that BN5's [[Souls]] run on. A run plays them as its form: SOUL BN4 on the setup's FORM row, which opens once a Navi of BN4's has fallen as a guardian, with the BN5 ROM beside BN4's ([[Forms#The_FORM_row]]). There a Navi of BN4's gives his own Soul.
 
 ## Music
 
@@ -109,7 +109,7 @@ BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and 
 ## Not moved yet
 
 - 89 of BN4's own chips, two Program Advances and its dark chips in a run.
-- Six of BN4's eighteen new Navis, and the Souls in players' runs.
+- Six of BN4's eighteen new Navis.
 - BN4's own battle records and bystanders on its areas, and its towns.
 - Blue Moon's ROM, which is refused.
 

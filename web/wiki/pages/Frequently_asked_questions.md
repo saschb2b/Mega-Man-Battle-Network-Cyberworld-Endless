@@ -14,7 +14,7 @@ hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game t
 
 ## Can Battle Network 5 join in?
 
-Yes, if you have it. Put *Mega Man Battle Network 5: Team Colonel* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. A beaten Navi of BN5's gives his Soul. The title says **BN5 found** as the game starts. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
+Yes, if you have it. Put *Mega Man Battle Network 5: Team Colonel* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. The title says **BN5 found** as the game starts. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
 
 ## Can Battle Network 4 join in?
 
@@ -74,7 +74,7 @@ Win the short net first. A new game is ten layers, and the fall of the Cybeast N
 
 ## How does MegaMan get stronger?
 
-On the first layer a Mr.Prog offers a gift: two HPMemory, a ★3 chip or a NaviCust program. Every guardian leaves Guardian Data: five HPMemory, his Navi chip, his Cross where he has one, and a choice of NaviCust programs. The second and fourth guardians grow the NaviCust to 5x4, then 5x5. Chips come from Mystery Data, Net Dealers and traders, rarer the deeper you go. [[MegaMan]] and [[Rewards]] have the details.
+On the first layer a Mr.Prog offers a gift: two HPMemory, a ★3 chip or a NaviCust program. Every guardian leaves Guardian Data: five HPMemory, his Navi chip, a Cross or a Soul by the run's form, and a choice of NaviCust programs. The second and fourth guardians grow the NaviCust to 5x4, then 5x5. Chips come from Mystery Data, Net Dealers and traders, rarer the deeper you go. [[MegaMan]] and [[Rewards]] have the details.
 
 ## Is there a cap on max HP?
 
@@ -86,15 +86,15 @@ The run is over. The title shows how deep you got, how many viruses and Navis yo
 
 ## What carries over between runs?
 
-MegaMan starts every run as strong as the first time: what runs leave behind is options. From the second run NEW GAME opens a setup: the short or the endless net, a starting folder, a Cross to bring from the first battle, a threat rung and helpers. Every chip he has held joins the Library, the NaviCust programs he has run with come back at later runs' vendors, and enough battle data brings the Battle Lab to Lan's HP. [[Unlocks]] lists what opens and by what.
+MegaMan starts every run as strong as the first time: what runs leave behind is options. From the second run NEW GAME opens a setup: the short or the endless net, a starting folder, MegaMan's form, a Cross or a Soul to bring from the first battle, a threat rung and helpers. Every chip he has held joins the Library, the NaviCust programs he has run with come back at later runs' vendors, and enough battle data brings the Battle Lab to Lan's HP. [[Unlocks]] lists what opens and by what.
 
 ## How do I open more starting folders?
 
-Each of the nine beside Standard opens by a deed in any run: deleting any guardian, using a Program Advance, reaching layer 10 and so on. The setup's shelf shows every folder, a locked one with a hint at its deed; a bystander in the net may tell the deed itself, and after three runs with nothing new heard, the PET's Endless Net BBS posts one. [[Starting_folders]] lists all ten and what opens each.
+Each of the ten beside Standard opens by a deed in any run: deleting any guardian, using a Program Advance, reaching layer 10 and so on. The setup's shelf shows every folder, a locked one with a hint at its deed; a bystander in the net may tell the deed itself, and after three runs with nothing new heard, the PET's Endless Net BBS posts one. [[Starting_folders]] lists all eleven and what opens each.
 
 ## How do I get Souls, and do they carry over?
 
-Souls need the Battle Network 5 ROM beside BN6's. A Navi of BN5's deleted as a guardian gives MegaMan his Soul for every battle of that run, and UNITE on the Custom screen gives up a chip of the Soul's kind to fight in it. They do not carry over: a new run holds no Soul, and unlike a Cross, none can be brought from the first battle yet ([[Forms]]). See [[Souls]].
+Souls need the Battle Network 5 ROM beside BN6's, and a run that plays a Soul form: SOUL BN5 on the setup's FORM row opens once a Navi of BN5's has fallen as a guardian ([[Forms]]). There each guardian gives MegaMan a Soul for every battle of that run, and UNITE on the Custom screen gives up a chip of the Soul's kind to fight in it. The Souls stay with the run, but a later Soul run can bring one of those won before from the first battle. See [[Souls]].
 
 ## How do I get more Virus Data for the Virus Battler?
 

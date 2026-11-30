@@ -99,7 +99,7 @@ The larger things a run can hold have pages of their own.
 | Event | Where | From |
 | --- | --- | --- |
 | [[Liberation_Missions|Liberation Mission]] | An act's second layer, behind a way at the fork | BN5's Liberation Missions |
-| [[Tournament]] | An act's arena | BN4's tournaments and its bracket screen |
+| [[Tournament]] | A ring off the way on an act's first layer | BN4's tournaments, its bracket screen and its hologram projector |
 | [[Virus_Battler]] | A side path's end on an act's first layer | BN6's Virus Battlers |
 | [[Glitch_layer]] | Behind a warp on an act's first layer | The run's own |
 | The [[Rival|rival]]'s duel | An act's second layer | The run's own, on BN6's DeleteTime |

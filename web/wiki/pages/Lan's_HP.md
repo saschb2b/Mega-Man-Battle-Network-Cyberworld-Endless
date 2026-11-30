@@ -1,6 +1,6 @@
 ---
 title: Lan's HP
-summary: Lan's HP is BN6's own homepage map used as the run's warp zone: every jack-in lands there, and its pink pad and link squares are the ways into the next act and back to areas already won.
+summary: Lan's HP is BN6's own homepage map used as the run's warp zone: every jack-in lands there, and its pink pad's ROUTE screen holds every way: into the next act, and back to areas already won.
 categories: Home
 sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/GUIDE.md
 image: shots/home-hp.png
@@ -88,7 +88,7 @@ Once a profile's battle data on three virus families is complete, a Navi of Dad'
 
 ## Notes
 
-- A portal is taken where it is drawn. BN6's own trigger cells for the pink pad and the links lie behind their art, so here MegaMan standing on the art counts as standing on the portal.
+- The pink pad is taken where it is drawn. BN6's own trigger cells for it lie behind its art, so here MegaMan standing on the art counts as standing on the pad.
 - L in the HP names the way on and how far the Net's clock has run. The way-on arrow leads up the corridor from the blue pad.
 - The [[Second_screen|second screen]]'s home panel lists every way with its area and guardian, On or Back, and "???" for a guardian MegaMan has not met.
 - The first time a profile arrives, MegaMan says what the place is ("Our HP,Lan! Home sweet home!"); after that, a word.

@@ -45,7 +45,7 @@ In town and in [[Lan's_HP]] the home panel names the visit's hour beside MegaMan
 
 - **Next**: what to do now.
 - **The request held**, and how far along it is ("The club: 3 wins in 10 s each, 1 so far"); on a layer too ([[Jobs]]).
-- **The ways**, each as MegaMan reads it: "Pink pad: Sky HP (CircusMan)" where he knows the guardian, "???" for one he has not met, "Back:" for an older portal.
+- **The ways**, each as MegaMan reads it: "Pink pad: Sky HP (CircusMan)" where he knows the guardian, "???" for one he has not met, "Back:" for a way back.
 - **The Net's clock** and **the run's setup**: the net, the folder, the threat.
 
 The New 3DS's panel shows the first three.

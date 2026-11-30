@@ -44,7 +44,7 @@ and <a href="https://buymeacoffee.com/saschb2b">a coffee</a> helps pay for the N
 <tr>
 <td align="center" width="33%"><img src="docs/clips/online-square.gif" width="250" alt="In the Net Square's welcome plaza, eight players' MegaMen round its statue say Hello! and Nice build! and the greeter calls WHOA! EVERYBODY!!; over its warps, TRADE CENTRAL, ARENA and STAGE in gold"><br><b>Meet</b><br><sub>Eight players a channel. Phrases and emotes from a fixed list, never free text.</sub></td>
 <td align="center" width="33%"><img src="docs/clips/online-trade.gif" width="250" alt="Trade Central's chip trade: MegaMan asks Lan,trade our FireBrn1 F for Beta's MrkCan1 M? and Yes is taken; Beta's still thinking, then Here it comes! and the two chips' cards cross: Yeah! We got MrkCan1 M!"><br><b>Trade</b><br><sub>One spare chip for one at Trade Central, BN5's too. Its board says who wants what.</sub></td>
-<td align="center" width="33%"><img src="docs/clips/online-battle.gif" width="250" alt="A NetBattle between two players' MegaMen, charged shots both ways, from one player's side"><br><b>NetBattle</b><br><sub>Your MegaMen as they are, Souls and all, with rollback: 2 frames of input delay on a good connection.</sub></td>
+<td align="center" width="33%"><img src="docs/clips/online-battle.gif" width="250" alt="A NetBattle between two players' MegaMen, charged shots both ways, from one player's side"><br><b>NetBattle</b><br><sub>Your MegaMen as they are, Souls and all, with rollback: on a good connection your keys go in on the frame you press them.</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/online-stands.png" width="250" alt="Watching Kei VS Mira from the stands: R the other side, L cheer, B leave"><br><b>Watch</b><br><sub>The referee calls every battle in the channel. Watch from the stands, and cheer.</sub></td>
@@ -68,7 +68,7 @@ and anyone can <a href="server/README.md">host a server</a>. <a href="docs/GUIDE
 <td align="center" width="33%"><img src="docs/clips/guardian.gif" width="250" alt="MegaMan steps into a guardian's arena in Robot Control Comp; the card reads Guardian of Robot Control Comp, BlastMan, The Living Blast"><br><b>3 · A guardian</b><br><sub>Every third layer ends in a Navi's arena. The Net Dealer stocks a chip that answers him.</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/clips/guardian-logout.gif" width="250" alt="BlastMan's last word, then he logs out as BN6's Navis do, and his Guardian Data turns in his place"><br><b>4 · Guardian Data</b><br><sub>Five HPMemory, his chip, his Cross where he has one, and a NaviCust program to choose.</sub></td>
+<td align="center"><img src="docs/clips/guardian-logout.gif" width="250" alt="BlastMan's last word, then he logs out as BN6's Navis do, and his Guardian Data turns in his place"><br><b>4 · Guardian Data</b><br><sub>Five HPMemory, his chip, a Cross or a Soul by the run's form, and a NaviCust program to choose.</sub></td>
 <td align="center"><img src="docs/screenshots/home-news.png" width="250" alt="Central Town at evening: the plaza's Mr.Prog calls the Net's news, HEATMAN'S COPY IS DELETED!"><br><b>5 · Home between acts</b><br><sub>Central Town remembers the run. AsterLand orders any chip the Library holds.</sub></td>
 <td align="center"><img src="docs/screenshots/nest.png" width="250" alt="The Cybeast Nest's card: the bottom of the net, lair of the Cybeasts, its guardian not known yet"><br><b>6 · The Nest</b><br><sub>Three acts, then the Cybeast Nest on layer 10. Its guardian's fall wins the run.</sub></td>
 </tr>
@@ -114,8 +114,8 @@ purple data an Unlocker opens, security cubes and their P-Codes, arrow lanes, te
 
 <p align="center">
 Put <i>Team Colonel (USA)</i> beside your BN6 ROM, and BN5's areas, viruses, chips and Navis join the runs,
-in its own tiles, music and bystanders, fought in BN6's engine. Beat one of its Navis for his Soul,
-and UNITE with it in every battle after.
+in its own tiles, music and bystanders, fought in BN6's engine. In a SOUL BN5 run, beat one of its Navis
+for his Soul, and UNITE with it in every battle after.
 </p>
 
 <p align="center">

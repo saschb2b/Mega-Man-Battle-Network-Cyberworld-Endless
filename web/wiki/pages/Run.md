@@ -44,7 +44,7 @@ A run can hold more than layers and guardians: a [[Liberation_Missions|Liberatio
 
 ![The setup, from the second run](shots/setup.png)
 
-The first run starts at once. From the second, NEW GAME opens a setup in three pages, RUN, HELP and EXTRAS. RUN chooses the net (short, or endless once a short one is won), the [[Starting_folders|starting folder]], a [[Crosses|Cross]] to hold from the first battle, the [[Threat|threat]] rung and the [[Seeds|seed]]: Random, or one typed for a race. HELP holds the helpers and EXTRAS the things a run adds to BN6, each on or off; [[Unlocks]] lists them. A run keeps what it was started with.
+The first run starts at once. From the second, NEW GAME opens a setup in three pages, RUN, HELP and EXTRAS. RUN chooses the net (short, or endless once a short one is won), the [[Starting_folders|starting folder]], MegaMan's [[Forms|form]] (CROSS, SOUL BN5 or SOUL BN4), a [[Crosses|Cross]] or a Soul to hold from the first battle, the [[Threat|threat]] rung and the [[Seeds|seed]]: Random, or one typed for a race. HELP holds the helpers and EXTRAS the things a run adds to BN6, each on or off; [[Unlocks]] lists them. A run keeps what it was started with.
 
 ## Length
 
