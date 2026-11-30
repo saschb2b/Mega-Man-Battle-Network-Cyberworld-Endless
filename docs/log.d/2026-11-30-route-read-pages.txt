@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T19:08:00Z
+* **Update**: game/ways-on.md (the NAVIGATOR box shows a read whole: three lines a page, a longer box turning to a second with its lines shared evenly, `fork_read.c`; the cut at the third line and the unit test that lays out every read), code/director.md (`fork_read.c`).

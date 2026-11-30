@@ -30,7 +30,7 @@ A run's **rewards** are what MegaMan gathers on the way down: chips, zenny, HPMe
 | Bass | One of BN6's GigaChips ([[Super_bosses]]) |
 | A RegUp | Reg memory: from 4 MB to about 20 by the third act |
 | A [[Jobs|request]] | By its kind: 500 zenny and 250 more an act, 5 BugFrags and 2 more an act, a chip, or two HPMemory for a vow kept |
-| A [[Tournament|tournament]] round | A Navi chip a round, Guardian Data for the final |
+| A [[Tournament|tournament]] | Nothing for a round; its champion takes Navi chips by its rank and a full heal |
 | The [[Virus_Battler]] | The pot, and once a run his BN6 prize |
 | A [[Liberation_Missions|Liberation Mission]] | Its par's prize and its item panels' chips |
 
@@ -44,7 +44,7 @@ Every guardian leaves Guardian Data. Taking it restores MegaMan's HP in full and
 
 - five HPMemory, 100 max HP (four on [[Threat|threat]] 9);
 - his own Navi chip at the version beaten (V1, EX or SP), in \* where BN6 has one and the folder doesn't use its letter;
-- his [[Crosses|Cross]] where he has one, or with BN5's or BN4's Navis his [[Souls|Soul]];
+- a [[Crosses|Cross]] or a [[Souls|Soul]], by the run's [[Forms|form]]: his own where his game is the form's, else the one of his kind, else one the run lacks;
 - a draft of three [[NaviCust]] programs, one from each of three builds (two programs on threat 8), or BugFrags for taking none.
 
 The second and fourth acts' guardians also grow the NaviCust's board, from 4x4 to 5x4 and then 5x5. Then the data takes MegaMan [[Home|home]].

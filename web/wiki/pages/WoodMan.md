@@ -13,11 +13,11 @@ infobox:
   HP as fought:
   Act 2: 700 (V1)
   Act 3: 1000 (V1)
-  Soul: None
+  Soul: WoodSoul, in a SOUL BN4 run
   Navi chip: TomahawkMan's
   Since: {{v|0.21.0}}
 ---
-**WoodMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Park_Area]] dresses, fought in BN6's battle engine. His title card reads "The Towering Timber". His Guardian Data gives TomahawkMan's Navi chip, and no Cross or Soul.
+**WoodMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Park_Area]] dresses, fought in BN6's battle engine. His title card reads "The Towering Timber". His Guardian Data gives TomahawkMan's Navi chip, and a power by the run's [[Forms|form]]: WoodSoul in SOUL BN4, else the Cross or Soul of his kind.
 
 ## Where he guards
 
@@ -50,7 +50,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A Navi chip | TomahawkMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
-| A power | None: a Cross from a BN4 Navi would name a power that did not come from him |
+| A power | By the run's form: WoodSoul in SOUL BN4, else the Cross or Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

@@ -15,11 +15,11 @@ infobox:
   HP as fought:
   Act 1: 600 (V1)
   Act 2: 700 (V1)
-  Soul: None
+  Soul: RollSoul, in a SOUL BN4 run
   Navi chip: CircusMan's
   Since: {{v|0.21.0}}
 ---
-**Roll** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Town_Area]] dresses, fought in BN6's battle engine. Her title card reads "The Summoning Petal". Her Guardian Data gives CircusMan's Navi chip, and no Cross or Soul.
+**Roll** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Town_Area]] dresses, fought in BN6's battle engine. Her title card reads "The Summoning Petal". Her Guardian Data gives CircusMan's Navi chip, and a power by the run's [[Forms|form]]: RollSoul in SOUL BN4, else the Cross or Soul of her kind.
 
 ## Where she guards
 
@@ -52,7 +52,7 @@ Beaten, she leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A Navi chip | CircusMan's, the BN6 Navi nearest her by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
-| A power | None: a Cross from a BN4 Navi would name a power that did not come from her |
+| A power | By the run's form: RollSoul in SOUL BN4, else the Cross or Soul of her kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

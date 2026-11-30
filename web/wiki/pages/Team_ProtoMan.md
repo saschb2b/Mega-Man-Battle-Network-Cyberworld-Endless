@@ -32,7 +32,7 @@ BN5's own net pairs each of Team Colonel's Navis with one of Team ProtoMan's on 
 
 - **Not in act 1.** The coin applies from act 2, so a first act's BN5 guardian is always Team Colonel's.
 - **In acts 5 and 6**, the Undernet's and the Graveyard's, the six join the one pool those acts draw from, none who already guarded an act of the run.
-- **Not in the [[Tournament|tournament]]'s rounds**, though where a bracket stands in an act a partner guards, he is its final.
+- **Not in the [[Tournament|tournament]]'s rounds.** A bracket holds no act's guardian either: a partner who guards the act waits in his arena.
 
 Team Colonel's ROM draws none of MagnetMan, GyroMan, SearchMan, NapalmMan and Meddy on the net. So on the arena each stands in a HeelNavi's body and speaks without a face; in battle they are themselves.
 
@@ -54,7 +54,7 @@ DarkProto is BN5's ProtoMan under his V2's name, at every version.
 
 ![MegaMan in ProtoSoul](shots/soul-proto.png)
 
-A beaten partner's Guardian Data gives his Soul for every battle of the run, as Team Colonel's do, with the five HPMemory, the heal and the NaviCust's draft. Where the others leave their Navi chip, he leaves one of BN6's chips of his Soul's kind, since his own Navi chip is not in BN6's tables yet.
+In a SOUL BN5 run a beaten partner's Guardian Data gives his Soul for every battle of the run, as Team Colonel's do, with the five HPMemory, the heal and the NaviCust's draft. Where the others leave their Navi chip, he leaves one of BN6's chips of his Soul's kind, since his own Navi chip is not in BN6's tables yet.
 
 With Team Colonel's six that makes twelve Souls of twelve kinds, so no chip lights two of them.
 

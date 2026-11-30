@@ -768,12 +768,17 @@ over as they go, and L asks MegaMan where they are.
 A run begins at home, in Lan's room in Central Town. Step up to his PC
 and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
 pink pad leads into the net. Lan's HP is home on the net: after every
-act MegaMan comes back to it, and its pink pad and link squares light up
-as the ways on, the next act's areas. MegaMan has not been through them
-yet, so beside one he only says what he reads through it, the data's
-feel and a strong Navi's signal, naming the Navi once he has battled
-him. Two more links lead back to the areas already won: a layer of an
-old area to stock up in, each once a visit. But while MegaMan goes back,
+act MegaMan comes back to it, and every way from there is chosen on its
+pink pad. Where the run forks, stepping on the pad opens the ROUTE
+screen: a row for each way into the next act, its area and its guardian
+(NEW for one never met), the route drawn at its foot, and MegaMan's
+read of the row under the cursor with his HP beside it. He has not been
+through a way yet, so he only says what he reads through it, the data's
+feel and a strong Navi's signal. A takes the row, B closes the screen.
+The room's link squares are BN6's locked links, and none of them is a
+portal. L or R on the screen turns to its second page, GO BACK, with the
+last two areas already won: a layer of an old area to stock up in, each
+once a visit, its price in gold on the row. But while MegaMan goes back,
 the Net keeps copying: every trip moves the Net's clock a notch, and each
 guardian after it has a tenth more HP. R there asks to jack out, back to
 Lan's PC; down the stairs and out of the front door is Central Town,
@@ -854,18 +859,29 @@ battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
 battles went. Their Guardian Data takes MegaMan home to Lan's HP,
-where two portals lead to the next act's areas; beside each he reads
-its data and its guardian's signal, naming him where he has battled
-him, so you choose the fight your folder answers, and what he senses on
-its first layer: a strong virus signal (a Server), someone selling
-programs, a trader's call.
+where the pink pad's ROUTE screen lists the ways into the next act; for
+each he reads its data and its guardian's signal, naming him where he
+has battled him, so you choose the fight your folder answers, and what
+he senses on its first layer: a strong virus signal (a Server), someone
+selling programs, a trader's call.
 In the short net, once the Secret Area has been cleared in any run, act
 2's also offers a dark way: act 3 in the Undernet, with one of its own
-Navis, harder battles and richer data.
+Navis, harder battles and richer data. Until then its row stands there
+sealed.
 
-With BN5 Team Colonel's ROM beside BN6's, one of the two ways at a fork
-from the second act can lead to a layer gone dark (MegaMan says so at the
-way, and the act's card names it): a Liberation Mission of BN5's, its
+From the second act, every act forks once more inside it, at its first
+layer's exit pad. The ROUTE screen opens there too: the act's second
+layer as it is, with its Net Dealer, heal and NaviCust vendor, or a
+risked layer in its place, whose price stands in gold on its row: no
+shop and no heal. The risked layer is the
+Undernet's (tougher viruses, richer data), a dark layer where the act
+offers one, or the run's Glitch layer ("???", and the exit pad itself
+glitches where one waits). Either way the next layer is the guardian's.
+The cursor never starts on the risked row.
+
+With BN5 Team Colonel's ROM beside BN6's, the risked layer at an act's
+fork can be a layer gone dark (its row says "Dark layer", and MegaMan
+says so too): a Liberation Mission of BN5's, its
 board of dark panels, DarkHoles and their guardians, and a Darkloid at the
 far end. The Navis whose Souls you hold come along, and Gregar's Cross
 Navis whose Crosses you hold, as many as BN5's team of that stage has
@@ -937,8 +953,11 @@ it pays one of BN6's GigaChips.
   its first guardian, he adds an HPMemory.
 - **Guardian Data.** Every guardian leaves five HPMemory (+100 max HP), its
   own Navi chip at the version you beat (in `*` where BN6 has one and your
-  folder doesn't use its letter), and its Cross where it has one.
-  Taking it also restores MegaMan's HP.
+  folder doesn't use its letter), and a Cross or a Soul, by the run's
+  form (Forms, below). Taking it also restores MegaMan's HP. Past 1000
+  max HP BN6 counts no HPMemory, so at 1000 the Guardian Data gives its
+  heal and the rest of its reward, and a rich Mystery Data holds a chip
+  in the HPMemory's place.
 - **The NaviCust.** Guardian Data also offers three NaviCust programs, one
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a
@@ -998,11 +1017,10 @@ it pays one of BN6's GigaChips.
 | BugFrag Trader | The game's BugFrag trades |
 | Recovery Mr. Prog | Restores HP |
 | Server | A strong virus signal: an optional harder battle that pays your pick of three better chips, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
-| Dark flame | Enters the Undernet: tougher viruses, and an exit one layer deeper. MegaMan says whether a strong virus signal waits in there; by the exit pad beside it, what he senses past the pad |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
-| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi by the gate in Lan's HP lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
+| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi in the row along Lan's HP's back left wall lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
 
 ### What carries over
 
@@ -1013,8 +1031,8 @@ goes on to the next, JACK IN! at the last's starts the run, and START
 starts it from any page. RUN holds:
 
 - **Net:** the short net, or the endless net once a short one is won.
-- **Folder:** the starting folder. The row turns through all ten and
-  counts the open ones ("Folder 3/10"). An open folder says what it plays
+- **Folder:** the starting folder. The row turns through all eleven and
+  counts the open ones ("Folder 3/11"). An open folder says what it plays
   like. A locked one is shown too, dim behind a LOCKED tag: you can look
   at it, not take it, and under what it plays like stands a hint at the
   kind of deed that opens it ("Opens when something big falls"), never
@@ -1510,9 +1528,13 @@ either team.
 The battle answers your presses with rollback: each game runs it at
 once, guessing the other player's buttons, and when his real presses
 come in otherwise it rewinds the frames that guessed wrong and plays
-them again. On a good connection that is 2 frames of input delay. Each
-system measures how far it can rewind, and asks the server for the
-delay its connection still needs.
+them again. Where the other game's rollback covers the whole trip, your
+keys go in on the frame you press them. Each system measures how far it
+can rewind, and each player's delay is set on its own: a game on a
+slower link or system keeps the delay the other needs, and the near
+player does not wait on the far one's link. Each press also goes to the
+server over UDP where that gets through, so a lost packet holds back
+nothing behind it.
 
 NetBattles run on computers, phones and tablets, PortMaster handhelds,
 the Steam Deck, the Switch, the PS Vita, the PS4, the PS5 and in the browser. The New 3DS has none: running both

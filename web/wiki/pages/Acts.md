@@ -62,16 +62,17 @@ A card opens each act. It names the act, its area and the guardian waiting at it
 
 A guardian is drawn from the area's own Navis whose HP falls in the act's band, and from all Navis in the band where the area has none. Act 1 meets BlastMan, DiveMan or SpoutMan, and a new run avoids the last run's first guardian once. Colonel appears from act 4. Stepping into the arena saves the run ([[Deletion#The_arena's_door]]), and the Navi logs in for BN6's own boss battle. [[Guardians]] lists them.
 
-His Guardian Data heals MegaMan fully and gives five HPMemory, his Navi chip, his Cross where he has one, and a draft of NaviCust programs ([[Rewards]]). The second and fourth acts' guardians grow the [[NaviCust]]'s board.
+His Guardian Data heals MegaMan fully and gives five HPMemory, his Navi chip, a Cross or a Soul by the run's [[Forms|form]], and a draft of NaviCust programs ([[Rewards]]). The second and fourth acts' guardians grow the [[NaviCust]]'s board.
 
 ## Home after each
 
 Taking the Guardian Data brings MegaMan [[Home|home]] to [[Lan's_HP]]. The pink pad's ROUTE screen there lists the ways into the next act. For each he reads the area's data and its guardian's signal, naming the Navi once he has battled him, and what he senses on its first layer: a strong virus signal, someone selling programs, a trader's call. Inside the act, its first layer's exit pad asks once more: the second layer as it is, or a risked layer in its place ([[Layers#The_way_on]]). The day goes on with the run in [[Central_Town]]: morning as it begins, afternoon after the first act, evening after the second, night before the Nest.
 
-From the second act, with BN5's ROM, one of the two ways can lead to a layer gone dark, a [[Liberation_Missions|Liberation Mission]]; with BN4's ROM an act's arena can hold a [[Tournament|tournament]] in the guardian's place.
+From the second act, with BN5's ROM, the risked layer at an act's fork can be a layer gone dark, a [[Liberation_Missions|Liberation Mission]]; with BN4's ROM an act's first layer now and then holds a [[Tournament|tournament]] on a ring of its own, off the way, and the arena keeps its guardian.
 
 ## History
 
 - {{v|0.1.0}}: acts of three layers; a guardian leaves five HPMemory, his chip and a full heal.
 - {{v|0.11.0}}: home after every act, and the ways on chosen in Lan's HP.
 - {{v|0.21.0}}: the card names the act's virus family.
+- Next release: every act from the second forks at its first layer's exit pad, on the ROUTE screen; the tournament leaves the guardian's arena for a ring on an act's first layer.

@@ -9,7 +9,7 @@ infobox:
   Kind: Guide
   Reached: The server's downloads on the project's [releases page](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest)
   Needs: No ROM. A computer with Windows, Linux or macOS, or Python 3.11; for the browser and the 3DS, a domain and HTTPS
-  Port: TCP 8765
+  Port: TCP 8765, and UDP 8765 for a NetBattle's keys
   Players: 8 a channel, 64 a server by default
   Since: {{v|0.13.0}}; nothing to set since {{v|0.16.0}}
 ---
@@ -56,11 +56,11 @@ A [[Browser|browser]] game cannot come in this way: a page served over HTTPS rea
 Two ways, neither needing a server of its own.
 
 - **A private network** such as [Tailscale](https://tailscale.com) or [ZeroTier](https://www.zerotier.com): you and your friends join the same one, and they type your computer's address on it. Tailscale's addresses count as your own network, so the address alone reaches the Square, and no port is opened on your router.
-- **A forwarded port**: forward TCP port 8765 on your router to the computer the server runs on, and give players `ws://YOUR-PUBLIC-ADDRESS:8765`. This link is not encrypted and browser players cannot use it; a Square that is always up is better on a server.
+- **A forwarded port**: forward TCP port 8765, and UDP 8765 for a NetBattle's keys, on your router to the computer the server runs on, and give players `ws://YOUR-PUBLIC-ADDRESS:8765`. This link is not encrypted and browser players cannot use it; a Square that is always up is better on a server.
 
 ## On a server, with a domain
 
-For a Square that stays up, and that browser players and the [[New_3DS]] reach too. It needs a Linux server with Docker (a small VPS does), a domain or subdomain whose DNS record points at it, and ports 80 and 443 open to the internet. In an empty folder on it:
+For a Square that stays up, and that browser players and the [[New_3DS]] reach too. It needs a Linux server with Docker (a small VPS does), a domain or subdomain whose DNS record points at it, and ports 80 and 443 open to the internet, with UDP 8765 for a NetBattle's keys (without it they go over the WebSocket alone). In an empty folder on it:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/main/deploy/selfhost/compose.yaml
@@ -121,3 +121,4 @@ The server's state folder holds its secret (`identity.key`), its moderation and 
 - {{v|0.13.0}}: the server ships with the game, as archives and a Docker recipe.
 - {{v|0.16.0}}: nothing to set: started with no settings it names its own address, and a Compose file brings a Square with HTTPS up in three commands; the server's image is published with each release.
 - {{v|0.22.0}}: servers hold saves sent by a code and saves kept in step.
+- Next release: UDP 8765 beside TCP, for a NetBattle's keys.

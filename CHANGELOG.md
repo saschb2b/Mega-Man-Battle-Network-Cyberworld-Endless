@@ -3,31 +3,8 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.25.0 (2026-11-30)
 
-- **MegaMan's form: CROSS, SOUL BN5 or SOUL BN4.** A run now plays one
-  of MegaMan's systems instead of all of them at once, chosen on the
-  setup's new FORM row. CROSS is BN6's Crosses and BeastOut, SOUL BN5 is
-  BN5's twelve Souls, Team Colonel's and Team ProtoMan's, and SOUL BN4 is
-  BN4's twelve. Every guardian pays in the run's form: his own power
-  where it is his game's, otherwise the one of his kind (ToadMan gives
-  SpoutCross in CROSS, HeatMan NapalmSoul in SOUL BN5), otherwise one
-  you lack. A first run is CROSS. SOUL BN5 opens once a BN5 Navi falls
-  as a guardian, SOUL BN4 once a BN4 Navi does, with their ROMs beside
-  BN6's. A Soul form can bring one Soul won in an earlier run, starts
-  with its game's own folder where Standard is chosen, and gets SoulT+1
-  from the Cybeast in place of BeastOut. The row keeps your best threat
-  rung for each form, and the week's net names a form of its own. Runs
-  saved before this finish as they were (issue #774). Thanks to
-  Agergo100 for the idea.
-
-- **Breaker, a starting folder of the panel game.** AreaGrab takes the
-  enemies' front column, CrakShot throws the panel before MegaMan at
-  them and Geddon turns every empty panel into a hole for some ten
-  seconds, both sides. It hits for little, SandWrm1 and the Cannons its
-  damage, and its holes open on your side too. It opens with a battle
-  won while the enemies stand on three panels or fewer, a hole counting
-  as none (issue #865). The shelf now holds eleven folders.
 - **Where the run goes next, you choose on one screen.** The run has
   branched for a long time, and a player deep into the game had not seen
   it: the Undernet's way was a second pad at a detour's end, an act's
@@ -68,13 +45,6 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
     Lan's HP shows one faded row after that act, "???", "Left in the
     dark". No A takes it. It tells you a board can change the next fork.
 
-- **Lan's HP is tidied up.** With the link squares no longer portals,
-  the room's people stand in one row along the back left wall, all
-  facing you: the town's Mr.Prog with his "!!", the Battle Lab's Navi
-  with her capsule and monitor, the sparring HeelNavi and the chip
-  archive's Mr.Prog. The Net Square's gate and its keeper have the
-  front right of the room to themselves.
-
 - **Taking a way feels like taking it.** The ROUTE screen vanished in one
   silent frame and the next layer just stood there. Now it has BN6's
   sounds; on A your row blinks and a light runs the route you chose, from
@@ -87,6 +57,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **MegaMan says what he senses, straight.** His reads at a fork opened
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"
+
+- **Lan's HP is tidied up.** With the link squares no longer portals,
+  the room's people stand in one row along the back left wall, all
+  facing you: the town's Mr.Prog with his "!!", the Battle Lab's Navi
+  with her capsule and monitor, the sparring HeelNavi and the chip
+  archive's Mr.Prog. The Net Square's gate and its keeper have the
+  front right of the room to themselves.
 
 - **The tournament is an event now, off the way, and it grows.** It no
   longer stands in a guardian's place; arenas hold their guardian again.
@@ -106,46 +83,29 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   Tournament switch still leaves it out (issue #922).
   Thanks to Agergo100 for the idea.
 
-- **Run without holding B.** Options' Game page has a **Run** line:
-  **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
-  the field with no button held and B held walks. In a battle B is still
-  the buster, and menus, chats and the PET keep it as ever. The run is
-  BN6's own either way; only the button changes (`run` in
-  `settings.ini`; issue #916). Thanks to BlockMan for the idea.
+- **MegaMan's form: CROSS, SOUL BN5 or SOUL BN4.** A run now plays one
+  of MegaMan's systems instead of all of them at once, chosen on the
+  setup's new FORM row. CROSS is BN6's Crosses and BeastOut, SOUL BN5 is
+  BN5's twelve Souls, Team Colonel's and Team ProtoMan's, and SOUL BN4 is
+  BN4's twelve. Every guardian pays in the run's form: his own power
+  where it is his game's, otherwise the one of his kind (ToadMan gives
+  SpoutCross in CROSS, HeatMan NapalmSoul in SOUL BN5), otherwise one
+  you lack. A first run is CROSS. SOUL BN5 opens once a BN5 Navi falls
+  as a guardian, SOUL BN4 once a BN4 Navi does, with their ROMs beside
+  BN6's. A Soul form can bring one Soul won in an earlier run, starts
+  with its game's own folder where Standard is chosen, and gets SoulT+1
+  from the Cybeast in place of BeastOut. The row keeps your best threat
+  rung for each form, and the week's net names a form of its own. Runs
+  saved before this finish as they were (issue #774). Thanks to
+  Agergo100 for the idea.
 
-- **Practice for the Virus Battler, in Lan's HP.** Once you hold the
-  BtlrCard, a HeelNavi stands by the Net Square's gate. His screen lists
-  the five Battlers' series, Red's 3 rounds to Gold's 10, L and R turning
-  between them, and any round can be fought: BN6's own rounds, with no
-  entry, no pot and no prize, so a team can be tried before zenny rides
-  on it. Each round comes back to the screen marked won or lost, and
-  nothing of it stays (issue #921).
-  Thanks to Agergo100 for the idea.
-
-- **Fixed: a Shrubby could stop the game in a Surrounded battle.** On a
-  liberation's field with foes on both sides of MegaMan, a Shrubby that
-  moved from the right pair to the left one kept facing left, and its
-  attack ran on past the field's edge for good: the battle stood still.
-  A foe that moves to the other side now turns to face MegaMan, as BN5
-  turns its own on that field, and every virus family has been fought on
-  each of a liberation's fields to make sure each battle can end
-  (issue #987). Thanks to unprimed_hunter for the report.
-
-- **Fixed: HPMemory past 1000 max HP was still given and named.** A
-  guardian's Guardian Data said "5 HPMemory", a rich Mystery Data held
-  one, and the NetBattler's guardian dare paid two, where BN6 counts none
-  of them. At 1000 the Guardian Data gives its heal and the rest of its
-  reward, a rich Mystery Data holds a chip in the HPMemory's place, and
-  the dare pays the zenny two HPMemory cost at the Net Dealer
-  (issue #967).
-
-- **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
-  a spare chip in a code the archive lacks. Send a chip in every one of
-  its codes, Cannon A, B, C and \*, and the kind is archived for good.
-  With ten kinds archived, the chip among a dive's first three gifts
-  comes from the archive; with twenty-five it is a pack of two, with
-  fifty of three, still one pick against two HPMemory or a program
-  (issue #918). Thanks to Agergo100 for the idea.
+- **Breaker, a starting folder of the panel game.** AreaGrab takes the
+  enemies' front column, CrakShot throws the panel before MegaMan at
+  them and Geddon turns every empty panel into a hole for some ten
+  seconds, both sides. It hits for little, SandWrm1 and the Cannons its
+  damage, and its holes open on your side too. It opens with a battle
+  won while the enemies stand on three panels or fewer, a hole counting
+  as none (issue #865). The shelf now holds eleven folders.
 
 - **A seed of your own, for races.** The JACK-IN SETUP's RUN page ends
   on a Seed row: Random as before, or eight digits you type (0-9 and
@@ -155,6 +115,31 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   learned by heart. Every run's seed stands on its summary's RECORDS,
   so a good one can be passed on (issue #915). Thanks to SkylineGamer for
   the idea.
+
+- **Run without holding B.** Options' Game page has a **Run** line:
+  **Hold B**, as BN6 has it, or **Always**, where MegaMan and Lan run on
+  the field with no button held and B held walks. In a battle B is still
+  the buster, and menus, chats and the PET keep it as ever. The run is
+  BN6's own either way; only the button changes (`run` in
+  `settings.ini`; issue #916). Thanks to BlockMan for the idea.
+
+- **Dad's lab archives chips.** In Lan's HP a Mr.Prog of the lab takes
+  a spare chip in a code the archive lacks. Send a chip in every one of
+  its codes, Cannon A, B, C and \*, and the kind is archived for good.
+  With ten kinds archived, the chip among a dive's first three gifts
+  comes from the archive; with twenty-five it is a pack of two, with
+  fifty of three, still one pick against two HPMemory or a program
+  (issue #918). Thanks to Agergo100 for the idea.
+
+- **Practice for the Virus Battler, in Lan's HP.** Once you hold the
+  BtlrCard, a HeelNavi stands in the room's row. His screen lists
+  the five Battlers' series, Red's 3 rounds to Gold's 10, L and R turning
+  between them, and any round can be fought: BN6's own rounds, with no
+  entry, no pot and no prize, so a team can be tried before zenny rides
+  on it. Each round comes back to the screen marked won or lost, and
+  nothing of it stays (issue #921).
+  Thanks to Agergo100 for the idea.
+
 - **A dark layer's board hangs BN5's drips.** The one-tile drips BN5's
   Liberation maps hang under their floors' faces now hang under a board's
   too, cut from those maps as the Judge Tree's tufts are. That closes the
@@ -178,6 +163,41 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   other player no longer waits for you to reconnect. Where UDP cannot get
   through (the browser, some networks) nothing changes. Hosts: open UDP
   8765 beside TCP (issue #180).
+
+- **Fixed: a Shrubby could stop the game in a Surrounded battle.** On a
+  liberation's field with foes on both sides of MegaMan, a Shrubby that
+  moved from the right pair to the left one kept facing left, and its
+  attack ran on past the field's edge for good: the battle stood still.
+  A foe that moves to the other side now turns to face MegaMan, as BN5
+  turns its own on that field, and every virus family has been fought on
+  each of a liberation's fields to make sure each battle can end
+  (issue #987). Thanks to unprimed_hunter for the report.
+
+- **Fixed: HPMemory past 1000 max HP was still given and named.** A
+  guardian's Guardian Data said "5 HPMemory", a rich Mystery Data held
+  one, and the NetBattler's guardian dare paid two, where BN6 counts none
+  of them. At 1000 the Guardian Data gives its heal and the rest of its
+  reward, a rich Mystery Data holds a chip in the HPMemory's place, and
+  the dare pays the zenny two HPMemory cost at the Net Dealer
+  (issue #967).
+
+- **Fixed: on Windows, CONTINUE could go black and then lose the run.**
+  On a Windows before 10's 1903 whose user folder has letters outside
+  ASCII, the run's checkpoint never loaded: CONTINUE went black, and a
+  second try started the layer at 100 HP with a damaged folder and saved
+  over the run. The checkpoint loads from such a folder now. And on every
+  system, a checkpoint that will not load no longer costs the run:
+  CONTINUE goes back to the title with a note, and every save file stays
+  as it was (issue #1000). Thanks to Desticler for the report.
+
+- **The dev menu is gone from the published builds.** SELECT+R opened a
+  menu for test runs in every build; the releases, the browser build,
+  itch.io's files and the PortMaster port leave it out now. A build you
+  make yourself keeps it.
+
+- **The site has a press page.** What the game is, a fact sheet, the
+  current trailer with its file, twelve pictures to use and where to
+  ask, in English and Japanese, linked from every page's footer.
 
 ## 0.24.2 (2026-11-29)
 

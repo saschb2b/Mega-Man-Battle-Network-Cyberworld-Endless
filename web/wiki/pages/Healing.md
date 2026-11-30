@@ -29,7 +29,7 @@ Where he stands:
 | Layer | A Recovery Mr.Prog |
 | --- | --- |
 | The run's first layer | Always |
-| An act's middle layer | Always, in the first two cycles |
+| An act's middle layer | Always, in the first two cycles; none on a risked layer taken in its place |
 | A guardian's layer | Always, at the last stop before the arena |
 | Any other layer | Three times in ten |
 

@@ -49,9 +49,13 @@ every frame after it, on both sides.
 
 ## Cases
 
-`t0` to `t3` each tournament's first round, MegaMan and seven of BN4's Navis
+`t0` to `t2` each tournament's first round, MegaMan and seven of BN4's Navis
 in, no round won; `settled` The Den Battle Tournament after its first round,
-four through (their lines lit) and four out this round.
+four through (their lines lit) and four out this round. The Free Tournament
+(`t3`) is no case since the move draws it as the other three: BN4's screen
+draws no plate of it in its mode 0x24, its own mode 0x34 driving it
+([BN4's tournament screens](../multirom/bn4-tournament.md), The Free
+Tournament in a run). It passed as BN4 drew it, empty, before that.
 
 ## Verdicts
 
@@ -72,5 +76,4 @@ a frame late; each must FAIL every case. The move's (`--move-mutation`) runs
 BN6 again with the move broken (`CYBERWORLD_XBRACKET_MUTATE`, read by
 `src/emu/xbracket.c`): `tournaments` gives the eToolkit +0x3C shims the next
 tournament's record, a RAM word placed wrong; it must FAIL where the move
-itself passes, every case but t3, whose plates come from the Free
-Tournament's own list, not these records.
+itself passes, every case.

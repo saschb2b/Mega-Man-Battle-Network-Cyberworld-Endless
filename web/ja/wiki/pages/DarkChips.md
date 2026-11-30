@@ -4,7 +4,6 @@ summary: ランのダークチップ：12種類。各幕のまんなかのレイ
 categories: Chips
 sources: docs/game/meta/darkchips.md, docs/game/meta/bn6-darkchips.md, docs/game/meta/souls.md, docs/multirom/bn4-chips.md, docs/GUIDE.md, src/director/darkchips.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c
 redirects: DarkChip, Dark_chips, Flame_of_darkness
-hatnote: 闇の炎は、ウラインターネットへの寄り道に入る黒い炎とは別のものです。そちらは[[Layers]]へ。
 image: shots/dark-chip.png
 caption: エグゼ6のバトルでのDrkSwordの闇の力
 infobox:

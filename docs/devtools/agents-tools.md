@@ -57,7 +57,7 @@ missed its screen, and by `build.py scenarios routes`, which fails there
 **Do** is `play.py`'s commands (`press A; wait 60; hold UP+RIGHT 30; mash A
 200; shot`, the dev steps among them). **until** runs on, 60 frames a
 batch, until the state says so: a state line's first word, an operator
-(`=`, `!=`, `>`, `>=`, `<`, `<=`, `~` contains) and a value, several apart
+(`=`, `!=`, `>`, `>=`, `<`, `<=`, `~` contains, `!~` lacks) and a value, several apart
 by `|` (`layer>=2`, `screen=battle|doing~battle`), at most `limit` frames
 (20000): the autopilot to a layer's exit, a battle to its end.
 

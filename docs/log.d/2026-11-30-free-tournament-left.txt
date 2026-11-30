@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T19:05:28Z
+* **Update**: multirom/bn4-tournament.md (The Free Tournament in a run: BN4's three tests of tournament 3 in its bracket screen, which skip the plates, the menu sprites' runner and the keys that leave, turned in the move; Not reached updated), rom/bn4.md (the bracket moved into BN6: BN4_BRACKET_FREE_SPAWN, BN4_BRACKET_FREE_RUN, BN4_BRACKET_FREE_KEYS and mode 0x34's routine), game/tournament.md (As built: the Free Tournament's bracket left as the other three), devtools/bracket-diff.md (no t3 case: the move draws the Free Tournament as the other three).

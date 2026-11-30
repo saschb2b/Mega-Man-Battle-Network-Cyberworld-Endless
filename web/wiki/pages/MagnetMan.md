@@ -27,7 +27,7 @@ infobox:
 
 ## Where he guards
 
-BN5's net records pair each of Team Colonel's six with one of Team ProtoMan's, their SP versions roaming one map, and the pair shares the area here. Where the guardian of an act that [[ACDC_Area_(BN5)]] dresses is [[KnightMan]], from act 2 a second coin of the seed puts MagnetMan there in half the runs. Never in act 1. In acts 5 and 6 the six join the one pool those acts draw from, none who already guarded an act of the run. He is no entrant of a [[Tournament|tournament]]'s rounds, though where a bracket stands in an act he guards, he is its final.
+BN5's net records pair each of Team Colonel's six with one of Team ProtoMan's, their SP versions roaming one map, and the pair shares the area here. Where the guardian of an act that [[ACDC_Area_(BN5)]] dresses is [[KnightMan]], from act 2 a second coin of the seed puts MagnetMan there in half the runs. Never in act 1. In acts 5 and 6 the six join the one pool those acts draw from, none who already guarded an act of the run. He is no entrant of a [[Tournament|tournament]]'s rounds.
 
 | Act | The act's band | Version | BN5's HP | Fought at |
 | --- | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A chip | An Elec chip of BN6's, as his own Navi chip is not in BN6's tables yet; the same at every meeting of the run |
-| MagnetSoul | Unites with an Elec chip; for every battle of the rest of the run ([[Souls]]) |
+| MagnetSoul | Unites with an Elec chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

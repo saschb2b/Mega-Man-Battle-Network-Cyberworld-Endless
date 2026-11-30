@@ -4,7 +4,6 @@ summary: DarkChips in a run: twelve kinds offered by a flame of darkness on each
 categories: Chips
 sources: docs/game/meta/darkchips.md, docs/game/meta/bn6-darkchips.md, docs/game/meta/souls.md, docs/multirom/bn4-chips.md, docs/GUIDE.md, src/director/darkchips.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c
 redirects: DarkChip, Dark_chips, Flame_of_darkness
-hatnote: The flame of darkness is not the dark flame that leads into an Undernet detour; for that one, see [[Layers]].
 image: shots/dark-chip.png
 caption: DrkSword's dark power in a BN6 battle
 infobox:

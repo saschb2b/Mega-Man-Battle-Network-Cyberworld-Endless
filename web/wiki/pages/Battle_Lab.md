@@ -24,7 +24,7 @@ Every virus MegaMan deletes adds to his battle data on its family. At eight, of 
 
 What counts is a virus deleted in a run's own battle, whether the battle is then won or lost, with helpers on or off. Not counted: a [[Virus_Battler]]'s rounds, a NetBattle, a test battle, and a dive of the week's [[DeepNet]].
 
-The Lab is open whenever MegaMan stands in Lan's HP: before the first portal and after each act.
+The Lab is open whenever MegaMan stands in Lan's HP: before the first act and after each one.
 
 ## What opens a foe
 
@@ -63,7 +63,7 @@ The battle is BN6's own, fought inside a snapshot of the game: when it ends, the
 
 ### The held folder and the Lab's
 
-On STAGE the Folder line turns between MegaMan's own folder (the starting folder before the first portal, the run's later) and the Lab's. A on the Lab's opens BN6's folder editor with every chip the profile has held in any run, in each of its codes: a folder for the Lab alone. The run's folder and Pack stay as they are. The Regular chip is the run's still.
+On STAGE the Folder line turns between MegaMan's own folder (the starting folder before the first act, the run's later) and the Lab's. A on the Lab's opens BN6's folder editor with every chip the profile has held in any run, in each of its codes: a folder for the Lab alone. The run's folder and Pack stay as they are. The Regular chip is the run's still.
 
 ## Notes
 

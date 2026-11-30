@@ -50,7 +50,7 @@ A beaten guardian leaves Guardian Data in the arena. Taking it gives, in BN6's o
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth [[Threat|threat]] rung |
 | His Navi chip | At the version beaten, in `*` where BN6 has it in one and the folder does not use its letter |
-| His power | A BN6 Navi's Cross where he has one, a BN5 Navi's Soul; kept for the rest of the run |
+| His power | A Cross or a Soul, by the run's [[Forms|form]]: his own where his game is the form's, else the one of his kind, else one the run lacks; kept for the rest of the run |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | One from each of three builds, or BugFrags for taking none. The second and fourth acts' guardians also grow the board |
 
@@ -119,7 +119,7 @@ With BN5's ROM, on an act one of BN5's areas dresses, a Navi of BN5's guards it 
 | [[LarkMan]] | Talon of Nebula | Acts 5 and 6 alone | 5 | None | His own |
 | [[GridMan]] | Bulldozer of Nebula | Acts 5 and 6 alone | 5 | None | His own |
 
-His Navi chip is BN5's V1 of him in the first three acts and his SP from the fourth. BN5's Colonel and TomahawkMan are other Navis' copies than BN6's and keep records of their own. A Soul is BN5's power beside BN6's Crosses: MegaMan wears a Soul or a Cross, never both.
+His Navi chip is BN5's V1 of him in the first three acts and his SP from the fourth. BN5's Colonel and TomahawkMan are other Navis' copies than BN6's and keep records of their own. A Navi of BN5's gives his Soul in a SOUL BN5 run; in a CROSS run he gives the Cross of his kind.
 
 ## Battle Network 4
 
@@ -137,7 +137,7 @@ With BN4's ROM, on an act one of BN4's areas dresses, a Navi of BN4's guards it 
 | [[SearchMan_(BN4)|SearchMan]] | The Unseen Marksman | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | EraseMan's |
 | [[JunkMan]] | The Scrapheap Storm | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | DustMan's |
 
-A BN4 Navi's own chip is given where it plays in BN6's battles; so far that is GutsMan's. The others leave the Navi chip of the BN6 Navi nearest them, by element or by kind, at the version fought. Their Guardian Data holds no Cross and no Soul: a Cross from a BN4 Navi would name a power that did not come from him.
+A BN4 Navi's own chip is given where it plays in BN6's battles; so far that is GutsMan's. The others leave the Navi chip of the BN6 Navi nearest them, by element or by kind, at the version fought. In a SOUL BN4 run each gives his own Soul, and in the other forms the power of his kind.
 
 BurnerMan, SparkMan and TopMan fight in the [[Tournament|tournament]]'s rounds and guard no area.
 
@@ -148,6 +148,7 @@ BurnerMan, SparkMan and TopMan fight in the [[Tournament|tournament]]'s rounds a
 - {{v|0.12.0}}: BN5's Navis fought in BN6's engine, with the run's Cross.
 - {{v|0.21.0}}: Battle Network 4's nine; LarkMan and GridMan in acts 5 and 6.
 - {{v|0.24.0}}: Team ProtoMan's partners.
+- Next release: every guardian pays in the run's form, a Cross or a Soul; the tournament no longer stands in a guardian's place.
 
 ## Gallery
 

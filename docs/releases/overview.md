@@ -22,6 +22,7 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## The releases
 
+- [Cyberworld Endless 0.25.0](v0.25.0.md): Choose your way.
 - [Cyberworld Endless 0.24.2](v0.24.2.md): Your reports, fixed.
 - [Cyberworld Endless 0.24.1](v0.24.1.md): Full speed on the 3DS again.
 - [Cyberworld Endless 0.24.0](v0.24.0.md): Your MegaMan, your crew.

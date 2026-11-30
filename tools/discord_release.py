@@ -10,7 +10,10 @@ the itch.io devlog are: a ping for the Release pings role, then an embed
 with the notes' headline, their lead paragraph, the notes' sections with
 their entries' titles, the release's 16:9 cover (the itch devlog's, from
 tools/itch_art.py) and the systems it runs on, and link buttons to the
-download page, the browser build and the full notes.
+download page, the browser build and the full notes. Where the release has
+a trailer on YouTube (docs/project/youtube.md, as dev holds it: the video
+goes up after the tag), a second message right after it holds the video's
+link alone, which Discord plays in place.
 
   DISCORD_RELEASES_WEBHOOK  the channel webhook's address (a secret: never
                             in the repository); none, and nothing is sent
@@ -19,6 +22,7 @@ download page, the browser build and the full notes.
 
   python3 tools/discord_release.py v0.23.0 --dry-run   # the post as JSON, its cover into .build/discord/
   python3 tools/discord_release.py v0.23.0             # sent, where the webhook is set
+  python3 tools/discord_release.py v0.25.0 --video-only   # the trailer's message alone, once its video is up
 """
 import argparse
 import html
@@ -26,6 +30,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -106,14 +111,41 @@ def description(rel, room=DESCRIPTION_ROOM):
     return text[:room - 1] + '…'
 
 
-def trailer_video(version):
-    """The release's trailer on YouTube, where docs/project/youtube.md lists it (uploaded after the tag, so mostly not yet)"""
+def youtube_tables():
+    """docs/project/youtube.md as dev and main hold it, then this tree's: a
+    trailer goes up on YouTube after its tag, so the tag's own copy (the one
+    checked out when release.yml calls) lacks its row"""
+    for ref in ('origin/dev', 'origin/main', 'dev', 'main'):
+        try:
+            yield subprocess.run(['git', '-C', ROOT, 'show', f'{ref}:docs/project/youtube.md'], capture_output=True,
+                                 text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            pass
     try:
         with open(os.path.join(ROOT, 'docs', 'project', 'youtube.md'), encoding='utf-8') as f:
-            m = re.search(r'^\| ' + re.escape(version) + r' \| <(https://youtu\.be/[^>]+)>', f.read(), re.M)
-        return m.group(1) if m else None
+            yield f.read()
     except OSError:
-        return None
+        pass
+
+
+def trailer_video(version, tables=None):
+    """The release's trailer on YouTube, where docs/project/youtube.md lists it; None where it is not up yet"""
+    for table in (youtube_tables() if tables is None else tables):
+        m = re.search(r'^\| ' + re.escape(version) + r' \| <(https://youtu\.be/[^>]+)>', table, re.M)
+        if m:
+            return m.group(1)
+    return None
+
+
+def video_post(rel, video):
+    """The trailer's own message, right after the release's: its link alone in the text, which Discord
+    unfurls as YouTube's player (a webhook's own embed would show a card, not the video); no ping"""
+    return {
+        'username': NAME,
+        'avatar_url': f'https://raw.githubusercontent.com/{REPO}/{rel["tag"]}/linux/icons/256.png',
+        'content': f'**The {rel["version"]} trailer**\n{video}',
+        'allowed_mentions': {'parse': []},
+    }
 
 
 def links(rel):
@@ -125,8 +157,7 @@ def post(rel, role=None, cover=True):
     """The webhook's message: its JSON, with the cover as its one attachment where there is one"""
     title = site_versions.headline(rel).rstrip('.')
     words = f'**{NAME} {rel["version"]}** is out'
-    video = trailer_video(rel['version'])
-    content = (f'<@&{role}> ' if role else '') + words + (f'\n{video}' if video else '')
+    content = (f'<@&{role}> ' if role else '') + words
     # (the GitHub release's label, as release.yml gives it: 0.1 to 0.4 alphas, 0.5 on betas)
     beta = ' (alpha)' if re.match(r'0\.[0-4]\.', rel['version']) else ' (beta)' if rel['version'].startswith('0.') else ''
     embed = {
@@ -211,9 +242,25 @@ def main():
     ap.add_argument('tag')
     ap.add_argument('--dry-run', action='store_true', help='print the message and write its cover; send nothing')
     ap.add_argument('--no-cover', action='store_true', help='no picture (no Pillow, or no tags to draw it from)')
+    ap.add_argument('--video-only', action='store_true',
+                    help="the trailer's message alone, for a release posted before its video was up")
     a = ap.parse_args()
     tag = a.tag if a.tag.startswith('v') else 'v' + a.tag
     rel = release(tag)
+    video = trailer_video(rel['version'])
+    if a.video_only:
+        if not video:
+            sys.exit(f'{tag}: no trailer of {rel["version"]} in docs/project/youtube.md (dev\'s or main\'s) yet')
+        if a.dry_run:
+            print(json.dumps(video_post(rel, video), indent=2, ensure_ascii=False))
+            return
+        webhook = os.environ.get('DISCORD_RELEASES_WEBHOOK', '').strip()
+        if not webhook:
+            print(f'{tag}: DISCORD_RELEASES_WEBHOOK is not set, nothing sent')
+            return
+        answer = send(webhook, video_post(rel, video), None)
+        print(f'{tag}: the trailer posted, message {answer.get("id")}')
+        return
     role = os.environ.get('DISCORD_RELEASE_ROLE', '').strip() or None
     png = None if a.no_cover else cover_png(tag)
     message = post(rel, role, cover=png is not None)
@@ -226,6 +273,8 @@ def main():
             with open(os.path.join(OUT, tag + '.png'), 'wb') as f:
                 f.write(png)
         print(json.dumps(message, indent=2, ensure_ascii=False))
+        if video:
+            print(json.dumps(video_post(rel, video), indent=2, ensure_ascii=False))
         return
     webhook = os.environ.get('DISCORD_RELEASES_WEBHOOK', '').strip()
     if not webhook:
@@ -240,6 +289,11 @@ def main():
         print(f'{tag}: buttons refused ({e.read().decode(errors="replace")[:200]}), sent with links in the text')
         answer = send(webhook, without_buttons(message), png)
     print(f'{tag}: posted, message {answer.get("id")} in channel {answer.get("channel_id")}')
+    if video:
+        answer = send(webhook, video_post(rel, video), None)
+        print(f'{tag}: the trailer posted beside it, message {answer.get("id")}')
+    else:
+        print(f'{tag}: no trailer on YouTube yet; once it is up: gh workflow run discord-release.yml -f tag={tag} -f video_only=true')
 
 
 if __name__ == '__main__':

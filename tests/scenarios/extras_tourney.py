@@ -181,6 +181,52 @@ MANY = {
             ('until', 'bracket=won', 30000),
             ('repeat', 'wait 30', 'chips=33', 60),
         ]),
+    'free-study': dict(
+        NEEDS=BN4,
+        GUARDS="The Free Tournament, a run's fourth, studied at its projector: BN4's screen under its own title, and A leaves it "
+               "as it leaves the other three (BN4's screen skipped its keys for that tournament, whose own mode reads them: the "
+               "screen stood with no way out).",
+        START=LAYER + ',tourneyrank=3',
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'rank=3'),
+            ('do', 'by tourney3; wait 30'),
+            ('repeat', 'press A; wait 30', 'bracket=study', 8),
+            ('repeat', 'press A; wait 60', 'bracket=waiting', 12),   # BN4's screen left with A
+            ('repeat', 'wait 10', 'screen=map', 60),
+            ('expect', 'layer=7'),
+        ]),
+    'free-won': dict(
+        NEEDS=BN4,
+        GUARDS="The Free Tournament fought to its champion: its bracket left after each round, the three rounds, all three "
+               "Navi chips paid.",
+        START=PLAYED + ',tourneyrank=3',
+        STEPS=[
+            ('until', 'bracket=screen', 900),
+            ('expect', 'rank=3'),
+            ('until', 'bracket=round', 1200),              # BN4's screen left
+            ('until', 'round=2', 12000),
+            ('until', 'round=3', 12000),
+            ('until', 'bracket=won', 12000),
+            ('repeat', 'wait 30', 'chips=33', 100),
+            ('expect', 'layer=7'),
+        ]),
+    'free-reentered': dict(
+        NEEDS=BN4,
+        GUARDS="A quit in the Free Tournament after a round won comes back into it: its bracket, round 1 again, and on.",
+        START=PLAYED + ',tourneyrank=3',
+        STEPS=[
+            ('until', 'bracket=screen', 900),
+            ('keep', 'roundfoe'),
+            ('until', 'round=2', 12000),
+            *CONTINUE('CYBERWORLD_AUTOPILOT=1 --scene title --dev quiet,tourney,tourneyrank=3,god,onehit'),
+            ('expect', 'layer=7'),
+            ('until', 'bracket=screen|bracket=round', 900),
+            ('expect', 'round=1'),
+            ('expect', 'rank=3'),
+            ('same', 'roundfoe'),
+            ('until', 'round=2', 12000),                    # ... and fought on
+        ]),
     'evolves': dict(
         NEEDS=BN4,
         GUARDS="A run's second tournament is a rank up, and the Navi its first ended on is back in the second round: won on act "
@@ -196,6 +242,23 @@ MANY = {
             ('expect', 'rank=1'),
             ('until', 'round=2', 12000),
             ('same', 'roundfoe'),                           # ... back for a rematch
+        ]),
+    'fourth': dict(
+        NEEDS=BN4,
+        GUARDS="A run's fourth tournament, won three before it, is the Free Tournament with the last final's Navi back: its "
+               "bracket shown and left, fought to its champion.",
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 6 --run-depth 4 --dev quiet,tourney,tourneyyes,god,onehit,hp=900',
+        STEPS=[
+            ('until', 'tourneyswon=3', 60000),             # the Den, the Eagle and the Red Sun won (layers 4, 7, 10)
+            ('keep', 'roundfoe'),                           # the Red Sun's final's Navi
+            ('until', 'layer=13', 30000),
+            ('until', 'bracket=screen', 3000),
+            ('expect', 'rank=3'),
+            ('until', 'bracket=round', 1200),              # BN4's screen left
+            ('until', 'round=2', 12000),
+            ('same', 'roundfoe'),                           # ... back for a rematch
+            ('until', 'bracket=won', 30000),
+            ('expect', 'layer=13'),
         ]),
     'off': dict(
         NEEDS=BN4,

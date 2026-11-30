@@ -105,6 +105,6 @@ infobox:
 ## ギャラリー
 
 ![熱斗の部屋。最初のランではパパから電話](shots/home-room.png)
-![熱斗のHP：リンクのあいだのロックマン。手前は町の知らせを持ったプログラムくん](shots/home-hp.png)
+![熱斗のHP：奥の左の壁ぞいの列の前に立つロックマン。列の手前の端は、町の知らせを持ったプログラムくん](shots/home-hp.png)
 ![玄関を出たところのセントラルタウン](shots/town-central.png)
 ![授業のない日の6年1組](shots/home-academy.png)

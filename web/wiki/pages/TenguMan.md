@@ -67,7 +67,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | His Navi chip | TenguMan at the version beaten (V1, EX or SP) |
-| TenguCross | For the rest of the run ([[Crosses]]); if the run holds it already, the rest of his data alone |
+| TenguCross | In a CROSS run, for the rest of the run ([[Crosses]]); if the run holds it already, the next of his kind or one it lacks. In a Soul form, the Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | As the second or fourth act's guardian he also grows the board |
 

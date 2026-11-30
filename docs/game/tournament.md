@@ -829,7 +829,11 @@ keeps the run as it stood before the talk.
   `src/director/tourney_round.c`; the layer's flags `0x14E0` entered,
   `0x14E1` won, `0x14E2` lost (`src/layer/layer_objs.h`). BN4's screen
   and the title card are `boss_rounds.c`'s, as before; `boss.c` is the
-  guardian's alone again.
+  guardian's alone again. The Free Tournament's bracket is drawn from its
+  record and left as the other three: BN4's screen skips its plates and
+  keys for it, its own mode driving it, and the move turns those tests
+  ([BN4's tournament screens](../multirom/bn4-tournament.md), The Free
+  Tournament in a run).
 - **The bracket:** `run_bracket_draw` by rank and rematch
   (`src/core/run_tourney.c`), the bands `pacing_round_band`
   (`src/core/pacing.c`), the record and the entrants with a lost round in

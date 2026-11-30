@@ -1,6 +1,6 @@
 ---
 title: Souls
-summary: With the BN5 ROM beside BN6's, a Navi of BN5's beaten as a guardian gives MegaMan his Soul for every battle of the run: UNITE on BN6's Custom screen for a chip of its kind, twelve Souls of twelve kinds, and Chaos Unison with a DarkChip.
+summary: In a run that plays a Soul form, each guardian gives MegaMan a Soul for every battle of the run: UNITE on BN6's Custom screen for a chip of its kind, BN5's twelve Souls of twelve kinds with Chaos Unison, or BN4's twelve.
 categories: MegaMan, Forms
 sources: docs/game/meta/souls.md, docs/game/team-protoman.md, docs/game/economy/held-soul-kind.md, docs/game/meta/forms.md, docs/game/meta/forms-screen.md, docs/game/navicust.md, docs/multirom/souls.md, docs/multirom/bn4-souls.md, docs/game/bosses/bn5-navis.md, docs/research/sources.md, docs/GUIDE.md
 redirects: Soul, Soul_Unison, Double_Soul, Chaos_Unison
@@ -8,13 +8,13 @@ image: shots/bn5-unite.png
 caption: UNITE under OK, in the Beast Out emblem's place
 infobox:
   Needs: The [[Battle_Network_5|Battle Network 5]] ROM
-  Given by: A Navi of BN5's, deleted as a guardian
+  Given by: A guardian, in a run of a Soul form
   Lasts: The rest of the run, in every battle
   Unites for: A chip of the Soul's kind, given up
   Turns: 3; 4 with SoulT+1; 1 in Chaos Unison
-  In a run: BN5's twelve
+  In a run: BN5's twelve or BN4's twelve, by its form
 ---
-**Souls** are BN5's Soul Unison (Double Soul in its US version) brought into BN6's battles. With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, a Navi of BN5's beaten as a [[Guardians|guardian]] gives [[MegaMan]] his Soul, and from then on it serves every battle of the run, in BN6's areas and BN5's alike.
+**Souls** are BN5's Soul Unison (Double Soul in its US version) brought into BN6's battles. With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, a run can play SOUL BN5 as its [[Forms|form]]: each [[Guardians|guardian]] then gives [[MegaMan]] a Soul, a Navi of BN5's his own, and from then on it serves every battle of the run, in BN6's areas and BN5's alike. SOUL BN4 does the same with BN4's twelve.
 
 ## Obtaining
 
@@ -22,11 +22,13 @@ infobox:
 
 A Soul comes with its Navi's Guardian Data, beside his Navi chip and HPMemory. MegaMan names the Soul, the kind of chip it takes and UNITE; all of it the first time a profile wins one, a line after that.
 
-Team Colonel's six guard BN5's areas. From act 2 a coin of the run's seed can put a Navi's Team ProtoMan partner in his place, and the deep acts draw from all of them ([[Team_ProtoMan]]). A run holds every Soul it wins, one a BN5 guardian; a guardian whose Soul it holds already adds none. Nebula's two, LarkMan and GridMan, have no Soul, and a Darkloid on a dark layer gives none.
+Souls are won in a run of a Soul form, chosen on the setup's FORM row ([[Forms#The_FORM_row]]); SOUL BN5 opens once a Navi of BN5's has fallen as a guardian in any run. There every guardian pays a Soul: a Navi of BN5's his own, another game's Navi the Soul of his kind (HeatMan gives NapalmSoul), else one the run lacks. In a CROSS run a Navi of BN5's gives a Cross of his kind, and MegaMan feels the Soul in his data.
 
-With the Older nets switch on the setup's EXTRAS page off, no Navi of BN5's is met and no Soul is won.
+Team Colonel's six guard BN5's areas. From act 2 a coin of the run's seed can put a Navi's Team ProtoMan partner in his place, and the deep acts draw from all of them ([[Team_ProtoMan]]). A run holds every Soul it wins, one a guardian; once it holds all twelve, a guardian leaves his Navi chip alone. Nebula's two, LarkMan and GridMan, have no Soul, and a Darkloid on a dark layer gives none.
 
-Nothing carries over: a new run holds no Soul. A run continued without the BN5 ROM keeps its Souls asleep until the ROM is back.
+With the Older nets switch on the setup's EXTRAS page off, no Navi of BN5's is met.
+
+A Soul is the run's. What carries over is a choice: a run of a Soul form can bring one Soul an earlier run won from the first battle, on the setup's Soul row, and guardians still pay theirs beside it. A run continued without the BN5 ROM keeps its Souls asleep until the ROM is back.
 
 ## UNITE
 
@@ -34,9 +36,9 @@ UNITE stands on BN6's Custom screen under OK, where BN6 puts the [[Beast_Out|Bea
 
 - each Soul unites once a battle;
 - UNITE is there only while MegaMan is neither worried nor dark as the Custom screen opens;
-- a Soul and a [[Crosses|Cross]] are not worn together, and there is no Beast Out while a Soul is united.
+- a Soul form holds no [[Crosses|Cross]] and no Beast Out; in a run saved before forms, a Soul and a Cross are not worn together, and there is no Beast Out while a Soul is united.
 
-BN6's chips light a Soul by BN5's kind of their names, BN5's own chips by their own. The NaviCust program SoulT+1 adds a fourth turn ([[NaviCust#SoulT1|SoulT+1]]). On a [[Second_screen|second screen]] the card under the cursor names the Soul, its turns and the chip it takes.
+BN6's chips light a Soul by BN5's kind of their names, BN5's own chips by their own. The NaviCust program SoulT+1 adds a fourth turn ([[NaviCust#SoulT1|SoulT+1]]). In a Soul form the Cybeast's fall gives that turn for the rest of the run, in Beast Out's place; the two do not add up. On a [[Second_screen|second screen]] the card under the cursor names the Soul, its turns and the chip it takes.
 
 ### Chaos Unison
 
@@ -78,7 +80,7 @@ On a layer gone dark, the Navis whose Souls the run holds join the team of a [[L
 
 ## The Souls of BN4
 
-BN4's twelve Souls are built into BN6's engine too, from *Mega Man Battle Network 4: Red Sun* (USA) with the BN5 ROM beside it. They unite only in a run that plays BN4's Souls as its form, which the released game does not offer yet ([[Forms#The_FORM_row]]). There a Navi of BN4's gives his own Soul, and the Souls with no Navi of theirs in a run come from a guardian of their kind.
+BN4's twelve Souls are built into BN6's engine too, from *Mega Man Battle Network 4: Red Sun* (USA) with the BN5 ROM beside it. They unite in a run that plays SOUL BN4 as its form ([[Forms#The_FORM_row]]), which opens once a Navi of BN4's has fallen as a guardian. There a Navi of BN4's gives his own Soul, and the Souls with no Navi of theirs in a run come from a guardian of their kind.
 
 | Soul | Its Navi | Unites with |
 | --- | --- | --- |
@@ -105,6 +107,7 @@ BN4 has no Chaos Unison.
 - {{v|0.21.0}}: SoulT+1.
 - {{v|0.24.0}}: Team ProtoMan's six Souls.
 - {{v|0.24.1}}: BN4's twelve Souls built.
+- Next release: Souls as a run's form, SOUL BN5 or SOUL BN4; one Soul brought from the first battle.
 
 ## Gallery
 

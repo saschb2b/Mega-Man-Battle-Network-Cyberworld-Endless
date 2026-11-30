@@ -103,7 +103,10 @@ the last trailer everywhere; the notes open with it.
   servers that follow the channel get it. A missing post: `gh workflow run
   discord-release.yml -f tag=vX.Y.Z`.
 - A new trailer on YouTube: the youtube-publish skill
-  (`.claude/skills/youtube-publish/`; docs/project/youtube.md).
+  (`.claude/skills/youtube-publish/`; docs/project/youtube.md); once its
+  row is on dev, its link to Discord beside the release's post: `gh
+  workflow run discord-release.yml -f tag=vX.Y.Z -f video_only=true`, and
+  **Publish** on it.
 - The PS5 catalog: a PR from the owner's fork updating CWEN00001's record
   (version, artifact_url, sha256, icon_url; ps5/README.md, Submitting to
   Prospero Store).

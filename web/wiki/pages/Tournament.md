@@ -105,6 +105,7 @@ BN4 sets a scenario before each round (an opponent's trouble, an errand) and dra
 
 - {{v|0.20.0}}: the tournament, on BN4's bracket screen, BN4's first Navis among its entrants.
 - {{v|0.21.0}}: JunkMan, TopMan, BurnerMan and SparkMan join.
+- Next release: a rare event on an act's first layer, on a ring of its own with BN4's hologram projector, and no longer in a guardian's place; one try, a lost round leaves 1 HP, only its champion is paid, and it grows through BN4's four titles.
 
 ## Gallery
 

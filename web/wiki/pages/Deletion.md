@@ -37,7 +37,7 @@ The run's chips, zenny, HPMemory, programs and Crosses are gone: MegaMan starts 
 - A teammate whose HP runs out on a [[Liberation_Missions|Liberation Mission]]'s board leaves the board, not the run.
 - A battle in the [[Battle_Lab]] or a NetBattle in the [[Net_Square]] costs a run nothing.
 
-A [[Tournament|tournament]] round lost does end it.
+A [[Tournament|tournament]] round lost does not end it either: MegaMan is left with 1 HP and out of the tournament, as in ProtoMan's netbattle.
 
 ## The arena's door
 

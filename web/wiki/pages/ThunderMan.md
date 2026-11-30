@@ -15,11 +15,11 @@ infobox:
   HP as fought:
   Act 3: 800 (V1)
   Act 4: 1200 (V2)
-  Soul: None
+  Soul: ThunSoul, in a SOUL BN4 run
   Navi chip: ElecMan's
   Since: {{v|0.21.0}}
 ---
-**ThunderMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Net_countries]] dresses, fought in BN6's battle engine. His title card reads "The Thundering Cloud". His Guardian Data gives ElecMan's Navi chip, and no Cross or Soul.
+**ThunderMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Net_countries]] dresses, fought in BN6's battle engine. His title card reads "The Thundering Cloud". His Guardian Data gives ElecMan's Navi chip, and a power by the run's [[Forms|form]]: ThunSoul in SOUL BN4, else the Cross or Soul of his kind.
 
 ## Where he guards
 
@@ -52,7 +52,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | A Navi chip | ElecMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
-| A power | None: a Cross from a BN4 Navi would name a power that did not come from him |
+| A power | By the run's form: ThunSoul in SOUL BN4, else the Cross or Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 

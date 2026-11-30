@@ -35,15 +35,15 @@ A run begins in Lan's room, at his PC, and leads through [[Lan's_HP]] into the n
 
 After each of the three [[Acts|acts]] MegaMan comes [[Home|home]] to [[Central_Town]], which remembers the run. The fourth stop is the [[Nest|Cybeast Nest]] on layer 10, and its guardian's fall wins the run: about an hour for the short net. A win opens the [[Endless_Net|endless net]], nineteen layers down through the Undernet and the Graveyard to the Cybeast's den, then around again, harder.
 
-When MegaMan is [[Deletion|deleted]], the run is over. He starts every run as strong as the first time: what runs leave behind is options, not power. Those are the [[Starting_folders|starting folders]], a Cross from the first battle, the [[Threat|threat]] rungs and the helpers, listed under [[Unlocks]].
+When MegaMan is [[Deletion|deleted]], the run is over. He starts every run as strong as the first time: what runs leave behind is options, not power. Those are the [[Starting_folders|starting folders]], MegaMan's [[Forms|form]], a Cross or a Soul from the first battle, the [[Threat|threat]] rungs and the helpers, listed under [[Unlocks]].
 
 ### Events
 
-A run can hold more than layers and guardians: a [[Liberation_Missions|Liberation Mission]] on a layer gone dark, a [[Glitch_layer|glitch layer]], the [[Tournament|tournament]] in an act's arena, the [[Virus_Battler]], and a duel with the [[Rival|rival]].
+A run can hold more than layers and guardians: a [[Liberation_Missions|Liberation Mission]] on a layer gone dark, a [[Glitch_layer|glitch layer]], a [[Tournament|tournament]] on a ring off the way, the [[Virus_Battler]], and a duel with the [[Rival|rival]].
 
 ### Other games
 
-With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, BN5's areas, viruses, chips and Navis join the runs in their own tiles and music, fought in BN6's engine, and a beaten Navi of BN5's gives his [[Souls|Soul]]. *Mega Man Battle Network 4: Red Sun* (USA) adds BN4's areas, viruses, chips and Navis the same way. [[Battle_Network_5]] and [[Battle_Network_4]] say what each ROM brings.
+With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, BN5's areas, viruses, chips and Navis join the runs in their own tiles and music, fought in BN6's engine, and a run can play BN5's [[Souls]] as its form. *Mega Man Battle Network 4: Red Sun* (USA) adds BN4's areas, viruses, chips and Navis the same way. [[Battle_Network_5]] and [[Battle_Network_4]] say what each ROM brings.
 
 ## Online
 

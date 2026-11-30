@@ -105,6 +105,6 @@ On a system with a second screen, the PET's home panel names the visit's hour, w
 ## Gallery
 
 ![Lan's room, and Dad's call at a first run](shots/home-room.png)
-![Lan's HP: MegaMan among the link squares, the Mr.Prog with the town's news in front](shots/home-hp.png)
+![Lan's HP: MegaMan before the row along the back left wall, the town's Mr.Prog at its near end](shots/home-hp.png)
 ![Out of the front door in Central Town](shots/town-central.png)
 ![Class 6-1 on a day without class](shots/home-academy.png)

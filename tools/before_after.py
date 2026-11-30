@@ -231,6 +231,15 @@ SCENES = [
     # (0.24.0's, issue #864: the JACK-IN SETUP of a new profile at its Folder row, Right pressed: one folder and
     # every shut one's deed listed before, the shelf turned to Blade after, locked with its hint)
     ('setup-folder', ['--scene', 'setup', '--input', build.N24_SHELF + '6:RIGHT,10:,80:'], {}, 206),
+    # (0.25.0's: Lan's HP from one spot, its people in one row along the back wall and the gate alone at the front
+    # right; the JACK-IN SETUP at its new FORM row; the RUN page's Seed row (two rows further down in 0.25.0); a dark
+    # layer's board in BN5's look, a drip under its face's corner (BN5's ROM beside BN6's))
+    ('lans-hp', build.HP_7 + ['--dev', 'lab,viruses=2', '--input', build.HP_PAGED + '0:place -44 -22 7,30:'], {}, 1229),
+    ('setup-form', ['--scene', 'setup', '--input', '60:,' + '6:DOWN,20:,' * 3], {}, 132),
+    ('setup-seed', (['--scene', 'setup', '--input', '60:,' + '6:DOWN,20:,' * 4],
+                    ['--scene', 'setup', '--input', '60:,' + '6:DOWN,20:,' * 6]), {}, (158, 210)),
+    ('bn5-board-drips', ['--scene', 'emu', '--run-depth', '5', '--seed', '7', '--dev', 'dark,quiet', '--input',
+                         '300:,' + '4:A,16:,' * 60 + '0:place 48 -87 1,30:'], {}, 1525),
 ]
 # (0.23.0's fixes, against 0.22.2, each the course of its fix's scenario to the moment that shows it: name, START,
 # STEPS (or OLD's and NEW's), the ROMs it NEEDS beside BN6's. Their 0.22.2 is built with #705's dev switch and step

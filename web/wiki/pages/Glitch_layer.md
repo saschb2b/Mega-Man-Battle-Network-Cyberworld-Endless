@@ -20,7 +20,7 @@ The **Glitch layer** is a rare side [[Layers|layer]] behind an exit pad that gli
 
 The run's seed decides whether a run holds a Glitch layer and on which act: the first layer of act 2 or 3 in the short net, of acts 2 to 5 in the endless net. In its act it takes the place of the act's other risked layer at that exit pad. It never stands on a dark layer ([[Liberation_Missions]]) or on a guardian's. The Glitch switch on the EXTRAS page of the run's setup leaves it out.
 
-The act of a run's Glitch layer holds no [[Tournament|tournament]]: two set pieces of several Navis in one act would be one idea twice.
+The layer whose exit pad leads to a run's Glitch layer holds no [[Tournament|tournament]]: one rare thing a layer.
 
 ## The warp
 
@@ -86,4 +86,4 @@ Deleting the last form wins a pick of one of its forms' Navi chips, a version ab
 ## See also
 
 - [[Liberation_Missions]], the dark layer chosen at a fork
-- [[Tournament]], three Navis in a row in an act's arena
+- [[Tournament]], three Navis in a row on a ring off the way

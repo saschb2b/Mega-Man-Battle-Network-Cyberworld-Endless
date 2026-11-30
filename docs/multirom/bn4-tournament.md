@@ -444,9 +444,43 @@ listened to); a tournament's bracket in a run (the tournament's design calls
 the entry; faces for BN6's and BN5's Navis installed with it, above); the
 screen opened from a script (`BN4_BRACKET_FROM_SCRIPT`, its return the
 host's stub); the Free Tournament's own list (`0x020014F0`) and its menu
-sprite types 0x3C and 0x3D, which the move gives a stub (BN4 draws no plate
-there either while the list is empty); why BN4's HBlank DMA shows the frame
+sprite types 0x3C and 0x3D, which the move gives a stub and no longer
+spawns (The Free Tournament in a run, below); why BN4's HBlank DMA shows the frame
 before's values.
+
+### The Free Tournament in a run
+
+Found on 30 November 2026, when a run's fourth tournament (rank 3,
+[the tournament](../game/tournament.md), The ranks) stood on BN4's
+bracket titled "Free Tournament" with no plate on it and no key that
+left it. BN4's mode 0x24 tests the tournament three times, read in its
+code with the project's Thumb decoder (`tools/xrecipe_thumb.py`):
+
+| Where (BN4) | Name | What it skips for tournament 3 |
+| --- | --- | --- |
+| `0x08043A3A`, the screen's start | `BN4_BRACKET_FREE_SPAWN` | the plates from the record and their lines (`0x08043D30`, `BN4_BRACKET_LINES`): the Free Tournament's own spawns (`0x080455C0`, `0x080455D0`) instead, menu sprite types 0x3C and 0x3D, stubs in the move |
+| `0x08043A9A`, state 4 | `BN4_BRACKET_FREE_RUN` | the menu sprites' runner (`0x08053FA8`, `0x08053FE4`) |
+| `0x08043AAE`, state 4 | `BN4_BRACKET_FREE_KEYS` | the A, B or START that fades the screen out |
+
+Each is `cmp rN,#3` after a load of `BN4_BRACKET`'s +5. The Free
+Tournament's own main mode 0x34 (`0x080450AC`) runs states of its own
+at `0x020015E0`, calls `BN4_BRACKET_SCREEN`, then the runner itself: in
+BN4 the screen is that mode's to drive and leave. Entered as mode 0x24
+alone, as the move's host enters every tournament, nothing ever left it.
+
+The move now changes the three immediates to 0xFF, a tournament none is
+(`src/emu/xbracket.c`, `free_stage`, each checked against the player's
+ROM before it is written), so the Free Tournament is drawn from its
+record and left as the other three: its title and colours stay its own
+(`BN4_BRACKET_MAPS`' sixth map, the palette cycle at `0x0804386C`),
+the plates and crowns' places by tournament (`0x08103FC0`, four pairs)
+have its entry. Checked in a run: the bracket with every entrant's face
+under its title, left with A after study and after each round, the
+three rounds fought and the champion paid (`tests/scenarios/
+extras_tourney.py`, `free-study`, `free-won`, `free-reentered`). The
+Free Tournament is no case of `tools/xbracket.py` since: BN4 draws it
+empty in mode 0x24, which the move no longer does
+([The bracket against BN4's](../devtools/bracket-diff.md)).
 
 ## The venues: the board, the projector and the hologram
 

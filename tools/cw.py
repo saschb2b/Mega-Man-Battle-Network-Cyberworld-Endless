@@ -194,7 +194,7 @@ def headline(state, frames=None):
     return ' · '.join(parts)
 
 
-CONDITION = re.compile(r'^\s*([\w-]+)\s*(>=|<=|!=|=|>|<|~)\s*(.*?)\s*$')
+CONDITION = re.compile(r'^\s*([\w-]+)\s*(>=|<=|!=|!~|=|>|<|~)\s*(.*?)\s*$')
 
 
 def condition(spec):
@@ -203,7 +203,7 @@ def condition(spec):
     for part in spec.split('|'):
         m = CONDITION.match(part)
         if not m:
-            raise SystemExit(f'bad until {part.strip()!r}: WORD OP VALUE, OP one of = != > >= < <= ~ (contains)')
+            raise SystemExit(f'bad until {part.strip()!r}: WORD OP VALUE, OP one of = != > >= < <= ~ (contains) !~ (lacks)')
         tests.append(m.groups())
 
     def number(s):
@@ -218,7 +218,7 @@ def condition(spec):
             if word not in words:
                 continue
             have = words[word]
-            if op == '=' and have == value or op == '!=' and have != value or op == '~' and value in have:
+            if op == '=' and have == value or op == '!=' and have != value or op == '~' and value in have or op == '!~' and value not in have:
                 return True
             a, b = number(have), number(value)
             if a is not None and b is not None and op in ('>', '>=', '<', '<='):

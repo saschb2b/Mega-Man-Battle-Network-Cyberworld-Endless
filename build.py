@@ -1521,6 +1521,14 @@ SHOWDOWN = ['--scene', 'emu', '--run-depth', '8', '--seed', '7', '--net-biome', 
 WHOLE_ROMS_A = ('lab-build', 'lab-won', 'library-pages', 'library')
 # (and those that see BN6's and BN5's ROMs without BN4's: rom_mounts_no_bn4)
 NO_BN4_A = ('netpass-slot',)
+# 0.25.0's notes (media a), issue #922: the ROUTE screen and the tournament off the way (docs/game/ways-on.md,
+# docs/game/tournament.md). (a layer's arrival paged, MegaMan free at frame 580; Lan's HP's arrival paged and the pink
+# pad walked onto, the ROUTE screen up from frame 1235; the short net's act 3 with a tournament on its first layer
+# whatever the seed's coin, BN6's Navis alone)
+N25A_ARRIVE = '150:,' + '4:A,6:,' * 40 + '30:,'
+N25A_PAD = HP_PAGED + '0:place 171 0 1,10:,25:UP+RIGHT,'
+N25A_TOURNEY = ['--scene', 'emu', '--seed', '6', '--run-depth', '7', '--setup', 'short,0,0,0,0,32', '--dev']
+N25A_STUDY = N25A_ARRIVE + '0:by tourney3,60:,6:A,60:,6:A,60:,6:A,100:'
 SCREENSHOTS = [
     ('title', ['--scene', 'title'], [(80, 'title')], {}),
     # (the setup after NEW GAME at its Folder row, and the title with the
@@ -1570,6 +1578,38 @@ SCREENSHOTS = [
     ('route-act', ['--scene', 'emu', '--run-depth', '4', '--seed', '7', '--dev', 'quiet', '--input',
                    '150:,' + '4:A,6:,' * 40 + '30:,0:by exit,90:,6:DOWN,60:'],
      [(820, 'route-act')], {}),
+    # 0.25.0's notes (media a). (Lan's HP after act 2 of a profile that has met SlashMan: a way on a guardian never
+    # met, NEW, and one he knows by name, then R, the ways back and their price; act 2's first exit pad on seed 1,
+    # the cursor on the act's second layer as the screen opens, then on the Undernet's row; seed 3's, the run's
+    # Glitch layer its risked row, the frame its line tears; the short net's fork before act 3 with the cursor on
+    # the third row: the dark way sealed and barred, a route found in the dark (--dev route) in green with Nebula's
+    # purple signal, and on the endless net a route left unfound (--dev missed), faded; seed 17's first way, whose
+    # first layer holds a Server, at the box of MegaMan's read that says so)
+    ('route-ways', ['--scene', 'home', '--run-depth', '7', '--seed', '8', '--dev', 'veteran', '--input', N25A_PAD + '120:,6:R,90:'],
+     [(1340, 'route-ways'), (1440, 'route-ways-back')], {}),
+    ('route-undernet', ['--scene', 'emu', '--run-depth', '4', '--seed', '1', '--dev', 'quiet', '--input',
+                        N25A_ARRIVE + '0:by exit,80:,6:DOWN,60:'], [(640, 'route-first'), (716, 'route-undernet')], {}),
+    ('route-glitch', ['--scene', 'emu', '--run-depth', '4', '--seed', '3', '--dev', 'quiet', '--input',
+                      N25A_ARRIVE + '0:by exit,80:,6:DOWN,200:'], [(712, 'route-glitch')], {}),
+    ('route-sealed', ['--scene', 'home', '--run-depth', '7', '--seed', '3', '--setup', 'short', '--input',
+                      N25A_PAD + '120:,6:DOWN,74:,6:DOWN,74:'], [(1510, 'route-sealed')], {}),
+    ('route-found', ['--scene', 'home', '--run-depth', '7', '--seed', '3', '--setup', 'short', '--dev', 'route', '--input',
+                     N25A_PAD + '120:,6:DOWN,74:,6:DOWN,74:'], [(1510, 'route-found')], {}),
+    ('route-missed', ['--scene', 'home', '--run-depth', '7', '--seed', '3', '--dev', 'missed', '--input',
+                      N25A_PAD + '120:,6:DOWN,74:,6:DOWN,74:'], [(1510, 'route-missed')], {}),
+    ('route-read', ['--scene', 'home', '--run-depth', '7', '--seed', '17', '--input', N25A_PAD + '400:'], [(1600, 'route-read')], {}),
+    # (the tournament, BN4's ROM beside BN6's: its ring on act 3's first layer, MegaMan before its Mr.Prog, BN4's
+    # hologram projector and the first round's Navi over it, then his terms paged to the question, the cursor on
+    # No; the projector checked, BN4's bracket to study; entered unasked and played by the autopilot in god mode:
+    # round 1's card and battle, the bracket with MegaMan its champion, the prize; and a run's second, the Eagle
+    # Tournament (--dev tourneyrank=1): its venue's projector on the ring, its bracket)
+    ('tourney-bn4-ring', N25A_TOURNEY + ['quiet,tourney', '--input', N25A_ARRIVE + '0:by tourney,30:,' + '6:A,34:,' * 11 + '100:'],
+     [(600, 'tourney-ring'), (1100, 'tourney-ask')], {}),
+    ('tourney-bn4-study', N25A_TOURNEY + ['quiet,tourney', '--input', N25A_STUDY], [(800, 'tourney-bracket')], {}),
+    ('tourney-bn4-won', N25A_TOURNEY + ['quiet,tourney,tourneyyes,god,onehit,hp=900'],
+     [(440, 'tourney-round-card'), (800, 'tourney-round'), (3920, 'tourney-champion'), (4034, 'tourney-prize')], {'CYBERWORLD_AUTOPILOT': '1'}),
+    ('tourney-bn4-eagle', N25A_TOURNEY + ['quiet,tourney,tourneyrank=1', '--input', N25A_STUDY],
+     [(620, 'tourney-eagle-ring'), (800, 'tourney-eagle')], {}),
     # (home after act 2, issue #92: the plaza's Mr.Prog calls the Net's
     # news at evening; in AsterLand the request board's offer, and the
     # clerk's Order Service with the second screen's card; Lan's HP with
@@ -2466,6 +2506,20 @@ AREA_WALK = ['--scene', 'emu', '--run-depth', '1', '--dev', 'quiet']
 # (an act's first layer: the act's card and MegaMan's words paged with A)
 PAGED = '60:,' + '4:A,6:,' * 20 + '40:,'
 CLIPS = [
+    # 0.25.0's notes (media a), the ROUTE screen (docs/game/ways-on.md): used in Lan's HP on the short net before
+    # act 3, the cursor down its rows to the sealed dark way, R to the ways back, L and up again; a way taken, act
+    # 2's Undernet row on seed 1: A, the row's blink, the light along the route, the screen parting, the layer's
+    # card; and seed 3's exit pad where the run's Glitch layer waits, the screen shut with B, the pad under MegaMan
+    # taking another pad's look twice
+    ('route-choose', ['--scene', 'home', '--run-depth', '7', '--seed', '8', '--setup', 'short', '--dev', 'veteran'], {},
+     HP_PAGED + '6:A,94:,6:A,94:,0:place 171 0 1,10:,25:UP+RIGHT,140:,6:DOWN,84:,6:DOWN,84:,6:R,84:,6:DOWN,84:,6:L,84:,6:UP,60:', 1480, 2010),
+    ('route-take', ['--scene', 'emu', '--run-depth', '4', '--seed', '1', '--dev', 'quiet'], {},
+     N25A_ARRIVE + '0:by exit,80:,6:DOWN,60:,6:A,500:', 680, 1050),
+    ('route-glitch-pad', ['--scene', 'emu', '--run-depth', '4', '--seed', '3', '--dev', 'quiet'], {},
+     N25A_ARRIVE + '0:by exit,60:,6:B,800:', 1070, 1400),
+    # (... and its row on the screen under the cursor: its letters and its line on the map tearing, a moment in every second)
+    ('route-glitch-tear', ['--scene', 'emu', '--run-depth', '4', '--seed', '3', '--dev', 'quiet'], {},
+     N25A_ARRIVE + '0:by exit,80:,6:DOWN,200:', 680, 830),
     ('title', ['--scene', 'title'], {}, None, 300, 780),
     ('net', RUN_7, {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 150, 600),
     # (the run's first random battle, on layer 6, from BATTLE START to the
@@ -3237,6 +3291,102 @@ CLIPS += [
     ('courier-pays', '--scene home --seed 7 --run-depth 10 --dev job=3,jobstate=2'.split(), {}, N24_PAY_CLIP, 1264, 1650),
 ]
 README_GIFS.update({'map-stays-open': (None, 15), 'courier-pays': (None, 15)})
+README_GIFS.update({'route-choose': (None, 15), 'route-take': (None, 15), 'route-glitch-pad': (None, 15), 'route-glitch-tear': (None, 15)})
+
+
+# 0.25.0's notes (media b): MegaMan's forms, Breaker, the seed on a summary, the chip archive, the sparring HeelNavi's
+# round, a NetBattle, and the fixes. (The setup's Seed row, Options' Run line, the HeelNavi's screen, the archive's
+# Mr.Prog and the gift's pack are the wiki's above: setup-seed, options-run, spar-screen, archive-prog, archive-gift.)
+# A `shot` is followed by a wait: the frame a press begins on already shows what it did.
+# (the setup's FORM row with both Soul forms open (folders), the ROMs beside BN6's: CROSS, Right, SOUL BN5, Right, SOUL BN4)
+N25B_FORM_ROW = 'wait 90; shot; wait 2; press RIGHT; wait 40; shot; wait 2; press RIGHT; wait 40; shot; wait 2'
+# (a run of one form (form=1 CROSS, 2 SOUL BN5, 3 SOUL BN4) at layer 3's guardian, as 0.24.1's Souls above walk it
+# (N241_ARENA) and tests/scenarios/forms.py pays it: the fight won (the buster with onehit; `wipe` for ToadMan, who
+# stands off MegaMan's row), his last word, his Guardian Data's boxes paged to "MegaMan got:")
+N25B_FORM = '--scene emu --seed 3 --run-depth 3 --guardian %d --dev form=%d,quiet,god,hp=2000%s'
+N25B_GOT = 'mash A 100; wait 300; ' + 'hold A 4; wait 6; ' * 15
+
+
+def n25b_box(presses):
+    """A presses on, then the box as it stands, a `shot`."""
+    return 'hold A 4; wait 6; ' * presses + 'wait 40; shot; wait 2; '
+
+
+# (SOUL BN5 and SOUL BN4: HeatMan pays NapalmSoul, ElecMan ThunSoul, each by his kind; then the rest of the data and
+# its program pick taken, a folder of the Soul's chip (FireHit1 D, Thunder B), foe 205 a row off, the chip picked,
+# UNITE under OK, OK, MegaMan united, his charged shot)
+N25B_SOUL = (N241_ARENA + 'mash B 200; wait 200; ' + N25B_GOT + n25b_box(4) + 'mash A 100; wait 200; mash A 100; wait 60; chip %s 30; wait 300; '
+             'press A; wait 120; mash A 60; wait 60; foes 205@51; wait 300; press A; wait 10; press START; wait 10; press DOWN; wait 10; shot; wait 2; '
+             'press A; wait 60; press START; wait 10; press A; wait 260; shot; wait 20; hold B 60; wait 24; shot; wait 20')
+# (CROSS: BN5's ToadMan pays SpoutCross by his kind, MegaMan feeling the Soul in his data first (the notice of the
+# run's save gone from over the box). And a CROSS run's second layer with SpoutCross held (its flag, 0xE7): two
+# Mettaurs' battle, Up on the Custom screen, CROSSSELECT's list; A, OK, MegaMan in the Cross, his charged shot)
+N25B_CROSS = N241_ARENA + 'wipe; wait 400; ' + N25B_GOT + 'wait 30; ' + n25b_box(0) + n25b_box(4) + n25b_box(2) + 'wait 20'
+N25B_SPOUT = (N24_LAYER + 'flags 231 231 1; wait 4; foes 01@52/01@63; wait 300; press UP; wait 30; shot; wait 2; press A; wait 60; press START; wait 10; '
+              'press A; wait 260; shot; wait 2; hold B 80; wait 20; shot; wait 20')
+# (Breaker (folder 11) on the shelf, every folder open: the Folder row, Left from Standard. Its first hand on seed 1,
+# Geddon A under the cursor; picked, OK, A: every empty panel a hole, both sides)
+N25B_BREAKER = '--scene emu --seed 1 --net-biome 0 --setup short,11,0,0 --dev god,quiet'
+N25B_GEDDON = N24_LAYER + 'wait 30; foes 01@52; wait 330; shot; wait 2; press A; wait 14; press START; wait 14; press A; wait 200; press A; wait 240; shot; wait 60'
+# (Lan's HP before layer 7 of seed 3, as tests/scenarios/home_archive.py and home_spar.py start it. The archive's
+# Mr.Prog: a Cannon B given beside the folder's Cannon A, his first words paged to his list of the spares; Cannon A
+# sent, his count of its codes. The sparring HeelNavi, the card holding ErthDrgn (viruses=0x10000): MegaMan before him, his screen, A on
+# Red's first round, BN6's VIRUS LIST: Mettaur, ErthDrgn its fourteenth, OK, each placed, "Fight with this set?",
+# Yes; the round fought, and his screen again with the round marked)
+N25B_HOME = '--scene home --run-depth 7 --seed 3'
+N25B_ARCHIVE = ('wait 520; mash A 300; wait 270; chip 1 B 1; wait 150; place 30 -42 7; wait 10; ' + 'press A; wait 40; ' * 15 + 'shot; wait 2; '
+                + 'press A; wait 40; ' * 4 + 'shot; wait 20')
+N25B_SPAR = ('wait 520; mash A 300; wait 120; place -4 -36 7; wait 10; shot; wait 2; ' + 'press A; wait 40; ' * 6 + 'wait 80; press A; wait 20; wait 400; press A; wait 30; '
+             + 'press DOWN 3; wait 8; ' * 13 + 'press A; wait 30; press A; wait 40; press A; wait 40; press UP; wait 10; press A; wait 40; press A; wait 40; '
+             'shot; wait 2; press A; wait 40; wait 300; shot; wait 300; shot; wait 20')
+# (a checkpoint that will not load, issue #1000: SCREENSHOT_PREP's run quit on seed 3's second layer; this start's
+# first frame is written over the run's checkpoint as a picture of the whole screen (run.state no state any more,
+# as tests/scenarios/continue_damaged_state.py cuts it short); START to the menu, A on CONTINUE: the title again,
+# its note)
+SCREENSHOT_PREP['continue-unloaded'] = (['--scene', 'emu', '--seed', '3', '--run-depth', '2', '--dev', 'quiet', '--input', '150:,' + '4:A,6:,' * 40 + '60:'],
+                                        {}, 700)
+N25B_SHOTS = [
+    n24_run(['form-row-cross', 'form-row-bn5', 'form-row-bn4'], '--scene setup --dev folders', N25B_FORM_ROW),
+    # (the row's note after a win: a short net won in CROSS, its summary paged, NEW GAME, the setup's Form row)
+    n24_run(['form-row-best'], '--scene summary --setup short --run-depth 10 --dev folders',
+            'wait 100; press A; wait 40; press A; wait 80; press START; wait 60; press A; wait 160; press DOWN; wait 10; press DOWN; wait 40; shot; wait 2'),
+    n24_run(['form-cross-felt', 'form-cross-shape', 'form-cross-reward'], N25B_FORM % (29, 1, ''), N25B_CROSS),
+    n24_run(['form-cross-select', 'form-cross-battle', 'form-cross-shot'], '--scene emu --seed 3 --run-depth 2 --dev quiet,god,hp=400,form=1', N25B_SPOUT),
+    n24_run(['form-bn5-reward', 'form-bn5-unite', 'form-bn5-united', 'form-bn5-shot'], N25B_FORM % (1, 2, ',onehit'), N25B_SOUL % '107 D'),
+    n24_run(['form-bn4-reward', 'form-bn4-unite', 'form-bn4-united', 'form-bn4-shot'], N25B_FORM % (2, 3, ',onehit'), N25B_SOUL % '30 B'),
+    n24_run(['shelf-breaker'], '--scene setup --dev folders', 'wait 90; press UP; wait 20; press LEFT; wait 60; shot; wait 2'),
+    n24_run(['breaker-hand', 'breaker-geddon'], N25B_BREAKER, N25B_GEDDON),
+    # (a won short net's summary, its RECORDS page: the run's seed at its top)
+    n24_run(['summary-seed'], '--scene summary --setup short --run-depth 10 --seed 0x5EED0025', 'wait 100; press A; wait 40; shot; wait 2'),
+    n24_run(['archive-spares', 'archive-sent'], N25B_HOME, N25B_ARCHIVE),
+    n24_run(['spar-heel', 'spar-set', 'spar-round', 'spar-won'], N25B_HOME + ' --dev viruses=0x10000', N25B_SPAR),
+    # (a Practice NetBattle between two cores of one machine, both scripted, as 'netbattle-looks' above)
+    ('netbattle-presses', ['--scene', 'emu', '--dev', 'quiet,arena,arenaboth,arenaseed=25'], [(640, 'netbattle-presses')], {}),
+    # (fixed, #987: a Surrounded field, Shrubby2 and Shrubby3 on both sides of MegaMan, as
+    # tests/scenarios/battle_surrounded_crossed.py sets it, two to his left and one to his right: the one from the
+    # right crossed over, all three to his left and facing him; later one on his right again, facing him from there)
+    n24_run(['surrounded-shrubby-crossed', 'surrounded-shrubby'], N24_FIRST,
+            N24_LAYER + 'foes 7A@52/7B@12/7A@23/sides@33/mm@32; wait 300; press START; wait 10; press A; wait 200; wait 600; shot; wait 360; shot; wait 20'),
+    # (fixed, #967: 45 HPMemory given at once (max HP 1000), layer 3's HeatMan beaten: his Guardian Data's box, no HPMemory in it)
+    n24_run(['hp-cap-guardian'], '--scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet,god --talk hpmemory45:200',
+            N241_ARENA.replace('mash A 300', 'mash A 500', 1) + 'mash B 200; wait 200; mash A 100; wait 300; ' + 'hold A 4; wait 6; ' * 14 + 'wait 110; shot; wait 20'),
+    n24_run(['continue-unloaded'], '--scene title --screen-shot 1:/src/.build/screenshots/data/savedata/run.state',
+            'wait 60; press START; wait 40; press START; wait 40; press A; wait 40; press A; wait 100; shot; wait 20'),
+]
+SCREENSHOTS += N25B_SHOTS
+WHOLE_ROMS_A += ('form-row-cross', 'form-row-best', 'form-cross-felt', 'netbattle-presses')
+SCREENSHOT_SHEETS.update({
+    'form-rows': [[('form-row-cross', 'CROSS'), ('form-row-bn5', 'SOUL BN5'), ('form-row-bn4', 'SOUL BN4')]],
+})
+# (a Soul of BN4's united: Thunder B picked, UNITE under OK, OK, MegaMan in ThunSoul, his charged shot. Geddon from
+# Breaker's first hand: the holes open on both sides)
+N25B_UNITE_CLIP = n24_script(N25B_SOUL % '30 B')[0]
+N25B_GEDDON_CLIP = n24_script(N25B_GEDDON)[0]
+CLIPS += [
+    ('form-bn4-unite', (N25B_FORM % (2, 3, ',onehit')).split(), {}, N25B_UNITE_CLIP, 4440, 5040),
+    ('breaker-geddon', N25B_BREAKER.split(), {}, N25B_GEDDON_CLIP, 960, 1560),
+]
+README_GIFS.update({'form-bn4-unite': (None, 15), 'breaker-geddon': (None, 15)})
 
 
 def clips(only=None):

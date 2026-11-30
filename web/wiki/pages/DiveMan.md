@@ -61,7 +61,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
 | His Navi chip | DiveMan at the version beaten (V1, EX or SP) |
-| A Cross | None: he is not a Cross Navi |
+| A Cross or a Soul | None of his own: by the run's form, the one of his kind, else one the run lacks ([[Forms#The_FORM_row]]) |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | As the second or fourth act's guardian he also grows the board |
 

@@ -23,15 +23,15 @@ He is BN6's own MegaMan: his battles, his Custom screen, his PET and his body ru
 ![A guardian's HPMemory, counted into his max HP](shots/reward.png)
 
 - **A gift to start.** On the first [[Layers|layer]] a Mr.Prog lets him pick one of three: two HPMemory, a ★3 chip or a NaviCust program. If the last run ended before its first guardian, Mr.Prog adds an HPMemory first.
-- **Guardian Data.** Every [[Guardians|guardian]] that falls leaves five HPMemory (100 max HP), his own Navi chip at the version beaten, his Cross where he has one, and a choice of three NaviCust programs. Taking it restores MegaMan's HP. See [[Rewards]].
+- **Guardian Data.** Every [[Guardians|guardian]] that falls leaves five HPMemory (100 max HP), his own Navi chip at the version beaten, a Cross or a Soul by the run's form, and a choice of three NaviCust programs. Taking it restores MegaMan's HP. See [[Rewards]].
 - **[[HP]].** He begins at 100 and gains 20 with every HPMemory, from guardians, Net Dealers and rich Mystery Data. Each battle a DarkChip's power ran in takes 20 of it back for the rest of the run.
 - **The [[NaviCust]].** Programs come from the gift, the guardians' drafts and a vendor who takes BugFrags. The second and fourth guardians grow the board from 4x4 to 5x4, then 5x5. His buster grows through its programs alone.
 - **The [[Folder|folder]].** Chips come from [[Mystery_Data]], Net Dealers, traders and battles, drawn from the whole chip library by rarity: Mega chips deeper down and, rarely, a Giga. A RegUp on each layer before a guardian grows his Reg memory.
-- **[[Crosses]].** Deleting a Cross Navi as an act's guardian gives MegaMan that Cross for the rest of the run, Gregar's five and Falzar's five alike.
+- **[[Crosses]].** In a CROSS run, deleting a Cross Navi as an act's guardian gives MegaMan that Cross for the rest of the run, Gregar's five and Falzar's five alike.
 - **[[Beast_Out|Beast Out]].** Beating the Cybeast at the endless net's own Nest gives Beast Out for the rest of the run. From then on the setup can bring it from the first battle.
-- **[[Souls]].** With the BN5 ROM beside BN6's, a beaten Navi of BN5's gives his Soul for every battle of the run.
+- **[[Souls]].** In a run of a Soul form, SOUL BN5 or SOUL BN4, a beaten guardian gives a Soul for every battle of the run.
 
-[[Forms]] lists the Crosses and Souls a run holds on one screen of the PET.
+A run plays one of the three, chosen on the setup's FORM row, and [[Forms]] lists the Crosses or Souls it holds on one screen of the PET.
 
 ## What he keeps between runs
 

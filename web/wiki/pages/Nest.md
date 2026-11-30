@@ -56,8 +56,6 @@ Its random battles are the Underground's own. In the short net they are held to 
 
 The Nest's own Navis are SlashMan, EraseMan and ProtoMan. In the short net one of them is its guardian, and no act of the run before it has met him. In the endless net the Cybeast takes the place, and no other net's Navi does: with BN5's or BN4's ROM read, the deep acts before it share one pool of every net's Navis, but the Nest stays the Cybeast's.
 
-With BN4's ROM read, reaching the Nest in any run is also what lets the [[Tournament|tournament]] into later runs.
-
 ## History
 
 - {{v|0.1.0}}: the Nest ends the net, in the Underground's tiles.

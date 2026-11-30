@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T21:00:00Z
+* **Update**: project/discord.md (a release's trailer on YouTube as its own message beside the release's post, read from dev's table; posted alone once uploaded after the tag), project/youtube.md (the release's step ends with the video's link on Discord).

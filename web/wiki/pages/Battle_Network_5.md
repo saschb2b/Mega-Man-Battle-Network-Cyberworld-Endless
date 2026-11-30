@@ -97,7 +97,7 @@ A Team Colonel Navi leaves his Navi chip in his Guardian Data, a partner a chip 
 
 ![UNITE on BN6's Custom screen](shots/bn5-unite.png)
 
-Beaten, one of the twelve gives his Soul, and MegaMan can UNITE with it on the Custom screen in every battle after: KnightSoul, ShadowSoul, NumberSoul, TomahawkSoul, ToadSoul and ColonelSoul, and MagnetSoul, GyroSoul, SearchSoul with its SHUFFLE, NapalmSoul, MeddySoul with her capsules, and ProtoSoul. They run in BN6's engine by BN5's rules, Chaos Unison and its Dark Soul included. LarkMan and GridMan have no Soul. [[Souls]] has each one.
+Beaten in a run that plays SOUL BN5 as its [[Forms|form]], one of the twelve gives his Soul, and MegaMan can UNITE with it on the Custom screen in every battle after: KnightSoul, ShadowSoul, NumberSoul, TomahawkSoul, ToadSoul and ColonelSoul, and MagnetSoul, GyroSoul, SearchSoul with its SHUFFLE, NapalmSoul, MeddySoul with her capsules, and ProtoSoul. They run in BN6's engine by BN5's rules, Chaos Unison and its Dark Soul included. LarkMan and GridMan have no Soul. [[Souls]] has each one.
 
 ## Music
 

@@ -142,7 +142,10 @@ owner's: the agent stops at the prompt and says so.
 A release with a new trailer, after its tag (the release skill's other
 after-the-tag steps, itch.io's among them, in [itch.io](itch.md)): the
 youtube-publish skill, `python3 tools/trailer_youtube.py VERSION` to the
-published video, and its row below.
+published video, and its row below; once that row is on `dev`, the
+video's link goes to the Discord server's `#announcements` beside the
+release's post (`gh workflow run discord-release.yml -f tag=vX.Y.Z -f
+video_only=true`; [Discord](discord.md), Releases there).
 
 ## The videos
 

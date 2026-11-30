@@ -18,7 +18,7 @@ The **shops** on a run's [[Layers|layers]] run BN6's own shop and trader screens
 
 ## Net Dealer
 
-A green Normal Navi who sells for [[Zenny|zenny]]. He stands on every act's middle layer, in the room before every guardian's arena, on an act's first layer from act 2 on, and on the run's first layer in half the runs.
+A green Normal Navi who sells for [[Zenny|zenny]]. He stands on every act's middle layer, in the room before every guardian's arena, on an act's first layer from act 2 on, and on the run's first layer in half the runs. A risked layer taken in the middle layer's place at an act's fork has no dealer ([[Layers#The_way_on]]).
 
 | On his list | Price |
 | --- | --- |
