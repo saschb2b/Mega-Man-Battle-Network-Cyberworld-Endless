@@ -111,7 +111,7 @@
 #define FREE_MAP_BACKDROPS_END (EMU_FREE + 0x2A6000u)
 #define FREE_FLAME           (EMU_FREE + 0x2A6000u)  /* BN6's own flame of darkness (xnavi.c) */
 #define FREE_FLAME_END       (EMU_FREE + 0x2A7000u)
-#define FREE_VENUE           (EMU_FREE + 0x2A7000u)  /* BN4's tournament venue: its projector (0x1000) and a Navi's hologram, one at a time (xnavi_venue.c) */
+#define FREE_VENUE           (EMU_FREE + 0x2A7000u)  /* BN4's tournament venue on a tournament's ring: its hologram projector, the venue's by the tournament's rank (0x1000; BN4's list-7 0x01, 0x23 or 0x30, 1,316 bytes at most), listed at Gregar's list-7 0x7D, then a Navi's hologram, his overworld sprite with every palette turned cyan (0x12000, the largest KnightMan's), listed at list-7 0x0D; one of each at a time, set as its layer begins and again once a CONTINUE's state is back (xnavi_venue.c) */
 #define FREE_VENUE_END       (EMU_FREE + 0x2BA000u)
 #define FREE_BN4_SOUL_LOOK   (EMU_FREE + 0x2E1000u)  /* BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are (soullook.c) */
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
