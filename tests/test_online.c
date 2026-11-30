@@ -648,7 +648,7 @@ static void dive_heard_crews_and_parties(void) {
 	m[5] = 3; assert(!dive_wire_queue_state(m, ONLINE_QUEUE_STATE_BYTES, &q));
 	/* (a party's START: protocol.arena_state's bytes, the recipient's seat 1 of three, the party's format) */
 	static const uint8_t start[] = { 18, 3, 0, 0, 0, 77, 0, 0, 0, 9, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171, 171,
-		171, 171, 171, 1, 2, 2, 0, 0, 0, 8, 0, 0, 0, 9, 0, 0, 0, 10, 0, 0, 0, 0 };
+		171, 171, 171, 1, 2, 2, 0, 0, 0, 8, 0, 0, 0, 9, 0, 0, 0, 10, 0, 0, 0, 0, 2, 2 };   /* (v31: the own delays, the delay's) */
 	PartyState s;
 	assert(dive_wire_party_state(start, sizeof start, &s) && s.stage == 3 && s.battle == 77 && s.seat == 1 && s.delay == 2 &&
 		s.form == ONLINE_ARENA_PARTY && s.seats[2] == 10 && !s.seats[3]);
