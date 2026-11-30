@@ -13,7 +13,7 @@ RUN = 'hp zenny bugfrags folder chips unlockers subchips mail request portals ah
 # (the keeper, from the cell before him: his first meeting's words, his
 # question on Yes, and the builder over the game)
 KEEPER = [
-    ('do', 'place -76 -30 7; wait 10'),
+    ('do', 'place -34 -36 7; wait 10'),
     ('repeat', 'press A; wait 40', 'lab~builder', 30),
 ]
 # (FOES' first family, Mettaur, lifted and set on the panel the cursor goes to; START is BATTLE!)

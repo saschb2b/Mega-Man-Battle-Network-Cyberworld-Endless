@@ -45,6 +45,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
     Lan's HP shows one faded row after that act, "???", "Left in the
     dark". No A takes it. It tells you a board can change the next fork.
 
+- **Lan's HP is tidied up.** With the link squares no longer portals,
+  the room's people stand in one row along the back left wall, all
+  facing you: the town's Mr.Prog with his "!!", the Battle Lab's Navi
+  with her capsule and monitor, the sparring HeelNavi and the chip
+  archive's Mr.Prog. The Net Square's gate and its keeper have the
+  front right of the room to themselves.
+
 - **Taking a way feels like taking it.** The ROUTE screen vanished in one
   silent frame and the next layer just stood there. Now it has BN6's
   sounds; on A your row blinks and a light runs the route you chose, from

@@ -112,7 +112,7 @@ MANY = {
             ('repeat', 'mash A 60', 'held=none', 20),
             ('expect', 'hp=1000/1000'),
             ('keep', 'zenny'),
-            ('do', 'place -84 54 7; wait 10; press A; wait 30'),   # the courier, from below him
+            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),   # the courier, from below him
             ('expect', 'chat=open'),
             ('repeat', 'press A; wait 20', 'chat=closed', 40),
             ('until', 'held=none', 600),

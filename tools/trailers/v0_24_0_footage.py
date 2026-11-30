@@ -100,8 +100,8 @@ MAP = ARRIVE + '60:DOWN,20:,6:SELECT,40:,150:DOWN,150:LEFT,150:DOWN,150:RIGHT,20
 FAST = '700:,6:FAST,400:,6:FAST,200:'
 
 # Lan's HP (home_requests.py, home_bring_choice.py): seed 7 after act 3 (depth 10), the arrival's words paged, the
-# courier spoken to from below him (place -84 54 7)
-HOME_IN = '600:,' + '6:A,60:,' * 8 + '0:place -84 54 7,10:,'
+# courier spoken to from below him (place -98 -42 7)
+HOME_IN = '600:,' + '6:A,60:,' * 8 + '0:place -98 -42 7,10:,'
 REWARD = HOME_IN + '6:A,60:,' + '6:A,70:,' * 4 + '80:'
 CHOICE = HOME_IN + '6:A,60:,' + '6:A,50:,' * 5 + '100:,6:DOWN,40:,6:UP,40:,6:DOWN,40:,6:A,80:,6:A,80:,' + '6:A,60:,' * 4
 

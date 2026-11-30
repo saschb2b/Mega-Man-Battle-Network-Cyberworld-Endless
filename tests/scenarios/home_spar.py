@@ -13,7 +13,7 @@ ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 2
 RUN = 'hp zenny bugfrags folder chips unlockers subchips mail request portals ahead'
 # (the HeelNavi, from the floor before him, facing him: his words, then his screen)
 SCREEN = [
-    ('do', 'place 30 40 1; wait 10'),
+    ('do', 'place -4 -36 7; wait 10'),
     ('repeat', 'press A; wait 40', 'spar=screen', 20),
 ]
 # (A on the cursor's round once the screen is ready for it)

@@ -76,7 +76,7 @@ MANY = {
         STEPS=[
             ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE,
             ('expect', BOTH),
-            ('do', 'place -84 54 7; wait 10; press A; wait 30'),     # the courier, from below him
+            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),     # the courier, from below him
             ('repeat', 'press A; wait 40', 'doing=menu', 8),
             ('do', 'wait 60'),
             ('do', 'press DOWN; wait 10; press A; wait 60'),

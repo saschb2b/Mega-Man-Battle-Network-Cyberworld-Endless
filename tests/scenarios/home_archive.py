@@ -15,7 +15,7 @@ SPARES = [('do', 'chip 1 B 1; wait 150'), ('expect', 'archive=prog kinds 0 pack 
 # until the Pack holds `left`, his word paged)
 def send(left):
     return [
-        ('do', 'place 20 -62 7; wait 10'),
+        ('do', 'place 30 -42 7; wait 10'),
         ('repeat', 'press A; wait 40', f'chips={left}', 30),
         ('repeat', 'press A; wait 40', 'chat=closed', 10),
         FREE,

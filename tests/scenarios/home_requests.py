@@ -37,7 +37,7 @@ JACK_OUT = [
     ('repeat', 'press A; wait 40', "place=Lan's Room", 20), FREE,
 ]
 # (the courier in Lan's HP, talked to from below him: home_hp.py's courier-heard)
-COURIER = [('do', 'place -84 54 7; wait 10; press A; wait 30'), ('expect', 'chat=open')]
+COURIER = [('do', 'place -98 -42 7; wait 10; press A; wait 30'), ('expect', 'chat=open')]
 # (... and back: his front door from the pavement, the stairs up, R at his PC)
 JACK_IN = [
     ('do', 'place -28 216 7; wait 10; hold UP 40'),

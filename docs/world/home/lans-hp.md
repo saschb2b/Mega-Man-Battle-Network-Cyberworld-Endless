@@ -104,19 +104,37 @@ where a walk goes in (session 76, [the way-on
 arrow](../level-design/way-on-arrow.md)); at home too, pushing a while
 where the pad goes nowhere brings the arrow, as on a layer.
 
+**The row** (the owner, 30 November 2026, once the link squares were no
+way any more: "we can reorganize, reposition and align the rest", the
+quest's Mr.Prog to the other side of the way and turned to face the
+room, the lab's Navi next to him, then the Battler's, "space them evenly
+and nice", the gate's keeper on the right with more room). The room's
+people stand in one row along its back left wall, all facing the room:
+from the corner by the blue pad's way in, the courier (world -98, -58),
+the Battle Lab's station (its keeper at -34, -58, her capsule on the
+wall behind her and the monitor beside it, clear of the courier's
+burst), the sparring HeelNavi (-4, -58) and the chip archive's Mr.Prog
+(30, -58). They are a step apart as the screen shows them, which in an
+isometric room is their x + y (-156, the monitor -125, -92, -62, -28),
+not their x alone; each is 30 units and more off the way from the blue
+pad to the corridor. Whoever is not there this visit leaves his place
+empty. The Net Square's gate and its keeper keep the room's front right
+to themselves, where the courier and the HeelNavi had crowded them.
+Before, each stood where his own issue had found room: the courier on
+the floor below the way, the lab in the back left corner, the HeelNavi
+by the gate, the archive's Mr.Prog against the back wall.
+
 The chip archive's Mr.Prog ([The chip archive](../../game/meta/archive.md),
-issue #918) stands against the room's back wall at world (20, -78),
-right of the link square there and left of BN6's glass table, off every
-walk, facing the room, in every run but the week's net. He takes a
+issue #918) stands at the row's far end, left of BN6's glass table, off
+every walk, facing the room, in every run but the week's net. He takes a
 spare chip in a code the archive lacks, one a talk, from the list he
 writes as the Pack changes (`archive_prog.c`).
 
 The courier (issue #108): playtests jacked out only when told to, and the
 owner wanted no more "take time to explore" talk, so the choice is shown
 where it is made. While the town holds something for the visit a Mr.Prog
-stands in Lan's HP (`lanhp.c`, `director_courier.c`), on the floor below
-the way from the blue pad to the corridor (world -84, 38: 52 units off the
-way's line and from the nearest link square), facing the blue pad, with
+stands in Lan's HP (`lanhp.c`, `director_courier.c`), at the near end of
+the row along the back left wall (The row), facing the room, with
 BN6's "!!" burst over his head (sprite list 5's `0x07`, the burst AsterLand
 paints beside its counter; there it is the map's own tiles, so the HP
 shows BN6's sprite of it). Talked to, he names what waits and where in a
@@ -143,8 +161,8 @@ the town this visit (a playtester heard the same news from both,
 session 73).
 
 The sparring HeelNavi (issue #921): once the profile holds the BtlrCard,
-a HeelNavi stands by the Net Square's gate (world 52, 40), off the way
-from the blue pad to the corridor, and runs a Virus Battler's rounds
+a HeelNavi stands third in the row along the back left wall (The row),
+off the way from the blue pad to the corridor, and runs a Virus Battler's rounds
 without a stake on a screen of his own, each round in a snapshot of the game
 ([The Virus Battler](../level-design/virus-battler.md), Practice at home).
 
