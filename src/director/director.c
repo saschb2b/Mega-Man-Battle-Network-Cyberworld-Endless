@@ -478,6 +478,7 @@ static void battle_update(void) {
 		const Encounter *g = guardian ? boss_battle(&hp) : NULL;
 		if (guardian) runlog_guardian_start(boss_foe(), g, hp);
 		D.souls_used = 0;
+		D.foe_ground = -1;
 		tally_battle_start();
 		home_jobs_battle_start();
 	}
@@ -489,6 +490,7 @@ static void battle_update(void) {
 		lib_battle_frame();
 		home_jobs_battle_frame();
 		D.souls_used |= emu_battle_souls();   /* (the run log's unisons) */
+		D.foe_ground = folder_foe_ground();
 	}
 	/* the duel's time: the results screen's DeleteTime (its hits
 	 * come as events: docs/game/rival.md) */
@@ -526,6 +528,7 @@ static void after_battle(void) {
 	bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
 	runlog_battle_souls(D.souls_used);
 	runlog_battle_end(won, (int)emu_read32(BN6_BATTLE_TIMER));
+	folder_milestone_battle(won, D.foe_ground);
 	/* (a request's battles: a guardian's counts for none) */
 	if (!boss_fighting()) home_jobs_battle_end(won, emu_read16(BN6_NAVI_HP), -1);
 	bug_pay_battle(won);

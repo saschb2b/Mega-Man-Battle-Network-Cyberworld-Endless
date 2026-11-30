@@ -5,6 +5,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Breaker, a starting folder of the panel game.** AreaGrab takes the
+  enemies' front column, CrakShot throws the panel before MegaMan at
+  them and Geddon turns every empty panel into a hole for some ten
+  seconds, both sides. It hits for little, SandWrm1 and the Cannons its
+  damage, and its holes open on your side too. It opens with a battle
+  won while the enemies stand on three panels or fewer, a hole counting
+  as none (issue #865). The shelf now holds eleven folders.
 - **Where the run goes next, you choose on one screen.** The run has
   branched for a long time, and a player deep into the game had not seen
   it: the Undernet's way was a second pad at a detour's end, an act's

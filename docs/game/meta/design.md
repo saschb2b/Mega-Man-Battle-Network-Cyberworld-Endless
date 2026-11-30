@@ -98,11 +98,13 @@ milestone that teaches its style, never by a count to grind.
 | Navi | BN6's Navi folder at V1: BlastMan, DiveMan and CircusMan with small chips in their codes and help to hold a foe | Little else hits hard: the Navi chips are its punch | Use a Navi chip |
 | Ember | Grass, then Fire on it: GrasSeed lays it, FireBrn1, FireHit1 and BurnSqr1 burn it for double; HeatCross's partner | A seed spent before the payoff; short reach | Delete a guardian in HeatCross |
 | Tide | Aqua in A and T: TrnArrw1, BblStar1, IceSeed; bubbles and ice hold a foe | One element: only Fire foes take double | Delete a Fire guardian |
+| Breaker | The panel game in A and B: AreaGrab takes the enemies' front column, CrakShot and Geddon make holes; SandWrm1 and Cannons for the damage | Little damage, and its holes open on MegaMan's side too | Win a battle with three of the enemies' panels left or fewer |
 
 Z-Canon, Busting and Lean are built since 26 October 2026 ([Decisions
 and phase one](decisions.md), the designed three), each in codes BN6's
 records give its chips; Ember and Tide since 24 November 2026, issue
-#865's first archetypes (the same page, Issue 865's archetypes).
+#865's first archetypes (the same page, Issue 865's archetypes), and
+Breaker, its last, since 30 November 2026 (the same page, Breaker).
 
 A folder is what the run brings: the pack starts as BN6's would have after
 NEW GAME gave that folder (its chips counted, marked as given), not with

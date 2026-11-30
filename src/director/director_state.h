@@ -45,6 +45,7 @@ typedef struct {
 	bool fragment_due;     /* ... once a talk can start */
 	bool spin_due;         /* the run's Spin picked up: MegaMan says what it does once a talk can start */
 	bool in_battle;        /* a battle is on */
+	int foe_ground;        /* the enemies' panels standing at its last frame (folder_foe_ground), -1 before its first */
 	bool record_known;     /* the battle's record (D.rolled) is known */
 	unsigned choices_due;  /* the layer's choices taken (EV_CHOICE), acted on once the chat box closes */
 	bool exit_shut;        /* the exit pad's warp-off flag as last written */

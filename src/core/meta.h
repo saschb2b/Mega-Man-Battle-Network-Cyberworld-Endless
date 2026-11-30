@@ -14,7 +14,7 @@
  * (its Support preset, left out), 9-11 the archetypes', issue #865, and
  * an id no folder holds is skipped everywhere: meta_folder_exists) */
 enum { FOLDER_STANDARD, FOLDER_BLADE, FOLDER_STORM, FOLDER_ZCANON, FOLDER_BUSTING, FOLDER_LEAN, FOLDER_STEADY, FOLDER_NAVI, FOLDER_EMBER = 9, FOLDER_TIDE,
-	FOLDER_COUNT };
+	FOLDER_BREAKER, FOLDER_COUNT };
 
 typedef struct {
 	const char *name;
@@ -72,6 +72,10 @@ void meta_shelf_run_over(void);
 bool meta_chip_watched(int id);
 void meta_chip_used(int id);
 void meta_guardian_deleted(void);
+/* A battle won with `ground` of the enemies' panels left standing (theirs,
+ * not holes, as the battle's last frame had them): three or fewer open
+ * the Breaker folder. */
+void meta_battle_won(int ground);
 /* Whether a run may bring `navi`'s Cross (HeatMan 1 .. ChargeMan 5): open
  * once that navi has been deleted as a guardian, in any run. */
 #define META_CROSSES 10   /* the Cross navis: Gregar's HeatMan 1 .. ChargeMan 5, Falzar's SpoutMan 6 .. DustMan 10 */

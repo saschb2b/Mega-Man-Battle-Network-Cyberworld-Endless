@@ -148,6 +148,7 @@ static const char *folder_line(int folder) {
 	case FOLDER_NAVI: return "My buddy used a Navi chip!|Next dive,three Navis came along!";
 	case FOLDER_EMBER: return "Did you hear? Beat a guardian as HeatCross...|...and you dive burning grass with Fire chips!";
 	case FOLDER_TIDE: return "Did you hear? Delete a Fire guardian...|...and you dive with Aqua chips! Splash!";
+	case FOLDER_BREAKER: return "Win with the viruses on three panels...|...and you dive grabbing and breaking them!";
 	default: return NULL;
 	}
 }

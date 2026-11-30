@@ -22,6 +22,11 @@ void dev_folder(void);
  * a chip MegaMan used (EV_CHIP_WATCHED's), a guardian deleted */
 void folder_milestone_chip(int id);
 void folder_milestone_guardian(void);
+/* The enemies' panels standing on the field now (theirs and not holes,
+ * BN6_FIELD_PANELS), read each battle frame; and a battle's end, won or
+ * lost, with the last frame's count (Breaker's milestone) */
+int folder_foe_ground(void);
+void folder_milestone_battle(bool won, int ground);
 
 /* The pack's ids: BN6's pack holds 0-319 (eToolkit +0x4C, 12 bytes an id;
  * past it lie the key items' counts: a BblStar2 bought once read as no

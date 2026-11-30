@@ -5536,6 +5536,8 @@ static void test_folders(void) {
 		{ 184, "*" }, { 192, "*" }, { 193, "*" }, { 257, "B*" }, { 260, "D*" }, { 263, "C*" },
 		/* (issue #865's archetypes: Ember's and Tide's) */
 		{ 24, "AFK" }, { 68, "AFS*" }, { 69, "ALR*" }, { 76, "FOZ" }, { 110, "HPV" },
+		/* (and Breaker's: SandWrm1, Geddon, HolyPanl) */
+		{ 101, "AGL" }, { 167, "ALR*" }, { 168, "ABS*" },
 		{ 298, "*" },   /* (CrakOut, moved: the registry's row's codes, BN5's record's) */
 	};
 	test_soul_starts(bn6_codes, sizeof bn6_codes / sizeof *bn6_codes);
@@ -5672,6 +5674,13 @@ static void test_folders(void) {
 	CHECK((profile.folder_feats & FEAT_HEAT_GUARDIAN) && meta_folder_open(FOLDER_EMBER), "folders: Ember not kept past the guardian's next battle");
 	memset(&profile, 0, sizeof profile);
 	CHECK(!meta_folder_open(FOLDER_EMBER), "folders: Ember open with no guardian's last battle won in HeatCross");
+	/* Breaker: a battle won with three of the enemies' panels standing or
+	 * fewer (-1, a battle with no frame read, opens nothing) */
+	meta_battle_won(-1);
+	meta_battle_won(4);
+	CHECK(!meta_folder_open(FOLDER_BREAKER), "folders: Breaker open with four enemy panels standing");
+	meta_battle_won(3);
+	CHECK(meta_folder_open(FOLDER_BREAKER) && (profile.folder_feats & FEAT_THIN_GROUND), "folders: Breaker shut after a win on three enemy panels");
 	rivals_load();
 	profile = profile_was;
 	run = run_was;

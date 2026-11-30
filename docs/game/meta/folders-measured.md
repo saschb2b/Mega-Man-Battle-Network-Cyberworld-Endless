@@ -1,7 +1,7 @@
 ---
 type: Analysis
 title: "Starting folders measured"
-description: "Issue 865's groundwork: the six starting folders measured (hands drawn, the autopilot's runs), BN6's five other preset folders and BN5's and BN4's starting folders read from their ROMs and judged as a run's start, and five archetypes of ours sketched; numbers for the owner's calls, no folder changed."
+description: "Issue 865's measurements: the starting folders' hands drawn and the autopilot's runs, the players' runs per folder from the statistics, BN6's other presets and BN5's and BN4's starts read from their ROMs, the archetypes sketched, and each folder built since measured again (Steady, Navi, Z-Canon rebuilt, Ember, Tide, Breaker)."
 tags: [game, meta, folders, measurement]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T22:30:00Z }
 sources:
@@ -15,8 +15,11 @@ sources:
     resource: "https://megaman.miraheze.org/wiki/Folder"
     title: "MMKB, Folder: each game's starting folder"
   - id: autopilot
-    resource: "The host build's autopilot over seeds 1-12 per folder, 24 November 2026"
+    resource: "The host build's autopilot over seeds 1-12 per folder, 24 and 30 November 2026"
     title: "Autopilot runs"
+  - id: umami
+    resource: "The game's anonymous statistics on the owner's Umami: run-end events, 7 October to 30 November 2026"
+    title: "The players' statistics"
 ---
 
 # Starting folders measured
@@ -52,9 +55,8 @@ The folders' design rules are in [the meta layer's design](design.md),
   and each battle's frames into the run log. The autopilot dies at the
   act-1 guardian most runs (its baseline, about one guardian in ten), so
   its numbers rank the folders for act 1 and say little past it.
-- **The players.** Not read: the anonymous statistics are on the owner's
-  Umami, which needs his signed-in browser, and it was signed out. What to
-  pull is listed under The players, below.
+- **The players.** Not read on 24 November (the owner's Umami was signed
+  out); read on 30 November 2026, under The players, below.
 
 ## 1. The six as they are
 
@@ -139,24 +141,62 @@ pair (Cannon first, then the rest); Z-Canon's GigaCan1 did not appear in
 the top six. The Program Advances it formed agree with the hand model: Z-Canon's GigaCan1 once in 66 battles (the model's 1%), Blade's LifeSrd
 7 times in 73 (the model's 11%); no other folder formed one.
 
-## The players (to read)
+## The players
 
-`run-start` and `run-end` both carry the setup (`folder`, `threat`,
-`helpers`, `cross`, `form`; `src/analytics/analytics.c`, setup_json);
-`run-end` adds `won`, `layer` and `by`; `guardian` events carry the
-guardian, `result` and `layer`. Since 26 October 2026 (when Z-Canon,
-Busting and Lean came), per folder:
+Read on 30 November 2026 from the owner's Umami (the site "Cyberworld
+Endless"; the `run-end` events and each one's fields, which carry the
+setup: `folder`, `threat`, `net`, and `won`, `layer`, `by`;
+`src/analytics/analytics.c`, setup_json): 565 runs ended from 7 October
+to 30 November 2026, of which 458 by released builds and not on a typed
+seed (dev builds and `0.0.1+git` builds left out). A session is Umami's,
+near enough a player on a device in a month. The act-1 rows count lost
+runs that ended at layers 1-3; "by a guardian" those whose `by` names a
+Navi.
 
-1. runs started (`run-start` count), and by threat rung;
-2. runs ended, won (`run-end` with `won` true), and the share;
-3. the layer reached at `run-end`: the mean, and how many ended in act 1
-   (layers 1-3), act 2 (4-6), act 3 (7-9), the Nest (10);
-4. what ended the lost ones (`by`, the top five);
-5. the act-1 guardian's `guardian` events for runs of that folder, won
-   and lost (joined by the run's session, if the events allow).
+| Folder | Runs | Won | Mean layer | Ended in act 1 | ... by a guardian | At threat 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Standard | 222 | 39 (18%) | 6.7 | 72 (32%) | 34 | 192 |
+| Storm | 89 | 33 (37%) | 11.5 | 6 (7%) | 4 | 36 |
+| Busting | 47 | 20 (43%) | 9.0 | 6 (13%) | 5 | 15 |
+| Blade | 43 | 13 (30%) | 8.8 | 6 (14%) | 4 | 28 |
+| Lean | 19 | 3 (16%) | 10.0 | 3 | 2 | 9 |
+| Z-Canon | 17 | 2 | 7.8 | 4 | 2 | 12 |
+| Steady | 7 | 0 | 6.9 | 1 | 1 | 7 |
+| Tide | 6 | 4 | 11.7 | 0 | 0 | 3 |
+| Navi | 5 | 3 | 8.2 | 1 | 1 | 2 |
+| Ember | 3 | 0 | 9.0 | 1 | 0 | 0 |
 
-The question they answer: is any folder brought and never kept (the
-design's "subtract"), and does Busting's hand show as a higher win rate.
+The short net's runs, won of ended, by threat:
+
+| Folder | Threat 0 | Threat 1 and up |
+| --- | --- | --- |
+| Standard | 32 of 185 (17%) | 7 of 8 |
+| Storm | 11 of 32 (34%) | 22 of 29 (76%) |
+| Busting | 7 of 13 (54%) | 13 of 18 (72%) |
+| Blade | 7 of 25 (28%) | 6 of 10 (60%) |
+| Z-Canon | 2 of 9 | 0 of 2 |
+
+- **Standard is the new player's folder,** not the weak one. A
+  profile's first run skips the setup and starts on Standard (155 of the
+  250 sessions' first runs were Standard's), and 192 of its 222 runs were at threat 0. Within the 43 sessions that
+  brought Standard and another folder, its runs ended in act 1 19% of
+  the time and the others' 16%, by a guardian 8 of 57 and 10 of 92; won
+  18% and 30%. The sessions that only ever brought Standard (120, 165
+  runs) ended in act 1 37% of the time: the player, not the folder.
+- **Busting wins most where it is brought,** but not past Storm where
+  both are brought by experienced players (threat 1 and up: 72% and
+  76%). Its threat-0 edge rests on 13 runs. It is brought half as often
+  as Storm.
+- **The folders of 0.24.0** (Steady, Navi, Ember, Tide, Z-Canon rebuilt)
+  have between 3 and 7 runs each since 0.24.0 came out (24 November):
+  too few to rank. Tide won 4 of its 6.
+- **No folder is brought and never kept.** Lean, the least brought of
+  the old six (19 runs), still reached layer 10 on average.
+
+What the numbers cannot tell: the act-1 guardian's own `guardian` events
+carry no folder, and a session is not a player across months. The calls
+made on them are in [Decisions and phase one](decisions.md), The
+players' numbers.
 
 ## 2. BN6's five other presets
 
@@ -418,3 +458,35 @@ Standard 0 of 6; DiveMan (Aqua) 1 of 2 each, Standard 0 of 2.
   the deepest of any folder, by its virus battles' pace. The players'
   win rate per folder (The players, above) is what settles whether it
   needs a trim, as for Busting.
+
+## 7. After: Breaker, the panel game
+
+What issue #865's last archetype became ([Decisions and phase
+one](decisions.md), Breaker), measured as above (`tools/folder_hands.py`,
+4000 draws; Geddon's holes, AreaGrab's columns and CrakShot's hole are
+not modelled, so its numbers are its damage alone).
+
+| Folder | Kinds | Codes | In `*` | Attack power | Heal | Turn 1: damage, chips | Three turns: damage, heal, chips, PAs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard | 12 | 5 | 8 | 1030 | 40 | 128, 2.5 | 303, 4, 6.5, 0.00 |
+| Breaker | 11 | 2 | 2 | 910 | 40 | 130, 2.5 | 277, 11, 5.9, 0.00 |
+
+The autopilot (this build, seeds 1-12 at threat 1, fresh data folders,
+Standard again beside it; the run log alone, no chip count this time):
+
+| Folder | Layer reached, mean (each seed) | Act-1 guardian won | Deaths: guardian, virus battle | Act-1 virus battles, HP lost each |
+| --- | --- | --- | --- | --- |
+| Standard | 3.3 (3 3 5 3 3 3 3 3 3 3 3 5) | 2 of 11 | 9, 3 | 3.8 |
+| Breaker | 3.4 (3 3 3 5 3 3 3 3 3 3 3 6) | 2 of 12 | 11, 1 | 5.2 |
+
+Act 1's guardian by name, won of met: BlastMan 2 of 4 for both, SpoutMan
+0 of 6 (Standard 0 of 5), DiveMan 0 of 2 for both.
+
+- **Standard's strength, not above it:** a first turn within two points,
+  three turns a tenth lower, the same heals; the same guardians fell. Its
+  cost shows as HP: a little more lost in each act-1 battle (5.2 against
+  3.8), the holes its CrakShot and Geddon open on MegaMan's side.
+- **Two codes, few hands:** A and B never mix, so its hands are Standard's
+  size (2.5 chips) for all its two codes; what it gives is ground, which
+  neither the model nor the autopilot plays for. The players' numbers per
+  folder (The players, above) are the measure for it, as for Tide.
