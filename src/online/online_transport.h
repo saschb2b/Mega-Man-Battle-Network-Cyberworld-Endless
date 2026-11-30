@@ -50,6 +50,11 @@ bool online_transport_send(const uint8_t *data, size_t size);
  * 0 none. */
 size_t online_transport_receive(uint8_t *out, size_t cap);
 void online_transport_end(void);
+/* The server's url and this session's id (WELCOME's), for the Arena's
+ * datagrams (online_udp.h): false before a WELCOME */
+bool online_transport_session(char *url, size_t size, uint32_t *session);
+/* A battle's keys as a datagram too (v32, online_udp.h's KEYS body): false where none can go */
+bool online_transport_datagram(const uint8_t *body, size_t size);
 /* The link started again as it was started (the same server, name and
  * identity), after it ended or was given up: its HELLO with the resume
  * bit, so a place the server still holds is taken back (issue #751: a

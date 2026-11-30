@@ -31,6 +31,9 @@ services:
       CYBERWORLD_SERVER_SEED: ${SEED:-120}
     expose:
       - "8765"
+    # (a NetBattle's keys over UDP, protocol v32: straight to the server, past Caddy)
+    ports:
+      - "8765:8765/udp"
     volumes:
       - state:/data
       # (read-only: a restore is run from this container, server/README.md)

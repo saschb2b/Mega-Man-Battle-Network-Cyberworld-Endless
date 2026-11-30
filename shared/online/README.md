@@ -1,10 +1,10 @@
-# Net Square protocol v31
+# Net Square protocol v32
 
 `protocol.json` is the server's packaged contract. `protocol.h` exposes
 the same constants to the C client; server tests check they agree with
 the game generator. All multibyte fields are big-endian. Messages are
 unfragmented binary WebSocket frames, at most 512 payload bytes, on
-`/presence` with subprotocol `cyberworld.presence.v31`. The server also
+`/presence` with subprotocol `cyberworld.presence.v32`. The server also
 accepts another version's `cyberworld.presence.vN` (echoing it), so that
 a game of another version can say its HELLO and hear ERROR 2 or 17, which
 side is behind, rather than a refused upgrade (v10).
@@ -58,6 +58,7 @@ side is behind, rather than a refused upgrade (v10).
 | PARTY_DAMAGE (51) | client → server → seat 0 | v19, a linked fighter's: u32 battle ID, u16 his damage to the guardian so far, u16 his HP (9 bytes); seat 0 hears it as ARENA_SEAT, the sender's seat first |
 | PARTY_HP (52) | client → server → linked fighters | v19, seat 0's: u32 battle ID, u16 the guardian's HP, u16 its max HP (9 bytes), to every linked fighter of the battle as sent |
 | WEEK_SPLITS (53) | server → client | v19, with every WEEK_BOARD: u16 this week, then sixteen entries, act 1's first, each act's alone then parties of two, three and four: u16 tenths of the week's fastest bust of that act's guardian (0 none), 16-byte name (291 bytes) |
+| UDP_OFFER (55) | server → client | v32, after each WELCOME where the server takes the Arena's keys over UDP: u16 the UDP port, 16-byte this session's key (a resume's the same) (19 bytes, `udp_offer_bytes`); below, Keys over UDP |
 | LOOK (54) | client → server | v30: MegaMan's look, six bytes (`look_bytes` 7 with the type): u8 a palette for each of `look_channels` (3: the armour, the suit, the accent), then u8 a colour for each; a channel either `look_none` (255) twice, BN6's own colours, or a palette under `look_palettes` (12) and a colour under `look_colours` (16); else the connection's ERROR 6 (1 for another size). Sent after each WELCOME and as the look worn changes; the server keeps the latest and shows it in every SNAPSHOT that shows the sender |
 
 HELLO's fixed prefix is 76 bytes, WELCOME is 38, CARD is 90, TRADE 12,
@@ -145,6 +146,36 @@ was retired with them; v18 gives the number to `notice_ground`, a
 trade's chip outside its pair's common ground (below). NOTICE 29 (`notice_team`, v12) refuses a
 challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
+
+Protocol v32 (issue #180; docs/online/arena/keys-over-udp.md): **keys
+over UDP**. A server that takes them says UDP_OFFER (55) after each
+WELCOME: its datagram port and the session's 16-byte key. The game binds
+its address with a HELLO datagram (answered, and sent again every few
+seconds) and from then sends each frame's ARENA_INPUT keys a second time,
+as a datagram the server relays at once to the battle's other seats
+(a NetBattle's, a 2v2's, a party's party seats), never recorded for the
+stands; the WebSocket still carries every message as before, and the
+first copy of a frame to come is taken. Datagrams, big-endian, each at
+most 178 bytes:
+
+| Datagram | Direction | Bytes |
+| --- | --- | --- |
+| HELLO (1) | game → server | u8 1, u32 session, u32 sequence, 16-byte hash |
+| HELLO (1) | server → game | u8 1, u32 sequence, 16-byte hash: the address bound |
+| KEYS (2) | game → server | u8 2, u32 session, u32 sequence, u32 battle ID, four u32 (by seat: the first frame of that seat's keys the sender lacks, its own 0), u32 first frame, u8 count (1..`udp_keys_max`, 64), count u16 keys, 16-byte hash |
+| KEYS (2) | server → game | u8 2, u32 sequence, u8 the sending seat, then the game's body as sent (battle to keys), 16-byte hash |
+
+The hash is BLAKE2b's keyed hash (16 bytes) of everything before it,
+under the key of the session that sends it or that it is for; a
+sequence only grows, each way; a datagram with another hash, an old
+sequence, or (KEYS) from an address other than the one bound is dropped
+without an answer, and no datagram goes anywhere but a bound address.
+A HELLO from a new address with the key rebinds (a router's mapping
+renewed). A game's KEYS carry its keys from the first any other seat
+lacks, the newest 64 at most; the server takes 150 datagrams a second a
+session (60 deep), and relays a KEYS only for a battle under way that
+the sender plays. A v31 game is told ERROR 2 as any older version is,
+and a v31 server a v32 game's HELLO with ERROR 17.
 
 Protocol v31 (issue #180; docs/online/arena/own-delay.md): **each
 player's own delay.** ARENA says the sender's round trip with its jitter

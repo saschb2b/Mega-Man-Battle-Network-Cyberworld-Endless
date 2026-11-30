@@ -892,6 +892,92 @@ static void own_delays(void) {
 	assert(play_own(1, (unsigned[]){ 1, 0 }, 2, 4, 300, &rolled) >= 2);
 }
 
+/* Keys over UDP (protocol v32): each side's datagrams through a relay
+ * that loses every `lose`-th one, the WebSocket losing all from `cut` on:
+ * every frame of the other's comes, in order, the ones the WebSocket
+ * lost by datagram, a lost datagram's keys in the next (each carries
+ * what the other lacks); and a datagram's keys taken first are not taken
+ * again from the WebSocket */
+#define DGRAMS 512
+typedef struct {
+	struct { uint8_t data[1 + ARENA_UDP_HEAD + 2 * ONLINE_UDP_KEYS_MAX]; size_t size; uint32_t at; } q[DGRAMS];
+	unsigned head, tail, sent, seat, lose;
+	uint32_t now, latency;
+} Dgrams;
+
+static bool dgram_send(void *context, const uint8_t *data, size_t size) {
+	Dgrams *d = context;
+	if (d->tail - d->head == DGRAMS || size + 1 > sizeof d->q[0].data) return false;
+	if (d->lose && ++d->sent % d->lose == 0) return true;
+	unsigned i = d->tail++ % DGRAMS;
+	d->q[i].data[0] = (uint8_t)d->seat;   /* (the server's: the sending seat first) */
+	memcpy(d->q[i].data + 1, data, size);
+	d->q[i].size = size + 1;
+	d->q[i].at = d->now + d->latency;
+	return true;
+}
+
+static void udp_keys(void) {
+	uint8_t m[64];
+	uint32_t lacks[ONLINE_SEATS] = { 0, 9, 0, 0 }, l2[ONLINE_SEATS], f, match;
+	uint16_t k[ONLINE_UDP_KEYS_MAX], keys[3] = { 1, 2, 0x3FF };
+	unsigned seat, count;
+	size_t n = arena_wire_udp_keys(m + 1, sizeof m - 1, 77, lacks, 40, keys, 3);
+	m[0] = 1;
+	assert(n == ARENA_UDP_HEAD + 6 && arena_wire_read_udp_keys(m, n + 1, &seat, &match, l2, &f, k, &count));
+	assert(seat == 1 && match == 77 && l2[1] == 9 && f == 40 && count == 3 && k[2] == 0x3FF);
+	assert(!arena_wire_read_udp_keys(m, n, &seat, &match, l2, &f, k, &count));
+	assert(!arena_wire_udp_keys(m, sizeof m, 1, lacks, 1, keys, 0));
+	for (unsigned lose = 0; lose <= 3; lose += 3) {
+		ArenaNetLink net[2];
+		Pipe *pipes = calloc(2, sizeof *pipes);
+		Dgrams *dg = calloc(2, sizeof *dg);
+		for (unsigned side = 0; side < 2; ++side) {
+			pipes[side].latency = 3;
+			dg[side] = (Dgrams){ .seat = side, .lose = lose, .latency = 2 };
+			arena_link_net(&net[side], 77, side, 2, pipe_send, &pipes[side]);
+			arena_link_net_udp(&net[side], dgram_send, &dg[side]);
+		}
+		uint32_t known[2] = { 2, 2 };
+		for (uint32_t t = 0; t < 400; ++t)
+			for (unsigned side = 0; side < 2; ++side) {
+				ArenaLink *l = &net[side].link;
+				pipes[0].now = pipes[1].now = dg[0].now = dg[1].now = t;
+				/* (the WebSocket's way lost from tick 100 on: both games' messages gone) */
+				pipes[0].lose = pipes[1].lose = t >= 100;
+				pipe_deliver(&pipes[side ^ 1], &net[side]);
+				Dgrams *d = &dg[side ^ 1];
+				while (d->head != d->tail && d->q[d->head % DGRAMS].at <= t) {
+					unsigned i = d->head++ % DGRAMS;
+					assert(arena_link_net_take_udp(&net[side], d->q[i].data, d->q[i].size));
+				}
+				l->tick(l);
+				uint32_t frame = t + 2;
+				assert(l->send(l, frame, (uint16_t)(frame * (side + 3) & ARENA_KEYS_MASK)));
+				uint16_t v;
+				while (l->poll(l, known[side], &v)) {
+					assert(v == (uint16_t)(known[side] * ((side ^ 1) + 3) & ARENA_KEYS_MASK));
+					++known[side];
+				}
+				assert(!l->broken(l));
+				/* (never more than a tick or two behind, the WebSocket lost or not) */
+				if (t > 10) assert(known[side] + 4 >= frame);
+			}
+		/* (a datagram of a seat not the peer's, another battle's, refused) */
+		uint8_t bad[1 + ARENA_UDP_HEAD + 2];
+		uint16_t one = 1;
+		arena_wire_udp_keys(bad + 1, sizeof bad - 1, 78, lacks, 1, &one, 1);
+		bad[0] = 1;
+		assert(!arena_link_net_take_udp(&net[0], bad, sizeof bad));
+		bad[0] = 0;
+		arena_wire_udp_keys(bad + 1, sizeof bad - 1, 77, lacks, 1, &one, 1);
+		assert(!arena_link_net_take_udp(&net[0], bad, sizeof bad));
+		assert(net[0].by_udp > 300 && net[1].by_udp > 300 && net[0].from[1].lacks > 350);
+		free(pipes);
+		free(dg);
+	}
+}
+
 static void link_net(void) {
 	/* a delay past the lookahead and the one way never waits; one short
 	 * of it waits */
@@ -1197,6 +1283,7 @@ int main(void) {
 	wire();
 	loadout_bytes();
 	own_delays();
+	udp_keys();
 	link_net();
 	sync();
 	stands();

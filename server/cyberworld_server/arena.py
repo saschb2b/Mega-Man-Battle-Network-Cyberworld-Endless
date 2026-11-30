@@ -353,6 +353,23 @@ class Arena:
                 other.writer.write(framed)
         self.server.stands.record(match, player.id, data)
 
+    def seats_of(self, player_id, battle_id):
+        """The seats of battle `battle_id` that `player_id`'s keys go to over
+        UDP (udp.py, v32), his among them, in seat order; None where he
+        plays no such battle under way. A party's: its party seats here,
+        another's None."""
+        battle = self.server.parties.battles.get(battle_id)
+        if battle:
+            here = battle.here()
+            party = protocol.SPEC["arena_party"]
+            if player_id not in here or battle.forms.get(player_id) != party:
+                return None
+            return [p if p in here and battle.forms.get(p) == party else None for p in battle.seats]
+        match = self.matches.get(battle_id)
+        if not match or not match.started or player_id not in match.seats:
+            return None
+        return list(match.seats)
+
     def left(self, player_id):
         match = self.matches.get(self.of.get(player_id, 0))
         if match:

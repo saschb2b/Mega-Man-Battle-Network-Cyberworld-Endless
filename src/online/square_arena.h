@@ -59,6 +59,8 @@ const char *square_arena_option(uint32_t id);
 uint32_t square_arena_asking(void);
 /* An Arena message come in (ARENA_STATE and the relayed three) */
 void square_arena_mail(const uint8_t *data, size_t size);
+/* ... and a battle's keys come as a datagram (v32, online_udp.h) */
+void square_arena_udp(const uint8_t *data, size_t size);
 /* A NOTICE come (its serial and code): true where it refuses this game's
  * challenge, which MegaMan says in the chat box (or the card shows), the
  * corner's notice not shown */

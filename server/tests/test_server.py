@@ -236,7 +236,7 @@ class ContractTests(unittest.TestCase):
                      "watch_most", "bye", "hello_resume", "error_maintenance", "error_server_older", "maintenance_bytes",
                      "busy_shift", "busy_battle", "busy_watch", "busy_trade", "link_shift", "link_good_ms", "link_fair_ms",
                      "ping_bytes", "arena_seen", "pending_unseen", "team", "team_state", "team_bytes", "team_state_bytes",
-                     "notice_team", "arena_seat", "seats", "arena_window_most", "team_relay", "team_side_by_side", "stands_side_by_side",
+                     "notice_team", "arena_seat", "seats", "arena_window_most", "udp_offer", "udp_offer_bytes", "udp_keys_max", "team_relay", "team_side_by_side", "stands_side_by_side",
                      "transfer", "transfer_state", "transfer_data", "transfer_version", "transfer_put", "transfer_get",
                      "transfer_done", "transfer_bytes", "transfer_state_bytes", "transfer_lookup_bytes", "transfer_max",
                      "transfer_minutes", "transfer_ready", "transfer_held", "transfer_found", "transfer_none",

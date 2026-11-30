@@ -13,6 +13,9 @@ services:
     command: ["--host", "0.0.0.0", "--config", "/app/server.ini", "--state-dir", "/data"]
     expose:
       - "8765"
+    # (a NetBattle's keys over UDP, protocol v32: the host's UDP 8765 straight to the server; Coolify's proxy is HTTP's)
+    ports:
+      - "8765:8765/udp"
     volumes:
       - cyberworld-state:/data
       # (read-only: a restore is run from this container's terminal, server/README.md)

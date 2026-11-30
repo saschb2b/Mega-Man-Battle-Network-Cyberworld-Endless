@@ -102,6 +102,12 @@ static bool out(void *context, const uint8_t *data, size_t size) {
 	return online_transport_send(data, size);
 }
 
+/* my keys' datagram too (v32, online_udp.h) */
+static bool out_udp(void *context, const uint8_t *data, size_t size) {
+	(void)context;
+	return online_transport_datagram(data, size);
+}
+
 /* the latency a challenge or a Yes says, and the window (protocol v31:
  * the round trip with its jitter, and this system's rollback window, the
  * frame's cost kept here, arena_window.h; v8 to v30 said the one less what
@@ -321,6 +327,7 @@ static void start(const ArenaWireState *w) {
 	if (SA.four) arena_link_net_seats(&SA.link, SA.seat);
 	/* (each player's own delay, a battle of two's: v31, issue #180) */
 	else arena_link_net_own(&SA.link, w->own, w->other_own);
+	arena_link_net_udp(&SA.link, out_udp, NULL);
 	const OnlineLoadout *carried = online_visit_loadout();
 	static OnlineLoadout tried;
 	/* (the folder picked as the one he fights with) */
@@ -542,6 +549,10 @@ static size_t desynced(const uint8_t *data, size_t size, uint8_t *out, size_t ca
 		if (frame + i >= at && frame + i < at + DESYNC_FRAMES) { keys[i] ^= DESYNC_KEYS; changed = true; }
 	if (changed && frame <= at) printf("arena: (arenadesync) the other's keys from frame %u changed here\n", at);
 	return changed ? arena_wire_input(out, cap, match, frame, keys, count) : 0;
+}
+
+void square_arena_udp(const uint8_t *data, size_t size) {
+	if (SA.link.match && !arena_link_net_take_udp(&SA.link, data, size)) fprintf(stderr, "arena: a datagram not this battle's set aside\n");
 }
 
 void square_arena_mail(const uint8_t *data, size_t size) {

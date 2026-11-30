@@ -169,6 +169,16 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   the near player no longer waits on the far one's link. Game and server both
   need this version (issue #180).
 
+- **A NetBattle's keys take the quicker road.** Each press now also goes
+  to the server as a UDP datagram, carrying every press the other game
+  has not yet confirmed, and the server passes it straight on; the
+  WebSocket still carries everything, and whichever copy comes first
+  counts. A lost packet no longer holds back every press behind it, and
+  when your WebSocket drops mid-battle the presses keep flowing: the
+  other player no longer waits for you to reconnect. Where UDP cannot get
+  through (the browser, some networks) nothing changes. Hosts: open UDP
+  8765 beside TCP (issue #180).
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

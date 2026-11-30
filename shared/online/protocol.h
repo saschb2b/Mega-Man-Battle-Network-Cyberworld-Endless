@@ -3,12 +3,12 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 31
+#define ONLINE_PROTOCOL_VERSION 32
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
 #define ONLINE_COORDINATE_LIMIT 8192
-#define ONLINE_SUBPROTOCOL "cyberworld.presence.v31"
+#define ONLINE_SUBPROTOCOL "cyberworld.presence.v32"
 #define ONLINE_HELLO 1
 #define ONLINE_WELCOME 2
 #define ONLINE_STATE 3
@@ -48,6 +48,10 @@
 #define ONLINE_ARENA_BYTES 10          /* (v31: the rollback window asked with) */
 #define ONLINE_ARENA_STATE_BYTES 47    /* (v31: START's own delays, mine and the other's) */
 #define ONLINE_ARENA_WINDOW_MOST 30
+/* the Arena's keys over UDP (v32, issue #180; shared/online/README.md, Keys over UDP) */
+#define ONLINE_UDP_OFFER 55
+#define ONLINE_UDP_OFFER_BYTES 19
+#define ONLINE_UDP_KEYS_MAX 64
 #define ONLINE_ARENA_LOADOUT_MAX 400
 #define ONLINE_ARENA_INPUT_MAX 8
 #define ONLINE_HELLO_BYTES 100

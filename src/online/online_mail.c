@@ -6,7 +6,9 @@
 #include "online_board.h"
 #include "online_trade.h"
 #include "online_week.h"
+#include "party_play.h"
 #include "online_transport.h"
+#include "online_udp.h"
 #include "square_arena.h"
 #include "square_team.h"
 #include "square_watch.h"
@@ -31,8 +33,20 @@ void online_mail_frame(void) {
 			square_watch_mail(m, n);
 			break;
 		case ONLINE_TEAM_STATE: square_team_mail(m, n); break;
+		case ONLINE_UDP_OFFER: {
+			/* (v32: the Arena's keys over UDP too, online_udp.h) */
+			char url[512];
+			uint32_t session;
+			ok = online_transport_session(url, sizeof url, &session) && online_udp_offer(m, n, url, session);
+			break;
+		}
 		default: break;
 		}
 		if (!ok) fprintf(stderr, "online: a malformed message of kind %u set aside\n", m[0]);
+	}
+	/* (a battle's keys come over UDP, relayed: the dive's party battle's, else the Square's Arena's) */
+	while ((n = online_udp_take(m, sizeof m)) != 0) {
+		if (dive_link_on()) party_play_udp(m, n);
+		else square_arena_udp(m, n);
 	}
 }

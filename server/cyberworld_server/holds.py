@@ -106,6 +106,8 @@ class Holds:
         player.id, player.channel, player.position = old.id, old.channel or player.channel, old.position
         player.profile, player.profile_time, player.joined = old.profile, old.profile_time, old.joined
         player.offer_time = old.offer_time
+        # (its datagrams' key, address and sequences: the battle's keys over UDP go on through the drop, v32)
+        player.udp = old.udp
         self.server.event("resume", id=player.id, identity=player.identity.hex(), channel=player.channel)
 
     async def resumed(self, player):

@@ -45,6 +45,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T14:00:00Z }
   delay](own-delay.md)): down to 0 seen on one machine, through a local
   server and the local link; not between two devices or through the
   deployed server, and not yet asked of players.
+- Keys over UDP ([Keys over UDP](keys-over-udp.md)): seen through a
+  local server on one machine; not yet over a real network's loss, from
+  behind a router's NAT, or through the deployed server (its host's UDP
+  port to open in Coolify). The consoles build it (the Switch, the Vita,
+  the PS4 and the PS5) but are untried; the browser, the 3DS and the PSP
+  keep the WebSocket alone.
 - The battle's sound: the scene plays the player's core only where the
   game's own core has made its sound ring (`arena_pair_sound`).
 - The NaviCust's programs are written as the board; BN6 makes HP from

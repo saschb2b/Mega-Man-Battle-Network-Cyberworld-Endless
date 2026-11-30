@@ -145,6 +145,27 @@ MANY = {
         ('@beta', 'expect', 'arenacard=lost'),
         ('@beta', 'expect', 'arenalink>=1'),          # his keys the link lost sent again (its first number: resent)
     )),
+    # (v32: the keys over UDP too. Beta's WebSocket cut mid-battle for four seconds: his keys and Alpha's still come by
+    # datagram, relayed by the server that holds his place, so Alpha's battle never waits on him (over the WebSocket alone
+    # it waited 228 ticks and Beta's 236, link-drops-mid-battle before v32), and both fight it to its end)
+    'udp-through-a-drop': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
+        MEET, CHALLENGE,
+        soon('arena=battle', '', 900),
+        soon('arena=battle', 'beta', 900),
+        ('do', 'wait 120'),
+        ('expect', 'arenalink~udpup'),
+        ('@beta', 'expect', 'arenalink~udpup'),
+        ('@beta', 'do', 'reconnect cut 4'),
+        soon('arenalink~down', 'beta', 120),
+        ('do', 'wait 180'),                         # three seconds into the cut
+        ('expect', 'arenastalls<=5'),
+        ('@beta', 'expect', 'arenastalls<=5'),
+        soon('link=up', 'beta', 900),
+        soon('arena=over', '', 6000),
+        ('expect', 'arenacard=won'),
+        soon('arena=over', 'beta', 600),
+        ('@beta', 'expect', 'arenacard=lost'),
+    )),
     # (a first NetBattle on fresh data folders, its delay the server's: the window asked with guessed from the run's
     # own core, no battle's cost kept yet (issue #180); fought to its end on both. On one machine each window covers the
     # whole trip: each player's own delay 0 (v31), his next key guessed, every hash agreeing to the end)
