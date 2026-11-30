@@ -186,10 +186,16 @@ ArenaLink *arena_link_net(ArenaNetLink *l, uint32_t match, unsigned side, unsign
 	l->context = context;
 	l->match = match;
 	l->seats = 2;
+	l->link.own = l->link.peer_own = delay;
 	/* (the first D frames are released keys on every side: each stream begins at D) */
 	l->sent = l->flushed = delay;
 	for (unsigned k = 0; k < ONLINE_SEATS; ++k) l->from[k].next = l->from[k].polled = delay;
 	return &l->link;
+}
+
+void arena_link_net_own(ArenaNetLink *l, unsigned own, unsigned peer_own) {
+	l->link.own = own < l->link.delay ? own : l->link.delay;
+	l->link.peer_own = peer_own < l->link.delay ? peer_own : l->link.delay;
 }
 
 void arena_link_net_seats(ArenaNetLink *l, unsigned seat) {

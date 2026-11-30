@@ -3,12 +3,12 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 30
+#define ONLINE_PROTOCOL_VERSION 31
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
 #define ONLINE_COORDINATE_LIMIT 8192
-#define ONLINE_SUBPROTOCOL "cyberworld.presence.v30"
+#define ONLINE_SUBPROTOCOL "cyberworld.presence.v31"
 #define ONLINE_HELLO 1
 #define ONLINE_WELCOME 2
 #define ONLINE_STATE 3
@@ -45,8 +45,9 @@
 #define ONLINE_CODE_LAST 26
 #define ONLINE_TRADE_BYTES 12
 #define ONLINE_TRADE_STATE_BYTES 32
-#define ONLINE_ARENA_BYTES 9
-#define ONLINE_ARENA_STATE_BYTES 45
+#define ONLINE_ARENA_BYTES 10          /* (v31: the rollback window asked with) */
+#define ONLINE_ARENA_STATE_BYTES 47    /* (v31: START's own delays, mine and the other's) */
+#define ONLINE_ARENA_WINDOW_MOST 30
 #define ONLINE_ARENA_LOADOUT_MAX 400
 #define ONLINE_ARENA_INPUT_MAX 8
 #define ONLINE_HELLO_BYTES 100

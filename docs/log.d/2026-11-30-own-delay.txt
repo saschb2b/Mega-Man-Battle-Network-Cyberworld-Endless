@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T14:00:00Z
+* **Add**: online/arena/own-delay.md (each player's own input delay, down to 0, protocol v31, issue #180). **Update**: online/arena/rollback/window-and-delay.md (the ask's round trip and window apart since v31), online/arena/run-it.md (`arenaown`), online/arena/not-yet.md (own delay seen on one machine), online/arena/index.md (its line).

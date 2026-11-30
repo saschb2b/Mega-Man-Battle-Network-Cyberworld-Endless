@@ -146,12 +146,15 @@ MANY = {
         ('@beta', 'expect', 'arenalink>=1'),          # his keys the link lost sent again (its first number: resent)
     )),
     # (a first NetBattle on fresh data folders, its delay the server's: the window asked with guessed from the run's
-    # own core, no battle's cost kept yet (issue #180); fought to its end on both)
+    # own core, no battle's cost kept yet (issue #180); fought to its end on both. On one machine each window covers the
+    # whole trip: each player's own delay 0 (v31), his next key guessed, every hash agreeing to the end)
     'first-netbattle': dict(CAST, START=FIGHT.replace(',arenadelay=6', ''), GAMES={'beta': FIGHT_WEAK.replace(',arenadelay=6', '')},
                             STEPS=online.course(
         MEET, CHALLENGE,
         soon('arena=battle', '', 900),
         soon('arena=battle', 'beta', 900),
+        ('expect', 'arenalink~own 0 0'),
+        ('@beta', 'expect', 'arenalink~own 0 0'),
         soon('arena=over', '', 6000),
         ('expect', 'arenacard=won'),
         soon('arena=over', 'beta', 600),

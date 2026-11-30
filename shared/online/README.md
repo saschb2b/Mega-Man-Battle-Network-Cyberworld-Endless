@@ -1,10 +1,10 @@
-# Net Square protocol v30
+# Net Square protocol v31
 
 `protocol.json` is the server's packaged contract. `protocol.h` exposes
 the same constants to the C client; server tests check they agree with
 the game generator. All multibyte fields are big-endian. Messages are
 unfragmented binary WebSocket frames, at most 512 payload bytes, on
-`/presence` with subprotocol `cyberworld.presence.v30`. The server also
+`/presence` with subprotocol `cyberworld.presence.v31`. The server also
 accepts another version's `cyberworld.presence.vN` (echoing it), so that
 a game of another version can say its HELLO and hear ERROR 2 or 17, which
 side is behind, rather than a refused upgrade (v10).
@@ -26,8 +26,8 @@ side is behind, rather than a refused upgrade (v10).
 | NOTICE (14) | server → client | u16 reason, at most 96 printable ASCII bytes; an action failed but the connection stays open |
 | TRADE (15) | client → server | u8 action (1 propose, 2 answer, 3 accept, 4 cancel, 5 take a board offer), u32 reference (a proposal's or a take's target session ID, else the trade's ID), the chip given (u16 id 1..511, u8 code 0..26, 26 the `*`), the chip taken (the same; zero in a proposal; a take's is the offer's chip) |
 | TRADE_STATE (16) | server → client | u8 stage (1 offered, 2 waiting, 3 answered, 4 accepted, 5 done, 6 cancelled), u32 trade ID, u32 the other player's session ID, 16-byte his public identity, my chip and his (u16 id, u8 code each; zero where not yet named) |
-| ARENA (17) | client → server | u8 action (1 challenge, 2 accept, 3 leave or decline, 4 over, 5 `arena_seen` (v13): the challenge's question up on the challenged's screen, from him alone, once), u32 reference (a challenge's target session ID, else the battle's ID), u16 the sender's latency in ms (0..5000; its round trip to the server with its jitter, the mean and twice the spread of its last pings, less what its rollback window covers: protocol v8), u8 a team challenge's format (v15: `team_relay` 0, `team_side_by_side` 1; else 0, and a lone challenge's is taken as 0) |
-| ARENA_STATE (18) | server → client | u8 stage (1 challenged, 2 waiting, 3 start, 4 ended, 5 `arena_seen` (v13): to the challenger, his question is up on the other's screen and its 30 seconds run from now), u32 battle ID, u32 the other player's session ID (a 2v2 partner's: the other side's lead), 16-byte his public identity, u8 side (0 the cable's first GBA, 1 the second; START's; a 2v2's START: the recipient's seat, 0..3), u8 input delay in frames (START's), u8 the format (v15: a team challenge's, CHALLENGED and WAITING; START's 1 a 2v2; v19: a party battle's, `arena_party` 2 on one field, `arena_linked` 3 a linked fighter), four u32 sessions (v15: a 2v2's START, seats 0 to 3: the leads, then side 0's and side 1's partners; v19: a party's, its seats, zeros past them; else zeros); v19's stage 6, `arena_seat_gone`: a party's seat gone, its side byte that seat, the other his session |
+| ARENA (17) | client → server | u8 action (1 challenge, 2 accept, 3 leave or decline, 4 over, 5 `arena_seen` (v13): the challenge's question up on the challenged's screen, from him alone, once), u32 reference (a challenge's target session ID, else the battle's ID), u16 the sender's latency in ms (0..5000; its round trip to the server with its jitter, the mean and twice the spread of its last pings; v8 to v30: less what its rollback window covers, clamped at 0), u8 a team challenge's format (v15: `team_relay` 0, `team_side_by_side` 1; else 0, and a lone challenge's is taken as 0), u8 (v31) the sender's rollback window in frames (0..`arena_window_most`, 30; 0 none, the delay alone) |
+| ARENA_STATE (18) | server → client | u8 stage (1 challenged, 2 waiting, 3 start, 4 ended, 5 `arena_seen` (v13): to the challenger, his question is up on the other's screen and its 30 seconds run from now), u32 battle ID, u32 the other player's session ID (a 2v2 partner's: the other side's lead), 16-byte his public identity, u8 side (0 the cable's first GBA, 1 the second; START's; a 2v2's START: the recipient's seat, 0..3), u8 input delay in frames (START's), u8 the format (v15: a team challenge's, CHALLENGED and WAITING; START's 1 a 2v2; v19: a party battle's, `arena_party` 2 on one field, `arena_linked` 3 a linked fighter), four u32 sessions (v15: a 2v2's START, seats 0 to 3: the leads, then side 0's and side 1's partners; v19: a party's, its seats, zeros past them; else zeros); v19's stage 6, `arena_seat_gone`: a party's seat gone, its side byte that seat, the other his session; then (v31) u8 the recipient's own delay and u8 the other GBA's player's (START's, each at most the input delay: the frames from a key's sampling to its frame; below the input delay every stream's frames are released keys, as before; a 2v2's and a party's both the input delay) |
 | ARENA_LOADOUT (19) | client → server → opponent | u32 battle ID, u16 length (1..400), that many bytes: the sender's MegaMan as `src/online/arena_wire.h` packs him (its own version byte; 2 since v12, his HP beside his max HP: a Team NetBattle's winner goes on with what he has left; its flags byte after it, bit 0 a MegaMan carried, v22 bit 1 a shared dive's pull-back spent) |
 | ARENA_INPUT (20) | client → server → opponent | u32 battle ID, u32 first frame, u8 count (1..8), count u16 GBA keys, one a frame from the first |
 | ARENA_HASH (21) | client → server → opponent | u32 battle ID, u32 frame, u64 the two linked cores' state hash after it; frame 0xFFFFFFFF says ready, the hash the pair's at the Custom screen; frame 0xFFFFFFFE, sent just before it, the installs' record its cores were made with, so that a ready apart is told by its cause; frame 0xFFFFFFFD (v11) a lag note, once a second in the battle: the u64's low 16 bits the sender's least lag of the other's keys over the last second, signed ticks, for the time sync (docs/online/arena/rollback/quicker-on-the-wire.md), never kept for the stands; frame 0xFFFFFFFC (v21) a resend asked: the u64's low 32 bits the first frame of the other's keys the sender lacks, bits 32-35 the seat whose keys they are (a battle of two: the other's), and that seat's game sends its keys again from there (a battle through a dropped link, below), never kept for the stands |
@@ -61,7 +61,7 @@ side is behind, rather than a refused upgrade (v10).
 | LOOK (54) | client → server | v30: MegaMan's look, six bytes (`look_bytes` 7 with the type): u8 a palette for each of `look_channels` (3: the armour, the suit, the accent), then u8 a colour for each; a channel either `look_none` (255) twice, BN6's own colours, or a palette under `look_palettes` (12) and a colour under `look_colours` (16); else the connection's ERROR 6 (1 for another size). Sent after each WELCOME and as the look worn changes; the server keeps the latest and shows it in every SNAPSHOT that shows the sender |
 
 HELLO's fixed prefix is 76 bytes, WELCOME is 38, CARD is 90, TRADE 12,
-TRADE_STATE 32, ARENA 9 (8 before v15), ARENA_STATE 45 (28 before v15), OFFER 5, WEEK_POST 18 (17 before v19),
+TRADE_STATE 32, ARENA 10 (8 before v15, 9 before v31), ARENA_STATE 47 (28 before v15, 45 before v31), OFFER 5, WEEK_POST 18 (17 before v19),
 ARENA_STATUS 20, WATCH 6, WATCH_STATE 24 (15 before v15), TEAM 7 and TEAM_STATE 37 (36 before v15); a STANDS entry is 63 (62 before v12) and
 WATCH_KEYS's head 12; v19's: DIVE by action as its row says, DIVE_ROOM 9, DIVE_PLACE 27,
 DIVE_FEED 24, DIVERS's head 4 and its entry 19, CREW 10, CREW_STATE 99,
@@ -145,6 +145,24 @@ was retired with them; v18 gives the number to `notice_ground`, a
 trade's chip outside its pair's common ground (below). NOTICE 29 (`notice_team`, v12) refuses a
 challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
+
+Protocol v31 (issue #180; docs/online/arena/own-delay.md): **each
+player's own delay.** ARENA says the sender's round trip with its jitter
+and, in a byte of its own, its rollback window, where v8 to v30 said the
+one less what the other covers, clamped at 0 (so a window covering more
+than the trip was never known, and no delay went below 1). START
+(ARENA_STATE) gains two bytes: the recipient's own delay and the other
+GBA's player's. In a battle of two the server gives each player's keys
+the delay the other's game needs to take them within its window
+(arena.py's `own_delays`: the receiver's round trip and jitter less what
+his window covers but a frame, the path's halves as v21 to v30 took them,
+the lockstep's frame), 0 at least where the sender rolls back (his next
+key then guessed) and 1 where he does not; the input delay is the larger
+own delay, 1 at least, and below it every stream's frames stay released
+keys, so a spectator (WATCH_STATE's delay) and a resend count from there
+as before. A 2v2 and a party give the input delay for both. A v30 game is
+told ERROR 2 as any older version is, and a v30 server a v31 game's HELLO
+with ERROR 17.
 
 Protocol v30 (issue #854; docs/online/square/looks.md): **a player's
 look.** LOOK (54) is a game's MegaMan's look, a palette and a colour per

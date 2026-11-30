@@ -140,6 +140,14 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   so a good one can be passed on (issue #915). Thanks to SkylineGamer for
   the idea.
 
+- **NetBattles answer your own presses a frame sooner.** Where the other
+  game's rollback covers the whole trip, your keys now go in on the frame
+  you press them, your next one guessed and put right a frame later like
+  any guess; a game on a slower link or system keeps the delay the other
+  needs. Each player's delay is now set on its own, so on a lopsided pair
+  the near player no longer waits on the far one's link. Game and server both
+  need this version (issue #180).
+
 ## 0.24.2 (2026-11-29)
 
 - **The site has a wiki, in the FAQ's place.** 170 articles on the game,

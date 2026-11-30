@@ -310,25 +310,31 @@ static void install(void) {
 
 static void wire(void) {
 	uint8_t m[ONLINE_MAX_MESSAGE];
-	/* ARENA !BBIHB (v9: no rules byte; v15: a team challenge's format): a challenge of session 0x01020304 at 40 ms, side by
-	 * side; latency clamped, a zero ref or another format refused */
-	assert(arena_wire_action(m, ARENA_ACT_CHALLENGE, 0x01020304u, 40, ONLINE_TEAM_SIDE_BY_SIDE) == ONLINE_ARENA_BYTES && ONLINE_ARENA_BYTES == 9);
-	static const uint8_t challenge[] = { 17, 1, 1, 2, 3, 4, 0, 40, 1 };
+	/* ARENA !BBIHBB (v9: no rules byte; v15: a team challenge's format; v31: the window): a challenge of session
+	 * 0x01020304 at 40 ms, side by side, a window of 7; latency and window clamped, a zero ref or another format refused */
+	assert(arena_wire_action(m, ARENA_ACT_CHALLENGE, 0x01020304u, 40, ONLINE_TEAM_SIDE_BY_SIDE, 7) == ONLINE_ARENA_BYTES && ONLINE_ARENA_BYTES == 10);
+	static const uint8_t challenge[] = { 17, 1, 1, 2, 3, 4, 0, 40, 1, 7 };
 	assert(!memcmp(m, challenge, sizeof challenge));
-	assert(arena_wire_action(m, ARENA_ACT_OVER, 9, 99999, 0) && m[6] == 0x13 && m[7] == 0x88 && m[8] == 0);
-	assert(!arena_wire_action(m, ARENA_ACT_ACCEPT, 0, 0, 0) && !arena_wire_action(m, 6, 1, 0, 0) && !arena_wire_action(m, 0, 1, 0, 0));
-	assert(!arena_wire_action(m, ARENA_ACT_CHALLENGE, 1, 0, 2));
+	assert(arena_wire_action(m, ARENA_ACT_OVER, 9, 99999, 0, 99) && m[6] == 0x13 && m[7] == 0x88 && m[8] == 0 && m[9] == ONLINE_ARENA_WINDOW_MOST);
+	assert(!arena_wire_action(m, ARENA_ACT_ACCEPT, 0, 0, 0, 0) && !arena_wire_action(m, 6, 1, 0, 0, 0) && !arena_wire_action(m, 0, 1, 0, 0, 0));
+	assert(!arena_wire_action(m, ARENA_ACT_CHALLENGE, 1, 0, 2, 0));
 	/* (v13: the question seen, the challenged's word) */
-	assert(arena_wire_action(m, ARENA_ACT_SEEN, 7, 0, 0) && m[1] == ONLINE_ARENA_SEEN);
-	/* ARENA_STATE !BBII16sBBB4I: START, match 7, the other 9, side 1, delay 8 */
+	assert(arena_wire_action(m, ARENA_ACT_SEEN, 7, 0, 0, 0) && m[1] == ONLINE_ARENA_SEEN);
+	/* ARENA_STATE !BBII16sBBB4IBB: START, match 7, the other 9, side 1, delay 8 */
 	uint8_t st[ONLINE_ARENA_STATE_BYTES] = { 18, 3, 0, 0, 0, 7, 0, 0, 0, 9 };
 	memset(st + 10, 0xAB, ONLINE_IDENTITY_BYTES);
 	st[26] = 1;
 	st[27] = 8;
 	ArenaWireState s;
 	assert(arena_wire_state(st, sizeof st, &s) && s.stage == ARENA_WIRE_START && s.match == 7 && s.other == 9);
-	assert(s.side == 1 && s.delay == 8 && s.identity[15] == 0xAB && ONLINE_ARENA_STATE_BYTES == 45 && !s.form && !s.seats[2]);
+	assert(s.side == 1 && s.delay == 8 && s.identity[15] == 0xAB && ONLINE_ARENA_STATE_BYTES == 47 && !s.form && !s.seats[2]);
 	assert(!arena_wire_state(st, sizeof st - 1, &s));
+	/* (v31: the own delays, mine 0 and the other's 8; neither past the battle's) */
+	st[46] = 8;
+	assert(arena_wire_state(st, sizeof st, &s) && s.own == 0 && s.other_own == 8);
+	st[45] = 9;
+	assert(!arena_wire_state(st, sizeof st, &s));
+	st[45] = 0;
 	/* (v15: a 2v2's START, my seat 3, the four seats' sessions; a seat past the GBAs' only with four named) */
 	st[26] = 3;
 	assert(!arena_wire_state(st, sizeof st, &s));
@@ -802,6 +808,90 @@ static unsigned play_drop(unsigned delay, unsigned latency, uint32_t at, uint32_
 	return stalls;
 }
 
+/* Each player's own delay (protocol v31, issue #180): side s's keys for
+ * frame f are f * (s + 3) from the battle's delay on, sampled at tick f -
+ * own[s]; each side runs its pair at its tick, a window W on a guess, my
+ * own next key guessed where my own delay is 0, a key come otherwise run
+ * again from the first frame that read it, as arena.c does. Every frame
+ * settles on both sides with every key as sampled; side 0's frames behind
+ * its tick at most, once begun (a stall here moves no clock, arena.c's
+ * does: so many frames behind are so many stalls there) */
+static uint16_t truth(unsigned side, uint32_t frame, unsigned delay) {
+	return frame < delay ? 0 : (uint16_t)(frame * (side + 3) & ARENA_KEYS_MASK);
+}
+
+static unsigned play_own(unsigned delay, const unsigned own[2], unsigned window, unsigned latency, unsigned ticks, unsigned *rolled) {
+	ArenaNetLink net[2];
+	Pipe *pipes = calloc(2, sizeof *pipes);
+	ArenaInput in[2];
+	uint32_t done[2] = { 0, 0 };
+	uint16_t ran[2][ARENA_RING][ARENA_LOOKAHEAD][2];
+	unsigned behind = 0;
+	*rolled = 0;
+	for (unsigned side = 0; side < 2; ++side) {
+		pipes[side].latency = latency;
+		arena_link_net(&net[side], 78, side, delay, pipe_send, &pipes[side]);
+		arena_link_net_own(&net[side], own[side], own[side ^ 1]);
+		assert(net[side].link.own == own[side] && net[side].link.peer_own == own[side ^ 1]);
+		arena_input_init(&in[side], delay);
+	}
+	for (uint32_t t = 0; t < ticks; ++t)
+		for (unsigned side = 0; side < 2; ++side) {
+			ArenaLink *l = &net[side].link;
+			ArenaInput *i = &in[side];
+			pipes[0].now = pipes[1].now = t;
+			pipe_deliver(&pipes[side ^ 1], &net[side]);
+			l->tick(l);
+			uint32_t frame = t + l->own;
+			if (frame >= delay) assert(arena_input_put(i, side, frame, truth(side, frame, delay)) == ARENA_PUT_OK && l->send(l, frame, truth(side, frame, delay)));
+			uint16_t k;
+			while (l->poll(l, i->known[side ^ 1], &k)) assert(arena_input_put(i, side ^ 1, i->known[side ^ 1], k) == ARENA_PUT_OK);
+			assert(!l->broken(l));
+			uint32_t from = arena_input_wrong(i), until = i->next;
+			if (from != ARENA_NO_FRAME) {
+				/* (never before a frame settled, never past the window) */
+				assert(from >= done[side] && until - from <= window + 1);
+				arena_input_rewind(i, from);
+				*rolled += side == 0;
+				while (i->next < until) {
+					uint16_t keys[ARENA_LOOKAHEAD][ARENA_PLAYERS];
+					uint32_t n = i->next;
+					assert(arena_input_take(i, window, keys));
+					for (unsigned a = 0; a < ARENA_LOOKAHEAD; ++a) for (unsigned p = 0; p < 2; ++p) ran[side][n % ARENA_RING][a][p] = keys[a][p];
+				}
+			}
+			for (unsigned c = 0; c < 2 && i->next <= t && arena_input_ready(i, window); ++c) {
+				uint16_t keys[ARENA_LOOKAHEAD][ARENA_PLAYERS];
+				uint32_t n = i->next;
+				assert(arena_input_take(i, window, keys));
+				for (unsigned a = 0; a < ARENA_LOOKAHEAD; ++a) for (unsigned p = 0; p < 2; ++p) ran[side][n % ARENA_RING][a][p] = keys[a][p];
+			}
+			if (side == 0 && t >= 30 && t + 1 - i->next > behind) behind = t + 1 - i->next;
+			/* (a frame settled ran with every key as sampled) */
+			uint32_t settled = arena_input_settled(i) < i->next ? arena_input_settled(i) : i->next;
+			for (; done[side] < settled; ++done[side])
+				for (unsigned a = 0; a < ARENA_LOOKAHEAD; ++a) for (unsigned p = 0; p < 2; ++p)
+					assert(ran[side][done[side] % ARENA_RING][a][p] == truth(p, done[side] + a, delay));
+		}
+	/* (both sides settled the battle's frames but the last few) */
+	assert(done[0] + 2 * latency + delay + 4 >= ticks && done[1] + 2 * latency + delay + 4 >= ticks);
+	free(pipes);
+	return behind;
+}
+
+static void own_delays(void) {
+	unsigned rolled;
+	/* (both at the battle's delay, which covers a lag of 2 with a window of 2: as before v31) */
+	assert(play_own(2, (unsigned[]){ 2, 2 }, 2, 2, 600, &rolled) == 0);
+	/* side 0 at 0: his next key guessed, put right a tick on (his keys change every frame: rolled back every tick) */
+	assert(play_own(2, (unsigned[]){ 0, 2 }, 4, 2, 600, &rolled) == 0 && rolled > 500);
+	/* both at 0 over a lag of 2 with a window of 4, and side 1 at 1 with the battle's 3 */
+	assert(play_own(1, (unsigned[]){ 0, 0 }, 4, 2, 600, &rolled) == 0);
+	assert(play_own(3, (unsigned[]){ 0, 1 }, 5, 3, 600, &rolled) == 0);
+	/* a window too short for side 1's 0 over a lag of 4: side 0 runs behind its tick, every settled frame still right */
+	assert(play_own(1, (unsigned[]){ 1, 0 }, 2, 4, 300, &rolled) >= 2);
+}
+
 static void link_net(void) {
 	/* a delay past the lookahead and the one way never waits; one short
 	 * of it waits */
@@ -1106,6 +1196,7 @@ int main(void) {
 	install();
 	wire();
 	loadout_bytes();
+	own_delays();
 	link_net();
 	sync();
 	stands();

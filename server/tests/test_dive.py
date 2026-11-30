@@ -35,8 +35,9 @@ def traces(data):
 
 
 def arena_state(data):
-    _, stage, battle, other, identity, side, delay, form, *seats = protocol.ARENA_STATE.unpack(data)
-    return dict(stage=stage, battle=battle, other=other, side=side, delay=delay, form=form, seats=tuple(seats))
+    _, stage, battle, other, identity, side, delay, form, *seats, own, other_own = protocol.ARENA_STATE.unpack(data)
+    return dict(stage=stage, battle=battle, other=other, side=side, delay=delay, form=form, seats=tuple(seats), own=own,
+                other_own=other_own)
 
 
 def crew_state(data):
@@ -193,7 +194,7 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await self.notice(stamp), SPEC["notice_dive_out"])
         # (a diver trades, teams up and watches nothing)
         for message in (protocol.OFFER.pack(SPEC["offer"], 5, 1, 0), protocol.TEAM.pack(SPEC["team"], 1, stamp.id, 0),
-                        protocol.ARENA.pack(SPEC["arena"], 1, stamp.id, 20, 0)):
+                        protocol.ARENA.pack(SPEC["arena"], 1, stamp.id, 20, 0, 1)):
             await a.send(message)
             self.assertEqual(await self.notice(a), SPEC["notice_dive_in"])
 
@@ -582,7 +583,7 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         # (fighting: a new offer refused; seat 0's over ends it for everyone)
         await a.send(protocol.crew(SPEC["crew_battle"], 0, 5))
         self.assertEqual(await self.notice(a), 16)
-        await a.send(protocol.ARENA.pack(SPEC["arena"], OVER, starts[0]["battle"], 0, 0))
+        await a.send(protocol.ARENA.pack(SPEC["arena"], OVER, starts[0]["battle"], 0, 0, 1))
         for x in (b, c):
             self.assertEqual(arena_state(await self.until(x, SPEC["arena_state"]))["stage"], ENDED)
         # (nobody joins within the window: the owner alone)
@@ -605,7 +606,7 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
             await b.send(protocol.crew(SPEC["crew_join"], c.id))
             start = arena_state(await self.until(b, SPEC["arena_state"], lambda m: arena_state(m)["stage"] == START))
             self.assertEqual(start["seats"], (c.id, b.id, 0, 0))
-            await c.send(protocol.ARENA.pack(SPEC["arena"], OVER, start["battle"], 0, 0))
+            await c.send(protocol.ARENA.pack(SPEC["arena"], OVER, start["battle"], 0, 0, 1))
             await self.until(b, SPEC["arena_state"], lambda m: arena_state(m)["stage"] == ENDED)
             # (every one busy: the owner alone at once; a busy for an offer over says nothing)
             await a.send(protocol.crew(SPEC["crew_battle"], 0, 8))
@@ -702,16 +703,16 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         for x in (a, b):
             self.assertEqual(await x.message(SPEC["arena_seat"]), bytes((SPEC["arena_seat"], 1)) + keys)
         # (a seat gone: the others told which, the battle goes on)
-        await a.send(protocol.ARENA.pack(SPEC["arena"], LEAVE, battle, 0, 0))
+        await a.send(protocol.ARENA.pack(SPEC["arena"], LEAVE, battle, 0, 0, 1))
         gone = arena_state(await self.until(b, SPEC["arena_state"]))
         self.assertEqual((gone["stage"], gone["side"], gone["other"]), (SPEC["arena_seat_gone"], 2, a.id))
         await c.send(keys)
         self.assertEqual(await b.message(SPEC["arena_seat"]), bytes((SPEC["arena_seat"], 1)) + keys)
         # (seat 0's report and over: ended for the rest, and the feed's guardian down by a party of three)
         status = protocol.ARENA_STATUS.pack(SPEC["arena_status"], battle, 300, 500, 0, 900, 0, 0, 3, 0, 1)
-        await c.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0))
+        await c.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0, 1))
         await b.send(status)
-        await b.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0))
+        await b.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0, 1))
         self.assertEqual(arena_state(await self.until(c, SPEC["arena_state"], lambda m: m[1] == ENDED))["battle"], battle)
         feed = protocol.DIVE_FEED.unpack(await self.until(e, SPEC["dive_feed"], lambda m: m[1] == SPEC["feed_guardian"]))
         self.assertEqual((name(feed[2]), feed[3], feed[7]), ("Beta", 3, 3))
@@ -792,7 +793,7 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         await b.drop()
         self.clients.remove(b)
         await until_true(lambda: b.id in self.server.parties.battles[battle].away)
-        await a.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0))
+        await a.send(protocol.ARENA.pack(SPEC["arena"], OVER, battle, 0, 0, 1))
         await until_true(lambda: battle not in self.server.parties.battles)
         b = await self.connect("Beta", resume=True)
         gone = arena_state(await self.until(b, SPEC["arena_state"]))

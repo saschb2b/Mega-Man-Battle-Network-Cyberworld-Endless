@@ -9,13 +9,15 @@ static void put32(uint8_t *o, uint32_t v) { put16(o, v >> 16); put16(o + 2, v & 
 static uint16_t get16(const uint8_t *i) { return (uint16_t)((unsigned)i[0] << 8 | i[1]); }
 static uint32_t get32(const uint8_t *i) { return (uint32_t)get16(i) << 16 | get16(i + 2); }
 
-size_t arena_wire_action(uint8_t out[ONLINE_ARENA_BYTES], unsigned action, uint32_t ref, uint32_t latency_ms, unsigned form) {
+size_t arena_wire_action(uint8_t out[ONLINE_ARENA_BYTES], unsigned action, uint32_t ref, uint32_t latency_ms, unsigned form,
+	unsigned window) {
 	if (action < ARENA_ACT_CHALLENGE || action > ARENA_ACT_SEEN || !ref || form > ONLINE_TEAM_SIDE_BY_SIDE) return 0;
 	out[0] = ONLINE_ARENA;
 	out[1] = (uint8_t)action;
 	put32(out + 2, ref);
 	put16(out + 6, latency_ms > ARENA_LATENCY_MOST ? ARENA_LATENCY_MOST : latency_ms);
 	out[8] = (uint8_t)form;
+	out[9] = (uint8_t)(window > ONLINE_ARENA_WINDOW_MOST ? ONLINE_ARENA_WINDOW_MOST : window);
 	return ONLINE_ARENA_BYTES;
 }
 
@@ -25,10 +27,12 @@ bool arena_wire_state(const uint8_t *data, size_t size, ArenaWireState *out) {
 		.form = data[28] };
 	memcpy(s.identity, data + 10, ONLINE_IDENTITY_BYTES);
 	for (unsigned k = 0; k < ONLINE_SEATS; ++k) s.seats[k] = get32(data + 29 + 4 * k);
+	s.own = data[45];
+	s.other_own = data[46];
 	/* (a seat past the GBAs' only in a 2v2's START) */
 	bool four = s.stage == ARENA_WIRE_START && s.seats[2] && s.seats[3];
 	if (s.stage < ARENA_WIRE_CHALLENGED || s.stage > ARENA_WIRE_SEEN || !s.match || s.side >= (four ? ONLINE_SEATS : 2) ||
-	    s.form > ONLINE_TEAM_SIDE_BY_SIDE) return false;
+	    s.form > ONLINE_TEAM_SIDE_BY_SIDE || s.own > s.delay || s.other_own > s.delay) return false;
 	*out = s;
 	return true;
 }

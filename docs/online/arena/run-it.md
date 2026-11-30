@@ -1,7 +1,7 @@
 ---
 type: Process
 title: "Run it"
-description: "`--dev arena`: the Arena started in the title's place against a scripted second player over a local link, and its options (`arenadelay`, `arenalag`, `arenawindow`, `arenabusy`, `arenahp`, `arenaseed`, `arenaagain`, `arenaboth`) for tests and captures."
+description: "`--dev arena`: the Arena started in the title's place against a scripted second player over a local link, and its options (`arenadelay`, `arenalag`, `arenawindow`, `arenaown`, `arenabusy`, `arenahp`, `arenaseed`, `arenaagain`, `arenaboth`) for tests and captures."
 tags: [online, arena]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T21:00:00Z }
 ---
@@ -25,6 +25,8 @@ network would hold them. `arenadelay=N` sets the input delay in frames
 (default 6, 1-60), `arenalag=N` the local link's one way in ticks
 (default 3, 50 ms), `arenawindow=W` the rollback window (0: the delay
 alone; without it, what a frame costs here affords: [Rollback](rollback/overview.md)),
+`arenaown=N` my keys' own delay (0 up to the delay; the second player's
+stays the delay: [Each player's own delay](own-delay.md)),
 `arenabusy` makes the second player step, shoot and OK the Custom screen
 by the frame's number alone (a run that rolls back and one that does not
 hand him the same keys), `arenahp=N` makes the carried MegaMan's HP N

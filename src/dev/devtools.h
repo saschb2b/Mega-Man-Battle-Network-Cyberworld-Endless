@@ -95,6 +95,7 @@ typedef struct {
 	int arena_delay; /* arenadelay=N: its input delay, N frames (1-60), and the delay a Net Square challenge or Yes asks for; 0 its own */
 	int arena_window; /* arenawindow=N: the Arena rolls back N frames at most (0: the delay alone); -1 what a frame costs here affords (arena.h, issue #128) */
 	int arena_lag;  /* arenalag=N: its local link's one way, N ticks; -1 its own */
+	int arena_own;  /* arenaown=N: --dev arena's own keys at N frames' delay (protocol v31, issue #180: 0 my next key guessed), the scripted peer's at the battle's; -1 the battle's */
 	int arena_hp;   /* arenahp=N: the carried MegaMan's max HP made N there (the installer seen in the battle; a Net Square battle's too) */
 	int arena_seed; /* arenaseed=N: --dev arena's bout seed (arena_boot_seed: BN6's random words as the bout begins; 0 none, its own) */
 	int arena_again; /* arenaagain=N: --dev arena fights N bouts more after the first, each from the kept pair (arena_keep), its seed one more */
