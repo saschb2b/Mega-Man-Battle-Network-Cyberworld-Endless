@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-11-30T17:46:00Z
-* **Update**: game/meta/forms.md (the forms every new run's, the developer's flag gone; what was not done now the Souls all standing), game/fidelity.md (a guardian's power in the run's form, adapted), GUIDE.md (the FORM row, the forms, a Soul brought, SoulT+1 in a Soul form).

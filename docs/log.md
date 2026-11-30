@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-30
+* **Update**: game/meta/forms.md (the forms every new run's, the developer's flag gone; what was not done now the Souls all standing), game/fidelity.md (a guardian's power in the run's form, adapted), GUIDE.md (the FORM row, the forms, a Soul brought, SoulT+1 in a Soul form).
 * **Update**: world/level-design/side-pieces.md (BN5's Liberation boards take the edge cut: the drips under their faces set, the blobs and fins learned and set nowhere, measured on all nine boards; the survey's kinds 4 and 5 closed with issue #505, each where it stands or why not).
 * **Add**: online/arena/own-delay.md (each player's own input delay, down to 0, protocol v31, issue #180). **Update**: online/arena/rollback/window-and-delay.md (the ask's round trip and window apart since v31), online/arena/run-it.md (`arenaown`), online/arena/not-yet.md (own delay seen on one machine), online/arena/index.md (its line).
 * **Update**: game/meta/decisions.md (Breaker built, Kindred not; the players' numbers settle Standard and Busting), game/meta/folders-measured.md (the players' runs per folder, Breaker measured), game/meta/design.md (Breaker's row), game/meta/index.md (folders-measured's line), research/sources.md (Breaker's panel rules played in BN6), GUIDE.md (Breaker's row).
