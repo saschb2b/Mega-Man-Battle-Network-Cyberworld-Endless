@@ -51,5 +51,5 @@ def battle(form):
 MANY = {}
 for form in SUM:
     slug = form.lower().replace(' ', '-')
-    MANY[f'setup-{slug}'] = dict(START='--scene setup --dev folders,forms', NEEDS=NEEDS[form], STEPS=setup(form))
+    MANY[f'setup-{slug}'] = dict(START='--scene setup --dev folders', NEEDS=NEEDS[form], STEPS=setup(form))
     MANY[f'battle-{slug}'] = dict(START=f'layer --seed 15 --net-biome 0 --dev quiet,form={FORM[form]}', NEEDS=NEEDS[form], STEPS=battle(form))

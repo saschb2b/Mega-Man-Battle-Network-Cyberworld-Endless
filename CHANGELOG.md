@@ -5,6 +5,22 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **MegaMan's form: CROSS, SOUL BN5 or SOUL BN4.** A run now plays one
+  of MegaMan's systems instead of all of them at once, chosen on the
+  setup's new FORM row. CROSS is BN6's Crosses and BeastOut, SOUL BN5 is
+  BN5's twelve Souls, Team Colonel's and Team ProtoMan's, and SOUL BN4 is
+  BN4's twelve. Every guardian pays in the run's form: his own power
+  where it is his game's, otherwise the one of his kind (ToadMan gives
+  SpoutCross in CROSS, HeatMan NapalmSoul in SOUL BN5), otherwise one
+  you lack. A first run is CROSS. SOUL BN5 opens once a BN5 Navi falls
+  as a guardian, SOUL BN4 once a BN4 Navi does, with their ROMs beside
+  BN6's. A Soul form can bring one Soul won in an earlier run, starts
+  with its game's own folder where Standard is chosen, and gets SoulT+1
+  from the Cybeast in place of BeastOut. The row keeps your best threat
+  rung for each form, and the week's net names a form of its own. Runs
+  saved before this finish as they were (issue #774). Thanks to
+  Agergo100 for the idea.
+
 - **Breaker, a starting folder of the panel game.** AreaGrab takes the
   enemies' front column, CrakShot throws the panel before MegaMan at
   them and Geddon turns every empty panel into a hole for some ten

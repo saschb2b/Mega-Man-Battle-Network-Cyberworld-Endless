@@ -151,8 +151,7 @@ static int failures;
 /* Minimal stand-ins for the engine pieces the generator links against. */
 char g_data_dir[512] = ".";
 Run run;
-bool run_debug_forms;   /* (run.c's, which these tests do not link) */
-int run_debug_form;
+int run_debug_form;   /* (run.c's, which these tests do not link) */
 Profile profile;
 /* (data.h's question, as run.c answers it) */
 bool chips_all_star(void) { return run_all_star(); }

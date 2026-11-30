@@ -23,8 +23,11 @@ BN4 = {34: 'Roll', 35: 'GutsMan', 36: 'WindMan', 37: 'SearchMan', 38: 'FireMan',
 
 
 def start(biome, navi, seed, depth=3, hp=None):
+    # (BN5's twelve give their own Soul in a SOUL BN5 run, form 2; in CROSS, a new run's form, a Cross of their kind:
+    # docs/game/meta/forms.md, What a guardian pays)
+    form = ',form=2' if navi in BN5 or navi in TEAM else ''
     return (f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed {seed} --run-depth {depth} --net-biome {biome} --guardian {navi} '
-            f'--dev onehit,god,quiet' + (f',hp={hp}' if hp else ''))
+            f'--dev onehit,god,quiet{form}' + (f',hp={hp}' if hp else ''))
 
 
 # (MegaMan's max HP where a guardian's one hit takes more than a new run's 100, which god mode's refill after the frame

@@ -68,6 +68,9 @@ SOUL_USED = [*ARRIVE[:6], ('do', 'chip 107 D 30; foes 205@52'), *unite(4, 107, 3
 SOUL4_USED = [*ARRIVE[:6], ('do', 'chip 30 B 30; foes 205@52'), *unite(13, 30, 3)]
 
 MANY = {
+    # (no form asked: a new run is CROSS since the forms came out from behind their flag, and ToadMan pays SpoutCross,
+    # where the mix, every run's until then, paid ToadSoul)
+    'new-run-cross': dict(START=BASE.rstrip(',') + ' --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross')),
     'cross-bn5-guardian': dict(START=BASE + 'form=1 --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross') + CROSS_USED),
     'soul-bn5-bn6-guardian': dict(START=BASE + 'form=2 --guardian 1', NEEDS=('bn5',), STEPS=course('SOUL BN5', 'NapalmSoul') + SOUL_USED),
     # (SoulT+1 in a Soul form: the BeastOut helper's turn more, four a unison, where CROSS takes BeastOut)

@@ -182,6 +182,9 @@ MANY = {
             ('expect', 'folders>1'),
             ('expect', 'row=folder'),
             ('do', 'press DOWN; wait 6'),
+            ('expect', 'row=form'),               # MegaMan's form, CROSS on a profile with no Soul form open
+            ('expect', 'form=CROSS'),
+            ('do', 'press DOWN; wait 6'),
             ('expect', 'row=cross'),
             ('expect', 'startcross=none'),
             ('do', 'press RIGHT; wait 6'),

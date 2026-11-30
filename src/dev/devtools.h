@@ -25,8 +25,7 @@ typedef struct {
 	bool bootplayed; /* bootplayed: the boot's kept state read from the run's checkpoint, a played game's (issue #688's scenario) */
 	int lib_hp;     /* libhp=N: a board's Darkloid begins at N HP (his heal and his battle from the board's HP seen); 0 his max */
 
-	bool forms;     /* new runs take MegaMan's form, CROSS unless the setup or form=N chooses (issue #774; run_debug_forms) */
-	int form;       /* form=N: ... form N (run.h's RUN_FORM_*: 1 CROSS, 2 SOUL BN5, 3 SOUL BN4), forms on */
+	int form;       /* form=N: a new run's form where no setup chose one (run.h's RUN_FORM_*: 1 CROSS, 2 SOUL BN5, 3 SOUL BN4; run_debug_form) */
 	bool tourney;   /* a tournament's Mr.Prog on every layer that can hold one, whatever the seed's coin (docs/game/tournament.md; run_debug_bracket) */
 	bool tourney_yes;   /* ... entered unasked once MegaMan stands free on its layer: the autopilot's A says No (run_debug_bracket_yes) */
 	int tourney_rank;   /* tourneyrank=N: its rank whatever the run has won, 0 The Den Battle Tournament to 3 the Free Tournament; -1 the run's (run_debug_tourney_rank) */

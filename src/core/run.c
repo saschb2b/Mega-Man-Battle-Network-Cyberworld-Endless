@@ -461,11 +461,10 @@ void run_setup(int mode, int folder, int threat, int helpers, int cross) {
 
 void run_setup_extras(int off) { run.extras_off = (uint16_t)(off & ((1 << EXTRAS) - 1)); }
 
-bool run_debug_forms;
 int run_debug_form;
 
 void run_setup_form(int form, int soul) {
-	if (!run_debug_forms || form <= RUN_FORM_MIX || form >= RUN_FORMS) form = run_debug_forms ? RUN_FORM_CROSS : RUN_FORM_MIX;
+	if (form <= RUN_FORM_MIX || form >= RUN_FORMS) form = RUN_FORM_CROSS;
 	run.form = (uint8_t)form;
 	run.soul_start = (uint8_t)(form >= RUN_FORM_SOUL_BN5 && soul >= 1 && soul <= 12 ? soul : 0);
 }

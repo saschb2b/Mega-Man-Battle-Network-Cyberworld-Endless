@@ -19,7 +19,7 @@ PARTNERS = {'gyroman': (23, 'GyroMan', 'GyroMan', 0x002, 6), 'magnetman': (16, '
 
 def fight(seed, name, shown, soul, depth, needs=('bn5',), dev=''):
     return dict(
-        START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed {seed} --run-depth {depth} --dev onehit,god,quiet{dev}', NEEDS=needs,
+        START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed {seed} --run-depth {depth} --dev onehit,god,quiet,form=2{dev}', NEEDS=needs,
         GUARDS=f"{name}, his partner's act {(depth - 1) // 3 + 1} guardian by seed {seed}: fought, deleted, his Guardian Data his own Soul",
         STEPS=[
             ('expect', 'guardianfrom=bn5'),
