@@ -1836,6 +1836,10 @@
   "saves_text:saves_undone": {
    "line": 150
   },
+  "saves_text:saves_unloaded_text": {
+   "header": "The title's note of a CONTINUE whose checkpoint did not load, the run kept as it was (issue #1000; one line, the picture's width)",
+   "line": 380
+  },
   "saves_text:saves_view_title": {
    "comment": "(the band's name: a view opened from a line takes its line's)",
    "line": 48
@@ -3334,7 +3338,7 @@
    "comment": "saves_text.h. Menu words: short, plain, in capitals on the buttons as on the ROMs screen; one name for each thing: this device, the file, the folder, the build, Layer N and Act N (story_words.c's capitals).",
    "domain": "SAVES",
    "kind": "screen",
-   "lines": 120,
+   "lines": 121,
    "shows": [
     "screenshots/saves-home.png",
     "screenshots/saves-compare.png"
@@ -3728,7 +3732,7 @@
      "src/saves/saves_text.c"
     ],
     "flagged": 0,
-    "lines": 120,
+    "lines": 121,
     "speech": 0
    },
    "Statistics": {
@@ -3961,7 +3965,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2595,
+  "lines": 2596,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -5087,6 +5091,7 @@
   {"container":"saves_text:line_does","domain":"SAVES","file":"src/saves/saves_text.c","id":"saves_text:line_does","line":336,"lines":["saves_text:line_does:caseSAVES_TURN_ON.0","saves_text:line_does:caseSAVES_LINK.0","saves_text:line_does:caseSAVES_ADD.0","saves_text:line_does:caseSAVES_UNLINK.0","saves_text:line_does:caseSAVES_DELETE.0","saves_text:line_does:caseSAVES_SEND.0","saves_text:line_does:caseSAVES_RECEIVE.0","saves_text:line_does:caseSAVES_EXPORT.0","saves_text:line_does:caseSAVES_IMPORT.0","saves_text:line_does:caseSAVES_AUTO.0","saves_text:line_does:caseSAVES_AUTO.1","saves_text:line_does:caseSAVES_FOLDER.0"],"speakers":["Screen"],"title":"Line does","when":"(what a line does: one line of the box where a status follows, two on CODE)"},
   {"container":"saves_text:saves_ask_words","domain":"SAVES","file":"src/saves/saves_text.c","id":"saves_text:saves_ask_words","line":365,"lines":["saves_text:saves_ask_words:caseSAVES_UNDO.0","saves_text:saves_ask_words:caseSAVES_UNDO.1","saves_text:saves_ask_words:caseSAVES_TURN_ON.0","saves_text:saves_ask_words:caseSAVES_UNLINK.0","saves_text:saves_ask_words:caseSAVES_DELETE.0"],"speakers":["Screen"],"title":"The box's question before a line that asks","when":"The box's question before a line that asks (saves_home.h), its Yes and No; the strip's label; the band's name for the view shown"},
   {"container":"saves_text:saves_word_device","domain":"SAVES","file":"src/saves/saves_text.c","id":"saves_text:saves_word_device","line":377,"lines":["saves_text:saves_word_device:0"],"speakers":["Screen"],"title":"Saves word device","when":""},
+  {"container":"saves_text:saves_unloaded_text","domain":"SAVES","file":"src/saves/saves_text.c","id":"saves_text:saves_unloaded_text","line":380,"lines":["saves_text:saves_unloaded_text:0"],"speakers":["Screen"],"title":"The title's note of a CONTINUE whose checkpoint did not load, the run kept as it was","when":"The title's note of a CONTINUE whose checkpoint did not load, the run kept as it was (issue #1000; one line, the picture's width)"},
   {"container":"analytics_text:words","domain":"Statistics","file":"src/analytics/analytics_text.c","id":"analytics_text:words","line":9,"lines":["analytics_text:words:1","analytics_text:words:2","analytics_text:words:3","analytics_text:words:9","analytics_text:words:0"],"speakers":["Screen"],"title":"Words","when":"(in AnalyticsWord's order, its name beside each)"},
   {"container":"analytics_text:analytics_later","domain":"Statistics","file":"src/analytics/analytics_text.c","id":"analytics_text:analytics_later","line":23,"lines":["analytics_text:analytics_later:0"],"speakers":["Screen"],"title":"Under the question","when":"Under the question: where it is changed later (Options, on the title's menu and the PET's)"},
   {"container":"analytics_text:analytics_setting_note","domain":"Statistics","file":"src/analytics/analytics_text.c","id":"analytics_text:analytics_setting_note","line":26,"lines":["analytics_text:analytics_setting_note:0"],"speakers":["Screen"],"title":"Settings.ini's lines before the statistics line","when":"settings.ini's lines before the statistics line: what it is"},
@@ -7665,6 +7670,7 @@
   {"boxes":[{"pages":[["Stop syncing here?","To join again takes","a code."]],"speaker":"Screen","text":"Stop syncing here? To join again takes a code."}],"container":"saves_ask_words","domain":"SAVES","file":"src/saves/saves_text.c","flags":[],"id":"saves_text:saves_ask_words:caseSAVES_UNLINK.0","kind":"screen","line":369,"speaker":"Screen","speakers":["Screen"],"text":"Stop syncing here? To join again takes a code.","text_hash":"6b36f6d66797"},
   {"boxes":[{"pages":[["Delete the cloud","saves? Each device","keeps its own."]],"speaker":"Screen","text":"Delete the cloud saves? Each device keeps its own."}],"container":"saves_ask_words","domain":"SAVES","file":"src/saves/saves_text.c","flags":[],"id":"saves_text:saves_ask_words:caseSAVES_DELETE.0","kind":"screen","line":370,"speaker":"Screen","speakers":["Screen"],"text":"Delete the cloud saves? Each device keeps its own.","text_hash":"b61f98094193"},
   {"boxes":[{"pages":[["THIS DEVICE"]],"speaker":"Screen","text":"THIS DEVICE"}],"container":"saves_word_device","domain":"SAVES","file":"src/saves/saves_text.c","flags":[],"id":"saves_text:saves_word_device:0","kind":"screen","line":377,"speaker":"Screen","speakers":["Screen"],"text":"THIS DEVICE","text_hash":"67afe596e909"},
+  {"boxes":[{"pages":[["The run did not","load. It is kept."]],"speaker":"Screen","text":"The run did not load. It is kept."}],"container":"saves_unloaded_text","domain":"SAVES","file":"src/saves/saves_text.c","flags":[],"id":"saves_text:saves_unloaded_text:0","kind":"screen","line":380,"speaker":"Screen","speakers":["Screen"],"text":"The run did not load. It is kept.","text_hash":"9f388c108ba9"},
   {"boxes":[{"pages":[["Home,safe and sound!"]],"speaker":"MegaMan","text":"Home,safe and sound!"}],"container":"summary_words.said","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_words.said:SUMMARY_WON_HOW","kind":"speech","line":7,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Home,safe and sound!","text_hash":"029027efed20"},
   {"boxes":[{"pages":[["Lan,we did it!!"]],"speaker":"MegaMan","text":"Lan,we did it!!"}],"container":"summary_words.said","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_words.said:SUMMARY_WON","kind":"speech","line":8,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan,we did it!!","text_hash":"18fc33c76662"},
   {"boxes":[{"pages":[["Dad's backup worked!"]],"speaker":"MegaMan","text":"Dad's backup worked!"}],"container":"summary_words.said","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_words.said:SUMMARY_LOST_HOW","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Dad's backup worked!","text_hash":"0e1432a69415"},
