@@ -190,6 +190,12 @@
                                        * 0x03005A5D, whose body BN6's 0x03005EBB has (its veneer 0x080018D0) */
 #define BN4_BRACKET_CYCLES 0x08043814u /* the palette cycles' lists BN4_PALETTE_ANIM takes: the lit lines' flash, then the titles' (to 0x08043884) */
 #define BN4_BRACKET_SONG_SITE 0x08043A50u /* movs r0,#BN4_SONG_BRACKET before the music's start, in the screen's start */
+#define BN4_BRACKET_FREE_SPAWN 0x08043A3Au /* cmp r0,#BN4_TOURNAMENT_FREE in the screen's start (r0 BN4_BRACKET's +5): the Free
+                                       * Tournament's own spawns (0x080455C0, 0x080455D0) in place of the plates and BN4_BRACKET_LINES */
+#define BN4_BRACKET_FREE_RUN 0x08043A9Au /* cmp r1,#BN4_TOURNAMENT_FREE in state 4: the menu sprites' runner (0x08053FA8, 0x08053FE4)
+                                       * skipped */
+#define BN4_BRACKET_FREE_KEYS 0x08043AAEu /* cmp r0,#BN4_TOURNAMENT_FREE in state 4: the A, B or START that fades it out skipped: its
+                                       * mode 0x34 (0x080450AC) runs the screen under its own states (0x020015E0), then the runner */
 #define BN4_FREE_SPAWN_LISTS 0x08044844u /* the Free Tournament's menu sprites' spawn lists (types 0x3C and 0x3D), 4 bytes an entry, 0xFF ending */
 #define BN4_BRACKET_ART_END 0x086C792Cu /* the end of the bracket's art: BN4_BRACKET_TILES, BN4_BRACKET_PALETTE and its cycles' colours, the six
                                        * maps of BN4_BRACKET_MAPS (0x4B0 bytes each) one after another */
