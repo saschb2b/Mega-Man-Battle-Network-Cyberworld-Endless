@@ -3182,6 +3182,20 @@ WIKI_SHOTS = [
     n24_run(['launcher-refused'], '--scene launcher --size 1280x720', 'wait 30; drop /src/.build/screenshots/wrong.gba; wait 40; shot') + (2,),
     ('glitch-pick', ['--scene', 'emu', '--seed', '3', '--run-depth', '4', '--dev', 'glitch,quiet,side=4', '--talk', 'copy:800', '--input', WIKI_GLITCH],
      [(3200, 'glitch-pick')], {}),
+    # (what players asked for on Discord and got, 29 November 2026: the setup's Seed row with 2F000000 kept, as
+    # tests/scenarios/run_seeded.py types it; Options' Game page on Run, turned to Always; the sparring HeelNavi's
+    # screen, as home_spar.py reaches it; the archive's Mr.Prog counting twelve kinds; and the first gift's pack of
+    # two from thirty archived kinds, as home_archive.py's gift-pack)
+    n24_run(['setup-seed'], '--scene setup', 'wait 90; press UP; wait 10; press A; wait 6; press UP; wait 4; press UP; wait 4; '
+            'press RIGHT; wait 4; press DOWN; wait 4; press A; wait 40; shot'),
+    n24_run(['options-run'], '--scene title', 'wait 60; press SELECT; wait 150; press R; wait 40; press R; wait 40; '
+            'press DOWN; wait 10; press DOWN; wait 10; press RIGHT; wait 40; shot'),
+    n24_run(['spar-screen'], '--scene home --run-depth 7 --seed 3 --dev viruses=0x10000',
+            'wait 520; mash A 300; wait 120; place -4 -36 7; wait 10; ' + 'press A; wait 40; ' * 6 + 'wait 80; shot'),
+    n24_run(['archive-prog'], '--scene home --run-depth 7 --seed 3 --dev archive=12',
+            'wait 520; mash A 300; wait 270; place 30 -42 7; wait 10; ' + 'press A; wait 40; ' * 5 + 'press A; wait 50; ' * 5 + 'shot'),
+    n24_run(['archive-gift'], '--scene emu --seed 3 --dev quiet,archive=30',
+            'wait 300; ' + 'press A; wait 20; ' * 12 + 'wait 120; ' + 'press A; wait 30; ' * 5 + 'wait 60; press DOWN; wait 20; shot'),
 ]
 SCREENSHOTS += WIKI_SHOTS
 
