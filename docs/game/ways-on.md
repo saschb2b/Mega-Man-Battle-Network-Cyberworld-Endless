@@ -226,8 +226,15 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 - **The NAVIGATOR box**, beside it: MegaMan's read of the row under the
   cursor, a box of his words at a time (the lines `fork_words.c`,
   `home_words.c`, `service_words.c` and `glitch_words.c` held already),
-  and on its tag his HP, which the screen covers on the field and a
-  risk is weighed against. He senses and never names; the names are the
+  whole: three lines a page as BN6's information box holds them
+  ([BN6's screens](../engine/ui.md)), and a box longer than that turns to
+  a second page as BN6's chat box does, its lines shared evenly ("It
+  keeps / changing! Like", then "it can't / decide..."; `fork_read.c`). The
+  box once cut a read at its third line, an area's sense among them
+  ("Friendly data... Someone's" and no "homepage?"); `tests/test_core.c`
+  lays out every read the screen can show at the box's width. On its
+  tag is his HP, which the screen covers on the field and a risk is
+  weighed against. He senses and never names; the names are the
   PET's, on the rows. He says it straight: "Where this pad leads..."
   and "Out there..." opened his reads before, and the owner cut them
   at the first build ("that is so ai speak. no way that is how megaman

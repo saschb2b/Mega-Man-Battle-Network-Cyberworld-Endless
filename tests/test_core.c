@@ -57,6 +57,9 @@
 #include "launcher_roms.h"
 #include "launcher_text.h"
 #include "fork_words.h"
+#include "fork_panel.h"
+#include "fork_read.h"
+#include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
 #include "economy.h"
@@ -1847,6 +1850,101 @@ static void test_fork_read(void) {
 		if (portal) check_talk("a fork's read at a portal", portal);
 	}
 	check_talk("a fork's read of a dark layer", fork_words(0, true, FORK_PAD));
+	run = before;
+}
+
+/* a line's width as the game draws it: BN6's chat font's advance widths
+ * (BN6_CHAT_FONT_WIDTHS, read from Gregar for the characters the reads
+ * use: numbers only), 6 pixels for f, i, j, l and I, 7 for most lower
+ * case letters, 8 for the rest */
+static int widest_letters(const char *s) {
+	int w = 0;
+	for (; *s; ++s) w += strchr("fijlI", *s) ? 6 : strchr("bcdghknopqrstu", *s) ? 7 : 8;
+	return w;
+}
+
+/* the next word of `s` from `*p` (a speaker's mark and the boxes' bars passed over) into `out`: false at the end */
+static bool read_word(const char **p, char *out, size_t n) {
+	const char *s = *p;
+	for (;;) {
+		while (*s == ' ' || *s == '|' || *s == '\n') ++s;
+		if (s[0] == '@' && s[1] && s[2] == ' ') { s += 3; continue; }
+		break;
+	}
+	size_t k = strcspn(s, " |\n");
+	snprintf(out, n, "%.*s", (int)k, s);
+	*p = s + k;
+	return k > 0;
+}
+
+/* One read of the ROUTE screen's as its NAVIGATOR box shows it: every
+ * page three lines or fewer, no line past the page's edge, and every word
+ * of it on a page, in order (the box once cut a read at its third line) */
+static int route_read_paged;
+static void check_route_read(const char *what, const char *read) {
+	if (!read) return;
+	CHECK(strlen(read) < sizeof ((ForkWay *)0)->read, "%s: the read is longer than a way's: \"%s\"", what, read);
+	ForkReadPage page;
+	int pages = fork_read_page(read, 0, FORK_READ_W, widest_letters, &page);
+	CHECK(pages >= 1, "%s: no page: \"%s\"", what, read);
+	const char *p = read;
+	char want[64], got[64];
+	for (int k = 0; k < pages; ++k) {
+		fork_read_page(read, k, FORK_READ_W, widest_letters, &page);
+		CHECK(page.n >= 1 && page.n <= FORK_READ_LINES, "%s: page %d of %d holds %d lines: \"%s\"", what, k + 1, pages, page.n, read);
+		for (int i = 0; i < page.n; ++i) {
+			CHECK(widest_letters(page.line[i]) <= FORK_READ_W, "%s: \"%s\" passes the page's edge", what, page.line[i]);
+			for (const char *l = page.line[i]; read_word(&l, got, sizeof got);) {
+				bool more = read_word(&p, want, sizeof want);
+				CHECK(more && !strcmp(want, got), "%s: page %d shows \"%s\" for \"%s\": \"%s\"", what, k + 1, got, more ? want : "(the end)", read);
+			}
+		}
+	}
+	CHECK(!read_word(&p, want, sizeof want), "%s: \"%s\" and on never shown: \"%s\"", what, want, read);
+	route_read_paged += pages > 1;
+}
+
+/* Every read the ROUTE screen can show (docs/game/ways-on.md, The
+ * NAVIGATOR box): an act's fork's ways (the second layer for every mix of
+ * calls, a dark layer, the Glitch layer, the Undernet's), and Lan's HP's
+ * (every area's way on with every guardian, met or not, dark or a
+ * special route, with every portal's call; the sealed way, the route
+ * missed, every way back) */
+static void test_route_reads(void) {
+	Run before = run;
+	char what[96];
+	for (unsigned h = 0; h < 1u << 10; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
+	check_route_read("an act's fork, a dark layer", fork_words(0, true, FORK_PAD));
+	check_route_read("an act's fork, the Glitch layer", glitch_way_words());
+	for (int deeper = 0; deeper <= 1; ++deeper)
+		for (int server = 0; server <= 1; ++server) check_route_read("an act's fork, the Undernet", undernet_way_words(deeper, server));
+	static const unsigned portal[] = { HOLDS_TOURNEY, HOLDS_SERVER, HOLDS_PROGRAMS, HOLDS_TRADER };
+	/* (a box is laid out alone, so each guardian's with no call and each
+	 * mix of calls with one guardian's reach every box there is) */
+	for (int met = 0; met <= 1; ++met) {
+		if (met)
+			for (int navi = 1; navi <= GUARDIAN_BN4_LAST; ++navi) rival_result(navi, RIVAL_MEGAMAN_WON, NULL, 1);
+		for (int b = 0; b < BIOME_COUNT; ++b)
+			for (int navi = 0; navi <= GUARDIAN_BN4_LAST; ++navi)
+				for (unsigned m = 0; m < 1u << 4; ++m) {
+					if (m && navi != SUPER_CYBEAST && navi != 1) continue;
+					unsigned holds = 0;
+					for (int i = 0; i < 4; ++i) holds |= m & (1u << i) ? portal[i] : 0;
+					snprintf(what, sizeof what, "Lan's HP, area %d's way (guardian %d%s)", b, navi, met ? ", met" : "");
+					for (int dark = 0; dark <= 1; ++dark)
+						for (int route = 0; route <= 1; ++route) check_route_read(what, home_port_words(b, navi, dark, false, route, holds));
+				}
+	}
+	rivals_load();
+	check_route_read("Lan's HP, the sealed dark way", home_port_words(0, 0, true, true, false, 0));
+	check_route_read("Lan's HP, the route missed", home_missed_words());
+	for (int b = 0; b < BIOME_COUNT; ++b)
+		for (int taught = 0; taught <= 1; ++taught)
+			for (int clock = 0; clock <= 6; ++clock) {
+				snprintf(what, sizeof what, "Lan's HP, the way back to area %d (clock %d)", b, clock);
+				check_route_read(what, home_back_portal_words(b, taught, clock));
+			}
+	CHECK(route_read_paged > 0, "the ROUTE screen's reads: none turns a page, so the test reads none longer than the box");
 	run = before;
 }
 
@@ -8872,6 +8970,7 @@ int main(int argc, char **argv) {
 	test_battler();
 	test_layer_make();
 	test_fork_read();
+	test_route_reads();
 	test_glitch();
 	test_extras();
 	test_bracket_draw();
