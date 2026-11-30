@@ -138,14 +138,23 @@ static void trace_in(int x0, int y0, int x1, int y1, const Ink *k, int gap) {
 /* a way's ink: the cursor's gold and a pixel wider under the cursor, else its kind's */
 static Ink way_ink(int kind, bool on) {
 	if (on) return (Ink){ TRACE_ON, TRACE_ON_LO, 3 };
+	/* (a way taken: the others go dim) */
+	if (FK.go) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
 	if (kind == WAY_SPECIAL) return (Ink){ ROUTE_INK, ROUTE_INK_LO, 2 };
 	if (WAY_SHUT(kind)) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
 	return (Ink){ TRACE_OFF, TRACE_OFF_LO, 2 };
 }
 
-static void trace(int x0, int y0, int x1, int y1, bool on, bool dashed) {
-	Ink k = way_ink(WAY_LINE, on);
-	trace_in(x0, y0, x1, y1, &k, dashed ? 4 : 0);
+/* A way's line through its corners, `n` of them. The cursor's is kept:
+ * once it is taken a light runs it (pulse, below). */
+#define WAY_CORNERS 8
+static SDL_Point lit[WAY_CORNERS];
+static int nlit;
+static void way_line(const SDL_Point *pt, int n, const Ink *k, int gap, bool on) {
+	for (int i = 0; i + 1 < n; ++i) trace_in(pt[i].x, pt[i].y, pt[i + 1].x, pt[i + 1].y, k, gap);
+	if (!on) return;
+	nlit = n;
+	memcpy(lit, pt, (size_t)n * sizeof *pt);
 }
 
 /* a layer's plate, 13 x 11 round (x, y): a pill's light top and dark foot, its kind's shape in ink */
@@ -243,9 +252,9 @@ static void slot_back(SDL_Rect s, int n, int on, int cx, int foot) {
 		for (int i = 0; i < n; ++i) {
 			if ((i == on) != (pass == 1)) continue;
 			int px = across(cx, i, n, 14);
-			trace(cx, foot - 5, cx, bus, i == on, false);
-			trace(cx, bus, px, bus, i == on, false);
-			trace(px, bus, px, py + 6, i == on, false);
+			Ink k = way_ink(WAY_LINE, i == on);
+			SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, py + 6 } };
+			way_line(pt, 4, &k, 0, i == on);
 			plate(px, py, WAY_BACK, i == on, 0);
 		}
 }
@@ -264,14 +273,10 @@ static void slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
 	for (int pass = 0; pass < 2; ++pass)
 		for (int i = 0; i < 2; ++i) {
 			if ((i == on) != (pass == 1)) continue;
-			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, 2, 15) + j, gap = j ? 4 : 0;
+			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, 2, 15) + j;
 			Ink k = way_ink(WAY_LINE, i == on);
-			trace_in(cx, foot - 5, cx, bus, &k, 0);
-			trace_in(cx, bus, px, bus, &k, gap);
-			trace_in(px, bus, px, py + 6, &k, gap);
-			trace_in(px, py - 6, px, top, &k, gap);
-			trace_in(px, top, cx, top, &k, gap);
-			trace_in(cx, top, cx, gy + 9, &k, 0);
+			SDL_Point pt[6] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, top }, { cx, top }, { cx, gy + 9 } };
+			way_line(pt, 6, &k, j ? 4 : 0, i == on);
 		}
 	for (int i = 0; i < 2; ++i) {
 		const ForkWay *w = &FK.o.w[at[i]];
@@ -304,14 +309,67 @@ static void slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot
 			if ((i == on) != (pass == 1)) continue;
 			int kind = FK.o.w[at[i]].kind, gx = across(cx, i, open, 14);
 			Ink k = way_ink(kind, i == on);
-			if (i < open || i == on) trace_in(cx, foot - 5, cx, bus, &k, 0);
-			if (i >= open) { off_map(cx, bus + 6, edge, kind, i == on); continue; }
-			trace_in(cx, bus, gx, bus, &k, 0);
-			trace_in(gx, bus, gx, gy + 9, &k, 0);
+			SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { gx, bus }, { gx, gy + 9 } };
+			if (i >= open) {
+				/* (the stem under a shut way's cursor, and where it leaves the map) */
+				if (i == on) way_line(pt, 2, &k, 0, false);
+				off_map(cx, bus + 6, edge, kind, i == on);
+				continue;
+			}
+			way_line(pt, 4, &k, 0, i == on);
 			/* (found in the dark: it comes in where a shut way leaves, from off the map) */
 			if (kind == WAY_SPECIAL) trace_in(cx + 3, bus + 6, edge - 2, bus + 6, &k, 4);
 		}
 	for (int i = 0; i < open; ++i) guardian_slot(across(cx, i, open, 14), gy, &FK.o.w[at[i]], i == on);
+}
+
+/* ---- the way taken (docs/game/ways-on.md, The way taken) ----
+ *
+ * On A the choice is shown before the screen closes: a light runs the
+ * way's line from where MegaMan stands to where it leads, white with a
+ * short tail, and a square opens round its end as it arrives. Each kind
+ * its own manner: a dark layer's in Nebula's purple, the Glitch layer's
+ * stuttering back a step, a way back's out to its plate and home again. */
+
+/* the point `d` pixels along the lit line, its end past it */
+static SDL_Point along(int d) {
+	for (int i = 0; i + 1 < nlit; ++i) {
+		int dx = lit[i + 1].x - lit[i].x, dy = lit[i + 1].y - lit[i].y, len = abs(dx) + abs(dy);
+		if (d <= len && len) return (SDL_Point){ lit[i].x + dx * d / len, lit[i].y + dy * d / len };
+		d -= len;
+	}
+	return lit[nlit ? nlit - 1 : 0];
+}
+
+/* arrived: a square opens round (x, y), twice */
+static void arrived(int x, int y, int age, SDL_Color c) {
+	int r = 5 + 2 * (age % 6);
+	fill_rect(x - r, y - r, 2 * r + 1, 1, c);
+	fill_rect(x - r, y + r, 2 * r + 1, 1, c);
+	fill_rect(x - r, y - r, 1, 2 * r + 1, c);
+	fill_rect(x + r, y - r, 1, 2 * r + 1, c);
+}
+
+static void pulse(int kind) {
+	int total = 0, frames = fork_panel_go_frames() - 12, g = FK.go - 6;
+	if (!FK.go || nlit < 2 || g < 0) return;
+	for (int i = 0; i + 1 < nlit; ++i) total += abs(lit[i + 1].x - lit[i].x) + abs(lit[i + 1].y - lit[i].y);
+	/* (a way back's: there and home, the line twice) */
+	int reach = kind == WAY_BACK ? 2 * total : total, d = g * reach / frames;
+	/* (the Glitch layer's: it falls back a step now and then, under three times a second) */
+	if (kind == WAY_GLITCH && g / 8 % 2) d -= 7;
+	SDL_Color head = kind == WAY_DARK ? rgba(222, 173, 255, 255) : WHITE;
+	if (d >= reach) {
+		SDL_Point end = along(kind == WAY_BACK ? 0 : total);
+		arrived(end.x, kind == WAY_BACK ? end.y + 5 : end.y - 9, g - frames, head);
+		return;
+	}
+	for (int tail = 3; tail >= 0; --tail) {
+		int at = d - tail * 3, r = tail ? 1 : 2;
+		if (at < 0) continue;
+		SDL_Point q = along(at > total ? 2 * total - at : at);
+		fill_rect(q.x - r, q.y - r, 2 * r + 1, 2 * r + 1, tail ? rgba(255, 239, 140, 255) : head);
+	}
 }
 
 static void slot(int x, int y) {
@@ -319,11 +377,13 @@ static void slot(int x, int y) {
 	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), cx = s.x + s.w / 2, on = -1, foot = s.y + s.h - 8;
 	for (int i = 0; i < n; ++i) if (at[i] == FK.cursor) on = i;
 	slot_note(s, FK.o.note[FK.page]);
+	nlit = 0;
 	if (!n) return;
 	if (FK.o.w[at[0]].kind == WAY_BACK) slot_back(s, n, on, cx, foot);
 	else if (n == 2 && FK.o.w[at[1]].alt) slot_fork(s, at, on, cx, foot);
 	else slot_ways(s, at, n, on, cx, foot);
 	here(cx, foot);
+	if (on >= 0) pulse(FK.o.w[at[on]].kind);
 }
 
 /* ---- the ways ---- */
@@ -386,6 +446,10 @@ static void row(SDL_Rect f, int r, int way, int h, bool two) {
 	if (side && w->side_guardian)
 		small_diamond(right - side_w + 2, y + 6, w->side_ink == INK_NEW ? LOOK_TEXT : w->side_ink == INK_COST ? LOOK_GOLD : FACT, w->known);
 	if (tall && w->fact[0]) words(x, y + LOOK_LINE, w->fact, w->fact_ink, sealed ? SEALED_INK : FACT, TEXT_LEFT);
+	/* (a way taken: its row blinks as a list's choice does, the others go dim) */
+	if (!FK.go) return;
+	if (way != FK.cursor) fill_rect(f.x + 2, f.y + r * h + 1, f.w - 4, h - 1, rgba(8, 49, 82, 170));
+	else if (FK.go < 14 && FK.go / 3 % 2 == 0) fill_rect(f.x + 2, f.y + r * h + 1, f.w - 4, h - 1, rgba(255, 255, 255, 70));
 }
 
 /* ---- MegaMan's read ---- */
@@ -426,9 +490,8 @@ static void navigator(int x, int y, int w) {
 	look_tag(x + w - tw - 3, y + 1, tw, 7, tag, LOOK_BAND);
 }
 
-void director_draw_fork(void) {
-	if (!FK.up) return;
-	int x0 = P.core_x, y0 = P.core_y, at[FORK_MOST], other[FORK_MOST], n = fork_panel_rows(FK.page, at);
+static void screen(int x0, int y0) {
+	int at[FORK_MOST], other[FORK_MOST], n = fork_panel_rows(FK.page, at);
 	look_screen(x0, y0, CORE_W, CORE_H, fork_text_title(FK.page));
 	/* (the band's right end: where the panel has a second page, the keys
 	 * that turn to it and its name, as E-Mail names START:SORT; else nothing) */
@@ -446,5 +509,25 @@ void director_draw_fork(void) {
 	for (int r = 0; r < n; ++r) row(f, r, at[r], h, two);
 	slot(x0 + SLOT_X, y0 + NAV_Y);
 	navigator(x0 + NAV_X, y0 + NAV_Y, CORE_W - NAV_X - LOOK_RAIL - 1);
-	look_fade_in(x0, y0, CORE_W, CORE_H, FK.t);
+}
+
+/* The screen; and closed, its halves parting from the middle over the
+ * game, where MegaMan stands on the pad and BN6's warp has begun: the
+ * choice opens onto the way it took (a screen gone in one frame was the
+ * "plop" the owner named). */
+void director_draw_fork(void) {
+	int x0 = P.core_x, y0 = P.core_y;
+	if (FK.up) {
+		screen(x0, y0);
+		look_fade_in(x0, y0, CORE_W, CORE_H, FK.t);
+		return;
+	}
+	if (FK.closing <= 0) return;
+	int t = FORK_CLOSE - FK.closing + 1, off = CORE_H / 2 * t * t / (FORK_CLOSE * FORK_CLOSE);
+	for (int half = 0; half < 2; ++half) {
+		SDL_Rect clip = { x0, y0 + (half ? CORE_H / 2 + off : 0), CORE_W, CORE_H / 2 - off };
+		gfx_clip(&clip);
+		screen(x0, y0 + (half ? off : -off));
+	}
+	gfx_clip(NULL);
 }

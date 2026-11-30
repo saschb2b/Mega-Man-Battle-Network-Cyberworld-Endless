@@ -332,6 +332,60 @@ passed (`home_route_passed`); `Run` and `RUN_MAGIC` are unchanged, the
 byte's other bit the dark layer's choice as before. `--dev missed`
 sets it for a look; the state says `route missed`.
 
+## The way taken
+
+The owner, 30 November 2026: "we also need a juicy transition. we
+currently just 'plop' into the new layer". On A the screen was gone in
+one frame, without a sound; BN6's warp played; the layer stood there.
+Nothing tied the row taken to the place arrived at. A transition's job
+is to carry a change of place and the feeling of the choice
+(the skill's transitions page: emotion first, and its length a budget
+spent by how often it is seen). This one is seen about ten times a run,
+so it is a second and can be cut short; the plain way is the shortest.
+Four beats:
+
+1. **Sound.** The screen was silent. It plays BN6's own sounds now, as
+   Options does: the cursor, a page turned, a way taken, B, and BN6's
+   refusal on a row no A takes.
+2. **The way taken, shown.** On A the row blinks as a list's choice
+   does and the other rows and lines go dim. A light runs the route's
+   picture from where MegaMan stands along the way's line to where it
+   leads, white with a short tail, and a square opens round its end as
+   it arrives. Each kind its own manner: a dark layer's in Nebula's
+   purple, the Glitch layer's falling back a step (under three times a
+   second: no flash), a way back's out to its plate and home again. The
+   game is still held. 34 frames for a plain way, 44 for a risked one
+   or a trip back; a second A cuts it short, and B leaves it no more.
+3. **The screen opens onto the warp.** Its halves part from the middle
+   over the game in 14 frames, BN6's warp already begun under them: the
+   first thing seen through the gap is MegaMan on the pad, going. The
+   warp is BN6's own, untouched. B closes the screen the same way.
+4. **The card answers the row.** The Undernet's layer and the Glitch
+   layer open on the act's card with the row's own words under the
+   area's name, in a list's light green: "Tough viruses,richer data",
+   "It keeps changing". Their cards said "Through a dark warp" and
+   "Through a glitching warp", warps that left the floor with issue
+   #922; they say the act now, as the layer stands in the act's second
+   layer's place. A dark layer has no card: Lan's briefing is its
+   arrival, and stays.
+
+By the lens: the dialectic is the screen's, and the beat is its
+commitment made felt, the moment between weighing and paying. The
+pattern is feedback that closes a loop: act (A), feedback (the light on
+the way), the reward's promise repeated where it is paid (the card).
+Against the smells: over-juice (one light, one sound, no shake, no
+flash); a tax on a choice seen often (a second, cut by a second A; fast
+forward untouched); a telegraph that lies (the light runs the line the
+picture drew, to the place the row named).
+
+As built: `FK.go` and `FK.closing` (`fork_panel_state.h`), `going` and
+`keys_sound` in `fork_panel.c`, the scene ticking the close
+(`director_fork_tick`); `way_line` keeps the cursor's line, `pulse` runs
+it, and `director_draw_fork` draws the closed screen's halves through
+`gfx_clip` (`fork_panel_draw.c`); `card_motto` and `area_card`
+(`story_words.c`). The state says `waygoing yes` while a way taken is
+shown.
+
 ## What goes, what stays
 
 - **The dark warp and the Glitch warp leave the layer's floor.** The
@@ -523,6 +577,8 @@ leaves the layer ([the shared dive](../online/shared-dive.md)).
    (The review).
 9. **More of the tease, less of the metro map** (30 November 2026): of
    four proposed, "Build all four" (The teases).
+10. **A transition from the choice to the arrival** (30 November 2026):
+    of four beats proposed, "Build all four" (The way taken).
 
 Mine, made by eye within the rules: the layout, the shapes, the rows'
 words, the cursor's start on a plain way.

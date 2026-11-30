@@ -9,9 +9,9 @@
 #include "bracket.h"
 #include "cinema.h"
 #include "data.h"
-#include "director_folder.h"
 #include "director_layer.h"
 #include "director_state.h"
+#include "fork_panel_text.h"
 #include "gfx.h"
 #include "guardians.h"
 #include "liberation.h"
@@ -22,7 +22,6 @@
 #include "powers.h"
 #include "rivals.h"
 #include "save.h"
-#include "visitors.h"
 #include "weekly.h"
 
 /* The net's version: the Nest rebuilds it, one stronger, each time its
@@ -185,6 +184,14 @@ static const char *nets_card(int biome) {
  * Nebula's purple (docs/game/liberation/), and an act a special route led to
  * says that, in a liberated panel's green */
 static const char *card_motto(int biome, SDL_Color *accent) {
+	/* (a risked layer taken at the act's fork: the card answers its row on
+	 * the ROUTE screen, the same words in a list's light green, so what
+	 * the row promised is the first thing the layer says:
+	 * docs/game/ways-on.md, The way taken) */
+	if (run.side_kind == LAYER_UNDERNET || run.side_kind == LAYER_GLITCH) {
+		*accent = rgba(173, 255, 189, 255);
+		return run.side_kind == LAYER_GLITCH ? fork_text_glitch() : fork_text_undernet();
+	}
 	if (by_route()) {
 		*accent = rgba(136, 224, 152, 255);
 		return "By the route found in the dark";
@@ -205,9 +212,10 @@ const char *bracket_round_label(int round) {
 void area_card(void) {
 	char act[48];
 	int biome = run.biome, act_no = ((run.depth - 1) % CYCLE_LAYERS) / 3 + 1;
-	if (run.side_kind == LAYER_UNDERNET) snprintf(act, sizeof act, "Through a dark warp");
-	else if (run.side_kind == LAYER_SECRET) snprintf(act, sizeof act, "Beyond the sealed gate");
-	else if (run.side_kind == LAYER_GLITCH) snprintf(act, sizeof act, "Through a glitching warp");
+	/* (the Undernet's layer and the Glitch layer stand in the act's second
+	 * layer's place since issue #922, no warp of their own on a floor:
+	 * their card is the act's, as "Through a dark warp" was no longer) */
+	if (run.side_kind == LAYER_SECRET) snprintf(act, sizeof act, "Beyond the sealed gate");
 	else if (run.side_kind == LAYER_BACK) snprintf(act, sizeof act, "A trip back");
 	else if (biome == BIOME_NEST && run_short_nest(run.depth) && run.depth > SHORT_LAYERS) snprintf(act, sizeof act, "Below the Nest");
 	else if (biome == BIOME_NEST && net_version() > 1) snprintf(act, sizeof act, "The bottom of Net V%d", net_version());
