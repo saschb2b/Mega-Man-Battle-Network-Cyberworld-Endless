@@ -266,9 +266,18 @@ while the screen is up, `looks at armour grid page Classic cell 13` (and
 picks a colour, tries a locked one and copies a look over another
 ([Scenarios](../devtools/scenarios.md)).
 
-Not yet: a palette's exact way to earn it named (the routes' work), and a
-mark on what is new since the last visit (the profile does not yet keep
-what was seen).
+A locked palette's INFORMATION names where it comes from (the routes'
+own words). Not yet: a mark on what is new since the last visit, as the
+profile does not keep what was seen (issue #998).
+
+## Next
+
+The epic's first version (issue #854) is whole: the four steps above and
+the routes below, shipped in v0.24.0. Its two later steps, each its own,
+are kept in issue #997: the Navi card (name, look, form, a signature chip,
+the title's marks and the record, shown on Look in the Square and before a
+NetBattle) and signature poses (the log-in and win poses, from emotes
+milestones open). A body other than MegaMan's stays in issue #694.
 
 ## Earning
 

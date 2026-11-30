@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T12:00:00Z
+* **Update**: game/looks.md (the epic's first version whole; the new-palette mark left to issue #998, the Navi card and signature poses to issue #997).
