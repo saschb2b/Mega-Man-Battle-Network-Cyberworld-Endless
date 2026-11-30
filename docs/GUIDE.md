@@ -1983,7 +1983,7 @@ tag such as `v1.0.0` publishes a release with all three archives.
 
 `build.py shot` runs the game headlessly for scripted screenshots and soak
 tests, `build.py atlas` draws every area's layers and `build.py tour` has the
-game show every room of them. In the game, Select+R opens a dev menu (no
+game show every room of them. In a development build, Select+R opens a dev menu (no
 random battles, can't die, one-hit enemies, speed, skip to the next layer or
 guardian). See [Dev tools](devtools/overview.md) for the tools,
 [AGENTS.md](../AGENTS.md) for the development workflow,

@@ -1,7 +1,9 @@
 /* The dev menu: switches for long test runs (MegaMan cannot die, enemies
  * fall to one hit, no random battles, the game fast-forwarded) and jumps
  * (the next layer, the next guardian, a chosen area), drawn over the game,
- * which holds still while it is open. */
+ * which holds still while it is open. A development build's alone: what is
+ * published is built with CW_DEV_MENU 0, and SELECT+R opens nothing there
+ * (docs/devtools/dev-menu.md, Development builds alone). */
 #include "devtools.h"
 
 #include <stdio.h>
@@ -27,6 +29,7 @@
 #include "souls.h"
 #include "soulunite.h"
 #include "text.h"
+#include "version.h"   /* CW_DEV_MENU, from the build (Makefile) */
 
 DevFlags dev = { .speed = 1, .duels = -1, .arena_lag = -1, .arena_roll = -1, .arena_window = -1, .party_hp_per = -1, .party_steps = -1 };
 char devtools_shot[512];
@@ -307,8 +310,8 @@ uint32_t devtools_keys(uint32_t keys) {
 	/* (Trade Central's screens opened for a capture: the game held under them) */
 	if (trade_preview_on()) return trade_preview_keys(keys);
 	if (!M.open) {
-		/* hold SELECT, press R */
-		if (btn_held(BTN_SELECT) && btn_pressed(BTN_R)) { M.open = true; return 0; }
+		/* hold SELECT, press R (a development build's alone) */
+		if (CW_DEV_MENU && btn_held(BTN_SELECT) && btn_pressed(BTN_R)) { M.open = true; return 0; }
 		return keys;
 	}
 	if (btn_pressed(BTN_B) || (btn_held(BTN_SELECT) && btn_pressed(BTN_R))) M.open = false;

@@ -9,6 +9,8 @@ plugins {
 
 def cwVersion = project.findProperty('cwVersion') ?: 'dev'
 def cwVersionCode = (project.findProperty('cwVersionCode') ?: '1') as int
+// (the dev menu, a development build's alone: build.py's DEV_MENU, docs/devtools/dev-menu.md)
+def cwDevMenu = project.findProperty('cwDevMenu') == '1' ? '1' : '0'
 def sdl2 = System.getenv('SDL2_SRC') ?: '/opt/sdl2-src'
 def keystore = System.getenv('ANDROID_KEYSTORE')
 
@@ -26,7 +28,7 @@ android {
         versionName cwVersion
         externalNativeBuild {
             cmake {
-                arguments "-DCW_VERSION=${cwVersion}", "-DSDL2_SRC=${sdl2}", "-DCW_WERROR=${System.getenv('CI') ? 'ON' : 'OFF'}"
+                arguments "-DCW_VERSION=${cwVersion}", "-DCW_DEV_MENU=${cwDevMenu}", "-DSDL2_SRC=${sdl2}", "-DCW_WERROR=${System.getenv('CI') ? 'ON' : 'OFF'}"
                 abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
             }
         }
