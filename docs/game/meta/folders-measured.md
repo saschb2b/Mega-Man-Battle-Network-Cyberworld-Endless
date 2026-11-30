@@ -3,7 +3,7 @@ type: Analysis
 title: "Starting folders measured"
 description: "Issue 865's measurements: the starting folders' hands drawn and the autopilot's runs, the players' runs per folder from the statistics, BN6's other presets and BN5's and BN4's starts read from their ROMs, the archetypes sketched, and each folder built since measured again (Steady, Navi, Z-Canon rebuilt, Ember, Tide, Breaker)."
 tags: [game, meta, folders, measurement]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T22:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T20:00:00Z }
 sources:
   - id: roms
     resource: "BN6 Gregar's, BN5 Team Colonel's and BN4 Red Sun's ROMs, read by tools/folder_hands.py"

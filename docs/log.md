@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-30
+* **Update**: game/meta/decisions.md (Breaker built, Kindred not; the players' numbers settle Standard and Busting), game/meta/folders-measured.md (the players' runs per folder, Breaker measured), game/meta/design.md (Breaker's row), game/meta/index.md (folders-measured's line), research/sources.md (Breaker's panel rules played in BN6), GUIDE.md (Breaker's row).
 * **Update**: game/looks.md (the epic's first version whole; the new-palette mark left to issue #998, the Navi card and signature poses to issue #997).
 * **Update**: world/home/lans-hp.md (The row: the courier, the Battle Lab's station, the sparring HeelNavi and the archive's Mr.Prog along the back left wall, the gate alone at the front right; the owner's call), game/battle-lab.md (the station second in the row), world/level-design/virus-battler.md (the HeelNavi third in it), game/meta/archive.md (its Mr.Prog at the row's end).
 * **Update**: devtools/dev-menu.md (the menu a development build's alone: Development builds alone, the Makefile's DEV_MENU and version.h's CW_DEV_MENU, build.py's rule, the --dev switches kept in every build), GUIDE.md (Select+R in a development build), code/dev.md (devtools_built.c).
