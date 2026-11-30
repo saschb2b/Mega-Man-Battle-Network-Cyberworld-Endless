@@ -46,7 +46,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T03:00:00Z }
   ms over round trips of 60 and 200 gave delay 10, now 6. Where a game
   asked 0 (its window covering more than its trip, by how much not said),
   a round trip is unknown, or the battle has four seats, the longer
-  latency decides as before. So the pair's delay is the larger of the two games' needs:
+  latency decides as before. Since protocol v31 a game says its round
+  trip and its window apart and each player plays his own delay, down to
+  0 ([Each player's own delay](../own-delay.md)); the battle's delay is
+  the larger. Before it, the pair's delay was the larger of the two games' needs:
   a fast desktop near the server asks for 2, a slower system or a long
   link for more, and a frame's keys come late by at most the window of
   the game that asked for the most.

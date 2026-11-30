@@ -41,6 +41,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T03:00:00Z }
   and a party's battle go on through one; a server restarted mid-battle
   holds nothing. Seen with a socket the game closed
   itself, not yet on a device's real network.
+- Each player's own delay ([Each player's own
+  delay](own-delay.md)): down to 0 seen on one machine, through a local
+  server and the local link; not between two devices or through the
+  deployed server, and not yet asked of players.
 - The battle's sound: the scene plays the player's core only where the
   game's own core has made its sound ring (`arena_pair_sound`).
 - The NaviCust's programs are written as the board; BN6 makes HP from
