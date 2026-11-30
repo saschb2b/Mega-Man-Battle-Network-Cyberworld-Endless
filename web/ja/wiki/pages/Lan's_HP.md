@@ -4,7 +4,7 @@ summary: 熱斗のHPは、エグゼ6のホームページのマップをその�
 categories: Home
 sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/GUIDE.md
 image: shots/home-hp.png
-caption: リンクのあいだのロックマン。手前は町のプログラムくん
+caption: 左奥のかべぞいの列の前に立つロックマン。左はしが町のプログラムくん、右はしがチップアーカイブのプログラムくん
 infobox:
   種類: ワープの拠点
   マップ: エグゼ6の熱斗のHP、そのまま

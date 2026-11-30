@@ -4,7 +4,7 @@ summary: Lan's HP is BN6's own homepage map used as the run's warp zone: every j
 categories: Home
 sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/GUIDE.md
 image: shots/home-hp.png
-caption: MegaMan among the link squares, the town's Mr.Prog in front
+caption: MegaMan before the row along the back left wall, from the town's Mr.Prog to the chip archive's
 infobox:
   Kind: Warp zone
   Map: BN6's Lan's HP, whole

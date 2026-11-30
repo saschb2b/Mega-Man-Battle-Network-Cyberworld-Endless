@@ -1544,7 +1544,8 @@ SCREENSHOTS = [
      [(830, 'town-central')], {}),
     ('town-morning', ['--scene', 'town', '--seed', '2', '--input', TOWN_PLAZA], [(870, 'town-morning')], {}),
     ('town-night', ['--scene', 'town', '--seed', '2', '--run-depth', '10', '--input', TOWN_PLAZA], [(870, 'town-night')], {}),
-    ('home-hp', HP_7 + ['--input', HP_PAGED + '0:place 0 -20 1,30:'], [(1229, 'home-hp')], {}),
+    # (the room's people in their row, docs/world/home/lans-hp.md, The row: the lab's Navi and the sparring HeelNavi there too)
+    ('home-hp', HP_7 + ['--dev', 'lab,viruses=2', '--input', HP_PAGED + '0:place -44 -22 7,30:'], [(1229, 'home-hp')], {}),
     ('home-courier', HP_7 + ['--dev', 'job=2,jobstate=2', '--input', HP_PAGED + '0:place -98 -36 7,10:,6:A,124:'],
      [(1330, 'home-courier')], {}),
     # (the ROUTE screen, docs/game/ways-on.md: Lan's HP's pink pad, its ways on

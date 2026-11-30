@@ -807,7 +807,7 @@ along it is, and the ways on.
 
 <p align="center">
 <img src="screenshots/home-pc.png" width="240" alt="Lan at his PC in his room: Jack in! MegaMan, Execute!!">
-<img src="screenshots/home-hp.png" width="240" alt="MegaMan in Lan's HP beside a lit link: Hmm... Humming machines over there.">
+<img src="screenshots/home-hp.png" width="240" alt="MegaMan in Lan's HP before the row along its back left wall: the town's Mr.Prog, the Battle Lab's Navi, the sparring HeelNavi and the chip archive's Mr.Prog">
 <img src="screenshots/town-central.png" width="240" alt="Lan out of his front door in Central Town, his house's blue roof behind him">
 </p>
 
