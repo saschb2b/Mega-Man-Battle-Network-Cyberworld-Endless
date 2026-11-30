@@ -270,13 +270,26 @@ def ensure_image(image=IMAGE):
             sys.exit('docker build failed')
 
 
+# The dev menu (SELECT+R) is in a developer's own builds alone: never in what
+# GitHub's runners build (the release, the browser build on Pages, CI's
+# artifacts), nor in what build.py release, package or flatpak lay out to
+# publish; CYBERWORLD_DEV_MENU=0 or 1 says it outright (docs/devtools/dev-menu.md).
+PUBLISHED_ACTIONS = ('release', 'package', 'flatpak')
+ACTION = ''
+
+def dev_menu():
+    said = os.environ.get('CYBERWORLD_DEV_MENU')
+    on = said == '1' if said in ('0', '1') else not os.environ.get('GITHUB_ACTIONS') and ACTION not in PUBLISHED_ACTIONS
+    return f'DEV_MENU={int(on)}'
+
+
 def build(target):
     image = {'linux': LINUX_IMAGE, 'web': WEB_IMAGE, 'windows': WINDOWS_IMAGE, '3ds': N3DS_IMAGE, 'switch': SWITCH_IMAGE, 'vita': VITA_IMAGE, 'psp': PSP_IMAGE, 'ps4': PS4_IMAGE, 'ps5': PS5_IMAGE,
              'aarch64': PORTMASTER_IMAGE}.get(target, IMAGE)
     ensure_image(image)
     werror = ['WERROR=1'] if os.environ.get('CI') else []
     extra = [f'FILE_VERSION={file_version()}'] if target == 'windows' else []
-    if docker('make', f'TARGET={target}', f'VERSION={version()}', f'-j{os.cpu_count() or 4}', *werror, *extra, image=image) != 0:
+    if docker('make', f'TARGET={target}', f'VERSION={version()}', dev_menu(), f'-j{os.cpu_count() or 4}', *werror, *extra, image=image) != 0:
         sys.exit(f'{target} build failed')
     if target == 'windows':
         # (SDL2 is linked in: its license travels with the .exe)
@@ -351,7 +364,7 @@ def android_release():
         if os.environ.get(name):
             env.append((name, os.environ[name]))
     if docker('gradle', '-p', 'android', '--no-daemon', '--console=plain', 'assembleRelease',
-              f'-PcwVersion={version()}', f'-PcwVersionCode={code}', image=ANDROID_IMAGE, env=env) != 0:
+              f'-PcwVersion={version()}', f'-PcwVersionCode={code}', f'-PcwDevMenu={dev_menu()[-1]}', image=ANDROID_IMAGE, env=env) != 0:
         sys.exit('the Android build failed')
     shutil.copy2(os.path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
                  os.path.join(RELEASE, APK_NAME))
@@ -379,7 +392,7 @@ def macos_release():
         subprocess.check_call(['sh', os.path.join(ROOT, 'macos', 'deps.sh'), deps])
     werror = ['WERROR=1'] if os.environ.get('CI') else []
     if subprocess.call(['make', 'TARGET=macos', f'MACOS_DEPS={deps}', f'VERSION={version()}',
-                        f'-j{os.cpu_count() or 4}', *werror], cwd=ROOT) != 0:
+                        dev_menu(), f'-j{os.cpu_count() or 4}', *werror], cwd=ROOT) != 0:
         sys.exit('macos build failed')
     app = os.path.join(ROOT, 'build', 'macos', 'Cyberworld Endless.app')
     shutil.rmtree(app, ignore_errors=True)
@@ -434,7 +447,7 @@ def ios_release(simulator=False):
         subprocess.check_call(['sh', os.path.join(ROOT, 'ios', 'deps.sh'), deps, sdk])
     werror = ['WERROR=1'] if os.environ.get('CI') else []
     if subprocess.call(['make', 'TARGET=ios', f'IOS_SDK={sdk}', f'IOS_DEPS={deps}', f'VERSION={version()}',
-                        f'-j{os.cpu_count() or 4}', *werror], cwd=ROOT) != 0:
+                        dev_menu(), f'-j{os.cpu_count() or 4}', *werror], cwd=ROOT) != 0:
         sys.exit('ios build failed')
     out = os.path.join(ROOT, 'build', f'ios-{sdk}')
     payload = os.path.join(out, 'Payload')
@@ -4118,6 +4131,8 @@ def main():
     ap.add_argument('action', nargs='?', default='all', choices=['all', 'host', 'device', 'linux', 'windows', 'android', 'macos', 'ios', 'flatpak', '3ds', 'switch', 'vita', 'psp', 'ps4', 'ps5', 'run', 'web', 'serve', 'release', 'package', 'shot', 'asan', 'test', 'lint', 'clean', 'atlas', 'tiles', 'sizes', 'tour', 'pacing', 'economy', 'npc-anims', 'xdiff', 'xrecords', 'scenarios', 'screenshots', 'clips', 'town', 'world', 'symbols', 'server', 'server-run', 'server-test', 'online-pair'])
     ap.add_argument('rest', nargs=argparse.REMAINDER)
     a = ap.parse_args()
+    global ACTION
+    ACTION = a.action
     if a.action == 'server-test':
         sys.exit(subprocess.call([sys.executable, '-m', 'unittest', 'discover', '-s', 'server/tests', *a.rest], cwd=ROOT))
     if a.action in ('server', 'server-run'):

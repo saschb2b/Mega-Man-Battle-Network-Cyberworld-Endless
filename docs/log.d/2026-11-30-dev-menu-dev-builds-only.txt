@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T00:42:58Z
+* **Update**: devtools/dev-menu.md (the menu a development build's alone: Development builds alone, the Makefile's DEV_MENU and version.h's CW_DEV_MENU, build.py's rule, the --dev switches kept in every build), GUIDE.md (Select+R in a development build), code/dev.md (devtools_built.c).

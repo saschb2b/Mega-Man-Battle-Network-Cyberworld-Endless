@@ -1,7 +1,9 @@
 /* The dev menu: switches for long test runs (MegaMan cannot die, enemies
  * fall to one hit, no random battles, the game fast-forwarded) and jumps
  * (the next layer, the next guardian, a chosen area), drawn over the game,
- * which holds still while it is open. */
+ * which holds still while it is open. A development build's alone: what is
+ * published is built without it, and SELECT+R opens nothing there
+ * (devtools_built.c; docs/devtools/dev-menu.md, Development builds alone). */
 #include "devtools.h"
 
 #include <stdio.h>
@@ -309,8 +311,8 @@ uint32_t devtools_keys(uint32_t keys) {
 	/* (Trade Central's screens opened for a capture: the game held under them) */
 	if (trade_preview_on()) return trade_preview_keys(keys);
 	if (!M.open) {
-		/* hold SELECT, press R */
-		if (btn_held(BTN_SELECT) && btn_pressed(BTN_R)) { M.open = true; return 0; }
+		/* hold SELECT, press R (a development build's alone) */
+		if (devtools_built() && btn_held(BTN_SELECT) && btn_pressed(BTN_R)) { M.open = true; return 0; }
 		return keys;
 	}
 	if (btn_pressed(BTN_B) || (btn_held(BTN_SELECT) && btn_pressed(BTN_R))) M.open = false;

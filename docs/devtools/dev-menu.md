@@ -8,8 +8,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 
 # Dev menu: shorter test runs
 
-Hold **Select** and press **R**, in battle or on the net. The game holds still
-while the menu is open; **B** or Select+R closes it.
+Hold **Select** and press **R**, in battle or on the net, in a development
+build (below). The game holds still while the menu is open; **B** or Select+R
+closes it.
 
 | Item | Effect |
 | --- | --- |
@@ -23,6 +24,23 @@ while the menu is open; **B** or Select+R closes it.
 | Next layer | the next layer down, at once |
 | Next guardian | the layers down to the next guardian, arriving before its room |
 | Area | the area of the next layers (Next layer to go there); "the run's" to return to the run's own |
+
+## Development builds alone
+
+The menu is in a developer's own builds and in nothing that is published:
+the release's files, the browser build on GitHub Pages, itch.io's, the
+PortMaster port and the updates the game installs itself are built without
+it, and Select+R opens nothing there. The build says which in `version.h`'s
+`CW_DEV_MENU` (read in `src/dev/devtools_built.c`), from the Makefile's `DEV_MENU` (0 unless given: a `make` by
+hand, Flatpak's manifest), which `build.py` passes as 1 to the builds made
+on a developer's machine (`host`, `linux`, `shot`, `scenarios`, the
+consoles' and phones' targets for a device test) and as 0 on GitHub's
+runners (`GITHUB_ACTIONS`: CI, its artifacts and the release workflow) and
+to `build.py release`, `package` and `flatpak`, wherever they run;
+`CYBERWORLD_DEV_MENU=0` or `1` says it outright. Android's build takes it
+as Gradle's `cwDevMenu`. The `--dev` switches below are the command line's
+and stay in every build: a device test of a release (`--dev statscheck`,
+`--dev rollbench`) uses them.
 
 Switches reset when the game restarts. The same switches start on from the
 command line:

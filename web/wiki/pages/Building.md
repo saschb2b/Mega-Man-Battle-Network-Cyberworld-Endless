@@ -51,7 +51,7 @@ The server of the [[Net_Square]] is a program of its own in the same repository 
 
 GitHub Actions builds the targets with warnings as errors, runs the ROM-free tests under the sanitizers and runs `build.py lint`, which holds the code to its baselines. What needs the game stays on the developer's machine: `build.py scenarios` plays the game through scripted courses and checks its state on the way, `build.py tiles` draws every area's layers, and `build.py shot` runs the game headlessly for scripted pictures.
 
-In the game, Select+R opens a developer menu: no random battles, MegaMan cannot be deleted, one-hit enemies, speed, and a skip to the next layer or guardian.
+In a build made on the developer's own machine, Select+R opens a developer menu: no random battles, MegaMan cannot be deleted, one-hit enemies, speed, and a skip to the next layer or guardian. The released builds leave it out.
 
 ## Rules of the source
 

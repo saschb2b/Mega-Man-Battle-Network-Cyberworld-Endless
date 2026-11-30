@@ -62,6 +62,11 @@ OBJS += $(patsubst %.c,$(OUT)/obj/%.o,$(THIRD_SRCS))
 # and the commits since); made alone, git's; else dev. A header written
 # only when it changes, so only what shows it is built again.
 VERSION ?= $(shell git describe --tags --match 'v*' 2>/dev/null | sed 's/^v//' | grep . || echo dev)
+# The dev menu (SELECT+R, src/dev/devtools.c) is a development build's alone:
+# build.py passes DEV_MENU=1 to a developer's own builds, never to what is
+# published (GitHub's runners, build.py release, package, flatpak); a make
+# by hand leaves it out (docs/devtools/dev-menu.md).
+DEV_MENU ?= 0
 GEN := $(OUT)/gen
 LAYER_MAKE_GEN := $(GEN)/layer_make_count.h $(GEN)/layer_make_record.h
 # (the consoles' packages' version, two numbers of two digits: the
@@ -414,7 +419,7 @@ $(OUT)/obj/%.o: src/%.m | $(GEN)/version.h
 
 $(GEN)/version.h: FORCE | $(LAYER_MAKE_GEN)
 	@mkdir -p $(GEN)
-	@printf '#define CW_VERSION "%s"\n' '$(VERSION)' > $@.new.$$$$; \
+	@printf '#define CW_VERSION "%s"\n#define CW_DEV_MENU %s\n' '$(VERSION)' '$(if $(filter 1,$(DEV_MENU)),1,0)' > $@.new.$$$$; \
 	if cmp -s $@.new.$$$$ $@; then rm -f $@.new.$$$$; else mv $@.new.$$$$ $@; fi
 
 # The layers' make: how many bumps src/net/layer_make.d/ holds (layer_make.h's LAYER_MAKE), and for the unit
