@@ -1355,6 +1355,9 @@
 080557E2 order_point
 08055818 needs_ends
 08055B4C with_mode_0x10
+0805BC24 gutsman_match_0x0808dc8c_loads
+0805BD3B venues_holograms_pairings.to
+080664C8 navi_own_overworld_sprite
 08068790 bubbles_scripts
 080687C0 bubbles_scripts_0x08068790
 08068A60 net_maps_own_4
@@ -1376,6 +1379,7 @@
 08082054 RomLayout.battle_bg_refs.0
 08082058 RomLayout.battle_bgs
 080822E0 RomLayout.battle_bg_anims
+0808DC8C venues_holograms_pairings.loads
 08093629 bn6_post_game.start
 08099668 bn6_post_game
 08099890 checks_cutscene
@@ -1715,6 +1719,10 @@
 0810D8E2 BN6_CATACK_TAKE
 0810D904 BN6_CATACK_TAKE_END
 0810DA20 panel_taken_handed.state_table_2
+0810ED6C navi_own_overworld_sprite_records
+0810EDE4 venues_holograms_pairings.update
+0810EE0C venues_holograms_pairings.end
+0810EE1C venues_holograms_pairings.init
 08113484 from_column_plus
 08113BAE foe_facing_after_3
 08113C78 bn5_navi_held
@@ -1866,10 +1874,14 @@
 081DE160 BN6_LOOK_BATTLE_PALS
 0842FD60 BN6_LOOK_FIELD_SPRITE
 08437C34 BN6_LOOK_FIELD_PALS
+0846242C his_cyan_palette_rom
 084B9B54 bn6_own_darkchips
 084DC040 BN6_SPRITE_PLACEHOLDER
 084ED738 BN6_LOOK_MUGSHOT_SPRITE
 084EDD1C BN6_LOOK_MUGSHOT_PAL
+0854DA64 tile_set
+0854FBA0 venues_holograms_pairings.palette
+0854FDA4 tile_map
 0859A84C net_maps_own.sheet
 085D0FC4 surface_areas_tile_set
 08602154 net_maps_own.sheet_2

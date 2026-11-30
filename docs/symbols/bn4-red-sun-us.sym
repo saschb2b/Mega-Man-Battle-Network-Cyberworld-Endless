@@ -434,6 +434,12 @@
 08050040 text_0xfd_sub_commands
 08053E24 BN4_MENU_SPRITE_TYPES
 08054056 BN4_MENU_SPRITE_SPAWN
+08059388 tournament_venues_hologram.kinds_4_5
+0805939C tournament_venues_hologram.kinds_4_5_2
+0805D638 tournament_venues_hologram.kinds
+0805D64C tournament_venues_hologram.kinds_2
+08062904 tournament_venues_hologram.kinds_3
+08062918 tournament_venues_hologram.kinds_4
 08085488 BN4_BATTLE_BG_SCROLL
 0808563C BN4_BATTLE_BGS
 08085A50 BN4_BATTLE_BG_ANIMS
@@ -787,6 +793,9 @@
 08153CD4 BN4_DRUM_KIT
 08155E78 BN4_MPLAYS
 08155FF8 XRomLayout.song_table
+084924A0 tournament_venues_hologram
+0849E998 tournament_venues_hologram_2
+084A2FFC tournament_venues_hologram_3
 084B7E50 bracket_moved_into.to
 084BB768 BN4_PLATE_SHEET_A
 084BDB30 BN4_PLATE_SHEET_B

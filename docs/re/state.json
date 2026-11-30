@@ -227,6 +227,10 @@
     {
       "date": "2026-11-30",
       "what": "A virus's move's end located (bn6_panels.h BN6_MOVE_END 0x0810A9EA, BN5's twin 0x08104B96; docs/rom/liberation.md): BN5 sets the mover's facing from the field there, Surrounded's two pairs facing each other, BN6's twin does not; Shrubby's row walk (0x08113484) then never ended from column 1 facing left (issue #987). A hook sets the facing as BN5's on fields none of BN6's plain ones (src/emu/moved_facing.c)."
+    },
+    {
+      "date": "2026-11-30",
+      "what": "BN4's tournament venues located (docs/rom/bn4.md): their maps (waiting rooms 0x02:0x02, 0x03:0x02, 0x04:0x03, the stage the next map of each), the hologram projector a type-5 map object with a list-7 sprite a venue (bn4_tournament.h BN4_PROJECTOR_DEN 0x01, BN4_PROJECTOR_EAGLE 0x23, BN4_PROJECTOR_RED_SUN 0x30), the holograms cutscene actors in their own sprites' cyan animations over a BG3 light cone, the pairings boards background tiles. The projector moved into BN6 by the tournament's rank with a cyan copy of the first round's Navi over it (src/layer/xnavi_venue.c, FREE_VENUE, list-7 0x7D and 0x0D); the light cone and the boards not moved."
     }
   ],
   "experiments": [
