@@ -887,8 +887,10 @@ leaves the board, not the run.
 
 With BN4 Red Sun's ROM beside BN6's, a layer now and then holds a
 tournament: on an act's first layer from act 2, about one act in four, a
-Mr.Prog stands on a ring of its own off the way, two Navis watching, as
-ProtoMan waits for his duel.
+Mr.Prog stands on a ring of its own off the way, as ProtoMan waits for his
+duel. BN4's hologram projector stands there too, its venue's by the
+tournament's title, with the first opponent's hologram over it: check it
+to see the whole bracket before you answer.
 He says its terms and asks, the cursor on No; a No leaves him standing.
 A Yes is one try: BN4's own bracket screen, then three Navis in a row,
 MegaMan's HP carried from round to round. They come from BN6's and BN5's

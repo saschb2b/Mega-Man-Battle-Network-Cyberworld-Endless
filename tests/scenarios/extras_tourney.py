@@ -7,7 +7,10 @@ blow that would delete MegaMan is taken short, and he is out without a
 prize. It evolves by the tournaments a run has won: the next one a rank
 up, the Navi the last ended on back in its second round. And none with the
 setup's switch off, without BN4's ROM, on the layer of the run's Glitch
-warp, or in a guardian's arena, which holds its guardian as ever."""
+warp, or in a guardian's arena, which holds its guardian as ever. On its
+ring stand BN4's hologram projector, its venue's by the tournament's rank,
+with the first round's Navi in cyan over it: checked, it opens BN4's
+bracket to study."""
 
 # (a layer's arrival: its words paged)
 ARRIVE = [('do', 'wait 150; mash A 300; wait 20'), ('repeat', 'mash A 60; wait 30', 'chat=closed')]
@@ -139,6 +142,23 @@ MANY = {
             ('same', 'roundfoe'),
             ('expect', 'chips=30'),
             ('until', 'round=2', 12000),                    # ... and fought on
+        ]),
+    'projector': dict(
+        NEEDS=BN4,
+        GUARDS="BN4's hologram projector on the ring, checked: MegaMan's word, then BN4's bracket to study, and back on the layer "
+               "with nothing entered and nothing lost; the Mr.Prog still asks after it.",
+        START=LAYER,
+        STEPS=[
+            *ARRIVE,
+            ('keep', 'hp zenny'),
+            ('do', 'by tourney3; wait 30'),                 # the layer's third of the tournament's: its projector
+            ('repeat', 'press A; wait 30', 'bracket=study', 8),
+            ('repeat', 'press A; wait 60', 'bracket=waiting', 12),   # BN4's screen left with A
+            ('repeat', 'wait 10', 'screen=map', 60),
+            ('same', 'hp zenny'),
+            ('expect', 'layer=7'),
+            ('do', 'by tourney; wait 30'),                  # ... and on to the Mr.Prog
+            ('repeat', 'press A; wait 30', 'bracket=asking', 8),
         ]),
     'asked-again': dict(
         NEEDS=BN4,

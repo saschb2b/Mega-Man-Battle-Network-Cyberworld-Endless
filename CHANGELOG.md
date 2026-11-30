@@ -61,8 +61,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **The tournament is an event now, off the way, and it grows.** It no
   longer stands in a guardian's place; arenas hold their guardian again.
   On an act's first layer, rarely (about one act in four, from act 2), a
-  Mr.Prog runs a tournament on a ring of its own, two Navis watching, as
-  ProtoMan waits for his duel. His terms, then the question, the cursor on No. A Yes is
+  Mr.Prog runs a tournament on a ring of its own, as ProtoMan waits for
+  his duel. Battle Network 4's hologram projector stands on it, read
+  from your BN4 ROM, with the first opponent's hologram over it; check
+  it to study the bracket before you answer. His terms, then the question, the cursor on No. A Yes is
   one try: Battle Network 4's bracket, three Navis in a row with no heal
   between. Lose a round and you are out with 1 HP, as in ProtoMan's
   netbattle, but the dive goes on. Only the champion is paid: a Navi

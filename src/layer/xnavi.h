@@ -17,6 +17,12 @@ uint32_t xnavi_sprite_len(const uint8_t *hdr, uint32_t n);
  * palette bank folded to bank 0 (bits 4-7 of its fifth byte), for a sprite
  * whose palette block holds one bank (issue #807). */
 void xnavi_fold_banks(uint8_t *b, uint32_t m);
+/* ... every palette its frames name turned by `colour` (BGR555), each
+ * once: the flames' purple, a hologram's cyan */
+void xnavi_tint(uint8_t *b, uint32_t m, uint16_t (*colour)(uint16_t));
+/* Gregar's list-7 placeholder sprite: the list-7 numbers that point at it
+ * are free, no layer lists them (docs/rom/) */
+#define XNAVI_OBJECT_PLACEHOLDER 0x084DC040u
 /* Sprite `index` of list `list` of a ROM (`rom`, its sprite lists at ROM
  * offset `lists`, RomLayout.sprite_lists) as it is copied: its 4-byte
  * header first, *len bytes (decompressed, the size word before it dropped,

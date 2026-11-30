@@ -448,10 +448,35 @@ sprite types 0x3C and 0x3D, which the move gives a stub (BN4 draws no plate
 there either while the list is empty); why BN4's HBlank DMA shows the frame
 before's values.
 
+## The venues: the board, the projector and the hologram
+
+Found on 30 November 2026, after the owner asked for BN4's own venue at
+a run's tournament ("we have this wallposter to show the tournament foes
+on interaction and this machine showing holograms of the enemies";
+[the tournament](../game/tournament.md), The venue's pieces). The
+offsets and how each was verified are in [BN4 Red Sun's
+tables](../rom/bn4.md), The tournament venues' rows.
+
+| Piece | What it is in BN4 | In a run |
+| --- | --- | --- |
+| The venue's maps | Each tournament has a waiting room and a stage: the DenDome's `0x02:0x02` and `0x02:0x03`, The Eagle Tournament's `0x03:0x02` and `0x03:0x03`, The Red Sun Tournament's `0x04:0x03` and `0x04:0x04` | Not used: a run's tournament stands on a ring of a net layer |
+| The hologram projector | A map object on the stage (type 5, two records at one spot), a list-7 sprite a venue: the DenDome's red and yellow machine, The Eagle Tournament's gold one, The Red Sun Tournament's white one | On the ring, the venue's by the tournament's rank, copied from the player's ROM (`src/layer/xnavi_venue.c`); checked, it opens the bracket |
+| The hologram | A cutscene actor: the Navi's own overworld sprite in an animation whose palette is cyan, MegaMan beside his opponent, no blending | The first round's Navi alone, his overworld sprite of his own game with every palette turned cyan (BN6's Navis have no hologram animation of their own) |
+| The light cone | BG3, a native effect of BN4's with its own tiles, window and blend | Not moved |
+| The pairings board | Background tiles on the waiting room's wall, a picture a venue (a poster in the DenDome, a board under a curtain at The Eagle Tournament, the dark board at The Red Sun Tournament), with the announcer's "I can now announce the pairings" | None: the owner's call, "Projector only", a net layer having no wall for it |
+
+Entering a map of BN4's in romlab, which the first sweep got wrong: the
+game state's block moves after every map entry (read eToolkit +0x40
+each time), and a poke of its map bytes with +0 = 0 loads garbage. BN4's
+own warp works: its struct at eToolkit +0x14 (+0x14 a list of 16-byte
+records, +0x12 the index + 1, +0x10 = 1), then the game state's +0 =
+`0x0C`.
+
 ## Not reached
 
 - The cutscene scripts beyond their tournament commands: the stage's
-  intro and the announcer's lines were not decoded or watched.
+  intro was not decoded or watched (The Red Sun Tournament's pairings
+  announcement since was, The venues above).
 - A tournament battle started from the stage in romlab: each plate's
   record is derived from the scripts (Each plate's Navi), not watched.
 - The draw's placement rules and the pools' filling (`0x08043FE4`,

@@ -116,7 +116,7 @@ static void copy_in(int xrom, int navi) {
 /* ---- Another game's map objects: sprites of its list 7 ---- */
 
 #define LIST_OBJECTS 7                     /* sprite lists: the overworld's objects */
-#define OBJECT_PLACEHOLDER 0x084DC040u     /* (Gregar's list-7 numbers that point at it are free: no layer lists them, docs/rom/) */
+#define OBJECT_PLACEHOLDER XNAVI_OBJECT_PLACEHOLDER
 
 /* Each: its game, its list-7 number there (bit 31 of the pointer: LZ77,
  * copied decompressed), the free Gregar number it is listed at, whether
@@ -144,9 +144,9 @@ static uint16_t purple(uint16_t c) {
 	return (uint16_t)(r | g << 5 | b << 10 | (c & 0x8000));
 }
 
-/* every palette its frames name, turned purple in place, each once (frames
- * share them; `b` the sprite past its 4-byte header, `m` its bytes) */
-static void tint(uint8_t *b, uint32_t m) {
+/* every palette its frames name, turned by `colour` in place, each once
+ * (frames share them; `b` the sprite past its 4-byte header, `m` its bytes) */
+void xnavi_tint(uint8_t *b, uint32_t m, uint16_t (*colour)(uint16_t)) {
 	uint32_t anims = get32(b) / 4, done[32];
 	int ndone = 0;
 	for (uint32_t a = 0; a < anims && 4 * a + 4 <= m; ++a)
@@ -158,7 +158,7 @@ static void tint(uint8_t *b, uint32_t m) {
 			for (uint32_t i = 0; !again && at + 4 + len <= m && i + 2 <= len && i < 512; i += 2) {
 				uint32_t o = at + 4 + i;
 				uint16_t c = (uint16_t)(b[o] | b[o + 1] << 8);
-				c = purple(c);
+				c = colour(c);
 				b[o] = (uint8_t)c; b[o + 1] = (uint8_t)(c >> 8);
 			}
 			if (b[f + 18] & 0x80) break;
@@ -218,7 +218,7 @@ static void object_in(int k, uint32_t own) {
 	if (get32(R.data + list_entry(own, LIST_OBJECTS, s)) != OBJECT_PLACEHOLDER) return;
 	uint8_t *d = object_bytes(k, &len);
 	if (d && X.next + len <= XNAVI_GUARD_AT) {
-		if (objects[k].purple) tint(d + 4, len - 4);
+		if (objects[k].purple) xnavi_tint(d + 4, len - 4, purple);
 		if (objects[k].one_bank) xnavi_fold_banks(d + 4, len - 4);
 		O.sprite[k] = X.next;
 		emu_write(O.sprite[k], d, len);
@@ -263,7 +263,7 @@ int xnavi_bn6_flame(void) {
 	uint8_t *d = len && FLAME_AT + len <= FLAME_END ? malloc(len) : NULL;
 	if (!d) return -1;
 	memcpy(d, R.data + (p - BUS), len);
-	tint(d + 4, len - 4);
+	xnavi_tint(d + 4, len - 4, purple);
 	emu_write(FLAME_AT, d, len);
 	free(d);
 	emu_write32(entry, FLAME_AT);

@@ -179,8 +179,9 @@ static bool act_on_choices(void) {
 			layer_whisper_heard();
 			break;
 		case OBJ_TOURNEY:
-			/* (its Mr.Prog's cue, his welcome read: his terms and the question; asked again at a later talk) */
-			tourney_asked();
+			/* (its Mr.Prog's cue, his welcome read: his terms and the question, asked again at a later talk; its
+			 * projector's, the layer's second such choice: BN4's bracket to study) */
+			tourney_asked(i > 0 && D.objs.choice[i - 1].type == OBJ_TOURNEY);
 			D.chosen &= ~(1u << i);
 			flag_clear(D.objs.choice[i].flag);
 			break;

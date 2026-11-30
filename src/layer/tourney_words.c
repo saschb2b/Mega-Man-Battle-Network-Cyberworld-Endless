@@ -36,6 +36,17 @@ int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost) {
 	return i;
 }
 
+int ta_tourney_projector(TextArchive *t, int study, int entered) {
+	int off = ta_say(t, FACE_MEGAMAN, "It's switched off now.");
+	int i = ta_script(t);
+	ta_if_flag(t, entered, off);
+	bool first = true;
+	ta_pages(t, "The tournament's entrants,Lan!", FACE_MEGAMAN, &first);
+	ta_flag_set(t, study);
+	ta_end(t);
+	return i;
+}
+
 const char *tourney_terms(int rank, int chips, const char *back, bool again) {
 	/* (who he greets, and the tournament by BN4's own title) */
 	static const char *const greets[4] = {
