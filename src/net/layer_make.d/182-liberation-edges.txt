@@ -1,0 +1,1 @@
+A dark layer's board grows what BN5's Liberation maps grow on their floors' edges in the floor's own tiles: the one-tile drips under its faces, cut by the Judge Tree's edge cut (sides bit 6 on LIB_MAP, src/core/rom.c; docs/world/level-design/side-pieces.md, BN5's Liberation boards).
