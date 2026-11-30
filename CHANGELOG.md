@@ -45,6 +45,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
     Lan's HP shows one faded row after that act, "???", "Left in the
     dark". No A takes it. It tells you a board can change the next fork.
 
+- **Taking a way feels like taking it.** The ROUTE screen vanished in one
+  silent frame and the next layer just stood there. Now it has BN6's
+  sounds; on A your row blinks and a light runs the route you chose, from
+  MegaMan to where it leads; the screen then parts over the warp already
+  under way; and the Undernet's layer and the Glitch layer open on a card
+  that repeats what their row promised. About a second, and a second A
+  skips it. Their cards no longer say "Through a dark warp": that warp
+  left the floor with the ROUTE screen.
+
 - **MegaMan says what he senses, straight.** His reads at a fork opened
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"

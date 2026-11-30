@@ -117,6 +117,24 @@ MANY = {
         *ARRIVE,
         ('expect', 'board=none'),
     ]),
+    # ... a way taken is shown before the screen closes: its row and its line lit, the game still held, then the
+    # screen shut by itself and the Undernet's layer's card answering its row (docs/game/ways-on.md, The way taken)
+    'way-taken-shown': dict(START=FORK, STEPS=ARRIVE + PANEL + [
+        ('do', 'press DOWN; wait 10'), ('until', 'wayready=yes', 200),
+        ('do', 'press A; wait 12'),
+        ('expect', 'ways=up'), ('expect', 'waygoing=yes'), ('expect', 'wayready=no'), ('expect', 'layer=4'),
+        ('do', 'press B; wait 4'), ('expect', 'ways=up'),      # taken: B leaves it no more
+        ('until', 'ways=none', 80),
+        ('until', 'layer=5', 900), ('expect', 'sidelayer=undernet'),
+        ('until', 'card=area', 600), ('expect', 'cardsays~Act 2'), ('expect', 'cardsays~Tough viruses,richer data'),
+    ]),
+    # ... and a second A cuts it short
+    'way-taken-cut-short': dict(START=FORK, STEPS=ARRIVE + PANEL + [
+        ('until', 'wayready=yes', 200),
+        ('do', 'press A; wait 10'), ('expect', 'waygoing=yes'),
+        ('do', 'press A; wait 3'), ('expect', 'ways=none'),
+        ('until', 'layer=5', 900), ('expect', 'sidelayer=none'),
+    ]),
     # ... an act's second layer forks no more: its exit pad leads down unasked
     'second-layer-has-one-way': dict(START=f'{RUN} --seed 4 --run-depth 5', STEPS=ARRIVE + [
         ('do', 'by exit; wait 2'),

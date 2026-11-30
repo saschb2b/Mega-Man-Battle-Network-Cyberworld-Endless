@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "The Glitch layer"
-description: "A rare side layer behind a glitching warp: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
+description: "A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 sources:

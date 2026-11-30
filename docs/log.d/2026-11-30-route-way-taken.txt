@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-30T00:12:54Z
+* **Update**: game/ways-on.md (The way taken: the screen's sounds, the row's blink and the light along the way taken, its halves parting over BN6's warp, the risked layers' card answering their row; the owner's tenth call), devtools/scenarios.md (`waygoing`), game/glitch-layer.md (its description: a glitching exit pad), game/meta/extras.md (the Glitch row's words).
