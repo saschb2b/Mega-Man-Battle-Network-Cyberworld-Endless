@@ -264,6 +264,25 @@ longer continued either. `tests/scenarios/continue_damaged_state.py`
 cuts a run's state to half and holds the title, the note and the file
 untouched.
 
+What refused the state in issue #1000 was the file's path, on Windows.
+Every file of the game is opened by the C library's ANSI calls, whose
+paths are UTF-8 where Windows honours the .exe's manifest (Windows 10
+1903 and later) and the system's code page before it; `run.state` alone
+is opened by mGBA, which takes a path for UTF-8 whatever the code page.
+On a Windows before 1903 with a user folder outside ASCII (a Russian
+Windows 10 LTSC, `C:\Users\` in Cyrillic) the title read the profile
+and the run and offered CONTINUE, a checkpoint was written (the save
+queue's, the C library's), and none was ever loaded; the boot state was
+written anew at every start for the same reason. `compat.h` holds the
+crossing now: `cw_path_utf8` gives mGBA its path (`emu.c`, `guest.c`),
+`cw_path_from_utf8` makes SDL's paths the program's own (the arguments,
+a file dropped), and the file dialog's and the program's own path are
+converted to the ANSI code page, not to UTF-8 (`desktop_win.c`,
+`cw_exe_path`): the same bytes where the manifest holds. Reproduced
+under Wine with the manifest's code page turned to `ru-RU` and
+`%LOCALAPPDATA%` a Cyrillic folder: the title's CONTINUE at Layer 18,
+then the black screen; with the fix, the layer at 1150 HP.
+
 `backup_restore` (`backup_restore.c`) installs a file in steps that a
 power cut cannot leave half done:
 
