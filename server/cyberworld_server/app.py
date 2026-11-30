@@ -19,6 +19,7 @@ from .social import Social
 from .stands import Stands
 from .teams import Teams
 from .trade import Trades
+from .udp import Udp, offer
 from .transfer import Transfers
 from .sync import Slots, scan
 from .week import Weeks, week_of
@@ -50,13 +51,15 @@ class Player:
     resumed: bool = False     # a place held taken back by this session (holds.py)
     no_arena: bool = False    # its system cannot run the Arena (HELLO's hello_no_arena, v19): a party's linked fighter (party.py)
     look: bytes = protocol.LOOK_NONE   # MegaMan's look as its LOOK said (v30), in every SNAPSHOT that shows him
+    udp: object = None        # its datagram side (udp.py, v32): key, address, sequences; None before its UDP_OFFER
 
 
 class Server:
     def __init__(self, seed=120, capacity=8, tick_hz=20, origins=(), event_log=None,
                  player_cap=64, state_dir=None, name="Cyberworld Endless", motd="Welcome to the Net Square", whitelist=(),
                  pending_cap=16, handshake_timeout=5.0, trading=False, arena=False, policy=None, clock=time.time,
-                 maintenance="", hold=None, transfers=True, sync=True, cloud_slots=None, cloud_megabytes=None):
+                 maintenance="", hold=None, transfers=True, sync=True, cloud_slots=None, cloud_megabytes=None,
+                 udp=True, udp_port=None):
         if not 0 <= seed <= 0xffffffff or not 1 <= capacity <= protocol.SPEC["max_players"]:
             raise ValueError("seed must be uint32; capacity must be 1..8")
         if not 1 <= tick_hz <= 30:
@@ -92,6 +95,8 @@ class Server:
         self.write_turn = asyncio.Lock()    # one append at a time, in the order they were made
         self.listener = self.ticker = None
         self.trading, self.arena_on = trading, arena
+        # (the Arena's keys over UDP beside the WebSocket, v32: udp.py; its port the listener's unless set)
+        self.udp, self.udp_port = (Udp(self) if udp else None), udp_port
         self.trades, self.arena = Trades(self), Arena(self)
         self.weeks = Weeks(self, clock)
         self.stands = Stands(self)
@@ -134,12 +139,21 @@ class Server:
     async def start(self, host, port, ssl=None):
         self.listener = await asyncio.start_server(self.handle, host, port, ssl=ssl, limit=8192)
         self.ticker = asyncio.create_task(self.tick())
-        self.event("listening", host=host or "*", port=self.listener.sockets[0].getsockname()[1], seed=self.seed)
-        return self.listener.sockets[0].getsockname()[1]
+        bound = self.listener.sockets[0].getsockname()[1]
+        if self.udp:
+            # (the listener's port number for datagrams too, unless set; taken already: another, OFFER says which)
+            try:
+                await self.udp.start(host, self.udp_port if self.udp_port is not None else bound)
+            except OSError:
+                await self.udp.start(host, 0)
+        self.event("listening", host=host or "*", port=bound, seed=self.seed, udp=self.udp.port if self.udp else 0)
+        return bound
 
     async def close(self):
         if self.listener:
             self.listener.close()
+        if self.udp:
+            self.udp.close()
         if self.ticker:
             self.ticker.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -205,6 +219,9 @@ class Server:
                 self.daily.hello(version)
             player = self.join(writer, *protocol.read_hello(data))
             await self.welcome(player)
+            # (the Arena's datagrams' port and this session's key, v32; a resume keeps its key: udp.py)
+            if self.udp and self.udp.transport:
+                await websocket.send(player.writer, offer(self.udp.port, self.udp.session(player).key))
             if player.resumed:
                 await self.holds.resumed(player)
             await websocket.send(player.writer, protocol.board(self.trades.board_for(player)))

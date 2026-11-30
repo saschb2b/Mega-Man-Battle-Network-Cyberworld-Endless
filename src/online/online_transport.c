@@ -8,6 +8,7 @@
 
 #include "online_browser.h"
 #include "online_socket.h"
+#include "online_udp.h"
 #include "online_wire.h"
 #include "rom.h"
 #include "square_plan.h"
@@ -45,7 +46,9 @@ static bool mail(uint8_t kind) {
 		kind == ONLINE_WATCH_RELAY || kind == ONLINE_WATCH_KEYS || kind == ONLINE_TEAM_STATE || kind == ONLINE_ARENA_SEAT ||
 		/* (the shared dive's, v19: the Square's games hear its feed, DIVERS and WEEK_SPLITS too; dive_wire.h reads them) */
 		(kind >= ONLINE_DIVE_ROOM && kind <= ONLINE_DIVERS) || kind == ONLINE_CREW_STATE || kind == ONLINE_QUEUE_STATE ||
-		kind == ONLINE_PARTY_HP || kind == ONLINE_WEEK_SPLITS;
+		kind == ONLINE_PARTY_HP || kind == ONLINE_WEEK_SPLITS ||
+		/* (v32: the Arena's keys over UDP, its port and this session's key: online_udp.h) */
+		kind == ONLINE_UDP_OFFER;
 }
 
 /* A dropped link (issue #153, online_transport.h): a link welcomed and then
@@ -666,7 +669,19 @@ size_t online_transport_receive(uint8_t *out, size_t cap) {
 	return size;
 }
 
+bool online_transport_session(char *url, size_t size, uint32_t *session) {
+	if (transport.mutex) SDL_LockMutex(transport.mutex);
+	*session = transport.snapshot.player_id;
+	if (transport.mutex) SDL_UnlockMutex(transport.mutex);
+	SDL_strlcpy(url, transport.url, size);
+	return *session && url[0];
+}
+
+bool online_transport_datagram(const uint8_t *body, size_t size) { return online_udp_send(body, size); }
+
 void online_transport_end(void) {
+	/* (the keys' datagrams' socket first: v32, online_udp.h) */
+	online_udp_stop();
 	/* (leaving with the link up: BYE first, so the server frees the place
 	 * at once rather than holding it for a return; protocol v10) */
 #ifdef __EMSCRIPTEN__

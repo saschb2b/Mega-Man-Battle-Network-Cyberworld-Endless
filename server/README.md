@@ -65,7 +65,8 @@ Two ways, neither needing a server of its own:
   addresses (`100.64.0.0/10`) count as your own network, so
   `100.101.102.103` alone reaches the Square; no port is opened on your
   router.
-- **A forwarded port**: forward TCP port 8765 on your router to the
+- **A forwarded port**: forward TCP port 8765 (and UDP 8765, for a
+  NetBattle's keys) on your router to the
   computer the server runs on (the address it names), and give players
   `ws://YOUR-PUBLIC-ADDRESS:8765` (your router, or a site such as
   "what is my IP", says it). Plain `ws://` is not encrypted and browser
@@ -75,7 +76,9 @@ Two ways, neither needing a server of its own:
 
 For a Square that stays up, that browser players and the 3DS reach too: a
 Linux server with Docker (a small VPS does), a domain or subdomain whose
-DNS record points at it, and ports 80 and 443 open to the internet. In
+DNS record points at it, and ports 80 and 443 open to the internet, and
+UDP 8765 for a NetBattle's keys (without it they go over the WebSocket
+alone). In
 an empty folder on it:
 
 ```sh
@@ -110,7 +113,7 @@ Without Compose, the image alone serves plain `ws://` on port 8765, for
 a network of your own:
 
 ```sh
-docker run -d --name cyberworld-square --restart unless-stopped -p 8765:8765 -v cyberworld-square:/data ghcr.io/saschb2b/cyberworld-server
+docker run -d --name cyberworld-square --restart unless-stopped -p 8765:8765 -p 8765:8765/udp -v cyberworld-square:/data ghcr.io/saschb2b/cyberworld-server
 ```
 
 ### Settings
@@ -129,6 +132,7 @@ file. The environment sets any of them too, over the file:
 | `seed` | 120 | The Square: its plaza and landmark, and the start of its week's DeepNet |
 | `host` | empty: every interface | `127.0.0.1` lets this computer's games alone in |
 | `port` | 8765 | The TCP port |
+| `udp`, `udp_port` | `true`, the TCP port's number | A NetBattle's keys over UDP as well (protocol v32, [docs/online/arena/keys-over-udp.md](../docs/online/arena/keys-over-udp.md)): forward or open UDP on that port too; where a game cannot reach it, its keys go over the WebSocket alone |
 | `capacity`, `player_cap` | 8, 64 | Players in a channel, and in the Square (another channel opens as one fills) |
 | `trading`, `arena` | `true` | Trade Central and the NetBattles |
 | `transfers` | `true` | Saves sent by a code, held in memory for 15 minutes ([What is kept](#what-is-kept-and-for-how-long)); `false` tells the game this server takes none |

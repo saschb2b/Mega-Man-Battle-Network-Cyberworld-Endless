@@ -591,8 +591,8 @@ test: build/host/test_core build/host/test_emu build/host/test_transfer build/ho
 
 # Native transport runtime checks use the same platform sources as the game.
 TRANSPORT_TEST_SRCS := tests/test_online_transport.c src/online/online_transport.c src/online/online_wire.c \
-	src/online/online_socket.c src/online/online_stream.c src/online/online_windows.c \
-	src/online/network_identity.c src/core/rom.c
+	src/online/online_socket.c src/online/online_stream.c src/online/online_windows.c src/online/online_udp.c \
+	src/online/network_identity.c src/core/rom.c third_party/monocypher/monocypher.c
 TRANSPORT_PROBE := $(OUT)/online-transport-probe$(if $(filter windows,$(TARGET)),.exe)
 $(TRANSPORT_PROBE): $(TRANSPORT_TEST_SRCS) src/online/*.h shared/online/protocol.h
 	@mkdir -p $(@D)

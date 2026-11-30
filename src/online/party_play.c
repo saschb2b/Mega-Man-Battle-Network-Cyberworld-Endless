@@ -96,6 +96,12 @@ static bool out(void *context, const uint8_t *data, size_t size) {
 	return online_transport_send(data, size);
 }
 
+/* my keys' datagram too (v32, online_udp.h) */
+static bool out_udp(void *context, const uint8_t *data, size_t size) {
+	(void)context;
+	return online_transport_datagram(data, size);
+}
+
 /* seat 0's report and the battle's end (party.py: a door's won by the party is the feed's guardian down) */
 static void send_over(bool won) {
 	uint8_t m[ONLINE_ARENA_STATUS_BYTES > ONLINE_ARENA_BYTES ? ONLINE_ARENA_STATUS_BYTES : ONLINE_ARENA_BYTES];
@@ -224,6 +230,7 @@ void party_play_start(uint32_t battle, unsigned seat, unsigned n, unsigned delay
 	arena_link_net(&PP.link, battle, 0, PP.delay, out, NULL);
 	PP.delay = PP.link.link.delay;
 	arena_link_net_party(&PP.link, PP.seat, PP.b.n);
+	arena_link_net_udp(&PP.link, out_udp, NULL);
 	OnlineSnapshot snap;
 	online_transport_snapshot(&snap);
 	PP.resumes = snap.resumes;
@@ -263,6 +270,8 @@ bool party_play_mail(const uint8_t *m, size_t n) {
 	if (inner[0] == ONLINE_ARENA_LOADOUT) { loadout_in(seat, inner, size); return true; }
 	return arena_link_net_take(&PP.link, m, n);
 }
+
+bool party_play_udp(const uint8_t *m, size_t n) { return PP.started && arena_link_net_take_udp(&PP.link, m, n); }
 
 bool party_play_held(void) { return PP.stage != PP_NONE; }
 

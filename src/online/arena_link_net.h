@@ -33,7 +33,16 @@
  * taken is taken from its first new one. The link back (the transport's
  * resume), my keys go again from the frame after the last hash the others
  * sent, all they surely had, and theirs are asked for from the first I
- * lack. */
+ * lack.
+ *
+ * Keys over UDP too (protocol v32, issue #180; docs/online/arena/keys-over-udp.md):
+ * where the game has a datagram way to the server (arena_link_net_udp),
+ * each frame's keys go there as well, from the first any other seat has
+ * not yet said it has (ARENA_NET_UDP_MOST at most), each datagram saying
+ * which of every other seat's keys this game lacks; the server relays it
+ * to the others' datagram addresses. Whichever copy of a frame comes
+ * first is taken, the other skipped as a resent one is; a datagram's gap
+ * is no ask (the WebSocket's keys fill it). */
 #ifndef CW_ARENA_LINK_NET_H
 #define CW_ARENA_LINK_NET_H
 
@@ -56,6 +65,7 @@ typedef bool (*ArenaSend)(void *context, const uint8_t *data, size_t size);
 #define ARENA_NET_ASK     30            /* ticks between two asks for one seat's keys while a gap lasts */
 #define ARENA_NET_FLUSH   1             /* my keys a message, the outbox willing */
 #define ARENA_NET_GRACE   90            /* ticks after the peer's end that its keys already come may run */
+#define ARENA_NET_UDP_MOST ONLINE_UDP_KEYS_MAX   /* my keys a datagram at most: the newest, where the others lack more */
 
 typedef struct { uint32_t frame; uint64_t hash; } ArenaNetHash;
 
@@ -71,6 +81,7 @@ typedef struct {
 	int16_t lag;
 	bool asked;                       /* its keys asked for again (v21), at asked_at */
 	uint32_t asked_at;
+	uint32_t lacks;                   /* the first of my frames it lacks, as its last datagram said (v32) */
 } ArenaNetSeat;
 
 typedef struct {
@@ -93,6 +104,9 @@ typedef struct {
 	bool party;                       /* a party's (arena_link_net_party) */
 	unsigned gone;                    /* a party's seats gone (bit k seat k: arena_link_net_gone), no more waited for */
 	bool ended;                       /* the server said the battle is over for us */
+	ArenaSend udp;                    /* my keys' datagrams out (v32), NULL none */
+	void *udp_context;
+	uint32_t by_udp, by_socket;       /* the others' frames come first by a datagram, and by the WebSocket (the log's) */
 	unsigned since_end;
 	char broken[96];
 } ArenaNetLink;
@@ -114,6 +128,11 @@ void arena_link_net_gone(ArenaNetLink *l, unsigned seat);
 /* A relayed message for this battle (ARENA_INPUT or ARENA_HASH, a 2v2's
  * in ARENA_SEAT): false where it is not this battle's or not one */
 bool arena_link_net_take(ArenaNetLink *l, const uint8_t *data, size_t size);
+/* ... my keys' datagrams too (v32): `udp` each frame's body for the server */
+void arena_link_net_udp(ArenaNetLink *l, ArenaSend udp, void *context);
+/* ... and a relayed datagram's body (online_udp.h: the sending seat, then
+ * KEYS): false where it is not this battle's or not one */
+bool arena_link_net_take_udp(ArenaNetLink *l, const uint8_t *data, size_t size);
 /* My pair at the Custom screen: ready, its hash said */
 bool arena_link_net_ready(ArenaNetLink *l, uint64_t hash);
 /* The peer's ready and its hash, once it has come (a 2v2's: once every

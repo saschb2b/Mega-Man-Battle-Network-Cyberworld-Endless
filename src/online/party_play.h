@@ -68,6 +68,8 @@ bool party_play_crew_end(CrewOver *out);
 void party_play_gone(unsigned seat);
 /* ARENA_SEAT for it: a seat's MegaMan, keys or hash; false where it is not */
 bool party_play_mail(const uint8_t *m, size_t n);
+/* ... a seat's keys come as a datagram (v32, online_udp.h) */
+bool party_play_udp(const uint8_t *m, size_t n);
 
 /* While its fight runs: the run's core held, this its frame and picture */
 bool party_play_held(void);

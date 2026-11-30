@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T17:00:00Z
+* **Add**: online/arena/keys-over-udp.md (a NetBattle's keys as datagrams beside the WebSocket, protocol v32, issue #180). **Update**: online/arena/not-yet.md (keys over UDP's open points), online/arena/index.md (its line), code/online.md (`online_udp.c`), code/server.md (`udp.py`).

@@ -55,6 +55,14 @@ bool arena_wire_read_input(const uint8_t *data, size_t size, uint32_t *match, ui
 	uint16_t keys[ONLINE_ARENA_INPUT_MAX], unsigned *count);
 size_t arena_wire_hash(uint8_t out[ARENA_HASH_BYTES], uint32_t match, uint32_t frame, uint64_t hash);
 bool arena_wire_read_hash(const uint8_t *data, size_t size, uint32_t *match, uint32_t *frame, uint64_t *hash);
+/* A KEYS datagram's body (v32, online_udp.h): battle `match`, the first
+ * frame of each seat's keys I lack (mine 0), `count` (1..ONLINE_UDP_KEYS_MAX)
+ * of my keys from `frame`; and a relayed one's, the sending seat first */
+#define ARENA_UDP_HEAD 25
+size_t arena_wire_udp_keys(uint8_t *out, size_t cap, uint32_t match, const uint32_t lacks[ONLINE_SEATS], uint32_t frame,
+	const uint16_t *keys, unsigned count);
+bool arena_wire_read_udp_keys(const uint8_t *data, size_t size, unsigned *seat, uint32_t *match, uint32_t lacks[ONLINE_SEATS],
+	uint32_t *frame, uint16_t keys[ONLINE_UDP_KEYS_MAX], unsigned *count);
 /* ARENA_LOADOUT around `n` bytes (1..ONLINE_ARENA_LOADOUT_MAX) */
 size_t arena_wire_loadout(uint8_t *out, size_t cap, uint32_t match, const uint8_t *bytes, size_t n);
 bool arena_wire_read_loadout(const uint8_t *data, size_t size, uint32_t *match, const uint8_t **bytes, size_t *n);

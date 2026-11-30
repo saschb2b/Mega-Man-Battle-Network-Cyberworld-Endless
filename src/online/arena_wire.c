@@ -221,3 +221,30 @@ bool arena_loadout_unpack(const uint8_t *in, size_t n, OnlineLoadout *out, bool 
 	*carried = true;
 	return true;
 }
+
+size_t arena_wire_udp_keys(uint8_t *out, size_t cap, uint32_t match, const uint32_t lacks[ONLINE_SEATS], uint32_t frame,
+	const uint16_t *keys, unsigned count) {
+	size_t size = ARENA_UDP_HEAD + 2u * count;
+	if (!count || count > ONLINE_UDP_KEYS_MAX || size > cap) return 0;
+	put32(out, match);
+	for (unsigned k = 0; k < ONLINE_SEATS; ++k) put32(out + 4 + 4 * k, lacks[k]);
+	put32(out + 20, frame);
+	out[24] = (uint8_t)count;
+	for (unsigned i = 0; i < count; ++i) put16(out + ARENA_UDP_HEAD + 2 * i, keys[i]);
+	return size;
+}
+
+bool arena_wire_read_udp_keys(const uint8_t *data, size_t size, unsigned *seat, uint32_t *match, uint32_t lacks[ONLINE_SEATS],
+	uint32_t *frame, uint16_t keys[ONLINE_UDP_KEYS_MAX], unsigned *count) {
+	if (size < 1 + ARENA_UDP_HEAD || data[0] >= ONLINE_SEATS) return false;
+	const uint8_t *b = data + 1;
+	unsigned n = b[24];
+	if (!n || n > ONLINE_UDP_KEYS_MAX || size != 1 + ARENA_UDP_HEAD + 2u * n) return false;
+	*seat = data[0];
+	*match = get32(b);
+	for (unsigned k = 0; k < ONLINE_SEATS; ++k) lacks[k] = get32(b + 4 + 4 * k);
+	*frame = get32(b + 20);
+	*count = n;
+	for (unsigned i = 0; i < n; ++i) keys[i] = get16(b + ARENA_UDP_HEAD + 2 * i);
+	return true;
+}
