@@ -463,6 +463,21 @@ void folder_milestone_guardian(void) {
 	if (D.active) meta_guardian_deleted();
 }
 
+int folder_foe_ground(void) {
+	int n = 0;
+	for (uint32_t y = 1; y <= 3; ++y)
+		for (uint32_t x = 1; x <= 6; ++x) {
+			uint32_t p = BN6_FIELD_PANELS + (y * BN6_FIELD_COLUMNS + x) * BN6_PANEL_SIZE;
+			int t = emu_read8(p + BN6_PANEL_TYPE);
+			n += emu_read8(p + BN6_PANEL_ALLIANCE) == 1 && t != 0 && t != BN6_PANEL_HOLE;
+		}
+	return n;
+}
+
+void folder_milestone_battle(bool won, int ground) {
+	if (D.active && won && ground >= 0) meta_battle_won(ground);
+}
+
 void folder_describe(FILE *f) {
 	uint16_t folder[BN6_FOLDER_ENTRIES];
 	folder_now(folder);

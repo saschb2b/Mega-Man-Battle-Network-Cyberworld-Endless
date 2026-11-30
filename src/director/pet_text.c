@@ -416,6 +416,7 @@ static int bbs_posts(Post *out) {
 		[FOLDER_NAVI] = { FACE_NAVI, "NaviPal", "Used my first Navi chip. Next dive,three Navis came along in my folder!" },
 		[FOLDER_EMBER] = { FACE_NAVI, "Firestarter", "Beat a guardian as HeatCross. Next dive,I set grass and burned it. Toasty!" },
 		[FOLDER_TIDE] = { 0x19, "Splasher", "Put out a Fire guardian. Ever since,I dive with Aqua chips. Splash!" },
+		[FOLDER_BREAKER] = { FACE_TECH, "Wrecker", "Won a battle with the viruses down to three panels! Next dive,I grabbed and broke the rest." },
 	};
 	for (int f = FOLDER_STANDARD + 1; f < FOLDER_COUNT; ++f)
 		if (meta_folder_floored(f) && told[f].what) out[n++] = told[f];

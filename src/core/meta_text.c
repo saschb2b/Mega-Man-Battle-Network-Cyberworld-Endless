@@ -32,6 +32,8 @@ static const FolderInfo folders[FOLDER_COUNT] = {
 		"in the heat of a big fight", "Fire chips on grass" },
 	[FOLDER_TIDE] = { "Tide", "Aqua chips: double on Fire, plain on the rest", "delete a Fire guardian", "where the flames burn hottest",
 		"Aqua chips for Fire foes" },
+	[FOLDER_BREAKER] = { "Breaker", "Takes their panels and breaks them. Little damage", "win with 3 enemy panels left", "when their ground gives way",
+		"Their panels, grabbed or broken" },
 };
 
 const FolderInfo *meta_folder_words(int folder) { return &folders[folder >= 0 && folder < FOLDER_COUNT ? folder : FOLDER_STANDARD]; }

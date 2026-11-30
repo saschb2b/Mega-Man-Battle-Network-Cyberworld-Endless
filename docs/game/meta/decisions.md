@@ -297,3 +297,63 @@ foe deleted by a TimeBom) needs a battle read the engine does not have.
 would be new to, and above it the owner's call keeps nothing behind a
 deep milestone. Its id (8) stays free; the idea is kept for a later look
 once the Battle Lab can teach its chips.
+
+## Breaker, issue 865's last archetype (30 November 2026)
+
+The panel game, in A and B: AreaGrab B x4 and \*, CrakShot A x4, Geddon
+A x2, SandWrm1 A x3, HolyPanl A and B, Cannon A x2 and B x2, MiniBomb B
+x2, Vulcan1 B x2, Recov10 A x4, Barrier A, Atk+10 \* (id 11, two chips
+in \*). AreaGrab takes the enemies' front column, CrakShot throws the
+panel before MegaMan at them and leaves a hole on his side, Geddon turns
+every empty panel of the field into a hole for ten to fifteen seconds
+and cracks the ones under a body (each played in BN6's battle code:
+[Sources](../../research/sources.md), Breaker's panel rules).
+
+- **Cost:** little damage (SandWrm1's 130 and the Cannons are its
+  punch), and its holes are MegaMan's too: a CrakShot's on his own row,
+  Geddon's everywhere. Measured in
+  [Starting folders measured](folders-measured.md), 7.
+- **Milestone:** a battle won with three of the enemies' panels standing
+  or fewer (theirs, not holes), read at the battle's last frame
+  (`folder_foe_ground`, `meta_battle_won`, `folder_feats` 0x40). Two
+  AreaGrabs or a Geddon found in the net can do it in any folder; it
+  teaches the style, shrinking their ground before the kill.
+- **Changed from the sketch:** the owner's note on the sketch was too
+  many chips in \* (18 of 30); its two codes come from the records
+  (AreaGrab and HolyPanl in B, CrakShot, Geddon and SandWrm1 in A).
+  PanlGrab (\* only), RockCube (\* only), GolmHit1 (I K Y) and PnlRetrn
+  (\*, and it mends no hole) left; GrabBnsh, played, only answers the
+  enemies' grabs.
+
+**Kindred, not built.** The owner's call kept it for Soul runs only. A
+SOUL BN5 or SOUL BN4 run already starts with that game's own NEW GAME
+folder (Each game's start, above), and a
+shelf entry shown in one form alone is a second rule for the one row the
+shelf turns through (the issue's "complexity over depth"). It stays a
+sketch in [Starting folders measured](folders-measured.md), 4, should
+the Soul forms want a second start. Grove is cut, Support's id 8 waits
+for the Battle Lab (above).
+
+## The players' numbers, per folder (30 November 2026)
+
+Read on the owner's Umami ([Starting folders
+measured](folders-measured.md), The players): 458 finished runs of
+released builds, 7 October to 30 November 2026. They settle the calls
+that waited on them:
+
+- **Standard stays BN6's own.** Its runs die in act 1 far more often
+  (37% in sessions that brought nothing else), but those are new
+  players: 192 of its 222 runs were at threat 0. In the 43 sessions that
+  brought Standard and another folder, act 1 ended 19% of Standard's
+  runs and 16% of the others', its guardian 14% and 11%. The owner's
+  condition for a rebuild, new players dying at act 1's guardian far
+  more with it, is not met.
+- **Busting is not trimmed.** It wins 65% of its short-net runs (20 of
+  31) where Storm wins 54% and Blade 37%; at threat 1 and above, where
+  experienced players bring both, Busting wins 72% (13 of 18) and Storm
+  76% (22 of 29). Its edge at threat 0 (7 of 13 against Storm's 11 of
+  32) rests on 13 runs. Players bring it half as often as Storm. On the
+  watch list still.
+- **The 0.24.0 folders have too few runs to judge** (Steady 7, Z-Canon
+  rebuilt 7, Tide 6, Navi 5, Ember 3). Tide's watch item stays open; the
+  next course check reads them again.

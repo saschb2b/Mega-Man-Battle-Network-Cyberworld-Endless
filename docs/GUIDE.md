@@ -1028,6 +1028,7 @@ starts it from any page. RUN holds:
   | Navi | BlastMan, DiveMan and CircusMan with small chips in their codes and help to hold a foe; the rest hits soft | Use a Navi chip |
   | Ember | GrasSeed's grass, then Fire chips on it for double; short reach | Delete a guardian in HeatCross |
   | Tide | Aqua chips in A and T: double on Fire foes, bubbles and ice to hold one | Delete a Fire guardian (HeatMan or BlastMan) |
+  | Breaker | AreaGrab, CrakShot and Geddon in A and B: the enemies' panels grabbed or broken, little damage, and holes on your side too | Win a battle with the enemies on three panels or fewer (a hole counts as none) |
 
   Chips the net gives lean to the codes the folder holds most: the chip
   comes as it rolled, in one of those codes where it can.

@@ -654,6 +654,35 @@ times):
 
 MMKB's BN6 pages agree on each, by memory, not checked line by line.
 
+## Breaker's panel rules (30 November 2026)
+
+What issue #865's Breaker folder leans on ([Decisions and phase
+one](../game/meta/decisions.md), Breaker), **verified** by playing each
+chip in BN6's own battle code (`tools/cw.py play`, a Bugtank or a
+Mettaur at column 5, row 2; the field's panels read from the work RAM
+after each use, `BN6_FIELD_PANELS`, docs/rom/), Gregar:
+
+- *Geddon* (167) turns every empty panel of the field, both sides, into
+  a hole, and cracks the panels a body stands on; the holes come back as
+  plain panels between 600 and 900 frames later. A cracked panel left
+  by its body becomes a hole.
+- *CrakShot* (89) lifts the panel in front of MegaMan and throws it: a
+  hole on his own side, and 60 to the foe it reaches.
+- *AreaGrab* (163) takes the enemies' front column for MegaMan's side.
+- *HolyPanl* (168) makes MegaMan's panel holy.
+- *SandWrm1* (101) hit the foe at column 5 for 130 (the Bugtank, 80 HP,
+  deleted); no panel changed.
+- *GrabBnsh* (164) changed nothing with no panel of MegaMan's taken: it
+  answers the enemies' grabs, so it was left out. *PnlRetrn* (166),
+  used after a CrakShot, left the hole: it does not mend holes, so it was
+  left out too.
+
+The milestone's read (a battle won with three of the enemies' panels
+standing or fewer: theirs by `BN6_PANEL_ALLIANCE`, not a hole by
+`BN6_PANEL_TYPE`) was seen in the game: Geddon, then the buster at the
+Mettaur before the holes filled, the last battle frame's count 0;
+`tests/scenarios/folders_archetypes.py`.
+
 ## Sound settings (2 November 2026)
 
 For Options' Audio ([The sound out](../engine/sound-out.md)):

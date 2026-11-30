@@ -65,6 +65,7 @@ static bool earned(int folder) {
 	 * guardians, HeatMan and BlastMan, Storm's mirror) */
 	case FOLDER_EMBER: return (profile.folder_feats & FEAT_HEAT_GUARDIAN) || heat_guardian();
 	case FOLDER_TIDE: return rival(1)->megaman_won > 0 || rival(12)->megaman_won > 0;
+	case FOLDER_BREAKER: return (profile.folder_feats & FEAT_THIN_GROUND) != 0;
 	default: return folder == FOLDER_STANDARD;
 	}
 }
@@ -85,6 +86,8 @@ enum { VULCAN2 = 6, ENERGBOM = 55, RECOV30 = 155, WHICAPSL = 184, COMINGRD = 170
 	BLASTMAN = 257, DIVEMAN = 260, CRCUSMAN = 263 };
 /* (issue #865's archetypes: Ember's and Tide's) */
 enum { BURNSQR1 = 110, GRASSEED = 68, TRNARRW1 = 24, BBLSTAR1 = 27, ICESEED = 69, CRAKSHOT = 89 };
+/* (and Breaker's) */
+enum { SANDWRM1 = 101, GEDDON = 167, HOLYPANL = 168 };
 static const uint16_t blade[30] = {
 	/* LifeSword's three in S, a spare in L; AreaGrab to close in, nothing
 	 * that reaches the back */
@@ -193,6 +196,18 @@ static const uint16_t tide[30] = {
 	C(AREAGRAB, '*'), C(AREAGRAB, '*'), C(BARRIER, 'A'), C(BARRIER, 'A'),
 	C(RECOV10, 'A'), C(RECOV10, 'A'), C(RECOV10, 'A'), C(ATK10, '*'), C(ATK10, '*'),
 };
+static const uint16_t breaker[30] = {
+	/* the panel game in A and B: AreaGrab takes the enemies' front column,
+	 * CrakShot throws the panel before MegaMan (a hole on his own side),
+	 * Geddon makes every empty panel a hole, both sides, for some ten
+	 * seconds; SandWrm1 and the Cannons for the damage, little of it */
+	C(AREAGRAB, 'B'), C(AREAGRAB, 'B'), C(AREAGRAB, 'B'), C(AREAGRAB, 'B'), C(AREAGRAB, '*'),
+	C(CRAKSHOT, 'A'), C(CRAKSHOT, 'A'), C(CRAKSHOT, 'A'), C(CRAKSHOT, 'A'),
+	C(GEDDON, 'A'), C(GEDDON, 'A'), C(SANDWRM1, 'A'), C(SANDWRM1, 'A'), C(SANDWRM1, 'A'),
+	C(HOLYPANL, 'A'), C(HOLYPANL, 'B'),
+	C(CANNON, 'A'), C(CANNON, 'A'), C(CANNON, 'B'), C(CANNON, 'B'), C(MINIBOMB, 'B'), C(MINIBOMB, 'B'), C(VULCAN1, 'B'), C(VULCAN1, 'B'),
+	C(RECOV10, 'A'), C(RECOV10, 'A'), C(RECOV10, 'A'), C(RECOV10, 'A'), C(BARRIER, 'A'), C(ATK10, '*'),
+};
 #undef C
 
 const uint16_t *meta_folder_chips(int folder) {
@@ -206,6 +221,7 @@ const uint16_t *meta_folder_chips(int folder) {
 	case FOLDER_NAVI: return navis;
 	case FOLDER_EMBER: return ember;
 	case FOLDER_TIDE: return tide;
+	case FOLDER_BREAKER: return breaker;
 	default: return NULL;
 	}
 }
@@ -268,6 +284,12 @@ void meta_guardian_deleted(void) {
 	if (run.side_kind == LAYER_SECRET || (profile.folder_feats & FEAT_DRY_ACT)) return;
 	if (profile.recov_run == run.seed && profile.recov_act == act_key()) return;
 	profile.folder_feats |= FEAT_DRY_ACT;
+	profile_save();
+}
+
+void meta_battle_won(int ground) {
+	if (ground < 0 || ground > 3 || (profile.folder_feats & FEAT_THIN_GROUND)) return;
+	profile.folder_feats |= FEAT_THIN_GROUND;
 	profile_save();
 }
 
