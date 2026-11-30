@@ -35,7 +35,6 @@ static const char *const words[] = {
 	"Delete a Cross Navi to start in his Cross",   /* SW_CROSS_NONE_NOTE */
 	"Crosses from the guardians we delete",   /* SW_CROSS_GUARDIANS_NOTE */
 	"From the first battle",   /* SW_CROSS_CHOSEN_NOTE */
-	"No other Cross this run",   /* SW_CROSS_ONE */
 	"Start in more: delete Navis",   /* SW_CROSS_MORE */
 	"Next, the helpers: each on or off. A helped run's summary names them",   /* SW_NEXT_HELP_NOTE */
 	"Next, the extras: what the run adds to BN6, each on or off",   /* SW_NEXT_EXTRAS_NOTE */

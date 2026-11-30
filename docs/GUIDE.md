@@ -52,9 +52,10 @@ statistics, troubleshooting and building the game yourself.
   Colonel in the Undernet. Team Colonel's ROM draws none of those first
   five on the net, so they stand in a HeelNavi's body. The Undernet's and
   the Graveyard's acts draw their guardians from both games' Navis, all
-  twelve of these and BN5's LarkMan and GridMan among them there. Beaten,
-  one of the twelve gives his Soul, which MegaMan can UNITE with in every
-  battle after: Team Colonel's six, and GyroSoul, SearchSoul with its
+  twelve of these and BN5's LarkMan and GridMan among them there. Beaten
+  in a SOUL BN5 run ([MegaMan's form](#what-carries-over)), one of the
+  twelve gives his Soul, which MegaMan can UNITE with in every battle
+  after: Team Colonel's six, and GyroSoul, SearchSoul with its
   SHUFFLE on the Custom screen, NapalmSoul, MagnetSoul, MeddySoul with
   her capsules there, and ProtoSoul. A partner leaves a chip of his
   Soul's kind where the others leave their Navi chip (LarkMan and
@@ -960,7 +961,13 @@ it pays one of BN6's GigaChips.
   starts every battle in your hand. Winning a duel against ProtoMan earns
   Chaud's TagChip system for good: two chips tagged come to your hand
   together.
-- **Crosses.** Deleting HeatMan, ElecMan, SlashMan, EraseMan or ChargeMan
+- **Forms.** A run plays one of MegaMan's forms, chosen on the setup's
+  FORM row: **CROSS** (BN6's Crosses and BeastOut), **SOUL BN5** (BN5's
+  twelve Souls) or **SOUL BN4** (BN4's twelve). Every guardian pays in the
+  run's form: his own Cross or Soul where it is his game's, else the one
+  of his kind (in CROSS, ToadMan gives SpoutCross; in SOUL BN5, HeatMan
+  gives NapalmSoul), else one the run lacks.
+- **Crosses.** In a CROSS run, deleting HeatMan, ElecMan, SlashMan, EraseMan or ChargeMan
   as an act's guardian gives MegaMan their Cross for the rest of the run,
   chosen in the Custom screen as in BN6. Falzar's five give theirs the
   same way: SpoutMan, TomahawkMan, TenguMan, GroundMan and DustMan, for
@@ -974,7 +981,8 @@ it pays one of BN6's GigaChips.
   BeastOut joins the Custom screen for the rest of the run; the
   Graveyard's guardian only stirs the beast. Once the Cybeast has fallen
   in any run, the setup's HELP page can bring BeastOut from the first
-  battle instead, in either net.
+  battle instead, in either net. In a Soul form the beast gives SoulT+1
+  in its place: each unison lasts four turns.
 - **Chips.** Mystery Data, shops and traders draw from the whole chip
   library by rarity: Megas deeper down and, rarely, a Giga. Green Mystery
   Data holds chips, zenny and BugFrags; in deep layers a blue one may hold
@@ -1032,10 +1040,16 @@ starts it from any page. RUN holds:
 
   Chips the net gives lean to the codes the folder holds most: the chip
   comes as it rolled, in one of those codes where it can.
-- **Cross:** a Cross MegaMan has from the first battle, once its Navi
-  (HeatMan, ElecMan, SlashMan, EraseMan, ChargeMan, or Falzar's SpoutMan,
-  TomahawkMan, TenguMan, GroundMan, DustMan) has fallen as a guardian. It
-  is the run's only Cross: guardians' Cross data won't fit beside it.
+- **Form:** CROSS, SOUL BN5 or SOUL BN4 (Forms, above). A first run is
+  CROSS. SOUL BN5 opens once one of BN5's Navis has fallen as a guardian,
+  SOUL BN4 once one of BN4's has, each where its game's ROM is beside
+  BN6's. The row names the best threat rung won with each form. In a
+  Soul form the Standard folder is that game's own starting folder.
+- **Cross**, or **Soul** in a Soul form: one power MegaMan has from the
+  first battle. A Cross once its Navi (HeatMan, ElecMan, SlashMan,
+  EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
+  GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
+  run won it. Guardians still pay theirs on top of it.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two

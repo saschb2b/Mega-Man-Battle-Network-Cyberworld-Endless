@@ -106,8 +106,7 @@ enum { EXTRA_LIBERATION, EXTRA_TOURNEY, EXTRA_GLITCH, EXTRA_BATTLER, EXTRA_DARKC
 /* MegaMan's form for a run (issue #774): one system a run, no mix. CROSS,
  * BN6's Crosses and BeastOut; SOUL BN5, BN5's twelve Souls and Chaos
  * Unison; SOUL BN4, BN4's twelve Souls. The mix is every system at once, as
- * a run saved before forms (and every run without --dev forms, until the
- * Souls land) plays to its end. */
+ * a run saved before forms plays to its end. */
 enum { RUN_FORM_MIX, RUN_FORM_CROSS, RUN_FORM_SOUL_BN5, RUN_FORM_SOUL_BN4, RUN_FORMS };
 #define RUN_CROSS_NAVIS 10   /* the Crosses, powers.c's navis 1-10: Gregar's five, Falzar's five */
 #define RUN_CROSS_ROWS 5     /* CROSSSELECT's rows, BN6's budget */
@@ -132,11 +131,8 @@ static inline void run_cross_active_set(unsigned mask) {
 /* Whether a CROSS run holds Cross `navi` (run.cross_held; the mix's are
  * powers_cross_held's) */
 static inline bool run_cross_in_hand(int navi) { return navi >= 1 && navi <= RUN_CROSS_NAVIS && (run.cross_held >> (navi - 1) & 1); }
-/* (dev: --dev forms, new runs take a form, CROSS unless the setup or
- * --dev form=N chose another; off, every new run is the mix, as before
- * issue #774. The orchestrating session switches it on for good once the
- * Souls have landed) */
-extern bool run_debug_forms;
+/* (dev: --dev form=N, a new run's form where no setup chose one: CROSS
+ * where 0) */
 extern int run_debug_form;
 
 /* Whether the run has extra `e` (EXTRA_*): on unless its setup switched
@@ -184,7 +180,7 @@ void run_debug_guardian(int navi);
 void run_setup(int mode, int folder, int threat, int helpers, int cross);
 /* ... and the extras it switched off (1 << EXTRA_* each) */
 void run_setup_extras(int off);
-/* ... and its form (RUN_FORM_*, the mix where --dev forms is off) and the
+/* ... and its form (RUN_FORM_*, CROSS where none is given) and the
  * Soul it brought (run.soul_start's, 0 none; none in CROSS or the mix) */
 void run_setup_form(int form, int soul);
 /* The week's net's form (issue #774): from the week's seed alone, the same

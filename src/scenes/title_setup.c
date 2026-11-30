@@ -22,7 +22,7 @@
  * 2026): the run's shape and what it brings, the helpers, the extras;
  * NEXT at the foot of each but the last, whose foot is JACK IN! */
 enum { TAB_RUN, TAB_HELP, TAB_EXTRAS, TABS };
-/* (FORM where the forms are offered, --dev forms until the Souls land;
+/* (FORM, MegaMan's form for the run (issue #774);
  * the row after it brings a Cross in CROSS, a Soul in a Soul form; SEED
  * last, a seed of the player's own: issue #915) */
 enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_THREAT, ROW_SEED, RUN_ROWS };
@@ -90,7 +90,7 @@ static int rows_of(int tab, int row[ROWS_MAX]) {
 	int n = 0;
 	if (tab == TAB_RUN)
 		for (int r = 0; r < RUN_ROWS; ++r)
-			if (r != ROW_FORM || run_debug_forms) row[n++] = r;
+			row[n++] = r;
 	if (tab == TAB_HELP)
 		for (int h = 0; h < meta_helpers_shown(); ++h) row[n++] = h;
 	if (tab == TAB_EXTRAS)
@@ -155,8 +155,7 @@ static void remember(void) {
  * net was never written, so the setup a first win opened started on the
  * endless net, the profile's 0; meta_run_begun saves the profile next) */
 void title_setup_apply(void) {
-	bool cross = !run_debug_forms || S.c.form == RUN_FORM_CROSS;
-	run_setup(S.c.net, S.c.folder, S.c.threat, S.c.helpers, cross ? S.c.cross : 0);
+	run_setup(S.c.net, S.c.folder, S.c.threat, S.c.helpers, S.c.form == RUN_FORM_CROSS ? S.c.cross : 0);
 	run_setup_form(S.c.form, soul_form() ? S.c.soul : 0);
 	run_setup_extras(S.c.extras_off);
 	remember();
@@ -343,8 +342,7 @@ static int crosses_open(void) {
 static const char *cross_note(char *buf, size_t n, char shut[][SHUT_MAX], int *nshut) {
 	int c = S.c.cross, open = crosses_open();
 	const char *weak = c ? powers_cross_weakness(c) : NULL;
-	if (c && !run_debug_forms) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_CROSS_ONE));
-	else if (open && open < META_CROSSES) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_CROSS_MORE));
+	if (open && open < META_CROSSES) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_CROSS_MORE));
 	if (weak) return setup_cross_note(buf, n, powers_cross_strength(c), weak);
 	return setup_word(c ? SW_CROSS_CHOSEN_NOTE : open ? SW_CROSS_GUARDIANS_NOTE : SW_CROSS_NONE_NOTE);
 }
@@ -371,7 +369,7 @@ static const char *soul_note(void) {
 /* folder `k`'s line: its style and cost; a Soul form's Standard its
  * game's start (meta_standard_about) */
 static const char *folder_about(int k) {
-	return k == FOLDER_STANDARD ? meta_standard_about(run_debug_forms ? S.c.form : RUN_FORM_MIX) : meta_folder(k)->about;
+	return k == FOLDER_STANDARD ? meta_standard_about(S.c.form) : meta_folder(k)->about;
 }
 
 /* a RUN row's note */
@@ -574,7 +572,7 @@ void title_setup_describe(FILE *f) {
 	char code[SEED_DIGITS + 1];
 	fprintf(f, "seed %s\n", S.c.seeded ? setup_seed_code(code, sizeof code, S.c.seed) : "random");
 	if (S.edit) fprintf(f, "seedtyping %d\n", S.digit);
-	if (run_debug_forms) fprintf(f, "form %s\nstartsoul %s\n", meta_form_name(S.c.form), S.c.soul ? forms_power_name(S.c.form, S.c.soul) : "none");
+	fprintf(f, "form %s\nstartsoul %s\n", meta_form_name(S.c.form), S.c.soul ? forms_power_name(S.c.form, S.c.soul) : "none");
 	/* (the shelf: the folder the row shows and its state, each folder's, issue #864) */
 	fprintf(f, "folderlook %s\nfolderstate %s\nshelf", meta_folder(S.look)->name, states[meta_folder_state(S.look)]);
 	for (int k = 1; k < FOLDER_COUNT; ++k)

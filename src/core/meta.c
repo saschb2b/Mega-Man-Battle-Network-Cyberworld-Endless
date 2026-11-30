@@ -549,13 +549,12 @@ static void open_beast(bool tell) {
 }
 
 /* the Soul forms opened since the last summary: said, and NEW on the
- * setup's FORM row (where the forms are offered: --dev forms until the
- * Souls land) */
+ * setup's FORM row */
 static void open_forms(bool tell) {
 	for (int f = RUN_FORM_SOUL_BN5; f <= RUN_FORM_SOUL_BN4; ++f) {
-		/* (told only where the forms are offered: a form opened before the
-		 * flag is said, and NEW, once they are) */
-		if (!run_debug_forms || (profile.forms_told >> f & 1) || !meta_form_open(f)) continue;
+		/* (a form opened while the forms stood behind a dev flag is said,
+		 * and NEW, at the first summary or setup after) */
+		if ((profile.forms_told >> f & 1) || !meta_form_open(f)) continue;
 		profile.forms_told |= (uint8_t)(1u << f);
 		if (tell) say("%s", meta_form_name(f));
 		profile.setup_new |= SETUP_NEW_FORM;
@@ -575,7 +574,7 @@ bool meta_setup_has_choice(void) {
 		if (meta_folder_open(f)) return true;
 	for (int n = 1; n <= META_CROSSES; ++n)
 		if (meta_cross_open(n)) return true;
-	return false;
+	return meta_form_open(RUN_FORM_SOUL_BN5) || meta_form_open(RUN_FORM_SOUL_BN4);
 }
 
 /* the title's marks the run over earned (meta.h; the summary's line

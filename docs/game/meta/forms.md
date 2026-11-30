@@ -12,9 +12,11 @@ A run plays one of MegaMan's forms: **CROSS** (BN6's ten Crosses and
 BeastOut), **SOUL BN5** (BN5's twelve Souls and Chaos Unison) or **SOUL
 BN4** (BN4's twelve Souls). The owner's calls of 22 November 2026 are in
 the issue; this page is what was built from them and how the open points
-were settled with the game-design skill. Until BN4's and Team ProtoMan's
-Souls land, the forms stand behind `--dev forms` (`--dev form=N` for one
-of them): without it every run is the mix below, as before.
+were settled with the game-design skill. Built behind a developer's flag
+while the Souls were moved, the forms are every new run's since 30
+November 2026, once all twenty-four stood in BN6's engine (`--dev form=N`
+still picks one for a test); a run saved before them finishes as the mix
+below.
 
 ## The design
 
@@ -152,20 +154,18 @@ form whether or not the profile has opened it, and opens and counts
 nothing ([The week's net and the meta layer](weekly-net.md)); every diver
 has every game's ROM, which the Deep Net's dive asks.
 
-## What is not done yet
+## The Souls, all standing
 
-- **The Souls to come.** A form's list holds each Soul once it stands
-  in BN6's engine (`soulunite_has_bn5` for BN5's, `soulpower_bn4` for
-  BN4's), so the rest join as they land with no change here. Team
-  ProtoMan's NapalmSoul stands since #804: HeatMan, ChargeMan and BN4's
-  FireMan pay it by Fire in SOUL BN5, and it unites in the next battle
-  (`tests/scenarios/forms.py`); its five teammates follow
-  ([Team ProtoMan](../team-protoman.md)). Of BN4's twelve, ThunSoul stands
-  ([BN4's Souls on BN6's proxy form](../../multirom/bn4-souls.md)), handed
-  to UNITE beside BN5's (`soulunite_bn4_bits`, `encounter.c`), and unites
-  in the next battle the same way.
-- **The flag.** `--dev forms` stays until every Soul has landed; the
-  orchestrating session switches it on for good.
+A form's list holds each Soul once it stands in BN6's engine
+(`soulunite_has_bn5` for BN5's, `soulpower_bn4` for BN4's), so the Souls
+joined as they landed with no change here: Team ProtoMan's six
+([Team ProtoMan](../team-protoman.md)) and BN4's twelve
+([BN4's Souls on BN6's proxy form](../../multirom/bn4-souls.md)), handed to
+UNITE beside Team Colonel's (`soulunite_bn4_bits`, `encounter.c`).
+`tests/scenarios/forms.py` plays a guardian of another game beaten in
+each form and his power used in the next battle. Where a Soul does not
+stand in a session (its game's ROM not read), it is simply absent from
+the form's list, and SOUL BN5 or SOUL BN4 is not offered at all.
 
 ## Where the run's forms are seen
 
