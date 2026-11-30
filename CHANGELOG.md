@@ -139,6 +139,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   learned by heart. Every run's seed stands on its summary's RECORDS,
   so a good one can be passed on (issue #915). Thanks to SkylineGamer for
   the idea.
+- **A dark layer's board hangs BN5's drips.** The one-tile drips BN5's
+  Liberation maps hang under their floors' faces now hang under a board's
+  too, cut from those maps as the Judge Tree's tufts are. That closes the
+  survey of what the net's original maps set round their floors that the
+  generated layers lacked (issue #505).
 
 - **NetBattles answer your own presses a frame sooner.** Where the other
   game's rollback covers the whole trip, your keys now go in on the frame

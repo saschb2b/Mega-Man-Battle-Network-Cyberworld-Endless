@@ -404,7 +404,7 @@ static const NetAreaDef bn5_areas[] = {
 	 * colours, BN5's own panel looks over them, docs/game/liberation/building/mission-look.md, Each
 	 * mission's own look; never a run's dressing, its battles BN6's) */
 #define LIB_MAP(n) { 0x86, n, 0xC000, 0x8000, false, 0x13, 0, 0, 0, { { 0 } }, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x90, 0 }, .like = 0, \
-		.name = "Dark area", .short_name = "Dark area", .motto = "", .xsong = 0x13, .xnavi = 60, .held = true }
+		.name = "Dark area", .short_name = "Dark area", .motto = "", .xsong = 0x13, .xnavi = 60, .held = true, .sides = 64 }
 	LIB_MAP(0), LIB_MAP(1), LIB_MAP(2), LIB_MAP(3), LIB_MAP(4), LIB_MAP(5), LIB_MAP(6), LIB_MAP(7), LIB_MAP(8),
 #undef LIB_MAP
 };

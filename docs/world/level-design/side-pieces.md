@@ -868,7 +868,7 @@ raised pads), the plaza, the warp discs and the two exit arrows are issue
 #505's kinds 3 to 5, left to the owner; the overpass also crosses over
 other floor, which no layer does ([what the layers take](../../devtools/map-use.md)).
 
-## What BN5's Liberation boards set round their floors (none set; measured on the maps and the atlas)
+## What BN5's Liberation boards set round their floors (drips set; measured on the maps and the atlas)
 
 The nine maps a [dark layer](../../game/liberation/building/mission-look.md)
 is drawn from (0x86:0 to 8, BN5's nine Liberation Missions; the atlas's
@@ -903,13 +903,27 @@ mask of its two tile layers (a probe, 15 November 2026).
 - **Drips under the faces**: one-tile drips hanging from the lower faces'
   tips, on all nine, dozens a map, joined to the face they hang from.
 
-These three are what the Judge Tree Comp's cut of what grows on
-a floor's edge is for (issue #505; PR #645, open as this was written):
-first-layer art past the floor's body in its own rim and wall tiles, cut
-with the ring of floor tiles round it. Once that cut is in, the boards take
-it by their own setting (`LIB_MAP` in `src/core/rom.c`, the nine boards'
-one macro), to be looked over beside the maps as every area's is; until
-then no rule fits them.
+These three are what the Judge Tree Comp's cut of what grows on a floor's
+edge is for (PR #645): first-layer art past the floor's body in its own rim
+and wall tiles, cut with the ring of floor tiles round it. The boards take
+it since 30 November 2026 (`.sides = 64` on `LIB_MAP` in `src/core/rom.c`,
+the nine boards' one macro). Measured with the atlas, two seeds a layout,
+each board's 8 layers beside the same layers without it (`build.py atlas
+a6 2` to `a14 2`, the pictures compared pixel by pixel):
+
+- **Learned**: 25 to 56 looks a board, 330 in all (135 on a rim, 195 at a
+  wall's foot).
+- **Set**: the drips alone, one-tile tips hanging under a face as the maps
+  hang them, 0 to 5 a layer (15 pixels each; 38 on the 72 layers). Board 7
+  (`a12`) sets none.
+- **Not set**: the blobs and the fins. A blob drapes over a floor's outer
+  corner and down its face, and its tiles meet the corner's own as only its
+  map's corner does; the fins sit where two panels' frames meet along a back
+  rim, at joins a generated board lays otherwise. None passes the cut's
+  checks (every panel it reaches as in its map, each edge tile meeting the
+  layer's as the maps set them), so none is set half.
+- **Breaks**: the same on every board (953 to 1,686 a board's 8 layers),
+  none worse.
 
 What a board's units stand on is untouched either way: anything of these
 kinds lies on the first layer, under the panel looks, and changes no panel.
@@ -1379,5 +1393,24 @@ looks a book takes of a floor's sides, under or behind it (sides.c's
   exit arrow are floor of another kind and a road, its stairs rising 16
   (half a panel) to the pads and platforms are stairs, and its pads' red
   marks are an exit's centrepiece: the owner's calls (issue #505).
-- The other kinds the survey found (floor marks, the exit arrows and warp
-  discs, stairs) are listed in issue #505.
+- **The survey's kinds 4 and 5**, closed with issue #505 (30 November
+  2026), each where it already stands or why it does not:
+  - *Exit arrows at a map's edge* mark a walkway that leaves the map by
+    walking off it. A layer is left by its exit pad, BN6's own warp, and
+    never off an edge, so an edge arrow on a layer would point where
+    nothing leads: not set, by the owner's rule for the pads'
+    centrepieces (a piece that means something stands only where it is
+    true; [Props](props.md), Pads' centrepieces).
+  - *Pads' centrepieces and warp discs* are set on warps only
+    ([Props](props.md)); a hub's centrepiece that marks no warp is that
+    page's Next.
+  - *Conveyors with art of their own* are the [arrow lanes](arrow-lanes.md),
+    each area's own arrow panel where a lane carries MegaMan. BN4's
+    arrow roads are plain floor in its maps' data, drawn as
+    [roads](roads.md). Mr. Weather's escalator is BN6's ride onto its
+    clouds at 64, which a layer climbs by the area's ladders instead.
+  - *Stairs and ramps* are learned in twelve areas, Green's, Sky's and
+    BN5's Undernet's among them, and set where a layer raises floor
+    ([Heights](heights.md)). The Aquarium's ladders into the water rise
+    16, half a panel, which no layer's floor does (Heights, what a layer
+    learns).
