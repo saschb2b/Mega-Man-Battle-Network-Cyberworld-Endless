@@ -40,7 +40,7 @@ BN6's own uses are unchanged. What a run adds:
 | Button | In the net | In battle |
 | --- | --- | --- |
 | A | Talk, open Mystery Data; it turns MegaMan to the Navi or Mystery Data beside him, or walks him up to one a step or two before him | Use a chip |
-| B | Run; in a chat, hold to fast-forward the text | Fire the buster |
+| B | Run (walk, with Run on Always); in a chat, hold to fast-forward the text | Fire the buster |
 | L | Ask MegaMan where you are and what is ahead; the layer's Mystery Data counters show at the top right for a few seconds | Open the Custom screen; on it, try to run (never from a [[Guardians|guardian]]) |
 | R | Jack in at Lan's PC; in [[Lan's_HP]], jack out | Open the Custom screen; on it, describe the chip or Cross under the cursor |
 | Start | Open the [[PET]] | Pause |
@@ -49,6 +49,12 @@ BN6's own uses are unchanged. What a run adds:
 MegaMan walks as in BN6: a single direction goes straight across the screen, and two together (like Down+Left) go along a walkway. Nothing lines him up or slides him onto a path ([[Fidelity]]).
 
 On the title, Select opens [[Options]], L (Q on a keyboard) opens SAVES ([[Saves]]) and R the [[ROMs_screen|ROMs screen]]; the small line by the menu names each key as it is set.
+
+### Running
+
+![Options' Run on Always](shots/options-run.png)
+
+As BN6 has it, MegaMan and Lan run while B is held. A player who holds B for the buster in battle may rather not hold it on the field too: Options' **Run** line, on its Game page, turns between **Hold B**, BN6's way, and **Always**, where they run with no button held and B held walks, on the net and in the real world alike. A battle, a menu, a chat and the PET keep B as they always do, and the run itself is BN6's own either way. In the file it is `run = hold_b` or `run = always` ([[Options#The_file]]).
 
 ### Soft reset
 
@@ -117,6 +123,7 @@ Options' Audio page sets both: **Vibration** (**Strong**, **Medium**, the defaul
 - {{v|0.12.0}}: the soft reset returns to this game's title.
 - {{v|0.15.1}}: fast forward's button.
 - {{v|0.16.0}}: rumble, and a DualSense's adaptive triggers.
+- Next release: Options' Run, for running with no button held.
 
 ## Gallery
 

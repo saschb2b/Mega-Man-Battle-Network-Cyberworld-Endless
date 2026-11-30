@@ -40,7 +40,7 @@ The pay grows with the act and stays under what the act's own sources give: act 
 
 ### The vow
 
-A vow's drawback is its price. While one holds, the heal is no heal: L and the way's arrow do not lead to the Recovery Mr.Prog, and his patch asks first ("Patch up anyway?", starting on No). Taken, it breaks the vow. A kept vow pays two HPMemory, +40 max [[HP]] for the rest of the run ([[Healing]]). The board posts no vow at a run's first visit, before Lan's HP has shown the act's ways. MegaMan reminds of a vow as the act begins.
+A vow's drawback is its price. While one holds, the heal is no heal: L and the way's arrow do not lead to the Recovery Mr.Prog, and his patch asks first ("Patch up anyway?", starting on No). Taken, it breaks the vow. A kept vow pays two HPMemory, +40 max [[HP]] for the rest of the run ([[Healing]]); at the cap of 1000 max HP it pays the zenny two HPMemory cost at the act's Net Dealer instead ([[HP#The_cap]]). The board posts no vow at a run's first visit, before Lan's HP has shown the act's ways. MegaMan reminds of a vow as the act begins.
 
 ### The chip given
 

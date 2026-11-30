@@ -13,6 +13,7 @@ infobox:
   Needs: The stake in zenny: 500 to 3000 by the Battler
   Pays: The pot; once a run, the Battler's first prize of BN6
   Carries over: The BtlrCard and its viruses, on the profile
+  Practice: The sparring HeelNavi in [[Lan's_HP]], no stake
   Since: {{v|0.16.0}}
 ---
 The **Virus Battler** is BN6's own minigame for the rare viruses, set into a [[Run|run]] as a wager. A Battler Mr.Prog waits at the end of a side path; the player stakes [[Zenny|zenny]] on his series of rounds, and after each round won takes the pot or fights on. The rounds are BN6's own, fought by BN6's own code: the stored viruses fight his pair by themselves, MegaMan's HP is never touched, and nothing there ends a run.
@@ -27,9 +28,9 @@ He takes the end of a side path, off the way, as BN6's Battlers stand, and he we
 
 ## The card
 
-The first Battler a profile meets gives the BtlrCard, with Mettaur's and Gunner's data on it and his rules said once. From then on the card is the profile's, like the [[Library]]: every Rare virus deleted in any run adds its family (BN6's "You got new Virus Data"), and every run after has all of them. The viruses on it do nothing outside the Battler.
+The first Battler a profile meets gives the BtlrCard, with Mettaur's and Gunner's data on it and his rules said once. From then on the card is the profile's, like the [[Library]]: every Rare virus deleted in any run adds its family (BN6's "You got new Virus Data"), and every run after has all of them. The card holds 27 families, so 25 are left to find after the first two. The viruses on it do nothing outside the Battler and the [[#Practice|practice]] at home.
 
-Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
+Virus Data comes only from those Rares, met in a run's ordinary battles; the Battler's own rounds add none. Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
 
 ## A series
 
@@ -65,13 +66,22 @@ The next pair is shown before each choice, so the risk is known when it is taken
 
 A card of Mettaur and Gunner loses more than it wins and should stop early. A card grown over many runs turns the same Battler into a long series' pot, which is what a full card is for: it adds choices to a run, never power outside him.
 
+## Practice
+
+![The sparring HeelNavi's screen: Red Battler's three rounds](shots/spar-screen.png)
+
+Once a profile holds the BtlrCard, a HeelNavi stands in [[Lan's_HP]], third in the row along the back left wall. In BN6 he sold the card; here he spars. Talked to, he opens a screen of his own: the five Battlers' series, Red's 3 rounds to Gold's 10, turned with L and R (or Left and Right), a round a row with its pair. A fights the round under the cursor, any round of any series, and B leaves.
+
+A round is BN6's own, fought with the card's viruses, but with no stake, no pot and no prize. Each is fought inside a snapshot of the game, as the [[Battle_Lab]]'s test battles are: when it ends, everything is put back, and the screen comes back with the round marked WON, LOST or DRAW, the cursor on the next round after a win. It is the place to learn which of the card's viruses beat a pair before zenny rides on it.
+
 ## Differences from Battle Network 6
 
-BN6 pays a first series won with the Battler's prize and a later one with zenny or BugFrags. The stake, the pot and the cash-out are the run's own: the stake is the zenny BN6 pays for a repeat win, and BugFrags are not staked. The BtlrCard is given, not bought as BN6's HeelNavi sells it.
+BN6 pays a first series won with the Battler's prize and a later one with zenny or BugFrags. The stake, the pot and the cash-out are the run's own: the stake is the zenny BN6 pays for a repeat win, and BugFrags are not staked. The BtlrCard is given, not bought as BN6's HeelNavi sells it; that HeelNavi spars at home instead ([[#Practice]]).
 
 ## History
 
 - {{v|0.16.0}}: the Virus Battler.
+- Next release: practice with the sparring HeelNavi in Lan's HP.
 
 ## Gallery
 

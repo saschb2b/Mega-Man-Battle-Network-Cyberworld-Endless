@@ -44,7 +44,8 @@ These need no choice: once the profile has them, every later run does.
 | The Spins | One a run: a blue [[Mystery_Data]] on a layer from 4 to 8 holds a Spin of a colour the profile lacks | That colour's programs turn with L and R on the NaviCust's board, in every run after. Six in all |
 | Compression codes | A code entered once on the NaviCust | Its program comes compressed in every run; Dad's Compression mail lists the codes known |
 | TagChips | Chaud's first clearance ([[Rival]]) | BN6's TagChip system in later runs |
-| The BtlrCard's viruses | Each Rare virus deleted, in any run (Mettaur and Gunner are on it from the start) | Yours at every [[Virus_Battler]], for the Battlers alone |
+| The BtlrCard's viruses | Each Rare virus deleted, in any run (Mettaur and Gunner are on it from the start) | Yours at every [[Virus_Battler]], for the Battlers alone, and at the sparring HeelNavi's practice in [[Lan's_HP]] |
+| Archived chip kinds | A spare chip sent to Dad's lab in each of a kind's codes ([[Chip_archive]]) | From ten kinds, the first layer's gift offers a chip from the archive; a pack of two from 25, of three from 50 |
 | A NaviCode | A [[Guardians|guardian]] deleted twice as a guardian | Every gate sealed with his code opens, in every run: his SP waits behind it, and the win pays his SP chip |
 | The DarkPass | The Secret Area cleared | The short net's dark way into the Undernet |
 | What MegaMan knows | A first battle with a guardian, a super boss or a virus family | He names them before the fight from then on, and Dad's mail with the battle data comes in every run's [[PET]] |
@@ -103,7 +104,8 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 
 - A run with helpers on or extras off opens everything a plain run does.
 - The week's DeepNet starts from a standard profile (Standard folder, threat 0, no helpers, no Cross) and earns nothing listed here: a dive can't be farmed for unlocks, and unlocks can't win a dive.
-- The setup starts where the last run's did.
+- The setup starts where the last run's did, but for its Seed row, which always opens on Random.
+- A run on a typed [[Seeds|seed]] opens nothing and sets no record: a known net could be learned by heart.
 
 ## History
 
@@ -115,3 +117,4 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.20.0}}: the setup in three pages, with the extras.
 - {{v|0.21.0}}: the Battle Lab.
 - {{v|0.24.0}}: every starting folder on the shelf, four more of them, palettes.
+- Next release: the chip archive; a typed seed's run kept apart.
