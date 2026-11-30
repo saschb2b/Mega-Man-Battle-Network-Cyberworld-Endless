@@ -29,7 +29,13 @@ static int wrap_box(const char *b, size_t len, int w, ForkReadWidth width, char 
 		if (*cur && width(next) > w) {
 			snprintf(lines[n++], FORK_READ_LINE, "%s", cur);
 			snprintf(cur, sizeof cur, "%.*s", (int)(k - i), b + i);
-		} else snprintf(cur, sizeof cur, "%s", next);
+		} else {
+			/* (a word longer than a line is kept to the line's room, as a line is) */
+			size_t m = strlen(next);
+			if (m >= sizeof cur) m = sizeof cur - 1;
+			memcpy(cur, next, m);
+			cur[m] = 0;
+		}
 		i = k;
 	}
 	if (*cur && n < BOX_LINES) snprintf(lines[n++], FORK_READ_LINE, "%s", cur);
