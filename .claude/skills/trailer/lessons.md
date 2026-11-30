@@ -791,3 +791,48 @@ current trailer the same day, before the tag.
 Chosen by this cut (the next one's are others): the orange accent, the
 drifting rings, the ring cut, the tune "Crew up", the four forms at once
 as the cold open.
+
+## 0.25.0: Choose your way (2026-11-30), `tools/trailers/v0_25_0.py`
+
+The owner's direction: the headline is the decision paths (the ROUTE
+screen), then everything else since the last version; a trailer "for
+sure this time". Of the music, after 0.24.0's: "try this time not to let
+the highs peak so much in the music. I love the other parts though."
+
+What was made: 64 seconds, 39 bars at 150, the third cut on the
+blueprint, Dad's hello back to three boxes. Four segments: the ROUTE
+screen (the pad, the price, the risk, an unmet guardian's signal, a way
+taken), the tournament (the ring and the question, BN4's bracket, three
+in a row, a bigger one next), the run's setup (a seed, Breaker, the chip
+archive, the Battler's practice), one form a run (the FORM row, a Cross
+and Beast Out, BN5's and BN4's Souls, a guardian paying in the form).
+Its own half: the ROUTE screen's gold as the accent (a way's cost is
+written in gold), the field the screen's own map drifting over the net
+(a line forking into three and meeting again, a light running one),
+the cut `part` (the old shot parting in the middle over the new, as the
+screen parts over the warp), the tune "Two ways on" (sketch_route_a:
+the hook forks up and down from one E-flat and its answer brings both
+to one F).
+
+The highs: the peaks came from the crash (the loudest part at every one
+of the mix's eight loudest moments), the open hats (the first one landing
+in a crash's tail was the loudest moment of all) and the samples at a
+bar's head; the squares were steady and not peaks. `sketch_route_lib.py`
+takes the crash 4 dB down, the hats 1.6 dB and the open ones two levels
+softer, a hat in a crash's first half bar to six tenths, and the lead's
+square softer from Bb5 up, in this piece only: the loudest 20 ms above
+3 kHz fell 2.3 to 2.7 dB, above 6 kHz 3.5 to 3.9 dB, the mean's highs
+from 5.5% to 3.7% (two points under music_check's "within a point of the
+recording", on purpose). The house band and every older piece are as
+they were; a next piece that wants them takes the lib.
+
+Filming found three bugs before the tag, all fixed on the release
+branch: the Free Tournament (a run's fourth) stood on an empty bracket
+for good (BN4's bracket screen tested tournament 3 three times, its own
+mode 0x34 driving what mode 0x24 skipped); the ROUTE screen's NAVIGATOR
+box cut a read at three lines (it pages now); SoulT+1 was offered in a
+CROSS run. The cut keeps off the reads filmed before the fix.
+
+Chosen by this cut (the next one's are others): the gold accent, the
+route map's field, the parting cut, the tune "Two ways on", a way taken
+and a BN4 Soul's flash as the cold open.
