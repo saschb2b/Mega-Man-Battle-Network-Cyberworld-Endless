@@ -3,7 +3,7 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.25.0 (2026-11-30)
 
 - **Where the run goes next, you choose on one screen.** The run has
   branched for a long time, and a player deep into the game had not seen
