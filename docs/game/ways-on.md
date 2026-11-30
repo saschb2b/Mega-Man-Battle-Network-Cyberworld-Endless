@@ -204,7 +204,8 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   a layer a square, the Undernet's a wedge down, a dark layer's a frame
   round a core, the Glitch layer's a square torn in two, a special
   route's a plus, a way back's an arrowhead, the sealed way's a barred
-  frame. The same shape stands on the way's plate on the slot.
+  frame, a route left unfound a frame's four corners. The same shape
+  stands on the way's plate on the slot.
 - **The cursor never starts on a risked way.** It starts on the first
   plain row ([the structure](progression/structure.md)'s third
   principle: extra risk is a choice that pays).
@@ -213,7 +214,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   square). Where MegaMan stands at the foot; a plate a layer in STATUS's
   pill colours, its kind's shape on it; at the head the guardian in a
   slot of his own, his Navi chip's icon from the ROM where MegaMan has
-  met him, "?" where he has not. The way under the cursor is the
+  met him, his signal where he has not (The teases). The way under the cursor is the
   cursor's gold, its traces a pixel wider, EQUIP's orange corners round
   the guardian it leads to. A risked layer stands beside the layer it
   replaces, both traces meeting again under the one guardian: one layer
@@ -251,7 +252,85 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
+| A dark layer's route left unfound ("???") | a frame's corners | Left in the dark | no A takes it |
 | A way back | arrowhead | The diamond and "+10%", gold | More data,a shop,a heal |
+
+## The teases
+
+The owner, 30 November 2026, of the sealed dark way's row: "that is a
+nice mysterious tease. can we lean further into such things in that
+view? So that it doesn't just read like a metro map". A metro map shows
+the lines that are open. The sealed row is the one thing on the screen
+that is seen and not ridden, with its key named, a run or more before
+the key ([the meta layer](meta/phase-two.md) wrote that telegraph for
+the link it stood at). Four things lean the picture that way, none a new
+system:
+
+- **A signal, where MegaMan cannot name the guardian.** His place on the
+  slot held a "?" in a box, which said only that nothing was known. It
+  holds his signal now, a wave as a scope draws one, moving: a Navi's
+  quick and even; the Cybeast's slow, heavy and red, swelling and
+  sinking, whether he has met it or not; one down the dark way Nebula's
+  purple and breaking up. It is the picture of what his read says in
+  words ("And a strong Navi's signal...", "Something's growling down
+  there..."), so picture and words agree. (Its first build drew three
+  waves where an act's arena offered [the tournament](tournament.md),
+  for his "Three strong signals!"; the tournament left the arena the
+  same day, his line with it, and the three waves went too.) A
+  guardian he knows keeps his Navi chip's icon.
+- **A way no A takes leaves the map.** The sealed dark way had a
+  guardian's place like the others, barred. It has none now: its trace
+  turns off the stem under the others' and runs to the slot's edge in
+  dashes, barred there. What waits down it is not on this map.
+- **A route found in the dark comes in from off the map**, where a shut
+  way leaves it: dashes from the slot's edge to the stem, and its trace
+  on to its guardian, in a liberated panel's green.
+- **The Glitch layer's way tears.** Its row's letters broke up already;
+  its plate and traces slip sideways and break into dashes with them, a
+  moment in every second. It still joins the guardian's place: it does
+  lead there, and the picture must not say otherwise.
+- **The route left in the dark**, the one new row. A dark layer's board
+  from act 3 holds a sealed region with a route behind it
+  ([special routes](liberation/special-routes.md)). Left unfound, it
+  cost nothing and said nothing: a player who never opened the barrier
+  never learned a board could change the run's next fork. Now Lan's HP
+  after that act shows a third row, faded: "???", "Left in the dark",
+  its trace dots that thin out and end in nothing. No A takes it.
+  MegaMan saw the dark spot the barrier kept and not what it held: "Lan...
+  That dark spot,back there." "What was it hiding?" It stands at that
+  one fork and is gone once the fork is passed.
+
+**By the lens.** The dialectic is the screen's, press on or get ready,
+restated a run ahead: the row is the price of having pressed on past
+the barrier, shown where the next fork is weighed. The pattern is the
+honest telegraph, of a lock and its key: every tease names something
+that exists, that this profile can reach, and what opens it. The budget
+is one: at most one row a page that no A takes, the sealed way before
+the lost route. Checked against the smells:
+
+- **A lying telegraph**: the lost route's row stands only where the
+  board held a route (`lib_route_hidden`) and it was not found; the
+  Glitch way stays joined; a signal is of the guardian that waits.
+- **A dangling carrot** (the ethics smell's small cousin): nothing is
+  teased that the profile cannot reach, such as another game's ROM that
+  is not there, and nothing without a key the player can act on. The
+  golden gate and its ScrtData stay off this screen: the gate stands on
+  a layer, not on a way.
+- **Complexity over depth**: no rule to learn. Three of the four are
+  drawing alone; the fourth is a row that does nothing but tell.
+- **Screen talk** ([the voice rules](../voice/rules.md)): MegaMan
+  wonders about what he saw. He does not say what to do about it.
+
+As built: `ForkWay.signal` (`SIGNAL_NAVI`, `SIGNAL_BEAST`,
+`SIGNAL_DARK`), set where the rows are written
+(`home_fork.c`, `fork_offer.c`) by the same facts `home_port_words`
+reads; `signal_wave`, `off_map` and `slip` in `fork_panel_draw.c`;
+`WAY_MISSED` and `WAY_SHUT`. The lost route is a bit of
+`run.dark_taken` (`RUN_ROUTE_MISSED`), set as the dark layer is left
+with its route hidden (`run_left`), cleared as the fork at home is
+passed (`home_route_passed`); `Run` and `RUN_MAGIC` are unchanged, the
+byte's other bit the dark layer's choice as before. `--dev missed`
+sets it for a look; the state says `route missed`.
 
 ## What goes, what stays
 
@@ -442,6 +521,8 @@ leaves the layer ([the shared dive](../online/shared-dive.md)).
    alternative route** (How many, and how often).
 8. **Reviewed by players of other run-based games** until it reads
    (The review).
+9. **More of the tease, less of the metro map** (30 November 2026): of
+   four proposed, "Build all four" (The teases).
 
 Mine, made by eye within the rules: the layout, the shapes, the rows'
 words, the cursor's start on a plain way.

@@ -12,7 +12,7 @@ const char *fork_text_navigator(void);
 /* The other page's name and the keys that turn to it, for the band's hint ("L/R:GO BACK") */
 const char *fork_text_page(int page);
 const char *fork_text_turn(void);
-/* A place MegaMan cannot read: the Glitch layer's, a sealed way's */
+/* A place MegaMan cannot read: the Glitch layer's, a route left unfound */
 const char *fork_text_unknown(void);
 /* What an act's first layer holds beyond what every one does, its strongest
  * call (its HOLDS_* bits, net.h); "" for nothing of note */
@@ -33,6 +33,8 @@ const char *fork_text_glitch(void);
 const char *fork_text_stake(void);
 const char *fork_text_sealed(void);
 const char *fork_text_sealed_side(void);
+/* A dark layer's route left unfound, beside its row's "???": where it stayed */
+const char *fork_text_missed_side(void);
 /* A way back: what the trip holds; its price beside the name, behind the
  * slot's diamond, how much every guardian ahead grows with the Net's clock
  * at `clock` before it; and the same in words over the slot, two lines

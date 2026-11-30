@@ -139,6 +139,7 @@ void director_describe(FILE *f) {
 	if (getenv("CYBERWORLD_STATE_POS")) director_describe_pos(f);
 	/* (a special route kept for its fork, and the act it led to) */
 	if (run.route_found) fprintf(f, "route kept from act %d\n", run.route_found);
+	if (run.dark_taken & RUN_ROUTE_MISSED) fprintf(f, "route missed\n");
 	if (run.route_way) fprintf(f, "route taken to act %d\n", run.route_way);
 	/* (a chat's question, a reward pick's rows, what MegaMan holds, BN6's shop screen's row: tests/scenarios) */
 	talk_describe(f);

@@ -225,7 +225,7 @@ static bool act_on_fork(void) {
 			enter_side_layer();
 			return true;
 		}
-		run.dark_taken = 1;
+		run.dark_taken = RUN_DARK_TAKEN;
 		/* fall through */
 	case FORK_LINE:
 		exit_flag(false);
@@ -249,8 +249,8 @@ static void run_left(void) {
 		run_nest_rebuilt();
 	}
 	if (run.side_kind == LAYER_NORMAL && lib_route_found()) run_route_keep(run.depth);
-	/* (the act's dark layer left: its choice spent) */
-	if (run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 1) run.dark_taken = 0;
+	/* (the act's dark layer left: its choice spent; a route its board kept is marked for the fork at home) */
+	if (run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 1) run.dark_taken = lib_route_hidden() ? RUN_ROUTE_MISSED : 0;
 }
 
 /* MegaMan stepped on the exit pad: the game plays its warp (jack out, fade,

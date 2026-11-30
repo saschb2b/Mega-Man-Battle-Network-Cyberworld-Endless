@@ -31,6 +31,20 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   - Runs saved by an older build continue, their layer made afresh; a
     run saved on a dark layer stays on it.
 
+- **The ROUTE screen keeps a few secrets in sight.** It read like a metro
+  map: every line open, every stop a box. Now it shows what you cannot
+  ride yet, and what MegaMan cannot name.
+  - A guardian he has not met is no "?" in a box but his signal, a
+    moving wave: a Navi's, the Cybeast's slow and red, a broken purple
+    one down the dark way.
+  - The sealed dark way has no stop of its own any more. Its line runs
+    off the map's edge, barred. A route you found in the dark comes in
+    from there, in green.
+  - The Glitch layer's line tears with its letters, and still arrives.
+  - New: leave a dark layer without finding what its barrier kept, and
+    Lan's HP shows one faded row after that act, "???", "Left in the
+    dark". No A takes it. It tells you a board can change the next fork.
+
 - **MegaMan says what he senses, straight.** His reads at a fork opened
   with "Where this pad leads..." and "Out there...". Both are gone: "A
   strong virus signal!"

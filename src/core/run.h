@@ -77,7 +77,7 @@ typedef struct {
 	/* (new since the "CWEE" save, in the byte its end left spare) the act's
 	 * dark layer chosen at its first layer's exit pad (docs/game/ways-on.md):
 	 * 1 from that choice until the dark layer, the act's second, is left */
-	uint8_t dark_taken;
+	uint8_t dark_taken;   /* (RUN_DARK_TAKEN, RUN_ROUTE_MISSED) */
 } Run;
 
 #define CYCLE_LAYERS 19      /* 6 acts of 3 layers, then the Cybeast Nest */
@@ -283,6 +283,13 @@ int run_glitch_forms(int depth, int forms[GLITCH_FORMS]);
  * docs/game/liberation/ stage 4); else a Navi of BN6's whose HP fits the act's
  * band, the area's own first, no act's guardian. */
 int run_darkloid(int act, int biome);
+/* run.dark_taken's bits: the act's dark layer chosen at its first layer's
+ * exit pad, until that layer is left; and, from then until the next fork
+ * at home is passed, that its board's special route stayed unfound
+ * (docs/game/ways-on.md, The teases: the ROUTE panel's faded row) */
+#define RUN_DARK_TAKEN 1
+#define RUN_ROUTE_MISSED 2
+
 /* The ways act `act` (0-based) may take once the act before it ends
  * (docs/world/home/: the town's ports): its own area, the other way's and the
  * dark way's where the act has them, each with the guardian the run will

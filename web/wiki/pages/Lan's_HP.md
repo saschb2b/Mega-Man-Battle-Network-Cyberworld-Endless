@@ -23,13 +23,14 @@ Every way is chosen at the pink pad. Where it is the one way, the pad warps as B
 
 ![The ROUTE screen in Lan's HP: two ways on, each with its guardian](shots/route-home.png)
 
-Each way on is a row: its area, and at the row's right end its guardian behind a small diamond, his name where MegaMan has battled him and NEW where he has not. The picture at the foot shows the same: a slot a guardian, his Navi chip's icon or "?".
+Each way on is a row: its area, and at the row's right end its guardian behind a small diamond, his name where MegaMan has battled him and NEW where he has not. The picture at the foot shows the same: a slot a guardian, his Navi chip's icon, or his signal as a moving wave where MegaMan cannot name him (a slow red one for the Cybeast).
 
 | Row | Where it leads |
 | --- | --- |
 | A square before its name | The act's own area, or its other way |
 | A plus | The special route found on a dark layer ([[Liberation_Missions]]) |
-| "Sealed", a barred frame | The dark way into the [[Undernet]] while the Secret Area stands uncleared; no A takes it |
+| "Sealed", a barred frame | The dark way into the [[Undernet]] while the Secret Area stands uncleared; no A takes it, and its line runs off the picture's edge |
+| "???", a frame's corners, faded | A route left unfound on the dark layer of the act just won ([[Liberation_Missions]]); no A takes it, and it is gone at the next visit |
 
 A takes the row, B closes the screen, and the pad asks again when MegaMan steps on it anew. Once the Secret Area has been cleared the dark way is a row like the others. L or R turns to the ways back ([[#Going_back|Going back]]).
 
@@ -41,7 +42,7 @@ MegaMan arrives on the blue pad facing up the corridor, so a step forward is the
 
 MegaMan has not been through a way on, so he never says where it leads; the rows name the areas, as the PET knows them. Beside the picture he says what he reads through the way under the cursor: the feel of its data ("Whoa,salty data! Like the sea!", "The data over there is old!" for the older net's) and a strong Navi's signal. He names the Navi only where he has battled him before. The act's card on arrival is the reveal, as on any [[Layers|layer]].
 
-Of the sealed dark way he says it is sealed and what would open it.
+Of the sealed dark way he says it is sealed and what would open it. Of a route left in the dark he only wonders what the dark spot was hiding.
 
 Where the pink pad is the one way there is no screen, and A facing it from its edge has him read it.
 

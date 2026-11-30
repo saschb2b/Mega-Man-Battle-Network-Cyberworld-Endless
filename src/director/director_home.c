@@ -162,6 +162,8 @@ void home_route_passed(void) {
 	for (int k = 0; k < nways; ++k) offered |= ways[k].route;
 	run.route_way = (uint8_t)(offered && ways[taken].route ? next_act() + 1 : 0);
 	if (offered) run.route_found = 0;
+	/* (a route left unfound: said at this fork, on its faded row, and no more) */
+	run.dark_taken = (uint8_t)(run.dark_taken & ~RUN_ROUTE_MISSED);
 	if (offered && emu_debug_on()) fprintf(stderr, "home: the special route %s\n", run.route_way ? "taken" : "passed by");
 }
 

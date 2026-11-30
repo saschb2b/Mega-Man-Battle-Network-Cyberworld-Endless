@@ -79,6 +79,13 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 		for (int r = 0; r < 4; ++r) { fill_rect(x - 3 + r, y - r, 2, 1, c); fill_rect(x - 3 + r, y + r, 2, 1, c); }
 		fill_rect(x - 2, y - 1, 6, 3, c);
 		break;
+	case WAY_MISSED:
+		/* (not found: a frame's corners, nothing between them) */
+		for (int k = 0; k < 4; ++k) {
+			int cx = x + (k & 1 ? 2 : -3), cy = y + (k & 2 ? 2 : -3);
+			fill_rect(cx, cy, 2, 2, c);
+		}
+		break;
 	case WAY_SEALED:
 		/* (shut: an empty frame, barred) */
 		fill_rect(x - 3, y - 3, 7, 7, c);
@@ -110,17 +117,35 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 #define PLATE_HI rgba(107, 222, 255, 255)
 #define PLATE_INK rgba(10, 58, 80, 255)
 
-/* a trace from (x0, y0) to (x1, y1), straight along one axis: two pixels of its colour and one of its shade, the cursor's a pixel more */
-static void trace(int x0, int y0, int x1, int y1, bool on, bool dashed) {
-	SDL_Color c = on ? TRACE_ON : TRACE_OFF, lo = on ? TRACE_ON_LO : TRACE_OFF_LO;
-	int t = on ? 3 : 2, xa = x0 < x1 ? x0 : x1, xb = x0 < x1 ? x1 : x0, ya = y0 < y1 ? y0 : y1, yb = y0 < y1 ? y1 : y0;
+#define ROUTE_INK rgba(107, 255, 140, 255)    /* a route found in the dark: a liberated panel's green */
+#define ROUTE_INK_LO rgba(24, 148, 82, 255)
+#define SHUT_INK rgba(74, 115, 148, 255)      /* a way no A takes: a trace gone dim */
+
+/* a trace from (x0, y0) to (x1, y1), straight along one axis, in `c` over
+ * a pixel of `lo`, `t` wide; `gap` 0 whole, else a dash of two every `gap` */
+typedef struct { SDL_Color c, lo; int t; } Ink;
+static void trace_in(int x0, int y0, int x1, int y1, const Ink *k, int gap) {
+	int t = k->t, xa = x0 < x1 ? x0 : x1, xb = x0 < x1 ? x1 : x0, ya = y0 < y1 ? y0 : y1, yb = y0 < y1 ? y1 : y0;
 	bool flat = ya == yb;
 	int len = flat ? xb - xa + 1 : yb - ya + 1;
-	for (int i = 0; i < len; i += dashed ? 4 : len) {
-		int n = dashed ? (len - i < 2 ? len - i : 2) : len;
-		if (flat) { fill_rect(xa + i, ya - t / 2, n, t, c); fill_rect(xa + i, ya - t / 2 + t, n, 1, lo); }
-		else { fill_rect(xa - t / 2, ya + i, t, n, c); fill_rect(xa - t / 2 + t, ya + i, 1, n, lo); }
+	for (int i = 0; i < len; i += gap ? gap : len) {
+		int n = gap ? (len - i < 2 ? len - i : 2) : len;
+		if (flat) { fill_rect(xa + i, ya - t / 2, n, t, k->c); fill_rect(xa + i, ya - t / 2 + t, n, 1, k->lo); }
+		else { fill_rect(xa - t / 2, ya + i, t, n, k->c); fill_rect(xa - t / 2 + t, ya + i, 1, n, k->lo); }
 	}
+}
+
+/* a way's ink: the cursor's gold and a pixel wider under the cursor, else its kind's */
+static Ink way_ink(int kind, bool on) {
+	if (on) return (Ink){ TRACE_ON, TRACE_ON_LO, 3 };
+	if (kind == WAY_SPECIAL) return (Ink){ ROUTE_INK, ROUTE_INK_LO, 2 };
+	if (WAY_SHUT(kind)) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
+	return (Ink){ TRACE_OFF, TRACE_OFF_LO, 2 };
+}
+
+static void trace(int x0, int y0, int x1, int y1, bool on, bool dashed) {
+	Ink k = way_ink(WAY_LINE, on);
+	trace_in(x0, y0, x1, y1, &k, dashed ? 4 : 0);
 }
 
 /* a layer's plate, 13 x 11 round (x, y): a pill's light top and dark foot, its kind's shape in ink */
@@ -152,17 +177,43 @@ static void chip_icon(int chip, int x, int y) {
 	if (chips_bytes(at, 128)) rom_tiles(at - 0x08000000u, R.layout->chip_icon_pal, x, y, 2, 2, 0);
 }
 
+/* A signal MegaMan cannot name, a wave across the guardian's place as a
+ * scope draws one, moving: a Navi's quick and even, the Cybeast's slow,
+ * heavy and red, one down a dark way Nebula's purple and breaking up. The
+ * picture of what his read says in words ("A strong Navi's signal...",
+ * "Something's growling down there...", home_words.c), where a "?" in a
+ * box said only that nothing was known. */
+#define BEAST_INK rgba(255, 90, 66, 255)
+static void wave_row(int x, int y, int kind, int phase, int amp) {
+	static const int8_t quick[16] = { 0, 2, 5, 3, -1, -5, -3, 0, 1, 4, 2, -2, -4, -1, 0, 0 };
+	static const int8_t heavy[16] = { 0, 0, 1, 3, 6, 7, 6, 3, 0, -3, -6, -7, -6, -3, -1, 0 };
+	const int8_t *w = kind == SIGNAL_BEAST ? heavy : quick;
+	SDL_Color c = kind == SIGNAL_BEAST ? BEAST_INK : kind == SIGNAL_DARK ? MARK : PLATE_HI;
+	int prev = w[phase & 15] * amp / 7;
+	for (int i = 0; i < 14; ++i) {
+		int v = w[(phase + i + 1) & 15] * amp / 7, lo = v < prev ? v : prev, hi = v < prev ? prev : v;
+		/* (a dark way's breaks up: a column in five gone, moving the other way) */
+		if (kind != SIGNAL_DARK || (i + FK.t / 7) % 5) fill_rect(x - 7 + i, y + lo, 1, hi - lo + 1, c);
+		prev = v;
+	}
+}
+
+static void signal_wave(int x, int y, int kind) {
+	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
+	/* (the Cybeast's swells and sinks, a breath) */
+	int breath = FK.t / 10 % 8;
+	wave_row(x, y, kind, FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6);
+}
+
 /* the guardian's place, 18 x 18 round (x, y): STATUS's slot with his Navi
- * chip's icon where MegaMan knows him, "?" where he does not; the sealed
- * way's, barred; EQUIP's corners round the one the cursor's way leads to */
+ * chip's icon where MegaMan knows him, his signal where he does not;
+ * EQUIP's corners round the one the cursor's way leads to */
 static void guardian_slot(int x, int y, const ForkWay *w, bool on) {
-	bool sealed = w->kind == WAY_SEALED;
-	fill_rect(x - 9, y - 9, 18, 18, sealed ? SEALED_INK : WHITE);
+	fill_rect(x - 9, y - 9, 18, 18, WHITE);
 	fill_rect(x - 8, y - 8, 16, 16, LOOK_SLOT);
-	if (sealed) shape(x, y, WAY_SEALED, SEALED_INK, 0);
-	else if (w->known && w->boss_chip) chip_icon(w->boss_chip, x - 8, y - 8);
-	else if (w->known) { for (int r = 0; r <= 4; ++r) { fill_rect(x - r, y - 4 + r, 2 * r + 1, 1, WHITE); fill_rect(x - r, y + 4 - r, 2 * r + 1, 1, WHITE); } }
-	else look_text(x, y - 6, "?", LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
+	if (w->known && w->boss_chip) chip_icon(w->boss_chip, x - 8, y - 8);
+	else if (!w->known || w->signal == SIGNAL_BEAST) signal_wave(x, y, w->signal);
+	else { for (int r = 0; r <= 4; ++r) { fill_rect(x - r, y - 4 + r, 2 * r + 1, 1, WHITE); fill_rect(x - r, y + 4 - r, 2 * r + 1, 1, WHITE); } }
 	if (on) look_corners(x - 11, y - 11, 22, 22);
 }
 
@@ -182,7 +233,7 @@ static void slot_note(SDL_Rect s, const char *note) {
 /* a way's place across the slot, `i` of `n` round its middle, `step` apart */
 static int across(int cx, int i, int n, int step) {
 	if (n == 1) return cx;
-	return n == 2 ? cx + (i ? step : -step) : cx + (i - 1) * 19;
+	return n == 2 ? cx + (i ? step : -step) : cx + (i - 1) * 18;
 }
 
 /* the ways back: a plate each, out from where he stands */
@@ -199,40 +250,68 @@ static void slot_back(SDL_Rect s, int n, int on, int cx, int foot) {
 		}
 }
 
+/* The Glitch layer's way slips sideways and breaks into dashes now and
+ * then, with its row's letters (glitched, below): how far, 0 while it
+ * holds. It tears and still joins the guardian's: it does lead there. */
+static int slip(int kind) {
+	if (kind != WAY_GLITCH || FK.t / 9 % 7) return 0;
+	return (FK.t / 3 % 3 - 1) * 2;
+}
+
 /* an act's fork: its second layer and the layer in its place, side by side, both on to the one guardian */
 static void slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
 	int gy = s.y + 11, top = s.y + 24, py = s.y + 32, bus = s.y + 41;
 	for (int pass = 0; pass < 2; ++pass)
 		for (int i = 0; i < 2; ++i) {
 			if ((i == on) != (pass == 1)) continue;
-			int px = across(cx, i, 2, 15);
-			trace(cx, foot - 5, cx, bus, i == on, false);
-			trace(cx, bus, px, bus, i == on, false);
-			trace(px, bus, px, py + 6, i == on, false);
-			trace(px, py - 6, px, top, i == on, false);
-			trace(px, top, cx, top, i == on, false);
-			trace(cx, top, cx, gy + 9, i == on, false);
+			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, 2, 15) + j, gap = j ? 4 : 0;
+			Ink k = way_ink(WAY_LINE, i == on);
+			trace_in(cx, foot - 5, cx, bus, &k, 0);
+			trace_in(cx, bus, px, bus, &k, gap);
+			trace_in(px, bus, px, py + 6, &k, gap);
+			trace_in(px, py - 6, px, top, &k, gap);
+			trace_in(px, top, cx, top, &k, gap);
+			trace_in(cx, top, cx, gy + 9, &k, 0);
 		}
 	for (int i = 0; i < 2; ++i) {
 		const ForkWay *w = &FK.o.w[at[i]];
-		plate(across(cx, i, 2, 15), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
+		plate(across(cx, i, 2, 15) + slip(w->kind), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
 	}
 	guardian_slot(cx, gy, &FK.o.w[at[0]], on >= 0);
 }
 
-/* an act's ways: a guardian each, side by side over where he stands */
+/* A way no A takes leaves the map: no guardian's place stands at its end.
+ * It turns off the stem under the others' and runs to the slot's edge:
+ * the sealed dark way in dashes, barred there; a route left unfound in
+ * dots that thin out and end in nothing. */
+static void off_map(int cx, int y, int edge, int kind, bool on) {
+	Ink k = way_ink(kind, on);
+	if (kind == WAY_SEALED) {
+		trace_in(cx + 3, y, edge - 9, y, &k, 4);
+		shape(edge - 4, y, WAY_SEALED, k.c, 0);
+		return;
+	}
+	for (int x = cx + 4, step = 3; x < edge - 3; x += step, ++step) fill_rect(x, y - 1, 2, 2, k.c);
+}
+
+/* an act's ways: a guardian each, side by side over where he stands; a
+ * route found in the dark comes in from off the map, its own green */
 static void slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot) {
-	int gy = s.y + 13, bus = s.y + 33;
+	int gy = s.y + 13, bus = s.y + 33, edge = s.x + s.w - 1, open = n;
+	while (open > 0 && WAY_SHUT(FK.o.w[at[open - 1]].kind)) --open;
 	for (int pass = 0; pass < 2; ++pass)
 		for (int i = 0; i < n; ++i) {
 			if ((i == on) != (pass == 1)) continue;
-			int gx = across(cx, i, n, 14);
-			bool sealed = FK.o.w[at[i]].kind == WAY_SEALED;
-			trace(cx, foot - 5, cx, bus, i == on, false);
-			trace(cx, bus, gx, bus, i == on, sealed);
-			trace(gx, bus, gx, gy + 9, i == on, sealed);
+			int kind = FK.o.w[at[i]].kind, gx = across(cx, i, open, 14);
+			Ink k = way_ink(kind, i == on);
+			if (i < open || i == on) trace_in(cx, foot - 5, cx, bus, &k, 0);
+			if (i >= open) { off_map(cx, bus + 6, edge, kind, i == on); continue; }
+			trace_in(cx, bus, gx, bus, &k, 0);
+			trace_in(gx, bus, gx, gy + 9, &k, 0);
+			/* (found in the dark: it comes in where a shut way leaves, from off the map) */
+			if (kind == WAY_SPECIAL) trace_in(cx + 3, bus + 6, edge - 2, bus + 6, &k, 4);
 		}
-	for (int i = 0; i < n; ++i) guardian_slot(across(cx, i, n, 14), gy, &FK.o.w[at[i]], i == on);
+	for (int i = 0; i < open; ++i) guardian_slot(across(cx, i, open, 14), gy, &FK.o.w[at[i]], i == on);
 }
 
 static void slot(int x, int y) {
@@ -286,7 +365,7 @@ static void row(SDL_Rect f, int r, int way, int h, bool two) {
 	const ForkWay *w = &FK.o.w[way];
 	/* (a row of one line stands in its cell's middle) */
 	int y = f.y + r * h + (two ? 2 : (h - LOOK_TEXT_H) / 2), x = f.x + NAME_IN, right = f.x + f.w - 4;
-	bool sealed = w->kind == WAY_SEALED, tall = two;
+	bool sealed = WAY_SHUT(w->kind), tall = two;
 	SDL_Color ink = sealed ? SEALED_INK : LOOK_TEXT;
 	if (r) fill_rect(f.x + 2, f.y + r * h, f.w - 4, 1, LOOK_SHADE);
 	if (way == FK.cursor) {

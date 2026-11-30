@@ -47,6 +47,24 @@ MANY = {
         ] + PANEL + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
+    'route-missed': dict(
+        GUARDS="A dark layer's route left unfound (--dev missed): the ROUTE panel's third row, faded, which no A takes, the ways on beside it as ever.",
+        START=HOME + ' --dev missed',
+        STEPS=ARRIVED + [
+            ('do', PAD), ('until', 'ways=up', 300),
+            ('expect', 'waykinds=line line missed'),
+            ('expect', 'wayrow=0'),
+            ('do', 'press DOWN; wait 10; press DOWN; wait 150'),
+            ('expect', 'wayrow=2'),
+            ('expect', 'wayto=???'),
+            ('expect', 'wayready=no'),
+            ('do', 'press A; wait 40'),
+            ('expect', 'ways=up'),                                      # no A takes it
+            ('do', 'press UP; wait 10; press UP; wait 10'),
+            ('expect', 'wayrow=0'),
+        ] + TAKE + ON_LAYER + [
+            ('expect', 'layer=7'),
+        ]),
     'pink-pad-other-way': dict(
         GUARDS="The panel's other row: the next act's first layer by the other way.",
         START=HOME,
