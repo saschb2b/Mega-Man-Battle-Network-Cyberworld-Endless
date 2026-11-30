@@ -19,8 +19,9 @@ after it to the case's last.
                                                 pixels that differ), INCONCLUSIVE (a side has no frames, or never shows)
   python3 tools/xbracket.py compare --mutation NAME   the same with BN6's side broken on purpose (MUTATIONS): must FAIL
 
-Cases (CASES): t0-t3 each tournament's first round, MegaMan and seven of BN4's Navis in, no round won; settled The Den
-Battle Tournament after its first round, four through and four out this round. Local only: BN4's ROM and the
+Cases (CASES): t0-t2 each tournament's first round, MegaMan and seven of BN4's Navis in, no round won; settled The Den
+Battle Tournament after its first round, four through and four out this round. No t3: the move draws the Free Tournament
+as the other three (src/emu/xbracket.c, free_stage), where BN4's mode 0x24 draws no plate of it. Local only: BN4's ROM and the
 cyberworld-romlab image (tools/romlab); nothing of the ROM's is written outside .build/."""
 import argparse
 import glob
@@ -50,7 +51,7 @@ FIRST = [(MEGAMAN, ENTRANT_IN, 0), (0x00, ENTRANT_IN, 1), (0x03, ENTRANT_IN, 2),
          (0x09, ENTRANT_IN, 4), (0x11, ENTRANT_IN, 5), (0x01, ENTRANT_IN, 6), (0x02, ENTRANT_IN, 7)]
 SETTLED = [(MEGAMAN, ENTRANT_IN | 1, 0), (0x00, ENTRANT_OUT, 1), (0x03, ENTRANT_IN | 1, 2), (0x04, ENTRANT_OUT, 3),
            (0x09, ENTRANT_OUT, 4), (0x11, ENTRANT_IN | 1, 5), (0x01, ENTRANT_IN | 1, 6), (0x02, ENTRANT_OUT, 7)]
-CASES = {'t0': (0, FIRST), 't1': (1, FIRST), 't2': (2, FIRST), 't3': (3, FIRST), 'settled': (0, SETTLED)}
+CASES = {'t0': (0, FIRST), 't1': (1, FIRST), 't2': (2, FIRST), 'settled': (0, SETTLED)}
 # BN6's side broken as a move would be: each must FAIL the compare (the comparator's own check)
 ALLOWED = ('the first frame shown one colour on both sides: the backdrop of the map the screen was opened from (BN4\'s Lan\'s room, '
            'BN6\'s net layer), every layer off by BN4_MAP_LEAVE\'s DISPCNT (BN4) and its copy in the entry (BN6) until the screen\'s own '
@@ -58,8 +59,7 @@ ALLOWED = ('the first frame shown one colour on both sides: the backdrop of the 
 # the move broken on purpose (CYBERWORLD_XBRACKET_MUTATE, src/emu/xbracket.c): BN6's side run with it must differ from BN4's more
 # than the move does (its rows, or frames the move matches)
 MOVE_MUTATIONS = {
-    'tournaments': 'the shims of eToolkit +0x3C give the next tournament\'s record (a RAM word of the move placed wrong); not t3, '
-                   'whose plates come from the Free Tournament\'s own list (0x020014F0), not these records',
+    'tournaments': 'the shims of eToolkit +0x3C give the next tournament\'s record (a RAM word of the move placed wrong)',
 }
 MOVE_MUTATION_CASES = {'tournaments': ('t0', 't1', 't2', 'settled')}
 MUTATIONS = {

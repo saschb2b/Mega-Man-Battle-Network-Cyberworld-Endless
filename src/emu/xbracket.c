@@ -158,6 +158,25 @@ static void song_stage(void) {
 	if (p) put16(p, (uint16_t)(0x2000u | (slot & 0xFF)));
 }
 
+/* the Free Tournament drawn and left as the other three are (docs/multirom/bn4-tournament.md, The Free Tournament in a run): the
+ * screen's three tests of BN4_TOURNAMENT_FREE made to test a tournament none is (0xFF), so its plates and lines are spawned from
+ * the record, its menu sprites run and A, B or START fades it out; the title and its colours stay the Free Tournament's. BN4's
+ * own mode 0x34 does what those tests skip, from a list of its own a run has not */
+static void free_stage(void) {
+	static const uint32_t site[] = { BN4_BRACKET_FREE_SPAWN, BN4_BRACKET_FREE_RUN, BN4_BRACKET_FREE_KEYS };
+	for (unsigned i = 0; i < sizeof site / sizeof *site && !xv_failed(); ++i) {
+		const uint8_t *rom = XR[XROM_BN4_RED_SUN_US].data + (site[i] - BUS);
+		uint32_t at = xvirus_code_at(&xbracket_bn4, site[i]);
+		uint16_t op = get16(rom);
+		if (!at || (op & 0xF8FFu) != (0x2800u | BN4_TOURNAMENT_FREE)) {
+			xv_fail("its test of the Free Tournament at %08x", (unsigned)site[i]);
+			return;
+		}
+		uint8_t *p = xv_put(at, 2, false);
+		if (p) put16(p, (uint16_t)(op | 0xFFu));
+	}
+}
+
 bool xbracket_install(void) {
 	if (installed) return true;
 	if (!emu_ready() || !XR[XROM_BN4_RED_SUN_US].data || !R.data) return false;
@@ -166,6 +185,7 @@ bool xbracket_install(void) {
 		stubs_stage();
 		sites_stage();
 		song_stage();
+		free_stage();
 		xbracket_faces_stage();
 	}
 	/* (its mode in BN6's main modes' table, empty there) */
