@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-11-30T22:30:00Z
-* **Update**: project/discord.md (after a release, the threads it resolved are answered with the version and closed; a post of several ideas stays open while one is).

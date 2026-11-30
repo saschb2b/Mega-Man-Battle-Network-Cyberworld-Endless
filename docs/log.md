@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-11-30
+* **Update**: project/discord.md (after a release, the threads it resolved are answered with the version and closed; a post of several ideas stays open while one is).
 * **Update**: project/itch.md's record (docs/itch/: the description as 0.25.0 has it, eleven folders, a run's form and the tournament off the way; 0.25.0's devlog post recorded).
 * **Update**: project/youtube.md (0.25.0's trailer up, thumbnail A).
 * **Update**: project/discord.md (a release's trailer on YouTube as its own message beside the release's post, read from dev's table; posted alone once uploaded after the tag), project/youtube.md (the release's step ends with the video's link on Discord).
