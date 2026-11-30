@@ -133,6 +133,15 @@ files and reports; it starts no fix unless asked. The first sweeps:
 issues 731 to 734 (21 November), 835 to 842 and 846, 912 to 914 (25
 November) and the ideas forum's first eight, 915 to 922 (26 November).
 
+After a release, what it resolved is answered where it came from (the
+owner, 30 November 2026): one line in his voice with the version and the
+release's link, drafted for his OK; a forum post then gets **Solved**
+where it is a help post, and is **closed**. Closing archives a post, out
+of the forum's list but readable and searchable, and it opens again by
+itself when anyone writes in it, so a fault that came back is heard. A
+post holding several ideas stays open while one of them is. Locking stays
+for Not planned. How it is done is the discord-sweep skill's section 8.
+
 ## Releases there
 
 Each release posts itself in `#announcements`: `release.yml` calls

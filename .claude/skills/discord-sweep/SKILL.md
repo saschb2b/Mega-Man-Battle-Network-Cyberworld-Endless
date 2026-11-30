@@ -33,8 +33,11 @@ German: Tags bearbeiten, Nachricht senden, Post schließen.
 - **Tickets only.** A sweep files and reports. It starts no fix and no
   session unless he asks in the same breath ("just creating tickets for
   now").
+- **After a release, its resolved threads are closed** (30 November
+  2026, "can we close them?"): section 8. That is the one closing the
+  sweep does, and only on the owner's OK of the drafted replies.
 - Nothing else on the server is the sweep's: no other post, no reaction,
-  no closing, locking, pinning or deleting, no moderation, no direct
+  no locking, pinning or deleting, no moderation, no direct
   message, no setting. The thread menu that holds the tags holds *Post
   löschen* two entries below, which is why the tag is set through the
   helper and by its id, never by a click on a guessed place.
@@ -261,6 +264,40 @@ A table of what was filed (issue, what, from whom, where it stands),
 then only what he must know or decide: which issues wait on a player's
 answer (and the drafted question for it), which of his standing calls
 an idea touches, and what was not filed and why. Offer the fixes; do not start them.
+
+## 8. After a release: close what it resolved
+
+Each release's issues that came from Discord (their bodies hold the
+message's link, `gh issue list --search "discord.com/channels in:body"`,
+or "Reported on Discord by" without one: find the message as section 2
+does) are answered where they came from, once the release is out:
+
+- **Draft first, post on his OK.** One line each in his voice, the
+  version and the release's link: `it's in 0.25.0 -> what it is LINK` for
+  an idea, `fixed in 0.25.0 -> LINK` for a report. Hand him the list.
+- **A forum post** gets the line (`cw.post`), the help forum's **Solved**
+  tag where it is a help post (`cw.tag`), and is **closed**: Close
+  (*Post schließen*) archives it, out of the forum's list into "Ältere
+  Posts", readable and searchable, and it opens again by itself if
+  anyone writes in it, so a "still broken" comes back. Never *Post
+  sperren* (lock), which is for Not planned and his alone.
+- **A post that holds several ideas** stays open while any of its issues
+  is (`gh issue list --search "THREAD_ID in:body"`); its line names
+  what shipped and what is still open.
+- **A message in a text channel** gets the line as a reply (`cw.reply`);
+  nothing to close there.
+
+Closing takes real input, not script: a scripted click or press on the
+menu's entry changes nothing. With Chrome's window in front: `find` the
+post's entry in the sidebar ("NAME (Thread)"), a real `right_click` on
+its ref; check the open menu is that post's
+(`document.getElementById('thread-context-devmode-copy-id-THREAD_ID')`)
+and that `thread-context-archive-thread` reads *Post schließen*; `find`
+"menu item Post schließen" and a real `left_click` on its ref. *Post
+löschen* is in the same menu: click only that ref, by its name, never a
+place. Closed, the post leaves the sidebar's threads. The first: 0.25.0's
+Seeded mode, Don't Hold B and HP Cap?, closed; Greg's idea left open on
+its Program Advance pack (30 November 2026).
 
 ## What Discord's page does
 
