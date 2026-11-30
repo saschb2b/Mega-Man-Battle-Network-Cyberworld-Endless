@@ -332,6 +332,9 @@ static int exit_far(void) {
 	ng_walk_past_signature(dist);
 	int best = 0, bd = -1;
 	for (int i = 0; i < layer.nrooms; ++i) {
+		/* (never a tournament's ring: the way on stood in its middle, a warp
+		 * pad under the three, and the owner took the ring for a portal) */
+		if (i == layer.ring) continue;
 		int d = dist[layer.rooms[i].ay][layer.rooms[i].ax];
 		if (d > bd) { bd = d; best = i; }
 	}

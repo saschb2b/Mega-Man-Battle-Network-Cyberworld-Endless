@@ -263,6 +263,8 @@ static int pads_stamped(const Learned *L, PadAt *at, int max) {
 	if (!L->pad.ok) return 0;
 	for (int i = 0; i < layer.nrooms && n < max; ++i) {
 		const Room *m = &layer.rooms[i];
+		/* (a tournament's ring is no pad to look at: the stamp reads as a warp's, the owner's "u used a portal. no.") */
+		if (i == layer.ring) continue;
 		if (m->w != 3 || m->h != 3 || !(m->kind == ROOM_PAD || (nm_cur->pad && nm_cur->pad[m->y * nm_cur->gw + m->x] && m->kind == ROOM_PLATFORM))) continue;
 		bool flat = true;
 		for (int y = m->y; y < m->y + 3; ++y)
