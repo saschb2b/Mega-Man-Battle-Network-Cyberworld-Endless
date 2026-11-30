@@ -1,3 +1,0 @@
-by: claude-code/claude-fable-5-2
-at: 2026-11-29T23:49:46Z
-* **Update**: game/ways-on.md (The teases: a guardian not known drawn as his signal, a way no A takes leaving the map, a found route coming in from off it, the Glitch way tearing, and the faded row of a dark layer's route left unfound; the owner's ninth call), game/liberation/special-routes.md (a route left unfound told at home), devtools/dev-menu.md (`missed`), devtools/scenarios.md (`missed` among the rows' kinds), engine/saves.md (`run.dark_taken`'s second bit).
