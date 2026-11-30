@@ -165,7 +165,8 @@ static void state_path(char *out, size_t n) { snprintf(out, n, "%s/%s", g_data_d
 static bool load_boot(void) {
 	char path[600];
 	state_path(path, sizeof path);
-	struct VFile *vf = VFileOpen(path, O_RDONLY);
+	char as[1300];
+	struct VFile *vf = VFileOpen(cw_path_utf8(path, as, sizeof as), O_RDONLY);   /* (mGBA's paths: compat.h) */
 	if (!vf) return false;
 	bool ok = mCoreLoadStateNamed(core, vf, SAVESTATE_SAVEDATA);
 	vf->close(vf);
@@ -191,10 +192,10 @@ static uint32_t boot_keys(int f) {
  * not */
 static bool boot_kept(void) {
 	if (!G->on_map()) return false;
-	char path[600], tmp[640];
+	char path[600], tmp[640], as[1300];
 	state_path(path, sizeof path);
 	snprintf(tmp, sizeof tmp, "%s.tmp", path);
-	struct VFile *vf = VFileOpen(tmp, O_CREAT | O_TRUNC | O_RDWR);
+	struct VFile *vf = VFileOpen(cw_path_utf8(tmp, as, sizeof as), O_CREAT | O_TRUNC | O_RDWR);
 	if (vf) {
 		bool ok = mCoreSaveStateNamed(core, vf, SAVESTATE_SAVEDATA);
 		vf->close(vf);
@@ -343,7 +344,8 @@ void guest_frame_quiet(uint32_t keys) {
 const uint32_t *guest_video(void) { return video; }
 
 bool guest_state_save(const char *path) {
-	struct VFile *vf = ready ? VFileOpen(path, O_CREAT | O_TRUNC | O_RDWR) : NULL;
+	char as[1300];
+	struct VFile *vf = ready ? VFileOpen(cw_path_utf8(path, as, sizeof as), O_CREAT | O_TRUNC | O_RDWR) : NULL;
 	if (!vf) return false;
 	bool ok = mCoreSaveStateNamed(core, vf, SAVESTATE_SAVEDATA);
 	vf->close(vf);

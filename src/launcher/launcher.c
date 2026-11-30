@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "compat.h"
 #include "audio.h"
 #include "controls.h"
 #include "game.h"
@@ -168,6 +169,7 @@ static bool dropped(void) {
 	char path[1024];
 	if (pick_busy() || pick_saves_busy()) return false;
 	if (!platform_dropped(path, sizeof path)) return false;
+	cw_path_from_utf8(path, sizeof path);
 	size_t n = strlen(path);
 	if (n > 7 && !SDL_strcasecmp(path + n - 7, ".cwsave")) {
 		launcher_saves.import(path);

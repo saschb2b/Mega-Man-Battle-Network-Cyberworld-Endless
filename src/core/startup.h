@@ -24,6 +24,9 @@
  * stderr go nowhere, to logcat under "Cyberworld" (the online lines, the
  * Arena's hashes and stalls, frame_log's); elsewhere where it went */
 void startup_output(void);
+/* The arguments as the program's own paths: SDL hands them over as UTF-8
+ * whatever Windows' code page is (compat.h); elsewhere as they came */
+void startup_args(int argc, char **argv);
 /* The ROMs read, said at the start */
 void say_roms(void);
 void data_dir_setup(bool given);

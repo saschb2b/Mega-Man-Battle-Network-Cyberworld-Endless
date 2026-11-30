@@ -1,0 +1,3 @@
+by: claude-code/claude-fable-5-2
+at: 2026-11-30T20:15:00Z
+* **Update**: engine/saves.md (A checkpoint that does not load: CONTINUE back to the title with a note, the run's files kept; its cause on Windows, mGBA's UTF-8 path under an older code page, issue #1000), devtools/scenarios.md (the damage and untouched steps), code/platforms.md (the Windows row: where the manifest's UTF-8 does not hold).

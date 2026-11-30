@@ -49,6 +49,10 @@ static void *output_pump(void *arg) {
 }
 #endif
 
+void startup_args(int argc, char **argv) {
+	for (int i = 1; i < argc; ++i) cw_path_from_utf8(argv[i], strlen(argv[i]) + 1);
+}
+
 void startup_output(void) {
 #ifdef __ANDROID__
 	pthread_t pump;

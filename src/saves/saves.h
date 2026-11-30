@@ -17,6 +17,9 @@ void saves_import(const char *path);
  * (the ROMs screen takes its own), and over the first two the copy's
  * place holding saves not answered yet, compared */
 void saves_tick(void);
+/* The title's note where CONTINUE's checkpoint did not load, the run kept
+ * as it was (scene_title.c; issue #1000) */
+const char *saves_unloaded_note(void);
 /* The title's key for it: L let go with no SELECT while it was held (L
  * with SELECT is the sprite gallery's), SAVES opened; true where it took
  * the press */

@@ -12,6 +12,7 @@
 #include <emscripten.h>
 #endif
 
+#include "compat.h"
 #include "audio.h"
 #include "launcher_saves.h"
 #include "mirror.h"
@@ -291,6 +292,8 @@ bool saves_key(void) {
 	return true;
 }
 
+const char *saves_unloaded_note(void) { return saves_unloaded_text(); }
+
 void saves_tick(void) {
 	const Scene *scene = scene_current();
 	if (scene != &scene_title && scene != &scene_launcher && scene != &scene_saves) return;
@@ -299,6 +302,7 @@ void saves_tick(void) {
 	char path[1100];
 	/* (the ROMs screen takes its own drops: a ROM or a .cwsave) */
 	if (scene != &scene_launcher && platform_dropped(path, sizeof path)) {
+		cw_path_from_utf8(path, sizeof path);
 		size_t n = strlen(path);
 		if (n > 7 && !SDL_strcasecmp(path + n - 7, ".cwsave")) {
 			saves_import(path);

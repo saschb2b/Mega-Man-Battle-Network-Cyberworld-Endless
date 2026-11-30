@@ -376,3 +376,5 @@ const char *saves_word_yes(void) { return "Yes"; }
 const char *saves_word_no(void) { return "No"; }
 const char *saves_word_device(void) { return "THIS DEVICE"; }
 const char *saves_word_information(void) { return "INFORMATION"; }
+
+const char *saves_unloaded_text(void) { return "The run did not load. It is kept."; }

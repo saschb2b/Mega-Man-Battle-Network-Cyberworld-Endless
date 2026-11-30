@@ -43,8 +43,17 @@ static uint32_t video[EMU_W * EMU_H];
 static int out_rate = 48000;
 
 
+/* mGBA's words kept quiet, but why a state was refused (another game's,
+ * cut short, a ROM of another size): the log then says what made a
+ * CONTINUE go back to the title (issue #1000) */
+static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) __attribute__((format(printf, 4, 0)));
 static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) {
-	(void)l; (void)c; (void)lv; (void)f; (void)a;
+	(void)l;
+	const char *cat = mLogCategoryName(c);
+	if (!(lv & (mLOG_WARN | mLOG_ERROR)) || !cat || (strcmp(cat, "GBA Savestate") && strcmp(cat, "Savestate"))) return;
+	fprintf(stderr, "emu: %s: ", cat);
+	vfprintf(stderr, f, a);
+	fputc('\n', stderr);
 }
 static struct mLogger logger = { .log = quiet };
 
@@ -542,20 +551,21 @@ bool emu_keep(uint32_t addr, const void *was, const void *now, size_t len) {
 /* A path for mGBA's own files: on the 3DS they go to the SD card's file
  * system itself, which takes a path from its root, without the C
  * library's "sdmc:" (a state was never written there) */
-static const char *vf_path(const char *path) {
+static const char *vf_path(const char *path, char *buf, size_t n) {
 #ifdef __3DS__
 	if (!strncmp(path, "sdmc:", 5)) return path + 5;
 #endif
-	return path;
+	/* (and on Windows as UTF-8, which mGBA takes it for: compat.h) */
+	return cw_path_utf8(path, buf, n);
 }
 
 bool emu_save_state(const char *path) {
 	wait_frame();
 	if (!core) return false;
 	/* written beside, then renamed over: a power cut keeps the old state */
-	char tmp[640];
+	char tmp[640], as[1300];
 	snprintf(tmp, sizeof tmp, "%s.tmp", path);
-	struct VFile *vf = VFileOpen(vf_path(tmp), O_CREAT | O_TRUNC | O_RDWR);
+	struct VFile *vf = VFileOpen(vf_path(tmp, as, sizeof as), O_CREAT | O_TRUNC | O_RDWR);
 	if (!vf) return false;
 	/* (with the game's own bytes where the engine keeps RAM patched: a
 	 * state holds the game's RAM, whatever build loads it) */
@@ -609,7 +619,8 @@ bool emu_load_state(const char *path) {
 	save_queue_wait();
 	wait_frame();
 	if (!core) return false;
-	struct VFile *vf = VFileOpen(vf_path(path), O_RDONLY);
+	char as[1300];
+	struct VFile *vf = VFileOpen(vf_path(path, as, sizeof as), O_RDONLY);
 	if (!vf) return false;
 	bool ok = mCoreLoadStateNamed(core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC);
 	vf->close(vf);

@@ -21,9 +21,10 @@
 #include "platform.h"
 #include "rom.h"
 
-/* UTF-16 to UTF-8 with '/' */
-static bool utf8(const wchar_t *w, char *out, size_t n) {
-	if (WideCharToMultiByte(CP_UTF8, 0, w, -1, out, (int)n, NULL, NULL) <= 0) return false;
+/* UTF-16 to the program's own paths (compat.h: the ANSI calls' code
+ * page, UTF-8 where the manifest is honoured) with '/' */
+static bool narrow(const wchar_t *w, char *out, size_t n) {
+	if (WideCharToMultiByte(CP_ACP, 0, w, -1, out, (int)n, NULL, NULL) <= 0) return false;
 	for (char *c = out; *c; ++c)
 		if (*c == '\\') *c = '/';
 	return true;
@@ -57,14 +58,14 @@ bool desktop_choose_rom(int slot, char *path, size_t n) {
 	ofn.lpstrTitle = wide;
 	ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
 	HRESULT com = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-	bool ok = GetOpenFileNameW(&ofn) && utf8(file, path, n) && path[0];
+	bool ok = GetOpenFileNameW(&ofn) && narrow(file, path, n) && path[0];
 	if (SUCCEEDED(com)) CoUninitialize();
 	return ok;
 }
 
 bool desktop_saves_default(char *path, size_t n) {
 	PWSTR w = NULL;
-	bool ok = SHGetKnownFolderPath(&FOLDERID_Downloads, 0, NULL, &w) == S_OK && utf8(w, path, n);
+	bool ok = SHGetKnownFolderPath(&FOLDERID_Downloads, 0, NULL, &w) == S_OK && narrow(w, path, n);
 	CoTaskMemFree(w);
 	return ok;
 }
@@ -88,7 +89,7 @@ bool desktop_choose_saves(int kind, const char *title, const char *start, char *
 		bi.lpszTitle = heading;
 		bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
 		PIDLIST_ABSOLUTE id = SHBrowseForFolderW(&bi);
-		ok = id && SHGetPathFromIDListW(id, file) && utf8(file, path, n);
+		ok = id && SHGetPathFromIDListW(id, file) && narrow(file, path, n);
 		CoTaskMemFree(id);
 	} else {
 		OPENFILENAMEW ofn;
@@ -103,7 +104,7 @@ bool desktop_choose_saves(int kind, const char *title, const char *start, char *
 		ofn.lpstrDefExt = L"cwsave";
 		ofn.lpstrTitle = heading;
 		ofn.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER | (kind == 1 ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST);
-		ok = (kind == 1 ? GetSaveFileNameW(&ofn) : GetOpenFileNameW(&ofn)) && utf8(file, path, n);
+		ok = (kind == 1 ? GetSaveFileNameW(&ofn) : GetOpenFileNameW(&ofn)) && narrow(file, path, n);
 	}
 	if (SUCCEEDED(com)) CoUninitialize();
 	return ok;
@@ -115,7 +116,7 @@ bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
 	char places[6][1024];
 	int n = 0;
 	PWSTR w = NULL;
-	if (SHGetKnownFolderPath(&FOLDERID_Downloads, 0, NULL, &w) == S_OK && utf8(w, places[n], sizeof places[n])) ++n;
+	if (SHGetKnownFolderPath(&FOLDERID_Downloads, 0, NULL, &w) == S_OK && narrow(w, places[n], sizeof places[n])) ++n;
 	CoTaskMemFree(w);
 	const char *home = getenv("USERPROFILE");
 	if (home && *home) {

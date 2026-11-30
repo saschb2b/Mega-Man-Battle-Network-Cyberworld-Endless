@@ -24,7 +24,8 @@ bool cw_exe_path(char *out, size_t n) {
 	wchar_t w[MAX_PATH * 2];
 	DWORD len = GetModuleFileNameW(NULL, w, (DWORD)(sizeof w / sizeof *w));
 	if (len == 0 || len >= sizeof w / sizeof *w) return false;
-	if (WideCharToMultiByte(CP_UTF8, 0, w, -1, out, (int)n, NULL, NULL) <= 0) return false;
+	/* (the ANSI calls' code page, as every path of the program: compat.h) */
+	if (WideCharToMultiByte(CP_ACP, 0, w, -1, out, (int)n, NULL, NULL) <= 0) return false;
 	for (char *c = out; *c; ++c)
 		if (*c == '\\') *c = '/';
 	return true;
@@ -45,9 +46,37 @@ bool cw_exe_path(char *out, size_t n) {
 #endif
 }
 
+#ifdef _WIN32
+/* a path from one code page into another, by way of UTF-16 */
+static bool recode(const char *in, UINT from, UINT to, char *out, size_t n) {
+	wchar_t w[1024];
+	return MultiByteToWideChar(from, 0, in, -1, w, (int)(sizeof w / sizeof *w)) > 0 &&
+		WideCharToMultiByte(to, 0, w, -1, out, (int)n, NULL, NULL) > 0;
+}
+#endif
+
+void cw_path_from_utf8(char *path, size_t n) {
+#ifdef _WIN32
+	char out[1024];
+	if (GetACP() == CP_UTF8 || !recode(path, CP_UTF8, CP_ACP, out, sizeof out) || strlen(out) >= n) return;
+	memcpy(path, out, strlen(out) + 1);
+#else
+	(void)path; (void)n;
+#endif
+}
+
+const char *cw_path_utf8(const char *path, char *buf, size_t n) {
+#ifdef _WIN32
+	if (GetACP() != CP_UTF8 && recode(path, CP_ACP, CP_UTF8, buf, n)) return buf;
+#else
+	(void)buf; (void)n;
+#endif
+	return path;
+}
+
 bool cw_rename(const char *from, const char *to) {
 #ifdef _WIN32
-	/* (UTF-8 paths: the .exe's manifest makes them the ANSI calls' own) */
+	/* (the ANSI calls' own paths: UTF-8 where the .exe's manifest is honoured) */
 	return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
 #else
 	/* (the 3DS's, the Switch's, the Vita's and the PSP's file systems

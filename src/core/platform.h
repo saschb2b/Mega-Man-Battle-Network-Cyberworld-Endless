@@ -179,7 +179,9 @@ void platform_picture_taps(bool on);
 /* ... where the mouse is over it, or a finger on it: its canvas pixel;
  * false where neither is */
 bool platform_pointer(int *x, int *y);
-/* A file dropped on the window this frame (a desktop's): its path, once. */
+/* A file dropped on the window this frame (a desktop's): its path, once
+ * (SDL's, UTF-8: the one who takes it makes it the program's own on
+ * Windows, compat.h's cw_path_from_utf8). */
 bool platform_dropped(char *path, size_t n);
 /* Escape or Android's Back asks `back` first while it is set (true: it
  * took the press); NULL for none */

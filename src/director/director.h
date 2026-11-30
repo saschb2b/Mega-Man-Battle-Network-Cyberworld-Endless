@@ -306,7 +306,9 @@ uint32_t director_keys(uint32_t keys);
  * player runs always (run_button.h, field_run.c): the pad alone runs, B
  * held with it walks; elsewhere the keys as they came */
 uint32_t director_run_keys(uint32_t keys);
-/* Rebuilds the saved run's layer and restores the game at its checkpoint. */
+/* Rebuilds the saved run's layer and restores the game at its checkpoint;
+ * false where the checkpoint did not load, nothing entered or saved and
+ * the run's files as they were (the caller goes back to the title). */
 bool director_resume(void);
 /* Once a frame, after the game's frame: exits and encounters. */
 void director_update(void);
