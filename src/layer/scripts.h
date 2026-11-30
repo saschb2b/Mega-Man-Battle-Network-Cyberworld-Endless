@@ -164,9 +164,6 @@ int ta_cube_skull(TextArchive *t, int present, int id);
 int ta_cube_number(TextArchive *t, int present, int sealed, int answer, unsigned seed);
 /* A Navi gate's win: his SP chip. */
 int ta_gate_reward(TextArchive *t, const char *navi, int chip, const char *chip_name, int code);
-/* A tournament's round won (docs/game/tournament.md, The prize): its Navi's
- * chip into the Pack, in BN6's own "MegaMan got:" box, and no word more */
-int ta_round_prize(TextArchive *t, int chip, const char *chip_name, int code);
 /* A collector's vault (docs/game/meta/phase-two.md, gates): its three chips (`code`
  * A=0 .. *=26), named; the pick's screen shows the rest (reward_pick.h). */
 typedef struct {
@@ -197,6 +194,14 @@ int ta_server_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
  * settled, its three chips, one to take (`taken_flag` set as it is; B
  * leaves them, for the copy's talk to open again). */
 int ta_copy_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
+/* A tournament's Mr.Prog (tourney_words.c; docs/game/tournament.md): a box
+ * of welcome, then `asked` set, the director's cue for his terms and the
+ * question; once it is over, his word on its champion (`won` set) or on
+ * the one who fell (`lost`). */
+int ta_tourney(TextArchive *t, int asked, int won, int lost);
+/* ... and one of the two Navis who came to watch, `k` 1 or 2, with face
+ * `face`: a line while it is on, another once it is won or lost */
+int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost);
 /* The exit pad that leads to the run's Glitch layer too, checked with A,
  * and the copy at that layer's heart (glitch_words.c): what MegaMan
  * senses, what the copy's data holds (`v`, its three chips named), the

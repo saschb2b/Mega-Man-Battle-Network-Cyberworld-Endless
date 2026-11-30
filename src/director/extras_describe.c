@@ -14,6 +14,7 @@
 #include "glitch.h"
 #include "net.h"
 #include "run.h"
+#include "tourney.h"
 
 /* The side layer MegaMan is on and the ways off the run's own this layer
  * holds, in a state's words (director_describe; tests/scenarios' extras):
@@ -31,7 +32,7 @@ static void side_describe(FILE *f) {
 void extras_describe(FILE *f) {
 	side_describe(f);
 	glitch_describe(f);
-	boss_bracket_describe(f);
+	tourney_describe(f);
 	battler_describe(f);
 	dark_describe(f);
 }

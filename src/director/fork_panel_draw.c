@@ -178,10 +178,9 @@ static void chip_icon(int chip, int x, int y) {
 }
 
 /* A signal MegaMan cannot name, a wave across the guardian's place as a
- * scope draws one, moving: a Navi's quick and even, a tournament's three
- * of them one over another, the Cybeast's slow, heavy and red, one down a
- * dark way Nebula's purple and breaking up. The picture of what his read
- * says in words ("A strong Navi's signal...", "Three strong signals!",
+ * scope draws one, moving: a Navi's quick and even, the Cybeast's slow,
+ * heavy and red, one down a dark way Nebula's purple and breaking up. The
+ * picture of what his read says in words ("A strong Navi's signal...",
  * "Something's growling down there...", home_words.c), where a "?" in a
  * box said only that nothing was known. */
 #define BEAST_INK rgba(255, 90, 66, 255)
@@ -201,10 +200,6 @@ static void wave_row(int x, int y, int kind, int phase, int amp) {
 
 static void signal_wave(int x, int y, int kind) {
 	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
-	if (kind == SIGNAL_THREE) {
-		for (int r = 0; r < 3; ++r) wave_row(x, y - 5 + r * 5, kind, FK.t / 3 + r * 5, 2);
-		return;
-	}
 	/* (the Cybeast's swells and sinks, a breath) */
 	int breath = FK.t / 10 % 8;
 	wave_row(x, y, kind, FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6);

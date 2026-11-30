@@ -106,16 +106,15 @@ void analytics_guardian(int navi, int result, int hp, int max_hp, int frames);
  * the Undernet's and dark layers entered, ProtoMan's duels and netbattles
  * taken and won, folder edits between layers, Virus Battlers' series
  * begun, rounds fought on after a win and pots taken, the Battle Lab's test
- * battles fought, the tournament's question asked at an arena's door and
- * answered Yes, the layers whose exit pad showed a side way beside the
+ * battles fought, tournaments whose terms were heard and entered, the layers whose exit pad showed a side way beside the
  * run's own (docs/game/ways-on.md: the Undernet's and the Glitch layers
  * entered against them is how often it is taken) and the Glitch layers
- * entered; and the frames on a layer's
+ * entered, the tournaments won; and the frames on a layer's
  * map (its talks and menus among them) against those in battle. */
 enum {
 	CHOICE_JOB, CHOICE_JOB_KEPT, CHOICE_VOW, CHOICE_ORDER, CHOICE_DRAFT_SKIP, CHOICE_UNDERNET, CHOICE_DARK_LAYER,
 	CHOICE_DUEL, CHOICE_DUEL_WON, CHOICE_NETBATTLE, CHOICE_NETBATTLE_WON, CHOICE_FOLDER_EDIT,
-	CHOICE_BATTLER, CHOICE_BATTLER_ON, CHOICE_BATTLER_CASH, CHOICE_LAB, CHOICE_TOURNEY_ASKED, CHOICE_TOURNEY, CHOICE_FORK, CHOICE_GLITCH, CHOICES
+	CHOICE_BATTLER, CHOICE_BATTLER_ON, CHOICE_BATTLER_CASH, CHOICE_LAB, CHOICE_TOURNEY_ASKED, CHOICE_TOURNEY, CHOICE_FORK, CHOICE_GLITCH, CHOICE_TOURNEY_WON, CHOICES
 };
 /* ... and an act's random battles (docs/game/progression/encounter-groups.md,
  * the statistics' event): the area's own and an encounter group's apart,

@@ -578,16 +578,18 @@ there are:
   step (`MAPSLOT_MD_FLAG`, 0x1400 on), as taking them sets them.
 - **The tournament** needs BN4's ROM (`NEEDS = ('bn4',)`), whose screen
   shows every bracket; its scenarios switch the older nets off, so its
-  Navis are BN6's. `--dev tourney` offers it to a fresh profile; its
-  question is reached by hand (`by arena`, then `hold AHEAD`) and
-  answered as the run's other risky ones are, or answered Yes unasked by
-  `--dev tourneyyes` where the autopilot plays, whose A says No.
+  Navis are BN6's. `--dev tourney` puts one on every layer that can
+  hold one (an act's first, from the second act); its Mr.Prog is talked
+  to with `--talk tourney:FRAME` and his question answered as the run's
+  other risky ones are, or the tournament entered unasked by `--dev
+  tourneyyes` where the autopilot plays, whose A says No;
+  `tourneyrank=N` sets its rank.
 
 | The state says | Where | Written by |
 | --- | --- | --- |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
-| `bracket none` (none offered on this layer), `ahead` (offered, not yet answered), `asking` (MegaMan's question open), `declined` (No: the guardian alone), `door` (Yes, MegaMan at the arena's door: its one save), `screen` (BN4's, off the map), `round` or `won`; `round N` (3 the final or the guardian alone, 4 all won), `roundfoe NAME`, `roundchips N` (the two rounds' Navi chips held) | a layer | `boss_bracket_describe`, `boss.c` |
+| `bracket none` (no tournament on this layer), `waiting` (its Mr.Prog stands, not entered), `asking` (his question open), `entered` (the Yes, the run being saved), `screen` (BN4's, off the map), `round` (one under way: its card, its battle), `won` or `lost`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `rank N` (0 The Den Battle Tournament to 3 the Free Tournament), `tourneyswon N` (the run's), in a round's battle `roundhp N`; a battle's `battle tourney` | a layer | `tourney_describe`, `tourney.c`; `battle_state.c` |
 | `btlrcard held` or `none`, `virusdata N`; `battler N` or `none`, `stake N`, `vbrounds N`, `series none`, `on` or `over`, `vbround N`, `vbwins N`, `pot N`, `vblast none`, `won`, `lost` or `draw`, `vbprize open` or `taken`; after a round won `potchoice up`; in a round `vbscreen list`, `ok`, `placing`, `confirm` or `fight`, `vbpicked N`, `vbplaced N` | a layer | `battler_describe`, `director_battler.c` |
 | `flame none`, `burning` or `taken`, `flamechip NAME`, `flamenet bn6` or `bn5`; `darkchips N` (kinds the run holds), `darkpack N` (their chips in the Pack and folder), `basehp N` (the max HP a DarkChip's price lowers), `darktaught none`, or `flame`, `price`, `bn5` joined by `+` (the profile's) | a layer | `dark_describe`, `director_dark.c` |
 

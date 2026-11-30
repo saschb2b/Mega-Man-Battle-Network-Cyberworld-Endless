@@ -24,9 +24,8 @@ enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WA
  * a dark layer's route left unfound (docs/game/ways-on.md, The teases) */
 #define WAY_SHUT(kind) ((kind) == WAY_SEALED || (kind) == WAY_MISSED)
 /* a guardian's signal where MegaMan cannot name him, as his read tells
- * them apart (home_words.c): a Navi's, three one after another (a
- * tournament's), the Cybeast's, one down a dark way */
-enum { SIGNAL_NAVI, SIGNAL_THREE, SIGNAL_BEAST, SIGNAL_DARK };
+ * them apart (home_words.c): a Navi's, the Cybeast's, one down a dark way */
+enum { SIGNAL_NAVI, SIGNAL_BEAST, SIGNAL_DARK };
 #define FORK_MOST 3    /* rows a page */
 #define FORK_WAYS 6    /* ways in all, on its two pages */
 /* its pages: the ways on, and in Lan's HP the ways back, a page of their own */

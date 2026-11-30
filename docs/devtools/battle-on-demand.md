@@ -3,7 +3,7 @@ type: Tool
 title: "A battle on demand"
 description: "Dev steps for `--input` and `tools/play.py`: `battle` (the layer's next random battle), `foes` (named enemies at their panels), `lab` (the same foes as the Battle Lab's test battle, inside a snapshot of the game), `swap` (a Navi swapped mid-battle for the next), `xrecord` (a BN5 record), `bracket` (BN4's tournament bracket moved into BN6), `status` (a panel's type too), `chip`, `folder` and `sig`, with `tools/xcontrol.py` and `tools/xfamily.py`'s battle checks."
 tags: [devtools]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T02:00:00Z }
 ---
 
 # A battle on demand
@@ -58,7 +58,10 @@ Navis) take ids 0x1C4-0x1DB, four a Navi (V1, V2, V3, SP): Colonel
 engine (`--dev xnavicontrol` puts the control HeatMan at 0x1C4-0x1C9).
 The `onehit` step (`0:onehit`) holds every enemy at 1 HP from there on,
 as `--dev onehit` does: a long fight's end, the control Navi's `delete`
-spec. A
+spec. The `wipe` step (`0:wipe`, play.py's `wipe`; `--dev wipe` from the
+start) sets every enemy's HP to 0 from there on: each is deleted where it
+stands and the battle won, whatever it holds or wherever it went, the
+[field check](field-check.md)'s end of each battle. A
 layer dressed as BN5's area has longer arrival words, and its random
 battles are BN5's: seed 15's first area is BN6's own.
 

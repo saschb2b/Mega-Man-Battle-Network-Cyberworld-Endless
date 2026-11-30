@@ -13,10 +13,5 @@ const char *den_call_words(void);
 /* A tournament's round over its Navi's name on his title card (0, 1, 2
  * the final) */
 const char *bracket_round_label(int round);
-/* MegaMan's words at an arena's door that offers the tournament
- * (docs/game/tournament.md, The question), its final `final` by name (NULL
- * where MegaMan does not know him), and his question (talk_ask's) */
-const char *bracket_ask_words(const char *final);
-const char *bracket_question(void);
 
 #endif

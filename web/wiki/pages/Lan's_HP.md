@@ -23,7 +23,7 @@ Every way is chosen at the pink pad. Where it is the one way, the pad warps as B
 
 ![The ROUTE screen in Lan's HP: two ways on, each with its guardian](shots/route-home.png)
 
-Each way on is a row: its area, and at the row's right end its guardian behind a small diamond, his name where MegaMan has battled him and NEW where he has not. The picture at the foot shows the same: a slot a guardian, his Navi chip's icon, or his signal as a moving wave where MegaMan cannot name him (three waves where a tournament waits, a slow red one for the Cybeast).
+Each way on is a row: its area, and at the row's right end its guardian behind a small diamond, his name where MegaMan has battled him and NEW where he has not. The picture at the foot shows the same: a slot a guardian, his Navi chip's icon, or his signal as a moving wave where MegaMan cannot name him (a slow red one for the Cybeast).
 
 | Row | Where it leads |
 | --- | --- |

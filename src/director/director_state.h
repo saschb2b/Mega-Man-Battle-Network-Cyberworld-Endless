@@ -177,6 +177,21 @@ void battle_state_describe(FILE *f);
  * rung, the record, the clearance, whether Chaud has called before, the
  * last verdict */
 void duel_describe(FILE *f);
+/* A tournament on the layer (tourney.c; docs/game/tournament.md), its
+ * course's hooks: a layer begins (whether its Mr.Prog stands on it); a
+ * CONTINUE's state is back (over where the layer's flags say so; entered
+ * and not over, on again from its bracket and round 1, with the HP
+ * MegaMan walked in with); the Mr.Prog's cue, his welcome read (his terms
+ * by its rank and the question, the cursor on No); each frame on the
+ * layer's map; a round's battle is on, and back from it, `won` or not,
+ * `spared` where the deleting blow was taken short. The rest is tourney.h's. */
+void tourney_begin_layer(void);
+void tourney_resume(void);
+void tourney_asked(void);
+void tourney_update(void);
+bool tourney_fighting(void);
+void tourney_battle_over(bool won, bool spared);
+
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every
  * diver's game makes it, from the layer's seed and the index alone, so the

@@ -209,23 +209,33 @@ int pacing_xguardian_hp(int hp, int act, int loop) {
 	return hp > hi ? hi : hp;
 }
 
-void pacing_round_band(int act, int round, int *lo, int *hi) {
+void pacing_round_band(int act, int rank, int round, int *lo, int *hi) {
+	/* (percent of the guardian band's floor and top, a rank's three rounds) */
+	static const uint8_t share[PACING_RANKS][PACING_ROUNDS][2] = {
+		{ { 50, 60 }, { 70, 80 }, { 85, 100 } },     /* The Den Battle Tournament */
+		{ { 60, 70 }, { 80, 90 }, { 100, 110 } },    /* The Eagle Tournament */
+		{ { 70, 80 }, { 90, 100 }, { 100, 125 } },   /* The Red Sun Tournament */
+		{ { 80, 90 }, { 100, 110 }, { 110, 140 } },  /* the Free Tournament */
+	};
+	rank = rank < 0 ? 0 : rank >= PACING_RANKS ? PACING_RANKS - 1 : rank;
+	round = round < 0 ? 0 : round >= PACING_ROUNDS ? PACING_ROUNDS - 1 : round;
 	pacing_guardian_band(act, lo, hi);
-	if (round == 0) { *lo /= 2; *hi = *hi * 3 / 5; }
-	else if (round == 1) { *lo = *lo * 7 / 10; *hi = *hi * 4 / 5; }
+	*lo = *lo * share[rank][round][0] / 100;
+	*hi = *hi * share[rank][round][1] / 100;
 }
 
-int pacing_round_version(const int hp[3], int act, int round, int loop) {
+int pacing_round_version(const int hp[3], int act, int rank, int round, int loop) {
 	if (loop > 0) return 1;
 	int lo, hi;
-	pacing_round_band(act, round, &lo, &hi);
-	return act >= 3 && hp[1] >= lo && hp[1] <= hi ? 1 : 0;
+	pacing_round_band(act, rank, round, &lo, &hi);
+	bool up = act >= 3 || (rank >= 2 && round == 2);
+	return up && hp[1] >= lo && hp[1] <= hi ? 1 : 0;
 }
 
-int pacing_xround_version(const int hp[4], int act, int round, int loop) {
+int pacing_xround_version(const int hp[4], int act, int rank, int round, int loop) {
 	if (loop > 0) return 2;
 	int lo, hi, best = -1;
-	pacing_round_band(act, round, &lo, &hi);
+	pacing_round_band(act, rank, round, &lo, &hi);
 	for (int v = 0; v <= 2; ++v) {
 		if (hp[v] < 0) continue;
 		best = v;
@@ -234,10 +244,10 @@ int pacing_xround_version(const int hp[4], int act, int round, int loop) {
 	return best < 0 ? 0 : best;
 }
 
-int pacing_xround_hp(int hp, int act, int round, int loop) {
+int pacing_xround_hp(int hp, int act, int rank, int round, int loop) {
 	if (loop > 0) return hp;
 	int lo, hi;
-	pacing_round_band(act, round, &lo, &hi);
+	pacing_round_band(act, rank, round, &lo, &hi);
 	return hp > hi ? hi : hp;
 }
 

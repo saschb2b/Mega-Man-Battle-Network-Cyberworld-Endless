@@ -36,9 +36,8 @@ bool xguardian_partners_at(int act);
 int xguardian_partnered(int navi, int act, int area);
 
 /* ... and BN4's Navi `navi` (xguardian_bn4.h's proved): whether he is fought here, installed at every version (V1, V2, V3,
- * SP), which BN4's ROM read brings; his battle as BN5's, at his moved id */
+ * SP), which BN4's ROM read brings; his battle is xguardian_encounter's, as BN5's, at his moved id */
 bool xguardian_bn4_fightable(int navi);
-Encounter xguardian_bn4_encounter(int navi, int version);
 
 /* The version (0 V1, 1 V2, 2 V3, 3 SP) BN5's or BN4's guardian `navi` is
  * fought at on layer `depth` (pacing_xguardian_version, from his HP in his

@@ -57,7 +57,7 @@ board, [Liberation Missions](../game/liberation/overview.md); `CYBERWORLD_EMU_DE
 text, and `CYBERWORLD_AUTOPILOT=1` plays it; with `libpar=N` its par is
 N, for each tier of its prize; `CYBERWORLD_AUTOPILOT_ROUTE=1` beside it
 seeks the sealed region's route first, its key and then the route, and
-takes the way it opens at home), `tourney` (every act from the third that can hold one offers the tournament at its arena's door, whatever the profile, the setup's switch and the Glitch layer's act still honoured: [the tournament](../game/tournament.md)), `tourneyyes` (its question answered Yes unasked, for a run the autopilot plays, whose A says No), `glitch` (every act's first layer from
+takes the way it opens at home), `tourney` (a tournament's Mr.Prog on every layer that can hold one, an act's first from the second act, whatever the seed's coin, the setup's switch and the Glitch warp's layer still honoured: [the tournament](../game/tournament.md)), `tourneyyes` (entered unasked once MegaMan stands free on its layer, for a run the autopilot plays, whose A says No), `tourneyrank=N` (its rank, 0 to 3, whatever the run has won), `glitch` (every act's first layer from
 the second holds the Glitch layer's way at its exit pad, [the Glitch layer](../game/glitch-layer.md); with
 `glitchstage=N` a Glitch layer held at stage N - 1, 1 to 5, its glitches,
 flips and battles, with `glitchlook=AREA` its flips' looks from AREA first

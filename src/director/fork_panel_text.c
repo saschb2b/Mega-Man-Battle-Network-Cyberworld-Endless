@@ -27,6 +27,7 @@ const char *fork_text_unknown(void) { return "???"; }
 static const char *call(unsigned holds, bool portal) {
 	static const struct { unsigned holds; bool portal; const char *call; } calls[] = {
 		{ HOLDS_GUARDIAN, false, "Strong Navi signal" },
+		{ HOLDS_TOURNEY, true, "Tournament" },   /* (a tournament on the layer: docs/game/tournament.md) */
 		{ HOLDS_SERVER, true, "Strong virus signal" },
 		{ HOLDS_PROGRAMS, true, "NaviCust programs" },
 		{ HOLDS_TRADER, true, "Chip Trader" },
