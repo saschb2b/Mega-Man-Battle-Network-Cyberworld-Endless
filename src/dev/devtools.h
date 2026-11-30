@@ -186,6 +186,9 @@ void devtools_veteran(void);
 uint32_t devtools_keys(uint32_t keys);
 /* The menu is open: the game holds still. */
 bool devtools_open(void);
+/* Whether this build has the dev menu: a development build's alone
+ * (devtools_built.c, docs/devtools/dev-menu.md) */
+bool devtools_built(void);
 /* 10000 zenny, the game's way (the menu's, and --talk zenny). */
 void devtools_zenny(void);
 /* After each game frame: the switches' effects. */

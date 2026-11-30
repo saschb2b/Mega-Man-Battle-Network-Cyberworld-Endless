@@ -31,7 +31,7 @@ The menu is in a developer's own builds and in nothing that is published:
 the release's files, the browser build on GitHub Pages, itch.io's, the
 PortMaster port and the updates the game installs itself are built without
 it, and Select+R opens nothing there. The build says which in `version.h`'s
-`CW_DEV_MENU`, from the Makefile's `DEV_MENU` (0 unless given: a `make` by
+`CW_DEV_MENU` (read in `src/dev/devtools_built.c`), from the Makefile's `DEV_MENU` (0 unless given: a `make` by
 hand, Flatpak's manifest), which `build.py` passes as 1 to the builds made
 on a developer's machine (`host`, `linux`, `shot`, `scenarios`, the
 consoles' and phones' targets for a device test) and as 0 on GitHub's
