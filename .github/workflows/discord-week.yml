@@ -7,8 +7,12 @@
 # DISCORD_WEEK_WEBHOOK secret it reads and posts nothing; where the server
 # does not answer it posts nothing and the run fails. By hand (gh workflow
 # run discord-week.yml) it is a dry run that prints the message, unless
-# -f dry_run=false. GitHub runs a schedule from the default branch alone
-# (main), and may start it late.
+# -f dry_run=false. A week is posted once: the week sent is kept in a cache
+# under the week's number, and a run that finds it sends nothing (a
+# schedule GitHub starts late after a run by hand; -f again=true posts all
+# the same). GitHub runs a schedule from the default branch alone (main),
+# and may start it late or not at all; a run by hand goes from main too,
+# where the schedule's runs find its cache.
 name: Discord week post
 
 on:
@@ -20,6 +24,10 @@ on:
         description: Print the message and send nothing
         type: boolean
         default: true
+      again:
+        description: Send although this week was posted already
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,14 +44,34 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      # (weeks count from Monday 5 January 1970: shared/online/protocol.json's week_epoch)
+      - name: The week it is
+        id: week
+        run: echo "number=$(( ($(date -u +%s) - 345600) / 604800 ))" >> "$GITHUB_OUTPUT"
+      - name: Whether this week was posted
+        id: posted
+        uses: actions/cache/restore@v6
+        with:
+          path: .build/discord-week
+          key: discord-week-${{ steps.week.outputs.number }}
       - name: Post
         env:
           DISCORD_WEEK_WEBHOOK: ${{ secrets.DISCORD_WEEK_WEBHOOK }}
           DISCORD_WEEK_ROLE: ${{ vars.DISCORD_WEEK_ROLE }}
           DRY_RUN: ${{ inputs.dry_run }}
+          AGAIN: ${{ inputs.again }}
         run: |
           if [ "$DRY_RUN" = true ]; then
             python3 tools/discord_week.py --dry-run
+          elif [ "$AGAIN" = true ]; then
+            python3 tools/discord_week.py --posted .build/discord-week/posted.json --again
           else
-            python3 tools/discord_week.py
+            python3 tools/discord_week.py --posted .build/discord-week/posted.json
           fi
+      # (a cache's key is written once: a week sent again stays the week it was)
+      - name: Remember the week posted
+        if: steps.posted.outputs.cache-hit != 'true' && hashFiles('.build/discord-week/posted.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .build/discord-week
+          key: discord-week-${{ steps.week.outputs.number }}
