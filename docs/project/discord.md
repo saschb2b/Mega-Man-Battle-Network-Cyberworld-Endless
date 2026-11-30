@@ -160,6 +160,16 @@ channel reaches the servers that follow it only once someone presses
 **Publish** on it: the owner does, after each release (a webhook cannot
 publish its own posts; a bot could, later).
 
+A release with a trailer on YouTube gets a second message right after
+its post: the video's link alone, which Discord plays in place (the
+owner, 30 November 2026: "I want my discord guys to see the youtube
+video"). The link is read from the table in [YouTube](youtube.md) as
+`dev` holds it, since the tag's own copy predates the upload. A trailer
+is mostly uploaded after the tag, so the release's post goes out
+without it; once its row is on `dev`, `gh workflow run
+discord-release.yml -f tag=vX.Y.Z -f video_only=true` posts the video
+alone, and it too wants **Publish** pressed.
+
 ## The week's DeepNet there
 
 [The week's net](../online/weekly-net.md) turns every Monday 00:00 UTC,

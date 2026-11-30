@@ -4,6 +4,10 @@
 # for the Release pings role, through the channel's webhook. release.yml
 # calls it once the release is published; run by hand for a release whose
 # post is missing (gh workflow run discord-release.yml -f tag=vX.Y.Z).
+# Where the release's trailer is on YouTube (docs/project/youtube.md, dev's
+# copy), its link follows as a message of its own, which Discord plays in
+# place; a trailer uploaded after the release is posted alone once its row
+# is on dev: gh workflow run discord-release.yml -f tag=vX.Y.Z -f video_only=true
 # Without the DISCORD_RELEASES_WEBHOOK secret it posts nothing.
 name: Discord release post
 
@@ -21,6 +25,10 @@ on:
       tag:
         description: Published release to post (vX.Y.Z)
         required: true
+      video_only:
+        description: Only its trailer's YouTube link (the release itself posted already)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,8 +46,9 @@ jobs:
       - name: Post
         env:
           TAG: ${{ inputs.tag }}
+          VIDEO_ONLY: ${{ inputs.video_only && '--video-only' || '' }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           DISCORD_RELEASE_ROLE: ${{ vars.DISCORD_RELEASE_ROLE }}
         run: |
           python3 -m pip install --user --break-system-packages --quiet pillow
-          python3 tools/discord_release.py "$TAG"
+          python3 tools/discord_release.py "$TAG" $VIDEO_ONLY

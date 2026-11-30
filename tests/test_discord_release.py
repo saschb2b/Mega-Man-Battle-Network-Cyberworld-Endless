@@ -2,7 +2,8 @@
 """tools/discord_release.py's post, without Discord: every release's fits
 Discord's limits, a long one keeps its sections and counts what it leaves
 out, the role is pinged only where it is given, and the links survive a
-webhook that refuses buttons. No network, no cover (Pillow and the tags'
+webhook that refuses buttons; a trailer on YouTube is its own message
+beside the post. No network, no cover (Pillow and the tags'
 pictures are tools/itch_art.py's, checked there)."""
 import os
 import sys
@@ -55,6 +56,15 @@ plain = dr.without_buttons(m)
 expect('components' not in plain, 'no components left')
 expect(all(f'[{label}]({url})' in plain['embeds'][0]['description'] for label, url in dr.links(rel)), 'the links in the text')
 expect('components' in m, 'the original keeps its buttons')
+
+# (the trailer: its own message beside the release's, the video's link alone in the text so Discord plays it)
+TABLE = '| Trailer | Video | Up |\n| --- | --- | --- |\n| 0.24.0 | <https://youtu.be/dzqTUNPFKKU> | 2026-11-25 |\n'
+expect(dr.trailer_video('0.24.0', [TABLE]) == 'https://youtu.be/dzqTUNPFKKU', 'a listed trailer found')
+expect(dr.trailer_video('0.24.1', [TABLE]) is None and dr.trailer_video('0.24.0', ['', TABLE]), 'an unlisted one not; a later table read')
+v = dr.video_post(rel, 'https://youtu.be/dzqTUNPFKKU')
+expect(v['content'].endswith('\nhttps://youtu.be/dzqTUNPFKKU') and 'embeds' not in v, 'the video message: its link, no embed')
+expect(v['allowed_mentions'] == {'parse': []}, 'the video message pings nobody')
+expect('youtu' not in dr.post(rel, role='42', cover=False)['content'], "the release's post leaves the video to its own message")
 
 print(f'discord_release: {len(rels)} releases, {failed} failed')
 sys.exit(1 if failed else 0)

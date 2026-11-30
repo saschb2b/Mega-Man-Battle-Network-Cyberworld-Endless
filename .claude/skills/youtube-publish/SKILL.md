@@ -162,5 +162,10 @@ three) and set the poster the next day from the edit page.
 
 - The table in `docs/project/youtube.md` gets each video's row, and a
   log entry (`docs/log.d/`) names the page.
+- Once that row is on `dev`, a release's trailer goes to Discord beside
+  its post: `gh workflow run discord-release.yml -f tag=vX.Y.Z -f
+  video_only=true` (the owner then presses **Publish** on it in
+  `#announcements`). A trailer up before the release goes with its post
+  by itself.
 - Check the channel's video tab: the count and the newest on top.
 - Close the session's Chrome tabs.
