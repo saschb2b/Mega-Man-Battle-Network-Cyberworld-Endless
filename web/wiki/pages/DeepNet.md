@@ -9,7 +9,7 @@ caption: The portal in the welcome plaza
 infobox:
   Kind: Weekly net
   Reached: The portal in the [[Net_Square]]'s welcome plaza; the title's CONTINUE while a dive is unfinished
-  Needs: The DeepNet stamp on the [[NetPass]]; the Board's ranking reads without it
+  Needs: The DeepNet stamp on the [[NetPass]], which takes the full set: BN6, BN5 and BN4's ROMs. The Board's ranking reads without it
   Opens: Every Monday, 00:00 UTC, a net a server
   Start: The short net, the Standard folder, [[Threat|threat]] 0, no helpers, no Cross
   Crew: Up to 4

@@ -2,7 +2,7 @@
 title: Frequently asked questions
 summary: Short answers to the questions players ask most about Cyberworld Endless, each with the article that holds the answer in full.
 categories: Project
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
+sources: docs/GUIDE.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
 redirects: FAQ
 hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game that will not start is under [[Troubleshooting]].
 ---
@@ -68,9 +68,17 @@ In Desktop Mode, install the Flatpak from the releases, then run the script it b
 
 A run begins in Lan's room: step up to his PC and press R, and Lan jacks MegaMan in to his HP, whose pad leads into a net that is new every run. Three layers make an act, a guardian Navi waits at the end of each, and his Guardian Data takes MegaMan home. The short net is three acts, then the Cybeast Nest on layer 10, whose fall wins the run. A win opens the endless net: nineteen layers down to the Nest where the Cybeast Gregar itself waits, then again, harder. [[Run]] goes through it.
 
+## How do I go past layer 10?
+
+Win the short net first. A new game is ten layers, and the fall of the Cybeast Nest's guardian on layer 10 wins it. That win opens the endless net on the next run's setup: nineteen layers down to the Nest where the Cybeast Gregar itself waits, then around again, each cycle harder. [[Endless_Net]] has both.
+
 ## How does MegaMan get stronger?
 
 On the first layer a Mr.Prog offers a gift: two HPMemory, a ★3 chip or a NaviCust program. Every guardian leaves Guardian Data: five HPMemory, his Navi chip, his Cross where he has one, and a choice of NaviCust programs. The second and fourth guardians grow the NaviCust to 5x4, then 5x5. Chips come from Mystery Data, Net Dealers and traders, rarer the deeper you go. [[MegaMan]] and [[Rewards]] have the details.
+
+## Is there a cap on max HP?
+
+Yes, BN6's own: HPMemory counts up to 1000 max HP, and past it only the NaviCust's HP+ programs raise it. At the cap the Net Dealer no longer sells HPMemory, and one given past it adds nothing. Below the cap an HPMemory still buys back the 20 max HP a DarkChip's battle cost. See [[HP#The_cap]].
 
 ## What happens when MegaMan is deleted?
 
@@ -79,6 +87,18 @@ The run is over. The title shows how deep you got, how many viruses and Navis yo
 ## What carries over between runs?
 
 MegaMan starts every run as strong as the first time: what runs leave behind is options. From the second run NEW GAME opens a setup: the short or the endless net, a starting folder, a Cross to bring from the first battle, a threat rung and helpers. Every chip he has held joins the Library, the NaviCust programs he has run with come back at later runs' vendors, and enough battle data brings the Battle Lab to Lan's HP. [[Unlocks]] lists what opens and by what.
+
+## How do I open more starting folders?
+
+Each of the nine beside Standard opens by a deed in any run: deleting any guardian, using a Program Advance, reaching layer 10 and so on. The setup's shelf shows every folder, a locked one with a hint at its deed; a bystander in the net may tell the deed itself, and after three runs with nothing new heard, the PET's Endless Net BBS posts one. [[Starting_folders]] lists all ten and what opens each.
+
+## How do I get Souls, and do they carry over?
+
+Souls need the Battle Network 5 ROM beside BN6's. A Navi of BN5's deleted as a guardian gives MegaMan his Soul for every battle of that run, and UNITE on the Custom screen gives up a chip of the Soul's kind to fight in it. They do not carry over: a new run holds no Soul, and unlike a Cross, none can be brought from the first battle yet ([[Forms]]). See [[Souls]].
+
+## How do I get more Virus Data for the Virus Battler?
+
+From Rare viruses in a run's ordinary battles, not from the Battler. The first Battler a profile meets gives the BtlrCard with Mettaur and Gunner on it; from then on every Rare virus deleted in any run adds its family to the card for good, 27 families in all. Rares come from act 3 on, in about three battles in a hundred. See [[Virus_Battler]].
 
 ## When is the run saved?
 
