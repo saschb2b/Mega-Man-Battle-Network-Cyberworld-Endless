@@ -4,12 +4,17 @@ words with three entries on last week's Board, two, one and none (an open
 board to take each time, never a word on how few dived), the role
 pinged only where it is given, a server's answer held to what /week says
 (nothing else reaches the post), and a server that does not answer posting
-nothing. No network."""
+nothing, and a week posted remembered so it is not sent twice. No network
+but this machine's own: a stand-in for the server and for Discord."""
 import copy
+import http.server
 import json
 import os
 import subprocess
 import sys
+import tempfile
+import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -160,6 +165,74 @@ expect(run.returncode == 0 and json.loads(run.stdout)['content'].startswith('the
 run = subprocess.run([sys.executable, tool, '--from', sample], env=dict(env, DISCORD_WEEK_WEBHOOK='http://127.0.0.1:9/'),
                      capture_output=True, text=True)
 expect(run.returncode != 0 and 'dry run' in run.stderr, '--from never sends')
+
+# (a week is posted once: the file remembers it, another week's or a broken file's is no record)
+with tempfile.TemporaryDirectory() as folder:
+    kept = os.path.join(folder, 'sub', 'posted.json')
+    expect(dw.posted(kept, 2970) is None, 'no file: not posted')
+    dw.remember(kept, 2970, '123')
+    expect(dw.posted(kept, 2970) == '123' and dw.posted(kept, 2971) is None, 'this week remembered, the next not')
+    with open(kept, 'w') as f:
+        f.write('[1, 2')
+    expect(dw.posted(kept, 2970) is None, 'a broken file is no record')
+
+    # (the command against stand-ins: sent once, a second run sends nothing, --again sends, a refusal remembers nothing)
+    start = int(time.time()) // dw.WEEK * dw.WEEK - 3 * 86400      # (a Monday 00:00 UTC, this week's or the one before)
+    start += dw.WEEK if start + dw.WEEK <= time.time() else 0
+    now = dict(FULL, starts=start, ends=start + dw.WEEK)
+    sent, refuse = [], []
+
+    class Stand(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.answer(200, now)
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            if refuse:
+                self.answer(404, {'message': 'Unknown Webhook'})
+                return
+            sent.append(body)
+            self.answer(200, {'id': str(900 + len(sent)), 'channel_id': '7'})
+
+        def answer(self, code, value):
+            body = json.dumps(value).encode()
+            self.send_response(code)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    stand = http.server.HTTPServer(('127.0.0.1', 0), Stand)
+    threading.Thread(target=stand.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{stand.server_port}'
+    kept = os.path.join(folder, 'posted.json')
+    live = dict(env, DISCORD_WEEK_WEBHOOK=base + '/hook')
+
+    def go(*more):
+        return subprocess.run([sys.executable, tool, '--url', base + '/week', '--posted', kept, *more], env=live,
+                              capture_output=True, text=True)
+
+    refuse.append(True)
+    run = go()
+    expect(run.returncode != 0 and 'Discord answered 404' in run.stderr and not os.path.exists(kept),
+           'a post Discord refused is not remembered')
+    refuse.clear()
+    run = go()
+    expect(run.returncode == 0 and len(sent) == 1 and 'posted, message 901' in run.stdout, 'the week sent')
+    expect(dw.posted(kept, 2970) == '901', 'and remembered')
+    run = go()
+    expect(run.returncode == 0 and len(sent) == 1 and 'posted already (message 901)' in run.stdout, 'not sent twice')
+    run = go('--again')
+    expect(run.returncode == 0 and len(sent) == 2 and dw.posted(kept, 2970) == '902', '--again sends it once more')
+    now['week'] = 2971
+    run = go()
+    expect(run.returncode == 0 and len(sent) == 3 and dw.posted(kept, 2971) == '903', 'the next week is sent')
+    run = go('--dry-run')
+    expect(run.returncode == 0 and len(sent) == 3 and '"content"' in run.stdout, 'a dry run prints, whatever was posted')
+    stand.shutdown()
 
 print(f'discord_week: {failed} failed')
 sys.exit(1 if failed else 0)
