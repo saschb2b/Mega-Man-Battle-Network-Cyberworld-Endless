@@ -20,6 +20,13 @@ only for the role members gave themselves.
   python3 tools/discord_week.py --dry-run               # the post as JSON, from the server's answer
   python3 tools/discord_week.py --dry-run --from FILE   # from a /week answer kept in a file
   python3 tools/discord_week.py                         # sent, where the webhook is set
+  python3 tools/discord_week.py --posted FILE           # sent once a week: FILE remembers the week posted
+  python3 tools/discord_week.py --posted FILE --again   # sent although FILE says this week was
+
+A week is posted once: with --posted, the week sent is written to FILE,
+and a run that finds this week there sends nothing (the workflow keeps
+FILE in a cache a week, so a schedule GitHub starts late after a run by
+hand posts no second message). --again posts all the same.
 
 Where the server does not answer, or answers what is no week's, nothing is
 posted and the run fails: Discord stays quiet, the run's log says why.
@@ -166,11 +173,32 @@ def send(webhook, message):
         return json.loads(r.read() or b'{}')
 
 
+def posted(path, week):
+    """The message this week was posted as, where `path` remembers it; None
+    where it holds another week, nothing, or what is no record."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            kept = json.load(f)
+        return str(kept.get('message') or 'unknown') if kept.get('week') == week else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def remember(path, week, message):
+    """The week posted and its message's id written to `path`"""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'week': week, 'message': message}, f)
+        f.write('\n')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--dry-run', action='store_true', help='print the message; send nothing')
     ap.add_argument('--url', default=os.environ.get('CYBERWORLD_WEEK_URL', '').strip() or URL, help='the server\'s /week')
     ap.add_argument('--from', dest='file', help='a /week answer kept in a file, in the server\'s place (a dry run only)')
+    ap.add_argument('--posted', metavar='FILE', help='where the week posted is remembered: a week found there is not sent again')
+    ap.add_argument('--again', action='store_true', help='send although --posted\'s file says this week was')
     a = ap.parse_args()
     if a.file and not a.dry_run:
         sys.exit('week: --from is a dry run\'s; the post is made from the server\'s own answer')
@@ -195,12 +223,18 @@ def main():
     if a.dry_run:
         print(json.dumps(message, indent=2, ensure_ascii=False))
         return
+    before = posted(a.posted, week['week']) if a.posted else None
+    if before and not a.again:
+        print(f'week {week["week"]}: posted already (message {before}), nothing sent; --again sends it once more')
+        return
     try:
         answer = send(webhook, message)
     except urllib.error.HTTPError as e:
         sys.exit(f'week: Discord answered {e.code}: {e.read().decode(errors="replace")[:300]}')
     except OSError as e:
         sys.exit(f'week: Discord did not answer ({e})')
+    if a.posted:
+        remember(a.posted, week['week'], answer.get('id'))
     print(f'week {week["week"]}: posted, message {answer.get("id")} in channel {answer.get("channel_id")}')
 
 
