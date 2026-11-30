@@ -37,7 +37,7 @@ Taking Guardian Data also restores his HP to full. In a [[Tournament|tournament]
 
 BN6 stops counting HPMemory at 1000 max HP, and the run keeps that cap: an endless count would be growth bought with zenny, run after run of the [[Endless_Net|endless net]]. Past 1000, max HP grows with the NaviCust's HP+ programs alone, which cost room on the board.
 
-At the cap the Net Dealer no longer lists HPMemory, so no zenny goes for one that counts for nothing. A guardian's Guardian Data still names its five there, as do a rich Mystery Data and a job; BN6's cap cuts them, and they cost nothing.
+At the cap no HPMemory is sold or given for nothing. The Net Dealer no longer lists one. A guardian's Guardian Data gives its full heal and the rest of its reward without the five; a rich blue Mystery Data that would have held one holds a chip instead; and a kept vow ([[Jobs#The_vow]]) pays the zenny two HPMemory cost at the act's Net Dealer. Below the cap all of them give HPMemory as before, so one still buys back the max HP a DarkChip took.
 
 The cap also sets what a DarkChip's price means late in a run: below 1000 an HPMemory buys the 20 max HP back, and past it nothing does but a program.
 
@@ -61,3 +61,4 @@ Nothing of this carries over. A new run starts at 100 again.
 - {{v|0.1.0}}: guardians give HPMemory; the Net Dealer sells one.
 - {{v|0.9.0}}: DarkChips, and their price of 20 max HP a battle.
 - {{v|0.24.2}}: at the cap of 1000 the Net Dealer no longer lists HPMemory.
+- Next release: at the cap the Guardian Data, a rich Mystery Data and the vow no longer give HPMemory that count for nothing.

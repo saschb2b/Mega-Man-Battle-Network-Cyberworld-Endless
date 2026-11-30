@@ -62,7 +62,7 @@ R asks BN6's "MegaMan, jack out?". Yes, or the blue pad, sets Lan down at his PC
 
 ![The Mr.Prog on a new request: what it asks and pays](shots/home-courier-offer.png)
 
-While the town holds something for this visit, a Mr.Prog stands at the near end of the row along the back left wall, BN6's "!!" burst over his head. The Battle Lab's Navi, the sparring HeelNavi and the chip archive's Mr.Prog stand in that row beside him. He speaks only when spoken to, and names what waits and where, the most valuable first:
+While the town holds something for this visit, a Mr.Prog stands at the near end of the row along the back left wall, BN6's "!!" burst over his head. The Battle Lab's Navi, the sparring HeelNavi ([[Virus_Battler#Practice]]) and the [[Chip_archive|chip archive]]'s Mr.Prog stand in that row beside him. He speaks only when spoken to, and names what waits and where, the most valuable first:
 
 - A request held from the last visit: he settles it himself in the asker's name. He hands over the pay, takes a Bring request's chip to the NetBattler and brings the trade back, or passes on the asker's word where the request was not done. The asker still settles it in town for whoever goes there first.
 - The new requests posted, by place, with what each asks and pays.

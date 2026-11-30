@@ -6,7 +6,7 @@ page: Cyberworld_Endless
 Setup | セットアップ
   Installation, ROMs, Controls, Fast_forward, Options, Display, Sound, Saves, Updates, Anonymous_statistics, Troubleshooting
 Gameplay | ゲームプレイ
-  Run, Endless_Net, Acts, Layers, Battles, Encounter_groups, Rewards, Mystery_Data, Zenny, Shops, Healing, Deletion, Threat
+  Run, Endless_Net, Acts, Layers, Battles, Encounter_groups, Rewards, Mystery_Data, Zenny, Shops, Healing, Deletion, Threat, Seeds
 MegaMan | ロックマン
   MegaMan, NaviCust, Folder, Crosses, Beast_Out, Souls, Forms, Colours
 World | 世界
@@ -18,6 +18,6 @@ Events | イベント
 Online | オンライン
   Net_Square, NetPass, Emotes, Trade_Central, NetBattles, DeepNet, Servers, Hosting_a_server
 Between runs | ランのあいだ
-  Unlocks, Profiles, Starting_folders, Library, Title_marks, Battle_Lab, PET, Jukebox, Second_screen
+  Unlocks, Profiles, Starting_folders, Library, Chip_archive, Title_marks, Battle_Lab, PET, Jukebox, Second_screen
 Project | プロジェクト
   Frequently_asked_questions, Fidelity, Engine, Battle_Network_5, Battle_Network_4, Building, Reporting_bugs, Community, Credits

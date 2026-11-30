@@ -5,7 +5,7 @@ title.ja: ランのあいだ
 page: Unlocks
 
 What carries over | 持ち越すもの
-  Unlocks, Profiles, Library, Starting_folders, Title_marks
+  Unlocks, Profiles, Library, Chip_archive, Starting_folders, Title_marks
 The PET | PET
   PET, Jukebox, Second_screen
 Practice | 練習

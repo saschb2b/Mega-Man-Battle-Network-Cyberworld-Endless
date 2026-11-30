@@ -5,7 +5,7 @@ title.ja: ゲームプレイ
 page: Run
 
 The run's course | ランの流れ
-  Endless_Net, Acts, Layers, Deletion, Threat
+  Endless_Net, Acts, Layers, Deletion, Threat, Seeds
 Battles and rewards | バトルと報酬
   Battles, Encounter_groups, Rewards, Healing
 The economy | 経済

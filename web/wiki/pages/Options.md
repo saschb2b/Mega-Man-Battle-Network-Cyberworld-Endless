@@ -13,7 +13,7 @@ infobox:
   Kept in: `settings.ini` in the data folder
   Since: {{v|0.14.1}}
 ---
-**Options** holds the game's settings, a press away wherever the player is. It has three pages, **Display**, **Audio** and **Game**, with 21 lines between them; a line shows only on the systems that have what it sets, so no system shows them all.
+**Options** holds the game's settings, a press away wherever the player is. It has three pages, **Display**, **Audio** and **Game**, with 22 lines between them; a line shows only on the systems that have what it sets, so no system shows them all.
 
 ## Opening it
 
@@ -25,7 +25,7 @@ The title's menu has an **OPTIONS** line under NEW GAME and CONTINUE, and Select
 
 The pages are tabs across the top of the list, the one shown lit green. **L** and **R** turn from one to the next, as the Library turns its own, and a tap on a tab opens it. Left and Right turn a line's value, which is kept at once; A does too, or opens the line's own screen. B leaves, and Options opens again on the page and line it was left on. The box under the list says what the line under the cursor does as it stands.
 
-**START** (or a tap on START:DEFAULT) puts a page's lines back as they came, after a Yes. Fullscreen, Controls, Touch controls, Statistics, Updates and Discord stay as they are set: on the Game page it is Fast forward alone that goes back.
+**START** (or a tap on START:DEFAULT) puts a page's lines back as they came, after a Yes. Fullscreen, Controls, Touch controls, Statistics, Updates and Discord stay as they are set: on the Game page it is Fast forward and Run that go back.
 
 On the Display page, a battle of BN6's own plays beside the note, through every Display setting as it stands: turn a line and the battle changes at once ([[Display#The_scene_beside_the_lines]]).
 
@@ -67,6 +67,7 @@ The rest: the buttons, the pace, and what the game sends or shows of itself.
 | **Controls** | A opens the controls screen | | Everywhere but the New 3DS | [[Controls]] |
 | **Touch controls** | Auto, Off | Auto | Where there is a touch screen | [[Controls#Touch_controls]] |
 | **Fast forward** | 2x, 3x, 4x, Off | 3x | Everywhere | [[Fast_forward]] |
+| **Run** | Hold B, Always | Hold B | Everywhere | [[Controls#Running]] |
 | **Statistics** | On, Off; A asks again | The first start's answer | Where the game can send them | [[Anonymous_statistics]] |
 | **Updates** | On, Off | On | Where the game looks for a newer version | [[Updates#Turning_the_look_off]] |
 | **Discord** | On, Off | On | Windows, macOS, Linux | [[Discord_presence]] |
@@ -99,11 +100,13 @@ Settings stay on each device: a save file carries none of them.
 - {{v|0.22.0}}: Updates, and the New 3DS's 3D depth.
 - {{v|0.22.1}}: Return to title.
 - {{v|0.23.0}}: Discord.
+- Next release: Run, for running on the field with no button held.
 
 ## Gallery
 
 ![The Display page](shots/options-display.png)
 ![The Audio page](shots/options-audio.png)
 ![The Game page](shots/options-game.png)
+![Run on Always](shots/options-run.png)
 ![Options in the PET's menu](shots/pet-options.png)
 ![Return to title asks first](shots/options-return-ask.png)

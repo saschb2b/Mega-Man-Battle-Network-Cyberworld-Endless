@@ -13,7 +13,7 @@ infobox:
   保存先: データフォルダの`settings.ini`
   登場: {{v|0.14.1}}
 ---
-**オプション**（画面の表記は**Options**）は、ゲームの設定をまとめた画面です。どこにいてもボタンひとつで開けます。**Display**（画面）、**Audio**（サウンド）、**Game**（ゲーム）の3ページに、合わせて21の行があります。行は、それが設定するものを持つ機種でだけ出るので、全部が並ぶ機種はありません。なお、ゲーム内の文章は北米版の英語のままなので、行や選択肢の名前も英語です。
+**オプション**（画面の表記は**Options**）は、ゲームの設定をまとめた画面です。どこにいてもボタンひとつで開けます。**Display**（画面）、**Audio**（サウンド）、**Game**（ゲーム）の3ページに、合わせて22の行があります。行は、それが設定するものを持つ機種でだけ出るので、全部が並ぶ機種はありません。なお、ゲーム内の文章は北米版の英語のままなので、行や選択肢の名前も英語です。
 
 ## 開き方
 
@@ -25,7 +25,7 @@ infobox:
 
 ページはリストの上に並ぶタブで、開いているページのタブが緑に光ります。**L**と**R**でとなりのページへ（ライブラリのページ送りと同じです）。タブをタップしても開きます。左右で行の値が変わり、その場で保存されます。Aでも値が変わるか、その行の画面が開きます。Bで閉じ、次に開くと前に閉じたページと行から始まります。リストの下の枠には、カーソルの下の行がいまの設定で何をするかが出ます。
 
-**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forwardだけです。
+**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forwardとRunです。
 
 Displayページでは、説明の横でエグゼ6のバトルが流れます。そのバトルにはDisplayの設定がすべてそのままかかっていて、行を変えるとすぐに変わります（[[Display#The_scene_beside_the_lines|行の横のバトル]]）。
 
@@ -67,6 +67,7 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 | **Controls** | Aで操作設定の画面が開く | | New 3DS以外のすべて | [[Controls]] |
 | **Touch controls** | Auto、Off | Auto | タッチ画面があるところ | [[Controls#Touch_controls|タッチ操作]] |
 | **Fast forward** | 2x、3x、4x、Off | 3x | すべて | [[Fast_forward]] |
+| **Run** | Hold B、Always | Hold B | すべて | [[Controls#Running|走る]] |
 | **Statistics** | On、Off。Aでもう一度たずねる | 最初の起動での答え | ゲームが統計を送れるところ | [[Anonymous_statistics]] |
 | **Updates** | On、Off | On | ゲームが新しいバージョンを確かめるところ | [[Updates#Turning_the_look_off|確認を切る]] |
 | **Discord** | On、Off | On | Windows、macOS、Linux | [[Discord_presence]] |
@@ -99,11 +100,13 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 - {{v|0.22.0}}：Updates、New 3DSの3D depth。
 - {{v|0.22.1}}：Return to title。
 - {{v|0.23.0}}：Discord。
+- 次のリリース：Run。ボタンを押さずにフィールドを走れるように。
 
 ## ギャラリー
 
 ![Displayページ](shots/options-display.png)
 ![Audioページ](shots/options-audio.png)
 ![Gameページ](shots/options-game.png)
+![RunをAlwaysにしたところ](shots/options-run.png)
 ![PETのメニューのOptions](shots/pet-options.png)
 ![Return to titleはまず確認をたずねる](shots/options-return-ask.png)
