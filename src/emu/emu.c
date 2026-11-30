@@ -43,8 +43,17 @@ static uint32_t video[EMU_W * EMU_H];
 static int out_rate = 48000;
 
 
+/* mGBA's words kept quiet, but why a state was refused (another game's,
+ * cut short, a ROM of another size): the log then says what made a
+ * CONTINUE go back to the title (issue #1000) */
+static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) __attribute__((format(printf, 4, 0)));
 static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) {
-	(void)l; (void)c; (void)lv; (void)f; (void)a;
+	(void)l;
+	const char *cat = mLogCategoryName(c);
+	if (!(lv & (mLOG_WARN | mLOG_ERROR)) || !cat || (strcmp(cat, "GBA Savestate") && strcmp(cat, "Savestate"))) return;
+	fprintf(stderr, "emu: %s: ", cat);
+	vfprintf(stderr, f, a);
+	fputc('\n', stderr);
 }
 static struct mLogger logger = { .log = quiet };
 

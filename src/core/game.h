@@ -75,6 +75,7 @@ bool emu_saved_home(uint32_t seed, int depth);
 extern bool title_summary;          /* the title opens on the finished run's summary */
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
 extern bool title_menu;             /* ... or on its menu (back from SAVES) */
+extern bool title_unloaded;         /* ... on its menu, saying CONTINUE's checkpoint did not load (issue #1000) */
 /* ... the title in a headless run's state, a fact a line: its step (start,
  * opening, menu, confirm, setup, summary, leaving), its menu's row (new,
  * continue, options), the saved run's layer, the profile's runs, best and
@@ -85,7 +86,7 @@ void title_describe(FILE *f);
  * gave, what it opened */
 void title_summary_describe(FILE *f);
 /* The title's note of the other games' ROMs read ("BN5 found: its Net joins ours"), in the state's words: `found` and
- * `foundnote` (scene_title.c) */
+ * `foundnote`, and `unloaded`, up or none, the note of a checkpoint that did not load (scene_title.c) */
 void title_found_describe(FILE *f);
 extern char title_cause[48];       /* ... where MegaMan was deleted ("by DiveMan in Sky HP") */
 extern char title_cause_short[40]; /* ... the same with the area's short name, "" for none */

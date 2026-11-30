@@ -42,6 +42,8 @@ its course, a tuple each:
                                   again on the same saves
   ('server', 'stop')              the scenario's server gone at once
                                   (('server', 'start'): back, as it was)
+  ('damage', FILE)                the saves' FILE cut to half its bytes
+  ('untouched', FILE)             ... and still those bytes: no game wrote it
 
 An online course asks for a server of this machine and other games beside
 its first (tools/scenarios_online.py): SERVER = True, GAMES = {'beta':
@@ -97,7 +99,8 @@ WORK = os.path.join(ROOT, '.build', 'scenarios')
 UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
 KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 3), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
-         'restart': (1, 1), 'server': (1, 1), 'sleep': (1, 1)}
+         'restart': (1, 1), 'server': (1, 1), 'sleep': (1, 1),
+         'damage': (1, 1), 'untouched': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '5f472f78d8de2df01d5039e045c043cb40969a39', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
@@ -462,7 +465,27 @@ def step_run(h, step, state, kept, roms=None):
     elif kind == 'restart':
         quit_game(h)
         return start(h, step[1], False, roms)
+    elif kind in ('damage', 'untouched'):
+        damage(h, step, state, kept)
     return state, 0
+
+
+def damage(h, step, state, kept):
+    """('damage', FILE): the saves' FILE cut to half its bytes, as a copy
+    or a sync cut short leaves one; ('untouched', FILE): still those bytes,
+    no game written over it (issue #1000)."""
+    path = os.path.join(h, 'data', 'savedata', step[1])
+    try:
+        with open(path, 'rb') as f:
+            now = f.read()
+    except OSError:
+        raise Failed(f'no file {step[1]} in the saves', state)
+    if step[0] == 'damage':
+        with open(path, 'wb') as f:
+            f.write(now[:len(now) // 2])
+        kept['file ' + step[1]] = now[:len(now) // 2]
+    elif now != kept.get('file ' + step[1]):
+        raise Failed(f'{step[1]} was written: {len(now)} bytes now', state)
 
 
 def failure(h, state):

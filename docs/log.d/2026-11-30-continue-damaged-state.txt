@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-11-30T19:30:00Z
+* **Update**: engine/saves.md (A checkpoint that does not load: CONTINUE back to the title with a note, the run's files kept, issue #1000), devtools/scenarios.md (the damage and untouched steps), code/screens.md (title_text.c, the title's own notes).

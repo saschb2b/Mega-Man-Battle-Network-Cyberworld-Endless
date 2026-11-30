@@ -26,6 +26,7 @@
 #include "saves.h"
 #include "saves_cloud.h"
 #include "second.h"
+#include "title_text.h"
 #include "title_menu.h"
 #include "title_setup.h"
 #include "text.h"
@@ -55,6 +56,7 @@ static const uint8_t cycle[] = { 0x09, 0x0B, 0x04, 0x0D, 0x14, 0x0F, 0x13, 0x15 
 bool title_summary;
 bool title_setup;
 bool title_menu;
+bool title_unloaded;
 uint32_t title_seed;
 char title_cause[48];
 char title_cause_short[40];
@@ -78,6 +80,7 @@ static struct {
 	int asked;            /* the frame it asked: its text types out from there */
 	char ask[32];         /* its second line, the saved run's layer */
 	uint16_t new_marks;   /* marks the run just over earned: they blink in after its summary */
+	bool unloaded;        /* back from a CONTINUE whose checkpoint did not load: the note says so */
 	SDL_Texture *tex;
 } S;
 
@@ -87,6 +90,8 @@ static struct {
 #define FOUND_LEN 150
 /* ... and the last update's word (title_version_note), after it where both are said */
 #define UPDATED_LEN 180
+/* ... and that CONTINUE's checkpoint did not load (issue #1000) */
+#define UNLOADED_LEN 420
 static int entries;
 
 static Backdrop bd;
@@ -313,9 +318,11 @@ static void enter(void) {
 		S.menu = 1;
 		title_setup_open();
 	}
-	/* (back from SAVES: the menu it was opened from) */
-	if (title_menu) S.pressed = S.menu = 1;
-	title_menu = false;
+	/* (back from SAVES: the menu it was opened from; back from a CONTINUE
+	 * that did not load, the menu, its note over it) */
+	S.unloaded = title_unloaded;
+	if (title_menu || title_unloaded) S.pressed = S.menu = 1;
+	title_menu = title_unloaded = false;
 	/* (the anonymous statistics' question, once: the first start where the
 	 * build can send, after the start's screens, issue #104) */
 	if (entries == 1) options_first_start();
@@ -598,6 +605,7 @@ void title_found_describe(FILE *f) {
 	int t;
 	bool any = found_words(s, sizeof s, &t);
 	fprintf(f, "found %s\nfoundnote %s\n", any ? s : "nothing", !any ? "none" : t <= 0 ? (entries == 1 ? "due" : "gone") : t < FOUND_LEN ? "up" : "gone");
+	fprintf(f, "unloaded %s\n", S.unloaded && S.t < UNLOADED_LEN ? "up" : "none");
 }
 
 /* the top: the marks and the note over them (never over a run's summary,
@@ -617,6 +625,8 @@ static void top_draw(int x0, int y0) {
 	}
 	/* (the cloud's word, over "BN5 found" where both are up: saves_cloud.h) */
 	if (saves_cloud_note(s, sizeof s, &t, &len)) cinema_note_box(x0, y0, s, t, len);
+	/* (a checkpoint that did not load, over them all: issue #1000) */
+	if (S.unloaded && S.t < UNLOADED_LEN) cinema_note_box(x0, y0, title_unloaded_words(), S.t, UNLOADED_LEN);
 }
 
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */

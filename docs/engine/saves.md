@@ -242,9 +242,27 @@ A file without a manifest shows what its profile and run say.
 layer-generation version (`LAYER_MAKE`), a newer run format
 (`RUN_MAGIC`), and a run that needs BN5 where the receiving build has no
 BN5 ROM. A refusal changes nothing. The pre-emulator `CWE1` run format
-still imports without a `run.state` (CONTINUE builds its layer afresh);
-a later run without its state is refused. An existing profile that
+still imports without a `run.state`, its profile and records with it; a
+later run without its state is refused. An existing profile that
 cannot be read refuses an import or an Undo before any folder moves.
+
+### A checkpoint that does not load
+
+A run whose `run.state` is missing, cut short or refused by the core
+(another game's, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
+`emu: GBA Savestate: ...`) is not continued: `director_resume` returns
+false having entered and saved nothing, and CONTINUE goes back to the
+title's menu, its note "The run did not load. It is kept." over it
+for seven seconds. Every file of the run stays as it was, for a build or
+a device that loads it. Before, the engine entered the layer on a core
+it had never booted (issue #1000): BN6 ran from its power-on under the
+black screen, its own title and music, and a player who pressed on took
+BN6's own CONTINUE onto the layer, MegaMan at 100 HP and his folder
+"damaged Chip Data", which the next checkpoint wrote over the run. A
+`CWE1` run, which has no state, came to the same end, so it is no
+longer continued either. `tests/scenarios/continue_damaged_state.py`
+cuts a run's state to half and holds the title, the note and the file
+untouched.
 
 `backup_restore` (`backup_restore.c`) installs a file in steps that a
 power cut cannot leave half done:

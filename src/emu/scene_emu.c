@@ -91,6 +91,15 @@ static void enter(void) {
 		emu_resume_requested = false;
 		game_hooks_after_boot();
 		if (director_resume()) online_visit_resumed();
+		else {
+			/* (a checkpoint that did not load: the title says so, the
+			 * run kept as it was, never BN6's own title under the
+			 * black, issue #1000) */
+			director_stop();
+			title_unloaded = true;
+			scene_set(&scene_title);
+			return;
+		}
 	} else {
 		director_before_boot();
 		emu_boot(devtools_boot_from());

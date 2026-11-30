@@ -511,8 +511,13 @@ bool director_resume(void) {
 		resume_note(!same);
 		return true;
 	}
-	/* no state (a run from before the game engine): enter the layer fresh */
-	emu_warp(D.group, D.number, D.start_x, D.start_y, D.start_face);
-	D.checkpoint = true;
-	return true;
+	/* The checkpoint did not load (missing, cut short, refused by the
+	 * core): nothing entered and nothing saved, the run's files left as
+	 * they are for a build or a device that loads them. Entering the
+	 * layer anyway ran BN6 from its power-on under the black screen, its
+	 * own title and music; its CONTINUE took BN6's own save onto the
+	 * layer, MegaMan at 100 HP and the folder damaged chips, and the next
+	 * checkpoint wrote that game over the run (issue #1000) */
+	fprintf(stderr, "resume: the checkpoint %s did not load; the run's files are kept\n", path);
+	return false;
 }
