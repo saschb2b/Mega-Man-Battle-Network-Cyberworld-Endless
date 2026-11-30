@@ -3,7 +3,7 @@ type: Feature
 title: "The arena's door"
 description: "The arena-door save: the run saves the frame MegaMan steps into a guardian's arena, so a quit or crash mid-fight resumes from the door with the HP and chips he walked in with."
 tags: [game, meta]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T22:25:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T23:50:00Z }
 ---
 
 # The arena's door (4 October 2026)
