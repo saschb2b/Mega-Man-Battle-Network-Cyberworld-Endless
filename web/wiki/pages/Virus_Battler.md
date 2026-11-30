@@ -27,9 +27,9 @@ He takes the end of a side path, off the way, as BN6's Battlers stand, and he we
 
 ## The card
 
-The first Battler a profile meets gives the BtlrCard, with Mettaur's and Gunner's data on it and his rules said once. From then on the card is the profile's, like the [[Library]]: every Rare virus deleted in any run adds its family (BN6's "You got new Virus Data"), and every run after has all of them. The viruses on it do nothing outside the Battler.
+The first Battler a profile meets gives the BtlrCard, with Mettaur's and Gunner's data on it and his rules said once. From then on the card is the profile's, like the [[Library]]: every Rare virus deleted in any run adds its family (BN6's "You got new Virus Data"), and every run after has all of them. The card holds 27 families, so 25 are left to find after the first two. The viruses on it do nothing outside the Battler.
 
-Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
+Virus Data comes only from those Rares, met in a run's ordinary battles; the Battler's own rounds add none. Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
 
 ## A series
 
