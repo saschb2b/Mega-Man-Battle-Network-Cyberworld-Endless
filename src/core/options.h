@@ -53,8 +53,10 @@ void options_draw(void);
 bool options_back(void);
 /* A finger while it is shown (SDL_FINGERDOWN or UP), at canvas pixel (x, y). */
 void options_finger(uint32_t type, SDL_FingerID id, int x, int y);
-/* The statistics' question at the first start answers the touch controls'
- * buttons too, as it answers keys: their fingers go to them (touch_takes). */
+/* Options, its questions and the statistics' question answer the touch
+ * controls' buttons too, as they answer keys: their fingers go to them
+ * (touch_takes), the rest to the screen's taps. The controls screen, which
+ * moves the buttons, takes every finger. */
 bool options_takes_buttons(void);
 /* The sound set and kept in settings.ini; `tell_page` tells the browser
  * player's menu (its Sound button) as well. */
