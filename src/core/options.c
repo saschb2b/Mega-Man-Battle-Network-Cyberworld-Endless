@@ -131,7 +131,10 @@ const char *options_screen(void) {
 	return analytics_ask_shown() ? "statistics-question" : NULL;
 }
 
-bool options_takes_buttons(void) { return question_shown() && !O.open && !controls_shown(); }
+/* (all but the controls screen, whose fingers move the buttons themselves:
+ * Options' pages took every finger as a tap on a line, and a phone's player
+ * pressing the D-pad saw nothing move, issue #1013) */
+bool options_takes_buttons(void) { return !controls_shown(); }
 
 /* ---- the sound ---- */
 

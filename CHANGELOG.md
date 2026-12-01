@@ -3,6 +3,14 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Options answers the touch controls on a phone.** Its pages took every
+  finger as a tap on a line, so the D-pad, A, B, L and R moved nothing
+  and Options looked frozen; now they work there as a controller's do,
+  and a tap on a line still chooses it (issue #1013). Thanks to Tony
+  Soprano for the report.
+
 ## 0.25.0 (2026-11-30)
 
 - **Where the run goes next, you choose on one screen.** The run has
