@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-05
+* **Update**: game/looks.md (New since the last visit: a palette won since is marked with E-Mail's NEW on the colours screen's band and its own page's name until its page is left, the profile's `looks_unseen` beside the palettes owned, an older profile reading every palette seen; `--dev looksnew=MASK` and the scenario; issue #998).
 * **Update**: online/square/layout.md (the channel keeper a panel further back, clear of the welcome sign he was drawn on top of, issue #1020).
 * **Update**: world/level-design/props.md (the Undernet's statue walls off the floor its pedestal covers, two panels by two, its braziers in the floor mirrored about it and its foot past it, issue #1019).
 
