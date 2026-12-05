@@ -269,6 +269,18 @@ static void test_looks(void) {
 	looks_profile_loaded();
 	w = looks_get(1);
 	CHECK(looks_owned(LOOK_UNDERNET) && looks_slot() == 1 && !memcmp(&w, &l, sizeof w), "the looks read back as saved");
+	/* (issue #998: a palette granted is unseen until the screen's cursor reaches it) */
+	CHECK(looks_unseen(LOOK_UNDERNET) && looks_any_unseen() && !looks_unseen(LOOK_CLASSIC) && !looks_unseen(LOOK_GREGAR),
+	      "a palette granted is unseen, Classic and one not owned are not");
+	looks_see(LOOK_UNDERNET);
+	CHECK(!looks_unseen(LOOK_UNDERNET) && !looks_any_unseen(), "a palette seen is unseen no longer");
+	CHECK(looks_grant(LOOK_SKY) && looks_unseen(LOOK_SKY), "the next palette granted is unseen");
+	/* (a profile saved before the unseen palettes were kept: its 1676 bytes, the rest zero) */
+	memcpy(bytes, &profile, sizeof profile);
+	memset(bytes + 1676, 0, sizeof bytes - 1676);
+	memcpy(&profile, bytes, sizeof profile);
+	looks_profile_loaded();
+	CHECK(looks_owned(LOOK_SKY) && looks_owned(LOOK_UNDERNET) && !looks_any_unseen(), "an old profile reads every palette seen");
 	/* (a profile saved before looks: its 1124 bytes, the rest zero, its
 	 * last two bytes the struct's padding then, which may hold anything) */
 	memset(bytes + 1124, 0, sizeof bytes - 1124);

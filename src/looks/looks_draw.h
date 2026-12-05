@@ -35,6 +35,7 @@ typedef struct {
 	int row;                      /* the list's cursor: 0 the looks, 1 on the channels */
 	bool grid;                    /* the cursor in the grid */
 	int page;                     /* the palette shown */
+	uint16_t fresh;               /* the palettes marked NEW this visit, a bit each: unseen as it opened, the page not yet left */
 	int cell;                     /* the grid's cursor, 0-15 or LOOKS_PLAIN */
 	int popup;                    /* the pop-up's cursor, -1 while it is shut */
 	bool asking, yes;             /* ... its question (a look to be replaced) up, and Yes chosen */

@@ -267,8 +267,32 @@ picks a colour, tries a locked one and copies a look over another
 ([Scenarios](../devtools/scenarios.md)).
 
 A locked palette's INFORMATION names where it comes from (the routes'
-own words). Not yet: a mark on what is new since the last visit, as the
-profile does not keep what was seen (issue #998).
+own words).
+
+### New since the last visit
+
+A palette won since the last visit is marked (issue #998), with E-Mail's
+NEW, the PET's own mark of a new mail (`look_new`, orange over its dark
+red; the Library has no such mark, its unseen entries being `??`):
+
+- **The screen's band** says NEW before `L/R:PALETTE` while any palette is
+  marked, so paging finds it.
+- **The palette's window** has its name on the band in NEW's colours while
+  the page shown is one.
+- **Seen** as the palette window first shows it (L or R, or a channel's row
+  on its colours): its mark stays while its page is shown and is gone once
+  the page is left, and the next visit marks it no more.
+
+The profile keeps it beside the palettes owned: `looks_unseen`, a bit
+each, set by `looks_grant` and cleared by `looks_see` (`looks_profile.c`),
+at the profile's end after the seed's bytes. A profile saved before reads
+it 0, every palette seen, so nothing old lights up. The state in words adds
+` new` to the `looks at` line on a marked page and ` fresh N` while N
+palettes are marked; `--dev looksnew=MASK` sets those palettes owned and
+unseen; the scenario `home_looks.py`'s `new` pages through one. The PET
+menu's Colours row has no mark: its picture is BN6's own frame laid out
+again pixel for pixel ([the PET's start menu](pet-menu.md)), with no
+letters of ours on it.
 
 ## Next
 

@@ -61,6 +61,15 @@ bool looks_owned(int p);
 /* Palette `p` given to the profile: true where it is new, the profile then
  * saved; false where it was owned already or `p` is out of range. */
 bool looks_grant(int p);
+/* Whether palette `p` is owned and not yet seen on the colours screen
+ * (issue #998): granted since, its cursor not on it since. A profile saved
+ * before kept this reads every palette seen. */
+bool looks_unseen(int p);
+/* ... whether any is */
+bool looks_any_unseen(void);
+/* Palette `p` seen (the screen's cursor on it): the profile saved where it
+ * was not */
+void looks_see(int p);
 /* The look slot worn, 0 .. LOOK_SLOTS - 1. */
 int looks_slot(void);
 /* Slot `slot` worn from now (the profile saved); out of range is ignored. */

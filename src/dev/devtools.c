@@ -62,7 +62,7 @@ static bool dev_switch(const char *t) {
 		{ "feel", &dev.feel }, { "settings", &dev.settings }, { "bn4families", &dev.bn4families }, { "showbn4", &dev.showbn4 }, { "shelf", &dev.shelf },
 	};
 	static const struct { const char *name; int *value; } numbers[] = {
-		{ "speed=", &dev.speed }, { "duels=", &dev.duels }, { "looks=", &dev.looks }, { "pack=", &dev.pack }, { "library=", &dev.library }, { "archive=", &dev.archive }, { "alias=", &dev.alias }, { "reward=", &dev.reward }, { "programs=", &dev.programs }, { "program=", &dev.program }, { "codes=", &dev.codes }, { "clock=", &dev.clock },
+		{ "speed=", &dev.speed }, { "duels=", &dev.duels }, { "looks=", &dev.looks }, { "looksnew=", &dev.looks_new }, { "pack=", &dev.pack }, { "library=", &dev.library }, { "archive=", &dev.archive }, { "alias=", &dev.alias }, { "reward=", &dev.reward }, { "programs=", &dev.programs }, { "program=", &dev.program }, { "codes=", &dev.codes }, { "clock=", &dev.clock },
 		{ "job=", &dev.job }, { "jobstate=", &dev.job_state }, { "zenny=", &dev.zenny }, { "libpar=", &dev.lib_par }, { "libhp=", &dev.lib_hp },
 		{ "side=", &dev.side }, { "glitchstage=", &dev.glitch_stage }, { "battler=", &layer_battler_forced }, { "bass=", &dev.bass }, { "beast=", &dev.beast }, { "heard=", &dev.heard }, { "proxybreak=", &dev.proxybreak },
 		{ "unitebreak=", &dev.unitebreak }, { "soulbreak=", &dev.soulbreak }, { "form=", &dev.form },
@@ -148,10 +148,17 @@ void devtools_parse(const char *spec) {
 /* (looks=MASK: MegaMan's palettes owned and told, as earned in runs
  * before: Classic always) */
 static void dev_looks(void) {
-	if (!dev.looks) return;
-	profile.looks_owned = (uint16_t)(dev.looks | 1);
-	profile.looks_told = (uint16_t)dev.looks;
-	profile_save();
+	if (dev.looks) {
+		profile.looks_owned = (uint16_t)(dev.looks | 1);
+		profile.looks_told = (uint16_t)dev.looks;
+	}
+	/* (looksnew=MASK: those owned too, and not yet seen) */
+	if (dev.looks_new) {
+		profile.looks_owned |= (uint16_t)(dev.looks_new | 1);
+		profile.looks_told |= (uint16_t)dev.looks_new;
+		profile.looks_unseen = (uint16_t)(dev.looks_new & ~1);
+	}
+	if (dev.looks || dev.looks_new) profile_save();
 }
 
 void devtools_veteran(void) {

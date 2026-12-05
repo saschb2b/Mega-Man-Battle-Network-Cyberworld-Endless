@@ -24,6 +24,7 @@ typedef enum {
 	LW_PAGES,         /* ... PALETTE */
 	LW_ALL_PLAIN,     /* the pop-up's last row */
 	LW_SELECT,        /* ... its band, as ChipFolder's */
+	LW_NEW,           /* a palette not yet seen, as E-Mail marks a new mail */
 	LW_COUNT
 } LooksWord;
 const char *looks_word(LooksWord w);
