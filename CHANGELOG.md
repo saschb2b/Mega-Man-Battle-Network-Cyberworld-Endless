@@ -10,6 +10,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   and Options looked frozen; now they work there as a controller's do,
   and a tap on a line still chooses it (issue #1013). Thanks to Tony
   Soprano for the report.
+- **The Net Square's keeper stands on the floor.** The Mr.Prog by the
+  way in was drawn right over the pink WELCOME sign and looked as if he
+  stood on its top; he now stands a panel further back, beside it, and
+  A still talks to him (issue #1020). Thanks to Agergo100 for the
+  picture.
 - **The Undernet's winged statue is solid.** Its pedestal is wider than
   the panel it stands on, and MegaMan could walk right into it; now the
   floor under it is closed off, and he walks round it as round the
