@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-05
+* **Update**: online/square/layout.md (the channel keeper a panel further back, clear of the welcome sign he was drawn on top of, issue #1020).
 * **Update**: world/level-design/props.md (the Undernet's statue walls off the floor its pedestal covers, two panels by two, its braziers in the floor mirrored about it and its foot past it, issue #1019).
 
 ## 2026-11-30
