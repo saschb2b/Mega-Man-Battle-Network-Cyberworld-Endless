@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-05T03:30:00Z
-* **Update**: world/level-design/props.md (the Undernet's statue walls off the floor its pedestal covers, two panels by two, its braziers in the floor mirrored about it and its foot past it, issue #1019).
