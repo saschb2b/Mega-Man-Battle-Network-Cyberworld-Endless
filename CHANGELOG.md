@@ -5,6 +5,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **A chat box stays on screen while you hold START.** Held through a
+  talk, START took BN6's box away and left the speaker's face and words
+  standing on the floor; now the box stays (issue #1017). Thanks to
+  Agergo100 for the report.
 - **Options answers the touch controls on a phone.** Its pages took every
   finger as a tap on a line, so the D-pad, A, B, L and R moved nothing
   and Options looked frozen; now they work there as a controller's do,
