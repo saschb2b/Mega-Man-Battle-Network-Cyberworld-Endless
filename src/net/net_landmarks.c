@@ -221,6 +221,44 @@ static void wall_off(int x, int y, int n, int dir, int look) {
 	}
 }
 
+/* The statue's footprint (issue #1019): its pedestal, drawn 12 lower than
+ * its panel and wider than one, covers that panel and the three in front
+ * of it (grid +x, +y and both), so those it covers on the floor are walled
+ * off and MegaMan walks round it as round a brazier. A panel of it on the
+ * floor must be free, off the way, and cut nothing off. */
+static const int statue_foot[4][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } };
+
+static bool statue_cell_ok(int x, int y) {
+	return !layer.level[y][x] && !ng_near_stair(x, y) && ng_cell_free(x, y) && !ng_beside_narrow(x, y) && !anchor_at(x, y) && ng_far_from_way(x, y) >= 1;
+}
+
+/* Whether the statue fits at (x, y): each panel of its footprint void or
+ * free floor; in the floor (`hole`: every panel of it floor) with floor
+ * all round the footprint, as the originals' statues stand in holes. */
+static bool statue_fits(int x, int y, bool hole) {
+	int xs[4], ys[4], n = 0;
+	if (x < 1 || y < 1 || x + 2 >= MAP_W || y + 2 >= MAP_H) return false;
+	for (int k = 0; k < 4; ++k) {
+		int cx = x + statue_foot[k][0], cy = y + statue_foot[k][1];
+		if (!hole && ng_void_cell(cx, cy)) continue;
+		if (!ng_floor_cell(cx, cy) || !statue_cell_ok(cx, cy)) return false;
+		xs[n] = cx; ys[n++] = cy;
+	}
+	for (int dy = -1; dy <= 2 && hole; ++dy)
+		for (int dx = -1; dx <= 2; ++dx)
+			if (!ng_floor_cell(x + dx, y + dy) || layer.level[y + dy][x + dx]) return false;
+	return !n || !ng_cuts(n, xs, ys);
+}
+
+/* The statue at (x, y), the floor of its footprint walled off. */
+static void statue_at(int x, int y) {
+	for (int k = 0; k < 4; ++k) {
+		int cx = x + statue_foot[k][0], cy = y + statue_foot[k][1];
+		if (ng_floor_cell(cx, cy)) layer.cell[cy][cx] = C_SOLID;
+	}
+	add_sprite(LOOK_STATUE, x, y);
+}
+
 /* The landmark's set an area's looks give: Green's giant cybertree, the
  * Undernet's statue, the Graveyard's monument; where the area has only
  * cybertrees, an avenue of them framing the layer's signature (as Green Area
@@ -272,7 +310,9 @@ static bool landmark_at(const LayerKit *kit, int set, const Room *m, const Rim *
 		avenue(m, rim, mid, 1);
 		return true;
 	}
-	add_sprite(set, px, py);
+	if (set != LOOK_STATUE) add_sprite(set, px, py);
+	else if (statue_fits(px, py, false)) statue_at(px, py);
+	else return false;
 	if (set == LOOK_STATUE && kit->looks & (1u << LOOK_BRAZIER)) {
 		int ax, ay, bx, by;
 		past_cell(m, rim->s, mid - 2, 1, &ax, &ay);
@@ -327,7 +367,7 @@ static int landmark_spots(int set, Spot *cand) {
 
 /* The statue in the signature's floor where no rim of it holds one: in a
  * walled hole in its back third, one or two panels in from a back edge,
- * the braziers in holes two panels to either side where they fit, as most
+ * the braziers in holes beside its footprint where they fit, as most
  * of BN6's statues stand in holes inside their platforms (docs/
  * docs/world/level-design/props.md); a court the catwalks or the lattice run close
  * round has no rim with the void two deep past it. */
@@ -337,9 +377,10 @@ static bool statue_in_floor(const LayerKit *kit, const Room *m) {
 			int span = s == 0 ? m->h : m->w, base = s == 0 ? m->y : m->x;
 			for (int j = 0; j < span; ++j) {
 				int u = base + span / 2 + ((j & 1) ? (j + 1) / 2 : -(j / 2)), x = s == 0 ? m->x + k : u, y = s == 0 ? u : m->y + k;
-				if (!hole_fits(x, y, 1, 0)) continue;
-				wall_off(x, y, 1, 0, LOOK_STATUE);
-				for (int e = -2; e <= 2 && kit->looks & (1u << LOOK_BRAZIER); e += 4) {
+				if (!statue_fits(x, y, true)) continue;
+				statue_at(x, y);
+				/* (mirrored about its footprint, two panels wide) */
+				for (int e = -2; e <= 3 && kit->looks & (1u << LOOK_BRAZIER); e += 5) {
 					int bx = s == 0 ? x : x + e, by = s == 0 ? y + e : y;
 					if (hole_fits(bx, by, 1, 0)) wall_off(bx, by, 1, 0, LOOK_BRAZIER);
 				}
@@ -583,11 +624,14 @@ void ng_signs(const LayerKit *kit, int skip, const int *order, int n) {
  * Central Area 3 keeps its purple data beneath the statue). */
 bool ng_landmark_foot(int *ox, int *oy) {
 	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	/* (the statue's past its footprint, two panels wide) */
+	static const int fore[4][2] = { { 2, 0 }, { 0, 2 }, { 2, 1 }, { 1, 2 } };
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
 		if (p->kind != PROP_SPRITE || (p->look != LOOK_GIANT_TREE && p->look != LOOK_STATUE && p->look != LOOK_MONUMENT)) continue;
 		for (int k = 0; k < 4; ++k) {
-			int x = p->x + d4[k][0], y = p->y + d4[k][1];
+			const int *d = p->look == LOOK_STATUE ? fore[k] : d4[k];
+			int x = p->x + d[0], y = p->y + d[1];
 			if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH || layer_on_way(x, y)) continue;
 			if (ng_cell_free(x, y) && !ng_behind_gap(x, y) && !ng_near_talker(x, y) && !ng_cuts_way(x, y)) { *ox = x; *oy = y; return true; }
 		}
