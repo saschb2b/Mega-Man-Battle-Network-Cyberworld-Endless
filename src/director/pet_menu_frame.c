@@ -326,11 +326,14 @@ bool pet_menu_field_kept(void) { return have_field; }
  * is drawn off for the frames the field is kept from: the map with START
  * down (the frame START opens BN6's PET in included), where keep_field takes
  * them. A renderer's switch, not the game's state; BG0 is drawn again from
- * the next frame on, so the label is back once the menu closes. */
+ * the next frame on, so the label is back once the menu closes. BG0 holds
+ * BN6's chat box too, and a chat's START opens no PET: with one open BG0
+ * stays drawn, or START held through a talk took its box away and left
+ * the mugshot and words on the floor (issue #1017). */
 #define LABEL_BG 0
 void pet_menu_label(void) {
 	bool hide = (btn_held(BTN_START) || pet_menu_start()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
-		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP;
+		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP && !emu_read8(BN6_CHATBOX);
 	emu_video_layer(LABEL_BG, !hide);
 }
 

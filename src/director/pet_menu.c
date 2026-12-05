@@ -159,6 +159,9 @@ uint32_t pet_menu_keys(uint32_t keys) {
 
 void pet_menu_describe(FILE *f) {
 	static const char *const names[PM_ENTRIES + 1] = { "ChipFolder", "SubChip", "Library", "MegaMan", "Forms", "Colours", "E-Mail", "KeyItem", "Options", "Save", "EXIT" };
+	/* (BG0, BN6's chat box's and the map label's layer, as the renderer draws it: off only while START on the map
+	 * may open the PET, pet_menu_label, issue #1017) */
+	fprintf(f, "bg0 %s\n", emu_video_layer_shown(0) ? "shown" : "hidden");
 	/* (petpicture: BN6's own picture of the menu, drawn each frame or the last one kept, pet_menu_unshown) */
 	if (pet_menu_up()) fprintf(f, "petmenu at %s\npetfield %s\npetpicture %s\n", names[cur], pet_menu_field_kept() ? "kept" : "none",
 		emu_threaded() && pet_menu_unshown() ? "kept" : "live");

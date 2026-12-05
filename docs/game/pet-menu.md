@@ -160,6 +160,15 @@ same for 8 pictures, and not while the cursor is on EXIT, whose capsule
 BN6 pulses. The state says `petpicture kept` or `live`. What stands still
 that moved before is the field seen through the band, and nine pixels at
 EXIT's corners: the field under the menu stood already, kept from the map.
+That field is kept from the map's pictures while START is down, and BN6
+draws the map's name ("Layer 1") on BG0 in each of them, where the
+menu's strip would show it cut; so BG0 is drawn off for those frames
+(`pet_menu_label`), a renderer's switch, and on again from the next. BG0
+holds BN6's chat box too, and START opens no PET in a chat: with a chat
+box open BG0 stays drawn. Before that, START held through a talk took
+the box away and left the mugshot and words on the floor (issue #1017,
+`tests/scenarios/chat_box_start.py`; the state's `bg0 shown` or
+`hidden`).
 The reason is the New 3DS on the net: mGBA draws the GBA's picture on the
 main processor core, BN6's PET screen over a layer's floors and backdrop
 is a dearer picture than over the town, and with the menu up on a layer
