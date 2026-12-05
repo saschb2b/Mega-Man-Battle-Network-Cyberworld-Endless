@@ -92,7 +92,7 @@ Data and bystanders, as a map is built before it is filled
 | Area | Landmark | Rows and signs |
 | --- | --- | --- |
 | Green | the giant cybertree in a walled hole one panel in from a room's back rim, cybertrees past the rim on both sides of it, mirrored, up to four pairs | rows of three cybertrees past rims; the WELCOME sign by the counter |
-| Undernet, Secret Area | the statue past a back rim, a brazier two panels to either side, mirrored; where the court has no such rim, in a walled hole in its floor, the braziers in holes beside it | |
+| Undernet, Secret Area | the statue past a back rim, a brazier two panels to either side, mirrored; where the court has no such rim, in a walled hole in its floor, the braziers in holes beside it, mirrored about it; either way the floor under its pedestal walled off (below) | |
 | Graveyard | the monument past a back rim | rows of three gravestones in one walled hole of three panels in a big slab |
 | Central, Sky | an avenue of cybertrees past the signature's back rim, mirrored, a panel's gap in its middle, two to four pairs (as Green Area 2 frames its giant tree) | rows of three cybertrees past rims; the WELCOME sign by the counter |
 | Seaside | | a BBS past the signature's rim, else a big room's; the WELCOME sign by the counter |
@@ -114,6 +114,14 @@ The rules, from the originals' numbers above:
   objects, stands off the way, and cuts nothing off.
 - **Past a rim** a prop stands in the void a panel out, with void a second
   panel out, so never in a gap between two platforms.
+- **The statue's footprint** is two panels by two: its pedestal, drawn 12
+  lower than its panel and wider than one, covers that panel and the three
+  in front of it (grid +x, +y and both). Those of them on the floor are
+  walled off, free and off the way and cutting nothing off, so MegaMan
+  walks round it as round a brazier: past a rim, the two rim panels before
+  it; in the floor, all four, with floor all round them. Before, one panel
+  was, and MegaMan walked into the pedestal (issue #1019). The purple data
+  at its foot lies past the footprint.
 - **Rows** of trees go past the rims of up to two other rooms, trees two
   panels or more from the way; rows of gravestones go in slabs five panels
   or more across, up to two.
@@ -121,9 +129,10 @@ The rules, from the originals' numbers above:
   as the originals set theirs by a NetCafe's way in; a BBS past a big
   room's rim.
 
-Over the tests' 300 layers with every look: 2452 props, 270 of them in
-walled holes, a landmark on 153 layers (the areas' own looks give fewer),
-the Undernet's statue on 16 of its 30 (1 before its court, issue #98).
+Over the tests' 300 layers with every look: 2479 props, 278 of them in
+walled holes, a landmark on 155 layers (the areas' own looks give fewer),
+the Undernet's statue on 14 of its 30 (16 before its footprint was walled
+off whole, issue #1019; 1 before its court, issue #98).
 The landmark is set before the services, so no counter crowds it.
 A map loads at most 12 compressed sprites and 0x8800 bytes of them (the
 game's loader); a prop whose sprite no longer fits is left out whole, not

@@ -1011,6 +1011,13 @@ static void test_generation(void) {
 				}
 			CHECK(by_floor, "seed %u: a %d prop far from any floor", seed, p->look);
 			if (c == C_SOLID) ++holes;
+			/* (the statue's pedestal covers the panels in front of its own:
+			 * none of them open floor, issue #1019) */
+			for (int k = 1; k < 4 && p->look == LOOK_STATUE; ++k) {
+				int fx = p->x + (k & 1), fy = p->y + (k >> 1);
+				CHECK(fx >= MAP_W || fy >= MAP_H || layer.cell[fy][fx] == C_VOID || layer.cell[fy][fx] == C_SOLID,
+					"seed %u: open floor under the statue's pedestal at (%d, %d)", seed, fx, fy);
+			}
 		}
 		/* emblems: in ground floor with floor all round, none under an
 		 * object, none beside another */
