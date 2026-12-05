@@ -118,7 +118,7 @@ def at(dx, dy, facing):
 
 # (the plaza: 9 panels a side, -4 to 4; the landmark's base walled off from
 # -1 to 1, the braziers at the corners of (2, 2); the arrival at (3, 0),
-# the keeper (4, -2), the greeter (4, 2), the Board's front (3, -4) before
+# the keeper (4, -3), the greeter (4, 2), the Board's front (3, -4) before
 # it at (3, -5). The eight round the landmark's front, the picture Kei's:
 # on its +x face and its +y face, and a row behind, each a panel or so
 # apart, facing it)

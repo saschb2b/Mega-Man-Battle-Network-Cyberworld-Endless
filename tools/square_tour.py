@@ -6,7 +6,7 @@ and signs name them; Kei arrives and walks, as a player walks him (the
 pad, never a place step on the way), from the arrival to each warp's gem,
 through to its part and back, each walk timed in frames. Pictures of the
 welcome plaza, each warp's look from it, each part as MegaMan lands, the
-way back, a sign and L's Look around go to .build/square-tour/SEED/, and
+way back, a sign, the keeper's corner and his words, and L's Look around go to .build/square-tour/SEED/, and
 the walk to the Arena and back as every second frame (a GIF's). The Linux
 build and the ROM-free server, never the official one, as
 tools/trailer_online.py's scenes.
@@ -222,6 +222,12 @@ def tour(seed, roms):
         # (the Arena's sign, read; then L's Look around)
         kei.batch('place %d %d 1;20;6 A;40;shot %s' % (*sq.world((-2, -4)), os.path.join(out, 'sign.bmp')))
         kei.batch('6 A;30;6 A;40;shot ' + os.path.join(out, 'sign-who.bmp'))
+        for _ in range(4):
+            kei.batch('6 B;20')
+        # (the keeper's corner by the way in, the welcome sign before him on the
+        # screen, each on the floor (issue #1020); then his words, A from beside him)
+        kei.batch('place %d %d 7;30;shot %s' % (*sq.world((4, -1)), os.path.join(out, 'keeper.bmp')))
+        kei.batch('place %d %d 1;20;6 A;60;shot %s' % (*sq.world((4, -2.3)), os.path.join(out, 'keeper-talk.bmp')))
         for _ in range(4):
             kei.batch('6 B;20')
         # (L's chat: the strip's hint first, the first time; then Look around, and its pages)

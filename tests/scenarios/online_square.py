@@ -100,7 +100,7 @@ MANY['channels'] = dict(SQUARE, SERVER=dict(settings=dict(capacity=2)), GAMES={'
     ('@gamma', 'expect', 'peers=0'),
     soon('peers=1: Beta'),
     # (the channel keeper by the way in: his words paged to his options, the next channel)
-    ('do', 'place 84 150 3; wait 10'),
+    ('do', 'place 116 150 3; wait 10'),
     ('repeat', 'press A; wait 10', 'choice~/2', 20),
     online.pick('channel=2/32|chat=closed'),
     ('repeat', 'press A; wait 10', 'channel=2/32', 20),
