@@ -39,6 +39,15 @@ static int page_of(int c) {
 	return p == LOOK_NONE ? LOOK_CLASSIC : p;
 }
 
+/* the palette window on page p: the page left is marked NEW no longer, and
+ * the one reached is seen (its mark stays while it is shown) */
+static void show(int p) {
+	LooksView *v = &S.v;
+	if (p != v->page) v->fresh &= (uint16_t)~(1u << v->page);
+	v->page = p;
+	looks_see(p);
+}
+
 /* the grid's cell a channel has on page p: its colour there, the plain cell where it has none */
 static int cell_of(int c, int p) {
 	const Look *l = &S.v.look;
@@ -82,7 +91,7 @@ static void row_to(int row) {
 	if (row == v->row) return;
 	v->row = row;
 	if (row > 0) {
-		v->page = page_of(channel());
+		show(page_of(channel()));
 		looks_preview_mark(&v->preview, channel());
 	}
 	audio_sfx(SFX_CURSOR);
@@ -90,7 +99,7 @@ static void row_to(int row) {
 
 static void page_by(int d) {
 	LooksView *v = &S.v;
-	v->page = (v->page + d + LOOK_PALETTES) % LOOK_PALETTES;
+	show((v->page + d + LOOK_PALETTES) % LOOK_PALETTES);
 	/* (a locked page has no PLAIN: LOCKED stands there) */
 	if (v->cell == LOOKS_PLAIN && !looks_owned(v->page)) v->cell = 12;
 	audio_sfx(SFX_SELECT);
@@ -298,7 +307,10 @@ void looks_screen_open(void) {
 	for (int c = 0; c < LOOK_CHANNELS; ++c) v->chan[v->n_chan++] = c;
 	v->slot = looks_slot();
 	v->look = looks_get(v->slot);
+	for (int p = 0; p < LOOK_PALETTES; ++p)
+		if (looks_unseen(p)) v->fresh |= (uint16_t)(1u << p);
 	v->page = LOOK_CLASSIC;
+	looks_see(LOOK_CLASSIC);
 	v->popup = -1;
 	looks_preview_loop(&v->preview);
 	apply();
@@ -357,10 +369,14 @@ void looks_screen_describe(FILE *f) {
 	int c = v->row > 0 ? v->chan[v->row - 1] : -1;
 	fprintf(f, "looks at %s %s page %s%s", c < 0 ? "look" : c == 0 ? "armour" : c == 1 ? "suit" : "accent", v->grid ? "grid" : "list",
 		looks_palette_name(v->page), looks_owned(v->page) ? "" : " locked");
+	if (v->fresh >> v->page & 1) fprintf(f, " new");
 	if (v->grid) {
 		if (v->cell == LOOKS_PLAIN) fprintf(f, " cell plain");
 		else fprintf(f, " cell %d", v->cell);
 	}
 	if (v->popup >= 0) fprintf(f, " popup %d%s", v->popup, v->asking ? v->yes ? " asking yes" : " asking no" : "");
+	int fresh = 0;
+	for (int p = 0; p < LOOK_PALETTES; ++p) fresh += v->fresh >> p & 1;
+	if (fresh) fprintf(f, " fresh %d", fresh);
 	fprintf(f, "\n");
 }

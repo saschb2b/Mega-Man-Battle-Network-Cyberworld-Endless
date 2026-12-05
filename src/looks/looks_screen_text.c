@@ -7,7 +7,7 @@
 #include <stdio.h>
 
 static const char *const words[] = {
-	"COLOURS", "Look", "LOOK", "PLAIN", "LOCKED", "INFORMATION", "L/R", "PALETTE", "ALL PLAIN", "SELECT",   /* (LooksWord's order) */
+	"COLOURS", "Look", "LOOK", "PLAIN", "LOCKED", "INFORMATION", "L/R", "PALETTE", "ALL PLAIN", "SELECT", "NEW",   /* (LooksWord's order) */
 };
 _Static_assert(sizeof words / sizeof *words == LW_COUNT, "a word for each LooksWord");
 

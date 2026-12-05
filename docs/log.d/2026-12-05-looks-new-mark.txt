@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-05T12:00:00Z
+* **Update**: game/looks.md (New since the last visit: a palette won since is marked with E-Mail's NEW on the colours screen's band and its own page's name until its page is left, the profile's `looks_unseen` beside the palettes owned, an older profile reading every palette seen; `--dev looksnew=MASK` and the scenario; issue #998).

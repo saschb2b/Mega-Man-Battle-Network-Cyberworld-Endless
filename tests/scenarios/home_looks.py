@@ -75,4 +75,23 @@ MANY = {
             ('do', 'press UP; wait 8; press UP; wait 8; press A; wait 8; press A; wait 8; press RIGHT; wait 8; press A; wait 8'),     # C over A, Yes
             ('expect', 'look=0.12,0.4,- slot 0'),
         ]),
+    'new': dict(
+        GUARDS="The colours screen (issue #998): a palette owned but not yet seen is marked NEW until its page is left, and is not marked again on the next visit.",
+        START=START + ' --dev looksnew=2',
+        STEPS=[
+            *OPEN,
+            ('expect', 'looks~page Classic fresh 1'),          # Undernet unseen: the band's NEW
+            ('do', 'press R; wait 8'),
+            ('expect', 'looks~page Undernet new fresh 1'),     # its page marked while it is shown
+            ('do', 'press R; wait 8'),
+            ('expect', 'looks~page Gregar locked'),
+            ('expect', 'looks!~fresh'),                        # left: the mark gone
+            ('do', 'press L; wait 8'),
+            ('expect', 'looks~page Undernet'),
+            ('expect', 'looks!~new'),
+            ('repeat', 'press B; wait 40', 'screen=pet', 4),
+            ('do', 'press A; wait 40'),
+            ('expect', 'screen=looks'),
+            ('expect', 'looks!~fresh'),                        # seen once: not marked again
+        ]),
 }

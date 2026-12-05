@@ -10,6 +10,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   and Options looked frozen; now they work there as a controller's do,
   and a tap on a line still chooses it (issue #1013). Thanks to Tony
   Soprano for the report.
+- **Colours marks a palette you just won.** A palette earned since your
+  last look at the Colours screen has NEW on the screen's band and its
+  name lit in NEW's colours on its own page, until you page past it
+  (issue #998).
 - **The Net Square's keeper stands on the floor.** The Mr.Prog by the
   way in was drawn right over the pink WELCOME sign and looked as if he
   stood on its top; he now stands a panel further back, beside it, and
