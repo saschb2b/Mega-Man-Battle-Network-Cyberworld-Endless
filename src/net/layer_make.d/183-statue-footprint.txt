@@ -1,0 +1,1 @@
+The Undernet's statue walls off the floor its pedestal covers, its own panel and the three in front of it, so it stands where those fit, its braziers in the floor mirrored about it, and the purple data at its foot past it (issue #1019; src/net/net_landmarks.c).

@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-05
+* **Update**: world/level-design/props.md (the Undernet's statue walls off the floor its pedestal covers, two panels by two, its braziers in the floor mirrored about it and its foot past it, issue #1019).
+
 ## 2026-11-30
 * **Update**: project/discord.md (after a release, the threads it resolved are answered with the version and closed; a post of several ideas stays open while one is).
 * **Update**: project/itch.md's record (docs/itch/: the description as 0.25.0 has it, eleven folders, a run's form and the tournament off the way; 0.25.0's devlog post recorded).

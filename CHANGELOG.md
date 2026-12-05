@@ -15,6 +15,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   stood on its top; he now stands a panel further back, beside it, and
   A still talks to him (issue #1020). Thanks to Agergo100 for the
   picture.
+- **The Undernet's winged statue is solid.** Its pedestal is wider than
+  the panel it stands on, and MegaMan could walk right into it; now the
+  floor under it is closed off, and he walks round it as round the
+  braziers (issue #1019). Thanks to Agergo100 for the picture.
 
 ## 0.25.0 (2026-11-30)
 
