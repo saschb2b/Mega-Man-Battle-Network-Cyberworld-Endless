@@ -517,7 +517,12 @@ window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
 the `prize`'s tier and `boardexit`. A battle of its own
-adds `foehp`, `soul` and `cross`.
+adds `foehp`, `soul` and `cross`. On every layer, board or not, `camera`
+names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
+him), `board` (the board's pan), `still` (its mode 0 and no one holding
+it, the view left behind as he walks: issue #1016) or `other` (BN6's own);
+the dev step `camera still` leaves it so, and `tests/scenarios/camera.py`
+holds the layer's checkpoint and the next layer to mending it.
 
 A board is its seed's, so a scenario does not name its panels. The dev
 step `board KIND` ([tools/play.py](play.md)) stands the Navi in play

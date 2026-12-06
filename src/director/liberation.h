@@ -98,6 +98,8 @@ bool lib_camera_home(void);
 void lib_camera_nudge(int sx, int sy);
 bool lib_camera_place(int *wx, int *wy);
 void lib_camera_mend(void);
+/* ... and whether the board holds it now (camera.c's guard) */
+bool lib_camera_held(void);
 
 /* (liberation_save.c) The board across a CONTINUE: saved with the run's
  * checkpoint (run.lib), and taken back once its state has loaded on the

@@ -295,6 +295,8 @@ void checkpoint_update(void) {
 	if (boss_take_checkpoint()) D.checkpoint = D.checkpoint_data = true;
 	if (!D.checkpoint || D.frame < CHECKPOINT_AFTER || !hold_save_ok()) return;
 	D.checkpoint = false;
+	/* (and BN6's camera on MegaMan where no one holds it, issue #1016) */
+	camera_settle();
 	save_checkpoint();
 	/* (said: a playtester who plays in short sessions asked where it is
 	 * safe to stop) */
