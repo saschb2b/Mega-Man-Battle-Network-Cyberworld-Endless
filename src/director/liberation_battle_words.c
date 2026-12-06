@@ -22,5 +22,6 @@ void lib_stakes_words(const LibStakes *s, char *a, size_t na, char *b, size_t nb
 
 void lib_surrounded_words(const LibStakes *s, char *c, size_t nc) {
 	c[0] = 0;
-	if (s->surrounded) snprintf(c, nc, "SURROUNDED: L/R TURNS");
+	/* (not "TURNS": the line above counts the battle's turns) */
+	if (s->surrounded) snprintf(c, nc, "SURROUNDED: L/R FACE BACK");
 }

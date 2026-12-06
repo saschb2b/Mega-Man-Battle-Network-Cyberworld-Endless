@@ -370,7 +370,7 @@ bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	return true;
 }
 
-void lib_battle_draw_stakes(int right, int y) {
+void lib_battle_draw_stakes(int x, int y, bool left) {
 	if (LB.step != LIB_STEP_MENU || !LB.can[LB.menu]) return;
 	LibStakes s;
 	int fx, fy;
@@ -384,8 +384,9 @@ void lib_battle_draw_stakes(int right, int y) {
 	if (wc > w) w = wc;
 	w += 11;   /* (the frame's 3 a side, the text 4 in) */
 	int lines = 1 + !!b[0] + !!c[0], h = lines == 1 ? 11 : lines == 2 ? 19 : 30;
-	/* (a third line grows it upward, clear of the window under it) */
-	SDL_Rect f = look_box(P.core_x + right - w, P.core_y + y - (h > 19 ? h - 19 : 0), w, h, LOOK_NAVY);
+	/* (a third line grows it upward, clear of the window under it; from
+	 * the left, downward) */
+	SDL_Rect f = look_box(P.core_x + (left ? x : x - w), P.core_y + y - (!left && h > 19 ? h - 19 : 0), w, h, LOOK_NAVY);
 	look_caps(f.x + 4, f.y + 3, a, LOOK_TEXT, LOOK_SHADE);
 	if (b[0]) look_caps(f.x + 4, f.y + 11, b, LOOK_GOLD, LOOK_SHADE);
 	if (c[0]) look_caps(f.x + 4, f.y + (b[0] ? 19 : 11), c, LOOK_TEXT, LOOK_SHADE);
