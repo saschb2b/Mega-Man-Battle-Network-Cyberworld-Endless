@@ -3,7 +3,7 @@ type: Design
 title: "The generator"
 description: "The Liberation generator (`tools/liberation.py`): BN5-measured bands per act, six steps from floor to traps, the guarantees and command rule that reject boards, and the par from a planner (`liberation_plan.c`) scaled by BN5's ratio."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T13:43:58Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T13:45:00Z }
 ---
 
 # The generator

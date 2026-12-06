@@ -3,7 +3,7 @@ type: Design
 title: "The quality bar"
 description: "The Liberation quality bar's eight rules (`liberation_board.c`, `liberation_plan.c`): at most 55% dead phases, a bare board still a puzzle, one new rule per act, honest telegraphs, teammate niches, costed routes, graduated rewards, measured fun."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T01:28:59Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T13:45:00Z }
 ---
 
 # The quality bar

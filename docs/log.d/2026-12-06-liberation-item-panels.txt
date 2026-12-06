@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-06T13:45:00Z
-* **Update**: game/liberation/generator.md (a guarantee: no item panel on a cut panel of the floor, so none is the only way on, issue #1023; no guardian within three of the start across a gap either, as the tests hold it; a dark layer is always a board, MegaMan alone falling back on the earlier missions' shapes, a sealed region of three to thirty panels where the floor has no smaller pocket), game/liberation/quality-bar.md (rule 6: the sealed region's sizes, and the lone fallback without one), game/liberation/index.md (its line), game/liberation/prototype.md (Item panels' access: BN5's nine, the prototype's and the engine's boards measured before and after), devtools/scenarios.md (a board's `onlyway` line).

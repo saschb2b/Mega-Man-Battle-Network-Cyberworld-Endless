@@ -3,7 +3,7 @@ type: Measurement
 title: "The prototype's measures"
 description: "Measures of the ROM-free Liberation prototype (`tools/liberation.py`, `tools/liberation_bn5.py`) beside BN5's nine boards: boards kept and rejected per act, shape and dark bands, par, each command's worth, the quality bar's numbers, and item panels' access against BN5's before and after the only-way guarantee."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-23T18:51:29Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T13:45:00Z }
 ---
 
 # The prototype's measures
