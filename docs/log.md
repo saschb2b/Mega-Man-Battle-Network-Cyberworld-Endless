@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-06
+* **Update**: game/liberation/building/polish.md ("Iran Area" on the PET mended, fixed), game/pet-menu.md (PLACE's name copied as BN6's twelve cells from x 128).
 * **Update**: online/square/dropped-link.md (each stage of a dropped link's tries said in the log, the consoles' log.txt appended by stdout and stderr alike, the scenarios that break the link at every stage; issue #925), devtools/scenarios.md (the `link` step and its proxy before the server).
 * **Update**: game/liberation/building/polish.md (Major Hit's blow kept through a quit, fixed), world/home/home-shop.md (the Order Service asks the engine's flag 0x14F4 of what its list can order, not BN6's count of all 320 entries), rom/scripts-and-shops.md (the order list made at 0x08048DC8 from the chips' flags 0x1E20, 0x2020 and 0x2220), engine/emulation/layer.md (flag 0x14F4), devtools/agents-tools.md (the `orderable` and `orderflag` lines), code/tests.md (why no ROM-free test holds a dealer's stock).
 * **Update**: devtools/scenarios.md (the state's `camera` line, its holder, and `tests/scenarios/camera.py`), devtools/play.md (the `camera still` dev step), code/director.md (`camera.c`: BN6's camera given back to MegaMan at each checkpoint), game/liberation/building/stage-1.md (a board won by a teammate left the camera still till the layer's exit, issue #1016, and the guard).
