@@ -1,0 +1,9 @@
+{
+  "branch": "fix-1016-camera",
+  "what": "The camera that stops following MegaMan (issue 1016)",
+  "takes": {},
+  "units": [
+    "Camera follow"
+  ],
+  "run": false
+}

@@ -1,0 +1,9 @@
+{
+  "branch": "fix-929-933-counters",
+  "what": "A shop that opens empty and AsterLand's counter freezing (issues 929, 933)",
+  "takes": {},
+  "units": [
+    "Shop stock checks"
+  ],
+  "run": false
+}
