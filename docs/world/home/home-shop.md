@@ -43,8 +43,18 @@ as BN6 keeps them), so the order's chip under the cursor is the one it
 names. Both counters ask BN6 whether their shop has stock left before
 the screen opens, as a layer's keepers do, and say "Sorry,Lan! All sold
 out!" where it has none, never a list of no rows (issue #929,
-`ta_counter`, `order_looks.c`); for the Order Service that is every chip
-of its list ordered, which a run does not reach.
+`ta_counter`, `order_looks.c`). The Order Service asks what its list can
+order rather than BN6's stock check, which counts the stock of all 320 of
+its entries, the chips its list leaves out among them: BN6 lists an
+entry only where one of three event flags holds its chip (`0x1E20`,
+`0x2020` or `0x2220` plus its id, the first the Library's;
+`BN6_ORDER_HELD_FLAGS`, [Scripts and shops](../../rom/scripts-and-shops.md)), so
+with none held the clerk opened a list of no rows. The engine keeps flag
+`0x14F4` (`ORDER_NONE_FLAG`) set while no held chip has stock left
+(`shop_order_orderable`, as the visit begins and a few times a second,
+a chip the Chip Trader gives counting at once), and the clerk's script
+asks it before the screen; scenario `home-order-stock` holds it with
+none held and with one.
 
 Sorted (issue #124, a player's ask: "the same options I have access to in
 my chip folders"). BN6's Order Service lists the Library's chips by ID

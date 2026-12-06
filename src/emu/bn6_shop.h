@@ -20,6 +20,9 @@
 #define BN6_SHOP_SOURCE       0x0201AE00u /* an order shop's entries the Library holds, by ID, as the screen opens (bn6f sub_8048DF8): BN6_SHOP_LIST copied from them at each
                                              BN6_SHOP_REDRAW, the first empty one their end; an order lowers the stock of its chip's here (sub_8047B88) and of its kind,
                                              chip and code's in the shop data (sub_8048DAE), never by its place */
+#define BN6_ORDER_HELD_FLAGS  { 0x1E20, 0x2020, 0x2220 } /* the event flags (+ the chip's id) sub_8048DF8 (Gregar 0x08048DC8) asks of each
+                                             entry as an order shop's screen opens: one set, the entry is BN6_SHOP_SOURCE's (the first
+                                             BN6_FLAG_LIBRARY's), none, it is left out */
 #define BN6_SHOP_KIND_ITEM    1      /* BN6_SHOP_ENTRY's kind: a key item (HPMemory 0x70) */
 #define BN6_SHOP_KIND_CHIP    2      /* ... a chip in its code */
 #define BN6_SHOP_KIND_PROGRAM 3      /* ... a NaviCust program, its id program * 4 */

@@ -16,3 +16,11 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T00:50:00Z }
 | `tests/test_generated.py` | `tools/generated.py restore` in a merge of `dev`, on a repository made for the test: a page resolved by hand is never written over, a page whose only conflict was a tool's part comes out resolved, a real conflict is left as git left it (`build.py test`; [Merging in parallel](../project/merging.md#what-restore-leaves-alone)) |
 | `tests/scenarios/` | The scenarios ([Scenarios](../devtools/scenarios.md)): a file a course of play with the state checked on the way, played by `tools/scenarios.py` with the ROM (`build.py scenarios`, local), a prefix an area of the game (`routes.py` a scenario a route of `tools/cw_routes.py`); `python3 tools/scenarios.py --list` names them with what each guards. `tests/test_cw.py` reads them all without the game |
 | `tests/test_wiki.py`, `tests/wiki/` | The site's wiki as `tools/site_wiki.py` makes it ([The wiki](../project/wiki.md), What is checked): the sources whole, and every written page's language, canonical address, hreflang, links, anchors and its Japanese page in step, the search's index complete; `tests/wiki/` is a small wiki of its own with the parts the real articles do not exercise (a redirect, names with parentheses and an apostrophe, a section link, a contents box, a gallery, a clip, two navboxes on a page), into which each fault the check is to find is put and looked for. Standard library only; `build.py test` runs it after the site's |
+
+What no ROM-free test can hold: a dealer's stock on a layer. `shop_dealer_stock`
+(`src/layer/shop.c`) rolls from the ROM's chip table and the run's pool
+through `emu`, `save`, the NaviCust and the trader, none of which `test_core`
+links (`roll_chip` is a stub there), so a test over seeds 1 to 300 would test
+the stub. By construction the stock is never empty (HPMemory's one copy, and
+at least one chip of one or two); the check is the economy report's
+`dealers_empty` count over its runs, with the ROM ([Measuring](../game/economy/measuring.md)).

@@ -5,6 +5,14 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The Order Service says when it has nothing for you.** Its clerk
+  counted every chip on BN6's order list, the ones you had never held
+  among them, so with none of them held he opened an empty list; now he
+  counts what the list will show, and says he has nothing (issue #929).
+- **Major Hit lands through a quit.** Quit between the roulette stopping
+  on Major Hit and its blow, the panel came back spent and the guardian
+  untouched; now the blow is kept with the board (issue #1023).
+
 - **A chat box stays on screen while you hold START.** Held through a
   talk, START took BN6's box away and left the speaker's face and words
   standing on the floor; now the box stays (issue #1017). Thanks to

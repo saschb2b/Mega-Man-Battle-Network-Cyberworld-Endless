@@ -75,6 +75,14 @@ int shop_home_subs(int depth, ShopItem out[SHOP_MAX_ITEMS]);
  * the copies left to order, -1 before the game has set up its data. */
 int shop_order_install(void);
 int shop_order_left(void);
+/* The copies its list can order, as BN6 makes the list as the screen
+ * opens (BN6_ORDER_HELD_FLAGS): an entry whose chip one of BN6's three
+ * flags holds, with stock left; -1 before the game has set up its data.
+ * ORDER_NONE_FLAG is set while it is none (aster_land.c keeps it), which
+ * the counter asks before the screen: BN6's ts_check_shop_stock counts
+ * every entry's stock, the chips the list leaves out among them. */
+int shop_order_orderable(void);
+#define ORDER_NONE_FLAG 0x14F4
 
 /* The shops the layers and home write, each entry's kind, id and code in
  * the core's ROM copy as in the shop data, where they are not (BN6's

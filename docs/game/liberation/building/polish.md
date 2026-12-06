@@ -97,6 +97,14 @@ Ordered by what a player feels most:
    "That's better." to a Navi whose HP was full; the Surrounded line said
    "L/R TURNS" under the battle's "3 TURNS" (now "L/R FACE BACK"); a
    teammate struck down was "he", and Meddy can be on the team.
+9. **Major Hit cut short by a quit** (the second pass, the gaps' lane).
+   Quit between the roulette stopping on Major Hit and its blow
+   (MegaMan's line of it, the camera on its way to the guardian), the
+   panel came back spent and the guardian standing: the blow lived in the
+   roulette's own state alone. The save strikes a blow still due in what
+   it keeps (`lib_bonus_blow_due`, `liberation_save.c`): the guardian
+   deleted, or the Darkloid a fifth of his max HP down; scenario
+   `liberation-quits/major-hit`, which failed before the fix.
 
 ## The boxes
 
@@ -158,11 +166,12 @@ box reaches the Navi's head. `liberation-board/shown` and
 
 `tests/scenarios/liberation_quits.py` quits as a player quits (the game
 closed, CONTINUE from the title) at each kind of step: the Darkloids'
-phase under its banner and the entrance, the roulette spinning, the
-team's pick, a liberation's battle, a teammate in play, and the board
+phase under its banner and the entrance, the roulette spinning, Major
+Hit stopped on before its blow, the team's pick, a liberation's battle, a teammate in play, and the board
 won under its SUCCESS! and tally. Each comes back as [the board's
 save](stage-1.md) kept it and goes on to the next move; the roulette's
-was the one fault (2 above).
+was the one fault of the first pass (2 above), Major Hit's of the second
+(9 above).
 
 ## Left, and why
 
@@ -178,9 +187,6 @@ was the one fault (2 above).
 - **The PET's PLACE on Oran Area's layers** reads "Iran Area": the PET's
   own font draws its capital O as a bar. The PET's label on every layer
   of that area, not the mission's; left to the PET's owner.
-- **Major Hit cut short by a quit.** Quit between the roulette stopping
-  on it and its blow, the blow is not struck after CONTINUE. Its window
-  is a second, and keeping it would mean saving the roulette's own state.
 - **"A BonusPanel!"** says what the screen shows; BN5's says nothing
   there, but the line holds the panel's flashes for the player to see,
   and is kept.

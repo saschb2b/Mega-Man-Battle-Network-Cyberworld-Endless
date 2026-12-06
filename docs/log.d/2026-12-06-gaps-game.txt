@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T20:15:00Z
+* **Update**: game/liberation/building/polish.md (Major Hit's blow kept through a quit, fixed), world/home/home-shop.md (the Order Service asks the engine's flag 0x14F4 of what its list can order, not BN6's count of all 320 entries), rom/scripts-and-shops.md (the order list made at 0x08048DC8 from the chips' flags 0x1E20, 0x2020 and 0x2220), engine/emulation/layer.md (flag 0x14F4), devtools/agents-tools.md (the `orderable` and `orderflag` lines), code/tests.md (why no ROM-free test holds a dealer's stock).
