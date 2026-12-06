@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-06
+* **Update**: online/arena/dropped-link.md (the hashes said again: a seat's ask for keys after a drop has the kept hashes sent with them, kept once each in frame order; issue #1033), online/shared-dive.md (the field's record of marks and plates as drawn, `marksdrawn` and `platesdrawn`), devtools/scenarios.md (what the clock times read before another game is stepped, the paced poll `paced` and `repeat`'s seconds, the state's `arenaask`; issues #1033, #1034).
 * **Update**: game/fidelity.md (A's reach: the wide reach held to floor MegaMan could walk straight across, never over a gap, a ledge or onto another walkway, read against the walls in RAM that touch void; issue #1018), code/director.md (`talk_line.c`).
 * **Update**: engine/saves.md (Beside a visit or a dive: the relay's connection a link of its own beside the Square's, issue #1045), code/online.md (relay.c's connection of its own), devtools/scenarios.md (the cloud's state lines).
 * **Update**: world/level-design/generator.md (a pad the legalizer notched drawn on the whole rectangle left in it, issue #1021), world/level-design/props.md (an emblem stamped with its map's second layer over it, issue #930), devtools/tile-test.md (the `laid:` lines of `CYBERWORLD_TILE_AT`; BN5's Undernet's notched pads, half emblem and the plate's hub over a rim, mended and not), code/net-and-map.md (`netmap_pads.c`'s line).
