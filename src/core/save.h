@@ -229,6 +229,12 @@ typedef struct {
 	uint32_t seeded_run;
 	uint8_t seeded_on;
 	uint8_t seed_pad[3];
+	/* the palettes owned not yet seen on the colours screen (issue #998,
+	 * docs/game/looks.md, The colours screen; looks_profile.c), a bit each:
+	 * set as one is granted, cleared as the screen's cursor reaches it; a
+	 * profile saved before reads them 0, every palette seen */
+	uint16_t looks_unseen;
+	uint8_t looks_unseen_pad[2];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

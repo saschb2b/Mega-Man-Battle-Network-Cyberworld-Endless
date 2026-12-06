@@ -3,7 +3,7 @@ type: Design
 title: "The quality bar"
 description: "The Liberation quality bar's eight rules (`liberation_board.c`, `liberation_plan.c`): at most 55% dead phases, a bare board still a puzzle, one new rule per act, honest telegraphs, teammate niches, costed routes, graduated rewards, measured fun."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T01:28:59Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T13:45:00Z }
 ---
 
 # The quality bar
@@ -71,8 +71,11 @@ hundreds of boards.
    disarms. In the engine, MegaMan alone, LongSwrd is taken half a time a
    play or more and is the best move in at most 40% of the phases: never
    useless, never the only answer.
-6. **Routes that matter.** From act 3 every board holds a sealed region:
-   five to sixteen panels cut off by a BarrierPanel of their own, nothing
+6. **Routes that matter.** From act 3 every board holds a sealed region
+   (but a lone MegaMan's last resort, an earlier mission's board:
+   [The generator](generator.md), A dark layer is always a board):
+   five to sixteen panels (three to thirty where the floor has no such
+   pocket) cut off by a BarrierPanel of their own, nothing
    of the board's in them, in sight from the walk; its key in a dark panel
    two or more off the way; the route at its far end. Never required (the
    tests open every other barrier and reach every target without it).

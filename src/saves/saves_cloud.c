@@ -321,3 +321,13 @@ void saves_cloud_answered(bool took) {
 	uint8_t *bytes = have ? backup_pack(g_data_dir, 0, &n) : NULL;
 	if (bytes) c->push(bytes, n, K.compare_gen, here.hash);
 }
+
+void saves_cloud_describe(FILE *f) {
+	static const char *const doings[] = { "idle", "pulling", "pushing", "dropping" };
+	static const char *const troubles[] = { "fine", "unreached", "busy", "gone", "denied", "off", "conflict", "damaged", "toobig", "nomemory" };
+	CloudState s;
+	if (!cloud_link()) return;
+	cloud_link()->state(&s);
+	if (!s.linked) return;
+	fprintf(f, "cloud %s\ncloudtrouble %s\ncloudgen %u\ncloudends %u\n", doings[s.doing], troubles[s.trouble], (unsigned)s.generation, (unsigned)s.ends);
+}

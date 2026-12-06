@@ -54,8 +54,7 @@ void console_start(bool data_dir_given) {
 	 * and the handhelds' launcher keep it) */
 	char log[600];
 	snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
-	if (freopen(log, "w", stdout)) setvbuf(stdout, NULL, _IOLBF, 0);
-	freopen(log, "a", stderr);
+	console_log(log);
 	printf("vita: the CPU at %d MHz, the heap %u MB; the network %s\n", scePowerGetArmClockFrequency(),
 		_newlib_heap_size_user >> 20, net ? "up" : "refused");
 }

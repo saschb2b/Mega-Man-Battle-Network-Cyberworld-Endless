@@ -72,6 +72,12 @@ void lib_bonus_describe(FILE *f) {
 	fprintf(f, "bonus %s\n", gave < 0 ? "none" : slots[gave % LIB_BONUS_SLOTS]);
 }
 
+bool lib_bonus_unopened(int *x, int *y) {
+	if (LB.step != LIB_STEP_BONUS || S.phase > PH_STOPPED) return false;
+	*x = S.x; *y = S.y;
+	return true;
+}
+
 bool lib_bonus_spinning(void) { return LB.step == LIB_STEP_BONUS && S.phase == PH_SPIN && S.t - OPEN >= LIVE; }
 
 /* The unit nearest MegaMan of guardians (`darkloid` false) or the
@@ -96,11 +102,14 @@ static void give(void) {
 		lib_sound(BN5_LIB_BONUS_GUARD);
 		say(lib_bonus_words(S.slot, 0), LIB_STEP_MOVE);
 		break;
-	case LIB_BONUS_HP:
-		lib_mate_hp_set(lib_in_play(), lib_mate_hp(lib_in_play()) + 100 * 10);
+	case LIB_BONUS_HP: {
+		int was = lib_mate_hp(lib_in_play());
+		lib_mate_hp_set(lib_in_play(), was + 100 * 10);
 		if (LB.npops < LIB_POPS) LB.pop[LB.npops++] = (__typeof__(LB.pop[0])){ (int8_t)S.x, (int8_t)S.y, BN5_ITEM_HEART, 0 };
-		say(lib_bonus_words(S.slot, 0), LIB_STEP_MOVE);
+		/* (an unhurt Navi is told so, not "That's better") */
+		say(lib_mate_hp(lib_in_play()) > was ? lib_bonus_words(S.slot, 0) : lib_full_words(false), LIB_STEP_MOVE);
 		break;
+	}
 	case LIB_BONUS_OP:
 		LB.op = clamp_op(LB.op + 5);
 		if (LB.npops < LIB_POPS) LB.pop[LB.npops++] = (__typeof__(LB.pop[0])){ (int8_t)S.x, (int8_t)S.y, BN5_ITEM_ORDER_POINTS, 0 };
@@ -127,6 +136,14 @@ static void give(void) {
 	if (emu_debug_on()) fprintf(stderr, "liberation: BonusPanel %d,%d gives slot %d (target %d)\n", S.x, S.y, S.slot, S.target);
 }
 
+int lib_bonus_blow_hp(int hp, int max) { return max <= 0 ? hp : hp - max / 5 > 1 ? hp - max / 5 : 1; }
+
+int lib_bonus_blow_due(void) {
+	bool ours = LB.step == LIB_STEP_BONUS || (LB.step == LIB_STEP_TALK && LB.after == LIB_STEP_BONUS);
+	if (!ours || S.target < 0 || S.target >= LB.b.nunits) return -1;
+	return S.phase == PH_AIM || (S.phase == PH_STRIKE && S.t < STRIKE_HOLD / 2) ? S.target : -1;
+}
+
 /* Major Hit: the camera on its target, held, the blow, then home */
 static void strike(void) {
 	int wx, wy;
@@ -144,7 +161,7 @@ static void strike(void) {
 			/* (a fifth of his max off his board HP, BN5's; never to none, his
 			 * deletion his battle's: docs/game/liberation/bn5/board.md's HP) */
 			LB.darkloid_cut += 1;
-			if (LB.hp_max[0] > 0) LB.hp[0] = LB.hp[0] - LB.hp_max[0] / 5 > 1 ? LB.hp[0] - LB.hp_max[0] / 5 : 1;
+			LB.hp[0] = lib_bonus_blow_hp(LB.hp[0], LB.hp_max[0]);
 		}
 	}
 	if (S.t < STRIKE_HOLD || !lib_camera_home()) return;

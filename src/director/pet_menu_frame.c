@@ -54,11 +54,11 @@
 #define EXIT_BODY_R 70
 #define EXIT_LETTERS 25            /* its letters from its left */
 #define LABEL_LETTERS 8            /* a label's letters from its button's left */
-#define NAME_SRC_X 142             /* PLACE's name in BN6's frame */
-#define NAME_SRC_Y 119
-#define NAME_W 82
+#define NAME_SRC_X 128             /* PLACE's name in BN6's frame: its twelve letters' cells, 8 pixels each (from 142 */
+#define NAME_SRC_Y 119             /* ... and 82 wide, an eleventh letter from the right lost its left edge: "Oran Area 5" */
+#define NAME_W 96                  /* ... read "Iran Area 5", and every name of eleven or twelve the same) */
 #define NAME_H 15
-#define NAME_X 134                 /* ... on the band's right stripe */
+#define NAME_X 120                 /* ... on the band's right stripe */
 #define NAME_Y 1
 #define BG_TILES 0x06008000u       /* BG character block 2: the labels' tiles (BN6_PET_LABEL_FIRST on) */
 #define BG_PALETTES 0x05000000u
@@ -326,11 +326,14 @@ bool pet_menu_field_kept(void) { return have_field; }
  * is drawn off for the frames the field is kept from: the map with START
  * down (the frame START opens BN6's PET in included), where keep_field takes
  * them. A renderer's switch, not the game's state; BG0 is drawn again from
- * the next frame on, so the label is back once the menu closes. */
+ * the next frame on, so the label is back once the menu closes. BG0 holds
+ * BN6's chat box too, and a chat's START opens no PET: with one open BG0
+ * stays drawn, or START held through a talk took its box away and left
+ * the mugshot and words on the floor (issue #1017). */
 #define LABEL_BG 0
 void pet_menu_label(void) {
 	bool hide = (btn_held(BTN_START) || pet_menu_start()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
-		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP;
+		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP && !emu_read8(BN6_CHATBOX);
 	emu_video_layer(LABEL_BG, !hide);
 }
 

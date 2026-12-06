@@ -27,6 +27,7 @@ import struct
 import subprocess
 import sys
 import wave
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 RATE = 48000                 # the output
 DS_RATE = 13379              # MP2K's mixing rate for Direct Sound
@@ -636,7 +637,7 @@ def render_any(path, piece, seconds=None, rate=RATE, start=0.0):
     rel = os.path.relpath(os.path.abspath(path), ROOT)
     if rel.startswith('..'):
         raise SystemExit(f'{path}: outside the repository, which the image mounts')
-    cmd = ['docker', 'run', '--rm', '--name', f'cw-music-render-{os.getpid()}', '-u', f'{os.getuid()}:{os.getgid()}',
+    cmd = ['docker', 'run', '--rm', '--name', f'cw-music-render-{os.getpid()}', '-u', in_docker.user(),
            '-v', f'{ROOT}:/src', '-w', '/src/tools']
     for var in ('CW_TRAILER_SOUND', 'CW_SOUNDFONT_NAME'):
         if os.environ.get(var):

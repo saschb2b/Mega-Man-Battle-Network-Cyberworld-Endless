@@ -6,7 +6,7 @@ and signs name them; Kei arrives and walks, as a player walks him (the
 pad, never a place step on the way), from the arrival to each warp's gem,
 through to its part and back, each walk timed in frames. Pictures of the
 welcome plaza, each warp's look from it, each part as MegaMan lands, the
-way back, a sign and L's Look around go to .build/square-tour/SEED/, and
+way back, a sign, the keeper's corner and his words, and L's Look around go to .build/square-tour/SEED/, and
 the walk to the Arena and back as every second frame (a GIF's). The Linux
 build and the ROM-free server, never the official one, as
 tools/trailer_online.py's scenes.
@@ -24,6 +24,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import in_docker  # noqa: E402
+import play  # noqa: E402
 import trailer_online as online  # noqa: E402
 
 WORK = os.path.join(ROOT, '.build', 'square-tour')
@@ -60,10 +62,7 @@ class Game:
         args = [online.BINARY, '--headless', '--remote', dir_, '--rom-dir', roms[0], '--data-dir', data, *online.HOME,
                 '--dev', ','.join(['quiet', f'online={url}', f'onlinename={name}'])]
         self.proc = subprocess.Popen(args, stdout=open(self.log, 'w'), stderr=subprocess.STDOUT, env=env, cwd=ROOT)
-        for _ in range(500):
-            if os.path.exists(os.path.join(dir_, 'out')):
-                break
-            time.sleep(0.01)
+        play.wait_pipes(dir_, self.proc)   # (its whole start first: tools/play.py's wait)
         self.frame = 0
 
     def batch(self, line):
@@ -224,6 +223,12 @@ def tour(seed, roms):
         kei.batch('6 A;30;6 A;40;shot ' + os.path.join(out, 'sign-who.bmp'))
         for _ in range(4):
             kei.batch('6 B;20')
+        # (the keeper's corner by the way in, the welcome sign before him on the
+        # screen, each on the floor (issue #1020); then his words, A from beside him)
+        kei.batch('place %d %d 7;30;shot %s' % (*sq.world((4, -1)), os.path.join(out, 'keeper.bmp')))
+        kei.batch('place %d %d 1;20;6 A;60;shot %s' % (*sq.world((4, -2.3)), os.path.join(out, 'keeper-talk.bmp')))
+        for _ in range(4):
+            kei.batch('6 B;20')
         # (L's chat: the strip's hint first, the first time; then Look around, and its pages)
         kei.batch('6 L;60;6 A;60;shot ' + os.path.join(out, 'look.bmp'))
         for k in range(5):
@@ -239,6 +244,9 @@ def tour(seed, roms):
 
 
 def main(argv):
+    if in_docker.wanted():
+        # (Windows: the games and the server in a container, docs/devtools/windows.md)
+        sys.exit(in_docker.run(__file__, argv))
     if not os.path.exists(online.BINARY) or not os.path.exists(online.SERVER):
         sys.exit('the tour needs build/linux/cyberworld and build/server: python3 build.py linux && python3 build.py server')
     os.makedirs(WORK, exist_ok=True)

@@ -3,7 +3,7 @@ type: Design
 title: "The generator"
 description: "The layer generator's rules, measured from BN6's maps: a cap on the way's one-wide walkways (`net_way.c`), each area's layouts (`net_layouts.c`), the guardian's arena, walkway joins, tile picking and the floor legalizer (`legal.c`)."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T11:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
 ---
 
 # The generator
@@ -509,11 +509,31 @@ face goes on the second layer, which the game shows in front: a platform
 keeps its whole rim, a walkway coming from below on screen ends over its
 side face and one coming from above ends behind its rim. The Aquarium's
 guardian arena, wider than its water ever gets, is a pool as well.
+
 Green's and CopyBot's platforms also stand at their height wherever a
 layer can raise them, up the area's own ladders, and every layer of the
 twelve areas with stairs raises the rooms and terraces the rest of its
 floor meets only from the front ([Heights](heights.md)); the Aquarium's
 pads, whose stairs rise half a panel, stay level with the water.
+
+A room in its pads' look is laid out as a rectangle, and the legalizer may
+take a cell off its side after; no original map draws a pad with a notch.
+Picked so, the pick found no pieces round the notch and left the floor
+under it: the Aquarium's arena drew its glass cut in steps into the water,
+its frame broken off and two rows of it gone (issue #1021, a player's
+layer 28; the tile test's Aquarium arena at depth 3, seed 209470). So a
+piece of pad cells is drawn in the pads' look on the whole rectangle of
+floor left in it, the side the notch is in taken off, the one of least
+floor first, and that row or column drawn as the floor round it
+(`src/map/netmap_pads.c`): the glass whole in its frame, a strip of water
+along its side joining the walkways. The layout is as it was; only the
+drawing changes (breaks on the Aquarium's two arena layers 197 to 168 and
+105 to 88, on Robot Control's notched pads and BN4's ACDC's squares up
+to a ninth fewer). Not where every room is a pad of a shape of
+the area's own, BN5's SciLab's and Oran's octagon hubs, whose cut corners
+are their own, nor where the way runs one wide between pads (the End
+Area, BN4's Town): there it squared the corners off and broke up to half
+again as much.
 
 The originals draw on their second tile layer what stands in front of a
 floor: Seaside's boardwalks and Central's bridges where they cross a

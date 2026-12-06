@@ -5,7 +5,8 @@ heads home is gone from the other's Square; the plaza walked to a warp and
 each part reached through its gem; the greeter's stamp moment on a first
 visit; a full channel and the keeper's way to the next; and the server
 gone in the middle, B giving up for home or the Square going on once it
-is back."""
+is back; and the link broken at every stage of a try at it again, the
+game back each time, or home past the wait (issue #925)."""
 import scenarios_online as online
 from scenarios_online import soon
 
@@ -100,7 +101,7 @@ MANY['channels'] = dict(SQUARE, SERVER=dict(settings=dict(capacity=2)), GAMES={'
     ('@gamma', 'expect', 'peers=0'),
     soon('peers=1: Beta'),
     # (the channel keeper by the way in: his words paged to his options, the next channel)
-    ('do', 'place 84 150 3; wait 10'),
+    ('do', 'place 116 150 3; wait 10'),
     ('repeat', 'press A; wait 10', 'choice~/2', 20),
     online.pick('channel=2/32|chat=closed'),
     ('repeat', 'press A; wait 10', 'channel=2/32', 20),
@@ -132,4 +133,65 @@ MANY['server-back'] = dict(SQUARE, STEPS=online.course(
     ('expect', 'resumes=1'),
     ('expect', 'squarex=116'),
     ('expect', 'part=plaza'),
+))
+# (issue #925: a Switch closed as its dropped link was tried again. The link broken at every stage of a try, through the
+# proxy before the server (scenarios_online.Faults), each try's way of failing met in turn: the game holds, tries again
+# and is back where it stood; the windows a few seconds each, the tries 0.5, 1, 2 then 4 seconds apart)
+MANY['link-broken-each-way'] = dict(SQUARE, STEPS=online.course(
+    online.into_square(),
+    ('do', 'place 116 -52 5; wait 10'),
+    # (the first drop: the link cut in the middle of a message, then each try closed as it is made, its upgrade read and
+    # left unanswered, the server's answer cut halfway)
+    ('link', 'close'),
+    ('link', 'cut'),
+    soon('visit=waiting', '', 600),
+    ('expect', 'link=reconnecting'),
+    ('sleep', 4.5),
+    ('link', 'mute'),
+    ('sleep', 4.5),
+    ('link', 'half'),
+    ('sleep', 4.5),
+    ('link', 'pass'),
+    soon('visit=square', '', 900),
+    ('expect', 'link=up'),
+    ('expect', 'resumes=1'),
+    ('expect', 'squarex=116'),
+    # (the second: refused by HTTP, nothing listening, a try held silent till it gives up)
+    ('link', 'junk'),
+    ('link', 'cut'),
+    soon('visit=waiting', '', 600),
+    ('sleep', 4.5),
+    ('link', 'refuse'),
+    ('sleep', 4.5),
+    ('link', 'stall'),
+    ('sleep', 7),
+    ('link', 'pass'),
+    soon('visit=square', '', 900),
+    ('expect', 'resumes=2'),
+    # (twice in a row: cut again the moment it is back)
+    ('link', 'cut'),
+    soon('visit=waiting', '', 600),
+    soon('visit=square', '', 900),
+    ('link', 'cut'),
+    soon('visit=waiting', '', 600),
+    soon('visit=square', '', 900),
+    ('expect', 'link=up'),
+    ('expect', 'resumes=4'),
+    ('expect', 'squarex=116'),
+    ('expect', 'part=plaza'),
+))
+# (the link never back: every try closed as it is made till the wait's 30 seconds are over, and the game's own word on it
+# and the way home, never a crash)
+MANY['link-never-back'] = dict(SQUARE, STEPS=online.course(
+    online.paged(),
+    ('keep', 'hp zenny bugfrags place spares'),
+    online.into_square(),
+    ('link', 'close'),
+    ('link', 'cut'),
+    soon('visit=waiting', '', 600),
+    ('sleep', 31),
+    soon('visit=home', '', 900),
+    ('expect', 'where=town'),
+    ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+    ('same', 'hp zenny bugfrags place spares'),
 ))

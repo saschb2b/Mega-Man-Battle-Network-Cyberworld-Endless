@@ -9,8 +9,11 @@
 #include "rom.h"
 
 #if !defined(_WIN32) && !defined(CW_IOS)
-static uint8_t incoming[ONLINE_MAX_MESSAGE * 2 + 16];
-static size_t buffered;
+/* each link's bytes come in and not yet a whole frame (OnlineLink: its own) */
+static struct {
+	uint8_t incoming[ONLINE_MAX_MESSAGE * 2 + 16];
+	size_t buffered;
+} conn[ONLINE_LINKS];
 
 static void base64(const uint8_t *bytes, size_t size, char *out) {
 	static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -40,10 +43,10 @@ static bool url_host(const char *url, char *host, size_t size) {
 	return strlen(url) < 500;
 }
 
-static bool handshake_request(const char *host, char *expected) {
+static bool handshake_request(OnlineLink link, const char *host, char *expected) {
 	uint8_t random[16], digest[20];
 	char key[25], combined[80], hex[41], request[768];
-	if (!online_stream_random(random, sizeof random)) return false;
+	if (!online_stream_random(link, random, sizeof random)) return false;
 	base64(random, sizeof random, key);
 	snprintf(combined, sizeof combined, "%s258EAFA5-E914-47DA-95CA-C5AB0DC85B11", key);
 	sha1_hex((const uint8_t *)combined, strlen(combined), hex);
@@ -56,7 +59,7 @@ static bool handshake_request(const char *host, char *expected) {
 	                      "GET /presence HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
 	                      "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: %s\r\n\r\n",
 	                      host, key, ONLINE_SUBPROTOCOL);
-	return length > 0 && (size_t)length < sizeof request && online_stream_send((const uint8_t *)request, (size_t)length);
+	return length > 0 && (size_t)length < sizeof request && online_stream_send(link, (const uint8_t *)request, (size_t)length);
 }
 
 static bool header_value(const char *response, const char *name, const char *value) {
@@ -71,28 +74,39 @@ static bool header_value(const char *response, const char *name, const char *val
 	return false;
 }
 
-static bool handshake_response(const char *expected, SDL_atomic_t *stop) {
+/* the server's answer to the upgrade; where it is not the one asked for,
+ * `error` says what came, so a dropped link's try names its stage in the
+ * log (issue #925) */
+static bool handshake_response(OnlineLink link, const char *expected, SDL_atomic_t *stop, char *error, size_t size) {
 	char response[4096];
 	size_t used = 0;
 	uint32_t started = SDL_GetTicks();
 	while (!SDL_AtomicGet(stop) && SDL_GetTicks() - started < 5000 && used < sizeof response - 1) {
-		int got = online_stream_receive((uint8_t *)response + used, sizeof response - used - 1);
-		if (got < 0) return false;
+		int got = online_stream_receive(link, (uint8_t *)response + used, sizeof response - used - 1);
+		if (got < 0) {
+			snprintf(error, size, "WebSocket handshake: the link closed after %u bytes of the answer", (unsigned)used);
+			return false;
+		}
 		used += (size_t)got;
 		response[used] = '\0';
-		if (strstr(response, "\r\n\r\n"))
-			return !strncmp(response, "HTTP/1.1 101 ", 13) &&
-			       header_value(response, "Sec-WebSocket-Accept", expected) &&
-			       header_value(response, "Sec-WebSocket-Protocol", ONLINE_SUBPROTOCOL) &&
-			       header_value(response, "Upgrade", "websocket") && header_value(response, "Connection", "Upgrade");
+		if (strstr(response, "\r\n\r\n")) {
+			bool ok = !strncmp(response, "HTTP/1.1 101 ", 13) &&
+			          header_value(response, "Sec-WebSocket-Accept", expected) &&
+			          header_value(response, "Sec-WebSocket-Protocol", ONLINE_SUBPROTOCOL) &&
+			          header_value(response, "Upgrade", "websocket") && header_value(response, "Connection", "Upgrade");
+			if (!ok) snprintf(error, size, "WebSocket handshake refused: %.*s", (int)strcspn(response, "\r\n"), response);
+			return ok;
+		}
 		SDL_Delay(2);
 	}
+	snprintf(error, size, "WebSocket handshake: %s after %u bytes of the answer", SDL_AtomicGet(stop) ? "stopped" : "no whole answer",
+	         (unsigned)used);
 	return false;
 }
 
-bool online_socket_open(const char *url, SDL_atomic_t *stop, char *error, size_t size) {
+bool online_socket_open(OnlineLink link, const char *url, SDL_atomic_t *stop, char *error, size_t size) {
 	char host[256], expected[29];
-	buffered = 0;
+	conn[link].buffered = 0;
 	if (!url_host(url, host, sizeof host)) {
 		SDL_strlcpy(error, "Use ws(s)://host[:port]/presence", size);
 		return false;
@@ -103,17 +117,17 @@ bool online_socket_open(const char *url, SDL_atomic_t *stop, char *error, size_t
 		SDL_strlcpy(error, "CYBERWORLD_ONLINE_LOCAL: this game goes online on 127.0.0.1 alone", size);
 		return false;
 	}
-	if (!online_stream_open(url, stop, error, size)) return false;
-	if (!handshake_request(host, expected) || !handshake_response(expected, stop)) {
-		SDL_strlcpy(error, "WebSocket handshake failed", size);
+	if (!online_stream_open(link, url, stop, error, size)) return false;
+	if (!handshake_request(link, host, expected)) {
+		SDL_strlcpy(error, "WebSocket handshake: the upgrade could not be sent", size);
 		return false;
 	}
-	return true;
+	return handshake_response(link, expected, stop, error, size);
 }
 
-static bool frame_send(const uint8_t *data, size_t size, uint8_t opcode) {
+static bool frame_send(OnlineLink link, const uint8_t *data, size_t size, uint8_t opcode) {
 	uint8_t frame[ONLINE_MAX_MESSAGE + 8], mask[4];
-	if (size > ONLINE_MAX_MESSAGE || !online_stream_random(mask, sizeof mask)) return false;
+	if (size > ONLINE_MAX_MESSAGE || !online_stream_random(link, mask, sizeof mask)) return false;
 	frame[0] = (uint8_t)(0x80 | opcode);
 	frame[1] = (uint8_t)(0x80 | (size < 126 ? size : 126));
 	size_t offset = size < 126 ? 2 : 4;
@@ -121,16 +135,18 @@ static bool frame_send(const uint8_t *data, size_t size, uint8_t opcode) {
 	memcpy(frame + offset, mask, sizeof mask);
 	offset += sizeof mask;
 	for (size_t i = 0; i < size; ++i) frame[offset + i] = data[i] ^ mask[i % 4];
-	return online_stream_send(frame, offset + size);
+	return online_stream_send(link, frame, offset + size);
 }
 
-bool online_socket_send(const uint8_t *data, size_t size) { return frame_send(data, size, 2); }
+bool online_socket_send(OnlineLink link, const uint8_t *data, size_t size) { return frame_send(link, data, size, 2); }
 
 /* (a frame against RFC 6455 or the wire's bounds: the server's fault, not
  * the network's, so never tried again; online_socket.h) */
 #define BROKEN (-2)
 
-static int take_frame(uint8_t *data, size_t size) {
+static int take_frame(OnlineLink link, uint8_t *data, size_t size) {
+	uint8_t *incoming = conn[link].incoming;
+	size_t buffered = conn[link].buffered;
 	if (buffered < 2) return 0;
 	uint8_t opcode = incoming[0] & 15;
 	size_t length = incoming[1] & 127, offset = 2;
@@ -147,28 +163,30 @@ static int take_frame(uint8_t *data, size_t size) {
 	if (buffered < offset + length) return 0;
 	if (opcode == 2 && !length) return BROKEN;
 	if (opcode == 8) return -1;
-	if (opcode == 9 && !frame_send(incoming + offset, length, 10)) return -1;
+	if (opcode == 9 && !frame_send(link, incoming + offset, length, 10)) return -1;
 	memcpy(data, incoming + offset, length);
 	buffered -= offset + length;
+	conn[link].buffered = buffered;
 	memmove(incoming, incoming + offset + length, buffered);
 	return opcode == 2 ? (int)length : 0;
 }
 
-int online_socket_receive(uint8_t *data, size_t size) {
-	int complete = take_frame(data, size);
+int online_socket_receive(OnlineLink link, uint8_t *data, size_t size) {
+	int complete = take_frame(link, data, size);
 	if (complete) return complete;
-	if (buffered == sizeof incoming) return BROKEN;
-	int got = online_stream_receive(incoming + buffered, sizeof incoming - buffered);
+	size_t *buffered = &conn[link].buffered;
+	if (*buffered == sizeof conn[link].incoming) return BROKEN;
+	int got = online_stream_receive(link, conn[link].incoming + *buffered, sizeof conn[link].incoming - *buffered);
 	if (got < 0) return -1;
-	buffered += (size_t)got;
-	return take_frame(data, size);
+	*buffered += (size_t)got;
+	return take_frame(link, data, size);
 }
 
-void online_socket_close(void) {
-	online_stream_close();
-	buffered = 0;
+void online_socket_close(OnlineLink link) {
+	online_stream_close(link);
+	conn[link].buffered = 0;
 }
 
-void online_socket_wait(uint32_t ms) { online_stream_wait(ms); }
-void online_socket_wake(void) { online_stream_wake(); }
+void online_socket_wait(OnlineLink link, uint32_t ms) { online_stream_wait(link, ms); }
+void online_socket_wake(OnlineLink link) { online_stream_wake(link); }
 #endif

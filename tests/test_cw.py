@@ -393,6 +393,9 @@ def input_limit():
     if not os.path.exists(cw.BIN):
         print('agents\' tools: the --input limit skipped (no host build: python3 tools/cw.py build host)')
         return
+    if os.name == 'nt':   # (the host binary is Linux's: build.py test on Windows skips it, CI runs it)
+        print("agents' tools: the --input limit skipped on Windows (the host binary runs in Docker)")
+        return
     try:
         r = subprocess.run([cw.BIN, '--input', ','.join(['0:'] * 513)], capture_output=True, text=True, timeout=60)
         check(r.returncode == 2 and '513 steps' in r.stderr and 'limit is 512' in r.stderr,

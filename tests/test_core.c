@@ -44,6 +44,7 @@
 #include "battle_data.h"
 #include "lab_text.h"
 #include "scripts.h"
+#include "shop.h"
 #include "test_backup.h"
 #include "test_discord.h"
 #include "test_transfer_code.h"
@@ -269,6 +270,18 @@ static void test_looks(void) {
 	looks_profile_loaded();
 	w = looks_get(1);
 	CHECK(looks_owned(LOOK_UNDERNET) && looks_slot() == 1 && !memcmp(&w, &l, sizeof w), "the looks read back as saved");
+	/* (issue #998: a palette granted is unseen until the screen's cursor reaches it) */
+	CHECK(looks_unseen(LOOK_UNDERNET) && looks_any_unseen() && !looks_unseen(LOOK_CLASSIC) && !looks_unseen(LOOK_GREGAR),
+	      "a palette granted is unseen, Classic and one not owned are not");
+	looks_see(LOOK_UNDERNET);
+	CHECK(!looks_unseen(LOOK_UNDERNET) && !looks_any_unseen(), "a palette seen is unseen no longer");
+	CHECK(looks_grant(LOOK_SKY) && looks_unseen(LOOK_SKY), "the next palette granted is unseen");
+	/* (a profile saved before the unseen palettes were kept: its 1676 bytes, the rest zero) */
+	memcpy(bytes, &profile, sizeof profile);
+	memset(bytes + 1676, 0, sizeof bytes - 1676);
+	memcpy(&profile, bytes, sizeof profile);
+	looks_profile_loaded();
+	CHECK(looks_owned(LOOK_SKY) && looks_owned(LOOK_UNDERNET) && !looks_any_unseen(), "an old profile reads every palette seen");
 	/* (a profile saved before looks: its 1124 bytes, the rest zero, its
 	 * last two bytes the struct's padding then, which may hold anything) */
 	memset(bytes + 1124, 0, sizeof bytes - 1124);
@@ -1011,6 +1024,13 @@ static void test_generation(void) {
 				}
 			CHECK(by_floor, "seed %u: a %d prop far from any floor", seed, p->look);
 			if (c == C_SOLID) ++holes;
+			/* (the statue's pedestal covers the panels in front of its own:
+			 * none of them open floor, issue #1019) */
+			for (int k = 1; k < 4 && p->look == LOOK_STATUE; ++k) {
+				int fx = p->x + (k & 1), fy = p->y + (k >> 1);
+				CHECK(fx >= MAP_W || fy >= MAP_H || layer.cell[fy][fx] == C_VOID || layer.cell[fy][fx] == C_SOLID,
+					"seed %u: open floor under the statue's pedestal at (%d, %d)", seed, fx, fy);
+			}
 		}
 		/* emblems: in ground floor with floor all round, none under an
 		 * object, none beside another */
@@ -8174,6 +8194,17 @@ static bool lib_reaches(const LibBoard *b, int x, int y) {
 	return false;
 }
 
+/* No item panel the only way on (docs/game/liberation/generator.md,
+ * Guarantees): none on a cut panel of the floor, the sealed region's
+ * route behind its own barrier apart */
+static void lib_check_items(const LibBoard *a, uint32_t s, int act) {
+	static uint8_t cut[MAP_H][MAP_W];
+	lib_cut_panels(a, cut);
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			CHECK(a->kind[y][x] != LIB_ITEM || (a->item[y][x] & 15) == LIB_GOT_ROUTE || !cut[y][x], "board %u act %d: item panel %d,%d the only way on", s, act, x, y);
+}
+
 static void lib_check_routes(const LibBoard *a, uint32_t s) {
 	static LibBoard o;
 	o = *a;
@@ -8225,10 +8256,13 @@ static void test_liberation_board(void) {
 			for (int u = 1; u < a.nunits; ++u)
 				CHECK(abs(a.unit[u].x - a.start_x) + abs(a.unit[u].y - a.start_y) > 3, "board %u: a guardian by the start", s);
 			CHECK(!lib_threat(&a, a.start_x, a.start_y), "board %u: the start in a unit's reach", s);
-			CHECK(a.rules == stair[act], "board %u act %d: rules %x, not the staircase's", s, act, a.rules);
+			/* (an earlier mission's staircase only once its own had all its tries,
+			 * MegaMan alone: lib_board_make's fallback) */
+			CHECK(a.rules == stair[act] || (!(a.rules & ~stair[act]) && a.tries > 32), "board %u act %d: rules %x, not the staircase's", s, act, a.rules);
 			CHECK(!(a.rules & LIB_RULE_BARRIERS) || (a.sealed && a.nbars >= 1 + !!(a.rules & LIB_RULE_REACH) + !!(a.rules & LIB_RULE_MAZE)), "board %u act %d: %d barriers", s, act, a.nbars);
 			CHECK(!(a.rules & LIB_RULE_TOLLS) || a.traps > 0, "board %u act %d: no trap", s, act);
 			lib_check_routes(&a, s);
+			lib_check_items(&a, s, act);
 			CHECK(a.par == a.m.median && a.m.wins * 10 >= a.m.plays * 6, "board %u: par %d, %d plays of %d won", s, a.par, a.m.wins, a.m.plays);
 			if (lib_plan_lax)
 				printf("lax act %d seed %u: par %d won %d/%d dead %d%% moves %d.%d bare %d%% long %d.%d best-long %d%% pass %d%% fight %d%% orders %d route +%d bars %d traps %d\n", act + 1, s, a.par, a.m.wins, a.m.plays,
@@ -8252,8 +8286,11 @@ static void test_liberation_board(void) {
 		for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %s %d", whys[w], why[w]);
 		printf("\n");
 	}
-	CHECK(made * 10 >= tried * 9, "liberation: %d boards of %d layers in acts 2 to 4", made, tried);
-	CHECK(late_made * 2 >= late_tried, "liberation: %d boards of %d layers in acts 5 and 6", late_made, late_tried);
+	/* (MegaMan alone, the last a layer tries: always a board in the acts
+	 * a run meets, lib_check_always's over more; act 6's floors leave the
+	 * Darkloid no place on a few; docs/game/liberation/generator.md, Guarantees) */
+	CHECK(made == tried, "liberation: %d boards of %d layers in acts 2 to 4", made, tried);
+	CHECK(late_made * 20 >= late_tried * 19, "liberation: %d boards of %d layers in acts 5 and 6", late_made, late_tried);
 	run = before;
 }
 
@@ -8320,6 +8357,7 @@ static void test_liberation_team(void) {
 			if (!ok) continue;
 			++made;
 			CHECK(lib_board_make(&b, s, act, &teams[act], NULL) && !memcmp(&a, &b, sizeof a), "team board %u act %d: not the same twice", s, act);
+			lib_check_items(&a, s, act);
 			CHECK(a.team.n == teams[act].n, "team board %u act %d: %d Navis of %d", s, act, a.team.n, teams[act].n);
 			for (int k = 0; k < a.team.n; ++k) {
 				CHECK(a.kind[a.mate[k].y][a.mate[k].x] == LIB_CLEAN && !lib_threat(&a, a.mate[k].x, a.mate[k].y), "team board %u act %d: Navi %d not on a clean, safe panel", s, act, k);
@@ -8390,6 +8428,39 @@ static void test_liberation_team(void) {
 	run = before;
 }
 
+/* A dark layer the fork promised is always a board: MegaMan alone, the
+ * last a layer tries (lib_layer_made), over SEEDS layers an act (2 to 5;
+ * act 6's floors leave the Darkloid no place on a few, --dev dark's
+ * alone). On the layer's floor: lib_test_floor's holes, a panel in 29,
+ * break more Darkloids' and DarkHoles' rings than a map's as built (the
+ * game's own, measured: docs/game/liberation/generator.md, Guarantees) */
+static void lib_check_always(int seeds, LibFloor floor) {
+	static LibBoard a;
+	uint8_t areas[sizeof run.biome_order];
+	memcpy(areas, run.biome_order, sizeof areas);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;   /* (an area an act, as a run's) */
+	for (int act = 1; act <= 4; ++act) {
+		int none = 0, why[LIB_WHYS] = { 0 };
+		uint32_t first = 0;
+		for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+			int depth = act * 3 + 2;
+			layer_make_dark = true;
+			layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+			layer_make_dark = false;
+			if (lib_board_make(&a, s, act, NULL, floor)) continue;
+			if (!none++) first = s;
+			for (int w = 1; w < LIB_WHYS; ++w) why[w] += a.rejected[w];
+		}
+		if (none) {
+			printf("liberation act %d%s, no board, rejected for", act + 1, floor ? " on a map's floor" : "");
+			for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %d:%d", w, why[w]);
+			printf("\n");
+		}
+		CHECK(!none, "liberation act %d%s: %d dark layers of %d with no board, MegaMan alone (seed %u the first)", act + 1, floor ? " on a map's floor" : "", none, seeds, first);
+	}
+	memcpy(run.biome_order, areas, sizeof areas);
+}
+
 /* A map's floor as its build leaves it, made up: the layer's flat floor
  * with a panel in 29 gone, as legal.c drops a few to draw the rest */
 static bool lib_test_floor(int x, int y) {
@@ -8404,6 +8475,11 @@ static void test_liberation_floor(void) {
 	run.seed = 0x11BE;
 	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
 	static LibBoard a, b;
+	/* (LIB_ALWAYS=SEEDS: as many layers an act; CI's 100, six minutes
+	 * fewer than 300 under the sanitizers, which --liberation-always 300
+	 * holds by hand) */
+	int always = getenv("LIB_ALWAYS") ? atoi(getenv("LIB_ALWAYS")) : 100;
+	lib_check_always(always, NULL);
 	int made = 0, tried = 0;
 	for (int act = 1; act <= 3; ++act)
 		for (uint32_t s = 1; s <= 8; ++s, ++tried) {
@@ -8420,6 +8496,204 @@ static void test_liberation_floor(void) {
 		}
 	CHECK(made * 2 >= tried, "liberation: %d boards of %d layers on a map's floor", made, tried);
 	run = before;
+}
+
+/* Item panels' access (docs/game/liberation/prototype.md, Item panels'
+ * access; tools/liberation.py's item_access, the same measure): each item
+ * panel's sides (the floor beside it a Navi may come to stand on: all but
+ * the Darkloid's panel), those clean at the start, whether it is the only
+ * way on (the floor without it parts the start from a DarkHole, the
+ * Darkloid, a key, another item or a BonusPanel; what it walls off), and
+ * the dark panels liberated to take it, it among them, every barrier open */
+typedef struct { int boards, items, sides[5], clean, only, to_target, boards_only, walls, cost, costed; } LibItemTally;
+
+static int lib_floor_from_start(const LibBoard *b, int skip_x, int skip_y, uint8_t seen[MAP_H][MAP_W]) {
+	static uint16_t q[MAP_W * MAP_H];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	memset(seen, 0, MAP_W * MAP_H);
+	int head = 0, tail = 0;
+	seen[b->start_y][b->start_x] = 1;
+	q[tail++] = (uint16_t)(b->start_y * MAP_W + b->start_x);
+	while (head < tail) {
+		int c = q[head++], cx = c % MAP_W, cy = c / MAP_W;
+		for (int d = 0; d < 4; ++d) {
+			int nx = cx + d4[d][0], ny = cy + d4[d][1];
+			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || seen[ny][nx] || (nx == skip_x && ny == skip_y)) continue;
+			if (b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+			seen[ny][nx] = 1;
+			q[tail++] = (uint16_t)(ny * MAP_W + nx);
+		}
+	}
+	return tail;
+}
+
+static void lib_open_cost(const LibBoard *b, int16_t cost[MAP_H][MAP_W]) {
+	static uint16_t dq[MAP_W * MAP_H * 2];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	memset(cost, 0x7F, sizeof(int16_t) * MAP_W * MAP_H);
+	int head = MAP_W * MAP_H, tail = head;
+	cost[b->start_y][b->start_x] = 0;
+	dq[tail++] = (uint16_t)(b->start_y * MAP_W + b->start_x);
+	while (head < tail) {
+		int c = dq[head++], x = c % MAP_W, y = c / MAP_W;
+		for (int d = 0; d < 4; ++d) {
+			int nx = x + d4[d][0], ny = y + d4[d][1];
+			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+			int w = lib_dark_kind(b->kind[ny][nx]) ? 1 : 0, nc = cost[y][x] + w;
+			if (nc >= cost[ny][nx]) continue;
+			cost[ny][nx] = (int16_t)nc;
+			if (w) dq[tail++] = (uint16_t)(ny * MAP_W + nx);
+			else dq[--head] = (uint16_t)(ny * MAP_W + nx);
+		}
+	}
+}
+
+static bool lib_is_target(const LibBoard *b, int x, int y) {
+	for (int h = 0; h < b->nholes; ++h) if (b->hole_x[h] == x && b->hole_y[h] == y) return true;
+	return b->kind[y][x] == LIB_RING;   /* (the Darkloid's ring: his panel is never walked) */
+}
+
+static void lib_item_tally(const LibBoard *b, LibItemTally *t) {
+	static uint8_t full[MAP_H][MAP_W], cut[MAP_H][MAP_W];
+	static int16_t cost[MAP_H][MAP_W];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	lib_floor_from_start(b, -1, -1, full);
+	lib_open_cost(b, cost);
+	bool only_here = false;
+	++t->boards;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			if (b->kind[y][x] != LIB_ITEM) continue;
+			int sides = 0, clean = 0, lost = 0;
+			bool needed = false, target = false;
+			for (int d = 0; d < 4; ++d) {
+				int nx = x + d4[d][0], ny = y + d4[d][1];
+				if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+				++sides;
+				clean += b->kind[ny][nx] == LIB_CLEAN;
+			}
+			lib_floor_from_start(b, x, y, cut);
+			for (int yy = 0; yy < MAP_H; ++yy)
+				for (int xx = 0; xx < MAP_W; ++xx) {
+					if (!full[yy][xx] || cut[yy][xx] || (xx == x && yy == y)) continue;
+					++lost;
+					bool aim = lib_is_target(b, xx, yy);
+					target |= aim;
+					needed |= aim || b->kind[yy][xx] == LIB_ITEM || b->kind[yy][xx] == LIB_BONUS;
+				}
+			++t->items;
+			++t->sides[sides];
+			t->clean += clean;
+			if (cost[y][x] < 0x7F00) { t->cost += cost[y][x]; ++t->costed; }
+			if (!needed) continue;
+			++t->only; t->to_target += target; t->walls += lost;
+			only_here = true;
+		}
+	t->boards_only += only_here;
+}
+
+/* build/host/test_core --liberation-items [SEEDS]: lib_item_tally over the
+ * dark layers of SEEDS seeds an act, MegaMan alone (the table in
+ * docs/game/liberation/prototype.md, Item panels' access) */
+static int liberation_items(int seeds) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	printf("act boards items/board sides1 sides2 sides3 sides4 clean-at-start only-way to-hole-or-darkloid boards-with-one walls-off liberations-to-take\n");
+	for (int act = 1; act <= 5; ++act) {
+		LibItemTally t = { 0 };
+		for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+			int depth = act * 3 + 2;
+			layer_make_dark = true;
+			layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+			layer_make_dark = false;
+			if (lib_board_make(&a, s, act, NULL, NULL)) lib_item_tally(&a, &t);
+		}
+		int n = t.items ? t.items : 1;
+		printf("%d %d %.1f %.0f%% %.0f%% %.0f%% %.0f%% %.2f %.1f%% %.1f%% %.1f%% %.1f %.1f\n", act + 1, t.boards, (double)t.items / (t.boards ? t.boards : 1),
+			100.0 * t.sides[1] / n, 100.0 * t.sides[2] / n, 100.0 * t.sides[3] / n, 100.0 * t.sides[4] / n, (double)t.clean / n, 100.0 * t.only / n,
+			100.0 * t.to_target / n, 100.0 * t.boards_only / (t.boards ? t.boards : 1), t.only ? (double)t.walls / t.only : 0.0,
+			t.costed ? (double)t.cost / t.costed : 0.0);
+	}
+	return 0;
+}
+
+/* build/host/test_core --liberation-made SEEDS: of SEEDS dark layers an
+ * act, those with no board, MegaMan alone and with a team of one to four
+ * of the run's Cross Navis (the director's lib_layer_made shrinks a team
+ * that finds none, MegaMan alone the last), and what their tries were
+ * rejected for (LIB_WHY_*'s numbers); `map` after SEEDS, on a map's floor
+ * as built (lib_test_floor) */
+static int liberation_made(int seeds, bool map) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	static const uint8_t crosses[4] = { MATE_HEATMAN, MATE_ELECMAN, MATE_SLASHMAN, MATE_ERASEMAN };
+	printf("act navis layers none (rejected for, of their tries)\n");
+	for (int act = 1; act <= 5; ++act)
+		for (int n = 1; n <= LIB_TEAM; ++n) {
+			LibTeam t = { n, { MATE_MEGAMAN }, { 0 }, 0, { 0 } };
+			for (int k = 1; k < n; ++k) { t.navi[k] = crosses[k - 1]; t.hp[k] = (int16_t)(200 + 100 * act); t.held[t.nheld++] = crosses[k - 1]; }
+			int none = 0, why[LIB_WHYS] = { 0 };
+			for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+				int depth = act * 3 + 2;
+				layer_make_dark = true;
+				layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+				layer_make_dark = false;
+				if (lib_board_make(&a, s, act, &t, map ? lib_test_floor : NULL)) continue;
+				++none;
+				for (int w = 1; w < LIB_WHYS; ++w) why[w] += a.rejected[w];
+			}
+			printf("%d %d %d %d", act + 1, n, seeds, none);
+			for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %d:%d", w, why[w]);
+			printf("\n");
+			fflush(stdout);
+		}
+	return 0;
+}
+
+/* build/host/test_core --liberation-board SEED ACT: the board of
+ * --liberation-items' layer SEED at act ACT (2-6) as text, its item panels
+ * on the only way on marked '!' (tools/liberation.py's letters: '.' clean,
+ * 'o' dark, 'i' an item, '?' a BonusPanel, 'H' a DarkHole, 'B' the
+ * Darkloid's ring, 'X' the Darkloid, '1'-'3' barriers, 't' a trap, 's'
+ * the start, 'g' a guardian) */
+static int liberation_board_text(uint32_t s, int act) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	static uint8_t cut[MAP_H][MAP_W];
+	--act;
+	int depth = act * 3 + 2;
+	layer_make_dark = true;
+	layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+	layer_make_dark = false;
+	if (!lib_board_make(&a, s, act, NULL, NULL)) { printf("no board\n"); return 1; }
+	lib_cut_panels(&a, cut);
+	int x0 = MAP_W, x1 = 0, y0 = MAP_H, y1 = 0, only = 0;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			if (a.kind[y][x] != LIB_VOID) { x0 = x < x0 ? x : x0; x1 = x > x1 ? x : x1; y0 = y < y0 ? y : y0; y1 = y > y1 ? y : y1; }
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) {
+			static const char kinds[LIB_KINDS] = { ' ', '.', 'o', 'i', '?', 'H', 'B', 'X', '1', 't' };
+			char c = kinds[a.kind[y][x]];
+			if (a.kind[y][x] == LIB_BAR) c = (char)('0' + a.item[y][x]);
+			if (a.kind[y][x] == LIB_ITEM && cut[y][x] && (a.item[y][x] & 15) != LIB_GOT_ROUTE) { c = '!'; ++only; }
+			for (int u = 1; u < a.nunits; ++u) if (a.unit[u].x == x && a.unit[u].y == y) c = 'g';
+			if (x == a.start_x && y == a.start_y) c = 's';
+			putchar(c);
+		}
+		putchar('\n');
+	}
+	printf("act %d seed %u: par %d, %d item panels the only way on\n", act + 1, s, a.par, only);
+	return 0;
 }
 
 /* The Darkloid's heal in his phase, BN5's (BN5_LIB_HEAL): a tenth of his
@@ -8680,6 +8954,44 @@ static void test_heal_again(void) {
 		ta_begin(&a);
 		ta_heal(&a, 0, 0x1451, 0x1464, amount, false, &s);
 		CHECK(s.amount_at < 0 && s.got_at < 0, "heal: a heal to full (%d) has an amount to set", amount);
+	}
+}
+
+/* Whether script `k` of `t` asks whether shop `shop` has stock left
+ * (ts_check_shop_stock) before it opens its screen, by itself or by a
+ * script it goes on to (ts_check_flag's) */
+static bool shop_checked_first(const TextArchive *t, int k, int shop, int depth) {
+	int end = k + 1 < t->n ? t->off[k + 1] : t->len;
+	for (int i = t->off[k]; i < end; ++i) {
+		const uint8_t *b = t->buf + i;
+		if (i + 4 < end && b[0] == 0xEF && b[1] == 0x22 && b[2] == shop) return true;
+		/* (the Order Service's: the engine's flag of what its list can order) */
+		if (shop == SHOP_ORDER && i + 5 < end && b[0] == 0xEF && b[1] == 0x00 && (b[2] | b[3] << 8) == ORDER_NONE_FLAG) return true;
+		if (i + 2 < end && b[0] == 0xFB && b[1] == 0x05 && b[2] == shop) return false;
+		/* (a flag's jump to a script that opens it: the "again" greeting's) */
+		if (i + 5 < end && b[0] == 0xEF && b[1] == 0x00 && b[4] < t->n && b[4] != k && depth < 4) {
+			int to = b[4], to_end = to + 1 < t->n ? t->off[to + 1] : t->len;
+			for (int j = t->off[to]; j + 2 < to_end; ++j)
+				if (t->buf[j] == 0xFB && t->buf[j + 1] == 0x05 && t->buf[j + 2] == shop) return false;
+		}
+	}
+	return true;
+}
+
+/* Issue #929: no shop's screen opens on an empty list. A dealer's, a
+ * vendor's and a counter's script ask BN6 whether the shop has stock left
+ * before its screen, and say their sold-out line where it has none. */
+static void test_shops_checked(void) {
+	static TextArchive t;
+	for (int told = -1; told <= 0; ++told) {
+		ta_begin(&t);
+		int i = ta_shop(&t, 0, FACE_NAVI, "Need chips?", told < 0 ? NULL : "Back again?", "Sold out!", told < 0 ? -1 : 0x1460);
+		CHECK(!t.full && shop_checked_first(&t, i, 0, 0), "shops: a dealer's list opened without its stock asked first%s", told < 0 ? "" : " (again)");
+	}
+	for (int closed = -1; closed <= 0; ++closed) {
+		ta_begin(&t);
+		int i = ta_counter(&t, 0x12, FACE_PROG, "Welcome!", closed < 0 ? -1 : 0x146B, "Closed!", "Sold out!");
+		CHECK(!t.full && shop_checked_first(&t, i, 0x12, 0), "shops: a counter's list opened without its stock asked first");
 	}
 }
 
@@ -8948,11 +9260,24 @@ int main(int argc, char **argv) {
 		printf("%d 0x%08x\n", LAYER_MAKE, layer_make_hash());
 		return 0;
 	}
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-items")) return liberation_items(argc > 2 ? atoi(argv[2]) : 200);
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-made")) return liberation_made(argc > 2 ? atoi(argv[2]) : 100, argc > 3 && !strcmp(argv[3], "map"));
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-always")) {
+		memset(&run, 0, sizeof run);
+		run.seed = 0x11BE;
+		for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+		int n = argc > 2 ? atoi(argv[2]) : 300;
+		lib_check_always(n, argc > 3 ? lib_test_floor : NULL);
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
+	if (argc == 4 && !strcmp(argv[1], "--liberation-board")) return liberation_board_text((uint32_t)atoi(argv[2]), atoi(argv[3]));
 	test_sha1();
 	test_looks();
 	test_battle_data();
 	test_lab_text();
 	test_heal_again();
+	test_shops_checked();
 	test_area_views();
 	test_liberation_board();
 	test_liberation_prize();

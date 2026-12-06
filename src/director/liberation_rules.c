@@ -5,6 +5,7 @@
 #include "liberation_board.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "bn5_liberation.h"
 
@@ -61,6 +62,41 @@ int lib_open_barrier(LibBoard *b, int n) {
 		for (int x = 0; x < MAP_W; ++x)
 			if (b->kind[y][x] == LIB_BAR && b->item[y][x] == n) { b->kind[y][x] = LIB_CLEAN; b->item[y][x] = 0; ++opened; }
 	return opened;
+}
+
+/* (Tarjan's cut vertices, walked without recursion: each panel's depth
+ * from the start and the least depth its subtree reaches round a loop) */
+void lib_cut_panels(const LibBoard *b, uint8_t cut[MAP_H][MAP_W]) {
+	static int16_t depth[MAP_H][MAP_W], low[MAP_H][MAP_W];
+	static uint16_t stack[MAP_W * MAP_H];
+	static uint8_t next[MAP_W * MAP_H];
+	memset(cut, 0, MAP_W * MAP_H);
+	memset(depth, 0xFF, sizeof depth);
+	int sx = b->start_x, sy = b->start_y, top = 0, children = 0;
+	if (!on_board(b, sx, sy)) return;
+	depth[sy][sx] = low[sy][sx] = 0;
+	stack[top] = (uint16_t)(sy * MAP_W + sx);
+	next[top++] = 0;
+	while (top) {
+		int c = stack[top - 1], x = c % MAP_W, y = c / MAP_W;
+		int p = top > 1 ? stack[top - 2] : -1;
+		if (next[top - 1] < 4) {
+			int d = next[top - 1]++, nx = x + dir4[d][0], ny = y + dir4[d][1];
+			if (!on_board(b, nx, ny) || b->kind[ny][nx] == LIB_BOSS || ny * MAP_W + nx == p) continue;
+			if (depth[ny][nx] >= 0) { if (depth[ny][nx] < low[y][x]) low[y][x] = depth[ny][nx]; continue; }
+			depth[ny][nx] = low[ny][nx] = (int16_t)(depth[y][x] + 1);
+			children += top == 1;
+			stack[top] = (uint16_t)(ny * MAP_W + nx);
+			next[top++] = 0;
+			continue;
+		}
+		--top;
+		if (p < 0) continue;
+		int px = p % MAP_W, py = p / MAP_W;
+		if (low[y][x] < low[py][px]) low[py][px] = low[y][x];
+		if (top > 1 && low[y][x] >= depth[py][px]) cut[py][px] = 1;
+	}
+	cut[sy][sx] = children > 1;
 }
 
 /* ---- the team ---- */

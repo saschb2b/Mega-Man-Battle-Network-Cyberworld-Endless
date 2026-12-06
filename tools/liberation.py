@@ -147,6 +147,7 @@ class Board:
         self.secret = None       # the sealed region's route panel, if any
         self.sealed = 0          # its barrier's number
         self.regions = set()     # the panels behind the sealed barrier
+        self.cuts = set()        # the floor's cut panels: no item on one (cut_panels)
         self.par = None
 
     def floor(self, c):
@@ -291,6 +292,7 @@ def generate(act, seed, team=None):
     for c in boss_block: b.cells[c] = RING
     b.cells[boss] = BOSS
     b.boss = boss
+    b.cuts = cut_panels(b)
     n = len(b.cells)
     lo, hi = spec['panels']
     if not (lo * 0.8 <= n <= hi * 1.2):
@@ -363,7 +365,7 @@ def generate(act, seed, team=None):
     if why:
         return None, why
     # Items in the dark: corners and dead ends first (BN5 tucks them there).
-    darks = [c for c, kk in b.cells.items() if kk == DARK and c not in b.items]
+    darks = [c for c, kk in b.cells.items() if kk == DARK and c not in b.items and c not in b.cuts]
     darks.sort(key=lambda c: (len(b.neighbours(c)), rng.random()))
     mix = item_mix(act, rng, spec['items'])
     for c, it in zip(darks[:len(mix) * 2:2] + darks[1:len(mix) * 2:2], mix):
@@ -437,7 +439,7 @@ def situations(b, team, rng, reach, far):
         for (x, y), k in b.cells.items():
             for w, h, stands in ((3, 2, ((x + 1, y - 1), (x + 1, y + 2))), (2, 3, ((x - 1, y + 1), (x + 2, y + 1)))):
                 cells = [(x + i, y + j) for i in range(w) for j in range(h)]
-                if all(b.cells.get(c) == DARK and c not in taken and c not in near_hole for c in cells) \
+                if all(b.cells.get(c) == DARK and c not in taken and c not in near_hole and c not in b.cuts for c in cells) \
                         and any(b.cells.get(c) in (FREE, START) or (b.cells.get(c) == DARK and any(
                             b.cells.get(n) in (FREE, START) for n in b.neighbours(c))) for c in stands if c in b.cells):
                     blocks.append(cells)
@@ -513,7 +515,7 @@ def barriers(b, rng, reach):
         return 'barrier'
     wall, region = cut
     near = graph_dist(b, b.start, lambda kk: kk not in BARS)
-    spots = [c for c in near if b.cells[c] == DARK and c not in region and c not in wall and near[c] >= 4
+    spots = [c for c in near if b.cells[c] == DARK and c not in region and c not in wall and near[c] >= 4 and c not in b.cuts
              and off_way(way, c) >= 2]
     if not spots:
         return 'key'
@@ -558,7 +560,7 @@ def across(b, rng, way, n, past, cut_ok=False):
             b.cells[c] = saved
             continue
         opened = graph_dist(b, b.start, lambda kk: kk not in BARS or kk == BARS[n - 2]) if past else side
-        spots = [x for x in side if b.cells[x] == DARK and x not in b.regions and side[x] >= 4 and off_way(way, x) >= 1
+        spots = [x for x in side if b.cells[x] == DARK and x not in b.regions and side[x] >= 4 and off_way(way, x) >= 1 and x not in b.cuts
                  and (not past or side[x] > opened.get(x, 99))]
         if not spots:
             b.cells[c] = saved
@@ -573,7 +575,7 @@ def across(b, rng, way, n, past, cut_ok=False):
 def loot(b, rng):
     """The act's chips and zenny, off the way (a detour's worth)."""
     way = way_cells(b)
-    spots = [c for c, k in b.cells.items() if k == DARK and c not in b.regions and off_way(way, c) >= 1]
+    spots = [c for c, k in b.cells.items() if k == DARK and c not in b.regions and off_way(way, c) >= 1 and c not in b.cuts]
     rng.shuffle(spots)
     n = {2: 1, 3: 2, 4: 2, 5: 3, 6: 3}[b.act]
     for i, c in enumerate(spots[:n]):
@@ -599,6 +601,98 @@ def traps(b, rng, want):
         if min(round_.get(h, 99) for h in b.holes) <= best + 2:
             b.cells[c] = TRAP
             got += 1
+
+
+def cut_panels(b):
+    """The floor's cut panels (docs/game/liberation/generator.md, Guarantees): those the start's
+    walk over the floor (every panel but the Darkloid's: a DarkHole, a ring, a barrier open in
+    time) cannot do without, each the only way on to the floor past it. An item panel on one would
+    be the only way on (a toll no way round avoids) or wall off what lies past it (one side open):
+    no item, key or loot is placed there, BN5's own nine holding 4% of theirs so."""
+    nodes = [c for c, k in b.cells.items() if k != BOSS]
+    if not b.start: return set()
+    depth, low, cuts = {}, {}, set()
+    root = b.start[0]
+    depth[root] = low[root] = 0
+    stack = [(root, None, iter(b.neighbours(root)))]
+    children = 0
+    while stack:
+        c, parent, it = stack[-1]
+        pushed = False
+        for n in it:
+            if b.cells[n] == BOSS or n == parent: continue
+            if n in depth:
+                low[c] = min(low[c], depth[n])
+                continue
+            depth[n] = low[n] = depth[c] + 1
+            stack.append((n, c, iter(b.neighbours(n))))
+            if c == root: children += 1
+            pushed = True
+            break
+        if pushed: continue
+        stack.pop()
+        if parent is not None:
+            low[parent] = min(low[parent], low[c])
+            if parent != root and low[c] >= depth[parent]: cuts.add(parent)
+    if children > 1: cuts.add(root)
+    return cuts & set(nodes)
+
+
+def item_access(b):
+    """Each item panel's access (docs/game/liberation/prototype.md, Item panels' access): its
+    sides, the floor beside it a Navi may come to stand on (the Darkloid's panel never; a
+    DarkHole, a ring or a barrier once freed or opened), those clean at the start; whether it is
+    the only way on (the floor without it parts the start from a DarkHole, the Darkloid, a key,
+    another item or a BonusPanel: what it walls off, in panels); and the dark panels a Navi
+    liberates to take it, it among them (its phases for MegaMan alone)."""
+    open_ = lambda k: k != BOSS
+    full = graph_dist(b, b.start, open_)
+    cost = cost_from_open(b, b.start)
+    out = []
+    for c, k in b.cells.items():
+        if k != ITEM or b.items.get(c, ('',))[0] == 'trap': continue
+        sides = [n for n in b.neighbours(c) if b.cells[n] != BOSS]
+        clean = [n for n in sides if b.cells[n] in (FREE, START)]
+        saved, b.cells[c] = b.cells[c], BOSS
+        cut = graph_dist(b, b.start, open_)
+        b.cells[c] = saved
+        lost = [x for x in full if x not in cut and x != c]
+        needed = [x for x in lost if x in b.holes or x == b.boss or b.cells[x] in (ITEM, BONUS) or (b.cells[x] == RING and x != c)]
+        out.append(dict(pos=c, sides=len(sides), clean=len(clean), walls=len(lost), only_way=bool(needed),
+                        to_target=any(x in b.holes or x == b.boss for x in lost), cost=cost.get(c, -1)))
+    return out
+
+
+def cost_from_open(b, src):
+    """cost_from with every barrier open (each key taken on the way): the dark panels liberated."""
+    dist = {c: 0 for c in src}
+    dq = collections.deque(src)
+    while dq:
+        c = dq.popleft()
+        for n in b.neighbours(c):
+            k = b.cells[n]
+            if k == BOSS: continue
+            w = 1 if k in DARKS else 0
+            if dist[c] + w < dist.get(n, 1 << 30):
+                dist[n] = dist[c] + w
+                (dq.appendleft if w == 0 else dq.append)(n)
+    return dist
+
+
+def item_table(boards):
+    """item_access over boards, summed: items a board, their sides (1, 2, 3, 4) in shares, clean
+    sides at the start, the share the only way on (and to a DarkHole or the Darkloid), what such
+    a one walls off, and the liberations to take one."""
+    rows = [r for b in boards for r in item_access(b)]
+    n = max(1, len(rows))
+    sides = collections.Counter(r['sides'] for r in rows)
+    only = [r for r in rows if r['only_way']]
+    return dict(boards=len(boards), items=len(rows) / max(1, len(boards)), side1=sides[1] / n, side2=sides[2] / n,
+                side3=sides[3] / n, side4=sides[4] / n, clean=sum(r['clean'] for r in rows) / n,
+                only=len(only) / n, to_target=sum(r['to_target'] for r in rows) / n,
+                boards_only=sum(1 for b in boards if any(r['only_way'] for r in item_access(b))) / max(1, len(boards)),
+                walls=statistics.mean(r['walls'] for r in only) if only else 0,
+                cost=statistics.mean(r['cost'] for r in rows if r['cost'] >= 0) if rows else 0)
 
 
 def find_cut(b, rng, min_region=3):
@@ -644,7 +738,9 @@ def check(b):
              and any(n in graph_dist(b, b.start, lambda k: k in (FREE, START, BONUS)) for n in b.neighbours(c))]
     if not first:
         return 'nothing-to-liberate'
-    if any(g['pos'] in graph_dist(b, b.start, lambda k: True) and graph_dist(b, b.start, lambda k: True)[g['pos']] <= 3 for g in b.guards):
+    near = graph_dist(b, b.start, lambda k: True)
+    if any((g['pos'] in near and near[g['pos']] <= 3) or min(abs(g['pos'][0] - c[0]) + abs(g['pos'][1] - c[1]) for c in b.start) <= 3
+           for g in b.guards):
         return 'guard-at-start'
     return None
 
@@ -1291,6 +1387,27 @@ def measures(act, seeds, runs, show, drawdir):
     return stats, rejects, worth, worth_all, usefreq, present, tried
 
 
+ITEM_HEAD = 'boards items sides 1/2/3/4 clean-at-start only-way to-hole-or-darkloid boards-with-one walls-off liberations'
+
+
+def item_row(t):
+    return '%4d %5.1f %3.0f/%3.0f/%3.0f/%3.0f%% %5.2f %5.1f%% %5.1f%% %5.1f%% %5.1f %5.1f' % (
+        t['boards'], t['items'], 100 * t['side1'], 100 * t['side2'], 100 * t['side3'], 100 * t['side4'], t['clean'],
+        100 * t['only'], 100 * t['to_target'], 100 * t['boards_only'], t['walls'], t['cost'])
+
+
+def items_report(acts, seeds):
+    """item_table over the boards `seeds` seeds make per act, its team BN5's (the planner not run)."""
+    print('act ' + ITEM_HEAD)
+    for act in acts:
+        boards = []
+        for seed in range(1, seeds + 1):
+            b, _ = generate(act, seed, team_for(act, random.Random(seed)))
+            if b: boards.append(b)
+        print('%3d %s' % (act, item_row(item_table(boards))))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--seeds', type=int, default=60)
@@ -1300,7 +1417,10 @@ def main():
     ap.add_argument('--draw', default='')
     ap.add_argument('--json', default='')
     ap.add_argument('--earn', type=float, default=None, help='the command rule\'s phases (default EARN; -99 turns it off)')
+    ap.add_argument('--items', action='store_true', help="item panels' access alone, over the boards made (no planner)")
     a = ap.parse_args()
+    if a.items:
+        return items_report([a.act] if a.act else sorted(ACTS), a.seeds)
     global EARN
     if a.earn is not None: EARN = a.earn
     report = {}

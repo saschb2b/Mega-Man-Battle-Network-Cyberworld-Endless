@@ -155,13 +155,17 @@ static void dress(SquarePlan *p, uint32_t pick) {
 
 /* The places, and the walkers' routes: the GreenNavi round the landmark,
  * standing at the plaza's corners; the GirlNavi on the stage's floor before
- * it, pacing to and fro. */
+ * it, pacing to and fro. The keeper stands a panel further back than the
+ * greeter's mirror: on (4, -2) he was drawn straight above the welcome
+ * sign (5, -1), a panel up the screen in the same column, and stood on
+ * its top (issue #1020); on (4, -3) he stands half a panel to its right,
+ * on the floor. */
 static void places(SquarePlan *p) {
 	place(p, SQ_ARRIVE, 3, 0);
 	place(p, SQ_EXIT, 5, 0);
 	place(p, SQ_SIGN, 4, -1);
 	place(p, SQ_BOARD, 3, -4);
-	place(p, SQ_KEEPER, 4, -2);
+	place(p, SQ_KEEPER, 4, -3);
 	place(p, SQ_GREETER, 4, 2);
 	place(p, SQ_CENTER, 0, 0);
 	place(p, SQ_TRADE, -14, 0);

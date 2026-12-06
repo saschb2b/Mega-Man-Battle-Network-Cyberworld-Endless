@@ -39,7 +39,7 @@
 /* ---- scripted input and captures for headless tests ---- */
 /* A step holds buttons for some frames; one of no frames takes a picture
  * or writes the state instead (remote play). */
-typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, netpass, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
+typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, netpass, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
 /* (the steps taken from the heap by the first script, as only headless
  * tests and remote play have one: a megabyte no game holds otherwise) */
 #define SCRIPT_MAX 1024
@@ -119,6 +119,8 @@ static bool text_step(const char *tok, InputStep *s) {
 	else if (!strncmp(tok, "by ", 3)) snprintf(s->by, sizeof s->by, "%s", tok + 3);
 	/* (on a dark layer's board, beside the nearest panel of a kind: director_dev_board) */
 	else if (!strncmp(tok, "board ", 6)) snprintf(s->board, sizeof s->board, "%s", tok + 6);
+	/* (BN6's camera left still, as a hold never let go left it: issue #1016's guard) */
+	else if (!strncmp(tok, "camera ", 7)) snprintf(s->camera, sizeof s->camera, "%s", tok + 7);
 	/* (MegaMan's look, "P,P,P,C,C,C" or "plain", into the slot worn: dev_look_step) */
 	else if (!strncmp(tok, "look ", 5)) snprintf(s->look, sizeof s->look, "%s", tok + 5);
 	else if (!strncmp(tok, "cross ", 6)) s->cross = (int)strtol(tok + 6, NULL, 0);
@@ -144,10 +146,16 @@ static bool text_step(const char *tok, InputStep *s) {
 	return true;
 }
 
+/* (... its steps that name something: a dev step's words) */
+static bool named_step(const InputStep *s) {
+	return s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->trade[0] || s->reconnect[0] ||
+		s->dump[0] || s->by[0] || s->board[0] || s->camera[0] || s->drop[0] || s->look[0];
+}
+
 /* whether a step is one of the dev steps (no buttons, no frames of its own) */
 static bool dev_step(const InputStep *s) {
-	return s->placed || s->flagged || s->battle || s->home || s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->cross || s->folder || s->sig || s->held ||
-		s->onehit || s->netpass || s->trade[0] || s->reconnect[0] || s->emote || s->stap[2] || s->dump[0] || s->by[0] || s->board[0] || s->drop[0] || s->look[0];
+	return s->placed || s->flagged || s->battle || s->home || s->cross || s->folder || s->sig || s->held ||
+		s->onehit || s->netpass || s->emote || s->stap[2] || named_step(s);
 }
 
 /* "30:,2:A,10:,2:RIGHT" -> steps of (frames, buttons). */
@@ -275,6 +283,7 @@ static void place_steps(const InputStep *s) {
 	if (s->sig == 3) director_dev_guardian();
 	if (s->by[0]) director_dev_by(s->by);
 	if (s->board[0]) director_dev_board(s->board);
+	if (!strcmp(s->camera, "still")) director_dev_camera_still();
 	if (s->look[0]) dev_look_step(s->look);
 }
 

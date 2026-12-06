@@ -74,7 +74,7 @@ bool lib_route_found(void) { return LB.on && LB.route_found; }
 
 bool lib_route_hidden(void) { return LB.on && LB.b.sealed && LB.b.route_x >= 0 && !LB.route_found; }
 
-bool lib_exit_shut(void) { return LB.on && LB.step != LIB_STEP_DONE && LB.step != LIB_STEP_PRIZE; }
+bool lib_exit_shut(void) { return LB.on && LB.step != LIB_STEP_DONE; }
 
 int lib_unit_at(int x, int y) {
 	for (int u = 0; u < LB.b.nunits; ++u)
@@ -193,6 +193,9 @@ void lib_begin(void) {
 	 * every run, layer, home and CONTINUE begins here, its map loading
 	 * next) */
 	lib_battle_disarm();
+	/* (nor a hold of BN6's camera left behind: a board's hold never let
+	 * go is no next board's, issue #1016) */
+	lib_camera_mend();
 	if (!layer.dark) { LB.on = false; lib_team_off(); return; }
 	LB.step = LIB_STEP_WAIT;
 	LB.phase = 1;
@@ -505,11 +508,13 @@ static void find_due(int script) {
 static void take_item(int x, int y, char *held, size_t n) {
 	int it = LB.b.item[y][x], got = it & 15;
 	switch (got) {
-	case LIB_GOT_HEART:
-		hp_set(hp_now() + hp_max() * 3 / 10 / 10 * 10);
-		held_more(held, n, lib_item_words(true, LB.op));
+	case LIB_GOT_HEART: {
+		int was = hp_now();
+		hp_set(was + hp_max() * 3 / 10 / 10 * 10);
+		held_more(held, n, hp_now() > was ? lib_item_words(true, LB.op) : lib_full_words(true));
 		pop(x, y, BN5_ITEM_HEART);
 		break;
+	}
 	case LIB_GOT_OP:
 		LB.op = LB.op + (it >> 4) > LIB_OP_MAX ? LIB_OP_MAX : LB.op + (it >> 4);
 		held_more(held, n, lib_item_words(false, LB.op));
@@ -743,8 +748,10 @@ static void talk_update_lib(void) {
 
 static void prize_update(void) {
 	if (!quiet()) return;
-	/* (MegaMan's own body back to take the exit) */
-	if (LB.in_play && !lib_team_switch_frame(0)) return;
+	/* (MegaMan's own body back to take the exit, the camera back on him:
+	 * the switch puts him in play halfway, its pan home after, issue
+	 * #1016) */
+	if ((LB.in_play || LB.switch_t) && !lib_team_switch_frame(0)) return;
 	if (!LB.prize_given && D.objs.lib_prize[LB.prize] >= 0 && !talk_script(D.objs.archive, D.objs.lib_prize[LB.prize])) return;
 	LB.prize_given = true;
 	say(lib_exit_words(), LIB_STEP_DONE);
@@ -898,11 +905,15 @@ void lib_update(void) {
 /* The menu: up and down, A takes a command, B closes it (a Navi with no
  * command, KnightMan, has its two lines alone) */
 static void menu_keys(uint32_t pressed) {
-	if (pressed & KEY_B) { LB.step = LIB_STEP_MOVE; return; }
+	if (pressed & KEY_B) { lib_menu_sound(LIB_MENU_BACK); LB.step = LIB_STEP_MOVE; return; }
 	int dir = (pressed & KEY_DOWN) ? 1 : (pressed & KEY_UP) ? LIB_CMDS - 1 : 0;
 	if (dir) LB.menu = (LB.menu + dir) % LIB_CMDS;
 	if (dir && LB.menu == LIB_CMD_LONGSWRD && lib_mate_command(LB.in_play) == LIB_DO_NONE) LB.menu = (LB.menu + dir) % LIB_CMDS;
-	if (!(pressed & KEY_A) || !LB.can[LB.menu]) return;
+	if (dir) lib_menu_sound(LIB_MENU_CURSOR);
+	if (!(pressed & KEY_A)) return;
+	/* (a greyed line: BN6's refusal, nothing taken) */
+	lib_menu_sound(LB.can[LB.menu] ? LIB_MENU_TAKE : LIB_MENU_NO);
+	if (!LB.can[LB.menu]) return;
 	if (LB.menu == LIB_CMD_PASS) {
 		/* (BN5's Pass: a fifth of his HP back) */
 		hp_set(hp_now() + hp_max() / LIB_REST_PART);
@@ -954,6 +965,7 @@ uint32_t lib_keys(uint32_t keys) {
 		lib_faced(&fx, &fy);
 		if ((pressed & KEY_A) && (lib_faced_takes() || (LB.op > 0 && command_can(fx, fy)))) {
 			open_menu();
+			lib_menu_sound(LIB_MENU_TAKE);
 			if (emu_debug_on()) fprintf(stderr, "liberation: %s's window at frame %d\n", lib_mate_name(LB.in_play), D.frame);
 			return keys & (KEY_START | KEY_SELECT);
 		}

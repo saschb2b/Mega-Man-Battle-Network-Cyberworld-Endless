@@ -14,6 +14,7 @@
 #include "online_describe.h"
 #include "options.h"
 #include "saves.h"
+#include "saves_cloud.h"
 #include "second.h"
 
 void online_screen_describe(FILE *f) { online_describe(f); }
@@ -40,5 +41,6 @@ const char *screen_name(void) {
 void screens_describe(FILE *f) {
 	options_describe(f);
 	saves_describe(f);
+	saves_cloud_describe(f);
 	launcher_describe(f);
 }

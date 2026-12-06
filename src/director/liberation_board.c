@@ -411,6 +411,7 @@ static int off_way(const uint8_t way[MAP_H][MAP_W], int x, int y) {
 /* ---- barriers and their keys (the staircase's act 3 on) ---- */
 
 static uint8_t region[MAP_H][MAP_W];   /* the panels behind each barrier: its number */
+static uint8_t cutp[MAP_H][MAP_W];     /* the floor's cut panels, no item on one (lib_cut_panels) */
 
 /* Whether every target (each DarkHole, the Darkloid, each key but the
  * sealed barrier's when `sealed_shut`) can be reached from the start,
@@ -477,10 +478,10 @@ static int cut_size(const LibBoard *b, int16_t side[MAP_H][MAP_W], const uint8_t
 }
 
 /* A wall of one or two panels that cuts a region off the start's side
- * by itself, for barrier n, the sealed region's: five to sixteen panels
+ * by itself, for barrier n, the sealed region's: `lo` to `hi` panels
  * with nothing of the board's in them; the region marked; false where
  * none */
-static bool find_wall(LibBoard *b, int16_t reach[MAP_H][MAP_W], int n, uint8_t wall_out[MAP_W * MAP_H]) {
+static bool find_wall(LibBoard *b, int16_t reach[MAP_H][MAP_W], int n, int lo, int hi, uint8_t wall_out[MAP_W * MAP_H]) {
 	static int16_t side[MAP_H][MAP_W];
 	static uint8_t wall[MAP_W * MAP_H];
 	static uint16_t cand[MAP_W * MAP_H];
@@ -495,7 +496,7 @@ static bool find_wall(LibBoard *b, int16_t reach[MAP_H][MAP_W], int n, uint8_t w
 		wall_at(b, cand[rrange(nc)], wall);
 		walk_from(b, b->start_x, b->start_y, side, false, wall);
 		int size = cut_size(b, side, wall);
-		if (size < 5 || size > 16) continue;
+		if (size < lo || size > hi) continue;
 		for (int y = 0; y < MAP_H; ++y)
 			for (int x = 0; x < MAP_W; ++x)
 				if (on_board(b, x, y) && side[y][x] < 0 && !wall[y * MAP_W + x]) region[y][x] = (uint8_t)n;
@@ -512,7 +513,7 @@ static bool place_key(LibBoard *b, int16_t reach[MAP_H][MAP_W], const uint8_t wa
 	int ns = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
-			if (b->kind[y][x] == LIB_DARK && !region[y][x] && reach[y][x] >= 4 && !unit_on(b, x, y) && off_way(way, x, y) >= off)
+			if (b->kind[y][x] == LIB_DARK && !region[y][x] && !cutp[y][x] && reach[y][x] >= 4 && !unit_on(b, x, y) && off_way(way, x, y) >= off)
 				spots[ns++] = (uint16_t)(y * MAP_W + x);
 	if (!ns) return false;
 	int c = spots[rrange(ns)];
@@ -531,7 +532,9 @@ static void wall_up(LibBoard *b, const uint8_t *wall, int n) {
 static bool place_sealed(LibBoard *b, int16_t reach[MAP_H][MAP_W], const uint8_t way[MAP_H][MAP_W]) {
 	static uint8_t wall[MAP_W * MAP_H];
 	int n = b->nbars + 1;
-	if (!find_wall(b, reach, n, wall) || !place_key(b, reach, way, n, 2)) return false;
+	/* (five to sixteen panels, BN5's; where the floor has no such pocket,
+	 * three to thirty: the route's cost, the quality bar's, judges it) */
+	if ((!find_wall(b, reach, n, 5, 16, wall) && !find_wall(b, reach, n, 3, 30, wall)) || !place_key(b, reach, way, n, 2)) return false;
 	wall_up(b, wall, n);
 	return true;
 }
@@ -544,7 +547,7 @@ static bool across_key(LibBoard *b, int16_t side[MAP_H][MAP_W], int16_t (*open_)
 	int ns = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) {
-			if (b->kind[y][x] != LIB_DARK || region[y][x] || side[y][x] < 4 || unit_on(b, x, y) || off_way(way, x, y) < 1) continue;
+			if (b->kind[y][x] != LIB_DARK || region[y][x] || cutp[y][x] || side[y][x] < 4 || unit_on(b, x, y) || off_way(way, x, y) < 1) continue;
 			if (open_ && side[y][x] <= open_[y][x]) continue;
 			spots[ns++] = (uint16_t)(y * MAP_W + x);
 		}
@@ -649,7 +652,7 @@ static void place_items(LibBoard *b, int want) {
 	for (int few = 1; few <= 4 && n < want * 2; ++few)
 		for (int y = 0; y < MAP_H && n < want * 2; ++y)
 			for (int x = 0; x < MAP_W && n < want * 2; ++x)
-				if (b->kind[y][x] == LIB_DARK && neighbours(b, x, y) == few && !region[y][x] && rpercent() < 60) darks[n++] = (uint16_t)(y * MAP_W + x);
+				if (b->kind[y][x] == LIB_DARK && neighbours(b, x, y) == few && !region[y][x] && !cutp[y][x] && rpercent() < 60) darks[n++] = (uint16_t)(y * MAP_W + x);
 	/* (every other one, then the rest: spread over the corners found) */
 	for (int i = 0, k = 0; k < want && i < n * 2; ++i) {
 		int j = i < (n + 1) / 2 ? i * 2 : (i - (n + 1) / 2) * 2 + 1;
@@ -671,7 +674,7 @@ static void place_loot(LibBoard *b, int loot) {
 	int n = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
-			if (b->kind[y][x] == LIB_DARK && !region[y][x] && off_way(way, x, y) >= 1 && !unit_on(b, x, y)) darks[n++] = (uint16_t)(y * MAP_W + x);
+			if (b->kind[y][x] == LIB_DARK && !region[y][x] && !cutp[y][x] && off_way(way, x, y) >= 1 && !unit_on(b, x, y)) darks[n++] = (uint16_t)(y * MAP_W + x);
 	for (int k = 0; k < loot && k < LIB_LOOT && n; ++k) {
 		int i = rrange(n), x = darks[i] % MAP_W, y = darks[i] / MAP_W;
 		darks[i] = darks[--n];
@@ -717,11 +720,11 @@ static void place_roamers(LibBoard *b, int16_t reach[MAP_H][MAP_W], int far, int
 }
 
 /* BN5's guarantees (docs/game/liberation/generator.md, Guarantees): something to
- * liberate in the first phase, no guardian within three of the start nor
- * threatening it */
+ * liberate in the first phase, no guardian within three of the start (by
+ * the walk, nor across a gap) nor threatening it */
 static bool fair(const LibBoard *b, int16_t reach[MAP_H][MAP_W]) {
 	for (int u = 1; u < b->nunits; ++u)
-		if (reach[b->unit[u].y][b->unit[u].x] <= 3) return false;
+		if (reach[b->unit[u].y][b->unit[u].x] <= 3 || manhattan(b->unit[u].x, b->unit[u].y, b->start_x, b->start_y) <= 3) return false;
 	if (lib_threat(b, b->start_x, b->start_y)) return false;
 	static int16_t clean[MAP_H][MAP_W];
 	static uint16_t q[MAP_W * MAP_H];
@@ -874,7 +877,7 @@ static void place_search(LibBoard *b, int16_t reach[MAP_H][MAP_W]) {
 				while (len < BN5_LIB_SEARCH_MAX && b->kind[y + (len + 1) * dir4[d][1]][x + (len + 1) * dir4[d][0]] == LIB_DARK &&
 				       on_board(b, x + (len + 1) * dir4[d][0], y + (len + 1) * dir4[d][1]) && !region[y + (len + 1) * dir4[d][1]][x + (len + 1) * dir4[d][0]])
 					++len;
-				if (len > best) { best = len; bx = x; by = y; bd = d; }
+				if (len > best && !cutp[y + 2 * dir4[d][1]][x + 2 * dir4[d][0]]) { best = len; bx = x; by = y; bd = d; }
 			}
 		}
 	if (bx < 0) return;
@@ -899,7 +902,7 @@ static void place_cache(LibBoard *b, int16_t reach[MAP_H][MAP_W], const LibTeam 
 				for (int i = 0; i < n; ++i) {
 					int k = b->kind[ys[i]][xs[i]];
 					items += k == LIB_ITEM;
-					dark += k == LIB_DARK && !region[ys[i]][xs[i]] && !unit_on(b, xs[i], ys[i]) && !by_hole(b, xs[i], ys[i]);
+					dark += k == LIB_DARK && !region[ys[i]][xs[i]] && !cutp[ys[i]][xs[i]] && !unit_on(b, xs[i], ys[i]) && !by_hole(b, xs[i], ys[i]);
 				}
 				if (n == 6 && items >= 2) return;
 				if (n == 6 && dark + items == 6 && rrange(++seen) == 0) { bx = x; by = y; bd = d; }
@@ -917,8 +920,8 @@ static void place_cache(LibBoard *b, int16_t reach[MAP_H][MAP_W], const LibTeam 
 
 /* One try at the board: its floor and kinds, LIB_WHY_NONE where it keeps
  * BN5's guarantees */
-static int make_once(LibBoard *b, int act, const LibTeam *t, LibFloor floor, bool few) {
-	int team = t->n, a = act < 0 ? 0 : act > 5 ? 5 : act, short_by = spec[a].team - team < 0 ? 0 : spec[a].team - team;
+static int make_once(LibBoard *b, int act, int a, const LibTeam *t, LibFloor floor, bool few) {
+	int team = t->n, short_by = spec[a].team - team < 0 ? 0 : spec[a].team - team;
 	int holes = spec[a].holes - short_by / 2 < 1 ? 1 : spec[a].holes - short_by / 2, thin = 5 * short_by;
 	/* (a team's board as many more DarkHoles as its floor has room for, a
 	 * lone MegaMan's at least, and his alone in the last tries: the layers
@@ -936,6 +939,7 @@ static int make_once(LibBoard *b, int act, const LibTeam *t, LibFloor floor, boo
 	int far = board_floor(b, reach, floor);
 	if (far < 0) return LIB_WHY_FLOOR;
 	if (!place_darkloid(b, reach, far)) return LIB_WHY_DARKLOID;
+	lib_cut_panels(b, cutp);
 	if (!place_holes(b, reach, far, holes, lone < holes ? lone : holes, spec[a].kinds)) return LIB_WHY_HOLES;
 	holes = b->nholes;
 	place_dark(b, reach, far, spec[a].dark_lo - thin, spec[a].dark_hi - thin);
@@ -963,12 +967,19 @@ bool lib_board_make(LibBoard *b, uint32_t seed, int act, const LibTeam *team, Li
 	static const LibTeam alone = { 1, { MATE_MEGAMAN }, { 0 } };
 	if (!team || team->n < 1 || team->n > LIB_TEAM) team = &alone;
 	uint8_t rejected[16] = { 0 };
-	for (int t = 0; t < MAKE_TRIES; ++t) {
+	/* (MegaMan alone, the last a layer tries, lib_layer_made: as many
+	 * tries again, then the missions before his act's, a row down each
+	 * MAKE_TRIES, its dangers still the act's, till the first's: a layer
+	 * the fork promised dark is a board, never a plain one;
+	 * docs/game/liberation/generator.md, Guarantees) */
+	int own = act < 0 ? 0 : act > 5 ? 5 : act, tries = team->n > 1 ? MAKE_TRIES : MAKE_TRIES * (own + 1);
+	for (int t = 0; t < tries; ++t) {
+		int row = t < 2 * MAKE_TRIES ? own : own + 1 - t / MAKE_TRIES;
 		rs = (seed ^ 0x4C494245u) + (uint32_t)t * 0x9E3779B9u;   /* "LIBE" */
 		if (!rs) rs = 1;
 		for (int k = 0; k < 4; ++k) rnext();
 		uint32_t plan_seed = rnext();
-		int why = make_once(b, act, team, floor, t >= MAKE_TRIES / 2);
+		int why = make_once(b, act, row, team, floor, t >= MAKE_TRIES / 2);
 		b->plan_seed = plan_seed;
 		if (why == LIB_WHY_NONE) why = lib_plan(b, plan_seed);
 		b->why = why;

@@ -67,6 +67,18 @@ MANY = {
         ('moved', 'shoprows', -1),
         ('moved', 'chips', 2),
     ] + leave()),
+    # ... and his list opened again after: one row fewer, never none (issue #929)
+    'dealer-sold-row-again': dict(START=f'CYBERWORLD_STATE_POS=1 {LAYER} --talk zenny:10', STEPS=counter('shop', 'zenny') + [
+        ('expect', 'stock=2'),
+        ('do', BUY),
+        ('do', BUY),
+        ('moved', 'shoprows', -1),
+    ] + leave() + [
+        ('do', 'by shop; wait 10'),
+        ('repeat', 'press A; wait 30', 'screen=shop'),
+        ('do', 'wait 100'),
+        ('moved', 'shoprows', -1),
+    ] + leave()),
     # no zenny: the dealer says so, and nothing changes hands
     'dealer-refuses': dict(START=f'CYBERWORLD_STATE_POS=1 {LAYER}', STEPS=counter('shop', 'zenny') + [
         ('expect', 'zenny=0'),

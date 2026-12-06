@@ -81,13 +81,15 @@ import subprocess
 import sys
 import time
 
+import in_docker
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (CYBERWORLD_PLAY_BIN: another build, e.g. a session's own bin/ copy, to replay it exactly)
 BINARY = os.environ.get('CYBERWORLD_PLAY_BIN', os.path.join(ROOT, 'build', 'linux', 'cyberworld'))
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 BUTTONS = {'A', 'B', 'L', 'R', 'START', 'SELECT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'FAST', 'AHEAD'}   # (FAST: fast forward's button, BTN_FAST; AHEAD: the d-pad the way MegaMan faces)
 SCALE = 3
-DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'dump', 'second',
+DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'camera', 'dump', 'second',
              'stuck', 'drop', 'emote', 'netpass', 'trade', 'reconnect', 'look')   # (steps of no frames)
 MAX_SHOTS = 24
 
@@ -155,8 +157,8 @@ def steps(commands):
                 out.append((op,))
             elif op == 'by':
                 out.append(('by', args[0]))
-            elif op == 'board':
-                out.append(('board', args[0].lower()))
+            elif op in ('board', 'camera'):
+                out.append((op, args[0].lower()))
             elif op == 'stuck':
                 out.append(('stuck', args[0]))
             elif op == 'dump':
@@ -310,11 +312,50 @@ def launch(h, seed=0, fresh=False, extra=(), env=None, binary=None, keep_bin=Tru
         f.write(f'# seed {seed}\n# args {" ".join(extra)}\n')
         for k, v in (env or {}).items():
             f.write(f'# env {k}={v}\n')
-    for _ in range(500):
-        if os.path.exists(os.path.join(h, 'out')):
-            break
-        time.sleep(0.01)
+    wait_pipes(h, p)
     return seed
+
+
+# (the most a start waits for the game's pipes, in seconds: its whole start
+# comes first, every ROM read and the other games' families installed, which
+# took past 5 s with three ROMs under tools/heap3ds.py's model and on a busy
+# machine; CYBERWORLD_PLAY_START_WAIT another)
+START_WAIT = float(os.environ.get('CYBERWORLD_PLAY_START_WAIT', '180'))
+
+
+def wait_pipes(h, proc, limit=None):
+    """Waits for the game `proc` (a Popen) to open remote play's pipes in
+    folder h, its sign that it has started and reads batches; exits saying
+    what it waited for where the game ended first or `limit` seconds
+    (START_WAIT) went by."""
+    import stat
+    limit = START_WAIT if limit is None else limit
+    pipes = [os.path.join(h, f) for f in ('in', 'out')]
+    t = time.time()
+    while True:
+        try:
+            if all(stat.S_ISFIFO(os.stat(f).st_mode) for f in pipes):
+                return
+        except OSError:
+            pass
+        code = proc.poll()
+        if code is not None:
+            sys.exit(f'the game ended (exit {code}) before it opened its pipes {short(pipes[0])} and out: '
+                     f'{log_tail(h)}')
+        if time.time() - t > limit:
+            sys.exit(f'the game did not open its pipes {short(pipes[0])} and out in {limit:.0f} s '
+                     f'(CYBERWORLD_PLAY_START_WAIT): still starting, or stuck: {log_tail(h)}')
+        time.sleep(0.02)
+
+
+def log_tail(h, lines=4):
+    """log.txt's last lines in folder h, as one."""
+    try:
+        with open(os.path.join(h, 'log.txt'), errors='replace') as f:
+            tail = [line.strip() for line in f.read().splitlines() if line.strip()][-lines:]
+    except OSError:
+        tail = []
+    return f'{short(os.path.join(h, "log.txt"))} ends ' + (' | '.join(tail) if tail else 'empty')
 
 
 def cmd_start(name, rest):
@@ -364,7 +405,7 @@ def send(h, seq, record=None):
             items.append(s[0])
         elif s[0] == 'stuck':
             items.append(f'stuck {s[1]}')
-        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'emote', 'netpass', 'trade', 'reconnect', 'look'):
+        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'camera', 'emote', 'netpass', 'trade', 'reconnect', 'look'):
             items.append(f'{s[0]} {s[1]}'.strip())
         elif s[0] == 'drop':
             items.append(f'drop {short(s[1]) if os.path.isabs(s[1]) else s[1]}')
@@ -510,6 +551,10 @@ def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ('start', 'do', 'stop', 'replay') or sys.argv[2].startswith('-'):
         sys.exit(__doc__)
     op, name, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
+    if in_docker.wanted():
+        # (Windows: the game's Linux build in a container of the game's own, docs/devtools/windows.md)
+        game = rest[0] if op == 'replay' and rest else name
+        sys.exit(in_docker.run(__file__, sys.argv[1:], session=game, need=op == 'do', stop=op == 'stop'))
     {'start': cmd_start, 'do': cmd_do, 'stop': lambda n, r: cmd_stop(n), 'replay': cmd_replay}[op](name, rest)
 
 

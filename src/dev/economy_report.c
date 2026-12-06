@@ -276,6 +276,8 @@ static void layer_mystery(LayerTally *t, int depth, int *fragments) {
 /* The Net Dealer's stock, as layer_objs.c's install_begin asks for it;
  * the act's middle layer's answer (his first chip, all he has of it) and
  * HPMemory are what a run wants of him */
+static int dealers_empty;   /* (dealers with nothing to sell, every plan's runs: none, issue #929) */
+
 static void layer_dealer(LayerTally *t, int depth, int biome) {
 	int navi = run_guardian(biome);
 	int counter = counter_element(depth, biome, navi);
@@ -283,6 +285,9 @@ static void layer_dealer(LayerTally *t, int depth, int biome) {
 	ShopItem stock[SHOP_MAX_ITEMS];
 	int n = shop_dealer_stock(depth, weakless ? -1 : counter, weakless ? counter : 0, stock);
 	t->dealers += 1;
+	int rows = 0;
+	for (int i = 0; i < n; ++i) rows += stock[i].stock > 0;
+	if (!rows) ++dealers_empty;
 	for (int i = 0; i < n; ++i) {
 		int cost = stock[i].price * 100 * (stock[i].kind == 2 ? stock[i].stock : 1);
 		bool wanted = layer_in_act(depth) == 1 && (i == 0 || (stock[i].kind == 1 && stock[i].id == 0x70));
@@ -830,6 +835,9 @@ int economy_report_run(const char *spec) {
 	flagged += dark_table(out);
 	souls_table(out);
 	flagged += nets_table(out);
+	/* (a dealer's list never empty: issue #929's check, its screen opened on none) */
+	fprintf(out, "\nNet Dealers with nothing to sell, every layer of every plan's runs: %d (none may be)\n", dealers_empty);
+	flagged += dealers_empty;
 	fclose(out);
 	free(M);
 	free(S);

@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T23:50:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T00:10:00Z }
 ---
 
 # A layer
@@ -89,7 +89,25 @@ a CONTINUE before it (`resume_duel`: ProtoMan gone, the gate as the
 verdict left it). Loading it restores the guardian's state from its flags. The shops'
 stock is written again after the load (the ROM copy the shop screen checks
 the list against is not in a state), each entry the saved list holds
-keeping its stock there, and `run.make` records the build's `LAYER_MAKE`: a run saved by a
+keeping its stock there. BN6 checks the list it shows against the ROM
+copy on every frame the list is open and clears it whole at one entry the
+copy lacks ([Scripts, text and shops](../../rom/scripts-and-shops.md)), so
+a dealer's list opened empty where the two parted (issue #929). They
+parted at a CONTINUE in Lan's HP: the state brought back the shop data the
+quit kept while the layer rebuilt for the way in wrote its own to the ROM
+copy, and the resume at home returned before it wrote the stock again, so
+the next act's dealer, its layer the one rebuilt, opened on no rows
+(`tests/scenarios/home_continue_shops.py`); the stock is now written again
+before the home's resume as before any other. As a guard for a way not
+found, the director compares the shops the layers and home
+write with their ROM copy each eighth frame and every frame a shop is
+open (`shop_keep_in_step`, from `director_hp_cap_frame`), sets the copy
+to the shop data where they differ, makes an open list again, and says
+so in the log (`shop: shop N's entries out of step with the ROM
+copy's`), which names the way in where it happens next. Every keeper's
+script asks BN6 whether his shop has stock left before its screen (the
+dealer's and the vendor's as before, the home's counters since #929) and
+says his sold-out line where it has none; and `run.make` records the build's `LAYER_MAKE`: a run saved by a
 build that makes layers otherwise continues its layer from the start, with
 the layer's flags and Mystery Data picks cleared (its RAM would not match
 this build's objects). `battle.sav` keeps what the random battles
@@ -121,8 +139,8 @@ only their `EVENT_14D1`-`EVENT_14D9` enums; Gregar's 86 records at
 lists no run shows, every map's pointed elsewhere as a layer installs,
 and a jack-in's roll only clears a green one's flag, as BN6's lists
 hold `0x144A` and `0x1462` too: [net maps](../../rom/net-maps.md)),
-[The rival: Chaud and ProtoMan](../../game/rival.md) (`0x146E`, which named the chips that sat out of the
-guest core's battles, is free since they left runs); at home `0x1460`-`0x1462` that request 0-2 was taken, `0x1463`
+[The rival: Chaud and ProtoMan](../../game/rival.md) (`0x146E` named the chips that sat out of the
+guest core's battles until they left runs, and is the Battle Lab's since: `LANHP_LAB_GONE_FLAG`, set while its keeper is not in Lan's HP, [The Battle Lab](../../game/battle-lab.md)); at home `0x1460`-`0x1462` that request 0-2 was taken, `0x1463`
 that one is held and `0x146A` that the held one was settled, which the
 askers' scripts set and the director keeps as each visit's places are
 installed, [5. Jobs (the Request BBS)](../../world/home/jobs.md); `0x146C` that the town holds nothing
@@ -134,9 +152,11 @@ set while Lan's HP's link on the left and down front is no way back,
 which sends their way-back marks off, piece 2; `0x1472` that the
 courier has been heard, which his words set and which sends his burst
 off, piece 2; `0x146B` that this visit's order was
-made at AsterLand's counter, piece 6; `0x147A` that a Glitch layer's
+made at AsterLand's counter, piece 6, and `0x14F4` that its list can order
+nothing (no chip it lists held with stock left), which the director keeps
+in AsterLand and the clerk's script asks before his screen; `0x147A` that a Glitch layer's
 copy was deleted and `0x147B` that its pick gave its chip ([the Glitch
-layer](../../game/glitch-layer.md)); `0x1473` the Yes of the Net
+layer](../../game/glitch-layer.md)); taken too, each named where its code defines it: `0x1458` (`BLOCK_PRESENT_FLAG`, `blockers.h`), `0x1465`, `0x1466`, `0x146D`, `0x147E` and `0x147F` (`LAYER_PCODE_FLAG`, `LAYER_NUMBER_SEALED_FLAG`, `LAYER_DARK_TAKEN_FLAG`, `LAYER_SERVER_WON_FLAG`, `LAYER_SERVER_TAKEN_FLAG`, `layer_objs.h`), `0x1467`-`0x1469` and `0x147C` (`REWARD_KIND_FLAG`, `REWARD_PICK_FLAG`, `reward_pick.h`), `0x1477`-`0x1479` (the Virus Battler's, `battler.h`), `0x147D` (`LAB_OPEN_FLAG`, `lab_keeper.h`), `0x14A5`-`0x14AE` (Trade Central's board and an offer answered for each of seven peers, `trade_central.c`), `0x14DA` (`LOOKS_SOLD_FLAG`, `order_looks.h`), `0x14DE` (`SPAR_OPEN_FLAG`, `spar.c`), `0x14E3` (`LANHP_ARCHIVE_GONE_FLAG`, `lanhp.h`), `0x14E4` and `0x14EA` (`ARCHIVE_PICK_FLAG`, `ARCHIVE_HEARD_FLAG`, `archive_prog.c`); `0x1473` the Yes of the Net
 Square's gate's questions and `0x1474`-`0x1476` its keeper's options,
 the official Square, another server and the name, piece 11, which the
 director clears as each visit home begins). In the Net Square itself,

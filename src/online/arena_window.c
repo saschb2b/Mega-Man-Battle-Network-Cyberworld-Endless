@@ -36,6 +36,10 @@ void arena_window_keep(double frame_ms) {
 #define TIMED_FRAMES   60
 #define GUESSED_MOST   8
 
+static const char *from = "first";
+
+const char *arena_window_from(void) { return from; }
+
 unsigned arena_window_kept(void) {
 	char path[600], line[80];
 	path_of(path, sizeof path);
@@ -44,11 +48,13 @@ unsigned arena_window_kept(void) {
 	while (file && fgets(line, sizeof line, file))
 		if (sscanf(line, " frame_us = %u", &us) == 1) break;
 	if (file) fclose(file);
+	from = us ? "kept" : "first";
 	if (us) return arena_window_for(us / 1000.0);
 	/* (none kept, a first NetBattle on this system: guessed from the run's
 	 * own core, measured since the start, issue #180) */
 	double core = emu_core_frame_ms(&frames);
 	if (frames < TIMED_FRAMES || !(core > 0)) return ARENA_WINDOW_FIRST;
+	from = "guessed";
 	unsigned w = arena_window_for(core * PAIR_OF_CORE);
 	if (w > GUESSED_MOST) w = GUESSED_MOST;
 	printf("arena: no battle's cost kept here; the core's %.2f ms a frame (%u frames) guess a window of %u\n", core, frames, w);

@@ -36,6 +36,8 @@ void home_describe(FILE *f) {
 	if (run.clock) fprintf(f, "clock %d\n", run.clock);
 	fprintf(f, "order %s\ncourier %s\nhour %s\n", flag_get(HOME_ORDER_FLAG) ? "made" : "open",
 		flag_get(LANHP_COURIER_GONE_FLAG) ? "gone" : flag_get(LANHP_COURIER_TOLD_FLAG) ? "heard" : "waiting", hours[home_hour() & 3]);
+	/* (the copies the Order Service's list can order, and whether the counter calls it sold out) */
+	fprintf(f, "orderable %d\norderflag %s\n", shop_order_orderable(), flag_get(ORDER_NONE_FLAG) ? "none" : "some");
 	home_lab_describe(f);
 	home_spar_describe(f);
 	home_archive_describe(f);

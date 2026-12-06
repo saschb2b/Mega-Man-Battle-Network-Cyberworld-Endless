@@ -1,5 +1,6 @@
 /* The profile's looks (docs/game/looks.md): the palettes it owns, its three
- * looks and the one worn, kept at the profile's end (save.h's `looks`). */
+ * looks and the one worn, kept at the profile's end (save.h's `looks`), and
+ * those not yet seen on the colours screen (`looks_unseen`). */
 #include "looks.h"
 
 #include <stdlib.h>
@@ -20,8 +21,23 @@ bool looks_owned(int p) {
 bool looks_grant(int p) {
 	if (p < 0 || p >= LOOK_PALETTES || looks_owned(p)) return false;
 	profile.looks_owned |= (uint16_t)(1u << p);
+	profile.looks_unseen |= (uint16_t)(1u << p);
 	profile_save();
 	return true;
+}
+
+bool looks_unseen(int p) { return looks_owned(p) && (profile.looks_unseen >> p & 1); }
+
+bool looks_any_unseen(void) {
+	for (int p = 0; p < LOOK_PALETTES; ++p)
+		if (looks_unseen(p)) return true;
+	return false;
+}
+
+void looks_see(int p) {
+	if (p < 0 || p >= LOOK_PALETTES || !(profile.looks_unseen >> p & 1)) return;
+	profile.looks_unseen &= (uint16_t)~(1u << p);
+	profile_save();
 }
 
 int looks_slot(void) { return slot_ok(profile.look_slot) ? profile.look_slot : 0; }

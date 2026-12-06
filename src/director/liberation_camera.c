@@ -117,6 +117,8 @@ void lib_camera_nudge(int sx, int sy) {
 	emu_write32(cam + BN6_CAMERA_Y, (uint32_t)C.y);
 }
 
+bool lib_camera_held(void) { return C.held; }
+
 bool lib_camera_place(int *wx, int *wy) {
 	if (!C.held) return false;
 	*wx = C.x >> 16;

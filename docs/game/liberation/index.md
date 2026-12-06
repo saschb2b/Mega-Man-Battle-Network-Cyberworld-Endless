@@ -5,7 +5,7 @@
 * [The generator](generator.md) - The Liberation generator (`tools/liberation.py`): BN5-measured bands per act, six steps from floor to traps, the guarantees and command rule that reject boards, and the par from a planner (`liberation_plan.c`) scaled by BN5's ratio.
 * [The quality bar](quality-bar.md) - The Liberation quality bar's eight rules (`liberation_board.c`, `liberation_plan.c`): at most 55% dead phases, a bare board still a puzzle, one new rule per act, honest telegraphs, teammate niches, costed routes, graduated rewards, measured fun.
 * [Special routes](special-routes.md) - Special routes: a sealed region's route found on a dark board is kept for the run (`run.route_found`, `run_route_turns`) and opens a third way at the next fork, or the Nest's second guardian.
-* [The prototype's measures](prototype.md) - Measures of the ROM-free Liberation prototype (`tools/liberation.py`, `tools/liberation_bn5.py`) beside BN5's nine boards: boards kept and rejected per act, shape and dark bands, par, each command's worth, and the quality bar's numbers.
+* [The prototype's measures](prototype.md) - Measures of the ROM-free Liberation prototype (`tools/liberation.py`, `tools/liberation_bn5.py`) beside BN5's nine boards: boards kept and rejected per act, shape and dark bands, par, each command's worth, the quality bar's numbers, and item panels' access against BN5's before and after the only-way guarantee.
 * [The owner's decisions](decisions.md) - The owner's eight Liberation decisions: dark layer first, co-op later, BN5 Souls only as teammates, acts 5-6 tuned after the team, BN5's par tiers exactly, a found route kept as a third way.
 
 # Subdirectories

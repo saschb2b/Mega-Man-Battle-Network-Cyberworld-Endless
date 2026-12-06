@@ -11,6 +11,12 @@ import subprocess
 import sys
 import tempfile
 
+if os.name == 'nt':
+    # (the script is Linux's alone: Steam's folders under ~/.local, /proc for a running
+    # Steam; build.py test run on Windows skips it, CI runs it on Linux)
+    print('test_add_to_steam: skipped on Windows (linux/steam/add-to-steam.py is a Linux tool)')
+    sys.exit(0)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, 'linux', 'steam', 'add-to-steam.py')
 spec = importlib.util.spec_from_file_location('add_to_steam', SCRIPT)

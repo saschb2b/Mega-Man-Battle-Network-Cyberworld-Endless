@@ -97,8 +97,11 @@ def crew_battle(others):
         *[soon(f'crew={n}: {names}', g, 900) for g in games],
         ('do', 'battle; wait 10'),
         *[soon(f'partyfield~{n} seat', g, 1200) for g in games],
-        # (each game's field drawn, not held under his own Custom screen or BATTLE START!: every plate clear, its picture)
-        *[step for g in games for step in (soon(f'marks={n} apart', g, 3600), soon(f'plates={n} clear', g, 3600),
+        # (Alpha's field drawn, not held under his own Custom screen or BATTLE START!: every plate clear, its picture)
+        soon(f'marks={n} apart', '', 3600), soon(f'plates={n} clear', '', 3600), ('do', 'shot'),
+        # (and every game's field over all its frames drawn, read after it as during it: the bots win the field in six
+        # seconds, which the games read in turn outlasted under load, issue #1033)
+        *[step for g in games for step in (soon(f'marksdrawn~{n} apart', g, 3600), soon(f'platesdrawn={n} clear', g, 600),
                                            online.at(g, ('do', 'shot')))],
     ))
 

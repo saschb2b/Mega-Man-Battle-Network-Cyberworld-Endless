@@ -1053,6 +1053,35 @@ static void link_net(void) {
 	arena_link_net(&l, 5, 0, 6, pipe_send, p);
 	arena_link_net_lost(&l, "gone");
 	assert(!strcmp(l.link.broken(&l.link), "gone"));
+	/* (issue #1033) a seat's ask for my keys again has my hashes kept said again with them: one written to his socket
+	 * after his link was lost, before the server knew, comes again */
+	arena_link_net(&l, 5, 0, 6, pipe_send, p);
+	for (uint32_t f = 6; f < 130; ++f) assert(l.link.send(&l.link, f, 0));
+	l.link.send_hash(&l.link, 60, 0x60);
+	l.link.send_hash(&l.link, 120, 0x120);
+	p->head = p->tail = 0;
+	assert(arena_wire_hash(have, 5, ARENA_NET_HAVE, 100) && arena_link_net_take(&l, have, sizeof have));
+	unsigned hashes = 0;
+	for (unsigned i = p->head; i < p->tail; ++i) {
+		uint64_t said;
+		if (arena_wire_read_hash(p->data[i % PIPE], p->size[i % PIPE], &match, &frame, &said))
+			hashes |= (unsigned)(frame == 60 && said == 0x60) | (unsigned)(frame == 120 && said == 0x120) << 1;
+	}
+	assert(hashes == 3);
+	/* ... and at his end each kept once, in its frame's order, the newest last (surely_had reads it), however they came */
+	ArenaNetLink to;
+	arena_link_net(&to, 5, 1, 6, pipe_send, p);
+	uint64_t kept;
+	const uint32_t order[] = { 120, 60, 120, 180, 60 };
+	for (unsigned i = 0; i < sizeof order / sizeof *order; ++i)
+		assert(arena_wire_hash(have, 5, order[i], 0x1000 + order[i]) && arena_link_net_take(&to, have, sizeof have));
+	assert(to.from[0].nhashes == 3 && to.from[0].hashes[0].frame == 60 && to.from[0].hashes[2].frame == 180);
+	assert(to.link.poll_hash(&to.link, 60, &kept) && kept == 0x1000 + 60);
+	/* ... full, the oldest goes; one older than every kept is not kept */
+	for (uint32_t f = 240; f < 240 + 60 * ARENA_NET_HASHES; f += 60)
+		assert(arena_wire_hash(have, 5, f, f) && arena_link_net_take(&to, have, sizeof have));
+	assert(to.from[0].nhashes == ARENA_NET_HASHES && to.from[0].hashes[0].frame == 240);
+	assert(arena_wire_hash(have, 5, 60, 0x60) && arena_link_net_take(&to, have, sizeof have) && to.from[0].hashes[0].frame == 240);
 	free(p);
 }
 

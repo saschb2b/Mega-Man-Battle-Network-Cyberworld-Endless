@@ -26,9 +26,10 @@ its course, a tuple each:
   ('do', COMMANDS)                tools/play.py's commands
   ('until', COND[, FRAMES])       the game runs on until the state says so
                                   (tools/cw.py's until; 6000 frames at most)
-  ('repeat', COMMANDS, COND[, TIMES])   COMMANDS again and again until COND
-                                  (12 times at most): a button pressed
-                                  through screens whose timing is theirs
+  ('repeat', COMMANDS, COND[, TIMES[, SECONDS]])   COMMANDS again and again
+                                  until COND (12 times at most): a button
+                                  pressed through screens whose timing is
+                                  theirs; SECONDS of the clock a try at least
   ('expect', COND)                the state says so now
   ('keep', WORDS)                 the state's lines of those first words kept
                                   (a do step's `shot`: kept at 2x in the folder
@@ -36,12 +37,16 @@ its course, a tuple each:
   ('same', WORDS)                 ... and the same now as when kept
   ('moved', WORD, BY)             ... or line WORD's number moved by BY since:
                                   a number (1, -1), or a kept word with a
-                                  sign ('-price': down by the price kept)
-  ('restart', START)              the game quit as a player quits it
+                                  sign ('-price': down by the price kept),
+                                  or '>=N': by N or more
+  ('restart', START)             the game quit as a player quits it
                                   (SIGTERM: the port's close), then started
                                   again on the same saves
   ('server', 'stop')              the scenario's server gone at once
                                   (('server', 'start'): back, as it was)
+  ('link', MODE)                  the link to it broken a way of
+                                  scenarios_online.LINKS's (refused, closed
+                                  as made, the upgrade cut, a message cut)
   ('damage', FILE)                the saves' FILE cut to half its bytes
   ('untouched', FILE)             ... and still those bytes: no game wrote it
 
@@ -90,6 +95,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cw  # noqa: E402
+import in_docker  # noqa: E402
 import cw_pictures as pics  # noqa: E402
 import play  # noqa: E402
 import scenarios_online as online  # noqa: E402
@@ -98,8 +104,8 @@ DIR = os.path.join(ROOT, 'tests', 'scenarios')
 WORK = os.path.join(ROOT, '.build', 'scenarios')
 UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
-KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 3), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
-         'restart': (1, 1), 'server': (1, 1), 'sleep': (1, 1),
+KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
+         'restart': (1, 1), 'server': (1, 1), 'link': (1, 1), 'sleep': (1, 1),
          'damage': (1, 1), 'untouched': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '5f472f78d8de2df01d5039e045c043cb40969a39', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
@@ -173,8 +179,10 @@ def problems(name, s):
                 cw.condition(step[2])
         except SystemExit as e:
             out.append(f'{name}: step {i} {step!r}: {e.code}')
-        if kind in ('until', 'repeat') and len(step) - 1 == KINDS[kind][1] and not isinstance(step[-1], int):
+        if kind == 'until' and len(step) == 3 and not isinstance(step[2], int):
             out.append(f'{name}: step {i} {step!r}: its last is a number')
+        if kind == 'repeat' and (len(step) > 3 and not isinstance(step[3], int) or len(step) > 4 and not isinstance(step[4], (int, float))):
+            out.append(f'{name}: step {i} {step!r}: its times a number, and its seconds a try')
     kept = {}
     for i, raw in enumerate(s['steps'], 1):
         game, step = online.split(raw)
@@ -184,7 +192,7 @@ def problems(name, s):
         if step and step[0] == 'same' and set(step[1].split()) - mine:
             out.append(f'{name}: step {i}: same {" ".join(sorted(set(step[1].split()) - mine))} never kept')
         if step and step[0] == 'moved' and len(step) == 3:
-            by = str(step[2]).lstrip('+-')
+            by = str(step[2]).lstrip('+->=')
             if ({step[1]} | ({by} if not by.isdigit() else set())) - mine:
                 out.append(f'{name}: step {i}: moved {step[1]} by {step[2]}: a word never kept')
     return out
@@ -317,6 +325,12 @@ def moved(step, state, kept):
     now = words(state, [word])
     if word not in now:
         raise Failed(f'the state has no line {word}', state)
+    if by.startswith('>='):
+        # (moved by at least N: what goes on whatever the machine's pace, a battle's frames through a drop)
+        was, have = number(kept[word]), number(now[word])
+        if have - was < int(by[2:]):
+            raise Failed(f'{word} was {was} and is {have}: not moved by {by[2:]} or more', state)
+        return
     sign, name = (-1 if by.startswith('-') else 1), by.lstrip('+-')
     amount = sign * (int(name) if name.isdigit() else number(kept[name]))
     was, have = number(kept[word]), number(now[word])
@@ -432,14 +446,19 @@ def step_run(h, step, state, kept, roms=None):
             raise Failed(f'not reached in {limit} frames', state)
         return state, ran
     if kind == 'repeat':
+        # (a fifth item: the least seconds of the clock a try takes, so that a dive's layer, which runs its frames faster
+        # than the clock when stepped, is looked at over the clock's seconds as a visit is: scenarios_online.paced)
         test, most, ran = cw.condition(step[2]), step[3] if len(step) > 3 else REPEAT, 0
+        pace = float(step[4]) if len(step) > 4 else 0.0
         for _ in range(most):
             if test(state):
                 return state, ran
+            began = time.time()
             _, n, shots, _, state = cw.batch(h, step[1])
             ran += n
             for _, p in shots:
                 os.remove(p)
+            time.sleep(max(0.0, pace - (time.time() - began)))
         if not test(state):
             raise Failed(f'not reached in {most} times', state)
         return state, ran
@@ -489,10 +508,17 @@ def damage(h, step, state, kept):
 
 
 def failure(h, state):
-    """A failure's state and picture kept in the game's folder; their paths."""
-    with open(os.path.join(h, 'fail.txt'), 'w') as f:
-        f.write(state + '\n')
-    out = [os.path.join(h, 'fail.txt')]
+    """A failure's state and picture kept in the game's folder; their paths
+    (none it could not write: a game that never started has no folder, and
+    the failure is reported whatever is kept)."""
+    out = []
+    try:
+        os.makedirs(h, exist_ok=True)
+        with open(os.path.join(h, 'fail.txt'), 'w') as f:
+            f.write(state + '\n')
+        out.append(os.path.join(h, 'fail.txt'))
+    except OSError:
+        pass
     try:
         _, _, shots, _, _ = cw.batch(h, 'shot', record=False)
         pics.scaled(pics.game(pics.load(shots[-1][1])), 2).save(os.path.join(h, 'fail.png'))
@@ -500,7 +526,7 @@ def failure(h, state):
         out.append(os.path.join(h, 'fail.png'))
     except (SystemExit, OSError, IndexError):
         pass   # (the game gone: its log says why)
-    return out + [os.path.join(h, 'log.txt')]
+    return out + [p for p in [os.path.join(h, 'log.txt')] if os.path.exists(p)]
 
 
 def run(name, s, roms):
@@ -521,9 +547,9 @@ def run(name, s, roms):
             game, state, n = cast.step(step)
             frames += n
         ok = True
-    except (Failed, SystemExit) as e:
+    except (SystemExit, Exception) as e:   # (Failed, play.py's SystemExit or any fault of the run: this scenario fails, the others go on)
         ok = False
-        what = e.args[0] if isinstance(e, Failed) else str(e.code)
+        what = e.args[0] if isinstance(e, Failed) else str(e.code) if isinstance(e, SystemExit) else f'{type(e).__name__}: {e}'
         state = e.args[1] if isinstance(e, Failed) and len(e.args) > 1 else cast.state.get(game, state)
         step = s['steps'][at - 1] if at else ('start', s['start'])
         lines.append(f'     step {at} {step!r}: {what}')
@@ -531,9 +557,13 @@ def run(name, s, roms):
         if shown:
             lines.append('     state: ' + ' · '.join(shown))
         cast.quiet()
-        lines.append('     kept: ' + ', '.join(os.path.relpath(p, ROOT) for p in failure(cast.h[game], state)))
+        kept_files = failure(cast.h.get(game) or next(iter(cast.h.values()), h), state)
+        lines.append('     kept: ' + (', '.join(os.path.relpath(p, ROOT) for p in kept_files) or 'nothing (no game folder)'))
     finally:
-        cast.close()
+        try:
+            cast.close()
+        except Exception as e:   # (a close that fails says so, and the run goes on)
+            lines.append(f'     closing: {type(e).__name__}: {e}')
     return dict(name=name, ok=ok, seconds=time.time() - t, frames=frames, lines=lines)
 
 
@@ -574,6 +604,12 @@ def check():
 
 
 def main():
+    if in_docker.wanted():
+        # (Windows: the host binary built here where it is stale, then the run in a container, docs/devtools/windows.md)
+        reply = cw.Reply()
+        if not {'--stop', '--check', '--list'} & set(sys.argv[1:]) and not cw.ready(reply):
+            sys.exit(reply.text)
+        sys.exit(in_docker.run(__file__, sys.argv[1:]))
     if '--stop' in sys.argv[1:]:
         print(f'{stop_left()} games stopped')
         return

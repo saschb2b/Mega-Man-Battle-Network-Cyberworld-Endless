@@ -22,6 +22,17 @@ bool lib_bonus_spinning(void);
  * would stop on), `bonus SLOT` the last a BonusPanel gave since the game
  * began (none: none yet) */
 void lib_bonus_describe(FILE *f);
+/* A BonusPanel freed whose gift is still to come (its flashes, the
+ * roulette, the slot stopped on): its panel at `x`,`y`, which a save keeps
+ * a BonusPanel, as a CONTINUE goes on from MegaMan's move (liberation_save.c) */
+bool lib_bonus_unopened(int *x, int *y);
+/* Major Hit stopped on and its blow not yet struck (MegaMan's line of it,
+ * the camera on its way): the unit it falls on (0 the Darkloid), -1 none;
+ * a save strikes it in what it keeps, as a CONTINUE goes on from MegaMan's
+ * move (liberation_save.c). Its blow on the Darkloid's board HP `hp` of
+ * `max`: a fifth of his max off, never to none (BN5's) */
+int lib_bonus_blow_due(void);
+int lib_bonus_blow_hp(int hp, int max);
 
 /* What its picture shows this frame: a flash's whiteness (16ths, 0 none);
  * the band's rows (0 none); the icon's slot and its x on the picture

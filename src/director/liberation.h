@@ -43,7 +43,9 @@ bool lib_on(void);
 bool lib_route_found(void);
 /* ... its board holds one that has not been found */
 bool lib_route_hidden(void);
-/* The exit stays shut: the Darkloid stands. */
+/* The exit stays shut: the Darkloid stands, or his board's prize is still
+ * to be given (a teammate who deleted him stands where it opens, and
+ * MegaMan's own body comes back first) */
 bool lib_exit_shut(void);
 /* Each frame on the layer's map, and each frame of a battle. */
 void lib_update(void);
@@ -75,6 +77,12 @@ int lib_board_song(int song);
 void lib_song(int bn5_song);
 void lib_sound(int bn5_sound);
 
+/* ... and the board's menus' (the command window, the team's pick) as
+ * BN6's own menus sound, BN5's or not: the cursor moved, a line taken, the
+ * window closed, a line that cannot be taken, the pick made */
+enum { LIB_MENU_CURSOR, LIB_MENU_TAKE, LIB_MENU_BACK, LIB_MENU_NO, LIB_MENU_GO };
+void lib_menu_sound(int what);
+
 /* (liberation_cues.c) BN5's songs at a liberation's moments where BN5 plays
  * them (docs/multirom/music.md), where the board is in
  * BN5's look: the next battle a liberation's whose turns are counted
@@ -98,6 +106,8 @@ bool lib_camera_home(void);
 void lib_camera_nudge(int sx, int sy);
 bool lib_camera_place(int *wx, int *wy);
 void lib_camera_mend(void);
+/* ... and whether the board holds it now (camera.c's guard) */
+bool lib_camera_held(void);
 
 /* (liberation_save.c) The board across a CONTINUE: saved with the run's
  * checkpoint (run.lib), and taken back once its state has loaded on the

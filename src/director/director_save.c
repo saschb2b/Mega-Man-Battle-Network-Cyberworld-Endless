@@ -295,6 +295,8 @@ void checkpoint_update(void) {
 	if (boss_take_checkpoint()) D.checkpoint = D.checkpoint_data = true;
 	if (!D.checkpoint || D.frame < CHECKPOINT_AFTER || !hold_save_ok()) return;
 	D.checkpoint = false;
+	/* (and BN6's camera on MegaMan where no one holds it, issue #1016) */
+	camera_settle();
 	save_checkpoint();
 	/* (said: a playtester who plays in short sessions asked where it is
 	 * safe to stop) */
@@ -431,14 +433,18 @@ bool director_resume(void) {
 		/* (the layer was built before the state held MegaMan's max HP:
 		 * its Recovery Mr.Prog's half patch from it now, session 77) */
 		layer_objs_heal_again(&D.objs);
+		/* the shops' data in RAM is the saved one: this layer's again,
+		 * what was bought before the save still bought (a CONTINUE had
+		 * restocked both shops); another build's layer, afresh. At home
+		 * too, the layer behind the port's: its shops were left as the
+		 * state held them, the ROM copy BN6 checks a list against as the
+		 * layer built again wrote it, and the next act's Net Dealer, the
+		 * port taken with no layer made, opened on no rows (issue #929) */
+		layer_objs_shops(&D.objs, same);
 		if (home) return resume_home();
 		spins_sync();
 		/* (the ScrtData the state holds, as the game counts them) */
 		run.fragments = key_item(SCRIPTS_SECRET_DATA);
-		/* the shops' data in RAM is the saved one: this layer's again,
-		 * what was bought before the save still bought (a CONTINUE had
-		 * restocked both shops); another build's layer, afresh */
-		layer_objs_shops(&D.objs, same);
 		own_folder_chips();   /* (a run saved with the folder's chips unmarked) */
 		own_library_chips();   /* (... and its Library's: the PET drew it broken) */
 		star_folder_pack();

@@ -66,6 +66,9 @@ SDL_Rect look_window(int x, int y, int w, int h, int top, bool bar);
 /* ... a slim one, for a small panel: one pixel of edge, one of band, one
  * sunk (under 16 tall the edge alone), `fill` the field: the field */
 SDL_Rect look_box(int x, int y, int w, int h, SDL_Color fill);
+/* ... the field such a box has, none drawn (its band from LOOK_BOX_BAND tall on) */
+#define LOOK_BOX_BAND 16
+SDL_Rect look_box_field(int x, int y, int w, int h);
 /* The scroll bar's thumb in the track of the window `win` (look_window's
  * with `bar`, `top` as it had): `shown` of `n` lines from `first` */
 void look_scroll(SDL_Rect win, int top, int first, int shown, int n);

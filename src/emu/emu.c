@@ -374,10 +374,12 @@ void emu_before_frame(void (*step)(void)) { before_frame = step; }
  * from a video step (emu_video_before_frame), the core idle then. */
 static void (*video_step)(void);
 void emu_video_before_frame(void (*step)(void)) { video_step = step; }
+static uint8_t layers_off;   /* the video layers emu_video_layer has switched off, bit id */
+bool emu_video_layer_shown(unsigned id) { return id >= 8 || !(layers_off >> id & 1); }
 void emu_video_layer(unsigned id, bool on) {
-	static uint8_t off;
+	uint8_t off = layers_off;
 	if (!core || !core->enableVideoLayer || id >= 8 || !(off >> id & 1) == on) return;
-	off = on ? off & (uint8_t)~(1u << id) : off | (uint8_t)(1u << id);
+	layers_off = on ? off & (uint8_t)~(1u << id) : off | (uint8_t)(1u << id);
 	core->enableVideoLayer(core, id, on);
 	/* (mGBA's renderer draws a line again only where something it draws
 	 * from changed, and the switch is no such thing: a field standing

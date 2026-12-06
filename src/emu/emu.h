@@ -52,6 +52,8 @@ void emu_video_before_frame(void (*step)(void));
  * frame on: a renderer's switch, never the game's state. Only in an
  * emu_video_before_frame step. */
 void emu_video_layer(unsigned id, bool on);
+/* whether video layer `id` is drawn: no emu_video_layer has switched it off */
+bool emu_video_layer_shown(unsigned id);
 /* A step after each frame the core ends, before the next begins (the
  * game's memory as the frame left it, the frame the drawing shows: on a
  * system whose core runs the next frame beside the drawing, the drawing's

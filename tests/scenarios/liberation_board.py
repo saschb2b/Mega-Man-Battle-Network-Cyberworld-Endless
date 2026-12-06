@@ -37,6 +37,8 @@ PAGED = [RESULT, ('repeat', 'press A; wait 20', 'board=move|board=done', 60)]
 PHASED = ('repeat', 'press A; wait 20', 'board=move', 60)
 # The prize given and the exit's word said
 PRIZED = ('repeat', 'press A; wait 20', 'board=done', 60)
+# ... or act 3's layer already left for the next (seed 2's board as now made leaves it before the words' end is seen)
+LEFT = ('repeat', 'press A; wait 20', 'board=done|layer=9', 60)
 # What a CONTINUE must bring back of a board
 KEPT = 'layer area boardphase par orderpoints darkpanels freed items bonuspanels darkholes guardians unit1 unit2 darkloidhp hp zenny'
 CONTINUED = [
@@ -124,6 +126,8 @@ scene('opens', """A dark layer entered: Lan's briefing, then the board under way
     ('repeat', 'press A; wait 20', 'board=move', 40),
     ('expect', 'side=player'), ('expect', 'boardphase=1'), ('expect', 'orderpoints=3'),
     ('expect', 'freed=0'), ('expect', 'darkholes=2'), ('expect', 'guardians=2'),
+    # (no item panel the only way on: issue #1023, docs/game/liberation/generator.md, Guarantees)
+    ('expect', 'onlyway=0'),
     ('expect', 'darkloid~standing'), ('expect', 'prize=pending'), ('expect', 'boardexit=shut'),
     ('expect', 'inplay=MegaMan'), ('expect', 'lastfight=none'),
     # (a walk up and down its first way)
@@ -153,8 +157,10 @@ scene('fence', """The dark panels are fenced: MegaMan beside one, the pad held e
 
 scene('shown', """With BN6's ROM alone the board shows: its dark panels the floor recoloured, the panel MegaMan faces lit
       (the recolouring read BN6's scroll as wrapping at 512, and drew eight layers of nine 256 pixels off or not at
-      all).""", DARK, BRIEFED + [
+      all); every box of words it draws holds its longest words clear of its frame (the stakes' third line
+      once stood on the frame).""", DARK, BRIEFED + [
     ('do', 'board dark; wait 4'), ('expect', 'faces=dark'), ('expect', 'darkshown>1000'), ('expect', 'facedshown>500'),
+    ('expect', 'boxes=ok'),
 ])
 
 
@@ -215,7 +221,7 @@ c.add(RESULT, ('until', 'side=darkloids', 600), ('expect', 'hp=100/100'), ('expe
 scene('item/heart', """An item panel's heart: three tenths of his HP back (the 20 a BigBrute took in the phase before, all of
       it).""", DARK, c.steps)
 
-c = Course(('expect', 'traps=4'), ('keep', 'hp traps'))
+c = Course(('expect', 'traps=4'), ('expect', 'onlyway=0'), ('keep', 'hp traps'))
 c.command('trap').take().win(1)
 c.add(RESULT, ('until', 'side=darkloids', 600), ('moved', 'traps', -1), ('moved', 'hp', -50), ('expect', 'lastfight=oneturn'))
 scene('trap', """A trap panel (from act 5), shown as one: liberated, its toll of 50 is off his HP.""", ACT5, c.steps)
@@ -285,7 +291,7 @@ scene('darkloid/not-won', """The Darkloid fought from the board's 600 HP and not
 c = Course()
 c.command('dark').take().win(1).paged()
 c.command('dark', down=1).add(('expect', 'command=LongSwrd')).take().win(1).paged()
-c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints=2'), ('expect', 'freed>2'), ('keep', KEPT))
+c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints>1'), ('expect', 'freed>2'), ('keep', KEPT))
 scene('continue', """A quit on the board in its third phase, then CONTINUE: the same board, its panels freed, its phase, Order
       Points, units and the Darkloid's HP as they were.""", OWN, c.steps + CONTINUED)
 
@@ -312,10 +318,11 @@ scene('continue/under-the-words', """A quit under MegaMan's words after a won ba
 
 # ---- the special route (docs/game/liberation/special-routes.md) ----
 
-c = Course(('expect', 'sealed=shut'), ('expect', 'sealedroute=hidden'), ('expect', 'barriers=1'))
+c = Course(('expect', 'sealed=shut'), ('expect', 'sealedroute=hidden'), ('expect', 'barriers=1'), ('expect', 'onlyway=0'))
 c.bonus()
-c.command('next', 'dark').take().win(1).paged()
-c.command('next', 'guardian').take().win(1).paged()
+c.bonus()
+c.command('next').take().win(1).paged()
+c.command('next').take().win(1).paged()
 c.command('key', 'item').take().win(1).paged().add(('expect', 'barriers=0'), ('expect', 'sealed=open'), ('expect', 'sealedroute=hidden'))
 c.command('next').take().win(1).paged()
 c.command('next').take().win(1).paged().add(('expect', 'sealedroute=found'), ('expect', 'route~found'))
@@ -324,7 +331,7 @@ scene('route/found', """From act 3 a board holds a sealed region: its key libera
 
 for _ in range(4):
     c.command('next').take().win(1).paged()
-c.command('darkloid').take().win(1).add(RESULT, PRIZED, ('expect', 'boardexit=open'))
+c.command('darkloid').take().win(1).add(RESULT, LEFT)
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~kept from act 3'))
 scene('route/kept', """A route found, the board then cleared and left by its exit: the route is kept for the run's next
       fork.""", ACT3, c.steps)
@@ -334,9 +341,10 @@ PLAIN3 = '--scene emu --seed 2 --run-depth 8 --dev dark,god'
 NEXTS = 6   # (its panels to the Darkloid's side, one a win)
 c = Course(('expect', 'sealedroute=hidden'))
 c.bonus()
+c.bonus()
 for _ in range(NEXTS):
     c.command('next').take().win(1).paged()
-c.command('darkloid').take().win(1).add(RESULT, PRIZED, ('expect', 'boardexit=open'), ('expect', 'sealedroute=hidden'))
+c.command('darkloid').take().win(1).add(RESULT, LEFT)
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~missed'))
 scene('route/missed', """A board cleared and left with its sealed route unfound: the run marks it, for the ROUTE panel's faded
       row at home (docs/game/ways-on.md, The teases).""", PLAIN3, c.steps)

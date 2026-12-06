@@ -199,7 +199,7 @@ static bool send_message(const uint8_t *data, size_t size) {
 #ifdef __EMSCRIPTEN__
 	return online_browser_send(data, size);
 #else
-	return online_socket_send(data, size);
+	return online_socket_send(ONLINE_LINK_SQUARE, data, size);
 #endif
 }
 
@@ -308,8 +308,10 @@ static void hush(OnlineSnapshot *snapshot, uint32_t now, uint32_t last_receive) 
 	publish(snapshot);
 }
 
-/* the session until it ends: the ticks it was last heard from */
-static uint32_t connected_loop(OnlineSnapshot *snapshot) {
+/* the session until it ends: the ticks it was last heard from, and in
+ * `why` what ended it where the network did (the log's line on a drop
+ * names it, issue #925) */
+static uint32_t connected_loop(OnlineSnapshot *snapshot, char *why, size_t n) {
 	uint32_t last_send = 0, last_ping = 0, last_receive = SDL_GetTicks();
 	for (;;) {
 		uint8_t data[ONLINE_MAX_MESSAGE];
@@ -328,20 +330,20 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot) {
 			 * socket goes: a socket closed at once can be reset with the
 			 * goodbye still unread, as Windows' are; half a second at
 			 * most, as the game is leaving) */
-			if (online_socket_send(data, 1))
-				for (uint32_t started = SDL_GetTicks(); online_socket_receive(data, sizeof data) >= 0 &&
+			if (online_socket_send(ONLINE_LINK_SQUARE, data, 1))
+				for (uint32_t started = SDL_GetTicks(); online_socket_receive(ONLINE_LINK_SQUARE, data, sizeof data) >= 0 &&
 				                                        SDL_GetTicks() - started < 500;)
 					SDL_Delay(2);
 			break;
 		}
 		if (SDL_AtomicGet(&transport.stop)) break;
 		/* (a test's dropped link: the socket gone without a word) */
-		if (SDL_AtomicCAS(&transport.cut, 1, 0)) break;
+		if (SDL_AtomicCAS(&transport.cut, 1, 0)) { SDL_strlcpy(why, "cut (a test)", n); break; }
 		/* (every message come in, then the rest: not one a rest, issue #167) */
 		int got;
 		uint32_t now = SDL_GetTicks();
 		bool taken = true;
-		while (taken && (got = online_socket_receive(data, sizeof data)) > 0) {
+		while (taken && (got = online_socket_receive(ONLINE_LINK_SQUARE, data, sizeof data)) > 0) {
 			now = SDL_GetTicks();
 			last_receive = now;
 			taken = take_in(data, (size_t)got, now, snapshot);
@@ -349,22 +351,25 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot) {
 		}
 		if (!taken) break;
 		if (got == -2) SDL_strlcpy(snapshot->error, "The server broke the WebSocket protocol", sizeof snapshot->error);
-		if (got < 0) break;
+		if (got < 0) { SDL_strlcpy(why, "closed, or the read failed", n); break; }
 		hush(snapshot, now, last_receive);
-		if (now - last_receive > (snapshot->connected ? DEAD_MS : DEAD_CALLING_MS)) break;
-		if (snapshot->connected && !send_mail()) break;
+		if (now - last_receive > (snapshot->connected ? DEAD_MS : DEAD_CALLING_MS)) {
+			snprintf(why, n, "silent %u ms%s", (unsigned)(now - last_receive), snapshot->connected ? "" : " before the WELCOME");
+			break;
+		}
+		if (snapshot->connected && !send_mail()) { SDL_strlcpy(why, "a message could not be sent", n); break; }
 		if (snapshot->connected && now - last_send >= send_every(now, last_receive)) {
 			last_send = now;
-			if (!send_position() || !send_queued()) break;
+			if (!send_position() || !send_queued()) { SDL_strlcpy(why, "the position could not be sent", n); break; }
 		}
 		if (snapshot->connected && now - last_ping >= 2000) {
 			last_ping = now;
 			ping(data, now, snapshot->latency_ms);
-			if (!online_socket_send(data, ONLINE_PING_BYTES)) break;
+			if (!online_socket_send(ONLINE_LINK_SQUARE, data, ONLINE_PING_BYTES)) { SDL_strlcpy(why, "a ping could not be sent", n); break; }
 		}
 		/* (until a message comes in or one is put to go out: SDL_Delay(2)
 		 * before issue #167, a key waiting up to 2 ms at each end) */
-		online_socket_wait(REST_MS);
+		online_socket_wait(ONLINE_LINK_SQUARE, REST_MS);
 	}
 	return last_receive;
 }
@@ -494,11 +499,25 @@ static int worker(void *unused) {
 	unsigned tries = 0;
 	for (;;) {
 		why[0] = '\0';
+		/* (each stage of a try said as it starts, so a log cut short by a
+		 * crash ends at the one it died in: issue #925, a Switch that
+		 * closed as its link was tried again) */
+		if (snapshot.reconnecting) fprintf(stderr, "online: try %u: connecting\n", tries);
 		/* (a test's dropped link: no answer until its time is up) */
 		if ((int32_t)(SDL_GetTicks() - (uint32_t)SDL_AtomicGet(&cut_until)) < 0) SDL_strlcpy(why, "the link is cut (a test)", sizeof why);
-		else if (online_socket_open(transport.url, &transport.stop, why, sizeof why) &&
-		    online_socket_send(transport.hello, transport.hello_size)) connected_loop(&snapshot);
-		online_socket_close();
+		else if (!online_socket_open(ONLINE_LINK_SQUARE, transport.url, &transport.stop, why, sizeof why)) {}
+		else if (!online_socket_send(ONLINE_LINK_SQUARE, transport.hello, transport.hello_size)) SDL_strlcpy(why, "HELLO could not be sent", sizeof why);
+		else {
+			if (snapshot.reconnecting) fprintf(stderr, "online: try %u: connected, HELLO sent\n", tries);
+			uint32_t opened = SDL_GetTicks();
+			char ended[64] = "";
+			connected_loop(&snapshot, ended, sizeof ended);
+			if (ended[0]) snprintf(why, sizeof why, "the link %s after %u ms", ended, (unsigned)(SDL_GetTicks() - opened));
+		}
+		bool said = !leaving() && why[0];
+		if (said) fprintf(stderr, "online: %s; closing it\n", why);
+		online_socket_close(ONLINE_LINK_SQUARE);
+		if (said) fprintf(stderr, "online: closed\n");
 		if (!snapshot.reconnecting) tries = 0;
 		if (leaving() || !resumable(&snapshot)) break;
 		uint32_t now = SDL_GetTicks();
@@ -509,8 +528,10 @@ static int worker(void *unused) {
 		SDL_UnlockMutex(transport.mutex);
 		publish(&snapshot);
 		if (now - snapshot.lost_at >= ONLINE_RECONNECT_MS) break;
-		fprintf(stderr, "online: the link dropped%s%s; trying again\n", why[0] ? ": " : "", why);
-		if (!rest(snapshot.lost_at, retry_wait(tries++))) break;
+		uint32_t pause = retry_wait(tries++);
+		fprintf(stderr, "online: the link dropped; trying again in %u ms, %u ms of the %u left\n", (unsigned)pause,
+		        (unsigned)(ONLINE_RECONNECT_MS - (now - snapshot.lost_at)), (unsigned)ONLINE_RECONNECT_MS);
+		if (!rest(snapshot.lost_at, pause)) break;
 		hello_resume(snapshot.channel);
 	}
 	if (!snapshot.error[0]) SDL_strlcpy(snapshot.error, why[0] ? why : "Disconnected from the square", sizeof snapshot.error);
@@ -527,7 +548,7 @@ void online_transport_hurry(void) { SDL_AtomicSet(&transport.hurry_until, (int)(
 void online_transport_cut(uint32_t ms) {
 	SDL_AtomicSet(&cut_until, (int)(SDL_GetTicks() + ms));
 	SDL_AtomicSet(&transport.cut, 1);
-	online_socket_wake();
+	online_socket_wake(ONLINE_LINK_SQUARE);
 	printf("online: the link cut for %u ms (a test)\n", (unsigned)ms);
 }
 
@@ -654,7 +675,7 @@ bool online_transport_send(const uint8_t *data, size_t size) {
 	bool room = transport.snapshot.connected && ring_put(&transport.outbox, data, size);
 	SDL_UnlockMutex(transport.mutex);
 	/* (sent now, not at the worker's next look) */
-	if (room) online_socket_wake();
+	if (room) online_socket_wake(ONLINE_LINK_SQUARE);
 	return room;
 #endif
 }
@@ -691,12 +712,12 @@ void online_transport_end(void) {
 #else
 	if (transport.thread) {
 		SDL_AtomicSet(&transport.bye, 1);
-		online_socket_wake();
+		online_socket_wake(ONLINE_LINK_SQUARE);
 		uint32_t started = SDL_GetTicks();
 		while (!SDL_AtomicGet(&transport.done) && linked() && SDL_GetTicks() - started < 1000) SDL_Delay(1);
 	}
 	SDL_AtomicSet(&transport.stop, 1);
-	if (transport.thread) online_socket_wake();
+	if (transport.thread) online_socket_wake(ONLINE_LINK_SQUARE);
 	if (transport.thread) SDL_WaitThread(transport.thread, NULL);
 	if (transport.mutex) SDL_DestroyMutex(transport.mutex);
 #endif

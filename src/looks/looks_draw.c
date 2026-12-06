@@ -166,7 +166,10 @@ static void palette(int x, int y, const LooksView *v) {
 	bool owned = looks_owned(v->page);
 	look_window(x + PAL_X, y + TOP, PAL_W, MID_H, WIN_TOP, false);
 	const char *name = looks_band_name(v->page);
-	look_caps(x + PAL_X + (PAL_W - look_caps_width(name)) / 2, y + TOP + 4, name, LOOK_PAGE, LOOK_EDGE_LO);
+	/* (a palette new since the last visit: its name in E-Mail's NEW colours, the screen's band saying NEW) */
+	int nx = x + PAL_X + (PAL_W - look_caps_width(name)) / 2;
+	if (v->fresh >> v->page & 1) look_new(nx, y + TOP + 4, name);
+	else look_caps(nx, y + TOP + 4, name, LOOK_PAGE, LOOK_EDGE_LO);
 	SDL_Rect l = looks_page_rect(false), r = looks_page_rect(true);
 	look_arrow(x + l.x + 1, y + l.y + 1, false);
 	look_arrow(x + r.x + 1, y + r.y + 1, true);
@@ -229,7 +232,9 @@ static void info(int x, int y, const LooksView *v) {
 
 void looks_draw_view(int x, int y, const LooksView *v) {
 	look_screen(x, y, W, H, looks_word(LW_TITLE));
-	look_band_hint(x, y, W, looks_word(LW_KEYS), looks_word(LW_PAGES));
+	SDL_Rect hint = look_band_hint(x, y, W, looks_word(LW_KEYS), looks_word(LW_PAGES));
+	/* (NEW before L/R:PALETTE while a palette new since the last visit is marked: paging finds it) */
+	if (v->fresh) look_new(hint.x - 4 - look_caps_width(looks_word(LW_NEW)), y + 12, looks_word(LW_NEW));
 	slot(x, y, v);
 	list(x, y, v);
 	palette(x, y, v);
