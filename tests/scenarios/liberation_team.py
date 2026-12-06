@@ -39,10 +39,12 @@ def in_play(name):
 # ---- BN5's board, the team's turns ----
 
 scene('look', """BN5's own board: its map, panels and pieces (none of ours recoloured over them), its Darkloid at the far end,
-      MegaMan alone where the run holds no Soul.""", board(), BRIEFED + [
+      MegaMan alone where the run holds no Soul; its boxes of words hold their longest words clear of their
+      frames.""", board(), BRIEFED + [
     ('expect', 'boardlook=bn5'), ('expect', 'area=Oran Area'), ('expect', 'darkloid=ShadeMan standing'),
     ('expect', 'inplay=MegaMan'), ('expect', 'mate0=MegaMan 100/100 inplay'), ('expect', 'boardphase=1'), ('expect', 'boardexit=shut'),
     ('do', 'board dark; wait 4'), ('expect', 'faces=dark'), ('expect', 'darkshown=0'),
+    ('expect', 'boxes=ok'),
 ])
 
 c = Course(('expect', 'mate1=Colonel 200/200 ready'), ('expect', 'inplay=MegaMan'))

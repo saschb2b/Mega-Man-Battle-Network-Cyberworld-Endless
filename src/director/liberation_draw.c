@@ -25,6 +25,7 @@
 #include "gfx.h"
 #include "guardians.h"
 #include "liberation_battle.h"
+#include "liberation_boxes.h"
 #include "liberation_pick.h"
 #include "liberation_pieces.h"
 #include "liberation_roulette.h"
@@ -50,8 +51,6 @@
 #define CAM_X  120        /* where MegaMan's place shows, the scroll's own (calibrated on a capture) */
 #define CAM_Y  80
 #define OUTLINE_DOWN 6    /* the outline's origin below the panel's centre: on its look's diamond (8 down, the OBJs' 2 above it) */
-#define STAKES_X 4         /* the stakes' box with BN5's window: under BN5's HP box (16 high), at the left */
-#define STAKES_Y 19
 #define POP_DOWN 6        /* an item's icon's origin below its panel's centre, its shadow on the look's diamond */
 
 static struct {
@@ -78,7 +77,10 @@ static struct {
  * faced panel's; the drawing's own count, nothing of the game's) */
 static int shown_dark, shown_faced;
 
-void lib_draw_describe(FILE *f) { fprintf(f, "darkshown %d\nfacedshown %d\n", shown_dark, shown_faced); }
+void lib_draw_describe(FILE *f) {
+	fprintf(f, "darkshown %d\nfacedshown %d\n", shown_dark, shown_faced);
+	lib_boxes_describe(f);
+}
 
 /* (x mod 256, near `near`) */
 static int unwrap(int v, int near) {
@@ -242,17 +244,21 @@ void director_tint_board(uint32_t *px) {
 		}
 }
 
-/* The corner: the phase against the par, and the Order Points as pips */
-static void draw_corner(int x, int y) {
-	char s[24];
-	SDL_Rect f = look_box(x, y, 104, 25, LOOK_NAVY);
-	snprintf(s, sizeof s, "%s %d", lib_label_phase, LB.phase);
-	look_caps(f.x + 3, f.y + 3, s, LB.phase > LB.b.par ? LOOK_ORANGE : LOOK_TEXT, LOOK_SHADE);
-	snprintf(s, sizeof s, "%s %d", lib_label_par, LB.b.par);
-	look_caps(f.x + f.w - 3 - look_caps_width(s), f.y + 3, s, LOOK_GOLD, LOOK_SHADE);
-	look_caps(f.x + 3, f.y + 12, lib_label_op, LOOK_TEXT, LOOK_SHADE);
+/* The corner: the phase against the par, and the Order Points as pips,
+ * its box as wide as its words (liberation_boxes.c) */
+static void draw_corner(void) {
+	char phase[24], par[24];
+	snprintf(phase, sizeof phase, "%s %d", lib_label_phase, LB.phase);
+	snprintf(par, sizeof par, "%s %d", lib_label_par, LB.b.par);
+	LibBox o;
+	lib_corner_box(phase, par, lib_label_op, LIB_OP_MAX, EMU_W - 4, 4, &o);
+	look_box(P.core_x + o.box.x, P.core_y + o.box.y, o.box.w, o.box.h, LOOK_NAVY);
+	int x = P.core_x, y = P.core_y;
+	look_caps(x + o.words[0].x, y + o.words[0].y, phase, LB.phase > LB.b.par ? LOOK_ORANGE : LOOK_TEXT, LOOK_SHADE);
+	look_caps(x + o.words[1].x, y + o.words[1].y, par, LOOK_GOLD, LOOK_SHADE);
+	look_caps(x + o.words[2].x, y + o.words[2].y, lib_label_op, LOOK_TEXT, LOOK_SHADE);
 	for (int i = 0; i < LIB_OP_MAX; ++i)
-		fill_rect(f.x + 32 + i * 6, f.y + 12, 4, 5, i < LB.op ? LOOK_GOLD : LOOK_NAVY_LO);
+		fill_rect(x + o.words[3].x + i * LIB_PIP_STEP, y + o.words[3].y, LIB_PIP_STEP - 2, LOOK_CAPS_H, i < LB.op ? LOOK_GOLD : LOOK_NAVY_LO);
 }
 
 static void draw_banner(void) {
@@ -261,7 +267,7 @@ static void draw_banner(void) {
 	look_band(x - slide, y, w, LB.enemy_banner ? lib_label_enemy_phase : lib_label_player_phase);
 	char s[32];
 	snprintf(s, sizeof s, "%s %d   %s %d", lib_label_phase, LB.phase, lib_label_par, LB.b.par);
-	SDL_Rect f = look_box(x + 20 + slide, y + LOOK_BAND_H + 2, w - 40, 11, LOOK_NAVY);
+	SDL_Rect f = look_box(x + 16 + slide, y + LOOK_BAND_H + 2, w - 32, 11, LOOK_NAVY);
 	look_caps(f.x + (f.w - look_caps_width(s)) / 2, f.y + 2, s, LOOK_TEXT, LOOK_SHADE);
 }
 
@@ -278,20 +284,24 @@ static void faced_label(char *s, size_t n) {
 
 static int menu_lines(const char **lines, bool *can, int *cursor);
 
-static void draw_menu(void) {
-	int w = 96, h = 18 + LIB_CMDS * LOOK_LINE, x = P.core_x + EMU_W - w - 6, y = P.core_y + 34;
-	look_band(x, y, w, lib_label_menu);
-	SDL_Rect f = look_window(x, y + LOOK_BAND_H, w, h, 0, false);
+/* The PET look's command menu, as wide and tall as its words
+ * (liberation_boxes.c): its band, the label of what MegaMan faces, the
+ * commands; the box under it (o) */
+static void draw_menu(LibBox *o) {
 	char s[40];
 	faced_label(s, sizeof s);
-	look_caps(f.x + 3, f.y + 2, s, LOOK_GOLD, LOOK_SHADE);
 	const char *lines[LIB_CMDS];
 	bool can[LIB_CMDS];
 	int cursor = 0, n = menu_lines(lines, can, &cursor);
+	lib_menu_box(s, lines, n, EMU_W - LIB_MENU_RIGHT, LIB_MENU_Y, o);
+	int x = P.core_x + o->box.x, y = P.core_y + o->box.y;
+	look_band(x, y, o->box.w, lib_label_menu);
+	look_window(x, y + LOOK_BAND_H, o->box.w, o->box.h - LOOK_BAND_H, 0, false);
+	look_caps(P.core_x + o->words[0].x, P.core_y + o->words[0].y, s, LOOK_GOLD, LOOK_SHADE);
 	for (int c = 0; c < n; ++c) {
-		int ly = f.y + 10 + c * LOOK_LINE;
-		look_text(f.x + LOOK_CURSOR_W + 4, ly, lines[c], can[c] ? LOOK_TEXT : LOOK_DIM, LOOK_SHADE, TEXT_LEFT);
-		if (c == cursor) look_cursor(f.x + 1, ly + 1);
+		const SDL_Rect *at = &o->words[1 + c];
+		look_text(P.core_x + at->x, P.core_y + at->y, lines[c], can[c] ? LOOK_TEXT : LOOK_DIM, LOOK_SHADE, TEXT_LEFT);
+		if (c == cursor) look_cursor(P.core_x + o->field.x + LIB_MENU_CURSOR_X, P.core_y + at->y + 1);
 	}
 }
 
@@ -402,7 +412,7 @@ void director_draw_board(void) {
 	draw_harm();
 	gfx_clip(NULL);
 	if (bn5) lib_piece_gauge(LB.op);
-	else draw_corner(P.core_x + EMU_W - 108, P.core_y + 4);
+	else draw_corner();
 	/* (L held, as BN5's map view: the phase and its target, its keys) */
 	if (bn5 && D.l_held && LB.step == LIB_STEP_MOVE) lib_piece_phases(LB.phase, LB.b.par, S.blink);
 	if (LB.step == LIB_STEP_BANNER) {
@@ -413,14 +423,18 @@ void director_draw_board(void) {
 	if (bn5 && LB.step == LIB_STEP_CLEAR) lib_piece_clear_banner(LB.banner_t - BN5_LIB_CLEAR_BAND);
 	if (bn5 && LB.cheer && LB.cheer_t >= LIB_CHEER_WAIT) lib_piece_cheer(LB.cheer, LB.cheer_t - LIB_CHEER_WAIT);
 	if (LB.step == LIB_STEP_MENU) {
-		if (bn5) draw_window();
-		else draw_menu();
 		/* (what the battle stakes: under the menu, or with BN5's window at
 		 * the top left under the HP box, clear of the Navi in play, whom
 		 * BN6's camera holds at the picture's middle: above BN5's window it
 		 * stood over him) */
-		if (bn5) lib_battle_draw_stakes(STAKES_X, STAKES_Y, true);
-		else lib_battle_draw_stakes(EMU_W - 6, 34 + LOOK_BAND_H + 18 + LIB_CMDS * LOOK_LINE + 2 * LOOK_FRAME + 2, false);
+		if (bn5) {
+			draw_window();
+			lib_stakes_draw(true, LIB_STAKES_X, LIB_STAKES_Y, true);
+		} else {
+			LibBox menu;
+			draw_menu(&menu);
+			lib_stakes_draw(false, menu.box.x + menu.box.w, menu.box.y + menu.box.h + LIB_MENU_GAP, false);
+		}
 	}
 	/* (a BonusPanel's flashes and roulette, over everything as BN5's) */
 	if (bn5) lib_roulette_draw();

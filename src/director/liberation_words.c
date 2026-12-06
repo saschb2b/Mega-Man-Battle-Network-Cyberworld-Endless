@@ -207,7 +207,7 @@ const char *lib_faced_label(int kind) {
 	switch (kind) {
 	case LIB_DARK: case LIB_ITEM: return "Dark panel";
 	case LIB_HOLE: return "DarkHole";
-	case LIB_RING: return "The Darkloid's ring";
+	case LIB_RING: return "Darkloid ring";
 	case LIB_BONUS: return "BonusPanel";
 	case LIB_TRAP: return "Trapped panel";
 	case LIB_BAR: return "BarrierPanel";

@@ -10,6 +10,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "liberation_boxes.h"
+
 /* Whether BN5's pieces can be drawn */
 bool lib_pieces_on(void);
 /* The Order Points gauge, at the picture's top right */
@@ -27,6 +29,13 @@ void lib_piece_hp_box(int hp);
 void lib_piece_phases(int phase, int par, int t);
 /* The command window: its `n` lines (dim where `can` is false), the cursor on `cursor` */
 void lib_piece_window(const char *const *lines, const bool *can, int n, int cursor);
+/* ... where its `n` lines stand in it */
+void lib_piece_window_box(const char *const *lines, int n, LibBox *o);
+/* Its frame at any size, w x h from (x, y), BN5's nine tiles: the corners
+ * whole, the edges and the body repeated and cut to the size */
+void lib_piece_frame(int x, int y, int w, int h);
+/* ... the field inside such a frame, none drawn */
+SDL_Rect lib_piece_frame_field(int x, int y, int w, int h);
 /* A banner (liberation_state.h's LIB_CHEER_*), `t` frames since it began */
 void lib_piece_cheer(int cheer, int t);
 
