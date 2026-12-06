@@ -26,9 +26,10 @@ its course, a tuple each:
   ('do', COMMANDS)                tools/play.py's commands
   ('until', COND[, FRAMES])       the game runs on until the state says so
                                   (tools/cw.py's until; 6000 frames at most)
-  ('repeat', COMMANDS, COND[, TIMES])   COMMANDS again and again until COND
-                                  (12 times at most): a button pressed
-                                  through screens whose timing is theirs
+  ('repeat', COMMANDS, COND[, TIMES[, SECONDS]])   COMMANDS again and again
+                                  until COND (12 times at most): a button
+                                  pressed through screens whose timing is
+                                  theirs; SECONDS of the clock a try at least
   ('expect', COND)                the state says so now
   ('keep', WORDS)                 the state's lines of those first words kept
                                   (a do step's `shot`: kept at 2x in the folder
@@ -36,8 +37,9 @@ its course, a tuple each:
   ('same', WORDS)                 ... and the same now as when kept
   ('moved', WORD, BY)             ... or line WORD's number moved by BY since:
                                   a number (1, -1), or a kept word with a
-                                  sign ('-price': down by the price kept)
-  ('restart', START)              the game quit as a player quits it
+                                  sign ('-price': down by the price kept),
+                                  or '>=N': by N or more
+  ('restart', START)             the game quit as a player quits it
                                   (SIGTERM: the port's close), then started
                                   again on the same saves
   ('server', 'stop')              the scenario's server gone at once
@@ -98,7 +100,7 @@ DIR = os.path.join(ROOT, 'tests', 'scenarios')
 WORK = os.path.join(ROOT, '.build', 'scenarios')
 UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
-KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 3), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
+KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
          'restart': (1, 1), 'server': (1, 1), 'sleep': (1, 1),
          'damage': (1, 1), 'untouched': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
@@ -173,8 +175,10 @@ def problems(name, s):
                 cw.condition(step[2])
         except SystemExit as e:
             out.append(f'{name}: step {i} {step!r}: {e.code}')
-        if kind in ('until', 'repeat') and len(step) - 1 == KINDS[kind][1] and not isinstance(step[-1], int):
+        if kind == 'until' and len(step) == 3 and not isinstance(step[2], int):
             out.append(f'{name}: step {i} {step!r}: its last is a number')
+        if kind == 'repeat' and (len(step) > 3 and not isinstance(step[3], int) or len(step) > 4 and not isinstance(step[4], (int, float))):
+            out.append(f'{name}: step {i} {step!r}: its times a number, and its seconds a try')
     kept = {}
     for i, raw in enumerate(s['steps'], 1):
         game, step = online.split(raw)
@@ -184,7 +188,7 @@ def problems(name, s):
         if step and step[0] == 'same' and set(step[1].split()) - mine:
             out.append(f'{name}: step {i}: same {" ".join(sorted(set(step[1].split()) - mine))} never kept')
         if step and step[0] == 'moved' and len(step) == 3:
-            by = str(step[2]).lstrip('+-')
+            by = str(step[2]).lstrip('+->=')
             if ({step[1]} | ({by} if not by.isdigit() else set())) - mine:
                 out.append(f'{name}: step {i}: moved {step[1]} by {step[2]}: a word never kept')
     return out
@@ -317,6 +321,12 @@ def moved(step, state, kept):
     now = words(state, [word])
     if word not in now:
         raise Failed(f'the state has no line {word}', state)
+    if by.startswith('>='):
+        # (moved by at least N: what goes on whatever the machine's pace, a battle's frames through a drop)
+        was, have = number(kept[word]), number(now[word])
+        if have - was < int(by[2:]):
+            raise Failed(f'{word} was {was} and is {have}: not moved by {by[2:]} or more', state)
+        return
     sign, name = (-1 if by.startswith('-') else 1), by.lstrip('+-')
     amount = sign * (int(name) if name.isdigit() else number(kept[name]))
     was, have = number(kept[word]), number(now[word])
@@ -432,14 +442,19 @@ def step_run(h, step, state, kept, roms=None):
             raise Failed(f'not reached in {limit} frames', state)
         return state, ran
     if kind == 'repeat':
+        # (a fifth item: the least seconds of the clock a try takes, so that a dive's layer, which runs its frames faster
+        # than the clock when stepped, is looked at over the clock's seconds as a visit is: scenarios_online.paced)
         test, most, ran = cw.condition(step[2]), step[3] if len(step) > 3 else REPEAT, 0
+        pace = float(step[4]) if len(step) > 4 else 0.0
         for _ in range(most):
             if test(state):
                 return state, ran
+            began = time.time()
             _, n, shots, _, state = cw.batch(h, step[1])
             ran += n
             for _, p in shots:
                 os.remove(p)
+            time.sleep(max(0.0, pace - (time.time() - began)))
         if not test(state):
             raise Failed(f'not reached in {most} times', state)
         return state, ran

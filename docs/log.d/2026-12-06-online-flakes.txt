@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T19:30:00Z
+* **Update**: online/arena/dropped-link.md (the hashes said again: a seat's ask for keys after a drop has the kept hashes sent with them, kept once each in frame order; issue #1033), online/shared-dive.md (the field's record of marks and plates as drawn, `marksdrawn` and `platesdrawn`), devtools/scenarios.md (what the clock times read before another game is stepped, the paced poll `paced` and `repeat`'s seconds, the state's `arenaask`; issues #1033, #1034).

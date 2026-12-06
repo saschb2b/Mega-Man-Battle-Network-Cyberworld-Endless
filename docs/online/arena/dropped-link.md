@@ -77,6 +77,23 @@ this, a party seat whose own link dropped kept its field waiting with no
 end once the server had let its seat go (#722 had made its link keep
 keys rather than break at once).
 
+**The hashes said again** (6 December 2026, issue #1033). What the
+server writes to a socket after its link is lost and before it knows is
+lost with it: the server says again only what came after the seat's
+hold began. A game's keys are asked for on its resume, but nobody asked
+for the others' hashes, and a party's field compares them in order
+(`party_play.c`'s `hash_out`, the next 60th frame's): Beta's link cut
+for three seconds while his keys still reached Alpha by datagram (v32),
+Alpha hashed frames 180 to 300 in that gap, they never came, and Beta's
+field compared no hash again for the rest of the fight (`partyagreed 2`,
+`crew-battle-through-a-drop` under load). Now a seat's ask for my keys
+again has my kept hashes (the last 16) said again with them
+(`arena_link_net.c`'s `my_hashes_again`), and each game keeps a seat's
+hashes once each in their frame's order, the newest last, however they
+come (`keep`), as `surely_had` reads the newest. A NetBattle of two
+gives a hash up where none comes (`arena.c`'s pending list) and was not
+stuck; it gets them again all the same.
+
 **The diver's room after the link is back.** A dropped diver's place is
 held in no room: the server takes him out of his layer's room and his
 crew at the drop (`dive.py`'s `dropped`). His game now enters the room

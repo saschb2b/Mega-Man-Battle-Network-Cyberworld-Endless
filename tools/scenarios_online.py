@@ -402,6 +402,14 @@ def soon(cond, game='', frames=300):
     return at(game, ('repeat', 'wait 10', cond, max(1, frames // 10)))
 
 
+def paced(cond, game='', seconds=10.0):
+    """Until COND, looked at every ten frames and a sixth of a second of the
+    clock at least, for `seconds` of it: what the server holds for a time
+    (a crewmate away, crew_away_ms) seen from a dive's layer, whose frames
+    run faster than the clock when stepped (issue #1033)."""
+    return at(game, ('repeat', 'wait 10', cond, max(1, int(seconds * 6)), 1 / 6))
+
+
 def into_square(game=''):
     """From HOME into the Square: the arrival paged, onto the gate, there
     and free (the log-in beam over, no greeter's word)."""

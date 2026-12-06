@@ -1,9 +1,0 @@
-{
-  "branch": "fix-1033-1034-online-flakes",
-  "what": "The online scenarios that flake: the pull-back band, the Arena's timing (issues 1033, 1034)",
-  "takes": {},
-  "units": [
-    "Online scenario flakes"
-  ],
-  "run": false
-}
