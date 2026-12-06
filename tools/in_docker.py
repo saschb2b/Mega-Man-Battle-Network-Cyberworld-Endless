@@ -111,11 +111,17 @@ def ensure_image(cmd, bp):
 def _relay(stream, out):
     """A stream's lines with the container's /src/ as the worktree's path."""
     host = ROOT.replace(os.sep, '/') + '/'
+    reader = out
     for line in iter(stream.readline, b''):
+        if reader is None:
+            continue   # (no one reads on, `| head`: drained, or the container blocks on a full pipe for good)
         text = line.decode('utf-8', 'replace')
         text = re.sub(r'(?<![\w./])/src/', lambda _: host, text)
-        out.write(text.encode('utf-8'))   # (bytes: Windows' console code page would mangle the game's words)
-        out.flush()
+        try:
+            reader.write(text.encode('utf-8'))   # (bytes: Windows' console code page would mangle the game's words)
+            reader.flush()
+        except OSError:
+            reader = None
     stream.close()
 
 
