@@ -3,7 +3,7 @@ type: Feature
 title: "6. The home shop"
 description: "The home shop: AsterLand's clerk opens BN6's Order Service, one order a visit at twice a Net Dealer's price, sorted on START by BN6's seven keys (`order_sort.c`), beside the SubChip seller."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:15:00Z }
 ---
 
 # 6. The home shop

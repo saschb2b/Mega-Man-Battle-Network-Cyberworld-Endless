@@ -3,7 +3,7 @@ type: Feature
 title: "Polished by play"
 description: "The Liberation Missions played whole from the fork to the prize in December 2026 (acts 2 to 6, BN6's and BN5's areas, MegaMan alone, a Soul's Navi, a Cross, ProtoMan): the faults a player meets, what was fixed and what was left, and why."
 tags: [game, liberation, bn5, playtest]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T16:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:15:00Z }
 sources:
   - id: played
     resource: "The missions played headless through tools/play.py and tools/cw.py, 6 December 2026: the seeds and setups in Played below, BN6's ROM alone and with BN5's beside it"
