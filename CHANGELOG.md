@@ -5,6 +5,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **A Switch that closes in the Net Square leaves its reason in
+  `log.txt`.** The Switch could close while the Square reconnected,
+  and its log said nothing of where. Now every try at the link writes
+  each step it reaches, and a crash on the Switch writes where it
+  happened before the system's box. On every console the log's lines
+  also stay in the order they happened (issue #925). Thanks to
+  AlicafeZ for the report.
 - **A chat box stays on screen while you hold START.** Held through a
   talk, START took BN6's box away and left the speaker's face and words
   standing on the floor; now the box stays (issue #1017). Thanks to
