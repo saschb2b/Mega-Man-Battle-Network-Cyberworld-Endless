@@ -146,10 +146,16 @@ static bool text_step(const char *tok, InputStep *s) {
 	return true;
 }
 
+/* (... its steps that name something: a dev step's words) */
+static bool named_step(const InputStep *s) {
+	return s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->trade[0] || s->reconnect[0] ||
+		s->dump[0] || s->by[0] || s->board[0] || s->camera[0] || s->drop[0] || s->look[0];
+}
+
 /* whether a step is one of the dev steps (no buttons, no frames of its own) */
 static bool dev_step(const InputStep *s) {
-	return s->placed || s->flagged || s->battle || s->home || s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->cross || s->folder || s->sig || s->held ||
-		s->onehit || s->netpass || s->trade[0] || s->reconnect[0] || s->emote || s->stap[2] || s->dump[0] || s->by[0] || s->board[0] || s->camera[0] || s->drop[0] || s->look[0];
+	return s->placed || s->flagged || s->battle || s->home || s->cross || s->folder || s->sig || s->held ||
+		s->onehit || s->netpass || s->emote || s->stap[2] || named_step(s);
 }
 
 /* "30:,2:A,10:,2:RIGHT" -> steps of (frames, buttons). */
