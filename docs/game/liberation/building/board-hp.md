@@ -93,7 +93,7 @@ round him gave it back each phase and he was never deleted; at act 3,
 autopilot plays a weaker hand than a player and fights him with his ring
 dark), but it is the report's slog.
 
-**Ours now** (`liberation_darkloid.c`, `lib_darkloid_board_hp`): his
+**Ours now** (`liberation_darkloid.c`, `board_hp`): his
 battle keeps the act's version (his attacks), and his HP on the board is
 his own held under BN5's at the act's missions: 500 at act 2, 700 at 3,
 1000 at 4, 1200 at 5, 1500 at 6, his own where it is less, later cycles'

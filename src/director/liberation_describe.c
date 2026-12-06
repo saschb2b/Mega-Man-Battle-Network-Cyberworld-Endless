@@ -192,6 +192,8 @@ static bool wanted_from(const char *what, int x, int y, int d) {
 	return wanted("dark", x, y) && behind && wanted("dark", bx, by);
 }
 
+bool director_dev_lib_fight_other(void) { return lib_on() && LB.step == LIB_STEP_BATTLE && LB.fight != LIB_FIGHT_DARKLOID; }
+
 bool director_dev_board(const char *what) {
 	static int16_t walk[MAP_H][MAP_W];
 	static uint16_t q[MAP_W * MAP_H];

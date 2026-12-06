@@ -243,6 +243,9 @@ int director_dev_facing(void);
  * stand him, liberation_auto.c; over: BombLiberation's flier over the
  * nearest plain dark panel); false where the walk reaches none */
 bool director_dev_board(const char *what);
+/* A battle of a dark layer's board under way that is not the Darkloid's
+ * (--dev libwipe wins it at once: liberation.c) */
+bool director_dev_lib_fight_other(void);
 /* A test's start at home (--scene home, docs/world/home/): the next act's
  * layer built behind Lan's HP's portals, MegaMan on its blue pad, as an
  * act's exit takes him. */

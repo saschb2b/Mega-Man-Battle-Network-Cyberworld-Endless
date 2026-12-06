@@ -36,12 +36,6 @@ bool lib_plan_lax;
 #define ROUTE_PLAYS  4       /* ... by a player going for the sealed region's route */
 #define ROUTE_LEAST  2       /* the route's cost in phases over the par: at least (a choice, not a gift) */
 #define ROUTE_MOST   10      /* ... and at most (a choice, not a wall) */
-
-/* MegaMan's HP on the board by act (a run's: about a hundred more an act,
- * its HPMemory, docs/game/economy/) and a virus battle's harm (BN5's numbers
- * for its missions, tools/liberation.py's ACTS) */
-static const int mm_hp[6] = { 300, 300, 400, 500, 600, 700 };
-static const int virus[6] = { 14, 14, 20, 28, 34, 40 };
 /* A three-turn battle with the Darkloid: what a well-built run takes off
  * him, per thousand of his board's HP (liberation_darkloid.c holds that HP
  * to about two and a half of these: docs/game/liberation/building/board-hp.md,
@@ -49,6 +43,12 @@ static const int virus[6] = { 14, 14, 20, 28, 34, 40 };
  * (the battle's field, by its level) */
 #define DARKLOID_BITE 400
 #define DARKLOID_FULL 1000
+
+/* MegaMan's HP on the board by act (a run's: about a hundred more an act,
+ * its HPMemory, docs/game/economy/) and a virus battle's harm (BN5's numbers
+ * for its missions, tools/liberation.py's ACTS) */
+static const int mm_hp[6] = { 300, 300, 400, 500, 600, 700 };
+static const int virus[6] = { 14, 14, 20, 28, 34, 40 };
 static const int dir4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
 static const int dir8[8][2] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
 

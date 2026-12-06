@@ -15,7 +15,6 @@
 #include "bn6.h"
 #include "darkchips.h"
 #include "director.h"
-#include "liberation.h"
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
@@ -366,7 +365,7 @@ void devtools_update(void) {
 	}
 	hold_max_hp();
 	if (dev.onehit) battle_hp(1, 1, false);
-	if (dev.wipe || (dev.lib_wipe && lib_fight_other())) battle_hp(1, 0, false);
+	if (dev.wipe || (dev.lib_wipe && director_dev_lib_fight_other())) battle_hp(1, 0, false);
 	if (dev.powers) {
 		flag_set(BN6_FLAG_BEAST_OUT);
 		for (int f = BN6_FLAG_HEAT_CROSS; f <= BN6_FLAG_CHARGE_CROSS; ++f) flag_set(f);

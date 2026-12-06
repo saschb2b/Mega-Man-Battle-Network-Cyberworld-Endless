@@ -55,7 +55,7 @@ void lib_darkloid_beaten(void) {
  * Darkloid's HP by act) */
 static const int16_t board_top[6] = { 500, 500, 700, 1000, 1200, 1500 };
 
-int lib_darkloid_board_hp(int own, int depth) {
+static int board_hp(int own, int depth) {
 	int act = pacing_act(depth);
 	if (pacing_loop(depth) > 0 || act >= 6) return own;
 	int top = board_top[act < 0 ? 0 : act];
@@ -71,7 +71,7 @@ void lib_darkloid_hp(int *hp, int *max) {
 		Encounter e = make_boss(run.depth, run.biome, LB.darkloid);
 		own = navi_hp(e.foes[0].family, e.foes[0].version);
 	}
-	*max = lib_darkloid_board_hp(own, run.depth);
+	*max = board_hp(own, run.depth);
 	/* (--dev libhp=N: he begins at N, his heal and his battle from the
 	 * board's HP seen) */
 	*hp = dev.lib_hp > 0 && dev.lib_hp < *max ? dev.lib_hp : *max;

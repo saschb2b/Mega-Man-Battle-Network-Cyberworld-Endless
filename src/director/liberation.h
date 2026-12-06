@@ -43,8 +43,6 @@ bool lib_on(void);
 bool lib_route_found(void);
 /* ... its board holds one that has not been found */
 bool lib_route_hidden(void);
-/* A battle of the board's under way that is not the Darkloid's (--dev libwipe wins it at once) */
-bool lib_fight_other(void);
 /* The exit stays shut: the Darkloid stands, or his board's prize is still
  * to be given (a teammate who deleted him stands where it opens, and
  * MegaMan's own body comes back first) */
