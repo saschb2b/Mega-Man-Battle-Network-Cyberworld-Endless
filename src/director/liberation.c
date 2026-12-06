@@ -196,6 +196,9 @@ void lib_begin(void) {
 	 * every run, layer, home and CONTINUE begins here, its map loading
 	 * next) */
 	lib_battle_disarm();
+	/* (nor a hold of BN6's camera left behind: a board's hold never let
+	 * go is no next board's, issue #1016) */
+	lib_camera_mend();
 	if (!layer.dark) { LB.on = false; lib_team_off(); return; }
 	LB.step = LIB_STEP_WAIT;
 	LB.phase = 1;
@@ -748,8 +751,10 @@ static void talk_update_lib(void) {
 
 static void prize_update(void) {
 	if (!quiet()) return;
-	/* (MegaMan's own body back to take the exit) */
-	if (LB.in_play && !lib_team_switch_frame(0)) return;
+	/* (MegaMan's own body back to take the exit, the camera back on him:
+	 * the switch puts him in play halfway, its pan home after, issue
+	 * #1016) */
+	if ((LB.in_play || LB.switch_t) && !lib_team_switch_frame(0)) return;
 	if (!LB.prize_given && D.objs.lib_prize[LB.prize] >= 0 && !talk_script(D.objs.archive, D.objs.lib_prize[LB.prize])) return;
 	LB.prize_given = true;
 	say(lib_exit_words(), LIB_STEP_DONE);

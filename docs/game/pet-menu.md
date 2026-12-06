@@ -3,7 +3,7 @@ type: Design
 title: "The PET's start menu"
 description: "The PET's start menu of ours (issue #793): BN6's own menu laid out again as one grid of two columns from BN6's own pieces (its buttons, labels, icons, panel, PLACE and EXIT), EXIT its last place, over the field darkened as BN6 darkens it, its list folded so BN6's press counts hold, BN6's menu run underneath to open each entry as BN6 opens it; the owner's calls and four rounds of reviews."
 tags: [game, pet, ui]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T03:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T22:50:00Z }
 sources:
   - id: issue-793
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/793"
@@ -123,7 +123,9 @@ The picture is BN6's own frame of its menu laid out again
 (`pet_menu_frame.c`), the way the run already recolours the core's picture
 for a liberation's board: the buttons drawn from BN6's label tiles and
 palette 15 in VRAM, the icons from their OBJ tiles at the height BN6 gives
-each (its bob kept), the strip, PLACE's name and EXIT copied from BN6's
+each (its bob kept), the strip, PLACE's name (its twelve 8-pixel cells
+from x 128 whole: from x 142 a name of eleven letters lost its first's left
+edge, "Oran Area 5" read "Iran Area 5") and EXIT copied from BN6's
 frame of its panel. The field behind is the core's picture kept on the map
 while START is down there (in the player's hand or among the keys the game
 was given), the last of them the one BN6's PET opens over, darkened by

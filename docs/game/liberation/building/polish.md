@@ -3,7 +3,7 @@ type: Feature
 title: "Polished by play"
 description: "The Liberation Missions played whole from the fork to the prize in December 2026 (acts 2 to 6, BN6's and BN5's areas, MegaMan alone, a Soul's Navi, a Cross, ProtoMan): the faults a player meets, what was fixed and what was left, and why."
 tags: [game, liberation, bn5, playtest]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T16:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T22:50:00Z }
 sources:
   - id: played
     resource: "The missions played headless through tools/play.py and tools/cw.py, 6 December 2026: the seeds and setups in Played below, BN6's ROM alone and with BN5's beside it"
@@ -97,6 +97,22 @@ Ordered by what a player feels most:
    "That's better." to a Navi whose HP was full; the Surrounded line said
    "L/R TURNS" under the battle's "3 TURNS" (now "L/R FACE BACK"); a
    teammate struck down was "he", and Meddy can be on the team.
+9. **Major Hit cut short by a quit** (the second pass, the gaps' lane).
+   Quit between the roulette stopping on Major Hit and its blow
+   (MegaMan's line of it, the camera on its way to the guardian), the
+   panel came back spent and the guardian standing: the blow lived in the
+   roulette's own state alone. The save strikes a blow still due in what
+   it keeps (`lib_bonus_blow_due`, `liberation_save.c`): the guardian
+   deleted, or the Darkloid a fifth of his max HP down; scenario
+   `liberation-quits/major-hit`, which failed before the fix.
+10. **"Iran Area" on the PET** (the second pass). The PET's PLACE read
+   "Iran Area 5" on Oran Area's layers: not BN6's font, which draws the O
+   whole, but our menu's copy of BN6's frame (`pet_menu_frame.c`), which
+   took PLACE's name from x 142, 82 wide, where BN6 sets its twelve
+   letters' cells from x 128. An eleventh letter from the right lost its
+   left edge, so every name of eleven or twelve letters was cut the same
+   (ACDC Area 1, Undernet 1x); the copy now takes the twelve cells
+   whole ([the PET menu](../../pet-menu.md)).
 
 ## The boxes
 
@@ -158,11 +174,12 @@ box reaches the Navi's head. `liberation-board/shown` and
 
 `tests/scenarios/liberation_quits.py` quits as a player quits (the game
 closed, CONTINUE from the title) at each kind of step: the Darkloids'
-phase under its banner and the entrance, the roulette spinning, the
-team's pick, a liberation's battle, a teammate in play, and the board
+phase under its banner and the entrance, the roulette spinning, Major
+Hit stopped on before its blow, the team's pick, a liberation's battle, a teammate in play, and the board
 won under its SUCCESS! and tally. Each comes back as [the board's
 save](stage-1.md) kept it and goes on to the next move; the roulette's
-was the one fault (2 above).
+was the one fault of the first pass (2 above), Major Hit's of the second
+(9 above).
 
 ## Left, and why
 
@@ -175,12 +192,6 @@ was the one fault (2 above).
   its mission's map and the first mission's tried), 5 more on the first
   mission's map. A board on every dark layer is [the
   generator's](../generator.md) guarantee, and handed to it.
-- **The PET's PLACE on Oran Area's layers** reads "Iran Area": the PET's
-  own font draws its capital O as a bar. The PET's label on every layer
-  of that area, not the mission's; left to the PET's owner.
-- **Major Hit cut short by a quit.** Quit between the roulette stopping
-  on it and its blow, the blow is not struck after CONTINUE. Its window
-  is a second, and keeping it would mean saving the roulette's own state.
 - **"A BonusPanel!"** says what the screen shows; BN5's says nothing
   there, but the line holds the panel's flashes for the player to see,
   and is kept.

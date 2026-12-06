@@ -101,12 +101,20 @@ static bool net_poll_player(ArenaLink *link, unsigned player, uint32_t frame, ui
 	return poll_seat(of(link), player, frame, keys);
 }
 
+/* a hash kept in its frame's order, once: one said again after a drop (my_hashes_again) may come after newer ones, and
+ * the newest kept is what surely_had reads; full, the oldest goes */
 static void keep(ArenaNetHash *list, unsigned *n, uint32_t frame, uint64_t hash) {
+	unsigned at = *n;
+	while (at && list[at - 1].frame > frame) --at;
+	if (at && list[at - 1].frame == frame) return;
 	if (*n == ARENA_NET_HASHES) {
-		memmove(list, list + 1, (ARENA_NET_HASHES - 1) * sizeof *list);
-		--*n;
+		if (!at) return;
+		memmove(list, list + 1, (size_t)(at - 1) * sizeof *list);
+		list[at - 1] = (ArenaNetHash){ frame, hash };
+		return;
 	}
-	list[*n] = (ArenaNetHash){ frame, hash };
+	memmove(list + at + 1, list + at, (size_t)(*n - at) * sizeof *list);
+	list[at] = (ArenaNetHash){ frame, hash };
 	++*n;
 }
 
@@ -252,9 +260,22 @@ static void ask(ArenaNetLink *l, unsigned seat, bool now) {
 	++l->asks;
 }
 
+/* my hashes kept said again, at a seat's ask for my keys (issue #1033): what the server wrote to his socket after his
+ * link was lost and before it knew is lost with it, and the server says again only what came after (its seat's hold,
+ * party.py); my keys he asks for, but my hashes nobody did, and a field's check of the next hash (party_play.c's
+ * hash_out) waited on the lost one for the rest of the fight. Each kept once at his end (keep) */
+static void my_hashes_again(ArenaNetLink *l) {
+	uint8_t data[ARENA_HASH_BYTES];
+	for (unsigned i = 0; i < l->nmine; ++i)
+		if (arena_wire_hash(data, l->match, l->mine[i].frame, l->mine[i].hash)) l->out(l->context, data, sizeof data);
+}
+
 static void keep_hash(ArenaNetLink *l, ArenaNetSeat *s, uint32_t frame, uint64_t hash) {
-	/* (an ask for my keys again, v21: a 2v2's or a party's for mine alone) */
-	if (frame == ARENA_NET_HAVE) { if ((hash >> 32 & 0xFu) == my_seat(l)) resend(l, (uint32_t)hash); return; }
+	/* (an ask for my keys again, v21: a 2v2's or a party's for mine alone; my hashes with them) */
+	if (frame == ARENA_NET_HAVE) {
+		if ((hash >> 32 & 0xFu) == my_seat(l) && resend(l, (uint32_t)hash)) my_hashes_again(l);
+		return;
+	}
 	if (frame == ARENA_NET_READY) { s->ready = true; s->ready_hash = hash; return; }
 	if (frame == ARENA_NET_RECORD) { s->recorded = true; s->record = hash; return; }
 	if (frame == ARENA_NET_LAG) { s->lagged = true; s->lag = (int16_t)(uint16_t)hash; return; }

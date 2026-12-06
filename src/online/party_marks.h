@@ -48,5 +48,9 @@ void party_marks_down(bool spent);
  * ("plates N clear|COVER"); "held" for both while none is drawn, the
  * battle's clock standing (BATTLE START!, the pause) */
 void party_marks_describe(FILE *f, struct mCore *field, unsigned mine, unsigned n);
+/* ... and over the whole of the last field, as drawn (issue #1033), read during it and after it until the next:
+ * "marksdrawn N apart|MEET frames F" (the most marks drawn on one frame, whether two met on any, the frames drawn with
+ * marks) and "platesdrawn N clear|COVER" */
+void party_marks_record_describe(FILE *f);
 
 #endif

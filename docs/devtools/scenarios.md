@@ -61,6 +61,7 @@ course:
 | `('moved', WORD, BY)` | ... or the kept line WORD's number moved by BY since: a number (`1`, `-1`), or a kept word with a sign (`'-price'`: down by the price kept), so a purchase is checked against the price the shop showed and not against today's balance |
 | `('restart', START)` | the game quit as a player's system quits it (SIGTERM, the port's close: it saves and leaves), then started again on the same saves |
 | `('server', 'stop')`, `('server', 'start')` | the scenario's server gone at once, and back on its port with its state ([A server and other games](#a-server-and-other-games)) |
+| `('link', MODE)` | the link to the server broken one way from then on, through a proxy before it (`scenarios_online.Faults`, there in a scenario with such a step): `refuse` (nothing listens), `close` (each connection closed as it is made), `stall` (held silent), `mute` (the WebSocket's upgrade read and left unanswered), `half` (the server's answer to it cut halfway), `junk` (an HTTP refusal), `pass` (let through); and `cut`, the live links broken in the middle of a message, the new ones taken as the last mode said; what it did, a line each, in the server's folder's `faults.log` (issue #925) |
 | `('damage', FILE)`, `('untouched', FILE)` | the saves' `FILE` (`run.state`) cut to half its bytes, as a copy or a sync cut short leaves it; and later still those bytes, no game written over it (issue #1000) |
 | `('sleep', SECONDS)` | the clock's seconds: what the server holds for a time (a crew formed after a second near, issue #714) sees it pass, where a dive's layer runs its frames faster than the clock; with a server, no game held meanwhile, each online one running on at the clock's pace and answering the others (a busy crewmate's answer, issue #715) |
 | `('@beta', 'do', COMMANDS)` | any step, in the game `beta` of the scenario's `GAMES` |
@@ -271,6 +272,22 @@ STEPS = online.course(
   A NetBattle from the Square is BN6's own link battle on two cores a
   game and takes half a minute whatever is done; the others stay under
   thirty seconds.
+- **Read what the clock times before stepping another game.** A game
+  not stepped runs on at the clock's pace, so whatever it shows for a
+  time of the clock (the dive's band, a line three and a half seconds;
+  whose battle, two and a half; a crewmate away, kept ten seconds by the
+  server; a crew's field the bots win in six) is read in that game before
+  the course steps another, or read from a record the game keeps of it
+  (`marksdrawn`). Under load each step costs more of the clock: issue
+  #1034's band was shown and gone while Alpha's results were paged, and
+  #1033's crews read four games in turn after their field had ended. A
+  dive's layer, stepped, runs its frames faster than the clock, so a look
+  there over the clock's seconds is `paced(COND, GAME, SECONDS)`, a
+  `repeat` whose fifth item is the least seconds of the clock a try takes.
+  And what depends on the machine's speed (the Arena's window guessed
+  from the run's own core, its delay the server's answer to it) is held
+  by what it is made of (`arenaask WINDOW guessed`), not by one machine's
+  numbers.
 - **What stays apart from the layout.** The Square's places are its
   seed's (120's: `tests/scenarios/online_square.py` lists them); the
   week's net is the server's own (its key and the calendar week), so a
@@ -297,7 +314,7 @@ none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 `myoffer`, `challenge none|to NAME|from NAME`, `arena idle|sent|...|
 battle|over` with `arenacard won|lost|stopped`, `arenahp MINE HIS`, `rematch`,
 `arenalooks on|none` (the bout's looks, [Looks in a NetBattle](../online/arena/looks.md))
-and `arenastop apart|left|...` (why the last match stopped) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
+and `arenastop apart|left|...` (why the last match stopped), `arenaask MS ms window W guessed|kept|first|set|delay past MS` (the last challenge's or Yes's ask: the round trip, the window and where it came from, what of the trip it leaves uncovered) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
 `weekoffer none|new|again|on|trade|stamp`, `week N`, `weekboard WORDS`; on
 a dive with its link `divers N: NAMES`, `diver NAME at X Y`, `tags N:
 NAMES` (the names shown over the divers' heads, `NAME+K` where K more
@@ -517,7 +534,12 @@ window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
 the `prize`'s tier and `boardexit`. A battle of its own
-adds `foehp`, `soul` and `cross`.
+adds `foehp`, `soul` and `cross`. On every layer, board or not, `camera`
+names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
+him), `board` (the board's pan), `still` (its mode 0 and no one holding
+it, the view left behind as he walks: issue #1016) or `other` (BN6's own);
+the dev step `camera still` leaves it so, and `tests/scenarios/camera.py`
+holds the board won by a teammate and the PET's Save to mending it.
 
 A board is its seed's, so a scenario does not name its panels. The dev
 step `board KIND` ([tools/play.py](play.md)) stands the Navi in play

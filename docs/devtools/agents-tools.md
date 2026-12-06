@@ -3,7 +3,7 @@ type: Tool
 title: "Agents' tools: build, play, capture and compare in a call"
 description: "The `cyberworld` MCP server (`tools/cw_mcp.py`; `tools/cw.py` from a shell), whose `shot`, `play` and `build` capture a screen by route, keep a playtest, compare commits or build in one call, answering in words and a picture."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:08:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:15:00Z }
 ---
 
 # Agents' tools: build, play, capture and compare in a call
@@ -101,7 +101,9 @@ page bn6 mega row 1 of 12 held 12 of 39 entry 60 of 249`. At home: `at
 place's name), `portals on 2 back 2` (Lan's HP's lit ways on and back),
 `megaman in|out` (BN6's flag for MegaMan in the PET, which a jack-in asks: issue #682),
 `ahead layer 7`, `clock 1` (the Net's, once it has a notch), `order
-open|made` (AsterLand's of the visit), `courier waiting|heard|gone`,
+open|made` (AsterLand's of the visit), `orderable N` and `orderflag none|some`
+(the copies the Order Service's list can order, and the engine's flag its
+clerk asks, [the home shop](../world/home/home-shop.md)), `courier waiting|heard|gone`,
 `hour morning|afternoon|evening|night`, and in Lan's HP `lab none|keeper`,
 `lab builder page foes foes 1 last won` (`leaving` after it while it asks
 "Leave the Lab?"), `lab fighting`, `lab editing`

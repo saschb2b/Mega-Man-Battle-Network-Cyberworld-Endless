@@ -5,12 +5,30 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **A Switch that closes in the Net Square leaves its reason in
+  `log.txt`.** The Switch could close while the Square reconnected,
+  and its log said nothing of where. Now every try at the link writes
+  each step it reaches, and a crash on the Switch writes where it
+  happened before the system's box. On every console the log's lines
+  also stay in the order they happened (issue #925). Thanks to
+  AlicafeZ for the report.
 - **The game no longer closes in the Net Square or on a shared dive.**
   A few seconds after the game saved there, the cloud sent your saves up
   over the same connection the Square was using: on Android the game
   closed at once, and elsewhere the link dropped and came back. Each now
   has a connection of its own, and the Square stays up while the cloud
   syncs (issue #1045). Thanks to HazelMoon for the report and the video.
+- **The PET spells every area's name whole.** Its PLACE cut the first
+  letter of a name of eleven or twelve letters, so Oran Area 5 read
+  "Iran Area 5" (and ACDC Area and Undernet the same); now the name is
+  shown as BN6 draws it (issue #1023).
+- **The Order Service says when it has nothing for you.** Its clerk
+  counted every chip on BN6's order list, the ones you had never held
+  among them, so with none of them held he opened an empty list; now he
+  counts what the list will show, and says he has nothing (issue #929).
+- **Major Hit lands through a quit.** Quit between the roulette stopping
+  on Major Hit and its blow, the panel came back spent and the guardian
+  untouched; now the blow is kept with the board (issue #1023).
 - **A chat box stays on screen while you hold START.** Held through a
   talk, START took BN6's box away and left the speaker's face and words
   standing on the floor; now the box stays (issue #1017). Thanks to

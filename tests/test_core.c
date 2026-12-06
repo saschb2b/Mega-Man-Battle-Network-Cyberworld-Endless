@@ -44,6 +44,7 @@
 #include "battle_data.h"
 #include "lab_text.h"
 #include "scripts.h"
+#include "shop.h"
 #include "test_backup.h"
 #include "test_discord.h"
 #include "test_transfer_code.h"
@@ -8710,6 +8711,8 @@ static bool shop_checked_first(const TextArchive *t, int k, int shop, int depth)
 	for (int i = t->off[k]; i < end; ++i) {
 		const uint8_t *b = t->buf + i;
 		if (i + 4 < end && b[0] == 0xEF && b[1] == 0x22 && b[2] == shop) return true;
+		/* (the Order Service's: the engine's flag of what its list can order) */
+		if (shop == SHOP_ORDER && i + 5 < end && b[0] == 0xEF && b[1] == 0x00 && (b[2] | b[3] << 8) == ORDER_NONE_FLAG) return true;
 		if (i + 2 < end && b[0] == 0xFB && b[1] == 0x05 && b[2] == shop) return false;
 		/* (a flag's jump to a script that opens it: the "again" greeting's) */
 		if (i + 5 < end && b[0] == 0xEF && b[1] == 0x00 && b[4] < t->n && b[4] != k && depth < 4) {

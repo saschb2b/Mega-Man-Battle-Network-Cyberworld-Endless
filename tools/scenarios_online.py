@@ -16,6 +16,9 @@ A scenario asks for them so:
   ('@beta', 'do', 'press A')      a step in game beta (no name: the first)
   ('server', 'stop')              the server gone; ('server', 'start') back,
                                   on the same port with the same state
+  ('link', MODE)                  the link to the server broken a way of
+                                  LINKS's (a scenario with one has a proxy
+                                  before its server, Faults)
 
 and names what only the run knows by a place in braces, in START, GAMES
 and FILES: {server} the server's address, {nowhere} an address of this
@@ -50,6 +53,18 @@ ADDRESS = re.compile(r'wss?://', re.I)
 PLACE = re.compile(r'\{(\w+)\}')
 PLACES = ('server', 'nowhere', 'name', 'identity')
 SERVER_KEYS = ('seed', 'weeks', 'settings')
+# (('link', MODE): how the proxy before the server takes each new connection from then on, and 'cut' the live
+# ones broken in the middle of a message, the new ones taken as the last mode said; issue #925)
+LINKS = {
+    'pass': 'let through',
+    'refuse': 'refused: nothing listens',
+    'close': 'accepted and closed at once, as the connection is made',
+    'stall': 'accepted and never answered',
+    'mute': 'the upgrade request read, then closed unanswered',
+    'half': "the server's answer to the upgrade cut halfway",
+    'junk': 'answered with a refusal of HTTP\'s, no upgrade',
+    'cut': 'the live links broken in the middle of a message, the new ones taken as before',
+}
 # (the server's weeks: server/cyberworld_server/week.py's, from Monday 5 January 1970)
 WEEK, WEEK_EPOCH = 7 * 24 * 3600, 4 * 24 * 3600
 PUMP = 5                          # an idle game's batch, in frames: a twelfth of a second of a visit
@@ -116,6 +131,11 @@ def written(name, s):
                 out.append(f'{name}: step {i} {raw!r}: ("server", "stop") or ("server", "start")')
             elif not server:
                 out.append(f'{name}: step {i} {raw!r}: no SERVER')
+        if step and step[0] == 'link':
+            if game or len(step) != 2 or step[1] not in LINKS:
+                out.append(f'{name}: step {i} {raw!r}: ("link", MODE), MODE one of {", ".join(LINKS)}')
+            elif not server:
+                out.append(f'{name}: step {i} {raw!r}: no SERVER')
     return out
 
 
@@ -128,10 +148,12 @@ class Server:
     server.example.ini over these (dict(capacity=1), dict(maintenance=
     'until 14:00 UTC'))."""
 
-    def __init__(self, folder, seed=120, weeks=(), settings=None):
+    def __init__(self, folder, seed=120, weeks=(), settings=None, faults=False):
         self.folder, self.port, self.proc, self.log = folder, free_port(), None, None
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(os.path.join(folder, 'state'))
+        # (the games' way to it through a proxy whose link a step breaks: Faults)
+        self.faults = Faults(self.port, os.path.join(folder, 'faults.log')) if faults else None
         if weeks:
             week = int((time.time() - WEEK_EPOCH) // WEEK)
             with open(os.path.join(folder, 'state', 'weeks.jsonl'), 'w') as f:
@@ -154,7 +176,7 @@ class Server:
 
     @property
     def url(self):
-        return address(self.port)
+        return address(self.faults.port if self.faults else self.port)
 
     def start(self):
         """Started (again, on the same port and state), waited for until it listens."""
@@ -185,6 +207,178 @@ class Server:
         if self.log:
             self.log.close()
             self.log = None
+
+    def end(self):
+        """Stopped for good, its proxy with it."""
+        self.stop()
+        if self.faults:
+            self.faults.close()
+            self.faults = None
+
+
+class Faults:
+    """A proxy on a port of its own before the server's, through which
+    the games reach it, and whose link a step breaks (('link', MODE),
+    LINKS): refused, closed as it is made, held silent, the WebSocket's
+    upgrade left unanswered, cut halfway or refused, the live links broken
+    in the middle of a message. What a game does with each try of a
+    dropped link's is then the course's to look at (issue #925: a console
+    that closed as the link was tried again); what the proxy did, a line
+    each, in faults.log beside the server's."""
+
+    def __init__(self, target, log):
+        self.target, self.port, self.mode = target, free_port(), 'pass'
+        self.lock, self.live, self.listener = threading.Lock(), [], None
+        self.log = open(log, 'a', buffering=1)
+        self.listen()
+
+    def say(self, line):
+        self.log.write(f'{time.strftime("%H:%M:%S")} {line}\n')
+
+    def listen(self):
+        s = socket.socket()
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(('127.0.0.1', self.port))
+        s.listen(16)
+        self.listener = s
+        threading.Thread(target=self.accepting, args=(s,), daemon=True).start()
+
+    def accepting(self, s):
+        while True:
+            try:
+                c, _ = s.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.serve, args=(c,), daemon=True).start()
+
+    @staticmethod
+    def head(s, wait=5.0):
+        """An HTTP head read from socket s, up to its blank line (b'' where none came)."""
+        s.settimeout(wait)
+        got = b''
+        try:
+            while b'\r\n\r\n' not in got and len(got) < 8192:
+                more = s.recv(4096)
+                if not more:
+                    break
+                got += more
+        except OSError:
+            pass
+        s.settimeout(None)
+        return got
+
+    @staticmethod
+    def shut(*socks):
+        for s in socks:
+            try:
+                s.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            s.close()
+
+    def serve(self, c):
+        mode = self.mode
+        self.say(f'a connection: {mode}')
+        if mode == 'close':
+            return self.shut(c)
+        if mode == 'stall':
+            # (held until the mode changes, or the game gives it up)
+            c.settimeout(0.1)
+            for _ in range(200):
+                try:
+                    if not c.recv(4096):
+                        break
+                except socket.timeout:
+                    pass
+                except OSError:
+                    break
+                if self.mode != 'stall':
+                    break
+            return self.shut(c)
+        request = self.head(c)
+        if mode == 'mute' or not request:
+            return self.shut(c)
+        if mode == 'junk':
+            try:
+                c.sendall(b'HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+            except OSError:
+                pass
+            return self.shut(c)
+        try:
+            up = socket.create_connection(('127.0.0.1', self.target), 5)
+            up.settimeout(None)
+            up.sendall(request)
+        except OSError:
+            # (the server itself down: as it would be without the proxy)
+            return self.shut(c)
+        if mode == 'half':
+            answer = self.head(up)
+            try:
+                c.sendall(answer[:len(answer) // 2])
+            except OSError:
+                pass
+            return self.shut(c, up)
+        pair = {'c': c, 'up': up, 'cut': False}
+        with self.lock:
+            self.live.append(pair)
+        threading.Thread(target=self.pump, args=(up, c, pair, True), daemon=True).start()
+        self.pump(c, up, pair, False)
+
+    def pump(self, src, dst, pair, from_server):
+        while True:
+            try:
+                data = src.recv(65536)
+            except OSError:
+                data = b''
+            if data and from_server and pair['cut']:
+                # (the server's next message, half of it, and the link gone)
+                try:
+                    dst.sendall(data[:max(1, len(data) // 2)])
+                except OSError:
+                    pass
+                self.say(f'a link cut after {max(1, len(data) // 2)} of a message\'s {len(data)} bytes')
+                data = b''
+            if not data:
+                break
+            try:
+                dst.sendall(data)
+            except OSError:
+                break
+        with self.lock:
+            if pair in self.live:
+                self.live.remove(pair)
+        self.shut(pair['c'], pair['up'])
+
+    def set(self, mode):
+        self.say(f'the link: {mode} ({LINKS[mode]})')
+        if mode == 'cut':
+            with self.lock:
+                for pair in self.live:
+                    pair['cut'] = True
+            return
+        if mode == 'refuse' and self.listener:
+            self.unlisten()
+        elif mode != 'refuse' and not self.listener:
+            self.listen()
+        self.mode = mode
+
+    def unlisten(self):
+        # (shut first: a socket closed while its thread waits in accept() goes on listening)
+        try:
+            self.listener.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        self.listener.close()
+        self.listener = None
+
+    def close(self):
+        if self.listener:
+            self.unlisten()
+        with self.lock:
+            live, self.live = self.live, []
+        for pair in live:
+            self.shut(pair['c'], pair['up'])
+        self.log.close()
 
 
 LIVE = []   # the servers started
@@ -320,7 +514,9 @@ class Cast:
         """The server, then every game: (the first's state, frames run)."""
         server = self.s.get('server')
         if server:
-            self.server = Server(self.h[''] + '--server', **(server if isinstance(server, dict) else {}))
+            # (a course that breaks the link: the games' way to the server through Faults)
+            faults = any(split(x)[1][:1] == ('link',) for x in self.s['steps'])
+            self.server = Server(self.h[''] + '--server', faults=faults, **(server if isinstance(server, dict) else {}))
         # (side by side: a game with the other games' ROMs takes seconds to start)
         with concurrent.futures.ThreadPoolExecutor(len(self.h)) as pool:
             frames = sum(pool.map(lambda game: self.begin(game, self.s['start'] if not game else self.s['games'][game], True), self.h))
@@ -335,6 +531,9 @@ class Cast:
         game, step = split(raw)
         if step[0] == 'server':
             (self.server.stop if step[1] == 'stop' else self.server.start)()
+            return game, self.state[game], 0
+        if step[0] == 'link':
+            self.server.faults.set(step[1])
             return game, self.state[game], 0
         if step[0] == 'sleep':
             # (the clock's seconds with no game held: each online game runs on at its pace, answering the others)
@@ -369,7 +568,7 @@ class Cast:
         for h in self.h.values():
             play.stop(h)
         if self.server:
-            self.server.stop()
+            self.server.end()
         if self.nowhere:
             self.nowhere.close()
 
@@ -400,6 +599,14 @@ def soon(cond, game='', frames=300):
     the clock's pace, where an `until`'s look once in sixty frames costs a
     second each."""
     return at(game, ('repeat', 'wait 10', cond, max(1, frames // 10)))
+
+
+def paced(cond, game='', seconds=10.0):
+    """Until COND, looked at every ten frames and a sixth of a second of the
+    clock at least, for `seconds` of it: what the server holds for a time
+    (a crewmate away, crew_away_ms) seen from a dive's layer, whose frames
+    run faster than the clock when stepped (issue #1033)."""
+    return at(game, ('repeat', 'wait 10', cond, max(1, int(seconds * 6)), 1 / 6))
 
 
 def into_square(game=''):

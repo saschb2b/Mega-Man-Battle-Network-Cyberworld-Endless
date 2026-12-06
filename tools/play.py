@@ -87,7 +87,7 @@ BINARY = os.environ.get('CYBERWORLD_PLAY_BIN', os.path.join(ROOT, 'build', 'linu
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 BUTTONS = {'A', 'B', 'L', 'R', 'START', 'SELECT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'FAST', 'AHEAD'}   # (FAST: fast forward's button, BTN_FAST; AHEAD: the d-pad the way MegaMan faces)
 SCALE = 3
-DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'dump', 'second',
+DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'camera', 'dump', 'second',
              'stuck', 'drop', 'emote', 'netpass', 'trade', 'reconnect', 'look')   # (steps of no frames)
 MAX_SHOTS = 24
 
@@ -155,8 +155,8 @@ def steps(commands):
                 out.append((op,))
             elif op == 'by':
                 out.append(('by', args[0]))
-            elif op == 'board':
-                out.append(('board', args[0].lower()))
+            elif op in ('board', 'camera'):
+                out.append((op, args[0].lower()))
             elif op == 'stuck':
                 out.append(('stuck', args[0]))
             elif op == 'dump':
@@ -364,7 +364,7 @@ def send(h, seq, record=None):
             items.append(s[0])
         elif s[0] == 'stuck':
             items.append(f'stuck {s[1]}')
-        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'emote', 'netpass', 'trade', 'reconnect', 'look'):
+        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'camera', 'emote', 'netpass', 'trade', 'reconnect', 'look'):
             items.append(f'{s[0]} {s[1]}'.strip())
         elif s[0] == 'drop':
             items.append(f'drop {short(s[1]) if os.path.isabs(s[1]) else s[1]}')

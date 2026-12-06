@@ -58,9 +58,11 @@ MANY = {
         soon('crew~2', '', 600),
         ('@beta', 'do', NEXT_LAYER),
         ('@beta', 'expect', 'screen!=devmenu'),
+        # ... and his layer once he goes on: looked for on Alpha from his going, at the clock's pace, while his game
+        # runs on to layer 2 unstepped. The server keeps him in the crew crew_away_ms from his going, ten seconds of the
+        # clock; Beta's own steps first, then a second's sleep, had Alpha look after most of them under load (issue #1033)
+        online.paced('mate0~layer 2', '', 9),
         ('@beta', 'until', 'layer=2', 900),
-        ('sleep', 1.0),
-        soon('mate0~layer 2', '', 300),                      # ... and his layer once he goes on
         ('sleep', 11),                                       # (crew_away_ms, ten seconds of the clock)
         soon('crewview=0', '', 600),                         # out of the crew once he stays away: no plates
     )),

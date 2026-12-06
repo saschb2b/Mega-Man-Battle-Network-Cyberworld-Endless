@@ -1,7 +1,7 @@
 """A quit at each kind of step a dark layer's board takes, then CONTINUE
 (docs/game/liberation/building/polish.md, the polish pass's quits): the
-Darkloids' phase, a BonusPanel's roulette, the team's pick, a liberation's
-battle, a teammate in play, the board won (its SUCCESS! and its prize).
+Darkloids' phase, a BonusPanel's roulette, Major Hit before its blow, the
+team's pick, a liberation's battle, a teammate in play, the board won (its SUCCESS! and its prize).
 What the board keeps (`run.lib`, liberation_save.c) comes back, and play
 goes on from it to the next move. With BN5's ROM beside BN6's, as a player
 with both meets a board: BN5's own look, pieces and team."""
@@ -46,6 +46,18 @@ scene('roulette', """A quit while a BonusPanel's roulette spins: CONTINUE brings
       taken (its gift not given, nothing spent), and MegaMan's move.""",
       BOARD, c.steps + QUIT + [('until', 'board=move', 2400), ('same', 'bonuspanels orderpoints'), ('expect', 'boardphase=1'),
                                ('expect', 'mate0~inplay')])
+
+# ---- Major Hit, stopped on and not yet struck ----
+
+c = Course(('keep', 'bonuspanels orderpoints guardians'))
+c.command('bonus').add(('expect', 'takes=yes'), ('do', 'press A; wait 10'), ('repeat', 'press A; wait 20', 'board=bonus', 20),
+                       ('until', 'roulette~', 600), ('repeat', 'wait 1', 'roulette=hit', 40),
+                       ('do', 'press A'), ('until', 'bonus=hit', 300), ('expect', 'guardians=2'))
+scene('major-hit', """A quit between the roulette stopping on Major Hit and its blow (MegaMan's line of it, the camera on its way
+      to the guardian): CONTINUE brings the board back with the blow struck, the nearest guardian deleted and the
+      BonusPanel spent (the blow was lost: the panel spent and the guardian standing).""",
+      BOARD, c.steps + QUIT + [('until', 'board=move', 2400), ('moved', 'bonuspanels', -1), ('same', 'orderpoints'),
+                               ('moved', 'guardians', -1), ('expect', 'boardphase=1')])
 
 # ---- the team's pick ----
 

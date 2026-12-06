@@ -3,7 +3,7 @@ type: Design
 title: "The shared dive"
 description: "The week's net dived together (being built since 15 November 2026): a portal in the Square, every diver on the seed seen live, crews of four formed by walking together, join-in battles, a queue of four at each guardian's door fought on one field and scaled by BN6's own versions, and the owner's calls on fairness."
 tags: [online, game]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T19:30:00Z }
 sources:
   - id: nfsu2
     resource: "https://nfsu2.xyz/"
@@ -1158,6 +1158,14 @@ local server with a crew of two, three and four games (Alpha, Beta, Gamma
 and Delta; the scenarios `online-party-marks/dev-field-four`,
 `crew-of-two`, `crew-of-three` and `crew-of-four`): on every game every
 MegaMan whole, each plate beside its own, `plates N clear`.
+
+The state keeps the field's record as drawn too, from its seats to the
+next field's (`party_marks_record_describe`, issue #1033): `marksdrawn N
+apart|MEET frames F` (the most marks on one frame, whether two met on
+any frame drawn, the frames drawn with marks) and `platesdrawn N
+clear|COVER`. The crews' scenarios read it on every game after Alpha's
+look at the field: the bots win the field in six seconds, and four games
+read one after another under load were read after it.
 
 **His own Custom screen and his results** (22 November 2026,
 [issue #757](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/757),

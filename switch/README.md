@@ -71,6 +71,20 @@ What differs from the other builds:
   the game adds the roots it carries (`analytics_roots.c`) to the
   service's context before each connection (`CURLOPT_SSL_CTX_FUNCTION`:
   7.69 has no `CURLOPT_CAINFO_BLOB`), so an older system connects too.
+- **A crash** (issue #925): before the system's "The software was
+  closed", `start_switch.c`'s handler (libnx's
+  `__libnx_exception_handler`) writes three `crash:` lines at the end of
+  `log.txt`: the kind (libnx's `ThreadExceptionDesc`), the place as an
+  offset into the `.nro` (`pc` and `lr`) and the address touched; the
+  thread's stack and whether that address lies just below it (a stack
+  run out); and the calls under it as far as the frame pointers go. Then
+  it hands the crash on as libnx's own end does, so Atmosphère still
+  writes its report (`sdmc:/atmosphere/crash_reports/`). The offsets are
+  named by `aarch64-none-elf-addr2line -f -e
+  build/switch/cyberworld-endless.elf 0xOFFSET` on the same version's
+  build. The lines just before them are the last things the game did:
+  online, each stage of a dropped link's tries
+  (docs/online/square/dropped-link.md, Each try in the log).
 - **Files**: a rename onto a taken name is refused there, as on the 3DS
   (`cw_rename`). Remote play's pipes (`tools/play.py`) and quit signals
   are not built.

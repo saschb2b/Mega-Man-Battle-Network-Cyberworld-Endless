@@ -136,6 +136,14 @@ static void give(void) {
 	if (emu_debug_on()) fprintf(stderr, "liberation: BonusPanel %d,%d gives slot %d (target %d)\n", S.x, S.y, S.slot, S.target);
 }
 
+int lib_bonus_blow_hp(int hp, int max) { return max <= 0 ? hp : hp - max / 5 > 1 ? hp - max / 5 : 1; }
+
+int lib_bonus_blow_due(void) {
+	bool ours = LB.step == LIB_STEP_BONUS || (LB.step == LIB_STEP_TALK && LB.after == LIB_STEP_BONUS);
+	if (!ours || S.target < 0 || S.target >= LB.b.nunits) return -1;
+	return S.phase == PH_AIM || (S.phase == PH_STRIKE && S.t < STRIKE_HOLD / 2) ? S.target : -1;
+}
+
 /* Major Hit: the camera on its target, held, the blow, then home */
 static void strike(void) {
 	int wx, wy;
@@ -153,7 +161,7 @@ static void strike(void) {
 			/* (a fifth of his max off his board HP, BN5's; never to none, his
 			 * deletion his battle's: docs/game/liberation/bn5/board.md's HP) */
 			LB.darkloid_cut += 1;
-			if (LB.hp_max[0] > 0) LB.hp[0] = LB.hp[0] - LB.hp_max[0] / 5 > 1 ? LB.hp[0] - LB.hp_max[0] / 5 : 1;
+			LB.hp[0] = lib_bonus_blow_hp(LB.hp[0], LB.hp_max[0]);
 		}
 	}
 	if (S.t < STRIKE_HOLD || !lib_camera_home()) return;

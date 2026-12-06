@@ -120,7 +120,12 @@ static bool offline; /* no device: audio_frame() renders the dump a frame at a t
 
 static AudioSource external; /* the embedded game, when it plays */
 
-void audio_external(AudioSource src) { external = src; }
+/* set under the device's lock: the audio thread reads it in mix_sources (TSan, issue #925) */
+void audio_external(AudioSource src) {
+	if (dev) SDL_LockAudioDevice(dev);
+	external = src;
+	if (dev) SDL_UnlockAudioDevice(dev);
+}
 
 static void mix_sources(int16_t *out, int frames) {
 	if (!external) {

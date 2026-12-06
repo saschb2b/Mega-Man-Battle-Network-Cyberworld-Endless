@@ -77,6 +77,31 @@ MANY = {
         ] + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
+    'way-taken-then-quit': dict(
+        GUARDS="The other way taken, and the game quit as BN6's link takes MegaMan off (issue #1038's question: home_rebuild "
+               "works the ways out again with the first taken): CONTINUE finds home as it was saved, its ways the same two, "
+               "and the other way taken again leads to layer 7 by it.",
+        START=HOME,
+        STEPS=ARRIVED + PANEL + [
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayrow=1'),
+            ('keep', 'wayto'),
+        ] + TAKE + [
+            ('restart', '--scene title'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'cursor=continue'),
+            ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', "place=Lan's HP", 1200),
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'ahead=layer 7'),
+            ('do', 'place 100 -20 1; wait 30'),
+        ] + PANEL + [
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayrow=1'),
+            ('same', 'wayto'),
+        ] + TAKE + ON_LAYER + [
+            ('expect', 'layer=7'),
+        ]),
     'link-is-no-way-on': dict(
         GUARDS="The link that was a way on (issue #922: every way on is the pink pad's): stepped on and walked across, it asks nothing and takes MegaMan nowhere.",
         START=HOME,
