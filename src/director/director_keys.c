@@ -24,6 +24,7 @@
 #include "npc.h"
 #include "platform.h"
 #include "talk.h"
+#include "talk_line.h"
 #include "town.h"
 
 #define CARD_SKIP    30   /* frames a card shows before A ends it, where MegaMan is held for it */
@@ -38,7 +39,10 @@
  * the nearest within 52 units (the probes' reach) on the side he faces,
  * else the nearest behind (a vendor a step behind turned him round from
  * Mystery Data ahead). One out of reach he
- * walks up to (a step or two short of a navi, the press did nothing). */
+ * walks up to (a step or two short of a navi, the press did nothing).
+ * None he could not walk to in a straight line (talk_line.c): across a
+ * gap, off a ledge or on another walkway, BN6 makes him walk there
+ * (issue #1018). */
 static void probe_vectors(int vx[8], int vy[8]) {
 	for (int k = 0; k < 8; ++k) {
 		vx[k] = (int32_t)emu_read32(BN6_TALK_PROBES + (uint32_t)k * BN6_TALK_PROBE_SIZE) >> 16;
@@ -53,6 +57,12 @@ static void probe_vectors(int vx[8], int vy[8]) {
 static void npc_centre(uint32_t o, int *x, int *y) {
 	*x = (int16_t)emu_read16(o + BN6_NPC_X16) + (int8_t)emu_read8(o + BN6_NPC_CENTER_X);
 	*y = (int16_t)emu_read16(o + BN6_NPC_Y16) + (int8_t)emu_read8(o + BN6_NPC_CENTER_Y);
+}
+
+/* Whether MegaMan could walk straight up to NPC object o, centred at
+ * (cx, cy), till BN6's own reach meets its ring (talk_line.c). */
+static bool npc_walkable(uint32_t o, int cx, int cy) {
+	return talk_line_clear(bn6_player_x(), bn6_player_y(), bn6_player_z(), cx, cy, emu_read8(o + BN6_NPC_RADIUS));
 }
 
 /* The NPC slot A means, or -1. */
@@ -70,6 +80,7 @@ static int talk_target(void) {
 		int cx, cy;
 		npc_centre(o, &cx, &cy);
 		int dx = cx - px, dy = cy - py, d = dx * dx + dy * dy;
+		if (d > 80 * 80 || !npc_walkable(o, cx, cy)) continue;
 		/* before him: within 30 degrees of his facing, the one most straight
 		 * ahead (the nearest in that cone took a bystander a little off his
 		 * line over the Mystery Data he faced); one he faces out of reach is
@@ -98,7 +109,7 @@ bool talk_in_reach(void) {
 		int cx, cy;
 		npc_centre(o, &cx, &cy);
 		int dx = cx - px, dy = cy - py;
-		if (dx * dx + dy * dy <= 52 * 52) return true;
+		if (dx * dx + dy * dy <= 52 * 52 && npc_walkable(o, cx, cy)) return true;
 	}
 	return false;
 }
@@ -143,7 +154,11 @@ static const uint32_t face_pad[8] = {
  * no ring. */
 static struct { int t; uint8_t r[16]; } excl;
 
-static void talk_only(int i) {
+/* Each NPC near but `i` without its ring while the press goes through;
+ * `blocked`: only those MegaMan could not walk to, so the Net's widened
+ * probe, BN6's own check, takes none of them across a gap or a ledge
+ * (issue #1018). */
+static void talk_hide(int i, bool blocked) {
 	int px = bn6_player_x(), py = bn6_player_y();
 	for (int j = 0; j < 16; ++j) {
 		uint32_t o = BN6_NPC_OBJECTS + (uint32_t)j * BN6_NPC_SIZE;
@@ -152,11 +167,16 @@ static void talk_only(int i) {
 		int cx, cy;
 		npc_centre(o, &cx, &cy);
 		int dx = cx - px, dy = cy - py;
-		if (dx * dx + dy * dy > 96 * 96) continue;
+		if (dx * dx + dy * dy > 96 * 96 || (blocked && npc_walkable(o, cx, cy))) continue;
 		excl.r[j] = r;
 		emu_write8(o + BN6_NPC_RADIUS, 0);
+		excl.t = 8;   /* (the game takes a press two frames on) */
 	}
-	excl.t = 8;   /* (the game takes a press two frames on) */
+}
+
+static void talk_only(int i) {
+	talk_hide(i, false);
+	excl.t = 8;
 }
 
 static void talk_only_update(void) {
@@ -412,6 +432,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
 	else if (a_pressed && !D.town && idle) {
+		talk_hide(-1, true);
 		int i = talk_target(), k;
 		if (i >= 0 && talk_reach(i, &k)) {
 			if (k != (emu_read8(BN6_PLAYER_FACING) & 7)) { talk_turn(k); keys &= ~PAD_KEYS; }
