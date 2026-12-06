@@ -74,7 +74,7 @@ bool lib_route_found(void) { return LB.on && LB.route_found; }
 
 bool lib_route_hidden(void) { return LB.on && LB.b.sealed && LB.b.route_x >= 0 && !LB.route_found; }
 
-bool lib_exit_shut(void) { return LB.on && LB.step != LIB_STEP_DONE && LB.step != LIB_STEP_PRIZE; }
+bool lib_exit_shut(void) { return LB.on && LB.step != LIB_STEP_DONE; }
 
 int lib_unit_at(int x, int y) {
 	for (int u = 0; u < LB.b.nunits; ++u)

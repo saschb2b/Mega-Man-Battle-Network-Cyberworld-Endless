@@ -43,7 +43,9 @@ bool lib_on(void);
 bool lib_route_found(void);
 /* ... its board holds one that has not been found */
 bool lib_route_hidden(void);
-/* The exit stays shut: the Darkloid stands. */
+/* The exit stays shut: the Darkloid stands, or his board's prize is still
+ * to be given (a teammate who deleted him stands where it opens, and
+ * MegaMan's own body comes back first) */
 bool lib_exit_shut(void);
 /* Each frame on the layer's map, and each frame of a battle. */
 void lib_update(void);
