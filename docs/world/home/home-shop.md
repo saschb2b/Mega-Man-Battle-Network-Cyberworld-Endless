@@ -40,7 +40,11 @@ prices (its LocEnemy is no use in a run). BN6's In-Stock Chips (shop 4)
 stays out: the Net Dealers are the run's stock. The second screen's shop
 panel reads the list as the screen shows it (sorted, sold-out ones kept
 as BN6 keeps them), so the order's chip under the cursor is the one it
-names.
+names. Both counters ask BN6 whether their shop has stock left before
+the screen opens, as a layer's keepers do, and say "Sorry,Lan! All sold
+out!" where it has none, never a list of no rows (issue #929,
+`ta_counter`, `order_looks.c`); for the Order Service that is every chip
+of its list ordered, which a run does not reach.
 
 Sorted (issue #124, a player's ask: "the same options I have access to in
 my chip folders"). BN6's Order Service lists the Library's chips by ID
