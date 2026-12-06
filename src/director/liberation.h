@@ -75,6 +75,12 @@ int lib_board_song(int song);
 void lib_song(int bn5_song);
 void lib_sound(int bn5_sound);
 
+/* ... and the board's menus' (the command window, the team's pick) as
+ * BN6's own menus sound, BN5's or not: the cursor moved, a line taken, the
+ * window closed, a line that cannot be taken, the pick made */
+enum { LIB_MENU_CURSOR, LIB_MENU_TAKE, LIB_MENU_BACK, LIB_MENU_NO, LIB_MENU_GO };
+void lib_menu_sound(int what);
+
 /* (liberation_cues.c) BN5's songs at a liberation's moments where BN5 plays
  * them (docs/multirom/music.md), where the board is in
  * BN5's look: the next battle a liberation's whose turns are counted

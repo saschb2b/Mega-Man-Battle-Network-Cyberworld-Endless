@@ -898,11 +898,15 @@ void lib_update(void) {
 /* The menu: up and down, A takes a command, B closes it (a Navi with no
  * command, KnightMan, has its two lines alone) */
 static void menu_keys(uint32_t pressed) {
-	if (pressed & KEY_B) { LB.step = LIB_STEP_MOVE; return; }
+	if (pressed & KEY_B) { lib_menu_sound(LIB_MENU_BACK); LB.step = LIB_STEP_MOVE; return; }
 	int dir = (pressed & KEY_DOWN) ? 1 : (pressed & KEY_UP) ? LIB_CMDS - 1 : 0;
 	if (dir) LB.menu = (LB.menu + dir) % LIB_CMDS;
 	if (dir && LB.menu == LIB_CMD_LONGSWRD && lib_mate_command(LB.in_play) == LIB_DO_NONE) LB.menu = (LB.menu + dir) % LIB_CMDS;
-	if (!(pressed & KEY_A) || !LB.can[LB.menu]) return;
+	if (dir) lib_menu_sound(LIB_MENU_CURSOR);
+	if (!(pressed & KEY_A)) return;
+	/* (a greyed line: BN6's refusal, nothing taken) */
+	lib_menu_sound(LB.can[LB.menu] ? LIB_MENU_TAKE : LIB_MENU_NO);
+	if (!LB.can[LB.menu]) return;
 	if (LB.menu == LIB_CMD_PASS) {
 		/* (BN5's Pass: a fifth of his HP back) */
 		hp_set(hp_now() + hp_max() / LIB_REST_PART);
@@ -954,6 +958,7 @@ uint32_t lib_keys(uint32_t keys) {
 		lib_faced(&fx, &fy);
 		if ((pressed & KEY_A) && (lib_faced_takes() || (LB.op > 0 && command_can(fx, fy)))) {
 			open_menu();
+			lib_menu_sound(LIB_MENU_TAKE);
 			if (emu_debug_on()) fprintf(stderr, "liberation: %s's window at frame %d\n", lib_mate_name(LB.in_play), D.frame);
 			return keys & (KEY_START | KEY_SELECT);
 		}
