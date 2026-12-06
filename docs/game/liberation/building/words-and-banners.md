@@ -3,7 +3,7 @@ type: Feature
 title: "The board's words and banners as BN5's, as built"
 description: "The board's words and banners as BN5's: the Darkloid's entrance line (`lib_entrance_words`), the L view's keys, the units' reach in red while L is held (`lib_threat`), and the win's SUCCESS! and tally."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T01:28:59Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:30:00Z }
 ---
 
 # The board's words and banners as BN5's, as built (25 October 2026)

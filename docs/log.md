@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-06
+* **Create**: game/liberation/building/polish.md (the Liberation Missions played whole for issue #1023: the faults found, fixed and left, the quit at each board step). **Update**: game/liberation/building/stage-2-battle.md (the stakes box at the top left under BN5's HP box, "SURROUNDED: L/R FACE BACK", the first turn's count less what the command's shape frees), game/liberation/building/battle-field.md (the Surrounded line's words), game/liberation/building/words-and-banners.md (BN5's four Darkloids and ProtoMan have their own entrance lines), game/liberation/building/index.md (Polished by play's line).
+
 ## 2026-12-05
 * **Update**: game/pet-menu.md (BG0 drawn off for the field START keeps, and left drawn while a chat box is open: START held through a talk hid BN6's box, issue #1017).
 * **Update**: game/looks.md (New since the last visit: a palette won since is marked with E-Mail's NEW on the colours screen's band and its own page's name until its page is left, the profile's `looks_unseen` beside the palettes owned, an older profile reading every palette seen; `--dev looksnew=MASK` and the scenario; issue #998).
