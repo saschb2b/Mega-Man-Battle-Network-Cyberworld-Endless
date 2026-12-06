@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 
+#include "audio.h"
 #include "bn5_liberation.h"
 #include "bn6.h"
 #include "debug.h"
@@ -36,4 +37,10 @@ void lib_sound(int bn5_sound) {
 	/* (one of BN5's that BN6 has under its number is BN6's own; the rest copied to their slots) */
 	int id = xsong_sound_slot(XROM_BN5_COLONEL_US, bn5_sound) >= 0 ? xsong_install_sound(XROM_BN5_COLONEL_US, bn5_sound, -1) : bn5_sound;
 	if (id >= 0) game_call_then_update(BN6_PLAY_SOUND, (uint32_t)id, 0);
+}
+
+void lib_menu_sound(int what) {
+	static const Sfx sfx[] = { [LIB_MENU_CURSOR] = SFX_CURSOR, [LIB_MENU_TAKE] = SFX_SELECT, [LIB_MENU_BACK] = SFX_CANCEL,
+		[LIB_MENU_NO] = SFX_ERROR, [LIB_MENU_GO] = SFX_CONFIRM };
+	if (what >= 0 && what < (int)(sizeof sfx / sizeof *sfx)) audio_sfx(sfx[what]);
 }

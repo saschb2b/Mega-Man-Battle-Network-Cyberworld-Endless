@@ -39,10 +39,12 @@ def in_play(name):
 # ---- BN5's board, the team's turns ----
 
 scene('look', """BN5's own board: its map, panels and pieces (none of ours recoloured over them), its Darkloid at the far end,
-      MegaMan alone where the run holds no Soul.""", board(), BRIEFED + [
+      MegaMan alone where the run holds no Soul; its boxes of words hold their longest words clear of their
+      frames.""", board(), BRIEFED + [
     ('expect', 'boardlook=bn5'), ('expect', 'area=Oran Area'), ('expect', 'darkloid=ShadeMan standing'),
     ('expect', 'inplay=MegaMan'), ('expect', 'mate0=MegaMan 100/100 inplay'), ('expect', 'boardphase=1'), ('expect', 'boardexit=shut'),
     ('do', 'board dark; wait 4'), ('expect', 'faces=dark'), ('expect', 'darkshown=0'),
+    ('expect', 'boxes=ok'),
 ])
 
 c = Course(('expect', 'mate1=Colonel 200/200 ready'), ('expect', 'inplay=MegaMan'))
@@ -66,6 +68,22 @@ c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under')
 scene('cleared', """BN5's board cleared by MegaMan alone in eight phases (a BonusPanel first), well under its par of 19:
       ShadeMan deleted in his own battle from the board's 500 HP (act 2's, held under BN5's), the best prize, the exit open where he stood and the next layer a plain
       one.""", board(',god'), c.steps)
+
+# (seed 2's act 3 board with HeatMan, as the polish pass played it: three BonusPanels, then MegaMan's and HeatMan's
+# battles in turn, HeatMan's last on the Darkloid)
+c = Course()
+for _ in range(3):
+    c.command('next').add(('expect', 'takes=yes'), ('do', 'press A; wait 10'), ('repeat', 'press A; wait 20', 'board=move', 60))
+for _ in range(13):
+    c.command('next').take().win(1).paged()
+c.add(('expect', 'inplay=HeatMan'))
+c.command('next').add(('expect', 'faces=darkloid')).take().win(1).add(RESULT, ('repeat', 'press A; wait 20', 'board=done|board=none', 80), ('expect', 'board=done'),
+                                    ('expect', 'layer=8'), ('expect', 'darkloid~deleted'), ('expect', 'inplay=MegaMan'),
+                                    ('expect', 'boardexit=open'))
+scene('cleared/by-a-teammate', """The board won by a teammate's battle on the Darkloid (HeatMan's, act 3): the prize given and MegaMan's
+      own body back before the exit opens where the Darkloid stood, beside HeatMan (it opened with the tally, and BN6
+      warped HeatMan to the next layer at once, the prize never given: the polish pass).""",
+      '--scene emu --seed 2 --run-depth 8 --dev dark,hp=2000 --setup endless,0,0,0,1,0', c.steps)
 
 
 # ---- each Navi's command, an Order Point each ----

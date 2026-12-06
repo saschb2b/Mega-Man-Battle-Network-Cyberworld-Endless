@@ -45,7 +45,9 @@ bool lib_route_found(void);
 bool lib_route_hidden(void);
 /* A battle of the board's under way that is not the Darkloid's (--dev libwipe wins it at once) */
 bool lib_fight_other(void);
-/* The exit stays shut: the Darkloid stands. */
+/* The exit stays shut: the Darkloid stands, or his board's prize is still
+ * to be given (a teammate who deleted him stands where it opens, and
+ * MegaMan's own body comes back first) */
 bool lib_exit_shut(void);
 /* Each frame on the layer's map, and each frame of a battle. */
 void lib_update(void);
@@ -76,6 +78,12 @@ uint32_t lib_keys(uint32_t keys);
 int lib_board_song(int song);
 void lib_song(int bn5_song);
 void lib_sound(int bn5_sound);
+
+/* ... and the board's menus' (the command window, the team's pick) as
+ * BN6's own menus sound, BN5's or not: the cursor moved, a line taken, the
+ * window closed, a line that cannot be taken, the pick made */
+enum { LIB_MENU_CURSOR, LIB_MENU_TAKE, LIB_MENU_BACK, LIB_MENU_NO, LIB_MENU_GO };
+void lib_menu_sound(int what);
 
 /* (liberation_cues.c) BN5's songs at a liberation's moments where BN5 plays
  * them (docs/multirom/music.md), where the board is in

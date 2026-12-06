@@ -5,6 +5,12 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The game no longer closes in the Net Square or on a shared dive.**
+  A few seconds after the game saved there, the cloud sent your saves up
+  over the same connection the Square was using: on Android the game
+  closed at once, and elsewhere the link dropped and came back. Each now
+  has a connection of its own, and the Square stays up while the cloud
+  syncs (issue #1045). Thanks to HazelMoon for the report and the video.
 - **A chat box stays on screen while you hold START.** Held through a
   talk, START took BN6's box away and left the speaker's face and words
   standing on the floor; now the box stays (issue #1017). Thanks to

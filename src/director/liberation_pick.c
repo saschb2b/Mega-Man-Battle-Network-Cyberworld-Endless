@@ -106,8 +106,19 @@ bool lib_pick_keys(uint32_t pressed, uint8_t navi[LIB_TEAM], int *n) {
 		if (LP.cursor < LP.first) LP.first = LP.cursor;
 		if (LP.cursor >= LP.first + PICK_ROWS_SHOWN) LP.first = LP.cursor - PICK_ROWS_SHOWN + 1;
 	}
-	if ((pressed & KEY_A) && LP.cursor < LP.n) toggle(LP.cursor);
-	if ((pressed & KEY_START) || ((pressed & KEY_A) && LP.cursor == LP.n)) return go(navi, n);
+	if (pressed & (KEY_UP | KEY_DOWN)) lib_menu_sound(LIB_MENU_CURSOR);
+	if ((pressed & KEY_A) && LP.cursor < LP.n) {
+		int was = lib_pick_count(), on = LP.order[LP.cursor];
+		toggle(LP.cursor);
+		/* (A on a Navi when every place is taken and more than one: nothing
+		 * changes, and BN6's refusal says so) */
+		lib_menu_sound(LP.order[LP.cursor] != on || lib_pick_count() != was ? LIB_MENU_TAKE : LIB_MENU_NO);
+	}
+	if ((pressed & KEY_START) || ((pressed & KEY_A) && LP.cursor == LP.n)) {
+		bool went = go(navi, n);
+		lib_menu_sound(went ? LIB_MENU_GO : LIB_MENU_NO);
+		return went;
+	}
 	return false;
 }
 

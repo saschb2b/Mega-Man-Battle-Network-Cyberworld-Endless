@@ -40,6 +40,9 @@ const char *const place_number_trader = "The Number Trader...|There's an \"Out o
 
 const char *const place_order_closed = "That's your order for today!|Come back next time,Lan!";
 
+/* (a counter with nothing left, before its screen opens on an empty list: issue #929) */
+const char *const place_sold_out = "Sorry,Lan! All sold out!|Come back next time!";
+
 /* (a line of his own, then the buttons as BN6's box lists them; each line
  * at most 22 characters, beside his face) */
 const char *const place_order_hello = "Which chip,Lan?";
