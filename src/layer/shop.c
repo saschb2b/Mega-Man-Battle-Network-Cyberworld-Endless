@@ -101,6 +101,38 @@ bool shop_install(int shop, const ShopItem *items, int n, bool kept) {
 	return true;
 }
 
+/* The shops the layers and home write (shop_install), each a list BN6's
+ * screen empties whole where an entry's id or code is not among the ROM's
+ * initial data (issue #929: a dealer's list opened empty) */
+static const uint8_t written[] = { SHOP_DEALER, SHOP_PROGRAMS, SHOP_SUBS_HOME };
+
+int shop_keep_in_step(void) {
+	uint32_t data = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_SHOP_DATA);
+	if (data < BN6_EWRAM || data >= BN6_EWRAM_END) return 0;
+	int set = 0;
+	for (size_t s = 0; s < sizeof written; ++s) {
+		uint32_t off = emu_read32(desc(written[s]) + 8);
+		int slots = (int)emu_read32(desc(written[s]) + 12), apart = 0;
+		uint8_t ram[16 * 8];
+		if (slots > 16) slots = 16;
+		emu_read_bytes(data + off, ram, 8u * (uint32_t)slots);
+		for (int i = 0; i < slots; ++i) {
+			uint8_t *e = ram + 8 * i;
+			uint32_t r = BN6_SHOP_INIT + off + 8u * (uint32_t)i;
+			if (emu_read8(r) == e[0] && emu_read8(r + 2) == e[2] && emu_read8(r + 3) == e[3] && emu_read8(r + 4) == e[4]) continue;
+			/* (as shop_install writes it: the spare byte BN6's entries leave 0) */
+			e[5] = 0;
+			emu_write(r, e, 8);
+			++apart;
+		}
+		if (!apart) continue;
+		printf("shop: shop %d's entries out of step with the ROM copy's, %d of %d: the ROM copy's set to them (issue #929)\n", written[s], apart,
+			slots);
+		set += apart;
+	}
+	return set;
+}
+
 /* A random entry of `kind` (items: id at least min_id) from the game's
  * initial shops. */
 static bool pick(int kind, int min_id, ShopItem *out) {

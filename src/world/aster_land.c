@@ -11,10 +11,14 @@
 #include "aster_land.h"
 
 #include <stdint.h>
+#include <stdio.h>
 
+#include "bn6.h"
+#include "bn6_shop.h"
 #include "emu.h"
 #include "indoors.h"
 #include "flags.h"
+#include "frame_log.h"
 #include "mapslot.h"
 #include "order_sort.h"
 #include "run.h"
@@ -84,8 +88,27 @@ static bool in(const int b[4], int x, int y) { return x >= b[0] && y >= b[1] && 
 bool aster_land_number_trader(int x, int y) { return in(numbers, x, y); }
 
 
+/* With the frame log on, each step of BN6's shop screen at the counter
+ * in log.txt (the screen's course, its shop and rows): a freeze there
+ * named by the last line, where a New 3DS froze buying chips (issue #933) */
+static void counter_log(void) {
+	static int was = -1;
+	static unsigned frame;
+	++frame;
+	bool open = emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_SHOP;
+	int now = open ? emu_read8(BN6_SHOP_STATE) : -1;
+	if (now == was) return;
+	was = now;
+	char line[160];
+	if (!open) snprintf(line, sizeof line, "aster: the shop screen closed (frame %u)\n", frame);
+	else snprintf(line, sizeof line, "aster: shop %d's screen at step 0x%02X, %d rows, %d copies left to order (frame %u)\n",
+		(int)((emu_read32(BN6_SHOP_DESC) - BN6_SHOP_DESCS) / 16), now, emu_read16(BN6_SHOP_COUNT), shop_order_left(), frame);
+	frame_log_note(line);
+}
+
 void aster_land_frame(void) {
 	indoors_shut(1u << DOOR_OUT);
+	counter_log();
 	order_sort_frame();
 	/* (an order made: the counter's word for the rest of the visit; looked
 	 * for a few times a second, the list being long) */
