@@ -14,6 +14,7 @@
 #include "debug.h"
 #include "director_save.h"
 #include "director_state.h"
+#include "liberation_bonus.h"
 #include "liberation_pick.h"
 #include "liberation_state.h"
 #include "liberation_team.h"
@@ -75,6 +76,10 @@ void lib_save(void) {
 			n.hp[u] = (int16_t)LB.hp[u];
 		}
 		memcpy(n.kind, LB.b.kind, sizeof n.kind);
+		/* (a BonusPanel whose roulette was cut short by a quit: still there
+		 * to be taken, its gift not given) */
+		int bx, by;
+		if (lib_bonus_unopened(&bx, &by)) n.kind[by][bx] = LIB_BONUS;
 		memcpy(n.item, LB.b.item, sizeof n.item);
 		n.route_found = LB.route_found;
 		n.in_play = LB.in_play;
