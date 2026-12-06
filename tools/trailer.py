@@ -34,6 +34,7 @@ import build  # noqa: E402  (its docker helper, ROM folder, media entries and ff
 import trailer_music  # noqa: E402
 import trailer_youtube  # noqa: E402
 import trailers  # noqa: E402
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 OUT = os.path.join(ROOT, 'docs', 'clips')
 FPS, W, H = 30, 1280, 720
@@ -147,7 +148,7 @@ def encode(out, poster, label):
             # (YouTube's 4K master from the lossless frames, for tools/trailer_youtube.py)
             trailer_youtube.frames_job(f'/src/{rel}', f'/src/{rel}/youtube.mp4')]
     for i, args in enumerate(jobs):
-        if subprocess.call(['docker', 'run', '--rm', '--name', f'cw-trailer-{os.getpid()}-{i}', '-u', f'{os.getuid()}:{os.getgid()}', '--entrypoint', 'ffmpeg',
+        if subprocess.call(['docker', 'run', '--rm', '--name', f'cw-trailer-{os.getpid()}-{i}', '-u', in_docker.user(), '--entrypoint', 'ffmpeg',
                             '-v', f'{ROOT}:/src', build.FFMPEG_IMAGE, *args]) != 0:
             sys.exit('ffmpeg failed')
     Image.open(os.path.join(WORK, 'frames', f'{poster:05d}.png')).save(os.path.join(out, 'trailer.png'), optimize=True)

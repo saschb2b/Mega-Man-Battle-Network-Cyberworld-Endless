@@ -25,6 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import build  # noqa: E402
 import psp_bench  # noqa: E402
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 # docs/screenshots/NAME.png: (emulated second, args.txt)
 SHOTS = {
@@ -49,7 +50,7 @@ def picture(name, bench):
             f.write(args + '\n')
     try:
         code = subprocess.call(['docker', 'run', '--rm', '--name', f'cw-psp-picture-{os.getpid()}-{name}', '--user',
-                                f'{os.getuid()}:{os.getgid()}', '-e', 'HOME=/tmp', '-v', f'{bench}:/w:ro', '-v', f'{work}:/s',
+                                in_docker.user(), '-e', 'HOME=/tmp', '-v', f'{bench}:/w:ro', '-v', f'{work}:/s',
                                 psp_bench.PPSSPP_IMAGE, '/w/ppsspp/build-headless/PPSSPPHeadless', '--memstick=/s/ms',
                                 '--timeout-wall=600', f'--timeout-emulated={second + 1}', f'--screenshot-at={second}:/s/shot.png',
                                 '/s/ms/PSP/GAME/cyberworld-endless/EBOOT.PBP'], stdout=subprocess.DEVNULL)

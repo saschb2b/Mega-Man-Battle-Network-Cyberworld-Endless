@@ -24,6 +24,20 @@ names it and where it lies), `board KIND` stands the Navi in play on a dark laye
 top one's, `drop PATH` drops a file on the game's window as a player does (a ROM on the ROMs screen, a `.cwsave` on the title or SAVES: [Scenarios](scenarios.md) use it), and `dump NAME` the video memory in romlab's format (and the work RAM and the save RAM beside it, `NAMEe.bin`, `NAMEw.bin` and `NAMEs.bin`, for two dumps compared: what a screen of BN6's wrote) for
 `tools/romlab/labtrace.py`.
 
+## A start's wait
+
+A start waits for the game's sign that it reads batches: its two pipes,
+`NAME/in` and `NAME/out`, which it opens only after its whole start (every
+ROM read, the other games' families installed). That took past the five
+seconds `start` used to allow with three ROMs under
+[the 3DS's heap model](3ds-heap.md) and on a busy machine, and the first
+batch then went to a file where no pipe was yet. The wait is three minutes
+at most (`CYBERWORLD_PLAY_START_WAIT` another), watching the game: where it
+ends first or the time runs out, the start says which and quotes `log.txt`'s
+last lines. `tools/cw.py`, the scenarios and `tools/square_tour.py` start
+their games through the same wait. On Windows the session lives in a
+container of its own ([the dev tools on Windows](windows.md)).
+
 ## Sound in a session
 
 A session's game runs headless as fast as it can, its batches apart,

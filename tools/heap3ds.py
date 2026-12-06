@@ -41,6 +41,7 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'heap3ds')
@@ -95,7 +96,7 @@ def seeds_of(spec):
 
 def docker_run(bp, name, args, mounts=(), env=()):
     cmd = ['docker'] + (['--context', bp.CONTEXT] if bp.CONTEXT else []) + [
-        'run', '--rm', '--name', name, '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src']
+        'run', '--rm', '--name', name, '-u', in_docker.user(), '-v', f'{ROOT}:/src', '-w', '/src']
     for host, guest in mounts:
         cmd += ['-v', f'{host}:{guest}']
     for k, v in env:
@@ -123,7 +124,7 @@ def one(bp, rom, case, seed, frames, cap, refuse='', shots=0, more_dev=''):
     dev = 'god,onehit' + (',' + more_dev if more_dev else '')
     env = [('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
            ('HEAP3DS_KEEP', CORE_COPY), ('CYBERWORLD_AUTOPILOT', '1')] + ([('HEAP3DS_REFUSE', refuse)] if refuse else [])
-    rel = os.path.relpath(data, ROOT)
+    rel = os.path.relpath(data, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     pictures = ['--shot', ','.join(f'{f}:/src/{rel}/f{f:06d}.bmp' for f in range(shots, frames + 1, shots)[:64])] if shots else []
     r = docker_run(bp, f'3ds-heap3ds-{case}-s{seed}-{os.getpid()}',
                    [binary, '--headless', '--size', '400x240', '--rom-dir', '/rom', '--data-dir', f'/src/{rel}',

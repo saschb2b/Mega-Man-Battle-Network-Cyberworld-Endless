@@ -45,6 +45,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cw_pictures as pics  # noqa: E402
 import cw_routes  # noqa: E402
+import in_docker  # noqa: E402
 import play  # noqa: E402
 
 BIN = os.environ.get('CYBERWORLD_CW_BIN', os.path.join(ROOT, 'build', 'host', 'cyberworld'))
@@ -126,8 +127,8 @@ def stale(binary=BIN):
 def ready(reply):
     """The host binary built where it is stale: False (the reply says why)
     where the build failed."""
-    if BIN != os.path.join(ROOT, 'build', 'host', 'cyberworld') or not stale():
-        return True
+    if BIN != os.path.join(ROOT, 'build', 'host', 'cyberworld') or os.environ.get('CYBERWORLD_IN_DOCKER') or not stale():
+        return True   # (in tools/in_docker.py's container: built before it started)
     b = build('host')
     reply.lines += b.lines
     reply.error = b.error
@@ -539,6 +540,26 @@ def options(rest, flags, values):
     return pos, got
 
 
+def in_docker_call(op, rest):
+    """shot and play on Windows: the host binary built here where it is
+    stale, then the call in tools/in_docker.py's container (play's game NAME
+    in a container of its own); its exit code."""
+    if '--ref' in rest:
+        # (its other build is a git worktree built here, which the container has no git for)
+        sys.exit('--ref is not on Windows yet: compare two shots by hand (docs/devtools/windows.md)')
+    reply = Reply()
+    if not ready(reply):
+        print(reply.text)
+        return 1
+    if op == 'shot':
+        return in_docker.run(__file__, sys.argv[1:])
+    pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh'},
+                       {k: k for k in ('--do', '--until', '--limit', '--every', '--scale', '--state', '--ref', '--start')})
+    if not pos or pos[0].startswith('-'):
+        sys.exit('play NAME (a name does not start with a dash)')
+    return in_docker.run(__file__, sys.argv[1:], session=pos[0], stop=got.get('--do', '').strip() == 'stop')
+
+
 def main():
     if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:   # anywhere: the usage, and nothing run
         print(__doc__)
@@ -546,6 +567,8 @@ def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ('shot', 'play', 'build', 'routes', 'prune'):
         sys.exit(__doc__)
     op, rest = sys.argv[1], sys.argv[2:]
+    if in_docker.wanted() and op in ('shot', 'play'):
+        sys.exit(in_docker_call(op, rest))
     common = {'--do': 'do', '--until': 'until', '--limit': 'limit', '--every': 'every', '--scale': 'scale',
               '--state': 'state', '--ref': 'ref', '--start': 'start'}
     pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh'}, common)

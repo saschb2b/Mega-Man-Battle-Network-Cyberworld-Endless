@@ -18,6 +18,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGE = 'linuxserver/ffmpeg:9.0-cli-ls82'
@@ -33,7 +34,7 @@ def decode(path):
     work = os.path.join(ROOT, '.build', 'chime')
     os.makedirs(work, exist_ok=True)
     shutil.copyfile(path, os.path.join(work, 'source'))
-    subprocess.run(['docker', 'run', '--rm', '-u', f'{os.getuid()}:{os.getgid()}', '--entrypoint', 'ffmpeg',
+    subprocess.run(['docker', 'run', '--rm', '-u', in_docker.user(), '--entrypoint', 'ffmpeg',
                     '-v', f'{work}:/work', IMAGE, '-loglevel', 'error', '-y', '-i', '/work/source',
                     '-f', 's16le', '-ar', str(RATE), '-ac', '1', '/work/mono.raw'], check=True)
     with open(os.path.join(work, 'mono.raw'), 'rb') as f:

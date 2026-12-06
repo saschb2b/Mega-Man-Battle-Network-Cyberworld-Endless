@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import in_docker  # noqa: E402  (a path as the container sees it: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'encounter')
@@ -56,7 +57,7 @@ def run_one(label, spec, mode, seed):
         script = f'400:,0:foes {spec},{FIGHT_FRAMES + 400}:'
         frames = 400 + FIGHT_FRAMES + 400
     cmd = ['nice', '-n', '10', sys.executable, os.path.join(ROOT, 'build.py'), 'shot', '--scene', 'emu', '--run-depth', '2', '--seed', str(seed),
-           '--dev', 'quiet,hp=2000', '--data-dir', '/src/' + os.path.relpath(data, ROOT), '--frames', str(frames), '--input', script]
+           '--dev', 'quiet,hp=2000', '--data-dir', in_docker.guest(data), '--frames', str(frames), '--input', script]
     r = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
     shutil.rmtree(data, ignore_errors=True)
     lines = [PROBE.match(x) for x in (r.stdout + r.stderr).splitlines()]
