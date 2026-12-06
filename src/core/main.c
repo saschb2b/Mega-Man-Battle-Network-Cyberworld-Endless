@@ -13,6 +13,7 @@
 
 #include "audio.h"
 #include "capture.h"
+#include "channel.h"
 #include "desktop.h"
 #include "devtools.h"
 #include "director.h"
@@ -370,8 +371,10 @@ static void desktop_start(Options *o, bool *rom_ok, char *msg, size_t n) {
 	/* the desktop's dialogs come before the window, which would be marked
 	 * "not responding" while they wait (and Steam, not a menu entry, starts
 	 * the game on its big screen) */
-	if (!o->headless && !big) desktop_menu_entry(g_data_dir);
-	if (!o->headless && !big) desktop_steam_offer(g_data_dir);
+	/* (a nightly's never: the menu's entry and Steam's shortcut are the
+	 * release's, which a nightly's would take over) */
+	if (!o->headless && !big && !CHANNEL_NIGHTLY) desktop_menu_entry(g_data_dir);
+	if (!o->headless && !big && !CHANNEL_NIGHTLY) desktop_steam_offer(g_data_dir);
 	if (!*rom_ok && !o->headless && !o->rom_dir) {
 		char dir[600];
 		snprintf(dir, sizeof dir, "%s/rom", g_data_dir);

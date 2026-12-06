@@ -141,7 +141,8 @@ on Android `HttpURLConnection` in the app's Java, [below](#android)),
 its User-Agent `CyberworldEndless/VERSION` and nothing else sent. A newer
 version sets the state the title and Options read. Nothing looks where:
 
-- the build is not a release's (`dev`, `0.21.1-4-gabc123`): only a tag's
+- the build is not a release's (`dev`, `0.21.1-4-gabc123`, [the
+  nightly](nightly.md)'s `0.25.0+37.gabc1234.nightly`): only a tag's
   build has a version to compare;
 - the game runs headless (captures, playtests, CI);
 - `updates = off`;

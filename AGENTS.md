@@ -469,6 +469,7 @@ python3 tools/trailer_thumbnail.py [VERSION]   # .build/youtube: a cut's YouTube
 python3 tools/intro_chime.py FILE      # src/audio/intro_chime.c: the start's chime (Pixabay's "UI Success Chime", kept out of git) and its two tones
 python3 tools/before_after.py v0.5.3 --new 0.6.0   # docs/screenshots/compare-*.png: one spot as the last release and this build draw it, for the notes
 python3 build.py release    # build/release/: the PortMaster zip, the Linux AppImage, .deb and tar.gz, the site zip
+python3 build.py nightly    # build/release/: the nightly's files from this commit, its saves apart (nightly.yml each night; docs/engine/nightly.md)
 python3 tools/itch.py push   # the latest release's files to the itch.io page, a butler channel each (docs/project/itch.md; `prepare` lays them out without sending)
 python3 tools/itch.py devlog  # the newest release's devlog post for itch's editor; `record --post TAG URL` once posted, `check` after (docs/project/itch.md)
 python3 tools/itch_art.py    # docs/itch: the itch.io page's cover, banner and background tile; .build/itch: its screenshots at 4x

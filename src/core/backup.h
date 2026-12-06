@@ -10,8 +10,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Its name in a ROM folder, and a download's */
-#define BACKUP_NAME "cyberworld-endless.cwsave"
+#include "channel.h"
+
+/* Its name in a ROM folder, and a download's (a nightly's its own, so it
+ * never writes over a release's copy: channel.h) */
+#define BACKUP_NAME "cyberworld-endless" CHANNEL_SUFFIX ".cwsave"
 /* The largest one read (a run's state is under half a megabyte) */
 #define BACKUP_MAX (16u << 20)
 #define BACKUP_MANIFEST "savedata/transfer.manifest"

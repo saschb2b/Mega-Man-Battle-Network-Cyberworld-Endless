@@ -69,6 +69,9 @@ VERSION ?= $(shell git describe --tags --match 'v*' 2>/dev/null | sed 's/^v//' |
 DEV_MENU ?= 0
 GEN := $(OUT)/gen
 LAYER_MAKE_GEN := $(GEN)/layer_make_count.h $(GEN)/layer_make_record.h
+# The channel: a nightly's version ends in .nightly (build.py nightly), which
+# src/core/channel.h reads as CW_NIGHTLY (docs/engine/nightly.md)
+CHANNEL_GEN := $(GEN)/channel_build.h
 # (the consoles' packages' version, two numbers of two digits: the
 # version's major and minor)
 APP_VER = $(shell echo '$(VERSION)' | sed -nE 's/^([0-9]+)\.([0-9]+).*/\1 \2/p' | xargs printf '%02d.%02d')
@@ -417,9 +420,17 @@ $(OUT)/obj/%.o: src/%.m | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -std=c11,$(CFLAGS)) -fobjc-arc -I$(GEN) -c -o $@ $<
 
-$(GEN)/version.h: FORCE | $(LAYER_MAKE_GEN)
+$(GEN)/version.h: FORCE | $(LAYER_MAKE_GEN) $(CHANNEL_GEN)
 	@mkdir -p $(GEN)
 	@printf '#define CW_VERSION "%s"\n#define CW_DEV_MENU %s\n' '$(VERSION)' '$(if $(filter 1,$(DEV_MENU)),1,0)' > $@.new.$$$$; \
+	if cmp -s $@.new.$$$$ $@; then rm -f $@.new.$$$$; else mv $@.new.$$$$ $@; fi
+
+# The channel, written anew only where it changed (a nightly's build and a
+# release's in one folder), so what includes channel.h is built again by its
+# .d file, as with layer_make_count.h below
+$(CHANNEL_GEN): FORCE
+	@mkdir -p $(GEN)
+	@printf '#define CW_NIGHTLY %s\n' '$(if $(filter %.nightly,$(VERSION)),1,0)' > $@.new.$$$$; \
 	if cmp -s $@.new.$$$$ $@; then rm -f $@.new.$$$$; else mv $@.new.$$$$ $@; fi
 
 # The layers' make: how many bumps src/net/layer_make.d/ holds (layer_make.h's LAYER_MAKE), and for the unit
@@ -463,7 +474,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c src/core/rom.c src/core/pacin
 # without, so an object built without it never stands in for one CI's flags would refuse)
 TEST_OBJ_DIR := build/test$(if $(WERROR),-werror)
 TEST_OBJS := $(patsubst %.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
-$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_voxel.h tests/test_stereo.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) | $(GEN)/version.h
+$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_voxel.h tests/test_stereo.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(TEST_WARN) -D_DEFAULT_SOURCE -I$(GEN) -Ishared/online -isystem third_party/monocypher $(addprefix -I,$(SRC_DIRS)) $(TEST_OBJ_SDL) -c -o $@ $<
 TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)

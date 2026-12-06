@@ -40,8 +40,9 @@ import java.util.Set;
 final class RomLook {
     static final String TAG = "Cyberworld";
     static final long ROM_SIZE = 8L * 1024 * 1024;
-    /** The saves' copy in the folder: backup.h's BACKUP_NAME. */
-    static final String SAVES = "cyberworld-endless.cwsave";
+    /** The saves' copy in the folder: backup.h's BACKUP_NAME (a nightly's
+     *  its own, src/core/channel.h). */
+    static final String SAVES = BuildConfig.NIGHTLY ? "cyberworld-endless-nightly.cwsave" : "cyberworld-endless.cwsave";
     static final long SAVES_MAX = 16L << 20;
 
     /** A ROM the game takes: its header's game code, its SHA-1, its copy's

@@ -274,7 +274,7 @@ def ensure_image(image=IMAGE):
 # GitHub's runners build (the release, the browser build on Pages, CI's
 # artifacts), nor in what build.py release, package or flatpak lay out to
 # publish; CYBERWORLD_DEV_MENU=0 or 1 says it outright (docs/devtools/dev-menu.md).
-PUBLISHED_ACTIONS = ('release', 'package', 'flatpak')
+PUBLISHED_ACTIONS = ('release', 'package', 'flatpak', 'nightly')
 ACTION = ''
 
 def dev_menu():
@@ -310,6 +310,87 @@ def build(target):
 # kind says it (.dmg, .apk, .deb, .flatpak, .cia, .3dsx, .nro, .vpk, .pkg).
 PORT_ZIP = 'cyberworld-endless-portmaster.zip'
 WEB_ZIP = 'cyberworld-endless-website.zip'
+
+
+NIGHTLY_WEB = 'cyberworld-endless-nightly-web.zip'
+NIGHTLY_NOTES = 'NIGHTLY.md'
+
+
+def nightly_web():
+    """build/release/cyberworld-endless-nightly-web.zip: the browser build's page as GitHub Pages serves
+    it at play-nightly/, beside the release's play/ (whose ../assets it shares): its ROMs and saves in
+    IndexedDB under a name of their own, kept out of search engines (docs/engine/nightly.md)."""
+    import zipfile
+    play = os.path.join(site(), 'play')
+    app = os.path.join(play, 'app.js')
+    with open(app, encoding='utf-8') as f:
+        text = f.read()
+    old = "const DATA = '/cyberworld-endless',"
+    if old not in text:
+        sys.exit('play/app.js: its DATA line moved; the nightly page would share the release\'s saves')
+    with open(app, 'w', encoding='utf-8') as f:
+        f.write(text.replace(old, "const DATA = '/cyberworld-endless-nightly',", 1))
+    page = os.path.join(play, 'index.html')
+    with open(page, encoding='utf-8') as f:
+        text = f.read()
+    text = text.replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
+    text = text.replace('<title>Play Cyberworld Endless in your browser</title>',
+                        '<title>Play Cyberworld Endless (nightly) in your browser</title>', 1)
+    with open(page, 'w', encoding='utf-8') as f:
+        f.write(text)
+    archive = os.path.join(RELEASE, NIGHTLY_WEB)
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+        for d, _, files in os.walk(play):
+            for name in sorted(files):
+                path = os.path.join(d, name)
+                z.write(path, os.path.join('play-nightly', os.path.relpath(path, play)))
+    print('released', archive)
+
+
+def nightly_notes():
+    """build/release/NIGHTLY.md: the nightly pre-release's page: the commit and day it was built from, what
+    it is and where its saves go, and the pull requests merged into dev since the last release."""
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+    tag = git('describe', '--tags', '--abbrev=0', '--match', 'v*')
+    commit = git('rev-parse', 'HEAD')
+    import time
+    when = time.strftime('%Y-%m-%d', time.gmtime())
+    merged = []
+    for entry in git('log', '--first-parent', '--merges', '--format=%s%x1f%b%x1e', f'{tag}..HEAD').split('\x1e'):
+        subject, _, body = entry.strip().partition('\x1f')
+        m = re.match(r'Merge pull request #(\d+) ', subject)
+        if m:
+            title = next((line.strip() for line in body.splitlines() if line.strip()), subject)
+            merged.append(f'- {title} (#{m[1]})')
+    lines = [
+        f'The game as it stands on `dev` today, ahead of the next release: built from [`{commit[:7]}`]'
+        f'(https://github.com/{REPO}/commit/{commit}), built on {when}, version `{version()}`. '
+        'It is replaced every night that `dev` moved.',
+        '',
+        '**Not a release.** It has what merged since the last one, and the faults that came with it: '
+        'reports are welcome on GitHub or Discord, with the version from the title screen.',
+        '',
+        '**Its saves are its own.** It keeps them apart from the release\'s (its own data folder, '
+        'its own app on Android, its own port folder on PortMaster, its own page in the browser), '
+        'so a run it saves never meets an older build. SAVES can bring the release\'s saves over: '
+        'export them there, import them here.',
+        '',
+        '| System | File |',
+        '| --- | --- |',
+        f'| Linux | `{channel_name(APPIMAGE_NAME)}` (updates itself from here with AppImageUpdate or Gear Lever) |',
+        f'| Windows | `{channel_name(WINDOWS_ZIP)}`, unpacked anywhere |',
+        f'| PortMaster | `{channel_name(PORT_ZIP)}`, unpacked into `ports/`: Cyberworld Endless Nightly in the list |',
+        f'| Android | `{channel_name(APK_NAME)}`: Cyberworld Nightly, beside the release\'s app |',
+        f'| Browser | [play-nightly](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play-nightly/) |',
+        '',
+        f'## Merged since {tag}',
+        '',
+        *(merged or ['Nothing yet.']),
+    ]
+    with open(os.path.join(RELEASE, NIGHTLY_NOTES), 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    print('released', os.path.join(RELEASE, NIGHTLY_NOTES))
 
 
 def web_release():
@@ -367,8 +448,8 @@ def android_release():
               f'-PcwVersion={version()}', f'-PcwVersionCode={code}', f'-PcwDevMenu={dev_menu()[-1]}', image=ANDROID_IMAGE, env=env) != 0:
         sys.exit('the Android build failed')
     shutil.copy2(os.path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
-                 os.path.join(RELEASE, APK_NAME))
-    print('released', os.path.join(RELEASE, APK_NAME))
+                 os.path.join(RELEASE, channel_name(APK_NAME)))
+    print('released', os.path.join(RELEASE, channel_name(APK_NAME)))
 
 
 def file_version():
@@ -514,13 +595,16 @@ def windows_release():
         with open(path, 'wb') as f:
             f.write(data)
     os.makedirs(RELEASE, exist_ok=True)
-    archive = os.path.join(RELEASE, WINDOWS_ZIP)
+    archive = os.path.join(RELEASE, channel_name(WINDOWS_ZIP))
+    folder = 'Cyberworld Endless Nightly' if nightly() else 'Cyberworld Endless'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for d, _, files in os.walk(stage):
             for name in sorted(files):
                 path = os.path.join(d, name)
-                z.write(path, os.path.join('Cyberworld Endless', os.path.relpath(path, stage)))
+                z.write(path, os.path.join(folder, os.path.relpath(path, stage)))
     print('released', archive)
+    if nightly():
+        return   # (no installer: it would install over the release's copy, under the same key)
     if docker('makensis', '-V2', f'-DVERSION={version()}', f'-DFILEVERSION={file_version().replace(",", ".")}',
               f'-DSTAGE=/src/{rel}', f'-DOUT=/src/build/release/{WINDOWS_SETUP}', 'windows/installer.nsi',
               image=WINDOWS_IMAGE) != 0:
@@ -573,12 +657,30 @@ def version():
         except (OSError, subprocess.CalledProcessError):
             return ''
     tag = os.environ.get('TAG', '')
+    if nightly():
+        # (a nightly's: 0.25.0+37.gabc1234.nightly, the commit always named, even on a tag's)
+        tag = git('describe', '--tags', '--long', '--match', 'v*')
+        m = re.match(r'v(.+?)-(\d+)-(g[0-9a-f]+)$', tag)
+        return f'{m[1]}+{m[2]}.{m[3]}.nightly' if m else f'0.0.1+git{git("rev-list", "--count", "HEAD") or "0"}.nightly'
     if not tag.startswith('v'):
         tag = git('describe', '--tags', '--match', 'v*')
     if tag.startswith('v'):
         m = re.match(r'(.+?)-(\d+)-(g[0-9a-f]+)$', tag[1:])   # v0.1.0-3-gabc123 -> 0.1.0+3.gabc123
         return f'{m[1]}+{m[2]}.{m[3]}' if m else tag[1:]
     return f'0.0.1+git{git("rev-list", "--count", "HEAD") or "0"}.{git("rev-parse", "--short", "HEAD") or "unknown"}'
+
+
+def nightly():
+    """A nightly's build (build.py nightly, CYBERWORLD_NIGHTLY=1): its version ends in .nightly, which the
+    game reads as its channel (src/core/channel.h: its own data folder and saves' copy) and Android as an
+    app of its own (docs/engine/nightly.md)."""
+    return os.environ.get('CYBERWORLD_NIGHTLY') == '1'
+
+
+def channel_name(name):
+    """A release file's name, a nightly's with -nightly after cyberworld-endless:
+    cyberworld-endless-nightly-x86_64.AppImage, cyberworld-endless-nightly.apk."""
+    return name.replace('cyberworld-endless', 'cyberworld-endless-nightly', 1) if nightly() else name
 
 
 STEAM_ART = ('capsule.png', 'wide.png', 'hero.png', 'logo.png')
@@ -644,13 +746,15 @@ def appimage():
                 'here=$(dirname "$(readlink -f "$0")")\n'
                 'exec "$here/usr/lib/cyberworld-endless/cyberworld-endless" "$@"\n')
     os.chmod(os.path.join(appdir, 'AppRun'), 0o755)
-    out = os.path.join(RELEASE, APPIMAGE_NAME)
+    name = channel_name(APPIMAGE_NAME)
+    out = os.path.join(RELEASE, name)
     for old in (out, out + '.zsync'):
         if os.path.exists(old):
             os.remove(old)
-    update = f'gh-releases-zsync|{REPO.replace("/", "|")}|latest|{APPIMAGE_NAME}.zsync'
+    # (a nightly's from the nightly pre-release, which GitHub's latest never is)
+    update = f'gh-releases-zsync|{REPO.replace("/", "|")}|{"nightly" if nightly() else "latest"}|{name}.zsync'
     if docker('sh', '-c', 'cd build/release && HOME=/tmp ARCH=x86_64 /opt/appimage/appimagetool/AppRun '
-              f'--runtime-file /opt/appimage/runtime-x86_64 -u "{update}" ../appdir {APPIMAGE_NAME}',
+              f'--runtime-file /opt/appimage/runtime-x86_64 -u "{update}" ../appdir {name}',
               image=LINUX_IMAGE) != 0:
         sys.exit('appimagetool failed')
     print('released', out)
@@ -863,9 +967,10 @@ def port_release():
     import zipfile
     port = package()
     os.makedirs(RELEASE, exist_ok=True)
-    archive = os.path.join(RELEASE, PORT_ZIP)
-    moved = {'README.md': 'cyberworld/cyberworld.md', 'port.json': 'cyberworld/port.json',
-             'gameinfo.xml': 'cyberworld/gameinfo.xml', 'screenshot.png': 'cyberworld/screenshot.png'}
+    archive = os.path.join(RELEASE, channel_name(PORT_ZIP))
+    top = 'cyberworld-nightly' if nightly() else 'cyberworld'
+    moved = {'README.md': f'{top}/cyberworld.md', 'port.json': f'{top}/port.json',
+             'gameinfo.xml': f'{top}/gameinfo.xml', 'screenshot.png': f'{top}/screenshot.png'}
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for base, dirs, files in os.walk(port):
             dirs.sort()
@@ -898,15 +1003,34 @@ def package():
     # (a 640x480 frame, as on the most common handheld screen: build.py screenshots portmaster)
     shutil.copyfile(os.path.join(ROOT, 'docs', 'screenshots', 'portmaster.png'), os.path.join(port, 'screenshot.png'))
     shutil.copy2(os.path.join(ROOT, 'build', 'aarch64', 'cyberworld.aarch64'), game)
-    # (the game's own update, put in place by the launcher once the game ends: docs/engine/updates.md)
-    shutil.copyfile(os.path.join(ROOT, 'port', 'update.py'), os.path.join(game, 'update.py'))
+    # (the game's own update, put in place by the launcher once the game ends: docs/engine/updates.md;
+    # a nightly's none, its version no release's)
+    if not nightly():
+        shutil.copyfile(os.path.join(ROOT, 'port', 'update.py'), os.path.join(game, 'update.py'))
     shutil.copyfile(os.path.join(ROOT, 'LICENSE'), os.path.join(game, 'licenses', 'LICENSE.cyberworld.txt'))
     shutil.copyfile(os.path.join(ROOT, 'build', 'aarch64', 'licenses', 'mGBA.txt'),
                     os.path.join(game, 'licenses', 'LICENSE.mgba.txt'))
     with open(os.path.join(game, 'rom', 'PUT_YOUR_ROM_HERE.txt'), 'w') as f:
         f.write('Copy your own Mega Man Battle Network 6: Cybeast Gregar (USA) .gba file into this folder.\n')
+    if nightly():
+        nightly_port(port, game)
     print('packaged', port)
     return port
+
+
+def nightly_port(port, game):
+    """A nightly's port beside the release's: its folder cyberworld-nightly/ (the game's data with it, its
+    saves apart) and its launcher Cyberworld Endless Nightly.sh; without port.json and gameinfo.xml, which
+    are the release's listing in PortMaster (docs/engine/nightly.md)."""
+    launcher = os.path.join(port, 'Cyberworld Endless.sh')
+    with open(launcher) as f:
+        text = f.read()
+    assert 'GAMEDIR=/$directory/ports/cyberworld\n' in text
+    with open(os.path.join(port, 'Cyberworld Endless Nightly.sh'), 'w') as f:
+        f.write(text.replace('GAMEDIR=/$directory/ports/cyberworld\n', 'GAMEDIR=/$directory/ports/cyberworld-nightly\n'))
+    for name in ('Cyberworld Endless.sh', 'gameinfo.xml', 'port.json'):
+        os.remove(os.path.join(port, name))
+    os.rename(game, os.path.join(port, 'cyberworld-nightly'))
 
 
 def atlas(biomes='all', seeds='1', baseline=False):
@@ -4293,7 +4417,7 @@ def online_pair(rest):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('action', nargs='?', default='all', choices=['all', 'host', 'device', 'linux', 'windows', 'android', 'macos', 'ios', 'flatpak', '3ds', 'switch', 'vita', 'psp', 'ps4', 'ps5', 'run', 'web', 'serve', 'release', 'package', 'shot', 'asan', 'test', 'lint', 'clean', 'atlas', 'tiles', 'sizes', 'tour', 'pacing', 'economy', 'npc-anims', 'xdiff', 'xrecords', 'scenarios', 'screenshots', 'clips', 'town', 'world', 'symbols', 'server', 'server-run', 'server-test', 'online-pair'])
+    ap.add_argument('action', nargs='?', default='all', choices=['all', 'host', 'device', 'linux', 'windows', 'android', 'macos', 'ios', 'flatpak', '3ds', 'switch', 'vita', 'psp', 'ps4', 'ps5', 'run', 'web', 'serve', 'release', 'nightly', 'package', 'shot', 'asan', 'test', 'lint', 'clean', 'atlas', 'tiles', 'sizes', 'tour', 'pacing', 'economy', 'npc-anims', 'xdiff', 'xrecords', 'scenarios', 'screenshots', 'clips', 'town', 'world', 'symbols', 'server', 'server-run', 'server-test', 'online-pair'])
     ap.add_argument('rest', nargs=argparse.REMAINDER)
     a = ap.parse_args()
     global ACTION
@@ -4416,6 +4540,20 @@ def main():
     if a.action == 'serve':
         build('web')
         serve(*a.rest[:1])
+        return
+    if a.action == 'nightly':
+        # (dev's game each night, its saves apart: .github/workflows/nightly.yml, docs/engine/nightly.md;
+        # Android's APK the same way, CYBERWORLD_NIGHTLY=1 build.py android)
+        os.environ['CYBERWORLD_NIGHTLY'] = '1'
+        build('aarch64')
+        build('linux')
+        build('web')
+        os.makedirs(RELEASE, exist_ok=True)
+        port_release()
+        appimage()
+        windows_release()
+        nightly_web()
+        nightly_notes()
         return
     if a.action == 'release':
         build('aarch64')

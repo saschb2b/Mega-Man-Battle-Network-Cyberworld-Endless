@@ -53,11 +53,11 @@ static struct {
 	UpdateWay way;
 	const char *key;           /* this copy's file in update.json, where it installs one */
 	char url[300];             /* update.json's address (a developer's may differ) */
-	char from[24];             /* this build's version */
+	char from[48];             /* this build's version (a nightly's 0.25.0+37.gabc12345.nightly) */
 	char boxed[32];            /* the version the title's box last offered (settings.ini) */
 	char pending[32];          /* the version the last update handed over to (settings.ini) */
 	char installed[32], missed[32];   /* ... which went in, or did not */
-	char agent[64];            /* the requests' User-Agent */
+	char agent[72];            /* the requests' User-Agent: CyberworldEndless/ and from */
 	UpdateRelease found;       /* the newer release, written before the state says FOUND */
 	char changes[CHANGES_MAX]; /* ... its changes (update.json's), the same */
 	SDL_atomic_t state, percent, stop, busy;

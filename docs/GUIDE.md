@@ -1883,6 +1883,25 @@ they are. The line shows on the title only, never in a run.
 in `settings.ini`) and on again. The iPhone and iPad app updates through
 SideStore or AltStore, as before.
 
+### The nightly
+
+To play what is coming before it is released, the
+[nightly](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/tag/nightly)
+is the game as it stands each night, with what was merged since the last
+release, and the faults that came with it. It comes for Linux (an
+AppImage, which AppImageUpdate or Gear Lever keep up to date), Windows
+(a zip), PortMaster handhelds (a zip for `ports/`: **Cyberworld Endless
+Nightly** in the list), Android (**Cyberworld Nightly**, an app beside
+the release's) and the browser
+([play-nightly](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play-nightly/)).
+The title shows its version as `v0.25.0+37 nightly`: name it in a
+report.
+
+It keeps its own saves, apart from the release's, so a run it saves
+never meets an older build. To take your progress along, export your
+saves in the release's SAVES and import them in the nightly's. It does
+not update itself in the game: download the next one from the same page.
+
 ## Discord
 
 On Windows, Linux and macOS, with the Discord app open on the same

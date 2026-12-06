@@ -520,6 +520,20 @@ jobs:
           path: build/site
           include-hidden-files: true
           retention-days: 14
+      # (the nightly's page at play-nightly/, from the nightly pre-release,
+      # which this publish would otherwise take down until the next night:
+      # nightly.yml, docs/engine/nightly.md)
+      - name: The nightly's page
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release download nightly -p cyberworld-endless-nightly-web.zip -D .build/nightly-web --clobber; then
+            unzip -q -o .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
+          else
+            echo "no nightly yet: the site goes without its page"
+          fi
       - name: Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "channel.h"
 #include "gfx.h"
 #include "minifont.h"
 #include "options_news.h"
@@ -21,13 +22,13 @@ void title_version_tick(bool menu) {
 }
 
 /* The build, for a report (v0.5.0 beta, v0.5.0+12 a dozen commits on; 0.1
- * to 0.4 were alphas) */
+ * to 0.4 were alphas; a nightly's v0.25.0+37 nightly, channel.h) */
 static const char *version_words(char *v, size_t n) {
 	const char *cw = CW_VERSION;
 	if (!strncmp(cw, "dev", 3) || !strncmp(cw, "0.0.1+git", 9)) snprintf(v, n, "dev");
 	else {
 		const char *g = strstr(cw, ".g");
-		snprintf(v, n, "v%.*s%s", g ? (int)(g - cw) : (int)strlen(cw), cw, !strncmp(cw, "0.", 2) ? " beta" : "");
+		snprintf(v, n, "v%.*s%s", g ? (int)(g - cw) : (int)strlen(cw), cw, CHANNEL_NIGHTLY ? " nightly" : !strncmp(cw, "0.", 2) ? " beta" : "");
 	}
 	return v;
 }
