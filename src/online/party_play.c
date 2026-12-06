@@ -807,6 +807,7 @@ void party_play_describe(FILE *f) {
 		fprintf(f, "party %s frame %u\npartyagreed %u\npartylink %s\n", (unsigned)PP.stage < 6 ? stages[PP.stage] : "other",
 			(unsigned)(PP.core ? party_core_frames(PP.core) : 0), PP.agreed, PP.alone ? "alone" : PP.down_since ? "down" : "up");
 	if (last_over[0]) fprintf(f, "partyover %s\n", last_over);
+	party_marks_record_describe(f);
 	if (PP.core && PP.stage == PP_RESULTS) {
 		unsigned shown = party_core_navi_hp(PP.core), own = party_core_hp(PP.core, viewer());
 		fprintf(f, "partyresults hp %u own %u %s\n", shown, own, shown == own ? "agree" : "APART");

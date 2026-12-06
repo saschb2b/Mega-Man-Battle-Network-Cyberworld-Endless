@@ -393,7 +393,8 @@ static void hash_out(Arena *a, uint32_t frame, uint64_t h) {
 		--a->npending;
 	}
 	a->pending[a->npending++] = (Hashed){ frame, h };
-	printf("arena: frame %" PRIu32 " hash %016" PRIx64 "\n", frame, h);
+	/* (and the ticks waited on keys so far, of the battle's: a stall's when in the log, issue #1033) */
+	printf("arena: frame %" PRIu32 " hash %016" PRIx64 " (stalls %" PRIu32 " in %" PRIu32 " ticks)\n", frame, h, a->stalls, a->ticks);
 	/* (--dev arena's rollback tried compares these: the game's state, without the sound's fields) */
 	if (a->roll_window >= 0) printf("arena: frame %" PRIu32 " the game's hash %016" PRIx64 "\n", frame, h);
 }

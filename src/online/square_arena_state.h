@@ -51,6 +51,9 @@ typedef struct {
 	int folder;               /* the folder carried, 0-2 */
 	OnlineSnapshot s;
 	ArenaPings pings;         /* the round trips measured, for the delay asked for (arena_sync.h) */
+	/* the last challenge's or Yes's ask, as sent: the round trip, the window and where it came from (the state's
+	 * `arenaask`; issue #1033: a machine under load guesses a smaller window and measures a longer trip) */
+	struct { uint32_t ms; unsigned window; const char *from; } ask;
 	uint32_t notice_serial;   /* the notices' serial as my challenge went */
 	uint32_t quiet_notice;    /* a refusal's come while the Square was held: never shown in the corner */
 	ArenaNetLink link;

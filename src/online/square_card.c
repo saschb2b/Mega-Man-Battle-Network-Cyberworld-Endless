@@ -98,18 +98,26 @@ void square_arena_describe(FILE *f) {
 		"memory" };
 	if (SA.stopped) fprintf(f, "arenastop %s\n", (unsigned)SA.stop < sizeof stops / sizeof *stops ? stops[SA.stop] : "other");
 	square_team_describe(f);
+	/* (the last ask as sent: the round trip, the window, where the window came from and what of the trip it leaves
+	 * uncovered, the server's to cover with a delay; issue #1033) */
+	if (SA.ask.from)
+		fprintf(f, "arenaask %u ms window %u %s past %u\n", (unsigned)SA.ask.ms, SA.ask.window, SA.ask.from,
+			(unsigned)arena_ask_ms(SA.ask.ms, SA.ask.window));
 	/* (the battle's link through a drop, v21: down now, my keys sent again, the others' asked for) */
 	/* (v31: then my keys' own delay and the other's, START's; v32: the others' frames come first by a datagram and by
-	 * the WebSocket, and whether the datagrams' way is up) */
-	if (SA.link.match)
+	 * the WebSocket, and whether the datagrams' way is up; `arenaudp` the first of those alone, to keep and see move) */
+	if (SA.link.match) {
 		fprintf(f, "arenalink %s resent %u asks %u own %u %u udp %u socket %u %s\n", SA.link_down ? "down" : "up",
 			(unsigned)SA.link.resent, (unsigned)SA.link.asks, SA.link.link.own, SA.link.link.peer_own, (unsigned)SA.link.by_udp,
 			(unsigned)SA.link.by_socket, online_udp_up() ? "udpup" : "udpdown");
-	/* (the ticks the battle waited on keys: a drop the datagrams rode out waits none, v32) */
+		fprintf(f, "arenaudp %u\n", (unsigned)SA.link.by_udp);
+	}
+	/* (the ticks the battle waited on keys: a drop the datagrams rode out waits none, v32; and the frames it has settled,
+	 * to see it move through a drop whatever the machine's load, issue #1033) */
 	if (SA.arena) {
 		ArenaNumbers n;
 		arena_numbers(SA.arena, &n);
-		fprintf(f, "arenastalls %u\n", (unsigned)n.stalls);
+		fprintf(f, "arenastalls %u\narenaframes %u\n", (unsigned)n.stalls, (unsigned)n.frames);
 	}
 	const SquareBout *b = square_arena_last();
 	fprintf(f, "bouts %u\nbout %s", b->bouts, b->result < 5 ? results[b->result] : "other");

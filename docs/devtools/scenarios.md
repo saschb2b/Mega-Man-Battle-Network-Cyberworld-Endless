@@ -271,6 +271,22 @@ STEPS = online.course(
   A NetBattle from the Square is BN6's own link battle on two cores a
   game and takes half a minute whatever is done; the others stay under
   thirty seconds.
+- **Read what the clock times before stepping another game.** A game
+  not stepped runs on at the clock's pace, so whatever it shows for a
+  time of the clock (the dive's band, a line three and a half seconds;
+  whose battle, two and a half; a crewmate away, kept ten seconds by the
+  server; a crew's field the bots win in six) is read in that game before
+  the course steps another, or read from a record the game keeps of it
+  (`marksdrawn`). Under load each step costs more of the clock: issue
+  #1034's band was shown and gone while Alpha's results were paged, and
+  #1033's crews read four games in turn after their field had ended. A
+  dive's layer, stepped, runs its frames faster than the clock, so a look
+  there over the clock's seconds is `paced(COND, GAME, SECONDS)`, a
+  `repeat` whose fifth item is the least seconds of the clock a try takes.
+  And what depends on the machine's speed (the Arena's window guessed
+  from the run's own core, its delay the server's answer to it) is held
+  by what it is made of (`arenaask WINDOW guessed`), not by one machine's
+  numbers.
 - **What stays apart from the layout.** The Square's places are its
   seed's (120's: `tests/scenarios/online_square.py` lists them); the
   week's net is the server's own (its key and the calendar week), so a
@@ -297,7 +313,7 @@ none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 `myoffer`, `challenge none|to NAME|from NAME`, `arena idle|sent|...|
 battle|over` with `arenacard won|lost|stopped`, `arenahp MINE HIS`, `rematch`,
 `arenalooks on|none` (the bout's looks, [Looks in a NetBattle](../online/arena/looks.md))
-and `arenastop apart|left|...` (why the last match stopped) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
+and `arenastop apart|left|...` (why the last match stopped), `arenaask MS ms window W guessed|kept|first|set|delay past MS` (the last challenge's or Yes's ask: the round trip, the window and where it came from, what of the trip it leaves uncovered) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
 `weekoffer none|new|again|on|trade|stamp`, `week N`, `weekboard WORDS`; on
 a dive with its link `divers N: NAMES`, `diver NAME at X Y`, `tags N:
 NAMES` (the names shown over the divers' heads, `NAME+K` where K more

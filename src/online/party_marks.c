@@ -64,8 +64,16 @@ static const char *named(const OnlineSnapshot *s, uint32_t id) {
 	return "";
 }
 
+/* the field's record of what was drawn (issue #1033): the frames drawn with marks, the most marks on one, and whether
+ * any had two marks meeting or a plate over a MegaMan or another plate; from a field's seats to the next field's, so
+ * that each game of a crew is read after the field as during it (four games read in turn outlasted a field the bots won
+ * in six seconds) */
+static struct { unsigned frames, most; bool met, covered, on; } record;
+
 void party_marks_seats(const uint32_t seats[PARTY_MOST], unsigned mine) {
 	static OnlineSnapshot s;   /* (large: kept off the stack) */
+	memset(&record, 0, sizeof record);
+	record.on = true;
 	const char *names[PARTY_MOST];
 	int arrow = pixfont_width(PIXFONT_PLAY, 1) + 1;
 	if (seats) online_transport_snapshot(&s);
@@ -194,6 +202,20 @@ static void layout(const Seen *v, unsigned mine, int ox, int oy, Placed out[PART
 	}
 }
 
+/* whether any two marks meet, and whether any plate meets a MegaMan's body or another plate (issue #886) */
+static void judge(const Seen *v, const Placed m[PARTY_MOST], bool *apart, bool *clear) {
+	*apart = *clear = true;
+	for (unsigned i = 0; i < v->count; ++i) {
+		Box name = { m[i].pair.left + (m[i].pair.w - m[i].name_w) / 2, m[i].pair.top, m[i].name_w, NAME_H }, q = m[i].pair;
+		for (unsigned j = 0; j < v->count; ++j) {
+			Box o = m[j].pair;
+			Box on = { o.left + (o.w - m[j].name_w) / 2, o.top, m[j].name_w, NAME_H };
+			if (j < i) *apart &= !meets(name, on);
+			*clear &= !meets(q, body(v->x[j] - P.core_x, v->y[j] - P.core_y)) && (j == i || !meets(q, o));
+		}
+	}
+}
+
 /* a mark: the player's own behind the PET's arrow, in its orange; on a plate, so that it reads over any panel or sprite;
  * a partner's HP under his name, as BN6 writes an enemy's under him and in its digits (his own is in the HP box; issue
  * #717) */
@@ -211,6 +233,14 @@ void party_marks_draw(struct mCore *c, unsigned mine, unsigned n) {
 	last = now;
 	if (still > HELD) return;
 	layout(&v, mine, P.core_x, P.core_y, m);
+	if (v.count) {
+		bool apart, clear;
+		judge(&v, m, &apart, &clear);
+		++record.frames;
+		if (v.count > record.most) record.most = v.count;
+		record.met |= !apart;
+		record.covered |= !clear;
+	}
 	for (unsigned i = 0; i < v.count; ++i) {
 		bool own = v.seat[i] == mine;
 		const char *tag = tags[v.seat[i]];
@@ -235,23 +265,24 @@ void party_marks_describe(FILE *f, struct mCore *c, unsigned mine, unsigned n) {
 	/* (where his mark stands on the 240x160 picture: its name's plate's left, top and width; its whole plate, the HP under
 	 * the name, and his body; whether any two names meet, and whether any plate meets a MegaMan's body: issue #886) */
 	layout(&v, mine, P.core_x, P.core_y, m);
-	bool apart = true, clear = true;
+	bool apart, clear;
+	judge(&v, m, &apart, &clear);
 	for (unsigned i = 0; i < v.count; ++i) {
 		unsigned k = v.seat[i];
 		Box name = { m[i].pair.left + (m[i].pair.w - m[i].name_w) / 2, m[i].pair.top, m[i].name_w, NAME_H };
 		Box b = body(v.x[i] - P.core_x, v.y[i] - P.core_y), q = m[i].pair;
 		fprintf(f, "mark%u %s at %d %d width %d hp %u tag %s\n", k, k == mine ? "own" : "crew", name.left, name.top, name.w, v.hp[i], tags[k]);
 		fprintf(f, "plate%u %d %d %d %d seat %d %d %d %d\n", k, q.left, q.top, q.w, q.h, b.left, b.top, b.w, b.h);
-		for (unsigned j = 0; j < v.count; ++j) {
-			Box o = m[j].pair;
-			Box on = { o.left + (o.w - m[j].name_w) / 2, o.top, m[j].name_w, NAME_H };
-			if (j < i) apart &= !meets(name, on);
-			clear &= !meets(q, body(v.x[j] - P.core_x, v.y[j] - P.core_y)) && (j == i || !meets(q, o));
-		}
 	}
 	/* (none drawn while the clock holds: "held") */
 	bool held = v.count && still > HELD;
 	fprintf(f, "marks %u %s\n", v.count, held ? "held" : apart ? "apart" : "MEET");
 	fprintf(f, "plates %u %s\n", v.count, held ? "held" : clear ? "clear" : "COVER");
+}
+
+void party_marks_record_describe(FILE *f) {
+	if (!record.on) return;
+	fprintf(f, "marksdrawn %u %s frames %u\n", record.most, record.met ? "MEET" : "apart", record.frames);
+	fprintf(f, "platesdrawn %u %s\n", record.most, record.covered ? "COVER" : "clear");
 }
 

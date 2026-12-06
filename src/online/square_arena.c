@@ -65,6 +65,7 @@
 #include "arena_pair.h"
 #include "arena_report.h"
 #include "arena_view.h"
+#include "arena_window.h"
 #include "arena_wire.h"
 #include "arena_words.h"
 #include "devtools.h"
@@ -118,11 +119,14 @@ static bool out_udp(void *context, const uint8_t *data, size_t size) {
 static uint32_t asked(unsigned *window) {
 	if (dev.arena_delay > 0) {
 		*window = 1;
-		return dev.arena_delay > 1 ? (uint32_t)((dev.arena_delay - 1) * 1000 / 60) : 0;
+		uint32_t ms = dev.arena_delay > 1 ? (uint32_t)((dev.arena_delay - 1) * 1000 / 60) : 0;
+		SA.ask.ms = ms, SA.ask.window = 1, SA.ask.from = "delay";
+		return ms;
 	}
 	*window = dev.arena_window >= 0 ? (unsigned)dev.arena_window : arena_window_kept();
 	printf("arena: asking with the round trips' %u ms and a window of %u (%u ms past it)\n", (unsigned)SA.latency, *window,
 		(unsigned)arena_ask_ms(SA.latency, *window));
+	SA.ask.ms = SA.latency, SA.ask.window = *window, SA.ask.from = dev.arena_window >= 0 ? "set" : arena_window_from();
 	return SA.latency;
 }
 
