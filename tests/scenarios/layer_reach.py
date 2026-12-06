@@ -2,7 +2,8 @@
 need not line up with what he means, but never across a gap. One blue
 Mystery Data, 52 units off: from the floor it stands on, straight along
 it, A takes it; from a platform across a panel of void, sixteen panels'
-walk round, A does nothing, as BN6 would make MegaMan walk there."""
+walk round, A does nothing, as BN6 would make MegaMan walk there. Up a
+ramp, which he walks, A still reaches what stands at its top."""
 
 # (an act's middle layer, BN6's alone: its blue Mystery Data at (108,
 # -380) stands on a walkway running on along -x, panels at x 76 and 44,
@@ -10,6 +11,10 @@ walk round, A does nothing, as BN6 would make MegaMan walk there."""
 # MegaMan put down 52 units off it on either side, facing it: facing 1 +x,
 # 5 -x)
 LAYER = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 5 --run-depth 2 --dev quiet'
+# (an Undernet layer with a stair two panels wide climbing +x from world
+# (-68, 196) to floor 32 high, a blue Mystery Data at its top, (12, 244);
+# docs/rom/net-maps.md's Height layer)
+RAMP = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 4 --net-biome 5 --run-depth 5 --dev quiet'
 
 ARRIVE = [
     ('do', 'wait 150; mash A 300; wait 20'),                    # the arrival's words paged
@@ -41,5 +46,16 @@ MANY = {
         ('do', 'press A; wait 60'),
         ('expect', 'chat=closed'),
         ('same', 'bluetaken'),
+    ]),
+    # up a ramp: walked most of the way up from its foot, MegaMan still
+    # under the raised floor's height, and A takes what stands at its top
+    # (the ramp's walls stand beside it, none across; BN6's own probe takes
+    # nothing more than 8 units above or below him, so not from its foot)
+    'up-a-ramp': dict(START=RAMP, STEPS=ARRIVE + [
+        ('keep', 'bluetaken'),
+        ('do', 'place -64 244 1; wait 10; hold UP+RIGHT 26; wait 10; press A; wait 60'),
+        ('expect', 'chat=open'),
+        *PAGED,
+        ('moved', 'bluetaken', 1),
     ]),
 }

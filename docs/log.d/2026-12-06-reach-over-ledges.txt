@@ -1,3 +1,3 @@
 by: claude-code/claude-opus-5-5
 at: 2026-12-06T12:00:00Z
-* **Update**: game/fidelity.md (A's reach: the wide reach held to floor MegaMan could walk straight across, never over a gap, a ledge or onto another walkway, read against the map's walls in RAM; issue #1018), code/director.md (`talk_line.c`).
+* **Update**: game/fidelity.md (A's reach: the wide reach held to floor MegaMan could walk straight across, never over a gap, a ledge or onto another walkway, read against the walls in RAM that stand on void; issue #1018), code/director.md (`talk_line.c`).

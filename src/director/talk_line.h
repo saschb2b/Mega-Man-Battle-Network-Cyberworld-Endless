@@ -10,13 +10,14 @@
  * it in the Net. */
 #define TALK_LINE_BN6_REACH 16
 
-/* Whether MegaMan, at (x0, y0) and height z, could walk straight towards
- * (x1, y1) until BN6's own reach (TALK_LINE_BN6_REACH plus the object's
- * ring, `ring`) would meet it: no wall of the map's coordinate data, as
- * the game holds it now, stands across that line at his height. A gap, a
- * ledge or another walkway's edge stops it; a ramp does not (its walls
- * stand beside it), nor a counter BN6 talks across (its keeper within
- * BN6's own reach of its front). */
+/* Whether MegaMan, at (x0, y0) and height z on the layer's map, could
+ * walk straight towards (x1, y1) until BN6's own reach
+ * (TALK_LINE_BN6_REACH plus the object's ring, `ring`) would meet it: no
+ * wall of the map's coordinate data, as the game holds it now, stands
+ * across that line at his height on a panel the layer leaves void. A gap,
+ * a ledge or another walkway's edge stops it; a ramp does not (its walls
+ * stand beside it), nor a counter (its ring on its own panels: BN6 talks
+ * across one). */
 bool talk_line_clear(int x0, int y0, int z, int x1, int y1, int ring);
 
 #endif

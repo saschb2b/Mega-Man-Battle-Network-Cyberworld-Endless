@@ -5,8 +5,13 @@
  * line from MegaMan towards the object is read against the walls the
  * game itself holds him back with: the map's coordinate data in RAM
  * (BN6_MAP_COORDS, docs/rom/net-maps.md, Map buffers), a layer's as it
- * was installed and a liberated fence's as it stands. Read only: nothing
- * of a layer's making depends on it. */
+ * was installed and a Rush gap's as he has bridged it. A wall counts
+ * where it stands on a panel the layer leaves void, the edge of a gap or a
+ * ledge: a counter's and a prop's rings stand on their own panels, and BN6
+ * talks across a counter (its talk is a probe's circle against the
+ * keeper's, no line at all; the keeper's centre shifted to the counter's
+ * front, docs/rom/net-maps.md, Counters). Read only: nothing of a layer's
+ * making depends on it. */
 #include "talk_line.h"
 
 #include <math.h>
@@ -15,6 +20,7 @@
 #include "bn6_map.h"
 #include "emu.h"
 #include "flags.h"
+#include "netmap.h"
 
 /* The walls' section's entries the buffer can hold: past it, a count that
  * is not one (nothing read, the line taken as clear). */
@@ -48,6 +54,19 @@ static bool wall_at(uint32_t count, uint16_t key, int z) {
 	return false;
 }
 
+/* Whether wall cell `key` touches a panel the layer leaves void: a corner
+ * of it on one (a floor's ring lies in the cells round its edge, and the
+ * panels lie 4 units off the cells, so a ring cell straddles that edge). */
+static bool on_void(uint16_t key) {
+	int x0 = ((int)(key % BN6_COORD_KEY_SPAN) - 127) * 8, y0 = ((int)(key / BN6_COORD_KEY_SPAN) - 127) * 8;
+	for (int k = 0; k < 4; ++k) {
+		int gx, gy;
+		if (!netmap_panel(x0 + (k & 1 ? 7 : 0), y0 + (k & 2 ? 7 : 0), &gx, &gy)) continue;
+		if (gx < 0 || gy < 0 || gx >= MAP_W || gy >= MAP_H || layer.cell[gy][gx] == C_VOID) return true;
+	}
+	return false;
+}
+
 static uint16_t cell_key(int x, int y) {
 	int cx = x >> 3, cy = y >> 3;   /* (arithmetic: floor) */
 	return (uint16_t)((cy + 127) * BN6_COORD_KEY_SPAN + cx + 127);
@@ -67,7 +86,7 @@ bool talk_line_clear(int x0, int y0, int z, int x1, int y1, int ring) {
 		uint16_t key = cell_key(x0 + (int)lround(dx * s), y0 + (int)lround(dy * s));
 		if (key == last) continue;
 		last = key;
-		if (key != own && wall_at(count, key, z)) return false;
+		if (key != own && on_void(key) && wall_at(count, key, z)) return false;
 	}
 	return true;
 }

@@ -59,9 +59,10 @@ static void npc_centre(uint32_t o, int *x, int *y) {
 }
 
 /* Whether MegaMan could walk straight up to NPC object o, centred at
- * (cx, cy), till BN6's own reach meets its ring (talk_line.c). */
+ * (cx, cy), till BN6's own reach meets its ring (talk_line.c); on the
+ * layer's map alone, the Net Square's and BN6's own as ever. */
 static bool npc_walkable(uint32_t o, int cx, int cy) {
-	return talk_line_clear(bn6_player_x(), bn6_player_y(), bn6_player_z(), cx, cy, emu_read8(o + BN6_NPC_RADIUS));
+	return !director_arrived() || talk_line_clear(bn6_player_x(), bn6_player_y(), bn6_player_z(), cx, cy, emu_read8(o + BN6_NPC_RADIUS));
 }
 
 /* The NPC slot A means, or -1. */
