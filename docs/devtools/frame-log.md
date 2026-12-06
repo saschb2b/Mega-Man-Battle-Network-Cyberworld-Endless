@@ -78,3 +78,15 @@ kept; the other lines of `log.txt` are written as they are printed, as
 before, each one a stall of that size where it falls (a song's start, a
 layer made). Elsewhere a frame line is printed as it is said, for the
 tools that read the log as it grows.
+
+## A note at a step
+
+A part of the game whose freeze a player reported, and no run here
+showed, writes a line of its own where it changes step (`frame_log_note`,
+`src/core/frame_log.c`): printed at once, the 3DS's kept lines written
+with it, so the last line in `log.txt` names where a game stopped. The
+first is AsterLand's counter (issue #933, a New 3DS that froze buying
+chips there): `aster: shop N's screen at step 0xSS, R rows, C copies left
+to order` each time BN6's shop screen changes step, and `aster: the shop
+screen closed` (`counter_log`, `src/world/aster_land.c`). Only with the
+frame log on, so a player's game pays the write only when asked to.

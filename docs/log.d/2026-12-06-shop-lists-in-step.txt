@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T12:00:00Z
+* **Update**: rom/scripts-and-shops.md (BN6's list check and list builder measured in Gregar: every frame, an id or a code the ROM copy lacks clears the list whole; issue #929), engine/emulation/layer.md (the cause: a CONTINUE in Lan's HP left the shops' stock unwritten; the shops kept in step with their ROM copy each few frames and its log line; every keeper's stock asked before his screen), world/home/home-shop.md (both counters say they are sold out before an empty list), game/economy/measuring.md (an empty dealer's stock counted by the report, none allowed), devtools/frame-log.md (a note at a step: AsterLand's counter logs each step of BN6's shop screen with the frame log on; issue #933).

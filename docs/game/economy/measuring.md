@@ -22,7 +22,9 @@ apart:
   traders and gates are the game's own; each Mystery Data's content by
   `loot_mystery_roll` (moved out of `layer_objs.c` for this, the same
   rolls in the same order); each Net Dealer's stock by
-  `shop_dealer_stock`, the NaviCust vendor's by `shop_program_stock`; the
+  `shop_dealer_stock` (a dealer with nothing to sell is counted at the
+  report's end and among the numbers outside their band: none may be,
+  issue #929), the NaviCust vendor's by `shop_program_stock`; the
   requests' pay by `jobs_offers`; a guardian's Guardian Data (his Navi
   chip, five HPMemory, and the BugFrags his draft pays skipped). The
   BugFrag table sets an act's BugFrags (Mystery Data, requests, BN6's

@@ -74,7 +74,7 @@ static int person_script(TextArchive *t, const PlaceFolk *p) {
 	 * the profile lacks one: order_looks.h) */
 	int offer[LOOKS_SHOP_COUNT], n = shop == SHOP_ORDER ? looks_shop_offer(offer) : 0;
 	if (n) return order_looks_script(t, shop, face, p->folk.words, place_order_closed, offer, n);
-	if (p->shop) return ta_counter(t, shop, face, p->folk.words, shop == SHOP_ORDER ? HOME_ORDER_FLAG : -1, place_order_closed);
+	if (p->shop) return ta_counter(t, shop, face, p->folk.words, shop == SHOP_ORDER ? HOME_ORDER_FLAG : -1, place_order_closed, place_sold_out);
 	return job_script(t, p->asker - 1, face, p->folk.words);
 }
 
