@@ -37,15 +37,15 @@ typedef struct {
 
 /* Adds to `b` a piece of words `w` x `h` from (x, y) */
 void lib_box_words(LibBox *b, int x, int y, int w, int h);
-/* Whether every piece of `b`'s words stands in its field `mx` columns and
- * `my` rows clear of its edge, and the box in the picture */
-bool lib_box_fits(const LibBox *b, int mx, int my);
 
-/* The stakes box: the stakes' line `a`, the first turn's `b` and the
- * Surrounded line `c` (lib_stakes_words, lib_surrounded_words), in BN5's
- * window (`bn5`) or the PET's box; its left edge at x (`left`) or its
- * right, its top at y */
-void lib_stakes_box(const char *a, const char *b, const char *c, bool bn5, int x, int y, bool left, LibBox *o);
+/* The stakes box's words: the stakes' line, the first turn's and the
+ * Surrounded line (lib_stakes_words, lib_surrounded_words; "" none) */
+typedef struct {
+	const char *stakes, *first, *around;
+} LibStakesLines;
+/* The stakes box of `w`, in BN5's window (`bn5`) or the PET's box; its
+ * left edge at x (`left`) or its right, its top at y */
+void lib_stakes_box(const LibStakesLines *w, bool bn5, int x, int y, bool left, LibBox *o);
 /* ... drawn with the stakes of the command under the cursor (nothing where
  * it stakes nothing) */
 void lib_stakes_draw(bool bn5, int x, int y, bool left);

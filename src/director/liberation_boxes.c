@@ -29,7 +29,9 @@ void lib_box_words(LibBox *b, int x, int y, int w, int h) {
 	if (b->n < LIB_BOX_WORDS) b->words[b->n++] = (SDL_Rect){ x, y, w, h };
 }
 
-bool lib_box_fits(const LibBox *b, int mx, int my) {
+/* Whether every piece of `b`'s words stands in its field `mx` columns and
+ * `my` rows clear of its edge, and the box in the picture */
+static bool fits(const LibBox *b, int mx, int my) {
 	if (b->box.x < 0 || b->box.y < 0 || b->box.x + b->box.w > EMU_W || b->box.y + b->box.h > EMU_H) return false;
 	for (int i = 0; i < b->n; ++i) {
 		const SDL_Rect *t = &b->words[i];
@@ -44,8 +46,8 @@ static int caps_width(const char *s) { return look_caps_width(s) + 1; }
 
 /* ---- the stakes ---- */
 
-void lib_stakes_box(const char *a, const char *b, const char *c, bool bn5, int x, int y, bool left, LibBox *o) {
-	int wa = width(a), wb = width(b), wc = width(c);
+void lib_stakes_box(const LibStakesLines *l, bool bn5, int x, int y, bool left, LibBox *o) {
+	int wa = width(l->stakes), wb = width(l->first), wc = width(l->around);
 	int second = wb + (wb && wc ? COLUMN_GAP : 0) + wc, lines = second ? 2 : 1;
 	int tw = wa > second ? wa : second;
 	/* (BN5's window: the frame's sides 4, its top 8 and its foot 5 of its
@@ -62,11 +64,16 @@ void lib_stakes_box(const char *a, const char *b, const char *c, bool bn5, int x
 	if (wc) lib_box_words(o, wb ? o->field.x + o->field.w - WORDS_IN - wc : tx, ty + LINE, wc, LOOK_TEXT_H);
 }
 
-/* The stakes' three lines: the Surrounded line whole where it has its line
- * to itself */
-static void stakes_lines(const LibStakes *s, char *a, char *b, char *c, size_t n) {
-	lib_stakes_words(s, a, n, b, n);
-	lib_surrounded_words(s, !b[0], c, n);
+/* The stakes' lines, into `t`: the Surrounded line whole
+ * where it has its line to itself */
+typedef struct {
+	char a[40], b[40], c[40];
+} StakesText;
+
+static LibStakesLines stakes_lines(const LibStakes *s, StakesText *t) {
+	lib_stakes_words(s, t->a, sizeof t->a, t->b, sizeof t->b);
+	lib_surrounded_words(s, !t->b[0], t->c, sizeof t->c);
+	return (LibStakesLines){ t->a, t->b, t->c };
 }
 
 void lib_stakes_draw(bool bn5, int x, int y, bool left) {
@@ -75,17 +82,18 @@ void lib_stakes_draw(bool bn5, int x, int y, bool left) {
 	int fx, fy;
 	lib_faced(&fx, &fy);
 	if (!lib_battle_stakes(fx, fy, LB.menu, &s)) return;
-	char a[40], b[40], c[40];
-	stakes_lines(&s, a, b, c, sizeof a);
+	StakesText t;
+	LibStakesLines l = stakes_lines(&s, &t);
 	LibBox o;
-	lib_stakes_box(a, b, c, bn5, x, y, left, &o);
+	lib_stakes_box(&l, bn5, x, y, left, &o);
 	/* (BN5's window and the command window's white beside it, unshaded as
 	 * its lines are; or the PET's box, its lines' shade under them) */
 	SDL_Color white = bn5 ? rgba(240, 248, 240, 255) : LOOK_TEXT, shade = bn5 ? rgba(0, 0, 0, 0) : LOOK_SHADE;
 	if (bn5) lib_piece_frame(o.box.x, o.box.y, o.box.w, o.box.h);
 	else look_box(P.core_x + o.box.x, P.core_y + o.box.y, o.box.w, o.box.h, LOOK_NAVY);
-	const char *say[3] = { a, b[0] ? b : c, b[0] ? c : "" };
-	SDL_Color col[3] = { white, b[0] ? LOOK_GOLD : white, white };
+	bool first = t.b[0] != 0;
+	const char *say[3] = { t.a, first ? t.b : t.c, first ? t.c : "" };
+	SDL_Color col[3] = { white, first ? LOOK_GOLD : white, white };
 	for (int i = 0; i < o.n; ++i)
 		look_text(P.core_x + o.words[i].x, P.core_y + o.words[i].y, say[i], col[i], shade, TEXT_LEFT);
 }
@@ -126,39 +134,45 @@ static const char *unfit;
 static char unfit_words[48];
 
 static void check(const char *box, const LibBox *o, int mx, int my, const char *words) {
-	if (unfit || lib_box_fits(o, mx, my)) return;
+	if (unfit || fits(o, mx, my)) return;
 	unfit = box;
 	snprintf(unfit_words, sizeof unfit_words, "%s", words);
 }
 
-/* Every stakes the board can show, in both looks: what a win does, the
- * first turn's count, Surrounded or not */
+/* One stakes the board can show, in both looks: BN5's at the top left and
+ * clear of the Navi in play (its frame's foot ends 2 clear rows short of
+ * the box's), the PET's under its menu at `pet_y` */
+static void check_one(const LibStakes *s, int pet_y) {
+	StakesText t;
+	LibStakesLines l = stakes_lines(s, &t);
+	const char *longest = t.b[0] ? t.b : t.a;
+	LibBox o;
+	lib_stakes_box(&l, true, LIB_STAKES_X, LIB_STAKES_Y, true, &o);
+	check("stakes", &o, WORDS_IN, WORDS_TOP, longest);
+	if (!unfit && o.box.y + o.box.h - 2 > LIB_NAVI_TOP) {
+		unfit = "stakes over the Navi";
+		snprintf(unfit_words, sizeof unfit_words, "%s", t.a);
+	}
+	lib_stakes_box(&l, false, EMU_W - LIB_MENU_RIGHT, pet_y, false, &o);
+	check("stakes (PET)", &o, WORDS_IN, WORDS_TOP, longest);
+}
+
+/* Every stakes: what a win does (a dark panel's, the Darkloid's, a
+ * guardian's, a DarkHole's), the panels it frees, the first turn's count,
+ * Surrounded or not */
 static void check_stakes(void) {
 	/* (the PET's under a menu of three lines) */
 	const char *three[LIB_CMDS] = { "Liberation", "LongSwrd", "Pass" };
 	LibBox menu;
 	lib_menu_box(lib_faced_label(LIB_DARK), three, LIB_CMDS, EMU_W - LIB_MENU_RIGHT, LIB_MENU_Y, &menu);
 	int pet_y = menu.box.y + menu.box.h + LIB_MENU_GAP;
-	for (int kind = 0; kind < 4; ++kind)
-		for (int freed = 1; freed <= 19; ++freed)
-			for (int more = 0; more <= 8; ++more)
-				for (int around = 0; around < 2; ++around) {
-					LibStakes s = { .turns = LIB_TURNS, .freed = freed, .one_turn = more, .surrounded = around,
-					                .darkloid = kind == 1, .unit = kind == 2, .hole = kind == 3 };
-					char a[40], b[40], c[40];
-					stakes_lines(&s, a, b, c, sizeof a);
-					LibBox o;
-					lib_stakes_box(a, b, c, true, LIB_STAKES_X, LIB_STAKES_Y, true, &o);
-					check("stakes", &o, WORDS_IN, WORDS_TOP, b[0] ? b : a);
-					/* (BN5's above the Navi in play: its frame's foot ends 2
-					 * clear rows short of the box's) */
-					if (!unfit && o.box.y + o.box.h - 2 > LIB_NAVI_TOP) {
-						unfit = "stakes over the Navi";
-						snprintf(unfit_words, sizeof unfit_words, "%s", a);
-					}
-					lib_stakes_box(a, b, c, false, EMU_W - LIB_MENU_RIGHT, pet_y, false, &o);
-					check("stakes (PET)", &o, WORDS_IN, WORDS_TOP, b[0] ? b : a);
-				}
+	enum { KINDS = 4, FREED = 19, MORE = 9 };
+	for (int i = 0; i < KINDS * FREED * MORE * 2; ++i) {
+		int kind = i % KINDS, freed = 1 + i / KINDS % FREED, more = i / (KINDS * FREED) % MORE, around = i / (KINDS * FREED * MORE);
+		LibStakes s = { .turns = LIB_TURNS, .freed = freed, .one_turn = more, .surrounded = around,
+		                .darkloid = kind == 1, .unit = kind == 2, .hole = kind == 3 };
+		check_one(&s, pet_y);
+	}
 }
 
 /* Every command each Navi has, in BN5's window and the PET's menu, under

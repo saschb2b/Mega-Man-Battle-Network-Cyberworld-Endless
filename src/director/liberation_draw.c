@@ -24,7 +24,6 @@
 #include "emu.h"
 #include "gfx.h"
 #include "guardians.h"
-#include "liberation_battle.h"
 #include "liberation_boxes.h"
 #include "liberation_pick.h"
 #include "liberation_pieces.h"
