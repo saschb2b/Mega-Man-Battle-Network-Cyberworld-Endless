@@ -520,6 +520,18 @@ connection, a first message, a blob sent or taken; an exchange asked for
 while another runs waits for it. Online's transfer and cloud set their
 links at the start (`start_net.c`), as SAVES may not include online.
 
+**Beside a visit or a dive.** The cloud pushes wherever the saves were
+written, in the Square and on the shared dive too, while the Square's own
+link is open. The relay's connection is a link of its own
+(`ONLINE_LINK_RELAY` in `src/online/online_socket.h`), each system's
+socket and stream keeping a connection's state per link. Until 0.25.0
+they kept one connection: a push in the Square took over the Square's,
+its link read the push's bytes and then lost its connection when the
+push closed it, a drop and a resume on the desktops, and on Android the
+game closed outright, the stream's Java object deleted under the
+Square's worker (issue #1045). The `online-cloud` scenario pushes in the
+Square of a local server and holds the link to no resume.
+
 Checked end to end against a local server (`server/main.py`,
 `--dev online`): TURN ON from a folder with a run (the slot at
 generation 1), a restart pulling SAME ("in step"), ADD A SYSTEM's code
