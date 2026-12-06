@@ -152,7 +152,9 @@ set while Lan's HP's link on the left and down front is no way back,
 which sends their way-back marks off, piece 2; `0x1472` that the
 courier has been heard, which his words set and which sends his burst
 off, piece 2; `0x146B` that this visit's order was
-made at AsterLand's counter, piece 6; `0x147A` that a Glitch layer's
+made at AsterLand's counter, piece 6, and `0x14F4` that its list can order
+nothing (no chip it lists held with stock left), which the director keeps
+in AsterLand and the clerk's script asks before his screen; `0x147A` that a Glitch layer's
 copy was deleted and `0x147B` that its pick gave its chip ([the Glitch
 layer](../../game/glitch-layer.md)); `0x1473` the Yes of the Net
 Square's gate's questions and `0x1474`-`0x1476` its keeper's options,

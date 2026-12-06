@@ -66,10 +66,19 @@ bool aster_land_install(void) {
 	return true;
 }
 
+/* (the counter's sold-out line where the order's list would order nothing:
+ * kept as the visit begins and a few times a second, a chip the Chip
+ * Trader gives being one the list then shows) */
+static void order_none(void) {
+	if (shop_order_orderable() == 0) flag_set(ORDER_NONE_FLAG);
+	else flag_clear(ORDER_NONE_FLAG);
+}
+
 void aster_land_shops(void) {
 	ShopItem subs[SHOP_MAX_ITEMS];
 	shop_install(SHOP_SUBS_HOME, subs, shop_home_subs(run.depth, subs), true);
 	orders = shop_order_install();
+	order_none();
 }
 
 bool aster_land_front(int *x, int *y) {
@@ -114,6 +123,7 @@ void aster_land_frame(void) {
 	 * for a few times a second, the list being long) */
 	static int tick;
 	if (++tick % 8) return;
+	order_none();
 	int left = shop_order_left();
 	if (orders >= 0 && left >= 0 && left < orders) flag_set(HOME_ORDER_FLAG);
 }

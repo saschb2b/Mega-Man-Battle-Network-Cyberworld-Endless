@@ -552,6 +552,21 @@ int shop_order_install(void) {
 	return shop_order_left();
 }
 
+int shop_order_orderable(void) {
+	uint32_t data = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_SHOP_DATA);
+	if (data < BN6_EWRAM || data >= BN6_EWRAM_END) return -1;
+	static const int held[] = BN6_ORDER_HELD_FLAGS;
+	int slots = (int)emu_read32(desc(ORDER_SHOP) + 12), left = 0;
+	for (int i = 0; i < slots; ++i) {
+		uint32_t ram = order_entry(i, false);
+		int id = emu_read16(ram + 2), stock = emu_read8(ram + 1);
+		if (!emu_read8(ram) || !stock) continue;
+		for (size_t k = 0; k < sizeof held / sizeof *held; ++k)
+			if (flag_get(held[k] + id)) { left += stock; break; }
+	}
+	return left;
+}
+
 int shop_order_left(void) {
 	uint32_t data = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_SHOP_DATA);
 	if (data < BN6_EWRAM || data >= BN6_EWRAM_END) return -1;

@@ -13,6 +13,7 @@
 #include "rom.h"
 #include "run.h"
 #include "script_kit.h"
+#include "shop.h"
 
 /* The patch's end: under a vow, the Mr.Prog's word that it was the
  * layer's one; the patch marked given. */
@@ -165,6 +166,13 @@ int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char
 }
 
 void ta_shop_stocked(TextArchive *t, int shop, int gone) {
+	/* (the Order Service: what its list can order, the engine's flag; BN6's
+	 * check counts the chips its list leaves out too: shop_order_orderable) */
+	if (shop == SHOP_ORDER) {
+		uint8_t none[] = { 0xEF, 0x00, ORDER_NONE_FLAG & 0xFF, ORDER_NONE_FLAG >> 8, (uint8_t)gone, 0xFF };   /* ts_check_flag */
+		ta_bytes(t, none, sizeof none);
+		return;
+	}
 	uint8_t stock[] = { 0xEF, 0x22, (uint8_t)shop, 0xFF, (uint8_t)gone };   /* ts_check_shop_stock */
 	ta_bytes(t, stock, sizeof stock);
 }
