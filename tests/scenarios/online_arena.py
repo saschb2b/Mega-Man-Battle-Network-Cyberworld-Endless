@@ -157,7 +157,7 @@ MANY = {
         ('@beta', 'expect', 'arenalink~udpup'),
         ('keep', 'arenaudp arenaframes'),
         ('@beta', 'do', 'reconnect cut 4'),
-        soon('arenalink~down', 'beta', 120),
+        online.paced('arenalink~down', 'beta', 4),   # (looked for over the cut's four seconds of the clock)
         ('do', 'wait 180'),                         # three seconds into the cut
         # (Beta's frames came to Alpha by datagram with his WebSocket down, and Alpha's battle went on: over the WebSocket
         # alone none came and it stood. Not the ticks it waited, which a loaded machine's slow game makes whatever the
