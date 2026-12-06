@@ -30,6 +30,7 @@ import os
 import struct
 import subprocess
 import sys
+import in_docker  # noqa: E402  (a path as the container sees it: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROMS = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
@@ -213,7 +214,7 @@ def bn6_case(name, mutation=None):
     data = os.path.join(OUT, 'bn6-data')
     os.makedirs(data, exist_ok=True)
     cmd = [sys.executable, os.path.join(ROOT, 'build.py'), 'shot', '--scene', 'emu', '--run-depth', '1', '--size', '240x160', '--frames', str(BN6_STEP + FRAMES + 2),
-           '--data-dir', f'/src/{os.path.relpath(data, ROOT)}', '--input', f'{BN6_STEP}:,0:bracket {spec},{FRAMES + 2}:',
+           '--data-dir', in_docker.guest(data), '--input', f'{BN6_STEP}:,0:bracket {spec},{FRAMES + 2}:',
            '--shot-range', f'{BN6_STEP}:{BN6_STEP + FRAMES - 1}:/src/{rel}/f', '--watch', f'{XBR_STATE:08x}:{STATE_BYTES:x}']
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
     if p.returncode or 'bracket: tournament' not in p.stdout:

@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T18:20:00Z
+* **Create**: devtools/windows.md (build.py and the tools run as they are from Windows' Python: the uid guarded, the game's tools started again in the cyberworld-tools image, the ROM folder mounted). **Update**: devtools/play.md (A start's wait: the game's pipes waited for, three minutes at most, not five seconds), devtools/index.md (its line), code/tools.md (tools/in_docker.py's row, play.py's wait), code/platforms.md (docker/Dockerfile.tools).

@@ -24,6 +24,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import in_docker  # noqa: E402
+import play  # noqa: E402
 import trailer_online as online  # noqa: E402
 
 WORK = os.path.join(ROOT, '.build', 'square-tour')
@@ -60,10 +62,7 @@ class Game:
         args = [online.BINARY, '--headless', '--remote', dir_, '--rom-dir', roms[0], '--data-dir', data, *online.HOME,
                 '--dev', ','.join(['quiet', f'online={url}', f'onlinename={name}'])]
         self.proc = subprocess.Popen(args, stdout=open(self.log, 'w'), stderr=subprocess.STDOUT, env=env, cwd=ROOT)
-        for _ in range(500):
-            if os.path.exists(os.path.join(dir_, 'out')):
-                break
-            time.sleep(0.01)
+        play.wait_pipes(dir_, self.proc)   # (its whole start first: tools/play.py's wait)
         self.frame = 0
 
     def batch(self, line):
@@ -245,6 +244,9 @@ def tour(seed, roms):
 
 
 def main(argv):
+    if in_docker.wanted():
+        # (Windows: the games and the server in a container, docs/devtools/windows.md)
+        sys.exit(in_docker.run(__file__, argv))
     if not os.path.exists(online.BINARY) or not os.path.exists(online.SERVER):
         sys.exit('the tour needs build/linux/cyberworld and build/server: python3 build.py linux && python3 build.py server')
     os.makedirs(WORK, exist_ok=True)

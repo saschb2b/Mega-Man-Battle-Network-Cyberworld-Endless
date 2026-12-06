@@ -233,6 +233,12 @@ def whole_rom_folder(name):
     return 'bn5' in name or 'bn4' in name or name.startswith('glitch') or name in WHOLE_ROMS_A
 
 
+def docker_user():
+    """docker run's -u: this user's ids, 1000:1000 where the platform has none
+    (Windows' Python: docs/devtools/windows.md)."""
+    return f'{getattr(os, "getuid", lambda: 1000)()}:{getattr(os, "getgid", lambda: 1000)()}'
+
+
 DOCKER_RUNS = [0]
 
 
@@ -248,7 +254,7 @@ def docker_run():
 
 
 def docker(*cmd, mounts=(), image=IMAGE, env=()):
-    args = docker_run() + ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src']
+    args = docker_run() + ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src']
     for host, guest in mounts:
         args += ['-v', f'{host}:{guest}']
     for name, value in env:
@@ -498,7 +504,7 @@ def windows_release():
     stage = os.path.join(ROOT, 'build', 'windows-stage')
     shutil.rmtree(stage, ignore_errors=True)
     os.makedirs(os.path.join(stage, 'licenses'))
-    rel = os.path.relpath(stage, ROOT)
+    rel = os.path.relpath(stage, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     if docker('x86_64-w64-mingw32-strip', '-o', f'{rel}/cyberworld-endless.exe', 'build/windows/cyberworld-endless.exe',
               image=WINDOWS_IMAGE) != 0:
         sys.exit('strip failed')
@@ -605,7 +611,7 @@ def install_tree(root, doc_name):
     os.makedirs(prog)
     shutil.copy2(os.path.join(src, 'cyberworld'), os.path.join(prog, 'cyberworld-endless'))
     shutil.copytree(os.path.join(src, 'lib'), os.path.join(prog, 'lib'))
-    rel = os.path.relpath(prog, ROOT)
+    rel = os.path.relpath(prog, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     if docker('strip', '--strip-unneeded', f'{rel}/cyberworld-endless', f'{rel}/lib/libSDL2-2.0.so.0', image=LINUX_IMAGE) != 0:
         sys.exit('strip failed')
     share = os.path.join(root, 'usr', 'share')
@@ -701,8 +707,18 @@ def deb():
                 ' data is included. Unofficial, not affiliated with Capcom.\n')
     os.chmod(os.path.join(root, 'DEBIAN', 'control'), 0o644)
     out = os.path.join(RELEASE, DEB_NAME)
-    if docker('dpkg-deb', '--root-owner-group', '-Zxz', '--build', 'build/deb', f'build/release/{DEB_NAME}',
-              image=LINUX_IMAGE) != 0:
+    if os.name == 'nt':
+        # (a Windows folder shared into the container shows every mode as 777, which dpkg-deb refuses, and
+        # its symlink as a file: the tree copied into the container, its modes and link set there as above)
+        made = docker('sh', '-c', 'rm -rf /tmp/deb && cp -r build/deb /tmp/deb && find /tmp/deb -type d -exec chmod 755 {} + '
+                      '&& find /tmp/deb -type f -exec chmod 644 {} + && find /tmp/deb -type f \\( -name "cyberworld-endless*" '
+                      '-o -name "*.so.0" -o -name "*.py" \\) -exec chmod 755 {} + && rm -f /tmp/deb/usr/bin/cyberworld-endless '
+                      '&& ln -s ../lib/cyberworld-endless/cyberworld-endless /tmp/deb/usr/bin/cyberworld-endless '
+                      f'&& dpkg-deb --root-owner-group -Zxz --build /tmp/deb build/release/{DEB_NAME}', image=LINUX_IMAGE)
+    else:
+        made = docker('dpkg-deb', '--root-owner-group', '-Zxz', '--build', 'build/deb', f'build/release/{DEB_NAME}',
+                      image=LINUX_IMAGE)
+    if made != 0:
         sys.exit('dpkg-deb failed')
     print('released', out)
 
@@ -1054,7 +1070,7 @@ def layer_sizes(seeds='300'):
 
     def one(area):
         with open(os.path.join(out, f'log{area}.txt'), 'w') as log:
-            args = docker_run() + ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src',
+            args = docker_run() + ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src',
                                    '-v', f'{rom_dir}:/rom:ro', IMAGE, 'build/host/cyberworld', '--headless', '--rom-dir', '/rom',
                                    '--data-dir', f'/src/.build/sizes/data{area}', '--atlas', f'/src/.build/sizes:sizes={area}:{seeds}']
             return subprocess.call(args, stdout=log, stderr=log)
@@ -3467,7 +3483,7 @@ def encode_clip(name, tmp, out, n, size, dual=False):
                         '[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none', f'/out/{name}.gif'])
     for enc in encodes:
         cmd = docker_run() + [
-            '--rm', '-u', f'{os.getuid()}:{os.getgid()}', '--entrypoint', 'ffmpeg', '-v', f'{tmp}:/work', '-v', f'{out}:/out',
+            '--rm', '-u', docker_user(), '--entrypoint', 'ffmpeg', '-v', f'{tmp}:/work', '-v', f'{out}:/out',
             FFMPEG_IMAGE, *enc]
         if subprocess.call(cmd):
             return 1
@@ -3827,7 +3843,7 @@ def lint_analyzer(update):
               'cat "$out"/*')
     build('host')   # (its version.h)
     out = subprocess.run(docker_run() +
-                         ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
+                         ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
                           'sh', '-c', script], capture_output=True, text=True).stdout
     found, fn = Counter(), '?'
     for line in out.splitlines():
@@ -3856,7 +3872,7 @@ def lint_dead(update):
         out = f'build/lint/{target}'
         # (linked afresh each time: the linker's list is the report)
         run = subprocess.run(docker_run() +
-                             ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src', image,
+                             ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src', image,
                               'sh', '-c', f'rm -f {out}/{binary}; make TARGET={target} OUT={out} VERSION=lint -j{os.cpu_count() or 4} '
                               f'"{extra[0]}" "{extra[1]}" {out}/{binary} 2>&1 >/dev/null; '
                               f'{nm} -A -g --defined-only {out}/obj/*/*.o'], capture_output=True, text=True)
@@ -3865,7 +3881,7 @@ def lint_dead(update):
     test_bins = ' '.join('build/lint/' + name for name in
                          ('test_core', 'test_emu', 'test_online_transport', 'test_online'))
     test = subprocess.run(docker_run() +
-                          ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
+                          ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
                            'sh', '-c', f'rm -f {test_bins} && '
                            f'make -j{os.cpu_count() or 4} {test_bins} 2>&1 >/dev/null && '
                            f'nm -A -g --defined-only build/lint/test/src/*/*.o {test_bins}'], capture_output=True, text=True)
@@ -4219,7 +4235,7 @@ def lint_headers():
               '$(for d in src/*/; do printf -- "-I%s " "$d"; done) -Ibuild/host/gen $(pkg-config --cflags sdl2 | sed "s/-I/-isystem /g") '
               '-isystem /opt/mgba/host/include -Wno-pragma-once-outside-header -x c "$h" 2>&1 | grep -q "error" && echo "$h"; done; true')
     out = subprocess.run(docker_run() +
-                         ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
+                         ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src', IMAGE,
                           'sh', '-c', script], capture_output=True, text=True).stdout
     bad += [f'{h}: does not compile on its own' for h in out.split()]
     for b in bad:

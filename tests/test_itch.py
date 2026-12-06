@@ -43,6 +43,9 @@ def sha(data):
 SUMS = 'SHA256SUMS.txt'   # the release's file of sums, as the workflow publishes it
 
 
+# (the fake gh is a script with a #! line, which Windows cannot start: there `gh` is the real
+# one, which would reach GitHub; build.py test run on Windows skips these, CI runs them on Linux)
+@unittest.skipIf(os.name == 'nt', 'the fake gh is a #! script, which Windows cannot run')
 class ItchDownload(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='itch-test-')

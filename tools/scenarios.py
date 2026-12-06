@@ -95,6 +95,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cw  # noqa: E402
+import in_docker  # noqa: E402
 import cw_pictures as pics  # noqa: E402
 import play  # noqa: E402
 import scenarios_online as online  # noqa: E402
@@ -592,6 +593,12 @@ def check():
 
 
 def main():
+    if in_docker.wanted():
+        # (Windows: the host binary built here where it is stale, then the run in a container, docs/devtools/windows.md)
+        reply = cw.Reply()
+        if not {'--stop', '--check', '--list'} & set(sys.argv[1:]) and not cw.ready(reply):
+            sys.exit(reply.text)
+        sys.exit(in_docker.run(__file__, sys.argv[1:]))
     if '--stop' in sys.argv[1:]:
         print(f'{stop_left()} games stopped')
         return
