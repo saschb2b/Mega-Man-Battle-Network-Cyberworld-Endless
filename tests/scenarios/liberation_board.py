@@ -359,8 +359,8 @@ scene('route/missed', """A board cleared and left with its sealed route unfound:
 # ---- the team on BN6's ROM alone ----
 
 # (HeatCross brought, BN6's ROM alone: HeatMan joins the board, decision 9's Cross Navi, his HP the
-# stage's derived one, liberation_team.c's cross_hp; seed 5's act 2 board has his Napalm from the first phase)
-CROSS = '--scene emu --seed 5 --run-depth 5 --dev dark,god --setup endless,0,0,0,1,0'
+# stage's derived one, liberation_team.c's cross_hp; seed 1's act 2 board has his Napalm from the first phase)
+CROSS = '--scene emu --seed 1 --run-depth 5 --dev dark,god --setup endless,0,0,0,1,0'
 c = Course(('expect', 'mate1=HeatMan 300/300 ready'), ('expect', 'inplay=MegaMan'),
            ('keep', 'orderpoints freed darkpanels items boardphase guardians'),
            ('do', 'press R; wait 10'), ('repeat', 'press A; wait 20', 'inplay=HeatMan', 40), ('repeat', 'press A; wait 20', 'board=move', 40),

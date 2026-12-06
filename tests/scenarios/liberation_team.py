@@ -114,7 +114,7 @@ scene('command/colonel', """Colonel's ScrenDiv: more panels by one battle, fough
 scene('command/tomahawkman', """TomahawkMan's TomahawkSwing: more panels by one battle, fought in TomahawkSoul.""",
       soul(8, ',god', 1), commanded('TomahawkMan', 'TomahawkSwing', 'dark', 'dark', 'soul=10'))
 scene('command/numberman', """NumberMan's NumberCheck: the items ahead taken with no battle, their panels left dark.""",
-      soul(4, ',god', 1), commanded('NumberMan', 'NumberCheck', 'item', 'item', None,
+      soul(4, ',god', 2), commanded('NumberMan', 'NumberCheck', 'item', 'item', None,
                                     ('moved', 'items', -1), ('moved', 'darkpanels', 0), ('moved', 'freed', 0)))
 scene('command/shadowman', """ShadowMan's SneakAttack: a guardian in his reach struck with no battle, its next battle the easier.""",
       soul(2, ',god', 4), commanded('ShadowMan', 'SneakAttack', 'sneak', 'dark', None,
@@ -126,7 +126,7 @@ scene('command/heatman', """HeatMan's Napalm (a Cross Navi's, Team ProtoMan's): 
 scene('command/slashman', """SlashMan's WideSwrd: by a battle fought in SlashCross.""",
       cross(3, ',god', 1), commanded('SlashMan', 'WideSwrd', 'dark', 'dark', 'cross=3'))
 scene('command/eraseman', """EraseMan's PanelSearch: its line's item panel freed by a battle fought in EraseCross.""",
-      cross(4, ',god', 2), commanded('EraseMan', 'PanelSearch', 'item', 'item', 'cross=4', ('moved', 'items', -1)))
+      cross(4, ',god', 3), commanded('EraseMan', 'PanelSearch', 'item', 'item', 'cross=4', ('moved', 'items', -1)))
 scene('command/elecman', """ElecMan's MagnetBarrier: no battle, no harm on the board till the next phase.""",
       cross(2, ',god'), commanded('ElecMan', 'MagnetBarrier', 'dark', 'dark', None, ('expect', 'shield=on'), ('moved', 'orderpoints', -1)))
 scene('command/chargeman', """ChargeMan's BombLiberation: the dark panel he flies over freed with no battle.""",
