@@ -182,3 +182,13 @@ only time up. `dev` fixed that the same day (the reach the way MegaMan
 faces, `facing`). And `--run-depth 14` starts MegaMan at 100 HP with the
 starting folder, where an act-5 run's MegaMan has 500 and the act's
 chips, so without `god` the act's foes delete him whatever the field.
+
+**Measured with it fixed** (seed 1 at depth 14 on the board as now made,
+the autopilot under `--dev dark,god` and `--dev dark,hp=500`, the
+scenarios' state read at each turn): the board's first battle is a
+guardian's on a level-4 Surrounded field, Shooter and two MegaCorn
+(BN5's Undernet), 500 HP. The autopilot took 52 off them in the first
+turn and 110 in the second, with the starting folder's Cannons and the
+buster; at 500 HP MegaMan lost 90 and 60, and lived to the time up. So
+the time up is a `--run-depth` start's folder, not the field: a run at
+act 5 brings the act's chips to it.
