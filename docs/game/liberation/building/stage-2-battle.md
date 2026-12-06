@@ -73,13 +73,18 @@ romlab timed up in its third turn. (Stage 2 first took his battle as
 untimed with every hit doubled from its eleventh turn, `BN5_LIB_LATE_DOUBLE`;
 that rule is a type 1 battle's, and every liberation battle is type 6.)
 
-**The stakes, before the battle.** With the command menu open, a box above
-BN5's window (under the PET look's menu without BN5's ROM) says what the
+**The stakes, before the battle.** With the command menu open, a box at
+the top left under BN5's HP box (under the PET look's menu without BN5's
+ROM) says what the
 command under the cursor stakes: "3 TURNS: FREES 1" and "1 TURN: 5 MORE"
-(the dark around that a first-turn win frees too), "3 TURNS: DELETES IT"
+(the dark around that a first-turn win frees too, less what the command's
+own shape frees of it first), "3 TURNS: DELETES IT"
 for a guardian, "3 TURNS: CLOSES IT" and "FREES 9" for a DarkHole, "3
-TURNS: DELETES HIM" for the Darkloid, and "SURROUNDED: L/R TURNS" under
-them where the battle will be (`liberation_battle_words.c`).
+TURNS: DELETES HIM" for the Darkloid, and "SURROUNDED: L/R FACE BACK" under
+them where the battle will be (`liberation_battle_words.c`). (It stood
+above BN5's window at first, over the Navi in play, whom the camera holds
+at the picture's middle, and said "L/R TURNS" under the battle's own
+turns: the polish pass of December 2026, [Polished by play](polish.md).)
 
 **The design** (the game-design skill): the battle restates the board's
 *press on or prepare*. The dark around a panel makes its battle harder

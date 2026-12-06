@@ -50,6 +50,8 @@
 #define CAM_X  120        /* where MegaMan's place shows, the scroll's own (calibrated on a capture) */
 #define CAM_Y  80
 #define OUTLINE_DOWN 6    /* the outline's origin below the panel's centre: on its look's diamond (8 down, the OBJs' 2 above it) */
+#define STAKES_X 4         /* the stakes' box with BN5's window: under BN5's HP box (16 high), at the left */
+#define STAKES_Y 19
 #define POP_DOWN 6        /* an item's icon's origin below its panel's centre, its shadow on the look's diamond */
 
 static struct {
@@ -336,17 +338,14 @@ static void draw_harm(void) {
 /* Each unit's HP under it as BN5 shows a unit's not in play (its white
  * digits, their top this far under its place on the floor: BN5 lays a
  * unit's OBJs 82 down from its camera's, its floor 80), while it stands on
- * the board; under a chat box, none of it shows */
+ * the board (under a chat box, none of it shows: director_draw_board) */
 #define HP_DOWN 2
 
 static void draw_hp(void) {
 	if (!S.look) return;
-	SDL_Rect above = { P.core_x, P.core_y, EMU_W, BOX_TOP };
-	if (S.box) gfx_clip(&above);
 	for (int u = 0; u < LB.b.nunits; ++u)
 		if (LB.hp_max[u] && !LB.b.unit[u].gone && !LB.hidden[u])
 			lib_piece_hp(LB.hp_shown[u], LB.ux[u] + LB.uy[u] - S.cam_u + CAM_X, (LB.uy[u] - LB.ux[u]) / 2 - S.cam_v + CAM_Y + HP_DOWN);
-	if (S.box) gfx_clip(NULL);
 }
 
 /* The team's HP as BN5's board shows it: the Navi in play's in the box at
@@ -389,12 +388,19 @@ void director_draw_board(void) {
 	if (!S.on) return;
 	/* (BN5's own pieces where its ROM is there, else the PET's look) */
 	bool bn5 = S.look && lib_pieces_on();
+	/* (what stands on the board stays in the game's picture, a unit's HP
+	 * at its edge never out in the screen's border, and goes under an open
+	 * chat box, as BN6's own sprites do: an item freed at MegaMan's feet
+	 * popped over the line that names it, its shadow over the words) */
+	SDL_Rect within = { P.core_x, P.core_y, EMU_W, S.box ? BOX_TOP : EMU_H };
+	gfx_clip(&within);
 	draw_faced();
 	draw_pops();
 	draw_hp();
 	draw_fx();
 	if (bn5) draw_team_hp();
 	draw_harm();
+	gfx_clip(NULL);
 	if (bn5) lib_piece_gauge(LB.op);
 	else draw_corner(P.core_x + EMU_W - 108, P.core_y + 4);
 	/* (L held, as BN5's map view: the phase and its target, its keys) */
@@ -409,8 +415,12 @@ void director_draw_board(void) {
 	if (LB.step == LIB_STEP_MENU) {
 		if (bn5) draw_window();
 		else draw_menu();
-		/* (what the battle stakes, above BN5's window or under the menu) */
-		lib_battle_draw_stakes(EMU_W - 6, bn5 ? 82 : 34 + LOOK_BAND_H + 18 + LIB_CMDS * LOOK_LINE + 2 * LOOK_FRAME + 2);
+		/* (what the battle stakes: under the menu, or with BN5's window at
+		 * the top left under the HP box, clear of the Navi in play, whom
+		 * BN6's camera holds at the picture's middle: above BN5's window it
+		 * stood over him) */
+		if (bn5) lib_battle_draw_stakes(STAKES_X, STAKES_Y, true);
+		else lib_battle_draw_stakes(EMU_W - 6, 34 + LOOK_BAND_H + 18 + LIB_CMDS * LOOK_LINE + 2 * LOOK_FRAME + 2, false);
 	}
 	/* (a BonusPanel's flashes and roulette, over everything as BN5's) */
 	if (bn5) lib_roulette_draw();

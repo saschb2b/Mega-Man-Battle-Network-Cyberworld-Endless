@@ -55,7 +55,7 @@ strength still follows stage 1's bands of the unweighted dark.
 **What is not BN5's yet.** The "Surrounded!" line: BN6 dropped the opening
 phase that says it (no reader of the pattern at its battle's start), and
 its chat would need driving over the battle's opening; for now the
-stakes' box says "SURROUNDED: L/R TURNS" before the battle instead. A
+stakes' box says "SURROUNDED: L/R FACE BACK" before the battle instead. A
 unit's HP: BN5's battle reads its board for that alone, a guardian's or
 the Darkloid's HP from the board as its enemy spawns (`BN5_LIB_UNIT_HP_IN`)
 and the HP left back to the unit at the end (`BN5_LIB_UNIT_HP_OUT`), so a

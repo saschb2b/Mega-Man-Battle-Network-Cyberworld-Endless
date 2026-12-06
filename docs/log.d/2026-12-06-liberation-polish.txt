@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T15:30:00Z
+* **Create**: game/liberation/building/polish.md (the Liberation Missions played whole for issue #1023: the faults found, fixed and left, the quit at each board step). **Update**: game/liberation/building/stage-2-battle.md (the stakes box at the top left under BN5's HP box, "SURROUNDED: L/R FACE BACK", the first turn's count less what the command's shape frees), game/liberation/building/battle-field.md (the Surrounded line's words), game/liberation/building/words-and-banners.md (BN5's four Darkloids and ProtoMan have their own entrance lines), game/liberation/building/index.md (Polished by play's line).

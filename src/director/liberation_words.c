@@ -43,6 +43,8 @@ const char *lib_item_words(bool heart, int op) {
 
 const char *lib_bonus_found_words(void) { return "@M A BonusPanel!"; }
 
+const char *lib_full_words(bool heart) { return heart ? "@M A heart! ...But we're not even hurt." : "@M HP's full already... Oh well!"; }
+
 const char *lib_bonus_words(int slot, int op) {
 	static char words[80];
 	static const char *const said[5] = {
@@ -84,7 +86,8 @@ const char *lib_team_words(const char *names) {
 
 const char *lib_mate_down_words(const char *name) {
 	static char words[120];
-	snprintf(words, sizeof words, "@M %s!!|@L He's down... We'll have to go on without him.", name);
+	/* (by name, not "him": Meddy is on the team too) */
+	snprintf(words, sizeof words, "@M %s!!|@L No... We'll have to go on without %s.", name, name);
 	return words;
 }
 
@@ -115,6 +118,9 @@ const char *lib_strike_words(int kind, const char *darkloid) {
 		{ "ToadMan", "Ribbit! Take this!" },
 		{ "ShadeMan", "Kukuku... Let me have a taste of you!" },
 		{ "BlizzardMan", "Brrr-hahaha! Snowball!" },
+		{ "CloudMan", "Rumble,rumble! Thunder!" },
+		{ "CosmoMan", "Feel the weight of the stars!" },
+		{ "ProtoMan", "Hmph. You're open." },
 	};
 	if (kind != UNIT_DARKLOID) return guardians[kind & 3];
 	for (size_t i = 0; darkloid && i < sizeof darkloids / sizeof *darkloids; ++i)
@@ -162,6 +168,14 @@ const char *lib_entrance_words(const char *darkloid) {
 		{ "ShadowMan", "...This darkness is mine." },
 		{ "NumberMan", "Your odds in my area? Zero point zero!" },
 		{ "ToadMan", "Ribbit! This whole swamp of dark is mine!" },
+		{ "ProtoMan", "...This dark is under my blade. Turn back." },
+		/* (BN5's Darkloids, a habit each from his look: ShadeMan's vampire
+		 * chuckle, BlizzardMan's snow, CloudMan's thunder, CosmoMan's
+		 * stars) */
+		{ "ShadeMan", "Kukuku... This dark is my feeding ground now." },
+		{ "BlizzardMan", "Brrr-hahaha! This area's my ski slope now!" },
+		{ "CloudMan", "Rumble,rumble! A storm's brewing over my area!" },
+		{ "CosmoMan", "The stars have chosen... This area belongs to the dark." },
 	};
 	for (size_t i = 0; darkloid && i < sizeof darkloids / sizeof *darkloids; ++i)
 		if (!strcmp(darkloids[i].name, darkloid)) return darkloids[i].line;

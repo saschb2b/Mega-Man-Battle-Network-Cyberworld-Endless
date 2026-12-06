@@ -22,8 +22,12 @@ and tiles never kept:
   Darkloids' phase, before the DarkHoles send anyone back and before his
   turn, the run's Darkloid says his line with his face, in his own habit
   of speech (`lib_entrance_words`, `src/director/liberation_words.c`; the
-  run's Darkloids are BN6's Navis and BN5's six, none a Darkloid of
-  BN5's, so the lines are ours, [Voice](../../../voice/rules.md)'s guardians). Not kept
+  run's Darkloids are BN6's Navis, BN5's six and, with BN5's ROM, its
+  own four, ShadeMan, BlizzardMan, CloudMan and CosmoMan ([Stage
+  4](stage-4-darkloids.md)): BN5's script is not ours to copy, so the lines
+  are ours, [Voice](../../../voice/rules.md)'s guardians; the four and
+  ProtoMan said a fallback line until the polish pass, [Polished by
+  play](polish.md)). Not kept
   across a CONTINUE: a board continued in its first phase hears it again.
 - **The L view's keys.** BN5's help at the top right, its eight OBJs
   ("+ MoveCam", "B+ + MoveCam(F)", "L Back") from its tiles on the band's
