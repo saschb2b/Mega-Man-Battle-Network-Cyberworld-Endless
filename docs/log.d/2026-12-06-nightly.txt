@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-06T23:20:00Z
-* **New**: engine/nightly.md (the nightly pre-release from dev's newest green commit each night: its version and channel, its saves apart on every system, its files and the page at play-nightly/, the updater channel left for later). **Update**: engine/index.md (its line), engine/updates.md (a nightly's version is no release's), code/platforms.md (`nightly.yml` in `.github/`), code/core.md (`channel.h`), GUIDE.md (The nightly, under Updates).
