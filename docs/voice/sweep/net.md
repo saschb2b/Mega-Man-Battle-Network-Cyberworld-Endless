@@ -50,7 +50,7 @@ A line both cut in part and noted counts once, as cut.
 
 - **Rush's bone panels' lesson** (`rush_hint`): MegaMan naming A, RushFood
   and the count on every layer with a gap; its flag `LAYER_RUSH_TOLD_FLAG`
-  (0x1464) is free. The dealer still names the gap and its width where
+  (0x1464) went with it (`LAYER_HP_FULL_FLAG`'s since). The dealer still names the gap and its width where
   it is on his layer; L's "bone panels" went in the main path's third
   pass ([the main path's words cut](main-path.md)).
 - **The map's lessons and the set pieces' lessons** (`mark_lessons`,
