@@ -11,6 +11,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   closed at once, and elsewhere the link dropped and came back. Each now
   has a connection of its own, and the Square stays up while the cloud
   syncs (issue #1045). Thanks to HazelMoon for the report and the video.
+- **The PET spells every area's name whole.** Its PLACE cut the first
+  letter of a name of eleven or twelve letters, so Oran Area 5 read
+  "Iran Area 5" (and ACDC Area and Undernet the same); now the name is
+  shown as BN6 draws it (issue #1023).
 - **The Order Service says when it has nothing for you.** Its clerk
   counted every chip on BN6's order list, the ones you had never held
   among them, so with none of them held he opened an empty list; now he
