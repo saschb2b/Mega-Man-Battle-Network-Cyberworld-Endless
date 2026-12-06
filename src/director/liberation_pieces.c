@@ -169,19 +169,47 @@ void lib_piece_phases(int phase, int par, int t) {
 
 /* ---- the command window ---- */
 
-void lib_piece_window(const char *const *lines, const bool *can, int n, int cursor) {
+/* (its tiles traced: a side 1 clear column and 3 of border, the top 5
+ * clear rows and 3 of border, the foot 3 rows of field, then 3 of border
+ * and 2 clear) */
+SDL_Rect lib_piece_frame_field(int x, int y, int w, int h) { return (SDL_Rect){ x + 4, y + 8, w - 8, h - 13 }; }
+
+void lib_piece_frame(int x, int y, int w, int h) {
 	const uint8_t *frame = bn5(BN5_LIB_WINDOW_TILES, 9 * 32), *bg = bn5(BN5_LIB_WINDOW_BG_PAL, 32);
-	const uint8_t *arrow = bn5(BN5_LIB_CURSOR_TILES, 4 * 32), *arrow_pal = bn5(BN5_LIB_CURSOR_PAL, 32);
-	if (!frame || !bg || !arrow || !arrow_pal) return;
-	for (int ty = 0; ty < WINDOW_H; ++ty)
-		for (int tx = 0; tx < WINDOW_W; ++tx) {
-			int col = tx == 0 ? 0 : tx == WINDOW_W - 1 ? 2 : 1, row = ty == 0 ? 0 : ty == WINDOW_H - 1 ? 2 : 1;
-			xtiles_draw(frame + (row * 3 + col) * 32, bg, P.core_x + WINDOW_X + tx * 8, P.core_y + WINDOW_Y + ty * 8, 1, 1, 0);
+	if (!frame || !bg || w < 16 || h < 16) return;
+	const int xs[3] = { x, x + 8, x + w - 8 }, ws[3] = { 8, w - 16, 8 };
+	const int ys[3] = { y, y + 8, y + h - 8 }, hs[3] = { 8, h - 16, 8 };
+	for (int row = 0; row < 3; ++row)
+		for (int col = 0; col < 3; ++col) {
+			/* (each part in its own clip: a tile cut there leaves no clear
+			 * column of the edge's over the body) */
+			SDL_Rect cut = { P.core_x + xs[col], P.core_y + ys[row], ws[col], hs[row] };
+			if (cut.w <= 0 || cut.h <= 0) continue;
+			gfx_clip(&cut);
+			for (int ty = 0; ty < cut.h; ty += 8)
+				for (int tx = 0; tx < cut.w; tx += 8) xtiles_draw(frame + (row * 3 + col) * 32, bg, cut.x + tx, cut.y + ty, 1, 1, 0);
 		}
+	gfx_clip(NULL);
+}
+
+void lib_piece_window_box(const char *const *lines, int n, LibBox *o) {
+	*o = (LibBox){ .box = { WINDOW_X, WINDOW_Y, WINDOW_W * 8, WINDOW_H * 8 } };
+	o->field = lib_piece_frame_field(WINDOW_X, WINDOW_Y, WINDOW_W * 8, WINDOW_H * 8);
+	/* (the chat font's capitals a row over BN5's own, its first line's top
+	 * and its last's foot 2 rows from the frame) */
+	for (int i = 0; i < n; ++i) lib_box_words(o, LINE_X, LINE_Y - 1 + i * LINE_STEP, look_text_width(lines[i]), LOOK_TEXT_H);
+}
+
+void lib_piece_window(const char *const *lines, const bool *can, int n, int cursor) {
+	const uint8_t *arrow = bn5(BN5_LIB_CURSOR_TILES, 4 * 32), *arrow_pal = bn5(BN5_LIB_CURSOR_PAL, 32);
+	if (!arrow || !arrow_pal || !lib_pieces_on()) return;
+	lib_piece_frame(WINDOW_X, WINDOW_Y, WINDOW_W * 8, WINDOW_H * 8);
 	/* (its words in BN6's own menu font, as BN5's are in its own: white,
 	 * a command that cannot be taken here dimmed) */
-	for (int i = 0; i < n; ++i)
-		look_text(P.core_x + LINE_X, P.core_y + LINE_Y + i * LINE_STEP - 2, lines[i], can[i] ? rgba(240, 248, 240, 255) : rgba(88, 200, 200, 255), rgba(0, 0, 0, 0), TEXT_LEFT);
+	LibBox o;
+	lib_piece_window_box(lines, n, &o);
+	for (int i = 0; i < o.n; ++i)
+		look_text(P.core_x + o.words[i].x, P.core_y + o.words[i].y, lines[i], can[i] ? rgba(240, 248, 240, 255) : rgba(88, 200, 200, 255), rgba(0, 0, 0, 0), TEXT_LEFT);
 	if (cursor >= 0 && cursor < n) xtiles_draw(arrow, arrow_pal, P.core_x + CURSOR_X, P.core_y + CURSOR_Y + cursor * LINE_STEP, 2, 2, 0);
 }
 
