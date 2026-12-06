@@ -15,7 +15,7 @@
 
 #include "analytics_roots.h"
 
-static struct {
+typedef struct {
 	mbedtls_net_context net;
 	mbedtls_ssl_context ssl;
 	mbedtls_ssl_config conf;
