@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-07
+* **Update**: engine/emulation/layer.md (`0x146E` is the Battle Lab's keeper's, not free; the flags the code defines that the registry left out named with their files), voice/sweep/net.md (`0x1464` taken again since), rom/battle.md (the autopilot measures a chip's reach the way MegaMan faces).
+
 ## 2026-12-06
 * **Create**: devtools/windows.md (build.py and the tools run as they are from Windows' Python: the uid guarded, the game's tools started again in the cyberworld-tools image, the ROM folder mounted). **Update**: devtools/play.md (A start's wait: the game's pipes waited for, three minutes at most, not five seconds), devtools/index.md (its line), code/tools.md (tools/in_docker.py's row, play.py's wait), code/platforms.md (docker/Dockerfile.tools).
 * **Update**: game/liberation/generator.md (a guarantee: no item panel on a cut panel of the floor, so none is the only way on, issue #1023; no guardian within three of the start across a gap either, as the tests hold it; a dark layer is always a board, MegaMan alone falling back on the earlier missions' shapes, a sealed region of three to thirty panels where the floor has no smaller pocket), game/liberation/quality-bar.md (rule 6: the sealed region's sizes, and the lone fallback without one), game/liberation/index.md (its line), game/liberation/prototype.md (Item panels' access: BN5's nine, the prototype's and the engine's boards measured before and after), devtools/scenarios.md (a board's `onlyway` line).
