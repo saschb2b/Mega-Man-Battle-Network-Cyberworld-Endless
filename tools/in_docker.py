@@ -114,15 +114,15 @@ def _relay(stream, out):
     for line in iter(stream.readline, b''):
         text = line.decode('utf-8', 'replace')
         text = re.sub(r'(?<![\w./])/src/', lambda _: host, text)
-        out.write(text)
+        out.write(text.encode('utf-8'))   # (bytes: Windows' console code page would mangle the game's words)
         out.flush()
     stream.close()
 
 
 def _run(args):
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    threads = [threading.Thread(target=_relay, args=(p.stdout, sys.stdout)),
-               threading.Thread(target=_relay, args=(p.stderr, sys.stderr))]
+    threads = [threading.Thread(target=_relay, args=(p.stdout, sys.stdout.buffer)),
+               threading.Thread(target=_relay, args=(p.stderr, sys.stderr.buffer))]
     for t in threads:
         t.start()
     try:
