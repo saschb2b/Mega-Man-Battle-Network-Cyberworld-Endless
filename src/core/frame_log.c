@@ -170,6 +170,10 @@ static void say(const char *line, bool held) {
 	fflush(stdout);
 }
 
+void frame_log_note(const char *line) {
+	if (platform_frame_log || getenv("CYBERWORLD_FRAME_LOG")) say(line, true);
+}
+
 /* (the longest present of the second, and what the line before took to
  * say: on the 3DS written to the SD card only where say() writes) */
 static uint64_t present_longest, wrote;

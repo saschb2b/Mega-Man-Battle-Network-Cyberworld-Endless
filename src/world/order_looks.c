@@ -7,6 +7,7 @@
 #include "looks_got_words.h"
 #include "looks_routes.h"
 #include "order_looks_words.h"
+#include "place_lines.h"
 #include "script_kit.h"
 #include "scripts.h"
 #include "shop.h"
@@ -35,9 +36,11 @@ int order_looks_script(TextArchive *t, int shop, int face, const char *greeting,
 	int shut = ta_say(t, face, closed);
 	int broke = ta_say(t, face, order_looks_broke);
 	int sold = ta_say(t, face, order_looks_sold);
-	/* the order: one a visit, as before */
+	int gone = ta_say(t, face, place_sold_out);
+	/* the order: one a visit, as before, and none where none is left (issue #929) */
 	int order = ta_script(t);
 	ta_if_flag(t, HOME_ORDER_FLAG, shut);
+	ta_shop_stocked(t, shop, gone);
 	ta_shop_open(t, shop);
 	ta_end(t);
 	int buy[LOOKS_SHOP_COUNT];

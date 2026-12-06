@@ -85,8 +85,4 @@ bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s);
  * unit on it (liberation.c's one-turn win and a DarkHole's closing). */
 bool lib_swept(int x, int y);
 
-/* (drawing) The stakes of the command under the menu's cursor, under its
- * window: BN6's PET look, left of the window at (x, y) */
-void lib_battle_draw_stakes(int right, int y);
-
 #endif

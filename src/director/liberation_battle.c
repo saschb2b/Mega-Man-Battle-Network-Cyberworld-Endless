@@ -36,13 +36,10 @@
 #include "grab_search.h"
 #include "hook.h"
 #include "liberation.h"
-#include "liberation_battle_words.h"
 #include "liberation_field.h"
 #include "liberation_state.h"
 #include "liberation_team.h"
 #include "moved_facing.h"
-#include "pet_look.h"
-#include "platform.h"
 #include "soulproxy.h"
 #include "turned_aim.h"
 
@@ -331,6 +328,23 @@ static int swept_around(int x, int y) {
 	return n;
 }
 
+/* What a command's shape frees with the panel fought for, and the first
+ * turn's dark around it less what the shape frees of it first (Napalm's
+ * five beside the panel are no more of it). */
+static void shape_stakes(int x, int y, int command, LibStakes *s) {
+	int xs[6], ys[6], n = command != LIB_DO_NONE ? lib_command_panels(&LB.b, command, x, y, LB.face, xs, ys) : 0;
+	/* (PanelSearch's: its line's item and trap panels alone) */
+	if (command == LIB_DO_SEARCH) s->freed = 0;
+	s->one_turn = swept_around(x, y);
+	for (int i = 0; i < n; ++i) {
+		bool frees = (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) &&
+		             lib_unit_at(xs[i], ys[i]) < 0 && LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
+		bool beside = (xs[i] != x || ys[i] != y) && xs[i] >= x - 1 && xs[i] <= x + 1 && ys[i] >= y - 1 && ys[i] <= y + 1;
+		s->freed += frees;
+		s->one_turn -= frees && beside && lib_swept(xs[i], ys[i]);
+	}
+}
+
 bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	*s = (LibStakes){ 0 };
 	if (x < 0 || y < 0 || cmd == LIB_CMD_PASS) return false;
@@ -360,33 +374,6 @@ bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	 * the commands with no battle stake none) */
 	int command = cmd == LIB_CMD_LONGSWRD ? lib_mate_command(lib_in_play()) : LB.mate[lib_in_play()].melody ? LIB_DO_MELODY : LIB_DO_NONE;
 	if (cmd == LIB_CMD_LONGSWRD && !lib_command_battles(command)) return false;
-	int xs[6], ys[6], n = command != LIB_DO_NONE ? lib_command_panels(&LB.b, command, x, y, LB.face, xs, ys) : 0;
-	/* (PanelSearch's: its line's item and trap panels alone) */
-	if (command == LIB_DO_SEARCH) s->freed = 0;
-	for (int i = 0; i < n; ++i)
-		s->freed += (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) && lib_unit_at(xs[i], ys[i]) < 0 &&
-		            LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
-	s->one_turn = swept_around(x, y);
+	shape_stakes(x, y, command, s);
 	return true;
-}
-
-void lib_battle_draw_stakes(int right, int y) {
-	if (LB.step != LIB_STEP_MENU || !LB.can[LB.menu]) return;
-	LibStakes s;
-	int fx, fy;
-	lib_faced(&fx, &fy);
-	if (!lib_battle_stakes(fx, fy, LB.menu, &s)) return;
-	char a[32], b[32], c[32];
-	lib_stakes_words(&s, a, sizeof a, b, sizeof b);
-	lib_surrounded_words(&s, c, sizeof c);
-	int w = look_caps_width(a), wb = look_caps_width(b), wc = look_caps_width(c);
-	if (wb > w) w = wb;
-	if (wc > w) w = wc;
-	w += 11;   /* (the frame's 3 a side, the text 4 in) */
-	int lines = 1 + !!b[0] + !!c[0], h = lines == 1 ? 11 : lines == 2 ? 19 : 30;
-	/* (a third line grows it upward, clear of the window under it) */
-	SDL_Rect f = look_box(P.core_x + right - w, P.core_y + y - (h > 19 ? h - 19 : 0), w, h, LOOK_NAVY);
-	look_caps(f.x + 4, f.y + 3, a, LOOK_TEXT, LOOK_SHADE);
-	if (b[0]) look_caps(f.x + 4, f.y + 11, b, LOOK_GOLD, LOOK_SHADE);
-	if (c[0]) look_caps(f.x + 4, f.y + (b[0] ? 19 : 11), c, LOOK_TEXT, LOOK_SHADE);
 }

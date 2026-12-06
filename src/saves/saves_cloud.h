@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /* The game's start (start_net.c): the saves' writes followed (mirror.h's
  * hooks), a pull due */
@@ -44,5 +45,9 @@ bool saves_cloud_join(const uint8_t *bytes, size_t n);
  * (`took`, its import done) or KEEP THESE (this system's pushed over the
  * slot's) */
 void saves_cloud_answered(bool took);
+/* The dev state's `cloud` line where this system is linked: what the link
+ * does, the last exchange's trouble, the receipt's generation and the
+ * exchanges ended (docs/devtools/scenarios.md) */
+void saves_cloud_describe(FILE *f);
 
 #endif

@@ -162,14 +162,19 @@ SDL_Rect look_window(int x, int y, int w, int h, int top, bool bar) {
 	return f;
 }
 
+SDL_Rect look_box_field(int x, int y, int w, int h) {
+	/* (too small for the band: the raised edge alone) */
+	int in = h < LOOK_BOX_BAND ? 1 : 3;
+	return (SDL_Rect){ x + in, y + in, w - 2 * in, h - 2 * in };
+}
+
 SDL_Rect look_box(int x, int y, int w, int h, SDL_Color fill) {
-	if (h < 16) {
-		/* (too small for the band: the raised edge alone) */
-		fill_rect(x + 1, y + 1, w - 2, h - 2, fill);
+	SDL_Rect f = look_box_field(x, y, w, h);
+	if (h < LOOK_BOX_BAND) {
+		fill_rect(f.x, f.y, f.w, f.h, fill);
 		raised(x, y, w, h);
-		return (SDL_Rect){ x + 1, y + 1, w - 2, h - 2 };
+		return f;
 	}
-	SDL_Rect f = { x + 3, y + 3, w - 6, h - 6 };
 	fill_rect(x + 1, y + 1, w - 2, h - 2, LOOK_EDGE);
 	raised(x, y, w, h);
 	fill_rect(f.x, f.y, f.w, f.h, fill);

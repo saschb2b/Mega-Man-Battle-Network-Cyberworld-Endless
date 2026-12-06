@@ -3,7 +3,7 @@ type: Feature
 title: "Stage 2, as built: the liberation battle"
 description: "Stage 2, the liberation battle on BN6's loop (`liberation_battle.c`): BN5's three-turn limit and banners, the Custom screen opening on a full gauge, what each battle does on the board, and the stakes box."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-22T12:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T16:40:00Z }
 ---
 
 # Stage 2, as built: the liberation battle (23 October 2026)
@@ -73,13 +73,23 @@ romlab timed up in its third turn. (Stage 2 first took his battle as
 untimed with every hit doubled from its eleventh turn, `BN5_LIB_LATE_DOUBLE`;
 that rule is a type 1 battle's, and every liberation battle is type 6.)
 
-**The stakes, before the battle.** With the command menu open, a box above
-BN5's window (under the PET look's menu without BN5's ROM) says what the
-command under the cursor stakes: "3 TURNS: FREES 1" and "1 TURN: 5 MORE"
-(the dark around that a first-turn win frees too), "3 TURNS: DELETES IT"
-for a guardian, "3 TURNS: CLOSES IT" and "FREES 9" for a DarkHole, "3
-TURNS: DELETES HIM" for the Darkloid, and "SURROUNDED: L/R TURNS" under
-them where the battle will be (`liberation_battle_words.c`).
+**The stakes, before the battle.** With the command menu open, a box at
+the top left under BN5's HP box (under the PET look's menu without BN5's
+ROM) says what the command under the cursor stakes, in two lines at most:
+"3 turns: frees 1", and in gold "1 turn: 5 more" (the dark around that a
+first-turn win frees too, less what the command's own shape frees of it
+first); "3 turns: deletes it" for a guardian, "3 turns: closes it,frees
+9" for a DarkHole, "3 turns: deletes him" for the Darkloid. Where the
+battle will be Surrounded, "Surrounded!" stands at the second line's end,
+apart from the first turn's count, or "Surrounded: L/R face back" has the
+line to itself (`liberation_battle_words.c`). Its letters are the chat
+font's, as the command window's beside it, and its frame BN5's own (that
+window's nine tiles at the box's size); the box is as wide and as tall as
+its words (`liberation_boxes.c`). (It stood above BN5's window at first,
+over the Navi in play, whom the camera holds at the picture's middle, and
+said "L/R TURNS" under the battle's own turns; then, in the engine's own
+small capitals, its third line stood on its frame: the polish passes of
+December 2026, [Polished by play](polish.md).)
 
 **The design** (the game-design skill): the battle restates the board's
 *press on or prepare*. The dark around a panel makes its battle harder

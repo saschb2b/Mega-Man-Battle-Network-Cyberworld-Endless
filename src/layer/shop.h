@@ -76,6 +76,12 @@ int shop_home_subs(int depth, ShopItem out[SHOP_MAX_ITEMS]);
 int shop_order_install(void);
 int shop_order_left(void);
 
+/* The shops the layers and home write, each entry's kind, id and code in
+ * the core's ROM copy as in the shop data, where they are not (BN6's
+ * screen empties a list the ROM's initial data does not hold whole: issue
+ * #929): the entries set, each said in the log. */
+int shop_keep_in_step(void);
+
 /* BN6's shop screen, for a state (director_describe; tests/scenarios reads
  * them): `shoprows` the entries it lists, and of the one under the cursor
  * `price` as the screen shows it (zenny, or BugFrags) and `stock`; no line
