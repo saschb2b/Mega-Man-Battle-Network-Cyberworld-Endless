@@ -3,7 +3,7 @@ type: Feature
 title: "The battle's field, as BN5's"
 description: "A liberation battle's field as BN5's (`src/director/liberation_field.c`): the dark round the panel weighed into a level (`BN5_LIB_LEVEL`) that picks the column pattern, up to Surrounded, which BN6's engine keeps with no code moved."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T16:40:00Z }
 ---
 
 # The battle's field, as BN5's (25 October 2026)

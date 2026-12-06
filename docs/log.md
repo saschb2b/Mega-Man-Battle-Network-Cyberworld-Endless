@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-06
+* **Update**: game/liberation/building/polish.md (The boxes: BN5's window frame and the chat font measured, the stakes box in them sized to its words, the command window's and the PET look's menu, corner and banner held clear of their frames, the state's `boxes` check), game/liberation/building/stage-2-battle.md (the stakes' words in mixed case, two lines, BN5's frame and the chat font), game/liberation/building/battle-field.md (the Surrounded words), code/director.md (`liberation_boxes.c`).
 * **Create**: game/liberation/building/polish.md (the Liberation Missions played whole for issue #1023: the faults found, fixed and left, the quit at each board step). **Update**: game/liberation/building/stage-2-battle.md (the stakes box at the top left under BN5's HP box, "SURROUNDED: L/R FACE BACK", the first turn's count less what the command's shape frees), game/liberation/building/battle-field.md (the Surrounded line's words), game/liberation/building/words-and-banners.md (BN5's four Darkloids and ProtoMan have their own entrance lines), game/liberation/building/index.md (Polished by play's line).
 
 ## 2026-12-05

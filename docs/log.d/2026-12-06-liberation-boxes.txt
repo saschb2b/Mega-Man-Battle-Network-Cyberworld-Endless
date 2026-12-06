@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-06T16:40:00Z
-* **Update**: game/liberation/building/polish.md (The boxes: BN5's window frame and the chat font measured, the stakes box in them sized to its words, the command window's and the PET look's menu, corner and banner held clear of their frames, the state's `boxes` check), game/liberation/building/stage-2-battle.md (the stakes' words in mixed case, two lines, BN5's frame and the chat font), game/liberation/building/battle-field.md (the Surrounded words), code/director.md (`liberation_boxes.c`).
