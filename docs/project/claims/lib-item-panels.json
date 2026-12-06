@@ -1,9 +1,0 @@
-{
-  "branch": "lib-item-panels",
-  "what": "Liberation boards: no item panel walled in, no stall behind one (issue 1023, part 1)",
-  "takes": {},
-  "units": [
-    "Liberation board generator"
-  ],
-  "run": false
-}

@@ -48,27 +48,75 @@ The steps (`tools/liberation.py` `generate`):
    its Order Point. The first two panels of the walk stay clean.
 4. **Barriers**, by the staircase (The quality bar, 3): from act 3 the
    sealed region's, a wall of one or two panels (a two-wide way walled
-   across) that cuts five to sixteen panels off by itself (the prototype's
-   smaller boards allow thirty), nothing of the board's in them, its key in
+   across) that cuts five to sixteen panels off by itself (where the floor
+   has no such pocket, three to thirty, as the prototype's smaller boards
+   allow; the route's cost judges it), nothing of the board's in them, its key in
    a dark panel two or more off the way and the route at the region's far
    end; from act 4 one across a cheapest way, a way round it kept, its key
    off the way; at act 6 a second across the way, its key past the first
    where the floor gives one. **BonusPanels** at stub ends.
 5. **Items** in the dark, corners and dead ends first: one Order Points
    item always, then hearts and Order Points; the act's chips and zenny
-   off the way (a detour's worth). From act 5 **traps**: dark panels on a
+   off the way (a detour's worth). None on a cut panel of the floor (the
+   guarantee below), keys and the commands' caches as well. From act 5 **traps**: dark panels on a
    cheapest way that a way round, a dark panel or two longer, avoids, shown
    as traps (BN5 hides them in item panels).
 6. **The par** from the planner, then **the command rule** (below).
 
 ## Guarantees, and what is rejected
 
+**No item panel is the only way on** (issue #1023, a player's report:
+item panels reached from one side alone, a mission stalled behind one).
+Once the floor and the Darkloid are placed, the generator finds the
+floor's cut panels (`lib_cut_panels`, the prototype's `cut_panels`:
+Tarjan's cut vertices of the walk from the start over every panel but
+the Darkloid's, a DarkHole, a ring or a barrier counting as floor since
+each opens in time), and no item, key, chip, zenny or command's cache is
+placed on one: an item panel is a detour the player chooses, never a toll
+on the way to a DarkHole or the Darkloid, nor a lid on a spur with
+something past it. The board is mended as it is made, not rejected: the
+spots are chosen among the rest. The sealed region's route, behind its own
+barrier, stands where it does. BN5's own nine put 4% of their item panels
+on the only way on, and only its first mission on the way to a DarkHole
+(its first walkway's two); the engine's boards, before, 3% to 6%, nearly
+all of them on the way to a DarkHole or the Darkloid, on a sixth of the
+boards at act 2 and a third to a half from act 3; after, none, and as
+many boards kept ([The prototype's measures](prototype.md#item-panels-access)).
+
+**A dark layer is always a board.** The fork promised it, so the
+director never quietly hands over a plain one: it tries the run's team,
+then a smaller one, MegaMan alone the last (`lib_layer_made`), then
+mission 1's map (`dark_again`), and only then, before, a plain layer: 5
+of 24 layers measured in the game with BN6's ROM alone (seeds
+1 to 6 at depths 5, 8, 11 and 14), most of them for want of the sealed
+region's wall. Two mends make the board instead. The sealed region takes
+three to thirty panels where the floor has no pocket of BN5's five to
+sixteen (step 4; rule 6 of [the quality bar](quality-bar.md), the
+route's cost, still judges it). And MegaMan alone, the last a layer
+tries, has his act's 16 tries twice over, then the missions before his
+act's, a row of the table above down each 16 tries, till the first's: an
+earlier mission's shape (fewer barriers, no roamers or traps) with the
+act's own dangers (its guardians' HP and harm, its Darkloid, MegaMan's HP),
+the quality bar's rules as ever. Over 300 dark layers an act
+(`test_core --liberation-made 300`), MegaMan alone found no board on 1, 8,
+1 and 33 in 100 at acts 2 to 5 before; now on none of 300, which the
+unit tests hold (`lib_check_always`, over 100 layers an act in CI and
+300 with `LIB_ALWAYS=300` or `test_core --liberation-always 300`). In the game, on the maps as built,
+160 of 160 dark layers are boards (`--dev dark`, seeds 1 to 20 at depths
+5, 8, 11 and 14, BN6's ROM alone and with BN5's; the debug log's
+`liberation:` lines; a new run's team, MegaMan alone). Act 6, which a run meets only with `--dev
+dark`, still finds none on 2 of 300: floors with no panel for the
+Darkloid at 60% of the walk. The item guarantee above rejects no more: of
+2,500 boards asked for (acts 2 to 6, teams of one to five, 100 layers
+each), 579 found none before it and 564 after, act 2's teams of two the one
+rise (13 to 17 of 100).
+
 A board is rejected and the next seed tried when: its size is off; the
 Darkloid is nearer than 60% of the farthest walk; the DarkHoles cannot be
 spread; its dark misses the act's dense band; a barrier finds no wall or
 its key no near spot; a key lies behind its own lock; a DarkHole is cut
 off; nothing can be liberated in the first phase; a guardian stands within
-three of the start; a teammate's command finds no situation; the planner
+three of the start (by the walk, or across a gap); a teammate's command finds no situation; the planner
 wins it less than 60% of the time; or a teammate's command does not earn
 its Order Point.
 

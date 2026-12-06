@@ -121,8 +121,18 @@ def main():
     ap.add_argument('--runs', type=int, default=24)
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--draw', default='')
+    ap.add_argument('--items', action='store_true', help="item panels' access alone (tools/liberation.py item_access)")
     a = ap.parse_args()
     rom = find_rom()
+    if a.items:
+        print('mission ' + L.ITEM_HEAD)
+        boards = []
+        for n in range(1, 10):
+            b, _ = read(rom, n)
+            boards.append(b)
+            print('%7d %s' % (n, L.item_row(L.item_table([b]))))
+        print('    all %s' % L.item_row(L.item_table(boards)))
+        return 0
     print('mission map   par  OP panels fields fill dense dark holes items traps bonus bars walk team                                  planner p40/p60')
     ratios = []
     for n in range(1, 10):
