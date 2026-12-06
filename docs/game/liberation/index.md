@@ -6,7 +6,7 @@
 * [The quality bar](quality-bar.md) - The Liberation quality bar's eight rules (`liberation_board.c`, `liberation_plan.c`): at most 55% dead phases, a bare board still a puzzle, one new rule per act, honest telegraphs, teammate niches, costed routes, graduated rewards, measured fun.
 * [Special routes](special-routes.md) - Special routes: a sealed region's route found on a dark board is kept for the run (`run.route_found`, `run_route_turns`) and opens a third way at the next fork, or the Nest's second guardian.
 * [The prototype's measures](prototype.md) - Measures of the ROM-free Liberation prototype (`tools/liberation.py`, `tools/liberation_bn5.py`) beside BN5's nine boards: boards kept and rejected per act, shape and dark bands, par, each command's worth, and the quality bar's numbers.
-* [The owner's decisions](decisions.md) - The owner's eight Liberation decisions: dark layer first, co-op later, BN5 Souls only as teammates, acts 5-6 tuned after the team, BN5's par tiers exactly, a found route kept as a third way.
+* [The owner's decisions](decisions.md) - The owner's Liberation decisions: dark layer first, co-op later, the run's Souls and Crosses as teammates in BN5's places, acts 5-6 tuned after the team, BN5's par tiers exactly, a found route kept as a third way, the Darkloid's board HP held to BN5's.
 
 # Subdirectories
 

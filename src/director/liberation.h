@@ -43,6 +43,8 @@ bool lib_on(void);
 bool lib_route_found(void);
 /* ... its board holds one that has not been found */
 bool lib_route_hidden(void);
+/* A battle of the board's under way that is not the Darkloid's (--dev libwipe wins it at once) */
+bool lib_fight_other(void);
 /* The exit stays shut: the Darkloid stands. */
 bool lib_exit_shut(void);
 /* Each frame on the layer's map, and each frame of a battle. */

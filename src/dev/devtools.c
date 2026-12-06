@@ -15,6 +15,7 @@
 #include "bn6.h"
 #include "darkchips.h"
 #include "director.h"
+#include "liberation.h"
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
@@ -56,7 +57,7 @@ static bool dev_switch(const char *t) {
 	static const struct { const char *name; bool *on; } flags[] = {
 		{ "god", &dev.god }, { "onehit", &dev.onehit }, { "wipe", &dev.wipe }, { "quiet", &dev.quiet }, { "sliprun", &dev.sliprun }, { "fragile", &dev.fragile }, { "powers", &dev.powers }, { "lab", &dev.lab },
 		{ "gem", &dev.gem }, { "veteran", &dev.veteran }, { "folders", &dev.folders }, { "mapall", &dev.mapall }, { "worried", &dev.worried },
-		{ "xcontrol", &dev.xcontrol }, { "nofamilies", &dev.nofamilies }, { "soulproxy", &dev.soulproxy }, { "chipai", &dev.chipai }, { "groups", &dev.groups }, { "noarc", &dev.noarc }, { "dark", &dev.dark }, { "bootplayed", &dev.bootplayed }, { "route", &dev.route }, { "missed", &dev.missed }, { "glitch", &dev.glitch }, { "glitchhold", &dev.glitch_hold }, { "tourney", &dev.tourney }, { "tourneyyes", &dev.tourney_yes },
+		{ "xcontrol", &dev.xcontrol }, { "nofamilies", &dev.nofamilies }, { "soulproxy", &dev.soulproxy }, { "chipai", &dev.chipai }, { "groups", &dev.groups }, { "noarc", &dev.noarc }, { "dark", &dev.dark }, { "libwipe", &dev.lib_wipe }, { "bootplayed", &dev.bootplayed }, { "route", &dev.route }, { "missed", &dev.missed }, { "glitch", &dev.glitch }, { "glitchhold", &dev.glitch_hold }, { "tourney", &dev.tourney }, { "tourneyyes", &dev.tourney_yes },
 		{ "xnavicontrol", &dev.xnavicontrol }, { "nonavis", &dev.nonavis }, { "arena", &dev.arena }, { "arenabusy", &dev.arena_busy }, { "nocarry", &dev.no_carry },
 		{ "rollbench", &dev.rollbench }, { "arenaboth", &dev.arena_both }, { "arenaother", &dev.arena_other }, { "quitend", &dev.quit_end }, { "discord", &dev.discord },
 		{ "feel", &dev.feel }, { "settings", &dev.settings }, { "bn4families", &dev.bn4families }, { "showbn4", &dev.showbn4 }, { "shelf", &dev.shelf },
@@ -365,7 +366,7 @@ void devtools_update(void) {
 	}
 	hold_max_hp();
 	if (dev.onehit) battle_hp(1, 1, false);
-	if (dev.wipe) battle_hp(1, 0, false);
+	if (dev.wipe || (dev.lib_wipe && lib_fight_other())) battle_hp(1, 0, false);
 	if (dev.powers) {
 		flag_set(BN6_FLAG_BEAST_OUT);
 		for (int f = BN6_FLAG_HEAT_CROSS; f <= BN6_FLAG_CHARGE_CROSS; ++f) flag_set(f);

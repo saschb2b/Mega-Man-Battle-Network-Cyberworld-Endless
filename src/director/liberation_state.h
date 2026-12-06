@@ -164,5 +164,8 @@ void lib_darkloid_beaten(void);
 /* ... and his HP on the board as it begins: his battle's, `hp` lowered by
  * --dev libhp=N */
 void lib_darkloid_hp(int *hp, int *max);
+/* ... his own HP `own` held to the board's top at `depth`'s act (later
+ * cycles' and the deep's his own) */
+int lib_darkloid_board_hp(int own, int depth);
 
 #endif

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""liberation_bn5.py [--runs N] [--show] [--draw DIR]: Battle Network 5's own nine
+"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids]: Battle Network 5's own nine
 Liberation Missions, read from the player's ROM, measured as tools/liberation.py
 measures its generated ones (docs/game/liberation/).
 
@@ -36,6 +36,14 @@ NAVIS = {0x00: 'MegaMan', 0x07: 'Colonel', 0x08: 'ShadowMan', 0x09: 'NumberMan',
 GUARDS = {0x11: 'brute', 0x12: 'hawk', 0x13: 'bladia'}
 ITEMS = {0: 'heart', 1: 'key', 2: 'op', 3: 'zenny', 4: 'bugfrag', 5: 'chip'}
 ACT_OF = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4, 6: 5, 7: 5, 8: 6, 9: 6}
+# --darkloids (docs/game/liberation/building/board-hp.md, The Darkloid's HP by act): each mission's
+# Darkloid's first battle (its unit battles, pointer 6, a u16 a dark level) is a BattleSettings of
+# BN5_LIB_BATTLES (16 bytes, its entities' pointer at +0xC), whose entity of kind 0x13 is the board's
+# marked enemy; his enemy id one of an AI's six versions; his HP in BN5_ENEMY_STATS (type 1, a pointer
+# an AI, 6 bytes a version, the low 12 bits of its first u16).
+LIB_BATTLES = 0x11488C
+ENEMY_STATS = 0x0D17C
+DARKLOIDS = {13: ('ShadeMan', 0x149), 14: ('BlizzardMan', 0x14F), 15: ('CloudMan', 0x155), 16: ('CosmoMan', 0x15B)}
 
 
 def find_rom():
@@ -116,13 +124,43 @@ def walk(b):
     return d.get(b.boss, -1), max(d.values())
 
 
+def darkloids(rom):
+    """Each mission's Darkloid as his battle fights him: his version, his HP, and that HP over BN5's par and team."""
+    u32 = lambda a: struct.unpack_from('<I', rom, a & 0x1FFFFFF)[0]
+    u16 = lambda a: struct.unpack_from('<H', rom, a & 0x1FFFFFF)[0]
+    types = u32(ENEMY_STATS + 4)
+    print('mission act par team darkloid     version   HP  HP a phase a Navi')
+    for n in range(1, 10):
+        _, info = read(rom, n)
+        o = MISSIONS + (n - 1) * MISSION_SIZE
+        battle = u16(u32(u32(o + 0x0C + 4 * 6)))
+        p = u32(LIB_BATTLES + 16 * battle + 12) & 0x1FFFFFF
+        enemy = 0
+        while rom[p] != 0xF0 and p < len(rom) - 4:
+            if rom[p] == 0x13:
+                enemy = u16(p + 2)
+            p += 4
+        ai = next((a for a, (_, first) in DARKLOIDS.items() if first <= enemy < first + 6), None)
+        if ai is None:
+            print('%7d %3d %3d %4d enemy %#x, not one of our four' % (n, ACT_OF[n], info['par'], len(info['team']), enemy))
+            continue
+        name, first = DARKLOIDS[ai]
+        hp = u16(u32(types + 4 * ai) + 6 * (enemy - first)) & 0xFFF
+        print('%7d %3d %3d %4d %-12s V%d %8d %8.1f' % (n, ACT_OF[n], info['par'], len(info['team']), name,
+                                                    enemy - first + 1, hp, hp / info['par'] / len(info['team'])))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--runs', type=int, default=24)
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--draw', default='')
+    ap.add_argument('--darkloids', action='store_true', help="each mission's Darkloid: his version, HP, HP a phase a Navi")
     a = ap.parse_args()
     rom = find_rom()
+    if a.darkloids:
+        darkloids(rom)
+        return 0
     print('mission map   par  OP panels fields fill dense dark holes items traps bonus bars walk team                                  planner p40/p60')
     ratios = []
     for n in range(1, 10):

@@ -55,14 +55,16 @@ scene('turns', """The team's turns: Colonel beside MegaMan at BN5's 200 HP; Mega
       Darkloids' phase, and the next phase begins with MegaMan again.""", soul(1, ',god'), c.steps)
 
 c = Course()
+c.bonus()
 for _ in range(6):
     c.command('next').take().win(1).paged()
-c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=7'), ('expect', 'par=9'))
-c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=600')).win(1)
+c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=7'), ('expect', 'par=19'))
+c.command('next', 'ring').take().win(1).paged()
+c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=500')).win(1)
 c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under'), PRIZED,
       ('expect', 'boardexit=open'), ('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=6', 1200), ('until', 'board=none', 1200))
-scene('cleared', """BN5's board cleared by MegaMan alone in seven phases, two under its par of 9: ShadeMan deleted in his own
-      battle from the board's 600 HP, the best prize, the exit open where he stood and the next layer a plain
+scene('cleared', """BN5's board cleared by MegaMan alone in eight phases (a BonusPanel first), well under its par of 19:
+      ShadeMan deleted in his own battle from the board's 500 HP (act 2's, held under BN5's), the best prize, the exit open where he stood and the next layer a plain
       one.""", board(',god'), c.steps)
 
 

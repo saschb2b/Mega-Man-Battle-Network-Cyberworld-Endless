@@ -46,6 +46,14 @@
  * on; and the mission whose HP its Navis have */
 static const int room_of[6] = { 2, 2, 3, 4, 5, 5 };
 static const int mission_of[6] = { 1, 1, 3, 5, 7, 9 };
+/* A Cross Navi's or Team ProtoMan's HP by the act's stage, whom Team
+ * Colonel's BN5 never sends (its table holds its own six alone): the
+ * median of its six's at the stage's mission, the mean of the middle two,
+ * derived from BN5_LIB_NAVI_HP (missions 1-9: 300, 300, 300, 300, 350,
+ * 400, 500, 600, 700) and kept as numbers, so a run on BN6's ROM alone has
+ * them too (docs/game/liberation/building/cross-navis-team.md, Without
+ * BN5's ROM) */
+static const int cross_hp[6] = { 300, 300, 300, 350, 500, 700 };
 static int bodies[LIB_TEAM];   /* each Navi's list-6 number (MegaMan's own), as the team was made */
 static int saved_hp, saved_max;   /* MegaMan's while a teammate fights */
 
@@ -101,18 +109,8 @@ const char *lib_navi_name(int navi) {
 }
 
 int lib_navi_hp(int navi, int act) {
-	int m = mission_of[clamp_act(act)];
-	if (!lib_mate_cross(navi) && !lib_mate_team(navi)) return bn5_hp(navi, m);
-	/* (a Cross Navi or one of Team ProtoMan's, whom Team Colonel's BN5
-	 * never sends (its table holds its own six alone): the median of its
-	 * six at the stage, the mean of the middle two) */
-	int hp[SOULS], n = 0;
-	for (int k = 0; k < SOULS; ++k) {
-		int h = bn5_hp(MATE_COLONEL + k, m), j = n++;
-		for (; j > 0 && hp[j - 1] > h; --j) hp[j] = hp[j - 1];
-		hp[j] = h;
-	}
-	return (hp[SOULS / 2 - 1] + hp[SOULS / 2]) / 2;
+	if (!lib_mate_cross(navi) && !lib_mate_team(navi)) return bn5_hp(navi, mission_of[clamp_act(act)]);
+	return cross_hp[clamp_act(act)];
 }
 
 const char *lib_navi_form(int navi) {
@@ -165,7 +163,8 @@ void lib_team_make(LibTeam *t, int act) {
 	t->n = 1;
 	t->navi[0] = MATE_MEGAMAN;
 	bodies[0] = BN6_OW_MEGAMAN;
-	if (!XR[XROM_BN5_COLONEL_US].data) return;
+	/* (the run's Crosses join on BN6's ROM alone too, the owner's decision
+	 * 9: their bodies BN6's own, their HP cross_hp's; Souls with BN5's) */
 	int a = clamp_act(act), cand[LIB_HELD], n = 0;
 	t->nheld = lib_team_held(t->held);
 	for (int i = 0; i < t->nheld; ++i) cand[n++] = t->held[i];

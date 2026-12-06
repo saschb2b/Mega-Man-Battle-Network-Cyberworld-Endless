@@ -33,7 +33,12 @@ hundreds of boards.
    LongSwrd), and for a panel whether it is safe or bold (four or more dark
    round it: the one-turn win's gamble, BN5's own skill). A phase with one
    is dead. A strike at a DarkHole or the Darkloid beside him is the board's
-   beat and counted apart. **Rule:** no more than 55% of the phases on the
+   beat and counted apart, and so, since December 2026, is the siege once
+   his DarkHoles are gone: his ring freed (each of its dark panels heals
+   him a tenth as his turn begins, so freeing it is the climax's first
+   half) and the rests between his two or three battles, the climax, not
+   dead decisions on the way ([the board's HP](building/board-hp.md), The
+   Darkloid's HP by act). **Rule:** no more than 55% of the phases on the
    way dead.
 2. **The bare board is a puzzle.** The same plays with every reward
    stripped (Order Points, hearts, zenny, chips, BonusPanels) still decide:
