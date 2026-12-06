@@ -60,6 +60,11 @@
 #define BN6_COORD_ENTRY       4           /* an entry's bytes, and a shape's */
 #define BN6_COORD_KEY_SPAN    254
 #define BN6_COORD_VALUE       0x01        /* in a shape */
+#define BN6_COORD_OFFSET      0x02        /* in an entry: u16, its shape's place from BN6_COORD_ENTRIES */
+#define BN6_COORD_Z           0x00        /* in a shape: its lowest z (u8) */
+#define BN6_COORD_HEIGHT      0x02        /* ... how high it stands over that (u8) */
+#define BN6_COORD_TYPE        0x03        /* ... its type: walls 1-12 in section 0 (src/map/coords.c) */
+#define BN6_WALL_EVENTS       0x1640      /* a wall of value 0x80 + n is off while event 0x1640 + n is set (the wall test 0x08030BD0) */
 
 /* BN6's encounter roll (bn6f sub_80AA4C0, bn6.h's BN6_ENCOUNTER_*) checks once each 0x40 of BN6_STEPS_WALKED:
  * odds out of 32 from a row by that walk and a column by the map's class (src/director/battle_floor.c) */
