@@ -6,7 +6,7 @@
  * game itself holds him back with: the map's coordinate data in RAM
  * (BN6_MAP_COORDS, docs/rom/net-maps.md, Map buffers), a layer's as it
  * was installed and a Rush gap's as he has bridged it. A wall counts
- * where it stands on a panel the layer leaves void, the edge of a gap or a
+ * where it touches a panel the layer leaves void, the edge of a gap or a
  * ledge: a counter's and a prop's rings stand on their own panels, and BN6
  * talks across a counter (its talk is a probe's circle against the
  * keeper's, no line at all; the keeper's centre shifted to the counter's

@@ -14,7 +14,7 @@
  * walk straight towards (x1, y1) until BN6's own reach
  * (TALK_LINE_BN6_REACH plus the object's ring, `ring`) would meet it: no
  * wall of the map's coordinate data, as the game holds it now, stands
- * across that line at his height on a panel the layer leaves void. A gap,
+ * across that line at his height touching a panel the layer leaves void. A gap,
  * a ledge or another walkway's edge stops it; a ramp does not (its walls
  * stand beside it), nor a counter (its ring on its own panels: BN6 talks
  * across one). */
