@@ -48,8 +48,9 @@ The steps (`tools/liberation.py` `generate`):
    its Order Point. The first two panels of the walk stay clean.
 4. **Barriers**, by the staircase (The quality bar, 3): from act 3 the
    sealed region's, a wall of one or two panels (a two-wide way walled
-   across) that cuts five to sixteen panels off by itself (the prototype's
-   smaller boards allow thirty), nothing of the board's in them, its key in
+   across) that cuts five to sixteen panels off by itself (where the floor
+   has no such pocket, three to thirty, as the prototype's smaller boards
+   allow; the route's cost judges it), nothing of the board's in them, its key in
    a dark panel two or more off the way and the route at the region's far
    end; from act 4 one across a cheapest way, a way round it kept, its key
    off the way; at act 6 a second across the way, its key past the first
@@ -81,6 +82,33 @@ on the only way on, and only its first mission on the way to a DarkHole
 all of them on the way to a DarkHole or the Darkloid, on a sixth of the
 boards at act 2 and a third to a half from act 3; after, none, and as
 many boards kept ([The prototype's measures](prototype.md#item-panels-access)).
+
+**A dark layer is always a board.** The fork promised it, so the
+director never quietly hands over a plain one: it tries the run's team,
+then a smaller one, MegaMan alone the last (`lib_layer_made`), then
+mission 1's map (`dark_again`), and only then, before, a plain layer: 5
+of 24 layers measured in the game with BN6's ROM alone (seeds
+1 to 6 at depths 5, 8, 11 and 14), most of them for want of the sealed
+region's wall. Two mends make the board instead. The sealed region takes
+three to thirty panels where the floor has no pocket of BN5's five to
+sixteen (step 4; rule 6 of [the quality bar](quality-bar.md), the
+route's cost, still judges it). And MegaMan alone, the last a layer
+tries, has his act's 16 tries twice over, then the missions before his
+act's, a row of the table above down each 16 tries, till the first's: an
+earlier mission's shape (fewer barriers, no roamers or traps) with the
+act's own dangers (its guardians' HP and harm, its Darkloid, MegaMan's HP),
+the quality bar's rules as ever. Over 300 dark layers an act
+(`test_core --liberation-made 300`), MegaMan alone found no board on 1, 8,
+1 and 33 in 100 at acts 2 to 5 before; now on none of 300, which the
+unit tests hold (`lib_check_always`). In the game, on the maps as built,
+160 of 160 dark layers are boards (`--dev dark`, seeds 1 to 20 at depths
+5, 8, 11 and 14, BN6's ROM alone and with BN5's; the debug log's
+`liberation:` lines; a new run's team, MegaMan alone). Act 6, which a run meets only with `--dev
+dark`, still finds none on 2 of 300: floors with no panel for the
+Darkloid at 60% of the walk. The item guarantee above rejects no more: of
+2,500 boards asked for (acts 2 to 6, teams of one to five, 100 layers
+each), 579 found none before it and 564 after, act 2's teams of two the one
+rise (13 to 17 of 100).
 
 A board is rejected and the next seed tried when: its size is off; the
 Darkloid is nearer than 60% of the farthest walk; the DarkHoles cannot be

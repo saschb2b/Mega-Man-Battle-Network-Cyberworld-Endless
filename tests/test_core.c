@@ -8255,7 +8255,9 @@ static void test_liberation_board(void) {
 			for (int u = 1; u < a.nunits; ++u)
 				CHECK(abs(a.unit[u].x - a.start_x) + abs(a.unit[u].y - a.start_y) > 3, "board %u: a guardian by the start", s);
 			CHECK(!lib_threat(&a, a.start_x, a.start_y), "board %u: the start in a unit's reach", s);
-			CHECK(a.rules == stair[act], "board %u act %d: rules %x, not the staircase's", s, act, a.rules);
+			/* (an earlier mission's staircase only once its own had all its tries,
+			 * MegaMan alone: lib_board_make's fallback) */
+			CHECK(a.rules == stair[act] || (!(a.rules & ~stair[act]) && a.tries > 32), "board %u act %d: rules %x, not the staircase's", s, act, a.rules);
 			CHECK(!(a.rules & LIB_RULE_BARRIERS) || (a.sealed && a.nbars >= 1 + !!(a.rules & LIB_RULE_REACH) + !!(a.rules & LIB_RULE_MAZE)), "board %u act %d: %d barriers", s, act, a.nbars);
 			CHECK(!(a.rules & LIB_RULE_TOLLS) || a.traps > 0, "board %u act %d: no trap", s, act);
 			lib_check_routes(&a, s);
@@ -8283,8 +8285,11 @@ static void test_liberation_board(void) {
 		for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %s %d", whys[w], why[w]);
 		printf("\n");
 	}
-	CHECK(made * 10 >= tried * 9, "liberation: %d boards of %d layers in acts 2 to 4", made, tried);
-	CHECK(late_made * 2 >= late_tried, "liberation: %d boards of %d layers in acts 5 and 6", late_made, late_tried);
+	/* (MegaMan alone, the last a layer tries: always a board in the acts
+	 * a run meets, lib_check_always's over more; act 6's floors leave the
+	 * Darkloid no place on a few; docs/game/liberation/generator.md, Guarantees) */
+	CHECK(made == tried, "liberation: %d boards of %d layers in acts 2 to 4", made, tried);
+	CHECK(late_made * 20 >= late_tried * 19, "liberation: %d boards of %d layers in acts 5 and 6", late_made, late_tried);
 	run = before;
 }
 
@@ -8422,6 +8427,39 @@ static void test_liberation_team(void) {
 	run = before;
 }
 
+/* A dark layer the fork promised is always a board: MegaMan alone, the
+ * last a layer tries (lib_layer_made), over SEEDS layers an act (2 to 5;
+ * act 6's floors leave the Darkloid no place on a few, --dev dark's
+ * alone). On the layer's floor: lib_test_floor's holes, a panel in 29,
+ * break more Darkloids' and DarkHoles' rings than a map's as built (the
+ * game's own, measured: docs/game/liberation/generator.md, Guarantees) */
+static void lib_check_always(int seeds, LibFloor floor) {
+	static LibBoard a;
+	uint8_t areas[sizeof run.biome_order];
+	memcpy(areas, run.biome_order, sizeof areas);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;   /* (an area an act, as a run's) */
+	for (int act = 1; act <= 4; ++act) {
+		int none = 0, why[LIB_WHYS] = { 0 };
+		uint32_t first = 0;
+		for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+			int depth = act * 3 + 2;
+			layer_make_dark = true;
+			layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+			layer_make_dark = false;
+			if (lib_board_make(&a, s, act, NULL, floor)) continue;
+			if (!none++) first = s;
+			for (int w = 1; w < LIB_WHYS; ++w) why[w] += a.rejected[w];
+		}
+		if (none) {
+			printf("liberation act %d%s, no board, rejected for", act + 1, floor ? " on a map's floor" : "");
+			for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %d:%d", w, why[w]);
+			printf("\n");
+		}
+		CHECK(!none, "liberation act %d%s: %d dark layers of %d with no board, MegaMan alone (seed %u the first)", act + 1, floor ? " on a map's floor" : "", none, seeds, first);
+	}
+	memcpy(run.biome_order, areas, sizeof areas);
+}
+
 /* A map's floor as its build leaves it, made up: the layer's flat floor
  * with a panel in 29 gone, as legal.c drops a few to draw the rest */
 static bool lib_test_floor(int x, int y) {
@@ -8436,6 +8474,9 @@ static void test_liberation_floor(void) {
 	run.seed = 0x11BE;
 	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
 	static LibBoard a, b;
+	/* (LIB_ALWAYS=SEEDS: as many layers an act, the default's 300) */
+	int always = getenv("LIB_ALWAYS") ? atoi(getenv("LIB_ALWAYS")) : 300;
+	lib_check_always(always, NULL);
 	int made = 0, tried = 0;
 	for (int act = 1; act <= 3; ++act)
 		for (uint32_t s = 1; s <= 8; ++s, ++tried) {
@@ -8573,6 +8614,42 @@ static int liberation_items(int seeds) {
 			100.0 * t.to_target / n, 100.0 * t.boards_only / (t.boards ? t.boards : 1), t.only ? (double)t.walls / t.only : 0.0,
 			t.costed ? (double)t.cost / t.costed : 0.0);
 	}
+	return 0;
+}
+
+/* build/host/test_core --liberation-made SEEDS: of SEEDS dark layers an
+ * act, those with no board, MegaMan alone and with a team of one to four
+ * of the run's Cross Navis (the director's lib_layer_made shrinks a team
+ * that finds none, MegaMan alone the last), and what their tries were
+ * rejected for (LIB_WHY_*'s numbers); `map` after SEEDS, on a map's floor
+ * as built (lib_test_floor) */
+static int liberation_made(int seeds, bool map) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	static const uint8_t crosses[4] = { MATE_HEATMAN, MATE_ELECMAN, MATE_SLASHMAN, MATE_ERASEMAN };
+	printf("act navis layers none (rejected for, of their tries)\n");
+	for (int act = 1; act <= 5; ++act)
+		for (int n = 1; n <= LIB_TEAM; ++n) {
+			LibTeam t = { n, { MATE_MEGAMAN }, { 0 }, 0, { 0 } };
+			for (int k = 1; k < n; ++k) { t.navi[k] = crosses[k - 1]; t.hp[k] = (int16_t)(200 + 100 * act); t.held[t.nheld++] = crosses[k - 1]; }
+			int none = 0, why[LIB_WHYS] = { 0 };
+			for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+				int depth = act * 3 + 2;
+				layer_make_dark = true;
+				layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+				layer_make_dark = false;
+				if (lib_board_make(&a, s, act, &t, map ? lib_test_floor : NULL)) continue;
+				++none;
+				for (int w = 1; w < LIB_WHYS; ++w) why[w] += a.rejected[w];
+			}
+			printf("%d %d %d %d", act + 1, n, seeds, none);
+			for (int w = 1; w < LIB_WHYS; ++w) if (why[w]) printf(" %d:%d", w, why[w]);
+			printf("\n");
+			fflush(stdout);
+		}
 	return 0;
 }
 
@@ -9143,6 +9220,16 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (argc >= 2 && !strcmp(argv[1], "--liberation-items")) return liberation_items(argc > 2 ? atoi(argv[2]) : 200);
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-made")) return liberation_made(argc > 2 ? atoi(argv[2]) : 100, argc > 3 && !strcmp(argv[3], "map"));
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-always")) {
+		memset(&run, 0, sizeof run);
+		run.seed = 0x11BE;
+		for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+		int n = argc > 2 ? atoi(argv[2]) : 300;
+		lib_check_always(n, argc > 3 ? lib_test_floor : NULL);
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 4 && !strcmp(argv[1], "--liberation-board")) return liberation_board_text((uint32_t)atoi(argv[2]), atoi(argv[3]));
 	test_sha1();
 	test_looks();
