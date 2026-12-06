@@ -193,8 +193,8 @@ void lib_begin(void) {
 	 * every run, layer, home and CONTINUE begins here, its map loading
 	 * next) */
 	lib_battle_disarm();
-	/* (nor a hold of BN6's camera: a board left with it held left it
-	 * still on every layer after, issue #1016) */
+	/* (nor a hold of BN6's camera left behind: a board's hold never let
+	 * go is no next board's, issue #1016) */
 	lib_camera_mend();
 	if (!layer.dark) { LB.on = false; lib_team_off(); return; }
 	LB.step = LIB_STEP_WAIT;

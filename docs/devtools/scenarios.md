@@ -522,7 +522,7 @@ names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
 him), `board` (the board's pan), `still` (its mode 0 and no one holding
 it, the view left behind as he walks: issue #1016) or `other` (BN6's own);
 the dev step `camera still` leaves it so, and `tests/scenarios/camera.py`
-holds the layer's checkpoint and the next layer to mending it.
+holds the board won by a teammate and the PET's Save to mending it.
 
 A board is its seed's, so a scenario does not name its panels. The dev
 step `board KIND` ([tools/play.py](play.md)) stands the Navi in play

@@ -5,9 +5,11 @@ PET's Save no help). The state's `camera` line names its holder:
 (mode 0 and no one holding it: the bug). The engine takes BN6's camera in
 one place, a liberation's board (liberation_camera.c); the hold a board
 won by a teammate never let go is `team-won`. Whatever leaves it still,
-the layer's checkpoint (its arrival, the PET's Save) and the next layer's
-start give it back to him (camera.c), and say so in the log: the `camera
-still` dev step leaves it so by hand."""
+the layer's checkpoint (its arrival, the PET's Save) gives it back to him
+(camera.c) and says so in the log: the `camera still` dev step leaves it
+so by hand. (BN6's warp to the next layer sets it again by itself: a
+camera left still and the exit taken follows him there, seen on the build
+before the fix too.)"""
 import os
 import sys
 
@@ -39,20 +41,12 @@ MANY = {
         ('do', 'hold UP 40; wait 4'),
         ('expect', 'camera=megaman'),
     ]),
-    # ... and by the next layer's start: a camera left still went on through every layer after (BN6's map entry
-    # keeps the camera's mode, camera_init).
-    'mended-on-the-next-layer': dict(START=RUN, STEPS=ARRIVE + STILL + [
-        ('do', 'by exit; wait 2'),
-        ('until', 'layer=3', 900),
-        ('until', 'screen=map', 600),
-        ('until', 'camera=megaman', 300),
-    ]),
 }
 
 
 # A board whose Darkloid a teammate deletes: the prize's switch back to MegaMan put him in play halfway, its pan
-# home skipped once he was, and the camera stayed still on the board done, the next layers and through the PET's
-# Save (the player's clip: a teammate by the exit pad, the board's PHASE/PAR panel gone).
+# home skipped once he was, and the camera stayed still on the board done till its exit, through the PET's Save
+# (the player's clip: a teammate by the exit pad, the board's PHASE/PAR panel gone).
 def team_won():
     c = Course(('expect', 'mate1=Colonel 200/200 ready'))
     # (seed 5's team board: four phases of a command each, the last DarkHole Colonel's in the fourth; in the fifth

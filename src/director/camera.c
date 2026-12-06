@@ -1,12 +1,12 @@
 /* BN6's camera on a layer, whose it is (issue #1016). BN6's map follows
  * MegaMan: its mode 1 copies the three words its follow pointer names,
- * BN6_PLAYER_X's, every frame, and a map's entry keeps both as they were
- * (camera_init; docs/rom/liberation.md, the camera's row). The engine
- * takes it in one place, a liberation's board (liberation_camera.c), which
- * puts it back as it lets go; a hold never let go left it still on every
- * layer after, through the PET's Save, while MegaMan walked out of the
- * picture. So at a layer's checkpoint, MegaMan free and no board holding
- * it, a camera left so follows him again, and says it did. */
+ * BN6_PLAYER_X's, every frame (docs/rom/liberation.md, the camera's row).
+ * The engine takes it in one place, a liberation's board
+ * (liberation_camera.c), which puts it back as it lets go; a hold never
+ * let go left it still on the board's layer till its exit (BN6's warp to
+ * the next sets it again), through the PET's Save, while MegaMan walked
+ * out of the picture. So at a layer's checkpoint, MegaMan free and no
+ * board holding it, a camera left so follows him again, and says it did. */
 #include "camera.h"
 
 #include <stdbool.h>

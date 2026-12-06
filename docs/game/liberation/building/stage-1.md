@@ -196,11 +196,11 @@ briefing) and before DARKLOID PHASE, to each guardian as it moves in his
 phase (resting BN5's 15 frames on each before it moves), back to MegaMan
 before PLAYER PHASE; under L the D-pad moves it at BN5's 4 and 8 pixels a
 frame, kept over the board, BN5's arrows and cross over it; let go, it
-follows MegaMan again (a board done or left with it held left it still
-on every layer after, BN6's map entry keeping its mode: issue #1016, a
-board won by a teammate, whose switch back to MegaMan skipped its pan
-home; each layer's start and checkpoint now give it back to him where no
-board's pan holds it, `src/director/camera.c`). Stage 3's R, BN5's switch between Navis, pans with
+follows MegaMan again (a board done with it still held left it still till
+the layer's exit, the PET's Save no help: issue #1016, a board won by a
+teammate, whose switch back to MegaMan skipped its pan home; each layer's
+checkpoint, its arrival and the PET's Save, now gives it back to him where
+no board's pan holds it, `src/director/camera.c`). Stage 3's R, BN5's switch between Navis, pans with
 the same `lib_camera_at` to the Navi taken. MegaMan walks as BN6 walks him throughout: it moves only
 while he stands. The board's music is BN5's: its song 0x22 the dark layer's map's own
 (`lib_board_song`), 0x1C at the briefing, 0x22 again at PLAYER PHASE
