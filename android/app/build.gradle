@@ -13,6 +13,10 @@ def cwVersionCode = (project.findProperty('cwVersionCode') ?: '1') as int
 def cwDevMenu = project.findProperty('cwDevMenu') == '1' ? '1' : '0'
 def sdl2 = System.getenv('SDL2_SRC') ?: '/opt/sdl2-src'
 def keystore = System.getenv('ANDROID_KEYSTORE')
+// (a nightly, its version ending in .nightly (build.py nightly): an app of its
+// own beside the release's, its data, its ROM folder and its saves' copy
+// apart, its name and shortcut from src/nightly/; docs/engine/nightly.md)
+def cwNightly = cwVersion.endsWith('.nightly')
 
 android {
     namespace 'io.github.saschb2b.cyberworldendless'
@@ -26,6 +30,8 @@ android {
         targetSdk 35
         versionCode cwVersionCode
         versionName cwVersion
+        if (cwNightly) applicationIdSuffix '.nightly'
+        buildConfigField 'boolean', 'NIGHTLY', cwNightly ? 'true' : 'false'
         externalNativeBuild {
             cmake {
                 arguments "-DCW_VERSION=${cwVersion}", "-DCW_DEV_MENU=${cwDevMenu}", "-DSDL2_SRC=${sdl2}", "-DCW_WERROR=${System.getenv('CI') ? 'ON' : 'OFF'}"
@@ -49,8 +55,14 @@ android {
             signingConfig keystore ? signingConfigs.release : signingConfigs.debug
         }
     }
+    buildFeatures {
+        buildConfig true
+    }
     // SDL's Java half, from the same source as its C half
     sourceSets.main.java.srcDirs += ["${sdl2}/android-project/app/src/main/java"]
+    // (a nightly's name and shortcut over the release's: a build type's
+    // resources stand over main's)
+    if (cwNightly) sourceSets.release.res.srcDirs += ['src/nightly/res']
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'

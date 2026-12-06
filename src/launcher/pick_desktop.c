@@ -101,7 +101,7 @@ static bool dialogs(void) { return !desktop_big_screen() && desktop_can_choose()
 static void at_once(int kind, const char *from) {
 	char place[1024];
 	bool have = pick_saves_place(place, sizeof place);
-	snprintf(save_chosen, sizeof save_chosen, "%.990s/%s", have ? place : g_data_dir, BACKUP_NAME);
+	snprintf(save_chosen, sizeof save_chosen, "%.980s/%s", have ? place : g_data_dir, BACKUP_NAME);
 	int status = -2;
 	if (kind == 0) {
 		FILE *f = fopen(save_chosen, "rb");

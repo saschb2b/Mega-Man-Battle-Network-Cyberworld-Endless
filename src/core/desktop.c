@@ -15,6 +15,7 @@
 #include <unistd.h>
 
 #include "backup.h"
+#include "channel.h"
 #include "compat.h"
 #include "launcher_roms.h"
 #include "platform.h"
@@ -434,6 +435,9 @@ static void drop_old_entry(const char *apps, const char *share) {
 }
 
 void desktop_menu_entry(const char *data_dir) {
+	/* (none from a nightly: the menu's entry is the release's, which a
+	 * nightly's would take over; channel.h) */
+	if (CHANNEL_NIGHTLY) return;
 	const char *appimage = getenv("APPIMAGE"), *appdir = getenv("APPDIR");
 	const char *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
 	if (!appimage || !appdir || *appimage != '/') return;
@@ -557,6 +561,8 @@ int desktop_steam_command(bool remove) {
 }
 
 void desktop_steam_offer(const char *data_dir) {
+	/* (none from a nightly: Steam's shortcut is the release's, channel.h) */
+	if (CHANNEL_NIGHTLY) return;
 	/* not when Steam started the game (closing Steam would end it), nor
 	 * in the Flatpak's sandbox, nor once answered */
 	if (getenv("SteamGameId") || getenv("SteamAppId") || getenv("SteamClientLaunch") || getenv("FLATPAK_ID")) return;

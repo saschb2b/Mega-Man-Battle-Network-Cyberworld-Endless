@@ -1,0 +1,202 @@
+# Each night, dev's game for players who want to play ahead of the next
+# release (docs/engine/nightly.md): the newest dev commit whose CI passed,
+# built as a nightly (build.py nightly: its version ends in .nightly, its
+# saves kept apart from a release's) and published as the one `nightly`
+# pre-release, its tag moved to that commit and its files replaced. GitHub's
+# latest release is never a pre-release, so nothing that follows the latest
+# (the game's updater, the AppImage's, AltStore's source, itch.io) sees it.
+# The browser build goes beside the release's page on GitHub Pages, at
+# play-nightly/. A night when dev has not moved builds nothing.
+#
+# The schedule runs the default branch's copy of this file (main's), which
+# builds dev's commit; workflow_dispatch builds the same at once (force: even
+# where the nightly has that commit already).
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even where the nightly has dev's newest green commit already
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  DOCKER_CONTEXT_NAME: ""
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  # dev's newest commit whose CI run passed, and whether the nightly has it
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      build: ${{ steps.pick.outputs.build }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          sha=$(gh run list --workflow CI --branch dev --event push --status success --limit 1 --json headSha -q '.[0].headSha')
+          have=$(gh api "repos/$GH_REPO/git/ref/tags/nightly" -q .object.sha 2>/dev/null || true)
+          echo "dev's newest green commit: ${sha:-none}; the nightly's: ${have:-none}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ] && { [ "$sha" != "$have" ] || [ "$FORCE" = "true" ]; }; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # the PortMaster port, the AppImage, the Windows zip, the browser's page
+  # and the notes (build.py nightly)
+  build:
+    needs: pick
+    if: needs.pick.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+          fetch-depth: 0   # (the tags: the version, and the notes' pull requests since the last release)
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile, tag: cyberworld-build }
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.portmaster, tag: cyberworld-portmaster }
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.linux, tag: cyberworld-linux }
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.windows, tag: cyberworld-windows }
+      - run: python3 build.py nightly
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nightly
+          retention-days: 3
+          path: |
+            build/release/cyberworld-endless-nightly-portmaster.zip
+            build/release/cyberworld-endless-nightly-x86_64.AppImage
+            build/release/cyberworld-endless-nightly-x86_64.AppImage.zsync
+            build/release/cyberworld-endless-nightly-windows-x64.zip
+            build/release/cyberworld-endless-nightly-web.zip
+            build/release/NIGHTLY.md
+
+  # Android's app of its own (io.github.saschb2b.cyberworldendless.nightly),
+  # signed with the release's key; none without it
+  android:
+    needs: pick
+    if: needs.pick.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+          fetch-depth: 0
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.android, tag: cyberworld-android }
+      - name: The APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CYBERWORLD_NIGHTLY: '1'
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No Android release key in the repository's secrets: this nightly has no APK"
+            exit 0
+          fi
+          mkdir -p .build && echo "$KEYSTORE_BASE64" | base64 -d > .build/release.jks
+          export ANDROID_KEYSTORE=/src/.build/release.jks
+          python3 build.py android
+          rm -f .build/release.jks
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nightly-android
+          retention-days: 3
+          path: build/release/cyberworld-endless-nightly.apk
+          if-no-files-found: ignore
+
+  # the one `nightly` pre-release: its tag moved to the commit, its files
+  # replaced under the same names (the AppImage's update information names
+  # them), its page the notes
+  publish:
+    needs: [pick, build, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nightly
+          path: nightly
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: nightly-android
+          path: nightly
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.pick.outputs.sha }}
+        working-directory: nightly
+        run: |
+          files=(cyberworld-endless-nightly*)
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          title="Cyberworld Endless nightly $(date -u +%Y-%m-%d)"
+          if gh release view nightly > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/nightly" -f sha="$SHA" -F force=true > /dev/null
+            gh release edit nightly --title "$title" --notes-file NIGHTLY.md --prerelease --latest=false
+            gh release upload nightly "${files[@]}" SHA256SUMS.txt --clobber
+          else
+            gh release create nightly "${files[@]}" SHA256SUMS.txt --target "$SHA" --title "$title" \
+              --notes-file NIGHTLY.md --prerelease --latest=false
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nightly-web
+          retention-days: 3
+          path: nightly/cyberworld-endless-nightly-web.zip
+
+  # GitHub Pages: main's site as CI publishes it, with the nightly's page at
+  # play-nightly/ (CI's own publish on main brings the nightly's page along
+  # too). The github-pages environment deploys from main alone, so a run
+  # started on another branch stops before this.
+  pages:
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
+      - run: python3 build.py web
+      - uses: actions/download-artifact@v8
+        with:
+          name: nightly-web
+          path: .build/nightly-web
+      - run: unzip -q .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -9,6 +9,7 @@
 
 #include "backup.h"
 #include "capture.h"
+#include "channel.h"
 #include "compat.h"
 #include "desktop.h"
 #include "display.h"
@@ -75,32 +76,40 @@ static void make_dirs(const char *path) {
 
 /* $XDG_DATA_HOME/cyberworld-endless, or ~/.local/share/cyberworld-endless;
  * on Windows %LOCALAPPDATA%\cyberworld-endless, on macOS
- * ~/Library/Application Support/cyberworld-endless */
-static void desktop_data_dir(char *out, size_t n) {
+ * ~/Library/Application Support/cyberworld-endless; a nightly's with
+ * -nightly after it (channel.h), the release's with suffix "" */
+static void desktop_data_dir(char *out, size_t n, const char *suffix) {
 #ifdef _WIN32
 	const char *local = getenv("LOCALAPPDATA");
-	if (local && *local) snprintf(out, n, "%s/cyberworld-endless", local);
+	if (local && *local) snprintf(out, n, "%s/cyberworld-endless%s", local, suffix);
 	else snprintf(out, n, ".");
 	for (char *c = out; *c; ++c)
 		if (*c == '\\') *c = '/';
 #elif defined(__APPLE__)
 	const char *home = getenv("HOME");
-	if (home && *home) snprintf(out, n, "%s/Library/Application Support/cyberworld-endless", home);
+	if (home && *home) snprintf(out, n, "%s/Library/Application Support/cyberworld-endless%s", home, suffix);
 	else snprintf(out, n, ".");
 #else
 	const char *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
-	if (xdg && *xdg == '/') snprintf(out, n, "%s/cyberworld-endless", xdg);
-	else if (home && *home) snprintf(out, n, "%s/.local/share/cyberworld-endless", home);
+	if (xdg && *xdg == '/') snprintf(out, n, "%s/cyberworld-endless%s", xdg, suffix);
+	else if (home && *home) snprintf(out, n, "%s/.local/share/cyberworld-endless%s", home, suffix);
 	else snprintf(out, n, ".");
 #endif
 }
 
 #ifndef __3DS__
-/* The ROM: in the data folder's rom/, beside the binary, or in ./rom. */
+/* The ROM: in the data folder's rom/, beside the binary, or in ./rom; a
+ * nightly's also in the release's data folder's rom/, where a player who
+ * has the release keeps it already */
 static bool desktop_rom(char *msg, size_t msglen) {
-	char dirs[3][600], exe[512];
+	char dirs[4][600], exe[512];
 	int n = 0;
 	snprintf(dirs[n++], sizeof dirs[0], "%s/rom", g_data_dir);
+	if (CHANNEL_NIGHTLY && DESKTOP) {
+		char release[512];
+		desktop_data_dir(release, sizeof release, "");
+		snprintf(dirs[n++], sizeof dirs[0], "%s/rom", release);
+	}
 	if (cw_exe_path(exe, sizeof exe)) {
 		char *slash = strrchr(exe, '/');
 		if (slash) { *slash = 0; snprintf(dirs[n++], sizeof dirs[0], "%s/rom", exe); }
@@ -145,7 +154,7 @@ void say_roms(void) {
  * My iPhone › Cyberworld (its display name), the ROM's place, beside the
  * saves, which a player can copy off there; a handheld's the launcher's. */
 void data_dir_setup(bool given) {
-	if (DESKTOP && !given) desktop_data_dir(g_data_dir, sizeof g_data_dir);
+	if (DESKTOP && !given) desktop_data_dir(g_data_dir, sizeof g_data_dir, CHANNEL_SUFFIX);
 #ifdef CW_IOS
 	if (!given) {
 		const char *home = getenv("HOME");

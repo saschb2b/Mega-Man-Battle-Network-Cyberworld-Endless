@@ -124,6 +124,11 @@ public class Log {
     public static int w(String tag, String message) { return 0; }
     public static int i(String tag, String message) { return 0; }
 }''',
+    # (Gradle's, which it writes for the build; a release's: not a nightly, docs/engine/nightly.md)
+    'io/github/saschb2b/cyberworldendless/BuildConfig.java': '''package io.github.saschb2b.cyberworldendless;
+public final class BuildConfig {
+    public static final boolean NIGHTLY = false;
+}''',
 }
 
 HARNESS = '''package io.github.saschb2b.cyberworldendless;
@@ -408,6 +413,7 @@ def main():
             # the app's own Java compiled as Gradle does, Java 11 on Android's API beside
             # SDL's activity (SDL's own warnings are SDL's: the app's are errors)
             app = ' '.join('/src/' + str(p.relative_to(ROOT)) for p in sorted(JAVA.glob('*.java')))
+            app += ' /test/io/github/saschb2b/cyberworldendless/BuildConfig.java'   # (Gradle's, a stub here)
             subprocess.run(prefix('app') + ['sh', '-c', 'set -e; jar=$(ls /opt/android-sdk/platforms/*/android.jar | tail -n 1); '
                            'javac --release 11 -nowarn -cp "$jar" -d /test/sdl $(find /opt/sdl2-src/android-project/app/src/main/java -name "*.java"); '
                            f'javac --release 11 -Xlint:all,-options -Werror -cp "$jar:/test/sdl" -d /test/app {app}'], check=True)

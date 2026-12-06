@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A nightly's name (build.gradle's cwNightly), over main's: the app sits
+     beside the release's on the home screen -->
+<resources>
+    <string name="app_name">Cyberworld Nightly</string>
+</resources>
