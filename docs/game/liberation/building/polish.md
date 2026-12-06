@@ -5,14 +5,15 @@ description: "The Liberation Missions played whole from the fork to the prize in
 tags: [game, liberation, bn5, playtest]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:30:00Z }
 sources:
-  - src/director/liberation_draw.c
-  - src/director/liberation_battle.c
-  - src/director/liberation_words.c
-  - src/director/liberation_sound.c
-  - src/director/liberation_bonus.c
-  - src/director/liberation_save.c
-  - tests/scenarios/liberation_quits.py
-  - tests/scenarios/liberation_team.py
+  - id: played
+    resource: "The missions played headless through tools/play.py and tools/cw.py, 6 December 2026: the seeds and setups in Played below, BN6's ROM alone and with BN5's beside it"
+    title: "The missions played"
+  - id: code
+    resource: "src/director/liberation.c (lib_exit_shut), liberation_draw.c, liberation_battle.c, liberation_words.c, liberation_sound.c, liberation_bonus.c, liberation_save.c"
+    title: "The fixes as built"
+  - id: scenarios
+    resource: "tests/scenarios/liberation_quits.py, tests/scenarios/liberation_team.py (cleared/by-a-teammate)"
+    title: "The scenarios that hold them"
 ---
 
 # Polished by play (December 2026)

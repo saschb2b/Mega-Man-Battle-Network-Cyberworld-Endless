@@ -331,6 +331,23 @@ static int swept_around(int x, int y) {
 	return n;
 }
 
+/* What a command's shape frees with the panel fought for, and the first
+ * turn's dark around it less what the shape frees of it first (Napalm's
+ * five beside the panel are no more of it). */
+static void shape_stakes(int x, int y, int command, LibStakes *s) {
+	int xs[6], ys[6], n = command != LIB_DO_NONE ? lib_command_panels(&LB.b, command, x, y, LB.face, xs, ys) : 0;
+	/* (PanelSearch's: its line's item and trap panels alone) */
+	if (command == LIB_DO_SEARCH) s->freed = 0;
+	s->one_turn = swept_around(x, y);
+	for (int i = 0; i < n; ++i) {
+		bool frees = (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) &&
+		             lib_unit_at(xs[i], ys[i]) < 0 && LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
+		bool beside = (xs[i] != x || ys[i] != y) && xs[i] >= x - 1 && xs[i] <= x + 1 && ys[i] >= y - 1 && ys[i] <= y + 1;
+		s->freed += frees;
+		s->one_turn -= frees && beside && lib_swept(xs[i], ys[i]);
+	}
+}
+
 bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	*s = (LibStakes){ 0 };
 	if (x < 0 || y < 0 || cmd == LIB_CMD_PASS) return false;
@@ -360,19 +377,7 @@ bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	 * the commands with no battle stake none) */
 	int command = cmd == LIB_CMD_LONGSWRD ? lib_mate_command(lib_in_play()) : LB.mate[lib_in_play()].melody ? LIB_DO_MELODY : LIB_DO_NONE;
 	if (cmd == LIB_CMD_LONGSWRD && !lib_command_battles(command)) return false;
-	int xs[6], ys[6], n = command != LIB_DO_NONE ? lib_command_panels(&LB.b, command, x, y, LB.face, xs, ys) : 0;
-	/* (PanelSearch's: its line's item and trap panels alone) */
-	if (command == LIB_DO_SEARCH) s->freed = 0;
-	/* (a first turn's dark around, less what the shape frees of it first:
-	 * Napalm's five beside the panel are no more of it) */
-	s->one_turn = swept_around(x, y);
-	for (int i = 0; i < n; ++i) {
-		bool frees = (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) &&
-		             lib_unit_at(xs[i], ys[i]) < 0 && LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
-		bool beside = (xs[i] != x || ys[i] != y) && xs[i] >= x - 1 && xs[i] <= x + 1 && ys[i] >= y - 1 && ys[i] <= y + 1;
-		s->freed += frees;
-		s->one_turn -= frees && beside && lib_swept(xs[i], ys[i]);
-	}
+	shape_stakes(x, y, command, s);
 	return true;
 }
 
