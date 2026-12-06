@@ -363,10 +363,16 @@ bool lib_battle_stakes(int x, int y, int cmd, LibStakes *s) {
 	int xs[6], ys[6], n = command != LIB_DO_NONE ? lib_command_panels(&LB.b, command, x, y, LB.face, xs, ys) : 0;
 	/* (PanelSearch's: its line's item and trap panels alone) */
 	if (command == LIB_DO_SEARCH) s->freed = 0;
-	for (int i = 0; i < n; ++i)
-		s->freed += (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) && lib_unit_at(xs[i], ys[i]) < 0 &&
-		            LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
+	/* (a first turn's dark around, less what the shape frees of it first:
+	 * Napalm's five beside the panel are no more of it) */
 	s->one_turn = swept_around(x, y);
+	for (int i = 0; i < n; ++i) {
+		bool frees = (command == LIB_DO_SEARCH || xs[i] != x || ys[i] != y) && lib_liberable(&LB.b, xs[i], ys[i]) &&
+		             lib_unit_at(xs[i], ys[i]) < 0 && LB.b.kind[ys[i]][xs[i]] != LIB_HOLE;
+		bool beside = (xs[i] != x || ys[i] != y) && xs[i] >= x - 1 && xs[i] <= x + 1 && ys[i] >= y - 1 && ys[i] <= y + 1;
+		s->freed += frees;
+		s->one_turn -= frees && beside && lib_swept(xs[i], ys[i]);
+	}
 	return true;
 }
 

@@ -505,11 +505,13 @@ static void find_due(int script) {
 static void take_item(int x, int y, char *held, size_t n) {
 	int it = LB.b.item[y][x], got = it & 15;
 	switch (got) {
-	case LIB_GOT_HEART:
-		hp_set(hp_now() + hp_max() * 3 / 10 / 10 * 10);
-		held_more(held, n, lib_item_words(true, LB.op));
+	case LIB_GOT_HEART: {
+		int was = hp_now();
+		hp_set(was + hp_max() * 3 / 10 / 10 * 10);
+		held_more(held, n, hp_now() > was ? lib_item_words(true, LB.op) : lib_full_words(true));
 		pop(x, y, BN5_ITEM_HEART);
 		break;
+	}
 	case LIB_GOT_OP:
 		LB.op = LB.op + (it >> 4) > LIB_OP_MAX ? LIB_OP_MAX : LB.op + (it >> 4);
 		held_more(held, n, lib_item_words(false, LB.op));

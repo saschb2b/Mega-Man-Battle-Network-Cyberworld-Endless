@@ -107,7 +107,7 @@ static void give(void) {
 		lib_mate_hp_set(lib_in_play(), was + 100 * 10);
 		if (LB.npops < LIB_POPS) LB.pop[LB.npops++] = (__typeof__(LB.pop[0])){ (int8_t)S.x, (int8_t)S.y, BN5_ITEM_HEART, 0 };
 		/* (an unhurt Navi is told so, not "That's better") */
-		say(lib_mate_hp(lib_in_play()) > was ? lib_bonus_words(S.slot, 0) : lib_bonus_full_words(), LIB_STEP_MOVE);
+		say(lib_mate_hp(lib_in_play()) > was ? lib_bonus_words(S.slot, 0) : lib_full_words(false), LIB_STEP_MOVE);
 		break;
 	}
 	case LIB_BONUS_OP:

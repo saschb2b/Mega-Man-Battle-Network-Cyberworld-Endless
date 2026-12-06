@@ -43,7 +43,7 @@ const char *lib_item_words(bool heart, int op) {
 
 const char *lib_bonus_found_words(void) { return "@M A BonusPanel!"; }
 
-const char *lib_bonus_full_words(void) { return "@M HP's full already... Oh well!"; }
+const char *lib_full_words(bool heart) { return heart ? "@M A heart! ...But we're not even hurt." : "@M HP's full already... Oh well!"; }
 
 const char *lib_bonus_words(int slot, int op) {
 	static char words[80];

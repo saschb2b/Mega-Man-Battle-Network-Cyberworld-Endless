@@ -19,7 +19,8 @@ const char *lib_item_words(bool heart, int op);
  * five Order Points (now `op`), a chip, Major Hit). */
 const char *lib_bonus_found_words(void);
 const char *lib_bonus_words(int slot, int op);
-const char *lib_bonus_full_words(void);
+/* ... a heart (`heart`) or the roulette's HP met by a Navi whose HP was full */
+const char *lib_full_words(bool heart);
 /* A barrier's key found: the sealed region's, or one across the way. */
 const char *lib_key_words(bool sealed);
 /* A trap panel liberated: its harm, `hp`. */
