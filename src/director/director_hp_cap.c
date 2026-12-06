@@ -14,8 +14,9 @@
  *   and the HPMemory again below the cap (a DarkChip's price takes max HP
  *   back under it).
  * The vow's pay at home is turned into zenny as the visit begins
- * (director_jobs.c). Run each frame of the director, before the keys of
- * the frame. */
+ * (director_jobs.c). And the shops the layers and home write kept whole
+ * for BN6's screen (shop_keep_in_step, issue #929). Run each frame of the
+ * director, before the keys of the frame. */
 #include "director.h"
 
 #include "bn6.h"
@@ -85,6 +86,12 @@ void director_hp_cap_frame(void) {
 	else flag_clear(LAYER_HP_CAPPED_FLAG);
 	rich_data(capped);
 	dealer_row(capped);
+	/* (and the shops' entries as the ROM copy holds them, a few times a
+	 * second: a shop opens 24 frames after its keeper's last box; open, its
+	 * list made again: issue #929) */
+	static unsigned tick;
+	bool open = emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_SHOP;
+	if ((open || !(++tick % 8)) && shop_keep_in_step() && open) emu_write8(BN6_SHOP_REDRAW, 1);
 }
 
 /* A vow's HPMemory at a visit begun at BN6's cap: their price at the act's

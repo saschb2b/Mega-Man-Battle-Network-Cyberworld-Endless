@@ -23,6 +23,11 @@ void frame_log_depth(uint64_t ticks, int scale);
  * read while drawing (emu_drawing) */
 void frame_log_drawn(void);
 
+/* A line of a step a freeze would stop at (`line` ending in its newline),
+ * with the frame log on: written at once, the 3DS's kept lines with it,
+ * so a game stopped by a freeze still has it in log.txt (issue #933) */
+void frame_log_note(const char *line);
+
 /* A frame shown, its present `present` performance-counter ticks long
  * (0 where it was not measured): the line, once a second */
 void frame_log_present(uint64_t present);

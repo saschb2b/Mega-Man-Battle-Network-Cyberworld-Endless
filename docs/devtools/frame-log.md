@@ -3,7 +3,7 @@ type: Tool
 title: "Frame log: pacing on a player's machine"
 description: "`CYBERWORLD_FRAME_LOG=1` (on the 3DS `frame_log = on` in `settings.ini`) prints a line a second of frames shown and played, the gaps between them and each frame's update, drawing and present times, plus the 3DS's heap."
 tags: [devtools]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T22:10:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:00:00Z }
 ---
 
 # Frame log: pacing on a player's machine
@@ -78,3 +78,15 @@ kept; the other lines of `log.txt` are written as they are printed, as
 before, each one a stall of that size where it falls (a song's start, a
 layer made). Elsewhere a frame line is printed as it is said, for the
 tools that read the log as it grows.
+
+## A note at a step
+
+A part of the game whose freeze a player reported, and no run here
+showed, writes a line of its own where it changes step (`frame_log_note`,
+`src/core/frame_log.c`): printed at once, the 3DS's kept lines written
+with it, so the last line in `log.txt` names where a game stopped. The
+first is AsterLand's counter (issue #933, a New 3DS that froze buying
+chips there): `aster: shop N's screen at step 0xSS, R rows, C copies left
+to order` each time BN6's shop screen changes step, and `aster: the shop
+screen closed` (`counter_log`, `src/world/aster_land.c`). Only with the
+frame log on, so a player's game pays the write only when asked to.

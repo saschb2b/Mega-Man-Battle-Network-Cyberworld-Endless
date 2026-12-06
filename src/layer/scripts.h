@@ -66,8 +66,13 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const 
 int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char *again, const char *sold_out, int told_flag);
 /* A counter: `greeting`, then shop `shop`'s screen; while event flag
  * `closed_flag` is set (-1 never), `closed` instead and no screen (home's
- * one order a visit). */
-int ta_counter(TextArchive *t, int shop, int face, const char *greeting, int closed_flag, const char *closed);
+ * one order a visit); `sold_out` instead, and no screen, once nothing is
+ * left to buy. */
+int ta_counter(TextArchive *t, int shop, int face, const char *greeting, int closed_flag, const char *closed, const char *sold_out);
+/* On to script `gone` where shop `shop` has nothing left to buy
+ * (ts_check_shop_stock): before a shop's screen, which opens on an empty
+ * list otherwise (issue #929) */
+void ta_shop_stocked(TextArchive *t, int shop, int gone);
 /* BN6's shop `shop` opened, after the wait its shopkeepers' scripts make
  * (ts_wait, ts_start_shop): a counter's script's last step */
 void ta_shop_open(TextArchive *t, int shop);

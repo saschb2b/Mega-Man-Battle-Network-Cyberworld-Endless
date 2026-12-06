@@ -8702,6 +8702,42 @@ static void test_heal_again(void) {
 	}
 }
 
+/* Whether script `k` of `t` asks whether shop `shop` has stock left
+ * (ts_check_shop_stock) before it opens its screen, by itself or by a
+ * script it goes on to (ts_check_flag's) */
+static bool shop_checked_first(const TextArchive *t, int k, int shop, int depth) {
+	int end = k + 1 < t->n ? t->off[k + 1] : t->len;
+	for (int i = t->off[k]; i < end; ++i) {
+		const uint8_t *b = t->buf + i;
+		if (i + 4 < end && b[0] == 0xEF && b[1] == 0x22 && b[2] == shop) return true;
+		if (i + 2 < end && b[0] == 0xFB && b[1] == 0x05 && b[2] == shop) return false;
+		/* (a flag's jump to a script that opens it: the "again" greeting's) */
+		if (i + 5 < end && b[0] == 0xEF && b[1] == 0x00 && b[4] < t->n && b[4] != k && depth < 4) {
+			int to = b[4], to_end = to + 1 < t->n ? t->off[to + 1] : t->len;
+			for (int j = t->off[to]; j + 2 < to_end; ++j)
+				if (t->buf[j] == 0xFB && t->buf[j + 1] == 0x05 && t->buf[j + 2] == shop) return false;
+		}
+	}
+	return true;
+}
+
+/* Issue #929: no shop's screen opens on an empty list. A dealer's, a
+ * vendor's and a counter's script ask BN6 whether the shop has stock left
+ * before its screen, and say their sold-out line where it has none. */
+static void test_shops_checked(void) {
+	static TextArchive t;
+	for (int told = -1; told <= 0; ++told) {
+		ta_begin(&t);
+		int i = ta_shop(&t, 0, FACE_NAVI, "Need chips?", told < 0 ? NULL : "Back again?", "Sold out!", told < 0 ? -1 : 0x1460);
+		CHECK(!t.full && shop_checked_first(&t, i, 0, 0), "shops: a dealer's list opened without its stock asked first%s", told < 0 ? "" : " (again)");
+	}
+	for (int closed = -1; closed <= 0; ++closed) {
+		ta_begin(&t);
+		int i = ta_counter(&t, 0x12, FACE_PROG, "Welcome!", closed < 0 ? -1 : 0x146B, "Closed!", "Sold out!");
+		CHECK(!t.full && shop_checked_first(&t, i, 0x12, 0), "shops: a counter's list opened without its stock asked first");
+	}
+}
+
 /* The encounter groups' templates and their filling (groups.h;
  * docs/game/progression/encounter-groups.md): a pool of five families
  * made up here, no ROM */
@@ -8972,6 +9008,7 @@ int main(int argc, char **argv) {
 	test_battle_data();
 	test_lab_text();
 	test_heal_again();
+	test_shops_checked();
 	test_area_views();
 	test_liberation_board();
 	test_liberation_prize();

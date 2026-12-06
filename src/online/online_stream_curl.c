@@ -29,9 +29,13 @@ int sceRandomGetRandomNumber(void *out, size_t size);
 #include "network_3ds.h"
 #endif
 
-static CURL *connection;
-static SDL_atomic_t *stopping;
-static bool network_held, random_held;
+/* each link's connection (OnlineLink, online_socket.h); the 3DS's
+ * network and ps services are counted, a link's begin and end its own */
+static struct {
+	CURL *connection;
+	SDL_atomic_t *stopping;
+	bool network_held, random_held;
+} conn[ONLINE_LINKS];
 
 static int cancel_transfer(void *user, curl_off_t a, curl_off_t b, curl_off_t c, curl_off_t d) {
 	(void)a; (void)b; (void)c; (void)d;
@@ -49,24 +53,25 @@ static CURLcode add_roots(CURL *h, void *context, void *user) {
 }
 #endif
 
-/* The system's network and random bytes, for the connection */
-static bool network_begin(void) {
+/* The system's network and random bytes, for the link's connection */
+static bool network_begin(OnlineLink link) {
 #ifdef __3DS__
-	network_held = network_3ds_begin();
-	random_held = network_held && R_SUCCEEDED(psInit());
+	conn[link].network_held = network_3ds_begin();
+	conn[link].random_held = conn[link].network_held && R_SUCCEEDED(psInit());
 #else
 	/* (the network is up from the start: start_switch.c, start_vita.c, the PS5's system) */
-	network_held = random_held = true;
+	conn[link].network_held = conn[link].random_held = true;
 #endif
-	return random_held;
+	return conn[link].random_held;
 }
 
-bool online_stream_open(const char *url, SDL_atomic_t *stop, char *error, size_t size) {
-	stopping = stop;
-	if (!network_begin() || !(connection = curl_easy_init())) {
+bool online_stream_open(OnlineLink link, const char *url, SDL_atomic_t *stop, char *error, size_t size) {
+	conn[link].stopping = stop;
+	if (!network_begin(link) || !(conn[link].connection = curl_easy_init())) {
 		SDL_strlcpy(error, "Could not initialize the network", size);
 		return false;
 	}
+	CURL *connection = conn[link].connection;
 	bool secure = !strncmp(url, "wss://", 6);
 	char address[512];
 	snprintf(address, sizeof address, "%s%s", secure ? "https://" : "http://", url + (secure ? 6 : 5));
@@ -95,11 +100,11 @@ bool online_stream_open(const char *url, SDL_atomic_t *stop, char *error, size_t
 	return result == CURLE_OK;
 }
 
-bool online_stream_send(const uint8_t *data, size_t size) {
+bool online_stream_send(OnlineLink link, const uint8_t *data, size_t size) {
 	uint32_t started = SDL_GetTicks();
-	while (size && !SDL_AtomicGet(stopping)) {
+	while (size && !SDL_AtomicGet(conn[link].stopping)) {
 		size_t sent = 0;
-		CURLcode result = curl_easy_send(connection, data, size, &sent);
+		CURLcode result = curl_easy_send(conn[link].connection, data, size, &sent);
 		if (result != CURLE_OK && result != CURLE_AGAIN) return false;
 		data += sent;
 		size -= sent;
@@ -109,15 +114,15 @@ bool online_stream_send(const uint8_t *data, size_t size) {
 	return size == 0;
 }
 
-int online_stream_receive(uint8_t *data, size_t size) {
+int online_stream_receive(OnlineLink link, uint8_t *data, size_t size) {
 	size_t got = 0;
-	CURLcode result = curl_easy_recv(connection, data, size, &got);
+	CURLcode result = curl_easy_recv(conn[link].connection, data, size, &got);
 	if (result == CURLE_AGAIN) return 0;
 	return result != CURLE_OK || !got ? -1 : (int)got;
 }
 
-bool online_stream_random(uint8_t *out, size_t size) {
-	if (!random_held || size > UINT32_MAX) return false;
+bool online_stream_random(OnlineLink link, uint8_t *out, size_t size) {
+	if (!conn[link].random_held || size > UINT32_MAX) return false;
 #ifdef __3DS__
 	return R_SUCCEEDED(PS_GenerateRandomBytes(out, (u32)size));
 #elif defined(__vita__)
@@ -132,17 +137,17 @@ bool online_stream_random(uint8_t *out, size_t size) {
 #endif
 }
 
-void online_stream_close(void) {
-	if (connection) curl_easy_cleanup(connection);
+void online_stream_close(OnlineLink link) {
+	if (conn[link].connection) curl_easy_cleanup(conn[link].connection);
 #ifdef __3DS__
-	if (random_held) psExit();
-	if (network_held) network_3ds_end();
+	if (conn[link].random_held) psExit();
+	if (conn[link].network_held) network_3ds_end();
 #endif
-	connection = NULL;
-	network_held = random_held = false;
+	conn[link].connection = NULL;
+	conn[link].network_held = conn[link].random_held = false;
 }
 /* (the stream is not one the worker can wait on here: looked at every
  * millisecond, a key sent at the next look; online_socket.h) */
-void online_stream_wait(uint32_t ms) { SDL_Delay(ms ? 1 : 0); }
-void online_stream_wake(void) {}
+void online_stream_wait(OnlineLink link, uint32_t ms) { (void)link; SDL_Delay(ms ? 1 : 0); }
+void online_stream_wake(OnlineLink link) { (void)link; }
 #endif

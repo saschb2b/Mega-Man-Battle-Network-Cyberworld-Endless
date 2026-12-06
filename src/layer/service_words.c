@@ -152,10 +152,7 @@ int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char
 		first = true;
 	}
 	int i = ta_script(t);
-	if (gone >= 0) {
-		uint8_t stock[] = { 0xEF, 0x22, (uint8_t)shop, 0xFF, (uint8_t)gone };   /* ts_check_shop_stock */
-		ta_bytes(t, stock, sizeof stock);
-	}
+	if (gone >= 0) ta_shop_stocked(t, shop, gone);
 	if (back >= 0) {
 		uint8_t check[] = { 0xEF, 0x00, (uint8_t)told_flag, (uint8_t)(told_flag >> 8), (uint8_t)back, 0xFF };  /* ts_check_flag */
 		ta_bytes(t, check, sizeof check);
@@ -167,18 +164,26 @@ int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char
 	return i;
 }
 
+void ta_shop_stocked(TextArchive *t, int shop, int gone) {
+	uint8_t stock[] = { 0xEF, 0x22, (uint8_t)shop, 0xFF, (uint8_t)gone };   /* ts_check_shop_stock */
+	ta_bytes(t, stock, sizeof stock);
+}
+
 void ta_shop_open(TextArchive *t, int shop) {
 	uint8_t open[] = { 0xEE, 0x00, 24, 0, 0xFB, 0x05, (uint8_t)shop };   /* ts_wait, ts_start_shop */
 	ta_bytes(t, open, sizeof open);
 }
 
-int ta_counter(TextArchive *t, int shop, int face, const char *greeting, int closed_flag, const char *closed) {
+int ta_counter(TextArchive *t, int shop, int face, const char *greeting, int closed_flag, const char *closed, const char *sold_out) {
 	int shut = closed_flag >= 0 && closed ? ta_say(t, face, closed) : -1;
+	/* (nothing left: his word for it and no list, as a dealer's, issue #929) */
+	int gone = sold_out ? ta_say(t, face, sold_out) : -1;
 	int i = ta_script(t);
 	if (shut >= 0) {
 		uint8_t check[] = { 0xEF, 0x00, (uint8_t)closed_flag, (uint8_t)(closed_flag >> 8), (uint8_t)shut, 0xFF };  /* ts_check_flag */
 		ta_bytes(t, check, sizeof check);
 	}
+	if (gone >= 0) ta_shop_stocked(t, shop, gone);
 	bool first = true;
 	ta_pages(t, greeting, face, &first);
 	ta_shop_open(t, shop);
