@@ -149,15 +149,15 @@ jobs:
           SHA: ${{ needs.pick.outputs.sha }}
         working-directory: nightly
         run: |
-          ls cyberworld-endless-nightly* > FILES
-          xargs sha256sum < FILES > SHA256SUMS.txt
+          files=(cyberworld-endless-nightly*)
+          sha256sum "${files[@]}" > SHA256SUMS.txt
           title="Cyberworld Endless nightly $(date -u +%Y-%m-%d)"
           if gh release view nightly > /dev/null 2>&1; then
             gh api -X PATCH "repos/$GH_REPO/git/refs/tags/nightly" -f sha="$SHA" -F force=true > /dev/null
             gh release edit nightly --title "$title" --notes-file NIGHTLY.md --prerelease --latest=false
-            gh release upload nightly $(cat FILES) SHA256SUMS.txt --clobber
+            gh release upload nightly "${files[@]}" SHA256SUMS.txt --clobber
           else
-            gh release create nightly $(cat FILES) SHA256SUMS.txt --target "$SHA" --title "$title" \
+            gh release create nightly "${files[@]}" SHA256SUMS.txt --target "$SHA" --title "$title" \
               --notes-file NIGHTLY.md --prerelease --latest=false
           fi
       - uses: actions/upload-artifact@v7
