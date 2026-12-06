@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T22:50:00Z
+* **Update**: game/liberation/building/polish.md ("Iran Area" on the PET mended, fixed), game/pet-menu.md (PLACE's name copied as BN6's twelve cells from x 128).

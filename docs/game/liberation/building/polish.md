@@ -105,6 +105,14 @@ Ordered by what a player feels most:
    it keeps (`lib_bonus_blow_due`, `liberation_save.c`): the guardian
    deleted, or the Darkloid a fifth of his max HP down; scenario
    `liberation-quits/major-hit`, which failed before the fix.
+10. **"Iran Area" on the PET** (the second pass). The PET's PLACE read
+   "Iran Area 5" on Oran Area's layers: not BN6's font, which draws the O
+   whole, but our menu's copy of BN6's frame (`pet_menu_frame.c`), which
+   took PLACE's name from x 142, 82 wide, where BN6 sets its twelve
+   letters' cells from x 128. An eleventh letter from the right lost its
+   left edge, so every name of eleven or twelve letters was cut the same
+   (ACDC Area 1, Undernet 1x); the copy now takes the twelve cells
+   whole ([the PET menu](../../pet-menu.md)).
 
 ## The boxes
 
@@ -184,9 +192,6 @@ was the one fault of the first pass (2 above), Major Hit's of the second
   its mission's map and the first mission's tried), 5 more on the first
   mission's map. A board on every dark layer is [the
   generator's](../generator.md) guarantee, and handed to it.
-- **The PET's PLACE on Oran Area's layers** reads "Iran Area": the PET's
-  own font draws its capital O as a bar. The PET's label on every layer
-  of that area, not the mission's; left to the PET's owner.
 - **"A BonusPanel!"** says what the screen shows; BN5's says nothing
   there, but the line holds the panel's flashes for the player to see,
   and is kept.

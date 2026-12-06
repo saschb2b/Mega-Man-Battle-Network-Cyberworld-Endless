@@ -54,11 +54,11 @@
 #define EXIT_BODY_R 70
 #define EXIT_LETTERS 25            /* its letters from its left */
 #define LABEL_LETTERS 8            /* a label's letters from its button's left */
-#define NAME_SRC_X 142             /* PLACE's name in BN6's frame */
-#define NAME_SRC_Y 119
-#define NAME_W 82
+#define NAME_SRC_X 128             /* PLACE's name in BN6's frame: its twelve letters' cells, 8 pixels each (from 142 */
+#define NAME_SRC_Y 119             /* ... and 82 wide, an eleventh letter from the right lost its left edge: "Oran Area 5" */
+#define NAME_W 96                  /* ... read "Iran Area 5", and every name of eleven or twelve the same) */
 #define NAME_H 15
-#define NAME_X 134                 /* ... on the band's right stripe */
+#define NAME_X 120                 /* ... on the band's right stripe */
 #define NAME_Y 1
 #define BG_TILES 0x06008000u       /* BG character block 2: the labels' tiles (BN6_PET_LABEL_FIRST on) */
 #define BG_PALETTES 0x05000000u
