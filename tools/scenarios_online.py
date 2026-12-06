@@ -54,7 +54,7 @@ PLACE = re.compile(r'\{(\w+)\}')
 PLACES = ('server', 'nowhere', 'name', 'identity')
 SERVER_KEYS = ('seed', 'weeks', 'settings')
 # (('link', MODE): how the proxy before the server takes each new connection from then on, and 'cut' the live
-# ones broken in the middle of a message, the new ones let through; issue #925)
+# ones broken in the middle of a message, the new ones taken as the last mode said; issue #925)
 LINKS = {
     'pass': 'let through',
     'refuse': 'refused: nothing listens',
@@ -63,7 +63,7 @@ LINKS = {
     'mute': 'the upgrade request read, then closed unanswered',
     'half': "the server's answer to the upgrade cut halfway",
     'junk': 'answered with a refusal of HTTP\'s, no upgrade',
-    'cut': 'the live links broken in the middle of a message, the new ones let through',
+    'cut': 'the live links broken in the middle of a message, the new ones taken as before',
 }
 # (the server's weeks: server/cyberworld_server/week.py's, from Monday 5 January 1970)
 WEEK, WEEK_EPOCH = 7 * 24 * 3600, 4 * 24 * 3600
@@ -208,6 +208,13 @@ class Server:
             self.log.close()
             self.log = None
 
+    def end(self):
+        """Stopped for good, its proxy with it."""
+        self.stop()
+        if self.faults:
+            self.faults.close()
+            self.faults = None
+
 
 class Faults:
     """A proxy on a port of its own before the server's, through which
@@ -348,18 +355,25 @@ class Faults:
             with self.lock:
                 for pair in self.live:
                     pair['cut'] = True
-            mode = 'pass'
+            return
         if mode == 'refuse' and self.listener:
-            self.listener.close()
-            self.listener = None
+            self.unlisten()
         elif mode != 'refuse' and not self.listener:
             self.listen()
         self.mode = mode
 
+    def unlisten(self):
+        # (shut first: a socket closed while its thread waits in accept() goes on listening)
+        try:
+            self.listener.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        self.listener.close()
+        self.listener = None
+
     def close(self):
         if self.listener:
-            self.listener.close()
-            self.listener = None
+            self.unlisten()
         with self.lock:
             live, self.live = self.live, []
         for pair in live:
