@@ -169,6 +169,8 @@ void director_describe(FILE *f) {
 	if (run.clock) fprintf(f, "clock %d\n", run.clock);
 	/* (a dark layer's board, its lines its own: liberation_describe.c) */
 	lib_describe(f);
+	/* (BN6's camera, whose it is: MegaMan's, a board's pan, or still, issue #1016) */
+	fprintf(f, "camera %s\n", camera_holder());
 	/* (a dark layer's sealed region's route, found: docs/game/liberation/special-routes.md) */
 	if (lib_route_found()) fprintf(f, "route found\n");
 	/* (named as the game shows him: a playtester reads this; a dev's

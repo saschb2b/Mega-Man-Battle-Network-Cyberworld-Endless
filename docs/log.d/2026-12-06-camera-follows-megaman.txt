@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T10:20:00Z
+* **Update**: devtools/scenarios.md (the state's `camera` line, its holder, and `tests/scenarios/camera.py`), devtools/play.md (the `camera still` dev step), code/director.md (`camera.c`: BN6's camera given back to MegaMan at each checkpoint), game/liberation/building/stage-1.md (a board won by a teammate left the camera still till the layer's exit, issue #1016, and the guard).
