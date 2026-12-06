@@ -155,11 +155,15 @@ MANY = {
         ('do', 'wait 120'),
         ('expect', 'arenalink~udpup'),
         ('@beta', 'expect', 'arenalink~udpup'),
+        ('keep', 'arenaudp arenaframes'),
         ('@beta', 'do', 'reconnect cut 4'),
-        soon('arenalink~down', 'beta', 120),
+        online.paced('arenalink~down', 'beta', 4),   # (looked for over the cut's four seconds of the clock)
         ('do', 'wait 180'),                         # three seconds into the cut
-        ('expect', 'arenastalls<=5'),
-        ('@beta', 'expect', 'arenastalls<=5'),
+        # (Beta's frames came to Alpha by datagram with his WebSocket down, and Alpha's battle went on: over the WebSocket
+        # alone none came and it stood. Not the ticks it waited, which a loaded machine's slow game makes whatever the
+        # link: 590 in this cut's 180 ticks with both games crawling, issue #1033)
+        ('moved', 'arenaudp', '>=1'),
+        ('moved', 'arenaframes', '>=1'),
         soon('link=up', 'beta', 900),
         soon('arena=over', '', 6000),
         ('expect', 'arenacard=won'),
@@ -167,15 +171,19 @@ MANY = {
         ('@beta', 'expect', 'arenacard=lost'),
     )),
     # (a first NetBattle on fresh data folders, its delay the server's: the window asked with guessed from the run's
-    # own core, no battle's cost kept yet (issue #180); fought to its end on both. On one machine each window covers the
-    # whole trip: each player's own delay 0 (v31), his next key guessed, every hash agreeing to the end)
+    # own core, no battle's cost kept yet (issue #180); fought to its end on both, every hash agreeing. The delays START
+    # gives are the server's rule's (server/tests' test_own_delays) and this machine's speed: own 0 0 on an idle one, its
+    # windows covering the trip; under load the core's frame costs 2.4 times as much, the window guessed is 2 where it was
+    # 8 and the server rightly gives a delay (issue #1033). So the guess and the battle are held here, not one speed)
     'first-netbattle': dict(CAST, START=FIGHT.replace(',arenadelay=6', ''), GAMES={'beta': FIGHT_WEAK.replace(',arenadelay=6', '')},
                             STEPS=online.course(
         MEET, CHALLENGE,
         soon('arena=battle', '', 900),
         soon('arena=battle', 'beta', 900),
-        ('expect', 'arenalink~own 0 0'),
-        ('@beta', 'expect', 'arenalink~own 0 0'),
+        ('expect', 'arenaask~guessed'),
+        ('@beta', 'expect', 'arenaask~guessed'),
+        ('expect', 'arenalink~own'),
+        ('@beta', 'expect', 'arenalink~own'),
         soon('arena=over', '', 6000),
         ('expect', 'arenacard=won'),
         soon('arena=over', 'beta', 600),

@@ -531,33 +531,38 @@ def pulled(mask):
     return LOUD.replace('onlinename={name}', 'onlinename={name},partyend=20,partybot=1,partydel=%d' % mask)
 
 
-def crew_fight(start):
-    """Both divers crewed, Alpha's battle joined by Beta, fought to its end on the field."""
+def crew_fight(start, between=()):
+    """Both divers crewed, Alpha's battle joined by Beta, fought to its end on the field; `between` Beta's steps once
+    his results are paged, before Alpha's are (a game not stepped runs on at the clock's pace meanwhile)."""
     return dict(CAST, START=start, GAMES={'beta': start}, STEPS=online.course(
         MANY['dive-together']['STEPS'],
         ('do', 'battle; wait 10'),
         soon('join=fighting', 'beta', 900),   # (the battle short: Alpha's may be at its results already)
         # (BN6's results on each game's own pad, A through them)
         ('@beta', 'repeat', 'press A; wait 20', 'crewend!=none|dive=none', 120),
+        online.course(*between),
         ('repeat', 'press A; wait 20', 'crewend!=none|dive=none', 120),
     ))
 
 
 BETA = pulled(2)   # (seat 1, Beta's: the battle's owner, Alpha, is seat 0)
 # Beta deleted, the crew's win: Beta back on the layer with Alpha's quarter, Alpha's HP the less for it, Beta's
-# pull-back spent and his band saying so; Alpha's free.
+# pull-back spent and his band saying so; Alpha's free. The band is read as Beta comes back, before Alpha's results are
+# paged: a line shows for three and a half seconds of the clock on the field (dive_band.c's FEED_MS), and Beta, not
+# stepped while Alpha pages, ran on at the clock's pace past it (issue #1034: 355 frames, about six seconds).
 MANY['crew-pulls-back'] = dict(crew_fight(BETA), STEPS=online.course(
-    crew_fight(BETA)['STEPS'],
-    ('@beta', 'expect', 'crewend~won'),
-    ('@beta', 'expect', 'crewend~pulled'),
+    crew_fight(BETA, between=[
+        ('@beta', 'expect', 'crewend~won'),
+        ('@beta', 'expect', 'crewend~pulled'),
+        ('@beta', 'expect', 'pullback=spent'),
+        ('@beta', 'expect', 'dive=on'),
+        soon('where=layer', 'beta', 600),
+        ('@beta', 'expect', 'hp>0'),
+        ('@beta', 'repeat', 'press A; wait 10', 'chat=closed', 20),   # (the band shows over no chat box: issue #781)
+        soon('band~pulled us back', 'beta', 600),
+    ])['STEPS'],
     ('expect', 'crewend~gave'),
-    ('@beta', 'expect', 'pullback=spent'),
     ('expect', 'pullback=free'),
-    ('@beta', 'expect', 'dive=on'),
-    soon('where=layer', 'beta', 600),
-    ('@beta', 'expect', 'hp>0'),
-    ('@beta', 'repeat', 'press A; wait 10', 'chat=closed', 20),   # (the band shows over no chat box: issue #781)
-    soon('band~pulled us back', 'beta', 600),
 ))
 # ... and a second deletion: spent, the dive over as alone; Alpha gives nothing.
 MANY['crew-pulls-back-once'] = dict(crew_fight(BETA), STEPS=online.course(

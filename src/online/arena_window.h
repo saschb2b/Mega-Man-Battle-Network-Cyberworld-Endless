@@ -12,5 +12,8 @@
 void arena_window_keep(double frame_ms);
 /* the window the kept cost affords; ARENA_WINDOW_FIRST where none is kept */
 unsigned arena_window_kept(void);
+/* where arena_window_kept's last answer came from: "kept" (a battle's cost, arena.ini), "guessed" (the run's own core,
+ * no battle's cost kept yet) or "first" (neither: ARENA_WINDOW_FIRST); for the state's `arenaask` */
+const char *arena_window_from(void);
 
 #endif

@@ -243,6 +243,10 @@ int director_dev_facing(void);
  * stand him, liberation_auto.c; over: BombLiberation's flier over the
  * nearest plain dark panel); false where the walk reaches none */
 bool director_dev_board(const char *what);
+/* ... and BN6's camera left still, mode 0 with no one holding it, as a
+ * board's hold never let go left it (the "camera still" step, camera.c;
+ * issue #1016) */
+void director_dev_camera_still(void);
 /* A test's start at home (--scene home, docs/world/home/): the next act's
  * layer built behind Lan's HP's portals, MegaMan on its blue pad, as an
  * act's exit takes him. */

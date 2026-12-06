@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "camera.h"   /* (BN6's camera, whose it is: the state's line, the checkpoint's guard) */
 #include "layer_objs.h"
 #include "looks_due.h"   /* (MegaMan's palettes got: each frame on the map, the state's lines) */
 #include "navicust.h"
