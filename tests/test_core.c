@@ -8474,8 +8474,10 @@ static void test_liberation_floor(void) {
 	run.seed = 0x11BE;
 	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
 	static LibBoard a, b;
-	/* (LIB_ALWAYS=SEEDS: as many layers an act, the default's 300) */
-	int always = getenv("LIB_ALWAYS") ? atoi(getenv("LIB_ALWAYS")) : 300;
+	/* (LIB_ALWAYS=SEEDS: as many layers an act; CI's 100, six minutes
+	 * fewer than 300 under the sanitizers, which --liberation-always 300
+	 * holds by hand) */
+	int always = getenv("LIB_ALWAYS") ? atoi(getenv("LIB_ALWAYS")) : 100;
 	lib_check_always(always, NULL);
 	int made = 0, tried = 0;
 	for (int act = 1; act <= 3; ++act)

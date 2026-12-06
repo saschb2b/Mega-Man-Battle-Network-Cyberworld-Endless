@@ -100,7 +100,8 @@ act's own dangers (its guardians' HP and harm, its Darkloid, MegaMan's HP),
 the quality bar's rules as ever. Over 300 dark layers an act
 (`test_core --liberation-made 300`), MegaMan alone found no board on 1, 8,
 1 and 33 in 100 at acts 2 to 5 before; now on none of 300, which the
-unit tests hold (`lib_check_always`). In the game, on the maps as built,
+unit tests hold (`lib_check_always`, over 100 layers an act in CI and
+300 with `LIB_ALWAYS=300` or `test_core --liberation-always 300`). In the game, on the maps as built,
 160 of 160 dark layers are boards (`--dev dark`, seeds 1 to 20 at depths
 5, 8, 11 and 14, BN6's ROM alone and with BN5's; the debug log's
 `liberation:` lines; a new run's team, MegaMan alone). Act 6, which a run meets only with `--dev

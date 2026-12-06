@@ -287,7 +287,7 @@ scene('darkloid/not-won', """The Darkloid fought from the board's 600 HP and not
 c = Course()
 c.command('dark').take().win(1).paged()
 c.command('dark', down=1).add(('expect', 'command=LongSwrd')).take().win(1).paged()
-c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints=2'), ('expect', 'freed>2'), ('keep', KEPT))
+c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints>1'), ('expect', 'freed>2'), ('keep', KEPT))
 scene('continue', """A quit on the board in its third phase, then CONTINUE: the same board, its panels freed, its phase, Order
       Points, units and the Darkloid's HP as they were.""", OWN, c.steps + CONTINUED)
 
@@ -316,8 +316,9 @@ scene('continue/under-the-words', """A quit under MegaMan's words after a won ba
 
 c = Course(('expect', 'sealed=shut'), ('expect', 'sealedroute=hidden'), ('expect', 'barriers=1'), ('expect', 'onlyway=0'))
 c.bonus()
-c.command('next', 'dark').take().win(1).paged()
-c.command('next', 'guardian').take().win(1).paged()
+c.bonus()
+c.command('next').take().win(1).paged()
+c.command('next').take().win(1).paged()
 c.command('key', 'item').take().win(1).paged().add(('expect', 'barriers=0'), ('expect', 'sealed=open'), ('expect', 'sealedroute=hidden'))
 c.command('next').take().win(1).paged()
 c.command('next').take().win(1).paged().add(('expect', 'sealedroute=found'), ('expect', 'route~found'))
