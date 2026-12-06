@@ -8576,6 +8576,46 @@ static int liberation_items(int seeds) {
 	return 0;
 }
 
+/* build/host/test_core --liberation-board SEED ACT: the board of
+ * --liberation-items' layer SEED at act ACT (2-6) as text, its item panels
+ * on the only way on marked '!' (tools/liberation.py's letters: '.' clean,
+ * 'o' dark, 'i' an item, '?' a BonusPanel, 'H' a DarkHole, 'B' the
+ * Darkloid's ring, 'X' the Darkloid, '1'-'3' barriers, 't' a trap, 's'
+ * the start, 'g' a guardian) */
+static int liberation_board_text(uint32_t s, int act) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	static uint8_t cut[MAP_H][MAP_W];
+	--act;
+	int depth = act * 3 + 2;
+	layer_make_dark = true;
+	layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+	layer_make_dark = false;
+	if (!lib_board_make(&a, s, act, NULL, NULL)) { printf("no board\n"); return 1; }
+	lib_cut_panels(&a, cut);
+	int x0 = MAP_W, x1 = 0, y0 = MAP_H, y1 = 0, only = 0;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			if (a.kind[y][x] != LIB_VOID) { x0 = x < x0 ? x : x0; x1 = x > x1 ? x : x1; y0 = y < y0 ? y : y0; y1 = y > y1 ? y : y1; }
+	for (int y = y0; y <= y1; ++y) {
+		for (int x = x0; x <= x1; ++x) {
+			static const char kinds[LIB_KINDS] = { ' ', '.', 'o', 'i', '?', 'H', 'B', 'X', '1', 't' };
+			char c = kinds[a.kind[y][x]];
+			if (a.kind[y][x] == LIB_BAR) c = (char)('0' + a.item[y][x]);
+			if (a.kind[y][x] == LIB_ITEM && cut[y][x] && (a.item[y][x] & 15) != LIB_GOT_ROUTE) { c = '!'; ++only; }
+			for (int u = 1; u < a.nunits; ++u) if (a.unit[u].x == x && a.unit[u].y == y) c = 'g';
+			if (x == a.start_x && y == a.start_y) c = 's';
+			putchar(c);
+		}
+		putchar('\n');
+	}
+	printf("act %d seed %u: par %d, %d item panels the only way on\n", act + 1, s, a.par, only);
+	return 0;
+}
+
 /* The Darkloid's heal in his phase, BN5's (BN5_LIB_HEAL): a tenth of his
  * max for each dark panel round him (dark, an item's, a DarkHole, his
  * ring), his max at most, none at full HP or with none dark round him */
@@ -9103,6 +9143,7 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (argc >= 2 && !strcmp(argv[1], "--liberation-items")) return liberation_items(argc > 2 ? atoi(argv[2]) : 200);
+	if (argc == 4 && !strcmp(argv[1], "--liberation-board")) return liberation_board_text((uint32_t)atoi(argv[2]), atoi(argv[3]));
 	test_sha1();
 	test_looks();
 	test_battle_data();

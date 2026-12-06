@@ -87,7 +87,7 @@ Darkloid is nearer than 60% of the farthest walk; the DarkHoles cannot be
 spread; its dark misses the act's dense band; a barrier finds no wall or
 its key no near spot; a key lies behind its own lock; a DarkHole is cut
 off; nothing can be liberated in the first phase; a guardian stands within
-three of the start; a teammate's command finds no situation; the planner
+three of the start (by the walk, or across a gap); a teammate's command finds no situation; the planner
 wins it less than 60% of the time; or a teammate's command does not earn
 its Order Point.
 

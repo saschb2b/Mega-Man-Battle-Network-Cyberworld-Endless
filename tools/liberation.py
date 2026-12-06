@@ -738,7 +738,9 @@ def check(b):
              and any(n in graph_dist(b, b.start, lambda k: k in (FREE, START, BONUS)) for n in b.neighbours(c))]
     if not first:
         return 'nothing-to-liberate'
-    if any(g['pos'] in graph_dist(b, b.start, lambda k: True) and graph_dist(b, b.start, lambda k: True)[g['pos']] <= 3 for g in b.guards):
+    near = graph_dist(b, b.start, lambda k: True)
+    if any((g['pos'] in near and near[g['pos']] <= 3) or min(abs(g['pos'][0] - c[0]) + abs(g['pos'][1] - c[1]) for c in b.start) <= 3
+           for g in b.guards):
         return 'guard-at-start'
     return None
 

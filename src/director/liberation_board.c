@@ -718,11 +718,11 @@ static void place_roamers(LibBoard *b, int16_t reach[MAP_H][MAP_W], int far, int
 }
 
 /* BN5's guarantees (docs/game/liberation/generator.md, Guarantees): something to
- * liberate in the first phase, no guardian within three of the start nor
- * threatening it */
+ * liberate in the first phase, no guardian within three of the start (by
+ * the walk, nor across a gap) nor threatening it */
 static bool fair(const LibBoard *b, int16_t reach[MAP_H][MAP_W]) {
 	for (int u = 1; u < b->nunits; ++u)
-		if (reach[b->unit[u].y][b->unit[u].x] <= 3) return false;
+		if (reach[b->unit[u].y][b->unit[u].x] <= 3 || manhattan(b->unit[u].x, b->unit[u].y, b->start_x, b->start_y) <= 3) return false;
 	if (lib_threat(b, b->start_x, b->start_y)) return false;
 	static int16_t clean[MAP_H][MAP_W];
 	static uint16_t q[MAP_W * MAP_H];
