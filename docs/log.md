@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-06
+* **Update**: devtools/scenarios.md (the state's `camera` line, its holder, and `tests/scenarios/camera.py`), devtools/play.md (the `camera still` dev step), code/director.md (`camera.c`: BN6's camera given back to MegaMan at each checkpoint), game/liberation/building/stage-1.md (a board won by a teammate left the camera still till the layer's exit, issue #1016, and the guard).
 * **Update**: online/arena/dropped-link.md (the hashes said again: a seat's ask for keys after a drop has the kept hashes sent with them, kept once each in frame order; issue #1033), online/shared-dive.md (the field's record of marks and plates as drawn, `marksdrawn` and `platesdrawn`), devtools/scenarios.md (what the clock times read before another game is stepped, the paced poll `paced` and `repeat`'s seconds, the state's `arenaask`; issues #1033, #1034).
 * **Update**: game/fidelity.md (A's reach: the wide reach held to floor MegaMan could walk straight across, never over a gap, a ledge or onto another walkway, read against the walls in RAM that touch void; issue #1018), code/director.md (`talk_line.c`).
 * **Update**: engine/saves.md (Beside a visit or a dive: the relay's connection a link of its own beside the Square's, issue #1045), code/online.md (relay.c's connection of its own), devtools/scenarios.md (the cloud's state lines).
