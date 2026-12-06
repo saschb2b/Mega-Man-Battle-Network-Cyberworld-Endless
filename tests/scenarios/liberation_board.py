@@ -37,6 +37,8 @@ PAGED = [RESULT, ('repeat', 'press A; wait 20', 'board=move|board=done', 60)]
 PHASED = ('repeat', 'press A; wait 20', 'board=move', 60)
 # The prize given and the exit's word said
 PRIZED = ('repeat', 'press A; wait 20', 'board=done', 60)
+# ... or act 3's layer already left for the next (seed 2's board as now made leaves it before the words' end is seen)
+LEFT = ('repeat', 'press A; wait 20', 'board=done|layer=9', 60)
 # What a CONTINUE must bring back of a board
 KEPT = 'layer area boardphase par orderpoints darkpanels freed items bonuspanels darkholes guardians unit1 unit2 darkloidhp hp zenny'
 CONTINUED = [
@@ -329,7 +331,7 @@ scene('route/found', """From act 3 a board holds a sealed region: its key libera
 
 for _ in range(4):
     c.command('next').take().win(1).paged()
-c.command('darkloid').take().win(1).add(RESULT, PRIZED, ('expect', 'boardexit=open'))
+c.command('darkloid').take().win(1).add(RESULT, LEFT)
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~kept from act 3'))
 scene('route/kept', """A route found, the board then cleared and left by its exit: the route is kept for the run's next
       fork.""", ACT3, c.steps)
@@ -339,9 +341,10 @@ PLAIN3 = '--scene emu --seed 2 --run-depth 8 --dev dark,god'
 NEXTS = 6   # (its panels to the Darkloid's side, one a win)
 c = Course(('expect', 'sealedroute=hidden'))
 c.bonus()
+c.bonus()
 for _ in range(NEXTS):
     c.command('next').take().win(1).paged()
-c.command('darkloid').take().win(1).add(RESULT, PRIZED, ('expect', 'boardexit=open'), ('expect', 'sealedroute=hidden'))
+c.command('darkloid').take().win(1).add(RESULT, LEFT)
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~missed'))
 scene('route/missed', """A board cleared and left with its sealed route unfound: the run marks it, for the ROUTE panel's faded
       row at home (docs/game/ways-on.md, The teases).""", PLAIN3, c.steps)
