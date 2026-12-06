@@ -74,22 +74,33 @@ static bool header_value(const char *response, const char *name, const char *val
 	return false;
 }
 
-static bool handshake_response(OnlineLink link, const char *expected, SDL_atomic_t *stop) {
+/* the server's answer to the upgrade; where it is not the one asked for,
+ * `error` says what came, so a dropped link's try names its stage in the
+ * log (issue #925) */
+static bool handshake_response(OnlineLink link, const char *expected, SDL_atomic_t *stop, char *error, size_t size) {
 	char response[4096];
 	size_t used = 0;
 	uint32_t started = SDL_GetTicks();
 	while (!SDL_AtomicGet(stop) && SDL_GetTicks() - started < 5000 && used < sizeof response - 1) {
 		int got = online_stream_receive(link, (uint8_t *)response + used, sizeof response - used - 1);
-		if (got < 0) return false;
+		if (got < 0) {
+			snprintf(error, size, "WebSocket handshake: the link closed after %u bytes of the answer", (unsigned)used);
+			return false;
+		}
 		used += (size_t)got;
 		response[used] = '\0';
-		if (strstr(response, "\r\n\r\n"))
-			return !strncmp(response, "HTTP/1.1 101 ", 13) &&
-			       header_value(response, "Sec-WebSocket-Accept", expected) &&
-			       header_value(response, "Sec-WebSocket-Protocol", ONLINE_SUBPROTOCOL) &&
-			       header_value(response, "Upgrade", "websocket") && header_value(response, "Connection", "Upgrade");
+		if (strstr(response, "\r\n\r\n")) {
+			bool ok = !strncmp(response, "HTTP/1.1 101 ", 13) &&
+			          header_value(response, "Sec-WebSocket-Accept", expected) &&
+			          header_value(response, "Sec-WebSocket-Protocol", ONLINE_SUBPROTOCOL) &&
+			          header_value(response, "Upgrade", "websocket") && header_value(response, "Connection", "Upgrade");
+			if (!ok) snprintf(error, size, "WebSocket handshake refused: %.*s", (int)strcspn(response, "\r\n"), response);
+			return ok;
+		}
 		SDL_Delay(2);
 	}
+	snprintf(error, size, "WebSocket handshake: %s after %u bytes of the answer", SDL_AtomicGet(stop) ? "stopped" : "no whole answer",
+	         (unsigned)used);
 	return false;
 }
 
@@ -107,11 +118,11 @@ bool online_socket_open(OnlineLink link, const char *url, SDL_atomic_t *stop, ch
 		return false;
 	}
 	if (!online_stream_open(link, url, stop, error, size)) return false;
-	if (!handshake_request(link, host, expected) || !handshake_response(link, expected, stop)) {
-		SDL_strlcpy(error, "WebSocket handshake failed", size);
+	if (!handshake_request(link, host, expected)) {
+		SDL_strlcpy(error, "WebSocket handshake: the upgrade could not be sent", size);
 		return false;
 	}
-	return true;
+	return handshake_response(link, expected, stop, error, size);
 }
 
 static bool frame_send(OnlineLink link, const uint8_t *data, size_t size, uint8_t opcode) {

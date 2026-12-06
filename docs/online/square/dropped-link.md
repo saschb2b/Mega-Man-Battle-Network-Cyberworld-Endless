@@ -78,6 +78,27 @@ While the link is quiet the game sends its place twice a second rather
 than twenty times, so what a stalled link lets through at once when it
 clears stays small.
 
+**Each try in the log** ([issue #925](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/925):
+a Switch closed two seconds into the wait, and its log could not say
+where). The worker says each stage of a try on stderr as it starts, so a
+log cut short ends at the stage it died in: what ended the link (`the
+link closed, or the read failed after 41210 ms`, `silent 8003 ms`, a send
+that failed), `closing it` and `closed` around the old socket's cleanup,
+the wait and the window left, `try N: connecting`, then where a try fails
+its stage (curl's `Connect failed: ...`, `WebSocket handshake: the link
+closed after 0 bytes of the answer`, `WebSocket handshake refused: HTTP/1.1
+503 ...`) or `try N: connected, HELLO sent`. The consoles write stdout and
+stderr into `log.txt` both appended (`console_log`, `start_console.h`):
+stdout opened anew had kept an offset of its own, and every `online:` line
+came out of its order behind it. The Switch says a crash there too
+(switch/README.md, A crash). The scenarios `online-square/link-broken-each-way`
+and `link-never-back` break the link at every stage of a try through a
+proxy before the server (refused, closed as it is made, the upgrade left
+unanswered or cut halfway, an HTTP refusal, a try held silent, a message
+cut, twice in a row), and the game is back where it stood each time, or
+past the 30 seconds home with its word, its saves as they were
+([the scenarios' `link` step](../../devtools/scenarios.md)).
+
 **The server** (`server/cyberworld_server/holds.py`). A session that
 ends without a goodbye (BYE or a WebSocket close), its socket gone or
 silent for 15 seconds, keeps its place for **40 seconds**: its slot in

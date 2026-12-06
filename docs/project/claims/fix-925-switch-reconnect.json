@@ -1,9 +1,0 @@
-{
-  "branch": "fix-925-switch-reconnect",
-  "what": "The Switch closing when the Net Square reconnects (issue 925)",
-  "takes": {},
-  "units": [
-    "Switch reconnect"
-  ],
-  "run": false
-}
