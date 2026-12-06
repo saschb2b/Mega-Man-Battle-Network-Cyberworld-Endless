@@ -65,6 +65,22 @@ scene('cleared', """BN5's board cleared by MegaMan alone in seven phases, two un
       battle from the board's 600 HP, the best prize, the exit open where he stood and the next layer a plain
       one.""", board(',god'), c.steps)
 
+# (seed 2's act 3 board with HeatMan, as the polish pass played it: three BonusPanels, then MegaMan's and HeatMan's
+# battles in turn, HeatMan's last on the Darkloid)
+c = Course()
+for _ in range(3):
+    c.command('next').add(('expect', 'takes=yes'), ('do', 'press A; wait 10'), ('repeat', 'press A; wait 20', 'board=move', 60))
+for _ in range(13):
+    c.command('next').take().win(1).paged()
+c.add(('expect', 'inplay=HeatMan'))
+c.command('next').add(('expect', 'faces=darkloid')).take().win(1).add(RESULT, ('repeat', 'press A; wait 20', 'board=done|board=none', 80), ('expect', 'board=done'),
+                                    ('expect', 'layer=8'), ('expect', 'darkloid~deleted'), ('expect', 'inplay=MegaMan'),
+                                    ('expect', 'boardexit=open'))
+scene('cleared/by-a-teammate', """The board won by a teammate's battle on the Darkloid (HeatMan's, act 3): the prize given and MegaMan's
+      own body back before the exit opens where the Darkloid stood, beside HeatMan (it opened with the tally, and BN6
+      warped HeatMan to the next layer at once, the prize never given: the polish pass).""",
+      '--scene emu --seed 2 --run-depth 8 --dev dark,hp=2000 --setup endless,0,0,0,1,0', c.steps)
+
 
 # ---- each Navi's command, an Order Point each ----
 
