@@ -61,6 +61,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xcontrol as X  # noqa: E402  (its trace reader and comparison)
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = X.ROOT
 WORK = os.path.join(ROOT, '.build', 'xfamily')
@@ -398,7 +399,7 @@ def shot(spec, name, foes, keys, frames, dev):
         shutil.copy(boot, os.path.join(data, 'boot-3.state'))
     k = X.KEYS_BEFORE.split(',') + [f'0:foes {foes}'] + CUSTOM_CLOSED + keys
     cmd = ['docker'] + (['--context', bp.CONTEXT] if bp.CONTEXT else []) + [
-        'run', '--rm', '--name', f'fam-xf-{os.getpid()}-{spec}-{name}', '-u', f'{os.getuid()}:{os.getgid()}',
+        'run', '--rm', '--name', f'fam-xf-{os.getpid()}-{spec}-{name}', '-u', in_docker.user(),
         '-v', f'{ROOT}:/src', '-w', '/src', '-v', f'{os.path.join(WORK, "rom")}:/rom:ro', '-e', 'CYBERWORLD_BTRACE=1', bp.IMAGE,
         'build/host/cyberworld', '--headless', '--rom-dir', '/rom', '--data-dir', f'/src/.build/xfamily/{spec}/{name}', '--scene', 'emu',
         '--net-biome', '0', '--seed', str(SEED), '--frames', str(frames), '--input', ','.join(k)] + (['--dev', dev] if dev else [])

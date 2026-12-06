@@ -34,6 +34,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import build  # noqa: E402  (the ffmpeg image)
 import trailers  # noqa: E402
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 OUT = os.path.join(ROOT, '.build', 'youtube')
 CLIP = 'docs/clips/trailer.mp4'
@@ -66,7 +67,7 @@ def frames_job(work, dest):
 
 
 def ffmpeg(args, tag):
-    if subprocess.call(['docker', 'run', '--name', f'cw-youtube-{os.getpid()}-{tag}', '--rm', '-u', f'{os.getuid()}:{os.getgid()}',
+    if subprocess.call(['docker', 'run', '--name', f'cw-youtube-{os.getpid()}-{tag}', '--rm', '-u', in_docker.user(),
                         '--entrypoint', 'ffmpeg', '-v', f'{ROOT}:/src', build.FFMPEG_IMAGE, *args]) != 0:
         sys.exit('ffmpeg failed')
 
@@ -176,7 +177,7 @@ def export(version, sha):
         src = os.path.join(OUT, 'src', f'{version}.mp4')
         with open(src, 'wb') as f:
             f.write(git('show', f'{sha}:{CLIP}'))
-        rel = lambda p: '/src/' + os.path.relpath(p, ROOT)  # noqa: E731
+        rel = in_docker.guest
         ffmpeg(['-y', '-loglevel', 'error', '-i', rel(src), *VIDEO, '-c:a', 'copy', rel(dest + '.mp4')], version)
     poster = os.path.join(ROOT, '.build', f'trailer-{version}', 'out', 'trailer.png')
     if sha:

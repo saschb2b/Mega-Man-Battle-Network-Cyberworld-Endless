@@ -95,6 +95,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import cw  # noqa: E402
+import in_docker  # noqa: E402
 import cw_pictures as pics  # noqa: E402
 import play  # noqa: E402
 import scenarios_online as online  # noqa: E402
@@ -507,10 +508,17 @@ def damage(h, step, state, kept):
 
 
 def failure(h, state):
-    """A failure's state and picture kept in the game's folder; their paths."""
-    with open(os.path.join(h, 'fail.txt'), 'w') as f:
-        f.write(state + '\n')
-    out = [os.path.join(h, 'fail.txt')]
+    """A failure's state and picture kept in the game's folder; their paths
+    (none it could not write: a game that never started has no folder, and
+    the failure is reported whatever is kept)."""
+    out = []
+    try:
+        os.makedirs(h, exist_ok=True)
+        with open(os.path.join(h, 'fail.txt'), 'w') as f:
+            f.write(state + '\n')
+        out.append(os.path.join(h, 'fail.txt'))
+    except OSError:
+        pass
     try:
         _, _, shots, _, _ = cw.batch(h, 'shot', record=False)
         pics.scaled(pics.game(pics.load(shots[-1][1])), 2).save(os.path.join(h, 'fail.png'))
@@ -518,7 +526,7 @@ def failure(h, state):
         out.append(os.path.join(h, 'fail.png'))
     except (SystemExit, OSError, IndexError):
         pass   # (the game gone: its log says why)
-    return out + [os.path.join(h, 'log.txt')]
+    return out + [p for p in [os.path.join(h, 'log.txt')] if os.path.exists(p)]
 
 
 def run(name, s, roms):
@@ -539,9 +547,9 @@ def run(name, s, roms):
             game, state, n = cast.step(step)
             frames += n
         ok = True
-    except (Failed, SystemExit) as e:
+    except (SystemExit, Exception) as e:   # (Failed, play.py's SystemExit or any fault of the run: this scenario fails, the others go on)
         ok = False
-        what = e.args[0] if isinstance(e, Failed) else str(e.code)
+        what = e.args[0] if isinstance(e, Failed) else str(e.code) if isinstance(e, SystemExit) else f'{type(e).__name__}: {e}'
         state = e.args[1] if isinstance(e, Failed) and len(e.args) > 1 else cast.state.get(game, state)
         step = s['steps'][at - 1] if at else ('start', s['start'])
         lines.append(f'     step {at} {step!r}: {what}')
@@ -549,9 +557,13 @@ def run(name, s, roms):
         if shown:
             lines.append('     state: ' + ' · '.join(shown))
         cast.quiet()
-        lines.append('     kept: ' + ', '.join(os.path.relpath(p, ROOT) for p in failure(cast.h[game], state)))
+        kept_files = failure(cast.h.get(game) or next(iter(cast.h.values()), h), state)
+        lines.append('     kept: ' + (', '.join(os.path.relpath(p, ROOT) for p in kept_files) or 'nothing (no game folder)'))
     finally:
-        cast.close()
+        try:
+            cast.close()
+        except Exception as e:   # (a close that fails says so, and the run goes on)
+            lines.append(f'     closing: {type(e).__name__}: {e}')
     return dict(name=name, ok=ok, seconds=time.time() - t, frames=frames, lines=lines)
 
 
@@ -592,6 +604,12 @@ def check():
 
 
 def main():
+    if in_docker.wanted():
+        # (Windows: the host binary built here where it is stale, then the run in a container, docs/devtools/windows.md)
+        reply = cw.Reply()
+        if not {'--stop', '--check', '--list'} & set(sys.argv[1:]) and not cw.ready(reply):
+            sys.exit(reply.text)
+        sys.exit(in_docker.run(__file__, sys.argv[1:]))
     if '--stop' in sys.argv[1:]:
         print(f'{stop_left()} games stopped')
         return

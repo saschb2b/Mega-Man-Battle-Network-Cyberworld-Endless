@@ -114,6 +114,7 @@ from xdiff_events import Translations, call_diffs, draw_diffs, matched_draws  # 
 import xdiff_bn4  # noqa: E402
 import xdiff_bn4_souls  # noqa: E402
 import shards  # noqa: E402
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 SPECS = os.path.join(ROOT, 'tests', 'xdiff')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
@@ -249,7 +250,7 @@ def shot_command():
     import build
     # (build.docker_run: with CYBERWORLD_DOCKER_NAME each container named NAME-PID-N, so side-by-side work tells its own apart)
     return (build.docker_run() +
-            ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src',
+            ['--rm', '-u', in_docker.user(), '-v', f'{ROOT}:/src', '-w', '/src',
              '-v', f'{os.path.join(WORK, "rom")}:/rom:ro', build.IMAGE, 'build/host/cyberworld', '--headless', '--rom-dir', '/rom',
              '--data-dir', '/src/.build/xdiff/data'])
 

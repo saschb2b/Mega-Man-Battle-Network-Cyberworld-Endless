@@ -143,7 +143,7 @@ class Wiki:
                     if name.endswith('.md'):
                         meta, body = front(read(os.path.join(folder, name)))
                         into[lang][name[:-3]] = {'slug': name[:-3], 'lang': lang, 'meta': meta, 'body': body,
-                                                 'file': os.path.relpath(os.path.join(folder, name), src),
+                                                 'file': os.path.relpath(os.path.join(folder, name), src).replace(os.sep, '/'),   # (a URL's: / on Windows too)
                                                  'title': meta.get('title') or name[:-3].replace('_', ' ')}
         base = os.path.join(src, 'wiki')
         folder = os.path.join(base, 'navboxes')

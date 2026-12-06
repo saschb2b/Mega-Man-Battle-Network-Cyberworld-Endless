@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'battle_floor')
@@ -42,9 +43,9 @@ def play(seed, frames):
     data = os.path.join(WORK, f's{seed}')
     shutil.rmtree(data, ignore_errors=True)
     os.makedirs(data)
-    cmd = ['docker', 'run', '--rm', '--name', f'battle-floor-s{seed}-{os.getpid()}', '-u', f'{os.getuid()}:{os.getgid()}',
+    cmd = ['docker', 'run', '--rm', '--name', f'battle-floor-s{seed}-{os.getpid()}', '-u', in_docker.user(),
            '-v', f'{ROOT}:/src', '-w', '/src', '-v', f'{ROM_DIR}:/rom:ro', '-e', 'CYBERWORLD_AUTOPILOT=1', 'cyberworld-build',
-           'build/host/cyberworld', '--headless', '--rom-dir', '/rom', '--data-dir', f'/src/{os.path.relpath(data, ROOT)}',
+           'build/host/cyberworld', '--headless', '--rom-dir', '/rom', '--data-dir', in_docker.guest(data),
            '--scene', 'emu', '--seed', str(seed), '--dev', 'god,onehit', '--frames', str(frames)]
     with open(data + '.out', 'w') as f:
         subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids] [--surrounded]: Battle Network 5's own nine
+"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids] [--surrounded] [--items]: Battle Network 5's own nine
 Liberation Missions, read from the player's ROM, measured as tools/liberation.py
 measures its generated ones (docs/game/liberation/).
 
@@ -190,10 +190,20 @@ def main():
     ap.add_argument('--draw', default='')
     ap.add_argument('--darkloids', action='store_true', help="each mission's Darkloid: his version, HP, HP a phase a Navi")
     ap.add_argument('--surrounded', action='store_true', help="each mission's Surrounded battles (dark levels 3, 4): their viruses' HP")
+    ap.add_argument('--items', action='store_true', help="item panels' access alone (tools/liberation.py item_access)")
     a = ap.parse_args()
     rom = find_rom()
     if a.surrounded:
         surrounded(rom)
+        return 0
+    if a.items:
+        print('mission ' + L.ITEM_HEAD)
+        boards = []
+        for n in range(1, 10):
+            b, _ = read(rom, n)
+            boards.append(b)
+            print('%7d %s' % (n, L.item_row(L.item_table([b]))))
+        print('    all %s' % L.item_row(L.item_table(boards)))
         return 0
     if a.darkloids:
         darkloids(rom)

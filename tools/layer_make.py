@@ -30,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUMPS = 'src/net/layer_make.d'
@@ -64,7 +65,7 @@ def measured():
     build.ensure_image()
     if build.docker('make', 'build/host/test_core', '-j4'):
         sys.exit('layer_make: the unit tests do not build')
-    out = subprocess.run(build.docker_run() + ['--rm', '-u', f'{os.getuid()}:{os.getgid()}', '-v', f'{ROOT}:/src', '-w', '/src',
+    out = subprocess.run(build.docker_run() + ['--rm', '-u', in_docker.user(), '-v', f'{ROOT}:/src', '-w', '/src',
                                                build.IMAGE, 'build/host/test_core', '--layer-make-hash'],
                          cwd=ROOT, capture_output=True, text=True)
     m = re.fullmatch(r'(\d+) (0x[0-9a-f]{8})\s*', out.stdout)

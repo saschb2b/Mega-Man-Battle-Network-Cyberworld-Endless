@@ -239,6 +239,14 @@ static void watch_still(void) {
 	}
 }
 
+/* The way MegaMan faces in the fight: 1 right, as BN6 always has him,
+ * -1 left, turned round on a Surrounded field (turn_round); a chip's reach
+ * runs that way (the autopilot lost act 5's Surrounded panels by time up:
+ * turned to the foes behind him, it read every reach as to his right, so
+ * its charged shot was never let go and its chips waited their patience
+ * out) */
+static int facing = 1;
+
 /* Whether a chip with that reach hits an enemy from (x, y), counting only
  * those settled on their panel where `settled` (DiveMan, changing rows,
  * was gone before MegaMan got there); *in_row, whether one stands in row y */
@@ -248,7 +256,7 @@ static bool reaches(int x, int y, int lo, int hi, int rows, bool settled, bool *
 	for (uint32_t i = 0; i < B->t1_count; ++i) {
 		uint32_t o = t1(i);
 		if (!alive(o) || B->r8(o + BN6_T1_ALLIANCE) == 0) continue;
-		int dx = B->r8(o + BN6_T1_PANEL_X) - x, dy = B->r8(o + BN6_T1_PANEL_Y) - y;
+		int dx = (B->r8(o + BN6_T1_PANEL_X) - x) * facing, dy = B->r8(o + BN6_T1_PANEL_Y) - y;
 		if (dy == 0) *in_row = true;
 		if (dx >= lo && dx <= hi && abs(dy) <= rows && (!settled || foe_still[i] >= SETTLED)) hit = true;
 	}
@@ -477,6 +485,7 @@ static uint32_t fight_frame(uint32_t me, uint32_t frame) {
 	watch_still();
 	int chip = B->r16(me + BN6_T1_CHIP), col = B->r8(me + BN6_T1_PANEL_X), row = B->r8(me + BN6_T1_PANEL_Y), tx, ty;
 	if (chip != held) { held = chip; held_for = 0; }
+	facing = B->r8(me + BN6_T1_FLIP) ? -1 : 1;
 	if (B->r16(me + BN6_T1_HP) < hp) charge = 0;   /* (a hit ends the charge) */
 	hp = B->r16(me + BN6_T1_HP);
 	/* (A and R once he can act: an A pressed in a step was taken as the

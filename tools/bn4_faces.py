@@ -43,6 +43,7 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bn4_lab  # noqa: E402
+import in_docker  # noqa: E402  (a path as the container sees it: tools/in_docker.py)
 
 ROOT = bn4_lab.ROOT
 ROMS = bn4_lab.ROMS
@@ -458,11 +459,11 @@ def check(roms, mutation=None):
     os.makedirs(data, exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
-    env = dict(os.environ, CYBERWORLD_XBRACKET_FACES='/src/' + os.path.relpath(path, ROOT))
+    env = dict(os.environ, CYBERWORLD_XBRACKET_FACES=in_docker.guest(path))
     if mutation:
         env['CYBERWORLD_XBRACKET_MUTATE'] = mutation
     cmd = [sys.executable, os.path.join(ROOT, 'build.py'), 'shot', '--scene', 'emu', '--frames', '2', '--size', '240x160',
-           '--data-dir', '/src/' + os.path.relpath(data, ROOT)]
+           '--data-dir', in_docker.guest(data)]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
     if not os.path.exists(path):
         sys.exit(f'bn4_faces: the host build wrote no plates ({path}): {(p.stdout + p.stderr)[-600:]}')

@@ -3,7 +3,7 @@ type: Tool
 title: "tools/play.py: a game kept for a playtest"
 description: "`tools/play.py`: one game kept per NAME under `.build/play` for a playtest, replayed from its seed and history, a pinned build, and the dev steps (place, flags, stuck, foes, xrecord, status, battle, sig, second, dump)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T10:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T18:20:00Z }
 ---
 
 # tools/play.py: a game kept for a playtest
@@ -23,6 +23,20 @@ map (on BN5 territory one of its records, in BN6's engine), `guardian` takes the
 names it and where it lies), `board KIND` stands the Navi in play on a dark layer's board beside the nearest panel of that kind his walk reaches, facing it (`dark`, `item`, `darkhole`, `guardian`, `next` the board's autopilot's choice and more: [Scenarios](scenarios.md), A dark layer's board), `camera still` leaves BN6's camera still (its mode 0, no one holding it: issue #1016's stuck view, which the next checkpoint mends; [Scenarios](scenarios.md), A dark layer's board), `by NAME` beside the layer's first shop, heal, Mystery Data, lock, gate or pad, facing it (`by shop`, `by purple`, `by block`, `by exit`: [Scenarios](scenarios.md), What stands on a layer, lists the names) and `hold AHEAD 40` holds the d-pad the way he faces, `second` saves the second screen's picture beside the
 top one's, `drop PATH` drops a file on the game's window as a player does (a ROM on the ROMs screen, a `.cwsave` on the title or SAVES: [Scenarios](scenarios.md) use it), and `dump NAME` the video memory in romlab's format (and the work RAM and the save RAM beside it, `NAMEe.bin`, `NAMEw.bin` and `NAMEs.bin`, for two dumps compared: what a screen of BN6's wrote) for
 `tools/romlab/labtrace.py`.
+
+## A start's wait
+
+A start waits for the game's sign that it reads batches: its two pipes,
+`NAME/in` and `NAME/out`, which it opens only after its whole start (every
+ROM read, the other games' families installed). That took past the five
+seconds `start` used to allow with three ROMs under
+[the 3DS's heap model](3ds-heap.md) and on a busy machine, and the first
+batch then went to a file where no pipe was yet. The wait is three minutes
+at most (`CYBERWORLD_PLAY_START_WAIT` another), watching the game: where it
+ends first or the time runs out, the start says which and quotes `log.txt`'s
+last lines. `tools/cw.py`, the scenarios and `tools/square_tour.py` start
+their games through the same wait. On Windows the session lives in a
+container of its own ([the dev tools on Windows](windows.md)).
 
 ## Sound in a session
 

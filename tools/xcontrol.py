@@ -73,6 +73,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import in_docker  # noqa: E402  (a path as the container sees it: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'xcontrol')
@@ -425,7 +426,7 @@ def differential(spec, a):
     for name, dev, foe in (('native', 'hp=1000' + extra, NATIVE_ID), ('installed', f'{DEV},hp=1000' + extra, NATIVE_ID),
                            ('moved', f'{DEV},hp=1000' + extra, CONTROL_ID)):
         if not a.no_replay:
-            draws = 'keep' if name == 'native' else f'/src/{os.path.relpath(WORK, ROOT)}/{spec}/native/xdraws.bin'
+            draws = 'keep' if name == 'native' else f'{in_docker.guest(WORK)}/{spec}/native/xdraws.bin'
         path, line = run(spec, name, dev, foe, a.seed, a.frames or FRAMES[spec], a.quiet, draws)
         traces[name] = read_trace(path)
         print(f'{name}: {len(traces[name][1])} frames of battle traced, {len(traces[name][0])} ranges moved' +

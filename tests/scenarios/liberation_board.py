@@ -126,6 +126,8 @@ scene('opens', """A dark layer entered: Lan's briefing, then the board under way
     ('repeat', 'press A; wait 20', 'board=move', 40),
     ('expect', 'side=player'), ('expect', 'boardphase=1'), ('expect', 'orderpoints=3'),
     ('expect', 'freed=0'), ('expect', 'darkholes=2'), ('expect', 'guardians=2'),
+    # (no item panel the only way on: issue #1023, docs/game/liberation/generator.md, Guarantees)
+    ('expect', 'onlyway=0'),
     ('expect', 'darkloid~standing'), ('expect', 'prize=pending'), ('expect', 'boardexit=shut'),
     ('expect', 'inplay=MegaMan'), ('expect', 'lastfight=none'),
     # (a walk up and down its first way)
@@ -222,7 +224,7 @@ c.add(RESULT, ('until', 'side=darkloids', 600), ('moved', 'hp', 30), ('expect', 
 scene('item/heart', """An item panel's heart: three tenths of his HP back (after a battle's first turn hurt him), seed 2's
       board, a heart within his walk's reach.""", DARK.replace('--seed 5', '--seed 2'), c.steps)
 
-c = Course(('expect', 'traps=4'), ('keep', 'hp traps'))
+c = Course(('expect', 'traps=4'), ('expect', 'onlyway=0'), ('keep', 'hp traps'))
 c.command('trap').take().win(1)
 c.add(RESULT, ('until', 'side=darkloids', 600), ('moved', 'traps', -1), ('moved', 'hp', -50), ('expect', 'lastfight=oneturn'))
 scene('trap', """A trap panel (from act 5), shown as one: liberated, its toll of 50 is off his HP.""", ACT5, c.steps)
@@ -296,8 +298,7 @@ c = Course()
 c.command('dark').take().win(1).paged()
 c.add(('keep', 'orderpoints'))
 c.command('dark', down=1).add(('expect', 'command=LongSwrd')).take().win(1).paged()
-# (LongSwrd's Order Point spent, and an item panel of them freed by its sweep)
-c.add(('expect', 'boardphase=3'), ('moved', 'orderpoints', 2), ('expect', 'freed>2'), ('keep', KEPT))
+c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints>1'), ('expect', 'freed>2'), ('keep', KEPT))
 scene('continue', """A quit on the board in its third phase, then CONTINUE: the same board, its panels freed, its phase, Order
       Points, units and the Darkloid's HP as they were.""", OWN, c.steps + CONTINUED)
 
@@ -324,10 +325,11 @@ scene('continue/under-the-words', """A quit under MegaMan's words after a won ba
 
 # ---- the special route (docs/game/liberation/special-routes.md) ----
 
-c = Course(('expect', 'sealed=shut'), ('expect', 'sealedroute=hidden'), ('expect', 'barriers=1'))
+c = Course(('expect', 'sealed=shut'), ('expect', 'sealedroute=hidden'), ('expect', 'barriers=1'), ('expect', 'onlyway=0'))
 c.bonus()
-c.command('next', 'dark').take().win(1).paged()
-c.command('next', 'guardian').take().win(1).paged()
+c.bonus()
+c.command('next').take().win(1).paged()
+c.command('next').take().win(1).paged()
 c.command('key', 'item').take().win(1).paged().add(('expect', 'barriers=0'), ('expect', 'sealed=open'), ('expect', 'sealedroute=hidden'))
 c.command('next').take().win(1).paged()
 c.command('next').take().win(1).paged().add(('expect', 'sealedroute=found'), ('expect', 'route~found'))

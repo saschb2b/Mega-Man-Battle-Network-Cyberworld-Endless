@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PSPDEV = 'pspdev/pspdev@sha256:ee385df3aa783189d5a033af5eb1d4a9cdd93718fb8bf652ec7bb48e54038a8b'
@@ -82,7 +83,7 @@ def sh(cmd, **kw):
 
 def docker(work, image, script, name):
     """`script` in `image` as this user, the work folder at /w"""
-    sh(['docker', 'run', '--rm', '--name', name, '--user', f'{os.getuid()}:{os.getgid()}',
+    sh(['docker', 'run', '--rm', '--name', name, '--user', in_docker.user(),
         '-e', 'HOME=/tmp', '-v', f'{work}:/w', '-w', '/w', image, 'sh', '-c', script])
 
 
@@ -166,7 +167,7 @@ def run(work, core, game, scene, frames, dump):
         f.write(f'state {st}\nscript {frames}:\n' if st else f'script {script}\n')
     rel = os.path.relpath(game, work)
     out = subprocess.run(['docker', 'run', '--rm', '--name', f'cw-psp-bench-run-{core}', '--user',
-                          f'{os.getuid()}:{os.getgid()}', '-e', 'HOME=/tmp', '-v', f'{work}:/w', PPSSPP_IMAGE,
+                          in_docker.user(), '-e', 'HOME=/tmp', '-v', f'{work}:/w', PPSSPP_IMAGE,
                           '/w/ppsspp/build-headless/PPSSPPHeadless', '--memstick=/w/ms', '--timeout-wall=900',
                           f'/w/{rel}/EBOOT.PBP'], capture_output=True, text=True).stdout
     lines = [l for l in out.splitlines() if l.startswith('bench:')]

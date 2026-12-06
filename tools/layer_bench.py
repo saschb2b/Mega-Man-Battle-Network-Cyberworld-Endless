@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import time
+import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'layer-bench')
@@ -152,7 +153,7 @@ def instructions(binary, name, biomes, seeds):
     script = (f'valgrind --tool=callgrind --callgrind-out-file={out}/cg.out {rel} --headless --rom-dir /rom '
               f'--data-dir {out}/data --atlas {out}/atlas:{biomes}:{seeds} > /dev/null 2>&1; '
               f'callgrind_annotate --inclusive=yes --threshold=100 {out}/cg.out')
-    r = subprocess.run(['docker', 'run', '--rm', '--name', f'cw-layer-bench-{name}', '--user', f'{os.getuid()}:{os.getgid()}',
+    r = subprocess.run(['docker', 'run', '--rm', '--name', f'cw-layer-bench-{name}', '--user', in_docker.user(),
                         '-v', f'{ROOT}:/src', '-v', f'{rom_dir()}:/rom:ro', '-w', '/src', IMAGE, 'sh', '-c', script],
                        check=True, capture_output=True, text=True)
     counts = {}

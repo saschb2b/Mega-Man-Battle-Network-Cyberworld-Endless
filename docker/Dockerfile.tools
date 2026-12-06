@@ -1,0 +1,8 @@
+# The tools' image (tools/in_docker.py): the build image with Pillow, where
+# tools/play.py, tools/cw.py's shot and play and the scenarios run on a
+# machine whose own Python cannot run the game's Linux build (Windows;
+# docs/devtools/windows.md). build.py's cyberworld-build comes first.
+FROM cyberworld-build
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pil \
+ && rm -rf /var/lib/apt/lists/*

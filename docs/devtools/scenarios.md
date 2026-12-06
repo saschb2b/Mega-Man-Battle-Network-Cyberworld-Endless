@@ -527,7 +527,9 @@ A liberation's board says itself in the state
 (`lib_describe`, `src/director/liberation_describe.c`, whose head lists
 every line): its step (`board opening`, `move`, `menu`, `battle`,
 `darkloids`, `done`; `board none` on a layer with no board), `boardphase`
-and `par`, `orderpoints`, the panels dark and `freed`, the DarkHoles and
+and `par`, `orderpoints`, the panels dark and `freed`, `onlyway` (the
+item panels that are the only way on to what lies past them: 0, the
+generator's guarantee, issue #1023), the DarkHoles and
 guardians standing, the Darkloid and his `darkloidhp`, each Navi of the
 team (`mate0 MegaMan 100/100 inplay`), what the Navi in play `faces`, the
 window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
