@@ -153,8 +153,10 @@ scene('fence', """The dark panels are fenced: MegaMan beside one, the pad held e
 
 scene('shown', """With BN6's ROM alone the board shows: its dark panels the floor recoloured, the panel MegaMan faces lit
       (the recolouring read BN6's scroll as wrapping at 512, and drew eight layers of nine 256 pixels off or not at
-      all).""", DARK, BRIEFED + [
+      all); every box of words it draws holds its longest words clear of its frame (the stakes' third line
+      once stood on the frame).""", DARK, BRIEFED + [
     ('do', 'board dark; wait 4'), ('expect', 'faces=dark'), ('expect', 'darkshown>1000'), ('expect', 'facedshown>500'),
+    ('expect', 'boxes=ok'),
 ])
 
 

@@ -26,6 +26,8 @@ extern const int place_nfolk;
 extern const char *const place_number_trader;
 /* What AsterLand's clerk says once this visit's order is made. */
 extern const char *const place_order_closed;
+/* ... and a counter's with nothing left to sell */
+extern const char *const place_sold_out;
 /* ... over his Order Service's list (order_sort.c, issue #124): as it opens
  * in BN6's own order; how it is sorted, by each of BN6's seven keys (ID,
  * ABCDE, Code, Attack, Element, No., MB) BN6's way and the other; and the
