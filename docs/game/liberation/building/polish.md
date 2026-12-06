@@ -12,6 +12,7 @@ sources:
   - src/director/liberation_bonus.c
   - src/director/liberation_save.c
   - tests/scenarios/liberation_quits.py
+  - tests/scenarios/liberation_team.py
 ---
 
 # Polished by play (December 2026)
@@ -26,50 +27,75 @@ and what was found there is handed on below rather than changed.
 
 ## Played
 
+Each mission from its opening to its prize or its end, through
+`tools/play.py` by hand, and the longer ones by a scratch driver over
+`tools/cw.py` (the board's `next` command for the panel, each battle
+won by the dev menu, a picture at each new step); the autopilot was
+tried too, and lost act 5's Surrounded panels by time up.
+
 | Mission | Act | Area | Team | Ended |
 | --- | --- | --- | --- | --- |
-| seed 5, `--run-depth 5 --dev dark` | 2 | Oran Area (BN5's look) | MegaMan alone | ShadeMan deleted, the prize |
-| seed 5, `souls=3` | 2 | Oran Area | MegaMan, Colonel or ShadowMan picked | the team's turns, a teammate struck down |
-| seed 2, `--run-depth 8`, HeatCross | 3 | BN6's area | MegaMan in HeatCross | |
-| (the quit probes, below) | 2 | Oran Area | alone, Colonel | each step quit and continued |
+| seed 5, `--run-depth 5` | 2 | Oran Area (BN5's look) | MegaMan alone | ShadeMan deleted, the prize |
+| seed 5, `souls=3` | 2 | Oran Area | MegaMan and Colonel or ShadowMan, picked | the team's turns, a teammate struck down |
+| seed 2, `--run-depth 8`, HeatCross | 3 | CopyBot's Comp (BN5's look) | MegaMan and HeatMan | ShadeMan deleted by HeatMan: no prize (fault 1) |
+| seed 1, `--run-depth 11`, BN6 alone | 4 | BN6's area (the PET's look) | MegaMan alone | GroundMan deleted, the prize |
+| seed 1, `--run-depth 14`, `souls=64` | 5 | the Undernet (BN5's look) | MegaMan and ProtoMan | ShadeMan deleted by ProtoMan, the prize |
+| seed 5, `--run-depth 17`, `souls=63` | 6 | BN5's look | four of six Souls' Navis picked | deleted by Colonel: no prize (fault 1) |
+| the quit probes, below | 2 | Oran Area | alone, Colonel | each step quit and continued |
+
+Besides: START opens the PET over the command window and in the
+Darkloids' phase, and the board waits under it and goes on as it was; B
+closes the window; L's view, R's switch and SELECT as before. BN6's
+"Layer N" at the bottom right is its own map label, drawn whenever
+MegaMan stands still, as on every layer.
 
 ## Fixed
 
 Ordered by what a player feels most:
 
-1. **Pieces over the words.** An item popped at MegaMan's feet (a heart,
-   Order Points, a chip) and the units' HP digits were drawn over the
-   open chat box, across MegaMan's line about them. The board's pieces
-   are now clipped above the box while it is open
-   (`director_draw_board`, `liberation_draw.c`).
-2. **The stakes over the Navi.** The stakes box ([the battle's
-   stakes](stage-2-battle.md)) stood above BN5's command window, at the
-   picture's middle where BN6's camera holds the Navi in play: on seed
-   5's first board only MegaMan's head showed. It stands at the top left
-   under BN5's HP box now.
-3. **The fallback entrance.** ShadeMan, BlizzardMan, CloudMan and CosmoMan
-   (BN5's, from act 2 with its ROM) and ProtoMan said the fallback
-   "This area's mine now!" at the first Darkloids' phase, and CloudMan,
-   CosmoMan and ProtoMan struck with "You're in my reach!". Each has his
-   own line in his habit of speech now ([the board's
-   words](words-and-banners.md); [Voice](../../../voice/rules.md)'s
-   guardians).
-4. **A silent menu.** The command window and the team's pick played no
-   sound: the cursor, a line taken, B, A on a grey line or a full team,
-   GO! with a place empty. They play BN6's own menu sounds now
-   (`lib_menu_sound`, `liberation_sound.c`).
-5. **A BonusPanel lost to a quit.** Quit while its roulette spun, the
+1. **The prize lost to a teammate's win.** A board won by a teammate's
+   battle on the Darkloid (HeatMan's, Colonel's) left for the next layer
+   the moment the tally was said: the exit opened with it, where the
+   Darkloid stood and the teammate beside him, and BN6 warped him off
+   before the prize was given or MegaMan's own body came back. The exit
+   stays shut until the prize is given now (`lib_exit_shut`); scenario
+   `liberation-team/cleared/by-a-teammate`, which failed before the fix.
+2. **A BonusPanel lost to a quit.** Quit while its roulette spun, the
    board came back with the panel spent and nothing given: the panel
    turns clean as it dissolves, and the gift comes only where the
    roulette stops. The save keeps it a BonusPanel while its gift is still
    to come (`lib_bonus_unopened`, `liberation_save.c`), so CONTINUE
    offers it again.
-6. **"L/R TURNS".** The stakes box's Surrounded line stood under "3
-   TURNS", the battle's turns; it says "SURROUNDED: L/R FACE BACK".
-7. **"HP full! That's better."** said where the roulette's HP slot met an
-   unhurt Navi; he says his HP was full already now.
-8. **"He's down".** A teammate struck down was "he", and Meddy can be on
-   the team: he or she is named again.
+3. **Pieces over the words.** An item popped at MegaMan's feet (a heart,
+   Order Points, a chip) and the units' HP digits were drawn over the
+   open chat box, across MegaMan's line about them; and a unit by the
+   picture's edge drew its HP out in the screen's border. The board's
+   pieces are clipped to the game's picture, above the box while it is
+   open (`director_draw_board`, `liberation_draw.c`).
+4. **The stakes over the Navi.** The stakes box ([the battle's
+   stakes](stage-2-battle.md)) stood above BN5's command window, at the
+   picture's middle where BN6's camera holds the Navi in play: on seed
+   5's first board only MegaMan's head showed. It stands at the top left
+   under BN5's HP box now.
+5. **A promise the battle broke.** "1 TURN: N MORE" counted the dark
+   round the panel with the panels the command's own shape frees first:
+   HeatMan's Napalm promised 5 and 5 more and freed 9. It counts the
+   rest alone now.
+6. **The fallback entrance.** ShadeMan, BlizzardMan, CloudMan and
+   CosmoMan (BN5's, from act 2 with its ROM) and ProtoMan said the
+   fallback "This area's mine now!" at the first Darkloids' phase, and
+   CloudMan, CosmoMan and ProtoMan struck with "You're in my reach!".
+   Each has his own line in his habit of speech now ([the board's
+   words](words-and-banners.md); [Voice](../../../voice/rules.md)'s
+   guardians).
+7. **A silent menu.** The command window and the team's pick played no
+   sound: the cursor, a line taken, B, A on a grey line or a full team,
+   GO! with a place empty. They play BN6's own menu sounds now
+   (`lib_menu_sound`, `liberation_sound.c`).
+8. **Words that were not so.** A heart, or the roulette's HP, said
+   "That's better." to a Navi whose HP was full; the Surrounded line said
+   "L/R TURNS" under the battle's "3 TURNS" (now "L/R FACE BACK"); a
+   teammate struck down was "he", and Meddy can be on the team.
 
 ## Quit and CONTINUE at each step
 
@@ -79,17 +105,22 @@ phase under its banner and the entrance, the roulette spinning, the
 team's pick, a liberation's battle, a teammate in play, and the board
 won under its SUCCESS! and tally. Each comes back as [the board's
 save](stage-1.md) kept it and goes on to the next move; the roulette's
-was the one fault (5 above).
+was the one fault (2 above).
 
 ## Left, and why
 
 - **A dark layer with no board comes out plain.** With BN6's ROM alone a
   dark layer whose board finds no room on the map is made plain
   (`dark_again`, `director_layer.c`: no BN5 mission map to try again on),
-  after the fork promised "A layer here has gone dark": 5 of 24 forced
-  dark layers, seeds 1 to 6 at depths 5, 8, 11 and 14 (seed 3 at depth
-  11: "no board for 1 Navis in 16 tries"). A board on BN6's own maps is
-  [the generator's](../generator.md) guarantee, and handed to it.
+  after the fork promised "A layer here has gone dark": 7 of 30 forced
+  dark layers, seeds 1 to 6 at depths 5 to 17 (seed 3 at depth 11: "no
+  board for 1 Navis in 16 tries"). With BN5's ROM beside it 2 of 30 (both
+  its mission's map and the first mission's tried), 5 more on the first
+  mission's map. A board on every dark layer is [the
+  generator's](../generator.md) guarantee, and handed to it.
+- **The PET's PLACE on Oran Area's layers** reads "Iran Area": the PET's
+  own font draws its capital O as a bar. The PET's label on every layer
+  of that area, not the mission's; left to the PET's owner.
 - **Major Hit cut short by a quit.** Quit between the roulette stopping
   on it and its blow, the blow is not struck after CONTINUE. Its window
   is a second, and keeping it would mean saving the roulette's own state.
