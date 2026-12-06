@@ -77,7 +77,8 @@ that rule is a type 1 battle's, and every liberation battle is type 6.)
 the top left under BN5's HP box (under the PET look's menu without BN5's
 ROM) says what the
 command under the cursor stakes: "3 TURNS: FREES 1" and "1 TURN: 5 MORE"
-(the dark around that a first-turn win frees too), "3 TURNS: DELETES IT"
+(the dark around that a first-turn win frees too, less what the command's
+own shape frees of it first), "3 TURNS: DELETES IT"
 for a guardian, "3 TURNS: CLOSES IT" and "FREES 9" for a DarkHole, "3
 TURNS: DELETES HIM" for the Darkloid, and "SURROUNDED: L/R FACE BACK" under
 them where the battle will be (`liberation_battle_words.c`). (It stood
