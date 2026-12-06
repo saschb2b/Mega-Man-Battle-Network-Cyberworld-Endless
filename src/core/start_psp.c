@@ -84,8 +84,7 @@ void console_start(bool data_dir_given) {
 	mkdir(rom_psp, 0777);
 	char log[600];
 	snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
-	if (freopen(log, "w", stdout)) setvbuf(stdout, NULL, _IOLBF, 0);
-	freopen(log, "a", stderr);
+	console_log(log);
 	printf("psp: the CPU at %d MHz, %u KB free for the heap\n", scePowerGetCpuClockFrequency(),
 		(unsigned)(sceKernelTotalFreeMemSize() / 1024));
 	/* (a PSP starts its games with no command line: env.txt beside the

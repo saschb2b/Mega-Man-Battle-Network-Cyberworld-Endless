@@ -139,8 +139,7 @@ void console_start(bool data_dir_given) {
 	if (!__3dslink_host.s_addr) {
 		char log[600];
 		snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
-		if (freopen(log, "w", stdout)) setvbuf(stdout, NULL, _IOLBF, 0);
-		freopen(log, "a", stderr);
+		console_log(log);
 	}
 	printf("%s\n", mem);
 	buffer_give_back();

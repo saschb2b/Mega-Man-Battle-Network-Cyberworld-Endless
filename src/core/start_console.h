@@ -8,6 +8,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #if defined(__3DS__) || defined(__SWITCH__) || defined(__vita__) || defined(__PSP__) || defined(CW_PS4) || defined(CW_PS5)
 #define CW_CONSOLE 1
@@ -18,6 +19,17 @@
  * PC that sent the game over the network, else to log.txt beside the
  * saves */
 void console_start(bool data_dir_given);
+/* stdout and stderr into log.txt at `path`: emptied once, then both
+ * appended, each line where it happened, stderr unbuffered so a crash
+ * keeps its last line (stdout opened "w" kept an offset of its own, and
+ * stderr's lines, the online ones among them, came out of their order;
+ * issue #925) */
+static inline void console_log(const char *path) {
+	FILE *fresh = fopen(path, "w");
+	if (fresh) fclose(fresh);
+	if (freopen(path, "a", stdout)) setvbuf(stdout, NULL, _IOLBF, 0);
+	if (freopen(path, "a", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
+}
 /* The ROM: --rom-dir's, else the game's own rom folder, then where the
  * console's players keep GBA ROMs; `msg` where there is none. BN5's
  * beside it, or in those folders */

@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T14:00:00Z
+* **Update**: online/square/dropped-link.md (each stage of a dropped link's tries said in the log, the consoles' log.txt appended by stdout and stderr alike, the scenarios that break the link at every stage; issue #925), devtools/scenarios.md (the `link` step and its proxy before the server).

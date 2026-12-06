@@ -40,8 +40,7 @@ void console_start(bool data_dir_given) {
 	/* (the output into log.txt beside the saves, as the other consoles keep it) */
 	char log[600];
 	snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
-	if (freopen(log, "w", stdout)) setvbuf(stdout, NULL, _IOLBF, 0);
-	if (freopen(log, "a", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
+	console_log(log);
 	printf(CONSOLE ": the saves in %s\n", g_data_dir);
 }
 
