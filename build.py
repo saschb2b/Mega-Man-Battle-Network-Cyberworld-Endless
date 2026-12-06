@@ -504,7 +504,7 @@ def windows_release():
     stage = os.path.join(ROOT, 'build', 'windows-stage')
     shutil.rmtree(stage, ignore_errors=True)
     os.makedirs(os.path.join(stage, 'licenses'))
-    rel = os.path.relpath(stage, ROOT)
+    rel = os.path.relpath(stage, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     if docker('x86_64-w64-mingw32-strip', '-o', f'{rel}/cyberworld-endless.exe', 'build/windows/cyberworld-endless.exe',
               image=WINDOWS_IMAGE) != 0:
         sys.exit('strip failed')
@@ -611,7 +611,7 @@ def install_tree(root, doc_name):
     os.makedirs(prog)
     shutil.copy2(os.path.join(src, 'cyberworld'), os.path.join(prog, 'cyberworld-endless'))
     shutil.copytree(os.path.join(src, 'lib'), os.path.join(prog, 'lib'))
-    rel = os.path.relpath(prog, ROOT)
+    rel = os.path.relpath(prog, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     if docker('strip', '--strip-unneeded', f'{rel}/cyberworld-endless', f'{rel}/lib/libSDL2-2.0.so.0', image=LINUX_IMAGE) != 0:
         sys.exit('strip failed')
     share = os.path.join(root, 'usr', 'share')
@@ -707,8 +707,18 @@ def deb():
                 ' data is included. Unofficial, not affiliated with Capcom.\n')
     os.chmod(os.path.join(root, 'DEBIAN', 'control'), 0o644)
     out = os.path.join(RELEASE, DEB_NAME)
-    if docker('dpkg-deb', '--root-owner-group', '-Zxz', '--build', 'build/deb', f'build/release/{DEB_NAME}',
-              image=LINUX_IMAGE) != 0:
+    if os.name == 'nt':
+        # (a Windows folder shared into the container shows every mode as 777, which dpkg-deb refuses, and
+        # its symlink as a file: the tree copied into the container, its modes and link set there as above)
+        made = docker('sh', '-c', 'rm -rf /tmp/deb && cp -r build/deb /tmp/deb && find /tmp/deb -type d -exec chmod 755 {} + '
+                      '&& find /tmp/deb -type f -exec chmod 644 {} + && find /tmp/deb -type f \\( -name "cyberworld-endless*" '
+                      '-o -name "*.so.0" -o -name "*.py" \\) -exec chmod 755 {} + && rm -f /tmp/deb/usr/bin/cyberworld-endless '
+                      '&& ln -s ../lib/cyberworld-endless/cyberworld-endless /tmp/deb/usr/bin/cyberworld-endless '
+                      f'&& dpkg-deb --root-owner-group -Zxz --build /tmp/deb build/release/{DEB_NAME}', image=LINUX_IMAGE)
+    else:
+        made = docker('dpkg-deb', '--root-owner-group', '-Zxz', '--build', 'build/deb', f'build/release/{DEB_NAME}',
+                      image=LINUX_IMAGE)
+    if made != 0:
         sys.exit('dpkg-deb failed')
     print('released', out)
 

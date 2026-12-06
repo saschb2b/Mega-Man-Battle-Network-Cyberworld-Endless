@@ -47,7 +47,11 @@ def _build_py():
     import importlib.util
     spec = importlib.util.spec_from_file_location('build', os.path.join(ROOT, 'build.py'))
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    was, sys.dont_write_bytecode = sys.dont_write_bytecode, True   # (no __pycache__ beside build.py)
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = was
     return mod
 
 
