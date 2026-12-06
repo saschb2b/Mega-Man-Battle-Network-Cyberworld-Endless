@@ -8193,6 +8193,17 @@ static bool lib_reaches(const LibBoard *b, int x, int y) {
 	return false;
 }
 
+/* No item panel the only way on (docs/game/liberation/generator.md,
+ * Guarantees): none on a cut panel of the floor, the sealed region's
+ * route behind its own barrier apart */
+static void lib_check_items(const LibBoard *a, uint32_t s, int act) {
+	static uint8_t cut[MAP_H][MAP_W];
+	lib_cut_panels(a, cut);
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			CHECK(a->kind[y][x] != LIB_ITEM || (a->item[y][x] & 15) == LIB_GOT_ROUTE || !cut[y][x], "board %u act %d: item panel %d,%d the only way on", s, act, x, y);
+}
+
 static void lib_check_routes(const LibBoard *a, uint32_t s) {
 	static LibBoard o;
 	o = *a;
@@ -8248,6 +8259,7 @@ static void test_liberation_board(void) {
 			CHECK(!(a.rules & LIB_RULE_BARRIERS) || (a.sealed && a.nbars >= 1 + !!(a.rules & LIB_RULE_REACH) + !!(a.rules & LIB_RULE_MAZE)), "board %u act %d: %d barriers", s, act, a.nbars);
 			CHECK(!(a.rules & LIB_RULE_TOLLS) || a.traps > 0, "board %u act %d: no trap", s, act);
 			lib_check_routes(&a, s);
+			lib_check_items(&a, s, act);
 			CHECK(a.par == a.m.median && a.m.wins * 10 >= a.m.plays * 6, "board %u: par %d, %d plays of %d won", s, a.par, a.m.wins, a.m.plays);
 			if (lib_plan_lax)
 				printf("lax act %d seed %u: par %d won %d/%d dead %d%% moves %d.%d bare %d%% long %d.%d best-long %d%% pass %d%% fight %d%% orders %d route +%d bars %d traps %d\n", act + 1, s, a.par, a.m.wins, a.m.plays,
@@ -8339,6 +8351,7 @@ static void test_liberation_team(void) {
 			if (!ok) continue;
 			++made;
 			CHECK(lib_board_make(&b, s, act, &teams[act], NULL) && !memcmp(&a, &b, sizeof a), "team board %u act %d: not the same twice", s, act);
+			lib_check_items(&a, s, act);
 			CHECK(a.team.n == teams[act].n, "team board %u act %d: %d Navis of %d", s, act, a.team.n, teams[act].n);
 			for (int k = 0; k < a.team.n; ++k) {
 				CHECK(a.kind[a.mate[k].y][a.mate[k].x] == LIB_CLEAN && !lib_threat(&a, a.mate[k].x, a.mate[k].y), "team board %u act %d: Navi %d not on a clean, safe panel", s, act, k);
@@ -8439,6 +8452,128 @@ static void test_liberation_floor(void) {
 		}
 	CHECK(made * 2 >= tried, "liberation: %d boards of %d layers on a map's floor", made, tried);
 	run = before;
+}
+
+/* Item panels' access (docs/game/liberation/prototype.md, Item panels'
+ * access; tools/liberation.py's item_access, the same measure): each item
+ * panel's sides (the floor beside it a Navi may come to stand on: all but
+ * the Darkloid's panel), those clean at the start, whether it is the only
+ * way on (the floor without it parts the start from a DarkHole, the
+ * Darkloid, a key, another item or a BonusPanel; what it walls off), and
+ * the dark panels liberated to take it, it among them, every barrier open */
+typedef struct { int boards, items, sides[5], clean, only, to_target, boards_only, walls, cost, costed; } LibItemTally;
+
+static int lib_floor_from_start(const LibBoard *b, int skip_x, int skip_y, uint8_t seen[MAP_H][MAP_W]) {
+	static uint16_t q[MAP_W * MAP_H];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	memset(seen, 0, MAP_W * MAP_H);
+	int head = 0, tail = 0;
+	seen[b->start_y][b->start_x] = 1;
+	q[tail++] = (uint16_t)(b->start_y * MAP_W + b->start_x);
+	while (head < tail) {
+		int c = q[head++], cx = c % MAP_W, cy = c / MAP_W;
+		for (int d = 0; d < 4; ++d) {
+			int nx = cx + d4[d][0], ny = cy + d4[d][1];
+			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || seen[ny][nx] || (nx == skip_x && ny == skip_y)) continue;
+			if (b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+			seen[ny][nx] = 1;
+			q[tail++] = (uint16_t)(ny * MAP_W + nx);
+		}
+	}
+	return tail;
+}
+
+static void lib_open_cost(const LibBoard *b, int16_t cost[MAP_H][MAP_W]) {
+	static uint16_t dq[MAP_W * MAP_H * 2];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	memset(cost, 0x7F, sizeof(int16_t) * MAP_W * MAP_H);
+	int head = MAP_W * MAP_H, tail = head;
+	cost[b->start_y][b->start_x] = 0;
+	dq[tail++] = (uint16_t)(b->start_y * MAP_W + b->start_x);
+	while (head < tail) {
+		int c = dq[head++], x = c % MAP_W, y = c / MAP_W;
+		for (int d = 0; d < 4; ++d) {
+			int nx = x + d4[d][0], ny = y + d4[d][1];
+			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+			int w = lib_dark_kind(b->kind[ny][nx]) ? 1 : 0, nc = cost[y][x] + w;
+			if (nc >= cost[ny][nx]) continue;
+			cost[ny][nx] = (int16_t)nc;
+			if (w) dq[tail++] = (uint16_t)(ny * MAP_W + nx);
+			else dq[--head] = (uint16_t)(ny * MAP_W + nx);
+		}
+	}
+}
+
+static bool lib_is_target(const LibBoard *b, int x, int y) {
+	for (int h = 0; h < b->nholes; ++h) if (b->hole_x[h] == x && b->hole_y[h] == y) return true;
+	return b->kind[y][x] == LIB_RING;   /* (the Darkloid's ring: his panel is never walked) */
+}
+
+static void lib_item_tally(const LibBoard *b, LibItemTally *t) {
+	static uint8_t full[MAP_H][MAP_W], cut[MAP_H][MAP_W];
+	static int16_t cost[MAP_H][MAP_W];
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	lib_floor_from_start(b, -1, -1, full);
+	lib_open_cost(b, cost);
+	bool only_here = false;
+	++t->boards;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			if (b->kind[y][x] != LIB_ITEM) continue;
+			int sides = 0, clean = 0, lost = 0;
+			bool needed = false, target = false;
+			for (int d = 0; d < 4; ++d) {
+				int nx = x + d4[d][0], ny = y + d4[d][1];
+				if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || b->kind[ny][nx] == LIB_VOID || b->kind[ny][nx] == LIB_BOSS) continue;
+				++sides;
+				clean += b->kind[ny][nx] == LIB_CLEAN;
+			}
+			lib_floor_from_start(b, x, y, cut);
+			for (int yy = 0; yy < MAP_H; ++yy)
+				for (int xx = 0; xx < MAP_W; ++xx) {
+					if (!full[yy][xx] || cut[yy][xx] || (xx == x && yy == y)) continue;
+					++lost;
+					bool aim = lib_is_target(b, xx, yy);
+					target |= aim;
+					needed |= aim || b->kind[yy][xx] == LIB_ITEM || b->kind[yy][xx] == LIB_BONUS;
+				}
+			++t->items;
+			++t->sides[sides];
+			t->clean += clean;
+			if (cost[y][x] < 0x7F00) { t->cost += cost[y][x]; ++t->costed; }
+			if (!needed) continue;
+			++t->only; t->to_target += target; t->walls += lost;
+			only_here = true;
+		}
+	t->boards_only += only_here;
+}
+
+/* build/host/test_core --liberation-items [SEEDS]: lib_item_tally over the
+ * dark layers of SEEDS seeds an act, MegaMan alone (the table in
+ * docs/game/liberation/prototype.md, Item panels' access) */
+static int liberation_items(int seeds) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x11BE;
+	for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)(1 + b % 16);
+	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
+	static LibBoard a;
+	printf("act boards items/board sides1 sides2 sides3 sides4 clean-at-start only-way to-hole-or-darkloid boards-with-one walls-off liberations-to-take\n");
+	for (int act = 1; act <= 5; ++act) {
+		LibItemTally t = { 0 };
+		for (uint32_t s = 1; s <= (uint32_t)seeds; ++s) {
+			int depth = act * 3 + 2;
+			layer_make_dark = true;
+			layer_generate(s * 7919u + (uint32_t)act, depth, biome_for_depth(depth), LAYER_NORMAL, &kit);
+			layer_make_dark = false;
+			if (lib_board_make(&a, s, act, NULL, NULL)) lib_item_tally(&a, &t);
+		}
+		int n = t.items ? t.items : 1;
+		printf("%d %d %.1f %.0f%% %.0f%% %.0f%% %.0f%% %.2f %.1f%% %.1f%% %.1f%% %.1f %.1f\n", act + 1, t.boards, (double)t.items / (t.boards ? t.boards : 1),
+			100.0 * t.sides[1] / n, 100.0 * t.sides[2] / n, 100.0 * t.sides[3] / n, 100.0 * t.sides[4] / n, (double)t.clean / n, 100.0 * t.only / n,
+			100.0 * t.to_target / n, 100.0 * t.boards_only / (t.boards ? t.boards : 1), t.only ? (double)t.walls / t.only : 0.0,
+			t.costed ? (double)t.cost / t.costed : 0.0);
+	}
+	return 0;
 }
 
 /* The Darkloid's heal in his phase, BN5's (BN5_LIB_HEAL): a tenth of his
@@ -8967,6 +9102,7 @@ int main(int argc, char **argv) {
 		printf("%d 0x%08x\n", LAYER_MAKE, layer_make_hash());
 		return 0;
 	}
+	if (argc >= 2 && !strcmp(argv[1], "--liberation-items")) return liberation_items(argc > 2 ? atoi(argv[2]) : 200);
 	test_sha1();
 	test_looks();
 	test_battle_data();

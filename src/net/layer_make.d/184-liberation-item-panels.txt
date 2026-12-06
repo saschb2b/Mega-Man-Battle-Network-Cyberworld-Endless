@@ -1,0 +1,1 @@
+A Liberation board's item panels (Order Points, hearts, keys, chips, zenny, PanelSearch's and NumberCheck's) stay off the floor's cut panels, so none is the only way on to a DarkHole, the Darkloid or anything past it (issue #1023; src/director/liberation_board.c, lib_cut_panels in liberation_rules.c).

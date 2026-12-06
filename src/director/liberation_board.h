@@ -209,6 +209,12 @@ int lib_darkloid_heal(const LibBoard *b, int hp, int max);
 int lib_holes_left(const LibBoard *b);
 /* A key taken: barrier n's panels open (clean); how many */
 int lib_open_barrier(LibBoard *b, int n);
+/* The floor's cut panels, 1 in `cut`: those the start's walk over the
+ * floor (every panel but the Darkloid's: a DarkHole, a ring, a barrier
+ * open in time) cannot do without, each the only way on to the floor past
+ * it. No item panel stands on one (docs/game/liberation/generator.md,
+ * Guarantees: an item panel never the only way on, nor walling off) */
+void lib_cut_panels(const LibBoard *b, uint8_t cut[MAP_H][MAP_W]);
 /* Per panel, the dark panels still to liberate from it to the nearest
  * target (the DarkHoles standing, else the Darkloid; with `keys`, the keys
  * of barriers that wall a target off as well): a 0-1 walk, barriers shut,

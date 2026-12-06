@@ -17,6 +17,7 @@
  *                    Darkloid's ring among them, as the board counts them)
  *   freed N          ... fewer than as the board began
  *   items N, traps N, bonuspanels N, barriers N
+ *   onlyway N        item panels that are the only way on (0: the generator's guarantee)
  *   darkholes N      standing (closed N: gone)
  *   guardians N      standing (deleted N: gone; a DarkHole sends its own back)
  *   darkloid NAME standing|deleted, darkloidhp HP/MAX (his HP on the board)
@@ -71,6 +72,18 @@ static int count(int kind) {
 	int n = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) n += LB.b.kind[y][x] == kind;
+	return n;
+}
+
+/* Item panels on a cut panel of the floor, the only way on to what lies
+ * past them (docs/game/liberation/generator.md, Guarantees: none), the
+ * sealed region's route apart */
+static int only_way(void) {
+	static uint8_t cut[MAP_H][MAP_W];
+	lib_cut_panels(&LB.b, cut);
+	int n = 0;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) n += cut[y][x] && LB.b.kind[y][x] == LIB_ITEM && (LB.b.item[y][x] & 15) != LIB_GOT_ROUTE;
 	return n;
 }
 
@@ -149,6 +162,7 @@ void lib_describe(FILE *f) {
 		LB.enemy_banner || LB.step == LIB_STEP_ENEMY ? "darkloids" : "player", LB.phase, LB.b.par, LB.op);
 	fprintf(f, "darkpanels %d\nfreed %d\nitems %d\ntraps %d\nbonuspanels %d\nbarriers %d\n", dark, LB.b.dark - dark, count(LIB_ITEM), count(LIB_TRAP),
 		count(LIB_BONUS), count(LIB_BAR));
+	fprintf(f, "onlyway %d\n", only_way());
 	describe_units(f);
 	fprintf(f, "shield %s\n", LB.shield ? "on" : "off");
 	describe_sealed(f);

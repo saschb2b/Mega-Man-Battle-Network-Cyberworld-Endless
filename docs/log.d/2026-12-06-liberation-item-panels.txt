@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T13:45:00Z
+* **Update**: game/liberation/generator.md (a guarantee: no item panel on a cut panel of the floor, so none is the only way on, issue #1023), game/liberation/index.md (its line), game/liberation/prototype.md (Item panels' access: BN5's nine, the prototype's and the engine's boards measured before and after), devtools/scenarios.md (a board's `onlyway` line).

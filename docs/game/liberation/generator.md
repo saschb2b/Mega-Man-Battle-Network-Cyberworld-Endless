@@ -56,12 +56,31 @@ The steps (`tools/liberation.py` `generate`):
    where the floor gives one. **BonusPanels** at stub ends.
 5. **Items** in the dark, corners and dead ends first: one Order Points
    item always, then hearts and Order Points; the act's chips and zenny
-   off the way (a detour's worth). From act 5 **traps**: dark panels on a
+   off the way (a detour's worth). None on a cut panel of the floor (the
+   guarantee below), keys and the commands' caches as well. From act 5 **traps**: dark panels on a
    cheapest way that a way round, a dark panel or two longer, avoids, shown
    as traps (BN5 hides them in item panels).
 6. **The par** from the planner, then **the command rule** (below).
 
 ## Guarantees, and what is rejected
+
+**No item panel is the only way on** (issue #1023, a player's report:
+item panels reached from one side alone, a mission stalled behind one).
+Once the floor and the Darkloid are placed, the generator finds the
+floor's cut panels (`lib_cut_panels`, the prototype's `cut_panels`:
+Tarjan's cut vertices of the walk from the start over every panel but
+the Darkloid's, a DarkHole, a ring or a barrier counting as floor since
+each opens in time), and no item, key, chip, zenny or command's cache is
+placed on one: an item panel is a detour the player chooses, never a toll
+on the way to a DarkHole or the Darkloid, nor a lid on a spur with
+something past it. The board is mended as it is made, not rejected: the
+spots are chosen among the rest. The sealed region's route, behind its own
+barrier, stands where it does. BN5's own nine put 4% of their item panels
+on the only way on, and only its first mission on the way to a DarkHole
+(its first walkway's two); the engine's boards, before, 3% to 6%, nearly
+all of them on the way to a DarkHole or the Darkloid, on a sixth of the
+boards at act 2 and a third to a half from act 3; after, none, and as
+many boards kept ([The prototype's measures](prototype.md#item-panels-access)).
 
 A board is rejected and the next seed tried when: its size is off; the
 Darkloid is nearer than 60% of the farthest walk; the DarkHoles cannot be

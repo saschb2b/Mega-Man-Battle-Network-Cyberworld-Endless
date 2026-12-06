@@ -411,6 +411,7 @@ static int off_way(const uint8_t way[MAP_H][MAP_W], int x, int y) {
 /* ---- barriers and their keys (the staircase's act 3 on) ---- */
 
 static uint8_t region[MAP_H][MAP_W];   /* the panels behind each barrier: its number */
+static uint8_t cutp[MAP_H][MAP_W];     /* the floor's cut panels, no item on one (lib_cut_panels) */
 
 /* Whether every target (each DarkHole, the Darkloid, each key but the
  * sealed barrier's when `sealed_shut`) can be reached from the start,
@@ -512,7 +513,7 @@ static bool place_key(LibBoard *b, int16_t reach[MAP_H][MAP_W], const uint8_t wa
 	int ns = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
-			if (b->kind[y][x] == LIB_DARK && !region[y][x] && reach[y][x] >= 4 && !unit_on(b, x, y) && off_way(way, x, y) >= off)
+			if (b->kind[y][x] == LIB_DARK && !region[y][x] && !cutp[y][x] && reach[y][x] >= 4 && !unit_on(b, x, y) && off_way(way, x, y) >= off)
 				spots[ns++] = (uint16_t)(y * MAP_W + x);
 	if (!ns) return false;
 	int c = spots[rrange(ns)];
@@ -544,7 +545,7 @@ static bool across_key(LibBoard *b, int16_t side[MAP_H][MAP_W], int16_t (*open_)
 	int ns = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) {
-			if (b->kind[y][x] != LIB_DARK || region[y][x] || side[y][x] < 4 || unit_on(b, x, y) || off_way(way, x, y) < 1) continue;
+			if (b->kind[y][x] != LIB_DARK || region[y][x] || cutp[y][x] || side[y][x] < 4 || unit_on(b, x, y) || off_way(way, x, y) < 1) continue;
 			if (open_ && side[y][x] <= open_[y][x]) continue;
 			spots[ns++] = (uint16_t)(y * MAP_W + x);
 		}
@@ -649,7 +650,7 @@ static void place_items(LibBoard *b, int want) {
 	for (int few = 1; few <= 4 && n < want * 2; ++few)
 		for (int y = 0; y < MAP_H && n < want * 2; ++y)
 			for (int x = 0; x < MAP_W && n < want * 2; ++x)
-				if (b->kind[y][x] == LIB_DARK && neighbours(b, x, y) == few && !region[y][x] && rpercent() < 60) darks[n++] = (uint16_t)(y * MAP_W + x);
+				if (b->kind[y][x] == LIB_DARK && neighbours(b, x, y) == few && !region[y][x] && !cutp[y][x] && rpercent() < 60) darks[n++] = (uint16_t)(y * MAP_W + x);
 	/* (every other one, then the rest: spread over the corners found) */
 	for (int i = 0, k = 0; k < want && i < n * 2; ++i) {
 		int j = i < (n + 1) / 2 ? i * 2 : (i - (n + 1) / 2) * 2 + 1;
@@ -671,7 +672,7 @@ static void place_loot(LibBoard *b, int loot) {
 	int n = 0;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
-			if (b->kind[y][x] == LIB_DARK && !region[y][x] && off_way(way, x, y) >= 1 && !unit_on(b, x, y)) darks[n++] = (uint16_t)(y * MAP_W + x);
+			if (b->kind[y][x] == LIB_DARK && !region[y][x] && !cutp[y][x] && off_way(way, x, y) >= 1 && !unit_on(b, x, y)) darks[n++] = (uint16_t)(y * MAP_W + x);
 	for (int k = 0; k < loot && k < LIB_LOOT && n; ++k) {
 		int i = rrange(n), x = darks[i] % MAP_W, y = darks[i] / MAP_W;
 		darks[i] = darks[--n];
@@ -874,7 +875,7 @@ static void place_search(LibBoard *b, int16_t reach[MAP_H][MAP_W]) {
 				while (len < BN5_LIB_SEARCH_MAX && b->kind[y + (len + 1) * dir4[d][1]][x + (len + 1) * dir4[d][0]] == LIB_DARK &&
 				       on_board(b, x + (len + 1) * dir4[d][0], y + (len + 1) * dir4[d][1]) && !region[y + (len + 1) * dir4[d][1]][x + (len + 1) * dir4[d][0]])
 					++len;
-				if (len > best) { best = len; bx = x; by = y; bd = d; }
+				if (len > best && !cutp[y + 2 * dir4[d][1]][x + 2 * dir4[d][0]]) { best = len; bx = x; by = y; bd = d; }
 			}
 		}
 	if (bx < 0) return;
@@ -899,7 +900,7 @@ static void place_cache(LibBoard *b, int16_t reach[MAP_H][MAP_W], const LibTeam 
 				for (int i = 0; i < n; ++i) {
 					int k = b->kind[ys[i]][xs[i]];
 					items += k == LIB_ITEM;
-					dark += k == LIB_DARK && !region[ys[i]][xs[i]] && !unit_on(b, xs[i], ys[i]) && !by_hole(b, xs[i], ys[i]);
+					dark += k == LIB_DARK && !region[ys[i]][xs[i]] && !cutp[ys[i]][xs[i]] && !unit_on(b, xs[i], ys[i]) && !by_hole(b, xs[i], ys[i]);
 				}
 				if (n == 6 && items >= 2) return;
 				if (n == 6 && dark + items == 6 && rrange(++seen) == 0) { bx = x; by = y; bd = d; }
@@ -936,6 +937,7 @@ static int make_once(LibBoard *b, int act, const LibTeam *t, LibFloor floor, boo
 	int far = board_floor(b, reach, floor);
 	if (far < 0) return LIB_WHY_FLOOR;
 	if (!place_darkloid(b, reach, far)) return LIB_WHY_DARKLOID;
+	lib_cut_panels(b, cutp);
 	if (!place_holes(b, reach, far, holes, lone < holes ? lone : holes, spec[a].kinds)) return LIB_WHY_HOLES;
 	holes = b->nholes;
 	place_dark(b, reach, far, spec[a].dark_lo - thin, spec[a].dark_hi - thin);
