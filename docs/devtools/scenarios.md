@@ -650,6 +650,7 @@ change nothing.
 | The statistics | `statistics` on, off or unasked, where the session may hold an answer; `answer` wait, no or yes while the question is up |
 | The update | `update` none, found, getting, failed or ready, where this copy looks; `newversion` |
 | SAVES | `savesview` home, compare, result, send or receive; `savespage` cloud, code or file; `savesfocus` the line or button; `here` this device's saves' hash (none), `herelayer`, `hereruns`; `theirs`, `theirlayer`, `theirstatus` ok or refused; `undo` yes or no; `autocopy`; `savesasks`; `savesnote` |
+| The cloud (every scene, where this system is linked to a slot) | `cloud` idle, pulling, pushing or dropping; `cloudtrouble` the last exchange's: fine, unreached, busy, gone, denied, off, conflict, damaged, toobig or nomemory; `cloudgen` the receipt's generation; `cloudends` exchanges ended so far |
 | The ROMs | `roms` those read (`bn6 bn5`, none) on every screen; on the ROMs screen `cartridges`, `romfocus` bn6, bn5, bn4, alt or play, `romnote` and `romnotekind` info, good or bad |
 
 ## What they found at once

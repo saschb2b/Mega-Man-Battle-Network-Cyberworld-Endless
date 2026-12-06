@@ -199,7 +199,7 @@ static bool send_message(const uint8_t *data, size_t size) {
 #ifdef __EMSCRIPTEN__
 	return online_browser_send(data, size);
 #else
-	return online_socket_send(data, size);
+	return online_socket_send(ONLINE_LINK_SQUARE, data, size);
 #endif
 }
 
@@ -328,8 +328,8 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot) {
 			 * socket goes: a socket closed at once can be reset with the
 			 * goodbye still unread, as Windows' are; half a second at
 			 * most, as the game is leaving) */
-			if (online_socket_send(data, 1))
-				for (uint32_t started = SDL_GetTicks(); online_socket_receive(data, sizeof data) >= 0 &&
+			if (online_socket_send(ONLINE_LINK_SQUARE, data, 1))
+				for (uint32_t started = SDL_GetTicks(); online_socket_receive(ONLINE_LINK_SQUARE, data, sizeof data) >= 0 &&
 				                                        SDL_GetTicks() - started < 500;)
 					SDL_Delay(2);
 			break;
@@ -341,7 +341,7 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot) {
 		int got;
 		uint32_t now = SDL_GetTicks();
 		bool taken = true;
-		while (taken && (got = online_socket_receive(data, sizeof data)) > 0) {
+		while (taken && (got = online_socket_receive(ONLINE_LINK_SQUARE, data, sizeof data)) > 0) {
 			now = SDL_GetTicks();
 			last_receive = now;
 			taken = take_in(data, (size_t)got, now, snapshot);
@@ -360,11 +360,11 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot) {
 		if (snapshot->connected && now - last_ping >= 2000) {
 			last_ping = now;
 			ping(data, now, snapshot->latency_ms);
-			if (!online_socket_send(data, ONLINE_PING_BYTES)) break;
+			if (!online_socket_send(ONLINE_LINK_SQUARE, data, ONLINE_PING_BYTES)) break;
 		}
 		/* (until a message comes in or one is put to go out: SDL_Delay(2)
 		 * before issue #167, a key waiting up to 2 ms at each end) */
-		online_socket_wait(REST_MS);
+		online_socket_wait(ONLINE_LINK_SQUARE, REST_MS);
 	}
 	return last_receive;
 }
@@ -496,9 +496,9 @@ static int worker(void *unused) {
 		why[0] = '\0';
 		/* (a test's dropped link: no answer until its time is up) */
 		if ((int32_t)(SDL_GetTicks() - (uint32_t)SDL_AtomicGet(&cut_until)) < 0) SDL_strlcpy(why, "the link is cut (a test)", sizeof why);
-		else if (online_socket_open(transport.url, &transport.stop, why, sizeof why) &&
-		    online_socket_send(transport.hello, transport.hello_size)) connected_loop(&snapshot);
-		online_socket_close();
+		else if (online_socket_open(ONLINE_LINK_SQUARE, transport.url, &transport.stop, why, sizeof why) &&
+		    online_socket_send(ONLINE_LINK_SQUARE, transport.hello, transport.hello_size)) connected_loop(&snapshot);
+		online_socket_close(ONLINE_LINK_SQUARE);
 		if (!snapshot.reconnecting) tries = 0;
 		if (leaving() || !resumable(&snapshot)) break;
 		uint32_t now = SDL_GetTicks();
@@ -527,7 +527,7 @@ void online_transport_hurry(void) { SDL_AtomicSet(&transport.hurry_until, (int)(
 void online_transport_cut(uint32_t ms) {
 	SDL_AtomicSet(&cut_until, (int)(SDL_GetTicks() + ms));
 	SDL_AtomicSet(&transport.cut, 1);
-	online_socket_wake();
+	online_socket_wake(ONLINE_LINK_SQUARE);
 	printf("online: the link cut for %u ms (a test)\n", (unsigned)ms);
 }
 
@@ -654,7 +654,7 @@ bool online_transport_send(const uint8_t *data, size_t size) {
 	bool room = transport.snapshot.connected && ring_put(&transport.outbox, data, size);
 	SDL_UnlockMutex(transport.mutex);
 	/* (sent now, not at the worker's next look) */
-	if (room) online_socket_wake();
+	if (room) online_socket_wake(ONLINE_LINK_SQUARE);
 	return room;
 #endif
 }
@@ -691,12 +691,12 @@ void online_transport_end(void) {
 #else
 	if (transport.thread) {
 		SDL_AtomicSet(&transport.bye, 1);
-		online_socket_wake();
+		online_socket_wake(ONLINE_LINK_SQUARE);
 		uint32_t started = SDL_GetTicks();
 		while (!SDL_AtomicGet(&transport.done) && linked() && SDL_GetTicks() - started < 1000) SDL_Delay(1);
 	}
 	SDL_AtomicSet(&transport.stop, 1);
-	if (transport.thread) online_socket_wake();
+	if (transport.thread) online_socket_wake(ONLINE_LINK_SQUARE);
 	if (transport.thread) SDL_WaitThread(transport.thread, NULL);
 	if (transport.mutex) SDL_DestroyMutex(transport.mutex);
 #endif

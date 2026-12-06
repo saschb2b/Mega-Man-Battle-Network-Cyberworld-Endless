@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-06T20:04:02Z
+* **Update**: engine/saves.md (Beside a visit or a dive: the relay's connection a link of its own beside the Square's, issue #1045), code/online.md (relay.c's connection of its own), devtools/scenarios.md (the cloud's state lines).

@@ -13,6 +13,7 @@
 @property(nonatomic, strong) NSURLSession *session;
 @property(nonatomic, strong) NSURLSessionWebSocketTask *task;
 @property(nonatomic) int state;
+@property(nonatomic) OnlineLink link;   /* (whose worker a message wakes) */
 - (void)receive;
 - (void)finish;
 @end
@@ -40,7 +41,7 @@
 		else self.state = -1;
 		[self.lock unlock];
 		/* (the worker's rest ended: online_socket_wait) */
-		online_socket_wake();
+		online_socket_wake(self.link);
 		if (again) [self receive];
 		else [self.task cancelWithCloseCode:NSURLSessionWebSocketCloseCodeProtocolError reason:nil];
 	}];
@@ -76,16 +77,18 @@
 }
 @end
 
-static CWOnlineSocket *connection;
-static SDL_atomic_t *cancelled;
+/* each link's (OnlineLink, online_socket.h) */
+static CWOnlineSocket *connections[ONLINE_LINKS];
+static SDL_atomic_t *cancels[ONLINE_LINKS];
 
-bool online_socket_open(const char *url, SDL_atomic_t *stop, char *error, size_t size) {
+bool online_socket_open(OnlineLink link, const char *url, SDL_atomic_t *stop, char *error, size_t size) {
 	@autoreleasepool {
-		online_socket_close();
+		online_socket_close(link);
 		NSURL *address = [NSURL URLWithString:[NSString stringWithUTF8String:url]];
 		if (!address || !([address.scheme isEqualToString:@"wss"] || [address.scheme isEqualToString:@"ws"])) return false;
-		connection = [CWOnlineSocket new];
-		cancelled = stop;
+		CWOnlineSocket *connection = connections[link] = [CWOnlineSocket new];
+		connection.link = link;
+		cancels[link] = stop;
 		NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
 		config.timeoutIntervalForRequest = 7;
 		config.HTTPCookieAcceptPolicy = NSHTTPCookieAcceptPolicyNever;
@@ -110,8 +113,9 @@ bool online_socket_open(const char *url, SDL_atomic_t *stop, char *error, size_t
 	}
 }
 
-bool online_socket_send(const uint8_t *data, size_t size) {
+bool online_socket_send(OnlineLink link, const uint8_t *data, size_t size) {
 	@autoreleasepool {
+		CWOnlineSocket *connection = connections[link];
 		if (!connection || !size || size > ONLINE_MAX_MESSAGE) return false;
 		dispatch_semaphore_t completed = dispatch_semaphore_create(0);
 		__block BOOL sent = NO;
@@ -121,7 +125,7 @@ bool online_socket_send(const uint8_t *data, size_t size) {
 			dispatch_semaphore_signal(completed);
 		}];
 		uint32_t started = SDL_GetTicks();
-		while (!SDL_AtomicGet(cancelled) && SDL_GetTicks() - started < 2000) {
+		while (!SDL_AtomicGet(cancels[link]) && SDL_GetTicks() - started < 2000) {
 			if (!dispatch_semaphore_wait(completed, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_MSEC))) return sent;
 		}
 		[connection.task cancelWithCloseCode:NSURLSessionWebSocketCloseCodeGoingAway reason:nil];
@@ -129,8 +133,9 @@ bool online_socket_send(const uint8_t *data, size_t size) {
 	}
 }
 
-int online_socket_receive(uint8_t *data, size_t size) {
+int online_socket_receive(OnlineLink link, uint8_t *data, size_t size) {
 	@autoreleasepool {
+		CWOnlineSocket *connection = connections[link];
 		if (!connection) return -1;
 		[connection.lock lock];
 		NSData *message = connection.messages.firstObject;
@@ -145,29 +150,30 @@ int online_socket_receive(uint8_t *data, size_t size) {
 	}
 }
 
-void online_socket_close(void) {
+void online_socket_close(OnlineLink link) {
 	@autoreleasepool {
+		CWOnlineSocket *connection = connections[link];
 		[connection finish];
 		[connection.task cancelWithCloseCode:NSURLSessionWebSocketCloseCodeGoingAway reason:nil];
 		[connection.session invalidateAndCancel];
-		connection = nil;
-		cancelled = NULL;
+		connections[link] = nil;
+		cancels[link] = NULL;
 	}
 }
 
-/* the worker's rest (online_socket.h): a semaphore made once and kept for
- * the process, posted by the game's thread and by each message's
+/* the worker's rest (online_socket.h): a semaphore per link made once and
+ * kept for the process, posted by the game's thread and by each message's
  * completion; NSURLSessionWebSocketTask lets no TCP option be set
  * (docs/online/arena/rollback/quicker-on-the-wire.md) */
-static SDL_atomic_t wake_made;
-static SDL_sem *wake;
+static SDL_atomic_t wake_made[ONLINE_LINKS];
+static SDL_sem *wake[ONLINE_LINKS];
 
-void online_socket_wait(uint32_t ms) {
-	if (!SDL_AtomicGet(&wake_made) && (wake = SDL_CreateSemaphore(0))) SDL_AtomicSet(&wake_made, 1);
-	if (SDL_AtomicGet(&wake_made)) SDL_SemWaitTimeout(wake, ms);
+void online_socket_wait(OnlineLink link, uint32_t ms) {
+	if (!SDL_AtomicGet(&wake_made[link]) && (wake[link] = SDL_CreateSemaphore(0))) SDL_AtomicSet(&wake_made[link], 1);
+	if (SDL_AtomicGet(&wake_made[link])) SDL_SemWaitTimeout(wake[link], ms);
 	else SDL_Delay(1);
 }
 
-void online_socket_wake(void) {
-	if (SDL_AtomicGet(&wake_made)) SDL_SemPost(wake);
+void online_socket_wake(OnlineLink link) {
+	if (SDL_AtomicGet(&wake_made[link])) SDL_SemPost(wake[link]);
 }

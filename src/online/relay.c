@@ -92,7 +92,7 @@ static bool link_send(const uint8_t *data, size_t n) {
 	(void)n;
 	return false;
 #else
-	return online_socket_send(data, n);
+	return online_socket_send(ONLINE_LINK_RELAY, data, n);
 #endif
 }
 
@@ -289,15 +289,15 @@ static void exchange(void) {
 	uint8_t m[ONLINE_MAX_MESSAGE];
 	while (!R.ended && !stopped()) {
 		pump();
-		int got = online_socket_receive(m, sizeof m);
+		int got = online_socket_receive(ONLINE_LINK_RELAY, m, sizeof m);
 		if (got < 0) { lose(RELAY_UNREACHED); break; }
 		if (got > 0) { took(m, (size_t)got); continue; }
 		if (too_long()) { lose(RELAY_UNREACHED); break; }
-		online_socket_wait(10);
+		online_socket_wait(ONLINE_LINK_RELAY, 10);
 	}
 	/* (a reply given a moment to go before the socket closes) */
-	for (uint32_t since = SDL_GetTicks(); R.replied && !stopped() && SDL_GetTicks() - since < 500; online_socket_wait(10))
-		if (online_socket_receive(m, sizeof m) != 0) break;
+	for (uint32_t since = SDL_GetTicks(); R.replied && !stopped() && SDL_GetTicks() - since < 500; online_socket_wait(ONLINE_LINK_RELAY, 10))
+		if (online_socket_receive(ONLINE_LINK_RELAY, m, sizeof m) != 0) break;
 }
 
 static int worker(void *unused) {
@@ -307,9 +307,9 @@ static int worker(void *unused) {
 		size_t n = 0;
 		if (!prepare(first, &n)) break;
 		char why[160];
-		if (online_socket_open(R.url, &R.stop, why, sizeof why) && online_socket_send(first, n)) exchange();
+		if (online_socket_open(ONLINE_LINK_RELAY, R.url, &R.stop, why, sizeof why) && online_socket_send(ONLINE_LINK_RELAY, first, n)) exchange();
 		else lose(RELAY_UNREACHED);
-		online_socket_close();
+		online_socket_close(ONLINE_LINK_RELAY);
 	} while (!stopped() && R.ended && R.again);
 	if (!R.ended) lose(RELAY_UNREACHED);
 	free(R.in);
