@@ -19,7 +19,7 @@
 #define TALL_FACE 16
 
 /* (dev) CYBERWORLD_TILE_AT "x,y;x,y": the tiles whose picks are printed */
-static bool tile_debug(int tx, int ty) {
+bool tl_tile_debug(int tx, int ty) {
 	static const char *at;
 	static bool read;
 	if (!read) { read = true; at = getenv("CYBERWORLD_TILE_AT"); }
@@ -391,7 +391,7 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 					pic = picture_diff(cols, mine, KEY_A(c->key), KEY_B(c->key));
 				}
 				d += PICTURE_COST * pic;
-				if (tiles_measure && tile_debug(tx, ty))
+				if (tiles_measure && tl_tile_debug(tx, ty))
 					fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
 						tx, ty, phase, oa, ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(c->key), KEY_B(c->key), d, pic, m, u, allowed);
 				/* ties go to the first book with the class (the area's own map

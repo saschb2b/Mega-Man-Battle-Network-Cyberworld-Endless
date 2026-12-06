@@ -307,7 +307,7 @@ static bool floor_emblem_on(const AreaSrc *a, uint32_t want, int l, PropStamp *o
 		out->tiles = calloc((size_t)n, sizeof *out->tiles);
 		for (int k = 0; k < n; ++k)
 			out->tiles[k] = (StairTile){ .px = (int16_t)(q[k] % a->tw * 8 - ax), .py = (int16_t)(q[k] / a->tw * 8 - ay),
-				.e0 = l ? 0 : a->tile[0][q[k]], .e1 = l ? a->tile[1][q[k]] : 0 };
+				.e0 = l ? 0 : a->tile[0][q[k]], .e1 = l || a->layers > 1 ? a->tile[1][q[k]] : 0 };
 		out->ntiles = n;
 		out->len = 1;
 		out->ok = true;
