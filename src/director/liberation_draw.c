@@ -388,18 +388,19 @@ void director_draw_board(void) {
 	if (!S.on) return;
 	/* (BN5's own pieces where its ROM is there, else the PET's look) */
 	bool bn5 = S.look && lib_pieces_on();
-	/* (what stands on the board goes under an open chat box, as BN6's own
-	 * sprites do: an item freed at MegaMan's feet popped over the line that
-	 * names it, its shadow over the words) */
-	SDL_Rect above = { P.core_x, P.core_y, EMU_W, BOX_TOP };
-	if (S.box) gfx_clip(&above);
+	/* (what stands on the board stays in the game's picture, a unit's HP
+	 * at its edge never out in the screen's border, and goes under an open
+	 * chat box, as BN6's own sprites do: an item freed at MegaMan's feet
+	 * popped over the line that names it, its shadow over the words) */
+	SDL_Rect within = { P.core_x, P.core_y, EMU_W, S.box ? BOX_TOP : EMU_H };
+	gfx_clip(&within);
 	draw_faced();
 	draw_pops();
 	draw_hp();
 	draw_fx();
 	if (bn5) draw_team_hp();
 	draw_harm();
-	if (S.box) gfx_clip(NULL);
+	gfx_clip(NULL);
 	if (bn5) lib_piece_gauge(LB.op);
 	else draw_corner(P.core_x + EMU_W - 108, P.core_y + 4);
 	/* (L held, as BN5's map view: the phase and its target, its keys) */
