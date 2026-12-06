@@ -3,7 +3,7 @@ type: Tool
 title: "Tile test: clean tiles in every area"
 description: "`python3 build.py tiles [SEEDS]` runs the atlas over every area and layout, lists each area's breaks in its picture, tiles drawn off and seams per 100 panels with reasons, and fails where a layer got worse than the baseline."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
 ---
 
 # Tile test: clean tiles in every area
@@ -654,6 +654,40 @@ fifth and set its lower edges' tabs on its upper ones. Sky drew worse with
 the rules than without (88 against 128): a rule is taken per area as
 measured, none on trust.
 
+**A notched pad, and an emblem under the floor's second layer** (issues
+#1021 and #930). A room in its pads' look is laid out as a rectangle and
+the legalizer may take a cell off its side; drawn so, the Aquarium's
+arena had its glass cut in steps into the water (a player's layer 28).
+Such a pad is drawn on the whole rectangle left in it now
+([the generator](../world/level-design/generator.md), `netmap_pads.c`):
+the Aquarium's two arena layers 197 to 168 and 105 to 88 breaks, Robot
+Control's four notched ones 154 to 137, 140 to 129, 140 to 129 and 127
+to 119, BN4's ACDC's squares 211 to 198 and 193 to 189; not BN5's
+SciLab's, Oran's and End Area's hubs and pads, nor BN4's Town's squares,
+whose shapes are their own (up to half again as many breaks there). An
+emblem took the first layer alone, and one of BN5's
+Undernet's maps draws its plates on the second: half the cross stood
+under a plate's art (a player's layer 15; depth 2, seed 11063 here). It
+takes its map's second layer with it now
+([props](../world/level-design/props.md)): the cross whole there, and
+BN5's Undernet's layers up to 8 breaks fewer each.
+
+Not mended: **a plate's hub over a rim** in BN5's Undernet (a player's
+layer 14; depth 3, seed 104753 here). The cross of a plate's middle
+stands over another plate's top corner. It is laid from a void panel of
+the Undernet's second map, which draws its plates on the second layer
+and stands some of them raised: in the view of ground height the raised
+plate's art lies over a void panel, and is learned as that panel's
+(`keep_loose`, `panels.c`; the panel traced, the raised plate assumed). Two rules were tried and dropped: such a
+tile held to the floor when laid (`lift_strays`), and refused at
+learning where the second layer alone draws past the floor's edge. The
+hub lies within the 8 pixels over an edge a wall may take, so neither
+reached it, and the second cost BN5's SciLab, End and Oran Areas and
+BN4's Town, whose maps set rims and floor so, a fifth to nine tenths
+more breaks. The way on is the other height's
+floors known as floor of another kind (A border kept whole, Not mended),
+which would hold this panel's art apart too.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles
@@ -705,4 +739,7 @@ emblems, stairs, props), so look over the pictures too. To see why a tile
 was picked, `CYBERWORLD_TILE_AT="x,y;x,y" python3 build.py atlas BIOME
 SEEDS` prints every pair weighed for those tiles (tile x, y of the
 uncropped layer: pixel over 8, plus the offset in its `.box` file), after
-a `layer bXX_...` line for each layer.
+a `layer bXX_...` line for each layer. In an area that lays its panels
+(`TILES_WHOLE`), a `tile x,y laid:` line follows for each: the layer's
+panel and its shape, the map's panel it was laid from, whether in
+pieces, and its two layers' entries.

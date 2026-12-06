@@ -29,6 +29,7 @@
 #include "net_shapes.h"
 #include "netmap_extra.h"
 #include "netmap_learn.h"
+#include "netmap_pads.h"
 #include "netmap_paste.h"
 #include "netmap_roads.h"
 #include "tilemap.h"
@@ -715,6 +716,7 @@ bool netmap_build(int area, const NetLayout *lay) {
 		centre(lay);
 	}
 	if (striped) make_stripes(keep_pads);
+	nm_cur = lay = nm_pads_drawn(lay, L->def);   /* (a pad the legalizer notched drawn on its whole rectangle, netmap_pads.c) */
 	nm_mark_roads(L->road, roads ? L->nroads : 0);
 	coord_slot = L->coord_slot;
 	nm_build_extra(L);
@@ -967,9 +969,7 @@ const uint16_t *netmap_last_tiles(int *tw, int *th) {
 }
 
 const uint8_t *netmap_last_seams(void) { return nm_last.seams; }
-
 const uint8_t *netmap_last_pasted(void) { return nm_last.pasted; }
-
 const uint8_t *netmap_last_breaks(void) { return nm_last.breaks; }
 
 void netmap_last_cells(char out[MAP_H][MAP_W + 1]) {

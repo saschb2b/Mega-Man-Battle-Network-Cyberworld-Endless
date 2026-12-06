@@ -370,8 +370,11 @@ void nm_paste_emblems(const Learned *L, uint16_t *map, int tw, int th) {
 			int px = px0 + L->emblem.tiles[k].px, py = py0 + L->emblem.tiles[k].py;
 			if (px < 0 || py < 0 || (px & 7) || (py & 7) || px / 8 >= tw || py / 8 >= th) continue;
 			size_t at = (size_t)(py / 8) * tw + px / 8;
+			/* (an emblem of the first layer with its map's second over it,
+			 * blank or not: the floor's art laid there covered half the
+			 * Undernet's cross, issue #930) */
 			if (L->emblem.tiles[k].e0) map[at] = L->emblem.tiles[k].e0;
-			if (L->emblem.tiles[k].e1) map[cells + at] = L->emblem.tiles[k].e1;
+			if (L->emblem.tiles[k].e0 || L->emblem.tiles[k].e1) map[cells + at] = L->emblem.tiles[k].e1;
 			if (nm_last.pasted) nm_last.pasted[at] |= NETMAP_PASTED_EMBLEM;
 		}
 	}

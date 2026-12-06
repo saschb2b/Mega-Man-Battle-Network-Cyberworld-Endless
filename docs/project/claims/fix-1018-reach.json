@@ -1,9 +1,0 @@
-{
-  "branch": "fix-1018-reach",
-  "what": "A's reach stops at ledges and gaps (issue 1018)",
-  "takes": {},
-  "units": [
-    "Talk reach"
-  ],
-  "run": false
-}

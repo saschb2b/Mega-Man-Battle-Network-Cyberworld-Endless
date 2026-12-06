@@ -45,8 +45,9 @@ bool props_learn_void_art(const AreaSrc *a, int seed, PropStamp *out);
  * which the floor shows nowhere else: the tiles that draw it, joined 8
  * ways, where they lie on one panel with floor all round (the Graveyard's
  * cyan crosses, the Undernet's magenta ones). Its tiles are the first
- * layer's entries (StairTile.e0) where the first layer draws it, else the
- * second's (e1), anchored as an ornament's. */
+ * layer's entries (StairTile.e0) where the first layer draws it, with the
+ * second's above them as its map has them, else the second's alone (e1),
+ * anchored as an ornament's. */
 bool props_learn_floor_emblem(const AreaSrc *a, uint16_t bgr, PropStamp *out);
 /* A whole pad of `a`: a 3 x 3 island of floor (bridges at most beside it)
  * whose middle panel has a hue in `hues` (buckets as `styles`): the first

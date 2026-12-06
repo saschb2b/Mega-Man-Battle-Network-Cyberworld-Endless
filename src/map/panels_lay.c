@@ -5,6 +5,7 @@
 #include "panels.h"
 
 #include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -906,6 +907,13 @@ static void lay_thin(const TileBook *books, int nbooks, const TileSeams *seams, 
 		if (!((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) && d->shape[i] >> 9) lay_pieces(books, nbooks, g, d, i, true);
 }
 
+/* (dev) Tile (tx, ty) as laid, for CYBERWORLD_TILE_AT (docs/devtools/tile-test.md). */
+static void print_laid(const TileBook *books, const Laid *d, int tx, int ty, size_t i, uint32_t from, const PanelTile *t) {
+	uint32_t shape = t == &nothing ? 0 : books[from >> 16].panels.panel[from & 0xFFFF].shape;
+	fprintf(stderr, "tile %d,%d laid: panel %zu (shape %08x) from book %u panel %u (shape %08x)%s e0 %04x e1 %04x\n", tx, ty, i, d->shape[i],
+		from >> 16, from & 0xFFFF, shape, d->pieced[i] >= 0 ? " in pieces" : "", t->e0, t->e1);
+}
+
 int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g, TileFloor floor, const void *ctx, TilePick *pick) {
 	bool any = false;
 	if (nbooks > 127) nbooks = 127;
@@ -954,6 +962,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 			const PanelTile *t = laid_tile(books, g, &d, tx, ty, &i, &from);
 			if (!t) continue;
 			size_t at = (size_t)ty * g->tw + tx;
+			if (tiles_measure && tl_tile_debug(tx, ty)) print_laid(books, &d, tx, ty, i, from, t);
 			pick[at] = (TilePick){ t->e0, t->e1, t->mask ? t->e0 : SEAM_VOID, t->mask, t->side };
 			++tiles;
 		}

@@ -3,7 +3,7 @@ type: Design
 title: "Props"
 description: "Props on a layer, cut whole from BN6's maps (`src/map/props.c`) and placed by measured rules (`net_landmarks.c`): the Net Dealer's counter, each area's landmark, rows and signs, pads' warp centrepieces, framed pads and emblems."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T03:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
 ---
 
 # Props
@@ -222,6 +222,12 @@ that draw one where it lies on a panel with floor all round; the
 generator sets `PROP_EMBLEM`s by that rule in every room, on ground floor
 with floor all round and nothing standing there (`ng_emblems` in
 `net_landmarks.c`), and `nm_paste_emblems` (`netmap_paste.c`) draws them in place of the floor there.
+An emblem of the first layer goes on with its map's second layer over it,
+blank or not, as a pad's stamp clears the second layer under it: one of
+BN5's Undernet's two maps draws its plates on the second layer, and where
+an emblem stood on panels laid from it, the plate's art there covered half
+the cross (issue #930, the tile test's BN5 Undernet at depth 2, seed
+11063).
 The slabs' holes follow the originals too: a line along the middle rather
 than a grid, three panels apart where the originals keep two (the floor
 between two holes one panel apart reads as a walkway to the tiles, and

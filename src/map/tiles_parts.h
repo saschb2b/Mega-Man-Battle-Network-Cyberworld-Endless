@@ -102,6 +102,8 @@ void tl_find_plain(TileBook *b);
 bool tl_pad_look(const Src *s, const uint8_t *pads, int A, int B);
 bool tl_skipped(const Src *s, int A, int B);
 
+/* (dev) Whether tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y": its picks and its laid panel printed */
+bool tl_tile_debug(int tx, int ty);
 int tl_first_class(const TileBook *b, uint32_t key);
 int tl_first_of(const TileBook *b, uint32_t key);
 
