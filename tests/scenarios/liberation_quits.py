@@ -86,8 +86,10 @@ scene('teammate', """A quit with Colonel in play: CONTINUE brings him back in pl
 
 
 c = Course()
+c.bonus()
 for _ in range(6):
     c.command('next').take().win(1).paged()
+c.command('next', 'ring').take().win(1).paged()
 c.command('darkloid').take().win(1).add(RESULT, ('until', 'board=clear|board=talk|board=prize', 600), ('keep', 'zenny'))
 scene('cleared', """A quit as the board is won, under its SUCCESS! or the tally: CONTINUE brings the board back won, the prize given
       once and the exit open.""",

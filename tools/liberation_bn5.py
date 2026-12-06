@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids]: Battle Network 5's own nine
+"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids] [--surrounded]: Battle Network 5's own nine
 Liberation Missions, read from the player's ROM, measured as tools/liberation.py
 measures its generated ones (docs/game/liberation/).
 
@@ -44,6 +44,12 @@ ACT_OF = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4, 6: 5, 7: 5, 8: 6, 9: 6}
 LIB_BATTLES = 0x11488C
 ENEMY_STATS = 0x0D17C
 DARKLOIDS = {13: ('ShadeMan', 0x149), 14: ('BlizzardMan', 0x14F), 15: ('CloudMan', 0x155), 16: ('CosmoMan', 0x15B)}
+# --surrounded (docs/game/liberation/building/board-hp.md, A Surrounded battle by act): a mission's dark panels'
+# battles (pointer 7, a pointer a dark level, its list u16 pairs of a battle and its weight, a zero word ending it);
+# a battle's entities 4 bytes (kind, 0x11 a virus, 0x30 a rock; byte 1; its u16 enemy id), 0xF0 ending them; an
+# enemy id's (version, type, AI) in BN5_ENEMY_IDS, its HP in BN5_ENEMY_STATS as the Darkloids' (before
+# BN5_ENEMY_RAISED, which raises them only with MegaVirs or GigaVirs, or the game's level where higher).
+ENEMY_IDS = 0x014C8C
 
 
 def find_rom():
@@ -150,14 +156,45 @@ def darkloids(rom):
                                                     enemy - first + 1, hp, hp / info['par'] / len(info['team'])))
 
 
+def surrounded(rom):
+    """Each mission's battles at dark levels 3 and 4 (BN5's Surrounded field): its viruses' HP summed, per battle."""
+    u32 = lambda a: struct.unpack_from('<I', rom, a & 0x1FFFFFF)[0]
+    u16 = lambda a: struct.unpack_from('<H', rom, a & 0x1FFFFFF)[0]
+
+    def hp(eid):
+        v, t, ai = rom[ENEMY_IDS + 3 * eid:ENEMY_IDS + 3 * eid + 3]
+        return u16(u32(u32(ENEMY_STATS + 4 * t) + 4 * ai) + 6 * v) & 0xFFF
+
+    def viruses(battle):
+        p, out = u32(LIB_BATTLES + 16 * battle + 12) & 0x1FFFFFF, []
+        while rom[p] != 0xF0:
+            if rom[p] == 0x11: out.append(hp(u16(p + 2)))
+            p += 4
+        return out
+
+    print("mission act level  each battle, its viruses' HP summed                     median")
+    for n in range(1, 10):
+        lists = u32(MISSIONS + (n - 1) * MISSION_SIZE + 0x0C + 4 * 7)
+        for level in (3, 4):
+            q, sums = u32(lists + 4 * level) & 0x1FFFFFF, []
+            while u32(0x08000000 + q):
+                sums.append(sum(viruses(u16(q))))
+                q += 4
+            print('%7d %3d %5d  %-55s %6d' % (n, ACT_OF[n], level, ' '.join(map(str, sums)), statistics.median(sums)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--runs', type=int, default=24)
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--draw', default='')
     ap.add_argument('--darkloids', action='store_true', help="each mission's Darkloid: his version, HP, HP a phase a Navi")
+    ap.add_argument('--surrounded', action='store_true', help="each mission's Surrounded battles (dark levels 3, 4): their viruses' HP")
     a = ap.parse_args()
     rom = find_rom()
+    if a.surrounded:
+        surrounded(rom)
+        return 0
     if a.darkloids:
         darkloids(rom)
         return 0

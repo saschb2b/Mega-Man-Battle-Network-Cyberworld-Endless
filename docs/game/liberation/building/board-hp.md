@@ -142,3 +142,43 @@ barrier with no place (code 4, 96 and 96 tries) and for dead phases
 traced: which of its battle's enemies the record marks); the rest's heal
 by BN5's table (a game-design call: ours is the guides' half); the HP
 box and the team's digits with stage 3.
+
+## A Surrounded battle by act (December 2026, issue #1023)
+
+The report: the autopilot cannot win act 5's Surrounded battle (seed 1,
+depth 14, `--dev dark,god`, a dark panel of level 3): four foes, one on
+the left and three BigBrute on the right, 490 HP in three turns, and
+without `god` MegaMan, at 100 HP, deleted. Judged against BN5's own
+Surrounded battles and the act's.
+
+**BN5's own, read in its ROM** (`python3 tools/liberation_bn5.py
+--surrounded`, numbers only: each mission's dark panels' battles by
+level, the mission record's pointer 7, eight battles a level, each a
+record of `BN5_LIB_BATTLES`, its viruses' HP from `BN5_ENEMY_IDS` and
+`BN5_ENEMY_STATS`, before BN5 raises them for MegaVirs, GigaVirs or the
+game's level). The viruses' HP of a battle summed, its median over the
+mission's eight (the range in brackets):
+
+| Act | Missions | Level 3 (Surrounded, three foes) | Level 4 (Surrounded, four) |
+| --- | --- | --- | --- |
+| 2 | 1 | 170 (140-190) | 220 (180-240) |
+| 3 | 2, 3 | 230, 300 (190-360) | 295, 380 (230-480) |
+| 4 | 4, 5 | 270, 330 (220-370) | 345, 435 (300-490) |
+| 5 | 6, 7 | 355, 465 (300-580) | 480, 640 (400-680) |
+| 6 | 8, 9 | 605, 975 (440-1040) | 730, 1295 (560-1400) |
+
+**Ours:** the panel's battle is the act's own (easy, normal or the
+challenge by the dark round it, `liberation.c`'s `fight`) set out on
+BN5's field by its level (`liberation_field.c`). 490 HP at level 3 in act
+5 lies inside BN5's 300 to 580, between mission 6's median and mission
+7's, and inside the act's HP a battle (350 to 500, [the run's
+structure](../../progression/structure.md)). So it is in line, and stays.
+
+**Why the autopilot lost it:** it turns round on L where every foe
+standing is behind it (`src/emu/autopilot.c`, `turn_round`), but turned
+it still read each chip's reach as to its right, so its charged shot was
+never let go and its chips waited their patience out: the battle could
+only time up. `dev` fixed that the same day (the reach the way MegaMan
+faces, `facing`). And `--run-depth 14` starts MegaMan at 100 HP with the
+starting folder, where an act-5 run's MegaMan has 500 and the act's
+chips, so without `god` the act's foes delete him whatever the field.
