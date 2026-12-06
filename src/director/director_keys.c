@@ -12,7 +12,6 @@
 #include "briefing_words.h"
 #include "cinema.h"
 #include "director.h"
-#include "director_gate.h"
 #include "director_map.h"
 #include "director_home.h"
 #include "director_see.h"
