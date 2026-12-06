@@ -1,5 +1,6 @@
 # The bug report's form (docs/code/platforms.md, Issue forms). Its fields
-# are what it takes to play a reporter's run again: the build, the system,
+# are what it takes to play a reporter's run again: the build's kind and
+# version (a release, the nightly: docs/engine/nightly.md), the system,
 # the ROMs read, where in the run, and the exported save. GitHub shows a
 # form from the default branch only, so a change here is seen after it
 # reaches main.
@@ -13,12 +14,23 @@ body:
         Thanks for telling us. Fill in what you can: with your save attached we can load your exact run and look for it there.
 
         **Never attach a ROM.** A save holds none, so it is safe to share.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Which build
+      description: The title screen's bottom left corner says "beta" on a release and "nightly" on the nightly.
+      options:
+        - A release (the download page, a store, or the game's own update)
+        - The nightly (Cyberworld Endless Nightly, the nightly release on GitHub, or play-nightly in the browser)
+        - Built myself from the source
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
       label: Version
       description: The title screen shows it in the bottom left corner.
-      placeholder: v0.21.0 beta
+      placeholder: v0.25.0 beta, or v0.25.0+12 nightly
     validations:
       required: true
   - type: dropdown
@@ -104,7 +116,7 @@ body:
     attributes:
       label: Your save
       description: |
-        The one thing that lets us play your run. On the title screen press **L** (**Q** on a keyboard) for **SAVES**, choose **EXPORT**, and attach `cyberworld-endless.cwsave` here; the game says where it put the file. In the browser it is **Save backup** in the menu. On Android, an iPhone or an iPad the same file is already in your ROM folder.
+        The one thing that lets us play your run. On the title screen press **L** (**Q** on a keyboard) for **SAVES**, choose **EXPORT**, and attach `cyberworld-endless.cwsave` here (the nightly's is `cyberworld-endless-nightly.cwsave`); the game says where it put the file. In the browser it is **Save backup** in the menu. On Android, an iPhone or an iPad the same file is already in your ROM folder.
 
         If GitHub refuses the file, zip it first. It holds your run and your profile, and no ROM.
       placeholder: Tap here, then attach the file (the paperclip, or drag it in).

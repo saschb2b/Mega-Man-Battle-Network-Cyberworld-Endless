@@ -68,8 +68,9 @@ To build every target on a branch first: `gh workflow run CI --ref BRANCH`.
 issue #482: three sentences and two screenshots, with no version, ROMs,
 chip or save, cost an hour to read and still could not be played again.
 The form asks for what it takes to load the reporter's run. Required:
-the version (the title's bottom left corner), the system, and what
-happened and what was expected. Asked: the device (a PortMaster
+which build (a release, [the nightly](../engine/nightly.md) or one built
+from the source), the version (the title's bottom left corner), the
+system, and what happened and what was expected. Asked: the device (a PortMaster
 handheld's firmware, a phone's model, the browser), BN5's and BN4's ROMs
 read (BN6's always is), where in the run (a dropdown, then the layer and
 area), in a battle the last chip, the Navi played and the enemies, whether
