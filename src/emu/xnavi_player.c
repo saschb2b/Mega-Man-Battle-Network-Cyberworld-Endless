@@ -116,14 +116,6 @@ static HookAct form_name(HookRegs *r, void *user) {
 	return HOOK_JUMP;
 }
 
-/* (BN6_PLAYER_POWER_STEP, r5 the player) a step BN5's player kind returns from at once for him: back to its caller */
-static HookAct step_skip(HookRegs *r, void *user) {
-	(void)user;
-	if (!player_is(r->r[5])) return HOOK_CONTINUE;
-	r->r[12] = r->r[14] | 1u;
-	return HOOK_JUMP;
-}
-
 /* (BN6_PLAYER_INIT_AI_NEXT, r5 the player set up) his AI data BN5's 0x140 bytes, the DS chip AI's state past BN6's 0x100 */
 static HookAct init_ai(HookRegs *r, void *user) {
 	(void)user;
@@ -146,7 +138,7 @@ bool xnavi_player_install(int which) {
 			emu_hook(BN6_PLAYER_DRAIN_READ, form_name, (void *)(uintptr_t)BN6_AI_DRAIN_DONE) && emu_hook(BN6_PLAYER_INIT_AI_NEXT, init_ai, NULL) &&
 			emu_hook(BN6_COUNTER_TIME_PLAYER, form_name, (void *)(uintptr_t)BN6_COUNTER_TIME_SET) &&
 			emu_hook(BN6_PLAYER_CAN_ACT, form_name, (void *)(uintptr_t)BN6_PLAYER_CAN_ACT_YES) &&
-			emu_hook(BN6_PLAYER_POWER_STEP, step_skip, NULL) &&
+			emu_hook(BN6_PLAYER_POWER_STEP, form_name, (void *)(uintptr_t)BN6_PLAYER_POWER_DONE) &&
 			emu_hook(BN6_PLAYER_MOOD_STEP, form_name, (void *)(uintptr_t)BN6_PLAYER_MOOD_END);
 		claims_end();
 	}

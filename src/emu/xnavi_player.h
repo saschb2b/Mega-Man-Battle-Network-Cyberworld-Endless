@@ -69,8 +69,9 @@
 #define BN6_PLAYER_CAN_ACT      0x08012F4Au   /* bl GetAIDataUnk0x48Flag in 0x08012F3E (1 where no flag 0x2F of +0x44 and the chip AI's
                                                  0x200 clear and 0x10 set); BN5's (0x080105BE) answers 1 for AI 23 there: on to */
 #define BN6_PLAYER_CAN_ACT_YES  0x08012F5Au   /* ... its movs r0,#1 */
-#define BN6_PLAYER_POWER_STEP   0x08012FC8u   /* push {r4,r6,r7,lr}: the player's step BN5's twin (0x080106E4) returns from at once for
-                                                 AI 23 (cmp r0,#0x17 at 0x080106EA): returned from for him */
+#define BN6_PLAYER_POWER_STEP   0x08012FCCu   /* bl GetAIData_Unk_44_Flag past the push of the player's step 0x08012FC8, which BN5's twin
+                                                 (0x080106E4) returns from at once for AI 23 (cmp r0,#0x17 at 0x080106EA): on to */
+#define BN6_PLAYER_POWER_DONE   0x08012FE2u   /* ... its pop {r4,r6,r7,pc} */
 #define BN6_PLAYER_MOOD_STEP    0x08014336u   /* ldrb r0,[r5,#0x16] in 0x08014326, past ldrb r0,[r4,#1] whose compare BN6 dropped:
                                                  BN5's (0x08011A1C) skips the step's mood work for AI 23: on to its end */
 #define BN6_PLAYER_MOOD_END     0x080143A4u
