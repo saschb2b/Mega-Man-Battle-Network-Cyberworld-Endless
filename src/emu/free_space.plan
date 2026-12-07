@@ -110,6 +110,10 @@ FREE_FAMILIES          +0x348000  +0x400000  -    xvirus.c,xvirus_families.c  mu
 FREE_CHIPS             +0x400000  +0x480000  -    chips.c,xchips_install.c  multirom/chip-registry.md   the chip registry: records, names, routines, art
 FREE_SOULS             +0x480000  +0x4C0000  end  soulproxy.c,soulunite.c,soullife.c,soulcode.c,soullook.c,soulpower.c,soulpassive.c,soulchips.c,soulcolonel.c,xstrike.c,soulchaos.c  multirom/souls.md  BN5's Souls in BN6's engine (soul_room.h lays it out)
 FREE_PANELS            +0x4C0000  +0x4C2000  end  xpanels.c,xpanels_look.c  multirom/one-net.md         BN5's lava, sea and magnet panel and BN4's Hole as BN6's panel types 13-16: the flags (17 words in 32's room), the tiles, the pull
+FREE_DARKMEGA          +0x4C6000  +0x4CA000  -    xnavi_player.c            multirom/navis.md           BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code
+FREE_DARKMEGA_HOME     +0x4C6000  +0x4C6800  in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md   his home, XV_HOME_SIZE: his state table, his veneers
+FREE_DARKMEGA_STUBS    +0x4C6800  +0x4C6900  in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md   his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id
+FREE_DARKMEGA_CODE     +0x4C6900  +0x4CA000  end,in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md  his code, block by block (tools/xdarkmega.py)
 FREE_NEBULA_GREY       +0x4CB000  +0x4D0000  -    xnavi_install.c  multirom/navis.md  BN5's Nebula Grey in BN6's engine (xnavi_recipe.h XN_GREY_*, seat 21): his home, code and art's room
 FREE_NEBULA_GREY_HOME  +0x4CB000  +0x4CB800  in=FREE_NEBULA_GREY  xnavi_install.c  multirom/navis.md  his home, XV_HOME_SIZE
 FREE_NEBULA_GREY_CODE  +0x4CB800  +0x4CF400  in=FREE_NEBULA_GREY  xnavi_install.c  multirom/navis.md  his code (his walk, 9,488 bytes)

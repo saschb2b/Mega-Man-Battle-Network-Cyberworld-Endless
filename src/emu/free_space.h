@@ -128,6 +128,11 @@
 #define FREE_SOULS_END       (EMU_FREE + 0x4C0000u)
 #define FREE_PANELS          (EMU_FREE + 0x4C0000u)  /* BN5's lava, sea and magnet panel and BN4's Hole as BN6's panel types 13-16: the flags (17 words in 32's room), the tiles, the pull (xpanels.c, xpanels_look.c) */
 #define FREE_PANELS_END      (EMU_FREE + 0x4C2000u)
+#define FREE_DARKMEGA        (EMU_FREE + 0x4C6000u)  /* BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code (xnavi_player.c) */
+#define FREE_DARKMEGA_HOME   (EMU_FREE + 0x4C6000u)  /* his home, XV_HOME_SIZE: his state table, his veneers (xnavi_player.c) */
+#define FREE_DARKMEGA_STUBS  (EMU_FREE + 0x4C6800u)  /* his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id (xnavi_player.c) */
+#define FREE_DARKMEGA_CODE   (EMU_FREE + 0x4C6900u)  /* his code, block by block (tools/xdarkmega.py) (xnavi_player.c) */
+#define FREE_DARKMEGA_CODE_END (EMU_FREE + 0x4CA000u)
 #define FREE_NEBULA_GREY     (EMU_FREE + 0x4CB000u)  /* BN5's Nebula Grey in BN6's engine (xnavi_recipe.h XN_GREY_*, seat 21): his home, code and art's room (xnavi_install.c) */
 #define FREE_NEBULA_GREY_HOME (EMU_FREE + 0x4CB000u) /* his home, XV_HOME_SIZE (xnavi_install.c) */
 #define FREE_NEBULA_GREY_CODE (EMU_FREE + 0x4CB800u) /* his code (his walk, 9,488 bytes) (xnavi_install.c) */
@@ -279,6 +284,10 @@
 	X("FREE_CHIPS", (EMU_FREE + 0x400000u), (EMU_FREE + 0x480000u), "", "code") \
 	X("FREE_SOULS", (EMU_FREE + 0x480000u), (EMU_FREE + 0x4C0000u), "", "code") \
 	X("FREE_PANELS", (EMU_FREE + 0x4C0000u), (EMU_FREE + 0x4C2000u), "", "code") \
+	X("FREE_DARKMEGA", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4CA000u), "", "code") \
+	X("FREE_DARKMEGA_HOME", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4C6800u), "FREE_DARKMEGA", "code") \
+	X("FREE_DARKMEGA_STUBS", (EMU_FREE + 0x4C6800u), (EMU_FREE + 0x4C6900u), "FREE_DARKMEGA", "code") \
+	X("FREE_DARKMEGA_CODE", (EMU_FREE + 0x4C6900u), (EMU_FREE + 0x4CA000u), "FREE_DARKMEGA", "code") \
 	X("FREE_NEBULA_GREY", (EMU_FREE + 0x4CB000u), (EMU_FREE + 0x4D0000u), "", "code") \
 	X("FREE_NEBULA_GREY_HOME", (EMU_FREE + 0x4CB000u), (EMU_FREE + 0x4CB800u), "FREE_NEBULA_GREY", "code") \
 	X("FREE_NEBULA_GREY_CODE", (EMU_FREE + 0x4CB800u), (EMU_FREE + 0x4CF400u), "FREE_NEBULA_GREY", "code") \

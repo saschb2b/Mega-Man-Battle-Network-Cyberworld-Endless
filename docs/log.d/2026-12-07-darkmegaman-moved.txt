@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T23:30:00Z
+* **Update**: multirom/navis.md (DarkMegaMan moved as one of BN6's player kind, AI 23, the DS version's chip AI, BN5's buster and his engine's AI-23 rules with him; his three specs PASS), multirom/gaps.md (his rows), game/liberation/building/stage-4-darkloids.md (a deep act's dark layer's Darkloid, provisional, guardian 23), rom/navis.md (BN5's and BN6's player kind's per-AI tables, his routines), code/emu.md (`xnavi_player.c`, `xnavi_darkmega.c`, `bn5_darkmega.h`), code/tools.md (`tools/xdarkmega.py`), multirom/index.md and game/liberation/building/index.md (their lines), engine/emulation/free-space.md and engine/emulation/memory.md (`FREE_DARKMEGA`).

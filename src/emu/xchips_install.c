@@ -21,6 +21,7 @@
 #include "xncp.h"
 #include "xchips_record.h"
 #include "xvirus_tx.h"
+#include "xnavi_dark.h"
 
 #define BUS 0x08000000u
 
@@ -241,6 +242,7 @@ static bool install(void) {
 	claims_end();
 	xchips_wide_install();
 	xncp_install();   /* (BN5's NaviCust program SoulT+1 as BN6's program 48, where BN5's ROM is read) */
+	xnavi_dark_records_remake();   /* (the chip AI's records from the grown tables: the moved chips' among them, xnavi_dark.h) */
 	installed_len = len;
 	installed_rom5 = rom5;
 	chips_installed(true);

@@ -37,4 +37,9 @@ bool xnavi_dark_install(int id);
  * none in BN6 */
 int xnavi_dark_lists_from(const uint8_t *bn5, uint8_t *out, uint32_t len);
 
+/* The records its chip AI reads made again from BN6's chip tables as they stand now: once the chip registry has grown them
+ * (xchips_install.c), its moved chips' records there (Quake1's, 420, which BN5's DarkMegaMan uses: xnavi_player.h), as
+ * the Navis' install made them before; nothing where the Dark Soul is not installed */
+void xnavi_dark_records_remake(void);
+
 #endif

@@ -6,6 +6,9 @@
 #ifndef CW_XNAVI_BN5_H
 #define CW_XNAVI_BN5_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "xnavi_recipe.h"
 
 /* The control (--dev xnavicontrol): BN6's own HeatMan, AI 1, moved through
@@ -20,5 +23,12 @@ extern const XVirusFamily xnavi_objects_bn5;
 /* BN5's Navis, installed at once where its ROM is read, in their order */
 extern const XNavi *const xnavi_bn5[];
 extern const int xnavi_bn5_count;
+/* ... and BN5's DarkMegaMan, one of the player's kind, installed after them (xnavi_player.h): his recipe as a Navi's, for
+ * what reads BN5's moved Navis' code (the differential, src/dev/xdiff_events.c) */
+extern const XNavi *const xnavi_player_moved;
+/* ... and whether his block from BN5's `from` is a copy of BN5's engine code BN5's MegaMan runs too (the buster's setup and
+ * family, the move's setAttack): no code of his alone, which BN5's trace cannot tell from MegaMan's, so the differential
+ * reads it as the engine's in both (src/dev/xdiff_events.c) */
+bool xnavi_player_engine_copy(uint32_t from);
 
 #endif

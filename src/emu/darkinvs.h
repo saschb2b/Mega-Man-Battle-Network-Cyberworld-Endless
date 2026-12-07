@@ -28,6 +28,10 @@
  * machine's code), with the Souls (soulchaos.c); false, none set, where
  * not. */
 bool darkinvs_install(void);
+/* A MegaMan of side 1 the chip AI drives from his set-up (xnavi_player.h: DarkMegaMan): his AI data moved into BN5's 0x140
+ * bytes, his seat's room (side 1's player's, where BN6_BATTLE_PLAYERS names him nowhere), none where an actor holds its
+ * entries (hook context, r5 him) */
+void darkinvs_adopt_side1(uint32_t me);
 /* --dev chipai: the machine entered in each battle, two seconds in, for
  * DarkInvs's 600 frames */
 void darkinvs_dev(bool on);
