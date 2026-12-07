@@ -1,0 +1,42 @@
+[
+ {
+  "name": "ColdMan's init's hit effect not set",
+  "spec": "coldman_v1",
+  "poke": [
+   "080C9B60:2000"
+  ],
+  "what": "his init's tail's hit effect (BN4 0x080C9B60: movs r0,#2 before 0x08012F74, run at his spawn's end: XnInit.tail, TAIL_ENGINE) made 0: his collision's hit effect (BN6's +9) 0 where BN4's is 2"
+ },
+ {
+  "name": "ColdMan's cubes read at BN4's obstacles' place",
+  "spec": "coldman_v1",
+  "poke": [
+   "080C9E7E:3068"
+  ],
+  "what": "his test of a cube on his row (BN4 0x080C9E7E: adds r0,#0x68, the recipe's 0xA0: battle_obstacles) left at BN4's +0x68: he finds no cube and moves where BN4's kicks"
+ },
+ {
+  "name": "ColdMan's kick without BN6's push bit",
+  "spec": "coldman_v1",
+  "poke": [
+   "080CA428:2721"
+  ],
+  "what": "his kick's hit bits (BN4 0x080CA428: movs r7,#0x21, the recipe's 0x61: PUSH_BIT6) left at BN4's: the cube he kicks stands in BN6"
+ },
+ {
+  "name": "ColdMan's ice cube's own state at BN4's number",
+  "spec": "coldman_v1",
+  "poke": [
+   "080D8B10:2006"
+  ],
+  "what": "the cube's return to its own state (BN4 0x080D8B10: movs r0,#6, the recipe's 8: actors, X4.curaction) left at BN4's 6: BN6's generic state 6 runs in its place"
+ },
+ {
+  "name": "ColdMan's sound 0xA2 at the pool's third slot",
+  "spec": "coldman_v1",
+  "poke": [
+   "080CA136:2063"
+  ],
+  "what": "his own state's sound 0xA2 (BN4 0x080CA136: movs r0,#0xa2, the recipe's pool slot 0x33) made the pool's third slot, 0x63: his 0xA3 where BN4 plays 0xA2 (the family's sounds)"
+ }
+]

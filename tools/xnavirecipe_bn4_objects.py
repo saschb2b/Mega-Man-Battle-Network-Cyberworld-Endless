@@ -34,6 +34,11 @@ TWINS = {
     0x080E65DA: (0x080E60E2, 'searchman'),
     0x0801056E: (0x08016C9C, 'searchman'),
     0x0800B0CA: (0x0800EB6C, 'searchman'),
+    # ColdMan's ice cube (the third kind's 0x59, an actor: ACTOR_RUN4), each audited (AUDITS): its step begun, its states run
+    # from its table, its generic 5 (pushed, the cube's kin's)
+    0x080139D8: (0x0801AD9E, 'coldman'),
+    0x08013F3E: (0x0801B394, 'coldman'),
+    0x0801143C: (0x08017E26, 'coldman'),
 }
 # the collision data's offsets his code names that the families' (xrecipe_bn4.COLL4TO6) lack: BN4's -> BN6's, each from both
 # games' code
@@ -70,6 +75,28 @@ AUDITS = {
                                      "(MegaMan's side's, BN4_BATTLE_PLAYERS' first), BN6 the other side's by 0x080103BC: the same "
                                      "object wherever r0 is not MegaMan's side, the only case either reads it (two sides). Only r0 "
                                      "is read after the call (tst r0,r0 at 0x080E65B4)"),
+    (0x08010276, 0x080166AE): ('ok', "the engine's generic state 3 (struck), each game's own body: the entry of ColdMan's ice cube's "
+                                     "BN4 table, which no code reads once its table in BN6's layout is the one handed to the "
+                                     "runner (actors); BN6's generic 3 there, as in every moved family's states (the chips' audit of "
+                                     "TimeBomb's bomb)"),
+    (0x080139D8, 0x0801AD9E): ('ok', "an actor's step begun (ColdMan's ice cube's update, 0x080D8A9A), each engine's own: BN4_STEP_BEGIN's "
+                                     "statuses (0x0801393E, BN6's twin 0x0801AD12, the chips' audit) and, after a hit that pushes an "
+                                     "obstacle, its flags 0x100 and 4 set (so the actors' runner enters its state 5, pushed) and its "
+                                     "hits' damages cleared (BN4's 0x08013588: 0x14 bytes from its collision data's +0x28; BN6's "
+                                     "0x0801A6A6 from +0x80) and BN6's +0x0F 1. BN6's own obstacles call it (0x080C8ADC, 0x080D1296, "
+                                     "0x080D3B9E, 0x080D9D5C) where BN4's one caller is the cube: the statuses are each engine's rules, "
+                                     "as a moved family runs BN6's. The push's test is each engine's own too: BN4's its hit bits' (+0xD) "
+                                     "0xFC with bit 1, BN6's its hit bits' (+0xF) 0x40, which a BN4 attack that pushes is given "
+                                     "(PUSH_BIT6: ColdMan's kick)"),
+    (0x08013F3E, 0x0801B394): ('ok', "the actors' runner, each engine's own (the chips' audit, TimeBomb's bomb): r0 the object's state "
+                                     "table, its CurAction the entry run; BN4's generic 0-5 and own from 6, BN6's 0-7 and from 8, so "
+                                     "the cube's table is handed in BN6's layout (ACTOR_RUN4, actors) and its own states' numbers "
+                                     "shift"),
+    (0x0801143C, 0x08017E26): ('ok', "an obstacle's state 5, pushed (BN4's rock cube's slot, BN6's RockCube's): three steps by its +0xD, "
+                                     "the third the same body; the first BN4's with BN6's own rule added (its push's way kept at "
+                                     "+0xC and a step by a table where its panel's flags have 0x20, 0x08017EA2), the second "
+                                     "likewise BN6's. A pushed cube slides by BN6's rule, as a pushed foe does (bn4_chip_magbolt's "
+                                     "notes); ColdMan's ice cube's slot 5, no ColdMan spec pushes one"),
     # (the symbol map's pairs by their calls alone, bn6f's names: each body read in both ROMs, and judged where they are called)
     (0x0801466A, 0x0801BE28): ('ok', "called by his companion's and his cloud's (the third kind's 0x6A) updates only while the battle "
                                      "is not running (0x08007A8C's bit 0 clear, BN6's 0x0800A0F0 the same body), in its place: "
@@ -162,6 +189,11 @@ NUMBERS = {
                 "0x08009A86, BN6's 0x0800C8F8): each game's panel flags OR in their occupants' alliance words' high halves "
                 "(BN4's collision +0x58 at 0x0800A410, BN6's +0x30 at IWRAM 0x03007974), the same words of both games' "
                 "collision masks' tables (BN4_COLL_MASKS, BN6_COLL_MASKS: 0x2A80, 0x5584 alike)",
+    # (ColdMan's: docs/multirom/bn4-navis.md, ColdMan built)
+    0x07800000: "a panel's flags ColdMan's steps may not find (r3 of object_checkPanelParameters, 0x08009EAC, BN6's 0x0800CC86 "
+                "the same body, at 0x080C9D7C; and of 0x08009FC4, BN6's 0x0800CE64, at 0x080C9DCA): 0x03800000's bits and the "
+                "enemy's alliance 0x04000000 (CirKill's 0x04080080); BN6's own code names the same mask (0x080BF7C4, r3 of a panel "
+                "search)",
     0x0C000000: "the hits word's bits WoodMan's third kind 0x95 tests (0x080DFB78, its collision's +0x54, BN6's +0x70): the "
                 "attackers' alliance words ORed in by both games' hit passes (0x08012BE8, BN6's 0x081D7840), as 0x0A800000",
 }
@@ -613,3 +645,192 @@ def list_tables(b4, f, alloc, kinds):
 # A sprite of a list the families' room does not grow (3), loaded by its moved objects, copied into list 4 (which it does), as
 # tools/xnavirecipe_bn4.py's LIST_MOVES
 LIST_MOVES = {3: 4}
+
+
+# ---- a moved object that is an actor (ColdMan's ice cube: docs/multirom/bn4-navis.md, ColdMan built) ----
+# Its update hands its state table to the actors' runner in r0 (BN4_ACTOR_RUN, its twin BN6_ACTOR_RUN), which numbers the
+# engine's states 0-5 and an object's own from 6 in BN4, 0-7 and from 8 in BN6 (bn4_twins.GENERIC4): the table rebuilt in BN6's
+# layout at the top of the Navi's home (XN_HOME_ACTOR, below which his veneers and shims stay), the pool word that names
+# BN4's aimed there (a number row), and the object's own code's CurAction from 6 shifted. One actor a Navi
+ACTOR_RUN4 = 0x08013F3E
+HOME_ACTOR = 0x800 - 0x40   # (xnavi_recipe.h XN_HOME_ACTOR: XV_HOME_SIZE less 16 entries)
+GENERIC6 = X4.GENERIC6
+# a moved third-kind type's kinds' table just below its routine, read by its init by the object's +4: table -> its type,
+# why; copied with its region (its lo moved down to it), its bytes raw
+T3_KIND_TABLES = {
+    0x080D89C0: dict(ty=0x59, why="ColdMan's ice cube's kinds by its +4, his version (4 of 6 bytes: its animation, a byte no code "
+                                  "reads, its HP / 2 (0 HP 1), the effect's kind its break spawns, its break's sound, a u16), "
+                                  "read by its init (0x080D8A38) and its break (0x080D8B5A, 0x080D8B88)"),
+}
+
+
+def t3_kind_regions(f):
+    """a moved third-kind type whose kinds' table lies below its routine (T3_KIND_TABLES): its region from the table on"""
+    for v, t in T3_KIND_TABLES.items():
+        m = f.moved3.get(t['ty'])
+        if m is None or m['lo'] <= v:
+            continue
+        f.regions = [(v, r[1], r[2]) if r[2] == t['ty'] and r[0] == m['lo'] else r for r in f.regions]
+        m['lo'] = v
+        f.notes.append(f'{v:08X}: {t["why"]}: copied with its type\'s region')
+
+
+def actors(b4, f, pairs):
+    """his moved object that the actors' runner runs (ACTOR_RUN4): its state table in BN6's layout (f.actor_states: the
+    engine's generic 0-7 BN6's, a slot it fills with an engine routine of BN4's that routine's twin, its own from 8) at his
+    home's HOME_ACTOR, the pool word that names BN4's table aimed there, its own code's CurAction from 6 shifted"""
+    f.actor_states = []
+    for e, w in sorted(f.walks.items()):
+        for site in sorted(s for s, t in w.bls.items() if t == ACTOR_RUN4):
+            reg = X4.own_region(f, e)
+            tab, chain = T.back_value(w, site, 0)
+            if f.actor_states or reg is None or reg[2] is None or tab is None or len(chain) != 1 or chain[0][1] != 'ldr_lit' \
+                    or tab not in f.tables:
+                f.decide('actor', f'{site:08X}: the actors\' runner called with a table this tool does not rebuild '
+                                  f'({"a second actor" if f.actor_states else "no table of its region read from its pool"})')
+                continue
+            ents = f.tables[tab]
+            states = [('BN6', GENERIC6[k] | 1) for k in range(8)]
+            for k, x in enumerate(ents):
+                if X4.own_region(f, x & ~1):
+                    ref = ('OWN', x | 1)
+                else:
+                    tw = pairs.twin(x & ~1)[0]
+                    if tw is None or (k < 6 and x & ~1 == bn4_twins.GENERIC4[k] and tw != GENERIC6[k]):
+                        f.decide('actor', f'{x:08X}: its state {k} is no routine of its own and has no twin that serves')
+                        continue
+                    ref = ('BN6', tw | 1)
+                if k < 6:
+                    states[k] = ref
+                else:
+                    states.append(ref)
+            if len(states) > 16 or any(r[0] != 'OWN' for r in states[8:]):
+                f.decide('actor', f'{tab:08X}: its state table has {len(states)} states in BN6\'s layout, or one past the generic not its own')
+            f.actor_states = states
+            lit = w.insns[chain[0][0]].lit
+            f.numbers.append((lit, tab, f.home + HOME_ACTOR, 'its actor\'s state table: in BN6\'s layout, at its home\'s XN_HOME_ACTOR'))
+            f.aim[ACTOR_RUN4] = ('XN_BN4_ACTOR_RUN', 'BN4_ACTOR_RUN: BN6\'s actors\' runner through the shared shim that ends an actor an '
+                                                     'alliance hit strikes as BN4\'s does, its HP kept (BN6\'s zeroes it, which the ice '
+                                                     'cube\'s break reads: coldman_v1 at t183)')
+            f.notes.append(f'its third-kind {reg[2]:#x} is an actor ({site:08X}: the actors\' runner with its table {tab:08X}, '
+                           f'{len(ents)} states): its table in BN6\'s layout, {len(states)} states, its own from 8, at its home\'s top')
+            for e2, w2 in sorted(f.walks.items()):
+                if X4.own_region(f, e2) == reg:
+                    addrs = sorted(w2.insns)
+                    for k, a in enumerate(addrs):
+                        X4.curaction(f, w2, addrs, k, w2.insns[a])
+
+
+# ---- the attack-name banner (BN4's five remaining Navis', ColdMan's first: docs/multirom/bn4-navis.md, ColdMan built) ----
+# BN4 shows a Navi's attack's name as a chip's (its time stopped, the name on his side's banner) through its chip-name banner:
+# 0x08016454 side 0's, 0x080164B4 side 1's (r0 the chip id, r1 and r2 a power or 0; r3 0), 0x08016440 and 0x080164A4 its
+# side's banner still up (r0 1). BN6's one routine shows it by its banners' dispatch (0x0801E792: r0 0x4C side 0's, 0x50 side
+# 1's, r3 the id; BN6's support chips' step 4, 0x0800BA0A and 0x0800BA14) and tells whether it is up (0x0801E754): three shims
+# of the project's (xnavi_install.c banner_set) at the last bytes of BN4's Navis' code room, each BN4 call aimed at one
+BANNER_AT = 0x08800000 + 0x750000 - 0x80   # (xnavi_recipe.h XN_BN4_SHIMS, XN_BN4_BANNER: XN_BN4_ART less 0x80)
+BANNER = {
+    0x08016454: ('XN_BN4_BANNER_SHOW0', 'BN4\'s chip-name banner of side 0 (r0 the id): the banner shim, BN6\'s dispatch 0x0801E792 '
+                                        'with r0 0x4C and r3 the id'),
+    0x080164B4: ('XN_BN4_BANNER_SHOW1', 'BN4\'s chip-name banner of side 1 (r0 the id, r3 0): the banner shim, BN6\'s dispatch '
+                                        '0x0801E792 with r0 0x50 and r3 the id'),
+    0x08016440: ('XN_BN4_BANNER_UP', 'BN4\'s test of side 0\'s banner, still up: BN6\'s 0x0801E754 (its banner flag 0x8000)'),
+    0x080164A4: ('XN_BN4_BANNER_UP', 'BN4\'s test of side 1\'s banner, still up: BN6\'s 0x0801E754 (its banner flag 0x8000)'),
+}
+# the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
+# name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
+BANNER_NAMES = {0x17E: 736}   # IceCube
+
+
+def banner(f):
+    """his calls of BN4's chip-name banner aimed at the shims (BANNER), and the id each show call names (r0 from a pool word)
+    given BN6's (BANNER_NAMES, a number row)"""
+    for e, w in sorted(f.walks.items()):
+        for site, t in sorted(w.bls.items()):
+            if t not in BANNER:
+                continue
+            f.aim[t] = BANNER[t]
+            if t not in (0x08016454, 0x080164B4):
+                continue
+            # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A: the pool word loaded into r0
+            # just before, its value a name of BANNER_NAMES)
+            near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x18 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
+            lit = near[-1][1] if near else None
+            v = w.lits.get(lit) if lit is not None else None
+            if v not in BANNER_NAMES:
+                f.decide('banner', f'{site:08X}: the banner shows {v} (r0 from the pool word {lit}): no name of BANNER_NAMES')
+                continue
+            if lit not in [x[0] for x in f.numbers]:
+                f.numbers.append((lit, v, BANNER_NAMES[v], f'its attack\'s name, BN4\'s chip {v}, at BN6\'s id {BANNER_NAMES[v]} '
+                                                           '(xreg4_names: a name alone)'))
+
+
+# a store of the families' element rule (BN4's +0x17, BN6's +0x0E: xrecipe_bn4.field_imms) into a fourth-kind object he moves,
+# whose +0x17 is no element but its own byte: the store kept at BN4's place, the reason each
+KEPT_17 = {
+    0x080EA04C: "ColdMan's IceCube (the fourth kind's 0x71) given its spawner's r3 at +0x17 (0x080EA03C), which none of its code "
+                "reads; BN6's +0x0E of a fourth-kind object is its own too: kept at +0x17 as BN4 has it (coldman_v1 at t128)",
+}
+
+
+def kept_17(f):
+    """the element rule's stores KEPT_17 names left as BN4's"""
+    for a, why in KEPT_17.items():
+        if any(i['at'] == a for i in f.imms):
+            f.imms = [i for i in f.imms if i['at'] != a]
+            f.notes.append(f'{a:08X}: {why}')
+
+
+# the battle state's obstacles by side (BN4's +0x68, BN6's +0xA0, three words a side in both: BN4_BATTLE_OBSTACLES,
+# BN6_BATTLE_OBSTACLES; BN4_OBSTACLE_ADD 0x0800B230 and its twin 0x0800F614 the same body but for that offset), read inline
+OBSTACLES4, OBSTACLES6 = 0x68, 0xA0
+
+
+def battle_obstacles(f):
+    """an adds of BN4's obstacles' offset to a register that holds the battle state ([r10]'s +0x18, as xrecipe_bn4.
+    battle_players tracks it): BN6's offset (ColdMan's test of his ice cubes, 0x080C9E7E; his IceCube's, 0x080E9F7C)"""
+    done = {m['at'] for m in f.imms}
+    for e, w in sorted(f.walks.items()):
+        state = {}
+        for a in sorted(w.insns):
+            i = w.insns[a]
+            if i.form == 'hi_mov' and i.f[1] == 10 and i.f[0] < 8:
+                state[i.f[0]] = 'toolkit'
+                continue
+            if i.form == 'ldr' and state.get(i.f[1]) == 'toolkit' and i.f[2] == 0x18:
+                state[i.f[0]] = 'battle'
+                continue
+            if i.form == 'adds8' and state.get(i.f[0]) == 'battle' and i.f[1] == OBSTACLES4 and a not in done:
+                f.imms.append(dict(at=a, form='THUMB_ADDS', rd=i.f[0], rn=0, was=OBSTACLES4, now=OBSTACLES6,
+                                   why='the battle state\'s obstacles by side: BN4 +0x68, BN6 +0xA0'))
+                done.add(a)
+            for r in range(8):
+                if T.writes(i, r):
+                    state.pop(r, None)
+
+
+# An attack of his that pushes an obstacle by BN4's rule (its collision region's hit bits, r7's low byte to BN4's spawner
+# 0x080CD7E2, hold one of 0xFC with bit 1: BN4_ACTOR_STEP_HEAVY's test) is given BN6's push bit as well (BN6's obstacles' step
+# 0x0801AD9E tests its hit bits' 0x40 alone, 0x0801ADD4), so it pushes the same obstacles in BN6; BN6's Navis' and MegaMan's
+# pre-steps read none of 0x40 (their heavy bits 0x3C: xnavirecipe_bn4.COLL_ARG6's note). The movs of each such r7: why
+PUSH_BIT6 = 0x40
+REGION4 = 0x080CD7E2
+PUSHES = {
+    0x080CA428: "ColdMan's kick (his state 12, 0x080CA40A): a collision region before him with r7 0x21, no damage, which pushes his "
+                "ice cube there in BN4 (coldman_v1 at t171)",
+}
+
+
+def push_bits(f):
+    """his attacks' hit bits PUSHES names given BN6's push bit (PUSH_BIT6), each read where it reaches the region's spawner"""
+    for e, w in sorted(f.walks.items()):
+        for site, t in sorted(w.bls.items()):
+            if t != REGION4:
+                continue
+            v, chain = T.back_value(w, site, 7)
+            if v is None or len(chain) != 1 or chain[0][1] != 'movs' or chain[0][0] not in PUSHES:
+                continue
+            if not (v & 0xFC and v & 1) or v & PUSH_BIT6:
+                f.decide('push', f'{chain[0][0]:08X}: r7 {v:#x} pushes no obstacle by BN4\'s rule, or has BN6\'s bit')
+                continue
+            f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=7, rn=0, was=v, now=v | PUSH_BIT6,
+                               why=f'its hit bits {v:#x}, which push an obstacle in BN4: BN6\'s push bit 0x40 too ({PUSHES[chain[0][0]]})'))

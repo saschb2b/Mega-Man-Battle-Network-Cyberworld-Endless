@@ -405,6 +405,15 @@ static void index4_make(void) {
 		if (xreg4_dark_ids[i] < XREG_IDS) idx4.dark[xreg4_dark_ids[i] >> 3] |= (uint8_t)(1u << (xreg4_dark_ids[i] & 7));
 }
 
+const uint16_t xreg4_names[][2] = { { 382, 736 } };   /* IceCube (ColdMan's) */
+const int xreg4_names_count = (int)(sizeof xreg4_names / sizeof *xreg4_names);
+
+int xreg4_name_at(int bn6) {
+	for (int i = 0; i < xreg4_names_count; ++i)
+		if (xreg4_names[i][1] == bn6) return xreg4_names[i][0];
+	return 0;
+}
+
 bool xreg4_dark(int bn6) {
 	index4_make();
 	return bn6 > 0 && bn6 < XREG_IDS && (idx4.dark[bn6 >> 3] >> (bn6 & 7) & 1);
@@ -436,6 +445,15 @@ static bool twin4_ok(const XChipReg4 *r) {
 	return r->twin < 411;
 }
 
+/* the names alone (xreg4_names): past the capsules' ids, free, none a row's (id_seen the rows'), BN4's id one of its records */
+static int names4_check(uint8_t *id_seen, int n, char *why, size_t len) {
+	for (int i = 0; i < xreg4_names_count; ++i)
+		if (xreg4_names[i][1] < XREG_NAMES_FIRST || !xreg_free_id(xreg4_names[i][1]) || id_seen[xreg4_names[i][1]]++ ||
+			xreg4_names[i][0] >= BN4_IDS)
+			return bad(n + i, why, len, "a name's id is not past the capsules', not free, or a row's");
+	return 0;
+}
+
 int xreg4_check(const XChipReg4 *rows, int n, const XChipReg *rows5, int n5, char *why, size_t len) {
 	static uint8_t bn4_seen[BN4_IDS], id_seen[XREG_IDS];
 	memset(bn4_seen, 0, sizeof bn4_seen);
@@ -454,5 +472,5 @@ int xreg4_check(const XChipReg4 *rows, int n, const XChipReg *rows5, int n5, cha
 			return bad(i, why, len, "a twin where its record takes none, none where it takes one, or none of BN6's records");
 		if (!moved4_ok(r)) return bad(i, why, len, "a moved chip without its unit's number, or a number where no code moved");
 	}
-	return 0;
+	return names4_check(id_seen, n, why, len);
 }

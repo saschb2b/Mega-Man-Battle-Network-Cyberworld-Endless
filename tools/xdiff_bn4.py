@@ -649,6 +649,7 @@ def megaman_wait_as_bn6(ai, rec):
 
 
 ACTOR_OBJECTS = {}
+ACTOR_KEPT = 0x5C   # (an actor's +8 word kept as it was pushed: attack_object_as_bn6)
 
 
 def attack_object_as_bn6(rec, canon):
@@ -669,6 +670,10 @@ def attack_object_as_bn6(rec, canon):
         ACTOR_OBJECTS.update({int(k, 0): v for k, v in bn4_rule('actor_objects').get('T3', {}).items()} or {-1: None})
     if rec[NODE + OBJ_TYPE] in ACTOR_OBJECTS and rec[NODE + OBJ_ACTION] >= ACTOR_OWN4:
         rec[NODE + OBJ_ACTION] += ACTOR_OWN6 - ACTOR_OWN4
+    # (and the state it was in as it was pushed, kept by the runner as its +8 word at its +0x5C: BN4 0x0801400E-0x08014016,
+    # BN6 0x0801B476-0x0801B47E; its CurAction byte +0x5D read in BN6's numbers alike)
+    if rec[NODE + OBJ_TYPE] in ACTOR_OBJECTS and rec[NODE + ACTOR_KEPT + 1] >= ACTOR_OWN4:
+        rec[NODE + ACTOR_KEPT + 1] += ACTOR_OWN6 - ACTOR_OWN4
 
 
 # A collision data's alliance words (+0x30 and +0x34 in BN6's layout, BN4's +0x58 and +0x5C), each read by the same
@@ -841,6 +846,12 @@ BN4_LACKS = [
              "the two elements' by 0x081D792E and the rest, for its frame's step to shift the damage by): BN4's hit pass shifts "
              "the damage by its doubling at once (0x08012C56-0x08012C82, r4 by 0x08012C94) and keeps no count. A Wood "
              "MegaMan's body meeting an Elec object counts one there in BN6 (bn4_soul_wood_guard: Billy's ball)"),
+    dict(name='bn6 hit-clear slip', part='coll', offset=0x54, size=4,
+         why="BN6's hit-clear (0x0801A018) keeps a time stop's hits at +0x54 but stores r1, its caller's leftover, there "
+             "(0x0801A022: str r1,[r4,#0x54]) until time runs again (tests/xdiff/legit/layouts/collision.json, bn6_slips, as BN5's "
+             "comparator reads it); BN4's twin ORs them into its +0x80 (0x08012D66-0x08012D6E), read at BN6's +0x54, which holds "
+             "none where no hit came in the stop. coldman_v1 at t883: his IceCube stops time and the ice cubes' updates leave "
+             "0x10 there in BN6's alone"),
     dict(name='bn4 no bubble', part='coll', offset=0x2C, size=2,
          why="BN6's collision data +0x2C, the frames left in a bubble (bn6.h, BN6_COLL_BUBBLE): BN4 has no bubble (bn4.h, as the "
              "freeze)"),
@@ -1114,7 +1125,18 @@ def bn4_sounds():
     mine = lambda r: bool(SPEC_SOULS & {int(x, 0) for x in r['souls']}) if 'souls' in r else \
         bool(SPEC_CHIPS & {int(x, 0) for x in r['chips']}) if 'chips' in r else bool(SPEC_FOES & {int(x, 0) for x in r['foes']})
     return {int(r['bn4'], 0): (int(r['bn6'], 0), r.get('clock', 'state'))
-            for r in sorted(rows, key=scoped) if (bool(SPEC_NAVI_CHIPS) if r.get('navi_chips') else not scoped(r) or mine(r))}
+            for r in sorted(rows, key=scoped) if 'callers' not in r and
+            (bool(SPEC_NAVI_CHIPS) if r.get('navi_chips') else not scoped(r) or mine(r))}
+
+
+def bn4_sounds_called():
+    """legit.json's bn4 sounds' rows naming "callers" (BN4's return addresses from its PlaySoundEffect, as the trace's sound
+    events give them): {(BN4's sound, a caller): (BN6's, its clock)}, held over bn4_sounds' where one of those calls played it
+    (ColdMan's ice cube's break's 0x95, a copy in the pool, where BN4's panel crack plays the same number as BN6's own 0x97),
+    a row with "foes" in a battle of one of them alone"""
+    rows = [r for r in shards.load('legit').get('bn4', {}).get('sounds', []) if 'bn4' in r and 'callers' in r]
+    return {(int(r['bn4'], 0), int(c, 0)): (int(r['bn6'], 0), r.get('clock', 'state')) for r in rows for c in r['callers']
+            if 'foes' not in r or SPEC_FOES & {int(x, 0) for x in r['foes']}}
 
 
 def bn6_sounds_alone():
@@ -1131,10 +1153,16 @@ def sounds_diff(fa, fb, fbt, t):
     if fb.game != 6 or fa.game != 4:
         sb = [s for _, s in fb.fr['sounds']]
         return None if sorted(sa) == sorted(sb) else (sorted(sa), sorted(sb))
-    m = bn4_sounds()
+    m, mc = bn4_sounds(), bn4_sounds_called()
     timer6 = {b for b, c in m.values() if c == 'timer'}
-    state_a = sorted(m.get(s, (s, 'state'))[0] for s in sa if m.get(s, (s, 'state'))[1] == 'state')
-    timer_a = sorted(m[s][0] for s in sa if s in m and m[s][1] == 'timer')
+    # (a sound one of its rows' callers played read by that row: each of the frame's sounds of that number its own caller's)
+    callers = {k: list(v) for k, v in fa.fr.get('sound_callers', {}).items()}
+    pairs = []
+    for s in sa:
+        c = callers.get(s, [None]).pop(0) if callers.get(s) else None
+        pairs.append(mc.get((s, c), m.get(s, (s, 'state'))))
+    state_a = sorted(b for b, c in pairs if c == 'state')
+    timer_a = sorted(b for b, c in pairs if c == 'timer')
     alone = bn6_sounds_alone()
     state_b = sorted(s for _, s in fb.fr['sounds'] if s not in timer6 and s not in alone)
     timer_b = sorted(s for _, s in (fbt.fr['sounds'] if fbt else ()) if s in timer6)
@@ -1151,6 +1179,11 @@ def sounds_played(trace):
     prev = ()
     for fr in trace['frames']:
         fr['family_sounds'] = frozenset(e.a for e in prev if e.kind == SOUND and e.family)
+        calls = {}
+        for e in prev:
+            if e.kind == SOUND:
+                calls.setdefault(e.a, []).append(e.caller)
+        fr['sound_callers'] = calls   # (each sound's callers, in the order played: bn4_sounds_called's)
         prev = fr['events']
 
 
@@ -1163,8 +1196,8 @@ def family_sounds(fa, fb, sd):
         if x in right:
             left.remove(x)
             right.remove(x)
-    m = bn4_sounds()
-    mine = {m.get(v, (v, ''))[0] for v in fa.fr.get('family_sounds', ())} | set(fb.fr.get('family_sounds', ()))
+    m, mc = bn4_sounds(), bn4_sounds_called()
+    mine = {m.get(v, (v, ''))[0] for v in fa.fr.get('family_sounds', ())} | {b for (v, _), (b, _) in mc.items() if v in fa.fr.get('family_sounds', ())} | set(fb.fr.get('family_sounds', ()))
     return bool((set(left) | set(right)) & mine)
 
 

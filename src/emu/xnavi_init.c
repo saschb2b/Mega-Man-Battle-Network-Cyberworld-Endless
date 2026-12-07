@@ -8,6 +8,8 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_battle_loop.h"
+#include "bn6_chips.h"
 #include "bn6_ai.h"
 #include "bn6_families.h"
 #include "bn6_panels.h"
@@ -148,7 +150,7 @@ static uint32_t end_put(const XNavi *n, uint32_t *place) {
 	Shim probe = { .at = f->home + *place };
 	end_build(n, &probe);
 	const uint32_t need = 2u * (uint32_t)(probe.k + (probe.k & 1)) + 4u * (uint32_t)probe.nlit;
-	const uint32_t room = XV_HOME_VENEERS > *place ? XV_HOME_VENEERS - *place : 0, top = (XV_HOME_SIZE - need) & ~3u;
+	const uint32_t room = XV_HOME_VENEERS > *place ? XV_HOME_VENEERS - *place : 0, top = (xn_home_top(n) - need) & ~3u;
 	uint32_t size = 0;
 	if (need > room && top < XV_HOME_VENEERS + (uint32_t)xv_move_veneers() * THUMB_VENEER_SIZE) {
 		xv_fail("no room in its home for its spawn end's shim");
@@ -341,4 +343,44 @@ uint32_t xnavi_init_set(const XNavi *n, uint32_t table[BN6_NAVI_TABLE_COUNT]) {
 	place = (place + 3u) & ~3u;
 	if (end && !(table[7] = end_put(n, &place))) return 0;
 	return start ? start_set(n, f->home + place, XV_HOME_VENEERS > place ? XV_HOME_VENEERS - place : 0) : companion;
+}
+
+/* ---- the shims BN4's Navis' objects share (xnavi_recipe.h XN_BN4_SHIMS) ---- */
+
+/* the banner's three, the project's own Thumb at fixed places: SHOW0 and SHOW1 make r3 the id (BN4's r0) and r0 the side's
+ * kind, then go on to BN6_BANNER by r12 (push {r0}; ldr r0,=BN6_BANNER; mov r12,r0; pop {r0}; bx r12), lr still their
+ * caller's; UP goes on to BN6_BANNER_UP by r0, which it answers in */
+static const uint16_t banner_code[XN_BN4_BANNER_SIZE / 2 - 4] = {
+	0x1C03, 0x2000 | BN6_BANNER_CHIP_SIDE0, 0xE002, 0x46C0,   /* SHOW0: adds r3,r0,#0; movs r0,#kind; b common; nop */
+	0x1C03, 0x2000 | BN6_BANNER_CHIP_SIDE1,                   /* SHOW1: adds r3,r0,#0; movs r0,#kind */
+	0xB401, 0x4803, 0x4684, 0xBC01, 0x4760, 0x46C0,           /* common: push {r0}; ldr r0,=BN6_BANNER; mov r12,r0; pop {r0}; bx r12 */
+	0x4801, 0x4700,                                           /* UP: ldr r0,=BN6_BANNER_UP; bx r0 */
+};
+
+/* ACTOR_RUN (r0 the actor's state table, r5 the actor): BN6's runner (BN6_ACTOR_RUN), but where its hits word holds an alliance
+ * hit's bits (BN6_ACTOR_ENDING_HITS) and its HP is not 0, as BN4's runner has it (0x08013F64-0x08013F74): the actor ended (its
+ * flags' second word's bit 1, 0x0801A16C) with its HP kept, where BN6's zeroes it (0x0801B3C4); the hits word cleared of
+ * those bits while BN6's runner runs and given back after. Its calls past a bl's reach: ldr r2,=routine; mov r3,pc;
+ * adds r3,#5; mov lr,r3; bx r2 */
+static const uint16_t actor_run_code[0x44 / 2] = {
+	0xB5F0, 0x1C07, 0x2400, 0x6D6E, 0x6F30, 0x490E, 0x4208, 0xD00B,   /* push {r4-r7,lr}; r7 the table; r4 0; r6 its collision; r0 its hits; tst the bits; beq run */
+	0x8CAA, 0x2A00, 0xD008, 0x1C04, 0x4388, 0x6730,                   /* ldrh r2,[r5,#0x24]; cmp #0; beq run; r4 the hits; bics; str them back cleared */
+	0x2001, 0x4A0A, 0x467B, 0x3305, 0x469E, 0x4710,                   /* movs r0,#1; the flags' second word's bit 1 set */
+	0xB410, 0x1C38, 0x4A07, 0x467B, 0x3305, 0x469E, 0x4710,           /* run: push {r4}; r0 the table; BN6's runner */
+	0xBC01, 0x2800, 0xD001, 0x6D69, 0x6708, 0xBDF0, 0x46C0,           /* pop {r0}; where not 0, [[r5,#0x54],#0x70] = r0; pop {r4-r7,pc} */
+};
+
+void xnavi_init_bn4_shims(const XNavi *n) {
+	bool banner = false, actor = false;
+	for (int i = 0; i < n->code.ncalls; ++i) {
+		const uint32_t to = n->code.calls[i].to;
+		banner |= to >= XN_BN4_BANNER && to < XN_BN4_BANNER + XN_BN4_BANNER_SIZE;
+		actor |= to == XN_BN4_ACTOR_RUN;
+	}
+	uint8_t *p = banner ? xv_put(XN_BN4_BANNER, XN_BN4_BANNER_SIZE, false) : NULL;
+	for (unsigned i = 0; p && i < sizeof banner_code / sizeof *banner_code; ++i) put16(p + 2 * i, banner_code[i]);
+	if (p) put32(p + 0x1C, BN6_BANNER | 1u), put32(p + 0x20, BN6_BANNER_UP | 1u);
+	uint8_t *q = actor ? xv_put(XN_BN4_ACTOR_RUN, XN_BN4_ACTOR_RUN_SIZE, false) : NULL;
+	for (unsigned i = 0; q && i < sizeof actor_run_code / sizeof *actor_run_code; ++i) put16(q + 2 * i, actor_run_code[i]);
+	if (q) put32(q + 0x44, BN6_ACTOR_ENDING_HITS), put32(q + 0x48, BN6_SET_FLAG2 | 1u), put32(q + 0x4C, BN6_ACTOR_RUN | 1u);
 }

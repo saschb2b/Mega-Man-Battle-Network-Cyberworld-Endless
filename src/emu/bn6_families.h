@@ -202,6 +202,10 @@
                                              under way (BN6_SPAWN_ENEMY_1), which BN6's generic state 0 (0x08016380) reads at +2;
                                              2 a summon's, BN4's mark (BN4_SUMMON_MARK), written by the summon's shim alone */
 #define BN6_AI_INDEX          1           /* an AI's data's (BN6_T1_AI_DATA) +1: its AI index, the third byte of its enemy id's triple */
+#define BN6_SET_FLAG2         0x0801A16Cu /* object_setFlag2: r0 the bits ORed into its collision data's BN6_COLL_STRUCK (+0x40); bit 1 the actors'
+                                             runner's end of the actor (its state 2 next, 0x0801B3DC) */
+#define BN6_ACTOR_ENDING_HITS 0x0C800002u /* the hits word's (+0x70) bits of an alliance hit that end an actor in the actors' runner (BN6_ACTOR_RUN
+                                             0x0801B3BC, its HP zeroed; BN4's 0x08013F64 the same bits, its HP kept) */
 #define BN6_CLEAR_FLAG2       0x0801A176u /* object_clearFlag2: r0 the bits cleared from its collision data's BN6_COLL_STRUCK (+0x40) */
 #define BN6_SONGS_EMPTY_FIRST 0x26        /* BN6's empty song slots (RomLayout.song_table), each a shared header of no tracks: from, */
 #define BN6_SONGS_EMPTY_LAST  0x62        /* ... to (other games' songs, src/audio/xsong.c; the families' sounds, XV_SONG_SLOTS from the last) */

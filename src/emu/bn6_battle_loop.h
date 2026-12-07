@@ -24,6 +24,14 @@
 #define BN6_FIGHT_BANNER      0x080080A0u /* movs r0,#0 (BATTLE START!) as each turn's fight starts (0x08008064), where a NetBattle's TURN n
                                              START! is not (the options' bit 8), */
 #define BN6_FIGHT_BANNER_SHOW 0x080080AEu /* ... its bl to the banner (0x0801E792: r0 the message, r1 its number) */
+/* BN6's banners: their dispatch (r0 the banner's kind, r1 and r2 a number or a chip's power, r3 a chip's id; 0 shown, 1 where one
+ * is up already) and its test of one still up (r0 not 0 while one is: the battle's flags' 0x8000); a support chip's step 4
+ * shows its chip's name with kind 0x4C on side 0's banner and 0x50 on side 1's (0x0800BA0A, 0x0800BA14). A BN4 Navi's attack's
+ * name shows by them (xnavi_recipe.h XN_BN4_BANNER) */
+#define BN6_BANNER            0x0801E792u
+#define BN6_BANNER_UP         0x0801E754u
+#define BN6_BANNER_CHIP_SIDE0 0x4C
+#define BN6_BANNER_CHIP_SIDE1 0x50
 #define BN6_FIGHT_ASK         0x08008144u /* cmp r0,#0xff in the fight's frame (0x080080D2) with no outcome yet, before the Custom screen's request */
 #define BN6_FIGHT_RETURN      0x080081A2u /* ... the routine's pop {pc} */
 #define BN6_FIGHT_GOING       0x08008158u /* ... its bl 0x0800A8F8, reached by BN6_FIGHT_ASK's beq alone: no outcome and nothing asked this frame */

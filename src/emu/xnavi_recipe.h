@@ -137,6 +137,20 @@
 #define XN_BN4_CHIP_ART         FREE_BN4_CHIP_ART
 #define XN_BN4_CHIP_ART_END     FREE_BN4_CHIP_ART_END
 #define XN_BN4_CHIP_CLAIMS      "a BN4 Navi chip's Navi's rooms (xnavi_bn4_chip.c)"
+/* ... and two shims of the project's the BN4 Navis' objects share, at the end of their code's room (xnavi_init.c):
+ * the attack-name banner BN4's Navis show their attacks' names on (ColdMan's IceCube; docs/multirom/bn4-navis.md, ColdMan
+ * built), BN4's calls of its chip-name banner aimed at it: SHOW0 and SHOW1 its sides' banner (r0 the id, r1 and r2 a power),
+ * r3 the id and r0 BN6's kind for the side (0x4C, 0x50) for BN6's banners' dispatch; UP whether the banner is still up (BN6's
+ * 0x0801E754). And the actors' runner as BN4's ends an actor an alliance hit strikes (ACTOR_RUN: BN6's, its HP kept where
+ * BN4's keeps it), a BN4 Navi's actor's (his ice cubes') calls of BN4's runner aimed at it */
+#define XN_BN4_SHIMS        (XN_BN4_ART - 0x80u)
+#define XN_BN4_BANNER       XN_BN4_SHIMS
+#define XN_BN4_BANNER_SHOW0 (XN_BN4_BANNER + 0x00u)
+#define XN_BN4_BANNER_SHOW1 (XN_BN4_BANNER + 0x08u)
+#define XN_BN4_BANNER_UP    (XN_BN4_BANNER + 0x18u)
+#define XN_BN4_BANNER_SIZE  0x24u
+#define XN_BN4_ACTOR_RUN    (XN_BN4_SHIMS + 0x28u)
+#define XN_BN4_ACTOR_RUN_SIZE 0x50u
 /* ... and what the rooms hold, three bytes past the seats' (0xFF nobody's): the seat whose battle the battle's rooms were
  * last filled for, the seat the chips' rooms hold, and the battle's seat they were filled beside (a sprite number both
  * Navis list stays the battle's) */
@@ -265,7 +279,17 @@ typedef struct {
 	                               (JunkMan's 1: read by BN4's preload alone, which passes a raw sprite over), 0 that list */
 	bool after_chips;           /* installed after BN5's chips' code (xnavi_install_after_chips, xinstall.c): its spawns of the types the
 	                               chips' copy holds are XV_TYPE_SHARED, that copy run (DarkProto's shield and MoonBld's blade) */
+	const XvRef *actor_states;  /* its moved object the actors' runner runs (BN4's ColdMan's ice cube): that object's state table in
+	                               BN6's layout, written at its home's XN_HOME_ACTOR (tools/xnavirecipe_bn4_objects.py actors), NULL none */
+	int nactor_states;
 } XNavi;
+
+/* A Navi's actor's state table (XNavi.actor_states): the top of its home, XN_ACTOR_STATES entries at most; its veneers and the
+ * shims put at its home's top stay below it */
+#define XN_ACTOR_STATES 16
+#define XN_HOME_ACTOR   (XV_HOME_SIZE - 4u * XN_ACTOR_STATES)
+/* The top of a Navi's home its shims may reach: XN_HOME_ACTOR where it has an actor, its home's end else */
+static inline uint32_t xn_home_top(const XNavi *n) { return n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE; }
 
 /* Whether the recipe holds together (AI index, ids, home, its blocks in
  * the Navis' code room, its data, states, hooks, calls, art); where not,

@@ -96,6 +96,22 @@ BlizzardMan, the Darkloid of the Snow, counts twice more
 other roll of the layer stay. His V1 or SP then stands as the dark
 layer's prize, as any Darkloid's does.
 
+## ColdMan, BN4's guest
+
+Where BN4's ROM is read and the older nets are on, the deep acts (the
+Undernet's and the Graveyard's) draw their guardian from one pool of
+other games' Navis whose band fits the act, or BN6's own
+([BN4's Navis as guardians](../bosses/bn4-navis.md)). In December
+ColdMan, BN4 Red Sun's Navi of ice, takes three more places in that
+pool wherever his band fits (`deep_xguardian`, `src/core/run.c`), as
+BlizzardMan counts twice more on a dark layer. The draw stays one roll
+of the seed and the act, so nothing else of the run moves. He comes at
+the version the act's band takes, with his ice cubes and his IceCube's
+name on BN4's own banner, moved into BN6's engine and proved against
+BN4's battle ([ColdMan built](../../multirom/bn4-navis.md#coldman-built)).
+His Navi chip stays his Guardian Data's, as every BN4 Navi's is: the
+season brings someone to meet, not more power.
+
 ## Dad's gift and mail
 
 - **The gift.** At the run's first calm moment at home, the profile is

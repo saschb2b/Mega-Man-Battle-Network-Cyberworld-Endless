@@ -312,6 +312,9 @@ static bool texts_make(bool desc, int half) {
 		}
 		const XChipReg4 *r4 = xreg4_at(256 * half + i);
 		if (r4) { own_text4(r4, desc, &e); continue; }
+		/* (a name alone of BN4's, its attack-name banner's: xreg4_names) */
+		const XChipReg4 name4 = { .bn4 = (uint16_t)xreg4_name_at(256 * half + i) };
+		if (name4.bn4) { own_text4(&name4, desc, &e); continue; }
 		if ((uint32_t)i < count) len = entry_at(R.data, arch, (uint32_t)i, &s);
 		/* BN6 keeps no description for a chip of BN5's name whose entry is empty (its own DarkChips, 286-290): BN5's, or ours */
 		const XChipReg *same = desc && empty_text(s, len) ? xreg_named(256 * half + i) : NULL;

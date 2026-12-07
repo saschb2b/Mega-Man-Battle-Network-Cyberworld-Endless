@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -1803,6 +1803,64 @@ BN4's 10 (t1154), his flames' region's element at BN4's +0x17 (t121) and
 his sound 0xA8 at the pool's second slot (t123). Not reached by
 `burnerman_v1`, MegaMan idle: the state that stores his flashing
 (`0x080BE034`), and his SP's palette (2).
+
+## ColdMan built
+
+The thirteenth proved, the fourth of the other build, by `coldman_v1` on 7
+December 2026: his type 0x4A, Navi AI 63, ids 0x3BC-0x3BF (`foes BC@52`),
+his seat 15 by his BN4 id (188); December's guest of BN4's
+([December](../game/seasons/december.md)). His addresses and how each was
+read are in [BN4 Red Sun's tables](../rom/bn4.md) (ColdMan derived). What
+he asked:
+
+- **An init's tail with no call of his own** (`TAIL_ENGINE`): past his
+  collision's set-up his init sets its hit effect to 2 (`0x08012F74`,
+  BN6's twin `0x0801A140` at +9), which BN6's actor init never does; the
+  tail from `0x080C9B60` runs at his spawn's end as BurnerMan's.
+- **HealNavi's helper copied** (`0x080BB8A0`, a free panel of his side
+  at random, his state 8's step), its table of masks with it; its leaf
+  `0x080B3878` has BN6's twin (`0x0800EC48`).
+- **His ice cubes are actors** (the third kind's 0x59, RockCube's cube
+  in BN4, moved with him): their update hands its state table to the
+  actors' runner, so the table is rebuilt in BN6's layout (nine states,
+  its own from 8) at the top of his home (`XN_HOME_ACTOR`, below which
+  his veneers and shims stay; `XNavi.actor_states`), the pool word aimed
+  there, the cube's own CurAction from 6 shifted (`actors`). Their kinds
+  by his version lie just below their routine (`0x080D89C0`, 6 bytes:
+  animation, HP / 2, its break's effect and sound) and move with it
+  (`T3_KIND_TABLES`); the break's sound is a kind's (`SOUND_TABLES`).
+  Their step is BN6's own obstacles' (`0x0801AD9E`, audited), their
+  pushed state BN6's RockCube's (`0x08017E26`).
+- **The obstacles read inline** (`battle_obstacles`): his test for a
+  cube on his row (`0x080C9E7E`) and his IceCube's clearing of his side's
+  obstacles (`0x080E9F7C`) read the battle state's obstacles at BN4's
+  +0x68, BN6's +0xA0 (`BN4_OBSTACLE_ADD` and its twin the same body but
+  for it).
+- **His kick pushes by BN6's rule** (`PUSH_BIT6`): his state 12 kicks a
+  cube with a collision region of hit bits 0x21 (`0x080CA428`), which
+  push an obstacle in BN4 (its step tests 0xFC with bit 1) and not in
+  BN6, whose obstacles' step tests 0x40 alone; the kick is given 0x61.
+  BN6's Navis' and MegaMan's pre-steps read none of 0x40.
+- **The attack-name banner** BN4's five remaining Navis share, his
+  IceCube the first (the fourth kind's 0x71, moved: time stopped, the
+  name on his side's banner, his side's obstacles cleared, three cubes
+  set out). BN4's chip-name banner (`BN4_CHIP_BANNER0`, `..1`,
+  `..._UP0`, `..._UP1`) is aimed at three shims of the project's at the
+  end of the Navis' code room (`XN_BN4_BANNER`, `xnavi_init.c`) that go
+  on to BN6's banners' dispatch with BN6's kinds for a chip's name on
+  each side (`BN6_BANNER`, 0x4C and 0x50, as BN6's support chips show
+  theirs) and to its test of a banner up (`BN6_BANNER_UP`). The name is
+  BN4's chip 382, IceCube, an entry past BN4's chips, given an id of
+  BN6's tables of its own (736, `xreg4_names`): a name alone, its record
+  BN6's blank, no chip a run hands out. The IceCube's +0x17 is its own
+  byte, kept there (`KEPT_17`).
+- **The comparator**: his pool sounds (0x95 at 0x32, 0xA2 at 0x33, 0xA3
+  at 0x63, 0xAA at 0xD0, 0xB1 at 0xE0, 0xC8 at 0x104, 0x150 at 0x117) in
+  his battles alone; an actor's state kept as it was pushed (+0x5D) read
+  in BN6's numbers as its CurAction is (legit.json's bn4
+  `actor_objects`).
+
+`bn4_coldman_control` PASSes. **`coldman_v1` PASSes** over its 1200 fight frames: his decisions, his kicks and the cubes they push, his IceCube's cubes, his sounds and MegaMan's HP. Five mutations break his port and each is caught: his init's hit effect not set (t1), his cubes read at BN4's obstacles' place (t130), his kick without BN6's push bit (t171), the cube's own state at BN4's number (t129) and his sound 0xA2 at the pool's third slot (t662). A sixth, his IceCube's sound 0xAA at another pool slot, is INCONCLUSIVE, not caught: the comparator takes a fourth-kind object's sound for the world's, not the family's (its frame's family sounds a frame apart from the sound; a follow-up). Not reached by `coldman_v1`, MegaMan idle: a cube struck to its break by MegaMan, his SP's palette (2) and his versions' cubes of kinds 0-2 (their sound 0x95 by its row's callers). The banner's look is BN6's own: no spec compares the banner's text.
 
 ## What tools/xnavirecipe.py needs for BN4
 

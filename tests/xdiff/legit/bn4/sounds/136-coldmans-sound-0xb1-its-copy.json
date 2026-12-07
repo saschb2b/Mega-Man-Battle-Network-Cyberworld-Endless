@@ -1,0 +1,13 @@
+{
+ "bn4": "0xB1",
+ "bn6": "0xE0",
+ "clock": "state",
+ "foes": [
+  "0xBC",
+  "0xBD",
+  "0xBE",
+  "0xBF"
+ ],
+ "what": "ColdMan's sound 0xB1, its copy",
+ "why": "Played by his own state: movs r0,#0xb1 at 0x080CA2A2; BN6: the recipe's movs r0,#0xe0, BN4's song 0xB1 copied into the pool's fifth slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}
