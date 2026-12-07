@@ -1238,7 +1238,7 @@
 08034068 megaman_mood_kept.jack
 080340F6 megaman_mood_kept_2
 080341A0 jack_out
-080345E4 map_script_lists
+080345E4 real_world_map_script_lists
 0803461C check_tables
 08034638 real_world_npc_lists
 08034654 object_spawners
@@ -1322,6 +1322,8 @@
 0804BDCC BN6_TRADER_MODES
 0804CAC4 BN6_TRADER_PRIZE
 0804CDE0 BN6_TRADER_POOLS
+0804D4C4 snow_frame_routine
+0804D4E0 town_snow.end
 0804DEB5 question_battle
 0804DF37 bn5_liberation_board_2
 0804DFB7 bn5_liberation_board_3
@@ -1333,10 +1335,12 @@
 0804F4B0 central_town_map_loader
 0804F50C lan_house_room.literal
 0804F5D0 central_town
+0804F7B0 group_1_on_enter_list
 0804F850 jack_tables
 0804F864 lan_house_room.town_3
 0804F86C lan_house_room.house_2
 0804F874 lan_room_jack_table
+0804F8AC central_town_on_enter_script
 080502E4 is_1
 08050D40 from_faced_panel_along_facing_steps
 080519C0 bn5_liberation_board.read_by

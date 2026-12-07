@@ -3,7 +3,7 @@ type: Design
 title: "Seasons"
 description: "Seasonal events: a run begun in a season of the year takes it as it begins and keeps it, dressing the town, the Net's battles and what people say, never the economy or a layer's rooms; the Seasonal extra to switch it off (on by default), where the season is kept, and the design reasoned with the game-design skill."
 tags: [game, design, seasons, meta]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T00:15:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T01:30:00Z }
 sources:
   - id: owner
     resource: "The owner's brief in the project's session of 7 December 2026"

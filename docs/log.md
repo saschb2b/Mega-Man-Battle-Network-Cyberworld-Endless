@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-07
+* **Create**: game/seasons/overview.md (seasonal events: a run takes its season as it begins and keeps it in `extras_off`'s top bits, the Seasonal extra, the design), game/seasons/december.md (December: BN6's own snow over Central Town, icy battlefields, BlizzardMan's odds, Dad's Holidays mail and Holiday colours, the season's words). **Update**: game/meta/extras.md (Seasonal, the seventh extra, and the owner's call), game/looks.md (a thirteenth palette, Holiday), game/looks-earning.md (the gift: Dad's in December), rom/net-maps.md (the town's snow: BN6's map script command 0x38 and its routines), code/core.md (`season.c`; thirteen palettes), GUIDE.md (Seasonal among the extras, the Holiday colours, the statistics' season).
 * **Update**: code/platforms.md (the bug report's form asks which build: a release, the nightly or one built from the source).
 * **Update**: engine/emulation/layer.md (`0x146E` is the Battle Lab's keeper's, not free; the flags the code defines that the registry left out named with their files), voice/sweep/net.md (`0x1464` taken again since), rom/battle.md (the autopilot measures a chip's reach the way MegaMan faces).
 

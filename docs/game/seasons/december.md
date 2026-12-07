@@ -3,7 +3,7 @@ type: Feature
 title: "December"
 description: "December, the first season: BN6's own snow over Central Town, one random battle in three on BN6's icy battlefields, BlizzardMan the likelier Darkloid, Dad's Holidays mail and his gift of the Holiday colours, and the town's people, the bystanders and Lan and MegaMan in the season's words."
 tags: [game, seasons, town, looks, voice]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T00:15:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T01:30:00Z }
 sources:
   - id: owner
     resource: "The owner's brief in the project's session of 7 December 2026: \"let's get jolly\", lines from Dad, Lan and MegaMan"
