@@ -1457,7 +1457,8 @@ V1, settled for all of them.
   0, 8 and 0xC at stubs that keep them for this unit alone. His spawner
   sets the Navi's word with a `str`, a u32 over BN6's byte that clears
   the subfamily at +0x19, so the stubs know the unit by its copy at
-  +0x3C. Two calls had no twin: his sprite unpacked (BN4 unpacks a
+  +0x3C, and so does the fill of the chips' rooms (`xnavi_bn4_chip.c`,
+  which found him by +0x19 and drew his shadow alone). Two calls had no twin: his sprite unpacked (BN4 unpacks a
   Navi's LZ77 sprite into a cache; BN6 draws the seat the engine fills,
   a stub) and the obstacle kicked (`BN6_OBSTACLE_KICKED`, the same
   routine with BN6's bits, 0x1000 and 0x2000 where BN4 has 0x2000 and
