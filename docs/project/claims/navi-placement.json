@@ -1,0 +1,17 @@
+{
+  "branch": "navi-placement",
+  "what": "Issue #1057's nine Navis placed as one design: the strongest (Nebula Grey, Duo, BN4's Bass, BN5's Bass) the older Net's legends, an optional fight offered at the deep acts' fork in Lan's HP, staged as the super bosses are",
+  "takes": {
+    "boss_order_slots": [
+      [
+        "30",
+        "31"
+      ]
+    ]
+  },
+  "units": [
+    "The older Net's legends",
+    "Placement of issue #1057's Navis"
+  ],
+  "run": false
+}
