@@ -226,6 +226,10 @@
   "since": [
     {
       "date": "2026-12-07",
+      "what": "ColdMan's Navi chip (BN4 266, id 712) moved as a Navi chip's unit (docs/multirom/bn4-chips.md, The Navi chips; docs/rom/bn4.md, ColdMan's chip's code: BN4_COLDMAN_CHIP_OBJECT 0x080EAA88, BN4_COLDMAN_CHIP_NAVI 0x080CC04C, BN4_COLDMAN_CHIP_SPAWN 0x080CC2C0, BN4_COLDMAN_CHIP_CUBE 0x080E13FC, BN4_SPRITE_UNPACK 0x08002BA6, BN4_OBSTACLE_KICKED 0x0800B44C; BN6_CHIP_NAVI_OUT 0x080E2B94, BN6_CHIP_NAVI_AFTER 0x080E2C1A, BN6_OBSTACLE_KICKED 0x0800F830, BN6_CUBE_KICKED 0x080DB0BC): his object's waits through stubs of the unit's home (XChipUnit.waits), his spawner's word known by +0x3C; bn4_chip_coldman PASS, six mutations caught; the freeze's length measured apart (2 frames before the object's own states unexplained)."
+    },
+    {
+      "date": "2026-12-07",
       "what": "BN4's ColdMan moved into BN6's engine (Navi AI 63, ids 0x3BC-0x3BF; docs/multirom/bn4-navis.md, ColdMan built; docs/rom/bn4.md, ColdMan derived): his init's tail with its hit effect (TAIL_ENGINE), HealNavi's free-panel pick copied, his ice cubes (the third kind's 0x59, BN4's rock cube) actors whose state table is rebuilt in BN6's layout at his home's top (XNavi.actor_states), the battle state's obstacles read inline at BN6's +0xA0, his kick given BN6's push bit 0x40, the actors' runner through a shim that keeps an actor's HP where an alliance hit ends it as BN4's (XN_BN4_ACTOR_RUN), and BN4's chip-name banner aimed at BN6's banners' dispatch (XN_BN4_BANNER) with IceCube's name at an id of its own (736, xreg4_names). bn4_coldman_control and coldman_v1 PASS over 1200 fight frames; five mutations caught. The comparator: a sound row scoped by its callers, an actor's kept state read in BN6's numbers, BN6's hit-clear slip in BN4's specs."
     }
   ],
