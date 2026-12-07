@@ -1254,12 +1254,25 @@ def navi_opening_art(d, fa, fbt):
     none of those bytes of his"""
     held = {(o['kind'], int(o['type'], 0)) for o in bn4_rule('navi_opening_art').get('objects', [])}
     other = isinstance(d.role, tuple) and len(d.role) > 1 and (d.role[0], d.role[1]) in held
-    if not (fbt and d.part == 'obj' and 0x90 <= d.off < 0x90 + 0x2C and (navi_role(d.role) or other)):
+    # (its sprite state where its kind keeps it: a fourth-kind object's at +0x80, MetalMan's mark's, the others' +0x90)
+    at = 0x80 if other and d.role[0] == 'T4' else ANIM
+    if not (fbt and d.part == 'obj' and at <= d.off < at + 0x2C and (navi_role(d.role) or other)):
         return False
     oa = fa.by_role.get(d.role)
     if oa is None:
         return False
-    now = (oa.o8(ANIM), oa.o8(0x11))
+    # (one of his objects in its last frame, its mode 8 and its drawn bit (+0's 2) clear, its slot freed at the next: its update
+    # stopped before its after-state in BN4's frame, a fight frame after BN6's last sprite update, which the battle's lag puts a
+    # frame later; not drawn again in either: metalman_v1 at t43, a MetalGear taken back, its count 2 against BN6's 1)
+    if other and oa.o8(8) == 8 and not oa.o8(0) & 2:
+        return True
+    # (and one its state shows (+0's drawn bit), the battle's lag a frame later in BN6's, where BN6's of the same fight frame is
+    # not drawn yet: its first drawn frame's data words (+0x18 to +0x27 of its sprite) are each game's frame of the count, BN4's
+    # the frame its count stood at, BN6's the next; metalman_v1 at t68, his mark shown, its +0xA4 a frame's tiles apart)
+    ob = fbt.by_role.get(d.role) if hasattr(fbt, 'by_role') else None
+    if other and ob is not None and oa.o8(0) & 2 and not ob.o8(0) & 2 and at + 0x18 <= d.off < at + 0x28:
+        return True
+    now = (oa.o8(at), oa.o8(0x11))
     if NAVI_ANIM_FIRST.setdefault(d.role, now) != now:
         return False
     return same_frame(d, fa, fbt)

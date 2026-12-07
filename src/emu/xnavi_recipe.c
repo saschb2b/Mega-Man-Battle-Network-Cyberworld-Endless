@@ -83,7 +83,8 @@ static bool code_ok(const XVirusFamily *f, char *why, size_t len) {
 static bool bn4_shim(const XNavi *n, uint32_t to) {
 	if (n->summon && to == n->summon->at && span_in(to, 2, XN_BN4_CODE, XN_BN4_ART)) return true;
 	return n->code.game == XROM_BN4_RED_SUN_US &&
-		(to == XN_BN4_BANNER_SHOW0 || to == XN_BN4_BANNER_SHOW1 || to == XN_BN4_BANNER_UP || to == XN_BN4_ACTOR_RUN);
+		(to == XN_BN4_BANNER_SHOW0 || to == XN_BN4_BANNER_SHOW1 || to == XN_BN4_BANNER_UP || to == XN_BN4_ACTOR_RUN ||
+		 to == XN_BN4_OBSTACLE_RUN);
 }
 
 /* its actor's state table (XNavi.actor_states): XN_ACTOR_STATES at most, each its own code or BN6's */
