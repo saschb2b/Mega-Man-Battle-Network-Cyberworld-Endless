@@ -78,6 +78,23 @@ static bool code_ok(const XVirusFamily *f, char *why, size_t len) {
 }
 
 /* its states and hooks, calls (BN6's routines, the dispatch's spawners, the Navis' stubs, the moved objects) and immediates */
+/* whether `to` is a BN4 Navi's shim in his code's room: his summon's (Roll's), or one of those BN4's Navis' objects share
+ * (xnavi_recipe.h XN_BN4_SHIMS) */
+static bool bn4_shim(const XNavi *n, uint32_t to) {
+	if (n->summon && to == n->summon->at && span_in(to, 2, XN_BN4_CODE, XN_BN4_ART)) return true;
+	return n->code.game == XROM_BN4_RED_SUN_US &&
+		(to == XN_BN4_BANNER_SHOW0 || to == XN_BN4_BANNER_SHOW1 || to == XN_BN4_BANNER_UP || to == XN_BN4_ACTOR_RUN);
+}
+
+/* its actor's state table (XNavi.actor_states): XN_ACTOR_STATES at most, each its own code or BN6's */
+static bool actor_ok(const XNavi *n, char *why, size_t len) {
+	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
+		return no(why, len, "its actor's %d states", n->nactor_states);
+	for (int i = 0; i < n->nactor_states; ++i)
+		if (!ref_ok(&n->code, n->actor_states[i])) return no(why, len, "its actor's state %d (%08x)", i, (unsigned)n->actor_states[i].addr);
+	return true;
+}
+
 static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XVirusFamily *f = &n->code;
 	for (int i = 0; i < f->nstates; ++i)
@@ -87,19 +104,13 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
 	for (int i = 0; i < 5; ++i)
 		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
-	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
-		return no(why, len, "its actor's %d states", n->nactor_states);
-	for (int i = 0; i < n->nactor_states; ++i)   /* (its actor's states: its own code or BN6's) */
-		if (!ref_ok(f, n->actor_states[i])) return no(why, len, "its actor's state %d (%08x)", i, (unsigned)n->actor_states[i].addr);
 	for (int i = 0; i < n->npre; ++i)   /* (its hook A's shim's calls: its own code) */
 		if (!n->pre[i].call.own || !ref_ok(f, n->pre[i].call)) return no(why, len, "its call before its runner (%08x)", (unsigned)n->pre[i].call.addr);
 	for (int i = 0; i < f->ncalls; ++i) {
 		const XvPair *c = &f->calls[i];
 		uint32_t spawner = xvirus_dispatch_spawner(f->game, c->from);
 		bool stub = span_in(c->to, 2, XN_STUBS, XN_OBJECTS_END) || xvirus_dispatch_is_gate(c->to) ||   /* (or the dispatch's, its gates') */
-		            (n->summon && c->to == n->summon->at && span_in(c->to, 2, XN_BN4_CODE, XN_BN4_ART)) ||   /* (or its summon's shim) */
-		            (f->game == XROM_BN4_RED_SUN_US && (c->to == XN_BN4_BANNER_SHOW0 || c->to == XN_BN4_BANNER_SHOW1 ||
-		                                                c->to == XN_BN4_BANNER_UP || c->to == XN_BN4_ACTOR_RUN));   /* (or the shared shims) */
+		            bn4_shim(n, c->to);   /* (or its summon's shim, or the shims BN4's Navis share) */
 		/* (a routine its blocks hold as code is its own; one whose bytes a block holds as dead data goes to its twin, as the
 		 * mover resolves it: xvirus.c, resolve) */
 		if (xvirus_is_code(f, c->from) || (c->to & 1) || (spawner ? c->to != spawner : !stub && !(c->to > BUS && c->to < BUS + ROM_SIZE)))
@@ -220,7 +231,7 @@ bool xnavi_recipe_ok(const XNavi *n, char *why, size_t len) {
 	if (!f->struct1 || !f->struct2 || (f->held && (f->held < BUS || f->held >= BUS + ROM_SIZE)) || (f->held && f->held_chips))
 		return no(why, len, "its records");
 	if (f->ice < 0 || f->ice > XV_ICE_MAX) return no(why, len, "an ice block of size %d", f->ice);
-	return code_ok(f, why, len) && refs_ok(n, why, len) && art_ok(f, why, len) && overlay_ok(n, why, len) && needs_ok(n, why, len) &&
+	return code_ok(f, why, len) && refs_ok(n, why, len) && actor_ok(n, why, len) && art_ok(f, why, len) && overlay_ok(n, why, len) && needs_ok(n, why, len) &&
 	       fars_ok(n, why, len);
 }
 
