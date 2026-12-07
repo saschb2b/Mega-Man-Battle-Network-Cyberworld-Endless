@@ -78,6 +78,15 @@ static bool code_ok(const XVirusFamily *f, char *why, size_t len) {
 }
 
 /* its states and hooks, calls (BN6's routines, the dispatch's spawners, the Navis' stubs, the moved objects) and immediates */
+/* its actor's state table (XNavi.actor_states): XN_ACTOR_STATES at most, each its own code or BN6's */
+static bool actor_ok(const XNavi *n, char *why, size_t len) {
+	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
+		return no(why, len, "its actor's %d states", n->nactor_states);
+	for (int i = 0; i < n->nactor_states; ++i)
+		if (!ref_ok(&n->code, n->actor_states[i])) return no(why, len, "its actor's state %d (%08x)", i, (unsigned)n->actor_states[i].addr);
+	return true;
+}
+
 static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XVirusFamily *f = &n->code;
 	for (int i = 0; i < f->nstates; ++i)
@@ -87,10 +96,7 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
 	for (int i = 0; i < 5; ++i)
 		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
-	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
-		return no(why, len, "its actor's %d states", n->nactor_states);
-	for (int i = 0; i < n->nactor_states; ++i)   /* (its actor's states: its own code or BN6's) */
-		if (!ref_ok(f, n->actor_states[i])) return no(why, len, "its actor's state %d (%08x)", i, (unsigned)n->actor_states[i].addr);
+	if (!actor_ok(n, why, len)) return false;
 	for (int i = 0; i < n->npre; ++i)   /* (its hook A's shim's calls: its own code) */
 		if (!n->pre[i].call.own || !ref_ok(f, n->pre[i].call)) return no(why, len, "its call before its runner (%08x)", (unsigned)n->pre[i].call.addr);
 	for (int i = 0; i < f->ncalls; ++i) {
