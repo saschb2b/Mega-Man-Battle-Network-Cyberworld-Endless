@@ -9,5 +9,8 @@
   "0xBF"
  ],
  "what": "ColdMan's sound 0x95, its copy",
- "why": "His ice cube's break, by its kind's sound (a u16 of its kinds' table, 0x080D89C4 for V1-V3: ldrh r0,[r1,#4] at 0x080D8B8A, its bl to PlaySoundEffect at 0x080D8B8C); BN6: its table's copy's byte 0x32, BN4's song 0x95 copied into the pool's first slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+ "why": "His ice cube's break, by its kind's sound (a u16 of its kinds' table at +4, its kinds 0-2's, 0x080D89C4, 0x080D89CA and 0x080D89D0: ldrh r0,[r1,#4] at 0x080D8B8A, its bl to PlaySoundEffect at 0x080D8B8C, returning to 0x080D8B90); BN6: its table's copy's byte 0x32, BN4's song 0x95 copied into the pool's first slot. BN4's panel crack plays the same number (026), which BN6's twin plays as its own 0x97: this row holds for the cube's call alone (\"callers\", the trace's sound events' callers) (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot",
+ "callers": [
+  "0x080D8B91"
+ ]
 }

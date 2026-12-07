@@ -9,5 +9,5 @@
   "0xBF"
  ],
  "what": "ColdMan's sound 0xA3, its copy",
- "why": "His ice cube's break at his SP (its kinds' table's fourth sound, 0x080D89D6, read at 0x080D8B8A); BN6: its table's copy's byte 0x63, BN4's song 0xA3 copied into the pool's third slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+ "why": "His ice cube's break at his SP (its kinds' table's fourth sound, 0x080D89D6, the kind his IceCube's cubes take, read at 0x080D8B8A); BN6: its table's copy's byte 0x63, BN4's song 0xA3 copied into the pool's third slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
 }
