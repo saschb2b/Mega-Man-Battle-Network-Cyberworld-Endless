@@ -40,7 +40,8 @@ the seed, whether it happens again after CONTINUE.
 The row of AGENTS.md's table the change falls under, and what of it applies.
 ```
 
-The fields follow `.github/ISSUE_TEMPLATE/bug.yml` (version, system,
+The fields follow `.github/ISSUE_TEMPLATE/bug.yml` (which build, a release
+or the nightly; version, system,
 device, other ROMs, where, layer and area, what happened, in a battle,
 again after CONTINUE, the save, media): what the player gave goes in,
 what he did not goes under "Not in the report".
