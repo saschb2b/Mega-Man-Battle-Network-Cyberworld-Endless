@@ -1,6 +1,6 @@
 {
   "branch": "bn4-metalman",
-  "what": "BN4's MetalMan moved into BN6's engine (seat 8: Navi AI 56, ids 0x3A0-0x3A3), proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
+  "what": "BN4's MetalMan moved into BN6's engine (seat 8: Navi AI 56, ids 0x3A0-0x3A3), proved by xdiff, his Navi chips playing, a place in a run (issue #1057); his attack's name on BN4's banner (BN4's chip 380) a name alone at BN6's chip id 737",
   "takes": {
     "enemy_ids": [
       [
@@ -12,6 +12,12 @@
       [
         "56",
         "56"
+      ]
+    ],
+    "chip_ids": [
+      [
+        "737",
+        "737"
       ]
     ]
   },
