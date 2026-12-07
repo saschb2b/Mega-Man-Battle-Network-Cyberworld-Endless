@@ -1270,6 +1270,12 @@ def navi_opening_art(d, fa, fbt):
     now = (oa.o8(ANIM), oa.o8(0x11))
     if NAVI_ANIM_FIRST.setdefault(d.role, now) != now:
         return False
+    # (its renderer place and palette slot, ranks among the family's drawn objects (bn4_renderer), of an object held here
+    # by its kind: the others it is ranked with run by the battle's frames, it by the fight's, so no one frame holds the
+    # set its rank is counted in: Bass's companion against his blinking markers, which share its tiles in BN4 where they
+    # draw its frame (bass_v1 t51); its own animation, count, art and frame stay compared at the same fight frame)
+    if other and (d.off in (ANIM + RANK_PLACE, ANIM + RANK_PLACE + 1) or d.off == ANIM + RANK_PALETTE and (d.a ^ d.b) & 0xF == 0):
+        return True
     return same_frame(d, fa, fbt)
 
 
@@ -1289,6 +1295,7 @@ def companion_count(d, fa, fbt):
 # duration at +16, +18's 0x80 its last, as tools/xsoul.py anim_life reads them); the sprite update (BN4 0x0800285C, BN6
 # 0x080026C4) loads a frame's duration less 1 and counts it down, a frame each fight frame
 ANIM, ANIM_FLAGS, ANIM_FRAME, ANIM_LAST, ANIM_ART = 0x90, 0x92, 0xAC, 0x80, 0xA8
+RANK_PLACE, RANK_PALETTE = 0x08, 0x15   # (a sprite state's renderer place and its palette slot's nibble: bn4_renderer's ranks)
 FRAME_SIZE, FRAME_DURATION, FRAME_FLAGS, MEGAMAN = 20, 16, 18, ('T1', 0x1A0)
 
 
@@ -1365,6 +1372,32 @@ def interrupted_attack(d, fa, fb):
     oa = next((o for o in fa.fr['objs'] if o.role == d.role), None)
     ob = next((o for o in fb.fr['objs'] if o.role == d.role), None)
     return oa is not None and ob is not None and oa.o8(OBJ_ACTION) <= 6 and ob.o8(OBJ_ACTION) <= 8
+
+
+ANGER4, ANGER6 = 0x2E, 0x34   # (his anger's frames: bn4_battle.h BN4_AI_ANGER, bn6_forms.h BN6_AI_ANGER)
+
+
+def bn6_anger(d, fa, fb):
+    """legit.json's bn4 bn6_anger: MegaMan angered by BN6's rule alone, a hit of 300 or more (BN6 0x0801430E: its final
+    damage / 2 at least 150 sets his struck word's 0x200, then 0x08014362 600 frames of anger), where BN4's sets it by his
+    struck frames alone (0x0800C552): while BN6's anger counts and BN4's does not, its timer, his collision flags' bits
+    the rule names and his sprite state's byte it names; True where d is one"""
+    rule = bn4_rule('bn6_anger')
+    if not rule or not isinstance(d.role, tuple) or d.role[:2] != ('T1', MEGAMAN_ID):
+        return False
+    oa, ob = fa.by_role.get(d.role), fb.by_role.get(d.role)
+    if oa is None or ob is None or oa.ai is None or ob.ai is None or u16(oa.ai, ANGER4) or not u16(ob.ai, ANGER6):
+        return False
+    if d.part == 'ai':
+        return ANGER6 <= d.off < ANGER6 + 2
+    if d.part == 'obj':
+        return d.off in [int(x, 0) for x in rule['obj']]
+    if d.part == 'coll' and ob.coll is not None and oa.coll is not None:
+        k = int(rule['coll_flags'], 0)
+        bits = int(rule['bits'], 0)
+        va, vb = u32(oa.coll, k), u32(ob.coll, k)
+        return k <= d.off < k + 4 and (va ^ vb) & ~bits == 0
+    return False
 
 
 def own_animation(d, fa, fb):
@@ -2133,6 +2166,7 @@ def compare(spec, ta, tb, canon, show=6):
                       "the lock-out's glow, its gate a state's and its phase the timer's" if lockout_glow(d, fa, fb) else
                       "a buster shot's row of its kind, each game's table" if shot_row(d, fa, fb) else
                       "MegaMan's own art's animation" if own_animation(d, fa, fb) else
+                      "MegaMan's anger, BN6's rule alone" if bn6_anger(d, fa, fb) else
                       MEGAMAN_ANIMATION if megaman_animation(d, fa, fb) else
                       INTERRUPTED_ATTACK if interrupted_attack(d, fa, fb) else None)
             if d.mask:

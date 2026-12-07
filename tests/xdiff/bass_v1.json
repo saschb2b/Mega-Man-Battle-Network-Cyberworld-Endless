@@ -11,10 +11,5 @@
   "frames": 1200,
   "seed": "12345678:9ABCDEF0",
   "rng": "replay",
-  "lag": 1,
-  "verdict": {
-    "is": "FAIL",
-    "at": 51,
-    "why": "Alike through t50 (his companion's opening animation by the fight's frames, his pool sounds). At t51 his companion's renderer place (+0x98, its rank among the family's drawn objects, bn4_renderer) parts: 1 in BN4, 2 in BN6 at the same fight frame, 2 and 1 a frame before. The companion's animation runs by the fight's frames (navi_opening_art compares it at the same fight frame) while his markers, the fourth kind's 0x47 he spawns in a state and which blink a frame in three, run a frame behind with the battle (lag 1), so the drawn set its rank is counted among is not one frame's. With that byte set aside the family's own records are the same over all 1200 fight frames; the world parts from t240, the hit spark's place on MegaMan (the fourth kind's 0x04, +0x36 0xCB against 0xC2, +0x3E 6 against -7), his 0x72's region spawned with hit kind 0 (0x0A050001). Open: the rank of an object compared at the fight's frame against those at the battle's, and the spark's place by hit kind 0 in each engine"
-  }
+  "lag": 1
 }

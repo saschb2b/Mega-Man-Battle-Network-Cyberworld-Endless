@@ -272,16 +272,23 @@ static void replay(XdLog *log, XdEvent *e, uint32_t own) {
 	 * family's code led to: BN4's thunder ball, the third kind's 0x2A, is the Thunder chip's unit's moved code in
 	 * BN4's log and Billy's copy of BN6's own in BN6's, so its hit's spark's place is drawn in one game's family and not the
 	 * other's, bn4_soul_wood_guard) */
-	for (int i = lagged ? log->lag_cursor : log->cursor; i < ref->ndraws && ref->draws[i].t == at; ++i) {
-		const Draw *d = &ref->draws[i];
-		bool same = d->key == key || (!e->family && ref->game == 4 && d->site == key);
-		if (d->setup || !same || d->which != which || k-- > 0) continue;
-		hook_write32(log->g->rng[own], d->word);
-		e->b = d->word;
-		e->flags |= XD_REPLAYED;
-		e->ref = (uint32_t)i + 1;
-		++log->replayed;
-		return;
+	/* (the k-th of its key first; by its site only where the frame holds none of its key past those: Bass's copied leaf
+	 * 0x080CB0D0 and the engine's hit spark draw at the same site, 0x08014628, in BN4's frame, his by his family and the
+	 * spark's by its site, and the spark's is the one keyed as BN6's is, bass_v1 t240) */
+	int first = lagged ? log->lag_cursor : log->cursor;
+	for (int pass = 0; pass < 2; ++pass) {
+		int n = k;
+		for (int i = first; i < ref->ndraws && ref->draws[i].t == at; ++i) {
+			const Draw *d = &ref->draws[i];
+			bool same = pass ? !e->family && ref->game == 4 && d->site == key : d->key == key;
+			if (d->setup || !same || d->which != which || n-- > 0) continue;
+			hook_write32(log->g->rng[own], d->word);
+			e->b = d->word;
+			e->flags |= XD_REPLAYED;
+			e->ref = (uint32_t)i + 1;
+			++log->replayed;
+			return;
+		}
 	}
 	e->flags |= XD_UNMATCHED;
 	++log->unmatched;

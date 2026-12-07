@@ -1,0 +1,34 @@
+[
+ {
+  "name": "Bass's decision's CurAction off by one",
+  "spec": "bass_v1",
+  "poke": [
+   "080C4924:2008"
+  ],
+  "what": "his decision's CurAction 7 (BN4 0x080C4924: movs r0,#7, the recipe's 9: his own from 6 BN6's from 8) made 8: BN6 runs his own state 8 (BN4's 6) where BN4 runs 7"
+ },
+ {
+  "name": "Bass's decision's CurAction at BN4's number",
+  "spec": "bass_v1",
+  "poke": [
+   "080C4894:2008"
+  ],
+  "what": "his decision's CurAction 8 (BN4 0x080C4894: movs r0,#8, the recipe's 0xA) left at BN4's 8: BN6 runs his own state 8, BN4's 6, his decision again"
+ },
+ {
+  "name": "Bass's 0x72's sound 0xBB at the pool's first slot",
+  "spec": "bass_v1",
+  "poke": [
+   "080DB7A4:2032"
+  ],
+  "what": "his 0x72's sound 0xBB (BN4 0x080DB7A4: movs r0,#0xbb, the recipe's pool slot 0x33) made the pool's first slot, 0x32: his 0x91 where BN4 plays 0xBB (the family's sounds)"
+ },
+ {
+  "name": "Bass's afterimage drawn with BN4's number",
+  "spec": "bass_v1",
+  "poke": [
+   "080DBB9E:2119"
+  ],
+  "what": "his afterimage's sprite (BN4 0x080DBB9E: movs r1,#0x19, his battle sprite's list 2 number, the recipe's 0x4D: OWN_SPRITE_MOVS) left at BN4's 0x19: BN6's list 2 0x19 is another's sprite"
+ }
+]

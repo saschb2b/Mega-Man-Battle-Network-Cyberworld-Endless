@@ -1900,13 +1900,24 @@ the same word in both games that BN4's sprite cache's RAM range holds (his LZ77'
 number, not a pointer (`cells`, `RAM_CACHE`), his 0x72's +0x10 each slot's leftover, and his 0x74's row each caller's
 leftover r2 where both games' lie off the field (`off_field`), its r4 as ThunderMan's 0x70's.
 
-`bn4_bass_control` PASSes. **`bass_v1` FAILs at t51, recorded** (its spec's `verdict`), the port's open
-item: his companion's renderer place, its rank among the family's drawn objects, counted at the fight's frame
-where his blinking markers (the fourth kind's 0x47) run a frame behind with the battle. With that byte set aside
-the family's own records are the same over all 1200 fight frames, and the world parts from t240, the hit spark's
-place on MegaMan from his 0x72's region of hit kind 0. Not reached by `bass_v1`, a V1 with MegaMan idle: his XX's
-barrier, his SP's and XX's palettes, his deleted state's dropped flag. No mutation is run until the spec passes.
-His overworld sprite's views (`BN4_OW_VIEWS` given) are not yet looked at.
+`bn4_bass_control` PASSes. **`bass_v1` PASSes** over its 1200 fight frames: his decisions, his states and their
+objects, his companion, markers and afterimage, his sounds, and MegaMan's HP through Bass's hits. It asked three
+things of the differential beside the comparator's above:
+
+- **A renderer rank across two clocks** (legit.json's bn4 `navi_opening_art`): his companion runs his opening
+  animation by the fight's frames, his markers (the fourth kind's 0x47) blink by the battle's, a frame behind, and
+  share its tiles in BN4 where they draw its frame; its renderer place and palette slot, ranks among them, are not
+  compared, its own animation, count, art and frame are (t51).
+- **A draw replayed by its key first** (`src/dev/xdiff_events.c` `replay`): the engine's hit spark and his copied
+  leaf `0x080CB0D0` draw at the same site in BN4's frame, his within his family; BN6's spark's draw, outside any
+  family, took his by the site fallback. The k-th of a draw's own key is replayed first, the site only where the
+  frame holds none (t240).
+- **MegaMan's anger, BN6's alone** (legit.json's bn4 `bn6_anger`): BN6 angers him at a hit of 300 or more
+  (`0x0801430E`), BN4 by his struck frames alone (`0x0800C552`); Bass's 300 angers him in BN6 only: his anger's
+  timer, its two collision flags and his sprite's tint while BN6's counts and BN4's does not (t1149).
+
+MUTATIONS_LINE Not reached by `bass_v1`, a V1 with MegaMan idle: his XX's barrier, his SP's and XX's palettes,
+his deleted state's dropped flag. His overworld sprite's views are BN4_OW_VIEWS' (a capture of his arena).
 
 ## What tools/xnavirecipe.py needs for BN4
 
