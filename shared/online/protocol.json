@@ -1,5 +1,5 @@
 {
-  "version": 32,
+  "version": 33,
   "square_make": 3,
   "square_hash": 2878811771,
   "rom_code": "BR5E",
@@ -148,7 +148,7 @@
   "look": 54,
   "look_bytes": 7,
   "look_channels": 3,
-  "look_palettes": 12,
+  "look_palettes": 13,
   "look_colours": 16,
   "look_none": 255,
   "dive_enter": 1,

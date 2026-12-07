@@ -584,12 +584,12 @@ bool loot_layer_nets(int biome, int tiles) {
 
 Encounter loot_random_battle(int depth, int biome, int kind, uint32_t layer_seed, int index) {
 	Encounter e = make_encounter(depth, biome, kind);
-	if (loot_groups_always && kind == ENC_NORMAL && group_battle(depth, biome, layer_seed, index, loot_groups_always - 2, &e)) return e;
+	bool group = loot_groups_always && kind == ENC_NORMAL && group_battle(depth, biome, layer_seed, index, loot_groups_always - 2, &e);
 	/* (the act's arc: the layer's one group battle, its first, on the run's first layer its second, after the run's very first
 	 * battle: players fight 1.3 battles a layer, so a later one is seldom met; never the Gentle helper's) */
-	if (loot_arc && index == (depth == 1 ? 1 : 0) && (kind == ENC_NORMAL || kind == ENC_EASY) && !(run.helpers & HELP_GENTLE) &&
-		group_arc_battle(run.seed, depth, biome, false, &e))
-		return e;
+	if (!group && loot_arc && index == (depth == 1 ? 1 : 0) && (kind == ENC_NORMAL || kind == ENC_EASY) && !(run.helpers & HELP_GENTLE))
+		group_arc_battle(run.seed, depth, biome, false, &e);
+	group_snowed_in(&e, layer_seed, index);   /* (December's: docs/game/seasons/december.md) */
 	return e;
 }
 

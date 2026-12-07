@@ -147,6 +147,12 @@ trade's chip outside its pair's common ground (below). NOTICE 29 (`notice_team`,
 challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
 
+Protocol v33 (docs/game/seasons/december.md): **a thirteenth
+palette.** `look_palettes` grows from 12 to 13 for the Holiday colours,
+Dad's December gift, so a LOOK or a SNAPSHOT's peer may carry palette
+12. Nothing else changes on the wire. A v32 game is told ERROR 2 as any
+older version is, and a v32 server a v33 game's HELLO with ERROR 17.
+
 Protocol v32 (issue #180; docs/online/arena/keys-over-udp.md): **keys
 over UDP**. A server that takes them says UDP_OFFER (55) after each
 WELCOME: its datagram port and the session's 16-byte key. The game binds

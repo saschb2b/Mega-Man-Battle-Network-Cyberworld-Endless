@@ -57,6 +57,16 @@ static void statuses(FILE *f) {
 	fprintf(f, "%s\n", seen ? "" : " none");
 }
 
+/* The field's Ice panels (BN6_PANEL_ICE) on rows 1-3, columns 1-6:
+ * December's snowed-in fields (docs/game/seasons/december.md) */
+static void ice(FILE *f) {
+	int n = 0;
+	for (uint32_t row = 1; row <= 3; ++row)
+		for (uint32_t col = 1; col <= 6; ++col)
+			n += emu_read8(BN6_FIELD_PANELS + (row * BN6_FIELD_COLUMNS + col) * BN6_PANEL_SIZE + BN6_PANEL_TYPE) == BN6_PANEL_ICE;
+	fprintf(f, "icepanels %d\n", n);
+}
+
 /* The way MegaMan faces (BN6_T1_FLIP: turned round on a Surrounded
  * field's L or R) and the columns of the enemies in play that have lost
  * HP, left to right: where an attack struck (issue #838) */
@@ -101,6 +111,7 @@ void battle_state_describe(FILE *f) {
 	 * form's bonus) */
 	fprintf(f, "busterattack %d\n", emu_read8(BN6_BATTLE_NAVI + BN6_NS_ATTACK) + 1);
 	statuses(f);
+	ice(f);
 	aim(f);
 	SwapState sw = battle_swap_state();
 	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\n", sw.form + 1, sw.leftovers);

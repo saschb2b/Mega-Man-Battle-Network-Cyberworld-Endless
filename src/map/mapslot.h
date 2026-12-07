@@ -64,6 +64,12 @@ void mapslot_teleport(int entry, int group, int number, int x, int y, int facing
  * Academy's). */
 #define MAPSLOT_HOME_MAPS 8
 bool mapslot_music(int group, int number, int song);
+/* The weather of the real world's map at `group`/`number`, set after
+ * mapslot_install: in a December run Central Town's (0x01, 0x00) on-enter
+ * script arms BN6's own snow each time the map is entered
+ * (docs/game/seasons/december.md); elsewhere none, as install left it.
+ * False where the script could not be written. */
+bool mapslot_weather(int group, int number);
 bool mapslot_music_home(int k, int group, int number, int song);
 void mapslot_music_forget_town(void);
 

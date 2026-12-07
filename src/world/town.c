@@ -686,7 +686,7 @@ static int plan_once(uint32_t seed) {
 	int si = env_or("CYBERWORLD_TOWN_STYLE", HOME_STYLE);
 	if (si < 0 || si >= STYLES) si = 0;
 	T.style = &styles[si];
-	T.lines = &town_lines[si];
+	T.lines = town_lines_of(si);
 	if (!(T.book = townsrc_book(si, T.style->group, T.style->number, T.style->mat_of))) return -1;
 	townsrc_size(T.book, &T.stw, &T.sth);
 	T.nsrc_obj = townsrc_objects(T.book, T.src_obj, 32);
@@ -993,7 +993,7 @@ bool town_install(int to_group, int to_number, int x, int y) {
 		town_warps(g, n) &&
 		mapslot_checks(g, n, check_script, archive_bytes, archive_len) &&
 		mapslot_jack_in(g, n, to_group, to_number, x, y, 4) &&
-		mapslot_music(g, n, T.style->song);
+		mapslot_music(g, n, T.style->song) && mapslot_weather(g, n);
 	mapslot_town(false);
 	townsrc_installed();
 	return ok;

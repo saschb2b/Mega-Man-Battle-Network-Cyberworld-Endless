@@ -13,6 +13,7 @@
 #include "rivals.h"
 #include "run.h"
 #include "save.h"
+#include "town_lines.h"
 
 /* who has lines of their own: the Mr.Prog of sprite list 7, and people of
  * list 5 by their sprites */
@@ -52,6 +53,7 @@ static const char *news_words(char *w, size_t n, int navi, int biome) {
 	if (navi)
 		snprintf(w, n, "NET NEWS! NET NEWS!|%s'S COPY IS DELETED!|IN %s! WHAT A BATTLE!", loud(guardian(navi)->name),
 			loud(guardian_area_in_text(biome, LAYER_NORMAL)));
+	else if (run_season() == SEASON_DECEMBER) snprintf(w, n, "NET NEWS! NET NEWS!|ICE ON THE NET'S BATTLEFIELDS!|WATCH YOUR STEP! HAPPY HOLIDAYS!");
 	else if (!profile.runs) snprintf(w, n, "NET NEWS! NET NEWS!|A NEW NET OPENED UNDER TOWN!|THEY CALL IT THE ENDLESS NET!");
 	else if (profile.last_won) snprintf(w, n, "NET NEWS! NET NEWS!|LAN HIKARI BROUGHT DOWN THE NEST!|THE WHOLE TOWN'S TALKING!");
 	else if (profile.last_lost_to)
@@ -96,6 +98,7 @@ const char *town_folk_words(int cat, int sprite, const char *place_line) {
 	static char w[240];
 	int biome = 0, navi = last_guardian(&biome);
 	if (cat == 7 && sprite == NEWS_PROG) return news_words(w, sizeof w, navi, biome);
+	if (run_season() == SEASON_DECEMBER) place_line = town_december_folk(cat, sprite, place_line);
 	if (cat != 5) return place_line;
 	switch (sprite) {
 	case CLASSMATE: return classmate_words(w, sizeof w, navi, place_line);

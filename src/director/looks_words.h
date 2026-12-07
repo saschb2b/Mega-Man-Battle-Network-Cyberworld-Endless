@@ -12,5 +12,9 @@ const char *looks_got_words(unsigned palettes, unsigned found);
  * form feeds), the first time the profile has more than Classic. */
 const char *looks_mail_subject(void);
 const char *looks_mail_text(void);
+/* Dad's December mail (docs/game/seasons/december.md): his gift, the
+ * Holiday colors, its subject and its words */
+const char *looks_holiday_mail_subject(void);
+const char *looks_holiday_mail_text(void);
 
 #endif

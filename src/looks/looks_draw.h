@@ -5,7 +5,7 @@
  * look worn between Options' orange pointers and each channel with its
  * colour; the palette's window, its name between the Library's green page
  * arrows, its sixteen colours in a 4x4 grid, the plain cell under them and
- * a row of pips for the twelve palettes, EQUIP's orange corners on the
+ * a row of pips for the thirteen palettes, EQUIP's orange corners on the
  * grid's cursor; ChipFolder's SELECT pop-up for what can be done with a
  * look; KeyItem's INFORMATION box under them. And where each part a tap
  * takes lies. */

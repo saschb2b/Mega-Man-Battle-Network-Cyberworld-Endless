@@ -29,6 +29,12 @@ typedef struct {
 } TownLines;
 #define TOWN_LINES 4
 extern const TownLines town_lines[TOWN_LINES];
+/* Style `style`'s lines as the run has them: in a December run Central
+ * Town's checks in the snow (docs/game/seasons/december.md) */
+const TownLines *town_lines_of(int style);
+/* A townsperson's words in December: what someone of list `cat`,
+ * sprite `sprite` says where they stand in the snow, else `place_line` */
+const char *town_december_folk(int cat, int sprite, const char *place_line);
 
 /* What Lan and MegaMan say as a run begins, in Lan's room: on the first
  * dive ever, Dad's call about the Endless Net; after that, a word about

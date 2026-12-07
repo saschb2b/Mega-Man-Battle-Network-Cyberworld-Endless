@@ -5,6 +5,16 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **December comes to the run.** A run begun in December has snow
+  falling on Central Town, BN6's own from its fourth chapter. In the Net,
+  one battle in three stands on one of BN6's icy battlefields, and with
+  BN5 beside BN6 BlizzardMan is more often the dark layer's Darkloid. Dad
+  sends a holiday mail and a present for MegaMan, the **Holiday** colours.
+  The town's people, the Navis in the Net, Lan and MegaMan all get into
+  the holiday mood. It's the first of the seasonal events: a run keeps
+  the season it began in, and the setup's EXTRAS page has a **Seasonal**
+  switch to leave it out (on by default). The Net Square carries the new
+  colours, so players meet there on this version or later.
 - **A Switch that closes in the Net Square leaves its reason in
   `log.txt`.** The Switch could close while the Square reconnected,
   and its log said nothing of where. Now every try at the link writes

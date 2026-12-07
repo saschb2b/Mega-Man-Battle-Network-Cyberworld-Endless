@@ -658,7 +658,7 @@ void meta_run_quiet(void) {
 
 void meta_setup_describe(FILE *f, int net, int folder, int cross, int threat, int helpers, int extras_off) {
 	fprintf(f, "net %s\nstartfolder %s\nstartcross %s\nthreat %d\nhelpers %d\nextrasoff %d\n", net == RUN_SHORT ? "short" : "endless",
-		meta_folder(folder)->name, cross ? powers_cross_name(cross) : "none", threat, helpers, extras_off);
+		meta_folder(folder)->name, cross ? powers_cross_name(cross) : "none", threat, helpers, extras_off & ((1 << EXTRAS) - 1));
 	/* (the Crosses CROSSSELECT offers now, their flags on: the run's, brought or won) */
 	fprintf(f, "crossesheld");
 	int n = 0;

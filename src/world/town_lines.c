@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 
+#include "run.h"
 #include "save.h"
 #include "town.h"
 
@@ -156,6 +157,8 @@ const char *town_intro(const char *arrival) {
 	int k = 0;
 	#define ADD(...) (k += snprintf(buf + k, k < (int)sizeof buf ? sizeof buf - (size_t)k : 0, __VA_ARGS__))
 	if (arrival) ADD("%s", arrival);
+	/* (December's first look out of the window, docs/game/seasons/december.md) */
+	if (run_season() == SEASON_DECEMBER) ADD("@L Whoa! MegaMan,it's snowing!|@M Hehe. Let's dive before you catch a cold,Lan!|");
 	/* (the net's name is the Endless Net, but a short run goes to its Nest:
 	 * "The Endless Net again" read odd to a playtester who chose Short) */
 	const char *again = run.mode == RUN_SHORT ? "@L Down to the Nest again... I wonder what's new?"
@@ -223,6 +226,39 @@ const char *town_intro(const char *arrival) {
 	return buf;
 }
 
+/* December's (docs/game/seasons/december.md): Central Town's checks in the
+ * snow, where they change (NULL: as ever) */
+static const char *const central_december[16] = {
+	"@L Home sweet home! Mom's baking a cake tonight!|@M Yum! Let's be home in time,Lan!",
+	NULL, NULL, NULL,
+	"Snowflakes are settling on the flower bed.",
+	NULL, NULL, NULL, NULL,
+	"A statue of a blue bird.|Someone tied a little scarf on it!",
+	NULL, NULL,
+	"Holiday lights blink around the window.|The PETs inside are wrapped like presents!",
+};
+
+/* ... and its people's, by their sprites (list 5), where they say what is
+ * said where they stand (town_words.c's lines of the run come first) */
+static const struct { int sprite; const char *words; } folk_december[] = {
+	{ 0x2E, "Brrr! It's freezing out here!|I'll warm up in the Net. Hehe!" },
+	{ 0x2C, "AsterLand's all lit up for the holidays!|I want everything in the window..." },
+	{ 0x2B, "My dad's buying presents at AsterLand!|I hope he got me a GigaChip!" },
+	{ 0x2F, "The LevBus is late in all this snow...|The GigaChip kids are frozen solid!" },
+	{ 0x34, "Hey,Lan! Winter break at last!|You diving into the Endless Net too?" },
+	{ 0x38, "Heading out in the snow,Lan?|Wear something warm,OK?" },
+	{ 0x39, "My,my... Snow on the flowers.|They'll be back in the spring." },
+	{ 0x2D, "Phew! Even the lab's off for the holidays...|Well,except for your dad!" },
+	{ 0x31, "The NetBattle club's holiday party is today!|The winner gets the last slice of cake!" },
+};
+
+const char *town_december_folk(int cat, int sprite, const char *place_line) {
+	if (cat != 5) return place_line;
+	for (unsigned i = 0; i < sizeof folk_december / sizeof *folk_december; ++i)
+		if (folk_december[i].sprite == sprite) return folk_december[i].words;
+	return place_line;
+}
+
 #define FOLK(list) list, (int)(sizeof list / sizeof *list)
 
 const TownLines town_lines[TOWN_LINES] = {
@@ -231,6 +267,17 @@ const TownLines town_lines[TOWN_LINES] = {
 	{ FOLK(seaside_folk), seaside_checks, "@M Seaside Town,Lan! Smell that sea air!|" },
 	{ FOLK(green_folk), green_checks, "@M Green Town,Lan! Smell those flowers!|" },
 };
+
+const TownLines *town_lines_of(int style) {
+	static const char *checks[16];
+	static TownLines december;
+	const TownLines *t = &town_lines[style >= 0 && style < TOWN_LINES ? style : 0];
+	if (t != &town_lines[0] || run_season() != SEASON_DECEMBER) return t;
+	december = *t;
+	for (int n = 0; n < 16; ++n) checks[n] = central_december[n] ? central_december[n] : t->checks[n];
+	december.checks = checks;
+	return &december;
+}
 
 _Static_assert(sizeof central_folk / sizeof *central_folk <= MAX_FOLK && sizeof acdc_folk / sizeof *acdc_folk <= MAX_FOLK &&
 	sizeof seaside_folk / sizeof *seaside_folk <= MAX_FOLK && sizeof green_folk / sizeof *green_folk <= MAX_FOLK, "at most MAX_FOLK townsfolk");

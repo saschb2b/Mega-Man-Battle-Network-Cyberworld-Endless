@@ -154,6 +154,7 @@ void director_describe(FILE *f) {
 	director_crew_describe(f);   /* (a dive's pull-back and its crew's last battle: director_crew.h) */
 	/* (what the run began with, as the JACK-IN SETUP says its choice) */
 	meta_setup_describe(f, run.mode, run.folder, run.cross, run.threat, run.helpers, run.extras_off);
+	fprintf(f, "season %s\n", season_name(run_season()));   /* (docs/game/seasons/) */
 	if (D.town) return;
 	fprintf(f, "layer %d\narea %s\nscrtdata %d\n", run.depth, guardian_area_in_text(run.biome, run.side_kind), run.fragments);
 	layer_describe(f);

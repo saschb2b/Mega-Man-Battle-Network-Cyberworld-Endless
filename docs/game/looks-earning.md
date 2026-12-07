@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "MegaMan's palettes, earned"
-description: "How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time."
+description: "How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule, one as Dad's December gift; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time."
 tags: [game, meta, looks]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T16:47:40Z }
 sources:
@@ -110,6 +110,16 @@ same: no other Mystery Data's roll moves (`LAYER_MAKE` 177). Picked up,
 BN6's own "MegaMan got: ColrData" box, then MegaMan names the palette.
 The profile keeps the run that found it (`look_find_run`), so a
 checkpoint from before the find gives it again, never a second.
+
+## The gift: one
+
+**Holiday**, Dad's gift in December ([December](seasons/december.md)):
+in a run begun in December with the Seasonal extra on, at its first
+moment in the real world (`looks_due.c`'s `moments`, `D.town`), granted
+once a profile. MegaMan's word is "Lan,look! Dad sent me holiday
+colors!", and Dad's December mail, Holidays, says where to put them on.
+Like the rest it is never a key and never power, and the week's net,
+which takes no season, never gives it.
 
 ## The moment
 

@@ -12,6 +12,7 @@
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
+#include "run.h"
 
 #define ROM_BASE 0x08000000u
 #define RAM_BASE 0x02000000u
@@ -20,6 +21,7 @@
 #define PAST_END (ROM_BASE + 0x1200)    /* a group's maps after the table's end */
 #define ORIGINAL (ROM_BASE + 0x2000)    /* one green Mystery Data, BN6's own */
 
+Run run;   /* (the run mapslot_weather asks for its season: none here) */
 static uint8_t rom[EMU_ROM_SIZE], ram[0x40000];
 static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)

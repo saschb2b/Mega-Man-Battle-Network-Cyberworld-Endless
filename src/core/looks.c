@@ -1,4 +1,4 @@
-/* The looks' twelve palettes, sixteen colours each, ours (docs/game/looks.md,
+/* The looks' thirteen palettes, sixteen colours each, ours (docs/game/looks.md,
  * The palettes): authored as 24-bit RGB for reading and kept as the GBA's
  * BGR555. Each runs lights, mids, darks and an accent or two, so a channel
  * can be picked pale, deep or loud from any of them. */
@@ -45,6 +45,10 @@ static const uint16_t colours[LOOK_PALETTES][LOOK_COLOURS] = {
 	[LOOK_GLITCH] = {
 		RGB(0xF8F8F8), RGB(0xC8C8C8), RGB(0x888888), RGB(0x484848), RGB(0x101010), RGB(0xF800F8), RGB(0xA000A0), RGB(0x00F8F8),
 		RGB(0x00A0A8), RGB(0x00F800), RGB(0x00A000), RGB(0xF8F800), RGB(0xF80000), RGB(0x0000F8), RGB(0xF88800), RGB(0x8000F8) },
+	/* (snow and ice, holly's reds and greens, a candle's gold, a night sky) */
+	[LOOK_HOLIDAY] = {
+		RGB(0xF8F8F8), RGB(0xD8E8F0), RGB(0xA8C8E0), RGB(0x6890C0), RGB(0xF05050), RGB(0xC82030), RGB(0x801020), RGB(0x60C070),
+		RGB(0x289048), RGB(0x105828), RGB(0xF8E080), RGB(0xD8A830), RGB(0x986818), RGB(0x283868), RGB(0x101830), RGB(0xF0B8C0) },
 };
 
 uint16_t looks_colour(int p, int i) {

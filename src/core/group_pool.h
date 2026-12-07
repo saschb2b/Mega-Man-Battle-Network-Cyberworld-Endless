@@ -41,6 +41,13 @@ unsigned group_nets(void);
  * (the owner's call 2). `only` a template (groups.h's GROUP_*), or -1
  * any. False, `e` as it was, where the pool fills none. */
 bool group_battle(int depth, int biome, uint32_t layer_seed, int index, int only, Encounter *e);
+/* December's snowed-in fields (docs/game/seasons/december.md): in a
+ * December run, one random battle in three of plain viruses (no record of
+ * another game's, no objects, no other sides or place for MegaMan) on one
+ * of BN6's battlefields with Ice panels on both sides alike that its foes
+ * all stand plain on, by a draw of its own from the layer's seed and the
+ * battle's index; else its field as it was. */
+void group_snowed_in(Encounter *e, uint32_t layer_seed, int index);
 
 /* The arc of the act `depth` lies in, in area `biome`, of the run of seed
  * `run_seed` (group_arc.h): its signature, its beats, its challenge, by

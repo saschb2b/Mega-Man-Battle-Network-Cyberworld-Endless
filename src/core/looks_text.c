@@ -4,7 +4,7 @@
 
 static const char *const names[LOOK_PALETTES] = {
 	"Classic", "Undernet", "Gregar", "ProtoMan", "Nebula", "Tournament",
-	"Hazard", "Central Town", "Seaside", "Sky", "Mystery", "Glitch",
+	"Hazard", "Central Town", "Seaside", "Sky", "Mystery", "Glitch", "Holiday",
 };
 
 const char *looks_palette_name(int p) { return p >= 0 && p < LOOK_PALETTES ? names[p] : ""; }

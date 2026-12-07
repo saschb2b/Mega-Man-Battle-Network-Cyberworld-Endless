@@ -1094,9 +1094,12 @@ Tournament (a rare event on a layer: three Navis in a row for a champion's prize
 with BN4 Red Sun's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
-darkness) and, where another game's ROM is read, Older nets (its areas,
-Navis and viruses in BN6's net). A run keeps what it was started with,
-counts for everything, and its summary names what was off.
+darkness), where another game's ROM is read, Older nets (its areas,
+Navis and viruses in BN6's net), and Seasonal (the time of year: a run
+begun in December has snow falling on Central Town, frozen battlefields
+in the Net, Dad's holiday mail and gift, and the town's people in a
+holiday mood). A run keeps what it was started with, counts for
+everything, and its summary names what was off.
 
 Dad's lab keeps chips too. In Lan's HP its archive Mr.Prog takes a
 spare chip (a copy your folders don't hold) in a code the archive lacks,
@@ -1136,7 +1139,7 @@ plain body has three channels: **Armour** (his helmet, arms and legs),
 Each takes any of the sixteen colours of a palette you own, or PLAIN, the
 channel as BN6 draws it; his outline and his skin stay as they are. A on
 a channel opens the palette's grid, **L** and **R** turn through the
-twelve palettes, and MegaMan wears the colour under the cursor as it
+thirteen palettes, and MegaMan wears the colour under the cursor as it
 moves: A keeps it, B puts the old one back. A palette you don't own yet
 can be tried on him there, not kept, and the box says where it comes
 from. Three looks are kept, A to C: Left and Right on the Look row change
@@ -1148,7 +1151,7 @@ Custom screen. A Cross, a Soul and BeastOut keep their own colours, and
 the look is back with his plain body. It is a look and nothing else: no
 battle plays differently for it.
 
-Classic is yours from the start. The other eleven palettes are earned,
+Classic is yours from the start. The other twelve palettes are earned,
 each once for good:
 
 | Palette | How it is earned |
@@ -1162,6 +1165,7 @@ each once for good:
 | Central Town, Seaside, Sky | Sold at AsterLand's counter beside the Order Service, 6000 zenny each |
 | Mystery | A find: ColrData in one blue Mystery Data of a run, on layer 4, 6 or 7 |
 | Glitch | The same find on a Glitch layer, in the runs that have one |
+| Holiday | Dad's gift at home in a run begun in December (the Seasonal extra on) |
 
 A run hides one such find at most, never a palette you own, and a dive
 of the week's DeepNet earns no palette. MegaMan says where a new palette came from, the first
@@ -1940,7 +1944,7 @@ project page's:
 | When | What is sent |
 | --- | --- |
 | The game starts | the system (Linux, Windows, Steam Deck, Android, 3DS, Switch, PS Vita, PS5, the browser...), the version and the screen's size |
-| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off, whether its seed was typed), whether BN5 joins, and how many runs you finished before |
+| A run begins | its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off, its season, whether its seed was typed), whether BN5 joins, and how many runs you finished before |
 | A guardian's battle ends | the guardian, won, lost or left, the layer, net and threat, MegaMan's HP left in percent, the battle's seconds, and how many times you have met him |
 | A run ends | won or lost, the layer and area, who deleted MegaMan (a guardian, ProtoMan or viruses), the minutes played, its setup, and what it found: how many chips and how many of them good ones (3 stars or more, Mega or Giga), how many Mystery Data opened and how much zenny earned, in the whole run and in its first act; and of how many virus families your battle data is complete |
 | An act ends (its guardian falls, or the run ends in it) | the act and cycle, net and threat, whether its guardian fell, and of its random battles how many were fought, won and run from, the HP they cost in percent and the busting levels of those won: the area's own battles, and apart from them those built around the act's signature virus family, with that family's number and which of its battles were fought |

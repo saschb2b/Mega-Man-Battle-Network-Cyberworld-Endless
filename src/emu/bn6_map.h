@@ -68,6 +68,19 @@
 
 /* BN6's encounter roll (bn6f sub_80AA4C0, bn6.h's BN6_ENCOUNTER_*) checks once each 0x40 of BN6_STEPS_WALKED:
  * odds out of 32 from a row by that walk and a column by the map's class (src/director/battle_floor.c) */
+/* BN6's snow over Central Town (its chapter 4's weather, docs/rom/net-maps.md,
+ * The town's snow): a BG3 overlay run by the map's one effect slot
+ * (bn6f eStruct200a6a0, wiped at each map entry), armed by the on-enter map
+ * script's command 0x38 (ms_init_eStruct200a6a0: its frame routine, its end
+ * routine, a word) while event 0xA9B is set in BN6's own script */
+#define BN6_MS_INIT_EFFECT    0x38        /* map script: frame routine (u32), end routine (u32), word (u32) */
+#define BN6_SNOW_FRAME        0x0804D4C5u /* the snow's frame routine (Falzar sub_804C700, Thumb) */
+#define BN6_SNOW_END          0x0804D4E1u /* ... its end, BG3 off (Falzar sub_804C71C, Thumb) */
+#define BN6_SNOW_WORD         0x00000000u /* the word BN6's own re-entry passes: no fade, its gusts' sound (0x1D9) now and then */
+#define BN6_SNOW_FLAG         0x0A9B      /* the event BN6's Central Town snows under */
+#define BN6_EFFECT_SLOT       0x0200A6A0u /* the map's effect slot (bn6f eStruct200a6a0): +0 1 while armed, +4 its frame routine */
+#define BN6_EFFECT_ARMED      0x00
+#define BN6_EFFECT_FRAME      0x04
 #define BN6_ENCOUNTER_ODDS    0x08020C5Cu /* bn6f byte_8020C5C: 17 rows of 8, a row each 0x40 walked (the last from 0x400), a column a class */
 #define BN6_ENCOUNTER_CLASS   0x08020CE4u /* bn6f byte_8020CE4: each net map's class, at (MapGroup - 0x80) * 16 + MapNumber: 0 the most battles, 7 none */
 

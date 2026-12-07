@@ -5,6 +5,7 @@
 #include <stddef.h>
 
 #include "run.h"
+#include "season.h"
 
 const HelperInfo *extra_words(int e) {
 	/* (in EXTRA_*'s order; the third, a note dim under the line, none
@@ -16,6 +17,11 @@ const HelperInfo *extra_words(int e) {
 		{ "Virus Battler", "BN6's Virus Battler at a side path's end, in some acts", NULL },
 		{ "DarkChips", "A flame of darkness offers a DarkChip in each act", NULL },
 		{ "Older nets", "Other games' areas, Navis and viruses in BN6's net", NULL },
+		{ "Seasonal", "The time of year, in town and in the Net", NULL },
 	};
 	return &extras[e >= 0 && e < EXTRAS ? e : 0];
+}
+
+const char *extra_season_note(void) {
+	return season_today() == SEASON_DECEMBER ? "On now: December" : "Next: December";
 }
