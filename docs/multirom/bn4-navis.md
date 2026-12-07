@@ -1980,7 +1980,7 @@ things of the differential beside the comparator's above:
   (`0x0801430E`), BN4 by his struck frames alone (`0x0800C552`); Bass's 300 angers him in BN6 only: his anger's
   timer, its two collision flags and his sprite's tint while BN6's counts and BN4's does not (t1149).
 
-MUTATIONS_LINE Not reached by `bass_v1`, a V1 with MegaMan idle: his XX's barrier, his SP's and XX's palettes,
+Four mutations break his port and each is caught: his decision's CurAction off by one (0x080C4916), his decision's CurAction left at BN4's number (0x080C4894), his 0x72's sound 0xBB at the pool's first slot (0x080DB7A4) and his object 0x02's kinds drawn with BN4's sprite number (0x080CD59D, 0x080CD5C5).Not reached by `bass_v1`, a V1 with MegaMan idle: his XX's barrier, his SP's and XX's palettes,
 his deleted state's dropped flag. His overworld sprite's views are BN4_OW_VIEWS' (a capture of his arena).
 
 ## LaserMan built
