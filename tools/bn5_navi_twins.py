@@ -279,6 +279,11 @@ TWINS = (
 # Each DIFF pair's audit (verdict, why, conditions), as tools/bn5_twins.py's AUDITS; the record is docs/rom/navis.md's
 # (The Navis' engine twins)
 AUDITS = {
+    # (Nebula Grey's: his fire column's hits, issue #1057)
+    (0x080172DA, 0x0801A4DC): ('ok', "the objects its collision data's hit mask names (r5 the object, r0 a list, r1 its room): the "
+                                     "same loop on each engine's layout: the mask at the collision data's +0x74 in BN5, +0x7C in "
+                                     "BN6, over each game's collision regions (BN5 0x02038C90, 0xA0 apart; BN6 0x020384F0, 0xA8 "
+                                     "apart), each one's +0x38 (its object) listed, the count returned in r0", ()),
     # (ShadeMan's: the engine's routines his drain and his bats' end call)
     (0x0800C6D8, 0x0800E2D8): ('ok', "an object's HP lowered by r0 (+0x24, at 0 the least): BN5's also counts it, where the object's AI data's "
                                      "first byte is 2, into its side's record of its own battle engine (0x02036770 + 0x1E8 a side, +0x28 less "
