@@ -47,6 +47,12 @@
 #define BN6_STATE_SIDE1_LEFT  0x13        /* ... +0x13 side 1, */
 #define BN6_STATE_ENDING      0x0B        /* ... and +0x0B 0: only then is a Custom screen asked (0x0800A18E) */
 #define BN6_WIN_SONG          0x08008206u /* adds r0,r2,#0 in the win (0x080081A4): r2 its song (0x19 for the kinds 4, 5, 8 or the options' bit 2, else 0x1F), begun at the next bl */
+/* the battle's song begun by its loops' start (ldr r0,[r5,#0x3c]; ldrb r0,[r0,#2]; cmp r0,#0x63; beq; bl PlayMusic): each cmp, r0
+ * the BattleSettings' song byte (0x63 none), in the four loops' starts */
+#define BN6_START_SONG_0      0x08009232u
+#define BN6_START_SONG_1      0x0800969Au
+#define BN6_START_SONG_2      0x08009A22u
+#define BN6_START_SONG_3      0x08009D12u
 #define BN6_WIN_BANNER        0x0800822Cu /* adds r0,r6,#0 in the win (0x080081A4): r6 its banner (4, ENEMY DELETED!), shown at the next bl */
 #define BN6_DRAW_BANNER       0x080082F8u /* movs r0,#0x1c (DRAW!) in the draw's first step, */
 #define BN6_DRAW_BANNER_SHOW  0x080082FAu /* ... its bl to the banner */

@@ -32,5 +32,6 @@
 #define BN5_BATTLE_WIN_SONG   0x08007530u /* a battle's win (0x080074D2, BN6's 0x080081A4 its twin): the song in r2 begun by PlayMusic at the next bl, */
 #define BN5_SONG_VICTORY      0x19        /* ... this for the battle kinds 4 and 5 (0x0802B3E0; BN6's 4, 5 and 8) or where the options' bit 2 is set, */
 #define BN5_SONG_FANFARE      0x1F        /* ... else this: BN6's own numbers and pick, BN6's own songs there (the Jukebox's Victory and Fanfare) */
+#define BN5_SONG_FINAL_BATTLE 0x17        /* Final Battle: Nebula Grey's two story records' (0x4F, 0x68: BN5_STORY_BATTLES' byte 2), his battle's in a run */
 
 #endif

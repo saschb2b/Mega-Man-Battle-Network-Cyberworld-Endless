@@ -19,8 +19,8 @@
   "name": "LaserMan's strike spawned at his laser's number",
   "spec": "laserman_v1",
   "poke": [
-   "080D0A44:2006"
+   "080D0A44:2011"
   ],
-  "what": "his strike's spawn (BN4 0x080D0A44: movs r0,#0x1d, the recipe's dispatch number 0x3) made 0x6, his laser's (BN4's third kind 0x3F): another object where BN4's strike falls"
+  "what": "his strike's spawn (BN4 0x080D0A44: movs r0,#0x1d, the recipe's dispatch number 0xF) made 0x11, his laser's (BN4's third kind 0x3F): another object where BN4's strike falls"
  }
 ]

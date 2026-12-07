@@ -4171,8 +4171,6 @@ static const XcSong coldmanchip_songs[] = { { 0xA3, 0x312 }, { 0xAA, 0x310 }, { 
 /* its effect 0x13: BN6's 0xbd, moved (no effect of BN6's draws its sprite's bytes) */
 /* its sound 0xb0 (080CAC78): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
 /* its sound 0x103 (080CAD68): BN4's song copied into the grown song table's slot 0x318, on BN4's player 5 */
-/* its chip 272 (id 718) waits: its row is XREG_PENDING */
-/* its chip 273 (id 719) waits: its row is XREG_PENDING */
 /* its chip 274 is a dark chip of BN4's (row 720): a battle it is used in costs 20 max HP */
 /* its chip 274 (id 720) waits: its row is XREG_PENDING */
 

@@ -59,6 +59,7 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x0B, 'SparkMan', 192),
          (0x22, 'BurnerMan', 184),
          (0x4A, 'ColdMan', 188),
+         (0x3F, 'MetalMan', 160),
          (0x29, 'LaserMan', 208))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
@@ -570,6 +571,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     navi_art(b4, b6, f, alloc)
     I.companion_art(b4, f, alloc)
     C.list_tables(b4, f, alloc, f.table_kinds)
+    C.t3_list_tables(b4, f, alloc)
     sprite_tables(b4, f, alloc)
     C.t4_sprite_tables(b4, f, alloc)
     C.list5_sprites(b4, b6, f, alloc)
@@ -1051,7 +1053,7 @@ def main():
     b4, b6 = X4.find_roms()
     pairs = N.Pairs(b4, b6)
     alloc = families_alloc(b4, b6, pairs)
-    alloc.code, alloc.code_end, alloc.art, alloc.art_end, alloc.room = ROOM_CODE, C.BANNER_AT, ROOM_ART, SPRITE_ROOM, 'the proposed room'
+    alloc.code, alloc.code_end, alloc.art, alloc.art_end, alloc.room = ROOM_CODE, C.CODE_END, ROOM_ART, SPRITE_ROOM, 'the proposed room'
     alloc.battle_place = battle_sprite_place
     C.install(pairs)
     navis = [derive(b4, b6, pairs, ty, name, first, alloc) for ty, name, first in NAVIS]
