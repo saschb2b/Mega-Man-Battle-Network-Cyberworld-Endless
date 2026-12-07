@@ -1,0 +1,26 @@
+[
+ {
+  "name": "Duo's CurAction 6 at BN4's number",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0AD4:2006"
+  ],
+  "what": "his state's return to his decision (BN4 0x080C0AD4: movs r0,#6, the recipe's 8: his own from 6 BN6's from 8) left at BN4's 6: BN6's generic state 6, frozen, runs in its place"
+ },
+ {
+  "name": "Duo's hands at his SP's kind",
+  "spec": "duo_v1",
+  "poke": [
+   "080C04C2:2133"
+  ],
+  "what": "his hands' kind (BN4 0x080C04C2: movs r1,#0x29, his V1's; KINDS_BY_COMPARE) made his SP's 0x33: the third kind's 0x02 of another kind, its sprite's row and its +4 not BN4's"
+ },
+ {
+  "name": "Duo's sound 0xA0 at the pool's third slot",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0B40:2063"
+  ],
+  "what": "his own state's sound 0xA0 (BN4 0x080C0B40: movs r0,#0xa0, the recipe's pool slot 0x33) made the pool's third slot, 0x63: his 0xA2 where BN4 plays 0xA0"
+ }
+]

@@ -88,6 +88,15 @@ static bool bn4_shim(const XNavi *n, uint32_t to) {
 		 to == XN_BN4_OBSTACLE_RUN);
 }
 
+/* its pre-step (BN6's, or BN4's Duo's, a shim of the project's: xnavi_init.c, XN_BN4_PRESTEP_BOSS), hook A, companion and hide */
+static bool hooks_ok(const XNavi *n, char *why, size_t len) {
+	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
+	const bool duo = !n->prestep.own && n->prestep.addr == XN_BN4_PRESTEP_BOSS_ENTRY;
+	for (int i = duo ? 1 : 0; i < 5; ++i)
+		if (!ref_ok(&n->code, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
+	return true;
+}
+
 /* its actor's state table (XNavi.actor_states): XN_ACTOR_STATES at most, each its own code or BN6's */
 static bool actor_ok(const XNavi *n, char *why, size_t len) {
 	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
@@ -103,9 +112,7 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 		if (!ref_ok(f, f->states[i])) return no(why, len, "state %d (%08x)", i, (unsigned)f->states[i].addr);
 	for (int i = 0; i < XV_HOOKS; ++i)
 		if (!ref_ok(f, f->hooks[i])) return no(why, len, "hook %d (%08x)", i, (unsigned)f->hooks[i].addr);
-	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
-	for (int i = 0; i < 5; ++i)
-		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
+	if (!hooks_ok(n, why, len)) return false;
 	for (int i = 0; i < n->npre; ++i) {   /* (its hook A's shim's calls: its own code; a gate the dispatch's) */
 		const XvRef c = n->pre[i].call;
 		if (n->pre[i].r0 == XN_R0_GATE ? c.own || !xvirus_dispatch_is_gate(c.addr & ~1u) : !c.own || !ref_ok(f, c))
@@ -229,7 +236,7 @@ bool xnavi_recipe_ok(const XNavi *n, char *why, size_t len) {
 	const XVirusFamily *f = &n->code;
 	if (!f->name) return no(why, len, "no name");
 	if (!numbers_ok(n, why, len)) return false;
-	if (f->nstates < 8 || f->nstates > XV_STATES_MAX) return no(why, len, "%d states", f->nstates);
+	if (f->nstates < 8 || f->nstates > XN_STATES_MAX) return no(why, len, "%d states", f->nstates);
 	if (!f->struct1 || !f->struct2 || (f->held && (f->held < BUS || f->held >= BUS + ROM_SIZE)) || (f->held && f->held_chips))
 		return no(why, len, "its records");
 	if (f->ice < 0 || f->ice > XV_ICE_MAX) return no(why, len, "an ice block of size %d", f->ice);

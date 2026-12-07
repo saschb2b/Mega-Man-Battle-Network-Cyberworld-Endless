@@ -16,6 +16,7 @@
  * number in BN4's list 6 (his mugshot's the same in its list 8, BN4_OW_*: docs/rom/bn4.md, Sprite lists), the BN6 Navi whose
  * chip stands in for his own until his plays (his element's, else his kind's: docs/game/bosses/bn4-navis.md), the animations
  * his overworld sprite stands in facing each diagonal (BN4_OW_VIEWS*, read off his sprite) and his look on a card. A Navi joins with his line once his spec PASSes (docs/multirom/bn4-navis.md), every mutation of it caught. */
+#define BN4_PLATE_NONE 0xFF   /* (a Navi BN4's bracket draws no plate of: Duo) */
 static const struct {
 	uint8_t v1, plate, ow, kin, views[4];
 	Guardian look;
@@ -37,6 +38,9 @@ static const struct {
 	/* (LaserMan: no plate on BN4's bracket, no overworld sprite or mugshot in Red Sun's lists 6 and 8 (docs/rom/bn4.md, Sprite
 	 * lists): met in the deep alone, in a HeelNavi's body, as Nebula's two and Team ProtoMan's five; xguardian_bn4_deep) */
 	{ 0xD0, NO_PLATE, 0, 4, BN4_OW_VIEWS, { "LaserMan", "The Piercing Beam", GUARDIAN_NO_MUGSHOT, -1, 232, 72, 88 } },   /* tests/xdiff/laserman_v1.json */
+	/* (Duo: no plate of BN4's bracket, NO_PLATE; JudgeMan's chip his stand-in, BN4 having no Duo chip: no element, a judge
+	 * of mankind by his kind) */
+	{ 0xE0, NO_PLATE, BN4_OW_DUO, 15, BN4_OW_VIEWS_FOUR, { "Duo", "The Judging Comet", GUARDIAN_NO_MUGSHOT, -1, 168, 152, 224 } },   /* tests/xdiff/duo_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
 

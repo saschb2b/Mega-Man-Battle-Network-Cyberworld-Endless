@@ -4941,16 +4941,29 @@ static void test_free_space(void) {
 	CHECK(waits >= 1, "chips: a BN4 Navi chip's unit carries its object's waits (ColdMan's, %d)", waits);
 	/* (a unit whose spawner is handed r3, XChipUnit.r3: a Navi chip's alone, its home's wrapper's place its own, his side
 	 * RollAro's and 0 ColdMan's, his height) */
-	int r3s[3] = { 0 };
+	int r3s[4] = { 0 };
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
 		if (!u->r3) continue;
-		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && (u->r3 == XC4_R3_SIDE || u->r3 == XC4_R3_ZERO);
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in &&
+			(u->r3 == XC4_R3_SIDE || u->r3 == XC4_R3_ZERO || u->r3 == XC4_R3_SIDE_XY);
 		r3s[ok ? u->r3 : 0]++;
 		CHECK(ok, "chips: %s's r3 wrapper (%d) is a Navi chip's unit's, its place no other wrapper's", u->code.name, u->r3);
 	}
 	CHECK(r3s[XC4_R3_SIDE] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed its side (RollAro's, %d)", r3s[XC4_R3_SIDE]);
 	CHECK(r3s[XC4_R3_ZERO] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed r3 0, his height (ColdMan's, %d)", r3s[XC4_R3_ZERO]);
+	CHECK(r3s[XC4_R3_SIDE_XY] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed his panel joined and his side (MetalMan's, %d)",
+		r3s[XC4_R3_SIDE_XY]);
+	/* (a unit whose object steps MegaMan in at once, XChipUnit.in_now: a Navi chip's alone, no waits' stubs in its home's place) */
+	int in_now = 0;
+	for (int i = 0; i < xchips_bn4_count; ++i) {
+		const XChipUnit *u = &xchips_bn4[i];
+		if (!u->in_now) continue;
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->waits[0] && !u->code.nstates;
+		in_now += ok;
+		CHECK(ok, "chips: %s steps MegaMan in at once as a Navi chip's unit, its home's place its own", u->code.name);
+	}
+	CHECK(in_now >= 1, "chips: a BN4 Navi chip's unit steps MegaMan in at once (MetalMan's, %d)", in_now);
 	CHECK(FREE_BN4_NAVI_ART < FREE_BRACKET_FACES && FREE_BRACKET_FACES < FREE_BRACKET && FREE_BRACKET_END <= FREE_LIB_TEAM,
 	      "free space: the bracket's faces and room after BN4's Navis' art, before the teammates'");
 	CHECK(FREE_END == 0x08000000u + EMU_ROM_SIZE, "free space: its end %08x, not the copy's", (unsigned)FREE_END);
@@ -7560,13 +7573,13 @@ static void super_records(void) {
 		guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT && guardian_body(7, GUARDIAN_FACE_RIGHT).mirror &&
 		!guardian_body(7, GUARDIAN_FACE_LEFT).mirror, "super: facing across the screen");
 	/* (BN4's in the diagonal their sprites draw towards the camera, never
-	 * mirrored: the front views' 3 and 5, WindMan's four alone 1 and 2;
+	 * mirrored: the front views' 3 and 5, WindMan's and Duo's four 1 and 2;
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
 	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
 	 * docs/rom/bn4.md, Sprite lists) */
 	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
-		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
+		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN || xguardian_bn4_ow(navi) == BN4_OW_DUO;
 		if (!xguardian_bn4_ow(navi)) continue;   /* (one with no sprite of BN4's stands in a HeelNavi's body: below) */
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&

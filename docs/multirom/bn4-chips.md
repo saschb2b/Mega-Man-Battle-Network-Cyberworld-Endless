@@ -3,7 +3,7 @@ type: Design
 title: "BN4's chips in a run"
 description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the NetPass's full set (unit 8, protocol v17): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T22:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -1503,6 +1503,32 @@ V1, settled for all of them.
   GutsMan's routine, another power, his Navi at BN4's number). **Not
   reached:** a key held as the SP fires (no spec holds
   one), so the turned laser is not compared.
+- **MetalMan is the sixth** (7 December 2026: ids 700 and 701,
+  MetalMan and MetlMnSP, BN4's support 0x3C at BN6's grown Navi routine
+  0xBC, the units' sixth home; MetlMnDS, 702, waits for the DS's computed power). His Navi (the
+  first kind's 0x40, the moved MetalMan's sprite) appears and brings his
+  fist down where the player aims it, the panel under it smashed. His
+  object (the fourth kind's 0x42, six of BN4's Navis', his spawner its
+  table's by the chip's third parameter) is BN6's Navi object state for
+  state but that it steps MegaMan in as soon as the Navi is done, where
+  BN6's waits 0x1E first: the unit carries it (`XChipUnit.in_now`), BN6's
+  state 8 aimed at a stub of its home that goes on to state 0xC for this
+  unit alone. His spawner takes his panel as a halfword and his side in
+  r3: its entry is a wrapper that joins the one and loads the other
+  (`XC4_R3_SIDE_XY`). His init takes his side's AI data, whose keys aim
+  his fist, by BN4's own routine copied, its call paired with BN6's
+  `0x08010022` (a side's AI data by its player), its keys read at BN6's
+  +0x2A and +0x2C as LaserMan's are (BN4's +0x24 and +0x26); his fist's smash is
+  BN6's `0x0800CA8C`; flag 0x1187's test is the stub. His fist's sound is
+  BigHamr's copy of 0xA2 (slot 0x243). The comparator reads his object's
+  element as BN6's use hands it, with BN6's flag of a Break chip (0x10).
+  `bn4_chip_metalman` and `bn4_chip_metalman_sp` PASS; four mutations
+  caught (his fist's smash a row off, his panel not joined, his Navi's
+  dispatch number, a sound's slot). Not reached: what happens inside the
+  chip's time freeze, which the trace leaves out (MegaMan's step in at
+  once, his sprite, the shake and his landing's effect: four mutations of
+  them passed and were dropped), and his fist's damage, which lands
+  before him where nobody aims it.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support

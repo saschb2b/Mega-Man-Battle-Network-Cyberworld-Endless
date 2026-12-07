@@ -104,6 +104,16 @@ static bool deep_candidate(int navi, int act, int biome) {
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
 }
 
+#define LAST_ACT 5         /* (the run's last act, Duo's alone: docs/game/bosses/bn4-navis.md, Duo) */
+/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole, in one run of four by a coin
+ * of the seed: provisional, a rare sight until the strongest Navis' placement is decided together, docs/game/bosses/
+ * bn4-navis.md, Duo): cand's count with him */
+static int deep_duo(int act, int biome, int *cand, int n) {
+	uint32_t duo = (run.seed ^ 0x44554F31u) * 2654435761u;   /* "DUO1" */
+	if (act == LAST_ACT && (duo >> 24 & 3) == 0 && deep_candidate(GUARDIAN_BN4_DUO, act, biome)) cand[n++] = GUARDIAN_BN4_DUO;
+	return n;
+}
+
 /* (BN4's own of its deep group alone, met nowhere else, into cand from n on where BN4's area `x` dresses the act: LaserMan, no
  * plate on its bracket, no sprite on its net; docs/game/bosses/bn4-navis.md): the count after */
 static int deep_bn4_alone(const NetAreaDef *x, int act, int biome, int *cand, int n) {
@@ -143,7 +153,7 @@ static bool deep_grey(int act, int biome, const NetAreaDef *x) {
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
 	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST +
-	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1 + 1 + BASS_NEBULA];
+	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1 + 1 + 1 + BASS_NEBULA];   /* (Duo's one, Bass's places) */
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -167,6 +177,7 @@ static int deep_xguardian(int act, int biome) {
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
 	if (deep_grey(act, biome, x)) return GUARDIAN_NEBULA_GREY;
+	n5 = deep_duo(act, biome, cand, n5);
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);
