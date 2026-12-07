@@ -270,8 +270,13 @@ installer takes (`XChipUnit`, `src/emu/xchips_code.c`).
   instruction and its call) is the unit's `step_in`, its slot, which the
   installer plays from a stub in BN6's object's last state. A spawner
   that takes the Navi's side in r3 (`SHAPE_SIDE`: RollAro's, which BN4's
-  object hands it and BN6's does not) makes the unit's `side`: its entry
-  a wrapper that loads r3 from the user. An object that waits other
+  object hands it and BN6's does not) makes the unit's `r3`
+  `XC4_R3_SIDE`: its entry a wrapper that loads r3 from the user. A
+  spawner of GutsMan's or ColdMan's shape passes r3 untouched to BN4's
+  spawn, which makes it the Navi's height (+0x3C): where the object
+  hands it a 0 (ColdMan's `movs r3,#0`, read by `back_value` at the
+  call), the unit's `r3` is `XC4_R3_ZERO`, a wrapper that sets it, as
+  BN6's object hands its routine's address there instead. An object that waits other
   frames than BN6's (`WAITS`: ColdMan's 0x0A and 0x14, read by `timers`
   and held to them) makes the unit's `waits`: the installer aims BN6's
   object's states 0, 8 and 0xC at stubs in the unit's home that keep

@@ -4927,25 +4927,28 @@ static void test_free_space(void) {
 	}
 	CHECK(step_ins >= 1, "chips: a BN4 Navi chip's unit carries its object's step-in sound (GutPnch's, %d)", step_ins);
 	/* (a unit whose object waits BN4's frames, XChipUnit.waits: a Navi chip's alone, its stubs in its home's states' place, so
-	 * no wrapper, sound or actor's table of its own, and its waits past what BN6's counts take off them) */
+	 * no misc wrapper, sound or actor's table of its own, and its waits past what BN6's counts take off them) */
 	int waits = 0;
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
 		if (!u->waits[0] && !u->waits[1]) continue;
-		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->side && !u->code.nstates && u->waits[0] >= 2 && u->waits[1] >= 3;
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->code.nstates && u->waits[0] >= 2 && u->waits[1] >= 3;
 		waits += ok;
 		CHECK(ok, "chips: %s's waits are a Navi chip's unit's, its home's states' place its own", u->code.name);
 	}
 	CHECK(waits >= 1, "chips: a BN4 Navi chip's unit carries its object's waits (ColdMan's, %d)", waits);
-	/* (a unit whose spawner takes its side in r3, XChipUnit.side: a Navi chip's alone, its home's wrapper's place its own) */
-	int sides = 0;
+	/* (a unit whose spawner is handed r3, XChipUnit.r3: a Navi chip's alone, its home's wrapper's place its own, his side
+	 * RollAro's and 0 ColdMan's, his height) */
+	int r3s[3] = { 0 };
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
-		if (!u->side) continue;
-		sides += u->kind == XCHIP_NAVI && !u->wait && !u->step_in;
-		CHECK(u->kind == XCHIP_NAVI && !u->wait && !u->step_in, "chips: %s's side's wrapper is a Navi chip's unit's, its place no other wrapper's", u->code.name);
+		if (!u->r3) continue;
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && (u->r3 == XC4_R3_SIDE || u->r3 == XC4_R3_ZERO);
+		r3s[ok ? u->r3 : 0]++;
+		CHECK(ok, "chips: %s's r3 wrapper (%d) is a Navi chip's unit's, its place no other wrapper's", u->code.name, u->r3);
 	}
-	CHECK(sides >= 1, "chips: a BN4 Navi chip's unit's spawner is handed its side (RollAro's, %d)", sides);
+	CHECK(r3s[XC4_R3_SIDE] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed its side (RollAro's, %d)", r3s[XC4_R3_SIDE]);
+	CHECK(r3s[XC4_R3_ZERO] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed r3 0, his height (ColdMan's, %d)", r3s[XC4_R3_ZERO]);
 	CHECK(FREE_BN4_NAVI_ART < FREE_BRACKET_FACES && FREE_BRACKET_FACES < FREE_BRACKET && FREE_BRACKET_END <= FREE_LIB_TEAM,
 	      "free space: the bracket's faces and room after BN4's Navis' art, before the teammates'");
 	CHECK(FREE_END == 0x08000000u + EMU_ROM_SIZE, "free space: its end %08x, not the copy's", (unsigned)FREE_END);

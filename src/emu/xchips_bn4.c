@@ -4021,6 +4021,7 @@ static const XcSong rollsoul_songs[] = { { 0x132, 0x208 } };
 /* its object, the fourth kind's 0x7b (080EAA88-080EAB58), not moved: BN6's Navi object in its place */
 /* its object waits ('0xa', '0x14') frames, BN6's Navi object ('0x1e', '0x1e', '0x1e'): the unit's waits (ColdMan's object steps MegaMan out and counts 0x0A down in the same frame (0x080EAADC-0x080EAAF2), calls the Navi's spawner on the frame its count goes under 0 (the eleventh), counts 0x14 down only while his word is 0 (0x080EAB16-0x080EAB22) and steps MegaMan in and ends on the frame that count goes under 0: no wait after the step in. BN6's object waits 0x1E out of its own state, calls the routine a frame after, waits 0x1E in a state of its own after the word and 0x1E more after its step in) */
 /* his spawner (080CC2C0) sets a word at BN6's object's +0x18 (SHAPE_WORD): the waits' stubs know the unit by +0x3C */
+/* its object hands his spawner (080CC2C0) r3 0, his height (+0x3C) as BN4's spawn sets it, which BN6's Navi object hands its routine's address: the unit's entry a wrapper that sets it (R3_ZERO) */
 /* the chip's Navi, the first kind's 0x56 (080CC04C-080CC3D8), which his spawner (080CC2C0) spawns: moved */
 /* his battle sprite 2:0xe (080CC09E): coldman's, list 2's 0x4f (seat 15) */
 /* its sprite 4:0x2 (080E1428): BN6's 4:0x91, copied */
@@ -4191,7 +4192,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_NAVI, 0x36, 0xB6, 0x080C85C3, XC4_HOMES + 0x7800, GUTPNCH_CODE, gutpnch_songs, (int)(sizeof gutpnch_songs / sizeof *gutpnch_songs), 2, 0, 0x00, 0x1E2 },
 	{ XCHIP_SUPPORT, 0x2A, 0xAA, 0x080E825F, XC4_HOMES + 0x7C00, BUGCURSE_CODE, bugcurse_songs, (int)(sizeof bugcurse_songs / sizeof *bugcurse_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x27, 0xFB, 0x080ECEAF, XC4_HOMES + 0x8000, AIRHOC_CODE, airhoc_songs, (int)(sizeof airhoc_songs / sizeof *airhoc_songs), 0, 0 },
-	{ XCHIP_NAVI, 0x35, 0xB5, 0x080C83D5, XC4_HOMES + 0x8400, ROLLARO_CODE, rollaro_songs, (int)(sizeof rollaro_songs / sizeof *rollaro_songs), 1, 0, 0x00, 0x0, 1 },
+	{ XCHIP_NAVI, 0x35, 0xB5, 0x080C83D5, XC4_HOMES + 0x8400, ROLLARO_CODE, rollaro_songs, (int)(sizeof rollaro_songs / sizeof *rollaro_songs), 1, 0, 0x00, 0x0, XC4_R3_SIDE },
 	{ XCHIP_SUPPORT, 0x10, 0x90, 0x080E4C17, XC4_HOMES + 0x8800, BIGHAMR_CODE, bighamr_songs, (int)(sizeof bighamr_songs / sizeof *bighamr_songs), 0, 0 },
 	{ XCHIP_HELPER, 0x00, 0x00, 0x0801949F, XC4_HOMES + 0x8C00, NAVIPOWERS_CODE, NULL, 0, 0, 0 },
 	{ XCHIP_ATTACK, 0x10, 0xD9, 0x080EBDC1, XC4_HOMES + 0x9000, GUTSRAPID_CODE, gutsrapid_songs, (int)(sizeof gutsrapid_songs / sizeof *gutsrapid_songs), 0, 0 },
@@ -4202,7 +4203,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_ATTACK, 0x28, 0xDE, 0x080ECF45, XC4_HOMES + 0xA400, WOODSOUL_CODE, woodsoul_songs, (int)(sizeof woodsoul_songs / sizeof *woodsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x25, 0xDF, 0x080ECCF3, XC4_HOMES + 0xA800, PROTSOUL_CODE, protsoul_songs, (int)(sizeof protsoul_songs / sizeof *protsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x1B, 0xE0, 0x080EC575, XC4_HOMES + 0xAC00, ROLLSOUL_CODE, rollsoul_songs, (int)(sizeof rollsoul_songs / sizeof *rollsoul_songs), 0, 0 },
-	{ XCHIP_NAVI, 0x49, 0xC9, 0x080CC2C1, XC4_HOMES + 0xB000, COLDMANCHIP_CODE, coldmanchip_songs, (int)(sizeof coldmanchip_songs / sizeof *coldmanchip_songs), 16, 0, 0x00, 0x0, 0, { 0x0A, 0x14 } },
+	{ XCHIP_NAVI, 0x49, 0xC9, 0x080CC2C1, XC4_HOMES + 0xB000, COLDMANCHIP_CODE, coldmanchip_songs, (int)(sizeof coldmanchip_songs / sizeof *coldmanchip_songs), 16, 0, 0x00, 0x0, XC4_R3_ZERO, { 0x0A, 0x14 } },
 };
 const int xchips_bn4_count = (int)(sizeof xchips_bn4 / sizeof *xchips_bn4);
 

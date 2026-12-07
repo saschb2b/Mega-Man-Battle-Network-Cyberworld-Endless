@@ -1434,7 +1434,7 @@ V1, settled for all of them.
   her side in r3, which BN4's object hands it and BN6's Navi object does
   not (its r3 is the routine's own address), so the unit's entry is a
   wrapper in its home that loads it from the user BN6 hands in r5
-  (`XChipUnit.side`). `bn4_chip_rollaro1` to `3` pass over 300 frames (a
+  (`XChipUnit.r3`, `XC4_R3_SIDE`). `bn4_chip_rollaro1` to `3` pass over 300 frames (a
   140 HP Mettaur left 90, 70 and 50), five mutations caught. Not
   reached: the arrow's kind and height, which only show inside the time
   freeze (two mutations of them passed and were replaced).
@@ -1458,7 +1458,15 @@ V1, settled for all of them.
   sets the Navi's word with a `str`, a u32 over BN6's byte that clears
   the subfamily at +0x19, so the stubs know the unit by its copy at
   +0x3C, and so does the fill of the chips' rooms (`xnavi_bn4_chip.c`,
-  which found him by +0x19 and drew his shadow alone). Two calls had no twin: his sprite unpacked (BN4 unpacks a
+  which found him by +0x19). His object hands the spawner r3 0
+  (`0x080EAB02`), which BN4's spawn (`0x08003210`) stores at the Navi's
+  +0x3C, his height; BN6's object hands its routine's address there, and
+  with it ColdMan stood off the top of the screen, his shadow alone on his
+  panel (GutsMan's Navi sets his height himself, `0x080B99FC`). The unit's
+  entry is the wrapper RollAro's is, setting r3 to 0
+  (`XChipUnit.r3`, `XC4_R3_ZERO`); his frames then match BN4's,
+  the cube's white and green forming frames among them, which are BN4's
+  own. Two calls had no twin: his sprite unpacked (BN4 unpacks a
   Navi's LZ77 sprite into a cache; BN6 draws the seat the engine fills,
   a stub) and the obstacle kicked (`BN6_OBSTACLE_KICKED`, the same
   routine with BN6's bits, 0x1000 and 0x2000 where BN4 has 0x2000 and

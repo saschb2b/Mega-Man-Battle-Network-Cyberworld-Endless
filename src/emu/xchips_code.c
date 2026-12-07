@@ -192,21 +192,23 @@ static void step_in_stage(const XChipUnit *u) {
 	xv_word(BN6_CHIP_NAVI_IN_REF, emu_read32(BN6_CHIP_NAVI_IN_REF), at | 1u);
 }
 
-/* A BN4 Navi chip's unit whose Navi's spawner takes his side in r3 (XChipUnit.side: RollAro's, BN4 0x080C83D4, which
- * BN4's object of the chip hands it and BN6's Navi object does not, its r3 the routine's own address): a wrapper in the
- * unit's home (XC4_HOME_WAIT) that loads it from the user BN6's object hands in r5 and goes on to `routine`, the wrapper's
- * address the entry:
- *   00 ldrb r3,[r5,#0x16]  02 push {r0}  04 ldr r0,=routine  06 mov r12,r0  08 pop {r0}  0A bx r12  0C the word */
-static uint32_t side_stage(const XChipUnit *u, uint32_t routine) {
+/* A BN4 Navi chip's unit whose Navi's spawner is handed r3 by BN4's object of the chip (XChipUnit.r3), which BN6's Navi object
+ * does not (its r3 the routine's own address, 0x080E2BCE): RollAro's side (BN4 0x080E9048 ldrb r3,[r5,#0x16]), which his
+ * spawner stores, and ColdMan's 0 (0x080EAB02 movs r3,#0), which BN4's spawn makes his height (+0x3C: the routine's address
+ * there lifts him off the screen, his shadow left on his panel). A wrapper in the unit's home (XC4_HOME_R3) sets it, his side
+ * from the user BN6's object hands in r5, and goes on to `routine`, the wrapper's address the entry:
+ *   00 ldrb r3,[r5,#0x16] or movs r3,#0  02 push {r0}  04 ldr r0,=routine  06 mov r12,r0  08 pop {r0}  0A bx r12  0C the word */
+static uint32_t r3_stage(const XChipUnit *u, uint32_t routine) {
 	static const uint16_t thumb[6] = { 0x7DAB, 0xB401, 0x4801, 0x4684, 0xBC01, 0x4760 };
-	uint32_t at = u->home + XC4_HOME_WAIT;
-	if (u->kind != XCHIP_NAVI || u->wait || u->step_in || XC4_HOME_VENEERS + xvirus_shims_room(&u->code) > XC4_HOME_WAIT) {
-		xv_fail("its side's wrapper: no Navi chip's unit, its home's place taken, or its shims reach it");
+	uint32_t at = u->home + XC4_HOME_R3;
+	if (u->kind != XCHIP_NAVI || u->wait || u->step_in || (u->r3 != XC4_R3_SIDE && u->r3 != XC4_R3_ZERO) ||
+	    XC4_HOME_VENEERS + xvirus_shims_room(&u->code) > XC4_HOME_R3) {
+		xv_fail("its r3's wrapper (%d): no Navi chip's unit, its home's place taken, or its shims reach it", u->r3);
 		return 0;
 	}
-	uint8_t *p = xv_put(at, XC4_WAIT_SIZE, true);
+	uint8_t *p = xv_put(at, 0x10u, true);
 	if (!p) return 0;
-	for (int i = 0; i < 6; ++i) put16(p + 2 * i, thumb[i]);
+	for (int i = 0; i < 6; ++i) put16(p + 2 * i, i == 0 && u->r3 == XC4_R3_ZERO ? 0x2300u : thumb[i]);
 	put32(p + 0x0C, routine | 1u);
 	return at | 1u;
 }
@@ -235,9 +237,9 @@ static void waits_stage(const XChipUnit *u) {
 	static const uint32_t refs[3] = { BN6_CHIP_NAVI_OUT_REF, BN6_CHIP_NAVI_AFTER_REF, BN6_CHIP_NAVI_IN_REF };
 	static const uint32_t states[3] = { BN6_CHIP_NAVI_OUT, BN6_CHIP_NAVI_AFTER, BN6_CHIP_NAVI_IN };
 	static const uint8_t at_stub[3] = { 0x00, 0x06, 0x26 };
-	_Static_assert(XC4_HOME_STATES + XC4_WAITS_SIZE <= XC4_HOME_SIZE, "the waits' stubs' room");
+	_Static_assert(XC4_HOME_STATES + XC4_WAITS_SIZE <= XC4_HOME_R3, "the waits' stubs' room, before the r3 wrapper's");
 	uint32_t at = u->home + XC4_HOME_STATES, before[3];
-	bool bad = u->kind != XCHIP_NAVI || u->wait || u->step_in || u->side || u->code.nstates || u->waits[0] < 2 || u->waits[1] < 3 ||
+	bool bad = u->kind != XCHIP_NAVI || u->wait || u->step_in || u->code.nstates || u->waits[0] < 2 || u->waits[1] < 3 ||
 		XC4_HOME_VENEERS + xvirus_shims_room(&u->code) > XC4_HOME_STATES;
 	for (int k = 0; k < 3; ++k) {
 		before[k] = xv_read32(refs[k]);
@@ -286,8 +288,8 @@ static void entry_stage(const XChipUnit *u, const XVirusFamily *code, bool fresh
 	}
 	/* (a unit BN4's misc run waits for: its wrapper the entry) */
 	if (u->wait && !(to = wait_stage(u, code, to))) return;
-	/* (a Navi chip's unit whose spawner takes its side in r3: its wrapper the entry) */
-	if (u->side && !(to = side_stage(u, to))) return;
+	/* (a Navi chip's unit whose spawner is handed r3, its side or 0: its wrapper the entry) */
+	if (u->r3 && !(to = r3_stage(u, to))) return;
 	/* (a Navi chip's unit whose object sounds as it steps MegaMan in: BN6's object's last state through its stub) */
 	if (u->step_in) step_in_stage(u);
 	/* (a Navi chip's unit whose object waits BN4's frames: BN6's object's states 0, 8 and 0xC through its stubs) */

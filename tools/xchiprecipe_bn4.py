@@ -1975,11 +1975,12 @@ def c_unit(f):
     step_in = SOUND_SLOTS.get(getattr(f, 'step_in', 0), 0)
     if getattr(f, 'step_in', 0) and not step_in:
         sys.exit(f'xchiprecipe_bn4: {f.name}\'s step-in sound {f.step_in:#x} has no slot (SOUND_SLOTS)')
-    side = getattr(f, 'side', False)   # (a Navi chip's spawner that takes its side in r3: XChipUnit.side, its entry a wrapper)
+    # (a Navi chip's spawner handed r3 by a wrapper, its side or 0: XChipUnit.r3, tools/xchiprecipe_bn4_navi.py R3_SIDE, R3_ZERO)
+    side = {0: '', NV.R3_SIDE: 'XC4_R3_SIDE', NV.R3_ZERO: 'XC4_R3_ZERO'}[getattr(f, 'r3', 0)]
     waits = getattr(f, 'waits', ())    # (a Navi chip's object of other waits than BN6's: XChipUnit.waits, tools/xchiprecipe_bn4_navi.py WAITS)
     rows = [f'\t{{ {KIND_C[f.kind]}, 0x{f.sub:02X}, 0x{f.number:02X}, 0x{f.entry | 1:08X}, {place(f.home, X4C_HOMES, "XC4_HOMES")}, '
             f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side or waits else '') +
-            (f', 0x{step_in:X}' if step_in or side or waits else '') + (f', {int(side)}' if side or waits else '') +
+            (f', 0x{step_in:X}' if step_in or side or waits else '') + (f', {side or 0}' if side or waits else '') +
             (' , {{ {} }}'.replace(' ,', ',').format(', '.join(f'0x{w:02X}' for w in waits)) if waits else '') + ' },']
     # (its other subfamilies: their routines in its block, each a row that shares its code, a home of its own unused)
     for k, x in enumerate(f.subs[1:], 1):

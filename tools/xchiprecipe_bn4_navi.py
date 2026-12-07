@@ -42,10 +42,17 @@ SHAPE_XY = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb',
 # ... and RollAro's (0x080C83D4): no element and no parent, its panel twice, and its side from r3 (strb r3,[r0,#0x16]), which
 # BN4's object hands it (ldrb r3,[r5,#0x16] before the call, 0x080E9048) and BN6's object does not: its r3 is the routine's
 # own address (0x080E2BCE). The unit's entry is then a wrapper of the installer's that loads r3 from the user BN6 hands in
-# r5 (XChipUnit.side: src/emu/xchips_code.c side_stage)
+# r5 (XChipUnit.r3 XC4_R3_SIDE: src/emu/xchips_code.c r3_stage)
 SHAPE_SIDE = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb', 'strb', 'strb', 'strb', 'str', 'str',
               'movs', 'strb', 'pop')
 SIDE_STORE = 'strb r3, [r0, #0x16]'
+# ... and where the spawner is GutsMan's shape or ColdMan's (SHAPE_XY, SHAPE_WORD), r3 goes through it untouched to BN4's spawn
+# (0x080032B8, its 0x08003210: r1, r2, r3 and r4 the Navi's +0x34, +0x38, +0x3C and +4), so r3 is the Navi's height (+0x3C, z):
+# where BN4's object hands r3 a 0 (ColdMan's movs r3,#0 at 0x080EAB02) and BN6's object its routine's own address, the Navi
+# stands that high above his panel, off the screen with his shadow left on it. The unit's entry is then a wrapper that sets
+# r3 to 0 (XChipUnit.r3 XC4_R3_ZERO). GutsMan's object hands r3 nothing (0x080E3290-0x080E32A8) and his Navi sets his +0x3C
+# himself (0x080B99FC): no wrapper
+R3_SIDE, R3_ZERO = 1, 2
 # ... and ColdMan's (0x080CC2C0): GutsMan's but that it keeps no parent, keeps the word's address at the Navi's +0x4C and sets
 # the word with a str, a word where BN6's object has a byte (BN6_CHIP_NAVI_BUSY, +0x18): the Navi's set and clear
 # (0x080CC2E0, 0x080CC088) write BN6's object's +0x19-+0x1B too, its subfamily (BN6_CHIP_NAVI_SUB) 0 after them. BN6's object
@@ -228,8 +235,8 @@ def begin(b4, b6, f, ty4):
         f.decide('object', f'its object waits {tuple(hex(x) for x in t4)} frames, BN6\'s Navi object {tuple(hex(x) for x in TIMERS6)}')
     sw = T.walk(b4, spawner)
     forms = tuple(sw.insns[a].form for a in sorted(sw.insns))
-    f.side = forms == SHAPE_SIDE and SIDE_STORE in [sw.insns[a].text for a in sw.insns]
-    if f.side:
+    f.r3 = R3_SIDE if forms == SHAPE_SIDE and SIDE_STORE in [sw.insns[a].text for a in sw.insns] else 0
+    if f.r3:
         f.notes.append(f'his spawner ({spawner:08X}) takes his side in r3, which BN6\'s Navi object does not hand: the unit\'s entry a wrapper that loads it')
     elif forms == SHAPE_WORD and all(x in [sw.insns[a].text for a in sw.insns] for x in WORD_STORES):
         if not f.waits:
@@ -238,6 +245,12 @@ def begin(b4, b6, f, ty4):
             f.notes.append(f'his spawner ({spawner:08X}) sets a word at BN6\'s object\'s +0x18 (SHAPE_WORD): the waits\' stubs know the unit by +0x3C')
     elif forms != SHAPE_XY:
         f.decide('entry', f'his spawner ({spawner:08X}) is not the shape BN6\'s Navi object calls (GutsMan\'s, 0x080B9B1C): a shim to write')
+    if forms in (SHAPE_XY, SHAPE_WORD):
+        handed = {T.back_value(w, a, 3)[0] for w in walks.values() for a, t in w.bls.items() if t == spawner}
+        if handed == {0}:
+            f.r3 = R3_ZERO
+            f.notes.append(f'its object hands his spawner ({spawner:08X}) r3 0, his height (+0x3C) as BN4\'s spawn sets it, which '
+                           f'BN6\'s Navi object hands its routine\'s address: the unit\'s entry a wrapper that sets it (R3_ZERO)')
     ty1, lo1, hi1 = hit
     f.entry, f.ty, f.lo, f.hi = spawner, ty1, lo1, hi1
     f.regions, f.roots = [(lo1, hi1, ('1', ty1))], [spawner, lo1]
