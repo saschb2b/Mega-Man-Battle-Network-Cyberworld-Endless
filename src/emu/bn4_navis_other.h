@@ -1,6 +1,7 @@
-/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan and LaserMan (docs/rom/bn4.md, ColdMan derived,
- * LaserMan derived; docs/multirom/bn4-navis.md), apart from bn4_navis.h, which includes it: the attack-name banner they share
- * (BN4_CHIP_BANNER*), ColdMan's ice cube, LaserMan's calls before his pre-step and his Holes. */
+/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan, LaserMan and VideoMan (docs/rom/bn4.md, ColdMan
+ * derived, LaserMan derived, VideoMan derived; docs/multirom/bn4-navis.md), apart from bn4_navis.h, which includes it: the
+ * attack-name banner they share (BN4_CHIP_BANNER*), ColdMan's ice cube, LaserMan's calls before his pre-step and his Holes,
+ * VideoMan's calls after his present and his attacks' names. */
 #ifndef CW_BN4_NAVIS_OTHER_H
 #define CW_BN4_NAVIS_OTHER_H
 
@@ -44,5 +45,27 @@
                                              * r1 its row, r0 0 none */
 #define BN4_CHIP_DARKLASE     0x170       /* DarkLase, an entry of BN4's chip names past its chips (368): LaserMan's attack's name (his
                                            * fourth-kind 0x1A's banner, 0x080E3D16) */
+
+/* VideoMan, the sixteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, VideoMan built): two calls after his present,
+ * his attacks FastFwd and Rewind named on BN4's chip-name banner */
+#define BN4_VIDEOMAN      0x080C2A9Cu /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_VIDEOMAN]): jump table 0x080C2AB4 (init 0x080C2AC0,
+                                       * update 0x080C2B34, dying BN4_NAVI_DYING) */
+#define BN4_VIDEOMAN_STATES 0x080C2B54u /* his state table: BN4's generic Navi 0-2, his own 3 ending in BN4's, 4-5 BN4's, his own 6-12 */
+#define BN4_VIDEOMAN_POST 0x080C2D88u /* his update's call after his present: his two recorders' counters (+0x68, +0x6C) run down, a
+                                       * recorder (the third kind 0x5B, by 0x080C2DDC) set out at 0; held while time is stopped */
+#define BN4_VIDEOMAN_REWIND 0x080C2DF4u /* ... the next: while Rewind holds (+0x64), 1 HP back (0x0800ABBA, BN6's twin 0x0800E2EC)
+                                         * each time +0x70 runs out, by his version from 0x080C2E28 (12, 10, 8, 6 frames) */
+#define BN4_VIDEOMAN_ATTACKS 0x080C2C50u /* the CurAction his decision takes in turn by +0x83: 10 FastFwd, 11 Rewind (BN6's 12, 13) */
+#define BN4_VIDEOMAN_FLAGS 0x080C30F0u /* his field set to 1 by the attack less 10: +0x60 FastFwd (his waits' shift right), +0x64 Rewind */
+#define BN4_VIDEOMAN_BANNER   0x57        /* the fourth kind's attack name (0x080E8284 to 0x080E83F8), by his CurAction less 10: time
+                                           * stopped (0x08007A74 with 4), its name on its side's banner from 0x080E8354 (a u16 by its
+                                           * +4), him flashing in his palette 3 on (+4 + 3), 50 frames */
+#define BN4_VIDEOMAN_AFTERIMAGE 0x28      /* the fourth kind's afterimage (0x080E4F5C to 0x080E503C): a sprite by its spawn's r4 (+4 the
+                                           * list's offset, +5 the number, +6 the animation, +7 the palette), r6 a blend, r7 its frames:
+                                           * his own battle sprite (0x080C2CC2: list 2, his number) where he steps */
+#define BN4_VIDEOMAN_KINDS    0x080CE088u /* the third kind 0x08's kinds by its +4 (7 of 4 bytes: its collision set-up's three, its
+                                           * palette), just below its routine */
+#define BN4_CHIP_FASTFWD      0x179       /* FastFwd and Rewind, entries of BN4's chip names past its chips (377, 378): his attacks' */
+#define BN4_CHIP_REWIND       0x17A
 
 #endif
