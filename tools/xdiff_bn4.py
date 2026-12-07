@@ -846,6 +846,12 @@ BN4_LACKS = [
              "the two elements' by 0x081D792E and the rest, for its frame's step to shift the damage by): BN4's hit pass shifts "
              "the damage by its doubling at once (0x08012C56-0x08012C82, r4 by 0x08012C94) and keeps no count. A Wood "
              "MegaMan's body meeting an Elec object counts one there in BN6 (bn4_soul_wood_guard: Billy's ball)"),
+    dict(name='bn6 hit-clear slip', part='coll', offset=0x54, size=4,
+         why="BN6's hit-clear (0x0801A018) keeps a time stop's hits at +0x54 but stores r1, its caller's leftover, there "
+             "(0x0801A022: str r1,[r4,#0x54]) until time runs again (tests/xdiff/legit/layouts/collision.json, bn6_slips, as BN5's "
+             "comparator reads it); BN4's twin ORs them into its +0x80 (0x08012D66-0x08012D6E), read at BN6's +0x54, which holds "
+             "none where no hit came in the stop. coldman_v1 at t883: his IceCube stops time and the ice cubes' updates leave "
+             "0x10 there in BN6's alone"),
     dict(name='bn4 no bubble', part='coll', offset=0x2C, size=2,
          why="BN6's collision data +0x2C, the frames left in a bubble (bn6.h, BN6_COLL_BUBBLE): BN4 has no bubble (bn4.h, as the "
              "freeze)"),
