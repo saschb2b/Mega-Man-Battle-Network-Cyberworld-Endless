@@ -39,6 +39,13 @@ TWINS = {
     0x080139D8: (0x0801AD9E, 'coldman'),
     0x08013F3E: (0x0801B394, 'coldman'),
     0x0801143C: (0x08017E26, 'coldman'),
+    # KendoMan's test of a side's player's flags (his state 9's, 0x080C2172: r0 0x40, r1 the side's index by 0x08007EFA): the
+    # battle state's players (BN4's +0x44 by the index, BN6's +0x80) and their AI data's flags word (BN4's +0x4C, BN6's +0x48),
+    # ANDed with r0; BN6's 0x08010300 the same body at its offsets (LAYOUT), each game's neighbours the flags' set, clear,
+    # write and read (BN4's 0x0800C1E8-0x0800C202, BN6's 0x08010312-0x0801032C). Its bit 0x40 is the same in both: MegaMan's
+    # state of a chip in use sets it after clearing 0x10 (BN4's 0x080EECD6, BN6's 0x080F18F0) and clears it as it ends (BN4's
+    # 0x080EEB96, BN6's 0x080F16D8); BN6's own reader of it is a virus's (0x080D5832, r0 0x40)
+    0x0800C1D6: (0x08010300, 'kendoman'),
 }
 # the collision data's offsets his code names that the families' (xrecipe_bn4.COLL4TO6) lack: BN4's -> BN6's, each from both
 # games' code
@@ -97,6 +104,13 @@ AUDITS = {
                                      "+0xC and a step by a table where its panel's flags have 0x20, 0x08017EA2), the second "
                                      "likewise BN6's. A pushed cube slides by BN6's rule, as a pushed foe does (bn4_chip_magbolt's "
                                      "notes); ColdMan's ice cube's slot 5, no ColdMan spec pushes one"),
+    (0x0800C1D6, 0x08010300): ('ok', "a side's player's flags ANDed with r0 (KendoMan's state 9, 0x080C2172: r0 0x40, MegaMan's chip in "
+                                     "use; r1 the side's index): the battle state's player by r1 (BN4's +0x44, BN6's +0x80: each "
+                                     "engine's own table of its players), his AI data (+0x58 in both) and its flags word (BN4's +0x4C, "
+                                     "BN6's +0x48), each game's own place of the same word: the bit's setters and clearers are "
+                                     "MegaMan's chip state's in both (0x10 cleared and 0x40 set as a chip is used: BN4's 0x080EECCE-"
+                                     "0x080EECD6, BN6's 0x080F18E8-0x080F18F0; 0x40 cleared as it ends, BN4's 0x080EEB94, BN6's "
+                                     "0x080F16D6). Only r0's flags (beq at 0x080C2176) are read after the call"),
     # (the symbol map's pairs by their calls alone, bn6f's names: each body read in both ROMs, and judged where they are called)
     (0x0801466A, 0x0801BE28): ('ok', "called by his companion's and his cloud's (the third kind's 0x6A) updates only while the battle "
                                      "is not running (0x08007A8C's bit 0 clear, BN6's 0x0800A0F0 the same body), in its place: "
@@ -134,12 +148,25 @@ COPIED = {
     0x080DF332: "SearchMan's shot's test: its collision data's hits word (BN4's +0x54, BN6's +0x70) against the other side's "
                 "bits (0x0A800000 a side 1 object's, 0x05800000 a side 0 one's, BN6's alliance bits the same: BN4_COLL_MASKS); "
                 "a leaf in the third kind's 0x5F's block, no BN6 routine of its body; copied, its +0x54 BN6's +0x70",
+    # (KendoMan's: docs/multirom/bn4-navis.md, KendoMan built)
+    0x080B5770: "KendoMan's search ahead (his decision, 0x080C1CD2): r6 the other side, r4 4, then 0x0800F902 (BN6's 0x08015D46, "
+                "SAME) with his r0-r3 and r7: a leaf of NormalNavi's block (0x080B5xxx), no BN6 routine of its body; copied",
+    0x080CD708: "an object's end where r0 holds one (+8 8): a leaf in the third kind 0x02's block, which he moves, called by his "
+                "state 12 (0x080C249A) on the object he keeps at his +0x4C; its body is six other blocks' too (ambiguous by "
+                "bytes alone), so copied as his moved block's own",
 }
 # effects his code spawns by an id ORed with a flip (r4 = movs id | bit 9 drawn: BN4_SPAWN_EFFECT's r4 high byte its flags):
 # the effect's site -> (the movs of its id, the orrs, why); the id given BN6's as xrecipe_bn4.effects_of gives a movs's
 FLIPPED_EFFECTS = {
     0x080D8840: (0x080D8830, 0x080D8832, "his shot's hit (the third kind's 0x57): r4 8 ORed with the RNG's bit 1 shifted to bit 9, "
                                          "BN4_SPAWN_EFFECT's flip, the id its low byte"),
+}
+# effects his code spawns by an id added last to a word his side and flags were ORed into (movs r4,#2; lsls r4,#16; his side
+# << 8 ORed; adds r4,#id: BN4_SPAWN_EFFECT's r4, its flags above the id's byte): the effect's site -> (the adds, why); the id
+# given BN6's as a movs's is
+ORRED_EFFECTS = {
+    0x080C2362: (0x080C234E, "KendoMan's slash's effect (his state 11, 0x080C2340-0x080C2362): r4 0x20000 ORed with his side "
+                             "<< 8, then the id added"),
 }
 # effects his code spawns by an id read from a table by his version (ldr r2,=table; ldrb r4,[r2,version]; then the other
 # side ORed into r4's second byte, BN4_SPAWN_EFFECT's flags): the effect's site -> (the table, in a block he moves, its
@@ -194,6 +221,13 @@ NUMBERS = {
                 "the same body, at 0x080C9D7C; and of 0x08009FC4, BN6's 0x0800CE64, at 0x080C9DCA): 0x03800000's bits and the "
                 "enemy's alliance 0x04000000 (CirKill's 0x04080080); BN6's own code names the same mask (0x080BF7C4, r3 of a panel "
                 "search)",
+    # (KendoMan's: docs/multirom/bn4-navis.md, KendoMan built)
+    0x04050501: "a collision region's spawn word (KendoMan's slashes, 0x080C276E and his third kind 0x8B's 0x080DEADA, r4 of "
+                "0x080CD7E2: BN6's 0x080C6BDA), the form of 0x04050301",
+    0x0405FF04: "a collision region's spawn word (KendoMan's slash at 0x080C2334, r4 of 0x080CD7E2: BN6's 0x080C6BDA), the form "
+                "of 0x0405FF01",
+    0x08800000: "the hits word's bits KendoMan's third kind 0x8B tests (0x080DEA54, its collision's +0x54, BN6's +0x70): the "
+                "attackers' alliance words ORed in by both games' hit passes, as 0x08000000 (SparkMan's) and 0x0C000000",
     0x0C000000: "the hits word's bits WoodMan's third kind 0x95 tests (0x080DFB78, its collision's +0x54, BN6's +0x70): the "
                 "attackers' alliance words ORed in by both games' hit passes (0x08012BE8, BN6's 0x081D7840), as 0x0A800000",
 }
@@ -284,6 +318,26 @@ def navi_shared(b4, f, alloc, e4):
         return
     if not any(s['to_list'] == have[0]['to_list'] and s['to_index'] == have[0]['to_index'] for s in f.attack_sprites):
         f.attack_sprites.append(dict(have[0]))
+
+
+def orred_effects(b4, b6, f, alloc):
+    """his effects of ORRED_EFFECTS: the adds's id, BN6's of the same look or moved, the adds given it; the decision effects_of
+    left open answered"""
+    for site, (at, why) in ORRED_EFFECTS.items():
+        if not any(site in w.bls for w in f.walks.values()):
+            continue
+        i = T.decode(b4, at)
+        if i.form != 'adds8' or i.f[0] != 4:
+            continue
+        got = effect_of(b4, b6, f, alloc, i.f[1])
+        if got is None:
+            continue
+        e6, how = got
+        f.decisions = [d for d in f.decisions if not (d[0] == 'effect' and d[1].startswith(f'an effect spawned at {site:08X} '))]
+        if e6 != i.f[1]:
+            f.imms.append(dict(at=at, form='THUMB_ADDS', rd=4, rn=0, was=i.f[1], now=e6, why=f'its effect: {i.f[1]:#x} in BN4, '
+                               f'{e6:#x} in BN6 ({how}; {why})'))
+        f.notes.append(f'its effect {i.f[1]:#x} at {site:08X} (an id added to his side and flags): BN6\'s {e6:#x} ({how})')
 
 
 def flipped_effects(b4, b6, f, alloc):
@@ -409,6 +463,22 @@ def wide_movs(f, pool):
             f.imms.append(dict(at=chain[0][0], form='THUMB_ADDS', rd=0, rn=0, was=0xFF, now=0, why=why))
 
 
+def lit_sounds(f, pool):
+    """his sounds named by a literal word (ldr r0,=0x127: KendoMan's 0x080C270E and his third kind 0x8B's 0x080DEAEC, past a
+    movs's byte): the word given the pool's slot (a number row); the decision sounds_of left open answered"""
+    for e, w in sorted(f.walks.items()):
+        for site, t in sorted(w.bls.items()):
+            if t != X4.BN4['sound']:
+                continue
+            v, chain = T.back_value(w, site, 0)
+            if v is None or v not in pool or len(chain) != 1 or chain[0][1] != 'ldr_lit':
+                continue
+            lit = w.insns[chain[0][0]].lit
+            f.decisions = [d for d in f.decisions if not (d[0] == 'sound' and d[1].startswith(f'its sound {v:#x} at {site:08X} named otherwise'))]
+            if lit not in [x[0] for x in f.numbers]:
+                f.numbers.append((lit, v, pool[v], f'its sound {v:#x} (a literal word) at the pool\'s {pool[v]:#x}'))
+
+
 def copied_entries(f):
     """the entries of his moved objects' jump tables out of their regions that are routines copied with him (COPIED: his
     companion's dying, BN4_DYING): walked as his own, so the table's word names the copy, not a twin"""
@@ -483,6 +553,7 @@ def effects_of(b4, b6, f, alloc, navis):
     X4.effects_of(b4, b6, f, alloc)
     facing_effects(b4, b6, f, alloc)
     flipped_effects(b4, b6, f, alloc)
+    orred_effects(b4, b6, f, alloc)
     table_effects(b4, b6, f, alloc)
     pattern_effects(b4, b6, f, alloc)
     navi_effect_sprites(b4, f, alloc, navis)
@@ -738,7 +809,8 @@ BANNER = {
 }
 # the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
 # name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
-BANNER_NAMES = {0x17E: 736}   # IceCube
+BANNER_NAMES = {0x17E: 736,   # IceCube
+                0x17B: 746}   # KendoMan's (BN4's chip 379)
 
 
 def banner(f):
@@ -752,8 +824,8 @@ def banner(f):
             if t not in (0x08016454, 0x080164B4):
                 continue
             # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A: the pool word loaded into r0
-            # just before, its value a name of BANNER_NAMES)
-            near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x18 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
+            # just before, its value a name of BANNER_NAMES; KendoMan's side 1 call 0x1C past it, 0x080E8D92-0x080E8DAE)
+            near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x20 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
             lit = near[-1][1] if near else None
             v = w.lits.get(lit) if lit is not None else None
             if v not in BANNER_NAMES:

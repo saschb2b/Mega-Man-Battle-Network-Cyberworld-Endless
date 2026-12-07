@@ -3956,7 +3956,330 @@ static const XNavi bn4_coldman = {
 	.init = &coldman_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
 	.actor_states = coldman_actor_states, .nactor_states = (int)(sizeof coldman_actor_states / sizeof *coldman_actor_states),   /* (its actor's state table in BN6's layout, at its home's XN_HOME_ACTOR: xnavirecipe_bn4_objects.actors) */
 };
-const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman };
+/* ---- BN4's KendoMan (its type 0x2d there, its enemy ids 212-215), as Navi AI 69 with ids 0x3d4-0x3d7 ---- */
+
+static const XvBlock kendoman_blocks[] = {
+	{ 0x080C1B54, 0x080C2790, XN_BN4_CODE + 0x12840, 0xD407A85Au },
+	{ 0x080DE994, 0x080DEB70, XN_BN4_CODE + 0x13480, 0x23565622u },
+	{ 0x080CD5F8, 0x080CD728, XN_BN4_CODE + 0x13660, 0x0069BF7Du },
+	{ 0x080E4F5C, 0x080E503C, XN_BN4_CODE + 0x13790, 0x12DCA5A7u },
+	{ 0x080E8D14, 0x080E8E7C, XN_BN4_CODE + 0x13870, 0xA4B9C9E4u },
+	{ 0x080E8E7C, 0x080E8FA0, XN_BN4_CODE + 0x139E0, 0xA9C9FE87u },
+	{ 0x080CD524, 0x080CD5F8, XN_BN4_CODE + 0x13B10, 0x40F51A6Du },
+	{ 0x0800AD2A, 0x0800B12C, XN_BN4_CODE + 0x13BF2, 0x793106FEu },
+	{ 0x080B56A4, 0x080B56E4, XN_BN4_CODE + 0x14000, 0x67EEC233u },
+	{ 0x080B5770, 0x080B5780, XN_BN4_CODE + 0x14040, 0xC2DB57B3u },
+};
+static const XvData kendoman_data[] = {
+	{ 0x080C1B54, 0x080C1B66, XV_ZERO },
+	{ 0x080C1B66, 0x080C1B68, XV_RAW },
+	{ 0x080C1B68, 0x080C1C1C, XV_ZERO },
+	{ 0x080C1C68, 0x080C1C6C, XV_POOL },
+	{ 0x080C1C6C, 0x080C1C70, XV_TABLE },
+	{ 0x080C1C7E, 0x080C1C80, XV_RAW },
+	{ 0x080C1C80, 0x080C1C84, XV_POOL },
+	{ 0x080C1C84, 0x080C1C8C, XV_TABLE },
+	{ 0x080C1D18, 0x080C1D1C, XV_POOL },
+	{ 0x080C1D9A, 0x080C1D9C, XV_RAW },
+	{ 0x080C1D9C, 0x080C1DB0, XV_POOL },
+	{ 0x080C1DB0, 0x080C1DC8, XV_RAW },
+	{ 0x080C1DDE, 0x080C1DEA, XV_RAW },
+	{ 0x080C1E3E, 0x080C1E40, XV_RAW },
+	{ 0x080C1E40, 0x080C1E50, XV_POOL },
+	{ 0x080C1E50, 0x080C1E60, XV_RAW },
+	{ 0x080C1EBA, 0x080C1EBC, XV_RAW },
+	{ 0x080C1EBC, 0x080C1ECC, XV_POOL },
+	{ 0x080C1ECC, 0x080C1EDC, XV_RAW },
+	{ 0x080C1EDC, 0x080C1EF0, XV_POOL },
+	{ 0x080C1F12, 0x080C1F14, XV_RAW },
+	{ 0x080C1F14, 0x080C1F18, XV_POOL },
+	{ 0x080C1F18, 0x080C1F24, XV_TABLE },
+	{ 0x080C1FF0, 0x080C1FF4, XV_POOL },
+	{ 0x080C1FF4, 0x080C1FF8, XV_RAW },
+	{ 0x080C2006, 0x080C2008, XV_RAW },
+	{ 0x080C2008, 0x080C200C, XV_POOL },
+	{ 0x080C200C, 0x080C2014, XV_TABLE },
+	{ 0x080C2068, 0x080C2070, XV_POOL },
+	{ 0x080C20F6, 0x080C20F8, XV_RAW },
+	{ 0x080C20F8, 0x080C2100, XV_POOL },
+	{ 0x080C210E, 0x080C2110, XV_RAW },
+	{ 0x080C2110, 0x080C2114, XV_POOL },
+	{ 0x080C2114, 0x080C2124, XV_TABLE },
+	{ 0x080C219A, 0x080C219C, XV_RAW },
+	{ 0x080C219C, 0x080C21A0, XV_POOL },
+	{ 0x080C220A, 0x080C220C, XV_RAW },
+	{ 0x080C220C, 0x080C2214, XV_POOL },
+	{ 0x080C228A, 0x080C228C, XV_RAW },
+	{ 0x080C228C, 0x080C2294, XV_POOL },
+	{ 0x080C2294, 0x080C2298, XV_RAW },
+	{ 0x080C22EC, 0x080C22F0, XV_POOL },
+	{ 0x080C22F0, 0x080C22F8, XV_TABLE },
+	{ 0x080C237A, 0x080C237C, XV_RAW },
+	{ 0x080C237C, 0x080C2384, XV_POOL },
+	{ 0x080C2384, 0x080C2388, XV_RAW },
+	{ 0x080C2388, 0x080C238C, XV_POOL },
+	{ 0x080C23B8, 0x080C23BC, XV_POOL },
+	{ 0x080C23BC, 0x080C23C4, XV_TABLE },
+	{ 0x080C246C, 0x080C2470, XV_POOL },
+	{ 0x080C24C2, 0x080C24C4, XV_RAW },
+	{ 0x080C24C4, 0x080C24C8, XV_POOL },
+	{ 0x080C24C8, 0x080C24E0, XV_TABLE },
+	{ 0x080C2588, 0x080C258C, XV_POOL },
+	{ 0x080C258C, 0x080C2590, XV_RAW },
+	{ 0x080C2590, 0x080C2594, XV_POOL },
+	{ 0x080C2594, 0x080C2598, XV_RAW },
+	{ 0x080C25AA, 0x080C25AC, XV_RAW },
+	{ 0x080C25AC, 0x080C25B0, XV_POOL },
+	{ 0x080C25B0, 0x080C25BC, XV_TABLE },
+	{ 0x080C2610, 0x080C2618, XV_POOL },
+	{ 0x080C2618, 0x080C261C, XV_RAW },
+	{ 0x080C277E, 0x080C2780, XV_RAW },
+	{ 0x080C2780, 0x080C2788, XV_POOL },
+	{ 0x080C2788, 0x080C278C, XV_RAW },
+	{ 0x080C278C, 0x080C2790, XV_POOL },
+	{ 0x080DE9A6, 0x080DE9A8, XV_RAW },
+	{ 0x080DE9A8, 0x080DE9AC, XV_POOL },
+	{ 0x080DE9AC, 0x080DE9B8, XV_TABLE },
+	{ 0x080DEA74, 0x080DEA78, XV_POOL },
+	{ 0x080DEA78, 0x080DEA80, XV_TABLE },
+	{ 0x080DEAFC, 0x080DEB00, XV_POOL },
+	{ 0x080DEB66, 0x080DEB68, XV_RAW },
+	{ 0x080DEB68, 0x080DEB70, XV_POOL },
+	{ 0x080CD606, 0x080CD608, XV_RAW },
+	{ 0x080CD608, 0x080CD60C, XV_POOL },
+	{ 0x080CD60C, 0x080CD618, XV_TABLE },
+	{ 0x080CD712, 0x080CD720, XV_RAW },
+	{ 0x080CD720, 0x080CD728, XV_POOL },
+	{ 0x080E4F6A, 0x080E4F6C, XV_RAW },
+	{ 0x080E4F6C, 0x080E4F70, XV_POOL },
+	{ 0x080E4F70, 0x080E4F7C, XV_TABLE },
+	{ 0x080E8D22, 0x080E8D24, XV_RAW },
+	{ 0x080E8D24, 0x080E8D28, XV_POOL },
+	{ 0x080E8D28, 0x080E8D34, XV_TABLE },
+	{ 0x080E8D50, 0x080E8D54, XV_POOL },
+	{ 0x080E8D54, 0x080E8D64, XV_TABLE },
+	{ 0x080E8DDA, 0x080E8DDC, XV_RAW },
+	{ 0x080E8DDC, 0x080E8DE0, XV_POOL },
+	{ 0x080E8E2E, 0x080E8E30, XV_RAW },
+	{ 0x080E8E30, 0x080E8E34, XV_POOL },
+	{ 0x080E8E8A, 0x080E8E8C, XV_RAW },
+	{ 0x080E8E8C, 0x080E8E90, XV_POOL },
+	{ 0x080E8E90, 0x080E8E9C, XV_TABLE },
+	{ 0x080E8F9E, 0x080E8FA0, XV_RAW },
+	{ 0x080CD524, 0x080CD5F8, XV_RAW },
+	{ 0x0800AD54, 0x0800B128, XV_ZERO },
+	{ 0x0800B128, 0x0800B12C, XV_POOL },
+	{ 0x080B56D0, 0x080B56D4, XV_POOL },
+	{ 0x080B56D4, 0x080B56E4, XV_RAW },
+};
+static const XvPair kendoman_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x08001B16, 0x08001532 },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800285C, 0x080026C4 },   /* project:after-state, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002CEA, 0x08002C7E },   /* map:bytes, SAME */
+	{ 0x08002D4C, 0x08002CE0 },   /* map:bytes, SAME */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E20, 0x08002DB4 },   /* project:fireman, SAME */
+	{ 0x08002E34, 0x08002DC8 },   /* map:bytes, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002EAC, 0x08002E52 },   /* map:bytes, SAME */
+	{ 0x08002F22, 0x08002ED0 },   /* map:bytes, SAME */
+	{ 0x08002F2E, 0x08002EDC },   /* map:bytes, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x08002FD0, 0x08002F7E },   /* map:bytes, SAME */
+	{ 0x08002FE2, 0x08002F90 },   /* project:research, SAME */
+	{ 0x080032F0, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08003344, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x08005AFC, 0x08006270 },   /* map:bytes, SAME */
+	{ 0x08005B7C, 0x080062F8 },   /* map:calls+bytes, SAME */
+	{ 0x08007948, 0x0800A098 },   /* project:research, SAME */
+	{ 0x08007A12, 0x0800A18E },   /* project:research, SAME */
+	{ 0x08007A74, 0x0800A2D8 },   /* map:bytes, SAME */
+	{ 0x08007A80, 0x0800A2E4 },   /* map:bytes, SAME */
+	{ 0x08007EFA, 0x0800A9EC },   /* map:bytes, SAME */
+	{ 0x08009ABC, 0x0800C90A },   /* project:billy, DIFF (audited) */
+	{ 0x08009DA0, 0x0800CBD8 },   /* project:families-2, DIFF (audited) */
+	{ 0x08009E8C, 0x0800CC66 },   /* project:research, SAME */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x08009FC4, 0x0800CE64 },   /* project:research, SAME */
+	{ 0x0800A17A, 0x0800D048 },   /* project:spikey, DIFF (audited) */
+	{ 0x0800A192, 0x0800D06A },   /* project:research, SAME */
+	{ 0x0800AB20, 0x0800E258 },   /* project:research, SAME */
+	{ 0x0800AB3E, 0x0800E276 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB74, 0x0800E2AC },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800AB8A, 0x0800E2C2 },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x0800AFBC, 0x0800E9DC },   /* project:billy, DIFF (audited) */
+	{ 0x0800C1D6, 0x08010300 },   /* project:project:kendoman, DIFF (audited) */
+	{ 0x0800F83C, 0x08015D80 },   /* project:research, SAME */
+	{ 0x0800F902, 0x08015E46 },   /* project:research, SAME */
+	{ 0x08010E88, 0x080174FE },   /* BN4's generic Navi state 3, its own state 3's tail: BN6's generic Navi state 3 (flinching), AIMED (audited) */
+	{ 0x08010FAE, 0x080178B6 },   /* BN4's generic Navi state 5, its own state 5's tail: BN6's generic Navi state 5 (dragged), AIMED (audited) */
+	{ 0x08012496, 0x08019892 },   /* project:research, DIFF (audited) */
+	{ 0x080129AC, 0x08019FB4 },   /* project:research, DIFF (audited) */
+	{ 0x080129FC, 0x0801A00E },   /* project:thunder, DIFF (audited) */
+	{ 0x08012D62, 0x0801A018 },   /* project:research, DIFF (audited) */
+	{ 0x08012D9A, 0x0801A04C },   /* project:research, DIFF (audited) */
+	{ 0x08012DC0, 0x0801A074 },   /* project:research, SAME */
+	{ 0x08012DC8, 0x0801A07C },   /* project:research, SAME */
+	{ 0x08012ED0, 0x0801A082 },   /* project:melody, DIFF (audited) */
+	{ 0x08012F44, 0x0801A0D4 },   /* project:research, DIFF (audited) */
+	{ 0x08012F74, 0x0801A140 },   /* project:thunder, LAYOUT */
+	{ 0x08012F82, 0x0801A152 },   /* project:research, LAYOUT */
+	{ 0x08012F8C, 0x0801A15C },   /* project:research, LAYOUT */
+	{ 0x08012F96, 0x0801A166 },   /* project:research, LAYOUT */
+	{ 0x080143A8, 0x0801BB1C },   /* project:billy, DIFF (audited) */
+	{ 0x080143CA, 0x0801BB46 },   /* project:research, LAYOUT */
+	{ 0x080143FC, 0x0801BBAC },   /* project:thunder, DIFF (audited) */
+	{ 0x080144FE, 0x0801BCA6 },   /* map:bytes, SAME */
+	{ 0x08016440, XN_BN4_BANNER_UP },   /* BN4's test of side 0's banner, still up: BN6's 0x0801E754 (its banner flag 0x8000) */
+	{ 0x08016454, XN_BN4_BANNER_SHOW0 },   /* BN4's chip-name banner of side 0 (r0 the id): the banner shim, BN6's dispatch 0x0801E792 with r0 0x4C and r3 the id */
+	{ 0x080164A4, XN_BN4_BANNER_UP },   /* BN4's test of side 1's banner, still up: BN6's 0x0801E754 (its banner flag 0x8000) */
+	{ 0x080164B4, XN_BN4_BANNER_SHOW1 },   /* BN4's chip-name banner of side 1 (r0 the id, r3 0): the banner shim, BN6's dispatch 0x0801E792 with r0 0x50 and r3 the id */
+	{ 0x080B3878, 0x0800EC48 },   /* project:research, SAME */
+	{ 0x080CD7E2, 0x080C6BDA },   /* project:research, DIFF (audited) */
+	{ 0x080CDCE4, 0x0801156A },   /* project:families-2, DIFF (audited) */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+};
+static const XvImm kendoman_imms[] = {
+	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x080C1C94, THUMB_LDRB, 1, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
+	{ 0x080C1C9A, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
+	{ 0x080C1CAE, THUMB_MOVS, 0, 0, 0xD, 0xF },   /* CurAction 13 written */
+	{ 0x080C1CDA, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 written */
+	{ 0x080C1CEE, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 written */
+	{ 0x080C1D02, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
+	{ 0x080C1D6E, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C1D7C, THUMB_MOVS, 0, 0, 0xA, 0xC },   /* CurAction 10 written */
+	{ 0x080C1EFA, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C1F52, THUMB_MOVS, 4, 0, 0x14, 0x93 },   /* its effect: 0x14 in BN4, 0x93 in BN6 (moved) */
+	{ 0x080C1F66, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C1F86, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080C1FC0, THUMB_CMP, 0, 0, 0xD, 0xF },   /* its CurAction 13 compared */
+	{ 0x080C1FD4, THUMB_CMP, 0, 0, 0xD, 0xF },   /* its CurAction 13 compared */
+	{ 0x080C1FE6, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C205E, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C20C6, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C20DC, THUMB_MOVS, 1, 0, 0xD, 0x55 },   /* his own battle sprite packed into a spawn's r4, list 2 0xd in BN4, 0x55 in BN6 (KendoMan's afterimage (the fourth kind's 0x28, spawned by 0x080C20D0: r4 his side, his animation, his sprite's number and list 2's offset, a byte each)) */
+	{ 0x080C213A, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C217C, THUMB_MOVS, 0, 0, 0xBE, 0xD0 },   /* its sound 0xbe: BN4's copied into BN6's empty slot 0xd0, on its player 9 */
+	{ 0x080C2190, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C2200, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C22C0, THUMB_MOVS, 4, 0, 0x14, 0x93 },   /* its effect: 0x14 in BN4, 0x93 in BN6 (moved) */
+	{ 0x080C22D0, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
+	{ 0x080C234E, THUMB_ADDS, 4, 0, 0x17, 0xE3 },   /* its effect: 0x17 in BN4, 0xe3 in BN6 (moved; KendoMan's slash's effect (his state 11, 0x080C2340-0x080C2362): r4 0x20000 ORed with his side << 8, then the id added) */
+	{ 0x080C236A, THUMB_MOVS, 0, 0, 0x8E, 0x33 },   /* its sound 0x8e: BN4's copied into BN6's empty slot 0x33, on its player 9 */
+	{ 0x080C23A0, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C23DA, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C23F2, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C242C, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
+	{ 0x080C2460, THUMB_MOVS, 0, 0, 0x88, 0x32 },   /* its sound 0x88: BN4's copied into BN6's empty slot 0x32, on its player 9 */
+	{ 0x080C24F2, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C2522, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C2558, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080C267E, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
+	{ 0x080C272C, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080CD6E4, THUMB_MOVS, 0, 0, 0x2, 0x3 },   /* its object's type 0x2: moved, the dispatch's 0x3 */
+	{ 0x080DE9C4, THUMB_MOVS, 2, 0, 0xD, 0x55 },   /* its object's sprite: his own battle sprite, list 2 0xd in BN4, 0x55 in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080DEA52, THUMB_LDR, 0, 7, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
+	{ 0x080DEA8C, THUMB_MOVS, 4, 0, 0xF, 0x97 },   /* its effect: 0xf in BN4, 0x97 in BN6 (moved) */
+	{ 0x080DEA92, THUMB_MOVS, 0, 0, 0x70, 0x3A },   /* its sound 0x70: BN4's copied into BN6's empty slot 0x3a, on its player 9 */
+	{ 0x080DEB28, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080DEB44, THUMB_MOVS, 0, 0, 0x8B, 0x6 },   /* its object's type 0x8b: moved, the dispatch's 0x6 */
+	{ 0x080DEB54, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xE5 },   /* its object's type 0x28: moved, the dispatch's 0xe5 */
+	{ 0x080E8E06, THUMB_MOVS, 0, 0, 0xAA, 0x63 },   /* its sound 0xaa: BN4's copied into BN6's empty slot 0x63, on its player 29 */
+	{ 0x080E8E68, THUMB_MOVS, 0, 0, 0x61, 0xE6 },   /* its object's type 0x61: moved, the dispatch's 0xe6 */
+	{ 0x080E8EAE, THUMB_MOVS, 2, 0, 0xD, 0x55 },   /* its object's sprite: his own battle sprite, list 2 0xd in BN4, 0x55 in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080E8F6A, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080E8F7E, THUMB_MOVS, 0, 0, 0x62, 0xE7 },   /* its object's type 0x62: moved, the dispatch's 0xe7 */
+};
+static const XvNumber kendoman_numbers[] = {
+	{ 0x080C1D18, 0x08000000, 0x08000000 },   /* the flags its hits left it, tested for one bit (SparkMan's object, 0x080D16E8-0x080D16EC: its collision data's +0x54, BN6's +0x70): a bit of 0x0A800000 below, a word of both games' collision masks' tables alike */
+	{ 0x080C1EE8, 0x03800000, 0x03800000 },   /* a panel's flags it may not have (object_checkPanelParameters' r3, BN6's 0x0800CC86 the same body): 0x0B800000's bits but 0x08000000 (GutsMan's objects, 0x080D07C4) */
+	{ 0x080C228C, 0x04050001, 0x04050001 },   /* a collision region's spawn word (object_spawnCollisionRegion's r4, Roll's MegaMan's state 44 at 0x080EF9EC, as 0x04050301): its bytes as 0x04050301's, its third byte 0 */
+	{ 0x080C237C, 0x0405FF04, 0x0405FF04 },   /* a collision region's spawn word (KendoMan's slash at 0x080C2334, r4 of 0x080CD7E2: BN6's 0x080C6BDA), the form of 0x0405FF01 */
+	{ 0x080C2780, 0x04050501, 0x04050501 },   /* a collision region's spawn word (KendoMan's slashes, 0x080C276E and his third kind 0x8B's 0x080DEADA, r4 of 0x080CD7E2: BN6's 0x080C6BDA), the form of 0x04050301 */
+	{ 0x080C278C, 0x00000127, 0x000000E0 },   /* its sound 0x127 (a literal word) at the pool's 0xe0 */
+	{ 0x080DEAFC, 0x04050501, 0x04050501 },   /* a collision region's spawn word (KendoMan's slashes, 0x080C276E and his third kind 0x8B's 0x080DEADA, r4 of 0x080CD7E2: BN6's 0x080C6BDA), the form of 0x04050301 */
+	{ 0x080DEB68, 0x08800000, 0x08800000 },   /* the hits word's bits KendoMan's third kind 0x8B tests (0x080DEA54, its collision's +0x54, BN6's +0x70): the attackers' alliance words ORed in by both games' hit passes, as 0x08000000 (SparkMan's) and 0x0C000000 */
+	{ 0x080DEB6C, 0x00000127, 0x000000E0 },   /* its sound 0x127 (a literal word) at the pool's 0xe0 */
+	{ 0x080E8DDC, 0x0000017B, 0x000002EA },   /* its attack's name, BN4's chip 379, at BN6's id 746 (xreg4_names: a name alone) */
+};
+static const XvPair kendoman_words[] = {
+	{ 0x080033D5, 0x08003459 },   /* project:research, SAME */
+	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
+};
+static const XvByte kendoman_bytes[] = {
+	{ 0x080CD5D9, 0x0D, 0x55 },   /* its table's kind 45: his own battle sprite, list 2 0xd in BN4, 0x55 in BN6 (XNAVI_SPRITE_BN4) */
+};
+static const XvType kendoman_types[] = {
+	{ 3, 0x03, XV_TYPE_MOVED, 0x02 },   /* BN4's third-kind 0x2, moved, the dispatch's 0x3 */
+	{ 3, 0x06, XV_TYPE_MOVED, 0x8B },   /* BN4's third-kind 0x8b, moved, the dispatch's 0x6 */
+	{ 4, 0xE5, XV_TYPE_MOVED, 0x28 },   /* BN4's fourth-kind 0x28, moved, the dispatch's 0xe5 */
+	{ 4, 0xE6, XV_TYPE_MOVED, 0x61 },   /* BN4's fourth-kind 0x61, moved, the dispatch's 0xe6 */
+	{ 4, 0xE7, XV_TYPE_MOVED, 0x62 },   /* BN4's fourth-kind 0x62, moved, the dispatch's 0xe7 */
+};
+static const XvRef kendoman_states[] = {
+	BN6(0x08016381), BN6(0x08017889), BN6(0x080170C5), OWN(0x080C1C1D), BN6(0x080175B9), OWN(0x080C1C35), BN6(0x08017689), BN6(0x08017769), OWN(0x080C1C57), OWN(0x080C1EF1), OWN(0x080C1F05), OWN(0x080C2101), OWN(0x080C1FF9), OWN(0x080C22DF), OWN(0x080C23AB), OWN(0x080C24B5),
+};
+static const XvSprite kendoman_sprites[] = {
+	{ 2, 0x0D, 2, 0x55, XN_BN4_SPRITE, XN_BN4_SPRITE_SIZE },   /* (LZ77 in BN4) */
+	{ 3, 0x14, 4, 0xEE, XN_BN4_ART + 0x0, 0x2500 },
+};
+static const XvId kendoman_effects[] = { { 0x0F, 0x97 }, { 0x13, 0x92 }, { 0x14, 0x93 }, { 0x17, 0xE3 } };
+static const XvSong kendoman_songs[] = {
+	{ 0x88, 0x32, XN_BN4_ART + 0x2500, 0x40 },   /* its sound 0x88, BN4's song copied */
+	{ 0x8E, 0x33, XN_BN4_ART + 0x2540, 0x80 },   /* its sound 0x8e, BN4's song copied */
+	{ 0xAA, 0x63, XN_BN4_ART + 0x25C0, 0x11C0 },   /* its sound 0xaa, BN4's song copied */
+	{ 0xBE, 0xD0, XN_BN4_ART + 0x3780, 0x40 },   /* its sound 0xbe, BN4's song copied */
+	{ 0x127, 0xE0, XN_BN4_ART + 0x37C0, 0x80 },   /* its sound 0x127, BN4's song copied */
+};
+static const XnInit kendoman_init = { NULL, 0, false, true, false, true };   /* (at its spawn's end, its +0x11, its sprite, its update) */
+
+
+static const XNavi bn4_kendoman = {
+	.code = {
+		.name = "KendoMan (BN4's)",
+		.game = XROM_BN4_RED_SUN_US,
+		.src_ai = 0x2D,   /* (its first-kind type: BN4 has no AI index) */
+		.ai = 69,
+		.first_id = XN_BN4_FIRST_ID + 0x54,
+		.home = XN_BN4_HOMES + 0xA800,
+		.blocks = kendoman_blocks, .nblocks = (int)(sizeof kendoman_blocks / sizeof *kendoman_blocks),
+		.data = kendoman_data, .ndata = (int)(sizeof kendoman_data / sizeof *kendoman_data),
+		.calls = kendoman_calls, .ncalls = (int)(sizeof kendoman_calls / sizeof *kendoman_calls),
+		.words = kendoman_words, .nwords = (int)(sizeof kendoman_words / sizeof *kendoman_words),
+		.imms = kendoman_imms, .nimms = (int)(sizeof kendoman_imms / sizeof *kendoman_imms),
+		.numbers = kendoman_numbers, .nnumbers = (int)(sizeof kendoman_numbers / sizeof *kendoman_numbers),
+		.bytes = kendoman_bytes, .nbytes = (int)(sizeof kendoman_bytes / sizeof *kendoman_bytes),
+		.types = kendoman_types, .ntypes = (int)(sizeof kendoman_types / sizeof *kendoman_types),
+		.states = kendoman_states, .nstates = (int)(sizeof kendoman_states / sizeof *kendoman_states),
+		.hooks = { BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9) },
+		.struct1 = 0x08012278, .struct2 = 0x08012278,   /* (its V1's enemy record: BN4 has no struct1 or struct2) */
+		.names = { 0xD4, 0xD5, 0xD6, 0xD7 },
+		.ice = 2,
+		.traits = { .laid = true, .mode = 0x00, .element = 0, .weakness = 0, .shadow = true, .palette = 0, .flags = 0x00 },
+		.sprites = kendoman_sprites, .nsprites = (int)(sizeof kendoman_sprites / sizeof *kendoman_sprites),
+		.effects = kendoman_effects, .neffects = (int)(sizeof kendoman_effects / sizeof *kendoman_effects),
+		.songs = kendoman_songs, .nsongs = (int)(sizeof kendoman_songs / sizeof *kendoman_songs),   /* (its sounds in the pool: xnavi_bn4_sounds.c) */
+	},
+	.versions = 4,
+	.prestep = BN6(0x0801A9B9), .hook_a = BN6(0x080F3BE9),
+	.companion = BN6(0x080114D5), .companion_end = BN6(0x080114D5), .hide = BN6(0x080114D5),
+	.sprite_of = -1,   /* (its battle sprite its recipe's first: list 2 at its seat's number, XNAVI_SPRITE_BN4) */
+	.palettes = 0x03000000,   /* (its palette by version, BN4_NAVI_PALETTE's, a byte each from V1's: set at its spawn's end over BN6's actor init's 0, xnavi_init.c) */
+	.init = &kendoman_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
+};
+const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman, &bn4_kendoman };
 const int xnavi_bn4_count = (int)(sizeof xnavi_bn4 / sizeof *xnavi_bn4);
 
 /* held from the install (tools/xnavirecipe_bn4.py HELD): none */
