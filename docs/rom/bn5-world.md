@@ -3,7 +3,7 @@ type: ROM Map
 title: "BN5's maps, songs, text and objects"
 description: "Addresses in BN5 Team Colonel's ROM the run reads as data: its maps, songs and where BN5 plays them, its Navis, text and map objects, and its lava and sea as panels in BN6's engine."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-11T10:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
