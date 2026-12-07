@@ -1,0 +1,13 @@
+{
+ "bn4": "0x127",
+ "bn6": "0xE0",
+ "clock": "state",
+ "foes": [
+  "0xD4",
+  "0xD5",
+  "0xD6",
+  "0xD7"
+ ],
+ "what": "KendoMan's sound 0x127, its copy",
+ "why": "Played by his own state 13 (ldr r0,=0x127 at 0x080C270E) and his third kind 0x8B, moved (ldr r0,=0x127 at 0x080DEAEC): past a movs's byte, its literal word; BN6: the recipe's its literal word 0xE0 (a number row: tools/xnavirecipe_bn4_objects.py lit_sounds), its bl through its veneer to BN6's, BN4's song 0x127 copied into the pool's fifth slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

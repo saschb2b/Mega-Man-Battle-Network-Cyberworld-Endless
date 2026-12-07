@@ -626,6 +626,22 @@ def spawn_word_sprite_as_bn6(rec, canon):
         rec[NODE + 5] = copies[0][1]
 
 
+NAVI_SPAWN_SPRITE_OBJECTS = {}   # (legit.json's bn4 spawn_word_sprites' navi_T4: its types, filled at the first read)
+
+
+def navi_spawn_word_sprite_as_bn6(rec, canon):
+    """a BN4 Navi's moved fourth-kind object's sprite named by its spawn's word (+4 the list's offset, +5 the number: KendoMan's
+    afterimage, his own battle sprite) read as the copy's number, by the Navis' XvSprite rows (src/emu/xnavi_bn4.c), for the
+    types legit.json's bn4 spawn_word_sprites' navi_T4 names alone"""
+    if not NAVI_SPAWN_SPRITE_OBJECTS:
+        NAVI_SPAWN_SPRITE_OBJECTS.update({int(k, 0): v for k, v in bn4_rule('spawn_word_sprites').get('navi_T4', {}).items()} or {-1: None})
+    if rec[NODE + OBJ_TYPE] not in NAVI_SPAWN_SPRITE_OBJECTS or rec[NODE + 4] != 4 * 2:   # (list 2, his battle sprite's)
+        return
+    copies = canon.moved1_sprites.get((rec[NODE + 4] // 4, rec[NODE + 5]))
+    if copies:
+        rec[NODE + 5] = copies[0][1]
+
+
 def bn4_rule(name):
     return shards.load('legit').get('bn4', {}).get(name) or {}
 
@@ -933,6 +949,7 @@ def named(canon, game, o, fams=None, reserved=(), blinked=()):
             support_object_as_bn6(rec, canon)   # (a support chip's object's spawn's copies: legit.json's bn4 support_objects)
         object_element_as_bn6(rec)   # (a chip unit's own object's element at BN6's place: legit.json's bn4 object_element)
         spawn_word_sprite_as_bn6(rec, canon)   # (its sprite named by its spawn's word, the copy's: legit.json's bn4 spawn_word_sprites)
+        navi_spawn_word_sprite_as_bn6(rec, canon)   # (a Navi's own battle sprite so named: spawn_word_sprites' navi_T4)
     if game == 4 and fams is not None and o.kind == 'T3' and getattr(canon, 'chip_rule', None):
         attack_object_as_bn6(rec, canon)   # (a chip's attack's object: legit.json's bn4 chip_id record, actor_objects)
     if game == 4 and fams is not None and o.kind == 'T4' and rec[NODE + OBJ_TYPE] == 0:   # (an effect object's id: Bn4Canon.fx)
@@ -1672,10 +1689,22 @@ def is_native(o, fam, game=6):
         not (o.kind == 'T4' and o.o8(OBJ_TYPE) in (CHARGE_GLOW[6], CHARGE_GLOW.get(game, CHARGE_GLOW[6])))
 
 
+BORROWED_TILES = {}   # (legit.json's bn4 borrowed_tiles: its fourth-kind types, filled at the first read)
+
+
+def borrows_tiles(o):
+    """an object of the types legit.json's bn4 borrowed_tiles names whose sprite draws on another's tiles (its +3 bit 0 clear):
+    no rank (ranks_into), its places no place in both games"""
+    if not BORROWED_TILES:
+        BORROWED_TILES.update({int(k, 0): v for k, v in bn4_rule('borrowed_tiles').get('T4', {}).items()} or {-1: None})
+    return isinstance(o.role, tuple) and o.role[0] == 'T4' and o.role[1] in BORROWED_TILES and \
+        not o.rec[SPRITE[o.kind] + NODE + 3] & 1
+
+
 def ranks_into(f, own, last):
     """one group's renderer places as their ranks among the group's drawn objects this frame (bn4_renderer), into `over`"""
     drawn = [o for o in own if o.o8(0) & 2 and o.rec[SPRITE[o.kind] + NODE + 3] & 2 and u32(o.rec, SPRITE[o.kind] + NODE + CACHE)
-             and not is_spark(o.role)]
+             and not is_spark(o.role) and not borrows_tiles(o)]
     run = {}
     for n, a in enumerate(f.fr['order']):
         for o in drawn:
