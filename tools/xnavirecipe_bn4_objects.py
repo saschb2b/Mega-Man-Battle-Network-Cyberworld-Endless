@@ -463,6 +463,29 @@ def wide_movs(f, pool):
             f.imms.append(dict(at=chain[0][0], form='THUMB_ADDS', rd=0, rn=0, was=0xFF, now=0, why=why))
 
 
+# A moved object's wait before a palette fade down it then waits on (BN4's 0x08005AFC, its end tested by 0x08005B7C; BN6's twins
+# 0x08006270 and 0x080062F8 the same bodies): the fade's step ends where its level meets its end in BN6 (0x08006366: the level
+# clamped at 0, then ble at 0x08006382) and only past it in BN4 (0x08005BDE: blt at 0x08005BF4), so a fade whose level meets its
+# end exactly runs a frame longer in BN4. The wait's movs -> (BN4's count, why): one frame more, so what follows the fade (the
+# time stop's end) comes at BN4's frame
+FADE_WAITS = {
+    0x080E8E0C: (0x32, "KendoMan's banner attack (the fourth kind's 0x61, moved): its wait of 0x32 frames after his statues set out "
+                       "(0x080E8E0C-0x080E8E1C), then its fade 0x38 (0x080E8E3C) down from the 0x40 its fade 0x3C left (0x080E8D6C) "
+                       "by 4 to 0, which meets its end, then the stop's end and its own (0x080E8E56); kendoman_v1 at t797 its "
+                       "statues in play a fight frame longer in BN6 before"),
+}
+
+
+def fade_waits(b4, f):
+    """the waits of FADE_WAITS his walked code holds, one frame longer: BN6's fade down a frame shorter where it meets its end"""
+    for at, (n, why) in FADE_WAITS.items():
+        i = T.decode(b4, at)
+        if not any(at in w.insns for w in f.walks.values()) or i.form != 'movs' or i.f[1] != n:
+            continue
+        f.imms.append(dict(at=at, form='THUMB_MOVS', rd=i.f[0], rn=0, was=n, now=n + 1,
+                           why=f'its wait before a fade down that meets its end, a frame longer as BN4\'s fade runs ({why})'))
+
+
 def lit_sounds(f, pool):
     """his sounds named by a literal word (ldr r0,=0x127: KendoMan's 0x080C270E and his third kind 0x8B's 0x080DEAEC, past a
     movs's byte): the word given the pool's slot (a number row); the decision sounds_of left open answered"""

@@ -525,6 +525,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     C.kept_17(f)
     C.battle_obstacles(f)
     C.push_bits(f)
+    C.fade_waits(b4, f)
     X4.pair_calls(f, pairs)
     navi_records(b4, f)
     saved = dict(bn4_twins.COPIED_DATA)

@@ -4197,6 +4197,7 @@ static const XvImm kendoman_imms[] = {
 	{ 0x080DEB54, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xE5 },   /* its object's type 0x28: moved, the dispatch's 0xe5 */
 	{ 0x080E8E06, THUMB_MOVS, 0, 0, 0xAA, 0x63 },   /* its sound 0xaa: BN4's copied into BN6's empty slot 0x63, on its player 29 */
+	{ 0x080E8E0C, THUMB_MOVS, 0, 0, 0x32, 0x33 },   /* its wait before a fade down that meets its end, a frame longer as BN4's fade runs (KendoMan's banner attack (the fourth kind's 0x61, moved): its wait of 0x32 frames after his statues set out (0x080E8E0C-0x080E8E1C), then its fade 0x38 (0x080E8E3C) down from the 0x40 its fade 0x3C left (0x080E8D6C) by 4 to 0, which meets its end, then the stop's end and its own (0x080E8E56); kendoman_v1 at t797 its statues in play a fight frame longer in BN6 before) */
 	{ 0x080E8E68, THUMB_MOVS, 0, 0, 0x61, 0xE6 },   /* its object's type 0x61: moved, the dispatch's 0xe6 */
 	{ 0x080E8EAE, THUMB_MOVS, 2, 0, 0xD, 0x55 },   /* its object's sprite: his own battle sprite, list 2 0xd in BN4, 0x55 in BN6 (XNAVI_SPRITE_BN4) */
 	{ 0x080E8F6A, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
