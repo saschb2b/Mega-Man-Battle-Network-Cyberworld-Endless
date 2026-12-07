@@ -46,7 +46,7 @@ WORK = os.path.join(ROOT, '.build', 'xnavirecipe')
 # Navi joins this list once its code is proven against BN5's own (tools/xdiff.py)
 NAVIS = ((12, 'ToadMan'), (11, 'KnightMan'), (8, 'ShadowMan'), (9, 'NumberMan'), (10, 'TomahawkMan'), (7, 'Colonel'), (0x16, 'the Dark Soul'),
          (14, 'BlizzardMan'), (13, 'ShadeMan'), (16, 'CosmoMan'), (4, 'NapalmMan'), (2, 'GyroMan'), (3, 'SearchMan'), (6, 'Meddy'), (15, 'CloudMan'), (5, 'MagnetMan'), (17, 'LarkMan'), (18, 'GridMan'),
-         (1, 'DarkProto'))
+         (1, 'DarkProto'), (20, 'Nebula Grey'))
 CONTROL = (1, 'HeatMan')
 SIX = (7, 8, 9, 10, 11, 12)
 DARK_SOUL = 0x16
@@ -56,7 +56,11 @@ DARKLOIDS = (13, 14, 15, 16)
 TEAM = (1, 2, 3, 4, 5, 6)
 # Nebula's two of the story's (docs/game/bosses/bn5-navis.md, LarkMan and GridMan): LarkMan, GridMan
 NEBULA = (17, 18)
-MOVED = SIX + (DARK_SOUL,) + DARKLOIDS + TEAM + NEBULA
+# BN5's Navis past Nebula's two (issue #1057), each at a seat of his own from 19 (src/emu/xnavi_recipe.h, XN_SEAT): BN5's AI ->
+# his seat; their AI indexes 45 + seat - 19 (XN_LATE_FIRST_AI), their rooms LATE_ROOMS' by seat; Nebula Grey (BN5's last boss)
+LATE_SEATS = {20: 21}
+LATE = tuple(LATE_SEATS)
+MOVED = SIX + (DARK_SOUL,) + DARKLOIDS + TEAM + NEBULA + LATE
 # The Navis installed after BN5's chips' code (src/emu/xinstall.c, xnavi_install_after_chips), each with the types its code
 # spawns that the chips' copy holds (tools/bn5_twins.py's TYPES: the chips' track): its spawns of them go through the
 # dispatch to that copy (XV_TYPE_SHARED), none copied again, so the chips' layout and numbers, and the Souls' calls into
@@ -68,25 +72,37 @@ SHOWN_AS = {1: 0x102}
 AFTER_CHIPS = {1: {(3, 0x2B): "the chips (Guard's and CrsShld's shield, its kinds' sprites fixed there: his own at row 3, BN5's "
                               "list 2 0x1 at the chips' list 2 0xFF)",
                    (3, 0x69): "the chips (MoonBld's blade)",
-                   (4, 0x28): "LarkMan (the swords' afterimage, the Navis' copy; its sprite the spawner's word)"}}
+                   (4, 0x28): "LarkMan (the swords' afterimage, the Navis' copy; its sprite the spawner's word)"},
+               20: {(3, 0x56): "the chips (Astroid's and DarkMetr's meteor, MetFire's fire column: its kinds' table the chips' copy)"}}
+
+
+# A type of BN5's a Navi's code moves whose number the dispatch's MOVED table gives another game's type (one table for every
+# game, src/emu/xvirus_dispatch.h): moved at a number of its own (XvType's `of` its number in BN5), each spawn's movs of it
+# made that number. (kind, BN5's number): (the dispatch's number, why). BN5's third-kind 0x2A, the thunder Nebula Grey's
+# dark lightning is (his 0x080BF194 by its spawner 0x080CA1C2, kind 2: BN5's list 3 0x53, where BN6's 0x2A draws list 4
+# 0x16 in palette 2), whose number is BN6's copy of its own 0x2A for BN4's families (src/emu/xvirus_bn4.c): at 0xCA, the
+# highest of BN4's Navis' numbers (tools/xchiprecipe_bn4.py TYPES3_NAVIS, which gives it up; tools/bn5_twins.py
+# NAVI_TYPES_AHEAD names it his)
+RENUMBERED = {(3, 0x2A): (0xCA, "Nebula Grey's dark lightning (BN5's thunder, kind 2: list 3 0x53), BN6's 0x2A another look, "
+                               "the dispatch's 0x2A BN4's families' copy of BN6's")}
 
 
 def seat(ai):
     """its seat among the moved Navis (src/emu/xnavi_recipe.h, XN_SEAT): the six 0-5, the Dark Soul 6, the Darkloids 7-10,
     Team ProtoMan's 11-16, Nebula's 17-18"""
-    return 6 if ai == DARK_SOUL else ai if ai in NEBULA else ai - 6 if ai in DARKLOIDS else ai + 10 if ai in TEAM else ai - 7
+    return LATE_SEATS[ai] if ai in LATE_SEATS else 6 if ai == DARK_SOUL else ai if ai in NEBULA else ai - 6 if ai in DARKLOIDS else ai + 10 if ai in TEAM else ai - 7
 
 
 def slot_of(ai):
     """its home's, code's and art's slot: its seat, past the control's 7 for the Darkloids and Team ProtoMan (slots 12-17,
     their own room's)"""
-    return seat(ai) + (1 if ai in DARKLOIDS or ai in TEAM or ai in NEBULA else 0)
+    return seat(ai) + (1 if ai in DARKLOIDS or ai in TEAM or ai in NEBULA or ai in LATE else 0)
 
 
 def ai_of(ai):
     """its Navi AI index in BN6 (xnavi_recipe.h, XN_AI_OF): Team ProtoMan's the control's 25 + its AI (26-31), every
     other's 32 + its seat"""
-    return XN_FIRST_AI + ai if ai in TEAM else XN_NEBULA_FIRST_AI + ai - NEBULA[0] if ai in NEBULA else 32 + seat(ai)
+    return XN_LATE_FIRST_AI + seat(ai) - 19 if ai in LATE else XN_FIRST_AI + ai if ai in TEAM else XN_NEBULA_FIRST_AI + ai - NEBULA[0] if ai in NEBULA else 32 + seat(ai)
 
 
 def id_of(ai):
@@ -130,15 +146,28 @@ NEBULA_SLOT = 18
 XN_NEBULA_HOMES, XN_NEBULA_CODE, XN_NEBULA_ART = EMU_FREE + 0x080000, EMU_FREE + 0x081000, EMU_FREE + 0x087000
 XN_NEBULA_SLOT_CODE, XN_NEBULA_FIRST_AI = 0x3000, 43
 NEBULA_SPRITES, NEBULA_SPRITES_END = EMU_FREE + 0x087800, EMU_FREE + 0x090000   # (FREE_NEBULA_SPRITES: GridMan's battle sprite)
+# The rooms of the Navis past Nebula's two (LATE_SEATS), a room each by its slot (seat + 1): its home, its code room (its size)
+# and its art room, the names the C file gives them (src/emu/free_space.plan, xnavi_recipe.h XN_GREY_*); AI 45 on
+XN_LATE_FIRST_AI = 45
+LATE_ROOMS = {22: dict(home=(EMU_FREE + 0x4CB000, 'XN_GREY_HOME'), code=(EMU_FREE + 0x4CB800, 'XN_GREY_CODE'),
+                       art=(EMU_FREE + 0x4CF400, 'XN_GREY_ART'), size=0x3C00)}
+# ... and the shared art's sixth room, Nebula Grey's art room past his battle sprite (FREE_NEBULA_GREY_ART, xnavi_recipe.h
+# XN_SHARED_SIX; his sprite, BN5's list 2 0x14, 45,984 bytes, at its start)
+GREY_SPRITES, GREY_SPRITE_ROOM = EMU_FREE + 0x2FB000, 0xB400
+XN_SHARED_SIX, XN_SHARED_SIX_END = GREY_SPRITES + GREY_SPRITE_ROOM, EMU_FREE + 0x320000
 
 
 def slot_code(slot):
     """its slot's code room's size"""
+    if slot in LATE_ROOMS:
+        return LATE_ROOMS[slot]['size']
     return XN_NEBULA_SLOT_CODE if slot >= NEBULA_SLOT else XN_TEAM_SLOT_CODE if slot >= TEAM_SLOT else XN_SLOT_CODE
 
 
 def code_at(slot):
     """its slot's code room and the name the C file gives its base"""
+    if slot in LATE_ROOMS:
+        return LATE_ROOMS[slot]['code'][0], LATE_ROOMS[slot]['code'][0], LATE_ROOMS[slot]['code'][1]
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_CODE + XN_NEBULA_SLOT_CODE * (slot - NEBULA_SLOT), XN_NEBULA_CODE, 'XN_NEBULA_CODE'
     if slot >= TEAM_SLOT:
@@ -148,6 +177,8 @@ def code_at(slot):
 
 def art_at(slot):
     """its slot's art room and the name the C file gives its base"""
+    if slot in LATE_ROOMS:
+        return LATE_ROOMS[slot]['art'][0], LATE_ROOMS[slot]['art'][0], LATE_ROOMS[slot]['art'][1]
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_ART + XN_SLOT_ART * (slot - NEBULA_SLOT), XN_NEBULA_ART, 'XN_NEBULA_ART'
     if slot >= TEAM_SLOT:
@@ -158,6 +189,8 @@ def art_at(slot):
 
 def home_at(slot):
     """its slot's home and the name the C file gives its base"""
+    if slot in LATE_ROOMS:
+        return LATE_ROOMS[slot]['home'][0], LATE_ROOMS[slot]['home'][0], LATE_ROOMS[slot]['home'][1]
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_HOMES + XN_HOME_SIZE * (slot - NEBULA_SLOT), XN_NEBULA_HOMES, 'XN_NEBULA_HOMES'
     if slot >= TEAM_SLOT:
@@ -204,13 +237,15 @@ CHIP_OBJECT_USES = 0x0800D010
 EFFECT_CALLS = {0x08018838: 2}
 VIDEO_PAST = ((0x05000400, 0x06000000), (0x06018000, 0x07000000), (0x07000400, 0x08000000))
 NAVI_LIST = 2
-NAVI_SPRITES = {n: 0x20 + seat(n) for n in SIX + DARKLOIDS + TEAM + NEBULA}
+NAVI_SPRITES = {n: 0x20 + seat(n) for n in SIX + DARKLOIDS + TEAM + NEBULA + LATE}
 # a Navi's battle sprite's place where an effect of his draws it (src/emu/xnavi_sprites.c PLACES, whose install writes it; the
 # recipe names it, xnavi_recipe.c own_sprite, for the effect's entry): BN5's AI index -> (its place, its room)
-NAVI_SPRITE_PLACES = {18: (NEBULA_SPRITES, 0x8800)}   # GridMan: FREE_NEBULA_SPRITES, his effect 0x5F his afterimage
+NAVI_SPRITE_PLACES = {18: (NEBULA_SPRITES, 0x8800),   # GridMan: FREE_NEBULA_SPRITES, his effect 0x5F his afterimage
+                      20: (GREY_SPRITES, GREY_SPRITE_ROOM)}   # Nebula Grey: FREE_NEBULA_GREY_ART
 # a sprite of a list the families' room does not grow, copied into one it does: its load's list offset made the other's
 # (a sprite's list is read as it is loaded, from the lists' table by the offset, and nowhere after)
-NAVI_LIST_MOVES = {3: 4}
+NAVI_LIST_MOVES = {3: 4, 0: NAVI_LIST_SPILL}   # (list 0: BN5's MegaMan, 0:0x0, Nebula Grey's double of him at 0x080BEF10, BN6's own
+                                              # MegaMan other bytes; list 2's spill)
 # its ice block's size (BN6_ICE_SIZES' 0-2): BN5 freezes none, so each takes BN6's of a Navi its size (BN6's TomahawkMan
 # 1, its Colonel 2, its big Navis 2, MegaMan's 1)
 ICE = {7: 2, 8: 1, 9: 1, 10: 1, 11: 2, 12: 1, DARK_SOUL: 1, 13: 1, 14: 2, 15: 2, 16: 2, 4: 2, 2: 1, 3: 1, 6: 1, 5: 2, 1: 1}
@@ -232,6 +267,14 @@ class NaviDeriver(Deriver):
         self.b5, self.b6, self.pairs, self.game, self.control = src, b6, pairs, game, control
         self.moved_before, self._spawns, self.art_same, self.audit_numbers = {}, {}, None, False
         self.s1s = sorted(set(self.table(ai, STRUCT1) for ai in range(game['count'])))
+
+    def type_twin(self, kind, t5):
+        """the families' choice, but a type RENUMBERED moved whatever BN6 runs at its number"""
+        if not self.control and (kind, t5) in RENUMBERED:
+            r5 = self.b5.u32(BN5['types'][kind][0] + 4 * t5)
+            return dict(bn6=None, routine=r5 & ~1, why='moved at the dispatch\'s ' + f'{RENUMBERED[(kind, t5)][0]:#x}: ' +
+                        RENUMBERED[(kind, t5)][1])
+        return Deriver.type_twin(self, kind, t5)
 
     def table(self, ai, k):
         """BN6's Navi table k's entry for AI `ai` in its game (None: BN6's alone)"""
@@ -553,6 +596,7 @@ def derive(src, b6, pairs, ai, slot, alloc, control=False):
         art_of(r, src, b6, alloc)
         X.types_of(r)
         types_decided(r)
+        renumber_spawns(r)
         needs_of(r)
         table_sounds(r, src, b6)
         sounds_of(r, src, b6)
@@ -821,10 +865,32 @@ def more_paths(r):
                 f.effect_rd[site] = EFFECT_CALLS[t]
 
 
+def renumber_spawns(r):
+    """each spawn of a RENUMBERED type its code makes by a movs into r0 before one of BN5's spawners: the movs made the
+    dispatch's number; one made otherwise a decision"""
+    f = r.f
+    for w in f.walks.values():
+        for site, t in sorted(w.bls.items()):
+            kind = BN5['spawners'].get(t)
+            if kind is None:
+                continue
+            v, chain = T.back_value(w, site, 0)
+            if (kind, v) not in RENUMBERED:
+                continue
+            to, why = RENUMBERED[(kind, v)]
+            if len(chain) != 1 or chain[0][1] != 'movs':
+                f.decide('type', f'{site:08X}: the {kind} kind\'s {v:#x}, moved at {to:#x}, spawned by a number made otherwise ({chain})')
+                continue
+            r.more_imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=0, rn=0, was=v, now=to,
+                                    why=f'the {kind} kind\'s type {v:#x} spawned as the dispatch\'s {to:#x} (RENUMBERED: {why})'))
+
+
 def types_decided(r):
     """each object type its code spawns decided as tools/bn5_twins.py's TYPES decides it (one decision a type, every
     track's), else a decision"""
     for kind, t5, t6, why in r.types:
+        if (kind, t5) in RENUMBERED and t6 is None:
+            continue   # (moved at a number of its own: RENUMBERED, renumber_spawns)
         d = bn5_twins.TYPES.get((kind, t5))
         if t6 == 'SHARED':
             # (a Navi installed after the chips' code: the chips' copy, AFTER_CHIPS)
@@ -985,11 +1051,24 @@ def navi_ai_cmps(r):
                                     why=f'{NT.NAVI_AI_CMPS[a]}: BN5\'s AI index {v:#x}, BN6\'s {to:#x}'))
 
 
+# Writes of an object's DirectionFlip (+0x17) in an object of a Navi's that never calls the collision panels' highlight
+# (BN5 0x0800B380, whose pair serves where no_flip), nor spawns one that does: no flip of the highlight's. BN5's address:
+# why
+FLIP_APART = {
+    0x080E8294: "Nebula Grey's fourth-kind 0x68 (0x080E81C8-0x080E83C4) turned toward MegaMan, 0 or 1 by his column; it calls "
+                "no highlight and spawns only the fourth kind's (0x080031CC); the highlight's caller, his third-kind 0x2A "
+                "(0x080CA048-0x080CA2B4), writes no +0x17",
+}
+
+
 def unflipped(f):
-    """its writes of its object's DirectionFlip (+0x17) that write 0, the way it stands unflipped as it spawns: no flip
-    (the collision panels' highlight pair's no_flip), noted"""
+    """its writes of its object's DirectionFlip (+0x17) that write 0, the way it stands unflipped as it spawns, or that
+    FLIP_APART sets apart: no flip (the collision panels' highlight pair's no_flip), noted"""
     keep = []
     for a in f.flip:
+        if a in FLIP_APART:
+            f.notes.append(f'{a:08X}: its DirectionFlip written by an object apart from the highlight: {FLIP_APART[a]}')
+            continue
         w = next((w for w in f.walks.values() if a in w.insns), None)
         v, chain = T.back_value(w, a, w.insns[a].f[0]) if w else (None, None)
         if v == 0 and chain and len(chain) == 1 and chain[0][1] == 'movs':
@@ -1575,7 +1654,7 @@ class Alloc(X.Alloc):
             if track == 'navis' and num in self.lists.get(lst, ()):
                 self.lists[lst].remove(num)
         self.shared_at, self.team_at, self.more_at, self.four_at = XN_SHARED_ART, XN_TEAM_SHARED, XN_TEAM_MORE, XN_SHARED_FOUR
-        self.five_at = XN_SHARED_FIVE
+        self.five_at, self.six_at = XN_SHARED_FIVE, XN_SHARED_SIX
         self.effect = NAVI_FIRST_EFFECT
 
     def shared(self, b5, lst, idx, fixed=None):
@@ -1604,6 +1683,8 @@ class Alloc(X.Alloc):
                 at, self.four_at = self.four_at, self.four_at + room
             elif self.five_at + room <= XN_SHARED_FIVE_END:
                 at, self.five_at = self.five_at, self.five_at + room
+            elif self.six_at + room <= XN_SHARED_SIX_END:
+                at, self.six_at = self.six_at, self.six_at + room
             else:
                 return None, None
             self.memo[key] = dict(list=lst, index=idx, to_list=to_list, to_index=fixed[1] if fixed else self.lists[to_list].pop(0),
@@ -1684,6 +1765,8 @@ def c_art(r, n):
                 (XN_TEAM_MORE, 'XN_TEAM_MORE') if XN_TEAM_MORE <= x['at'] < XN_TEAM_MORE_END else \
                 (XN_SHARED_FOUR, 'XN_SHARED_FOUR') if XN_SHARED_FOUR <= x['at'] < XN_SHARED_FOUR_END else \
                 (XN_SHARED_FIVE, 'XN_SHARED_FIVE') if XN_SHARED_FIVE <= x['at'] < XN_SHARED_FIVE_END else \
+                (XN_SHARED_SIX, 'XN_SHARED_SIX') if XN_SHARED_SIX <= x['at'] < XN_SHARED_SIX_END else \
+                (GREY_SPRITES, 'FREE_NEBULA_GREY_ART') if GREY_SPRITES <= x['at'] < XN_SHARED_SIX else \
                 (NEBULA_SPRITES, 'FREE_NEBULA_SPRITES') if NEBULA_SPRITES <= x['at'] < NEBULA_SPRITES_END else (XN_SHARED_ART, 'XN_SHARED_ART')
             L.append(f'\t{{ {x["list"]}, 0x{x["index"]:02X}, {x["to_list"]}, 0x{x["to_index"]:02X}, {name} + 0x{x["at"] - base:X}, '
                      f'0x{x["room"]:X} }},' + ('   /* (LZ77 in BN5) */' if x['lz'] else ''))
@@ -1692,7 +1775,8 @@ def c_art(r, n):
         L.append(f'static const XvId {n}_effects[] = {{ ' + ', '.join(f'{{ 0x{a:02X}, 0x{b:02X} }}' for a, b in r.effects) + ' };')
     if r.types:
         L.append(f'static const XvType {n}_types[] = {{ ' + ', '.join(
-            f'{{ {k}, 0x{t5:02X}, {"XV_TYPE_MOVED" if t6 is None else "XV_TYPE_SHARED" if t6 == "SHARED" else f"0x{t6:02X}"} }}'
+            (f'{{ {k}, 0x{RENUMBERED[(k, t5)][0]:02X}, XV_TYPE_MOVED, 0x{t5:02X} }}' if (k, t5) in RENUMBERED and t6 is None else
+             f'{{ {k}, 0x{t5:02X}, {"XV_TYPE_MOVED" if t6 is None else "XV_TYPE_SHARED" if t6 == "SHARED" else f"0x{t6:02X}"} }}')
             for k, t5, t6, _ in r.types) + ' };')
     return L
 
@@ -1881,7 +1965,7 @@ def main():
     alloc = Alloc()
     recipes = [(derive(b6, b6, pairs, CONTROL[0], CONTROL_SLOT, alloc, control=True), CONTROL[1])]
     for ai, label in NAVIS:
-        if ai not in TEAM and ai not in NEBULA:
+        if ai not in TEAM and ai not in NEBULA and ai not in AFTER_CHIPS:
             recipes.append((derive(b5, b6, pairs, ai, slot_of(ai), alloc), label))
     # (the moved objects' numbers taken before Team ProtoMan's: theirs as they were before them, the sea's splash 0xAC)
     objects = derive_objects(b5, b6, pairs, alloc)

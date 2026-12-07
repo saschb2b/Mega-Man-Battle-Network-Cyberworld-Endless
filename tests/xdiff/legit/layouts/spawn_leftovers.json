@@ -82,6 +82,61 @@
     0
    ],
    "evidence": "DarkProto's (BN5's ProtoMan's, the third kind's 0x6B, moved): his state at BN5 0x080F2C5C loads r4 with a pointer into his own table (ldr r4,=0x080F2A10 at 0x080F2C68; adds r4,#4 at 0x080F2C72) and calls the 0x6B's spawner (0x080D3620: push {r0,r1,r5}; movs r0,#0x6B; bl 0x08003178; then strb r2,[r0,#4], its count) at 0x080F2C90 after routines that keep r4 (0x080014A6, 0x0800DBAE, 0x08016C56), so the spawn's +4 word is that pointer in each game's copy of his block (BN5's 0x080F2A14, BN6's XN_TEAM_CODE + 0x7C), its low byte then the count (darkproto_v1 at t52: BN5 0x080F2AFF, BN6's read as 0x080F2A97, the low byte 0xFF in both). Its routine (0x080D3570-0x080D363E) reads and writes +4 alone, a byte (ldrb, subs, strb at 0x080D35C8-0x080D35CC), and no +5-+7; the engine's it calls are CosmoMan's 0x79's (0x08016126, 0x0800325C, 0x08016760, 0x08016B90, 0x08016B1A, 0x080167B0, 0x08008B6E, 0x08016B88) and 0x08016162 on its collision data (ldr r0,[r5,#0x54] at 0x080D3604), none reading the object's +5-+7. The low byte is compared (compares: byte 0), the upper three are each copy's leftover."
+  },
+  {
+   "kind": "T3",
+   "type": "0xB6",
+   "word": "0x4",
+   "compares": [
+    0,
+    1,
+    2
+   ],
+   "evidence": "Nebula Grey's chain of fire (the third kind's 0xB6, moved): at its timer's 0x10 its state (BN5 0x080DD1C8) stores the panel its search returns (0x080DD25C, r0 and r1 of BN5's 0x08012B58 or 0x08012C1E, BN6's twins) as +6 and +7, its next link's column and row; where the search finds none its r0 is 0 and r1 is each engine's leftover of the routine (nebulagrey_v1 at t618: BN5 0x92, BN6 0x20). The state reads +7 only where +6 is not 0 (0x080DD1E0, 0x080DD1FC: a 0 at +6 ends the chain, strb r0,[r5,#4]), so the byte is then read by nothing; where it is, the next link's row (+0x13, 0x080DD24E) is compared. Bytes 0-2 (its count, +5, its column) are compared, the fourth is each engine's leftover."
+  },
+  {
+   "kind": "T4",
+   "type": "0x4B",
+   "word": "0x4",
+   "compares": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "evidence": "Nebula Grey's dark particles (the fourth kind's 0x4B, moved): +4 is four numbers, never an address: its count (ldrb, subs, strb at BN5 0x080E608A-0x080E608E, 0x1E from his spawn's r4 at 0x080E7C8C), its palette (+5, 0x08002BEC's r0 at 0x080E5F94), its angle (+6, set at 0x080E5FDC and stepped at 0x080E6084) and its step (+7, a draw of the RNG times his side at 0x080E6034). The word's bytes can name an address of BN6's grown ROM (nebulagrey_v1 at t1709: 0x08B30012 in both games, read as BN6's moved code where BN5's is no pointer): its four bytes compared as they are."
+  },
+  {
+   "kind": "T4",
+   "type": "0x71",
+   "word": "0x4",
+   "compares": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "evidence": "Nebula Grey's (the fourth kind's 0x71, moved): +4 a word of numbers whose top byte is 0x08 (nebulagrey_v1 at t1706: 0x08000C00, 0x08006C00 in both games), stepped as a counter, never loaded through: its four bytes compared as they are, not as an address of either ROM."
+  },
+  {
+   "kind": "T3",
+   "type": "0xBD",
+   "word": "0x2C",
+   "compares": [
+    2,
+    3
+   ],
+   "evidence": "Nebula Grey's dark puffs (the third kind's 0xBD, moved): its spawner (BN5 0x080DE3F4: push {r5}; movs r0,#0xBD; bl 0x08003178; then str r6,[r0,#0x2C]) is called by his state at 0x081034B4 with r6 his record's word (ldr r6,[r7,#8]) and by the 0xBD's own chain (0x080DE412, from its state at 0x080DE280) with r6 never set: the object runner's leftover, an address in each engine's work RAM (nebulagrey_v1 at t1717: BN5 0x02002940, BN6 0x02001B80). Neither path's child reads +0x2C (its init 0x080DE1EC and states 0x080DE250-0x080DE446 load +4, +5, +6, +0x60-+0x68 and no +0x2C, nor call a collision set-up). Its upper half (0x0200 in both) is compared, the lower each engine's leftover."
+  },
+  {
+   "kind": "T4",
+   "type": "0x24",
+   "word": "0x38",
+   "compares": [
+    2,
+    3
+   ],
+   "evidence": "The explosion (the fourth kind's 0x24, BN6's twin, BoyBomb's): its engine spawner (BN5 0x080E32EC, BN6's 0x080E4328 the same code: push {r0,r1,r5}; movs r0,#0x24; bl the fourth kind's spawner) keeps the r2 its caller left as +0x38; Nebula Grey's 0xBD calls it at 0x080DE37A right after BN5's sound routine (0x08000598 at 0x080DE36A), so r2 is each engine's leftover of that routine, an address in its work RAM (nebulagrey_v1 at t1752: BN5 0x0200AA20, BN6 0x02009980). The explosion's states (0x080E3278, 0x080E3290, 0x080E32E4) read +0x3C, +4, +5, +0x20, +0x22 and the bytes from +0x60, never +0x38, its panels by number through 0x0800C676. Its upper half compared, the lower each engine's leftover."
   }
  ]
 }

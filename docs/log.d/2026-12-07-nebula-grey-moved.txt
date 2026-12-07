@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T23:30:00Z
+* **Update**: multirom/navis.md (Nebula Grey moved into BN6's engine: seat 21, his rooms, a type moved at a number of its own, the generator's new rules, proved), rom/navis.md (Nebula Grey's row), multirom/gaps.md (Nebula Grey's row), multirom/music.md (BN5's Final Battle 0x17 at his battle), game/bosses/bn5-navis.md (Nebula Grey, the last act's guardian where BN5 dresses the Graveyard, the design), engine/emulation/free-space.md (his rooms), engine/emulation/memory.md (his rooms), rom/bn5-world.md (a battle's start's song past a byte: the four loops' starts hooked).

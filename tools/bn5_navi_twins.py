@@ -92,6 +92,10 @@ COMPANIONS = (0x0800EE56, 0x0800EFE4, 0x0800EE72, 0x0800F000, 0x0800EE66, 0x0800
 # BN5's routines whose twin in BN6 (the same bytes) spawns an object of the same type number that BN6 runs otherwise:
 # copied with the Navi, so that its spawn goes through the dispatch with BN5's type moved (tools/xnavirecipe.py)
 SPAWNS_OTHER = {
+    # Nebula Grey's: the third kind's 0x2A (0x080CA1C2, called at 0x080BF194 with kind 2), BN5's thunder: BN6's 0x2A
+    # (0x080CAC3D) draws list 4's 0x16 in palette 2 for kind 2 where BN5's draws list 3's 0x53 (nebulagrey_v1 at t1347); moved
+    # at a number of its own (tools/xnavirecipe.py RENUMBERED)
+    0x080CA1C2: "BN5's thunder (the third kind's 0x2A)",
     # three of the third kind's 0x1D, BN5's falling rocks (KnightMan's wrecking ball's, from its 0x14 at 0x080C7252): BN6's
     # 0x1D (0x080C95E9) is another rock, set up otherwise (its height 0x68 where BN5's 0xA0, its sprite 4:5 where 4:0xE, its
     # collision 0x15/5/1 where 4/5/3) and claiming no panel (BN5's 0x080EA08C at 0x080C8150): knightman_v1 told them apart
@@ -279,6 +283,11 @@ TWINS = (
 # Each DIFF pair's audit (verdict, why, conditions), as tools/bn5_twins.py's AUDITS; the record is docs/rom/navis.md's
 # (The Navis' engine twins)
 AUDITS = {
+    # (Nebula Grey's: his fire column's hits, issue #1057)
+    (0x080172DA, 0x0801A4DC): ('ok', "the objects its collision data's hit mask names (r5 the object, r0 a list, r1 its room): the "
+                                     "same loop on each engine's layout: the mask at the collision data's +0x74 in BN5, +0x7C in "
+                                     "BN6, over each game's collision regions (BN5 0x02038C90, 0xA0 apart; BN6 0x020384F0, 0xA8 "
+                                     "apart), each one's +0x38 (its object) listed, the count returned in r0", ()),
     # (ShadeMan's: the engine's routines his drain and his bats' end call)
     (0x0800C6D8, 0x0800E2D8): ('ok', "an object's HP lowered by r0 (+0x24, at 0 the least): BN5's also counts it, where the object's AI data's "
                                      "first byte is 2, into its side's record of its own battle engine (0x02036770 + 0x1E8 a side, +0x28 less "
