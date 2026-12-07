@@ -3,7 +3,7 @@ type: Tool
 title: "The differential: a moved family against its own game"
 description: "`python3 build.py xdiff` (`tools/xdiff.py`) fights each `tests/xdiff` spec in BN5's engine and BN6's with the moved family, Navi, chip or Soul, comparing traces frame by frame to PASS or FAIL; `--mutations` tests the comparator."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-25T17:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 ---
 
 # The differential: a moved family against its own game
@@ -2277,3 +2277,21 @@ format, its game 4: the trace's header names it):
     (BN4 0x02009B80, BN6 0x02009180); no code of the 0x94 reads it.
   - **His pool sounds** paired by slot in his battles alone (`foes`), his
     0xA2 the pool's second slot over GutsMan's first.
+- **MetalMan's readings** (`metalman_v1`, 7 December 2026; [BN4's Navis in
+  BN6's engine](../multirom/bn4-navis.md), MetalMan built): with them
+  **`metalman_v1` PASSES**, 1200 fight frames:
+  - **His MetalGears' CurAction** in BN6's numbers (`actor_objects`, the
+    third kind's 0x76): BN4's obstacles' runner numbers the states as the
+    actors' runner does.
+  - **Sprites by the fight's frames** (`navi_opening_art`, his gears and
+    his mark, a fourth-kind object's sprite at its +0x80): an object in its
+    last frame (ended, or its slot another's at the next) or first shown
+    a frame apart; his mark after the battle's first time stop
+    (`"stops"`), which lasts each engine's banner's length, BN4's 89 frames
+    and BN6's 98 (`tools/xdiff_bn4.py` `first_stop`, `last_frame`).
+  - **Spawn leftovers** (`spawn_leftover`): his 0x90's and GearChng's r4,
+    GearChng's r2 and r3, and his 0x8F's r4's upper bytes (`upper`: each
+    byte that differs one of +5 to +7 and BN4's 0); a word the comparator
+    reads as a plain number matched as one.
+  - **His pool sounds** paired by slot in his battles alone (`foes`),
+    twelve.

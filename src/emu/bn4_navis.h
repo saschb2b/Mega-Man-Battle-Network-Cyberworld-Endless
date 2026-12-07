@@ -38,6 +38,8 @@
 #define BN4_OW_SPARKMAN   0x52 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_BURNERMAN  0x57 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_METALMAN   0x55 /* (named as he joined the proved, as TopMan: his saw and red frame, his battle sprite's colours; his eight
+                                * views laid out as GutsMan's) */
 #define BN4_OW_VIDEOMAN   0    /* none: no sprite of list 6 or 8 shares his battle sprite's colours (6 of 15 at most, by two steps), and
                                * none of 0x40-0x65 drawn is he (docs/rom/bn4.md, Sprite lists) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
@@ -204,6 +206,29 @@
                                        * the sprite state's +3 (BN6_GUST_INIT passes 0x80) */
 #define BN4_STEP_BEGIN    0x0801393Eu /* an object's step onto a panel begun: collision flags 0x100 and 4 (0x0801398C, 0x08013992), and no
                                        * byte of the object's (BN6_STEP_BEGIN's twin, which sets its +0x0F) */
+
+/* MetalMan, the fourteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, MetalMan built): Blue Moon's Soul Navi, his
+ * MetalGears obstacles of the obstacles' runner, his fist cracking and breaking panels, GearChng's name on BN4's chip-name banner */
+#define BN4_METALMAN      0x080C7868u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_METALMAN]): jump table 0x080C7880 (init 0x080C788C,
+                                       * update 0x080C7908: pre-step, BN4_METALMAN_PRE, the runner, the present) */
+#define BN4_METALMAN_STATES 0x080C7924u /* his state table: BN4's generic Navi 0, his own 1 (BN4's 1 alone), BN4's 2-5, his decision 6,
+                                         * MegaMan's 101-105 as his 7-11 */
+#define BN4_METALMAN_TAIL 0x080C78E2u /* his init past his collision's set-up: his version at +0x60, his attack's +8 by 0x080C7CD4, his
+                                       * two MetalGears set out by 0x080C795C (0x080C7C74 each, the third kind's 0x76) and his mark (the
+                                       * fourth kind's 0x31, kind 5), +8 4, his update */
+#define BN4_METALMAN_PRE  0x080C7CC8u /* (0x080C7C98, his update's call before his runner: while his +0x70 counts down, 0x080CD7E2 each frame) */
+#define BN4_METALMAN_FIST 0x56        /* the third kind's falling fist (0x080D85AA to 0x080D87B0): its kinds just below (0x080D8580, 6 bytes
+                                       * each: list 3's sprite, animation, its region's two bytes, a shake, 0 left 1 cracked else broken),
+                                       * his kinds 2 + his version; lands on a panel and cracks or breaks it (0x08009AEC, 0x08009BAC) */
+#define BN4_METALMAN_GEAR 0x76        /* the third kind's MetalGear (0x080DBD94 to 0x080DC048), an obstacle: 50 HP, its side's obstacle slot
+                                       * (0x0800B230), sliding along its row, its states 0x080DBEDC run by BN4_OBSTACLE_RUN */
+#define BN4_METALMAN_GEARCHNG 0x65    /* the fourth kind's GearChng (0x080E9200 to 0x080E93FC): GearChng's name on its side's banner */
+#define BN4_CRACK_MARK    0x35        /* the fourth kind's panel marker (0x080E5E38 to 0x080E5EF4), its kinds just below (0x080E5E28: its
+                                       * frames, its blink's period, count and step) */
+#define BN4_OBSTACLE_RUN  0x0801427Au /* an obstacle's state run from the table in r0 by its CurAction (+9), its final damage taken from its
+                                       * HP with sound 0xC8 first (BN6's twin 0x0801B878, BN6's gear's: 0-7 and own from 8) */
+#define BN4_OBSTACLE_STEP 0x080139A0u /* BN4_STEP_BEGIN's kin without the heavy hit's clear, the gear's step (BN6's twin 0x0801AD6A) */
+#define BN4_CHIP_GEARCHNG 0x17C       /* GearChng, an entry of BN4's chip names past its chips (380): MetalMan's attack's name */
 
 /* ColdMan, the thirteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, ColdMan built): his ice cube an actor, his
  * IceCube's name on BN4's chip-name banner */

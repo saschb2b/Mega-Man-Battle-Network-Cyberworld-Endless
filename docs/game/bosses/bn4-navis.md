@@ -3,7 +3,7 @@ type: Design
 title: "BN4's Navis as guardians"
 description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
 tags: [game, bosses, bn4, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
   - id: records
     resource: "BN4 Red Sun's net battle records, tallied by tools/bn4_lab.py (docs/rom/bn4.md, Battle records): which Navis each net group's lists hold"
@@ -69,10 +69,11 @@ tournament's rounds ([The tournament](../tournament.md)), but guard no
 area yet: an area names two guardians at most (`xguard`). ColdMan, proved
 on 7 December 2026, is the same, but for December, when he joins the
 deep's pool wherever his band fits ([December](../seasons/december.md)).
-VideoMan, proved on 7 December 2026, fights in the tournament's rounds
+MetalMan, proved on 7 December 2026, fights in the tournament's rounds as
+they do. VideoMan, proved the same day, fights in the tournament's rounds
 alone: no sprite of Red Sun's maps draws him, so he stands in no arena and
 his round's hologram is left dark. Those not yet moved (NumberMan,
-KendoMan, MetalMan, LaserMan) can join as each is proved.
+KendoMan, LaserMan) can join as each is proved.
 
 ## His band
 
@@ -141,6 +142,7 @@ as EX, SP):
 | TopMan | ChargeMan | no element: a charge down the row, his top's |
 | SparkMan | ElecMan | the same element |
 | BurnerMan | HeatMan | the same element |
+| MetalMan | GroundMan | no element: a fist that breaks the field |
 | VideoMan | CircusMan | no element: a showman, his act played back on his screens |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`

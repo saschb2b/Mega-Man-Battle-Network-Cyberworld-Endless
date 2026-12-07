@@ -858,6 +858,12 @@ class Deriver:
         return None, 'no twin found by its bytes'
 
 
+# A register a call reads as numbers beside r1-r4: (the register, BN5's routine). The collision region's spawn (BN5
+# 0x080C4E72, BN6's twin 0x080C6BDA the same body) splits r7 into its four bytes at the region's +0x60-+0x6C (Nebula Grey's
+# fire column's 0x02160010 at 0x080CFAB0: no address)
+HIT_WORDS = {(7, 0x080C4E72)}
+
+
 def literal_use(w, lit):
     """how the register a literal is loaded into is used next: 'address' (loaded or stored through), 'number' (tested,
     masked, ORed, compared, multiplied, or handed on as a spawn's words), None"""
@@ -873,7 +879,7 @@ def literal_use(w, lit):
             if j.form in ('tst', 'ands', 'orrs', 'bics', 'eors', 'cmp', 'cmn', 'muls') and r in j.f:
                 return 'number'
             if j.form == 'bl':
-                return 'number' if r in (1, 2, 3, 4) else None
+                return 'number' if r in (1, 2, 3, 4) or (r, j.target) in HIT_WORDS else None
             if j.f and j.f[0] == r and T.writes(j, r):
                 break
     return None

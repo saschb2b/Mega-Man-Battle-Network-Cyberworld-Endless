@@ -257,6 +257,9 @@ class Canon:
         num = lambda d: {int(k, 0): int(v, 0) for k, v in d.items() if not k.startswith('_')}
         self.name_id = num(m['name_id']['bn5_to_bn6'])
         self.t3_type = num(m['t3_type']['bn5_to_bn6'])
+        # (the third kind's numbers a Navi's own code spawns otherwise than the map's, each Navi its own: a type it moves at a
+        # number the map gives another's twin, or at a number of its own; read so only where a spec's foes hold one of its ids)
+        self.navi_t3 = [({int(x, 0) for x in n['ids']}, num(n['bn5_to_bn6'])) for n in m['t3_type'].get('navis', [])]
         self.effect = num(m['effect']['bn5_to_bn6'])
         self.effect.update(chip_effects())   # (and the moved chips' own, their ids from the generated units)
         # (the effect ids a Navi's own code renumbers, each Navi its own numbers; BN5's engine's or another enemy's elsewhere:
@@ -574,7 +577,12 @@ class Canon:
         return self.form.get(v, v) if game == 5 else v
 
     def t3(self, game, v):
-        return self.t3_type.get(v, v) if game == 5 else v
+        if game != 5:
+            return v
+        for ids, types in self.navi_t3:
+            if ids & self.foes and v in types:
+                return types[v]
+        return self.t3_type.get(v, v)
 
     def foe_effects(self):
         """the BN6 effect ids the spec's foes' own code draws (their maps' targets): art an install chose"""
@@ -694,9 +702,12 @@ def identity(game, o, canon):
             return 0
         return canon.megaman_role(game, canon.nid(game, o.o16(OBJ_NAME_ID)))
     if o.kind == 'T3':
-        # (BN4's canon reads a dispatched one's side-table number back as BN4's own, and a native's as it is: a dispatch
-        # number may be one of BN6's own types too, VideoMan's 0x03 BN6's collision region)
-        return canon.t3(game, o.o8(OBJ_TYPE), o.moved) if getattr(canon, 'moved_types', None) is not None else canon.t3(game, o.o8(OBJ_TYPE))
+        # (BN6's of its own type, run by no dispatch: its number is BN6's, never a dispatch's side-table number, which a
+        # recipe's moved type may share: MetalMan's fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's battle)
+        native = getattr(canon, 't3_native', None)
+        if game == 6 and not o.moved and native:
+            return native(game, o.o8(OBJ_TYPE))
+        return canon.t3(game, o.o8(OBJ_TYPE))
     if o.o8(OBJ_TYPE) == 0:
         return (0, canon.fx(game, o.o8(OBJ_EFFECT)))
     t4 = getattr(canon, 't4', None)   # (a fourth-kind type a recipe moved, read back as its game's own: SearchMan's scope and marker, Roll's flash)
