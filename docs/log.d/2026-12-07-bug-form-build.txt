@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-07T00:05:00Z
-* **Update**: code/platforms.md (the bug report's form asks which build: a release, the nightly or one built from the source).

@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-07
+* **Update**: code/platforms.md (the bug report's form asks which build: a release, the nightly or one built from the source).
 * **Update**: engine/emulation/layer.md (`0x146E` is the Battle Lab's keeper's, not free; the flags the code defines that the registry left out named with their files), voice/sweep/net.md (`0x1464` taken again since), rom/battle.md (the autopilot measures a chip's reach the way MegaMan faces).
 
 ## 2026-12-06
