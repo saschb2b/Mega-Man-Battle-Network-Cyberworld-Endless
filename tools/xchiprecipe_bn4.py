@@ -132,6 +132,11 @@ UNIT_AIMS = {
     'NaviPowers': {0x080406A4: ('XC_STUBS', "flag 0x1187 tested (BN4_FLAG_1187_TEST): set, an SP's column is 5 whatever the "
                                             "time. A run never sets it, so the call is the stub that returns 0 (movs r0,#0: "
                                             "its Z set, as BN4's clear flag leaves it for the bne after it)")},
+    'ColdManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xBC, his enemy id 188: BN4's battle sprites of a Navi in "
+                                             "LZ77 are unpacked into a cache of eight by this before they are drawn, its 1 or 0 "
+                                             "read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's "
+                                             "sprite from its seat, which the engine fills as the chip is used (XChipUnit.navis), "
+                                             "so the call is the stub that returns 0")},
     'FirePlus': {0x0800BFF4: ('XC_STUBS', "the user's battle data by his side (0x02035B20 + 0xC0 a side), where the object stores "
                                           "its four timers (+0x3C to +0x42: its element's 480, the rest 0). BN6 keeps other fields "
                                           "there and reads the timers nowhere (BN4's one reader is its HUD's icon, 0x08014CC0, "
@@ -248,6 +253,8 @@ TWINS = {
     # ... and what NumSoul's charged shot's object calls:
     0x0800AC20: (0x0800E3BE, 'chips'),   # an object's hits' damages summed into its collision data's final damage
     0x0800B0F6: (0x0800EB9E, 'chips'),   # an object struck: sound 0x6E and the hit's spark at its place
+    # ... and what ColdMan's Navi chip calls:
+    0x0800B44C: (0x0800F830, 'chips'),   # an obstacle given the kicker's side and power and its kick's bit (BN4_OBSTACLE_KICKED)
 }
 # A moved third-kind object that is an actor: its update hands its state table to the actors' runner in r0 (TimeBomb's
 # bomb, 0x080D6CB6). BN6's runner numbers the engine's states 0-7 and an object's own from 8 where BN4's numbers 0-5 and
@@ -257,6 +264,14 @@ TWINS = {
 ACTOR_RUN4 = 0x08013F3E
 HOME_STATES = 0x380   # (XC4_HOME_STATES)
 AUDITS = {
+    (0x0800B44C, 0x0800F830): ('ok', "an obstacle kicked (r0 it, r1 1 where the panel behind it is free): the kicker's side and "
+                                     "power written to it where r1 is set, and a bit ORed into its collision data's struck word "
+                                     "(BN4's +0x68 by 0x08012F9C, BN6's +0x40 by 0x0801A16C): BN4's 0x2000 or, r1 set, 0x4000, "
+                                     "BN6's 0x1000 or 0x2000, the same instructions but the two words. The bits are each "
+                                     "engine's for the same thing: BN4's actor step tests +0x68 & 0x6000 (0x08013FCA) where BN6's "
+                                     "tests +0x40 & 0x3000 (0x0801B432), and BN4's kicked obstacle's state takes 0x10000000 or "
+                                     "0x20000000 by 0x2000 (0x0801171C) where BN6's twin does by 0x1000 (0x0801815C). ColdMan's "
+                                     "Navi chip kicks the obstacles on the field with it (0x080CC314); no BN6 code calls BN6's"),
     (0x0800AC20, 0x0800E3BE): ('ok', "an object's five hits' damages (its collision data's u16s from BN4's +0x2A, BN6's +0x82) summed into "
                                      "its final damage (BN4_COLL_FINAL_DAMAGE +0x28, BN6's +0x80), r0 the sum: the same instructions at each "
                                      "game's offsets, BN6's then loading its +0x8C into r1, which NumSoul's object's caller "
@@ -403,6 +418,7 @@ UNITS = (
     ('attack', 0x28, 'WoodSoul'),
     ('attack', 0x25, 'ProtSoul'),
     ('attack', 0x1B, 'RollSoul'),
+    ('navi', 0x49, 'ColdManChip'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table
@@ -449,7 +465,9 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xAC: 0x302,                 # (NumSoul's charged shot's object)
                0x126: 0x303,                # (WoodSoul's charged shot's tornado)
                0xC1: 0x304,                 # (ProtSoul's shield, the third kind's 0x2B's init)
-               0x8B: 0x305}                 # (the Guard state's shockwave's, its chips' path alone)
+               0x8B: 0x305,                 # (the Guard state's shockwave's, its chips' path alone)
+               # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
+               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312}   # (his ice cube set down, his kick, the cube's break)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding
@@ -829,7 +847,12 @@ def misc_wait(b4, sub):
 # A call into another object type's code whose BN6 twin the search found by its body alone: the two types compared to their
 # depth by the differential or by hand before the pair is trusted (the census's lesson: docs/multirom/bn4-chips.md, The six
 # "on BN6's code" are not): BN4's routine -> why BN6's twin serves. One not here is a decision
-TYPE_TWINS = {}
+TYPE_TWINS = {
+    0x080E621C: "the ice cube's break's shards (ColdMan's Navi chip's cube, the third kind's 0xA3, 0x080E1566 and 0x080E1572, after "
+                "the place of each drawn by 0x08014620): BN6's own third-kind 0xA3 (0x080DB0BC-0x080DB2C0) is the same cube, "
+                "instruction for instruction but its look, its sounds, an effect and the mask of the hits that set it going, "
+                "and calls 0x080E5AE4 at the same places (0x080DB226, 0x080DB232) after 0x0801BDDE, 0x08014620's twin",
+}
 # A panel's fields a moved object reads after BN4's getPanel (bn4.h BN4_PANEL_*): BN4's offset -> BN6's
 PANEL4TO6_FIELDS = {0x01: 0x03}
 
@@ -874,12 +897,27 @@ NUMBERS = {
                 "PropBom's",
     0x0405FF0F: "NumSoul's charged shot's object's hit word (BN4 0x080CDD48, r4 of the hit area's spawn 0x080CD7E2): its "
                 "bits, its reach and its frames, bytes of a number as PropBom's",
+    0x0C800000: "the hits word's bits ColdMan's Navi chip's ice cube tests to break where it is (BN4 0x080E14A6, its collision's "
+                "+0x54, BN6's +0x70): the alliance words both games' hit passes OR in (0x0A800000's kin); BN6's own third-kind "
+                "0xA3, the same cube, tests the same word at the same place (0x080DB166, its pool 0x080DB284)",
     0x0405FF11: "PropBom's bomb's blast's hit word (BN4 0x080DED2C, r4 of the hit area's spawn 0x080CD7E2): its bits, its "
                 "reach and its frames, bytes of a number as MagBolt's pull's",
 }
 
 
+# The collision data's offsets a unit's code names that the families' (xrecipe_bn4.COLL4TO6) and the Navis' lack: BN4's ->
+# BN6's, each from both games' code
+COLL4TO6 = {
+    # the struck's hit bits (BN4_COLL_HIT_BITS, the attacker's +0xC ORed in at 0x08012C40-0x08012C46; BN6_COLL_HIT): ColdMan's
+    # Navi chip's ice cube sets going when a hit leaves any of 0xFC there (0x080E14FA); BN6's own cube tests its +0xF
+    # (0x080DB1BA)
+    0x0D: 0x0F,
+}
+
+
 def install(pairs):
+    for k, v in COLL4TO6.items():
+        X4.COLL4TO6.setdefault(k, v)
     bn4_twins.NUMBERS.update(NUMBERS)
     pairs.twins.update({a: b for a, (b, _) in TWINS.items()})
     pairs.twin_src.update({a: 'project:' + s for a, (_, s) in TWINS.items()})
@@ -1938,9 +1976,11 @@ def c_unit(f):
     if getattr(f, 'step_in', 0) and not step_in:
         sys.exit(f'xchiprecipe_bn4: {f.name}\'s step-in sound {f.step_in:#x} has no slot (SOUND_SLOTS)')
     side = getattr(f, 'side', False)   # (a Navi chip's spawner that takes its side in r3: XChipUnit.side, its entry a wrapper)
+    waits = getattr(f, 'waits', ())    # (a Navi chip's object of other waits than BN6's: XChipUnit.waits, tools/xchiprecipe_bn4_navi.py WAITS)
     rows = [f'\t{{ {KIND_C[f.kind]}, 0x{f.sub:02X}, 0x{f.number:02X}, 0x{f.entry | 1:08X}, {place(f.home, X4C_HOMES, "XC4_HOMES")}, '
-            f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side else '') +
-            (f', 0x{step_in:X}' if step_in or side else '') + (', 1' if side else '') + ' },']
+            f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side or waits else '') +
+            (f', 0x{step_in:X}' if step_in or side or waits else '') + (f', {int(side)}' if side or waits else '') +
+            (' , {{ {} }}'.replace(' ,', ',').format(', '.join(f'0x{w:02X}' for w in waits)) if waits else '') + ' },']
     # (its other subfamilies: their routines in its block, each a row that shares its code, a home of its own unused)
     for k, x in enumerate(f.subs[1:], 1):
         rows.append(f'\t{{ {KIND_C[f.kind]}, 0x{x:02X}, 0x{NUMBER0 + x:02X}, 0x{f.entries[k] | 1:08X}, '

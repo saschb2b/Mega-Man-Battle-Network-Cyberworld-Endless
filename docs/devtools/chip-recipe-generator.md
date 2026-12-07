@@ -271,7 +271,14 @@ installer takes (`XChipUnit`, `src/emu/xchips_code.c`).
   installer plays from a stub in BN6's object's last state. A spawner
   that takes the Navi's side in r3 (`SHAPE_SIDE`: RollAro's, which BN4's
   object hands it and BN6's does not) makes the unit's `side`: its entry
-  a wrapper that loads r3 from the user. A chip of the unit
+  a wrapper that loads r3 from the user. An object that waits other
+  frames than BN6's (`WAITS`: ColdMan's 0x0A and 0x14, read by `timers`
+  and held to them) makes the unit's `waits`: the installer aims BN6's
+  object's states 0, 8 and 0xC at stubs in the unit's home that keep
+  BN4's frames for its number alone. A spawner that sets the Navi's word
+  with a `str` (`SHAPE_WORD`: ColdMan's, a u32 over BN6's byte at +0x18
+  that clears the subfamily at +0x19) needs those stubs, which know the
+  unit by +0x3C and step MegaMan in themselves. A chip of the unit
   whose row still waits (an SP's computed power, a DS's cost) is a note,
   not a decision.
 - **Its calls.** Each call out is paired with BN6's twin: the project's

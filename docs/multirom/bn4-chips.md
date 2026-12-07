@@ -1438,6 +1438,42 @@ V1, settled for all of them.
   140 HP Mettaur left 90, 70 and 50), five mutations caught. Not
   reached: the arrow's kind and height, which only show inside the time
   freeze (two mutations of them passed and were replaced).
+- **ColdMan is the fourth** (7 December 2026: id 712, BN4's support 0x49
+  at BN6's grown Navi routine 0xC9; ColdMnSP and ColdMnDS, 713 and 714,
+  wait as GutsMan's SP and DS did). His Navi (the first kind's 0x56, the
+  moved ColdMan's sprite) appears, kicks every obstacle on the field
+  whose panel behind is free and, with none, sets an ice cube down before
+  him and kicks it down the row: 100 to the foe it meets, the cube broken
+  there. The cube is the third kind's 0xA3, moved with him; BN6 keeps the
+  same cube at the same number (`0x080DB0BC`, its look, sounds, an effect
+  and its mask its own), which answered three of the tool's questions:
+  the call by its body alone at the cube's break (`TYPE_TWINS`), the
+  literal 0x0C800000 it tests its hits against, and its hits' bits at
+  BN6's collision +0xF where BN4's are at +0xD. His object is no
+  GutsMan's: one state of three steps that waits 0x0A after MegaMan
+  steps out, calls the Navi as that count runs out, waits 0x14 after the
+  Navi is done and steps MegaMan in as it ends. The unit carries those
+  waits (`XChipUnit.waits`), and the installer aims BN6's object's states
+  0, 8 and 0xC at stubs that keep them for this unit alone. His spawner
+  sets the Navi's word with a `str`, a u32 over BN6's byte that clears
+  the subfamily at +0x19, so the stubs know the unit by its copy at
+  +0x3C. Two calls had no twin: his sprite unpacked (BN4 unpacks a
+  Navi's LZ77 sprite into a cache; BN6 draws the seat the engine fills,
+  a stub) and the obstacle kicked (`BN6_OBSTACLE_KICKED`, the same
+  routine with BN6's bits, 0x1000 and 0x2000 where BN4 has 0x2000 and
+  0x4000, as both engines' readers of them show). His sounds no other
+  unit plays are 0x310-0x312 of the grown table (set down, kick, break).
+  `bn4_chip_coldman` passes over 300 frames (a 140 HP Mettaur left 40),
+  six mutations caught. **Not reached:** the obstacles' kick, as no spec
+  puts one on the field, and the freeze's length, which the differential
+  does not compare. Measured from the traces' sounds instead: after his
+  Navi's last sound the freeze ends 48 frames later in BN4 and 47 in BN6,
+  the one frame less that GutsMan's and GutPnch's take too; before it,
+  BN6's Navi appears 8 frames later than BN4's where GutsMan's and
+  GutPnch's appear 10 later. Those 2 frames fall before the object's own
+  states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
+  BN4's 19), in the turn and banner steps each engine runs as its own,
+  not traced further.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support
@@ -1447,8 +1483,9 @@ V1, settled for all of them.
   whose objects he runs, so a draw his attack makes is replayed from
   BN4's. **Not compared:** the freeze's own length and what is drawn in
   it. BN6's object gives every Navi BN4's GutsMan's waits; a BN4 object
-  that waits otherwise (WoodMan's: 10 and 20 frames where BN6's waits 30)
-  would differ there, which the tool says before its unit is written.
+  that waits otherwise (ColdMan's, WoodMan's: 10 and 20 frames where
+  BN6's waits 30) differs there, which the tool says before its unit is
+  written, and the unit carries its waits (ColdMan's, above).
 - **SP and DS.** An SP's and a DS's power is one BN4 computes (1002 and
   1024 for GutsMan's), by BN4's table of computed powers
   (`BN4_CHIP_POWERS`, 51 entries, 1000-1050). Its SP and DS routines are

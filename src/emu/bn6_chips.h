@@ -121,6 +121,12 @@
 #define BN6_CHIP_NAVI_IN      0x080E2C38u /* ... its last state (+0xA 0xC): unless its subfamily is 0 or 0x17, MegaMan stepped in
                                              (BN6_CHIP_NAVI_STEP, at 0x080E2C4E), then 0x1E frames from BN6_CHIP_NAVI_IN_WAIT */
 #define BN6_CHIP_NAVI_IN_REF  0x080E2B90u /* ... the word of its states' table (0x080E2B84, four) that names that state */
+#define BN6_CHIP_NAVI_OUT     0x080E2B94u /* ... its first state (+0xA 0): MegaMan stepped out (unless its subfamily is 0x17) and 0x1E frames
+                                             counted into +0x20, the next state set as the count goes under 0 */
+#define BN6_CHIP_NAVI_OUT_REF 0x080E2B84u /* ... the first word of its states' table, which names that state */
+#define BN6_CHIP_NAVI_AFTER   0x080E2C1Au /* ... its third (+0xA 8), after the Navi is done: 0x1E frames, then its last */
+#define BN6_CHIP_NAVI_AFTER_REF 0x080E2B8Cu /* ... the third word of its states' table, which names that state */
+#define BN6_CHIP_NAVI_SUB_WORD 0x3C       /* ... its +0x3C: the spawn's r3, the subfamily as a word, which its spawner copies to +0x19 */
 #define BN6_CHIP_NAVI_IN_WAIT 0x080E2C52u /* ... the state after its step's call: movs r0,#0x1e into +0x20, its lr still pushed */
 #define BN6_CHIP_NAVI_STEP    0x080E266Eu /* MegaMan stepped out (r1 1) or in (r1 0) for a Navi chip: r0 his object; the first kind's 0x2D
                                              (0x080C27C2), which knows his forms */
@@ -345,6 +351,10 @@ static inline bool bn6_pack_holds(unsigned id) { return id > 0 && bn6_pack_entry
 #define BN6_ROW_PANEL_ACROSS  0x08016168u /* r5 an object: a panel of its row on the side across (BN6's 0x0800D086 with the words at 0x080161A4,
                                            * then 0x080161B4); a routine no code of BN6's calls, BN4_ROW_PANEL_ACROSS's twin, which Meteors'
                                            * moved unit calls */
+#define BN6_OBSTACLE_KICKED   0x0800F830u /* BN4_OBSTACLE_KICKED's twin: 0x1000 or 0x2000 into BN6_COLL_STRUCK, which its actor step tests as
+                                           * 0x3000 (0x0801B432) and its kicked obstacle's state reads 0x1000 of (0x0801815C); no code of BN6's calls it */
+#define BN6_CUBE_KICKED       0x080DB0BCu /* the third kind's 0xA3: an ice cube that slides once a hit leaves bits of 0x3C in its BN6_COLL_HIT
+                                           * (0x080DB1BA), BN4_COLDMAN_CHIP_CUBE's kin (its spawner 0x080DB25C) */
 #define BN6_OBSTACLE_REMOVE   0x0800F656u /* the object in r5 taken out of them (BN4_OBSTACLE_REMOVE's twin) */
 #define BN6_ACTOR_RUN         0x0801B394u /* an actor's state run from the table in r0 by its CurAction (+9): the engine's states 0-7, an
                                            * object's own from 8 (BN4_ACTOR_RUN: 0-5 and from 6; BN5's 0x08017FCC) */

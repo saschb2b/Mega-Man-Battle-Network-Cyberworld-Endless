@@ -4926,6 +4926,17 @@ static void test_free_space(void) {
 		CHECK(u->kind == XCHIP_NAVI && !u->wait && copied, "chips: %s's step-in sound is a Navi chip's unit's, a song it copies", u->code.name);
 	}
 	CHECK(step_ins >= 1, "chips: a BN4 Navi chip's unit carries its object's step-in sound (GutPnch's, %d)", step_ins);
+	/* (a unit whose object waits BN4's frames, XChipUnit.waits: a Navi chip's alone, its stubs in its home's states' place, so
+	 * no wrapper, sound or actor's table of its own, and its waits past what BN6's counts take off them) */
+	int waits = 0;
+	for (int i = 0; i < xchips_bn4_count; ++i) {
+		const XChipUnit *u = &xchips_bn4[i];
+		if (!u->waits[0] && !u->waits[1]) continue;
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->side && !u->code.nstates && u->waits[0] >= 2 && u->waits[1] >= 3;
+		waits += ok;
+		CHECK(ok, "chips: %s's waits are a Navi chip's unit's, its home's states' place its own", u->code.name);
+	}
+	CHECK(waits >= 1, "chips: a BN4 Navi chip's unit carries its object's waits (ColdMan's, %d)", waits);
 	/* (a unit whose spawner takes its side in r3, XChipUnit.side: a Navi chip's alone, its home's wrapper's place its own) */
 	int sides = 0;
 	for (int i = 0; i < xchips_bn4_count; ++i) {

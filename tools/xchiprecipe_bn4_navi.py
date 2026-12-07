@@ -46,6 +46,15 @@ SHAPE_XY = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb',
 SHAPE_SIDE = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb', 'strb', 'strb', 'strb', 'str', 'str',
               'movs', 'strb', 'pop')
 SIDE_STORE = 'strb r3, [r0, #0x16]'
+# ... and ColdMan's (0x080CC2C0): GutsMan's but that it keeps no parent, keeps the word's address at the Navi's +0x4C and sets
+# the word with a str, a word where BN6's object has a byte (BN6_CHIP_NAVI_BUSY, +0x18): the Navi's set and clear
+# (0x080CC2E0, 0x080CC088) write BN6's object's +0x19-+0x1B too, its subfamily (BN6_CHIP_NAVI_SUB) 0 after them. BN6's object
+# reads +0x19 after the spawn in its last state alone (0 skips MegaMan's step in) and at 0x080E2BF6 for its own Navi chips'
+# ids (0xDD-0x118, +0x30), neither ours; +0x1A and +0x1B no code of its reads. So the unit needs WAITS: its stubs know the
+# unit by the subfamily's word at +0x3C (the spawn's r3, which BN6's spawner copies to +0x19) and step MegaMan in themselves
+SHAPE_WORD = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb', 'strb', 'ldrb', 'strb', 'str', 'str',
+              'movs', 'str', 'pop')
+WORD_STORES = ('str r7, [r0, #0x4c]', 'str r1, [r7, #0x0]')
 # BN4's Navi chip objects read against BN6's Navi object (NAVI_OBJECT6), each by hand in both ROMs: BN4's fourth-kind type ->
 # why BN6's object serves in its place. One not here is a decision
 OBJECTS = {
@@ -65,6 +74,24 @@ OBJECTS = {
     0x63: "RollAro's (0x080E8FA0): GutPnch's object (0x64) state for state without its sound as MegaMan steps in, so "
           "GutsMan's but that it hands its Navi the parameters whole, and his side in r3 (ldrb r3,[r5,#0x16] at 0x080E9048), "
           "which his spawner stores: SHAPE_SIDE",
+    0x7B: "ColdMan's (0x080EAA88; its routine BN4_CHIP_ROUTINES' 0x49, 0x080EAB36): BN6's Navi object's work in one state of "
+          "three steps (its +0xB) where BN6's has four states, on other waits (WAITS): MegaMan stepped out by BN4's fourth-kind "
+          "0x0C (0x080EAAE0, by his side, as GutsMan's), the Navi's spawner called with r4 the parameters whole, r3 0 and r7 "
+          "its +0x60, a word (WORD), his word waited for, and MegaMan stepped in (0x080EAB30) as the object ends, with no wait "
+          "after it. Its step out and in, the registers it hands its Navi and its end (+9 0x10, +0xA 0) are BN6's object's; "
+          "its frames are the unit's waits",
+}
+# A BN4 Navi chip object that waits other frames than BN6's Navi object (TIMERS6): BN4's fourth-kind type -> (its waits as
+# timers() reads them, why). The unit carries them (XChipUnit.waits): the installer aims BN6's object's states 0, 8 and 0xC
+# at stubs of the unit's home that, for this unit's number alone, set BN6's timers so that the Navi is called and MegaMan
+# stepped in on BN4's frames (src/emu/xchips_code.c waits_stage)
+WAITS = {
+    0x7B: ((0x0A, 0x14), "ColdMan's object steps MegaMan out and counts 0x0A down in the same frame (0x080EAADC-0x080EAAF2), "
+                         "calls the Navi's spawner on the frame its count goes under 0 (the eleventh), counts 0x14 down only "
+                         "while his word is 0 (0x080EAB16-0x080EAB22) and steps MegaMan in and ends on the frame that count "
+                         "goes under 0: no wait after the step in. BN6's object waits 0x1E out of its own state, calls the "
+                         "routine a frame after, waits 0x1E in a state of its own after the word and 0x1E more after its step "
+                         "in"),
 }
 # A sound BN4's object plays as it steps MegaMan in, which BN6's Navi object does not: BN4's fourth-kind type -> (the movs that
 # names it, the sound), checked against the instruction and its call. The unit carries the sound's slot (XChipUnit.step_in):
@@ -192,13 +219,23 @@ def begin(b4, b6, f, ty4):
     if t6 != TIMERS6:
         sys.exit(f'xchiprecipe_bn4: BN6\'s Navi object at {NAVI_OBJECT6:08X} waits {t6}, not what this tool reads')
     t4 = timers(walks)
-    if t4 != TIMERS6:
+    f.waits = ()
+    if t4 != TIMERS6 and ty4 in WAITS and t4 == WAITS[ty4][0]:
+        f.waits = t4
+        f.notes.append(f'its object waits {tuple(hex(x) for x in t4)} frames, BN6\'s Navi object {tuple(hex(x) for x in TIMERS6)}: '
+                       f'the unit\'s waits ({WAITS[ty4][1]})')
+    elif t4 != TIMERS6:
         f.decide('object', f'its object waits {tuple(hex(x) for x in t4)} frames, BN6\'s Navi object {tuple(hex(x) for x in TIMERS6)}')
     sw = T.walk(b4, spawner)
     forms = tuple(sw.insns[a].form for a in sorted(sw.insns))
     f.side = forms == SHAPE_SIDE and SIDE_STORE in [sw.insns[a].text for a in sw.insns]
     if f.side:
         f.notes.append(f'his spawner ({spawner:08X}) takes his side in r3, which BN6\'s Navi object does not hand: the unit\'s entry a wrapper that loads it')
+    elif forms == SHAPE_WORD and all(x in [sw.insns[a].text for a in sw.insns] for x in WORD_STORES):
+        if not f.waits:
+            f.decide('entry', f'his spawner ({spawner:08X}) sets a word where BN6\'s Navi object has a byte, and the unit has no waits\' stubs (WORD)')
+        else:
+            f.notes.append(f'his spawner ({spawner:08X}) sets a word at BN6\'s object\'s +0x18 (SHAPE_WORD): the waits\' stubs know the unit by +0x3C')
     elif forms != SHAPE_XY:
         f.decide('entry', f'his spawner ({spawner:08X}) is not the shape BN6\'s Navi object calls (GutsMan\'s, 0x080B9B1C): a shim to write')
     ty1, lo1, hi1 = hit

@@ -152,7 +152,7 @@ const XChipReg4 xreg4_rows[] = {
 	{ 263,  709, XREG_PENDING,   0, 0xFF, { 0x01, 0xFF, 0xFF, 0xFF }, 1, 46 },   /* BurnMan */
 	{ 264,  710, XREG_PENDING,   0, 0xFF, { 0x01, 0xFF, 0xFF, 0xFF }, 1, 69 },   /* BurnMnSP */
 	{ 265,  711, XREG_PENDING,   0, 0xFF, { 0x01, 0xFF, 0xFF, 0xFF }, 1, 69 },   /* BurnMnDS */
-	{ 266,  712, XREG_PENDING,   0, 0xFF, { 0x02, 0xFF, 0xFF, 0xFF }, 1, 53 },   /* ColdMan */
+	{ 266,  712, XREG_MOVED, 221, 0xC9, { 0x02, 0xFF, 0xFF, 0xFF }, 1, 53 },   /* ColdMan */
 	{ 267,  713, XREG_PENDING,   0, 0xFF, { 0x02, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* ColdMnSP */
 	{ 268,  714, XREG_PENDING,   0, 0xFF, { 0x02, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* ColdMnDS */
 	{ 269,  715, XREG_PENDING,   0, 0xFF, { 0x12, 0xFF, 0xFF, 0xFF }, 1, 55 },   /* SparkMan */

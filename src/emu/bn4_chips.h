@@ -81,6 +81,27 @@
                                              it while time is frozen (0x10 into its +0, 0x080C82D4) */
 #define BN4_ROLLARO_SPAWN     0x080C83D4u /* ... her spawner: r0, r1 her panel (stored twice), r3 her side, r6 her power, r7 the byte she sets
                                              to 1 and clears when she is done; no element, no parent */
+/* ColdMan (its chip 266, support subfamily 0x49): a Navi chip, moved as a unit of kind navi whose object's waits are the unit's */
+#define BN4_COLDMAN_CHIP_OBJECT 0x080EAA88u /* its object (the fourth kind's 0x7B, to 0x080EAB58; its routine BN4_CHIP_ROUTINES' 0x49,
+                                             0x080EAB36): one state of three steps (+0xB), MegaMan stepped out and 0x0A frames, the
+                                             Navi called and his word waited for, 0x14 frames and MegaMan stepped in as it ends */
+#define BN4_COLDMAN_CHIP_NAVI 0x080CC04Cu /* ... and the chip's Navi (the first kind's 0x56, to 0x080CC3D8): ColdMan's sprite (unpacked by
+                                             BN4_SPRITE_UNPACK first), he appears (sound 0xB0), kicks every obstacle on the field whose
+                                             panel behind is free (BN4_OBSTACLE_KICKED; sound 0xAA where there are more than one), or
+                                             sets an ice cube down before him (BN4_COLDMAN_CHIP_CUBE) and kicks it (sound 0x150, bits
+                                             0x21, BN4_REGION_SPAWN_FROZEN), and is gone */
+#define BN4_COLDMAN_CHIP_SPAWN 0x080CC2C0u /* ... his spawner: GutsMan's chip's shape (BN4_GUTSMAN_CHIP_SPAWN) but no parent, the word's
+                                             address at his +0x4C and the word set with a str (a u32 where BN6's object has a byte) */
+#define BN4_COLDMAN_CHIP_CUBE 0x080E13FCu /* ... his ice cube (the third kind's 0xA3, to 0x080E15C8; its spawner 0x080E159C, sound 0xAA as it is
+                                             set down): it slides down the row (+0x40 a frame) once a hit leaves bits of 0xFC in its
+                                             collision's +0xD (BN4_COLL_HIT_BITS), and breaks where an alliance's hit takes it (0x0C800000
+                                             of its +0x54) or it meets a panel it may not cross, sound 0xA3. BN6's own third kind 0xA3
+                                             (0x080DB0BC) is the same cube but its look, sounds, an effect and its mask (0x3C of +0xF) */
+#define BN4_SPRITE_UNPACK     0x08002BA6u /* r0 an enemy id: its battle sprite, where it is packed (LZ77), unpacked into a cache of eight
+                                             slots before it is drawn (1 where it was); BN6 keeps no such cache */
+#define BN4_OBSTACLE_KICKED   0x0800B44Cu /* r0 an obstacle, r1 1 where the panel behind it is free: the kicker's (r5's) side and power given
+                                             it where r1 is set, and 0x2000, or with r1 0x4000, ORed into its collision's BN4_COLL_STRUCK
+                                             (BN6_OBSTACLE_KICKED, 0x1000 and 0x2000 there) */
 /* A support chip's object's generic states, which every such type's tables name (BN6's the same places of its own types'
  * tables, BN6_SUPPORT_OBJECT_*: tools/xchiprecipe_bn4.py TWINS, each pair read in both ROMs) */
 #define BN4_SUPPORT_OBJECT_BEGIN 0x08008BD8u /* its state 0 (+8): its side's turn of the time freeze asked for */

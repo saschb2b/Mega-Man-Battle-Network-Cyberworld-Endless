@@ -110,7 +110,9 @@ the version the act's band takes, with his ice cubes and his IceCube's
 name on BN4's own banner, moved into BN6's engine and proved against
 BN4's battle ([ColdMan built](../../multirom/bn4-navis.md#coldman-built)).
 His Navi chip stays his Guardian Data's, as every BN4 Navi's is: the
-season brings someone to meet, not more power.
+season brings someone to meet, not more power. It is his own ColdMan
+from BN4 now, moved and proved (7 December 2026,
+[BN4's guardians](../bosses/bn4-navis.md#his-guardian-data)).
 
 ## Dad's gift and mail
 

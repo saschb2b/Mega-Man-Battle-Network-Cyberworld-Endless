@@ -211,6 +211,56 @@ static uint32_t side_stage(const XChipUnit *u, uint32_t routine) {
 	return at | 1u;
 }
 
+/* A BN4 Navi chip's unit whose object waits other frames than BN6's one Navi object (XChipUnit.waits: ColdMan's, BN4 0x080EAA88,
+ * waits 0x0A after MegaMan steps out and calls the Navi as that count runs out, waits 0x14 after the Navi is done and steps
+ * MegaMan in as it ends). BN6's object waits 0x1E in its state 0 and calls the routine in its state 4 the frame after, waits
+ * 0x1E in its state 8 and steps MegaMan in in its state 0xC, then 0x1E more. The words of its states' table that name its
+ * states 0, 8 and 0xC are aimed at stubs in the unit's home (XC4_HOME_STATES) that know the unit by its subfamily's word at
+ * +0x3C (BN6_CHIP_NAVI_SUB_WORD: its Navi's word, a u32 at +0x18, clears +0x19): for it, states 0 and 8 are BN6's but their
+ * count, set on their first frame, is BN4's less 2 and less 3 (so the routine is called and MegaMan stepped in on BN4's
+ * frames), and state 0xC steps MegaMan in and ends the object at once; for every other chip each is what the word named:
+ *   00 ldr r2,=out  02 ldr r3,=state 0  04 b 0C  06 ldr r2,=after  08 ldr r3,=state 8  0A b 0C
+ *   0C ldr r0,[r5,#0x3c]  0E cmp r0,#number  10 bne 24  12 ldrb r0,[r5,#0xb]  14 push {r0,r2,lr}  16 mov lr,pc  18 bx r3
+ *   1A pop {r0,r2}  1C cmp r0,#0  1E bne 22  20 strh r2,[r5,#0x20]  22 pop {pc}  24 bx r3
+ *   26 ldr r0,[r5,#0x3c]  28 cmp r0,#number  2A bne 42  2C push {lr}  2E ldr r0,[r5,#0x4c]  30 movs r1,#0  32 ldr r3,=step
+ *   34 mov lr,pc  36 bx r3  38 movs r0,#0x10  3A strb r0,[r5,#9]  3C movs r0,#0  3E strh r0,[r5,#0xa]  40 pop {pc}
+ *   42 ldr r3,=state 0xC  44 bx r3  46 nop  48 the six words */
+#define XC4_WAITS_SIZE 0x60u
+static void waits_stage(const XChipUnit *u) {
+	static const uint16_t thumb[36] = {
+		0x4A11, 0x4B12, 0xE002, 0x4A12, 0x4B12, 0xE7FF, 0x6BE8, 0x2800, 0xD108, 0x7AE8, 0xB505, 0x46FE, 0x4718, 0xBC05,
+		0x2800, 0xD100, 0x842A, 0xBD00, 0x4718, 0x6BE8, 0x2800, 0xD10A, 0xB500, 0x6CE8, 0x2100, 0x4B09, 0x46FE, 0x4718,
+		0x2010, 0x7268, 0x2000, 0x8168, 0xBD00, 0x4B06, 0x4718, 0x46C0,
+	};
+	static const uint32_t refs[3] = { BN6_CHIP_NAVI_OUT_REF, BN6_CHIP_NAVI_AFTER_REF, BN6_CHIP_NAVI_IN_REF };
+	static const uint32_t states[3] = { BN6_CHIP_NAVI_OUT, BN6_CHIP_NAVI_AFTER, BN6_CHIP_NAVI_IN };
+	static const uint8_t at_stub[3] = { 0x00, 0x06, 0x26 };
+	_Static_assert(XC4_HOME_STATES + XC4_WAITS_SIZE <= XC4_HOME_SIZE, "the waits' stubs' room");
+	uint32_t at = u->home + XC4_HOME_STATES, before[3];
+	bool bad = u->kind != XCHIP_NAVI || u->wait || u->step_in || u->side || u->code.nstates || u->waits[0] < 2 || u->waits[1] < 3 ||
+		XC4_HOME_VENEERS + xvirus_shims_room(&u->code) > XC4_HOME_STATES;
+	for (int k = 0; k < 3; ++k) {
+		before[k] = xv_read32(refs[k]);
+		bool ours = (before[k] & ~1u) >= XC4_HOMES && (before[k] & ~1u) < XC4_CODE;
+		bad = bad || (before[k] != (states[k] | 1u) && !ours);
+	}
+	if (bad) {
+		xv_fail("its waits %#x, %#x: no Navi chip's unit, its home's place taken, or BN6's Navi object's states not at %08x, %08x, %08x",
+			u->waits[0], u->waits[1], (unsigned)BN6_CHIP_NAVI_OUT, (unsigned)BN6_CHIP_NAVI_AFTER, (unsigned)BN6_CHIP_NAVI_IN);
+		return;
+	}
+	uint8_t *p = xv_put(at, XC4_WAITS_SIZE, true);
+	if (!p) return;
+	for (int i = 0; i < 36; ++i) put16(p + 2 * i, (i == 7 || i == 20) ? (uint32_t)(thumb[i] | u->number) : thumb[i]);
+	put32(p + 0x48, u->waits[0] - 2u);
+	put32(p + 0x4C, before[0]);
+	put32(p + 0x50, u->waits[1] - 3u);
+	put32(p + 0x54, before[1]);
+	put32(p + 0x58, BN6_CHIP_NAVI_STEP | 1u);
+	put32(p + 0x5C, before[2]);
+	for (int k = 0; k < 3; ++k) xv_word(refs[k], emu_read32(refs[k]), (at + at_stub[k]) | 1u);
+}
+
 /* its entry in its table: the grown attack families' (its family), or the grown routines' (its subfamily), each holding
  * its stub first; `fresh` where the routines' tables are staged in this step (their stub there already), else grown by an
  * earlier one (the other game's units'); `code` the unit's own, or the unit's whose block holds its routine (XChipUnit.share) */
@@ -240,6 +290,8 @@ static void entry_stage(const XChipUnit *u, const XVirusFamily *code, bool fresh
 	if (u->side && !(to = side_stage(u, to))) return;
 	/* (a Navi chip's unit whose object sounds as it steps MegaMan in: BN6's object's last state through its stub) */
 	if (u->step_in) step_in_stage(u);
+	/* (a Navi chip's unit whose object waits BN4's frames: BN6's object's states 0, 8 and 0xC through its stubs) */
+	if (u->waits[0]) waits_stage(u);
 	if (xv_failed()) return;
 	/* (the grown routines are staged in this step: their stub there already; the attack families' grown before it) */
 	if (u->kind == XCHIP_ATTACK || !fresh) xv_word(at, stub, to);

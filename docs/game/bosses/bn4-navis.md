@@ -143,6 +143,9 @@ as EX, SP):
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):
 each comes in its guardian's place by itself once its row plays.
+ColdMan's V1 plays since 7 December 2026 (`bn4_chip_coldman`): his Data
+gives it at every depth while his SP sits out (`src/layer/xguardian.c`,
+`bn4_chip_of`).
 
 **No power yet.** BN6's guardians give their Cross, BN5's their Soul; BN4's
 Souls are being built (ThunSoul first, [BN4's Souls](../../multirom/bn4-souls.md)),

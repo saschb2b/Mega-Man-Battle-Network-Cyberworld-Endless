@@ -4017,6 +4017,146 @@ static const XcSong rollsoul_songs[] = { { 0x132, 0x208 } };
 	.sprites = rollsoul_sprites, .nsprites = (int)(sizeof rollsoul_sprites / sizeof *rollsoul_sprites), \
 	.effects = rollsoul_effects, .neffects = (int)(sizeof rollsoul_effects / sizeof *rollsoul_effects), \
 	.bytes = rollsoul_bytes, .nbytes = (int)(sizeof rollsoul_bytes / sizeof *rollsoul_bytes) }
+/* ---- ColdManChip: BN4's navi 0x49 (080CC2C1) as BN6's 0xc9; its chips 266 (712), 267 (713), 268 (714) ---- */
+/* its object, the fourth kind's 0x7b (080EAA88-080EAB58), not moved: BN6's Navi object in its place */
+/* its object waits ('0xa', '0x14') frames, BN6's Navi object ('0x1e', '0x1e', '0x1e'): the unit's waits (ColdMan's object steps MegaMan out and counts 0x0A down in the same frame (0x080EAADC-0x080EAAF2), calls the Navi's spawner on the frame its count goes under 0 (the eleventh), counts 0x14 down only while his word is 0 (0x080EAB16-0x080EAB22) and steps MegaMan in and ends on the frame that count goes under 0: no wait after the step in. BN6's object waits 0x1E out of its own state, calls the routine a frame after, waits 0x1E in a state of its own after the word and 0x1E more after its step in) */
+/* his spawner (080CC2C0) sets a word at BN6's object's +0x18 (SHAPE_WORD): the waits' stubs know the unit by +0x3C */
+/* the chip's Navi, the first kind's 0x56 (080CC04C-080CC3D8), which his spawner (080CC2C0) spawns: moved */
+/* his battle sprite 2:0xe (080CC09E): coldman's, list 2's 0x4f (seat 15) */
+/* its sprite 4:0x2 (080E1428): BN6's 4:0x91, copied */
+/* its effect 0x2: 0xc5, as TimeBomb moved it */
+/* its effect 0x2's sprite 5:0x2 is listed by MokoRus (5:0xec): installed with it */
+/* its effect 0x2: BN6's 0xc5, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x13's sprite 5:0xd is listed by MokoRus (5:0xeb): installed with it */
+/* its effect 0x13: BN6's 0xbd, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x15: 0xcb, as MokoRus moved it */
+/* its effect 0x15's sprite 5:0xd is listed by MokoRus (5:0xeb): installed with it */
+/* its effect 0x15: BN6's 0xcb, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x13's sprite 5:0xd, which MokoRus lists: listed by it too, the same number (5:0xeb), as its effect's row needs its sprite among its own */
+/* its sound 0xa3 (080E158A): BN4's song copied into the grown song table's slot 0x312, on BN4's player 9 */
+/* its sound 0xaa (080CC13C, 080E148C): BN4's song copied into the grown song table's slot 0x310, on BN4's player 29 */
+/* its sound 0xb0 (080CC0E0): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
+/* its sound 0x150 (080CC2A4): BN4's song copied into the grown song table's slot 0x311, on BN4's player 9 */
+/* its chip 267 (id 713) waits: its row is XREG_PENDING */
+/* its chip 268 is a dark chip of BN4's (row 714): a battle it is used in costs 20 max HP */
+/* its chip 268 (id 714) waits: its row is XREG_PENDING */
+
+static const XvBlock coldmanchip_blocks[] = {
+	{ 0x080CC04C, 0x080CC3D8, XC4_CODE + 0x8CA0, 0x7EF3D118u },
+	{ 0x080E13FC, 0x080E15C8, XC4_CODE + 0x9030, 0x24BA1433u },
+};
+static const XvData coldmanchip_data[] = {
+	{ 0x080CC05E, 0x080CC060, XV_RAW },
+	{ 0x080CC060, 0x080CC064, XV_POOL },
+	{ 0x080CC064, 0x080CC070, XV_TABLE },
+	{ 0x080CC100, 0x080CC104, XV_POOL },
+	{ 0x080CC104, 0x080CC110, XV_TABLE },
+	{ 0x080CC15C, 0x080CC160, XV_POOL },
+	{ 0x080CC160, 0x080CC164, XV_TABLE },
+	{ 0x080CC188, 0x080CC18C, XV_POOL },
+	{ 0x080CC18C, 0x080CC19C, XV_TABLE },
+	{ 0x080CC2BA, 0x080CC2BC, XV_RAW },
+	{ 0x080CC2BC, 0x080CC2C0, XV_POOL },
+	{ 0x080CC37E, 0x080CC380, XV_RAW },
+	{ 0x080CC380, 0x080CC388, XV_POOL },
+	{ 0x080CC3D6, 0x080CC3D8, XV_RAW },
+	{ 0x080E140E, 0x080E1410, XV_RAW },
+	{ 0x080E1410, 0x080E1414, XV_POOL },
+	{ 0x080E1414, 0x080E1420, XV_TABLE },
+	{ 0x080E1492, 0x080E1494, XV_RAW },
+	{ 0x080E1494, 0x080E1498, XV_POOL },
+	{ 0x080E14CE, 0x080E14D0, XV_RAW },
+	{ 0x080E14D0, 0x080E14D4, XV_POOL },
+	{ 0x080E14D4, 0x080E14E0, XV_TABLE },
+	{ 0x080E15C4, 0x080E15C8, XV_POOL },
+};
+static const XvPair coldmanchip_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002BA6, XC_STUBS },   /* his sprite unpacked (r0 0xBC, his enemy id 188: BN4's battle sprites of a Navi in LZ77 are unpacked into a cache of eight by this before they are drawn, its 1 or 0 read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's sprite from its seat, which the engine fills as the chip is used (XChipUnit.navis), so the call is the stub that returns 0 */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x08002FE2, 0x08002F90 },   /* project:research, SAME */
+	{ 0x080032B8, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x080032F0, XV_SPAWN4_3 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x08009A86, 0x0800C8F8 },   /* project:research, LAYOUT */
+	{ 0x08009E8C, 0x0800CC66 },   /* project:research, SAME */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x0800AB20, 0x0800E258 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB74, 0x0800E2AC },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x0800B44C, 0x0800F830 },   /* project:project:chips, DIFF (audited) */
+	{ 0x08012496, 0x08019892 },   /* project:research, DIFF (audited) */
+	{ 0x080129AC, 0x08019FB4 },   /* project:research, DIFF (audited) */
+	{ 0x080129FC, 0x0801A00E },   /* project:thunder, DIFF (audited) */
+	{ 0x08012D62, 0x0801A018 },   /* project:research, DIFF (audited) */
+	{ 0x08012D9A, 0x0801A04C },   /* project:research, DIFF (audited) */
+	{ 0x08012DC0, 0x0801A074 },   /* project:research, SAME */
+	{ 0x08012F44, 0x0801A0D4 },   /* project:research, DIFF (audited) */
+	{ 0x08012F74, 0x0801A140 },   /* project:thunder, LAYOUT */
+	{ 0x080143FC, 0x0801BBAC },   /* project:thunder, DIFF (audited) */
+	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x08014620, 0x0801BDDE },   /* search, SAME */
+	{ 0x080CD81E, 0x080C6C16 },   /* project:project:chips, SAME */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+	{ 0x080E621C, 0x080E5AE4 },   /* search, SAME */
+};
+static const XvPair coldmanchip_words[] = {
+	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
+};
+static const XvImm coldmanchip_imms[] = {
+	{ 0x080CC07E, THUMB_MOVS, 4, 0, 0x13, 0xBD },   /* its effect: 0x13 in BN4, 0xbd in BN6 (moved) */
+	{ 0x080CC09C, THUMB_MOVS, 2, 0, 0xE, 0x4F },   /* his battle sprite: BN4's list 2 0xe, the moved Navi's 0x4f in BN6 (coldman's) */
+	{ 0x080CC2C4, THUMB_MOVS, 0, 0, 0x56, 0xA3 },   /* the chip's Navi's type 0x56 (the first kind): moved, the dispatch's 0xa3 */
+	{ 0x080CC2D4, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E1424, THUMB_MOVS, 2, 0, 0x2, 0x91 },   /* its object's sprite: list 4 0x2 in BN4, 0x91 in BN6 (copied) */
+	{ 0x080E14A4, THUMB_LDR, 0, 1, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
+	{ 0x080E14FA, THUMB_LDRB, 0, 0, 0xD, 0xF },   /* collision data +0xd in BN4, +0xf in BN6 */
+	{ 0x080E1540, THUMB_MOVS, 4, 0, 0x15, 0xCB },   /* its effect: 0x15 in BN4, 0xcb in BN6 (moved) */
+	{ 0x080E1582, THUMB_MOVS, 4, 0, 0x2, 0xC5 },   /* its effect: 0x2 in BN4, 0xc5 in BN6 (moved) */
+	{ 0x080E15B2, THUMB_STRB, 1, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+};
+static const XvNumber coldmanchip_numbers[] = {
+	{ 0x080CC2BC, 0x0405FF01, 0x0405FF01 },   /* a collision region's spawn word (object_spawnCollisionRegion's r4: its hit's kinds), which BN6's own attacks pass the same (eight of its pools) */
+	{ 0x080E15C4, 0x0C800000, 0x0C800000 },   /* the hits word's bits ColdMan's Navi chip's ice cube tests to break where it is (BN4 0x080E14A6, its collision's +0x54, BN6's +0x70): the alliance words both games' hit passes OR in (0x0A800000's kin); BN6's own third-kind 0xA3, the same cube, tests the same word at the same place (0x080DB166, its pool 0x080DB284) */
+};
+static const XvType coldmanchip_types[] = {
+	{ 3, 0xA3, XV_TYPE_MOVED4, 0xA3 },   /* BN4's third-kind 0xa3, moved, the chips' page */
+	{ 1, 0xA3, XV_TYPE_MOVED, 0x56 },   /* BN4's first-kind 0x56, moved, the dispatch's 0xa3 */
+};
+static const XvSprite coldmanchip_sprites[] = {
+	{ 4, 0x02, 4, 0x91, XC4_ROOM_ROW(56), 0x1300 },   /* BN4's 4:0x2, the room's row 56 */
+	{ 5, 0x0D, 5, 0xEB, XC4_ROOM_ROW(57), 0x2300 },   /* BN4's 5:0xd, the room's row 57 */
+};
+static const XvId coldmanchip_effects[] = { { 0x13, 0xBD } };
+static const XvSoundCall coldmanchip_sound_calls[] = {
+	{ 0x080E158A, 0x312 },   /* its sound 0xa3: BN4's song at the grown table's slot 0x312 */
+	{ 0x080CC13C, 0x310 },   /* its sound 0xaa: BN4's song at the grown table's slot 0x310 */
+	{ 0x080E148C, 0x310 },   /* its sound 0xaa: BN4's song at the grown table's slot 0x310 */
+	{ 0x080CC0E0, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
+	{ 0x080CC2A4, 0x311 },   /* its sound 0x150: BN4's song at the grown table's slot 0x311 */
+};
+static const XcSong coldmanchip_songs[] = { { 0xA3, 0x312 }, { 0xAA, 0x310 }, { 0xB0, 0x1E2 }, { 0x150, 0x311 } };
+
+#define COLDMANCHIP_CODE { .name = "ColdManChip (BN4's)", .game = XROM_BN4_RED_SUN_US, \
+	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xB000), \
+	.blocks = coldmanchip_blocks, .nblocks = (int)(sizeof coldmanchip_blocks / sizeof *coldmanchip_blocks), \
+	.data = coldmanchip_data, .ndata = (int)(sizeof coldmanchip_data / sizeof *coldmanchip_data), \
+	.calls = coldmanchip_calls, .ncalls = (int)(sizeof coldmanchip_calls / sizeof *coldmanchip_calls), \
+	.words = coldmanchip_words, .nwords = (int)(sizeof coldmanchip_words / sizeof *coldmanchip_words), \
+	.imms = coldmanchip_imms, .nimms = (int)(sizeof coldmanchip_imms / sizeof *coldmanchip_imms), \
+	.numbers = coldmanchip_numbers, .nnumbers = (int)(sizeof coldmanchip_numbers / sizeof *coldmanchip_numbers), \
+	.types = coldmanchip_types, .ntypes = (int)(sizeof coldmanchip_types / sizeof *coldmanchip_types), \
+	.sound_calls = coldmanchip_sound_calls, .nsound_calls = (int)(sizeof coldmanchip_sound_calls / sizeof *coldmanchip_sound_calls), \
+	.sprites = coldmanchip_sprites, .nsprites = (int)(sizeof coldmanchip_sprites / sizeof *coldmanchip_sprites), \
+	.effects = coldmanchip_effects, .neffects = (int)(sizeof coldmanchip_effects / sizeof *coldmanchip_effects) }
 const XChipUnit xchips_bn4[] = {
 	{ XCHIP_SUPPORT, 0x26, 0xA6, 0x080E7A59, XC4_HOMES + 0x0, PANLSHT_CODE, panlsht_songs, (int)(sizeof panlsht_songs / sizeof *panlsht_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x19, 0x99, 0x080E5D79, XC4_HOMES + 0x400, SHOTSTAR_CODE, shotstar_songs, (int)(sizeof shotstar_songs / sizeof *shotstar_songs), 0, 0 },
@@ -4062,6 +4202,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_ATTACK, 0x28, 0xDE, 0x080ECF45, XC4_HOMES + 0xA400, WOODSOUL_CODE, woodsoul_songs, (int)(sizeof woodsoul_songs / sizeof *woodsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x25, 0xDF, 0x080ECCF3, XC4_HOMES + 0xA800, PROTSOUL_CODE, protsoul_songs, (int)(sizeof protsoul_songs / sizeof *protsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x1B, 0xE0, 0x080EC575, XC4_HOMES + 0xAC00, ROLLSOUL_CODE, rollsoul_songs, (int)(sizeof rollsoul_songs / sizeof *rollsoul_songs), 0, 0 },
+	{ XCHIP_NAVI, 0x49, 0xC9, 0x080CC2C1, XC4_HOMES + 0xB000, COLDMANCHIP_CODE, coldmanchip_songs, (int)(sizeof coldmanchip_songs / sizeof *coldmanchip_songs), 16, 0, 0x00, 0x0, 0, { 0x0A, 0x14 } },
 };
 const int xchips_bn4_count = (int)(sizeof xchips_bn4 / sizeof *xchips_bn4);
 
