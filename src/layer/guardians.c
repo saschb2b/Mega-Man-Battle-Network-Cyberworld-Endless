@@ -38,6 +38,9 @@ static const Guardian guardians[] = {
 	 * map; their poses super_body's */
 	[19] = { "Bass", "The Strongest Navi", 0x5B, -1, 232, 176, 40 },
 	[20] = { "Gregar", "It copies everything", 0x58, -1, 248, 128, 40 },
+	/* BN5's last boss, Nebula Grey (guardians.h GUARDIAN_NEBULA_GREY): no overworld sprite of his in BN5, a HeelNavi's body as
+	 * Nebula's two */
+	[22] = { "NebulaGrey", "Darkness of Nebula", GUARDIAN_NO_MUGSHOT, -1, 120, 112, 136 },
 	/* BN5's DarkMegaMan, mission 4's Darkloid (guardians.h GUARDIAN_DARKMEGA): no overworld sprite of his read yet */
 	[23] = { "DarkMega", "MegaMan's Own Dark", GUARDIAN_NO_MUGSHOT, -1, 104, 72, 152 },
 	/* BN5's (docs/game/bosses/bn5-navis.md): their faces and sprites copied in
@@ -90,6 +93,7 @@ const Guardian *guardian(int navi) {
  * for them where the layer made one, else without a face: the HeelNavi's
  * is the bystanders' (a playtester read SpoutMan's lines as a
  * bystander's); BN5's with their own, copied in (xnavi_guardian) */
+int guardian_nebula_grey_song;
 static int set_face[RIVAL_NAVIS];   /* the face + 1, 0 for none */
 
 int guardian_sprite(int navi) {

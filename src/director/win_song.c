@@ -66,6 +66,29 @@ void win_song_area(int xrom) {
 	said[2] = slot[1];
 }
 
+/* (the director's, between frames) the slot a battle's start plays in place of its record's byte, -1 the record's */
+static volatile int start_slot = -1;
+static bool start_hooked;
+
+static HookAct start_song(HookRegs *r, void *user) {
+	(void)user;
+	if (start_slot >= 0 && r->r[0] != 0x63) r->r[0] = (uint32_t)start_slot;
+	return HOOK_CONTINUE;
+}
+
+void win_song_start(int slot) {
+	static const uint32_t at[] = { BN6_START_SONG_0, BN6_START_SONG_1, BN6_START_SONG_2, BN6_START_SONG_3 };
+	if (slot >= 0 && !start_hooked) {
+		start_hooked = true;
+		for (size_t k = 0; k < sizeof at / sizeof *at; ++k)
+			if (!emu_hook(at[k], start_song, NULL)) {
+				fprintf(stderr, "win song: the hook on a battle's start song at %08x did not fit\n", (unsigned)at[k]);
+				start_hooked = false;
+			}
+	}
+	start_slot = start_hooked ? slot : -1;
+}
+
 void win_song_one_turn(int slot) {
 	one_turn = slot >= 0 && hook_win() ? slot : -1;
 }

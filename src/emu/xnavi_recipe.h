@@ -23,19 +23,21 @@
  * rebuilt (xnavi_room.h). BN5's Navi n (Team Colonel's 7-12, the Dark
  * Soul's 0x16, the Darkloids 13-16: ShadeMan, BlizzardMan, CloudMan,
  * CosmoMan; Team ProtoMan's 1-6: ProtoMan, GyroMan, SearchMan, NapalmMan,
- * MagnetMan, Meddy; Nebula's LarkMan 17 and GridMan 18) has its seat
- * XN_SEAT(n) (0-5, 6, 7-10, 11-16, 17-18): AI
- * XN_AI_OF(n), its V1 id XN_ID_OF(n), its versions' after it */
-#define XN_SEAT(n)    ((n) == 0x16 ? 6 : (n) >= 17 ? (n) : (n) >= 13 ? (n) - 6 : (n) >= 7 ? (n) - 7 : (n) + 10)
+ * MagnetMan, Meddy; Nebula's LarkMan 17 and GridMan 18; Nebula Grey 20,
+ * its last boss) has its seat XN_SEAT(n) (0-5, 6, 7-10, 11-16, 17-18,
+ * 21): AI XN_AI_OF(n), its V1 id XN_ID_OF(n), its versions' after it */
+#define XN_SEAT(n)    ((n) == 0x16 ? 6 : (n) == 20 ? 21 : (n) >= 17 ? (n) : (n) >= 13 ? (n) - 6 : (n) >= 7 ? (n) - 7 : (n) + 10)
 #define XN_FIRST_AI   25                  /* the first AI index past BN6's (the control's) */
 /* Team ProtoMan's AI indexes the control's 25 + n, 26-31, between it and
  * Team Colonel's 32 (no track's: BN5's from 32, BN4's from XN_BN4_FIRST_AI,
  * the families' a namespace of their own); every other's 32 + its seat */
-#define XN_AI_OF(n)   ((n) >= 1 && (n) <= 6 ? XN_FIRST_AI + (n) : (n) >= 17 && (n) <= 18 ? XN_NEBULA_FIRST_AI + (n) - 17 : 32 + XN_SEAT(n))
+#define XN_AI_OF(n)   ((n) >= 1 && (n) <= 6 ? XN_FIRST_AI + (n) : (n) >= 17 && (n) <= 18 ? XN_NEBULA_FIRST_AI + (n) - 17 : \
+	XN_SEAT(n) >= 19 ? XN_LATE_FIRST_AI + XN_SEAT(n) - 19 : 32 + XN_SEAT(n))
 #define XN_NEBULA_FIRST_AI 43             /* LarkMan's and GridMan's AI indexes 43-44: free between the Darkloids' 42 and BN4's 48 */
+#define XN_LATE_FIRST_AI 45               /* seats 19-21's AI indexes 45-47 (issue #1057: Nebula Grey's 47), before BN4's 48 */
 #define XN_FIRST_ID   0x1C4               /* the Navis' ids, from here (the control's first), */
 #define XN_IDS_END    XV_FIRST_ID         /* ... to here: seats 0-14, */
-/* ... and seats 15-18 (MagnetMan, Meddy, LarkMan, GridMan) past BN4's 25 seats, named by the
+/* ... and seats 15-21 (MagnetMan, Meddy, LarkMan, GridMan, 19-20, Nebula Grey) past BN4's 25 seats, named by the
  * families' archive as BN4's are (xnavi_install.c ids_set): the formula's
  * ids for Team ProtoMan, 0x1B0-0x1C3, are BN6's player's forms (its ids
  * table's type 2, 0x1A0-0x1C3), and 0x1F0-0x1FF hold four seats */
@@ -105,6 +107,16 @@
 #define XN_NEBULA_HOMES   FREE_NEBULA_HOMES
 #define XN_NEBULA_CODE    FREE_NEBULA_NAVI_CODE
 #define XN_NEBULA_ART     FREE_NEBULA_NAVI_ART
+/* Nebula Grey's (seat 21, slot 22: tools/xnavirecipe.py LATE_ROOMS) in a room of his own in the code zone (FREE_NEBULA_GREY):
+ * his home, his code room (his walk, 9,488 bytes) and his art's room; his battle sprite at FREE_NEBULA_GREY_ART's start
+ * (xnavi_sprites.c), the shared art's sixth room past it (once the fifth is full: BN5's MegaMan, his double's, first) */
+#define XN_GREY_HOME      FREE_NEBULA_GREY_HOME
+#define XN_GREY_CODE      FREE_NEBULA_GREY_CODE
+#define XN_GREY_ART       FREE_NEBULA_GREY_ROOM
+#define XN_GREY_ART_END   FREE_NEBULA_GREY_ROOM_END
+#define XN_GREY_SPRITE_ROOM 0xB400u
+#define XN_SHARED_SIX     (FREE_NEBULA_GREY_ART + XN_GREY_SPRITE_ROOM)
+#define XN_SHARED_SIX_END FREE_NEBULA_GREY_ART_END
 #define XN_DARK_IDS     512u   /* the ids the Dark Soul's chip AI reads, to 511: its records' room, 0x2C each */
 #define XN_DARK_RECORDS (FREE_CHIP_CODE - 0x6000u)   /* the Dark Soul's chip records (xnavi_dark.c): BN6's 512, each with the four bytes
                                                         its chip AI reads BN5's (XN_DARK_FIELDS), 0x2C each, to FREE_CHIP_CODE */
@@ -159,18 +171,27 @@
 #define XN_BN4_HELD_CHIP   1
 #define XN_BN4_HELD_WITH   2
 
-/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's or BN4's Navis', or
+/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis', or
  * DarkMegaMan's, xnavi_player.h) */
 static inline bool xn_code_at(uint32_t a) {
 	return (a >= XN_CODE && a < XN_ART) || (a >= XN_MORE && a < XN_MORE_ART) || (a >= XN_TEAM_CODE && a < XN_TEAM_ART) ||
-		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) ||
+		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART) ||
 		(a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
 }
-/* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's or XN_NEBULA_ART's) */
+/* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's or XN_GREY_ART's) */
 static inline bool xn_art_room(uint32_t a, uint32_t n) {
 	return (a >= XN_ART && a <= XN_SHARED_ART && n <= XN_SHARED_ART - a) || (a >= XN_MORE_ART && a <= XN_MORE_END && n <= XN_MORE_END - a) ||
 		(a >= XN_TEAM_ART && a <= XN_TEAM_SHARED && n <= XN_TEAM_SHARED - a) || (a >= XN_BN4_ART && a <= XN_BN4_END && n <= XN_BN4_END - a) ||
-		(a >= XN_NEBULA_ART && a <= FREE_NEBULA_SPRITES && n <= FREE_NEBULA_SPRITES - a);
+		(a >= XN_NEBULA_ART && a <= FREE_NEBULA_SPRITES && n <= FREE_NEBULA_SPRITES - a) ||
+		(a >= XN_GREY_ART && a <= XN_GREY_ART_END && n <= XN_GREY_ART_END - a);
+}
+/* ... whether [a, a + n) is in a room of the shared art (its first to its sixth) */
+static inline bool xn_shared_room(uint32_t a, uint32_t n) {
+	static const uint32_t rooms[][2] = { { XN_SHARED_ART, XN_END }, { XN_TEAM_SHARED, XN_TEAM_END }, { XN_TEAM_MORE, XN_TEAM_MORE_END },
+		{ XN_SHARED_FOUR, XN_SHARED_FOUR_END }, { XN_SHARED_FIVE, XN_SHARED_FIVE_END }, { XN_SHARED_SIX, XN_SHARED_SIX_END } };
+	for (size_t i = 0; i < sizeof rooms / sizeof *rooms; ++i)
+		if (a >= rooms[i][0] && a <= rooms[i][1] && n <= rooms[i][1] - a) return true;
+	return false;
 }
 
 /* BN5's attack family F as BN6's grown table holds it (xattack_grow.h): at
