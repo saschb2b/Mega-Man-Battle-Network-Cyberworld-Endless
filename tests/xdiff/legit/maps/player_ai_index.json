@@ -1,5 +1,5 @@
 {
- "why": "AIData +1 of a MegaMan of the player's kind moved from BN5 (an object whose NameID is one of these BN5 ids: DarkMegaMan's 0x18E-0x190, its ids table's type 2, AI 23): the player kind's AI index, which BN6's player kind keeps at the same number (src/emu/xnavi_player.h XN_PLAYER_AI; docs/rom/navis.md, DarkMegaMan in BN6's engine), not a virus family's. His CurAction of BN5's attack family 0x11, the player's buster, is BN6's 0x61: his copy of BN5's family (XN_FAMILY_OF; src/emu/xnavi_darkmega.c, darkmega_families), BN6's own 0x11 drawing no arm for a player of an AI past 0.",
+ "why": "AIData +1 of a MegaMan of the player's kind moved from BN5 (an object whose NameID is one of these BN5 ids: DarkMegaMan's 0x18E-0x190, its ids table's type 2, AI 23): the player kind's AI index, which BN6's player kind keeps at the same number (src/emu/xnavi_player.h XN_PLAYER_AI; docs/rom/navis.md, DarkMegaMan in BN6's engine), not a virus family's. His CurAction of BN5's attack family 0x11, the player's buster, is BN6's 0x61: his copy of BN5's family (XN_FAMILY_OF; src/emu/xnavi_darkmega.c, darkmega_families), BN6's own 0x11 drawing no arm for a player of an AI past 0. His object's +0x64 (a word) holds the chip his AI picks (his state 0 at 0x080F1F36: str r0,[r5,#0x64], from his chips' table, BN6's ids by the chip registry in his copy; DrkSword's by xnavi_player.c's stub): BN5's id read as BN6's (chip_places).",
  "ids5": [
   "0x18E",
   "0x18F",
@@ -10,5 +10,8 @@
  },
  "action": {
   "0x11": "0x61"
- }
+ },
+ "chip_places": [
+  "0x64"
+ ]
 }

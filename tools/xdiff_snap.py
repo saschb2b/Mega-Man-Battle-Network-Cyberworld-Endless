@@ -275,6 +275,7 @@ class Canon:
         self.player_ids = {int(x, 0) for x in pk.get('ids5', [])}
         self.player_ai_index = num(pk.get('bn5_to_bn6', {}))
         self.player_action = num(pk.get('action', {}))   # (his CurActions of BN5's families moved with him, BN6's numbers)
+        self.player_chip_places = {int(x, 0) for x in pk.get('chip_places', [])}   # (his object's u16 chip ids, BN5's as BN6's)
         self.overlay_kind = num(m['overlay_kind']['bn5_to_bn6']) if 'overlay_kind' in m else {}
         # (bytes of an enemy's AI data, or of an object of a moved type, its code writes from a pointer's low bytes: read as
         # the pointer they came from, byte k of the word at `pointer` in the same record)
@@ -1311,6 +1312,12 @@ def obj_cells(fa, fb, oa, ob):
                 cands = canon.sprite_number_map.get(key, [key])
                 l6, n6 = next((c for c in cands if c == (ob.o8(lo) // 4, ob.o8(no))), cands[0])
                 a = 4 * l6 if off == lo else n6
+            elif kind == 'T1' and oa.o16(OBJ_NAME_ID) in canon.player_ids and (off in canon.player_chip_places or
+                                                                               off - 1 in canon.player_chip_places):
+                # (a MegaMan of the player's kind's chip picked, BN5's id as BN6's: maps, player_ai_index, chip_places)
+                at = off if off in canon.player_chip_places else off - 1
+                ca, cb = canon.chip(5, oa.o16(at)), ob.o16(at)
+                a, b = (ca & 0xFF, cb & 0xFF) if off == at else (ca >> 8, cb >> 8)
             elif off in (OBJ_CHIP, OBJ_CHIP + 1) and kind == 'T1':
                 ca, cb = canon.chip(5, oa.o16(OBJ_CHIP)), ob.o16(OBJ_CHIP)
                 a, b = (ca & 0xFF, cb & 0xFF) if off == OBJ_CHIP else (ca >> 8, cb >> 8)

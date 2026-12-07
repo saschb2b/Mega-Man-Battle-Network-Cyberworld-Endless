@@ -4,9 +4,11 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "bn5.h"
 #include "bn5_darkmega.h"
 #include "bn6.h"
 #include "bn6_forms.h"
+#include "bn6_navis.h"
 #include "darkinvs.h"
 #include "bytes.h"
 #include "claims.h"
@@ -116,14 +118,38 @@ static HookAct form_name(HookRegs *r, void *user) {
 	return HOOK_JUMP;
 }
 
+/* (BN6_PLAYER_CHARGE_READ, r5 the player, r0 1 or 2) his charged power attack's time by BN5's table, as BN5's
+ * DeterminePowerAttackChargeTime (0x08010654) reads it for him: his AI data +5 or +7 its row, his side's buster's Charge
+ * (NaviStats +3) its column; 0xFF where the row is none */
+static HookAct charge_time(HookRegs *r, void *user) {
+	const uint8_t *d = XR[XROM_BN5_COLONEL_US].data;
+	if (!player_is(r->r[5]) || !d) return HOOK_CONTINUE;
+	uint32_t ai = hook_read32(r->r[5] + BN6_T1_AI_DATA), side = hook_read8(r->r[5] + BN6_T1_ALLIANCE) & 1u;
+	uint32_t row = hook_read8(ai + (r->r[0] == 1 ? 5u : 7u)), level = hook_read8(BN6_BATTLE_NAVI + side * BN6_BATTLE_NAVI_SIZE + 3u);
+	r->r[0] = row == 0xFF || row >= BN5_POWER_ATTACKS || level > 4 ? 0xFFu : get16(d + (BN5_CHARGE_TIMES - BUS) + BN5_CHARGE_ROW * row + 2u * level);
+	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
+	return HOOK_JUMP;
+}
+
 /* (BN6_PLAYER_INIT_AI_NEXT, r5 the player set up) his AI data BN5's 0x140 bytes, the DS chip AI's state past BN6's 0x100 */
 static HookAct init_ai(HookRegs *r, void *user) {
 	(void)user;
-	if (player_is(r->r[5])) darkinvs_adopt_side1(r->r[5]);
+	if (!player_is(r->r[5])) return HOOK_CONTINUE;
+	darkinvs_adopt_side1(r->r[5]);
+	/* (his side's chip AI's lists as BN5's battle leaves a side no save fills, every byte 0xFF (BN5's 0x0802BE1E and 0x0802BE30 fill them so): none of
+	 * its chips, so his chip AI's own pick finds none, as BN5's; BN6's are zeroed with the battle's RAM, chip 0 to it) */
+	uint32_t list = BN6_DARK_LISTS + (hook_read8(r->r[5] + BN6_T1_ALLIANCE) & 1u) * BN5_DARK_LIST_SIZE;
+	for (uint32_t k = 0; k < BN5_DARK_LIST_SIZE; k += 4) hook_write32(list + k, 0xFFFFFFFFu);
 	return HOOK_CONTINUE;
 }
 
 const XNavi *const xnavi_player_moved = &xnavi_darkmega.navi;
+
+bool xnavi_player_engine_copy(uint32_t from) {
+	/* (BN5's move's setAttack 0x0800F22C, its attack setup 0 0x0800F51A on, its family 0x11 and arm 0x080EBA9A on: the starts of
+	 * his blocks that tools/xdarkmega.py copies of them) */
+	return from == 0x0800F22Cu || from == 0x0800F51Au || from == 0x080EBA9Au;
+}
 
 bool xnavi_player_install(int which) {
 	static bool hooked;
@@ -139,6 +165,7 @@ bool xnavi_player_install(int which) {
 			emu_hook(BN6_COUNTER_TIME_PLAYER, form_name, (void *)(uintptr_t)BN6_COUNTER_TIME_SET) &&
 			emu_hook(BN6_PLAYER_CAN_ACT, form_name, (void *)(uintptr_t)BN6_PLAYER_CAN_ACT_YES) &&
 			emu_hook(BN6_PLAYER_POWER_STEP, form_name, (void *)(uintptr_t)BN6_PLAYER_POWER_DONE) &&
+			emu_hook(BN6_PLAYER_CHARGE_READ, charge_time, (void *)(uintptr_t)BN6_PLAYER_CHARGE_DONE) &&
 			emu_hook(BN6_PLAYER_MOOD_STEP, form_name, (void *)(uintptr_t)BN6_PLAYER_MOOD_END);
 		claims_end();
 	}

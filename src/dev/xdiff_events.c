@@ -645,6 +645,7 @@ bool xd_bn5_family_copy(uint32_t to) {
 static bool navi_code(const XvMoved *m) {
 	for (int k = 0; k < bn5_navis(); ++k) {
 		const XNavi *n = bn5_navi(k);
+		if (n == xnavi_player_moved && xnavi_player_engine_copy(m->from)) continue;   /* (his copies of the player's engine code) */
 		bool mine = false;
 		for (int v = 0; v < n->versions && !mine; ++v)
 			for (int i = 0; i < nspec_ids && !mine; ++i) mine = n->code.names[v] == spec_ids[i];

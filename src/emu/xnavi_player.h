@@ -75,6 +75,10 @@
 #define BN6_PLAYER_MOOD_STEP    0x08014336u   /* ldrb r0,[r5,#0x16] in 0x08014326, past ldrb r0,[r4,#1] whose compare BN6 dropped:
                                                  BN5's (0x08011A1C) skips the step's mood work for AI 23: on to its end */
 #define BN6_PLAYER_MOOD_END     0x080143A4u
+#define BN6_PLAYER_CHARGE_READ  0x08012F64u   /* ldr r4,[r5,#0x58] past the push of DeterminePowerAttackChargeTime (0x08012F62): his
+                                                 power attack (BN5's 0x2F, set by his set-up) a BN5 number, its time BN5's table's (r0 set),
+                                                 on to its pop */
+#define BN6_PLAYER_CHARGE_DONE  0x08012FAAu
 #define BN6_PLAYER_INIT_AI_NEXT 0x080172F8u   /* movs r1,#0x17 in the player's set-up, past BN6_PLAYER_INIT_AI: his AI data moved into
                                                  BN5's size there (darkinvs_adopt_side1) */
 
