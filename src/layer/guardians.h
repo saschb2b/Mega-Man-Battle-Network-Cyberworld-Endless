@@ -84,6 +84,9 @@ extern int guardian_nebula_grey_song;
 #define GUARDIAN_TEAM_FIRST 59
 #define GUARDIAN_TEAM_LAST  64
 static inline bool guardian_team(int navi) { return navi >= GUARDIAN_TEAM_FIRST && navi <= GUARDIAN_TEAM_LAST; }
+/* ... the older Net's legends (docs/game/bosses/legends.md; legend.h LEGEND_*): BN5's Bass 21, Nebula Grey 22, BN4's Bass 47
+ * (his seat 13), Duo 58 (seat 24), offered at the deep forks alone, in no pool */
+static inline bool guardian_legend(int navi) { return navi == 21 || navi == GUARDIAN_NEBULA_GREY || navi == GUARDIAN_BN4_FIRST + 13 || navi == GUARDIAN_BN4_FIRST + 24; }
 /* ... an older net's Navi a territory's guardian may be, BN5's six, Nebula's two, Team ProtoMan's or BN4's (xguardian.h:
  * fought at his moved ids, at the version his act's band takes) */
 static inline bool guardian_moved(int navi) {

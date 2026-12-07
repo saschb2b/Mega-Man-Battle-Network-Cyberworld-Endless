@@ -100,7 +100,7 @@ static bool xguardian_fits(int navi, int act) {
  * act of the run already) */
 static bool deep_candidate(int navi, int act, int biome) {
 	/* (the older Net's legends are no pool's: offered at the deep forks alone, docs/game/bosses/legends.md) */
-	if (navi == GUARDIAN_NEBULA_GREY || navi == GUARDIAN_BN4_DUO) return false;
+	if (guardian_legend(navi)) return false;
 	bool taken = false;
 	for (int a = 0; a < 4; ++a) taken |= run.biome_order[a] != biome && dressed_xguardian(a, run.biome_order[a]) == navi;
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
