@@ -1,0 +1,11 @@
+{
+ "why": "AIData +1 of a MegaMan of the player's kind moved from BN5 (an object whose NameID is one of these BN5 ids: DarkMegaMan's 0x18E-0x190, its ids table's type 2, AI 23): the player kind's AI index, which BN6's player kind keeps at the same number (src/emu/xnavi_player.h XN_PLAYER_AI; docs/rom/navis.md, DarkMegaMan in BN6's engine), not a virus family's.",
+ "ids5": [
+  "0x18E",
+  "0x18F",
+  "0x190"
+ ],
+ "bn5_to_bn6": {
+  "23": "23"
+ }
+}

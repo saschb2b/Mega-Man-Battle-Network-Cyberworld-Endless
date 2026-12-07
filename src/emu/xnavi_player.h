@@ -35,20 +35,28 @@
 #define BN6_PLAYER_KIND_STATES  0x080EB808u   /* the state tables (playerObject_update's first, 0x080EB7D8) */
 #define BN6_PLAYER_KIND_AI      0x080EBAF0u   /* the AI state's routines by struct1 +4 (0x080EBA74, the player's state 8) */
 #define BN6_PLAYER_KIND_STRUCT1 0x080EBB54u   /* struct1 (enemy_getStruct1's type 2) */
+#define BN6_PLAYER_KIND_STRUCT2 0x080EBC18u   /* struct2: a 6-byte row a version (enemy_getStruct2's type 2, 0x0800F23C), read by the
+                                                 enemy spawn (0x080076A0: HP, +0x2C its row's +4) */
 #define BN6_PLAYER_KIND_INIT    0x080EBCE0u   /* the set-up's own (0x0800F35C, the player's set-up's first call) */
 #define BN6_PLAYER_KIND_SPAWNED 0x080EBD44u   /* the spawn's end's own (0x0800F378) */
-#define BN6_PLAYER_KIND_DEFAULTS { 0x080EB86Cu, 0x080F1695u, 0x080F1600u, 0x080EBF9Du, 0x080EBF9Du }   /* BN6's at AI 23, in that order */
+#define BN6_PLAYER_KIND_DEFAULTS { 0x080EB86Cu, 0x080F1695u, 0x080F1600u, 0x080F1644u, 0x080EBF9Du, 0x080EBF9Du }   /* BN6's at AI 23, in
+                                                                                                                  that order */
 #define BN6_PLAYER_STATE_COUNT  9            /* the player's state table (0x080EB86C): generic 0-7, the AI state 8 */
 #define BN6_PLAYER_FORM_NAME    0x08017386u   /* bl 0x08015B22 in the player's set-up (0x080172F0): his NameID made his form's
                                                  (BN6_FORM_NAME_BASE + the form, 0x1A0 in none), which BN5's set-up (0x08013F54) has
                                                  none of: skipped for a moved MegaMan, his NameID his own (xnavi_player.c) */
 #define BN6_PLAYER_FORM_NAME_END 0x0801738Au  /* ... the instruction after it */
+#define BN6_PLAYER_COLL_ARG     0x080107CCu   /* movs r3,#0 in the player's collision's r3 (0x080107C0: 3 in a network battle, else 0),
+                                                 where BN5's (0x0800E510) gives 3 to a player-kind actor of AI 23 too, DarkMegaMan (his
+                                                 body's hit bits as an actor's): taken past for him to its movs r3,#3 */
+#define BN6_PLAYER_COLL_ARG_3   0x080107D0u
 
 typedef struct {
 	XNavi navi;          /* his code, ids and names as a Navi's (.code.ai XN_PLAYER_AI in the player's kind) */
 	XvRef ai_routine;    /* his AI's routine (BN5's table 0x080EB150, entry 23) */
 	XvRef init;          /* his set-up's (BN5's 0x080EB330) */
 	XvRef spawned;       /* his spawn's end's (BN5's 0x080EB390) */
+	uint32_t struct2;    /* his struct2, a row a version (BN5's 0x080EB270), in his blocks */
 	uint32_t chips;      /* his chips' table (BN5's chip id, a u32 each, then a pointer: 8 bytes a row), `nchips` rows */
 	int nchips;
 	uint32_t chip_movs;  /* a movs r0,#id; str r0,[r5,#0x64] of his whose BN6 id is past 0xFF (BN5's DrkSword, 188): made a bl to

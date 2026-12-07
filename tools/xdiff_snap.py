@@ -267,6 +267,10 @@ class Canon:
         self.panel_type = num(m['panel_type']['bn5_to_bn6'])
         self.ai_index = num(m['ai_index']['bn5_to_bn6'])
         self.navi_ai_index = num(m['navi_ai_index']['bn5_to_bn6']) if 'navi_ai_index' in m else {}
+        # (a MegaMan of BN5's player kind moved as one of BN6's, DarkMegaMan: his AI index the player kind's, legit.json's maps)
+        pk = m.get('player_ai_index', {})
+        self.player_ids = {int(x, 0) for x in pk.get('ids5', [])}
+        self.player_ai_index = num(pk.get('bn5_to_bn6', {}))
         self.overlay_kind = num(m['overlay_kind']['bn5_to_bn6']) if 'overlay_kind' in m else {}
         # (bytes of an enemy's AI data, or of an object of a moved type, its code writes from a pointer's low bytes: read as
         # the pointer they came from, byte k of the word at `pointer` in the same record)
@@ -1360,7 +1364,9 @@ def ai_cells(fa, fb, oa, ob):
         for k in range(4):
             a, b = ai5[w + k], ob.ai[w + k]
             if w + k == AI_INDEX:
-                a = (fa.canon.navi_ai_index if fa.canon.is_navi(5, oa.o16(OBJ_NAME_ID)) else fa.canon.ai_index).get(a, a)
+                nid5 = oa.o16(OBJ_NAME_ID)
+                a = (fa.canon.player_ai_index if nid5 in fa.canon.player_ids else fa.canon.navi_ai_index if fa.canon.is_navi(5, nid5)
+                     else fa.canon.ai_index).get(a, a)
             elif megaman and w + k in LOADOUT and a != 0xFF:
                 a = fa.canon.power_attack.get(a, a)
             elif w + k in pointer_bytes:

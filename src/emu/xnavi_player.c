@@ -67,12 +67,12 @@ static void tables(const XNavi *n) {
 	if (f->nstates != BN6_PLAYER_STATE_COUNT) { xv_fail("his state table, %d states", f->nstates); return; }
 	uint8_t *st = xv_put(f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates, true);
 	for (int i = 0; st && i < f->nstates; ++i) put32(st + 4 * i, xv_move_ref(f->states[i]));
-	uint32_t s1 = copy_of(f, f->struct1);
-	if (!s1) { xv_fail("his struct1 is not in his blocks"); return; }
-	static const uint32_t tables6[] = { BN6_PLAYER_KIND_STATES, BN6_PLAYER_KIND_AI, BN6_PLAYER_KIND_STRUCT1, BN6_PLAYER_KIND_INIT,
-		BN6_PLAYER_KIND_SPAWNED };
+	uint32_t s1 = copy_of(f, f->struct1), s2 = copy_of(f, p->struct2);
+	if (!s1 || !s2) { xv_fail("his struct1 or struct2 is not in his blocks"); return; }
+	static const uint32_t tables6[] = { BN6_PLAYER_KIND_STATES, BN6_PLAYER_KIND_AI, BN6_PLAYER_KIND_STRUCT1, BN6_PLAYER_KIND_STRUCT2,
+		BN6_PLAYER_KIND_INIT, BN6_PLAYER_KIND_SPAWNED };
 	static const uint32_t defaults[] = BN6_PLAYER_KIND_DEFAULTS;
-	const uint32_t mine[] = { f->home + XV_HOME_STATES, xv_move_ref(p->ai_routine), s1, xv_move_ref(p->init), xv_move_ref(p->spawned) };
+	const uint32_t mine[] = { f->home + XV_HOME_STATES, xv_move_ref(p->ai_routine), s1, s2, xv_move_ref(p->init), xv_move_ref(p->spawned) };
 	for (size_t k = 0; k < sizeof tables6 / sizeof *tables6 && !xv_failed(); ++k)
 		xv_word(tables6[k] + 4u * XN_PLAYER_AI, defaults[k], mine[k]);
 	/* (movs r0,#0; mvns r0,r0; adds r1,r0,#0; bx lr) */
@@ -82,7 +82,8 @@ static void tables(const XNavi *n) {
 	chips_set(p);
 }
 
-/* (BN6_PLAYER_FORM_NAME, r5 him) a moved MegaMan keeps his NameID, as BN5's set-up writes none */
+/* (BN6_PLAYER_FORM_NAME, r5 him) a moved MegaMan keeps his NameID, as BN5's set-up writes none; (BN6_PLAYER_COLL_ARG) and
+ * his collision's r3 is 3, as BN5's gives his AI: each on to `user` where he is the one set up */
 static HookAct form_name(HookRegs *r, void *user) {
 	if (!xnavi_player_is(r->r[5])) return HOOK_CONTINUE;
 	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
@@ -94,7 +95,9 @@ bool xnavi_player_install(void) {
 	if (!xnavi_install_player(&xnavi_darkmega.navi, XN_PLAYER_KIND, tables)) return false;
 	if (!hooked) {
 		claims_begin(XN_CLAIMS);
-		hooked = emu_hook(BN6_PLAYER_FORM_NAME, form_name, (void *)(uintptr_t)BN6_PLAYER_FORM_NAME_END);
+		/* (his collision's r3 BN5's 3, as for an actor: BN6_PLAYER_COLL_ARG; the same hook's test, his NameID) */
+		hooked = emu_hook(BN6_PLAYER_FORM_NAME, form_name, (void *)(uintptr_t)BN6_PLAYER_FORM_NAME_END) &&
+			emu_hook(BN6_PLAYER_COLL_ARG, form_name, (void *)(uintptr_t)BN6_PLAYER_COLL_ARG_3);
 		claims_end();
 	}
 	return hooked;

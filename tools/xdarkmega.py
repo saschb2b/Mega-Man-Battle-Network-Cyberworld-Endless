@@ -37,9 +37,10 @@ IDS5 = (0x18F, 0x18F, 0x18F, 0x190)   # BN5's ids of his versions V1, V2, V3, SP
                                       # second id of version 0, no battle's: BN6's V2 and V3 take V1's id's name and rows)
 REGION = (0x080F1E38, 0x080F2310)     # his records and code: struct1, his tables, his routines, to AI 24's
 STRUCT1 = 0x080F1E38
+STRUCT2 = 0x080F1E40   # (his struct2: four rows of six bytes, HP 800 each, right after his struct1)
 ROOTS = {'ai': 0x080F1ECA, 'init': 0x080F218E, 'spawned': 0x080F220A}
 # BN5's player kind's tables by AI (each 24 words) and BN6's (25), the entry 23 he takes in each
-TABLES5 = {'states': 0x080EAE90, 'struct1': 0x080EB210, 'update': 0x080EB2D0, 'init': 0x080EB330, 'spawned': 0x080EB390,
+TABLES5 = {'states': 0x080EAE90, 'struct1': 0x080EB210, 'struct2': 0x080EB270, 'update': 0x080EB2D0, 'init': 0x080EB330, 'spawned': 0x080EB390,
            'ai': 0x080EB150}
 # (his state table in BN5: the player's but its state 2)
 STATES5 = 0x080EB0AC
@@ -87,7 +88,7 @@ def derive(b5, b6, pairs):
         if v & ~1 != roots:
             sys.exit(f'xdarkmega: BN5\'s table {k} names {v:08X} for AI {AI}, not {roots:08X}')
     if b5.u32(TABLES5['states'] + 4 * AI) != STATES5 or b5.u32(TABLES5['struct1'] + 4 * AI) != STRUCT1 or \
-            b5.u32(TABLES5['update'] + 4 * AI) & ~1 != EMPTY5:
+            b5.u32(TABLES5['update'] + 4 * AI) & ~1 != EMPTY5 or b5.u32(TABLES5['struct2'] + 4 * AI) != STRUCT2:
         sys.exit('xdarkmega: BN5\'s player tables at AI 23 are not the ones read')
     d.walk_navi(f, sorted(ROOTS.values()))
     blocks = blocks_of(d, f)
@@ -218,6 +219,7 @@ def c_file(r):
     L += ['\t\t},', '\t\t.versions = XN_PLAYER_VERSIONS,', '\t},']
     L.append(f'\t.ai_routine = OWN(0x{ROOTS["ai"] | 1:08X}), .init = OWN(0x{ROOTS["init"] | 1:08X}), '
              f'.spawned = OWN(0x{ROOTS["spawned"] | 1:08X}),')
+    L.append(f'\t.struct2 = 0x{STRUCT2:08X},')
     L.append(f'\t.chips = 0x{CHIPS:08X}, .nchips = {r.nchips}, .chip_movs = 0x{CHIP_MOVS:08X},')
     L.append('};')
     return '\n'.join(L) + '\n'

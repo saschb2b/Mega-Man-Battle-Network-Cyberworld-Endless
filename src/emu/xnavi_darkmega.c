@@ -294,5 +294,6 @@ const XnPlayer xnavi_darkmega = {
 		.versions = XN_PLAYER_VERSIONS,
 	},
 	.ai_routine = OWN(0x080F1ECB), .init = OWN(0x080F218F), .spawned = OWN(0x080F220B),
+	.struct2 = 0x080F1E40,
 	.chips = 0x080F1F90, .nchips = 2, .chip_movs = 0x080F214A,
 };
