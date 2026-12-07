@@ -77,7 +77,7 @@ presence is what counts) for each Navi's ids.
 | 15-16 | CloudMan, CosmoMan | V2, V3 | Dark layers' Darkloids, both moved and proved (CosmoMan 9 November, CloudMan 12 November 2026: [Transplanted Navis](navis.md)) | None |
 | 17-18 | LarkMan, GridMan | V1, V2, V3 | Both moved and proved (12 November 2026, [Transplanted Navis](navis.md)), not yet met in a run | **M**: each as his area's second guardian where BN5's records set his SP (LarkMan's on Undernet 2, `0x08122488`; GridMan's on Oran Area 2, `0x08121650`: [BN5's Navis](../game/bosses/bn5-navis.md)) |
 | 19 | Bass (V1-V3, SP, DS, BassXX) | V1-V3 | No (BN6's own Bass is the super boss) | **M-L**: left for later where BN5 dresses the Graveyard ([Super bosses](../game/bosses/super-bosses.md)) |
-| 20 | Nebula Grey | Its two records, music 0x17 | No | **L**: BN5's final boss; weighed and left out with its theme ([BN5's music in a run](music.md)) |
+| 20 | Nebula Grey | Its two records, music 0x17 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); the run's last act's guardian where BN5 dresses the Graveyard as its Nebula Area, in half those runs, to BN5's Final Battle ([BN5's Navis](../game/bosses/bn5-navis.md)) | V2 and V3 (records 0x50, 0x51) fought by the band's rule as the six's; DS left out, as every DS |
 | 22 | The Dark Soul | | Chaos Unison's failure | None |
 | type 2, 23 | DarkMegaMan (`0x18F`), mission 4's Darkloid | | No | **M**: on BN5's chip AI, which the Dark Soul's move brought; left by Stage 4 |
 

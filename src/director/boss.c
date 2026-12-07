@@ -310,6 +310,8 @@ static void fight_begin(void) {
 	int version = moved ? party_version(B.foe_version, MOVED_VERSIONS) : 0;
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
 	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
+	/* (BN5's last boss to its Final Battle, his story records' song, where it is copied in: docs/multirom/music.md) */
+	if (guardian_nebula_grey(B.foe)) e.song = guardian_nebula_grey_song;
 	emu_encounters_hold(false);
 	/* (no running from a guardian, as from BN6's story bosses: a
 	 * playtester ran from CircusMan at 5 HP, healed beside the arena and
