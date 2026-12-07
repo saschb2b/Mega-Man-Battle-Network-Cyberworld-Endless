@@ -19,6 +19,11 @@
    "stops": true
   },
   {
+   "kind": "T3",
+   "type": "0x61",
+   "what": "Duo's hands: their animation set in their init in the battle's set-up (spawned by his init's tail, 0x080D9A48), their sprite updated by their update's after-step (0x080D9834: 0x080143FC, BN6's 0x0801BBAC, its pause test) from the fight's first frame in both games: their sprite by the fight's frames, duo_v1's t1 their count at BN6's same fight frame"
+  },
+  {
    "kind": "T1",
    "type": "0x10057",
    "what": "Bass's companion (the first kind 0x57, FireMan's, moved: its role T1_MOVED | 0x57), drawn in his own battle sprite (its spawn's r4 0x0E001908: list 2, his number, animation 0x0E): its animation set by its init in the battle's set-up and run by its after-step from the fight's first frame in both games, so by the fight's frames; bass_v1's t3 its count 4 in BN4 and at BN6's same fight frame, 3 a frame behind"

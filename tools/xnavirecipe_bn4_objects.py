@@ -248,6 +248,13 @@ KINDS_BY_VERSION = {
                              "attack's +0xC, his version (0x080C9018, the one decision that sets CurAction 10): 0x10, 0x11, "
                              "0x12, 0x12"),
 }
+# ... and where r4 is a kind by a compare of the Navi's version (movs r1,#a; its version against 3; movs r1,#b; then r4 0x1A00 | r1):
+# the spawn's site -> (its kinds, why)
+KINDS_BY_COMPARE = {
+    0x080C04DC: ((0x29, 0x33), "Duo's init's tail spawns the third kind's 0x02 (0x080C04C0) with kind 0x29, his SP's 0x33 "
+                               "(0x080C04C2-0x080C04D0)"),
+    0x080C0C06: ((0x29, 0x33), "Duo's state 14 spawns it again (0x080C0BF2-0x080C0C00), the same kinds"),
+}
 
 
 def install(pairs):
@@ -537,6 +544,7 @@ def effects_of(b4, b6, f, alloc, navis):
     flipped_effects(b4, b6, f, alloc)
     table_effects(b4, b6, f, alloc)
     pattern_effects(b4, b6, f, alloc)
+    helper_effects(b4, b6, f, alloc)
     navi_effect_sprites(b4, f, alloc, navis)
     f.effects = list(dict.fromkeys(f.effects))
 
@@ -569,6 +577,66 @@ EFFECT_CALLS = {
                     "a call of the effect spawner (0x080E18EE at 0x080145D2) with r4 its r2; BN6's twin 0x0801BD3C the same body "
                     "(map:bytes, SAME)"),
 }
+
+
+# A helper of his own block that spawns an effect with r4 its r2 + 0x100 (Duo's 0x080C07E0: r0 and r1 offsets from his panel,
+# then the effect spawner 0x080E18EE): its callers' r2 the ids, a movs each or a table's halfword; the helper -> its spawn's
+# site, the register, the tables its callers read (table -> (entries, entry size, the call that reads it)), the compares of
+# the id after a call, why
+EFFECT_HELPERS = {
+    0x080C07E0: dict(spawn=0x080C07FE, reg=2, tables={0x080C0D30: (5, 6, 0x080C0C8A)}, compares=(0x080C0C8E,),
+                     why="Duo's helper spawning an effect at an offset from his panel (r2 its id, r4 its id + 0x100): his states' "
+                         "calls with movs r2 (0x53, 0x54, 0x55) and his state 14's from its table of five (id, x, y halfwords), "
+                         "the id compared with 0x50 after (cmp r4)"),
+}
+
+
+def helper_effects(b4, b6, f, alloc):
+    """the effects EFFECT_HELPERS's helpers spawn: each id its callers hand them BN6's (a movs's, a table's byte, a compare's),
+    the helper's spawn's decision answered"""
+    for h, d in EFFECT_HELPERS.items():
+        if h not in f.walks:
+            continue
+        done, calls = True, {c for _, _, c in d['tables'].values()}
+        for e, w in sorted(f.walks.items()):
+            for site, t in sorted(w.bls.items()):
+                if t != h or site in calls:
+                    continue
+                v, chain = T.back_value(w, site, d['reg'])
+                got = effect_of(b4, b6, f, alloc, v) if v is not None and len(chain) == 1 and chain[0][1] == 'movs' else None
+                if got is None:
+                    done = False
+                    f.decide('effect', f'{site:08X}: an effect handed {h:08X} in r{d["reg"]} made otherwise ({chain})')
+                    continue
+                if got[0] != v:
+                    f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=d['reg'], rn=0, was=v, now=got[0],
+                                       why=f'its effect (r{d["reg"]} of {h:08X}): {v:#x} in BN4, {got[0]:#x} in BN6 ({got[1]})'))
+        ids = {}
+        for table, (n, size, _) in d['tables'].items():
+            for k in range(n):
+                e4 = b4.u16(table + size * k)
+                got = effect_of(b4, b6, f, alloc, e4)
+                if got is None:
+                    done = False
+                    f.decide('effect', f'{table + size * k:08X}: its table\'s effect {e4:#x} has no id of BN6\'s')
+                    continue
+                ids[e4] = got[0]
+                if got[0] != e4 and all(b[0] != table + size * k for b in f.bytes):
+                    f.bytes.append((table + size * k, e4, got[0], f'its effect of {h:08X}\'s table, entry {k}: {e4:#x} in BN4, '
+                                                                  f'{got[0]:#x} in BN6 ({got[1]})'))
+        for c in d['compares']:
+            i = T.decode(b4, c)
+            v = i.f[1]
+            if v not in ids:
+                done = False
+                f.decide('effect', f'{c:08X}: an effect id compared ({v:#x}) not among its table\'s')
+                continue
+            if ids[v] != v:
+                f.imms.append(dict(at=c, form='THUMB_CMP', rd=i.f[0], rn=0, was=v, now=ids[v],
+                                   why=f'its effect compared: {v:#x} in BN4, {ids[v]:#x} in BN6'))
+        if done:
+            f.decisions = [x for x in f.decisions if not (x[0] == 'effect' and x[1].startswith(f'an effect spawned at {d["spawn"]:08X} '))]
+            f.notes.append(f'{d["spawn"]:08X}: its effect by its callers\' r{d["reg"]} ({d["why"]})')
 
 
 def effect_of(b4, b6, f, alloc, e4):
@@ -674,6 +742,14 @@ def list_tables(b4, f, alloc, kinds):
         for k in ks:
             at = v + t['entry'] * k
             lst, num = b4.u8(at + t['sprite'][0]), b4.u8(at + t['sprite'][1])
+            if lst == 8 and f.s1.get('list') == 2 and num == f.s1.get('index'):
+                # (his own battle sprite, list 2 at his init's number: Duo's third kind 0x02's kinds 0x29 and 0x33, his hands;
+                # BN6's list 2 at his seat's, XNAVI_SPRITE_BN4, the list's offset the same)
+                if all(b[0] != at + t['sprite'][1] for b in f.bytes):
+                    f.bytes.append((at + t['sprite'][1], num, f.sprite['to_index'], f'its table\'s kind {k}: his own battle sprite, '
+                                                                                   f'list 2 {num:#x} in BN4, {f.sprite["to_index"]:#x} in BN6'))
+                f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and d[1].startswith(f'{at:08X}:'))]
+                continue
             if lst & 3 or lst // 4 not in LIST_MOVES:
                 continue
             to = LIST_MOVES[lst // 4]
@@ -841,6 +917,8 @@ def actors(b4, f, pairs):
 BANNER_AT = 0x08800000 + 0x750000 - 0x80   # (xnavi_recipe.h XN_BN4_SHIMS, XN_BN4_BANNER: XN_BN4_ART less 0x80)
 # ... and the obstacles' runner's shim below them (XN_BN4_OBSTACLE_RUN, 0x50 bytes): the Navis' code room ends there
 CODE_END = BANNER_AT - 0x50
+# ... and BN4's Duo's pre-step's below that (XN_BN4_PRESTEP_BOSS, 0xC0 bytes)
+CODE_END -= 0xC0
 BANNER = {
     0x08016454: ('XN_BN4_BANNER_SHOW0', 'BN4\'s chip-name banner of side 0 (r0 the id): the banner shim, BN6\'s dispatch 0x0801E792 '
                                         'with r0 0x4C and r3 the id'),

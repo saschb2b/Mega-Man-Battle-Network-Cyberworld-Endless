@@ -803,7 +803,9 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
     out, col, row = bytearray(p), i % 8, i // 8
     if out[PANEL_SIDE] == tabs['sides4'][i] and (col in (0, 7) or row in (0, 4)):
         out[PANEL_SIDE] = 0xFF if col in (0, 7) else (start or panels)[8 + col][PANEL_SIDE]
-    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i], tabs['spot'][i]
+    # (+0 the table's where BN4 draws the panel, 0 where it does not: BN4_PANEL_BLINKS' 0x40, the trace's byte there; Duo's back
+    # columns hidden, BN4_PANEL_HIDE and BN6's object_hidePanel)
+    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i] if p[PANEL_IN_FIELD] else 0, tabs['spot'][i]
     out[PANEL_COLUMN], out[PANEL_ROW] = col, row
     # (+7 the side as drawn, the field's update's copy of +3 each frame for the 18 in the field, 0x0800C7F4-0x0800C7F6; +4
     # the side of the field's start, which a grab leaves: bn4_chip_areagrab, BN6's column 4 with +3 0 and +4 1 from t35 on)
@@ -1016,9 +1018,6 @@ AI_NUMBER_WORDS = (0x08, 0x10)   # (MegaMan's AI data's words of numbers whose t
                                  # its leftover at +0x0B); +0x10 beside his B-and-direction window (1-8, BN6_AI_LEFT_WINDOW, +0x13))
 
 
-RAM_CACHE = (0x02000000, 0x02040000)   # (EWRAM, where BN4's sprite cache unpacks its LZ77'd sprites: cells)
-
-
 def cells(fa, fb, part, ba, bb, start=0, numbers=()):
     """the places two parts' bytes differ, a word that is a pointer in either by what it names (Frame.ptr: an object by
     its role and part, a panel; a pointer into a ROM as it is, BN4's ROM's data not yet read as BN6's); the words at
@@ -1031,12 +1030,11 @@ def cells(fa, fb, part, ba, bb, start=0, numbers=()):
                 sprites = getattr(fa.canon, 'sprites', ())   # (a moved family's sprite by its offset in it: bn4_sprites)
                 view = (sprite_ptr(sprites, fa.game, wa, bn4_cache(fa.fr) if fa.game == 4 else room_rows(fa)) or let_go(fa, fa.ptr(wa)),
                         sprite_ptr(sprites, fb.game, wb, bn4_cache(fb.fr) if fb.game == 4 else room_rows(fb)) or let_go(fb, fb.ptr(wb)))
-                # (the same word in both games, which BN4's sprite cache in its RAM happens to hold in its range, is a number
-                # and no pointer: BN4 unpacks a LZ77'd sprite there (BN4_SPRITE_PRELOAD; Bass's battle sprite, list 2 0x19, from
-                # 0x02014004 past 0x02020000), where BN6's copy lies in its own room, so a panel's column and row in a word,
-                # 0x02020000, read as a pointer into his sprite in BN4 alone: bass_v1's MegaMan's +0x10 at t1 and his 0x72's)
-                if view[0] != view[1] and not (wa == wb and fa.game == 4 and fb.game == 6 and RAM_CACHE[0] <= wa < RAM_CACHE[1] and
-                                                isinstance(view[0], tuple) and view[0][0] == 'sprite'):
+                # (a word the same in both games that one reads as a place in a moved sprite and the other as a number is no
+                # pointer: a frame's animations and panel, +0x10 to +0x13, 0x02020000 for animation 0 at (2,2), which Duo's
+                # battle sprite, 0xEE6C bytes cached from 0x02014004 in BN4, spans in duo_v1)
+                same = wa == wb and {view[0][0], view[1][0]} == {'sprite', 'raw'}
+                if view[0] != view[1] and not same:
                     out.append((part, k, view[0], view[1]))
                 k += 4
                 continue

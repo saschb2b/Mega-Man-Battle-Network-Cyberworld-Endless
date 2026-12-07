@@ -169,8 +169,10 @@ SONG_ART_END, SONG_STEP = ART0, 0x40
 EFFECT0, EFFECT_END, LIST5_0, LIST5_END, ROOM_EFFECT, EFFECT_LIST = 0x90, 0xA0, 0x98, 0xA0, 0x100, 4
 # ... and once 0x90-0x9F are spent (at SparkMan, the eleventh BN4 Navi), BN4's Navis' effects in the ids the chips' generator
 # leaves them (split on 11 November 2026, tools/xchiprecipe_bn4.py CHIP_EFFECTS 0xCF down to 0xB2): 0xE0-0xEC, which no
-# recipe names, then 0xB1 (0xB0 is BN5's Navis', xnavi_bn5.c), in that order
-EFFECT_MORE = tuple(range(0xE0, 0xED)) + (0xB1,)
+# recipe names, in that order; then, past them at Duo (7 December 2026), 0xDF down to 0xD0, the bottom of BN5's chips'
+# descending range (tools/xchiprecipe.py CHIP_EFFECT_BOTTOM; theirs reach 0xEE), which no recipe names. (0xB1, once their
+# last, is BN5's Navis' since they grew past 0xB0, xnavi_bn5.c; no BN4 Navi reached it)
+EFFECT_MORE = tuple(range(0xE0, 0xED)) + tuple(range(0xDF, 0xCF, -1))
 # ... and their lists' numbers past their own ranges likewise (list 5's 0x98-0x9F, list 4's from LIST4_0 up to BN5's chips'
 # 0xEF): the bottom of the chips' descending ranges (tools/xchiprecipe_bn4.py CHIP_LIST5 0xEF down, CHIP_LIST4 0x9F down)
 LIST4_END, LIST4_MORE, LIST5_MORE = 0xEF, (0x70, 0x80), (0xB0, 0xC0)
@@ -1503,14 +1505,6 @@ def table_art(b4, f, alloc, v):
         # (a table that holds no list: its object's sprite list 4 by a movs, its load's r1)
         lst = 0x10 if t['sprite'][0] is None else b4.u8(at + t['sprite'][0])
         num = b4.u8(at + t['sprite'][1])
-        own = getattr(f, 'own_sprite_to', None)
-        if lst == 4 * 2 and own is not None and num == f.s1['index']:
-            # (a Navi's own battle sprite, list 2 at his init's number: Bass's third kind 0x02's kinds 30 and 40, his afterimage;
-            # BN6's list 2 at his seat's number, XNAVI_SPRITE_BN4)
-            if own != num and all(b[0] != at + t['sprite'][1] for b in f.bytes):
-                f.bytes.append((at + t['sprite'][1], num, own, f'its table\'s kind {k}: his own battle sprite, list 2 {num:#x} in BN4, '
-                                                                f'{own:#x} in BN6 (XNAVI_SPRITE_BN4)'))
-            continue
         s = list4_sprite(b4, f, alloc, num) if lst == 0x10 else None
         if s is None:
             f.decide('sprite', f'{at:08X}: its table\'s kind {k} draws {lst // 4}:{num:#x}, which the generator moves none of')

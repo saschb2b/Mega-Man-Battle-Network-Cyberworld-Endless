@@ -57,6 +57,9 @@ static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST &&
 #define GUARDIAN_BN4_COLDMAN (GUARDIAN_BN4_FIRST + 15)
 /* ... LaserMan, seat 20 (BN4's V1 id 208), met in the deep alone where BN4's Undernet dresses it (xguardian_bn4_deep) */
 #define GUARDIAN_BN4_LASERMAN (GUARDIAN_BN4_FIRST + 20)
+/* ... Duo, seat 24 (BN4's V1 id 224), BN4's last foe: the last act's deep pool alone, never the tournament's, no Navi chip of
+ * BN4's (docs/game/bosses/bn4-navis.md, Duo) */
+#define GUARDIAN_BN4_DUO (GUARDIAN_BN4_FIRST + 24)
 /* ... Bass, seat 13 (BN4_BASS_SEAT: BN4's ShadeMan's, his V1 id 228 past BN4's 25 seats), the deep's alone where BN4's Undernet
  * dresses it, never a tournament's (docs/game/bosses/bn4-navis.md, Where, and how often) */
 #define GUARDIAN_BN4_BASS (GUARDIAN_BN4_FIRST + 13)

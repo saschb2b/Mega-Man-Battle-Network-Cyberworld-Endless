@@ -212,7 +212,7 @@ def collision_flags(f, w, site):
     if prev is not None and prev.form == 'movs' and prev.f[0] == 0 and tuple(w.insns[chain[0][0]].f[:2]) == (0, 0):
         v = prev.f[1] << chain[0][2]
     bits = {b: m for b, m in bn4_twins.INIT_FLAGS.items() if v is not None and v & b}
-    if v is None or len(chain) != 1 or sum(bits) != v:
+    if v is None or len(chain) != 1 + (len(chain) == 2 and chain[1][1] == 'lsls') or sum(bits) != v:
         f.decide('init', f'{site:08X}: its collision\'s flags {v} made by {chain}, not BN6\'s struct2 flags (INIT_FLAGS)')
         return False
     f.flags |= sum(bits.values())
@@ -289,12 +289,26 @@ def wraps(b4, x, generic):
     return [w.insns[a].form for a in sorted(w.insns)] == ['push', 'bl', 'pop'] and list(w.bls.values()) == [generic & ~1]
 
 
+# An engine state of BN4's a Navi's table names in a generic one's place, BN6's generic of that place standing in: its entry
+# -> (the place, why)
+STAND_INS = {
+    0x08010DF9: (2, 'Duo\'s deletion: BN4\'s generic 2 (0x08010D4D) by a table of three steps, its first the same, its second '
+                    'the explosions (BN4_EXPLOSIONS_SPAWN) and 0x5A frames of blinking without the generic\'s effect, its third a '
+                    'fade (0x08005AFC with 4, 4) waited on (0x08005B7C) before the deletion: BN6\'s deleted state, its explosions and '
+                    'blinking, ends the battle by its own fade; the fade before it not moved'),
+}
+
+
 def own_generic(b4, f, states, generic4, generic6):
     """its states 0-5: BN4's generic Navi state, BN6's of that place standing in, as for one only calling it (ThunderMan's
     1); or its own ending in a call of BN4's generic of that place (FireMan's 3-5, his companion told first; WindMan's 3
     and 4, his wind ended first), walked as its own in BN6's place, that call aimed at BN6's generic of the place"""
     for k in range(6):
         if k < len(states) and states[k] == generic4[k]:
+            continue
+        if k < len(states) and states[k] in STAND_INS and STAND_INS[states[k]][0] == k:
+            f.notes.append(f'its state {k} ({states[k] & ~1:08X}) an engine state of its own: BN6\'s {k} ({GENERIC_NAVI6_NAMES[k]}) in '
+                           f'its place ({STAND_INS[states[k]][1]})')
             continue
         x = states[k] & ~1 if k < len(states) else None
         if x and wraps(b4, x, generic4[k]):

@@ -46,6 +46,7 @@
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_METALMAN   0x55 /* (named as he joined the proved, as TopMan: his saw and red frame, his battle sprite's colours; his eight
                                 * views laid out as GutsMan's) */
+#define BN4_OW_DUO        0x61 /* (his mugshot's number, BN4_MUGSHOT_FACE: four animations, as WindMan's) */
 #define BN4_OW_BASS       0x62 /* (named as he joined the proved, as TopMan) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
