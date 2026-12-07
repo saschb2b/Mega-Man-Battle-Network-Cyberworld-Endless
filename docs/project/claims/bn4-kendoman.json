@@ -1,0 +1,22 @@
+{
+  "branch": "bn4-kendoman",
+  "what": "BN4's KendoMan moved into BN6's engine (seat 21: Navi AI 69, ids 0x3D4-0x3D7), his read of a side's player's AI data, proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
+  "takes": {
+    "enemy_ids": [
+      [
+        "0x3D4",
+        "0x3D7"
+      ]
+    ],
+    "navi_ai": [
+      [
+        "69",
+        "69"
+      ]
+    ]
+  },
+  "units": [
+    "KendoMan"
+  ],
+  "run": false
+}

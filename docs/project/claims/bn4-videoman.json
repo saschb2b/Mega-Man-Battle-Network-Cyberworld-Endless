@@ -1,0 +1,22 @@
+{
+  "branch": "bn4-videoman",
+  "what": "BN4's VideoMan moved into BN6's engine (seat 22: Navi AI 70, ids 0x3D8-0x3DB), proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
+  "takes": {
+    "enemy_ids": [
+      [
+        "0x3D8",
+        "0x3DB"
+      ]
+    ],
+    "navi_ai": [
+      [
+        "70",
+        "70"
+      ]
+    ]
+  },
+  "units": [
+    "VideoMan"
+  ],
+  "run": false
+}
