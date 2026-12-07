@@ -6,7 +6,7 @@
  * the legend's way beside the act's own: taken, he waits in the guardian's
  * place, staged as the super bosses are (super_boss.h super_grand), above
  * the act's band in a form his record and the Net choose, and his data pays
- * a GigaChip in place of the guardian's Navi chip and power. Who they are,
+ * a GigaChip in place of a Navi chip, beside the run's form's power. Who they are,
  * where each is offered, their forms and what they pay: numbers and rules,
  * their words in legend_lines.c. */
 #ifndef CW_LEGEND_H

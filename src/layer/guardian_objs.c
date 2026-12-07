@@ -90,8 +90,6 @@ static int guardian_chip(const GuardianStage *g, int *code) {
  * Nebula Navis, their Navi chips their pay, nor its last boss (docs/game/bosses/bn5-navis.md) */
 static const char *reward_power(int navi) {
 	/* (a form run: every guardian's pay, in the run's form, issue #774) */
-	/* (a legend's data pays his GigaChip, never a power: the trade for the act's guardian, docs/game/bosses/legends.md) */
-	if (run_legend_is(navi)) return NULL;
 	if (run.form != RUN_FORM_MIX) return powers_reward_text(navi, layer.biome, run.depth);
 	if (guardian_bn4(navi) || guardian_nebula(navi) || guardian_nebula_grey(navi)) return NULL;
 	return guardian_older(navi) || guardian_team(navi) ? xguardian_soul_words(navi) : powers_reward_text(navi, layer.biome, run.depth);
@@ -119,14 +117,16 @@ static void meeting(GuardianStage *g) {
  * said it twice, the owner found the reward's words far too many) */
 static const char *data_says(const GuardianStage *g) {
 	if (super_boss(g->navi)) return super_reward_words(g->navi, g->version);
-	if (run_legend_is(g->navi)) return legend_reward_words(g->navi);
+	/* (a legend's: in a form run the power it pays as every guardian's (forms_pay), beside his GigaChip; in the mix his own
+	 * words, no power: docs/game/bosses/legends.md, His data) */
+	if (run_legend_is(g->navi) && run.form == RUN_FORM_MIX) return legend_reward_words(g->navi);
 	return reward_power(g->navi);
 }
 
 /* The Cross his data gives the run, said in BN6's own box beside his chip
  * (a BN5 guardian's power is his Soul, a super boss's his own) */
 static const char *data_cross(const GuardianStage *g) {
-	if (run.form != RUN_FORM_MIX) return super_grand(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
+	if (run.form != RUN_FORM_MIX) return super_boss(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
 	return super_grand(g->navi) || guardian_moved(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
 }
 

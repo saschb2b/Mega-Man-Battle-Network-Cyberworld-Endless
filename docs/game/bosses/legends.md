@@ -68,9 +68,9 @@ BN6's own.
   that could go the other way. Challenge first, then the fantasy of a
   veteran meeting his old games' last bosses.
 - **The dialectic** is the run's, prepare or press on, at the deep acts'
-  climax: the act's guardian is the sure fight that pays his power (a
-  Cross, a Soul, his Navi chip); the legend is pressing on, a fight above
-  the band for a GigaChip and a record.
+  climax: the act's guardian is the sure fight, his HP held to the band;
+  the legend is pressing on, a fight above the band, the run at stake,
+  for a GigaChip in place of a Navi chip and a record.
 - **The loop layers**: the progression loop (the act's last fight, its
   climax made a choice) and the meta (his record across runs, his form
   by it, the Library's GigaChips). Nothing of it carries power to the
@@ -83,7 +83,8 @@ BN6's own.
 - **The patterns**: an optional superboss behind a choice (BN6's Bass
   behind his gate; Isaac's locked door beside the floor's exit; Hades'
   Chaos gate, its price said at the gate); bonus with drawback (the
-  legend's GigaChip against the guardian's power, and the run at stake);
+  legend's GigaChip against a fight the band no longer holds, the run at
+  stake);
   the honest telegraph (the fork's row says the way leads beyond any
   guardian, MegaMan's read says what he feels, before the choice);
   bosses who remember (his form by his record, as Bass's); foreshadowing
@@ -165,9 +166,29 @@ the Net's clock adding its tenth a notch as to any guardian.
 full heal, the NaviCust's draft, his record's zenny, and a GigaChip of his
 game's where it plays in BN6's battles: Nebula Grey HolyDrem, BN5's Bass
 CrossDiv, BN4's Bass BlakBarr, Duo RedSun; BN4's two BugCurse while their
-own sit out, and BigHook where none plays. No Cross, no Soul, no Navi
-chip: those are the guardian's, the price of the legend's way. Lost, the
-run ends as at any guardian.
+own sit out, and BigHook where none plays. In place of a Navi chip: none
+of the four has one in his game that plays here. His power is every
+guardian's ([MegaMan's forms](../meta/forms.md), What a guardian pays):
+none of the four has a Soul or a Cross of his own or a kind, so in CROSS,
+SOUL BN5 and SOUL BN4 his data pays a power of the form the run lacks,
+and in a run of before forms (the mix) none, as Nebula's Navis pay none
+there. Lost, the run ends as at any guardian.
+
+**What each of the nine pays, by form** (CROSS, SOUL BN5, SOUL BN4; the
+mix the old rule):
+
+| Navi | Where met | CROSS | SOUL BN5 | SOUL BN4 | The mix |
+| --- | --- | --- | --- | --- | --- |
+| MetalMan | the tournament | the champion's prize chips (no guardian's power: a round is no guardian) | the same | the same | the same |
+| KendoMan, VideoMan | the tournament | the champion's prize chips | the same | the same | the same |
+| LaserMan | the deep's guardian | a Cross the run lacks, his Navi chip (V1, SP from act 4) | a BN5 Soul it lacks, his chip | a BN4 Soul it lacks (MetlSoul among them once moved), his chip | his chip |
+| DarkMegaMan | act 5's Darkloid | the board's prize (a Server's at par): a Darkloid is no guardian | the same | the same | the same |
+| The four legends | a deep fork's legend | a Cross the run lacks, his GigaChip | a BN5 Soul it lacks, his GigaChip | a BN4 Soul it lacks, his GigaChip | his GigaChip |
+
+MetalMan's own Soul, MetlSoul, is wired by his own pull request; where
+he is a guardian (none of his places is yet) he pays it in SOUL BN4 as
+his own. Where a run holds every power of its form, a guardian's data is
+his chip alone, a legend's his GigaChip.
 
 ## As built
 
@@ -201,6 +222,7 @@ The calls made here on the owner's delegation, each one switch to turn:
    idea).
 2. **Their HP is their game's**, above the band (2000 to 4000), where a
    guardian's is held to it.
-3. **The trade**: his GigaChip for the guardian's power and Navi chip.
+3. **His pay**: every guardian's power by the run's form, and a GigaChip
+   in place of a Navi chip; the price of his way is the fight alone.
 4. **DarkMegaMan stays a Darkloid**, not a legend: 800 HP, BN5's own
    mission Darkloid.
