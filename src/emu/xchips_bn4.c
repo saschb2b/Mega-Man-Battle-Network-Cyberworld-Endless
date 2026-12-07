@@ -3073,7 +3073,7 @@ static const XcSong rollaro_songs[] = { { 0xB0, 0x1E2 }, { 0x132, 0x208 } };
 /* its effect 0x0's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x0: BN6's 0xc6, moved (no effect of BN6's draws its sprite's bytes) */
 /* its sound 0x70: BN4's song at slot 0x3a, the families' slot for it (FAMILY_SLOTS) */
-/* its sound 0xa2 (080D6ABE): BN4's song copied into the grown song table's slot 0x243, on BN4's player 30 */
+/* its sound 0xa2 (080D6ABE): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
 /* its sound 0xb0 (080D69B0): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
 /* its sound 0x122 (080D6A72): BN4's song copied into the grown song table's slot 0x244, on BN4's player 9 */
 /* its chip 215 (id 698) sits out: GodHammr, BigHamr's unit's Mega chip: its hit strikes its own hammer (an actor of 100 HP) and MegaMan too, and BN4's actor runner (0x08013F3E) finds the hammer's final damage (collision data +0x28) and plays its hurt sound 0xC8 where BN6's (0x0801B394) finds its +0x80 zero, both deleting it by the hit's flag 0x08000000 (bn4_chip_godhammr t57, BN6's hit flags with 0x80000000 more): BN6's hit pass on the struck actor to read */
@@ -3190,11 +3190,11 @@ static const XvSprite bighamr_sprites[] = {
 	{ 1, 0x04, 1, 0x7D, XC4_ROOM_ROW(48), 0x2800 },   /* BN4's 1:0x4, the room's row 48 */
 };
 static const XvSoundCall bighamr_sound_calls[] = {
-	{ 0x080D6ABE, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
+	{ 0x080D6ABE, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
 	{ 0x080D69B0, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
 	{ 0x080D6A72, 0x244 },   /* its sound 0x122: BN4's song at the grown table's slot 0x244 */
 };
-static const XcSong bighamr_songs[] = { { 0x70, 0x3A }, { 0xA2, 0x243 }, { 0xB0, 0x1E2 }, { 0x122, 0x244 } };
+static const XcSong bighamr_songs[] = { { 0x70, 0x3A }, { 0xA2, 0x313 }, { 0xB0, 0x1E2 }, { 0x122, 0x244 } };
 
 #define BIGHAMR_CODE { .name = "BigHamr (BN4's)", .game = XROM_BN4_RED_SUN_US, \
 	.home = XC4_SHIMS_HOME(XC4_HOMES + 0x8800), \
@@ -3630,7 +3630,7 @@ static const XcSong firesoul_songs[] = { { 0xA8, 0x285 } };
 /* its effect 0x6: 0xcf, as ShotStar moved it */
 /* its effect 0x6's sprite 5:0xa is listed by ShotStar (5:0xef): installed with it */
 /* its effect 0x6: BN6's 0xcf, moved (no effect of BN6's draws its sprite's bytes) */
-/* its sound 0xa2 (080EC132): BN4's song copied into the grown song table's slot 0x243, on BN4's player 30 */
+/* its sound 0xa2 (080EC132): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
 /* its sound 0xb7: BN4's song at slot 0x37, the families' slot for it (FAMILY_SLOTS) */
 
 static const XvBlock metlsoul_blocks[] = {
@@ -3674,9 +3674,9 @@ static const XvNumber metlsoul_numbers[] = {
 static const XvType metlsoul_types[] = {
 };
 static const XvSoundCall metlsoul_sound_calls[] = {
-	{ 0x080EC132, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
+	{ 0x080EC132, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
 };
-static const XcSong metlsoul_songs[] = { { 0xA2, 0x243 }, { 0xB7, 0x37 } };
+static const XcSong metlsoul_songs[] = { { 0xA2, 0x313 }, { 0xB7, 0x37 } };
 
 #define METLSOUL_CODE { .name = "MetlSoul (BN4's)", .game = XROM_BN4_RED_SUN_US, \
 	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xA000), \
@@ -4158,6 +4158,96 @@ static const XcSong coldmanchip_songs[] = { { 0xA3, 0x312 }, { 0xAA, 0x310 }, { 
 	.sound_calls = coldmanchip_sound_calls, .nsound_calls = (int)(sizeof coldmanchip_sound_calls / sizeof *coldmanchip_sound_calls), \
 	.sprites = coldmanchip_sprites, .nsprites = (int)(sizeof coldmanchip_sprites / sizeof *coldmanchip_sprites), \
 	.effects = coldmanchip_effects, .neffects = (int)(sizeof coldmanchip_effects / sizeof *coldmanchip_effects) }
+/* ---- MetalManChip: BN4's navi 0x3c (080C8103) as BN6's 0xbc; its chips 245 (700), 246 (701), 247 (702) ---- */
+/* its object serves 6 Navis by a table of their spawners: its chips' third parameter 0x10, 080C8102 */
+/* its object, the fourth kind's 0x42 (080E6A18-080E6B44), not moved: BN6's Navi object in its place */
+/* its object waits ('0x1e', '0x1e') frames, BN6's Navi object ('0x1e', '0x1e', '0x1e'): the unit steps MegaMan in at once (MetalMan's object waits 0x1E out of its state 0 as BN6's, calls the Navi the frame after, and on the frame his word is clear goes to its state 8, which steps MegaMan in and waits 0x1E before it ends (0x080E6AF8): BN6's state 0xC's work, with no wait of BN6's state 8 before it) */
+/* his spawner (080C8102) takes his panel as a halfword in r1 and his side in r3, which BN6's Navi object hands apart and not: the unit's entry a wrapper that joins the one and loads the other (R3_SIDE_XY) */
+/* the chip's Navi, the first kind's 0x40 (080C7D44-080C8120), which his spawner (080C8102) spawns: moved */
+/* his battle sprite 2:0x9 (080C7D6C): metalman's, list 2's 0x48 (seat 8) */
+/* its sound 0xa2 (080C80E4): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
+/* its sound 0xb0 (080C7E16): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
+/* its sound 0xb7: BN4's song at slot 0x37, the families' slot for it (FAMILY_SLOTS) */
+/* its chip 247 is a dark chip of BN4's (row 702): a battle it is used in costs 20 max HP */
+/* its chip 247 (id 702) waits: its row is XREG_PENDING */
+
+static const XvBlock metalmanchip_blocks[] = {
+	{ 0x080C7D44, 0x080C8120, XC4_CODE + 0x9200, 0x5B6D060Au },
+	{ 0x0800C09A, 0x0800C0A6, XC4_CODE + 0x95E2, 0xEE9C0802u },
+};
+static const XvData metalmanchip_data[] = {
+	{ 0x080C7D52, 0x080C7D54, XV_RAW },
+	{ 0x080C7D54, 0x080C7D60, XV_TABLE },
+	{ 0x080C7D60, 0x080C7D64, XV_POOL },
+	{ 0x080C7DC4, 0x080C7DC8, XV_POOL },
+	{ 0x080C7DDE, 0x080C7DE0, XV_RAW },
+	{ 0x080C7DE0, 0x080C7DEC, XV_TABLE },
+	{ 0x080C7DEC, 0x080C7DF0, XV_POOL },
+	{ 0x080C7DFE, 0x080C7E00, XV_RAW },
+	{ 0x080C7E00, 0x080C7E04, XV_POOL },
+	{ 0x080C7E04, 0x080C7E08, XV_TABLE },
+	{ 0x080C7E6E, 0x080C7E70, XV_RAW },
+	{ 0x080C7E70, 0x080C7E74, XV_POOL },
+	{ 0x080C7E74, 0x080C7E8C, XV_TABLE },
+	{ 0x080C7F38, 0x080C7F3C, XV_POOL },
+	{ 0x080C7F3C, 0x080C7F44, XV_RAW },
+	{ 0x080C809E, 0x080C80A0, XV_RAW },
+	{ 0x080C80A0, 0x080C80A4, XV_POOL },
+	{ 0x080C80EA, 0x080C80EC, XV_RAW },
+	{ 0x080C80EC, 0x080C80F0, XV_POOL },
+};
+static const XvPair metalmanchip_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002F22, 0x08002ED0 },   /* search, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x080032B8, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x08009C4C, 0x0800CA8C },   /* project:project:chips, DIFF (audited) */
+	{ 0x08009DA0, 0x0800CBD8 },   /* project:families-2, DIFF (audited) */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x08009ED8, 0x0800CCB2 },   /* search, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800B950, 0x0800FCFC },   /* search, SAME */
+	{ 0x0800BFF4, 0x08010022 },   /* project:project:chips, DIFF (audited) */
+	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x0802608C, 0x080302A8 },   /* project:research, SAME */
+	{ 0x080406A4, XC_STUBS },   /* flag 0x1187 tested (BN4_FLAG_1187_TEST) before his fist is aimed: set, he keeps still. A run never sets it, so the call is the stub that returns 0 (as NaviPowers' same call) */
+	{ 0x080C79A0, XN_BN4_CODE + 0x12978 },   /* metalman's copy of BN4's 080C79A0 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080CD81E, 0x080C6C16 },   /* project:project:chips, SAME */
+	{ 0x080E5B44, XN_BN4_CODE + 0x6978 },   /* searchman's copy of BN4's 080E5B44 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080F3E36, XN_BN4_CODE + 0x144A6 },   /* metalman's copy of BN4's 080F3E36 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+};
+static const XvPair metalmanchip_words[] = {
+};
+static const XvImm metalmanchip_imms[] = {
+	{ 0x080C7D6A, THUMB_MOVS, 2, 0, 0x9, 0x48 },   /* his battle sprite: BN4's list 2 0x9, the moved Navi's 0x48 in BN6 (metalman's) */
+	{ 0x080C7F50, THUMB_MOVS, 0, 0, 0xB7, 0x37 },   /* its sound 0xb7: BN4's copied into BN6's slot 0x37, a BN4 family's too */
+	{ 0x080C8106, THUMB_MOVS, 0, 0, 0x40, 0xA4 },   /* the chip's Navi's type 0x40 (the first kind): moved, the dispatch's 0xa4 */
+};
+static const XvType metalmanchip_types[] = {
+	{ 1, 0xA4, XV_TYPE_MOVED, 0x40 },   /* BN4's first-kind 0x40, moved, the dispatch's 0xa4 */
+};
+static const XvSoundCall metalmanchip_sound_calls[] = {
+	{ 0x080C80E4, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
+	{ 0x080C7E16, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
+};
+static const XcSong metalmanchip_songs[] = { { 0xA2, 0x313 }, { 0xB0, 0x1E2 }, { 0xB7, 0x37 } };
+
+#define METALMANCHIP_CODE { .name = "MetalManChip (BN4's)", .game = XROM_BN4_RED_SUN_US, \
+	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xB400), \
+	.blocks = metalmanchip_blocks, .nblocks = (int)(sizeof metalmanchip_blocks / sizeof *metalmanchip_blocks), \
+	.data = metalmanchip_data, .ndata = (int)(sizeof metalmanchip_data / sizeof *metalmanchip_data), \
+	.calls = metalmanchip_calls, .ncalls = (int)(sizeof metalmanchip_calls / sizeof *metalmanchip_calls), \
+	.words = metalmanchip_words, .nwords = (int)(sizeof metalmanchip_words / sizeof *metalmanchip_words), \
+	.imms = metalmanchip_imms, .nimms = (int)(sizeof metalmanchip_imms / sizeof *metalmanchip_imms), \
+	.types = metalmanchip_types, .ntypes = (int)(sizeof metalmanchip_types / sizeof *metalmanchip_types), \
+	.sound_calls = metalmanchip_sound_calls, .nsound_calls = (int)(sizeof metalmanchip_sound_calls / sizeof *metalmanchip_sound_calls) }
 const XChipUnit xchips_bn4[] = {
 	{ XCHIP_SUPPORT, 0x26, 0xA6, 0x080E7A59, XC4_HOMES + 0x0, PANLSHT_CODE, panlsht_songs, (int)(sizeof panlsht_songs / sizeof *panlsht_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x19, 0x99, 0x080E5D79, XC4_HOMES + 0x400, SHOTSTAR_CODE, shotstar_songs, (int)(sizeof shotstar_songs / sizeof *shotstar_songs), 0, 0 },
@@ -4204,6 +4294,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_ATTACK, 0x25, 0xDF, 0x080ECCF3, XC4_HOMES + 0xA800, PROTSOUL_CODE, protsoul_songs, (int)(sizeof protsoul_songs / sizeof *protsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x1B, 0xE0, 0x080EC575, XC4_HOMES + 0xAC00, ROLLSOUL_CODE, rollsoul_songs, (int)(sizeof rollsoul_songs / sizeof *rollsoul_songs), 0, 0 },
 	{ XCHIP_NAVI, 0x49, 0xC9, 0x080CC2C1, XC4_HOMES + 0xB000, COLDMANCHIP_CODE, coldmanchip_songs, (int)(sizeof coldmanchip_songs / sizeof *coldmanchip_songs), 16, 0, 0x00, 0x0, XC4_R3_ZERO, { 0x0A, 0x14 } },
+	{ XCHIP_NAVI, 0x3C, 0xBC, 0x080C8103, XC4_HOMES + 0xB400, METALMANCHIP_CODE, metalmanchip_songs, (int)(sizeof metalmanchip_songs / sizeof *metalmanchip_songs), 9, 0, 0x00, 0x0, XC4_R3_SIDE_XY, { 0x00, 0x00 }, 1 },
 };
 const int xchips_bn4_count = (int)(sizeof xchips_bn4 / sizeof *xchips_bn4);
 

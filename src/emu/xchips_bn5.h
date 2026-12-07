@@ -59,6 +59,10 @@ typedef struct {
 	                          and after the Navi is done, where BN6's Navi object waits 0x1E (ColdMan's 0x0A and 0x14), and it steps
 	                          MegaMan in as it ends: BN6's object's states 0, 8 and 0xC are aimed at stubs of the installer's in its
 	                          home (XC4_HOME_STATES) that keep BN4's frames for this unit's number alone (xchips_code.c waits_stage) */
+	uint8_t in_now;        /* (BN4's Navi chips' units) where not 0, BN4's object of the chip steps MegaMan in as soon as the Navi is done,
+	                          where BN6's Navi object waits 0x1E in its state 8 first (MetalMan's): that state is aimed at a stub of the
+	                          installer's in its home (XC4_HOME_IN_NOW) that goes on to BN6's state 0xC at once for this unit's number
+	                          alone (xchips_code.c in_now_stage) */
 } XChipUnit;
 
 extern const XChipUnit xchips_bn5[];

@@ -132,6 +132,9 @@ UNIT_AIMS = {
     'NaviPowers': {0x080406A4: ('XC_STUBS', "flag 0x1187 tested (BN4_FLAG_1187_TEST): set, an SP's column is 5 whatever the "
                                             "time. A run never sets it, so the call is the stub that returns 0 (movs r0,#0: "
                                             "its Z set, as BN4's clear flag leaves it for the bne after it)")},
+    'MetalManChip': {0x080406A4: ('XC_STUBS', "flag 0x1187 tested (BN4_FLAG_1187_TEST) before his fist is aimed: set, "
+                                              "he keeps still. A run never sets it, so the call is the stub that returns 0 (as "
+                                              "NaviPowers' same call)")},
     'ColdManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xBC, his enemy id 188: BN4's battle sprites of a Navi in "
                                              "LZ77 are unpacked into a cache of eight by this before they are drawn, its 1 or 0 "
                                              "read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's "
@@ -255,6 +258,9 @@ TWINS = {
     0x0800B0F6: (0x0800EB9E, 'chips'),   # an object struck: sound 0x6E and the hit's spark at its place
     # ... and what ColdMan's Navi chip calls:
     0x0800B44C: (0x0800F830, 'chips'),   # an obstacle given the kicker's side and power and its kick's bit (BN4_OBSTACLE_KICKED)
+    # ... and what MetalMan's Navi chip calls:
+    0x08009C4C: (0x0800CA8C, 'chips'),   # a panel broken where it stands free, else cracked, 1 back either way (audited)
+    0x0800BFF4: (0x08010022, 'chips'),   # a side's AI data (r0 the side): BN4's its block of the side's, BN6's its player's (audited)
 }
 # A moved third-kind object that is an actor: its update hands its state table to the actors' runner in r0 (TimeBomb's
 # bomb, 0x080D6CB6). BN6's runner numbers the engine's states 0-7 and an object's own from 8 where BN4's numbers 0-5 and
@@ -264,6 +270,19 @@ TWINS = {
 ACTOR_RUN4 = 0x08013F3E
 HOME_STATES = 0x380   # (XC4_HOME_STATES)
 AUDITS = {
+    (0x08009C4C, 0x0800CA8C): ('ok', "a panel (r0, r1) of a floor (0x10) broken (type 1, its flags' low bits 1) where none of its "
+                                     "occupants' flags is set, else cracked (type 3, flags + 0x40), 1 back either way, the crack's "
+                                     "sound: BN6's the same at its offsets (flags +0x14, type +2 and its drawn type +6) and its own "
+                                     "sound (0x97); but BN4's test of flag 0x20000 first (no change), which only BN4's type 5 gives "
+                                     "and no BN6 panel has, and BN4's occupants' mask 0x0F8A0080 where BN6's is 0x0F880080 (BN4's "
+                                     "0x00020000 that same type 5's bit). BN4's 0x08009BF0 is the same but its 0 after a crack "
+                                     "(ThunderMan's 0x71's pair with the same BN6 routine, tools/xnavirecipe_bn4_objects.py AUDITS). "
+                                     "MetalMan's Navi chip's fist lands with it (0x080C80CE) and plays its own sound after"),
+    (0x0800BFF4, 0x08010022): ('ok', "a side's AI data (r0 the side): BN4's its side's block (0x02035B20 + 0xC0 x side, the AI data its "
+                                     "player's object holds at +0x58), BN6's its side's player's (0x080103BC) +0x58, BN6 keeping no "
+                                     "block a side: the same data, MegaMan's, for the side MetalMan's Navi chip stands on, whose "
+                                     "Navi reads its keys (+0x24, +0x26) from it (0x080C8012), the same offsets in both "
+                                     "(xdiff_bn4.py AI_KEYS)"),
     (0x0800B44C, 0x0800F830): ('ok', "an obstacle kicked (r0 it, r1 1 where the panel behind it is free): the kicker's side and "
                                      "power written to it where r1 is set, and a bit ORed into its collision data's struck word "
                                      "(BN4's +0x68 by 0x08012F9C, BN6's +0x40 by 0x0801A16C): BN4's 0x2000 or, r1 set, 0x4000, "
@@ -419,6 +438,7 @@ UNITS = (
     ('attack', 0x25, 'ProtSoul'),
     ('attack', 0x1B, 'RollSoul'),
     ('navi', 0x49, 'ColdManChip'),
+    ('navi', 0x3C, 'MetalManChip'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table
@@ -467,7 +487,9 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xC1: 0x304,                 # (ProtSoul's shield, the third kind's 0x2B's init)
                0x8B: 0x305,                 # (the Guard state's shockwave's, its chips' path alone)
                # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
-               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312}   # (his ice cube set down, his kick, the cube's break)
+               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312,   # (his ice cube set down, his kick, the cube's break)
+               # (MetalMan's Navi chip's, docs/project/claims/bn4-metalman-chip.json)
+               0xA2: 0x313}                 # (his fist's landing)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding
@@ -775,6 +797,9 @@ UNIT_CALLS_IN = {
 # A routine of BN4's engine a unit copies where the project pairs it with BN6's (as tools/bn4_twins.py COPIED, for the unit
 # alone): the unit's name -> BN4's routine -> why
 UNIT_COPIED = {
+    'MetalManChip': {0x0800C09A: "his init's taking of his side's AI data (BN4_AI_TAKE: ldrb r0,[r5,#0x16]; bl 0x0800BFF4; str r0,"
+                                 "[r5,#0x58]), whose keys his Navi reads as the player aims his fist: no BN6 routine of its body "
+                                 "(BN6's Navis take one from a pool); copied, its call paired (0x08010022, BN6's a side's AI data)"},
     'NaviPowers': {0x08000BBC: "a frame count as a BCD time (hours to hundredths: six digits by the table at "
                                "0x08000C00, the frames' remainder x 0x1AAAA >> 16 by 0x08000A38, BN6's 0x08000C00), 0x99595999 "
                                "past 0x1499700 frames: BN6 keeps none (searched), so copied"},
@@ -1975,13 +2000,16 @@ def c_unit(f):
     step_in = SOUND_SLOTS.get(getattr(f, 'step_in', 0), 0)
     if getattr(f, 'step_in', 0) and not step_in:
         sys.exit(f'xchiprecipe_bn4: {f.name}\'s step-in sound {f.step_in:#x} has no slot (SOUND_SLOTS)')
-    # (a Navi chip's spawner handed r3 by a wrapper, its side or 0: XChipUnit.r3, tools/xchiprecipe_bn4_navi.py R3_SIDE, R3_ZERO)
-    side = {0: '', NV.R3_SIDE: 'XC4_R3_SIDE', NV.R3_ZERO: 'XC4_R3_ZERO'}[getattr(f, 'r3', 0)]
+    # (a Navi chip's spawner handed r3 by a wrapper, its side or 0, or with its panel joined: XChipUnit.r3, tools/xchiprecipe_bn4_navi.py
+    # R3_SIDE, R3_ZERO, R3_SIDE_XY)
+    side = {0: '', NV.R3_SIDE: 'XC4_R3_SIDE', NV.R3_ZERO: 'XC4_R3_ZERO', NV.R3_SIDE_XY: 'XC4_R3_SIDE_XY'}[getattr(f, 'r3', 0)]
     waits = getattr(f, 'waits', ())    # (a Navi chip's object of other waits than BN6's: XChipUnit.waits, tools/xchiprecipe_bn4_navi.py WAITS)
+    in_now = getattr(f, 'in_now', False)   # (... or that steps MegaMan in at once: XChipUnit.in_now, IN_NOW)
     rows = [f'\t{{ {KIND_C[f.kind]}, 0x{f.sub:02X}, 0x{f.number:02X}, 0x{f.entry | 1:08X}, {place(f.home, X4C_HOMES, "XC4_HOMES")}, '
-            f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side or waits else '') +
-            (f', 0x{step_in:X}' if step_in or side or waits else '') + (f', {side or 0}' if side or waits else '') +
-            (' , {{ {} }}'.replace(' ,', ',').format(', '.join(f'0x{w:02X}' for w in waits)) if waits else '') + ' },']
+            f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side or waits or in_now else '') +
+            (f', 0x{step_in:X}' if step_in or side or waits or in_now else '') + (f', {side or 0}' if side or waits or in_now else '') +
+            (' , {{ {} }}'.replace(' ,', ',').format(', '.join(f'0x{w:02X}' for w in waits)) if waits else (', { 0x00, 0x00 }' if in_now else '')) +
+            (', 1' if in_now else '') + ' },']
     # (its other subfamilies: their routines in its block, each a row that shares its code, a home of its own unused)
     for k, x in enumerate(f.subs[1:], 1):
         rows.append(f'\t{{ {KIND_C[f.kind]}, 0x{x:02X}, 0x{NUMBER0 + x:02X}, 0x{f.entries[k] | 1:08X}, '
