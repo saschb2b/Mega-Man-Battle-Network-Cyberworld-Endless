@@ -229,27 +229,6 @@
 #define BN4_OBSTACLE_STEP 0x080139A0u /* BN4_STEP_BEGIN's kin without the heavy hit's clear, the gear's step (BN6's twin 0x0801AD6A) */
 #define BN4_CHIP_GEARCHNG 0x17C       /* GearChng, an entry of BN4's chip names past its chips (380): MetalMan's attack's name */
 
-/* ColdMan, the thirteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, ColdMan built): his ice cube an actor, his
- * IceCube's name on BN4's chip-name banner */
-#define BN4_COLDMAN       0x080C9AECu /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_COLDMAN]): jump table 0x080C9B04 (init 0x080C9B10,
-                                       * update 0x080C9B78, dying BN4_NAVI_DYING) */
-#define BN4_COLDMAN_STATES 0x080C9B90u /* his state table: BN4's generic Navi 0-2, his own 3-5 ending in BN4's, his own 6-12 */
-#define BN4_COLDMAN_TAIL  0x080C9B60u /* his init past his collision's set-up: its hit effect 2 (0x08012F74), +0x81 1, +8 4, his update */
-#define BN4_ACTOR_STEP_HEAVY 0x080139D8u /* BN4_STEP_BEGIN with, after a heavy hit, its hits' damages cleared (0x08013588: 0x14 bytes
-                                          * from its collision data's +0x28): the ice cube's step (BN6's twin 0x0801AD9E, its
-                                          * 0x0801A6A6 from +0x80) */
-#define BN4_COLDMAN_CUBE      0x59        /* the third kind's ice cube (0x080D89D8 to 0x080D8BC8), an actor: its kinds by his version
-                                           * just below (0x080D89C0, 6 bytes each: animation, a byte unread, HP / 2, its break's
-                                           * effect kind, its break's sound as a u16), its states 0x080D8ABC run by BN4_ACTOR_RUN */
-#define BN4_COLDMAN_BANNER    0x71        /* the fourth kind's IceCube (0x080E9EAC to 0x080EA05C): time stopped (BN4's battle flags'
-                                           * 4), IceCube's name on its side's banner, its side's obstacles' HP 0, three cubes on its
-                                           * panels (+4, +5, +6) by the cube's spawner 0x080D8B9E, sound 0xAA, 60 frames */
-#define BN4_CHIP_BANNER0      0x08016454u /* BN4's chip-name banner of side 0 (r0 the chip id, r1 and r2 a power) */
-#define BN4_CHIP_BANNER1      0x080164B4u /* ... of side 1 (r3 0 too) */
-#define BN4_CHIP_BANNER_UP0   0x08016440u /* ... whether side 0's is still up (r0 1) */
-#define BN4_CHIP_BANNER_UP1   0x080164A4u /* ... side 1's */
-#define BN4_CHIP_ICECUBE      0x17E       /* IceCube, an entry of BN4's chip names past its chips (382): ColdMan's attack's name */
-
 /* SearchMan, the fifth BN4 Navi derived (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, SearchMan built): his hiding,
  * the engine's invisibility as BN6 has it at other offsets (bn6_panels.h BN6_COLL_INVISIBLE) */
 #define BN4_SEARCHMAN     0x080C11F8u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_SEARCHMAN]): jump table 0x080C1210, init
@@ -396,24 +375,6 @@
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
 
-/* Duo, BN4's last foe (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, Duo built): his own pre-step, his deletion an
- * engine state of its own, his back columns' panels hidden */
-#define BN4_DUO           0x080C03F4u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_DUO]): jump table 0x080C040C (init 0x080C0418,
-                                       * update 0x080C04E2: BN4_NAVI_PRESTEP_DUO, the runner on BN4_DUO_STATES, the present) */
-#define BN4_DUO_STATES    0x080C04F8u /* his state table: BN4's generic Navi 0, 3, 5, his own 1 and 4 ending in BN4's, his deletion
-                                       * BN4_DUO_DELETED at 2, his own 6-15 */
-#define BN4_DUO_DELETED   0x08010DF9u /* his state 2: BN4's generic 2's (0x08010D4D) by a table of three steps (0x08010E0C): its
-                                       * first the same, the explosions and 0x5A frames, a fade (0x08005AFC, 4, 4) waited on
-                                       * (0x08005B7C) before the deletion */
-#define BN4_DUO_TAIL      0x080C046Cu /* his init past his collision's set-up: 0x080C06B8, his hands (0x080D9A48, kept at +0x70),
-                                       * 0x080C04C0, his two back columns' six panels hidden by BN4_PANEL_HIDE, +8 4, his update */
-#define BN4_PANEL_HIDE    0x08009E74u /* a panel (r0 its column, r1 its row) not drawn: bit 0x40 of its BN4_PANEL_BLINKS byte (row * 8 +
-                                       * column cleared (every one 0x40 at the battle's start, 0x08009186; the field's draw tests it,
-                                       * 0x08009396); BN6's object_hidePanel (0x0800CE32, its panel data's +0 0) */
-#define BN4_DUO_EFFECT_AT 0x080C07E0u /* his helper: an effect (r2 its id, r4 its id + 0x100) at an offset (r0, r1) from his panel */
-#define BN4_VIDEOMAN_NEAR 0x080C3024u /* VideoMan's helper Duo's states call: a panel near the other side's player at random (his
-                                       * column and row by 0x0800A192, less one each by the RNG's bit 0, held to columns 1-5, rows 1-2) */
-#define BN4_SINE          0x08005D98u /* the sine table (0x80 signed halfwords; BN6's at 0x080065E0, the same bytes) */
-#define BN4_COSINE        0x08005E18u /* the cosine table (BN6's at 0x08006660) */
+#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan: past this header's 400 lines) */
 
 #endif

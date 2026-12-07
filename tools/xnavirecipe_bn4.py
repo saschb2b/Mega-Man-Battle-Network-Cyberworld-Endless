@@ -60,6 +60,7 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x22, 'BurnerMan', 184),
          (0x4A, 'ColdMan', 188),
          (0x3F, 'MetalMan', 160),
+         (0x29, 'LaserMan', 208),
          (0x2A, 'Duo', 224))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
@@ -104,6 +105,10 @@ NAVI_COPIED = {
                 'the panels found by 0x0800A0D8 into a buffer on the stack, one drawn by the RNG and swi 6; its own panel where '
                 'none), ColdMan\'s state 8\'s step (0x080C9D3A): another type\'s helper, no BN6 routine of its body; copied, '
                 'its table with it (NAVI_COPIED_DATA)',
+    # (LaserMan's: docs/multirom/bn4-navis.md, LaserMan built)
+    0x080BDD2C: 'a free panel on the other side\'s player\'s row (BurnerMan\'s block: the row by 0x0800A17A, its free panels '
+                'into a buffer on the stack by 0x0800A10E, the last of them back, r0 its column and r1 its row, r0 0 where none), '
+                'LaserMan\'s step\'s target (0x080BFED2): another type\'s helper, no BN6 routine of its body; copied',
     0x0800CA4A: 'a Soul Navi\'s attack\'s end with its CurAction alone (BN4_ATTACK_END_BARE: +0x10 0, CurAction 6, the attack\'s '
                 'variables\' first u16 0; none of BN4_ATTACK_END\'s requests, clear or flag): no BN6 routine of its body; copied, its '
                 'CurAction BN6\'s 8, its AI data\'s +0x70 BN6\'s +0xA0',
@@ -397,6 +402,7 @@ def navi_update(f, tw, uw):
     after its own call past the runner (FireMan's: pre-step, runner, his call, after-step, present); that call is BN6's post
     hook (table 5, which BN6's Navi frame 0x080F36A8 runs after its status dispatcher, as BN4's runs it after the runner)"""
     f.post = f.pre = None
+    f.pre_r4 = False
     f.pres = []
     f.prestep6 = PRESTEP6
     tcalls = [t for _, t in sorted(tw.bls.items())]
@@ -415,6 +421,18 @@ def navi_update(f, tw, uw):
         f.notes.append(f'its update calls {calls[0]:08X} before its pre-step: BN6\'s hook A (table 2, which BN6\'s Navi frame runs '
                        'after its pre-step, 0x080F368C), the two touching nothing of each other\'s')
         return
+    if tcalls == [NAVI4['after']] and calls[-3:] == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']] and len(calls) >= 5 and \
+            calls[0] == STOP4 and all(f.lo <= t < f.hi for t in calls[1:-3]) and stop_gate(uw):
+        # (LaserMan's 0x080BFB6E: bl 0x08007948; bne past his two calls to his pre-step. BN6's hook A runs after its pre-step, BN4's
+        # calls before it: his calls read and write his +0x22 and +0x60 to +0x68 and spawn his effects, the pre-step his own
+        # collision and statuses alone, so the order is not seen; the gate the dispatch's time-stop test, held at the fight's
+        # first frame too, as BurnerMan's calls' (STOP_GATED))
+        f.pres = [(STOP4, 'gate')] + [(t, None) for t in calls[1:-3]]
+        f.pre_r4 = True   # (r4 as BN4's object runner leaves it: his strike's spawn keeps it, 0x080BFCC8; laserman_v1 at t1001)
+        f.notes.append('its update calls ' + ', '.join(f'{t:08X}' for t in calls[1:-3]) + ' before its pre-step, past the battle\'s '
+                       'time-stop test (0x08007948, bne to its pre-step): BN6\'s hook A (table 2, after its pre-step, 0x080F368C), '
+                       'a shim of its home making the test (XV_FIGHT_STOP, a gate: XN_R0_GATE) and them in turn (XNavi.pre)')
+        return
     if not tcalls and len(calls) == 5 and calls[:2] == [NAVI4['prestep'], NAVI4['runner']] and calls[3:] == \
             [NAVI4['after'], NAVI4['present']] and f.lo <= calls[2] < f.hi:
         f.post = calls[2]
@@ -431,6 +449,19 @@ def navi_update(f, tw, uw):
         return
     f.decide('pre-step', f'its type routine calls {tcalls} and its update {", ".join(f"{t:08X}" for t in calls)}, not BN4\'s '
                          'Navi pre-step, runner and present, with its after-step in its type routine or after a call of its own')
+
+
+# BN4's battle time-stop test (its flags' bit 4; xnavirecipe_bn4_objects.STOP4)
+STOP4 = 0x08007948
+
+
+def stop_gate(uw):
+    """whether its update's call of STOP4 is followed by a bne to its call of the pre-step (its calls between skipped while time
+    is stopped)"""
+    stop = next(a for a, t in uw.bls.items() if t == STOP4)
+    pre = next(a for a, t in uw.bls.items() if t == NAVI4['prestep'])
+    i = uw.insns.get(stop + 4)
+    return i is not None and i.form == 'bcc' and i.text.startswith('bne') and i.target == pre
 
 
 # Tables of its moved objects' kinds whose bytes name a list 4 sprite their code loads (r1 a movs of 0x10, r2 a byte of the
@@ -496,7 +527,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     if f.s1['palette'] is not None:
         f.decisions = [d for d in f.decisions if not (d[0] == 'struct1' and d[1].endswith('gives no palette the generator reads'))]
     del f.walks[f.init]
-    f.roots += [r for r in (f.post, f.pre, getattr(f, 'init_tail', 0)) if r] + [t for t, _ in f.pres]
+    f.roots += [r for r in (f.post, f.pre, getattr(f, 'init_tail', 0)) if r] + [t for t, v in f.pres if v != 'gate']
     S.split_regions(f)
     f.dead = [(f.lo, tw), (f.init, T.walk(b4, f.init, region=(f.lo, f.hi))), (f.update, uw)]
     saved = dict(bn4_twins.COPIED)
@@ -543,6 +574,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     C.runner_r4(f)
     C.kept_17(f)
     C.battle_obstacles(f)
+    C.panel_args(f)
     C.push_bits(f)
     X4.pair_calls(f, pairs)
     navi_records(b4, f)
@@ -945,7 +977,9 @@ def c_navi(f):
             f'\t{{ 0x{k["at"]:08X}, {k["rd"]}, {k["rb"]}, 0x{k["was"]:X}, 0x{k["now"]:X} }},   /* {k["why"]} */\n' for k in f.fars) + '};\n'
     if f.pres:
         arrays += f'static const XnPreCall {n}_pre[] = {{\n' + ''.join(
-            f'\t{{ OWN(0x{t | 1:08X}), {"XN_R0_ANY" if v is None else v} }},\n' for t, v in f.pres) + '};\n'
+            (f'\t{{ BN6(XV_FIGHT_STOP | 1u), XN_R0_GATE }},   /* its update\'s time-stop test (0x{t:08X}), the calls after it skipped '
+             'while it is set */\n' if v == 'gate' else f'\t{{ OWN(0x{t | 1:08X}), {"XN_R0_ANY" if v is None else v} }},\n')
+            for t, v in f.pres) + '};\n'
     if getattr(f, 'actor_states', None):
         arrays += (f'static const XvRef {n}_actor_states[] = {{\n\t' + ', '.join(f'{k}(0x{a:08X})' for k, a in f.actor_states) +
                    ',\n};\n')
@@ -996,6 +1030,8 @@ def c_navi(f):
         L.append(f'\t.fars = {n}_fars, .nfars = {count("fars")},   /* (its loads past an immediate\'s reach, through shims of its home) */')
     if f.pres:
         L.append(f'\t.pre = {n}_pre, .npre = {len(f.pres)},   /* (its update\'s calls between its pre-step and its runner, its hook A\'s shim) */')
+        if getattr(f, 'pre_r4', False):
+            L.append('\t.pre_r4 = true,   /* (its hook A\'s calls with r4 its +0 byte, as BN4\'s object runner leaves it before its pre-step) */')
     if f.runner_r4:
         L.append('\t.runner_r4 = true,   /* (its states run with r4 its +0 byte, as BN4\'s Navi runner: xnavirecipe_bn4_objects.RUNNER_R4) */')
     if getattr(f, 'actor_states', None):

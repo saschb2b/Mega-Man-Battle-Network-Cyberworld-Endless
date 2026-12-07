@@ -1,0 +1,11 @@
+{
+ "bn4": "0x103",
+ "bn6": "0x318",
+ "clock": "state",
+ "chips": [
+  "0x110",
+  "0x111"
+ ],
+ "what": "LaserMan's chip's laser 0x103, its copy",
+ "why": "Played by the chip's LaserMan as he fires (BN4: ldr r0,=0x103 before its bl to PlaySoundEffect at 0x080CAD68); BN6: the copy's bl aimed at a shim of the unit's home that makes r0 0x318 and goes on to BN6's PlaySoundEffect (XvSoundCall), a state's: BN4's song 0x103 copied into slot 0x318 of BN6's grown song table. In this chip's specs alone (his chips 272 and 273), over LaserMan the Navi's row (his pool's 0xD0)"
+}

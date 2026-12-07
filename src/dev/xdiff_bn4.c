@@ -8,6 +8,7 @@
 #include "bn4.h"
 #include "bn4_battle.h"
 #include "bn6.h"
+#include "bn6_panels.h"
 #include "bytes.h"
 #include "devtools.h"
 #include "emu.h"
@@ -15,6 +16,7 @@
 #include "rom.h"
 #include "xnavi_bn4.h"
 #include "xnavi_bn4_sounds.h"
+#include "xpanels.h"
 #include "xvirus_bn4.h"
 #include "xvirus_shim.h"
 
@@ -188,6 +190,9 @@ static void panel_put(const Spec *s, int game, int i) {
 	uint32_t p = (uint32_t)(s->panels[i].row * 8 + s->panels[i].col);
 	if (game == 6) {
 		emu_write8(BN6_FIELD_PANELS + p * BN6_PANEL_SIZE + BN6_PANEL_TYPE, s->panels[i].type6);
+		/* (the Hole drawn as it is, as BN6's set type leaves it, where BN6's panel step never redraws the engine's own type:
+		 * laserman_holes) */
+		if (s->panels[i].type6 == XPANEL_HOLE) emu_write8(BN6_FIELD_PANELS + p * BN6_PANEL_SIZE + BN6_PANEL_ANIM, s->panels[i].type6);
 		return;
 	}
 	/* (BN4's: the type's byte and its side's beside it, +1, a u16 kept but for the type) */

@@ -48,6 +48,8 @@ static inline bool guardian_darkloid(int navi) { return navi >= GUARDIAN_DARKLOI
 static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST && navi <= GUARDIAN_BN4_LAST; }
 /* ... ColdMan, seat 15 (BN4's V1 id 188), December's guest of BN4's (docs/game/seasons/december.md) */
 #define GUARDIAN_BN4_COLDMAN (GUARDIAN_BN4_FIRST + 15)
+/* ... LaserMan, seat 20 (BN4's V1 id 208), met in the deep alone where BN4's Undernet dresses it (xguardian_bn4_deep) */
+#define GUARDIAN_BN4_LASERMAN (GUARDIAN_BN4_FIRST + 20)
 /* ... Duo, seat 24 (BN4's V1 id 224), BN4's last foe: the last act's deep pool alone, never the tournament's, no Navi chip of
  * BN4's (docs/game/bosses/bn4-navis.md, Duo) */
 #define GUARDIAN_BN4_DUO (GUARDIAN_BN4_FIRST + 24)
