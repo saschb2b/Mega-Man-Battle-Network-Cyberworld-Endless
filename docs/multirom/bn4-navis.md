@@ -2073,7 +2073,7 @@ in [BN4 Red Sun's tables](../rom/bn4.md) (Duo derived). What he asked:
 
 `bn4_duo_control` PASSes. **`duo_v1` PASSes** over its 1200 fight frames,
 `metalman_v1` with it on the merged tree. Three mutations break his port
-and each is caught: his state's return at BN4's CurAction 6 (t1), his
+and each is caught: his state's return at BN4's CurAction 6 (t69), his
 hands at his SP's kind (t1) and his sound 0xA0 at the pool's third slot
 (t654). Not seen by `duo_v1`, MegaMan idle: his states that spawn the
 effect helper's ids (a mutation of 0x53's id and of the compare passes),
