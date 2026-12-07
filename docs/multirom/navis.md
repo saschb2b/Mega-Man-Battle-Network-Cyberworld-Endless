@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "Transplanted Navis"
-description: "Issue #82's Navi track: BN5's Team Colonel Navis, the Dark Soul, all four Darkloids, Team ProtoMan's six (ProtoMan as DarkProto) and Nebula's LarkMan and GridMan moved into BN6's battle engine (`src/emu/xnavi_install.c`, `tools/xnavirecipe.py`), BN6's Navi tables grown, each proved frame by frame by `build.py xdiff`."
+description: "Issue #82's Navi track: BN5's Team Colonel Navis, the Dark Soul, all four Darkloids, Team ProtoMan's six (ProtoMan as DarkProto), Nebula's LarkMan and GridMan and its last boss Nebula Grey moved into BN6's battle engine (`src/emu/xnavi_install.c`, `tools/xnavirecipe.py`), BN6's Navi tables grown, each proved frame by frame by `build.py xdiff`."
 tags: [multirom, bn5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:45:00Z }
 ---
@@ -400,10 +400,10 @@ into the battle engine).
   `XN_MORE_IDS` + 4 (seat - 15)), his battle sprite list 2's 0x33, and a
   room of his own: home, code and art in the code zone (`FREE_BASS_NAVI`,
   `XN_BASS_*`), his battle sprite (67,606 bytes, the largest Navi's) in the
-  world zone's `FREE_BASS_SPRITES`, the shared art's sixth room past it
-  (`FREE_NAVI_SHARED_SIX`, `XN_SHARED_SIX`: his list 5 0x8 at list 5's
-  0xAA). The generator derives him last (`LATE` in `tools/xnavirecipe.py`),
-  so no other Navi's numbers moved. *His types:* his cape (the first
+  world zone's `FREE_BASS_SPRITE`; his list 5 0x8 at list 5's 0xAA in the
+  shared art's sixth room (Nebula Grey's, `XN_SHARED_SIX`). The generator
+  derives him last (`LATE_SEATS` in `tools/xnavirecipe.py`, after Nebula
+  Grey), so no other Navi's numbers moved. *His types:* his cape (the first
   kind's 0x57), his afterimages as he appears (the first kind's 0x29,
   whose spawner's BN6 twin spawns BN6's own 0x29: `SPAWNS_OTHER`) and the
   third kind's 0x72, 0x73 and 0x82 moved as his (the 0x73's spawner BN5's
@@ -412,7 +412,7 @@ into the battle engine).
   chips' and LarkMan's copies he spawns (`AFTER_CHIPS`: he installs after
   the chips' code, as DarkProto). BN5's 0x73 was in BN4's Navis' spare
   numbers (`TYPES3_NAVIS`), taken by none: out of it. *His numbers:* his
-  effects 0x69, 0x6A, 0x12, 0x13 and 0x31 the Navis' 0xB6-0xBA (0x69 and
+  effects 0x69, 0x6A, 0x12, 0x13 and 0x31 the Navis' 0xB7-0xBB (0x69 and
   0x6A from a byte table by his ring's kind, `EFFECT_TABLES`; 0x69, 0x6A
   and 0x31 draw his own battle sprite, named at his place); his cape's
   sprite a pool word his init hands it (`SPAWN_WORDS`), the image
@@ -426,6 +426,44 @@ into the battle engine).
   afterimages' sprite, their type, his arm's sprite, a state's number) and
   FAIL. His V1 and SP specs reach no effect of his ring (0x12 at
   0x0810292E is reached by none): left for a spec of his later versions.
+- **Nebula Grey** (AI 20, Navi AI 47, ids 0x3FC-0x3FF; `nebulagrey_v1`,
+  `nebulagrey_v1_keys`, `nebulagrey_sp`: PASS since 7 December 2026, issue
+  #1057), BN5's last boss, his two story records' (0x4F V1, 0x68 SP, BN5's
+  Final Battle 0x17). *His seat:* 21, past Bass's 19 (`XN_SEAT`'s special
+  case for AI 20; `XN_AI_OF` 45 + seat - 19 from seat 19), a room of his
+  own in the code zone (`FREE_NEBULA_GREY`: home, code, art; `XN_GREY_*`)
+  and one in the world zone for his battle sprite (list 2's 0x35, 45,984
+  bytes) and the shared art's sixth room past it (`FREE_NEBULA_GREY_ART`,
+  `XN_SHARED_SIX`). He installs after BN5's chips' code (`AFTER_CHIPS`): his
+  fire column is the chips' third-kind 0x56. *His types:* the first kind's
+  0x1A and 0x23, the third's 0x4F, 0xB5, 0xB6, 0xBD, 0xBE and the fourth's
+  0x4B, 0x63, 0x68, 0x71, 0x7A moved as his; BN5's thunder, the third
+  kind's 0x2A, which his dark lightning is (kind 2: list 3's 0x53, where
+  BN6's 0x2A draws list 4's 0x16 in palette 2), moved too, but at the
+  dispatch's 0xCA: the dispatch's 0x2A is BN4's families' copy of BN6's
+  thunder, so the generator learned a type moved at a number of its own
+  (`RENUMBERED`, its `XvType`'s `of` BN5's 0x2A, its spawner copied as
+  `SPAWNS_OTHER` and its `movs` made 0xCA), 0xCA taken from the top of
+  BN4's Navis' numbers (`TYPES3_NAVIS`). *What the generator learned
+  more:* a literal handed in r7 to the collision region's spawn
+  (0x080C4E72, which splits r7 into four bytes) is a number (`HIT_WORDS`:
+  his fire column's 0x02160010); the objects a hit mask names
+  (0x080172DA, BN6's 0x0801A4DC) audited as each engine's collision
+  layout; BN5's MegaMan (list 0's 0x0), whom his double draws, copied
+  through list 2's spill; his fourth kind's 0x68 turning to MegaMan is
+  apart from the highlight his 0x2A calls (`FLIP_APART`). *His sounds*
+  0x6B, 0x146 and 0x147 at slots 0x49, 0x1FD and 0x1FE: the two grown ones
+  need the song table grown, which `xsong_install_sound` now does for a
+  grown slot, as the Navis after the chips install before BN4's chips grow
+  it. *The comparator:* his ids, AI index and effects mapped; a Navi's own
+  third-kind numbers read by its spec's foes (`t3_type`'s `navis`: his
+  0x4F his own, not DrkLance's 0x6F; his 0x2A as 0xCA); four leftover
+  rules (`spawn_leftovers`: his 0xB6's +7, his 0x4B's and 0x71's +4 words
+  of numbers that can read as BN6's grown ROM, his 0xBD's +0x2C, the
+  explosion's +0x38 after his sound). Five mutations break his copy (the
+  thunder left at 0x2A, a state's number, an effect's number, the thunder's
+  sprite, the 0xB6 spawned as his 0xB5) and FAIL. Where a run meets him:
+  [BN5's Navis](../game/bosses/bn5-navis.md), Nebula Grey.
 - **CloudMan** (AI 15, AI 41 in BN6, ids 0x1E8-0x1EB; `cloudman_v1`,
   `cloudman_v1_keys`, `cloudman_sp`: PASS since 12 November). *His object
   types* (the third kind's 0x0B, 0x36, 0x37, 0x3D, 0x40, 0x41, 0x44, 0x5F)

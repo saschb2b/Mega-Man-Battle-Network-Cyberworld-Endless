@@ -334,6 +334,12 @@ static const struct { const char *first, *rematch, *revenge, *stronger, *defeat;
 		"You fell like all the rest.|Why come back?",
 		"I've grown stronger. I always do.|You're nothing to me.",
 		"Impossible... Not to you..." },
+	/* BN5's last boss, Nebula Grey, the darkness itself (our words: it speaks as the dark, never as a Navi) */
+	[22] = { "Darkness... never ends.|It will swallow you whole.",
+		"You scattered me once.|The dark always gathers again.",
+		"You were swallowed before.|Return to the dark.",
+		"The dark runs deeper now.|No light is left to you.",
+		"The dark... breaks apart..." },
 	/* BN5's Nebula Navis, the deep's pool's (our words too) */
 	[65] = { "Target sighted from above.|You won't see me strike!",
 		"You clipped my wings once.|They grew back sharper.",

@@ -129,6 +129,32 @@ the super boss's reward). He looks and speaks as BN6's Bass, the same
 Navi (BN6's face and cloaked sprite, our lines in his cold voice), his
 epithet the older net's; in battle he is BN5's, V1 to SP by the six's
 rule below. `--guardian 21` puts him in every deep act.
+**Nebula Grey, the last act's** (issue #1057, 7 December 2026). BN5's
+last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),
+Nebula Grey), guards where his game set him: the run's last act, the
+Graveyard's, where BN5 dresses it as its Nebula Area, in half those runs
+(a coin of the seed, "NGEY", as the six guard their areas), ahead of the
+deep's pool's roll; in the other half, and wherever another area dresses
+the Graveyard, the pool stands as before, and he is in no pool. He is
+guardian navi 22, one of the numbers no guardian held (21-23, inside
+rivals.sav's and the profile's room, so no save grows; Bass 21,
+DarkMegaMan 23). His battle plays BN5's Final Battle (song 0x17, his two
+story records'; [BN5's music in a run](../../multirom/music.md)), the area's
+prelude before it; his band, version and HP by the six's rule below. He
+has no Soul and BN5 no Navi chip of his: his Guardian Data pays its HP
+and zenny without a chip. He has no overworld sprite in BN5, so he stands
+in a HeelNavi's body as Nebula's two, and speaks as the dark, never as a
+Navi. `--guardian 22` puts him in every deep act. *The design*, by the
+game-design skill: the dialectic is the run's, prepare or press on, at
+its end, the last act's guardian its last test, where the run's dress
+says whose net this is (the honest telegraph: Nebula Area's look, its
+theme, then its master); the pattern a capstone at the end of a bounded
+arc, and variety a veteran meets (the core loop's lack 5) without a
+power across runs. Not a super boss: those keep BN6's own staging and a
+place no act's guardian has; he is the act's guardian, parity with the
+six. Weighed and left out: every deep act's pool (a final boss as one roll
+among many undersells him) and the short net (its acts end before the
+Graveyard).
 
 **His band**. BN5's story holds a record for each of them at
 V1, V2 and V3, its net one at SP ([Navis moved into BN6's battle engine](../../rom/navis.md), BN5's Navis). He is
