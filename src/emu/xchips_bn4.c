@@ -3073,7 +3073,7 @@ static const XcSong rollaro_songs[] = { { 0xB0, 0x1E2 }, { 0x132, 0x208 } };
 /* its effect 0x0's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x0: BN6's 0xc6, moved (no effect of BN6's draws its sprite's bytes) */
 /* its sound 0x70: BN4's song at slot 0x3a, the families' slot for it (FAMILY_SLOTS) */
-/* its sound 0xa2 (080D6ABE): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
+/* its sound 0xa2 (080D6ABE): BN4's song copied into the grown song table's slot 0x243, on BN4's player 30 */
 /* its sound 0xb0 (080D69B0): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
 /* its sound 0x122 (080D6A72): BN4's song copied into the grown song table's slot 0x244, on BN4's player 9 */
 /* its chip 215 (id 698) sits out: GodHammr, BigHamr's unit's Mega chip: its hit strikes its own hammer (an actor of 100 HP) and MegaMan too, and BN4's actor runner (0x08013F3E) finds the hammer's final damage (collision data +0x28) and plays its hurt sound 0xC8 where BN6's (0x0801B394) finds its +0x80 zero, both deleting it by the hit's flag 0x08000000 (bn4_chip_godhammr t57, BN6's hit flags with 0x80000000 more): BN6's hit pass on the struck actor to read */
@@ -3190,11 +3190,11 @@ static const XvSprite bighamr_sprites[] = {
 	{ 1, 0x04, 1, 0x7D, XC4_ROOM_ROW(48), 0x2800 },   /* BN4's 1:0x4, the room's row 48 */
 };
 static const XvSoundCall bighamr_sound_calls[] = {
-	{ 0x080D6ABE, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
+	{ 0x080D6ABE, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
 	{ 0x080D69B0, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
 	{ 0x080D6A72, 0x244 },   /* its sound 0x122: BN4's song at the grown table's slot 0x244 */
 };
-static const XcSong bighamr_songs[] = { { 0x70, 0x3A }, { 0xA2, 0x313 }, { 0xB0, 0x1E2 }, { 0x122, 0x244 } };
+static const XcSong bighamr_songs[] = { { 0x70, 0x3A }, { 0xA2, 0x243 }, { 0xB0, 0x1E2 }, { 0x122, 0x244 } };
 
 #define BIGHAMR_CODE { .name = "BigHamr (BN4's)", .game = XROM_BN4_RED_SUN_US, \
 	.home = XC4_SHIMS_HOME(XC4_HOMES + 0x8800), \
@@ -3630,7 +3630,7 @@ static const XcSong firesoul_songs[] = { { 0xA8, 0x285 } };
 /* its effect 0x6: 0xcf, as ShotStar moved it */
 /* its effect 0x6's sprite 5:0xa is listed by ShotStar (5:0xef): installed with it */
 /* its effect 0x6: BN6's 0xcf, moved (no effect of BN6's draws its sprite's bytes) */
-/* its sound 0xa2 (080EC132): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
+/* its sound 0xa2 (080EC132): BN4's song copied into the grown song table's slot 0x243, on BN4's player 30 */
 /* its sound 0xb7: BN4's song at slot 0x37, the families' slot for it (FAMILY_SLOTS) */
 
 static const XvBlock metlsoul_blocks[] = {
@@ -3674,9 +3674,9 @@ static const XvNumber metlsoul_numbers[] = {
 static const XvType metlsoul_types[] = {
 };
 static const XvSoundCall metlsoul_sound_calls[] = {
-	{ 0x080EC132, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
+	{ 0x080EC132, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
 };
-static const XcSong metlsoul_songs[] = { { 0xA2, 0x313 }, { 0xB7, 0x37 } };
+static const XcSong metlsoul_songs[] = { { 0xA2, 0x243 }, { 0xB7, 0x37 } };
 
 #define METLSOUL_CODE { .name = "MetlSoul (BN4's)", .game = XROM_BN4_RED_SUN_US, \
 	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xA000), \
@@ -4165,7 +4165,7 @@ static const XcSong coldmanchip_songs[] = { { 0xA3, 0x312 }, { 0xAA, 0x310 }, { 
 /* his spawner (080C8102) takes his panel as a halfword in r1 and his side in r3, which BN6's Navi object hands apart and not: the unit's entry a wrapper that joins the one and loads the other (R3_SIDE_XY) */
 /* the chip's Navi, the first kind's 0x40 (080C7D44-080C8120), which his spawner (080C8102) spawns: moved */
 /* his battle sprite 2:0x9 (080C7D6C): metalman's, list 2's 0x48 (seat 8) */
-/* its sound 0xa2 (080C80E4): BN4's song copied into the grown song table's slot 0x313, on BN4's player 30 */
+/* its sound 0xa2 (080C80E4): BN4's song copied into the grown song table's slot 0x243, on BN4's player 30 */
 /* its sound 0xb0 (080C7E16): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
 /* its sound 0xb7: BN4's song at slot 0x37, the families' slot for it (FAMILY_SLOTS) */
 /* its chip 247 is a dark chip of BN4's (row 702): a battle it is used in costs 20 max HP */
@@ -4234,10 +4234,10 @@ static const XvType metalmanchip_types[] = {
 	{ 1, 0xA4, XV_TYPE_MOVED, 0x40 },   /* BN4's first-kind 0x40, moved, the dispatch's 0xa4 */
 };
 static const XvSoundCall metalmanchip_sound_calls[] = {
-	{ 0x080C80E4, 0x313 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x313 */
+	{ 0x080C80E4, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
 	{ 0x080C7E16, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
 };
-static const XcSong metalmanchip_songs[] = { { 0xA2, 0x313 }, { 0xB0, 0x1E2 }, { 0xB7, 0x37 } };
+static const XcSong metalmanchip_songs[] = { { 0xA2, 0x243 }, { 0xB0, 0x1E2 }, { 0xB7, 0x37 } };
 
 #define METALMANCHIP_CODE { .name = "MetalManChip (BN4's)", .game = XROM_BN4_RED_SUN_US, \
 	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xB400), \

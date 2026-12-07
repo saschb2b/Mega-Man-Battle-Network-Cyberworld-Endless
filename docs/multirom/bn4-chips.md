@@ -1483,6 +1483,26 @@ V1, settled for all of them.
   states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
   BN4's 19), in the turn and banner steps each engine runs as its own,
   not traced further.
+- **MetalMan is the fifth** (7 December 2026: ids 700 and 701,
+  MetalMan and MetlMnSP, BN4's support 0x3C at BN6's grown Navi routine
+  0xBC; MetlMnDS, 702, waits for the DS's computed power). His Navi (the
+  first kind's 0x40, the moved MetalMan's sprite) appears and brings his
+  fist down where the player aims it, the panel under it smashed. His
+  object (the fourth kind's 0x42, six of BN4's Navis', his spawner its
+  table's by the chip's third parameter) is BN6's Navi object state for
+  state but that it steps MegaMan in as soon as the Navi is done, where
+  BN6's waits 0x1E first: the unit carries it (`XChipUnit.in_now`), BN6's
+  state 8 aimed at a stub of its home that goes on to state 0xC for this
+  unit alone. His spawner takes his panel as a halfword and his side in
+  r3: its entry is a wrapper that joins the one and loads the other
+  (`XC4_R3_SIDE_XY`). His init takes his side's AI data, whose keys aim
+  his fist, by BN4's own routine copied, its call paired with BN6's
+  `0x08010022` (a side's AI data by its player); his fist's smash is
+  BN6's `0x0800CA8C`; flag 0x1187's test is the stub. His fist's sound is
+  BigHamr's copy of 0xA2 (slot 0x243). The comparator reads his object's
+  element as BN6's use hands it, with BN6's flag of a Break chip (0x10).
+  `bn4_chip_metalman` and `bn4_chip_metalman_sp` PASS; five mutations
+  caught.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support

@@ -487,9 +487,7 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xC1: 0x304,                 # (ProtSoul's shield, the third kind's 0x2B's init)
                0x8B: 0x305,                 # (the Guard state's shockwave's, its chips' path alone)
                # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
-               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312,   # (his ice cube set down, his kick, the cube's break)
-               # (MetalMan's Navi chip's, docs/project/claims/bn4-metalman-chip.json)
-               0xA2: 0x313}                 # (his fist's landing)
+               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312}   # (his ice cube set down, his kick, the cube's break)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding

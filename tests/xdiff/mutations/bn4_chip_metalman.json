@@ -1,0 +1,42 @@
+[
+ {
+  "name": "MetalMan's chip's fist smashing the panel a row off",
+  "spec": "bn4_chip_metalman",
+  "poke": [
+   "080C80CA:79E8"
+  ],
+  "what": "his fist's smash's column (BN4 0x080C80CA: ldrb r0,[r5,#6], his target's column) read from his +7, its row: the smash (BN4_PANEL_SMASH, BN6's 0x0800CA8C) on another panel, the field's panels apart after the chip's freeze"
+ },
+ {
+  "name": "MetalMan's chip's panel not joined",
+  "spec": "bn4_chip_metalman",
+  "poke": [
+   "088FA7EC:46C0"
+  ],
+  "what": "the unit's wrapper (XC4_R3_SIDE_XY, its home's XC4_HOME_R3_XY) without its lsls r1,r1,#8: his panel's column lost from the halfword his spawner stores, he stands elsewhere"
+ },
+ {
+  "name": "MetalMan's chip's Navi at another dispatch number",
+  "spec": "bn4_chip_metalman",
+  "poke": [
+   "080C8106:20A5"
+  ],
+  "what": "his spawner's type (BN4 0x080C8106: movs r0,#0x40, the recipe's dispatch 0xA4) made 0xA5: no Navi of his spawned"
+ },
+ {
+  "name": "MetalMan's chip's fist without its power",
+  "spec": "bn4_chip_metalman",
+  "poke": [
+   "080C80B8:2600"
+  ],
+  "what": "his fist's hit area's power (BN4 0x080C80B8: ldr r6,[r5,#0x2c], the power the object hands him) made 0 (movs r6,#0): the Mettaur he strikes left standing"
+ },
+ {
+  "name": "MetalMan's chip's sound 0xB7 at another slot",
+  "spec": "bn4_chip_metalman",
+  "poke": [
+   "080C7F50:2038"
+  ],
+  "what": "his sound 0xB7 (BN4 0x080C7F50: movs r0,#0xb7, the families' slot 0x37) made 0x38: another song plays"
+ }
+]

@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T23:59:00Z
+* **Update**: multirom/bn4-chips.md (MetalMan, the fifth Navi chip moved: his object's step in at once, his spawner's wrapper, his side's AI data; bn4_chip_metalman and _sp PASS), rom/bn4.md (MetalMan's chip's code).

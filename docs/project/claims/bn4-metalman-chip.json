@@ -1,14 +1,7 @@
 {
   "branch": "bn4-metalman-chip",
   "what": "BN4's MetalMan Navi chips (BN4 chips 245 and 246, ids 700 and 701) moved as a Navi chip's unit, MetalManChip (issue #1057)",
-  "takes": {
-    "song_slots": [
-      [
-        "0x3A3",
-        "0x3A3"
-      ]
-    ]
-  },
+  "takes": {},
   "units": [
     "BN4 chip MetalMan",
     "BN4 chip MetlMnSP"
