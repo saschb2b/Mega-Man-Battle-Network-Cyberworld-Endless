@@ -4199,7 +4199,7 @@ static const XvPair videomanchip_calls[] = {
 	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
 	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
 	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
-	{ 0x080D92BC, XN_BN4_CODE + 0x14084 },   /* videoman's copy of BN4's 080D92BC (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080D92BC, XN_BN4_CODE + 0x15DE4 },   /* videoman's copy of BN4's 080D92BC (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
 	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
 };
 static const XvPair videomanchip_words[] = {
