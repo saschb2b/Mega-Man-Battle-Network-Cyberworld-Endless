@@ -1911,10 +1911,21 @@ and how each was read are in [BN4 Red Sun's tables](../rom/bn4.md)
   0x63, 0xA2 at 0xD0, 0xAB at 0xE0, 0xC1 at 0x104, 0x128 at 0x117, 0x12F
   at 0x148, 0x146 at 0x150, 0x149 at 0x155) in his battles alone.
 
-`bn4_metalman_control` PASSes. `metalman_v1` runs his battle in BN6's
-engine to its 1200 fight frames; where it stands against BN4's, and his
-mutations, are in the pull request's notes until it passes. His Navi chips
-(MetalMan, MetlMnSP, MetlMnDS: 700-702) are still `XREG_PENDING`.
+`bn4_metalman_control` PASSes. **`metalman_v1` PASSes** over its 1200
+fight frames: his decisions, MegaMan's 101-105, his gears set out, sliding,
+ended and changed by his GearChng, his fist cracking and breaking panels,
+his sounds and MegaMan's HP. Six mutations break his port and each is
+caught: his decision's CurAction off by one (t1), his attack's block at
+BN4's +0x70 (t1), his gear's own state at BN4's number, the gear's runner
+past the shim that keeps its HP (t43), his gear's break's sound at another
+pool slot and his fist's sprite another copy's. GearChng's time stop lasts
+BN6's banner's length (98 frames, BN4's 89), the banner BN6's own by
+ColdMan's design. Not reached by `metalman_v1`, MegaMan idle: a gear
+pushed (its slide BN6's, 6 px a frame where BN4's 8) and his SP's palette.
+The comparator now reads a BN6 third-kind object of its own type as BN6's
+(`t3_native`), not as a moved type that shares its side-table number (his
+fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's and SparkMan's
+battles).
 
 ## What tools/xnavirecipe.py needs for BN4
 
