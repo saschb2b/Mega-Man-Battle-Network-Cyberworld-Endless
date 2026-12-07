@@ -45,8 +45,6 @@ static const Legend *of(int navi) {
 	return 0;
 }
 
-bool legend_navi(int navi) { return of(navi) != 0; }
-
 int legend_act(int navi) {
 	const Legend *l = of(navi);
 	return l ? l->act : -1;

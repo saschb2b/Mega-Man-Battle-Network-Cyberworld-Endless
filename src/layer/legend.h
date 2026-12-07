@@ -26,10 +26,8 @@
 #define LEGEND_UNDERNET_ACT  4
 #define LEGEND_GRAVEYARD_ACT 5
 
-/* Whether `navi` is one of the legends; his deep act (LEGEND_*_ACT) and the
- * game whose dress brings him (XROM_*), -1 for none; the legend at `k` of
- * their list, 0 past its end */
-bool legend_navi(int navi);
+/* A legend's deep act (LEGEND_*_ACT) and the game whose dress brings him
+ * (XROM_*), -1 for none; the legend at `k` of their list, 0 past its end */
 int legend_act(int navi);
 int legend_game(int navi);
 int legend_at(int k);
