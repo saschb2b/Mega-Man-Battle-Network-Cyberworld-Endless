@@ -19,7 +19,6 @@
 #include "xnavi_bn5.h"
 #include "xchips_moved.h"
 #include "xnavi_install.h"
-#include "xnavi_player.h"
 #include "xnavi_room.h"
 #include "xvirus.h"
 
@@ -105,6 +104,11 @@ static void adopt_as(uint32_t me, int seat) {
 	hook_write32(me + BN6_T1_AI_DATA, to);
 }
 
+void darkinvs_adopt_side1(uint32_t me) {
+	int seat = seat_of(me);
+	adopt_as(me, seat > 0 ? seat : 2);
+}
+
 static void adopt(uint32_t me) {
 	int seat = seat_of(me);
 	/* (at his set-up BN6_BATTLE_PLAYERS may not name him yet: side 0's MegaMan is the first set up) */
@@ -119,9 +123,6 @@ static HookAct init(HookRegs *r, void *user) {
 	(void)user;
 	int seat = seat_of(r->r[5]);
 	if (seat == 0 || (seat < 0 && !hook_read8(r->r[5] + BN6_T1_ALLIANCE))) adopt(r->r[5]);
-	/* (a moved MegaMan of side 1, BN5's DarkMegaMan: the DS version's chip AI he enters keeps its state past BN6's 0x100, so his
-	 * AI data BN5's size from his set-up, in side 1's player's room: xnavi_player.h) */
-	else if (xnavi_player_is(r->r[5]) && (hook_read8(r->r[5] + BN6_T1_ALLIANCE) & 1)) adopt_as(r->r[5], seat > 0 ? seat : 2);
 	return HOOK_CONTINUE;
 }
 

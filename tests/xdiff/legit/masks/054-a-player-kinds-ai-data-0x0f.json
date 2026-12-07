@@ -1,0 +1,16 @@
+{
+ "name": "a MegaMan of the player's kind's AI data +0x0F",
+ "part": "ai",
+ "player_kind": true,
+ "cells": [
+  [
+   "0x0F",
+   "0x00",
+   "0x01"
+  ]
+ ],
+ "why": "As the Custom screen closes BN6 sets each side's player's AI data +0x0F to 1 (\"the player's AI data +0x0F\"); DarkMegaMan is side 1's player there (BN6 0x08009360-0x0800937E finds him by 0x080103BC), BN5 sets none. His own code never reads it (tools/xdarkmega.py's walk).",
+ "evidence": [
+  "darkmegaman_v1 at t1: ai+0x0F BN5 0x00, BN6 0x01"
+ ]
+}

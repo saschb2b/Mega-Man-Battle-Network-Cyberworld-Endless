@@ -50,6 +50,16 @@
                                                  where BN5's (0x0800E510) gives 3 to a player-kind actor of AI 23 too, DarkMegaMan (his
                                                  body's hit bits as an actor's): taken past for him to its movs r3,#3 */
 #define BN6_PLAYER_COLL_ARG_3   0x080107D0u
+#define BN6_PLAYER_PALETTE      0x08010042u   /* bl GetAIDataUnk0x48Flag in the player's palette (0x0801002C), r4 2 from its movs: the
+                                                 chip AI's flag 0x200 makes it 1; BN5's (0x0800DD8C) takes a player-kind actor of AI 23
+                                                 on with 2 (0x0800DDA4) to the NaviStats' rows: for him taken on to */
+#define BN6_PLAYER_PALETTE_ROWS 0x08010082u   /* ... BN6's (NaviStats +0x10's row added to r4) */
+#define BN6_PLAYER_DRAIN_READ   0x080144A4u   /* ldrh r0,[r3,#0x36] in the player's drain (0x08014498: 1 HP a frame while his AI data
+                                                 +0x36 is not 0), which BN5's chip AI keeps as its time (0xFFFF his): for him on to
+                                                 BN6_AI_DRAIN_DONE (darkinvs.c's own hook at BN6_AI_DRAIN_TEST, before it, where it is
+                                                 installed, does the same for any MegaMan under the chip AI) */
+#define BN6_PLAYER_INIT_AI_NEXT 0x080172F8u   /* movs r1,#0x17 in the player's set-up, past BN6_PLAYER_INIT_AI: his AI data moved into
+                                                 BN5's size there (darkinvs_adopt_side1) */
 
 typedef struct {
 	XNavi navi;          /* his code, ids and names as a Navi's (.code.ai XN_PLAYER_AI in the player's kind) */

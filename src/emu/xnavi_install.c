@@ -19,7 +19,6 @@
 #include "xnavi_bn5.h"
 #include "xnavi_init.h"
 #include "xnavi_objects.h"
-#include "xnavi_player.h"
 #include "xnavi_room.h"
 #include "xnavi_sprites.h"
 #include "xsong.h"
@@ -414,6 +413,27 @@ static void bn4_set(const XNavi *n, const Game *g) {
 	if (!xv_failed()) xnavi_init_bn4_shims(n);
 }
 
+/* A Navi's staged writes made where its step holds (told and dropped where not), what it moved noted for the differential:
+ * its blocks, clones, and each routine of its game's a word of its code names with BN6's twin in its place (a callback it
+ * keeps reads alike in the differential's two traces); false where it failed */
+static bool committed(const XNavi *n, uint32_t *used, int *veneers) {
+	const XVirusFamily *f = &n->code;
+	if (xv_failed()) {
+		fprintf(stderr, "xnavi: %s not installed: %s\n", f->name, xv_why());
+		xv_tx_end();
+		return false;
+	}
+	*used = xv_used();
+	*veneers = xv_move_veneers();
+	xv_commit_by(xn_writer);
+	xv_tx_end();
+	for (int i = 0; i < f->nblocks; ++i) xv_moved_add(f->blocks[i].start, f->blocks[i].at, f->blocks[i].end - f->blocks[i].start);
+	for (int i = 0; i < f->nclones; ++i) xv_moved_add(f->clones[i].start, f->clones[i].at, f->clones[i].end - f->clones[i].start);
+	for (int i = 0; i < f->nwords; ++i)
+		if (f->words[i].from >= BUS && f->words[i].to >= BUS && f->words[i].to < EMU_FREE) xv_moved_add(f->words[i].from & ~1u, f->words[i].to & ~1u, 2);
+	return true;
+}
+
 bool xnavi_install(const XNavi *n) {
 	const XVirusFamily *f = &n->code;
 	for (int i = 0; i < ninstalled; ++i)
@@ -434,25 +454,13 @@ bool xnavi_install(const XNavi *n) {
 		sounds_set(n);
 		if (g.bn4) bn4_set(n, &g);
 	}
-	if (xv_failed()) {
-		fprintf(stderr, "xnavi: %s not installed: %s\n", f->name, xv_why());
-		xv_tx_end();
-		return false;
-	}
-	uint32_t used = xv_used();
-	int veneers = xv_move_veneers();
-	xv_commit_by(xn_writer);
-	xv_tx_end();
-	for (int i = 0; i < f->nblocks; ++i) xv_moved_add(f->blocks[i].start, f->blocks[i].at, f->blocks[i].end - f->blocks[i].start);
-	for (int i = 0; i < f->nclones; ++i) xv_moved_add(f->clones[i].start, f->clones[i].at, f->clones[i].end - f->clones[i].start);
+	uint32_t used;
+	int veneers;
+	if (!committed(n, &used, &veneers)) return false;
 	xv_moved_add(f->struct1, f->home + XV_HOME_STRUCT1, BN6_TRAITS_SIZE);
 	xv_moved_add(f->struct2, f->home + XV_HOME_STRUCT2, XV_VERSIONS * BN6_STATS_SIZE);
 	if (!g.bn4) xv_moved_add(entry_of(&g, XN_STATES, f->src_ai), f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates);
 	if (n->overlay) xv_moved_add(n->overlay->masks, n->overlay->masks_at, n->overlay->masks_len);
-	/* (each routine of its game's a word of its code names, and BN6's twin in its place: a callback it keeps reads alike in
-	 * the differential's two traces) */
-	for (int i = 0; i < f->nwords; ++i)
-		if (f->words[i].from >= BUS && f->words[i].to >= BUS && f->words[i].to < EMU_FREE) xv_moved_add(f->words[i].from & ~1u, f->words[i].to & ~1u, 2);
 	installed[ninstalled++] = n;
 	if (g.bn4) xnavi_bn4_songs_noted();
 	enemies_tell(n, 1);
@@ -476,18 +484,9 @@ bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNa
 		if (!xv_failed()) tables(n);
 		if (!xv_failed()) ids_set(n, &g, kind);
 	}
-	if (xv_failed()) {
-		fprintf(stderr, "xnavi: %s not installed: %s\n", f->name, xv_why());
-		xv_tx_end();
-		return false;
-	}
-	uint32_t used = xv_used();
-	int veneers = xv_move_veneers();
-	xv_commit_by(xn_writer);
-	xv_tx_end();
-	for (int i = 0; i < f->nblocks; ++i) xv_moved_add(f->blocks[i].start, f->blocks[i].at, f->blocks[i].end - f->blocks[i].start);
-	for (int i = 0; i < f->nwords; ++i)
-		if (f->words[i].from >= BUS && f->words[i].to >= BUS && f->words[i].to < EMU_FREE) xv_moved_add(f->words[i].from & ~1u, f->words[i].to & ~1u, 2);
+	uint32_t used;
+	int veneers;
+	if (!committed(n, &used, &veneers)) return false;
 	installed[ninstalled++] = n;
 	enemies_tell(n, kind);
 	printf("xnavi: %s as AI %d of kind %u, enemy ids %#x-%#x: %u bytes written, %d veneers\n", f->name, f->ai, (unsigned)kind, f->first_id,
@@ -516,7 +515,6 @@ void xnavi_install_all(int which) {
 			if (!xnavi_bn5[i]->after_chips) xnavi_install(xnavi_bn5[i]);
 		int dark = xnavi_bn6_id(BN5_DARK_SOUL_ID);
 		if (dark >= 0) xnavi_dark_install(dark);
-		xnavi_player_install();
 		bn5_in = true;
 	}
 }
