@@ -9,6 +9,7 @@
 
 #include "chips.h"
 #include "data.h"
+#include "forms.h"
 #include "guardians.h"
 #include "legend.h"
 #include "pacing.h"
@@ -74,6 +75,21 @@ int pacing_legends_report(FILE *out) {
 		fprintf(out, "; Darkloid");
 		for (int act = 0; act < 6; ++act) fprintf(out, " %d", dark[act]);
 		fprintf(out, "\n");
+	}
+	/* (every BN4 Soul reachable in a SOUL BN4 run: each paid by its own Navi where he guards, by a guardian of its kind
+	 * (forms.c, What a guardian pays), else by any guardian as one the run lacks) */
+	fprintf(out, "\nSOUL BN4: each Soul and the guardians that pay it by their own or their kind (any guardian pays one the run lacks)\n");
+	for (int p = 1; p <= FORM_POWERS; ++p) {
+		const char *soul = forms_power_name(RUN_FORM_SOUL_BN4, p);
+		if (!soul) continue;
+		fprintf(out, "  %-9s", soul);
+		int n = 0;
+		for (int navi = 1; navi < RIVAL_NAVIS; ++navi) {
+			bool own = navi == GUARDIAN_BN4_FIRST + p - 1, kin = forms_kind(navi) && forms_kind(navi) == forms_power_kind(RUN_FORM_SOUL_BN4, p);
+			if (super_boss(navi) || !(own || kin) || guardian(navi)->name[0] == '?') continue;
+			fprintf(out, "%s %s%s", n++ ? "," : "", guardian(navi)->name, own ? " (own)" : "");
+		}
+		fprintf(out, "%s\n", n ? "" : " none: as one the run lacks alone");
 	}
 	return flagged;
 }
