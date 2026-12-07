@@ -163,6 +163,9 @@
 #define XN_BN4_BANNER_SIZE  0x24u
 #define XN_BN4_ACTOR_RUN    (XN_BN4_SHIMS + 0x28u)
 #define XN_BN4_ACTOR_RUN_SIZE 0x50u
+/* ... and the same for BN4's obstacles' runner (OBSTACLE_RUN: BN6_OBSTACLE_RUN, which zeroes an ended obstacle's HP where BN4's
+ * keeps it: MetalMan's MetalGears, metalman_v1 at t43), below the shims, the code room's end */
+#define XN_BN4_OBSTACLE_RUN (XN_BN4_SHIMS - XN_BN4_ACTOR_RUN_SIZE)
 /* ... and what the rooms hold, three bytes past the seats' (0xFF nobody's): the seat whose battle the battle's rooms were
  * last filled for, the seat the chips' rooms hold, and the battle's seat they were filled beside (a sprite number both
  * Navis list stays the battle's) */

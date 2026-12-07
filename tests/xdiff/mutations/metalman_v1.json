@@ -1,0 +1,50 @@
+[
+ {
+  "name": "MetalMan's CurAction off by one",
+  "spec": "metalman_v1",
+  "poke": [
+   "080C7A84:200A"
+  ],
+  "what": "his decision's set of CurAction 7 (BN4 0x080C7A84: movs r0,#7 before BN4_SET_ACTION, the recipe's BN6's 9, his step: MegaMan's 101) written 0xA: MegaMan's 102 where BN4 steps"
+ },
+ {
+  "name": "MetalMan's attack block at BN4's +0x70",
+  "spec": "metalman_v1",
+  "poke": [
+   "080C7AD6:2070"
+  ],
+  "what": "his decision's pointer to his attack's variables (BN4 0x080C7AD6: movs r0,#0x70, the recipe's BN6's +0xA0, AI_BLOCKS) left BN4's: his attack's variables read and written among BN6's AI data's other fields"
+ },
+ {
+  "name": "MetalMan's MetalGear's own state at BN4's number",
+  "spec": "metalman_v1",
+  "poke": [
+   "080DBF1A:2006"
+  ],
+  "what": "the gear's state 0's move on to its own slide (BN4 0x080DBF1A: movs r0,#6, the recipe's 8: actors) left BN4's 6: BN6's generic state 6 runs in its place"
+ },
+ {
+  "name": "MetalMan's MetalGears ended without the shim's keep",
+  "spec": "metalman_v1",
+  "poke": [
+   "08F4FF3E:E00B"
+  ],
+  "what": "the obstacles' runner's shim (XN_BN4_OBSTACLE_RUN, 0x08F4FF30) told to run BN6's runner at once (its beq at +0xE made a b): a gear an alliance hit ends has its HP zeroed by BN6's runner where BN4 keeps it (t43)"
+ },
+ {
+  "name": "MetalMan's sound 0x6F at the pool's second slot",
+  "spec": "metalman_v1",
+  "poke": [
+   "080DBF32:2033"
+  ],
+  "what": "the gear's break's sound 0x6F (BN4 0x080DBF32: movs r0,#0x6f, the recipe's pool slot 0x32) made the pool's 0x33: his 0x8D's copy plays"
+ },
+ {
+  "name": "MetalMan's fist drawn with another sprite",
+  "spec": "metalman_v1",
+  "poke": [
+   "080D858C:71:1"
+  ],
+  "what": "his fist's kind 2's sprite byte (BN4 0x080D858C: list 3's 0x49, the recipe's copy 0x72: T3_LIST_TABLES) made 0x71, another copy of his: the fist drawn as his 0x8F"
+ }
+]

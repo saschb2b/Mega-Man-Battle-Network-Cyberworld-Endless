@@ -3956,7 +3956,413 @@ static const XNavi bn4_coldman = {
 	.init = &coldman_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
 	.actor_states = coldman_actor_states, .nactor_states = (int)(sizeof coldman_actor_states / sizeof *coldman_actor_states),   /* (its actor's state table in BN6's layout, at its home's XN_HOME_ACTOR: xnavirecipe_bn4_objects.actors) */
 };
-const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman };
+/* ---- BN4's MetalMan (its type 0x3f there, its enemy ids 160-163), as Navi AI 56 with ids 0x3a0-0x3a3 ---- */
+
+static const XvBlock metalman_blocks[] = {
+	{ 0x080C7868, 0x080C7D44, XN_BN4_CODE + 0x12840, 0xA613513Bu },
+	{ 0x080DBD94, 0x080DC048, XN_BN4_CODE + 0x12D20, 0x551D2464u },
+	{ 0x080DF36C, 0x080DF4E4, XN_BN4_CODE + 0x12FE0, 0x3A5259D9u },
+	{ 0x080D8580, 0x080D87B0, XN_BN4_CODE + 0x13160, 0x5B2A6843u },
+	{ 0x080DF128, 0x080DF36C, XN_BN4_CODE + 0x13390, 0x3435954Eu },
+	{ 0x080E589C, 0x080E5B50, XN_BN4_CODE + 0x135E0, 0xE26AEFB0u },
+	{ 0x080E5E28, 0x080E5EF4, XN_BN4_CODE + 0x138A0, 0x47253CADu },
+	{ 0x080E9200, 0x080E93FC, XN_BN4_CODE + 0x13970, 0x6DEA0D64u },
+	{ 0x0800AD2A, 0x0800B12C, XN_BN4_CODE + 0x13B72, 0x793106FEu },
+	{ 0x0800BDAA, 0x0800BDBC, XN_BN4_CODE + 0x13F82, 0xFBBA31FBu },
+	{ 0x0800C9AC, 0x0800C9BA, XN_BN4_CODE + 0x13FA0, 0xA9D6138Du },
+	{ 0x0800CA28, 0x0800CA4A, XN_BN4_CODE + 0x13FB0, 0xDCE85B3Du },
+	{ 0x080D97F8, 0x080D9808, XN_BN4_CODE + 0x13FE0, 0x1F57393Cu },
+	{ 0x080F3A04, 0x080F3A28, XN_BN4_CODE + 0x13FF0, 0x76FC503Cu },
+	{ 0x080F3A28, 0x080F3A52, XN_BN4_CODE + 0x14020, 0xA6655DC4u },
+	{ 0x080F3A52, 0x080F3A90, XN_BN4_CODE + 0x14052, 0x7BA24B59u },
+	{ 0x080F3A90, 0x080F3AB4, XN_BN4_CODE + 0x14090, 0xB301F70Bu },
+	{ 0x080F3AB4, 0x080F3ADC, XN_BN4_CODE + 0x140C0, 0x228F7E9Cu },
+	{ 0x080F3ADC, 0x080F3B06, XN_BN4_CODE + 0x140F0, 0x3C4A428Fu },
+	{ 0x080F3B06, 0x080F3B44, XN_BN4_CODE + 0x14122, 0x89BE7F20u },
+	{ 0x080F3B44, 0x080F3B68, XN_BN4_CODE + 0x14160, 0x4816F1FAu },
+	{ 0x080F3B68, 0x080F3BAA, XN_BN4_CODE + 0x14190, 0xB1E304CFu },
+	{ 0x080F3BAA, 0x080F3BD8, XN_BN4_CODE + 0x141E2, 0xC3199F09u },
+	{ 0x080F3BD8, 0x080F3C02, XN_BN4_CODE + 0x14210, 0x26E94823u },
+	{ 0x080F3C02, 0x080F3C40, XN_BN4_CODE + 0x14242, 0x3F3F583Fu },
+	{ 0x080F3C40, 0x080F3C64, XN_BN4_CODE + 0x14280, 0x4C1F02A9u },
+	{ 0x080F3C64, 0x080F3CB0, XN_BN4_CODE + 0x142B0, 0x16CF8590u },
+	{ 0x080F3CB0, 0x080F3CE0, XN_BN4_CODE + 0x14300, 0x7A801547u },
+	{ 0x080F3CE0, 0x080F3D10, XN_BN4_CODE + 0x14330, 0x939094F6u },
+	{ 0x080F3D10, 0x080F3D3A, XN_BN4_CODE + 0x14360, 0x77742BE8u },
+	{ 0x080F3D3A, 0x080F3D6E, XN_BN4_CODE + 0x14392, 0xFBCFF0AEu },
+	{ 0x080F3D6E, 0x080F3DBC, XN_BN4_CODE + 0x143D2, 0xB7C22CA6u },
+	{ 0x080F3DBC, 0x080F3DF0, XN_BN4_CODE + 0x14420, 0x8CA2F47Fu },
+	{ 0x080F3DF0, 0x080F3E54, XN_BN4_CODE + 0x14460, 0x0AE74532u },
+	{ 0x080F3E54, 0x080F3E78, XN_BN4_CODE + 0x144D0, 0xD9DEB28Fu },
+	{ 0x080F3E78, 0x080F3EB6, XN_BN4_CODE + 0x14500, 0x4FDC5884u },
+	{ 0x080F3EB6, 0x080F3ED8, XN_BN4_CODE + 0x14542, 0x3498AB38u },
+	{ 0x080F3ED8, 0x080F3EE4, XN_BN4_CODE + 0x14570, 0x776B7363u },
+	{ 0x080F3EE4, 0x080F3F04, XN_BN4_CODE + 0x14580, 0x8842B125u },
+};
+static const XvData metalman_data[] = {
+	{ 0x080C7868, 0x080C787A, XV_ZERO },
+	{ 0x080C787A, 0x080C787C, XV_RAW },
+	{ 0x080C787C, 0x080C78E2, XV_ZERO },
+	{ 0x080C7902, 0x080C7904, XV_RAW },
+	{ 0x080C7904, 0x080C791E, XV_ZERO },
+	{ 0x080C791E, 0x080C7920, XV_RAW },
+	{ 0x080C7920, 0x080C7954, XV_ZERO },
+	{ 0x080C7954, 0x080C795C, XV_RAW },
+	{ 0x080C79D6, 0x080C79D8, XV_RAW },
+	{ 0x080C79D8, 0x080C79DC, XV_POOL },
+	{ 0x080C79DC, 0x080C79E0, XV_TABLE },
+	{ 0x080C7AE8, 0x080C7AEC, XV_POOL },
+	{ 0x080C7AEC, 0x080C7AF0, XV_RAW },
+	{ 0x080C7BCA, 0x080C7BCC, XV_RAW },
+	{ 0x080C7BCC, 0x080C7BD0, XV_POOL },
+	{ 0x080C7CC8, 0x080C7CCC, XV_POOL },
+	{ 0x080C7CCC, 0x080C7CD4, XV_RAW },
+	{ 0x080C7CF8, 0x080C7D08, XV_POOL },
+	{ 0x080C7D08, 0x080C7D18, XV_RAW },
+	{ 0x080C7D18, 0x080C7D1C, XV_POOL },
+	{ 0x080C7D1C, 0x080C7D20, XV_RAW },
+	{ 0x080C7D20, 0x080C7D24, XV_POOL },
+	{ 0x080C7D24, 0x080C7D34, XV_RAW },
+	{ 0x080C7D34, 0x080C7D44, XV_POOL },
+	{ 0x080DBDA2, 0x080DBDA4, XV_RAW },
+	{ 0x080DBDA4, 0x080DBDA8, XV_POOL },
+	{ 0x080DBDA8, 0x080DBDB4, XV_TABLE },
+	{ 0x080DBED8, 0x080DBEDC, XV_POOL },
+	{ 0x080DBEDC, 0x080DBEF8, XV_TABLE },
+	{ 0x080DBFF0, 0x080DBFF4, XV_POOL },
+	{ 0x080DC042, 0x080DC044, XV_RAW },
+	{ 0x080DC044, 0x080DC048, XV_POOL },
+	{ 0x080DF37A, 0x080DF37C, XV_RAW },
+	{ 0x080DF37C, 0x080DF380, XV_POOL },
+	{ 0x080DF380, 0x080DF38C, XV_TABLE },
+	{ 0x080DF40E, 0x080DF410, XV_RAW },
+	{ 0x080DF410, 0x080DF414, XV_POOL },
+	{ 0x080DF414, 0x080DF418, XV_TABLE },
+	{ 0x080DF426, 0x080DF428, XV_RAW },
+	{ 0x080DF428, 0x080DF42C, XV_POOL },
+	{ 0x080DF42C, 0x080DF434, XV_TABLE },
+	{ 0x080DF4A0, 0x080DF4A4, XV_POOL },
+	{ 0x080DF4A4, 0x080DF4B4, XV_RAW },
+	{ 0x080DF4B4, 0x080DF4BC, XV_POOL },
+	{ 0x080D8580, 0x080D85AA, XV_RAW },
+	{ 0x080D85B8, 0x080D85BC, XV_POOL },
+	{ 0x080D85BC, 0x080D85C8, XV_TABLE },
+	{ 0x080D866E, 0x080D8670, XV_RAW },
+	{ 0x080D8670, 0x080D867C, XV_POOL },
+	{ 0x080D869A, 0x080D86AC, XV_RAW },
+	{ 0x080D86AC, 0x080D86B0, XV_POOL },
+	{ 0x080D86B0, 0x080D86BC, XV_TABLE },
+	{ 0x080D8764, 0x080D8768, XV_POOL },
+	{ 0x080D879A, 0x080D87B0, XV_RAW },
+	{ 0x080DF13A, 0x080DF13C, XV_RAW },
+	{ 0x080DF13C, 0x080DF140, XV_POOL },
+	{ 0x080DF140, 0x080DF14C, XV_TABLE },
+	{ 0x080DF214, 0x080DF218, XV_POOL },
+	{ 0x080DF218, 0x080DF220, XV_TABLE },
+	{ 0x080DF28A, 0x080DF28C, XV_RAW },
+	{ 0x080DF2EE, 0x080DF2F0, XV_RAW },
+	{ 0x080DF2F0, 0x080DF2F4, XV_POOL },
+	{ 0x080DF2F4, 0x080DF304, XV_RAW },
+	{ 0x080DF312, 0x080DF314, XV_RAW },
+	{ 0x080DF314, 0x080DF318, XV_POOL },
+	{ 0x080DF318, 0x080DF324, XV_POOL },
+	{ 0x080DF324, 0x080DF332, XV_RAW },
+	{ 0x080DF364, 0x080DF36C, XV_POOL },
+	{ 0x080E589C, 0x080E58B4, XV_RAW },
+	{ 0x080E58CC, 0x080E58D0, XV_POOL },
+	{ 0x080E58D0, 0x080E58DC, XV_TABLE },
+	{ 0x080E593C, 0x080E5944, XV_RAW },
+	{ 0x080E5944, 0x080E5948, XV_POOL },
+	{ 0x080E5948, 0x080E5960, XV_TABLE },
+	{ 0x080E5A1C, 0x080E5A24, XV_POOL },
+	{ 0x080E5A98, 0x080E5A9C, XV_POOL },
+	{ 0x080E5A9C, 0x080E5AA0, XV_RAW },
+	{ 0x080E5B44, 0x080E5B4C, XV_RAW },
+	{ 0x080E5B4C, 0x080E5B50, XV_POOL },
+	{ 0x080E5E28, 0x080E5E38, XV_RAW },
+	{ 0x080E5E46, 0x080E5E48, XV_RAW },
+	{ 0x080E5E48, 0x080E5E4C, XV_POOL },
+	{ 0x080E5E4C, 0x080E5E58, XV_TABLE },
+	{ 0x080E5E94, 0x080E5E98, XV_POOL },
+	{ 0x080E920E, 0x080E9210, XV_RAW },
+	{ 0x080E9210, 0x080E9214, XV_POOL },
+	{ 0x080E9214, 0x080E9220, XV_TABLE },
+	{ 0x080E923C, 0x080E9240, XV_POOL },
+	{ 0x080E9240, 0x080E9250, XV_TABLE },
+	{ 0x080E92C6, 0x080E92C8, XV_RAW },
+	{ 0x080E92C8, 0x080E92CC, XV_POOL },
+	{ 0x080E939E, 0x080E93A0, XV_RAW },
+	{ 0x080E93A0, 0x080E93A4, XV_POOL },
+	{ 0x080E93A4, 0x080E93B4, XV_RAW },
+	{ 0x0800AD54, 0x0800B128, XV_ZERO },
+	{ 0x0800B128, 0x0800B12C, XV_POOL },
+	{ 0x080F3A18, 0x080F3A1C, XV_POOL },
+	{ 0x080F3A1C, 0x080F3A28, XV_TABLE },
+	{ 0x080F3AC8, 0x080F3ACC, XV_POOL },
+	{ 0x080F3ACC, 0x080F3ADC, XV_TABLE },
+	{ 0x080F3BBE, 0x080F3BC0, XV_ZERO },
+	{ 0x080F3BC0, 0x080F3BC4, XV_POOL },
+	{ 0x080F3BC4, 0x080F3BD8, XV_TABLE },
+	{ 0x080F3CD8, 0x080F3CDC, XV_POOL },
+	{ 0x080F3CDC, 0x080F3CE0, XV_RAW },
+	{ 0x080F3CF4, 0x080F3CF8, XV_POOL },
+	{ 0x080F3CF8, 0x080F3D10, XV_TABLE },
+	{ 0x080F3E50, 0x080F3E54, XV_POOL },
+	{ 0x080F3ECA, 0x080F3ECC, XV_ZERO },
+	{ 0x080F3ECC, 0x080F3ED0, XV_POOL },
+	{ 0x080F3ED0, 0x080F3ED8, XV_TABLE },
+};
+static const XvPair metalman_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x08001B16, 0x08001532 },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800285C, 0x080026C4 },   /* project:after-state, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002CEA, 0x08002C7E },   /* map:bytes, SAME */
+	{ 0x08002D4C, 0x08002CE0 },   /* map:bytes, SAME */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002F54, 0x08002F02 },   /* project:fireman, SAME */
+	{ 0x08002F90, 0x08002F3E },   /* map:bytes, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x08002FE2, 0x08002F90 },   /* project:research, SAME */
+	{ 0x080032F0, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08003344, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x08005AFC, 0x08006270 },   /* map:bytes, SAME */
+	{ 0x08005B7C, 0x080062F8 },   /* map:calls+bytes, SAME */
+	{ 0x08007948, 0x0800A098 },   /* project:research, SAME */
+	{ 0x08007A12, 0x0800A18E },   /* project:research, SAME */
+	{ 0x08007A74, 0x0800A2D8 },   /* map:bytes, SAME */
+	{ 0x08007A80, 0x0800A2E4 },   /* map:bytes, SAME */
+	{ 0x08007A8C, XV_FIGHT_FLAGS },   /* the battle's flags, bit 0 from the fight's second frame: his objects no state runs begin with his first own state, a frame into BN6's fight (FIGHT_GATED) */
+	{ 0x08007EFA, 0x0800A9EC },   /* map:bytes, SAME */
+	{ 0x08009A86, 0x0800C8F8 },   /* project:research, LAYOUT */
+	{ 0x08009ABC, 0x0800C90A },   /* project:billy, DIFF (audited) */
+	{ 0x08009AEC, 0x0800C938 },   /* project:gutsman, DIFF (audited) */
+	{ 0x08009BAC, 0x0800C9F8 },   /* project:metalman, DIFF (audited) */
+	{ 0x08009DA0, 0x0800CBD8 },   /* project:families-2, DIFF (audited) */
+	{ 0x08009E8C, 0x0800CC66 },   /* project:research, SAME */
+	{ 0x08009E98, 0x0800CC72 },   /* map:bytes, SAME */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x08009ED8, 0x0800CCB2 },   /* map:calls+bytes, SAME */
+	{ 0x08009FC4, 0x0800CE64 },   /* project:research, SAME */
+	{ 0x0800A0A2, 0x0800CFA6 },   /* project:spikey, SAME */
+	{ 0x0800A10E, 0x0800D012 },   /* project:research, SAME */
+	{ 0x0800A192, 0x0800D06A },   /* project:research, SAME */
+	{ 0x0800AB20, 0x0800E258 },   /* project:research, SAME */
+	{ 0x0800AB3E, 0x0800E276 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB74, 0x0800E2AC },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x0800AE10, 0x0800E6E8 },   /* project:families-2, SAME */
+	{ 0x0800AFBC, 0x0800E9DC },   /* project:billy, DIFF (audited) */
+	{ 0x0800B230, 0x0800F614 },   /* project:metalman, DIFF (audited) */
+	{ 0x0800B272, 0x0800F656 },   /* project:metalman, DIFF (audited) */
+	{ 0x0800B28E, 0x0800F672 },   /* project:metalman, DIFF (audited) */
+	{ 0x0800BFC0, 0x0800FFEE },   /* map:bytes, SAME */
+	{ 0x0800F902, 0x08015E46 },   /* project:research, SAME */
+	{ 0x08012496, 0x08019892 },   /* project:research, DIFF (audited) */
+	{ 0x080124C8, 0x080198CE },   /* map:calls, LAYOUT */
+	{ 0x080129AC, 0x08019FB4 },   /* project:research, DIFF (audited) */
+	{ 0x080129FC, 0x0801A00E },   /* project:thunder, DIFF (audited) */
+	{ 0x08012D62, 0x0801A018 },   /* project:research, DIFF (audited) */
+	{ 0x08012D9A, 0x0801A04C },   /* project:research, DIFF (audited) */
+	{ 0x08012DC0, 0x0801A074 },   /* project:research, SAME */
+	{ 0x08012DC8, 0x0801A07C },   /* project:research, SAME */
+	{ 0x08012F44, 0x0801A0D4 },   /* project:research, DIFF (audited) */
+	{ 0x08012F74, 0x0801A140 },   /* project:thunder, LAYOUT */
+	{ 0x08012F7A, 0x0801A146 },   /* project:fireman, DIFF (audited) */
+	{ 0x08012F82, 0x0801A152 },   /* project:research, LAYOUT */
+	{ 0x08012F8C, 0x0801A15C },   /* project:research, LAYOUT */
+	{ 0x08012F96, 0x0801A166 },   /* project:research, LAYOUT */
+	{ 0x080139A0, 0x0801AD6A },   /* project:project:metalman, DIFF (audited) */
+	{ 0x0801427A, XN_BN4_OBSTACLE_RUN },   /* BN4_OBSTACLE_RUN: BN6's obstacles' runner (BN6_OBSTACLE_RUN) through a shim that ends an obstacle an alliance hit strikes as BN4's does, its HP kept (BN6's zeroes it: metalman_v1 at t43, his MetalGear) */
+	{ 0x080143A8, 0x0801BB1C },   /* project:billy, DIFF (audited) */
+	{ 0x080143CA, 0x0801BB46 },   /* project:research, LAYOUT */
+	{ 0x080143FC, 0x0801BBAC },   /* project:thunder, DIFF (audited) */
+	{ 0x0801466A, 0x0801BE28 },   /* map:calls, DIFF (audited) */
+	{ 0x08016440, XN_BN4_BANNER_UP },   /* BN4's test of side 0's banner, still up: BN6's 0x0801E754 (its banner flag 0x8000) */
+	{ 0x08016454, XN_BN4_BANNER_SHOW0 },   /* BN4's chip-name banner of side 0 (r0 the id): the banner shim, BN6's dispatch 0x0801E792 with r0 0x4C and r3 the id */
+	{ 0x080164A4, XN_BN4_BANNER_UP },   /* BN4's test of side 1's banner, still up: BN6's 0x0801E754 (its banner flag 0x8000) */
+	{ 0x080164B4, XN_BN4_BANNER_SHOW1 },   /* BN4's chip-name banner of side 1 (r0 the id, r3 0): the banner shim, BN6's dispatch 0x0801E792 with r0 0x50 and r3 the id */
+	{ 0x0802608C, 0x080302A8 },   /* project:research, SAME */
+	{ 0x080406A4, 0x0800A03C },   /* map:calls, DIFF (audited) */
+	{ 0x080C7908, 0x0810A952 },   /* its update: BN6's dispatcher runs its state and present, its own step is hook 3 */
+	{ 0x080CD7E2, 0x080C6BDA },   /* project:research, DIFF (audited) */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+};
+static const XvImm metalman_imms[] = {
+	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C78E4, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7962, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7A04, THUMB_MOVS, 0, 0, 0xA, 0xC },   /* CurAction 10 set (BN4_SET_ACTION's r0) */
+	{ 0x080C7A24, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 set (BN4_SET_ACTION's r0) */
+	{ 0x080C7A4A, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 set (BN4_SET_ACTION's r0) */
+	{ 0x080C7A62, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 set (BN4_SET_ACTION's r0) */
+	{ 0x080C7A84, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 set (BN4_SET_ACTION's r0) */
+	{ 0x080C7AD6, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7AFC, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7B64, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7C24, THUMB_MOVS, 3, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7C46, THUMB_MOVS, 2, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7C5A, THUMB_MOVS, 2, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7C7A, THUMB_MOVS, 6, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080C7CD6, THUMB_MOVS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080D85DE, THUMB_MOVS, 1, 0, 0xC, 0x10 },   /* its object's sprite's list: 3 in BN4, copied into 4 (T3_LIST_TABLES) */
+	{ 0x080D8702, THUMB_MOVS, 4, 0, 0x6, 0x9F },   /* its effect: 0x6 in BN4, 0x9f in BN6 (moved) */
+	{ 0x080D8708, THUMB_MOVS, 0, 0, 0x70, 0x3A },   /* its sound 0x70: BN4's copied into BN6's empty slot 0x3a, on its player 9 */
+	{ 0x080D8780, THUMB_MOVS, 0, 0, 0x56, 0x3 },   /* its object's type 0x56: moved, the dispatch's 0x3 */
+	{ 0x080D8790, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080DBDBA, THUMB_MOVS, 2, 0, 0x33, 0x73 },   /* its object's sprite: list 4 0x33 in BN4, list 4 0x73 in BN6 (copied) */
+	{ 0x080DBF1A, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080DBF2C, THUMB_MOVS, 4, 0, 0x0, 0x9C },   /* its effect: 0x0 in BN4, 0x9c in BN6 (moved) */
+	{ 0x080DBF32, THUMB_MOVS, 0, 0, 0x6F, 0x32 },   /* its sound 0x6f: BN4's copied into BN6's empty slot 0x32, on its player 9 */
+	{ 0x080DBFE2, THUMB_STRB, 0, 2, 0x8, 0xA },   /* collision data +0x8 in BN4, +0xa in BN6 */
+	{ 0x080DBFE4, THUMB_STRB, 1, 2, 0x9, 0xB },   /* collision data +0x9 in BN4, +0xb in BN6 */
+	{ 0x080DC00A, THUMB_MOVS, 0, 0, 0x76, 0x6 },   /* its object's type 0x76: moved, the dispatch's 0x6 */
+	{ 0x080DC01A, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080DF14E, THUMB_MOVS, 1, 0, 0xC, 0x10 },   /* its object's sprite's list: 3 in BN4, copied into 4 (LIST_MOVES) */
+	{ 0x080DF150, THUMB_MOVS, 2, 0, 0x9, 0x71 },   /* its object's sprite: list 3 0x9 in BN4, list 4 0x71 in BN6 (copied) */
+	{ 0x080DF190, THUMB_STRB, 1, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080DF33E, THUMB_LDR, 0, 3, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
+	{ 0x080DF348, THUMB_MOVS, 0, 0, 0x8F, 0x8 },   /* its object's type 0x8f: moved, the dispatch's 0x8 */
+	{ 0x080DF38E, THUMB_MOVS, 1, 0, 0xC, 0x10 },   /* its object's sprite's list: 3 in BN4, copied into 4 (LIST_MOVES) */
+	{ 0x080DF390, THUMB_MOVS, 2, 0, 0x49, 0x72 },   /* its object's sprite: list 3 0x49 in BN4, list 4 0x72 in BN6 (copied) */
+	{ 0x080DF3D6, THUMB_MOVS, 4, 0, 0x1, 0xE0 },   /* its effect: 0x1 in BN4, 0xe0 in BN6 (moved) */
+	{ 0x080DF4C0, THUMB_MOVS, 0, 0, 0x90, 0xA },   /* its object's type 0x90: moved, the dispatch's 0xa */
+	{ 0x080E5B38, THUMB_MOVS, 0, 0, 0x31, 0xE5 },   /* its object's type 0x31: moved, the dispatch's 0xe5 */
+	{ 0x080E5EEC, THUMB_MOVS, 0, 0, 0x35, 0xE6 },   /* its object's type 0x35: moved, the dispatch's 0xe6 */
+	{ 0x080E935A, THUMB_MOVS, 0, 0, 0xA0, 0x63 },   /* its sound 0xa0: BN4's copied into BN6's empty slot 0x63, on its player 29 */
+	{ 0x080E93E8, THUMB_MOVS, 0, 0, 0x65, 0xE7 },   /* its object's type 0x65: moved, the dispatch's 0xe7 */
+	{ 0x080F3A08, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080F3AB8, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080F3B8A, THUMB_MOVS, 0, 0, 0xAB, 0xE0 },   /* its sound 0xab: BN4's copied into BN6's empty slot 0xe0, on its player 28 */
+	{ 0x080F3BAE, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080F3C92, THUMB_MOVS, 0, 0, 0x8D, 0x33 },   /* its sound 0x8d: BN4's copied into BN6's empty slot 0x33, on its player 17 */
+	{ 0x080F3CE4, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+	{ 0x080F3D7A, THUMB_MOVS, 0, 0, 0xB7, 0x37 },   /* its sound 0xb7: BN4's copied into BN6's empty slot 0x37, on its player 9 */
+	{ 0x080F3E2E, THUMB_MOVS, 0, 0, 0xA2, 0xD0 },   /* its sound 0xa2: BN4's copied into BN6's empty slot 0xd0, on its player 30 */
+	{ 0x080F3E46, THUMB_MOVS, 4, 0, 0x47, 0x9B },   /* its effect: 0x47 in BN4, 0x9b in BN6 (moved; MetalMan's fist's landing (MegaMan's state 105's step, 0x080F3E36): r4 0x47 ORed with his side shifted to the second byte, BN4_SPAWN_EFFECT's flags, the id its low byte) */
+	{ 0x080F3EBA, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
+};
+static const XvNumber metalman_numbers[] = {
+	{ 0x080DBED8, 0x080DBEDC, 0x08F247C0 },   /* its actor's state table: in BN6's layout, at its home's XN_HOME_ACTOR */
+	{ 0x080DBFF0, 0x03800000, 0x03800000 },   /* a panel's flags it may not have (object_checkPanelParameters' r3, BN6's 0x0800CC86 the same body): 0x0B800000's bits but 0x08000000 (GutsMan's objects, 0x080D07C4) */
+	{ 0x080DF364, 0x0A800000, 0x0A800000 },   /* the flags its hits left it, tested (BN4_COLL_FROM_COLLISION): BN6's bits at FlagsFromCollision (+0x70), where the thunder's update tests the same mask, 0xFF800000, in both games */
+	{ 0x080DF368, 0x05800000, 0x05800000 },   /* SearchMan's shot's test (0x080DF332): the hits word's bits of a side 0 object's foes (0x0A800000 a side 1 one's), as BN4_COLL_MASKS' and BN6_COLL_MASKS' alliance bits */
+	{ 0x080E92C8, 0x0000017C, 0x000002E1 },   /* its attack's name, BN4's chip 380, at BN6's id 737 (xreg4_names: a name alone) */
+};
+static const XvPair metalman_words[] = {
+	{ 0x080033D5, 0x08003459 },   /* project:research, SAME */
+	{ 0x0801013B, 0x080165B9 },   /* project:research, DIFF */
+	{ 0x08010277, 0x080166AF },   /* project:research, DIFF */
+	{ 0x080104AD, 0x08016B03 },   /* project:research, DIFF */
+	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
+	{ 0x080112C5, 0x08017CC1 },   /* project:project:metalman, SAME */
+};
+static const XvByte metalman_bytes[] = {
+	{ 0x080D858C, 0x49, 0x72 },   /* its third-kind 0x56's kind 2: list 3 0x49 in BN4, list 4 0x72 copied */
+	{ 0x080D8592, 0x49, 0x72 },   /* its third-kind 0x56's kind 3: list 3 0x49 in BN4, list 4 0x72 copied */
+	{ 0x080D8598, 0x49, 0x72 },   /* its third-kind 0x56's kind 4: list 3 0x49 in BN4, list 4 0x72 copied */
+	{ 0x080D859E, 0x49, 0x72 },   /* its third-kind 0x56's kind 5: list 3 0x49 in BN4, list 4 0x72 copied */
+	{ 0x080E58B1, 0x39, 0x74 },   /* its fourth-kind 0x31's kind 5: list 4 0x39 in BN4, 0x74 copied */
+};
+static const XvType metalman_types[] = {
+	{ 3, 0x03, XV_TYPE_MOVED, 0x56 },   /* BN4's third-kind 0x56, moved, the dispatch's 0x3 */
+	{ 3, 0x06, XV_TYPE_MOVED, 0x76 },   /* BN4's third-kind 0x76, moved, the dispatch's 0x6 */
+	{ 3, 0x08, XV_TYPE_MOVED, 0x8F },   /* BN4's third-kind 0x8f, moved, the dispatch's 0x8 */
+	{ 3, 0x0A, XV_TYPE_MOVED, 0x90 },   /* BN4's third-kind 0x90, moved, the dispatch's 0xa */
+	{ 4, 0xE5, XV_TYPE_MOVED, 0x31 },   /* BN4's fourth-kind 0x31, moved, the dispatch's 0xe5 */
+	{ 4, 0xE6, XV_TYPE_MOVED, 0x35 },   /* BN4's fourth-kind 0x35, moved, the dispatch's 0xe6 */
+	{ 4, 0xE7, XV_TYPE_MOVED, 0x65 },   /* BN4's fourth-kind 0x65, moved, the dispatch's 0xe7 */
+};
+static const XvRef metalman_states[] = {
+	BN6(0x08016381), BN6(0x08017889), BN6(0x080170C5), BN6(0x080174FF), BN6(0x080175B9), BN6(0x080178B7), BN6(0x08017689), BN6(0x08017769), OWN(0x080C79C5), OWN(0x080F3A05), OWN(0x080F3AB5), OWN(0x080F3BAB), OWN(0x080F3CE1), OWN(0x080F3EB7),
+};
+static const XvSprite metalman_sprites[] = {
+	{ 2, 0x09, 2, 0x48, XN_BN4_SPRITE, XN_BN4_SPRITE_SIZE },
+	{ 3, 0x09, 4, 0x71, XN_BN4_ART + 0x0, 0x1000 },
+	{ 3, 0x49, 4, 0x72, XN_BN4_ART + 0x1000, 0x1000 },
+	{ 4, 0x33, 4, 0x73, XN_BN4_ART + 0x2000, 0x1000 },
+	{ 4, 0x39, 4, 0x74, XN_BN4_ART + 0x3000, 0x800 },
+	{ 5, 0x13, 5, 0x9C, XN_BN4_ART + 0x3800, 0xC00 },
+	{ 5, 0x00, 5, 0x9D, XN_BN4_ART + 0x4400, 0x1C00 },
+	{ 5, 0x02, 5, 0xB0, XN_BN4_ART + 0x6000, 0x1300 },
+	{ 5, 0x0A, 5, 0x9F, XN_BN4_ART + 0x7300, 0xD00 },
+};
+static const XvId metalman_effects[] = { { 0x00, 0x9C }, { 0x01, 0xE0 }, { 0x06, 0x9F }, { 0x47, 0x9B } };
+static const XvSong metalman_songs[] = {
+	{ 0x6F, 0x32, XN_BN4_ART + 0x8000, 0x40 },   /* its sound 0x6f, BN4's song copied */
+	{ 0x8D, 0x33, XN_BN4_ART + 0x8040, 0x1280 },   /* its sound 0x8d, BN4's song copied */
+	{ 0xA0, 0x63, XN_BN4_ART + 0x92C0, 0x900 },   /* its sound 0xa0, BN4's song copied */
+	{ 0xA2, 0xD0, XN_BN4_ART + 0x9BC0, 0x22C0 },   /* its sound 0xa2, BN4's song copied */
+	{ 0xAB, 0xE0, XN_BN4_ART + 0xBE80, 0x1080 },   /* its sound 0xab, BN4's song copied */
+	{ 0xC1, 0x104, XN_BN4_ART + 0xCF00, 0x80 },   /* its sound 0xc1, BN4's song copied */
+	{ 0x128, 0x117, XN_BN4_ART + 0xCF80, 0x40 },   /* its sound 0x128, BN4's song copied */
+	{ 0x12F, 0x148, XN_BN4_ART + 0xCFC0, 0x40 },   /* its sound 0x12f, BN4's song copied */
+	{ 0x146, 0x150, XN_BN4_ART + 0xD000, 0x11C0 },   /* its sound 0x146, BN4's song copied */
+	{ 0x149, 0x155, XN_BN4_ART + 0xE1C0, 0x1440 },   /* its sound 0x149, BN4's song copied */
+};
+static const XvSoundCall metalman_sound_calls[] = {
+	{ 0x080D86CE, 0x150 },   /* its sound 0x146 (movs and adds #0xff) at the pool's 0x150, past a byte */
+	{ 0x080DBF6A, 0x155 },   /* its sound 0x149 (movs and adds #0xff) at the pool's 0x155, past a byte */
+	{ 0x080E5976, 0x117 },   /* its sound 0x128 (movs and adds #0xff) at the pool's 0x117, past a byte */
+	{ 0x080E5998, 0x148 },   /* its sound 0x12f (movs and adds #0xff) at the pool's 0x148, past a byte */
+	{ 0x080E5A32, 0x104 },   /* its sound 0xc1 at the pool's 0x104, past a byte */
+};
+static const XnInit metalman_init = { NULL, 0, false, false, false, true, false, OWN(0x080C78E3), 0x90 };   /* (at its spawn's end, its +0x11, its sprite, its update, its init's tail and its pushes) */
+static const XnPreCall metalman_pre[] = {
+	{ OWN(0x080C7C99), XN_R0_ANY },
+};
+static const XvRef metalman_actor_states[] = {
+	OWN(0x080DBEF9), BN6(0x080165B9), OWN(0x080DBF25), BN6(0x080166AF), BN6(0x08016B03), BN6(0x08017CC1), BN6(0x08016B37), BN6(0x08016B73), OWN(0x080DBF5F),
+};
+
+
+static const XNavi bn4_metalman = {
+	.code = {
+		.name = "MetalMan (BN4's)",
+		.game = XROM_BN4_RED_SUN_US,
+		.src_ai = 0x3F,   /* (its first-kind type: BN4 has no AI index) */
+		.ai = 56,
+		.first_id = XN_BN4_FIRST_ID + 0x20,
+		.home = XN_BN4_HOMES + 0x4000,
+		.blocks = metalman_blocks, .nblocks = (int)(sizeof metalman_blocks / sizeof *metalman_blocks),
+		.data = metalman_data, .ndata = (int)(sizeof metalman_data / sizeof *metalman_data),
+		.calls = metalman_calls, .ncalls = (int)(sizeof metalman_calls / sizeof *metalman_calls),
+		.words = metalman_words, .nwords = (int)(sizeof metalman_words / sizeof *metalman_words),
+		.imms = metalman_imms, .nimms = (int)(sizeof metalman_imms / sizeof *metalman_imms),
+		.numbers = metalman_numbers, .nnumbers = (int)(sizeof metalman_numbers / sizeof *metalman_numbers),
+		.bytes = metalman_bytes, .nbytes = (int)(sizeof metalman_bytes / sizeof *metalman_bytes),
+		.types = metalman_types, .ntypes = (int)(sizeof metalman_types / sizeof *metalman_types),
+		.states = metalman_states, .nstates = (int)(sizeof metalman_states / sizeof *metalman_states),
+		.hooks = { BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9) },
+		.struct1 = 0x08012008, .struct2 = 0x08012008,   /* (its V1's enemy record: BN4 has no struct1 or struct2) */
+		.names = { 0xA0, 0xA1, 0xA2, 0xA3 },
+		.ice = 2,
+		.traits = { .laid = true, .mode = 0x00, .element = 0, .weakness = 0, .shadow = true, .palette = 0, .flags = 0x07 },
+		.sprites = metalman_sprites, .nsprites = (int)(sizeof metalman_sprites / sizeof *metalman_sprites),
+		.effects = metalman_effects, .neffects = (int)(sizeof metalman_effects / sizeof *metalman_effects),
+		.songs = metalman_songs, .nsongs = (int)(sizeof metalman_songs / sizeof *metalman_songs),   /* (its sounds in the pool: xnavi_bn4_sounds.c) */
+		.sound_calls = metalman_sound_calls, .nsound_calls = (int)(sizeof metalman_sound_calls / sizeof *metalman_sound_calls),
+	},
+	.versions = 4,
+	.prestep = BN6(0x0801A9B9), .hook_a = BN6(0x080F3BE9),
+	.companion = BN6(0x080114D5), .companion_end = BN6(0x080114D5), .hide = BN6(0x080114D5),
+	.sprite_of = -1,   /* (its battle sprite its recipe's first: list 2 at its seat's number, XNAVI_SPRITE_BN4) */
+	.palettes = 0x04000000,   /* (its palette by version, BN4_NAVI_PALETTE's, a byte each from V1's: set at its spawn's end over BN6's actor init's 0, xnavi_init.c) */
+	.init = &metalman_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
+	.pre = metalman_pre, .npre = 1,   /* (its update's calls between its pre-step and its runner, its hook A's shim) */
+	.actor_states = metalman_actor_states, .nactor_states = (int)(sizeof metalman_actor_states / sizeof *metalman_actor_states),   /* (its actor's state table in BN6's layout, at its home's XN_HOME_ACTOR: xnavirecipe_bn4_objects.actors) */
+};
+const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman, &bn4_metalman };
 const int xnavi_bn4_count = (int)(sizeof xnavi_bn4 / sizeof *xnavi_bn4);
 
 /* held from the install (tools/xnavirecipe_bn4.py HELD): none */

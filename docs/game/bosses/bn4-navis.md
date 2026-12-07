@@ -69,8 +69,9 @@ tournament's rounds ([The tournament](../tournament.md)), but guard no
 area yet: an area names two guardians at most (`xguard`). ColdMan, proved
 on 7 December 2026, is the same, but for December, when he joins the
 deep's pool wherever his band fits ([December](../seasons/december.md)).
-Those not yet moved (NumberMan, VideoMan, KendoMan, MetalMan, LaserMan)
-can join as each is proved.
+MetalMan, proved on 7 December 2026, fights in the tournament's rounds as
+they do. Those not yet moved (NumberMan, VideoMan, KendoMan, LaserMan) can
+join as each is proved.
 
 ## His band
 
@@ -139,6 +140,7 @@ as EX, SP):
 | TopMan | ChargeMan | no element: a charge down the row, his top's |
 | SparkMan | ElecMan | the same element |
 | BurnerMan | HeatMan | the same element |
+| MetalMan | GroundMan | no element: a fist that breaks the field |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):

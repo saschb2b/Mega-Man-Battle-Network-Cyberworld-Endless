@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T23:30:00Z
+* **Update**: multirom/bn4-navis.md (MetalMan built: his init's tail with a push, his MetalGears obstacles of BN4's obstacles' runner through a shim that keeps an ended obstacle's HP, his fist's kinds table with its list 3 sprites, the panels' marker's kinds, GearChng's name at id 737; metalman_v1), multirom/gaps.md (BN4's Navis: 14 of 18 moved, four remaining), rom/bn4.md (MetalMan derived), game/bosses/bn4-navis.md (MetalMan proved, in the tournament's rounds; GroundMan his kin), devtools/differential.md (MetalMan's readings).

@@ -338,6 +338,9 @@ static inline bool bn6_pack_holds(unsigned id) { return id > 0 && bn6_pack_entry
 #define BN6_OBSTACLE_REMOVE   0x0800F656u /* the object in r5 taken out of them (BN4_OBSTACLE_REMOVE's twin) */
 #define BN6_ACTOR_RUN         0x0801B394u /* an actor's state run from the table in r0 by its CurAction (+9): the engine's states 0-7, an
                                            * object's own from 8 (BN4_ACTOR_RUN: 0-5 and from 6; BN5's 0x08017FCC) */
+#define BN6_OBSTACLE_RUN      0x0801B878u /* an obstacle's state run from the table in r0 by its CurAction (+9), its final damage taken from its
+                                           * HP first (sound 0x85), numbered as BN6_ACTOR_RUN's; ends it on BN6_ACTOR_ENDING_HITS with its
+                                           * HP zeroed where its +0x64 is 0 (0x0801B8A0-0x0801B8B2): BN6's gear's (0x080D8FD4), BN4_OBSTACLE_RUN's twin */
 #define BN6_OBSTACLE_PUSHED   0x08017CC0u /* an obstacle's state 5, pushed (BN4_OBSTACLE_PUSHED's twin by place: its own bomb's and cube's
                                            * tables' sixth word, BN6_TIMEBOMB_STATES) */
 #define BN6_TIMEBOMB_STATES   0x080CE928u /* BN6's own TimeBomb's bomb's ten states (the third kind's 0x48, 0x080CE84C to 0x080CEB50; its
