@@ -1,0 +1,22 @@
+{
+  "branch": "bn5-bass",
+  "what": "BN5's Bass (AI 19) moved into BN6's engine at seat 19 (Navi AI 45, ids 0x3F4-0x3F7), proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
+  "takes": {
+    "enemy_ids": [
+      [
+        "0x3F4",
+        "0x3F7"
+      ]
+    ],
+    "navi_ai": [
+      [
+        "45",
+        "45"
+      ]
+    ]
+  },
+  "units": [
+    "BN5 Navi Bass"
+  ],
+  "run": false
+}

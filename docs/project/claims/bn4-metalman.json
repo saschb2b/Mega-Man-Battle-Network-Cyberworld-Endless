@@ -1,0 +1,22 @@
+{
+  "branch": "bn4-metalman",
+  "what": "BN4's MetalMan moved into BN6's engine (seat 8: Navi AI 56, ids 0x3A0-0x3A3), proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
+  "takes": {
+    "enemy_ids": [
+      [
+        "0x3A0",
+        "0x3A3"
+      ]
+    ],
+    "navi_ai": [
+      [
+        "56",
+        "56"
+      ]
+    ]
+  },
+  "units": [
+    "MetalMan"
+  ],
+  "run": false
+}

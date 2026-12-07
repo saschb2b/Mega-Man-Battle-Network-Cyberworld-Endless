@@ -1,0 +1,9 @@
+{
+  "branch": "bn4-bass",
+  "what": "BN4's Bass (ids 228-230: Bass, BassXX) moved into BN6's engine, past BN4's 25 seats: his numbers added to this claim as he finds them, proved by xdiff, a place in a run (issue #1057)",
+  "takes": {},
+  "units": [
+    "BN4 Navi Bass"
+  ],
+  "run": false
+}
