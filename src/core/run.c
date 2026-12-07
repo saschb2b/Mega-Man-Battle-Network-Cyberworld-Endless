@@ -136,11 +136,8 @@ static int deep_xguardian(int act, int biome) {
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
-	/* (BN5's last boss, Nebula Grey, the run's last act's where BN5 dresses the Graveyard as its Nebula Area, in half those runs:
-	 * docs/game/bosses/bn5-navis.md, Nebula Grey) */
-	uint32_t g = (run.seed ^ 0x4E474559u) * 2654435761u;   /* "NGEY" */
-	if (x && x->xrom - 1 == XROM_BN5_COLONEL_US && x->like == BIOME_GRAVEYARD && (g >> 12 & 1) && deep_candidate(GUARDIAN_NEBULA_GREY, act, biome))
-		return GUARDIAN_NEBULA_GREY;
+	/* (BN5's last boss, Nebula Grey, is no act's guardian: the older Net's legend of its Nebula Area, his way offered at the
+	 * last act's fork, docs/game/bosses/legends.md) */
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);
@@ -165,6 +162,8 @@ int run_guardian(int biome) {
 	 * which the run's order need not hold: the layer's act) */
 	int p = (run.depth - 1) % CYCLE_LAYERS;
 	if (act < 0 && biome == run.biome && p < 18) act = p / 3;
+	/* (the older Net's legend, where the run took his way at the act's fork: docs/game/bosses/legends.md) */
+	if (act >= 0 && act < 6 && run_legend_at(act)) return run_legend_at(act);
 	int x = act >= 0 && biome >= 0 && biome < BIOME_COUNT ? run_xguardian_at(act, biome) : 0;
 	return x ? x : biome >= 0 && biome < MAX_BIOMES ? run.boss_order[biome] : 0;
 }
@@ -418,10 +417,10 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	 * way to it, its second guardian: docs/game/liberation/special-routes.md) */
 	if (act >= nest_act()) {
 		int g = run.boss_order[BIOME_NEST];
-		way[0] = (RunWay){ BIOME_NEST, g, g, false };
+		way[0] = (RunWay){ BIOME_NEST, g, g, false, false };
 		if (!route) return 1;
 		g = run_nest_second();
-		way[1] = (RunWay){ BIOME_NEST, g, g, true };
+		way[1] = (RunWay){ BIOME_NEST, g, g, true, false };
 		return 2;
 	}
 	int alt_navi = 0, dark_navi = 0, alt = run_route_alt(act, &alt_navi);
@@ -434,7 +433,7 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	if (route && alt >= 0 && dark < 0 && (b[2] = route_third(act, alt, alt_navi, &navi[2])) >= 0) n = 3;
 	for (int k = 0; k < n; ++k) {
 		int x = run_xguardian_at(act, b[k]);
-		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], route && k == 2 && !(dark >= 0 && dark_open) };
+		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], route && k == 2 && !(dark >= 0 && dark_open), false };
 	}
 	return n;
 }

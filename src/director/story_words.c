@@ -118,8 +118,12 @@ void arrival_words(void) {
 	int super = super_here();
 	D.beat[0] = 0;
 	D.beat_first = false;
+	/* (the older Net's legend the run took, on his act's first layer: docs/game/bosses/legends.md) */
+	int legend = first_of_act && !super ? run_legend_at((run.depth - 1) % CYCLE_LAYERS / 3) : 0;
 	if (super)
 		snprintf(D.beat, sizeof D.beat, "%s", super_arrival(super, super_form(super, run.depth), guardian_known(super)));
+	else if (legend)
+		snprintf(D.beat, sizeof D.beat, "%s", legend_arrival(legend, guardian_known(legend)));
 	else if (run.side_kind == LAYER_UNDERNET)
 		snprintf(D.beat, sizeof D.beat, "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|"
 			"@M Right. Back to the main path!");

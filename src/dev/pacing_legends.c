@@ -1,0 +1,79 @@
+/* The pacing report's part on issue #1057's Navis (pacing_report.h): the
+ * older Net's legends beside the deep acts' bands (docs/game/bosses/
+ * legends.md), each form's HP and how often each deep fork offers him,
+ * and where the rest of the nine are met over the first cycle of seeds
+ * 1-500: as an act's guardian and as a dark layer's Darkloid. */
+#include "pacing_report.h"
+
+#include <stdint.h>
+
+#include "chips.h"
+#include "data.h"
+#include "guardians.h"
+#include "legend.h"
+#include "pacing.h"
+#include "rom.h"
+#include "run.h"
+#include "xguardian.h"
+
+#define SEEDS 500
+
+/* (the nine by their navi numbers here: BN4's MetalMan, LaserMan, KendoMan, VideoMan by their seats; DarkMegaMan 23) */
+static const int nine[] = { GUARDIAN_BN4_FIRST + 8, GUARDIAN_BN4_FIRST + 20, GUARDIAN_BN4_FIRST + 21, GUARDIAN_BN4_FIRST + 22,
+	LEGEND_DUO, LEGEND_BN4_BASS, LEGEND_BN5_BASS, 23, LEGEND_NEBULA_GREY };
+
+static const char *name_of(int navi) {
+	const Guardian *g = guardian(navi);
+	return g && g->name ? g->name : "?";
+}
+
+int pacing_legends_report(FILE *out) {
+	int flagged = 0;
+	fprintf(out, "\nThe older Net's legends (docs/game/bosses/legends.md): offered at the endless net's deep forks beside the act's\n"
+		"own way, above its band by design: each form's HP (first meeting, once beaten, later Nets), how often a fork offers\n"
+		"him over seeds 1-%d, his GigaChip; BELOW where a form lies inside the band (no legend).\n", SEEDS);
+	int legends[] = { LEGEND_BN5_BASS, LEGEND_BN4_BASS, LEGEND_NEBULA_GREY, LEGEND_DUO };
+	for (unsigned i = 0; i < sizeof legends / sizeof *legends; ++i) {
+		int navi = legends[i], offered[2] = { 0, 0 }, first = 0;
+		for (uint32_t seed = 1; seed <= SEEDS; ++seed) {
+			run_new(seed);
+			for (int a = 0; a < 2; ++a)
+				if (legend_offered(LEGEND_UNDERNET_ACT + a) == navi && !offered[a]++ && !first) first = (int)seed;
+		}
+		int act = offered[1] ? LEGEND_GRAVEYARD_ACT : LEGEND_UNDERNET_ACT, lo, hi;
+		pacing_guardian_band(act, &lo, &hi);
+		if (!xguardian_fightable(navi)) {
+			fprintf(out, "  %-12s not moved in here: never offered\n", name_of(navi));
+			continue;
+		}
+		/* (his forms as legend_form takes them: a first Net unbeaten, beaten, a later Net) */
+		int hp[3];
+		for (int s = 0; s < 3; ++s) hp[s] = xguardian_hp(navi, legend_form_at(navi, s));
+		ChipInfo ci = { .name = "none" };
+		if (legend_chip(navi) > 0) chip_info(legend_chip(navi), &ci);
+		bool below = hp[0] <= hi;
+		flagged += below;
+		fprintf(out, "  %-12s act %d (%4d-%4d): %4d, %4d once beaten, %4d on later Nets; offered at act 5 %d, act 6 %d (first seed %d); "
+			"data %s%s\n", name_of(navi), act + 1, lo, hi, hp[0], hp[1], hp[2], offered[0], offered[1], first, ci.name, below ? "  BELOW" : "");
+	}
+	/* (where each of the nine is met in a first cycle: an act's guardian, a dark layer's Darkloid) */
+	fprintf(out, "\nIssue #1057's nine over seeds 1-%d, a first cycle: runs where each is an act's guardian or a dark layer's\n"
+		"Darkloid, by act (the tournament's rounds: its own report above; the legends: offered, above).\n", SEEDS);
+	for (unsigned i = 0; i < sizeof nine / sizeof *nine; ++i) {
+		int navi = nine[i], guard[6] = { 0 }, dark[6] = { 0 };
+		for (uint32_t seed = 1; seed <= SEEDS; ++seed) {
+			run_new(seed);
+			for (int act = 0; act < 6; ++act) {
+				guard[act] += run_xguardian_at(act, run.biome_order[act]) == navi;
+				int b = run_dark_area(act);
+				dark[act] += b >= 0 && run_darkloid(act, b) == navi;
+			}
+		}
+		fprintf(out, "  %-12s%s guardian", name_of(navi), xguardian_fightable(navi) ? "" : " (not moved in here)");
+		for (int act = 0; act < 6; ++act) fprintf(out, " %d", guard[act]);
+		fprintf(out, "; Darkloid");
+		for (int act = 0; act < 6; ++act) fprintf(out, " %d", dark[act]);
+		fprintf(out, "\n");
+	}
+	return flagged;
+}

@@ -199,7 +199,7 @@ void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
 	B.archive = archive;
 	B.g = *g;
 	/* (a super boss's staging: boss_grand.c) */
-	if (super_boss(g->navi)) grand_begin(archive, g);
+	if (super_grand(g->navi)) grand_begin(archive, g);
 	if (emu_debug_on() && g->navi)
 		fprintf(stderr, "guardian %d at %d %d, arena entered along %d, MegaMan meets him at %d %d facing %d\n", g->navi, g->x, g->y,
 			layer.arena_dir, g->stand_x, g->stand_y, g->stand_face);
@@ -247,7 +247,7 @@ static void wait_update(void) {
 	if (!entered()) B.door_taken = false;   /* (out of the arena: the next step in is a new approach) */
 	/* (a super boss's approach: the theme fading near his arena, the
 	 * floor shaking before the Cybeast) */
-	if (super_boss(B.g.navi)) {
+	if (super_grand(B.g.navi)) {
 		int x, y;
 		grand_approach(near_arena(0) || (megaman_panel(&x, &y) && arena_approach(x, y)));
 	}
@@ -289,7 +289,7 @@ static void reward_taught(void) {
  * measure may raise it (boss_party_dev), as far as his versions go (`most`) */
 static int party_version(int version, int most) {
 	int steps = dev_party.steps >= 0 && B.party > 1 ? dev_party.steps : 0;
-	if (super_boss(B.foe)) return version;
+	if (super_grand(B.foe)) return version;
 	return version + steps < most ? version + steps : most - 1;
 }
 
@@ -339,7 +339,7 @@ static void fight_begin(void) {
  * guardian's log-in with a shake, his card once MegaMan is there; a super
  * boss's is boss_grand.c's, longer */
 static void enter_update(void) {
-	bool grand = super_boss(B.g.navi);
+	bool grand = super_grand(B.g.navi);
 	bool there = enter_walk(grand ? GRAND_WALK_FRAMES : WALK_FRAMES, grand ? GRAND_WALK_NEAR : WALK_NEAR);
 	if (there && cinema_input_mode() == CINEMA_WALK) cinema_input(CINEMA_HOLD);
 	if (grand) {
@@ -378,7 +378,7 @@ static void after_update(void) {
 static void last_word_done(void) {
 	cinema_input(CINEMA_HOLD);
 	cinema_letterbox(true);
-	if (!super_boss(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
+	if (!super_grand(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
 	to(B_LOGOUT);
 }
 
@@ -386,7 +386,7 @@ static void last_word_done(void) {
  * to take it, the area's theme back (after the Cybeast the Net stays
  * quiet) */
 static void logout_update(void) {
-	bool grand = super_boss(B.g.navi);
+	bool grand = super_grand(B.g.navi);
 	if (grand ? !grand_fall(B.t) : B.t < LOGOUT_BEAT) return;
 	flag_set(LAYER_REWARD_FLAG);
 	cinema_letterbox(false);

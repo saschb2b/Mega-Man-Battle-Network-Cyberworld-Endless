@@ -978,7 +978,8 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	/* ... arrived at from another side of the screen (Arrivals) */
 	layer.arrive_side = plan.side;
 	/* (a super boss's arena is bigger: docs/game/bosses/super-bosses.md) */
-	int arena_n = super_boss(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
+	/* (a super boss's, and the older Net's legend's the run took: docs/game/bosses/legends.md) */
+	int arena_n = super_grand(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
 	build_layout(planned, sig, biome, size, rise, arena_n, &arena);
 	ng_ring_attach(depth, kind, rise);
 	finish_rooms(seed, kit);

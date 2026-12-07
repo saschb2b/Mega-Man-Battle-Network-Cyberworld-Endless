@@ -394,6 +394,7 @@ static void start_run(const Options *o, bool home, int net, int folder, int thre
 	 * board, on a layer on its own act's: docs/game/liberation/) */
 	if (dev.route) run.route_found = (uint8_t)((run.depth - 1) % CYCLE_LAYERS / 3 + !home);
 	if (dev.missed) run.dark_taken = RUN_ROUTE_MISSED;   /* (--dev missed: ... one left unfound there) */
+	if (dev.legend > 0) run_legend_take((run.depth - 1) % CYCLE_LAYERS / 3, dev.legend);   /* (--dev legend=N: docs/game/bosses/legends.md) */
 	jobs_dev(&run.job, run.seed, run.depth, home, dev.job, dev.job_state);   /* (--dev job=K,jobstate=S) */
 	/* (the area its act's in the run too, whose draws read it, and every
 	 * area's guardian one navi: a scripted capture keeps its run as the

@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "bn5.h"
+#include "legend_lines.h"
 #include "stage_npc.h"
 #include "super_boss.h"
 

@@ -23,6 +23,7 @@
 #include "fork_panel.h"
 #include "fork_panel_text.h"
 #include "guardians.h"
+#include "legend.h"
 #include "home_words.h"
 #include "lanhp.h"
 #include "net.h"
@@ -42,14 +43,14 @@ bool home_forks(void) {
 
 static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	memset(f, 0, sizeof *f);
-	f->kind = w->route ? WAY_SPECIAL : WAY_LINE;
+	f->kind = w->legend ? WAY_LEGEND : w->route ? WAY_SPECIAL : WAY_LINE;
 	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(w->biome, LAYER_NORMAL));
 	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
 	f->known = w->meets && guardian_known(w->meets);
 	const char *who = f->known ? guardian(w->meets)->name : NULL;
 	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
 	/* (his signal in the slot where MegaMan cannot name him, as his read tells them apart: home_words.c) */
-	f->signal = w->meets == SUPER_CYBEAST ? SIGNAL_BEAST : dark_way ? SIGNAL_DARK : SIGNAL_NAVI;
+	f->signal = w->meets == SUPER_CYBEAST ? SIGNAL_BEAST : dark_way || w->legend ? SIGNAL_DARK : SIGNAL_NAVI;
 	/* (beside the name, behind the slot's diamond: his name, or NEW) */
 	fork_text_guardian(f->side, sizeof f->side, who);
 	f->side_ink = f->known ? INK_PLAIN : INK_NEW;
@@ -57,6 +58,13 @@ static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	unsigned holds = fork_holds_in(run.depth, LAYER_NORMAL, w->biome);
 	fork_text_first(f->fact, sizeof f->fact, holds);
 	snprintf(f->read, sizeof f->read, "%s", home_port_words(w->biome, w->meets, dark_way, false, w->route, holds));
+	/* (the older Net's legend's way: the same area, its guardian's place his; under its name what waits, the warning in
+	 * MegaMan's read, docs/game/bosses/legends.md) */
+	if (w->legend) {
+		snprintf(f->fact, sizeof f->fact, "%s", legend_fact());
+		f->fact_ink = INK_COST;
+		snprintf(f->read, sizeof f->read, "%s", legend_read(w->meets, f->known));
+	}
 	/* (the Nest is its act's one layer) */
 	f->steps = (uint8_t)(w->biome == BIOME_NEST ? 1 : 3);
 	f->mark = -1;
