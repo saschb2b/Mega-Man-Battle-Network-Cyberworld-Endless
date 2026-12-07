@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and LaserMan, met in the deep alone ([LaserMan built](#laserman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -1861,6 +1861,72 @@ he asked:
   `actor_objects`).
 
 `bn4_coldman_control` PASSes. **`coldman_v1` PASSes** over its 1200 fight frames: his decisions, his kicks and the cubes they push, his IceCube's cubes, his sounds and MegaMan's HP. Five mutations break his port and each is caught: his init's hit effect not set (t1), his cubes read at BN4's obstacles' place (t130), his kick without BN6's push bit (t171), the cube's own state at BN4's number (t129) and his sound 0xA2 at the pool's third slot (t662). A sixth, his IceCube's sound 0xAA at another pool slot, is INCONCLUSIVE, not caught: the comparator takes a fourth-kind object's sound for the world's, not the family's (its frame's family sounds a frame apart from the sound; a follow-up). Not reached by `coldman_v1`, MegaMan idle: a cube struck to its break by MegaMan, his SP's palette (2) and his versions' cubes of kinds 0-2 (their sound 0x95 by its row's callers). The banner's look is BN6's own: no spec compares the banner's text.
+
+## LaserMan built
+
+The fourteenth proved, the fifth of the other build, by `laserman_v1` on 7
+December 2026: his type 0x29, Navi AI 68, ids 0x3D0-0x3D3 (`foes D0@52`),
+his seat 20 by his BN4 id (208). The [order](#the-order-by-cost) put him
+first of the other build; he was taken last of its five, once the
+attack-name banner was built for ColdMan. His addresses and how each was
+read are in [BN4 Red Sun's tables](../rom/bn4.md) (LaserMan derived). The
+eleven decisions an earlier attempt left open (12 November 2026) closed so:
+
+- **Calls before his pre-step, past a gate** (`XN_R0_GATE`): his update
+  tests BN4's time stop (`0x08007948`) and only where it is clear (`bne` to
+  his pre-step) calls two routines of his own, his Holes' heal and his
+  strikes' rain. BN6's hook A (after its pre-step) runs them through his
+  home's shim as JunkMan's and BurnerMan's are run, the test first: the
+  dispatch's `XV_FIGHT_STOP`, held at the fight's first frame too as for
+  BurnerMan's, its `bne` past the calls to the shim's pop. Both calls
+  touch his own +0x22 and +0x60 to +0x68 and spawn his strikes; the
+  pre-step his collision and statuses alone, so the order is not seen.
+- **r4 as BN4's object runner leaves it** (`XNavi.pre_r4`): BN4 runs those
+  calls straight from its object runner, r4 his +0 byte (`ldrb r4,[r5,#0]`,
+  `0x08003166`), and his strike's spawn keeps r4 as it finds it
+  (`0x080BFCC8`, its +4 and +5): the shim loads it so, BN6's own bits 0x24
+  cleared, as `runner_r4`'s stubs do for JunkMan's states (`laserman_v1`
+  at t1001 before it).
+- **Sounds past a byte by a pool word** (`xrecipe_bn4.sound_lit`): his
+  0x101 to 0x105 are `ldr r0,=` words; each word, read by no other load,
+  is given its pool slot as a number row (0x33, 0x63, 0xD0, 0xE0 and
+  0x104). His sounds in the pool: 0xA3 at 0x32, 0x101 at 0x33, 0x102 at
+  0x63, 0x103 at 0xD0, 0x104 at 0xE0, 0x105 at 0x104 (legit.json's bn4
+  sounds, his battles alone).
+- **The Holes** (`panel_args`): his laser's object (the third kind's 0x3F)
+  sets the panel it strikes a Hole (`movs r2,#0xB` before
+  `BN4_SET_PANEL_TYPE`), and his first update call counts both sides'
+  Holes (`BN4_PANEL_COUNT`, `0x08009F40`) and, while any stand, heals him
+  1 HP every 10, 8, 6 or 4 frames by his version. BN4's type 0xB is the
+  engine's 16 (`XPANEL_HOLE`, installed with BN4's ROM): both movs are
+  given 16, and the count is BN6's `BN6_PANEL_COUNT` (`0x0800CDB4`, the
+  chips' pair for the DS chips' power).
+- **BurnerMan's helper copied** (`0x080BDD2C`, `NAVI_COPIED`): a free panel
+  on the other side's player's row, his step's target; NormalNavi's
+  `0x080B56A4` is walked as ColdMan's HealNavi helper was.
+- **His collision's flag by a shift** (`collision_flags`): his init's
+  `movs r0,#1; lsls r0,r0,#17` before BN4's set flag (0x20000) is BN6's
+  struct2 flag 1; `back_value` hands the `lsls` alone, which read 0 and
+  left the flag unset (`laserman_v1` at t1, his collision's +0x3E).
+- **DarkLase on the banner**: his fourth kind 0x1A loads BN4's chip name 368
+  (DarkLase) 0x1C bytes before its side's banner call, past the window
+  ColdMan's IceCube needed (0x18; now 0x20); its name has BN6's id 737
+  (`xreg4_names`), a name alone.
+- **His strikes' collision word** `0x0B05FF08` (his third kind 0x41's, r4
+  to `0x080CD81E`) a number, as `0x0405FF09`.
+
+`bn4_laserman_control` PASSes. **`laserman_v1` PASSes** over its 1200
+fight frames: his decisions, his own states, his strikes and his sounds.
+MUTATIONS_PLACEHOLDER
+
+**His place in a run**: BN4's records set him in its deep group alone (its
+net group 0x94, the Undernet's and Black Earth's maps), where Red Sun has
+him free-roaming; Red Sun holds no plate of his on its bracket and no
+overworld sprite or face of his. He joins the deep's pool where BN4's
+Undernet dresses a deep act, beside SearchMan and JunkMan, in a
+HeelNavi's body, as Nebula's two and Team ProtoMan's five stand, and no
+tournament (`xguardian_bn4_deep`; [BN4's Navis as
+guardians](../game/bosses/bn4-navis.md)).
 
 ## What tools/xnavirecipe.py needs for BN4
 

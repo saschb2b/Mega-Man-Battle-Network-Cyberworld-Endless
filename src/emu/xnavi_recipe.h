@@ -238,6 +238,9 @@ typedef struct { uint32_t at; uint8_t rd, rb; uint16_t was, now; } XnFar;
  * (XN_R0_ANY: left as the call before leaves it) (xnavi_init.c) */
 typedef struct { XvRef call; uint32_t r0; } XnPreCall;
 #define XN_R0_ANY 0xFFFFFFFFu
+/* ... `r0` XN_R0_GATE: `call` a test whose flags its update branches on (BN4's LaserMan's time-stop test before his two calls,
+ * 0x080BFB70: bl 0x08007948; bne past them), the calls after it skipped where it leaves NE */
+#define XN_R0_GATE 0xFFFFFFFEu
 
 typedef struct {
 	XVirusFamily code;          /* its code and records as a family's: .ai its Navi AI index, .first_id its first id, .home its home,
@@ -272,6 +275,9 @@ typedef struct {
 	const XnPreCall *pre;       /* its update's calls between its pre-step and its runner, made by its hook A's shim (its .hook_a then
 	                               BN6's empty hook), NULL none */
 	int npre;
+	bool pre_r4;                /* its hook A's shim gives r4 its +0 byte (BN6's own bits 0x24 cleared) before its calls, as BN4's object runner
+	                               leaves it (ldrb r4,[r5,#0], 0x08003166) for an update whose calls come before its pre-step: BN4's LaserMan's,
+	                               whose strike's spawn keeps r4 as it finds it (0x080BFCC8) */
 	bool runner_r4;             /* its states run with r4 its +0 byte, as BN4's Navi runner runs them (the object runner's ldrb r4,[r5,#0]
 	                               at 0x08003166 kept), through stubs of its home (xnavi_init.c), where BN6's state caller (0x0801B9E6)
 	                               gives r4 its AI data: BN4's JunkMan's, whose state's spawn keeps r4 at the object's +4 */

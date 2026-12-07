@@ -69,8 +69,18 @@ tournament's rounds ([The tournament](../tournament.md)), but guard no
 area yet: an area names two guardians at most (`xguard`). ColdMan, proved
 on 7 December 2026, is the same, but for December, when he joins the
 deep's pool wherever his band fits ([December](../seasons/december.md)).
-Those not yet moved (NumberMan, VideoMan, KendoMan, MetalMan, LaserMan)
-can join as each is proved.
+LaserMan, proved on 7 December 2026, is BN4's free-roaming Navi of its
+deep group alone (its records' 0x94, the Undernet's and Black Earth's maps):
+where BN4's Undernet dresses a deep act he joins the deep's pool beside
+SearchMan and JunkMan, wherever his band fits, and stands in no tournament
+(`xguardian_bn4_deep`). Red Sun holds no plate of his on its bracket and no
+overworld sprite or face of his in its lists 6 and 8 (each list's palettes
+against his battle sprite's, none within 7 of its 15 colours; [BN4 Red Sun's
+tables](../../rom/bn4.md), LaserMan derived), so he stands on his arena in a
+HeelNavi's body and speaks without a face, as Nebula's LarkMan and GridMan
+and Team ProtoMan's five do ([BN5's Navis](bn5-navis.md)). Those not yet
+moved (NumberMan, VideoMan, KendoMan, MetalMan) can join as each is
+proved.
 
 ## His band
 
@@ -90,6 +100,7 @@ band):
 | ThunderMan | 3, 4 | V1 800 at 800; V2 1200 at 1200 |
 | WindMan | 3, 4 | V1 800 at 800; V2 1200 at 1200 |
 | SearchMan | the deep's 5, 6 | V2 1200 at 1200 |
+| LaserMan | the deep's 5, 6 (BN4's Undernet) | V1 1000 at 1000; V2 1400 at 1400 |
 | JunkMan | the deep's 5, 6 | V2 1100 at 1100; V3 1500 at 1500 |
 
 ## The fight
@@ -139,6 +150,7 @@ as EX, SP):
 | TopMan | ChargeMan | no element: a charge down the row, his top's |
 | SparkMan | ElecMan | the same element |
 | BurnerMan | HeatMan | the same element |
+| LaserMan | EraseMan | no element: a deleter's beam down the row |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):

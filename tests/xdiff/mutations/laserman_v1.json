@@ -1,0 +1,26 @@
+[
+ {
+  "name": "LaserMan's kept CurAction at BN4's number",
+  "spec": "laserman_v1",
+  "poke": [
+   "080BFF4A:2008"
+  ],
+  "what": "his decision's CurAction 8 written (BN4 0x080BFF4A: movs r0,#8, the recipe's 10: BN4's own from 6 BN6's from 8) left at BN4's 8: BN6's generic state 8's place"
+ },
+ {
+  "name": "LaserMan's sound 0x101 at the pool's third slot",
+  "spec": "laserman_v1",
+  "poke": [
+   "080C0188:0063"
+  ],
+  "what": "his sound 0x101's pool word (BN4 0x080C0188, the recipe's slot 0x33: xrecipe_bn4.sound_lit) made the pool's third slot, 0x63: his 0x102 where BN4 plays 0x101"
+ },
+ {
+  "name": "LaserMan's strike spawned at his laser's number",
+  "spec": "laserman_v1",
+  "poke": [
+   "080D0A44:2006"
+  ],
+  "what": "his strike's spawn (BN4 0x080D0A44: movs r0,#0x1d, the recipe's dispatch number 0x3) made 0x6, his laser's (BN4's third kind 0x3F): another object where BN4's strike falls"
+ }
+]

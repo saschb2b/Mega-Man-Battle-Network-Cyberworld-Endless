@@ -1,0 +1,18 @@
+[
+ {
+  "name": "LaserMan's Holes counted at BN4's type",
+  "spec": "laserman_sp",
+  "poke": [
+   "080BFC32:200B"
+  ],
+  "what": "his count of the Holes on side 0 (BN4 0x080BFC32: movs r0,#0xb before BN4_PANEL_COUNT, the recipe's 0x10: panel_args, XPANEL_HOLE) left at BN4's 0xB: BN6's panels of that type counted, none a Hole, so he heals none"
+ },
+ {
+  "name": "LaserMan's laser leaves BN4's panel type",
+  "spec": "laserman_sp",
+  "poke": [
+   "080D5572:220B"
+  ],
+  "what": "his third kind 0x3F's panel struck set a Hole (BN4 0x080D5572: movs r2,#0xb before BN4_SET_PANEL_TYPE, the recipe's 0x10: panel_args) left at BN4's 0xB: BN6's type 0xB in its place"
+ }
+]

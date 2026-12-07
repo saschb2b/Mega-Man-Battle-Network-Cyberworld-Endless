@@ -14,6 +14,7 @@
 #include "season.h"
 #include "super_boss.h"
 #include "xguardian.h"
+#include "xguardian_bn4.h"
 
 Run run;
 
@@ -115,7 +116,8 @@ static bool deep_candidate(int navi, int act, int biome) {
  * BN6's own pick standing (its area's own favoured, as ever:
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
-	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST];
+	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST +
+	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -132,6 +134,10 @@ static int deep_xguardian(int act, int biome) {
 		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	}
+	/* (and BN4's own of its deep group alone, met nowhere else: LaserMan, no plate on its bracket, no sprite on its net;
+	 * docs/game/bosses/bn4-navis.md) */
+	for (int navi = GUARDIAN_BN4_FIRST; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && navi <= GUARDIAN_BN4_LAST; ++navi)
+		if (xguardian_bn4_deep(navi, x->group) && deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	/* (December's guest of BN4's, ColdMan, in any deep act his band fits: three places more, as BlizzardMan counts twice more
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
