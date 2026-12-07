@@ -222,7 +222,7 @@ static void item_set(int id, int count) {
 /* a guardian's mail: its id is the navi's (BN6's own mails 1-18 are the
  * story's, which a run never delivers); then the lab's two */
 static bool mail_of(int navi) { return guardian_mailed(navi); }
-enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24, MAIL_LAST = MAIL_LOOKS };
+enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24, MAIL_HOLIDAY = 25, MAIL_LAST = MAIL_HOLIDAY };
 
 /* (the profile owns a palette past Classic: Dad's mail on the colours,
  * docs/game/looks-earning.md, Earning) */
@@ -504,14 +504,16 @@ static void install_mails(void) {
 	for (int m = 1; m <= MAIL_LAST; ++m) {
 		if (m >= MAIL_REPORT) {
 			static char text[2000];
-			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL };
+			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL };
 			if (m == MAIL_REPORT) report_text(text, sizeof text);
 			else if (m == MAIL_RECORDS) records_text(text, sizeof text);
 			else if (m == MAIL_LAB) lab_mail_text(text, sizeof text);
 			else if (m == MAIL_LOOKS) snprintf(text, sizeof text, "%s", looks_mail_text());
+			else if (m == MAIL_HOLIDAY) snprintf(text, sizeof text, "%s", looks_holiday_mail_text());
 			else codes_text(text, sizeof text);
 			srep[2 * m] = (Script){ from[m], words(m == MAIL_BBS ? "NetBBS" : "Dad", tail, 3, from[m], sizeof from[m]) };
-			srep[2 * m + 1] = (Script){ about[m], words(m == MAIL_LOOKS ? looks_mail_subject() : subjects[m - MAIL_REPORT], tail, 3, about[m], sizeof about[m]) };
+			const char *subject = m == MAIL_LOOKS ? looks_mail_subject() : m == MAIL_HOLIDAY ? looks_holiday_mail_subject() : subjects[m - MAIL_REPORT];
+			srep[2 * m + 1] = (Script){ about[m], words(subject, tail, 3, about[m], sizeof about[m]) };
 			brep[m] = (Script){ body[m], m == MAIL_BBS ? bbs_body(body[m], sizeof body[m]) : dad_mail(text, body[m], sizeof body[m]) };
 			uint8_t row[4] = { 0x04, emu_read8(BN6_MAIL_TABLE + 4u * (uint32_t)m + 1), 0x08, (uint8_t)(0x20 + m) };
 			emu_write(BN6_MAIL_TABLE + 4u * (uint32_t)m, row, sizeof row);
@@ -538,7 +540,7 @@ static void install_mails(void) {
 
 int pet_mail_face(int m) {
 	if (m == MAIL_BBS) return FACE_NONE;
-	return (m >= MAIL_REPORT && m <= MAIL_CODES) || m == MAIL_LAB || m == MAIL_LOOKS || mail_of(m) ? FACE_DAD : FACE_NONE;
+	return (m >= MAIL_REPORT && m <= MAIL_CODES) || m == MAIL_LAB || m == MAIL_LOOKS || m == MAIL_HOLIDAY || mail_of(m) ? FACE_DAD : FACE_NONE;
 }
 
 /* The game's own giving of mail `m` (bn6f addMail_802f238), done here:
@@ -640,6 +642,10 @@ static void lab_mails(bool there[MAIL_LAST + 1], bool news[MAIL_LAST + 1]) {
 	there[MAIL_LOOKS] = looks_there();
 	news[MAIL_LOOKS] = there[MAIL_LOOKS] && !profile.looks_mailed;
 	if (news[MAIL_LOOKS]) { profile.looks_mailed = 1; profile_save(); }
+	/* (and December's, in a run of that season: NEW as it first comes,
+	 * mail_deliver's, docs/game/seasons/december.md) */
+	there[MAIL_HOLIDAY] = run_season() == SEASON_DECEMBER;
+	news[MAIL_HOLIDAY] = false;
 }
 
 int pet_text_refresh(void) {

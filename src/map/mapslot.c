@@ -15,10 +15,12 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
 #include "flags.h"
 #include "lz.h"
+#include "run.h"
 
 /* Layer data comes from a bump allocator over two halves, one per layer in
  * turn: the map being left keeps running its NPC scripts while the next
@@ -385,6 +387,19 @@ bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryDa
 	if (objs >= 0x08000000u) emu_write32(objs + (uint32_t)number * 4, obj_at);
 	if (rw) return true;   /* no Mystery Data in the real world */
 	return install_mystery(group, number, md, nmd);
+}
+
+bool mapslot_weather(int group, int number) {
+	if (group != 0x01 || number != 0x00 || run_season() != SEASON_DECEMBER) return true;
+	uint8_t script[14] = { BN6_MS_INIT_EFFECT };
+	put32(script + 1, BN6_SNOW_FRAME);
+	put32(script + 5, BN6_SNOW_END);
+	put32(script + 9, BN6_SNOW_WORD);
+	script[13] = 0;   /* (the script's end) */
+	uint32_t at = mapslot_alloc(script, sizeof script), scripts = emu_read32(RW_MAP_SCRIPTS + (uint32_t)group * 8);
+	if (!at || scripts < 0x08000000u) return false;
+	emu_write32(scripts + (uint32_t)number * 4, at);
+	return true;
 }
 
 /* the maps whose songs the lists hold: the town, the layer, and home's

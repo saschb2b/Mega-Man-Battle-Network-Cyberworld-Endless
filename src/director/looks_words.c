@@ -20,6 +20,7 @@ static const char *came(int p) {
 	case LOOK_HAZARD: return "We made it through the worst,Lan! Look!";
 	case LOOK_MYSTERY: return "Lan,look! The Mystery colors! For me!";
 	case LOOK_GLITCH: return "Whoa! The Glitch colors! They flicker!";
+	case LOOK_HOLIDAY: return "Lan,look! Dad sent me holiday colors!";
 	default: return p >= LOOK_CENTRAL && p <= LOOK_SKY ? home : NULL;
 	}
 }
@@ -46,4 +47,13 @@ const char *looks_mail_text(void) {
 	return "Lan,MegaMan showed\nme his new colors!\f"
 		"He can change them\nin the PET,under\nColours.\f"
 		"AsterLand sells some\ncolors too. Take a\nlook,OK?";
+}
+
+const char *looks_holiday_mail_subject(void) { return "Holidays"; }
+
+const char *looks_holiday_mail_text(void) {
+	return "Happy holidays,Lan!\fIt's snowing out\nthere! Wear your\nscarf,OK?\f"
+		"MegaMan works so\nhard for you. So I\nmade him a present.\f"
+		"New colors! He can\nput them on in the\nPET,under Colours.\f"
+		"Mom's baking a cake.\nBe home in time\nfor dinner!";
 }

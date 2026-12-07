@@ -47,11 +47,20 @@ static const char *const again[] = {
 	"Every time the Nest falls,it builds the Net again.|How deep does this go...?",
 };
 
+/* December's (docs/game/seasons/december.md): every third bystander */
+static const char *const december[] = {
+	"Brrr! The battlefields are all iced over!|I slid right into a virus! Ow...",
+	"My operator's on winter break!|So I can dive ALL day! Hehe!",
+	"I'm an Aqua Navi,so ice is no problem!|Everyone else just slides on by! Hahaha!",
+	"Happy holidays! My operator gave me a scarf!|...It's data,but it's still warm!",
+};
+
 const char *npc_line(int depth, int i) {
 	int place = (depth - 1) % CYCLE_LAYERS;
 	const char *const *tier = place < 6 ? early : place < 12 ? mid : deep;
 	int n = place < 6 ? N(early) : place < 12 ? N(mid) : N(deep);
 	/* in a rebuilt net every other bystander remembers */
+	if (run_season() == SEASON_DECEMBER && i % 3 == 1) return december[((i / 3) % N(december) + N(december)) % N(december)];
 	if (depth > CYCLE_LAYERS && i % 2 == 0) return again[((i / 2) % N(again) + N(again)) % N(again)];
 	return tier[((i % n) + n) % n];
 }

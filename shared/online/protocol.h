@@ -3,7 +3,7 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 32
+#define ONLINE_PROTOCOL_VERSION 33
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
@@ -157,7 +157,7 @@
 #define ONLINE_LOOK 54                /* v30, client -> server: MegaMan's look, its six bytes, as it changes (issue #854) */
 #define ONLINE_LOOK_BYTES 7
 #define ONLINE_LOOK_CHANNELS 3        /* a look's channels: a palette byte each, then a colour byte each (src/core/looks.h's Look) */
-#define ONLINE_LOOK_PALETTES 12       /* a palette byte under this, or ONLINE_LOOK_NONE with its colour */
+#define ONLINE_LOOK_PALETTES 13       /* a palette byte under this, or ONLINE_LOOK_NONE with its colour */
 #define ONLINE_LOOK_COLOURS 16        /* a colour byte under this, or ONLINE_LOOK_NONE with its palette */
 #define ONLINE_LOOK_NONE 255          /* the channel as BN6 draws it (LOOK_NONE) */
 #define ONLINE_DIVE_ENTER 1           /* DIVE's actions ... */

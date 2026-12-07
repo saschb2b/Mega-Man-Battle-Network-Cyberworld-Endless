@@ -48,7 +48,7 @@ SELECT turns the sort around. The cursor goes back to the top and the clerk's bo
 
 ## MegaMan's colours
 
-Three of the twelve palettes of MegaMan's [[Colours|colours]] are sold here: Central Town, Seaside and Sky, 6000 zenny each. While the profile lacks one of them, the clerk's greeting ends in a choice, an order or MegaMan's colors, and the second lists the ones not owned yet. A palette is the profile's for good, and buying one does not use up the visit's order. With all three owned, he opens his orders at once.
+Three of the thirteen palettes of MegaMan's [[Colours|colours]] are sold here: Central Town, Seaside and Sky, 6000 zenny each. While the profile lacks one of them, the clerk's greeting ends in a choice, an order or MegaMan's colors, and the second lists the ones not owned yet. A palette is the profile's for good, and buying one does not use up the visit's order. With all three owned, he opens his orders at once.
 
 ## SubChip seller
 

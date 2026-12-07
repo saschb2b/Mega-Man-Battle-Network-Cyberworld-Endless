@@ -408,6 +408,9 @@ static void start_run(const Options *o, bool home, int net, int folder, int thre
  * "summary" a made-up run's), --setup's run, --run-depth, --guardian */
 static void start_scene(const Options *o) {
 	audio_init();
+	/* (a headless run is a capture's or a scenario's, the same in any
+	 * month: its season only by --dev season=N, docs/game/seasons/) */
+	if (o->headless && !run_debug_season) run_debug_season = -1;
 	/* "town": a new run from the town, as NEW GAME starts one */
 	bool town = !strcmp(o->start_scene, "town");
 	/* "home": a run at home before the act at --run-depth (4), as an act's
@@ -429,6 +432,7 @@ static void start_scene(const Options *o) {
 		run_new(o->seed ? o->seed : 1);
 		run_setup(net, folder, threat, helpers, cross);
 		run_setup_extras(off);
+		run_take_season();
 		run.depth = o->run_depth > 0 ? o->run_depth : 12;
 		run.viruses_deleted = run.depth * 6;
 		run.bosses_beaten = run.depth / 3;
@@ -444,6 +448,7 @@ static void start_scene(const Options *o) {
 	if (s == &scene_emu) {
 		start_run(o, home, net, folder, threat, helpers, cross);
 		run_setup_extras(off);
+		run_take_season();
 	}
 	/* (later NEW GAMEs take the next seeds, so a session replays) */
 	title_seed = !o->seed ? 0 : !s || s == &scene_title ? o->seed : o->seed + 1;

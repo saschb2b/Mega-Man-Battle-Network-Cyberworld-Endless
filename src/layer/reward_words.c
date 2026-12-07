@@ -312,7 +312,8 @@ _Static_assert(GIFT_MORE == PICK_MORE, "the pick shows the gift's whole pack");
 
 int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	/* what each choice gives, then the flag that it was chosen */
-	int thanks = ta_say(t, FACE_PROG, "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
+	/* (December's, docs/game/seasons/december.md) */
+	int thanks = ta_say(t, FACE_PROG, run_season() == SEASON_DECEMBER ? "HAPPY HOLIDAYS,MEGAMAN!|DIVE AS DEEP AS YOU CAN!" : "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
 	int hp = ta_script(t);
 	bool first = true;
 	ta_give_hp_memory(t, 2);

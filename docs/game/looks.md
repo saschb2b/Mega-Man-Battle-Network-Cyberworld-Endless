@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "MegaMan's look"
-description: "Each profile's MegaMan in colours of its own, on Warframe's model (issue #854): three channels of his plain body (armour, suit, accent) each coloured from one of twelve palettes the profile owns, earned by milestones, the home shop and rare finds, looks only; the owner's calls of 24 November 2026 and what is built."
+description: "Each profile's MegaMan in colours of its own, on Warframe's model (issue #854): three channels of his plain body (armour, suit, accent) each coloured from one of thirteen palettes the profile owns, earned by milestones, the home shop, rare finds and Dad's December gift, looks only; the owner's calls of 24 November 2026 and what is built."
 tags: [game, design, meta, megaman]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
 sources:
@@ -36,7 +36,8 @@ the Square's social layer.
   they are earned: Classic free (BN6's own blue and a starter spread);
   Undernet, Gregar, ProtoMan, Nebula, Tournament and Hazard by milestones;
   Central Town, Seaside and Sky at the home shop; Mystery and Glitch as rare
-  finds in a run.
+  finds in a run. (Since December 2026 a thirteenth, Holiday, Dad's gift
+  in a run begun in December: [December](seasons/december.md).)
 - **Three saved looks** a profile, free picks among them.
 - **Shown everywhere:** runs, battles, chat boxes, the Square, NetBattles. A
   Cross, a Soul or BeastOut keeps its own colours; the look returns with the
@@ -244,7 +245,7 @@ The keys, as BN6's screens use them:
   cursor as it moves, in the slot and in the game; a locked palette's
   colour he takes in the slot alone. A picks it (a locked one buzzes),
   the swatch's frame flashing; B or START puts the colour back.
-- L and R page through all twelve palettes, on the list and in the grid.
+- L and R page through all thirteen palettes, on the list and in the grid.
 - A on `Look` opens the pop-up. A copy over a look that is not plain, or
   All plain on one that is not, asks first in the INFORMATION box, Yes
   and No behind BN6's green triangle, No chosen. A copy is worn at once,

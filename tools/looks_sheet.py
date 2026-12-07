@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MegaMan's looks' palettes as a contact sheet (docs/game/looks.md): each of
-the twelve palettes' sixteen colours, read from src/core/looks.c as the game
+the thirteen palettes' sixteen colours, read from src/core/looks.c as the game
 keeps them (BGR555, shown as the GBA shows them), with its name from
 looks_text.c and its index, then any game frames given, three to a row, under them.
 

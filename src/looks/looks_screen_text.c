@@ -26,7 +26,7 @@ const char *looks_slot_name(int slot) {
 
 const char *looks_band_name(int p) {
 	static const char *const bands[LOOK_PALETTES] = { "CLASSIC", "UNDERNET", "GREGAR", "PROTOMAN", "NEBULA", "TOURNEY",
-		"HAZARD", "CENTRAL", "SEASIDE", "SKY", "MYSTERY", "GLITCH" };
+		"HAZARD", "CENTRAL", "SEASIDE", "SKY", "MYSTERY", "GLITCH", "HOLIDAY" };
 	return p >= 0 && p < LOOK_PALETTES ? bands[p] : "";
 }
 
@@ -44,6 +44,7 @@ static const char *const origins[LOOK_PALETTES] = {   /* (LookPalette's order) *
 	"Sold at AsterLand's counter.",   /* LOOK_SKY */
 	"Found in Mystery Data now and then.",   /* LOOK_MYSTERY */
 	"Found on a Glitch layer.",   /* LOOK_GLITCH */
+	"Dad's gift in December.",   /* LOOK_HOLIDAY */
 };
 static const char *origin(int p) { return p >= 0 && p < LOOK_PALETTES ? origins[p] : ""; }
 

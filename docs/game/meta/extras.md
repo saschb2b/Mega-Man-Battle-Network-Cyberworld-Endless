@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "The extras"
-description: "The extras: what a run adds to BN6 that a player may leave out (Liberation Missions, the tournament, the Glitch layer, the Virus Battler, the DarkChips' flames, the older nets), each on or off on the JACK-IN SETUP's EXTRAS page, all on by default, kept for the run and named on its summary; the owner's calls of 5 November 2026."
+description: "The extras: what a run adds to BN6 that a player may leave out (Liberation Missions, the tournament, the Glitch layer, the Virus Battler, the DarkChips' flames, the older nets, the seasons), each on or off on the JACK-IN SETUP's EXTRAS page, all on by default, kept for the run and named on its summary; the owner's calls of 5 November 2026."
 tags: [game, meta, setup]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 sources:
@@ -22,7 +22,7 @@ player may switch them off for a run. The JACK-IN SETUP holds them on a
 page of their own, EXTRAS, beside the run's choices and the
 [helpers](decisions.md).
 
-## The six, and where each is honoured
+## The seven, and where each is honoured
 
 | Extra | What it brings | Off: where it is held back |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ page of their own, EXTRAS, beside the run's choices and the
 | Virus Battler | BN6's [Virus Battler](../../world/level-design/virus-battler.md) at a side path's end | `fill_layer` (`src/net/net_gen.c`): placed as ever, then taken away, so every other object stands where it would (`test_extras`) |
 | DarkChips | The flame of darkness offering a DarkChip on each act's middle layer ([DarkChips](darkchips.md), [BN6's own](bn6-darkchips.md)) | `dark_flame_setup` (`src/director/director_dark.c`): no flame, BN5's or BN6's |
 | Older nets | Other games' areas, Navis and viruses in BN6's net ([other games' ROMs](../../multirom/overview.md)) | `run_dress`, `run_xguardian_at`, `run_darkloid` (`src/core/run.c`), `group_nets` (`src/core/group_pool.c`: the acts' arcs draw on BN6's families alone), `loot_layer_nets` (`src/core/loot.c`): BN6's own areas, guardians, Darkloids, battles and finds; no Soul, as no Navi of BN5's is met |
+| Seasonal | The time of year: a run begun in December dressed for it ([seasons](../seasons/overview.md)) | `run_take_season` (`src/core/run.c`): the run takes no season, so `run_season` is none wherever a season is asked for (the town's snow, the icy fields, BlizzardMan's odds, Dad's gift and mail, the words) |
 
 Older nets is shown only where another game's ROM is read (`extra_shown`,
 `src/core/extras.c`): without one there is nothing of theirs to leave out.
@@ -53,7 +54,11 @@ note under it saying so (the owner's call); with the bracket in runs
 3. **A run with extras off counts as any run**: toward unlocks, marks
    and records, as a helped run does ([Decisions](decisions.md), 3); its
    summary names what it left out and the statistics carry it.
-4. **The screen in tabs** (the owner's direction, as Options' pages):
+4. **The seventh, Seasonal** (7 December 2026, the owner's brief: a run
+   setting to switch the seasons off, on by default): the time of year
+   is something a run adds to BN6 that a player may leave out, so its
+   switch stands with the others ([seasons](../seasons/overview.md)).
+5. **The screen in tabs** (the owner's direction, as Options' pages):
    RUN, HELP and EXTRAS, L and R between them, NEXT at each page's foot
    and JACK IN! at the last's.
 
@@ -118,10 +123,11 @@ does.
 The JACK-IN SETUP in tabs as Options' pages ([the engine's
 screens](../../engine/ui.md)): `look_tabs` draws both. RUN holds the net,
 the folder, the Cross and the threat rung; HELP the helpers; EXTRAS the
-six, each On or Off between BN6's small arrows. Three rows are in sight,
+seven, each On or Off between BN6's small arrows. Three rows are in sight,
 the rest scrolled with the window's bar, so that the information box
 keeps its three lines. A starts on each page's NEXT, so A by A goes
 through every page to JACK IN!; START jacks in from any page, its hint
 on the band. `--setup NET,FOLDER,THREAT,HELPERS,CROSS,OFF` sets a headless
 run's extras (OFF a bit each, in EXTRA_*'s order: 1 Liberation, 2
-Tournament, 4 Glitch, 8 Virus Battler, 16 DarkChips, 32 Older nets).
+Tournament, 4 Glitch, 8 Virus Battler, 16 DarkChips, 32 Older nets, 64
+Seasonal).

@@ -14,7 +14,7 @@
 #include <stdio.h>
 
 #define LOOK_CHANNELS 3     /* 0 armour (BN6's light blue ramp), 1 suit (the dark blue), 2 accent (the gold) */
-#define LOOK_PALETTES 12
+#define LOOK_PALETTES 13
 #define LOOK_COLOURS  16    /* a palette's colours */
 #define LOOK_SLOTS    3     /* the looks a profile keeps */
 #define LOOK_NONE     0xFF  /* a channel's palette and colour: the channel as BN6 draws it */
@@ -38,7 +38,8 @@ enum LookPalette {
 	LOOK_SEASIDE,
 	LOOK_SKY,
 	LOOK_MYSTERY,
-	LOOK_GLITCH
+	LOOK_GLITCH,
+	LOOK_HOLIDAY       /* Dad's December gift (docs/game/seasons/december.md) */
 };
 
 /* ---- the palettes (looks.c, looks_text.c): no profile, no ROM ---- */

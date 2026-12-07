@@ -1,6 +1,6 @@
 ---
 title: Colours
-summary: Colours is the PET screen of Cyberworld Endless for MegaMan's look: three channels of his plain body, each coloured from twelve palettes of sixteen colours, eleven of them earned; a look and nothing else.
+summary: Colours is the PET screen of Cyberworld Endless for MegaMan's look: three channels of his plain body, each coloured from thirteen palettes of sixteen colours, twelve of them earned; a look and nothing else.
 categories: MegaMan
 sources: docs/GUIDE.md, docs/game/looks.md, docs/game/looks-earning.md, docs/online/square/looks.md, docs/online/arena/looks.md, docs/game/pet-menu.md
 redirects: Colors, Looks, Palettes
@@ -9,9 +9,9 @@ caption: The Colours screen: the Accent channel in the Glitch palette
 infobox:
   Opens from: Colours, in the PET's menu
   Channels: Armour, Suit, Accent
-  Palettes: 12, of 16 colours each
+  Palettes: 13, of 16 colours each
   Free: Classic
-  Earned: 6 by milestones, 3 bought, 2 found
+  Earned: 6 by milestones, 3 bought, 2 found, 1 a gift
   Looks kept: 3, A to C
   Changes play: No
   Since: {{v|0.24.0}}
@@ -34,14 +34,14 @@ A channel left on PLAIN is as BN6 draws it. His outline, his skin and the emblem
 
 Colours is a row of the PET's start menu, after Forms.
 
-- A on a channel opens the palette's grid; L and R turn through the twelve palettes.
+- A on a channel opens the palette's grid; L and R turn through the thirteen palettes.
 - MegaMan wears the colour under the cursor as it moves. A keeps it, B puts the old one back.
 - A palette not owned yet can be tried on him there, not kept, and the box says where it comes from.
 - Three looks are kept, A to C. Left and Right on the Look row change the one he wears; A there copies it over another or sets it all plain.
 
 ## Palettes
 
-Classic is owned from the start. The other eleven are earned, each once for good.
+Classic is owned from the start. The other twelve are earned, each once for good.
 
 | Palette | How it is earned |
 | --- | --- |
@@ -57,6 +57,7 @@ Classic is owned from the start. The other eleven are earned, each once for good
 | Sky | Sold at AsterLand's counter, 6000 zenny |
 | Mystery | A find: ColrData in one blue [[Mystery_Data]] of a run, on layer 4, 6 or 7 |
 | Glitch | The same find on a [[Glitch_layer|Glitch layer]], in the runs that have one |
+| Holiday | Dad's gift at home, in a run begun in December with the Seasonal [[Run#Setup|extra]] on |
 
 A run hides one such find at most, and never a palette the profile owns. A dive of the week's [[DeepNet]] earns no palette. MegaMan says where a new palette came from, and the first one brings Dad's mail **Colors**. A profile from before palettes gets the milestones it already holds at its next start.
 

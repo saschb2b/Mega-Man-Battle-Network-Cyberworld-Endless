@@ -91,6 +91,7 @@ The EXTRAS page holds what the run adds to BN6, each on unless switched off. A r
 | Virus Battler | Virus Battler at a side path's end |
 | DarkChips | flame of darkness offering a [[DarkChips|DarkChip]] |
 | Older nets | areas, Navis and viruses of [[Battle_Network_5]] and [[Battle_Network_4]]; shown only where another game's ROM is read |
+| Seasonal | season: a run begun in December has snow on Central Town, icy battlefields, Dad's holiday mail and the Holiday [[Colours|colours]], and the town in a holiday mood |
 
 ## How a run tells you
 

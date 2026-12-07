@@ -9,6 +9,7 @@
 #include "pacing.h"
 #include "rom.h"
 #include "run.h"
+#include "season.h"
 #include "visitor_families.h"
 #include "xbattles.h"
 #include "xvirus.h"
@@ -122,6 +123,25 @@ static bool stands_plain(Encounter *e, int field) {
 		if (p != 2 && p != 3) return false;
 	}
 	return true;
+}
+
+/* December's snowed-in fields (docs/game/seasons/december.md): BN6's own
+ * battlefields with Ice panels on both sides alike, each one of the fields
+ * group_field_fair holds fair (the test autopilot won every fight on it) */
+static const uint8_t snow_fields[] = { 0x3D, 0x3E, 0x3F, 0x42, 0x45, 0x47, 0x48, 0x4C, 0xDF };
+
+void group_snowed_in(Encounter *e, uint32_t layer_seed, int index) {
+	if (run_season() != SEASON_DECEMBER || e->xrecord || e->nobj || e->sides || e->player) return;
+	for (int i = 0; i < e->nfoes; ++i)
+		if (e->foes[i].kind != FOE_VIRUS) return;
+	uint32_t k = mix(mix(layer_seed ^ (uint32_t)index * 0x9E3779B9u) ^ 0x534E4F57u);   /* ("SNOW") */
+	if (k % 3) return;
+	int was = e->field, n = (int)(sizeof snow_fields / sizeof *snow_fields);
+	for (int i = 0; i < n; ++i) {
+		int f = snow_fields[(k / 3 + (uint32_t)i) % (uint32_t)n];
+		if (group_field_fair(f) && stands_plain(e, f)) return;
+	}
+	e->field = was;
 }
 
 /* The group's field: one of area `biome`'s own battles' fields that is

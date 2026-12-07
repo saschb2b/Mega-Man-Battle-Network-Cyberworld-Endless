@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "jobs.h"
+#include "season.h"
 
 /* The areas a run visits (RomLayout.net_area has one per area). Areas added
  * later come after the Cybeast Nest; saves keep their numbers. */
@@ -62,7 +63,9 @@ typedef struct {
 	uint8_t route_way;
 	/* (new since the "CWEA" save, which reads it as 0, every extra on) the
 	 * extras the setup switched off (docs/game/meta/extras.md), a bit each
-	 * (1 << EXTRA_*): set as the run begins, never changed after */
+	 * (1 << EXTRA_*): set as the run begins, never changed after; its top
+	 * four bits the run's season (RUN_SEASON_SHIFT, docs/game/seasons/), 0
+	 * none, as every run saved before seasons reads */
 	uint16_t extras_off;
 	/* (new since the "CWED" save, which reads them as 0: the mix, as runs
 	 * were) MegaMan's form for the run (issue #774): RUN_FORM_*, chosen at
@@ -98,10 +101,16 @@ enum { HELP_HEAD_START = 1, HELP_HEALS = 2, HELP_GENTLE = 4, HELP_ALL_STAR = 8, 
  * player may leave out, a bit each in run.extras_off, all on by default:
  * BN5's Liberation Missions (the dark layer), the tournament (a bracket
  * of three Navis in an act's arena), the Glitch layer, the Virus Battler,
- * the DarkChips' flames of darkness, and the older nets (BN5's and BN4's
- * areas, Navis and viruses in BN6's). A run's are chosen in the setup's
- * EXTRAS and kept. */
-enum { EXTRA_LIBERATION, EXTRA_TOURNEY, EXTRA_GLITCH, EXTRA_BATTLER, EXTRA_DARKCHIPS, EXTRA_OLDER, EXTRAS };
+ * the DarkChips' flames of darkness, the older nets (BN5's and BN4's
+ * areas, Navis and viruses in BN6's) and the seasons (a run begun in
+ * December dressed for it, docs/game/seasons/). A run's are chosen in the
+ * setup's EXTRAS and kept. */
+enum { EXTRA_LIBERATION, EXTRA_TOURNEY, EXTRA_GLITCH, EXTRA_BATTLER, EXTRA_DARKCHIPS, EXTRA_OLDER, EXTRA_SEASONAL, EXTRAS };
+/* The run's season (SEASON_*, season.h) in run.extras_off's top four bits,
+ * apart from the extras' own: taken as the run begins (run_take_season),
+ * kept to its end */
+#define RUN_SEASON_SHIFT 12
+_Static_assert(EXTRAS <= RUN_SEASON_SHIFT, "the extras' bits reach the season's");
 
 /* MegaMan's form for a run (issue #774): one system a run, no mix. CROSS,
  * BN6's Crosses and BeastOut; SOUL BN5, BN5's twelve Souls and Chaos
@@ -134,10 +143,16 @@ static inline bool run_cross_in_hand(int navi) { return navi >= 1 && navi <= RUN
 /* (dev: --dev form=N, a new run's form where no setup chose one: CROSS
  * where 0) */
 extern int run_debug_form;
+/* (dev: --dev season=N, a new run's season whatever the date, -1 none,
+ * 0 the date's: season.c) */
+extern int run_debug_season;
 
 /* Whether the run has extra `e` (EXTRA_*): on unless its setup switched
  * it off */
 static inline bool run_extra(int e) { return !(run.extras_off >> e & 1); }
+/* The run's season (SEASON_*): SEASON_NONE where it began out of every
+ * season, or with the Seasonal extra off */
+static inline int run_season(void) { return run.extras_off >> RUN_SEASON_SHIFT & 15; }
 
 /* Whether every chip of the run comes in * alone (the All * helper): in
  * the game, whose chip records then hold * alone, and in chip_info. */
@@ -180,6 +195,9 @@ void run_debug_guardian(int navi);
 void run_setup(int mode, int folder, int threat, int helpers, int cross);
 /* ... and the extras it switched off (1 << EXTRA_* each) */
 void run_setup_extras(int off);
+/* ... and its season, today's (season_today, season.h), none where its
+ * Seasonal extra is off: after run_setup_extras, as the run begins */
+void run_take_season(void);
 /* ... and its form (RUN_FORM_*, CROSS where none is given) and the
  * Soul it brought (run.soul_start's, 0 none; none in CROSS or the mix) */
 void run_setup_form(int form, int soul);

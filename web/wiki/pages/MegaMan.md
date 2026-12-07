@@ -12,7 +12,7 @@ infobox:
   Starts a run with: 100 HP, a 4x4 [[NaviCust]], 4 MB of Reg memory, one [[Starting_folders|starting folder]]
   Grows by: [[HP|HPMemory]], NaviCust programs, chips for the [[Folder|folder]], [[Crosses]], [[Beast_Out|Beast Out]], [[Souls]]
   Keeps between runs: Nothing of his strength
-  Look: [[Colours]], three channels and twelve palettes
+  Look: [[Colours]], three channels and thirteen palettes
 ---
 **MegaMan** is the Navi the player runs the Endless Net with, operated by Lan. He starts every [[Run|run]] as strong as the first time: a fresh game of BN6 with 100 HP, the empty 4x4 NaviCust and 4 MB of Reg memory. Everything he gains, he gains inside the run, and loses again when it ends. What runs leave behind is options, not power ([[Unlocks]]).
 

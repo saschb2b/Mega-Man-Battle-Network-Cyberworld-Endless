@@ -10,5 +10,8 @@
 /* Extra `e`'s (run.h's EXTRA_*): its name, what it is and what else to
  * know (NULL: nothing) */
 const HelperInfo *extra_words(int e);
+/* The Seasonal extra's note, dim under it: the season today's runs take,
+ * or the next */
+const char *extra_season_note(void);
 
 #endif

@@ -158,6 +158,7 @@ void title_setup_apply(void) {
 	run_setup(S.c.net, S.c.folder, S.c.threat, S.c.helpers, S.c.form == RUN_FORM_CROSS ? S.c.cross : 0);
 	run_setup_form(S.c.form, soul_form() ? S.c.soul : 0);
 	run_setup_extras(S.c.extras_off);
+	run_take_season();
 	remember();
 }
 
@@ -418,6 +419,7 @@ static const char *row_note(char *buf, size_t n, char shut[][SHUT_MAX], int *nsh
 	if (S.tab == TAB_HELP && row == HELPER_BEAST && soul_form()) return setup_word(SW_SOULT_NOTE);   /* (SoulT+1's turn in a Soul form) */
 	const HelperInfo *h = S.tab == TAB_HELP ? meta_helper(row) : extra_words(row);
 	if (h->more && S.tab == TAB_EXTRAS) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", h->more);
+	if (S.tab == TAB_EXTRAS && row == EXTRA_SEASONAL) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", extra_season_note());
 	return S.tab == TAB_HELP ? setup_helper_note(buf, n, h->about, h->more) : h->about;
 }
 

@@ -11,6 +11,7 @@
 #include "meta.h"
 #include "net.h"
 #include "save.h"
+#include "season.h"
 #include "super_boss.h"
 #include "xguardian.h"
 
@@ -288,7 +289,8 @@ bool run_dark_act(int act) { return run_dark_area(act) >= 0; }
 /* BN5's own Darkloid of the act's dark layer, where its ROM brought them
  * into BN6's engine (xnavi_bn5.c): BN5's missions meet BlizzardMan first,
  * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md), so the
- * act's own of that order twice as likely as each other one moved; 0 none.
+ * act's own of that order twice as likely as each other one moved (and
+ * BlizzardMan twice more in December); 0 none.
  * His strength is his version the act's band takes (xguardian_version). */
 static bool bn5_darkloid_is(int g) { return g && guardian_darkloid(g); }
 
@@ -299,6 +301,9 @@ static int bn5_darkloid(int act) {
 		if (xguardian_fightable(order[i])) {
 			fit[n++] = order[i];
 			if (order[i] == own) fit[n++] = own;
+			/* (December's guest, the Darkloid of the Snow: twice more,
+			 * docs/game/seasons/december.md) */
+			if (order[i] == 31 && run_season() == SEASON_DECEMBER) fit[n++] = 31, fit[n++] = 31;
 		}
 	return n ? fit[rng_range(0, n - 1)] : 0;
 }
@@ -459,7 +464,16 @@ void run_setup(int mode, int folder, int threat, int helpers, int cross) {
 	run.boss_order[BIOME_NEST] = (uint8_t)g;
 }
 
-void run_setup_extras(int off) { run.extras_off = (uint16_t)(off & ((1 << EXTRAS) - 1)); }
+void run_setup_extras(int off) {
+	unsigned mask = (1u << EXTRAS) - 1;
+	run.extras_off = (uint16_t)((run.extras_off & ~mask) | ((unsigned)off & mask));
+}
+
+void run_take_season(void) {
+	int season = run_extra(EXTRA_SEASONAL) ? season_today() : SEASON_NONE;
+	if (season < 0 || season >= SEASONS) season = SEASON_NONE;
+	run.extras_off = (uint16_t)((run.extras_off & ((1u << RUN_SEASON_SHIFT) - 1)) | (unsigned)season << RUN_SEASON_SHIFT);
+}
 
 int run_debug_form;
 

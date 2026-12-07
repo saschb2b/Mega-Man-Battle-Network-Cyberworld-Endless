@@ -146,6 +146,9 @@
 #include "xvirus_shim.h"
 #include "soul_room.h"
 #include "looks.h"
+#include "extras.h"
+#include "extras_text.h"
+#include "season.h"
 #include "soulcode.h"
 #include "xnavi_sprites.h"
 
@@ -260,7 +263,7 @@ static void test_looks(void) {
 	CHECK(looks_parse("11.0,-,5.15", &parsed) && parsed.palette[0] == LOOK_GLITCH && parsed.palette[1] == LOOK_NONE &&
 	      parsed.colour[1] == LOOK_NONE && parsed.colour[2] == 15, "the dev switch's look read");
 	CHECK(looks_parse("3.2", &parsed) && parsed.palette[1] == LOOK_NONE, "a dev look of one channel");
-	CHECK(!looks_parse("12.0", &parsed) && !looks_parse("1.16", &parsed) && !looks_parse("1.2,x", &parsed) && !looks_parse("1.2,3.4,5.6,7.8", &parsed),
+	CHECK(!looks_parse("13.0", &parsed) && !looks_parse("1.16", &parsed) && !looks_parse("1.2,x", &parsed) && !looks_parse("1.2,3.4,5.6,7.8", &parsed),
 	      "words that are no look refused");
 	/* (the bytes a save writes, read back as profile_load reads them) */
 	static uint8_t bytes[sizeof(Profile)];
@@ -1341,6 +1344,39 @@ static void test_bracket_stand_in(const BracketPool *pool) {
  * warp, no tournament, and a layer without its Virus Battler the layer
  * with him but for him; a tournament's layers where the owner's calls of
  * 30 November 2026 place them (docs/game/tournament.md) */
+/* The seasons (docs/game/seasons/): December's dates, the run's season in
+ * extras_off's top bits apart from the extras, December's words where a
+ * December run asks for them and none in a run of no season */
+static void test_seasons(void) {
+	CHECK(season_of_date(12, 1) == SEASON_DECEMBER && season_of_date(12, 31) == SEASON_DECEMBER, "December's days are its season");
+	CHECK(season_of_date(11, 30) == SEASON_NONE && season_of_date(1, 1) == SEASON_NONE, "November and January are none");
+	int was_debug = run_debug_season;
+	run_debug_season = SEASON_DECEMBER;
+	CHECK(season_today() == SEASON_DECEMBER, "--dev season=1 is December whatever the date");
+	run_debug_season = -1;
+	CHECK(season_today() == SEASON_NONE, "--dev season=-1 is none");
+	run_debug_season = was_debug;
+	CHECK(!strcmp(season_name(SEASON_DECEMBER), "December") && !strcmp(season_name(SEASON_NONE), "none"), "the seasons' names");
+	CHECK(!strcmp(extra_words(EXTRA_SEASONAL)->name, "Seasonal"), "the seventh extra is Seasonal");
+	Run before = run;
+	memset(&run, 0, sizeof run);
+	run.extras_off = (uint16_t)(1u << EXTRA_GLITCH | (unsigned)SEASON_DECEMBER << RUN_SEASON_SHIFT);
+	char off[96];
+	CHECK(extras_off_names(off, sizeof off, run.extras_off, " ") == 1 && !strcmp(off, "Glitch"), "the season's bits name no extra, got %s", off);
+	CHECK(run_season() == SEASON_DECEMBER && run_extra(EXTRA_SEASONAL) && !run_extra(EXTRA_GLITCH), "the season beside the extras");
+	const TownLines *t = town_lines_of(0);
+	CHECK(t != &town_lines[0] && strstr(t->checks[9], "scarf") && t->checks[1] == town_lines[0].checks[1], "December's Central Town checks over its own");
+	CHECK(strstr(town_december_folk(5, 0x2E, "x"), "freezing") && !strcmp(town_december_folk(5, 0x36, "x"), "x"), "December's folk where they have a line");
+	int december = 0;
+	for (int i = 0; i < 12; ++i) december += strstr(npc_line(2, i), "Brrr") || strstr(npc_line(2, i), "winter") || strstr(npc_line(2, i), "ice") || strstr(npc_line(2, i), "scarf");
+	CHECK(december >= 3, "one bystander in three speaks of December, %d of 12", december);
+	run.extras_off = 0;
+	CHECK(run_season() == SEASON_NONE && town_lines_of(0) == &town_lines[0], "a run of no season keeps the town's own lines");
+	for (int i = 0; i < 12; ++i) CHECK(!strstr(npc_line(2, i), "Brrr"), "no December bystander out of the season");
+	CHECK(!strcmp(looks_palette_name(LOOK_HOLIDAY), "Holiday") && LOOK_HOLIDAY == LOOK_PALETTES - 1, "the Holiday colours, the thirteenth palette");
+	run = before;
+}
+
 static void test_extras(void) {
 	Run before = run;
 	int best = profile.best_depth, glitches = 0, shorts = 0, brackets = 0, dropped = 0;
@@ -9298,6 +9334,7 @@ int main(int argc, char **argv) {
 	test_route_reads();
 	test_glitch();
 	test_extras();
+	test_seasons();
 	test_bracket_draw();
 	test_layouts_build();
 	test_identity();
