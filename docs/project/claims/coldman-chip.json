@@ -1,0 +1,16 @@
+{
+  "branch": "coldman-chip",
+  "what": "BN4's ColdMan Navi chip (BN4 chip 266, id 712) moved as a Navi chip's unit, ColdManChip",
+  "takes": {
+    "song_slots": [
+      [
+        "0x3A0",
+        "0x3A2"
+      ]
+    ]
+  },
+  "units": [
+    "BN4 chip ColdMan"
+  ],
+  "run": false
+}
