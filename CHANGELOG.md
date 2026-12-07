@@ -5,6 +5,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **A's reach is BN6's own again, and the wide one is a choice.** In
+  the Net, A talks to the Navi and opens the Mystery Data MegaMan
+  faces and touches, as in BN6: no more taking data over an edge
+  without walking to it. Options' Game page has a new **A's reach**
+  line: **Wide** brings back the reach from before, where A turns
+  MegaMan to what is near and walks him up to it. Thanks to IronSour
+  for the report, and to Desticler for speaking up for the wide one.
 - **December comes to the run.** A run begun in December has snow
   falling on Central Town, BN6's own from its fourth chapter. In the Net,
   one battle in three stands on one of BN6's icy battlefields, and with

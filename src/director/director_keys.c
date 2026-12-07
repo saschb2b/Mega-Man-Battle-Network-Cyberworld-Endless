@@ -31,6 +31,12 @@
 #define PC_REACH     12   /* world units off Lan's PC's cells that R steps onto them (PORT_STEP from a cell's middle) */
 #define WALK_UP      45   /* frames the walk up to a navi out of reach may take */
 
+/* A's reach on the Net wide (Options' A's reach, field_buttons.h): the player's
+ * choice, and the autopilot's always, whose walks were timed on it. BN6's
+ * own else: the probes as the ROM has them, and A goes to the game as it
+ * was pressed, no turn and no walk up. */
+static bool wide_reach(void) { return director_reach_wide() || autopilot_on(); }
+
 /* A on the map: MegaMan turns to face what he means to talk to, so the
  * game's own check finds it (walking into a navi slides him round it, and a
  * tap of the pad can leave him facing past it): the navi or Mystery Data
@@ -193,7 +199,7 @@ static uint32_t talk_walk(uint32_t keys) {
 	static int last_x, last_y, still;
 	int px = bn6_player_x(), py = bn6_player_y();
 	uint32_t o = BN6_NPC_OBJECTS + (uint32_t)D.walk_to * BN6_NPC_SIZE;
-	if ((keys & (PAD_KEYS | KEY_B)) || !(emu_read8(o) & 1) || !emu_read8(o + BN6_NPC_RADIUS) || emu_read8(BN6_CHATBOX) || talk_busy()) {
+	if (!wide_reach() || (keys & (PAD_KEYS | KEY_B)) || !(emu_read8(o) & 1) || !emu_read8(o + BN6_NPC_RADIUS) || emu_read8(BN6_CHATBOX) || talk_busy()) {
 		D.walk_t = 0;
 		return keys;
 	}
@@ -413,6 +419,24 @@ static uint32_t reward_guard(uint32_t keys, bool *a_pressed) {
 	return keys & ~KEY_A;
 }
 
+/* A pressed on the Net, the wide reach's: MegaMan turned to what it would
+ * talk to, or walked up to it; on BN6's own, the keys as they came */
+static uint32_t net_a(uint32_t keys) {
+	if (!wide_reach()) return keys;
+	talk_hide(-1, true);
+	int i = talk_target(), k;
+	if (i >= 0 && talk_reach(i, &k)) {
+		if (k != (emu_read8(BN6_PLAYER_FACING) & 7)) { talk_turn(k); keys &= ~PAD_KEYS; }
+		talk_only(i);
+	} else if (i >= 0 && !(keys & PAD_KEYS) && !autopilot_on()) {
+		/* (not while he walks: the pad is his) */
+		D.walk_to = i;
+		D.walk_t = WALK_UP;
+		keys = talk_walk(keys & ~KEY_A);
+	}
+	return keys;
+}
+
 /* A on the map: let go a fifth of a second after a chat closes, else
  * turned to what it would talk to, or walked up to it; the keys as they go
  * on to the game */
@@ -431,19 +455,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping;
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
-	else if (a_pressed && !D.town && idle) {
-		talk_hide(-1, true);
-		int i = talk_target(), k;
-		if (i >= 0 && talk_reach(i, &k)) {
-			if (k != (emu_read8(BN6_PLAYER_FACING) & 7)) { talk_turn(k); keys &= ~PAD_KEYS; }
-			talk_only(i);
-		} else if (i >= 0 && !(keys & PAD_KEYS) && !autopilot_on()) {
-			/* (not while he walks: the pad is his) */
-			D.walk_to = i;
-			D.walk_t = WALK_UP;
-			keys = talk_walk(keys & ~KEY_A);
-		}
-	}
+	else if (a_pressed && !D.town && idle) keys = net_a(keys);
 	return keys;
 }
 
@@ -552,8 +564,9 @@ uint32_t director_keys(uint32_t keys) {
 	/* (a field of the Net Square's gate open over the game) */
 	if (home_gate_holds()) return 0;
 	/* (A's reach: BN6's own in the real world, its checks a cell deep;
-	 * the Net's map groups from 0x80, bn6f INTERNET_MAP_GROUP_START) */
-	if (D.active && on_map()) npc_reach(emu_read8(BN6_MAP_GROUP) >= 0x80);
+	 * the Net's map groups from 0x80, bn6f INTERNET_MAP_GROUP_START, wide
+	 * where the player has it so) */
+	if (D.active && on_map()) npc_reach(wide_reach() && emu_read8(BN6_MAP_GROUP) >= 0x80);
 	if (D.active) keys = choice_guard(shop_guard(keys));
 	bool l = (keys & KEY_L) != 0, pressed = l && !D.l_held;
 	bool r = (keys & KEY_R) != 0, r_pressed = r && !D.r_held;

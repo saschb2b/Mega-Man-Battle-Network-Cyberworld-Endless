@@ -86,7 +86,7 @@ static const char *const words[] = {
 	"DEFAULT",   /* OW_DEFAULT */
 	"Display back as it came?",   /* OW_ASK_DISPLAY */
 	"Audio back as it came?",   /* OW_ASK_AUDIO */
-	"Fast forward and Run back as they came?",   /* OW_ASK_GAME */
+	"Fast forward, Run and A's reach back as they came?",   /* OW_ASK_GAME */
 	"mGBA",   /* OW_MGBA */
 	"mGBA's Audio Filter, as in RetroArch: its low-pass softens the highs",   /* OW_MGBA_NOTE */
 	"Output",   /* OW_OUTPUT */
@@ -112,6 +112,11 @@ static const char *const words[] = {
 	"Always",   /* OW_ALWAYS */
 	"B held runs on the field, as in BN6",   /* OW_RUN_HOLD_NOTE */
 	"MegaMan and Lan run on the field, B held walks. In battle B is the buster",   /* OW_RUN_ALWAYS_NOTE */
+	"A's reach",   /* OW_REACH */
+	"BN6",   /* OW_BN6 */
+	"Wide",   /* OW_WIDE */
+	"A answers what MegaMan faces and touches, as in BN6",   /* OW_REACH_BN6_NOTE */
+	"On the Net A turns MegaMan to what is near and walks him up to it",   /* OW_REACH_WIDE_NOTE */
 };
 _Static_assert(sizeof words / sizeof *words == OW_COUNT, "a word for each OptionsWord");
 
@@ -198,6 +203,14 @@ const char *options_run_note(void) {
 	return "\n# run: hold_b runs while B is held on the field, as in BN6; always runs\n"
 		"# there with no button held, and B held walks. Battles, menus and chats\n"
 		"# keep B as it is. Options changes it too.\n";
+}
+
+const char *options_reach_note(void) {
+	return "\n# reach: how far A answers on the Net. bn6 is BN6's own: A talks to the\n"
+		"# Navi and opens the Mystery Data MegaMan faces and touches. wide turns\n"
+		"# him to the one near him and walks him up to one a step or two away,\n"
+		"# never over a gap or off a ledge. The real world is BN6's either way.\n"
+		"# Options changes it too.\n";
 }
 
 const char *options_vibration_note(void) {

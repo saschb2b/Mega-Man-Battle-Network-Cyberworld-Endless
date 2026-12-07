@@ -25,7 +25,7 @@ infobox:
 
 ページはリストの上に並ぶタブで、開いているページのタブが緑に光ります。**L**と**R**でとなりのページへ（ライブラリのページ送りと同じです）。タブをタップしても開きます。左右で行の値が変わり、その場で保存されます。Aでも値が変わるか、その行の画面が開きます。Bで閉じ、次に開くと前に閉じたページと行から始まります。リストの下の枠には、カーソルの下の行がいまの設定で何をするかが出ます。
 
-**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forwardとRunです。
+**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forward、Run、A's reachです。
 
 Displayページでは、説明の横でエグゼ6のバトルが流れます。そのバトルにはDisplayの設定がすべてそのままかかっていて、行を変えるとすぐに変わります（[[Display#The_scene_beside_the_lines|行の横のバトル]]）。
 
@@ -68,6 +68,7 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 | **Touch controls** | Auto、Off | Auto | タッチ画面があるところ | [[Controls#Touch_controls|タッチ操作]] |
 | **Fast forward** | 2x、3x、4x、Off | 3x | すべて | [[Fast_forward]] |
 | **Run** | Hold B、Always | Hold B | すべて | [[Controls#Running|走る]] |
+| **A's reach** | BN6、Wide | BN6 | すべて | [[Controls#A's_reach|Aの届く距離]] |
 | **Statistics** | On、Off。Aでもう一度たずねる | 最初の起動での答え | ゲームが統計を送れるところ | [[Anonymous_statistics]] |
 | **Updates** | On、Off | On | ゲームが新しいバージョンを確かめるところ | [[Updates#Turning_the_look_off|確認を切る]] |
 | **Discord** | On、Off | On | Windows、macOS、Linux | [[Discord_presence]] |
