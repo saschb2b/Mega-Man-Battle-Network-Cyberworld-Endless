@@ -4897,7 +4897,7 @@ static void test_free_space(void) {
 			if (f->songs[k].at >= XN_BN4_ART && f->songs[k].at < XN_BN4_END && f->songs[k].at + f->songs[k].room - XN_BN4_ART > art4)
 				art4 = f->songs[k].at + f->songs[k].room - XN_BN4_ART;
 	}
-	CHECK(XN_BN4_CHIP_SPRITE_SIZE >= 60988u && art4 && art4 <= XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART && XN_BN4_END == XN_BN4_CHIP_ART &&
+	CHECK(XN_BN4_CHIP_SPRITE_SIZE >= 60988u && art4 && art4 <= XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART && art4 <= XN_BN4_END - XN_BN4_ART &&
 		XN_BN4_HELD + XN_BN4_HELD_WITH < XN_BN4_CODE && XN_BN4_HELD >= XN_BN4_ARTS + XN_BN4_SEATS,
 		"free space: a BN4 Navi chip's Navi's rooms hold GutsMan's sprite and the largest Navi's art (%#x of %#x)", (unsigned)art4,
 		(unsigned)(XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART));
@@ -7562,7 +7562,7 @@ static void super_records(void) {
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
 	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
 	 * docs/rom/bn4.md, Sprite lists) */
-	bool bn4 = xguardian_bn4_count() == 14;
+	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
 		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
 		if (!xguardian_bn4_ow(navi)) continue;   /* (VideoMan: no sprite on BN4's maps, no area's guardian) */

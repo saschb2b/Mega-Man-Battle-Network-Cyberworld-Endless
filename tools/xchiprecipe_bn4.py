@@ -137,6 +137,9 @@ UNIT_AIMS = {
                                              "read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's "
                                              "sprite from its seat, which the engine fills as the chip is used (XChipUnit.navis), "
                                              "so the call is the stub that returns 0")},
+    'VideoManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD8, his enemy id 216, at 0x080C7732), as ColdMan's "
+                                              "chip's: BN6 draws the moved Navi's sprite from its seat, filled as the chip is used "
+                                              "(XChipUnit.navis), so the call is the stub that returns 0")},
     'FirePlus': {0x0800BFF4: ('XC_STUBS', "the user's battle data by his side (0x02035B20 + 0xC0 a side), where the object stores "
                                           "its four timers (+0x3C to +0x42: its element's 480, the rest 0). BN6 keeps other fields "
                                           "there and reads the timers nowhere (BN4's one reader is its HUD's icon, 0x08014CC0, "
@@ -419,6 +422,7 @@ UNITS = (
     ('attack', 0x25, 'ProtSoul'),
     ('attack', 0x1B, 'RollSoul'),
     ('navi', 0x49, 'ColdManChip'),
+    ('navi', 0x34, 'VideoManChip'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table

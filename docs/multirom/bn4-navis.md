@@ -533,7 +533,11 @@ chip is used in any battle, his own included and another BN4 Navi's, so
 his sprite, art and songs are filled a second time, into rooms of the
 chips' own, as the chip is used ([BN4's chips in a run](bn4-chips.md),
 The Navi chips; `src/emu/xnavi_bn4_chip.c`). `tests/test_core.c` holds
-every installed Navi's layout to the half. A battle's fill records whose
+every installed Navi's layout to the half. VideoMan's (0x17380) outgrew
+it on 7 December 2026: the chips' room moved to the world zone's gap
+(`+0x184000` to `+0x1A0000`, 0x1C000), as `FREE_BN4_CHIP_SPRITE` sits there,
+and the battle's room took its whole 0x2C000 again ([VideoMan built](#videoman-built)).
+A battle's fill records whose
 battle the rooms hold (`XN_BN4_HELD`, three bytes past the seats') and
 points its Navi's list 2 entry at the battle's room again, which a
 chip's run may have pointed at the chips'.
@@ -1899,20 +1903,37 @@ his seat 22 by his BN4 id (216), in the tournament's pool on his plate 0x10
   (`BN4_OW_VIDEOMAN` 0), so he guards no area and his round's hologram is
   dark.
 
-`bn4_videoman_control` PASSes. **`videoman_v1` matches BN4's battle over
-t1-t431** and parts at t432 on his recorders' sprite frames (the third
-kind 0x5B's +0x98), which is open: their frame's count, which runs by
-the fight's frames in both (legit.json's bn4 `navi_opening_art`), holds a
-frame and then steps twice as he sets his afterimage out, at BN4's t430
-and a frame later in BN6 with him, while no field of their own changes;
-gating their update on the fight's flags (`FIGHT_GATED`) changes nothing
-there. Its seed's first word, 0x1234567B,
-is chosen: his first decision runs at BN4's opening's last frame, before
-column 4's panels carry 0x10000000, and a frame into the fight in BN6,
-after; his first step lists six panels in BN4 and four in BN6, and the
-seed's draw picks the same panel of both lists ((5, 3)). Under the
-default seed he steps to (4, 1) in BN4, a panel BN6's first decision
-never offers.
+`bn4_videoman_control` PASSes. **`videoman_v1` PASSes** over its 1200
+fight frames: his steps, his recorders, his afterimages, his film and his
+third kind 0x88 drawn as each engine's MegaMan. Its seed's first word,
+0x1234567B, is chosen: his first decision runs at BN4's opening's last
+frame, before column 4's panels carry 0x10000000, and a frame into the
+fight in BN6, after; his first step lists six panels in BN4 and four in
+BN6, and the seed's draw picks the same panel of both lists ((5, 3)).
+Under the default seed he steps to (4, 1) in BN4, a panel BN6's first
+decision never offers. What the comparator learned from him:
+
+- his recorders' sprite runs by the fight's frames (legit.json's bn4
+  `navi_opening_art`, its objects) while he runs a frame behind, so
+  their renderer ranks are counted apart from the rest of his family's;
+- his third kind 0x88 drawn as each engine's own MegaMan reads by its
+  place in its animation (legit.json's bn4 `engine_megaman_art`), and is
+  ranked apart too, MegaMan's art taking its palettes as each engine's;
+- an undrawn object's palette slot keeps its last rank where the
+  renderer left the word as it fell (his blinking third kind 0x02);
+- his afterimage's sprite named by its spawn's word reads as his seat's
+  (legit.json's bn4 `spawn_word_sprites`, `navi_list2`);
+- a native third-kind type reads as BN6's own, never as a dispatched
+  one of the same number: his 0x02 runs at the dispatch's 0x03, BN6's
+  collision region's own number.
+
+Five mutations break his port and each is caught. Not reached by
+`videoman_v1`, MegaMan idle: FastFwd and Rewind (his fourth round, past
+1200 frames), so the banner's names, the attacks' tables and Rewind's
+HP; his SP's palette (5).
+
+His Navi chip plays: [BN4's chips in a run](bn4-chips.md), The Navi
+chips (VideoMan is the fifth).
 
 ## What tools/xnavirecipe.py needs for BN4
 

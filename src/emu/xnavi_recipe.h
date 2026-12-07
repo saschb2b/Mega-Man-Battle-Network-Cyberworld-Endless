@@ -120,7 +120,7 @@
 #define XN_BN4_HOMES     FREE_BN4_NAVIS
 #define XN_BN4_CODE      FREE_BN4_NAVI_CODE
 #define XN_BN4_ART       FREE_BN4_NAVI_ART
-#define XN_BN4_END       FREE_BN4_CHIP_ART   /* (the battle's art room's end: the chips' room after it) */
+#define XN_BN4_END       FREE_BN4_NAVI_SPRITE   /* (the battle's art room's end: the battle sprite's room after it, tools/xnavirecipe_bn4.py SPRITE_ROOM) */
 /* ... their battle sprites in one room, the coming battle's Navi's copied in from the player's BN4 ROM (xnavi_bn4_room.h), each
  * Navi's list 2 entry pointed at it; the room holds the largest (Duo's, 61040 bytes unpacked) */
 #define XN_BN4_SPRITE      FREE_BN4_NAVI_SPRITE

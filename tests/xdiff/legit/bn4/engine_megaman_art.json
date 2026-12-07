@@ -1,0 +1,4 @@
+{
+ "name": "each engine's own MegaMan, the same place in its animation",
+ "why": "A moved object of a Navi's that draws MegaMan's battle sprite, list 0's first, loads it as it is in each engine (tools/xrecipe_bn4.py ENGINE_SPRITES): BN4's own MegaMan (0x08214000) and BN6's (0x081D8000), two arts that cut an animation into frames of their own. Its art's pointer (+0xA8) names each game's; its frame's record and the pointers into the art (+0xA8 to +0xBB) are read as its place in its animation (tools/xdiff_bn4.py engine_megaman_art, art_place: the animation and the frames run of it), the same in both. VideoMan's third kind 0x88 (BN4 0x080DE328, drawn as MegaMan): videoman_v1 at t984"
+}

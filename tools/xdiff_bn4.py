@@ -255,10 +255,11 @@ class Bn4Canon:
         back = self.chip_effects.get(v)
         return self.effects.get(back, back) if back is not None else self.canon.fx(game, v)
 
-    def t3(self, game, v):
+    def t3(self, game, v, moved=True):
         """a third-kind type as BN4 numbers it: BN6's dispatched one, its side-table number, read back as BN4's own where the
-        recipe moved it (bn4_moved_types); BN4's as it is"""
-        return self.moved_types.get((3, v), v) if game == 6 else self.canon.t3(game, v)
+        recipe moved it (bn4_moved_types); BN4's as it is, and BN6's own (moved False: a dispatch number may be one of BN6's own
+        types too, VideoMan's 0x03 BN6's collision region, thunderman_v1's regions at t278)"""
+        return self.moved_types.get((3, v), v) if game == 6 and moved else self.canon.t3(game, v) if game != 6 else v
 
     def t4(self, game, o):
         """a fourth-kind type as BN4 numbers it: BN6's dispatched one, its side-table number, read back as BN4's own where a
@@ -1397,6 +1398,25 @@ def own_animation(d, fa, fb):
     return d.a ^ d.b == ANIM_LAST and bool(d.a & ANIM_LAST) == pa[2] and bool(d.b & ANIM_LAST) == pb[2]
 
 
+MEGAMAN_ART = {4: 0x08214000, 6: 0x081D8000}   # (each game's MegaMan's battle sprite, list 0's first: legit.json's bn4 engine_megaman_art)
+
+
+def engine_megaman_art(d, fa, fb):
+    """legit.json's bn4 engine_megaman_art: a moved object of the family's drawn with each engine's own MegaMan (its art,
+    +0xA8, BN4's 0x08214004 and BN6's 0x081D8004: tools/xrecipe_bn4.py ENGINE_SPRITES, VideoMan's third kind 0x88), its
+    frame's record and the pointers into that art (+0xA8 to +0xBB) read as its place in its animation (art_place): True
+    where both are at the same animation and the same frames run of it"""
+    if not bn4_rule('engine_megaman_art') or not (d.part == 'obj' and isinstance(d.role, tuple) and d.role[0] == 'T3' and
+                                                   ANIM_ART <= d.off < 0xBC):
+        return False
+    roms = getattr(fa.canon, 'roms', {})
+    oa, ob = fa.by_role.get(d.role), fb.by_role.get(d.role)
+    if oa is None or ob is None or oa.o32(ANIM_ART) != MEGAMAN_ART[4] + 4 or ob.o32(ANIM_ART) != MEGAMAN_ART[6] + 4:
+        return False
+    pa, pb = art_place(oa, roms.get(4, b'')), art_place(ob, roms.get(6, b''))
+    return pa is not None and pb is not None and pa[:2] == pb[:2]
+
+
 SHADER, SHADER_ON, PARALYSED, COLL_FLAGS6 = 0x96, 0x3FF, 0x800, 0x3C   # (legit.json's bn4 clocks, the paralysis's flash)
 
 
@@ -1662,8 +1682,19 @@ def bn4_renderer(fa, fb, fam, last):
     spark takes no rank (legit.json's bn4 spark_ranks): its life is its own art's (legit.json's bn4 allowed, the hit's spark),
     so one drawn in one game alone would move the ranks of the family's drawn after it. The world's natives (is_native: each
     engine's own objects of the third and fourth kinds, the wind's gust) are ranked so among themselves"""
+    held = {(o['kind'], int(o['type'], 0)) for o in bn4_rule('navi_opening_art').get('objects', [])}
     for f in (fa, fb):
-        for group in ([o for o in f.fr['objs'] if o.role in fam], [o for o in f.fr['objs'] if is_native(o, fam, f.game)]):
+        # (a Navi's object navi_opening_art holds to the fight's frames ranked among its own kind apart: the rest of the
+        # family runs a fight frame behind in BN6, so a rank counted over both mixes the two clocks; VideoMan's recorders
+        # behind his afterimage, videoman_v1 at t432)
+        own = [o for o in f.fr['objs'] if o.role in fam]
+        apart = [o for o in own if isinstance(o.role, tuple) and len(o.role) > 1 and (o.role[0], o.role[1]) in held]
+        # (... and one drawn with each engine's own MegaMan, whose art takes its tiles and palettes as each engine's MegaMan
+        # does: legit.json's bn4 engine_megaman_art, VideoMan's third kind 0x88 shifting his 0x02's palette slot at t1008)
+        mm = [o for o in own if o not in apart and o.kind in SPRITE and o.kind != 'T4' and
+              o.o32(SPRITE[o.kind] + 0x18) == MEGAMAN_ART.get(f.game, 0) + 4] if bn4_rule('engine_megaman_art') else []
+        for group in ([o for o in own if o not in apart and o not in mm], apart, mm,
+                      [o for o in f.fr['objs'] if is_native(o, fam, f.game)]):
             ranks_into(f, group, last)
 
 
@@ -1709,7 +1740,9 @@ def ranks_into(f, own, last):
             if o in drawn:
                 rank = taken.index(raw)
                 last[key] = (raw, rank)
-            elif key in last and last[key][0] == raw:
+            elif key in last and (last[key][0] == raw or k):
+                # (... or, its palette slot, not drawn this frame and moved since it was: kept at its last rank, each renderer
+                # leaving an undrawn one's word as it falls, VideoMan's blinking third kind 0x02 at t1008)
                 rank = last[key][1]
             elif key not in last:
                 raw = NO_PALETTE if k else NO_PLACE
@@ -2151,6 +2184,7 @@ def compare(spec, ta, tb, canon, show=6):
                 ("the opening's animation count, by the fight's frames" if navi_role(d.role) and opening_count(d, fa, ft) else None) or \
                 ("a Navi's companion's opening count, by the fight's frames" if companion_count(d, fa, ft) else None) or \
                 ("a Navi's opening animation, by the fight's frames" if navi_opening_art(d, fa, ft) else None) or \
+                ("each engine's own MegaMan, the same place in its animation" if engine_megaman_art(d, fa, fb) else None) or \
                 (clock.holds(d, fa, ft) if clock else None)
             if d.mask:
                 used[d.mask] = used.get(d.mask, 0) + 1

@@ -1390,7 +1390,8 @@ V1, settled for all of them.
   any battle, against another BN4 Navi too, so the chips have rooms of
   their own (`src/emu/xnavi_bn4_chip.c`): `FREE_BN4_CHIP_SPRITE` (60 KB,
   GutsMan's 60,988 bytes the largest of the moved Navis') and
-  `FREE_BN4_CHIP_ART`, the upper half of the battle's art room, laid out
+  `FREE_BN4_CHIP_ART`, once the upper half of the battle's art room and in
+  the world zone since VideoMan's art outgrew that half (0x1C000), laid out
   as the battle's is. Before each frame the engine looks for a BN4 Navi
   chip's object past its turn's wait; thirty frames before BN6 spawns the
   Navi it copies his sprite, the art the battle's Navi does not list
@@ -1483,6 +1484,19 @@ V1, settled for all of them.
   states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
   BN4's 19), in the turn and banner steps each engine runs as its own,
   not traced further.
+- **VideoMan is the fifth** (7 December 2026: id 724, BN4's support 0x34
+  at BN6's grown Navi routine 0xB4; VideMnSP and VideMnDS, 725 and 726,
+  wait as ColdMan's do). His Navi (the first kind's 0x3E, the moved
+  VideoMan's sprite) appears and rolls his film down the row: the film
+  is the third kind 0x5D the Navi VideoMan brings
+  ([VideoMan built](bn4-navis.md#videoman-built)), one copy run by both,
+  and its sounds are his pool's, filled as the chip is used. His object
+  (the fourth kind's 0x5F) is ColdMan's instruction for instruction at
+  other places, so the unit takes ColdMan's waits, word and r3 wrapper;
+  his sprite's unpacking is the same stub. `bn4_chip_videoman` passes
+  over 400 frames against a Mettaur of 250 HP (its id 6): against the
+  140 HP MettaurSP the film deletes it, and the deletion's objects, which
+  no BN4 chip spec has compared yet, part there. Five mutations caught.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support

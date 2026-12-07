@@ -4158,6 +4158,75 @@ static const XcSong coldmanchip_songs[] = { { 0xA3, 0x312 }, { 0xAA, 0x310 }, { 
 	.sound_calls = coldmanchip_sound_calls, .nsound_calls = (int)(sizeof coldmanchip_sound_calls / sizeof *coldmanchip_sound_calls), \
 	.sprites = coldmanchip_sprites, .nsprites = (int)(sizeof coldmanchip_sprites / sizeof *coldmanchip_sprites), \
 	.effects = coldmanchip_effects, .neffects = (int)(sizeof coldmanchip_effects / sizeof *coldmanchip_effects) }
+/* ---- VideoManChip: BN4's navi 0x34 (080C7845) as BN6's 0xb4; its chips 278 (724), 279 (725), 280 (726) ---- */
+/* its object, the fourth kind's 0x5f (080E8BA8-080E8C78), not moved: BN6's Navi object in its place */
+/* its object waits ('0xa', '0x14') frames, BN6's Navi object ('0x1e', '0x1e', '0x1e'): the unit's waits (VideoMan's object, ColdMan's instruction for instruction (0x080E8BFC-0x080E8C12 its step out and first count, 0x080E8C36-0x080E8C42 its count while his word is 0, 0x080E8C50 its step in): the same waits) */
+/* his spawner (080C7844) sets a word at BN6's object's +0x18 (SHAPE_WORD): the waits' stubs know the unit by +0x3C */
+/* its object hands his spawner (080C7844) r3 0, his height (+0x3C) as BN4's spawn sets it, which BN6's Navi object hands its routine's address: the unit's entry a wrapper that sets it (R3_ZERO) */
+/* the chip's Navi, the first kind's 0x3e (080C76EC-080C7868), which his spawner (080C7844) spawns: moved */
+/* his battle sprite 2:0x17 (080C773E): videoman's, list 2's 0x56 (seat 22) */
+/* its effect 0x13: 0xbd, as ColdManChip moved it */
+/* its effect 0x13's sprite 5:0xd is listed by MokoRus (5:0xeb): installed with it */
+/* its effect 0x13: BN6's 0xbd, moved (no effect of BN6's draws its sprite's bytes) */
+/* its sound 0xb0 (080C777E): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
+/* its chip 279 (id 725) waits: its row is XREG_PENDING */
+/* its chip 280 is a dark chip of BN4's (row 726): a battle it is used in costs 20 max HP */
+/* its chip 280 (id 726) waits: its row is XREG_PENDING */
+
+static const XvBlock videomanchip_blocks[] = {
+	{ 0x080C76EC, 0x080C7868, XC4_CODE + 0x9200, 0x8BE2D53Cu },
+};
+static const XvData videomanchip_data[] = {
+	{ 0x080C76FE, 0x080C7700, XV_RAW },
+	{ 0x080C7700, 0x080C7704, XV_POOL },
+	{ 0x080C7704, 0x080C7710, XV_TABLE },
+	{ 0x080C779E, 0x080C77A0, XV_RAW },
+	{ 0x080C77A0, 0x080C77A4, XV_POOL },
+	{ 0x080C77A4, 0x080C77AC, XV_TABLE },
+};
+static const XvPair videomanchip_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002BA6, XC_STUBS },   /* his sprite unpacked (r0 0xD8, his enemy id 216, at 0x080C7732), as ColdMan's chip's: BN6 draws the moved Navi's sprite from its seat, filled as the chip is used (XChipUnit.navis), so the call is the stub that returns 0 */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x080032B8, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080D92BC, XN_BN4_CODE + 0x14084 },   /* videoman's copy of BN4's 080D92BC (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+};
+static const XvPair videomanchip_words[] = {
+};
+static const XvImm videomanchip_imms[] = {
+	{ 0x080C771E, THUMB_MOVS, 4, 0, 0x13, 0xBD },   /* its effect: 0x13 in BN4, 0xbd in BN6 (moved) */
+	{ 0x080C773C, THUMB_MOVS, 2, 0, 0x17, 0x56 },   /* his battle sprite: BN4's list 2 0x17, the moved Navi's 0x56 in BN6 (videoman's) */
+	{ 0x080C7848, THUMB_MOVS, 0, 0, 0x3E, 0xA4 },   /* the chip's Navi's type 0x3e (the first kind): moved, the dispatch's 0xa4 */
+	{ 0x080C7858, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+};
+static const XvType videomanchip_types[] = {
+	{ 1, 0xA4, XV_TYPE_MOVED, 0x3E },   /* BN4's first-kind 0x3e, moved, the dispatch's 0xa4 */
+};
+static const XvSoundCall videomanchip_sound_calls[] = {
+	{ 0x080C777E, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
+};
+static const XcSong videomanchip_songs[] = { { 0xB0, 0x1E2 } };
+
+#define VIDEOMANCHIP_CODE { .name = "VideoManChip (BN4's)", .game = XROM_BN4_RED_SUN_US, \
+	.home = XC4_SHIMS_HOME(XC4_HOMES + 0xB400), \
+	.blocks = videomanchip_blocks, .nblocks = (int)(sizeof videomanchip_blocks / sizeof *videomanchip_blocks), \
+	.data = videomanchip_data, .ndata = (int)(sizeof videomanchip_data / sizeof *videomanchip_data), \
+	.calls = videomanchip_calls, .ncalls = (int)(sizeof videomanchip_calls / sizeof *videomanchip_calls), \
+	.words = videomanchip_words, .nwords = (int)(sizeof videomanchip_words / sizeof *videomanchip_words), \
+	.imms = videomanchip_imms, .nimms = (int)(sizeof videomanchip_imms / sizeof *videomanchip_imms), \
+	.types = videomanchip_types, .ntypes = (int)(sizeof videomanchip_types / sizeof *videomanchip_types), \
+	.sound_calls = videomanchip_sound_calls, .nsound_calls = (int)(sizeof videomanchip_sound_calls / sizeof *videomanchip_sound_calls) }
 const XChipUnit xchips_bn4[] = {
 	{ XCHIP_SUPPORT, 0x26, 0xA6, 0x080E7A59, XC4_HOMES + 0x0, PANLSHT_CODE, panlsht_songs, (int)(sizeof panlsht_songs / sizeof *panlsht_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x19, 0x99, 0x080E5D79, XC4_HOMES + 0x400, SHOTSTAR_CODE, shotstar_songs, (int)(sizeof shotstar_songs / sizeof *shotstar_songs), 0, 0 },
@@ -4204,6 +4273,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_ATTACK, 0x25, 0xDF, 0x080ECCF3, XC4_HOMES + 0xA800, PROTSOUL_CODE, protsoul_songs, (int)(sizeof protsoul_songs / sizeof *protsoul_songs), 0, 0 },
 	{ XCHIP_ATTACK, 0x1B, 0xE0, 0x080EC575, XC4_HOMES + 0xAC00, ROLLSOUL_CODE, rollsoul_songs, (int)(sizeof rollsoul_songs / sizeof *rollsoul_songs), 0, 0 },
 	{ XCHIP_NAVI, 0x49, 0xC9, 0x080CC2C1, XC4_HOMES + 0xB000, COLDMANCHIP_CODE, coldmanchip_songs, (int)(sizeof coldmanchip_songs / sizeof *coldmanchip_songs), 16, 0, 0x00, 0x0, XC4_R3_ZERO, { 0x0A, 0x14 } },
+	{ XCHIP_NAVI, 0x34, 0xB4, 0x080C7845, XC4_HOMES + 0xB400, VIDEOMANCHIP_CODE, videomanchip_songs, (int)(sizeof videomanchip_songs / sizeof *videomanchip_songs), 23, 0, 0x00, 0x0, XC4_R3_ZERO, { 0x0A, 0x14 } },
 };
 const int xchips_bn4_count = (int)(sizeof xchips_bn4 / sizeof *xchips_bn4);
 

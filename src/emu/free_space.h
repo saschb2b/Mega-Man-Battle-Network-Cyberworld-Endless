@@ -101,6 +101,8 @@
 /* ---- world: +0x170000-+0x330000, other games' world, copied as their areas are entered: tiles, songs, overworld art, backgrounds ---- */
 #define FREE_XAREA           (EMU_FREE + 0x170000u)  /* another game's net area (netmap.c) */
 #define FREE_XAREA_END       (EMU_FREE + 0x184000u)
+#define FREE_BN4_CHIP_ART    (EMU_FREE + 0x184000u)  /* a BN4 Navi chip's Navi's attacks' art and songs as the chip is used, one room, laid out as the battle's Navi's; in the world zone, the one with room left, since VideoMan's art (0x17380) outgrew 0x16000 (xnavi_bn4_chip.c) */
+#define FREE_BN4_CHIP_ART_END (EMU_FREE + 0x1A0000u)
 #define FREE_SONGS           (EMU_FREE + 0x1A0000u)  /* other games' songs (xsong.c) */
 #define FREE_SONGS_END       (EMU_FREE + 0x240000u)
 #define FREE_XNAVIS          (EMU_FREE + 0x240000u)  /* other games' Navis and map objects (xnavi.c) */
@@ -154,8 +156,6 @@
 #define FREE_BN4_NAVIS       (EMU_FREE + 0x720000u)  /* BN4's Navis in BN6's engine (xnavi_recipe.h XN_BN4_*): their homes (xnavi_bn4.c) */
 #define FREE_BN4_NAVI_CODE   (EMU_FREE + 0x730000u)  /* BN4's Navis' code and their objects', block by block (xnavi_bn4.c) */
 #define FREE_BN4_NAVI_ART    (EMU_FREE + 0x750000u)  /* the coming battle's BN4 Navi's attacks' art and songs, one room (xnavi_bn4_art.c) */
-#define FREE_BN4_CHIP_ART    (EMU_FREE + 0x766000u)  /* a BN4 Navi chip's Navi's attacks' art and songs as the chip is used, one room, laid out as the battle's Navi's (xnavi_bn4_chip.c) */
-#define FREE_BN4_CHIP_ART_END (EMU_FREE + 0x77C000u)
 #define FREE_BN4_NAVI_SPRITE (EMU_FREE + 0x77C000u)  /* the coming battle's BN4 Navi's battle sprite, one room (xnavi_bn4_room.c) */
 #define FREE_BRACKET_FACES   (EMU_FREE + 0x78C000u)  /* BN6's and BN5's Navis' plates on BN4's bracket: its grown tables, two sheets (xbracket_faces.c) */
 #define FREE_BRACKET         (EMU_FREE + 0x790000u)  /* BN4's bracket screen moved: its stubs, veneers, code and art (xbracket.c) */
@@ -258,6 +258,7 @@
 	X("FREE_PET_MENU", (EMU_FREE + 0x16E000u), (EMU_FREE + 0x16E100u), "", "words") \
 	X("FREE_BRING_ASK", (EMU_FREE + 0x16E100u), (EMU_FREE + 0x16E200u), "", "words") \
 	X("FREE_XAREA", (EMU_FREE + 0x170000u), (EMU_FREE + 0x184000u), "", "world") \
+	X("FREE_BN4_CHIP_ART", (EMU_FREE + 0x184000u), (EMU_FREE + 0x1A0000u), "", "world") \
 	X("FREE_SONGS", (EMU_FREE + 0x1A0000u), (EMU_FREE + 0x240000u), "", "world") \
 	X("FREE_XNAVIS", (EMU_FREE + 0x240000u), (EMU_FREE + 0x26E000u), "", "world") \
 	X("FREE_BACKDROPS", (EMU_FREE + 0x26E000u), (EMU_FREE + 0x286000u), "", "world") \
@@ -289,8 +290,7 @@
 	X("FREE_LATE_CODE", (EMU_FREE + 0x711000u), (EMU_FREE + 0x720000u), "", "code") \
 	X("FREE_BN4_NAVIS", (EMU_FREE + 0x720000u), (EMU_FREE + 0x730000u), "", "code") \
 	X("FREE_BN4_NAVI_CODE", (EMU_FREE + 0x730000u), (EMU_FREE + 0x750000u), "", "code") \
-	X("FREE_BN4_NAVI_ART", (EMU_FREE + 0x750000u), (EMU_FREE + 0x766000u), "", "code") \
-	X("FREE_BN4_CHIP_ART", (EMU_FREE + 0x766000u), (EMU_FREE + 0x77C000u), "", "code") \
+	X("FREE_BN4_NAVI_ART", (EMU_FREE + 0x750000u), (EMU_FREE + 0x77C000u), "", "code") \
 	X("FREE_BN4_NAVI_SPRITE", (EMU_FREE + 0x77C000u), (EMU_FREE + 0x78C000u), "", "code") \
 	X("FREE_BRACKET_FACES", (EMU_FREE + 0x78C000u), (EMU_FREE + 0x790000u), "", "code") \
 	X("FREE_BRACKET", (EMU_FREE + 0x790000u), (EMU_FREE + 0x7A0000u), "", "code") \

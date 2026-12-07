@@ -9,7 +9,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   of Red Sun joins BN4's tournament as a round, fought in BN6's battle as
   BN4 fights him: his recorders, his afterimages, and FastFwd and Rewind
   with their names on the banner, proved frame by frame against BN4's
-  own battle.
+  own battle. His Navi chip plays too: VideoMan rolls his film down the
+  row.
 - **A's reach is BN6's own again, and the wide one is a choice.** In
   the Net, A talks to the Navi and opens the Mystery Data MegaMan
   faces and touches, as in BN6: no more taking data over an edge

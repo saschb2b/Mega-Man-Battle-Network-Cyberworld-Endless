@@ -694,7 +694,9 @@ def identity(game, o, canon):
             return 0
         return canon.megaman_role(game, canon.nid(game, o.o16(OBJ_NAME_ID)))
     if o.kind == 'T3':
-        return canon.t3(game, o.o8(OBJ_TYPE))
+        # (BN4's canon reads a dispatched one's side-table number back as BN4's own, and a native's as it is: a dispatch
+        # number may be one of BN6's own types too, VideoMan's 0x03 BN6's collision region)
+        return canon.t3(game, o.o8(OBJ_TYPE), o.moved) if getattr(canon, 'moved_types', None) is not None else canon.t3(game, o.o8(OBJ_TYPE))
     if o.o8(OBJ_TYPE) == 0:
         return (0, canon.fx(game, o.o8(OBJ_EFFECT)))
     t4 = getattr(canon, 't4', None)   # (a fourth-kind type a recipe moved, read back as its game's own: SearchMan's scope and marker, Roll's flash)
