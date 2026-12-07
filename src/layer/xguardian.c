@@ -86,7 +86,10 @@ int xguardian_version(int navi, int depth) {
 	int hp[4];
 	for (int v = 0; v < 4; ++v) hp[v] = xguardian_hp(navi, v);
 	/* (threat 4, docs/game/meta/: as BN6's guardians come at EX from act 2) */
-	return pacing_xguardian_version(hp, pacing_act(depth), pacing_loop(depth), run.threat >= 4);
+	int v = pacing_xguardian_version(hp, pacing_act(depth), pacing_loop(depth), run.threat >= 4);
+	/* (BN5's Bass in a pool's roll no SP: his place there provisional until the strongest Navis' own placement, issue #1057;
+	 * docs/game/bosses/bn5-navis.md, BN5's Bass) */
+	return guardian_bn5_bass(navi) && v > 2 ? 2 : v;
 }
 
 int xguardian_hp_fought(int navi, int version, int depth) {

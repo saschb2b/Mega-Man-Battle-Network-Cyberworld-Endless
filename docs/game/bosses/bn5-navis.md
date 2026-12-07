@@ -128,7 +128,12 @@ from a pool roll would be power the run did not choose, and would empty
 the super boss's reward). He looks and speaks as BN6's Bass, the same
 Navi (BN6's face and cloaked sprite, our lines in his cold voice), his
 epithet the older net's; in battle he is BN5's, V1 to SP by the six's
-rule below. `--guardian 21` puts him in every deep act.
+rule below but never SP (V3 at most, `xguardian_version`). The place is
+provisional: the strongest moved Navis (Duo, both Basses, Nebula Grey,
+DarkMegaMan) are to be placed and balanced together, perhaps as super
+bosses with their own introduction, by a session of their own after they
+merge (the owner's direction of 7 December 2026). `--guardian 21` puts
+him in every deep act.
 **Nebula Grey, the last act's** (issue #1057, 7 December 2026). BN5's
 last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),
 Nebula Grey), guards where his game set him: the run's last act, the
