@@ -58,7 +58,8 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x09, 'TopMan', 176),
          (0x0B, 'SparkMan', 192),
          (0x22, 'BurnerMan', 184),
-         (0x4A, 'ColdMan', 188))
+         (0x4A, 'ColdMan', 188),
+         (0x36, 'Bass', 228))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
 # families' too), the dying, the type routine's after-step, the AI data's take: BN6's Navi object does their work
@@ -131,6 +132,13 @@ BN4_NAVI_AI0, BN4_NAVI_ID0 = 48, 0x380
 ROOM_HOMES = 0x08800000 + 0x720000
 ROOM_CODE, ROOM_ART, ROOM_END = ROOM_HOMES + 0x10000, ROOM_HOMES + 0x30000, 0x08800000 + 0x790000
 VERSIONS = 4
+# The Navis whose records are not V1, V2, V3 and SP in a row: name -> the version byte of each of his records in a row from
+# his first id, each BN6 record given his BN4 record's byte (xnavi_install.c): Bass's Bass, BassSP and BassXX (228-230: 0, 3, 1;
+# docs/multirom/bn4-navis.md, Bass built)
+RECORD_VERSIONS = {'Bass': (0, 3, 1)}
+# ... and those past BN4's 25 seats (ids 228 on: no seat of their own), each on a seat whose Navi is not moved, his first id
+# -> the seat (src/emu/bn4_navis.h BN4_NAVI_SEAT): Bass on 13, BN4's ShadeMan's (BN5's ShadeMan is the one moved)
+SEATS = {228: 13}
 # The collision setup's r3 BN6's actor init gives every actor (0x08016FE8: movs r3,#3), the hit bits its body's hit ORs into
 # the struck's (BN6_COLL_SETUP_ARG); a Navi whose init passes another keeps its own (XNavi.coll_arg). The struck's pre-step
 # reads them alike in both games (BN4's Navi pre-step 0x080135E6, BN6's 0x0801AEB2): bit 1 its flag 4, bit 2 its flag 2, a
@@ -358,6 +366,8 @@ def navi_palette_set(f, w):
     sites = [s for s, t in w.bls.items() if t == X4.BN4['palette']]
     if len(sites) != 1:
         return
+    if palette_by_two(f, w, sites[0]):
+        return
     prev = [w.insns[a] for a in sorted(w.insns) if a < sites[0]][-5:]
     if tuple(i.form for i in prev) != PALETTE_BY_ONE or prev[0].f[0] != 0 or tuple(prev[1].f) != (1, 5, 4) or \
             prev[2].f[0] != 1 or prev[4].f[0] != 0:
@@ -372,6 +382,27 @@ def navi_palette_set(f, w):
     odd = ', '.join(f'version {k} {p}' for k, p in enumerate(pal) if p)
     f.notes.append(f'{sites[0]:08X}: its palette set by version (PALETTE_BY_ONE), V1\'s 0, BN6\'s step 0' +
                    (f' (BN4 gives {odd}: set at its spawn\'s end, XNavi.palettes)' if odd else ' for every version'))
+
+
+# ... and Bass's (0x080C46D6): movs r0,#0; ldrb r1,[r5,#4]; cmp r1,#v; bne; movs r0,#b; b; cmp r1,#0; beq; movs r0,#c; then
+# BN4's palette set: palette b for version v, 0 for V1, c for every other
+PALETTE_BY_TWO = ('movs', 'ldrb', 'cmp', 'bcc', 'movs', 'b', 'cmp', 'bcc', 'movs')
+
+
+def palette_by_two(f, w, site):
+    """its palette set as PALETTE_BY_TWO (Bass's: his SP's 7, his XX's 9): V1's 0 as BN6's step 0, the others' at its spawn's
+    end (XNavi.palettes), as navi_palette_set's; True where so"""
+    prev = [w.insns[a] for a in sorted(w.insns) if a < site][-9:]
+    if tuple(i.form for i in prev) != PALETTE_BY_TWO or tuple(prev[0].f) != (0, 0) or tuple(prev[1].f) != (1, 5, 4) or \
+            prev[2].f[0] != 1 or prev[4].f[0] != 0 or tuple(prev[6].f) != (1, 0) or prev[8].f[0] != 0:
+        return False
+    v, b, c = prev[2].f[1], prev[4].f[1], prev[8].f[1]
+    pal = [b if k == v else 0 if k == 0 else c for k in range(VERSIONS)]
+    f.s1['palette'] = 0
+    f.palettes = sum(p << 8 * k for k, p in enumerate(pal))
+    f.notes.append(f'{site:08X}: its palette set by version (PALETTE_BY_TWO), V1\'s 0, BN6\'s step 0 (BN4 gives ' +
+                   ', '.join(f'version {k} {p}' for k, p in enumerate(pal) if p) + ': set at its spawn\'s end, XNavi.palettes)')
+    return True
 
 
 # BN4_NAVI_PALETTE's tables (bn4_navis.h): the byte by its number, the byte by the version (+4) it is multiplied by
@@ -409,6 +440,14 @@ def navi_update(f, tw, uw):
         f.notes.append(f'its update calls {calls[2]:08X} after its state runner: BN6\'s post hook (table 5); its after-step in its '
                        'update, before the present, BN6\'s after its present in its Navi object\'s routine (0x080F3664)')
         return
+    if tcalls == [NAVI4['after']] and len(calls) == 4 and calls[:3] == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']] and \
+            f.lo <= calls[3] < f.hi:
+        # (Bass's 0x080C4E4E, after the present: his XX's barrier. BN6's post hook runs before its present; BN4's present
+        # (0x08012D62) writes his collision's +0xD, +0xF, +0x26, +0x28-0x57 and +0x80, and the call reads its +4 and +0x20 alone)
+        f.post = calls[3]
+        f.notes.append(f'its update calls {calls[3]:08X} after its present: BN6\'s post hook (table 5, after its status dispatcher '
+                       'and before its present), the call reading none of its collision\'s fields the present writes')
+        return
     f.decide('pre-step', f'its type routine calls {tcalls} and its update {", ".join(f"{t:08X}" for t in calls)}, not BN4\'s '
                          'Navi pre-step, runner and present, with its after-step in its type routine or after a call of its own')
 
@@ -444,12 +483,102 @@ def sprite_tables(b4, f, alloc):
         f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and any(d[1].startswith(f'{a:08X}:') for a in t['loads']))]
 
 
+# A barrier or aura set (BN4_BARRIER_SET, r0 its kind) and BN6's (BN6_BARRIER_SET, bn6_chips.h): BN4's kinds numbered otherwise,
+# each given BN6's of the same row (HP, aura, frames: BN4_BARRIER_KINDS, BN6_BARRIER_KINDS), its kind at its collision's +4,
+# BN6's +6 (COLL4TO6), its HP's u16 at +0x20, BN6's u8 at +0x16
+BARRIER4, BARRIER6, KINDS4, KINDS6 = 0x08012DCE, 0x0801A7CC, (0x080185E0, 8), (0x08020B2C, 14)
+# ... his reads of its HP through a register (movs rN,#0x20; ldrb rN,[rC,rN]: Bass's XX's barrier come back, 0x080C4E70)
+BARRIER_HP_MOVS = {0x080C4E70: 'his barrier\'s HP read (+0x20 in BN4, a u16 read by its low byte; BN6\'s u8 at +0x16)'}
+
+
+def barriers(f):
+    """its barrier sets (BARRIER4) aimed at BN6's, each r0's movs given BN6's kind of the same row; its reads of the barrier's
+    HP through a register given BN6's place (BARRIER_HP_MOVS)"""
+    if BARRIER4 not in f.calls:
+        return
+    rows = lambda rom, t: [tuple(rom.u16(t[0] + 6 * k + 2 * j) for j in range(3)) for k in range(t[1])]
+    r4, r6 = rows(f.b4, KINDS4), rows(f.b6, KINDS6)
+    for e, w in sorted(f.walks.items()):
+        for site, t in sorted(w.bls.items()):
+            if t != BARRIER4:
+                continue
+            v, chain = T.back_value(w, site, 0)
+            to = r6.index(r4[v]) if v is not None and v < len(r4) and r4[v] in r6 else None
+            if to is None or len(chain) != 1 or chain[0][1] != 'movs':
+                f.decide('barrier', f'{site:08X}: a barrier of kind {v} ({chain}), no kind of BN6\'s of its row')
+                continue
+            if to != v:
+                f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=0, rn=0, was=v, now=to,
+                                   why=f'a barrier\'s kind: BN4\'s {v} {r4[v]}, BN6\'s {to} of the same row (BN6_BARRIER_KINDS)'))
+    f.aim[BARRIER4] = (BARRIER6, 'BN4_BARRIER_SET: BN6_BARRIER_SET, the same work at BN6\'s places (its kind +6, its HP +0x16, its '
+                                 'aura +0x17, its frames +0x1A, its mark +0x14), each kind given BN6\'s of its row')
+    for at, why in BARRIER_HP_MOVS.items():
+        w = next((w for w in f.walks.values() if at in w.insns), None)
+        if w is None:
+            continue
+        i = w.insns[at]
+        if i.form != 'movs' or i.f[1] != 0x20:
+            f.decide('barrier', f'{at:08X}: not the movs of 0x20 BARRIER_HP_MOVS names ({i.text})')
+            continue
+        f.imms.append(dict(at=at, form='THUMB_MOVS', rd=i.f[0], rn=0, was=0x20, now=0x16, why=why))
+
+
+# The engine's routines its code calls whose work has no place in a run, aimed at BN6's empty routine: why each
+DROPPED = {
+    0x08025048: 'BN4\'s event flag set (r0 << 8 | r1, its bit in the flags at r10\'s +0x48): Bass\'s deleted state sets BN4\'s '
+                'flag 0x6F where a version past V1 is deleted (0x080C4792), a story flag of BN4\'s, which BN6\'s flags of that number '
+                'are not; dropped',
+}
+
+
+def dropped_calls(f):
+    for t, why in DROPPED.items():
+        if t in f.calls:
+            f.aim[t] = (X4.NULLSUB6 & ~1, why)
+
+
+# His objects' spawn words naming his own battle sprite (list 2 at his init's number, a byte of a spawn's r4 the object loads
+# its sprite by: Bass's afterimage, the fourth kind's 0x28, its +4 the list and +5 the number, loaded at 0x080E4F8C): the movs
+# of the number -> why
+OWN_SPRITE_MOVS = {0x080DBB9E: 'his afterimage\'s sprite (the fourth kind\'s 0x28, spawned by the third kind\'s 0x73 with r4 side, '
+                               'animation, number, list 2)'}
+OWN_SPRITE_LOADS = {0x080E4F8C: 0x080DBB9E}   # (the load by the spawn's bytes, answered by the movs)
+
+
+def own_sprite_movs(f):
+    for at, why in OWN_SPRITE_MOVS.items():
+        w = next((w for w in f.walks.values() if at in w.insns), None)
+        if w is None:
+            continue
+        i = w.insns[at]
+        if i.form != 'movs' or i.f[1] != f.s1['index']:
+            f.decide('sprite', f'{at:08X}: not the movs of his battle sprite\'s number OWN_SPRITE_MOVS names ({i.text})')
+            continue
+        if f.own_sprite_to != i.f[1]:
+            f.imms.append(dict(at=at, form='THUMB_MOVS', rd=i.f[0], rn=0, was=i.f[1], now=f.own_sprite_to,
+                               why=f'{why}: his own battle sprite, list 2 {i.f[1]:#x} in BN4, {f.own_sprite_to:#x} in BN6 (XNAVI_SPRITE_BN4)'))
+    for load, movs in OWN_SPRITE_LOADS.items():
+        if any(movs in w.insns for w in f.walks.values()):
+            f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and d[1].startswith(f'{load:08X}:'))]
+
+
+def later_regions(f, pairs):
+    """its calls with no twin into a region moved after the walk that met them (Bass's 0x080CD708, a leaf of the third kind's
+    0x02 he moves): walked as its own, no more calls out"""
+    out = {t for t in f.calls if X4.own_region(f, t) is not None and t != f.update and pairs.twin(t)[0] is None}
+    for t in out:
+        del f.calls[t]
+    return out
+
+
 def derive(b4, b6, pairs, ty, name, first, alloc):
     f = X4.Family(ty, name, first)
     f.b4, f.b6, f.navi_data, f.ai_fields = b4, b6, {}, {}
-    seat = (first - 128) // 4
+    seat = SEATS.get(first, (first - 128) // 4)
+    f.versions = RECORD_VERSIONS.get(name, tuple(range(VERSIONS)))
     f.slot, f.ai, f.first_id = seat, BN4_NAVI_AI0 + seat, BN4_NAVI_ID0 + 4 * seat
     f.home = ROOM_HOMES + X4.XV_HOME_SIZE * seat
+    f.own_sprite_to = NAVI_SPRITE0 + seat
     A.begin(f, alloc, ROOM_ART)
     f.lo, f.hi = X4.region_of(b4, ty)
     f.regions, f.roots, f.regions_roots = [(f.lo, f.hi, None), (N.PLAYER, N.PLAYER_END, 'MegaMan')], [], []
@@ -487,7 +616,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
         I.cut_before(b4, f)
         while roots:
             X4.walk_code(b4, f, roots, {f.type_table, f.st} | set(I.UNWALKED_TABLES), pairs)
-            roots = sorted((callbacks(b4, f) | C.copied_entries(f) | C.moved4(b4, f, pairs) | C.hide_roots(f)) - set(f.walks))
+            roots = sorted((callbacks(b4, f) | C.copied_entries(f) | C.moved4(b4, f, pairs) | C.hide_roots(f) | later_regions(f, pairs))
+                           - set(f.walks))
         I.cut_after(f)
         C.t4_regions(f)
         C.t3_kind_regions(f)
@@ -524,6 +654,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     C.kept_17(f)
     C.battle_obstacles(f)
     C.push_bits(f)
+    barriers(f)
+    dropped_calls(f)
     X4.pair_calls(f, pairs)
     navi_records(b4, f)
     saved = dict(bn4_twins.COPIED_DATA)
@@ -556,6 +688,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
         X4.SOUND_SLOTS.update(saved)
     SND.songs_of(b4, f, pool, alloc)
     A.end(f, alloc)
+    own_sprite_movs(f)
     if getattr(f, 'summon', None):
         f.summon['sound'] = pool.get(f.summon['sound4'], X4.SOUND_SLOTS.get(f.summon['sound4']))
         if f.summon['sound'] is None and X4.song_sig(b4, X4.BN4['songs'], f.summon['sound4']) != X4.song_sig(b6, X4.SONGS6, f.summon['sound4']):
@@ -797,10 +930,10 @@ def navi_art(b4, b6, f, alloc):
 def navi_records(b4, f):
     """its four enemy records (V1, V2, V3, SP): its type, its battle sprite (list 2, BN4_NAVI_SPRITES), each version"""
     st = X4.BN4['stats']
-    f.recs = [b4.bytes(st + X4.BN4['stat_size'] * (f.first + v), X4.BN4['stat_size']) for v in range(VERSIONS)]
+    f.recs = [b4.bytes(st + X4.BN4['stat_size'] * (f.first + v), X4.BN4['stat_size']) for v in range(len(f.versions))]
     I.record_list(b4, f)
     for v, r in enumerate(f.recs):
-        if r[2] != f.ty or r[5] != v or r[3] != 4 * (f.record_list or f.s1['list']) or r[4] != f.s1['index']:
+        if r[2] != f.ty or r[5] != f.versions[v] or r[3] != 4 * (f.record_list or f.s1['list']) or r[4] != f.s1['index']:
             f.decide('records', f'enemy id {f.first + v}\'s record names type {r[2]:#x}, sprite {r[3]}:{r[4]}, version {r[5]}')
     f.hp = [int.from_bytes(r[0:2], 'little') & 0xFFF for r in f.recs]
     f.element = min(int.from_bytes(r[0:2], 'little') >> 12 for r in f.recs)
@@ -809,7 +942,7 @@ def navi_records(b4, f):
 def report_navi(f):
     L = [f'- region {f.lo:08X}-{f.hi:08X}, its routine\'s jump table {f.type_table:08X} (init {f.init:08X}, update {f.update:08X})',
          f'- state table {f.st:08X}: {len(f.own)} states its own from 6 (BN6\'s from 8); MegaMan\'s at {f.megaman}',
-         f'- as AI {f.ai}, ids {f.first_id:#x}-{f.first_id + VERSIONS - 1:#x}; HP {f.hp}, element {f.element}',
+         f'- as AI {f.ai}, ids {f.first_id:#x}-{f.first_id + len(f.versions) - 1:#x}; HP {f.hp}, element {f.element}',
          f'- {len(f.walks)} routines walked ({f.mm_bytes} bytes of MegaMan\'s), {len(f.copied)} copied as routines, '
          f'{len(f.imms)} immediates rewritten',
          f'- moved types: ' + ', '.join(f'3:{t:#x} as {a:#x}' for k, a, t in f.types),
@@ -827,7 +960,7 @@ def report_navi(f):
 def report(navis, path, alloc):
     L = ['# BN4\'s Navis as tools/xnavirecipe_bn4.py derives them', ''] + A.report(navis, alloc)
     for f in navis:
-        L += [f'## {f.name} (type {f.ty:#x}, enemy ids {f.first}-{f.first + VERSIONS - 1})', '']
+        L += [f'## {f.name} (type {f.ty:#x}, enemy ids {f.first}-{f.first + len(f.versions) - 1})', '']
         if hasattr(f, 'own'):
             L += report_navi(f)
         L += ['', f'### Open decisions ({len(f.decisions)})', ''] + [f'- **{k}**: {d}' for k, d in f.decisions]
@@ -907,8 +1040,8 @@ def c_navi(f):
     arrays = X4.c_recipe(f)[0]
     arrays = arrays[:arrays.index(f'\nstatic const XVirusFamily bn4_{n} = {{')]
     arrays = arrays.split('\n', 1)[1]
-    head = (f'/* ---- BN4\'s {f.name} (its type {f.ty:#x} there, its enemy ids {f.first}-{f.first + VERSIONS - 1}), as Navi AI {f.ai} '
-            f'with ids {f.first_id:#x}-{f.first_id + VERSIONS - 1:#x} ---- */')
+    head = (f'/* ---- BN4\'s {f.name} (its type {f.ty:#x} there, its enemy ids {f.first}-{f.first + len(f.versions) - 1}), as Navi AI {f.ai} '
+            f'with ids {f.first_id:#x}-{f.first_id + len(f.versions) - 1:#x} ---- */')
     count = lambda a: f'(int)(sizeof {n}_{a} / sizeof *{n}_{a})'
     if f.sound_calls:
         arrays += f'static const XvSoundCall {n}_sound_calls[] = {{\n' + ''.join(
@@ -940,7 +1073,7 @@ def c_navi(f):
     L.append('\t\t.hooks = { ' + ', '.join(hooks) + ' },' + ('   /* (its post hook its update\'s call after its state runner) */' if f.post else ''))
     rec = X4.BN4['stats'] + X4.BN4['stat_size'] * f.first
     L.append(f'\t\t.struct1 = 0x{rec:08X}, .struct2 = 0x{rec:08X},   /* (its V1\'s enemy record: BN4 has no struct1 or struct2) */')
-    L.append('\t\t.names = { ' + ', '.join(f'0x{f.first + v:02X}' for v in range(VERSIONS)) + ' },')
+    L.append('\t\t.names = { ' + ', '.join(f'0x{f.first + v:02X}' for v in range(len(f.versions))) + ' },')
     L.append(f'\t\t.ice = {ICE},')
     L.append(f'\t\t.traits = {{ .laid = true, .mode = 0x00, .element = 0, .weakness = 0, .shadow = {"true" if f.s1["shadow"] else "false"}, '
              f'.palette = {f.s1["palette"]}, .flags = 0x{f.flags:02X} }},')
@@ -952,7 +1085,7 @@ def c_navi(f):
     if f.sound_calls:
         L.append(f'\t\t.sound_calls = {n}_sound_calls, .nsound_calls = {count("sound_calls")},')
     hook_a = f'OWN(0x{f.pre | 1:08X})' if f.pre else f'BN6(0x{NULLSUB_NAVI6:08X})'
-    L += ['\t},', f'\t.versions = {VERSIONS},', f'\t.prestep = BN6(0x{PRESTEP6:08X}), .hook_a = {hook_a},' +
+    L += ['\t},', f'\t.versions = {len(f.versions)},', f'\t.prestep = BN6(0x{PRESTEP6:08X}), .hook_a = {hook_a},' +
           ('   /* (its hook A its update\'s call before its pre-step) */' if f.pre else ''),
           f'\t.companion = BN6(0x{NO_COMPANION6:08X}), .companion_end = BN6(0x{NO_COMPANION6:08X}), .hide = BN6(0x{NO_COMPANION6:08X}),',
           '\t.sprite_of = -1,   /* (its battle sprite its recipe\'s first: list 2 at its seat\'s number, XNAVI_SPRITE_BN4) */']

@@ -3956,7 +3956,392 @@ static const XNavi bn4_coldman = {
 	.init = &coldman_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
 	.actor_states = coldman_actor_states, .nactor_states = (int)(sizeof coldman_actor_states / sizeof *coldman_actor_states),   /* (its actor's state table in BN6's layout, at its home's XN_HOME_ACTOR: xnavirecipe_bn4_objects.actors) */
 };
-const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman };
+/* ---- BN4's Bass (its type 0x36 there, its enemy ids 228-230), as Navi AI 61 with ids 0x3b4-0x3b6 ---- */
+
+static const XvBlock bass_blocks[] = {
+	{ 0x080C4694, 0x080C5920, XN_BN4_CODE + 0x12840, 0xEBFF5173u },
+	{ 0x080CC3D8, 0x080CC624, XN_BN4_CODE + 0x13AD0, 0xCFB85A08u },
+	{ 0x080CD5F8, 0x080CD728, XN_BN4_CODE + 0x13D20, 0x0069BF7Du },
+	{ 0x080DBBEC, 0x080DBCA0, XN_BN4_CODE + 0x13E50, 0x97A1EDA9u },
+	{ 0x080DB7E8, 0x080DBBEC, XN_BN4_CODE + 0x13F10, 0xAC9ACE9Du },
+	{ 0x080DB6FC, 0x080DB7E8, XN_BN4_CODE + 0x14320, 0xA590DBC5u },
+	{ 0x080E4F5C, 0x080E503C, XN_BN4_CODE + 0x14410, 0x12DCA5A7u },
+	{ 0x080E6F94, 0x080E7134, XN_BN4_CODE + 0x144F0, 0x712DAF37u },
+	{ 0x080E73DC, 0x080E74E0, XN_BN4_CODE + 0x14690, 0x83CDF90Fu },
+	{ 0x080CD524, 0x080CD5F8, XN_BN4_CODE + 0x147A0, 0x40F51A6Du },
+	{ 0x0800AD2A, 0x0800B12C, XN_BN4_CODE + 0x14882, 0x793106FEu },
+	{ 0x08014446, 0x0801447A, XN_BN4_CODE + 0x14C92, 0x6AADAE25u },
+	{ 0x080B552A, 0x080B5594, XN_BN4_CODE + 0x14CD2, 0x29597AFDu },
+	{ 0x080B56A4, 0x080B56E4, XN_BN4_CODE + 0x14D40, 0x67EEC233u },
+	{ 0x080CB0D0, 0x080CB0FC, XN_BN4_CODE + 0x14D80, 0x4481C637u },
+};
+static const XvData bass_data[] = {
+	{ 0x080C4694, 0x080C46A6, XV_ZERO },
+	{ 0x080C46A6, 0x080C46A8, XV_RAW },
+	{ 0x080C46A8, 0x080C4722, XV_ZERO },
+	{ 0x080C4730, 0x080C4746, XV_ZERO },
+	{ 0x080C4746, 0x080C4748, XV_RAW },
+	{ 0x080C4748, 0x080C4780, XV_ZERO },
+	{ 0x080C47C2, 0x080C47C4, XV_RAW },
+	{ 0x080C47C4, 0x080C47C8, XV_POOL },
+	{ 0x080C47C8, 0x080C47D8, XV_TABLE },
+	{ 0x080C47E6, 0x080C47E8, XV_RAW },
+	{ 0x080C47E8, 0x080C47EC, XV_POOL },
+	{ 0x080C47EC, 0x080C47F4, XV_TABLE },
+	{ 0x080C48B2, 0x080C48B4, XV_RAW },
+	{ 0x080C48B4, 0x080C48B8, XV_POOL },
+	{ 0x080C48B8, 0x080C48C0, XV_RAW },
+	{ 0x080C48C0, 0x080C48CC, XV_POOL },
+	{ 0x080C4A3A, 0x080C4A3C, XV_RAW },
+	{ 0x080C4A3C, 0x080C4A44, XV_POOL },
+	{ 0x080C4A74, 0x080C4A78, XV_POOL },
+	{ 0x080C4A78, 0x080C4A88, XV_POOL },
+	{ 0x080C4A88, 0x080C4AB4, XV_RAW },
+	{ 0x080C4B0C, 0x080C4B10, XV_POOL },
+	{ 0x080C4B10, 0x080C4B20, XV_RAW },
+	{ 0x080C4B20, 0x080C4B24, XV_POOL },
+	{ 0x080C4B24, 0x080C4B34, XV_TABLE },
+	{ 0x080C4B34, 0x080C4B38, XV_POOL },
+	{ 0x080C4B38, 0x080C4B40, XV_RAW },
+	{ 0x080C4B76, 0x080C4B78, XV_RAW },
+	{ 0x080C4B78, 0x080C4B7C, XV_POOL },
+	{ 0x080C4B7C, 0x080C4B88, XV_RAW },
+	{ 0x080C4BA0, 0x080C4BAC, XV_POOL },
+	{ 0x080C4CE6, 0x080C4CE8, XV_RAW },
+	{ 0x080C4CE8, 0x080C4CEC, XV_POOL },
+	{ 0x080C4CEC, 0x080C4CF4, XV_RAW },
+	{ 0x080C4CF4, 0x080C4CF8, XV_POOL },
+	{ 0x080C4D50, 0x080C4D58, XV_POOL },
+	{ 0x080C4D58, 0x080C4D5C, XV_RAW },
+	{ 0x080C4D5C, 0x080C4D60, XV_POOL },
+	{ 0x080C4D60, 0x080C4D68, XV_RAW },
+	{ 0x080C4D68, 0x080C4D6C, XV_POOL },
+	{ 0x080C4D6C, 0x080C4D74, XV_RAW },
+	{ 0x080C4E18, 0x080C4E1C, XV_POOL },
+	{ 0x080C4E1C, 0x080C4E24, XV_RAW },
+	{ 0x080C4E24, 0x080C4E28, XV_POOL },
+	{ 0x080C4ECA, 0x080C4ECC, XV_RAW },
+	{ 0x080C4ECC, 0x080C4ED0, XV_POOL },
+	{ 0x080C4ED0, 0x080C4EDC, XV_TABLE },
+	{ 0x080C4FBC, 0x080C4FC0, XV_POOL },
+	{ 0x080C4FC0, 0x080C4FC4, XV_RAW },
+	{ 0x080C4FC4, 0x080C4FD0, XV_POOL },
+	{ 0x080C5010, 0x080C5014, XV_POOL },
+	{ 0x080C5014, 0x080C502C, XV_RAW },
+	{ 0x080C5050, 0x080C5054, XV_POOL },
+	{ 0x080C5054, 0x080C5064, XV_TABLE },
+	{ 0x080C50BC, 0x080C50C0, XV_POOL },
+	{ 0x080C50C0, 0x080C50C4, XV_RAW },
+	{ 0x080C5104, 0x080C5108, XV_POOL },
+	{ 0x080C5108, 0x080C510C, XV_RAW },
+	{ 0x080C5142, 0x080C5144, XV_RAW },
+	{ 0x080C5144, 0x080C5148, XV_POOL },
+	{ 0x080C5148, 0x080C5154, XV_TABLE },
+	{ 0x080C520E, 0x080C5210, XV_RAW },
+	{ 0x080C5210, 0x080C5214, XV_POOL },
+	{ 0x080C5214, 0x080C5228, XV_TABLE },
+	{ 0x080C52E6, 0x080C52E8, XV_RAW },
+	{ 0x080C52E8, 0x080C52F4, XV_POOL },
+	{ 0x080C52F4, 0x080C52F8, XV_RAW },
+	{ 0x080C53CA, 0x080C53CC, XV_RAW },
+	{ 0x080C53CC, 0x080C53D0, XV_POOL },
+	{ 0x080C53D0, 0x080C53D8, XV_RAW },
+	{ 0x080C53D8, 0x080C53DC, XV_POOL },
+	{ 0x080C54E4, 0x080C54E8, XV_POOL },
+	{ 0x080C54E8, 0x080C54EC, XV_RAW },
+	{ 0x080C54EC, 0x080C54F8, XV_POOL },
+	{ 0x080C5668, 0x080C566C, XV_POOL },
+	{ 0x080C566C, 0x080C569C, XV_TABLE },
+	{ 0x080C5914, 0x080C5920, XV_POOL },
+	{ 0x080CC3E6, 0x080CC3E8, XV_RAW },
+	{ 0x080CC3E8, 0x080CC3EC, XV_POOL },
+	{ 0x080CC3EC, 0x080CC3F8, XV_TABLE },
+	{ 0x080CC4C2, 0x080CC4C4, XV_RAW },
+	{ 0x080CC4C4, 0x080CC4C8, XV_POOL },
+	{ 0x080CC4C8, 0x080CC4D4, XV_TABLE },
+	{ 0x080CC4FC, 0x080CC500, XV_POOL },
+	{ 0x080CC500, 0x080CC50C, XV_POOL },
+	{ 0x080CC50C, 0x080CC5B4, XV_RAW },
+	{ 0x080CC614, 0x080CC624, XV_RAW },
+	{ 0x080CD606, 0x080CD608, XV_RAW },
+	{ 0x080CD608, 0x080CD60C, XV_POOL },
+	{ 0x080CD60C, 0x080CD618, XV_TABLE },
+	{ 0x080CD712, 0x080CD720, XV_RAW },
+	{ 0x080CD720, 0x080CD728, XV_POOL },
+	{ 0x080DBBFA, 0x080DBBFC, XV_RAW },
+	{ 0x080DBBFC, 0x080DBC00, XV_POOL },
+	{ 0x080DBC00, 0x080DBC0C, XV_TABLE },
+	{ 0x080DB7FA, 0x080DB7FC, XV_RAW },
+	{ 0x080DB7FC, 0x080DB800, XV_POOL },
+	{ 0x080DB800, 0x080DB80C, XV_TABLE },
+	{ 0x080DB8C8, 0x080DB8D0, XV_POOL },
+	{ 0x080DB934, 0x080DB938, XV_POOL },
+	{ 0x080DB938, 0x080DB948, XV_TABLE },
+	{ 0x080DBA4C, 0x080DBA60, XV_RAW },
+	{ 0x080DBB3C, 0x080DBB40, XV_POOL },
+	{ 0x080DBB40, 0x080DBB4C, XV_RAW },
+	{ 0x080DBB4C, 0x080DBB50, XV_POOL },
+	{ 0x080DBB50, 0x080DBB60, XV_RAW },
+	{ 0x080DBB60, 0x080DBB64, XV_POOL },
+	{ 0x080DBB64, 0x080DBB70, XV_RAW },
+	{ 0x080DBB70, 0x080DBB78, XV_POOL },
+	{ 0x080DBB78, 0x080DBB84, XV_RAW },
+	{ 0x080DBBBA, 0x080DBBBC, XV_RAW },
+	{ 0x080DBBBC, 0x080DBBC4, XV_POOL },
+	{ 0x080DBBE8, 0x080DBBEC, XV_POOL },
+	{ 0x080DB70E, 0x080DB710, XV_RAW },
+	{ 0x080DB710, 0x080DB714, XV_POOL },
+	{ 0x080DB714, 0x080DB720, XV_TABLE },
+	{ 0x080DB73A, 0x080DB73C, XV_RAW },
+	{ 0x080DB73C, 0x080DB740, XV_POOL },
+	{ 0x080DB740, 0x080DB742, XV_RAW },
+	{ 0x080DB7B0, 0x080DB7B4, XV_POOL },
+	{ 0x080DB7D2, 0x080DB7E8, XV_RAW },
+	{ 0x080E4F6A, 0x080E4F6C, XV_RAW },
+	{ 0x080E4F6C, 0x080E4F70, XV_POOL },
+	{ 0x080E4F70, 0x080E4F7C, XV_TABLE },
+	{ 0x080E6FA6, 0x080E6FA8, XV_RAW },
+	{ 0x080E6FA8, 0x080E6FAC, XV_POOL },
+	{ 0x080E6FAC, 0x080E6FB8, XV_TABLE },
+	{ 0x080E7040, 0x080E7044, XV_POOL },
+	{ 0x080E7044, 0x080E704C, XV_TABLE },
+	{ 0x080E7100, 0x080E7134, XV_RAW },
+	{ 0x080E73EE, 0x080E73F0, XV_RAW },
+	{ 0x080E73F0, 0x080E73F4, XV_POOL },
+	{ 0x080E73F4, 0x080E7400, XV_TABLE },
+	{ 0x080E74DE, 0x080E74E0, XV_RAW },
+	{ 0x080CD524, 0x080CD5F8, XV_RAW },
+	{ 0x0800AD54, 0x0800B128, XV_ZERO },
+	{ 0x0800B128, 0x0800B12C, XV_POOL },
+	{ 0x080B557E, 0x080B5580, XV_ZERO },
+	{ 0x080B5580, 0x080B5584, XV_POOL },
+	{ 0x080B5584, 0x080B5594, XV_RAW },
+	{ 0x080B56D0, 0x080B56D4, XV_POOL },
+	{ 0x080B56D4, 0x080B56E4, XV_RAW },
+};
+static const XvPair bass_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x08000918, 0x080008C0 },   /* map:bytes, SAME */
+	{ 0x08000AAA, 0x08000C72 },   /* project:research, SAME */
+	{ 0x080019C0, 0x0800139A },   /* map:calls, LAYOUT */
+	{ 0x08001B16, 0x08001532 },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800285C, 0x080026C4 },   /* project:after-state, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002CEA, 0x08002C7E },   /* map:bytes, SAME */
+	{ 0x08002D4C, 0x08002CE0 },   /* map:bytes, SAME */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002DF8, 0x08002D8C },   /* map:bytes, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E20, 0x08002DB4 },   /* project:fireman, SAME */
+	{ 0x08002E34, 0x08002DC8 },   /* map:bytes, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002EAC, 0x08002E52 },   /* map:bytes, SAME */
+	{ 0x08002F22, 0x08002ED0 },   /* map:bytes, SAME */
+	{ 0x08002F2E, 0x08002EDC },   /* map:bytes, SAME */
+	{ 0x08002F54, 0x08002F02 },   /* project:fireman, SAME */
+	{ 0x08002F90, 0x08002F3E },   /* map:bytes, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x08002FD0, 0x08002F7E },   /* map:bytes, SAME */
+	{ 0x08002FE2, 0x08002F90 },   /* project:research, SAME */
+	{ 0x08002FF8, 0x08002FA6 },   /* map:bytes, SAME */
+	{ 0x08003010, 0x08002FBE },   /* map:bytes, SAME */
+	{ 0x08003058, 0x08003006 },   /* map:bytes, SAME */
+	{ 0x080032B8, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x080032F0, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08003344, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x080078EC, 0x0800A03C },   /* project:fireman, DIFF (audited) */
+	{ 0x08007948, 0x0800A098 },   /* project:research, SAME */
+	{ 0x08007A12, 0x0800A18E },   /* project:research, SAME */
+	{ 0x08007A8C, 0x0800A2F0 },   /* map:bytes, SAME */
+	{ 0x08009A86, 0x0800C8F8 },   /* project:research, LAYOUT */
+	{ 0x08009ABC, 0x0800C90A },   /* project:billy, DIFF (audited) */
+	{ 0x08009AEC, 0x0800C938 },   /* project:gutsman, DIFF (audited) */
+	{ 0x08009DA0, 0x0800CBD8 },   /* project:families-2, DIFF (audited) */
+	{ 0x08009E8C, 0x0800CC66 },   /* project:research, SAME */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x08009FC4, 0x0800CE64 },   /* project:research, SAME */
+	{ 0x0800A0A2, 0x0800CFA6 },   /* project:spikey, SAME */
+	{ 0x0800A10E, 0x0800D012 },   /* project:research, SAME */
+	{ 0x0800A192, 0x0800D06A },   /* project:research, SAME */
+	{ 0x0800AB3E, 0x0800E276 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB74, 0x0800E2AC },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800AB8A, 0x0800E2C2 },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x0800AE10, 0x0800E6E8 },   /* project:families-2, SAME */
+	{ 0x0800AFBC, 0x0800E9DC },   /* project:billy, DIFF (audited) */
+	{ 0x0800F83C, 0x08015D80 },   /* project:research, SAME */
+	{ 0x08010560, 0x080D0B94 },   /* project:spikey, SAME */
+	{ 0x08010D4C, 0x080170C4 },   /* BN4's generic Navi state 2, its own state 2's tail: BN6's generic Navi state 2 (deleted), AIMED (audited) */
+	{ 0x08010E88, 0x080174FE },   /* BN4's generic Navi state 3, its own state 3's tail: BN6's generic Navi state 3 (flinching), AIMED (audited) */
+	{ 0x08012496, 0x08019892 },   /* project:research, DIFF (audited) */
+	{ 0x080129AC, 0x08019FB4 },   /* project:research, DIFF (audited) */
+	{ 0x080129FC, 0x0801A00E },   /* project:thunder, DIFF (audited) */
+	{ 0x08012D62, 0x0801A018 },   /* project:research, DIFF (audited) */
+	{ 0x08012D9A, 0x0801A04C },   /* project:research, DIFF (audited) */
+	{ 0x08012DC0, 0x0801A074 },   /* project:research, SAME */
+	{ 0x08012DC8, 0x0801A07C },   /* project:research, SAME */
+	{ 0x08012DCE, 0x0801A7CC },   /* BN4_BARRIER_SET: BN6_BARRIER_SET, the same work at BN6's places (its kind +6, its HP +0x16, its aura +0x17, its frames +0x1A, its mark +0x14), each kind given BN6's of its row, AIMED (audited) */
+	{ 0x08012F44, 0x0801A0D4 },   /* project:research, DIFF (audited) */
+	{ 0x08012F74, 0x0801A140 },   /* project:thunder, LAYOUT */
+	{ 0x08012F82, 0x0801A152 },   /* project:research, LAYOUT */
+	{ 0x08012F8C, 0x0801A15C },   /* project:research, LAYOUT */
+	{ 0x08012F96, 0x0801A166 },   /* project:research, LAYOUT */
+	{ 0x080143A8, 0x0801BB1C },   /* project:billy, DIFF (audited) */
+	{ 0x080143CA, 0x0801BB46 },   /* project:research, LAYOUT */
+	{ 0x080143FC, 0x0801BBAC },   /* project:thunder, DIFF (audited) */
+	{ 0x080144FE, 0x0801BCA6 },   /* map:bytes, SAME */
+	{ 0x08014620, 0x0801BDDE },   /* map:bytes, SAME */
+	{ 0x08025048, 0x0810A952 },   /* BN4's event flag set (r0 << 8 | r1, its bit in the flags at r10's +0x48): Bass's deleted state sets BN4's flag 0x6F where a version past V1 is deleted (0x080C4792), a story flag of BN4's, which BN6's flags of that number are not; dropped, AIMED (audited) */
+	{ 0x080B3878, 0x0800EC48 },   /* project:research, SAME */
+	{ 0x080C4730, 0x0810A952 },   /* its update: BN6's dispatcher runs its state and present, its own step is hook 3 */
+	{ 0x080CD7E2, 0x080C6BDA },   /* project:research, DIFF (audited) */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+};
+static const XvImm bass_imms[] = {
+	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x080C482A, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 written */
+	{ 0x080C484A, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 written */
+	{ 0x080C4894, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
+	{ 0x080C48FA, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
+	{ 0x080C4916, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
+	{ 0x080C4924, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C4954, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
+	{ 0x080C4970, THUMB_MOVS, 0, 0, 0xA, 0xC },   /* CurAction 10 written */
+	{ 0x080C498E, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C4D48, THUMB_MOVS, 0, 0, 0x91, 0x32 },   /* its sound 0x91: BN4's copied into BN6's empty slot 0x32, on its player 9 */
+	{ 0x080C4E6A, THUMB_LDRB, 0, 3, 0x4, 0x6 },   /* collision data +0x4 in BN4, +0x6 in BN6 */
+	{ 0x080C4E70, THUMB_MOVS, 0, 0, 0x20, 0x16 },   /* his barrier's HP read (+0x20 in BN4, a u16 read by its low byte; BN6's u8 at +0x16) */
+	{ 0x080C4E90, THUMB_MOVS, 0, 0, 0x4, 0x6 },   /* a barrier's kind: BN4's 4 (150, 0, 65535), BN6's 6 of the same row (BN6_BARRIER_KINDS) */
+	{ 0x080C4E9E, THUMB_MOVS, 0, 0, 0x26, 0xD0 },   /* its sound 0x125 (movs and adds #0xff) at the pool's 0xd0 */
+	{ 0x080C4EA0, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x125 (movs and adds #0xff) at the pool's 0xd0 */
+	{ 0x080C4EB2, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C4FB2, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C512A, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
+	{ 0x080C517C, THUMB_MOVS, 0, 0, 0x6, 0x63 },   /* its sound 0x105 (movs and adds #0xff) at the pool's 0x63 */
+	{ 0x080C517E, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x105 (movs and adds #0xff) at the pool's 0x63 */
+	{ 0x080C5296, THUMB_MOVS, 0, 0, 0x6, 0x63 },   /* its sound 0x105 (movs and adds #0xff) at the pool's 0x63 */
+	{ 0x080C5298, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x105 (movs and adds #0xff) at the pool's 0x63 */
+	{ 0x080C52DC, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C5366, THUMB_MOVS, 0, 0, 0xFC, 0x35 },   /* its sound 0xfc: BN4's copied into BN6's empty slot 0x35, on its player 19 */
+	{ 0x080C537A, THUMB_ADDS, 4, 0, 0x59, 0xE7 },   /* its effect: 0x59 in BN4, 0xe7 in BN6 (moved) */
+	{ 0x080C541E, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C5532, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080C556C, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C55F0, THUMB_MOVS, 4, 0, 0x13, 0x92 },   /* its effect: 0x13 in BN4, 0x92 in BN6 (moved) */
+	{ 0x080C5632, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C5712, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080C5734, THUMB_CMP, 0, 0, 0x7, 0x9 },   /* its CurAction 7 compared */
+	{ 0x080C5806, THUMB_CMP, 0, 0, 0x7, 0x9 },   /* its CurAction 7 compared */
+	{ 0x080C58E4, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
+	{ 0x080CB0F4, THUMB_ADDS, 4, 0, 0x6D, 0xE8 },   /* its effect: 0x6d in BN4, 0xe8 in BN6 (moved) */
+	{ 0x080CC464, THUMB_MOVS, 2, 0, 0x4, 0x0 },   /* its companion's mode 4 (its appear through BN4's tile buffer, unported) run as its mode 0 */
+	{ 0x080CC5F8, THUMB_MOVS, 0, 0, 0x57, 0xE4 },   /* its companion's type 0x57 (the first kind): moved, the dispatch's 0xe4 */
+	{ 0x080CD6E4, THUMB_MOVS, 0, 0, 0x2, 0x3 },   /* its object's type 0x2: moved, the dispatch's 0x3 */
+	{ 0x080DB780, THUMB_ADDS, 4, 0, 0x57, 0xE6 },   /* its effect: 0x57 in BN4, 0xe6 in BN6 (moved) */
+	{ 0x080DB7A4, THUMB_MOVS, 0, 0, 0xBB, 0x33 },   /* its sound 0xbb: BN4's copied into BN6's empty slot 0x33, on its player 14 */
+	{ 0x080DB7B8, THUMB_MOVS, 0, 0, 0x72, 0x6 },   /* its object's type 0x72: moved, the dispatch's 0x6 */
+	{ 0x080DB7C8, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080DB850, THUMB_MOVS, 2, 0, 0x19, 0x4D },   /* its object's sprite: his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080DB8BA, THUMB_MOVS, 0, 0, 0x57, 0xE0 },   /* its sound 0x156 (movs and adds #0xff) at the pool's 0xe0 */
+	{ 0x080DB8BC, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x156 (movs and adds #0xff) at the pool's 0xe0 */
+	{ 0x080DB8EA, THUMB_LDR, 0, 0, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
+	{ 0x080DBA30, THUMB_MOVS, 0, 0, 0x73, 0x8 },   /* its object's type 0x73: moved, the dispatch's 0x8 */
+	{ 0x080DBA40, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080DBB9E, THUMB_MOVS, 1, 0, 0x19, 0x4D },   /* his afterimage's sprite (the fourth kind's 0x28, spawned by the third kind's 0x73 with r4 side, animation, number, list 2): his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080DBC7A, THUMB_MOVS, 0, 0, 0x74, 0xA },   /* its object's type 0x74: moved, the dispatch's 0xa */
+	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xE5 },   /* its object's type 0x28: moved, the dispatch's 0xe5 */
+	{ 0x080E6FC2, THUMB_MOVS, 2, 0, 0x19, 0x4D },   /* its object's sprite: his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080E70DA, THUMB_MOVS, 0, 0, 0x47, 0xE6 },   /* its object's type 0x47: moved, the dispatch's 0xe6 */
+	{ 0x080E7406, THUMB_MOVS, 2, 0, 0x19, 0x4D },   /* its object's sprite: his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080E74B8, THUMB_MOVS, 0, 0, 0x4B, 0xE7 },   /* its object's type 0x4b: moved, the dispatch's 0xe7 */
+};
+static const XvNumber bass_numbers[] = {
+	{ 0x080C4BA8, 0x08000020, 0x08000020 },   /* a panel's flags its free panel pick refuses (r3 to the panel's flags, 0x08009A86, BN6's 0x0800C8F8: Bass's 0x080C4B94): the side bit 0x20 (BN4's panel flags made as BN6's, its side << 5, BN4_PANEL_UPDATE_FLAGS) and 0x08000000, an occupant's bit of 0x0B800000 above, which BN6's own code names */
+	{ 0x080C591C, 0x07800000, 0x07800000 },   /* a panel's flags ColdMan's steps may not find (r3 of object_checkPanelParameters, 0x08009EAC, BN6's 0x0800CC86 the same body, at 0x080C9D7C; and of 0x08009FC4, BN6's 0x0800CE64, at 0x080C9DCA): 0x03800000's bits and the enemy's alliance 0x04000000 (CirKill's 0x04080080); BN6's own code names the same mask (0x080BF7C4, r3 of a panel search) */
+	{ 0x080DB7B0, 0x0A050001, 0x0A050001 },   /* a collision region's spawn word (object_spawnCollisionRegion's r4: +4 its region kind 1, +5 its hit kind 0, +6 and +7 the collision set-up's 5 and 0x0A), the form of 0x0A050A01 with no hit kind; BN6's ROM holds the word too (0x080D817C). Bass's third kind 0x72 (0x080DB7B0) */
+};
+static const XvPair bass_words[] = {
+	{ 0x080033D5, 0x08003459 },   /* project:research, SAME */
+	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
+	{ 0x0801056F, 0x08016C9D },   /* project:project:searchman, SAME */
+};
+static const XvByte bass_bytes[] = {
+	{ 0x080CD59D, 0x19, 0x4D },   /* its table's kind 30: his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080CD5C5, 0x19, 0x4D },   /* its table's kind 40: his own battle sprite, list 2 0x19 in BN4, 0x4d in BN6 (XNAVI_SPRITE_BN4) */
+	{ 0x080C4D5A, 0x5B, 0xE9 },   /* its effect by version 0: 0x5b in BN4, 0xe9 in BN6 (moved) */
+	{ 0x080C4D5B, 0x5C, 0xEA },   /* its effect by version 1: 0x5c in BN4, 0xea in BN6 (moved) */
+};
+static const XvType bass_types[] = {
+	{ 3, 0x03, XV_TYPE_MOVED, 0x02 },   /* BN4's third-kind 0x2, moved, the dispatch's 0x3 */
+	{ 3, 0x06, XV_TYPE_MOVED, 0x72 },   /* BN4's third-kind 0x72, moved, the dispatch's 0x6 */
+	{ 3, 0x08, XV_TYPE_MOVED, 0x73 },   /* BN4's third-kind 0x73, moved, the dispatch's 0x8 */
+	{ 3, 0x0A, XV_TYPE_MOVED, 0x74 },   /* BN4's third-kind 0x74, moved, the dispatch's 0xa */
+	{ 4, 0xE5, XV_TYPE_MOVED, 0x28 },   /* BN4's fourth-kind 0x28, moved, the dispatch's 0xe5 */
+	{ 4, 0xE6, XV_TYPE_MOVED, 0x47 },   /* BN4's fourth-kind 0x47, moved, the dispatch's 0xe6 */
+	{ 4, 0xE7, XV_TYPE_MOVED, 0x4B },   /* BN4's fourth-kind 0x4b, moved, the dispatch's 0xe7 */
+	{ 1, 0xE4, XV_TYPE_MOVED, 0x57 },   /* BN4's first-kind 0x57, moved, the dispatch's 0xe4 */
+};
+static const XvRef bass_states[] = {
+	BN6(0x08016381), BN6(0x08017889), OWN(0x080C4781), OWN(0x080C479D), BN6(0x080175B9), BN6(0x080178B7), BN6(0x08017689), BN6(0x08017769), OWN(0x080C47B1), OWN(0x080C4EA9), OWN(0x080C4EBD), OWN(0x080C5043), OWN(0x080C5135), OWN(0x080C51FD), OWN(0x080C5657),
+};
+static const XvSprite bass_sprites[] = {
+	{ 2, 0x19, 2, 0x4D, XN_BN4_SPRITE, XN_BN4_SPRITE_SIZE },   /* (LZ77 in BN4) */
+	{ 5, 0x05, 5, 0x9E, XN_BN4_ART + 0x0, 0x5500 },
+};
+static const XvId bass_effects[] = { { 0x13, 0x92 }, { 0x57, 0xE6 }, { 0x59, 0xE7 }, { 0x6D, 0xE8 }, { 0x5B, 0xE9 }, { 0x5C, 0xEA } };
+static const XvSong bass_songs[] = {
+	{ 0x91, 0x32, XN_BN4_ART + 0x5500, 0x40 },   /* its sound 0x91, BN4's song copied */
+	{ 0xBB, 0x33, XN_BN4_ART + 0x5540, 0x900 },   /* its sound 0xbb, BN4's song copied */
+	{ 0x105, 0x63, XN_BN4_ART + 0x5E40, 0x1480 },   /* its sound 0x105, BN4's song copied */
+	{ 0x125, 0xD0, XN_BN4_ART + 0x72C0, 0x1580 },   /* its sound 0x125, BN4's song copied */
+	{ 0x156, 0xE0, XN_BN4_ART + 0x8840, 0xF80 },   /* its sound 0x156, BN4's song copied */
+};
+static const XnSpawn bass_spawns[] = {
+	{ OWN(0x080CC5F5), 0xE004D08, 0x00000000, 0x00, 0x00, 0x00, 0x7C },   /* 080C471C: its first-kind 0x57, BN4 r4 0xe001908 */
+};
+static const XnInit bass_init = { bass_spawns, 1, false, true, false, true, false, OWN(0x080C4723), 0x00 };   /* (at its spawn's end, its +0x11, its sprite, its update, its init's tail and its pushes) */
+
+
+static const XNavi bn4_bass = {
+	.code = {
+		.name = "Bass (BN4's)",
+		.game = XROM_BN4_RED_SUN_US,
+		.src_ai = 0x36,   /* (its first-kind type: BN4 has no AI index) */
+		.ai = 61,
+		.first_id = XN_BN4_FIRST_ID + 0x34,
+		.home = XN_BN4_HOMES + 0x6800,
+		.blocks = bass_blocks, .nblocks = (int)(sizeof bass_blocks / sizeof *bass_blocks),
+		.data = bass_data, .ndata = (int)(sizeof bass_data / sizeof *bass_data),
+		.calls = bass_calls, .ncalls = (int)(sizeof bass_calls / sizeof *bass_calls),
+		.words = bass_words, .nwords = (int)(sizeof bass_words / sizeof *bass_words),
+		.imms = bass_imms, .nimms = (int)(sizeof bass_imms / sizeof *bass_imms),
+		.numbers = bass_numbers, .nnumbers = (int)(sizeof bass_numbers / sizeof *bass_numbers),
+		.bytes = bass_bytes, .nbytes = (int)(sizeof bass_bytes / sizeof *bass_bytes),
+		.types = bass_types, .ntypes = (int)(sizeof bass_types / sizeof *bass_types),
+		.states = bass_states, .nstates = (int)(sizeof bass_states / sizeof *bass_states),
+		.hooks = { OWN(0x080C4E4F), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9) },   /* (its post hook its update's call after its state runner) */
+		.struct1 = 0x08012338, .struct2 = 0x08012338,   /* (its V1's enemy record: BN4 has no struct1 or struct2) */
+		.names = { 0xE4, 0xE5, 0xE6 },
+		.ice = 2,
+		.traits = { .laid = true, .mode = 0x00, .element = 0, .weakness = 0, .shadow = true, .palette = 0, .flags = 0x04 },
+		.sprites = bass_sprites, .nsprites = (int)(sizeof bass_sprites / sizeof *bass_sprites),
+		.effects = bass_effects, .neffects = (int)(sizeof bass_effects / sizeof *bass_effects),
+		.songs = bass_songs, .nsongs = (int)(sizeof bass_songs / sizeof *bass_songs),   /* (its sounds in the pool: xnavi_bn4_sounds.c) */
+	},
+	.versions = 3,
+	.prestep = BN6(0x0801A9B9), .hook_a = BN6(0x080F3BE9),
+	.companion = BN6(0x080114D5), .companion_end = BN6(0x080114D5), .hide = BN6(0x080114D5),
+	.sprite_of = -1,   /* (its battle sprite its recipe's first: list 2 at its seat's number, XNAVI_SPRITE_BN4) */
+	.palettes = 0x07090900,   /* (its palette by version, BN4_NAVI_PALETTE's, a byte each from V1's: set at its spawn's end over BN6's actor init's 0, xnavi_init.c) */
+	.init = &bass_init,   /* (its init's work past BN6's actor init: xnavi_init.c) */
+};
+const XNavi *const xnavi_bn4[] = { &bn4_gutsman, &bn4_thunderman, &bn4_windman, &bn4_fireman, &bn4_searchman, &bn4_aquaman, &bn4_roll, &bn4_woodman, &bn4_junkman, &bn4_topman, &bn4_sparkman, &bn4_burnerman, &bn4_coldman, &bn4_bass };
 const int xnavi_bn4_count = (int)(sizeof xnavi_bn4 / sizeof *xnavi_bn4);
 
 /* held from the install (tools/xnavirecipe_bn4.py HELD): none */

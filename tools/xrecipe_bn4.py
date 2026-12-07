@@ -82,7 +82,9 @@ COLL4TO6 = {0x01: 0x01, 0x02: 0x02, 0x03: 0x04, 0x06: 0x08, 0x07: 0x09, 0x08: 0x
             0x1C: 0x28, 0x28: 0x80, 0x54: 0x70, 0x64: 0x3C, 0x68: 0x40,
             # (TopMan's: his object's +0x2E and an attack's damage, kept again where his +0x2C changes: BN4_COLL_OBJ_2E and
             # BN4_COLL_DAMAGE, the setup's stores at 0x080129C8 and 0x080129CC, BN6's at 0x08019FDA and 0x08019FDE)
-            0x05: 0x07, 0x1E: 0x2E}
+            0x05: 0x07, 0x1E: 0x2E,
+            # (a barrier's kind, BN4_COLL_BARRIER_KIND, BN6_COLL_BARRIER_KIND: Bass's XX's, 0x080C4E6A)
+            0x04: 0x06}
 ELEMENT4, ELEMENT6 = 0x17, 0x0E   # an object's element (BN4_T1_ELEMENT), BN6's (BN6_T1_ELEMENT)
 T3_PALETTE4, T3_PALETTE6 = 0x0E, 0x0F   # a third-kind object's palette (BN4_T3_PALETTE), BN6's place for it (BN6_T3_PALETTE)
 KIND_NAMES = {1: 'first', 3: 'third', 4: 'fourth'}   # (a moved type's kind, as the C file's comments name it)
@@ -1485,6 +1487,14 @@ def table_art(b4, f, alloc, v):
         # (a table that holds no list: its object's sprite list 4 by a movs, its load's r1)
         lst = 0x10 if t['sprite'][0] is None else b4.u8(at + t['sprite'][0])
         num = b4.u8(at + t['sprite'][1])
+        own = getattr(f, 'own_sprite_to', None)
+        if lst == 4 * 2 and own is not None and num == f.s1['index']:
+            # (a Navi's own battle sprite, list 2 at his init's number: Bass's third kind 0x02's kinds 30 and 40, his afterimage;
+            # BN6's list 2 at his seat's number, XNAVI_SPRITE_BN4)
+            if own != num and all(b[0] != at + t['sprite'][1] for b in f.bytes):
+                f.bytes.append((at + t['sprite'][1], num, own, f'its table\'s kind {k}: his own battle sprite, list 2 {num:#x} in BN4, '
+                                                                f'{own:#x} in BN6 (XNAVI_SPRITE_BN4)'))
+            continue
         s = list4_sprite(b4, f, alloc, num) if lst == 0x10 else None
         if s is None:
             f.decide('sprite', f'{at:08X}: its table\'s kind {k} draws {lst // 4}:{num:#x}, which the generator moves none of')

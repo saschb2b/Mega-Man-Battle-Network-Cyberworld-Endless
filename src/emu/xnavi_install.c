@@ -124,6 +124,15 @@ static void traits_set(const XNavi *n, const uint8_t *src) {
 	rec.traits[BN6_TRAITS_SHADOW] = t->shadow;
 }
 
+/* a Navi's version `v` (its v-th id) as its object holds it: BN4's records' own version byte (BN4_ENEMY_VERSION: Bass's
+ * Bass, BassSP and BassXX in a row are 0, 3 and 1, which his code reads, docs/multirom/bn4-navis.md, Bass built), each
+ * other's v; its struct2's row and its ids' triple's version are this */
+static int version_of(const XNavi *n, const Game *g, int v) {
+	if (!g->bn4) return v;
+	int k = g->rom[BN4_ENEMY_STATS - BUS + BN4_ENEMY_STAT_SIZE * n->code.names[v] + BN4_ENEMY_VERSION];
+	return k < XV_VERSIONS ? k : v;
+}
+
 /* a BN4 Navi's struct1 and struct2 BN6's way from its enemy records (BN4_ENEMY_STATS, a version each): its battle sprite the
  * recipe's first (list 2 at its seat's number, its record naming BN4's), its palette, mode and shadow the recipe's; each
  * version element << 12 | HP, the version, the recipe's flags, its attack's word (BN4's +0xA), as BN4's families' */
@@ -145,9 +154,10 @@ static void records_bn4(const XNavi *n, const Game *g) {
 	memset(rec.stats, 0, sizeof rec.stats);
 	for (int v = 0; v < n->versions; ++v) {
 		const uint8_t *e = g->rom + (BN4_ENEMY_STATS - BUS) + BN4_ENEMY_STAT_SIZE * f->names[v];
-		uint8_t *o = rec.stats + BN6_STATS_SIZE * v;
+		int k = version_of(n, g, v);
+		uint8_t *o = rec.stats + BN6_STATS_SIZE * k;
 		put16(o, get16(e + BN4_ENEMY_HP));
-		o[2] = (uint8_t)v;
+		o[2] = (uint8_t)k;
 		o[3] = f->traits.flags;
 		put16(o + 4, get16(e + BN4_ENEMY_ATTACK));
 	}
@@ -296,7 +306,7 @@ static void ids_set(const XNavi *n, const Game *g) {
 	uint32_t off = xn_names_end(), end = xg_names_end();
 	for (int v = 0; v < n->versions && !xv_failed(); ++v) {
 		uint32_t id = (uint32_t)(f->first_id + v);
-		const uint8_t t[3] = { (uint8_t)v, 1, (uint8_t)f->ai };
+		const uint8_t t[3] = { (uint8_t)version_of(n, g, v), 1, (uint8_t)f->ai };
 		xg_set(XG_IDS, id, t);
 		if (id >= XV_FIRST_ID) {
 			/* (an id past 0x1FF named by the families' archive, BN6_NAME_OF's third, as a family's: xvirus.c) */

@@ -363,6 +363,12 @@ NUMBERS = {
                 "kind 0x7C), the form of 0x04050601 and 0x04050301",
     0x08000000: "the flags its hits left it, tested for one bit (SparkMan's object, 0x080D16E8-0x080D16EC: its collision data's "
                 "+0x54, BN6's +0x70): a bit of 0x0A800000 below, a word of both games' collision masks' tables alike",
+    0x0A050001: "a collision region's spawn word (object_spawnCollisionRegion's r4: +4 its region kind 1, +5 its hit kind 0, +6 "
+                "and +7 the collision set-up's 5 and 0x0A), the form of 0x0A050A01 with no hit kind; BN6's ROM holds the word too "
+                "(0x080D817C). Bass's third kind 0x72 (0x080DB7B0)",
+    0x08000020: "a panel's flags its free panel pick refuses (r3 to the panel's flags, 0x08009A86, BN6's 0x0800C8F8: Bass's "
+                "0x080C4B94): the side bit 0x20 (BN4's panel flags made as BN6's, its side << 5, BN4_PANEL_UPDATE_FLAGS) and "
+                "0x08000000, an occupant's bit of 0x0B800000 above, which BN6's own code names",
     0x0A800000: "the flags its hits left it, tested (BN4_COLL_FROM_COLLISION): BN6's bits at FlagsFromCollision (+0x70), "
                 "where the thunder's update tests the same mask, 0xFF800000, in both games",
 }

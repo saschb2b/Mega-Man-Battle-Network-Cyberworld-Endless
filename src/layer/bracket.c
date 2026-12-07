@@ -55,7 +55,7 @@ void bracket_record_won(int final) {
 static void pool_bn4(BracketPool *p) {
 	for (int k = 0; k < xguardian_bn4_count() && p->n < BRACKET_POOL; ++k) {
 		int navi = xguardian_bn4_navi(k);
-		if (!xguardian_bn4_fightable(navi)) continue;
+		if (!xguardian_bn4_fightable(navi) || xguardian_bn4_plate(navi) < 0) continue;   /* (Bass: no tournament fields him) */
 		p->navi[p->n] = (uint8_t)navi;
 		p->older[p->n] = p->stand_in[p->n] = true;   /* (a BN6 Navi chip for his round till his own comes: the owner's call) */
 		for (int v = 0; v < 4; ++v) p->hp[p->n][v] = (int16_t)xguardian_bn4_hp(navi, v);

@@ -21,6 +21,12 @@
 #define BN4_V1_JUNKMAN    0xA4
 #define BN4_V1_AQUAMAN    0xA8
 #define BN4_V1_WOODMAN    0xAC
+/* ... and Bass, past BN4's 25 seats (228-230: Bass, BassSP and BassXX, their records' versions 0, 3 and 1; no fourth): on seat 13,
+ * BN4's ShadeMan's, who is not moved (BN5's ShadeMan is), his ids in BN6 that seat's (docs/multirom/bn4-navis.md, Bass built) */
+#define BN4_V1_BASS       0xE4
+#define BN4_BASS_SEAT     13
+#define BN4_NAVI_SEAT(v1) ((v1) == BN4_V1_BASS ? BN4_BASS_SEAT : ((v1) - BN4_NAVI_FIRST_ID) / 4)   /* (a Navi's seat by his V1 id) */
+#define BN4_NAVI_VERSIONS(v1) ((v1) == BN4_V1_BASS ? 3 : 4)   /* (his records in a row from his V1) */
 #define BN4_NAVI_SPRITES  8           /* a Navi's BN4_ENEMY_KIND: its battle sprite in list 2, its BN4_ENEMY_FAMILY the number (GutsMan 2) */
 /* Their overworld sprites in list 6 (XRomLayout.sprite_lists), each at his mugshot's number in list 8 as BN5's and BN6's are:
  * found by each one's colours against his battle sprite's (list 2, his record's BN4_ENEMY_FAMILY), the four mugshots named in
@@ -38,6 +44,7 @@
 #define BN4_OW_SPARKMAN   0x52 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_BURNERMAN  0x57 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_BASS       0x62 /* (named as he joined the proved, as TopMan) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -67,6 +74,7 @@
 #define BN4_NAVI_TYPE_KENDOMAN   0x2D /* KendoMan's (212-215) first-kind type (BN4_ENEMY_TYPE of its records) */
 #define BN4_NAVI_TYPE_VIDEOMAN   0x2F /* VideoMan's (216-219) first-kind type (BN4_ENEMY_TYPE of its records) */
 #define BN4_NAVI_TYPE_DUO        0x2A /* Duo's (224-227) first-kind type (BN4_ENEMY_TYPE of its records) */
+#define BN4_NAVI_TYPE_BASS       0x36 /* Bass's (228-230: Bass, BassSP, BassXX) first-kind type (BN4_ENEMY_TYPE of its records), the other build */
 #define BN4_NAVI_PRESTEP  0x080135A8u /* a Navi's update's first call (BN4_PRESTEP's), Duo's BN4_NAVI_PRESTEP_DUO */
 #define BN4_NAVI_PRESTEP_DUO 0x0801374Au /* ... Duo's: the same chores in 41 instructions to its 65 */
 #define BN4_NAVI_RUNNER   0x08013DB4u /* its second: r0 the Navi's state table, run by CurAction (+9) with r6 its collision data and r7 its
@@ -369,5 +377,24 @@
                                        * each by 0x08009DA0. BN6's 0x0800CCD4 takes its side packed with a direction routine */
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
+
+/* Bass, the fourteenth, past BN4's 25 seats (BN4_V1_BASS, BN4_BASS_SEAT; tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, Bass
+ * built): his own battle sprite (list 2 0x19) drawn by his companion, an object's kinds and his afterimage, his XX's barrier */
+#define BN4_BASS          0x080C4694u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_BASS]): jump table 0x080C46AC (init 0x080C46B8,
+                                       * update 0x080C4730: pre-step, runner, present, then BN4_BASS_POST; dying BN4_NAVI_DYING) */
+#define BN4_BASS_STATES   0x080C474C  /* his state table: BN4's generic Navi 0-1, his own 2-3 ending in BN4's, generic 4-5, his own 6-12 */
+#define BN4_BASS_PALETTE  0x080C46D6u /* his palette by version: 0 his Bass's (0), 7 his SP's (3), 9 every other (his XX's, 1), then
+                                       * BN4's palette set (0x08002DEC) */
+#define BN4_BASS_TAIL     0x080C4722u /* his init past his companion's spawn (the first kind's 0x57 drawing his battle sprite, its r4
+                                       * 0x0E001908, kept at his +0x7C): his +0x74 10 (his XX's barrier's wait), +8 4, his update */
+#define BN4_BASS_POST     0x080C4E4Eu /* his update's call after the present: his XX's (version 1) barrier, BN4's kind 4 (150 HP) by
+                                       * BN4_BARRIER_SET when +0x74 counts down to 0 (sound 0x125), its look the fourth kind's 0x4B
+                                       * spawned again while it holds (0x080E74B4) */
+#define BN4_BASS_DELETED  0x080C4780u /* his state 2 (deleted): BN4's event flag 0x6F set (BN4_EVENT_FLAG_SET) where his version is
+                                       * not 0, then BN4's generic 2 */
+#define BN4_EVENT_FLAG_SET 0x08025048u /* an event flag set (r0 << 8 | r1, its bit in the flags at r10's +0x48) */
+#define BN4_BASS_EFFECTS  0x080C4D5Au /* his effects by r1 (0 0x5B, 1 0x5C), spawned at 0x080C4D1A (BN4_SPAWN_EFFECT) */
+#define BN4_BASS_PANELS   0x080C4C34u /* a free panel of his side at random by the masks in r2 and r3 (wanted 0, refused 0x20 or
+                                       * 0x08000020: BN4_PANEL_FLAGS' side bit, an occupant's) and his own grid at his +0x60 */
 
 #endif

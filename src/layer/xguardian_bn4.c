@@ -9,6 +9,7 @@
 #include "rom.h"
 
 #define BUS 0x08000000u
+#define NO_PLATE 0xFF   /* (a proved Navi BN4's bracket never fields: xguardian_bn4_plate's -1) */
 
 /* The proved: BN4's V1 enemy id (his seat (id - BN4_NAVI_FIRST_ID) / 4), his plate on BN4's bracket (BN4_ENTRANT_ID, named
  * BN4_PLATE_*, tied to his Navi from BN4's data: docs/multirom/bn4-tournament.md, Each plate's Navi), his overworld sprite's
@@ -32,19 +33,21 @@ static const struct {
 	{ 0xC0, BN4_PLATE_SPARKMAN, BN4_OW_SPARKMAN, 2, BN4_OW_VIEWS_FRONT, { "SparkMan", "The Crackling Spark", GUARDIAN_NO_MUGSHOT, -1, 248, 216, 64 } },   /* tests/xdiff/sparkman_v1.json */
 	{ 0xB8, BN4_PLATE_BURNERMAN, BN4_OW_BURNERMAN, 1, BN4_OW_VIEWS, { "BurnerMan", "The Roaring Burner", GUARDIAN_NO_MUGSHOT, -1, 240, 112, 40 } },   /* tests/xdiff/burnerman_v1.json */
 	{ 0xBC, BN4_PLATE_COLDMAN, BN4_OW_COLDMAN, 6, BN4_OW_VIEWS, { "ColdMan", "The Biting Frost", GUARDIAN_NO_MUGSHOT, -1, 136, 208, 248 } },   /* tests/xdiff/coldman_v1.json */
+	/* (Bass: no plate, BN4's tournament never fielding him; no kin, BN6's Bass chip the super boss's Giga) */
+	{ BN4_V1_BASS, NO_PLATE, BN4_OW_BASS, 0, BN4_OW_VIEWS, { "Bass", "The Cloaked Wanderer", GUARDIAN_NO_MUGSHOT, -1, 168, 112, 72 } },   /* tests/xdiff/bass_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
 
 /* (his line of the proved, -1 none) */
 static int line_of(int navi) {
 	for (int k = 0; guardian_bn4(navi) && k < NPROVED; ++k)
-		if (GUARDIAN_BN4_FIRST + (proved[k].v1 - BN4_NAVI_FIRST_ID) / 4 == navi) return k;
+		if (GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(proved[k].v1) == navi) return k;
 	return -1;
 }
 
 int xguardian_bn4_count(void) { return NPROVED; }
 
-int xguardian_bn4_navi(int k) { return k >= 0 && k < NPROVED ? GUARDIAN_BN4_FIRST + (proved[k].v1 - BN4_NAVI_FIRST_ID) / 4 : 0; }
+int xguardian_bn4_navi(int k) { return k >= 0 && k < NPROVED ? GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(proved[k].v1) : 0; }
 
 int xguardian_bn4_v1(int navi) {
 	int k = line_of(navi);
@@ -58,7 +61,12 @@ const Guardian *xguardian_bn4_look(int navi) {
 
 int xguardian_bn4_plate(int navi) {
 	int k = line_of(navi);
-	return k >= 0 ? proved[k].plate : -1;
+	return k >= 0 && proved[k].plate != NO_PLATE ? proved[k].plate : -1;
+}
+
+int xguardian_bn4_id(int navi, int version) {
+	int k = line_of(navi), n = k >= 0 ? BN4_NAVI_VERSIONS(proved[k].v1) : 0;
+	return k >= 0 && version >= 0 && version <= 3 ? proved[k].v1 + (version < n ? version : n - 1) : -1;
 }
 
 int xguardian_bn4_ow(int navi) {
@@ -91,8 +99,9 @@ int xguardian_bn4_kin(int navi) {
 int xguardian_bn4_hp(int navi, int version) {
 	int k = line_of(navi);
 	const uint8_t *d = XR[XROM_BN4_RED_SUN_US].data;
-	uint32_t at = BN4_ENEMY_STATS - BUS + (uint32_t)(k >= 0 ? proved[k].v1 + version : 0) * BN4_ENEMY_STAT_SIZE + BN4_ENEMY_HP;
-	if (k < 0 || version < 0 || version > 3 || !d || at + 2 > ROM_SIZE) return -1;
+	int id = xguardian_bn4_id(navi, version);
+	uint32_t at = BN4_ENEMY_STATS - BUS + (uint32_t)(id >= 0 ? id : 0) * BN4_ENEMY_STAT_SIZE + BN4_ENEMY_HP;
+	if (k < 0 || id < 0 || !d || at + 2 > ROM_SIZE) return -1;
 	return get16(d + at) & 0x0FFF;
 }
 
