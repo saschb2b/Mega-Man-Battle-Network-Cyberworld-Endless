@@ -73,6 +73,8 @@ bool xguardian_bn4_deep(int navi, int group) {
 	 * records) */
 	int k = line_of(navi);
 	return k >= 0 && proved[k].plate == NO_PLATE && group == BN4_GROUP_DEEP;
+}
+
 int xguardian_bn4_id(int navi, int version) {
 	int k = line_of(navi), n = k >= 0 ? BN4_NAVI_VERSIONS(proved[k].v1) : 0;
 	return k >= 0 && version >= 0 && version <= 3 ? proved[k].v1 + (version < n ? version : n - 1) : -1;
