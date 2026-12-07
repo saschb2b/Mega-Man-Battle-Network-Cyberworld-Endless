@@ -120,6 +120,7 @@ const char *lib_strike_words(int kind, const char *darkloid) {
 		{ "BlizzardMan", "Brrr-hahaha! Snowball!" },
 		{ "CloudMan", "Rumble,rumble! Thunder!" },
 		{ "CosmoMan", "Feel the weight of the stars!" },
+		{ "DarkMega", "...You can't outrun yourself." },
 		{ "ProtoMan", "Hmph. You're open." },
 	};
 	if (kind != UNIT_DARKLOID) return guardians[kind & 3];
@@ -176,6 +177,8 @@ const char *lib_entrance_words(const char *darkloid) {
 		{ "BlizzardMan", "Brrr-hahaha! This area's my ski slope now!" },
 		{ "CloudMan", "Rumble,rumble! A storm's brewing over my area!" },
 		{ "CosmoMan", "The stars have chosen... This area belongs to the dark." },
+		/* (DarkMegaMan, MegaMan's own dark given form: few words, cold, MegaMan's voice turned) */
+		{ "DarkMega", "...So you came,MegaMan. This dark is mine now." },
 	};
 	for (size_t i = 0; darkloid && i < sizeof darkloids / sizeof *darkloids; ++i)
 		if (!strcmp(darkloids[i].name, darkloid)) return darkloids[i].line;

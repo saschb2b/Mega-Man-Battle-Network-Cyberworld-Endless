@@ -201,6 +201,11 @@ def init_calls(b4, f, w, setup, setup_sites):
 def collision_flags(f, w, site):
     """its init's set_flag (r0 a constant): BN6's struct2 flags that make the same (bn4_twins.INIT_FLAGS); True where so"""
     v, chain = T.back_value(w, site, 0)
+    # (a flag past a movs's byte made by a shift of it, LaserMan's movs r0,#1; lsls r0,r0,#17 at 0x080BFB5C: back_value hands the
+    # lsls alone, its value the adds after it)
+    prev = w.insns.get(chain[0][0] - 2) if len(chain) == 1 and chain[0][1] == 'lsls' else None
+    if prev is not None and prev.form == 'movs' and prev.f[0] == 0 and tuple(w.insns[chain[0][0]].f[:2]) == (0, 0):
+        v = prev.f[1] << chain[0][2]
     bits = {b: m for b, m in bn4_twins.INIT_FLAGS.items() if v is not None and v & b}
     if v is None or len(chain) != 1 or sum(bits) != v:
         f.decide('init', f'{site:08X}: its collision\'s flags {v} made by {chain}, not BN6\'s struct2 flags (INIT_FLAGS)')

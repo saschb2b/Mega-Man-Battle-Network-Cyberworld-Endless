@@ -419,4 +419,6 @@
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
 
+#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan: past this header's 400 lines) */
+
 #endif

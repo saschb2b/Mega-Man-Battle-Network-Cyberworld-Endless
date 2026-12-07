@@ -104,6 +104,14 @@ static bool deep_candidate(int navi, int act, int biome) {
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
 }
 
+/* (BN4's own of its deep group alone, met nowhere else, into cand from n on where BN4's area `x` dresses the act: LaserMan, no
+ * plate on its bracket, no sprite on its net; docs/game/bosses/bn4-navis.md): the count after */
+static int deep_bn4_alone(const NetAreaDef *x, int act, int biome, int *cand, int n) {
+	for (int navi = GUARDIAN_BN4_FIRST; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && navi <= GUARDIAN_BN4_LAST; ++navi)
+		if (xguardian_bn4_deep(navi, x->group) && deep_candidate(navi, act, biome)) cand[n++] = navi;
+	return n;
+}
+
 #define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
 
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
@@ -115,7 +123,8 @@ static bool deep_candidate(int navi, int act, int biome) {
  * BN6's own pick standing (its area's own favoured, as ever:
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
-	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST];
+	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST +
+	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -132,6 +141,7 @@ static int deep_xguardian(int act, int biome) {
 		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	}
+	n5 = deep_bn4_alone(x, act, biome, cand, n5);
 	/* (December's guest of BN4's, ColdMan, in any deep act his band fits: three places more, as BlizzardMan counts twice more
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
@@ -298,8 +308,9 @@ int run_dark_area(int act) {
 bool run_dark_act(int act) { return run_dark_area(act) >= 0; }
 
 /* BN5's own Darkloid of the act's dark layer, where its ROM brought them
- * into BN6's engine (xnavi_bn5.c): BN5's missions meet BlizzardMan first,
- * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md), so the
+ * into BN6's engine (xnavi_bn5.c, xnavi_player.c): BN5's missions meet BlizzardMan first,
+ * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md; DarkMegaMan a further
+ * choice of the deep acts), so the
  * act's own of that order twice as likely as each other one moved (and
  * BlizzardMan twice more in December); 0 none.
  * His strength is his version the act's band takes (xguardian_version). */
@@ -307,7 +318,7 @@ static bool bn5_darkloid_is(int g) { return g && guardian_darkloid(g); }
 
 static int bn5_darkloid(int act) {
 	static const uint8_t order[] = { 31, 30, 32, 33 };   /* BlizzardMan, ShadeMan, CloudMan, CosmoMan */
-	int own = order[act <= 1 ? 0 : act >= 4 ? 3 : act - 1], fit[8], n = 0;
+	int own = order[act <= 1 ? 0 : act >= 4 ? 3 : act - 1], fit[12], n = 0;
 	for (unsigned i = 0; i < sizeof order; ++i)
 		if (xguardian_fightable(order[i])) {
 			fit[n++] = order[i];
@@ -316,6 +327,9 @@ static int bn5_darkloid(int act) {
 			 * docs/game/seasons/december.md) */
 			if (order[i] == 31 && run_season() == SEASON_DECEMBER) fit[n++] = 31, fit[n++] = 31;
 		}
+	/* (DarkMegaMan, BN5's mission 4's, guardians.h GUARDIAN_DARKMEGA: provisionally a further choice of the deep acts' dark
+	 * layers alone, from the fifth on, while the strongest moved Navis' places are weighed together; issue #1057) */
+	if (act >= 4 && xguardian_fightable(GUARDIAN_DARKMEGA)) fit[n++] = GUARDIAN_DARKMEGA;
 	return n ? fit[rng_range(0, n - 1)] : 0;
 }
 

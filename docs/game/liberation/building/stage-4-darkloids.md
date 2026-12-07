@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "Stage 4, as built: BN5's Darkloids"
-description: "Stage 4, BN5's Darkloids: each mission's, BlizzardMan, ShadeMan, CosmoMan and CloudMan moved into BN6's engine and proven frame by frame, the board's Darkloid picked by act (`run_darkloid`) in his own sprite, fought at the act's band."
+description: "Stage 4, BN5's Darkloids: each mission's, BlizzardMan, ShadeMan, CosmoMan, CloudMan and DarkMegaMan moved into BN6's engine and proven frame by frame, the board's Darkloid picked by act (`run_darkloid`) in his own sprite, fought at the act's band."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T01:50:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 ---
 
 # Stage 4, as built: BN5's Darkloids (25 October 2026)
@@ -76,7 +76,23 @@ pays his own chips at par as the other three's do ([The par's
 prize](par-prize.md)). A dark layer's Darkloid differs where he is drawn,
 so `LAYER_MAKE` is 115.
 
-**Left:** DarkMegaMan in BN6's engine; CosmoMan's attack
+**DarkMegaMan on the board** (December 2026, provisional): moved into
+BN6's engine as one of its player kind ([Transplanted Navis](../../../multirom/navis.md),
+DarkMegaMan), he is a further choice of the deep acts' dark layers
+alone, from the fifth act on, beside the four, his version and HP held to
+the act's band as theirs are. The strongest Navis moved by issue #1057
+(Duo, both Basses, Nebula Grey and he) are to be placed and balanced
+together once all are in, perhaps as super bosses with an introduction
+of their own; until then his place stays this conservative one. He is
+guardian 23 here, one of the enemy table's Navi numbers no guardian of
+BN6's is, whose rival record and Battle Lab byte both saves kept
+already, so neither grows. No overworld sprite of his in BN5's lists 6
+and 8 has been read: he stands in a HeelNavi's body and speaks without
+a face, as Nebula's two do. He has no chip of his own, so his board pays
+a Server's prize at par, as a BN6 Navi's did. A dark layer's Darkloid
+differs where he is drawn, so `LAYER_MAKE` is bumped.
+
+**Left:** CosmoMan's attack
 below half his HP, which no spec reaches; the
 Darkloids' poses (their strike animations: BlizzardMan's in BN5 19-52
 frames after the box) and BN5's own strike effects (his Snowball over the

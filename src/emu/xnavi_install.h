@@ -34,6 +34,10 @@ void xnavi_install_after_chips(void);
  * is there (now or before); false, nothing of it written, where any check
  * failed (the log says which). */
 bool xnavi_install(const XNavi *n);
+/* A MegaMan of another game's of the player's kind (xnavi_player.h): his code moved, `tables` called to write his kind's
+ * entries, his ids given `kind` and his AI, named and their reward rows set as a Navi's; registered as the Navis are
+ * (xnavi_bn6_id) */
+bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNavi *n));
 /* Enemy id `id` of BN5's (a Navi's version) as the engine has it once its
  * Navi is installed; -1 where it is not. */
 int xnavi_bn6_id(int id);

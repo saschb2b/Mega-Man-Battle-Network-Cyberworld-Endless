@@ -19,6 +19,9 @@ T4_TYPES, NT4, SPAWN4 = 0x08003F78, 130, 0x08003344
 # BN4's routines his code calls with a BN6 twin the families' pairs did not find (tools/bn4_twins.py's way: BN4 -> BN6, its
 # source), each body read in both ROMs (tools/xrecipe_thumb.py's walk)
 TWINS = {
+    # the panels of a type on a side counted (BN4_PANEL_COUNT, r0 the type, r1 the side): BN6's BN6_PANEL_COUNT, the chips' pair
+    # (tools/xchiprecipe_bn4.py, NaviPowers'), its type given BN6's by panel_args; LaserMan's Holes (0x080BFC30)
+    0x08009F40: (0x0800CDB4, 'laserman'),
     # a side's count of enemies standing (BattleState +4 + its side) less one, the families' dying's (BN4_DYING): BN6's
     # 0x0800A10C the same eight instructions (ldrb [r5,#0x16]; adds #4; [eToolkit +0x18]; ldrb, subs #1, strb; mov pc,lr)
     0x08007990: (0x0800A10C, 'thunderman'),
@@ -230,6 +233,9 @@ NUMBERS = {
                 "search)",
     0x0C000000: "the hits word's bits WoodMan's third kind 0x95 tests (0x080DFB78, its collision's +0x54, BN6's +0x70): the "
                 "attackers' alliance words ORed in by both games' hit passes (0x08012BE8, BN6's 0x081D7840), as 0x0A800000",
+    # (LaserMan's: docs/multirom/bn4-navis.md, LaserMan built)
+    0x0B05FF08: "a collision region's spawn word (LaserMan's third kind 0x41's, 0x080D58CE, its r4 to 0x080CD81E), as 0x0405FF09 "
+                "with its first and last bytes its own",
 }
 # the kinds a moved object's code spawns of a type whose kinds' table bn4_twins.TABLES reads, where r4 is no constant but a
 # byte of a table by the Navi's version: the spawn's site -> (the table, why)
@@ -852,7 +858,7 @@ BANNER = {
 }
 # the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
 # name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
-BANNER_NAMES = {0x17E: 736, 0x17C: 737,   # IceCube (ColdMan's), MetalMan's (claims: bn4-metalman)
+BANNER_NAMES = {0x17E: 736, 0x17C: 737, 0x170: 747,   # IceCube (ColdMan's), MetalMan's (claims: bn4-metalman), DarkLase (LaserMan's)
                 0x179: 744, 0x17A: 745}   # FastFwd, Rewind (VideoMan's)
 # a table of the names the banner shows by the object's +4 (a u16 each, read by ldrh into r0 before the show calls): table ->
 # its entries, its show calls' sites, why; each entry given BN6's id, its two bytes
@@ -888,8 +894,8 @@ def banner(f):
             f.aim[t] = BANNER[t]
             if t not in (0x08016454, 0x080164B4) or site in tabled:
                 continue
-            # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A: the pool word loaded into r0
-            # just before, its value a name of BANNER_NAMES)
+            # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A, LaserMan's 0x080E3D16-0x080E3D32:
+            # the pool word loaded into r0 just before, its value a name of BANNER_NAMES)
             near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x20 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
             lit = near[-1][1] if near else None
             v = w.lits.get(lit) if lit is not None else None
@@ -899,6 +905,35 @@ def banner(f):
             if lit not in [x[0] for x in f.numbers]:
                 f.numbers.append((lit, v, BANNER_NAMES[v], f'its attack\'s name, BN4\'s chip {v}, at BN6\'s id {BANNER_NAMES[v]} '
                                                            '(xreg4_names: a name alone)'))
+
+
+# The engine's panel routines that take a panel type in a register, and which: BN4's set type (BN4_SET_PANEL_TYPE, r2; BN6's
+# object_setPanelType 0x0800CC0A) and its count (BN4_PANEL_COUNT, r0; BN6_PANEL_COUNT)
+PANEL_ARGS = {0x08009DC4: 2, 0x08009F40: 0}
+# ... BN4's panel types BN6 numbers otherwise (tools/xdiff_bn4.py PANEL_TYPES4's): its holy 9 BN6's 5, its Hole 0xB the engine's
+# 16 (src/emu/xpanels.h XPANEL_HOLE, installed with BN4's ROM, xfields.c); 1-4, 6 and 7 BN6's own numbers (bn4.h, Its panel types)
+PANEL_ARG_TYPES = {1: 1, 2: 2, 3: 3, 4: 4, 6: 6, 7: 7, 9: 5, 0xB: 16}
+
+
+def panel_args(f):
+    """a panel type its code hands PANEL_ARGS' routines by a movs: given BN6's number (PANEL_ARG_TYPES); a type made otherwise
+    or one BN6 has none of a decision (LaserMan's Holes: his laser leaves them, 0x080D5572, his update counts them, 0x080BFC32)"""
+    for _, w in sorted(f.walks.items()):
+        for site, t in sorted(w.bls.items()):
+            if t not in PANEL_ARGS:
+                continue
+            reg = PANEL_ARGS[t]
+            v, chain = T.back_value(w, site, reg)
+            if v is None or len(chain) != 1 or chain[0][1] != 'movs':
+                if t == 0x08009F40 or v is not None:
+                    f.decide('panel', f'{site:08X}: its panel type for {t:08X} (r{reg}) made otherwise ({chain})')
+                continue
+            if v not in PANEL_ARG_TYPES:
+                f.decide('panel', f'{site:08X}: its panel type {v:#x} for {t:08X}, which BN6 has none of')
+                continue
+            if PANEL_ARG_TYPES[v] != v and not any(i['at'] == chain[0][0] for i in f.imms):
+                f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=reg, rn=0, was=v, now=PANEL_ARG_TYPES[v],
+                                   why=f'BN4\'s panel type {v:#x} for {t:08X}: BN6\'s {PANEL_ARG_TYPES[v]:#x} (PANEL_ARG_TYPES)'))
 
 
 # a store of the families' element rule (BN4's +0x17, BN6's +0x0E: xrecipe_bn4.field_imms) into a fourth-kind object he moves,

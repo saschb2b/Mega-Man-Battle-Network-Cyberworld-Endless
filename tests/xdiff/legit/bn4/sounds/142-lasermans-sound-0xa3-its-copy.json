@@ -1,0 +1,13 @@
+{
+ "bn4": "0xA3",
+ "bn6": "0x32",
+ "clock": "state",
+ "foes": [
+  "0xD0",
+  "0xD1",
+  "0xD2",
+  "0xD3"
+ ],
+ "what": "LaserMan's sound 0xA3, its copy",
+ "why": "His sound 0xA3, played by a movs of his own code; BN6: BN4's song 0xA3 copied into the pool's first slot, 0x32 (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

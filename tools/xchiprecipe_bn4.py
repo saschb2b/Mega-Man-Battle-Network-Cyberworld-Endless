@@ -137,6 +137,13 @@ UNIT_AIMS = {
                                              "read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's "
                                              "sprite from its seat, which the engine fills as the chip is used (XChipUnit.navis), "
                                              "so the call is the stub that returns 0")},
+    'LaserManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD0, his enemy id 208), as ColdMan's chip's: BN6 draws the "
+                                              "moved Navi's sprite from its seat, which the engine fills as the chip is used "
+                                              "(XChipUnit.navis), so the call is the stub that returns 0"),
+                     0x0800BFF4: ('XC4_AI_OF_SIDE', "his user's AI data by his side (BN4_AI_OF_SIDE: one a side at 0x02035B20 + 0xC0), "
+                                                    "whose keys his SP and DS read for the way his laser turns (0x080CAD1C: ldrh of "
+                                                    "+0x24, BN4_AI_KEYS' second set, BN6's +0x2A: IMMS); BN6 keeps a pool, a player's "
+                                                    "at his object's +0x58: the project's own routine finds the side's player")},
     'VideoManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD8, his enemy id 216, at 0x080C7732), as ColdMan's "
                                               "chip's: BN6 draws the moved Navi's sprite from its seat, filled as the chip is used "
                                               "(XChipUnit.navis), so the call is the stub that returns 0")},
@@ -422,6 +429,7 @@ UNITS = (
     ('attack', 0x25, 'ProtSoul'),
     ('attack', 0x1B, 'RollSoul'),
     ('navi', 0x49, 'ColdManChip'),
+    ('navi', 0x43, 'LaserManChip'),
     ('navi', 0x34, 'VideoManChip'),
 )
 CANDIDATES = ()
@@ -471,7 +479,9 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xC1: 0x304,                 # (ProtSoul's shield, the third kind's 0x2B's init)
                0x8B: 0x305,                 # (the Guard state's shockwave's, its chips' path alone)
                # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
-               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312}   # (his ice cube set down, his kick, the cube's break)
+               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312,   # (his ice cube set down, his kick, the cube's break)
+               # (LaserMan's Navi chip's, docs/project/claims/bn4-laserman-1057.json)
+               0x103: 0x318}   # (his laser)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding
@@ -628,6 +638,10 @@ ROOM_SPRITE = 0x100
 # An immediate of a unit's code that names a place of BN4's engine BN6 keeps elsewhere, read by hand in both games' code:
 # BN4's address -> (the instruction's form, its register, BN4's number, BN6's, why)
 IMMS = {
+    0x080CAD1C: dict(form='THUMB_LDRH', rd=0, rn=0, was=0x24, now=0x2A,
+                     why="LaserMan's Navi chip's SP and DS: his user's keys (BN4_AI_KEYS' second set at his AI data's +0x24, its "
+                         "up 0x40, down 0x80 and right 0x10 the way the laser turns), BN6's twin's at +0x2A (0x08012DFC writes "
+                         "BN4's +0x1C to +0x2B at BN6's +0x22 to +0x31, store by store)"),
     0x0800D3DC: dict(form='THUMB_STRB', rd=0, rn=6, was=0x1A, now=0x15,
                      why="ProtSoul's shield (power attack 0x6A): his B and left's lock, 0x28 frames, at his AI data's +0x1A in BN4 "
                          "(BN4_AI_LEFT_HOLD: its window waits while it stands, 0x0800BE9C) and +0x15 in BN6 (BN6_AI_LEFT_HOLD, "
@@ -1322,6 +1336,7 @@ def site_imms(f):
     """the immediates of its code IMMS names, each checked against the instruction there"""
     forms = {'THUMB_ADDS': ('adds8', lambda i: (i.f[0], i.f[0], i.f[1])), 'THUMB_MOVS': ('movs', lambda i: (i.f[0], 0, i.f[1])),
              'THUMB_LSLS': ('lsls', lambda i: (i.f[0], i.f[1], i.f[2])), 'THUMB_LDRB': ('ldrb', lambda i: (i.f[0], i.f[1], i.f[2])),
+             'THUMB_LDRH': ('ldrh', lambda i: (i.f[0], i.f[1], i.f[2])),
              'THUMB_STRB': ('strb', lambda i: (i.f[0], i.f[1], i.f[2]))}
     for e, w in sorted(f.walks.items()):
         for a, i in sorted(w.insns.items()):

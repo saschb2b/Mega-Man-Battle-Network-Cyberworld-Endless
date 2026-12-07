@@ -91,12 +91,9 @@ static uint32_t room_take(int seat) {
  * 0's player (a run's MegaMan) into RAM_PLAYER_AI, his pool's place kept; a NetBattle's other MegaMen each into a room of his
  * own (issue #182: side 1's player moved into side 0's block, both reading one AI data). His entry in the pool stays his (its
  * bit, which the copy's +0x7C names, let go with him); none where no room is free */
-static void adopt(uint32_t me) {
+static void adopt_as(uint32_t me, int seat) {
 	uint32_t ai = hook_read32(me + BN6_T1_AI_DATA);
 	if (bn5_sized(ai) || ai < BN6_EWRAM || ai >= BN6_EWRAM_END) return;
-	int seat = seat_of(me);
-	/* (at his set-up BN6_BATTLE_PLAYERS may not name him yet: side 0's MegaMan is the first set up) */
-	if (seat < 0 && !(hook_read8(me + BN6_T1_ALLIANCE) & 1)) seat = 0;
 	uint32_t to = seat == 0 ? (two_a_side && block_taken(me) ? 0 : RAM_PLAYER_AI) : seat > 0 ? room_take(seat) : 0;
 	if (emu_debug_on() && seat > 0)
 		fprintf(stderr, "darkinvs: core %d: seat %d's AI data %08x %s %08x\n", hook_slot(), seat, (unsigned)ai,
@@ -105,6 +102,18 @@ static void adopt(uint32_t me) {
 	for (uint32_t k = 0; k < BN5_AI_DATA_SIZE; k += 4) hook_write32(to + k, k < BN6_AI_DATA_SIZE ? hook_read32(ai + k) : 0);
 	if (to == RAM_PLAYER_AI) hook_write32(POOL_AT, ai);
 	hook_write32(me + BN6_T1_AI_DATA, to);
+}
+
+void darkinvs_adopt_side1(uint32_t me) {
+	int seat = seat_of(me);
+	adopt_as(me, seat > 0 ? seat : 2);
+}
+
+static void adopt(uint32_t me) {
+	int seat = seat_of(me);
+	/* (at his set-up BN6_BATTLE_PLAYERS may not name him yet: side 0's MegaMan is the first set up) */
+	if (seat < 0 && !(hook_read8(me + BN6_T1_ALLIANCE) & 1)) seat = 0;
+	adopt_as(me, seat);
 }
 
 /* (BN6_PLAYER_INIT_AI, r5 him: his set-up, his AI data laid out, before anything of his has named it) side 0's MegaMan's AI
