@@ -803,7 +803,9 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
     out, col, row = bytearray(p), i % 8, i // 8
     if out[PANEL_SIDE] == tabs['sides4'][i] and (col in (0, 7) or row in (0, 4)):
         out[PANEL_SIDE] = 0xFF if col in (0, 7) else (start or panels)[8 + col][PANEL_SIDE]
-    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i], tabs['spot'][i]
+    # (+0 the table's where BN4 draws the panel, 0 where it does not: BN4_PANEL_BLINKS' 0x40, the trace's byte there; Duo's back
+    # columns hidden, BN4_PANEL_HIDE and BN6's object_hidePanel)
+    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i] if p[PANEL_IN_FIELD] else 0, tabs['spot'][i]
     out[PANEL_COLUMN], out[PANEL_ROW] = col, row
     # (+7 the side as drawn, the field's update's copy of +3 each frame for the 18 in the field, 0x0800C7F4-0x0800C7F6; +4
     # the side of the field's start, which a grab leaves: bn4_chip_areagrab, BN6's column 4 with +3 0 and +4 1 from t35 on)
@@ -1028,7 +1030,11 @@ def cells(fa, fb, part, ba, bb, start=0, numbers=()):
                 sprites = getattr(fa.canon, 'sprites', ())   # (a moved family's sprite by its offset in it: bn4_sprites)
                 view = (sprite_ptr(sprites, fa.game, wa, bn4_cache(fa.fr) if fa.game == 4 else room_rows(fa)) or let_go(fa, fa.ptr(wa)),
                         sprite_ptr(sprites, fb.game, wb, bn4_cache(fb.fr) if fb.game == 4 else room_rows(fb)) or let_go(fb, fb.ptr(wb)))
-                if view[0] != view[1]:
+                # (a word the same in both games that one reads as a place in a moved sprite and the other as a number is no
+                # pointer: a frame's animations and panel, +0x10 to +0x13, 0x02020000 for animation 0 at (2,2), which Duo's
+                # battle sprite, 0xEE6C bytes cached from 0x02014004 in BN4, spans in duo_v1)
+                same = wa == wb and {view[0][0], view[1][0]} == {'sprite', 'raw'}
+                if view[0] != view[1] and not same:
                     out.append((part, k, view[0], view[1]))
                 k += 4
                 continue

@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T22:30:00Z
+* **Update**: multirom/bn4-navis.md (Duo built: his pre-step BN6's bosses' without their chores, his deletion BN6's generic, his back columns' panels hidden by object_hidePanel, VideoMan's helper copied, his effect helper's ids, a Navi's state table past sixteen at its home's top, the init tail's return past a push; duo_v1 PASS), rom/bn4.md (Duo derived), game/bosses/bn4-navis.md (Duo in the last act's deep pool, JudgeMan his kin), game/bosses/index.md (its line).
