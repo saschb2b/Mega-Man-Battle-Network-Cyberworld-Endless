@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and Bass, past BN4's seats on BN4's ShadeMan's ([Bass built](#bass-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -1861,6 +1861,52 @@ he asked:
   `actor_objects`).
 
 `bn4_coldman_control` PASSes. **`coldman_v1` PASSes** over its 1200 fight frames: his decisions, his kicks and the cubes they push, his IceCube's cubes, his sounds and MegaMan's HP. Five mutations break his port and each is caught: his init's hit effect not set (t1), his cubes read at BN4's obstacles' place (t130), his kick without BN6's push bit (t171), the cube's own state at BN4's number (t129) and his sound 0xA2 at the pool's third slot (t662). A sixth, his IceCube's sound 0xAA at another pool slot, is INCONCLUSIVE, not caught: the comparator takes a fourth-kind object's sound for the world's, not the family's (its frame's family sounds a frame apart from the sound; a follow-up). Not reached by `coldman_v1`, MegaMan idle: a cube struck to its break by MegaMan, his SP's palette (2) and his versions' cubes of kinds 0-2 (their sound 0x95 by its row's callers). The banner's look is BN6's own: no spec compares the banner's text.
+
+## Bass built
+
+The fourteenth, the fifth of the other build, by `bass_v1` (7 December 2026): his type 0x36, Navi AI 61, ids 0x3B4-0x3B6
+(`foes E4@52`). His addresses and how each was read are in [BN4 Red Sun's tables](../rom/bn4.md) (Bass derived). He is
+none of [the eighteen](#navi-by-navi): BN4 gives him three records past Duo's (228 Bass, 229 BassSP, 230 BassXX, 2000, 3000
+and 4000 HP), not four, and no seat of the 25 (`XN_BN4_SEATS`, ids to 0x3E3, the id space past them full). What he asked:
+
+- **A seat of another's** (`BN4_BASS_SEAT`, `BN4_NAVI_SEAT`; `tools/xnavirecipe_bn4.py` `SEATS`): seat 13, BN4's ShadeMan's
+  (id 180), whom no branch moves (BN5's ShadeMan is the one a run meets), so his AI, ids, home and list 2 number (0x4D) are
+  that seat's. Every place that made a seat of a V1 id by (id - 128) / 4 asks `BN4_NAVI_SEAT`.
+- **His records' own versions** (`RECORD_VERSIONS`; `xnavi_install.c` `version_of`): their version bytes are 0, 3 and 1, his
+  XX's 1, and his code reads them (his palette, his XX's barrier), so each BN6 id's triple and struct2 row take his record's
+  byte, not its place: 0x3B5 is his SP at version 3, 0x3B6 his XX at 1. A run counts his versions in BN4's order
+  (`xguardian_bn4_id`: V1 Bass, V2 BassSP, V3 and SP BassXX).
+- **A call after the present** (`navi_update`): his update's fourth call, 0x080C4E4E, BN6's post hook (before BN6's present,
+  which writes none of what it reads): his XX's barrier.
+- **A palette in three** (`PALETTE_BY_TWO`): 0 his Bass's, 7 his SP's, 9 his XX's, at his spawn's end (`XNavi.palettes`).
+- **An init's tail from a store** (`store_tail`): past his companion's spawn his init sets his +0x74 (10, the barrier's
+  wait), which the companion's shim makes nothing of: the tail runs from there at his spawn's end, as BurnerMan's.
+- **His own battle sprite drawn by others** (`own_sprite_to`): his companion (FireMan's first kind 0x57, its r4 naming list
+  2's 0x19, his), his third kind 0x02's kinds 30 and 40 and his afterimage (the fourth kind's 0x28, its spawn word's
+  number) each given his list 2 number.
+- **BN4's barrier on BN6's** (`barriers`, `BARRIER_HP_MOVS`): his XX's 150 HP barrier, BN4's kind 4, set by BN4's
+  `BN4_BARRIER_SET` aimed at BN6's with BN6's kind of the same row (6), its kind read at BN6's +6 (`COLL4TO6`) and its HP's
+  low byte at +0x16.
+- **A story flag dropped** (`DROPPED`): his deleted state sets BN4's event flag 0x6F where his version is not 0
+  (`BN4_EVENT_FLAG_SET`), a flag of BN4's story that BN6's of that number are not: aimed at BN6's empty routine.
+- **Smaller pieces**: a leaf of the first kind 0x4F's block copied (an effect at a random place about him, 0x080CB0D0), his
+  marker (the fourth kind's 0x47) moved, his effects by a table (`EFFECT_TABLES`, 0x5B and 0x5C), the panel masks
+  0x0A050001 and 0x08000020 numbers (`bn4_twins.NUMBERS`), and calls met before the block they lie in was moved walked as
+  his own (`later_regions`).
+
+The comparator: his companion's opening animation by the fight's frames (`navi_opening_art`, its role T1_MOVED | 0x57), his
+pool sounds (0x91 at 0x32, 0xBB at 0x33, 0xFC at 0x35, 0x105 at 0x63, 0x125 at 0xD0, 0x156 at 0xE0) in his battles alone,
+the same word in both games that BN4's sprite cache's RAM range holds (his LZ77'd sprite unpacked over 0x02020000) a
+number, not a pointer (`cells`, `RAM_CACHE`), his 0x72's +0x10 each slot's leftover, and his 0x74's row each caller's
+leftover r2 where both games' lie off the field (`off_field`), its r4 as ThunderMan's 0x70's.
+
+`bn4_bass_control` PASSes. **`bass_v1` FAILs at t51, recorded** (its spec's `verdict`), the port's open
+item: his companion's renderer place, its rank among the family's drawn objects, counted at the fight's frame
+where his blinking markers (the fourth kind's 0x47) run a frame behind with the battle. With that byte set aside
+the family's own records are the same over all 1200 fight frames, and the world parts from t240, the hit spark's
+place on MegaMan from his 0x72's region of hit kind 0. Not reached by `bass_v1`, a V1 with MegaMan idle: his XX's
+barrier, his SP's and XX's palettes, his deleted state's dropped flag. No mutation is run until the spec passes.
+His overworld sprite's views (`BN4_OW_VIEWS` given) are not yet looked at.
 
 ## What tools/xnavirecipe.py needs for BN4
 

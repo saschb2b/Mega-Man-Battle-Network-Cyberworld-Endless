@@ -1,0 +1,16 @@
+{
+ "name": "Bass's 0x74's row, each game's leftover, off the field",
+ "spawn_leftover": {
+  "kind": "T3",
+  "type": "0x74",
+  "off_field": {
+   "row": "0x13",
+   "place": [
+    "0x38",
+    "0x3b"
+   ],
+   "coll_row": "0x0b"
+  }
+ },
+ "why": "Bass's spawner of his 0x74 (0x080DBC76: push {r0,r5,r6,r7}; movs r0,#0x74; the spawn; pop {r1,r5,r6,r7}) stores r1, his r0, at its +0x12 and r2 at its +0x13, its row, and his states set no r2 before it (0x080C5276 after his call of 0x080143A8, BN6's twin 0x0801BB1C, audited; 0x080C56D4 after 0x0800A192's; 0x080C57B4, 0x080C5854), so its row is each body's leftover: 0xC8 in BN4 and 0xF0 in BN6 at t333, 0 and 0x60 at t991. Its place's y (+0x38's upper half: 0x0800AB64, BN6's twin 0x0800E29C the same body) and its collision data's row (+0x0B, its region set-up 0x080129FC, BN6's twin 0x0801A00E) are made from it, each game's from its own. Where both games' rows lie off the field's rows 1-3 its collision region meets no panel either game's hits test (tools/xdiff_bn4.py off_field), so no hit lands by it in either: those bytes allowed then, on that object alone; a row on the field in either game compared as ever"
+}

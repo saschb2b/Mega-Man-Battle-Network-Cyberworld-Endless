@@ -997,6 +997,9 @@ AI_NUMBER_WORDS = (0x08, 0x10)   # (MegaMan's AI data's words of numbers whose t
                                  # its leftover at +0x0B); +0x10 beside his B-and-direction window (1-8, BN6_AI_LEFT_WINDOW, +0x13))
 
 
+RAM_CACHE = (0x02000000, 0x02040000)   # (EWRAM, where BN4's sprite cache unpacks its LZ77'd sprites: cells)
+
+
 def cells(fa, fb, part, ba, bb, start=0, numbers=()):
     """the places two parts' bytes differ, a word that is a pointer in either by what it names (Frame.ptr: an object by
     its role and part, a panel; a pointer into a ROM as it is, BN4's ROM's data not yet read as BN6's); the words at
@@ -1009,7 +1012,12 @@ def cells(fa, fb, part, ba, bb, start=0, numbers=()):
                 sprites = getattr(fa.canon, 'sprites', ())   # (a moved family's sprite by its offset in it: bn4_sprites)
                 view = (sprite_ptr(sprites, fa.game, wa, bn4_cache(fa.fr) if fa.game == 4 else room_rows(fa)) or let_go(fa, fa.ptr(wa)),
                         sprite_ptr(sprites, fb.game, wb, bn4_cache(fb.fr) if fb.game == 4 else room_rows(fb)) or let_go(fb, fb.ptr(wb)))
-                if view[0] != view[1]:
+                # (the same word in both games, which BN4's sprite cache in its RAM happens to hold in its range, is a number
+                # and no pointer: BN4 unpacks a LZ77'd sprite there (BN4_SPRITE_PRELOAD; Bass's battle sprite, list 2 0x19, from
+                # 0x02014004 past 0x02020000), where BN6's copy lies in its own room, so a panel's column and row in a word,
+                # 0x02020000, read as a pointer into his sprite in BN4 alone: bass_v1's MegaMan's +0x10 at t1 and his 0x72's)
+                if view[0] != view[1] and not (wa == wb and fa.game == 4 and fb.game == 6 and RAM_CACHE[0] <= wa < RAM_CACHE[1] and
+                                                isinstance(view[0], tuple) and view[0][0] == 'sprite'):
                     out.append((part, k, view[0], view[1]))
                 k += 4
                 continue
@@ -1782,17 +1790,41 @@ def allowed_bit(d, fam):
     return None
 
 
-def spawn_leftover(d):
+FIELD_ROWS = (1, 3)   # (the field's rows, both games: row 0 and 4 its border, past them none)
+
+
+def off_field(r, d, fa, fb):
+    """a spawn leftover's "off_field" form: its row (+row, a byte its spawn took from a register its caller never set), the
+    place made from it (+place, first and last byte) or its collision data's copy of it (+coll_row), where the object's row
+    in both games lies off the field's rows, so its collision region meets no panel either game's hits test"""
+    o = r['off_field']
+    ob4, ob6 = (fa.by_role.get(d.role) if fa else None), (fb.by_role.get(d.role) if fb else None)
+    if ob4 is None or ob6 is None:
+        return False
+    row = int(o['row'], 0)
+    if any(FIELD_ROWS[0] <= x.o8(row) <= FIELD_ROWS[1] for x in (ob4, ob6)):
+        return False
+    lo, hi = (int(x, 0) for x in o['place'])
+    return (d.part == 'obj' and (d.off == row or lo <= d.off <= hi)) or (d.part == 'coll' and d.off == int(o['coll_row'], 0))
+
+
+def spawn_leftover(d, fa=None, fb=None):
     """legit.json's bn4 allowed spawn leftovers: a word of a moved object's record its spawn took from a register its caller
     never set, each game's caller's leftover there, which no code of the object reads: the allowance d is, None where none"""
-    if d.part != 'obj' or not isinstance(d.role, tuple) or len(d.role) < 2:
+    if d.part not in ('obj', 'coll') or not isinstance(d.role, tuple) or len(d.role) < 2:
         return None
     for a in bn4_allowed():
         r = a.get('spawn_leftover')
-        # (a word's bytes compared one by one: each byte's pair, BN4's and BN6's, as numbers; ThunderMan's 0x71's +5 and +6)
-        if r and 'bytes' in r and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and \
-                [d.a, d.b] == [int(x, 0) for x in r['bytes'].get(f'{d.off:#04x}', ['-1', '-1'])]:
+        if r and 'off_field' in r and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and off_field(r, d, fa, fb):
             return a['name']
+        # (a word's bytes compared one by one: each byte's pair, BN4's and BN6's, as numbers; ThunderMan's 0x71's +5 and +6; its
+        # collision data's where the object copies one there, "coll_bytes": Bass's 0x74's row at its +0x0B)
+        rows = (r.get('bytes', {}) if d.part == 'obj' else r.get('coll_bytes', {})) if r else {}
+        if rows and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and \
+                [d.a, d.b] == [int(x, 0) for x in rows.get(f'{d.off:#04x}', ['-1', '-1'])]:
+            return a['name']
+        if d.part != 'obj':
+            continue
         # (BN6's a number, or a pointer as the comparator names it: ThunderMan's 0x70's +4, his AI data's address)
         b6 = (('raw', int(r['bn6'], 0)) if isinstance(r.get('bn6'), str) else tuple(r.get('bn6', ()))) if r else None
         if r and 'word' in r and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and d.off == int(r['word'], 0) and \
@@ -2130,7 +2162,7 @@ def compare(spec, ta, tb, canon, show=6):
         for d in mine:   # (legit.json's bn4 allowed bits of the family's own, each counted)
             # (a hit's spark the family's code spawned through the engine's hit routine is the engine's effect still: its
             # sprite state and its life its own art's, legit.json's bn4 allowed, the hit's spark)
-            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or spawn_leftover(d) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
+            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or spawn_leftover(d, fa, fb) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
                 ("the paralysis's flash, its gate a state's and its phase the timer's" if against and paralysis_flash(d, fa, fb) else None) or \
                 ("the lock-out's glow, its gate a state's and its phase the timer's" if against and lockout_glow(d, fa, fb) else None) or \
                 ("the opening's animation count, by the fight's frames" if navi_role(d.role) and opening_count(d, fa, ft) else None) or \

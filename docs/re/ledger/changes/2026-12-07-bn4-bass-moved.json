@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-07",
+  "what": "BN4's Bass moved into BN6's engine past BN4's 25 seats, on seat 13 (BN4's ShadeMan's: Navi AI 61, ids 0x3B4-0x3B6; docs/multirom/bn4-navis.md, Bass built; docs/rom/bn4.md, Bass derived): his three records' version bytes (0, 3, 1) kept as his object's, his update's call after the present as BN6's post hook, his three-way palette, his init's tail from a constant store, his own battle sprite drawn by his companion, an object's kinds and his afterimage, BN4's barrier set aimed at BN6's with the kind of the same row, BN4's story flag set dropped, his marker (the fourth kind's 0x47) moved. bn4_bass_control PASS; bass_v1 FAIL at t51 recorded (his companion's renderer rank against his lagged markers), the family's own records the same over 1200 frames with that byte aside. The comparator: a word both games hold the same inside BN4's sprite cache's RAM range a number, a spawn's row leftover where both lie off the field."
+}

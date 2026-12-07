@@ -1,0 +1,18 @@
+{
+ "name": "Bass's 0x74's spawn's r4, each game's leftover",
+ "spawn_leftover": {
+  "kind": "T3",
+  "type": "0x74",
+  "word": "0x04",
+  "bn4": [
+   "raw",
+   19
+  ],
+  "bn6": [
+   "T1:0x3b4#0",
+   "ai",
+   0
+  ]
+ },
+ "why": "BN4's third-kind spawn (0x080032F0 through 0x08003210) stores the caller's r4 at the object's +4, as BN6's twin through the dispatch's spawner does; Bass's spawner of his 0x74 (0x080DBC76) sets r0 alone, and his states set no r4 before it, so +4 holds what r4 held as each game's state runner called his state: in BN4 his +0 byte as BN4's object runner read it (0x13), in BN6 his AI data's address, as ThunderMan's 0x70's. No code 0x74 runs reads its +4 to +7: its type routine (0x080DBBEC), init (0x080DBC0C), update (0x080DBC48) and the families' dying (0x08010560), read for a load or store through r5, touch +0, +8, +0x12, +0x13, +0x16, +0x2C, +0x34, +0x38, +0x3C, +0x4C and +0x60 alone. bass_v1 at t991 (BN4) and t992 (BN6)"
+}
