@@ -58,7 +58,8 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x09, 'TopMan', 176),
          (0x0B, 'SparkMan', 192),
          (0x22, 'BurnerMan', 184),
-         (0x4A, 'ColdMan', 188))
+         (0x4A, 'ColdMan', 188),
+         (0x2F, 'VideoMan', 216))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
 # families' too), the dying, the type routine's after-step, the AI data's take: BN6's Navi object does their work
@@ -386,7 +387,7 @@ def navi_update(f, tw, uw):
     after its own call past the runner (FireMan's: pre-step, runner, his call, after-step, present); that call is BN6's post
     hook (table 5, which BN6's Navi frame 0x080F36A8 runs after its status dispatcher, as BN4's runs it after the runner)"""
     f.post = f.pre = None
-    f.pres = []
+    f.pres, f.posts = [], []
     tcalls = [t for _, t in sorted(tw.bls.items())]
     calls = [t for _, t in sorted(uw.bls.items())]
     if tcalls == [NAVI4['after']] and calls == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']]:
@@ -394,6 +395,11 @@ def navi_update(f, tw, uw):
     if tcalls == [NAVI4['after']] and len(calls) >= 4 and calls[0] == NAVI4['prestep'] and calls[-2:] == [NAVI4['runner'], NAVI4['present']] \
             and all(f.lo <= t < f.hi for t in calls[1:-2]):
         I.navi_pres(f, uw)
+        return
+    if tcalls == [NAVI4['after']] and len(calls) >= 5 and calls[:3] == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']] \
+            and all(f.lo <= t < f.hi for t in calls[3:]):
+        # (VideoMan's 0x080C2D88 and 0x080C2DF4 after his present: docs/multirom/bn4-navis.md, VideoMan built)
+        I.navi_pres(f, uw, posts=True)
         return
     if tcalls == [NAVI4['after']] and calls[1:] == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']] and f.lo <= calls[0] < f.hi:
         # (Roll's 0x080BC340: her summons' words let go where their HP is 0. BN6's hook A runs after its pre-step, BN4's call
@@ -411,6 +417,99 @@ def navi_update(f, tw, uw):
         return
     f.decide('pre-step', f'its type routine calls {tcalls} and its update {", ".join(f"{t:08X}" for t in calls)}, not BN4\'s '
                          'Navi pre-step, runner and present, with its after-step in its type routine or after a call of its own')
+
+
+def late_own(f, pairs):
+    """its calls noted as calls out whose target lies in a region it moved after the call was walked (a third-kind type's,
+    moved when its spawner was reached: VideoMan's 0x080CD708 in the third kind 0x02's block, its object's end, called before
+    his state that spawns it was walked): its own code, walked as such, the call out dropped; one the project pairs with a twin
+    of BN6's left a call (SearchMan's 0x080E65DA)"""
+    late = {t for t in f.calls if t != f.update and t not in X4.ENGINE_IN_REGION and t not in pairs.twins and
+            X4.own_region(f, t) is not None}
+    for t in late:
+        del f.calls[t]
+    return late
+
+
+# Tables of CurActions its states write by an index (ldrb rX,[table,rI], then strb rX,[r5,#9]): the store -> (table, entries,
+# why); each entry of its own states (6 on) given BN6's number (8 on), the table's bytes
+ACTION_TABLES = {
+    0x080C2BFC: (0x080C2C50, 2, "VideoMan's decision (0x080C2BDC): his attacks FastFwd (10) and Rewind (11) in turn by his +0x83"),
+}
+
+
+def action_tables(b4, f):
+    """ACTION_TABLES' tables: each entry BN6's CurAction, the curaction decision for the store answered"""
+    for at, (v, n, why) in ACTION_TABLES.items():
+        if not any(at in w.insns for w in f.walks.values()):
+            continue
+        for k in range(n):
+            a = b4.u8(v + k)
+            if a >= 6:
+                f.bytes.append((v + k, a, a + 2, f'its CurAction {a} by an index ({why}): BN6\'s {a + 2}'))
+        f.decisions = [d for d in f.decisions if not (d[0] == 'curaction' and d[1].startswith(f'{at:08X}:'))]
+        f.notes.append(f'{at:08X}: its CurAction from a table ({v:08X}, {why}), its entries BN6\'s')
+
+
+def action_subs(f):
+    """its own CurAction made an index (ldrb rX,[r5,#9], then subs rX,#n, n one of its own states: VideoMan's 0x080C30C2 and
+    0x080C30D2, FastFwd's 10 and Rewind's 11 made 0 and 1): the subs BN6's number, so the index is as BN4's"""
+    for e, w in sorted(f.walks.items()):
+        if not f.lo <= e < f.hi:
+            continue
+        addrs = sorted(w.insns)
+        for k, a in enumerate(addrs):
+            i = w.insns[a]
+            if i.form != 'ldrb' or tuple(i.f[1:]) != (5, 9) or k + 1 >= len(addrs):
+                continue
+            j = w.insns[addrs[k + 1]]
+            if j.form == 'subs8' and j.f[0] == i.f[0] and 6 <= j.f[1] <= 0xF:
+                f.imms.append(dict(at=j.at, form='THUMB_SUBS', rd=j.f[0], rn=0, was=j.f[1], now=j.f[1] + 2,
+                                   why=f'its CurAction less {j.f[1]}, its first own state of the two it tells apart: BN6\'s {j.f[1] + 2}'))
+
+
+def own_table_sprites(b4, f):
+    """a table's kind its moved object draws his own battle sprite by (list 2, his init's number: VideoMan's third kind 0x02's
+    kind 43, 0x080CD5D0): BN6's list 2 at his seat's number (NAVI_SPRITE0, XNAVI_SPRITE_BN4), the entry's byte; the sprite
+    decision answered"""
+    to = NAVI_SPRITE0 + f.slot
+    for d in list(f.decisions):
+        m = re.match(r'([0-9A-F]{8}): its table\'s kind (\d+) draws 2:(0x[0-9a-f]+), which', d[1]) if d[0] == 'sprite' else None
+        if not m or int(m.group(3), 16) != f.s1['index'] or f.s1['list'] != 2:
+            continue
+        at, num = int(m.group(1), 16), int(m.group(3), 16)
+        if b4.u8(at + 1) != num:
+            continue
+        if to != num:
+            f.bytes.append((at + 1, num, to, f'its table\'s kind {m.group(2)}: his own battle sprite, list 2 {num:#x} in BN4, {to:#x} in '
+                                             'BN6 (XNAVI_SPRITE_BN4)'))
+        f.decisions.remove(d)
+        f.notes.append(f'{at:08X}: its table\'s kind {m.group(2)} draws his own battle sprite: BN6\'s list 2 {to:#x}')
+
+
+# Spawns of a moved fourth-kind object whose sprite its spawner's r4 names (its +4 the list's offset, +5 the number: its init
+# loads them, 0x080E4F88-0x080E4F8C): the movs of the number in r4's making -> (the load in the object it answers, why); his
+# own battle sprite (list 2, his init's number) BN6's at his seat's
+OWN_SPRITE_WORDS = {
+    0x080C2CCE: (0x080E4F8C, "VideoMan's afterimage (the fourth kind 0x28, by 0x080C2CC2): r4 his side, 0, his battle sprite's "
+                             "number and list 2's offset, a byte each from the top"),
+}
+
+
+def own_sprite_words(f):
+    to = NAVI_SPRITE0 + f.slot
+    for at, (load, why) in OWN_SPRITE_WORDS.items():
+        i = next((w.insns[at] for w in f.walks.values() if at in w.insns), None)
+        if i is None:
+            continue
+        if i.form != 'movs' or i.f[1] != f.s1['index'] or f.s1['list'] != 2:
+            f.decide('sprite', f'{at:08X}: not the movs of his battle sprite\'s number OWN_SPRITE_WORDS reads')
+            continue
+        if to != i.f[1]:
+            f.imms.append(dict(at=at, form='THUMB_MOVS', rd=i.f[0], rn=0, was=i.f[1], now=to,
+                               why=f'its object\'s sprite: his own battle sprite, list 2 {i.f[1]:#x} in BN4, {to:#x} in BN6 ({why})'))
+        f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and d[1].startswith(f'{load:08X}:'))]
+        f.notes.append(f'{at:08X}: its object draws his own battle sprite by its spawn\'s r4: BN6\'s list 2 {to:#x}')
 
 
 # Tables of its moved objects' kinds whose bytes name a list 4 sprite their code loads (r1 a movs of 0x10, r2 a byte of the
@@ -476,7 +575,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     if f.s1['palette'] is not None:
         f.decisions = [d for d in f.decisions if not (d[0] == 'struct1' and d[1].endswith('gives no palette the generator reads'))]
     del f.walks[f.init]
-    f.roots += [r for r in (f.post, f.pre, getattr(f, 'init_tail', 0)) if r] + [t for t, _ in f.pres]
+    f.roots += [r for r in (f.post, f.pre, getattr(f, 'init_tail', 0)) if r] + [t for t, _ in f.pres + f.posts]
     S.split_regions(f)
     f.dead = [(f.lo, tw), (f.init, T.walk(b4, f.init, region=(f.lo, f.hi))), (f.update, uw)]
     saved = dict(bn4_twins.COPIED)
@@ -487,7 +586,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
         I.cut_before(b4, f)
         while roots:
             X4.walk_code(b4, f, roots, {f.type_table, f.st} | set(I.UNWALKED_TABLES), pairs)
-            roots = sorted((callbacks(b4, f) | C.copied_entries(f) | C.moved4(b4, f, pairs) | C.hide_roots(f)) - set(f.walks))
+            roots = sorted((callbacks(b4, f) | C.copied_entries(f) | C.moved4(b4, f, pairs) | C.hide_roots(f) | late_own(f, pairs)) - set(f.walks))
         I.cut_after(f)
         C.t4_regions(f)
         C.t3_kind_regions(f)
@@ -513,6 +612,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     panel_fields(f)
     battle_players(f)
     set_action_imms(f)
+    action_tables(b4, f)
+    action_subs(f)
     S.summon(b4, f, alloc, {}, getattr(alloc, 'families', []))
     X4.spawns_of(f, alloc)
     I.spawns1(f, alloc)
@@ -538,6 +639,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     navi_art(b4, b6, f, alloc)
     I.companion_art(b4, f, alloc)
     C.list_tables(b4, f, alloc, f.table_kinds)
+    own_table_sprites(b4, f)
+    own_sprite_words(f)
     sprite_tables(b4, f, alloc)
     C.t4_sprite_tables(b4, f, alloc)
     C.list5_sprites(b4, b6, f, alloc)
@@ -923,6 +1026,9 @@ def c_navi(f):
     if f.pres:
         arrays += f'static const XnPreCall {n}_pre[] = {{\n' + ''.join(
             f'\t{{ OWN(0x{t | 1:08X}), {"XN_R0_ANY" if v is None else v} }},\n' for t, v in f.pres) + '};\n'
+    if f.posts:
+        arrays += f'static const XnPreCall {n}_post[] = {{\n' + ''.join(
+            f'\t{{ OWN(0x{t | 1:08X}), {"XN_R0_ANY" if v is None else v} }},\n' for t, v in f.posts) + '};\n'
     if getattr(f, 'actor_states', None):
         arrays += (f'static const XvRef {n}_actor_states[] = {{\n\t' + ', '.join(f'{k}(0x{a:08X})' for k, a in f.actor_states) +
                    ',\n};\n')
@@ -973,6 +1079,8 @@ def c_navi(f):
         L.append(f'\t.fars = {n}_fars, .nfars = {count("fars")},   /* (its loads past an immediate\'s reach, through shims of its home) */')
     if f.pres:
         L.append(f'\t.pre = {n}_pre, .npre = {len(f.pres)},   /* (its update\'s calls between its pre-step and its runner, its hook A\'s shim) */')
+    if f.posts:
+        L.append(f'\t.post = {n}_post, .npost = {len(f.posts)},   /* (its update\'s calls after its state runner, its post hook\'s shim) */')
     if f.runner_r4:
         L.append('\t.runner_r4 = true,   /* (its states run with r4 its +0 byte, as BN4\'s Navi runner: xnavirecipe_bn4_objects.RUNNER_R4) */')
     if getattr(f, 'actor_states', None):

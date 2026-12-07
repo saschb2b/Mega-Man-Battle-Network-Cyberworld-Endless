@@ -614,6 +614,18 @@ ACTOR_OWN4, ACTOR_OWN6 = 6, 8   # (an actor's own states: BN4's from 6, BN6's fr
 SPAWN_SPRITE_OBJECTS = {}   # (legit.json's bn4 spawn_word_sprites: its types, filled at the first read)
 
 
+def navi_list2(rom4, foes):
+    """the battle's BN4 Navis' battle sprites, {BN4's list 2 number (his record's +4): BN6's (XNAVI_SPRITE_BN4 + his seat,
+    src/emu/xnavi_sprites.h)}, for an object of his his spawn's word draws him by (spawn_word_sprite_as_bn6)"""
+    out = {}
+    for i in foes if rom4 else ():
+        if 128 <= i < 256:
+            rec = rom4[0x11888 + 12 * i:0x11888 + 12 * i + 12]   # (BN4_ENEMY_STATS, 12 bytes a record: +3 its kind, +4 its number)
+            if rec[3] == 8:
+                out[rec[4]] = 0x40 + (i - 128) // 4
+    return out
+
+
 def spawn_word_sprite_as_bn6(rec, canon):
     """a BN4 fourth-kind object's sprite named by its spawn's word (+4 the list's offset, +5 the number) read as the copy's
     number, for the types legit.json's bn4 spawn_word_sprites names, by the chips' units' XvSprite rows"""
@@ -624,6 +636,9 @@ def spawn_word_sprite_as_bn6(rec, canon):
     copies = canon.chip_sprites.get((rec[NODE + 4] // 4, rec[NODE + 5]))
     if copies:
         rec[NODE + 5] = copies[0][1]
+    elif rec[NODE + 4] == 4 * 2 and rec[NODE + 5] in getattr(canon, 'navi_list2', {}):
+        # (the battle's Navi's own battle sprite, list 2: VideoMan's afterimage, BN6's at his seat's number)
+        rec[NODE + 5] = canon.navi_list2[rec[NODE + 5]]
 
 
 def bn4_rule(name):
@@ -2354,6 +2369,7 @@ def one(name, spec, a, canon, run_xdiff, work):
         rom4b = open(rom4, 'rb').read() if os.path.exists(rom4) else b''
         rom6 = os.path.join(work, 'rom', 'bn6.gba')
         canon.sprites = bn4_sprites(rom4b, [int(x.split("@")[0], 16) for x in spec.get("foes", "").split(",") if x])
+        canon.navi_list2 = navi_list2(rom4b, [int(x.split("@")[0], 16) for x in spec.get("foes", "").split(",") if x])
         rom6b = open(rom6, 'rb').read() if os.path.exists(rom6) else b''
         canon.alliance = bn4_alliance(rom4b, rom6b)
         canon.panels = panel_tables(rom4b, rom6b)

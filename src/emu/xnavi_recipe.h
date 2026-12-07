@@ -237,6 +237,9 @@ typedef struct { uint32_t at; uint8_t rd, rb; uint16_t was, now; } XnFar;
  * Navi frame runs after its pre-step, 0x080F368C) is aimed at, each in its update's order, r0 given `r0` before it
  * (XN_R0_ANY: left as the call before leaves it) (xnavi_init.c) */
 typedef struct { XvRef call; uint32_t r0; } XnPreCall;
+/* ... and the calls its update makes after its state runner, past one (BN4's VideoMan's two after his present; docs/multirom/
+ * bn4-navis.md, VideoMan built): the same, from a shim its post hook (table 5, which BN6's Navi frame runs after its status
+ * dispatcher, 0x080F36A8) is aimed at */
 #define XN_R0_ANY 0xFFFFFFFFu
 
 typedef struct {
@@ -272,6 +275,9 @@ typedef struct {
 	const XnPreCall *pre;       /* its update's calls between its pre-step and its runner, made by its hook A's shim (its .hook_a then
 	                               BN6's empty hook), NULL none */
 	int npre;
+	const XnPreCall *post;      /* its update's calls after its state runner, past one (BN4's VideoMan's two), made by its post hook's
+	                               shim (its .code.hooks[0] then BN6's empty hook), NULL none */
+	int npost;
 	bool runner_r4;             /* its states run with r4 its +0 byte, as BN4's Navi runner runs them (the object runner's ldrb r4,[r5,#0]
 	                               at 0x08003166 kept), through stubs of its home (xnavi_init.c), where BN6's state caller (0x0801B9E6)
 	                               gives r4 its AI data: BN4's JunkMan's, whose state's spawn keeps r4 at the object's +4 */

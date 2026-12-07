@@ -7562,9 +7562,10 @@ static void super_records(void) {
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
 	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
 	 * docs/rom/bn4.md, Sprite lists) */
-	bool bn4 = xguardian_bn4_count() == 13;
+	bool bn4 = xguardian_bn4_count() == 14;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
 		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
+		if (!xguardian_bn4_ow(navi)) continue;   /* (VideoMan: no sprite on BN4's maps, no area's guardian) */
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&
 			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ? 5 : 7);

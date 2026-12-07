@@ -401,13 +401,14 @@ def c_init(f, n):
 
 # ---- its update's calls before its runner, its records' list (JunkMan's; docs/multirom/bn4-navis.md, JunkMan built) ----
 
-def navi_pres(f, uw):
+def navi_pres(f, uw, posts=False):
     """its update's calls of its own between its pre-step and its runner (JunkMan's two): BN6's hook A (table 2, run after its
     pre-step, 0x080F368C, before its status dispatcher) aimed at a shim of its home that makes them in turn (XNavi.pre,
     src/emu/xnavi_init.c), each with its r0 where a movs gives it (a CurAction BN6's where the call compares it with its +9),
-    else left as the call before leaves it"""
-    f.pres = []
-    for site, t in sorted(uw.bls.items())[1:-2]:
+    else left as the call before leaves it; posts: its calls after its present instead (VideoMan's two), BN6's post hook (table
+    5, run after its status dispatcher, 0x080F36A8) aimed at such a shim (XNavi.post)"""
+    out = []
+    for site, t in (sorted(uw.bls.items())[3:] if posts else sorted(uw.bls.items())[1:-2]):
         v, chain = T.back_value(uw, site, 0)
         if v is not None and (len(chain) != 1 or chain[0][1] != 'movs'):
             f.decide('pre-step', f'{site:08X}: its call of {t:08X} with r0 from {chain}')
@@ -419,7 +420,15 @@ def navi_pres(f, uw):
                 v = v + 2 if v >= 6 else v
             # (else a number of its own, as it is: BurnerMan's 0x60 and 0x68, the words of his flames' slots, 0x080BDD5E's
             # adds r4,r0,r5)
-        f.pres.append((t, v))
+        out.append((t, v))
+    if posts:
+        f.posts = out
+        f.notes.append('its update calls ' + ', '.join(f'{t:08X}' for t, _ in out) + ' after its present: BN6\'s post hook (table 5, '
+                       'which BN6\'s Navi frame runs after its status dispatcher, 0x080F36A8, before its present), a shim of its home '
+                       'making them in turn (XNavi.post); the present (0x08012D62) puts out his collision alone and the calls '
+                       'touch none of it, so the order is not seen')
+        return
+    f.pres = out
     f.notes.append('its update calls ' + ', '.join(f'{t:08X}' + ('' if v is None else f' (r0 BN6\'s CurAction {v})') for t, v in f.pres) +
                    ' between its pre-step and its runner: BN6\'s hook A (table 2, which BN6\'s Navi frame runs after its pre-step, '
                    '0x080F368C), a shim of its home making them in turn (XNavi.pre)')

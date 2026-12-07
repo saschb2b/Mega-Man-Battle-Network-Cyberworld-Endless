@@ -1,0 +1,13 @@
+{
+ "bn4": "0x126",
+ "bn6": "0x150",
+ "clock": "state",
+ "foes": [
+  "0xD8",
+  "0xD9",
+  "0xDA",
+  "0xDB"
+ ],
+ "what": "VideoMan's sound 0x126, its copy",
+ "why": "Played by his third kind 0x31 (through the pool's shim past a byte), its bl at 0x080D3096; BN6: the recipe's slot 0x150, BN4's song 0x126 copied into the pool (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

@@ -405,7 +405,8 @@ static void index4_make(void) {
 		if (xreg4_dark_ids[i] < XREG_IDS) idx4.dark[xreg4_dark_ids[i] >> 3] |= (uint8_t)(1u << (xreg4_dark_ids[i] & 7));
 }
 
-const uint16_t xreg4_names[][2] = { { 382, 736 } };   /* IceCube (ColdMan's) */
+const uint16_t xreg4_names[][2] = { { 382, 736 },   /* IceCube (ColdMan's) */
+                                     { 377, 744 }, { 378, 745 } };   /* FastFwd, Rewind (VideoMan's) */
 const int xreg4_names_count = (int)(sizeof xreg4_names / sizeof *xreg4_names);
 
 int xreg4_name_at(int bn6) {

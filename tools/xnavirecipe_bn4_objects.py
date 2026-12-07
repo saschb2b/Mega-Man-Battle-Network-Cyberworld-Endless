@@ -145,6 +145,9 @@ FLIPPED_EFFECTS = {
 # side ORed into r4's second byte, BN4_SPAWN_EFFECT's flags): the effect's site -> (the table, in a block he moves, its
 # entries, why); each entry's effect given BN6's as a movs's is, the copy's bytes rewritten (XvByte)
 EFFECT_TABLES = {
+    0x080CE212: (0x080CE277, (2,), "VideoMan's third kind 0x08's effect by its +4 (7 bytes: 0, 0, 0, 0, 0, 0, 0x2B) handed the "
+                                   "pattern of effects (0x0801457E) in r2; he spawns its kind 2 alone (0x080DE59C), the entries he "
+                                   "never spawns left as BN4's"),
     0x080D18CE: (0x080D191C, 4, "SparkMan's object's effect by his version (0x080D18B4-0x080D18C0: 0x19, 0x17, 0x18, 0x18), the "
                                 "other side ORed into r4's second byte"),
 }
@@ -157,6 +160,7 @@ FIGHT_FLAGS4 = 0x08007A8C
 FIGHT_GATED = {
     0x32: "ThunderMan's companion's update (0x080C3B42) and his cloud's (0x080DAB26): each gated on bit 0, else the paused "
           "blink alone; thunderman_v1's cloud a step ahead at the battle's offset before (+7 2 against 1 at t1)",
+    0x2F: "VideoMan's recorders' update (the third kind 0x5B, 0x080D8DD0): gated on bit 0, else the paused sprite step alone",
 }
 # ... and where they wait on the battle's time-stop test instead (BN4's 0x08007948: the flags' bit 4, set through the paused
 # opening; BN6's 0x0800A098 the same body), every call of it in his recipe aimed at XV_FIGHT_STOP (bit 4 through the fight's
@@ -168,6 +172,9 @@ STOP_GATED = {
           "bit 4 is set, so in BN4 they begin at the fight's first frame with his first own state; burnerman_v1's flames' timer "
           "and his +0x60 a frame ahead in BN6 at the battle's offset before (their +0x20 0x3B against 0x3A at t1, his flames' "
           "region spawned at BN4's t121 and BN6's)",
+    0x2F: "VideoMan's update's two calls after his present (0x080C2D88, 0x080C2DF4: his recorders' counters, Rewind's HP) and "
+          "his recorders' update (the third kind 0x5B): each waits while bit 4 is set, so in BN4 they begin at the fight's first "
+          "frame with his first own state",
 }
 
 # its pools' words that look like addresses and are numbers (bn4_twins.NUMBERS' way)
@@ -396,6 +403,12 @@ def wide_movs(f, pool):
             if t != X4.BN4['sound']:
                 continue
             v, chain = T.back_value(w, site, 0)
+            if v is not None and v in pool and len(chain) == 1 and chain[0][1] == 'ldr_lit':
+                # (a sound past a byte by a pool word, ldr r0,=snd: VideoMan's 0x14F at 0x080D9168): the word the pool's slot
+                # where it fits a word's number, or the call through the shim past a byte as below, the word left as BN4's
+                f.decisions = [d for d in f.decisions if not (d[0] == 'sound' and d[1].startswith(f'its sound {v:#x} at {site:08X} named otherwise'))]
+                f.wide_calls.append(dict(at=site, slot=pool[v], why=f'its sound {v:#x} (ldr r0 of a pool word) at the pool\'s {pool[v]:#x}'))
+                continue
             if v is None or v not in pool or len(chain) != 2 or chain[0][1] != 'adds8' or chain[1][1] != 'movs' \
                     or chain[0][2] != 0xFF:
                 continue
@@ -535,7 +548,7 @@ def pattern_effects(b4, b6, f, alloc):
     0x080D13C8 to 0x0801457E): each BN6's id, the movs given it"""
     for e, w in sorted(f.walks.items()):
         for site, t in sorted(w.bls.items()):
-            if t not in EFFECT_CALLS:
+            if t not in EFFECT_CALLS or site in EFFECT_TABLES:
                 continue
             reg, why = EFFECT_CALLS[t]
             v, chain = T.back_value(w, site, reg)
@@ -575,7 +588,7 @@ def table_effects(b4, b6, f, alloc):
             f.decide('effect', f'{site:08X}: its effects\' table {table:08X} is in no block it moves')
             continue
         done = True
-        for v in range(n):
+        for v in (n if isinstance(n, tuple) else range(n)):
             e4 = b4.u8(table + v)
             got = effect_of(b4, b6, f, alloc, e4)
             if got is None:
@@ -585,7 +598,8 @@ def table_effects(b4, b6, f, alloc):
             if e6 != e4 and all(b[0] != table + v for b in f.bytes):
                 f.bytes.append((table + v, e4, e6, f'its effect by version {v}: {e4:#x} in BN4, {e6:#x} in BN6 ({how})'))
         if done:
-            f.decisions = [d for d in f.decisions if not (d[0] == 'effect' and d[1].startswith(f'an effect spawned at {site:08X} '))]
+            f.decisions = [d for d in f.decisions if not (d[0] == 'effect' and (d[1].startswith(f'an effect spawned at {site:08X} ') or
+                                                                               d[1].startswith(f'{site:08X}: an effect handed ')))]
             f.notes.append(f'{site:08X}: its effect by its version from {table:08X} ({why})')
 
 
@@ -658,6 +672,8 @@ GENERIC6 = X4.GENERIC6
 # a moved third-kind type's kinds' table just below its routine, read by its init by the object's +4: table -> its type,
 # why; copied with its region (its lo moved down to it), its bytes raw
 T3_KIND_TABLES = {
+    0x080CE088: dict(ty=0x08, why="VideoMan's third kind 0x08's kinds by its +4 (7 of 4 bytes: its collision set-up's r1, r2 "
+                                  "and r3, its palette), read by its init (0x080CE0F8, kept at its +0x60)"),
     0x080D89C0: dict(ty=0x59, why="ColdMan's ice cube's kinds by its +4, his version (4 of 6 bytes: its animation, a byte no code "
                                   "reads, its HP / 2 (0 HP 1), the effect's kind its break spawns, its break's sound, a u16), "
                                   "read by its init (0x080D8A38) and its break (0x080D8B5A, 0x080D8B88)"),
@@ -738,18 +754,41 @@ BANNER = {
 }
 # the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
 # name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
-BANNER_NAMES = {0x17E: 736}   # IceCube
+BANNER_NAMES = {0x17E: 736,   # IceCube
+                0x179: 744, 0x17A: 745}   # FastFwd, Rewind (VideoMan's)
+# a table of the names the banner shows by the object's +4 (a u16 each, read by ldrh into r0 before the show calls): table ->
+# its entries, its show calls' sites, why; each entry given BN6's id, its two bytes
+BANNER_TABLES = {
+    0x080E8354: (2, (0x080E831C, 0x080E8324), "VideoMan's fourth kind 0x57's names by its +4 (0x080E8302-0x080E8308): his "
+                                              "CurAction less 10 at its spawn (0x080C30C2), FastFwd's 0 and Rewind's 1"),
+}
 
 
 def banner(f):
     """his calls of BN4's chip-name banner aimed at the shims (BANNER), and the id each show call names (r0 from a pool word)
-    given BN6's (BANNER_NAMES, a number row)"""
+    given BN6's (BANNER_NAMES, a number row), or from a table of them (BANNER_TABLES, its bytes)"""
+    tabled = set()
+    for v, (n, sites, why) in BANNER_TABLES.items():
+        if not any(s in w.bls for w in f.walks.values() for s in sites):
+            continue
+        tabled |= set(sites)
+        for k in range(n):
+            b4 = f.b4.u16(v + 2 * k)
+            if b4 not in BANNER_NAMES:
+                f.decide('banner', f'{v + 2 * k:08X}: the banner\'s table names {b4:#x}: no name of BANNER_NAMES')
+                continue
+            b6 = BANNER_NAMES[b4]
+            for j in range(2):
+                if (b4 >> 8 * j & 0xFF) != (b6 >> 8 * j & 0xFF):
+                    f.bytes.append((v + 2 * k + j, b4 >> 8 * j & 0xFF, b6 >> 8 * j & 0xFF, f'its attack\'s name by its +4 {k}, BN4\'s '
+                                    f'chip {b4} at BN6\'s id {b6} (xreg4_names: a name alone), its {("low", "high")[j]} byte'))
+        f.notes.append(f'{v:08X}: its attacks\' names on the banner by its +4 ({why}), each BN6\'s id')
     for e, w in sorted(f.walks.items()):
         for site, t in sorted(w.bls.items()):
             if t not in BANNER:
                 continue
             f.aim[t] = BANNER[t]
-            if t not in (0x08016454, 0x080164B4):
+            if t not in (0x08016454, 0x080164B4) or site in tabled:
                 continue
             # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A: the pool word loaded into r0
             # just before, its value a name of BANNER_NAMES)

@@ -6,6 +6,11 @@
    "kind": "T3",
    "type": "0x39",
    "what": "BurnerMan's flames: their animation set in their init in the battle's set-up (0x080D41AE), their sprite updated by the third kind's after-state (0x080D4164: 0x080144FE, BN6's 0x0801BCA6) from the fight's first frame in both games, while their own update waits on the time-stop test (BN6's XV_FIGHT_STOP a frame longer): their sprite by the fight's frames, burnerman_v1's t1 their count 1 in BN4 and at BN6's same fight frame"
+  },
+  {
+   "kind": "T3",
+   "type": "0x5B",
+   "what": "VideoMan's recorders: their animation set in their init at his spawn's end in the battle's set-up (0x080D8D3E, his init's two calls of 0x080C2DDC), their sprite updated by the third kind's after-state (0x080D8CC0: 0x080144FE, BN6's 0x0801BCA6) from the fight's first frame in both games, while their own update waits on the fight's flags (BN6's XV_FIGHT_FLAGS a frame on): their sprite by the fight's frames, videoman_v1's t1 their frame's count (+0x91) 1 in BN4 and at BN6's same fight frame"
   }
  ]
 }
