@@ -22,6 +22,7 @@
 #include "run.h"
 #include "shop.h"
 #include "xguardian.h"
+#include "xguardian_bn4.h"
 #include "xrecords.h"
 #include "visitor_families.h"
 #include "visitors.h"
@@ -533,6 +534,9 @@ static int older_guardians(FILE *out) {
 				if (acts >> act & 1) flagged += older_guardian_act(out, p, act, x->name);
 			if (p) fprintf(out, "  %-12s %-11s later cycles: SP %d\n", x->name, guardian(p)->name, xguardian_hp(p, 3));
 		}
+		/* (and BN4's own of its deep group alone, in its Undernet's deep pool: LaserMan, xguardian_bn4_deep) */
+		for (int navi = GUARDIAN_BN4_FIRST; x->xrom - 1 == XROM_BN4_RED_SUN_US && x->like == BIOME_UNDERNET && navi <= GUARDIAN_BN4_LAST; ++navi)
+			if (xguardian_bn4_deep(navi, x->group)) flagged += deep_guardian(out, navi);
 	}
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi) flagged += deep_guardian(out, navi);
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)

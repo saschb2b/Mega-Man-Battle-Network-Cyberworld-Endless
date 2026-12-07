@@ -1,0 +1,19 @@
+{
+  "about": "BN4 Red Sun's LaserMan V1 (BN4's enemy 0xD0) alone at (5,2), MegaMan idle at (2,2) with 2000 HP, as laserman_v1, with a Hole on each side as the fight begins (BN4's panel type 0xB at (1,3) and (6,1), the engine's 16 in BN6: XPANEL_HOLE): his update's first call counts them each frame (BN4_PANEL_COUNT, BN6_PANEL_COUNT) into his +0x60 and steps his heal's count at his +0x22, and his decision takes no DarkLase while any stand (tests/xdiff/legit.json, bn4, allowed; docs/multirom/bn4-navis.md, LaserMan built)",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "D0@52",
+  "mm": "22",
+  "hp": 2000,
+  "frames": 1200,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1,
+  "panels": [
+    "13:B/10",
+    "61:B/10"
+  ]
+}

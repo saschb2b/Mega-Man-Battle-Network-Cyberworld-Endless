@@ -1902,8 +1902,9 @@ eleven decisions an earlier attempt left open (12 November 2026) closed so:
   given 16, and the count is BN6's `BN6_PANEL_COUNT` (`0x0800CDB4`, the
   chips' pair for the DS chips' power).
 - **BurnerMan's helper copied** (`0x080BDD2C`, `NAVI_COPIED`): a free panel
-  on the other side's player's row, his step's target; NormalNavi's
-  `0x080B56A4` is walked as ColdMan's HealNavi helper was.
+  on the other side's player's row, his step's target, as ColdMan's HealNavi helper was;
+  NormalNavi's `0x080B56A4` (where to move next) moves with his code, as the
+  other build's NormalNavi helpers do.
 - **His collision's flag by a shift** (`collision_flags`): his init's
   `movs r0,#1; lsls r0,r0,#17` before BN4's set flag (0x20000) is BN6's
   struct2 flag 1; `back_value` hands the `lsls` alone, which read 0 and
@@ -1917,7 +1918,15 @@ eleven decisions an earlier attempt left open (12 November 2026) closed so:
 
 `bn4_laserman_control` PASSes. **`laserman_v1` PASSes** over its 1200
 fight frames: his decisions, his own states, his strikes and his sounds.
-MUTATIONS_PLACEHOLDER
+`laserman_sp` PASSes too (his SP's palette, 10, set at his spawn's end).
+Three mutations break his port and each is caught: a kept CurAction at BN4's
+number (t1), his sound 0x101's pool word at the pool's third slot (t76) and
+his strike spawned at his laser's dispatch number (t1001). `laserman_holes`
+sets a Hole on each side as the fight begins (`panels`), for his count of
+them. Not reached by the specs, MegaMan idle: DarkLase (his state 12, taken
+where his HP is at half or less and no Hole stands) and so the Holes his
+laser leaves; a mutation of its panel type passes `laserman_v1` and
+`laserman_sp` unseen.
 
 **His place in a run**: BN4's records set him in its deep group alone (its
 net group 0x94, the Undernet's and Black Earth's maps), where Red Sun has
