@@ -3,7 +3,7 @@ type: Feature
 title: "The board's HP as BN5's, as built"
 description: "The board's HP as BN5's: digits under units, the Darkloid's HP carried into and out of his battle and kept in `run.lib`, and his heal, a tenth of his max per dark panel round him."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T01:16:13Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T19:40:00Z }
 ---
 
 # The board's HP as BN5's, as built (25 October 2026)

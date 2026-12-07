@@ -3,7 +3,7 @@ type: Feature
 title: "The par's prize, as built"
 description: "The par prize as built, BN5's tiers exactly, with its game-design reasoning: the Darkloid's own SP two under par and his V1 at par where the registry holds his chips (ShadeMan's, BlizzardMan's, CosmoMan's, CloudMan's), else a Server's chip and one a tier lower, zenny over par from 1000 to 2000 by act (`lib_prizes.c`)."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T01:55:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:21:00Z }
 ---
 
 # The par's prize, as built (25 October 2026)

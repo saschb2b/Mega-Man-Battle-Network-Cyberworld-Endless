@@ -3,7 +3,7 @@ type: Decision Record
 title: "The owner's decisions"
 description: "The owner's Liberation decisions: dark layer first, co-op later, the run's Souls and Crosses as teammates in BN5's places, acts 5-6 tuned after the team, BN5's par tiers exactly, a found route kept as a third way, the Darkloid's board HP held to BN5's."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T13:43:58Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:21:00Z }
 sources:
   - id: owner
     resource: "The owner's decisions, given in the project's sessions and written down here"
