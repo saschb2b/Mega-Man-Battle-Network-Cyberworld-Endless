@@ -13,6 +13,7 @@
 #include "emu.h"
 #include "rom.h"
 #include "xnavi.h"
+#include "xnavi_recipe.h"
 #include "xvirus.h"
 #include "xvirus_grow.h"
 
@@ -27,7 +28,7 @@
  * for all six: NapalmMan 43918, Meddy 30937, GyroMan 47829, SearchMan
  * 44022, MagnetMan 49776, DarkProto (BN5's ProtoMan) 38370; Nebula's
  * LarkMan 19368 in this room's tail, GridMan 29632 in his own room's,
- * FREE_NEBULA_SPRITES) */
+ * FREE_NEBULA_SPRITES; Nebula Grey 45984 in his, FREE_NEBULA_GREY_ART) */
 static const struct { uint8_t navi, number; uint32_t at, room; } PLACES[] = {
 	{ BN5_NAVI_COLONEL, XNAVI_SPRITE_FIRST + 0, FREE_NAVI_SPRITES + 0x00000u, 0xC000u },
 	{ BN5_NAVI_SHADOWMAN, XNAVI_SPRITE_FIRST + 1, FREE_NAVI_SPRITES + 0x0C000u, 0x9000u },
@@ -48,6 +49,7 @@ static const struct { uint8_t navi, number; uint32_t at, room; } PLACES[] = {
 	{ BN5_NAVI_PROTOMAN, XNAVI_SPRITE_FIRST + 11, FREE_TEAM_SPRITES + 0x37000u, 0x9800u },
 	{ BN5_NAVI_LARKMAN, XNAVI_SPRITE_FIRST + 17, FREE_NAVI_SPRITES + 0x76000u, 0x5000u },
 	{ BN5_NAVI_GRIDMAN, XNAVI_SPRITE_FIRST + 18, FREE_NEBULA_SPRITES, 0x8800u },
+	{ BN5_NAVI_NEBULA_GREY, XNAVI_SPRITE_FIRST + 21, FREE_NEBULA_GREY_ART, XN_GREY_SPRITE_ROOM },
 };
 #define NPLACES ((int)(sizeof PLACES / sizeof *PLACES))
 _Static_assert(FREE_NAVI_SPRITES + 0x7B000u <= XNAVI_ARMS, "the sprites' places end before the arm points'");

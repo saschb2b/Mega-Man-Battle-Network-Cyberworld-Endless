@@ -1,0 +1,13 @@
+{
+ "name": "MetalMan's GearChng's spawn's r3, each game's leftover",
+ "spawn_leftover": {
+  "kind": "T4",
+  "type": "0x65",
+  "word": "0x3C",
+  "bn4": [
+   "battle state"
+  ],
+  "bn6": "0x3"
+ },
+ "why": "BN4's fourth-kind spawn (0x08003344 through 0x08003210) stores the caller's r1 to r3 at the object's +0x34 to +0x3C and r4 at +4, as BN6's twin through the dispatch's spawner does; MetalMan's spawner of his GearChng (0x080E93E4: push {lr}; push {r5}; movs r0,#0x65; the spawn) sets r0 alone, and its one caller, his state 105's end (MegaMan's in BN4, copied with him: 0x080F3ED8, its bl at 0x080F3EDA), sets none, so +0x3C holds what r3 held as each game's state runner called the state: in BN4 the battle state's address, in BN6 3. No code GearChng runs reads its +4 to +7, +0x38 or +0x3C: its routine (0x080E9200 to 0x080E93FC: its init 0x080E9220, update 0x080E922E and states), read (tools/xrecipe_thumb.py), loads +0xB, +0x16 and +0x4C alone of its own. metalman_v1 at t665 (BN4) and t666 (BN6)"
+}

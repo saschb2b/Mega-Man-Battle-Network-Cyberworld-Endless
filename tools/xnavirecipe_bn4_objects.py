@@ -39,6 +39,11 @@ TWINS = {
     0x080139D8: (0x0801AD9E, 'coldman'),
     0x08013F3E: (0x0801B394, 'coldman'),
     0x0801143C: (0x08017E26, 'coldman'),
+    # MetalMan's MetalGear (the third kind's 0x76, an obstacle the obstacles' runner runs: ACTOR_RUNS4), each audited (AUDITS):
+    # its step begun, its states run from its table with its HP, its generic 5 (pushed, BN6's gear's own: 0x080D8FD4's table)
+    0x080139A0: (0x0801AD6A, 'metalman'),
+    0x0801427A: (0x0801B878, 'metalman'),
+    0x080112C4: (0x08017CC0, 'metalman'),
 }
 # the collision data's offsets his code names that the families' (xrecipe_bn4.COLL4TO6) lack: BN4's -> BN6's, each from both
 # games' code
@@ -100,6 +105,25 @@ AUDITS = {
                                      "+0xC and a step by a table where its panel's flags have 0x20, 0x08017EA2), the second "
                                      "likewise BN6's. A pushed cube slides by BN6's rule, as a pushed foe does (bn4_chip_magbolt's "
                                      "notes); ColdMan's ice cube's slot 5, no ColdMan spec pushes one"),
+    (0x080139A0, 0x0801AD6A): ('ok', "an obstacle's step begun (MetalMan's MetalGear's update, 0x080DBE6C), each engine's own: "
+                                     "BN4_STEP_BEGIN's kin without the heavy hit's clear (0x080139D8 has it), BN6's the same steps "
+                                     "(0x0801AD6A, the kin before 0x0801AD9E). BN4 clears its sprite's +0x15 high nibble (0x08002E44) "
+                                     "only while the battle runs (0x08007A8C's bit 0), BN6 (0x08002DD8, the same body) every frame "
+                                     "before its test: a frame of the paused opening apart, the differential's to show"),
+    (0x0801427A, 0x0801B878): ('ok', "the obstacles' runner (r0 the state table, its CurAction +9 the entry run), each engine's own: "
+                                     "BN4's generic 0-5 and own from 6, BN6's 0-7 and from 8 (its one caller, 0x080D8FD4, BN6's gear "
+                                     "of the same states: 0 and 2 its own, 5 0x08017CC0), so the MetalGear's table is handed in BN6's "
+                                     "layout (actors) and its own states' numbers shift. Its steps the same (its final damage taken "
+                                     "from its HP with the hit's sound, ended where its HP runs out, its statuses), but: BN6 ends it "
+                                     "on a hit of BN6_ACTOR_ENDING_HITS (0x0C800002, BN4's the same word) only where its +0x64 is 0, "
+                                     "its HP zeroed (BN4 keeps it), and on its flags' second word's 0x8000 too. His gear's +0x64 "
+                                     "is never written (0, so ended as BN4's) and no code of it reads its HP after; a gear struck "
+                                     "so is not reached by metalman_v1 (MegaMan idle)"),
+    (0x080112C4, 0x08017CC0): ('ok', "an obstacle's state 5, pushed (the MetalGear's slot; BN6's gear's, 0x080D9008's fifth): three "
+                                     "steps by its +0xD, the third the same body, the first and second the same steps but its slide "
+                                     "4 px a frame faster in BN4 (0x80000 against BN6's 0x60000, 0x08011364) and BN4's stop on its "
+                                     "panel type 0xA (none in BN6). A pushed gear slides by BN6's rule, as ColdMan's pushed cube "
+                                     "does; no MetalMan spec pushes one"),
     # (the symbol map's pairs by their calls alone, bn6f's names: each body read in both ROMs, and judged where they are called)
     (0x0801466A, 0x0801BE28): ('ok', "called by his companion's and his cloud's (the third kind's 0x6A) updates only while the battle "
                                      "is not running (0x08007A8C's bit 0 clear, BN6's 0x0800A0F0 the same body), in its place: "
@@ -146,6 +170,8 @@ COPIED = {
 FLIPPED_EFFECTS = {
     0x080D8840: (0x080D8830, 0x080D8832, "his shot's hit (the third kind's 0x57): r4 8 ORed with the RNG's bit 1 shifted to bit 9, "
                                          "BN4_SPAWN_EFFECT's flip, the id its low byte"),
+    0x080F3E4A: (0x080F3E46, 0x080F3E48, "MetalMan's fist's landing (MegaMan's state 105's step, 0x080F3E36): r4 0x47 ORed with his "
+                                         "side shifted to the second byte, BN4_SPAWN_EFFECT's flags, the id its low byte"),
 }
 # effects his code spawns by an id read from a table by his version (ldr r2,=table; ldrb r4,[r2,version]; then the other
 # side ORed into r4's second byte, BN4_SPAWN_EFFECT's flags): the effect's site -> (the table, in a block he moves, its
@@ -165,6 +191,8 @@ FIGHT_FLAGS4 = 0x08007A8C
 FIGHT_GATED = {
     0x32: "ThunderMan's companion's update (0x080C3B42) and his cloud's (0x080DAB26): each gated on bit 0, else the paused "
           "blink alone; thunderman_v1's cloud a step ahead at the battle's offset before (+7 2 against 1 at t1)",
+    0x3F: "MetalMan's MetalGears' state 0 (0x080DBEFA): on to their own state 6 at bit 0, else the paused blink; metalman_v1's "
+          "gears a step ahead at the battle's offset before (+9 8 and +0xB 4, their slide begun, against BN4's 6 and 0 at t1)",
 }
 # ... and where they wait on the battle's time-stop test instead (BN4's 0x08007948: the flags' bit 4, set through the paused
 # opening; BN6's 0x0800A098 the same body), every call of it in his recipe aimed at XV_FIGHT_STOP (bit 4 through the fight's
@@ -324,13 +352,22 @@ T4_SPRITE_TABLES = {
     0x080E589C: dict(ty=0x31, entry=4, sprite=(0, 1), kinds=(0, 1, 2),
                      why="the fourth kind's 0x31's kinds (4 bytes each: its sprite's list offset and number, its animation, its "
                          "palette), read by its init (0x080E58E2, by +4); SearchMan's states spawn kind 0 (0x080F13C4), the "
-                         "third kind's 0x60 kinds 1 and 2 (0x080D972A, 0x080D97E4: movs, then its side ORed in above the byte)"),
+                         "third kind's 0x60 kinds 1 and 2 (0x080D972A, 0x080D97E4: movs, then its side ORed in above the byte)",
+                     by={'MetalMan': (5,)}),   # (MetalMan's init's tail spawns kind 5, list 4's 0x39, at 0x080C79B2: his alone)
+}
+
+
+# ... and a fourth-kind type's kinds' table of numbers alone before its routine, copied with its region (its bytes raw)
+T4_KIND_TABLES = {
+    0x080E5E28: dict(ty=0x35, why="the fourth kind's 0x35's kinds (4 bytes each: its frames, its blink's period, its count and "
+                                  "step), read by its init (0x080E5E6E, by +4): MetalMan's cracked panels' marker (0x080D8664)"),
 }
 
 
 def t4_regions(f):
-    """a moved fourth-kind type whose kinds' table lies before its routine (T4_SPRITE_TABLES): its region from the table on"""
-    for v, t in T4_SPRITE_TABLES.items():
+    """a moved fourth-kind type whose kinds' table lies before its routine (T4_SPRITE_TABLES, T4_KIND_TABLES): its region from
+    the table on"""
+    for v, t in list(T4_SPRITE_TABLES.items()) + list(T4_KIND_TABLES.items()):
         m = getattr(f, 'moved4', {}).get(t['ty'])
         if m is None or m['lo'] <= v:
             continue
@@ -345,7 +382,8 @@ def t4_sprite_tables(b4, f, alloc):
         m = getattr(f, 'moved4', {}).get(t['ty'])
         if m is None:
             continue
-        for k in t['kinds']:
+        kinds = t.get('by', {}).get(f.name, t['kinds'])
+        for k in kinds:
             at = v + t['entry'] * k
             lst, num = b4.u8(at + t['sprite'][0]), b4.u8(at + t['sprite'][1])
             s = X4.list4_sprite(b4, f, alloc, num) if lst == 0x10 else None
@@ -356,7 +394,7 @@ def t4_sprite_tables(b4, f, alloc):
                                                                     f'BN4, {s["to_index"]:#x} copied'))
         loads = {site for e, w in f.walks.items() if m['lo'] <= e < m['hi'] for site, x in w.bls.items() if x == X4.BN4['sprite_load']}
         f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and any(d[1].startswith(f'{a:08X}:') for a in loads))]
-        f.notes.append(f'its fourth-kind {t["ty"]:#x}\'s kinds by its table {v:08X}: {", ".join(map(str, t["kinds"]))}')
+        f.notes.append(f'its fourth-kind {t["ty"]:#x}\'s kinds by its table {v:08X}: {", ".join(map(str, kinds))}')
 
 
 def list5_sprites(b4, b6, f, alloc):
@@ -661,6 +699,10 @@ LIST_MOVES = {3: 4}
 # layout at the top of the Navi's home (XN_HOME_ACTOR, below which his veneers and shims stay), the pool word that names
 # BN4's aimed there (a number row), and the object's own code's CurAction from 6 shifted. One actor a Navi
 ACTOR_RUN4 = 0x08013F3E
+# ... and BN4's obstacles' runner (0x0801427A: an actor with HP, its final damage taken each frame; MetalMan's MetalGear), whose
+# table is laid out as the actors' runner's and whose twin (BN6's 0x0801B878, its gear's) is called as it is, no shim: runner ->
+# the shim of the project's its calls are aimed at (xnavi_init.c ACTOR_RUN and OBSTACLE_RUN: BN6's runner, the ended actor's HP kept)
+ACTOR_RUNS4 = {ACTOR_RUN4: 'XN_BN4_ACTOR_RUN', 0x0801427A: 'XN_BN4_OBSTACLE_RUN'}
 HOME_ACTOR = 0x800 - 0x40   # (xnavi_recipe.h XN_HOME_ACTOR: XV_HOME_SIZE less 16 entries)
 GENERIC6 = X4.GENERIC6
 # a moved third-kind type's kinds' table just below its routine, read by its init by the object's +4: table -> its type,
@@ -669,7 +711,55 @@ T3_KIND_TABLES = {
     0x080D89C0: dict(ty=0x59, why="ColdMan's ice cube's kinds by its +4, his version (4 of 6 bytes: its animation, a byte no code "
                                   "reads, its HP / 2 (0 HP 1), the effect's kind its break spawns, its break's sound, a u16), "
                                   "read by its init (0x080D8A38) and its break (0x080D8B5A, 0x080D8B88)"),
+    0x080D8580: dict(ty=0x56, why="MetalMan's falling fist's kinds by its +4 (7 of 6 bytes: its sprite's number in list 3, "
+                                  "its animation, its collision region's two bytes, its screen shake, its panel: 0 left, 1 cracked, "
+                                  "else broken), read by its init (0x080D85D8); its sprites T3_LIST_TABLES'"),
 }
+# a moved third-kind type's kinds' table holding its sprite's number of a list the families' room does not grow (LIST_MOVES), the
+# list a movs of its init's load: each kind he spawns copied into list 4 (its byte the copy's), the movs list 4's. table -> its
+# type, the entry's size, the kinds he spawns, the number's byte, the list's movs and the load, why
+T3_LIST_TABLES = {
+    0x080D8580: dict(ty=0x56, entry=6, kinds=(2, 3, 4, 5), number=0, movs=0x080D85DE, load=0x080D85E4,
+                     why="his fist's kinds: his third-kind 0x8F spawns kind 2 + his version (0x080DF490), list 3's 0x49 each; "
+                         "kinds 0, 1 and 6 (list 3's 0x31) are other objects' (0x080E5D3E, 0x080EAE56, 0x080EE656), not his"),
+}
+
+
+def t3_list_tables(b4, f, alloc):
+    """T3_LIST_TABLES of his moved types: each kind's sprite copied into list 4 (or another Navi's copy), its byte the copy's,
+    its load's list movs list 4's; the sprite decision at the load answered"""
+    for v, t in T3_LIST_TABLES.items():
+        if t['ty'] not in f.moved3:
+            continue
+        w = next((w for w in f.walks.values() if t['movs'] in w.insns), None)
+        i = w.insns[t['movs']] if w else None
+        if i is None or i.form != 'movs' or i.f[0] != 1 or i.f[1] & 3 or i.f[1] // 4 not in LIST_MOVES:
+            f.decide('sprite', f'{t["movs"]:08X}: its table\'s list is no movs of r1 of a list LIST_MOVES moves')
+            continue
+        lst = i.f[1] // 4
+        to = LIST_MOVES[lst]
+        for k in t['kinds']:
+            at = v + t['entry'] * k + t['number']
+            num = b4.u8(at)
+            sp = next((x for x in f.attack_sprites if (x['list'], x['index']) == (lst, num)), None) or navi_sprite(f, alloc, lst, num)
+            if sp is None:
+                p, raw = X4.sprite(b4, X4.BN4['sprites'], lst, num)
+                if raw is None:
+                    f.decide('sprite', f'{at:08X}: its table\'s kind {k} draws {lst}:{num:#x}, not one the generator reads')
+                    continue
+                X4.lists_room(alloc)
+                sp = dict(list=lst, index=num, to_list=to, to_index=alloc.list4, at=alloc.art,
+                          room=X4.rounded(len(raw), X4.ROOM_ATTACK), lz=bool(p & 0x80000000))
+                f.attack_sprites.append(sp)
+                alloc.list4 += 1
+                alloc.art += sp['room']
+                navi_sprite_add(f, alloc, sp)
+            f.bytes.append((at, num, sp['to_index'], f'its third-kind {t["ty"]:#x}\'s kind {k}: list {lst} {num:#x} in BN4, list {to} '
+                                                     f'{sp["to_index"]:#x} copied'))
+        f.imms.append(dict(at=t['movs'], form='THUMB_MOVS', rd=1, rn=0, was=4 * lst, now=4 * to,
+                           why=f'its object\'s sprite\'s list: {lst} in BN4, copied into {to} (T3_LIST_TABLES)'))
+        f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and d[1].startswith(f'{t["load"]:08X}:'))]
+        f.notes.append(f'its third-kind {t["ty"]:#x}\'s kinds by its table {v:08X}: {", ".join(map(str, t["kinds"]))} ({t["why"]})')
 
 
 def t3_kind_regions(f):
@@ -689,7 +779,7 @@ def actors(b4, f, pairs):
     home's HOME_ACTOR, the pool word that names BN4's table aimed there, its own code's CurAction from 6 shifted"""
     f.actor_states = []
     for e, w in sorted(f.walks.items()):
-        for site in sorted(s for s, t in w.bls.items() if t == ACTOR_RUN4):
+        for site, run in sorted((s, t) for s, t in w.bls.items() if t in ACTOR_RUNS4):
             reg = X4.own_region(f, e)
             tab, chain = T.back_value(w, site, 0)
             if f.actor_states or reg is None or reg[2] is None or tab is None or len(chain) != 1 or chain[0][1] != 'ldr_lit' \
@@ -717,11 +807,18 @@ def actors(b4, f, pairs):
             f.actor_states = states
             lit = w.insns[chain[0][0]].lit
             f.numbers.append((lit, tab, f.home + HOME_ACTOR, 'its actor\'s state table: in BN6\'s layout, at its home\'s XN_HOME_ACTOR'))
-            f.aim[ACTOR_RUN4] = ('XN_BN4_ACTOR_RUN', 'BN4_ACTOR_RUN: BN6\'s actors\' runner through the shared shim that ends an actor an '
-                                                     'alliance hit strikes as BN4\'s does, its HP kept (BN6\'s zeroes it, which the ice '
-                                                     'cube\'s break reads: coldman_v1 at t183)')
-            f.notes.append(f'its third-kind {reg[2]:#x} is an actor ({site:08X}: the actors\' runner with its table {tab:08X}, '
-                           f'{len(ents)} states): its table in BN6\'s layout, {len(states)} states, its own from 8, at its home\'s top')
+            if run != ACTOR_RUN4:
+                f.aim[run] = (ACTOR_RUNS4[run], 'BN4_OBSTACLE_RUN: BN6\'s obstacles\' runner (BN6_OBSTACLE_RUN) through a shim that ends '
+                                                'an obstacle an alliance hit strikes as BN4\'s does, its HP kept (BN6\'s zeroes it: '
+                                                'metalman_v1 at t43, his MetalGear)')
+                f.notes.append(f'its third-kind {reg[2]:#x} is an obstacle ({site:08X}: the obstacles\' runner with its table {tab:08X}, '
+                               f'{len(ents)} states): its table in BN6\'s layout, {len(states)} states, its own from 8, at its home\'s top')
+            else:
+                f.aim[ACTOR_RUN4] = ('XN_BN4_ACTOR_RUN', 'BN4_ACTOR_RUN: BN6\'s actors\' runner through the shared shim that ends an actor an '
+                                                         'alliance hit strikes as BN4\'s does, its HP kept (BN6\'s zeroes it, which the ice '
+                                                         'cube\'s break reads: coldman_v1 at t183)')
+                f.notes.append(f'its third-kind {reg[2]:#x} is an actor ({site:08X}: the actors\' runner with its table {tab:08X}, '
+                               f'{len(ents)} states): its table in BN6\'s layout, {len(states)} states, its own from 8, at its home\'s top')
             for e2, w2 in sorted(f.walks.items()):
                 if X4.own_region(f, e2) == reg:
                     addrs = sorted(w2.insns)
@@ -736,6 +833,8 @@ def actors(b4, f, pairs):
 # 1's, r3 the id; BN6's support chips' step 4, 0x0800BA0A and 0x0800BA14) and tells whether it is up (0x0801E754): three shims
 # of the project's (xnavi_install.c banner_set) at the last bytes of BN4's Navis' code room, each BN4 call aimed at one
 BANNER_AT = 0x08800000 + 0x750000 - 0x80   # (xnavi_recipe.h XN_BN4_SHIMS, XN_BN4_BANNER: XN_BN4_ART less 0x80)
+# ... and the obstacles' runner's shim below them (XN_BN4_OBSTACLE_RUN, 0x50 bytes): the Navis' code room ends there
+CODE_END = BANNER_AT - 0x50
 BANNER = {
     0x08016454: ('XN_BN4_BANNER_SHOW0', 'BN4\'s chip-name banner of side 0 (r0 the id): the banner shim, BN6\'s dispatch 0x0801E792 '
                                         'with r0 0x4C and r3 the id'),
@@ -746,7 +845,7 @@ BANNER = {
 }
 # the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
 # name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
-BANNER_NAMES = {0x17E: 736}   # IceCube
+BANNER_NAMES = {0x17E: 736, 0x17C: 737}   # IceCube (ColdMan's), MetalMan's (claims: bn4-metalman)
 
 
 def banner(f):
@@ -761,7 +860,7 @@ def banner(f):
                 continue
             # (r0 kept across the side's test by a push and a pop, ColdMan's 0x080E9F40-0x080E9F4A: the pool word loaded into r0
             # just before, its value a name of BANNER_NAMES)
-            near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x18 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
+            near = sorted((a, i.lit) for a, i in w.insns.items() if site - 0x20 <= a < site and i.form == 'ldr_lit' and i.f[0] == 0)
             lit = near[-1][1] if near else None
             v = w.lits.get(lit) if lit is not None else None
             if v not in BANNER_NAMES:

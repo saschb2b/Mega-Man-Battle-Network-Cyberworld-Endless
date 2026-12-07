@@ -1,0 +1,1 @@
+Where BN5 dresses the Graveyard as its Nebula Area, the run's last act's guardian is BN5's Nebula Grey in half those runs, so its arena's guardian and his staging change (issue #1057; src/core/run.c, deep_xguardian).

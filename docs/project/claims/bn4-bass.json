@@ -2,9 +2,48 @@
   "branch": "bn4-bass",
   "what": "BN4's Bass (ids 228-230: Bass, BassSP, BassXX) moved into BN6's engine past BN4's 25 seats, on seat 13 (BN4's ShadeMan's, id 180, not moved: BN5's ShadeMan is), proved by xdiff, a place in a run (issue #1057)",
   "takes": {
-    "enemy_ids": [["0x3B4", "0x3B7"]],
-    "navi_ai": [["61", "61"]],
-    "list2": [["0x4D", "0x4D"]]
+    "enemy_ids": [
+      [
+        "0x3B4",
+        "0x3B7"
+      ]
+    ],
+    "navi_ai": [
+      [
+        "61",
+        "61"
+      ]
+    ],
+    "list2": [
+      [
+        "0x4D",
+        "0x4D"
+      ]
+    ],
+    "dispatch3": [
+      [
+        "0x0F",
+        "0x0F"
+      ],
+      [
+        "0x11",
+        "0x11"
+      ],
+      [
+        "0x13",
+        "0x13"
+      ],
+      [
+        "0x1A",
+        "0x1A"
+      ]
+    ],
+    "dispatch4": [
+      [
+        "0xE8",
+        "0xEA"
+      ]
+    ]
   },
   "units": [
     "BN4 Navi Bass"

@@ -1,0 +1,18 @@
+{
+ "name": "MetalMan's 0x90's spawn's r4, each game's leftover",
+ "spawn_leftover": {
+  "kind": "T3",
+  "type": "0x90",
+  "word": "0x04",
+  "bn4": [
+   "raw",
+   0
+  ],
+  "bn6": [
+   "T1:0x1a0#0",
+   "ai",
+   128
+  ]
+ },
+ "why": "BN4's third-kind spawn (0x080032F0 through 0x08003210) stores the caller's r4 at the object's +4 as a word, as BN6's twin through the dispatch's spawner does; MetalMan's spawner of his 0x90 (0x080DF4BC: push {r6,lr}; push {r0-r3,r5}; movs r0,#0x90; the spawn) then writes +4's byte alone from the caller's r3 (0x080DF4CE: strb r3,[r6,#4], his version), and its one caller, his state 104 (MegaMan's in BN4, copied with him: its bl at 0x080F3C8E) sets r0-r3 alone, so +5 to +7 hold r4's upper bytes as each game's state runner left it: in BN4 0, in BN6 an AI data's address's (0x41, 0x03, 0x02: the comparator names the word MegaMan's AI data's +0x80). No code 0x90 runs reads its +5 to +7: its type routine (0x080DF36C), init (0x080DF38C), update (0x080DF3EE) and its states (0x080DF418 on), read (tools/xrecipe_thumb.py), load +4's byte alone (0x080DF490: ldrb r4,[r5,#4], the kind of the fist it spawns). metalman_v1 at t154 (BN4) and t155 (BN6)"
+}
