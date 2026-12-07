@@ -1,6 +1,6 @@
 {
   "branch": "bn5-darkmegaman",
-  "what": "BN5's DarkMegaMan (0x18F, mission 4's Darkloid) moved into BN6's engine as one of the player's kind (BN5's own: type 2, AI 23; BN6's AI 23 of that kind, its defaults), ids 0x3F8-0x3FB, proved by xdiff, a place in a run (issue #1057); seat 20's Navi AI 46 left unused: he is no Navi of the Navi tables; his guardian number 67 (src/layer/guardians.h) as a dark layer's Darkloid",
+  "what": "BN5's DarkMegaMan (0x18F, mission 4's Darkloid) moved into BN6's engine as one of the player's kind (BN5's own: type 2, AI 23; BN6's AI 23 of that kind, its defaults), ids 0x3F8-0x3FB, proved by xdiff, a place in a run (issue #1057); seat 20's Navi AI 46 left unused: he is no Navi of the Navi tables; his guardian number 23 (an unused number of the enemy table's Navis, inside rivals.sav and Profile.navi_beaten) (src/layer/guardians.h) as a dark layer's Darkloid",
   "takes": {
     "enemy_ids": [
       [
@@ -10,14 +10,14 @@
     ],
     "free_rom": [
       [
-        "0x4C2000",
-        "0x4C5FFF"
+        "0x4C6000",
+        "0x4C9FFF"
       ]
     ],
     "guardian_navi": [
       [
-        "67",
-        "67"
+        "23",
+        "23"
       ]
     ]
   },
