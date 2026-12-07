@@ -1,0 +1,11 @@
+{
+ "about": "Nebula Grey V1 (BN5's 0x173, BN6's 0x3FC) alone at (5,2), as BN5's story record 0x4F sets him, MegaMan idle at (2,2) and kept from harm (safe), every draw of BN6's replayed from BN5's (rng=replay): BN5's last boss in BN6's engine, his own states (BN6's from 8) and his objects (the first kind's 0x1A and 0x23, the third kind's 0x4F, 0xB5, 0xB6, 0xBD, 0xBE, the fourth kind's 0x4B, 0x63, 0x68, 0x71, 0x7A, the chips' fire column 0x56) through the dispatch",
+ "kind": "differential",
+ "foes": "173@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 1800,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "safe": 1
+}

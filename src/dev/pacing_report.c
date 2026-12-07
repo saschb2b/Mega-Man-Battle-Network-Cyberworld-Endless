@@ -540,6 +540,7 @@ static int older_guardians(FILE *out) {
 	older_by_act(out);
 	/* (and Nebula's two, the deep's alone: docs/game/bosses/bn5-navis.md) */
 	for (int navi = GUARDIAN_NEBULA_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) flagged += deep_guardian(out, navi);
+	flagged += deep_guardian(out, GUARDIAN_NEBULA_GREY);   /* (BN5's last boss, the Graveyard's where BN5 dresses it) */
 	return flagged;
 }
 

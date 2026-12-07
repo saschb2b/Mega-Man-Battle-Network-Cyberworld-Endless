@@ -1,0 +1,34 @@
+[
+ {
+  "name": "Nebula Grey's thunder left at BN5's number",
+  "spec": "nebulagrey_v1",
+  "poke": [
+   "08CCC97E:202A"
+  ],
+  "what": "his dark lightning's spawner (BN5 0x080CA1C6: movs r0,#0x2A, its copy at XN_GREY_CODE + 0x117E) left at 0x2A where the recipe makes it the dispatch's 0xCA: the dispatch's 0x2A runs BN4's families' copy of BN6's thunder, another look"
+ },
+ {
+  "name": "Nebula Grey's state's number",
+  "spec": "nebulagrey_v1",
+  "poke": [
+   "08CCBADE:2008"
+  ],
+  "what": "his attack's CurAction (BN5 0x08103276: movs r0,#8 for setAttack0, BN6's 10, its copy at XN_GREY_CODE + 0x2DE) left at BN5's 8, BN6's own status state"
+ },
+ {
+  "name": "Nebula Grey's effect not renumbered",
+  "spec": "nebulagrey_v1",
+  "poke": [
+   "08CCBBF8:3467"
+  ],
+  "what": "his effect (BN5 0x08103390: adds r4,#0x67, the Navis' 0xB6 in BN6, its copy at XN_GREY_CODE + 0x3F8) left at BN5's 0x67, BN6's own effect of that number"
+ },
+ {
+  "name": "Nebula Grey's thunder's sprite not renumbered",
+  "spec": "nebulagrey_v1",
+  "poke": [
+   "08CCC854:2253"
+  ],
+  "what": "his thunder's sprite (BN5 0x080CA09C: movs r2,#0x53, list 3's 0x53 copied at list 2's 0x97, its copy at XN_GREY_CODE + 0x1054) left at 0x53: list 2's 0x53 another sprite"
+ }
+]
