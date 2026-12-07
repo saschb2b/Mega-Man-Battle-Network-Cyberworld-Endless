@@ -15,6 +15,7 @@
  * number in BN4's list 6 (his mugshot's the same in its list 8, BN4_OW_*: docs/rom/bn4.md, Sprite lists), the BN6 Navi whose
  * chip stands in for his own until his plays (his element's, else his kind's: docs/game/bosses/bn4-navis.md), the animations
  * his overworld sprite stands in facing each diagonal (BN4_OW_VIEWS*, read off his sprite) and his look on a card. A Navi joins with his line once his spec PASSes (docs/multirom/bn4-navis.md), every mutation of it caught. */
+#define BN4_PLATE_NONE 0xFF   /* (a Navi BN4's bracket draws no plate of: Duo) */
 static const struct {
 	uint8_t v1, plate, ow, kin, views[4];
 	Guardian look;
@@ -32,6 +33,9 @@ static const struct {
 	{ 0xC0, BN4_PLATE_SPARKMAN, BN4_OW_SPARKMAN, 2, BN4_OW_VIEWS_FRONT, { "SparkMan", "The Crackling Spark", GUARDIAN_NO_MUGSHOT, -1, 248, 216, 64 } },   /* tests/xdiff/sparkman_v1.json */
 	{ 0xB8, BN4_PLATE_BURNERMAN, BN4_OW_BURNERMAN, 1, BN4_OW_VIEWS, { "BurnerMan", "The Roaring Burner", GUARDIAN_NO_MUGSHOT, -1, 240, 112, 40 } },   /* tests/xdiff/burnerman_v1.json */
 	{ 0xBC, BN4_PLATE_COLDMAN, BN4_OW_COLDMAN, 6, BN4_OW_VIEWS, { "ColdMan", "The Biting Frost", GUARDIAN_NO_MUGSHOT, -1, 136, 208, 248 } },   /* tests/xdiff/coldman_v1.json */
+	/* (Duo: no plate of BN4's bracket, BN4_PLATE_NONE; JudgeMan's chip his stand-in, BN4 having no Duo chip: no element, a judge
+	 * of mankind by his kind) */
+	{ 0xE0, BN4_PLATE_NONE, BN4_OW_DUO, 15, BN4_OW_VIEWS_FOUR, { "Duo", "The Judging Comet", GUARDIAN_NO_MUGSHOT, -1, 168, 152, 224 } },   /* tests/xdiff/duo_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
 
@@ -58,7 +62,7 @@ const Guardian *xguardian_bn4_look(int navi) {
 
 int xguardian_bn4_plate(int navi) {
 	int k = line_of(navi);
-	return k >= 0 ? proved[k].plate : -1;
+	return k >= 0 && proved[k].plate != BN4_PLATE_NONE ? proved[k].plate : -1;
 }
 
 int xguardian_bn4_ow(int navi) {

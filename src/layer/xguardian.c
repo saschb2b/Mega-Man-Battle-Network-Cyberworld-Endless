@@ -169,7 +169,7 @@ static int navi_chip_of(int navi, int v) {
  * Navi chips three a seat from Roll's (BN4_NAVI_CHIPS: V1, SP, DS); 0 none */
 static int bn4_chip_of(int navi, int v) {
 	int seat = navi - GUARDIAN_BN4_FIRST;
-	const XChipReg4 *r = guardian_bn4(navi) ? xreg4_of(BN4_NAVI_CHIPS + 3 * seat + v) : NULL;
+	const XChipReg4 *r = guardian_bn4(navi) && navi != GUARDIAN_BN4_DUO ? xreg4_of(BN4_NAVI_CHIPS + 3 * seat + v) : NULL;   /* (BN4 has no Duo chip) */
 	return r && !chips_sits_out(r->bn6) && chips_record(r->bn6) ? r->bn6 : 0;
 }
 
@@ -233,7 +233,7 @@ bool xguardian_navi_chip(int chip) {
 		}
 	/* (BN4's of the Navis a run meets: BN4_NAVI_CHIPS' three a seat) */
 	for (int k = 0; chip > 0 && k < xguardian_bn4_count(); ++k)
-		for (int v = 0; v < 3; ++v) {
+		for (int v = 0; v < 3 && xguardian_bn4_navi(k) != GUARDIAN_BN4_DUO; ++v) {
 			const XChipReg4 *r = xreg4_of(BN4_NAVI_CHIPS + 3 * (xguardian_bn4_navi(k) - GUARDIAN_BN4_FIRST) + v);
 			if (r && r->bn6 == chip) return true;
 		}

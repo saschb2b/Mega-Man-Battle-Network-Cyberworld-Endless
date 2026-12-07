@@ -784,7 +784,9 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
     out, col, row = bytearray(p), i % 8, i // 8
     if out[PANEL_SIDE] == tabs['sides4'][i] and (col in (0, 7) or row in (0, 4)):
         out[PANEL_SIDE] = 0xFF if col in (0, 7) else (start or panels)[8 + col][PANEL_SIDE]
-    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i], tabs['spot'][i]
+    # (+0 the table's where BN4 draws the panel, 0 where it does not: BN4_PANEL_BLINKS' 0x40, the trace's byte there; Duo's back
+    # columns hidden, BN4_PANEL_HIDE and BN6's object_hidePanel)
+    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i] if p[PANEL_IN_FIELD] else 0, tabs['spot'][i]
     out[PANEL_COLUMN], out[PANEL_ROW] = col, row
     # (+7 the side as drawn, the field's update's copy of +3 each frame for the 18 in the field, 0x0800C7F4-0x0800C7F6; +4
     # the side of the field's start, which a grab leaves: bn4_chip_areagrab, BN6's column 4 with +3 0 and +4 1 from t35 on)

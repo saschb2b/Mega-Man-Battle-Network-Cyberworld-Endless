@@ -227,7 +227,7 @@ bool xnavi_recipe_ok(const XNavi *n, char *why, size_t len) {
 	const XVirusFamily *f = &n->code;
 	if (!f->name) return no(why, len, "no name");
 	if (!numbers_ok(n, why, len)) return false;
-	if (f->nstates < 8 || f->nstates > XV_STATES_MAX) return no(why, len, "%d states", f->nstates);
+	if (f->nstates < 8 || f->nstates > XN_STATES_MAX) return no(why, len, "%d states", f->nstates);
 	if (!f->struct1 || !f->struct2 || (f->held && (f->held < BUS || f->held >= BUS + ROM_SIZE)) || (f->held && f->held_chips))
 		return no(why, len, "its records");
 	if (f->ice < 0 || f->ice > XV_ICE_MAX) return no(why, len, "an ice block of size %d", f->ice);

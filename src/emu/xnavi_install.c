@@ -157,7 +157,7 @@ static void records_bn4(const XNavi *n, const Game *g) {
  * words */
 static void records_set(const XNavi *n, const Game *g) {
 	const XVirusFamily *f = &n->code;
-	uint8_t *st = xv_put(f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates, true);
+	uint8_t *st = xv_put(f->home + xn_home_states(n), 4u * (uint32_t)f->nstates, true);   /* (more than a home's 16: its top) */
 	for (int i = 0; st && i < f->nstates; ++i) put32(st + 4 * i, xv_move_ref(f->states[i]));
 	/* (its actor's table in BN6's layout at its home's top, above its veneers: XNavi.actor_states) */
 	if (n->nactor_states > XN_ACTOR_STATES || XV_HOME_VENEERS + (uint32_t)xv_move_veneers() * THUMB_VENEER_SIZE > xn_home_top(n))
@@ -180,7 +180,7 @@ static void records_set(const XNavi *n, const Game *g) {
 		held = f->home + XV_HOME_HELD;
 	}
 	const uint32_t entry[BN6_NAVI_TABLE_COUNT] = {
-		f->home + XV_HOME_STATES, xv_move_ref(n->prestep), xv_move_ref(n->hook_a), f->home + XV_HOME_STRUCT1, f->home + XV_HOME_STRUCT2,
+		f->home + xn_home_states(n), xv_move_ref(n->prestep), xv_move_ref(n->hook_a), f->home + XV_HOME_STRUCT1, f->home + XV_HOME_STRUCT2,
 		xv_move_ref(f->hooks[0]), xv_move_ref(f->hooks[1]), xv_move_ref(f->hooks[2]), xv_move_ref(f->hooks[3]), xv_move_ref(f->hooks[4]),
 		xv_move_ref(f->hooks[5]), xv_move_ref(f->hooks[6]), xv_move_ref(f->hooks[7]),
 	};

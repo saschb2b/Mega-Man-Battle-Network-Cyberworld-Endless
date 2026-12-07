@@ -288,8 +288,18 @@ typedef struct {
  * shims put at its home's top stay below it */
 #define XN_ACTOR_STATES 16
 #define XN_HOME_ACTOR   (XV_HOME_SIZE - 4u * XN_ACTOR_STATES)
-/* The top of a Navi's home its shims may reach: XN_HOME_ACTOR where it has an actor, its home's end else */
-static inline uint32_t xn_home_top(const XNavi *n) { return n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE; }
+/* A Navi's state table: at its home's XV_HOME_STATES, XV_STATES_MAX entries there; one of more (BN4's Duo's 18: BN6's
+ * generic eight and his own ten), XN_STATES_MAX at most, just below its home's top (below its actor's table where it has
+ * one), its veneers and the shims put at its home's top below it (docs/multirom/bn4-navis.md, Duo built) */
+#define XN_STATES_MAX 24
+static inline uint32_t xn_home_states(const XNavi *n) {
+	return n->code.nstates <= XV_STATES_MAX ? XV_HOME_STATES : (n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE) - 4u * (uint32_t)n->code.nstates;
+}
+/* The top of a Navi's home its shims may reach: its state table where it lies at the top, else XN_HOME_ACTOR where it has an
+ * actor, its home's end else */
+static inline uint32_t xn_home_top(const XNavi *n) {
+	return n->code.nstates > XV_STATES_MAX ? xn_home_states(n) : n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE;
+}
 
 /* Whether the recipe holds together (AI index, ids, home, its blocks in
  * the Navis' code room, its data, states, hooks, calls, art); where not,

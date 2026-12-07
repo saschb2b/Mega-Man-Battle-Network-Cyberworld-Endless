@@ -58,7 +58,8 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x09, 'TopMan', 176),
          (0x0B, 'SparkMan', 192),
          (0x22, 'BurnerMan', 184),
-         (0x4A, 'ColdMan', 188))
+         (0x4A, 'ColdMan', 188),
+         (0x2A, 'Duo', 224))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
 # families' too), the dying, the type routine's after-step, the AI data's take: BN6's Navi object does their work
@@ -105,6 +106,10 @@ NAVI_COPIED = {
     0x0800CA4A: 'a Soul Navi\'s attack\'s end with its CurAction alone (BN4_ATTACK_END_BARE: +0x10 0, CurAction 6, the attack\'s '
                 'variables\' first u16 0; none of BN4_ATTACK_END\'s requests, clear or flag): no BN6 routine of its body; copied, its '
                 'CurAction BN6\'s 8, its AI data\'s +0x70 BN6\'s +0xA0',
+    # (Duo's: docs/multirom/bn4-navis.md, Duo built)
+    0x080C3024: 'a panel near the other side\'s player at random (VideoMan\'s block: his column and row by 0x0800A192 (BN6\'s twin '
+                '0x0800D06A), less one each by two draws of the RNG\'s bit 0, held to columns 1-5 and rows 1-2): Duo\'s states\' '
+                'step (0x080C0DEA, 0x080C0E88), another type\'s helper, no BN6 routine of its body; copied',
 }
 # A panel's fields a copied routine reads after BN4's getPanel (bn4_twins.GET_PANEL) past its type (xrecipe_bn4.panel_type's):
 # BN4's offset -> BN6's (bn4.h BN4_PANEL_ALLIANCE, BN6's +3)
@@ -381,12 +386,18 @@ PALETTE4 = (0x0800B9B1, 0x0800B9AC)
 # ---- a call after the state runner (FireMan's; docs/multirom/bn4-navis.md, FireMan built); what its init does past BN6's
 # actor init, its companions among it, is tools/xnavirecipe_bn4_init.py's ----
 
+# Duo's own pre-step (BN4_NAVI_PRESTEP_DUO: BN4's Navi pre-step without its panels' and statuses' chores and with no flinch
+# from a heavy hit) and BN6's bosses' (BN6_NAVI_PRESTEP_D) that stands in for it (navi_update)
+PRESTEP_DUO, PRESTEP6_BOSSES = 0x0801374A, 0x0801AB41
+
+
 def navi_update(f, tw, uw):
     """its type routine's and update's calls: BN4's Navi after-step after its jump table's entry (GutsMan's), or in its update
     after its own call past the runner (FireMan's: pre-step, runner, his call, after-step, present); that call is BN6's post
     hook (table 5, which BN6's Navi frame 0x080F36A8 runs after its status dispatcher, as BN4's runs it after the runner)"""
     f.post = f.pre = None
     f.pres = []
+    f.prestep6 = PRESTEP6
     tcalls = [t for _, t in sorted(tw.bls.items())]
     calls = [t for _, t in sorted(uw.bls.items())]
     if tcalls == [NAVI4['after']] and calls == [NAVI4['prestep'], NAVI4['runner'], NAVI4['present']]:
@@ -408,6 +419,13 @@ def navi_update(f, tw, uw):
         f.post = calls[2]
         f.notes.append(f'its update calls {calls[2]:08X} after its state runner: BN6\'s post hook (table 5); its after-step in its '
                        'update, before the present, BN6\'s after its present in its Navi object\'s routine (0x080F3664)')
+        return
+    if tcalls == [NAVI4['after']] and calls == [PRESTEP_DUO, NAVI4['runner'], NAVI4['present']]:
+        f.prestep6 = PRESTEP6_BOSSES
+        f.notes.append(f'its pre-step its own ({PRESTEP_DUO:08X}, BN4_NAVI_PRESTEP_DUO): BN6\'s bosses\' ({PRESTEP6_BOSSES:08X}, '
+                       'BN6_NAVI_PRESTEP_D, Gregar\'s and Falzar\'s) in its place, the same hits read without a flinch (BN6\'s '
+                       '0x0801AF0E, BN4\'s inline) and the same status tail (0x0801A58E, BN4\'s 0x08013498); BN6\'s runs the panels\' '
+                       'and statuses\' chores BN4\'s skips (0x0801309E, 0x08012DF8, 0x08012FF2, 0x080132E6, 0x0801335A, 0x0800B08E)')
         return
     f.decide('pre-step', f'its type routine calls {tcalls} and its update {", ".join(f"{t:08X}" for t in calls)}, not BN4\'s '
                          'Navi pre-step, runner and present, with its after-step in its type routine or after a call of its own')
@@ -755,6 +773,8 @@ def table_kinds(f):
                     k, _ = T.back_value(w, site, 4)
                     if k is None and site in C.KINDS_BY_VERSION:
                         kinds |= {f.b4.u8(C.KINDS_BY_VERSION[site][0] + v) for v in range(VERSIONS)}
+                    elif k is None and site in C.KINDS_BY_COMPARE:
+                        kinds |= set(C.KINDS_BY_COMPARE[site][0])
                     elif k is None:
                         f.decide('sprite', f'{site:08X}: its third-kind {ty:#x} spawned with a kind (r4) not a constant')
                     else:
@@ -952,7 +972,7 @@ def c_navi(f):
     if f.sound_calls:
         L.append(f'\t\t.sound_calls = {n}_sound_calls, .nsound_calls = {count("sound_calls")},')
     hook_a = f'OWN(0x{f.pre | 1:08X})' if f.pre else f'BN6(0x{NULLSUB_NAVI6:08X})'
-    L += ['\t},', f'\t.versions = {VERSIONS},', f'\t.prestep = BN6(0x{PRESTEP6:08X}), .hook_a = {hook_a},' +
+    L += ['\t},', f'\t.versions = {VERSIONS},', f'\t.prestep = BN6(0x{f.prestep6:08X}), .hook_a = {hook_a},' +
           ('   /* (its hook A its update\'s call before its pre-step) */' if f.pre else ''),
           f'\t.companion = BN6(0x{NO_COMPANION6:08X}), .companion_end = BN6(0x{NO_COMPANION6:08X}), .hide = BN6(0x{NO_COMPANION6:08X}),',
           '\t.sprite_of = -1,   /* (its battle sprite its recipe\'s first: list 2 at its seat\'s number, XNAVI_SPRITE_BN4) */']

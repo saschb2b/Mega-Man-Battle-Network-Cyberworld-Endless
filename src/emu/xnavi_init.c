@@ -87,12 +87,13 @@ static void spawn(Shim *s, const XNavi *n, const XnSpawn *c) {
 	if (c->keep_at) op(s, 0x6028u | (c->keep_at / 4u) << 6);
 }
 
-/* its init's tail entered (XnInit.tail): ldr r1,=tail; mov r0,pc; adds r0,#4 (the instruction past the bx); push {r0}; push
- * {its prologue's low registers}; bx r1, whose own pop {..., pc} comes back here (a pop of pc stays in Thumb on the GBA's
- * ARMv4T, its bit 0 not read) */
+/* its init's tail entered (XnInit.tail): ldr r1,=tail; mov r0,pc; adds r0,#4 or #6 (the instruction past the bx, one
+ * further where a push of its prologue's registers stands between: MetalMan's, which came back to the bx and entered his tail
+ * again for ever); push {r0}; push {its prologue's low registers}; bx r1, whose own pop {..., pc} comes back here (a pop of
+ * pc stays in Thumb on the GBA's ARMv4T, its bit 0 not read) */
 static void tail_call(Shim *s, const XnInit *in) {
 	lit(s, 1, xv_move_ref(in->tail) | 1u);
-	op(s, 0x4678), op(s, 0x3004), op(s, 0xB401);
+	op(s, 0x4678), op(s, in->tail_push ? 0x3006 : 0x3004), op(s, 0xB401);
 	if (in->tail_push) op(s, 0xB400u | in->tail_push);
 	op(s, 0x4708);
 }
@@ -191,10 +192,11 @@ static uint32_t coll_arg_set(const XNavi *n, uint32_t at) {
 #define XN_HIDE_SIZE(f) (XN_HIDE_SHARED + XN_HIDE_STUB * (uint32_t)(f)->nstates)
 /* a stub a state at `at` past `shared` bytes of its shared part, each `ldr r0,[pc,#0]; b at; .word the state`, its state table's
  * words aimed at them; back where the shared part goes (the caller writes it), NULL where they do not fit (xv_fail) */
-static uint8_t *stubs_put(const XVirusFamily *f, uint32_t at, uint32_t shared, uint32_t room) {
+static uint8_t *stubs_put(const XNavi *n, uint32_t at, uint32_t shared, uint32_t room) {
+	const XVirusFamily *f = &n->code;
 	const uint32_t size = shared + XN_HIDE_STUB * (uint32_t)f->nstates;
 	if (at & 3u || size > room) { xv_fail("no room in its home for its states' stubs"); return NULL; }
-	uint8_t *p = xv_put(at, size, true), *st = xv_put(f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates, false);
+	uint8_t *p = xv_put(at, size, true), *st = xv_put(f->home + xn_home_states(n), 4u * (uint32_t)f->nstates, false);
 	if (!p || !st) return NULL;
 	for (int i = 0; i < f->nstates; ++i) {
 		const uint32_t off = shared + XN_HIDE_STUB * (uint32_t)i;
@@ -209,7 +211,7 @@ static uint8_t *stubs_put(const XVirusFamily *f, uint32_t at, uint32_t shared, u
 
 static bool hide_set(const XNavi *n, uint32_t at, uint32_t room) {
 	static const uint16_t shared[7] = { 0xB501, 0x4903, 0x46FE, 0x4708, 0xBC03, 0x468E, 0x4700 };   /* (its ldr's word at +16) */
-	uint8_t *p = stubs_put(&n->code, at, XN_HIDE_SHARED, room);
+	uint8_t *p = stubs_put(n, at, XN_HIDE_SHARED, room);
 	if (!p) return false;
 	for (int i = 0; i < 7; ++i) put16(p + 2 * i, shared[i]);
 	put16(p + 14, 0x46C0);   /* (nop: its word aligned) */
@@ -242,7 +244,7 @@ static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *si
 #define XN_R4_BN6_BITS (BN6_OBJ_RESERVED | 0x04u)
 #define XN_R4_SIZE(f) (XN_R4_SHARED + XN_HIDE_STUB * (uint32_t)(f)->nstates)
 static bool r4_set(const XNavi *n, uint32_t at, uint32_t room) {
-	uint8_t *p = stubs_put(&n->code, at, XN_R4_SHARED, room);
+	uint8_t *p = stubs_put(n, at, XN_R4_SHARED, room);
 	if (!p) return false;
 	put16(p, 0x782C), put16(p + 2, (uint16_t)(0x2100u | XN_R4_BN6_BITS)), put16(p + 4, 0x438C), put16(p + 6, 0x4700);
 	return true;

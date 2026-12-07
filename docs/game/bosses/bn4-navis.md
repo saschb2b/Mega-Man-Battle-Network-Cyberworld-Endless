@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "BN4's Navis as guardians"
-description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
+description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo in the last act's deep pool: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
 tags: [game, bosses, bn4, design]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
 sources:
@@ -72,6 +72,25 @@ deep's pool wherever his band fits ([December](../seasons/december.md)).
 Those not yet moved (NumberMan, VideoMan, KendoMan, MetalMan, LaserMan)
 can join as each is proved.
 
+## Duo
+
+Duo, BN4's last foe, proved on 7 December 2026
+([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md), Duo built), is
+in no net record of BN4's: he is met at the story's end alone. So he
+guards no surface act and no area BN4 dresses; he joins the deep's pool
+of the run's **last act** alone, one place as each of its other Navis,
+as Nebula's story Navis keep to the deep's pool (the owner's rule of 12
+November 2026, [BN5's Navis](bn5-navis.md)). The last act's band (1200 to
+2000) is the one band his V1's 2000 HP fits whole: in the fifth act's he
+would be fought capped at 1500, a final boss made smaller. Never in the
+tournament's rounds: BN4's bracket draws no plate of his. The climax the
+pool feeds (the loop's last guardian before the Nest) is where BN4 puts
+him; the dialectic it serves is the end of a run being BN4's end too, a
+rare sight of the older Net's last foe, not a wall every run meets (one
+place among the pool's). `--guardian 58` (34 plus his seat, 24) puts him
+in every act another game's areas dress, for a look.
+
+
 ## His band
 
 BN5's rule ([BN5's Navis](bn5-navis.md), His band): the lowest of V1 to V3
@@ -139,6 +158,7 @@ as EX, SP):
 | TopMan | ChargeMan | no element: a charge down the row, his top's |
 | SparkMan | ElecMan | the same element |
 | BurnerMan | HeatMan | the same element |
+| Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip) |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):

@@ -38,6 +38,7 @@
 #define BN4_OW_SPARKMAN   0x52 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_BURNERMAN  0x57 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_DUO        0x61 /* (his mugshot's number, BN4_MUGSHOT_FACE: four animations, as WindMan's) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -369,5 +370,25 @@
                                        * each by 0x08009DA0. BN6's 0x0800CCD4 takes its side packed with a direction routine */
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
+
+/* Duo, BN4's last foe (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, Duo built): his own pre-step, his deletion an
+ * engine state of its own, his back columns' panels hidden */
+#define BN4_DUO           0x080C03F4u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_DUO]): jump table 0x080C040C (init 0x080C0418,
+                                       * update 0x080C04E2: BN4_NAVI_PRESTEP_DUO, the runner on BN4_DUO_STATES, the present) */
+#define BN4_DUO_STATES    0x080C04F8u /* his state table: BN4's generic Navi 0, 3, 5, his own 1 and 4 ending in BN4's, his deletion
+                                       * BN4_DUO_DELETED at 2, his own 6-15 */
+#define BN4_DUO_DELETED   0x08010DF9u /* his state 2: BN4's generic 2's (0x08010D4D) by a table of three steps (0x08010E0C): its
+                                       * first the same, the explosions and 0x5A frames, a fade (0x08005AFC, 4, 4) waited on
+                                       * (0x08005B7C) before the deletion */
+#define BN4_DUO_TAIL      0x080C046Cu /* his init past his collision's set-up: 0x080C06B8, his hands (0x080D9A48, kept at +0x70),
+                                       * 0x080C04C0, his two back columns' six panels hidden by BN4_PANEL_HIDE, +8 4, his update */
+#define BN4_PANEL_HIDE    0x08009E74u /* a panel (r0 its column, r1 its row) not drawn: bit 0x40 of its BN4_PANEL_BLINKS byte (row * 8 +
+                                       * column cleared (every one 0x40 at the battle's start, 0x08009186; the field's draw tests it,
+                                       * 0x08009396); BN6's object_hidePanel (0x0800CE32, its panel data's +0 0) */
+#define BN4_DUO_EFFECT_AT 0x080C07E0u /* his helper: an effect (r2 its id, r4 its id + 0x100) at an offset (r0, r1) from his panel */
+#define BN4_VIDEOMAN_NEAR 0x080C3024u /* VideoMan's helper Duo's states call: a panel near the other side's player at random (his
+                                       * column and row by 0x0800A192, less one each by the RNG's bit 0, held to columns 1-5, rows 1-2) */
+#define BN4_SINE          0x08005D98u /* the sine table (0x80 signed halfwords; BN6's at 0x080065E0, the same bytes) */
+#define BN4_COSINE        0x08005E18u /* the cosine table (BN6's at 0x08006660) */
 
 #endif

@@ -1,0 +1,42 @@
+[
+ {
+  "name": "Duo's first hidden panel a column ahead",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0486:2004"
+  ],
+  "what": "his init's tail's first hide (BN4 0x080C0486: movs r0,#5 before 0x08009E74, BN6's object_hidePanel, run at his spawn's end) made column 4: panel (4,1) hidden and (5,1) drawn where BN4 hides (5,1)"
+ },
+ {
+  "name": "Duo's hands at his SP's kind",
+  "spec": "duo_v1",
+  "poke": [
+   "080C04C2:2133"
+  ],
+  "what": "his hands' kind (BN4 0x080C04C2: movs r1,#0x29, his V1's; KINDS_BY_COMPARE) made his SP's 0x33: the third kind's 0x02 of another kind, its sprite's row and its +4 not BN4's"
+ },
+ {
+  "name": "Duo's effect 0x53 at 0x51's id",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0D08:22E8"
+  ],
+  "what": "the effect his helper spawns (BN4 0x080C0D08: movs r2,#0x53, the recipe's 0xE9: EFFECT_HELPERS) made 0xE8, his 0x51's: another effect where BN4 spawns 0x53"
+ },
+ {
+  "name": "Duo's effect compared at BN4's id",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0C8E:2C50"
+  ],
+  "what": "his state 14's test of the effect its table spawned (BN4 0x080C0C8E: cmp r4,#0x50, the recipe's 0xDE) left at BN4's 0x50: the last entry not told apart, his wait not set"
+ },
+ {
+  "name": "Duo's sound 0xA0 at the pool's third slot",
+  "spec": "duo_v1",
+  "poke": [
+   "080C0B40:2063"
+  ],
+  "what": "his own state's sound 0xA0 (BN4 0x080C0B40: movs r0,#0xa0, the recipe's pool slot 0x33) made the pool's third slot, 0x63: his 0xA2 where BN4 plays 0xA0"
+ }
+]

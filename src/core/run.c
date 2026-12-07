@@ -105,6 +105,7 @@ static bool deep_candidate(int navi, int act, int biome) {
 }
 
 #define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
+#define LAST_ACT 5         /* (the run's last act, Duo's alone: docs/game/bosses/bn4-navis.md, Duo) */
 
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
  * dresses them; docs/multirom/one-net.md: where they guard): both nets'
@@ -115,7 +116,7 @@ static bool deep_candidate(int navi, int act, int biome) {
  * BN6's own pick standing (its area's own favoured, as ever:
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
-	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST];
+	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST + 1];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -136,6 +137,9 @@ static int deep_xguardian(int act, int biome) {
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
+	/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole: one place as each Navi's,
+	 * the owner's rule of 12 November 2026 for Nebula's story Navis, docs/game/bosses/bn4-navis.md, Duo) */
+	if (act == LAST_ACT && deep_candidate(GUARDIAN_BN4_DUO, act, biome)) cand[n5++] = GUARDIAN_BN4_DUO;
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);
