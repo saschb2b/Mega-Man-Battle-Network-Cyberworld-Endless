@@ -4376,7 +4376,7 @@ static const XNavi bn4_duo = {
 		.sound_calls = duo_sound_calls, .nsound_calls = (int)(sizeof duo_sound_calls / sizeof *duo_sound_calls),
 	},
 	.versions = 4,
-	.prestep = BN6(0x0801AB41), .hook_a = BN6(0x080F3BE9),
+	.prestep = BN6(XN_BN4_PRESTEP_BOSS_ENTRY), .hook_a = BN6(0x080F3BE9),
 	.companion = BN6(0x080114D5), .companion_end = BN6(0x080114D5), .hide = BN6(0x080114D5),
 	.sprite_of = -1,   /* (its battle sprite its recipe's first: list 2 at its seat's number, XNAVI_SPRITE_BN4) */
 	.palettes = 0x0A000000,   /* (its palette by version, BN4_NAVI_PALETTE's, a byte each from V1's: set at its spawn's end over BN6's actor init's 0, xnavi_init.c) */

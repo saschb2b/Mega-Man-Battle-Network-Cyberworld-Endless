@@ -803,7 +803,7 @@ def actors(b4, f, pairs):
 # side's banner still up (r0 1). BN6's one routine shows it by its banners' dispatch (0x0801E792: r0 0x4C side 0's, 0x50 side
 # 1's, r3 the id; BN6's support chips' step 4, 0x0800BA0A and 0x0800BA14) and tells whether it is up (0x0801E754): three shims
 # of the project's (xnavi_install.c banner_set) at the last bytes of BN4's Navis' code room, each BN4 call aimed at one
-BANNER_AT = 0x08800000 + 0x750000 - 0x80   # (xnavi_recipe.h XN_BN4_SHIMS, XN_BN4_BANNER: XN_BN4_ART less 0x80)
+BANNER_AT = 0x08800000 + 0x750000 - 0x140   # (xnavi_recipe.h XN_BN4_PRESTEP_BOSS below XN_BN4_SHIMS: XN_BN4_ART less 0x140)
 BANNER = {
     0x08016454: ('XN_BN4_BANNER_SHOW0', 'BN4\'s chip-name banner of side 0 (r0 the id): the banner shim, BN6\'s dispatch 0x0801E792 '
                                         'with r0 0x4C and r3 the id'),

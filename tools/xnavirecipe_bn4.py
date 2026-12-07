@@ -388,7 +388,7 @@ PALETTE4 = (0x0800B9B1, 0x0800B9AC)
 
 # Duo's own pre-step (BN4_NAVI_PRESTEP_DUO: BN4's Navi pre-step without its panels' and statuses' chores and with no flinch
 # from a heavy hit) and BN6's bosses' (BN6_NAVI_PRESTEP_D) that stands in for it (navi_update)
-PRESTEP_DUO, PRESTEP6_BOSSES = 0x0801374A, 0x0801AB41
+PRESTEP_DUO, PRESTEP6_BOSSES = 0x0801374A, 'XN_BN4_PRESTEP_BOSS_ENTRY'
 
 
 def navi_update(f, tw, uw):
@@ -422,10 +422,11 @@ def navi_update(f, tw, uw):
         return
     if tcalls == [NAVI4['after']] and calls == [PRESTEP_DUO, NAVI4['runner'], NAVI4['present']]:
         f.prestep6 = PRESTEP6_BOSSES
-        f.notes.append(f'its pre-step its own ({PRESTEP_DUO:08X}, BN4_NAVI_PRESTEP_DUO): BN6\'s bosses\' ({PRESTEP6_BOSSES:08X}, '
-                       'BN6_NAVI_PRESTEP_D, Gregar\'s and Falzar\'s) in its place, the same hits read without a flinch (BN6\'s '
-                       '0x0801AF0E, BN4\'s inline) and the same status tail (0x0801A58E, BN4\'s 0x08013498); BN6\'s runs the panels\' '
-                       'and statuses\' chores BN4\'s skips (0x0801309E, 0x08012DF8, 0x08012FF2, 0x080132E6, 0x0801335A, 0x0800B08E)')
+        f.notes.append(f'its pre-step its own ({PRESTEP_DUO:08X}, BN4_NAVI_PRESTEP_DUO): BN6\'s bosses\' (BN6_NAVI_PRESTEP_D, '
+                       'Gregar\'s and Falzar\'s) call for call in its place without its panels\' and statuses\' chores, as BN4\'s '
+                       'leaves BN4\'s of that place out (0x0801309E, 0x08012DF8, 0x08012FF2, 0x080132E6, 0x0801335A, 0x0800B08E): '
+                       'a shim of the project\'s, XN_BN4_PRESTEP_BOSS (xnavi_init.c); the same hits read without a flinch (BN6\'s '
+                       '0x0801AF0E, BN4\'s inline) and the same status tail (0x0801A58E, BN4\'s 0x08013498)')
         return
     f.decide('pre-step', f'its type routine calls {tcalls} and its update {", ".join(f"{t:08X}" for t in calls)}, not BN4\'s '
                          'Navi pre-step, runner and present, with its after-step in its type routine or after a call of its own')
@@ -972,7 +973,7 @@ def c_navi(f):
     if f.sound_calls:
         L.append(f'\t\t.sound_calls = {n}_sound_calls, .nsound_calls = {count("sound_calls")},')
     hook_a = f'OWN(0x{f.pre | 1:08X})' if f.pre else f'BN6(0x{NULLSUB_NAVI6:08X})'
-    L += ['\t},', f'\t.versions = {VERSIONS},', f'\t.prestep = BN6(0x{f.prestep6:08X}), .hook_a = {hook_a},' +
+    L += ['\t},', f'\t.versions = {VERSIONS},', f'\t.prestep = BN6({f.prestep6 if isinstance(f.prestep6, str) else f"0x{f.prestep6:08X}"}), .hook_a = {hook_a},' +
           ('   /* (its hook A its update\'s call before its pre-step) */' if f.pre else ''),
           f'\t.companion = BN6(0x{NO_COMPANION6:08X}), .companion_end = BN6(0x{NO_COMPANION6:08X}), .hide = BN6(0x{NO_COMPANION6:08X}),',
           '\t.sprite_of = -1,   /* (its battle sprite its recipe\'s first: list 2 at its seat\'s number, XNAVI_SPRITE_BN4) */']

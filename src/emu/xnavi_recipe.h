@@ -151,6 +151,12 @@
 #define XN_BN4_BANNER_SIZE  0x24u
 #define XN_BN4_ACTOR_RUN    (XN_BN4_SHIMS + 0x28u)
 #define XN_BN4_ACTOR_RUN_SIZE 0x50u
+/* ... and just below them, BN4's Duo's pre-step in BN6's terms (BN4_NAVI_PRESTEP_DUO: BN4's Navis' without its panels' and
+ * statuses' chores, no flinch): BN6's bosses' (BN6_NAVI_PRESTEP_D) without its own chores of that place, a Navi's
+ * XNavi.prestep naming it (xnavi_init.c, boss_prestep; docs/multirom/bn4-navis.md, Duo built) */
+#define XN_BN4_PRESTEP_BOSS (XN_BN4_SHIMS - 0xC0u)
+#define XN_BN4_PRESTEP_BOSS_SIZE 0xC0u
+#define XN_BN4_PRESTEP_BOSS_ENTRY ((XN_BN4_PRESTEP_BOSS + 4u) | 1u)   /* (past its bx r3 and nop, the Thumb bit) */
 /* ... and what the rooms hold, three bytes past the seats' (0xFF nobody's): the seat whose battle the battle's rooms were
  * last filled for, the seat the chips' rooms hold, and the battle's seat they were filled beside (a sprite number both
  * Navis list stays the battle's) */

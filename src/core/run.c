@@ -137,9 +137,11 @@ static int deep_xguardian(int act, int biome) {
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
-	/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole: one place as each Navi's,
-	 * the owner's rule of 12 November 2026 for Nebula's story Navis, docs/game/bosses/bn4-navis.md, Duo) */
-	if (act == LAST_ACT && deep_candidate(GUARDIAN_BN4_DUO, act, biome)) cand[n5++] = GUARDIAN_BN4_DUO;
+	/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole, in one run of four by a
+	 * coin of the seed: provisional, a rare sight until the strongest Navis' placement is decided together,
+	 * docs/game/bosses/bn4-navis.md, Duo) */
+	uint32_t duo = (run.seed ^ 0x44554F31u) * 2654435761u;   /* "DUO1" */
+	if (act == LAST_ACT && (duo >> 24 & 3) == 0 && deep_candidate(GUARDIAN_BN4_DUO, act, biome)) cand[n5++] = GUARDIAN_BN4_DUO;
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);

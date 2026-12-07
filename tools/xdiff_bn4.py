@@ -1011,7 +1011,11 @@ def cells(fa, fb, part, ba, bb, start=0, numbers=()):
                 sprites = getattr(fa.canon, 'sprites', ())   # (a moved family's sprite by its offset in it: bn4_sprites)
                 view = (sprite_ptr(sprites, fa.game, wa, bn4_cache(fa.fr) if fa.game == 4 else room_rows(fa)) or let_go(fa, fa.ptr(wa)),
                         sprite_ptr(sprites, fb.game, wb, bn4_cache(fb.fr) if fb.game == 4 else room_rows(fb)) or let_go(fb, fb.ptr(wb)))
-                if view[0] != view[1]:
+                # (a word the same in both games that one reads as a place in a moved sprite and the other as a number is no
+                # pointer: a frame's animations and panel, +0x10 to +0x13, 0x02020000 for animation 0 at (2,2), which Duo's
+                # battle sprite, 0xEE6C bytes cached from 0x02014004 in BN4, spans in duo_v1)
+                same = wa == wb and {view[0][0], view[1][0]} == {'sprite', 'raw'}
+                if view[0] != view[1] and not same:
                     out.append((part, k, view[0], view[1]))
                 k += 4
                 continue

@@ -1873,11 +1873,14 @@ in [BN4 Red Sun's tables](../rom/bn4.md) (Duo derived). What he asked:
 - **His own pre-step** (`BN4_NAVI_PRESTEP_DUO`, `PRESTEP_DUO`): BN4's
   Navis' without its panels' and statuses' chores and with no flinch from
   a heavy hit. BN6's bosses' pre-step (`BN6_NAVI_PRESTEP_D`, Gregar's and
-  Falzar's) stands in (`XNavi.prestep`): the same hits read without a
-  flinch (BN6's `0x0801AF0E`) and the same status tail (`0x0801A58E`, the
-  body of BN4's `0x08013498`). BN6's runs the panel and status chores
-  Duo's skips (a poison or ice panel under him, a status a chip gives):
-  not reached by `duo_v1`, MegaMan idle.
+  Falzar's) reads the same hits without a flinch (BN6's `0x0801AF0E`) and
+  ends with the same status tail (`0x0801A58E`, the body of BN4's
+  `0x08013498`), but runs BN6's panel and status chores of the place Duo's
+  leaves out: one of them (`0x0801A36A`) clears flag 0x80000 off a
+  conveyor, which his attacks set and BN4 keeps (`duo_v1` at t70). So his
+  pre-step is a shim of the project's (`XN_BN4_PRESTEP_BOSS`,
+  `xnavi_init.c`): BN6's bosses' call for call, its guards and its tail,
+  without those chores, as BN4's Duo's leaves BN4's out.
 - **His deletion an engine state of its own** (`BN4_DUO_DELETED`,
   `STAND_INS`): his state 2, BN4's generic 2's first step, then 0x5A
   frames of blinking, then a fade waited on before he goes. BN6's generic

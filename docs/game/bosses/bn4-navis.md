@@ -78,7 +78,8 @@ Duo, BN4's last foe, proved on 7 December 2026
 ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md), Duo built), is
 in no net record of BN4's: he is met at the story's end alone. So he
 guards no surface act and no area BN4 dresses; he joins the deep's pool
-of the run's **last act** alone, one place as each of its other Navis,
+of the run's **last act** alone, in one run of four (a coin of the seed),
+one place as each of its other Navis when he is in it,
 as Nebula's story Navis keep to the deep's pool (the owner's rule of 12
 November 2026, [BN5's Navis](bn5-navis.md)). The last act's band (1200 to
 2000) is the one band his V1's 2000 HP fits whole: in the fifth act's he
@@ -87,7 +88,11 @@ tournament's rounds: BN4's bracket draws no plate of his. The climax the
 pool feeds (the loop's last guardian before the Nest) is where BN4 puts
 him; the dialectic it serves is the end of a run being BN4's end too, a
 rare sight of the older Net's last foe, not a wall every run meets (one
-place among the pool's). `--guardian 58` (34 plus his seat, 24) puts him
+place among the pool's, in a quarter of the runs). **Provisional**: the
+strongest Navis moved by issue #1057 (Duo, both Basses, Nebula Grey,
+DarkMegaMan) are to be placed and balanced together, perhaps as super
+bosses with an introduction of their own; until then Duo keeps to this
+conservative place. `--guardian 58` (34 plus his seat, 24) puts him
 in every act another game's areas dress, for a look.
 
 

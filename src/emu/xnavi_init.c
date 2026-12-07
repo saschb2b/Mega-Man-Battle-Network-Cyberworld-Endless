@@ -21,7 +21,7 @@
 #include "xvirus_tx.h"
 
 #define SHIM_HALVES 64   /* a shim's instructions at most (BN4's Navis' longest, WindMan's two companions and his update: 34) */
-#define SHIM_LITS   8
+#define SHIM_LITS   16   /* (Duo's pre-step: fourteen calls of BN6's) */
 #define COLL_ARG6   3u   /* BN6's actor init's r3 (movs r3,#3 at 0x08016FE8) */
 #define BL_REACH    0x400000
 #define BUS         0x08000000u   /* (the ROM's bus address: its game's bytes by an address of it) */
@@ -372,7 +372,52 @@ static const uint16_t actor_run_code[0x44 / 2] = {
 	0xBC01, 0x2800, 0xD001, 0x6D69, 0x6708, 0xBDF0, 0x46C0,           /* pop {r0}; where not 0, [[r5,#0x54],#0x70] = r0; pop {r4-r7,pc} */
 };
 
+/* BN4's Duo's pre-step at XN_BN4_PRESTEP_BOSS: BN6's bosses' (BN6_NAVI_PRESTEP_D, 0x0801AB40) call for call, its guards and
+ * its tail, without what it runs between its guards and its hits (0x0801A802, 0x0801A186, 0x0801A36A, 0x08010230,
+ * 0x0802CFF8, 0x0802CEF4, 0x0801A6B4, 0x0801A720, 0x08013AE4: the panels' and statuses' chores, 0x0801A36A the one that
+ * clears a Navi's flag 0x80000 off a conveyor) and 0x0800EB26 after them, as BN4's Duo's (0x0801374A) leaves BN4's
+ * of those places out. Its calls reach BN6's code through `bx r3` at its start (ldr r3,=target; bl there), r3 free in each */
+static const uint32_t boss_head[] = { 0x08002DD8u, 0x0800A2F0u, 0x0801A00Eu, 0x0800A18Eu, 0x0801A166u };
+static const uint32_t boss_tail[] = { 0x0801AF0Eu, 0x0801A58Eu, 0x0801A2CCu, 0x0801A308u, 0x0800E3DEu, 0x0801A420u, 0x08010198u,
+	0x0801A648u, 0x0800EB9Eu };
+
+static void boss_call(Shim *s, uint32_t target) {
+	lit(s, 3, target | 1u);
+	bl(s, s->at);   /* (the bx r3 at its start) */
+}
+
+/* (a conditional branch at h[from] patched to h[to]) */
+static void branch_to(Shim *s, int from, int to) { s->h[from] = (uint16_t)(s->h[from] | ((unsigned)(to - from - 2) & 0xFFu)); }
+
+static void boss_prestep(void) {
+	Shim s = { .at = XN_BN4_PRESTEP_BOSS };
+	op(&s, 0x4718), op(&s, 0x46C0);                  /* bx r3; nop: the calls' way out (the entry past it, +4) */
+	op(&s, 0xB590);                                  /* push {r4, r7, lr} */
+	boss_call(&s, boss_head[0]);
+	op(&s, 0x6D6F);                                  /* ldr r7,[r5,#0x54] */
+	boss_call(&s, boss_head[1]);
+	op(&s, 0x2101), op(&s, 0x4208);                  /* movs r1,#1; tst r0,r1 */
+	const int b1 = s.k;
+	op(&s, 0xD000);                                  /* beq the end: not fighting */
+	boss_call(&s, boss_head[2]);
+	boss_call(&s, boss_head[3]);
+	op(&s, 0x4200);                                  /* tst r0,r0 */
+	const int b2 = s.k;
+	op(&s, 0xD100);                                  /* bne the end: time stopped */
+	boss_call(&s, boss_head[4]);
+	op(&s, 0x2101), op(&s, 0x0209), op(&s, 0x4208);  /* movs r1,#1; lsls r1,r1,#8; tst r0,r1 */
+	const int b3 = s.k;
+	op(&s, 0xD100);                                  /* bne the end: flag 0x100 */
+	for (unsigned i = 0; i < sizeof boss_tail / sizeof *boss_tail; ++i) boss_call(&s, boss_tail[i]);
+	const int end = s.k;
+	op(&s, 0xBD90);                                  /* pop {r4, r7, pc} */
+	branch_to(&s, b1, end), branch_to(&s, b2, end), branch_to(&s, b3, end);
+	uint32_t size = 0;
+	shim_put(&s, XN_BN4_PRESTEP_BOSS_SIZE, "bosses' pre-step", &size);
+}
+
 void xnavi_init_bn4_shims(const XNavi *n) {
+	if (n->prestep.addr == XN_BN4_PRESTEP_BOSS_ENTRY) boss_prestep();
 	bool banner = false, actor = false;
 	for (int i = 0; i < n->code.ncalls; ++i) {
 		const uint32_t to = n->code.calls[i].to;

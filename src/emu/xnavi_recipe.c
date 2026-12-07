@@ -103,7 +103,8 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 		if (!ref_ok(f, f->hooks[i])) return no(why, len, "hook %d (%08x)", i, (unsigned)f->hooks[i].addr);
 	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
 	for (int i = 0; i < 5; ++i)
-		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
+		if (!ref_ok(f, more[i]) && !(i == 0 && !more[i].own && more[i].addr == XN_BN4_PRESTEP_BOSS_ENTRY))   /* (or Duo's, xnavi_init.c) */
+			return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
 	for (int i = 0; i < n->npre; ++i)   /* (its hook A's shim's calls: its own code) */
 		if (!n->pre[i].call.own || !ref_ok(f, n->pre[i].call)) return no(why, len, "its call before its runner (%08x)", (unsigned)n->pre[i].call.addr);
 	for (int i = 0; i < f->ncalls; ++i) {
