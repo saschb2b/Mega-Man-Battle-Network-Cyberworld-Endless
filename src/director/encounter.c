@@ -30,6 +30,13 @@
 #include "xvirus.h"
 
 int encounter_song[2] = { ENCOUNTER_SONG_BATTLE, ENCOUNTER_SONG_BOSS };
+
+/* (the song a battle's record names: a song past its byte, a grown slot's, begun by a hook on the battle's start instead,
+ * win_song.h, the boss theme or the battle theme in the record) */
+static int record_song(int song, bool boss) {
+	win_song_start(song > 0xFF ? song : -1);
+	return song > 0xFF ? encounter_song[boss] : song;
+}
 int encounter_game = -1;
 int encounter_backdrop = -1;
 /* Two records in turn, each BattleSettings and 0x20 on its entity list: the
@@ -211,7 +218,7 @@ void emu_encounter_set(const Encounter *e) {
 	/* (a super boss's: the map's own background and BN6's music for him,
 	 * as his story record has them, docs/game/bosses/) */
 	if (e->map_backdrop) bg = BG_MAP_OWN;
-	int song = e->song ? e->song : encounter_song[e->boss];
+	int song = record_song(e->song ? e->song : encounter_song[e->boss], e->boss);
 	/* (byte 1 is what BN6's escape roll weighs MegaMan's max HP against,
 	 * bn6f sub_8026F1A: where (max HP + 4) / 5 is more the escape is sure,
 	 * so 0 lets him leave at the first try) */

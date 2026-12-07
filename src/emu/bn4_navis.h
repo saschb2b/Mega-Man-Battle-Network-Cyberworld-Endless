@@ -38,7 +38,8 @@
 #define BN4_OW_SPARKMAN   0x52 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_BURNERMAN  0x57 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
-#define BN4_OW_KENDOMAN   0x60 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_METALMAN   0x55 /* (named as he joined the proved, as TopMan: his saw and red frame, his battle sprite's colours; his eight
+                                * views laid out as GutsMan's) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -204,6 +205,29 @@
 #define BN4_STEP_BEGIN    0x0801393Eu /* an object's step onto a panel begun: collision flags 0x100 and 4 (0x0801398C, 0x08013992), and no
                                        * byte of the object's (BN6_STEP_BEGIN's twin, which sets its +0x0F) */
 
+/* MetalMan, the fourteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, MetalMan built): Blue Moon's Soul Navi, his
+ * MetalGears obstacles of the obstacles' runner, his fist cracking and breaking panels, GearChng's name on BN4's chip-name banner */
+#define BN4_METALMAN      0x080C7868u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_METALMAN]): jump table 0x080C7880 (init 0x080C788C,
+                                       * update 0x080C7908: pre-step, BN4_METALMAN_PRE, the runner, the present) */
+#define BN4_METALMAN_STATES 0x080C7924u /* his state table: BN4's generic Navi 0, his own 1 (BN4's 1 alone), BN4's 2-5, his decision 6,
+                                         * MegaMan's 101-105 as his 7-11 */
+#define BN4_METALMAN_TAIL 0x080C78E2u /* his init past his collision's set-up: his version at +0x60, his attack's +8 by 0x080C7CD4, his
+                                       * two MetalGears set out by 0x080C795C (0x080C7C74 each, the third kind's 0x76) and his mark (the
+                                       * fourth kind's 0x31, kind 5), +8 4, his update */
+#define BN4_METALMAN_PRE  0x080C7CC8u /* (0x080C7C98, his update's call before his runner: while his +0x70 counts down, 0x080CD7E2 each frame) */
+#define BN4_METALMAN_FIST 0x56        /* the third kind's falling fist (0x080D85AA to 0x080D87B0): its kinds just below (0x080D8580, 6 bytes
+                                       * each: list 3's sprite, animation, its region's two bytes, a shake, 0 left 1 cracked else broken),
+                                       * his kinds 2 + his version; lands on a panel and cracks or breaks it (0x08009AEC, 0x08009BAC) */
+#define BN4_METALMAN_GEAR 0x76        /* the third kind's MetalGear (0x080DBD94 to 0x080DC048), an obstacle: 50 HP, its side's obstacle slot
+                                       * (0x0800B230), sliding along its row, its states 0x080DBEDC run by BN4_OBSTACLE_RUN */
+#define BN4_METALMAN_GEARCHNG 0x65    /* the fourth kind's GearChng (0x080E9200 to 0x080E93FC): GearChng's name on its side's banner */
+#define BN4_CRACK_MARK    0x35        /* the fourth kind's panel marker (0x080E5E38 to 0x080E5EF4), its kinds just below (0x080E5E28: its
+                                       * frames, its blink's period, count and step) */
+#define BN4_OBSTACLE_RUN  0x0801427Au /* an obstacle's state run from the table in r0 by its CurAction (+9), its final damage taken from its
+                                       * HP with sound 0xC8 first (BN6's twin 0x0801B878, BN6's gear's: 0-7 and own from 8) */
+#define BN4_OBSTACLE_STEP 0x080139A0u /* BN4_STEP_BEGIN's kin without the heavy hit's clear, the gear's step (BN6's twin 0x0801AD6A) */
+#define BN4_CHIP_GEARCHNG 0x17C       /* GearChng, an entry of BN4's chip names past its chips (380): MetalMan's attack's name */
+
 /* ColdMan, the thirteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, ColdMan built): his ice cube an actor, his
  * IceCube's name on BN4's chip-name banner */
 #define BN4_COLDMAN       0x080C9AECu /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_COLDMAN]): jump table 0x080C9B04 (init 0x080C9B10,
@@ -224,17 +248,6 @@
 #define BN4_CHIP_BANNER_UP0   0x08016440u /* ... whether side 0's is still up (r0 1) */
 #define BN4_CHIP_BANNER_UP1   0x080164A4u /* ... side 1's */
 #define BN4_CHIP_ICECUBE      0x17E       /* IceCube, an entry of BN4's chip names past its chips (382): ColdMan's attack's name */
-/* KendoMan, the fourteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, KendoMan built) */
-#define BN4_KENDOMAN      0x080C1B54u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_KENDOMAN]): jump table 0x080C1B6C, state table
-                                       * 0x080C1BE4 (BN4's generic 0-2 and 4, his own 3 and 5 ending in BN4's, his own 6-13) */
-#define BN4_PLAYER_FLAGS_OF 0x0800C1D6u /* r0 ANDed with side r1's player's AI data flags (battle state +0x44 by side, AI +0x4C):
-                                         * his test of 0x40, a chip in use (BN6's twin 0x08010300: +0x80, +0x48) */
-#define BN4_AI_CHIP_IN_USE 0x40       /* ... that flag: set by MegaMan's chip state (0x080EECD6), cleared as it ends (0x080EEB96) */
-#define BN4_KENDOMAN_BANNER 0x61      /* the fourth kind's banner attack (0x080E8D14): time stopped, his name on the banner (BN4's
-                                       * chip name 379, BN4_CHIP_KENDO), two statues (the fourth kind's 0x62), fades 0x3C and 0x38 */
-#define BN4_CHIP_KENDO    0x17B       /* KendoMan's attack's name, an entry of BN4's chip names past its chips (379) */
-#define BN4_FADE_DOWN     0x08005BDEu /* a palette fade's step down: done once its level is below its end (blt at 0x08005BF4),
-                                       * BN6's 0x08006366 once it reaches it (ble at 0x08006382): a frame longer in BN4 where they meet */
 
 /* SearchMan, the fifth BN4 Navi derived (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, SearchMan built): his hiding,
  * the engine's invisibility as BN6 has it at other offsets (bn6_panels.h BN6_COLL_INVISIBLE) */
@@ -381,5 +394,7 @@
                                        * each by 0x08009DA0. BN6's 0x0800CCD4 takes its side packed with a direction routine */
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
+
+#include "bn4_navis_more.h"   /* (the Navis moved past its room: KendoMan on) */
 
 #endif

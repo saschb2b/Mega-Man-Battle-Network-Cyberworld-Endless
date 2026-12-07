@@ -1483,6 +1483,24 @@ V1, settled for all of them.
   states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
   BN4's 19), in the turn and banner steps each engine runs as its own,
   not traced further.
+- **KendoMan is the fifth** (7 December 2026: id 721, BN4's support 0x37
+  at BN6's grown Navi routine 0xB7; KendMnSP and KendMnDS, 722 and 723,
+  wait as ColdMan's SP and DS do). His Navi (the first kind's 0x43, the
+  moved KendoMan's sprite and his afterimages, the Navi's own code run by
+  both) appears, slashes down MegaMan's row and is gone. His object (the
+  fourth kind's 0x66) is ColdMan's 0x7B instruction for instruction, so
+  the unit carries the same waits (0x0A, 0x14) and its stubs; his spawner
+  sets the Navi's word with a `str` as ColdMan's does but keeps its
+  address at the Navi's +0x48 (`WORD_STORES_KEPT`). His sprite's unpacking
+  is ColdMan's stub; his slash's effect is an id added to a word his side
+  is ORed into (`ORRED_EFFECTS`, the Navi's way); the one sound no other
+  unit plays, his lunge (0x88), is slot 0x31C of the grown table. The
+  region his slash leaves (BurnerMan's third kind 0x7C, through
+  BurnerMan's copy) follows its owner's panel for 0x64 frames after he is
+  gone: BN4's freed slot keeps his last panel, BN6's step-in object takes
+  that first-kind slot, so the region reads another panel, off the field
+  in both (legit.json's bn4 `stale_owner`). `bn4_chip_kendoman` passes
+  over 300 frames (a 250 HP MettaurEX left 40 in both).
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support

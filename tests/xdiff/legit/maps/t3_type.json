@@ -8,5 +8,21 @@
  ],
  "bn5_to_bn6": {
   "0x4F": "0x6F"
- }
+ },
+ "navis": [
+  {
+   "ids": [
+    "0x173",
+    "0x174",
+    "0x175",
+    "0x176"
+   ],
+   "name": "Nebula Grey",
+   "why": "His own third-kind types in his battle (tools/xnavirecipe.py): the lance 0x4F moved as his, its number BN5's in the dispatch, where the map reads BN5's 0x4F as BN6's twin 0x6F (DrkLance's); BN5's thunder 0x2A moved at the dispatch's 0xCA (RENUMBERED: the dispatch's 0x2A is BN4's families' copy of BN6's), its spawn's immediate made 0xCA (0x080CA1C6), BN6's trace reading the side table's 0xCA.",
+   "bn5_to_bn6": {
+    "0x2A": "0xCA",
+    "0x4F": "0x4F"
+   }
+  }
+ ]
 }

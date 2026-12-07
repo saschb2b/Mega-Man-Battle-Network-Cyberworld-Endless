@@ -3,7 +3,7 @@ type: Design
 title: "BN4's Navis as guardians"
 description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
 tags: [game, bosses, bn4, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
   - id: records
     resource: "BN4 Red Sun's net battle records, tallied by tools/bn4_lab.py (docs/rom/bn4.md, Battle records): which Navis each net group's lists hold"
@@ -69,9 +69,9 @@ tournament's rounds ([The tournament](../tournament.md)), but guard no
 area yet: an area names two guardians at most (`xguard`). ColdMan, proved
 on 7 December 2026, is the same, but for December, when he joins the
 deep's pool wherever his band fits ([December](../seasons/december.md)).
-KendoMan, proved on 7 December 2026, fights in the tournament's rounds too
-and guards no area. Those not yet moved (NumberMan, VideoMan, MetalMan,
-LaserMan) can join as each is proved.
+MetalMan, proved on 7 December 2026, fights in the tournament's rounds as
+they do, and KendoMan, proved the same day. Those not yet moved
+(NumberMan, VideoMan, LaserMan) can join as each is proved.
 
 ## His band
 
@@ -140,6 +140,7 @@ as EX, SP):
 | TopMan | ChargeMan | no element: a charge down the row, his top's |
 | SparkMan | ElecMan | the same element |
 | BurnerMan | HeatMan | the same element |
+| MetalMan | GroundMan | no element: a fist that breaks the field |
 | KendoMan | SlashMan | no element: a swordsman |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
@@ -147,7 +148,8 @@ On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 each comes in its guardian's place by itself once its row plays.
 ColdMan's V1 plays since 7 December 2026 (`bn4_chip_coldman`): his Data
 gives it at every depth while his SP sits out (`src/layer/xguardian.c`,
-`bn4_chip_of`).
+`bn4_chip_of`). KendoMan's V1 the same since that day (`bn4_chip_kendoman`):
+his Data gives his own chip, SlashMan's no longer.
 
 **No power yet.** BN6's guardians give their Cross, BN5's their Soul; BN4's
 Souls are being built (ThunSoul first, [BN4's Souls](../../multirom/bn4-souls.md)),

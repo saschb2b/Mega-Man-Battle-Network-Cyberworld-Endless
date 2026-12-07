@@ -1,3 +1,3 @@
 by: claude-code/claude-opus-5-5
 at: 2026-12-07T09:30:00Z
-* **Update**: multirom/bn4-navis.md (KendoMan built: his test of a chip in use through the players' AI flags, two leaves copied, byte tables kept raw, his own sprite outside a movs, his banner name 746, his banner attack's fade a frame longer, the comparator's rules; kendoman_v1 PASS), rom/bn4.md (KendoMan derived), game/bosses/bn4-navis.md (KendoMan in the tournament's rounds, SlashMan his kin).
+* **Update**: multirom/bn4-navis.md (KendoMan built: his test of a chip in use through the players' AI flags, two leaves copied, byte tables kept raw, his own sprite outside a movs, his banner name 746, his banner attack's fade a frame longer, the comparator's rules; kendoman_v1 PASS), rom/bn4.md (KendoMan derived), game/bosses/bn4-navis.md (KendoMan in the tournament's rounds, SlashMan his kin), multirom/bn4-chips.md (KendoMan's Navi chip, the fifth), code/emu.md (bn4_navis_more.h).

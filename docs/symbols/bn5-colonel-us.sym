@@ -921,6 +921,8 @@
 080C9A8C kept_by_push_pop
 080C9AA8 blizzardman_ice_set
 080C9AD6 blizzardman_ice_set_0x080c9aa8
+080CA048 nebula_grey_bn6.routine
+080CA1C2 his_thunder_spawner
 080CA838 bn5_darkloids
 080CA8B8 comparing_parent_curaction_with_his_state
 080CABCA BN5_COLONEL_STRIKE_SPAWN
@@ -1090,6 +1092,9 @@
 08101B60 nebula_larkman_gridman.routines
 08101C1C nebula_larkman_gridman.routines_2
 08102208 nebula_larkman_gridman.routines_3
+08102EAC nebula_grey_bn6.at_08102eac
+08102EB4 nebula_grey_bn6.at_08102eb4
+08102F98 his_objects_blocks
 08103928 shademan_states_9_12
 08103D62 shademan_states_9_12_0x08103928
 0810436C chaos_unison_5
