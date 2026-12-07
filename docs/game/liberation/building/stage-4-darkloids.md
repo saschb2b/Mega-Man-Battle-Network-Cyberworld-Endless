@@ -76,25 +76,21 @@ pays his own chips at par as the other three's do ([The par's
 prize](par-prize.md)). A dark layer's Darkloid differs where he is drawn,
 so `LAYER_MAKE` is 115.
 
-**DarkMegaMan on the board** (December 2026): moved into BN6's engine as
-one of its player kind ([Transplanted Navis](../../../multirom/navis.md),
-DarkMegaMan), he is act 5's own Darkloid (BN5's mission 4, between
-CloudMan's 700 HP and CosmoMan's 1000: his 800), twice as likely there
-as each other one, a fifth choice in the other acts' draws; CosmoMan's
-own act moves to the sixth. He is guardian 23 here, one of the enemy
-table's Navi numbers no guardian of BN6's is, whose rival record and
-Battle Lab byte both saves kept already, so neither grows. BN5 keeps no
-overworld sprite of his in its lists 6 and 8 that has been read: he
-stands in a HeelNavi's body and speaks without a face, as Nebula's two
-do. He has no chip of his own, so his board pays a Server's prize at
-par, as a BN6 Navi's did. A dark layer's Darkloid differs where he is
-drawn, so `LAYER_MAKE` is bumped.
-
-**The design** (the game-design skill): BN5's missions are a staircase a
-BN5 player knows, and DarkMegaMan is its fourth step, the mirror match
-before the stars; placing him at act 5 keeps the order and his HP between
-his neighbours', and a MegaMan fought with the chip AI's own picks is a
-new kind of board climax, not a stronger copy of one met before.
+**DarkMegaMan on the board** (December 2026, provisional): moved into
+BN6's engine as one of its player kind ([Transplanted Navis](../../../multirom/navis.md),
+DarkMegaMan), he is a further choice of the deep acts' dark layers
+alone, from the fifth act on, beside the four, his version and HP held to
+the act's band as theirs are. The strongest Navis moved by issue #1057
+(Duo, both Basses, Nebula Grey and he) are to be placed and balanced
+together once all are in, perhaps as super bosses with an introduction
+of their own; until then his place stays this conservative one. He is
+guardian 23 here, one of the enemy table's Navi numbers no guardian of
+BN6's is, whose rival record and Battle Lab byte both saves kept
+already, so neither grows. No overworld sprite of his in BN5's lists 6
+and 8 has been read: he stands in a HeelNavi's body and speaks without
+a face, as Nebula's two do. He has no chip of his own, so his board pays
+a Server's prize at par, as a BN6 Navi's did. A dark layer's Darkloid
+differs where he is drawn, so `LAYER_MAKE` is bumped.
 
 **Left:** CosmoMan's attack
 below half his HP, which no spec reaches; the

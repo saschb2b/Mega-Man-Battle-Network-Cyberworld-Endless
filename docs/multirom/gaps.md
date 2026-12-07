@@ -79,7 +79,7 @@ presence is what counts) for each Navi's ids.
 | 19 | Bass (V1-V3, SP, DS, BassXX) | V1-V3 | No (BN6's own Bass is the super boss) | **M-L**: left for later where BN5 dresses the Graveyard ([Super bosses](../game/bosses/super-bosses.md)) |
 | 20 | Nebula Grey | Its two records, music 0x17 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); the run's last act's guardian where BN5 dresses the Graveyard as its Nebula Area, in half those runs, to BN5's Final Battle ([BN5's Navis](../game/bosses/bn5-navis.md)) | V2 and V3 (records 0x50, 0x51) fought by the band's rule as the six's; DS left out, as every DS |
 | 22 | The Dark Soul | | Chaos Unison's failure | None |
-| type 2, 23 | DarkMegaMan (`0x18F`), mission 4's Darkloid | | Dark layers' Darkloid, act 5's own (December 2026: [Transplanted Navis](navis.md), DarkMegaMan) | None: moved as one of BN6's player kind, AI 23, the DS version's chip AI with him |
+| type 2, 23 | DarkMegaMan (`0x18F`), mission 4's Darkloid | | Dark layers' Darkloid of the deep acts, provisional (December 2026: [Transplanted Navis](navis.md), DarkMegaMan) | None: moved as one of BN6's player kind, AI 23, the DS version's chip AI with him |
 
 ## Souls
 

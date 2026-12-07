@@ -1,1 +1,1 @@
-A dark layer's Darkloid may now be BN5's DarkMegaMan (mission 4's, act 5's own, a fifth choice in the other acts' draws) once he is moved into BN6's engine, so the Darkloid drawn differs (src/core/run.c bn5_darkloid; docs/game/liberation/building/stage-4-darkloids.md).
+A deep act's dark layer (the fifth on) may draw BN5's DarkMegaMan as its Darkloid, a further choice beside the four, once he is moved into BN6's engine, so the Darkloid drawn differs (src/core/run.c bn5_darkloid; docs/game/liberation/building/stage-4-darkloids.md).

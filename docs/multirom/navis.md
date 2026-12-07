@@ -514,5 +514,5 @@ into the battle engine).
   +0xF0), side 1's player's room at the pool's end, taken at his set-up
   (`darkinvs.c`). His HP his set-up's: 800 for V1-V3, 2000 for the SP
   (`BN5_DARKMEGA_HP`). He has no Navi chip in BN5, so none is registered.
-  Where he fights: a dark layer's Darkloid, guardian 23
+  Where he fights, provisionally: a deep act's dark layer's Darkloid, guardian 23
   ([Stage 4, as built: BN5's Darkloids](../game/liberation/building/stage-4-darkloids.md)).
