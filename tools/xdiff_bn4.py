@@ -1560,7 +1560,9 @@ def frame_diffs(fa, fb, fbt=None):
                           'no sprite set up' if ob.leftover else 'its sprite set up'))
         if getattr(oa, 'leftover', False) or getattr(ob, 'leftover', False):
             na, nb = na[:SPRITE[oa.kind] + NODE], nb[:SPRITE[oa.kind] + NODE]
-        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8)
+        # (its +8 word read as bytes: its state, CurAction and two sub-states, never a pointer, which KendoMan's 04 0D 10 08 looks
+        # like, an address in a block BN4's ROM moved: kendoman_v1 at t998)
+        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8, (NODE + 8,))
                   # (a support object's +0x3C read as BN6's spawner's address, support_object_as_bn6: the same number)
                   if not (off - NODE == OBJ_SPAWN_R3 and oa.kind == 'T4' and isinstance(a, tuple) and isinstance(b, tuple)
                           and a[1:] == b[1:] and a[1] in getattr(fa.canon, 'spawner_read', ()))]
@@ -1914,6 +1916,21 @@ def spawner_kept(d):
     return None
 
 
+LANDING, OFF_FLOOR = 0x3E, 0x00100040   # (a collision's flags' byte of bit 0x80000, its bit 3; BN6's pre-step's test: landing_deferred)
+
+
+def landing_deferred(d, fb):
+    """legit.json's bn4 landing_deferred: a moved Navi's landing bit (collision +0x3E bit 3) BN4's pre-step has cleared and BN6's
+    keeps while his flags hold 0x40 or 0x100000 (BN6's 0x0801A38E); its name, None else"""
+    if d.part != 'coll' or d.off != LANDING or not navi_role(d.role) or not isinstance(d.a, int) or not isinstance(d.b, int) or \
+            d.a ^ d.b != 0x08 or not d.b & 0x08:
+        return None
+    ob = next((o for o in fb.fr['objs'] if o.role == d.role), None)
+    if ob is None or ob.coll is None or not u32(ob.coll, LANDING - 2) & OFF_FLOOR:
+        return None
+    return bn4_rule('landing_deferred').get('name')
+
+
 def kept_action(d):
     """legit.json's bn4 navi_kept_actions: a word of a moved Navi's object that keeps a CurAction he writes back to +9 later
     (SparkMan's +0x60, 0x080B7A62), BN4's own states from 6 and BN6's from 8 as his recipe gives each store: its name where
@@ -2159,7 +2176,7 @@ def compare(spec, ta, tb, canon, show=6):
         for d in mine:   # (legit.json's bn4 allowed bits of the family's own, each counted)
             # (a hit's spark the family's code spawned through the engine's hit routine is the engine's effect still: its
             # sprite state and its life its own art's, legit.json's bn4 allowed, the hit's spark)
-            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or spawn_leftover(d) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
+            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or (landing_deferred(d, fb) if against else None) or spawn_leftover(d) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
                 ("the paralysis's flash, its gate a state's and its phase the timer's" if against and paralysis_flash(d, fa, fb) else None) or \
                 ("the lock-out's glow, its gate a state's and its phase the timer's" if against and lockout_glow(d, fa, fb) else None) or \
                 ("the opening's animation count, by the fight's frames" if navi_role(d.role) and opening_count(d, fa, ft) else None) or \
