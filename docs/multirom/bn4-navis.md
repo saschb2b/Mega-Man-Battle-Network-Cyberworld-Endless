@@ -1987,7 +1987,24 @@ in [BN4 Red Sun's tables](../rom/bn4.md) (Duo derived). What he asked:
   (`panel_as_bn6`). His hands' spawn's r4 each game's leftover
   (legit.json's bn4 allowed).
 
-`bn4_duo_control` PASSes. **`duo_v1` PASSes** over its 1200 fight frames.
+- **A word the same in both games**: Duo's battle sprite, 0xEE6C bytes,
+  is cached in BN4 from 0x02014004 and so spans 0x02020000, which is no
+  pointer but an object's animations and panel (+0x10 to +0x13: animation
+  0 at (2,2)); the comparator read BN4's as a place in his sprite and
+  BN6's the same word as a number. A word equal in both, read as a sprite
+  in one alone, is now no difference (`xdiff_bn4.cells`).
+
+`bn4_duo_control` PASSes. **`duo_v1` PASSes** over its 1200 fight frames,
+`metalman_v1` with it on the merged tree. Three mutations break his port
+and each is caught: his state's return at BN4's CurAction 6 (t1), his
+hands at his SP's kind (t1) and his sound 0xA0 at the pool's third slot
+(t654). Not seen by `duo_v1`, MegaMan idle: his states that spawn the
+effect helper's ids (a mutation of 0x53's id and of the compare passes),
+his hands' sprite byte (the comparator reads no hand's sprite source), his
+back columns' hide moved a column (panels are the world's: INCONCLUSIVE),
+his SP's palette, and his deletion. His overworld sprite's four views
+(`BN4_OW_VIEWS_FOUR`, as WindMan's) are not yet seen by eye: his staging
+is the placement session's.
 His place in a run: the deep's pool of the run's last act alone, never the
 tournament's ([BN4's Navis as guardians](../game/bosses/bn4-navis.md), Duo).
 
