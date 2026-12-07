@@ -41,7 +41,7 @@ static const LegendLines lines[] = {
 		{ "Grr... Remember this,MegaMan.", "...Again!? Impossible...!", "Hmph... You're strong.|...For now." } },
 	{ LEGEND_NEBULA_GREY,
 		"@M Lan... It's so dark here...|@L Wh-What IS that thing!?|Darkness... never ends.|Every DarkChip fed me.|"
-		"@M It's huge,Lan...|It will swallow you whole.",
+		"@M That flame... It's alive,Lan!|It will swallow you whole.",
 		{ "You scattered me once.|The dark always gathers again.", "You scattered me again...|Yet here I am.",
 			"The dark runs deeper now.|No light is left to you." },
 		"You were swallowed before.|Return to the dark.",

@@ -147,8 +147,10 @@ bosses' 7 x 7 where the layer has room; the approach fades the theme, the
 entrance rumbles, whites out and brings him in with the prelude, his card
 the grand one ("A legend of the older Net", his game's name for his form,
 the line under it by his meeting); he stands in his own body (BN4's
-sprite, or a HeelNavi's where his game has none), logs in and out by
-BN6's beam inside the white.
+sprite; BN5's Bass in BN6's cloaked Bass; Nebula Grey, whom BN5 draws on
+no map, as the darkness itself, BN5's own flame of darkness, where a
+HeelNavi's body read as a bystander), logs in and out by BN6's beam
+inside the white.
 
 **His lore**, in his own voice (`src/layer/legend_lines.c`): the legends
 are copies too, the older Net's strongest, which the Net kept when it
