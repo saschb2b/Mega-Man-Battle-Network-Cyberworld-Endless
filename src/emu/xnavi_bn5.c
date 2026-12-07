@@ -5795,20 +5795,21 @@ static const XvBlock nebulagrey_blocks[] = {
 	{ 0x080BD3E8, 0x080BD5F8, XN_GREY_CODE + 0x700, 0x025F6B22u },
 	{ 0x080BEEE4, 0x080BF2FC, XN_GREY_CODE + 0xA00, 0x24BCDB50u },
 	{ 0x080C5386, 0x080C53DE, XN_GREY_CODE + 0xF02, 0x4A1B50AFu },
-	{ 0x080CF938, 0x080CFAB4, XN_GREY_CODE + 0x1000, 0x5BAA6DDAu },
-	{ 0x080D0E2C, 0x080D0E4A, XN_GREY_CODE + 0x1200, 0x293B728Bu },
-	{ 0x080D2CB8, 0x080D2CCE, XN_GREY_CODE + 0x1300, 0xDD4C32F5u },
-	{ 0x080DCF38, 0x080DD31C, XN_GREY_CODE + 0x1400, 0x966A1BDEu },
-	{ 0x080DE1C8, 0x080DE7F0, XN_GREY_CODE + 0x1800, 0xB42A3E0Cu },
-	{ 0x080E5F54, 0x080E60BA, XN_GREY_CODE + 0x1F00, 0xE700EDF4u },
-	{ 0x080E60CE, 0x080E610C, XN_GREY_CODE + 0x2102, 0x60BBB5AEu },
-	{ 0x080E7AA8, 0x080E7DC8, XN_GREY_CODE + 0x2200, 0x4AB0DBCEu },
-	{ 0x080E81C8, 0x080E83C4, XN_GREY_CODE + 0x2600, 0x34A03B49u },
-	{ 0x080E8BB4, 0x080E8C28, XN_GREY_CODE + 0x2800, 0x010358DCu },
-	{ 0x080E8C4A, 0x080E8D04, XN_GREY_CODE + 0x2902, 0x5124CB3Cu },
-	{ 0x080E974C, 0x080E98E0, XN_GREY_CODE + 0x2A00, 0xD7FCBB32u },
-	{ 0x08102A8E, 0x08102AEC, XN_GREY_CODE + 0x2C02, 0x94C7EA14u },
-	{ 0x08104B4C, 0x08104B80, XN_GREY_CODE + 0x2D00, 0xD74B7D5Eu },
+	{ 0x080CA048, 0x080CA1E2, XN_GREY_CODE + 0x1000, 0x8CA0E782u },
+	{ 0x080CF938, 0x080CFAB4, XN_GREY_CODE + 0x1200, 0x5BAA6DDAu },
+	{ 0x080D0E2C, 0x080D0E4A, XN_GREY_CODE + 0x1400, 0x293B728Bu },
+	{ 0x080D2CB8, 0x080D2CCE, XN_GREY_CODE + 0x1500, 0xDD4C32F5u },
+	{ 0x080DCF38, 0x080DD31C, XN_GREY_CODE + 0x1600, 0x966A1BDEu },
+	{ 0x080DE1C8, 0x080DE7F0, XN_GREY_CODE + 0x1A00, 0xB42A3E0Cu },
+	{ 0x080E5F54, 0x080E60BA, XN_GREY_CODE + 0x2100, 0xE700EDF4u },
+	{ 0x080E60CE, 0x080E610C, XN_GREY_CODE + 0x2302, 0x60BBB5AEu },
+	{ 0x080E7AA8, 0x080E7DC8, XN_GREY_CODE + 0x2400, 0x4AB0DBCEu },
+	{ 0x080E81C8, 0x080E83C4, XN_GREY_CODE + 0x2800, 0x34A03B49u },
+	{ 0x080E8BB4, 0x080E8C28, XN_GREY_CODE + 0x2A00, 0x010358DCu },
+	{ 0x080E8C4A, 0x080E8D04, XN_GREY_CODE + 0x2B02, 0x5124CB3Cu },
+	{ 0x080E974C, 0x080E98E0, XN_GREY_CODE + 0x2C00, 0xD7FCBB32u },
+	{ 0x08102A8E, 0x08102AEC, XN_GREY_CODE + 0x2E02, 0x94C7EA14u },
+	{ 0x08104B4C, 0x08104B80, XN_GREY_CODE + 0x2F00, 0xD74B7D5Eu },
 };
 static const XvData nebulagrey_data[] = {
 	{ 0x08102F98, 0x08102FC8, XV_ZERO },
@@ -5869,6 +5870,13 @@ static const XvData nebulagrey_data[] = {
 	{ 0x080BF28A, 0x080BF294, XV_RAW },
 	{ 0x080BF2F6, 0x080BF2F8, XV_RAW },
 	{ 0x080BF2F8, 0x080BF2FC, XV_POOL },
+	{ 0x080CA05A, 0x080CA05C, XV_RAW },
+	{ 0x080CA05C, 0x080CA060, XV_POOL },
+	{ 0x080CA060, 0x080CA06C, XV_TABLE },
+	{ 0x080CA176, 0x080CA178, XV_RAW },
+	{ 0x080CA178, 0x080CA17C, XV_POOL },
+	{ 0x080CA17C, 0x080CA180, XV_TABLE },
+	{ 0x080CA180, 0x080CA184, XV_POOL },
 	{ 0x080CF946, 0x080CF948, XV_RAW },
 	{ 0x080CF948, 0x080CF94C, XV_POOL },
 	{ 0x080CF94C, 0x080CF958, XV_TABLE },
@@ -6001,17 +6009,23 @@ static const XvPair nebulagrey_calls[] = {
 	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
 	{ 0x080C4E72, 0x080C6BDA },   /* map:bytes, SAME */
 	{ 0x080B9CD6, XN_OBJECTS + 0x27A },   /* the moved objects, SAME */
-	{ 0x080CA1C2, 0x080CADBC },   /* map:bytes, SAME */
 	{ 0x0800CE1E, 0x0800EB9E },   /* map:calls, LAYOUT */
 	{ 0x0800C7CC, 0x0800E3BE },   /* map:calls, DIFF (audited) */
 	{ 0x08002C44, 0x08002DD8 },   /* map:bytes, SAME */
 	{ 0x08002C1C, 0x08002DB0 },   /* map:bytes, SAME */
-	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
-	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
-	{ 0x0800C658, 0x0800E258 },   /* map:bytes, SAME */
-	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
-	{ 0x0800F1EE, 0x0801155A },   /* map:bytes, SAME */
+	{ 0x08002C56, 0x08002DEA },   /* project:cangard, SAME */
 	{ 0x080138EA, 0x08016C8A },   /* project:cangard, DIFF (audited) */
+	{ 0x08017054, 0x0801A258 },   /* map:bytes, SAME */
+	{ 0x080172CE, 0x0801A4D0 },   /* map:bytes, SAME */
+	{ 0x080CA1E2, 0x080CADDC },   /* map:bytes, SAME */
+	{ 0x0800B328, 0x0800CC66 },   /* project:cangard, SAME */
+	{ 0x0800B380, 0x0800CCBE },   /* project:research, DIFF (audited) */
+	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
+	{ 0x08016B60, 0x0801A04C },   /* project:cangard, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x0800C658, 0x0800E258 },   /* map:bytes, SAME */
+	{ 0x0800F1EE, 0x0801155A },   /* map:bytes, SAME */
 	{ 0x0800B290, 0x0800CBD8 },   /* map:bytes, SAME */
 	{ 0x0800AFB0, 0x0800C8F8 },   /* map:calls, LAYOUT */
 	{ 0x08018654, 0x0801BB1C },   /* map:calls, DIFF (audited) */
@@ -6021,11 +6035,9 @@ static const XvPair nebulagrey_calls[] = {
 	{ 0x08012C1E, 0x08015E46 },   /* map:bytes, SAME */
 	{ 0x08018676, 0x0801BB46 },   /* map:calls, LAYOUT */
 	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
-	{ 0x08002C56, 0x08002DEA },   /* project:cangard, SAME */
 	{ 0x080012CC, 0x08001330 },   /* map:bytes, SAME */
 	{ 0x08030E1C, 0x080302A8 },   /* map:calls, SAME */
 	{ 0x080E32EC, 0x080E4328 },   /* map:bytes, SAME */
-	{ 0x08016B60, 0x0801A04C },   /* project:cangard, SAME */
 	{ 0x08016B90, 0x0801A07C },   /* project:cangard, SAME */
 	{ 0x0800B66C, 0x0800D06A },   /* map:bytes, SAME */
 	{ 0x080172DA, 0x0801A4DC },   /* map:calls, DIFF (audited) */
@@ -6062,6 +6074,11 @@ static const XvImm nebulagrey_imms[] = {
 	{ 0x080BEF0C, THUMB_MOVS, 2, 0, 0x0, 0x96 },   /* its sprite: list 0 0x0 in BN5, list 2 0x96 in BN6 */
 	{ 0x080BF0F2, THUMB_ADDS, 4, 0, 0x1C, 0xB3 },   /* its effect: 0x1c in BN5, 0xb3 in BN6 */
 	{ 0x080BF2B4, THUMB_MOVS, 4, 0, 0x14, 0xA0 },   /* its effect: 0x14 in BN5, 0xa0 in BN6 */
+	{ 0x080CA08C, THUMB_MOVS, 2, 0, 0x11, 0xB8 },   /* its sprite: list 4 0x11 in BN5, list 4 0xb8 in BN6 */
+	{ 0x080CA09A, THUMB_MOVS, 1, 0, 0xC, 0x8 },   /* its sprite: list 3 0x53 in BN5, list 2 0x97 in BN6 (its list's offset) */
+	{ 0x080CA09C, THUMB_MOVS, 2, 0, 0x53, 0x97 },   /* its sprite: list 3 0x53 in BN5, list 2 0x97 in BN6 */
+	{ 0x080CA14A, THUMB_LDR, 0, 7, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+	{ 0x080CA1C6, THUMB_MOVS, 0, 0, 0x2A, 0xCA },   /* the 3 kind's type 0x2a spawned as the dispatch's 0xca (RENUMBERED: Nebula Grey's dark lightning (BN5's thunder, kind 2: list 3 0x53), BN6's 0x2A another look, the dispatch's 0x2A BN4's families' copy of BN6's) */
 	{ 0x080CF966, THUMB_MOVS, 2, 0, 0x2B, 0x44 },   /* its sprite: list 3 0x2b in BN5, list 3 0x44 in BN6 */
 	{ 0x080DCF74, THUMB_MOVS, 2, 0, 0x14, 0x35 },   /* its sprite: list 2 0x14 in BN5, list 2 0x35 in BN6 */
 	{ 0x080DD10C, THUMB_MOVS, 2, 0, 0x14, 0x35 },   /* its sprite: list 2 0x14 in BN5, list 2 0x35 in BN6 */
@@ -6071,10 +6088,10 @@ static const XvImm nebulagrey_imms[] = {
 	{ 0x080DE6DE, THUMB_LDR, 1, 0, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
 	{ 0x080DE6EC, THUMB_MOVS, 4, 0, 0x14, 0xA0 },   /* its effect: 0x14 in BN5, 0xa0 in BN6 */
 	{ 0x080E5F7E, THUMB_MOVS, 2, 0, 0x14, 0x35 },   /* its sprite: list 2 0x14 in BN5, list 2 0x35 in BN6 */
-	{ 0x080E81F0, THUMB_MOVS, 1, 0, 0x10, 0x8 },   /* its sprite: list 4 0x49 in BN5, list 2 0x97 in BN6 (its list's offset) */
-	{ 0x080E81F2, THUMB_MOVS, 2, 0, 0x49, 0x97 },   /* its sprite: list 4 0x49 in BN5, list 2 0x97 in BN6 */
-	{ 0x080E8BE6, THUMB_MOVS, 1, 0, 0x10, 0x8 },   /* its sprite: list 4 0x49 in BN5, list 2 0x97 in BN6 (its list's offset) */
-	{ 0x080E8BE8, THUMB_MOVS, 2, 0, 0x49, 0x97 },   /* its sprite: list 4 0x49 in BN5, list 2 0x97 in BN6 */
+	{ 0x080E81F0, THUMB_MOVS, 1, 0, 0x10, 0x8 },   /* its sprite: list 4 0x49 in BN5, list 2 0x98 in BN6 (its list's offset) */
+	{ 0x080E81F2, THUMB_MOVS, 2, 0, 0x49, 0x98 },   /* its sprite: list 4 0x49 in BN5, list 2 0x98 in BN6 */
+	{ 0x080E8BE6, THUMB_MOVS, 1, 0, 0x10, 0x8 },   /* its sprite: list 4 0x49 in BN5, list 2 0x98 in BN6 (its list's offset) */
+	{ 0x080E8BE8, THUMB_MOVS, 2, 0, 0x49, 0x98 },   /* its sprite: list 4 0x49 in BN5, list 2 0x98 in BN6 */
 	{ 0x080E977A, THUMB_MOVS, 2, 0, 0x14, 0x35 },   /* its sprite: list 2 0x14 in BN5, list 2 0x35 in BN6 */
 	{ 0x081030A8, THUMB_CMP, 0, 0, 0x6, 0x8 },   /* CurAction 6 compared */
 	{ 0x081030AC, THUMB_CMP, 0, 0, 0x7, 0x9 },   /* CurAction 7 compared */
@@ -6101,14 +6118,17 @@ static const XvRef nebulagrey_states[] = {
 };
 static const XvSprite nebulagrey_sprites[] = {
 	{ 0, 0x00, 2, 0x96, XN_SHARED_SIX + 0x0, 0x6800 },
-	{ 4, 0x49, 2, 0x97, XN_SHARED_FOUR + 0x4800, 0x800 },
-	{ 4, 0x4B, 2, 0x98, XN_SHARED_FOUR + 0x5000, 0x800 },
+	{ 3, 0x53, 2, 0x97, XN_SHARED_FOUR + 0x4800, 0x1000 },
+	{ 4, 0x11, 4, 0xB8, XN_SHARED_ART + 0x1E000, 0x1000 },
+	{ 4, 0x49, 2, 0x98, XN_SHARED_FOUR + 0x5800, 0x800 },
+	{ 4, 0x4B, 2, 0x99, XN_SHARED_FIVE + 0x3000, 0x800 },
 	{ 5, 0x0D, 5, 0xA0, XN_SHARED_ART + 0x2000, 0x1800 },
 	{ 3, 0x15, 4, 0xB0, XN_SHARED_ART + 0x14000, 0x1800 },
 };
 static const XvId nebulagrey_effects[] = { { 0x67, 0xB6 }, { 0x14, 0xA0 }, { 0x1C, 0xB3 } };
-static const XvType nebulagrey_types[] = { { 1, 0x1A, XV_TYPE_MOVED }, { 1, 0x23, XV_TYPE_MOVED }, { 3, 0x4F, XV_TYPE_MOVED }, { 3, 0x56, XV_TYPE_SHARED }, { 3, 0xB5, XV_TYPE_MOVED }, { 3, 0xB6, XV_TYPE_MOVED }, { 3, 0xBD, XV_TYPE_MOVED }, { 3, 0xBE, XV_TYPE_MOVED }, { 4, 0x4B, XV_TYPE_MOVED }, { 4, 0x63, XV_TYPE_MOVED }, { 4, 0x68, XV_TYPE_MOVED }, { 4, 0x71, XV_TYPE_MOVED }, { 4, 0x7A, XV_TYPE_MOVED } };
+static const XvType nebulagrey_types[] = { { 1, 0x1A, XV_TYPE_MOVED }, { 1, 0x23, XV_TYPE_MOVED }, { 3, 0xCA, XV_TYPE_MOVED, 0x2A }, { 3, 0x4F, XV_TYPE_MOVED }, { 3, 0x56, XV_TYPE_SHARED }, { 3, 0xB5, XV_TYPE_MOVED }, { 3, 0xB6, XV_TYPE_MOVED }, { 3, 0xBD, XV_TYPE_MOVED }, { 3, 0xBE, XV_TYPE_MOVED }, { 4, 0x4B, XV_TYPE_MOVED }, { 4, 0x63, XV_TYPE_MOVED }, { 4, 0x68, XV_TYPE_MOVED }, { 4, 0x71, XV_TYPE_MOVED }, { 4, 0x7A, XV_TYPE_MOVED } };
 static const XnSound nebulagrey_sounds[] = {
+	{ 0x080CA11A, 0x00000000, 0x0BA },   /* BN6's song 0xba another */
 	{ 0x080DE306, 0x080DE308, 0x147 },   /* BN6's song 0x147 another */
 	{ 0x080DE608, 0x080DE60A, 0x10D },   /* BN6's song 0x10d another */
 	{ 0x080DE7D4, 0x00000000, 0x06B },   /* BN6's song 0x6b another */

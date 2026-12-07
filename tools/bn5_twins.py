@@ -751,7 +751,7 @@ NAVI_TYPES_AHEAD = {
     (1, 0x1A): 'Nebula Grey (20)', (1, 0x23): 'Nebula Grey (20)', (3, 0x4F): 'Nebula Grey (20)', (3, 0x56): 'Nebula Grey (20)',
     (3, 0xB5): 'Nebula Grey (20)', (3, 0xB6): 'Nebula Grey (20)', (3, 0xBD): 'Nebula Grey (20)', (3, 0xBE): 'Nebula Grey (20)',
     (4, 0x4B): 'Nebula Grey (20)', (4, 0x63): 'Nebula Grey (20)', (4, 0x68): 'Nebula Grey (20)', (4, 0x71): 'Nebula Grey (20)',
-    (4, 0x7A): 'Nebula Grey (20)',
+    (4, 0x7A): 'Nebula Grey (20)', (3, 0xCA): "Nebula Grey (20): BN5's 0x2A at the dispatch's 0xCA (tools/xnavirecipe.py RENUMBERED)",
     (3, 0x04): "ShadeMan's last form (21)", (3, 0x0E): "ShadeMan's last form (21)", (3, 0x10): "ShadeMan's last form (21)",
     (4, 0x28): 'ProtoMan (1), LarkMan (17), Bass (19)',
 }

@@ -76,6 +76,17 @@ AFTER_CHIPS = {1: {(3, 0x2B): "the chips (Guard's and CrsShld's shield, its kind
                20: {(3, 0x56): "the chips (Astroid's and DarkMetr's meteor, MetFire's fire column: its kinds' table the chips' copy)"}}
 
 
+# A type of BN5's a Navi's code moves whose number the dispatch's MOVED table gives another game's type (one table for every
+# game, src/emu/xvirus_dispatch.h): moved at a number of its own (XvType's `of` its number in BN5), each spawn's movs of it
+# made that number. (kind, BN5's number): (the dispatch's number, why). BN5's third-kind 0x2A, the thunder Nebula Grey's
+# dark lightning is (his 0x080BF194 by its spawner 0x080CA1C2, kind 2: BN5's list 3 0x53, where BN6's 0x2A draws list 4
+# 0x16 in palette 2), whose number is BN6's copy of its own 0x2A for BN4's families (src/emu/xvirus_bn4.c): at 0xCA, the
+# highest of BN4's Navis' numbers (tools/xchiprecipe_bn4.py TYPES3_NAVIS, which gives it up; tools/bn5_twins.py
+# NAVI_TYPES_AHEAD names it his)
+RENUMBERED = {(3, 0x2A): (0xCA, "Nebula Grey's dark lightning (BN5's thunder, kind 2: list 3 0x53), BN6's 0x2A another look, "
+                               "the dispatch's 0x2A BN4's families' copy of BN6's")}
+
+
 def seat(ai):
     """its seat among the moved Navis (src/emu/xnavi_recipe.h, XN_SEAT): the six 0-5, the Dark Soul 6, the Darkloids 7-10,
     Team ProtoMan's 11-16, Nebula's 17-18"""
@@ -256,6 +267,14 @@ class NaviDeriver(Deriver):
         self.b5, self.b6, self.pairs, self.game, self.control = src, b6, pairs, game, control
         self.moved_before, self._spawns, self.art_same, self.audit_numbers = {}, {}, None, False
         self.s1s = sorted(set(self.table(ai, STRUCT1) for ai in range(game['count'])))
+
+    def type_twin(self, kind, t5):
+        """the families' choice, but a type RENUMBERED moved whatever BN6 runs at its number"""
+        if not self.control and (kind, t5) in RENUMBERED:
+            r5 = self.b5.u32(BN5['types'][kind][0] + 4 * t5)
+            return dict(bn6=None, routine=r5 & ~1, why='moved at the dispatch\'s ' + f'{RENUMBERED[(kind, t5)][0]:#x}: ' +
+                        RENUMBERED[(kind, t5)][1])
+        return Deriver.type_twin(self, kind, t5)
 
     def table(self, ai, k):
         """BN6's Navi table k's entry for AI `ai` in its game (None: BN6's alone)"""
@@ -577,6 +596,7 @@ def derive(src, b6, pairs, ai, slot, alloc, control=False):
         art_of(r, src, b6, alloc)
         X.types_of(r)
         types_decided(r)
+        renumber_spawns(r)
         needs_of(r)
         table_sounds(r, src, b6)
         sounds_of(r, src, b6)
@@ -845,10 +865,32 @@ def more_paths(r):
                 f.effect_rd[site] = EFFECT_CALLS[t]
 
 
+def renumber_spawns(r):
+    """each spawn of a RENUMBERED type its code makes by a movs into r0 before one of BN5's spawners: the movs made the
+    dispatch's number; one made otherwise a decision"""
+    f = r.f
+    for w in f.walks.values():
+        for site, t in sorted(w.bls.items()):
+            kind = BN5['spawners'].get(t)
+            if kind is None:
+                continue
+            v, chain = T.back_value(w, site, 0)
+            if (kind, v) not in RENUMBERED:
+                continue
+            to, why = RENUMBERED[(kind, v)]
+            if len(chain) != 1 or chain[0][1] != 'movs':
+                f.decide('type', f'{site:08X}: the {kind} kind\'s {v:#x}, moved at {to:#x}, spawned by a number made otherwise ({chain})')
+                continue
+            r.more_imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=0, rn=0, was=v, now=to,
+                                    why=f'the {kind} kind\'s type {v:#x} spawned as the dispatch\'s {to:#x} (RENUMBERED: {why})'))
+
+
 def types_decided(r):
     """each object type its code spawns decided as tools/bn5_twins.py's TYPES decides it (one decision a type, every
     track's), else a decision"""
     for kind, t5, t6, why in r.types:
+        if (kind, t5) in RENUMBERED and t6 is None:
+            continue   # (moved at a number of its own: RENUMBERED, renumber_spawns)
         d = bn5_twins.TYPES.get((kind, t5))
         if t6 == 'SHARED':
             # (a Navi installed after the chips' code: the chips' copy, AFTER_CHIPS)
@@ -1009,11 +1051,24 @@ def navi_ai_cmps(r):
                                     why=f'{NT.NAVI_AI_CMPS[a]}: BN5\'s AI index {v:#x}, BN6\'s {to:#x}'))
 
 
+# Writes of an object's DirectionFlip (+0x17) in an object of a Navi's that never calls the collision panels' highlight
+# (BN5 0x0800B380, whose pair serves where no_flip), nor spawns one that does: no flip of the highlight's. BN5's address:
+# why
+FLIP_APART = {
+    0x080E8294: "Nebula Grey's fourth-kind 0x68 (0x080E81C8-0x080E83C4) turned toward MegaMan, 0 or 1 by his column; it calls "
+                "no highlight and spawns only the fourth kind's (0x080031CC); the highlight's caller, his third-kind 0x2A "
+                "(0x080CA048-0x080CA2B4), writes no +0x17",
+}
+
+
 def unflipped(f):
-    """its writes of its object's DirectionFlip (+0x17) that write 0, the way it stands unflipped as it spawns: no flip
-    (the collision panels' highlight pair's no_flip), noted"""
+    """its writes of its object's DirectionFlip (+0x17) that write 0, the way it stands unflipped as it spawns, or that
+    FLIP_APART sets apart: no flip (the collision panels' highlight pair's no_flip), noted"""
     keep = []
     for a in f.flip:
+        if a in FLIP_APART:
+            f.notes.append(f'{a:08X}: its DirectionFlip written by an object apart from the highlight: {FLIP_APART[a]}')
+            continue
         w = next((w for w in f.walks.values() if a in w.insns), None)
         v, chain = T.back_value(w, a, w.insns[a].f[0]) if w else (None, None)
         if v == 0 and chain and len(chain) == 1 and chain[0][1] == 'movs':
@@ -1720,7 +1775,8 @@ def c_art(r, n):
         L.append(f'static const XvId {n}_effects[] = {{ ' + ', '.join(f'{{ 0x{a:02X}, 0x{b:02X} }}' for a, b in r.effects) + ' };')
     if r.types:
         L.append(f'static const XvType {n}_types[] = {{ ' + ', '.join(
-            f'{{ {k}, 0x{t5:02X}, {"XV_TYPE_MOVED" if t6 is None else "XV_TYPE_SHARED" if t6 == "SHARED" else f"0x{t6:02X}"} }}'
+            (f'{{ {k}, 0x{RENUMBERED[(k, t5)][0]:02X}, XV_TYPE_MOVED, 0x{t5:02X} }}' if (k, t5) in RENUMBERED and t6 is None else
+             f'{{ {k}, 0x{t5:02X}, {"XV_TYPE_MOVED" if t6 is None else "XV_TYPE_SHARED" if t6 == "SHARED" else f"0x{t6:02X}"} }}')
             for k, t5, t6, _ in r.types) + ' };')
     return L
 
