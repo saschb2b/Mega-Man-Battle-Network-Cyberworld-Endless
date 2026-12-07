@@ -694,6 +694,11 @@ def identity(game, o, canon):
             return 0
         return canon.megaman_role(game, canon.nid(game, o.o16(OBJ_NAME_ID)))
     if o.kind == 'T3':
+        # (BN6's of its own type, run by no dispatch: its number is BN6's, never a dispatch's side-table number, which a
+        # recipe's moved type may share: MetalMan's fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's battle)
+        native = getattr(canon, 't3_native', None)
+        if game == 6 and not o.moved and native:
+            return native(game, o.o8(OBJ_TYPE))
         return canon.t3(game, o.o8(OBJ_TYPE))
     if o.o8(OBJ_TYPE) == 0:
         return (0, canon.fx(game, o.o8(OBJ_EFFECT)))
