@@ -649,6 +649,7 @@ def megaman_wait_as_bn6(ai, rec):
 
 
 ACTOR_OBJECTS = {}
+ACTOR_KEPT = 0x5C   # (an actor's +8 word kept as it was pushed: attack_object_as_bn6)
 
 
 def attack_object_as_bn6(rec, canon):
@@ -669,6 +670,10 @@ def attack_object_as_bn6(rec, canon):
         ACTOR_OBJECTS.update({int(k, 0): v for k, v in bn4_rule('actor_objects').get('T3', {}).items()} or {-1: None})
     if rec[NODE + OBJ_TYPE] in ACTOR_OBJECTS and rec[NODE + OBJ_ACTION] >= ACTOR_OWN4:
         rec[NODE + OBJ_ACTION] += ACTOR_OWN6 - ACTOR_OWN4
+    # (and the state it was in as it was pushed, kept by the runner as its +8 word at its +0x5C: BN4 0x0801400E-0x08014016,
+    # BN6 0x0801B476-0x0801B47E; its CurAction byte +0x5D read in BN6's numbers alike)
+    if rec[NODE + OBJ_TYPE] in ACTOR_OBJECTS and rec[NODE + ACTOR_KEPT + 1] >= ACTOR_OWN4:
+        rec[NODE + ACTOR_KEPT + 1] += ACTOR_OWN6 - ACTOR_OWN4
 
 
 # A collision data's alliance words (+0x30 and +0x34 in BN6's layout, BN4's +0x58 and +0x5C), each read by the same
