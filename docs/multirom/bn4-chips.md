@@ -3,7 +3,7 @@ type: Design
 title: "BN4's chips in a run"
 description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the NetPass's full set (unit 8, protocol v17): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T22:30:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -1483,9 +1483,29 @@ V1, settled for all of them.
   states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
   BN4's 19), in the turn and banner steps each engine runs as its own,
   not traced further.
-- **MetalMan is the fifth** (7 December 2026: ids 700 and 701,
+- **LaserMan is the fifth** (7 December 2026: id 718, BN4's support 0x43
+  at BN6's grown Navi routine 0xC3, and LasrMnSP, 719, with it; LasrMnDS,
+  720, waits as GutsMan's and ColdMan's DS do). His Navi (the first kind's
+  0x4E, the moved LaserMan's sprite) appears and fires his laser down the
+  row. His object (the fourth kind's 0x75) is ColdMan's instruction for
+  instruction but for the spawner it calls, so the unit takes its waits
+  (0x0A, 0x14) and its word from ColdMan's (`OBJECTS`, `WAITS`). His
+  sprite's unpacking is the stub ColdMan's is. His SP and DS turn the
+  laser by the user's held keys: BN4's AI data of the user's side
+  (`BN4_AI_OF_SIDE`, one a side), its keys' second set at +0x24. BN6 keeps
+  a pool, a player's AI data at his object's +0x58, so the call is a
+  routine of the project's (`XC4_AI_OF_SIDE`, the side's first actor as
+  `XC4_FIRST_ACTOR` finds him, then his +0x58, in the chips' stubs room
+  grown by 0x20) and the load reads BN6's +0x2A, where BN6's keys' twin
+  (`0x08012DFC`) writes BN4's +0x24. His laser's sound is the grown
+  table's 0x318. `bn4_chip_laserman` and `bn4_chip_laserman_sp` pass over
+  300 frames, four mutations caught (the object's last state BN6's again,
+  GutsMan's routine, another power, his Navi at BN4's number). **Not
+  reached:** a key held as the SP fires (no spec holds
+  one), so the turned laser is not compared.
+- **MetalMan is the sixth** (7 December 2026: ids 700 and 701,
   MetalMan and MetlMnSP, BN4's support 0x3C at BN6's grown Navi routine
-  0xBC; MetlMnDS, 702, waits for the DS's computed power). His Navi (the
+  0xBC, the units' sixth home; MetlMnDS, 702, waits for the DS's computed power). His Navi (the
   first kind's 0x40, the moved MetalMan's sprite) appears and brings his
   fist down where the player aims it, the panel under it smashed. His
   object (the fourth kind's 0x42, six of BN4's Navis', his spawner its
@@ -1497,7 +1517,8 @@ V1, settled for all of them.
   r3: its entry is a wrapper that joins the one and loads the other
   (`XC4_R3_SIDE_XY`). His init takes his side's AI data, whose keys aim
   his fist, by BN4's own routine copied, its call paired with BN6's
-  `0x08010022` (a side's AI data by its player); his fist's smash is
+  `0x08010022` (a side's AI data by its player), its keys read at BN6's
+  +0x2A and +0x2C as LaserMan's are (BN4's +0x24 and +0x26); his fist's smash is
   BN6's `0x0800CA8C`; flag 0x1187's test is the stub. His fist's sound is
   BigHamr's copy of 0xA2 (slot 0x243). The comparator reads his object's
   element as BN6's use hands it, with BN6's flag of a Break chip (0x10).

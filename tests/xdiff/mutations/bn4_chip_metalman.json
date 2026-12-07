@@ -11,7 +11,7 @@
   "name": "MetalMan's chip's panel not joined",
   "spec": "bn4_chip_metalman",
   "poke": [
-   "088FA7EC:46C0"
+   "088FABEC:46C0"
   ],
   "what": "the unit's wrapper (XC4_R3_SIDE_XY, its home's XC4_HOME_R3_XY) without its lsls r1,r1,#8: his panel's column lost from the halfword his spawner stores, he stands elsewhere"
  },

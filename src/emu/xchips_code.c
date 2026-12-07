@@ -695,8 +695,34 @@ static void step_start_stage(void) {
 	stub_put(XC4_STEP_START, code, sizeof code / sizeof *code, words, sizeof words / sizeof *words);
 }
 
+/* XC4_AI_OF_SIDE (the project's own Thumb, xchips_bn4.h): r0 the side; XC4_FIRST_ACTOR's walk of its four actors' words, then
+ * the one found's AI data (+0x58), else 0; mov pc,lr as the stubs */
+static void ai_of_side_stage(void) {
+	static const uint16_t code[] = {
+		0x4651,   /* 00 mov r1, r10 */
+		0x6989,   /* 02 ldr r1, [r1, #0x18]: the battle state */
+		0x0100,   /* 04 lsls r0, r0, #4: a side's four words */
+		0x1809,   /* 06 adds r1, r1, r0 */
+		0x31D0,   /* 08 adds r1, #0xd0: BN6_BATTLE_PLAYERS */
+		0x2204,   /* 0A movs r2, #4 */
+		0x6808,   /* 0C ldr r0, [r1] */
+		0x2800,   /* 0E cmp r0, #0 */
+		0xD102,   /* 10 bne 0x18 */
+		0x3104,   /* 12 adds r1, #4 */
+		0x3A01,   /* 14 subs r2, #1 */
+		0xD1F9,   /* 16 bne 0x0c */
+		0x2800,   /* 18 cmp r0, #0 */
+		0xD000,   /* 1A beq 0x1e */
+		0x6D80,   /* 1C ldr r0, [r0, #0x58]: BN6_T1_AI_DATA */
+		0x46F7,   /* 1E mov pc, lr */
+	};
+	_Static_assert(XC4_AI_OF_SIDE >= XC4_STEP_START + 0x30u && XC4_AI_OF_SIDE + sizeof code <= FREE_BN4_CHIP_STUBS_END, "the AI data's room");
+	stub_put(XC4_AI_OF_SIDE, code, sizeof code / sizeof *code, NULL, 0);
+}
+
 /* the chips' own routines (FREE_BN4_CHIP_STUBS) staged */
 static void stubs4_stage(void) {
+	if (!xv_failed()) ai_of_side_stage();
 	first_actor_stage();
 	if (!xv_failed()) coll_panel_word_stage();
 	if (!xv_failed()) souls_side_stage();

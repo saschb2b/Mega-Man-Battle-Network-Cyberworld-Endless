@@ -94,6 +94,9 @@ OBJECTS = {
           "its +0x60, a word (WORD), his word waited for, and MegaMan stepped in (0x080EAB30) as the object ends, with no wait "
           "after it. Its step out and in, the registers it hands its Navi and its end (+9 0x10, +0xA 0) are BN6's object's; "
           "its frames are the unit's waits",
+    0x75: "LaserMan's (0x080EA3F8; its routine BN4_CHIP_ROUTINES' 0x43, 0x080EA4A6): ColdMan's object (0x7B) instruction for "
+          "instruction, but its spawner's call (his, 0x080CAD98), its type's number and the spawn's store of r7 at +0x30: the "
+          "same waits (WAITS) and the same word (WORD)",
     0x42: "MetalMan's (0x080E6A18; its routine BN4_CHIP_ROUTINES' 0x3C, his chips' third parameter its table's 0x10, the "
           "object six of BN4's Navis share): BN6's Navi object's states 0 and 4 instruction for instruction (MegaMan stepped out "
           "by BN4's fourth-kind 0x0C, 0x080E2D26, by his side, as GutsMan's; 0x1E frames; the Navi's spawner called the frame "
@@ -122,6 +125,7 @@ WAITS = {
                          "goes under 0: no wait after the step in. BN6's object waits 0x1E out of its own state, calls the "
                          "routine a frame after, waits 0x1E in a state of its own after the word and 0x1E more after its step "
                          "in"),
+    0x75: ((0x0A, 0x14), "LaserMan's object waits as ColdMan's (0x080EA458, 0x080EA480: 0x0A, then 0x14 while his word is 0)"),
 }
 # A sound BN4's object plays as it steps MegaMan in, which BN6's Navi object does not: BN4's fourth-kind type -> (the movs that
 # names it, the sound), checked against the instruction and its call. The unit carries the sound's slot (XChipUnit.step_in):
