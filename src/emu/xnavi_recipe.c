@@ -84,7 +84,8 @@ static bool code_ok(const XVirusFamily *f, char *why, size_t len) {
 static bool bn4_shim(const XNavi *n, uint32_t to) {
 	if (n->summon && to == n->summon->at && span_in(to, 2, XN_BN4_CODE, XN_BN4_ART)) return true;
 	return n->code.game == XROM_BN4_RED_SUN_US &&
-		(to == XN_BN4_BANNER_SHOW0 || to == XN_BN4_BANNER_SHOW1 || to == XN_BN4_BANNER_UP || to == XN_BN4_ACTOR_RUN);
+		(to == XN_BN4_BANNER_SHOW0 || to == XN_BN4_BANNER_SHOW1 || to == XN_BN4_BANNER_UP || to == XN_BN4_ACTOR_RUN ||
+		 to == XN_BN4_OBSTACLE_RUN);
 }
 
 /* its actor's state table (XNavi.actor_states): XN_ACTOR_STATES at most, each its own code or BN6's */
@@ -105,8 +106,11 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
 	for (int i = 0; i < 5; ++i)
 		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
-	for (int i = 0; i < n->npre; ++i)   /* (its hook A's shim's calls: its own code) */
-		if (!n->pre[i].call.own || !ref_ok(f, n->pre[i].call)) return no(why, len, "its call before its runner (%08x)", (unsigned)n->pre[i].call.addr);
+	for (int i = 0; i < n->npre; ++i) {   /* (its hook A's shim's calls: its own code; a gate the dispatch's) */
+		const XvRef c = n->pre[i].call;
+		if (n->pre[i].r0 == XN_R0_GATE ? c.own || !xvirus_dispatch_is_gate(c.addr & ~1u) : !c.own || !ref_ok(f, c))
+			return no(why, len, "its call before its runner (%08x)", (unsigned)c.addr);
+	}
 	for (int i = 0; i < f->ncalls; ++i) {
 		const XvPair *c = &f->calls[i];
 		uint32_t spawner = xvirus_dispatch_spawner(f->game, c->from);
