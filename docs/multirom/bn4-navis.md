@@ -3,7 +3,7 @@ type: Research
 title: "BN4's Navis in BN6's engine"
 description: "What moving BN4 Red Sun's eighteen new Navis into BN6's battle engine takes, Navi by Navi: how each runs (two builds, the Soul Navis on MegaMan's own states), what it calls and spawns against BN6's twins, the order by cost, the engine routines to port once and what the Navi recipe generator needs for BN4."
 tags: [multirom, bn4, navis, research]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T03:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and MetalMan, the last of Blue Moon's four ([MetalMan built](#metalman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -1862,9 +1862,74 @@ he asked:
 
 `bn4_coldman_control` PASSes. **`coldman_v1` PASSes** over its 1200 fight frames: his decisions, his kicks and the cubes they push, his IceCube's cubes, his sounds and MegaMan's HP. Five mutations break his port and each is caught: his init's hit effect not set (t1), his cubes read at BN4's obstacles' place (t130), his kick without BN6's push bit (t171), the cube's own state at BN4's number (t129) and his sound 0xA2 at the pool's third slot (t662). A sixth, his IceCube's sound 0xAA at another pool slot, is INCONCLUSIVE, not caught: the comparator takes a fourth-kind object's sound for the world's, not the family's (its frame's family sounds a frame apart from the sound; a follow-up). Not reached by `coldman_v1`, MegaMan idle: a cube struck to its break by MegaMan, his SP's palette (2) and his versions' cubes of kinds 0-2 (their sound 0x95 by its row's callers). The banner's look is BN6's own: no spec compares the banner's text.
 
+## MetalMan built
+
+The fourteenth moved, the last of Blue Moon's four Soul Navis, by
+`metalman_v1` on 7 December 2026: his type 0x3F, Navi AI 56, ids
+0x3A0-0x3A3 (`foes A0@52`), his seat 8 by his BN4 id (160), in the
+tournament's pool on his plate 0x06 (`BN4_PLATE_METALMAN`). His addresses
+and how each was read are in [BN4 Red Sun's tables](../rom/bn4.md)
+(MetalMan derived). What he asked:
+
+- **An init's tail that pushes** (`XnInit.tail_push`): his init's prologue
+  pushes r4 and r7 with lr, so the shim that enters his tail
+  (`0x080C78E2`) pushes them too. Its return was aimed at the instruction
+  after its own `mov r0,pc`'s count of a tail with no push, two bytes short:
+  his tail came back to its own `bx` and ran again for ever, BN6's battle
+  never past its start. The shim now counts the push (`xnavi_init.c`
+  `tail_call`).
+- **His MetalGears are obstacles of BN4's obstacles' runner**
+  (`BN4_OBSTACLE_RUN`, `0x0801427A`: an actor with HP, its final damage
+  taken each frame): BN6's twin is its own gear's runner (`0x0801B878`,
+  its table `0x080D9008`), the states numbered as the actors' runner's, so
+  the gear's table is rebuilt in BN6's layout at his home's top as
+  ColdMan's cubes' is (`ACTOR_RUNS4`, `actors`), its step
+  (`0x080139A0`, BN6's `0x0801AD6A`) and its pushed state (`0x080112C4`,
+  BN6's `0x08017CC0`) paired and audited. BN6's runner zeroes the HP of
+  an obstacle an alliance hit ends where BN4's keeps it (metalman_v1 at
+  t43, a gear taken back): its calls are aimed at a shim of the project's
+  below the shared ones (`XN_BN4_OBSTACLE_RUN`), ColdMan's actor shim's
+  code with BN6's obstacles' runner its last word.
+- **His fist's kinds** (the third kind's 0x56): its table lies just below
+  its routine (`0x080D8580`, copied with it, `T3_KIND_TABLES`) and names
+  a sprite of list 3 by its first byte, the list a `movs` of its load:
+  each kind he spawns (2 + his version) copied into list 4, the byte the
+  copy's, the `movs` list 4's (`T3_LIST_TABLES`, `t3_list_tables`).
+- **The panels' marker's kinds** (the fourth kind's 0x35, `0x080E5E28`)
+  just below its routine, numbers alone, copied with it (`T4_KIND_TABLES`);
+  his mark (the fourth kind's 0x31) of kind 5 alone, SearchMan's 0-2 left
+  his (`T4_SPRITE_TABLES`' `by`).
+- **GearChng's name** on the chip-name banner ColdMan opened: BN4's chip
+  name 380 at BN6's id 737 (`xreg4_names`), both sides' calls found (the
+  pool word's search reaches `0x20` back); his landing's effect ORed with
+  his side (`FLIPPED_EFFECTS`).
+- **The comparator**: his gears' CurAction read in BN6's numbers
+  (legit.json's bn4 `actor_objects`), his gears' and his mark's sprites by
+  the fight's frames (`navi_opening_art`, a fourth-kind object's sprite at
+  its +0x80), one in its last frame or first shown a frame apart; his pool
+  sounds (0x6F at 0x32, 0x8D at 0x33, 0x70 at 0x3A, 0xB7 at 0x37, 0xA0 at
+  0x63, 0xA2 at 0xD0, 0xAB at 0xE0, 0xC1 at 0x104, 0x128 at 0x117, 0x12F
+  at 0x148, 0x146 at 0x150, 0x149 at 0x155) in his battles alone.
+
+`bn4_metalman_control` PASSes. **`metalman_v1` PASSes** over its 1200
+fight frames: his decisions, MegaMan's 101-105, his gears set out, sliding,
+ended and changed by his GearChng, his fist cracking and breaking panels,
+his sounds and MegaMan's HP. Six mutations break his port and each is
+caught: his decision's CurAction off by one (t1), his attack's block at
+BN4's +0x70 (t1), his gear's own state at BN4's number, the gear's runner
+past the shim that keeps its HP (t43), his gear's break's sound at another
+pool slot and his fist's sprite another copy's. GearChng's time stop lasts
+BN6's banner's length (98 frames, BN4's 89), the banner BN6's own by
+ColdMan's design. Not reached by `metalman_v1`, MegaMan idle: a gear
+pushed (its slide BN6's, 6 px a frame where BN4's 8) and his SP's palette.
+The comparator now reads a BN6 third-kind object of its own type as BN6's
+(`t3_native`), not as a moved type that shares its side-table number (his
+fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's and SparkMan's
+battles).
+
 ## Duo built
 
-The fourteenth proved and the last of BN4's foes, the fifth of the other
+The fifteenth proved and the last of BN4's foes, the fifth of the other
 build, by `duo_v1` on 7 December 2026: his type 0x2A, Navi AI 72, ids
 0x3E0-0x3E3 (`foes E0@52`, his place in BN4's own battle, `0x080FB9A4`),
 his seat 24 by his BN4 id (224). His addresses and how each was read are

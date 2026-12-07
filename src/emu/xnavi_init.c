@@ -359,7 +359,7 @@ static const uint16_t banner_code[XN_BN4_BANNER_SIZE / 2 - 4] = {
 	0x4801, 0x4700,                                           /* UP: ldr r0,=BN6_BANNER_UP; bx r0 */
 };
 
-/* ACTOR_RUN (r0 the actor's state table, r5 the actor): BN6's runner (BN6_ACTOR_RUN), but where its hits word holds an alliance
+/* ACTOR_RUN (r0 the actor's state table, r5 the actor): BN6's runner (BN6_ACTOR_RUN; OBSTACLE_RUN's BN6_OBSTACLE_RUN), but where its hits word holds an alliance
  * hit's bits (BN6_ACTOR_ENDING_HITS) and its HP is not 0, as BN4's runner has it (0x08013F64-0x08013F74): the actor ended (its
  * flags' second word's bit 1, 0x0801A16C) with its HP kept, where BN6's zeroes it (0x0801B3C4); the hits word cleared of
  * those bits while BN6's runner runs and given back after. Its calls past a bl's reach: ldr r2,=routine; mov r3,pc;
@@ -371,6 +371,13 @@ static const uint16_t actor_run_code[0x44 / 2] = {
 	0xB410, 0x1C38, 0x4A07, 0x467B, 0x3305, 0x469E, 0x4710,           /* run: push {r4}; r0 the table; BN6's runner */
 	0xBC01, 0x2800, 0xD001, 0x6D69, 0x6708, 0xBDF0, 0x46C0,           /* pop {r0}; where not 0, [[r5,#0x54],#0x70] = r0; pop {r4-r7,pc} */
 };
+
+/* ACTOR_RUN's code at `at`, BN6's runner `run` its last word (BN6_ACTOR_RUN, or BN6_OBSTACLE_RUN for OBSTACLE_RUN) */
+static void actor_run_put(uint32_t at, uint32_t run) {
+	uint8_t *q = xv_put(at, XN_BN4_ACTOR_RUN_SIZE, false);
+	for (unsigned i = 0; q && i < sizeof actor_run_code / sizeof *actor_run_code; ++i) put16(q + 2 * i, actor_run_code[i]);
+	if (q) put32(q + 0x44, BN6_ACTOR_ENDING_HITS), put32(q + 0x48, BN6_SET_FLAG2 | 1u), put32(q + 0x4C, run | 1u);
+}
 
 /* BN4's Duo's pre-step at XN_BN4_PRESTEP_BOSS: BN6's bosses' (BN6_NAVI_PRESTEP_D, 0x0801AB40) call for call, its guards and
  * its tail, without what it runs between its guards and its hits (0x0801A802, 0x0801A186, 0x0801A36A, 0x08010230,
@@ -418,16 +425,16 @@ static void boss_prestep(void) {
 
 void xnavi_init_bn4_shims(const XNavi *n) {
 	if (n->prestep.addr == XN_BN4_PRESTEP_BOSS_ENTRY) boss_prestep();
-	bool banner = false, actor = false;
+	bool banner = false, actor = false, obstacle = false;
 	for (int i = 0; i < n->code.ncalls; ++i) {
 		const uint32_t to = n->code.calls[i].to;
 		banner |= to >= XN_BN4_BANNER && to < XN_BN4_BANNER + XN_BN4_BANNER_SIZE;
 		actor |= to == XN_BN4_ACTOR_RUN;
+		obstacle |= to == XN_BN4_OBSTACLE_RUN;
 	}
 	uint8_t *p = banner ? xv_put(XN_BN4_BANNER, XN_BN4_BANNER_SIZE, false) : NULL;
 	for (unsigned i = 0; p && i < sizeof banner_code / sizeof *banner_code; ++i) put16(p + 2 * i, banner_code[i]);
 	if (p) put32(p + 0x1C, BN6_BANNER | 1u), put32(p + 0x20, BN6_BANNER_UP | 1u);
-	uint8_t *q = actor ? xv_put(XN_BN4_ACTOR_RUN, XN_BN4_ACTOR_RUN_SIZE, false) : NULL;
-	for (unsigned i = 0; q && i < sizeof actor_run_code / sizeof *actor_run_code; ++i) put16(q + 2 * i, actor_run_code[i]);
-	if (q) put32(q + 0x44, BN6_ACTOR_ENDING_HITS), put32(q + 0x48, BN6_SET_FLAG2 | 1u), put32(q + 0x4C, BN6_ACTOR_RUN | 1u);
+	if (actor) actor_run_put(XN_BN4_ACTOR_RUN, BN6_ACTOR_RUN);
+	if (obstacle) actor_run_put(XN_BN4_OBSTACLE_RUN, BN6_OBSTACLE_RUN);
 }

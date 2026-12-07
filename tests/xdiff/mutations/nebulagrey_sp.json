@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Nebula Grey's chain spawned as another of his",
+  "spec": "nebulagrey_sp",
+  "poke": [
+   "08CCD108:20B5"
+  ],
+  "what": "the chain of fire's spawner (BN5 0x080DD240: movs r0,#0xB6, its copy at XN_GREY_CODE + 0x1908) made 0xB5: the dispatch runs his 0xB5's copy for it (nebulagrey_sp at t618)"
+ }
+]

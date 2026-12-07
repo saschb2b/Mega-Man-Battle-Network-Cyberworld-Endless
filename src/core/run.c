@@ -137,6 +137,11 @@ static int deep_xguardian(int act, int biome) {
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
+	/* (BN5's last boss, Nebula Grey, the run's last act's where BN5 dresses the Graveyard as its Nebula Area, in half those runs:
+	 * docs/game/bosses/bn5-navis.md, Nebula Grey) */
+	uint32_t g = (run.seed ^ 0x4E474559u) * 2654435761u;   /* "NGEY" */
+	if (x && x->xrom - 1 == XROM_BN5_COLONEL_US && x->like == BIOME_GRAVEYARD && (g >> 12 & 1) && deep_candidate(GUARDIAN_NEBULA_GREY, act, biome))
+		return GUARDIAN_NEBULA_GREY;
 	/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole, in one run of four by a
 	 * coin of the seed: provisional, a rare sight until the strongest Navis' placement is decided together,
 	 * docs/game/bosses/bn4-navis.md, Duo) */

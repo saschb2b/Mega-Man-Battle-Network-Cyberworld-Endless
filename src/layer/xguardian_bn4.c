@@ -33,6 +33,7 @@ static const struct {
 	{ 0xC0, BN4_PLATE_SPARKMAN, BN4_OW_SPARKMAN, 2, BN4_OW_VIEWS_FRONT, { "SparkMan", "The Crackling Spark", GUARDIAN_NO_MUGSHOT, -1, 248, 216, 64 } },   /* tests/xdiff/sparkman_v1.json */
 	{ 0xB8, BN4_PLATE_BURNERMAN, BN4_OW_BURNERMAN, 1, BN4_OW_VIEWS, { "BurnerMan", "The Roaring Burner", GUARDIAN_NO_MUGSHOT, -1, 240, 112, 40 } },   /* tests/xdiff/burnerman_v1.json */
 	{ 0xBC, BN4_PLATE_COLDMAN, BN4_OW_COLDMAN, 6, BN4_OW_VIEWS, { "ColdMan", "The Biting Frost", GUARDIAN_NO_MUGSHOT, -1, 136, 208, 248 } },   /* tests/xdiff/coldman_v1.json */
+	{ 0xA0, BN4_PLATE_METALMAN, BN4_OW_METALMAN, 9, BN4_OW_VIEWS, { "MetalMan", "The Grinding Gears", GUARDIAN_NO_MUGSHOT, -1, 224, 72, 72 } },   /* tests/xdiff/metalman_v1.json */
 	/* (Duo: no plate of BN4's bracket, BN4_PLATE_NONE; JudgeMan's chip his stand-in, BN4 having no Duo chip: no element, a judge
 	 * of mankind by his kind) */
 	{ 0xE0, BN4_PLATE_NONE, BN4_OW_DUO, 15, BN4_OW_VIEWS_FOUR, { "Duo", "The Judging Comet", GUARDIAN_NO_MUGSHOT, -1, 168, 152, 224 } },   /* tests/xdiff/duo_v1.json */

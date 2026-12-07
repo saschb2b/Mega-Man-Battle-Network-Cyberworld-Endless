@@ -7562,7 +7562,7 @@ static void super_records(void) {
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
 	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
 	 * docs/rom/bn4.md, Sprite lists) */
-	bool bn4 = xguardian_bn4_count() >= 13;   /* (13 or more: each Navi proved since joins the list) */
+	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
 		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN || xguardian_bn4_ow(navi) == BN4_OW_DUO;
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
