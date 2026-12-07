@@ -83,6 +83,8 @@ TWINS = (
     (0x0800B28E, 0x0800F672, 'metalman'),
     # BurnerMan's (each body read): a hit's push word set
     (0x08013444, 0x0801A4D0, 'burnerman'),
+    # Duo's (docs/multirom/bn4-navis.md, Duo built; each body read): a panel hidden (his init's six, his two back columns)
+    (0x08009E74, 0x0800CE32, 'duo'),
 )
 
 # The generic states BN4's families' state tables open with (0-5, as BN5's: tools/xrecipe_family.py GENERIC5), each by
@@ -229,6 +231,12 @@ AUDITS = {
     (0x080B9704, 0x0810A952): ('ok', "VolGear's held chip used, by Billy's routine (0x080B54D0's numbers, then 0x080E514E's "
                                      "attack: from 0x080B638C behind 0x080B52E4's test): dead while its +0x2A stays 0xFFFF: BN6's "
                                      "family nullsub"),
+    # (Duo's, read from both games' code)
+    (0x08009E74, 0x0800CE32): ('ok', "a panel (r0 its column, r1 its row) not drawn: BN4 clears bit 0x40 of its byte in the grid "
+                                     "the field's tiles are drawn by (0x02037B36, a byte a panel by row * 8 + column, every one "
+                                     "0x40 at the battle's start, 0x08009186; the draw 0x08009396 tests it), BN6's object_hidePanel "
+                                     "its panel data's Visible (+0) byte 0, as Gregar's own init hides his columns' panels "
+                                     "(0x08105554); no test of the panel's place in either (Duo's six are all on the field)"),
     # (MetalMan's, read from both games' code)
     (0x08009BAC, 0x0800C9F8): ('ok', "a panel (r0, r1) of a floor (0x10) with none of its occupants' flags broken (type 1, its flags' "
                                      "low bits 1, the crack's sound), 1 back, else 0; BN6's the same at its offsets (flags +0x14, "
@@ -359,6 +367,9 @@ NUMBERS = {
     0x04050401: "a collision region's spawn word (Kilby's: its ldr r4 at 0x080BC946, then bl 0x080CD7E2, object_spawnCollisionRegion, "
                 "whose twin BN6's 0x080C6BDA takes r4 the same), the form of 0x04050601 and 0x0405FF01; BN6's ROM holds the word "
                 "too (0x080E4A4C)",
+    0x0B050002: "a collision region's spawn word (Duo's state 14's, its ldr r4 at 0x080C0CBA, then bl 0x080CD7E2, "
+                "object_spawnCollisionRegion, BN6's twin 0x080C6BDA): its region kind 2 as 0x0B180002 (BN6's own attacks, 16 words), "
+                "+6 5 and +7 0x0B as 0x0B05FF01 (two of BN6's)",
     0x04050101: "a collision region's spawn word (BurnerMan's flame's: its ldr r4 at 0x080D4006, then its spawner of the third "
                 "kind 0x7C), the form of 0x04050601 and 0x04050301",
     0x0A05FF01: "a collision region's spawn word (VideoMan's third kind 0x11's: its ldr r4 at 0x080CF38A, then bl 0x080CD7E2, "
@@ -375,6 +386,10 @@ NUMBERS = {
 # Tables of BN4's ROM a copied routine names whose BN6 twin holds the same entries, its literal given BN6's: address -> (BN6's,
 # why), each compared entry by entry
 DATA_TWINS = {
+    0x08005D98: (0x080065E0, "the sine table (0x80 signed halfwords, BN6's the same 0x200 bytes): Duo's objects' circles "
+                                     "(0x080D9EF2, 0x080DAA30)"),
+    0x08005E18: (0x08006660, "the cosine table (0x80 signed halfwords, BN6's the same 0x200 bytes): Duo's objects' circles "
+                             "(0x080D9EF6)"),
     0x080125B0: (0x08019B78, "the panels' patterns (24 pointers to lists of signed column and row offsets, 0x7F ending each), "
                              "0x08009EF6's and BN6's 0x0800CCD4's: every pattern the same, compared list by list"),
 }

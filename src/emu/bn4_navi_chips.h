@@ -34,6 +34,17 @@
 #define BN4_ROLLARO_SPAWN     0x080C83D4u /* ... her spawner: r0, r1 her panel (stored twice), r3 her side, r6 her power, r7 the byte she sets
                                              to 1 and clears when she is done; no element, no parent */
 /* ColdMan (its chip 266, support subfamily 0x49): a Navi chip, moved as a unit of kind navi whose object's waits are the unit's */
+/* MetalMan's Navi chips (MetalMan, MetlMnSP: BN4's 245 and 246; docs/multirom/bn4-chips.md, MetalMan is the fifth) */
+#define BN4_METALMAN_CHIP_OBJECT 0x080E6A18u /* its object (the fourth kind's 0x42, to 0x080E6B44; its routine BN4_CHIP_ROUTINES' 0x3C,
+                                              * 0x080E6B22), six of BN4's Navis' by its table of spawners at the chips' third
+                                              * parameter: BN6's Navi object's states 0 and 4, its state 8 BN6's 0xC (no wait before) */
+#define BN4_METALMAN_CHIP_NAVI 0x080C7D44u /* ... the chip's Navi (the first kind's 0x40, to 0x080C8120): his init takes his side's AI
+                                              * data (0x0800C09A), whose keys aim his fist; his fist lands with the panel crack
+                                              * 0x08009C4C (sound 0xA2) */
+#define BN4_METALMAN_CHIP_SPAWN 0x080C8102u /* ... his spawner: his panel a halfword (strh r2,[r0,#0x12]), his side from r3, his word's
+                                              * address at his +0x64 */
+#define BN4_SIDE_AI       0x0800BFF4u /* a side's AI data (r0 the side): 0x02035B20 + 0xC0 x side (BN6's 0x08010022: its player's +0x58) */
+#define BN4_PANEL_SMASH   0x08009C4Cu /* a panel broken where it stands free, else cracked, 1 back either way (BN6's 0x0800CA8C) */
 #define BN4_COLDMAN_CHIP_OBJECT 0x080EAA88u /* its object (the fourth kind's 0x7B, to 0x080EAB58; its routine BN4_CHIP_ROUTINES' 0x49,
                                              0x080EAB36): one state of three steps (+0xB), MegaMan stepped out and 0x0A frames, the
                                              Navi called and his word waited for, 0x14 frames and MegaMan stepped in as it ends */

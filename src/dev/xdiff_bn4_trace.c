@@ -109,6 +109,8 @@ static const Seg panel_segs[] = {
 	 * its panel's bytes, xd4_panel_blinks) */
 	{ BN4_PANEL_SIZE, BN6_PANEL_BLINK_TYPE, 1 },
 	{ BN4_PANEL_SIZE + 1, BN6_PANEL_BLINK_SIDE, 1 },
+	/* (... and whether it is drawn, the same byte's 0x40, BN4_PANEL_HIDE's: 1 or 0 as BN6's +0, which object_hidePanel makes 0) */
+	{ BN4_PANEL_SIZE + 2, BN6_PANEL_IN_FIELD, 1 },
 };
 
 /* (spare: where BN4's bytes left over begin, BN6's places left taken from there on and then from 0. An AI data's from
@@ -122,11 +124,11 @@ static const Layout layouts[] = {
 	[XD4_OBJECT] = { obj_segs, 2, BN6_T1_SIZE, BN6_T1_SIZE, 0 },
 	[XD4_COLL] = { coll_segs, 40, BN4_COLL_SIZE, BN6_COLL_SIZE, 0 },
 	[XD4_AI] = { ai_segs, 18, BN4_AI_DATA_SIZE, BN6_AI_DATA_SIZE, BN6_AI_SPARE },
-	[XD4_PANEL] = { panel_segs, 10, BN4_PANEL_SIZE + 2, BN6_PANEL_SIZE, 0 },
+	[XD4_PANEL] = { panel_segs, 11, BN4_PANEL_SIZE + 3, BN6_PANEL_SIZE, 0 },
 	[XD4_PENDING] = { pending_segs, 1, BN4_AI_DATA_SIZE, BN6_CROSS_PENDING_SIZE, NONE },
 };
 _Static_assert(sizeof obj_segs / sizeof *obj_segs == 2 && sizeof coll_segs / sizeof *coll_segs == 40 &&
-	sizeof ai_segs / sizeof *ai_segs == 18 && sizeof panel_segs / sizeof *panel_segs == 10, "the layouts' counts");
+	sizeof ai_segs / sizeof *ai_segs == 18 && sizeof panel_segs / sizeof *panel_segs == 11, "the layouts' counts");
 
 #define ROOM 0x100   /* the largest part, BN6's AI data */
 
@@ -167,6 +169,7 @@ void xd4_panel_blinks(uint32_t at, uint8_t *in) {
 	uint32_t i = (at - BN4_FIELD_PANELS) / BN4_PANEL_SIZE;
 	in[BN4_PANEL_SIZE] = guest_read8(BN4_PANEL_BLINKS + i) & 0xF;
 	in[BN4_PANEL_SIZE + 1] = guest_read8(BN4_PANEL_BLINK_SIDES + i) & 0xF;
+	in[BN4_PANEL_SIZE + 2] = (guest_read8(BN4_PANEL_BLINKS + i) & 0x40) != 0;
 }
 
 const Xd4Places xd4_places = { BN4_BATTLE_STATE, BN4_CUSTOM_WINDOW, { BN4_RNG_PRIMARY, BN4_RNG_SECONDARY }, BN4_T1_OBJECTS, BN4_T3_OBJECTS,

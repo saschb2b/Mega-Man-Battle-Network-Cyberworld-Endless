@@ -20,6 +20,11 @@
   },
   {
    "kind": "T3",
+   "type": "0x61",
+   "what": "Duo's hands: their animation set in their init in the battle's set-up (spawned by his init's tail, 0x080D9A48), their sprite updated by their update's after-step (0x080D9834: 0x080143FC, BN6's 0x0801BBAC, its pause test) from the fight's first frame in both games: their sprite by the fight's frames, duo_v1's t1 their count at BN6's same fight frame"
+  },
+  {
+   "kind": "T3",
    "type": "0x5B",
    "what": "VideoMan's recorders: their animation set in their init at his spawn's end in the battle's set-up (0x080D8D3E, his init's two calls of 0x080C2DDC), their sprite updated by the third kind's after-state (0x080D8CC0: 0x080144FE, BN6's 0x0801BCA6) from the fight's first frame in both games, while their own update waits on the fight's flags as BN4's (BN6's 0x0800A2F0): their sprite by the fight's frames, videoman_v1's t1 their frame's count (+0x91) 1 in BN4 and at BN6's same fight frame"
   }
