@@ -1,0 +1,13 @@
+{
+ "bn4": "0x152",
+ "bn6": "0x117",
+ "clock": "state",
+ "foes": [
+  "0xE0",
+  "0xE1",
+  "0xE2",
+  "0xE3"
+ ],
+ "what": "Duo's sound 0x152, its copy",
+ "why": "Played by his object (movs and adds #0xff, a shim: XvSoundCall), on BN6's player 10, its play at 0x080DA8FC; BN6: BN4's song 0x152 copied into the pool's slot 0x117, its 7th (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

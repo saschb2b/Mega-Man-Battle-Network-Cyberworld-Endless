@@ -6,9 +6,9 @@
   "bytes": {
    "0x04": [
     "0x1d",
-    "0x00"
+    "0x01"
    ]
   }
  },
- "why": "BN4's third-kind spawn (0x080032F0) stores the caller's r4 at the object's +4, as BN6's twin through the dispatch's spawner does. Duo's spawner of his third kind 0x61 (0x080D9A48: push {r0,r1,r2,r5}; movs r0,#0x61; the spawn) sets r0 alone, and its caller, his init past his collision's set-up (0x080C047C, BN4_DUO_TAIL), never sets r4: BN4's battle setup's leftover there (0x1D in duo_v1), BN6's the shim's that enters the tail at his spawn's end (0). No code of the 0x61 object reads its +4 to +7 (its block 0x080D9828-0x080D9AC8 searched: no ldr, ldrh or ldrb of [r5,#4] to [r5,#7])"
+ "why": "BN4's third-kind spawn (0x080032F0) stores the caller's r4 at the object's +4, as BN6's twin through the dispatch's spawner does. Duo's spawner of his third kind 0x61 (0x080D9A48: push {r0,r1,r2,r5}; movs r0,#0x61; the spawn) sets r0 alone, and its caller, his init past his collision's set-up (0x080C047C, BN4_DUO_TAIL), never sets r4: BN4's battle setup's leftover there (0x1D in duo_v1), BN6's the shim's that enters the tail at his spawn's end (1). No code of the 0x61 object reads its +4 to +7 (its block 0x080D9828-0x080D9AC8 searched: no ldr, ldrh or ldrb of [r5,#4] to [r5,#7])"
 }

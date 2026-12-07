@@ -7558,13 +7558,13 @@ static void super_records(void) {
 		guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT && guardian_body(7, GUARDIAN_FACE_RIGHT).mirror &&
 		!guardian_body(7, GUARDIAN_FACE_LEFT).mirror, "super: facing across the screen");
 	/* (BN4's in the diagonal their sprites draw towards the camera, never
-	 * mirrored: the front views' 3 and 5, WindMan's four alone 1 and 2;
+	 * mirrored: the front views' 3 and 5, WindMan's and Duo's four 1 and 2;
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
 	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
 	 * docs/rom/bn4.md, Sprite lists) */
-	bool bn4 = xguardian_bn4_count() == 13;
+	bool bn4 = xguardian_bn4_count() >= 13;   /* (13 or more: each Navi proved since joins the list) */
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
-		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
+		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN || xguardian_bn4_ow(navi) == BN4_OW_DUO;
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&
 			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ? 5 : 7);
