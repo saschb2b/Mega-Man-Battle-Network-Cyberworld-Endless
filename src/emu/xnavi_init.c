@@ -218,16 +218,31 @@ static bool hide_set(const XNavi *n, uint32_t at, uint32_t room) {
 	return true;
 }
 
-/* its hook A's shim (XNavi.pre): its update's calls between its pre-step and its runner, in turn, each with its r0. BN6's Navi
- * frame keeps the AI index in r4 across hook A (0x080F3682-0x080F36A2), pushed here too */
+/* its hook A's shim (XNavi.pre): its update's calls between its pre-step and its runner, in turn, each with its r0; a gate's
+ * (XN_R0_GATE) `bne` past the rest to the pop. BN6's Navi frame keeps the AI index in r4 across hook A (0x080F3682-0x080F36A2),
+ * pushed here too */
+#define XN_R4_BN6_BITS (BN6_OBJ_RESERVED | 0x04u)   /* (BN6's own bits of an object's +0 byte, which BN4's has not: r4_set below) */
 static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *size) {
 	Shim s = { .at = at };
+	int gates[SHIM_LITS], ngates = 0;
 	op(&s, 0xB510);   /* push {r4, lr} */
+	/* (r4 its +0 byte as BN4's object runner leaves it, where its calls run before BN4's pre-step: XNavi.pre_r4) */
+	if (n->pre_r4) op(&s, 0x782C), op(&s, 0x2100u | XN_R4_BN6_BITS), op(&s, 0x438C);   /* ldrb r4,[r5,#0]; movs r1,#0x24; bics r4,r1 */
 	for (int i = 0; i < n->npre; ++i) {
 		const uint32_t r0 = n->pre[i].r0;
-		if (r0 != XN_R0_ANY && r0 <= 0xFFu) op(&s, 0x2000u | r0);   /* movs r0,#r0 */
-		else if (r0 != XN_R0_ANY) lit(&s, 0, r0);
-		bl(&s, xv_move_ref(n->pre[i].call));
+		if (r0 != XN_R0_ANY && r0 != XN_R0_GATE && r0 <= 0xFFu) op(&s, 0x2000u | r0);   /* movs r0,#r0 */
+		else if (r0 != XN_R0_ANY && r0 != XN_R0_GATE) lit(&s, 0, r0);
+		/* (a gate's call the dispatch's stub, in the project's free space: no routine of BN6's ROM, xnavi_recipe.c checks it) */
+		bl(&s, r0 == XN_R0_GATE ? n->pre[i].call.addr : xv_move_ref(n->pre[i].call));
+		if (r0 != XN_R0_GATE) continue;
+		if (ngates == SHIM_LITS) s.bad = true;
+		else gates[ngates++] = s.k;
+		op(&s, 0xD100u);   /* bne the pop (its offset below) */
+	}
+	for (int g = 0; g < ngates; ++g) {
+		const int off = (s.k - gates[g] - 2);   /* (halfwords from its pc, its address + 4) */
+		if (off > 0x7F) s.bad = true;
+		else s.h[gates[g]] = (uint16_t)(0xD100u | (unsigned)off);
 	}
 	op(&s, 0xBD10);   /* pop {r4, pc} */
 	return shim_put(&s, room, "hook A", size);
@@ -240,7 +255,6 @@ static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *si
  * table, BN6's its CurAction times four). BN6's state caller (0x0801B9E6) pushes r4 and pops it after the state, so the state
  * returns to it as before. Its state table's words aimed at the stubs (XNavi.runner_r4) */
 #define XN_R4_SHARED 8u
-#define XN_R4_BN6_BITS (BN6_OBJ_RESERVED | 0x04u)
 #define XN_R4_SIZE(f) (XN_R4_SHARED + XN_HIDE_STUB * (uint32_t)(f)->nstates)
 static bool r4_set(const XNavi *n, uint32_t at, uint32_t room) {
 	uint8_t *p = stubs_put(&n->code, at, XN_R4_SHARED, room);
