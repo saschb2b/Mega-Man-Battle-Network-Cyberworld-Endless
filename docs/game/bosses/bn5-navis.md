@@ -52,7 +52,7 @@ sets him in:
 | Oran Area (Green Area) | Oran Area 1 | ShadowMan | GyroMan | Invisible; Wind |
 | SciLab (Sky Area) | SciLab 4 | TomahawkMan | NapalmMan | Wood; Fire |
 | Undernet (Undernet) | Undernet 3 | Colonel | DarkProto (BN5's ProtoMan) | Obstacle; Sword |
-| Nebula Area (Graveyard) | (Bass) | the deep's pool | | |
+| Nebula Area (Graveyard) | (Bass) | the deep's pool, BN5's Bass three times over | | (no Soul, no Navi chip of his own) |
 | (the deep's pool) | LarkMan on Undernet 2, GridMan on Oran Area 2 | LarkMan or GridMan, the deep's acts alone | | (no Soul: his Navi chips) |
 
 **Team ProtoMan's partners** (23 November 2026; [Team ProtoMan](../team-protoman.md),
@@ -106,6 +106,29 @@ they keep a rival record each (rivals.sav's fifth version); their
 overworld sprites in BN5's list 6 are not read yet, so they stand on the
 arena in a HeelNavi's body until they are. `--guardian 65` or `66` puts
 one in every deep act.
+
+**BN5's Bass, the deep's alone** (issue #1057, 7 December 2026, by the
+owner's standing call that a Navi with no Soul goes to the deep's pool).
+BN5's Bass, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md), Bass),
+joins the deep's pool beside Nebula's two, no surface act's coin, and
+where BN5 dresses the Graveyard as its Nebula Area, his story's ground,
+he takes three places in the pool where any other takes one, as the six
+are their areas' own (`BASS_NEBULA` in `src/core/run.c`). He is guardian
+navi 21, a number no guardian held, inside rivals.sav's and the
+profile's room, so his record needed no new version; BN6's own Bass, the
+super boss of the Secret Area, stays navi 19 with his own record and his
+Gigas. *The design*, by the game-design skill: the dialectic is the meta
+layer's, what you bring against what you find, met at a deep act's end;
+the pattern is meta as variety (core loop lack 5: a veteran's deep acts
+meet someone new) and parity (his band, staging and Guardian Data a
+guardian's). His pay is his Guardian Data's without a chip: BN5's Team
+Colonel ROM has no Bass Navi chip, and BassAnly and the Bass Giga, his
+reward rows' and BN6's super boss's, stay the super boss's own (a Giga
+from a pool roll would be power the run did not choose, and would empty
+the super boss's reward). He looks and speaks as BN6's Bass, the same
+Navi (BN6's face and cloaked sprite, our lines in his cold voice), his
+epithet the older net's; in battle he is BN5's, V1 to SP by the six's
+rule below. `--guardian 21` puts him in every deep act.
 
 **His band**. BN5's story holds a record for each of them at
 V1, V2 and V3, its net one at SP ([Navis moved into BN6's battle engine](../../rom/navis.md), BN5's Navis). He is

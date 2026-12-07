@@ -96,7 +96,7 @@ int xguardian_hp_fought(int navi, int version, int depth) {
 
 int guardian_element(int navi) {
 	int e = 0;
-	if (guardian_older(navi) || guardian_nebula(navi) || guardian_team(navi)) xrecords_navi_hp(XROM, guardian_bn5_ai(navi), 0, &e);
+	if (guardian_older(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_bn5_bass(navi)) xrecords_navi_hp(XROM, guardian_bn5_ai(navi), 0, &e);
 	else if (guardian_bn4(navi)) e = xguardian_bn4_element(navi);
 	else e = navi > 0 ? enemy_element(enemy_id(1, navi, 0)) : 0;
 	return e > 0 ? e : 0;

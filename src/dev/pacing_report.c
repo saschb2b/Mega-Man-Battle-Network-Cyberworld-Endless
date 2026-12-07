@@ -538,8 +538,9 @@ static int older_guardians(FILE *out) {
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (xguardian_partner(navi)) flagged += deep_guardian(out, xguardian_partner(navi));
 	older_by_act(out);
-	/* (and Nebula's two, the deep's alone: docs/game/bosses/bn5-navis.md) */
+	/* (and Nebula's two and BN5's Bass, the deep's alone: docs/game/bosses/bn5-navis.md) */
 	for (int navi = GUARDIAN_NEBULA_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) flagged += deep_guardian(out, navi);
+	flagged += deep_guardian(out, GUARDIAN_BN5_BASS);
 	return flagged;
 }
 

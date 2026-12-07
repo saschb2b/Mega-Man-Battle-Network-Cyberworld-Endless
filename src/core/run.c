@@ -105,6 +105,7 @@ static bool deep_candidate(int navi, int act, int biome) {
 }
 
 #define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
+#define BASS_NEBULA 2      /* (BN5's Bass's places more where BN5 dresses the act as its Nebula Area) */
 
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
  * dresses them; docs/multirom/one-net.md: where they guard): both nets'
@@ -115,7 +116,8 @@ static bool deep_candidate(int navi, int act, int biome) {
  * BN6's own pick standing (its area's own favoured, as ever:
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
-	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST];
+	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST +
+		1 + BASS_NEBULA];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -128,6 +130,12 @@ static int deep_xguardian(int act, int biome) {
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	int a = run_dress(biome);
 	const NetAreaDef *x = a >= NET_AREAS ? net_area_def(a) : NULL;
+	/* (and BN5's Bass, the deep's alone, no Soul (docs/game/bosses/bn5-navis.md, Bass): three places where BN5 dresses the act
+	 * as the Nebula Area, his story's, as BN5's net records put the six where they roam) */
+	if (deep_candidate(GUARDIAN_BN5_BASS, act, biome)) {
+		bool nebula = x && x->xrom - 1 == XROM_BN5_COLONEL_US && x->like == BIOME_GRAVEYARD;
+		for (int k = 0; k <= (nebula ? BASS_NEBULA : 0); ++k) cand[n5++] = GUARDIAN_BN5_BASS;
+	}
 	for (int j = 0; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && j < 2; ++j) {
 		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;

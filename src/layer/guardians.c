@@ -41,6 +41,8 @@ static const Guardian guardians[] = {
 	/* BN5's (docs/game/bosses/bn5-navis.md): their faces and sprites copied in
 	 * from its ROM as they are met (guardian_set_face), their pose its own
 	 * animation 24, as Gregar's Navis' */
+	/* BN5's Bass, the deep's pool's (guardians.h GUARDIAN_BN5_BASS): BN6's own face and overworld sprite, the same Navi's */
+	[21] = { "Bass", "Shadow of the Old Net", 0x5B, -1, 200, 144, 56 },
 	[24] = { "Colonel", "Commander of the Old Net", GUARDIAN_NO_MUGSHOT, 24, 96, 184, 176 },
 	[25] = { "ShadowMan", "Blade of the Shadows", GUARDIAN_NO_MUGSHOT, 24, 160, 96, 224 },
 	[26] = { "NumberMan", "Master of the Odds", GUARDIAN_NO_MUGSHOT, 24, 176, 216, 80 },
@@ -95,7 +97,7 @@ int guardian_sprite(int navi) {
 		{ 1, 0x47 }, { 2, 0x49 }, { 3, 0x4B }, { 4, 0x50 }, { 5, 0x4F },   /* Heat, Elec, Slash, Erase, Charge */
 		{ 11, 0x3B }, { 12, 0x51 }, { 13, 0x52 }, { 14, 0x54 }, { 15, 0x55 }, /* Proto, Blast, Dive, Circus, Judge */
 		{ 16, 0x56 }, { 18, 0x53 },                                          /* Element, Colonel */
-		{ 19, 0x5B }, { 20, 0x58 },                                          /* Bass, the Cybeast's beast */
+		{ 19, 0x5B }, { 20, 0x58 }, { 21, 0x5B },                            /* Bass, the Cybeast's beast, BN5's Bass in BN6's look */
 	};
 	for (unsigned i = 0; i < sizeof sprites / sizeof *sprites; ++i)
 		if (sprites[i].navi == navi) return sprites[i].sprite;

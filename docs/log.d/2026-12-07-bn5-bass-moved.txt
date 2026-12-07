@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-07T22:15:00Z
+* **Update**: multirom/navis.md (BN5's Bass moved into BN6's engine: seat 19, his room, his types and numbers, the generator's new rules, proved), rom/navis.md (BN5's Bass's row), multirom/gaps.md (Bass's row), game/bosses/bn5-navis.md (BN5's Bass in the deep's pool, three places where BN5 dresses the Graveyard, the design), engine/emulation/free-space.md (his rooms), engine/emulation/memory.md (his rooms), code/emu.md (bn5_bass.h).

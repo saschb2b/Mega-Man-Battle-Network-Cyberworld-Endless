@@ -328,6 +328,12 @@ static const struct { const char *first, *rematch, *revenge, *stronger, *defeat;
 		"My medicine knocked you out!|Ready for another dose?",
 		"I've mixed a stronger dose!|This won't hurt... much!",
 		"Oh dear... I need... a doctor..." },
+	/* BN5's Bass, the deep's pool's (our words: the older net's Bass, as cold as BN6's) */
+	[21] = { "Hmph. So you came this deep.|I'll delete you myself.",
+		"You beat me once. A fluke.|It won't happen twice.",
+		"You fell like all the rest.|Why come back?",
+		"I've grown stronger. I always do.|You're nothing to me.",
+		"Impossible... Not to you..." },
 	/* BN5's Nebula Navis, the deep's pool's (our words too) */
 	[65] = { "Target sighted from above.|You won't see me strike!",
 		"You clipped my wings once.|They grew back sharper.",

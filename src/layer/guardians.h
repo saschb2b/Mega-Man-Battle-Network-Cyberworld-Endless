@@ -55,6 +55,12 @@ static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST &&
 #define GUARDIAN_NEBULA_FIRST 65
 #define GUARDIAN_NEBULA_LAST  66
 static inline bool guardian_nebula(int navi) { return navi >= GUARDIAN_NEBULA_FIRST && navi <= GUARDIAN_NEBULA_LAST; }
+/* BN5's Bass (BN5's AI 19, bn5.h BN5_NAVI_BASS) as navi 21 here, moved into BN6's engine (seat 19, docs/multirom/navis.md,
+ * Bass): 21-23 the numbers no guardian held, inside rivals.sav's and Profile.navi_beaten's room, so his record needs no
+ * new version; no Soul, met in the deep's pool alone, his place there three times over where BN5 dresses the Graveyard
+ * (Nebula Area; docs/game/bosses/bn5-navis.md, Bass). BN6's own Bass, the super boss, stays navi 19 */
+#define GUARDIAN_BN5_BASS 21
+static inline bool guardian_bn5_bass(int navi) { return navi == GUARDIAN_BN5_BASS; }
 /* BN5's Team ProtoMan (docs/game/team-protoman.md): BN5's AI 1-6 (bn5.h BN5_NAVI_PROTOMAN .. BN5_NAVI_MEDDY) as navis 59-64
  * here, a rival record each (rivals.sav's fourth version), each Soul held by its form (souls.h, souls_team_held); each his
  * Team Colonel partner's second guardian by a coin from act 2, and in the deep's pool (xguardian.h, xguardian_partner),
@@ -64,11 +70,13 @@ static inline bool guardian_nebula(int navi) { return navi >= GUARDIAN_NEBULA_FI
 static inline bool guardian_team(int navi) { return navi >= GUARDIAN_TEAM_FIRST && navi <= GUARDIAN_TEAM_LAST; }
 /* ... an older net's Navi a territory's guardian may be, BN5's six, Nebula's two, Team ProtoMan's or BN4's (xguardian.h:
  * fought at his moved ids, at the version his act's band takes) */
-static inline bool guardian_moved(int navi) { return guardian_older(navi) || guardian_bn4(navi) || guardian_nebula(navi) || guardian_team(navi); }
+static inline bool guardian_moved(int navi) {
+	return guardian_older(navi) || guardian_bn4(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_bn5_bass(navi);
+}
 /* ... BN5's AI index of one of its Navis here (the six, a Darkloid, Team ProtoMan's or Nebula's two), -1 another's */
 static inline int guardian_bn5_ai(int navi) {
 	return guardian_team(navi) ? navi - GUARDIAN_TEAM_FIRST + BN5_NAVI_PROTOMAN : guardian_older(navi) ? guardian_older_ai(navi) : guardian_darkloid(navi) ? navi - GUARDIAN_DARKLOID_FIRST + BN5_NAVI_SHADEMAN
-		: guardian_nebula(navi) ? navi - GUARDIAN_NEBULA_FIRST + BN5_NAVI_LARKMAN : -1;
+		: guardian_nebula(navi) ? navi - GUARDIAN_NEBULA_FIRST + BN5_NAVI_LARKMAN : guardian_bn5_bass(navi) ? BN5_NAVI_BASS : -1;
 }
 /* His overworld sprite and mugshot in his game's lists 6 and 8 (the same
  * number), 0 for none: BN5's six and its Darkloids (Team ProtoMan's, whom

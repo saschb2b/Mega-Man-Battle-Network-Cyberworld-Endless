@@ -159,6 +159,7 @@ int npc_anims_run(const char *path) {
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_DARKLOID_LAST; ++navi) guardian_check(navi);
 	for (int k = 0; k < xguardian_bn4_count(); ++k) guardian_check(xguardian_bn4_navi(k));
 	for (int navi = GUARDIAN_NEBULA_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) guardian_check(navi);
+	guardian_check(GUARDIAN_BN5_BASS);
 	liberation_check();
 	fprintf(out, "%d checked, %d failing\n", checked, fails);
 	printf("npc-anims: %d NPCs in another game's sprite checked, %d failing (%s)\n", checked, fails, path);
