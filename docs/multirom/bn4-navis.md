@@ -1922,8 +1922,10 @@ fight frames: his decisions, his own states, his strikes and his sounds.
 Three mutations break his port and each is caught: a kept CurAction at BN4's
 number (t1), his sound 0x101's pool word at the pool's third slot (t76) and
 his strike spawned at his laser's dispatch number (t1001). `laserman_holes`
-sets a Hole on each side as the fight begins (`panels`), for his count of
-them. Not reached by the specs, MegaMan idle: DarkLase (his state 12, taken
+PASSes, a Hole set on each side at the fight's first frame (`panels`; the
+differential's set type draws the engine's Hole as BN6's own set type
+does, `src/dev/xdiff_bn4.c`), his count of them and his heal's count the
+same over its 1200 frames; his count at BN4's type is caught (t2). Not reached by the specs, MegaMan idle: DarkLase (his state 12, taken
 where his HP is at half or less and no Hole stands) and so the Holes his
 laser leaves; a mutation of its panel type passes `laserman_v1` and
 `laserman_sp` unseen.

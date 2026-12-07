@@ -157,7 +157,10 @@ On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 each comes in its guardian's place by itself once its row plays.
 ColdMan's V1 plays since 7 December 2026 (`bn4_chip_coldman`): his Data
 gives it at every depth while his SP sits out (`src/layer/xguardian.c`,
-`bn4_chip_of`).
+`bn4_chip_of`). LaserMan's V1 and SP play since the same day
+(`bn4_chip_laserman`, `bn4_chip_laserman_sp`): his Data gives his own, V1
+in the first three acts and his SP from the fourth, so his EraseMan
+stand-in is never reached in the deep.
 
 **No power yet.** BN6's guardians give their Cross, BN5's their Soul; BN4's
 Souls are being built (ThunSoul first, [BN4's Souls](../../multirom/bn4-souls.md)),
