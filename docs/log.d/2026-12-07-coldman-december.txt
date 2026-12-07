@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-07T03:30:00Z
-* **Update**: multirom/bn4-navis.md (ColdMan built: his init's tail with an engine call, HealNavi's helper, his ice cubes as actors with their table in BN6's layout, the obstacles read inline, his kick's push bit, the actors' runner's shim, the attack-name banner and IceCube's name id; coldman_v1 PASS), multirom/gaps.md (BN4's remaining Navis: five, the banner built), rom/bn4.md (ColdMan derived), game/seasons/december.md (ColdMan, BN4's guest: three more places in the deep's pool in December), game/bosses/bn4-navis.md (ColdMan proved, December's guest), code/emu.md (the shims BN4's Navis' objects share, an actor's table at a Navi's home's top).
