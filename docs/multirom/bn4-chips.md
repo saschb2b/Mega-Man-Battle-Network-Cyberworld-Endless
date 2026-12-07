@@ -1501,8 +1501,13 @@ V1, settled for all of them.
   BN6's `0x0800CA8C`; flag 0x1187's test is the stub. His fist's sound is
   BigHamr's copy of 0xA2 (slot 0x243). The comparator reads his object's
   element as BN6's use hands it, with BN6's flag of a Break chip (0x10).
-  `bn4_chip_metalman` and `bn4_chip_metalman_sp` PASS; five mutations
-  caught.
+  `bn4_chip_metalman` and `bn4_chip_metalman_sp` PASS; four mutations
+  caught (his fist's smash a row off, his panel not joined, his Navi's
+  dispatch number, a sound's slot). Not reached: what happens inside the
+  chip's time freeze, which the trace leaves out (MegaMan's step in at
+  once, his sprite, the shake and his landing's effect: four mutations of
+  them passed and were dropped), and his fist's damage, which lands
+  before him where nobody aims it.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support
