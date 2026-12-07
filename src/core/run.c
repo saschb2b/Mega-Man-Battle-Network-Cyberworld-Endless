@@ -106,6 +106,25 @@ static bool deep_candidate(int navi, int act, int biome) {
 
 #define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
 
+/* (the deep's candidates of BN4's into cand, how many: those its records set in the area of BN4's dressing it, Bass among
+ * them where that is its Undernet, and December's guest) */
+static int deep_bn4(int *cand, const NetAreaDef *x, int act, int biome) {
+	int n = 0;
+	for (int j = 0; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && j < 2; ++j) {
+		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
+		if (deep_candidate(navi, act, biome)) cand[n++] = navi;
+	}
+	/* (and BN4's Bass, whom its records set in its Undernet alone (group 0x94, beside SearchMan and JunkMan): a third of that
+	 * area's, the deep's alone, BN6's own Bass the Secret Area's; docs/game/bosses/bn4-navis.md) */
+	if (x && x->xrom - 1 == XROM_BN4_RED_SUN_US && x->like == BIOME_UNDERNET && deep_candidate(GUARDIAN_BN4_BASS, act, biome))
+		cand[n++] = GUARDIAN_BN4_BASS;
+	/* (December's guest of BN4's, ColdMan, in any deep act his band fits: three places more, as BlizzardMan counts twice more
+	 * on a dark layer; docs/game/seasons/december.md) */
+	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
+		cand[n++] = GUARDIAN_BN4_COLDMAN;
+	return n;
+}
+
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
  * dresses them; docs/multirom/one-net.md: where they guard): both nets'
  * Navis that fit the act's band in one pool, each as likely, by a coin of
@@ -128,18 +147,7 @@ static int deep_xguardian(int act, int biome) {
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	int a = run_dress(biome);
 	const NetAreaDef *x = a >= NET_AREAS ? net_area_def(a) : NULL;
-	for (int j = 0; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && j < 2; ++j) {
-		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
-		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
-	}
-	/* (and BN4's Bass, whom its records set in its Undernet alone (group 0x94, beside SearchMan and JunkMan): a third of that
-	 * area's, the deep's alone, BN6's own Bass the Secret Area's; docs/game/bosses/bn4-navis.md) */
-	if (x && x->xrom - 1 == XROM_BN4_RED_SUN_US && x->like == BIOME_UNDERNET && deep_candidate(GUARDIAN_BN4_BASS, act, biome))
-		cand[n5++] = GUARDIAN_BN4_BASS;
-	/* (December's guest of BN4's, ColdMan, in any deep act his band fits: three places more, as BlizzardMan counts twice more
-	 * on a dark layer; docs/game/seasons/december.md) */
-	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
-		cand[n5++] = GUARDIAN_BN4_COLDMAN;
+	n5 += deep_bn4(cand + n5, x, act, biome);
 	/* (BN5's last boss, Nebula Grey, the run's last act's where BN5 dresses the Graveyard as its Nebula Area, in half those runs:
 	 * docs/game/bosses/bn5-navis.md, Nebula Grey) */
 	uint32_t g = (run.seed ^ 0x4E474559u) * 2654435761u;   /* "NGEY" */

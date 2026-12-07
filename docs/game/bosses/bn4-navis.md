@@ -73,7 +73,7 @@ MetalMan, proved on 7 December 2026, fights in the tournament's rounds as
 they do. Those not yet moved (NumberMan, VideoMan, KendoMan, LaserMan) can
 join as each is proved.
 
-**Bass**, moved on 7 December 2026 ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md),
+**Bass**, moved on 7 December 2026 (his place provisional: the strongest new Navis are placed and balanced together once moved, the owner's direction of 7 December 2026) ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md),
 Bass built), is the deep's alone, as BN4's records set him in its Undernet
 alone (group 0x94): where BN4's Undernet dresses a deep act he joins its
 pool as a third of that area's beside SearchMan and JunkMan, each as
