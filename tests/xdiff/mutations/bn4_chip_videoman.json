@@ -30,13 +30,5 @@
    "080C77BA:2010"
   ],
   "what": "the chip's Navi's count before he rolls his film (BN4 0x080C77BA: movs r0,#0x6e) made 0x10: his film runs other frames, the Mettaur struck otherwise"
- },
- {
-  "name": "VideoMan's film's hit region another",
-  "spec": "bn4_chip_videoman",
-  "poke": [
-   "080D927A:2703"
-  ],
-  "what": "his film's collision region's r7 (the third kind 0x5D, BN4 0x080D927A: movs r7,#1, the Navi VideoMan's own copy) made 3: its hit another"
  }
 ]

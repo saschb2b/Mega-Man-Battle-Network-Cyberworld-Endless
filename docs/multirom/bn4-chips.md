@@ -1496,7 +1496,9 @@ V1, settled for all of them.
   his sprite's unpacking is the same stub. `bn4_chip_videoman` passes
   over 400 frames against a Mettaur of 250 HP (its id 6): against the
   140 HP MettaurSP the film deletes it, and the deletion's objects, which
-  no BN4 chip spec has compared yet, part there. Five mutations caught.
+  no BN4 chip spec has compared yet, part there. Four mutations caught
+  (its routine, its power, his type, his turn's count); his sprite's number
+  and his effect's, drawn inside the time freeze, are not compared.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support
