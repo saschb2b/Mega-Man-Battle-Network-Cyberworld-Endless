@@ -1,0 +1,42 @@
+[
+ {
+  "name": "DarkMegaMan's Cannon taken as HiCannon",
+  "spec": "darkmegaman_v1",
+  "poke": [
+   "08CC6A58:00000002:4"
+  ],
+  "what": "his chips' table's first row (BN5 0x080F1F90, its copy at XN_PLAYER_CODE + 0x158) BN6's id 2 where the registry gives Cannon's 1: the chip his chip AI uses another (darkmegaman_v1 at his first chip, t65)"
+ },
+ {
+  "name": "DarkMegaMan's buster muzzle of another kind",
+  "spec": "darkmegaman_v1",
+  "poke": [
+   "08CC8F58:240E"
+  ],
+  "what": "his copy of BN5's buster family's muzzle (BN5 0x080EBAF0: movs r4,#0xD, the image object's kind; its copy at XN_PLAYER_CODE + 0x2658) made kind 0xE (darkmegaman_v1 at his first shot, t5)"
+ },
+ {
+  "name": "DarkMegaMan's struct2 row with another +4",
+  "spec": "darkmegaman_v1",
+  "poke": [
+   "08CC690C:001F"
+  ],
+  "what": "his struct2's V1 row (BN5 0x080F1E40, its copy at XN_PLAYER_CODE + 8) +4 0x1F where BN5's is 0x1E: the spawn's +0x2C another (darkmegaman_v1 at t1)"
+ },
+ {
+  "name": "DarkMegaMan's waits shorter",
+  "spec": "darkmegaman_v1",
+  "poke": [
+   "08CC6ACC:02020202:4"
+  ],
+  "what": "his waits' table (BN5 0x080F2004, 16 bytes a draw picks; its copy at XN_PLAYER_CODE + 0x1CC) its first four 2 where BN5's are 1"
+ },
+ {
+  "name": "DarkMegaMan's buster on BN6's own family",
+  "spec": "darkmegaman_v1",
+  "poke": [
+   "08CC6F82:2011"
+  ],
+  "what": "his copy of BN5's attack setup 0 (BN5 0x0800F59A: movs r0,#0x11, made 0x61 for his moved family; its copy at XN_PLAYER_CODE + 0x682) left at 0x11, BN6's own buster family, which draws no arm for him (darkmegaman_v1 at his first shot)"
+ }
+]

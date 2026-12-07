@@ -276,6 +276,7 @@ class Canon:
         self.player_ai_index = num(pk.get('bn5_to_bn6', {}))
         self.player_action = num(pk.get('action', {}))   # (his CurActions of BN5's families moved with him, BN6's numbers)
         self.player_chip_places = {int(x, 0) for x in pk.get('chip_places', [])}   # (his object's u16 chip ids, BN5's as BN6's)
+        self.player_raw_words = {int(x, 0) for x in pk.get('raw_words', [])}   # (his AI data's words that hold numbers, as bytes)
         self.overlay_kind = num(m['overlay_kind']['bn5_to_bn6']) if 'overlay_kind' in m else {}
         # (bytes of an enemy's AI data, or of an object of a moved type, its code writes from a pointer's low bytes: read as
         # the pointer they came from, byte k of the word at `pointer` in the same record)
@@ -1372,7 +1373,8 @@ def ai_cells(fa, fb, oa, ob):
     pointer_bytes = fa.canon.pointer_bytes.get(oa.o16(OBJ_NAME_ID), {}) if oa.kind == 'T1' and oa.o8(OBJ_TYPE) == 0 else {}
     for w in range(0, AI_SIZE, 4):
         wa, wb = u32(ai5, w), u32(ob.ai, w)
-        view = None if any(w <= k < w + 4 for k in fa.canon.effect_bytes) else word_view(fa, fb, wa, wb, None)
+        raw = oa.kind == 'T1' and oa.o16(OBJ_NAME_ID) in fa.canon.player_ids and w in fa.canon.player_raw_words and wa == wb
+        view = None if raw or any(w <= k < w + 4 for k in fa.canon.effect_bytes) else word_view(fa, fb, wa, wb, None)
         if view is not None:
             if view[0] != view[1]:
                 out.append(('ai', w, view[0], view[1]))
