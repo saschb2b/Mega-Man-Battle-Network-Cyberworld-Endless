@@ -46,7 +46,7 @@ WORK = os.path.join(ROOT, '.build', 'xnavirecipe')
 # Navi joins this list once its code is proven against BN5's own (tools/xdiff.py)
 NAVIS = ((12, 'ToadMan'), (11, 'KnightMan'), (8, 'ShadowMan'), (9, 'NumberMan'), (10, 'TomahawkMan'), (7, 'Colonel'), (0x16, 'the Dark Soul'),
          (14, 'BlizzardMan'), (13, 'ShadeMan'), (16, 'CosmoMan'), (4, 'NapalmMan'), (2, 'GyroMan'), (3, 'SearchMan'), (6, 'Meddy'), (15, 'CloudMan'), (5, 'MagnetMan'), (17, 'LarkMan'), (18, 'GridMan'),
-         (1, 'DarkProto'))
+         (1, 'DarkProto'), (19, 'Bass'))
 CONTROL = (1, 'HeatMan')
 SIX = (7, 8, 9, 10, 11, 12)
 DARK_SOUL = 0x16
@@ -56,7 +56,11 @@ DARKLOIDS = (13, 14, 15, 16)
 TEAM = (1, 2, 3, 4, 5, 6)
 # Nebula's two of the story's (docs/game/bosses/bn5-navis.md, LarkMan and GridMan): LarkMan, GridMan
 NEBULA = (17, 18)
-MOVED = SIX + (DARK_SOUL,) + DARKLOIDS + TEAM + NEBULA
+# The seats past Nebula's two, 19-21 (src/emu/xnavi_recipe.h, XN_SEAT; issue #1057): BN5's AI index -> its seat, its Navi AI
+# 45 + seat - 19 (XN_NEBULA_FIRST_AI + seat - 17, the Nebula pair's run on), its ids XN_MORE_IDS + 4 (seat - 15), each in a room
+# of his own (LATE_ROOMS). Bass (AI 19) seat 19
+LATE = {19: 19}
+MOVED = SIX + (DARK_SOUL,) + DARKLOIDS + TEAM + NEBULA + tuple(LATE)
 # The Navis installed after BN5's chips' code (src/emu/xinstall.c, xnavi_install_after_chips), each with the types its code
 # spawns that the chips' copy holds (tools/bn5_twins.py's TYPES: the chips' track): its spawns of them go through the
 # dispatch to that copy (XV_TYPE_SHARED), none copied again, so the chips' layout and numbers, and the Souls' calls into
@@ -68,25 +72,28 @@ SHOWN_AS = {1: 0x102}
 AFTER_CHIPS = {1: {(3, 0x2B): "the chips (Guard's and CrsShld's shield, its kinds' sprites fixed there: his own at row 3, BN5's "
                               "list 2 0x1 at the chips' list 2 0xFF)",
                    (3, 0x69): "the chips (MoonBld's blade)",
-                   (4, 0x28): "LarkMan (the swords' afterimage, the Navis' copy; its sprite the spawner's word)"}}
+                   (4, 0x28): "LarkMan (the swords' afterimage, the Navis' copy; its sprite the spawner's word)"},
+               # Bass (AI 19): the fourth kind's 0x0A, Blinder's flash, the chips' copy (spawned by his 0x080E1240's copy)
+               19: {(4, 0x0A): "the chips (Blinder's flash)",
+                    (4, 0x28): "LarkMan (the swords' afterimage, the Navis' copy; its sprite the spawner's word: his ring's piece's)"}}
 
 
 def seat(ai):
     """its seat among the moved Navis (src/emu/xnavi_recipe.h, XN_SEAT): the six 0-5, the Dark Soul 6, the Darkloids 7-10,
-    Team ProtoMan's 11-16, Nebula's 17-18"""
-    return 6 if ai == DARK_SOUL else ai if ai in NEBULA else ai - 6 if ai in DARKLOIDS else ai + 10 if ai in TEAM else ai - 7
+    Team ProtoMan's 11-16, Nebula's 17-18, LATE's 19-21"""
+    return LATE[ai] if ai in LATE else 6 if ai == DARK_SOUL else ai if ai in NEBULA else ai - 6 if ai in DARKLOIDS else ai + 10 if ai in TEAM else ai - 7
 
 
 def slot_of(ai):
     """its home's, code's and art's slot: its seat, past the control's 7 for the Darkloids and Team ProtoMan (slots 12-17,
     their own room's)"""
-    return seat(ai) + (1 if ai in DARKLOIDS or ai in TEAM or ai in NEBULA else 0)
+    return seat(ai) + (1 if ai in DARKLOIDS or ai in TEAM or ai in NEBULA or ai in LATE else 0)
 
 
 def ai_of(ai):
     """its Navi AI index in BN6 (xnavi_recipe.h, XN_AI_OF): Team ProtoMan's the control's 25 + its AI (26-31), every
     other's 32 + its seat"""
-    return XN_FIRST_AI + ai if ai in TEAM else XN_NEBULA_FIRST_AI + ai - NEBULA[0] if ai in NEBULA else 32 + seat(ai)
+    return XN_FIRST_AI + ai if ai in TEAM else XN_NEBULA_FIRST_AI + seat(ai) - 17 if ai in NEBULA or ai in LATE else 32 + seat(ai)
 
 
 def id_of(ai):
@@ -130,15 +137,34 @@ NEBULA_SLOT = 18
 XN_NEBULA_HOMES, XN_NEBULA_CODE, XN_NEBULA_ART = EMU_FREE + 0x080000, EMU_FREE + 0x081000, EMU_FREE + 0x087000
 XN_NEBULA_SLOT_CODE, XN_NEBULA_FIRST_AI = 0x3000, 43
 NEBULA_SPRITES, NEBULA_SPRITES_END = EMU_FREE + 0x087800, EMU_FREE + 0x090000   # (FREE_NEBULA_SPRITES: GridMan's battle sprite)
+# The seats past Nebula's (LATE: slots 20 on), a room each (src/emu/free_space.plan, xnavi_recipe.h XN_<NAME>_*): its slot -> its
+# room (its home, XN_HOME_SIZE, then its code room of the size given, then its art room, XN_SLOT_ART), its battle sprite's place
+# (a region of its own), and the C file's name for the room
+LATE_SLOT = 20
+LATE_ROOMS = {20: (EMU_FREE + 0x4C2000, 0x2400, EMU_FREE + 0x2BA000, 'XN_BASS')}   # Bass: FREE_BASS_NAVI, FREE_BASS_SPRITES
+# ... and the shared art's sixth room, Bass's sprites' room's tail past his battle sprite (src/emu/free_space.plan
+# FREE_NAVI_SHARED_SIX, xnavi_recipe.h XN_SHARED_SIX: his effect's BN5 list 5 0x8 first, once the fifth is full)
+XN_SHARED_SIX, XN_SHARED_SIX_END = EMU_FREE + 0x2CAC00, EMU_FREE + 0x2D0000
+
+
+def late_room(slot):
+    """a LATE slot's home, code room, art room, sprite's place and the C file's name for its room"""
+    base, code, sprite, name = LATE_ROOMS[slot]
+    return base, base + XN_HOME_SIZE, base + XN_HOME_SIZE + code, sprite, name
 
 
 def slot_code(slot):
     """its slot's code room's size"""
+    if slot >= LATE_SLOT:
+        return LATE_ROOMS[slot][1]
     return XN_NEBULA_SLOT_CODE if slot >= NEBULA_SLOT else XN_TEAM_SLOT_CODE if slot >= TEAM_SLOT else XN_SLOT_CODE
 
 
 def code_at(slot):
     """its slot's code room and the name the C file gives its base"""
+    if slot >= LATE_SLOT:
+        r = late_room(slot)
+        return r[1], r[1], r[4] + '_CODE'
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_CODE + XN_NEBULA_SLOT_CODE * (slot - NEBULA_SLOT), XN_NEBULA_CODE, 'XN_NEBULA_CODE'
     if slot >= TEAM_SLOT:
@@ -148,6 +174,9 @@ def code_at(slot):
 
 def art_at(slot):
     """its slot's art room and the name the C file gives its base"""
+    if slot >= LATE_SLOT:
+        r = late_room(slot)
+        return r[2], r[2], r[4] + '_ART'
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_ART + XN_SLOT_ART * (slot - NEBULA_SLOT), XN_NEBULA_ART, 'XN_NEBULA_ART'
     if slot >= TEAM_SLOT:
@@ -158,6 +187,9 @@ def art_at(slot):
 
 def home_at(slot):
     """its slot's home and the name the C file gives its base"""
+    if slot >= LATE_SLOT:
+        r = late_room(slot)
+        return r[0], r[0], r[4] + '_HOME'
     if slot >= NEBULA_SLOT:
         return XN_NEBULA_HOMES + XN_HOME_SIZE * (slot - NEBULA_SLOT), XN_NEBULA_HOMES, 'XN_NEBULA_HOMES'
     if slot >= TEAM_SLOT:
@@ -204,10 +236,15 @@ CHIP_OBJECT_USES = 0x0800D010
 EFFECT_CALLS = {0x08018838: 2}
 VIDEO_PAST = ((0x05000400, 0x06000000), (0x06018000, 0x07000000), (0x07000400, 0x08000000))
 NAVI_LIST = 2
-NAVI_SPRITES = {n: 0x20 + seat(n) for n in SIX + DARKLOIDS + TEAM + NEBULA}
+NAVI_SPRITES = {n: 0x20 + seat(n) for n in SIX + DARKLOIDS + TEAM + NEBULA + tuple(LATE)}
 # a Navi's battle sprite's place where an effect of his draws it (src/emu/xnavi_sprites.c PLACES, whose install writes it; the
 # recipe names it, xnavi_recipe.c own_sprite, for the effect's entry): BN5's AI index -> (its place, its room)
-NAVI_SPRITE_PLACES = {18: (NEBULA_SPRITES, 0x8800)}   # GridMan: FREE_NEBULA_SPRITES, his effect 0x5F his afterimage
+NAVI_SPRITE_PLACES = {18: (NEBULA_SPRITES, 0x8800),   # GridMan: FREE_NEBULA_SPRITES, his effect 0x5F his afterimage
+                      19: (late_room(20)[3], 0x10C00)}   # Bass: his room's tail (67,606 bytes), his effects 0x31, 0x69, 0x6A his own
+# An object a Navi's code spawns that loads the sprite its spawn hands it ([r5+4] its list x 4, [r5+5] its number), the word a
+# literal his code loads into r4 before the spawn: {the load: (the literal's address, why)}, the literal's sprite set to BN6's
+SPAWN_WORDS = {0x080C38AC: (0x08101F60, "Bass's cape (the first kind's 0x57, spawned by 0x080C399E at his init, 0x08101F34): "
+                                        "his own battle sprite, list 2's 0x13")}
 # a sprite of a list the families' room does not grow, copied into one it does: its load's list offset made the other's
 # (a sprite's list is read as it is loaded, from the lists' table by the offset, and nowhere after)
 NAVI_LIST_MOVES = {3: 4}
@@ -577,7 +614,15 @@ def image_kinds_fixed(r, src, b6, alloc):
         at = o['kinds'] + 5 * k
         l5, i5 = src.u8(at), src.u8(at + 1)
         lst = l5 // 4
-        if k in OB.IMAGE_TWIN:
+        if k in OB.IMAGE_NAVI:
+            # (a moved Navi's own battle sprite, at his place: list 2's number his seat's, src/emu/xnavi_sprites.c)
+            ai = OB.IMAGE_NAVI[k]
+            if (lst, i5) != (NAVI_LIST, ai):
+                f.decide('image', f'its kind {k:#x}: BN5\'s sprite {lst}:{i5:#x} is not Navi {ai}\'s battle sprite')
+            elif NAVI_SPRITES[ai] != i5:
+                r.bytes.append(dict(at=at + 1, was=i5, now=NAVI_SPRITES[ai], why=f'its kind {k:#x}: BN5\'s Navi {ai}\'s battle sprite '
+                                                                                  f'{lst}:{i5:#x}, at his place {lst}:{NAVI_SPRITES[ai]:#x}'))
+        elif k in OB.IMAGE_TWIN:
             tl, ti = OB.IMAGE_TWIN[k]
             same, _ = bn6_twin(src, b6, lst, i5)
             if tl != lst or same != ti:
@@ -856,7 +901,7 @@ def needs_of(r):
     r.needs = sorted(needs)
     r.kinds = sorted(image_kinds(r))
     for k in r.kinds:
-        if k not in OB.IMAGE_TWIN and k not in OB.IMAGE_COPIED:
+        if k not in OB.IMAGE_TWIN and k not in OB.IMAGE_COPIED and k not in OB.IMAGE_NAVI:
             f.decide('image', f'its image kind {k:#x}: unfixed in tools/bn5_objects.py (its sprite BN5\'s bytes in the moved copy)')
 
 
@@ -883,8 +928,9 @@ def image_kinds(r):
 
 def sprite_tables(r, f):
     """the sprites its code loads from a table of (list offset, number) pairs by an index (ldr rT,=table; adds rI,rI,rT;
-    ldrb r1,[rI]; ldrb r2,[rI,#1]: NumberMan's companion's by its kind, 0x080C33D6): (the table, its entries, the load),
-    the entries the RAW range the table begins (its copy's bytes given BN6's numbers, XvByte)"""
+    ldrb r1,[rI]; ldrb r2,[rI,#1]: NumberMan's companion's by its kind, 0x080C33D6): (the table, its entries, the load, an
+    entry's size), the entries the RAW range the table begins (its copy's bytes given BN6's numbers, XvByte); an entry four
+    bytes where the index is scaled by lsls rI,rI,#2 before the add (Bass's 0x080D6B04: list, number, animation, a byte)"""
     out = []
     for w in f.walks.values():
         for site, t in w.bls.items():
@@ -900,7 +946,8 @@ def sprite_tables(r, f):
             if table is None or raw is None:
                 f.decide('sprite', f'{site:08X}: a sprite from a table its walk cannot place ({table})')
                 continue
-            out.append((table, (raw[1] - raw[0]) // 2, site))
+            step = 4 if any(w.insns[a].form == 'lsls' and w.insns[a].f[2] == 2 for a in before) else 2
+            out.append((table, (raw[1] - raw[0]) // step, site, step))
     return out
 
 
@@ -935,8 +982,9 @@ def packed_sprites(r):
 AFTERIMAGE_LOAD = 0x080E3648
 # A spawn of the afterimage whose word's two low bytes are made by movs (BN5's spawn: the list offset's movs, the number's
 # movs; then added and shifted into r4 with others): DarkProto's own battle sprite (BN5_PROTO_AFTERIMAGE: list 2's 0x1,
-# movs r1,#8 and movs r2,#1), each immediate set to his place
-AFTERIMAGE_MOVS = {0x080F3266: (0x080F3252, 0x080F3254)}
+# movs r1,#8 and movs r2,#1), each immediate set to his place; or the list offset added last (adds r4,#lst: Bass's ring's
+# piece, the third kind's 0x73, BN5_BASS_AFTERIMAGE: list 4's 0x4F, movs r1,#0x4F and adds r4,#0x10, BN6's 4:0x0D)
+AFTERIMAGE_MOVS = {0x080F3266: (0x080F3252, 0x080F3254), 0x080D48C8: (0x080D48BC, 0x080D48B6)}
 
 
 def afterimage_sprites(r):
@@ -1144,7 +1192,9 @@ def pointer_words(src, data, blocks):
             out.append((a, b, 'POOL' if a in words and b == a + 4 else 'RAW'))
     merged = []
     for lo, hi, k in out:
-        if merged and merged[-1][2] == k == 'POOL' and merged[-1][1] == lo:
+        # (a pool's words joined, but where a word points at one: a table of pointers right after a literal, Bass's
+        # 0x08102264 after 0x08102260's, starts a piece of its own)
+        if merged and merged[-1][2] == k == 'POOL' and merged[-1][1] == lo and lo not in targets:
             merged[-1] = (merged[-1][0], hi, k)
         else:
             merged.append((lo, hi, k))
@@ -1461,7 +1511,7 @@ def art_of(r, b5, b6, alloc):
         if w is None:
             continue
         li, ni = w.insns.get(lsite), w.insns.get(nsite)
-        if not li or not ni or li.form != 'movs' or ni.form != 'movs':
+        if not li or not ni or li.form not in ('movs', 'adds8') or ni.form != 'movs':
             f.decide('sprite', f'{site:08X}: the afterimage\'s word not made by its two movs ({lsite:08X}, {nsite:08X})')
             continue
         lst, idx = li.f[1] // 4, ni.f[1]
@@ -1472,11 +1522,23 @@ def art_of(r, b5, b6, alloc):
         if to[1] != idx:
             r.more_imms.append(dict(at=nsite, form='THUMB_MOVS', rd=ni.f[0], rn=0, was=idx, now=to[1], why=why))
         if to[0] != lst:
-            r.more_imms.append(dict(at=lsite, form='THUMB_MOVS', rd=li.f[0], rn=0, was=li.f[1], now=4 * to[0], why=why + ' (its list)'))
+            r.more_imms.append(dict(at=lsite, form='THUMB_MOVS' if li.form == 'movs' else 'THUMB_ADDS', rd=li.f[0], rn=0, was=li.f[1],
+                                    now=4 * to[0], why=why + ' (its list)'))
+    for site, (lit, why) in sorted(SPAWN_WORDS.items()):
+        if not any(site in w.insns for w in f.walks.values()):
+            continue
+        v = b5.u32(lit)
+        lst, idx = (v & 0xFF) // 4, v >> 8 & 0xFF
+        to = bn6_place(lst, idx, 'load')
+        if to is not None and to != (lst, idx):
+            f.numbers[lit] = (v, v & ~0xFFFF | to[1] << 8 | 4 * to[0], f'{why}: list {lst} {idx:#x} in BN5, list {to[0]} {to[1]:#x} in BN6')
     tables = sprite_tables(r, f)
     kinds = chip_tables()[0]
     for (l, v), sites in sorted(f.loads.items(), key=lambda x: str(x[0])):
-        if (l is None or v is None) and all(s in {site for _, _, site in tables} for s, _ in sites):
+        if (l is None or v is None) and all(s in {t[2] for t in tables} for s, _ in sites):
+            continue
+        if (l is None or v is None) and all(s in SPAWN_WORDS or s in {t[2] for t in tables} or s == AFTERIMAGE_LOAD for s, _ in sites) \
+                and not all(s == AFTERIMAGE_LOAD for s, _ in sites):
             continue
         if (l is None or v is None) and all(s == AFTERIMAGE_LOAD for s, _ in sites):
             f.notes.append(f'{AFTERIMAGE_LOAD:08X}: the afterimage loads the word its spawner wrote ({len(afterimages)} of its '
@@ -1513,6 +1575,16 @@ def art_of(r, b5, b6, alloc):
                 place(row[0] // 4, row[1], 'effect')
         r.more_imms.append(dict(at=at, form='THUMB_ADDS', rd=rd, rn=0, was=e0, now=e6s[0][0],
                                 why=f'its effects {e0:#x}-{e0 + n - 1:#x} in BN5, {e6s[0][0]:#x} on in BN6 (a variable added)'))
+    # (an effect id read from a byte table by an index, tools/bn5_navi_twins.py's EFFECT_TABLES: each byte an effect, the
+    # table's copy given BN6's numbers, XvByte)
+    for site, chain in list(f.effects.get(None, [])):
+        if site in NT.EFFECT_TABLES:
+            table, n, _ = NT.EFFECT_TABLES[site]
+            f.effects[None].remove((site, chain))
+            for k in range(n):
+                f.effects.setdefault(b5.u8(table + k), []).append((site, [(table + k, 'table', b5.u8(table + k))]))
+    if None in f.effects and not f.effects[None]:
+        del f.effects[None]
     for e, sites in sorted(f.effects.items(), key=lambda x: str(x[0])):
         if e is None:
             f.decide('effect', f'an effect id made otherwise at {", ".join(f"{s:08X}" for s, _ in sites)}')
@@ -1536,18 +1608,21 @@ def art_of(r, b5, b6, alloc):
                         f.decide('effect', f'its effect {e:#x} draws BN6\'s sprite {lst}:{same:#x}: an entry naming BN6\'s wanted')
         if e6 != e:
             for s, chain in sites:
+                if chain and chain[0][1] == 'table':
+                    r.bytes.append(dict(at=chain[0][0], was=e, now=e6, why=f'{s:08X}: its effect table\'s entry: {e:#x} in BN5, {e6:#x} in BN6'))
+                    continue
                 X.imm_for(r, chain, getattr(f, 'effect_rd', {}).get(s, 4), e, e6, f'its effect: {e:#x} in BN5, {e6:#x} in BN6')
-    for table, n, site in tables:
+    for table, n, site, step in tables:
         for k in range(n):
-            l, i = b5.u8(table + 2 * k), b5.u8(table + 2 * k + 1)
+            l, i = b5.u8(table + step * k), b5.u8(table + step * k + 1)
             to = bn6_place(l // 4, i, 'load')
             if to is None:
                 continue
             why = f'{site:08X}: its sprite table\'s entry {k}'
             if 4 * to[0] != l:
-                r.bytes.append(dict(at=table + 2 * k, was=l, now=4 * to[0], why=why))
+                r.bytes.append(dict(at=table + step * k, was=l, now=4 * to[0], why=why))
             if to[1] != i:
-                r.bytes.append(dict(at=table + 2 * k + 1, was=i, now=to[1], why=why))
+                r.bytes.append(dict(at=table + step * k + 1, was=i, now=to[1], why=why))
     # (its overlay's masks last: the sprites before them each at their room's step)
     if r.overlay:
         o = r.overlay
@@ -1575,7 +1650,7 @@ class Alloc(X.Alloc):
             if track == 'navis' and num in self.lists.get(lst, ()):
                 self.lists[lst].remove(num)
         self.shared_at, self.team_at, self.more_at, self.four_at = XN_SHARED_ART, XN_TEAM_SHARED, XN_TEAM_MORE, XN_SHARED_FOUR
-        self.five_at = XN_SHARED_FIVE
+        self.five_at, self.six_at = XN_SHARED_FIVE, XN_SHARED_SIX
         self.effect = NAVI_FIRST_EFFECT
 
     def shared(self, b5, lst, idx, fixed=None):
@@ -1604,6 +1679,8 @@ class Alloc(X.Alloc):
                 at, self.four_at = self.four_at, self.four_at + room
             elif self.five_at + room <= XN_SHARED_FIVE_END:
                 at, self.five_at = self.five_at, self.five_at + room
+            elif self.six_at + room <= XN_SHARED_SIX_END:
+                at, self.six_at = self.six_at, self.six_at + room
             else:
                 return None, None
             self.memo[key] = dict(list=lst, index=idx, to_list=to_list, to_index=fixed[1] if fixed else self.lists[to_list].pop(0),
@@ -1684,6 +1761,8 @@ def c_art(r, n):
                 (XN_TEAM_MORE, 'XN_TEAM_MORE') if XN_TEAM_MORE <= x['at'] < XN_TEAM_MORE_END else \
                 (XN_SHARED_FOUR, 'XN_SHARED_FOUR') if XN_SHARED_FOUR <= x['at'] < XN_SHARED_FOUR_END else \
                 (XN_SHARED_FIVE, 'XN_SHARED_FIVE') if XN_SHARED_FIVE <= x['at'] < XN_SHARED_FIVE_END else \
+                (XN_SHARED_SIX, 'XN_SHARED_SIX') if XN_SHARED_SIX <= x['at'] < XN_SHARED_SIX_END else \
+                (late_room(20)[3], 'FREE_BASS_SPRITES') if late_room(20)[3] <= x['at'] < XN_SHARED_SIX else \
                 (NEBULA_SPRITES, 'FREE_NEBULA_SPRITES') if NEBULA_SPRITES <= x['at'] < NEBULA_SPRITES_END else (XN_SHARED_ART, 'XN_SHARED_ART')
             L.append(f'\t{{ {x["list"]}, 0x{x["index"]:02X}, {x["to_list"]}, 0x{x["to_index"]:02X}, {name} + 0x{x["at"] - base:X}, '
                      f'0x{x["room"]:X} }},' + ('   /* (LZ77 in BN5) */' if x['lz'] else ''))
@@ -1881,7 +1960,7 @@ def main():
     alloc = Alloc()
     recipes = [(derive(b6, b6, pairs, CONTROL[0], CONTROL_SLOT, alloc, control=True), CONTROL[1])]
     for ai, label in NAVIS:
-        if ai not in TEAM and ai not in NEBULA:
+        if ai not in TEAM and ai not in NEBULA and ai not in LATE:
             recipes.append((derive(b5, b6, pairs, ai, slot_of(ai), alloc), label))
     # (the moved objects' numbers taken before Team ProtoMan's: theirs as they were before them, the sea's splash 0xAC)
     objects = derive_objects(b5, b6, pairs, alloc)
@@ -1892,7 +1971,8 @@ def main():
     for ai, label in NAVIS:
         if ai in NEBULA:
             recipes.append((derive(b5, b6, pairs, ai, slot_of(ai), alloc), label))
-    # (DarkProto after Nebula's, installed after the chips' code: his numbers and places past every other Navi's, AFTER_CHIPS)
+    # (DarkProto after Nebula's, installed after the chips' code: his numbers and places past every other Navi's, AFTER_CHIPS;
+    # then Bass, seat 19, after the chips' code too)
     for ai, label in NAVIS:
         if ai in AFTER_CHIPS:
             recipes.append((derive(b5, b6, pairs, ai, slot_of(ai), alloc), label))

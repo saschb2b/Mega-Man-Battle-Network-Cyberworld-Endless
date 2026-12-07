@@ -15,7 +15,8 @@
   "BN5 +0x22 and +0x24 are BN6 +0x20 and +0x22: the timers of the blind (flag 0x2000) and the held (0x4000, bn6f's OBJECT_FLAGS_IMMOBILIZED), counted down and their flags cleared at 0 by the same steps, BN5 0x0800CC0C-0x0800CC1C and 0x0800CC32 / BN6 0x0800E8E2-0x0800E8F2 and 0x0800E908; BN5's sea holds a non-Aqua object stepping onto it there (BN5 0x0800CDA2: strh r0,[r1,#0x24], xsea.c's BN6_COLL_IMMOBILE): toadman_sea at t211",
   "BN5 +0x1E is BN6 +0x1C, the paralysis timer (BN5_COLL_PARALYSIS, BN6_COLL_PARALYSIS): each game's status step counts it down as its first act, BN5 0x0800CB5C-0x0800CB60 (ldrh r0,[r6,#0x1e]; subs; strh) / BN6 0x0800E744-0x0800E748 (the same at #0x1c), the same routine in both (its paralysis bit 8 of the struck word +0x40 at the same place, BN5 0x0800CB76 / BN6 0x0800E75E); the chips' specs hold their target paralysed (tests/xdiff, hold)",
   "BN5 +0x20, +0x22, +0x24 are BN6 +0x1E, +0x20, +0x22, the statuses' timers after the paralysis's: the clear BN5 0x08017060 / BN6 0x0801A264 zeroes BN5 +0x1E-+0x24 / BN6 +0x1C-+0x22 in that order after the same flags; the status step counts the blindness down at BN5 +0x22 / BN6 +0x20 (BN5 0x0800CC32-0x0800CC42 / BN6 0x0800E908-0x0800E918) and keeps its mark (the fourth kind's 0x06, spawned by BN5 0x080E0ADE / BN6 0x080E1D2A) at +0x4C in both (BN5 0x0800CC44-0x0800CC68 / BN6 0x0800E91A-0x0800E93E), the status before it its time at BN5 +0x24 / BN6 +0x22 and its mark at +0x48 (BN5 0x0800CBFC-0x0800CC10 / BN6 0x0800E8D2-0x0800E8E6); chip_blinder: CanladEX blinded 478 frames from t34 at BN5 +0x22 / BN6 +0x20, its mark at +0x4C",
-  "BN5 +0x1E, +0x20, +0x22, +0x24, +0x26, +0x28, +0x2A are BN6 +0x1C, +0x1E, +0x20, +0x22, +0x24, +0x26, +0x28: the status timers each frame counts down (BN5 0x0800CB48 / BN6 0x0800E730, the same routine): paralysis, its flag 0x800 (BN5 0x0800CB5C / BN6 0x0800E744), confusion, 0x8000 (0x0800CBC2 / 0x0800E894), blindness, 0x2000 (0x0800CC32 / 0x0800E908), immobility, 0x4000 (0x0800CC0C / 0x0800E8E2); the flash timer (BN5 0x0800E180 / BN6 0x08010478, the blink BN5 0x080137AA / BN6 0x08016956), BN5 0x0800DF30 / BN6 0x080101B2, the invulnerable time (BN5 0x0800CD88 / BN6 0x0800EAFE). ToadSoul's charged shot paralyzes (0x59 frames) and KnightSoul's confuses (0x1DF) in both traces (soul_toad, soul_knight_shot)"
+  "BN5 +0x1E, +0x20, +0x22, +0x24, +0x26, +0x28, +0x2A are BN6 +0x1C, +0x1E, +0x20, +0x22, +0x24, +0x26, +0x28: the status timers each frame counts down (BN5 0x0800CB48 / BN6 0x0800E730, the same routine): paralysis, its flag 0x800 (BN5 0x0800CB5C / BN6 0x0800E744), confusion, 0x8000 (0x0800CBC2 / 0x0800E894), blindness, 0x2000 (0x0800CC32 / 0x0800E908), immobility, 0x4000 (0x0800CC0C / 0x0800E8E2); the flash timer (BN5 0x0800E180 / BN6 0x08010478, the blink BN5 0x080137AA / BN6 0x08016956), BN5 0x0800DF30 / BN6 0x080101B2, the invulnerable time (BN5 0x0800CD88 / BN6 0x0800EAFE). ToadSoul's charged shot paralyzes (0x59 frames) and KnightSoul's confuses (0x1DF) in both traces (soul_toad, soul_knight_shot)",
+  "BN5 +0x1C is BN6 +0x1A, a barrier's HP: the barrier set by its kind, BN5 0x080174D2 / BN6 0x0801A7CC (BN6_BARRIER_SET), stores a row of its table's three halfwords at BN5 +0x1A, +0x1B and +0x1C (strh) / BN6 +0x16, +0x17 and +0x1A (strh), the rows the same (kind 0xA's 200 in both, BN5 0x0801CF90 / BN6 0x08020B2C); Bass's barrier's end zeroes BN5 +0x1C (0x08102EA8)"
  ],
  "segments": [
   [
@@ -31,6 +32,11 @@
   [
    26,
    22,
+   2
+  ],
+  [
+   28,
+   26,
    2
   ],
   [

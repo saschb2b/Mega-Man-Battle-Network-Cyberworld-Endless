@@ -480,6 +480,8 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	{ XROM_BN5_COLONEL_US, 0xE0, 0x46 }, { XROM_BN5_COLONEL_US, 0x100, 0x47 },
 	/* (Nebula's LarkMan's after them: docs/multirom/navis.md, LarkMan) */
 	{ XROM_BN5_COLONEL_US, 0x13C, 0x48 },
+	/* (Bass's at 0x4A, his Hell's Rolling's ring's: docs/multirom/navis.md, Bass; Nebula Grey's 0x49) */
+	{ XROM_BN5_COLONEL_US, 0xB3, 0x4A },
 	/* (Team ProtoMan's Souls', the grown table's 0x340 up, docs/project/claims: GyroSoul's propeller set, BN5's 0x080102F4;
 	 * A on MeddySoul's grey capsule, BN5's 0x08024A20) */
 	{ XROM_BN5_COLONEL_US, 0x167, 0x340 }, { XROM_BN5_COLONEL_US, 0x69, 0x341 },

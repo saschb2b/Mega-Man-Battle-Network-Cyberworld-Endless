@@ -113,6 +113,10 @@
 #define FREE_FLAME_END       (EMU_FREE + 0x2A7000u)
 #define FREE_VENUE           (EMU_FREE + 0x2A7000u)  /* BN4's tournament venue on a tournament's ring: its hologram projector, the venue's by the tournament's rank (0x1000; BN4's list-7 0x01, 0x23 or 0x30, 1,316 bytes at most), listed at Gregar's list-7 0x7D, then a Navi's hologram, his overworld sprite with every palette turned cyan (0x12000, the largest KnightMan's), listed at list-7 0x0D; one of each at a time, set as its layer begins and again once a CONTINUE's state is back (xnavi_venue.c) */
 #define FREE_VENUE_END       (EMU_FREE + 0x2BA000u)
+#define FREE_BASS_SPRITES    (EMU_FREE + 0x2BA000u)  /* BN5's Bass's battle sprite (xnavi_sprites.c, 67,606 bytes: the largest Navi's), at list 2's 0x33 (xnavi_sprites.c) */
+#define FREE_BASS_SPRITES_END (EMU_FREE + 0x2CAC00u)
+#define FREE_NAVI_SHARED_SIX (EMU_FREE + 0x2CAC00u)  /* the Navis' shared art's sixth room, past Bass's battle sprite (a sprite of any Navi's once FREE_TEAM_SHARED_FIVE is full: Bass's list 5 0x8 first) (xnavi_install.c) */
+#define FREE_NAVI_SHARED_SIX_END (EMU_FREE + 0x2D0000u)
 #define FREE_BN4_SOUL_LOOK   (EMU_FREE + 0x2E1000u)  /* BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are (soullook.c) */
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
 #define FREE_BN4_CHIP_SPRITE (EMU_FREE + 0x320000u)  /* a BN4 Navi chip's Navi's battle sprite as the chip is used, one room (the largest of the moved Navis', GutsMan's, 60,988 bytes); in the world zone, the one with room left (xnavi_bn4_chip.c) */
@@ -126,6 +130,11 @@
 #define FREE_SOULS_END       (EMU_FREE + 0x4C0000u)
 #define FREE_PANELS          (EMU_FREE + 0x4C0000u)  /* BN5's lava, sea and magnet panel and BN4's Hole as BN6's panel types 13-16: the flags (17 words in 32's room), the tiles, the pull (xpanels.c, xpanels_look.c) */
 #define FREE_PANELS_END      (EMU_FREE + 0x4C2000u)
+#define FREE_BASS_NAVI       (EMU_FREE + 0x4C2000u)  /* BN5's Bass in BN6's engine (xnavi_recipe.h XN_BASS_*, seat 19): his home, code and art in a room of his own (xnavi_install.c) */
+#define FREE_BASS_HOME       (EMU_FREE + 0x4C2000u)  /* his home, XV_HOME_SIZE (xnavi_install.c) */
+#define FREE_BASS_NAVI_CODE  (EMU_FREE + 0x4C2800u)  /* his code (his walk, its blocks) (xnavi_install.c) */
+#define FREE_BASS_NAVI_ART   (EMU_FREE + 0x4C4C00u)  /* what his attacks draw (xnavi_install.c) */
+#define FREE_BASS_NAVI_ART_END (EMU_FREE + 0x4C5000u)
 #define FREE_LATE_FAMILIES   (EMU_FREE + 0x4D0000u)  /* the late families' art (BN4's past its first eight): their sprites, and the pool's songs of their sounds (xvirus.c) */
 #define FREE_LATE_FAMILIES_END (EMU_FREE + 0x500000u)
 #define FREE_NAVIS           (EMU_FREE + 0x500000u)  /* BN5's Navis in BN6's engine (xnavi_sprites.c, xnavi_room.c, xnavi_install.c, ...) */
@@ -264,6 +273,8 @@
 	X("FREE_MAP_BACKDROPS", (EMU_FREE + 0x286000u), (EMU_FREE + 0x2A6000u), "", "world") \
 	X("FREE_FLAME", (EMU_FREE + 0x2A6000u), (EMU_FREE + 0x2A7000u), "", "world") \
 	X("FREE_VENUE", (EMU_FREE + 0x2A7000u), (EMU_FREE + 0x2BA000u), "", "world") \
+	X("FREE_BASS_SPRITES", (EMU_FREE + 0x2BA000u), (EMU_FREE + 0x2CAC00u), "", "world") \
+	X("FREE_NAVI_SHARED_SIX", (EMU_FREE + 0x2CAC00u), (EMU_FREE + 0x2D0000u), "", "world") \
 	X("FREE_BN4_SOUL_LOOK", (EMU_FREE + 0x2E1000u), (EMU_FREE + 0x2FB000u), "", "world") \
 	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x32F000u), "", "world") \
 	X("FREE_VIRUS_ROOM", (EMU_FREE + 0x330000u), (EMU_FREE + 0x348000u), "", "code") \
@@ -271,6 +282,10 @@
 	X("FREE_CHIPS", (EMU_FREE + 0x400000u), (EMU_FREE + 0x480000u), "", "code") \
 	X("FREE_SOULS", (EMU_FREE + 0x480000u), (EMU_FREE + 0x4C0000u), "", "code") \
 	X("FREE_PANELS", (EMU_FREE + 0x4C0000u), (EMU_FREE + 0x4C2000u), "", "code") \
+	X("FREE_BASS_NAVI", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C5000u), "", "code") \
+	X("FREE_BASS_HOME", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C2800u), "FREE_BASS_NAVI", "code") \
+	X("FREE_BASS_NAVI_CODE", (EMU_FREE + 0x4C2800u), (EMU_FREE + 0x4C4C00u), "FREE_BASS_NAVI", "code") \
+	X("FREE_BASS_NAVI_ART", (EMU_FREE + 0x4C4C00u), (EMU_FREE + 0x4C5000u), "FREE_BASS_NAVI", "code") \
 	X("FREE_LATE_FAMILIES", (EMU_FREE + 0x4D0000u), (EMU_FREE + 0x500000u), "", "code") \
 	X("FREE_NAVIS", (EMU_FREE + 0x500000u), (EMU_FREE + 0x600000u), "", "code") \
 	X("FREE_NAVI_SPRITES", (EMU_FREE + 0x500000u), (EMU_FREE + 0x580000u), "FREE_NAVIS", "code") \

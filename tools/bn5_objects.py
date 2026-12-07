@@ -90,6 +90,12 @@ IMAGE_TWIN = {
     0x08: (3, 0x18), 0x0C: (3, 0x16), 0x11: (3, 0x59), 0x13: (3, 0x3B), 0x14: (3, 0x3B), 0x15: (3, 0x3B), 0x16: (3, 0x3B),
     0x17: (3, 0x16), 0x25: (3, 0x08), 0x26: (3, 0x0C), 0x2F: (3, 0x58), 0x37: (3, 0x59),
 }
+# NAVI: a moved Navi's own battle sprite (BN5's list 2, his AI index), which src/emu/xnavi_sprites.c puts at his place: the
+# kind's number made his place's (list 2's 0x20 + his seat, tools/xnavirecipe.py NAVI_SPRITES). {kind: BN5's AI index}
+IMAGE_NAVI = {
+    # Bass's arm (his buster's, BN5's sprite 2:0x13: his battle sprite's own animations)
+    0x12: 19,
+}
 # COPIED: BN5's sprite copied into the moved copy's art (the Navis' shared art, src/emu/xnavi_recipe.h) at a number of a
 # list BN6's room grows, from the range of the track that spawns the kind: (BN6's list, number, track)
 IMAGE_COPIED = {
