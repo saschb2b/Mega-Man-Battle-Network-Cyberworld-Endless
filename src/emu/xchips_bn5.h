@@ -51,9 +51,14 @@ typedef struct {
 	uint16_t step_in;      /* (BN4's Navi chips' units) where not 0, the slot of the sound BN4's object of the chip plays as it steps
 	                          MegaMan in, which BN6's Navi object does not (GutPnch's 0xB0): BN6's object's last state is aimed at a
 	                          stub of the installer's in its home (XC4_HOME_WAIT) that plays it for this unit's number alone */
-	uint8_t side;          /* (BN4's Navi chips' units) where not 0, the chip's Navi's spawner takes his side in r3 (RollAro's stores it:
-	                          BN4's object hands it, BN6's Navi object does not): its entry in the grown table is a wrapper of the
-	                          installer's in its home (XC4_HOME_WAIT) that loads it from the user in r5 */
+	uint8_t r3;            /* (BN4's Navi chips' units) where not 0, what BN4's object of the chip hands the Navi's spawner in r3 and
+	                          BN6's Navi object does not (its r3 the routine's own address): XC4_R3_SIDE his side, which RollAro's
+	                          spawner stores, XC4_R3_ZERO 0, which ColdMan's spawn takes as his height (+0x3C). Its entry in the grown
+	                          table is a wrapper of the installer's in its home (XC4_HOME_R3) that sets it (xchips_code.c r3_stage) */
+	uint8_t waits[2];      /* (BN4's Navi chips' units) where not 0, the frames BN4's object of the chip waits after it steps MegaMan out
+	                          and after the Navi is done, where BN6's Navi object waits 0x1E (ColdMan's 0x0A and 0x14), and it steps
+	                          MegaMan in as it ends: BN6's object's states 0, 8 and 0xC are aimed at stubs of the installer's in its
+	                          home (XC4_HOME_STATES) that keep BN4's frames for this unit's number alone (xchips_code.c waits_stage) */
 } XChipUnit;
 
 extern const XChipUnit xchips_bn5[];

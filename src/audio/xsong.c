@@ -534,6 +534,10 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	{ XROM_BN4_RED_SUN_US, 0x126, SONG_GROWN_FIRST + 0x129 },  /* (0x303: WoodSoul's charged shot's tornado) */
 	{ XROM_BN4_RED_SUN_US, 0xC1, SONG_GROWN_FIRST + 0x12A },   /* (0x304: ProtSoul's shield) */
 	{ XROM_BN4_RED_SUN_US, 0x8B, SONG_GROWN_FIRST + 0x12B },   /* (0x305: the Guard state's shockwave) */
+	/* ... ColdMan's Navi chip's, past the Souls' (docs/project/claims/coldman-chip.json): his ice cube set down, his kick, the
+	 * cube's break */
+	{ XROM_BN4_RED_SUN_US, 0xAA, SONG_GROWN_FIRST + 0x136 }, { XROM_BN4_RED_SUN_US, 0x150, SONG_GROWN_FIRST + 0x137 },   /* (0x310, 0x311) */
+	{ XROM_BN4_RED_SUN_US, 0xA3, SONG_GROWN_FIRST + 0x138 },   /* (0x312) */
 	/* BN4's late families' (tools/xrecipe_bn4.py's LATE_SOUND_SLOTS), the grown table's 0x380 up (xvirus_recipe.h
 	 * XV_BN4_GROWN_SLOT_FIRST; docs/rom/sound.md, The song table grown): Kilby's, MagTect's (its 0xF8 the chips' 0x202 above) */
 	{ XROM_BN4_RED_SUN_US, 0xCD, SONG_GROWN_FIRST + 0x1A6 }, { XROM_BN4_RED_SUN_US, 0xB8, SONG_GROWN_FIRST + 0x1A7 },   /* (0x380, 0x381) */

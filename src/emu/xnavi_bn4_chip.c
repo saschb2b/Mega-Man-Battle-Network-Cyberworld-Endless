@@ -40,7 +40,9 @@ static int running(void) {
 	for (uint32_t k = 0; k < BN6_T4_COUNT; ++k) {
 		uint32_t o = BN6_T4_OBJECTS + k * BN6_T4_SIZE;
 		if (!(emu_read8(o) & 1) || emu_read8(o + BN6_T1_TYPE) != BN6_T4_CHIP_NAVI || emu_read8(o + BN6_T1_ACTION) < BN6_CHIP_NAVI_OWN) continue;
-		int seat = chip_seat(emu_read8(o + BN6_CHIP_NAVI_SUB));
+		/* (its subfamily from +0x3C, the spawn's word, which +0x19 is copied from: ColdMan's Navi sets his word at +0x18 as a u32,
+		 * clearing +0x19, docs/multirom/bn4-chips.md, The Navi chips) */
+		int seat = chip_seat(emu_read8(o + BN6_CHIP_NAVI_SUB_WORD));
 		if (seat >= 0) return seat;
 	}
 	return -1;

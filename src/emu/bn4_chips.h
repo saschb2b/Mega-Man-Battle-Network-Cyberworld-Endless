@@ -50,37 +50,7 @@
                                            * frame (BN6_SUPPORT_RUN ends it a frame later) */
 #define BN4_CHIP_ROUTINES     0x080220E0u /* its routines by subfamily, BN4_CHIP_ROUTINE_COUNT words (BN6_CHIP_ROUTINES' twin) */
 #define BN4_CHIP_ROUTINE_COUNT 0x4E
-/* A Navi chip (docs/rom/bn4.md, Its Navi chips): its routine there spawns a fourth-kind object of the Navi's own, BN6's
- * one Navi chip object's twin state for state (BN6_CHIP_NAVI_OBJECT), which steps MegaMan out, spawns the Navi as his chip
- * shows him (a first-kind type of his own, not the type he fights as), waits for his word and steps MegaMan in */
-#define BN4_CHIP_NAVI_STEP    0x080E2D26u /* MegaMan stepped out (r1 1) or in (r1 0): r0 his side; the fourth kind's 0x0C (0x080E2C24),
-                                             BN6_CHIP_NAVI_STEP's part */
-#define BN4_REGION_SPAWN_FROZEN 0x080CD81Eu /* a collision region spawned (0x080CD7E2) and its +0 given bit 0x10 (BN6_REGION_SPAWN_FROZEN) */
-#define BN4_GUTSMAN_CHIP_OBJECT 0x080E31E8u /* GutsMan's chip's object (the fourth kind's 0x10; its routine BN4_CHIP_ROUTINES' 5, 0x080E3304) */
-#define BN4_GUTSMAN_CHIP_NAVI 0x080B999Cu /* ... and the chip's GutsMan (the first kind's 0x14): he appears (sound 0xB0), strikes the
-                                             ground at frame 20 of 90 (his shockwave's spawner, 0x080D0894: the third kind's 0x0B, the
-                                             Navi's own; kind 1, or 2 for his SP and DS by his +4) and a hit before him, and is gone */
-#define BN4_GUTSMAN_CHIP_SPAWN 0x080B9B1Cu /* ... his spawner: r0, r1 his panel, r2 his element, r5 his user, r6 his power, r7 the byte he
-                                             sets to 1 and clears when he is done */
-/* GutPnch1-3 (its chips 154-156, support subfamily 0x36): a Navi chip by its shape, moved as a unit of kind navi */
-#define BN4_GUTPNCH_OBJECT    0x080E90CCu /* its object (the fourth kind's 0x64; its routine BN4_CHIP_ROUTINES' 0x36, 0x080E91DC): GutsMan's
-                                             chip's object state for state, but that it hands its Navi the parameters whole and plays
-                                             BN4_GUTPNCH_IN_SOUND as it steps MegaMan in */
-#define BN4_GUTPNCH_IN_SOUND  0x080E91BCu /* ... movs r0,#0xb0 in its last state, after its step: a sound BN6's Navi object has none of */
-#define BN4_GUTPNCH_NAVI      0x080C83F8u /* ... and the chip's Navi (the first kind's 0x42, to 0x080C85E8): GutsMan's sprite and palette, he
-                                             appears (sound 0xB0), punches the panel ahead at frame 0xC of his state (sound 0xA4;
-                                             BN4_REGION_SPAWN_FROZEN, its bits BN4_GUTPNCH_BITS) and is gone */
-#define BN4_GUTPNCH_BITS      0x080C855Au /* ... movs r7,#0x21: the punch's bits, struck and pushed (BN4_STRUCK_PUSHED) */
-#define BN4_GUTPNCH_SPAWN     0x080C85C2u /* ... his spawner, GutsMan's chip's shape (BN4_GUTSMAN_CHIP_SPAWN) */
-/* RollAro1-3 (its chips 151-153, support subfamily 0x35): a Navi chip by its shape, moved as a unit of kind navi */
-#define BN4_ROLLARO_OBJECT    0x080E8FA0u /* its object (the fourth kind's 0x63; its routine BN4_CHIP_ROUTINES' 0x35): GutPnch's object without its
-                                             sound, and it hands its Navi his side in r3 (ldrb r3,[r5,#0x16] at 0x080E9048) */
-#define BN4_ROLLARO_NAVI      0x080C8120u /* ... and the chip's Navi (the first kind's 0x41, to 0x080C83F8): Roll's sprite, she appears (sound
-                                             0xB0) and looses an arrow down her row (BN4_ROLLARO_ARROW; sound 0x132) and is gone */
-#define BN4_ROLLARO_ARROW     0x080C82CEu /* ... her arrow's spawn (bl 0x080CE80E: kind 0xF, height 0x24, her power), given the bit that runs
-                                             it while time is frozen (0x10 into its +0, 0x080C82D4) */
-#define BN4_ROLLARO_SPAWN     0x080C83D4u /* ... her spawner: r0, r1 her panel (stored twice), r3 her side, r6 her power, r7 the byte she sets
-                                             to 1 and clears when she is done; no element, no parent */
+#include "bn4_navi_chips.h"   /* (BN4's Navi chips: their objects, Navis and spawners, GutsMan's, GutPnch's, RollAro's and ColdMan's) */
 /* A support chip's object's generic states, which every such type's tables name (BN6's the same places of its own types'
  * tables, BN6_SUPPORT_OBJECT_*: tools/xchiprecipe_bn4.py TWINS, each pair read in both ROMs) */
 #define BN4_SUPPORT_OBJECT_BEGIN 0x08008BD8u /* its state 0 (+8): its side's turn of the time freeze asked for */

@@ -28,6 +28,10 @@
                                               project's own Thumb (xchips_code.c wait_stage): the misc run's routine each frame
                                               of the wait, which calls the unit's routine once and counts as BN4's run does */
 #define XC4_HOME_WAIT (XC4_HOME_SIZE - XC4_WAIT_SIZE)
+#define XC4_HOME_R3   (XC4_HOME_SIZE - 0x10u)  /* ... or, where a Navi chip's spawner is handed r3 (XChipUnit.r3: no wait or step-in
+                                              sound of its own), its wrapper in the last 0x10 bytes there: */
+#define XC4_R3_SIDE   1                    /* ... his side, from the user BN6's object hands in r5 (RollAro's), */
+#define XC4_R3_ZERO   2                    /* ... or 0 (ColdMan's height) */
 #define XC4_HOME_STATES (XC4_HOME_WAIT - 0x40u)   /* ... and, where its moved object is an actor (its code's `states`: an
                                                      object the actors' runner runs, TimeBomb's bomb), its state table in
                                                      BN6's layout, XV_STATES_MAX entries at most, which the object's update's

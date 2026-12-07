@@ -109,21 +109,7 @@
 #define BN6_CHIP_ROUTINES_REF2 0x08017BB8u /* ... a second (0x08017B0C: a chip a Navi or virus uses, its family 0x15 run so) */
 #define BN6_NAVI_ROUTINES_REF 0x080E2CF0u /* the Navi object's literal naming BN6_NAVI_ROUTINES (the fourth kind's type 0x10) */
 #define BN6_NAVI_ROUTINES_REF2 0x08017BBCu /* ... a second, beside BN6_CHIP_ROUTINES_REF2, which no instruction loads (pointed at the copy all the same) */
-#define BN6_CHIP_NAVI_OBJECT  0x080E2B28u /* the Navi chips' object (the fourth kind's BN6_T4_CHIP_NAVI), one for every Navi chip: its own states
-                                             (its +0xA: 0 MegaMan stepped out by BN6_CHIP_NAVI_STEP and 0x1E frames, 4 the chip's routine of
-                                             BN6_NAVI_ROUTINES called and its +0x18 waited for, 8 0x1E frames, 0xC MegaMan stepped in and
-                                             0x1E frames), to: */
-#define BN6_CHIP_NAVI_SPAWN   0x080E2C6Cu /* ... its spawner (r3 the subfamily; for subfamily 0, Roll's, the other side's trap tested first for AntiRecv, 0x080E2C6E-0x080E2C82) */
-#define BN6_T4_CHIP_NAVI      0x10        /* ... its type */
-#define BN6_CHIP_NAVI_OWN     0x0C        /* ... its step (+9) while its own states run (0x10 after them; 0, 4 and 8 its turn's wait and name) */
-#define BN6_CHIP_NAVI_BUSY    0x18        /* ... its +0x18: the byte the Navi sets to 1 as he is spawned and clears when he is done (r7) */
-#define BN6_CHIP_NAVI_SUB     0x19        /* ... its +0x19: the chip's subfamily, its routine of BN6_NAVI_ROUTINES (the spawn's r3, +0x3C) */
-#define BN6_CHIP_NAVI_IN      0x080E2C38u /* ... its last state (+0xA 0xC): unless its subfamily is 0 or 0x17, MegaMan stepped in
-                                             (BN6_CHIP_NAVI_STEP, at 0x080E2C4E), then 0x1E frames from BN6_CHIP_NAVI_IN_WAIT */
-#define BN6_CHIP_NAVI_IN_REF  0x080E2B90u /* ... the word of its states' table (0x080E2B84, four) that names that state */
-#define BN6_CHIP_NAVI_IN_WAIT 0x080E2C52u /* ... the state after its step's call: movs r0,#0x1e into +0x20, its lr still pushed */
-#define BN6_CHIP_NAVI_STEP    0x080E266Eu /* MegaMan stepped out (r1 1) or in (r1 0) for a Navi chip: r0 his object; the first kind's 0x2D
-                                             (0x080C27C2), which knows his forms */
+#include "bn6_chip_navi.h"   /* (BN6's one Navi chip object: its states, the words that name them, its fields and MegaMan's step out and in) */
 #define BN6_REGION_SPAWN_FROZEN 0x080C6C16u /* a collision region spawned (0x080C6BDA) and its +0 given bit 0x10: a chip's Navi's hit, run in
                                              the chip's time freeze; BN4's 0x080CD81E the same bytes */
 #define BN6_CHIP_SUPPORT_FAMILY 0x15      /* the support chips' family */
@@ -345,6 +331,10 @@ static inline bool bn6_pack_holds(unsigned id) { return id > 0 && bn6_pack_entry
 #define BN6_ROW_PANEL_ACROSS  0x08016168u /* r5 an object: a panel of its row on the side across (BN6's 0x0800D086 with the words at 0x080161A4,
                                            * then 0x080161B4); a routine no code of BN6's calls, BN4_ROW_PANEL_ACROSS's twin, which Meteors'
                                            * moved unit calls */
+#define BN6_OBSTACLE_KICKED   0x0800F830u /* BN4_OBSTACLE_KICKED's twin: 0x1000 or 0x2000 into BN6_COLL_STRUCK, which its actor step tests as
+                                           * 0x3000 (0x0801B432) and its kicked obstacle's state reads 0x1000 of (0x0801815C); no code of BN6's calls it */
+#define BN6_CUBE_KICKED       0x080DB0BCu /* the third kind's 0xA3: an ice cube that slides once a hit leaves bits of 0x3C in its BN6_COLL_HIT
+                                           * (0x080DB1BA), BN4_COLDMAN_CHIP_CUBE's kin (its spawner 0x080DB25C) */
 #define BN6_OBSTACLE_REMOVE   0x0800F656u /* the object in r5 taken out of them (BN4_OBSTACLE_REMOVE's twin) */
 #define BN6_ACTOR_RUN         0x0801B394u /* an actor's state run from the table in r0 by its CurAction (+9): the engine's states 0-7, an
                                            * object's own from 8 (BN4_ACTOR_RUN: 0-5 and from 6; BN5's 0x08017FCC) */

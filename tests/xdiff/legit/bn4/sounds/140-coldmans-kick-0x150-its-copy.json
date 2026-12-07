@@ -1,0 +1,10 @@
+{
+ "bn4": "0x150",
+ "bn6": "0x311",
+ "clock": "state",
+ "chips": [
+  "0x10A"
+ ],
+ "what": "ColdMan's kick 0x150, its copy",
+ "why": "Played by the chip's ColdMan as he kicks (BN4: movs r0,#0x51; adds r0,#0xff at 0x080CC2A0, its bl to PlaySoundEffect at 0x080CC2A4); BN6: the copy's bl aimed at a shim of the unit's home that makes r0 0x311 and goes on to BN6's PlaySoundEffect (XvSoundCall), a state's: BN4's song 0x150 copied into slot 0x311 of BN6's grown song table. In this chip's specs alone, over ColdMan the Navi's row (his pool's 0x117)"
+}
