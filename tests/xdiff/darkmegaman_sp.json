@@ -1,0 +1,11 @@
+{
+ "about": "DarkMegaMan SP (BN5's 0x190, version 3, BN6's 0x3FB) alone at (5,2), MegaMan idle at (1,2) and kept from harm: his SP's numbers (his chips' powers, his waits, his HP 2000) and his DrkSword's path where it is taken",
+ "kind": "differential",
+ "foes": "190@52",
+ "mm": "12",
+ "hp": 2000,
+ "frames": 1200,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "safe": 1
+}

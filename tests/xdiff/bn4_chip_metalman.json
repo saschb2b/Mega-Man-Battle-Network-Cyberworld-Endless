@@ -1,0 +1,81 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "04@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 300,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "BN4's MetalMan (its chip 245) against the registry's row for it (id 700), the chip's own MetalMan (BN4's first kind 0x40) moved by tools/xchiprecipe_bn4.py as a unit of kind navi (support 0x3C as BN6's grown Navi routine 0xBC, run by BN6's Navi chip object under its Navi family, its spawner handed his panel joined and his side by the unit's wrapper (XC4_R3_SIDE_XY), MegaMan stepped in as soon as he is done (XChipUnit.in_now); docs/multirom/bn4-chips.md): picked on the first Custom screen and used at fight frame 30 against BN4's MettaurSP at (5,2), MegaMan's row. MetalMan appears and brings his fist down on the row's foe, the panel under it cracked or broken.",
+ "folder4": [
+  "18F5"
+ ],
+ "folder6": [
+  "2BC:0C"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman"
+}

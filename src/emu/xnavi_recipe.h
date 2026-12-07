@@ -166,6 +166,12 @@
 /* ... and the same for BN4's obstacles' runner (OBSTACLE_RUN: BN6_OBSTACLE_RUN, which zeroes an ended obstacle's HP where BN4's
  * keeps it: MetalMan's MetalGears, metalman_v1 at t43), below the shims, the code room's end */
 #define XN_BN4_OBSTACLE_RUN (XN_BN4_SHIMS - XN_BN4_ACTOR_RUN_SIZE)
+/* ... and below that, BN4's Duo's pre-step in BN6's terms (BN4_NAVI_PRESTEP_DUO: BN4's Navis' without its panels' and
+ * statuses' chores, no flinch): BN6's bosses' (BN6_NAVI_PRESTEP_D) without its own chores of that place, a Navi's
+ * XNavi.prestep naming it (xnavi_init.c, boss_prestep; docs/multirom/bn4-navis.md, Duo built) */
+#define XN_BN4_PRESTEP_BOSS (XN_BN4_OBSTACLE_RUN - 0xC0u)
+#define XN_BN4_PRESTEP_BOSS_SIZE 0xC0u
+#define XN_BN4_PRESTEP_BOSS_ENTRY ((XN_BN4_PRESTEP_BOSS + 4u) | 1u)   /* (past its bx r3 and nop, the Thumb bit) */
 /* ... and what the rooms hold, three bytes past the seats' (0xFF nobody's): the seat whose battle the battle's rooms were
  * last filled for, the seat the chips' rooms hold, and the battle's seat they were filled beside (a sprite number both
  * Navis list stays the battle's) */
@@ -174,10 +180,12 @@
 #define XN_BN4_HELD_CHIP   1
 #define XN_BN4_HELD_WITH   2
 
-/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis') */
+/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis', or
+ * DarkMegaMan's, xnavi_player.h) */
 static inline bool xn_code_at(uint32_t a) {
 	return (a >= XN_CODE && a < XN_ART) || (a >= XN_MORE && a < XN_MORE_ART) || (a >= XN_TEAM_CODE && a < XN_TEAM_ART) ||
-		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART);
+		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART) ||
+		(a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
 }
 /* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's or XN_GREY_ART's) */
 static inline bool xn_art_room(uint32_t a, uint32_t n) {
@@ -318,8 +326,18 @@ typedef struct {
  * shims put at its home's top stay below it */
 #define XN_ACTOR_STATES 16
 #define XN_HOME_ACTOR   (XV_HOME_SIZE - 4u * XN_ACTOR_STATES)
-/* The top of a Navi's home its shims may reach: XN_HOME_ACTOR where it has an actor, its home's end else */
-static inline uint32_t xn_home_top(const XNavi *n) { return n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE; }
+/* A Navi's state table: at its home's XV_HOME_STATES, XV_STATES_MAX entries there; one of more (BN4's Duo's 18: BN6's
+ * generic eight and his own ten), XN_STATES_MAX at most, just below its home's top (below its actor's table where it has
+ * one), its veneers and the shims put at its home's top below it (docs/multirom/bn4-navis.md, Duo built) */
+#define XN_STATES_MAX 24
+static inline uint32_t xn_home_states(const XNavi *n) {
+	return n->code.nstates <= XV_STATES_MAX ? XV_HOME_STATES : (n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE) - 4u * (uint32_t)n->code.nstates;
+}
+/* The top of a Navi's home its shims may reach: its state table where it lies at the top, else XN_HOME_ACTOR where it has an
+ * actor, its home's end else */
+static inline uint32_t xn_home_top(const XNavi *n) {
+	return n->code.nstates > XV_STATES_MAX ? xn_home_states(n) : n->actor_states ? XN_HOME_ACTOR : XV_HOME_SIZE;
+}
 
 /* Whether the recipe holds together (AI index, ids, home, its blocks in
  * the Navis' code room, its data, states, hooks, calls, art); where not,

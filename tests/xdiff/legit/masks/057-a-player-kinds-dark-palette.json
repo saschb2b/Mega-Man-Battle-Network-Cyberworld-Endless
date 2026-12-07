@@ -1,0 +1,17 @@
+{
+ "name": "a MegaMan of the player's kind's dark palette",
+ "part": "obj",
+ "player_kind": true,
+ "cells": [
+  [
+   "0x94",
+   "0x02",
+   "0x01"
+  ]
+ ],
+ "why": "DarkMegaMan's palette (his object's +0x94, his sprite state's +4): BN5's palette routine (0x0800DD8C) gives a player of AI 23 its 2 (0x0800DDA4), its MegaMan sprite's dark blues; BN6's MegaMan sprite has no dark palette, its 2 yellow (\"BN5's dark palettes\"), so BN6's routine (0x0801002C) gives him what it gives a MegaMan under the chip AI (AIData +0x48's 0x200, his from his spawn's end, 0x080F220A), 1, the chip AI's grey: no colour BN5 never shows him in, and his own apart from MegaMan's.",
+ "evidence": [
+  "darkmegaman_v1 at t1 with BN5's palette hook removed: +0x94 BN5 2, BN6 1",
+  "both ROMs' MegaMan sprite (list 0 entry 0): BN5's 2 dark blues, BN6's 2 yellow, 1 each game's grey (\"BN5's dark palettes\")"
+ ]
+}

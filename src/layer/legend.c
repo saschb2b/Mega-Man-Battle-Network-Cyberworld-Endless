@@ -8,9 +8,12 @@
 #include <stdint.h>
 
 #include "chips.h"
+#include "guardians.h"
 #include "pacing.h"
 #include "rivals.h"
 #include "rom.h"
+
+_Static_assert(LEGEND_NEBULA_GREY == GUARDIAN_NEBULA_GREY && LEGEND_DUO == GUARDIAN_BN4_DUO, "the legends' numbers are guardians.h's");
 
 typedef struct {
 	int navi;

@@ -117,9 +117,22 @@ static const char *records_make(uint8_t *out) {
 		const uint8_t *from = rom5 + BN5_CHIP_RECORDS + BN6_CHIP_RECORD_SIZE * r->bn5;
 		for (size_t b = 0; b < sizeof ds_bytes; ++b) out[BN6_CHIP_RECORD_SIZE * r->bn6 + ds_bytes[b]] = from[ds_bytes[b]];
 	}
+	return NULL;
+}
+
+/* ... the first time, into a room still free */
+static const char *records_first(uint8_t *out) {
 	for (uint32_t a = XN_DARK_RECORDS; a < XN_DARK_RECORDS + RECORDS_SIZE; ++a)
 		if (emu_read8(a) != 0xFF) return "its records' room";
-	return NULL;
+	return records_make(out);
+}
+
+void xnavi_dark_records_remake(void) {
+	static uint8_t records[RECORDS_SIZE];
+	if (dark_id < 0 || records_make(records)) return;
+	claims_begin("the Dark Soul's rules (xnavi_dark.c)");
+	emu_write(XN_DARK_RECORDS, records, sizeof records);
+	claims_end();
 }
 
 bool xnavi_dark_install(int id) {
@@ -128,7 +141,7 @@ bool xnavi_dark_install(int id) {
 	if (done) return dark_id == id;
 	done = true;
 	const char *why = !R.data || get16(R.data + (BN6_NAVI_REGION - BUS)) != MOVS_R3_3 || get16(R.data + (BN6_NAVI_PLATE - BUS)) != MOVS_R0_0
-		? "BN6's sites" : records_make(records);
+		? "BN6's sites" : records_first(records);
 	if (why) {
 		fprintf(stderr, "xnavi: the Dark Soul's rules not made: %s not as expected\n", why);
 		return false;

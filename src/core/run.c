@@ -99,6 +99,8 @@ static bool xguardian_fits(int navi, int act) {
 /* (the older net's Navi `navi` a candidate for deep act `act` in `biome`: fought here, fitting its band, guarding no surface
  * act of the run already) */
 static bool deep_candidate(int navi, int act, int biome) {
+	/* (the older Net's legends are no pool's: offered at the deep forks alone, docs/game/bosses/legends.md) */
+	if (navi == GUARDIAN_NEBULA_GREY || navi == GUARDIAN_BN4_DUO) return false;
 	bool taken = false;
 	for (int a = 0; a < 4; ++a) taken |= run.biome_order[a] != biome && dressed_xguardian(a, run.biome_order[a]) == navi;
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
@@ -307,8 +309,9 @@ int run_dark_area(int act) {
 bool run_dark_act(int act) { return run_dark_area(act) >= 0; }
 
 /* BN5's own Darkloid of the act's dark layer, where its ROM brought them
- * into BN6's engine (xnavi_bn5.c): BN5's missions meet BlizzardMan first,
- * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md), so the
+ * into BN6's engine (xnavi_bn5.c, xnavi_player.c): BN5's missions meet BlizzardMan first,
+ * then ShadeMan, CloudMan, CosmoMan (docs/game/liberation/building/stage-4-darkloids.md; DarkMegaMan a further
+ * choice of the deep acts), so the
  * act's own of that order twice as likely as each other one moved (and
  * BlizzardMan twice more in December); 0 none.
  * His strength is his version the act's band takes (xguardian_version). */
@@ -316,7 +319,7 @@ static bool bn5_darkloid_is(int g) { return g && guardian_darkloid(g); }
 
 static int bn5_darkloid(int act) {
 	static const uint8_t order[] = { 31, 30, 32, 33 };   /* BlizzardMan, ShadeMan, CloudMan, CosmoMan */
-	int own = order[act <= 1 ? 0 : act >= 4 ? 3 : act - 1], fit[8], n = 0;
+	int own = order[act <= 1 ? 0 : act >= 4 ? 3 : act - 1], fit[12], n = 0;
 	for (unsigned i = 0; i < sizeof order; ++i)
 		if (xguardian_fightable(order[i])) {
 			fit[n++] = order[i];
@@ -325,6 +328,9 @@ static int bn5_darkloid(int act) {
 			 * docs/game/seasons/december.md) */
 			if (order[i] == 31 && run_season() == SEASON_DECEMBER) fit[n++] = 31, fit[n++] = 31;
 		}
+	/* (DarkMegaMan, BN5's mission 4's, guardians.h GUARDIAN_DARKMEGA: provisionally a further choice of the deep acts' dark
+	 * layers alone, from the fifth on, while the strongest moved Navis' places are weighed together; issue #1057) */
+	if (act >= 4 && xguardian_fightable(GUARDIAN_DARKMEGA)) fit[n++] = GUARDIAN_DARKMEGA;
 	return n ? fit[rng_range(0, n - 1)] : 0;
 }
 
