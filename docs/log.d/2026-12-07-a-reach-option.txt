@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-07T12:00:00Z
-* **Update**: game/fidelity.md (A's reach BN6's own as it comes, Options' A's reach on Wide the widened one, the owner's call), rom/scripts-and-shops.md (the probes widened only on Wide), engine/emulation/memory.md (the same), code/core.md (`a_reach.c`), devtools/dev-menu.md (`settings` plays BN6's reach, a headless start Wide), GUIDE.md (the A's reach line).
