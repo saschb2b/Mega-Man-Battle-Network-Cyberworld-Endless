@@ -7,13 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "a_reach.h"
 #include "display.h"
 #include "fast_forward.h"
 #include "feel_out.h"
+#include "field_buttons.h"
 #include "options_text.h"
 #include "platform.h"
-#include "run_button.h"
 #include "sound_filter.h"
 #include "sound_heard.h"
 #include "touch.h"
@@ -38,12 +37,14 @@ static void setting_read(const char *key, const char *val) {
 	if (!strcmp(key, "frame_log")) platform_frame_log = !strcmp(val, "on") || !strcmp(val, "yes") || !strcmp(val, "1");
 }
 
+void settings_unread(void) { reach_wide_set(true); }
+
 /* settings.ini in the data folder, made with the defaults where it is
  * missing: the display's lines (display.h), the sound, the music and
  * the effects heard (sound_heard.h), fast forward's speed (fast_forward.h),
  * the controller's vibration and trigger effects (feel_out.h), the touch
  * controls kept away or not (touch.h, written once Options sets it), the
- * run held or always (run_button.h), A's reach on the Net (a_reach.h), the
+ * run held or always (field_buttons.h), A's reach on the Net (field_buttons.h), the
  * frame log */
 void settings_load(const char *path) {
 	FILE *f = fopen(path, "r");

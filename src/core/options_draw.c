@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "a_reach.h"
 #include "analytics.h"
 #include "analytics_ask.h"
 #include "analytics_text.h"
@@ -20,6 +19,7 @@
 #include "display.h"
 #include "fast_forward.h"
 #include "feel_out.h"
+#include "field_buttons.h"
 #include "game.h"
 #include "options_news.h"
 #include "options_scene.h"
@@ -27,7 +27,6 @@
 #include "options_text.h"
 #include "pet_panel.h"
 #include "platform.h"
-#include "run_button.h"
 #include "sound_heard.h"
 #include "touch.h"
 #include "update.h"
@@ -249,6 +248,12 @@ static OptionsWord level_note(int level, OptionsWord full, OptionsWord low, Opti
 	return level >= SOUND_LEVELS ? full : level > 0 ? low : off;
 }
 
+/* the Run line's note or A's reach's (field_buttons.h) */
+static const char *field_note(int kind) {
+	if (kind == LINE_RUN) return options_word(run_always() ? OW_RUN_ALWAYS_NOTE : OW_RUN_HOLD_NOTE);
+	return options_word(reach_wide() ? OW_REACH_WIDE_NOTE : OW_REACH_BN6_NOTE);
+}
+
 static const char *note_words(int kind) {
 	switch (kind) {
 	case LINE_CONTROLS: return options_word(OW_CONTROLS_NOTE);
@@ -263,8 +268,8 @@ static const char *note_words(int kind) {
 	case LINE_VIBRATION: return options_word(feel_level() == FEEL_OFF ? OW_VIBRATION_OFF_NOTE : OW_VIBRATION_ON_NOTE);
 	case LINE_TRIGGERS: return options_word(feel_triggers() ? OW_TRIGGERS_ON_NOTE : OW_TRIGGERS_OFF_NOTE);
 	case LINE_TOUCH: return options_word(touch_off() ? OW_TOUCH_OFF_NOTE : OW_TOUCH_AUTO_NOTE);
-	case LINE_RUN: return options_word(run_always() ? OW_RUN_ALWAYS_NOTE : OW_RUN_HOLD_NOTE);
-	case LINE_REACH: return options_word(reach_wide() ? OW_REACH_WIDE_NOTE : OW_REACH_BN6_NOTE);
+	case LINE_RUN:
+	case LINE_REACH: return field_note(kind);
 	case LINE_DISCORD: return options_word(options_discord_on() ? OW_DISCORD_ON_NOTE : OW_DISCORD_OFF_NOTE);
 	case LINE_TITLE: return options_word(OW_TO_TITLE_NOTE);
 	default: return display_note(kind);

@@ -14,7 +14,7 @@
  * effects where the system has
  * them, feel_out.h) and the Game page's (the update found, on the
  * title: update.h; Controls, Touch controls where a touch screen is
- * (touch.h), Fast forward, Run (run_button.h), A's reach (a_reach.h), Statistics, Updates where the build looks
+ * (touch.h), Fast forward, Run (field_buttons.h), A's reach (field_buttons.h), Statistics, Updates where the build looks
  * for them, Discord on the desktops (discord.h), and in a run Return to
  * title, last: game.h's emu_to_title) */
 enum { LINE_CONTROLS, LINE_STATS, LINE_UPDATE, LINE_FULLSCREEN, LINE_SCALE, LINE_SMOOTH, LINE_SOUND, LINE_MUSIC, LINE_EFFECTS, LINE_FAST,

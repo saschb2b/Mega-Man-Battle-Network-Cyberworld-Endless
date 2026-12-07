@@ -6,7 +6,6 @@
 #include <emscripten.h>
 #endif
 
-#include "a_reach.h"
 #include "analytics_ask.h"
 #include "audio.h"
 #include "controls.h"
@@ -15,13 +14,13 @@
 #include "fast_forward.h"
 #include "feel_out.h"
 #include "feel.h"
+#include "field_buttons.h"
 #include "game.h"
 #include "options_news.h"
 #include "options_scene.h"
 #include "options_state.h"
 #include "options_text.h"
 #include "platform.h"
-#include "run_button.h"
 #include "settings_line.h"
 #include "sound_heard.h"
 #include "touch.h"

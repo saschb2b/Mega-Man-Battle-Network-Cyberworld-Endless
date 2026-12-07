@@ -310,9 +310,11 @@ void director_dev_reveal(void);
  * word on where they are. */
 uint32_t director_keys(uint32_t keys);
 /* ... and last, B turned round where MegaMan or Lan walks free and the
- * player runs always (run_button.h, field_run.c): the pad alone runs, B
+ * player runs always (field_buttons.h, field_run.c): the pad alone runs, B
  * held with it walks; elsewhere the keys as they came */
 uint32_t director_run_keys(uint32_t keys);
+/* A's reach on the Net wide (Options' A's reach, field_buttons.h) */
+bool director_reach_wide(void);
 /* Rebuilds the saved run's layer and restores the game at its checkpoint;
  * false where the checkpoint did not load, nothing entered or saved and
  * the run's files as they were (the caller goes back to the title). */

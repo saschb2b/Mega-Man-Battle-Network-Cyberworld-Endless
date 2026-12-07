@@ -25,7 +25,7 @@ core.base = core/buttons.h core/pads.* core/padmap.* core/keymap.* core/touch.* 
 core.base = core/feel.* core/feel_out.* core/fast_forward.* core/frame_log.* core/display.*
 core.base = core/compat.* core/save_queue.* core/settings_line.* core/text_input.* core/network_3ds.* core/stopwatch.*
 core.base = core/desktop* core/ios* core/ps5_*
-core.base = core/rom.* core/rng.c core/game.h core/run_button.* core/a_reach.* core/channel.h
+core.base = core/rom.* core/rng.c core/game.h core/field_buttons.* core/channel.h
 
 # the ROM's tables: chips, programs, foes, the other games' records and registry
 core.data = core/data.* core/chips.* core/chip_pool.* core/foes.h core/library_pages*

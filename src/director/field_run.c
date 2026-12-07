@@ -1,5 +1,5 @@
 /* The run on the field turned round (settings.ini's `run = always`,
- * run_button.h; issue #916): where MegaMan or Lan walks free, the pad
+ * field_buttons.h; issue #916): where MegaMan or Lan walks free, the pad
  * held with no B runs and B held with the pad walks. BN6's own run is all
  * it is, its speed and its steps the game's (docs/game/fidelity.md); only
  * the button that asks for it changes. Everywhere else B is BN6's: a
@@ -13,8 +13,8 @@
 #include "cinema.h"
 #include "director_state.h"
 #include "emu.h"
+#include "field_buttons.h"
 #include "liberation.h"
-#include "run_button.h"
 #include "talk.h"
 
 #define FIELD_PAD (KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT)
@@ -24,6 +24,8 @@
 static bool field_free(void) {
 	return on_map() && !emu_read8(BN6_CHATBOX) && !talk_busy() && cinema_input_mode() == CINEMA_FREE && !lib_on();
 }
+
+bool director_reach_wide(void) { return reach_wide(); }
 
 uint32_t director_run_keys(uint32_t keys) {
 	if (!run_always() || !(keys & FIELD_PAD) || !field_free()) return keys;

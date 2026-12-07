@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "a_reach.h"
 #include "backup.h"
 #include "capture.h"
 #include "channel.h"
@@ -264,10 +263,7 @@ void player_files(bool headless, int smooth_arg, const SoundArgs *sound, const c
 	 * the same whatever its data folder holds; --dev settings reads them,
 	 * for a scenario of what Options keeps) */
 	bool files = !headless || dev.settings;
-	/* (... and A's reach wide, the reach every scripted route was timed on:
-	 * the scenarios', the screenshots', the trailers'; BN6's own, a player's
-	 * default, is played with --dev settings) */
-	if (!files) reach_wide_set(true);
+	if (!files) settings_unread();
 	if (files || pad_kind) {
 		snprintf(path, sizeof path, "%s/pad.ini", g_data_dir);
 		pads_load(path);
