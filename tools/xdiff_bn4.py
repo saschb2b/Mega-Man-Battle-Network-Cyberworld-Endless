@@ -260,6 +260,11 @@ class Bn4Canon:
         recipe moved it (bn4_moved_types); BN4's as it is"""
         return self.moved_types.get((3, v), v) if game == 6 else self.canon.t3(game, v)
 
+    def t3_native(self, game, v):
+        """a third-kind type BN6's own code runs (no dispatch: xdiff_snap.Obj.moved False), its number BN6's whatever a moved
+        type's side-table number is"""
+        return self.canon.t3(game, v)
+
     def t4(self, game, o):
         """a fourth-kind type as BN4 numbers it: BN6's dispatched one, its side-table number, read back as BN4's own where a
         recipe moved it (bn4_moved_types' kind 4: SearchMan's scope 0x2E and his marker 0x3E, Roll's flash 0x17); BN4's as it is"""
@@ -1247,19 +1252,76 @@ def same_frame(d, fa, fbt):
     return (d.role, d.part, d.off) not in NAVI_ART_SAME[key]
 
 
+LAST_FRAMES = {}
+STOP_LOOPS = set()   # (legit.json's bn4 navi_opening_art objects with "stops": their sprite after a time stop)
+FIRST_STOPS = {}
+
+
+def first_stop(fa):
+    """the fight frame after the battle's first time stop in fa's game (its raw frames jump there), past the last where none"""
+    trace = getattr(fa, 'trace', None)
+    if trace is None:
+        return 1 << 30
+    if id(trace) not in FIRST_STOPS:
+        FIRST_STOPS.clear()
+        frs = trace['frames']
+        FIRST_STOPS[id(trace)] = next((b['t'] for a, b in zip(frs, frs[1:]) if b['f'] - a['f'] > 1), 1 << 30)
+    return FIRST_STOPS[id(trace)]
+
+
+def last_frame(fa, o):
+    """whether object o of frame fa is gone from its game's next frame (its last: taken back by another's code, a MetalGear by
+    his GearChng, metalman_v1 at t665, as its time stop begins a frame later in BN6's by the battle's lag)"""
+    trace = getattr(fa, 'trace', None)
+    if trace is None:
+        return False
+    key = id(trace)
+    if key not in LAST_FRAMES:
+        LAST_FRAMES.clear()
+        frs = trace['frames']
+        # (gone, or its slot another's by then: a spawn there in the next frame, or another type in it)
+        out = set()
+        for a, b in zip(frs, frs[1:]):
+            after = {x.addr: x for x in b['objs']}
+            fresh = {e.object for e in b.get('setup', []) + b['events'] if e.kind == SPAWN}
+            out |= {(a['t'], o2.addr) for o2 in a['objs'] if o2.addr not in after or o2.addr in fresh or
+                    after[o2.addr].kind != o2.kind or after[o2.addr].o8(1) != o2.o8(1)}
+        LAST_FRAMES[key] = out
+    return (fa.fr['t'], o.addr) in LAST_FRAMES[key]
+
+
 def navi_opening_art(d, fa, fbt):
     """legit.json's bn4 navi_opening_art: a moved Navi's sprite state (+0x90 to +0xBB, as xdiff_bn4_opening.SPRITE_STATE) while his animation is the one his
     init set before the fight (SparkMan's state 7 writes the same 0 again, 0x080B7A2C): its frames run by the fight's frames,
     as opening_count's count, so compared at the same fight frame: True where BN6's of BN4's t differs from BN4's there in
     none of those bytes of his"""
     held = {(o['kind'], int(o['type'], 0)) for o in bn4_rule('navi_opening_art').get('objects', [])}
+    STOP_LOOPS.update((o['kind'], int(o['type'], 0)) for o in bn4_rule('navi_opening_art').get('objects', []) if o.get('stops'))
     other = isinstance(d.role, tuple) and len(d.role) > 1 and (d.role[0], d.role[1]) in held
-    if not (fbt and d.part == 'obj' and 0x90 <= d.off < 0x90 + 0x2C and (navi_role(d.role) or other)):
+    # (its sprite state where its kind keeps it: a fourth-kind object's at +0x80, MetalMan's mark's, the others' +0x90)
+    at = 0x80 if other and d.role[0] == 'T4' else ANIM
+    if not (fbt and d.part == 'obj' and at <= d.off < at + 0x2C and (navi_role(d.role) or other)):
         return False
     oa = fa.by_role.get(d.role)
     if oa is None:
         return False
-    now = (oa.o8(ANIM), oa.o8(0x11))
+    # (one of his objects in its last frame, its mode 8 and its drawn bit (+0's 2) clear, its slot freed at the next: its update
+    # stopped before its after-state in BN4's frame, a fight frame after BN6's last sprite update, which the battle's lag puts a
+    # frame later; not drawn again in either: metalman_v1 at t43, a MetalGear taken back, its count 2 against BN6's 1)
+    if other and (oa.o8(8) == 8 and not oa.o8(0) & 2 or last_frame(fa, oa)):
+        return True
+    # (and one its state shows (+0's drawn bit), the battle's lag a frame later in BN6's, where BN6's of the same fight frame is
+    # not drawn yet: its first drawn frame's data words (+0x18 to +0x27 of its sprite) are each game's frame of the count, BN4's
+    # the frame its count stood at, BN6's the next; metalman_v1 at t68, his mark shown, its +0xA4 a frame's tiles apart)
+    # (and one that animates through a time stop (its "stops"), after the battle's first: the stop's length each engine's banner's,
+    # BN6's own (BN6_BANNER), so its loop a phase apart after it; metalman_v1 from t666, his mark after his GearChng, BN4's
+    # stop 89 frames, BN6's 98)
+    if other and (d.role[0], d.role[1]) in STOP_LOOPS and fa.fr['t'] >= first_stop(fa) and at <= d.off < at + 0x2C:
+        return True
+    ob = fbt.by_role.get(d.role) if hasattr(fbt, 'by_role') else None
+    if other and ob is not None and oa.o8(0) & 2 and not ob.o8(0) & 2 and at + 0x18 <= d.off < at + 0x28:
+        return True
+    now = (oa.o8(at), oa.o8(0x11))
     if NAVI_ANIM_FIRST.setdefault(d.role, now) != now:
         return False
     return same_frame(d, fa, fbt)
@@ -1793,10 +1855,25 @@ def spawn_leftover(d):
         if r and 'bytes' in r and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and \
                 [d.a, d.b] == [int(x, 0) for x in r['bytes'].get(f'{d.off:#04x}', ['-1', '-1'])]:
             return a['name']
+        # (its word's upper bytes alone r4's, the spawner's strb writing +4's own, BN4's 0 where they differ: each byte that differs
+        # one of +5 to +7 and BN4's 0, as the object's own code writes +5 or +6 later; MetalMan's 0x8F)
+        if r and r.get('upper') and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and d.off == int(r['word'], 0) and \
+                isinstance(d.a, tuple) and isinstance(d.b, tuple) and d.a[0] == d.b[0] == 'raw':
+            ba, bb = d.a[1].to_bytes(4, 'little'), d.b[1].to_bytes(4, 'little')
+            if ba[0] == bb[0] and all(x == y or (k and not x) for k, (x, y) in enumerate(zip(ba, bb))):
+                return a['name']
+        if r and r.get('upper') and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and \
+                0 < d.off - int(r['word'], 0) < 4 and d.a == 0 and isinstance(d.b, int):
+            return a['name']   # (one of those bytes compared alone)
         # (BN6's a number, or a pointer as the comparator names it: ThunderMan's 0x70's +4, his AI data's address)
         b6 = (('raw', int(r['bn6'], 0)) if isinstance(r.get('bn6'), str) else tuple(r.get('bn6', ()))) if r else None
         if r and 'word' in r and d.role[0] == r['kind'] and d.role[1] == int(r['type'], 0) and d.off == int(r['word'], 0) and \
                 d.a == tuple(r['bn4']) and d.b == b6:
+            return a['name']
+        # (... or as plain numbers, where the comparator reads the word so: MetalMan's GearChng's +0x38)
+        if r and 'word' in r and isinstance(d.a, int) and isinstance(d.b, int) and d.role[0] == r['kind'] and \
+                d.role[1] == int(r['type'], 0) and d.off == int(r['word'], 0) and isinstance(r.get('bn6'), str) and \
+                r.get('bn4', [None])[0] == 'raw' and d.a == r['bn4'][1] and d.b == int(r['bn6'], 0):
             return a['name']
     return None
 

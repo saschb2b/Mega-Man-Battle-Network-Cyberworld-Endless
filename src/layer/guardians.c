@@ -166,7 +166,7 @@ NpcBody guardian_body(int navi, int face) {
 	 * he shows and goes with the beam, as ElementMan, and stands in the
 	 * diagonal his sprite draws nearest his facing, a side turned to the
 	 * camera; docs/rom/bn4.md, Sprite lists) */
-	if (guardian_bn4(navi)) {
+	if (guardian_bn4(navi) && xguardian_bn4_ow(navi)) {
 		b.anim = xguardian_bn4_stand(navi, face);
 		b.log_in = b.log_out = -1;
 	}

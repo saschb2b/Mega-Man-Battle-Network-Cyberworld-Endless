@@ -3,7 +3,7 @@ type: Status
 title: "What is not ported yet"
 description: "The audit of 9 November 2026: what BN5 Team Colonel's ROM holds that a run does not use yet, kind by kind (areas, families, Navis, Souls, DarkChips, chips and Program Advances, NaviCust programs, Liberation, songs, bystanders and towns, finds), each verified and sized, BN4 Red Sun's open phases beside them, and a ranked list for a content-filler version."
 tags: [multirom, bn5, bn4, status]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T03:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
   - id: bn5-rom
     resource: "Mega Man Battle Network 5: Team Colonel (USA), SHA-1 5f472f78d8de2df01d5039e045c043cb40969a39, read through tools/xrecipe.py's readers by scratch scripts (not in git)"
@@ -236,7 +236,7 @@ The plan; [BN4's Navis](bn4-navis.md); [BN4's Souls](bn4-souls.md)):
 | Gap | State | Size |
 | --- | --- | --- |
 | Phase 4, its chips (174 folder chips and 19 Program Advances a run has none of; [BN4's chips in a run](bn4-chips.md)) | Registered (unit 2, 10 November 2026): ids 527-733, records, names, descriptions and art from BN4's ROM, each sitting out until its code plays, Invis the first that does (on BN6's Invisibl's code, proved against BN4's battle, 10 November 2026); the generator's BN4 path and the moved units next; only 527-602 have a pack entry | **L** |
-| Its remaining Navis: LaserMan, MetalMan, VideoMan, KendoMan, Duo | 13 of 18 moved (GutsMan, ThunderMan, WindMan, FireMan, SearchMan, AquaMan, WoodMan, Roll, JunkMan, TopMan, SparkMan, BurnerMan, ColdMan); the attack-name banner the five share built with ColdMan's IceCube, each further attack's name an id of `xreg4_names` ([ColdMan built](bn4-navis.md#coldman-built)) | **M** each, LaserMan and Duo more; **L** together |
+| Its remaining Navis: LaserMan, VideoMan, KendoMan, Duo | 14 of 18 moved (GutsMan, ThunderMan, WindMan, FireMan, SearchMan, AquaMan, WoodMan, Roll, JunkMan, TopMan, SparkMan, BurnerMan, ColdMan, MetalMan, his MetalGears the first obstacles of BN4's obstacles' runner: [MetalMan built](bn4-navis.md#metalman-built)); the attack-name banner the five share built with ColdMan's IceCube, each further attack's name an id of `xreg4_names` ([ColdMan built](bn4-navis.md#coldman-built)) | **M** each, LaserMan and Duo more; **L** together |
 | Its moved Navis as guardians of its own areas | **Built 12 November 2026**: the nine proved guard the areas its records set them in, in half the runs, at the band's HP, a BN6 kin's Navi chip as his Guardian Data until his own plays ([BN4's Navis as guardians](../game/bosses/bn4-navis.md)); no Soul until the owner's call | done |
 | Its remaining families: VolGear, Gaia, Boomer, MagTect, Dharma, Kilby, Weather, Spidy, Moloko, and Black Earth's NavBlack and NavShado | 7 moved (Billy, Spikey, Shrimpy, Walla, Elmperor, CirKill visiting; Melody and Mettaur for Roll's summon) | **M** each; its areas' own random battles wait on them (call 10) |
 | Its Souls, all twelve | None built; ThunSoul first, then AquaSoul and GutsSoul | **M** for ThunSoul, **L** for all; which a run gives is the owner's call there |

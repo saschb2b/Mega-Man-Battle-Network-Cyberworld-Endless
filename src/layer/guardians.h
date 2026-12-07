@@ -55,6 +55,8 @@ static inline bool guardian_darkloid(int navi) {
 static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST && navi <= GUARDIAN_BN4_LAST; }
 /* ... ColdMan, seat 15 (BN4's V1 id 188), December's guest of BN4's (docs/game/seasons/december.md) */
 #define GUARDIAN_BN4_COLDMAN (GUARDIAN_BN4_FIRST + 15)
+/* ... LaserMan, seat 20 (BN4's V1 id 208), met in the deep alone where BN4's Undernet dresses it (xguardian_bn4_deep) */
+#define GUARDIAN_BN4_LASERMAN (GUARDIAN_BN4_FIRST + 20)
 /* BN5's Nebula Navis of the story, LarkMan and GridMan (BN5's AI 17-18, bn5.h BN5_NAVI_LARKMAN and BN5_NAVI_GRIDMAN) as navis
  * 65-66 here, moved into BN6's engine (seats 17-18, docs/multirom/navis.md), a rival record each (rivals.sav's fifth version):
  * no Soul, met in the deep's pool of BN5's guardians alone (the owner's call of 12 November 2026, docs/game/bosses/bn5-navis.md,
