@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-07",
+  "what": "BN4's KendoMan moved into BN6's engine (Navi AI 69, ids 0x3D4-0x3D7; docs/multirom/bn4-navis.md, KendoMan built; docs/rom/bn4.md, KendoMan derived): his test of a chip in use through a side's player's AI flags (BN4 0x0800C1D6, BN6's twin 0x08010300: players at the battle state's +0x80, flags at AI +0x48), NormalNavi's search leaf and his object's end copied, his byte tables at odd addresses kept raw, his own battle sprite in a kinds' table and a spawn's word, his attack's name (BN4's chip 379) at id 746, his banner attack's wait a frame longer where BN6's fade down ends a frame sooner (BN4 0x08005BDE blt, BN6 0x08006366 ble); kendoman_v1 PASS, in the proved list and the tournament's pool"
+}

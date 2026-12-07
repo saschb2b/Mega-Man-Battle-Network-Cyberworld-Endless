@@ -38,6 +38,7 @@
 #define BN4_OW_SPARKMAN   0x52 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_BURNERMAN  0x57 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_KENDOMAN   0x60 /* (named as he joined the proved, as TopMan) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -223,6 +224,17 @@
 #define BN4_CHIP_BANNER_UP0   0x08016440u /* ... whether side 0's is still up (r0 1) */
 #define BN4_CHIP_BANNER_UP1   0x080164A4u /* ... side 1's */
 #define BN4_CHIP_ICECUBE      0x17E       /* IceCube, an entry of BN4's chip names past its chips (382): ColdMan's attack's name */
+/* KendoMan, the fourteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, KendoMan built) */
+#define BN4_KENDOMAN      0x080C1B54u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_KENDOMAN]): jump table 0x080C1B6C, state table
+                                       * 0x080C1BE4 (BN4's generic 0-2 and 4, his own 3 and 5 ending in BN4's, his own 6-13) */
+#define BN4_PLAYER_FLAGS_OF 0x0800C1D6u /* r0 ANDed with side r1's player's AI data flags (battle state +0x44 by side, AI +0x4C):
+                                         * his test of 0x40, a chip in use (BN6's twin 0x08010300: +0x80, +0x48) */
+#define BN4_AI_CHIP_IN_USE 0x40       /* ... that flag: set by MegaMan's chip state (0x080EECD6), cleared as it ends (0x080EEB96) */
+#define BN4_KENDOMAN_BANNER 0x61      /* the fourth kind's banner attack (0x080E8D14): time stopped, his name on the banner (BN4's
+                                       * chip name 379, BN4_CHIP_KENDO), two statues (the fourth kind's 0x62), fades 0x3C and 0x38 */
+#define BN4_CHIP_KENDO    0x17B       /* KendoMan's attack's name, an entry of BN4's chip names past its chips (379) */
+#define BN4_FADE_DOWN     0x08005BDEu /* a palette fade's step down: done once its level is below its end (blt at 0x08005BF4),
+                                       * BN6's 0x08006366 once it reaches it (ble at 0x08006382): a frame longer in BN4 where they meet */
 
 /* SearchMan, the fifth BN4 Navi derived (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, SearchMan built): his hiding,
  * the engine's invisibility as BN6 has it at other offsets (bn6_panels.h BN6_COLL_INVISIBLE) */
