@@ -19,9 +19,9 @@
   "name": "MetalMan's chip's Navi at another dispatch number",
   "spec": "bn4_chip_metalman",
   "poke": [
-   "080C8106:20A5"
+   "080C8106:20A6"
   ],
-  "what": "his spawner's type (BN4 0x080C8106: movs r0,#0x40, the recipe's dispatch 0xA4) made 0xA5: no Navi of his spawned"
+  "what": "his spawner's type (BN4 0x080C8106: movs r0,#0x40, the recipe's dispatch 0xA5, past LaserMan's chip's 0xA4) made 0xA6: no Navi of his spawned"
  },
  {
   "name": "MetalMan's chip's sound 0xB7 at another slot",
