@@ -25,7 +25,7 @@ The title's menu has an **OPTIONS** line under NEW GAME and CONTINUE, and Select
 
 The pages are tabs across the top of the list, the one shown lit green. **L** and **R** turn from one to the next, as the Library turns its own, and a tap on a tab opens it. Left and Right turn a line's value, which is kept at once; A does too, or opens the line's own screen. B leaves, and Options opens again on the page and line it was left on. The box under the list says what the line under the cursor does as it stands.
 
-**START** (or a tap on START:DEFAULT) puts a page's lines back as they came, after a Yes. Fullscreen, Controls, Touch controls, Statistics, Updates and Discord stay as they are set: on the Game page it is Fast forward and Run that go back.
+**START** (or a tap on START:DEFAULT) puts a page's lines back as they came, after a Yes. Fullscreen, Controls, Touch controls, Statistics, Updates and Discord stay as they are set: on the Game page it is Fast forward, Run and A's reach that go back.
 
 On the Display page, a battle of BN6's own plays beside the note, through every Display setting as it stands: turn a line and the battle changes at once ([[Display#The_scene_beside_the_lines]]).
 
@@ -68,6 +68,7 @@ The rest: the buttons, the pace, and what the game sends or shows of itself.
 | **Touch controls** | Auto, Off | Auto | Where there is a touch screen | [[Controls#Touch_controls]] |
 | **Fast forward** | 2x, 3x, 4x, Off | 3x | Everywhere | [[Fast_forward]] |
 | **Run** | Hold B, Always | Hold B | Everywhere | [[Controls#Running]] |
+| **A's reach** | BN6, Wide | BN6 | Everywhere | [[Controls#A's_reach]] |
 | **Statistics** | On, Off; A asks again | The first start's answer | Where the game can send them | [[Anonymous_statistics]] |
 | **Updates** | On, Off | On | Where the game looks for a newer version | [[Updates#Turning_the_look_off]] |
 | **Discord** | On, Off | On | Windows, macOS, Linux | [[Discord_presence]] |

@@ -6,6 +6,7 @@
 
 #include <math.h>
 
+#include "a_reach.h"
 #include "autopilot.h"
 #include "bn6_fields.h"
 #include "boss.h"
@@ -30,6 +31,12 @@
 #define PORT_STEP    16   /* world units from a jack-in cell that R steps onto it */
 #define PC_REACH     12   /* world units off Lan's PC's cells that R steps onto them (PORT_STEP from a cell's middle) */
 #define WALK_UP      45   /* frames the walk up to a navi out of reach may take */
+
+/* A's reach on the Net wide (Options' A's reach, a_reach.h): the player's
+ * choice, and the autopilot's always, whose walks were timed on it. BN6's
+ * own else: the probes as the ROM has them, and A goes to the game as it
+ * was pressed, no turn and no walk up. */
+static bool wide_reach(void) { return reach_wide() || autopilot_on(); }
 
 /* A on the map: MegaMan turns to face what he means to talk to, so the
  * game's own check finds it (walking into a navi slides him round it, and a
@@ -429,9 +436,10 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	 * the game does not turn him back; not in the town, where A also reads
 	 * the doors and signs Lan faces) */
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping;
+	if (D.walk_t > 0 && !wide_reach()) D.walk_t = 0;
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
-	else if (a_pressed && !D.town && idle) {
+	else if (a_pressed && !D.town && idle && wide_reach()) {
 		talk_hide(-1, true);
 		int i = talk_target(), k;
 		if (i >= 0 && talk_reach(i, &k)) {
@@ -552,8 +560,9 @@ uint32_t director_keys(uint32_t keys) {
 	/* (a field of the Net Square's gate open over the game) */
 	if (home_gate_holds()) return 0;
 	/* (A's reach: BN6's own in the real world, its checks a cell deep;
-	 * the Net's map groups from 0x80, bn6f INTERNET_MAP_GROUP_START) */
-	if (D.active && on_map()) npc_reach(emu_read8(BN6_MAP_GROUP) >= 0x80);
+	 * the Net's map groups from 0x80, bn6f INTERNET_MAP_GROUP_START, wide
+	 * where the player has it so) */
+	if (D.active && on_map()) npc_reach(wide_reach() && emu_read8(BN6_MAP_GROUP) >= 0x80);
 	if (D.active) keys = choice_guard(shop_guard(keys));
 	bool l = (keys & KEY_L) != 0, pressed = l && !D.l_held;
 	bool r = (keys & KEY_R) != 0, r_pressed = r && !D.r_held;

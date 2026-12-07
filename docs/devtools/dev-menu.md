@@ -49,7 +49,7 @@ command line:
 python3 build.py shot --scene emu --dev god,onehit,quiet,speed=4
 ```
 
-More have no menu entry: `settings` (a headless start reads the data folder's `settings.ini`, `keys.ini`, `pad.ini` and `touch.ini`, as a player's start does and a headless one does not, so that a [scenario](scenarios.md)'s restart finds what Options kept), `lab` (the Battle Lab's keeper stands in Lan's HP and lists every family the engine holds, whatever the profile's battle data: [the Battle Lab](../game/battle-lab.md)), `fragile` (MegaMan keeps 1 HP in battle, so the
+More have no menu entry: `settings` (a headless start reads the data folder's `settings.ini`, `keys.ini`, `pad.ini` and `touch.ini`, as a player's start does and a headless one does not, so that a [scenario](scenarios.md)'s restart finds what Options kept; and A's reach is BN6's, a player's default, where a headless start without it plays Wide, the reach its scripted routes were timed on), `lab` (the Battle Lab's keeper stands in Lan's HP and lists every family the engine holds, whatever the profile's battle data: [the Battle Lab](../game/battle-lab.md)), `fragile` (MegaMan keeps 1 HP in battle, so the
 first hit ends the run), `sliprun` (SlipRunr's slide, as if on the
 NaviCust's board: B slides MegaMan on the net; issue #697's
 [scenario](scenarios.md)), `powers` (the five Crosses and BeastOut open from

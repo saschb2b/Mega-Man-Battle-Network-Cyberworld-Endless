@@ -6,6 +6,7 @@
 #include <emscripten.h>
 #endif
 
+#include "a_reach.h"
 #include "analytics_ask.h"
 #include "audio.h"
 #include "controls.h"
@@ -56,6 +57,7 @@ int options_lines(int kinds[LINES_MAX]) {
 		if (touch_here()) kinds[n++] = LINE_TOUCH;
 		kinds[n++] = LINE_FAST;
 		kinds[n++] = LINE_RUN;
+		kinds[n++] = LINE_REACH;
 		if (analytics_ask_here()) kinds[n++] = LINE_STATS;
 		if (update_here()) kinds[n++] = LINE_UPDATES;
 		if (discord_here()) kinds[n++] = LINE_DISCORD;
@@ -207,6 +209,15 @@ static void run_keep(bool always) {
 	platform_persist();
 }
 
+/* A's reach on the Net BN6's own or wide, and kept */
+static void reach_keep(bool wide) {
+	char path[600];
+	reach_wide_set(wide);
+	snprintf(path, sizeof path, "%s/settings.ini", g_data_dir);
+	settings_line_write(path, "reach", reach_word(wide), options_reach_note());
+	platform_persist();
+}
+
 /* the touch controls kept away (`off`) or not, and kept */
 static void touch_keep(bool off) {
 	char path[600];
@@ -260,6 +271,7 @@ static void turn(int kind, int dir) {
 	case LINE_DISCORD: discord_set_on(!discord_on()); break;
 	case LINE_TOUCH: touch_keep(!touch_off()); break;
 	case LINE_RUN: run_keep(!run_always()); break;
+	case LINE_REACH: reach_keep(!reach_wide()); break;
 	default: options_sound_keep((SoundFilter)((sound_filter() + SOUND_FILTER_COUNT + (dir < 0 ? -1 : 1)) % SOUND_FILTER_COUNT), true); break;
 	}
 	audio_sfx(SFX_CURSOR);
@@ -286,6 +298,7 @@ static void defaults(void) {
 	} else {
 		if (fast_speed() != FAST_DEFAULT) fast_keep(FAST_DEFAULT);
 		if (run_always()) run_keep(false);
+		if (reach_wide()) reach_keep(false);
 	}
 }
 

@@ -656,7 +656,7 @@ save folder).
 
 | Button | In the net | In battle |
 | --- | --- | --- |
-| A | Talk, open Mystery Data | Use a chip |
+| A | Talk, open Mystery Data (from a step or two off with Options' A's reach on **Wide**) | Use a chip |
 | B | Run (or walk, with Options' Run on **Always**); in a chat, hold to fast-forward the text | Fire the buster |
 | L | Ask MegaMan where you are and what's ahead; the layer's Mystery Data counters show at the top right for a few seconds | Open the Custom screen; on it, try to run (never from a guardian) |
 | R | Jack in (at Lan's PC); in Lan's HP, jack out | Open the Custom screen; on it, describe the chip or Cross under the cursor |
@@ -671,9 +671,15 @@ battle and would rather not hold it on the field too. A battle, a menu, a
 chat and the PET keep B as it always is. The run is BN6's own either way.
 
 In the net MegaMan walks as in BN6: a single direction goes straight across
-the screen, and two together (like DOWN+LEFT) go along a walkway. A turns
-him to the navi or Mystery Data beside him, or walks him up to one a step
-or two before him.
+the screen, and two together (like DOWN+LEFT) go along a walkway.
+
+Options' **A's reach** line (on its Game page; `reach` in `settings.ini`)
+says how far A answers in the net. **BN6**, as it comes, is BN6's own: A
+talks to the navi and opens the Mystery Data MegaMan faces and touches.
+**Wide** turns him to the navi or Mystery Data near him, or walks him up
+to one a step or two before him, for running through a layer without
+lining up with each thing; never over a gap or off a ledge, where he
+walks there as in BN6. The real world is BN6's either way.
 
 ### Fast forward
 

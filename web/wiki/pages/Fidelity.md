@@ -86,7 +86,7 @@ A few things differ from BN6 by the developer's decision, each named so that a p
 - **The PET's start menu** is BN6's menu laid out again in two columns to make room for the run's entries. Every piece is BN6's, drawn from the game as it runs, and BN6's own menu runs underneath, so each entry opens as BN6 opens it.
 - **[[DarkChips]]** are BN6's own four, run by BN6's own code, but BN6 never hands them out this way: the flame that offers them and the 20 max HP a dark battle costs are the run's.
 - **ProtoMan's cross** has one slip of BN6's mended: a touch at the end of his crossing dash could leave him on no panel, so that every attack passed through him. A hook gives him his panel back.
-- **A's reach** on the net is widened for Navis that stand on platforms, and A turns MegaMan to a Navi or Mystery Data he stands at.
+- **A's reach** on the net is BN6's own as it comes. Options' A's reach on Wide widens it, and A then turns MegaMan to a Navi or Mystery Data near him ([[Controls#A's_reach]]).
 
 ## Notes
 
