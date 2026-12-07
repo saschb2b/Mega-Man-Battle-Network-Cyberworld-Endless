@@ -1,0 +1,13 @@
+{
+ "bn4": "0xAA",
+ "bn6": "0xD0",
+ "clock": "state",
+ "foes": [
+  "0xBC",
+  "0xBD",
+  "0xBE",
+  "0xBF"
+ ],
+ "what": "ColdMan's sound 0xAA, its copy",
+ "why": "His IceCube's cubes set out (the fourth kind 0x71 moved with him: movs r0,#0xaa at 0x080E9FEC); BN6: the recipe's movs r0,#0xd0, BN4's song 0xAA copied into the pool's fourth slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}
