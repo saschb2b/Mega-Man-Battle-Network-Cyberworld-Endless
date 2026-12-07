@@ -192,7 +192,7 @@ his chip alone, a legend's his GigaChip.
 
 ## As built
 
-- `src/layer/legend.c`: who they are, which fork offers each
+- `src/layer/legend.c`: who they are, `legend_offer.c` which fork offers each
   (`legend_offered`), their forms (`legend_form`, `legend_step`), their
   GigaChips (`legend_chip`). `src/layer/legend_lines.c`: their words.
 - The legend taken is kept in `run.boss_order`'s room past the areas

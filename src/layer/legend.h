@@ -26,13 +26,18 @@
 #define LEGEND_UNDERNET_ACT  4
 #define LEGEND_GRAVEYARD_ACT 5
 
-/* Whether `navi` is one of the legends */
+/* Whether `navi` is one of the legends; his deep act (LEGEND_*_ACT) and the
+ * game whose dress brings him (XROM_*), -1 for none; the legend at `k` of
+ * their list, 0 past its end */
 bool legend_navi(int navi);
+int legend_act(int navi);
+int legend_game(int navi);
+int legend_at(int k);
 /* The legend the fork before act `act` (0-based in its cycle) offers beside
  * the act's own way: the endless net's Undernet, where BN5 dresses it, BN5's
  * Bass, where BN4 does, BN4's; its Graveyard, where BN5 dresses it as its
  * Nebula Area, Nebula Grey, else, with BN4's ROM in, Duo. Each once moved
- * into BN6's engine, the older nets' extra on. 0 none. */
+ * into BN6's engine, the older nets' extra on. 0 none (legend_offer.c). */
 int legend_offered(int act);
 /* His form at `depth` (his version, as xguardian_encounter takes it): his
  * first meeting's above the act's band, the next once MegaMan has beaten

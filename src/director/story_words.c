@@ -106,6 +106,16 @@ static void first_dive(const char *area) {
 	D.beat_first = !(profile.heard & HEARD_FIRST_DIVE);
 }
 
+/* Arriving where a super boss waits, or on the first layer of the act whose
+ * end the older Net's legend the run took waits at (docs/game/bosses/legends.md):
+ * what MegaMan senses of him; NULL for neither */
+static const char *grand_arrival(bool first_of_act) {
+	int super = super_here();
+	if (super) return super_arrival(super, super_form(super, run.depth), guardian_known(super));
+	int legend = first_of_act ? run_legend_at((run.depth - 1) % CYCLE_LAYERS / 3) : 0;
+	return legend ? legend_arrival(legend, guardian_known(legend)) : NULL;
+}
+
 /* What MegaMan and Lan (and Dad) say on arriving somewhere new: the first
  * layer, a new cycle, the Undernet, the Graveyard, the Nest, the side
  * layers; where a super boss waits, what MegaMan senses of him. Empty for
@@ -115,15 +125,11 @@ void arrival_words(void) {
 	/* (the week's dive's first layer once its words were said this week: none of them again, issue #779) */
 	bool heard_this_week = run.depth == 1 && run.side_kind == LAYER_NORMAL && weekly_intro_shown();
 	bool first_of_act = run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 0;
-	int super = super_here();
+	const char *grand = grand_arrival(first_of_act);
 	D.beat[0] = 0;
 	D.beat_first = false;
-	/* (the older Net's legend the run took, on his act's first layer: docs/game/bosses/legends.md) */
-	int legend = first_of_act && !super ? run_legend_at((run.depth - 1) % CYCLE_LAYERS / 3) : 0;
-	if (super)
-		snprintf(D.beat, sizeof D.beat, "%s", super_arrival(super, super_form(super, run.depth), guardian_known(super)));
-	else if (legend)
-		snprintf(D.beat, sizeof D.beat, "%s", legend_arrival(legend, guardian_known(legend)));
+	if (grand)
+		snprintf(D.beat, sizeof D.beat, "%s", grand);
 	else if (run.side_kind == LAYER_UNDERNET)
 		snprintf(D.beat, sizeof D.beat, "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|"
 			"@M Right. Back to the main path!");

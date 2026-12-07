@@ -11,8 +11,6 @@
 #include "pacing.h"
 #include "rivals.h"
 #include "rom.h"
-#include "run.h"
-#include "xguardian.h"
 
 typedef struct {
 	int navi;
@@ -49,25 +47,11 @@ static const Legend *of(int navi) {
 
 bool legend_navi(int navi) { return of(navi) != 0; }
 
-/* (the game whose area dresses BN6 area `biome` in this run, XROM_*; -1 BN6's own) */
-static int dressed_by(int biome) {
-	int a = run_dress(biome);
-	const NetAreaDef *x = a >= NET_AREAS ? net_area_def(a) : 0;
-	return x && x->xrom > 0 ? x->xrom - 1 : -1;
-}
+int legend_act(int navi) { return of(navi) ? of(navi)->act : -1; }
 
-int legend_offered(int act) {
-	if (run.mode != RUN_ENDLESS || !run_extra(EXTRA_OLDER)) return 0;
-	if (act != LEGEND_UNDERNET_ACT && act != LEGEND_GRAVEYARD_ACT) return 0;
-	int by = dressed_by(act == LEGEND_UNDERNET_ACT ? BIOME_UNDERNET : BIOME_GRAVEYARD);
-	/* (the area's own game first; the Graveyard's Duo where its dress is not BN5's, BN4 dressing no Graveyard) */
-	for (int i = 0; i < NLEGENDS; ++i) {
-		const Legend *l = &legends[i];
-		bool here = l->xrom == by || (l->navi == LEGEND_DUO && by != XROM_BN5_COLONEL_US);
-		if (l->act == act && here && XR[l->xrom].data && xguardian_fightable(l->navi)) return l->navi;
-	}
-	return 0;
-}
+int legend_game(int navi) { return of(navi) ? of(navi)->xrom : -1; }
+
+int legend_at(int k) { return k >= 0 && k < NLEGENDS ? legends[k].navi : 0; }
 
 int legend_step(int navi, int depth) {
 	if (pacing_loop(depth) > 0) return 2;
