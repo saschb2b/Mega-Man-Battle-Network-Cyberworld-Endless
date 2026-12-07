@@ -271,6 +271,13 @@ class Canon:
         self.panel_type = num(m['panel_type']['bn5_to_bn6'])
         self.ai_index = num(m['ai_index']['bn5_to_bn6'])
         self.navi_ai_index = num(m['navi_ai_index']['bn5_to_bn6']) if 'navi_ai_index' in m else {}
+        # (a MegaMan of BN5's player kind moved as one of BN6's, DarkMegaMan: his AI index the player kind's, legit.json's maps)
+        pk = m.get('player_ai_index', {})
+        self.player_ids = {int(x, 0) for x in pk.get('ids5', [])}
+        self.player_ai_index = num(pk.get('bn5_to_bn6', {}))
+        self.player_action = num(pk.get('action', {}))   # (his CurActions of BN5's families moved with him, BN6's numbers)
+        self.player_chip_places = {int(x, 0) for x in pk.get('chip_places', [])}   # (his object's u16 chip ids, BN5's as BN6's)
+        self.player_raw_words = {int(x, 0) for x in pk.get('raw_words', [])}   # (his AI data's words that hold numbers, as bytes)
         self.overlay_kind = num(m['overlay_kind']['bn5_to_bn6']) if 'overlay_kind' in m else {}
         # (bytes of an enemy's AI data, or of an object of a moved type, its code writes from a pointer's low bytes: read as
         # the pointer they came from, byte k of the word at `pointer` in the same record)
@@ -1283,9 +1290,9 @@ def obj_cells(fa, fb, oa, ob):
                 a = canon.chip_action(oa.ai, a, own)
             elif off == OBJ_ACTION and (kind == 'T1' and oa.o8(OBJ_TYPE) == 0 or kind == 'T3' and (canon.t3(5, oa.o8(OBJ_TYPE)) in canon.t3_actions or
                                         canon.t3(5, oa.o8(OBJ_TYPE)) in canon.t3_actions_twin and not ob.moved)):
-                a = canon.action(5, mm, a, oa.ai)
+                a = canon.player_action[a] if oa.o16(OBJ_NAME_ID) in canon.player_ids and a in canon.player_action else canon.action(5, mm, a, oa.ai)
             elif off in OBJ_ACTIONS_KEPT and kind == 'T1' and oa.o8(OBJ_TYPE) == 0:
-                a = canon.action(5, mm, a)
+                a = canon.player_action[a] if oa.o16(OBJ_NAME_ID) in canon.player_ids and a in canon.player_action else canon.action(5, mm, a)
             elif off == OBJ_TYPE and kind == 'T3':
                 a = canon.t3(5, a)
             elif off == OBJ_EFFECT and kind == 'T4' and oa.o8(OBJ_TYPE) == 0:
@@ -1313,6 +1320,12 @@ def obj_cells(fa, fb, oa, ob):
                 cands = canon.sprite_number_map.get(key, [key])
                 l6, n6 = next((c for c in cands if c == (ob.o8(lo) // 4, ob.o8(no))), cands[0])
                 a = 4 * l6 if off == lo else n6
+            elif kind == 'T1' and oa.o16(OBJ_NAME_ID) in canon.player_ids and (off in canon.player_chip_places or
+                                                                               off - 1 in canon.player_chip_places):
+                # (a MegaMan of the player's kind's chip picked, BN5's id as BN6's: maps, player_ai_index, chip_places)
+                at = off if off in canon.player_chip_places else off - 1
+                ca, cb = canon.chip(5, oa.o16(at)), ob.o16(at)
+                a, b = (ca & 0xFF, cb & 0xFF) if off == at else (ca >> 8, cb >> 8)
             elif off in (OBJ_CHIP, OBJ_CHIP + 1) and kind == 'T1':
                 ca, cb = canon.chip(5, oa.o16(OBJ_CHIP)), ob.o16(OBJ_CHIP)
                 a, b = (ca & 0xFF, cb & 0xFF) if off == OBJ_CHIP else (ca >> 8, cb >> 8)
@@ -1367,7 +1380,8 @@ def ai_cells(fa, fb, oa, ob):
     pointer_bytes = fa.canon.pointer_bytes.get(oa.o16(OBJ_NAME_ID), {}) if oa.kind == 'T1' and oa.o8(OBJ_TYPE) == 0 else {}
     for w in range(0, AI_SIZE, 4):
         wa, wb = u32(ai5, w), u32(ob.ai, w)
-        view = None if any(w <= k < w + 4 for k in fa.canon.effect_bytes) else word_view(fa, fb, wa, wb, None)
+        raw = oa.kind == 'T1' and oa.o16(OBJ_NAME_ID) in fa.canon.player_ids and w in fa.canon.player_raw_words and wa == wb
+        view = None if raw or any(w <= k < w + 4 for k in fa.canon.effect_bytes) else word_view(fa, fb, wa, wb, None)
         if view is not None:
             if view[0] != view[1]:
                 out.append(('ai', w, view[0], view[1]))
@@ -1375,7 +1389,9 @@ def ai_cells(fa, fb, oa, ob):
         for k in range(4):
             a, b = ai5[w + k], ob.ai[w + k]
             if w + k == AI_INDEX:
-                a = (fa.canon.navi_ai_index if fa.canon.is_navi(5, oa.o16(OBJ_NAME_ID)) else fa.canon.ai_index).get(a, a)
+                nid5 = oa.o16(OBJ_NAME_ID)
+                a = (fa.canon.player_ai_index if nid5 in fa.canon.player_ids else fa.canon.navi_ai_index if fa.canon.is_navi(5, nid5)
+                     else fa.canon.ai_index).get(a, a)
             elif megaman and w + k in LOADOUT and a != 0xFF:
                 a = fa.canon.power_attack.get(a, a)
             elif w + k in pointer_bytes:

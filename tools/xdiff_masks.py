@@ -510,14 +510,26 @@ def by_part(masks, part):
     return held[1].get(part, ())
 
 
+def player_kind_role(d, fa):
+    """whether difference d is on a MegaMan of the player's kind moved from BN5 (legit.json's maps, player_ai_index: his
+    BN6 ids) or on his charge glow (the fourth kind's type 8, a MegaMan's alone)"""
+    if not isinstance(d.role, tuple) or not fa.canon.player_ids:
+        return False
+    ids6 = {fa.canon.name_id.get(x, x) for x in fa.canon.player_ids}
+    return (d.role[0] == 'T1' and d.role[1] in ids6) or (d.role[0] == 'T4' and d.role[1] == 0x08)
+
+
 def mask_of(d, masks, fa, fb, prev):
     """the mask (or masks, where each explains some of a byte's bits) that explains d; None where none does, and
     always where d is on the family's own records (what the engine writes there is read as BN6's in the snapshot,
     never masked). A mask's bits with "direction": "bn6" explain a bit only where BN6 has it and BN5 not ("bn5" the other way); a
     byte only BN6's layout has (BN5's None) is read as 0 by a mask that says "bn5_none": 0."""
-    if who(d, fb, fa.canon, fa) == 'family':
+    family = who(d, fb, fa.canon, fa) == 'family'
+    if family and not player_kind_role(d, fa):
         return None
-    masks = by_part(masks, d.part)
+    # (on a MegaMan of the player's kind moved from BN5, DarkMegaMan, his and his charge glow's records, only the masks that name
+    # the player kind: what the player kind's engine does to any MegaMan, each game's own; player_kind_role)
+    masks = [m for m in by_part(masks, d.part) if m.get('player_kind')] if family else [m for m in by_part(masks, d.part) if not m.get('player_kind')]
     if d.a is None and isinstance(d.b, int) and any(m.get('bn5_none') == 0 and mask_applies(m, d, fa, fb, prev) for m in masks):
         d = Diff(d.t, d.role, d.part, d.off, 0, d.b)
     bits, names = 0, []

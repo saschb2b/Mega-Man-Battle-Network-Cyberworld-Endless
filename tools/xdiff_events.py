@@ -135,7 +135,7 @@ def family_calls(f):
             o = next((x for x in f.fr['objs'] if x.addr == e.b), None) if game == 5 else None
             nid = o.o16(0x28) if o is not None else 0
             fam = canon.chip_action(o.ai, e.a, canon.is_megaman(5, nid) or canon.is_navi(5, nid)) if o is not None else None
-            what = fam if fam is not None else canon.action(game, False, e.a)
+            what = fam if fam is not None else canon.player_action[e.a] if nid in canon.player_ids and e.a in canon.player_action else canon.action(game, False, e.a)
         elif e.kind == SOUND:
             what = canon.snd(game, e.a)
         else:

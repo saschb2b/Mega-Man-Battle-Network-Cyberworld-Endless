@@ -180,11 +180,12 @@
 #define XN_BN4_HELD_CHIP   1
 #define XN_BN4_HELD_WITH   2
 
-/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's, XN_BASS_CODE's or BN4's Navis') */
+/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's, XN_BASS_CODE's or BN4's
+ * Navis', or DarkMegaMan's, xnavi_player.h) */
 static inline bool xn_code_at(uint32_t a) {
 	return (a >= XN_CODE && a < XN_ART) || (a >= XN_MORE && a < XN_MORE_ART) || (a >= XN_TEAM_CODE && a < XN_TEAM_ART) ||
 		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART) ||
-		(a >= XN_BASS_CODE && a < XN_BASS_ART);
+		(a >= XN_BASS_CODE && a < XN_BASS_ART) || (a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
 }
 /* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's, XN_GREY_ART's or XN_BASS_ART's) */
 static inline bool xn_art_room(uint32_t a, uint32_t n) {

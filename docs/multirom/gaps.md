@@ -79,7 +79,7 @@ presence is what counts) for each Navi's ids.
 | 19 | Bass (V1-V3, SP, DS, BassXX) | V1-V3 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); a guardian of the deep's pool, three places where BN5 dresses the Graveyard ([BN5's Navis](../game/bosses/bn5-navis.md)); BN6's own Bass stays the super boss | DS and BassXX left out, as every DS ([Transplanted Navis](navis.md)) |
 | 20 | Nebula Grey | Its two records, music 0x17 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); the run's last act's guardian where BN5 dresses the Graveyard as its Nebula Area, in half those runs, to BN5's Final Battle ([BN5's Navis](../game/bosses/bn5-navis.md)) | V2 and V3 (records 0x50, 0x51) fought by the band's rule as the six's; DS left out, as every DS |
 | 22 | The Dark Soul | | Chaos Unison's failure | None |
-| type 2, 23 | DarkMegaMan (`0x18F`), mission 4's Darkloid | | No | **M**: on BN5's chip AI, which the Dark Soul's move brought; left by Stage 4 |
+| type 2, 23 | DarkMegaMan (`0x18F`), mission 4's Darkloid | | Dark layers' Darkloid of the deep acts, provisional (December 2026: [Transplanted Navis](navis.md), DarkMegaMan) | None: moved as one of BN6's player kind, AI 23, the DS version's chip AI with him |
 
 ## Souls
 
@@ -171,7 +171,7 @@ look. Left, from the stages' own "Left for later":
 | The par's chips as BN5's for CloudMan and CosmoMan | [The par's prize](../game/liberation/building/par-prize.md) | **Built**: every moved Darkloid's board pays his SP two under par and his V1 at par (CloudMan's since 12 November 2026); a BN6 Darkloid's a Server's chip and one a tier lower |
 | Each teammate's own chip on his Custom screen (Colonel's C-Cannon and the rest, BN5's ids 401-422) and his own folder | [Stage 3](../game/liberation/building/stage-3-team.md) | **M**: pseudo-chips traced and moved; ids (above) |
 | Colonel's Save and TwinLiberation not traced; SneakAttack on the Darkloid; BombLiberation onto BonusPanels | Stage 3; [The Cross Navis](../game/liberation/building/cross-navis-team.md) | **S** each to trace, **S-M** to build |
-| DarkMegaMan, mission 4's Darkloid | Stage 4 | **M** |
+| DarkMegaMan, mission 4's Darkloid | Stage 4 | Done (December 2026) |
 | Acts 5 and 6 tuned for their teams (the owner's decision 5); an AreaGrab freezing a Surrounded battle | Stage 3; The Cross Navis | **M**; a bug, **S** |
 
 ## Songs

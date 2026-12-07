@@ -113,11 +113,11 @@ static bool pointer_ok(const XVirusFamily *f, uint32_t v) {
 }
 
 /* (the Navis' code rooms: BN5's, the Darkloids' past their art before the chips' (XN_MORE), Team ProtoMan's, BN4's, Nebula's,
- * Bass's) */
+ * Bass's, DarkMegaMan's stubs and code) */
 static bool navi_room(uint32_t to) {
 	return (to >= FREE_NAVI_CODE && to < FREE_CHIP_CODE) || (to >= FREE_TEAM_NAVI_CODE && to < FREE_TEAM_NAVI_ART) ||
 		(to >= FREE_BN4_NAVI_CODE && to < FREE_BN4_NAVI_ART) || (to >= FREE_NEBULA_NAVI_CODE && to < FREE_NEBULA_NAVI_ART) ||
-		(to >= FREE_BASS_NAVI_CODE && to < FREE_BASS_NAVI_ART);
+		(to >= FREE_BASS_NAVI_CODE && to < FREE_BASS_NAVI_ART) || (to >= FREE_DARKMEGA_STUBS && to < FREE_DARKMEGA_CODE_END);
 }
 
 static uint32_t resolve(uint32_t target, void *user) {

@@ -115,6 +115,10 @@ FREE_BASS_NAVI         +0x4C2000  +0x4C5000  -    xnavi_install.c           mult
 FREE_BASS_HOME         +0x4C2000  +0x4C2800  in=FREE_BASS_NAVI  xnavi_install.c  multirom/navis.md     his home, XV_HOME_SIZE
 FREE_BASS_NAVI_CODE    +0x4C2800  +0x4C4C00  in=FREE_BASS_NAVI  xnavi_install.c  multirom/navis.md     his code (his walk, its blocks)
 FREE_BASS_NAVI_ART     +0x4C4C00  +0x4C5000  end,in=FREE_BASS_NAVI  xnavi_install.c  multirom/navis.md  what his attacks draw
+FREE_DARKMEGA          +0x4C6000  +0x4CA000  -    xnavi_player.c            multirom/navis.md           BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code
+FREE_DARKMEGA_HOME     +0x4C6000  +0x4C6800  in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md   his home, XV_HOME_SIZE: his state table, his veneers
+FREE_DARKMEGA_STUBS    +0x4C6800  +0x4C6900  in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md   his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id
+FREE_DARKMEGA_CODE     +0x4C6900  +0x4CA000  end,in=FREE_DARKMEGA  xnavi_player.c  multirom/navis.md  his code, block by block (tools/xdarkmega.py)
 FREE_NEBULA_GREY       +0x4CB000  +0x4D0000  -    xnavi_install.c  multirom/navis.md  BN5's Nebula Grey in BN6's engine (xnavi_recipe.h XN_GREY_*, seat 21): his home, code and art's room
 FREE_NEBULA_GREY_HOME  +0x4CB000  +0x4CB800  in=FREE_NEBULA_GREY  xnavi_install.c  multirom/navis.md  his home, XV_HOME_SIZE
 FREE_NEBULA_GREY_CODE  +0x4CB800  +0x4CF400  in=FREE_NEBULA_GREY  xnavi_install.c  multirom/navis.md  his code (his walk, 9,488 bytes)
