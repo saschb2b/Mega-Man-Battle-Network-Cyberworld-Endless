@@ -4939,16 +4939,29 @@ static void test_free_space(void) {
 	CHECK(waits >= 1, "chips: a BN4 Navi chip's unit carries its object's waits (ColdMan's, %d)", waits);
 	/* (a unit whose spawner is handed r3, XChipUnit.r3: a Navi chip's alone, its home's wrapper's place its own, his side
 	 * RollAro's and 0 ColdMan's, his height) */
-	int r3s[3] = { 0 };
+	int r3s[4] = { 0 };
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
 		if (!u->r3) continue;
-		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && (u->r3 == XC4_R3_SIDE || u->r3 == XC4_R3_ZERO);
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in &&
+			(u->r3 == XC4_R3_SIDE || u->r3 == XC4_R3_ZERO || u->r3 == XC4_R3_SIDE_XY);
 		r3s[ok ? u->r3 : 0]++;
 		CHECK(ok, "chips: %s's r3 wrapper (%d) is a Navi chip's unit's, its place no other wrapper's", u->code.name, u->r3);
 	}
 	CHECK(r3s[XC4_R3_SIDE] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed its side (RollAro's, %d)", r3s[XC4_R3_SIDE]);
 	CHECK(r3s[XC4_R3_ZERO] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed r3 0, his height (ColdMan's, %d)", r3s[XC4_R3_ZERO]);
+	CHECK(r3s[XC4_R3_SIDE_XY] >= 1, "chips: a BN4 Navi chip's unit's spawner is handed his panel joined and his side (MetalMan's, %d)",
+		r3s[XC4_R3_SIDE_XY]);
+	/* (a unit whose object steps MegaMan in at once, XChipUnit.in_now: a Navi chip's alone, no waits' stubs in its home's place) */
+	int in_now = 0;
+	for (int i = 0; i < xchips_bn4_count; ++i) {
+		const XChipUnit *u = &xchips_bn4[i];
+		if (!u->in_now) continue;
+		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->waits[0] && !u->code.nstates;
+		in_now += ok;
+		CHECK(ok, "chips: %s steps MegaMan in at once as a Navi chip's unit, its home's place its own", u->code.name);
+	}
+	CHECK(in_now >= 1, "chips: a BN4 Navi chip's unit steps MegaMan in at once (MetalMan's, %d)", in_now);
 	CHECK(FREE_BN4_NAVI_ART < FREE_BRACKET_FACES && FREE_BRACKET_FACES < FREE_BRACKET && FREE_BRACKET_END <= FREE_LIB_TEAM,
 	      "free space: the bracket's faces and room after BN4's Navis' art, before the teammates'");
 	CHECK(FREE_END == 0x08000000u + EMU_ROM_SIZE, "free space: its end %08x, not the copy's", (unsigned)FREE_END);
@@ -7565,11 +7578,17 @@ static void super_records(void) {
 	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
 		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
+		if (!xguardian_bn4_ow(navi)) continue;   /* (one with no sprite of BN4's stands in a HeelNavi's body: below) */
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&
 			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ? 5 : 7);
 	}
 	CHECK(bn4, "super: BN4's guardians face across the screen in their sprites' own views");
+	/* (LaserMan, whom Red Sun draws on no map and no bracket: a HeelNavi's body, the deep alone where BN4's deep group's area
+	 * dresses it, in no tournament; docs/game/bosses/bn4-navis.md) */
+	CHECK(guardian_body(GUARDIAN_BN4_LASERMAN, GUARDIAN_FACE_LEFT).index == GUARDIAN_HEEL_SPRITE && xguardian_bn4_plate(GUARDIAN_BN4_LASERMAN) < 0 &&
+		xguardian_bn4_deep(GUARDIAN_BN4_LASERMAN, BN4_GROUP_DEEP) && !xguardian_bn4_deep(GUARDIAN_BN4_LASERMAN, BN4_GROUP_PARK) &&
+		!xguardian_bn4_deep(GUARDIAN_BN4_COLDMAN, BN4_GROUP_DEEP), "super: LaserMan in a HeelNavi's body, the deep's alone");
 	CHECK(super_cybeast_form(0) == SUPER_CYBEAST_V1 && super_cybeast_form(1) == SUPER_CYBEAST_SP && super_cybeast_form(4) == SUPER_CYBEAST_SP,
 		"super: Gregar SP after the first Net");
 	CHECK(super_song(SUPER_BASS) == 0x16 && super_song(SUPER_CYBEAST) == 0x17, "super: their records' themes");

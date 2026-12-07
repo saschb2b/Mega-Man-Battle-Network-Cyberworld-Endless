@@ -31,11 +31,16 @@
 #define XC4_HOME_R3   (XC4_HOME_SIZE - 0x10u)  /* ... or, where a Navi chip's spawner is handed r3 (XChipUnit.r3: no wait or step-in
                                               sound of its own), its wrapper in the last 0x10 bytes there: */
 #define XC4_R3_SIDE   1                    /* ... his side, from the user BN6's object hands in r5 (RollAro's), */
-#define XC4_R3_ZERO   2                    /* ... or 0 (ColdMan's height) */
+#define XC4_R3_ZERO   2                    /* ... or 0 (ColdMan's height), */
+#define XC4_R3_SIDE_XY 3                   /* ... or his side with his panel joined into r1 (the column | the row << 8: MetalMan's),
+                                              its wrapper 0x14 bytes, from XC4_HOME_R3_XY */
+#define XC4_HOME_R3_XY (XC4_HOME_SIZE - 0x14u)
 #define XC4_HOME_STATES (XC4_HOME_WAIT - 0x40u)   /* ... and, where its moved object is an actor (its code's `states`: an
                                                      object the actors' runner runs, TimeBomb's bomb), its state table in
                                                      BN6's layout, XV_STATES_MAX entries at most, which the object's update's
                                                      pool word names (a number row of its code) */
+#define XC4_HOME_IN_NOW XC4_HOME_STATES   /* ... and, where its object steps MegaMan in at once (XChipUnit.in_now), its state 8's stub
+                                              there (no actor's states and no waits' stubs in such a unit) */
 #define XC4_UNITS     96                   /* ... this many units (BN4's 48 of its chips and 18 of its Navi chips) */
 #define XC4_CODE      (XC4_HOMES + XC4_HOME_SIZE * XC4_UNITS)   /* the units' code, block by block, to: */
 #define XC4_ART       (FREE_BN4_CHIPS + 0x30000u)                /* the room what they draw is put into as an object loads it
@@ -72,6 +77,10 @@
 #define XC4_BUSTER_DAMAGE 0x0801265Au   /* r5 MegaMan: his plain buster's damage as BN6's own plain shot makes it (its power attack 0's,
                                        * 0x08011A44: NaviStats +1 and more), where BN4's adds 1 to its NaviStats +5 (0x0800CC34), a field
                                        * BN6 keeps otherwise: MetlSoul's plain shot (tools/xchiprecipe_bn4.py UNIT_AIMS) */
+#define XC4_AI_OF_SIDE (FREE_BN4_CHIP_STUBS + 0xA0u) /* r0 a side: its player's AI data (his object's +0x58, the side's first actor as
+                                       * XC4_FIRST_ACTOR finds him), else 0: BN4_AI_OF_SIDE's place, its one AI data a side (0x02035B20 +
+                                       * 0xC0 a side) where BN6 keeps a pool. LaserMan's Navi chip reads his user's held keys there
+                                       * (0x080CAD18: BN4's +0x24, BN6's +0x2A, BN4_AI_KEYS' second set) */
 #define XC4_MISC      (FREE_BN4_CHIPS_END - 0x400u)   /* BN6's misc family's routines grown, 256 (BN6's own 23, a unit's at XC4_FIRST_SUPPORT + BN4's subfamily) */
 #define XC4_FIRST_SUPPORT 0x80             /* BN4's subfamily 0 in BN6's grown support routines (BN6's 0-0x29, BN5's from 0x2A) */
 /* An attack family of BN4's (a state of its MegaMan's, BN4_PLAYER_STATES by a chip's record's +0xB: the spread chips' 0x1E)

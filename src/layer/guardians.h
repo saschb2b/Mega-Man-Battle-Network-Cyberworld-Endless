@@ -39,7 +39,14 @@ static inline int guardian_of_older(int ai) { return ai - BN5_NAVI_COLONEL + GUA
  * on a dark board, no territory's guardian and no Soul's */
 #define GUARDIAN_DARKLOID_FIRST 30
 #define GUARDIAN_DARKLOID_LAST  33
-static inline bool guardian_darkloid(int navi) { return navi >= GUARDIAN_DARKLOID_FIRST && navi <= GUARDIAN_DARKLOID_LAST; }
+/* ... and DarkMegaMan, mission 4's Darkloid (docs/multirom/navis.md, DarkMegaMan): no Navi of BN5's Navi tables but a MegaMan
+ * of the player's kind (its ids table's type 2, AI 23), moved into BN6's engine as one (xnavi_player.h), navi 23 here (a number
+ * of the enemy table's Navis no guardian of BN6's is, its rival record and Profile.navi_beaten's byte kept since their first
+ * versions, so neither grows), met on a dark board as the four are */
+#define GUARDIAN_DARKMEGA 23
+static inline bool guardian_darkloid(int navi) {
+	return (navi >= GUARDIAN_DARKLOID_FIRST && navi <= GUARDIAN_DARKLOID_LAST) || navi == GUARDIAN_DARKMEGA;
+}
 /* BN4 Red Sun's Navis (docs/game/tournament.md, The entrants; docs/multirom/bn4-navis.md): the Navi of seat s in BN6's
  * engine (xnavi_recipe.h XN_BN4_*: BN4's V1 id 128 + 4s) as navi GUARDIAN_BN4_FIRST + s here, met once proved
  * (xguardian_bn4.h) as a tournament's round and as the guardian of an area of BN4's (docs/game/bosses/bn4-navis.md) */
@@ -48,6 +55,8 @@ static inline bool guardian_darkloid(int navi) { return navi >= GUARDIAN_DARKLOI
 static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST && navi <= GUARDIAN_BN4_LAST; }
 /* ... ColdMan, seat 15 (BN4's V1 id 188), December's guest of BN4's (docs/game/seasons/december.md) */
 #define GUARDIAN_BN4_COLDMAN (GUARDIAN_BN4_FIRST + 15)
+/* ... LaserMan, seat 20 (BN4's V1 id 208), met in the deep alone where BN4's Undernet dresses it (xguardian_bn4_deep) */
+#define GUARDIAN_BN4_LASERMAN (GUARDIAN_BN4_FIRST + 20)
 /* ... Bass, seat 13 (BN4_BASS_SEAT: BN4's ShadeMan's, his V1 id 228 past BN4's 25 seats), the deep's alone where BN4's Undernet
  * dresses it, never a tournament's (docs/game/bosses/bn4-navis.md, Where, and how often) */
 #define GUARDIAN_BN4_BASS (GUARDIAN_BN4_FIRST + 13)
@@ -79,9 +88,10 @@ static inline bool guardian_team(int navi) { return navi >= GUARDIAN_TEAM_FIRST 
 static inline bool guardian_moved(int navi) {
 	return guardian_older(navi) || guardian_bn4(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_nebula_grey(navi);
 }
-/* ... BN5's AI index of one of its Navis here (the six, a Darkloid, Team ProtoMan's or Nebula's two), -1 another's */
+/* ... BN5's AI index of one of its Navis here (the six, a Darkloid, Team ProtoMan's or Nebula's two), -1 another's (DarkMegaMan
+ * none: his AI index is the player kind's) */
 static inline int guardian_bn5_ai(int navi) {
-	return guardian_team(navi) ? navi - GUARDIAN_TEAM_FIRST + BN5_NAVI_PROTOMAN : guardian_older(navi) ? guardian_older_ai(navi) : guardian_darkloid(navi) ? navi - GUARDIAN_DARKLOID_FIRST + BN5_NAVI_SHADEMAN
+	return guardian_team(navi) ? navi - GUARDIAN_TEAM_FIRST + BN5_NAVI_PROTOMAN : guardian_older(navi) ? guardian_older_ai(navi) : guardian_darkloid(navi) && navi != GUARDIAN_DARKMEGA ? navi - GUARDIAN_DARKLOID_FIRST + BN5_NAVI_SHADEMAN
 		: guardian_nebula(navi) ? navi - GUARDIAN_NEBULA_FIRST + BN5_NAVI_LARKMAN : guardian_nebula_grey(navi) ? BN5_NAVI_NEBULA_GREY : -1;
 }
 /* His overworld sprite and mugshot in his game's lists 6 and 8 (the same

@@ -1,0 +1,19 @@
+{
+ "name": "a MegaMan of the player's kind's charge glow's place",
+ "part": "obj",
+ "player_kind": true,
+ "kinds": [
+  "T4"
+ ],
+ "types": [
+  "0x08"
+ ],
+ "offsets": [
+  "0x34-0x3F",
+  "0x8C-0x8F"
+ ],
+ "why": "His buster's charge glow (the fourth kind's type 8, spawned at his set-up as for any MegaMan, BN5 0x080E0F64, BN6 0x080E2242) follows him at his buster arm, an offset each game takes from its own arm table by his NameID, as \"MegaMan's charge glow's place\" has it: BN6's 2 pixels further.",
+ "evidence": [
+  "darkmegaman_v1 at t1: T4:0x8#1 +0x36 BN5 0x3C, BN6 0x3A; +0x8C BN5 0xB4, BN6 0xB2"
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "name": "a DarkChip both games name alike struck: each game's own dark hit",
+ "part": [
+  "coll",
+  "obj",
+  "player"
+ ],
+ "cells": [
+  [
+   "0x6D",
+   "0x24",
+   "0x20"
+  ],
+  [
+   "0x71",
+   "0x24",
+   "0x20"
+  ],
+  [
+   "0xA4",
+   "0x14",
+   "0x00"
+  ],
+  [
+   "0xA5",
+   "0x02",
+   "0x00"
+  ],
+  [
+   "0x05",
+   "0x00",
+   "0x17"
+  ],
+  [
+   "0x10",
+   "0x00",
+   "0x17"
+  ],
+  [
+   "0x11",
+   "0x00",
+   "0x17"
+  ],
+  [
+   "0x90",
+   "0x00",
+   "0x17"
+  ],
+  [
+   "0x14",
+   "0x02",
+   "0x00"
+  ]
+ ],
+ "why": "DrkSword, which BN5's DarkMegaMan uses where his AI data +0x1D is 2 (BN5's chip 188, BN6's 286: the chip registry's XREG_SAME, a chip of BN6's name, BN6's record and BN6's code in BN6's engine), strikes as each game's own DarkChip: BN5's hit sets its dark bit 0x0400 in what struck (BN6's +0x6C and +0x70 words in the collision layout) and 0x0214 at +0xA4, BN6's sets neither and so MegaMan's battle NaviStats +0x14 (the bug BN5's hit gives) is 2 in BN5's and 0 in BN6's; BN6's draws the spark over the struck in its DarkChips' palette 0x17 (the spark's +0x05, +0x10, +0x11, +0x90). The chip's own way of striking, each engine's, not his code: his choice of the chip, its id, its family 0x13 and its attack's variables are compared alike.",
+ "evidence": [
+  "darkmegaman_v1 at t590: setAttack2 0x13 from the chip AI's attack (BN5 0x0802C0D6, his copy), AttackVars +0x14 BN5's 0xBC, BN6's 0x11E, the rest alike; at t602 MegaMan struck: coll+0x6D and +0x71 BN5 0x24, BN6 0x20; coll+0xA4-0xA5 BN5 0x0214, BN6 0; the spark T1:0x0#40 +0x05/+0x10/+0x11/+0x90 BN5 0, BN6 0x17"
+ ]
+}

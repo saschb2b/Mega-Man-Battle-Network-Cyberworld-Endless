@@ -236,27 +236,6 @@
 #define BN4_OBSTACLE_STEP 0x080139A0u /* BN4_STEP_BEGIN's kin without the heavy hit's clear, the gear's step (BN6's twin 0x0801AD6A) */
 #define BN4_CHIP_GEARCHNG 0x17C       /* GearChng, an entry of BN4's chip names past its chips (380): MetalMan's attack's name */
 
-/* ColdMan, the thirteenth (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, ColdMan built): his ice cube an actor, his
- * IceCube's name on BN4's chip-name banner */
-#define BN4_COLDMAN       0x080C9AECu /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_COLDMAN]): jump table 0x080C9B04 (init 0x080C9B10,
-                                       * update 0x080C9B78, dying BN4_NAVI_DYING) */
-#define BN4_COLDMAN_STATES 0x080C9B90u /* his state table: BN4's generic Navi 0-2, his own 3-5 ending in BN4's, his own 6-12 */
-#define BN4_COLDMAN_TAIL  0x080C9B60u /* his init past his collision's set-up: its hit effect 2 (0x08012F74), +0x81 1, +8 4, his update */
-#define BN4_ACTOR_STEP_HEAVY 0x080139D8u /* BN4_STEP_BEGIN with, after a heavy hit, its hits' damages cleared (0x08013588: 0x14 bytes
-                                          * from its collision data's +0x28): the ice cube's step (BN6's twin 0x0801AD9E, its
-                                          * 0x0801A6A6 from +0x80) */
-#define BN4_COLDMAN_CUBE      0x59        /* the third kind's ice cube (0x080D89D8 to 0x080D8BC8), an actor: its kinds by his version
-                                           * just below (0x080D89C0, 6 bytes each: animation, a byte unread, HP / 2, its break's
-                                           * effect kind, its break's sound as a u16), its states 0x080D8ABC run by BN4_ACTOR_RUN */
-#define BN4_COLDMAN_BANNER    0x71        /* the fourth kind's IceCube (0x080E9EAC to 0x080EA05C): time stopped (BN4's battle flags'
-                                           * 4), IceCube's name on its side's banner, its side's obstacles' HP 0, three cubes on its
-                                           * panels (+4, +5, +6) by the cube's spawner 0x080D8B9E, sound 0xAA, 60 frames */
-#define BN4_CHIP_BANNER0      0x08016454u /* BN4's chip-name banner of side 0 (r0 the chip id, r1 and r2 a power) */
-#define BN4_CHIP_BANNER1      0x080164B4u /* ... of side 1 (r3 0 too) */
-#define BN4_CHIP_BANNER_UP0   0x08016440u /* ... whether side 0's is still up (r0 1) */
-#define BN4_CHIP_BANNER_UP1   0x080164A4u /* ... side 1's */
-#define BN4_CHIP_ICECUBE      0x17E       /* IceCube, an entry of BN4's chip names past its chips (382): ColdMan's attack's name */
-
 /* SearchMan, the fifth BN4 Navi derived (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, SearchMan built): his hiding,
  * the engine's invisibility as BN6 has it at other offsets (bn6_panels.h BN6_COLL_INVISIBLE) */
 #define BN4_SEARCHMAN     0x080C11F8u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_SEARCHMAN]): jump table 0x080C1210, init
@@ -375,5 +354,34 @@
                                        * battle sprite (movs r1,#8; movs r2,#0x12 at 0x080D031E) */
 #define BN4_TOPMAN_DAMAGE 0x080B69BCu /* his decision's first step: his +0x2C (his attack's damage) against his collision data's +0x1E
                                        * (BN4_COLL_DAMAGE), copied there with his +0x2E into its +5 (BN4_COLL_OBJ_2E) where they differ */
+
+/* SparkMan, derived after TopMan, the second of the other build (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, SparkMan
+ * built): found by his type, each checked by the generator against his ROM */
+#define BN4_SPARKMAN      0x080B7734u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_SPARKMAN]): jump table 0x080B774C (init
+                                       * 0x080B7759, update 0x080B77AF, dying BN4_NAVI_DYING), then the after-step; his block to 0x080B7DB4 */
+#define BN4_SPARKMAN_STATES 0x080B77C4u /* his state table: BN4's generic Navi 0-5, his own 6-11 (0x080B77F5 his decision by his +0x78
+                                         * sub-state, 0x080B7A29 to 0x080B7CC1) */
+#define BN4_SPARKMAN_KEPT 0x080B7A62u /* his state 7's end: ldr r0,[r5,#0x60]; strb r0,[r5,#9], the CurAction he kept at his +0x60,
+                                       * which only movs of his own CurActions store (tools/xrecipe_bn4.py saved_actions) */
+#define BN4_SPARK_EFFECTS 0x080D191Cu /* his object's effects by his version (0x19, 0x17, 0x18, 0x18), read at 0x080D18B6 and spawned
+                                       * with the other side in r4's second byte at 0x080D18CE */
+
+/* BurnerMan, derived after SparkMan, the third of the other build (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md,
+ * BurnerMan built): found by his type, each checked by the generator against his ROM */
+#define BN4_BURNERMAN     0x080BD9C0u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_BURNERMAN]): jump table 0x080BD9D8 (init
+                                       * 0x080BD9E5, update 0x080BDA99, dying BN4_NAVI_DYING), then the after-step; his block to 0x080BE168 */
+#define BN4_BURNERMAN_STATES 0x080BDABCu /* his state table: BN4's generic Navi 1, 2, 4 and 5, his own 0 and 3, his own 6-10 */
+#define BN4_BURNERMAN_TAIL 0x080BDA30u /* his init past his collision's set-up: his two flames set out (0x080BDA5A, r0 0 and 1, r1 his
+                                        * +0x60 and +0x68), each word ORed with 8, +8 4, his update (XnInit.tail) */
+#define BN4_BURNERMAN_FLAMES 0x080BDD5Cu /* his update's keeper of a flame's word (r0 its offset in him): counted up while 0 and time
+                                          * runs, a flame set out again at 0x5A0, its bit 4 by his statuses */
+#define BN4_FLAME         0x080D4158u /* the third kind's 0x39 (his flame): its init 0x080D418A (+0x20 its version * 0x50 + 0x3C),
+                                       * its update 0x080D4264, which waits on the time-stop test (0x08007948) */
+#define BN4_PANEL_PATTERN 0x08009EF6u /* a pattern of panels highlighted: r0, r1 a panel, r2 its pattern, r3 its side (0 forward);
+                                       * each by 0x08009DA0. BN6's 0x0800CCD4 takes its side packed with a direction routine */
+#define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
+                                        * 0x08019B78 the same 24) */
+
+#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan, and Bass: past this header's 400 lines) */
 
 #endif

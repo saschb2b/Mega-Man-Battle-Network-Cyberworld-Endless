@@ -416,6 +416,7 @@ def chip_ids(spec):
 
 NAVI_OBJECT6 = 0x10   # (BN6's Navi chip object, the fourth kind's: bn6_chips.h BN6_T4_CHIP_NAVI)
 OBJ_NAVI_SUB6 = 0x19  # (... its subfamily's copy, BN6_CHIP_NAVI_SUB)
+OBJ_SPAWN_R2, BN4_CHIP_KIND4, ELEMENT_FLAGS6 = 0x38, 0x07, 0x080129E0   # (the spawn's r2; bn4.h BN4_CHIP_KIND; the literal naming BN6's flags by icon element)
 
 
 def navi_object_types(canon):
@@ -458,6 +459,19 @@ def navi_object_as_bn6(rec, canon):
     rec[NODE + OBJ_TYPE] = NAVI_OBJECT6
     if rec[NODE + OBJ_ELEMENT6] == 0:
         rec[NODE + OBJ_ELEMENT6], rec[NODE + OBJ_ELEMENT4] = rec[NODE + OBJ_ELEMENT4], 0
+    # (its element as the run hands it, the spawn's r2 and BN6's object's +0x0E: BN4's use copies the record's element alone
+    # into AttackVars +2 (0x0800D50C), BN6's ORs in a flag by its icon element (0x0801271E-0x08012728, its table 0x080129E4:
+    # Sword 0x80, Cursor 0x40, Wind 0x20, Break 0x10), its record's icon element BN4's kind's (src/core/xchips_record.c
+    # xrec_from_bn4); MetalMan's, a Break chip, 0x10 in BN6. No code of his chip's reads it: his spawner drops r2)
+    chip4 = rec[NODE + OBJ_SPAWN_CHIP] | rec[NODE + OBJ_SPAWN_CHIP + 1] << 8
+    if chip4 < 0x200 and canon.roms.get(4) and canon.roms.get(6):
+        kind = canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + BN4_CHIP_KIND4]
+        icon = 10 if kind == 8 else (0, 1, 2, 3, 10, 4, 5, 10, 6, 7, 8, 9, 10, 11)[kind] if kind < 14 else 10
+        table = int.from_bytes(canon.roms[6][ELEMENT_FLAGS6 - 0x08000000:ELEMENT_FLAGS6 - 0x08000000 + 4], 'little')
+        flag = canon.roms[6][table - 0x08000000 + icon] if icon < 16 else 0
+        for at in (OBJ_ELEMENT6, OBJ_SPAWN_R2):
+            if flag and rec[NODE + at] == canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + 4]:
+                rec[NODE + at] |= flag
     r3 = int.from_bytes(rec[NODE + OBJ_SPAWN_R3:NODE + OBJ_SPAWN_R3 + 4], 'little')
     table = SUPPORT_TABLES[4][0]
     w32 = lambda a: int.from_bytes(canon.roms[4][a - 0x08000000:a - 0x08000000 + 4], 'little')

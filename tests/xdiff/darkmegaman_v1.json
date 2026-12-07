@@ -1,0 +1,11 @@
+{
+ "about": "DarkMegaMan V1 (BN5's 0x18F, BN6's 0x3F8: the player's kind, AI 23 in both) alone at (5,2), MegaMan idle at (2,2) and kept from harm (safe), every draw of BN6's replayed from BN5's (rng=replay): a MegaMan the game drives in BN6's engine, his AI's routine (his buster, his moves, his chips' table: Cannon and Quake1) and the DS version's chip AI he enters to use each chip, moved with him",
+ "kind": "differential",
+ "foes": "18F@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 1200,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "safe": 1
+}
