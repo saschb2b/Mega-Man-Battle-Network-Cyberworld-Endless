@@ -59,6 +59,17 @@ game-design skill (`src/layer/lib_prizes.c`, `lib_par_zenny` in
   MegaMan say what the Darkloid left before the give; merged with the
   board's words, BN5's tally says it, and the give follows bare.) BN5's
   Officials stay out: no one on our board stands for them.
+- **An honest par (December 2026, issue #1023):** the tiers are only
+  worth racing if the par is one a well-built run can make. The planner
+  used to take a battle with the Darkloid as a flat coin, deleting him
+  four times in five whatever his HP, so its par (11, 13, 15 alone at
+  acts 2 to 4) named boards that took a player several battles more
+  ([The board's HP](board-hp.md), The Darkloid's HP by act). It now plays
+  his HP and his heal, each battle taking two fifths of it, his ring
+  freed first: the par alone is 17, 18, 24, with BN5's teams 10, 9, 8
+  at acts 2 to 4 (BN5's own 7 to 10), so the Server's chip two under par
+  stays a reach, not a given, and over par the lesser prize. What a
+  board pays did not move; `build.py economy` 0 outside its bands.
 - **Checked:** `build.py test` (the zenny by act and cycle, under either
   plan), `build.py economy` (0 outside the bands; the dark table flags an
   act whose zenny over par reaches the chip at par's price), and seed 3's

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""liberation_bn5.py [--runs N] [--show] [--draw DIR]: Battle Network 5's own nine
+"""liberation_bn5.py [--runs N] [--show] [--draw DIR] [--darkloids] [--surrounded] [--items]: Battle Network 5's own nine
 Liberation Missions, read from the player's ROM, measured as tools/liberation.py
 measures its generated ones (docs/game/liberation/).
 
@@ -36,6 +36,20 @@ NAVIS = {0x00: 'MegaMan', 0x07: 'Colonel', 0x08: 'ShadowMan', 0x09: 'NumberMan',
 GUARDS = {0x11: 'brute', 0x12: 'hawk', 0x13: 'bladia'}
 ITEMS = {0: 'heart', 1: 'key', 2: 'op', 3: 'zenny', 4: 'bugfrag', 5: 'chip'}
 ACT_OF = {1: 2, 2: 3, 3: 3, 4: 4, 5: 4, 6: 5, 7: 5, 8: 6, 9: 6}
+# --darkloids (docs/game/liberation/building/board-hp.md, The Darkloid's HP by act): each mission's
+# Darkloid's first battle (its unit battles, pointer 6, a u16 a dark level) is a BattleSettings of
+# BN5_LIB_BATTLES (16 bytes, its entities' pointer at +0xC), whose entity of kind 0x13 is the board's
+# marked enemy; his enemy id one of an AI's six versions; his HP in BN5_ENEMY_STATS (type 1, a pointer
+# an AI, 6 bytes a version, the low 12 bits of its first u16).
+LIB_BATTLES = 0x11488C
+ENEMY_STATS = 0x0D17C
+DARKLOIDS = {13: ('ShadeMan', 0x149), 14: ('BlizzardMan', 0x14F), 15: ('CloudMan', 0x155), 16: ('CosmoMan', 0x15B)}
+# --surrounded (docs/game/liberation/building/board-hp.md, A Surrounded battle by act): a mission's dark panels'
+# battles (pointer 7, a pointer a dark level, its list u16 pairs of a battle and its weight, a zero word ending it);
+# a battle's entities 4 bytes (kind, 0x11 a virus, 0x30 a rock; byte 1; its u16 enemy id), 0xF0 ending them; an
+# enemy id's (version, type, AI) in BN5_ENEMY_IDS, its HP in BN5_ENEMY_STATS as the Darkloids' (before
+# BN5_ENEMY_RAISED, which raises them only with MegaVirs or GigaVirs, or the game's level where higher).
+ENEMY_IDS = 0x014C8C
 
 
 def find_rom():
@@ -116,14 +130,72 @@ def walk(b):
     return d.get(b.boss, -1), max(d.values())
 
 
+def darkloids(rom):
+    """Each mission's Darkloid as his battle fights him: his version, his HP, and that HP over BN5's par and team."""
+    u32 = lambda a: struct.unpack_from('<I', rom, a & 0x1FFFFFF)[0]
+    u16 = lambda a: struct.unpack_from('<H', rom, a & 0x1FFFFFF)[0]
+    types = u32(ENEMY_STATS + 4)
+    print('mission act par team darkloid     version   HP  HP a phase a Navi')
+    for n in range(1, 10):
+        _, info = read(rom, n)
+        o = MISSIONS + (n - 1) * MISSION_SIZE
+        battle = u16(u32(u32(o + 0x0C + 4 * 6)))
+        p = u32(LIB_BATTLES + 16 * battle + 12) & 0x1FFFFFF
+        enemy = 0
+        while rom[p] != 0xF0 and p < len(rom) - 4:
+            if rom[p] == 0x13:
+                enemy = u16(p + 2)
+            p += 4
+        ai = next((a for a, (_, first) in DARKLOIDS.items() if first <= enemy < first + 6), None)
+        if ai is None:
+            print('%7d %3d %3d %4d enemy %#x, not one of our four' % (n, ACT_OF[n], info['par'], len(info['team']), enemy))
+            continue
+        name, first = DARKLOIDS[ai]
+        hp = u16(u32(types + 4 * ai) + 6 * (enemy - first)) & 0xFFF
+        print('%7d %3d %3d %4d %-12s V%d %8d %8.1f' % (n, ACT_OF[n], info['par'], len(info['team']), name,
+                                                    enemy - first + 1, hp, hp / info['par'] / len(info['team'])))
+
+
+def surrounded(rom):
+    """Each mission's battles at dark levels 3 and 4 (BN5's Surrounded field): its viruses' HP summed, per battle."""
+    u32 = lambda a: struct.unpack_from('<I', rom, a & 0x1FFFFFF)[0]
+    u16 = lambda a: struct.unpack_from('<H', rom, a & 0x1FFFFFF)[0]
+
+    def hp(eid):
+        v, t, ai = rom[ENEMY_IDS + 3 * eid:ENEMY_IDS + 3 * eid + 3]
+        return u16(u32(u32(ENEMY_STATS + 4 * t) + 4 * ai) + 6 * v) & 0xFFF
+
+    def viruses(battle):
+        p, out = u32(LIB_BATTLES + 16 * battle + 12) & 0x1FFFFFF, []
+        while rom[p] != 0xF0:
+            if rom[p] == 0x11: out.append(hp(u16(p + 2)))
+            p += 4
+        return out
+
+    print("mission act level  each battle, its viruses' HP summed                     median")
+    for n in range(1, 10):
+        lists = u32(MISSIONS + (n - 1) * MISSION_SIZE + 0x0C + 4 * 7)
+        for level in (3, 4):
+            q, sums = u32(lists + 4 * level) & 0x1FFFFFF, []
+            while u32(0x08000000 + q):
+                sums.append(sum(viruses(u16(q))))
+                q += 4
+            print('%7d %3d %5d  %-55s %6d' % (n, ACT_OF[n], level, ' '.join(map(str, sums)), statistics.median(sums)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--runs', type=int, default=24)
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--draw', default='')
+    ap.add_argument('--darkloids', action='store_true', help="each mission's Darkloid: his version, HP, HP a phase a Navi")
+    ap.add_argument('--surrounded', action='store_true', help="each mission's Surrounded battles (dark levels 3, 4): their viruses' HP")
     ap.add_argument('--items', action='store_true', help="item panels' access alone (tools/liberation.py item_access)")
     a = ap.parse_args()
     rom = find_rom()
+    if a.surrounded:
+        surrounded(rom)
+        return 0
     if a.items:
         print('mission ' + L.ITEM_HEAD)
         boards = []
@@ -132,6 +204,9 @@ def main():
             boards.append(b)
             print('%7d %s' % (n, L.item_row(L.item_table([b]))))
         print('    all %s' % L.item_row(L.item_table(boards)))
+        return 0
+    if a.darkloids:
+        darkloids(rom)
         return 0
     print('mission map   par  OP panels fields fill dense dark holes items traps bonus bars walk team                                  planner p40/p60')
     ratios = []

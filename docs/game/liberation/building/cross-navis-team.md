@@ -50,7 +50,8 @@ BN6's guardians stand on layers (`guardian_sprite`: HeatMan 0x47, ElecMan
 the map loads with no list of its own), speaks with his own mugshot, and
 in play walks as BN6's player in that body. His HP is the median of BN5's
 six at the stage (`BN5_LIB_NAVI_HP`, the mean of the middle two: 300 at
-acts 2 and 3, 350 at act 4), as BN5 never sends him. His lines keep the
+acts 2 and 3, 350 at act 4, 500 and 700 at 5 and 6), as BN5 never sends
+him, kept as numbers (`cross_hp`, below). His lines keep the
 habit BN6 gives him ([Voice](../../../voice/rules.md#the-guardians), The guardians), in
 `liberation_team_words.c`. The commands work as BN5's: Napalm's and
 WideSwrd's shapes, MagnetBarrier as a BonusPanel's shield over the team
@@ -203,6 +204,35 @@ one place: both listed, ProtoMan picked), `command/gyroman` (a HeelNavi's
 body, BombLiberation's panel freed with no battle), `command/napalmman`
 (Napalm won in NapalmSoul) and `command/meddy` (her window Liberation and
 Pass).
+
+**Without BN5's ROM (December 2026, issue #1023).** Decision 9 holds for
+every run, and dark layers stand in a run on BN6's ROM alone, so its
+Crosses join there too: before, `lib_team_make` gave such a run MegaMan
+alone whatever it held, the likely root of a player's "Copy Navis"
+report. Nothing on that path reads BN5's ROM, and no Capcom data stands
+in it beyond numbers:
+
+- **The bodies and faces** are BN6's own (`guardian_sprite`, the
+  guardians' mugshots), read from BN6's ROM as on any layer.
+- **The HP** is `cross_hp` in `liberation_team.c`: 300, 300, 300, 350,
+  500, 700 for acts 1 to 6, each the median of Team Colonel's six Navis'
+  HP at the mission the act's stage stands for (`BN5_LIB_NAVI_HP`, the
+  mean of the middle two; missions 1, 1, 3, 5, 7, 9), read once from
+  BN5's ROM and written down as numbers, so the engine derives nothing
+  from it at play.
+- **The commands' shapes and rules** are numbers in
+  `liberation_rules.c` (Napalm's four and its sides, WideSwrd's three,
+  PanelSearch's line, BombLiberation's flier), as traced above.
+- **The Souls** still need BN5's ROM (`lib_team_held`): their Navis'
+  bodies are BN5's.
+
+The team's places stay BN5's (decision 10): two at act 2, three at 3,
+four at 4. A run on BN6's ROM alone holds the Cross brought and those
+won, so the pick on arrival comes only where it holds more than the
+places. Checked: the scenario `liberation-board/cross-team` (seed 5,
+act 2, BN6's ROM alone, HeatCross brought): HeatMan on the team at 300
+HP, his Napalm taken and won as MegaMan in HeatCross, the board's
+panels freed and the play back on MegaMan.
 
 **Left for later:** TwinLiberation (traced, above) and Colonel's Save (not traced);
 BombLiberation's flier on BonusPanels; the prototype's earn check in the

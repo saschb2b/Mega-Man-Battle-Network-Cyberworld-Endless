@@ -54,30 +54,35 @@ c.add(RESULT, ('repeat', 'press A; wait 20', 'inplay=Colonel', 40), ('repeat', '
 c.command('dark').take().win(1).paged()
 c.add(('expect', 'boardphase=2'), ('expect', 'inplay=MegaMan'), ('expect', 'mate0~inplay'), ('expect', 'mate1~ready'))
 scene('turns', """The team's turns: Colonel beside MegaMan at BN5's 200 HP; MegaMan's command passes play to him, his to the
-      Darkloids' phase, and the next phase begins with MegaMan again.""", soul(1, ',god'), c.steps)
+      Darkloids' phase, and the next phase begins with MegaMan again.""", soul(1, ',god', 1), c.steps)
 
 c = Course()
+c.bonus()
 for _ in range(6):
     c.command('next').take().win(1).paged()
-c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=7'), ('expect', 'par=9'))
-c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=600')).win(1)
+c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=7'), ('expect', 'par=19'))
+c.command('next', 'ring').take().win(1).paged()
+c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=500')).win(1)
 c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under'), PRIZED,
       ('expect', 'boardexit=open'), ('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=6', 1200), ('until', 'board=none', 1200))
-scene('cleared', """BN5's board cleared by MegaMan alone in seven phases, two under its par of 9: ShadeMan deleted in his own
-      battle from the board's 600 HP, the best prize, the exit open where he stood and the next layer a plain
+scene('cleared', """BN5's board cleared by MegaMan alone in eight phases (a BonusPanel first), well under its par of 19:
+      ShadeMan deleted in his own battle from the board's 500 HP (act 2's, held under BN5's), the best prize, the exit open where he stood and the next layer a plain
       one.""", board(',god'), c.steps)
 
-# (seed 2's act 3 board with HeatMan, as the polish pass played it: three BonusPanels, then MegaMan's and HeatMan's
-# battles in turn, HeatMan's last on the Darkloid)
+# (seed 2's act 3 board with HeatMan: two BonusPanels, two battles, the third BonusPanel, then MegaMan's and HeatMan's
+# battles in turn, the ring freed by phase 6, where HeatMan walks to the Darkloid and his battle is the last)
 c = Course()
-for _ in range(3):
-    c.command('next').add(('expect', 'takes=yes'), ('do', 'press A; wait 10'), ('repeat', 'press A; wait 20', 'board=move', 60))
-for _ in range(13):
+c.bonus()
+c.bonus()
+for _ in range(2):
     c.command('next').take().win(1).paged()
-c.add(('expect', 'inplay=HeatMan'))
-c.command('next').add(('expect', 'faces=darkloid')).take().win(1).add(RESULT, ('repeat', 'press A; wait 20', 'board=done|board=none', 80), ('expect', 'board=done'),
-                                    ('expect', 'layer=8'), ('expect', 'darkloid~deleted'), ('expect', 'inplay=MegaMan'),
-                                    ('expect', 'boardexit=open'))
+c.bonus()
+for _ in range(9):
+    c.command('next').take().win(1).paged()
+c.add(('expect', 'inplay=HeatMan'), ('expect', 'boardphase=6'))
+c.command('darkloid').take().win(1).add(RESULT, ('repeat', 'press A; wait 20', 'board=done|board=none', 80), ('expect', 'board=done'),
+                                        ('expect', 'layer=8'), ('expect', 'darkloid~deleted'), ('expect', 'inplay=MegaMan'),
+                                        ('expect', 'boardexit=open'))
 scene('cleared/by-a-teammate', """The board won by a teammate's battle on the Darkloid (HeatMan's, act 3): the prize given and MegaMan's
       own body back before the exit opens where the Darkloid stood, beside HeatMan (it opened with the tally, and BN6
       warped HeatMan to the next layer at once, the prize never given: the polish pass).""",
@@ -105,11 +110,11 @@ def commanded(name, label, kind, faces, fought, *after):
 
 
 scene('command/colonel', """Colonel's ScrenDiv: more panels by one battle, fought as MegaMan in ColonelSoul on Colonel's HP.""",
-      soul(1, ',god'), commanded('Colonel', 'ScrenDiv', 'dark', 'dark', 'soul=7'))
+      soul(1, ',god', 1), commanded('Colonel', 'ScrenDiv', 'dark', 'dark', 'soul=7'))
 scene('command/tomahawkman', """TomahawkMan's TomahawkSwing: more panels by one battle, fought in TomahawkSoul.""",
       soul(8, ',god', 1), commanded('TomahawkMan', 'TomahawkSwing', 'dark', 'dark', 'soul=10'))
 scene('command/numberman', """NumberMan's NumberCheck: the items ahead taken with no battle, their panels left dark.""",
-      soul(4, ',god', 1), commanded('NumberMan', 'NumberCheck', 'item', 'item', None,
+      soul(4, ',god', 2), commanded('NumberMan', 'NumberCheck', 'item', 'item', None,
                                     ('moved', 'items', -1), ('moved', 'darkpanels', 0), ('moved', 'freed', 0)))
 scene('command/shadowman', """ShadowMan's SneakAttack: a guardian in his reach struck with no battle, its next battle the easier.""",
       soul(2, ',god', 4), commanded('ShadowMan', 'SneakAttack', 'sneak', 'dark', None,
@@ -119,9 +124,9 @@ scene('command/toadman', """ToadMan's LifeMelody: sung for MegaMan beside him, y
 scene('command/heatman', """HeatMan's Napalm (a Cross Navi's, Team ProtoMan's): by a battle fought as MegaMan in HeatCross.""",
       cross(1, ',god'), commanded('HeatMan', 'Napalm', 'dark', 'dark', 'cross=1'))
 scene('command/slashman', """SlashMan's WideSwrd: by a battle fought in SlashCross.""",
-      cross(3, ',god'), commanded('SlashMan', 'WideSwrd', 'dark', 'dark', 'cross=3'))
+      cross(3, ',god', 1), commanded('SlashMan', 'WideSwrd', 'dark', 'dark', 'cross=3'))
 scene('command/eraseman', """EraseMan's PanelSearch: its line's item panel freed by a battle fought in EraseCross.""",
-      cross(4, ',god', 2), commanded('EraseMan', 'PanelSearch', 'item', 'item', 'cross=4', ('moved', 'items', -1)))
+      cross(4, ',god', 3), commanded('EraseMan', 'PanelSearch', 'item', 'item', 'cross=4', ('moved', 'items', -1)))
 scene('command/elecman', """ElecMan's MagnetBarrier: no battle, no harm on the board till the next phase.""",
       cross(2, ',god'), commanded('ElecMan', 'MagnetBarrier', 'dark', 'dark', None, ('expect', 'shield=on'), ('moved', 'orderpoints', -1)))
 scene('command/chargeman', """ChargeMan's BombLiberation: the dark panel he flies over freed with no battle.""",
@@ -131,7 +136,7 @@ scene('command/chargeman', """ChargeMan's BombLiberation: the dark panel he flie
 c = commanded('ProtoMan', 'WideSwrd', 'dark', 'dark', 'soul=1')
 c.insert(c.index(('do', 'board dark; wait 4')), ('expect', 'body=59'))
 scene('command/protoman', """A held Team ProtoMan Soul brings its own Navi: ProtoMan on the board in BN6's own body, his own WideSwrd
-      by a battle fought as MegaMan in ProtoSoul on his HP.""", soul(64, ',god'), c)
+      by a battle fought as MegaMan in ProtoSoul on his HP.""", soul(64, ',god', 1), c)
 
 # (Team ProtoMan's other five: a HeelNavi's body, list 6's 0x43, no face of theirs in Team Colonel's ROM)
 c = commanded('GyroMan', 'BombLiberation', 'over', 'dark', None, ('moved', 'freed', 1), ('moved', 'orderpoints', -1))
@@ -162,7 +167,7 @@ c.command('dark').take().add(('repeat', 'press START; wait 10; press A; wait 50'
                              ('repeat', 'press A; wait 20', 'board=move', 40),
                              ('expect', 'inplay=MegaMan'), ('expect', 'mate0=MegaMan 100/100 inplay'), ('expect', 'boardphase=1'))
 scene('struck-down', """A teammate struck down in his battle (--dev matehp=1: the first blow): LIBERATE FAILED!, he leaves the
-      board, and MegaMan and the run go on.""", soul(1, ',matehp=1'), c.steps)
+      board, and MegaMan and the run go on.""", soul(1, ',matehp=1', 1), c.steps)
 
 # (Colonel and ShadowMan held, a place for one: seed 5's board takes ShadowMan)
 PICKED = [('until', 'board=pick', 1500), ('expect', 'teampick=ShadowMan'), ('expect', 'teamrow=GO')]

@@ -7,9 +7,11 @@ battle is ended from the dev menu's "Win this battle", so BN6's own loop
 ends it in the turn the scenario names (docs/devtools/scenarios.md, A dark
 layer's board)."""
 
-# (seed 5's act 2 board: 2 DarkHoles, a BigBrute on each, a BonusPanel on
-# the way, par 10)
+# (seed 5's act 2 board: 2 DarkHoles, a BigBrute on each, two BonusPanels on
+# the way, par 20)
 DARK = '--scene emu --seed 5 --run-depth 5 --dev dark'
+# (seed 14's act 2 board: a guardian beside a clean panel, where seed 5's both stand in the dark round their DarkHoles)
+GUARDED = '--scene emu --seed 14 --run-depth 5 --dev dark'
 # (seed 7's act 2 offers a dark layer by its seed; a run begun on its second layer stands on it by the dev switch)
 OWN = '--scene emu --seed 7 --run-depth 5 --dev dark'
 # (... and begun on its first layer it is chosen there, the exit pad's second row: docs/game/ways-on.md)
@@ -192,15 +194,17 @@ c.command('guardian').take().add(('expect', 'fights=guardian')).win(2)
 c.add(RESULT, ('until', 'side=darkloids', 600), ('moved', 'guardians', -1), ('moved', 'deleted', 1), ('moved', 'freed', 1),
       PHASED, ('moved', 'guardians', 0), ('expect', 'darkholes=2'))
 scene('guardian', """A DarkHole's guardian fought and deleted: his panel freed; his DarkHole standing, he is back beside it at
-      the Darkloids' phase's end.""", DARK + ',god', c.steps)
+      the Darkloids' phase's end.""", GUARDED + ',god', c.steps)
 
 c = Course()
-c.command('dark').take().win(1).paged()
+c.bonus()
+c.bonus()
+c.command('next').take().win(1).paged()
 c.add(('keep', 'darkholes closed guardians freed'))
 c.command('darkhole').take().add(('expect', 'fights=darkhole')).win(2).paged()
 c.add(('moved', 'darkholes', -1), ('moved', 'closed', 1), ('moved', 'guardians', -1), ('expect', 'lastfight=won'))
-scene('darkhole', """A DarkHole closed: the way to it opened by a one-turn win, then its own battle: the hole gone and its
-      guardian with it.""", DARK + ',god', c.steps)
+scene('darkhole', """A DarkHole closed: the way to it opened by a one-turn win (the board's two BonusPanels first, then
+      the autopilot's panel), then its own battle: the hole gone and its guardian with it.""", DARK + ',god', c.steps)
 
 c = Course(('keep', 'bonuspanels boardphase'))
 c.bonus().add(('expect', 'screen=map'), ('moved', 'bonuspanels', -1), ('moved', 'boardphase', 0),
@@ -215,11 +219,12 @@ c.add(('expect', 'orderpoints>3'), ('expect', 'orderpoints<=8'), ('moved', 'item
 scene('item/order-points', """An item panel of Order Points liberated: the points are his, 8 at most.""", DARK + ',god', c.steps)
 
 c = Course()
-c.passed('guardian').add(PHASED, ('expect', 'hp=80/100'))
+c.command('dark').take().win(2, first=[('do', 'mash B 240')]).paged()
+c.add(('expect', 'hp<71'), ('keep', 'hp'))
 c.command('heart', 'item').take().win(1)
-c.add(RESULT, ('until', 'side=darkloids', 600), ('expect', 'hp=100/100'), ('expect', 'freed>0'))
-scene('item/heart', """An item panel's heart: three tenths of his HP back (the 20 a BigBrute took in the phase before, all of
-      it).""", DARK, c.steps)
+c.add(RESULT, ('until', 'side=darkloids', 600), ('moved', 'hp', 30), ('expect', 'freed>0'))
+scene('item/heart', """An item panel's heart: three tenths of his HP back (after a battle's first turn hurt him), seed 2's
+      board, a heart within his walk's reach.""", DARK.replace('--seed 5', '--seed 2'), c.steps)
 
 c = Course(('expect', 'traps=4'), ('expect', 'onlyway=0'), ('keep', 'hp traps'))
 c.command('trap').take().win(1)
@@ -237,40 +242,43 @@ scene('longswrd', """LongSwrd: an Order Point pays for two panels in a line free
 c = Course()
 c.passed('guardian').add(('expect', 'hp=100/100'), PHASED, ('expect', 'boardphase=2'), ('expect', 'hp<100'), ('expect', 'hp>0'), ('keep', 'hp'))
 c.passed('guardian').add(('moved', 'hp', 20), PHASED, ('expect', 'boardphase=3'))
-scene('pass', """The Darkloids' phase: a guardian strikes MegaMan beside it. Then Pass: a fifth of his HP back.""", DARK, c.steps)
+scene('pass', """The Darkloids' phase: a guardian strikes MegaMan beside it. Then Pass: a fifth of his HP back.""", GUARDED, c.steps)
 
-c = Course(('expect', 'darkloidhp=100/600'))
-c.passed('dark').add(PHASED, ('expect', 'boardphase=2'), ('expect', 'darkloidhp=580/600'))
-c.passed('dark').add(PHASED, ('expect', 'darkloidhp=600/600'))
-scene('darkloid/heals', """The Darkloid's HP is the board's (--dev libhp=100 begins him at 100 of 600): in his phase he heals a
-      tenth of his max for each dark panel round him, eight of them, then to his max.""", DARK + ',libhp=100', c.steps)
+c = Course(('expect', 'darkloidhp=50/500'))
+c.passed('dark').add(PHASED, ('expect', 'boardphase=2'), ('expect', 'darkloidhp=450/500'))
+c.passed('dark').add(PHASED, ('expect', 'darkloidhp=500/500'))
+scene('darkloid/heals', """The Darkloid's HP is the board's (--dev libhp=50 begins him at 50 of 500, act 2's held under BN5's
+      400-700): in his phase he heals a tenth of his max for each dark panel round him, eight of them, then to his
+      max.""", DARK + ',libhp=50', c.steps)
 
 
 # ---- the board cleared ----
 
 def to_darkloid():
-    """Seed 5's board played to the Darkloid in five phases, each battle
-    won in its first turn (the autopilot's choice of panel, `board next`;
-    the two BonusPanels it would take on the way first): both DarkHoles, a
-    panel of his ring, then his battle's first Custom screen."""
+    """Seed 5's board played to the Darkloid in seven phases, each battle
+    won in its first turn (its two BonusPanels first, then the autopilot's
+    choice of panel, `board next`): both DarkHoles, an item panel and the
+    dark on the way to him, then his battle's first Custom screen (his
+    ring still dark: the autopilot fights him through it)."""
     c = Course()
+    c.bonus()
     c.bonus()
     for phase in range(1, 5):
         c.command('next').take().win(1).paged().add(('expect', f'boardphase={phase + 1}'))
     c.add(('expect', 'darkholes=0'), ('expect', 'closed=2'), ('expect', 'prize=pending'), ('expect', 'boardexit=shut'))
-    c.bonus()
-    c.command('next', 'ring').take().win(1).paged()
-    return c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=600'))
+    c.command('next', 'item').take().win(1).paged()
+    c.command('next', 'dark').take().win(1).paged()
+    return c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=500'))
 
 
 def cleared(*after):
     c = to_darkloid().win(1)
-    return c.add(RESULT, ('expect', 'darkloid~deleted'), ('expect', 'boardphase=6'), ('keep', 'zenny'), *after).steps
+    return c.add(RESULT, ('expect', 'darkloid~deleted'), ('expect', 'boardphase=7'), ('keep', 'zenny'), *after).steps
 
 
-scene('cleared/under-par', """The board cleared two phases under its par or better (phase 6, par 10): the best prize, a chip; the
+scene('cleared/under-par', """The board cleared two phases under its par or better (phase 7, par 20): the best prize, a chip; the
       exit open where the Darkloid stood, and the next layer a plain one.""", DARK + ',god', cleared(
-    ('expect', 'par=10'), ('expect', 'prize=under'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0),
+    ('expect', 'par=20'), ('expect', 'prize=under'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0),
     # (MegaMan stands beside the exit)
     ('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=6', 1200), ('until', 'board=none', 1200)))
 scene('cleared/at-par', """The board cleared at its par or a phase under (--dev libpar=7): the second prize, a chip.""",
@@ -281,8 +289,8 @@ scene('cleared/over-par', """The board cleared over its par (--dev libpar=5): ze
 
 c = to_darkloid().time_up(each=[('do', 'mash B 240')])
 c.add(RESULT, ('until', 'side=darkloids', 600), ('expect', 'lastfight=timeup'), ('expect', 'foughton=0'), ('expect', 'darkloid~standing'),
-      ('expect', 'darkloidhp<600'), ('expect', 'darkloidhp>0'), ('expect', 'prize=pending'), ('expect', 'boardexit=shut'))
-scene('darkloid/not-won', """The Darkloid fought from the board's 600 HP and not deleted by his battle's third turn: the HP the
+      ('expect', 'darkloidhp<500'), ('expect', 'darkloidhp>0'), ('expect', 'prize=pending'), ('expect', 'boardexit=shut'))
+scene('darkloid/not-won', """The Darkloid fought from the board's 500 HP and not deleted by his battle's third turn: the HP the
       battle left him is his on the board, he stands, and the exit stays shut.""", DARK + ',god', c.steps)
 
 
@@ -290,6 +298,7 @@ scene('darkloid/not-won', """The Darkloid fought from the board's 600 HP and not
 
 c = Course()
 c.command('dark').take().win(1).paged()
+c.add(('keep', 'orderpoints'))
 c.command('dark', down=1).add(('expect', 'command=LongSwrd')).take().win(1).paged()
 c.add(('expect', 'boardphase=3'), ('expect', 'orderpoints>1'), ('expect', 'freed>2'), ('keep', KEPT))
 scene('continue', """A quit on the board in its third phase, then CONTINUE: the same board, its panels freed, its phase, Order
@@ -348,3 +357,21 @@ c.command('darkloid').take().win(1).add(RESULT, LEFT)
 c.add(('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=9', 1200), ('until', 'board=none', 1200), ('expect', 'route~missed'))
 scene('route/missed', """A board cleared and left with its sealed route unfound: the run marks it, for the ROUTE panel's faded
       row at home (docs/game/ways-on.md, The teases).""", PLAIN3, c.steps)
+
+
+# ---- the team on BN6's ROM alone ----
+
+# (HeatCross brought, BN6's ROM alone: HeatMan joins the board, decision 9's Cross Navi, his HP the
+# stage's derived one, liberation_team.c's cross_hp; seed 1's act 2 board has his Napalm from the first phase)
+CROSS = '--scene emu --seed 1 --run-depth 5 --dev dark,god --setup endless,0,0,0,1,0'
+c = Course(('expect', 'mate1=HeatMan 300/300 ready'), ('expect', 'inplay=MegaMan'),
+           ('keep', 'orderpoints freed darkpanels items boardphase guardians'),
+           ('do', 'press R; wait 10'), ('repeat', 'press A; wait 20', 'inplay=HeatMan', 40), ('repeat', 'press A; wait 20', 'board=move', 40),
+           ('do', 'board dark; wait 4'), ('expect', 'faces=dark'), ('repeat', 'press A; wait 10', 'board=menu', 4),
+           ('repeat', 'press DOWN; wait 2', 'command=Napalm', 3))
+c.take().win(2, first=[('until', 'cross=1', 900), ('expect', 'hp!=100/100')]).paged()
+c.add(('expect', 'lastfight=won'), ('expect', 'freed>0'), ('moved', 'orderpoints', -1), ('expect', 'inplay=MegaMan'),
+      ('expect', 'mate1~acted'), ('expect', 'mate0~MegaMan 100/100 inplay'), ('moved', 'boardphase', 0))
+scene('cross-team', """BN6's ROM alone, HeatCross brought: HeatMan joins the board as a teammate (the owner's decision 9, which
+      needed BN5's ROM till December 2026), on the stage's 300 HP; his Napalm takes more panels by one battle,
+      fought as MegaMan in HeatCross on his HP, and play passes back to MegaMan.""", CROSS, c.steps)

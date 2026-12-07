@@ -247,6 +247,9 @@ bool director_dev_board(const char *what);
  * board's hold never let go left it (the "camera still" step, camera.c;
  * issue #1016) */
 void director_dev_camera_still(void);
+/* A battle of a dark layer's board under way that is not the Darkloid's
+ * (--dev libwipe wins it at once: liberation_describe.c) */
+bool director_dev_lib_fight_other(void);
 /* A test's start at home (--scene home, docs/world/home/): the next act's
  * layer built behind Lan's HP's portals, MegaMan on its blue pad, as an
  * act's exit takes him. */

@@ -23,6 +23,7 @@ typedef struct {
 	int group;      /* group=N: ... of template N alone (groups.h's GROUP_* from 1: 1 wall and artillery ... 11 nets meet) */
 	bool dark;      /* every act's second layer from the second act a dark layer, a liberation's board (docs/game/liberation/) */
 	bool bootplayed; /* bootplayed: the boot's kept state read from the run's checkpoint, a played game's (issue #688's scenario) */
+	bool lib_wipe; /* libwipe: every battle of a board won at once but the Darkloid's, his fights alone played (docs/game/liberation/building/board-hp.md) */
 	int lib_hp;     /* libhp=N: a board's Darkloid begins at N HP (his heal and his battle from the board's HP seen); 0 his max */
 
 	int form;       /* form=N: a new run's form where no setup chose one (run.h's RUN_FORM_*: 1 CROSS, 2 SOUL BN5, 3 SOUL BN4; run_debug_form) */

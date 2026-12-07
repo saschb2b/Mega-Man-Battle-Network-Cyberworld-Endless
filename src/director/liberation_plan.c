@@ -9,7 +9,10 @@
  * the sealed region's route), less what the board shows it costs (a
  * guardian's reach where he would stand, a trap's harm, an Order Point).
  * Battles are won in one turn, in three or lost by the dark around (BN5's
- * text; tools/liberation.py's SKILL), the Darkloids' phase as liberation.c
+ * text; tools/liberation.py's SKILL); the Darkloid's take a share of his
+ * HP each, which his heal gives back by the dark round him as his turn
+ * begins (lib_darkloid_heal), so he falls in two or three battles where
+ * his ring is freed and stands where it is not; the Darkloids' phase as liberation.c
  * plays it, each unit going for the nearest Navi. A decision's sensible
  * moves are those of different purpose worth four fifths of the best or
  * more: a decision with one is dead. A teammate deleted leaves the board;
@@ -33,6 +36,13 @@ bool lib_plan_lax;
 #define ROUTE_PLAYS  4       /* ... by a player going for the sealed region's route */
 #define ROUTE_LEAST  2       /* the route's cost in phases over the par: at least (a choice, not a gift) */
 #define ROUTE_MOST   10      /* ... and at most (a choice, not a wall) */
+/* A three-turn battle with the Darkloid: what a well-built run takes off
+ * him, per thousand of his board's HP (liberation_darkloid.c holds that HP
+ * to about two and a half of these: docs/game/liberation/building/board-hp.md,
+ * The Darkloid's HP by act), three fewer for each dark panel round him
+ * (the battle's field, by its level) */
+#define DARKLOID_BITE 400
+#define DARKLOID_FULL 1000
 
 /* MegaMan's HP on the board by act (a run's: about a hundred more an act,
  * its HPMemory, docs/game/economy/) and a virus battle's harm (BN5's numbers
@@ -63,6 +73,7 @@ static struct {
 	int mhp[LIB_TEAM], mmax[LIB_TEAM];
 	bool acted[LIB_TEAM], melody[LIB_TEAM], weak[LIB_UNITS];
 	bool shield, strip, lost;
+	int boss;              /* the Darkloid's HP, per thousand of his max */
 	int taste;             /* percent: his care for the sealed region's route (0 the par's player) */
 	uint32_t rs;
 	/* its measures */
@@ -225,8 +236,9 @@ static int panel_worth(int i, int from, int *why) {
 	}
 	if (!best) best = 60;
 	/* (the Darkloid's ring once his DarkHoles are gone: each dark panel
-	 * of it makes his battle harder) */
-	if (K(i) == LIB_RING) { best += 250; purpose = MAP_BOSS; }
+	 * of it makes his battle harder and heals him a tenth as his turn
+	 * begins, so it goes before he is fought) */
+	if (K(i) == LIB_RING) { best += 400; purpose = MAP_BOSS; }
 	int it = item_worth(i);
 	if (it > best) purpose = WHY_ITEM;
 	if (why) *why = purpose;
@@ -364,8 +376,10 @@ static void fight_option(int s, int t, int u, int dir, int extra) {
 	int d = dark_at(t), weak = P.weak[u] ? 15 : 0;
 	if (u == 0) {
 		if (lib_holes_left(&P.b)) return;
-		int wc = 80 - 6 * d + weak;
-		add((d <= 3 ? 3000 * wc / 100 : 300) - risk(lib_harm(UNIT_DARKLOID, P.b.act) * 5 / 2) + extra, CMD_FIGHT, MAP_BOSS, s, t, dir);
+		/* (the nearer one battle comes to deleting him, the more it is worth) */
+		int left = P.boss > DARKLOID_BITE ? DARKLOID_BITE * 50 / P.boss : 50;
+		int wc = 30 + left - 6 * d + weak;
+		add((d <= 1 ? 3000 * wc / 100 : 300) - risk(lib_harm(UNIT_DARKLOID, P.b.act) * 5 / 2) + extra, CMD_FIGHT, MAP_BOSS, s, t, dir);
 		return;
 	}
 	/* (his panel freed with him: the way on it, and his reach gone; a
@@ -430,9 +444,12 @@ static const Option *decide(void) {
 	}
 	P.moves += sensible;
 	/* (a strike at a DarkHole or the Darkloid beside him is the board's
-	 * beat, not a dead decision on the way) */
+	 * beat, not a dead decision on the way; so is the siege once his
+	 * DarkHoles are gone: his ring freed so his heal stops, and the rests
+	 * between his two or three battles) */
 	const Option *top = &opt[best];
-	bool strike = (top->cmd == CMD_FIGHT && top->cls / 2 % 32 == MAP_BOSS) || (top->cmd == CMD_LIB && top->t >= 0 && K(top->t) == LIB_HOLE);
+	bool ring = !lib_holes_left(&P.b) && ((top->cmd == CMD_LIB && top->t >= 0 && K(top->t) == LIB_RING) || top->cmd == CMD_PASS);
+	bool strike = (top->cmd == CMD_FIGHT && top->cls / 2 % 32 == MAP_BOSS) || (top->cmd == CMD_LIB && top->t >= 0 && K(top->t) == LIB_HOLE) || ring;
 	P.dead += sensible <= 1 && !strike;
 	P.strikes += strike;
 	++P.phases;
@@ -509,7 +526,10 @@ static void unit_fight(int t, int u) {
 	int d = dark_at(t), weak = P.weak[u] ? 15 : 0;
 	if (u == 0) {
 		battle_hurt(lib_harm(UNIT_DARKLOID, P.b.act) * (100 + rr(151)) / (weak ? 140 : 100));
-		if (!down() && rr(100) < 80 - 6 * d + weak) P.b.unit[0].gone = true;
+		if (down()) return;
+		int bite = DARKLOID_BITE * (60 + rr(81)) / 100 * (100 - 3 * d + weak) / 100;
+		P.boss -= bite;
+		if (P.boss <= 0) P.b.unit[0].gone = true;
 		return;
 	}
 	battle_hurt(virus_harm() * 2 * (50 + rr(101)) / (weak ? 160 : 100));
@@ -617,7 +637,10 @@ static void enemy(void) {
 			if (!lib_guardian_step(&P.b, u, mx, my)) break;
 		strike(n->x, n->y, r->reach, r->all, lib_harm(n->kind, P.b.act));
 	}
-	if (!P.b.unit[0].gone) strike(P.b.boss_x, P.b.boss_y, lib_darkloid_reach(P.b.act), false, lib_harm(UNIT_DARKLOID, P.b.act));
+	if (!P.b.unit[0].gone) {
+		P.boss = lib_darkloid_heal(&P.b, P.boss, DARKLOID_FULL);
+		strike(P.b.boss_x, P.b.boss_y, lib_darkloid_reach(P.b.act), false, lib_harm(UNIT_DARKLOID, P.b.act));
+	}
 	P.shield = false;
 	for (int h = 0; h < P.b.nholes; ++h) {
 		int k = nearest_mate(P.b.hole_x[h], P.b.hole_y[h]);
@@ -672,6 +695,7 @@ static int play(const LibBoard *b, uint32_t seed, bool strip, int taste) {
 		P.mhp[k] = P.mmax[k];
 	}
 	P.op = LIB_OP_START;
+	P.boss = DARKLOID_FULL;
 	int order[LIB_TEAM], n = turn_order(order);
 	for (int phase = 1; phase <= PHASE_CAP; ++phase) {
 		memset(P.acted, 0, sizeof P.acted);

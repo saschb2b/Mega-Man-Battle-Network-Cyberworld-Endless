@@ -117,6 +117,9 @@ static void board_print(void) {
 		LB.b.route_x, LB.b.route_y, LB.b.traps);
 	fprintf(stderr, "liberation: the planner: %d of %d plays won, phases %d-%d-%d, dead %d of %d (%d strikes), moves %d, the route's %d\n", LB.b.m.wins, LB.b.m.plays,
 		LB.b.m.p25, LB.b.m.median, LB.b.m.p75, LB.b.m.dead, LB.b.m.phases, LB.b.m.strikes, LB.b.m.moves, LB.b.m.route);
+	fprintf(stderr, "liberation: tries before it rejected for (LIB_WHY:count)");
+	for (int w = 1; w < LIB_WHYS; ++w) if (LB.b.rejected[w]) fprintf(stderr, " %d:%d", w, LB.b.rejected[w]);
+	fputc('\n', stderr);
 	for (int y = 0; y < MAP_H; ++y) {
 		char row[MAP_W + 1];
 		bool any = false;
