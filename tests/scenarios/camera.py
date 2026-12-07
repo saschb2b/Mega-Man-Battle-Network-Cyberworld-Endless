@@ -49,21 +49,23 @@ MANY = {
 # (the player's clip: a teammate by the exit pad, the board's PHASE/PAR panel gone).
 def team_won():
     c = Course(('expect', 'mate1=Colonel 200/200 ready'))
-    # (seed 5's team board: four phases of a command each, the last DarkHole Colonel's in the fourth; in the fifth
-    # Colonel takes a BonusPanel and a panel, MegaMan walks to the Darkloid's ring and passes; in the sixth MegaMan
-    # frees a panel of the ring, and Colonel takes the Darkloid from it)
-    for _ in range(4):
+
+    def phase():
+        """MegaMan's command, play passed to Colonel, his, the Darkloids' phase paged."""
         c.command('next').take().win(1)
         c.add(RESULT, ('repeat', 'press A; wait 20', 'inplay=Colonel', 40), ('repeat', 'press A; wait 20', 'board=move', 40))
         c.command('next').take().win(1).paged()
-    c.add(('expect', 'darkholes=0'), ('expect', 'inplay=MegaMan'), ('do', 'press R; wait 10'),
-          ('repeat', 'press A; wait 20', 'inplay=Colonel', 40), ('repeat', 'press A; wait 20', 'board=move', 40))
+
+    # (seed 5's team board as #1037's and #1047's boards make it, par 11: a BonusPanel by the start, then a command
+    # each a phase, the DarkHoles closed by the third, a second BonusPanel in the fourth, the Darkloid's ring freed
+    # by Colonel in the fifth; in the sixth MegaMan faces the Darkloid, passes play to Colonel, who takes him)
     c.bonus()
-    c.command('next').take().win(1)
-    c.add(RESULT, ('repeat', 'press A; wait 20', 'inplay=MegaMan', 40), ('repeat', 'press A; wait 20', 'board=move', 40))
-    c.passed('next').add(('repeat', 'press A; wait 20', 'board=move', 60), ('expect', 'boardphase=6'), ('expect', 'inplay=MegaMan'))
-    c.command('next', faces='ring').take().win(1)
-    c.add(RESULT, ('repeat', 'press A; wait 20', 'inplay=Colonel', 40), ('repeat', 'press A; wait 20', 'board=move', 40))
+    for p in range(1, 6):
+        if p == 4:
+            c.bonus()
+        phase()
+    c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=6'), ('expect', 'inplay=MegaMan'), ('do', 'press R; wait 10'),
+          ('repeat', 'press A; wait 20', 'inplay=Colonel', 40), ('repeat', 'press A; wait 20', 'board=move', 40))
     c.command('darkloid').take().win(1)
     c.add(RESULT, ('expect', 'darkloid~deleted'), PRIZED,
           ('expect', 'inplay=MegaMan'), ('expect', 'camera=megaman'),
