@@ -212,6 +212,10 @@ void emu_encounter_set(const Encounter *e) {
 	 * as his story record has them, docs/game/bosses/) */
 	if (e->map_backdrop) bg = BG_MAP_OWN;
 	int song = e->song ? e->song : encounter_song[e->boss];
+	/* (a song past the record's byte, a grown slot's, begun by a hook on the battle's start: win_song.h; the boss theme in
+	 * the record) */
+	win_song_start(song > 0xFF ? song : -1);
+	if (song > 0xFF) song = encounter_song[e->boss];
 	/* (byte 1 is what BN6's escape roll weighs MegaMan's max HP against,
 	 * bn6f sub_8026F1A: where (max HP + 4) / 5 is more the escape is sure,
 	 * so 0 lets him leave at the first try) */

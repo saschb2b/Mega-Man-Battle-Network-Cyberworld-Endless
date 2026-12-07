@@ -414,9 +414,6 @@ int xsong_install(int xrom, int song, int fallback) {
 		static const uint8_t board_songs[] = { BN5_SONG_LIBERATION, BN5_SONG_MISSION_OPEN, BN5_SONG_LIB_WON, BN5_SONG_ONE_TURN_WIN };
 		for (size_t k = 0; XR[XROM_BN5_COLONEL_US].data && k < sizeof board_songs; ++k)
 			if (slot_of(XROM_BN5_COLONEL_US, board_songs[k]) < 0) copy_in(XROM_BN5_COLONEL_US, board_songs[k], false, SLOT_FIRST + X.nsongs);
-		/* then BN5's Final Battle, Nebula Grey's battle (docs/multirom/music.md), after every one before it */
-		if (XR[XROM_BN5_COLONEL_US].data && slot_of(XROM_BN5_COLONEL_US, BN5_SONG_FINAL_BATTLE) < 0)
-			copy_in(XROM_BN5_COLONEL_US, BN5_SONG_FINAL_BATTLE, false, SLOT_FIRST + X.nsongs);
 	}
 	int slot = slot_of(xrom, song);
 	return slot < 0 ? fallback : slot;
@@ -486,6 +483,9 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* (Nebula Grey's, issue #1057's claim: 0x6B by one movs, at the fixed slots' next up; 0x146 and 0x147 at the grown table's
 	 * last two its movs and adds #0xFF reach) */
 	{ XROM_BN5_COLONEL_US, 0x6B, 0x49 }, { XROM_BN5_COLONEL_US, 0x146, 0x1FD }, { XROM_BN5_COLONEL_US, 0x147, 0x1FE },
+	/* ... and his battle's, BN5's Final Battle, on BN6's music player 31, past the themes' slots (all twelve taken): begun by
+	 * the battle's start's hook (win_song.h) */
+	{ XROM_BN5_COLONEL_US, 0x17, 0x1FC, 31 },
 	/* (Team ProtoMan's Souls', the grown table's 0x340 up, docs/project/claims: GyroSoul's propeller set, BN5's 0x080102F4;
 	 * A on MeddySoul's grey capsule, BN5's 0x08024A20) */
 	{ XROM_BN5_COLONEL_US, 0x167, 0x340 }, { XROM_BN5_COLONEL_US, 0x69, 0x341 },
