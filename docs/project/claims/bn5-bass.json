@@ -2,18 +2,15 @@
   "branch": "bn5-bass",
   "what": "BN5's Bass (AI 19) moved into BN6's engine at seat 19 (Navi AI 45, ids 0x3F4-0x3F7), proved by xdiff, his Navi chips playing, a place in a run (issue #1057)",
   "takes": {
-    "enemy_ids": [
-      [
-        "0x3F4",
-        "0x3F7"
-      ]
-    ],
-    "navi_ai": [
-      [
-        "45",
-        "45"
-      ]
-    ]
+    "enemy_ids": [["0x3F4", "0x3F7"]],
+    "navi_ai": [["45", "45"]],
+    "free_rom": [["0x4C2000", "0x4C4FFF"], ["0x2BA000", "0x2CFFFF"]],
+    "list2": [["0x33", "0x33"]],
+    "list5": [["0xAA", "0xAA"]],
+    "navi_effects": [["0xB6", "0xBA"]],
+    "dispatch1": [["0x57", "0x57"]],
+    "dispatch3": [["0x72", "0x73"], ["0x82", "0x82"]],
+    "song_slots": [["0x4A", "0x4A"]]
   },
   "units": [
     "BN5 Navi Bass"
