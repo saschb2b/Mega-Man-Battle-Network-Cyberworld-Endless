@@ -1920,9 +1920,14 @@ chip sits out. His addresses and how each was read are in
 
 `bn4_kendoman_control` PASSes. **`kendoman_v1` PASSes** over its 1200
 fight frames: his decisions, his dashes and slashes, his afterimages, his
-banner attack's stop and statues, his sounds. MUTATIONS Not reached by
-`kendoman_v1`, MegaMan idle: his guard against a chip in use (state 9's
-test answers 0 throughout), his third kind 0x8B, and his SP's palette (3).
+banner attack's stop and statues, his sounds. Five mutations break his
+port and each is caught: his decision's CurAction off by one (t1), his
+afterimage's sprite at BN4's number (t11), his statue's at BN4's (t72),
+his sound 0x88 at the pool's second slot (t73) and his banner attack's
+wait left at BN4's count (t797). Not reached by `kendoman_v1`, MegaMan
+idle: his guard against a chip in use (state 9's test answers 0
+throughout), his slash of state 11 (its sound 0x8E and its effect), and his
+SP's palette (3).
 
 ## What tools/xnavirecipe.py needs for BN4
 

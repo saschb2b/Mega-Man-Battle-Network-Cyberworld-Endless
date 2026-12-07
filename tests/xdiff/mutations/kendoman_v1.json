@@ -16,12 +16,12 @@
   "what": "his afterimage's spawn word's sprite (BN4 0x080C20DC: movs r1,#0xd, the recipe's 0x55: OWN_SPRITE_MOVS) left at BN4's list 2 number: BN6's list 2 0x0D is another sprite"
  },
  {
-  "name": "KendoMan's sound 0x8E at the pool's first slot",
+  "name": "KendoMan's sound 0x88 at the pool's second slot",
   "spec": "kendoman_v1",
   "poke": [
-   "080C236A:2032"
+   "080C2460:2033"
   ],
-  "what": "his slash's sound 0x8E (BN4 0x080C236A: movs r0,#0x8e, the recipe's pool slot 0x33) made the pool's first slot, 0x32: his 0x88 where BN4 plays 0x8E"
+  "what": "his lunge's sound 0x88 (BN4 0x080C2460: movs r0,#0x88, the recipe's pool slot 0x32) made the pool's second slot, 0x33: his 0x8E where BN4 plays 0x88"
  },
  {
   "name": "KendoMan's banner attack's wait at BN4's count",
