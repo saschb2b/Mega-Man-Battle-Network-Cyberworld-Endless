@@ -4200,7 +4200,7 @@ static const XvImm laserman_imms[] = {
 };
 static const XvNumber laserman_numbers[] = {
 	{ 0x080D58E4, 0x0B05FF08, 0x0B05FF08 },   /* a collision region's spawn word (LaserMan's third kind 0x41's, 0x080D58CE, its r4 to 0x080CD81E), as 0x0405FF09 with its first and last bytes its own */
-	{ 0x080E3E00, 0x00000170, 0x000002E1 },   /* its attack's name, BN4's chip 368, at BN6's id 737 (xreg4_names: a name alone) */
+	{ 0x080E3E00, 0x00000170, 0x000002EB },   /* its attack's name, BN4's chip 368, at BN6's id 747 (xreg4_names: a name alone) */
 	{ 0x080C0188, 0x00000101, 0x00000033 },   /* its sound 0x101 (a pool word, past a byte in BN4): BN4's copied into BN6's empty slot 0x33, on its player 7 */
 	{ 0x080E3DA4, 0x00000102, 0x00000063 },   /* its sound 0x102 (a pool word, past a byte in BN4): BN4's copied into BN6's empty slot 0x63, on its player 6 */
 	{ 0x080E3EB8, 0x00000103, 0x000000D0 },   /* its sound 0x103 (a pool word, past a byte in BN4): BN4's copied into BN6's empty slot 0xd0, on its player 5 */

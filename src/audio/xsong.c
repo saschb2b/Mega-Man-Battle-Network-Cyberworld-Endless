@@ -538,6 +538,8 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	 * cube's break */
 	{ XROM_BN4_RED_SUN_US, 0xAA, SONG_GROWN_FIRST + 0x136 }, { XROM_BN4_RED_SUN_US, 0x150, SONG_GROWN_FIRST + 0x137 },   /* (0x310, 0x311) */
 	{ XROM_BN4_RED_SUN_US, 0xA3, SONG_GROWN_FIRST + 0x138 },   /* (0x312) */
+	/* ... LaserMan's Navi chip's (docs/project/claims/bn4-laserman-1057.json): his laser */
+	{ XROM_BN4_RED_SUN_US, 0x103, SONG_GROWN_FIRST + 0x13E },   /* (0x318) */
 	/* BN4's late families' (tools/xrecipe_bn4.py's LATE_SOUND_SLOTS), the grown table's 0x380 up (xvirus_recipe.h
 	 * XV_BN4_GROWN_SLOT_FIRST; docs/rom/sound.md, The song table grown): Kilby's, MagTect's (its 0xF8 the chips' 0x202 above) */
 	{ XROM_BN4_RED_SUN_US, 0xCD, SONG_GROWN_FIRST + 0x1A6 }, { XROM_BN4_RED_SUN_US, 0xB8, SONG_GROWN_FIRST + 0x1A7 },   /* (0x380, 0x381) */

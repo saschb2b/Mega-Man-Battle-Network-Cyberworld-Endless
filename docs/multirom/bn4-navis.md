@@ -1911,7 +1911,7 @@ eleven decisions an earlier attempt left open (12 November 2026) closed so:
   left the flag unset (`laserman_v1` at t1, his collision's +0x3E).
 - **DarkLase on the banner**: his fourth kind 0x1A loads BN4's chip name 368
   (DarkLase) 0x1C bytes before its side's banner call, past the window
-  ColdMan's IceCube needed (0x18; now 0x20); its name has BN6's id 737
+  ColdMan's IceCube needed (0x18; now 0x20); its name has BN6's id 747
   (`xreg4_names`), a name alone.
 - **His strikes' collision word** `0x0B05FF08` (his third kind 0x41's, r4
   to `0x080CD81E`) a number, as `0x0405FF09`.

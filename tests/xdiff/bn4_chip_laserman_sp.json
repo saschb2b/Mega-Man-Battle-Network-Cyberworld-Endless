@@ -1,0 +1,81 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "04@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 300,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "BN4's LasrMnSP (its chip 273) against the registry's row for it (id 719), the chip's own LaserMan (BN4's first kind 0x4E) moved by tools/xchiprecipe_bn4.py as a unit of kind navi (support 0x43 as BN6's grown Navi routine 0xC3, run by BN6's Navi chip object under its Navi family, its waits BN4's object's 0x0A and 0x14 through the unit's stubs as ColdMan's; docs/multirom/bn4-chips.md): picked on the first Custom screen and used at fight frame 30 against BN4's MettaurSP at (5,2), MegaMan's row. The chip runs inside its time freeze: LaserMan appears and fires his laser down the row, its way turned by his user's held keys (none held: XC4_AI_OF_SIDE's AI data, its keys at BN6's +0x2A).",
+ "folder4": [
+  "1711"
+ ],
+ "folder6": [
+  "2CF:0B"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman"
+}

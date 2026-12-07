@@ -100,7 +100,7 @@ band):
 | ThunderMan | 3, 4 | V1 800 at 800; V2 1200 at 1200 |
 | WindMan | 3, 4 | V1 800 at 800; V2 1200 at 1200 |
 | SearchMan | the deep's 5, 6 | V2 1200 at 1200 |
-| LaserMan | the deep's 5, 6 (BN4's Undernet) | V1 1000 at 1000; V2 1400 at 1400 |
+| LaserMan | the deep's 5, 6 (BN4's Undernet) | V2 1400 at 1400 |
 | JunkMan | the deep's 5, 6 | V2 1100 at 1100; V3 1500 at 1500 |
 
 ## The fight

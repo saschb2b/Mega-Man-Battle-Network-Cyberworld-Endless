@@ -744,7 +744,7 @@ BANNER = {
 }
 # the attacks' names the banner shows: BN4's chip id (its names' archive's entry, past its chips) -> the id BN6's tables
 # name it at (src/core/xchips_registry.h xreg4_names: a name alone, never a chip a run hands out)
-BANNER_NAMES = {0x17E: 736, 0x170: 737}   # IceCube (ColdMan's), DarkLase (LaserMan's)
+BANNER_NAMES = {0x17E: 736, 0x170: 747}   # IceCube (ColdMan's), DarkLase (LaserMan's)
 
 
 def banner(f):
