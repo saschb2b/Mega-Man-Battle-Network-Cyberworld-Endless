@@ -9,6 +9,7 @@
 #include "rom.h"
 
 #define BUS 0x08000000u
+#define NO_PLATE 0xFF   /* (a Navi BN4's bracket has no plate of: proved[].plate) */
 
 /* The proved: BN4's V1 enemy id (his seat (id - BN4_NAVI_FIRST_ID) / 4), his plate on BN4's bracket (BN4_ENTRANT_ID, named
  * BN4_PLATE_*, tied to his Navi from BN4's data: docs/multirom/bn4-tournament.md, Each plate's Navi), his overworld sprite's
@@ -33,6 +34,9 @@ static const struct {
 	{ 0xB8, BN4_PLATE_BURNERMAN, BN4_OW_BURNERMAN, 1, BN4_OW_VIEWS, { "BurnerMan", "The Roaring Burner", GUARDIAN_NO_MUGSHOT, -1, 240, 112, 40 } },   /* tests/xdiff/burnerman_v1.json */
 	{ 0xBC, BN4_PLATE_COLDMAN, BN4_OW_COLDMAN, 6, BN4_OW_VIEWS, { "ColdMan", "The Biting Frost", GUARDIAN_NO_MUGSHOT, -1, 136, 208, 248 } },   /* tests/xdiff/coldman_v1.json */
 	{ 0xA0, BN4_PLATE_METALMAN, BN4_OW_METALMAN, 9, BN4_OW_VIEWS, { "MetalMan", "The Grinding Gears", GUARDIAN_NO_MUGSHOT, -1, 224, 72, 72 } },   /* tests/xdiff/metalman_v1.json */
+	/* (LaserMan: no plate on BN4's bracket, no overworld sprite or mugshot in Red Sun's lists 6 and 8 (docs/rom/bn4.md, Sprite
+	 * lists): met in the deep alone, in a HeelNavi's body, as Nebula's two and Team ProtoMan's five; xguardian_bn4_deep) */
+	{ 0xD0, NO_PLATE, 0, 4, BN4_OW_VIEWS, { "LaserMan", "The Piercing Beam", GUARDIAN_NO_MUGSHOT, -1, 232, 72, 88 } },   /* tests/xdiff/laserman_v1.json */
 	{ 0xD4, BN4_PLATE_KENDOMAN, BN4_OW_KENDOMAN, 3, BN4_OW_VIEWS_FRONT, { "KendoMan", "The Kendo Master", GUARDIAN_NO_MUGSHOT, -1, 88, 104, 184 } },   /* tests/xdiff/kendoman_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
@@ -60,7 +64,14 @@ const Guardian *xguardian_bn4_look(int navi) {
 
 int xguardian_bn4_plate(int navi) {
 	int k = line_of(navi);
-	return k >= 0 ? proved[k].plate : -1;
+	return k >= 0 && proved[k].plate != NO_PLATE ? proved[k].plate : -1;
+}
+
+bool xguardian_bn4_deep(int navi, int group) {
+	/* (BN4's records set him in its deep group alone, 0x94: the Undernet's and Black Earth's maps; docs/rom/bn4.md, Battle
+	 * records) */
+	int k = line_of(navi);
+	return k >= 0 && proved[k].plate == NO_PLATE && !proved[k].ow && group == BN4_GROUP_DEEP;
 }
 
 int xguardian_bn4_ow(int navi) {

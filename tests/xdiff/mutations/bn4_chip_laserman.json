@@ -1,0 +1,34 @@
+[
+ {
+  "name": "LaserMan's chip: BN6's Navi object's last state its own again",
+  "spec": "bn4_chip_laserman",
+  "poke": [
+   "080E2B90:080E2C39:4"
+  ],
+  "what": "the word of BN6's Navi object's states that names its last state (BN6_CHIP_NAVI_IN_REF) BN6's own routine where the unit's install aims it at its waits' stub, as ColdMan's chip's: his spawner's word, a u32, clears the object's subfamily at +0x19, and BN6's last state steps MegaMan in no more"
+ },
+ {
+  "name": "LaserMan's chip's routine GutsMan's chip's",
+  "spec": "bn4_chip_laserman",
+  "poke": [
+   "08C07B74:85:1"
+  ],
+  "what": "record 718's subfamily 0x85 (the grown chip table, +0xC), GutsMan's chip's entry of BN6's grown Navi routines, where LaserMan's is 0xC3: GutsMan's shockwave, no laser"
+ },
+ {
+  "name": "LaserMan's chip's power another",
+  "spec": "bn4_chip_laserman",
+  "poke": [
+   "08C07B82:0050:2"
+  ],
+  "what": "the registry's record 718's power (the grown chip table, +0x1A) 80 where BN4's LaserMan has 100: the Mettaur left more"
+ },
+ {
+  "name": "LaserMan's chip's Navi spawned at BN4's number",
+  "spec": "bn4_chip_laserman",
+  "poke": [
+   "080CAD9C:204E"
+  ],
+  "what": "his spawner's movs r0,#0x4e (the chip's Navi, the first kind's 0x4E, the recipe's dispatch number 0xA4) left at BN4's: another type of BN6's dispatch spawned, no LaserMan"
+ }
+]

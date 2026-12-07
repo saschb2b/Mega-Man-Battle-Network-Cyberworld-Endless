@@ -174,10 +174,12 @@
 #define XN_BN4_HELD_CHIP   1
 #define XN_BN4_HELD_WITH   2
 
-/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis') */
+/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis', or
+ * DarkMegaMan's, xnavi_player.h) */
 static inline bool xn_code_at(uint32_t a) {
 	return (a >= XN_CODE && a < XN_ART) || (a >= XN_MORE && a < XN_MORE_ART) || (a >= XN_TEAM_CODE && a < XN_TEAM_ART) ||
-		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART);
+		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART) ||
+		(a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
 }
 /* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's or XN_GREY_ART's) */
 static inline bool xn_art_room(uint32_t a, uint32_t n) {
@@ -262,6 +264,9 @@ typedef struct { uint32_t at; uint8_t rd, rb; uint16_t was, now; } XnFar;
  * (XN_R0_ANY: left as the call before leaves it) (xnavi_init.c) */
 typedef struct { XvRef call; uint32_t r0; } XnPreCall;
 #define XN_R0_ANY 0xFFFFFFFFu
+/* ... `r0` XN_R0_GATE: `call` a test whose flags its update branches on (BN4's LaserMan's time-stop test before his two calls,
+ * 0x080BFB70: bl 0x08007948; bne past them), the calls after it skipped where it leaves NE */
+#define XN_R0_GATE 0xFFFFFFFEu
 
 typedef struct {
 	XVirusFamily code;          /* its code and records as a family's: .ai its Navi AI index, .first_id its first id, .home its home,
@@ -296,6 +301,9 @@ typedef struct {
 	const XnPreCall *pre;       /* its update's calls between its pre-step and its runner, made by its hook A's shim (its .hook_a then
 	                               BN6's empty hook), NULL none */
 	int npre;
+	bool pre_r4;                /* its hook A's shim gives r4 its +0 byte (BN6's own bits 0x24 cleared) before its calls, as BN4's object runner
+	                               leaves it (ldrb r4,[r5,#0], 0x08003166) for an update whose calls come before its pre-step: BN4's LaserMan's,
+	                               whose strike's spawn keeps r4 as it finds it (0x080BFCC8) */
 	bool runner_r4;             /* its states run with r4 its +0 byte, as BN4's Navi runner runs them (the object runner's ldrb r4,[r5,#0]
 	                               at 0x08003166 kept), through stubs of its home (xnavi_init.c), where BN6's state caller (0x0801B9E6)
 	                               gives r4 its AI data: BN4's JunkMan's, whose state's spawn keeps r4 at the object's +4 */

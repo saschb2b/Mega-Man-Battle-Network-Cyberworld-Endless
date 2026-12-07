@@ -1,0 +1,17 @@
+{
+ "name": "a MegaMan of the player's kind's own sprite",
+ "part": "obj",
+ "player_kind": true,
+ "sprite_offsets": [
+  "0x01-0x03",
+  "0x05-0x07",
+  "0x0A-0x14",
+  "0x16-0x17",
+  "0x1C-0x37"
+ ],
+ "why": "DarkMegaMan, a MegaMan of the player's kind moved from BN5 (src/emu/xnavi_player.h), is drawn as the player kind draws any MegaMan: from each game's own MegaMan sprite (the player's set-up's sprite_load by the side's NaviStats +0x29 and +0x2C, BN5 0x08013F6C, BN6 0x08017318), whose frames, their order and their durations differ, as \"MegaMan's own sprite\" has it for MegaMan. His animation (+0x00), his palette (+0x04: BN5's AI 23's 2, xnavi_player.c's hook) and the sprite (+0x18) are compared.",
+ "evidence": [
+  "darkmegaman_v1 at t1: his sprite state's data pointers +0xAC-+0xB4 BN5 ('sprite data', 68, 22212, 1328), BN6 ('sprite data', 96, 26304, 1656): BN5's MegaMan sprite at 0x081C9800, BN6's at 0x081D8000",
+  "BN5's ref trace: his sprite set from 0x08013F77 with the CRC of MegaMan's own (0xCAB47AF2)"
+ ]
+}

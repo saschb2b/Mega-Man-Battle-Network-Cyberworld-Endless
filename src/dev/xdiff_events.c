@@ -576,12 +576,17 @@ static bool range_of(const XVirusFamily *f, const XvMoved *m) {
 	return false;
 }
 
+/* BN5's moved Navis, k from 0 to bn5_navis(): the Navis' recipes (xnavi_bn5.h), then DarkMegaMan, one of the player's kind
+ * (xnavi_player.h), whose code is watched as theirs is */
+static int bn5_navis(void) { return xnavi_bn5_count + 1; }
+static const XNavi *bn5_navi(int k) { return k < xnavi_bn5_count ? xnavi_bn5[k] : xnavi_player_moved; }
+
 /* whether a moved range is a block or clone of a moved Navi's that moved a type a used chip unit runs as shared: its copy is
  * the one the unit's objects run, keyed as the unit's own (Football's ball, the third kind's 0x95, runs GridMan's copy: its
  * burst's effect at 0x080D952A is the Program Advance's call), as spec_code takes a family's sharer's */
 static bool navi_shared(const XvMoved *m) {
-	for (int k = 0; k < xnavi_bn5_count; ++k) {
-		const XVirusFamily *f = &xnavi_bn5[k]->code;
+	for (int k = 0; k < bn5_navis(); ++k) {
+		const XVirusFamily *f = &bn5_navi(k)->code;
 		bool mine = false;
 		for (int u = 0; u < xchips_bn5_count && u < XC_UNITS && !mine; ++u) mine = unit_used[u] && moved_for(f, &xchips_bn5[u].code);
 		if (mine && range_of(f, m)) return true;
@@ -613,12 +618,12 @@ void xd_log_navis(const int *ids5, int n) {
 }
 
 bool xd_navi_copy_apart(const int *ids5, int n, uint32_t to) {
-	for (int k = 0; k < xnavi_bn5_count; ++k) {
-		const XVirusFamily *f = &xnavi_bn5[k]->code;
+	for (int k = 0; k < bn5_navis(); ++k) {
+		const XVirusFamily *f = &bn5_navi(k)->code;
 		bool in = false;
 		for (int b = 0; b < f->nblocks && !in; ++b) in = to >= f->blocks[b].at && to < f->blocks[b].at + (f->blocks[b].end - f->blocks[b].start);
 		if (!in) continue;
-		for (int v = 0; v < xnavi_bn5[k]->versions; ++v)
+		for (int v = 0; v < bn5_navi(k)->versions; ++v)
 			for (int i = 0; i < n; ++i)
 				if (f->names[v] == ids5[i]) return false;
 		return true;
@@ -638,8 +643,9 @@ bool xd_bn5_family_copy(uint32_t to) {
 /* whether a moved range is a block or clone of a Navi among the spec's foes (another Navi's copy of BN5's engine code, the
  * Dark Soul's of its chip AI's region, is its engine's there, as the families' are in spec_code) */
 static bool navi_code(const XvMoved *m) {
-	for (int k = 0; k < xnavi_bn5_count; ++k) {
-		const XNavi *n = xnavi_bn5[k];
+	for (int k = 0; k < bn5_navis(); ++k) {
+		const XNavi *n = bn5_navi(k);
+		if (n == xnavi_player_moved && xnavi_player_engine_copy(m->from)) continue;   /* (his copies of the player's engine code) */
 		bool mine = false;
 		for (int v = 0; v < n->versions && !mine; ++v)
 			for (int i = 0; i < nspec_ids && !mine; ++i) mine = n->code.names[v] == spec_ids[i];

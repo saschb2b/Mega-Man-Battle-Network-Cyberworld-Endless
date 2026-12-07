@@ -3,7 +3,7 @@ type: Design
 title: "BN4's chips in a run"
 description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the NetPass's full set (unit 8, protocol v17): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T22:30:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -1483,7 +1483,27 @@ V1, settled for all of them.
   states (BN6's spawn 21 frames before GutsMan's, as the stubs set it;
   BN4's 19), in the turn and banner steps each engine runs as its own,
   not traced further.
-- **KendoMan is the fifth** (7 December 2026: id 721, BN4's support 0x37
+- **LaserMan is the fifth** (7 December 2026: id 718, BN4's support 0x43
+  at BN6's grown Navi routine 0xC3, and LasrMnSP, 719, with it; LasrMnDS,
+  720, waits as GutsMan's and ColdMan's DS do). His Navi (the first kind's
+  0x4E, the moved LaserMan's sprite) appears and fires his laser down the
+  row. His object (the fourth kind's 0x75) is ColdMan's instruction for
+  instruction but for the spawner it calls, so the unit takes its waits
+  (0x0A, 0x14) and its word from ColdMan's (`OBJECTS`, `WAITS`). His
+  sprite's unpacking is the stub ColdMan's is. His SP and DS turn the
+  laser by the user's held keys: BN4's AI data of the user's side
+  (`BN4_AI_OF_SIDE`, one a side), its keys' second set at +0x24. BN6 keeps
+  a pool, a player's AI data at his object's +0x58, so the call is a
+  routine of the project's (`XC4_AI_OF_SIDE`, the side's first actor as
+  `XC4_FIRST_ACTOR` finds him, then his +0x58, in the chips' stubs room
+  grown by 0x20) and the load reads BN6's +0x2A, where BN6's keys' twin
+  (`0x08012DFC`) writes BN4's +0x24. His laser's sound is the grown
+  table's 0x318. `bn4_chip_laserman` and `bn4_chip_laserman_sp` pass over
+  300 frames, four mutations caught (the object's last state BN6's again,
+  GutsMan's routine, another power, his Navi at BN4's number). **Not
+  reached:** a key held as the SP fires (no spec holds
+  one), so the turned laser is not compared.
+- **KendoMan is the sixth** (7 December 2026: id 721, BN4's support 0x37
   at BN6's grown Navi routine 0xB7; KendMnSP and KendMnDS, 722 and 723,
   wait as ColdMan's SP and DS do). His Navi (the first kind's 0x43, the
   moved KendoMan's sprite and his afterimages, the Navi's own code run by

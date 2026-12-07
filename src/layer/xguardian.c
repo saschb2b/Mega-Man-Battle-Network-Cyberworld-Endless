@@ -6,6 +6,7 @@
 
 #include "bn4.h"
 #include "bn5.h"
+#include "bn5_darkmega.h"
 #include "bn6.h"
 #include "chips.h"
 #include "data.h"
@@ -19,12 +20,15 @@
 #include "xchips_registry.h"
 #include "xnavi.h"
 #include "xnavi_install.h"
+#include "xnavi_player.h"
 #include "xrecords.h"
 
 #define XROM XROM_BN5_COLONEL_US
 
 /* (his BN6 enemy id at `version`, 0 V1 .. 3 SP; -1 none) */
 static int xguardian_id(int navi, int version) {
+	/* (DarkMegaMan, of the player's kind: his four ids his own, xnavi_player.h) */
+	if (navi == GUARDIAN_DARKMEGA) return version >= 0 && version < XN_PLAYER_VERSIONS && xnavi_bn6_id(BN5_DARKMEGA_V1) >= 0 ? XN_PLAYER_FIRST_ID + version : -1;
 	const uint8_t *d = XR[XROM].data;
 	int bn5 = d && guardian_bn5_ai(navi) >= 0 ? xrecords_navi_id(d, guardian_bn5_ai(navi), version) : 0;
 	return bn5 ? xnavi_bn6_id(bn5) : -1;
@@ -79,6 +83,7 @@ int xguardian_named(int xrom, int id) {
 
 int xguardian_hp(int navi, int version) {
 	if (guardian_bn4(navi)) return xguardian_bn4_hp(navi, version);
+	if (navi == GUARDIAN_DARKMEGA) return xnavi_player_hp(version);
 	return guardian_bn5_ai(navi) >= 0 ? xrecords_navi_hp(XROM, guardian_bn5_ai(navi), version, NULL) : -1;
 }
 
@@ -99,12 +104,14 @@ int guardian_element(int navi) {
 	if (guardian_older(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_nebula_grey(navi))
 		xrecords_navi_hp(XROM, guardian_bn5_ai(navi), 0, &e);
 	else if (guardian_bn4(navi)) e = xguardian_bn4_element(navi);
+	else if (navi == GUARDIAN_DARKMEGA) e = 0;   /* (a MegaMan: none, as BN5's player kind's struct1 has none) */
 	else e = navi > 0 ? enemy_element(enemy_id(1, navi, 0)) : 0;
 	return e > 0 ? e : 0;
 }
 
 int guardian_weakness(int navi) {
 	static const int beats[ELEM_WOOD + 1] = { 0, ELEM_AQUA, ELEM_ELEC, ELEM_WOOD, ELEM_FIRE };
+	if (navi == GUARDIAN_DARKMEGA) return 0;
 	if (!guardian_moved(navi)) return navi > 0 ? enemy_weakness(enemy_id(1, navi, 0)) : -1;
 	int e = guardian_element(navi);
 	return e > 0 && e <= ELEM_WOOD ? beats[e] : 0;

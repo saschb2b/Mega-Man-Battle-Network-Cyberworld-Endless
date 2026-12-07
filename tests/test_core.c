@@ -7565,12 +7565,18 @@ static void super_records(void) {
 	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
 		int navi = xguardian_bn4_navi(k), four = xguardian_bn4_ow(navi) == BN4_OW_WINDMAN;
+		if (!xguardian_bn4_ow(navi)) continue;   /* (one with no sprite of BN4's stands in a HeelNavi's body: below) */
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&
 			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ||
 			xguardian_bn4_ow(navi) == BN4_OW_KENDOMAN ? 5 : 7);
 	}
 	CHECK(bn4, "super: BN4's guardians face across the screen in their sprites' own views");
+	/* (LaserMan, whom Red Sun draws on no map and no bracket: a HeelNavi's body, the deep alone where BN4's deep group's area
+	 * dresses it, in no tournament; docs/game/bosses/bn4-navis.md) */
+	CHECK(guardian_body(GUARDIAN_BN4_LASERMAN, GUARDIAN_FACE_LEFT).index == GUARDIAN_HEEL_SPRITE && xguardian_bn4_plate(GUARDIAN_BN4_LASERMAN) < 0 &&
+		xguardian_bn4_deep(GUARDIAN_BN4_LASERMAN, BN4_GROUP_DEEP) && !xguardian_bn4_deep(GUARDIAN_BN4_LASERMAN, BN4_GROUP_PARK) &&
+		!xguardian_bn4_deep(GUARDIAN_BN4_COLDMAN, BN4_GROUP_DEEP), "super: LaserMan in a HeelNavi's body, the deep's alone");
 	CHECK(super_cybeast_form(0) == SUPER_CYBEAST_V1 && super_cybeast_form(1) == SUPER_CYBEAST_SP && super_cybeast_form(4) == SUPER_CYBEAST_SP,
 		"super: Gregar SP after the first Net");
 	CHECK(super_song(SUPER_BASS) == 0x16 && super_song(SUPER_CYBEAST) == 0x17, "super: their records' themes");
