@@ -3,7 +3,7 @@ type: Feature
 title: "Stage 4, as built: BN5's Darkloids"
 description: "Stage 4, BN5's Darkloids: each mission's, BlizzardMan, ShadeMan, CosmoMan, CloudMan and DarkMegaMan moved into BN6's engine and proven frame by frame, the board's Darkloid picked by act (`run_darkloid`) in his own sprite, fought at the act's band."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T01:50:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 ---
 
 # Stage 4, as built: BN5's Darkloids (25 October 2026)
