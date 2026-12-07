@@ -1,0 +1,10 @@
+{
+ "bn4": "0xA3",
+ "bn6": "0x312",
+ "clock": "state",
+ "chips": [
+  "0x10A"
+ ],
+ "what": "ColdMan's ice cube's break 0xA3, its copy",
+ "why": "Played by the chip's ice cube as it breaks (BN4's third-kind 0xA3: movs r0,#0xa3 at 0x080E1588, its bl to PlaySoundEffect at 0x080E158A); BN6: the copy's bl aimed at a shim of the unit's home that makes r0 0x312 and goes on to BN6's PlaySoundEffect (XvSoundCall), a state's: BN4's song 0xA3 copied into slot 0x312 of BN6's grown song table. In this chip's specs alone, over GutsMan's row (his pool's 0x33) and ColdMan the Navi's (0x63)"
+}

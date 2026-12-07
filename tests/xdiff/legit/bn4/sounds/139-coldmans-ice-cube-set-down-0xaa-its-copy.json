@@ -1,0 +1,10 @@
+{
+ "bn4": "0xAA",
+ "bn6": "0x310",
+ "clock": "state",
+ "chips": [
+  "0x10A"
+ ],
+ "what": "ColdMan's ice cube set down 0xAA, its copy",
+ "why": "Played by the chip's ice cube's init (BN4's third-kind 0xA3, moved with ColdMan's Navi chip's unit: movs r0,#0xaa at 0x080E148A, its bl to PlaySoundEffect at 0x080E148C) and by the chip's ColdMan where he kicks more than one obstacle (0x080CC13C); BN6: each bl aimed at a shim of the unit's home that makes r0 0x310 and goes on to BN6's PlaySoundEffect (XvSoundCall), a state's: BN4's song 0xAA copied into slot 0x310 of BN6's grown song table (src/emu/xchips_bn4.c, src/audio/xsong.c XSOUNDS). In this chip's specs alone (\"chips\"), over RockCube's row (BN6 sets its own cube down with its 0x112) and ColdMan the Navi's (his pool's 0xD0)"
+}

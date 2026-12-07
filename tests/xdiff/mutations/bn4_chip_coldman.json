@@ -1,0 +1,50 @@
+[
+ {
+  "name": "BN6's Navi object's last state its own again",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "080E2B90:080E2C39:4"
+  ],
+  "what": "the word of BN6's Navi object's states that names its last state (BN6_CHIP_NAVI_IN_REF) BN6's own routine where the unit's install aims it at its waits' stub: the Navi's word, a u32, cleared the object's subfamily at +0x19, which BN6's last state reads as 0 and steps MegaMan in no more"
+ },
+ {
+  "name": "the cube's hit bits read at BN4's place",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "080E14FA:7B40"
+  ],
+  "what": "the cube's copy's ldrb r0,[r0,#0xf] (BN6_COLL_HIT, the recipe's COLL4TO6 row 0x0D) BN4's #0xd again: BN6's collision +0xD holds no hit's bits, the kicked cube never slides"
+ },
+ {
+  "name": "the kick's bits none the cube reads",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "080CC298:2701"
+  ],
+  "what": "the Navi's copy's kick (movs r7,#0x21 at BN4 0x080CC298) given bits 0x01 alone, none of the 0xFC the cube tests: it stays where it was set down"
+ },
+ {
+  "name": "the cube's speed halved",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "080E1494:00010000:4"
+  ],
+  "what": "the cube's speed (its literal 0x00020000 at BN4 0x080E1494, times its direction into its +0x40) 0x00010000: it reaches the Mettaur later"
+ },
+ {
+  "name": "ColdMan's routine GutsMan's chip's",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "08C07A6C:85:1"
+  ],
+  "what": "record 712's subfamily 0x85 (the grown chip table, +0xC), GutsMan's chip's entry of BN6's grown Navi routines, where ColdMan's is 0xC9: GutsMan's shockwave down the row, no cube"
+ },
+ {
+  "name": "ColdMan's power another",
+  "spec": "bn4_chip_coldman",
+  "poke": [
+   "08C07A7A:0050:2"
+  ],
+  "what": "the registry's record 712's power (the grown chip table, +0x1A) 80 where BN4's ColdMan has his own: the Mettaur left more"
+ }
+]
