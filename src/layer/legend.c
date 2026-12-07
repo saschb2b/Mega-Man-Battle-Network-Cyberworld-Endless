@@ -47,9 +47,15 @@ static const Legend *of(int navi) {
 
 bool legend_navi(int navi) { return of(navi) != 0; }
 
-int legend_act(int navi) { return of(navi) ? of(navi)->act : -1; }
+int legend_act(int navi) {
+	const Legend *l = of(navi);
+	return l ? l->act : -1;
+}
 
-int legend_game(int navi) { return of(navi) ? of(navi)->xrom : -1; }
+int legend_game(int navi) {
+	const Legend *l = of(navi);
+	return l ? l->xrom : -1;
+}
 
 int legend_at(int k) { return k >= 0 && k < NLEGENDS ? legends[k].navi : 0; }
 
