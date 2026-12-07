@@ -1500,7 +1500,11 @@ V1, settled for all of them.
   gone: BN4's freed slot keeps his last panel, BN6's step-in object takes
   that first-kind slot, so the region reads another panel, off the field
   in both (legit.json's bn4 `stale_owner`). `bn4_chip_kendoman` passes
-  over 300 frames (a 250 HP MettaurEX left 40 in both).
+  over 300 frames (a 250 HP MettaurEX left 40 in both), two mutations
+  caught: his Navi spawned at BN4's type, and his clear of the object's
+  word read at ColdMan's +0x4C (the freeze never ends). **Not compared:**
+  his sprite, effects and element inside the freeze (three mutations of
+  them passed and were dropped).
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support
