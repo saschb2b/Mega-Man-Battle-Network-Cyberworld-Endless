@@ -1876,8 +1876,7 @@ his seat 22 by his BN4 id (216), in the tournament's pool on his plate 0x10
   is aimed at a shim of his home that makes both in turn, as JunkMan's
   hook A's does his calls before the runner; BN6's Navi frame runs it
   before the present, which puts out his collision alone, so the order is
-  not seen. Both wait on the time-stop test (`STOP_GATED`), his recorders'
-  update on the fight's flags (`FIGHT_GATED`).
+  not seen. Both wait on the time-stop test (`STOP_GATED`).
 - **His attacks by a table and by subtraction**: his decision takes
   CurAction 10 or 11 (FastFwd, Rewind) from a table by +0x83 (`ACTION_TABLES`,
   its bytes BN6's 12 and 13), and their states make an index of his
@@ -1902,7 +1901,12 @@ his seat 22 by his BN4 id (216), in the tournament's pool on his plate 0x10
 
 `bn4_videoman_control` PASSes. **`videoman_v1` matches BN4's battle over
 t1-t431** and parts at t432 on his recorders' sprite frames (the third
-kind 0x5B's +0x98), which is open. Its seed's first word, 0x1234567B,
+kind 0x5B's +0x98), which is open: their frame's count, which runs by
+the fight's frames in both (legit.json's bn4 `navi_opening_art`), holds a
+frame and then steps twice as he sets his afterimage out, at BN4's t430
+and a frame later in BN6 with him, while no field of their own changes;
+gating their update on the fight's flags (`FIGHT_GATED`) changes nothing
+there. Its seed's first word, 0x1234567B,
 is chosen: his first decision runs at BN4's opening's last frame, before
 column 4's panels carry 0x10000000, and a frame into the fight in BN6,
 after; his first step lists six panels in BN4 and four in BN6, and the

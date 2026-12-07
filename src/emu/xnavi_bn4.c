@@ -4138,7 +4138,7 @@ static const XvPair videoman_calls[] = {
 	{ 0x08007A12, 0x0800A18E },   /* project:research, SAME */
 	{ 0x08007A74, 0x0800A2D8 },   /* map:bytes, SAME */
 	{ 0x08007A80, 0x0800A2E4 },   /* map:bytes, SAME */
-	{ 0x08007A8C, XV_FIGHT_FLAGS },   /* the battle's flags, bit 0 from the fight's second frame: his objects no state runs begin with his first own state, a frame into BN6's fight (FIGHT_GATED) */
+	{ 0x08007A8C, 0x0800A2F0 },   /* map:bytes, SAME */
 	{ 0x08007EFA, 0x0800A9EC },   /* map:bytes, SAME */
 	{ 0x08009A86, 0x0800C8F8 },   /* project:research, LAYOUT */
 	{ 0x08009ABC, 0x0800C90A },   /* project:billy, DIFF (audited) */

@@ -160,7 +160,6 @@ FIGHT_FLAGS4 = 0x08007A8C
 FIGHT_GATED = {
     0x32: "ThunderMan's companion's update (0x080C3B42) and his cloud's (0x080DAB26): each gated on bit 0, else the paused "
           "blink alone; thunderman_v1's cloud a step ahead at the battle's offset before (+7 2 against 1 at t1)",
-    0x2F: "VideoMan's recorders' update (the third kind 0x5B, 0x080D8DD0): gated on bit 0, else the paused sprite step alone",
 }
 # ... and where they wait on the battle's time-stop test instead (BN4's 0x08007948: the flags' bit 4, set through the paused
 # opening; BN6's 0x0800A098 the same body), every call of it in his recipe aimed at XV_FIGHT_STOP (bit 4 through the fight's
