@@ -111,7 +111,7 @@ static void tables(const XNavi *n) {
 }
 
 /* (BN6_PLAYER_FORM_NAME, r5 him) a moved MegaMan keeps his NameID, as BN5's set-up writes none; (BN6_PLAYER_COLL_ARG) his
- * collision's r3 is 3, and (BN6_PLAYER_PALETTE) his palette 2, as BN5's give his AI: each on to `user` where he is the one */
+ * collision's r3 is 3, as BN5's gives his AI: each on to `user` where he is the one (his palette BN6's own: xnavi_player.h) */
 static HookAct form_name(HookRegs *r, void *user) {
 	if (!player_is(r->r[5])) return HOOK_CONTINUE;
 	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
@@ -160,7 +160,6 @@ bool xnavi_player_install(int which) {
 		/* (his collision's r3 BN5's 3, as for an actor: BN6_PLAYER_COLL_ARG; the same hook's test, his NameID) */
 		hooked = emu_hook(BN6_PLAYER_FORM_NAME, form_name, (void *)(uintptr_t)BN6_PLAYER_FORM_NAME_END) &&
 			emu_hook(BN6_PLAYER_COLL_ARG, form_name, (void *)(uintptr_t)BN6_PLAYER_COLL_ARG_3) &&
-			emu_hook(BN6_PLAYER_PALETTE, form_name, (void *)(uintptr_t)BN6_PLAYER_PALETTE_ROWS) &&
 			emu_hook(BN6_PLAYER_DRAIN_READ, form_name, (void *)(uintptr_t)BN6_AI_DRAIN_DONE) && emu_hook(BN6_PLAYER_INIT_AI_NEXT, init_ai, NULL) &&
 			emu_hook(BN6_COUNTER_TIME_PLAYER, form_name, (void *)(uintptr_t)BN6_COUNTER_TIME_SET) &&
 			emu_hook(BN6_PLAYER_CAN_ACT, form_name, (void *)(uintptr_t)BN6_PLAYER_CAN_ACT_YES) &&

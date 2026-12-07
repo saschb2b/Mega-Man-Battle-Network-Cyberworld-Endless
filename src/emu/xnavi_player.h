@@ -53,10 +53,9 @@
                                                  where BN5's (0x0800E510) gives 3 to a player-kind actor of AI 23 too, DarkMegaMan (his
                                                  body's hit bits as an actor's): taken past for him to its movs r3,#3 */
 #define BN6_PLAYER_COLL_ARG_3   0x080107D0u
-#define BN6_PLAYER_PALETTE      0x08010042u   /* bl GetAIDataUnk0x48Flag in the player's palette (0x0801002C), r4 2 from its movs: the
-                                                 chip AI's flag 0x200 makes it 1; BN5's (0x0800DD8C) takes a player-kind actor of AI 23
-                                                 on with 2 (0x0800DDA4) to the NaviStats' rows: for him taken on to */
-#define BN6_PLAYER_PALETTE_ROWS 0x08010082u   /* ... BN6's (NaviStats +0x10's row added to r4) */
+/* (his palette BN6's own: the player's palette routine 0x0801002C gives a MegaMan under the chip AI, its flag 0x200 his from
+ * his spawn's end, 1, the chip AI's grey; BN5's 0x0800DD8C gives AI 23 its 2, the dark blues of BN5's MegaMan sprite, which
+ * BN6's sprite has none of, its 2 yellow: tests/xdiff/legit masks 057) */
 #define BN6_PLAYER_DRAIN_READ   0x080144A4u   /* ldrh r0,[r3,#0x36] in the player's drain (0x08014498: 1 HP a frame while his AI data
                                                  +0x36 is not 0), which BN5's chip AI keeps as its time (0xFFFF his): for him on to
                                                  BN6_AI_DRAIN_DONE (darkinvs.c's own hook at BN6_AI_DRAIN_TEST, before it, where it is

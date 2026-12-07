@@ -8,12 +8,12 @@
   "what": "his chips' table's first row (BN5 0x080F1F90, its copy at XN_PLAYER_CODE + 0x158) BN6's id 2 where the registry gives Cannon's 1: the chip his chip AI uses another (darkmegaman_v1 at his first chip, t65)"
  },
  {
-  "name": "DarkMegaMan's buster muzzle of another kind",
+  "name": "DarkMegaMan's buster run one turn longer",
   "spec": "darkmegaman_v1",
   "poke": [
-   "08CC8F58:240E"
+   "08CC69C8:2805"
   ],
-  "what": "his copy of BN5's buster family's muzzle (BN5 0x080EBAF0: movs r4,#0xD, the image object's kind; its copy at XN_PLAYER_CODE + 0x2658) made kind 0xE (darkmegaman_v1 at his first shot, t5)"
+  "what": "his AI's state 0 (BN5 0x080F1F00: cmp r0,#4, the turns of buster before his chip; its copy at XN_PLAYER_CODE + 0xC8) made cmp r0,#5: one more turn of his buster before a chip (darkmegaman_v1 at his first chip)"
  },
  {
   "name": "DarkMegaMan's struct2 row with another +4",

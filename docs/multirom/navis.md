@@ -487,7 +487,8 @@ into the battle engine).
   (the 0x5F's second compare, the cloud spawned as his 0x36, its sprite's
   number, the 0x0B's row 2's sprite, the search's type) and FAIL.
 - **DarkMegaMan** (BN5's ids 0x18E-0x190, mission 4's Darkloid; BN6's
-  ids 0x3F8-0x3FB, V1, V2, V3 and SP; `darkmegaman_v1`): no Navi of BN5's
+  ids 0x3F8-0x3FB, V1, V2, V3 and SP; `darkmegaman_v1`, `darkmegaman_v1_keys`,
+  `darkmegaman_sp`: PASS, five mutations FAIL): no Navi of BN5's
   Navi tables. BN5's ids table names his type 2, the player's kind, AI 23:
   he is a MegaMan the game drives, the player's object and states, his
   AI's routine reached from the player's AI state (BN5's state 6, BN6's 8)
@@ -521,5 +522,20 @@ into the battle engine).
   +0xF0), side 1's player's room at the pool's end, taken at his set-up
   (`darkinvs.c`). His HP his set-up's: 800 for V1-V3, 2000 for the SP
   (`BN5_DARKMEGA_HP`). He has no Navi chip in BN5, so none is registered.
+  BN5's engine tests his AI, 23, in nine places BN6's twins dropped: those
+  his battle reaches are hooks of his (`xnavi_player.h`: his NameID kept
+  past BN6's form name, his collision's r3, his counter time,
+  his readiness, his power step and mood step skipped, his charge time by
+  BN5's table, his HP drain held, his side's chip AI lists BN5's empty
+  ones); the two in attack family 0x2F, none of his chips', are left.
+  The differential reads him as one of the player's kind (`tests/xdiff/legit/`
+  maps `player_ai_index` and masks 053-055: his AI index, his moved family's
+  CurAction, his picked chip, MegaMan's own sprite and charge glow's place
+  as any MegaMan's), his copies of the engine code BN5's MegaMan runs too
+  as the engine's (`xnavi_player_engine_copy`), and DrkSword's strike, a
+  chip of BN6's by name (the registry's XREG_SAME), as each game's own dark
+  hit (mask 056); his palette BN6's chip AI's grey, as BN6's MegaMan sprite has no dark one (mask 057). The Dark Soul's chip records are made again once the
+  registry grew BN6's chip tables (`xnavi_dark_records_remake`): Quake1, a
+  moved chip, had none before.
   Where he fights, provisionally: a deep act's dark layer's Darkloid, guardian 23
   ([Stage 4, as built: BN5's Darkloids](../game/liberation/building/stage-4-darkloids.md)).
