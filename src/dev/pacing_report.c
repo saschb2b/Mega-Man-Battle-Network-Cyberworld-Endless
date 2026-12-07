@@ -22,7 +22,6 @@
 #include "run.h"
 #include "shop.h"
 #include "xguardian.h"
-#include "xguardian_bn4.h"
 #include "xrecords.h"
 #include "visitor_families.h"
 #include "visitors.h"

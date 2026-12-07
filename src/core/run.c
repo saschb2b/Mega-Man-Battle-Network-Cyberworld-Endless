@@ -14,7 +14,6 @@
 #include "season.h"
 #include "super_boss.h"
 #include "xguardian.h"
-#include "xguardian_bn4.h"
 
 Run run;
 
