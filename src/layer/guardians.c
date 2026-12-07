@@ -11,6 +11,8 @@
 #include "run.h"
 #include "text.h"
 #include "xguardian_bn4.h"
+#include "xnavi_recipe.h"
+#include "xnavi_sprites.h"
 
 /* Mugshots share their index with the Navi's overworld sprite (list 6);
  * Gregar has none for Falzar's Navis. Pose 24 is the signature move the
@@ -175,6 +177,14 @@ NpcBody guardian_body(int navi, int face) {
 	/* (Falzar's in their battle sprites: BN6's warp-in, their animation 3,
 	 * and its reverse, 4) */
 	if (navi >= 6 && navi <= 10) b = (NpcBody){ 0, 0x2E + navi, 0, face >= 1 && face <= 3, 3, -1, 4 };
+	/* (Nebula Grey, of whom BN5 draws no overworld sprite, the older Net's legend (docs/game/bosses/legends.md): in his battle
+	 * sprite as Falzar's in theirs, list 2's number of his seat (xnavi_sprites.h), where it is copied in and draws him; drawn
+	 * facing left, mirrored to face right; he shows and goes with the beam. A HeelNavi's body stood there before, which the
+	 * owner took for a bystander) */
+	if (navi == GUARDIAN_NEBULA_GREY) {
+		NpcBody own = { 2, XNAVI_SPRITE_FIRST + XN_SEAT(BN5_NAVI_NEBULA_GREY), 0, face >= 1 && face <= 3, -1, -1, -1 };
+		if (npc_sprite_shows(own.list, own.index, own.anim)) b = own;
+	}
 	return b;
 }
 
