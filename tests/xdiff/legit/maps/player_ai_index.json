@@ -1,5 +1,5 @@
 {
- "why": "AIData +1 of a MegaMan of the player's kind moved from BN5 (an object whose NameID is one of these BN5 ids: DarkMegaMan's 0x18E-0x190, its ids table's type 2, AI 23): the player kind's AI index, which BN6's player kind keeps at the same number (src/emu/xnavi_player.h XN_PLAYER_AI; docs/rom/navis.md, DarkMegaMan in BN6's engine), not a virus family's.",
+ "why": "AIData +1 of a MegaMan of the player's kind moved from BN5 (an object whose NameID is one of these BN5 ids: DarkMegaMan's 0x18E-0x190, its ids table's type 2, AI 23): the player kind's AI index, which BN6's player kind keeps at the same number (src/emu/xnavi_player.h XN_PLAYER_AI; docs/rom/navis.md, DarkMegaMan in BN6's engine), not a virus family's. His CurAction of BN5's attack family 0x11, the player's buster, is BN6's 0x61: his copy of BN5's family (XN_FAMILY_OF; src/emu/xnavi_darkmega.c, darkmega_families), BN6's own 0x11 drawing no arm for a player of an AI past 0.",
  "ids5": [
   "0x18E",
   "0x18F",
@@ -7,5 +7,8 @@
  ],
  "bn5_to_bn6": {
   "23": "23"
+ },
+ "action": {
+  "0x11": "0x61"
  }
 }

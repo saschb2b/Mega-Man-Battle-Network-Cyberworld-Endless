@@ -479,10 +479,12 @@ bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNa
 	else if (!emu_ready() || !game_of(f->game, &g) || !g.bn5) xv_fail("its game's ROM is not read");
 	else if (n->versions > XV_VERSIONS || f->ai < 0 || f->first_id < XN_MORE_IDS || f->first_id + n->versions > XN_MORE_IDS_END)
 		xv_fail("its AI index or ids");
+	else if (n->nfamilies && !xn_families_ready()) xv_fail("BN6's attack families not grown");
 	else if (xv_move_begin(f)) {
 		xv_move_code();
 		if (!xv_failed()) tables(n);
 		if (!xv_failed()) ids_set(n, &g, kind);
+		if (!xv_failed()) families_set(n);
 	}
 	uint32_t used;
 	int veneers;

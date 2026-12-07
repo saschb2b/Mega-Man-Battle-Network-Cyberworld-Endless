@@ -14,13 +14,16 @@
 
 static const XvBlock darkmega_blocks[] = {
 	{ 0x080F1E38, 0x080F2310, XN_PLAYER_CODE + 0x0, 0x1BD70F1Cu },
-	{ 0x08012C30, 0x08012CB6, XN_PLAYER_CODE + 0x500, 0xCB0294BCu },
-	{ 0x08022AF0, 0x08022C58, XN_PLAYER_CODE + 0x600, 0x499C338Du },
-	{ 0x08029B40, 0x08029D8E, XN_PLAYER_CODE + 0x800, 0xA6657004u },
-	{ 0x08029DA4, 0x0802AE70, XN_PLAYER_CODE + 0xB00, 0xCC08916Fu },
-	{ 0x0802B804, 0x0802BA16, XN_PLAYER_CODE + 0x1C00, 0x7FB3A7B8u },
-	{ 0x0802BD96, 0x0802BE1E, XN_PLAYER_CODE + 0x1F02, 0x313B55A7u },
-	{ 0x0802BE52, 0x0802C1D4, XN_PLAYER_CODE + 0x2002, 0xD5B6D4E7u },
+	{ 0x0800F22C, 0x0800F256, XN_PLAYER_CODE + 0x500, 0x6663B4ACu },
+	{ 0x0800F51A, 0x0800F604, XN_PLAYER_CODE + 0x602, 0x57F41666u },
+	{ 0x08012C30, 0x08012CB6, XN_PLAYER_CODE + 0x700, 0xCB0294BCu },
+	{ 0x08022AF0, 0x08022C58, XN_PLAYER_CODE + 0x800, 0x499C338Du },
+	{ 0x08029B40, 0x08029D8E, XN_PLAYER_CODE + 0xA00, 0xA6657004u },
+	{ 0x08029DA4, 0x0802AE70, XN_PLAYER_CODE + 0xD00, 0xCC08916Fu },
+	{ 0x0802B804, 0x0802BA16, XN_PLAYER_CODE + 0x1E00, 0x7FB3A7B8u },
+	{ 0x0802BD96, 0x0802BE1E, XN_PLAYER_CODE + 0x2102, 0x313B55A7u },
+	{ 0x0802BE52, 0x0802C1D4, XN_PLAYER_CODE + 0x2202, 0xD5B6D4E7u },
+	{ 0x080EBA9A, 0x080EBC90, XN_PLAYER_CODE + 0x2602, 0x8459358Bu },
 };
 static const XvData darkmega_data[] = {
 	{ 0x080F1E38, 0x080F1EA0, XV_RAW },
@@ -52,6 +55,9 @@ static const XvData darkmega_data[] = {
 	{ 0x080F22E0, 0x080F22E4, XV_RAW },
 	{ 0x080F22E4, 0x080F22E8, XV_RAW },
 	{ 0x080F22E8, 0x080F2310, XV_POOL },
+	{ 0x0800F59E, 0x0800F5A0, XV_RAW },
+	{ 0x0800F5A0, 0x0800F5A4, XV_POOL },
+	{ 0x0800F5A4, 0x0800F5B4, XV_RAW },
 	{ 0x08012C42, 0x08012C44, XV_RAW },
 	{ 0x08012C44, 0x08012C48, XV_POOL },
 	{ 0x08022AF8, 0x08022B54, XV_POOL },
@@ -204,11 +210,19 @@ static const XvData darkmega_data[] = {
 	{ 0x0802C1B0, 0x0802C1C8, XV_POOL },
 	{ 0x0802C1C8, 0x0802C1CC, XV_RAW },
 	{ 0x0802C1CC, 0x0802C1D4, XV_POOL },
+	{ 0x080EBAA8, 0x080EBAAC, XV_POOL },
+	{ 0x080EBAAC, 0x080EBAB4, XV_TABLE },
+	{ 0x080EBC8A, 0x080EBC8C, XV_RAW },
+	{ 0x080EBC8C, 0x080EBC90, XV_POOL },
 };
 static const XvPair darkmega_calls[] = {
+	{ 0x0800F210, 0x08011690 },   /* map:calls+bytes, DIFF (audited) */
+	{ 0x080EB638, 0x080EC38C },   /* map:bytes, SAME */
+	{ 0x080113AE, 0x08013D5E },   /* map:bytes, SAME */
+	{ 0x08010DEE, 0x08013774 },   /* map:calls+bytes, SAME */
+	{ 0x080014A6, 0x08001532 },   /* project:handi, SAME */
 	{ 0x0800C6C2, 0x0800E2C2 },   /* map:calls+bytes, SAME */
 	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
-	{ 0x080014A6, 0x08001532 },   /* project:handi, SAME */
 	{ 0x0801DF0C, XN_STUB_CHIPDATA },   /* a stub: what BN6's engine lacks */
 	{ 0x08016C56, 0x0801A166 },   /* project:cangard, SAME */
 	{ 0x0800C6C0, 0x0800E2C0 },   /* map:calls+bytes, SAME */
@@ -230,7 +244,6 @@ static const XvPair darkmega_calls[] = {
 	{ 0x0802B416, 0x0802D26A },   /* map:calls+bytes, SAME */
 	{ 0x080299E8, 0x0802CE78 },   /* map:bytes, SAME */
 	{ 0x0800B3E4, 0x0800CDB4 },   /* map:bytes, SAME */
-	{ 0x08010DEE, 0x08013774 },   /* map:calls+bytes, SAME */
 	{ 0x0800DC0C, 0x0800FE52 },   /* project:navis, DIFF (audited) */
 	{ 0x0800B494, 0x0800CE64 },   /* map:bytes, SAME */
 	{ 0x08008F3A, 0x0800A772 },   /* map:bytes, SAME */
@@ -239,11 +252,21 @@ static const XvPair darkmega_calls[] = {
 	{ 0x0800E6F0, 0x080109A4 },   /* map:bytes, SAME */
 	{ 0x0800F208, 0x08011688 },   /* project:navis, DIFF (audited) */
 	{ 0x0800E096, 0x08010312 },   /* map:bytes, SAME */
+	{ 0x0800D1D2, 0x0800F2B6 },   /* map:bytes, SAME */
+	{ 0x08016C42, 0x0801A152 },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800D928, 0x0800FAAC },   /* map:bytes, SAME */
+	{ 0x080B9CAE, XN_OBJECTS + 0x252 },   /* the moved objects, SAME */
+	{ 0x0800F29E, 0x08011714 },   /* project:cangard, DIFF (audited) */
+	{ 0x0800CA62, 0x0800E5E2 },   /* map:bytes, SAME */
+	{ 0x0800D8D0, 0x0800FA54 },   /* map:bytes, SAME */
+	{ 0x0800D7E0, 0x0800F964 },   /* map:bytes, SAME */
+	{ 0x0800E12C, 0x080103A8 },   /* map:bytes, SAME */
+	{ 0x0800E0B0, 0x0801032C },   /* map:bytes, SAME */
 	{ 0x0800DB98, 0x0800FE12 },   /* map:bytes, SAME */
 	{ 0x0800BA08, 0x0800D4AC },   /* map:bytes, SAME */
 	{ 0x0800DBAE, 0x0800FE28 },   /* map:bytes, SAME */
-	{ 0x080EB638, 0x080EC38C },   /* map:bytes, SAME */
-	{ 0x0800F350, 0x080117BA },   /* project:darkmega, SAME */
+	{ 0x0800F350, XN_PLAYER_SETUP },   /* a stub: what BN6's engine lacks */
 	{ 0x0800F204, 0x08011684 },   /* project:navis, DIFF (audited) */
 	{ 0x08010528, 0x08012EA8 },   /* map:bytes, SAME */
 	{ 0x0800DD44, 0x0800FFE4 },   /* map:bytes, SAME */
@@ -259,6 +282,7 @@ static const XvPair darkmega_words[] = {
 	{ 0x02034C20, 0x0203FBE0 },
 };
 static const XvImm darkmega_imms[] = {
+	{ 0x0800F59A, THUMB_MOVS, 0, 0, 0x11, 0x61 },   /* setup 0's family, BN5's 0x11: its copy at BN6's 0x61 */
 	{ 0x08029F02, THUMB_CMP, 1, 0, 0x8, 0xD },   /* a panel's type compared with BN5's 0x8: BN6's 0xd */
 	{ 0x08029F88, THUMB_CMP, 1, 0, 0x8, 0xD },   /* a panel's type compared with BN5's 0x8: BN6's 0xd */
 	{ 0x0802A1C8, THUMB_CMP, 1, 0, 0x8, 0xD },   /* a panel's type compared with BN5's 0x8: BN6's 0xd */
@@ -269,6 +293,7 @@ static const XvImm darkmega_imms[] = {
 	{ 0x0802AA3E, THUMB_MOVS, 0, 0, 0x8, 0xD },   /* the panels of BN5's type 0x8 counted: BN6's 0xd */
 	{ 0x0802AA4A, THUMB_MOVS, 0, 0, 0x8, 0xD },   /* the panels of BN5's type 0x8 counted: BN6's 0xd */
 };
+static const XnFamily darkmega_families[] = { { 0x11, 0x61, OWN(0x080EBA9B) } };   /* BN5's attack family moved with him (XN_FAMILY_OF) */
 static const XvRef darkmega_states[] = {
 	BN6(0x08016381), BN6(0x08017889), BN6(0x080170C5), BN6(0x080174FF), BN6(0x080175B9), BN6(0x080178B7), BN6(0x08017689), BN6(0x08017769), BN6(0x080EBA75),
 };
@@ -291,9 +316,10 @@ const XnPlayer xnavi_darkmega = {
 			.struct1 = 0x080F1E38,
 			.names = { 0x18F, 0x18F, 0x18F, 0x190 },
 		},
+		.families = darkmega_families, .nfamilies = 1,
 		.versions = XN_PLAYER_VERSIONS,
 	},
 	.ai_routine = OWN(0x080F1ECB), .init = OWN(0x080F218F), .spawned = OWN(0x080F220B),
-	.struct2 = 0x080F1E40,
+	.struct2 = 0x080F1E40, .setup0 = OWN(0x0800F51B),
 	.chips = 0x080F1F90, .nchips = 2, .chip_movs = 0x080F214A,
 };

@@ -274,6 +274,7 @@ class Canon:
         pk = m.get('player_ai_index', {})
         self.player_ids = {int(x, 0) for x in pk.get('ids5', [])}
         self.player_ai_index = num(pk.get('bn5_to_bn6', {}))
+        self.player_action = num(pk.get('action', {}))   # (his CurActions of BN5's families moved with him, BN6's numbers)
         self.overlay_kind = num(m['overlay_kind']['bn5_to_bn6']) if 'overlay_kind' in m else {}
         # (bytes of an enemy's AI data, or of an object of a moved type, its code writes from a pointer's low bytes: read as
         # the pointer they came from, byte k of the word at `pointer` in the same record)
@@ -1280,9 +1281,9 @@ def obj_cells(fa, fb, oa, ob):
                 a = canon.chip_action(oa.ai, a, own)
             elif off == OBJ_ACTION and (kind == 'T1' and oa.o8(OBJ_TYPE) == 0 or kind == 'T3' and (canon.t3(5, oa.o8(OBJ_TYPE)) in canon.t3_actions or
                                         canon.t3(5, oa.o8(OBJ_TYPE)) in canon.t3_actions_twin and not ob.moved)):
-                a = canon.action(5, mm, a, oa.ai)
+                a = canon.player_action[a] if oa.o16(OBJ_NAME_ID) in canon.player_ids and a in canon.player_action else canon.action(5, mm, a, oa.ai)
             elif off in OBJ_ACTIONS_KEPT and kind == 'T1' and oa.o8(OBJ_TYPE) == 0:
-                a = canon.action(5, mm, a)
+                a = canon.player_action[a] if oa.o16(OBJ_NAME_ID) in canon.player_ids and a in canon.player_action else canon.action(5, mm, a)
             elif off == OBJ_TYPE and kind == 'T3':
                 a = canon.t3(5, a)
             elif off == OBJ_EFFECT and kind == 'T4' and oa.o8(OBJ_TYPE) == 0:

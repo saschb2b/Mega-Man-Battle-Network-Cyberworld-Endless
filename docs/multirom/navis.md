@@ -504,7 +504,14 @@ into the battle engine).
   which the Navis leave to a stub: its approach and attack copied with him,
   9844 bytes in his own room (`FREE_DARKMEGA`). Three calls taken otherwise
   than a Navi's: the attack setups' dispatcher with r0 0 (the player's
-  buster, BN6's own `0x080117BA`), his side's NaviStats to their defaults
+  buster: BN5's setup 0, `0x0800F51A`, copied with him and called by a stub
+  of his, as BN6's own `0x08011A26` gives the buster's power by its own
+  rule and draws no number where BN5's draws one a shot), and BN5's attack
+  family 0x11, the player's buster, moved with him as BN6's grown 0x61
+  (`XN_FAMILY_OF`): BN6's own 0x11 draws no arm for a player of an AI past
+  0, where BN5's gives AI 23 his own, and its muzzle is BN6's kind where
+  BN5's is the image object's 0xD; his move's setAttack BN5's too
+  (`0x0800F22C`, which marks AttackVars +0xD for the player's kind), his side's NaviStats to their defaults
   (BN6's `0x08013422`: each game's array, 0x60 and 0x64 a side), and BN5's
   Liberation board's unit HP (`0x08053B9E`), which BN6 has no board of,
   a stub that answers as BN5's does off a board. His chips (Cannon, Quake1;

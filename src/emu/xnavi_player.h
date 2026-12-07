@@ -27,6 +27,9 @@
 #define XN_PLAYER_STUBS    FREE_DARKMEGA_STUBS
 #define XN_PLAYER_NO_UNIT  (XN_PLAYER_STUBS + 0x00u)   /* BN5's board unit's HP (0x08053B9E) as BN5 answers off a board: r0, r1 -1 */
 #define XN_PLAYER_CHIP_SET (XN_PLAYER_STUBS + 0x10u)   /* his chip's id set where BN6's is past an immediate's reach (DrkSword) */
+#define XN_PLAYER_SETUP    (XN_PLAYER_STUBS + 0x20u)   /* BN5's attack setups' dispatcher (0x0800F350) as he calls it, with 0: r6 his AI
+                                                          data, r7 its AttackVars (+0xA0), then his copy of BN5's setup 0 (the player's
+                                                          buster's: BN6's draws no number where BN5's draws one a shot) */
 #define XN_PLAYER_CODE     FREE_DARKMEGA_CODE
 #define XN_PLAYER_CODE_END FREE_DARKMEGA_CODE_END
 
@@ -58,6 +61,19 @@
                                                  +0x36 is not 0), which BN5's chip AI keeps as its time (0xFFFF his): for him on to
                                                  BN6_AI_DRAIN_DONE (darkinvs.c's own hook at BN6_AI_DRAIN_TEST, before it, where it is
                                                  installed, does the same for any MegaMan under the chip AI) */
+/* BN5's engine's other tests of the player kind's AI 23 (docs/rom/navis.md, DarkMegaMan in BN6's engine), which BN6's twins lack:
+ * each a hook taking him on to BN5's way */
+#define BN6_COUNTER_TIME_PLAYER 0x0800E9E6u   /* push {r0} in object_setCounterTime (0x0800E9DC): a player's counter time set only in a
+                                                 network battle; BN5's (0x0800CCD2) sets AI 23's always: on to its store, */
+#define BN6_COUNTER_TIME_SET    0x0800E9F4u   /* ... ldr r3,[r5,#0x54] */
+#define BN6_PLAYER_CAN_ACT      0x08012F4Au   /* bl GetAIDataUnk0x48Flag in 0x08012F3E (1 where no flag 0x2F of +0x44 and the chip AI's
+                                                 0x200 clear and 0x10 set); BN5's (0x080105BE) answers 1 for AI 23 there: on to */
+#define BN6_PLAYER_CAN_ACT_YES  0x08012F5Au   /* ... its movs r0,#1 */
+#define BN6_PLAYER_POWER_STEP   0x08012FC8u   /* push {r4,r6,r7,lr}: the player's step BN5's twin (0x080106E4) returns from at once for
+                                                 AI 23 (cmp r0,#0x17 at 0x080106EA): returned from for him */
+#define BN6_PLAYER_MOOD_STEP    0x08014336u   /* ldrb r0,[r5,#0x16] in 0x08014326, past ldrb r0,[r4,#1] whose compare BN6 dropped:
+                                                 BN5's (0x08011A1C) skips the step's mood work for AI 23: on to its end */
+#define BN6_PLAYER_MOOD_END     0x080143A4u
 #define BN6_PLAYER_INIT_AI_NEXT 0x080172F8u   /* movs r1,#0x17 in the player's set-up, past BN6_PLAYER_INIT_AI: his AI data moved into
                                                  BN5's size there (darkinvs_adopt_side1) */
 
@@ -67,6 +83,7 @@ typedef struct {
 	XvRef init;          /* his set-up's (BN5's 0x080EB330) */
 	XvRef spawned;       /* his spawn's end's (BN5's 0x080EB390) */
 	uint32_t struct2;    /* his struct2, a row a version (BN5's 0x080EB270), in his blocks */
+	XvRef setup0;        /* BN5's attack setup 0 (0x0800F51A), copied with him, which XN_PLAYER_SETUP calls */
 	uint32_t chips;      /* his chips' table (BN5's chip id, a u32 each, then a pointer: 8 bytes a row), `nchips` rows */
 	int nchips;
 	uint32_t chip_movs;  /* a movs r0,#id; str r0,[r5,#0x64] of his whose BN6 id is past 0xFF (BN5's DrkSword, 188): made a bl to

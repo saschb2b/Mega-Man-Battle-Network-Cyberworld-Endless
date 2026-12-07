@@ -39,6 +39,16 @@ REGION = (0x080F1E38, 0x080F2310)     # his records and code: struct1, his table
 STRUCT1 = 0x080F1E38
 STRUCT2 = 0x080F1E40   # (his struct2: four rows of six bytes, HP 800 each, right after his struct1)
 ROOTS = {'ai': 0x080F1ECA, 'init': 0x080F218E, 'spawned': 0x080F220A}
+# BN5's attack setup 0, the player's buster's (0x0800F51A, the setups' table 0x0800F368's first), copied with him: BN6's
+# (0x08011A26) gives the buster's power by its own rule and draws no number where BN5's draws one each shot
+SETUP0 = 0x0800F51A
+# BN5's attack family 0x11, the player's buster (its table 0x080EB514's second; 0x080EBA9A, its states 0x080EBAB4 and 0x080EBB36),
+# moved with him as BN6's grown 0x61 (XN_FAMILY_OF): BN6's own 0x11 draws no arm for a player of an AI past 0 (0x080EC916) and
+# its muzzle is BN6's kind, where BN5's arm (0x080EBBA6) gives AI 23 his own (r6 0xE) and its muzzle is the image object's 0xD;
+# setup 0's movs r0,#0x11 (0x0800F59A) made BN6's number
+FAMILY = (0x11, 0x080EBA9A, (0x080EBAB4, 0x080EBB36))
+FAMILY_MOVS = 0x0800F59A
+XN_FAMILY_FIRST = 0x50
 # BN5's player kind's tables by AI (each 24 words) and BN6's (25), the entry 23 he takes in each
 TABLES5 = {'states': 0x080EAE90, 'struct1': 0x080EB210, 'struct2': 0x080EB270, 'update': 0x080EB2D0, 'init': 0x080EB330, 'spawned': 0x080EB390,
            'ai': 0x080EB150}
@@ -60,11 +70,14 @@ CODE_STEP = 0x100
 # and size, BN5 0x60, BN6 0x64); and the Liberation board's unit's HP (BN5's 0x08053B9E, from BN5's board's units, which
 # BN6 has none of: a stub that answers as BN5's does off a board, no unit, r0 and r1 -1)
 COPIED = (0x0802C10A, 0x0802C114, 0x0802B804, 0x0800F350)
-TWINS = {0x0800F350: (0x080117BA, 'the attack setups by number (r0 0 at his one call, the player\'s buster\'s setup): BN6\'s own'),
-         0x08010BE2: (0x08013422, 'a side\'s battle NaviStats set to their defaults: each game\'s own array (BN5 0x60 a side, BN6 0x64)')}
-STUBS = {0x08053B9E: 'XN_PLAYER_NO_UNIT'}
+TWINS = {0x08010BE2: (0x08013422, 'a side\'s battle NaviStats set to their defaults: each game\'s own array (BN5 0x60 a side, BN6 0x64)')}
+STUBS = {0x08053B9E: 'XN_PLAYER_NO_UNIT',
+         # (the attack setups by number, BN5's 0x0800F350, which he calls with 0 alone: a stub of his that sets r6 and r7 as the
+         # dispatcher does and calls his copy of setup 0, SETUP0)
+         0x0800F350: 'XN_PLAYER_SETUP'}
 # (his CurActions made otherwise: his buster's, the attack setup's family BN6's own)
-CURACTIONS = {0x080F205E: 'the player\'s buster: its family the attack setup\'s (BN6\'s own, 0x11 in both)'}
+CURACTIONS = {0x080F205E: 'the player\'s buster: its family the attack setup\'s (his copy of BN5\'s 0x11, BN6\'s 0x61)',
+              0x0800F24C: 'the move\'s family 0x10, BN6\'s own of the same number and body (0x080116C0)'}
 
 
 def derive(b5, b6, pairs):
@@ -72,7 +85,9 @@ def derive(b5, b6, pairs):
         N.NT.STUBS.pop(a, None)
         N.NT.STUB_ARGS.pop(a, None)
     N.NT.STUBS.update(STUBS)
-    N.NT.COPIED = set(N.NT.COPIED) | {0x0802C10A, 0x0802C114, 0x0802B804}
+    N.NT.STUB_ARGS[0x0800F350] = 0
+    N.NT.FAMILIES[AI] = {FAMILY[0]: (FAMILY[1], FAMILY[2], "the player's buster, as BN5 runs it")}
+    N.NT.COPIED = set(N.NT.COPIED) | {0x0802C10A, 0x0802C114, 0x0802B804, 0x0800F5EC, 0x0800F5B4, 0x0800F22C}   # (and setup 0's charged shots' setups; the move's setAttack, whose BN5 body sets AttackVars +0xD for the player's kind, BN6's not)
     for a5, (a6, why) in TWINS.items():
         N.bn5_twins.AUDITS[(a5, a6)] = ('ok', why, ())
     for a5, (a6, why) in TWINS.items():
@@ -90,7 +105,7 @@ def derive(b5, b6, pairs):
     if b5.u32(TABLES5['states'] + 4 * AI) != STATES5 or b5.u32(TABLES5['struct1'] + 4 * AI) != STRUCT1 or \
             b5.u32(TABLES5['update'] + 4 * AI) & ~1 != EMPTY5 or b5.u32(TABLES5['struct2'] + 4 * AI) != STRUCT2:
         sys.exit('xdarkmega: BN5\'s player tables at AI 23 are not the ones read')
-    d.walk_navi(f, sorted(ROOTS.values()))
+    d.walk_navi(f, sorted(list(ROOTS.values()) + [SETUP0, FAMILY[1]]))
     blocks = blocks_of(d, f)
     for _ in range(8):
         dead = [x for x in d.dead_roots(f, blocks) if x not in f.walks]
@@ -141,6 +156,10 @@ def derive(b5, b6, pairs):
     N.table_sounds(r, b5, b6)
     N.sounds_of(r, b5, b6)
     X.conditions_of(r, pairs)
+    if b5.u16(FAMILY_MOVS) != 0x2000 | FAMILY[0]:
+        f.decide('family', f'{FAMILY_MOVS:08X} is not movs r0,#{FAMILY[0]:#x}')
+    r.more_imms.append(dict(at=FAMILY_MOVS, form='THUMB_MOVS', rd=0, rn=0, was=FAMILY[0], now=XN_FAMILY_FIRST + FAMILY[0],
+                            why=f'setup 0\'s family, BN5\'s {FAMILY[0]:#x}: its copy at BN6\'s {XN_FAMILY_FIRST + FAMILY[0]:#x}'))
     r.imms = X.unique_imms(f.imms + r.more_imms)
     r.numbers = sorted((lit, was, now) for lit, (was, now, why) in f.numbers.items())
     r.words = sorted((v, to) for v, (to, why, tw) in f.words.items())
@@ -203,6 +222,8 @@ def c_file(r):
     n = 'darkmega'
     L = [HEADER]
     L += N.c_code(r, n, 0, 'XN_PLAYER_CODE')
+    L.append(f'static const XnFamily {n}_families[] = {{ {{ 0x{FAMILY[0]:02X}, 0x{XN_FAMILY_FIRST + FAMILY[0]:02X}, OWN(0x{FAMILY[1] | 1:08X}) }} }};   '
+             f'/* BN5\'s attack family moved with him (XN_FAMILY_OF) */')
     L.append(f'static const XvRef {n}_states[] = {{')
     L.append('\t' + ', '.join(f'BN6(0x{s:08X})' for s in r.states) + ',')
     L.append('};')
@@ -219,7 +240,8 @@ def c_file(r):
     L += ['\t\t},', '\t\t.versions = XN_PLAYER_VERSIONS,', '\t},']
     L.append(f'\t.ai_routine = OWN(0x{ROOTS["ai"] | 1:08X}), .init = OWN(0x{ROOTS["init"] | 1:08X}), '
              f'.spawned = OWN(0x{ROOTS["spawned"] | 1:08X}),')
-    L.append(f'\t.struct2 = 0x{STRUCT2:08X},')
+    L.insert(L.index('\t\t.versions = XN_PLAYER_VERSIONS,'), f'\t\t.families = {n}_families, .nfamilies = 1,')
+    L.append(f'\t.struct2 = 0x{STRUCT2:08X}, .setup0 = OWN(0x{SETUP0 | 1:08X}),')
     L.append(f'\t.chips = 0x{CHIPS:08X}, .nchips = {r.nchips}, .chip_movs = 0x{CHIP_MOVS:08X},')
     L.append('};')
     return '\n'.join(L) + '\n'

@@ -69,6 +69,22 @@ static void chips_set(const XnPlayer *p) {
 	if (c) { put16(c, hi); put16(c + 2, lo); }
 }
 
+/* XN_PLAYER_SETUP: push {r6,r7,lr}; ldr r6,[r5,#0x58]; movs r7,#0xa0; adds r7,r7,r6; bl his setup 0; pop {r6,r7,pc}, as BN5's
+ * dispatcher (0x0800F350) runs its table's entry 0 */
+static void setup_set(const XnPlayer *p) {
+	static const uint16_t head[] = { 0xB5C0, 0x6DAE, 0x27A0, 0x19BF };
+	uint8_t *s = xv_put(XN_PLAYER_SETUP, sizeof head + 6, true);
+	uint16_t hi, lo;
+	if (!s || !thumb_bl_encode(XN_PLAYER_SETUP + sizeof head, xv_move_ref(p->setup0) & ~1u, &hi, &lo)) {
+		xv_fail("his attack setup's stub");
+		return;
+	}
+	for (size_t k = 0; k < sizeof head / 2; ++k) put16(s + 2 * k, head[k]);
+	put16(s + sizeof head, hi);
+	put16(s + sizeof head + 2, lo);
+	put16(s + sizeof head + 4, 0xBDC0);
+}
+
 /* his state table in his home, his entries of BN6's player kind's tables (each still BN6's default), his stubs */
 static void tables(const XNavi *n) {
 	const XnPlayer *p = (const XnPlayer *)n;
@@ -88,6 +104,7 @@ static void tables(const XNavi *n) {
 	static const uint16_t no_unit[] = { 0x2000, 0x43C0, 0x1C01, 0x4770 };
 	uint8_t *u = xv_put(XN_PLAYER_NO_UNIT, sizeof no_unit, true);
 	for (size_t k = 0; u && k < sizeof no_unit / 2; ++k) put16(u + 2 * k, no_unit[k]);
+	setup_set(p);
 	chips_set(p);
 }
 
@@ -96,6 +113,14 @@ static void tables(const XNavi *n) {
 static HookAct form_name(HookRegs *r, void *user) {
 	if (!player_is(r->r[5])) return HOOK_CONTINUE;
 	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
+	return HOOK_JUMP;
+}
+
+/* (BN6_PLAYER_POWER_STEP, r5 the player) a step BN5's player kind returns from at once for him: back to its caller */
+static HookAct step_skip(HookRegs *r, void *user) {
+	(void)user;
+	if (!player_is(r->r[5])) return HOOK_CONTINUE;
+	r->r[12] = r->r[14] | 1u;
 	return HOOK_JUMP;
 }
 
@@ -118,7 +143,11 @@ bool xnavi_player_install(int which) {
 		hooked = emu_hook(BN6_PLAYER_FORM_NAME, form_name, (void *)(uintptr_t)BN6_PLAYER_FORM_NAME_END) &&
 			emu_hook(BN6_PLAYER_COLL_ARG, form_name, (void *)(uintptr_t)BN6_PLAYER_COLL_ARG_3) &&
 			emu_hook(BN6_PLAYER_PALETTE, form_name, (void *)(uintptr_t)BN6_PLAYER_PALETTE_ROWS) &&
-			emu_hook(BN6_PLAYER_DRAIN_READ, form_name, (void *)(uintptr_t)BN6_AI_DRAIN_DONE) && emu_hook(BN6_PLAYER_INIT_AI_NEXT, init_ai, NULL);
+			emu_hook(BN6_PLAYER_DRAIN_READ, form_name, (void *)(uintptr_t)BN6_AI_DRAIN_DONE) && emu_hook(BN6_PLAYER_INIT_AI_NEXT, init_ai, NULL) &&
+			emu_hook(BN6_COUNTER_TIME_PLAYER, form_name, (void *)(uintptr_t)BN6_COUNTER_TIME_SET) &&
+			emu_hook(BN6_PLAYER_CAN_ACT, form_name, (void *)(uintptr_t)BN6_PLAYER_CAN_ACT_YES) &&
+			emu_hook(BN6_PLAYER_POWER_STEP, step_skip, NULL) &&
+			emu_hook(BN6_PLAYER_MOOD_STEP, form_name, (void *)(uintptr_t)BN6_PLAYER_MOOD_END);
 		claims_end();
 	}
 	return hooked;
