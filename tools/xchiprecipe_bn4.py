@@ -137,6 +137,8 @@ UNIT_AIMS = {
                                              "read by no code after it, movs r0,#0x80 at 0x080CC098): BN6 draws the moved Navi's "
                                              "sprite from its seat, which the engine fills as the chip is used (XChipUnit.navis), "
                                              "so the call is the stub that returns 0")},
+    'KendoManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD4, his enemy id 212), as ColdManChip's: BN6 draws "
+                                              "the moved Navi's sprite from its seat, so the call is the stub that returns 0")},
     'FirePlus': {0x0800BFF4: ('XC_STUBS', "the user's battle data by his side (0x02035B20 + 0xC0 a side), where the object stores "
                                           "its four timers (+0x3C to +0x42: its element's 480, the rest 0). BN6 keeps other fields "
                                           "there and reads the timers nowhere (BN4's one reader is its HUD's icon, 0x08014CC0, "
@@ -419,6 +421,7 @@ UNITS = (
     ('attack', 0x25, 'ProtSoul'),
     ('attack', 0x1B, 'RollSoul'),
     ('navi', 0x49, 'ColdManChip'),
+    ('navi', 0x37, 'KendoManChip'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table
@@ -467,7 +470,9 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xC1: 0x304,                 # (ProtSoul's shield, the third kind's 0x2B's init)
                0x8B: 0x305,                 # (the Guard state's shockwave's, its chips' path alone)
                # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
-               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312}   # (his ice cube set down, his kick, the cube's break)
+               0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312,   # (his ice cube set down, his kick, the cube's break)
+               # (KendoMan's Navi chip's, docs/project/claims/bn4-kendoman.json)
+               0x88: 0x31C}                 # (his lunge)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding
@@ -1205,6 +1210,7 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
         f.sounds = []
         row_tables(b4, b6, f, alloc)
         X4.effects_of(b4, b6, f, alloc)
+        C.orred_effects(b4, b6, f, alloc)   # (an id added to a word its side and flags were ORed into: KendoMan's chip's slash)
         pattern_effects(f)
         effect_calls(b4, b6, f, alloc)
         # (an effect by a row's byte of a kinds' table: the row's byte is BN6's id, row_tables)

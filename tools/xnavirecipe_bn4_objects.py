@@ -167,6 +167,8 @@ FLIPPED_EFFECTS = {
 ORRED_EFFECTS = {
     0x080C2362: (0x080C234E, "KendoMan's slash's effect (his state 11, 0x080C2340-0x080C2362): r4 0x20000 ORed with his side "
                              "<< 8, then the id added"),
+    0x080C88A8: (0x080C8892, "KendoMan's Navi chip's slash's effect (the first kind's 0x43, 0x080C8888-0x080C88A8): r4 ORed with "
+                             "the other side << 8, then the id added"),
 }
 # effects his code spawns by an id read from a table by his version (ldr r2,=table; ldrb r4,[r2,version]; then the other
 # side ORed into r4's second byte, BN4_SPAWN_EFFECT's flags): the effect's site -> (the table, in a block he moves, its

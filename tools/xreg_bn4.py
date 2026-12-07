@@ -100,6 +100,7 @@ NAVI = {
     151: 0xB5, 152: 0xB5, 153: 0xB5,   # RollAro1-3: BN4's support 0x35, its Navi the first kind's 0x41, a Roll who shoots an arrow (bn4_chip_rollaro1-3)
     225: 0x85,                         # GutsMnSP: the same Navi, his power BN4's computed 1002, BN6's 1206 (NaviPowers; bn4_chip_gutsman_sp)
     266: 0xC9,                         # ColdMan: BN4's support 0x49, its Navi the first kind's 0x56, who kicks ice cubes; its object's waits the unit's (bn4_chip_coldman)
+    275: 0xB7,                         # KendoMan: BN4's support 0x37, its Navi the first kind's 0x43, who slashes down his row; its object ColdMan's, its waits the unit's (bn4_chip_kendoman)
 }
 NAVI_TWIN = 221                        # (BN6's Roll, its first Navi chip: family 0x1B)
 MOVED.update(NAVI)

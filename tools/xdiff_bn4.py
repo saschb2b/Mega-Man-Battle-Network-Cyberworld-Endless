@@ -1931,6 +1931,26 @@ def landing_deferred(d, fb):
     return bn4_rule('landing_deferred').get('name')
 
 
+STALE_OWNER = {}   # (legit.json's bn4 stale_owner: its third-kind types, filled at the first read)
+
+
+def stale_owner(d, fa):
+    """legit.json's bn4 stale_owner: a difference of a region of its types (its object, collision data or being in play) while
+    BN4's slot its +0x4C names holds no object (its owner let go): its name, None else"""
+    if not STALE_OWNER:
+        STALE_OWNER.update({int(k, 0): v for k, v in bn4_rule('stale_owner').get('T3', {}).items()} or {-1: None})
+    if not (isinstance(d.role, tuple) and d.role[0] == 'T3' and d.role[1] in STALE_OWNER) or d.part not in ('obj', 'coll', 'in play'):
+        return None
+    oa = next((o for o in fa.fr['objs'] if o.role == d.role), None) or next(
+        (o for o in getattr(fa, 'before', {}).values() if getattr(o, 'role', None) == d.role), None)
+    if oa is None:
+        return None
+    owner = u32(oa.rec, NODE + OBJ_OWNER)
+    if any(o.addr == owner for o in fa.fr['objs']):
+        return None
+    return bn4_rule('stale_owner').get('name')
+
+
 def kept_action(d):
     """legit.json's bn4 navi_kept_actions: a word of a moved Navi's object that keeps a CurAction he writes back to +9 later
     (SparkMan's +0x60, 0x080B7A62), BN4's own states from 6 and BN6's from 8 as his recipe gives each store: its name where
@@ -2176,7 +2196,7 @@ def compare(spec, ta, tb, canon, show=6):
         for d in mine:   # (legit.json's bn4 allowed bits of the family's own, each counted)
             # (a hit's spark the family's code spawned through the engine's hit routine is the engine's effect still: its
             # sprite state and its life its own art's, legit.json's bn4 allowed, the hit's spark)
-            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or (landing_deferred(d, fb) if against else None) or spawn_leftover(d) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
+            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or (landing_deferred(d, fb) if against else None) or (stale_owner(d, fa) if against else None) or spawn_leftover(d) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
                 ("the paralysis's flash, its gate a state's and its phase the timer's" if against and paralysis_flash(d, fa, fb) else None) or \
                 ("the lock-out's glow, its gate a state's and its phase the timer's" if against and lockout_glow(d, fa, fb) else None) or \
                 ("the opening's animation count, by the fight's frames" if navi_role(d.role) and opening_count(d, fa, ft) else None) or \
