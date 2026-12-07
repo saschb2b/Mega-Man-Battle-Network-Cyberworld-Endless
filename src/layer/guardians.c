@@ -38,6 +38,8 @@ static const Guardian guardians[] = {
 	 * map; their poses super_body's */
 	[19] = { "Bass", "The Strongest Navi", 0x5B, -1, 232, 176, 40 },
 	[20] = { "Gregar", "It copies everything", 0x58, -1, 248, 128, 40 },
+	/* BN5's DarkMegaMan, mission 4's Darkloid (guardians.h GUARDIAN_DARKMEGA): no overworld sprite of his read yet */
+	[23] = { "DarkMega", "MegaMan's Own Dark", GUARDIAN_NO_MUGSHOT, -1, 104, 72, 152 },
 	/* BN5's (docs/game/bosses/bn5-navis.md): their faces and sprites copied in
 	 * from its ROM as they are met (guardian_set_face), their pose its own
 	 * animation 24, as Gregar's Navis' */
@@ -68,7 +70,7 @@ static const Guardian guardians[] = {
 #define NGUARDIANS ((int)(sizeof guardians / sizeof *guardians))
 /* (every navi a record is kept for, Team ProtoMan's the last: rivals.h) */
 _Static_assert(GUARDIAN_BN4_LAST + 1 == GUARDIAN_TEAM_FIRST && GUARDIAN_TEAM_LAST + 1 == GUARDIAN_NEBULA_FIRST &&
-	GUARDIAN_NEBULA_LAST + 1 == RIVAL_NAVIS, "rivals.sav keeps every navi number");
+	GUARDIAN_NEBULA_LAST + 1 == RIVAL_NAVIS && GUARDIAN_DARKMEGA < RIVAL_NAVIS, "rivals.sav keeps every navi number");
 
 bool guardian_known(int navi) {
 	const Rival *rv = rival(navi);
@@ -114,7 +116,7 @@ int guardian_older_sprite(int navi) {
 	 * 1's, read in romlab; ShadeMan's, CloudMan's and CosmoMan's by their
 	 * palettes beside his, docs/rom/) */
 	static const uint8_t darkloids[GUARDIAN_DARKLOID_LAST - GUARDIAN_DARKLOID_FIRST + 1] = { 70, 76, 77, 78 };
-	if (guardian_darkloid(navi)) return darkloids[navi - GUARDIAN_DARKLOID_FIRST];
+	if (guardian_darkloid(navi) && navi != GUARDIAN_DARKMEGA) return darkloids[navi - GUARDIAN_DARKLOID_FIRST];
 	return guardian_older(navi) ? numbers[navi - GUARDIAN_OLDER_FIRST] : 0;
 }
 

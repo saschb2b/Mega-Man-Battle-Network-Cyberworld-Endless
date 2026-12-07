@@ -19,6 +19,7 @@
 #include "xnavi_bn5.h"
 #include "xnavi_init.h"
 #include "xnavi_objects.h"
+#include "xnavi_player.h"
 #include "xnavi_room.h"
 #include "xnavi_sprites.h"
 #include "xsong.h"
@@ -290,13 +291,13 @@ static void names_of(const XNavi *n, const Game *g) {
 	}
 }
 
-static void ids_set(const XNavi *n, const Game *g) {
+static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 	const XVirusFamily *f = &n->code;
 	names_of(n, g);
 	uint32_t off = xn_names_end(), end = xg_names_end();
 	for (int v = 0; v < n->versions && !xv_failed(); ++v) {
 		uint32_t id = (uint32_t)(f->first_id + v);
-		const uint8_t t[3] = { (uint8_t)v, 1, (uint8_t)f->ai };
+		const uint8_t t[3] = { (uint8_t)v, kind, (uint8_t)f->ai };
 		xg_set(XG_IDS, id, t);
 		if (id >= XV_FIRST_ID) {
 			/* (an id past 0x1FF named by the families' archive, BN6_NAME_OF's third, as a family's: xvirus.c) */
@@ -320,9 +321,9 @@ static void ids_set(const XNavi *n, const Game *g) {
 }
 
 /* data.c's readers told of its ids, as the engine reads them now */
-static void enemies_tell(const XNavi *n) {
+static void enemies_tell(const XNavi *n, uint8_t kind) {
 	for (int v = 0; v < n->versions; ++v) {
-		EnemyMoved e = { { (uint8_t)v, 1, (uint8_t)n->code.ai }, { 0 }, { 0 }, "", true, { 0 } };
+		EnemyMoved e = { { (uint8_t)v, kind, (uint8_t)n->code.ai }, { 0 }, { 0 }, "", true, { 0 } };
 		memcpy(e.drops, rec.drops[v], sizeof e.drops);
 		memcpy(e.stats, rec.stats + BN6_STATS_SIZE * v, BN6_STATS_SIZE);
 		memcpy(e.traits, rec.traits, BN6_TRAITS_SIZE);
@@ -427,7 +428,7 @@ bool xnavi_install(const XNavi *n) {
 		xv_move_code();
 		if (!xv_failed()) records_set(n, &g);
 		if (!xv_failed()) overlay_set(n, &g);
-		if (!xv_failed()) ids_set(n, &g);
+		if (!xv_failed()) ids_set(n, &g, 1);
 		if (!xv_failed()) families_set(n);
 		xv_move_art();
 		sounds_set(n);
@@ -454,9 +455,43 @@ bool xnavi_install(const XNavi *n) {
 		if (f->words[i].from >= BUS && f->words[i].to >= BUS && f->words[i].to < EMU_FREE) xv_moved_add(f->words[i].from & ~1u, f->words[i].to & ~1u, 2);
 	installed[ninstalled++] = n;
 	if (g.bn4) xnavi_bn4_songs_noted();
-	enemies_tell(n);
+	enemies_tell(n, 1);
 	printf("xnavi: %s as Navi AI %d, enemy ids %#x-%#x: %u bytes written, %d veneers\n", f->name, f->ai, f->first_id, f->first_id + n->versions - 1,
 		(unsigned)used, veneers);
+	return true;
+}
+
+bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNavi *n)) {
+	const XVirusFamily *f = &n->code;
+	for (int i = 0; i < ninstalled; ++i)
+		if (installed[i] == n) return true;
+	Game g;
+	xv_tx_begin();
+	if (ninstalled >= INSTALLED_MAX) xv_fail("too many Navis");
+	else if (!emu_ready() || !game_of(f->game, &g) || !g.bn5) xv_fail("its game's ROM is not read");
+	else if (n->versions > XV_VERSIONS || f->ai < 0 || f->first_id < XN_MORE_IDS || f->first_id + n->versions > XN_MORE_IDS_END)
+		xv_fail("its AI index or ids");
+	else if (xv_move_begin(f)) {
+		xv_move_code();
+		if (!xv_failed()) tables(n);
+		if (!xv_failed()) ids_set(n, &g, kind);
+	}
+	if (xv_failed()) {
+		fprintf(stderr, "xnavi: %s not installed: %s\n", f->name, xv_why());
+		xv_tx_end();
+		return false;
+	}
+	uint32_t used = xv_used();
+	int veneers = xv_move_veneers();
+	xv_commit_by(xn_writer);
+	xv_tx_end();
+	for (int i = 0; i < f->nblocks; ++i) xv_moved_add(f->blocks[i].start, f->blocks[i].at, f->blocks[i].end - f->blocks[i].start);
+	for (int i = 0; i < f->nwords; ++i)
+		if (f->words[i].from >= BUS && f->words[i].to >= BUS && f->words[i].to < EMU_FREE) xv_moved_add(f->words[i].from & ~1u, f->words[i].to & ~1u, 2);
+	installed[ninstalled++] = n;
+	enemies_tell(n, kind);
+	printf("xnavi: %s as AI %d of kind %u, enemy ids %#x-%#x: %u bytes written, %d veneers\n", f->name, f->ai, (unsigned)kind, f->first_id,
+		f->first_id + n->versions - 1, (unsigned)used, veneers);
 	return true;
 }
 
@@ -481,6 +516,7 @@ void xnavi_install_all(int which) {
 			if (!xnavi_bn5[i]->after_chips) xnavi_install(xnavi_bn5[i]);
 		int dark = xnavi_bn6_id(BN5_DARK_SOUL_ID);
 		if (dark >= 0) xnavi_dark_install(dark);
+		xnavi_player_install();
 		bn5_in = true;
 	}
 }

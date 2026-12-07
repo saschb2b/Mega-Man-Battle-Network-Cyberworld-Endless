@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "Transplanted Navis"
-description: "Issue #82's Navi track: BN5's Team Colonel Navis, the Dark Soul, all four Darkloids, Team ProtoMan's six (ProtoMan as DarkProto) and Nebula's LarkMan and GridMan moved into BN6's battle engine (`src/emu/xnavi_install.c`, `tools/xnavirecipe.py`), BN6's Navi tables grown, each proved frame by frame by `build.py xdiff`."
+description: "Issue #82's Navi track: BN5's Team Colonel Navis, the Dark Soul, all four Darkloids, Team ProtoMan's six (ProtoMan as DarkProto) and Nebula's LarkMan and GridMan moved into BN6's battle engine (`src/emu/xnavi_install.c`, `tools/xnavirecipe.py`), and DarkMegaMan as one of its player kind (`src/emu/xnavi_player.c`, `tools/xdarkmega.py`), BN6's Navi tables grown, each proved frame by frame by `build.py xdiff`."
 tags: [multirom, bn5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:45:00Z }
 ---
@@ -448,3 +448,33 @@ into the battle engine).
   Kilby refused to install. Five mutations break his copy
   (the 0x5F's second compare, the cloud spawned as his 0x36, its sprite's
   number, the 0x0B's row 2's sprite, the search's type) and FAIL.
+- **DarkMegaMan** (BN5's ids 0x18E-0x190, mission 4's Darkloid; BN6's
+  ids 0x3F8-0x3FB, V1, V2, V3 and SP; `darkmegaman_v1`): no Navi of BN5's
+  Navi tables. BN5's ids table names his type 2, the player's kind, AI 23:
+  he is a MegaMan the game drives, the player's object and states, his
+  AI's routine reached from the player's AI state (BN5's state 6, BN6's 8)
+  by struct1 +4, his set-up and his spawn's end his own, his state 2 the
+  Navis' deletion (no game over's song). BN6's player kind keeps the same
+  per-AI tables, 25 words each, with its defaults at 12-24, so he goes in
+  as one of BN6's player kind at AI 23 (`src/emu/xnavi_player.c`): his
+  state table (BN6's player's, its state 2 `BN6_NAVI_DYING`), his AI's
+  routine, his struct1, his set-up and his spawn's end written at entry 23
+  of each, each checked to hold BN6's default first. His code is walked by
+  the Navis' generator from those three routines (`tools/xdarkmega.py`
+  into `src/emu/xnavi_darkmega.c`), and with it the DS version's chip AI
+  he enters (`BN5_CHIP_AI_ENTER` with 0xFFFF, run by `BN5_CHIP_AI_RUN`),
+  which the Navis leave to a stub: its approach and attack copied with him,
+  9844 bytes in his own room (`FREE_DARKMEGA`). Three calls taken otherwise
+  than a Navi's: the attack setups' dispatcher with r0 0 (the player's
+  buster, BN6's own `0x080117BA`), his side's NaviStats to their defaults
+  (BN6's `0x08013422`: each game's array, 0x60 and 0x64 a side), and BN5's
+  Liberation board's unit HP (`0x08053B9E`), which BN6 has no board of,
+  a stub that answers as BN5's does off a board. His chips (Cannon, Quake1;
+  DrkSword where his AI data +0x1D is 2) are BN6's ids by the chip
+  registry, the DrkSword's 286 past a `movs` immediate set by a stub of
+  his. His AI data is BN5's 0x140 bytes (the chip AI keeps its state from
+  +0xF0), side 1's player's room at the pool's end, taken at his set-up
+  (`darkinvs.c`). His HP his set-up's: 800 for V1-V3, 2000 for the SP
+  (`BN5_DARKMEGA_HP`). He has no Navi chip in BN5, so none is registered.
+  Where he fights: a dark layer's Darkloid, guardian 23
+  ([Stage 4, as built: BN5's Darkloids](../game/liberation/building/stage-4-darkloids.md)).

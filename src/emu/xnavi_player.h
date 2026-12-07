@@ -1,0 +1,69 @@
+/* A MegaMan of another game's moved into BN6's engine as one of the
+ * player's kind (issue #1057; docs/multirom/navis.md, DarkMegaMan): BN5's
+ * DarkMegaMan, whose ids table names type 2, the player's kind, AI 23.
+ * BN6's player kind keeps the same per-AI tables at AI 23 (all BN6's
+ * defaults there): his state table (the player's, its state 2 the Navis'
+ * deletion), his AI's routine (the player's AI state's table by struct1
+ * +4), his struct1, his set-up and his spawn's end, each his own copy;
+ * his code moved by the families' mover (tools/xdarkmega.py writes
+ * xnavi_darkmega.c), his ids, names and reward rows the Navis' way
+ * (xnavi_install.c). His AI data BN5's 0x140 bytes (the DS version's
+ * chip AI keeps its state past BN6's 0x100): a room of the pool's, side
+ * 1's player's (darkinvs_room.h), taken at his set-up (darkinvs.c). */
+#ifndef CW_XNAVI_PLAYER_H
+#define CW_XNAVI_PLAYER_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "free_space.h"
+#include "xnavi_recipe.h"
+
+#define XN_PLAYER_AI       23        /* his AI index in the player's kind, BN5's and BN6's (BN6's 12-24 its defaults) */
+#define XN_PLAYER_KIND     2         /* the ids table's type: the player's kind */
+#define XN_PLAYER_FIRST_ID 0x3F8     /* his ids, V1, V2, V3 and SP (seat 20's: XN_MORE_IDS + 4 x 5) */
+#define XN_PLAYER_VERSIONS 4
+#define XN_PLAYER_HOME     FREE_DARKMEGA_HOME   /* his home: his state table at XV_HOME_STATES, his veneers */
+#define XN_PLAYER_STUBS    FREE_DARKMEGA_STUBS
+#define XN_PLAYER_NO_UNIT  (XN_PLAYER_STUBS + 0x00u)   /* BN5's board unit's HP (0x08053B9E) as BN5 answers off a board: r0, r1 -1 */
+#define XN_PLAYER_CHIP_SET (XN_PLAYER_STUBS + 0x10u)   /* his chip's id set where BN6's is past an immediate's reach (DrkSword) */
+#define XN_PLAYER_CODE     FREE_DARKMEGA_CODE
+#define XN_PLAYER_CODE_END FREE_DARKMEGA_CODE_END
+
+/* BN6's player kind's per-AI tables (25 entries each, AI 0-24), the entry his install takes in each and what BN6 has
+ * there (bn6_forms.h's player; docs/rom/navis.md, DarkMegaMan) */
+#define BN6_PLAYER_KIND_STATES  0x080EB808u   /* the state tables (playerObject_update's first, 0x080EB7D8) */
+#define BN6_PLAYER_KIND_AI      0x080EBAF0u   /* the AI state's routines by struct1 +4 (0x080EBA74, the player's state 8) */
+#define BN6_PLAYER_KIND_STRUCT1 0x080EBB54u   /* struct1 (enemy_getStruct1's type 2) */
+#define BN6_PLAYER_KIND_INIT    0x080EBCE0u   /* the set-up's own (0x0800F35C, the player's set-up's first call) */
+#define BN6_PLAYER_KIND_SPAWNED 0x080EBD44u   /* the spawn's end's own (0x0800F378) */
+#define BN6_PLAYER_KIND_DEFAULTS { 0x080EB86Cu, 0x080F1695u, 0x080F1600u, 0x080EBF9Du, 0x080EBF9Du }   /* BN6's at AI 23, in that order */
+#define BN6_PLAYER_STATE_COUNT  9            /* the player's state table (0x080EB86C): generic 0-7, the AI state 8 */
+#define BN6_PLAYER_FORM_NAME    0x08017386u   /* bl 0x08015B22 in the player's set-up (0x080172F0): his NameID made his form's
+                                                 (BN6_FORM_NAME_BASE + the form, 0x1A0 in none), which BN5's set-up (0x08013F54) has
+                                                 none of: skipped for a moved MegaMan, his NameID his own (xnavi_player.c) */
+#define BN6_PLAYER_FORM_NAME_END 0x0801738Au  /* ... the instruction after it */
+
+typedef struct {
+	XNavi navi;          /* his code, ids and names as a Navi's (.code.ai XN_PLAYER_AI in the player's kind) */
+	XvRef ai_routine;    /* his AI's routine (BN5's table 0x080EB150, entry 23) */
+	XvRef init;          /* his set-up's (BN5's 0x080EB330) */
+	XvRef spawned;       /* his spawn's end's (BN5's 0x080EB390) */
+	uint32_t chips;      /* his chips' table (BN5's chip id, a u32 each, then a pointer: 8 bytes a row), `nchips` rows */
+	int nchips;
+	uint32_t chip_movs;  /* a movs r0,#id; str r0,[r5,#0x64] of his whose BN6 id is past 0xFF (BN5's DrkSword, 188): made a bl to
+	                        XN_PLAYER_CHIP_SET (his routine pushes lr); 0 none */
+} XnPlayer;
+
+extern const XnPlayer xnavi_darkmega;
+
+/* DarkMegaMan into the core's ROM copy where BN5's ROM is read: true once
+ * he is there */
+bool xnavi_player_install(void);
+/* His HP at `version` (0 V1 .. 3 SP) as his set-up gives it, BN5's own numbers (bn5_darkmega.h); -1 where BN5's ROM is not read */
+int xnavi_player_hp(int version);
+/* Whether battle object `obj` is a moved MegaMan of the player's kind
+ * (his NameID one of his ids) */
+bool xnavi_player_is(uint32_t obj);
+
+#endif

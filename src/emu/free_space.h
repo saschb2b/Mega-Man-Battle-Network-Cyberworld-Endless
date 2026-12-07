@@ -126,11 +126,11 @@
 #define FREE_SOULS_END       (EMU_FREE + 0x4C0000u)
 #define FREE_PANELS          (EMU_FREE + 0x4C0000u)  /* BN5's lava, sea and magnet panel and BN4's Hole as BN6's panel types 13-16: the flags (17 words in 32's room), the tiles, the pull (xpanels.c, xpanels_look.c) */
 #define FREE_PANELS_END      (EMU_FREE + 0x4C2000u)
-#define FREE_DARKMEGA        (EMU_FREE + 0x4C2000u)  /* BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code (xnavi_player.c) */
-#define FREE_DARKMEGA_HOME   (EMU_FREE + 0x4C2000u)  /* his home, XV_HOME_SIZE: his state table, his veneers (xnavi_player.c) */
-#define FREE_DARKMEGA_STUBS  (EMU_FREE + 0x4C2800u)  /* his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id (xnavi_player.c) */
-#define FREE_DARKMEGA_CODE   (EMU_FREE + 0x4C2900u)  /* his code, block by block (tools/xdarkmega.py) (xnavi_player.c) */
-#define FREE_DARKMEGA_CODE_END (EMU_FREE + 0x4C6000u)
+#define FREE_DARKMEGA        (EMU_FREE + 0x4C6000u)  /* BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code (xnavi_player.c) */
+#define FREE_DARKMEGA_HOME   (EMU_FREE + 0x4C6000u)  /* his home, XV_HOME_SIZE: his state table, his veneers (xnavi_player.c) */
+#define FREE_DARKMEGA_STUBS  (EMU_FREE + 0x4C6800u)  /* his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id (xnavi_player.c) */
+#define FREE_DARKMEGA_CODE   (EMU_FREE + 0x4C6900u)  /* his code, block by block (tools/xdarkmega.py) (xnavi_player.c) */
+#define FREE_DARKMEGA_CODE_END (EMU_FREE + 0x4CA000u)
 #define FREE_LATE_FAMILIES   (EMU_FREE + 0x4D0000u)  /* the late families' art (BN4's past its first eight): their sprites, and the pool's songs of their sounds (xvirus.c) */
 #define FREE_LATE_FAMILIES_END (EMU_FREE + 0x500000u)
 #define FREE_NAVIS           (EMU_FREE + 0x500000u)  /* BN5's Navis in BN6's engine (xnavi_sprites.c, xnavi_room.c, xnavi_install.c, ...) */
@@ -276,10 +276,10 @@
 	X("FREE_CHIPS", (EMU_FREE + 0x400000u), (EMU_FREE + 0x480000u), "", "code") \
 	X("FREE_SOULS", (EMU_FREE + 0x480000u), (EMU_FREE + 0x4C0000u), "", "code") \
 	X("FREE_PANELS", (EMU_FREE + 0x4C0000u), (EMU_FREE + 0x4C2000u), "", "code") \
-	X("FREE_DARKMEGA", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C6000u), "", "code") \
-	X("FREE_DARKMEGA_HOME", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C2800u), "FREE_DARKMEGA", "code") \
-	X("FREE_DARKMEGA_STUBS", (EMU_FREE + 0x4C2800u), (EMU_FREE + 0x4C2900u), "FREE_DARKMEGA", "code") \
-	X("FREE_DARKMEGA_CODE", (EMU_FREE + 0x4C2900u), (EMU_FREE + 0x4C6000u), "FREE_DARKMEGA", "code") \
+	X("FREE_DARKMEGA", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4CA000u), "", "code") \
+	X("FREE_DARKMEGA_HOME", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4C6800u), "FREE_DARKMEGA", "code") \
+	X("FREE_DARKMEGA_STUBS", (EMU_FREE + 0x4C6800u), (EMU_FREE + 0x4C6900u), "FREE_DARKMEGA", "code") \
+	X("FREE_DARKMEGA_CODE", (EMU_FREE + 0x4C6900u), (EMU_FREE + 0x4CA000u), "FREE_DARKMEGA", "code") \
 	X("FREE_LATE_FAMILIES", (EMU_FREE + 0x4D0000u), (EMU_FREE + 0x500000u), "", "code") \
 	X("FREE_NAVIS", (EMU_FREE + 0x500000u), (EMU_FREE + 0x600000u), "", "code") \
 	X("FREE_NAVI_SPRITES", (EMU_FREE + 0x500000u), (EMU_FREE + 0x580000u), "FREE_NAVIS", "code") \

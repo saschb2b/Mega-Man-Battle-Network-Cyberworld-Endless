@@ -19,6 +19,7 @@
 #include "xnavi_bn5.h"
 #include "xchips_moved.h"
 #include "xnavi_install.h"
+#include "xnavi_player.h"
 #include "xnavi_room.h"
 #include "xvirus.h"
 
@@ -91,12 +92,9 @@ static uint32_t room_take(int seat) {
  * 0's player (a run's MegaMan) into RAM_PLAYER_AI, his pool's place kept; a NetBattle's other MegaMen each into a room of his
  * own (issue #182: side 1's player moved into side 0's block, both reading one AI data). His entry in the pool stays his (its
  * bit, which the copy's +0x7C names, let go with him); none where no room is free */
-static void adopt(uint32_t me) {
+static void adopt_as(uint32_t me, int seat) {
 	uint32_t ai = hook_read32(me + BN6_T1_AI_DATA);
 	if (bn5_sized(ai) || ai < BN6_EWRAM || ai >= BN6_EWRAM_END) return;
-	int seat = seat_of(me);
-	/* (at his set-up BN6_BATTLE_PLAYERS may not name him yet: side 0's MegaMan is the first set up) */
-	if (seat < 0 && !(hook_read8(me + BN6_T1_ALLIANCE) & 1)) seat = 0;
 	uint32_t to = seat == 0 ? (two_a_side && block_taken(me) ? 0 : RAM_PLAYER_AI) : seat > 0 ? room_take(seat) : 0;
 	if (emu_debug_on() && seat > 0)
 		fprintf(stderr, "darkinvs: core %d: seat %d's AI data %08x %s %08x\n", hook_slot(), seat, (unsigned)ai,
@@ -107,6 +105,13 @@ static void adopt(uint32_t me) {
 	hook_write32(me + BN6_T1_AI_DATA, to);
 }
 
+static void adopt(uint32_t me) {
+	int seat = seat_of(me);
+	/* (at his set-up BN6_BATTLE_PLAYERS may not name him yet: side 0's MegaMan is the first set up) */
+	if (seat < 0 && !(hook_read8(me + BN6_T1_ALLIANCE) & 1)) seat = 0;
+	adopt_as(me, seat);
+}
+
 /* (BN6_PLAYER_INIT_AI, r5 him: his set-up, his AI data laid out, before anything of his has named it) side 0's MegaMan's AI
  * data BN5's size from the start, as BN5's MegaMan's is, so that nothing holds its old place when the chip AI takes him (the
  * others' as the chip AI first takes them: a NetBattle without it is the battle it was) */
@@ -114,6 +119,9 @@ static HookAct init(HookRegs *r, void *user) {
 	(void)user;
 	int seat = seat_of(r->r[5]);
 	if (seat == 0 || (seat < 0 && !hook_read8(r->r[5] + BN6_T1_ALLIANCE))) adopt(r->r[5]);
+	/* (a moved MegaMan of side 1, BN5's DarkMegaMan: the DS version's chip AI he enters keeps its state past BN6's 0x100, so his
+	 * AI data BN5's size from his set-up, in side 1's player's room: xnavi_player.h) */
+	else if (xnavi_player_is(r->r[5]) && (hook_read8(r->r[5] + BN6_T1_ALLIANCE) & 1)) adopt_as(r->r[5], seat > 0 ? seat : 2);
 	return HOOK_CONTINUE;
 }
 

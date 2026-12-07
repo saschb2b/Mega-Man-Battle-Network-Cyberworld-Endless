@@ -1,0 +1,112 @@
+/* xnavi_player.h: BN5's DarkMegaMan as one of BN6's player kind. */
+#include "xnavi_player.h"
+
+#include <stdint.h>
+#include <stdio.h>
+
+#include "bn5_darkmega.h"
+#include "bn6.h"
+#include "bytes.h"
+#include "claims.h"
+#include "emu.h"
+#include "hook.h"
+#include "rom.h"
+#include "thumb_reloc.h"
+#include "xchips_registry.h"
+#include "xnavi_install.h"
+#include "xnavi_room.h"
+#include "xvirus_move.h"
+#include "xvirus_tx.h"
+
+#define BUS 0x08000000u
+
+_Static_assert(XN_PLAYER_FIRST_ID + XN_PLAYER_VERSIONS <= XN_MORE_IDS_END && XN_PLAYER_FIRST_ID >= XN_MORE_IDS,
+	"DarkMegaMan's ids past the Navis' room");
+
+/* his chip of BN5's id `bn5` as BN6 numbers it (the registry's), 0 where it names none */
+static uint16_t chip6(uint32_t bn5) {
+	const XChipReg *r = xreg_of_bn5((int)bn5);
+	return r ? r->bn6 : 0;
+}
+
+/* where his copy holds BN5's address `a` (in his blocks), 0 none */
+static uint32_t copy_of(const XVirusFamily *f, uint32_t a) {
+	const XvBlock *b = xvirus_block_of(f, a);
+	return b ? b->at + (a - b->start) : 0;
+}
+
+/* his chips' ids BN6's: the table's rows, and a movs past an immediate's reach made a call to a stub that sets it */
+static void chips_set(const XnPlayer *p) {
+	const XVirusFamily *f = &p->navi.code;
+	const uint8_t *rom = xv_move_rom();
+	for (int i = 0; i < p->nchips && !xv_failed(); ++i) {
+		uint32_t row = p->chips + 8u * (uint32_t)i, at = copy_of(f, row), bn5 = get32(rom + (row - BUS)), bn6 = chip6(bn5);
+		if (!at || !bn6 || bn6 > 0xFFFF) { xv_fail("his chip %u (row %d) has no BN6 id", (unsigned)bn5, i); return; }
+		uint8_t *w = xv_put(at, 4, false);
+		if (w) put32(w, bn6);
+	}
+	if (!p->chip_movs || xv_failed()) return;
+	uint16_t movs = get16(rom + (p->chip_movs - BUS)), str = get16(rom + (p->chip_movs + 2 - BUS));
+	uint32_t at = copy_of(f, p->chip_movs), bn6 = chip6(movs & 0xFFu);
+	if ((movs & 0xFF00u) != 0x2000u || str != 0x6668u || !at || !bn6) { xv_fail("his chip's movs at %08x", (unsigned)p->chip_movs); return; }
+	/* (the stub: ldr r0,[pc,#4]; str r0,[r5,#0x64]; bx lr; nop; .word BN6's id) */
+	static const uint16_t stub[] = { 0x4801, 0x6668, 0x4770, 0x46C0 };
+	uint8_t *s = xv_put(XN_PLAYER_CHIP_SET, sizeof stub + 4, true);
+	for (size_t k = 0; s && k < sizeof stub / 2; ++k) put16(s + 2 * k, stub[k]);
+	if (s) put32(s + sizeof stub, bn6);
+	uint16_t hi, lo;
+	uint8_t *c = xv_put(at, 4, false);
+	if (!thumb_bl_encode(at, XN_PLAYER_CHIP_SET, &hi, &lo)) { xv_fail("his chip's stub out of a bl's reach"); return; }
+	if (c) { put16(c, hi); put16(c + 2, lo); }
+}
+
+/* his state table in his home, his entries of BN6's player kind's tables (each still BN6's default), his stubs */
+static void tables(const XNavi *n) {
+	const XnPlayer *p = (const XnPlayer *)n;
+	const XVirusFamily *f = &n->code;
+	if (f->nstates != BN6_PLAYER_STATE_COUNT) { xv_fail("his state table, %d states", f->nstates); return; }
+	uint8_t *st = xv_put(f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates, true);
+	for (int i = 0; st && i < f->nstates; ++i) put32(st + 4 * i, xv_move_ref(f->states[i]));
+	uint32_t s1 = copy_of(f, f->struct1);
+	if (!s1) { xv_fail("his struct1 is not in his blocks"); return; }
+	static const uint32_t tables6[] = { BN6_PLAYER_KIND_STATES, BN6_PLAYER_KIND_AI, BN6_PLAYER_KIND_STRUCT1, BN6_PLAYER_KIND_INIT,
+		BN6_PLAYER_KIND_SPAWNED };
+	static const uint32_t defaults[] = BN6_PLAYER_KIND_DEFAULTS;
+	const uint32_t mine[] = { f->home + XV_HOME_STATES, xv_move_ref(p->ai_routine), s1, xv_move_ref(p->init), xv_move_ref(p->spawned) };
+	for (size_t k = 0; k < sizeof tables6 / sizeof *tables6 && !xv_failed(); ++k)
+		xv_word(tables6[k] + 4u * XN_PLAYER_AI, defaults[k], mine[k]);
+	/* (movs r0,#0; mvns r0,r0; adds r1,r0,#0; bx lr) */
+	static const uint16_t no_unit[] = { 0x2000, 0x43C0, 0x1C01, 0x4770 };
+	uint8_t *u = xv_put(XN_PLAYER_NO_UNIT, sizeof no_unit, true);
+	for (size_t k = 0; u && k < sizeof no_unit / 2; ++k) put16(u + 2 * k, no_unit[k]);
+	chips_set(p);
+}
+
+/* (BN6_PLAYER_FORM_NAME, r5 him) a moved MegaMan keeps his NameID, as BN5's set-up writes none */
+static HookAct form_name(HookRegs *r, void *user) {
+	if (!xnavi_player_is(r->r[5])) return HOOK_CONTINUE;
+	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
+	return HOOK_JUMP;
+}
+
+bool xnavi_player_install(void) {
+	static bool hooked;
+	if (!xnavi_install_player(&xnavi_darkmega.navi, XN_PLAYER_KIND, tables)) return false;
+	if (!hooked) {
+		claims_begin(XN_CLAIMS);
+		hooked = emu_hook(BN6_PLAYER_FORM_NAME, form_name, (void *)(uintptr_t)BN6_PLAYER_FORM_NAME_END);
+		claims_end();
+	}
+	return hooked;
+}
+
+int xnavi_player_hp(int version) {
+	const uint8_t *d = XR[XROM_BN5_COLONEL_US].data;
+	if (!d || version < 0 || version >= XN_PLAYER_VERSIONS) return -1;
+	return d[BN5_DARKMEGA_HP - BUS + (uint32_t)version] * BN5_DARKMEGA_HP_STEP;
+}
+
+bool xnavi_player_is(uint32_t obj) {
+	uint16_t id = hook_read16(obj + BN6_T1_NAME_ID);
+	return id >= XN_PLAYER_FIRST_ID && id < XN_PLAYER_FIRST_ID + XN_PLAYER_VERSIONS;
+}
