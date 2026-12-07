@@ -2045,8 +2045,8 @@ in [BN4 Red Sun's tables](../rom/bn4.md) (Duo derived). What he asked:
 - **His effect helper** (`BN4_DUO_EFFECT_AT`, `EFFECT_HELPERS`): his
   callers hand it the id in r2, a `movs` each or a byte of his state 14's
   table of five, and that state compares the id after (`cmp r4`): each
-  given BN6's id. Of his thirteen effects, nine are moved, at 0xE6-0xEC and
-  then 0xDF and 0xDE: the Navis' ids past 0xEC (`EFFECT_MORE`) taken from
+  given BN6's id. Of his thirteen effects, nine are moved, at 0xE9-0xEC (past
+  LaserMan's) and then 0xDF down to 0xDB: the Navis' ids past 0xEC (`EFFECT_MORE`) taken from
   the bottom of BN5's chips' descending range (theirs reach 0xEE), 0xB1
   given back to BN5's Navis, who use it.
 - **His hands' kinds by a compare** (`KINDS_BY_COMPARE`): kind 0x29, his
