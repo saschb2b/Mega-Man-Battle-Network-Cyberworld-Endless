@@ -1503,6 +1503,32 @@ V1, settled for all of them.
   GutsMan's routine, another power, his Navi at BN4's number). **Not
   reached:** a key held as the SP fires (no spec holds
   one), so the turned laser is not compared.
+- **MetalMan is the sixth** (7 December 2026: ids 700 and 701,
+  MetalMan and MetlMnSP, BN4's support 0x3C at BN6's grown Navi routine
+  0xBC, the units' sixth home; MetlMnDS, 702, waits for the DS's computed power). His Navi (the
+  first kind's 0x40, the moved MetalMan's sprite) appears and brings his
+  fist down where the player aims it, the panel under it smashed. His
+  object (the fourth kind's 0x42, six of BN4's Navis', his spawner its
+  table's by the chip's third parameter) is BN6's Navi object state for
+  state but that it steps MegaMan in as soon as the Navi is done, where
+  BN6's waits 0x1E first: the unit carries it (`XChipUnit.in_now`), BN6's
+  state 8 aimed at a stub of its home that goes on to state 0xC for this
+  unit alone. His spawner takes his panel as a halfword and his side in
+  r3: its entry is a wrapper that joins the one and loads the other
+  (`XC4_R3_SIDE_XY`). His init takes his side's AI data, whose keys aim
+  his fist, by BN4's own routine copied, its call paired with BN6's
+  `0x08010022` (a side's AI data by its player), its keys read at BN6's
+  +0x2A and +0x2C as LaserMan's are (BN4's +0x24 and +0x26); his fist's smash is
+  BN6's `0x0800CA8C`; flag 0x1187's test is the stub. His fist's sound is
+  BigHamr's copy of 0xA2 (slot 0x243). The comparator reads his object's
+  element as BN6's use hands it, with BN6's flag of a Break chip (0x10).
+  `bn4_chip_metalman` and `bn4_chip_metalman_sp` PASS; four mutations
+  caught (his fist's smash a row off, his panel not joined, his Navi's
+  dispatch number, a sound's slot). Not reached: what happens inside the
+  chip's time freeze, which the trace leaves out (MegaMan's step in at
+  once, his sprite, the shake and his landing's effect: four mutations of
+  them passed and were dropped), and his fist's damage, which lands
+  before him where nobody aims it.
 - **What the differential sees.** The chip runs inside its time freeze,
   so the traces meet at what it leaves: the foe's HP, the panels, the
   frame's sounds, MegaMan's state. The comparator reads BN4's support
