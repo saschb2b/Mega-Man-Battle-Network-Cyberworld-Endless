@@ -416,6 +416,7 @@ def chip_ids(spec):
 
 NAVI_OBJECT6 = 0x10   # (BN6's Navi chip object, the fourth kind's: bn6_chips.h BN6_T4_CHIP_NAVI)
 OBJ_NAVI_SUB6 = 0x19  # (... its subfamily's copy, BN6_CHIP_NAVI_SUB)
+OBJ_SPAWN_R2, BN4_CHIP_KIND4, ELEMENT_FLAGS6 = 0x38, 0x07, 0x080129E0   # (the spawn's r2; bn4.h BN4_CHIP_KIND; the literal naming BN6's flags by icon element)
 
 
 def navi_object_types(canon):
@@ -458,6 +459,19 @@ def navi_object_as_bn6(rec, canon):
     rec[NODE + OBJ_TYPE] = NAVI_OBJECT6
     if rec[NODE + OBJ_ELEMENT6] == 0:
         rec[NODE + OBJ_ELEMENT6], rec[NODE + OBJ_ELEMENT4] = rec[NODE + OBJ_ELEMENT4], 0
+    # (its element as the run hands it, the spawn's r2 and BN6's object's +0x0E: BN4's use copies the record's element alone
+    # into AttackVars +2 (0x0800D50C), BN6's ORs in a flag by its icon element (0x0801271E-0x08012728, its table 0x080129E4:
+    # Sword 0x80, Cursor 0x40, Wind 0x20, Break 0x10), its record's icon element BN4's kind's (src/core/xchips_record.c
+    # xrec_from_bn4); MetalMan's, a Break chip, 0x10 in BN6. No code of his chip's reads it: his spawner drops r2)
+    chip4 = rec[NODE + OBJ_SPAWN_CHIP] | rec[NODE + OBJ_SPAWN_CHIP + 1] << 8
+    if chip4 < 0x200 and canon.roms.get(4) and canon.roms.get(6):
+        kind = canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + BN4_CHIP_KIND4]
+        icon = 10 if kind == 8 else (0, 1, 2, 3, 10, 4, 5, 10, 6, 7, 8, 9, 10, 11)[kind] if kind < 14 else 10
+        table = int.from_bytes(canon.roms[6][ELEMENT_FLAGS6 - 0x08000000:ELEMENT_FLAGS6 - 0x08000000 + 4], 'little')
+        flag = canon.roms[6][table - 0x08000000 + icon] if icon < 16 else 0
+        for at in (OBJ_ELEMENT6, OBJ_SPAWN_R2):
+            if flag and rec[NODE + at] == canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + 4]:
+                rec[NODE + at] |= flag
     r3 = int.from_bytes(rec[NODE + OBJ_SPAWN_R3:NODE + OBJ_SPAWN_R3 + 4], 'little')
     table = SUPPORT_TABLES[4][0]
     w32 = lambda a: int.from_bytes(canon.roms[4][a - 0x08000000:a - 0x08000000 + 4], 'little')
@@ -805,7 +819,9 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
     out, col, row = bytearray(p), i % 8, i // 8
     if out[PANEL_SIDE] == tabs['sides4'][i] and (col in (0, 7) or row in (0, 4)):
         out[PANEL_SIDE] = 0xFF if col in (0, 7) else (start or panels)[8 + col][PANEL_SIDE]
-    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i], tabs['spot'][i]
+    # (+0 the table's where BN4 draws the panel, 0 where it does not: BN4_PANEL_BLINKS' 0x40, the trace's byte there; Duo's back
+    # columns hidden, BN4_PANEL_HIDE and BN6's object_hidePanel)
+    out[PANEL_IN_FIELD], out[PANEL_SPOT] = tabs['in_field'][i] if p[PANEL_IN_FIELD] else 0, tabs['spot'][i]
     out[PANEL_COLUMN], out[PANEL_ROW] = col, row
     # (+7 the side as drawn, the field's update's copy of +3 each frame for the 18 in the field, 0x0800C7F4-0x0800C7F6; +4
     # the side of the field's start, which a grab leaves: bn4_chip_areagrab, BN6's column 4 with +3 0 and +4 1 from t35 on)
@@ -1031,7 +1047,11 @@ def cells(fa, fb, part, ba, bb, start=0, numbers=()):
                 sprites = getattr(fa.canon, 'sprites', ())   # (a moved family's sprite by its offset in it: bn4_sprites)
                 view = (sprite_ptr(sprites, fa.game, wa, bn4_cache(fa.fr) if fa.game == 4 else room_rows(fa)) or let_go(fa, fa.ptr(wa)),
                         sprite_ptr(sprites, fb.game, wb, bn4_cache(fb.fr) if fb.game == 4 else room_rows(fb)) or let_go(fb, fb.ptr(wb)))
-                if view[0] != view[1]:
+                # (a word the same in both games that one reads as a place in a moved sprite and the other as a number is no
+                # pointer: a frame's animations and panel, +0x10 to +0x13, 0x02020000 for animation 0 at (2,2), which Duo's
+                # battle sprite, 0xEE6C bytes cached from 0x02014004 in BN4, spans in duo_v1)
+                same = wa == wb and {view[0][0], view[1][0]} == {'sprite', 'raw'}
+                if view[0] != view[1] and not same:
                     out.append((part, k, view[0], view[1]))
                 k += 4
                 continue

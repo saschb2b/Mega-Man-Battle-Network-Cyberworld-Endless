@@ -9,7 +9,9 @@
 /* A panel's fields past bn6.h's, and its types the engine names */
 #define BN6_PANEL_ANIM        0x06        /* Drawn as: the type a panel is drawn as (its type; 1 or 2 while a hole closes or a conveyor runs out) */
 /* (the field init's other stores, 0x0800C51A-0x0800C566, r4 the column and r5 the row: none of them in BN4's panels) */
-#define BN6_PANEL_IN_FIELD    0x00        /* u8 from BN6_PANEL_IN_FIELD_TABLE by row * 8 + column (0x0800C51A) */
+#define BN6_PANEL_IN_FIELD    0x00        /* u8 from BN6_PANEL_IN_FIELD_TABLE by row * 8 + column (0x0800C51A); 0 not drawn (bn6f's Visible:
+                                           * object_hidePanel, BN6_PANEL_HIDE, Gregar's columns and BN4's Duo's) */
+#define BN6_PANEL_HIDE        0x0800CE33u /* object_hidePanel (r0 the column, r1 the row): its +0 0 */
 #define BN6_PANEL_IN_FIELD_TABLE 0x0800C590u /* ... 40 bytes (0x0800C516's literal) */
 #define BN6_PANEL_SIDE_COPY   0x04        /* u8 its side again (0x0800C54A) */
 #define BN6_PANEL_SIDE_DRAWN  0x07        /* u8 its side a third time (0x0800C54C) */

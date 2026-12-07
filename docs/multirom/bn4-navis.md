@@ -2004,9 +2004,90 @@ HeelNavi's body, as Nebula's two and Team ProtoMan's five stand, and no
 tournament (`xguardian_bn4_deep`; [BN4's Navis as
 guardians](../game/bosses/bn4-navis.md)).
 
+## Duo built
+
+The sixteenth proved and the last of BN4's foes, the sixth of the other
+build, by `duo_v1` on 7 December 2026: his type 0x2A, Navi AI 72, ids
+0x3E0-0x3E3 (`foes E0@52`, his place in BN4's own battle, `0x080FB9A4`),
+his seat 24 by his BN4 id (224). His addresses and how each was read are
+in [BN4 Red Sun's tables](../rom/bn4.md) (Duo derived). What he asked:
+
+- **His own pre-step** (`BN4_NAVI_PRESTEP_DUO`, `PRESTEP_DUO`): BN4's
+  Navis' without its panels' and statuses' chores and with no flinch from
+  a heavy hit. BN6's bosses' pre-step (`BN6_NAVI_PRESTEP_D`, Gregar's and
+  Falzar's) reads the same hits without a flinch (BN6's `0x0801AF0E`) and
+  ends with the same status tail (`0x0801A58E`, the body of BN4's
+  `0x08013498`), but runs BN6's panel and status chores of the place Duo's
+  leaves out: one of them (`0x0801A36A`) clears flag 0x80000 off a
+  conveyor, which his attacks set and BN4 keeps (`duo_v1` at t70). So his
+  pre-step is a shim of the project's (`XN_BN4_PRESTEP_BOSS`,
+  `xnavi_init.c`): BN6's bosses' call for call, its guards and its tail,
+  without those chores, as BN4's Duo's leaves BN4's out.
+- **His deletion an engine state of its own** (`BN4_DUO_DELETED`,
+  `STAND_INS`): his state 2, BN4's generic 2's first step, then 0x5A
+  frames of blinking, then a fade waited on before he goes. BN6's generic
+  deleted state stands in; the fade before the battle's end is not moved.
+- **His back columns hidden**: his init's tail hides the six panels of
+  columns 5 and 6 (`BN4_PANEL_HIDE`, a bit of BN4's draw grid), paired with
+  BN6's object_hidePanel (`BN6_PANEL_HIDE`, the panel's +0 0), as Gregar's
+  own init hides his (`bn4_twins` AUDITS).
+- **Eighteen states**: BN6's generic eight and his own ten, past a home's
+  sixteen at +0. A Navi with more keeps its table just below its home's
+  top (`xn_home_states`, `XN_STATES_MAX` 24), its shims and veneers under
+  it.
+- **The init tail's return past a push**: his init pushes r7 as well as
+  lr, so the tail shim's push of it stands between its `adds` and its `bx`;
+  the return went back onto the `bx` and entered the tail for ever (the
+  battle never began). The MetalMan session found the same and its fix is
+  taken word for word (`tail_call`, `adds r0,#6`).
+- **VideoMan's helper copied** (`BN4_VIDEOMAN_NEAR`, `NAVI_COPIED`): a
+  panel near the other side's player, his states' step.
+- **His effect helper** (`BN4_DUO_EFFECT_AT`, `EFFECT_HELPERS`): his
+  callers hand it the id in r2, a `movs` each or a byte of his state 14's
+  table of five, and that state compares the id after (`cmp r4`): each
+  given BN6's id. Of his thirteen effects, nine are moved, at 0xE9-0xEC (past
+  LaserMan's) and then 0xDF down to 0xDB: the Navis' ids past 0xEC (`EFFECT_MORE`) taken from
+  the bottom of BN5's chips' descending range (theirs reach 0xEE), 0xB1
+  given back to BN5's Navis, who use it.
+- **His hands' kinds by a compare** (`KINDS_BY_COMPARE`): kind 0x29, his
+  SP's 0x33, both drawn with his own battle sprite (list 2, his seat's
+  number: `list_tables`).
+- **A flag of a shift** (`collision_flags`): his init's collision flag
+  0x20000 made by `movs r0,#1; lsls r0,#17`, which the walk's back value
+  stopped at the shift and read as 0.
+- **Numbers and data**: the sine and cosine tables paired by their bytes
+  (`DATA_TWINS`), a collision region's spawn word 0x0B050002 kept
+  (`NUMBERS`).
+- **The comparator**: BN4 keeps whether a panel is drawn in its draw
+  grid's bit 0x40, BN6 at the panel's +0; the trace takes the bit as a
+  third byte past BN4's panel (`xd4_panel_blinks`), read as BN6's +0
+  (`panel_as_bn6`). His hands' spawn's r4 each game's leftover
+  (legit.json's bn4 allowed).
+
+- **A word the same in both games**: Duo's battle sprite, 0xEE6C bytes,
+  is cached in BN4 from 0x02014004 and so spans 0x02020000, which is no
+  pointer but an object's animations and panel (+0x10 to +0x13: animation
+  0 at (2,2)); the comparator read BN4's as a place in his sprite and
+  BN6's the same word as a number. A word equal in both, read as a sprite
+  in one alone, is now no difference (`xdiff_bn4.cells`).
+
+`bn4_duo_control` PASSes. **`duo_v1` PASSes** over its 1200 fight frames,
+`metalman_v1` with it on the merged tree. Three mutations break his port
+and each is caught: his state's return at BN4's CurAction 6 (t69), his
+hands at his SP's kind (t1) and his sound 0xA0 at the pool's third slot
+(t654). Not seen by `duo_v1`, MegaMan idle: his states that spawn the
+effect helper's ids (a mutation of 0x53's id and of the compare passes),
+his hands' sprite byte (the comparator reads no hand's sprite source), his
+back columns' hide moved a column (panels are the world's: INCONCLUSIVE),
+his SP's palette, and his deletion. His overworld sprite's four views
+(`BN4_OW_VIEWS_FOUR`, as WindMan's) are not yet seen by eye: his staging
+is the placement session's.
+His place in a run: the deep's pool of the run's last act alone, never the
+tournament's ([BN4's Navis as guardians](../game/bosses/bn4-navis.md), Duo).
+
 ## KendoMan built
 
-The sixteenth proved, the sixth of the other build, by `kendoman_v1` on 7
+The seventeenth proved, the seventh of the other build, by `kendoman_v1` on 7
 December 2026: his type 0x2D, Navi AI 69, ids 0x3D4-0x3D7 (`foes D4@52`),
 his seat 21 by his BN4 id (212), in the tournament's pool on his plate 0x11
 (`BN4_PLATE_KENDOMAN`), BN6's SlashMan his kin for his Data while his own

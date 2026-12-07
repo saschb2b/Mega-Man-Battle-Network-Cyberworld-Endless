@@ -17,6 +17,11 @@
    "type": "0x31",
    "what": "MetalMan's mark (the fourth kind's 0x31, kind 5), set out by his init's tail (0x080C79B6), its animation set by its init in the battle's set-up, its sprite updated by its update's after-state (0x080E58C6: 0x080143FC) from the fight's first frame in both games: its sprite state at a fourth-kind object's +0x80 by the fight's frames, metalman_v1's t1 its count (+0x81) 1 in BN4 and at BN6's same fight frame. It animates through his GearChng's time stop too, whose length is each engine's banner's (BN4's chip-name banner aimed at BN6's banners' dispatch, BN6's own look: docs/multirom/bn4-navis.md, ColdMan built): BN4's stop 89 frames, BN6's 98 (metalman_v1's raw frames 1022-1112 and 942-1041), so after the battle's first stop its loop runs a phase apart (\"stops\": from t666)",
    "stops": true
+  },
+  {
+   "kind": "T3",
+   "type": "0x61",
+   "what": "Duo's hands: their animation set in their init in the battle's set-up (spawned by his init's tail, 0x080D9A48), their sprite updated by their update's after-step (0x080D9834: 0x080143FC, BN6's 0x0801BBAC, its pause test) from the fight's first frame in both games: their sprite by the fight's frames, duo_v1's t1 their count at BN6's same fight frame"
   }
  ]
 }
