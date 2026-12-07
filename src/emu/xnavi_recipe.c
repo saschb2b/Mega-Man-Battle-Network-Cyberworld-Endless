@@ -87,13 +87,19 @@ static bool refs_ok(const XNavi *n, char *why, size_t len) {
 	const XvRef more[5] = { n->prestep, n->hook_a, n->companion, n->companion_end, n->hide };
 	for (int i = 0; i < 5; ++i)
 		if (!ref_ok(f, more[i])) return no(why, len, "its pre-step, hook A or companion (%08x)", (unsigned)more[i].addr);
+	if ((n->actor_states != NULL) != (n->nactor_states > 0) || n->nactor_states > XN_ACTOR_STATES)
+		return no(why, len, "its actor's %d states", n->nactor_states);
+	for (int i = 0; i < n->nactor_states; ++i)   /* (its actor's states: its own code or BN6's) */
+		if (!ref_ok(f, n->actor_states[i])) return no(why, len, "its actor's state %d (%08x)", i, (unsigned)n->actor_states[i].addr);
 	for (int i = 0; i < n->npre; ++i)   /* (its hook A's shim's calls: its own code) */
 		if (!n->pre[i].call.own || !ref_ok(f, n->pre[i].call)) return no(why, len, "its call before its runner (%08x)", (unsigned)n->pre[i].call.addr);
 	for (int i = 0; i < f->ncalls; ++i) {
 		const XvPair *c = &f->calls[i];
 		uint32_t spawner = xvirus_dispatch_spawner(f->game, c->from);
 		bool stub = span_in(c->to, 2, XN_STUBS, XN_OBJECTS_END) || xvirus_dispatch_is_gate(c->to) ||   /* (or the dispatch's, its gates') */
-		            (n->summon && c->to == n->summon->at && span_in(c->to, 2, XN_BN4_CODE, XN_BN4_ART));   /* (or its summon's shim) */
+		            (n->summon && c->to == n->summon->at && span_in(c->to, 2, XN_BN4_CODE, XN_BN4_ART)) ||   /* (or its summon's shim) */
+		            (f->game == XROM_BN4_RED_SUN_US && (c->to == XN_BN4_BANNER_SHOW0 || c->to == XN_BN4_BANNER_SHOW1 ||
+		                                                c->to == XN_BN4_BANNER_UP || c->to == XN_BN4_ACTOR_RUN));   /* (or the shared shims) */
 		/* (a routine its blocks hold as code is its own; one whose bytes a block holds as dead data goes to its twin, as the
 		 * mover resolves it: xvirus.c, resolve) */
 		if (xvirus_is_code(f, c->from) || (c->to & 1) || (spawner ? c->to != spawner : !stub && !(c->to > BUS && c->to < BUS + ROM_SIZE)))

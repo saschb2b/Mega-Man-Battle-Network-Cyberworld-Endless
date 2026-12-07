@@ -104,6 +104,8 @@ static bool deep_candidate(int navi, int act, int biome) {
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
 }
 
+#define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
+
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
  * dresses them; docs/multirom/one-net.md: where they guard): both nets'
  * Navis that fit the act's band in one pool, each as likely, by a coin of
@@ -113,7 +115,7 @@ static bool deep_candidate(int navi, int act, int biome) {
  * BN6's own pick standing (its area's own favoured, as ever:
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
-	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3];
+	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -130,6 +132,10 @@ static int deep_xguardian(int act, int biome) {
 		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	}
+	/* (December's guest of BN4's, ColdMan, in any deep act his band fits: three places more, as BlizzardMan counts twice more
+	 * on a dark layer; docs/game/seasons/december.md) */
+	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
+		cand[n5++] = GUARDIAN_BN4_COLDMAN;
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);

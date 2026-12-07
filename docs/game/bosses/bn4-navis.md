@@ -66,9 +66,11 @@ him. `--guardian 34` on (34 plus his seat: GutsMan 35) puts one in every act
 another game's areas dress. SparkMan, TopMan and BurnerMan, whom BN4's
 records also set there, are moved and proved since and fight in the
 tournament's rounds ([The tournament](../tournament.md)), but guard no
-area yet: an area names two guardians at most (`xguard`). Those not yet
-moved (NumberMan, VideoMan, ColdMan, KendoMan, MetalMan, LaserMan) can
-join as each is proved.
+area yet: an area names two guardians at most (`xguard`). ColdMan, proved
+on 7 December 2026, is the same, but for December, when he joins the
+deep's pool wherever his band fits ([December](../seasons/december.md)).
+Those not yet moved (NumberMan, VideoMan, KendoMan, MetalMan, LaserMan)
+can join as each is proved.
 
 ## His band
 

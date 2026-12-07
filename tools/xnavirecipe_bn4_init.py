@@ -312,15 +312,23 @@ COMPANION_MODES = ((0x080CC464, 2, 4, 0), (0x080CCD2E, 2, 4, 0))   # (the movs, 
 # place: FireMan's companion's, WindMan's companions' (the first kind's 0x5C, its state 4 CUT))
 
 
+# The engine's routines an init's tail may call that BN6's actor init has no part of, run there as its own work (each paired
+# by the walk with its twin): why each
+TAIL_ENGINE = {
+    0x08012F74: "its collision's hit effect set (BN4_COLL_HIT_EFFECT's setter, r0 the effect: +7, BN6's twin 0x0801A140 at +9): "
+                "ColdMan's 2 after his collision's set-up (0x080C9B62), which BN6's actor init never sets",
+}
+
+
 def init_tail(f, w, done, std):
     """its init's own work past BN6's actor init's, where its init calls routines of its own block (BurnerMan's flames,
-    0x080BDA30; MetalMan's gears): the instructions from the one past its last call BN6's actor init makes for it (its
+    0x080BDA30; MetalMan's gears) or one of the engine's BN6's actor init has no part of (TAIL_ENGINE: ColdMan's hit effect): the instructions from the one past its last call BN6's actor init makes for it (its
     collision's set-up or flags) to its end, run at its spawn's end entered there (XnInit.tail: the spawn's end's shim
     pushes what its prologue pushed and a return, which its own pop takes); walked as one of its roots, its call of its
     update aimed at BN6's nullsub as the families' are (BN6's Navi frame at its spawn's end runs it). The address, 0 none"""
     f.init_tail, f.tail_push = 0, 0
     sites = sorted(w.bls)
-    own = [a for a in sites if f.lo <= w.bls[a] < f.hi and w.bls[a] != f.update and a not in done]
+    own = [a for a in sites if (f.lo <= w.bls[a] < f.hi or w.bls[a] in TAIL_ENGINE) and w.bls[a] != f.update and a not in done]
     if not own:
         return 0
     engine = [a for a in sites if a < own[0] and (a in done or w.bls[a] in std)]

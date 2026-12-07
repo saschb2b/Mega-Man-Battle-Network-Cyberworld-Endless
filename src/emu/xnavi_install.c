@@ -159,6 +159,11 @@ static void records_set(const XNavi *n, const Game *g) {
 	const XVirusFamily *f = &n->code;
 	uint8_t *st = xv_put(f->home + XV_HOME_STATES, 4u * (uint32_t)f->nstates, true);
 	for (int i = 0; st && i < f->nstates; ++i) put32(st + 4 * i, xv_move_ref(f->states[i]));
+	/* (its actor's table in BN6's layout at its home's top, above its veneers: XNavi.actor_states) */
+	if (n->nactor_states > XN_ACTOR_STATES || XV_HOME_VENEERS + (uint32_t)xv_move_veneers() * THUMB_VENEER_SIZE > xn_home_top(n))
+		xv_fail("its actor's %d states, or its veneers past its home's top", n->nactor_states);
+	uint8_t *at = n->actor_states ? xv_put(f->home + XN_HOME_ACTOR, 4u * (uint32_t)n->nactor_states, true) : NULL;
+	for (int i = 0; at && i < n->nactor_states; ++i) put32(at + 4 * i, xv_move_ref(n->actor_states[i]));
 	if (g->bn4) records_bn4(n, g);
 	else {
 		traits_set(n, g->rom + (f->struct1 - BUS));
@@ -405,6 +410,7 @@ static bool ready_for(const XNavi *n) {
 static void bn4_set(const XNavi *n, const Game *g) {
 	if (!xv_failed()) xnavi_bn4_songs_set(&n->code, n->versions);
 	if (!xv_failed()) xnavi_bn4_room_list(&n->code, g->rom, g->lists);
+	if (!xv_failed()) xnavi_init_bn4_shims(n);
 }
 
 bool xnavi_install(const XNavi *n) {

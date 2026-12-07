@@ -17,4 +17,8 @@
  * where it spawns none there), 0 where it failed (xv_fail says why). */
 uint32_t xnavi_init_set(const XNavi *n, uint32_t table[BN6_NAVI_TABLE_COUNT]);
 
+/* The shims BN4's Navis' objects share (xnavi_recipe.h XN_BN4_SHIMS: the attack-name banner's, the actors' runner's) written
+ * (staged) where Navi `n`'s calls go to them */
+void xnavi_init_bn4_shims(const XNavi *n);
+
 #endif

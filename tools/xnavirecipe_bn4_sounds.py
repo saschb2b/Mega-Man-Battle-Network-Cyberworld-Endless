@@ -15,6 +15,9 @@ SOUND_TABLES = {
     0x080D0A60: dict(entry=6, kinds=(0, 1, 2), sound=4, play=0x080D0B1A,
                      why="the third kind's 0x1E's kinds (6 bytes each: its speed, its +0x64, its animation, its collision's, its sound, "
                          "the status it gives), read by its init (0x080D0AAE, r7 the kind's by +4) to the code at 0x080D0A74"),
+    0x080D89C0: dict(entry=6, kinds=(0, 1, 2, 3), sound=4, play=0x080D8B8C,
+                     why="ColdMan's ice cube's kinds by his version (xnavirecipe_bn4_objects.T3_KIND_TABLES; its break's sound a u16 at "
+                         "+4, its high byte 0 in all four), read at its break (0x080D8B88, r1 the kind's, its +0x60)"),
 }
 # Their sounds BN6 has no song of (the owner's call of 5 November 2026, docs/multirom/bn4.md call 11): a shared pool of BN6's
 # empty song slots a Navi's take, its songs packed into its art's room at install and the pool's slots pointed at the songs

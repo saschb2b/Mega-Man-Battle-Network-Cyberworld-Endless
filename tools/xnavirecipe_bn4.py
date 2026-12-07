@@ -97,6 +97,11 @@ NAVI_COPIED = {
                 'pattern\'s offsets from its table 0x080125B0, each panel through 0x08009DA0): BN6\'s 0x0800CCD4 takes its side '
                 'packed with a direction routine (0x0800E2CE) where BN4\'s passes it plain; copied, its table BN6\'s of the same '
                 'patterns (bn4_twins.DATA_TWINS)',
+    # (ColdMan's: docs/multirom/bn4-navis.md, ColdMan built)
+    0x080BB8A0: 'a free panel of its side picked at random (HealNavi\'s block: its side\'s two masks from its table by 0x080B3878 (BN6\'s twin 0x0800EC48), '
+                'the panels found by 0x0800A0D8 into a buffer on the stack, one drawn by the RNG and swi 6; its own panel where '
+                'none), ColdMan\'s state 8\'s step (0x080C9D3A): another type\'s helper, no BN6 routine of its body; copied, '
+                'its table with it (NAVI_COPIED_DATA)',
     0x0800CA4A: 'a Soul Navi\'s attack\'s end with its CurAction alone (BN4_ATTACK_END_BARE: +0x10 0, CurAction 6, the attack\'s '
                 'variables\' first u16 0; none of BN4_ATTACK_END\'s requests, clear or flag): no BN6 routine of its body; copied, its '
                 'CurAction BN6\'s 8, its AI data\'s +0x70 BN6\'s +0xA0',
@@ -109,6 +114,8 @@ PANEL4TO6_FIELDS = {0x01: 0x03}
 NAVI_COPIED_DATA = {
     0x0800F734: (0x0800F770, 0x0800F780, 'its table of panels\' masks by side (two words a side: 0x10, 0x0F8800A0; 0x30, 0x0F880080)'),
     0x080DFF44: (0x080DFF58, 0x080DFF60, 'its table of the hits word\'s bits by side (0x00550000, 0x00AA0000)'),
+    0x080BB8A0: (0x080BB8EC, 0x080BB8FC, 'its table of panels\' masks by side (two words a side: 0x10, 0x0F8800A0; 0x30, '
+                                         '0x0F880080), the words 0x0800F734\'s table holds'),
 }
 # The AI data's blocks a Soul Navi's code names (bn4.h BN4_AI_NAVI, BN4_AI_ATTACK_VARS) and BN6's in their place
 # (bn6.h BN6_T1_AI_DATA: +0x80 its state, +0xA0 its attack's variables): (BN4's first, its size, BN6's first)
@@ -483,6 +490,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
             roots = sorted((callbacks(b4, f) | C.copied_entries(f) | C.moved4(b4, f, pairs) | C.hide_roots(f)) - set(f.walks))
         I.cut_after(f)
         C.t4_regions(f)
+        C.t3_kind_regions(f)
     finally:
         bn4_twins.COPIED.clear()
         bn4_twins.COPIED.update(saved)
@@ -492,6 +500,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     # (a copied routine within a region it moves is that region's code: ThunderMan's leaf 0x080D97F8 in SearchMan's third-kind 0x60)
     f.copied = [e for e in f.copied if X4.own_region(f, e) is None]
     tables_of(b4, f)
+    C.actors(b4, f, pairs)
+    C.banner(f)
     f.mm_bytes = sum(i.size for e, w in f.walks.items() if N.PLAYER <= e < N.PLAYER_END for i in w.insns.values())
     X4.side_sites(f)
     X4.scan(f)
@@ -511,6 +521,9 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     C.fight_gates(f)
     C.hide_steps(f)
     C.runner_r4(f)
+    C.kept_17(f)
+    C.battle_obstacles(f)
+    C.push_bits(f)
     X4.pair_calls(f, pairs)
     navi_records(b4, f)
     saved = dict(bn4_twins.COPIED_DATA)
@@ -910,6 +923,9 @@ def c_navi(f):
     if f.pres:
         arrays += f'static const XnPreCall {n}_pre[] = {{\n' + ''.join(
             f'\t{{ OWN(0x{t | 1:08X}), {"XN_R0_ANY" if v is None else v} }},\n' for t, v in f.pres) + '};\n'
+    if getattr(f, 'actor_states', None):
+        arrays += (f'static const XvRef {n}_actor_states[] = {{\n\t' + ', '.join(f'{k}(0x{a:08X})' for k, a in f.actor_states) +
+                   ',\n};\n')
     L = [head, rebase(arrays), '', f'static const XNavi bn4_{n} = {{', '\t.code = {', f'\t\t.name = "{f.name} (BN4\'s)",',
          '\t\t.game = XROM_BN4_RED_SUN_US,', f'\t\t.src_ai = 0x{f.ty:02X},   /* (its first-kind type: BN4 has no AI index) */',
          f'\t\t.ai = {f.ai},', f'\t\t.first_id = XN_BN4_FIRST_ID + 0x{f.first_id - BN4_NAVI_ID0:X},',
@@ -959,6 +975,9 @@ def c_navi(f):
         L.append(f'\t.pre = {n}_pre, .npre = {len(f.pres)},   /* (its update\'s calls between its pre-step and its runner, its hook A\'s shim) */')
     if f.runner_r4:
         L.append('\t.runner_r4 = true,   /* (its states run with r4 its +0 byte, as BN4\'s Navi runner: xnavirecipe_bn4_objects.RUNNER_R4) */')
+    if getattr(f, 'actor_states', None):
+        L.append(f'\t.actor_states = {n}_actor_states, .nactor_states = {count("actor_states")},   /* (its actor\'s state table in BN6\'s '
+                 'layout, at its home\'s XN_HOME_ACTOR: xnavirecipe_bn4_objects.actors) */')
     if f.record_list:
         L.append(f'\t.record_list = {f.record_list},   /* (its records\' sprite list, BN4\'s preload\'s alone: its battle sprite its init\'s) */')
     L.append('};')
@@ -996,7 +1015,7 @@ def main():
     b4, b6 = X4.find_roms()
     pairs = N.Pairs(b4, b6)
     alloc = families_alloc(b4, b6, pairs)
-    alloc.code, alloc.code_end, alloc.art, alloc.art_end, alloc.room = ROOM_CODE, ROOM_ART, ROOM_ART, SPRITE_ROOM, 'the proposed room'
+    alloc.code, alloc.code_end, alloc.art, alloc.art_end, alloc.room = ROOM_CODE, C.BANNER_AT, ROOM_ART, SPRITE_ROOM, 'the proposed room'
     alloc.battle_place = battle_sprite_place
     C.install(pairs)
     navis = [derive(b4, b6, pairs, ty, name, first, alloc) for ty, name, first in NAVIS]

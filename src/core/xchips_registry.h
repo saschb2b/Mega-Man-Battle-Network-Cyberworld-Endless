@@ -115,6 +115,15 @@ extern const int xreg4_alias_count;
 extern const uint16_t xreg4_dark_ids[];
 extern const int xreg4_dark_count;
 
+/* The names BN4's Navis' attacks show on its chip-name banner (ColdMan's IceCube: docs/multirom/bn4-navis.md, ColdMan built),
+ * entries of BN4's chip names past its chips: BN4's id and the id BN6's tables name it at, a name alone (its record BN6's
+ * blank, no chip a run, a folder, a pack or the Library holds), past the capsules' ids (XREG_NAMES_FIRST on) */
+#define XREG_NAMES_FIRST (XREG_CAPSULE_FIRST + XREG_CAPSULES)
+extern const uint16_t xreg4_names[][2];
+extern const int xreg4_names_count;
+/* BN4's chip `bn4` whose name alone id `bn6` holds (xreg4_names), 0 none */
+int xreg4_name_at(int bn6);
+
 /* The row of BN4's chip `bn4`, NULL where it has none (the run's chip by
  * name or Navi: xchips_bn4_paid; or none at all) */
 const XChipReg4 *xreg4_of(int bn4);
