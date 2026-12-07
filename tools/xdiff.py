@@ -280,7 +280,7 @@ def run_xdiff(name, text, quiet, extra=()):
     if os.environ.get('CYBERWORLD_FREE_SPACE'):   # (a measured run: what it wrote of the free space, a file a spec, PATH.NAME)
         cmd[cmd.index('--rm'):0] = ['-e', f"CYBERWORLD_FREE_SPACE={os.environ['CYBERWORLD_FREE_SPACE']}.{name}"]
     r = subprocess.run(cmd + list(extra) + ['--xdiff', text], cwd=ROOT, capture_output=True, text=True)
-    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(('xdiff', 'xvirus', 'xchips', 'xattack')) or (l.startswith('xnavi') and ' not ' in l)]
+    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(('xdiff', 'xvirus', 'xchips', 'xattack', 'xnavi'))]
     if not quiet:
         for l in lines:
             print(f'  {l}')

@@ -1,0 +1,13 @@
+{
+ "bn4": "0xA2",
+ "bn6": "0xD0",
+ "clock": "state",
+ "foes": [
+  "0xA0",
+  "0xA1",
+  "0xA2",
+  "0xA3"
+ ],
+ "what": "MetalMan's sound 0xA2, its copy",
+ "why": "Played by his fist's blow (MegaMan's state 105, 0x080F3E2E: movs r0,#0xa2); BN6: BN4's song 0xA2 copied into the pool's slot 0xD0 (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

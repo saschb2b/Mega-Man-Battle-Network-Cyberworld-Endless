@@ -87,12 +87,13 @@ static void spawn(Shim *s, const XNavi *n, const XnSpawn *c) {
 	if (c->keep_at) op(s, 0x6028u | (c->keep_at / 4u) << 6);
 }
 
-/* its init's tail entered (XnInit.tail): ldr r1,=tail; mov r0,pc; adds r0,#4 (the instruction past the bx); push {r0}; push
- * {its prologue's low registers}; bx r1, whose own pop {..., pc} comes back here (a pop of pc stays in Thumb on the GBA's
- * ARMv4T, its bit 0 not read) */
+/* its init's tail entered (XnInit.tail): ldr r1,=tail; mov r0,pc; adds r0,#4 or #6 (the instruction past the bx, one
+ * further where a push of its prologue's registers stands between: MetalMan's, which came back to the bx and entered his tail
+ * again for ever); push {r0}; push {its prologue's low registers}; bx r1, whose own pop {..., pc} comes back here (a pop of
+ * pc stays in Thumb on the GBA's ARMv4T, its bit 0 not read) */
 static void tail_call(Shim *s, const XnInit *in) {
 	lit(s, 1, xv_move_ref(in->tail) | 1u);
-	op(s, 0x4678), op(s, 0x3004), op(s, 0xB401);
+	op(s, 0x4678), op(s, in->tail_push ? 0x3006 : 0x3004), op(s, 0xB401);
 	if (in->tail_push) op(s, 0xB400u | in->tail_push);
 	op(s, 0x4708);
 }
@@ -217,16 +218,31 @@ static bool hide_set(const XNavi *n, uint32_t at, uint32_t room) {
 	return true;
 }
 
-/* its hook A's shim (XNavi.pre): its update's calls between its pre-step and its runner, in turn, each with its r0. BN6's Navi
- * frame keeps the AI index in r4 across hook A (0x080F3682-0x080F36A2), pushed here too */
+/* its hook A's shim (XNavi.pre): its update's calls between its pre-step and its runner, in turn, each with its r0; a gate's
+ * (XN_R0_GATE) `bne` past the rest to the pop. BN6's Navi frame keeps the AI index in r4 across hook A (0x080F3682-0x080F36A2),
+ * pushed here too */
+#define XN_R4_BN6_BITS (BN6_OBJ_RESERVED | 0x04u)   /* (BN6's own bits of an object's +0 byte, which BN4's has not: r4_set below) */
 static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *size) {
 	Shim s = { .at = at };
+	int gates[SHIM_LITS], ngates = 0;
 	op(&s, 0xB510);   /* push {r4, lr} */
+	/* (r4 its +0 byte as BN4's object runner leaves it, where its calls run before BN4's pre-step: XNavi.pre_r4) */
+	if (n->pre_r4) op(&s, 0x782C), op(&s, 0x2100u | XN_R4_BN6_BITS), op(&s, 0x438C);   /* ldrb r4,[r5,#0]; movs r1,#0x24; bics r4,r1 */
 	for (int i = 0; i < n->npre; ++i) {
 		const uint32_t r0 = n->pre[i].r0;
-		if (r0 != XN_R0_ANY && r0 <= 0xFFu) op(&s, 0x2000u | r0);   /* movs r0,#r0 */
-		else if (r0 != XN_R0_ANY) lit(&s, 0, r0);
-		bl(&s, xv_move_ref(n->pre[i].call));
+		if (r0 != XN_R0_ANY && r0 != XN_R0_GATE && r0 <= 0xFFu) op(&s, 0x2000u | r0);   /* movs r0,#r0 */
+		else if (r0 != XN_R0_ANY && r0 != XN_R0_GATE) lit(&s, 0, r0);
+		/* (a gate's call the dispatch's stub, in the project's free space: no routine of BN6's ROM, xnavi_recipe.c checks it) */
+		bl(&s, r0 == XN_R0_GATE ? n->pre[i].call.addr : xv_move_ref(n->pre[i].call));
+		if (r0 != XN_R0_GATE) continue;
+		if (ngates == SHIM_LITS) s.bad = true;
+		else gates[ngates++] = s.k;
+		op(&s, 0xD100u);   /* bne the pop (its offset below) */
+	}
+	for (int g = 0; g < ngates; ++g) {
+		const int off = (s.k - gates[g] - 2);   /* (halfwords from its pc, its address + 4) */
+		if (off > 0x7F) s.bad = true;
+		else s.h[gates[g]] = (uint16_t)(0xD100u | (unsigned)off);
 	}
 	op(&s, 0xBD10);   /* pop {r4, pc} */
 	return shim_put(&s, room, "hook A", size);
@@ -239,7 +255,6 @@ static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *si
  * table, BN6's its CurAction times four). BN6's state caller (0x0801B9E6) pushes r4 and pops it after the state, so the state
  * returns to it as before. Its state table's words aimed at the stubs (XNavi.runner_r4) */
 #define XN_R4_SHARED 8u
-#define XN_R4_BN6_BITS (BN6_OBJ_RESERVED | 0x04u)
 #define XN_R4_SIZE(f) (XN_R4_SHARED + XN_HIDE_STUB * (uint32_t)(f)->nstates)
 static bool r4_set(const XNavi *n, uint32_t at, uint32_t room) {
 	uint8_t *p = stubs_put(&n->code, at, XN_R4_SHARED, room);
@@ -357,7 +372,7 @@ static const uint16_t banner_code[XN_BN4_BANNER_SIZE / 2 - 4] = {
 	0x4801, 0x4700,                                           /* UP: ldr r0,=BN6_BANNER_UP; bx r0 */
 };
 
-/* ACTOR_RUN (r0 the actor's state table, r5 the actor): BN6's runner (BN6_ACTOR_RUN), but where its hits word holds an alliance
+/* ACTOR_RUN (r0 the actor's state table, r5 the actor): BN6's runner (BN6_ACTOR_RUN; OBSTACLE_RUN's BN6_OBSTACLE_RUN), but where its hits word holds an alliance
  * hit's bits (BN6_ACTOR_ENDING_HITS) and its HP is not 0, as BN4's runner has it (0x08013F64-0x08013F74): the actor ended (its
  * flags' second word's bit 1, 0x0801A16C) with its HP kept, where BN6's zeroes it (0x0801B3C4); the hits word cleared of
  * those bits while BN6's runner runs and given back after. Its calls past a bl's reach: ldr r2,=routine; mov r3,pc;
@@ -370,17 +385,24 @@ static const uint16_t actor_run_code[0x44 / 2] = {
 	0xBC01, 0x2800, 0xD001, 0x6D69, 0x6708, 0xBDF0, 0x46C0,           /* pop {r0}; where not 0, [[r5,#0x54],#0x70] = r0; pop {r4-r7,pc} */
 };
 
+/* ACTOR_RUN's code at `at`, BN6's runner `run` its last word (BN6_ACTOR_RUN, or BN6_OBSTACLE_RUN for OBSTACLE_RUN) */
+static void actor_run_put(uint32_t at, uint32_t run) {
+	uint8_t *q = xv_put(at, XN_BN4_ACTOR_RUN_SIZE, false);
+	for (unsigned i = 0; q && i < sizeof actor_run_code / sizeof *actor_run_code; ++i) put16(q + 2 * i, actor_run_code[i]);
+	if (q) put32(q + 0x44, BN6_ACTOR_ENDING_HITS), put32(q + 0x48, BN6_SET_FLAG2 | 1u), put32(q + 0x4C, run | 1u);
+}
+
 void xnavi_init_bn4_shims(const XNavi *n) {
-	bool banner = false, actor = false;
+	bool banner = false, actor = false, obstacle = false;
 	for (int i = 0; i < n->code.ncalls; ++i) {
 		const uint32_t to = n->code.calls[i].to;
 		banner |= to >= XN_BN4_BANNER && to < XN_BN4_BANNER + XN_BN4_BANNER_SIZE;
 		actor |= to == XN_BN4_ACTOR_RUN;
+		obstacle |= to == XN_BN4_OBSTACLE_RUN;
 	}
 	uint8_t *p = banner ? xv_put(XN_BN4_BANNER, XN_BN4_BANNER_SIZE, false) : NULL;
 	for (unsigned i = 0; p && i < sizeof banner_code / sizeof *banner_code; ++i) put16(p + 2 * i, banner_code[i]);
 	if (p) put32(p + 0x1C, BN6_BANNER | 1u), put32(p + 0x20, BN6_BANNER_UP | 1u);
-	uint8_t *q = actor ? xv_put(XN_BN4_ACTOR_RUN, XN_BN4_ACTOR_RUN_SIZE, false) : NULL;
-	for (unsigned i = 0; q && i < sizeof actor_run_code / sizeof *actor_run_code; ++i) put16(q + 2 * i, actor_run_code[i]);
-	if (q) put32(q + 0x44, BN6_ACTOR_ENDING_HITS), put32(q + 0x48, BN6_SET_FLAG2 | 1u), put32(q + 0x4C, BN6_ACTOR_RUN | 1u);
+	if (actor) actor_run_put(XN_BN4_ACTOR_RUN, BN6_ACTOR_RUN);
+	if (obstacle) actor_run_put(XN_BN4_OBSTACLE_RUN, BN6_OBSTACLE_RUN);
 }

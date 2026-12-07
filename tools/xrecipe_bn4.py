@@ -1247,6 +1247,8 @@ def sounds_of(b4, b6, f):
         tracks, room6 = b4.u8(hp), b6.u8(MPLAYS6 + 12 * player + 8)
         f.sounds.append((v, slot))
         for site, chain in sorted(ids[v]):
+            if len(chain) == 1 and chain[0][1] == 'ldr_lit' and sound_lit(f, ids, chain[0][0], v, slot, player):
+                continue
             if len(chain) != 1 or chain[0][1] != 'movs':
                 f.decide('sound', f'its sound {v:#x} at {site:08X} named otherwise than by a movs ({chain})')
                 continue
@@ -1258,6 +1260,20 @@ def sounds_of(b4, b6, f):
             f.interim.append(f'its sound {v:#x} plays {room6} of its {tracks} tracks: BN6\'s player {player} has {room6} where BN4\'s has '
                              f'{b4.u8(MPLAYS4 + 12 * player + 8)} (BN6_MPLAYS against BN4_MPLAYS), the rest let go as BN6\'s MPlayStart '
                              f'starts no more tracks than its player has')
+
+
+def sound_lit(f, ids, at, v, slot, player):
+    """its sound v named by a pool word (`ldr r0,=v` at `at`: BN4's sounds past a byte, LaserMan's 0x101-0x105): the word given
+    the slot (a number row) where every load of it in its walks names a sound it plays; False where another load reads it"""
+    lit = next((w.insns[at].lit for w in f.walks.values() if at in w.insns), None)
+    sound_loads = {c[0][0] for sites in ids.values() for _, c in sites if len(c) == 1 and c[0][1] == 'ldr_lit'}
+    loads = {a for w in f.walks.values() for a, i in w.insns.items() if i.form == 'ldr_lit' and i.lit == lit}
+    if lit is None or not loads <= sound_loads:
+        return False
+    if lit not in [x[0] for x in f.numbers]:
+        f.numbers.append((lit, v, slot, f'its sound {v:#x} (a pool word, past a byte in BN4): BN4\'s copied into BN6\'s empty slot '
+                                         f'{slot:#x}, on its player {player}'))
+    return True
 
 
 def late_song(b4, b6, f, v, sites):
