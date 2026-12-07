@@ -20,5 +20,8 @@ extern const XVirusFamily xnavi_objects_bn5;
 /* BN5's Navis, installed at once where its ROM is read, in their order */
 extern const XNavi *const xnavi_bn5[];
 extern const int xnavi_bn5_count;
+/* ... and BN5's DarkMegaMan, one of the player's kind, installed after them (xnavi_player.h): his recipe as a Navi's, for
+ * what reads BN5's moved Navis' code (the differential, src/dev/xdiff_events.c) */
+extern const XNavi *const xnavi_player_moved;
 
 #endif

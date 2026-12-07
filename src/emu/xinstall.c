@@ -36,8 +36,8 @@ void xinstall_core(int families, int navis) {
 	 * image) */
 	if (bn5 && (families == XVIRUS_FAMILIES || navis == XNAVI_BN5)) xnavi_objects_install();
 	xnavi_install_all(navis);
-	/* (BN5's DarkMegaMan, one of the player's kind, after BN5's Navis: xnavi_player.h) */
-	if (bn5 && navis == XNAVI_BN5) xnavi_player_install();
+	/* (BN5's DarkMegaMan, one of the player's kind, after BN5's Navis where they are: xnavi_player.h) */
+	xnavi_player_install(navis);
 	/* (BN5's chips' code where its ROM is read, before the families that spawn its copies; again, from the chip registry's
 	 * install, it does nothing) */
 	if (bn5) xchips_code_install();

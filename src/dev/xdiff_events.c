@@ -31,7 +31,6 @@
 #include "xdiff_navi4.h"
 #include "xdiff_sprite.h"
 #include "xnavi_bn5.h"
-#include "xnavi_player.h"
 #include "xsong.h"
 #include "xvirus_families.h"
 
@@ -580,7 +579,7 @@ static bool range_of(const XVirusFamily *f, const XvMoved *m) {
 /* BN5's moved Navis, k from 0 to bn5_navis(): the Navis' recipes (xnavi_bn5.h), then DarkMegaMan, one of the player's kind
  * (xnavi_player.h), whose code is watched as theirs is */
 static int bn5_navis(void) { return xnavi_bn5_count + 1; }
-static const XNavi *bn5_navi(int k) { return k < xnavi_bn5_count ? xnavi_bn5[k] : &xnavi_darkmega.navi; }
+static const XNavi *bn5_navi(int k) { return k < xnavi_bn5_count ? xnavi_bn5[k] : xnavi_player_moved; }
 
 /* whether a moved range is a block or clone of a moved Navi's that moved a type a used chip unit runs as shared: its copy is
  * the one the unit's objects run, keyed as the unit's own (Football's ball, the third kind's 0x95, runs GridMan's copy: its

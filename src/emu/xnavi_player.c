@@ -15,6 +15,7 @@
 #include "rom.h"
 #include "thumb_reloc.h"
 #include "xchips_registry.h"
+#include "xnavi_bn5.h"
 #include "xnavi_install.h"
 #include "xnavi_room.h"
 #include "xvirus_move.h"
@@ -24,6 +25,12 @@
 
 _Static_assert(XN_PLAYER_FIRST_ID + XN_PLAYER_VERSIONS <= XN_MORE_IDS_END && XN_PLAYER_FIRST_ID >= XN_MORE_IDS,
 	"DarkMegaMan's ids past the Navis' room");
+
+/* whether battle object `obj` is a moved MegaMan of the player's kind (his NameID one of his ids) */
+static bool player_is(uint32_t obj) {
+	uint16_t id = hook_read16(obj + BN6_T1_NAME_ID);
+	return id >= XN_PLAYER_FIRST_ID && id < XN_PLAYER_FIRST_ID + XN_PLAYER_VERSIONS;
+}
 
 /* his chip of BN5's id `bn5` as BN6 numbers it (the registry's), 0 where it names none */
 static uint16_t chip6(uint32_t bn5) {
@@ -87,7 +94,7 @@ static void tables(const XNavi *n) {
 /* (BN6_PLAYER_FORM_NAME, r5 him) a moved MegaMan keeps his NameID, as BN5's set-up writes none; (BN6_PLAYER_COLL_ARG) his
  * collision's r3 is 3, and (BN6_PLAYER_PALETTE) his palette 2, as BN5's give his AI: each on to `user` where he is the one */
 static HookAct form_name(HookRegs *r, void *user) {
-	if (!xnavi_player_is(r->r[5])) return HOOK_CONTINUE;
+	if (!player_is(r->r[5])) return HOOK_CONTINUE;
 	r->r[12] = (uint32_t)(uintptr_t)user | 1u;
 	return HOOK_JUMP;
 }
@@ -95,12 +102,15 @@ static HookAct form_name(HookRegs *r, void *user) {
 /* (BN6_PLAYER_INIT_AI_NEXT, r5 the player set up) his AI data BN5's 0x140 bytes, the DS chip AI's state past BN6's 0x100 */
 static HookAct init_ai(HookRegs *r, void *user) {
 	(void)user;
-	if (xnavi_player_is(r->r[5])) darkinvs_adopt_side1(r->r[5]);
+	if (player_is(r->r[5])) darkinvs_adopt_side1(r->r[5]);
 	return HOOK_CONTINUE;
 }
 
-bool xnavi_player_install(void) {
+const XNavi *const xnavi_player_moved = &xnavi_darkmega.navi;
+
+bool xnavi_player_install(int which) {
 	static bool hooked;
+	if (which != XNAVI_BN5 || !XR[XROM_BN5_COLONEL_US].data) return false;
 	if (!xnavi_install_player(&xnavi_darkmega.navi, XN_PLAYER_KIND, tables)) return false;
 	if (!hooked) {
 		claims_begin(XN_CLAIMS);
@@ -120,7 +130,3 @@ int xnavi_player_hp(int version) {
 	return d[BN5_DARKMEGA_HP - BUS + (uint32_t)version] * BN5_DARKMEGA_HP_STEP;
 }
 
-bool xnavi_player_is(uint32_t obj) {
-	uint16_t id = hook_read16(obj + BN6_T1_NAME_ID);
-	return id >= XN_PLAYER_FIRST_ID && id < XN_PLAYER_FIRST_ID + XN_PLAYER_VERSIONS;
-}
