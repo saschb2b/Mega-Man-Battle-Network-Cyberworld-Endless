@@ -3,7 +3,7 @@ type: Process
 title: "Discord"
 description: "The project's Discord server, the open place to talk beside GitHub: its permanent invite, its channels, forums, roles and onboarding, the rules it keeps (bugs to GitHub, no ROMs), its moderation, where the site links it, the post each release makes there itself and the week's DeepNet's post every Monday."
 tags: [project, community, discord]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T22:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
 ---
 
 # Discord
