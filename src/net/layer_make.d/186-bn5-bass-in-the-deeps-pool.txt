@@ -1,1 +1,0 @@
-BN5's Bass joins the deep's pool of guardians (three places where BN5 dresses the Graveyard as its Nebula Area), so a deep act's guardian, and the layers made for him, may change (issue #1057; src/core/run.c deep_xguardian).

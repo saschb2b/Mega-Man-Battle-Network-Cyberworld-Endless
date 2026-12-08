@@ -73,8 +73,8 @@ static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST &&
 static inline bool guardian_nebula(int navi) { return navi >= GUARDIAN_NEBULA_FIRST && navi <= GUARDIAN_NEBULA_LAST; }
 /* BN5's Bass (BN5's AI 19, bn5.h BN5_NAVI_BASS) as navi 21 here, moved into BN6's engine (seat 19, docs/multirom/navis.md,
  * Bass): 21-23 the numbers no guardian held, inside rivals.sav's and Profile.navi_beaten's room, so his record needs no
- * new version; no Soul, met in the deep's pool alone, his place there three times over where BN5 dresses the Graveyard
- * (Nebula Area; docs/game/bosses/bn5-navis.md, Bass). BN6's own Bass, the super boss, stays navi 19 */
+ * new version; no Soul, one of the older Net's legends (guardian_legend below, docs/game/bosses/legends.md), in no pool.
+ * BN6's own Bass, the super boss, stays navi 19 */
 #define GUARDIAN_BN5_BASS 21
 static inline bool guardian_bn5_bass(int navi) { return navi == GUARDIAN_BN5_BASS; }
 /* BN5's last boss, Nebula Grey (BN5's AI 20, bn5.h BN5_NAVI_NEBULA_GREY), as navi 22 here, moved into BN6's engine (seat 21,
