@@ -5,19 +5,37 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
-- **VideoMan in the tournament.** With BN4's ROM beside BN6's, VideoMan
-  of Red Sun joins BN4's tournament as a round, fought in BN6's battle as
-  BN4 fights him: his recorders, his afterimages, and FastFwd and Rewind
-  with their names on the banner, proved frame by frame against BN4's
-  own battle. His Navi chip plays too: VideoMan rolls his film down the
-  row.
-- **A's reach is BN6's own again, and the wide one is a choice.** In
-  the Net, A talks to the Navi and opens the Mystery Data MegaMan
-  faces and touches, as in BN6: no more taking data over an edge
-  without walking to it. Options' Game page has a new **A's reach**
-  line: **Wide** brings back the reach from before, where A turns
-  MegaMan to what is near and walks him up to it. Thanks to IronSour
-  for the report, and to Desticler for speaking up for the wide one.
+- **The older Net's legends.** With BN4's or BN5's ROM beside BN6's,
+  the endless net's deep acts can hold a fight beyond their guardian:
+  Nebula Grey, Duo, BN4's Bass and BN5's Bass, each his game's last word,
+  fought in BN6's battle as his own game fights him, proved frame by
+  frame against it. In Lan's HP before the Undernet's act or the
+  Graveyard's, where his game dresses the area, the ROUTE screen has a
+  second row for it: a crown, "Beyond any guardian" in gold, and
+  MegaMan's warning of what he senses. Take it and the legend waits in
+  the guardian's place, staged as the super bosses are, at his own HP and
+  never held to the act's: stronger once you have beaten him, stronger
+  still on every Net after the first. His data pays a power of your form
+  the run lacks and a GigaChip of his game's. The cursor starts on the
+  act's own way, and his loss ends the run as any guardian's does.
+- **MetalMan, KendoMan and VideoMan in the tournament.** With BN4's ROM
+  beside BN6's, three more of Red Sun's Navis join BN4's tournament as
+  its rounds, each fought in BN6's battle as BN4 fights him and proved
+  frame by frame against BN4's own: MetalMan's gears and his fist,
+  KendoMan's lunges, VideoMan's recorders and afterimages, his FastFwd
+  and Rewind with their names on the banner. Their Navi chips play too:
+  MetalMan brings his fist down on the row (MetalMan and MetlMnSP),
+  KendoMan cuts, VideoMan rolls his film down the row.
+- **LaserMan in BN4's Undernet.** With BN4's ROM, where BN4's Undernet
+  dresses a deep act, LaserMan can guard it, fought as BN4 fights him:
+  his laser, the panels it cracks and the holes it leaves. Red Sun draws
+  him on no map, so he waits in a HeelNavi's body, as Nebula's Navis do.
+  His Guardian Data holds his own Navi chip, which plays.
+- **DarkMegaMan on a dark layer.** With BN5's ROM, act 5's dark layer
+  can have DarkMegaMan as its Darkloid, BN5's fourth mission's, and act
+  6's one more time in a while; fought in BN6's battle as BN5 fights him,
+  his Cannon and his chips, proved frame by frame against BN5's own. BN6
+  has no dark colours for MegaMan, so he wears the grey of its copies.
 - **December comes to the run.** A run begun in December has snow
   falling on Central Town, BN6's own from its fourth chapter. In the Net,
   one battle in three stands on one of BN6's icy battlefields, and with
@@ -28,6 +46,33 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   the season it began in, and the setup's EXTRAS page has a **Seasonal**
   switch to leave it out (on by default). The Net Square carries the new
   colours, so players meet there on this version or later.
+  With BN4's ROM too, Red Sun's ColdMan is December's guest: he joins
+  the deep acts' guardians more often, fought as BN4 fights him, his
+  IceCube kicked down the row, and his Navi chip plays. Outside December
+  he fights in the tournament's rounds.
+- **A's reach is BN6's own again, and the wide one is a choice.** In
+  the Net, A talks to the Navi and opens the Mystery Data MegaMan
+  faces and touches, as in BN6: no more taking data over an edge
+  without walking to it. Options' Game page has a new **A's reach**
+  line: **Wide** brings back the reach from before, where A turns
+  MegaMan to what is near and walks him up to it. Thanks to IronSour
+  for the report, and to Desticler for speaking up for the wide one.
+- **Liberation Missions, played through and mended.** The Darkloid's HP
+  now sits under BN5's own at that point of its missions, so a well-built
+  team deletes him in two or three battles, and the par the briefing names
+  is one a run can make. No item panel is ever the only way on to a
+  DarkHole or the Darkloid, and a layer the fork promised dark is always a
+  board. On BN6's ROM alone, the Crosses you hold join the team. A
+  teammate's win no longer loses the board's prize, a quit no longer
+  spends a BonusPanel for nothing, and "1 TURN: N MORE" counts each panel
+  once. The boxes the board draws keep clear of the Navis and the screen's
+  edge, in the game's own letters, its menus make BN6's sounds, and every
+  Darkloid speaks his own lines. Thanks to NightmareCavalry for the report
+  (issue #1023).
+- **The camera follows MegaMan after a teammate's win.** When a teammate
+  deleted a board's Darkloid, the camera stayed put while MegaMan walked
+  out of the picture, until the layer's exit; now it comes back to him
+  (issue #1016).
 - **Saves survive a console that stops without warning.** The game
   wrote its saves but left them in the system's cache, so a PS5 that
   crashed in rest mode, or any system that lost power, could come back
@@ -50,11 +95,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **The PET spells every area's name whole.** Its PLACE cut the first
   letter of a name of eleven or twelve letters, so Oran Area 5 read
   "Iran Area 5" (and ACDC Area and Undernet the same); now the name is
-  shown as BN6 draws it (issue #1023).
+  shown as BN6 draws it.
 - **The Order Service says when it has nothing for you.** Its clerk
   counted every chip on BN6's order list, the ones you had never held
   among them, so with none of them held he opened an empty list; now he
   counts what the list will show, and says he has nothing (issue #929).
+- **A Net Dealer is never empty after a CONTINUE at home.** Saved in Lan's
+  HP and continued, the next act's Net Dealer could open his list with
+  nothing in it; now his stock is there (issue #929). Thanks to Agergo100
+  for the report.
 - **Major Hit lands through a quit.** Quit between the roulette stopping
   on Major Hit and its blow, the panel came back spent and the guardian
   untouched; now the blow is kept with the board (issue #1023).
@@ -80,6 +129,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   the panel it stands on, and MegaMan could walk right into it; now the
   floor under it is closed off, and he walks round it as round the
   braziers (issue #1019). Thanks to Agergo100 for the picture.
+- **The Aquarium's arena and BN5's Undernet drawn whole.** The Aquarium's
+  arena layers cut their glass in steps into the water, and BN5's
+  Undernet lost half the cross of its emblem under a plate; both are drawn
+  whole now (issues #1021 and #930). Thanks to Agergo100 for the
+  pictures.
 
 ## 0.25.0 (2026-11-30)
 
