@@ -252,7 +252,9 @@ frame on this machine.
 
 itch has an API for files (butler) and none for the page's text or its
 devlog, so those are applied by hand, in practice by an agent in the
-owner's Chrome (Claude in Chrome; the in-app browser stops at Cloudflare).
+owner's Chrome (Claude in Chrome; the in-app browser stops at Cloudflare;
+[Working through the owner's Chrome](owners-chrome.md) has what saves
+there by script and how a file goes in without its picker).
 `docs/itch/state.json` records what the page holds: each file of
 `docs/itch/` as last applied there (its SHA-1), itch's address for each
 picture the description shows, and the devlog post of every release since

@@ -10,6 +10,8 @@ gave it), but everything before the tag is prepared without waiting on him.
 AGENTS.md's Release row lists the checks; this is the order that works.
 Releases since 0.5.0 are betas, published as GitHub's latest (the label
 comes from `.github/workflows/release.yml` and `src/scenes/scene_title.c`).
+[lessons.md](lessons.md) holds what bit past releases on the way: read it
+before the tag.
 
 ## 1. What ships
 

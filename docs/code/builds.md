@@ -27,3 +27,13 @@ the differential's reference alone, never started in a run. `build.py serve` als
 developer's ROMs, told by their SHA-1, for tests in a local browser:
 BN6's at `/.dev/rom.gba`, BN5's at `/.dev/bn5.gba`; the page itself only
 takes the ROMs the player chooses.
+
+Driving it in a test browser: the game reads held keys once a frame, so a
+browser tool's key press is too short. Dispatch a `KeyboardEvent` keydown
+on both `window` and `document`, wait about 150 ms, then keyup. Enter is
+START, X (or J) A, Z (or K) B, Q L, E R, WASD the d-pad (BN6's diagonals:
+screen-right is W+D). The page keeps the ROM in IndexedDB between visits,
+and `serve` keeps serving the old `build/site` after a web rebuild until
+it is restarted; the title's version says which build runs. Close the
+game's tab when done: a stopped server leaves the loaded game playing its
+title music on the owner's speakers.

@@ -87,6 +87,9 @@ to help is there to be found, and said only where there is news.
 - A release's post carries the notes' closing line of support, as the
   [itch.io](itch.md) devlog does. No bot repeats the link, and nothing
   about money pings anyone.
+- A donation is support for the maker, never a price: no early build,
+  content or perk in the game, and no ask inside it. Player-facing text
+  names "the Net Square's server and the tools" as what it pays for.
 
 ## Moderation
 
@@ -113,7 +116,8 @@ owner's to approve.
 
 What players report and propose on the server becomes issues by a sweep,
 run on request through the owner's signed-in Chrome (his choice of 21
-November 2026 over a bot): the discord-sweep skill
+November 2026 over a bot; [Working through the owner's Chrome](owners-chrome.md)
+has what the pages take by script): the discord-sweep skill
 (`.claude/skills/discord-sweep/`, [Tools and skills](../code/tools.md)
 has its files) is how it goes. It reads `#runs-and-folders`, `#general`
 and the two forums, saves the reports' pictures to `pr-media` under
