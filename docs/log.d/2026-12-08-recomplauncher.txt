@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T22:18:54Z
+* **Add**: engine/recomplauncher.md (RecompLauncher: recomplauncher.json, --rom and --xrom, the updater and the ROMs screen under the launcher, the release's files). **Update**: engine/updates.md (RecompLauncher's row in each copy's way), code/platforms.md (recomplauncher.json's row, the macOS zip), GUIDE.md (RecompLauncher under Install).
