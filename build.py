@@ -3466,6 +3466,7 @@ N26A_SHOTS = [
     n24_run(['legend-duo-meet', 'legend-duo'], N26A_LEGEND % (3, 58), N26A_ARENA + 'wait 595; shot; wait 5; ' + N26A_FIGHT + 'wait 106; shot; wait 20'),
     n24_run(['tourney-metalman'], N26A_FOE, N26A_MEET % ('3A0', 388)),
     n24_run(['tourney-kendoman'], N26A_FOE, N26A_MEET % ('3D4', 580)),
+    n24_run(['tourney-videoman'], N26A_FOE, N26A_MEET % ('3D8', 560)),
     n24_run(['laserman-laser'], N26A_FOE, N26A_MEET % ('3D0', 396)),
     # (act 5's dark layer on seed 1, its board (--dev dark): the arrival's words and Lan's paged, the camera on the
     # Darkloid; and DarkMegaMan met at once, his Cannon fired)
@@ -3480,7 +3481,7 @@ N26A_SHOTS = [
     n24_run(['december-coldman-chip'], N26A_FOE, N26A_CHIP % '712 C' + 'wait 126; shot; wait 20'),
 ]
 SCREENSHOTS += N26A_SHOTS
-WHOLE_ROMS_A += ('legend-route', 'legend-card', 'legend-duo-meet', 'tourney-metalman', 'tourney-kendoman', 'laserman-laser', 'darkmegaman-board',
+WHOLE_ROMS_A += ('tourney-videoman', 'legend-route', 'legend-card', 'legend-duo-meet', 'tourney-metalman', 'tourney-kendoman', 'laserman-laser', 'darkmegaman-board',
                  'darkmegaman-battle', 'december-ice', 'december-coldman', 'december-coldman-chip', 'legend-entrance', 'tourney-metalman-chip')
 # (Nebula Grey's entrance: the arena's panels lit, the rumble, the white, his flame, the grand card; MetalMan's
 # Navi chip: his name on the banner, MegaMan out, MetalMan in, his fist on the row and the panel broken; the snow on
