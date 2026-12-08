@@ -3,9 +3,9 @@
   "name": "the explosions' pair dropped",
   "spec": "bn4_chip_seekbom1",
   "poke": [
-   "088F370C:2400"
+   "088F3B0C:2400"
   ],
-  "what": "SeekBom's unit's effect call's shim (its home's second, XC4_HOMES + 0x4400 + 0x308: cmp r4,#0; bne; movs r4,#0xC8) with its movs made movs r4,#0: the explosions' maker spawns BN6's own effect 0 where BN4's explosion's copy is due"
+  "what": "SeekBom's unit's effect call's shim (its home's second, XC4_HOMES + 0x4800 in src/emu/xchips_bn4.c's units, SeekBom's row, + 0x308: cmp r4,#0; bne; movs r4,#0xC6) with its movs made movs r4,#0: the explosions' maker spawns BN6's own effect 0 where BN4's explosion's copy is due"
  },
  {
   "name": "the explosions' maker's frames another",

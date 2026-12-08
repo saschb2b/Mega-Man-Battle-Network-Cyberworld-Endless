@@ -3,9 +3,9 @@
   "name": "MagShok1's recipe forms MagShok2",
   "spec": "bn4_pa_magshok1",
   "poke": [
-   "0880142E:026D:2"
+   "08801440:026D:2"
   ],
-  "what": "MagShok1's recipe (FREE_CHIP_PAS + 0x12C) names 621: the bolts' hit 250, the Mettaur deleted where BN4's leaves 50"
+  "what": "MagShok1's recipe (FREE_CHIP_PAS + 0x13E: BN5's 26 recipes of src/core/xchips_pas.c, then BN4's of xchips_pas_bn4.c, MagShok1 its eleventh; its PA at +2) names 621: the bolts' hit 250, the Mettaur deleted where BN4's leaves 50"
  },
  {
   "name": "MagShok1 a MagBolt",

@@ -11,9 +11,9 @@
   "name": "LaserMan's sound 0x101 at the pool's third slot",
   "spec": "laserman_v1",
   "poke": [
-   "080C0188:0063"
+   "08F2A134:3063"
   ],
-  "what": "his sound 0x101's pool word (BN4 0x080C0188, the recipe's slot 0x33: xrecipe_bn4.sound_lit) made the pool's third slot, 0x63: his 0x102 where BN4 plays 0x101"
+  "what": "his sound 0x101's shim (the call at BN4 0x080C0170 aimed at the first sound shim of his home, XN_BN4_HOMES + 0xA000 + XV_HOME_SHIMS, src/emu/xnavi_bn4.c laserman_sound_calls: movs r0,#0; lsls r0,#8; adds r0,#0x33, the pool's second slot) made adds r0,#0x63, the pool's third slot: his 0x102 where BN4 plays 0x101 (the pool word at 0x080C0188 the recipe once read is no longer)"
  },
  {
   "name": "LaserMan's strike spawned at his laser's number",
