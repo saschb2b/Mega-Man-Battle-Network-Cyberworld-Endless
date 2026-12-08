@@ -138,7 +138,7 @@
 #define XN_BN4_HOMES     FREE_BN4_NAVIS
 #define XN_BN4_CODE      FREE_BN4_NAVI_CODE
 #define XN_BN4_ART       FREE_BN4_NAVI_ART
-#define XN_BN4_END       FREE_BN4_CHIP_ART   /* (the battle's art room's end: the chips' room after it) */
+#define XN_BN4_END       FREE_BN4_NAVI_SPRITE   /* (the battle's art room's end: the battle sprite's room after it, tools/xnavirecipe_bn4.py SPRITE_ROOM) */
 /* ... their battle sprites in one room, the coming battle's Navi's copied in from the player's BN4 ROM (xnavi_bn4_room.h), each
  * Navi's list 2 entry pointed at it; the room holds the largest (Duo's, 61040 bytes unpacked) */
 #define XN_BN4_SPRITE      FREE_BN4_NAVI_SPRITE
@@ -276,6 +276,9 @@ typedef struct { uint32_t at; uint8_t rd, rb; uint16_t was, now; } XnFar;
  * Navi frame runs after its pre-step, 0x080F368C) is aimed at, each in its update's order, r0 given `r0` before it
  * (XN_R0_ANY: left as the call before leaves it) (xnavi_init.c) */
 typedef struct { XvRef call; uint32_t r0; } XnPreCall;
+/* ... and the calls its update makes after its state runner, past one (BN4's VideoMan's two after his present; docs/multirom/
+ * bn4-navis.md, VideoMan built): the same, from a shim its post hook (table 5, which BN6's Navi frame runs after its status
+ * dispatcher, 0x080F36A8) is aimed at */
 #define XN_R0_ANY 0xFFFFFFFFu
 /* ... `r0` XN_R0_GATE: `call` a test whose flags its update branches on (BN4's LaserMan's time-stop test before his two calls,
  * 0x080BFB70: bl 0x08007948; bne past them), the calls after it skipped where it leaves NE */
@@ -317,6 +320,9 @@ typedef struct {
 	bool pre_r4;                /* its hook A's shim gives r4 its +0 byte (BN6's own bits 0x24 cleared) before its calls, as BN4's object runner
 	                               leaves it (ldrb r4,[r5,#0], 0x08003166) for an update whose calls come before its pre-step: BN4's LaserMan's,
 	                               whose strike's spawn keeps r4 as it finds it (0x080BFCC8) */
+	const XnPreCall *post;      /* its update's calls after its state runner, past one (BN4's VideoMan's two), made by its post hook's
+	                               shim (its .code.hooks[0] then BN6's empty hook), NULL none */
+	int npost;
 	bool runner_r4;             /* its states run with r4 its +0 byte, as BN4's Navi runner runs them (the object runner's ldrb r4,[r5,#0]
 	                               at 0x08003166 kept), through stubs of its home (xnavi_init.c), where BN6's state caller (0x0801B9E6)
 	                               gives r4 its AI data: BN4's JunkMan's, whose state's spawn keeps r4 at the object's +4 */

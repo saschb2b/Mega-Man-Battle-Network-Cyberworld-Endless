@@ -249,6 +249,21 @@ static uint32_t pre_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *si
 	return shim_put(&s, room, "hook A", size);
 }
 
+/* its post hook's shim (XNavi.post): its update's calls after its state runner, in turn, each with its r0. BN6's Navi frame keeps
+ * the AI index in r4 across its post hook (0x080F36A8-0x080F36AE), pushed here too */
+static uint32_t post_set(const XNavi *n, uint32_t at, uint32_t room, uint32_t *size) {
+	Shim s = { .at = at };
+	op(&s, 0xB510);   /* push {r4, lr} */
+	for (int i = 0; i < n->npost; ++i) {
+		const uint32_t r0 = n->post[i].r0;
+		if (r0 != XN_R0_ANY && r0 <= 0xFFu) op(&s, 0x2000u | r0);   /* movs r0,#r0 */
+		else if (r0 != XN_R0_ANY) lit(&s, 0, r0);
+		bl(&s, xv_move_ref(n->post[i].call));
+	}
+	op(&s, 0xBD10);   /* pop {r4, pc} */
+	return shim_put(&s, room, "post hook", size);
+}
+
 /* its states each entered through a stub (ldr r0,=the state; b the shared part) whose shared part loads r4 as BN4's Navi runner
  * leaves it, its +0 byte (BN4's object runner's ldrb r4,[r5,#0] at 0x08003166) without BN6's own bits there: BN6_OBJ_RESERVED
  * (0x20, which BN4 has not) and 0x04 (run while paused: BN4's generic state 1 clears it, 0x0801013A, BN6's keeps it,
@@ -319,7 +334,7 @@ static uint32_t fars_set(const XNavi *n, uint32_t place) {
 	return place;
 }
 
-/* its hide step's or its runner's r4's stubs, then its hook A's shim (table[2]), past its own shims at *place, which goes on past them: a Navi with
+/* its hide step's or its runner's r4's stubs, then its hook A's shim (table[2]) and its post hook's (table[5]), past its own shims at *place, which goes on past them: a Navi with
  * neither leaves its shims where they were; false where one failed */
 static bool stubs_place(const XNavi *n, uint32_t table[BN6_NAVI_TABLE_COUNT], uint32_t *place) {
 	const XVirusFamily *f = &n->code;
@@ -330,13 +345,22 @@ static bool stubs_place(const XNavi *n, uint32_t table[BN6_NAVI_TABLE_COUNT], ui
 		if (!(n->hide_step.addr ? hide_set(n, f->home + *place, room) : r4_set(n, f->home + *place, room))) return false;
 		*place += n->hide_step.addr ? XN_HIDE_SIZE(f) : XN_R4_SIZE(f);
 	}
-	if (!n->npre) return true;
 	uint32_t size = 0;
-	if (table[2] != BN6_NAVI_NULLSUB) { xv_fail("its hook A is its own: no room for its update's calls"); return false; }
-	*place = (*place + 3u) & ~3u;
-	table[2] = pre_set(n, f->home + *place, XV_HOME_VENEERS > *place ? XV_HOME_VENEERS - *place : 0, &size);
-	*place += size;
-	return table[2] != 0;
+	if (n->npre) {
+		if (table[2] != BN6_NAVI_NULLSUB) { xv_fail("its hook A is its own: no room for its update's calls"); return false; }
+		*place = (*place + 3u) & ~3u;
+		table[2] = pre_set(n, f->home + *place, XV_HOME_VENEERS > *place ? XV_HOME_VENEERS - *place : 0, &size);
+		*place += size;
+		if (!table[2]) return false;
+	}
+	if (n->npost) {   /* (its post hook's shim, table 5: XNavi.post) */
+		if (table[5] != BN6_NAVI_NULLSUB) { xv_fail("its post hook is its own: no room for its update's calls"); return false; }
+		*place = (*place + 3u) & ~3u;
+		table[5] = post_set(n, f->home + *place, XV_HOME_VENEERS > *place ? XV_HOME_VENEERS - *place : 0, &size);
+		*place += size;
+		if (!table[5]) return false;
+	}
+	return true;
 }
 
 uint32_t xnavi_init_set(const XNavi *n, uint32_t table[BN6_NAVI_TABLE_COUNT]) {

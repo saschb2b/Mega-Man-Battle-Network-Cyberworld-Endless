@@ -372,6 +372,12 @@ NUMBERS = {
                 "+6 5 and +7 0x0B as 0x0B05FF01 (two of BN6's)",
     0x04050101: "a collision region's spawn word (BurnerMan's flame's: its ldr r4 at 0x080D4006, then its spawner of the third "
                 "kind 0x7C), the form of 0x04050601 and 0x04050301",
+    0x0A05FF01: "a collision region's spawn word (VideoMan's third kind 0x11's: its ldr r4 at 0x080CF38A, then bl 0x080CD7E2, "
+                "object_spawnCollisionRegion, BN6's twin 0x080C6BDA), the form of 0x0405FF01; BN6's own attacks pass the same "
+                "(BigHamr's, 0x080C7DE0 and four more pools)",
+    0x0705FF04: "a collision region's spawn word (VideoMan's third kind 0x88's: its ldr r4 at 0x080DE474, then bl 0x080CD7E2, "
+                "object_spawnCollisionRegion, BN6's twin 0x080C6BDA), the form of 0x0405FF08; BN6's own attacks pass the same "
+                "(0x080C3118 and five more pools)",
     0x08000000: "the flags its hits left it, tested for one bit (SparkMan's object, 0x080D16E8-0x080D16EC: its collision data's "
                 "+0x54, BN6's +0x70): a bit of 0x0A800000 below, a word of both games' collision masks' tables alike",
     0x0A050001: "a collision region's spawn word (object_spawnCollisionRegion's r4: +4 its region kind 1, +5 its hit kind 0, +6 "

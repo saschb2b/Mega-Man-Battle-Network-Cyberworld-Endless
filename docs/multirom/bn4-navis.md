@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and MetalMan, the last of Blue Moon's four ([MetalMan built](#metalman-built)), and LaserMan, met in the deep alone ([LaserMan built](#laserman-built)), and Bass, past BN4's seats on BN4's ShadeMan's ([Bass built](#bass-built)), and KendoMan of the other build ([KendoMan built](#kendoman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan, ColdMan and VideoMan after him ([ColdMan built](#coldman-built), [VideoMan built](#videoman-built)), and MetalMan, the last of Blue Moon's four ([MetalMan built](#metalman-built)), and LaserMan, met in the deep alone ([LaserMan built](#laserman-built)), and Bass, past BN4's seats on BN4's ShadeMan's ([Bass built](#bass-built)), and KendoMan of the other build ([KendoMan built](#kendoman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -533,7 +533,11 @@ chip is used in any battle, his own included and another BN4 Navi's, so
 his sprite, art and songs are filled a second time, into rooms of the
 chips' own, as the chip is used ([BN4's chips in a run](bn4-chips.md),
 The Navi chips; `src/emu/xnavi_bn4_chip.c`). `tests/test_core.c` holds
-every installed Navi's layout to the half. A battle's fill records whose
+every installed Navi's layout to the half. VideoMan's (0x17380) outgrew
+it on 7 December 2026: the chips' room moved to the world zone's gap
+(`+0x184000` to `+0x1A0000`, 0x1C000), as `FREE_BN4_CHIP_SPRITE` sits there,
+and the battle's room took its whole 0x2C000 again ([VideoMan built](#videoman-built)).
+A battle's fill records whose
 battle the rooms hold (`XN_BN4_HELD`, three bytes past the seats') and
 points its Navi's list 2 entry at the battle's room again, which a
 chip's run may have pointed at the chips'.
@@ -2207,6 +2211,75 @@ wait left at BN4's count (t797). Not reached by `kendoman_v1`, MegaMan
 idle: his guard against a chip in use (state 9's test answers 0
 throughout), his slash of state 11 (its sound 0x8E and its effect), and his
 SP's palette (3).
+
+## VideoMan built
+
+Of the other build too, by `videoman_v1` on 7
+December 2026: his type 0x2F, Navi AI 70, ids 0x3D8-0x3DB (`foes D8@52`),
+his seat 22 by his BN4 id (216), in the tournament's pool on his plate 0x10
+(`BN4_PLATE_VIDEOMAN`). His addresses and how each was read are in
+[BN4 Red Sun's tables](../rom/bn4.md) (VideoMan derived). What he asked:
+
+- **Two calls after his present** (`XNavi.post`): his update runs the
+  pre-step, the runner and the present, then his recorders' counters
+  (`0x080C2D88`) and Rewind's HP (`0x080C2DF4`). BN6's post hook (table 5)
+  is aimed at a shim of his home that makes both in turn, as JunkMan's
+  hook A's does his calls before the runner; BN6's Navi frame runs it
+  before the present, which puts out his collision alone, so the order is
+  not seen. Both wait on the time-stop test (`STOP_GATED`).
+- **His attacks by a table and by subtraction**: his decision takes
+  CurAction 10 or 11 (FastFwd, Rewind) from a table by +0x83 (`ACTION_TABLES`,
+  its bytes BN6's 12 and 13), and their states make an index of his
+  CurAction less 10 (`action_subs`: the `subs` given 12).
+- **His attacks' names from a table** on the banner ColdMan opened
+  (`BANNER_TABLES`): a u16 by the banner's +4, FastFwd (377) and Rewind
+  (378), BN4's chip names past its chips, at ids 744 and 745 of BN6's
+  tables (`xreg4_names`).
+- **His afterimage by its spawn's word** (`OWN_SPRITE_WORDS`): the fourth
+  kind's 0x28 loads the sprite its r4 names, list 2 and his battle sprite's
+  number, given his seat's (0x56); a kind of the third kind 0x02's table
+  draws him too (`own_table_sprites`).
+- **What the generator met for the first time**: the third kind 0x08's
+  kinds just below its routine (`T3_KIND_TABLES`), its effect by kind
+  handed the pattern of effects (`EFFECT_TABLES` by the kinds he spawns),
+  a sound past a byte loaded from a pool word (`wide_movs`), and a call
+  into a region moved only after the call was walked (`later_regions`, as Bass's: the
+  third kind 0x02's end, `0x080CD708`).
+- **No map draws him**: no sprite of Red Sun's lists 6 or 8 is he
+  (`BN4_OW_VIDEOMAN` 0), so he guards no area and his round's hologram is
+  dark.
+
+`bn4_videoman_control` PASSes. **`videoman_v1` PASSes** over its 1200
+fight frames: his steps, his recorders, his afterimages, his film and his
+third kind 0x88 drawn as each engine's MegaMan. Its seed's first word,
+0x1234567B, is chosen: his first decision runs at BN4's opening's last
+frame, before column 4's panels carry 0x10000000, and a frame into the
+fight in BN6, after; his first step lists six panels in BN4 and four in
+BN6, and the seed's draw picks the same panel of both lists ((5, 3)).
+Under the default seed he steps to (4, 1) in BN4, a panel BN6's first
+decision never offers. What the comparator learned from him:
+
+- his recorders' sprite runs by the fight's frames (legit.json's bn4
+  `navi_opening_art`, its objects) while he runs a frame behind, so
+  their renderer ranks are counted apart from the rest of his family's;
+- his third kind 0x88 drawn as each engine's own MegaMan reads by its
+  place in its animation (legit.json's bn4 `engine_megaman_art`), and is
+  ranked apart too, MegaMan's art taking its palettes as each engine's;
+- an undrawn object's palette slot keeps its last rank where the
+  renderer left the word as it fell (his blinking third kind 0x02);
+- his afterimage's sprite named by its spawn's word reads as his seat's
+  (legit.json's bn4 `spawn_word_sprites`, `navi_list2`);
+- a native third-kind type reads as BN6's own, never as a dispatched
+  one of the same number: his 0x02 runs at the dispatch's 0x03, BN6's
+  collision region's own number.
+
+Five mutations break his port and each is caught. Not reached by
+`videoman_v1`, MegaMan idle: FastFwd and Rewind (his fourth round, past
+1200 frames), so the banner's names, the attacks' tables and Rewind's
+HP; his SP's palette (5).
+
+His Navi chip plays: [BN4's chips in a run](bn4-chips.md), The Navi
+chips (VideoMan is the fifth).
 
 ## What tools/xnavirecipe.py needs for BN4
 

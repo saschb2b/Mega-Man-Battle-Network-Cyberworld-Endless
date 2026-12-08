@@ -164,7 +164,7 @@ const XChipReg4 xreg4_rows[] = {
 	{ 275,  721, XREG_MOVED, 221, 0xB7, { 0x0A, 0xFF, 0xFF, 0xFF }, 1, 45 },   /* KendoMan */
 	{ 276,  722, XREG_PENDING,   0, 0xFF, { 0x0A, 0xFF, 0xFF, 0xFF }, 1, 75 },   /* KendMnSP */
 	{ 277,  723, XREG_PENDING,   0, 0xFF, { 0x0A, 0xFF, 0xFF, 0xFF }, 1, 75 },   /* KendMnDS */
-	{ 278,  724, XREG_PENDING,   0, 0xFF, { 0x15, 0xFF, 0xFF, 0xFF }, 1, 44 },   /* VideoMan */
+	{ 278,  724, XREG_MOVED, 221, 0xB4, { 0x15, 0xFF, 0xFF, 0xFF }, 1, 44 },   /* VideoMan */
 	{ 279,  725, XREG_PENDING,   0, 0xFF, { 0x15, 0xFF, 0xFF, 0xFF }, 1, 67 },   /* VideMnSP */
 	{ 280,  726, XREG_PENDING,   0, 0xFF, { 0x15, 0xFF, 0xFF, 0xFF }, 1, 67 },   /* VideMnDS */
 	{ 281,  556, XREG_PENDING,   0, 0xFF, { 0x00, 0x01, 0x02, 0x1A }, 0, 10 },   /* Marking */

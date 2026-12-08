@@ -1,0 +1,10 @@
+{
+ "bn4": "0x14F",
+ "bn6": "0x155",
+ "clock": "state",
+ "chips": [
+  "0x116"
+ ],
+ "what": "VideoMan's chip's film 0x14F, its copy",
+ "why": "Played by VideoMan's film (the third kind 0x5D, the Navi VideoMan's own copy, which the chip's Navi spawns: one copy run by both; ldr r0 of the pool word 0x14F at 0x080D9168 and 0x080D91CA); BN6: the pool's slot 0x155, which the chip's fill gives his songs as the chip is used (src/emu/xnavi_bn4_chip.c). In this chip's specs alone, over the Navi's row"
+}

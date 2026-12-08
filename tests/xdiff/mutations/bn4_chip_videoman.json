@@ -1,0 +1,34 @@
+[
+ {
+  "name": "VideoMan's routine GutsMan's chip's",
+  "spec": "bn4_chip_videoman",
+  "poke": [
+   "08C07C7C:85:1"
+  ],
+  "what": "record 724's subfamily 0xB4 (the grown chip table, +0xC) made 0x85, GutsMan's chip's entry of BN6's grown Navi routines: GutsMan's shockwave, no film"
+ },
+ {
+  "name": "VideoMan's chip's power another",
+  "spec": "bn4_chip_videoman",
+  "poke": [
+   "08C07C8A:0050:2"
+  ],
+  "what": "the registry's record 724's power (the grown chip table, +0x1A) 80 where BN4's VideoMan has his own: the Mettaur left more"
+ },
+ {
+  "name": "VideoMan's chip's Navi at BN4's type",
+  "spec": "bn4_chip_videoman",
+  "poke": [
+   "080C7848:203E"
+  ],
+  "what": "his spawner's type (BN4 0x080C7848: movs r0,#0x3e, the unit's dispatch number 0xA4) left at BN4's first kind 0x3E: no VideoMan comes"
+ },
+ {
+  "name": "VideoMan's chip's Navi's turn shortened",
+  "spec": "bn4_chip_videoman",
+  "poke": [
+   "080C77BA:2010"
+  ],
+  "what": "the chip's Navi's count before he rolls his film (BN4 0x080C77BA: movs r0,#0x6e) made 0x10: his film runs other frames, the Mettaur struck otherwise"
+ }
+]

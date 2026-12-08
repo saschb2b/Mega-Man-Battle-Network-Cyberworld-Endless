@@ -1,0 +1,42 @@
+[
+ {
+  "name": "VideoMan's step at BN4's CurAction",
+  "spec": "videoman_v1",
+  "poke": [
+   "080C2C74:2008"
+  ],
+  "what": "his decision's step (BN4 0x080C2C74: movs r0,#8, the recipe's 10: X4.curaction) left at BN4's 8: BN6's generic state 8 runs where he steps"
+ },
+ {
+  "name": "VideoMan's recorders drawn at BN4's number",
+  "spec": "videoman_v1",
+  "poke": [
+   "080D8D3A:2217"
+  ],
+  "what": "his recorders' sprite (the third kind 0x5B's init, BN4 0x080D8D3A: movs r2,#0x17, the recipe's 0x56: own_sprite) left at BN4's list 2 number: another seat's battle sprite where his own is"
+ },
+ {
+  "name": "VideoMan's afterimage at BN4's number",
+  "spec": "videoman_v1",
+  "poke": [
+   "080C2CCE:2117"
+  ],
+  "what": "his afterimage's spawn word (BN4 0x080C2CCE: movs r1,#0x17, the recipe's 0x56: OWN_SPRITE_WORDS) left at BN4's list 2 number: it draws no sprite of his"
+ },
+ {
+  "name": "VideoMan's 0x02 of kind 43 at BN4's number",
+  "spec": "videoman_v1",
+  "poke": [
+   "080CD5D1:17:1"
+  ],
+  "what": "the third kind 0x02's kind 43 (its table's byte at BN4 0x080CD5D1, the recipe's 0x56: own_table_sprites) left at BN4's list 2 number"
+ },
+ {
+  "name": "VideoMan's sound 0xA0 at the pool's first slot",
+  "spec": "videoman_v1",
+  "poke": [
+   "080D915C:2032"
+  ],
+  "what": "his third kind 0x5D's sound 0xA0 (BN4 0x080D915C: movs r0,#0xa0, the recipe's pool slot 0x63) made the pool's first slot, 0x32: his 0x8E where BN4 plays 0xA0 (the family's sounds)"
+ }
+]

@@ -3,7 +3,7 @@ type: Design
 title: "The older Net's legends"
 description: "Issue #1057's nine Navis placed as one design: BN4's MetalMan, KendoMan and VideoMan the tournament's, LaserMan the deep's pool, DarkMegaMan act 5's Darkloid, and the strongest four (Nebula Grey, Duo, BN4's Bass, BN5's Bass) the older Net's legends, an optional fight above the band offered at the endless net's deep forks, staged as the super bosses are and paying a GigaChip."
 tags: [game, bosses, design, bn4, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:50:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
 sources:
   - id: issue
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1057"
