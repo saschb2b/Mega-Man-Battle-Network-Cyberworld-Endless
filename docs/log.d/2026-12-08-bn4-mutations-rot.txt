@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-08T15:40:00Z
-* **Update**: devtools/differential.md (Breaking it on purpose: `poke6=`, BN6's own address written as it is though a moved range's BN4 or BN5 addresses hold it; The trace's moved ranges: Team ProtoMan's Souls' copy takes no poke of a BN4 spec, and a mutation naming a unit's home, a Navi's shim or a Program Advance's recipe raw moves with them; thirteen BN4 mutations that passed since 0.26.0 aimed again).
