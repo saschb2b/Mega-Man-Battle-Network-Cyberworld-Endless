@@ -900,6 +900,8 @@
 080BF8D4 football_routine
 080BFB32 csmopris_routine
 080C02F0 word_for_navi_routines
+080C032A bn5_bass.0x13
+080C0418 bn5_bass.spawned_by
 080C1D40 soul_look.dead_twin_bn5_first_kind_type
 080C1D42 soul_look.on
 080C1D88 soul_look.dead_twin_bn5_first_kind_type_2
@@ -917,6 +919,8 @@
 080C382C navis_engine_twins.end
 080C3836 BN5_OVERLAY_HIDE
 080C3876 overlay_spun_by
+080C38AC for_first_kind_0x57_init_load
+080C399E bn5_bass.spawned_by_2
 080C39F4 his_own_sprite_by
 080C3A2A bn5_last_chips_3
 080C4782 bn5_sea_submerge_4
@@ -967,8 +971,11 @@
 080D1F86 called_by_0x5f
 080D3828 BN5_COSMO_SPAWN_6C
 080D3964 BN5_COSMO_SPAWN_6D
+080D4738 bn5_bass.0x73_spawner
+080D48C8 list_4_0x4f_bn6_4_0x0d
 080D4C49 team_protoman_souls_6
 080D56E0 BN5_COSMO_SPAWN_79
+080D6B34 four_bytes_entry
 080D951C football_burst_effect_id
 080DB608 find_kept_as_battle_is_won
 080DC4DE nebula_larkman_gridman.0xba_spawner
@@ -1114,7 +1121,11 @@
 08101414 nebula_larkman_gridman.called_2
 08101B60 nebula_larkman_gridman.routines
 08101C1C nebula_larkman_gridman.routines_2
+08101F30 his_spawn_end
+08101F60 for_first_kind_0x57
 08102208 nebula_larkman_gridman.routines_3
+08102E88 bn5_bass.0x69_0x6a
+08102EA4 collision_data_0x1c_bn6_0x1a
 08102EAC nebula_grey_bn6.at_08102eac
 08102EB4 nebula_grey_bn6.at_08102eb4
 08102F98 his_objects_blocks
