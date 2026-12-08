@@ -30,14 +30,15 @@ typedef struct HookCore HookCore;   /* a core's hooks: its table and its queue *
 
 /* A core's hooks at most: the game's and every installer's on BN6's core
  * (measured: 197 in a run's guardian battle with a BN4 Soul, both other
- * ROMs read, 2026-11; 192 was the room until then, and a hook past it was
- * refused without a word: player_body's and the win song's, the
- * Liberation's bodies and a guardian's data lost) with room to come, below
- * the buckets' byte (hook.c). A slot is 40 bytes (24 on a 32-bit build); a
- * BKPT met finds its hook through a bucket of its address, the table read
- * through only where two hooks share one. A hook the full table refuses is
- * told on stderr. */
-#define HOOK_MAX 240
+ * ROMs read, 2026-11; 241 on a dark layer's board with ProtoSoul held and
+ * both other ROMs read, 2026-12, once DarkMegaMan's and Nebula Grey's song's
+ * hooks came in; 192 and then 240 were the room until then, and a hook
+ * past it was refused: player_body's and the win song's, the Liberation's
+ * bodies and a guardian's data lost) with room to come. A slot is 40 bytes
+ * (24 on a 32-bit build); a BKPT met finds its hook through a bucket of its
+ * address (16 bits a bucket, hook.c), the table read through only where two
+ * hooks share one. A hook the full table refuses is told on stderr. */
+#define HOOK_MAX 320
 
 /* What a hook reads, and may change: r0-r12 and lr go back into the CPU
  * (BN6's routines keep their object in r5); sp is read only; pc is the

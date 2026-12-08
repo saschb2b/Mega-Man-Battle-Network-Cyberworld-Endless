@@ -22,7 +22,7 @@
 extern uint32_t reg[64];   /* gpSP's registers, as it runs (r0-r14) */
 
 #define QUEUE   256   /* a power of two */
-#define BUCKETS 256
+#define BUCKETS 512
 
 typedef struct {
 	uint32_t addr;
@@ -34,7 +34,7 @@ typedef struct {
 
 static Hook hooks[HOOK_MAX];
 static int nhooks;
-static uint8_t bucket[BUCKETS];   /* a slot + 1 by bucket_of(address), 0 none */
+static uint16_t bucket[BUCKETS];   /* a slot + 1 by bucket_of(address), 0 none */
 static HookEvent queue[QUEUE];
 static uint32_t qhead, qtail;
 static bool changed;
@@ -44,7 +44,7 @@ static uint32_t bucket_of(uint32_t addr) { return (addr >> 1 ^ addr >> 9) & (BUC
 
 static void buckets_make(void) {
 	memset(bucket, 0, sizeof bucket);
-	for (int i = 0; i < nhooks; ++i) bucket[bucket_of(hooks[i].addr)] = (uint8_t)(i + 1);
+	for (int i = 0; i < nhooks; ++i) bucket[bucket_of(hooks[i].addr)] = (uint16_t)(i + 1);
 	changed = true;
 }
 
