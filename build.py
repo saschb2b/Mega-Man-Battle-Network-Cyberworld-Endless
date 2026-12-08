@@ -3529,6 +3529,81 @@ CLIPS += [
 README_GIFS.update({'form-bn4-unite': (None, 15), 'breaker-geddon': (None, 15)})
 
 
+# 0.26.0's notes (media b): A's reach, the Liberation Missions mended, the camera after a teammate's win, the PET's
+# PLACE, the chat box under START, Options by touch, Colours' NEW, the Net Square's keeper, the Undernet's statue, the
+# Net Dealer and the Order Service, the Aquarium's arena and BN5's Undernet, Major Hit and the saves. A `shot` is
+# followed by a wait, as 0.25.0's above.
+def n26b_frames(steps):
+    """The frames an --input script runs."""
+    return sum(int(s.split(':')[0]) for s in steps.split(',') if s and s.split(':')[0].isdigit())
+
+
+# (Options' Game page from the title, a data folder's settings read (--dev settings: a headless start otherwise keeps
+# Wide): Down to A's reach, BN6 as it comes; Right, Wide)
+N26B_REACH = ('wait 60; press SELECT; wait 150; press R; wait 40; press R; wait 40; press DOWN; wait 10; press DOWN; wait 10; '
+              'press DOWN; wait 40; shot; wait 2; press RIGHT; wait 40; shot; wait 2')
+# (seed 5's fifth layer, Oran Area 5 with BN5's ROM beside BN6's: its arrival paged, START, the PET's PLACE)
+N26B_ORAN = '--scene emu --seed 5 --run-depth 5 --dev quiet'
+# (Lan's HP before layer 7 of seed 3, the archive's Mr.Prog spoken to, START held through his talk, as
+# tests/scenarios/chat_box_start.py's start-held)
+N26B_HOME = '--scene home --run-depth 7 --seed 3'
+N26B_CHAT = 'wait 520; mash A 300; wait 270; place 30 -42 7; wait 10; press A; wait 40; hold START 24; shot; hold START 20; wait 10'
+# (Options from the title on a 1080x1920 phone, the touch controls under it: Down, Down and A tapped on them, the
+# cursor down to Smooth motion and it turned on; the whole screen at a third)
+N26B_TOUCH = ['--scene', 'title', '--touch', '--size', '1080x1920', '--dpi', '420', '--input', '60:,4:SELECT,150:',
+              '--taps', '240:310,1570;270:310,1570;300:900,1284']
+# (Lan's room on seed 2, one palette won and not yet seen (looksnew=2, the Undernet's): the PET's menu, Colours: NEW on
+# the band; R to its page, its name lit)
+N26B_COLOURS = N24_COLOURS + '6:R,40:,'
+N26B_SHOTS = [
+    n24_run(['options-reach', 'options-reach-wide'], '--scene title --dev settings', N26B_REACH),
+    n24_run(['pet-place-oran'], N26B_ORAN, N24_LAYER + 'press START; wait 60; shot; wait 2'),
+    n24_run(['chat-start-held'], N26B_HOME, N26B_CHAT),
+    ('options-touch-phone', N26B_TOUCH, [(340, 'options-touch-phone')], {}, 3),
+    ('colours-new', N24_TOWN + ['--dev', 'looksnew=2', '--input', N26B_COLOURS],
+     [(n26b_frames(N24_COLOURS) - 2, 'colours-new'), (n26b_frames(N26B_COLOURS) - 2, 'colours-new-page')], {}),
+    # (BN5's Undernet on seed 3's third layer, MegaMan at its signature by a brazier and the winged statue, walked
+    # Right into the statue: he stops at its pedestal's edge)
+    n24_run(['undernet-bn5-statue'], '--scene emu --net-biome x5 --run-depth 3 --seed 3 --dev quiet',
+            N24_LAYER + 'sig; wait 40; hold RIGHT 80; wait 10; shot; wait 2'),
+    # (SAVES from the title's L after a run quit on seed 3's second layer: its saves, kept)
+    n24_run(['saves-kept'], '--scene title', 'wait 60; press L; wait 90; shot; wait 2'),
+]
+SCREENSHOT_PREP['saves-kept'] = (['--scene', 'emu', '--seed', '3', '--run-depth', '2', '--dev', 'quiet', '--input', '150:,' + '4:A,6:,' * 40 + '60:'],
+                                 {}, 700)
+SCREENSHOTS += N26B_SHOTS
+WHOLE_ROMS_A += ('pet-place-oran',)
+# (pictures a scenario's course reaches, its last frame, by tools/before_after.py's played(): picture, the scenario
+# (or a course of its own: START, STEPS, NEEDS), the steps kept of its course (None: all; -N: all but the last N), steps
+# after them, a pair against the last release (played there without the course's expects))
+# (a dark layer's board on seed 5's fifth layer, its briefing paged as tests/scenarios/liberation_board.py's BRIEFED,
+# MegaMan stood by a dark panel: the stakes box; A, the command window. BN5's look (BN5's ROM beside BN6's), MegaMan alone,
+# the PET's with BN6's ROM alone)
+N26B_BRIEFED = [('until', 'board=talk', 1200), ('repeat', 'press A; wait 20', 'board=move', 40), ('do', 'board dark; wait 4'),
+                ('do', 'wait 30')]
+N26B_BOARD_BN5 = dict(START='--scene emu --seed 5 --run-depth 5 --dev dark,god', STEPS=N26B_BRIEFED, NEEDS=('bn5',))
+N26B_BOARD_PET = dict(START='--scene emu --seed 5 --run-depth 5 --dev dark,god', STEPS=N26B_BRIEFED, NEEDS=())
+N26B_WINDOW = [('do', 'press A; wait 30')]
+N26B_PLAYS = [
+    ('liberation-bn5-window', N26B_BOARD_BN5, None, N26B_WINDOW, True),
+    ('liberation-pet-window', N26B_BOARD_PET, None, N26B_WINDOW, True),
+    # (HeatMan's win on act 3's Darkloid, its battle's end paged to the board: the prize given in MegaMan's own body)
+    ('liberation-teammate-prize', 'liberation-team/cleared/by-a-teammate', -6, [('do', 'press A; wait 20')] * 11, False),
+    # (Colonel's win on seed 5's team board, MegaMan back in play and walked down beside him: the camera with him)
+    ('camera-team-won', 'camera/team-won', None, [], False),
+    # (the next act's Net Dealer after a save in Lan's HP and a CONTINUE: his stock listed)
+    ('dealer-after-continue', 'home-continue-shops/dealer-after-a-continue-at-home', None, [], True),
+    # (the Order Service with none of its list's chips held: the clerk's word that he has nothing, no empty list)
+    ('order-none-held', 'home-order-stock/none-held', -4, [], True),
+    # (seed 5's board in BN5's look, a BonusPanel's roulette on Major Hit, as tests/scenarios/liberation_quits.py's
+    # major-hit reaches it before its quit)
+    ('major-hit-roulette', 'liberation-quits/major-hit', 12, [], False),
+]
+# (pairs against the last release, the same run in both builds: name, an entry of N26B_SHOTS, its shot)
+N26B_PAIRS = [('compare-pet-place', 'pet-place-oran', 0), ('compare-chat-start', 'chat-start-held', 0),
+              ('compare-options-touch', 'options-touch-phone', 0)]
+
+
 def clips(only=None):
     """docs/clips/NAME.webm, .mp4 and .png: frames of scripted runs, 4x, 30 fps (and
     NAME.gif, 2x, at the rate README_GIFS gives, for those in it); a clip
