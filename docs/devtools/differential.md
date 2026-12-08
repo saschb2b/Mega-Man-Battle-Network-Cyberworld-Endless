@@ -1173,7 +1173,7 @@ next spark took its slot in BN6 and another in BN5 (`magnetman_v1_keys` at
 t272).
 
 A poke's address redirects to a moved range's copy only where that copy is
-the spec's own (`src/dev/xdiff.c`, `poke_range`): a BN5 Navi's copy of BN5's
+the spec's own (`src/dev/xdiff_pokes.c`, `poke_range`): a BN5 Navi's copy of BN5's
 code is his alone, and its BN5 addresses lie among BN6's own code and BN4's,
 so another Navi's range never takes a poke (`toadman_sea_elec`'s BN6
 `0x080C64EB` lies in Meddy's copy of BN5's `0x080C6000`-`0x080C665C`, which
@@ -1182,7 +1182,14 @@ uncaught, until this). Nor does a BN5 virus family's copy take a poke of a
 BN4 spec (`xd_bn5_family_copy`, `src/dev/xdiff_events.c`): BN5's families' blocks lie at the same numbers as
 BN4's code, and one of them, `0x080D6C90`-`0x080D6EB0`, lay over BN4's
 TimeBomb's bomb's (`0x080D6BF8`-`0x080D6ED4`), so six mutations of the
-bomb's copy broke a BN5 virus instead and passed.
+bomb's copy broke a BN5 virus instead and passed. Nor does a BN4 Navi's
+copy take a poke of a BN4 spec that does not fight him
+(`xd4_navi_copy_apart`, `src/dev/xdiff_bn4.c`), but where no other range
+holds the address: 0.26.0's Navis copy BN4 blocks that chip units copy
+too (DarkBomb's blasts' effects at `0x080CE270`, Boomer's flights'
+table at `0x080D31EC`), and the latest Navi's range took the poke, so
+`bn4_chip_darkbomb`'s blast-effect mutation and `bn4_chip_boomer3`'s
+speed mutation passed (8 December 2026).
 
 A `spawn_leftovers` rule may name the fourth kind's objects too (`T4`):
 its spawner, BN5's `0x080031CC`, is the third kind's with kind 4, r1-r3
@@ -1612,7 +1619,10 @@ format, its game 4: the trace's header names it):
   MegaMan alone (below). The comparator reads a dispatched object's type
   (its side-table number in the BN6 trace) back as BN4's own where the
   recipe moved it (`bn4_moved_types`, the recipe's `XvType` rows: the
-  copy's 0x2A, Spikey's 0x30 at the dispatch's 0xE0), so a moved type
+  copy's 0x2A, Spikey's 0x30 at the dispatch's 0xE0; an object on BN4's
+  chips' page, dispatch type 0xD1, is BN4's own number already and is
+  never read so, `T3_PAGE4`: [the chips' page](chip-recipe-generator.md)
+  shares numbers with the main dispatch's), so a moved type
   meets BN4's at any number the dispatch gives it, and gives each family
   the effects its own struct names (`bn4_families`, by `.effects`, never
   by order: Elmperor names none).

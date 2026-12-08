@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T14:50:00Z
+* **Update**: devtools/chip-recipe-generator.md (The dispatch's numbers: the comparator keeps an object's page, BN4's chips' page's numbers never read through the main dispatch's moved types, which 0.26.0's MetalMan, LaserMan, Duo and Bass made share seven of them; bn4_soul_num and thirteen chip specs failed from 0.26.0 until now), devtools/differential.md (the reading of a dispatched type: the chips' page excepted; a BN4 Navi's copy takes no poke of a spec that does not fight him; `poke_range` in `src/dev/xdiff_pokes.c`), code/dev.md (`xdiff_pokes.c`'s line).

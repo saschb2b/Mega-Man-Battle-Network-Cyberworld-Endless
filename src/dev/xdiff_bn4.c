@@ -130,6 +130,20 @@ int xd4_families(const Spec *s, const XVirusFamily **fams) {
 	return n;
 }
 
+bool xd4_navi_copy_apart(const Spec *s, uint32_t to) {
+	for (int j = 0; j < xnavi_bn4_count; ++j) {
+		const XVirusFamily *f = &xnavi_bn4[j]->code;
+		bool in = false;
+		for (int b = 0; b < f->nblocks && !in; ++b) in = to >= f->blocks[b].at && to < f->blocks[b].at + (f->blocks[b].end - f->blocks[b].start);
+		if (!in) continue;
+		for (int v = 0; v < xnavi_bn4[j]->versions; ++v)
+			for (int i = 0; i < s->nfoes; ++i)
+				if (f->names[v] == s->foes[i].id) return false;
+		return true;
+	}
+	return false;
+}
+
 int xd4_summon_draws(const XVirusFamily *const *fams, int n, XvMoved *out, int max) {
 	int k = 0;
 	for (int i = 0; i < n; ++i)
