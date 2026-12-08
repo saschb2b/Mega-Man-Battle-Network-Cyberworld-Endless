@@ -132,6 +132,12 @@ ROM ([What you need](#what-you-need)); none contains game data.
 | A jailbroken PS5 | `cyberworld-endless-ps5.zip` (Prospero Store, or its folder in `/data/homebrew/`) | [On a PS5](#on-a-ps5) |
 | A browser, a phone's too | nothing: [the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/) | [In a browser](#in-a-browser) |
 
+On Windows, Linux and a Mac, [RecompLauncher](https://recomplauncher.com/game/mega-man-battle-network-cyberworld-endless)
+installs and updates the game for you: it asks for your BN6 ROM, and BN5's
+and BN4's if you have them, checks them and starts the game on the title,
+keeping its saves and settings in the game's own folder there
+([RecompLauncher](engine/recomplauncher.md)).
+
 Releases up to 0.6.0 named the PortMaster port
 `cyberworld-endless-rocknix-portmaster.zip`; up to 0.4.0 it was
 `cyberworld.zip`, the Windows installer `cyberworld-endless-setup-x64.exe`
