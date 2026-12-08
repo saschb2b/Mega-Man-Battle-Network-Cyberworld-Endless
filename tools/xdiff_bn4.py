@@ -32,7 +32,7 @@ from xdiff_bn4_souls import Souls4
 from xdiff_masks import CACHE, NO_PALETTE, NO_PLACE, places
 from xdiff_snap import (BLINK, DRAW, KEPT, NODE, SPRITE, OBJ_ACTION, OBJ_EFFECT, OBJ_NAME_ID, OBJ_TYPE, PLAYER_PENDING, REPLAYED, RESERVE, ROOT, SIZE,
                         SOUND, SPAWN, SPRITE_SET, UNMAPPED, UNMATCHED, Diff, Frame, assign_roles, c_defines, is_ptr, read_trace, role_name,
-                        sprite_numbers_of, T1_MOVED,
+                        sprite_numbers_of, T1_MOVED, T3_PAGE4,
                         u16, u32)
 
 XV_FIRST_ID = 0x200   # (src/emu/xvirus_recipe.h: the moved families' enemy ids from here)
@@ -977,7 +977,8 @@ def named(canon, game, o, fams=None, reserved=(), blinked=()):
     if game == 4 and fams is not None and o.role in blinked:
         rec[NODE] ^= OBJ_VISIBLE
     moved = getattr(canon, 'moved_types', None)
-    if game == 6 and moved and o.moved:   # (a dispatched object's type, its side-table number, as BN4's own: bn4_moved_types)
+    # (a dispatched object's type, its side-table number, as BN4's own: bn4_moved_types; on BN4's chips' page it is already)
+    if game == 6 and moved and o.moved and o.moved != T3_PAGE4:
         rec[NODE + OBJ_TYPE] = moved.get((int(o.kind[1]), rec[NODE + OBJ_TYPE]), rec[NODE + OBJ_TYPE])
     if game == 4 and fams is not None and o.kind == 'T4' and getattr(canon, 'chip_rule', None):
         if canon.chip_rule.get('navi_chips') and getattr(canon, 'navi_units', None) and rec[NODE + OBJ_TYPE] in navi_object_types(canon):
