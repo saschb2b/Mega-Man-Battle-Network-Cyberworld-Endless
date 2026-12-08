@@ -632,6 +632,7 @@ the title's:
 
 | Lines | Say |
 | --- | --- |
+| `claims N` | the installers' writes and hooks over another installer's bytes since the core started (`src/emu/claims.c`): 0 whichever games' ROMs are read, `xrom_claims` holding it so with each and with all three ([Free space](../engine/emulation/free-space.md), An overrun is told) |
 | `acts bn6 bn5 bn4 ...`, `olderacts N`, `olderguards N`, `soulsheld XX` | the run, at home too: each act's area by its game in the run's order (three in the short net), how many are an older net's, how many end at one of its Navis, BN5's Souls held (hex, a bit each from Colonel's) |
 | `areafrom bn6`, `bn5` or `bn4`; `guardianfrom` the same | a layer: whose area it is drawn as, whose Navi guards it |
 | `guardianstands ANIM shown` or `unseen`; one of BN4's `front-left`, `front-right`, `back-left` or `back-right` | his NPC's animation on the map and whether his sprite draws it; a BN4 Navi's the diagonal it shows him in (BN4 draws four, by its layout of pairs) |

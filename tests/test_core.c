@@ -5180,6 +5180,19 @@ static void test_claims(void) {
 		"claims: whose a byte is (%s)", claims_who(0x08900030u) ? claims_who(0x08900030u) : "no one's");
 	CHECK(claims_overlaps() == 2, "claims: %d overlaps told, not 2", claims_overlaps());
 	claims_reset();
+	/* (past the 2048 ranges a list of that size kept, as a start with BN6, BN5 and BN4 makes 2585: each still kept and
+	 * looked at, a write over the last told) */
+	enum { MANY = 3000 };
+	claims_begin("a");
+	bool kept = true;
+	for (uint32_t i = 0; i < MANY; ++i) kept = claims_note(0x08900000u + 4 * i, 2) && kept;
+	claims_end();
+	claims_begin("b");
+	CHECK(kept && !claims_note(0x08900000u + 4 * (MANY - 1), 2) && claims_overlaps() == 1,
+		"claims: a write over the %dth range not told (%d overlaps)", MANY, claims_overlaps());
+	claims_end();
+	CHECK(claims_who(0x08900000u + 4 * (MANY - 1)) && !strcmp(claims_who(0x08900000u + 4 * (MANY - 1)), "a"), "claims: the %dth range not kept", MANY);
+	claims_reset();
 	claims_quiet(false);
 	CHECK(!claims_overlaps() && !claims_who(0x08900000u), "claims: not forgotten");
 }

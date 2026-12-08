@@ -31,7 +31,10 @@ space it fills, BN6's own words and instructions it changes, RAM it keeps
 patched, the instructions its hooks stand on, and every other hook's), a
 write or hook over another's bytes told on stderr (`CYBERWORLD_EMU_DEBUG`
 prints the count: "claims: 105 ranges of 5 writers ..., 0 over
-another's"). BN5's tracks' installs (`xinstall_core`) and the chip
+another's" with BN6's ROM alone, 2585 ranges of 39 writers with all
+three, every range kept; the state's `claims` says it to the scenarios;
+an entry one installer sets in a table another grew is claimed as the
+table's owner's: [Free space](free-space.md), An overrun is told). BN5's tracks' installs (`xinstall_core`) and the chip
 registry's (`xchips_install`) and the Souls' are written down as they are made too
 (`src/emu/xinstall_log.c`): every byte they write into the ROM copy and
 every hook they set, in their order, which the Arena's cores take under

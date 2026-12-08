@@ -3,9 +3,15 @@
 #include "claims.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#define CLAIMS_MAX 2048   /* ranges kept: a boot's installers write some hundreds, contiguous ones joined */
+/* Ranges kept: room for this many at first, doubled whenever it is full.
+ * A start with BN6, BN5 and BN4 keeps 2580 ranges of 7348 claims
+ * (2026-12), where a list of 2048 kept none past it and so told no write
+ * over those (MeddySoul's hook on the Souls' moved code went untold;
+ * docs/engine/emulation/free-space.md, An overrun is told) */
+#define CLAIMS_FIRST 1024
 #define DEPTH_MAX  4      /* installers within installers (the families' within xvirus_install, the panels' within the fields') */
 
 typedef struct {
@@ -13,8 +19,8 @@ typedef struct {
 	const char *who;
 } Claim;
 
-static Claim claims[CLAIMS_MAX];
-static int nclaims, overlaps;
+static Claim *claims;
+static int nclaims, cap, overlaps;
 static const char *writer[DEPTH_MAX];
 static int depth;
 static bool full, quiet;
@@ -60,11 +66,18 @@ static bool claim(const char *who, uint32_t at, uint32_t end) {
 		if (end > own->end) own->end = end;
 		return ok;
 	}
-	if (nclaims < CLAIMS_MAX) claims[nclaims++] = (Claim){ at, end, who };
-	else if (!full) {
-		fprintf(stderr, "claims: more than %d ranges, the rest not looked at\n", CLAIMS_MAX);
-		full = true;
+	if (nclaims == cap) {
+		int more = cap ? 2 * cap : CLAIMS_FIRST;
+		Claim *c = realloc(claims, (size_t)more * sizeof *c);
+		if (!c) {
+			if (!full) fprintf(stderr, "claims: no memory for more than %d ranges, the rest not looked at\n", cap);
+			full = true;
+			return ok;
+		}
+		claims = c;
+		cap = more;
 	}
+	claims[nclaims++] = (Claim){ at, end, who };
 	return ok;
 }
 
