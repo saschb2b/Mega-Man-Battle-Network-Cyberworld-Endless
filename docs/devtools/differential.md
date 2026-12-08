@@ -1196,7 +1196,7 @@ table at `0x080D31EC`), and the latest Navi's range took the poke, so
 speed mutation passed (8 December 2026).
 
 Team ProtoMan's Souls' copy of BN5's code (`FREE_TEAM_SOULS`) takes no
-poke of a BN4 spec either (`xd_bn5_family_copy`): MagnetSoul's block of
+poke of a BN4 spec either (`range_may_take`, `src/dev/xdiff_pokes.c`): MagnetSoul's block of
 BN5's `0x080EC7DE`-`0x080EC884` lies over BN4's spread chips' state
 (`0x080EC760`-`0x080EC842`, Spreads' unit), so four mutations of the
 state's copy (`bn4_chip_bublside`'s sound, `bn4_chip_bubv`'s height,
