@@ -486,6 +486,8 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* ... and his battle's, BN5's Final Battle, on BN6's music player 31, past the themes' slots (all twelve taken): begun by
 	 * the battle's start's hook (win_song.h) */
 	{ XROM_BN5_COLONEL_US, 0x17, 0x1FC, 31 },
+	/* (Bass's at 0x4A, the fixed slots' next past Nebula Grey's: his Hell's Rolling's ring's; docs/multirom/navis.md, Bass) */
+	{ XROM_BN5_COLONEL_US, 0xB3, 0x4A },
 	/* (Team ProtoMan's Souls', the grown table's 0x340 up, docs/project/claims: GyroSoul's propeller set, BN5's 0x080102F4;
 	 * A on MeddySoul's grey capsule, BN5's 0x08024A20) */
 	{ XROM_BN5_COLONEL_US, 0x167, 0x340 }, { XROM_BN5_COLONEL_US, 0x69, 0x341 },

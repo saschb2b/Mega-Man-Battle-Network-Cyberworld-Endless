@@ -52,7 +52,7 @@ sets him in:
 | Oran Area (Green Area) | Oran Area 1 | ShadowMan | GyroMan | Invisible; Wind |
 | SciLab (Sky Area) | SciLab 4 | TomahawkMan | NapalmMan | Wood; Fire |
 | Undernet (Undernet) | Undernet 3 | Colonel | DarkProto (BN5's ProtoMan) | Obstacle; Sword |
-| Nebula Area (Graveyard) | (Bass) | the deep's pool | | |
+| Nebula Area (Graveyard) | (Bass) | the deep's pool, BN5's Bass three times over | | (no Soul, no Navi chip of his own) |
 | (the deep's pool) | LarkMan on Undernet 2, GridMan on Oran Area 2 | LarkMan or GridMan, the deep's acts alone | | (no Soul: his Navi chips) |
 
 **Team ProtoMan's partners** (23 November 2026; [Team ProtoMan](../team-protoman.md),
@@ -107,6 +107,19 @@ they keep a rival record each (rivals.sav's fifth version); their
 overworld sprites in BN5's list 6 are not read yet, so they stand on the
 arena in a HeelNavi's body until they are. `--guardian 65` or `66` puts
 one in every deep act.
+
+**BN5's Bass, the Undernet's legend** (issue #1057, 7 December 2026).
+BN5's Bass, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md), Bass),
+guards no act: he is one of [the older Net's legends](legends.md), offered
+at act 5's fork where BN5 dresses the Undernet, where its net records set
+his SP, and in no pool. For a few hours of that day he was a guardian of
+the deep's pool, three places of it where BN5 dresses the Graveyard; the
+placement of the nine as one design made him a legend. He is guardian navi
+21, a number no guardian held, inside rivals.sav's and the profile's room,
+so his record needed no new version; BN6's own Bass, the super boss of the
+Secret Area, stays navi 19 with his own record. He looks and speaks as
+BN6's Bass (BN6's face and cloaked sprite, our lines), his epithet the
+older net's; in battle he is BN5's.
 
 **Nebula Grey, the Graveyard's legend** (issue #1057, 7 December 2026).
 BN5's last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),

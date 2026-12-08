@@ -115,6 +115,8 @@
 #define FREE_FLAME_END       (EMU_FREE + 0x2A7000u)
 #define FREE_VENUE           (EMU_FREE + 0x2A7000u)  /* BN4's tournament venue on a tournament's ring: its hologram projector, the venue's by the tournament's rank (0x1000; BN4's list-7 0x01, 0x23 or 0x30, 1,316 bytes at most), listed at Gregar's list-7 0x7D, then a Navi's hologram, his overworld sprite with every palette turned cyan (0x12000, the largest KnightMan's), listed at list-7 0x0D; one of each at a time, set as its layer begins and again once a CONTINUE's state is back (xnavi_venue.c) */
 #define FREE_VENUE_END       (EMU_FREE + 0x2BA000u)
+#define FREE_BASS_SPRITE     (EMU_FREE + 0x2BA000u)  /* BN5's Bass's battle sprite (67,606 bytes: the largest Navi's), at list 2's 0x33 (xnavi_sprites.c) */
+#define FREE_BASS_SPRITE_END (EMU_FREE + 0x2CAC00u)
 #define FREE_BN4_SOUL_LOOK   (EMU_FREE + 0x2E1000u)  /* BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are (soullook.c) */
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
 #define FREE_NEBULA_GREY_ART (EMU_FREE + 0x2FB000u)  /* BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites (xnavi_install.c, xnavi_sprites.c) */
@@ -130,6 +132,11 @@
 #define FREE_SOULS_END       (EMU_FREE + 0x4C0000u)
 #define FREE_PANELS          (EMU_FREE + 0x4C0000u)  /* BN5's lava, sea and magnet panel and BN4's Hole as BN6's panel types 13-16: the flags (17 words in 32's room), the tiles, the pull (xpanels.c, xpanels_look.c) */
 #define FREE_PANELS_END      (EMU_FREE + 0x4C2000u)
+#define FREE_BASS_NAVI       (EMU_FREE + 0x4C2000u)  /* BN5's Bass in BN6's engine (xnavi_recipe.h XN_BASS_*, seat 19): his home, code and art in a room of his own (xnavi_install.c) */
+#define FREE_BASS_HOME       (EMU_FREE + 0x4C2000u)  /* his home, XV_HOME_SIZE (xnavi_install.c) */
+#define FREE_BASS_NAVI_CODE  (EMU_FREE + 0x4C2800u)  /* his code (his walk, its blocks) (xnavi_install.c) */
+#define FREE_BASS_NAVI_ART   (EMU_FREE + 0x4C4C00u)  /* what his attacks draw (xnavi_install.c) */
+#define FREE_BASS_NAVI_ART_END (EMU_FREE + 0x4C5000u)
 #define FREE_DARKMEGA        (EMU_FREE + 0x4C6000u)  /* BN5's DarkMegaMan in BN6's engine, a MegaMan of the player's kind (xnavi_player.h XN_PLAYER_*): his home, his stubs, then his code (xnavi_player.c) */
 #define FREE_DARKMEGA_HOME   (EMU_FREE + 0x4C6000u)  /* his home, XV_HOME_SIZE: his state table, his veneers (xnavi_player.c) */
 #define FREE_DARKMEGA_STUBS  (EMU_FREE + 0x4C6800u)  /* his stubs: BN5's board unit's HP answered as off a board, his DrkSword's id (xnavi_player.c) */
@@ -277,6 +284,7 @@
 	X("FREE_MAP_BACKDROPS", (EMU_FREE + 0x286000u), (EMU_FREE + 0x2A6000u), "", "world") \
 	X("FREE_FLAME", (EMU_FREE + 0x2A6000u), (EMU_FREE + 0x2A7000u), "", "world") \
 	X("FREE_VENUE", (EMU_FREE + 0x2A7000u), (EMU_FREE + 0x2BA000u), "", "world") \
+	X("FREE_BASS_SPRITE", (EMU_FREE + 0x2BA000u), (EMU_FREE + 0x2CAC00u), "", "world") \
 	X("FREE_BN4_SOUL_LOOK", (EMU_FREE + 0x2E1000u), (EMU_FREE + 0x2FB000u), "", "world") \
 	X("FREE_NEBULA_GREY_ART", (EMU_FREE + 0x2FB000u), (EMU_FREE + 0x320000u), "", "world") \
 	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x32F000u), "", "world") \
@@ -285,6 +293,10 @@
 	X("FREE_CHIPS", (EMU_FREE + 0x400000u), (EMU_FREE + 0x480000u), "", "code") \
 	X("FREE_SOULS", (EMU_FREE + 0x480000u), (EMU_FREE + 0x4C0000u), "", "code") \
 	X("FREE_PANELS", (EMU_FREE + 0x4C0000u), (EMU_FREE + 0x4C2000u), "", "code") \
+	X("FREE_BASS_NAVI", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C5000u), "", "code") \
+	X("FREE_BASS_HOME", (EMU_FREE + 0x4C2000u), (EMU_FREE + 0x4C2800u), "FREE_BASS_NAVI", "code") \
+	X("FREE_BASS_NAVI_CODE", (EMU_FREE + 0x4C2800u), (EMU_FREE + 0x4C4C00u), "FREE_BASS_NAVI", "code") \
+	X("FREE_BASS_NAVI_ART", (EMU_FREE + 0x4C4C00u), (EMU_FREE + 0x4C5000u), "FREE_BASS_NAVI", "code") \
 	X("FREE_DARKMEGA", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4CA000u), "", "code") \
 	X("FREE_DARKMEGA_HOME", (EMU_FREE + 0x4C6000u), (EMU_FREE + 0x4C6800u), "FREE_DARKMEGA", "code") \
 	X("FREE_DARKMEGA_STUBS", (EMU_FREE + 0x4C6800u), (EMU_FREE + 0x4C6900u), "FREE_DARKMEGA", "code") \

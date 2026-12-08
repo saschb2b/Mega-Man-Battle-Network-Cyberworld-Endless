@@ -75,6 +75,7 @@ static const XvByte objects_bytes[] = {
 	{ 0x080B9A9D, 0x0C, 0x14 },   /* its kind 0xd: BN5's sprite 3:0x6, copied at 5:0xa5 (navis) */
 	{ 0x080B9A9E, 0x06, 0xA5 },   /* its kind 0xd: BN5's sprite 3:0x6, copied at 5:0xa5 (navis) */
 	{ 0x080B9AB2, 0x2A, 0x59 },   /* its kind 0x11: BN5's sprite 3:0x2a, BN6's 3:0x59 the same bytes */
+	{ 0x080B9AB7, 0x13, 0x33 },   /* its kind 0x12: BN5's Navi 19's battle sprite 2:0x13, at his place 2:0x33 */
 	{ 0x080B9ADF, 0x02, 0xF3 },   /* its kind 0x1a: BN5's sprite 3:0x2, copied at 3:0xf3 (chips) */
 	{ 0x080B9AF8, 0x1D, 0xEE },   /* its kind 0x1f: BN5's sprite 3:0x1d, copied at 3:0xee (chips) */
 	{ 0x080B9B06, 0x0C, 0x00 },   /* its kind 0x22: BN5's sprite 3:0x10, the Souls' at 0:0x66 (their install copies and lists it) */
@@ -6168,5 +6169,318 @@ static const XNavi bn5_nebulagrey = {
 	.sounds = nebulagrey_sounds, .nsounds = (int)(sizeof nebulagrey_sounds / sizeof *nebulagrey_sounds),
 	.needs = nebulagrey_needs, .nneeds = (int)(sizeof nebulagrey_needs / sizeof *nebulagrey_needs),
 };
-const XNavi *const xnavi_bn5[] = { &bn5_toadman, &bn5_knightman, &bn5_shadowman, &bn5_numberman, &bn5_tomahawkman, &bn5_colonel, &bn5_thedarksoul, &bn5_blizzardman, &bn5_shademan, &bn5_cosmoman, &bn5_cloudman, &bn5_napalmman, &bn5_gyroman, &bn5_searchman, &bn5_meddy, &bn5_magnetman, &bn5_larkman, &bn5_gridman, &bn5_darkproto, &bn5_nebulagrey };
+/* ---- Bass (BN5's: AI 19 there, its ids 0x16d, 0x16e, 0x16f, 0x170), as Navi AI 45 with ids 0x3f4-0x3f7 ---- */
+
+static const XvBlock bass_blocks[] = {
+	{ 0x08101EA0, 0x08102EAC, XN_BASS_CODE + 0x0, 0x42014037u },
+	{ 0x08016B96, 0x08016BBC, XN_BASS_CODE + 0x1102, 0xA53A3BEFu },
+	{ 0x080C02FC, 0x080C044A, XN_BASS_CODE + 0x1200, 0xFC3282A6u },
+	{ 0x080C3884, 0x080C39BE, XN_BASS_CODE + 0x1400, 0x738D5CEAu },
+	{ 0x080D42FC, 0x080D4908, XN_BASS_CODE + 0x1600, 0x57809DD3u },
+	{ 0x080D68C0, 0x080D6B48, XN_BASS_CODE + 0x1D00, 0x9F22E241u },
+	{ 0x080E1240, 0x080E125C, XN_BASS_CODE + 0x2000, 0x5DA9105Fu },
+	{ 0x080E36DC, 0x080E36F8, XN_BASS_CODE + 0x2100, 0x5F51E73Au },
+};
+static const XvData bass_data[] = {
+	{ 0x08101EA0, 0x08101ED4, XV_ZERO },
+	{ 0x08101ED4, 0x08101EE0, XV_RAW },
+	{ 0x08101EE0, 0x08101EEC, XV_RAW },
+	{ 0x08101EEC, 0x08101EF8, XV_RAW },
+	{ 0x08101EF8, 0x08101F04, XV_RAW },
+	{ 0x08101F04, 0x08101F10, XV_RAW },
+	{ 0x08101F10, 0x08101F16, XV_RAW },
+	{ 0x08101F16, 0x08101F1C, XV_RAW },
+	{ 0x08101F1C, 0x08101F22, XV_RAW },
+	{ 0x08101F22, 0x08101F28, XV_RAW },
+	{ 0x08101F28, 0x08101F30, XV_RAW },
+	{ 0x08101F5E, 0x08101F60, XV_RAW },
+	{ 0x08101F60, 0x08101F64, XV_POOL },
+	{ 0x08101F92, 0x08101F94, XV_RAW },
+	{ 0x08101F94, 0x08101F98, XV_POOL },
+	{ 0x08101F98, 0x08101FAC, XV_TABLE },
+	{ 0x08102022, 0x08102024, XV_RAW },
+	{ 0x08102024, 0x08102028, XV_POOL },
+	{ 0x081020D0, 0x081020E8, XV_POOL },
+	{ 0x0810210A, 0x0810210C, XV_RAW },
+	{ 0x0810210C, 0x08102110, XV_POOL },
+	{ 0x08102110, 0x08102118, XV_TABLE },
+	{ 0x0810225E, 0x08102260, XV_RAW },
+	{ 0x08102260, 0x08102264, XV_POOL },
+	{ 0x08102264, 0x0810227C, XV_POOL },
+	{ 0x0810227C, 0x0810227E, XV_RAW },
+	{ 0x0810227E, 0x08102280, XV_RAW },
+	{ 0x08102280, 0x08102284, XV_RAW },
+	{ 0x081022AC, 0x081022B0, XV_POOL },
+	{ 0x081022B0, 0x081022C0, XV_RAW },
+	{ 0x081022C0, 0x081022C4, XV_POOL },
+	{ 0x081022C4, 0x081022D4, XV_TABLE },
+	{ 0x081022D4, 0x081022D8, XV_POOL },
+	{ 0x081024A0, 0x081024A4, XV_POOL },
+	{ 0x081024A4, 0x081024B4, XV_RAW },
+	{ 0x081024B4, 0x081024B8, XV_POOL },
+	{ 0x081024B8, 0x081024C8, XV_RAW },
+	{ 0x081024C8, 0x081024F0, XV_POOL },
+	{ 0x081024FE, 0x08102500, XV_RAW },
+	{ 0x08102500, 0x08102504, XV_POOL },
+	{ 0x08102504, 0x08102510, XV_TABLE },
+	{ 0x081025E8, 0x081025F0, XV_POOL },
+	{ 0x0810263C, 0x08102640, XV_POOL },
+	{ 0x08102640, 0x08102654, XV_TABLE },
+	{ 0x08102706, 0x08102708, XV_RAW },
+	{ 0x08102708, 0x0810270C, XV_POOL },
+	{ 0x0810270C, 0x0810271C, XV_TABLE },
+	{ 0x0810280C, 0x08102810, XV_POOL },
+	{ 0x0810281E, 0x08102820, XV_RAW },
+	{ 0x08102820, 0x08102824, XV_POOL },
+	{ 0x08102824, 0x08102844, XV_TABLE },
+	{ 0x0810299A, 0x0810299C, XV_RAW },
+	{ 0x0810299C, 0x081029A0, XV_POOL },
+	{ 0x08102A22, 0x08102A24, XV_RAW },
+	{ 0x08102A24, 0x08102A28, XV_POOL },
+	{ 0x08102AE8, 0x08102AEC, XV_POOL },
+	{ 0x08102AFE, 0x08102B00, XV_RAW },
+	{ 0x08102B00, 0x08102B04, XV_POOL },
+	{ 0x08102B04, 0x08102B1C, XV_TABLE },
+	{ 0x08102BAC, 0x08102BB0, XV_POOL },
+	{ 0x08102CD4, 0x08102CD8, XV_POOL },
+	{ 0x08102CD8, 0x08102CF8, XV_TABLE },
+	{ 0x08102E78, 0x08102E80, XV_POOL },
+	{ 0x08102E80, 0x08102E88, XV_RAW },
+	{ 0x08102E88, 0x08102E8A, XV_RAW },
+	{ 0x080C030E, 0x080C0310, XV_RAW },
+	{ 0x080C0310, 0x080C0314, XV_POOL },
+	{ 0x080C0314, 0x080C0320, XV_TABLE },
+	{ 0x080C0396, 0x080C0398, XV_RAW },
+	{ 0x080C0398, 0x080C039C, XV_POOL },
+	{ 0x080C039C, 0x080C03A4, XV_TABLE },
+	{ 0x080C3892, 0x080C3894, XV_RAW },
+	{ 0x080C3894, 0x080C3898, XV_POOL },
+	{ 0x080C3898, 0x080C38A4, XV_TABLE },
+	{ 0x080C3944, 0x080C3948, XV_POOL },
+	{ 0x080C3948, 0x080C3950, XV_TABLE },
+	{ 0x080D430E, 0x080D4310, XV_RAW },
+	{ 0x080D4310, 0x080D4314, XV_POOL },
+	{ 0x080D4314, 0x080D4320, XV_TABLE },
+	{ 0x080D4380, 0x080D4384, XV_POOL },
+	{ 0x080D4384, 0x080D4386, XV_RAW },
+	{ 0x080D43B8, 0x080D43BC, XV_POOL },
+	{ 0x080D43BC, 0x080D43C4, XV_TABLE },
+	{ 0x080D44AA, 0x080D44BE, XV_RAW },
+	{ 0x080D44EC, 0x080D44F0, XV_POOL },
+	{ 0x080D4502, 0x080D4504, XV_RAW },
+	{ 0x080D4504, 0x080D4508, XV_POOL },
+	{ 0x080D4508, 0x080D4514, XV_TABLE },
+	{ 0x080D45D2, 0x080D45D4, XV_RAW },
+	{ 0x080D45D4, 0x080D45DC, XV_POOL },
+	{ 0x080D4640, 0x080D4644, XV_POOL },
+	{ 0x080D4644, 0x080D4654, XV_TABLE },
+	{ 0x080D4758, 0x080D476C, XV_RAW },
+	{ 0x080D4848, 0x080D484C, XV_POOL },
+	{ 0x080D484C, 0x080D485C, XV_RAW },
+	{ 0x080D485C, 0x080D4860, XV_POOL },
+	{ 0x080D4860, 0x080D4870, XV_RAW },
+	{ 0x080D4870, 0x080D4874, XV_POOL },
+	{ 0x080D4874, 0x080D4884, XV_RAW },
+	{ 0x080D4884, 0x080D488C, XV_POOL },
+	{ 0x080D488C, 0x080D4890, XV_RAW },
+	{ 0x080D48D2, 0x080D48D4, XV_RAW },
+	{ 0x080D48D4, 0x080D48DC, XV_POOL },
+	{ 0x080D4902, 0x080D4904, XV_RAW },
+	{ 0x080D4904, 0x080D4908, XV_POOL },
+	{ 0x080D68D2, 0x080D68D4, XV_RAW },
+	{ 0x080D68D4, 0x080D68D8, XV_POOL },
+	{ 0x080D68D8, 0x080D68E4, XV_TABLE },
+	{ 0x080D6948, 0x080D694C, XV_POOL },
+	{ 0x080D694C, 0x080D6954, XV_TABLE },
+	{ 0x080D6AAC, 0x080D6AB0, XV_POOL },
+	{ 0x080D6ACE, 0x080D6AE2, XV_RAW },
+	{ 0x080D6B30, 0x080D6B34, XV_POOL },
+	{ 0x080D6B34, 0x080D6B44, XV_RAW },
+	{ 0x080D6B44, 0x080D6B48, XV_POOL },
+};
+static const XvPair bass_calls[] = {
+	{ 0x08016BBC, 0x0801A0BA },   /* search, SAME */
+	{ 0x080165E4, 0x08019F44 },   /* project:families, DIFF (audited) */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002E6A, 0x08003006 },   /* map:bytes, SAME */
+	{ 0x08002E22, 0x08002FBE },   /* map:bytes, SAME */
+	{ 0x08002BF8, 0x08002D8C },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x08002D34, 0x08002ED0 },   /* map:bytes, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x08008A78, 0x0800A098 },   /* project:cangard, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x08002DF4, 0x08002F90 },   /* project:cangard, SAME */
+	{ 0x08002630, 0x080026C4 },   /* map:calls+bytes, SAME */
+	{ 0x08002D40, 0x08002EDC },   /* map:bytes, SAME */
+	{ 0x08002C34, 0x08002DC8 },   /* map:bytes, SAME */
+	{ 0x08002C20, 0x08002DB4 },   /* near, SAME */
+	{ 0x08002DA2, 0x08002F3E },   /* map:bytes, SAME */
+	{ 0x08002D66, 0x08002F02 },   /* near, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002B4C, 0x08002CE0 },   /* map:bytes, SAME */
+	{ 0x08002AEA, 0x08002C7E },   /* map:bytes, SAME */
+	{ 0x08001336, 0x0800139A },   /* map:bytes, SAME */
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x08016126, 0x08019892 },   /* project:cangard, DIFF (audited) */
+	{ 0x0800325C, 0x08003458 },   /* project:cangard, SAME */
+	{ 0x08016760, 0x08019FB4 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C34, 0x0801A140 },   /* project:cangard, SAME */
+	{ 0x08016B88, 0x0801A074 },   /* project:cangard, SAME */
+	{ 0x08016C42, 0x0801A152 },   /* project:cangard, SAME */
+	{ 0x08016B1A, 0x0801A018 },   /* project:cangard, DIFF (audited) */
+	{ 0x080167B0, 0x0801A00E },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C04, 0x0801A0D4 },   /* project:cangard, DIFF (audited) */
+	{ 0x08008B6E, 0x0800A18E },   /* project:cangard, SAME */
+	{ 0x0800B290, 0x0800CBD8 },   /* map:bytes, SAME */
+	{ 0x0800AFB0, 0x0800C8F8 },   /* map:calls, LAYOUT */
+	{ 0x08016B90, 0x0801A07C },   /* project:cangard, SAME */
+	{ 0x08016C4C, 0x0801A15C },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x08002C56, 0x08002DEA },   /* project:cangard, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x080138EA, 0x08016C8A },   /* project:cangard, DIFF (audited) */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800B328, 0x0800CC66 },   /* project:cangard, SAME */
+	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
+	{ 0x08016B60, 0x0801A04C },   /* project:cangard, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x0800CB00, 0x0800E6E8 },   /* map:bytes, SAME */
+	{ 0x0800CEC8, 0x0800EC48 },   /* map:calls+bytes, SAME */
+	{ 0x08012B58, 0x08015D80 },   /* map:bytes, SAME */
+	{ 0x0800B66C, 0x0800D06A },   /* map:bytes, SAME */
+	{ 0x080E32EC, 0x080E4328 },   /* map:bytes, SAME */
+	{ 0x080C4E72, 0x080C6BDA },   /* map:bytes, SAME */
+	{ 0x08030E1C, 0x080302A8 },   /* map:calls, SAME */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080174D2, 0x0801A7CC },   /* map:calls, DIFF (audited) */
+	{ 0x080EAB80, 0x080EB56C },   /* near, SAME */
+	{ 0x0801766C, 0x0801A9AA },   /* project:navis, LAYOUT */
+	{ 0x08008A1C, 0x0800A03C },   /* project:cangard, LAYOUT */
+	{ 0x080014A6, 0x08001532 },   /* project:handi, SAME */
+	{ 0x0800E140, 0x080103BC },   /* project:cangard, SAME */
+	{ 0x0800DB98, 0x0800FE12 },   /* map:bytes, SAME */
+	{ 0x0800F200, 0x08011680 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C56, 0x0801A166 },   /* project:cangard, SAME */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ 0x0800DBAE, 0x0800FE28 },   /* map:bytes, SAME */
+	{ 0x0810567C, 0x0810AA2A },   /* project:handi, SAME */
+	{ 0x08012C1E, 0x08015E46 },   /* map:bytes, SAME */
+	{ 0x08012FBC, 0x080161C4 },   /* near, SAME */
+	{ 0x08018654, 0x0801BB1C },   /* map:calls, DIFF (audited) */
+	{ 0x08012BC8, 0x08015DF0 },   /* map:bytes, SAME */
+	{ 0x08018676, 0x0801BB46 },   /* map:calls, LAYOUT */
+	{ 0x08012A6C, 0x08015C94 },   /* map:bytes, SAME */
+	{ 0x0800C6CE, 0x0800E2CE },   /* map:bytes, SAME */
+	{ 0x0800CA62, 0x0800E5E2 },   /* map:bytes, SAME */
+	{ 0x0800F29E, 0x08011714 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016B7A, 0x0801A066 },   /* map:bytes, SAME */
+	{ 0x08104D42, 0x0810AC3E },   /* map:bytes, SAME */
+	{ 0x0800CCD2, 0x0800E9DC },   /* project:cangard, DIFF (audited) */
+	{ 0x080B9CAE, XN_OBJECTS + 0x252 },   /* the moved objects, SAME */
+	{ 0x080B9CD6, XN_OBJECTS + 0x27A },   /* the moved objects, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ 0x0800D1E2, 0x0800F2C6 },   /* map:bytes, SAME */
+	{ 0x080C0468, 0x080C1D08 },   /* map:bytes, SAME */
+	{ 0x0800AFF0, 0x0800C938 },   /* map:calls, DIFF (audited) */
+	{ 0x0800B144, 0x0800CA8C },   /* map:calls, DIFF (audited) */
+	{ 0x0801A5FE, 0x0801DCCC },   /* map:bytes, SAME */
+	{ 0x08017666, 0x0801A9A4 },   /* project:navis, LAYOUT */
+};
+static const XvPair bass_words[] = {
+	{ 0x08000000, 0x08000000 },
+	{ 0x0800325D, 0x08003459 },
+	{ 0x080138EB, 0x08016C8B },
+	{ 0x0801629C, 0x08019B78 },
+	{ 0x08104BFD, 0x0810AE95 },
+};
+static const XvImm bass_imms[] = {
+	{ 0x080C032A, THUMB_MOVS, 2, 0, 0x13, 0x33 },   /* its sprite: list 2 0x13 in BN5, list 2 0x33 in BN6 */
+	{ 0x080D43FA, THUMB_MOVS, 2, 0, 0x13, 0x33 },   /* its sprite: list 2 0x13 in BN5, list 2 0x33 in BN6 */
+	{ 0x080D455A, THUMB_MOVS, 2, 0, 0x4F, 0xD },   /* its sprite: list 4 0x4f in BN5, list 4 0xd in BN6 */
+	{ 0x080D45F6, THUMB_LDR, 0, 0, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+	{ 0x080D477C, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 written */
+	{ 0x080D48B6, THUMB_MOVS, 1, 0, 0x4F, 0xD },   /* its afterimage's sprite: list 4 0x4f in BN5, list 4 0xd in BN6 (the word 0x080E36DC's r4) */
+	{ 0x08102016, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 (setAttack0): BN6's two status states before the family's own */
+	{ 0x08102088, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 (setAttack0): BN6's two status states before the family's own */
+	{ 0x081020A2, THUMB_MOVS, 0, 0, 0xA, 0xC },   /* CurAction 10 (setAttack0): BN6's two status states before the family's own */
+	{ 0x081020C4, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 (setAttack0): BN6's two status states before the family's own */
+	{ 0x08102102, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 (setAttack0): BN6's two status states before the family's own */
+	{ 0x08102168, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 (setAttack0): BN6's two status states before the family's own */
+	{ 0x081021A2, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 (setAttack0): BN6's two status states before the family's own */
+	{ 0x0810292E, THUMB_MOVS, 4, 0, 0x12, 0xB9 },   /* its effect: 0x12 in BN5, 0xb9 in BN6 */
+	{ 0x081029FE, THUMB_ADDS, 4, 0, 0x31, 0xBB },   /* its effect: 0x31 in BN5, 0xbb in BN6 */
+	{ 0x08102B4E, THUMB_MOVS, 4, 0, 0x13, 0xBA },   /* its effect: 0x13 in BN5, 0xba in BN6 */
+	{ 0x08102B70, THUMB_MOVS, 4, 0, 0x12, 0xB9 },   /* its effect: 0x12 in BN5, 0xb9 in BN6 */
+	{ 0x08102C60, THUMB_MOVS, 4, 0, 0x13, 0xBA },   /* its effect: 0x13 in BN5, 0xba in BN6 */
+	{ 0x08102C7A, THUMB_MOVS, 4, 0, 0x12, 0xB9 },   /* its effect: 0x12 in BN5, 0xb9 in BN6 */
+	{ 0x08102EA8, THUMB_STRH, 0, 1, 0x1C, 0x1A },   /* collision data +0x1c in BN5, +0x1a in BN6 */
+};
+static const XvByte bass_bytes[] = {
+	{ 0x080D6B35, 0x08, 0xAA },   /* 080D6B12: its sprite table's entry 0 */
+	{ 0x080D6B39, 0x19, 0xA8 },   /* 080D6B12: its sprite table's entry 1 */
+	{ 0x080D6B3D, 0x13, 0x33 },   /* 080D6B12: its sprite table's entry 2 */
+	{ 0x080D6B41, 0x13, 0x33 },   /* 080D6B12: its sprite table's entry 3 */
+	{ 0x08102E88, 0x69, 0xB7 },   /* 08102E4E: its effect table's entry: 0x69 in BN5, 0xb7 in BN6 */
+	{ 0x08102E89, 0x6A, 0xB8 },   /* 08102E4E: its effect table's entry: 0x6a in BN5, 0xb8 in BN6 */
+};
+static const XvNumber bass_numbers[] = {
+	{ 0x08101F60, 0x10001308, 0x10003308 },
+	{ 0x0810299C, 0x03800000, 0x03800000 },
+};
+static const XvRef bass_states[] = {
+	BN6(0x08016381), BN6(0x08017889), BN6(0x080170C5), BN6(0x080174FF), BN6(0x080175B9), BN6(0x080178B7), BN6(0x08017689), BN6(0x08017769), OWN(0x08101F85), OWN(0x081024F1), OWN(0x0810262F), OWN(0x081026F9), OWN(0x08102811), OWN(0x08102AED), OWN(0x08102CC7),
+};
+static const XvSprite bass_sprites[] = {
+	{ 2, 0x13, 2, 0x33, FREE_BASS_SPRITE + 0x0, 0x10C00 },
+	{ 5, 0x0D, 5, 0xA0, XN_SHARED_ART + 0x2000, 0x1800 },
+	{ 5, 0x08, 5, 0xAA, XN_SHARED_SIX + 0x6800, 0x3800 },
+	{ 5, 0x19, 5, 0xA8, XN_SHARED_FOUR + 0x1000, 0x1000 },
+};
+static const XvId bass_effects[] = { { 0x69, 0xB7 }, { 0x6A, 0xB8 }, { 0x12, 0xB9 }, { 0x13, 0xBA }, { 0x31, 0xBB } };
+static const XvType bass_types[] = { { 1, 0x29, XV_TYPE_MOVED }, { 1, 0x57, XV_TYPE_MOVED }, { 3, 0x72, XV_TYPE_MOVED }, { 3, 0x73, XV_TYPE_MOVED }, { 3, 0x82, XV_TYPE_MOVED }, { 4, 0x0A, XV_TYPE_SHARED }, { 4, 0x28, XV_TYPE_SHARED } };
+static const XnSound bass_sounds[] = {
+	{ 0x08102E70, 0x00000000, 0x0B3 },   /* BN6's song 0xb3 another */
+};
+static const XvType bass_needs[] = { { 1, 0x05, XV_TYPE_MOVED } };   /* the moved objects' (xnavi_objects.h) */
+
+static const XNavi bn5_bass = {
+	.code = {
+		.name = "Bass (BN5's)",
+		.game = XROM_BN5_COLONEL_US,
+		.src_ai = 19,
+		.ai = 45,
+		.first_id = XN_MORE_IDS + 0x10,
+		.home = XN_BASS_HOME + 0x0,
+		.blocks = bass_blocks, .nblocks = (int)(sizeof bass_blocks / sizeof *bass_blocks),
+		.data = bass_data, .ndata = (int)(sizeof bass_data / sizeof *bass_data),
+		.calls = bass_calls, .ncalls = (int)(sizeof bass_calls / sizeof *bass_calls),
+		.words = bass_words, .nwords = (int)(sizeof bass_words / sizeof *bass_words),
+		.imms = bass_imms, .nimms = (int)(sizeof bass_imms / sizeof *bass_imms),
+		.numbers = bass_numbers, .nnumbers = (int)(sizeof bass_numbers / sizeof *bass_numbers),
+		.bytes = bass_bytes, .nbytes = (int)(sizeof bass_bytes / sizeof *bass_bytes),
+		.states = bass_states, .nstates = (int)(sizeof bass_states / sizeof *bass_states),
+		.hooks = { OWN(0x08101F65), BN6(0x080F3BE9), OWN(0x08101F31), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9), BN6(0x080F3BE9) },
+		.struct1 = 0x08101DB4, .struct2 = 0x08101DBC,
+		.names = { 0x16D, 0x16E, 0x16F, 0x170, 0x171, 0x172 },
+		.ice = 1,
+		.traits = { .laid = true, .mode = 0x13, .element = 0, .weakness = 0, .shadow = true },
+		.sprites = bass_sprites, .nsprites = (int)(sizeof bass_sprites / sizeof *bass_sprites),
+		.effects = bass_effects, .neffects = (int)(sizeof bass_effects / sizeof *bass_effects),
+		.types = bass_types, .ntypes = (int)(sizeof bass_types / sizeof *bass_types),
+	},
+	.versions = 4,
+	.prestep = BN6(0x0801A9B9), .hook_a = BN6(0x080F3BE9),
+	.companion = BN6(0x080114D5), .companion_end = BN6(0x080114D5), .hide = BN6(0x080114D5),
+	.sprite_of = 19,
+	.after_chips = true,
+	.sounds = bass_sounds, .nsounds = (int)(sizeof bass_sounds / sizeof *bass_sounds),
+	.needs = bass_needs, .nneeds = (int)(sizeof bass_needs / sizeof *bass_needs),
+};
+const XNavi *const xnavi_bn5[] = { &bn5_toadman, &bn5_knightman, &bn5_shadowman, &bn5_numberman, &bn5_tomahawkman, &bn5_colonel, &bn5_thedarksoul, &bn5_blizzardman, &bn5_shademan, &bn5_cosmoman, &bn5_cloudman, &bn5_napalmman, &bn5_gyroman, &bn5_searchman, &bn5_meddy, &bn5_magnetman, &bn5_larkman, &bn5_gridman, &bn5_darkproto, &bn5_nebulagrey, &bn5_bass };
 const int xnavi_bn5_count = (int)(sizeof xnavi_bn5 / sizeof *xnavi_bn5);

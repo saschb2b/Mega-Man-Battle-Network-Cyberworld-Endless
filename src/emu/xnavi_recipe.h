@@ -117,6 +117,12 @@
 #define XN_GREY_SPRITE_ROOM 0xB400u
 #define XN_SHARED_SIX     (FREE_NEBULA_GREY_ART + XN_GREY_SPRITE_ROOM)
 #define XN_SHARED_SIX_END FREE_NEBULA_GREY_ART_END
+/* Bass's (seat 19, slot 20: tools/xnavirecipe.py LATE_ROOMS) in a room of his own in the code zone (FREE_BASS_NAVI): his home,
+ * his code room and his art's room; his battle sprite (67,606 bytes) in the world zone's FREE_BASS_SPRITE (xnavi_sprites.c) */
+#define XN_BASS_HOME      FREE_BASS_HOME
+#define XN_BASS_CODE      FREE_BASS_NAVI_CODE
+#define XN_BASS_ART       FREE_BASS_NAVI_ART
+#define XN_BASS_ART_END   FREE_BASS_NAVI_ART_END
 #define XN_DARK_IDS     512u   /* the ids the Dark Soul's chip AI reads, to 511: its records' room, 0x2C each */
 #define XN_DARK_RECORDS (FREE_CHIP_CODE - 0x6000u)   /* the Dark Soul's chip records (xnavi_dark.c): BN6's 512, each with the four bytes
                                                         its chip AI reads BN5's (XN_DARK_FIELDS), 0x2C each, to FREE_CHIP_CODE */
@@ -180,19 +186,20 @@
 #define XN_BN4_HELD_CHIP   1
 #define XN_BN4_HELD_WITH   2
 
-/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's or BN4's Navis', or
- * DarkMegaMan's, xnavi_player.h) */
+/* Whether `a` is in a Navi's code room (XN_CODE's, XN_MORE's, XN_TEAM_CODE's, XN_NEBULA_CODE's, XN_GREY_CODE's, XN_BASS_CODE's or BN4's
+ * Navis', or DarkMegaMan's, xnavi_player.h) */
 static inline bool xn_code_at(uint32_t a) {
 	return (a >= XN_CODE && a < XN_ART) || (a >= XN_MORE && a < XN_MORE_ART) || (a >= XN_TEAM_CODE && a < XN_TEAM_ART) ||
 		(a >= XN_NEBULA_CODE && a < XN_NEBULA_ART) || (a >= XN_BN4_CODE && a < XN_BN4_ART) || (a >= XN_GREY_CODE && a < XN_GREY_ART) ||
-		(a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
+		(a >= XN_BASS_CODE && a < XN_BASS_ART) || (a >= FREE_DARKMEGA_CODE && a < FREE_DARKMEGA_CODE_END);
 }
-/* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's or XN_GREY_ART's) */
+/* ... or in one of their art's rooms (XN_ART's, XN_MORE_ART's, XN_TEAM_ART's, BN4's, XN_NEBULA_ART's, XN_GREY_ART's or XN_BASS_ART's) */
 static inline bool xn_art_room(uint32_t a, uint32_t n) {
 	return (a >= XN_ART && a <= XN_SHARED_ART && n <= XN_SHARED_ART - a) || (a >= XN_MORE_ART && a <= XN_MORE_END && n <= XN_MORE_END - a) ||
 		(a >= XN_TEAM_ART && a <= XN_TEAM_SHARED && n <= XN_TEAM_SHARED - a) || (a >= XN_BN4_ART && a <= XN_BN4_END && n <= XN_BN4_END - a) ||
 		(a >= XN_NEBULA_ART && a <= FREE_NEBULA_SPRITES && n <= FREE_NEBULA_SPRITES - a) ||
-		(a >= XN_GREY_ART && a <= XN_GREY_ART_END && n <= XN_GREY_ART_END - a);
+		(a >= XN_GREY_ART && a <= XN_GREY_ART_END && n <= XN_GREY_ART_END - a) ||
+		(a >= XN_BASS_ART && a <= XN_BASS_ART_END && n <= XN_BASS_ART_END - a);
 }
 /* ... whether [a, a + n) is in a room of the shared art (its first to its sixth) */
 static inline bool xn_shared_room(uint32_t a, uint32_t n) {

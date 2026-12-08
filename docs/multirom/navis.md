@@ -393,6 +393,39 @@ into the battle engine).
   two instructions (`movs` then `adds #0xFF`) where a slot passes 0xFF. A
   guardian of the deep's pool alone since 12 November, as GridMan is
   ([BN5's Navis](../game/bosses/bn5-navis.md), Nebula's two).
+- **Bass** (AI 19, Navi AI 45, ids 0x3F4-0x3F7; `bn5_bass_v1`,
+  `bn5_bass_v1_keys`, `bn5_bass_sp`: PASS since 7 December 2026), BN5's Bass of
+  the story, issue #1057. *His seat:* 19, the first past Nebula's two
+  (`XN_AI_OF`: the Nebula pair's run on, 45-47 for seats 19-21; ids
+  `XN_MORE_IDS` + 4 (seat - 15)), his battle sprite list 2's 0x33, and a
+  room of his own: home, code and art in the code zone (`FREE_BASS_NAVI`,
+  `XN_BASS_*`), his battle sprite (67,606 bytes, the largest Navi's) in the
+  world zone's `FREE_BASS_SPRITE`; his list 5 0x8 at list 5's 0xAA in the
+  shared art's sixth room (Nebula Grey's, `XN_SHARED_SIX`). The generator
+  derives him last (`LATE_SEATS` in `tools/xnavirecipe.py`, after Nebula
+  Grey), so no other Navi's numbers moved. *His types:* his cape (the first
+  kind's 0x57), his afterimages as he appears (the first kind's 0x29,
+  whose spawner's BN6 twin spawns BN6's own 0x29: `SPAWNS_OTHER`) and the
+  third kind's 0x72, 0x73 and 0x82 moved as his (the 0x73's spawner BN5's
+  own body, its BN6 twin spawning BN6's 0xC1: an audit `copy`); Blinder's
+  flash (the fourth kind's 0x0A) and the swords' afterimage (0x28) are the
+  chips' and LarkMan's copies he spawns (`AFTER_CHIPS`: he installs after
+  the chips' code, as DarkProto). BN5's 0x73 was in BN4's Navis' spare
+  numbers (`TYPES3_NAVIS`), taken by none: out of it. *His numbers:* his
+  effects 0x69, 0x6A, 0x12, 0x13 and 0x31 the Navis' 0xB7-0xBB (0x69 and
+  0x6A from a byte table by his ring's kind, `EFFECT_TABLES`; 0x69, 0x6A
+  and 0x31 draw his own battle sprite, named at his place); his cape's
+  sprite a pool word his init hands it (`SPAWN_WORDS`), the image
+  object's kind 0x12 (his arm) his battle sprite (`IMAGE_NAVI` in
+  `tools/bn5_objects.py`), the 0x82's sprite table four bytes an entry,
+  the 0x73's afterimage word list 4's 0x4F (BN6's 0x0D of the same bytes,
+  its list added last); his sound 0xB3 at slot 0x4A. BN5's barrier set
+  (BassXX's alone) is BN6's `BN6_BARRIER_SET`, audited, and the collision
+  data's +0x1C (the barrier's HP) BN6's +0x1A (tests/xdiff/legit's
+  collision layout). Five mutations break his copy (his cape's word, his
+  afterimages' sprite, their type, his arm's sprite, a state's number) and
+  FAIL. His V1 and SP specs reach no effect of his ring (0x12 at
+  0x0810292E is reached by none): left for a spec of his later versions.
 - **Nebula Grey** (AI 20, Navi AI 47, ids 0x3FC-0x3FF; `nebulagrey_v1`,
   `nebulagrey_v1_keys`, `nebulagrey_sp`: PASS since 7 December 2026, issue
   #1057), BN5's last boss, his two story records' (0x4F V1, 0x68 SP, BN5's

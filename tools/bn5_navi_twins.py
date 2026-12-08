@@ -122,6 +122,10 @@ SPAWNS_OTHER = {
     # (0x080C5948) runs the same code, but its init loads list 4's 0x3C, which each game holds a sprite of its own at
     # (BN5's 3169 bytes, BN6's 7352): magnetman_v1 told them apart at t4, its animation's counter and frame
     0x080C35E2: "MagnetMan's 0x55",
+    # Bass's afterimages, the first kind's 0x29 (0x080C0418, from his states at 0x081025BA-0x081025E0, four as he appears):
+    # BN5's 0x29 (0x080C02FD) loads his own battle sprite, list 2's 0x13; BN6's (0x080C1BA5) another object (bass_v1 told
+    # them apart at t4, the four's sprites' frames)
+    0x080C0418: "Bass's afterimages (the first kind's 0x29)",
 }
 
 # Writes of an object's +9 (CurAction for an enemy) that are no Navi's state: a moved object of the third kind copying its
@@ -168,6 +172,13 @@ EFFECT_RANGES = {
     # Colonel's slash: its pattern 0-2 (AttackVars +3, from 0x080F865A's three, 0x080F86B0), BN5's 0x48-0x4A (list 4's
     # 0x1F, animations 0-2)
     0x080F8B8C: (3, "Colonel's slash by his pattern"),
+}
+# Effects whose id is a byte of a table by an index (ldr rT,=table; ldrb rX,[rT,rI]; adds r4,r4,rX at the spawn): {the spawn:
+# (the table, its entries, why)}, each entry an effect, the table's copy given BN6's numbers
+EFFECT_TABLES = {
+    # Bass's afterimage as his Hell's Rolling's ring flies (0x08102E26, by AttackVars +0xD, 0 or 1: the ring's two kinds,
+    # the hit words beside it at 0x08102E80): BN5's 0x69 and 0x6A, his own battle sprite's animations 0x22 and 0x23
+    0x08102E4E: (0x08102E88, 2, "Bass's afterimage by his ring's kind"),
 }
 # BN5's routines no other code than a Navi's calls, BN6 having no twin: copied with it
 COPIED = {
@@ -362,4 +373,13 @@ AUDITS = {
                                      "its allocator zeroed it (0x080032B2): BN6's overlay reads +0x60 as a flag (0: its masks "
                                      "decide), +7 as its animation's offset and +5 as whether it takes its Navi's palette (0: it "
                                      "does), each 0 as BN5's overlay has them", ()),
+    # (Bass's, AI 19)
+    (0x080174D2, 0x0801A7CC): ('ok', "a barrier set on the object by its kind r0 (BN6_BARRIER_SET): BN6's writes its own table's byte at "
+                                     "the collision data's +0x14 and the kind's three halfwords at +0x16-+0x1A, BN5's at +0x1A-+0x1C, each "
+                                     "game's collision layout; the one kind a Navi of BN5's sets, Bass's 0xA (BassXX's at his spawn's end, "
+                                     "0x08101F44, a version no recipe installs), is 200 HP in both tables (BN5 0x0801CF90, BN6 0x08020B2C)",
+                               ()),
+    (0x080D4738, 0x080DEE04): ('copy', "a third kind's object spawned at a panel, r6 its +0x2C: BN5's spawns its 0x73 (Bass's ring's "
+                                       "pieces, 0x08102806), BN6's twin its 0xC1, which runs other code (type_twin: BN5's 0x73 has no "
+                                       "BN6 twin): BN5's body copied with his code, its 0x73 moved as his", ()),
 }

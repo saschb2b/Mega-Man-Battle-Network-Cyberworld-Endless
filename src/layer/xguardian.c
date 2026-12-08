@@ -106,7 +106,7 @@ int xguardian_hp_fought(int navi, int version, int depth) {
 
 int guardian_element(int navi) {
 	int e = 0;
-	if (guardian_older(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_nebula_grey(navi))
+	if (guardian_older(navi) || guardian_nebula(navi) || guardian_team(navi) || guardian_nebula_grey(navi) || guardian_bn5_bass(navi))
 		xrecords_navi_hp(XROM, guardian_bn5_ai(navi), 0, &e);
 	else if (guardian_bn4(navi)) e = xguardian_bn4_element(navi);
 	else if (navi == GUARDIAN_DARKMEGA) e = 0;   /* (a MegaMan: none, as BN5's player kind's struct1 has none) */

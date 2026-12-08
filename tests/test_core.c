@@ -4749,9 +4749,9 @@ static void test_xnavi_static(void) {
 		for (int m = 1; m <= 18; ++m)
 			CHECK(m == n || (XN_ID_OF(m) + 4 <= id || id + 4 <= XN_ID_OF(m)), "xnavi: AI %d's ids meet AI %d's", n, m);
 	}
-	/* (LarkMan's and GridMan's seats, BN5's AI 17-18: seats 17-18, AI 43-44 between the Darkloids' and BN4's, ids past
+	/* (LarkMan's, GridMan's and Bass's seats, BN5's AI 17-19: seats 17-19, AI 43-45 between the Darkloids' and BN4's, ids past
 	 * Team ProtoMan's last two, apart from every other seat's) */
-	for (int n = 17; n <= 18; ++n) {
+	for (int n = 17; n <= 19; ++n) {
 		int id = XN_ID_OF(n);
 		CHECK(XN_SEAT(n) == n && XN_AI_OF(n) == XN_NEBULA_FIRST_AI + n - 17 && XN_AI_OF(n) > XN_AI_OF(BN5_NAVI_COSMOMAN) &&
 			XN_AI_OF(n) < XN_BN4_FIRST_AI && XN_KIND_OF(n) < 64, "xnavi: AI %d off its seat", n);
@@ -4761,6 +4761,8 @@ static void test_xnavi_static(void) {
 	}
 	CHECK(XN_NEBULA_HOMES + XN_NEBULA_SEATS * XV_HOME_SIZE <= XN_NEBULA_CODE && XN_NEBULA_CODE + XN_NEBULA_SEATS * XN_NEBULA_SLOT_CODE <= XN_NEBULA_ART &&
 		XN_NEBULA_ART + XN_NEBULA_SEATS * XN_SLOT_ART <= FREE_NEBULA_SPRITES, "xnavi: LarkMan's and GridMan's room out of order (homes, code, art, the sprite)");
+	CHECK(XN_BASS_HOME + XV_HOME_SIZE <= XN_BASS_CODE && XN_BASS_CODE < XN_BASS_ART && XN_BASS_ART + XN_SLOT_ART <= FREE_BASS_NAVI_ART_END &&
+		XN_ID_OF(BN5_NAVI_BASS) == 0x3F4 && XN_AI_OF(BN5_NAVI_BASS) == 45, "xnavi: Bass's room or numbers out of order (home, code, art; ids 0x3F4, AI 45)");
 	CHECK(xnavi_objects_ok(o, why, sizeof why), "xnavi: the moved objects' recipe refused: %s", why);
 	CHECK(xnavi_recipe_ok(&xnavi_control, why, sizeof why), "xnavi: the control's recipe refused: %s", why);
 	/* (a floor, as the registry's chips that play below: a Navi moved adds a row to the table and changes no line

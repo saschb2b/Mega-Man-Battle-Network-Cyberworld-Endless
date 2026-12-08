@@ -329,6 +329,12 @@ static const struct { const char *first, *rematch, *revenge, *stronger, *defeat;
 		"My medicine knocked you out!|Ready for another dose?",
 		"I've mixed a stronger dose!|This won't hurt... much!",
 		"Oh dear... I need... a doctor..." },
+	/* BN5's Bass, a legend of the older Net's (our words: the older net's Bass, as cold as BN6's) */
+	[21] = { "Hmph. So you came this deep.|I'll delete you myself.",
+		"You beat me once. A fluke.|It won't happen twice.",
+		"You fell like all the rest.|Why come back?",
+		"I've grown stronger. I always do.|You're nothing to me.",
+		"Impossible... Not to you..." },
 	/* BN5's last boss, Nebula Grey, the darkness itself (our words: it speaks as the dark, never as a Navi) */
 	[22] = { "Darkness... never ends.|It will swallow you whole.",
 		"You scattered me once.|The dark always gathers again.",
