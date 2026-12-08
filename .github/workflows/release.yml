@@ -86,7 +86,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: macos
-          path: build/release/cyberworld-endless-macos.dmg
+          path: |
+            build/release/cyberworld-endless-macos.dmg
+            build/release/cyberworld-endless-macos.zip
 
   ios:
     runs-on: macos-15
@@ -306,7 +308,7 @@ jobs:
         run: |
           ls cyberworld-endless-portmaster.zip cyberworld-endless-x86_64.AppImage cyberworld-endless_amd64.deb \
             cyberworld-endless-linux-x86_64.tar.gz cyberworld-endless.flatpak cyberworld-endless-windows-x64-setup.exe \
-            cyberworld-endless-windows-x64.zip cyberworld-endless-macos.dmg cyberworld-endless.ipa altstore-source.json update.json update-pictures.bin \
+            cyberworld-endless-windows-x64.zip cyberworld-endless-macos.dmg cyberworld-endless-macos.zip cyberworld-endless.ipa altstore-source.json update.json update-pictures.bin \
             cyberworld-endless.apk cyberworld-endless.cia cyberworld-endless.3dsx cyberworld-endless.nro cyberworld-endless.vpk cyberworld-endless-psp.zip cyberworld-endless.pkg cyberworld-endless-ps5.zip \
             cyberworld-endless-website.zip cyberworld-server-python.zip \
             cyberworld-server-linux-x86_64.zip cyberworld-server-linux-arm64.zip \
