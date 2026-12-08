@@ -79,8 +79,9 @@ overworld sprite or face of his in its lists 6 and 8 (each list's palettes
 against his battle sprite's, none within 7 of its 15 colours; [BN4 Red Sun's
 tables](../../rom/bn4.md), LaserMan derived), so he stands on his arena in a
 HeelNavi's body and speaks without a face, as Nebula's LarkMan and GridMan
-and Team ProtoMan's five do ([BN5's Navis](bn5-navis.md)). Those not yet
-moved (NumberMan, VideoMan, KendoMan) can join as each is proved.
+and Team ProtoMan's five do ([BN5's Navis](bn5-navis.md)). KendoMan, proved
+the same day, fights in the tournament's rounds as MetalMan does. Those not
+yet moved (NumberMan, VideoMan) can join as each is proved.
 
 ## Duo
 
@@ -191,6 +192,7 @@ as EX, SP):
 | LaserMan | EraseMan | no element: a deleter's beam down the row |
 | Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip) |
 | Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: his Data gives no Navi chip |
+| KendoMan | SlashMan | no element: a swordsman |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):
@@ -201,6 +203,8 @@ gives it at every depth while his SP sits out (`src/layer/xguardian.c`,
 (`bn4_chip_laserman`, `bn4_chip_laserman_sp`): his Data gives his own, V1
 in the first three acts and his SP from the fourth, so his EraseMan
 stand-in is never reached in the deep.
+KendoMan's V1 plays since the same day too (`bn4_chip_kendoman`): his
+Data gives his own chip, SlashMan's no longer.
 
 **No power yet.** BN6's guardians give their Cross, BN5's their Soul; BN4's
 Souls are being built (ThunSoul first, [BN4's Souls](../../multirom/bn4-souls.md)),

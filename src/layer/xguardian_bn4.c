@@ -43,6 +43,7 @@ static const struct {
 	{ 0xE0, NO_PLATE, BN4_OW_DUO, 15, BN4_OW_VIEWS_FOUR, { "Duo", "The Judging Comet", GUARDIAN_NO_MUGSHOT, -1, 168, 152, 224 } },   /* tests/xdiff/duo_v1.json */
 	/* (Bass: no plate, BN4's tournament never fielding him; no kin, BN6's Bass chip the super boss's Giga) */
 	{ BN4_V1_BASS, NO_PLATE, BN4_OW_BASS, 0, BN4_OW_VIEWS, { "Bass", "The Cloaked Wanderer", GUARDIAN_NO_MUGSHOT, -1, 168, 112, 72 } },   /* tests/xdiff/bass_v1.json */
+	{ 0xD4, BN4_PLATE_KENDOMAN, BN4_OW_KENDOMAN, 3, BN4_OW_VIEWS_FRONT, { "KendoMan", "The Kendo Master", GUARDIAN_NO_MUGSHOT, -1, 88, 104, 184 } },   /* tests/xdiff/kendoman_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
 

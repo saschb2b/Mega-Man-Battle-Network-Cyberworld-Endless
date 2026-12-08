@@ -1,0 +1,7 @@
+{
+ "name": "a region following an owner let go, each engine's slot",
+ "why": "A moved collision region that follows its owner's panel each frame (the third kind 0x7C's update, BN4 0x080DCD12-0x080DCD20: its +0x12 and +0x13 its owner's at its +0x4C plus its offsets, its count held while the owner's collision flags hold 0x00101800) goes on reading its owner's slot once the owner is let go: KendoMan's Navi chip ends (0x080C860C) and leaves the region he spawned at 0x080C892E for its 0x64 frames. BN4's freed slot keeps his last panel (column 0, off the field) as no object takes it; BN6's step-in object (its own 0x2D, the chip's last state) takes the Navi's first-kind slot, so the region reads that object's panel and flags (kendoman's chip at t34: row 0 against BN4's 2, its count a frame apart). Off the field in both; held to the region's object and collision data and its being in play, while BN4's slot its +0x4C names holds no object",
+ "T3": {
+  "0x7C": "BurnerMan's flames' region (the third kind 0x7C, moved with BurnerMan), spawned by KendoMan's Navi chip through BurnerMan's copy of 0x080DCD8E"
+ }
+}

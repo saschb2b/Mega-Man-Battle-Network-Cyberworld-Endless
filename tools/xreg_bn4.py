@@ -102,6 +102,7 @@ NAVI = {
     245: 0xBC, 246: 0xBC,              # MetalMan, MetlMnSP: BN4's support 0x3C, its Navi the first kind's 0x40, whose fist the player aims; MetlMnSP's power BN4's computed 1009 (NaviPowers; bn4_chip_metalman)
     266: 0xC9,                         # ColdMan: BN4's support 0x49, its Navi the first kind's 0x56, who kicks ice cubes; its object's waits the unit's (bn4_chip_coldman)
     272: 0xC3, 273: 0xC3,              # LaserMan, LasrMnSP: BN4's support 0x43, its Navi the first kind's 0x4E, who fires his laser down the row, his SP's turned by the user's keys; its object ColdMan's (bn4_chip_laserman, bn4_chip_laserman_sp)
+    275: 0xB7,                         # KendoMan: BN4's support 0x37, its Navi the first kind's 0x43, who slashes down his row; its object ColdMan's, its waits the unit's (bn4_chip_kendoman)
 }
 NAVI_TWIN = 221                        # (BN6's Roll, its first Navi chip: family 0x1B)
 MOVED.update(NAVI)

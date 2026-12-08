@@ -62,7 +62,8 @@ NAVIS = ((0x0A, 'GutsMan', 132), (0x32, 'ThunderMan', 148), (0x30, 'WindMan', 13
          (0x3F, 'MetalMan', 160),
          (0x29, 'LaserMan', 208),
          (0x2A, 'Duo', 224),
-         (0x36, 'Bass', 228))
+         (0x36, 'Bass', 228),
+         (0x2D, 'KendoMan', 212))
 
 # BN4's Navi machinery (src/emu/bn4_navis.h): the pre-step, the state runner, the present (BN4_VIRUS_PRESENT, the
 # families' too), the dying, the type routine's after-step, the AI data's take: BN6's Navi object does their work
@@ -708,6 +709,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     C.push_bits(f)
     barriers(f)
     dropped_calls(f)
+    C.fade_waits(b4, f)
     X4.pair_calls(f, pairs)
     navi_records(b4, f)
     saved = dict(bn4_twins.COPIED_DATA)
@@ -726,6 +728,7 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     sprite_tables(b4, f, alloc)
     C.t4_sprite_tables(b4, f, alloc)
     C.list5_sprites(b4, b6, f, alloc)
+    own_sprite_rows(f)
     C.effects_of(b4, b6, f, alloc, {x[1] for x in NAVIS})
     A.own_rows(f, alloc)
     pool = SND.pool_of(b4, b6, f)
@@ -735,6 +738,8 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
         X4.sounds_of(b4, b6, f)
         SND.table_sounds(b4, b6, f)
         C.wide_movs(f, pool)
+        C.lit_sounds(f, pool)
+        f.numbers.sort()
         SND.wide_sounds(f)
     finally:
         X4.SOUND_SLOTS.clear()
@@ -756,12 +761,21 @@ def derive(b4, b6, pairs, ty, name, first, alloc):
     return f
 
 
+# Odd literals into its block that are no routine: a table of bytes at an odd address (KendoMan's panel offsets, each a column
+# and a row byte pair ended by 0xFF 0xFF, r4 of his panel search 0x0800F83C, BN6's 0x08015D80: 0x080C1DC1 among his
+# 0x080C1DB0-0x080C1DC7, 0x080C1E53 among 0x080C1E50-0x080C1E5F, 0x080C1ECF among 0x080C1ECC-0x080C1EDB, each loaded by an
+# ldr r4 before the search's call): not walked, its bytes raw (a walk of them reads half a BL, which the installer refuses)
+NOT_CALLBACKS = {0x080C1DC1, 0x080C1E53, 0x080C1ECF}
+
+
 def callbacks(b4, f):
     """the routines its walked code names by a literal (a Thumb pointer handed on, a callback: MegaMan's states pass
     theirs), in its own block or MegaMan's: walked and copied with it"""
     out = set()
     for w in f.walks.values():
         for v in w.lits.values():
+            if v in NOT_CALLBACKS:
+                continue
             if v and v & 1 and T.is_code_ptr(v, b4) and (f.lo <= v & ~1 < f.hi or N.PLAYER <= v & ~1 < N.PLAYER_END
                                                          or v & ~1 in NAVI_COPIED):
                 out.add(v & ~1)
@@ -883,6 +897,39 @@ def own_sprite(f, lst, num, c1, c2):
                            why=f'its object\'s sprite: his own battle sprite, list 2 {num:#x} in BN4, {to:#x} in BN6 (XNAVI_SPRITE_BN4)'))
     f.notes.append(f'{c2[0][0]:08X}: its object draws his own battle sprite: BN6\'s list 2 {to:#x}')
     return True
+
+
+# A moved object that draws his own battle sprite by a byte its spawner packs into r4 (KendoMan's afterimage, the fourth kind's
+# 0x28: its init loads list 2 by its +4 and +5, 0x080E4F8C; his 0x080C20D0 adds the number 0xD as r4's third byte): the movs
+# of the number -> (the load it reaches, why), the number BN6's (his seat's list 2, XNAVI_SPRITE_BN4)
+OWN_SPRITE_MOVS = {
+    0x080C20DC: (0x080E4F8C, "KendoMan's afterimage (the fourth kind's 0x28, spawned by 0x080C20D0: r4 his side, his "
+                             "animation, his sprite's number and list 2's offset, a byte each)"),
+}
+
+
+def own_sprite_rows(f):
+    """his own battle sprite where a moved object reads it otherwise than by a movs into r2: a byte of a kinds' table (the
+    third kind 0x02's kind 45, KendoMan's, 2:0xD at 0x080CD5D8) and a byte packed into a spawn's r4 (OWN_SPRITE_MOVS), each
+    given BN6's list 2 number at his seat (XNAVI_SPRITE_BN4); the sprite decisions answered"""
+    if f.s1['list'] != 2:
+        return
+    num, to = f.s1['index'], NAVI_SPRITE0 + f.slot
+    for d in list(f.decisions):
+        m = re.match(r"([0-9A-F]{8}): its table's kind (\d+) draws 2:(0x[0-9a-f]+), which the generator moves none of", d[1])
+        if d[0] != 'sprite' or not m or int(m.group(3), 16) != num:
+            continue
+        at = int(m.group(1), 16)
+        f.bytes.append((at + 1, num, to, f'its table\'s kind {m.group(2)}: his own battle sprite, list 2 {num:#x} in BN4, {to:#x} '
+                                         'in BN6 (XNAVI_SPRITE_BN4)'))
+        f.decisions.remove(d)
+    for at, (load, why) in OWN_SPRITE_MOVS.items():
+        i = T.decode(f.b4, at)
+        if not any(at in w.insns for w in f.walks.values()) or i.form != 'movs' or i.f[1] != num:
+            continue
+        f.imms.append(dict(at=at, form='THUMB_MOVS', rd=i.f[0], rn=0, was=num, now=to,
+                           why=f'his own battle sprite packed into a spawn\'s r4, list 2 {num:#x} in BN4, {to:#x} in BN6 ({why})'))
+        f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and d[1].startswith(f'{load:08X}:'))]
 
 
 def list_moves(b4, f, alloc):

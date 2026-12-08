@@ -69,6 +69,8 @@ XY_SIDE_STORES = ('strh r2, [r0, #0x12]', 'strb r3, [r0, #0x16]')
 SHAPE_WORD = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb', 'strb', 'ldrb', 'strb', 'str', 'str',
               'movs', 'str', 'pop')
 WORD_STORES = ('str r7, [r0, #0x4c]', 'str r1, [r7, #0x0]')
+# ... KendoMan's (0x080C89C0) the same but that his Navi keeps the word's address at +0x48 (his 0x080C2498-side clears read it there)
+WORD_STORES_KEPT = ('str r7, [r0, #0x4c]', 'str r7, [r0, #0x48]')
 # BN4's Navi chip objects read against BN6's Navi object (NAVI_OBJECT6), each by hand in both ROMs: BN4's fourth-kind type ->
 # why BN6's object serves in its place. One not here is a decision
 OBJECTS = {
@@ -104,6 +106,9 @@ OBJECTS = {
           "+9 0x10). BN6's object waits 0x1E more in a state 8 of its own between the word and the step in, which BN4's has "
           "not: the unit steps in at once (IN_NOW). It hands the spawner its panel as a halfword and its side in r3, its word "
           "at its +5, its element its +0x17: SHAPE_XY_SIDE",
+    0x66: "KendoMan's (0x080E93FC; its routine BN4_CHIP_ROUTINES' 0x37): ColdMan's 0x7B instruction for instruction (its routine, "
+          "its states and its step: tools/xrecipe_thumb.py compare SAME), its Navi the first kind's 0x43 by his spawner "
+          "0x080C89C0 (WORD, his word's address at the Navi's +0x48): the same reading, its frames the unit's waits",
 }
 # A BN4 Navi chip object whose waits are BN6's Navi object's but that steps MegaMan in as soon as the Navi is done, where BN6's
 # waits 0x1E first (its state 8): BN4's fourth-kind type -> (its waits as timers() reads them, why). The unit carries it
@@ -126,6 +131,7 @@ WAITS = {
                          "routine a frame after, waits 0x1E in a state of its own after the word and 0x1E more after its step "
                          "in"),
     0x75: ((0x0A, 0x14), "LaserMan's object waits as ColdMan's (0x080EA458, 0x080EA480: 0x0A, then 0x14 while his word is 0)"),
+    0x66: ((0x0A, 0x14), "KendoMan's object, ColdMan's code (0x080E945C, 0x080E9484: the same counts at the same steps)"),
 }
 # A sound BN4's object plays as it steps MegaMan in, which BN6's Navi object does not: BN4's fourth-kind type -> (the movs that
 # names it, the sound), checked against the instruction and its call. The unit carries the sound's slot (XChipUnit.step_in):
@@ -273,7 +279,8 @@ def begin(b4, b6, f, ty4):
         f.r3 = R3_SIDE_XY
         f.notes.append(f'his spawner ({spawner:08X}) takes his panel as a halfword in r1 and his side in r3, which BN6\'s Navi object '
                        'hands apart and not: the unit\'s entry a wrapper that joins the one and loads the other (R3_SIDE_XY)')
-    elif forms == SHAPE_WORD and all(x in [sw.insns[a].text for a in sw.insns] for x in WORD_STORES):
+    elif forms == SHAPE_WORD and WORD_STORES[1] in [sw.insns[a].text for a in sw.insns] and \
+            any(x in [sw.insns[a].text for a in sw.insns] for x in WORD_STORES_KEPT):
         if not f.waits:
             f.decide('entry', f'his spawner ({spawner:08X}) sets a word where BN6\'s Navi object has a byte, and the unit has no waits\' stubs (WORD)')
         else:

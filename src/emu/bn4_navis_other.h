@@ -1,6 +1,7 @@
-/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan and LaserMan, and Bass past BN4's seats (docs/rom/bn4.md,
- * ColdMan derived, LaserMan derived, Bass derived; docs/multirom/bn4-navis.md), apart from bn4_navis.h, which includes it: the attack-name banner they share
- * (BN4_CHIP_BANNER*), ColdMan's ice cube, LaserMan's calls before his pre-step and his Holes. */
+/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan, LaserMan and KendoMan, and Bass past BN4's
+ * seats (docs/rom/bn4.md, ColdMan derived, LaserMan derived, KendoMan derived, Bass derived; docs/multirom/bn4-navis.md), apart
+ * from bn4_navis.h, which includes it: the attack-name banner they share (BN4_CHIP_BANNER*), ColdMan's ice cube, LaserMan's
+ * calls before his pre-step and his Holes, KendoMan's read of a player's flags. */
 #ifndef CW_BN4_NAVIS_OTHER_H
 #define CW_BN4_NAVIS_OTHER_H
 
@@ -64,6 +65,14 @@
                                        * column and row by 0x0800A192, less one each by the RNG's bit 0, held to columns 1-5, rows 1-2) */
 #define BN4_SINE          0x08005D98u /* the sine table (0x80 signed halfwords; BN6's at 0x080065E0, the same bytes) */
 #define BN4_COSINE        0x08005E18u /* the cosine table (BN6's at 0x08006660) */
+#define BN4_OW_KENDOMAN   0x60 /* his overworld sprite in list 6 (named as he joined the proved, as TopMan) */
+/* KendoMan (tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, KendoMan built) */
+#define BN4_KENDOMAN      0x080C1B54u /* his type's routine: jump table 0x080C1B6C, state table 0x080C1BE4 (own 3, 5 and 6-13) */
+#define BN4_PLAYER_FLAGS_OF 0x0800C1D6u /* r0 & side r1's player's AI flags (state +0x44, AI +0x4C; BN6's 0x08010300: +0x80, +0x48) */
+#define BN4_AI_CHIP_IN_USE 0x40       /* ... a chip in use: MegaMan's chip state sets it (0x080EECD6), clears it (0x080EEB96) */
+#define BN4_KENDOMAN_BANNER 0x61      /* the fourth kind's banner attack (0x080E8D14): time stopped, name 379, two statues (0x62) */
+#define BN4_CHIP_KENDO    0x17B       /* KendoMan's attack's name, an entry of BN4's chip names past its chips (379) */
+#define BN4_FADE_DOWN     0x08005BDEu /* a fade's step down: done below its end (blt), BN6's 0x08006366 at it (ble): a frame less */
 
 /* Bass, the fourteenth, past BN4's 25 seats (BN4_V1_BASS, BN4_BASS_SEAT; tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, Bass
  * built): his own battle sprite (list 2 0x19) drawn by his companion, an object's kinds and his afterimage, his XX's barrier */

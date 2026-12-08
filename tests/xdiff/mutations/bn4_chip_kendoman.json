@@ -1,0 +1,18 @@
+[
+ {
+  "name": "KendoMan chip's Navi spawned at BN4's type",
+  "spec": "bn4_chip_kendoman",
+  "poke": [
+   "080C89C4:2043"
+  ],
+  "what": "the chip's Navi's type (BN4 0x080C89C4: movs r0,#0x43, the recipe's 0xA4: moved) left at BN4's: another type of the dispatch spawns"
+ },
+ {
+  "name": "KendoMan chip's word read at ColdMan's +0x4C",
+  "spec": "bn4_chip_kendoman",
+  "poke": [
+   "080C8622:6CE9"
+  ],
+  "what": "his clear of the object's word as he ends (BN4 0x080C8622: ldr r1,[r5,#0x48], the address his spawner keeps there: WORD_STORES_KEPT) read at +0x4C, ColdMan's place: his statue's pointer, the object's word never cleared and the freeze never ended"
+ }
+]
