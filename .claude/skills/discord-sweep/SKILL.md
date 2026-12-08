@@ -314,6 +314,12 @@ its Program Advance pack (30 November 2026).
   `click()` on it, or on the context menu's *Antworten*, starts nothing,
   and the extension's right click opened no menu while Chrome was hidden
   (29 November 2026). `cw.reply` does the press.
+- A message's link (`/channels/GUILD/CHANNEL/MESSAGE`) opens the channel
+  at that message, a slice of its past: a reply sent from there goes out,
+  but the page stays on the slice, so `cw.reply`'s last message is an
+  old one and its check fails (0.26.0's replies, 8 December 2026). Open
+  the channel itself and scroll up to the message (`cw.older()`) before
+  replying, or read the channel's newest messages before trying again.
 - A forum's tags sit in a submenu of the post's context menu, opened by
   a `contextmenu` event on the card and ArrowRight on *Tags bearbeiten*;
   each tag is a checkbox with `aria-checked`.
