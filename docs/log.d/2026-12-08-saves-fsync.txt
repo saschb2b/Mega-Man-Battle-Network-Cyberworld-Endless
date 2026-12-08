@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-08T00:24:31Z
-* **Update**: engine/saves.md (Platform boundary: each save file flushed to the disk before its rename, and its folder after, discussion #1060).
