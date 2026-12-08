@@ -33,7 +33,7 @@ The CRC32s were computed from the copies whose SHA-1 is the one
 itself accepts (`ROM_BN6_GREGAR_US`, `XROM_BN5_COLONEL_US`,
 `XROM_BN4_RED_SUN_US`). BN5 and BN4 are asked for as add-ons (`"role":
 "dlc"`): the launcher's roles have none closer for another game's ROM
-that lends a run its areas ([Other games' ROMs](../multirom/index.md)).
+that lends a run its areas ([Other games' ROMs](../multirom/overview.md)).
 
 Play then starts:
 
