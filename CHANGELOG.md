@@ -73,25 +73,17 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   deleted a board's Darkloid, the camera stayed put while MegaMan walked
   out of the picture, until the layer's exit; now it comes back to him
   (issue #1016).
+- **The Net Square's keeper stands on the floor.** The Mr.Prog by the
+  way in was drawn right over the pink WELCOME sign and looked as if he
+  stood on its top; he now stands a panel further back, beside it, and
+  A still talks to him (issue #1020). Thanks to Agergo100 for the
+  picture.
 - **Saves survive a console that stops without warning.** The game
   wrote its saves but left them in the system's cache, so a PS5 that
   crashed in rest mode, or any system that lost power, could come back
   with the saves empty, and SAVES called them Damaged. Each save is now
   on the disk before it replaces the last one. Thanks to RafaelNGP for
   the report.
-- **A Switch that closes in the Net Square leaves its reason in
-  `log.txt`.** The Switch could close while the Square reconnected,
-  and its log said nothing of where. Now every try at the link writes
-  each step it reaches, and a crash on the Switch writes where it
-  happened before the system's box. On every console the log's lines
-  also stay in the order they happened (issue #925). Thanks to
-  AlicafeZ for the report.
-- **The game no longer closes in the Net Square or on a shared dive.**
-  A few seconds after the game saved there, the cloud sent your saves up
-  over the same connection the Square was using: on Android the game
-  closed at once, and elsewhere the link dropped and came back. Each now
-  has a connection of its own, and the Square stays up while the cloud
-  syncs (issue #1045). Thanks to HazelMoon for the report and the video.
 - **The PET spells every area's name whole.** Its PLACE cut the first
   letter of a name of eleven or twelve letters, so Oran Area 5 read
   "Iran Area 5" (and ACDC Area and Undernet the same); now the name is
@@ -120,15 +112,23 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   last look at the Colours screen has NEW on the screen's band and its
   name lit in NEW's colours on its own page, until you page past it
   (issue #998).
-- **The Net Square's keeper stands on the floor.** The Mr.Prog by the
-  way in was drawn right over the pink WELCOME sign and looked as if he
-  stood on its top; he now stands a panel further back, beside it, and
-  A still talks to him (issue #1020). Thanks to Agergo100 for the
-  picture.
 - **The Undernet's winged statue is solid.** Its pedestal is wider than
   the panel it stands on, and MegaMan could walk right into it; now the
   floor under it is closed off, and he walks round it as round the
   braziers (issue #1019). Thanks to Agergo100 for the picture.
+- **The game no longer closes in the Net Square or on a shared dive.**
+  A few seconds after the game saved there, the cloud sent your saves up
+  over the same connection the Square was using: on Android the game
+  closed at once, and elsewhere the link dropped and came back. Each now
+  has a connection of its own, and the Square stays up while the cloud
+  syncs (issue #1045). Thanks to HazelMoon for the report and the video.
+- **A Switch that closes in the Net Square leaves its reason in
+  `log.txt`.** The Switch could close while the Square reconnected,
+  and its log said nothing of where. Now every try at the link writes
+  each step it reaches, and a crash on the Switch writes where it
+  happened before the system's box. On every console the log's lines
+  also stay in the order they happened (issue #925). Thanks to
+  AlicafeZ for the report.
 - **The Aquarium's arena and BN5's Undernet drawn whole.** The Aquarium's
   arena layers cut their glass in steps into the water, and BN5's
   Undernet lost half the cross of its emblem under a plate; both are drawn
