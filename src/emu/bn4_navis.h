@@ -21,6 +21,12 @@
 #define BN4_V1_JUNKMAN    0xA4
 #define BN4_V1_AQUAMAN    0xA8
 #define BN4_V1_WOODMAN    0xAC
+/* ... and Bass, past BN4's 25 seats (228-230: Bass, BassSP and BassXX, their records' versions 0, 3 and 1; no fourth): on seat 13,
+ * BN4's ShadeMan's, who is not moved (BN5's ShadeMan is), his ids in BN6 that seat's (docs/multirom/bn4-navis.md, Bass built) */
+#define BN4_V1_BASS       0xE4
+#define BN4_BASS_SEAT     13
+#define BN4_NAVI_SEAT(v1) ((v1) == BN4_V1_BASS ? BN4_BASS_SEAT : ((v1) - BN4_NAVI_FIRST_ID) / 4)   /* (a Navi's seat by his V1 id) */
+#define BN4_NAVI_VERSIONS(v1) ((v1) == BN4_V1_BASS ? 3 : 4)   /* (his records in a row from his V1) */
 #define BN4_NAVI_SPRITES  8           /* a Navi's BN4_ENEMY_KIND: its battle sprite in list 2, its BN4_ENEMY_FAMILY the number (GutsMan 2) */
 /* Their overworld sprites in list 6 (XRomLayout.sprite_lists), each at his mugshot's number in list 8 as BN5's and BN6's are:
  * found by each one's colours against his battle sprite's (list 2, his record's BN4_ENEMY_FAMILY), the four mugshots named in
@@ -41,6 +47,7 @@
 #define BN4_OW_METALMAN   0x55 /* (named as he joined the proved, as TopMan: his saw and red frame, his battle sprite's colours; his eight
                                 * views laid out as GutsMan's) */
 #define BN4_OW_DUO        0x61 /* (his mugshot's number, BN4_MUGSHOT_FACE: four animations, as WindMan's) */
+#define BN4_OW_BASS       0x62 /* (named as he joined the proved, as TopMan) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -70,6 +77,7 @@
 #define BN4_NAVI_TYPE_KENDOMAN   0x2D /* KendoMan's (212-215) first-kind type (BN4_ENEMY_TYPE of its records) */
 #define BN4_NAVI_TYPE_VIDEOMAN   0x2F /* VideoMan's (216-219) first-kind type (BN4_ENEMY_TYPE of its records) */
 #define BN4_NAVI_TYPE_DUO        0x2A /* Duo's (224-227) first-kind type (BN4_ENEMY_TYPE of its records) */
+#define BN4_NAVI_TYPE_BASS       0x36 /* Bass's (228-230: Bass, BassSP, BassXX) first-kind type (BN4_ENEMY_TYPE of its records), the other build */
 #define BN4_NAVI_PRESTEP  0x080135A8u /* a Navi's update's first call (BN4_PRESTEP's), Duo's BN4_NAVI_PRESTEP_DUO */
 #define BN4_NAVI_PRESTEP_DUO 0x0801374Au /* ... Duo's: the same chores in 41 instructions to its 65 */
 #define BN4_NAVI_RUNNER   0x08013DB4u /* its second: r0 the Navi's state table, run by CurAction (+9) with r6 its collision data and r7 its
@@ -375,6 +383,6 @@
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
 
-#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan: past this header's 400 lines) */
+#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan, and Bass: past this header's 400 lines) */
 
 #endif

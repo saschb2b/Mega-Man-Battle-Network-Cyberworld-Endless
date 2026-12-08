@@ -53,7 +53,7 @@ NAVIS = (('Roll', 0x1D, 128), ('GutsMan', 0x0A, 132), ('WindMan', 0x30, 136), ('
          ('FireMan', 0x0C, 144), ('ThunderMan', 0x32, 148), ('MetalMan', 0x3F, 160), ('JunkMan', 0x47, 164),
          ('AquaMan', 0x0D, 168), ('WoodMan', 0x46, 172), ('TopMan', 0x09, 176), ('BurnerMan', 0x22, 184),
          ('ColdMan', 0x4A, 188), ('SparkMan', 0x0B, 192), ('LaserMan', 0x29, 208), ('KendoMan', 0x2D, 212),
-         ('VideoMan', 0x2F, 216), ('Duo', 0x2A, 224))
+         ('VideoMan', 0x2F, 216), ('Duo', 0x2A, 224), ('Bass', 0x36, 228))
 # The routines a Navi's moved copy no longer calls: BN6's Navi tables stand in for its runner, pre-steps, generic
 # states, dying, collision set-up and sprite update (docs/multirom/navis.md), its AI data comes from BN6's pool
 REPLACED = {0x08010D30, 0x08010FA6, 0x08010D4C, 0x08010E88, 0x08010F08, 0x08010FAE, 0x08013DB4, 0x080135A8, 0x0801374A,

@@ -122,6 +122,11 @@ def stores_after(f, w, site, nxt):
             link = (r1[1], i.f[2])
         elif i.form == 'str' and i.f[:2] == (0, 5) and not keep and r0 == 'it':
             keep = i.f[2]
+        elif i.form == 'movs' and i.f[0] == 0 and keep and not getattr(f, 'store_tail', 0):
+            # (a word of its own set past the companion's (Bass's +0x74, 10 at 0x080C4722): its init's tail from here, run at its
+            # spawn's end after its spawns, as BurnerMan's: init_tail)
+            f.store_tail = a
+            break
         else:
             f.decide('init', f'{a:08X}: after its companion\'s spawn ({site:08X}) its init does {i.text}, which its shim does not make')
             return None
@@ -246,6 +251,14 @@ def companion_art(b4, f, alloc):
         if s['r4'] is None or not any(d[0] == 'sprite' and any(d[1].startswith(f'{x:08X}:') for x in loads) for d in f.decisions):
             continue
         lst, num = s['r4'] & 0xFF, s['r4'] >> 8 & 0xFF
+        own = getattr(f, 'own_sprite_to', None)
+        if lst == 4 * 2 and own is not None and num == f.s1['index']:
+            # (his own battle sprite, list 2 at his init's number: Bass's companion, the first kind's 0x57, drawn as he is)
+            s['r4_6'] = s['r4'] & ~0xFF00 | own << 8
+            f.decisions = [d for d in f.decisions if not (d[0] == 'sprite' and any(d[1].startswith(f'{x:08X}:') for x in loads))]
+            f.notes.append(f'its companion draws his own battle sprite (list 2 {num:#x}): BN6\'s list 2 {own:#x}, its spawn\'s r4 '
+                           f'{s["r4"]:#x} made {s["r4_6"]:#x}')
+            continue
         sp = X4.list4_sprite(b4, f, alloc, num) if lst == 0x10 else None
         if sp is None:
             f.decide('sprite', f'{s["site"]:08X}: its companion\'s sprite {lst // 4}:{num:#x}, which the generator moves none of')
@@ -348,13 +361,14 @@ def init_tail(f, w, done, std):
     f.init_tail, f.tail_push = 0, 0
     sites = sorted(w.bls)
     own = [a for a in sites if (f.lo <= w.bls[a] < f.hi or w.bls[a] in TAIL_ENGINE) and w.bls[a] != f.update and a not in done]
-    if not own:
+    store = getattr(f, 'store_tail', 0)
+    if not own and not store:
         return 0
-    engine = [a for a in sites if a < own[0] and (a in done or w.bls[a] in std)]
+    engine = [a for a in sites if a < (own[0] if own else store) and (a in done or w.bls[a] in std)]
     if not engine:
         f.decide('init', f'{own[0]:08X}: its init\'s own calls before any of BN6\'s actor init\'s work')
         return 0
-    tail = engine[-1] + 4
+    tail = store or engine[-1] + 4
     late = [a for a in sites if a > tail and a not in done and w.bls[a] in std]
     first = w.insns[min(w.insns)]
     if late or first.form != 'push' or not first.text.startswith('push {') or 'lr' not in first.text:
@@ -365,7 +379,7 @@ def init_tail(f, w, done, std):
     f.init_tail = tail
     f.init4 = getattr(f, 'init4', None) or dict(at_end=False, anim=False, sprite=False, frame=False, home=False)
     f.init4['tail'] = tail
-    f.notes.append(f'{tail:08X}: its init\'s own work past BN6\'s actor init\'s (its calls {", ".join(f"{w.bls[a]:08X}" for a in own)}) run at '
+    f.notes.append(f'{tail:08X}: its init\'s own work past BN6\'s actor init\'s (its calls {", ".join(f"{w.bls[a]:08X}" for a in own) or "none: its stores past its companion\'s"}) run at '
                    f'its spawn\'s end, entered there (XnInit.tail, its prologue\'s {regs} pushed by the shim)')
     return tail
 
