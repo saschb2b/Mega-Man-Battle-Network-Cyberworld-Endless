@@ -309,6 +309,14 @@ static void settle(void) {
 	if (url && url[0]) snprintf(U.url, sizeof U.url, "%s", url);
 	snprintf(U.from, sizeof U.from, "%s", from && from[0] ? from : CW_VERSION);
 	U.way = update_install_way(&U.key);
+	/* (RecompLauncher installs every release over the game itself: this
+	 * copy neither looks nor offers, docs/engine/recomplauncher.md) */
+	const char *rl = getenv("RECOMPLAUNCHER");
+	if (rl && !strcmp(rl, "1")) {
+		U.way = UPDATE_WAY_NONE;
+		U.key = NULL;
+		printf("update: RecompLauncher keeps this copy up to date\n");
+	}
 	/* (a developer's: the releases page's way, and an update handed over) */
 	const char *way = getenv("CYBERWORLD_UPDATE_WAY"), *pending = getenv("CYBERWORLD_UPDATE_PENDING");
 	if (way && !strcmp(way, "releases")) {
