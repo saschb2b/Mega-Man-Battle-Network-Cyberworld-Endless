@@ -524,7 +524,11 @@ and traces both:
   DrkVulcn's state's block (0x080EC842-0x080EC972) and went to that
   copy, which a BN5 battle never runs, so its mutation passed; one in RAM once the
   game has booted, over what it copied there,
-  such as IWRAM's routines), `call=F:T` aims each family's veneer to
+  such as IWRAM's routines), `poke6=A:V[:N]` writes BN6's own address A
+  as it is, though a moved range's BN4 or BN5 addresses hold it
+  (`bn4_chip_areagrab`'s poke of BN6's grab object, 0x080C7CDC, lies in
+  MetalMan's copy of BN4's 0x080C7868-0x080C7D44 and went there from
+  0.26.0 on, its mutation passing), `call=F:T` aims each family's veneer to
   BN6's routine F at T, and `unitebreak=N` breaks UNITE's rule in BN6's
   engine (`SOULUNITE_BREAK_*`: a Soul's turns 4, its used bit not set, a
   Soul lit by the next kind, Beast Out not greyed while united, a Soul
@@ -1190,6 +1194,22 @@ too (DarkBomb's blasts' effects at `0x080CE270`, Boomer's flights'
 table at `0x080D31EC`), and the latest Navi's range took the poke, so
 `bn4_chip_darkbomb`'s blast-effect mutation and `bn4_chip_boomer3`'s
 speed mutation passed (8 December 2026).
+
+Team ProtoMan's Souls' copy of BN5's code (`FREE_TEAM_SOULS`) takes no
+poke of a BN4 spec either (`xd_bn5_family_copy`): MagnetSoul's block of
+BN5's `0x080EC7DE`-`0x080EC884` lies over BN4's spread chips' state
+(`0x080EC760`-`0x080EC842`, Spreads' unit), so four mutations of the
+state's copy (`bn4_chip_bublside`'s sound, `bn4_chip_bubv`'s height,
+`bn4_chip_heatside`'s arm, `bn4_chip_heatv`'s wait) broke the Soul's copy
+and passed. A mutation whose address is a unit's home (`XC4_HOMES` +
+0x400 a unit, by the units' order in `src/emu/xchips_bn4.c`), a shim of a
+Navi's home or a recipe of the grown Program Advances names it raw, and
+goes stale when the units, the shims or the recipes before it change:
+where one passes, its `what` names the row to read the new place from,
+and the run's `xdiff: poke` line shows where the poke went; one of BN4's
+addresses in a unit's code moves with its copy instead (the mutations'
+rot, 8 December 2026: [the ledger's
+entry](../re/ledger/experiments/2026-12-08-bn4-mutations-rot.json)).
 
 A `spawn_leftovers` rule may name the fourth kind's objects too (`T4`):
 its spawner, BN5's `0x080031CC`, is the third kind's with kind 4, r1-r3
