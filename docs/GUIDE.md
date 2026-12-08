@@ -157,7 +157,9 @@ spot until its ROM is in. Choose a slot (a tap, a click, or A) and pick the file
 system's own file chooser (on Linux, `zenity` or `kdialog`), or drop it
 on the window; on a phone or tablet, pick the folder your ROMs are in. A
 ROM the game finds by itself (in Downloads, EmuDeck's or RetroDECK's
-folders) is in its slot already. Each file is checked by its SHA-1, and
+folders) is in its slot already. A ROM may stay zipped (a `.zip`, not a
+`.7z` or `.rar`) on a PC, a Mac and the handhelds and consoles; a phone
+or tablet still asks for it unzipped. Each file is checked by its SHA-1, and
 one that is not right is named with the reason ("BN6 Cybeast Falzar, not
 Gregar"). Where there is no file chooser (a Steam Deck's Gaming Mode, a
 Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox),
@@ -273,7 +275,7 @@ software:
 4. The ROM: with EmuDeck or RetroDECK there is nothing to do. The game looks
    in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its
    SD card, finds the ROM by its contents and keeps a copy of its own.
-   Otherwise put the `.gba` file (unzipped) into Downloads: the ROMs screen
+   Otherwise put the `.gba` file, or its `.zip`, into Downloads: the ROMs screen
    finds it within a few seconds, in Gaming Mode too, which has no file
    chooser. Or choose it there in Desktop Mode.
 

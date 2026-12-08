@@ -8,7 +8,7 @@
       "id": "game",
       "label": "Your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM (.gba)",
       "help": "Game code BR5E. Cybeast Falzar and the other regions don't work.",
-      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
       "check": { "ids": ["BR5E"] },
       "dumps": [{ "name": "USA", "size": 8388608, "crc32": "79452182" }]
     },
@@ -18,7 +18,7 @@
       "help": "Optional: BN5's net areas, viruses and Navis join your runs.",
       "role": "dlc",
       "optional": true,
-      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
       "check": { "ids": ["BRKE"] },
       "dumps": [{ "name": "USA", "size": 8388608, "crc32": "a552f683" }]
     },
@@ -28,7 +28,7 @@
       "help": "Optional: BN4's net areas, viruses and Navis join your runs.",
       "role": "dlc",
       "optional": true,
-      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
       "check": { "ids": ["B4WE"] },
       "dumps": [{ "name": "USA", "size": 8388608, "crc32": "2120695c" }]
     }

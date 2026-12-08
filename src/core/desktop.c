@@ -243,13 +243,13 @@ bool desktop_choose_rom(int slot, char *path, size_t n) {
 	char titlearg[120];
 	snprintf(titlearg, sizeof titlearg, "--title=%s", title);
 	if (on_path("zenity")) {
-		const char *argv[] = { "zenity", "--file-selection", titlearg, "--file-filter=GBA ROM | *.gba *.GBA",
+		const char *argv[] = { "zenity", "--file-selection", titlearg, "--file-filter=GBA ROM | *.gba *.GBA *.zip *.ZIP",
 			"--file-filter=All files | *", NULL };
 		return run(argv, path, n) && path[0];
 	}
 	if (on_path("kdialog")) {
 		const char *home = getenv("HOME");
-		const char *argv[] = { "kdialog", "--title", title, "--getopenfilename", home ? home : "/", "*.gba *.GBA|GBA ROM", NULL };
+		const char *argv[] = { "kdialog", "--title", title, "--getopenfilename", home ? home : "/", "*.gba *.GBA *.zip *.ZIP|GBA ROM", NULL };
 		return run(argv, path, n) && path[0];
 	}
 	return false;

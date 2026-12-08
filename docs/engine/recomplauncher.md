@@ -24,9 +24,9 @@ The launcher's Easy Setup asks for the player's ROM and sets the game up:
 
 | Input | Role | Checked by |
 | --- | --- | --- |
-| `game`: Battle Network 6: Cybeast Gregar (USA), `.gba` | the game | game code `BR5E` at `0xAC`, and the dump's size and CRC32 for the verified badge |
-| `bn5`: Battle Network 5: Team Colonel (USA), `.gba` | optional add-on | game code `BRKE`, size and CRC32 |
-| `bn4`: Battle Network 4: Red Sun (USA), `.gba` | optional add-on | game code `B4WE`, size and CRC32 |
+| `game`: Battle Network 6: Cybeast Gregar (USA), `.gba` or `.zip` | the game | game code `BR5E` at `0xAC`, and the dump's size and CRC32 for the verified badge |
+| `bn5`: Battle Network 5: Team Colonel (USA), `.gba` or `.zip` | optional add-on | game code `BRKE`, size and CRC32 |
+| `bn4`: Battle Network 4: Red Sun (USA), `.gba` or `.zip` | optional add-on | game code `B4WE`, size and CRC32 |
 
 The CRC32s were computed from the copies whose SHA-1 is the one
 `src/core/rom.c` pins for each game, so they name the same dumps the game
@@ -34,6 +34,10 @@ itself accepts (`ROM_BN6_GREGAR_US`, `XROM_BN5_COLONEL_US`,
 `XROM_BN4_RED_SUN_US`). BN5 and BN4 are asked for as add-ons (`"role":
 "dlc"`): the launcher's roles have none closer for another game's ROM
 that lends a run its areas ([Other games' ROMs](../multirom/overview.md)).
+
+A zipped ROM is taken as well ([Zipped ROMs](zipped-roms.md)); the
+launcher reads no game code from inside a zip, and the game checks its
+SHA-1 at the start as for any file.
 
 Play then starts:
 

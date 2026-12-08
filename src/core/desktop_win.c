@@ -44,7 +44,7 @@ bool desktop_choose_rom(int slot, char *path, size_t n) {
 	SDL_SysWMinfo info;
 	SDL_VERSION(&info.version);
 	if (P.window && SDL_GetWindowWMInfo(P.window, &info) && info.subsystem == SDL_SYSWM_WINDOWS) ofn.hwndOwner = info.info.win.window;
-	ofn.lpstrFilter = L"GBA ROM (*.gba)\0*.gba\0All files\0*.*\0";
+	ofn.lpstrFilter = L"GBA ROM (*.gba, *.zip)\0*.gba;*.zip\0All files\0*.*\0";
 	ofn.lpstrFile = file;
 	ofn.nMaxFile = (DWORD)(sizeof file / sizeof *file);
 	/* (its title the game's name, an extra ROM's from its layout: "Mega Man Battle Network 5"; ASCII, widened) */

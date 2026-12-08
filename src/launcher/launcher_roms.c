@@ -14,6 +14,7 @@
 #include "launcher_text.h"
 #include "platform.h"
 #include "rom.h"
+#include "rom_file.h"
 #include "startup.h"
 
 #define HEAD 0xB0         /* a GBA ROM's header, its game code at 0xAC */
@@ -74,29 +75,20 @@ void roms_keep_copies(const char *rom_dir) {
 		if (XR[i].data) keep_copy(XR[i].path, rom_dir);
 }
 
-static bool zipped(const char *name) {
+/* (a .zip is read as it is, rom_file.c; 7-Zip's and RAR's are not) */
+static bool packed(const char *name) {
 	size_t n = strlen(name);
-	return (n > 4 && !strcasecmp(name + n - 4, ".zip")) || (n > 3 && !strcasecmp(name + n - 3, ".7z")) ||
-		(n > 4 && !strcasecmp(name + n - 4, ".rar"));
-}
-
-/* the file's header: how much of it there was (-1: it cannot be read) */
-static int header(const char *path, uint8_t head[HEAD]) {
-	FILE *f = fopen(path, "rb");
-	if (!f) return -1;
-	int got = (int)fread(head, 1, HEAD, f);
-	fclose(f);
-	return got;
+	return (n > 3 && !strcasecmp(name + n - 3, ".7z")) || (n > 4 && !strcasecmp(name + n - 4, ".rar"));
 }
 
 int roms_take(const char *path, const char *rom_dir, char *note, size_t n, unsigned *beside) {
 	const char *file = base_name(path);
 	uint8_t head[HEAD];
-	int got = zipped(file) ? 0 : header(path, head);
+	long got = packed(file) ? 0 : rom_file_head(path, head, HEAD);
 	unsigned shown = roms_shown_set(false);
 	*beside = 0;
-	if (zipped(file) || got < HEAD) {
-		note_refused(file, got < 0 ? "could not be read" : refuse_not_rom(zipped(file)), note, n);
+	if (got < HEAD) {
+		note_refused(file, got == ROM_FILE_BAD ? "could not be read" : refuse_not_rom(packed(file)), note, n);
 		return -1;
 	}
 	const char *code = (const char *)head + 0xAC;
