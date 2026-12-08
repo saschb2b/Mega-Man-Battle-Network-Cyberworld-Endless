@@ -3,6 +3,7 @@
 #include "net.h"   /* LOOK_* */
 #include "bn4.h"   /* BN4_GROUP_*, BN4_MUGSHOT_FACE */
 #include "bn5.h"   /* BN5_NAVI_* */
+#include "rom_file.h"
 
 #include <dirent.h>
 #ifdef __EMSCRIPTEN__
@@ -303,20 +304,22 @@ void rom_desc_lines(const uint8_t *s, size_t n, char *out, size_t outlen, char l
 
 /* ---- Discovery ---- */
 bool rom_load_file(const char *path, char *msg, size_t msglen) {
-	FILE *f = fopen(path, "rb");
-	if (!f) { snprintf(msg, msglen, "Cannot open %s", path); return false; }
-	fseek(f, 0, SEEK_END);
-	long size = ftell(f);
-	fseek(f, 0, SEEK_SET);
-	if (size != ROM_SIZE) { fclose(f); snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", path); return false; }
 	/* (the header's game code first: a folder of other games' ROMs, a 3DS's
-	 * or an emulator's, is passed over without reading each whole) */
+	 * or an emulator's, is passed over without reading each whole; a .zip's
+	 * ROM is unpacked only that far, docs/engine/zipped-roms.md) */
+	uint8_t head[0xB0];
+	long size = rom_file_head(path, head, sizeof head);
+	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba", path); return false; }
+	if (size < 0) {
+		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", path);
+		return false;
+	}
+	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", path); return false; }
 	char code[5] = "";
+	memcpy(code, head + 0xAC, 4);
 	bool known = false;
-	if (fseek(f, 0xAC, SEEK_SET) == 0 && fread(code, 1, 4, f) == 4)
-		for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) known |= !memcmp(code, layouts[i].code, 4);
+	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) known |= !memcmp(code, layouts[i].code, 4);
 	if (!known) {
-		fclose(f);
 		/* (Battle Network 6's other versions named: a 3DS player's ROM was
 		 * the European Gregar, and the message said only where to put one) */
 		static const struct { const char *code, *name; } others[] = {
@@ -331,12 +334,9 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 		else snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", path, code);
 		return false;
 	}
-	fseek(f, 0, SEEK_SET);
 	uint8_t *data = malloc(ROM_SIZE);
-	if (!data) { fclose(f); snprintf(msg, msglen, "Not enough memory to read %s", path); return false; }
-	size_t got = fread(data, 1, ROM_SIZE, f);
-	fclose(f);
-	if (got != ROM_SIZE) { free(data); snprintf(msg, msglen, "Short read on %s", path); return false; }
+	if (!data) { snprintf(msg, msglen, "Not enough memory to read %s", path); return false; }
+	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", path); return false; }
 	char hex[41];
 	sha1_hex(data, ROM_SIZE, hex);
 	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) {
@@ -510,16 +510,13 @@ EMSCRIPTEN_KEEPALIVE void cw_rom_research(void) { xrom_research = true; }
 #endif
 
 bool xrom_load(const char *path) {
-	FILE *f = fopen(path, "rb");
-	if (!f) return false;
-	char code[5] = "";
+	uint8_t head[0xB0];
 	int id = -1;
-	if (fseek(f, 0, SEEK_END) == 0 && ftell(f) == ROM_SIZE && fseek(f, 0xAC, SEEK_SET) == 0 && fread(code, 1, 4, f) == 4)
+	if (rom_file_head(path, head, sizeof head) == ROM_SIZE)
 		for (int i = 0; i < XROM_COUNT; ++i)
-			if (!memcmp(code, xlayouts[i].code, 4) && !XR[i].data && xrom_offered(i)) id = i;
+			if (!memcmp(head + 0xAC, xlayouts[i].code, 4) && !XR[i].data && xrom_offered(i)) id = i;
 	uint8_t *data = id < 0 ? NULL : malloc(ROM_SIZE);
-	bool ok = data && fseek(f, 0, SEEK_SET) == 0 && fread(data, 1, ROM_SIZE, f) == ROM_SIZE;
-	fclose(f);
+	bool ok = data && rom_file_read(path, data, ROM_SIZE);
 	char hex[41] = "";
 	if (ok) sha1_hex(data, ROM_SIZE, hex);
 	if (!ok || strcmp(hex, xlayouts[id].sha1)) { free(data); return false; }
@@ -539,8 +536,7 @@ int xrom_find(const char *dir) {
 	if (d) {
 		struct dirent *e;
 		while ((e = readdir(d))) {
-			size_t n = strlen(e->d_name);
-			if (n < 4 || strcasecmp(e->d_name + n - 4, ".gba")) continue;
+			if (!rom_file_ours(e->d_name)) continue;
 			char path[1024];
 			snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
 			xrom_load(path);
@@ -570,11 +566,14 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 	bool found = false;
 	char last[512] = "";
 	while (!found && (e = readdir(d))) {
-		size_t n = strlen(e->d_name);
-		if (n < 4 || strcasecmp(e->d_name + n - 4, ".gba")) continue;
+		if (!rom_file_ours(e->d_name)) continue;
 		char path[1024];
 		snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
-		found = rom_load_file(path, last, sizeof last);
+		/* (a zip that holds no ROM, an archive among the downloads, is no near miss) */
+		char why[512];
+		uint8_t none[1];
+		found = rom_load_file(path, why, sizeof why);
+		if (!found && rom_file_head(path, none, 0) != ROM_FILE_NONE) snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);
 	if (!found && last[0]) snprintf(msg, msglen, "%s", last);

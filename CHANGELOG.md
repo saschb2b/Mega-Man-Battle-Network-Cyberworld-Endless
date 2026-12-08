@@ -15,6 +15,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   keeps its own now: start the game once outside the launcher, export
   from SAVES' FILE page, and import that file under the launcher.
 
+- **Zipped ROMs work.** Keep your ROMs as `.zip`s: the game reads the
+  `.gba` inside, in its ROM folder, on the ROMs screen, in Downloads and
+  the front ends' folders, on a PC, a Mac, PortMaster handhelds and the
+  consoles. BN5's and BN4's zips beside BN6's count too. A `.7z` or
+  `.rar` still needs unzipping, and so does a ROM picked on a phone or
+  tablet for now.
+
 ## 0.26.0 (2026-12-08)
 
 - **The older Net's legends.** With BN4's or BN5's ROM beside BN6's,

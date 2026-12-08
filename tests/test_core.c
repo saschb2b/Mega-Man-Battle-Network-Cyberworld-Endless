@@ -47,6 +47,7 @@
 #include "shop.h"
 #include "test_backup.h"
 #include "test_discord.h"
+#include "test_rom_file.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
 #include "test_stereo.h"
@@ -9444,6 +9445,7 @@ int main(int argc, char **argv) {
 	failures += test_update();
 	failures += test_discord();
 	failures += test_transfer_code();
+	failures += test_rom_file();
 	test_launcher();
 	test_bug_cause();
 	test_xnavi();
