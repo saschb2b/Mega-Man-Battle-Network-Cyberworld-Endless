@@ -1,0 +1,13 @@
+{
+ "bn4": "0x8E",
+ "bn6": "0x33",
+ "clock": "state",
+ "foes": [
+  "0xD4",
+  "0xD5",
+  "0xD6",
+  "0xD7"
+ ],
+ "what": "KendoMan's sound 0x8E, its copy",
+ "why": "Played by his own state 11 (movs r0,#0x8e at 0x080C236A, his slash); BN6: the recipe's movs r0,#0x33, its bl through its veneer to BN6's, BN4's song 0x8E copied into the pool's second slot (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

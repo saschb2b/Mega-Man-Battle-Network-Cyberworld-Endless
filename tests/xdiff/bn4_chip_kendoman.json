@@ -1,0 +1,81 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "06@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 300,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "BN4's KendoMan (its chip 275) against the registry's row for it (id 721), the chip's own KendoMan (BN4's first kind 0x43) moved by tools/xchiprecipe_bn4.py as a unit of kind navi (support 0x37 as BN6's grown Navi routine 0xB7, run by BN6's Navi chip object under its Navi family, its waits BN4's object's 0x0A and 0x14 through the unit's stubs, his object ColdMan's code; docs/multirom/bn4-chips.md): picked on the first Custom screen and used at fight frame 30 against BN4's MettaurEX (250 HP) at (5,2), MegaMan's row, who outlives it. The chip runs inside its time freeze: KendoMan appears and slashes down the row; the region his slash leaves follows his slot once he is gone (legit.json's bn4 stale_owner).",
+ "folder4": [
+  "1513"
+ ],
+ "folder6": [
+  "2D1:0A"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman"
+}
