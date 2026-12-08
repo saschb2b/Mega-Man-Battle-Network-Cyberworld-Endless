@@ -3434,6 +3434,65 @@ README_GIFS.update({'map-stays-open': (None, 15), 'courier-pays': (None, 15)})
 README_GIFS.update({'route-choose': (None, 15), 'route-take': (None, 15), 'route-glitch-pad': (None, 15), 'route-glitch-tear': (None, 15)})
 
 
+# 0.26.0's notes (media a): the older Net's legends, MetalMan and KendoMan in the tournament, LaserMan, DarkMegaMan on a
+# dark layer, December. (VideoMan's fight is none here: with BN5's ROM beside BN4's his type, 3:0x73, is BN5's Bass's
+# already and he is not installed.)
+# (the legends, docs/game/bosses/legends.md, as tests/scenarios/legends.py walks them: Lan's HP before act 6 of seed 2,
+# where BN5 dresses the Graveyard as its Nebula Area, the ROUTE screen's cursor down to the legend's row, MegaMan's
+# warning. Then the act's last layer with the legend taken (--dev legend=N): `by arena`, the last stop's words paged,
+# MegaMan walked into the super bosses' arena; the entrance (the flame of darkness, the white, the grand card), the
+# legend's words paged, OK on the first Custom screen and the fight: Nebula Grey on seed 2, Duo on seed 3, whose act
+# BN5 does not dress)
+N26A_ARENA = 'wait 150; mash A 300; wait 20; by arena; wait 10; hold AHEAD 60; wait 100; mash A 60; wait 20; hold AHEAD 80; '
+N26A_FIGHT = 'mash A 300; wait 300; press START; wait 10; press A; wait 200; hold B 60; '
+N26A_LEGEND = '--scene emu --run-depth 18 --seed %d --dev legend=%d,god,quiet,hp=2000'
+# (a Navi met at once in BN6's first area (seed 15) by the dev step, as their PRs showed them: OK with no chip and the
+# frame of his move, MegaMan in it; and a Navi chip, 30 in the folder, played on a Mettaur: picked, OK, A. Two runs of
+# one script have met KendoMan and DarkMegaMan at different moments: a retake may want its frame chosen again)
+N26A_FOE = '--scene emu --seed 15 --net-biome 0 --dev god,quiet,hp=2000'
+N26A_MEET = N24_LAYER + 'foes %s@52; wait 300; press START; wait 10; press A; wait %d; shot; wait 20'
+N26A_CHIP = N24_LAYER + 'chip %s 30; foes 01@52; wait 300; press A; wait 10; press START; wait 10; press A; wait 260; press A; '
+# (December, docs/game/seasons/december.md, the season given (--dev season=1): Lan's room to Central Town as
+# tests/scenarios/season_december.py walks it, BN6's snow falling; Dad's Holidays mail in the PET's E-Mail on a
+# layer, its first page and its last; seed 4's first battle on layer 2, one of BN6's icy fields, MegaMan in the
+# Holiday colours (armour red, suit holly green, accent gold))
+N26A_OUT = (N24_ROOM + 'place -62 80 3; wait 10; hold DOWN 24; wait 300; place -78 55 1; wait 10; hold DOWN 30; wait 200; shot; wait 60; '
+            'hold DOWN 60; wait 120')
+N26A_MAIL = (N24_LAYER + 'press START; wait 60; press RIGHT; wait 20; press A; wait 80; ' + 'press DOWN; wait 10; ' * 3 + 'press A; wait 120; shot; '
+             + 'press A; wait 120; ' * 3 + 'shot; wait 20')
+N26A_SHOTS = [
+    ('legend-route', ['--scene', 'home', '--run-depth', '16', '--seed', '2', '--input', N25A_PAD + '120:,6:DOWN,160:'], [(1515, 'legend-route')], {}),
+    n24_run(['legend-card', 'legend-nebula'], N26A_LEGEND % (2, 22), N26A_ARENA + 'wait 350; shot; wait 250; ' + N26A_FIGHT + 'wait 138; shot; wait 20'),
+    n24_run(['legend-duo-meet', 'legend-duo'], N26A_LEGEND % (3, 58), N26A_ARENA + 'wait 595; shot; wait 5; ' + N26A_FIGHT + 'wait 106; shot; wait 20'),
+    n24_run(['tourney-metalman'], N26A_FOE, N26A_MEET % ('3A0', 388)),
+    n24_run(['tourney-kendoman'], N26A_FOE, N26A_MEET % ('3D4', 580)),
+    n24_run(['laserman-laser'], N26A_FOE, N26A_MEET % ('3D0', 396)),
+    # (act 5's dark layer on seed 1, its board (--dev dark): the arrival's words and Lan's paged, the camera on the
+    # Darkloid; and DarkMegaMan met at once, his Cannon fired)
+    n24_run(['darkmegaman-board'], '--scene emu --seed 1 --run-depth 14 --dev dark,god,quiet',
+            'wait 242; ' + 'press A; wait 20; ' * 8 + 'wait 30; ' + 'press A; wait 20; ' * 6 + 'shot; wait 30'),
+    n24_run(['darkmegaman-battle'], N26A_FOE, N26A_MEET % ('3F8', 452)),
+    n24_run(['december-town'], '--scene town --seed 2 --dev season=1', N26A_OUT),
+    n24_run(['december-mail', 'december-mail-present'], '--scene emu --seed 3 --run-depth 2 --dev quiet,season=1', N26A_MAIL),
+    n24_run(['december-ice'], '--scene emu --seed 4 --run-depth 2 --dev quiet,god,season=1,look=12.5,12.9,12.11',
+            N24_LAYER + 'battle; wait 330; press START; wait 10; press A; wait 200; shot; wait 20'),
+    n24_run(['december-coldman'], N26A_FOE, N26A_MEET % ('3BC', 357)),
+    n24_run(['december-coldman-chip'], N26A_FOE, N26A_CHIP % '712 C' + 'wait 126; shot; wait 20'),
+]
+SCREENSHOTS += N26A_SHOTS
+WHOLE_ROMS_A += ('legend-route', 'legend-card', 'legend-duo-meet', 'tourney-metalman', 'tourney-kendoman', 'laserman-laser', 'darkmegaman-board',
+                 'darkmegaman-battle', 'december-ice', 'december-coldman', 'december-coldman-chip', 'legend-entrance', 'tourney-metalman-chip')
+# (Nebula Grey's entrance: the arena's panels lit, the rumble, the white, his flame, the grand card; MetalMan's
+# Navi chip: his name on the banner, MegaMan out, MetalMan in, his fist on the row and the panel broken; the snow on
+# Central Town, Lan out of his house and down the street)
+CLIPS += [
+    ('legend-entrance', (N26A_LEGEND % (2, 22)).split(), {}, n24_script(N26A_ARENA + 'wait 600')[0], 860, 1300),
+    ('tourney-metalman-chip', N26A_FOE.split(), {}, n24_script(N26A_CHIP % '700 M' + 'wait 400')[0], 1225, 1600),
+    ('december-snow', '--scene town --seed 2 --dev season=1'.split(), {}, n24_script(N26A_OUT)[0], 1000, 1330),
+]
+README_GIFS.update({'legend-entrance': (None, 15), 'tourney-metalman-chip': (None, 15), 'december-snow': (None, 15)})
+
+
 # 0.25.0's notes (media b): MegaMan's forms, Breaker, the seed on a summary, the chip archive, the sparring HeelNavi's
 # round, a NetBattle, and the fixes. (The setup's Seed row, Options' Run line, the HeelNavi's screen, the archive's
 # Mr.Prog and the gift's pack are the wiki's above: setup-seed, options-run, spar-screen, archive-prog, archive-gift.)
