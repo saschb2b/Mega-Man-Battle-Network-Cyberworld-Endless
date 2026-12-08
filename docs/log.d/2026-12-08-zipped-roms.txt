@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-08T22:52:33Z
-* **Add**: engine/zipped-roms.md (a ROM in a .zip read as it is: rom_file.c's member, inflate.c, where it holds, RecompLauncher, the tests). **Update**: engine/recomplauncher.md (the inputs take .zip), code/core.md (rom_file.c and inflate.c), code/tests.md (test_rom_file.c), GUIDE.md (a ROM may stay zipped).

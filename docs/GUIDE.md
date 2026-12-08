@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:18:54Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:52:33Z }
 ---
 
 # The player's guide
