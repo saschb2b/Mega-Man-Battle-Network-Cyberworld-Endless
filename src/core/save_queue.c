@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL.h>
 
@@ -20,11 +21,23 @@ bool save_file_write(const char *path, const void *data, size_t n) {
 	FILE *f = fopen(tmp, "wb");
 	if (!f) { save_write_failed(); return false; }
 	bool ok = fwrite(data, 1, n, f) == n;
+	/* (on the disk before the rename: a system that stops without flushing
+	 * its cache, a PS5's crash in rest mode or a cut power, kept the rename
+	 * and lost the data, an empty or torn save that SAVES called Damaged,
+	 * discussion #1060; where a system's fsync fails, the save still stands) */
 	ok = fflush(f) == 0 && ok;
+	if (ok) cw_fsync_file(f);
 	ok = fclose(f) == 0 && ok;
 	ok = ok && cw_rename(tmp, path);
-	if (!ok) { remove(tmp); save_write_failed(); }
-	return ok;
+	if (!ok) { remove(tmp); save_write_failed(); return false; }
+	char dir[620];
+	snprintf(dir, sizeof dir, "%s", path);
+	char *slash = strrchr(dir, '/');
+	if (slash) {
+		*slash = 0;
+		cw_fsync_dir(dir);   /* (the rename itself kept) */
+	}
+	return true;
 }
 
 #ifdef __EMSCRIPTEN__

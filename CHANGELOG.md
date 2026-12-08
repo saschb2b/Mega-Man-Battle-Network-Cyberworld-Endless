@@ -22,6 +22,12 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   the season it began in, and the setup's EXTRAS page has a **Seasonal**
   switch to leave it out (on by default). The Net Square carries the new
   colours, so players meet there on this version or later.
+- **Saves survive a console that stops without warning.** The game
+  wrote its saves but left them in the system's cache, so a PS5 that
+  crashed in rest mode, or any system that lost power, could come back
+  with the saves empty, and SAVES called them Damaged. Each save is now
+  on the disk before it replaces the last one. Thanks to RafaelNGP for
+  the report.
 - **A Switch that closes in the Net Square leaves its reason in
   `log.txt`.** The Switch could close while the Square reconnected,
   and its log said nothing of where. Now every try at the link writes
