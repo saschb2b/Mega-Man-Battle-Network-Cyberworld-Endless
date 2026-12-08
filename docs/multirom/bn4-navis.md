@@ -25,7 +25,7 @@ below), ThunderMan, WindMan, FireMan, SearchMan and AquaMan too
 ([ThunderMan built](#thunderman-built), [WindMan built](#windman-built),
 [FireMan built](#fireman-built), [SearchMan built](#searchman-built),
 [AquaMan built](#aquaman-built)), and WoodMan ([WoodMan built](#woodman-built)), in
-the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and MetalMan, the last of Blue Moon's four ([MetalMan built](#metalman-built)), and LaserMan, met in the deep alone ([LaserMan built](#laserman-built)), and Bass, past BN4's seats on BN4's ShadeMan's ([Bass built](#bass-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
+the tournament's pool on their plates, JunkMan too ([JunkMan built](#junkman-built)), and TopMan, the first of the other build ([TopMan built](#topman-built)), SparkMan, BurnerMan and ColdMan after him ([ColdMan built](#coldman-built)), and MetalMan, the last of Blue Moon's four ([MetalMan built](#metalman-built)), and LaserMan, met in the deep alone ([LaserMan built](#laserman-built)), and Bass, past BN4's seats on BN4's ShadeMan's ([Bass built](#bass-built)), and KendoMan of the other build ([KendoMan built](#kendoman-built)); their companions made by one mechanism ([Companions](#companions)). Roll is built and proved to her summon
 ([Roll built](#roll-built)): the enemy she summons is BN6's own Mettaur,
 not yet compared with BN4's. BN5's Navis moved as
 [Transplanted Navis](navis.md) tells, through BN6's Navi tables; BN4's
@@ -2140,6 +2140,73 @@ his SP's palette, and his deletion. His overworld sprite's four views
 is the placement session's.
 His place in a run: the deep's pool of the run's last act alone, never the
 tournament's ([BN4's Navis as guardians](../game/bosses/bn4-navis.md), Duo).
+
+## KendoMan built
+
+Of the other build, proved by `kendoman_v1` on 7
+December 2026: his type 0x2D, Navi AI 69, ids 0x3D4-0x3D7 (`foes D4@52`),
+his seat 21 by his BN4 id (212), in the tournament's pool on his plate 0x11
+(`BN4_PLATE_KENDOMAN`), BN6's SlashMan his kin for his Data while his own
+chip sits out. His addresses and how each was read are in
+[BN4 Red Sun's tables](../rom/bn4.md) (KendoMan derived). What he asked:
+
+- **A player's flags read** ([How a BN4 Navi runs](#how-a-bn4-navi-runs)
+  named it: a side's player's AI data, +0x4C): his state 9 tests bit 0x40
+  of a side's player's AI flags (`BN4_PLAYER_FLAGS_OF`), which MegaMan's
+  chip state sets while a chip is in use (`BN4_AI_CHIP_IN_USE`), and
+  guards. BN6's `0x08010300` is the same routine over BN6's layout (its
+  players at the battle state's +0x80, the flags at AI +0x48), its bit
+  0x40 set and cleared by MegaMan's chip state the same way: a pair with
+  an audit (`TWINS`, `AUDITS`).
+- **Two leaves copied** (`COPIED`): NormalNavi's search ahead
+  (`0x080B5770`, his decision's) and an object's end in the third kind
+  0x02's block (`0x080CD708`), whose body six other blocks share, so no
+  twin is named by bytes alone.
+- **Tables of bytes at odd addresses** (`NOT_CALLBACKS`): his panel
+  searches load tables of column and row bytes by `ldr r4,=0x080C1E53`,
+  which look like Thumb routines; walked as code, they read half a BL and
+  the installer refused him. Kept raw.
+- **His own battle sprite outside a movs** (`own_sprite_rows`): the third
+  kind 0x02's kind 45 (his statue) names list 2 0x0D in its kinds' table,
+  and his afterimage (the fourth kind 0x28) takes its sprite from the
+  word its spawner packs (`OWN_SPRITE_MOVS`); both given list 2 at his
+  seat (0x55).
+- **The attack-name banner** ColdMan built, his attack's name BN4's chip
+  379 at id 746 (`xreg4_names`); the banner's side 1 call is 0x1C past its
+  name's load, the generator's reach widened to 0x20.
+- **A fade a frame longer** (`FADE_WAITS`): his banner attack stops time,
+  sets out two statues and fades down from 0x40 by 4 to 0 before it ends
+  the stop. BN4's fade step is done once its level is below its end,
+  BN6's (which clamps at 0) once it reaches it, so BN6's ran a frame
+  shorter, the stop ended a frame early and his statues outlived it by a
+  fight frame (t797). The wait before that fade is a frame longer in his
+  copy (0x32 to 0x33), so the stop ends at BN4's frame. ColdMan's IceCube
+  ends on the same fade; no spec of his reaches past it with an object
+  alive, so his stop's end is not compared (a follow-up).
+- **Effects and sounds otherwise named**: his slash's effect added to a
+  word his side and flags were ORed into (`ORRED_EFFECTS`), his sound
+  0x127 by a literal word (`lit_sounds`), the region words 0x04050501 and
+  0x0405FF04 and his statue's hit mask 0x08800000 numbers.
+- **The comparator**: his afterimage's sprite read as his copy's
+  (legit.json's bn4 `spawn_word_sprites`, `navi_T4`) and, as it draws on
+  his tiles, no renderer rank (`borrowed_tiles`); his landing bit
+  (collision +0x3E bit 3) cleared by BN4's pre-step at once and by BN6's
+  only once he is down (`landing_deferred`, BN6's `0x0801A38E`); an
+  object's +8 word compared as its four bytes, never as the address
+  KendoMan's 04 0D 10 08 looks like; his pool sounds (0x88 at 0x32, 0x8E
+  at 0x33, 0xAA at 0x63, 0xBE at 0xD0, 0x127 at 0xE0) in his battles
+  alone.
+
+`bn4_kendoman_control` PASSes. **`kendoman_v1` PASSes** over its 1200
+fight frames: his decisions, his dashes and slashes, his afterimages, his
+banner attack's stop and statues, his sounds. Five mutations break his
+port and each is caught: his decision's CurAction off by one (t1), his
+afterimage's sprite at BN4's number (t11), his statue's at BN4's (t72),
+his sound 0x88 at the pool's second slot (t73) and his banner attack's
+wait left at BN4's count (t797). Not reached by `kendoman_v1`, MegaMan
+idle: his guard against a chip in use (state 9's test answers 0
+throughout), his slash of state 11 (its sound 0x8E and its effect), and his
+SP's palette (3).
 
 ## What tools/xnavirecipe.py needs for BN4
 

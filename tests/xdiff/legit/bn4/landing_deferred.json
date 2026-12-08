@@ -1,0 +1,4 @@
+{
+ "name": "a Navi's landing deferred while he is off the floor",
+ "why": "A moved Navi's collision flags' bit 0x80000 (+0x3E bit 3: a panel to land on, set by his own code as he comes down) is cleared by each engine's pre-step as it checks the panel beneath him: BN4's (0x0801335A, from the Navi pre-step at 0x080135E2) whenever it is set, BN6's (0x0801A38A-0x0801A3BC) only while neither 0x40 nor 0x100000 is set (ldr r1,=0x00100040 at 0x0801A38E, its bne past the check). KendoMan sets 0x80000 as he reappears and 0x40 as his dash begins in the same frame (0x080C2668, then 0x080C1F2E): BN4 clears it at the next frame, BN6 keeps it until his dash ends and clears 0x40 (kendoman_v1 at t1060). Each engine's own rule for the landing; held to that bit alone, on a moved Navi's collision data, where BN6's flags hold 0x40 or 0x100000"
+}

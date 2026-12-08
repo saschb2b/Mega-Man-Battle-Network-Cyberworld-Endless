@@ -645,6 +645,22 @@ def spawn_word_sprite_as_bn6(rec, canon):
         rec[NODE + 5] = copies[0][1]
 
 
+NAVI_SPAWN_SPRITE_OBJECTS = {}   # (legit.json's bn4 spawn_word_sprites' navi_T4: its types, filled at the first read)
+
+
+def navi_spawn_word_sprite_as_bn6(rec, canon):
+    """a BN4 Navi's moved fourth-kind object's sprite named by its spawn's word (+4 the list's offset, +5 the number: KendoMan's
+    afterimage, his own battle sprite) read as the copy's number, by the Navis' XvSprite rows (src/emu/xnavi_bn4.c), for the
+    types legit.json's bn4 spawn_word_sprites' navi_T4 names alone"""
+    if not NAVI_SPAWN_SPRITE_OBJECTS:
+        NAVI_SPAWN_SPRITE_OBJECTS.update({int(k, 0): v for k, v in bn4_rule('spawn_word_sprites').get('navi_T4', {}).items()} or {-1: None})
+    if rec[NODE + OBJ_TYPE] not in NAVI_SPAWN_SPRITE_OBJECTS or rec[NODE + 4] != 4 * 2:   # (list 2, his battle sprite's)
+        return
+    copies = canon.moved1_sprites.get((rec[NODE + 4] // 4, rec[NODE + 5]))
+    if copies:
+        rec[NODE + 5] = copies[0][1]
+
+
 def bn4_rule(name):
     return shards.load('legit').get('bn4', {}).get(name) or {}
 
@@ -954,6 +970,7 @@ def named(canon, game, o, fams=None, reserved=(), blinked=()):
             support_object_as_bn6(rec, canon)   # (a support chip's object's spawn's copies: legit.json's bn4 support_objects)
         object_element_as_bn6(rec)   # (a chip unit's own object's element at BN6's place: legit.json's bn4 object_element)
         spawn_word_sprite_as_bn6(rec, canon)   # (its sprite named by its spawn's word, the copy's: legit.json's bn4 spawn_word_sprites)
+        navi_spawn_word_sprite_as_bn6(rec, canon)   # (a Navi's own battle sprite so named: spawn_word_sprites' navi_T4)
     if game == 4 and fams is not None and o.kind == 'T3' and getattr(canon, 'chip_rule', None):
         attack_object_as_bn6(rec, canon)   # (a chip's attack's object: legit.json's bn4 chip_id record, actor_objects)
     if game == 4 and fams is not None and o.kind == 'T4' and rec[NODE + OBJ_TYPE] == 0:   # (an effect object's id: Bn4Canon.fx)
@@ -1658,7 +1675,9 @@ def frame_diffs(fa, fb, fbt=None):
                           'no sprite set up' if ob.leftover else 'its sprite set up'))
         if getattr(oa, 'leftover', False) or getattr(ob, 'leftover', False):
             na, nb = na[:SPRITE[oa.kind] + NODE], nb[:SPRITE[oa.kind] + NODE]
-        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8)
+        # (its +8 word read as bytes: its state, CurAction and two sub-states, never a pointer, which KendoMan's 04 0D 10 08 looks
+        # like, an address in a block BN4's ROM moved: kendoman_v1 at t998)
+        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8, (NODE + 8,))
                   # (a support object's +0x3C read as BN6's spawner's address, support_object_as_bn6: the same number)
                   if not (off - NODE == OBJ_SPAWN_R3 and oa.kind == 'T4' and isinstance(a, tuple) and isinstance(b, tuple)
                           and a[1:] == b[1:] and a[1] in getattr(fa.canon, 'spawner_read', ()))]
@@ -1787,10 +1806,22 @@ def is_native(o, fam, game=6):
         not (o.kind == 'T4' and o.o8(OBJ_TYPE) in (CHARGE_GLOW[6], CHARGE_GLOW.get(game, CHARGE_GLOW[6])))
 
 
+BORROWED_TILES = {}   # (legit.json's bn4 borrowed_tiles: its fourth-kind types, filled at the first read)
+
+
+def borrows_tiles(o):
+    """an object of the types legit.json's bn4 borrowed_tiles names whose sprite draws on another's tiles (its +3 bit 0 clear):
+    no rank (ranks_into), its places no place in both games"""
+    if not BORROWED_TILES:
+        BORROWED_TILES.update({int(k, 0): v for k, v in bn4_rule('borrowed_tiles').get('T4', {}).items()} or {-1: None})
+    return isinstance(o.role, tuple) and o.role[0] == 'T4' and o.role[1] in BORROWED_TILES and \
+        not o.rec[SPRITE[o.kind] + NODE + 3] & 1
+
+
 def ranks_into(f, own, last):
     """one group's renderer places as their ranks among the group's drawn objects this frame (bn4_renderer), into `over`"""
     drawn = [o for o in own if o.o8(0) & 2 and o.rec[SPRITE[o.kind] + NODE + 3] & 2 and u32(o.rec, SPRITE[o.kind] + NODE + CACHE)
-             and not is_spark(o.role)]
+             and not is_spark(o.role) and not borrows_tiles(o)]
     run = {}
     for n, a in enumerate(f.fr['order']):
         for o in drawn:
@@ -2039,6 +2070,41 @@ def spawner_kept(d):
     return None
 
 
+LANDING, OFF_FLOOR = 0x3E, 0x00100040   # (a collision's flags' byte of bit 0x80000, its bit 3; BN6's pre-step's test: landing_deferred)
+
+
+def landing_deferred(d, fb):
+    """legit.json's bn4 landing_deferred: a moved Navi's landing bit (collision +0x3E bit 3) BN4's pre-step has cleared and BN6's
+    keeps while his flags hold 0x40 or 0x100000 (BN6's 0x0801A38E); its name, None else"""
+    if d.part != 'coll' or d.off != LANDING or not navi_role(d.role) or not isinstance(d.a, int) or not isinstance(d.b, int) or \
+            d.a ^ d.b != 0x08 or not d.b & 0x08:
+        return None
+    ob = next((o for o in fb.fr['objs'] if o.role == d.role), None)
+    if ob is None or ob.coll is None or not u32(ob.coll, LANDING - 2) & OFF_FLOOR:
+        return None
+    return bn4_rule('landing_deferred').get('name')
+
+
+STALE_OWNER = {}   # (legit.json's bn4 stale_owner: its third-kind types, filled at the first read)
+
+
+def stale_owner(d, fa):
+    """legit.json's bn4 stale_owner: a difference of a region of its types (its object, collision data or being in play) while
+    BN4's slot its +0x4C names holds no object (its owner let go): its name, None else"""
+    if not STALE_OWNER:
+        STALE_OWNER.update({int(k, 0): v for k, v in bn4_rule('stale_owner').get('T3', {}).items()} or {-1: None})
+    if not (isinstance(d.role, tuple) and d.role[0] == 'T3' and d.role[1] in STALE_OWNER) or d.part not in ('obj', 'coll', 'in play'):
+        return None
+    oa = next((o for o in fa.fr['objs'] if o.role == d.role), None) or next(
+        (o for o in getattr(fa, 'before', {}).values() if getattr(o, 'role', None) == d.role), None)
+    if oa is None:
+        return None
+    owner = u32(oa.rec, NODE + OBJ_OWNER)
+    if any(o.addr == owner for o in fa.fr['objs']):
+        return None
+    return bn4_rule('stale_owner').get('name')
+
+
 def kept_action(d):
     """legit.json's bn4 navi_kept_actions: a word of a moved Navi's object that keeps a CurAction he writes back to +9 later
     (SparkMan's +0x60, 0x080B7A62), BN4's own states from 6 and BN6's from 8 as his recipe gives each store: its name where
@@ -2285,7 +2351,7 @@ def compare(spec, ta, tb, canon, show=6):
         for d in mine:   # (legit.json's bn4 allowed bits of the family's own, each counted)
             # (a hit's spark the family's code spawned through the engine's hit routine is the engine's effect still: its
             # sprite state and its life its own art's, legit.json's bn4 allowed, the hit's spark)
-            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or spawn_leftover(d, fa, fb) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
+            d.mask = allowed_bit(d, fam) or navi_ai(d) or kept_action(d) or (landing_deferred(d, fb) if against else None) or (stale_owner(d, fa) if against else None) or spawn_leftover(d, fa, fb) or spawner_kept(d) or (foe_slide(d, fam, fa, fb) if spec.get('subject') == 'megaman' else None) or ("the hit's spark, each engine's own" if spark_own(d) and against else None) or \
                 ("the paralysis's flash, its gate a state's and its phase the timer's" if against and paralysis_flash(d, fa, fb) else None) or \
                 ("the lock-out's glow, its gate a state's and its phase the timer's" if against and lockout_glow(d, fa, fb) else None) or \
                 ("the opening's animation count, by the fight's frames" if navi_role(d.role) and opening_count(d, fa, ft) else None) or \

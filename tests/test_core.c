@@ -7575,7 +7575,7 @@ static void super_records(void) {
 	/* (BN4's in the diagonal their sprites draw towards the camera, never
 	 * mirrored: the front views' 3 and 5, WindMan's and Duo's four 1 and 2;
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
-	 * their backs, TopMan's and SparkMan's empty and turned to the camera:
+	 * their backs, TopMan's and SparkMan's empty and turned to the camera (KendoMan's so too):
 	 * docs/rom/bn4.md, Sprite lists) */
 	bool bn4 = xguardian_bn4_count() >= 13;
 	for (int k = 0; k < xguardian_bn4_count(); ++k) {
@@ -7583,7 +7583,8 @@ static void super_records(void) {
 		if (!xguardian_bn4_ow(navi)) continue;   /* (one with no sprite of BN4's stands in a HeelNavi's body: below) */
 		NpcBody r = guardian_body(navi, GUARDIAN_FACE_RIGHT), l = guardian_body(navi, GUARDIAN_FACE_LEFT);
 		bn4 = bn4 && r.anim == (four ? 1 : 3) && l.anim == (four ? 2 : 5) && !r.mirror && !l.mirror &&
-			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ? 5 : 7);
+			guardian_body(navi, 5).anim == l.anim && guardian_body(navi, 7).anim == (four ? 3 : xguardian_bn4_ow(navi) == BN4_OW_TOPMAN || xguardian_bn4_ow(navi) == BN4_OW_SPARKMAN ||
+			xguardian_bn4_ow(navi) == BN4_OW_KENDOMAN ? 5 : 7);
 	}
 	CHECK(bn4, "super: BN4's guardians face across the screen in their sprites' own views");
 	/* (LaserMan, whom Red Sun draws on no map and no bracket: a HeelNavi's body, the deep alone where BN4's deep group's area

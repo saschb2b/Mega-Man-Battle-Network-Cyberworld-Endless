@@ -1,0 +1,6 @@
+{
+ "why": "A moved object of a Navi's that draws on another's tiles (its sprite state's +3 bit 0 cleared by its init, BN4's 0x08002EAC, BN6's twin 0x08002E52 the same body: no tiles of its own uploaded) takes no renderer rank, as a hit's spark takes none (spark_ranks; tools/xdiff_bn4.py ranks_into): its place (+0x08) is the running count's where its own engine's renderer meets it, which BN4's leaves at the place of the tiles it borrows (KendoMan's afterimage at his own 0x1F while he is drawn there) and BN6's moves on once its frame parts from the one he shows (0x57 at kendoman_v1's t17). Its places read as no place in both games, as an object never drawn; the ranks of the family's other objects are those without it (it shares his place in BN4, so his rank stands). By BN4's type of the fourth kind, each named",
+ "T4": {
+  "0x28": "KendoMan's afterimage (tools/xnavirecipe_bn4.py OWN_SPRITE_MOVS): its init (0x080E4F5C) calls 0x08002E96 then 0x08002EAC by its spawn's +0x66 and +0x67 (1 and 0, his 0x080C20D0's r7), its +3 bit 0 clear; kendoman_v1 at t17"
+ }
+}
