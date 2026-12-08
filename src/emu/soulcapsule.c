@@ -283,8 +283,12 @@ bool soulcapsule_install(int brk) {
 	emu_write(CAPSULE_TABLES, tab, sizeof tab);
 	emu_write(CAPSULE_SETUP, su, sizeof su);
 	bool ok = emu_hook(BN6_A_CAPSULE, a_capsule, NULL) && emu_hook(BN6_MODE_CAPSULE_STUB, mode_capsule, NULL) &&
-		emu_hook(CAPSULE_PHASE0, phase0, NULL) && emu_hook(landed, take, (void *)(uintptr_t)lit) &&
-		emu_hook(BN6_CHIP_FLAGS_DAMAGE, flags, NULL) && emu_hook(BN6_CHIP_HEAL, heal, NULL) && emu_hook(BN6_DAMAGE_DECODE, decode, NULL);
+		emu_hook(CAPSULE_PHASE0, phase0, NULL);
+	/* (the landing's hook stands on the Souls' moved code, written before it: its bytes stay that code's, claims.h) */
+	claims_begin(SOULCODE_CLAIMS);
+	ok = ok && emu_hook(landed, take, (void *)(uintptr_t)lit);
+	claims_end();
+	ok = ok && emu_hook(BN6_CHIP_FLAGS_DAMAGE, flags, NULL) && emu_hook(BN6_CHIP_HEAL, heal, NULL) && emu_hook(BN6_DAMAGE_DECODE, decode, NULL);
 	claims_end();
 	done = ok;
 	printf("soulcapsule: MeddySoul's capsules%s\n", ok ? " on BN6's own elements 6 and 7, their bits and heal in the fight" : " NOT placed whole");

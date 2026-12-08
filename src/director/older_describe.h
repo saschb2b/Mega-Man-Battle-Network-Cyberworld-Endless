@@ -4,7 +4,8 @@
  * line, each line's first word its own. It reads the run, the layer and
  * the battle's RAM, and writes nothing.
  *
- * In a run: `acts` (each act's area by its game, bn6, bn5 or bn4, in the
+ * Always `claims N`, the installers' writes over another's bytes since the
+ * core started (claims.h; 0 with every game's ROM). In a run: `acts` (each act's area by its game, bn6, bn5 or bn4, in the
  * run's order), `olderacts N`, `olderguards N` (acts ending at an older
  * net's Navi), `soulsheld MASK` (BN5's Souls the run holds). On a layer: `areafrom GAME`, `guardianfrom GAME`,
  * `guardianstands ANIM shown|unseen` (his NPC's animation, and whether his

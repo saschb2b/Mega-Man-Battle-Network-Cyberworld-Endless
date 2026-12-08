@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T13:32:39Z
+* **Update**: engine/emulation/free-space.md (An overrun is told: the claims keep every range, the list grown where it held 2,048 and looked at nothing past them; an entry in a table another installer grew and a hook on another's moved code claimed as the owner's; December 2026's five overlaps with all three ROMs, none a clobber, the tables read and the installs' record the same), engine/emulation/memory.md (the claims' count with all three ROMs, the state's claims line), rom/navis.md (the companion overlay's kinds the Souls take, 61 and 63, claimed as the Navis' room's, the tables read after the start), devtools/scenarios.md (the state's claims line, xrom_claims).

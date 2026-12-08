@@ -11,6 +11,7 @@
 #include "boss.h"
 #include "chip_entry.h"
 #include "chip_targets.h"
+#include "claims.h"
 #include "data.h"
 #include "director_state.h"
 #include "forms.h"
@@ -175,6 +176,10 @@ static void souls_lines(FILE *f) {
 }
 
 void older_describe(FILE *f) {
+	/* (the installers' writes over another's bytes since the core started,
+	 * claims.h: none, whichever games' ROMs are read; tests/scenarios'
+	 * xrom_claims) */
+	fprintf(f, "claims %d\n", claims_overlaps());
 	run_lines(f);
 	if (D.town) return;
 	layer_lines(f);
