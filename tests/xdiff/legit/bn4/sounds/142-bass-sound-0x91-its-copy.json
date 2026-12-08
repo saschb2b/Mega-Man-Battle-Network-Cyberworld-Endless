@@ -1,0 +1,12 @@
+{
+ "bn4": "0x91",
+ "bn6": "0x32",
+ "clock": "state",
+ "foes": [
+  "0xE4",
+  "0xE5",
+  "0xE6"
+ ],
+ "what": "Bass's sound 0x91, its copy",
+ "why": "Played by his own state (movs r0,#0x91 at 0x080C4D48, its bl to PlaySoundEffect after), BN4's song 0x91 copied into the pool's slot 0x32; BN6: the recipe's immediate, its bl through its veneer to BN6's, a state's (src/emu/xnavi_bn4.c, src/emu/xnavi_bn4_sounds.c: a BN4 Navi's k-th sound the pool's k-th slot; docs/multirom/bn4.md, the owner's call 11). His ids alone (\"foes\"): the pool's slots are another Navi's sounds in his battles, so the copy is told by its slot"
+}

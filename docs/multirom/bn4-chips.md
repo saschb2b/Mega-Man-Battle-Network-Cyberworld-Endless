@@ -1529,7 +1529,7 @@ V1, settled for all of them.
   once, his sprite, the shake and his landing's effect: four mutations of
   them passed and were dropped), and his fist's damage, which lands
   before him where nobody aims it.
-- **KendoMan is the seventh** (7 December 2026: id 721, BN4's support 0x37
+- **KendoMan's is one more** (7 December 2026: id 721, BN4's support 0x37
   at BN6's grown Navi routine 0xB7; KendMnSP and KendMnDS, 722 and 723,
   wait as ColdMan's SP and DS do). His Navi (the first kind's 0x43, the
   moved KendoMan's sprite and his afterimages, the Navi's own code run by

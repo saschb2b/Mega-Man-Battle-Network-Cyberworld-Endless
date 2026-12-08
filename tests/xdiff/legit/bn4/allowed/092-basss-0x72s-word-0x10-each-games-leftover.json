@@ -1,0 +1,15 @@
+{
+ "name": "Bass's 0x72's word +0x10, each game's leftover",
+ "spawn_leftover": {
+  "kind": "T3",
+  "type": "0x72",
+  "word": "0x10",
+  "bn4": [
+   "sprite",
+   27,
+   49148
+  ],
+  "bn6": "0x02020000"
+ },
+ "why": "BN4's third-kind spawn (0x080032F0 through 0x08003210) clears the bytes its kind's row names from +4 and stores the caller's r1-r4 at +0x34, +0x38, +0x3C and +4, as BN6's twin through the dispatch's spawner does; Bass's 0x72 (his strike's marker: spawned by 0x080DB7B4, counting +0x20 down, then an effect, a collision region and a sound) sets up no sprite and writes nothing to +0x10 to +0x13, so it holds what the slot's last occupant left there: in BN4 a pointer into list 2's sprite the comparator names 27, in BN6 0x02020000, the same pair MegaMan's +0x10 shows at t1. No code 0x72 runs reads +0x10 to +0x13: its type routine (0x080DB6FC), init (0x080DB720), update (0x080DB742) and the families' dying (0x08010560), read for a load or store through r5, touch +0, +4, +8, +0x12, +0x13, +0x16, +0x20, +0x2C, +0x34, +0x38 and +0x3A alone. bass_v1 at t220 (BN4) and t221 (BN6)"
+}

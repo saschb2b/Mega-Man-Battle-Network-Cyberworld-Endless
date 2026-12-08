@@ -53,7 +53,7 @@ him in (`NetAreaDef.xguard`, `src/core/rom.c`):
 | Town Area (Seaside Area) | FireMan, NumberMan, Roll, TopMan | FireMan or Roll |
 | Park Area (Green Area) | BurnerMan, VideoMan, WoodMan | WoodMan |
 | The countries (Sky Area) | ColdMan, KendoMan, ThunderMan, WindMan | ThunderMan or WindMan |
-| The Undernet (Undernet) | JunkMan, SearchMan, and others not moved | SearchMan or JunkMan, in the deep's pool |
+| The Undernet (Undernet) | Bass, JunkMan, SearchMan, and others not moved | SearchMan, JunkMan or Bass, in the deep's pool |
 
 **How often**, as BN5's: on the guardian layer of a surface act its area
 dresses, in half the runs (a coin per area of its own, beside the dress's).
@@ -106,6 +106,19 @@ bosses with an introduction of their own; until then Duo keeps to this
 conservative place. `--guardian 58` (34 plus his seat, 24) puts him
 in every act another game's areas dress, for a look.
 
+**Bass**, moved on 7 December 2026 (his place provisional: the strongest new Navis are placed and balanced together once moved, the owner's direction of 7 December 2026) ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md),
+Bass built), is the deep's alone, as BN4's records set him in its Undernet
+alone (group 0x94): where BN4's Undernet dresses a deep act he joins its
+pool as a third of that area's beside SearchMan and JunkMan, each as
+likely, none of them already guarding a surface act. The call, by the
+game-design skill: the dialectic is variety at the act's end, the
+telegraph honest (BN4's Undernet tiles and song say whose net this is),
+and BN6's own Bass keeps his place apart, the Secret Area's super boss
+([Super bosses](super-bosses.md)): BN4's is an older Net's wanderer met
+in its depths, not the session's. He fights in no tournament (BN4's
+bracket never fields him: no plate, `xguardian_bn4_plate` -1). His
+three records count as V1 (Bass, 2000), V2 (BassSP, 3000) and V3 and SP
+(BassXX, 4000), his HP capped to the deep's band as every guardian's.
 
 ## His band
 
@@ -178,6 +191,7 @@ as EX, SP):
 | MetalMan | GroundMan | no element: a fist that breaks the field |
 | LaserMan | EraseMan | no element: a deleter's beam down the row |
 | Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip) |
+| Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: his Data gives no Navi chip |
 | KendoMan | SlashMan | no element: a swordsman |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`

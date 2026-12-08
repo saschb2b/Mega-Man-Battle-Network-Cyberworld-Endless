@@ -124,6 +124,15 @@ static void traits_set(const XNavi *n, const uint8_t *src) {
 	rec.traits[BN6_TRAITS_SHADOW] = t->shadow;
 }
 
+/* a Navi's version `v` (its v-th id) as its object holds it: BN4's records' own version byte (BN4_ENEMY_VERSION: Bass's
+ * Bass, BassSP and BassXX in a row are 0, 3 and 1, which his code reads, docs/multirom/bn4-navis.md, Bass built), each
+ * other's v; its struct2's row and its ids' triple's version are this */
+static int version_of(const XNavi *n, const Game *g, int v) {
+	if (!g->bn4) return v;
+	int k = g->rom[BN4_ENEMY_STATS - BUS + BN4_ENEMY_STAT_SIZE * n->code.names[v] + BN4_ENEMY_VERSION];
+	return k < XV_VERSIONS ? k : v;
+}
+
 /* a BN4 Navi's struct1 and struct2 BN6's way from its enemy records (BN4_ENEMY_STATS, a version each): its battle sprite the
  * recipe's first (list 2 at its seat's number, its record naming BN4's), its palette, mode and shadow the recipe's; each
  * version element << 12 | HP, the version, the recipe's flags, its attack's word (BN4's +0xA), as BN4's families' */
@@ -145,9 +154,10 @@ static void records_bn4(const XNavi *n, const Game *g) {
 	memset(rec.stats, 0, sizeof rec.stats);
 	for (int v = 0; v < n->versions; ++v) {
 		const uint8_t *e = g->rom + (BN4_ENEMY_STATS - BUS) + BN4_ENEMY_STAT_SIZE * f->names[v];
-		uint8_t *o = rec.stats + BN6_STATS_SIZE * v;
+		int k = version_of(n, g, v);
+		uint8_t *o = rec.stats + BN6_STATS_SIZE * k;
 		put16(o, get16(e + BN4_ENEMY_HP));
-		o[2] = (uint8_t)v;
+		o[2] = (uint8_t)k;
 		o[3] = f->traits.flags;
 		put16(o + 4, get16(e + BN4_ENEMY_ATTACK));
 	}
@@ -301,7 +311,7 @@ static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 	uint32_t off = xn_names_end(), end = xg_names_end();
 	for (int v = 0; v < n->versions && !xv_failed(); ++v) {
 		uint32_t id = (uint32_t)(f->first_id + v);
-		const uint8_t t[3] = { (uint8_t)v, kind, (uint8_t)f->ai };
+		const uint8_t t[3] = { (uint8_t)version_of(n, g, v), kind, (uint8_t)f->ai };
 		xg_set(XG_IDS, id, t);
 		if (id >= XV_FIRST_ID) {
 			/* (an id past 0x1FF named by the families' archive, BN6_NAME_OF's third, as a family's: xvirus.c) */
@@ -325,11 +335,12 @@ static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 }
 
 /* data.c's readers told of its ids, as the engine reads them now */
-static void enemies_tell(const XNavi *n, uint8_t kind) {
+static void enemies_tell(const XNavi *n, const Game *g, uint8_t kind) {
 	for (int v = 0; v < n->versions; ++v) {
-		EnemyMoved e = { { (uint8_t)v, kind, (uint8_t)n->code.ai }, { 0 }, { 0 }, "", true, { 0 } };
+		int k = version_of(n, g, v);   /* (its version, its struct2's row: BN4's record's own) */
+		EnemyMoved e = { { (uint8_t)k, kind, (uint8_t)n->code.ai }, { 0 }, { 0 }, "", true, { 0 } };
 		memcpy(e.drops, rec.drops[v], sizeof e.drops);
-		memcpy(e.stats, rec.stats + BN6_STATS_SIZE * v, BN6_STATS_SIZE);
+		memcpy(e.stats, rec.stats + BN6_STATS_SIZE * k, BN6_STATS_SIZE);
 		memcpy(e.traits, rec.traits, BN6_TRAITS_SIZE);
 		rom_text_bytes(rec.name[v], rec.name_len[v], e.name, sizeof e.name);
 		if (!enemy_moved_set(n->code.first_id + v, &e)) fprintf(stderr, "xnavi: enemy id %#x read as BN6's (no room)\n", n->code.first_id + v);
@@ -468,7 +479,7 @@ bool xnavi_install(const XNavi *n) {
 	if (n->overlay) xv_moved_add(n->overlay->masks, n->overlay->masks_at, n->overlay->masks_len);
 	installed[ninstalled++] = n;
 	if (g.bn4) xnavi_bn4_songs_noted();
-	enemies_tell(n, 1);
+	enemies_tell(n, &g, 1);
 	printf("xnavi: %s as Navi AI %d, enemy ids %#x-%#x: %u bytes written, %d veneers\n", f->name, f->ai, f->first_id, f->first_id + n->versions - 1,
 		(unsigned)used, veneers);
 	return true;
@@ -495,7 +506,7 @@ bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNa
 	int veneers;
 	if (!committed(n, &used, &veneers)) return false;
 	installed[ninstalled++] = n;
-	enemies_tell(n, kind);
+	enemies_tell(n, &g, kind);
 	printf("xnavi: %s as AI %d of kind %u, enemy ids %#x-%#x: %u bytes written, %d veneers\n", f->name, f->ai, (unsigned)kind, f->first_id,
 		f->first_id + n->versions - 1, (unsigned)used, veneers);
 	return true;

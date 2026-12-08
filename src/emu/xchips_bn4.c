@@ -4420,8 +4420,8 @@ static const XvPair kendomanchip_calls[] = {
 	{ 0x0800AB8A, 0x0800E2C2 },   /* project:research, SAME */
 	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
 	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
-	{ 0x080C1DC8, XN_BN4_CODE + 0x182D4 },   /* kendoman's copy of BN4's 080C1DC8 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
-	{ 0x080C20D0, XN_BN4_CODE + 0x185DC },   /* kendoman's copy of BN4's 080C20D0 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080C1DC8, XN_BN4_CODE + 0x1A844 },   /* kendoman's copy of BN4's 080C1DC8 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080C20D0, XN_BN4_CODE + 0x1AB4C },   /* kendoman's copy of BN4's 080C20D0 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
 	{ 0x080CD708, XN_BN4_CODE + 0x9BD0 },   /* roll's copy of BN4's 080CD708 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
 	{ 0x080CD81E, 0x080C6C16 },   /* project:project:chips, SAME */
 	{ 0x080DCD84, XN_BN4_CODE + 0x10B98 },   /* burnerman's copy of BN4's 080DCD84 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */

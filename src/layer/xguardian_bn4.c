@@ -41,6 +41,8 @@ static const struct {
 	/* (Duo: no plate of BN4's bracket, NO_PLATE; JudgeMan's chip his stand-in, BN4 having no Duo chip: no element, a judge
 	 * of mankind by his kind) */
 	{ 0xE0, NO_PLATE, BN4_OW_DUO, 15, BN4_OW_VIEWS_FOUR, { "Duo", "The Judging Comet", GUARDIAN_NO_MUGSHOT, -1, 168, 152, 224 } },   /* tests/xdiff/duo_v1.json */
+	/* (Bass: no plate, BN4's tournament never fielding him; no kin, BN6's Bass chip the super boss's Giga) */
+	{ BN4_V1_BASS, NO_PLATE, BN4_OW_BASS, 0, BN4_OW_VIEWS, { "Bass", "The Cloaked Wanderer", GUARDIAN_NO_MUGSHOT, -1, 168, 112, 72 } },   /* tests/xdiff/bass_v1.json */
 	{ 0xD4, BN4_PLATE_KENDOMAN, BN4_OW_KENDOMAN, 3, BN4_OW_VIEWS_FRONT, { "KendoMan", "The Kendo Master", GUARDIAN_NO_MUGSHOT, -1, 88, 104, 184 } },   /* tests/xdiff/kendoman_v1.json */
 };
 #define NPROVED ((int)(sizeof proved / sizeof *proved))
@@ -48,13 +50,13 @@ static const struct {
 /* (his line of the proved, -1 none) */
 static int line_of(int navi) {
 	for (int k = 0; guardian_bn4(navi) && k < NPROVED; ++k)
-		if (GUARDIAN_BN4_FIRST + (proved[k].v1 - BN4_NAVI_FIRST_ID) / 4 == navi) return k;
+		if (GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(proved[k].v1) == navi) return k;
 	return -1;
 }
 
 int xguardian_bn4_count(void) { return NPROVED; }
 
-int xguardian_bn4_navi(int k) { return k >= 0 && k < NPROVED ? GUARDIAN_BN4_FIRST + (proved[k].v1 - BN4_NAVI_FIRST_ID) / 4 : 0; }
+int xguardian_bn4_navi(int k) { return k >= 0 && k < NPROVED ? GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(proved[k].v1) : 0; }
 
 int xguardian_bn4_v1(int navi) {
 	int k = line_of(navi);
@@ -75,7 +77,12 @@ bool xguardian_bn4_deep(int navi, int group) {
 	/* (BN4's records set him in its deep group alone, 0x94: the Undernet's and Black Earth's maps; docs/rom/bn4.md, Battle
 	 * records) */
 	int k = line_of(navi);
-	return k >= 0 && proved[k].plate == NO_PLATE && !proved[k].ow && group == BN4_GROUP_DEEP;
+	return k >= 0 && proved[k].plate == NO_PLATE && group == BN4_GROUP_DEEP;
+}
+
+int xguardian_bn4_id(int navi, int version) {
+	int k = line_of(navi), n = k >= 0 ? BN4_NAVI_VERSIONS(proved[k].v1) : 0;
+	return k >= 0 && version >= 0 && version <= 3 ? proved[k].v1 + (version < n ? version : n - 1) : -1;
 }
 
 int xguardian_bn4_ow(int navi) {
@@ -108,8 +115,9 @@ int xguardian_bn4_kin(int navi) {
 int xguardian_bn4_hp(int navi, int version) {
 	int k = line_of(navi);
 	const uint8_t *d = XR[XROM_BN4_RED_SUN_US].data;
-	uint32_t at = BN4_ENEMY_STATS - BUS + (uint32_t)(k >= 0 ? proved[k].v1 + version : 0) * BN4_ENEMY_STAT_SIZE + BN4_ENEMY_HP;
-	if (k < 0 || version < 0 || version > 3 || !d || at + 2 > ROM_SIZE) return -1;
+	int id = xguardian_bn4_id(navi, version);
+	uint32_t at = BN4_ENEMY_STATS - BUS + (uint32_t)(id >= 0 ? id : 0) * BN4_ENEMY_STAT_SIZE + BN4_ENEMY_HP;
+	if (k < 0 || id < 0 || !d || at + 2 > ROM_SIZE) return -1;
 	return get16(d + at) & 0x0FFF;
 }
 
