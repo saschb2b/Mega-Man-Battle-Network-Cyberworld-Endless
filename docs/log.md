@@ -1,6 +1,11 @@
 # The knowledge base's log
 
 ## 2026-12-08
+* **Update**: GUIDE.md (0.26.0: the older Net's legends, LaserMan among BN4's deep guardians, the tournament's four new Navis, ColdMan in December, a dark layer's Darkloid by ROM, and the dark layers on BN6's ROM alone, where the Crosses join).
+* **Update**: engine/emulation/hooks.md (the hook table's room 320 from 240, its buckets 16 bits and 512: a dark layer's board with ProtoSoul held and both other ROMs read asked 241 once DarkMegaMan's and Nebula Grey's song's hooks came in, and player_body's spawn was refused).
+* **Update**: code/layers.md (0.26.0's row of numbers: hand-written lines, pairs of units that include each other, the baseline's size).
+* **Add**: releases/v0.26.0.md (0.26.0's players' notes, "Legends of the older Net.": the older Net's legends, BN4's and BN5's five Navis, December, A's reach, the Liberation Missions mended, the Net Square and the fixes, every entry pictured). **Update**: releases/overview.md (its line).
+* **Update**: multirom/bn4-navis.md (VideoMan built: his third kind's dispatch numbers 0x76 and 0x77, moved off the 0x73 BN5's Bass took, so both install with BN5's and BN4's ROMs read).
 * **Update**: code/tools.md (`.claude/settings.json`'s row: Claude Code's auto-memory off for the project, its knowledge in AGENTS.md and docs/ alone).
 * **Create**: project/owners-chrome.md (how agents work on Discord, itch.io, YouTube Studio and Buy Me a Coffee through the owner's Chrome, from agents' private notes). **Update**: project/index.md (its line), project/itch.md and project/discord.md (links to it; a donation never a price), devtools/play.md (the seed before `--`, the build play.py runs, a chip tested against chosen foes), devtools/headless-shot.md (`--input` steps are durations; the autopilot judged by a 12-seed tally), devtools/tile-test.md (look first; the layout stays), code/builds.md (driving the browser build in a test), code/tools.md (the orchestrate skill's row, the release skill's lessons).
 * **Update**: engine/saves.md (Platform boundary: each save file flushed to the disk before its rename, and its folder after, discussion #1060).
