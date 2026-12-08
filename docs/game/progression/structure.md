@@ -427,6 +427,12 @@ prize's code as BN6 does, three in four one the pack lacks.
   November 2026 the Undernet's was a layer more behind a dark flame.
 - Busting Level stays the game's: a clean, fast battle already earns better
   drops.
+- At the endless net's deep forks (before acts 5 and 6), where the area's
+  dress is BN5's or BN4's, a second way leads to [the older Net's
+  legend](../bosses/legends.md) in the guardian's place: Nebula Grey,
+  Duo, BN5's or BN4's Bass, 2000 to 4000 HP above the band, his data a
+  GigaChip in place of a Navi chip beside the form's power; the row and MegaMan's read
+  say so before the choice.
 - Bass, once the Secret Area has been cleared in any run, waits behind its
   golden gate, and says so before it opens: Bass 1800 HP, Bass SP 2700
   once beaten, Bass BX 3400 once beaten twice with the Cybeast fallen,

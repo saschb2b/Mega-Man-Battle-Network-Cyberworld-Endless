@@ -51,7 +51,8 @@ _Static_assert(CORE_W - NAV_X - LOOK_RAIL - 1 - 45 - 8 == FORK_READ_W, "FORK_REA
 /* 7 x 7 round (x, y) in `c`, each kind told by its shape as by any colour:
  * a layer a square, the Undernet's a wedge down, the Glitch layer's torn
  * in two, a dark layer's a frame round a core, a special route's a plus,
- * a way back's an arrowhead, the sealed way's a barred frame: each a
+ * a way back's an arrowhead, the sealed way's a barred frame, the older
+ * Net's legend's a crown (docs/game/bosses/legends.md): each a
  * silhouette of its own (the first set, squares told by what was inside
  * them, were one shape at a phone's size) */
 static void shape(int x, int y, int kind, SDL_Color c, int tear) {
@@ -88,6 +89,12 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 			int cx = x + (k & 1 ? 2 : -3), cy = y + (k & 2 ? 2 : -3);
 			fill_rect(cx, cy, 2, 2, c);
 		}
+		break;
+	case WAY_LEGEND:
+		/* (a legend's: a crown, three points over its band) */
+		for (int k = -3; k <= 3; k += 3) fill_rect(x + k, y - 3, 1, 2, c);
+		fill_rect(x - 3, y - 1, 7, 5, c);
+		fill_rect(x - 1, y + 1, 3, 1, in);
 		break;
 	case WAY_SEALED:
 		/* (shut: an empty frame, barred) */

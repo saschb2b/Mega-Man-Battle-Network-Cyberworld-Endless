@@ -9,6 +9,7 @@
 #include "debug.h"
 #include "flags.h"
 #include "guardians.h"
+#include "legend.h"
 #include "portrait.h"
 #include "rivals.h"
 #include "loot.h"
@@ -104,7 +105,7 @@ static void meeting(GuardianStage *g) {
 	g->face = facing(layer.arena >= 0 ? (layer.arena_dir + 2) & 3 : 1);
 	if (layer.arena < 0) return;
 	const Room *a = &layer.rooms[layer.arena];
-	int spread = super_boss(g->navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, k = (spread + 16) / 32;
+	int spread = super_grand(g->navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, k = (spread + 16) / 32;
 	if (a->w < 2 * k + 1 || a->h < 2 * k + 1) return;
 	g->stand_face = guardian_stand(layer.arena_dir, g->x, g->y, spread, &g->stand_x, &g->stand_y);
 	g->face = (g->stand_face + 4) & 7;
@@ -116,6 +117,9 @@ static void meeting(GuardianStage *g) {
  * said it twice, the owner found the reward's words far too many) */
 static const char *data_says(const GuardianStage *g) {
 	if (super_boss(g->navi)) return super_reward_words(g->navi, g->version);
+	/* (a legend's: in a form run the power it pays as every guardian's (forms_pay), beside his GigaChip; in the mix his own
+	 * words, no power: docs/game/bosses/legends.md, His data) */
+	if (run_legend_is(g->navi) && run.form == RUN_FORM_MIX) return legend_reward_words(g->navi);
 	return reward_power(g->navi);
 }
 
@@ -123,14 +127,14 @@ static const char *data_says(const GuardianStage *g) {
  * (a BN5 guardian's power is his Soul, a super boss's his own) */
 static const char *data_cross(const GuardianStage *g) {
 	if (run.form != RUN_FORM_MIX) return super_boss(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
-	return super_boss(g->navi) || guardian_moved(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
+	return super_grand(g->navi) || guardian_moved(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
 }
 
 /* A super boss's staging (docs/game/bosses/super-bosses.md; boss_grand.c):
  * the theme's fade, BN6's rumble, the white's sound, Bass's going; -1 for
  * a guardian */
 static void grand_scripts(TextArchive *text, GuardianStage *g) {
-	bool grand = super_boss(g->navi);
+	bool grand = super_grand(g->navi);
 	g->fade = grand ? ta_music_fade(text, FADE_STEPS) : -1;
 	g->rumble = grand ? ta_sound(text, SOUND_RUMBLE) : -1;
 	g->reveal = grand ? ta_sound(text, SOUND_REVEAL) : -1;
@@ -184,7 +188,8 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	g->x = wx; g->y = wy; g->z = wz;
 	meeting(g);
 	g->intro = ta_talk(text, guardian_intro(g->navi, g->version, layer.biome), guardian_face(g->navi));
-	g->defeat = ta_talk(text, super_boss(g->navi) ? super_defeat(g->navi, g->version) : guardian_defeat(g->navi), guardian_face(g->navi));
+	g->defeat = ta_talk(text, super_boss(g->navi) ? super_defeat(g->navi, g->version) : run_legend_is(g->navi) ? legend_defeat(g->navi, legend_step(g->navi, run.depth))
+		: guardian_defeat(g->navi), guardian_face(g->navi));
 	int code, chip = guardian_chip(g, &code);
 	ChipInfo ci = { 0 };
 	if (chip > 0) chip_info(chip, &ci);
@@ -198,9 +203,9 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	 * with the Guardian Data, and the next briefing reads it) */
 	ScriptsReward reward = { .name = gd->name, .cross = data_cross(g), .power = data_says(g), .chip = chip, .code = code, .chip_name = ci.name, .last = last,
 		.taken_flag = LAYER_REWARD_TAKEN_FLAG, .shown_flag = LAYER_REWARD_FLAG, .hp_memories = run.threat >= 9 ? SCRIPTS_BOSS_HP_MEMORIES - 1 : SCRIPTS_BOSS_HP_MEMORIES,
-		.draft = &draft, .head = super_boss(g->navi) ? super_reward_head(g->navi) : NULL };
+		.draft = &draft, .head = super_boss(g->navi) ? super_reward_head(g->navi) : run_legend_is(g->navi) ? legend_reward_head(g->navi) : NULL };
 	g->reward = ta_guardian_reward(text, &reward);
-	g->prelude = ta_music(text, super_boss(g->navi) ? GUARDIAN_PRELUDE : guardian_prelude_song);   /* (a super boss's staging BN6's: docs/game/bosses/) */
+	g->prelude = ta_music(text, super_grand(g->navi) ? GUARDIAN_PRELUDE : guardian_prelude_song);   /* (a super boss's staging BN6's: docs/game/bosses/) */
 	g->hush = ta_music(text, SONG_STOP);
 	g->theme = ta_music(text, SCRIPTS_AREA_MUSIC);
 	grand_scripts(text, g);

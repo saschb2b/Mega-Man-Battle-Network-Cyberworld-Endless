@@ -273,6 +273,13 @@ talk like no guardian.
   > ...Hmph. You again.
   > Copy or not... I delete the strong.
 
+- **The older Net's legends** ([legends](../game/bosses/legends.md)) are
+  copies that know it. BN5's Bass and BN4's talk as BN6's Bass, cold and
+  short, BN4's the older and prouder; Nebula Grey is the dark itself,
+  never a Navi; Duo a judge from far away, formal, no contractions.
+  MegaMan senses them before they have met ("An old signal waits at the
+  end..."), never their names.
+
 - **The Cybeast** never speaks: it roars with its own face ("GRRRAAAAH!!"),
   and MegaMan, Lan and Dad say what it is. MegaMan feels it as the beast
   inside him, and senses either of them before he has met them, never
@@ -386,6 +393,7 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The colours screen: its labels, the channels, the look worn, where a palette comes from | `src/looks/looks_screen_text.c` |
 | The guardians: meeting, rematch, revenge, defeat, their tips, rumors, Souls | `src/layer/guardian_lines.c` |
 | The super bosses: Bass's and the Cybeast's meetings by their record, last words, tips, their data's words and title cards | `src/layer/super_lines.c` |
+| The older Net's legends (Nebula Grey, Duo, BN5's and BN4's Bass): the fork's warning, the act's arrival, L's word, the last stop, their meetings by record, last words, cards and data | `src/layer/legend_lines.c` |
 | The Net Dealer, the NaviCust vendor, ProtoMan's terms, a rumor, the invisible path's hint, a ScrtData, a Spin | `src/layer/layer_words.c` |
 | Services' chats: Mr.Prog's heal, shops, a Server, flames of darkness, the duel, dark warps, the golden gate | `src/layer/service_words.c` |
 | A Virus Battler Mr.Prog: the BtlrCard and his rules (once a profile), his pair and stake, a round's result, the pot, TAKE THE POT or FIGHT ON, a series won and his prize | `src/layer/battler_words.c` |

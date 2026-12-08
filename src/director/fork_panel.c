@@ -122,7 +122,7 @@ void director_fork_shut(void) {
  * reads them): its page, the page's rows and each one's kind, the
  * cursor's row and whether an A would take it yet. Reads alone. */
 void director_fork_describe(FILE *f) {
-	static const char *const kinds[WAY_KINDS] = { "line", "undernet", "glitch", "dark", "special", "sealed", "back", "missed" };
+	static const char *const kinds[WAY_KINDS] = { "line", "undernet", "glitch", "dark", "special", "sealed", "back", "missed", "legend" };
 	if (!FK.up) { fprintf(f, "ways none\n"); return; }
 	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), back[FORK_MOST];
 	fprintf(f, "ways up\nwaypage %s\nwaypages %d\nwaykinds", FK.page == FORK_PAGE_BACK ? "back" : "on", 1 + (fork_panel_rows(FORK_PAGE_BACK, back) > 0));

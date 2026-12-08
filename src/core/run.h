@@ -175,6 +175,21 @@ int run_guardian(int biome);
  * (an Undernet detour, the Secret Area) is run.boss_order's, a trip back's
  * none (its guardian deleted, docs/world/home/) */
 int run_layer_guardian(void);
+/* The older Net's legend taken at a deep act's fork in Lan's HP (docs/game/bosses/legends.md): kept in boss_order's room past
+ * the areas (MAX_BIOMES), so no save grows and a save from before reads none: the act, 1-based in its cycle, and his navi.
+ * Set as the legend's way is taken (director_home.c), cleared as every fork is worked out, so it holds for its act alone */
+#define RUN_LEGEND_ACT  30
+#define RUN_LEGEND_NAVI 31
+_Static_assert(BIOME_COUNT <= RUN_LEGEND_ACT && RUN_LEGEND_NAVI < MAX_BIOMES, "the legend's slots lie past the areas");
+/* ... the legend waiting at the end of act `act` (0-based in its cycle), 0 none */
+static inline int run_legend_at(int act) { return act >= 0 && run.boss_order[RUN_LEGEND_ACT] == act + 1 ? run.boss_order[RUN_LEGEND_NAVI] : 0; }
+/* ... whether `navi` is the legend the run took: staged as a super boss where he waits (super_boss.h super_grand) */
+static inline bool run_legend_is(int navi) { return navi > 0 && run.boss_order[RUN_LEGEND_ACT] && run.boss_order[RUN_LEGEND_NAVI] == navi; }
+/* ... taken for act `act` (navi 0: none, the act's own guardian) */
+static inline void run_legend_take(int act, int navi) {
+	run.boss_order[RUN_LEGEND_ACT] = (uint8_t)(navi > 0 ? act + 1 : 0);
+	run.boss_order[RUN_LEGEND_NAVI] = (uint8_t)(navi > 0 ? navi : 0);
+}
 /* Another game's Navi guarding act `act` (0-based) in area `biome`, 0 for
  * none (docs/game/bosses/bn5-navis.md), fought in BN6's engine where his
  * Navi is moved in: on a surface act where an area of his game dresses it
@@ -315,7 +330,7 @@ int run_darkloid(int act, int biome);
  * sealed dark way's where the fork has one, else another area's of the
  * act's tier and its guardian; at the Nest, a second way to it, its
  * second guardian (run_nest_second). */
-typedef struct { int biome, navi, meets; bool route; } RunWay;   /* (route: the special route's way) */
+typedef struct { int biome, navi, meets; bool route, legend; } RunWay;   /* (route: the special route's way; legend: the older Net's legend's, docs/game/bosses/legends.md) */
 int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed);
 /* The act (0-based) whose fork the special route found turns: the next
  * one after the board's act with a fork that has room for a third way

@@ -8,6 +8,7 @@
 
 #include "bn6.h"
 #include "guardians.h"
+#include "legend.h"
 #include "powers.h"
 #include "rivals.h"
 #include "save.h"
@@ -445,6 +446,8 @@ const char *guardian_intro(int navi, int version, int biome) {
 	static char buf[800];
 	const Rival *r = rival(navi);
 	if (super_boss(navi)) return super_intro(navi, version, r);
+	/* (the older Net's legend the run took: legend_lines.c) */
+	if (run_legend_is(navi)) return legend_intro(navi, legend_step(navi, run.depth), r);
 	const char *name = guardian(navi)->name;
 	int k = 0;
 	#define ADD(...) (k += snprintf(buf + k, k < (int)sizeof buf ? sizeof buf - (size_t)k : 0, __VA_ARGS__))

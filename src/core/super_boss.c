@@ -7,9 +7,12 @@
 #include "meta.h"
 #include "pacing.h"
 #include "rivals.h"
+#include "run.h"
 
 /* BN6's Giga chips they pay (the chip records' ids) */
 enum { CHIP_BASS = 301, CHIP_COLFORCE = 304, CHIP_BUGRSWRD = 305, CHIP_BASSANLY = 306 };
+
+bool super_grand(int navi) { return super_boss(navi) || run_legend_is(navi); }
 
 int super_bass_form(int wins, bool beast_fallen) {
 	if (wins <= 0) return SUPER_BASS_V1;

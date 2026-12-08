@@ -265,6 +265,7 @@ void second_layer_next(int guardian_navi, char *out, size_t n) {
 	 * docs/game/bosses/super-bosses.md) */
 	if (super_boss(guardian_navi) && !guardian_known(guardian_navi))
 		snprintf(out, n, "%s waits at the end", guardian_navi == SUPER_BASS ? "A dark signal" : "Something huge");
+	else if (run_legend_is(guardian_navi) && !guardian_known(guardian_navi)) snprintf(out, n, "%s", legend_signal());
 	else if (guardian_navi) snprintf(out, n, "The exit opens once %s is deleted", guardian(guardian_navi)->name);
 	else snprintf(out, n, "Find the exit pad");
 }

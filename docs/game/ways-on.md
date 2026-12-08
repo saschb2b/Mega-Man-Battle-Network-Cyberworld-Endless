@@ -261,6 +261,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
 | A dark layer's route left unfound ("???") | a frame's corners | Left in the dark | no A takes it |
 | A way back | arrowhead | The diamond and "+10%", gold | More data,a shop,a heal |
+| The older Net's legend's way, the deep forks' ([legends](bosses/legends.md)) | crown | The guardian's diamond and his name, or NEW | Beyond any guardian, gold |
 
 ## The teases
 
