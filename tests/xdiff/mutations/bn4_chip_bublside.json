@@ -6,7 +6,7 @@
    "080EC7DE:46C0",
    "080EC7E0:46C0"
   ],
-  "what": "the spread state's copy's call that plays the shot's sound (BN4 0x080EC7DE, the recipe's call to its shim for the grown table's slot 0x200) made two nops: the shot leaves without its sound (in Spreads' copy, not MagnetSoul's of BN5's 0x080EC7DE-0x080EC884: xdiff_events.h xd_bn5_family_copy)"
+  "what": "the spread state's copy's call that plays the shot's sound (BN4 0x080EC7DE, the recipe's call to its shim for the grown table's slot 0x200) made two nops: the shot leaves without its sound (in Spreads' copy, not MagnetSoul's of BN5's 0x080EC7DE-0x080EC884: src/dev/xdiff_pokes.c range_may_take)"
  },
  {
   "name": "the spread state's attack variables another",
