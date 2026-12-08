@@ -1,0 +1,171 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Cyberworld Endless",
+  "repo": "saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM (.gba)",
+      "help": "Game code BR5E. Cybeast Falzar and the other regions don't work.",
+      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "check": { "ids": ["BR5E"] },
+      "dumps": [{ "name": "USA", "size": 8388608, "crc32": "79452182" }]
+    },
+    {
+      "id": "bn5",
+      "label": "Mega Man Battle Network 5: Team Colonel (USA) ROM (.gba)",
+      "help": "Optional: BN5's net areas, viruses and Navis join your runs.",
+      "role": "dlc",
+      "optional": true,
+      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "check": { "ids": ["BRKE"] },
+      "dumps": [{ "name": "USA", "size": 8388608, "crc32": "a552f683" }]
+    },
+    {
+      "id": "bn4",
+      "label": "Mega Man Battle Network 4: Red Sun (USA) ROM (.gba)",
+      "help": "Optional: BN4's net areas, viruses and Navis join your runs.",
+      "role": "dlc",
+      "optional": true,
+      "formats": [{ "type": "file", "extensions": ["gba"] }],
+      "check": { "ids": ["B4WE"] },
+      "dumps": [{ "name": "USA", "size": 8388608, "crc32": "2120695c" }]
+    }
+  ],
+  "start": {
+    "program": [
+      "cyberworld-endless.exe",
+      "Cyberworld Endless.app",
+      "cyberworld-endless-x86_64.AppImage",
+      "cyberworld-endless"
+    ],
+    "args": ["--data-dir", "{data}", "--rom={input:game}", "--xrom={input:bn5}", "--xrom={input:bn4}"]
+  },
+  "system": {
+    "windows": { "version": "10" },
+    "linux": { "glibc": "2.34" },
+    "macos": { "version": "11" }
+  },
+  "saves": ["{data}/savedata"],
+  "folders": {
+    "saves": [{ "path": "{data}/savedata" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "help": "Your runs, unlocks and records.", "open": "saves" }
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/settings.ini" }]
+    }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen", "label": "Fullscreen", "group": "Display",
+      "help": "Over the whole screen, or in a window you can size. F11 switches it while you play.",
+      "choices": [
+        { "label": "Off", "set": { "fullscreen": "off" } },
+        { "label": "On", "set": { "fullscreen": "on" } }
+      ],
+      "defaults": { "fullscreen": "off" }
+    },
+    {
+      "id": "screen", "label": "Scale", "group": "Display",
+      "help": "How the GBA's picture fills the screen. Auto keeps whole pixels, filling a small screen.",
+      "choices": [
+        { "label": "Auto", "set": { "screen": "auto" } },
+        { "label": "Integer", "set": { "screen": "whole" } },
+        { "label": "Fill", "set": { "screen": "fill" } },
+        { "label": "Stretch", "set": { "screen": "stretch" } }
+      ],
+      "defaults": { "screen": "auto" }
+    },
+    {
+      "id": "smooth", "label": "Smooth motion", "group": "Display",
+      "help": "Mixes frames so motion is even on a 90 Hz screen and up. Off is sharpest at 60 or 120 Hz.",
+      "choices": [
+        { "label": "Off", "set": { "smooth_motion": "off" } },
+        { "label": "On", "set": { "smooth_motion": "on" } }
+      ],
+      "defaults": { "smooth_motion": "off" }
+    },
+    {
+      "id": "colour", "label": "Colour correction", "group": "Display",
+      "help": "The colours as a handheld's screen showed them. Off shows them as the game stores them.",
+      "choices": [
+        { "label": "Off", "set": { "colour_correction": "off" } },
+        { "label": "GBA", "set": { "colour_correction": "gba" } },
+        { "label": "VBA", "set": { "colour_correction": "vba" } },
+        { "label": "DS", "set": { "colour_correction": "nds" } },
+        { "label": "PSP", "set": { "colour_correction": "psp" } }
+      ],
+      "defaults": { "colour_correction": "off" }
+    },
+    {
+      "id": "blend", "label": "Frame blending", "group": "Display",
+      "help": "mGBA's interframe blending: each frame fading into the next, as on a GBA's screen.",
+      "choices": [
+        { "label": "Off", "set": { "interframe_blending": "off" } },
+        { "label": "Simple", "set": { "interframe_blending": "simple" } },
+        { "label": "Smart", "set": { "interframe_blending": "smart" } },
+        { "label": "LCD", "set": { "interframe_blending": "lcd_ghosting" } },
+        { "label": "LCD fast", "set": { "interframe_blending": "lcd_ghosting_fast" } }
+      ],
+      "defaults": { "interframe_blending": "off" }
+    },
+    {
+      "id": "lcd3x", "label": "LCD 3x", "group": "Display",
+      "help": "Each pixel striped red, green and blue. Looks best at a scale of 3 or more.",
+      "choices": [
+        { "label": "Off", "set": { "lcd3x": "off" } },
+        { "label": "On", "set": { "lcd3x": "on" } }
+      ],
+      "defaults": { "lcd3x": "off" }
+    },
+    {
+      "id": "sound", "label": "Sound", "group": "Audio",
+      "help": "GBA plays it as the cartridge does. Soft is the Legacy Collection's balance; mGBA its audio filter.",
+      "choices": [
+        { "label": "GBA", "set": { "sound": "gba" } },
+        { "label": "Soft", "set": { "sound": "soft" } },
+        { "label": "mGBA", "set": { "sound": "mgba" } }
+      ],
+      "defaults": { "sound": "gba" }
+    },
+    {
+      "id": "output", "label": "Output", "group": "Audio",
+      "help": "Headphones lets each ear hear a little of the other side. Mono plays both sides the same.",
+      "choices": [
+        { "label": "Speakers", "set": { "output": "speakers" } },
+        { "label": "Headphones", "set": { "output": "headphones" } },
+        { "label": "Mono", "set": { "output": "mono" } }
+      ],
+      "defaults": { "output": "speakers" }
+    },
+    {
+      "id": "music", "label": "Music", "group": "Audio",
+      "help": "10 is the game's own level, each step 3 dB quieter, 0 none.",
+      "slider": { "key": "music", "min": 0, "max": 10, "step": 1, "format": "%.0f" },
+      "defaults": { "music": "10" }
+    },
+    {
+      "id": "effects", "label": "Effects", "group": "Audio",
+      "help": "The sounds of menus, chips and battles: 10 their own level, 0 none.",
+      "slider": { "key": "effects", "min": 0, "max": 10, "step": 1, "format": "%.0f" },
+      "defaults": { "effects": "10" }
+    },
+    {
+      "id": "fast", "label": "Fast forward", "group": "Game",
+      "help": "How fast FAST's button runs walks, talk and fades. Fights keep BN6's pace.",
+      "choices": [
+        { "label": "Off", "set": { "fast_forward": "off" } },
+        { "label": "2x", "set": { "fast_forward": "2x" } },
+        { "label": "3x", "set": { "fast_forward": "3x" } },
+        { "label": "4x", "set": { "fast_forward": "4x" } }
+      ],
+      "defaults": { "fast_forward": "3x" }
+    }
+  ]
+}
