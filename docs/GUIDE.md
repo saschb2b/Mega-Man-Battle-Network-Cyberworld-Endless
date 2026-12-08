@@ -85,8 +85,8 @@ statistics, troubleshooting and building the game yourself.
   backgrounds; their battles are BN6's. In half the runs a Navi of
   BN4's guards such an area (GutsMan or AquaMan in ACDC Area, FireMan or
   Roll in Town Area, WoodMan in Park Area, ThunderMan or WindMan in the
-  net of far countries, SearchMan and JunkMan in the Undernet's and the
-  Graveyard's acts), leaving Guardian Data as BN5's do. Nine of its
+  net of far countries, SearchMan, JunkMan and LaserMan in the Undernet's and
+  the Graveyard's acts), leaving Guardian Data as BN5's do. Nine of its
   virus families (Billy, Spikey, Shrimpy, Walla, Elmperor, CirKill,
   VolGear, Kilby and MagTect) join the ones an act can be about, or stand
   beside its virus, in BN6's areas and in BN5's where BN5 is there too,
@@ -885,12 +885,13 @@ offers one, or the run's Glitch layer ("???", and the exit pad itself
 glitches where one waits). Either way the next layer is the guardian's.
 The cursor never starts on the risked row.
 
-With BN5 Team Colonel's ROM beside BN6's, the risked layer at an act's
-fork can be a layer gone dark (its row says "Dark layer", and MegaMan
-says so too): a Liberation Mission of BN5's, its
-board of dark panels, DarkHoles and their guardians, and a Darkloid at the
-far end. The Navis whose Souls you hold come along, and Gregar's Cross
-Navis whose Crosses you hold, as many as BN5's team of that stage has
+The risked layer at an act's fork can be a layer gone dark (its row
+says "Dark layer", and MegaMan says so too): a Liberation Mission of
+BN5's, its board of dark panels, DarkHoles and their guardians, and a
+Darkloid at the far end: one of BN5's where its ROM is beside BN6's
+(DarkMegaMan among them from act 5), one of BN6's Navis without it.
+Gregar's Cross Navis whose Crosses you hold come along, and with BN5 Team
+Colonel's ROM the Navis whose Souls you hold, as many as BN5's team of that stage has
 room for (two at act 2, up to five later); where you hold more, you pick
 the team as you arrive. Each takes his turn every PLAYER PHASE: walk him
 beside a dark panel and press A for Liberation, his own command or Pass
@@ -918,7 +919,8 @@ He says its terms and asks, the cursor on No; a No leaves him standing.
 A Yes is one try: BN4's own bracket screen, then three Navis in a row,
 MegaMan's HP carried from round to round. They come from BN6's and BN5's
 Navis and BN4's own (GutsMan, ThunderMan, WindMan, FireMan, SearchMan,
-AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan and TopMan). A round
+AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan, TopMan, ColdMan,
+MetalMan, KendoMan and VideoMan). A round
 lost does not end the run: MegaMan is left with 1 HP, as in ProtoMan's
 netbattle, and is out. Only the champion is paid, with a Navi chip (the
 final's own, or for one of BN4's a BN6 Navi's) and a full heal.
@@ -951,6 +953,19 @@ the form his record with you has made him (Bass, Bass SP once beaten,
 Bass BX once he has fallen twice and the Cybeast once). MegaMan senses
 him at the golden gate before it opens, so the fight is yours to choose;
 it pays one of BN6's GigaChips.
+
+With BN4's or BN5's ROM beside BN6's, the endless net's deep acts can
+hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
+Bass, each his game's last boss or the superboss past its ending. In Lan's
+HP before the Undernet's act, where BN4 or BN5 dresses it, or the
+Graveyard's, the ROUTE screen may list the same area twice: the act's own
+way, and a second row with a crown, "Beyond any guardian" in gold, and
+MegaMan's warning of what he senses. Take it and the legend waits in the
+guardian's place, at his own HP, never held to the act's: stronger once
+MegaMan has beaten him, stronger still on every Net after the first. His
+data pays a power of your form the run lacks (a Cross, a BN5 Soul or a
+BN4 Soul) and a GigaChip of his game's; lost, the run ends as at any
+guardian. A run meets two at most, one a fork, and the short net none.
 
 ### Getting stronger
 
@@ -1103,8 +1118,8 @@ Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
 darkness), where another game's ROM is read, Older nets (its areas,
 Navis and viruses in BN6's net), and Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
-in the Net, Dad's holiday mail and gift, and the town's people in a
-holiday mood). A run keeps what it was started with, counts for
+in the Net, Dad's holiday mail and gift, the town's people in a
+holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 Dad's lab keeps chips too. In Lan's HP its archive Mr.Prog takes a

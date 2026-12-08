@@ -3,7 +3,7 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.26.0 (2026-12-08)
 
 - **The older Net's legends.** With BN4's or BN5's ROM beside BN6's,
   the endless net's deep acts can hold a fight beyond their guardian:
