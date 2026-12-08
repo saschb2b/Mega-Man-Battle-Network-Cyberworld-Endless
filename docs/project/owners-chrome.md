@@ -5,7 +5,7 @@ description: "How an agent works on the project's outside pages (Discord, itch.i
 tags: [project, discord, itch, youtube]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
 sources:
-  - "Agents' notes from the itch.io page (2026-10-25 on), the Discord server's set-up (2026-11-19, 2026-11-29) and Buy Me a Coffee's page (2026-11-29)"
+  - { id: notes, title: "Agents' notes from the itch.io page (2026-10-25 on), the Discord server's set-up (2026-11-19, 2026-11-29) and Buy Me a Coffee's page (2026-11-29)", resource: "Claude's memory folder on the owner's machine, outside the repository" }
 ---
 
 # Working through the owner's Chrome
