@@ -18,6 +18,7 @@
 #include "bn5.h"
 #include "bytes.h"
 #include "debug.h"
+#include "free_space.h"
 #include "guest.h"
 #include "rom.h"
 #include "soulcode.h"
@@ -639,6 +640,7 @@ bool xd_navi_copy_apart(const int *ids5, int n, uint32_t to) {
 }
 
 bool xd_bn5_family_copy(uint32_t to) {
+	if (to >= FREE_TEAM_SOULS && to < FREE_TEAM_SOULS_END) return true;   /* (Team ProtoMan's Souls' copy of BN5's code) */
 	for (int k = 0; k < xvirus_bn5_count; ++k)
 		for (int i = 0; i < xvirus_bn5[k]->nblocks; ++i) {
 			const XvBlock *b = &xvirus_bn5[k]->blocks[i];

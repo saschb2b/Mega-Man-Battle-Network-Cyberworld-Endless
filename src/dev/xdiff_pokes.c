@@ -97,7 +97,7 @@ void xd_pokes_put(const Spec *s, bool ram) {
 			call_aim(p->at, p->v);
 			continue;
 		}
-		int k = poke_range(s, m, n, p);
+		int k = p->own ? -1 : poke_range(s, m, n, p);   /* (poke6=: BN6's own, a copy's BN4 or BN5 address though it is) */
 		if (k >= 0) at = at - m[k].from + m[k].to;
 		if (p->bn5 && at == p->at) {
 			fprintf(stderr, "xdiff: poke5 %08x is in no moved range\n", (unsigned)p->at);

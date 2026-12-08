@@ -2503,12 +2503,12 @@ def spec_text(spec, out, game):
     parts = [f'game={game}', f'foes={spec["foes"]}', f'mm={spec.get("mm", "22")}', f'hp={spec.get("hp", 100)}',
              f'frames={spec.get("frames", 1200)}', f'seed={spec.get("seed", "12345678:9ABCDEF0")}', f'out={out}']
     # (rng=replay: BN6's draws given BN4's, keyed as BN5's are, xdiff_events.h; legit.json's bn4 align, BN6's opening a frame
-    # longer, against BN6's alone and first; poke=, call=: a mutation's break of the subject)
+    # longer, against BN6's alone and first; poke=, call=, poke6=: a mutation's break of the subject)
     extra = ([f'rng={spec["rng"]}'] if spec.get('rng') and game == 'bn4:bn6' else []) + \
         ([f'lag={spec["lag"]}'] if spec.get('lag') and game == 'bn4:bn6' else []) + \
         (rng_twins() if spec.get('rng') == 'replay' and game == 'bn4:bn6' else []) + \
         [f'poke={p}' for p in (alignments(spec) if game == 'bn4:bn6' else []) + spec.get('poke', [])] + \
-        [f'call={c}' for c in spec.get('call', [])] + \
+        [f'call={c}' for c in spec.get('call', [])] + [f'poke6={p}' for p in spec.get('poke6', [])] + \
         (['film=' + ':'.join(str(x) for x in spec['film'])] if spec.get('film') else []) + \
         ([f'state4={spec["state4"]}'] if spec.get('state4') else []) + \
         [f'shot={g}:{n}:{f}:{path}' for g, n, f, path in spec.get('shots', [])]   # (pictures, as xdiff.py's; BN4's state for romlab)

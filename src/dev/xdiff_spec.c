@@ -262,7 +262,8 @@ static bool twin_parse(Spec *s, const char *v) {
 }
 
 /* the comparator's own test's breaks: a poke (poke5=: at an address of
- * BN5's moved code, written at its copy), a call aimed elsewhere; and a
+ * BN5's moved code, written at its copy; poke6=: at BN6's own address,
+ * though a moved range's BN4 or BN5 addresses hold it), a call aimed elsewhere; and a
  * spec's change made in both games' copies alike (both=, an address of
  * BN5's: an element given, to put the engine's handling of it under
  * test), or in each game at its own place (each=BN5:BN6:value:size: a
@@ -272,14 +273,14 @@ static int breaks_parse(Spec *s, const char *name, const char *v) {
 	int n = 2;
 	if (!strcmp(name, "each")) {
 		if (s->npokes >= MAX_POKES || sscanf(v, "%x:%x:%x:%d", &a, &b, &c, &n) != 4 || (n != 1 && n != 2 && n != 4)) return 0;
-		s->pokes[s->npokes++] = (Poke){ b, c, n, false, false, a };
+		s->pokes[s->npokes++] = (Poke){ b, c, n, false, false, a, false };
 		return 1;
 	}
-	bool call = !strcmp(name, "call"), both = !strcmp(name, "both"), bn5 = !strcmp(name, "poke5");
-	if (!call && !both && !bn5 && strcmp(name, "poke")) return -1;
+	bool call = !strcmp(name, "call"), both = !strcmp(name, "both"), bn5 = !strcmp(name, "poke5"), own = !strcmp(name, "poke6");
+	if (!call && !both && !bn5 && !own && strcmp(name, "poke")) return -1;
 	if (s->npokes >= MAX_POKES) return 0;
 	if (call ? sscanf(v, "%x:%x", &a, &b) != 2 : sscanf(v, "%x:%x:%d", &a, &b, &n) < 2 || (n != 1 && n != 2 && n != 4) || (both && n == 1)) return 0;
-	s->pokes[s->npokes++] = (Poke){ a, b, call ? 0 : n, both, bn5 };
+	s->pokes[s->npokes++] = (Poke){ a, b, call ? 0 : n, both, bn5, 0, own };
 	return 1;
 }
 
