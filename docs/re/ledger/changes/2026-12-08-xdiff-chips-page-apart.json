@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-08",
+  "what": "The comparator keeps a third-kind object's dispatch page (tools/xdiff_snap.py T3_PAGE4: Obj.moved holds the dispatch type that runs it): an object on BN4's chips' page (0xD1) has BN4's own number from the side table and is never read through bn4_moved_types, the main dispatch's (0xD2) rows. 0.26.0's BN4 Navis took dispatch numbers the page's units use (MetalMan 0x08 and 0x0A, LaserMan 0x11, Duo 0x2C, 0x2E and 0x32, Bass 0x4B; at v0.25.0 only Billy's thunder copy 0x2A, read as itself), so MokoRus's 0x2C read as Duo's 0x5E: bn4_soul_num (MokoRus1 for NumSoul's pass) FAILed at t223 and bn4_chip_airhoc1-3, boomer1-3, darkbomb, mokorus1-3, timebomb, timebomb_struck and timebomb_top at their first object. The game was right all along: each page reads its own MOVED table (docs/devtools/chip-recipe-generator.md, The dispatch's numbers)."
+}
