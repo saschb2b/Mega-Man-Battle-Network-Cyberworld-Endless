@@ -8,6 +8,18 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:00:00Z }
 
 # Tile test: clean tiles in every area
 
+Start a round of tile work with pictures, not this table: contact sheets
+of each area's densest break windows and a whole layer of every area,
+beside its original maps (`--atlas` writes `src_bNN_*.bmp`). The count
+ranks areas but missed what an eye saw at once (Robot Control's rooms all
+white slabs where its maps have teal pads, its count the best of all and
+rising when fixed; BN4's squares bitten by walkway tiles), while three
+count-driven guesses gained nothing. A rule is taken where it counts
+better and looks right (`CYBERWORLD_RULES=N`), and a count that rises for
+a change that looks right is said plainly. The owner judges floors by eye
+against the original. A round writes gigabytes of pictures into the
+worktree's `.build/`: clear it when the PR merges.
+
 ```bash
 python3 build.py tiles [SEEDS] [--baseline]
 ```
@@ -22,8 +34,10 @@ and those of them the safety net could not mend (`left`), and why the
 tiles were drawn off (`src/map/tiles.h`, `TILE_WHY_*`):
 
 - `unseen`: no pair of the area's maps at that place in a panel shows what
-  the tile shows. A shape its maps never draw: change the layout, or learn
-  from more maps (`net_area.more`).
+  the tile shows. A shape its maps never draw: learn from more maps
+  (`net_area.more`) or lay what the original lacks; the layout stays
+  (the owner's call, 2026-11-13: room shapes are never limited to what
+  an area's art draws).
 - `pixels`: pairs that show it cover the floor wrongly here (the pixel
   test: faces and legs of another height or length).
 - `plain`: they do not look like the area's plain floor well inside it.

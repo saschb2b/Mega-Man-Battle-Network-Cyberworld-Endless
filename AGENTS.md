@@ -72,6 +72,8 @@ commits, issues and old notes) are mapped section by section in
 | The itch.io page: its texts, settings, pictures and files, each release's devlog post, and the record (`docs/itch/state.json`) that `build.py lint` holds it to | [docs/project/itch.md](docs/project/itch.md) |
 | The trailers on YouTube: the channel, each video's fields, the 4K masters, the upload through the owner's Chrome, the videos | [docs/project/youtube.md](docs/project/youtube.md); the [youtube-publish skill](.claude/skills/youtube-publish/SKILL.md) |
 | Players' reports and ideas on Discord made GitHub issues: the channels read through the owner's Chrome, pictures to `pr-media`, a ticket a fault and an idea, its link in the idea's thread | [docs/project/discord.md](docs/project/discord.md), From Discord to GitHub; the [discord-sweep skill](.claude/skills/discord-sweep/SKILL.md) |
+| Working through the owner's signed-in Chrome (Discord, itch.io, YouTube Studio, Buy Me a Coffee): a hidden window, what a scripted click saves and what needs a real one, file pickers | [docs/project/owners-chrome.md](docs/project/owners-chrome.md) |
+| Several sessions or agents at once: when, their briefs and time boxes, the machine's caps, the sweep of stale PRs, cleaning up | the [orchestrate skill](.claude/skills/orchestrate/SKILL.md) |
 
 Keeping it (the okf skill's implicit mode, whenever `docs/` changes):
 
@@ -165,7 +167,10 @@ part of the tree; a new file gets its line there.
   `src/emu/free_space.h` (RAM BN6 leaves alone too), which
   `tests/test_core.c` holds apart from every other; an installer writes
   within `claims_begin`/`claims_end` (`src/emu/claims.h`). Never write the
-  player's ROM file.
+  player's ROM file. A new region is a line in `src/emu/free_space.plan`,
+  written out by `python3 tools/free_space.py --write` (`--fit SIZE` says
+  whether room is left); the header and memory.md's tables are never
+  edited by hand.
 - A new ROM offset needs a row in `docs/rom/` saying how it was
   located and how to verify it.
 - The game's 240x160 picture stays whole at a whole-number scale on every
@@ -215,7 +220,10 @@ part of the tree; a new file gets its line there.
   the build counts the files (`src/net/layer_make.h`). Where generation
   changed and no file was added, the unit tests fail and name the file to
   add; the hash they compare is `dev`'s workflow's to record
-  (`tests/layer_make_hash.txt`, never a branch's). Emulator states (`boot-4.state`, `run.state`) are made on the device
+  (`tests/layer_make_hash.txt`, never a branch's). The hash covers 20
+  seeds and has missed a change (issue #111 moved blocks on 8 of 300
+  layers): where what a seed makes changed, add the file by judgement,
+  the tests green or not. Emulator states (`boot-4.state`, `run.state`) are made on the device
   and never committed.
 
 ## Code structure
@@ -278,6 +286,51 @@ team, a devil's advocate, the owner's calls, the result in
 [docs/game/core-loop.md](docs/game/core-loop.md). A new system or meta
 axis is checked against that page first.
 
+## The owner's standing calls
+
+Calls the owner made once and does not want asked again; changing one goes
+back to him. His design calls on each feature are in its concept (an
+"owner's calls" or "decisions" section); these hold everywhere.
+
+- **Work on without asking.** Pick the next step from the evidence, merge
+  your own green PRs, and make a visual choice within these rules by eye,
+  saying why in the report. Stop for him only where a change decides how
+  the game plays (rules, balance, a cap), reverses one of his calls, or is
+  risky or outward-facing.
+- **Variety, not power, at the meta** (docs/game/core-loop.md): nothing
+  carried between runs makes the next one stronger. MegaMan's buster grows
+  only through BN6's NaviCust within a run: no PowerUPs, busting styles
+  or buster unlocks.
+- **The players know BN6 by heart.** Never teach BN6's own verbs (warp
+  pads, Pack and Folder, PET menus, chip codes, the Custom screen) in a
+  line, hint or lesson; only what the run adds. A persona confused by a
+  BN6 basic is "vanilla BN6", not a fix.
+- **The fiction first:** who could know what, and where they are
+  (docs/game/meta/what-megaman-knows.md). MegaMan senses where he has not
+  been and names only what the run has shown him.
+- **The statistics are the baseline, not the ceiling.** Few players using
+  a feature nobody was pointed at measures its visibility. Never argue
+  against pushing it with today's numbers; measure the lift against them.
+- **Layouts stay, the drawing adapts.** Room shapes are never limited to
+  what an area's art draws; the tiles are fixed instead, judged by eye
+  against the original (docs/devtools/tile-test.md).
+- **New marks and buttons compose BN's PET pieces** (`src/gfx/pet_look.h`:
+  the orange cursor, the triangles, the page arrows) before any new art.
+- **Words in public.** The brand is Saschb2b, capital S, in what players
+  read; handles and URLs stay lowercase. The handheld port is "PortMaster
+  handhelds" (firmwares listed alphabetically when listed), never ROCKNIX
+  alone. Release notes and the CHANGELOG open with the news, never "the
+  Nth beta". Support is for the maker, never a price: no perk, early
+  build or ask inside the game, and player-facing text names "the Net
+  Square's server and the tools" (docs/project/discord.md, Support there).
+- **Posts from his account sound like him:** casual and short, first
+  person, "->" for a consequence, "1)" lists, no bold headings or tidy
+  summaries, ending on a plain question or next step. Docs, PRs and notes
+  keep the project's own style.
+- **A fan-made engine studied for online play stays unnamed.** Its name,
+  links and credits go into nothing committed or published (code, docs,
+  issues, PRs, commits, the site); notes on it stay in `.build/research/`.
+
 ## Trailers
 
 A release whose news changes how the game looks or plays (a minor
@@ -310,7 +363,12 @@ GIFs, before and after where something visible changed), a short
 commits and docs. Its pictures (whole frames of the game or pages of the
 site, never a sprite cropped out) go on the orphan branch `pr-media`
 under `prs/<branch>/`, embedded by their raw URL at that branch's commit;
-motion as a GIF, which GitHub plays inline.
+motion as a GIF, which GitHub plays inline. Upload them from a detached
+worktree of their own (`git worktree add --detach .build/pm-wt
+origin/pr-media`, removed after): a `git -C` on a `.build/` folder that
+`git worktree list` does not show walks up to the session's own branch
+and resets it. In anything sent to GitHub a position is "at (x, y)": an
+at-sign followed by a word is a mention and notifies a stranger.
 
 ### Claims
 
@@ -596,6 +654,39 @@ watching a build's log.
   file reads) go out together in one message.
 - Several edits to one file are one script or one message of edits, not a
   call per line.
+
+### One machine, many sessions
+
+Sessions share this machine, its Docker engine and its cores; act only on
+what is your own.
+
+- The `cyberworld` MCP tools run from the main checkout and build `dev`'s
+  tree there. In a worktree, run that worktree's `python3 tools/cw.py`.
+- `build.py shot` (so `tools/xproxy.py` too) rebuilds the host from the
+  sources first, and `tools/xdiff.py` at its start: no C edits while a
+  batch runs. A batch that must run one build runs a copy of
+  `build/host/cyberworld`; a base build is a `git worktree add --detach
+  .build/base REF` with `tools/cw.py build host` in it.
+- `tools/play.py` alone starts `build/linux/cyberworld`, however old; set
+  `CYBERWORLD_PLAY_BIN=$PWD/build/host/cyberworld` to play the tree.
+- Name an ad-hoc container (`--name` with a prefix of yours) and stop it
+  by name, never `docker ps -q | xargs docker kill`. Read `ps -o args -p
+  PID` before killing a qemu (Docker Desktop's VM is one). Never `pkill
+  -f` or `pgrep -f` a pattern the same command holds: it matches its own
+  shell. Files a container needs are staged under `.build/`.
+- Alone, use every core (`build.py xdiff` runs CPUs minus two). With
+  several sessions working: at most four heavy at once, `xdiff` at `-j 2`,
+  one heavy run per worktree, each under `flock /tmp/cw-heavy.lock nice
+  -n 10`. 24 sessions at once ran 46 GB of memory out and the machine
+  rebooted (2026-11-15).
+- In a worktree, `tests/test_backup.c`'s unversioned check fails alone
+  (no tags in the container; CI passes it), and the recipe generators need
+  the main checkout's `.build/symbols/match` copied in.
+- Tile and floor work writes gigabytes of pictures into a worktree's
+  `.build/` (194 GB once): clear it once the PR merges.
+- A check's verdict is its exit status or its own verdict line
+  (`echo $?`, lint's "lint ok", `gh run watch`'s exit), never the tail of
+  its output or a grep of its findings.
 
 ## Device testing
 
