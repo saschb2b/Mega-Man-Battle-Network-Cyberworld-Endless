@@ -15,6 +15,9 @@
 #define SUPER_CYBEAST 20
 
 static inline bool super_boss(int navi) { return navi == SUPER_BASS || navi == SUPER_CYBEAST; }
+/* ... or staged as one: they, and the older Net's legend the run took at a deep act's fork (run.h run_legend_is;
+ * docs/game/bosses/legends.md), who comes in his own body but to their arena, approach, entrance, card and fall */
+bool super_grand(int navi);
 
 /* Their arena: 7 x 7 panels, an octagon, where a guardian's is 5 x 5 */
 #define SUPER_ARENA_SIZE 7

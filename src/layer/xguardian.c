@@ -11,6 +11,7 @@
 #include "chips.h"
 #include "data.h"
 #include "guardians.h"
+#include "legend.h"
 #include "pacing.h"
 #include "rom.h"
 #include "run.h"
@@ -88,17 +89,18 @@ int xguardian_hp(int navi, int version) {
 }
 
 int xguardian_version(int navi, int depth) {
+	/* (the older Net's legend the run took: his form by his record and the Net, above the band: legend.h) */
+	if (run_legend_is(navi)) return legend_form(navi, depth);
 	int hp[4];
 	for (int v = 0; v < 4; ++v) hp[v] = xguardian_hp(navi, v);
 	/* (threat 4, docs/game/meta/: as BN6's guardians come at EX from act 2) */
-	int v = pacing_xguardian_version(hp, pacing_act(depth), pacing_loop(depth), run.threat >= 4);
-	/* (BN5's Bass in a pool's roll no SP: his place there provisional until the strongest Navis' own placement, issue #1057;
-	 * docs/game/bosses/bn5-navis.md, BN5's Bass) */
-	return guardian_bn5_bass(navi) && v > 2 ? 2 : v;
+	return pacing_xguardian_version(hp, pacing_act(depth), pacing_loop(depth), run.threat >= 4);
 }
 
 int xguardian_hp_fought(int navi, int version, int depth) {
 	int hp = xguardian_hp(navi, version);
+	/* (a legend at his own HP, never held to the band: the fight beyond the act he was chosen for, docs/game/bosses/legends.md) */
+	if (hp >= 0 && run_legend_is(navi)) return hp;
 	return hp < 0 ? hp : pacing_xguardian_hp(hp, pacing_act(depth), pacing_loop(depth));
 }
 
@@ -222,7 +224,8 @@ static int kind_chip(int navi) {
 
 int xguardian_chip(int navi, int depth, int *code) {
 	*code = 26;
-	int id = guardian_team(navi) ? kind_chip(navi) : chip_at(navi, depth);
+	/* (a legend's GigaChip, in place of his Navi chip: legend.h) */
+	int id = run_legend_is(navi) ? legend_chip(navi) : guardian_team(navi) ? kind_chip(navi) : chip_at(navi, depth);
 	if (id <= 0) return 0;
 	/* (its letter where the folder holds it, else its *, else its first: a
 	 * guardian's Navi chip comes so, guardian_objs.c) */

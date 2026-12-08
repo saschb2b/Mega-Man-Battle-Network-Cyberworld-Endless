@@ -80,7 +80,8 @@ the Graveyard's (whatever dresses them) and the short net's dark way, the
 two nets' Navis share one pool by band: a coin of the seed and the act
 weighed by how many of each net's fit the act's band, each as likely,
 one of BN5's where it lands on his (the six, their five partners and
-Nebula's two, none that already guards a surface act of the run), else
+Nebula's two, none that already guards a surface act of the run; never
+one of [the older Net's legends](legends.md)), else
 BN6's own pick, its area's own Navis
 favoured as ever. Not the Nest (the Cybeast's), the Secret Area or an
 Undernet detour. Nothing is saved for it: a run continued without BN5's
@@ -107,59 +108,36 @@ overworld sprites in BN5's list 6 are not read yet, so they stand on the
 arena in a HeelNavi's body until they are. `--guardian 65` or `66` puts
 one in every deep act.
 
-**BN5's Bass, the deep's alone** (issue #1057, 7 December 2026, by the
-owner's standing call that a Navi with no Soul goes to the deep's pool).
+**BN5's Bass, the Undernet's legend** (issue #1057, 7 December 2026).
 BN5's Bass, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md), Bass),
-joins the deep's pool beside Nebula's two, no surface act's coin, and
-where BN5 dresses the Graveyard as its Nebula Area, his story's ground,
-he takes three places in the pool where any other takes one, as the six
-are their areas' own (`BASS_NEBULA` in `src/core/run.c`). He is guardian
-navi 21, a number no guardian held, inside rivals.sav's and the
-profile's room, so his record needed no new version; BN6's own Bass, the
-super boss of the Secret Area, stays navi 19 with his own record and his
-Gigas. *The design*, by the game-design skill: the dialectic is the meta
-layer's, what you bring against what you find, met at a deep act's end;
-the pattern is meta as variety (core loop lack 5: a veteran's deep acts
-meet someone new) and parity (his band, staging and Guardian Data a
-guardian's). His pay is his Guardian Data's without a chip: BN5's Team
-Colonel ROM has no Bass Navi chip, and BassAnly and the Bass Giga, his
-reward rows' and BN6's super boss's, stay the super boss's own (a Giga
-from a pool roll would be power the run did not choose, and would empty
-the super boss's reward). He looks and speaks as BN6's Bass, the same
-Navi (BN6's face and cloaked sprite, our lines in his cold voice), his
-epithet the older net's; in battle he is BN5's, V1 to SP by the six's
-rule below but never SP (V3 at most, `xguardian_version`). The place is
-provisional: the strongest moved Navis (Duo, both Basses, Nebula Grey,
-DarkMegaMan) are to be placed and balanced together, perhaps as super
-bosses with their own introduction, by a session of their own after they
-merge (the owner's direction of 7 December 2026). `--guardian 21` puts
-him in every deep act.
-**Nebula Grey, the last act's** (issue #1057, 7 December 2026). BN5's
-last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),
-Nebula Grey), guards where his game set him: the run's last act, the
-Graveyard's, where BN5 dresses it as its Nebula Area, in half those runs
-(a coin of the seed, "NGEY", as the six guard their areas), ahead of the
-deep's pool's roll; in the other half, and wherever another area dresses
-the Graveyard, the pool stands as before, and he is in no pool. He is
-guardian navi 22, one of the numbers no guardian held (21-23, inside
-rivals.sav's and the profile's room, so no save grows; Bass 21,
-DarkMegaMan 23). His battle plays BN5's Final Battle (song 0x17, his two
-story records'; [BN5's music in a run](../../multirom/music.md)), the area's
-prelude before it; his band, version and HP by the six's rule below. He
-has no Soul and BN5 no Navi chip of his: his Guardian Data pays its HP
-and zenny without a chip. He has no overworld sprite in BN5, so he stands
-in a HeelNavi's body as Nebula's two, and speaks as the dark, never as a
-Navi. `--guardian 22` puts him in every deep act. *The design*, by the
-game-design skill: the dialectic is the run's, prepare or press on, at
-its end, the last act's guardian its last test, where the run's dress
-says whose net this is (the honest telegraph: Nebula Area's look, its
-theme, then its master); the pattern a capstone at the end of a bounded
-arc, and variety a veteran meets (the core loop's lack 5) without a
-power across runs. Not a super boss: those keep BN6's own staging and a
-place no act's guardian has; he is the act's guardian, parity with the
-six. Weighed and left out: every deep act's pool (a final boss as one roll
-among many undersells him) and the short net (its acts end before the
-Graveyard).
+guards no act: he is one of [the older Net's legends](legends.md), offered
+at act 5's fork where BN5 dresses the Undernet, where its net records set
+his SP, and in no pool. For a few hours of that day he was a guardian of
+the deep's pool, three places of it where BN5 dresses the Graveyard; the
+placement of the nine as one design made him a legend. He is guardian navi
+21, a number no guardian held, inside rivals.sav's and the profile's room,
+so his record needed no new version; BN6's own Bass, the super boss of the
+Secret Area, stays navi 19 with his own record. He looks and speaks as
+BN6's Bass (BN6's face and cloaked sprite, our lines), his epithet the
+older net's; in battle he is BN5's.
+
+**Nebula Grey, the Graveyard's legend** (issue #1057, 7 December 2026).
+BN5's last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),
+Nebula Grey), guards no act: he is one of [the older Net's legends](legends.md),
+offered at the fork before the endless net's last act where BN5 dresses
+the Graveyard as its Nebula Area, his way beside the act's own, above the
+band (V2 2500 at a first meeting, V3 3000 once beaten, SP 4000 on later
+Nets) and staged as the super bosses are. For a few hours of that day he
+was the last act's guardian in half those runs, his HP held to the band;
+the placement of the nine as one design made him a legend. He is guardian
+navi 22, one of the numbers no guardian held (21-23, inside rivals.sav's
+and the profile's room, so no save grows; Bass 21, DarkMegaMan 23). His
+battle plays BN5's Final Battle (song 0x17, his two story records';
+[BN5's music in a run](../../multirom/music.md)). He has no Soul and BN5
+no Navi chip of his: his data pays a GigaChip, HolyDrem. He has no
+overworld sprite in BN5, so he stands in a HeelNavi's body as Nebula's
+two, and speaks as the dark, never as a Navi. `--dev legend=22` at
+`--run-depth 16` puts him at the act's end.
 
 **His band**. BN5's story holds a record for each of them at
 V1, V2 and V3, its net one at SP ([Navis moved into BN6's battle engine](../../rom/navis.md), BN5's Navis). He is

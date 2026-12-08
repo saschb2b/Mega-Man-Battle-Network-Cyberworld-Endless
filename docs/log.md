@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-08
+* **Update**: engine/saves.md (Platform boundary: each save file flushed to the disk before its rename, and its folder after, discussion #1060).
+
 ## 2026-12-07
 * **Update**: multirom/bn4-navis.md (KendoMan built: his test of a chip in use through the players' AI flags, two leaves copied, byte tables kept raw, his own sprite outside a movs, his banner name 746, his banner attack's fade a frame longer, the comparator's rules; kendoman_v1 PASS), rom/bn4.md (KendoMan derived), game/bosses/bn4-navis.md (KendoMan in the tournament's rounds, SlashMan his kin), multirom/bn4-chips.md (KendoMan's Navi chip, the fifth).
 * **Update**: multirom/bn4-navis.md (Bass built: on seat 13, BN4's ShadeMan's, his records' own version bytes, his call after the present as BN6's post hook, his three-way palette, his init's tail from a store, his own battle sprite drawn by his objects, BN4's barrier on BN6's by row, a story flag dropped; the comparator's sprite-cache numbers and off-field leftovers), rom/bn4.md (Bass derived), game/bosses/bn4-navis.md (Bass in the deep's pool where BN4's Undernet dresses it, no tournament, no Navi chip), code/emu.md (bn4_navis_other.h: SparkMan's, BurnerMan's and Bass's routines apart from bn4_navis.h).

@@ -1,0 +1,1 @@
+The older Net's legends (issue #1057; docs/game/bosses/legends.md): Nebula Grey is no longer the last act's guardian in half the runs BN5 dresses the Graveyard (src/core/run.c, deep_xguardian), and a legend's way taken at a deep fork gives his act's arena the super bosses' 7 x 7 (src/net/net_gen.c).

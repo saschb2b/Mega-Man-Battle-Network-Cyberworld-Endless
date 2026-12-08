@@ -83,6 +83,10 @@ critique smells, the transitions budget.
 
 ## Where each stands
 
+Beside them since 7 December 2026 stand [the older Net's legends](legends.md),
+BN5's and BN4's last bosses and Basses: no super bosses of BN6's, but staged
+as these are, each an optional way at a deep fork of the endless net.
+
 1. **The Cybeast Gregar, at the bottom of every endless Net.** The
    endless net's Nest (layer 19, and every nineteenth after it) is the
    Cybeast's den: Gregar there, not one of the Nest's copies, in BN6's

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "BN4's Navis as guardians"
-description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo in the last act's deep pool: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
+description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo, one of the older Net's legends: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
 tags: [game, bosses, bn4, design]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
 sources:
@@ -88,37 +88,34 @@ yet moved (NumberMan, VideoMan) can join as each is proved.
 Duo, BN4's last foe, proved on 7 December 2026
 ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md), Duo built), is
 in no net record of BN4's: he is met at the story's end alone. So he
-guards no surface act and no area BN4 dresses; he joins the deep's pool
-of the run's **last act** alone, in one run of four (a coin of the seed),
-one place as each of its other Navis when he is in it,
-as Nebula's story Navis keep to the deep's pool (the owner's rule of 12
-November 2026, [BN5's Navis](bn5-navis.md)). The last act's band (1200 to
-2000) is the one band his V1's 2000 HP fits whole: in the fifth act's he
-would be fought capped at 1500, a final boss made smaller. Never in the
-tournament's rounds: BN4's bracket draws no plate of his. The climax the
-pool feeds (the loop's last guardian before the Nest) is where BN4 puts
-him; the dialectic it serves is the end of a run being BN4's end too, a
-rare sight of the older Net's last foe, not a wall every run meets (one
-place among the pool's, in a quarter of the runs). **Provisional**: the
-strongest Navis moved by issue #1057 (Duo, both Basses, Nebula Grey,
-DarkMegaMan) are to be placed and balanced together, perhaps as super
-bosses with an introduction of their own; until then Duo keeps to this
-conservative place. `--guardian 58` (34 plus his seat, 24) puts him
+guards no surface act and no area BN4 dresses, and he is in no pool: he
+is one of [the older Net's legends](legends.md), offered at the fork
+before the endless net's last act where BN5 does not dress the Graveyard
+as its Nebula Area, his way beside the act's own, above the band (V2 2500
+at a first meeting, V3 3000 once beaten, SP 3500 on later Nets) and
+staged as the super bosses are; his data pays a GigaChip (RedSun once it
+plays, BugCurse until then). For a few hours of 7 December 2026 he was
+provisionally in the last act's deep pool in one run of four; the
+placement of the nine as one design made him a legend. Never in the
+tournament's rounds: BN4's bracket draws no plate of his. `--dev legend=58`
+at `--run-depth 16` puts him at the act's end; `--guardian 58` (34 plus his seat, 24) puts him
 in every act another game's areas dress, for a look.
 
-**Bass**, moved on 7 December 2026 (his place provisional: the strongest new Navis are placed and balanced together once moved, the owner's direction of 7 December 2026) ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md),
-Bass built), is the deep's alone, as BN4's records set him in its Undernet
-alone (group 0x94): where BN4's Undernet dresses a deep act he joins its
-pool as a third of that area's beside SearchMan and JunkMan, each as
-likely, none of them already guarding a surface act. The call, by the
-game-design skill: the dialectic is variety at the act's end, the
-telegraph honest (BN4's Undernet tiles and song say whose net this is),
-and BN6's own Bass keeps his place apart, the Secret Area's super boss
-([Super bosses](super-bosses.md)): BN4's is an older Net's wanderer met
-in its depths, not the session's. He fights in no tournament (BN4's
-bracket never fields him: no plate, `xguardian_bn4_plate` -1). His
-three records count as V1 (Bass, 2000), V2 (BassSP, 3000) and V3 and SP
-(BassXX, 4000), his HP capped to the deep's band as every guardian's.
+**Bass**, moved on 7 December 2026 ([BN4's Navis in BN6's engine](../../multirom/bn4-navis.md),
+Bass built), is in no pool: BN4's records set him in its Undernet alone
+(group 0x94), so he is the Undernet's one of [the older Net's legends](legends.md),
+offered at the fork before the endless net's fifth act where BN4's
+Undernet dresses it, his way beside the act's own, above the band (Bass
+2000 at a first meeting, BassSP 3000 once beaten, BassXX 4000 on later
+Nets), staged as the super bosses are; his data pays a GigaChip (BlakBarr
+once it plays, BugCurse until then). His pull request first set him in
+that area's deep pool beside SearchMan and JunkMan, his HP capped to its
+band; `guardian_legend` keeps him out of it. BN6's own Bass keeps his
+place apart, the Secret Area's super boss ([Super bosses](super-bosses.md)):
+BN4's is an older Net's copy met in its depths, and knows it. He fights
+in no tournament (BN4's bracket never fields him: no plate,
+`xguardian_bn4_plate` -1). `--dev legend=47` at `--run-depth 13` puts him
+at the act's end.
 
 ## His band
 
@@ -190,8 +187,8 @@ as EX, SP):
 | BurnerMan | HeatMan | the same element |
 | MetalMan | GroundMan | no element: a fist that breaks the field |
 | LaserMan | EraseMan | no element: a deleter's beam down the row |
-| Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip) |
-| Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: his Data gives no Navi chip |
+| Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip); as a legend his data pays a GigaChip instead |
+| Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: as a legend his data pays a GigaChip |
 | KendoMan | SlashMan | no element: a swordsman |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`

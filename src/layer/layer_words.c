@@ -113,7 +113,7 @@ ShopWords dealer_words(const DealerTalk *d) {
 	 * greeting alone) */
 	/* (a super boss never met: no word on the net, only its fear; docs/
 	 * docs/game/bosses/super-bosses.md) */
-	if (super_boss(navi) && !d->tells)
+	if (super_grand(navi) && !d->tells)
 		snprintf(word, sizeof word, "Something's waiting at the end of %s...|Even I don't go near it!",
 			guardian_area_in_text(run.biome, run.side_kind));
 	else if (navi > 0 && d->tells)
@@ -183,6 +183,7 @@ const char *rumor_words(int navi) {
 	static char rumor[200];
 	/* (a super boss's: what the net feels of him, never his name) */
 	if (super_boss(navi)) return super_rumor(navi);
+	if (run_legend_is(navi)) return legend_rumor();
 	snprintf(rumor, sizeof rumor, "Did you hear?|A copy of %s guards the end of %s!|Word is,%s", guardian(navi)->name,
 		guardian_area_in_text(run.biome, LAYER_NORMAL), guardian_rumor(navi));
 	return rumor;

@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:04:02Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T00:24:31Z }
 ---
 
 # Portable saves
@@ -567,3 +567,13 @@ hands a chosen or dropped file to `cw_saves_import` as
 bytes the core made through `Module.savesDownload`; it never reads or
 writes the format itself. The saves, their Undo and the settings stay in
 IndexedDB.
+
+Each save file is written beside itself as `NAME.tmp`, flushed to the
+disk (`fsync`, where the system has it, best effort), renamed over the
+old one, and its folder flushed too (`save_file_write`,
+`src/core/save_queue.c`). Without the flush a system that stopped
+without writing out its cache, a jailbroken PS5's crash in rest mode or
+a cut power, kept the rename and lost the data: an empty `run.state` or
+a torn `profile.sav`, which the checks under
+[Carrier and manifest](#carrier-and-manifest) call Damaged
+(discussion #1060).

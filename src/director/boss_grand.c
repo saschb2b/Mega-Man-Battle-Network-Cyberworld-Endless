@@ -18,6 +18,7 @@
 #include "gamecall.h"
 #include "gfx.h"
 #include "guardians.h"
+#include "legend.h"
 #include "run.h"
 #include "super_lines.h"
 #include "talk.h"
@@ -83,8 +84,15 @@ static void grand_card(void) {
 	const Guardian *gd = guardian(G.g.navi);
 	const char *top, *sub;
 	char name[40];
-	super_card(G.g.navi, G.g.version, run.depth, &top, &sub);
-	snprintf(name, sizeof name, "%s%s", gd->name, super_suffix(G.g.navi, G.g.version));
+	/* (an older Net's legend: his game's name for his form, legend_lines.c) */
+	if (run_legend_is(G.g.navi)) {
+		int step = legend_step(G.g.navi, run.depth);
+		legend_card(G.g.navi, step, &top, &sub);
+		snprintf(name, sizeof name, "%s", legend_name(G.g.navi, G.g.version));
+	} else {
+		super_card(G.g.navi, G.g.version, run.depth, &top, &sub);
+		snprintf(name, sizeof name, "%s%s", gd->name, super_suffix(G.g.navi, G.g.version));
+	}
 	cinema_title_grand(top, name, sub, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), CARD_FRAMES);
 }
 
@@ -117,8 +125,8 @@ bool grand_enter(int t, bool there) {
 }
 
 bool grand_fall(int t) {
-	if (G.g.navi == SUPER_BASS) {
-		/* he goes as BN6's Bass goes: its sound, a white */
+	if (G.g.navi != SUPER_CYBEAST) {
+		/* he goes as BN6's Bass goes: its sound, a white (an older Net's legend too) */
 		if (t == 1) {
 			cinema_whiteout(8, 24, 30);
 			play(G.g.depart);

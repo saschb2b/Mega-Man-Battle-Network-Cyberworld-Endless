@@ -72,6 +72,7 @@ static int guardian_words(char *buf, int k, int size) {
 		if (tip) ADD("@M %s|", tip);
 	} else if (navi == SUPER_CYBEAST) ADD("@M Something huge waits at the end...|@M It's growling,Lan. Like the beast in me.|");
 	else if (navi == SUPER_BASS) ADD("@M A dark signal waits at the end...|@M It doesn't feel like a copy,Lan.|");
+	else if (run_legend_is(navi)) ADD("%s", legend_brief(navi, false));
 	else if (guardian_heard()) ADD("@M Word is,%s waits at the end!|", guardian(navi)->name);
 	else ADD("@M A strong Navi's signal waits at the end...|");
 	/* (the Net's clock: his copy a tenth stronger a notch, docs/world/home/) */
@@ -385,6 +386,7 @@ static int arena_ahead(char *buf, size_t n) {
 	if (navi == SUPER_CYBEAST)
 		return snprintf(buf, n, "%s", known ? "@M The Cybeast's den is just ahead,Lan!|@M " : "@M The growling's coming from just ahead!|@M ");
 	if (navi == SUPER_BASS) return snprintf(buf, n, "%s", known ? "@M Bass is just ahead,Lan!|@M " : "@M That dark signal's just ahead,Lan!|@M ");
+	if (run_legend_is(navi)) return snprintf(buf, n, "%s", legend_last_stop(navi, known));
 	if (known || guardian_heard()) return snprintf(buf, n, "@M %s's arena is just ahead,Lan!|@M ", guardian(navi)->name);
 	return snprintf(buf, n, "@M The guardian's arena is just ahead,Lan!|@M ");
 }

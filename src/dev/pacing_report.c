@@ -541,10 +541,8 @@ static int older_guardians(FILE *out) {
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (xguardian_partner(navi)) flagged += deep_guardian(out, xguardian_partner(navi));
 	older_by_act(out);
-	/* (and Nebula's two and BN5's Bass, the deep's alone: docs/game/bosses/bn5-navis.md) */
+	/* (and Nebula's two, the deep's alone: docs/game/bosses/bn5-navis.md) */
 	for (int navi = GUARDIAN_NEBULA_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) flagged += deep_guardian(out, navi);
-	flagged += deep_guardian(out, GUARDIAN_BN5_BASS);
-	flagged += deep_guardian(out, GUARDIAN_NEBULA_GREY);   /* (BN5's last boss, the Graveyard's where BN5 dresses it) */
 	return flagged;
 }
 
@@ -584,6 +582,7 @@ int pacing_report_run(const char *path) {
 	families_report(out);
 	flagged += pacing_groups_report(out) + pacing_arcs_report(out);
 	super_report(out);
+	flagged += pacing_legends_report(out);
 	clock_report(out);
 	jobs_report(out);
 	home_shop_report(out);

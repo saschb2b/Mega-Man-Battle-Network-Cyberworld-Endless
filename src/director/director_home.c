@@ -23,12 +23,12 @@
 #include "flags.h"
 #include "gamecall.h"
 #include "lanhp.h"
+#include "legend.h"
 #include "mapslot.h"
 #include "meta.h"
 #include "net.h"
 #include "pacing.h"
 #include "run.h"
-#include "shop.h"
 #include "home_places.h"
 #include "lan_house.h"
 #include "town.h"
@@ -50,6 +50,11 @@ static int next_act(void) { return (run.depth - 1) % CYCLE_LAYERS / 3; }
 static void work_out_ways(void) {
 	nways = run_ways(next_act(), meta_dark_way_open(), ways, &sealed);
 	taken = 0;
+	/* (the older Net's legend's way beside the act's own, where the act offers one: the same area, the legend in its guardian's
+	 * place, chosen or passed by here and nowhere else; the last choice's forgotten, docs/game/bosses/legends.md) */
+	run_legend_take(0, 0);
+	int legend = legend_offered(next_act());
+	if (legend && nways < HOME_WAYS) ways[nways++] = (RunWay){ ways[0].biome, legend, legend, false, true };
 	nolder = pacing_older_acts(run.depth, older);
 	if (!emu_debug_on()) return;
 	for (int k = 0; k < nways; ++k) {
@@ -147,7 +152,9 @@ bool home_take_way(int k) {
 	/* (the Nest's act is past the run's order: a special route's second
 	 * way changes its guardian alone) */
 	if (ways[k].biome != BIOME_NEST) run.biome_order[act] = (uint8_t)ways[k].biome;
-	run.boss_order[ways[k].biome] = (uint8_t)ways[k].navi;
+	/* (a legend's way leaves the area's own guardian his place for the next Net: the legend waits in it for this act alone) */
+	run_legend_take(act, ways[k].legend ? ways[k].navi : 0);
+	if (!ways[k].legend) run.boss_order[ways[k].biome] = (uint8_t)ways[k].navi;
 	/* (a special route's way: its layer's words and card say so) */
 	run.route_way = (uint8_t)(ways[k].route ? act + 1 : 0);
 	taken = k;

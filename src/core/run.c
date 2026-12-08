@@ -99,19 +99,11 @@ static bool xguardian_fits(int navi, int act) {
 /* (the older net's Navi `navi` a candidate for deep act `act` in `biome`: fought here, fitting its band, guarding no surface
  * act of the run already) */
 static bool deep_candidate(int navi, int act, int biome) {
+	/* (the older Net's legends are no pool's: offered at the deep forks alone, docs/game/bosses/legends.md) */
+	if (guardian_legend(navi)) return false;
 	bool taken = false;
 	for (int a = 0; a < 4; ++a) taken |= run.biome_order[a] != biome && dressed_xguardian(a, run.biome_order[a]) == navi;
 	return navi && !taken && xguardian_fightable(navi) && xguardian_fits(navi, act);
-}
-
-#define LAST_ACT 5         /* (the run's last act, Duo's alone: docs/game/bosses/bn4-navis.md, Duo) */
-/* (and Duo, BN4's last foe, in the run's last act alone, whose band holds his V1's 2000 HP whole, in one run of four by a coin
- * of the seed: provisional, a rare sight until the strongest Navis' placement is decided together, docs/game/bosses/
- * bn4-navis.md, Duo): cand's count with him */
-static int deep_duo(int act, int biome, int *cand, int n) {
-	uint32_t duo = (run.seed ^ 0x44554F31u) * 2654435761u;   /* "DUO1" */
-	if (act == LAST_ACT && (duo >> 24 & 3) == 0 && deep_candidate(GUARDIAN_BN4_DUO, act, biome)) cand[n++] = GUARDIAN_BN4_DUO;
-	return n;
 }
 
 /* (BN4's own of its deep group alone, met nowhere else, into cand from n on where BN4's area `x` dresses the act: LaserMan, no
@@ -123,25 +115,6 @@ static int deep_bn4_alone(const NetAreaDef *x, int act, int biome, int *cand, in
 }
 
 #define DECEMBER_GUEST 3   /* (ColdMan's places more in the deep's pool in December) */
-#define BASS_NEBULA 2      /* (BN5's Bass's places more where BN5 dresses the act as its Nebula Area) */
-
-/* (the act's area dressed by BN5 as its Nebula Area: BN5's area that dresses the Graveyard) */
-static bool nebula_area(const NetAreaDef *x) { return x && x->xrom - 1 == XROM_BN5_COLONEL_US && x->like == BIOME_GRAVEYARD; }
-
-/* (BN5's Bass, the deep's alone, no Soul (docs/game/bosses/bn5-navis.md, Bass): his places in the pool `cand` from `n`, three
- * where BN5 dresses the act as the Nebula Area, his story's, as BN5's net records put the six where they roam; the count after) */
-static int deep_bass(int *cand, int n, int act, int biome, const NetAreaDef *x) {
-	if (!deep_candidate(GUARDIAN_BN5_BASS, act, biome)) return n;
-	for (int k = 0; k <= (nebula_area(x) ? BASS_NEBULA : 0); ++k) cand[n++] = GUARDIAN_BN5_BASS;
-	return n;
-}
-
-/* (BN5's last boss, Nebula Grey, the run's last act's where BN5 dresses the Graveyard as its Nebula Area, in half those runs:
- * docs/game/bosses/bn5-navis.md, Nebula Grey) */
-static bool deep_grey(int act, int biome, const NetAreaDef *x) {
-	uint32_t g = (run.seed ^ 0x4E474559u) * 2654435761u;   /* "NGEY" */
-	return nebula_area(x) && (g >> 12 & 1) && deep_candidate(GUARDIAN_NEBULA_GREY, act, biome);
-}
 
 /* The deep acts' (the Undernet's and the Graveyard's areas, whatever
  * dresses them; docs/multirom/one-net.md: where they guard): both nets'
@@ -153,7 +126,7 @@ static bool deep_grey(int act, int biome, const NetAreaDef *x) {
  * run.boss_order). None that guards a surface act of the run already. */
 static int deep_xguardian(int act, int biome) {
 	int n6 = 0, n5 = 0, cand[2 * (GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1) + GUARDIAN_NEBULA_LAST - GUARDIAN_NEBULA_FIRST + 3 + DECEMBER_GUEST +
-	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1 + 1 + 1 + BASS_NEBULA];   /* (Duo's one, Bass's places) */
+	                         GUARDIAN_BN4_LAST - GUARDIAN_BN4_FIRST + 1];
 	for (unsigned i = 0; i < sizeof navis; ++i) n6 += pacing_guardian_miss(navis[i], act, 0, false, navi_hp) == 0;
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi)
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -166,7 +139,6 @@ static int deep_xguardian(int act, int biome) {
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
 	int a = run_dress(biome);
 	const NetAreaDef *x = a >= NET_AREAS ? net_area_def(a) : NULL;
-	n5 = deep_bass(cand, n5, act, biome, x);
 	for (int j = 0; x && x->xrom - 1 == XROM_BN4_RED_SUN_US && j < 2; ++j) {
 		int navi = xguardian_named(XROM_BN4_RED_SUN_US, x->xguard[j]);
 		if (deep_candidate(navi, act, biome)) cand[n5++] = navi;
@@ -176,8 +148,8 @@ static int deep_xguardian(int act, int biome) {
 	 * on a dark layer; docs/game/seasons/december.md) */
 	for (int k = 0; k < DECEMBER_GUEST && run_season() == SEASON_DECEMBER && deep_candidate(GUARDIAN_BN4_COLDMAN, act, biome); ++k)
 		cand[n5++] = GUARDIAN_BN4_COLDMAN;
-	if (deep_grey(act, biome, x)) return GUARDIAN_NEBULA_GREY;
-	n5 = deep_duo(act, biome, cand, n5);
+	/* (BN5's last boss, Nebula Grey, is no act's guardian: the older Net's legend of its Nebula Area, his way offered at the
+	 * last act's fork, docs/game/bosses/legends.md) */
 	if (!n5) return 0;
 	uint32_t h = ((run.seed ^ 0x44454550u) + (uint32_t)act * 0x9E3779B9u) * 2654435761u;   /* "DEEP" */
 	uint32_t k = (h >> 8) % (uint32_t)(n5 + n6);
@@ -202,6 +174,8 @@ int run_guardian(int biome) {
 	 * which the run's order need not hold: the layer's act) */
 	int p = (run.depth - 1) % CYCLE_LAYERS;
 	if (act < 0 && biome == run.biome && p < 18) act = p / 3;
+	/* (the older Net's legend, where the run took his way at the act's fork: docs/game/bosses/legends.md) */
+	if (act >= 0 && act < 6 && run_legend_at(act)) return run_legend_at(act);
 	int x = act >= 0 && biome >= 0 && biome < BIOME_COUNT ? run_xguardian_at(act, biome) : 0;
 	return x ? x : biome >= 0 && biome < MAX_BIOMES ? run.boss_order[biome] : 0;
 }
@@ -213,7 +187,8 @@ int run_layer_guardian(void) {
 
 void run_debug_guardian(int navi) {
 	if (guardian_moved(navi)) run_debug_xguardian = navi;
-	else for (int b = 0; b < MAX_BIOMES; ++b) run.boss_order[b] = (uint8_t)navi;
+	/* (the areas' alone: the room past them holds the legend taken, RUN_LEGEND_*) */
+	else for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)navi;
 }
 
 void run_new(uint32_t seed) {
@@ -459,10 +434,10 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	 * way to it, its second guardian: docs/game/liberation/special-routes.md) */
 	if (act >= nest_act()) {
 		int g = run.boss_order[BIOME_NEST];
-		way[0] = (RunWay){ BIOME_NEST, g, g, false };
+		way[0] = (RunWay){ BIOME_NEST, g, g, false, false };
 		if (!route) return 1;
 		g = run_nest_second();
-		way[1] = (RunWay){ BIOME_NEST, g, g, true };
+		way[1] = (RunWay){ BIOME_NEST, g, g, true, false };
 		return 2;
 	}
 	int alt_navi = 0, dark_navi = 0, alt = run_route_alt(act, &alt_navi);
@@ -475,7 +450,7 @@ int run_ways(int act, bool dark_open, RunWay way[3], bool *sealed) {
 	if (route && alt >= 0 && dark < 0 && (b[2] = route_third(act, alt, alt_navi, &navi[2])) >= 0) n = 3;
 	for (int k = 0; k < n; ++k) {
 		int x = run_xguardian_at(act, b[k]);
-		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], route && k == 2 && !(dark >= 0 && dark_open) };
+		way[k] = (RunWay){ b[k], navi[k], x ? x : navi[k], route && k == 2 && !(dark >= 0 && dark_open), false };
 	}
 	return n;
 }

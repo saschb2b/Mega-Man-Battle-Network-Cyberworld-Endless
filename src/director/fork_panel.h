@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* a way's kind: its shape on the slot and before its name (fork_panel_draw.c) */
-enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_MISSED, WAY_KINDS };
+enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_MISSED, WAY_LEGEND, WAY_KINDS };
 /* ... a way no A takes, shown for what would open it: the dark way sealed,
  * a dark layer's route left unfound (docs/game/ways-on.md, The teases) */
 #define WAY_SHUT(kind) ((kind) == WAY_SEALED || (kind) == WAY_MISSED)
