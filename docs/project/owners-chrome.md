@@ -3,7 +3,7 @@ type: Process
 title: "Working through the owner's Chrome"
 description: "How an agent works on the project's outside pages (Discord, itch.io, YouTube Studio, Buy Me a Coffee) through Claude in Chrome, the owner's signed-in browser: a window that stopped drawing, which pages save on a scripted click and which need a real one, native file pickers, and editing the owner's own Discord message."
 tags: [project, discord, itch, youtube]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:30:00Z }
 sources:
   - { id: notes, title: "Agents' notes from the itch.io page (2026-10-25 on), the Discord server's set-up (2026-11-19, 2026-11-29) and Buy Me a Coffee's page (2026-11-29)", resource: "Claude's memory folder on the owner's machine, outside the repository" }
 ---
