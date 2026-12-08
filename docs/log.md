@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-08
+* **Update**: engine/emulation/free-space.md (An overrun is told: the claims keep every range, the list grown where it held 2,048 and looked at nothing past them; an entry in a table another installer grew and a hook on another's moved code claimed as the owner's; December 2026's five overlaps with all three ROMs, none a clobber, the tables read and the installs' record the same), engine/emulation/memory.md (the claims' count with all three ROMs, the state's claims line), rom/navis.md (the companion overlay's kinds the Souls take, 61 and 63, claimed as the Navis' room's, the tables read after the start), devtools/scenarios.md (the state's claims line, xrom_claims).
 * **Update**: project/owners-chrome.md (Discord's row: how a post's Publish was pressed for 0.26.0, the toolbar's button by its ref, then the dialog's confirm).
 * **Update**: GUIDE.md (0.26.0: the older Net's legends, LaserMan among BN4's deep guardians, the tournament's four new Navis, ColdMan in December, a dark layer's Darkloid by ROM, and the dark layers on BN6's ROM alone, where the Crosses join).
 * **Update**: engine/emulation/hooks.md (the hook table's room 320 from 240, its buckets 16 bits and 512: a dark layer's board with ProtoSoul held and both other ROMs read asked 241 once DarkMegaMan's and Nebula Grey's song's hooks came in, and player_body's spawn was refused).
