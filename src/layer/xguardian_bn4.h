@@ -18,12 +18,15 @@ int xguardian_bn4_navi(int k);
 int xguardian_bn4_v1(int navi);
 /* His name, epithet and colour on a card; NULL for one not proved */
 const Guardian *xguardian_bn4_look(int navi);
-/* His plate on BN4's bracket: BN4's own entrant id (BN4_ENTRANT_ID, GutsMan's 0x00); -1 none */
+/* His plate on BN4's bracket: BN4's own entrant id (BN4_ENTRANT_ID, GutsMan's 0x00); -1 none (Bass's: no tournament fields him) */
 int xguardian_bn4_plate(int navi);
 /* Whether he is met in the deep acts alone, where an area of BN4's of group `group` dresses them: a Navi of BN4's deep group
- * (its records' 0x94, BN4_GROUP_DEEP) with no plate on its bracket and no sprite on its net (LaserMan), in the deep's pool
+ * (its records' 0x94, BN4_GROUP_DEEP) with no plate on its bracket (LaserMan, Bass), in the deep's pool
  * (run.c) and in no tournament (bracket.c) */
 bool xguardian_bn4_deep(int navi, int group);
+/* His BN4 enemy id at `version` (0 V1 .. 3 SP): his V1's and the next three, or his last where he has fewer (Bass's three:
+ * Bass, BassSP, BassXX, his XX at V3 and SP too); -1 none */
+int xguardian_bn4_id(int navi, int version);
 /* His HP at `version` (0 V1 .. 3 SP) in BN4's records, -1 none; his element there (ELEM_* 1-4, 0 none) */
 int xguardian_bn4_hp(int navi, int version);
 int xguardian_bn4_element(int navi);

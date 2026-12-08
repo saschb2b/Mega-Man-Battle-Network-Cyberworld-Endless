@@ -1,5 +1,5 @@
-/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan and LaserMan (docs/rom/bn4.md, ColdMan derived,
- * LaserMan derived; docs/multirom/bn4-navis.md), apart from bn4_navis.h, which includes it: the attack-name banner they share
+/* Battle Network 4: Red Sun (USA)'s Navis of the other build moved last, ColdMan and LaserMan, and Bass past BN4's seats (docs/rom/bn4.md,
+ * ColdMan derived, LaserMan derived, Bass derived; docs/multirom/bn4-navis.md), apart from bn4_navis.h, which includes it: the attack-name banner they share
  * (BN4_CHIP_BANNER*), ColdMan's ice cube, LaserMan's calls before his pre-step and his Holes. */
 #ifndef CW_BN4_NAVIS_OTHER_H
 #define CW_BN4_NAVIS_OTHER_H
@@ -64,5 +64,24 @@
                                        * column and row by 0x0800A192, less one each by the RNG's bit 0, held to columns 1-5, rows 1-2) */
 #define BN4_SINE          0x08005D98u /* the sine table (0x80 signed halfwords; BN6's at 0x080065E0, the same bytes) */
 #define BN4_COSINE        0x08005E18u /* the cosine table (BN6's at 0x08006660) */
+
+/* Bass, the fourteenth, past BN4's 25 seats (BN4_V1_BASS, BN4_BASS_SEAT; tools/xnavirecipe_bn4.py; docs/multirom/bn4-navis.md, Bass
+ * built): his own battle sprite (list 2 0x19) drawn by his companion, an object's kinds and his afterimage, his XX's barrier */
+#define BN4_BASS          0x080C4694u /* his type's routine (BN4_T1_TYPES[BN4_NAVI_TYPE_BASS]): jump table 0x080C46AC (init 0x080C46B8,
+                                       * update 0x080C4730: pre-step, runner, present, then BN4_BASS_POST; dying BN4_NAVI_DYING) */
+#define BN4_BASS_STATES   0x080C474C  /* his state table: BN4's generic Navi 0-1, his own 2-3 ending in BN4's, generic 4-5, his own 6-12 */
+#define BN4_BASS_PALETTE  0x080C46D6u /* his palette by version: 0 his Bass's (0), 7 his SP's (3), 9 every other (his XX's, 1), then
+                                       * BN4's palette set (0x08002DEC) */
+#define BN4_BASS_TAIL     0x080C4722u /* his init past his companion's spawn (the first kind's 0x57 drawing his battle sprite, its r4
+                                       * 0x0E001908, kept at his +0x7C): his +0x74 10 (his XX's barrier's wait), +8 4, his update */
+#define BN4_BASS_POST     0x080C4E4Eu /* his update's call after the present: his XX's (version 1) barrier, BN4's kind 4 (150 HP) by
+                                       * BN4_BARRIER_SET when +0x74 counts down to 0 (sound 0x125), its look the fourth kind's 0x4B
+                                       * spawned again while it holds (0x080E74B4) */
+#define BN4_BASS_DELETED  0x080C4780u /* his state 2 (deleted): BN4's event flag 0x6F set (BN4_EVENT_FLAG_SET) where his version is
+                                       * not 0, then BN4's generic 2 */
+#define BN4_EVENT_FLAG_SET 0x08025048u /* an event flag set (r0 << 8 | r1, its bit in the flags at r10's +0x48) */
+#define BN4_BASS_EFFECTS  0x080C4D5Au /* his effects by r1 (0 0x5B, 1 0x5C), spawned at 0x080C4D1A (BN4_SPAWN_EFFECT) */
+#define BN4_BASS_PANELS   0x080C4C34u /* a free panel of his side at random by the masks in r2 and r3 (wanted 0, refused 0x20 or
+                                       * 0x08000020: BN4_PANEL_FLAGS' side bit, an occupant's) and his own grid at his +0x60 */
 
 #endif

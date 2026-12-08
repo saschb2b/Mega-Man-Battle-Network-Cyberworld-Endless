@@ -60,6 +60,9 @@ static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST &&
 /* ... Duo, seat 24 (BN4's V1 id 224), BN4's last foe: the last act's deep pool alone, never the tournament's, no Navi chip of
  * BN4's (docs/game/bosses/bn4-navis.md, Duo) */
 #define GUARDIAN_BN4_DUO (GUARDIAN_BN4_FIRST + 24)
+/* ... Bass, seat 13 (BN4_BASS_SEAT: BN4's ShadeMan's, his V1 id 228 past BN4's 25 seats), the deep's alone where BN4's Undernet
+ * dresses it, never a tournament's (docs/game/bosses/bn4-navis.md, Where, and how often) */
+#define GUARDIAN_BN4_BASS (GUARDIAN_BN4_FIRST + 13)
 /* BN5's Nebula Navis of the story, LarkMan and GridMan (BN5's AI 17-18, bn5.h BN5_NAVI_LARKMAN and BN5_NAVI_GRIDMAN) as navis
  * 65-66 here, moved into BN6's engine (seats 17-18, docs/multirom/navis.md), a rival record each (rivals.sav's fifth version):
  * no Soul, met in the deep's pool of BN5's guardians alone (the owner's call of 12 November 2026, docs/game/bosses/bn5-navis.md,

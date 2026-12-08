@@ -61,8 +61,8 @@ static Encounter moved_encounter(int id, int version) {
 
 /* BN4's: his V1's id and the three after it */
 static Encounter bn4_encounter(int navi, int version) {
-	int v1 = xguardian_bn4_v1(navi);
-	return moved_encounter(v1 >= 0 && version >= 0 && version <= 3 ? xnavi_bn4_id(v1 + version) : -1, version);
+	int id = xguardian_bn4_id(navi, version);
+	return moved_encounter(id >= 0 ? xnavi_bn4_id(id) : -1, version);
 }
 
 Encounter xguardian_encounter(int navi, int version) {
@@ -72,12 +72,12 @@ Encounter xguardian_encounter(int navi, int version) {
 bool xguardian_bn4_fightable(int navi) {
 	int v1 = xguardian_bn4_v1(navi);
 	for (int v = 0; v1 >= 0 && v < 4; ++v)
-		if (xnavi_bn4_id(v1 + v) < 0) return false;
+		if (xnavi_bn4_id(xguardian_bn4_id(navi, v)) < 0) return false;
 	return v1 >= 0;
 }
 
 int xguardian_named(int xrom, int id) {
-	if (xrom == XROM_BN4_RED_SUN_US) return id >= BN4_NAVI_FIRST_ID ? GUARDIAN_BN4_FIRST + (id - BN4_NAVI_FIRST_ID) / 4 : 0;
+	if (xrom == XROM_BN4_RED_SUN_US) return id >= BN4_NAVI_FIRST_ID ? GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(id) : 0;
 	return xrom == XROM && id ? guardian_of_older(id) : 0;
 }
 
@@ -180,7 +180,7 @@ static int navi_chip_of(int navi, int v) {
  * Navi chips three a seat from Roll's (BN4_NAVI_CHIPS: V1, SP, DS); 0 none */
 static int bn4_chip_of(int navi, int v) {
 	int seat = navi - GUARDIAN_BN4_FIRST;
-	const XChipReg4 *r = guardian_bn4(navi) && navi != GUARDIAN_BN4_DUO ? xreg4_of(BN4_NAVI_CHIPS + 3 * seat + v) : NULL;   /* (BN4 has no Duo chip) */
+	const XChipReg4 *r = guardian_bn4(navi) && navi != GUARDIAN_BN4_DUO && navi != GUARDIAN_BN4_BASS ? xreg4_of(BN4_NAVI_CHIPS + 3 * seat + v) : NULL;   /* (BN4 has no Duo chip; Bass has none: his seat's three are BN4's ShadeMan's, his record DarkNeo's part) */
 	return r && !chips_sits_out(r->bn6) && chips_record(r->bn6) ? r->bn6 : 0;
 }
 
@@ -244,7 +244,7 @@ bool xguardian_navi_chip(int chip) {
 		}
 	/* (BN4's of the Navis a run meets: BN4_NAVI_CHIPS' three a seat) */
 	for (int k = 0; chip > 0 && k < xguardian_bn4_count(); ++k)
-		for (int v = 0; v < 3 && xguardian_bn4_navi(k) != GUARDIAN_BN4_DUO; ++v) {
+		for (int v = 0; v < 3 && xguardian_bn4_navi(k) != GUARDIAN_BN4_DUO && xguardian_bn4_navi(k) != GUARDIAN_BN4_BASS; ++v) {
 			const XChipReg4 *r = xreg4_of(BN4_NAVI_CHIPS + 3 * (xguardian_bn4_navi(k) - GUARDIAN_BN4_FIRST) + v);
 			if (r && r->bn6 == chip) return true;
 		}

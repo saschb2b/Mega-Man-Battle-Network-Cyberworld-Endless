@@ -393,8 +393,8 @@ into the battle engine).
   two instructions (`movs` then `adds #0xFF`) where a slot passes 0xFF. A
   guardian of the deep's pool alone since 12 November, as GridMan is
   ([BN5's Navis](../game/bosses/bn5-navis.md), Nebula's two).
-- **Bass** (AI 19, Navi AI 45, ids 0x3F4-0x3F7; `bass_v1`,
-  `bass_v1_keys`, `bass_sp`: PASS since 7 December 2026), BN5's Bass of
+- **Bass** (AI 19, Navi AI 45, ids 0x3F4-0x3F7; `bn5_bass_v1`,
+  `bn5_bass_v1_keys`, `bn5_bass_sp`: PASS since 7 December 2026), BN5's Bass of
   the story, issue #1057. *His seat:* 19, the first past Nebula's two
   (`XN_AI_OF`: the Nebula pair's run on, 45-47 for seats 19-21; ids
   `XN_MORE_IDS` + 4 (seat - 15)), his battle sprite list 2's 0x33, and a

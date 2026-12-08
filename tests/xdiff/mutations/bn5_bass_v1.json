@@ -1,0 +1,42 @@
+[
+ {
+  "name": "Bass's cape's sprite left at BN5's number",
+  "spec": "bn5_bass_v1",
+  "poke": [
+   "08CC28C0:10001308:4"
+  ],
+  "what": "the word his init hands his cape (the first kind's 0x57; BN5 0x08101F60, its copy at XN_BASS_CODE + 0xC0) left at BN5's list 2 0x13 where the recipe makes it his place, 0x33: list 2's 0x13 is BN6's own"
+ },
+ {
+  "name": "Bass's afterimages' sprite not renumbered",
+  "spec": "bn5_bass_v1",
+  "poke": [
+   "08CC3A2E:2213"
+  ],
+  "what": "the first kind's 0x29's load of his battle sprite (BN5 0x080C032A: movs r2,#0x13, its copy at XN_BASS_CODE + 0x122E) left at BN5's number"
+ },
+ {
+  "name": "Bass's afterimages spawned as his cape",
+  "spec": "bn5_bass_v1",
+  "poke": [
+   "08CC3B20:2057"
+  ],
+  "what": "the 0x29's spawner (BN5 0x080C041C: movs r0,#0x29, its copy at XN_BASS_CODE + 0x1320) made 0x57: the dispatch runs his cape's copy for them"
+ },
+ {
+  "name": "Bass's arm's sprite left at BN5's number",
+  "spec": "bn5_bass_v1",
+  "poke": [
+   "08D9025B:13:1"
+  ],
+  "what": "the image object's kind 0x12, his buster's arm (BN5 0x080B9AB7, the moved objects' copy at XN_OBJECTS + 0x5B), left at BN5's list 2 0x13"
+ },
+ {
+  "name": "Bass's state not renumbered",
+  "spec": "bn5_bass_v1",
+  "poke": [
+   "08CC2976:200C"
+  ],
+  "what": "his CurAction 12 (BN5 0x08102016: movs r0,#0xC, BN6's 14 past the two status states, its copy at XN_BASS_CODE + 0x176) left at BN5's number"
+ }
+]

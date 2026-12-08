@@ -1,5 +1,5 @@
 {
- "about": "Bass V1 (BN5's 0x16D, BN6's 0x3F4) at (5,2) against MegaMan at (2,2) with 2000 HP and cangard_v1_keys' 62 inputs by the battle's timer (buster shots, three held to charge, steps between the rows and columns), every draw of BN6's replayed from BN5's (rng=replay): Bass struck, MegaMan struck by his attacks",
+ "about": "BN5's Bass V1 (BN5's 0x16D, BN6's 0x3F4) at (5,2) against MegaMan at (2,2) with 2000 HP and cangard_v1_keys' 62 inputs by the battle's timer (buster shots, three held to charge, steps between the rows and columns), every draw of BN6's replayed from BN5's (rng=replay): Bass struck, MegaMan struck by his attacks",
  "kind": "differential",
  "foes": "16D@52",
  "mm": "22",

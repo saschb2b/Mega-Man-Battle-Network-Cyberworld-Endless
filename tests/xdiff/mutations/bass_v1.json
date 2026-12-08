@@ -1,42 +1,35 @@
 [
  {
-  "name": "Bass's cape's sprite left at BN5's number",
+  "name": "Bass's decision's CurAction off by one",
   "spec": "bass_v1",
   "poke": [
-   "08CC28C0:10001308:4"
+   "080C4916:200C"
   ],
-  "what": "the word his init hands his cape (the first kind's 0x57; BN5 0x08101F60, its copy at XN_BASS_CODE + 0xC0) left at BN5's list 2 0x13 where the recipe makes it his place, 0x33: list 2's 0x13 is BN6's own"
+  "what": "his decision's CurAction 9 (BN4 0x080C4916: movs r0,#9, the recipe's 0xB: his own from 6 BN6's from 8) made 0xC: BN6 runs his own state 10 where BN4 runs 9"
  },
  {
-  "name": "Bass's afterimages' sprite not renumbered",
+  "name": "Bass's decision's CurAction at BN4's number",
   "spec": "bass_v1",
   "poke": [
-   "08CC3A2E:2213"
+   "080C4894:2008"
   ],
-  "what": "the first kind's 0x29's load of his battle sprite (BN5 0x080C032A: movs r2,#0x13, its copy at XN_BASS_CODE + 0x122E) left at BN5's number"
+  "what": "his decision's CurAction 8 (BN4 0x080C4894: movs r0,#8, the recipe's 0xA) left at BN4's 8: BN6 runs his own state 8, BN4's 6, his decision again"
  },
  {
-  "name": "Bass's afterimages spawned as his cape",
+  "name": "Bass's 0x72's sound 0xBB at the pool's first slot",
   "spec": "bass_v1",
   "poke": [
-   "08CC3B20:2057"
+   "080DB7A4:2032"
   ],
-  "what": "the 0x29's spawner (BN5 0x080C041C: movs r0,#0x29, its copy at XN_BASS_CODE + 0x1320) made 0x57: the dispatch runs his cape's copy for them"
+  "what": "his 0x72's sound 0xBB (BN4 0x080DB7A4: movs r0,#0xbb, the recipe's pool slot 0x33) made the pool's first slot, 0x32: his 0x91 where BN4 plays 0xBB (the family's sounds)"
  },
  {
-  "name": "Bass's arm's sprite left at BN5's number",
+  "name": "Bass's afterimage kinds drawn with BN4's number",
   "spec": "bass_v1",
   "poke": [
-   "08D9025B:13:1"
+   "080CD59D:19:1",
+   "080CD5C5:19:1"
   ],
-  "what": "the image object's kind 0x12, his buster's arm (BN5 0x080B9AB7, the moved objects' copy at XN_OBJECTS + 0x5B), left at BN5's list 2 0x13"
- },
- {
-  "name": "Bass's state not renumbered",
-  "spec": "bass_v1",
-  "poke": [
-   "08CC2976:200C"
-  ],
-  "what": "his CurAction 12 (BN5 0x08102016: movs r0,#0xC, BN6's 14 past the two status states, its copy at XN_BASS_CODE + 0x176) left at BN5's number"
+  "what": "his third kind 0x02's kinds 30 and 40 (its table 0x080CD524, 4 bytes a kind, +1 the sprite's number: his battle sprite's list 2 0x19, the copy's 0x4D, own_sprite_to) left at BN4's 0x19: BN6's list 2 0x19 is another's sprite"
  }
 ]
