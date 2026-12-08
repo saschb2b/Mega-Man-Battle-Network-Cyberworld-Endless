@@ -99,6 +99,9 @@ OBJECTS = {
     0x75: "LaserMan's (0x080EA3F8; its routine BN4_CHIP_ROUTINES' 0x43, 0x080EA4A6): ColdMan's object (0x7B) instruction for "
           "instruction, but its spawner's call (his, 0x080CAD98), its type's number and the spawn's store of r7 at +0x30: the "
           "same waits (WAITS) and the same word (WORD)",
+    0x5F: "VideoMan's (0x080E8BA8; its routine BN4_CHIP_ROUTINES' 0x34, 0x080E8C56): ColdMan's object (0x7B) instruction for "
+          "instruction at other places, so BN6's Navi object's work on ColdMan's waits (WAITS) and his word (WORD; his spawner "
+          "0x080C7844 SHAPE_WORD's)",
     0x42: "MetalMan's (0x080E6A18; its routine BN4_CHIP_ROUTINES' 0x3C, his chips' third parameter its table's 0x10, the "
           "object six of BN4's Navis share): BN6's Navi object's states 0 and 4 instruction for instruction (MegaMan stepped out "
           "by BN4's fourth-kind 0x0C, 0x080E2D26, by his side, as GutsMan's; 0x1E frames; the Navi's spawner called the frame "
@@ -132,6 +135,8 @@ WAITS = {
                          "in"),
     0x75: ((0x0A, 0x14), "LaserMan's object waits as ColdMan's (0x080EA458, 0x080EA480: 0x0A, then 0x14 while his word is 0)"),
     0x66: ((0x0A, 0x14), "KendoMan's object, ColdMan's code (0x080E945C, 0x080E9484: the same counts at the same steps)"),
+    0x5F: ((0x0A, 0x14), "VideoMan's object, ColdMan's instruction for instruction (0x080E8BFC-0x080E8C12 its step out and first "
+                         "count, 0x080E8C36-0x080E8C42 its count while his word is 0, 0x080E8C50 its step in): the same waits"),
 }
 # A sound BN4's object plays as it steps MegaMan in, which BN6's Navi object does not: BN4's fourth-kind type -> (the movs that
 # names it, the sound), checked against the instruction and its call. The unit carries the sound's slot (XChipUnit.step_in):

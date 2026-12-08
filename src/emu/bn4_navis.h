@@ -48,6 +48,8 @@
                                 * views laid out as GutsMan's) */
 #define BN4_OW_DUO        0x61 /* (his mugshot's number, BN4_MUGSHOT_FACE: four animations, as WindMan's) */
 #define BN4_OW_BASS       0x62 /* (named as he joined the proved, as TopMan) */
+#define BN4_OW_VIDEOMAN   0    /* none: no sprite of list 6 or 8 shares his battle sprite's colours (6 of 15 at most, by two steps), and
+                               * none of 0x40-0x65 drawn is he (docs/rom/bn4.md, Sprite lists) */
 /* ... their standing animations, the four diagonals each draws (up-right, down-right, down-left, up-left; docs/rom/bn4.md,
  * Sprite lists): eight by BN6's facings (0 up, clockwise), each pair one diagonal's view, the left side's the right's
  * flipped by its own objects (BN4's MegaMan, list 6 0x40, draws all eight, 5-7 flipped 3-1), BN4's own NPC scripts
@@ -383,6 +385,6 @@
 #define BN4_PANEL_PATTERNS 0x080125B0u /* its 24 patterns: pointers to signed (column, row) offsets, 0x7F ending each (BN6's
                                         * 0x08019B78 the same 24) */
 
-#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan and LaserMan, and Bass: past this header's 400 lines) */
+#include "bn4_navis_other.h"   /* (the other build's last moved, ColdMan, LaserMan, KendoMan and VideoMan, and Bass: past this header's 400 lines) */
 
 #endif

@@ -94,6 +94,7 @@ FREE_BRING_ASK         +0x16E100  +0x16E200  end  bring_choice.c            worl
 # to FREE_BN4_CHIP_SPRITE, BN4's Souls' room, placed the same day, in it)
 zone world  rom  +0x170000  +0x330000  -  other games' world, copied as their areas are entered: tiles, songs, overworld art, backgrounds
 FREE_XAREA             +0x170000  +0x184000  end  netmap.c                  multirom/overview.md        another game's net area
+FREE_BN4_CHIP_ART      +0x184000  +0x1A0000  end  xnavi_bn4_chip.c          multirom/bn4-chips.md       a BN4 Navi chip's Navi's attacks' art and songs as the chip is used, one room, laid out as the battle's Navi's; in the world zone, the one with room left, since VideoMan's art (0x17380) outgrew 0x16000
 FREE_SONGS             +0x1A0000  +0x240000  end  xsong.c                   multirom/music.md           other games' songs
 FREE_XNAVIS            +0x240000  +0x26E000  end  xnavi.c                   multirom/overview.md        other games' Navis and map objects
 FREE_BACKDROPS         +0x26E000  +0x286000  end  xbackdrop.c               multirom/overview.md        other games' battle backgrounds
@@ -136,8 +137,7 @@ FREE_TAIL              +0x7100C0  +0x711000  free  -                        engi
 FREE_LATE_CODE         +0x711000  +0x720000  end  xvirus.c                  multirom/families.md        the late families' code, block by block, past the families' own room
 FREE_BN4_NAVIS         +0x720000  +0x730000  -    xnavi_bn4.c               multirom/bn4-navis.md       BN4's Navis in BN6's engine (xnavi_recipe.h XN_BN4_*): their homes
 FREE_BN4_NAVI_CODE     +0x730000  +0x750000  -    xnavi_bn4.c               multirom/bn4-navis.md       BN4's Navis' code and their objects', block by block
-FREE_BN4_NAVI_ART      +0x750000  +0x766000  -    xnavi_bn4_art.c           multirom/bn4-navis.md       the coming battle's BN4 Navi's attacks' art and songs, one room
-FREE_BN4_CHIP_ART      +0x766000  +0x77C000  end  xnavi_bn4_chip.c          multirom/bn4-chips.md       a BN4 Navi chip's Navi's attacks' art and songs as the chip is used, one room, laid out as the battle's Navi's
+FREE_BN4_NAVI_ART      +0x750000  +0x77C000  -    xnavi_bn4_art.c           multirom/bn4-navis.md       the coming battle's BN4 Navi's attacks' art and songs, one room
 FREE_BN4_NAVI_SPRITE   +0x77C000  +0x78C000  -    xnavi_bn4_room.c          multirom/bn4-navis.md       the coming battle's BN4 Navi's battle sprite, one room
 FREE_BRACKET_FACES     +0x78C000  +0x790000  -    xbracket_faces.c          multirom/bn4-tournament.md  BN6's and BN5's Navis' plates on BN4's bracket: its grown tables, two sheets
 FREE_BRACKET           +0x790000  +0x7A0000  end  xbracket.c                multirom/bn4-tournament.md  BN4's bracket screen moved: its stubs, veneers, code and art

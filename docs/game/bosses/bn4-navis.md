@@ -80,8 +80,10 @@ against his battle sprite's, none within 7 of its 15 colours; [BN4 Red Sun's
 tables](../../rom/bn4.md), LaserMan derived), so he stands on his arena in a
 HeelNavi's body and speaks without a face, as Nebula's LarkMan and GridMan
 and Team ProtoMan's five do ([BN5's Navis](bn5-navis.md)). KendoMan, proved
-the same day, fights in the tournament's rounds as MetalMan does. Those not
-yet moved (NumberMan, VideoMan) can join as each is proved.
+the same day, fights in the tournament's rounds as MetalMan does. VideoMan, proved
+the same day, fights in the tournament's rounds alone: no sprite of Red
+Sun's maps draws him, so he stands in no arena and his round's hologram is
+left dark. NumberMan, not yet moved, can join once he is proved.
 
 ## Duo
 
@@ -190,6 +192,7 @@ as EX, SP):
 | Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip); as a legend his data pays a GigaChip instead |
 | Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: as a legend his data pays a GigaChip |
 | KendoMan | SlashMan | no element: a swordsman |
+| VideoMan | CircusMan | no element: a showman, his act played back on his screens |
 
 On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
 (another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):

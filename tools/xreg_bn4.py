@@ -103,6 +103,7 @@ NAVI = {
     266: 0xC9,                         # ColdMan: BN4's support 0x49, its Navi the first kind's 0x56, who kicks ice cubes; its object's waits the unit's (bn4_chip_coldman)
     272: 0xC3, 273: 0xC3,              # LaserMan, LasrMnSP: BN4's support 0x43, its Navi the first kind's 0x4E, who fires his laser down the row, his SP's turned by the user's keys; its object ColdMan's (bn4_chip_laserman, bn4_chip_laserman_sp)
     275: 0xB7,                         # KendoMan: BN4's support 0x37, its Navi the first kind's 0x43, who slashes down his row; its object ColdMan's, its waits the unit's (bn4_chip_kendoman)
+    278: 0xB4,                         # VideoMan: BN4's support 0x34, its Navi the first kind's 0x3E, who rolls his film down the row (his third kind 0x5D, the Navi's own copy); his object ColdMan's (bn4_chip_videoman)
 }
 NAVI_TWIN = 221                        # (BN6's Roll, its first Navi chip: family 0x1B)
 MOVED.update(NAVI)
