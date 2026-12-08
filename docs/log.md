@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-08
+* **Update**: code/tools.md (`.claude/settings.json`'s row: Claude Code's auto-memory off for the project, its knowledge in AGENTS.md and docs/ alone).
 * **Create**: project/owners-chrome.md (how agents work on Discord, itch.io, YouTube Studio and Buy Me a Coffee through the owner's Chrome, from agents' private notes). **Update**: project/index.md (its line), project/itch.md and project/discord.md (links to it; a donation never a price), devtools/play.md (the seed before `--`, the build play.py runs, a chip tested against chosen foes), devtools/headless-shot.md (`--input` steps are durations; the autopilot judged by a 12-seed tally), devtools/tile-test.md (look first; the layout stays), code/builds.md (driving the browser build in a test), code/tools.md (the orchestrate skill's row, the release skill's lessons).
 * **Update**: engine/saves.md (Platform boundary: each save file flushed to the disk before its rename, and its folder after, discussion #1060).
 
