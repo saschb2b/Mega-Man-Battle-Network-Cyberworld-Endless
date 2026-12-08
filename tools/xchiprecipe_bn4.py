@@ -147,6 +147,8 @@ UNIT_AIMS = {
                                                     "whose keys his SP and DS read for the way his laser turns (0x080CAD1C: ldrh of "
                                                     "+0x24, BN4_AI_KEYS' second set, BN6's +0x2A: IMMS); BN6 keeps a pool, a player's "
                                                     "at his object's +0x58: the project's own routine finds the side's player")},
+    'KendoManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD4, his enemy id 212), as ColdManChip's: BN6 draws "
+                                              "the moved Navi's sprite from its seat, so the call is the stub that returns 0")},
     'VideoManChip': {0x08002BA6: ('XC_STUBS', "his sprite unpacked (r0 0xD8, his enemy id 216, at 0x080C7732), as ColdMan's "
                                               "chip's: BN6 draws the moved Navi's sprite from its seat, filled as the chip is used "
                                               "(XChipUnit.navis), so the call is the stub that returns 0")},
@@ -450,6 +452,7 @@ UNITS = (
     ('navi', 0x49, 'ColdManChip'),
     ('navi', 0x43, 'LaserManChip'),
     ('navi', 0x3C, 'MetalManChip'),
+    ('navi', 0x37, 'KendoManChip'),
     ('navi', 0x34, 'VideoManChip'),
 )
 CANDIDATES = ()
@@ -501,7 +504,9 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                # (ColdMan's Navi chip's, docs/project/claims/coldman-chip.json)
                0xAA: 0x310, 0x150: 0x311, 0xA3: 0x312,   # (his ice cube set down, his kick, the cube's break)
                # (LaserMan's Navi chip's, docs/project/claims/bn4-laserman-1057.json)
-               0x103: 0x318}   # (his laser)
+               0x103: 0x318,   # (his laser)
+               # (KendoMan's Navi chip's, docs/project/claims/bn4-kendoman.json)
+               0x88: 0x31C}                 # (his lunge)
 # (BN4's 0xB0 is a Navi chip's Navi as he appears too, GutsMan's at 0x080B9A3E: TimeBomb's slot, one song one slot)
 # A call several of BN4's sounds reach, each by a branch that makes r0 one (T.back_value follows one path): read by hand,
 # each sound copied at its number plus the call's add, which its shim adds to r0 (XvSoundCall.add), SOUND_SLOTS holding
@@ -1253,6 +1258,7 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
         f.sounds = []
         row_tables(b4, b6, f, alloc)
         X4.effects_of(b4, b6, f, alloc)
+        C.orred_effects(b4, b6, f, alloc)   # (an id added to a word its side and flags were ORed into: KendoMan's chip's slash)
         pattern_effects(f)
         effect_calls(b4, b6, f, alloc)
         # (an effect by a row's byte of a kinds' table: the row's byte is BN6's id, row_tables)

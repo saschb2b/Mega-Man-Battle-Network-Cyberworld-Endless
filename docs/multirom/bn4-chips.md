@@ -1530,7 +1530,29 @@ V1, settled for all of them.
   once, his sprite, the shake and his landing's effect: four mutations of
   them passed and were dropped), and his fist's damage, which lands
   before him where nobody aims it.
-- **VideoMan is the seventh** (7 December 2026: id 724, BN4's support 0x34
+- **KendoMan's is one more** (7 December 2026: id 721, BN4's support 0x37
+  at BN6's grown Navi routine 0xB7; KendMnSP and KendMnDS, 722 and 723,
+  wait as ColdMan's SP and DS do). His Navi (the first kind's 0x43, the
+  moved KendoMan's sprite and his afterimages, the Navi's own code run by
+  both) appears, slashes down MegaMan's row and is gone. His object (the
+  fourth kind's 0x66) is ColdMan's 0x7B instruction for instruction, so
+  the unit carries the same waits (0x0A, 0x14) and its stubs; his spawner
+  sets the Navi's word with a `str` as ColdMan's does but keeps its
+  address at the Navi's +0x48 (`WORD_STORES_KEPT`). His sprite's unpacking
+  is ColdMan's stub; his slash's effect is an id added to a word his side
+  is ORed into (`ORRED_EFFECTS`, the Navi's way); the one sound no other
+  unit plays, his lunge (0x88), is slot 0x31C of the grown table. The
+  region his slash leaves (BurnerMan's third kind 0x7C, through
+  BurnerMan's copy) follows its owner's panel for 0x64 frames after he is
+  gone: BN4's freed slot keeps his last panel, BN6's step-in object takes
+  that first-kind slot, so the region reads another panel, off the field
+  in both (legit.json's bn4 `stale_owner`). `bn4_chip_kendoman` passes
+  over 300 frames (a 250 HP MettaurEX left 40 in both), two mutations
+  caught: his Navi spawned at BN4's type, and his clear of the object's
+  word read at ColdMan's +0x4C (the freeze never ends). **Not compared:**
+  his sprite, effects and element inside the freeze (three mutations of
+  them passed and were dropped).
+- **VideoMan's is one more** (7 December 2026: id 724, BN4's support 0x34
   at BN6's grown Navi routine 0xB4; VideMnSP and VideMnDS, 725 and 726,
   wait as ColdMan's do). His Navi (the first kind's 0x3E, the moved
   VideoMan's sprite) appears and rolls his film down the row: the film
