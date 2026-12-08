@@ -30,7 +30,7 @@ keep working, so the work goes on by script where a page allows it:
 | --- | --- |
 | Buy Me a Coffee | A scripted `.click()` on its buttons. The About editor (Quill) takes a scripted `paste` with `text/html`; the membership form's editors `text/plain` only; plain inputs the native value setter plus `input` and `change` events. |
 | itch.io's edit page | Redactor's `code.set` then `code.sync` (a second `code.sync` after a moment where the first left the textarea empty), then Save; the form's submit event is the proof, and a fetch of the edit page shows what was stored. |
-| Discord | Channel settings, renames, topics, deletes and a drag reorder by scripted events; the server's own settings (roles, Onboarding) and a post's **Publish** need real clicks. |
+| Discord | Channel settings, renames, topics, deletes and a drag reorder by scripted events; the server's own settings (roles, Onboarding) and a post's **Publish** need real clicks. **Publish** is the megaphone in the post's hover toolbar (`aria-label` "Veröffentlichen", "Veröffentlicht" once done): a scripted `mouseover` on the post draws the toolbar with `pointer-events: none`, so a click at its coordinates lands on the list; while the window draws, a click by the button's ref from `find` reaches it, then **Bestätigen** in the "Bist du sicher?" dialog (0.26.0). A post's toolbar under the channel's header takes no click either: scroll it lower first. |
 | YouTube Studio | Nothing: it ignores scripted clicks (`isTrusted` false). A coordinate click at the Save button's `getBoundingClientRect()` centre saves while input is delivered; check the button's `disabled` after each try and the public watch page after. |
 
 If clicks stay dropped, ask the owner to bring Chrome to the front rather
