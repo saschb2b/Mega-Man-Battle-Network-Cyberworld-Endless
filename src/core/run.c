@@ -187,7 +187,8 @@ int run_layer_guardian(void) {
 
 void run_debug_guardian(int navi) {
 	if (guardian_moved(navi)) run_debug_xguardian = navi;
-	else for (int b = 0; b < MAX_BIOMES; ++b) run.boss_order[b] = (uint8_t)navi;
+	/* (the areas' alone: the room past them holds the legend taken, RUN_LEGEND_*) */
+	else for (int b = 0; b < BIOME_COUNT; ++b) run.boss_order[b] = (uint8_t)navi;
 }
 
 void run_new(uint32_t seed) {
