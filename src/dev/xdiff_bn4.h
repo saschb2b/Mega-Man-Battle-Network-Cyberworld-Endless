@@ -32,7 +32,7 @@ uint32_t xd4_record(const Spec *s, uint8_t *rec);
 int xd4_families(const Spec *s, const XVirusFamily **fams);
 /* Whether `to`, a moved range's copy, is in the code of a BN4 Navi none of the spec's foes is a version of: such a Navi copies
  * blocks of BN4's battle code a chip unit copies too (DarkBomb's blasts' effects, Boomer's flights), and a spec's poke goes to
- * the copy its battle runs (xdiff.c poke_range) */
+ * the copy its battle runs (xdiff_pokes.c poke_range) */
 bool xd4_navi_copy_apart(const Spec *s, uint32_t to);
 /* The draws of the summons of the BN4 Navis among fams (their shims' in their code rooms, xvirus_shim_summon) keyed as
  * BN4_SPAWN_ENEMY's (BN4_SPAWN_ENEMY_DRAW): into out (max at most), each as a moved range of two bytes, how many */

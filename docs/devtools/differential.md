@@ -1173,7 +1173,7 @@ next spark took its slot in BN6 and another in BN5 (`magnetman_v1_keys` at
 t272).
 
 A poke's address redirects to a moved range's copy only where that copy is
-the spec's own (`src/dev/xdiff.c`, `poke_range`): a BN5 Navi's copy of BN5's
+the spec's own (`src/dev/xdiff_pokes.c`, `poke_range`): a BN5 Navi's copy of BN5's
 code is his alone, and its BN5 addresses lie among BN6's own code and BN4's,
 so another Navi's range never takes a poke (`toadman_sea_elec`'s BN6
 `0x080C64EB` lies in Meddy's copy of BN5's `0x080C6000`-`0x080C665C`, which
