@@ -272,6 +272,12 @@ message's link, `gh issue list --search "discord.com/channels in:body"`,
 or "Reported on Discord by" without one: find the message as section 2
 does) are answered where they came from, once the release is out:
 
+- **Look past the links too.** A player who reports on Discord and
+  files the issue on GitHub himself leaves no link in it: 0.26.0's
+  crash online (#1045) had a help post, "Game crashes when online",
+  that went unanswered until the owner asked. Read the help forum's
+  posts without **Solved** (`cw.threads()`) against the release's
+  closed issues.
 - **Draft first, post on his OK.** One line each in his voice, the
   version and the release's link: `it's in 0.25.0 -> what it is LINK` for
   an idea, `fixed in 0.25.0 -> LINK` for a report. Hand him the list.
