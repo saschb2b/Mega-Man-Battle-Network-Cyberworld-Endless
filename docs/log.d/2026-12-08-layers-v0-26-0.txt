@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T11:35:50Z
+* **Update**: code/layers.md (0.26.0's row of numbers: hand-written lines, pairs of units that include each other, the baseline's size).

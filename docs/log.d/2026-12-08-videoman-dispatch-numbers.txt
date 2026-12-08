@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T11:51:59Z
+* **Update**: multirom/bn4-navis.md (VideoMan built: his third kind's dispatch numbers 0x76 and 0x77, moved off the 0x73 BN5's Bass took, so both install with BN5's and BN4's ROMs read).

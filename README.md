@@ -122,6 +122,7 @@ for his Soul, and UNITE with it in every battle after.
 Put <i>Red Sun (USA)</i> there too, and BN4's five areas join the runs in its own tiles, music and battle
 backgrounds, with its viruses, its chips and its Navis as guardians. Now and then a layer holds
 a tournament: three Navis in a row on BN4's own bracket, bigger each time you win one.
+Deep in the endless net, the two games' last bosses wait beyond the guardian, for those who choose them.
 Online, the two fill your NetPass.
 </p>
 

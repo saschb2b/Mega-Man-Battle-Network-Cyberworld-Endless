@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-08T11:52:04Z
+* **Update**: engine/emulation/hooks.md (the hook table's room 320 from 240, its buckets 16 bits and 512: a dark layer's board with ProtoSoul held and both other ROMs read asked 241 once DarkMegaMan's and Nebula Grey's song's hooks came in, and player_body's spawn was refused).

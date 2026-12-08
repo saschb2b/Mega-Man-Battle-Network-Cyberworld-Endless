@@ -27,7 +27,7 @@
 #define ARM_BX_LR    0xE12FFF1Eu
 #define ARM_BX_R12   0xE12FFF1Cu
 #define QUEUE        256   /* a power of two */
-#define BUCKETS      256   /* a power of two: a hook's slot by its address's bits above the instruction's (find) */
+#define BUCKETS      512   /* a power of two: a hook's slot by its address's bits above the instruction's (find) */
 
 typedef struct {
 	uint32_t addr, original;
@@ -47,7 +47,7 @@ struct HookCore {
 	void (*board32)(struct ARMCore *, int);
 	Hook hooks[HOOK_MAX];
 	int nhooks;
-	uint8_t bucket[BUCKETS];   /* a slot + 1 by bucket_of(its address), 0 none: the last hook put in each bucket */
+	uint16_t bucket[BUCKETS];   /* a slot + 1 by bucket_of(its address), 0 none: the last hook put in each bucket */
 	HookEvent queue[QUEUE];
 	uint32_t qhead, qtail;
 };
@@ -67,14 +67,14 @@ void hook_write8(uint32_t a, uint8_t v) { here()->rawWrite8(here(), a, -1, v); }
 void hook_write16(uint32_t a, uint16_t v) { here()->rawWrite16(here(), a, -1, v); }
 void hook_write32(uint32_t a, uint32_t v) { here()->rawWrite32(here(), a, -1, v); }
 
-_Static_assert(HOOK_MAX < 256, "a bucket holds a slot + 1 in a byte");
+_Static_assert(HOOK_MAX < 65536, "a bucket holds a slot + 1 in 16 bits");
 
 static uint32_t bucket_of(uint32_t addr) { return (addr >> 1 ^ addr >> 9) & (BUCKETS - 1); }
 
 /* each bucket its last hook's slot, after the table changed (a hook put in or taken out: between frames) */
 static void buckets_make(HookCore *c) {
 	memset(c->bucket, 0, sizeof c->bucket);
-	for (int i = 0; i < c->nhooks; ++i) c->bucket[bucket_of(c->hooks[i].addr)] = (uint8_t)(i + 1);
+	for (int i = 0; i < c->nhooks; ++i) c->bucket[bucket_of(c->hooks[i].addr)] = (uint16_t)(i + 1);
 }
 
 /* the hook at addr: its bucket's, else the table read through (two in one
