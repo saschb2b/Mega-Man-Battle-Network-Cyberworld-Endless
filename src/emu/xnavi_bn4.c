@@ -6127,13 +6127,13 @@ static const XvImm videoman_imms[] = {
 	{ 0x080D8EC6, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080D9116, THUMB_MOVS, 2, 0, 0x17, 0x56 },   /* its object's sprite: his own battle sprite, list 2 0x17 in BN4, 0x56 in BN6 (XNAVI_SPRITE_BN4) */
 	{ 0x080D915C, THUMB_MOVS, 0, 0, 0xA0, 0x63 },   /* its sound 0xa0: BN4's copied into BN6's empty slot 0x63, on its player 29 */
-	{ 0x080D9250, THUMB_MOVS, 0, 0, 0x5D, 0x73 },   /* its object's type 0x5d: moved, the dispatch's 0x73 */
+	{ 0x080D9250, THUMB_MOVS, 0, 0, 0x5D, 0x76 },   /* its object's type 0x5d: moved, the dispatch's 0x76 */
 	{ 0x080D9260, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080D9270, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DE490, THUMB_ADDS, 4, 0, 0x17, 0xE3 },   /* its effect: 0x17 in BN4, 0xe3 in BN6 (moved) */
 	{ 0x080DE4A2, THUMB_MOVS, 0, 0, 0x8E, 0x32 },   /* its sound 0x8e: BN4's copied into BN6's empty slot 0x32, on its player 9 */
 	{ 0x080DE56E, THUMB_MOVS, 0, 0, 0x90, 0x33 },   /* its sound 0x90: BN4's copied into BN6's empty slot 0x33, on its player 8 */
-	{ 0x080DE5F4, THUMB_MOVS, 0, 0, 0x88, 0x76 },   /* its object's type 0x88: moved, the dispatch's 0x76 */
+	{ 0x080DE5F4, THUMB_MOVS, 0, 0, 0x88, 0x77 },   /* its object's type 0x88: moved, the dispatch's 0x77 */
 	{ 0x080DE604, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xF0 },   /* its object's type 0x28: moved, the dispatch's 0xf0 */
 	{ 0x080E83E4, THUMB_MOVS, 0, 0, 0x57, 0xF1 },   /* its object's type 0x57: moved, the dispatch's 0xf1 */
@@ -6173,8 +6173,8 @@ static const XvType videoman_types[] = {
 	{ 3, 0x65, XV_TYPE_MOVED, 0x11 },   /* BN4's third-kind 0x11, moved, the dispatch's 0x65 */
 	{ 3, 0x67, XV_TYPE_MOVED, 0x31 },   /* BN4's third-kind 0x31, moved, the dispatch's 0x67 */
 	{ 3, 0x6E, XV_TYPE_MOVED, 0x5B },   /* BN4's third-kind 0x5b, moved, the dispatch's 0x6e */
-	{ 3, 0x73, XV_TYPE_MOVED, 0x5D },   /* BN4's third-kind 0x5d, moved, the dispatch's 0x73 */
-	{ 3, 0x76, XV_TYPE_MOVED, 0x88 },   /* BN4's third-kind 0x88, moved, the dispatch's 0x76 */
+	{ 3, 0x76, XV_TYPE_MOVED, 0x5D },   /* BN4's third-kind 0x5d, moved, the dispatch's 0x76 */
+	{ 3, 0x77, XV_TYPE_MOVED, 0x88 },   /* BN4's third-kind 0x88, moved, the dispatch's 0x77 */
 	{ 4, 0xF0, XV_TYPE_MOVED, 0x28 },   /* BN4's fourth-kind 0x28, moved, the dispatch's 0xf0 */
 	{ 4, 0xF1, XV_TYPE_MOVED, 0x57 },   /* BN4's fourth-kind 0x57, moved, the dispatch's 0xf1 */
 };

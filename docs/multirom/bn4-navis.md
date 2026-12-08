@@ -2278,6 +2278,15 @@ Five mutations break his port and each is caught. Not reached by
 1200 frames), so the banner's names, the attacks' tables and Rewind's
 HP; his SP's palette (5).
 
+**His dispatch numbers, moved for BN5's Bass (8 December 2026).** BN5's
+Bass (#1069) took the third kind's 0x73 out of `TYPES3_NAVIS` for his
+ring's pieces after VideoMan had taken it from there, so with BN5's and
+BN4's ROMs both read his install was refused ("the type 3:0x73 is moved
+already") and no VideoMan was installed. The generator run again gives
+his third kind 0x5D the dispatch's 0x76 and his 0x88 0x77, the tuple's
+next two; no other Navi's number moves (`tools/xnavirecipe_bn4.py
+--check`), and the boot with all three ROMs installs both.
+
 His Navi chip plays: [BN4's chips in a run](bn4-chips.md), The Navi
 chips (VideoMan is the fifth).
 
