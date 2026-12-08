@@ -53,8 +53,10 @@ static bool range_may_take(const Spec *s, const XvMoved *r, const Poke *p) {
 	if (!p->bn5 && ((r->to >= FREE_CHIP_MOVED && r->to < FREE_CHIP_MOVED_END) || (r->to >= FREE_CHIP_ART && r->to < FREE_TAIL))) return false;
 	if (p->bn5 && r->to >= FREE_BN4_NAVIS && r->to < FREE_BN4_NAVI_SPRITE) return false;
 	if ((p->bn5 || !xd_spec_bn4_code(s)) && r->to >= FREE_BN4_CHIPS && r->to < FREE_BN4_CHIPS_END) return false;
-	/* (nor BN5's Souls' moved code: BN4's 0x080EBDC0 is BN5's too) */
-	return !(s->bn4 && (xd_bn5_family_copy(r->to) || (r->to >= FREE_SOULS && r->to < FREE_SOULS_END)));
+	/* (nor BN5's Souls' moved code: BN4's 0x080EBDC0 is BN5's too; nor Team ProtoMan's: MagnetSoul's block of BN5's
+	 * 0x080EC7DE-0x080EC884 lies over BN4's spread chips' state, 0x080EC760-0x080EC842, and took four of its mutations) */
+	return !(s->bn4 && (xd_bn5_family_copy(r->to) || (r->to >= FREE_SOULS && r->to < FREE_SOULS_END) ||
+	                    (r->to >= FREE_TEAM_SOULS && r->to < FREE_TEAM_SOULS_END)));
 }
 
 /* the moved range a poke's address is in, -1 none: the family's own ranges, moved last, first (BN6's tables grown are
