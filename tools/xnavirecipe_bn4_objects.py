@@ -62,6 +62,9 @@ COLL4TO6 = {
 # fourth-kind types moved with him though a twin of BN6's spawns one of that number: the reason each (a type of BN6's of
 # another body)
 MOVE4 = {
+    0x47: "Bass's marker (his 0x080C502C, through its spawner 0x080E70D6): blinking a frame in three while its +5 counts down; "
+          "BN6's spawner the symbol map pairs it with (0x080C1CB8) spawns the fourth kind's 0x29 and copies its owner's +0x20 "
+          "from r7, not its own +0x20",
     0x3E: "the invisible's marker: BN6's 0x3E (0x080E5FF8) spawns effect 0x5D on its first update (its +0xB the flag) and "
           "draws list 3's 0, BN4's (0x080E64FC) neither, drawing list 3's 0x2D",
     0x31: "his shots' trails (his state 60's kind 0, the third kind's 0x60's kinds 1 and 2): BN6's 0x31 (0x080E50A8) runs its kinds "
@@ -137,6 +140,9 @@ AUDITS = {
 }
 # the engine's routines his code calls with no BN6 twin, copied with him (tools/xnavirecipe_bn4.py NAVI_COPIED's way)
 COPIED = {
+    0x080CB0D0: "an effect (0x6D) at a place about the object at random (0x08014620's offsets, its mask 0x1F; BN6's twin "
+                "0x0801BDDE) at its height + 0x22: Bass's state 6's tail (0x080C4B06), a leaf of the first kind 0x4F's block "
+                "(0x080CBxxx), no BN6 routine of its body; copied",
     0x080D4002: "BurnerMan's flame's collision region spawned (r4 its word 0x04050101, r6 its damage, r7 3, then the third kind "
                 "0x7C's spawner 0x080DCD3A) and its +0x20, +0x17 and +0's bit 0x10 set from its spawner: a leaf of another type's "
                 "block (0x080D3xxx), no BN6 routine of its body; copied",
@@ -174,6 +180,8 @@ FLIPPED_EFFECTS = {
 # side ORed into r4's second byte, BN4_SPAWN_EFFECT's flags): the effect's site -> (the table, in a block he moves, its
 # entries, why); each entry's effect given BN6's as a movs's is, the copy's bytes rewritten (XvByte)
 EFFECT_TABLES = {
+    0x080C4D1A: (0x080C4D5A, 2, "Bass's effect by its r1 (0 or 1: 0x5B, 0x5C) at a column offset by his facing (0x080C4D58), "
+                                "his side in r4's second byte (his calls at 0x080C5784, 0x080C582A, 0x080C588E)"),
     0x080D18CE: (0x080D191C, 4, "SparkMan's object's effect by his version (0x080D18B4-0x080D18C0: 0x19, 0x17, 0x18, 0x18), the "
                                 "other side ORed into r4's second byte"),
 }

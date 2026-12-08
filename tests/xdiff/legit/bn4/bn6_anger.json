@@ -1,0 +1,9 @@
+{
+ "name": "MegaMan's anger, BN6's rule alone",
+ "obj": [
+  "0x96"
+ ],
+ "coll_flags": "0x3C",
+ "bits": "0x00600000",
+ "why": "BN6 angers MegaMan at a hit of 300 or more: its struck step (0x080142DC) sets his struck word's 0x200 where his struck frames (AI +0x4C) reach 120 or where the hit's final damage (collision +0x80) halved reaches 150 (0x0801430E-0x08014318), and its anger step (0x08014350) then sets his collision flags' 0x200000 (0x08014366), 600 frames of anger at his AI data's +0x34 (0x0801436E) and his mood 0x80 (0x08015BEC), which sets his emotion's 0x400000 and tints his sprite (its state's +6, obj +0x96, 15). BN4's struck step sets 0x200 by his struck frames alone (0x0800C540-0x0800C55A: no damage test), so a single hit of 300 angers him in BN6 and not in BN4 (bass_v1 t1149: Bass's 300, MegaMan's 1300 HP to 1000 in both). While BN6's anger counts and BN4's (AI +0x2E) does not, those bytes of his alone are allowed (tools/xdiff_bn4.py bn6_anger); every other of his compared as ever"
+}
