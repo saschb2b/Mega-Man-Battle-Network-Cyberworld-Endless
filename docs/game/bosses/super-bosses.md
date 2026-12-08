@@ -3,7 +3,7 @@ type: Feature
 title: "Super bosses"
 description: "Super bosses Bass and the Cybeast (issue #100): the Cybeast in every endless Net's Nest, Bass in the Secret Area once cleared, his form by record, their foreshadowing, grander staging (`src/core/super_boss.c`, `boss_grand.c`) and Giga rewards."
 tags: [game, bosses]
-generated: { by: claude-code/unrecorded, at: 2026-10-19T16:46:21Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
 ---
 
 # Super bosses (6 October 2026, issue #100)

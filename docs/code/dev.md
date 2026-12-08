@@ -3,7 +3,7 @@ type: Code Map
 title: "Developer tools inside the game"
 description: "What `src/dev/` holds: `--dev` and its switches, the atlas, tour and pacing report, headless input and pictures (`capture.c`), and the tools run in the game's place (`--economy`, `--xdiff`, `--xrecords`)."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T00:42:58Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
 ---
 
 # Developer tools inside the game
