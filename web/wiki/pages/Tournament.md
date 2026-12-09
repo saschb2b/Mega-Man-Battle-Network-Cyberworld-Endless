@@ -77,7 +77,7 @@ All three come from the run's seed and the act: every Navi whose HP at some vers
 | --- | --- |
 | BN6 | Its guardian Navis, all but ProtoMan |
 | BN5, where its ROM is read | Its six guardian Navis |
-| BN4 | GutsMan, ThunderMan, WindMan, FireMan, SearchMan, AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan and TopMan |
+| BN4 | GutsMan, ThunderMan, WindMan, FireMan, SearchMan, AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan, TopMan, ColdMan, MetalMan, KendoMan and VideoMan |
 
 No Navi stands twice in a bracket, and none the run has met as a guardian, nor the act's own, wherever another fits. A round's Navi stays free to guard a later act. ProtoMan is never an entrant (he is the [[Rival|rival]]'s), nor Bass, the Cybeast or a Darkloid.
 
@@ -105,12 +105,15 @@ BN4 sets a scenario before each round (an opponent's trouble, an errand) and dra
 
 - {{v|0.20.0}}: the tournament, on BN4's bracket screen, BN4's first Navis among its entrants.
 - {{v|0.21.0}}: JunkMan, TopMan, BurnerMan and SparkMan join.
-- Next release: a rare event on an act's first layer, on a ring of its own with BN4's hologram projector, and no longer in a guardian's place; one try, a lost round leaves 1 HP, only its champion is paid, and it grows through BN4's four titles.
+- {{v|0.25.0}}: a rare event on an act's first layer, on a ring of its own with BN4's hologram projector, and no longer in a guardian's place; one try, a lost round leaves 1 HP, only its champion is paid, and it grows through BN4's four titles.
+- {{v|0.26.0}}: ColdMan, MetalMan, KendoMan and VideoMan join.
 
 ## Gallery
 
-![On the arena's floor after round 1: the round's Navi chip](shots/bn4-round-chip.png)
+![The bracket after the final: MegaMan under the CHAMPION crown](shots/tourney-champion.png)
+![On the ring after the final: the champion's Navi chip](shots/tourney-prize.png)
 ![Round 1's title card: TopMan, The Whirling Top](shots/bn4-round-topman.png)
+![VideoMan's round: his afterimage steps out in front of him](shots/tourney-videoman.png)
 
 ## See also
 

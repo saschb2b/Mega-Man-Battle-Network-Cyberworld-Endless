@@ -57,7 +57,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 ## Notes
 
 - His V1 already has 1000 HP, so act 2 caps him at 700 and act 3 fights him whole.
-- BN4's records set BurnerMan and VideoMan in Park Area too. BurnerMan fights in the [[Tournament|tournament]]'s rounds; VideoMan is not moved yet.
+- BN4's records set BurnerMan and VideoMan in Park Area too. Both fight in the [[Tournament|tournament]]'s rounds.
 - He keeps a record across runs, as every guardian does.
 
 ## History
