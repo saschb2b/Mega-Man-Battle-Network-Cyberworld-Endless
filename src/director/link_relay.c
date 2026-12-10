@@ -40,6 +40,7 @@ static struct {
 	bool spared;         /* lost via spared 1 HP (else ran) */
 	bool offer_built;    /* Synchro Pick offer ready */
 	bool giving;         /* "MegaMan got:" script running after pick */
+	bool post_said;      /* post-battle talk_start has been issued */
 	PickOffer offer;
 } RL;
 
@@ -126,7 +127,7 @@ void relay_begin_layer(void) {
 	bool here = run.side_kind == LAYER_NORMAL && on_layer();
 	RL.state = here ? R_WAIT : R_NONE;
 	RL.t = RL.rank = RL.navi = RL.ver = 0;
-	RL.told = RL.ask_due = RL.spared = RL.offer_built = RL.giving = false;
+	RL.told = RL.ask_due = RL.spared = RL.offer_built = RL.giving = RL.post_said = false;
 	op_battle_arm(false, false, false);
 }
 
@@ -146,7 +147,9 @@ bool relay_fighting(void) { return RL.state == R_FIGHT; }
 void relay_battle_over(bool won, bool spared) {
 	if (RL.state != R_FIGHT) return;
 	op_battle_arm(false, false, false);
+	if (talk_busy()) talk_reset();
 	unlock_lab(won, RL.rank);
+	RL.post_said = false;
 	if (won) {
 		flag_set(LAYER_RELAY_WON_FLAG);
 		advance_rank();
@@ -186,11 +189,13 @@ static void wait_update(void) {
 }
 
 static void after_update(void) {
-	if (RL.t == 1) cinema_input(CINEMA_TALK);
-	if (RL.t < 20) return;
-	if (RL.t == 20 && !talk_start(relay_won_words(RL.rank), FACE_PROG)) { RL.t = 19; return; }
+	if (!RL.post_said) {
+		if (RL.t < 20 || bn6_held() || !free_now()) return;
+		if (!talk_start(relay_won_words(RL.rank), FACE_PROG)) return;
+		RL.post_said = true;
+		return;
+	}
 	if (talk_busy() || emu_read8(BN6_CHATBOX)) return;
-	cinema_input(CINEMA_FREE);
 	open_pick();
 }
 
@@ -203,12 +208,14 @@ static void prize_update(void) {
 }
 
 static void lost_update(void) {
-	if (RL.t == 1) cinema_input(CINEMA_TALK);
-	if (RL.t < 20) return;
-	if (RL.t == 20 && !talk_start(relay_lost_words(RL.spared), FACE_LAN)) { RL.t = 19; return; }
+	if (!RL.post_said) {
+		if (RL.t < 20 || bn6_held() || !free_now()) return;
+		if (!talk_start(relay_lost_words(RL.spared), FACE_LAN)) return;
+		RL.post_said = true;
+		return;
+	}
 	if (talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	D.checkpoint = true;
-	cinema_input(CINEMA_FREE);
 	emu_encounters_hold(false);
 	to(R_DONE);
 }

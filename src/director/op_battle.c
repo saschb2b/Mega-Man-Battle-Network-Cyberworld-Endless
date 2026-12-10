@@ -38,9 +38,11 @@ static void wr16(uint32_t addr, uint16_t v) {
 static HookAct hook_custom_main(HookRegs *r, void *user) {
 	(void)user;
 	if (!OP.armed) return HOOK_CONTINUE;
-	/* Empty BattleHand and mark no turn-start Cross/Beast transform so sub_800840C
-	 * advances immediately into BATTLE START! and UnpauseBattle. */
-	hook_write8(BN6_BATTLE_HAND, 0xFF);
+	/* Empty BattleHand matching BN6's sub_800A964 (cur_idx = 0, chips[0] = 0xFFFF;
+	 * cur_idx must stay in bounds 0..5 because handleVariableDamageChip_800AEE8
+	 * indexes chips[cur_idx] directly), and clear turn-start transforms so
+	 * sub_800840C advances immediately into BATTLE START! and UnpauseBattle. */
+	hook_write8(BN6_BATTLE_HAND, 0);
 	hook_write16(BN6_BATTLE_HAND + BN6_HAND_CHIPS, 0xFFFF);
 	hook_write8(BN6_TRANSFORM_0, 0xFF);
 	hook_write8(BN6_TRANSFORM_0 + 4u, 0xFF);
