@@ -36,14 +36,16 @@
 
 #define T (R.layout->title)
 #define BLINK 32         /* PRESS START: 32 frames on, 32 off */
-#define MENU_AFTER 40    /* frames from START to the menu */
+#define MENU_AFTER 24    /* frames from START to the menu (8 flicker + 16 smooth lift) */
+#define LIFT_START 8     /* frame of opening when the logo begins gliding up */
+#define LIFT_PX 8        /* pixels the centered logo glides upward for the menu */
 #define LEAVE_WHITE 24   /* jacking in: the net rushes by into white... */
 #define LEAVE_FRAMES 40  /* ...which fades to black */
 #define SHOW_FRAMES 600  /* each backdrop's turn */
 #define SWAP_FRAMES 12   /* mosaic out and in between them */
 #define ASK_FIRST "Start over? We'd lose"   /* the question's first line */
 
-#define LOGO_UP 8        /* the logo stands higher than in the original picture */
+#define LOGO_UP 8        /* the logo's resting lift on PRESS START */
 #define LOGO_BOTTOM 95   /* below: the CYBEAST GREGAR plate */
 #define LOGO_END 0x50    /* banks 0-4 draw the logo, 5-6 the blue, 7-13 the Cybeast */
 
@@ -184,7 +186,7 @@ static void build_subtitle(void) {
 	 * palette indices), a black outline, a dark and a grey rim */
 	static const uint8_t fill[] = { 0x05, 0x04, 0x35, 0x2A, 0x2D, 0x2D, 0x2C, 0x24, 0x07 };
 	static const uint8_t ring[] = { 0x18, 0x27 };
-	stamp(m, w, GLYPH_H, 200 - w, 100, fill, (int)sizeof fill, 0, ring, 2);
+	stamp(m, w, GLYPH_H, 200 - w, 98, fill, (int)sizeof fill, 0, ring, 2);
 	free(m);
 }
 
@@ -370,10 +372,29 @@ static bool menu_input(bool ok) {
 	return true;
 }
 
-/* PRESS START: START or A (after a moment), or SELECT */
+/* True where a non-modifier, non-system physical key was pressed this frame */
+static bool any_key_pressed(void) {
+	int keys[8], n = platform_keys_pressed(keys, 8);
+	for (int i = 0; i < n; ++i) {
+		int k = keys[i];
+		if (k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_AC_BACK || k == SDL_SCANCODE_F11) continue;
+		if (k >= SDL_SCANCODE_LCTRL && k <= SDL_SCANCODE_RGUI) continue;
+		return true;
+	}
+	return false;
+}
+
+/* PRESS START / PRESS ANY KEY: shortcuts first (L/R/SELECT), then any
+ * button or key after a brief beat */
 static void press_start(void) {
-	if (S.t > 20 && (btn_pressed(BTN_START) || btn_pressed(BTN_A))) { S.pressed = S.t; audio_sfx(SFX_SELECT); }
-	select_pressed();
+	if (select_pressed()) return;
+	if (S.t <= 20) return;
+	if (btn_held(BTN_L)) return;
+	bool btn = (P.pressed & ~(BTN_L | BTN_R | BTN_SELECT)) != 0;
+	if (btn || any_key_pressed()) {
+		S.pressed = S.t;
+		audio_sfx(SFX_SELECT);
+	}
 }
 
 /* (a first run starts as the net comes: nothing to choose yet. A run
@@ -395,13 +416,31 @@ static const struct { int bit, x, y, tile, w, h, bank; } mark_parts[] = {
 
 #define MARK_ARRIVE 96   /* frames a new mark blinks, 4 on and 4 off */
 
+/* Smooth ease-out lift (0..LIFT_PX) as the title opens into its menu */
+static int logo_lift_px(void) {
+	if (S.menu) return LIFT_PX;
+	if (!S.pressed) return 0;
+	int u = S.t - S.pressed - LIFT_START;
+	int span = MENU_AFTER - LIFT_START;
+	if (u <= 0) return 0;
+	if (u >= span) return LIFT_PX;
+	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
+}
+
 static void marks_draw(int x0, int y0) {
+	/* As the big logo lifts smoothly for the menu, the top marks slide cleanly
+	 * off the top edge so they never collide with MEGAMAN */
+	int lift = logo_lift_px();
+	if (lift >= LIFT_PX) return;
+	int dy = -lift * 6;
 	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
 	for (unsigned i = 0; i < sizeof mark_parts / sizeof *mark_parts; ++i) {
 		if (!(profile.marks & mark_parts[i].bit)) continue;
 		if ((S.new_marks & mark_parts[i].bit) && S.t < MARK_ARRIVE && (S.t / 4) % 2) continue;
+		int y = mark_parts[i].y + dy;
+		if (y + mark_parts[i].h * 8 <= 0) continue;
 		rom_tiles(copy + (uint32_t)(mark_parts[i].tile - 0x180) * 32, T.copy_pal + (uint32_t)(mark_parts[i].bank - 5) * 32,
-			x0 + mark_parts[i].x, y0 + mark_parts[i].y, mark_parts[i].w, mark_parts[i].h, 0);
+			x0 + mark_parts[i].x, y0 + y, mark_parts[i].w, mark_parts[i].h, 0);
 	}
 }
 
@@ -530,11 +569,15 @@ static uint32_t lighten(uint32_t c) {
 
 static void render(void) {
 	static uint32_t px[240 * 160];
-	/* the net darkens downwards; more behind the menu */
+	/* the net darkens downwards; gently deeper behind the menu without clipping to black */
+	int lift = logo_lift_px();
 	int extra = 0;
-	if (S.pressed) extra = S.t - S.pressed >= 3 ? 6 : 2 * (S.t - S.pressed);
+	if (S.pressed) extra = S.t - S.pressed >= 3 ? 4 : (S.t - S.pressed) * 4 / 3;
 	uint8_t dim[160];
-	for (int y = 0; y < 160; ++y) dim[y] = (uint8_t)(1 + y * 9 / 160 + extra + S.lift);
+	for (int y = 0; y < 160; ++y) {
+		int menu_band = lift > 0 && y >= 94 ? (y - 94) * lift / 220 : 0;
+		dim[y] = (uint8_t)(1 + y * 8 / 160 + extra + S.lift + menu_band);
+	}
 	int k = S.t - S.shown_at, mosaic = 1;
 	if (!S.leaving) {
 		if (k < SWAP_FRAMES && !S.first) mosaic = SWAP_FRAMES - k;
@@ -544,8 +587,9 @@ static void render(void) {
 
 	/* a shine runs over the logo now and then */
 	int shine = S.t % 300 < 40 ? (S.t % 300) * 8 - 40 : -1000;
+	int up = LOGO_UP + lift;
 	for (int y = 0; y < 160; ++y) {
-		int ly = y + LOGO_UP;
+		int ly = y + up;
 		if (ly >= 160) break;
 		for (int x = 0; x < 240; ++x) {
 			uint8_t v = logo[ly][x];
@@ -664,14 +708,9 @@ static void draw(void) {
 	 * record counting too (the question's box covers both) */
 	if (!S.confirm) title_version_draw(x0, y0, S.saved_depth, S.menu);
 
-	uint32_t text = gfx_lz_ref(T.text_tiles) + 4 - 32; /* OBJ tile 1 is the block's first */
-	/* PRESS START blinks; once pressed it flickers until the menu */
+	/* PRESS START / PRESS ANY KEY blinks; once pressed it flickers until the menu */
 	bool lit = S.pressed ? ((S.t - S.pressed) / 2) % 2 == 0 : ((S.t / BLINK) & 1) == 0;
-	if (lit && !S.menu) {
-		for (int i = 0; i < 4; ++i) rom_tiles(text + (uint32_t)(1 + i * 8) * 32, T.text_pal, x0 + 52 + i * 32, y0 + 120, 4, 2, 0);
-		rom_tiles(text + 33u * 32, T.text_pal, x0 + 180, y0 + 120, 1, 2, 0);
-	}
-	title_hint_draw(x0, y0, S.menu, S.pressed, S.confirm || options_shown());
+	if (lit && !S.menu) title_prompt_draw(x0, y0);
 	if (S.menu) {
 		TitleMenu m = menu_now();
 		title_menu_draw(x0, y0, &m);

@@ -7,9 +7,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-/* Opened over the title or the ROMs screen; false elsewhere (in a run:
- * its progress is the title's to keep first) */
-bool saves_open(void);
+#include "game.h"
+
 /* A file chosen, dropped or handed over by the browser's page: compared
  * with this device's before anything changes */
 void saves_import(const char *path);
@@ -36,8 +35,6 @@ bool saves_key(void);
  * (`savesbusy`), and the comparison's or the result's words (`savesnote`).
  * Reads only. */
 void saves_describe(FILE *f);
-/* Its name in the title's line of keys (saves_text.c) */
-const char *saves_word_hint(void);
 
 #ifdef __EMSCRIPTEN__
 /* The browser page's calls (web/play/app.js, Makefile's exports): SAVES

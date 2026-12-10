@@ -16,9 +16,6 @@
 
 static const char *word_title(void) { return "SAVES"; }
 
-const char *saves_word_hint(void) { return "Saves"; }
-
-
 /* (RECEIVE's keys: saves_code.c) */
 static const char *code_key(int action) {
 	static const char *const digits[10] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };

@@ -1,8 +1,8 @@
 /* The title's menu (docs/GUIDE.md, The title): NEW GAME, CONTINUE where
  * a run is saved, and OPTIONS, each a row of the title's own lettering
  * (BN6's two its own tiles, OPTIONS set from their letters and PRESS
- * START's); the cursor's arrow, CONTINUE's word on where the run goes
- * on, and the words on the keys in the bottom left corner. */
+ * START's); the cursor's arrow, CONTINUE's compact PET pill on where the
+ * run goes on, and OPTIONS' NEW badge when an update is out. */
 #ifndef CW_TITLE_MENU_H
 #define CW_TITLE_MENU_H
 
@@ -21,12 +21,8 @@ typedef struct {
 /* Its rows: NEW GAME, CONTINUE where a run is saved, OPTIONS the last. */
 int title_menu_rows(bool has_save);
 void title_menu_draw(int x0, int y0, const TitleMenu *m);
-/* The words on the keys: ENTER under PRESS START where a keyboard is the
- * only controller (a PC player had no word of which key it is), then
- * with the menu the keys for SAVES and the ROMs' screen, a line each
- * over the build's in the bottom left corner; none while
- * something is `over` the menu (NEW GAME's question, Options, whose panel
- * stops short of the picture's foot). */
-void title_hint_draw(int x0, int y0, bool menu, bool pressed, bool over);
+/* The title's start prompt: BN6's own PRESS START on a controller/touch,
+ * or PRESS ANY KEY in BN6's bold battle font on keyboard-only. */
+void title_prompt_draw(int x0, int y0);
 
 #endif

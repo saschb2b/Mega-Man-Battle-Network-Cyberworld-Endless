@@ -50,6 +50,7 @@ typedef enum {
 	OW_DISCORD, OW_DISCORD_ON_NOTE, OW_DISCORD_OFF_NOTE,   /* ... its Discord line, the desktops' (discord.h) */
 	OW_RUN, OW_HOLD_B, OW_ALWAYS, OW_RUN_HOLD_NOTE, OW_RUN_ALWAYS_NOTE,   /* ... its Run line (field_buttons.h) */
 	OW_REACH, OW_BN6, OW_WIDE, OW_REACH_BN6_NOTE, OW_REACH_WIDE_NOTE,   /* ... its A's reach line (field_buttons.h) */
+	OW_SAVES, OW_SAVES_NOTE, OW_ROMS, OW_ROMS_NOTE,   /* ... its Saves and ROMs lines on the title */
 	OW_COUNT
 } OptionsWord;
 const char *options_word(OptionsWord w);
