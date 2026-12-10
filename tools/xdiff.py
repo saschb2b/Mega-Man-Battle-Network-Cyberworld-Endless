@@ -232,7 +232,8 @@ def spec_text(spec, out, pokes, calls=(), twins=()):
         parts.append(f'sides={spec["sides"]}')   # (both records' column pattern: a liberation battle's field)
     if 'mm_element' in spec:
         parts.append(f'mm_element={spec["mm_element"]}')
-    parts += [f'both={b}' for b in spec.get('both', [])] + [f'poke5={p}' for p in spec.get('poke5', [])]
+    parts += [f'both={b}' for b in spec.get('both', [])] + [f'poke5={p}' for p in spec.get('poke5', [])] + \
+        [f'poke6={p}' for p in spec.get('poke6', [])]   # (BN6's own address, never a copy's: src/dev/xdiff.c pokes_put)
     parts += [f'each={b}' for b in spec.get('each', [])]
     parts += [f'shot={g}:{n}:{f}:{path}' for g, n, f, path in spec.get('shots', [])]   # (pictures of a Custom screen: game, screen, frame)
     if spec.get('film'):   # (pictures of the fight in both games: timer from, to, step, prefix)
@@ -809,7 +810,7 @@ def main():
     if a.mutations:
         muts = shards.load('mutations')['mutations']   # (tests/xdiff/mutations/, a file a spec; numbered in the files' order)
         items = [(k, m['spec'], m.get('poke', []), m.get('call', []), f'mutation{k + 1}',
-                  {key: m[key] for key in ('unitebreak', 'poke5', 'soulbreak', 'confuse6', 'mood4', 'calm4') if key in m} or None) for k, m in enumerate(muts)]
+                  {key: m[key] for key in ('unitebreak', 'poke5', 'poke6', 'soulbreak', 'confuse6', 'mood4', 'calm4') if key in m} or None) for k, m in enumerate(muts)]
         # (with specs named, their mutations alone, by their numbers in the file)
         items = [it for it in items if not a.specs or it[1] in a.specs]
 

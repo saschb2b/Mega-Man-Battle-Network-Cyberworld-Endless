@@ -408,29 +408,48 @@ const uint8_t *gfx_tile_bytes(uint32_t tile) { return tile_data(tile); }
 
 typedef struct { uint32_t key_tile, key_pal; uint8_t flip, used; SDL_Texture *tex; } TileEntry;
 
+#define TILE_CACHE 4096
 static const uint8_t *pal_bytes(uint32_t pal) { return chips_offset_bytes(pal, 32); }
-static TileEntry tile_cache[4096];
+static TileEntry tile_cache[TILE_CACHE];
+static int tile_cache_used, tile_cache_drops;
+
+int gfx_tile_drops(void) { return tile_cache_drops; }
+
+static void tile_cache_clear(void) {
+	for (int i = 0; i < TILE_CACHE; ++i)
+		if (tile_cache[i].used && tile_cache[i].tex) SDL_DestroyTexture(tile_cache[i].tex);
+	memset(tile_cache, 0, sizeof tile_cache);
+	tile_cache_used = 0;
+}
 
 static SDL_Texture *tile_texture(uint32_t tile, uint32_t pal, int flip) {
 	colours_follow();
-	uint32_t h = (tile * 2654435761u ^ pal * 40503u ^ (uint32_t)flip) & 4095;
-	for (int probe = 0; probe < 4096; ++probe, h = (h + 1) & 4095) {
+	uint32_t h = (tile * 2654435761u ^ pal * 40503u ^ (uint32_t)flip) & (TILE_CACHE - 1);
+	for (int probe = 0; probe < TILE_CACHE; ++probe, h = (h + 1) & (TILE_CACHE - 1)) {
 		TileEntry *e = &tile_cache[h];
 		if (e->used && e->key_tile == tile && e->key_pal == pal && e->flip == flip) return e->tex;
-		if (!e->used) {
-			uint32_t px[64] = { 0 };
-			const uint8_t *pb = pal_bytes(pal), *td = tile_data(tile);
-			if (td && pb) blit_tile(px, 8, 0, 0, td, pb, flip & 1, flip & 2);
-			lcd_canvas_pixels(px, 64);
-			e->used = 1;
-			e->key_tile = tile;
-			e->key_pal = pal;
-			e->flip = (uint8_t)flip;
-			e->tex = texture_from_pixels(px, 8, 8);
-			return e->tex;
-		}
+		if (!e->used) break;
 	}
-	return NULL;
+	/* (full past three quarters: begun again, as raw_tiles does — scrolling
+	 * the Library's 46 tiles a chip filled all 4096 slots and left every
+	 * further icon and card blank, issue #1098) */
+	if (tile_cache_used >= TILE_CACHE * 3 / 4) {
+		tile_cache_clear();
+		h = (tile * 2654435761u ^ pal * 40503u ^ (uint32_t)flip) & (TILE_CACHE - 1);
+	}
+	TileEntry *e = &tile_cache[h];
+	if (e->used) { ++tile_cache_drops; return NULL; }
+	uint32_t px[64] = { 0 };
+	const uint8_t *pb = pal_bytes(pal), *td = tile_data(tile);
+	if (td && pb) blit_tile(px, 8, 0, 0, td, pb, flip & 1, flip & 2);
+	lcd_canvas_pixels(px, 64);
+	e->used = 1;
+	e->key_tile = tile;
+	e->key_pal = pal;
+	e->flip = (uint8_t)flip;
+	e->tex = texture_from_pixels(px, 8, 8);
+	++tile_cache_used;
+	return e->tex;
 }
 
 static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip);
@@ -947,15 +966,15 @@ static void frames_forget(Sprite *s) {
 
 static void colours_follow(void) {
 	static unsigned made;
+	static int made_lost;
 	unsigned now = lcd_canvas_gen();
-	if (now == made) return;
+	if (now == made && P.textures_lost == made_lost) return;
 	made = now;
+	made_lost = P.textures_lost;
 	for (int c = 0; c < 10; ++c)
 		for (int i = 0; i < 256; ++i) frames_forget(sprite_table[c][i]);
 	for (int i = 0; i < KEPT; ++i) frames_forget(kept[i].s);
-	for (int i = 0; i < 4096; ++i)
-		if (tile_cache[i].used && tile_cache[i].tex) SDL_DestroyTexture(tile_cache[i].tex);
-	memset(tile_cache, 0, sizeof tile_cache);
+	tile_cache_clear();
 	for (int i = 0; i < TEXT_LINES; ++i)
 		if (lines[i].tex) SDL_DestroyTexture(lines[i].tex);
 	memset(lines, 0, sizeof lines);

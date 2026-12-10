@@ -233,8 +233,14 @@ static void on_quit_signal(int sig) { (void)sig; quit_signal = 1; }
 #endif
 
 /* What the command line asks for (main) */
+#define XROM_FILES 4
 typedef struct {
 	const char *rom_dir;
+	/* --rom FILE: BN6's own file, and --xrom FILE another game's (BN5's,
+	 * BN4's), as a front end that keeps the player's ROMs passes them
+	 * (RecompLauncher: recomplauncher.json, docs/engine/recomplauncher.md) */
+	const char *rom_file, *xrom_files[XROM_FILES];
+	int xroms;
 	bool fullscreen, data_dir_given, screen_given, headless;
 	const char *start_scene;
 	int run_depth, guardian_navi;
@@ -267,8 +273,14 @@ static Options opts;
  * took, else 0. Where the game runs, and for how long: */
 static int start_option(const char *a, const char *v, Options *o) {
 	if (!strcmp(a, "--headless")) { o->headless = true; return 1; }
+	/* (--rom=FILE and --xrom=FILE in one argument too: a front end leaves
+	 * out the whole of one whose file the player did not pick) */
+	if (!strncmp(a, "--rom=", 6)) { o->rom_file = a + 6; return 1; }
+	if (!strncmp(a, "--xrom=", 7)) { if (o->xroms < XROM_FILES) o->xrom_files[o->xroms++] = a + 7; return 1; }
 	if (!v) return 0;
-	if (!strcmp(a, "--rom-dir")) o->rom_dir = v;
+	if (!strcmp(a, "--rom")) o->rom_file = v;
+	else if (!strcmp(a, "--xrom")) { if (o->xroms < XROM_FILES) o->xrom_files[o->xroms++] = v; }
+	else if (!strcmp(a, "--rom-dir")) o->rom_dir = v;
 	else if (!strcmp(a, "--data-dir")) { snprintf(g_data_dir, sizeof g_data_dir, "%s", v); o->data_dir_given = true; }
 	else if (!strcmp(a, "--frames")) o->max_frames = strtoull(v, NULL, 10);
 	else return 0;
@@ -350,8 +362,21 @@ static int parse_args(int argc, char **argv, Options *o) {
 	return -1;
 }
 
+/* --rom's file (the other games' beside it read with it, rom.c), --xrom's,
+ * and the other games' the ROMs screen kept in the data folder's rom/ */
+static bool rom_given(const Options *o, char *msg, size_t n) {
+	if (!rom_load_file(o->rom_file, msg, n)) return false;
+	for (int i = 0; i < o->xroms; ++i)
+		if (!xrom_load(o->xrom_files[i])) printf("--xrom %s: not taken (no other game's ROM this game takes, or its game read already)\n", o->xrom_files[i]);
+	char dir[600];
+	snprintf(dir, sizeof dir, "%s/rom", g_data_dir);
+	xrom_find(dir);
+	return true;
+}
+
 /* The ROM at the start, `msg` where there is none */
 static bool rom_at_start(const Options *o, char *msg, size_t n) {
+	if (o->rom_file) return rom_given(o, msg, n);
 #ifdef CW_CONSOLE
 	return console_rom(o->rom_dir, msg, n);
 #else
@@ -365,14 +390,19 @@ static bool rom_at_start(const Options *o, char *msg, size_t n) {
  * downloads keep theirs (a copy kept); where there is none, the launcher
  * asks for it in the game's own window */
 static void desktop_start(Options *o, bool *rom_ok, char *msg, size_t n) {
-	bool big = !o->headless && desktop_big_screen();
+	/* (RecompLauncher's: its Big Picture mode a big screen too, and the
+	 * game its to keep, no menu entry or Steam shortcut of the game's own:
+	 * docs/engine/recomplauncher.md) */
+	const char *rl = getenv("RECOMPLAUNCHER"), *rl_mode = getenv("RECOMPLAUNCHER_MODE");
+	bool recomp = rl && !strcmp(rl, "1");
+	bool big = !o->headless && (desktop_big_screen() || (recomp && rl_mode && !strcmp(rl_mode, "bigpicture")));
 	if (!o->screen_given && !o->headless) o->fullscreen = startup_fullscreen(big);
 	/* the desktop's dialogs come before the window, which would be marked
 	 * "not responding" while they wait (and Steam, not a menu entry, starts
 	 * the game on its big screen) */
-	if (!o->headless && !big) desktop_menu_entry(g_data_dir);
-	if (!o->headless && !big) desktop_steam_offer(g_data_dir);
-	if (!*rom_ok && !o->headless && !o->rom_dir) {
+	if (!o->headless && !big && !recomp) desktop_menu_entry(g_data_dir);
+	if (!o->headless && !big && !recomp) desktop_steam_offer(g_data_dir);
+	if (!*rom_ok && !o->headless && !o->rom_dir && !o->rom_file) {
 		char dir[600];
 		snprintf(dir, sizeof dir, "%s/rom", g_data_dir);
 		/* (where a Steam Deck keeps its ROMs: its Gaming Mode shows no file
@@ -439,10 +469,24 @@ static void start_scene(const Options *o) {
 		run.bosses_beaten = run.depth / 3;
 		title_new_best = run.depth > profile.best_depth;
 		title_won = run_short_last(run.depth);
+		memset(&title_end, 0, sizeof title_end);
 		if (title_won) {
 			snprintf(title_cause, sizeof title_cause, "on layer %d", run.depth);
+			title_end.kind = END_WON;
+			snprintf(title_end.area, sizeof title_end.area, "Cybeast Nest");
+			title_end.mm_hp = 340;
+			title_end.mm_max_hp = 500;
 			meta_run_over(true);
-		} else snprintf(title_cause, sizeof title_cause, "by HeatMan in the Graveyard");
+		} else {
+			snprintf(title_cause, sizeof title_cause, "by HeatMan in the Graveyard");
+			title_end.kind = END_GUARDIAN;
+			title_end.navi = 1;
+			snprintf(title_end.foe_name, sizeof title_end.foe_name, "HeatManEX");
+			snprintf(title_end.area, sizeof title_end.area, "Graveyard");
+			title_end.foe_hp = 240;
+			title_end.foe_max_hp = 1200;
+			title_end.foes_alive = title_end.foes_total = 1;
+		}
 		title_summary = true;
 		s = &scene_title;
 	}
@@ -537,13 +581,13 @@ static int frame_loop(const Options *o) {
 }
 
 /* The launcher at a start where none was asked for: a desktop's and an
- * iPhone's own ROM places (not a --rom-dir's: the browser's page, a
- * PortMaster handheld's launcher), never headless; Android's app asks with
- * --launcher. "--scene launcher" opens it (a capture). */
+ * iPhone's own ROM places (not a --rom-dir's or a --rom's: the browser's
+ * page, a PortMaster handheld's launcher, RecompLauncher), never headless;
+ * Android's app asks with --launcher. "--scene launcher" opens it (a capture). */
 static int launcher_mode(const Options *o) {
 	if (o->start_scene && !strcmp(o->start_scene, "launcher")) return LAUNCHER_OPEN;
 	if (o->launcher >= 0) return o->headless ? LAUNCHER_OFF : o->launcher;
-	return (DESKTOP || IOS) && !o->rom_dir && !o->headless ? LAUNCHER_AUTO : LAUNCHER_OFF;
+	return (DESKTOP || IOS) && !o->rom_dir && !o->rom_file && !o->headless ? LAUNCHER_AUTO : LAUNCHER_OFF;
 }
 
 /* The game, from its start to its end: the exit code */

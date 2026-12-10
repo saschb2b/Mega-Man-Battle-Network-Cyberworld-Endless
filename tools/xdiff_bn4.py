@@ -32,7 +32,7 @@ from xdiff_bn4_souls import Souls4
 from xdiff_masks import CACHE, NO_PALETTE, NO_PLACE, places
 from xdiff_snap import (BLINK, DRAW, KEPT, NODE, SPRITE, OBJ_ACTION, OBJ_EFFECT, OBJ_NAME_ID, OBJ_TYPE, PLAYER_PENDING, REPLAYED, RESERVE, ROOT, SIZE,
                         SOUND, SPAWN, SPRITE_SET, UNMAPPED, UNMATCHED, Diff, Frame, assign_roles, c_defines, is_ptr, read_trace, role_name,
-                        sprite_numbers_of, T1_MOVED,
+                        sprite_numbers_of, T1_MOVED, T3_PAGE4,
                         u16, u32)
 
 XV_FIRST_ID = 0x200   # (src/emu/xvirus_recipe.h: the moved families' enemy ids from here)
@@ -977,7 +977,8 @@ def named(canon, game, o, fams=None, reserved=(), blinked=()):
     if game == 4 and fams is not None and o.role in blinked:
         rec[NODE] ^= OBJ_VISIBLE
     moved = getattr(canon, 'moved_types', None)
-    if game == 6 and moved and o.moved:   # (a dispatched object's type, its side-table number, as BN4's own: bn4_moved_types)
+    # (a dispatched object's type, its side-table number, as BN4's own: bn4_moved_types; on BN4's chips' page it is already)
+    if game == 6 and moved and o.moved and o.moved != T3_PAGE4:
         rec[NODE + OBJ_TYPE] = moved.get((int(o.kind[1]), rec[NODE + OBJ_TYPE]), rec[NODE + OBJ_TYPE])
     if game == 4 and fams is not None and o.kind == 'T4' and getattr(canon, 'chip_rule', None):
         if canon.chip_rule.get('navi_chips') and getattr(canon, 'navi_units', None) and rec[NODE + OBJ_TYPE] in navi_object_types(canon):
@@ -2502,12 +2503,12 @@ def spec_text(spec, out, game):
     parts = [f'game={game}', f'foes={spec["foes"]}', f'mm={spec.get("mm", "22")}', f'hp={spec.get("hp", 100)}',
              f'frames={spec.get("frames", 1200)}', f'seed={spec.get("seed", "12345678:9ABCDEF0")}', f'out={out}']
     # (rng=replay: BN6's draws given BN4's, keyed as BN5's are, xdiff_events.h; legit.json's bn4 align, BN6's opening a frame
-    # longer, against BN6's alone and first; poke=, call=: a mutation's break of the subject)
+    # longer, against BN6's alone and first; poke=, call=, poke6=: a mutation's break of the subject)
     extra = ([f'rng={spec["rng"]}'] if spec.get('rng') and game == 'bn4:bn6' else []) + \
         ([f'lag={spec["lag"]}'] if spec.get('lag') and game == 'bn4:bn6' else []) + \
         (rng_twins() if spec.get('rng') == 'replay' and game == 'bn4:bn6' else []) + \
         [f'poke={p}' for p in (alignments(spec) if game == 'bn4:bn6' else []) + spec.get('poke', [])] + \
-        [f'call={c}' for c in spec.get('call', [])] + \
+        [f'call={c}' for c in spec.get('call', [])] + [f'poke6={p}' for p in spec.get('poke6', [])] + \
         (['film=' + ':'.join(str(x) for x in spec['film'])] if spec.get('film') else []) + \
         ([f'state4={spec["state4"]}'] if spec.get('state4') else []) + \
         [f'shot={g}:{n}:{f}:{path}' for g, n, f, path in spec.get('shots', [])]   # (pictures, as xdiff.py's; BN4's state for romlab)

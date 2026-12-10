@@ -3,7 +3,7 @@ type: Feature
 title: "The game's own updates"
 description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, Android's installer, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
 tags: [engine, updates, platforms]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T23:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:18:54Z }
 ---
 
 # The game's own updates
@@ -170,6 +170,7 @@ page, the box's QR code with it) and `CYBERWORLD_UPDATE_PENDING=VERSION`
 | The AppImage, its folder writable | Installs itself (`appimage`) | Downloads `NAME.AppImage.update` beside it, checks it, renames it over the AppImage (the running one keeps its file), and as the game exits starts the new one in the same process with the game's own arguments: Steam and any launcher that waits go on waiting, its shortcut's path unchanged |
 | Windows, the installer's copy (the .exe in the folder the installer wrote under `HKCU\Software\<app id>`) | Installs itself (`windows-setup`) | Downloads the new installer to `%TEMP%`, checks it, and as the game exits runs it with `/S /RUN`: per user, so no administrator's prompt, and a file the game downloads itself carries no Mark of the Web, so no SmartScreen. The installer waits up to ten seconds for the old .exe to be free, installs over it and starts the game (`windows/installer.nsi`) |
 | Installed by the itch app (`.itch/` beside it) | The itch app's | Nothing: the itch app updates it on its own |
+| Started by RecompLauncher (`RECOMPLAUNCHER=1`, any desktop copy) | None: no look, no Updates line | Nothing: the launcher installs every release over the game's folder ([RecompLauncher](recomplauncher.md)) |
 | The Flatpak, the .deb, the tar.gz's folder, Windows' zip | The download page | Opens the project's download page in the browser |
 | A PortMaster handheld whose launcher gives an update folder (`CYBERWORLD_UPDATE_DIR`: the 0.22.0 launcher on, with python3) | Installs itself (`portmaster`) | Downloads the port's zip into `ports/.cyberworld-update/`, checks it and writes `ready.txt` with its version; as the game ends, the launcher shows PortMaster's "keep the device on" message and runs `update.py` (below) |
 | A PortMaster handheld whose launcher is older than 0.22.0's (a folder copied over by hand keeps the launcher beside it), with python3 and `update.py` in the game's folder | Installs itself (`portmaster`) | Makes the update folder itself and downloads the port's zip there; as the game ends it becomes `update.py apply` (the launcher waits on it as on the game, its lines in `update.log`), which puts the new folder and launcher in place: the game closes, and the player starts the new version from the ports' list, the 0.22.0 launcher from then on ([below](#the-portmaster-port)) |

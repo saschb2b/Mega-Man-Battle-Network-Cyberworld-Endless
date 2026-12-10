@@ -193,6 +193,7 @@ void director_draw_bug_note(void) {
 void director_see(void) {
 	seen.px = bn6_player_x();
 	seen.py = bn6_player_y();
+	seen.face = emu_read8(BN6_PLAYER_FACING);
 	seen.on_map = on_map();
 	seen.battle = emu_read8(BN6_GAMESTATE) == BN6_SUB_BATTLE;
 	seen.timer = emu_read32(BN6_BATTLE_TIMER);

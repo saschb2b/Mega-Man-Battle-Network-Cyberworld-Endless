@@ -24,9 +24,10 @@
 enum { XD_BN4_ALONE = 1, XD_BN4_TRACE, XD_BN4_BN6 };
 
 typedef struct { uint32_t t, n, keys; } Key;
-typedef struct { uint32_t at, v; int size; bool both, bn5; uint32_t at5; } Poke;   /* size 0: a call's veneer, from BN6's routine `at` to `v`;
-                                                                                   both: BN5's copy too; bn5: `at` BN5's, its copy's (a chip's
-                                                                                   moved code's too); at5: BN5's at its own place (each=) */
+typedef struct { uint32_t at, v; int size; bool both, bn5; uint32_t at5; bool own; } Poke;   /* size 0: a call's veneer, from BN6's
+                                                                                   routine `at` to `v`; both: BN5's copy too; bn5: `at` BN5's,
+                                                                                   its copy's (a chip's moved code's too); at5: BN5's at its own
+                                                                                   place (each=); own: `at` BN6's own, never a copy's (poke6=) */
 
 /* A Custom screen's keys (cust5=, cust6=): game 5 or 6's screen n (1 the
  * first), each step its keys for its frames from the frame its window first

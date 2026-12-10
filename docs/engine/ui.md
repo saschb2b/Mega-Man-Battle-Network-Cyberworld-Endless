@@ -3,7 +3,7 @@ type: Style Guide
 title: "The PET's screens: Battle Network's rules"
 description: "BN6's PET screens' rules measured from Gregar (band, windows, information box, cursor, motion, keys, letters, colours) and what the engine's own screens (the Jukebox, Options and its pages and scene, Trade Central) take from them through `pet_look.c`."
 tags: [engine, ui]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T19:52:00Z }
 ---
 
 # The PET's screens: Battle Network's rules
@@ -279,21 +279,25 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   the green triangle before it; and what the last run opened marked NEW
   as E-Mail marks a new mail (orange capitals over dark red, measured
   from it).
-- The run's summary is BN6's RESULT in two beats, as RESULT gives its
-  record and then what it got, A turning from one to the next: RESULT
-  (how the run ended and by whom in SubChip's flat panel, the layer
-  reached and the counts in the window, MegaMan's word in the NAVIGATOR
-  box) and RECORDS (the Library and the best in the window, what the run
-  opened under them, each marked NEW as the setup marks it, and the
-  closest goal in the information box). A helped run's helpers stand on
-  RESULT's band as its note. Like RESULT it waits for A, but without
-  RESULT's PRESS (A) BUTTON: no screen of ours names A. A dive's end
-  (issue #769) is the same screen with the dive's band, DEEP NET: "The
-  dive is over" in the panel, and in the window the layer reached, the
-  crew's battles ("2 of 3 won") and the dive's place on the week's
-  Board as the server answers it ("Asking..." for up to six seconds,
-  then "3rd", or "No link"), MegaMan's word that the portal is open
-  again; RECORDS as for any dive.
+- The run's summary ([Run summary screens elsewhere](summary-screens.md)) is
+  Options' tabbed PET grammar (`look_tabs` with RESULT and RECORDS, turned
+  by L and R or Left and Right, B returning from RECORDS, A and START
+  stepping RESULT -> RECORDS -> title, an orange NEW mark on the RECORDS
+  tab when unlocks or a new best wait): RESULT puts the cause of defeat
+  (or victory) first in a hero showcase — STATUS's white-framed slot on
+  the left with the killer guardian's mugshot (or a 1:1 battle snapshot
+  centred on the killer enemy for viruses and mugshot-less foes, or
+  MegaMan with EQUIP's corners on victory) beside a navy dossier naming
+  the outcome tag, fight kind, bold culprit name, area and remaining HP
+  bar — followed by a three-column telemetry strip (Reached, Viruses,
+  Navis; or Reached, Crew, Board on a weekly dive, issue #769) and
+  MegaMan's full-width NAVIGATOR box with run modifiers (`HELP`, `OFF`,
+  `THREAT`) in a header `look_tag`, keeping the top band clear of stripes.
+  RECORDS pairs Library and Best (`This week` on a dive) cards over the
+  run's `NEW` unlocks (or the run's Folder, Form and Net loadout when
+  nothing unlocked) and the `INFORMATION` box with the run's `SEED` in its
+  header `look_tag` and the closest goal on its page. Like BN6's RESULT it
+  waits for A, without naming A.
 - Over a battle's field, a crewmate's name and HP stand beside his
   MegaMan as BN6 writes an enemy's HP under it, in BN6's own digits; BN6
   places one label per actor and never stacks actors in a column, so
@@ -305,6 +309,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   #886).
 - A list's line keeps its colour under the cursor (Options).
 - Yes and No as BN6 asks them: the statistics question.
+- The layer's map (`director_map.c`, `director_map_art.c`): on SELECT, a PET screen naming the layer's area directly on the band in heavy capitals (`look_title`, no redundant "NET MAP" word) over a full-body cyan beveled viewport (`look_box`); on the second screen, the same viewport seamless inside `second_frame`'s body. No bottom text legend: every marker carries a self-signifying pixel-art silhouette (Navi crest with facing pip, golden warp diamond, medical `+`, Zenny `Z`, miniature Battle Chip card, horned boss crest, `!` beacon, ProtoMan's visor, round crew/diver rings, faceted Mystery Data crystals) and sensed-but-unseen services show a holographic glyph inside a pulsing scanner reticle, over a calm world-locked cyber grid and biome-tuned 3D extruded floor panels with stairs, arrow lanes, teleport and arrival pads, an animated energy-trace way on, and a tucked Mystery Data count pill in BN6's chat font (`look_text`).
 - The second screen's HP, ZENNY and BUGFRAGS named as the PET menu
   names them.
 - MegaMan speaks in the NAVIGATOR box (`look_navigator`, his face from

@@ -381,6 +381,13 @@ static bool hooks_set(const SoulCode *c) {
 	return ok;
 }
 
+/* Who room_set's writes are (claims.h): its overlays' entries in the Navis' grown tables the Navis' room's, whose tables
+ * they are; its overlays' masks its own; the rest, its entries in the families' room, the room's */
+static const char *room_writer(uint32_t at) {
+	if (at >= SOULS_TEAM_OVERLAYS && at < SOULS_TEAM_OVERLAYS_END) return SOULCODE_CLAIMS;
+	return xn_room_has(at) ? XN_CLAIMS : XV_CLAIMS;
+}
+
 bool soulcode_install(const SoulCode *c) {
 	if (code) return code == c;
 	const XRom *x = &XR[XROM_BN5_COLONEL_US];
@@ -415,9 +422,7 @@ bool soulcode_install(const SoulCode *c) {
 		code = NULL;
 		return false;
 	}
-	claims_begin(XV_CLAIMS);
-	xv_commit();
-	claims_end();
+	xv_commit_by(room_writer);
 	xv_tx_end();
 	claims_begin(SOULCODE_CLAIMS);
 	bool hooked = list0_set(c) && hooks_set(c);

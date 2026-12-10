@@ -75,6 +75,11 @@ uint32_t xn_names_end(void);
  * offset `off` (from xn_names_end on): BN6's text codes, `len` bytes with
  * its end; false where it has no room */
 bool xn_name(uint32_t i, uint32_t off, const uint8_t *text, uint32_t len);
+/* Whether the bytes at `at` are the room's grown tables: an entry another
+ * installer sets there (a Soul's overlay kind: soulcode.c,
+ * soulcompanion.c) is claimed as the room's, whose table it is, as a
+ * Navi's own entries are (claims.h) */
+bool xn_room_has(uint32_t at);
 /* The writer of the bytes at `at` as a Navi's install stages them: the
  * families' room's (its grown ids, rows, lists, effects, types), the
  * attack families' grown (a family it moves) or the Navis' own (claims.h) */

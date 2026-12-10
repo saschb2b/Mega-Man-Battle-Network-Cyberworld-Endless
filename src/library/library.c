@@ -7,6 +7,7 @@
 #include "audio.h"
 #include "buttons.h"
 #include "game.h"
+#include "gfx.h"
 #include "library_draw.h"
 #include "library_text.h"
 #include "meta.h"
@@ -122,6 +123,7 @@ void library_describe(FILE *f) {
 	if (!L.shown) return;
 	fprintf(f, "library page %s %s row %d of %d held %d of %d entry %d of %d\n", entries[v->entry % LIB_ENTRIES], classes[v->cls % LIB_CLASSES],
 		v->n ? v->at + 1 : 0, v->n, v->held, v->of, v->entry_held, v->entry_of);
+	fprintf(f, "tiledrops %d\n", gfx_tile_drops());
 }
 
 void library_shut(void) {

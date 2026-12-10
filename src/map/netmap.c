@@ -36,19 +36,6 @@
 #include "voids.h"
 #include "xbackdrop.h"
 
-/* Generated layers as game maps.
- *
- * Tiles: each tile takes a pair of layer entries the area's original map
- * uses at the same place in a panel with the same or the nearest floor
- * around it, checked pixel by pixel (tiles.c).
- *
- * Walls: the game's collision is a list of wall cells (8x8 world units) keyed
- * by row * 254 + column (both offset by 127), each pointing to a 4-byte shape
- * (lowest z, flag, height, type). Panel edges run through cell centres; a
- * cell is floor when its centre is inside floor panels, and the cells around
- * the floor get the wall types the original maps use: 1 NE, 2 SW, 3 SE, 4 NW
- * edges and 5 E, 6 S, 7 N, 8 W outer corners. */
-
 #define TILEMAP_AT  FREE_TILE_MAP        /* generated tile map (LZ77) */
 #define XGFX_AT     FREE_XAREA              /* another game's area: its tile set and palette (docs/engine/emulation/) */
 #define XGFX_SIZE   (FREE_XAREA_END - FREE_XAREA)   /* (docs/engine/emulation/free-space.md, The measured pass) */
@@ -177,6 +164,7 @@ static bool roads;            /* its maps have a second look of walkway, which t
 static bool picking;          /* the tiles are picked: the floor as they draw it, not as the legalizer reads it */
 static bool level_look;       /* a look whose area cannot draw the layer's stairs: its raised floor and stairs drawn level with the ground (netmap_look) */
 static bool framed;           /* its platforms drawn apart, and its blocks two wide alone, all drawn as its framed squares, its pads (TILES_SQUARE_PADS) */
+static bool split_pads;       /* pads and platforms have two distinct looks drawn as pieces apart (CopyBot Comp, BN5/BN4 Undernet) */
 static uint32_t coord_slot;   /* the layer map's coordinate-data pointer */
 
 /* What the layer has at grid cell (x, y). */
@@ -204,28 +192,38 @@ static bool walkway(int x, int y) {
 
 bool nm_walkway(int x, int y) { return walkway(x, y); }
 
+/* Whether cell (x, y) is a pad's, where pads and platforms of distinct
+ * looks are drawn as pieces apart: each keeps its own rim along their
+ * shared edge. */
+static bool pad_split(int x, int y) {
+	return picking && split_pads && nm_cur->pad
+		&& x >= 0 && y >= 0 && x < nm_cur->gw && y < nm_cur->gh && nm_cur->pad[y * nm_cur->gw + x];
+}
+
 /* The floor's material as the screen shows it: ground panels where they
  * are, raised ones where a flat panel `rise` world units up the screen
  * would be (stairs are drawn from their own pieces). */
-/* A floor cell beside the void (8 ways): a platform's rim. */
+/* A floor cell beside the void or another look's piece (8 ways): a rim. */
 static bool edge(int x, int y) {
+	bool p = pad_split(x, y);
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (nm_kind(x + dx, y + dy) == K_VOID) return true;
+			if (nm_kind(x + dx, y + dy) == K_VOID || pad_split(x + dx, y + dy) != p) return true;
 	return false;
 }
 
-/* Whether platform cell (x, y) is a middle or lies beside one (8 ways), where
- * the floors are told by shape: a room's panel. Floor two wide has no
- * middle and is all rim, the walkways' floor: BN4's countries' ring road,
- * labelled a piece apart with the square it passes, was picked as one
- * floor with it, and where no map sets the two so the square's rim took
- * the road's plain tiles, squares bitten out of it. */
+/* Whether platform cell (x, y) is a middle or lies beside one of the same
+ * look (8 ways), where the floors are told by shape: a room's panel. Floor
+ * two wide has no middle and is all rim, the walkways' floor: BN4's
+ * countries' ring road, labelled a piece apart with the square it passes,
+ * was picked as one floor with it, and where no map sets the two so the
+ * square's rim took the road's plain tiles, squares bitten out of it. */
 static bool has_middle(int x, int y) {
 	if (!by_shape) return true;
+	bool p = pad_split(x, y);
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (nm_kind(x + dx, y + dy) && !walkway(x + dx, y + dy) && !edge(x + dx, y + dy)) return true;
+			if (nm_kind(x + dx, y + dy) && pad_split(x + dx, y + dy) == p && !walkway(x + dx, y + dy) && !edge(x + dx, y + dy)) return true;
 	return false;
 }
 
@@ -506,7 +504,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	size_t cells = (size_t)tw * th;
 	uint16_t *map = calloc(cells * 2, 2);
 	if (!map) return NULL;
-	TileGrid grid = { tw, th, nm_place.ex, nm_place.ey, L->book[0].dv, L->book[0].face, L->book[0].hang, by_shape || rimmed, apart != NET_APART_NONE };
+	TileGrid grid = { tw, th, nm_place.ex, nm_place.ey, L->book[0].dv, L->book[0].face, L->book[0].hang, by_shape || rimmed, apart != NET_APART_NONE, split_pads };
 	/* (a bridge of the Undernets ends at a plate in its joint, a piece of its
 	 * own; where an area has none, a walkway's end at a room is no piece of
 	 * its maps: TILE_JOINS) */
@@ -696,6 +694,7 @@ static Learned *use_area(int area) {
 	 * TILES_ONE_WIDE: BN4's Town Area's blocks framed as its squares, which
 	 * stand on a slab, stood over the squares beside them) */
 	framed = apart == NET_APART_PLATFORMS && na->styles & TILES_SQUARE_PADS && !(na->styles & TILES_ONE_WIDE) && pad_look;
+	split_pads = by_shape && apart == NET_APART_PLATFORMS && pad_look && L->pads_seen && !na->pad_rooms && !(na->styles & TILES_ONE_WIDE);
 	return L;
 }
 
@@ -732,15 +731,15 @@ bool netmap_build(int area, const NetLayout *lay) {
 bool netmap_set_pads(const CoordPad *pads, int n) { return nm_coords_timed(coord_slot, pads, n); }
 
 /* (the area settings the pick reads, kept round another look's) */
-typedef struct { bool one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed; int apart; } AreaFlags;
+typedef struct { bool one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, split_pads; int apart; } AreaFlags;
 
 static AreaFlags flags_now(void) {
-	return (AreaFlags){ one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, apart };
+	return (AreaFlags){ one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, split_pads, apart };
 }
 
 static void flags_set(const AreaFlags *f) {
 	one_floor = f->one_floor; by_shape = f->by_shape; arena_b = f->arena_b; rimmed = f->rimmed; pad_look = f->pad_look;
-	pads_walkway = f->pads_walkway; arena_drawn = f->arena_drawn; joints = f->joints; striped = f->striped; roads = f->roads; framed = f->framed; apart = f->apart;
+	pads_walkway = f->pads_walkway; arena_drawn = f->arena_drawn; joints = f->joints; striped = f->striped; roads = f->roads; framed = f->framed; split_pads = f->split_pads; apart = f->apart;
 }
 
 /* The look's tile map: the layer's floor as it stands (its legalizer's
@@ -986,7 +985,7 @@ void netmap_last_cells(char out[MAP_H][MAP_W + 1]) {
 		out[y][MAP_W] = 0;
 	}
 	if (!nm_last.seams) return;
-	TileGrid grid = { nm_last.tw, nm_last.th, nm_place.ex, nm_place.ey, 0, 0, 0, false, false, false, false, 0, false, 0, NULL, 0, false };
+	TileGrid grid = { .tw = nm_last.tw, .th = nm_last.th, .ex = nm_place.ex, .ey = nm_place.ey };
 	for (int ty = 0; ty < nm_last.th; ++ty)
 		for (int tx = 0; tx < nm_last.tw; ++tx) {
 			if ((nm_last.seams[ty * nm_last.tw + tx] >> 2 & 3) != TILE_OFF_NEAR || nm_last.pasted[ty * nm_last.tw + tx] & (NETMAP_PASTED_PAD | NETMAP_PASTED_STAIR)) continue;

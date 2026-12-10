@@ -92,6 +92,10 @@ CHIP_FAMILY = 0x0B   # a chip record's attack family: his CurAction as he uses i
 # each kind's second-level dispatch types (src/emu/xvirus_recipe.h, XV_T*_DISPATCH; the third kind's 0xD1 BN4's chips' page's,
 # XV_T3_DISPATCH4, whose number is BN4's own)
 DISPATCH = {'T1': (0x5C,), 'T3': (0xD2, 0xD1), 'T4': (0x91,)}
+# (BN4's chips' page, XV_T3_DISPATCH4: its side-table number is BN4's own type, never the main dispatch's (0xD2) number that a
+# recipe's XV_TYPE_MOVED row reads back. The two pages' numbers overlap: Duo's 0x5E runs at the main dispatch's 0x2C, which is
+# MokoRus's own 0x2C on the chips' page, so an object's page is kept with it, Obj.moved, and read before its number)
+T3_PAGE4 = DISPATCH['T3'][1]
 AI_INDEX = 0x01
 
 
@@ -112,7 +116,7 @@ class Obj:
         self.kind, self.slot, self.rec, self.ai, self.coll, self.addr, self.role = kind, slot, rec, ai, coll, addr, None
         self.over = {}   # (bytes of its record read otherwise: the renderer's places as the family's, xdiff_masks.py)
         self.leftover = False   # (its sprite state the slot's last occupant's: spawned and no sprite set up since, xdiff_events.py)
-        self.moved = moved      # (BN6's: run by the second-level dispatch as its game's moved type)
+        self.moved = moved      # (BN6's: the second-level dispatch's type that runs it as its game's moved type, else 0)
         self.sprite = None      # (the CRC32 of the bytes of the sprite it last set up, xdiff_events.py; None unknown)
 
     def canonical(self):
@@ -164,7 +168,20 @@ def dispatched(rec, kind, side, game, version, seen):
 
 
 def is_dispatched(rec, kind, game, version):
-    return version >= TRACE_VERSION and game == 6 and rec[NODE + OBJ_TYPE] in DISPATCH[kind]
+    """the dispatch type that runs the object (BN6's: its kind's, or the third kind's chips' page T3_PAGE4), else 0"""
+    return rec[NODE + OBJ_TYPE] if version >= TRACE_VERSION and game == 6 and rec[NODE + OBJ_TYPE] in DISPATCH[kind] else 0
+
+
+def t3_type(canon, game, o):
+    """a third-kind object's type in the comparison's numbers: BN6's own where no dispatch runs it (t3_native, a BN4 canon's),
+    BN4's own on BN4's chips' page (T3_PAGE4), else its number as the canon reads it (a moved type's side-table number read
+    back as its game's own)"""
+    native = getattr(canon, 't3_native', None)
+    if game == 6 and not o.moved and native:
+        return native(game, o.o8(OBJ_TYPE))
+    if game == 6 and o.moved == T3_PAGE4:
+        return o.o8(OBJ_TYPE)
+    return canon.t3(game, o.o8(OBJ_TYPE))
 
 
 def read_trace(path):
@@ -711,11 +728,9 @@ def identity(game, o, canon):
         return canon.megaman_role(game, canon.nid(game, o.o16(OBJ_NAME_ID)))
     if o.kind == 'T3':
         # (BN6's of its own type, run by no dispatch: its number is BN6's, never a dispatch's side-table number, which a
-        # recipe's moved type may share: MetalMan's fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's battle)
-        native = getattr(canon, 't3_native', None)
-        if game == 6 and not o.moved and native:
-            return native(game, o.o8(OBJ_TYPE))
-        return canon.t3(game, o.o8(OBJ_TYPE))
+        # recipe's moved type may share: MetalMan's fist at the dispatch's 0x03, BN6's own 0x03 in ThunderMan's battle; and
+        # one on BN4's chips' page BN4's own: t3_type)
+        return t3_type(canon, game, o)
     if o.o8(OBJ_TYPE) == 0:
         return (0, canon.fx(game, o.o8(OBJ_EFFECT)))
     t4 = getattr(canon, 't4', None)   # (a fourth-kind type a recipe moved, read back as its game's own: SearchMan's scope and marker, Roll's flash)

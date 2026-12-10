@@ -24,6 +24,7 @@
 #define LIST_SIZE 4           /* a sprite list's byte offset per list (BN4_FORM_COMPANIONS' low byte, sprite_load's r1) */
 #define OP_MOVS_R0 0x2000u    /* movs r0,#imm8 */
 #define OP_STR_R0_R7_48 0x64B8u   /* str r0,[r7,#0x48]: BN4_SOUL_COMPANION's keeping at his AI +0x48 */
+#define CLAIMS "BN4's Souls' companions (soulcompanion.c)"
 
 static bool done;
 static int both_k = -1;   /* the BN4 Soul whose stub SOULS_BN4_BOTH is, -1 none */
@@ -75,6 +76,10 @@ static bool expected(const uint8_t *b4) {
 		get16(b4 + (BN4_SOUL_COMPANION + 0x26 - BUS)) == OP_STR_R0_R7_48;
 }
 
+/* Who the install's writes are (claims.h): its kind's entries in the Navis' grown overlay tables the Navis' room's, whose
+ * tables they are; its masks its own */
+static const char *writer(uint32_t at) { return xn_room_has(at) ? XN_CLAIMS : CLAIMS; }
+
 /* The overlay's kind SOUL_OVERLAY_BN4 in the Navis' grown overlay tables: its masks by his animation (0 a step behind him;
  * none 0, as BN4's companion keeps his place always, 0x080CC47A) and its sprite (list 0's SOUL_LIST0_BN4_COMPANION, which
  * the shared look room fills with the united Soul's companion's), staged and written as BN4's Souls' */
@@ -93,8 +98,8 @@ bool soulcompanion_install(void) {
 		xv_tx_end();
 		return true;
 	}
-	claims_begin("BN4's Souls' companions (soulcompanion.c)");
-	xv_commit();
+	xv_commit_by(writer);
+	claims_begin(CLAIMS);
 	/* (one Soul with both, FireSoul: the stub is his) */
 	for (int k = 0; k < SOULS_BN4; ++k) {
 		uint32_t enter = soulbn4_enter_copy(k);

@@ -169,6 +169,14 @@ void drop_events(void);
 void tally_battle_start(void);
 void tally_battle_frame(void);
 int tally_deleted(bool won, int foes);
+/* The closing fight's facts for the summary's Cause of Defeat showcase
+ * (battle_defeat.c -> game.h's title_end): culprit, remaining HP, fight
+ * kind, and a 1:1 battle crop centred on the culprit before GAME OVER. */
+void defeat_battle_start(void);
+void defeat_battle_frame(void);
+void defeat_freeze(void);
+void defeat_freeze_crew(const Encounter *e);
+void defeat_record(bool won);
 /* ... and in the state's words: the run's viruses and Navis deleted, the
  * layer's battles, a battle's enemies and those down */
 void tally_describe(FILE *f);

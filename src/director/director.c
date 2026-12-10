@@ -389,6 +389,7 @@ static bool gameover_update(void) {
 		if (D.in_battle) count_deleted(false);
 		D.lost_to = boss_fighting() ? boss_foe() : 0;
 		D.lost_duel = D.duel;
+		defeat_freeze();
 		/* (deleted in a duel: a duel lost, which the verdict, never
 		 * reached, would have counted; Chaud's next call knew nothing of
 		 * it) */
@@ -409,6 +410,7 @@ void director_party_over(bool won, int hp) {
 	/* (deleted: the run over as a deletion ends it alone, the owner's call) */
 	if (hp <= 0) {
 		D.lost_to = boss_foe();
+		defeat_freeze();
 		boss_lost();
 		end_run();
 		return;
@@ -486,12 +488,14 @@ static void battle_update(void) {
 		D.souls_used = 0;
 		D.foe_ground = -1;
 		tally_battle_start();
+		defeat_battle_start();
 		home_jobs_battle_start();
 	}
 	D.in_battle = true;
 	if (sub == BN6_SUB_BATTLE) {
 		runlog_fought();
 		tally_battle_frame();
+		defeat_battle_frame();
 		boss_battle_frame();
 		lib_battle_frame();
 		home_jobs_battle_frame();

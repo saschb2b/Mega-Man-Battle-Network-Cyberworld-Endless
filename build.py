@@ -183,6 +183,10 @@ RELEASE = os.path.join(ROOT, 'build', 'release')
 LINUX_NAME = 'cyberworld-endless-linux-x86_64'
 APP_ID = 'io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless'   # src/core/platform.h, linux/
 APPIMAGE_NAME = 'cyberworld-endless-x86_64.AppImage'
+# (what RecompLauncher sets the game up and starts it by, at the top of the
+# Windows and Linux archives, the AppImage's and the macOS zip:
+# docs/engine/recomplauncher.md)
+RECOMPLAUNCHER_JSON = 'recomplauncher.json'
 DEB_NAME = 'cyberworld-endless_amd64.deb'
 REPO = 'saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless'
 ICON_SIZES = (32, 64, 128, 256, 512)                # linux/icons, drawn by tools/app_icon.py
@@ -418,6 +422,7 @@ def linux_release():
     shutil.copy2(os.path.join(ROOT, 'LICENSE'), stage)
     shutil.copy2(os.path.join(ROOT, 'linux', 'README.md'), stage)
     shutil.copy2(os.path.join(ROOT, 'linux', 'install.sh'), stage)
+    shutil.copy2(os.path.join(ROOT, RECOMPLAUNCHER_JSON), stage)
     with open(os.path.join(stage, 'rom', 'PUT_YOUR_ROM_HERE.txt'), 'w') as f:
         f.write('Copy your own Mega Man Battle Network 6: Cybeast Gregar (USA) .gba file into this folder,\n'
                 'or into ~/.local/share/cyberworld-endless/rom/.\n')
@@ -465,6 +470,7 @@ def file_version():
 
 
 MACOS_DMG = 'cyberworld-endless-macos.dmg'
+MACOS_ZIP = 'cyberworld-endless-macos.zip'
 
 
 def macos_release():
@@ -512,6 +518,20 @@ def macos_release():
     if subprocess.call(['hdiutil', 'create', '-volname', 'Cyberworld Endless', '-srcfolder', stage, '-ov',
                         '-format', 'UDZO', out]) != 0:
         sys.exit('hdiutil failed')
+    print('released', out)
+    # (the app in a zip with recomplauncher.json beside it, for
+    # RecompLauncher, which installs a zip and not a disk image:
+    # docs/engine/recomplauncher.md; ditto keeps the bundle's links)
+    stage = os.path.join(ROOT, 'build', 'macos-zip')
+    shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage)
+    subprocess.check_call(['cp', '-R', app, stage])
+    shutil.copy2(os.path.join(ROOT, RECOMPLAUNCHER_JSON), stage)
+    out = os.path.join(RELEASE, MACOS_ZIP)
+    if os.path.exists(out):
+        os.remove(out)
+    if subprocess.call(['ditto', '-c', '-k', '--sequesterRsrc', stage, out]) != 0:
+        sys.exit('ditto failed')
     print('released', out)
 
 
@@ -590,6 +610,7 @@ def windows_release():
               image=WINDOWS_IMAGE) != 0:
         sys.exit('strip failed')
     shutil.copy2(os.path.join(ROOT, 'windows', 'README.txt'), stage)
+    shutil.copy2(os.path.join(ROOT, RECOMPLAUNCHER_JSON), stage)
     shutil.copy2(os.path.join(ROOT, 'LICENSE'), os.path.join(stage, 'LICENSE.txt'))
     for name in ('mGBA.txt', 'SDL2.txt'):
         shutil.copy2(os.path.join(ROOT, 'build', 'windows', 'licenses', name), os.path.join(stage, 'licenses'))
@@ -745,6 +766,8 @@ def appimage():
     shutil.rmtree(appdir, ignore_errors=True)
     install_tree(appdir, 'cyberworld-endless')
     shutil.copy2(os.path.join(ROOT, 'linux', APP_ID + '.desktop'), appdir)
+    # (RecompLauncher reads it at the AppDir's root, docs/engine/recomplauncher.md)
+    shutil.copy2(os.path.join(ROOT, RECOMPLAUNCHER_JSON), appdir)
     shutil.copy2(os.path.join(ROOT, 'linux', 'icons', '256.png'), os.path.join(appdir, APP_ID + '.png'))
     os.symlink(APP_ID + '.png', os.path.join(appdir, '.DirIcon'))
     with open(os.path.join(appdir, 'AppRun'), 'w') as f:

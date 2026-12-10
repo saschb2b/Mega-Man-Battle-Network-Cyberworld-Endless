@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T11:35:57Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:52:33Z }
 ---
 
 # The player's guide
@@ -132,6 +132,12 @@ ROM ([What you need](#what-you-need)); none contains game data.
 | A jailbroken PS5 | `cyberworld-endless-ps5.zip` (Prospero Store, or its folder in `/data/homebrew/`) | [On a PS5](#on-a-ps5) |
 | A browser, a phone's too | nothing: [the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/) | [In a browser](#in-a-browser) |
 
+On Windows, Linux and a Mac, [RecompLauncher](https://recomplauncher.com/game/mega-man-battle-network-cyberworld-endless)
+installs and updates the game for you: it asks for your BN6 ROM, and BN5's
+and BN4's if you have them, checks them and starts the game on the title,
+keeping its saves and settings in the game's own folder there
+([RecompLauncher](engine/recomplauncher.md)).
+
 Releases up to 0.6.0 named the PortMaster port
 `cyberworld-endless-rocknix-portmaster.zip`; up to 0.4.0 it was
 `cyberworld.zip`, the Windows installer `cyberworld-endless-setup-x64.exe`
@@ -151,7 +157,9 @@ spot until its ROM is in. Choose a slot (a tap, a click, or A) and pick the file
 system's own file chooser (on Linux, `zenity` or `kdialog`), or drop it
 on the window; on a phone or tablet, pick the folder your ROMs are in. A
 ROM the game finds by itself (in Downloads, EmuDeck's or RetroDECK's
-folders) is in its slot already. Each file is checked by its SHA-1, and
+folders) is in its slot already. A ROM may stay zipped (a `.zip`, not a
+`.7z` or `.rar`) on a PC, a Mac and the handhelds and consoles; a phone
+or tablet still asks for it unzipped. Each file is checked by its SHA-1, and
 one that is not right is named with the reason ("BN6 Cybeast Falzar, not
 Gregar"). Where there is no file chooser (a Steam Deck's Gaming Mode, a
 Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox),
@@ -267,7 +275,7 @@ software:
 4. The ROM: with EmuDeck or RetroDECK there is nothing to do. The game looks
    in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its
    SD card, finds the ROM by its contents and keeps a copy of its own.
-   Otherwise put the `.gba` file (unzipped) into Downloads: the ROMs screen
+   Otherwise put the `.gba` file, or its `.zip`, into Downloads: the ROMs screen
    finds it within a few seconds, in Gaming Mode too, which has no file
    chooser. Or choose it there in Desktop Mode.
 

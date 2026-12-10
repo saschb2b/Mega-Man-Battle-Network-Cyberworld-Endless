@@ -3,7 +3,7 @@ each role attributed from both traces (the family's, MegaMan's, a native's, the 
 of the family's objects read in the family's own order, and each mask of tests/xdiff/legit.json applied by its
 place and its rule, never to the family's own records (docs/devtools/differential.md)."""
 from xdiff_snap import (NODE, SIZE, SPRITE, OBJ_NAME_ID, OBJ_ACTION, OBJ_TYPE, OBJ_EFFECT, RNG_XOR, MEGAMAN_BUSTER, PLAYER_NAVI, NAVI_FORM,
-                        PLAYER_SOULS, PLAYER_UNITE, Diff, Frame, icon_flag, role_name, u16, u32)
+                        PLAYER_SOULS, PLAYER_UNITE, Diff, Frame, icon_flag, role_name, t3_type, u16, u32)
 from xdiff_events import engine_chose, engine_draw, spawned_by, spawns_of
 from xdiff_snap import DRAW
 
@@ -132,7 +132,7 @@ def whose_of(f, role, canon, known, depth):
     if o.kind == 'T3' and o.o8(0x16) == 0:
         return "megaman's"
     if o.kind == 'T3':
-        t3 = canon.t3(f.game, o.o8(OBJ_TYPE))
+        t3 = t3_type(canon, f.game, o) if o.moved else canon.t3(f.game, o.o8(OBJ_TYPE))
         return None if t3 in canon.t3_type.values() else "native's" if t3 in canon.native_attacks else 'engine'
     return None
 

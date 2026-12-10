@@ -10,10 +10,10 @@
  {
   "name": "the grab's fall's sound another",
   "spec": "bn4_chip_areagrab",
-  "poke": [
+  "poke6": [
    "080C7CDC:20A2"
   ],
-  "what": "BN6's grab object's first state (0x080C7CA8) playing 0xA2 where it plays 0xA1 (movs r0,#0xa1 at 0x080C7CDC), BN4's 0x93's pair (legit.json's bn4 sounds)"
+  "what": "BN6's grab object's first state (0x080C7CA8) playing 0xA2 where it plays 0xA1 (movs r0,#0xa1 at 0x080C7CDC), BN4's 0x93's pair (legit.json's bn4 sounds); by poke6, BN6's own address: BN4's 0x080C7CDC lies in MetalMan's copy of BN4's 0x080C7868-0x080C7D44, which took a plain poke from 0.26.0 on"
  },
  {
   "name": "an area grab of two rows",

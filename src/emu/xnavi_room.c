@@ -296,6 +296,8 @@ void xn_set_word(int t, uint32_t i, uint32_t v) {
 	if (p) put32(p, v);
 }
 
+bool xn_room_has(uint32_t at) { return at >= FREE_NAVI_ROOM && at < XN_ROOM_END; }
+
 const char *xn_writer(uint32_t at) {
 	if (at >= FREE_ATTACK_FAMILIES && at < FREE_ATTACK_FAMILIES_END) return XATTACK_CLAIMS;
 	return at >= FREE_VIRUS_ROOM && at < FREE_FAMILIES ? XV_CLAIMS : XN_CLAIMS;

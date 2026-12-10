@@ -9,5 +9,8 @@
  * his words as it stands. */
 void home_courier_visit(void);
 void home_courier_frame(void);
+/* Rewrite the courier's text archive on the next free frame (e.g. after a
+ * Bring request's Pack chips change during the same visit, issue #1097). */
+void home_courier_refresh(void);
 
 #endif

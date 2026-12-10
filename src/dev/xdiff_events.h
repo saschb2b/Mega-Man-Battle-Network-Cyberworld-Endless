@@ -104,7 +104,7 @@ bool xd_log_key(XdLog *log, uint32_t from, uint32_t to, uint32_t len);
 #define XD_NAVI_IDS_MAX 8
 void xd_log_navis(const int *ids5, int n);
 /* Whether `to`, a moved range's copy, is in the code of a BN5 Navi none of the BN5 ids `ids5` (`n` of them, a spec's foes)
- * names: a poke goes to no other Navi's copy (src/dev/xdiff.c, poke_range) */
+ * names: a poke goes to no other Navi's copy (src/dev/xdiff_pokes.c, poke_range) */
 bool xd_navi_copy_apart(const int *ids5, int n, uint32_t to);
 /* Whether `to`, a moved range's copy, is in a BN5 virus family's code: a poke of a BN4 spec never goes there, its address
  * BN4's and BN5's families' blocks at the same numbers as BN4's code (a BN5 family's 0x080D6C90-0x080D6EB0 over BN4's

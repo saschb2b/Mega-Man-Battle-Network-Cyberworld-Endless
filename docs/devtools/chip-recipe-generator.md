@@ -3,7 +3,7 @@ type: Tool
 title: "The chip recipe generator"
 description: "`tools/xchiprecipe.py` derives the code of BN5's chips from both ROMs and the symbol map, writing `src/emu/xchips_bn5.c`, `xchips_moved.c` and the Program Advances' `xchips_pas.c`, with `--check` and a `--report` of every unit; `tools/xchiprecipe_bn4.py` derives BN4's units into `src/emu/xchips_bn4.c`."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T14:50:00Z }
 ---
 
 # The chip recipe generator
@@ -473,7 +473,17 @@ allocate nothing and share no number with any game: BN4 has 165
 third-kind types and the page 256 entries. The differential reads a
 page object's type as it reads a dispatched one's, from the side table
 (`tools/xdiff_snap.py` `DISPATCH`), and the number it finds is BN4's
-own. The fourth kind stays in the tables (BN5's own end at 0x90, the
+own. It keeps the page with the object (`T3_PAGE4`, the dispatch type
+`Obj.moved` holds) and never reads a page number through the main
+dispatch's moved types (`bn4_moved_types`): the two pages' numbers
+overlap since BN4's Navis took numbers of the tables (below). 0.26.0's
+MetalMan, LaserMan, Duo and Bass took 0x08, 0x0A, 0x11, 0x2C, 0x2E,
+0x32 and 0x4B, numbers DarkBomb's, MokoRus's, AirHoc's, Boomer's and
+TimeBomb's objects have on the page. The comparator read the pages as
+one, so MokoRus's 0x2C met Duo's 0x5E, and `bn4_soul_num` (MokoRus1 for
+NumSoul's pass) and the thirteen specs of those chips failed from
+0.26.0 until 8 December 2026. The game was never wrong: each page reads
+its own MOVED table. The fourth kind stays in the tables (BN5's own end at 0x90, the
 chips' run from 0x91; seven taken by eighteen units).
 
 **BN5's numbers are still guarded for BN4's Navis.** Their track takes
