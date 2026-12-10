@@ -304,7 +304,8 @@ typedef struct {
 
 #define REST 1
 #define FIRST_PIECE 2
-#define ROAD_OPEN 254   /* (while the pieces are labelled: a road's panel, a room's, not yet in one) */
+#define PAD_OPEN 253    /* (while the pieces are labelled: a pad's panel, a road's, a room's, not yet in one) */
+#define ROAD_OPEN 254
 #define ROOM_OPEN 255
 
 static int piece(const Pieces *p, int A, int B) {
@@ -439,14 +440,15 @@ static int label_pieces(const TileGrid *g, Pieces *p) {
 	for (size_t i = 0; i < n; ++i) {
 		int m = p->floor(p->A0 + (int)(i % p->w), p->B0 + (int)(i / p->w), p->ctx);
 		if (!TILE_MATERIAL(m)) continue;
-		p->label[i] = g->apart && m & TILE_APART ? ROOM_OPEN : g->nroads && m & TILE_ROAD ? ROAD_OPEN : REST;
+		p->label[i] = g->apart && m & TILE_APART ? (g->split_pads && m & TILE_PAD ? PAD_OPEN : ROOM_OPEN) : g->nroads && m & TILE_ROAD ? ROAD_OPEN : REST;
 	}
-	for (int pass = 0; pass < 2; ++pass) {
-		uint8_t open = pass ? ROAD_OPEN : ROOM_OPEN;
-		if (pass) p->roads = FIRST_PIECE + pieces;
-		/* (past 252 pieces, the last takes them all) */
+	static const uint8_t opens[3] = { PAD_OPEN, ROOM_OPEN, ROAD_OPEN };
+	for (int pass = 0; pass < 3; ++pass) {
+		uint8_t open = opens[pass];
+		if (pass == 2) p->roads = FIRST_PIECE + pieces;
+		/* (past 251 pieces, the last takes them all) */
 		for (size_t i = 0; i < n; ++i)
-			if (p->label[i] == open) label_from(p, i, open, (uint8_t)(FIRST_PIECE + (pieces < 252 ? pieces++ : pieces - 1)), queue);
+			if (p->label[i] == open) label_from(p, i, open, (uint8_t)(FIRST_PIECE + (pieces < 251 ? pieces++ : pieces - 1)), queue);
 	}
 	free(queue);
 	return pieces;

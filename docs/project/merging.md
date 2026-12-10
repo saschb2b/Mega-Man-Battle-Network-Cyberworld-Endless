@@ -3,7 +3,7 @@ type: Process
 title: "Merging in parallel"
 description: "How pull requests made side by side stay out of each other's way: what conflicted when `dev` was brought into a branch, measured; the files a tool writes, which `dev`'s workflow commits and no branch does (`tools/generated.py`); the registries kept a file an entry (`tools/shards.py`); the log folded from a file a change (`tools/log_fold.py`); what a branch does when it meets any of them; when a branch brings `dev` in, what that saves and what still conflicts."
 tags: [project, process, git, ci]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T15:34:59Z }
+generated: { by: antigravity/gemini, at: 2026-12-10T13:50:00Z }
 sources:
   - { id: merges, title: "origin/dev's last 600 merge commits (6 October to 11 November 2026), each merge of dev into a branch redone with git merge-tree", resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/commits/dev" }
   - { id: pr387, title: "Pull request #387 at 62c907ac against dev at dbecd569: GitHub's CONFLICTING, docs/log.md the only file", resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/pull/387" }
@@ -77,9 +77,24 @@ did anything to the other. These are therefore **written on `dev` alone**:
 All three tools need no ROM and nothing outside git, so a workflow can run
 them: `.github/workflows/generated.yml` runs `python3 tools/generated.py
 write` after each push to `dev` and commits what changed, as
-`github-actions[bot]`. Its push starts no other workflow. Where it fails,
-`dev`'s commit shows it red, and the files stay as they were until the
-next push.
+`github-actions[bot]`, pushing with the `GENERATED_DEPLOY_KEY` deploy key
+(which bypasses the `dev CI gate` ruleset) and `[skip ci]` so its own push
+starts no other workflow. Where it fails, `dev`'s commit shows it red, and
+the files stay as they were until the next push.
+
+## Armed auto-merge (`dev CI gate`)
+
+The repository has `allow_auto_merge` and `delete_branch_on_merge` enabled,
+and an active ruleset (`dev CI gate`) on `refs/heads/dev` requiring the
+single `CI gate` check from `.github/workflows/ci.yml` (`strict: false`, so
+parallel PRs do not need to merge `dev` back in whenever another PR lands).
+Because `ci.yml` skips untouched platform jobs via `Which platforms`, `CI gate`
+aggregates all jobs with `if: always()`: core jobs must succeed, conditional
+Linux/Docker jobs must succeed or be skipped, and macOS/iOS jobs may be
+skipped or cancelled unrun (failing on any actual failure). Sessions open a
+PR targeting `dev` and immediately arm `gh pr merge N --auto --merge
+--match-head-commit SHA --delete-branch` so GitHub merges automatically
+the moment `CI gate` turns green.
 
 What `build.py lint` held before is still held:
 

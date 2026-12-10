@@ -74,6 +74,8 @@ void home_courier_visit(void) {
 	home_courier_frame();
 }
 
+void home_courier_refresh(void) { C.said = -1; }
+
 void home_courier_frame(void) {
 	int w = what_waits();
 	if (w) flag_clear(LANHP_COURIER_GONE_FLAG);

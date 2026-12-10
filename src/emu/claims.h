@@ -8,7 +8,10 @@
  * so that no hook stands on bytes an installer changed. A claim that
  * overlaps another's bytes is told on stderr and counted; the installers
  * check their own bytes before they write, so this is what tells two of
- * them apart where both checks would pass. */
+ * them apart where both checks would pass. An entry an installer sets in
+ * a table another grew, and a hook on another's moved code, are claimed
+ * as that other's, whose bytes they are (xn_writer, xn_room_has;
+ * docs/engine/emulation/free-space.md, An overrun is told). */
 #ifndef CW_CLAIMS_H
 #define CW_CLAIMS_H
 

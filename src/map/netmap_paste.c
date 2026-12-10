@@ -811,23 +811,27 @@ static bool floor_lv(int x, int y, int lv) {
 	return x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && layer.cell[y][x] != C_VOID && layer.level[y][x] == lv;
 }
 
-/* Whether grid panel (x, y) is floor beside the void (8 ways): a rim. */
+static bool ring_pad(int x, int y) {
+	return nm_cur->pad && x >= 0 && y >= 0 && x < nm_cur->gw && y < nm_cur->gh && nm_cur->pad[y * nm_cur->gw + x];
+}
+
+/* Whether grid panel (x, y) is floor beside the void or a pad (8 ways): a rim. */
 static bool ring_rim(int x, int y) {
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (!nm_kind(x + dx, y + dy)) return true;
+			if (!nm_kind(x + dx, y + dy) || ring_pad(x + dx, y + dy)) return true;
 	return false;
 }
 
 /* Whether grid panel (x, y) is drawn as a platform where the area tells its
  * floors by shape (TILES_BY_SHAPE, as SIDES_STANDS's CopyBot Comp does,
  * netmap.c's): no walkway's, and floor beside it that is neither a
- * walkway's nor a rim (a room of walkways has none). */
+ * walkway's nor a rim nor a pad's (a room of walkways has none). */
 static bool ring_platform(int x, int y) {
 	if (nm_walkway(x, y)) return false;
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (nm_kind(x + dx, y + dy) && !nm_walkway(x + dx, y + dy) && !ring_rim(x + dx, y + dy)) return true;
+			if (nm_kind(x + dx, y + dy) && !ring_pad(x + dx, y + dy) && !nm_walkway(x + dx, y + dy) && !ring_rim(x + dx, y + dy)) return true;
 	return false;
 }
 

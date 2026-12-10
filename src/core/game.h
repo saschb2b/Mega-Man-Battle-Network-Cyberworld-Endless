@@ -98,6 +98,32 @@ extern bool title_won;              /* ... the run was won: the short net's Nest
 extern int title_dive;              /* ... a dive of the week's net: its best layer this week (weekly.c), 0 none */
 extern uint32_t title_seed;         /* NEW GAME's seed when not 0 (--seed on the title: a session replays) */
 
+/* The run's closing fight, shown on the reworked RESULT screen
+ * (src/director/battle_defeat.c fills it; src/scenes/title_summary.c draws
+ * it): what kind of battle ended the run, the primary culprit (exact battle
+ * NameID, guardian index, remaining HP/MaxHP, how many foes stood), the
+ * area, MegaMan's last HP, and a 1:1 battle crop centred on the culprit for
+ * viruses and mugshot-less foes. */
+enum {
+	END_NONE, END_VIRUS, END_GUARDIAN, END_SUPER_BOSS, END_DUEL,
+	END_GATE, END_COPY, END_SERVER, END_DARKLOID, END_CREW, END_WON
+};
+#define END_SNAP_W 46
+#define END_SNAP_H 56
+typedef struct {
+	int kind;                  /* END_* */
+	int navi;                  /* guardian/boss/duel navi index (guardians.h), 0 none */
+	char foe_name[24];         /* primary culprit's battle name ("Bass", "HeatManEX", "Piranha2") */
+	char area[32];             /* clean area name ("Undernet", "Robot Control Comp") */
+	int foe_hp, foe_max_hp;    /* culprit's HP left and max HP at deletion, 0 unknown */
+	int foes_alive, foes_total;/* foes still standing and total in that battle */
+	int mm_hp, mm_max_hp;      /* MegaMan's HP right before the fatal hit, or left on win */
+	uint32_t battle_frames;    /* the fight's DeleteTime frames */
+	bool has_snap;             /* true when snap holds a 1:1 crop of the culprit in battle */
+	uint32_t snap[END_SNAP_W * END_SNAP_H];
+} TitleEnd;
+extern TitleEnd title_end;
+
 
 void error_show(const char *msg);
 

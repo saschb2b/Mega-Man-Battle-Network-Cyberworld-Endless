@@ -47,16 +47,24 @@ void emu_sound_mix(int16_t *frames, int n) {
 }
 
 void emu_sound_put(const int16_t *frames, int n) {
-	if (!ring_lock) return;
+	if (!ring_lock || n <= 0) return;
 	SDL_LockMutex(ring_lock);
-	for (int i = 0; i < n; ++i) {
-		if (ring_debt) { --ring_debt; continue; }   /* (heard already, before a rollback: emu_audio_rewind) */
-		int next = (ring_w + 1) % RING;
-		if (next == ring_r) break; /* full: drop the rest */
-		ring[ring_w * 2] = frames[i * 2];
-		ring[ring_w * 2 + 1] = frames[i * 2 + 1];
-		ring_w = next;
-		++ring_written;
+	int skip = 0;
+	if (ring_debt) {
+		uint64_t d = (uint64_t)n < ring_debt ? (uint64_t)n : ring_debt;
+		ring_debt -= d;
+		skip = (int)d;
+	}
+	int rem = n - skip;
+	int avail = (ring_r - ring_w - 1 + RING) & (RING - 1);
+	if (rem > avail) rem = avail;
+	if (rem > 0) {
+		int first = RING - ring_w;
+		if (first > rem) first = rem;
+		memcpy(ring + ring_w * 2, frames + skip * 2, (size_t)first * 4);
+		if (rem > first) memcpy(ring, frames + (skip + first) * 2, (size_t)(rem - first) * 4);
+		ring_w = (ring_w + rem) & (RING - 1);
+		ring_written += (uint64_t)rem;
 	}
 	SDL_UnlockMutex(ring_lock);
 }
@@ -116,15 +124,17 @@ void emu_sound_dry(int *reads, int *silence, int *least) {
 int emu_audio_read(int16_t *out, int frames) {
 	int n = 0;
 	if (ring_lock) SDL_LockMutex(ring_lock);
-	int fill = (ring_w - ring_r + RING) % RING;
+	int fill = (ring_w - ring_r + RING) & (RING - 1);
 	if (fill < least_fill) least_fill = fill;
 	/* (dry once it has played: not the silence before the game's first sound) */
 	if (fill < frames && ring_played) { ++dry_reads; dry_frames += frames - fill; }
-	while (n < frames && ring_r != ring_w) {
-		out[n * 2] = ring[ring_r * 2];
-		out[n * 2 + 1] = ring[ring_r * 2 + 1];
-		ring_r = (ring_r + 1) % RING;
-		++n;
+	n = fill < frames ? fill : frames;
+	if (n > 0) {
+		int first = RING - ring_r;
+		if (first > n) first = n;
+		memcpy(out, ring + ring_r * 2, (size_t)first * 4);
+		if (n > first) memcpy(out + first * 2, ring, (size_t)(n - first) * 4);
+		ring_r = (ring_r + n) & (RING - 1);
 	}
 	ring_played += (uint64_t)n;
 	if (ring_lock) SDL_UnlockMutex(ring_lock);

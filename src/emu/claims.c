@@ -3,18 +3,25 @@
 #include "claims.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#define CLAIMS_MAX 2048   /* ranges kept: a boot's installers write some hundreds, contiguous ones joined */
+/* Ranges kept: room for this many at first, doubled whenever it is full.
+ * A start with BN6, BN5 and BN4 keeps 2580 ranges of 7348 claims
+ * (2026-12), where a list of 2048 kept none past it and so told no write
+ * over those (MeddySoul's hook on the Souls' moved code went untold;
+ * docs/engine/emulation/free-space.md, An overrun is told) */
+#define CLAIMS_FIRST 1024
 #define DEPTH_MAX  4      /* installers within installers (the families' within xvirus_install, the panels' within the fields') */
 
 typedef struct {
-	uint32_t at, end;   /* [at, end) */
+	uint32_t at, end;      /* [at, end) */
+	uint32_t max_end;      /* max(claims[0..i].end): monotone, for O(log N) lookup */
 	const char *who;
 } Claim;
 
-static Claim claims[CLAIMS_MAX];
-static int nclaims, overlaps;
+static Claim *claims;
+static int nclaims, cap, overlaps;
 static const char *writer[DEPTH_MAX];
 static int depth;
 static bool full, quiet;
@@ -33,18 +40,36 @@ static const char *current(void) { return depth > 0 && depth <= DEPTH_MAX ? writ
 /* (two names, the same installer: the same string, or the same words) */
 static bool same(const char *a, const char *b) { return a == b || (a && b && !strcmp(a, b)); }
 
+/* First index whose prefix max_end >= target (all earlier ranges end before target) */
+static int first_reaching(uint32_t target) {
+	int lo = 0, hi = nclaims;
+	while (lo < hi) {
+		int mid = lo + (hi - lo) / 2;
+		if (claims[mid].max_end < target) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+}
+
+/* Recompute monotone prefix max_end from index `from` while it changes */
+static void fix_max_end(int from) {
+	uint32_t cur = from > 0 ? claims[from - 1].max_end : 0;
+	for (int i = from; i < nclaims; ++i) {
+		if (claims[i].end > cur) cur = claims[i].end;
+		if (claims[i].max_end == cur && i > from) break;
+		claims[i].max_end = cur;
+	}
+}
+
 /* [at, end) claimed by `who`: another's overlapping range told; joined to
- * a range of its own it touches */
+ * a range of its own it touches. claims[] stays sorted by `at` with monotone
+ * prefix `max_end`, turning ~7,300 installer claims from O(N^2) to O(log N). */
 static bool claim(const char *who, uint32_t at, uint32_t end) {
 	bool ok = true;
-	/* (one pass: another's overlaps told, and the first range of its own it
-	 * touches found, which the two passes there were found the same way;
-	 * names compared only where the ranges meet. A start with BN5 and BN4
-	 * compared four million names; docs/devtools/profiling.md) */
-	Claim *own = NULL;
-	for (int i = 0; i < nclaims; ++i) {
+	int own_idx = -1;
+	for (int i = first_reaching(at); i < nclaims && claims[i].at <= end; ++i) {
 		Claim *c = &claims[i];
-		if (at > c->end || c->at > end) continue;
+		if (at > c->end) continue;
 		bool same_who = same(c->who, who);
 		if (at < c->end && c->at < end && !same_who) {
 			if (!quiet)
@@ -53,18 +78,45 @@ static bool claim(const char *who, uint32_t at, uint32_t end) {
 			++overlaps;
 			ok = false;
 		}
-		if (same_who && !own) own = c;
+		if (same_who && own_idx < 0) own_idx = i;
 	}
-	if (own) {
-		if (at < own->at) own->at = at;
-		if (end > own->end) own->end = end;
+	if (own_idx >= 0) {
+		Claim m = claims[own_idx];
+		if (at < m.at) m.at = at;
+		if (end > m.end) m.end = end;
+		while (own_idx > 0 && claims[own_idx - 1].at > m.at) {
+			claims[own_idx] = claims[own_idx - 1];
+			--own_idx;
+		}
+		claims[own_idx] = m;
+		fix_max_end(own_idx);
 		return ok;
 	}
-	if (nclaims < CLAIMS_MAX) claims[nclaims++] = (Claim){ at, end, who };
-	else if (!full) {
-		fprintf(stderr, "claims: more than %d ranges, the rest not looked at\n", CLAIMS_MAX);
-		full = true;
+	if (nclaims == cap) {
+		int more = cap ? 2 * cap : CLAIMS_FIRST;
+		Claim *c = realloc(claims, (size_t)more * sizeof *c);
+		if (!c) {
+			if (!full) fprintf(stderr, "claims: no memory for more than %d ranges, the rest not looked at\n", cap);
+			full = true;
+			return ok;
+		}
+		claims = c;
+		cap = more;
 	}
+	int pos = nclaims;
+	if (pos > 0 && claims[pos - 1].at > at) {
+		int lo = 0, hi = nclaims;
+		while (lo < hi) {
+			int mid = lo + (hi - lo) / 2;
+			if (claims[mid].at <= at) lo = mid + 1;
+			else hi = mid;
+		}
+		pos = lo;
+		memmove(&claims[pos + 1], &claims[pos], (size_t)(nclaims - pos) * sizeof *claims);
+	}
+	++nclaims;
+	claims[pos] = (Claim){ at, end, end, who };
+	fix_max_end(pos);
 	return ok;
 }
 
@@ -81,8 +133,8 @@ bool claims_hook(uint32_t at) {
 }
 
 const char *claims_who(uint32_t at) {
-	for (int i = 0; i < nclaims; ++i)
-		if (at >= claims[i].at && at < claims[i].end) return claims[i].who;
+	for (int i = first_reaching(at); i < nclaims && claims[i].at <= at; ++i)
+		if (at < claims[i].end) return claims[i].who;
 	return NULL;
 }
 

@@ -14,7 +14,7 @@ infobox:
   Needed: No. BN6's ROM alone plays
   Areas: 5
   Virus families: 9
-  Guardians: 9, and 12 in the tournament
+  Guardians: 9, and 16 in the tournament
   Chips that play: 77, and 17 Program Advances
   Songs in the Jukebox: 34
   Not read on: [[PSP]]
@@ -92,7 +92,7 @@ Eight of them leave the Navi chip of a BN6 Navi of their kind, since their own c
 
 BN4's ROM also brings a [[Tournament|tournament]]. On an act's first layer, about one act in four from act 2, a Mr.Prog runs one on a ring of its own, off the way: three Navis in a row, entered once or left alone. The rounds are shown on BN4's own bracket screen, moved into BN6 with BN4's tournament song, under the names of BN4's own tournaments, and each one a run wins makes the next a bigger one: the Den Battle Tournament, the Eagle, the Red Sun, then the Free Tournament.
 
-The entrants are BN6's Navis, BN5's six where its ROM is read, and twelve of BN4's: the nine guardians and BurnerMan, SparkMan and TopMan. None is the act's guardian, who waits in his arena as ever. A round lost leaves MegaMan with 1 HP and out of it, and the run goes on; only the champion is paid, in Navi chips and a full heal. **Tournament** in the run setup's EXTRAS switches it off.
+The entrants are BN6's Navis, BN5's six where its ROM is read, and sixteen of BN4's: the nine guardians and BurnerMan, SparkMan, TopMan, ColdMan, MetalMan, KendoMan and VideoMan. None is the act's guardian, who waits in his arena as ever. A round lost leaves MegaMan with 1 HP and out of it, and the run goes on; only the champion is paid, in Navi chips and a full heal. **Tournament** in the run setup's EXTRAS switches it off.
 
 ## Souls
 

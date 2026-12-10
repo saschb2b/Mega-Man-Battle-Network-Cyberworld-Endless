@@ -64,6 +64,7 @@ char title_cause_short[40];
 char title_learned[24];
 bool title_new_best;
 bool title_won;
+TitleEnd title_end;
 
 static struct {
 	int t, pressed, menu, leaving, cursor, choice;

@@ -168,10 +168,33 @@ jobs:
 
   # GitHub Pages: main's site as CI publishes it, with the nightly's page at
   # play-nightly/ (CI's own publish on main brings the nightly's page along
-  # too). The github-pages environment deploys from main alone, so a run
-  # started on another branch stops before this.
-  pages:
+  # too). Built and uploaded in its own job so deploy-pages never races the
+  # artifact index right after upload (same split as ci.yml's web and pages
+  # jobs) and a re-run of pages does not upload a second artifact. The
+  # github-pages environment deploys from main alone, so a run started on
+  # another branch stops before this.
+  site:
     needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
+      - run: python3 build.py web
+      - uses: actions/download-artifact@v8
+        with:
+          name: nightly-web
+          path: .build/nightly-web
+      - run: unzip -q -o .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  pages:
+    needs: site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -184,19 +207,5 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-      - uses: ./.github/actions/image
-        with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
-      - run: python3 build.py web
-      - uses: actions/download-artifact@v8
-        with:
-          name: nightly-web
-          path: .build/nightly-web
-      - run: unzip -q .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/site
       - id: deploy
         uses: actions/deploy-pages@v5

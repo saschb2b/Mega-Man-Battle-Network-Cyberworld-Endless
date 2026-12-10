@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cyberworld": {
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/../../../tools/cw_mcp.py"]
+    }
+  }
+}

@@ -102,12 +102,144 @@ static void test_sprites(void) {
 	put16(oam, 32, 120 | 1 << 10);
 	put16(oam, 34, 60);
 	put16(oam, 36, 2 | 1 << 10);
-	stereo_sprites(&v, 0, mask, &bodies);
+	stereo_sprites(&v, 0, NULL, mask, &bodies);
 	CHECK(mask[70 * STEREO_W + 105] && mask[66 * STEREO_W + 118], "stereo: the standing sprites' pixels marked");
 	CHECK(!mask[3 * STEREO_W + 5], "stereo: the HP's corner not a body");
 	CHECK(!mask[122 * STEREO_W + 22] && !mask[122 * STEREO_W + 62], "stereo: a lying sprite and a blended one not bodies");
 	CHECK(bodies.n == 1 && bodies.box[0].x0 == 100 && bodies.box[0].y0 == 60 && bodies.box[0].x1 == 124 && bodies.box[0].y1 == 76,
 		"stereo: two touching sprites one body: %d, (%d, %d)-(%d, %d)", bodies.n, bodies.box[0].x0, bodies.box[0].y0, bodies.box[0].x1, bodies.box[0].y1);
+}
+
+/* Dialogue box (240 BG0 cells) and battle Custom screen (328 BG0/BG3 cells)
+ * stay in 3D, while a full-screen result overlay (>= 400 cells) stays flat;
+ * HUD sprites over flat cells stay flat, hidden bodies behind them drop out,
+ * and partially occluded bodies clip cleanly without lifting HUD pixels */
+static void test_overlays(void) {
+	static StereoFlat f;
+	static uint8_t mask[STEREO_N];
+	StereoBodies bodies;
+	video_make();
+	memset(vram + 0x10000 + 2 * 32, 0x33, 32 * 4);
+	GbaVideo v = { vram, oam, io, NULL };
+	/* (1. dialogue box on BG0 rows 12..19: 240 cells, chat sprite prio 0 inside it, NPC prio 2 partly behind it) */
+	for (unsigned cy = 12; cy < 20; ++cy)
+		for (unsigned cx = 0; cx < 30; ++cx) put16(vram, 0x5000 + (cy * 32 + cx) * 2, 1);
+	put16(oam, 16, 108);
+	put16(oam, 18, 51);
+	put16(oam, 20, 2 | 0 << 10);   /* chat text sprite, prio 0 */
+	put16(oam, 24, 88);
+	put16(oam, 26, 140 | 1 << 14); /* 16x16 NPC, y=88..104, prio 2 */
+	put16(oam, 28, 2 | 2 << 10);
+	stereo_flat(&v, 96, &f);
+	CHECK(!f.whole, "stereo: dialogue box (240 cells) keeps 3D active");
+	CHECK(f.nrects == 1, "stereo: chat sprite inside BG0 cells adds no extra rect: %d", f.nrects);
+	stereo_sprites(&v, 96, &f, mask, &bodies);
+	CHECK(!mask[110 * STEREO_W + 54], "stereo: chat sprite not a standing body");
+	CHECK(mask[90 * STEREO_W + 144] && !mask[100 * STEREO_W + 144], "stereo: NPC clipped at chat box top");
+	/* (2. battle Custom screen: BG3 front left half 15x20 + top 5x15 = 375 cells; cursor prio 1 over it, MegaMan prio 2 behind it, enemy prio 2 touching edge x=116..132) */
+	video_make();
+	memset(vram + 0x10000 + 2 * 32, 0x33, 32 * 4);
+	put16(io, 0x00, 0x1B40);
+	put16(io, 0x0E, 0x0C01);
+	for (unsigned cy = 0; cy < 20; ++cy)
+		for (unsigned cx = 0; cx < 15; ++cx) put16(vram, 0x6000 + (cy * 32 + cx) * 2, 1);
+	for (unsigned cy = 0; cy < 5; ++cy)
+		for (unsigned cx = 15; cx < 30; ++cx) put16(vram, 0x5000 + (cy * 32 + cx) * 2, 1);
+	put16(oam, 0, 100);
+	put16(oam, 2, 16);
+	put16(oam, 4, 2 | 1 << 10);    /* Custom cursor, prio 1 */
+	put16(oam, 8, 90);
+	put16(oam, 10, 48 | 1 << 14);  /* MegaMan behind Custom, prio 2 */
+	put16(oam, 12, 2 | 2 << 10);
+	put16(oam, 16, 100);
+	put16(oam, 18, 116 | 1 << 14); /* Enemy straddling x=120, prio 2 */
+	put16(oam, 20, 2 | 2 << 10);
+	stereo_flat(&v, -40, &f);
+	CHECK(!f.whole, "stereo: battle Custom screen keeps 3D active");
+	stereo_sprites(&v, -40, &f, mask, &bodies);
+	CHECK(!mask[102 * STEREO_W + 18], "stereo: Custom cursor not a standing body");
+	CHECK(!mask[96 * STEREO_W + 52], "stereo: MegaMan behind Custom screen not a standing body");
+	CHECK(bodies.n == 1 && bodies.box[0].x0 == 120 && bodies.box[0].x1 == 132 && !mask[104 * STEREO_W + 118] && mask[104 * STEREO_W + 124],
+		"stereo: enemy clipped cleanly at Custom edge: n=%d (%d..%d)", bodies.n, bodies.box[0].x0, bodies.box[0].x1);
+	/* (3. result screen >= 400 cells stays whole flat) */
+	for (unsigned cy = 0; cy < 20; ++cy)
+		for (unsigned cx = 0; cx < 22; ++cx) put16(vram, 0x5000 + (cy * 32 + cx) * 2, 1);
+	stereo_flat(&v, -40, &f);
+	CHECK(f.whole, "stereo: full-screen results (440 cells) stays flat");
+}
+
+/* Top-left HP sprites: trimmed to opaque pixels, merged into one rect,
+ * and prio=2 world sprites scrolling past never become HUD or mark HP pixels */
+static void test_hp_corner(void) {
+	static StereoFlat f;
+	static uint8_t mask[STEREO_N];
+	StereoBodies bodies;
+	video_make();
+	GbaVideo v = { vram, oam, io, NULL };
+	/* (two adjacent 8x8 HP sprites at x=0 and x=8, y=0, prio 1: tile 4 leaves cols 0..1 clear, tile 5 leaves cols 6..7 clear) */
+	for (unsigned ty = 0; ty < 8; ++ty) {
+		vram[0x10000 + 4 * 32 + ty * 4 + 1] = 0x11;
+		vram[0x10000 + 4 * 32 + ty * 4 + 2] = 0x11;
+		vram[0x10000 + 4 * 32 + ty * 4 + 3] = 0x11;
+		vram[0x10000 + 5 * 32 + ty * 4 + 0] = 0x11;
+		vram[0x10000 + 5 * 32 + ty * 4 + 1] = 0x11;
+		vram[0x10000 + 5 * 32 + ty * 4 + 2] = 0x11;
+	}
+	memset(vram + 0x10000 + 6 * 32, 0x22, 32 * 4);
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	put16(oam, 0, 0); put16(oam, 2, 8); put16(oam, 4, 5 | 1 << 10);
+	put16(oam, 8, 0); put16(oam, 10, 0); put16(oam, 12, 4 | 1 << 10);
+	/* (a prio=2 world sprite at (10, 4) 16x16 overlapping the HP box) */
+	put16(oam, 16, 4); put16(oam, 18, 10 | 1 << 14); put16(oam, 20, 6 | 2 << 10);
+	stereo_flat(&v, 0, &f);
+	CHECK(f.nrects == 1 && f.rect[0].x0 == 2 && f.rect[0].y0 == 0 && f.rect[0].x1 == 14 && f.rect[0].y1 == 8,
+		"stereo: padded HP sprites trimmed and merged into one rect: n=%d (%d,%d)-(%d,%d)",
+		f.nrects, f.rect[0].x0, f.rect[0].y0, f.rect[0].x1, f.rect[0].y1);
+	stereo_sprites(&v, 0, &f, mask, &bodies);
+	CHECK(!mask[5 * STEREO_W + 12] && mask[10 * STEREO_W + 12], "stereo: world sprite behind HP box never marks HP pixels");
+	CHECK(bodies.n == 1 && bodies.box[0].y0 == 4 && bodies.box[0].x1 == 26, "stereo: visible part of world sprite stays a body");
+}
+
+/* Battle moving background (BG1 + backdrop 0xFC, not BG3 Custom HUD), net
+ * layer moving background (BG3 + backdrop 0xFC), and jumping prio=2 enemy in
+ * battle's top 40 rows (Quaker, #1102) staying a 3D body while the prio=2
+ * Emotion Window stays flat in combat and Custom select */
+static void test_battle_sky_and_jumper(void) {
+	CHECK(stereo_sky_tag(0xD8000000u, 1) && stereo_sky_tag(0xFC000000u, 1), "stereo: battle BG1 and backdrop count as sky");
+	CHECK(!stereo_sky_tag(0x78000000u, 1) && !stereo_sky_tag(0xA8000000u, 1) && !stereo_sky_tag(0x08000000u, 1) && !stereo_sky_tag(0x00000000u, 1),
+		"stereo: battle BG3 HUD, BG2 field, BG0 text and sprites do not count as sky");
+	CHECK(stereo_sky_tag(0xF8000000u, 3) && stereo_sky_tag(0xFC000000u, 3) && !stereo_sky_tag(0xD8000000u, 3),
+		"stereo: layer BG3 and backdrop count as sky, BG1 floor does not");
+	CHECK(!stereo_sky_tag(0xF8000000u, -1) && !stereo_sky_tag(0xFC000000u, -1), "stereo: flat scenes have no sky");
+	static StereoFlat f;
+	static uint8_t mask[STEREO_N];
+	StereoBodies bodies;
+	video_make();
+	memset(vram + 0x10000 + 2 * 32, 0x33, 32 * 8);
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	/* (BG3 Custom gauge across row 0..15, columns 6..22) */
+	put16(io, 0x00, 0x1B40);
+	put16(io, 0x0E, 0x0C01);
+	for (unsigned cy = 0; cy < 2; ++cy)
+		for (unsigned cx = 6; cx < 23; ++cx) put16(vram, 0x6000 + (cy * 32 + cx) * 2, 1);
+	/* (OAM 0: Emotion Window at (0, 18) 32x16 prio 2; OAM 1: jumping Quaker at (140, 4) 16x16 prio 2) */
+	put16(oam, 0, 18 | 1 << 14); put16(oam, 2, 0 | 2 << 14); put16(oam, 4, 2 | 2 << 10);
+	put16(oam, 8, 4); put16(oam, 10, 140 | 1 << 14); put16(oam, 12, 2 | 2 << 10);
+	GbaVideo v = { vram, oam, io, NULL };
+	stereo_flat(&v, -40, &f);
+	CHECK(f.nrects == 1 && f.rect[0].x0 == 0 && f.rect[0].y0 == 18 && f.rect[0].x1 == 32 && f.rect[0].y1 == 34,
+		"stereo: battle Emotion Window stays flat, jumping enemy does not: n=%d (%d,%d)-(%d,%d)",
+		f.nrects, f.rect[0].x0, f.rect[0].y0, f.rect[0].x1, f.rect[0].y1);
+	stereo_sprites(&v, -40, &f, mask, &bodies);
+	CHECK(bodies.n == 1 && bodies.box[0].y0 == 16 && bodies.box[0].y1 == 20 && !mask[10 * STEREO_W + 144] && mask[18 * STEREO_W + 144],
+		"stereo: jumping enemy stays a 3D body clipped below Custom gauge: n=%d (%d..%d)", bodies.n, bodies.box[0].y0, bodies.box[0].y1);
+	/* (with Custom screen open on left half, shifted Emotion Window at (120, 18) stays flat) */
+	for (unsigned cy = 0; cy < 20; ++cy)
+		for (unsigned cx = 0; cx < 15; ++cx) put16(vram, 0x6000 + (cy * 32 + cx) * 2, 1);
+	put16(oam, 0, 18 | 1 << 14); put16(oam, 2, 120 | 2 << 14); put16(oam, 4, 2 | 2 << 10);
+	put16(oam, 8, 0x0200);
+	stereo_flat(&v, -40, &f);
+	CHECK(f.nrects == 1 && f.rect[0].x0 == 120 && f.rect[0].y0 == 18, "stereo: shifted Emotion Window stays flat beside Custom screen");
 }
 
 /* A picture of the test's own: a colour by row and column; the background
@@ -139,6 +271,9 @@ static void test_compose(void) {
 	CHECK(eye[1][62 * STEREO_W + body] == picture[62 * STEREO_W + 105] && eye[1][74 * STEREO_W + body] == picture[74 * STEREO_W + 105],
 		"stereo: the body upright, its head moved as its feet");
 	CHECK(eye[0][5 * STEREO_W + 8] == picture[5 * STEREO_W + 8] && eye[1][5 * STEREO_W + 8] == picture[5 * STEREO_W + 8], "stereo: the HP's box the same in both eyes");
+	CHECK(eye[1][5 * STEREO_W + 13] != picture[5 * STEREO_W + 9], "stereo: HP box never bleeds a shifted ghost into the world");
+	CHECK(eye[1][0 * STEREO_W + 0] == picture[0 * STEREO_W + 0] && eye[0][0 * STEREO_W + STEREO_W - 1] == picture[0 * STEREO_W + STEREO_W - 1],
+		"stereo: outer screen edges filled without black wedges");
 }
 
 int test_stereo(void) {
@@ -147,6 +282,9 @@ int test_stereo(void) {
 	test_rows();
 	test_depth();
 	test_sprites();
+	test_overlays();
+	test_hp_corner();
+	test_battle_sky_and_jumper();
 	test_compose();
 	return failures;
 }

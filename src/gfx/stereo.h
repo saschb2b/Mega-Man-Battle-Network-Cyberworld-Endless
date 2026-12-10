@@ -1,14 +1,15 @@
 /* The 3DS's 3D screen (docs/engine/stereo.md): the frame's parts at depths
- * of their own. The moving background (BG3 behind the map, which mGBA's
- * picture tags pixel for pixel) lies far behind, flat; the map is a floor
- * tilted back between it and the screen, its last row the nearest; what
- * stands on it (the sprites joined into bodies where they touch) stands
+ * of their own. The moving background (BG3 on a net layer, BG1 in a battle,
+ * which mGBA's picture tags pixel for pixel) lies far behind, tilted; the map
+ * is a floor tilted back between it and the screen, its last row the nearest;
+ * what stands on it (the sprites joined into bodies where they touch) stands
  * upright at the depth of the floor at its feet; the HUD stays flat at the
- * screen (the sprites in the HP's corner, in an open chat box's rows and in
- * a battle's top rows, BG0's tiles and a BG3 in front of the map). Nothing
- * comes out of the screen, so the HUD is never behind the world. Each
- * eye's picture is the frame's own, its parts moved apart (by the 3DS's
- * GPU, or stereo_compose). Nothing of the game's is kept. */
+ * screen (the sprites in the HP's corner, in an open chat box's rows,
+ * priority 0-1 sprites and the Emotion Window in a battle's top rows, BG0's
+ * tiles and a BG3 in front of the map). Nothing comes out of the screen, so
+ * the HUD is never behind the world. Each eye's picture is the frame's own,
+ * its parts moved apart (by the 3DS's GPU, or stereo_compose). Nothing of the
+ * game's is kept. */
 #ifndef CW_STEREO_H
 #define CW_STEREO_H
 
@@ -29,11 +30,9 @@ typedef struct {
 	int nrects;
 	struct { int16_t x0, y0, x1, y1; } rect[STEREO_RECTS];
 	uint8_t cell[STEREO_H / 8][STEREO_W / 8];
-	/* a frame a quarter of whose cells or more are the HUD's backgrounds'
-	 * (a battle's Custom screen, a result screen): a screen of menus, flat
-	 * whole (the chips' sprites over its window moved with the field's
-	 * rows behind it, and its spans made anew each frame cost the 3DS its
-	 * 60 frames) */
+	/* a frame two thirds of whose cells or more are the HUD's backgrounds'
+	 * (a result screen, a full-screen menu): flat whole; a chat box or a
+	 * battle's Custom screen leaves enough of the world to stay in 3D */
 	bool whole;
 } StereoFlat;
 
@@ -56,17 +55,28 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out);
 /* What stands: its pixels (`mask`, 1 a standing sprite's) and its bodies,
  * the boxes of the sprites that showed joined where they touch (x1 and y1
  * past their last), from the sprites' table and their tiles; the HUD's
- * sprites (as stereo_flat's) left out */
+ * sprites (as stereo_flat's) and pixels covered by `flat` (may be NULL)
+ * left out */
 #define STEREO_BODIES 48
 typedef struct { int16_t x0, y0, x1, y1; } StereoBox;
 typedef struct {
 	int n;
 	StereoBox box[STEREO_BODIES];
 } StereoBodies;
-void stereo_sprites(const GbaVideo *v, int hud_rows, uint8_t *mask, StereoBodies *out);
+void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out);
+/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM scan */
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies);
 
 /* A pixel's part: the map's (and what lies on it), the moving background's, a standing sprite's */
 enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE };
+
+/* Whether a pixel of mGBA's picture belongs to the moving background `bg`
+ * (3 for BG3 on a net layer, 1 for BG1 in a battle, -1 none) or the
+ * untouched backdrop behind it (0xFC; bits 0-1 are blend targets) */
+static inline bool stereo_sky_tag(uint32_t c, int bg) {
+	uint32_t f = c >> 24;
+	return bg >= 0 && (f & 0x08u) && ((int)(f >> 4 & 3u) == bg || (f & 0xFCu) == 0xFCu);
+}
 
 /* How far up the frame a row lies, from 0 (its last row) to 1 (its first) */
 float stereo_depth(int row);

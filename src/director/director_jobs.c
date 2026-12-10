@@ -5,8 +5,6 @@
  * fall, with MegaMan's word on each that matters. */
 #include "director_jobs.h"
 
-#include "chip_entry.h"
-
 #include <stdio.h>
 #include <string.h>
 
@@ -16,14 +14,15 @@
 #include "cinema.h"
 #include "data.h"
 #include "debug.h"
-#include "director.h"
 #include "director_folder.h"
 #include "director_home.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
+#include "indoors.h"
 #include "job_words.h"
 #include "mapslot.h"
+#include "pack_spares.h"
 #include "request_bbs.h"
 #include "run.h"
 #include "save.h"
@@ -37,41 +36,54 @@ static struct {
 	bool vow_told;        /* the vow's reminder said, this act */
 } J;
 
-/* the element the visit's Bring request asked, settled or not (0 none): for the state */
+/* the element the visit's Bring request asked, settled or not (0 none),
+ * and the bitmap of chip ids that hit with it (for cheap per-frame checks
+ * while at home, issue #1097) */
 static int bring_need;
+static uint8_t bring_fits[PACK_CHIPS / 8 + 1];
 
-/* the chips of `element` MegaMan holds, the Pack's first, then the
- * Folder's (the script checks the Pack as Lan talks) */
-static void bring_chips(JobTalk *jt, int element) {
-	jt->nbring = 0;
-	for (int id = 1; id < PACK_CHIPS && jt->nbring < JOB_BRING_MAX; ++id) {
-		uint32_t at = pack_listed(id) ? pack_entry(id) : 0;
-		if (!at || chip_hits_with(id) != element) continue;
+/* the chips of `bring_need` currently spare in MegaMan's Pack (up to
+ * JOB_BRING_MAX: 0 none, 1 direct handover, 2+ Chip Trader choice screen
+ * over every fitting Pack chip). Returns true when the list changed. */
+static bool bring_chips(JobTalk *jt) {
+	int n = 0, chip[JOB_BRING_MAX] = { 0 }, code[JOB_BRING_MAX] = { 0 };
+	for (int id = 1; id < PACK_CHIPS && n < JOB_BRING_MAX; ++id) {
+		if (!(bring_fits[id >> 3] >> (id & 7) & 1)) continue;
 		ChipInfo ci;
 		chip_info(id, &ci);
-		for (int k = 0; k < ci.ncodes && k < 4 && jt->nbring < JOB_BRING_MAX; ++k)
-			if (emu_read8(at + (uint32_t)k)) {
-				jt->bring_chip[jt->nbring] = id;
-				jt->bring_code[jt->nbring++] = ci.codes[k] == '*' ? 26 : ci.codes[k] - 'A';
+		for (int k = 0; k < ci.ncodes && k < 4 && n < JOB_BRING_MAX; ++k) {
+			int c = ci.codes[k] == '*' ? 26 : ci.codes[k] - 'A';
+			if (pack_spare((unsigned)id, (unsigned)c) > 0) {
+				chip[n] = id;
+				code[n++] = c;
 			}
-	}
-	uint16_t folder[BN6_FOLDER_ENTRIES];
-	folder_now(folder);
-	for (int i = 0; i < BN6_FOLDER_ENTRIES && jt->nbring < JOB_BRING_MAX; ++i) {
-		int id = (int)chip_entry_id(folder[i]), code = (int)chip_entry_code(folder[i]);
-		bool known = false;
-		for (int c = 0; c < jt->nbring; ++c) known |= jt->bring_chip[c] == id && jt->bring_code[c] == code;
-		if (id && !known && chip_hits_with(id) == element) {
-			jt->bring_chip[jt->nbring] = id;
-			jt->bring_code[jt->nbring++] = code;
 		}
 	}
+	if (n == jt->nbring && !memcmp(chip, jt->bring_chip, sizeof chip) && !memcmp(code, jt->bring_code, sizeof code)) return false;
+	jt->nbring = n;
+	memcpy(jt->bring_chip, chip, sizeof chip);
+	memcpy(jt->bring_code, code, sizeof code);
+	return true;
+}
+
+static void bring_watch(void) {
+	if (!bring_need || run.job.kind != JOB_BRING || run.job.asker >= JOB_ASKERS) return;
+	if (flag_get(JOB_SETTLED_FLAG) || !on_map() || emu_read8(BN6_CHATBOX) || talk_busy()) return;
+	if (!bring_chips(&job_talk[run.job.asker])) return;
+	indoors_bring_refresh();
+	home_courier_refresh();
 }
 
 void home_jobs_visit(void) {
 	Job offers[JOB_ASKERS];
 	jobs_offers(run.seed, run.depth, offers);
 	bool due = jobs_due(&run.job, run.depth);
+	bring_need = due && run.job.kind == JOB_BRING ? run.job.need : 0;
+	memset(bring_fits, 0, sizeof bring_fits);
+	if (bring_need)
+		for (int id = 1; id < PACK_CHIPS; ++id)
+			if ((pack_listed(id) || (id >= 527 && pack_entry(id))) && chip_hits_with(id) == bring_need)
+				bring_fits[id >> 3] |= (uint8_t)(1u << (id & 7));
 	for (int k = 0; k < JOB_ASKERS; ++k) {
 		JobTalk *jt = &job_talk[k];
 		memset(jt, 0, sizeof *jt);
@@ -79,12 +91,11 @@ void home_jobs_visit(void) {
 		jt->mode = theirs ? (due ? JOB_TALK_SETTLE : JOB_TALK_WAIT) : JOB_TALK_OFFER;
 		jt->job = theirs ? run.job : offers[k];
 		director_hp_cap_pay(&jt->job);
-		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt, run.job.need);
+		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt);
 		jt->lost = jt->mode == JOB_TALK_OFFER && run.depth <= 1 && profile.last_job == k + 1;
 	}
 	/* (the held Bring request's chip, chosen on BN6's Chip Trader's screen
 	 * where more than one kind fits: bring_choice.h) */
-	bring_need = due && run.job.kind == JOB_BRING ? run.job.need : 0;
 	bring_choice_arm(bring_need);
 	if (run.depth <= 1 && profile.last_job) { profile.last_job = 0; profile_save(); }
 	J.vow_told = false;
@@ -137,6 +148,7 @@ void home_jobs_flag(int flag) {
  * goes on, the chip chosen handed over and the request paid, or, left by
  * B, the request kept (job_words.c's job_bring_after) */
 void home_jobs_bring(void) {
+	bring_watch();
 	static BringResult due;
 	static int id, code;
 	BringResult r = bring_choice_result(&id, &code);

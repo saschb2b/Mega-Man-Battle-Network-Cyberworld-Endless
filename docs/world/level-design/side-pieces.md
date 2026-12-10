@@ -3,7 +3,7 @@ type: Design
 title: "Side pieces"
 description: "What an original map hangs on its floor's sides (CopyBot Comp's claws, the Undernets' flames, the Aquarium's pillars), cut whole from its second tile layer with the panel it grips (`src/map/sides.c`) and set on a generated floor's panel of the same neighbourhood; the survey of what layers still miss (issue #505)."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T12:00:00Z }
+generated: { by: antigravity/claude-opus-4-6, at: 2026-12-10T14:52:00Z }
 ---
 
 # Side pieces (built for five areas, issue #505)
@@ -375,7 +375,10 @@ a quarter where the ground's floor is drawn below (a ladder's rails lie on
 its ramp; a three's feet stand behind the walkway at a ladder's foot),
 200 tiles and 16 by 28 at most, a pixel of it within 80 (|dx| + 2|dy|) of
 a panel's middle of that floor. It is kept with that panel, its
-neighbourhood, the 32 panels at most it draws over, and the map's layer
+neighbourhood, the 32 panels at most it draws over (including panels of
+other-height floor such as ladders and ground walkways, recorded as
+non-floor so the threes cut beside the ladders never land on a generated
+platform's floor or corners; issue #1096), and the map's layer
 priorities round the panel: none, for any of them, so BN6 draws MegaMan
 in front of every spike. That takes 10 groups in 8 looks (the four corner
 singles in three, the single and the pair in front of a face, the threes

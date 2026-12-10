@@ -125,8 +125,32 @@ static void objs(const GbaVideo *v, GbaLayers *out) {
 void gba_obj_boxes(const GbaVideo *v, GbaBox box[GBA_OBJS]) {
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		Obj o;
-		box[n] = obj_read(v, n, &o) ? (GbaBox){ (int16_t)o.x0, (int16_t)o.y0, (uint8_t)o.bw, (uint8_t)o.bh } : (GbaBox){ 0, 0, 0, 0 };
+		box[n] = obj_read(v, n, &o)
+			? (GbaBox){ (int16_t)o.x0, (int16_t)o.y0, (uint8_t)o.bw, (uint8_t)o.bh, (uint8_t)(o.a2 >> 10 & 3u) }
+			: (GbaBox){ 0, 0, 0, 0, 0 };
 	}
+}
+
+bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out) {
+	Obj o;
+	if (!obj_read(v, n, &o)) return false;
+	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
+	int x0 = W, y0 = H, x1 = 0, y1 = 0;
+	for (int iy = 0; iy < o.bh; ++iy) {
+		int sy = o.y0 + iy;
+		if (sy < 0 || sy >= H) continue;
+		for (int ix = 0; ix < o.bw; ++ix) {
+			int sx = o.x0 + ix, tx, ty;
+			if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
+			if (sx < x0) x0 = sx;
+			if (sy < y0) y0 = sy;
+			if (sx + 1 > x1) x1 = sx + 1;
+			if (sy + 1 > y1) y1 = sy + 1;
+		}
+	}
+	if (x0 >= x1) return false;
+	*out = (GbaBox){ (int16_t)x0, (int16_t)y0, (uint8_t)(x1 - x0), (uint8_t)(y1 - y0), (uint8_t)(o.a2 >> 10 & 3u) };
+	return true;
 }
 
 /* A plain (not turned) sprite's pixels marked a tile row at a time: true

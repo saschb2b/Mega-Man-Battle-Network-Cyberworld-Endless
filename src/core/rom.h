@@ -235,6 +235,9 @@ void xarea_review(int area);
 
 /* Looks for a supported ROM in dir (any *.gba). On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
+/* Directory where verified ROM SHA-1 hashes are cached beside the saves so
+ * unchanged files skip re-hashing 8 MB per ROM on later starts. */
+void rom_set_cache_dir(const char *dir);
 /* After a rom_find that found none: a .gba of the right size was there but
  * not the right game or version (its message says which). */
 extern bool rom_find_close;

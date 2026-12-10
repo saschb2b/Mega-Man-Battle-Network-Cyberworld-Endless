@@ -3,6 +3,25 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Set up and played from RecompLauncher.** The launcher now asks for
+  your BN6 ROM itself, checks it, and starts the game straight on the
+  title, with BN5's and BN4's ROMs as add-ons. The game's Display,
+  Audio and Fast forward settings show on its page there, and the
+  launcher keeps the game up to date, so the game's own update check
+  stays off under it. Played through RecompLauncher before? Your
+  progress is still in your usual data folder, and the launcher's copy
+  keeps its own now: start the game once outside the launcher, export
+  from SAVES' FILE page, and import that file under the launcher.
+
+- **Zipped ROMs work.** Keep your ROMs as `.zip`s: the game reads the
+  `.gba` inside, in its ROM folder, on the ROMs screen, in Downloads and
+  the front ends' folders, on a PC, a Mac, PortMaster handhelds and the
+  consoles. BN5's and BN4's zips beside BN6's count too. A `.7z` or
+  `.rar` still needs unzipping, and so does a ROM picked on a phone or
+  tablet for now.
+
 ## 0.26.0 (2026-12-08)
 
 - **The older Net's legends.** With BN4's or BN5's ROM beside BN6's,

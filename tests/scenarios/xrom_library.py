@@ -60,4 +60,12 @@ MANY = {
     'found/bn6': found('bn6', 'AquaNdl1', 61, 'J'),
     'found/bn5': found('bn5', 'WideSht1', 204, 'L'),
     'found/bn4': found('bn4', 'HeatShot', 588, 'B'),
+    'scroll-past-cache': dict(
+        START=START + ' --dev library=1',
+        GUARDS="Issue #1098: scrolling past 100 chips in the Library resets the tile texture cache instead of dropping icons and card art",
+        STEPS=[('do', ROOM)] + LIBRARY + [
+            ('do', '; '.join(['press DOWN; wait 4'] * 110) + '; wait 10'),
+            ('expect', 'library~page bn6 standard row 111 of 200'),
+            ('expect', 'tiledrops=0'),
+        ]),
 }

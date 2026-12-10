@@ -37,5 +37,8 @@ bool indoors_spot(int group, int number, int value, int *x, int *y, int *box);
  * some lie across the floor: the Academy foyer's 6-8, class 6-1's 3-6)
  * would take Lan back to where he came in. */
 void indoors_shut(unsigned keep);
+/* The settling Bring asker's talk written again into its own text archive
+ * after the Pack changes during the same visit (issue #1097). */
+void indoors_bring_refresh(void);
 
 #endif

@@ -43,9 +43,22 @@ static bool unclean(const LegalGrid *g, int x, int y) {
 	return drawn(g, x, y) && !g->clean(x, y, g->ctx);
 }
 
-/* The grid edited: what was known of it is asked again. */
+/* The grid edited: invalidate all memo entries (whole grid) or just those
+ * within DIRTY_R of an edited cell/2x2 block (floor_cb reads at most radius 5) */
+#define DIRTY_R 6
 static void edited(Fix *F) {
 	memset(F->memo, 0xFF, (size_t)F->mw * F->mh);
+	F->floors = -1;
+}
+
+static void edited_near(Fix *F, int bx, int by, int extra) {
+	int x0 = bx - DIRTY_R + PAD, x1 = bx + extra + DIRTY_R + PAD;
+	int y0 = by - DIRTY_R + PAD, y1 = by + extra + DIRTY_R + PAD;
+	if (x0 < 0) x0 = 0;
+	if (y0 < 0) y0 = 0;
+	if (x1 >= F->mw) x1 = F->mw - 1;
+	if (y1 >= F->mh) y1 = F->mh - 1;
+	for (int y = y0; y <= y1; ++y) memset(&F->memo[y * F->mw + x0], 0xFF, (size_t)(x1 - x0 + 1));
 	F->floors = -1;
 }
 
@@ -136,31 +149,64 @@ enum { T_VOID, T_FLOOR, T_WALL, T_SEEN = 4 };
 
 static void topology(Fix *F, int *floors, int *voids) {
 	const LegalGrid *g = F->g;
-	int W = g->gw + 4, H = g->gh + 4;
+	int gw = g->gw, gh = g->gh, W = gw + 4, H = gh + 4;
 	uint8_t *t = F->topo;
-	for (int y = 0; y < H; ++y)
-		for (int x = 0; x < W; ++x)
-			t[y * W + x] = x == 0 || y == 0 || x == W - 1 || y == H - 1 ? T_WALL : floor_at(g, x - 2, y - 2) ? T_FLOOR : T_VOID;
-	const int side[4] = { -1, 1, -W, W }, around[8] = { -W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1 };
+	memset(t, T_VOID, (size_t)W * H);
+	memset(t, T_WALL, (size_t)W);
+	memset(t + (H - 1) * W, T_WALL, (size_t)W);
+	for (int y = 1; y < H - 1; ++y) t[y * W] = t[y * W + W - 1] = T_WALL;
+	for (int y = 0; y < gh; ++y) {
+		const uint8_t *row = g->cell + y * gw;
+		uint8_t *dst = t + (y + 2) * W + 2;
+		for (int x = 0; x < gw; ++x) if (row[x]) dst[x] = T_FLOOR;
+	}
+	int *q = F->queue;
 	*floors = *voids = 0;
 	for (int start = W + 1; start < W * (H - 1) - 1; ++start) {
 		uint8_t f = t[start];
-		if (f != T_FLOOR && f != T_VOID) continue;
-		++*(f == T_FLOOR ? floors : voids);
-		const int *step = f == T_FLOOR ? side : around, steps = f == T_FLOOR ? 4 : 8;
+		if (f > T_FLOOR) continue;
 		int h = 0, n = 0;
-		F->queue[n++] = start;
-		t[start] |= T_SEEN;
-		while (h < n) {
-			int c = F->queue[h++];
-			for (int k = 0; k < steps; ++k) {
-				int d = c + step[k];
-				if (t[d] != f) continue;
-				t[d] |= T_SEEN;
-				F->queue[n++] = d;
+		q[n++] = start;
+		t[start] = (uint8_t)(f | T_SEEN);
+		if (f == T_FLOOR) {
+			++*floors;
+			while (h < n) {
+				int c = q[h++];
+				if (t[c - 1] == T_FLOOR) { t[c - 1] = T_FLOOR | T_SEEN; q[n++] = c - 1; }
+				if (t[c + 1] == T_FLOOR) { t[c + 1] = T_FLOOR | T_SEEN; q[n++] = c + 1; }
+				if (t[c - W] == T_FLOOR) { t[c - W] = T_FLOOR | T_SEEN; q[n++] = c - W; }
+				if (t[c + W] == T_FLOOR) { t[c + W] = T_FLOOR | T_SEEN; q[n++] = c + W; }
+			}
+		} else {
+			++*voids;
+			while (h < n) {
+				int c = q[h++];
+				if (t[c - W - 1] == T_VOID) { t[c - W - 1] = T_SEEN; q[n++] = c - W - 1; }
+				if (t[c - W] == T_VOID) { t[c - W] = T_SEEN; q[n++] = c - W; }
+				if (t[c - W + 1] == T_VOID) { t[c - W + 1] = T_SEEN; q[n++] = c - W + 1; }
+				if (t[c - 1] == T_VOID) { t[c - 1] = T_SEEN; q[n++] = c - 1; }
+				if (t[c + 1] == T_VOID) { t[c + 1] = T_SEEN; q[n++] = c + 1; }
+				if (t[c + W - 1] == T_VOID) { t[c + W - 1] = T_SEEN; q[n++] = c + W - 1; }
+				if (t[c + W] == T_VOID) { t[c + W] = T_SEEN; q[n++] = c + W; }
+				if (t[c + W + 1] == T_VOID) { t[c + W + 1] = T_SEEN; q[n++] = c + W + 1; }
 			}
 		}
 	}
+}
+
+/* Whether the 2 x 2 block from (x, y) can be filled (has a bend, unlocked,
+ * in bounds, and at least one void cell) without mutating g->cell */
+static bool block_ok(const LegalGrid *g, int x, int y) {
+	if (x < MARGIN || y < MARGIN || x + 1 >= g->gw - MARGIN || y + 1 >= g->gh - MARGIN) return false;
+	bool bends = false, has_void = false;
+	for (int k = 0; k < 4; ++k) {
+		int cx = x + (k & 1), cy = y + (k >> 1);
+		if (!g->cell[cy * g->gw + cx]) {
+			if (g->locked[cy * g->gw + cx]) return false;
+			has_void = true;
+		} else if (!bends && bend(g, cx, cy)) bends = true;
+	}
+	return bends && has_void;
 }
 
 /* Fills the void cells of the 2 x 2 block from (x, y) where a path in it
@@ -240,10 +286,10 @@ static void best_block(Fix *F, int px, int py, int best, int *kx, int *ky) {
 	for (int dy = -REACH; dy < REACH; ++dy)
 		for (int dx = -REACH; dx < REACH; ++dx) {
 			int x = px + dx, y = py + dy;
+			if (!block_ok(g, x, y)) continue;
 			uint8_t filled[4];
 			int before = unclean_near_block(F, x, y, true);
-			int n = block(g, x, y, filled);
-			if (n <= 0) { if (n == 0) unblock(g, x, y, filled); continue; }
+			block(g, x, y, filled);
 			int delta = unclean_near_block(F, x, y, false) - before;
 			if (delta >= best) { unblock(g, x, y, filled); continue; }
 			if (keeps_topology(F, x, y, filled)) { best = delta; *kx = x; *ky = y; }
@@ -267,7 +313,7 @@ static bool fix_panel(Fix *F, int px, int py, LegalStats *st) {
 		++st->edits;
 	}
 	if (bx < 0) { STUCK(F, px, py) = 1; return false; }
-	edited(F);
+	edited_near(F, bx, by, kx >= 0 ? 1 : 0);
 	/* the panels near it may be worth another try */
 	for (int dy = -REACH - 1; dy <= REACH + 1; ++dy)
 		for (int dx = -REACH - 1; dx <= REACH + 1; ++dx) {

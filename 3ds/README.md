@@ -132,10 +132,15 @@ What differs from the other builds:
   "area N learned again"). What play takes, and what a long run leaves,
   is measured in docs/engine/emulation/3ds-memory.md. mGBA draws 32-bit
   pictures as on every other target.
-- **The picture** (`src/core/present_3ds.c`): the software renderer draws a
-  240 x 160 canvas into memory the GPU reads; the GPU's copy engine moves it
-  into a texture and citro2d draws it. SDL's own present copied and turned
-  every pixel on the CPU.
+- **The picture** (`src/core/present_3ds.c`): the software renderer draws
+  directly onto a 240 x 160 `ARGB8888` canvas in cached RAM
+  (`present3ds_canvas()`, bypassing a separate `SDL_Texture` copy and
+  `SDL_RenderCopy` for GBA frames in `emu_picture.c`); `present3ds_frame()`
+  rotates it 4 pixels at a time into double-buffered linear `RGBA8888`
+  memory and queues `C3D_SyncDisplayTransfer` asynchronously inside
+  `C3D_FrameBegin` (transferring only the 160 active rows after the first
+  frame), skipping redundant 2D render-target clears and disabling the
+  right eye whenever the 3D slider is at 0.
 - **The bottom screen** (`src/core/platform_second.c`): every tenth frame,
   and at once when its panel changes, the second screen (`src/second/`)
   draws the PET's frame and its panel straight into the memory the GPU copies

@@ -12,6 +12,7 @@
  * frame of its battle). */
 typedef struct {
 	int px, py;
+	int face;                       /* MegaMan's facing (BN6_PLAYER_FACING, 0-7): his beacon's pip on the map */
 	bool on_map, battle, custom;
 	bool heal;                      /* the way leads to the Recovery Mr. Prog first (heal_first), at (heal_x, heal_y): the map's way, drawn on the second screen */
 	int heal_x, heal_y;
