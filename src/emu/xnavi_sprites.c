@@ -84,8 +84,9 @@ static bool arms_grown(void) {
 		fprintf(stderr, "xnavi: the Navis' arm points' word reads %08x, not BN6's %08x\n", (unsigned)now, (unsigned)was);
 		return false;
 	}
+	const uint8_t *mem = emu_memory(XNAVI_ARMS, XNAVI_ARMS_COUNT * BN6_ARM_RECORD);
 	for (uint32_t i = 0; i < XNAVI_ARMS_COUNT * BN6_ARM_RECORD; ++i)
-		if (emu_read8(XNAVI_ARMS + i) != 0xFF) {
+		if ((mem ? mem[i] : emu_read8(XNAVI_ARMS + i)) != 0xFF) {
 			fprintf(stderr, "xnavi: %08x is not free for the arm points\n", (unsigned)(XNAVI_ARMS + i));
 			return false;
 		}
@@ -127,7 +128,14 @@ static bool place_in(int i, int list, int index) {
 	uint8_t rec[BN6_ARM_RECORD];
 	uint8_t *d = xnavi_sprite_bytes(x->data, x->layout->sprite_lists, list, index, &len);
 	bool ok = d && len <= PLACES[i].room && record_of(list, index, rec) && emu_read32(entry) == BN6_SPRITE_PLACEHOLDER;
-	for (uint32_t k = 0; ok && k < len; ++k) ok = emu_read8(PLACES[i].at + k) == 0xFF;
+	const uint8_t *mem = ok ? emu_memory(PLACES[i].at, len) : NULL;
+	if (mem) {
+		uint32_t k = 0;
+		for (; k + 4 <= len; k += 4) { uint32_t w; memcpy(&w, mem + k, 4); if (w != 0xFFFFFFFFu) { ok = false; break; } }
+		for (; ok && k < len; ++k) ok = mem[k] == 0xFF;
+	} else {
+		for (uint32_t k = 0; ok && k < len; ++k) ok = emu_read8(PLACES[i].at + k) == 0xFF;
+	}
 	if (!ok) {
 		fprintf(stderr, "xnavi: BN5's Navi %d's sprite (list %d %#x, %u bytes) not placed at list 2 %#x\n", PLACES[i].navi, list, index,
 			(unsigned)len, PLACES[i].number);

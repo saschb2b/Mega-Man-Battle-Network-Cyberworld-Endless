@@ -68,6 +68,9 @@ static void blend_keep(void) {
 		if (!blend_tex[next]) return;
 		SDL_SetTextureScaleMode(blend_tex[next], SDL_ScaleModeNearest);
 	}
+#ifdef __3DS__
+	if (!P.canvas) { SDL_UpdateTexture(blend_tex[next], NULL, present3ds_canvas(), P.w * 4); blend_cur = next; if (blend_n < 2) ++blend_n; return; }
+#endif
 	SDL_BlendMode mode;
 	SDL_GetTextureBlendMode(P.canvas, &mode);
 	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_NONE);
@@ -228,8 +231,10 @@ static void layout_canvas(void) {
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
 	blend_reset();
+#ifndef __3DS__
 	P.canvas = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w, P.h);
 	SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeNearest);
+#endif
 	P.fx_copy = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w, P.h);
 	SDL_SetTextureScaleMode(P.fx_copy, SDL_ScaleModeNearest);
 	if (P.sharp) SDL_DestroyTexture(P.sharp);
@@ -816,15 +821,21 @@ void platform_begin_frame(void) {
 	P.fx_fade = 0;
 }
 
+void platform_grab_canvas(void) {
+	if (!P.fx_copy) return;
+#ifdef __3DS__
+	if (!P.canvas) { SDL_UpdateTexture(P.fx_copy, NULL, present3ds_canvas(), P.w * 4); return; }
+#endif
+	SDL_SetRenderTarget(P.renderer, P.fx_copy);
+	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_NONE);
+	SDL_RenderCopy(P.renderer, P.canvas, NULL, NULL);
+	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_BLEND);
+	SDL_SetRenderTarget(P.renderer, P.canvas);
+}
+
 void platform_apply_effects(void) {
 	if (P.fx_mosaic > 1 && P.fx_copy) {
-		/* Horizontal mosaic: every block repeats its leftmost pixel column,
-		 * with blocks aligned to the 240x160 view as on the GBA. */
-		SDL_SetRenderTarget(P.renderer, P.fx_copy);
-		SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_NONE);
-		SDL_RenderCopy(P.renderer, P.canvas, NULL, NULL);
-		SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_BLEND);
-		SDL_SetRenderTarget(P.renderer, P.canvas);
+		platform_grab_canvas();
 		SDL_SetTextureBlendMode(P.fx_copy, SDL_BLENDMODE_NONE);
 		int n = P.fx_mosaic;
 		int start = P.core_x % n - n;
@@ -923,11 +934,11 @@ void platform_present_blend(double w) {
 #endif
 	}
 	if (hz > 0 && (hz % 60 <= 1 || hz % 60 >= 59)) w = 1;
-	if (blend_n == 0) show_frames(P.canvas, NULL, 255);
-	else {
+	if (blend_n == 0) {
+		if (P.canvas) show_frames(P.canvas, NULL, 255);
+	} else {
 		SDL_Texture *cur = blend_tex[blend_cur], *prev = blend_n > 1 ? blend_tex[blend_cur ^ 1] : cur;
-		if (w < 0) w = 0;
-		if (w > 1) w = 1;
+		w = w < 0 ? 0 : w > 1 ? 1 : w;
 		show_frames(prev, cur, (Uint8)(w * 255.0 + 0.5));
 	}
 	over_picture();
@@ -939,53 +950,39 @@ void platform_present_blend(double w) {
 	frame_log_present(0);
 }
 
-/* The canvas on the display, at its scale. */
 static void present_canvas(void) {
+#ifdef __3DS__
+	if (screen_shot[0]) over_picture();
+	present3ds_frame(display_scale() != SCALE_WHOLE, display_scale() == SCALE_STRETCH, emu_threaded());
+#else
 	uint64_t part = frame_part_begin();
 	show_frames(P.canvas, NULL, 255);
 	over_picture();
 	frame_part_end("show", part);
-#ifdef __3DS__
-	present3ds_frame(display_scale() != SCALE_WHOLE, display_scale() == SCALE_STRETCH, emu_threaded());
-#else
 	SDL_RenderPresent(P.renderer);
 #endif
 }
 
-void platform_present_now(void) {
-	if (!P.headless) present_canvas();
-}
-
+void platform_present_now(void) { if (!P.headless) present_canvas(); }
 void platform_draw_over(void) { SDL_SetRenderTarget(P.renderer, P.canvas); }
 
 void platform_end_frame(void) {
 	mirror_tick();
-	/* (the pad's rumble and triggers, a game frame's output as its sound is) */
 	feel_frame();
-	/* (smooth motion keeps each frame whole for the mix at the refreshes) */
 	if (P.blend && !P.headless) blend_keep();
-	/* (a frame the loop plays to catch up, or one smooth motion mixes: not
-	 * shown here, so it waits for no refresh of the display) */
-	if (P.skip_present) {
-		frame_log_drawn();
-		++P.frame;
-		audio_log_frame = P.frame;
-		return;
-	}
+	if (P.skip_present) { frame_log_drawn(); audio_log_frame = ++P.frame; return; }
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	present_canvas();
 	frame_log_drawn();
 	frame_log_present(SDL_GetPerformanceCounter() - t0);
-	++P.frame;
-	audio_log_frame = P.frame;
+	audio_log_frame = ++P.frame;
 }
 
 void platform_persist(void) {
 #ifdef __EMSCRIPTEN__
-	/* the browser's files live in memory until they are synced to IndexedDB */
 	emscripten_run_script("if (typeof Module.persist === 'function') Module.persist();");
 #endif
-	mirror_note();   /* (the saves' copy a moment later, their summary read again: mirror.h) */
+	mirror_note();
 }
 
 bool platform_save_canvas(const char *path) {

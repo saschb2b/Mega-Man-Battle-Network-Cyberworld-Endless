@@ -38,11 +38,7 @@ void options_scene_update(void) {
 void options_scene_grab(void) {
 	V.grabbed = false;
 	if (!P.fx_copy || O.page != PAGE_DISPLAY) return;
-	SDL_SetRenderTarget(P.renderer, P.fx_copy);
-	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_NONE);
-	SDL_RenderCopy(P.renderer, P.canvas, NULL, NULL);
-	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_BLEND);
-	SDL_SetRenderTarget(P.renderer, P.canvas);
+	platform_grab_canvas();
 	V.grabbed = true;
 }
 

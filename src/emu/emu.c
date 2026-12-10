@@ -460,6 +460,11 @@ uint32_t emu_read32(uint32_t a) { wait_frame(); return core ? core->rawRead32(co
 const uint8_t *emu_memory(uint32_t a, uint32_t len) {
 	wait_frame();
 	unsigned region = a >> 24;
+	if (core && region >= 0x08 && region <= 0x0D) {
+		const struct GBA *gba = core->board;
+		uint32_t off = a & CART_MASK;
+		return off <= gba->memory.romSize && len <= gba->memory.romSize - off ? (const uint8_t *)gba->memory.rom + off : NULL;
+	}
 	size_t size = 0;
 	const uint8_t *block = core && (region == 2 || region == 3 || (region >= 5 && region <= 7)) ? core->getMemoryBlock(core, region, &size) : NULL;
 	uint32_t off = a & 0xFFFFFFu;

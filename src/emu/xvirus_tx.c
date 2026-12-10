@@ -55,13 +55,30 @@ bool xv_failed(void) { return tx.failed; }
 const char *xv_why(void) { return tx.why; }
 uint32_t xv_used(void) { return tx.used; }
 
+static bool range_free(uint32_t at, uint32_t len, uint32_t *bad) {
+	const uint8_t *mem = emu_memory(at, len);
+	if (mem) {
+		uint32_t i = 0;
+		for (; i + 4 <= len; i += 4) {
+			uint32_t w;
+			memcpy(&w, mem + i, 4);
+			if (w != 0xFFFFFFFFu) break;
+		}
+		for (; i < len; ++i)
+			if (mem[i] != 0xFF) { *bad = at + i; return false; }
+		return true;
+	}
+	for (uint32_t i = 0; i < len; ++i)
+		if (emu_read8(at + i) != 0xFF) { *bad = at + i; return false; }
+	return true;
+}
+
 uint8_t *xv_put(uint32_t at, uint32_t len, bool fresh) {
 	if (tx.failed) return NULL;
 	if (tx.n >= TX_WRITES) { xv_fail("more writes than %d", TX_WRITES); return NULL; }
 	if (len > TX_BYTES - tx.used) { xv_fail("more to write than %u bytes", (unsigned)TX_BYTES); return NULL; }
-	if (fresh)
-		for (uint32_t i = 0; i < len; ++i)
-			if (emu_read8(at + i) != 0xFF) { xv_fail("%08x is not free", (unsigned)(at + i)); return NULL; }
+	uint32_t bad = 0;
+	if (fresh && !range_free(at, len, &bad)) { xv_fail("%08x is not free", (unsigned)bad); return NULL; }
 	tx.w[tx.n].at = at;
 	tx.w[tx.n].off = tx.used;
 	tx.w[tx.n].len = len;

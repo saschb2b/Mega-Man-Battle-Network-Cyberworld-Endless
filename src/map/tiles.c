@@ -426,20 +426,46 @@ int tl_reach_of(int face, int hang) {
 /* A tile's floor asked: floor_px_k with what it needs */
 typedef struct { const TileGrid *g; TileFloor floor; const void *ctx; bool k; } Ask;
 
-static int ask(const Ask *a, int px, int py) { return floor_px_k(a->g, a->floor, a->ctx, a->k, px, py); }
+static inline int ask(const Ask *a, int px, int py) { return floor_px_k(a->g, a->floor, a->ctx, a->k, px, py); }
 
 /* Each column's nearest floor at or above each of the tile's rows (up):
  * above the tile only where its top row has none, looked for upwards and
- * no further than the first; every row of the reach asked of every column
- * was a sixth of making a layer (docs/devtools/profiling.md). */
+ * no further than the first; fast direct pointer walk over kept.px when
+ * the tile window lies inside kept's margins (all normal map tiles). */
 static void look_up(const Ask *a, int tx, int ty, int reach, Look *l) {
+	int x0 = tx * 8 - OUT, y0 = ty * 8;
+	if (a->k && x0 >= kept.x0 && x0 + WIN <= kept.x0 + kept.w && y0 - reach >= kept.y0 && y0 + 8 <= kept.y0 + kept.h) {
+		int kw = kept.w;
+		int8_t *base = kept.px + (size_t)(y0 - kept.y0) * kw + (x0 - kept.x0);
+		for (int c = 0; c < WIN; ++c) {
+			int x = x0 + c, last = -NO_FLOOR;
+			int8_t *kp = base + c;
+			int8_t top = *kp;
+			if (top < 0) top = *kp = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, y0);
+			if (!top) {
+				int8_t *up = kp - kw;
+				for (int py = y0 - 1; py >= y0 - reach; --py, up -= kw) {
+					int8_t v = *up;
+					if (v < 0) v = *up = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, py);
+					if (v) { last = py; break; }
+				}
+			}
+			for (int y = 0; y < 8; ++y, kp += kw) {
+				int8_t v = *kp;
+				if (v < 0) v = *kp = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, y0 + y);
+				if (v) last = y0 + y;
+				l->up[y][c] = last == -NO_FLOOR ? NO_FLOOR : y0 + y - last;
+			}
+		}
+		return;
+	}
 	for (int c = 0; c < WIN; ++c) {
-		int x = tx * 8 - OUT + c, last = -NO_FLOOR;
-		if (!ask(a, x, ty * 8))
-			for (int py = ty * 8 - 1; py >= ty * 8 - reach; --py)
+		int x = x0 + c, last = -NO_FLOOR;
+		if (!ask(a, x, y0))
+			for (int py = y0 - 1; py >= y0 - reach; --py)
 				if (ask(a, x, py)) { last = py; break; }
 		for (int y = 0; y < 8; ++y) {
-			int py = ty * 8 + y;
+			int py = y0 + y;
 			if (ask(a, x, py)) last = py;
 			l->up[y][c] = last == -NO_FLOOR ? NO_FLOOR : py - last;
 		}
@@ -491,24 +517,26 @@ void tl_expect_for(const Look *l, int face, int hang, int map_face, uint64_t *mu
 	if (map_face && map_face < side) side = map_face;
 	*must = l->inner;
 	*never = 0;
+	_Static_assert(OUT == 3 && FACE_SIDE == 1 && WIN <= 16, "tl_expect_for bitmasks");
 	for (int y = 0; y < 8; ++y) {
-		/* (floor further up than this reach is none) */
-		int row[WIN];
-		for (int c = 0; c < WIN; ++c) row[c] = l->up[y][c] <= reach + y ? l->up[y][c] : NO_FLOOR;
+		int lim = reach + y;
+		uint16_t zmask = 0, smask = 0;
+		for (int c = 0; c < WIN; ++c) {
+			int d = l->up[y][c];
+			if (d == 0) zmask |= (uint16_t)(1u << c);
+			if (d <= side && d <= lim) smask |= (uint16_t)(1u << c);
+		}
 		for (int x = 0; x < 8; ++x) {
 			uint64_t bit = 1ull << (y * 8 + x);
-			int a = row[x + OUT];
+			int a = l->up[y][x + OUT];
+			if (a > lim) a = NO_FLOOR;
 			/* under a bottom edge: its side face, then nothing */
 			if (a && a <= solid) { *must |= bit; continue; }
 			if (l->inner & bit) continue;
 			/* near the floor or under it (its faces, legs and pedestals), and
 			 * beside its faces: the originals' outlines stand a pixel beyond a
 			 * face's side at the panels' corners */
-			bool near = a <= hangs || (l->below & bit);
-			for (int dx = -OUT; !near && dx <= OUT; ++dx) {
-				int b = row[x + OUT + dx];
-				near = b == 0 || (b <= side && dx >= -FACE_SIDE && dx <= FACE_SIDE);
-			}
+			bool near = a <= hangs || (l->below & bit) || ((zmask >> x) & 0x7Fu) || ((smask >> (x + OUT - FACE_SIDE)) & 0x7u);
 			if (!near) *never |= bit;
 		}
 	}
@@ -521,10 +549,6 @@ void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *c
 	tl_expect_look(g, tx, ty, floor, ctx, cm, tl_reach_of(g->face, g->hang), &l);
 	tl_expect_for(&l, g->face, g->hang, g->side, must, never);
 	*deep = l.deep;
-}
-
-int tl_misses(uint64_t mask, uint64_t must, uint64_t never) {
-	return tl_popcount64(must & ~mask) + tl_popcount64(never & mask);
 }
 
 bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb) {

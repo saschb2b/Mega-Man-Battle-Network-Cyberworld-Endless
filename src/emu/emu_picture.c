@@ -14,6 +14,9 @@
 #include "online_visit.h"
 #include "pet_menu.h"
 #include "platform.h"
+#ifdef __3DS__
+#include "present_3ds.h"
+#endif
 #include "stereo.h"
 #include "stereo_scene.h"
 #include "voxel_scene.h"
@@ -58,6 +61,34 @@ static SDL_Texture *tex;
 		frame_part_end(name, t0_); \
 	} while (0)
 
+#ifdef __3DS__
+/* ABGR8888 (`src`) to ARGB8888 (`dst`), setting each pixel's 3D alpha where
+ * `standing` is present; split by mode so the hot 2D path runs branch-free */
+static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t *standing, int sky_bg, uint32_t *dst) {
+	if (!standing) {
+		for (int i = 0; i < EMU_W * EMU_H; i += 4) {
+			uint32_t c0 = src[i], c1 = src[i + 1], c2 = src[i + 2], c3 = src[i + 3];
+			dst[i] = 0xFF000000u | (c0 & 0xFF00u) | (c0 & 0xFFu) << 16 | (c0 >> 16 & 0xFFu);
+			dst[i + 1] = 0xFF000000u | (c1 & 0xFF00u) | (c1 & 0xFFu) << 16 | (c1 >> 16 & 0xFFu);
+			dst[i + 2] = 0xFF000000u | (c2 & 0xFF00u) | (c2 & 0xFFu) << 16 | (c2 >> 16 & 0xFFu);
+			dst[i + 3] = 0xFF000000u | (c3 & 0xFF00u) | (c3 & 0xFFu) << 16 | (c3 >> 16 & 0xFFu);
+		}
+		return;
+	}
+	if (sky_bg >= 0) {
+		for (int i = 0; i < EMU_W * EMU_H; ++i) {
+			uint32_t c = src[i], a = standing[i] ? 0xFFu : stereo_sky_tag(tags[i], sky_bg) ? 0x00u : 0x80u;
+			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
+		}
+		return;
+	}
+	for (int i = 0; i < EMU_W * EMU_H; ++i) {
+		uint32_t c = src[i], a = standing[i] ? 0xFFu : 0x80u;
+		dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
+	}
+}
+#endif
+
 void emu_picture_draw(int x, int y) {
 	/* (on the 3DS in the canvas's order, so the copy onto it converts
 	 * nothing: mGBA's red and blue swapped here, where a computer's GPU
@@ -100,30 +131,18 @@ void emu_picture_draw(int x, int y) {
 	uint32_t made = emu_pictures();
 	PART("picture: lcd", lcd_frame(px, EMU_W * EMU_H, made != seen));
 	seen = made;
-#ifndef __3DS__
-	/* (voxel mode, voxel_scene.h: the world drawn under the canvas, which
-	 * keeps the HUD's pixels and is clear at the rest; not the 3DS's) */
+#ifdef __3DS__
+	uint32_t *out = x == 0 && y == 0 ? present3ds_canvas() : NULL;
+	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), out ? out : px);
+	PART("picture: 3d", stereo_scene_frame(px));
+	if (out) return;
+#else
 	static uint8_t hud[EMU_W * EMU_H];
 	bool voxel = voxel_scene_frame(px, hud);
-#endif
-#ifdef __3DS__
-	/* (in 3D, each pixel's part in its alpha, which the 3DS's GPU draws each
-	 * at its depth by: the standing sprites', the map's, the moving
-	 * background's by mGBA's tag on the core's own picture, stereo_scene.h) */
-	const uint8_t *standing = stereo_scene_sprites();
-	int sky = stereo_scene_sky();
-#endif
-	for (int i = 0; i < EMU_W * EMU_H; ++i) {
-		uint32_t c = px[i];
-#ifdef __3DS__
-		uint32_t a = !standing ? 0xFFu : standing[i] ? 0xFFu : stereo_sky_tag(v[i], sky) ? 0x00u : 0x80u;
-		px[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
-#else
-		px[i] = voxel && !hud[i] ? 0 : c | 0xFF000000u;
-#endif
-	}
+	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] = voxel && !hud[i] ? 0 : px[i] | 0xFF000000u;
 	/* (the 3DS's 3D depth, stereo_scene.h: the frame's rows in depth at its present) */
 	PART("picture: 3d", stereo_scene_frame(px));
+#endif
 	SDL_Rect dst = { x, y, EMU_W, EMU_H };
 	PART("picture: onto the canvas", SDL_UpdateTexture(tex, NULL, px, EMU_W * 4); SDL_RenderCopy(P.renderer, tex, NULL, &dst));
 }

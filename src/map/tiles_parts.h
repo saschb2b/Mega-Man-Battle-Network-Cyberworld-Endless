@@ -80,7 +80,9 @@ int tl_reach_of(int face, int hang);
 void tl_expect_look(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach, Look *l);
 void tl_expect_for(const Look *l, int face, int hang, int map_face, uint64_t *must, uint64_t *never);
 void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, uint64_t *must, uint64_t *never, uint64_t *deep);
-int tl_misses(uint64_t mask, uint64_t must, uint64_t never);
+static inline int tl_misses(uint64_t mask, uint64_t must, uint64_t never) {
+	return tl_popcount64(must & ~mask) + tl_popcount64(never & mask);
+}
 /* The tile's pixels up to `band` pixels straight above floor: where a wall
  * stands on a floor's upper edge. */
 uint64_t tl_above_floor(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int band);

@@ -64,6 +64,8 @@ typedef struct {
 	StereoBox box[STEREO_BODIES];
 } StereoBodies;
 void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out);
+/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM scan */
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies);
 
 /* A pixel's part: the map's (and what lies on it), the moving background's, a standing sprite's */
 enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE };

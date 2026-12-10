@@ -311,6 +311,15 @@ static int why_off(const TileBook *books, int nbooks, const TileGrid *g, int tx,
 	return why;
 }
 
+/* Whether a candidate before/after picture_diff can still beat fit, shows or any */
+static inline bool beat_any(int m, int d, int fit_d, int any_score) {
+	return (m <= SLACK && d <= fit_d) || m + 4 * d < any_score;
+}
+
+static inline bool can_win(int m, int d, int pic, int fit_d, int shows_d, int any_score) {
+	return (m <= SLACK && (d <= fit_d || (pic <= OFF_EDGE_PX && d < shows_d))) || m + 4 * d < any_score;
+}
+
 /* The best pair of `books` for a tile of class (phase, oa, ob) at (tx, ty):
  * the nearest neighbourhood seen whose tile fits there and meets its
  * neighbours as the originals do, most common first, preferring those with
@@ -379,18 +388,17 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 				if (c->pad != pad) d += PAD_LOOK;
 				if (c->other && !field) d += OTHER_COST;
 				/* (what follows only adds: a pair that cannot win is left) */
-				if (!(m <= SLACK && d <= fit_d) && m + 4 * d >= any_score) continue;
+				if (!beat_any(m, d, fit_d, any_score)) continue;
+				/* what it shows otherwise (once per class: pairs come by class; checked
+				 * before unplain_kept and tiles_trouble so classes already past fit/any skip them) */
+				if (c->key != pic_key) { pic_key = c->key; pic = picture_diff(cols, mine, KEY_A(c->key), KEY_B(c->key)); }
+				d += PICTURE_COST * pic;
+				if (!can_win(m, d, pic, fit_d, shows_d, any_score)) continue;
 				/* (a pad's middle is not the usual floor: it has its own look; nor
 				 * is a rimmed floor's edge) */
 				int u = pad || (g->rimmed && (oa | ob) != 0x1FF) ? 0 : unplain_kept(b, cm - 1, phase, c, deep);
 				/* a neighbour it never meets in the originals: a seam */
 				if (seams) d += tiles_trouble(seams, look_of(c), c->mask, c->side, n);
-				/* what it shows otherwise (once per class: pairs come by class) */
-				if (c->key != pic_key) {
-					pic_key = c->key;
-					pic = picture_diff(cols, mine, KEY_A(c->key), KEY_B(c->key));
-				}
-				d += PICTURE_COST * pic;
 				if (tiles_measure && tl_tile_debug(tx, ty))
 					fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
 						tx, ty, phase, oa, ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(c->key), KEY_B(c->key), d, pic, m, u, allowed);

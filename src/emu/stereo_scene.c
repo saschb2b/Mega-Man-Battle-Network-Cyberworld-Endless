@@ -69,8 +69,7 @@ static void keep(void) {
 	emu_read_bytes(0x04000000u, st->io, sizeof st->io);
 	GbaVideo video = { vram, oam, st->io, NULL };
 	int hud_rows = voxel_scene_hud_rows(kind);
-	stereo_flat(&video, hud_rows, &st->flat);
-	if (!st->flat.whole) stereo_sprites(&video, hud_rows, &st->flat, st->sprites, &st->bodies);
+	stereo_analyze(&video, hud_rows, &st->flat, st->sprites, &st->bodies);
 	st->sky_bg = kind == VOXEL_SCENE_BATTLE ? 1 : kind == VOXEL_SCENE_LAYER ? 3 : -1;
 	st->kept = true;
 }
@@ -129,19 +128,26 @@ static bool make(Present3dsStereo *out) {
 		out->box[b][0] = box->x0, out->box[b][1] = box->y0, out->box[b][2] = box->x1, out->box[b][3] = box->y1;
 		out->box_shift[b] = stereo_shift(1, sep, stereo_body_depth(box));
 	}
-	/* (the spans the present keeps, where the flat parts are as they were) */
+	/* (the spans the present keeps, precomputed into bands of identical rows) */
 	if (!memcmp(&st->flat, &st->made_flat, sizeof st->flat) && st->made_sep > 0) return true;
 	st->made_flat = st->flat;
 	st->made_sep = sep;
-	memset(out->row, 0, sizeof out->row);
+	out->nbands = 0;
 	for (int y = 0; y < STEREO_H; ++y) {
-		if (y && !row_boundary(&st->flat, y)) { out->row[y] = out->row[y - 1]; continue; }
+		if (y && !row_boundary(&st->flat, y)) { ++out->band[out->nbands - 1].rows; continue; }
 		StereoRow r;
 		stereo_row(&st->flat, y, &r);
-		out->row[y].n = r.n;
+		Present3dsRow pr;
+		memset(&pr, 0, sizeof pr);
+		pr.n = r.n;
 		for (int i = 0; i < r.n; ++i) {
-			out->row[y].x[i] = r.x[i];
-			out->row[y].flat[i] = r.flat[i];
+			pr.x[i] = r.x[i];
+			pr.flat[i] = r.flat[i];
+		}
+		if (out->nbands > 0 && !memcmp(&out->band[out->nbands - 1].row, &pr, sizeof pr)) {
+			++out->band[out->nbands - 1].rows;
+		} else {
+			out->band[out->nbands++] = (Present3dsBand){ (uint8_t)y, 1, pr };
 		}
 	}
 	return true;

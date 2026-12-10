@@ -105,6 +105,8 @@ void platform_begin_frame(void);
 void platform_end_frame(void);
 /* Apply fx_mosaic and fx_fade to the canvas (called once the scene has drawn). */
 void platform_apply_effects(void);
+/* Copy the current canvas into P.fx_copy (used by mosaic and Options' preview). */
+void platform_grab_canvas(void);
 bool platform_save_canvas(const char *path);
 /* Files were written: in a browser, keep them (IndexedDB); elsewhere nothing. */
 void platform_persist(void);

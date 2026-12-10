@@ -178,23 +178,24 @@ Where it went before, by what each part runs:
   the same byte for byte over 30 starts (six areas, BN5's among them, and
   seeds 1-12 at depths 3 and 5).
 
+## What the profile of December 2026 found
+
+The same warm-start profile with BN6, BN5 and BN4 (`--headless --rom-dir /rom --scene emu --frames 2`, its boot state made) went from **2.43 billion** instructions to **1.26 billion** (-47.9%):
+
+- **Cached ROM hashes** (`src/core/rom.c`): `<data_dir>/rom_hashes.txt` caches verified SHA-1 hashes keyed by path, size, `mtime`, and a 4 KB FNV-1a spot hash sampled across 16 offsets. Repeat launches drop 0.72 billion instructions of `sha1_block` across three ROMs to zero (cold launches still run full SHA-1).
+- **The installs** (`xinstall_core`): `src/emu/claims.c` keeps ranges sorted by start with a monotone prefix `max_end` for $O(\log N)$ lookup (`103M -> <1M`); `src/emu/emu.c` extends `emu_memory()` to cartridge ROM so `xvirus_tx.c`, `xnavi_sprites.c`, and `xvirus.c` check free-space `0xFF` runs and shared sprites in place (`67M -> <2M`); `xvirus_crc32` uses a 256-entry table (`35M -> <2M`); `xchips.c:same` guards `strncmp` with a first-character check (`25M -> <2M`).
+- **Layer generation** (verified byte-for-byte identical across all 149 layers and 1,278 files via `tools/layer_bench.py`, `fix` -58%, total -19%):
+  - `src/map/legal.c`: `edited_near()` invalidates only the local `DIRTY_R = 6` window in `F->memo` instead of wiping the whole grid, `best_block()` runs a non-mutating `block_ok()` before `unclean_near_block()`, and `topology()` splits 4-way/8-way flood fills (`76M -> 30M`).
+  - `src/map/netmap.c`: `has_cell()` replaces `nm_kind() != K_VOID` inside `walkway()`, `edge()`, and `has_middle()`, `walkway()` uses a direct interior pointer fast path, and `legal_clean()` queries a material-only `floor_mat()` path (`nm_kind` `93M -> 23M`).
+  - `src/map/tiles.c` & `src/map/tiles_pick.c`: inlined `tl_misses()` and `ask()`, direct pointer walks in `look_up()`, 14-bit row bitmasks in `tl_expect_for()`, and per-class `picture_diff()` checked before `unplain_kept()`/`tiles_trouble()` (`tl_expect_look` + `px_panel` + `ask` `202M -> 147M`; `tiles_trouble` `21M -> 15M`).
+
 ## What is left
 
-The same start, BN6 alone, after: 1.50 billion; with BN5 and BN4, 2.29. Of a layer's 1.0 billion: the tiles' pick 0.35, the floor's fix 0.30, learning the area's maps 0.29.
+On a warm start with BN6, BN5 and BN4: **1.26 billion** instructions (with 0.13 billion in mGBA's own ROM `crc32`). Over a layer:
 
-- **Picking the tiles** (`tiles_pick`, 0.32 billion over 11,851 calls),
-  `best`'s own comparisons the most of it; in another game's areas,
-  laying the maps' panels (`panels_lay`: `suits`, the neighbours a
-  suiting panel would meet, after the grid and the shapes' lists).
-- **Learning the area's original maps** (`nm_learn`), done again when a
-  run comes back to an area (`3ds/README.md`, "learned again"): 4.5
-  seconds over every area since `tl_skipped` is kept, BN6's Seaside
-  (area 2) the slowest at 0.47.
-- **mGBA's CRC32 of the ROM copy** as the core loads it (0.13 billion
-  for its 16 MB), in mGBA's own code.
-- **The SHA-1** (0.24 billion a ROM): a hash kept beside the data folder
-  for a file whose size and time have not changed would save it at every
-  start but the first.
+- **Picking the tiles** (`tiles_pick` and `tl_expect_look`), `best`'s own comparisons and in another game's areas, laying the maps' panels (`panels_lay`: `suits`, the neighbours a suiting panel would meet, after the grid and the shapes' lists).
+- **Learning the area's original maps** (`nm_learn`), done again when a run comes back to an area (`3ds/README.md`, "learned again"): ~4.4 seconds summed over every area.
+- **mGBA's CRC32 of the ROM copy** as the core loads it (0.13 billion for its 16 MB), in mGBA's own code.
 
 The game's frames themselves are measured by the [frame log](frame-log.md),
 not here.
