@@ -82,6 +82,8 @@ const uint8_t *gfx_tile_bytes(uint32_t tile);
 void rom_tiles(uint32_t first, uint32_t pal, int x, int y, int w, int h, int flip);
 /* ... `scale` times as large, unflipped (a chip's card on the second screen) */
 void rom_tiles_scaled(uint32_t first, uint32_t pal, int x, int y, int w, int h, int scale);
+/* ROM tiles dropped because the tile texture cache was full (0 when it resets before filling) */
+int gfx_tile_drops(void);
 /* The game's character code for a byte of text (1-5 the version marks),
  * -1 where it has none; the battle and chat fonts share the codes. */
 int text_code(unsigned char ch);
