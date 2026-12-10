@@ -119,7 +119,7 @@ typedef struct TileBook {
 typedef struct {
 	int tw, th, ex, ey, dv, face, hang;
 	bool rimmed;       /* floor edges are rims, not plain floor (areas told by shape, TILES_RIMMED) */
-	bool apart;        /* the TILE_APART pieces are drawn as if no other floor touched them (tilemap.c) */
+	bool apart, split_pads;   /* the TILE_APART pieces drawn apart; pads and platforms of distinct looks apart from each other (tilemap.c) */
 	bool single, gaps_apart;   /* pairs that draw on one layer only; a gap its picks paint as floor drawn as its two floors apart (TILES_GAPS_APART) */
 	int side;          /* how far down beside a side face a tile may draw (0: the face's height) */
 	bool plain_ends;   /* a walkway's end at a piece drawn apart is marked TILE_JOINS: the area has no joint to stand there */

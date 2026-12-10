@@ -375,7 +375,10 @@ a quarter where the ground's floor is drawn below (a ladder's rails lie on
 its ramp; a three's feet stand behind the walkway at a ladder's foot),
 200 tiles and 16 by 28 at most, a pixel of it within 80 (|dx| + 2|dy|) of
 a panel's middle of that floor. It is kept with that panel, its
-neighbourhood, the 32 panels at most it draws over, and the map's layer
+neighbourhood, the 32 panels at most it draws over (including panels of
+other-height floor such as ladders and ground walkways, recorded as
+non-floor so the threes cut beside the ladders never land on a generated
+platform's floor or corners; issue #1096), and the map's layer
 priorities round the panel: none, for any of them, so BN6 draws MegaMan
 in front of every spike. That takes 10 groups in 8 looks (the four corner
 singles in three, the single and the pair in front of a face, the threes

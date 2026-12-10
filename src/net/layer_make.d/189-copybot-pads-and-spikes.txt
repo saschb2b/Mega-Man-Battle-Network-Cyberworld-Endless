@@ -1,0 +1,1 @@
+CopyBot Comp's pads and platforms are labelled as separate pieces (split_pads) so adjacent walkways and platforms never cut across a pad, and its ring spikes record other-height floor (ladders, ground walkways) as non-floor so ladder clusters never land on platform corners or warp pads (#1096).

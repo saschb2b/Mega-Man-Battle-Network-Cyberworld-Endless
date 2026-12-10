@@ -45,7 +45,7 @@ typedef struct {
 	int n, x0, y0, x1, y1;
 	int on, off, other;
 	int A[PANELS], B[PANELS], count[PANELS], npanels;
-	bool gnd[PANELS], edge;
+	bool gnd[PANELS], edge, keep_other;
 } Group;
 
 /* (`first`: of the first layer's pixels, else the second's) */
@@ -59,8 +59,12 @@ static void count_tile(const AreaSrc *a, bool first, int tx, int ty, Group *g) {
 			bool gnd = ground(a, A, B);
 			++*(gnd ? &g->on : &g->off);
 			/* (floor of another height under it, a bridge or a raised floor's
-			 * own: no panel a layer's must match) */
-			if (!gnd && area_src_walled_floor(a, a->ex + 16 + 32 * A, a->ey + 16 + 32 * B) == 1) { ++g->other; continue; }
+			 * own: no panel a layer's must match, except round a raised floor
+			 * where spikes beside a ladder must stay over void on a layer) */
+			if (!gnd && area_src_walled_floor(a, a->ex + 16 + 32 * A, a->ey + 16 + 32 * B) == 1) {
+				++g->other;
+				if (!g->keep_other) continue;
+			}
 			int k = 0;
 			while (k < g->npanels && (g->A[k] != A || g->B[k] != B)) ++k;
 			if (k == g->npanels && k < PANELS) { g->A[k] = A; g->B[k] = B; g->gnd[k] = gnd; g->count[k] = 0; ++g->npanels; }
@@ -954,6 +958,7 @@ static bool ring_lowered(const AreaSrc *a, int px, int py) {
  * (*A, *B). */
 static bool ring_stands(const AreaSrc *a, const int *queue, Group *g, int *A, int *B) {
 	if (g->edge || g->n < MIN_TILES || g->n > RING_TILES || g->x1 - g->x0 >= RING_W || g->y1 - g->y0 >= RING_H) return false;
+	g->keep_other = true;
 	for (int k = 0; k < g->n; ++k) count_tile(a, false, queue[k] % a->tw, queue[k] / a->tw, g);
 	int all = g->on + g->off, W = a->tw * 8, low = 0, best = RING_REACH + 1, c[RING_NEAR][4];
 	if (g->on * 10 > RING_ON * all || g->other * 10 > RING_OTHER * all) return false;
