@@ -557,3 +557,40 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # Single required status check for dev's branch ruleset and armed auto-merge
+  # (docs/project/merging.md): always runs even when platform jobs are skipped
+  # by `changes`, and allows macOS/iOS jobs cancelled unrun on PRs while still
+  # failing on any actual failure.
+  gate:
+    name: CI gate
+    if: always()
+    needs: [changes, lint, code, test, handheld, linux, windows, windows-transport, n3ds, switch, psp, vita, ps4, ps5, android, macos, ios, web]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all required jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["RESULTS"])
+          always_ok = {"changes", "lint", "code", "test", "handheld", "linux", "windows", "windows-transport", "n3ds"}
+          mac_hosted = {"macos", "ios"}
+          bad = []
+          for name, info in sorted(needs.items()):
+              res = info["result"]
+              print(f"  {name}: {res}")
+              if name in always_ok:
+                  if res != "success":
+                      bad.append(f"{name}: {res}")
+              elif name in mac_hosted:
+                  if res not in ("success", "skipped", "cancelled"):
+                      bad.append(f"{name}: {res}")
+              else:
+                  if res not in ("success", "skipped"):
+                      bad.append(f"{name}: {res}")
+          if bad:
+              print("FAILED:", ", ".join(bad), file=sys.stderr)
+              sys.exit(1)
+          PY
