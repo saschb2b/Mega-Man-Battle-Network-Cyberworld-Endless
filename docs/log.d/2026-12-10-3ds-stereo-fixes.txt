@@ -1,0 +1,3 @@
+by: antigravity/gemini
+at: 2026-12-10T13:45:00Z
+* **Update**: engine/stereo.md (keep 3D active during dialogue boxes and battle Custom screen, clip standing bodies against flat HUD, trim/merge corner HUD sprites, scissor eyes and draw world-only sheared passes with texel-centre gap fills for #1089, #1090, #1091).

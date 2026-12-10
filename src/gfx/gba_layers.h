@@ -45,9 +45,12 @@ typedef struct {
 bool gba_bg3_front(const uint8_t *io);
 
 /* A sprite's box on the screen as OAM sets it (w 0: not shown) */
-typedef struct { int16_t x, y; uint8_t w, h; } GbaBox;
+typedef struct { int16_t x, y; uint8_t w, h, prio; } GbaBox;
 /* ... each of the 128, their pixels unread (v->oam alone read) */
 void gba_obj_boxes(const GbaVideo *v, GbaBox box[GBA_OBJS]);
+/* A sprite's tight box on the screen over its opaque pixels (clipped to
+ * 240x160); false where none show. */
+bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out);
 /* The pixels of the sprites that stand, of those `want` names (1 each):
  * 1 in `mask` (240x160, cleared first) where one shows, `drew` 1 for each
  * that showed any. One that lies on the floor (priority 3, or a blob) and

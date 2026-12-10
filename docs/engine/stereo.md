@@ -49,17 +49,19 @@ So the picture is three kinds of thing, each at a depth of its own:
 | The moving background: BG3 on a net layer and behind a battle's field (mGBA's tag on each pixel of the core's picture, BG3's or the backdrop's) | Tilted back by its rows behind the map: 5 at the last row, 10 at the first |
 | The map: the floor's backgrounds, the sprites lying on it (priority 3, and the one-colour blob BN6 lays under one who stands), blended ones, and what the engine draws over the game | By its row, tilted back as BN6's camera looks down on it: 0 at the last row (at the screen, as the HUD), 7.5 at the first, the background 2.5 to 5 behind it at every row |
 | What stands: each sprite drawn plainly (not blended, not lying), outside the HUD's places; sprites that touch or overlap joined into one body (a Navi's or a virus's parts) | Upright, the whole body at the map's depth under its feet (its box's last row): its head no deeper than its feet |
-| The HUD's sprites: those in the HP's corner, in an open chat box's rows and in a battle's top 40 rows (depth lighting's rules) | Flat, at the screen, each by its box |
+| The HUD's sprites: priority 0-1 sprites in the HP/PET corner (`0..48`, `0..36`), sprites in an open chat box's rows or a battle's top 40 rows, and priority 0-1 sprites over flat HUD cells (the Custom screen's cursor and buttons, chat portraits) | Flat, at the screen, trimmed to their opaque pixel bounds and merged by row band; sprites already covered by flat cells add no extra rects |
 | BG0's tiles (the chat's text) and those of a BG3 in front of the map's backgrounds (a battle's Custom screen) | Flat, at the screen, each 8x8 cell of the frame with a pixel of theirs |
 
 In town and Lan's HP the background stays the map's (BG3 there may be a
 part of the room), so the map and what stands on it go back, and the
 background with them. The kinds of scene are depth lighting's
 (`voxel_scene_kind`): a net layer, another map (the town, Lan's HP) and a
-battle are in depth; a menu, a battle beginning, a liberation's board, a
-visit to another's Square, and a screen of BN6's menus whose HUD
-backgrounds cover a quarter of it or more (the Custom screen opened, a
-result screen) stay flat in both eyes.
+battle are in depth — including while a dialogue box or a battle's Custom
+screen is open (issues #1089, #1090); a menu, a battle beginning, a
+liberation's board, a visit to another's Square, and a screen whose HUD
+backgrounds cover two thirds of it or more (a battle's result screen) stay
+flat in both eyes. Standing sprites wholly behind flat HUD are dropped and
+partially occluded ones clip cleanly so they never lift HUD pixels into 3D.
 
 ## How a frame is drawn
 
@@ -87,22 +89,23 @@ pixel's part; `src/core/present_3ds.c` draws the eyes.
 3. **Each eye on the GPU, in layers.** The canvas's picture is the GPU's
    texture; each eye is drawn from it with replacing blending (the
    alpha the GPU tests, not one it blends by):
-   - the background (an alpha test passing under 0x40): first as one
-     quad sheared by the map's rows (citro2d's view shear: the first
-     row's shift falling evenly to the last's), filling where the
-     background's own move uncovers what no picture shows, then as one
-     quad sheared by its own rows' depth;
-   - the map and what stands (passing over 0x40), one quad sheared as
-     the map; the gaps each world span leaves beside a flat one, filled
-     with its edge's column drawn wide;
+   - the background (an alpha test passing at or under 0x40, `GPU_LEQUAL`,
+     so `GPU_LINEAR` leaves no gap at 0x40): over world spans alone, first
+     at the map's shear with exact-texel-centre edge gap fills (no HUD
+     border bleed and no black outer edge wedges), then at its own shear;
+   - the map and what stands (passing over 0x40), over world spans alone
+     with edge gap fills and sheared as the map (leaving flat HUD out of
+     the sheared passes so the HP box, chat box and Custom screen never
+     ghost beside themselves);
    - each body (passing over 0xC0: the sprites' own pixels, none of the
-     floor in its box), unsheared at its feet's depth, over the map's
-     copy of it a pixel away at most;
+     floor in its box and none occluded by flat HUD), unsheared at its
+     feet's depth;
    - the flat spans where they are, rows of the same spans drawn as
      one.
 
-   The left eye's picture goes to the top screen's own target, the
-   right's to its right one.
+   Each eye is scissored to the game's screen rectangle so shifted quads
+   never bleed into the pillarboxes, and the left eye's picture goes to
+   the top screen's own target, the right's to its right one.
 
 A depth of 1 parts the eyes by 10 of the frame's pixels with the slider
 at its top (15 of the screen's at the 3DS's 1.5x), the slider's share of

@@ -63,14 +63,14 @@ static void keep(void) {
 	st->kept = false;
 	int kind = slider() > 0.0f ? voxel_scene_kind() : VOXEL_SCENE_NONE;
 	if (kind == VOXEL_SCENE_NONE) return;
-	/* (VRAM's backgrounds and OAM read where the core keeps them: copied, 65 KB a frame cost the 3DS a millisecond) */
-	const uint8_t *vram = emu_memory(0x06000000u, 0x10000), *oam = emu_memory(0x07000000u, 0x400);
+	/* (VRAM and OAM read where the core keeps them: copying 96 KB a frame cost the 3DS a millisecond) */
+	const uint8_t *vram = emu_memory(0x06000000u, 0x18000), *oam = emu_memory(0x07000000u, 0x400);
 	if (!vram || !oam) return;
 	emu_read_bytes(0x04000000u, st->io, sizeof st->io);
 	GbaVideo video = { vram, oam, st->io, NULL };
 	int hud_rows = voxel_scene_hud_rows(kind);
 	stereo_flat(&video, hud_rows, &st->flat);
-	if (!st->flat.whole) stereo_sprites(&video, hud_rows, st->sprites, &st->bodies);
+	if (!st->flat.whole) stereo_sprites(&video, hud_rows, &st->flat, st->sprites, &st->bodies);
 	st->sky = kind == VOXEL_SCENE_LAYER || kind == VOXEL_SCENE_BATTLE;
 	st->kept = true;
 }
@@ -104,6 +104,15 @@ static void shot_save(const uint32_t *px) {
 }
 
 #ifdef __3DS__
+/* Whether row `y` can differ in flat spans from row `y - 1` (cell row
+ * boundary or a HUD sprite rect's top/bottom edge) */
+static bool row_boundary(const StereoFlat *f, int y) {
+	if (!y || !(y & 7)) return true;
+	for (int r = 0; r < f->nrects; ++r)
+		if (f->rect[r].y0 == y || f->rect[r].y1 == y) return true;
+	return false;
+}
+
 /* The 3DS's present asks at each frame: each row's spans and shift */
 static bool make(Present3dsStereo *out) {
 	/* (a screen of menus flat: the picture as it is in both eyes) */
@@ -120,12 +129,13 @@ static bool make(Present3dsStereo *out) {
 		out->box[b][0] = box->x0, out->box[b][1] = box->y0, out->box[b][2] = box->x1, out->box[b][3] = box->y1;
 		out->box_shift[b] = stereo_shift(1, sep, stereo_body_depth(box));
 	}
-	/* (the spans the present keeps, where the flat parts are as they were: made anew, up to 1.7 ms a frame) */
+	/* (the spans the present keeps, where the flat parts are as they were) */
 	if (!memcmp(&st->flat, &st->made_flat, sizeof st->flat) && st->made_sep > 0) return true;
 	st->made_flat = st->flat;
 	st->made_sep = sep;
 	memset(out->row, 0, sizeof out->row);
 	for (int y = 0; y < STEREO_H; ++y) {
+		if (y && !row_boundary(&st->flat, y)) { out->row[y] = out->row[y - 1]; continue; }
 		StereoRow r;
 		stereo_row(&st->flat, y, &r);
 		out->row[y].n = r.n;
