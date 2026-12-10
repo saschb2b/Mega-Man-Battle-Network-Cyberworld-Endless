@@ -22,12 +22,15 @@ concurrency:
 jobs:
   write:
     name: Write and commit
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     env:
       DOCKER_CONTEXT_NAME: ""   # build.py: the runner's own Docker
     steps:
       - uses: actions/checkout@v7
-        with: { ref: dev }
+        with:
+          ref: dev
+          ssh-key: ${{ secrets.GENERATED_DEPLOY_KEY }}
       # (a merge that bumped the layers' make: its hash is asked of the unit tests, which need the build image)
       - name: Whether the layers' make moved
         id: make
@@ -51,7 +54,7 @@ jobs:
               echo "in step already"
               exit 0
             fi
-            git commit --quiet -m "Generated files, written from $(git rev-parse --short HEAD)"
+            git commit --quiet -m "Generated files, written from $(git rev-parse --short HEAD) [skip ci]"
             if git push --quiet origin HEAD:dev; then
               git show --stat --format=%H HEAD
               exit 0

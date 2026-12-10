@@ -1,0 +1,3 @@
+by: antigravity/gemini
+at: 2026-12-10T13:50:00Z
+* **Update**: project/merging.md (document dev CI gate ruleset, CI gate summary job, generated.yml deploy-key push, and armed auto-merge flow).

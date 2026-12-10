@@ -77,9 +77,24 @@ did anything to the other. These are therefore **written on `dev` alone**:
 All three tools need no ROM and nothing outside git, so a workflow can run
 them: `.github/workflows/generated.yml` runs `python3 tools/generated.py
 write` after each push to `dev` and commits what changed, as
-`github-actions[bot]`. Its push starts no other workflow. Where it fails,
-`dev`'s commit shows it red, and the files stay as they were until the
-next push.
+`github-actions[bot]`, pushing with the `GENERATED_DEPLOY_KEY` deploy key
+(which bypasses the `dev CI gate` ruleset) and `[skip ci]` so its own push
+starts no other workflow. Where it fails, `dev`'s commit shows it red, and
+the files stay as they were until the next push.
+
+## Armed auto-merge (`dev CI gate`)
+
+The repository has `allow_auto_merge` and `delete_branch_on_merge` enabled,
+and an active ruleset (`dev CI gate`) on `refs/heads/dev` requiring the
+single `CI gate` check from `.github/workflows/ci.yml` (`strict: false`, so
+parallel PRs do not need to merge `dev` back in whenever another PR lands).
+Because `ci.yml` skips untouched platform jobs via `Which platforms`, `CI gate`
+aggregates all jobs with `if: always()`: core jobs must succeed, conditional
+Linux/Docker jobs must succeed or be skipped, and macOS/iOS jobs may be
+skipped or cancelled unrun (failing on any actual failure). Sessions open a
+PR targeting `dev` and immediately arm `gh pr merge N --auto --merge
+--match-head-commit SHA --delete-branch` so GitHub merges automatically
+the moment `CI gate` turns green.
 
 What `build.py lint` held before is still held:
 
