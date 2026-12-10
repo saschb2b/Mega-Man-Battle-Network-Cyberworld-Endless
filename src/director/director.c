@@ -108,6 +108,7 @@ int director_guardian_waiting(void) { return D.active && !D.town && D.objs.guard
 static void guardian_update(void) {
 	if (D.area_card && boss_idle()) return;
 	tourney_update();
+	relay_update();
 	boss_update();
 	if (boss_take_door()) arena_door_save();
 }
@@ -182,6 +183,11 @@ static bool act_on_choices(void) {
 			/* (its Mr.Prog's cue, his welcome read: his terms and the question, asked again at a later talk; its
 			 * projector's, the layer's second such choice: BN4's bracket to study) */
 			tourney_asked(i > 0 && D.objs.choice[i - 1].type == OBJ_TOURNEY);
+			D.chosen &= ~(1u << i);
+			flag_clear(D.objs.choice[i].flag);
+			break;
+		case OBJ_RELAY:
+			relay_asked();
 			D.chosen &= ~(1u << i);
 			flag_clear(D.objs.choice[i].flag);
 			break;
@@ -579,6 +585,7 @@ static void after_forced(void) {
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
 		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
 		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch());
+		else if (relay_fighting()) relay_battle_over(won, emu_battle_unwatch());
 		else if (D.battler) battler_round_over(emu_read8(BN6_BATTLE_RESULT));
 		else if (D.gate_fight) {
 			D.gate_due = won && D.objs.gate_reward >= 0;
@@ -744,6 +751,7 @@ void director_update(void) {
 	if (on_map()) { unwedge(); if (!lib_on()) push_arrow(); exit_pad_step(); floor_walk(); hp_full_watch(); heal_turn_watch(); bug_watch(); spin_watch(); grant_spins(); bugfrag_trade(); code_watch(); reg_watch(); draft_skip_watch(); home_jobs_watch(); runlog_walked(); dealer_heard(); }
 	cinema_on_map(on_map());
 	if (!on_map()) {
+		op_battle_update();
 		battle_update();
 		return;
 	}

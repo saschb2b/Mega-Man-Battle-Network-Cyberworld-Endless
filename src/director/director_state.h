@@ -202,6 +202,17 @@ void tourney_asked(bool projector);
 void tourney_update(void);
 bool tourney_fighting(void);
 void tourney_battle_over(bool won, bool spared);
+/* SciLab's Link Relay on the layer (link_relay.c; docs/game/real-op.md) and
+ * its Operation Battle engine hooks (op_battle.c). */
+void relay_begin_layer(void);
+void relay_resume(void);
+void relay_asked(void);
+void relay_update(void);
+bool relay_fighting(void);
+void relay_battle_over(bool won, bool spared);
+bool op_battle_active(void);
+uint32_t op_battle_keys(uint32_t keys);
+void op_battle_update(void);
 
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every

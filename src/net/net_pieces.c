@@ -176,6 +176,7 @@ int layer_battler(int depth, int kind) {
 /* A tournament's Mr.Prog on the layer (run_tourney_at: an act's first
  * layer, rarely; docs/game/tournament.md) */
 bool layer_tourney(int depth, int kind) { return kind == LAYER_NORMAL && !is_boss_depth(depth) && run_tourney_at(depth); }
+bool layer_relay(int depth, int kind) { return kind == LAYER_NORMAL && !is_boss_depth(depth) && run_relay_at(depth); }
 
 bool layer_area_hides(int biome) { return biome >= 0 && biome < BIOME_COUNT && area_pieces[biome].hidden > 0; }
 

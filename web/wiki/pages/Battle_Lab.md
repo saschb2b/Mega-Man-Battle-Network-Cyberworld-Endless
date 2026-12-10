@@ -45,7 +45,7 @@ Talking to the Navi opens the builder, three pages turned with L and R over BN6'
 
 - **FOES**: the families with complete data. Left and Right turn the version; A lifts one onto the foes' panels and sets it down; A on a foe set takes it off. Four at most, in any mix of the three games. A Navi fights alone.
 - **FIELD**: A turns the panel under the cursor to its next type; the row below takes one of the games' own fields whole.
-- **STAGE**: the background, the song (the [[Jukebox]]'s list) and the folder, MegaMan's own or the Lab's.
+- **STAGE**: the background, the song (the [[Jukebox]]'s list), the folder (MegaMan's own or the Lab's), and once a [[Link_Relay]] has been met, the **Real-Op** (`Off` / `On`) toggle to run the test under Operation Battle rules.
 - **SETS**: four sets are kept with their best win. A takes one in hand. A set is its foes, panels, background and song; the folder is not part of it.
 - **BATTLE!** at the foot, or START.
 
@@ -75,6 +75,7 @@ On STAGE the Folder line turns between MegaMan's own folder (the starting folder
 
 - {{v|0.21.0}}: the Battle Lab, with Navis, the Lab's folder and four saved sets.
 - {{v|0.22.0}}: the builder easier to drive: B goes back a level.
+- Next release: the **Real-Op** (`Off` / `On`) row on STAGE, unlocked once a profile meets a [[Link_Relay]].
 
 ## Gallery
 

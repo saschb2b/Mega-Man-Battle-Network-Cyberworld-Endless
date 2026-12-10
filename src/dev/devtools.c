@@ -30,7 +30,7 @@
 #include "soulunite.h"
 #include "text.h"
 
-DevFlags dev = { .speed = 1, .duels = -1, .arena_lag = -1, .arena_own = -1, .arena_roll = -1, .arena_window = -1, .party_hp_per = -1, .party_steps = -1, .tourney_rank = -1 };
+DevFlags dev = { .speed = 1, .duels = -1, .arena_lag = -1, .arena_own = -1, .arena_roll = -1, .arena_window = -1, .party_hp_per = -1, .party_steps = -1, .tourney_rank = -1, .relay_rank = -1 };
 char devtools_shot[512];
 
 enum { I_GOD, I_ONEHIT, I_QUIET, I_SPEED, I_WIN, I_HEAL, I_ZENNY, I_NEXT, I_GUARDIAN, I_AREA, I_COUNT };
@@ -56,7 +56,7 @@ static bool dev_switch(const char *t) {
 	static const struct { const char *name; bool *on; } flags[] = {
 		{ "god", &dev.god }, { "onehit", &dev.onehit }, { "wipe", &dev.wipe }, { "quiet", &dev.quiet }, { "sliprun", &dev.sliprun }, { "fragile", &dev.fragile }, { "powers", &dev.powers }, { "lab", &dev.lab },
 		{ "gem", &dev.gem }, { "veteran", &dev.veteran }, { "folders", &dev.folders }, { "mapall", &dev.mapall }, { "worried", &dev.worried },
-		{ "xcontrol", &dev.xcontrol }, { "nofamilies", &dev.nofamilies }, { "soulproxy", &dev.soulproxy }, { "chipai", &dev.chipai }, { "groups", &dev.groups }, { "noarc", &dev.noarc }, { "dark", &dev.dark }, { "libwipe", &dev.lib_wipe }, { "bootplayed", &dev.bootplayed }, { "route", &dev.route }, { "missed", &dev.missed }, { "glitch", &dev.glitch }, { "glitchhold", &dev.glitch_hold }, { "tourney", &dev.tourney }, { "tourneyyes", &dev.tourney_yes },
+		{ "xcontrol", &dev.xcontrol }, { "nofamilies", &dev.nofamilies }, { "soulproxy", &dev.soulproxy }, { "chipai", &dev.chipai }, { "groups", &dev.groups }, { "noarc", &dev.noarc }, { "dark", &dev.dark }, { "libwipe", &dev.lib_wipe }, { "bootplayed", &dev.bootplayed }, { "route", &dev.route }, { "missed", &dev.missed }, { "glitch", &dev.glitch }, { "glitchhold", &dev.glitch_hold }, { "tourney", &dev.tourney }, { "tourneyyes", &dev.tourney_yes }, { "relay", &dev.relay }, { "relayyes", &dev.relay_yes },
 		{ "xnavicontrol", &dev.xnavicontrol }, { "nonavis", &dev.nonavis }, { "arena", &dev.arena }, { "arenabusy", &dev.arena_busy }, { "nocarry", &dev.no_carry },
 		{ "rollbench", &dev.rollbench }, { "arenaboth", &dev.arena_both }, { "arenaother", &dev.arena_other }, { "quitend", &dev.quit_end }, { "discord", &dev.discord },
 		{ "feel", &dev.feel }, { "settings", &dev.settings }, { "bn4families", &dev.bn4families }, { "showbn4", &dev.showbn4 }, { "shelf", &dev.shelf },
@@ -133,6 +133,7 @@ void devtools_parse(const char *spec) {
 		/* (kept past this call: copies of their own) */
 		else if (!strncmp(t, "online=", 7)) { static char url[200]; snprintf(url, sizeof url, "%s", t + 7); dev.online = url; }
 		else if (!strncmp(t, "tourneyrank=", 12)) dev.tourney_rank = atoi(t + 12);
+		else if (!strncmp(t, "relayrank=", 10)) dev.relay_rank = atoi(t + 10);
 		else if (!strncmp(t, "arenalook=", 10)) { static char look[32]; snprintf(look, sizeof look, "%s", t + 10); dev.arena_look = look; }
 		else if (!strncmp(t, "onlinename=", 11)) { static char name[17]; snprintf(name, sizeof name, "%s", t + 11); dev.online_name = name; }
 	}
@@ -142,6 +143,9 @@ void devtools_parse(const char *spec) {
 	run_debug_bracket = dev.tourney;
 	run_debug_bracket_yes = dev.tourney_yes;
 	run_debug_tourney_rank = dev.tourney_rank;
+	run_debug_relay = dev.relay;
+	run_debug_relay_yes = dev.relay_yes;
+	run_debug_relay_rank = dev.relay_rank;
 	run_debug_form = dev.form;
 }
 

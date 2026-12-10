@@ -14,7 +14,7 @@ World | 世界
 Chips and foes | チップと敵
   Chips, Program_Advances, DarkChips, Viruses, Guardians, Super_bosses, Team_ProtoMan
 Events | イベント
-  Liberation_Missions, Glitch_layer, Tournament, Virus_Battler, Rival, Jobs, Rumors, Set_pieces
+  Liberation_Missions, Glitch_layer, Tournament, Link_Relay, Virus_Battler, Rival, Jobs, Rumors, Set_pieces
 Online | オンライン
   Net_Square, NetPass, Emotes, Trade_Central, NetBattles, DeepNet, Servers, Hosting_a_server
 Between runs | ランのあいだ

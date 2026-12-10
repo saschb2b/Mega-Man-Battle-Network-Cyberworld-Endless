@@ -13,6 +13,7 @@
 #include "director_way.h"
 #include "glitch.h"
 #include "net.h"
+#include "link_relay.h"
 #include "run.h"
 #include "tourney.h"
 
@@ -33,6 +34,7 @@ void extras_describe(FILE *f) {
 	side_describe(f);
 	glitch_describe(f);
 	tourney_describe(f);
+	relay_describe(f);
 	battler_describe(f);
 	dark_describe(f);
 }

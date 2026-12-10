@@ -96,6 +96,7 @@ static void info_text(char *s, size_t n) {
 		/* (the row's value in full: an area's or a song's name is wider than its row) */
 		char v[64];
 		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_FOLDER) { lab_info_folder(s, n, profile.lab_folder_on); return; }
+		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_REALOP) { lab_info_realop(s, n, profile.lab_realop_on); return; }
 		if (LS.row[LAB_PAGE_STAGE]) lab_stage_song_name(LS.set.song, v, sizeof v);
 		else lab_stage_area_name(LS.set.area, v, sizeof v);
 		lab_info_value(s, n, v);
@@ -172,6 +173,9 @@ static void row_draw(SDL_Rect f, int i, int y, bool under) {
 		look_text(f.x + 14, y, name, mine ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 		lab_set_value(v, sizeof v, mine ? LS.set.nfoes : profile.lab_sets[i].set.nfoes);
 		look_text(f.x + f.w - 4, y, v, LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
+	} else if (i == LAB_ROW_REALOP) {
+		look_text(f.x + 14, y, lab_row_realop, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		value_draw(f, y, profile.lab_realop_on ? "On" : "Off", under && LS.at == LAB_AT_LIST, profile.lab_realop_on ? LOOK_GOLD : LOOK_TEXT);
 	} else {
 		/* (what the row turns, its value in the information: a song's name is wider than the row) */
 		look_text(f.x + 14, y, i == LAB_ROW_FOLDER ? lab_row_folder : i ? lab_row_song : lab_row_area, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);

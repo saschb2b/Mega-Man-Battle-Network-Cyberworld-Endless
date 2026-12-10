@@ -17,7 +17,7 @@
 #include <stdint.h>
 
 /* the picks: the screen each opens takes its name (reward_pick_text.c) */
-enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT, PICK_KINDS };
+enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT, PICK_RELAY, PICK_KINDS };
 /* what a choice is */
 enum { PICK_CHIP, PICK_PROGRAM, PICK_HP };
 #define PICK_MOST 3
@@ -59,6 +59,10 @@ typedef struct {
  * screen's course, picture and keys go through director.h
  * (director_pick_*), which the game's scene calls */
 void reward_pick_offer(int kind, const PickOffer *o);
+/* Open a dynamic pick immediately without touching the layer's archive
+ * (used by SciLab's Link Relay so live folder-aware offers never alter
+ * layer generation); `on_pick` receives the chosen index, or -1 on B. */
+void reward_pick_open_cb(int kind, const PickOffer *o, void (*on_pick)(int idx));
 /* What the information box says of a chip (its description, BN6's or its
  * own game's) or a program (what it does, MegaMan's words of the NaviCust)
  * of id `id` (PICK_CHIP, PICK_PROGRAM), into `out`; the lines it takes in

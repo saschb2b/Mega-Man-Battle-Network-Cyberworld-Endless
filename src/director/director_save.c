@@ -473,6 +473,7 @@ bool director_resume(void) {
 			flag_clear(LAYER_SERVER_TAKEN_FLAG);
 			/* (a tournament on it not entered, as he is in from the start) */
 			for (int f = LAYER_TOURNEY_IN_FLAG; f <= LAYER_TOURNEY_LOST_FLAG; ++f) flag_clear(f);
+			for (int f = LAYER_RELAY_IN_FLAG; f <= LAYER_RELAY_TAKEN_FLAG; ++f) flag_clear(f);
 			for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
 			for (int i = 0; i <= LAYER_GIFT_FLAG - MAPSLOT_MD_FLAG; ++i) { uint8_t z[2] = { 0, 0 }; emu_write(BN6_MYSTERY_PICKS + 2 * (uint32_t)i, z, 2); }
 			emu_write32(BN6_PLAYER_X, (uint32_t)D.start_x << 16);
@@ -494,6 +495,7 @@ bool director_resume(void) {
 		}
 		boss_resume();
 		tourney_resume();
+		relay_resume();
 		/* (a liberation's board as it stood: its panels, units and phase) */
 		if (same) lib_resume();
 		else lib_camera_mend();

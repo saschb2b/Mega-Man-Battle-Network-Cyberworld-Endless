@@ -166,6 +166,9 @@ void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
 /* The rival's duel: its clock against ProtoMan's time, in battle (docs/game/rival.md). */
 void director_draw_duel(void);
+/* SciLab Real Operation (Operation Battle): live 3-chip bar, gauge tick
+ * and tactical column bracket over BN6's battle frame (docs/game/real-op.md). */
+void director_draw_op_battle(void);
 /* CircusMan's tent: the panel BN6 lights under MegaMan's feet, where it
  * drops, marked over his sprite while a step can still clear it. */
 void director_draw_tent(void);

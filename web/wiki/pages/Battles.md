@@ -25,7 +25,7 @@ A run's **battles** are BN6's: its random encounters, its Custom screen, its Bus
 | A Server's challenge | A marked, optional battle, from the second layer of a run on |
 | A [[Guardians|guardian]] | The arena at an act's end, BN6's own boss battle |
 | A gate's Navi | A sealed gate's SP Navi; Bass behind the golden gate ([[Super_bosses]]) |
-| An event's | A [[Liberation_Missions|Liberation Mission]]'s panels, a [[Tournament|tournament]]'s rounds, the [[Rival|rival]]'s duel, a [[Glitch_layer|glitch layer]]'s copy |
+| An event's | A [[Liberation_Missions|Liberation Mission]]'s panels, a [[Tournament|tournament]]'s rounds, a [[Link_Relay]]'s Real Operation test, the [[Rival|rival]]'s duel, a [[Glitch_layer|glitch layer]]'s copy |
 
 In an area of [[Battle_Network_5]] or [[Battle_Network_4]] the random battles are that game's own records, fought in BN6's engine.
 

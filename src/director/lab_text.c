@@ -15,6 +15,7 @@ const char lab_row_preset[] = "Preset";
 const char lab_row_area[] = "Background";
 const char lab_row_song[] = "Song";
 const char lab_row_folder[] = "Folder";
+const char lab_row_realop[] = "Real-Op";
 const char lab_own_song[] = "Battle's own";
 const char lab_plain_field[] = "Plain";
 const char lab_ask_leave[] = "Leave the Lab?";
@@ -96,6 +97,10 @@ void lab_stage_words(char *out, size_t n, const char *tag, const char *name, boo
 }
 
 void lab_info_folder(char *out, size_t n, bool labs) { snprintf(out, n, labs ? "The Lab's. A edits it." : "MegaMan's own."); }
+
+void lab_info_realop(char *out, size_t n, bool on) {
+	snprintf(out, n, on ? "On. MegaMan|fights alone." : "Off. Normal|controls.");
+}
 
 void lab_info_set(char *out, size_t n, int foes, int bust, int frames, int hp_lost) {
 	if (!foes) snprintf(out, n, "Nothing set here.");

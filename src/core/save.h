@@ -235,12 +235,20 @@ typedef struct {
 	 * profile saved before reads them 0, every palette seen */
 	uint16_t looks_unseen;
 	uint8_t looks_unseen_pad[2];
+	/* SciLab Link Relay / Operation Battle (docs/game/real-op.md): whether the
+	 * Battle Lab fights in Real-Op mode, whether the profile has met a Relay
+	 * (unlocking the Lab's Real-Op row), total Real-Op wins, and highest
+	 * Protocol cleared (1-3). Older profiles read these as 0. */
+	uint8_t lab_realop_on;
+	uint8_t realop_open;
+	uint8_t realop_wins;
+	uint8_t realop_best;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
 enum { BTLR_CARD_HELD = 1 };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
-	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };
+	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };
 enum { FEAT_PA = 1 /* a Program Advance used: Z-Canon */, FEAT_DRY_ACT = 2 /* an act cleared without a Recovery chip: Busting */,
 	FEAT_NAVI = 4 /* a Navi chip used: Navi */ };
 /* (issue #865's archetypes, bits 5-7) */

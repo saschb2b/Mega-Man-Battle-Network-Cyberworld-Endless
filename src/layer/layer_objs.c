@@ -832,7 +832,9 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 		: o->type == OBJ_NAVI_GATE ? ta_navi_gate(in->text, c, guardian(o->param)->name, GATE_CODE, GATE_CODE)
 		: o->type == OBJ_BATTLER ? battler_offer(in->text, flag, o->param)
 		: o->type == OBJ_COPY ? ta_copy(in->text, c, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, out->copy_reward, &in->copy, false)
-		: o->type == OBJ_TOURNEY ? tourney_objs_talk(in->text, o->param, flag) : ta_secret_gate(in->text, flag);
+		: o->type == OBJ_TOURNEY ? tourney_objs_talk(in->text, o->param, flag)
+		: o->type == OBJ_RELAY ? ta_relay(in->text, flag, LAYER_RELAY_WON_FLAG, LAYER_RELAY_TAKEN_FLAG, LAYER_RELAY_LOST_FLAG)
+		: ta_secret_gate(in->text, flag);
 	/* not chosen yet, nor its words said */
 	flag_clear(flag);
 	flag_clear(c.told);
@@ -850,7 +852,6 @@ static void install_unit(Install *in, const NetObj *o, int wx, int wy) {
 	in->out->lib_body[u] = at ? at + 2 : 0;
 }
 
-/* Layer object i on the map: its talker and script, and its choice */
 /* What stands on the layer without a chat: where MegaMan comes in, the
  * ways out, the guardian (its own actors and scripts: guardian_objs.c). */
 static bool install_place(Install *in, const NetObj *o, int wx, int wy, int wz) {
@@ -905,6 +906,9 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_OFFICIAL: install_official(in, o, tk); return false;
 	case OBJ_VAULT: install_vault(in, tk); return false;
 	case OBJ_TOURNEY: return tourney_objs_stand(in->text, o->param, &tk->cat, &tk->sprite, &tk->script, &tk->anim);   /* (a tournament's Mr.Prog, a watcher, BN4's projector) */
+	case OBJ_RELAY:
+		tk->sprite = SPR_PROG_BLUE; tk->variation = true; npc_need_sprite(&in->npcs, 6, SPR_PROG_BLUE);
+		return true;
 	case OBJ_BATTLER:
 		/* (his own Mr.Prog, as BN6 dresses each of its five) */
 		tk->sprite = battler_sprite(o->param);

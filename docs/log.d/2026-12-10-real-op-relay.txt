@@ -1,0 +1,3 @@
+by: antigravity/gemini-3-pro
+at: 2026-12-10T20:00:00Z
+* **Add**: game/real-op.md (Operation Battle engine, SciLab Link Relay Protocols 1-3, Battle Lab Real-Op toggle), game/index.md (its line), rom/battle.md (Operation Battle hooks and BattleHand addresses), code/director.md (op_battle and relay files), code/core.md (run_relay.c), code/net-and-map.md (net_relay.c), code/layer.md (relay_words.c).

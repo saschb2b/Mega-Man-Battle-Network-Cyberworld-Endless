@@ -42,6 +42,7 @@ typedef enum {
 	OBJ_BATTLER,     /* a Virus Battler Mr.Prog, BN6's minigame (docs/world/level-design/virus-battler.md); param: his Battler, 1-5 */
 	OBJ_COPY,        /* the copy at a Glitch layer's heart, fought in its forms (docs/game/glitch-layer.md) */
 	OBJ_TOURNEY,     /* a tournament's Mr.Prog, off the way: three Navis in a row for its champion's prize (docs/game/tournament.md) */
+	OBJ_RELAY,       /* Dad's SciLab Link Relay Mr.Prog, off the way: Operation Battle trial (docs/game/real-op.md) */
 	OBJ_KINDS
 } ObjType;
 
@@ -242,7 +243,7 @@ extern bool layer_make_dark;
 enum {
 	HOLDS_DEALER = 1u << 0, HOLDS_HEAL = 1u << 1, HOLDS_TRADER = 1u << 2, HOLDS_PROGRAMS = 1u << 3,
 	HOLDS_BUGTRADER = 1u << 4, HOLDS_SERVER = 1u << 5, HOLDS_DUEL = 1u << 6,
-	HOLDS_GATE = 1u << 8, HOLDS_GUARDIAN = 1u << 9, HOLDS_TOURNEY = 1u << 10
+	HOLDS_GATE = 1u << 8, HOLDS_GUARDIAN = 1u << 9, HOLDS_TOURNEY = 1u << 10, HOLDS_RELAY = 1u << 11
 };
 unsigned layer_holds(uint32_t seed, int depth, int biome, int kind);
 /* The game runs at most 16 NPCs on a map (BN6_NPC_COUNT) and leaves the
@@ -320,6 +321,8 @@ int layer_battler(int depth, int kind);
  * run_tourney_at, on a normal layer that is no guardian's;
  * docs/game/tournament.md) */
 bool layer_tourney(int depth, int kind);
+/* Whether this layer holds Dad's SciLab Link Relay (docs/game/real-op.md). */
+bool layer_relay(int depth, int kind);
 /* (dev: --dev battler=K) Battler K on every normal layer but a guardian's, the first too */
 extern int layer_battler_forced;
 /* The Crosses MegaMan holds as layer `depth` begins (a bit per navi 1-5),

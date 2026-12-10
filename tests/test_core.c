@@ -9341,6 +9341,30 @@ static void test_group_arc(void) {
 		moved, held);
 }
 
+static void test_relay(void) {
+	Run before = run;
+	int eligible = 0, relays = 0, guaranteed_ok = 0;
+	for (uint32_t s = 1; s <= 300; ++s) {
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		run.mode = s % 2 ? RUN_SHORT : RUN_ENDLESS;
+		int in_cycle = 0;
+		for (int d = 1; d <= CYCLE_LAYERS; ++d) {
+			int p = (d - 1) % CYCLE_LAYERS, act = p / 3;
+			bool can = p < 18 && p % 3 == 0 && act >= 1 && (run.mode != RUN_SHORT || act <= 2) &&
+				!run_glitch_at(d) && !run_tourney_at(d);
+			bool has = run_relay_at(d);
+			CHECK(can || !has, "seed %u: relay on ineligible layer %d", (unsigned)s, d);
+			if (has) { ++relays; ++in_cycle; }
+			if (can) ++eligible;
+		}
+		if (run.mode == RUN_ENDLESS) guaranteed_ok += in_cycle >= 1;
+	}
+	CHECK(relays > eligible / 5 && relays < (eligible * 2) / 3, "relay rate out of range (%d of %d)", relays, eligible);
+	CHECK(guaranteed_ok == 150, "relay not guaranteed in every Endless cycle (%d/150)", guaranteed_ok);
+	run = before;
+}
+
 int main(int argc, char **argv) {
 	if (argc == 2 && !strcmp(argv[1], "--layer-make-hash")) {   /* (tools/layer_make.py: the record dev's workflow writes) */
 		printf("%d 0x%08x\n", LAYER_MAKE, layer_make_hash());
@@ -9475,6 +9499,7 @@ int main(int argc, char **argv) {
 	test_visitors();
 	test_groups();
 	test_group_arc();
+	test_relay();
 	/* AreaGrab's search (grab_search.h): BN6 walks against the grabber's facing first, then with it; lost where it leaves
 	 * the field walking with it, whichever side grabs and whichever way it is turned (a Surrounded field's L and R) */
 	CHECK(!grab_search_lost(-1, 0, 0) && grab_search_lost(1, 0, 0), "grab: MegaMan's search, lost once it has walked forward off the field");

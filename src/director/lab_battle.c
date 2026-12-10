@@ -18,6 +18,7 @@
 #include "events.h"
 #include "game.h"
 #include "lab_folder.h"
+#include "op_battle.h"
 #include "run.h"
 
 static struct {
@@ -150,6 +151,7 @@ static bool begin(void) {
 /* The game, the run and the director as they were before the battle, BN6's
  * field its own again: whether each came back */
 static bool put_back(bool *run_same, bool *field_back) {
+	op_battle_arm(false, false, false);
 	emu_battle_release();
 	bool back = emu_snapshot_load(L.state, L.size);
 	free(L.state);
@@ -243,8 +245,20 @@ void lab_battle_show(const Encounter *e, int backdrop, bool bare) {
 	if (!begin()) L.show = false;
 }
 
-void lab_battle_go(void) {
+void lab_battle_go(bool real_op) {
 	if (!lab_battle_held()) return;
+	if (real_op) {
+		/* (the preview held inside Custom Screen init: restore snapshot and
+		 * launch fresh with Real-Op armed so BN6_CUSTOM_PHASE_IN skips cleanly) */
+		bool a, b;
+		emu_battle_unwatch();
+		put_back(&a, &b);
+		L.held = L.show = L.due = false;
+		op_battle_arm(true, false, true);
+		if (!begin()) op_battle_arm(false, false, false);
+		if (emu_debug_on()) fprintf(stderr, "lab: Real-Op test battle launched, background %d\n", encounter_backdrop);
+		return;
+	}
 	L.held = L.show = false;
 	if (emu_debug_on()) fprintf(stderr, "lab: the battle held runs on, background %d, BN6's song %#x playing\n", encounter_backdrop, emu_read8(BN6_SONG_PLAYING));
 }
@@ -307,6 +321,10 @@ bool lab_battle_frame(void) {
 		++L.in_battle;
 		wide_write();
 		emu_battle_release();
+		if (!L.show && sub == BN6_SUB_BATTLE) {
+			op_battle_update();
+			if (op_battle_lab_leave()) { over(false); return L.post; }
+		}
 		if (L.show && sub == BN6_SUB_BATTLE && field_up()) L.held = true;
 		return true;
 	}

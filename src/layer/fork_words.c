@@ -18,6 +18,7 @@
 static const struct { unsigned holds; bool portal; const char *first, *too; } calls[] = {
 	{ HOLDS_GUARDIAN, false, "A strong Navi's signal!", NULL },   /* (always first) */
 	{ HOLDS_TOURNEY, true, "A crowd of Navis' signals!", "A crowd of Navis' signals,too!" },   /* (a tournament: docs/game/tournament.md) */
+	{ HOLDS_RELAY, true, "That's Dad's Link Relay!", "Dad's Link Relay's there,too!" },   /* (SciLab Link Relay: docs/game/real-op.md) */
 	{ HOLDS_SERVER, true, "A strong virus signal!", "A strong virus signal,too!" },
 	{ HOLDS_PROGRAMS, true, "Someone's selling programs!", "Someone's selling programs,too!" },
 	{ HOLDS_TRADER | HOLDS_BUGTRADER, true, "A trader's calling out!", "A trader's calling out,too!" },
