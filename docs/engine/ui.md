@@ -309,6 +309,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   #886).
 - A list's line keeps its colour under the cursor (Options).
 - Yes and No as BN6 asks them: the statistics question.
+- The layer's map (`director_map.c`, `director_map_art.c`): on SELECT, a PET screen naming the layer's area directly on the band in heavy capitals (`look_title`, no redundant "NET MAP" word) over a full-body cyan beveled viewport (`look_box`); on the second screen, the same viewport seamless inside `second_frame`'s body. No bottom text legend: every marker carries a self-signifying pixel-art silhouette (Navi crest with facing pip, golden warp diamond, medical `+`, Zenny `Z`, miniature Battle Chip card, horned boss crest, `!` beacon, ProtoMan's visor, round crew/diver rings, faceted Mystery Data crystals) and sensed-but-unseen services show a holographic glyph inside a pulsing scanner reticle, over a calm world-locked cyber grid and biome-tuned 3D extruded floor panels with stairs, arrow lanes, teleport and arrival pads, an animated energy-trace way on, and a tucked Mystery Data count pill in BN6's chat font (`look_text`).
 - The second screen's HP, ZENNY and BUGFRAGS named as the PET menu
   names them.
 - MegaMan speaks in the NAVIGATOR box (`look_navigator`, his face from

@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-10T19:52:00Z
+* **Update**: code/director.md (`director_map_art.c`), engine/ui.md (the layer's map in the PET's look), game/fidelity.md (the redesigned Layer map).
