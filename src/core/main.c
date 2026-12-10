@@ -469,10 +469,24 @@ static void start_scene(const Options *o) {
 		run.bosses_beaten = run.depth / 3;
 		title_new_best = run.depth > profile.best_depth;
 		title_won = run_short_last(run.depth);
+		memset(&title_end, 0, sizeof title_end);
 		if (title_won) {
 			snprintf(title_cause, sizeof title_cause, "on layer %d", run.depth);
+			title_end.kind = END_WON;
+			snprintf(title_end.area, sizeof title_end.area, "Cybeast Nest");
+			title_end.mm_hp = 340;
+			title_end.mm_max_hp = 500;
 			meta_run_over(true);
-		} else snprintf(title_cause, sizeof title_cause, "by HeatMan in the Graveyard");
+		} else {
+			snprintf(title_cause, sizeof title_cause, "by HeatMan in the Graveyard");
+			title_end.kind = END_GUARDIAN;
+			title_end.navi = 1;
+			snprintf(title_end.foe_name, sizeof title_end.foe_name, "HeatManEX");
+			snprintf(title_end.area, sizeof title_end.area, "Graveyard");
+			title_end.foe_hp = 240;
+			title_end.foe_max_hp = 1200;
+			title_end.foes_alive = title_end.foes_total = 1;
+		}
 		title_summary = true;
 		s = &scene_title;
 	}

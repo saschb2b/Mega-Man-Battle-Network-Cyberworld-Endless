@@ -70,16 +70,29 @@ MANY = {
         ('expect', 'best=10'),
         ('expect', 'marks=080'),
     ]),
-    # the made-up summaries a capture starts on, and its marks
+    # the made-up summaries a capture starts on, tab switching (L/R/B), and its marks
     'the-summary-scene-of-a-run-lost': dict(START='--scene summary --run-depth 4', STEPS=[
         ('expect', 'title=summary'),
+        ('expect', 'page=result'),
         ('expect', 'ended=deleted'),
         ('expect', 'reached=4'),
+        ('expect', 'culprit=HeatManEX'),
+        ('expect', 'fightkind=guardian'),
+        ('expect', 'culprithp=240/1200'),
+        ('do', 'wait 20; press R; wait 20'),
+        ('expect', 'page=records'),
+        ('do', 'press B; wait 20'),
+        ('expect', 'page=result'),
+        ('do', 'press R; wait 20'),
+        ('expect', 'page=records'),
+        ('do', 'press L; wait 20'),
+        ('expect', 'page=result'),
     ]),
     'the-summary-scene-of-a-run-won': dict(START='--scene summary --setup short --run-depth 10', STEPS=[
         ('expect', 'title=summary'),
         ('expect', 'ended=won'),
         ('expect', 'reached=10'),
+        ('expect', 'fightkind=won'),
         ('expect', 'opened~the endless net'),
     ]),
     'the-marks-option': dict(START='--scene title --marks 1FE', STEPS=[

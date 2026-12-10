@@ -142,6 +142,7 @@ void director_crew_over(const Encounter *e, const CrewOver *o) {
 	if (hp <= 0) {
 		fprintf(stderr, "crew battle: MegaMan deleted; the run is over\n");
 		D.lost_to = 0;
+		defeat_freeze_crew(e);
 		end_run();
 		return;
 	}
