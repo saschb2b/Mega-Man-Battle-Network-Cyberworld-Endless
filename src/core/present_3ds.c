@@ -227,13 +227,18 @@ static void eye_draw(const Present3dsStereo *st, int eye, const Place *p) {
 	shear_to(p, first, last);
 	spans_draw(st, p, first, SPANS_GAPS);
 	spans_draw(st, p, 0.0f, SPANS_WORLD);
-	C2D_ViewReset();
 	alpha_test(true, GPU_GREATER, 0xC0);
+	C2D_ViewReset();
 	for (int b = 0; b < st->nbodies; ++b) {
 		const int16_t *box = st->box[b];
 		if (box[2] > box[0] && box[3] > box[1]) span_draw(p, box[0], box[2], box[1], box[3] - box[1], (float)box[0] + (float)eye * st->box_shift[b], (float)(box[2] - box[0]));
 	}
+	/* (re-upload the view uniform before the flat pass: on real PICA200
+	 * hardware, toggling alpha test off right after a 3-body batch without
+	 * a vertex-uniform write lets the flat HUD pass drop and expose the
+	 * cleared target over HP, Layer label and chat boxes) */
 	alpha_test(false, GPU_ALWAYS, 0);
+	C2D_ViewReset();
 	spans_draw(st, p, 0.0f, SPANS_FLAT);
 }
 
@@ -288,15 +293,13 @@ static void canvas_upload(u32 *dst) {
 /* Queue the canvas (and bottom screen if updated) GX transfers inside
  * C3D_FrameBegin so citro3d appends them to the frame's command list with
  * no synchronous gspWaitForEvent stall */
-static void queue_transfers(u32 *dst, bool first) {
+static void queue_transfers(u32 *dst) {
 	const u32 flags = GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
 		GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
 		GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO);
-	u32 th = first ? TEX : (u32)ch;
-	C3D_SyncDisplayTransfer(dst, GX_BUFFER_DIM(TEX, th), (u32 *)tex.data, GX_BUFFER_DIM(TEX, th), flags);
+	C3D_SyncDisplayTransfer(dst, GX_BUFFER_DIM(TEX, TEX), (u32 *)tex.data, GX_BUFFER_DIM(TEX, TEX), flags);
 	if (bot_on && bot_new) {
-		u32 bh = bot_flushed ? GSP_SCREEN_WIDTH : BOT_H;
-		C3D_SyncDisplayTransfer(bot_pixels, GX_BUFFER_DIM(BOT_W, bh), (u32 *)bot_tex.data, GX_BUFFER_DIM(BOT_W, bh), flags);
+		C3D_SyncDisplayTransfer(bot_pixels, GX_BUFFER_DIM(BOT_W, BOT_H), (u32 *)bot_tex.data, GX_BUFFER_DIM(BOT_W, BOT_H), flags);
 		bot_flushed = true;
 		bot_new = false;
 		bot_busy = true;
@@ -372,10 +375,13 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	part("frame wait");
 	bot_busy = false;
 	if (platform_frame_log) frame_log_gpu(C3D_GetDrawingTime());
-	queue_transfers(dst, first);
+	queue_transfers(dst);
 	px_cur ^= 1;
 	GPU_TEXTURE_FILTER_PARAM f = fill ? GPU_LINEAR : GPU_NEAREST;
 	C3D_TexSetFilter(&tex, f, f);
+	/* (rebind so citro3d uploads any filter change and clears PICA200's texture
+	 * cache after the GX transfer rewrote tex.data in VRAM) */
+	C3D_TexBind(0, &tex);
 	quads = 0;
 	top_draw(&st, fill, stretch, layered, three_d);
 	part(layered ? "eyes in 3d" : "eyes");
