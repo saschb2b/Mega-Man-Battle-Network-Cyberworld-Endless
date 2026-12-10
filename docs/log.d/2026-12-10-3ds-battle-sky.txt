@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-10T18:25:00Z
+* **Update**: engine/stereo.md (battle moving background is BG1 plus 0xFC backdrop, never BG3 Custom HUD; priority-2 jumping enemies in a battle's top 40 rows stay 3D bodies while the Emotion Window stays flat; issue #1102).

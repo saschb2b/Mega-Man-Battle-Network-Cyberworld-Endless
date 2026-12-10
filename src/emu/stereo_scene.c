@@ -28,7 +28,7 @@ static struct Stereo {
 	float made_sep;
 	uint8_t sprites[STEREO_N];    /* the standing sprites' pixels */
 	StereoBodies bodies;
-	bool sky;           /* the moving background behind (a layer's, a battle's: in town BG3 may be the map's) */
+	int sky_bg;         /* the moving background's BG index (3 on a net layer, 1 in a battle, -1 none) */
 	bool kept;          /* the frame drawn's parts read */
 	uint64_t live;      /* P.frame + 1 of the frame drawn in 3D */
 } *st;
@@ -71,7 +71,7 @@ static void keep(void) {
 	int hud_rows = voxel_scene_hud_rows(kind);
 	stereo_flat(&video, hud_rows, &st->flat);
 	if (!st->flat.whole) stereo_sprites(&video, hud_rows, &st->flat, st->sprites, &st->bodies);
-	st->sky = kind == VOXEL_SCENE_LAYER || kind == VOXEL_SCENE_BATTLE;
+	st->sky_bg = kind == VOXEL_SCENE_BATTLE ? 1 : kind == VOXEL_SCENE_LAYER ? 3 : -1;
 	st->kept = true;
 }
 
@@ -79,7 +79,7 @@ static void keep(void) {
  * mGBA's tag on the core's picture (`tagged`, emu_video's) */
 static uint8_t part_of(uint32_t tagged, int i) {
 	if (st->sprites[i]) return STEREO_SPRITE;
-	return st->sky && stereo_sky_tag(tagged) ? STEREO_SKY : STEREO_MAP;
+	return stereo_sky_tag(tagged, st->sky_bg) ? STEREO_SKY : STEREO_MAP;
 }
 
 /* The two eyes side by side, at 2x */
@@ -91,7 +91,7 @@ static void shot_save(const uint32_t *px) {
 	if (eye && part && out) {
 		const uint32_t *tags = emu_video();
 		for (int i = 0; i < STEREO_N; ++i) part[i] = part_of(tags[i], i);
-		StereoPicture pic = { px, part, &st->flat, &st->bodies, st->sky };
+		StereoPicture pic = { px, part, &st->flat, &st->bodies, st->sky_bg >= 0 };
 		for (int side = 0; side < 2; ++side) {
 			stereo_compose(&pic, side ? 1 : -1, SEP_MOST, SCALE, eye);
 			for (int y = 0; y < H; ++y) memcpy((uint8_t *)out->pixels + y * out->pitch + side * W * 4, &eye[y * W], W * 4);
@@ -122,7 +122,7 @@ static bool make(Present3dsStereo *out) {
 	out->map_last = stereo_shift(1, sep, stereo_map_depth(STEREO_H - 1));
 	out->sky_first = stereo_shift(1, sep, stereo_sky_depth(0));
 	out->sky_last = stereo_shift(1, sep, stereo_sky_depth(STEREO_H - 1));
-	out->sky_on = st->sky;
+	out->sky_on = st->sky_bg >= 0;
 	out->nbodies = st->bodies.n < PRESENT3DS_BODIES ? st->bodies.n : PRESENT3DS_BODIES;
 	for (int b = 0; b < out->nbodies; ++b) {
 		const StereoBox *box = &st->bodies.box[b];
@@ -149,7 +149,7 @@ static bool make(Present3dsStereo *out) {
 
 const uint8_t *stereo_scene_sprites(void) { return st && st->kept && !st->flat.whole && slider() > 0.0f ? st->sprites : NULL; }
 
-bool stereo_scene_sky(void) { return st && st->sky; }
+int stereo_scene_sky(void) { return st ? st->sky_bg : -1; }
 #endif
 
 void stereo_scene_frame(const uint32_t *px) {

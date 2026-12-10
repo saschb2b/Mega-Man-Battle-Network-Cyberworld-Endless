@@ -46,10 +46,21 @@ static StereoBox box_of(const GbaBox *b) {
 	return (StereoBox){ b->x, b->y, (int16_t)(b->x + b->w), (int16_t)(b->y + b->h) };
 }
 
+/* Battle's Emotion Window (prio 2, y=18..34 under MegaMan's HP box:
+ * at x=0..48 in combat, sliding right beside the Custom screen when open) */
+static bool battle_emotion(const GbaBox *b, const StereoFlat *f) {
+	if (b->x < 0 || b->y < 16 || b->y + b->h > HP_BOTTOM) return false;
+	if (b->x + b->w <= HP_RIGHT) return true;
+	if (!f || !f->cell[10][0]) return false;
+	StereoBox above = { b->x, 8, (int16_t)(b->x + b->w), 16 };
+	return cells_touch(f, &above);
+}
+
 static bool hud_box(const GbaBox *b, int hud_rows, const StereoFlat *f) {
 	if (!b->w) return false;
 	if (b->prio <= 1 && b->x + b->w <= HP_RIGHT && b->y + b->h <= HP_BOTTOM) return true;
-	if (hud_rows > 0 ? b->y >= hud_rows : hud_rows < 0 && b->y + b->h <= -hud_rows) return true;
+	if (hud_rows > 0 && b->y >= hud_rows) return true;
+	if (hud_rows < 0 && b->y + b->h <= -hud_rows && (b->prio <= 1 || battle_emotion(b, f))) return true;
 	StereoBox sb = box_of(b);
 	return b->prio <= 1 && cells_touch(f, &sb);
 }
