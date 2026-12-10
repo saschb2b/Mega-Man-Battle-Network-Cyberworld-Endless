@@ -133,7 +133,7 @@ part of the tree; a new file gets its line there.
 | `src/discord/` | [docs/code/discord.md](docs/code/discord.md): Discord's presence, what friends see of a run |
 | `src/dev/` | [docs/code/dev.md](docs/code/dev.md): developer tools inside the game |
 | `tests/` | [docs/code/tests.md](docs/code/tests.md): the ROM-free tests and lint's baselines |
-| `tools/`, `.mcp.json`, `.claude/skills/` | [docs/code/tools.md](docs/code/tools.md): research and test tools, the agents' MCP server, the scenarios' runner, the skills |
+| `tools/`, `.mcp.json`, `.claude/skills/`, `.agents/` | [docs/code/tools.md](docs/code/tools.md): research and test tools, the agents' MCP server, the scenarios' runner, the skills |
 | `third_party/` | [docs/code/third-party.md](docs/code/third-party.md): others' code, kept as released (Monocypher) |
 | `port/`, `linux/`, `windows/`, `android/`, `macos/`, `ios/`, `3ds/`, `switch/`, `vita/`, `psp/`, `ps4/`, `ps5/`, `docker/`, `.github/` | [docs/code/platforms.md](docs/code/platforms.md): the platforms, their packaging, the build images, CI |
 | `web/`, `docs/screenshots/`, `docs/clips/` | [docs/code/site-and-media.md](docs/code/site-and-media.md): the site, screenshots and clips |
@@ -534,7 +534,7 @@ python3 tools/itch_art.py    # docs/itch: the itch.io page's cover, banner and b
 ```
 
 An agent builds, captures, plays and compares through the `cyberworld` MCP
-server (`.mcp.json`; docs/devtools/agents-tools.md) or `tools/cw.py`: a
+server (`.mcp.json` for Claude Code, `.agents/plugins/cyberworld/` for Antigravity; docs/devtools/agents-tools.md) or `tools/cw.py`: a
 call each, the host build made first where a source is newer, the build's
 output kept to its complaints, the state in words with a `screen` line, and
 the game's 240x160 picture inline at 2x, or none where the words answer.

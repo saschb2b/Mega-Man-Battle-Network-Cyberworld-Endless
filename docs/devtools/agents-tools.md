@@ -13,12 +13,13 @@ build (its every compiler line in the answer), `build.py shot` with input
 written as frames, a PIL script to turn the BMP into a PNG, a Read of it;
 in a playtest, `play.py do` and a Read for every step, the picture 768x576
 whatever was asked. The project's MCP server, `cyberworld` in the
-repository's `.mcp.json` (`tools/cw_mcp.py`), does each in one call and
+repository's `.mcp.json` (and `.agents/plugins/cyberworld/` for Antigravity; `tools/cw_mcp.py`), does each in one call and
 answers short: a line of state, what changed, and the picture inline at
 the size asked. Claude Code asks once whether to use the project's server
 (or `"enabledMcpjsonServers": ["cyberworld"]` in
-`.claude/settings.local.json`); the same tools run from a shell as
-`tools/cw.py`, which prints the picture's path instead.
+`.claude/settings.local.json`), Antigravity loads it automatically from the
+workspace plugin as `cyberworld_cyberworld`, and the same tools run from a
+shell as `tools/cw.py`, which prints the picture's path instead.
 
 | Tool | Does | Answers |
 | --- | --- | --- |
