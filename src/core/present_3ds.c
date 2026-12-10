@@ -4,6 +4,7 @@
 #include "present_3ds.h"
 
 #ifdef __3DS__
+#include <stdlib.h>
 #include <string.h>
 
 #include <citro2d.h>
@@ -25,16 +26,20 @@ static void part(const char *name) {
 static C3D_RenderTarget *top, *bottom;
 static C3D_Tex tex;
 static Tex3DS_SubTexture sub;
-static u32 *pixels;   /* linear memory, which the GPU's copy engine reads */
+static u32 *canvas_px;   /* cached RAM ARGB8888 surface drawn directly by SDL's software renderer */
+static u32 *pixels[2];   /* double-buffered linear RGBA8888 memory for async GX_DisplayTransfer */
+static int px_cur;
+static bool px_flushed[2];
 static SDL_Surface *surface;
 static int cw, ch, cleared;
+static int top_mode;     /* last flat-mode (fill|stretch|layered|three_d), -1 forces target clear */
 /* the bottom screen's picture (issue #9): 320 x 240 in a 512 x 256 texture */
 #define BOT_W 512
 #define BOT_H 256
 static C3D_Tex bot_tex;
 static Tex3DS_SubTexture bot_sub;
 static u32 *bot_pixels;
-static bool bot_ready, bot_on, bot_new;
+static bool bot_ready, bot_on, bot_new, bot_flushed, bot_busy;
 static int bot_draws;   /* frames left to draw it in, both of the screen's buffers */
 /* the 3D screen's right eye, and what says each frame's spans (docs/engine/stereo.md) */
 static C3D_RenderTarget *right_eye;
@@ -44,9 +49,15 @@ SDL_Surface *present3ds_init(int w, int h) {
 	if (w > TEX || h > TEX) return NULL;
 	cw = w;
 	ch = h;
-	pixels = linearAlloc(TEX * TEX * 4);
-	if (!pixels) return NULL;
-	memset(pixels, 0, TEX * TEX * 4);
+	top_mode = -1;
+	canvas_px = calloc((size_t)w * (size_t)h, 4);
+	pixels[0] = linearAlloc(TEX * TEX * 4);
+	pixels[1] = linearAlloc(TEX * TEX * 4);
+	if (!canvas_px || !pixels[0] || !pixels[1]) return NULL;
+	memset(pixels[0], 0, TEX * TEX * 4);
+	memset(pixels[1], 0, TEX * TEX * 4);
+	px_cur = 0;
+	px_flushed[0] = px_flushed[1] = false;
 	if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE) || !C2D_Init(C2D_DEFAULT_MAX_OBJECTS)) return NULL;
 	C2D_Prepare();
 	/* (drawn in order: no depth to test or write, the targets having none) */
@@ -73,9 +84,13 @@ SDL_Surface *present3ds_init(int w, int h) {
 	/* (the canvas's first row is the texture's top as the copy leaves it:
 	 * turned over by the copy, it drew upside down in the screen's foot) */
 	sub = (Tex3DS_SubTexture){ (u16)w, (u16)h, 0.0f, 1.0f, (float)w / TEX, 1.0f - (float)h / TEX };
-	surface = SDL_CreateRGBSurfaceWithFormatFrom(pixels, w, h, 32, TEX * 4, SDL_PIXELFORMAT_RGBA8888);
+	/* (ARGB8888 directly in cached RAM: matches sprites and font, eliminating
+	 * P.canvas and SDL's slow pixel-by-pixel BlitNtoN format conversion) */
+	surface = SDL_CreateRGBSurfaceWithFormatFrom(canvas_px, w, h, 32, w * 4, SDL_PIXELFORMAT_ARGB8888);
 	return surface;
 }
+
+uint32_t *present3ds_canvas(void) { return (uint32_t *)canvas_px; }
 
 void *present3ds_bottom(int *pitch) {
 	if (!bot_ready) {
@@ -92,6 +107,8 @@ void *present3ds_bottom(int *pitch) {
 		bot_sub = (Tex3DS_SubTexture){ GSP_SCREEN_HEIGHT_BOTTOM, GSP_SCREEN_WIDTH, 0.0f, 1.0f,
 			(float)GSP_SCREEN_HEIGHT_BOTTOM / BOT_W, 1.0f - (float)GSP_SCREEN_WIDTH / BOT_H };
 	}
+	/* (if last frame queued an async transfer of bot_pixels, wait before overwriting it) */
+	if (bot_busy) { C3D_FrameSync(); bot_busy = false; }
 	*pitch = BOT_W * 4;
 	return bot_pixels;
 }
@@ -156,16 +173,15 @@ static void rows_draw(const Present3dsRow *r, const Place *p, int y, int rows, f
 	}
 }
 
-/* The rows' spans, a run of rows alike at a time */
+/* The rows' spans, precomputed into runs of identical rows in stereo_scene.c */
 static void spans_draw(const Present3dsStereo *st, const Place *p, float first, int mode) {
-	for (int y = 0, rows; y < ch && y < 160; y += rows) {
-		rows = 1;
-		while (y + rows < ch && y + rows < 160 && !memcmp(&st->row[y + rows], &st->row[y], sizeof st->row[y])) ++rows;
-		if (mode == SPANS_FLAT && all_world(&st->row[y])) continue;
+	for (int i = 0; i < st->nbands; ++i) {
+		const Present3dsBand *b = &st->band[i];
+		if (mode == SPANS_FLAT && all_world(&b->row)) continue;
 		float wide = mode == SPANS_GAPS
-			? first * (float)(159 - y) / 159.0f + (first > 0 ? 0.5f : first < 0 ? -0.5f : 0.0f)
+			? first * (float)(159 - b->y) / 159.0f + (first > 0 ? 0.5f : first < 0 ? -0.5f : 0.0f)
 			: 0.0f;
-		rows_draw(&st->row[y], p, y, rows, wide, mode);
+		rows_draw(&b->row, p, b->y, b->rows, wide, mode);
 	}
 }
 
@@ -229,13 +245,13 @@ static void canvas_blend(bool replace) {
 	else C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA);
 }
 
-/* The screen in 3D while Options' 3D depth is on (the slider at 0 shows
- * the left eye alone), and this frame's spans where the slider is up:
- * false where the frame is to be flat */
+/* The screen in 3D only while Options' 3D depth is on AND the slider is up
+ * (at 0 the right eye is invisible, so skipping it halves GPU work) */
 static bool spans_ready(Present3dsStereo *st, bool *three_d) {
-	*three_d = display_stereo() && right_eye;
+	float s = display_stereo() && right_eye ? osGet3DSliderState() : 0.0f;
+	*three_d = s > 0.0f;
 	if (*three_d != gfxIs3D()) gfxSet3D(*three_d);
-	return *three_d && osGet3DSliderState() > 0.0f && make_spans && make_spans(st);
+	return *three_d && make_spans && make_spans(st);
 }
 
 /* Clip an eye's draws to the game's screen rectangle in PICA200's rotated
@@ -251,6 +267,85 @@ static void eye_scissor(const Place *p, bool on) {
 	C3D_SetScissor(GPU_SCISSOR_NORMAL, y0, x0, y1, x1);
 }
 
+/* ARGB8888 (0xAARRGGBB) in cached RAM to RGBA8888 (0xRRGGBBAA) in linear
+ * memory: a single ARMv6K ror #24 per pixel instead of SDL's BlitNtoN */
+static void canvas_upload(u32 *dst) {
+	for (int y = 0; y < ch; ++y) {
+		const u32 *s = canvas_px + y * cw;
+		u32 *d = dst + y * TEX;
+		int x = 0;
+		for (; x + 4 <= cw; x += 4) {
+			u32 c0 = s[x], c1 = s[x + 1], c2 = s[x + 2], c3 = s[x + 3];
+			d[x] = c0 << 8 | c0 >> 24;
+			d[x + 1] = c1 << 8 | c1 >> 24;
+			d[x + 2] = c2 << 8 | c2 >> 24;
+			d[x + 3] = c3 << 8 | c3 >> 24;
+		}
+		for (; x < cw; ++x) d[x] = s[x] << 8 | s[x] >> 24;
+	}
+}
+
+/* Queue the canvas (and bottom screen if updated) GX transfers inside
+ * C3D_FrameBegin so citro3d appends them to the frame's command list with
+ * no synchronous gspWaitForEvent stall */
+static void queue_transfers(u32 *dst, bool first) {
+	const u32 flags = GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
+		GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
+		GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO);
+	u32 th = first ? TEX : (u32)ch;
+	C3D_SyncDisplayTransfer(dst, GX_BUFFER_DIM(TEX, th), (u32 *)tex.data, GX_BUFFER_DIM(TEX, th), flags);
+	if (bot_on && bot_new) {
+		u32 bh = bot_flushed ? GSP_SCREEN_WIDTH : BOT_H;
+		C3D_SyncDisplayTransfer(bot_pixels, GX_BUFFER_DIM(BOT_W, bh), (u32 *)bot_tex.data, GX_BUFFER_DIM(BOT_W, bh), flags);
+		bot_flushed = true;
+		bot_new = false;
+		bot_busy = true;
+		bot_draws = 2;
+	}
+}
+
+/* The bottom screen: a new picture, else black, in both of its buffers once */
+static void bottom_draw(void) {
+	if (bot_on && bot_draws > 0) {
+		C2D_SceneBegin(bottom);
+		canvas_blend(true);
+		C2D_Image b = { &bot_tex, &bot_sub };
+		C2D_DrawImageAt(b, 0, 0, 0.5f, NULL, 1.0f, 1.0f);
+		canvas_blend(false);
+		--bot_draws;
+	} else if (!bot_on && cleared < 2) {
+		target_clear(bottom);
+		C2D_SceneBegin(bottom);
+		++cleared;
+	}
+}
+
+/* The top screen (left eye, plus right eye when 3D is active) */
+static void top_draw(const Present3dsStereo *st, bool fill, bool stretch, bool layered, bool three_d) {
+	float s = fill ? (float)GSP_SCREEN_WIDTH / (float)ch : 1.0f;
+	float sx = stretch ? (float)GSP_SCREEN_HEIGHT_TOP / (float)cw : s;
+	Place place = { ((float)GSP_SCREEN_HEIGHT_TOP - cw * sx) / 2, ((float)GSP_SCREEN_WIDTH - ch * s) / 2, sx, s };
+	C2D_Image img = { &tex, &sub };
+	int mode = (fill ? 1 : 0) | (stretch ? 2 : 0) | (layered ? 4 : 0) | (three_d ? 8 : 0);
+	bool need_clear = layered || mode != top_mode;
+	top_mode = mode;
+	/* (each eye: the left's on the screen's own target, the right's on its other in 3D) */
+	for (int eye = -1; eye <= (three_d ? 1 : -1); eye += 2) {
+		C3D_RenderTarget *t = eye < 0 ? top : right_eye;
+		if (need_clear) target_clear(t);
+		C2D_SceneBegin(t);
+		canvas_blend(true);
+		if (layered) {
+			eye_scissor(&place, true);
+			eye_draw(st, eye, &place);
+		} else {
+			C2D_DrawImageAt(img, place.x0, place.y0, 0.5f, NULL, sx, s);
+		}
+		canvas_blend(false);
+		if (layered) eye_scissor(&place, false);
+	}
+}
+
 void present3ds_frame(bool fill, bool stretch, bool sync) {
 	/* (none once the system asks the game to close: the HOME Menu has the
 	 * GPU then, and waiting on it hung the console, a frame drawn after
@@ -260,26 +355,12 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	part(NULL);
 	bool three_d, layered = spans_ready(&st, &three_d);
 	part("3d spans");
-	/* (the whole once, then the rows the canvas draws into: the rest stays as the first flush left it) */
-	static bool flushed;
-	GSPGPU_FlushDataCache(pixels, flushed ? TEX * (u32)ch * 4 : TEX * TEX * 4);
-	flushed = true;
-	C3D_SyncDisplayTransfer(pixels, GX_BUFFER_DIM(TEX, TEX), (u32 *)tex.data, GX_BUFFER_DIM(TEX, TEX),
-		GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
-		GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
-		GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO));
-	/* (the bottom screen's picture the same way, as it changes) */
-	if (bot_on && bot_new) {
-		GSPGPU_FlushDataCache(bot_pixels, BOT_W * BOT_H * 4);
-		C3D_SyncDisplayTransfer(bot_pixels, GX_BUFFER_DIM(BOT_W, BOT_H), (u32 *)bot_tex.data, GX_BUFFER_DIM(BOT_W, BOT_H),
-			GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
-			GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
-			GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO));
-		bot_new = false;
-		bot_draws = 2;
-	}
-	GPU_TEXTURE_FILTER_PARAM f = fill ? GPU_LINEAR : GPU_NEAREST;
-	C3D_TexSetFilter(&tex, f, f);
+	u32 *dst = pixels[px_cur];
+	canvas_upload(dst);
+	bool first = !px_flushed[px_cur];
+	GSPGPU_FlushDataCache(dst, first ? TEX * TEX * 4 : TEX * (u32)ch * 4);
+	px_flushed[px_cur] = true;
+	if (bot_on && bot_new) GSPGPU_FlushDataCache(bot_pixels, bot_flushed ? BOT_W * (u32)GSP_SCREEN_WIDTH * 4 : BOT_W * BOT_H * 4);
 	part("canvas copy");
 	/* (the GPU swaps the picture in at the screen's next refresh. With the
 	 * GBA core on the main core, waiting for that refresh here cost a frame
@@ -289,46 +370,21 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	 * five to nine a second come early or late, issue #35) */
 	C3D_FrameBegin(sync ? C3D_FRAME_SYNCDRAW : 0);
 	part("frame wait");
+	bot_busy = false;
 	if (platform_frame_log) frame_log_gpu(C3D_GetDrawingTime());
+	queue_transfers(dst, first);
+	px_cur ^= 1;
+	GPU_TEXTURE_FILTER_PARAM f = fill ? GPU_LINEAR : GPU_NEAREST;
+	C3D_TexSetFilter(&tex, f, f);
 	quads = 0;
-	float s = fill ? (float)GSP_SCREEN_WIDTH / (float)ch : 1.0f, sx = stretch ? (float)GSP_SCREEN_HEIGHT_TOP / (float)cw : s;
-	Place place = { ((float)GSP_SCREEN_HEIGHT_TOP - cw * sx) / 2, ((float)GSP_SCREEN_WIDTH - ch * s) / 2, sx, s };
-	C2D_Image img = { &tex, &sub };
-	/* (each eye: the left's on the screen's own target, the right's on its other in 3D) */
-	for (int eye = -1; eye <= (three_d ? 1 : -1); eye += 2) {
-		C3D_RenderTarget *t = eye < 0 ? top : right_eye;
-		target_clear(t);
-		C2D_SceneBegin(t);
-		canvas_blend(true);
-		if (layered) {
-			eye_scissor(&place, true);
-			eye_draw(&st, eye, &place);
-		} else {
-			C2D_DrawImageAt(img, place.x0, place.y0, 0.5f, NULL, sx, s);
-		}
-		canvas_blend(false);
-		if (layered) eye_scissor(&place, false);
-	}
+	top_draw(&st, fill, stretch, layered, three_d);
 	part(layered ? "eyes in 3d" : "eyes");
 	if (layered && platform_frame_log) {
 		static const char bodies_name[] = "3d bodies", quads_name[] = "3d quads";
 		frame_log_count(bodies_name, st.nbodies);
 		frame_log_count(quads_name, quads);
 	}
-	/* the bottom screen: a new picture, else black, in both of its buffers
-	 * once (a screen not drawn keeps its picture; drawn every frame, it
-	 * cost the GPU's time each one) */
-	if (bot_on && bot_draws > 0) {
-		target_clear(bottom);
-		C2D_SceneBegin(bottom);
-		C2D_Image b = { &bot_tex, &bot_sub };
-		C2D_DrawImageAt(b, 0, 0, 0.5f, NULL, 1.0f, 1.0f);
-		--bot_draws;
-	} else if (!bot_on && cleared < 2) {
-		target_clear(bottom);
-		C2D_SceneBegin(bottom);
-		++cleared;
-	}
+	bottom_draw();
 	part("bottom screen");
 	C3D_FrameEnd(0);
 	part("frame end");
@@ -339,9 +395,14 @@ void present3ds_exit(void) {
 	surface = NULL;
 	if (bot_pixels) { C3D_TexDelete(&bot_tex); linearFree(bot_pixels); }
 	bot_pixels = NULL;
+	C3D_TexDelete(&tex);
 	C2D_Fini();
 	C3D_Fini();
-	if (pixels) linearFree(pixels);
-	pixels = NULL;
+	for (int i = 0; i < 2; ++i) {
+		if (pixels[i]) linearFree(pixels[i]);
+		pixels[i] = NULL;
+	}
+	free(canvas_px);
+	canvas_px = NULL;
 }
 #endif

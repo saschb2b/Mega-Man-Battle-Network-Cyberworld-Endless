@@ -609,8 +609,10 @@ static void sprites_set(const XVirusFamily *f, const Game *g) {
 			return;
 		}
 		if (xvirus_list_entry(s->to_list, s->to_index) && emu_read32(xvirus_list_entry(s->to_list, s->to_index)) == s->at) {
-			for (uint32_t b = 0; b < len && !xv_failed(); ++b)
-				if (emu_read8(s->at + b) != d[b]) xv_fail("its sprite %d:%#x at %08x is another's", s->list, s->index, (unsigned)s->at);
+			const uint8_t *mem = emu_memory(s->at, len);
+			bool diff = mem ? memcmp(mem, d, len) != 0 : false;
+			for (uint32_t b = 0; !mem && b < len && !diff; ++b) diff = emu_read8(s->at + b) != d[b];
+			if (diff) xv_fail("its sprite %d:%#x at %08x is another's", s->list, s->index, (unsigned)s->at);
 			free(d);
 			continue;
 		}

@@ -8,9 +8,12 @@
 
 #include <SDL.h>
 
-/* After SDL's video starts: a surface of w x h (at most 256 x 256) for the
- * software renderer to draw into, or NULL when the GPU did not start. */
+/* After SDL's video starts: a surface of w x h (at most 256 x 256, ARGB8888)
+ * for the software renderer to draw into, or NULL when the GPU did not start. */
 SDL_Surface *present3ds_init(int w, int h);
+/* The canvas's own ARGB8888 pixels (w x h, stride w * 4), which the software
+ * renderer draws directly into; NULL before init or after exit. */
+uint32_t *present3ds_canvas(void);
 /* The surface's picture on the top screen: at 1x in the middle, or at the
  * screen's height (1.5x) with its pixels mixed at their edges, `stretch`ed
  * over its width too (display.h); with `sync`, at the screen's next
@@ -40,8 +43,15 @@ typedef struct {
 	int16_t x[PRESENT3DS_SPANS];
 	uint8_t flat[PRESENT3DS_SPANS];
 } Present3dsRow;
+/* A run of consecutive rows sharing identical flat spans, precomputed once
+ * when the HUD changes rather than scanning 160 rows with memcmp per pass */
 typedef struct {
-	Present3dsRow row[160];
+	uint8_t y, rows;
+	Present3dsRow row;
+} Present3dsBand;
+typedef struct {
+	Present3dsBand band[160];
+	int nbands;
 	float map_first, map_last, sky_first, sky_last;
 	bool sky_on;
 	int nbodies;

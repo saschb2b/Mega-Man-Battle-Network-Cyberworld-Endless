@@ -1,0 +1,3 @@
+by: antigravity/gemini
+at: 2026-12-10T20:10:00Z
+* **Update**: devtools/profiling.md (December 2026 start and layer optimizations: ROM hash cache, sorted claims, direct ROM free-space checks, table CRC32, and byte-identical layer generation speedups), engine/stereo.md (shared OAM scan, precomputed flat bands, and 2D fast path when the 3D slider is down).

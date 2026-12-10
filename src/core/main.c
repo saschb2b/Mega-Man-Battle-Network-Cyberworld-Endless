@@ -602,6 +602,7 @@ static int game_main(int argc, char **argv) {
 #endif
 	if (o.headless && !o.force_w) { o.force_w = 1280; o.force_h = 960; }
 	data_dir_setup(o.data_dir_given);
+	rom_set_cache_dir(g_data_dir);
 	char msg[512];
 	bool rom_ok = rom_at_start(&o, msg, sizeof msg);
 #ifdef CW_DESKTOP

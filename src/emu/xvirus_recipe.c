@@ -19,11 +19,18 @@
 #define BN6_END (BUS + ROM_SIZE)
 
 uint32_t xvirus_crc32(const uint8_t *p, uint32_t n) {
-	uint32_t c = 0xFFFFFFFFu;
-	for (uint32_t i = 0; i < n; ++i) {
-		c ^= p[i];
-		for (int k = 0; k < 8; ++k) c = c >> 1 ^ (0xEDB88320u & (0u - (c & 1)));
+	static uint32_t tab[256];
+	static bool ready;
+	if (!ready) {
+		for (uint32_t i = 0; i < 256; ++i) {
+			uint32_t c = i;
+			for (int k = 0; k < 8; ++k) c = c >> 1 ^ (0xEDB88320u & (0u - (c & 1)));
+			tab[i] = c;
+		}
+		ready = true;
 	}
+	uint32_t c = 0xFFFFFFFFu;
+	for (uint32_t i = 0; i < n; ++i) c = tab[(c ^ p[i]) & 0xFFu] ^ (c >> 8);
 	return ~c;
 }
 

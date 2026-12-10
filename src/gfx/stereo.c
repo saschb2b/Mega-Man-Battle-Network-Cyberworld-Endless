@@ -123,18 +123,7 @@ static void rects_merge(StereoFlat *out) {
 		}
 }
 
-void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out) {
-	memset(out, 0, sizeof *out);
-	GbaBg bg0 = gba_bg(v->io, 0), bg3 = gba_bg(v->io, 3);
-	if (bg0.on) hud_cells(v, &bg0, out);
-	if (bg3.on && gba_bg3_front(v->io)) hud_cells(v, &bg3, out);
-	int cells = 0;
-	for (int cy = 0; cy < CELLS_Y; ++cy)
-		for (int cx = 0; cx < CELLS_X; ++cx) cells += out->cell[cy][cx];
-	out->whole = cells * 3 >= CELLS_X * CELLS_Y * 2;
-	if (out->whole || !(gba_rd16(v->io, 0) & 0x1000u)) return;
-	GbaBox box[GBA_OBJS];
-	gba_obj_boxes(v, box);
+static void flat_objs(const GbaVideo *v, int hud_rows, const GbaBox box[GBA_OBJS], StereoFlat *out) {
 	for (int n = 0; n < GBA_OBJS && out->nrects < STEREO_RECTS; ++n) {
 		if (!hud_box(&box[n], hud_rows, out)) continue;
 		StereoBox sb = box_of(&box[n]);
@@ -150,6 +139,25 @@ void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out) {
 		out->rect[k].y1 = sb.y1;
 	}
 	rects_merge(out);
+}
+
+static void flat_bgs(const GbaVideo *v, StereoFlat *out) {
+	memset(out, 0, sizeof *out);
+	GbaBg bg0 = gba_bg(v->io, 0), bg3 = gba_bg(v->io, 3);
+	if (bg0.on) hud_cells(v, &bg0, out);
+	if (bg3.on && gba_bg3_front(v->io)) hud_cells(v, &bg3, out);
+	int cells = 0;
+	for (int cy = 0; cy < CELLS_Y; ++cy)
+		for (int cx = 0; cx < CELLS_X; ++cx) cells += out->cell[cy][cx];
+	out->whole = cells * 3 >= CELLS_X * CELLS_Y * 2;
+}
+
+void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out) {
+	flat_bgs(v, out);
+	if (out->whole || !(gba_rd16(v->io, 0) & 0x1000u)) return;
+	GbaBox box[GBA_OBJS];
+	gba_obj_boxes(v, box);
+	flat_objs(v, hud_rows, box, out);
 }
 
 /* Append a span transition at `x` with flatness `is_flat` to `out` */
@@ -248,12 +256,8 @@ static void bodies_join(StereoBodies *out) {
 		}
 }
 
-void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out) {
-	GbaBox box[GBA_OBJS];
+static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat, const GbaBox box[GBA_OBJS], uint8_t *mask, StereoBodies *out) {
 	uint8_t want[GBA_OBJS], drew[GBA_OBJS];
-	out->n = 0;
-	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
-	gba_obj_boxes(v, box);
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		StereoBox sb = box_of(&box[n]);
 		want[n] = box[n].w && !hud_box(&box[n], hud_rows, flat) && (!flat || !cells_cover(flat, &sb));
@@ -276,6 +280,25 @@ void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uin
 		}
 	}
 	bodies_join(out);
+}
+
+void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out) {
+	out->n = 0;
+	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
+	GbaBox box[GBA_OBJS];
+	gba_obj_boxes(v, box);
+	sprites_from(v, hud_rows, flat, box, mask, out);
+}
+
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies) {
+	flat_bgs(v, flat);
+	if (flat->whole) return;
+	bodies->n = 0;
+	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
+	GbaBox box[GBA_OBJS];
+	gba_obj_boxes(v, box);
+	flat_objs(v, hud_rows, box, flat);
+	sprites_from(v, hud_rows, flat, box, mask, bodies);
 }
 
 float stereo_depth(int row) {

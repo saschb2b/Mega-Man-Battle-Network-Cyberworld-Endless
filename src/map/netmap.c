@@ -181,12 +181,21 @@ static bool ground(int k) { return k == K_FLOOR || k == K_SOLID; }
 
 int nm_kind_at(int A, int B) { return nm_kind(B + nm_place.gx0, -A + nm_place.gy0); }
 
+static inline bool has_cell(int x, int y) { return x >= 0 && y >= 0 && x < nm_cur->gw && y < nm_cur->gh && nm_cur->cell[y * nm_cur->gw + x] != 0; }
+
 /* A walkway: a floor cell in no 2x2 block of floor, as the original areas
  * draw their 1-wide paths in their second floor. */
 static bool walkway(int x, int y) {
+	int w = nm_cur->gw, h = nm_cur->gh;
+	if (x >= 1 && y >= 1 && x + 1 < w && y + 1 < h) {
+		const uint8_t *c = nm_cur->cell + y * w + x;
+		if (!c[0]) return true;
+		if (c[-w] && ((c[-1] && c[-w - 1]) || (c[1] && c[-w + 1]))) return false;
+		return !(c[w] && ((c[-1] && c[w - 1]) || (c[1] && c[w + 1])));
+	}
 	for (int dy = -1; dy <= 0; ++dy)
 		for (int dx = -1; dx <= 0; ++dx)
-			if (nm_kind(x + dx, y + dy) && nm_kind(x + dx + 1, y + dy) && nm_kind(x + dx, y + dy + 1) && nm_kind(x + dx + 1, y + dy + 1)) return false;
+			if (has_cell(x + dx, y + dy) && has_cell(x + dx + 1, y + dy) && has_cell(x + dx, y + dy + 1) && has_cell(x + dx + 1, y + dy + 1)) return false;
 	return true;
 }
 
@@ -200,30 +209,21 @@ static bool pad_split(int x, int y) {
 		&& x >= 0 && y >= 0 && x < nm_cur->gw && y < nm_cur->gh && nm_cur->pad[y * nm_cur->gw + x];
 }
 
-/* The floor's material as the screen shows it: ground panels where they
- * are, raised ones where a flat panel `rise` world units up the screen
- * would be (stairs are drawn from their own pieces). */
 /* A floor cell beside the void or another look's piece (8 ways): a rim. */
 static bool edge(int x, int y) {
 	bool p = pad_split(x, y);
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (nm_kind(x + dx, y + dy) == K_VOID || pad_split(x + dx, y + dy) != p) return true;
+			if (!has_cell(x + dx, y + dy) || pad_split(x + dx, y + dy) != p) return true;
 	return false;
 }
 
-/* Whether platform cell (x, y) is a middle or lies beside one of the same
- * look (8 ways), where the floors are told by shape: a room's panel. Floor
- * two wide has no middle and is all rim, the walkways' floor: BN4's
- * countries' ring road, labelled a piece apart with the square it passes,
- * was picked as one floor with it, and where no map sets the two so the
- * square's rim took the road's plain tiles, squares bitten out of it. */
 static bool has_middle(int x, int y) {
 	if (!by_shape) return true;
 	bool p = pad_split(x, y);
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)
-			if (nm_kind(x + dx, y + dy) && pad_split(x + dx, y + dy) == p && !walkway(x + dx, y + dy) && !edge(x + dx, y + dy)) return true;
+			if (has_cell(x + dx, y + dy) && pad_split(x + dx, y + dy) == p && !walkway(x + dx, y + dy) && !edge(x + dx, y + dy)) return true;
 	return false;
 }
 
@@ -344,32 +344,33 @@ static int pad_at(int x, int y, const void *ctx) {
 	return picking && by_shape && apart == NET_APART_NONE && walkway(x, y) ? 0 : TILE_PAD;
 }
 
+static bool floor_cell(int A, int B, int *ox, int *oy) {
+	int k = level_look ? 0 : nm_cur->rise / 32, x = B + nm_place.gx0, y = -A + nm_place.gy0, kind = nm_kind(x, y);
+	if (level_look && (kind == K_RAISED || kind == K_STAIR)) kind = K_FLOOR;
+	if (!ground(kind) && k) { x += k; y += k; if (nm_kind(x, y) != K_RAISED) return false; }
+	else if (!ground(kind)) return false;
+	*ox = x; *oy = y;
+	return true;
+}
+
+static int floor_mat(int x, int y, int walk) {
+	if (one_floor) return TILE_A;
+	if (by_shape) return (walk >= 0 ? walk : walkway(x, y)) || edge(x, y) ? TILE_B : TILE_A;
+	if (arena_walkway(x, y)) return TILE_B;
+	if (striped && stripe[y][x]) return TILE_B;
+	if (pads_walkway && nm_cur->pad && nm_cur->pad[y * nm_cur->gw + x]) return TILE_B;
+	return (walk >= 0 ? walk : walkway(x, y)) ? TILE_B : TILE_A;
+}
+
 /* (with a context, the layout's pads, whatever their look: the
  * neighbourhoods legal.c asks after) */
 static int floor_raw(int A, int B, const void *ctx) {
-	int k = level_look ? 0 : nm_cur->rise / 32, x = B + nm_place.gx0, y = -A + nm_place.gy0, kind = nm_kind(x, y);
-	if (level_look && (kind == K_RAISED || kind == K_STAIR)) kind = K_FLOOR;
-	if (!ground(kind) && k) {
-		x += k; y += k;   /* a raised panel drawn here */
-		if (nm_kind(x, y) != K_RAISED) return TILE_VOID;
-	} else if (!ground(kind)) return TILE_VOID;
-	int pad = pad_at(x, y, ctx);
-	/* the pieces drawn apart: the pads, or the platforms (all but the
-	 * walkways) */
-	if (apart == NET_APART_PADS ? pad : apart == NET_APART_PLATFORMS && !walkway(x, y) && has_middle(x, y)) pad |= TILE_APART;
-	pad |= framed_look(x, y, pad);
-	pad |= joint_look(x, y);
-	if (!pad) pad |= road_look(x, y);
-	if (one_floor) return TILE_A | pad;
-	/* by shape: walkways and platforms' rims one floor, their middles the other */
-	if (by_shape) return (walkway(x, y) || edge(x, y) ? TILE_B : TILE_A) | pad;
-	if (arena_walkway(x, y)) return TILE_B | pad;
-	if (striped && stripe[y][x]) return TILE_B | pad;
-	/* (Central's, Seaside's and Sky's framed pads are islands of their
-	 * walkways' floor: a walkway's last panel before one was drawn meeting
-	 * a field, green at its sides) */
-	if (pads_walkway && nm_cur->pad && nm_cur->pad[y * nm_cur->gw + x]) return TILE_B | pad;
-	return (walkway(x, y) ? TILE_B : TILE_A) | pad;
+	int x, y;
+	if (!floor_cell(A, B, &x, &y)) return TILE_VOID;
+	int pad = pad_at(x, y, ctx), walk = -1;
+	if (apart == NET_APART_PADS ? pad : apart == NET_APART_PLATFORMS && !(walk = walkway(x, y)) && has_middle(x, y)) pad |= TILE_APART;
+	if (picking) { pad |= framed_look(x, y, pad) | joint_look(x, y); if (!pad) pad |= road_look(x, y); }
+	return floor_mat(x, y, walk) | pad;
 }
 
 /* floor_raw's answers while the tiles are picked, per panel: the layout
@@ -660,7 +661,7 @@ static bool legal_clean(int x, int y, void *ctx) {
 	nm_grid_to_panel(x, y, &A, &B);
 	unsigned oa = 0, ob = 0;
 	for (int k = 0; k < 9; ++k) {
-		int m = TILE_MATERIAL(floor_cb(A + k % 3 - 1, B + k / 3 - 1, NULL));
+		int gx, gy, m = floor_cell(A + k % 3 - 1, B + k / 3 - 1, &gx, &gy) ? floor_mat(gx, gy, -1) : TILE_VOID;
 		if (m == TILE_A) oa |= 1u << k;
 		if (m == TILE_B) ob |= 1u << k;
 	}

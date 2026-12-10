@@ -76,11 +76,14 @@ pixel's part; `src/core/present_3ds.c` draws the eyes.
    frame the core ends (`emu_after_frame`, as the frame's picture is taken
    in) reads the sprites' table and the backgrounds' VRAM where the core
    keeps them (`emu_memory`: copying their 65 KB cost the 3DS a
-   millisecond a frame) and the IO registers, and from them the HUD's
-   sprites' boxes and the cells of BG0 and a BG3 in front that have a
-   pixel (`stereo_flat`), then the standing sprites' pixels, each one's
-   own (`gba_obj_pixels`), and their boxes joined into bodies where they
-   touch (`stereo_sprites`, 48 at most, the rest joined to the last).
+   millisecond a frame) and the IO registers, and from them (`stereo_analyze`,
+   sharing a single `gba_obj_boxes` OAM scan) the HUD's sprites' boxes and
+   the cells of BG0 and a BG3 in front that have a pixel, then the standing
+   sprites' pixels, each one's own (`gba_obj_pixels`), and their boxes
+   joined into bodies where they touch (48 at most, the rest joined to the
+   last). Row bands of identical flat spans (`Present3dsBand`) are
+   precomputed once whenever `flat` changes rather than rescanned on every
+   frame.
 2. **Each pixel's part in its alpha.** The picture is turned into the
    3DS's texture order a pixel at a time already; in 3D each pixel's
    alpha says its part: a standing sprite's 0xFF, the moving
@@ -154,7 +157,9 @@ feet, the HP's box by none.
 
 ## Its cost
 
-Nothing with the slider at its bottom (or the line off). With the slider
+Nothing with the slider at its bottom (or the line off): `present_3ds.c`
+disables `gfxSet3D` when the slider reads 0 so the GPU renders only the
+left eye with no right-eye clear, draw, or transfer. With the slider
 up, as each frame ends the main core reads the sprites' table and two
 maps' cells in place and marks the standing sprites' pixels (a few
 thousand), and sets each pixel's alpha as it already turns the picture

@@ -15,7 +15,7 @@
 #include "rom.h"
 #include "xchips_registry.h"
 
-static bool same(const char *a, const char *b) { return a[0] && !strncmp(a, b, XCHIP_NAME); }
+static bool same(const char *a, const char *b) { return a[0] && a[0] == b[0] && !strncmp(a, b, XCHIP_NAME); }
 
 int xchips_pair(const char (*names6)[XCHIP_NAME], int n6, const char (*namesx)[XCHIP_NAME], int nx, uint16_t *to_x, uint16_t *from_x) {
 	int paired = 0;

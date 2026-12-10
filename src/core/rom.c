@@ -6,6 +6,7 @@
 #include "rom_file.h"
 
 #include <dirent.h>
+#include <sys/stat.h>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -302,6 +303,116 @@ void rom_desc_lines(const uint8_t *s, size_t n, char *out, size_t outlen, char l
 	if (outlen) out[o] = 0;
 }
 
+/* ---- ROM SHA-1 cache ----
+ * Hashing an 8 MB ROM takes ~240M instructions per file (~3-5 s for all three
+ * on a New 3DS). Caching verified hashes by (path, size, mtime, 4 KB spot
+ * hash) skips full SHA-1 on unchanged ROMs after the first launch. */
+#define ROM_CACHE_MAX 8
+typedef struct {
+	char hex[41];
+	long long mtime;
+	unsigned long long spot;
+	char path[512];
+} RomHashEntry;
+static char rom_cache_file[600];
+static RomHashEntry rom_cache[ROM_CACHE_MAX];
+static int rom_cache_n;
+static bool rom_cache_loaded;
+
+void rom_set_cache_dir(const char *dir) {
+	if (!dir || !dir[0]) { rom_cache_file[0] = 0; return; }
+	snprintf(rom_cache_file, sizeof rom_cache_file, "%s/rom_hashes.txt", dir);
+	rom_cache_loaded = false;
+	rom_cache_n = 0;
+}
+
+static unsigned long long rom_spot_hash(const uint8_t *data, size_t len) {
+	unsigned long long h = 14695981039346656037ull;
+	size_t step = len / 16;
+	for (size_t c = 0; c < 16; ++c) {
+		size_t base = c * step;
+		for (size_t i = 0; i < 256 && base + i < len; ++i) h = (h ^ data[base + i]) * 1099511628211ull;
+	}
+	return h;
+}
+
+static void rom_cache_load(void) {
+	rom_cache_loaded = true;
+	rom_cache_n = 0;
+	if (!rom_cache_file[0]) return;
+	FILE *f = fopen(rom_cache_file, "r");
+	if (!f) return;
+	char line[640];
+	while (rom_cache_n < ROM_CACHE_MAX && fgets(line, sizeof line, f)) {
+		RomHashEntry e;
+		int off = 0;
+		if (sscanf(line, "%40s %lld %llx %n", e.hex, &e.mtime, &e.spot, &off) != 3 || !off) continue;
+		char *p = line + off;
+		size_t n = strlen(p);
+		while (n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r')) p[--n] = 0;
+		if (!n || n >= sizeof e.path) continue;
+		memcpy(e.path, p, n + 1);
+		rom_cache[rom_cache_n++] = e;
+	}
+	fclose(f);
+}
+
+static bool rom_cache_get(const char *path, long long mtime, unsigned long long spot, char out[41]) {
+	if (!rom_cache_file[0]) return false;
+	if (!rom_cache_loaded) rom_cache_load();
+	for (int i = 0; i < rom_cache_n; ++i)
+		if (rom_cache[i].mtime == mtime && rom_cache[i].spot == spot && !strcmp(rom_cache[i].path, path)) {
+			memcpy(out, rom_cache[i].hex, 41);
+			return true;
+		}
+	return false;
+}
+
+static void rom_cache_put(const char *path, long long mtime, unsigned long long spot, const char hex[41]) {
+	if (!rom_cache_file[0] || strlen(path) >= sizeof rom_cache[0].path) return;
+	if (!rom_cache_loaded) rom_cache_load();
+	int slot = -1;
+	for (int i = 0; i < rom_cache_n; ++i)
+		if (!strcmp(rom_cache[i].path, path)) { slot = i; break; }
+	if (slot < 0) slot = rom_cache_n < ROM_CACHE_MAX ? rom_cache_n++ : 0;
+	memcpy(rom_cache[slot].hex, hex, 41);
+	rom_cache[slot].mtime = mtime;
+	rom_cache[slot].spot = spot;
+	snprintf(rom_cache[slot].path, sizeof rom_cache[slot].path, "%s", path);
+	FILE *f = fopen(rom_cache_file, "w");
+	if (!f) return;
+	for (int i = 0; i < rom_cache_n; ++i)
+		fprintf(f, "%s %lld %llx %s\n", rom_cache[i].hex, rom_cache[i].mtime, rom_cache[i].spot, rom_cache[i].path);
+	fclose(f);
+}
+
+static bool rom_hash_get(const char *path, const uint8_t *data, size_t len, char hex[41], bool *from_cache, long long *mtime, unsigned long long *spot) {
+	struct stat st;
+	bool has_st = rom_cache_file[0] && stat(path, &st) == 0 && (size_t)st.st_size == len;
+	*mtime = has_st ? (long long)st.st_mtime : 0;
+	*spot = has_st ? rom_spot_hash(data, len) : 0;
+	if (has_st && rom_cache_get(path, *mtime, *spot, hex)) { *from_cache = true; return has_st; }
+	sha1_hex(data, len, hex);
+	*from_cache = false;
+	return has_st;
+}
+
+static bool rom_hash_check(const char *path, const uint8_t *data, size_t len, const char *want, char hex[41]) {
+	bool cached;
+	long long mt;
+	unsigned long long sp;
+	bool has_st = rom_hash_get(path, data, len, hex, &cached, &mt, &sp);
+	if (!strcmp(hex, want)) {
+		if (has_st && !cached) rom_cache_put(path, mt, sp, hex);
+		return true;
+	}
+	if (cached) {
+		sha1_hex(data, len, hex);
+		if (!strcmp(hex, want)) { rom_cache_put(path, mt, sp, hex); return true; }
+	}
+	return false;
+}
+
 /* ---- Discovery ---- */
 bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	/* (the header's game code first: a folder of other games' ROMs, a 3DS's
@@ -337,10 +448,9 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	uint8_t *data = malloc(ROM_SIZE);
 	if (!data) { snprintf(msg, msglen, "Not enough memory to read %s", path); return false; }
 	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", path); return false; }
-	char hex[41];
-	sha1_hex(data, ROM_SIZE, hex);
+	char hex[41] = "";
 	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) {
-		if (!strcmp(hex, layouts[i].sha1)) {
+		if (rom_hash_check(path, data, ROM_SIZE, layouts[i].sha1, hex)) {
 			free(R.data);
 			R.data = data;
 			R.version = (RomVersion)i;
@@ -518,8 +628,7 @@ bool xrom_load(const char *path) {
 	uint8_t *data = id < 0 ? NULL : malloc(ROM_SIZE);
 	bool ok = data && rom_file_read(path, data, ROM_SIZE);
 	char hex[41] = "";
-	if (ok) sha1_hex(data, ROM_SIZE, hex);
-	if (!ok || strcmp(hex, xlayouts[id].sha1)) { free(data); return false; }
+	if (!ok || !rom_hash_check(path, data, ROM_SIZE, xlayouts[id].sha1, hex)) { free(data); return false; }
 	XR[id] = (XRom){ data, &xlayouts[id], "" };
 	snprintf(XR[id].path, sizeof XR[id].path, "%s", path);
 	return true;
