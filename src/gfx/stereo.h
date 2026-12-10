@@ -29,11 +29,9 @@ typedef struct {
 	int nrects;
 	struct { int16_t x0, y0, x1, y1; } rect[STEREO_RECTS];
 	uint8_t cell[STEREO_H / 8][STEREO_W / 8];
-	/* a frame a quarter of whose cells or more are the HUD's backgrounds'
-	 * (a battle's Custom screen, a result screen): a screen of menus, flat
-	 * whole (the chips' sprites over its window moved with the field's
-	 * rows behind it, and its spans made anew each frame cost the 3DS its
-	 * 60 frames) */
+	/* a frame two thirds of whose cells or more are the HUD's backgrounds'
+	 * (a result screen, a full-screen menu): flat whole; a chat box or a
+	 * battle's Custom screen leaves enough of the world to stay in 3D */
 	bool whole;
 } StereoFlat;
 
@@ -56,14 +54,15 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out);
 /* What stands: its pixels (`mask`, 1 a standing sprite's) and its bodies,
  * the boxes of the sprites that showed joined where they touch (x1 and y1
  * past their last), from the sprites' table and their tiles; the HUD's
- * sprites (as stereo_flat's) left out */
+ * sprites (as stereo_flat's) and pixels covered by `flat` (may be NULL)
+ * left out */
 #define STEREO_BODIES 48
 typedef struct { int16_t x0, y0, x1, y1; } StereoBox;
 typedef struct {
 	int n;
 	StereoBox box[STEREO_BODIES];
 } StereoBodies;
-void stereo_sprites(const GbaVideo *v, int hud_rows, uint8_t *mask, StereoBodies *out);
+void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out);
 
 /* A pixel's part: the map's (and what lies on it), the moving background's, a standing sprite's */
 enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE };
