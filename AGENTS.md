@@ -292,11 +292,13 @@ Calls the owner made once and does not want asked again; changing one goes
 back to him. His design calls on each feature are in its concept (an
 "owner's calls" or "decisions" section); these hold everywhere.
 
-- **Work on without asking.** Pick the next step from the evidence, merge
-  your own green PRs, and make a visual choice within these rules by eye,
-  saying why in the report. Stop for him only where a change decides how
-  the game plays (rules, balance, a cap), reverses one of his calls, or is
-  risky or outward-facing.
+- **Work on without asking.** Pick the next step from the evidence,
+  automatically open a PR targeting `dev` and arm GitHub auto-merge on
+  green (`gh pr merge N --auto --merge --match-head-commit SHA --delete-branch`),
+  and make a visual choice within these rules by eye, saying why in the
+  report. Stop for him only where a change decides how the game plays
+  (rules, balance, a cap), reverses one of his calls, or is risky or
+  outward-facing.
 - **Variety, not power, at the meta** (docs/game/core-loop.md): nothing
   carried between runs makes the next one stronger. MegaMan's buster grows
   only through BN6's NaviCust within a run: no PowerUPs, busting styles
@@ -383,22 +385,29 @@ two claims meet (`tools/claims.py`; docs/project/claims.md).
 
 ### Merging
 
-The owner does not merge. The session that opened a PR, or the one that
-started the session that opened it, watches it (the app's Auto-fix on
-it) and merges it itself once it is good: every check green on its
-latest commit, its own **Checked** list done, no review comment left
-unanswered, no conflict with `dev`. With a merge commit, pinned to the
-commit checked: `gh pr merge N --merge --match-head-commit SHA`; never
-`--auto`, which merges at once here (`dev` has no required checks). A
+The owner does not merge. Once a branch's local checks and **Checked**
+list are done, automatically open a pull request targeting `dev` and arm
+GitHub auto-merge pinned to the pushed commit:
+
+```sh
+gh pr merge N --auto --merge --match-head-commit SHA --delete-branch
+```
+
+`dev` has an active branch ruleset (`dev CI gate`) requiring the single
+`CI gate` check from `.github/workflows/ci.yml` (with repository
+`allow_auto_merge` and `delete_branch_on_merge` enabled). GitHub holds the
+merge while `CI gate` is pending and merges automatically with a merge
+commit the moment it turns green, as long as there is no conflict with
+`dev` and no review comment left unanswered. If a check fails, fix it on
+the branch, push, and re-arm `--auto` pinned to the new head commit; a
 check that cannot be made green goes back to the owner with why, unmerged.
 
 One exception (the owner's call, 2026-11-24): a macOS or iOS job that
 never started, queued or cancelled with no step run, does not hold a
-pull request whose other checks are green. GitHub's macOS runners are
-few, and with several pull requests in flight their jobs waited half an
-hour and were cancelled unrun. Merge without it; `dev`'s CI on the merge
-is that build, and a red there is the merging session's to fix at once.
-A macOS or iOS job that ran and failed is a red like any other.
+pull request whose other checks are green (`CI gate` accepts `skipped` or
+`cancelled` for `macos` and `ios`, while still failing on any actual
+failure). `dev`'s CI on the merge is that build, and a red there is the
+merging session's to fix at once.
 
 **A PR brings `dev` in only when it must.** Every time costs a commit, a
 run of CI and a wait, and in a month 261 of `dev`'s 600 merge commits

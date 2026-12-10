@@ -121,30 +121,51 @@ static void span_draw(const Place *p, int a, int b, int y, int rows, float at, f
 	C2D_DrawImageAt(img, p->x0 + at * p->sx, p->y0 + (float)y * p->s, 0.5f, NULL, p->sx * w / (float)(b - a), p->s);
 }
 
+/* One column `col` sampled at its exact horizontal texel centre (so
+ * GPU_LINEAR never bleeds an adjacent HUD border into the gap), drawn
+ * `w` canvas columns wide at `at` */
+static void edge_draw(const Place *p, int col, int y, int rows, float at, float w) {
+	++quads;
+	float u = ((float)col + 0.5f) / TEX;
+	Tex3DS_SubTexture t = { 1, (u16)rows, u, 1.0f - (float)y / TEX, u, 1.0f - (float)(y + rows) / TEX };
+	C2D_Image img = { &tex, &t };
+	C2D_DrawImageAt(img, p->x0 + at * p->sx, p->y0 + (float)y * p->s, 0.5f, NULL, p->sx * w, p->s);
+}
+
 /* Whether a row is the world's whole */
 static bool all_world(const Present3dsRow *r) { return r->n <= 1 && (!r->n || !r->flat[0]); }
 
-/* A run of rows alike in their spans, over the sheared map: the gap each
- * world span leaves beside a flat one filled with its edge's column drawn
- * `wide` (under the same shear, it ends where the span begins), or, not
- * `sheared`, the flat spans where they are */
-static void rows_draw(const Present3dsRow *r, const Place *p, int y, int rows, float wide, bool sheared) {
+enum { SPANS_WORLD, SPANS_GAPS, SPANS_FLAT };
+
+/* A run of rows alike in their spans: world spans alone (leaving flat HUD
+ * out of the sheared passes so it never ghosts beside itself), gap fills
+ * on the side the shift uncovers (both beside flat spans and at the frame's
+ * outer edges), or flat spans unshifted */
+static void rows_draw(const Present3dsRow *r, const Place *p, int y, int rows, float wide, int mode) {
 	for (int i = 0; i < r->n; ++i) {
 		int a = r->x[i], b = i + 1 < r->n ? r->x[i + 1] : cw;
 		if (b <= a) continue;
-		if (!sheared && r->flat[i]) span_draw(p, a, b, y, rows, (float)a, (float)(b - a));
-		if (!sheared || r->flat[i]) continue;
-		if (wide > 0 && i > 0) span_draw(p, a, a + 1, y, rows, (float)a - wide, wide);
-		if (wide < 0 && i + 1 < r->n) span_draw(p, b - 1, b, y, rows, (float)b, -wide);
+		if (mode == SPANS_FLAT) {
+			if (r->flat[i]) span_draw(p, a, b, y, rows, (float)a, (float)(b - a));
+			continue;
+		}
+		if (r->flat[i]) continue;
+		if (mode == SPANS_WORLD) span_draw(p, a, b, y, rows, (float)a, (float)(b - a));
+		else if (wide > 0) edge_draw(p, a, y, rows, (float)a - wide, wide);
+		else if (wide < 0) edge_draw(p, b - 1, y, rows, (float)b, -wide);
 	}
 }
 
 /* The rows' spans, a run of rows alike at a time */
-static void spans_draw(const Present3dsStereo *st, const Place *p, float wide, bool sheared) {
+static void spans_draw(const Present3dsStereo *st, const Place *p, float first, int mode) {
 	for (int y = 0, rows; y < ch && y < 160; y += rows) {
 		rows = 1;
 		while (y + rows < ch && y + rows < 160 && !memcmp(&st->row[y + rows], &st->row[y], sizeof st->row[y])) ++rows;
-		if (!all_world(&st->row[y])) rows_draw(&st->row[y], p, y, rows, wide, sheared);
+		if (mode == SPANS_FLAT && all_world(&st->row[y])) continue;
+		float wide = mode == SPANS_GAPS
+			? first * (float)(159 - y) / 159.0f + (first > 0 ? 0.5f : first < 0 ? -0.5f : 0.0f)
+			: 0.0f;
+		rows_draw(&st->row[y], p, y, rows, wide, mode);
 	}
 }
 
@@ -171,25 +192,25 @@ static void alpha_test(bool on, GPU_TESTFUNC f, int ref) {
 }
 
 /* One eye's picture, `eye` -1 the left, +1 the right: the moving
- * background at its depth (first at the map's, which fills the gap it
- * leaves beside the map's edge with its own), the map sheared by its rows'
- * depth, its gaps beside the flat spans filled, each body upright at its
- * depth, then the flat spans */
+ * background at its depth (over world spans alone, first at the map's with
+ * edge gap fills, then at its own), the map's gap fills and world spans
+ * sheared by their rows' depth (GPU_LEQUAL / GPU_GREATER partition alpha
+ * cleanly under GPU_LINEAR), each body upright at its depth, then the flat
+ * HUD spans */
 static void eye_draw(const Present3dsStereo *st, int eye, const Place *p) {
-	C2D_Image all = { &tex, &sub };
 	float first = (float)eye * st->map_first, last = (float)eye * st->map_last;
 	if (st->sky_on) {
-		alpha_test(true, GPU_LESS, 0x40);
+		alpha_test(true, GPU_LEQUAL, 0x40);
 		shear_to(p, first, last);
-		C2D_DrawImageAt(all, p->x0, p->y0, 0.5f, NULL, p->sx, p->s);
+		spans_draw(st, p, first, SPANS_GAPS);
+		spans_draw(st, p, 0.0f, SPANS_WORLD);
 		shear_to(p, (float)eye * st->sky_first, (float)eye * st->sky_last);
-		C2D_DrawImageAt(all, p->x0, p->y0, 0.5f, NULL, p->sx, p->s);
+		spans_draw(st, p, 0.0f, SPANS_WORLD);
 		alpha_test(true, GPU_GREATER, 0x40);
 	}
 	shear_to(p, first, last);
-	C2D_DrawImageAt(all, p->x0, p->y0, 0.5f, NULL, p->sx, p->s);
-	alpha_test(false, GPU_ALWAYS, 0);
-	spans_draw(st, p, first + (first > 0 ? 1.0f : first < 0 ? -1.0f : 0.0f), true);
+	spans_draw(st, p, first, SPANS_GAPS);
+	spans_draw(st, p, 0.0f, SPANS_WORLD);
 	C2D_ViewReset();
 	alpha_test(true, GPU_GREATER, 0xC0);
 	for (int b = 0; b < st->nbodies; ++b) {
@@ -197,7 +218,7 @@ static void eye_draw(const Present3dsStereo *st, int eye, const Place *p) {
 		if (box[2] > box[0] && box[3] > box[1]) span_draw(p, box[0], box[2], box[1], box[3] - box[1], (float)box[0] + (float)eye * st->box_shift[b], (float)(box[2] - box[0]));
 	}
 	alpha_test(false, GPU_ALWAYS, 0);
-	spans_draw(st, p, 0.0f, false);
+	spans_draw(st, p, 0.0f, SPANS_FLAT);
 }
 
 /* The canvas drawn whole over what is there, its alpha the parts' marks
@@ -215,6 +236,19 @@ static bool spans_ready(Present3dsStereo *st, bool *three_d) {
 	*three_d = display_stereo() && right_eye;
 	if (*three_d != gfxIs3D()) gfxSet3D(*three_d);
 	return *three_d && osGet3DSliderState() > 0.0f && make_spans && make_spans(st);
+}
+
+/* Clip an eye's draws to the game's screen rectangle in PICA200's rotated
+ * framebuffer coords so shifted quads never bleed into the pillarboxes */
+static void eye_scissor(const Place *p, bool on) {
+	if (!on) { C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0); return; }
+	u32 x0 = (u32)(p->x0 > 0 ? p->x0 + 0.5f : 0.0f);
+	u32 y0 = (u32)(p->y0 > 0 ? p->y0 + 0.5f : 0.0f);
+	u32 x1 = (u32)(p->x0 + (float)cw * p->sx + 0.5f);
+	u32 y1 = (u32)(p->y0 + (float)ch * p->s + 0.5f);
+	if (x1 > GSP_SCREEN_HEIGHT_TOP) x1 = GSP_SCREEN_HEIGHT_TOP;
+	if (y1 > GSP_SCREEN_WIDTH) y1 = GSP_SCREEN_WIDTH;
+	C3D_SetScissor(GPU_SCISSOR_NORMAL, y0, x0, y1, x1);
 }
 
 void present3ds_frame(bool fill, bool stretch, bool sync) {
@@ -266,9 +300,14 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 		target_clear(t);
 		C2D_SceneBegin(t);
 		canvas_blend(true);
-		if (layered) eye_draw(&st, eye, &place);
-		else C2D_DrawImageAt(img, place.x0, place.y0, 0.5f, NULL, sx, s);
+		if (layered) {
+			eye_scissor(&place, true);
+			eye_draw(&st, eye, &place);
+		} else {
+			C2D_DrawImageAt(img, place.x0, place.y0, 0.5f, NULL, sx, s);
+		}
 		canvas_blend(false);
+		if (layered) eye_scissor(&place, false);
 	}
 	part(layered ? "eyes in 3d" : "eyes");
 	if (layered && platform_frame_log) {

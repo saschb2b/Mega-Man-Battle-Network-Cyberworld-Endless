@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-10
+* **Update**: engine/stereo.md (keep 3D active during dialogue boxes and battle Custom screen, clip standing bodies against flat HUD, trim/merge corner HUD sprites, scissor eyes and draw world-only sheared passes with texel-centre gap fills for #1089, #1090, #1091).
+* **Update**: project/merging.md (document dev CI gate ruleset, CI gate summary job, generated.yml deploy-key push, and armed auto-merge flow).
 * **Update**: code/tools.md (`.agents/skills.json` and `.agents/plugins/cyberworld/` rows: Antigravity discovers `.claude/skills/` and the `cyberworld` MCP server without duplicating them), devtools/agents-tools.md (Antigravity's workspace plugin for the `cyberworld` MCP server).
 
 ## 2026-12-08

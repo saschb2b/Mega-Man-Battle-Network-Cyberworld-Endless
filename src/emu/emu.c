@@ -321,8 +321,8 @@ static void wait_frame(void) {
 	if (!flight_unshown) {
 		memcpy(shown, video, sizeof shown);
 		++pictures;
+		if (after_frame) after_frame();
 	}
-	if (after_frame) after_frame();
 }
 
 bool emu_threaded(void) { return threaded; }
@@ -415,8 +415,10 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	bool unshown = ((P.skip_present && !P.blend) || (how & EMU_FRAME_UNSHOWN)) && layout_ok;
 	if (unshown) ((struct GBA *)core->board)->video.frameskipCounter = 1;
 	run_frame(unshown);
-	if (!unshown) ++pictures;
-	if (after_frame) after_frame();
+	if (!unshown) {
+		++pictures;
+		if (after_frame) after_frame();
+	}
 }
 
 const uint32_t *emu_video(void) { return threaded ? shown : video; }

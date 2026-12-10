@@ -5,17 +5,53 @@
 
 #include "gba_tiles.h"
 
-/* Where BN6 keeps what is no part of the world: its HP in the corner (as
- * voxel_lift.c's) */
+/* Where BN6 keeps its corner HUD (priority 0-1): the net's HP box
+ * (0..48, 0..16) and town's PET icon (2..34, 3..35); world sprites carry
+ * priority 2 so they are not caught when scrolling behind it */
 #define HP_RIGHT  48
-#define HP_BOTTOM 24
+#define HP_BOTTOM 36
 #define CELLS_X   (STEREO_W / 8)
 #define CELLS_Y   (STEREO_H / 8)
 
-static bool hud_box(const GbaBox *b, int hud_rows) {
+/* Clipped cell range of pixel box `b`: false if wholly off-screen */
+static bool cell_range(const StereoBox *b, StereoBox *out) {
+	int x0 = b->x0 < 0 ? 0 : b->x0, y0 = b->y0 < 0 ? 0 : b->y0;
+	int x1 = b->x1 > STEREO_W ? STEREO_W : b->x1, y1 = b->y1 > STEREO_H ? STEREO_H : b->y1;
+	if (x0 >= x1 || y0 >= y1) return false;
+	*out = (StereoBox){ (int16_t)(x0 >> 3), (int16_t)(y0 >> 3), (int16_t)((x1 - 1) >> 3), (int16_t)((y1 - 1) >> 3) };
+	return true;
+}
+
+/* Whether any cell overlapping `b` is a flat HUD cell */
+static bool cells_touch(const StereoFlat *f, const StereoBox *b) {
+	StereoBox c;
+	if (!f || !cell_range(b, &c)) return false;
+	for (int cy = c.y0; cy <= c.y1; ++cy)
+		for (int cx = c.x0; cx <= c.x1; ++cx)
+			if (f->cell[cy][cx]) return true;
+	return false;
+}
+
+/* Whether every cell overlapping `b` is already a flat HUD cell */
+static bool cells_cover(const StereoFlat *f, const StereoBox *b) {
+	StereoBox c;
+	if (!f || !cell_range(b, &c)) return true;
+	for (int cy = c.y0; cy <= c.y1; ++cy)
+		for (int cx = c.x0; cx <= c.x1; ++cx)
+			if (!f->cell[cy][cx]) return false;
+	return true;
+}
+
+static StereoBox box_of(const GbaBox *b) {
+	return (StereoBox){ b->x, b->y, (int16_t)(b->x + b->w), (int16_t)(b->y + b->h) };
+}
+
+static bool hud_box(const GbaBox *b, int hud_rows, const StereoFlat *f) {
 	if (!b->w) return false;
-	if (b->x + b->w <= HP_RIGHT && b->y + b->h <= HP_BOTTOM) return true;
-	return hud_rows > 0 ? b->y >= hud_rows : hud_rows < 0 && b->y + b->h <= -hud_rows;
+	if (b->prio <= 1 && b->x + b->w <= HP_RIGHT && b->y + b->h <= HP_BOTTOM) return true;
+	if (hud_rows > 0 ? b->y >= hud_rows : hud_rows < 0 && b->y + b->h <= -hud_rows) return true;
+	StereoBox sb = box_of(b);
+	return b->prio <= 1 && cells_touch(f, &sb);
 }
 
 /* Whether a tile of a background's has a pixel (`seen`: each tile's answer
@@ -25,8 +61,12 @@ static bool tile_drawn(const uint8_t *vram, const GbaBg *b, unsigned tile, uint8
 	if (!seen[tile]) {
 		unsigned size = b->wide ? 64u : 32u, at = (b->chars + tile * size) & 0xFFFFu;
 		seen[tile] = 1;
-		for (unsigned i = 0; i < size && at + i < 0x10000u; ++i)
-			if (vram[at + i]) { seen[tile] = 2; break; }
+		for (unsigned i = 0; i + 4u <= size && at + i + 4u <= 0x10000u; i += 4u) {
+			if (vram[at + i] | vram[at + i + 1u] | vram[at + i + 2u] | vram[at + i + 3u]) {
+				seen[tile] = 2;
+				break;
+			}
+		}
 	}
 	return seen[tile] == 2;
 }
@@ -41,41 +81,84 @@ static unsigned entry_at(const uint8_t *vram, const GbaBg *b, unsigned px, unsig
 
 /* The frame's cells a HUD background has a pixel in: each cell asks the
  * map's tiles under its corners (a scrolled background's cell lies over
- * up to four) */
+ * up to four; whole-tile scroll asks one) */
 static void hud_cells(const GbaVideo *v, const GbaBg *b, StereoFlat *out) {
 	uint8_t seen[1024];
 	memset(seen, 0, sizeof seen);
-	/* (scrolled by whole tiles, as BG0 is: a cell over one tile) */
-	int corners = (b->hofs | b->vofs) & 7u ? 4 : 1;
+	if (!((b->hofs | b->vofs) & 7u)) {
+		unsigned xm = (b->size & 1u) ? 511u : 255u, ym = (b->size & 2u) ? 511u : 255u;
+		unsigned yblocks = (b->size & 1u) ? 2u : 1u;
+		for (int cy = 0; cy < CELLS_Y; ++cy) {
+			unsigned py = ((unsigned)(cy * 8) + b->vofs) & ym;
+			unsigned row = b->screen + (py >> 8) * yblocks * 0x800u + (py >> 3 & 31u) * 64u;
+			for (int cx = 0; cx < CELLS_X; ++cx) {
+				if (out->cell[cy][cx]) continue;
+				unsigned px = ((unsigned)(cx * 8) + b->hofs) & xm;
+				unsigned e = gba_rd16(v->vram, (row + (px >> 8) * 0x800u + (px >> 3 & 31u) * 2u) & 0xFFFEu);
+				if (tile_drawn(v->vram, b, e, seen)) out->cell[cy][cx] = 1;
+			}
+		}
+		return;
+	}
 	for (int cy = 0; cy < CELLS_Y; ++cy)
 		for (int cx = 0; cx < CELLS_X; ++cx)
-			for (int k = 0; k < corners && !out->cell[cy][cx]; ++k) {
+			for (int k = 0; k < 4 && !out->cell[cy][cx]; ++k) {
 				unsigned px = (unsigned)(cx * 8 + (k & 1) * 7) + b->hofs, py = (unsigned)(cy * 8 + (k >> 1) * 7) + b->vofs;
 				if (tile_drawn(v->vram, b, entry_at(v->vram, b, px, py), seen)) out->cell[cy][cx] = 1;
 			}
 }
 
+/* Merge adjacent or overlapping HUD sprite rects that share the same row
+ * band (BN6's six HP sprites collapse into one stable rect, invariant to
+ * OAM slot order) */
+static void rects_merge(StereoFlat *out) {
+	for (int i = 0; i < out->nrects; ++i)
+		for (int j = i + 1; j < out->nrects; ++j) {
+			if (out->rect[i].y0 != out->rect[j].y0 || out->rect[i].y1 != out->rect[j].y1) continue;
+			if (out->rect[i].x0 > out->rect[j].x1 || out->rect[j].x0 > out->rect[i].x1) continue;
+			if (out->rect[j].x0 < out->rect[i].x0) out->rect[i].x0 = out->rect[j].x0;
+			if (out->rect[j].x1 > out->rect[i].x1) out->rect[i].x1 = out->rect[j].x1;
+			out->rect[j] = out->rect[--out->nrects];
+			j = i;
+		}
+}
+
 void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out) {
 	memset(out, 0, sizeof *out);
-	if (gba_rd16(v->io, 0) & 0x1000u) {
-		GbaBox box[GBA_OBJS];
-		gba_obj_boxes(v, box);
-		for (int n = 0; n < GBA_OBJS && out->nrects < STEREO_RECTS; ++n) {
-			if (!hud_box(&box[n], hud_rows)) continue;
-			int k = out->nrects++;
-			out->rect[k].x0 = box[n].x;
-			out->rect[k].y0 = box[n].y;
-			out->rect[k].x1 = (int16_t)(box[n].x + box[n].w);
-			out->rect[k].y1 = (int16_t)(box[n].y + box[n].h);
-		}
-	}
 	GbaBg bg0 = gba_bg(v->io, 0), bg3 = gba_bg(v->io, 3);
 	if (bg0.on) hud_cells(v, &bg0, out);
 	if (bg3.on && gba_bg3_front(v->io)) hud_cells(v, &bg3, out);
 	int cells = 0;
 	for (int cy = 0; cy < CELLS_Y; ++cy)
 		for (int cx = 0; cx < CELLS_X; ++cx) cells += out->cell[cy][cx];
-	out->whole = cells * 4 >= CELLS_X * CELLS_Y;
+	out->whole = cells * 3 >= CELLS_X * CELLS_Y * 2;
+	if (out->whole || !(gba_rd16(v->io, 0) & 0x1000u)) return;
+	GbaBox box[GBA_OBJS];
+	gba_obj_boxes(v, box);
+	for (int n = 0; n < GBA_OBJS && out->nrects < STEREO_RECTS; ++n) {
+		if (!hud_box(&box[n], hud_rows, out)) continue;
+		StereoBox sb = box_of(&box[n]);
+		if (cells_cover(out, &sb)) continue;
+		GbaBox r = box[n], tight;
+		if (gba_obj_tight(v, n, &tight)) r = tight;
+		sb = box_of(&r);
+		if (cells_cover(out, &sb)) continue;
+		int k = out->nrects++;
+		out->rect[k].x0 = sb.x0;
+		out->rect[k].y0 = sb.y0;
+		out->rect[k].x1 = sb.x1;
+		out->rect[k].y1 = sb.y1;
+	}
+	rects_merge(out);
+}
+
+/* Append a span transition at `x` with flatness `is_flat` to `out` */
+static void span_push(StereoRow *out, int x, uint8_t is_flat) {
+	if (out->n == STEREO_SPANS) return;
+	bool last = out->n == STEREO_SPANS - 1;
+	if (last && !is_flat && out->n && out->flat[out->n - 1]) return;
+	out->x[out->n] = (int16_t)x;
+	out->flat[out->n++] = (uint8_t)(is_flat || last);
 }
 
 void stereo_row(const StereoFlat *f, int y, StereoRow *out) {
@@ -85,15 +168,19 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out) {
 		out->flat[0] = 1;
 		return;
 	}
-	/* (a row with nothing flat: the world's whole, at once) */
-	bool any = memchr(f->cell[y / 8], 1, CELLS_X) != NULL;
-	for (int r = 0; !any && r < f->nrects; ++r) any = y >= f->rect[r].y0 && y < f->rect[r].y1;
-	if (!any) {
-		out->n = 1;
+	bool has_rect = false;
+	for (int r = 0; !has_rect && r < f->nrects; ++r) has_rect = y >= f->rect[r].y0 && y < f->rect[r].y1;
+	const uint8_t *row_cells = f->cell[y / 8];
+	if (!has_rect) {
+		for (int cx = 0; cx < CELLS_X; ++cx) {
+			if (cx && row_cells[cx] == row_cells[cx - 1]) continue;
+			span_push(out, cx * 8, row_cells[cx]);
+		}
+		if (!out->n) out->n = 1;
 		return;
 	}
 	uint8_t flat[STEREO_W];
-	for (int cx = 0; cx < CELLS_X; ++cx) memset(&flat[cx * 8], f->cell[y / 8][cx], 8);
+	for (int cx = 0; cx < CELLS_X; ++cx) memset(&flat[cx * 8], row_cells[cx], 8);
 	for (int r = 0; r < f->nrects; ++r) {
 		if (y < f->rect[r].y0 || y >= f->rect[r].y1) continue;
 		int x0 = f->rect[r].x0 < 0 ? 0 : f->rect[r].x0, x1 = f->rect[r].x1 > STEREO_W ? STEREO_W : f->rect[r].x1;
@@ -101,13 +188,44 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out) {
 	}
 	for (int x = 0; x < STEREO_W; ++x) {
 		if (x && flat[x] == flat[x - 1]) continue;
-		/* (past the spans a row may have, the rest of it flat) */
-		if (out->n == STEREO_SPANS) break;
-		bool last = out->n == STEREO_SPANS - 1;
-		if (last && !flat[x] && out->n && out->flat[out->n - 1]) continue;
-		out->x[out->n] = (int16_t)x;
-		out->flat[out->n++] = (uint8_t)(flat[x] || last);
+		span_push(out, x, flat[x]);
 	}
+}
+
+/* Whether pixel (x, y) lies inside a flat HUD cell or rect */
+static bool flat_at(const StereoFlat *f, int x, int y) {
+	if (f->cell[y >> 3][x >> 3]) return true;
+	for (int r = 0; r < f->nrects; ++r)
+		if (x >= f->rect[r].x0 && x < f->rect[r].x1 && y >= f->rect[r].y0 && y < f->rect[r].y1) return true;
+	return false;
+}
+
+/* Whether a box overlaps any flat HUD cell or rect */
+static bool flat_overlaps(const StereoFlat *f, const StereoBox *b) {
+	if (cells_touch(f, b)) return true;
+	for (int r = 0; r < f->nrects; ++r)
+		if (b->x0 < f->rect[r].x1 && f->rect[r].x0 < b->x1 && b->y0 < f->rect[r].y1 && f->rect[r].y0 < b->y1) return true;
+	return false;
+}
+
+/* Clear any standing mask pixels occluded by `f` inside `b` and tighten `b`
+ * to the remaining visible pixels; false if nothing of `b` remains */
+static bool clip_to_visible(const StereoFlat *f, uint8_t *mask, StereoBox *b) {
+	int x0 = STEREO_W, y0 = STEREO_H, x1 = 0, y1 = 0;
+	for (int y = b->y0; y < b->y1; ++y) {
+		uint8_t *row = &mask[y * STEREO_W];
+		for (int x = b->x0; x < b->x1; ++x) {
+			if (!row[x]) continue;
+			if (flat_at(f, x, y)) { row[x] = 0; continue; }
+			if (x < x0) x0 = x;
+			if (y < y0) y0 = y;
+			if (x + 1 > x1) x1 = x + 1;
+			if (y + 1 > y1) y1 = y + 1;
+		}
+	}
+	if (x0 >= x1) return false;
+	*b = (StereoBox){ (int16_t)x0, (int16_t)y0, (int16_t)x1, (int16_t)y1 };
+	return true;
 }
 
 /* Two boxes that touch or overlap (a pixel apart counts) */
@@ -130,19 +248,23 @@ static void bodies_join(StereoBodies *out) {
 		}
 }
 
-void stereo_sprites(const GbaVideo *v, int hud_rows, uint8_t *mask, StereoBodies *out) {
+void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out) {
 	GbaBox box[GBA_OBJS];
 	uint8_t want[GBA_OBJS], drew[GBA_OBJS];
 	out->n = 0;
 	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
 	gba_obj_boxes(v, box);
-	for (int n = 0; n < GBA_OBJS; ++n) want[n] = box[n].w && !hud_box(&box[n], hud_rows);
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		StereoBox sb = box_of(&box[n]);
+		want[n] = box[n].w && !hud_box(&box[n], hud_rows, flat) && (!flat || !cells_cover(flat, &sb));
+	}
 	gba_obj_pixels(v, want, mask, drew);
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		if (!drew[n]) continue;
 		StereoBox b = { box[n].x < 0 ? 0 : box[n].x, box[n].y < 0 ? 0 : box[n].y, (int16_t)(box[n].x + box[n].w), (int16_t)(box[n].y + box[n].h) };
 		if (b.x1 > STEREO_W) b.x1 = STEREO_W;
 		if (b.y1 > STEREO_H) b.y1 = STEREO_H;
+		if (flat && flat_overlaps(flat, &b) && !clip_to_visible(flat, mask, &b)) continue;
 		/* (past the most, the rest joined to the last) */
 		if (out->n < STEREO_BODIES) out->box[out->n++] = b;
 		else {
@@ -193,34 +315,39 @@ static void row_pass(const uint32_t *line, const uint8_t *part, int parts, int a
 		if (parts >> part[x] & 1) paint(e, (float)x + s, (float)x + 1 + s, line[x]);
 }
 
-/* The gaps the map leaves beside the row's flat spans, filled from its edge */
-static void gap_fills(const uint32_t *line, const StereoRow *r, float s, const Eye *e) {
+/* One row's world spans drawn for `parts`, with edge gap fills on the side
+ * the shift `s` uncovers (both beside flat spans and at the frame's outer
+ * edges) */
+static void world_row(const uint32_t *line, const uint8_t *part, const StereoRow *r, int parts, float s, const Eye *e) {
 	for (int i = 0; i < r->n; ++i) {
 		int a = r->x[i], b = i + 1 < r->n ? r->x[i + 1] : STEREO_W;
-		if (r->flat[i]) continue;
-		if (i > 0 && s > 0) paint(e, (float)a, (float)a + s, line[a]);
-		if (i + 1 < r->n && s < 0) paint(e, (float)b + s, (float)b, line[b - 1]);
+		if (r->flat[i] || b <= a) continue;
+		if (s > 0 && (parts >> part[a] & 1)) paint(e, (float)a, (float)a + s, line[a]);
+		if (s < 0 && (parts >> part[b - 1] & 1)) paint(e, (float)b + s, (float)b, line[b - 1]);
+		row_pass(line, part, parts, a, b, s, e);
 	}
 }
 
 void stereo_compose(const StereoPicture *p, int eye, float sep, int scale, uint32_t *out) {
 	int w = STEREO_W * scale, all = 1 << STEREO_MAP | 1 << STEREO_SKY | 1 << STEREO_SPRITE;
+	StereoRow rows[STEREO_H];
 	memset(out, 0, sizeof *out * (size_t)w * (size_t)(STEREO_H * scale));
 	for (int y = 0; y < STEREO_H; ++y) {
 		float sky = stereo_shift(eye, sep, stereo_sky_depth(y));
+		float map = stereo_shift(eye, sep, stereo_map_depth(y));
 		const uint32_t *line = &p->picture[y * STEREO_W];
 		const uint8_t *part = &p->part[y * STEREO_W];
 		Eye e = { out, w, y * scale, scale };
-		float map = stereo_shift(eye, sep, stereo_map_depth(y));
+		stereo_row(p->flat, y, &rows[y]);
 		/* (the background at the map's depth first: where it is moved deep, the gap beside the map's edge is its own) */
 		if (p->sky) {
-			row_pass(line, part, 1 << STEREO_SKY, 0, STEREO_W, map, &e);
-			row_pass(line, part, 1 << STEREO_SKY, 0, STEREO_W, sky, &e);
+			world_row(line, part, &rows[y], 1 << STEREO_SKY, map, &e);
+			for (int i = 0; i < rows[y].n; ++i) {
+				int a = rows[y].x[i], b = i + 1 < rows[y].n ? rows[y].x[i + 1] : STEREO_W;
+				if (!rows[y].flat[i] && b > a) row_pass(line, part, 1 << STEREO_SKY, a, b, sky, &e);
+			}
 		}
-		row_pass(line, part, p->sky ? all & ~(1 << STEREO_SKY) : all, 0, STEREO_W, map, &e);
-		StereoRow r;
-		stereo_row(p->flat, y, &r);
-		gap_fills(line, &r, map, &e);
+		world_row(line, part, &rows[y], p->sky ? all & ~(1 << STEREO_SKY) : all, map, &e);
 	}
 	for (int k = 0; k < p->bodies->n; ++k) {
 		const StereoBox *b = &p->bodies->box[k];
@@ -229,9 +356,8 @@ void stereo_compose(const StereoPicture *p, int eye, float sep, int scale, uint3
 			row_pass(&p->picture[y * STEREO_W], &p->part[y * STEREO_W], 1 << STEREO_SPRITE, b->x0, b->x1, s, &(Eye){ out, w, y * scale, scale });
 	}
 	for (int y = 0; y < STEREO_H; ++y) {
-		StereoRow r;
-		stereo_row(p->flat, y, &r);
-		for (int i = 0; i < r.n; ++i)
-			if (r.flat[i]) row_pass(&p->picture[y * STEREO_W], &p->part[y * STEREO_W], all, r.x[i], i + 1 < r.n ? r.x[i + 1] : STEREO_W, 0.0f, &(Eye){ out, w, y * scale, scale });
+		const StereoRow *r = &rows[y];
+		for (int i = 0; i < r->n; ++i)
+			if (r->flat[i]) row_pass(&p->picture[y * STEREO_W], &p->part[y * STEREO_W], all, r->x[i], i + 1 < r->n ? r->x[i + 1] : STEREO_W, 0.0f, &(Eye){ out, w, y * scale, scale });
 	}
 }
