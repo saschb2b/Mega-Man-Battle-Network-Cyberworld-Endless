@@ -46,10 +46,10 @@ So the picture is three kinds of thing, each at a depth of its own:
 
 | What | Its depth (the eyes' parting with the slider at its top, in the frame's pixels) |
 | --- | --- |
-| The moving background: BG3 on a net layer and behind a battle's field (mGBA's tag on each pixel of the core's picture, BG3's or the backdrop's) | Tilted back by its rows behind the map: 5 at the last row, 10 at the first |
+| The moving background: BG3 on a net layer and BG1 behind a battle's field (mGBA's tag on each pixel of the core's picture, that layer's or the `0xFC` backdrop's; in a battle BG3 is the Custom HUD and never sky, issue #1102) | Tilted back by its rows behind the map: 5 at the last row, 10 at the first |
 | The map: the floor's backgrounds, the sprites lying on it (priority 3, and the one-colour blob BN6 lays under one who stands), blended ones, and what the engine draws over the game | By its row, tilted back as BN6's camera looks down on it: 0 at the last row (at the screen, as the HUD), 7.5 at the first, the background 2.5 to 5 behind it at every row |
 | What stands: each sprite drawn plainly (not blended, not lying), outside the HUD's places; sprites that touch or overlap joined into one body (a Navi's or a virus's parts) | Upright, the whole body at the map's depth under its feet (its box's last row): its head no deeper than its feet |
-| The HUD's sprites: priority 0-1 sprites in the HP/PET corner (`0..48`, `0..36`), sprites in an open chat box's rows or a battle's top 40 rows, and priority 0-1 sprites over flat HUD cells (the Custom screen's cursor and buttons, chat portraits) | Flat, at the screen, trimmed to their opaque pixel bounds and merged by row band; sprites already covered by flat cells add no extra rects |
+| The HUD's sprites: priority 0-1 sprites in the HP/PET corner (`0..48`, `0..36`), sprites in an open chat box's rows, priority 0-1 sprites and the priority-2 Emotion Window in a battle's top 40 rows (so jumping enemies like Quaker stay 3D bodies), and priority 0-1 sprites over flat HUD cells (the Custom screen's cursor and buttons, chat portraits) | Flat, at the screen, trimmed to their opaque pixel bounds and merged by row band; sprites already covered by flat cells add no extra rects |
 | BG0's tiles (the chat's text) and those of a BG3 in front of the map's backgrounds (a battle's Custom screen) | Flat, at the screen, each 8x8 cell of the frame with a pixel of theirs |
 
 In town and Lan's HP the background stays the map's (BG3 there may be a

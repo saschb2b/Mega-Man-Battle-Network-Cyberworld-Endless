@@ -14,6 +14,7 @@
 #include "online_visit.h"
 #include "pet_menu.h"
 #include "platform.h"
+#include "stereo.h"
 #include "stereo_scene.h"
 #include "voxel_scene.h"
 
@@ -110,12 +111,12 @@ void emu_picture_draw(int x, int y) {
 	 * at its depth by: the standing sprites', the map's, the moving
 	 * background's by mGBA's tag on the core's own picture, stereo_scene.h) */
 	const uint8_t *standing = stereo_scene_sprites();
-	bool sky = stereo_scene_sky();
+	int sky = stereo_scene_sky();
 #endif
 	for (int i = 0; i < EMU_W * EMU_H; ++i) {
 		uint32_t c = px[i];
 #ifdef __3DS__
-		uint32_t a = !standing ? 0xFFu : standing[i] ? 0xFFu : sky && stereo_sky_tag(v[i]) ? 0x00u : 0x80u;
+		uint32_t a = !standing ? 0xFFu : standing[i] ? 0xFFu : stereo_sky_tag(v[i], sky) ? 0x00u : 0x80u;
 		px[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 #else
 		px[i] = voxel && !hud[i] ? 0 : c | 0xFF000000u;

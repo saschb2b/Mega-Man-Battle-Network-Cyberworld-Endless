@@ -16,16 +16,11 @@
 void stereo_scene_frame(const uint32_t *px);
 #ifdef __3DS__
 /* Where the frame drawn is in 3D, the standing sprites' pixels (1 each;
- * NULL where it is not), and whether the moving background stands behind
- * (a layer's, a battle's): the 3DS's picture carries each pixel's part in
- * its alpha by them */
+ * NULL where it is not), and the moving background's BG index (3 on a net
+ * layer, 1 in a battle, -1 none): the 3DS's picture carries each pixel's
+ * part in its alpha by them */
 const uint8_t *stereo_scene_sprites(void);
-bool stereo_scene_sky(void);
+int stereo_scene_sky(void);
 #endif
-
-/* A pixel of the core's picture tagged by mGBA as BG3's: the moving
- * background (each tagged pixel BG3's or the backdrop where nothing is,
- * measured against the backgrounds decoded in 11 areas) */
-static inline bool stereo_sky_tag(uint32_t c) { return (c >> 24 & 0x08u) && (c >> 28 & 3u) == 3; }
 
 #endif
