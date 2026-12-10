@@ -266,6 +266,9 @@ void home_update(void) {
 	if (hp != was_hp) { D.town_frames = 0; D.home_told = 0; }
 	if (hp) home_entered();
 	megaman_in_pet();
+	/* (a Bring request's Pack chips refreshed before the courier's archive,
+	 * and after BN6's Chip Trader's screen chose a chip) */
+	home_jobs_bring();
 	home_courier_frame();
 	home_gate_frame();
 	home_lab_frame();
@@ -273,8 +276,6 @@ void home_update(void) {
 	home_archive_frame();
 	home_order_watch();
 	if (on_map()) looks_due_frame();
-	/* (after BN6's Chip Trader's screen chose a Bring request's chip) */
-	home_jobs_bring();
 	home_places_frame(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER));
 	town_tint();
 	was_hp = hp;
