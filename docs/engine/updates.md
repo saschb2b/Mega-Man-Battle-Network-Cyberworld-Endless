@@ -48,11 +48,9 @@ next](#what-comes-next).
   It takes no press for half a second, so an A mashed through the menu
   is no update. Later is remembered for that version
   (`settings.ini`'s `update_offered`): the box does not come back.
-- **The title**, after: `New v0.22.0` in the PET's green beside the
-  build's own version until the menu shows (`src/scenes/title_version.c`),
-  then the key hints over the version, SAVES' and the ROMs', get one in
-  that green on top: `SELECT: Update` (each player's own key's name,
-  `src/scenes/title_menu.c`).
+- **The title**, after: a compact BN6 `NEW` badge sits beside `OPTIONS`
+  in the title's menu (`src/scenes/title_menu.c`) once a newer version
+  is found, keeping the bottom corners clear of extra lines.
 - **Options**, opened on the title: the Game page's first line is
   `Update to 0.22.0`, and the first opening after the find puts the
   cursor on it. A opens the box again; Update now there starts the

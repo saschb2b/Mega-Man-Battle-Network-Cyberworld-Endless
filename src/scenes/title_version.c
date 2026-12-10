@@ -14,7 +14,9 @@
 #include "update_text.h"
 #include "version.h"   /* CW_VERSION, from the build (Makefile) */
 
-#define LINE_Y 138   /* the line's top in the picture: over the copyright */
+#define LINE_Y 139   /* quiet metadata strip over the copyright */
+#define MARGIN_X 6
+#define SHADOW rgba(4, 8, 18, 220)
 
 void title_version_tick(bool menu) {
 	update_tick();
@@ -40,22 +42,18 @@ bool title_version_note(char *s, size_t n) {
 	return true;
 }
 
+static void draw_shadowed(int x, int y, const char *s, SDL_Color c) {
+	minifont_draw(x + 1, y + 1, s, SHADOW, 1);
+	minifont_draw(x, y, s, c, 1);
+}
+
 void title_version_draw(int x0, int y0, int saved_depth, bool menu) {
+	(void)menu;
 	char v[40];
-	minifont_draw(x0 + 4, y0 + LINE_Y, version_words(v, sizeof v), rgba(150, 160, 190, 255), 1);
-	/* (a newer version found, beside it, in the PET's green, until the menu's
-	 * rows come over it: then the hints' SELECT: Update says where, title_menu.c) */
-	if (update_version()[0] && !menu) {
-		int at = x0 + 4 + minifont_width(v, 1) + 6;
-		snprintf(v, sizeof v, "%s v%s", update_word(UW_NEW), update_version());
-		minifont_draw(at, y0 + LINE_Y, v, rgba(120, 230, 140, 255), 1);
-	}
-	/* (with a saved run too: CONTINUE's word is where that run stands, this
-	 * the record; hiding it there left a playtester's Layer 7 unsaid,
-	 * session 76) */
+	draw_shadowed(x0 + MARGIN_X, y0 + LINE_Y, version_words(v, sizeof v), rgba(155, 170, 200, 255));
 	int depth = profile.best_depth > saved_depth ? profile.best_depth : saved_depth;
 	if (depth > 0) {
 		snprintf(v, sizeof v, "Best: Layer %d", depth);
-		minifont_draw(x0 + CORE_W - 4 - minifont_width(v, 1), y0 + LINE_Y, v, rgba(255, 230, 90, 255), 1);
+		draw_shadowed(x0 + CORE_W - MARGIN_X - minifont_width(v, 1), y0 + LINE_Y, v, rgba(255, 230, 100, 255));
 	}
 }

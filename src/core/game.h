@@ -48,6 +48,8 @@ bool launcher_start(int mode, const char *rom_dir, void (*begin)(void));
 bool launcher_here(void);
 /* ... over the title, to add BN5 or see the ROMs (its R); false where there is none */
 bool launcher_open(void);
+/* SAVES over the title (saves.h): export, import, cloud sync; false in a run */
+bool saves_open(void);
 /* The ROMs in a headless run's state: those read (`roms` bn6 bn5 bn4,
  * none), and where the ROMs screen is up the cartridges it shows
  * (`cartridges`), the piece under the cursor (`romfocus` bn6, bn5, bn4,

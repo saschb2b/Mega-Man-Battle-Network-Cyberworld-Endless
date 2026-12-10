@@ -130,4 +130,24 @@ MANY = {
         ('expect', 'saved=0'),                                    # the old run is no CONTINUE's any more,
         ('expect', 'cursor=new'),                                 # ... and Lan's room, before a checkpoint, none yet
     ]),
+    # Saves and ROMs open from Options' Game page on the title
+    'options-opens-saves-and-roms': dict(START=FRESH, STEPS=[
+        MENU,
+        ('do', 'press DOWN; wait 6; press A; wait 20'),
+        ('expect', 'screen=options-display'),
+        ('repeat', 'press L; wait 20', 'screen=options-game', 3),
+        ('repeat', 'press UP; wait 6', 'line=roms', 4),
+        ('do', 'press A; wait 20'),
+        ('expect', 'scene=launcher'),
+        ('do', 'press B; wait 20'),
+        ('expect', 'scene=title'),
+        ('do', 'press SELECT; wait 20'),
+        ('expect', 'screen=options-game'),
+        ('repeat', 'press UP; wait 6', 'line=saves', 4),
+        ('do', 'press A; wait 20'),
+        ('expect', 'scene=saves'),
+        ('do', 'press B; wait 20'),
+        ('expect', 'scene=title'),
+        ('expect', 'title=menu'),
+    ]),
 }

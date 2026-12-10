@@ -582,7 +582,8 @@ its own), **Touch controls** where there is a touch screen (below),
 **Fast forward**'s speed ([Fast forward](#fast-forward)),
 **Statistics**, your answer to the statistics' question, where the game
 can send them, **Discord** on Windows, Linux and macOS ([Discord](#discord)),
-and in a run **Return to title** (above). Left and Right turn a line's value, kept at once; B
+and in a run **Return to title** (above) — or on the title, **Saves** and
+(where the launcher is present) **ROMs**. Left and Right turn a line's value, kept at once; B
 leaves (on a phone, the touch controls' B), and Options opens again on
 the page and line you left. **START** (or a tap on START:DEFAULT) puts a
 page's lines back as they came, after a Yes: Fullscreen, Controls and
@@ -1880,8 +1881,8 @@ with its picture: Left and Right turn the pages, Up and Down scroll a
 long one, SELECT shows the picture full size. Its buttons say
 what they do: **Update now** (A) or **Later** (B), or **Download** where
 your copy updates from the download page. Later is kept for that
-version, so the box does not come back; the title's key hints then show
-**Update** on SELECT, and **Options** on the title opens on a line for
+version, so the box does not come back; a **NEW** badge then sits beside
+**OPTIONS** on the title's menu, and **Options** on the title opens on a line for
 it, **Update to 0.22.0**, whose A shows the box again. What **Update
 now** does on your system:
 

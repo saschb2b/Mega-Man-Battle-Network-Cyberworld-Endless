@@ -60,8 +60,14 @@ int options_lines(int kinds[LINES_MAX]) {
 		if (analytics_ask_here()) kinds[n++] = LINE_STATS;
 		if (update_here()) kinds[n++] = LINE_UPDATES;
 		if (discord_here()) kinds[n++] = LINE_DISCORD;
-		/* (in a run: the way to the title, last as a way out stands) */
+		/* (in a run: the way to the title; on the title: Saves and ROMs) */
 		if (emu_title_offered()) kinds[n++] = LINE_TITLE;
+		else {
+			kinds[n++] = LINE_SAVES;
+#ifndef __3DS__
+			if (launcher_here()) kinds[n++] = LINE_ROMS;
+#endif
+		}
 	}
 	/* (no Done: B leaves, as everywhere in BN6) */
 	return n;
@@ -102,6 +108,8 @@ void options_open(void) {
 		O.page = PAGE_GAME;
 		O.at[PAGE_GAME] = 0;
 	}
+	int kinds[LINES_MAX], n = options_lines(kinds);
+	if (O.at[O.page] >= n) O.at[O.page] = n > 0 ? n - 1 : 0;
 	scroll();
 	/* (the finger that opened it presses nothing more) */
 	touch_release();
@@ -266,7 +274,12 @@ static void turn(int kind, int dir) {
 	case LINE_FAST: fast_keep(fast_speed_next(fast_speed(), dir)); break;
 	case LINE_VIBRATION: feel_keep(kind, feel_level_next(feel_level(), dir)); break;
 	case LINE_TRIGGERS: feel_keep(kind, !feel_triggers()); break;
-	case LINE_UPDATES: update_set_on(!update_on()); break;
+	case LINE_UPDATES: {
+		bool had = update_line_shown();
+		update_set_on(!update_on());
+		if (had && !update_line_shown() && O.at[O.page] > 0) { --O.at[O.page]; scroll(); }
+		break;
+	}
 	case LINE_DISCORD: discord_set_on(!discord_on()); break;
 	case LINE_TOUCH: touch_keep(!touch_off()); break;
 	case LINE_RUN: run_keep(!run_always()); break;
@@ -331,9 +344,19 @@ static void ask(bool leaving) {
 	audio_sfx(SFX_SELECT);
 }
 
+/* Options away into another title screen (Saves or ROMs) */
+static void leave_into(void) {
+	kept_page = O.page;
+	memcpy(kept_at, O.at, sizeof kept_at);
+	O.open = false;
+	audio_sfx(SFX_SELECT);
+}
+
 static void choose(void) {
 	switch (options_line_kind()) {
 	case LINE_TITLE: ask(true); break;
+	case LINE_SAVES: if (saves_open()) leave_into(); break;
+	case LINE_ROMS: if (launcher_open()) leave_into(); break;
 	case LINE_CONTROLS: controls_open(); audio_sfx(SFX_SELECT); break;
 	/* (the statistics' question over the page, its cursor on the answer as
 	 * it stands: what is sent is read before a yes) */

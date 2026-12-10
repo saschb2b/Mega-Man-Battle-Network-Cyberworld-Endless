@@ -35,8 +35,8 @@ stays as a file. Respect for the player's time: three views (home,
 compare, result), only the buttons that can be used, the cursor on the
 likelier answer, and a found copy asked about once, not at every start.
 
-SAVES opens with L on the title (Q on a keyboard; the line of keys under
-the menu names it), and in the browser also from the page's menu. It
+SAVES opens from Options' Game page on the title (or with the L shortcut,
+Q on a keyboard), and in the browser also from the page's menu. It
 opens over the title or the ROMs screen, never in a run, and stays off
 the title's menu, whose rows are drawn from the ROM. A run's way there
 is Options' Return to title

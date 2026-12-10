@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-10T21:38:00Z
+* **Update**: code/screens.md (title logo smooth upward glide, CONTINUE PET pill, PRESS ANY KEY prompt), code/update.md (NEW badge beside OPTIONS on the title), engine/saves.md (SAVES from Options' Game page on the title), engine/updates.md (NEW badge beside OPTIONS replacing title key hints), GUIDE.md (Saves and ROMs in Options on the title, NEW badge for updates).
