@@ -3,7 +3,7 @@ type: Tool
 title: "Agents' tools: build, play, capture and compare in a call"
 description: "The `cyberworld` MCP server (`tools/cw_mcp.py`; `tools/cw.py` from a shell), whose `shot`, `play` and `build` capture a screen by route, keep a playtest, compare commits or build in one call, answering in words and a picture."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:15:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T12:55:00Z }
 ---
 
 # Agents' tools: build, play, capture and compare in a call

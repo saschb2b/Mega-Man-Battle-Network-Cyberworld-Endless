@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-10
+* **Update**: code/tools.md (`.agents/skills.json` and `.agents/plugins/cyberworld/` rows: Antigravity discovers `.claude/skills/` and the `cyberworld` MCP server without duplicating them), devtools/agents-tools.md (Antigravity's workspace plugin for the `cyberworld` MCP server).
+
 ## 2026-12-08
 * **Add**: engine/zipped-roms.md (a ROM in a .zip read as it is: rom_file.c's member, inflate.c, where it holds, RecompLauncher, the tests). **Update**: engine/recomplauncher.md (the inputs take .zip), code/core.md (rom_file.c and inflate.c), code/tests.md (test_rom_file.c), GUIDE.md (a ROM may stay zipped).
 * **Add**: engine/recomplauncher.md (RecompLauncher: recomplauncher.json, --rom and --xrom, the updater and the ROMs screen under the launcher, the release's files). **Update**: engine/updates.md (RecompLauncher's row in each copy's way), code/platforms.md (recomplauncher.json's row, the macOS zip), GUIDE.md (RecompLauncher under Install).
