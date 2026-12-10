@@ -84,6 +84,32 @@ static int person_script(TextArchive *t, const PlaceFolk *p) {
 static struct { int group, number, x, y, front, script; uint32_t archive; } keeper[KEEPERS];
 static int nkeepers;
 
+/* a settling Bring asker keeps a text archive of its own, rewritten in place
+ * whenever the Pack changes during the visit (an archived chip ordered at
+ * AsterLand's counter, or moved out of a folder: issue #1097) */
+#define BRING_TEXT 1280
+static struct { int group, number, asker, face; uint32_t text; const char *plain; } bring_npc;
+
+static bool is_bring_settler(const PlaceFolk *p) {
+	int a = p->asker - 1;
+	return a >= 0 && a < JOB_ASKERS && job_talk[a].mode == JOB_TALK_SETTLE && job_talk[a].job.kind == JOB_BRING;
+}
+
+void indoors_bring_refresh(void) {
+	if (!bring_npc.text) return;
+	static TextArchive t;
+	static uint8_t out[TEXT_ARCHIVE_MAX];
+	ta_begin(&t);
+	ta_script(&t);
+	uint8_t on[] = { 0xF0, 0x00, 0 };   /* ts_jump to the entry script */
+	int at = t.len + 2;
+	ta_bytes(&t, on, sizeof on);
+	int to = job_script(&t, bring_npc.asker, bring_npc.face, bring_npc.plain);
+	if (at < TEXT_MAX_BYTES) t.buf[at] = (uint8_t)to;
+	int n = ta_build(&t, out);
+	if (n > 0 && n <= BRING_TEXT) emu_write(bring_npc.text, out, (size_t)n);
+}
+
 static void keeper_note(int group, int number, const PlaceFolk *p, uint32_t archive, int script) {
 	for (int i = 0; i < nkeepers; ++i)
 		if (keeper[i].group == group && keeper[i].number == number && keeper[i].x == p->folk.x && keeper[i].y == p->folk.y) {
@@ -104,6 +130,7 @@ static void keeper_note(int group, int number, const PlaceFolk *p, uint32_t arch
 /* the people of map (group, number) (place_lines.c) into `npcs`, their
  * words in a text archive of their own, written where allocation is */
 static void people(int group, int number, NpcList *npcs) {
+	if (bring_npc.text && bring_npc.group == group && bring_npc.number == number) bring_npc.text = 0;
 	static TextArchive text;
 	ta_begin(&text);
 	int who[MAX_FOLK], script[MAX_FOLK], n = 0;
@@ -111,16 +138,31 @@ static void people(int group, int number, NpcList *npcs) {
 	for (int i = 0; i < place_nfolk && n < MAX_FOLK; ++i)
 		if (place_folk[i].group == group && place_folk[i].number == number) {
 			who[n] = i;
-			script[n++] = person_script(&text, &place_folk[i]);
+			script[n++] = is_bring_settler(&place_folk[i]) ? -1 : person_script(&text, &place_folk[i]);
 		}
 	uint32_t words = n ? ta_commit(&text) : 0;
 	for (int k = 0; k < n && words && npcs->n < 16; ++k) {
 		const PlaceFolk *p = &place_folk[who[k]];
 		const Folk *f = &p->folk;
 		if (!npc_need_sprite(npcs, f->cat, f->sprite)) continue;
-		npcs->script[npcs->n++] = p->counter ? npc_counter_talker(f->cat, f->sprite, f->x, f->y, 0, f->face, words, script[k], 0, p->counter)
-			: npc_talker(f->cat, f->sprite, f->x, f->y, 0, f->face, words, script[k], -1, false);
-		if (p->counter) keeper_note(group, number, p, words, script[k]);
+		uint32_t arch = words;
+		int sc = script[k];
+		if (sc < 0) {
+			static const uint8_t empty[BRING_TEXT] = { 2, 0, 0xE6 };
+			bring_npc.text = mapslot_alloc(empty, (int)sizeof empty);
+			bring_npc.group = group;
+			bring_npc.number = number;
+			bring_npc.asker = p->asker - 1;
+			bring_npc.face = f->sprite - 0x20;
+			bring_npc.plain = f->words;
+			indoors_bring_refresh();
+			arch = bring_npc.text;
+			sc = 0;
+		}
+		if (!arch) continue;
+		npcs->script[npcs->n++] = p->counter ? npc_counter_talker(f->cat, f->sprite, f->x, f->y, 0, f->face, arch, sc, 0, p->counter)
+			: npc_talker(f->cat, f->sprite, f->x, f->y, 0, f->face, arch, sc, -1, false);
+		if (p->counter) keeper_note(group, number, p, arch, sc);
 	}
 }
 
