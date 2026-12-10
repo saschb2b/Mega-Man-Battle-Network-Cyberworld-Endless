@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-10T12:55:00Z
+* **Update**: code/tools.md (`.agents/skills.json` and `.agents/plugins/cyberworld/` rows: Antigravity discovers `.claude/skills/` and the `cyberworld` MCP server without duplicating them), devtools/agents-tools.md (Antigravity's workspace plugin for the `cyberworld` MCP server).
