@@ -279,21 +279,25 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   the green triangle before it; and what the last run opened marked NEW
   as E-Mail marks a new mail (orange capitals over dark red, measured
   from it).
-- The run's summary is BN6's RESULT in two beats, as RESULT gives its
-  record and then what it got, A turning from one to the next: RESULT
-  (how the run ended and by whom in SubChip's flat panel, the layer
-  reached and the counts in the window, MegaMan's word in the NAVIGATOR
-  box) and RECORDS (the Library and the best in the window, what the run
-  opened under them, each marked NEW as the setup marks it, and the
-  closest goal in the information box). A helped run's helpers stand on
-  RESULT's band as its note. Like RESULT it waits for A, but without
-  RESULT's PRESS (A) BUTTON: no screen of ours names A. A dive's end
-  (issue #769) is the same screen with the dive's band, DEEP NET: "The
-  dive is over" in the panel, and in the window the layer reached, the
-  crew's battles ("2 of 3 won") and the dive's place on the week's
-  Board as the server answers it ("Asking..." for up to six seconds,
-  then "3rd", or "No link"), MegaMan's word that the portal is open
-  again; RECORDS as for any dive.
+- The run's summary ([Run summary screens elsewhere](summary-screens.md)) is
+  Options' tabbed PET grammar (`look_tabs` with RESULT and RECORDS, turned
+  by L and R or Left and Right, B returning from RECORDS, A and START
+  stepping RESULT -> RECORDS -> title, an orange NEW mark on the RECORDS
+  tab when unlocks or a new best wait): RESULT puts the cause of defeat
+  (or victory) first in a hero showcase — STATUS's white-framed slot on
+  the left with the killer guardian's mugshot (or a 1:1 battle snapshot
+  centred on the killer enemy for viruses and mugshot-less foes, or
+  MegaMan with EQUIP's corners on victory) beside a navy dossier naming
+  the outcome tag, fight kind, bold culprit name, area and remaining HP
+  bar — followed by a three-column telemetry strip (Reached, Viruses,
+  Navis; or Reached, Crew, Board on a weekly dive, issue #769) and
+  MegaMan's full-width NAVIGATOR box with run modifiers (`HELP`, `OFF`,
+  `THREAT`) in a header `look_tag`, keeping the top band clear of stripes.
+  RECORDS pairs Library and Best (`This week` on a dive) cards over the
+  run's `NEW` unlocks (or the run's Folder, Form and Net loadout when
+  nothing unlocked) and the `INFORMATION` box with the run's `SEED` in its
+  header `look_tag` and the closest goal on its page. Like BN6's RESULT it
+  waits for A, without naming A.
 - Over a battle's field, a crewmate's name and HP stand beside his
   MegaMan as BN6 writes an enemy's HP under it, in BN6's own digits; BN6
   places one label per actor and never stacks actors in a column, so

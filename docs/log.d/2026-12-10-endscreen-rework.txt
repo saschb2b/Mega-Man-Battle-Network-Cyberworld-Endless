@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-10T14:55:00Z
+* **Update**: engine/summary-screens.md (new: cross-game UX research and 240x160 PET redesign for RESULT and RECORDS), engine/index.md (its line), engine/ui.md (reworked tabbed run summary, culprit showcase, header tags), code/director.md (battle_defeat.c), code/screens.md (title_summary.c rework).
