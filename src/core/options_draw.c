@@ -254,19 +254,27 @@ static const char *field_note(int kind) {
 	return options_word(reach_wide() ? OW_REACH_WIDE_NOTE : OW_REACH_BN6_NOTE);
 }
 
+static const char *audio_note(int kind) {
+	switch (kind) {
+	case LINE_SOUND: return options_word(sound_filter() == SOUND_MGBA ? OW_MGBA_NOTE : sound_filter() == SOUND_SOFT ? OW_SOFT_NOTE : OW_GBA_NOTE);
+	case LINE_OUTPUT: return options_word((OptionsWord)(OW_SPEAKERS_NOTE + sound_output()));
+	case LINE_MUSIC: return options_word(level_note(sound_heard_music(), OW_MUSIC_ON_NOTE, OW_MUSIC_LOW_NOTE, OW_MUSIC_OFF_NOTE));
+	case LINE_EFFECTS: return options_word(level_note(sound_heard_effects(), OW_EFFECTS_ON_NOTE, OW_EFFECTS_LOW_NOTE, OW_EFFECTS_OFF_NOTE));
+	case LINE_VIBRATION: return options_word(feel_level() == FEEL_OFF ? OW_VIBRATION_OFF_NOTE : OW_VIBRATION_ON_NOTE);
+	case LINE_TRIGGERS: return options_word(feel_triggers() ? OW_TRIGGERS_ON_NOTE : OW_TRIGGERS_OFF_NOTE);
+	default: return NULL;
+	}
+}
+
 static const char *note_words(int kind) {
+	const char *audio = audio_note(kind);
+	if (audio) return audio;
 	switch (kind) {
 	case LINE_CONTROLS: return options_word(OW_CONTROLS_NOTE);
 	case LINE_STATS: return analytics_word(AW_ROW_NOTE);
 	case LINE_UPDATE: return update_note();
 	case LINE_UPDATES: return update_word(update_on() ? UW_ON_NOTE : UW_OFF_NOTE);
-	case LINE_SOUND: return options_word(sound_filter() == SOUND_MGBA ? OW_MGBA_NOTE : sound_filter() == SOUND_SOFT ? OW_SOFT_NOTE : OW_GBA_NOTE);
-	case LINE_OUTPUT: return options_word((OptionsWord)(OW_SPEAKERS_NOTE + sound_output()));
-	case LINE_MUSIC: return options_word(level_note(sound_heard_music(), OW_MUSIC_ON_NOTE, OW_MUSIC_LOW_NOTE, OW_MUSIC_OFF_NOTE));
-	case LINE_EFFECTS: return options_word(level_note(sound_heard_effects(), OW_EFFECTS_ON_NOTE, OW_EFFECTS_LOW_NOTE, OW_EFFECTS_OFF_NOTE));
 	case LINE_FAST: return options_word(fast_speed() > FAST_OFF ? OW_FAST_ON_NOTE : OW_FAST_OFF_NOTE);
-	case LINE_VIBRATION: return options_word(feel_level() == FEEL_OFF ? OW_VIBRATION_OFF_NOTE : OW_VIBRATION_ON_NOTE);
-	case LINE_TRIGGERS: return options_word(feel_triggers() ? OW_TRIGGERS_ON_NOTE : OW_TRIGGERS_OFF_NOTE);
 	case LINE_TOUCH: return options_word(touch_off() ? OW_TOUCH_OFF_NOTE : OW_TOUCH_AUTO_NOTE);
 	case LINE_RUN:
 	case LINE_REACH: return field_note(kind);

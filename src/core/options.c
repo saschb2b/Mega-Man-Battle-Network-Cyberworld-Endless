@@ -258,6 +258,17 @@ void cw_set_sound(int filter);
 EMSCRIPTEN_KEEPALIVE void cw_set_sound(int filter) { options_sound_keep((unsigned)filter < SOUND_FILTER_COUNT ? (SoundFilter)filter : SOUND_GBA, false); }
 #endif
 
+/* Toggles automatic update checks, keeping the cursor on Updates if the
+ * pending-update line at row 0 disappears. */
+static void toggle_updates(void) {
+	bool had = update_line_shown();
+	update_set_on(!update_on());
+	if (had && !update_line_shown() && O.at[O.page] > 0) {
+		--O.at[O.page];
+		scroll();
+	}
+}
+
 /* A line's value turned (`dir`: +1 Right, TURN_PRESS A or a tap, -1 Left) and kept */
 static void turn(int kind, int dir) {
 	switch (kind) {
@@ -274,12 +285,7 @@ static void turn(int kind, int dir) {
 	case LINE_FAST: fast_keep(fast_speed_next(fast_speed(), dir)); break;
 	case LINE_VIBRATION: feel_keep(kind, feel_level_next(feel_level(), dir)); break;
 	case LINE_TRIGGERS: feel_keep(kind, !feel_triggers()); break;
-	case LINE_UPDATES: {
-		bool had = update_line_shown();
-		update_set_on(!update_on());
-		if (had && !update_line_shown() && O.at[O.page] > 0) { --O.at[O.page]; scroll(); }
-		break;
-	}
+	case LINE_UPDATES: toggle_updates(); break;
 	case LINE_DISCORD: discord_set_on(!discord_on()); break;
 	case LINE_TOUCH: touch_keep(!touch_off()); break;
 	case LINE_RUN: run_keep(!run_always()); break;
