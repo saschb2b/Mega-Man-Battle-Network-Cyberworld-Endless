@@ -17,6 +17,7 @@
 #ifdef __3DS__
 #include "present_3ds.h"
 #endif
+#include "stereo.h"
 #include "stereo_scene.h"
 #include "voxel_scene.h"
 
@@ -63,7 +64,7 @@ static SDL_Texture *tex;
 #ifdef __3DS__
 /* ABGR8888 (`src`) to ARGB8888 (`dst`), setting each pixel's 3D alpha where
  * `standing` is present; split by mode so the hot 2D path runs branch-free */
-static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t *standing, bool sky, uint32_t *dst) {
+static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t *standing, int sky_bg, uint32_t *dst) {
 	if (!standing) {
 		for (int i = 0; i < EMU_W * EMU_H; i += 4) {
 			uint32_t c0 = src[i], c1 = src[i + 1], c2 = src[i + 2], c3 = src[i + 3];
@@ -74,9 +75,9 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 		}
 		return;
 	}
-	if (sky) {
+	if (sky_bg >= 0) {
 		for (int i = 0; i < EMU_W * EMU_H; ++i) {
-			uint32_t c = src[i], a = standing[i] ? 0xFFu : stereo_sky_tag(tags[i]) ? 0x00u : 0x80u;
+			uint32_t c = src[i], a = standing[i] ? 0xFFu : stereo_sky_tag(tags[i], sky_bg) ? 0x00u : 0x80u;
 			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 		}
 		return;

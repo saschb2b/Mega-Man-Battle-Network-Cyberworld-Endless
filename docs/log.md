@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-10
+* **Update**: engine/stereo.md (battle moving background is BG1 plus 0xFC backdrop, never BG3 Custom HUD; priority-2 jumping enemies in a battle's top 40 rows stay 3D bodies while the Emotion Window stays flat; issue #1102).
 * **Update**: world/level-design/side-pieces.md (CopyBot Comp's ring spikes record other-height floor as non-floor so ladder clusters never land on a platform's floor or corners, #1096).
 * **Update**: engine/summary-screens.md (new: cross-game UX research and 240x160 PET redesign for RESULT and RECORDS), engine/index.md (its line), engine/ui.md (reworked tabbed run summary, culprit showcase, header tags), code/director.md (battle_defeat.c), code/screens.md (title_summary.c rework).
 * **Update**: engine/stereo.md (keep 3D active during dialogue boxes and battle Custom screen, clip standing bodies against flat HUD, trim/merge corner HUD sprites, scissor eyes and draw world-only sheared passes with texel-centre gap fills for #1089, #1090, #1091).
