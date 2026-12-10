@@ -238,6 +238,19 @@ static bool spans_ready(Present3dsStereo *st, bool *three_d) {
 	return *three_d && osGet3DSliderState() > 0.0f && make_spans && make_spans(st);
 }
 
+/* Clip an eye's draws to the game's screen rectangle in PICA200's rotated
+ * framebuffer coords so shifted quads never bleed into the pillarboxes */
+static void eye_scissor(const Place *p, bool on) {
+	if (!on) { C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0); return; }
+	u32 x0 = (u32)(p->x0 > 0 ? p->x0 + 0.5f : 0.0f);
+	u32 y0 = (u32)(p->y0 > 0 ? p->y0 + 0.5f : 0.0f);
+	u32 x1 = (u32)(p->x0 + (float)cw * p->sx + 0.5f);
+	u32 y1 = (u32)(p->y0 + (float)ch * p->s + 0.5f);
+	if (x1 > GSP_SCREEN_HEIGHT_TOP) x1 = GSP_SCREEN_HEIGHT_TOP;
+	if (y1 > GSP_SCREEN_WIDTH) y1 = GSP_SCREEN_WIDTH;
+	C3D_SetScissor(GPU_SCISSOR_NORMAL, y0, x0, y1, x1);
+}
+
 void present3ds_frame(bool fill, bool stretch, bool sync) {
 	/* (none once the system asks the game to close: the HOME Menu has the
 	 * GPU then, and waiting on it hung the console, a frame drawn after
@@ -280,12 +293,6 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	quads = 0;
 	float s = fill ? (float)GSP_SCREEN_WIDTH / (float)ch : 1.0f, sx = stretch ? (float)GSP_SCREEN_HEIGHT_TOP / (float)cw : s;
 	Place place = { ((float)GSP_SCREEN_HEIGHT_TOP - cw * sx) / 2, ((float)GSP_SCREEN_WIDTH - ch * s) / 2, sx, s };
-	u32 sc_x0 = (u32)(place.x0 > 0 ? place.x0 + 0.5f : 0.0f);
-	u32 sc_y0 = (u32)(place.y0 > 0 ? place.y0 + 0.5f : 0.0f);
-	u32 sc_x1 = (u32)(place.x0 + (float)cw * place.sx + 0.5f);
-	u32 sc_y1 = (u32)(place.y0 + (float)ch * place.s + 0.5f);
-	if (sc_x1 > GSP_SCREEN_HEIGHT_TOP) sc_x1 = GSP_SCREEN_HEIGHT_TOP;
-	if (sc_y1 > GSP_SCREEN_WIDTH) sc_y1 = GSP_SCREEN_WIDTH;
 	C2D_Image img = { &tex, &sub };
 	/* (each eye: the left's on the screen's own target, the right's on its other in 3D) */
 	for (int eye = -1; eye <= (three_d ? 1 : -1); eye += 2) {
@@ -294,14 +301,13 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 		C2D_SceneBegin(t);
 		canvas_blend(true);
 		if (layered) {
-			/* (clip to the game's viewport in PICA200's rotated framebuffer coords so shifted quads never bleed into the pillarboxes) */
-			C3D_SetScissor(GPU_SCISSOR_NORMAL, sc_y0, sc_x0, sc_y1, sc_x1);
+			eye_scissor(&place, true);
 			eye_draw(&st, eye, &place);
 		} else {
 			C2D_DrawImageAt(img, place.x0, place.y0, 0.5f, NULL, sx, s);
 		}
 		canvas_blend(false);
-		if (layered) C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0);
+		if (layered) eye_scissor(&place, false);
 	}
 	part(layered ? "eyes in 3d" : "eyes");
 	if (layered && platform_frame_log) {
