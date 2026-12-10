@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-10
+* **Add**: game/real-op.md (Operation Battle engine, SciLab Link Relay Protocols 1-3, Battle Lab Real-Op toggle), game/index.md (its line), rom/battle.md (Operation Battle hooks and BattleHand addresses), code/director.md (op_battle and relay files), code/core.md (run_relay.c), code/net-and-map.md (net_relay.c), code/layer.md (relay_words.c).
 * **Update**: devtools/profiling.md (December 2026 start and layer optimizations: ROM hash cache, sorted claims, direct ROM free-space checks, table CRC32, and byte-identical layer generation speedups), engine/stereo.md (shared OAM scan, precomputed flat bands, and 2D fast path when the 3D slider is down).
 * **Update**: code/director.md (`director_map_art.c`), engine/ui.md (the layer's map in the PET's look), game/fidelity.md (the redesigned Layer map).
 * **Update**: engine/stereo.md (battle moving background is BG1 plus 0xFC backdrop, never BG3 Custom HUD; priority-2 jumping enemies in a battle's top 40 rows stay 3D bodies while the Emotion Window stays flat; issue #1102).
