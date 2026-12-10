@@ -14,6 +14,7 @@
 #include "emu.h"
 #include "job_words.h"
 #include "layer_objs.h"
+#include "op_battle.h"
 #include "order_sort.h"
 #include "reward_pick.h"
 #include "weekly.h"
@@ -63,6 +64,7 @@ void events_install(void) {
 	if (done) return;
 	done = true;
 	emu_hook_event(BN6_ENTER_MAP, EV_MAP_ENTER);
+	op_battle_install();
 	emu_hook(BN6_SET_EVENT_FLAG, flag_set, NULL);
 	emu_hook_event(BN6_GIVE_ITEM, EV_ITEM_GIVEN);
 	xchips_wide_given(EV_CHIP_GIVEN_WIDE);

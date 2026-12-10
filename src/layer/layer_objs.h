@@ -83,6 +83,15 @@
 #define LAYER_TOURNEY_IN_FLAG   0x14E0
 #define LAYER_TOURNEY_WON_FLAG  0x14E1
 #define LAYER_TOURNEY_LOST_FLAG 0x14E2
+/* SciLab's Link Relay on the layer (docs/game/real-op.md): entered, won,
+ * lost, and prize taken (cleared as a layer begins); RELAY_RANK_FLAG is
+ * run-wide (2 bits at 0x14F9..0x14FA: Protocols 1-3, never cleared per
+ * layer). */
+#define LAYER_RELAY_IN_FLAG     0x14F5
+#define LAYER_RELAY_WON_FLAG    0x14F6
+#define LAYER_RELAY_LOST_FLAG   0x14F7
+#define LAYER_RELAY_TAKEN_FLAG  0x14F8
+#define RELAY_RANK_FLAG         0x14F9
 /* A Glitch warp's looks: BN6's own pads (sprite list 7), the first its
  * own, the others it glitches into (docs/game/glitch-layer.md) */
 #define GLITCH_LOOKS 3

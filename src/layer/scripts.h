@@ -211,6 +211,11 @@ int ta_tourney_fan(TextArchive *t, int k, int face, int won, int lost);
  * director's cue for BN4's bracket; switched off once the tournament is
  * entered (`entered` set) */
 int ta_tourney_projector(TextArchive *t, int study, int entered);
+/* SciLab Link Relay's Mr.Prog (relay_words.c; docs/game/real-op.md): a box
+ * of welcome then `asked` set, the director's cue for Dad's call, terms
+ * and the question; once won without taking (`won`), re-opens the pick;
+ * once taken (`taken`) or lost (`lost`), a closing line. */
+int ta_relay(TextArchive *t, int asked, int won, int taken, int lost);
 /* The exit pad that leads to the run's Glitch layer too, checked with A,
  * and the copy at that layer's heart (glitch_words.c): what MegaMan
  * senses, what the copy's data holds (`v`, its three chips named), the

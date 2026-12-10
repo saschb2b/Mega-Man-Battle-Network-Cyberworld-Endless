@@ -265,6 +265,13 @@ bool run_tourney_at(int depth);
  * plays; --dev tourneyrank=N, its rank whatever the run has won, -1 none) */
 extern bool run_debug_bracket, run_debug_bracket_yes;
 extern int run_debug_tourney_rank;
+/* Whether the run's layer at `depth` (a normal layer's) holds Dad's SciLab
+ * Link Relay (docs/game/real-op.md): an optional Operation Battle event off
+ * the way on an act's first layer from Act 2 onward (~1 in 3 acts, guaranteed
+ * at least once per endless cycle), never on a Glitch or Tournament layer. */
+bool run_relay_at(int depth);
+extern bool run_debug_relay, run_debug_relay_yes;
+extern int run_debug_relay_rank;
 /* A tournament's bracket (docs/game/tournament.md, The entrants): its
  * three Navis in their rounds' order, each at the version and HP he is
  * fought at, and four more to fill BN4's eight places, who lose their

@@ -10,7 +10,9 @@
 #include "reward_pick.h"
 
 const char *reward_pick_title(int kind) {
-	static const char *const titles[PICK_KINDS] = { "PROGRAM DATA", "VAULT", "CHIP ORDER", "OFFICIAL VAULT", "SERVER DATA", "GLITCH DATA", "GIFT" };
+	static const char *const titles[PICK_KINDS] = {
+		"PROGRAM DATA", "VAULT", "CHIP ORDER", "OFFICIAL VAULT", "SERVER DATA", "GLITCH DATA", "GIFT", "SYNCHRO DATA",
+	};
 	return kind >= 0 && kind < PICK_KINDS ? titles[kind] : "";
 }
 

@@ -23,6 +23,7 @@ PickState RP;
 static PickOffer offers[PICK_KINDS];
 static bool offered[PICK_KINDS];
 static int due = -1;   /* a choice's script to start, once the game takes it */
+static void (*pick_cb)(int idx);   /* dynamic pick callback (NULL for archive scripts) */
 
 void reward_pick_offer(int kind, const PickOffer *o) {
 	if (kind < 0 || kind >= PICK_KINDS || !o) return;
@@ -103,6 +104,13 @@ static void open_kind(int kind) {
 	count_held();
 }
 
+void reward_pick_open_cb(int kind, const PickOffer *o, void (*on_pick)(int idx)) {
+	if (kind < 0 || kind >= PICK_KINDS || !o || o->n == 0) return;
+	reward_pick_offer(kind, o);
+	pick_cb = on_pick;
+	open_kind(kind);
+}
+
 /* The pick its script asked for: its kind's bits and REWARD_PICK_FLAG as
  * SetEventFlag set them (director_pick_flag), never as the flags read.
  * BN6's own save (BN6_SAVE_GAME, after every trade among others)
@@ -139,8 +147,14 @@ void director_pick_watch(void) {
 	if (kind < PICK_KINDS && offered[kind] && offers[kind].n > 0) open_kind(kind);
 }
 
-static void choose(int script) {
+static void choose(int script, int idx) {
 	RP.up = false;
+	if (pick_cb) {
+		void (*cb)(int) = pick_cb;
+		pick_cb = NULL;
+		cb(idx);
+		return;
+	}
 	due = script;
 }
 
@@ -158,12 +172,12 @@ void director_pick_keys(uint32_t keys) {
 	else if (now & KEY_DOWN) RP.cursor = (RP.cursor + 1) % rows;
 	else if ((now & KEY_A) && ready) {
 		/* (the choice's script, or the skip's from its row) */
-		choose(RP.cursor < RP.o.n ? RP.o.c[RP.cursor].script : RP.o.skip);
+		choose(RP.cursor < RP.o.n ? RP.o.c[RP.cursor].script : RP.o.skip, RP.cursor);
 	} else if (now & KEY_B) {
 		/* (a skip with a row: B goes to it, A takes it; a vault's leaves) */
 		if (RP.o.frags > 0) RP.cursor = RP.o.n;
-		else if (RP.o.skip == PICK_B_LEAVES) choose(-1);
-		else if (RP.o.skip >= 0) choose(RP.o.skip);
+		else if (RP.o.skip == PICK_B_LEAVES) choose(-1, -1);
+		else if (RP.o.skip >= 0) choose(RP.o.skip, -1);
 	}
 	if (RP.cursor != was) RP.moved = RP.t;
 }
@@ -173,6 +187,7 @@ bool director_pick_shown(void) { return RP.up; }
 void director_pick_shut(void) {
 	RP.up = false;
 	due = -1;
+	pick_cb = NULL;
 	asked = false;
 	asked_kind = 0;
 }
@@ -184,7 +199,7 @@ void director_pick_shut(void) {
  * what that row is (`pickof` chip, program, hp or skip), and whether an A
  * would take it yet. Reads alone. */
 void director_pick_describe(FILE *f) {
-	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift" };
+	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift", "relay" };
 	static const char *const what[3] = { "chip", "program", "hpmemory" };
 	static const char *const of[3] = { "chip", "program", "hp" };
 	if (!RP.up) return;

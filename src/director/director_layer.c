@@ -329,7 +329,7 @@ static void layer_flags_clear(void) {
 	static const int flags[] = { LAYER_TOLD_FLAG, LAYER_DEALER_TOLD_FLAG, LAYER_VENDOR_TOLD_FLAG, LAYER_HEAL_TOLD_FLAG, LAYER_VAULT_FLAG,
 		LAYER_OFFICIAL_FLAG, LAYER_DUEL_CALLED_FLAG, LAYER_PCODE_FLAG, LAYER_NUMBER_SEALED_FLAG, LAYER_DARK_TAKEN_FLAG, LAYER_SERVER_WON_FLAG,
 		LAYER_SERVER_TAKEN_FLAG, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, LAYER_TOURNEY_IN_FLAG, LAYER_TOURNEY_WON_FLAG,
-		LAYER_TOURNEY_LOST_FLAG };
+		LAYER_TOURNEY_LOST_FLAG, LAYER_RELAY_IN_FLAG, LAYER_RELAY_WON_FLAG, LAYER_RELAY_LOST_FLAG, LAYER_RELAY_TAKEN_FLAG };
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
 	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
 }
@@ -455,6 +455,7 @@ static bool build_layer(void) {
 	D.chosen = D.choices_due = 0;
 	boss_begin_layer(D.objs.archive, &D.objs.guardian);
 	tourney_begin_layer();
+	relay_begin_layer();
 
 	D.battles = 0;
 	roll_encounter();

@@ -1,0 +1,237 @@
+/* op_battle_ai.h. Autonomous MegaMan controller for Operation Battle:
+ * reads live BN6 battle RAM (panels, enemies, T3 attacks) and outputs virtual
+ * GBA keys so BN6's own physics, panels, statuses and NaviCust programs run
+ * identically to normal combat. */
+#include "op_battle_ai.h"
+
+#include <stdlib.h>
+
+#include "bn6.h"
+#include "bn6_fields.h"
+#include "bn6_panels.h"
+#include "buttons.h"
+#include "data.h"
+#include "emu.h"
+#include "op_battle_state.h"
+
+#define AI_REACT_DELAY  6     /* realistic reaction cadence (frames) on fresh threats */
+#define AI_STEP_CADENCE 8     /* frames between movement inputs */
+#define AI_CHARGE_TIME  112   /* hold B for charged buster shot */
+#define AI_CHIP_WAIT    48    /* max frames to align for a slotted chip before firing anyway */
+#define AI_BLOCK_T      24    /* frames pushing into a blocked panel marks it as obstacle */
+#define AI_DANGER_ON    600
+#define AI_DANGER_NEAR  150
+#define AI_DANGER_FAR   20
+
+static uint32_t panel_addr(int x, int y) {
+	return BN6_FIELD_PANELS + (uint32_t)(y * BN6_FIELD_COLUMNS + x) * BN6_PANEL_SIZE;
+}
+
+static bool actor_alive(uint32_t o) {
+	return (emu_read8(o + BN6_T1_IN_PLAY) & 1) && emu_read16(o + BN6_T1_HP) > 0;
+}
+
+static uint32_t find_megaman(void) {
+	for (uint32_t i = 0; i < BN6_T1_COUNT; ++i) {
+		uint32_t o = BN6_T1_OBJECTS + i * BN6_T1_SIZE;
+		if (actor_alive(o) && emu_read8(o + BN6_T1_ALLIANCE) == 0) return o;
+	}
+	return 0;
+}
+
+/* 0 unwalkable, 1 safe own floor, 2 own poison */
+static int own_panel(int x, int y) {
+	if (x < 1 || x > 6 || y < 1 || y > 3) return 0;
+	uint32_t p = panel_addr(x, y);
+	if (emu_read8(p + BN6_PANEL_ALLIANCE) != 0) return 0;
+	if ((OP.ai_obstacles >> ((y - 1) * 6 + x - 1)) & 1u) return 0;
+	int type = emu_read8(p + BN6_PANEL_TYPE);
+	return type <= BN6_PANEL_HOLE ? 0 : type == BN6_PANEL_POISON ? 2 : 1;
+}
+
+/* Frontmost column MegaMan's side owns (normally 3, rises with AreaGrab). */
+static int front_col(void) {
+	int best = 1;
+	for (int x = 1; x <= 6; ++x)
+		for (int y = 1; y <= 3; ++y)
+			if (own_panel(x, y) && x > best) best = x;
+	return best;
+}
+
+/* Preferred column from the player's tactical order (BACK / MID / FRONT). */
+static int ordered_col(void) {
+	int f = front_col();
+	if (OP.col_order == OP_COL_BACK) return 1;
+	if (OP.col_order == OP_COL_FRONT) return f;
+	return f >= 2 ? (f > 3 ? f - 1 : 2) : 1;
+}
+
+/* Threat score on panel (x, y): BN6's lit danger panels and active T3 attacks. */
+static int panel_danger(int x, int y) {
+	if (emu_read32(panel_addr(x, y) + BN6_PANEL_FLAGS) & BN6_PANEL_STRUCK) return AI_DANGER_ON;
+	int d = 0;
+	for (int ax = x + 1; ax <= 6; ++ax) {
+		if (emu_read32(panel_addr(ax, y) + BN6_PANEL_FLAGS) & BN6_PANEL_STRUCK) {
+			d = ax - x <= 2 ? AI_DANGER_NEAR : AI_DANGER_FAR;
+			break;
+		}
+	}
+	for (uint32_t i = 0; i < BN6_T3_COUNT; ++i) {
+		uint32_t o = BN6_T3_OBJECTS + i * BN6_T1_SIZE;
+		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || emu_read8(o + BN6_T1_ALLIANCE) == 0) continue;
+		int ox = emu_read8(o + BN6_T1_PANEL_X), oy = emu_read8(o + BN6_T1_PANEL_Y);
+		if (ox < 1 || ox > 6) continue;
+		int fx = emu_read8(o + BN6_T1_FUTURE_X), fy = emu_read8(o + BN6_T1_FUTURE_Y);
+		if ((ox == x && oy == y) || (fx == x && fy == y)) return AI_DANGER_ON;
+		int near = ox < x ? 0 : oy == y ? (ox - x <= 2 ? AI_DANGER_NEAR : AI_DANGER_FAR) :
+			(abs(oy - y) == 1 && ox - x <= 1 ? AI_DANGER_NEAR : 0);
+		if (near > d) d = near;
+	}
+	return d;
+}
+
+/* Reach bounds of a chip kind (false = instant/field/Navi/recovery, no aim needed). */
+static bool chip_reach_of(int id, int *lo, int *hi, int *rows) {
+	const ChipDef *d = chip_def(id);
+	ChipInfo ci;
+	int kind = d->rom_id == id ? d->kind : (chip_info(id, &ci), ci.power > 0 ? CK_CANNON : CK_COUNT);
+	*lo = 1; *hi = 5; *rows = 0;
+	switch (kind) {
+	case CK_SWORD:     *hi = 1; return true;
+	case CK_WIDESWORD: *hi = 1; *rows = 1; return true;
+	case CK_LONGSWORD: *hi = 2; return true;
+	case CK_TORNADO:   *lo = *hi = 2; return true;
+	case CK_BOMB:      *lo = *hi = 3; return true;
+	case CK_FLAME:     *hi = 3; return true;
+	case CK_CANNON: case CK_AIRSHOT: case CK_VULCAN: case CK_SPREADER: case CK_WAVE: case CK_CROSSGUN: return true;
+	default: return false;
+	}
+}
+
+static bool hits_foe(int x, int y, int lo, int hi, int rows, bool *in_row) {
+	bool hit = false;
+	*in_row = false;
+	for (uint32_t i = 0; i < BN6_T1_COUNT; ++i) {
+		uint32_t o = BN6_T1_OBJECTS + i * BN6_T1_SIZE;
+		if (!actor_alive(o) || emu_read8(o + BN6_T1_ALLIANCE) == 0) continue;
+		int dx = emu_read8(o + BN6_T1_PANEL_X) - x;
+		int dy = emu_read8(o + BN6_T1_PANEL_Y) - y;
+		if (dy == 0) *in_row = true;
+		if (dx >= lo && dx <= hi && abs(dy) <= rows) hit = true;
+	}
+	return hit;
+}
+
+typedef struct {
+	int mx, my, want_col;
+	bool has_chip, aims;
+	int lo, hi, rows;
+} AiGoal;
+
+static int panel_cost(const AiGoal *g, int x, int y, int p, bool *hit_out) {
+	bool in_row = false;
+	bool hit = g->has_chip && g->aims && hits_foe(x, y, g->lo, g->hi, g->rows, &in_row);
+	if (!g->aims) hits_foe(x, y, 1, 5, 0, &in_row);
+	*hit_out = hit;
+	int d = panel_danger(x, y);
+	int col_w = (g->has_chip && g->aims) ? 18 : 75;
+	int cost = d + (p == 2 ? 900 : 0) + (abs(x - g->mx) + abs(y - g->my)) * 6 + abs(x - g->want_col) * col_w;
+	if (g->has_chip && g->aims) return cost + (hit ? 0 : 260);
+	if (OP.col_order == OP_COL_FRONT) return cost + (in_row ? -30 : 25);
+	if (OP.col_order == OP_COL_MID) return cost + (in_row ? -12 : 10);
+	return cost + (d >= AI_DANGER_NEAR ? 80 : 0) + (in_row ? -6 : 6);
+}
+
+/* Choose target panel (tx, ty) balancing tactical column order, dodging, and pending chip reach. */
+static bool pick_panel(const AiGoal *g, int *tx, int *ty) {
+	int best = 1 << 30;
+	bool can_hit = false;
+	*tx = g->mx; *ty = g->my;
+	for (int y = 1; y <= 3; ++y) {
+		for (int x = 1; x <= 6; ++x) {
+			int p = own_panel(x, y);
+			if (!p) continue;
+			bool hit = false;
+			int cost = panel_cost(g, x, y, p, &hit);
+			if (cost < best) { best = cost; *tx = x; *ty = y; can_hit = hit; }
+		}
+	}
+	return can_hit;
+}
+
+static void record_obstacle(int mx, int my, uint32_t dir) {
+	int bx = mx + (dir == KEY_RIGHT) - (dir == KEY_LEFT);
+	int by = my + (dir == KEY_DOWN) - (dir == KEY_UP);
+	if (bx >= 1 && bx <= 6 && by >= 1 && by <= 3) OP.ai_obstacles |= 1u << ((by - 1) * 6 + bx - 1);
+}
+
+/* Step direction toward (tx, ty), recording obstacles if a step repeatedly fails. */
+static uint32_t step_toward(int mx, int my, int tx, int ty) {
+	if (mx == tx && my == ty) { OP.ai_move_dir = 0; OP.ai_move_t = 0; return 0; }
+	int dx = tx - mx, dy = ty - my;
+	uint32_t vdir = dy > 0 ? KEY_DOWN : KEY_UP, hdir = dx > 0 ? KEY_RIGHT : KEY_LEFT;
+	uint32_t dir = (dy && own_panel(mx, my + (dy > 0 ? 1 : -1))) ? vdir
+		: (dx && own_panel(mx + (dx > 0 ? 1 : -1), my)) ? hdir : dy ? vdir : hdir;
+	if ((int)dir == OP.ai_move_dir && mx == OP.ai_last_x && my == OP.ai_last_y) {
+		if (++OP.ai_move_t >= AI_BLOCK_T) { record_obstacle(mx, my, dir); OP.ai_move_t = 0; }
+	} else {
+		OP.ai_move_dir = (int)dir;
+		OP.ai_move_t = 0;
+	}
+	return dir;
+}
+
+void op_ai_reset(void) {
+	OP.ai_react_t = OP.ai_threat_pos = OP.ai_step_cd = OP.ai_charge = 0;
+	OP.ai_last_x = OP.ai_last_y = OP.ai_stuck = 0;
+	OP.ai_obstacles = 0;
+	OP.ai_move_dir = OP.ai_move_t = 0;
+}
+
+static void track_threat(int mx, int my, int cur_d) {
+	int pos_key = (my << 4) | mx;
+	if (cur_d >= AI_DANGER_ON) {
+		if (OP.ai_threat_pos != pos_key) { OP.ai_threat_pos = pos_key; OP.ai_react_t = 0; }
+		++OP.ai_react_t;
+	} else {
+		OP.ai_threat_pos = OP.ai_react_t = 0;
+	}
+}
+
+static uint32_t buster_keys(int mx, int my, bool has_chip, bool ready) {
+	if (has_chip) { OP.ai_charge = 0; return 0; }
+	bool in_row = false;
+	hits_foe(mx, my, 1, 5, 0, &in_row);
+	if (in_row && OP.ai_charge >= AI_CHARGE_TIME && ready) { OP.ai_charge = 0; return 0; }
+	if (OP.ai_charge < AI_CHARGE_TIME) ++OP.ai_charge;
+	return KEY_B;
+}
+
+uint32_t op_ai_keys(void) {
+	uint32_t me = find_megaman();
+	if (!me) return 0;
+	int mx = emu_read8(me + BN6_T1_PANEL_X), my = emu_read8(me + BN6_T1_PANEL_Y);
+	if (mx < 1 || mx > 6 || my < 1 || my > 3) return 0;
+	int cur_d = panel_danger(mx, my);
+	track_threat(mx, my, cur_d);
+	AiGoal g = { mx, my, ordered_col(), OP.pending_chip != 0xFFFF, false, 1, 5, 0 };
+	g.aims = g.has_chip && chip_reach_of(OP.pending_chip, &g.lo, &g.hi, &g.rows);
+	bool ready = emu_read8(me + BN6_T1_ACTION) == BN6_MEGAMAN_READY, in_row = false;
+	if (g.has_chip && ready) {
+		bool fire = !g.aims || hits_foe(mx, my, g.lo, g.hi, g.rows, &in_row) || OP.pending_frames >= AI_CHIP_WAIT;
+		if (fire && (cur_d < AI_DANGER_ON || OP.pending_frames >= AI_CHIP_WAIT)) {
+			OP.ai_last_x = mx; OP.ai_last_y = my;
+			return KEY_A;
+		}
+	}
+	int tx = mx, ty = my;
+	pick_panel(&g, &tx, &ty);
+	uint32_t out = buster_keys(mx, my, g.has_chip, ready);
+	bool reacting = cur_d >= AI_DANGER_ON && OP.ai_react_t < AI_REACT_DELAY;
+	if (!reacting && (tx != mx || ty != my) && OP.ai_step_cd <= 0) {
+		out |= step_toward(mx, my, tx, ty);
+		OP.ai_step_cd = AI_STEP_CADENCE;
+	} else if (OP.ai_step_cd > 0) --OP.ai_step_cd;
+	OP.ai_last_x = mx; OP.ai_last_y = my;
+	return out;
+}

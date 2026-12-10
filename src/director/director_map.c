@@ -13,6 +13,7 @@
 #include "director_see.h"
 #include "director_state.h"
 #include "director_way.h"
+#include "flags.h"
 #include "map_divers.h"
 #include "gfx.h"
 #include "net_route.h"
@@ -81,7 +82,7 @@ static int map_kind(int type) {
 	case OBJ_HEAL: return MAP_HEAL;
 	case OBJ_SHOP: case OBJ_PROGRAMS: return MAP_SHOP;
 	case OBJ_TRADER: case OBJ_BUGTRADER: return MAP_TRADER;
-	case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_VAULT: case OBJ_OFFICIAL:
+	case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_VAULT: case OBJ_OFFICIAL: case OBJ_RELAY:
 		return MAP_EVENT;
 	case OBJ_DUEL: return MAP_RIVAL;
 	default: return -1;
@@ -95,6 +96,7 @@ static int map_kind(int type) {
  * 78) */
 static bool map_left_out(int type) {
 	if (type == OBJ_BOSS) return boss_beaten();
+	if (type == OBJ_RELAY) return flag_get(LAYER_RELAY_TAKEN_FLAG) || flag_get(LAYER_RELAY_LOST_FLAG);
 	if (type != OBJ_CHALLENGE && type != OBJ_DUEL) return false;
 	for (int i = 0; i < D.objs.nchoices; ++i)
 		if (D.objs.choice[i].type == type && (D.chosen & (1u << i))) return true;

@@ -60,6 +60,37 @@
 #define BN6_DRAW_SHOWN        0x0800830Cu /* ldrh r0,[r5,#8] in the draw, its banner gone */
 #define BN6_DRAW_RETURN       0x08008348u /* ... the routine's pop {pc} */
 #define BN6_GAUGE_FULL        0x4000      /* BN6_CUSTOM_GAUGE (bn6.h): full */
+/* Operation Battle hooks and live BattleHand (src/director/op_battle.c; docs/rom/battle.md):
+ * custMenuMainMaybe_8026A88 (Custom Screen state 4) jumps straight to state 8
+ * (sub_8026A6C -> sub_8027D78 teardown) before any window slides in, starting
+ * the Custom Gauge and BATTLE START! cleanly into Fight (0x0C);
+ * sub_800A1D0 (Custom screen L/R ask) answered 0 at loc_800A218,
+ * sub_800B090 (hand anti-cheat validation) skipped so dynamically formed PAs run,
+ * and side 0's live hand at byte_20349C0 (getBattleHandAddr_8010018, 0x50 bytes a side). */
+#define BN6_CUSTOM_MAIN       0x08026A88u /* custMenuMainMaybe_8026A88: Custom Screen state 4; tail-jumped to BN6_CUSTOM_CLOSE */
+#define BN6_CUSTOM_CLOSE      0x08026A6Cu /* sub_8026A6C: Custom Screen state 8 teardown (calls sub_8027D78 -> Custom Gauge & BATTLE START!) */
+#define BN6_TRANSFORM_0       0x0203F558u /* byte_203F558: side 0's turn-start transform request (+0/+4 = 0xFF none, +8 = obj ptr) */
+#define BN6_TRANSFORM_1       0x0203F658u /* byte_203F658: side 1's turn-start transform request */
+#define BN6_CUSTOM_ASK_IN     0x0800A1D2u /* bl battle_isTimeStop past sub_800A1D0's push {lr} */
+#define BN6_CUSTOM_ASK_NO     0x0800A218u /* loc_800A218: movs r0,#0 (Z=1); pop {pc} */
+#define BN6_HAND_VALIDATE     0x0800B090u /* someChipHandValidationHappensHere_800B090: push {r0-r7,lr} */
+#define BN6_BATTLE_HAND       0x020349C0u /* side 0's live hand (0x50 bytes): +0 index (0xFF empty), +2 chip_id[6], +0xE dmg[6], +0x1A boost[6], +0x26 extra[6] */
+#define BN6_HAND_CHIPS        0x02        /* side 0's hand chip id slot 0 (u16) */
+#define BN6_HAND_CHIPS_NEXT   0x04        /* side 0's hand chip id slot 1 (u16, 0xFFFF terminator) */
+#define BN6_HAND_DMG          0x0E        /* side 0's hand base damage slot 0 (u16) */
+#define BN6_HAND_BOOST        0x1A        /* side 0's hand damage boost slot 0 (u16) */
+#define BN6_HAND_EXTRA        0x26        /* side 0's hand extra damage slot 0 (u16) */
+#define BN6_PA_BATTLE_BITS    0x0203CA48u /* u32 per side: per-battle Program Advance bits (id - BN6_PA_FIRST) */
+/* Battle HUD ROM graphics (Gregar, off_801ECB4[1..2] and off_801D800; docs/rom/battle.md):
+ * BN6_HUD_HP_BOX holds 1x2-tile MegaMan HP box digits 0-9 (tiles 0-19), blank box (20-21),
+ * box end-cap (22-23), and gold battle damage digits 0-9 (24-43), '?' (44-45), '+' (46-47).
+ * BN6_HUD_HP_PAL holds its 4 palette banks (white, green/cyan, orange, gold), 32 bytes each. */
+#define BN6_HUD_HP_BOX        0x006DF5BCu /* ROM offset of BN6's battle HP box & gold battle digit tiles (off_801ECB4[1]) */
+#define BN6_HUD_HP_PAL        0x006DFBFCu /* ROM offset of BN6's battle HP / HUD palettes, 4 banks x 32 bytes (off_801ECB4[2]) */
+#define BN6_HUD_HP_CAP_TILE   22          /* tile index of HP box left end-cap (1x2 tiles, flip-X for right cap) */
+#define BN6_HUD_HP_BLANK_TILE 20          /* tile index of blank HP box segment (1x2 tiles) */
+#define BN6_HUD_GOLD_DIGIT    24          /* first tile index of gold battle digits 0-9 (2 tiles each) */
+#define BN6_HUD_GOLD_PLUS     46          /* tile index of gold battle '+' glyph (1x2 tiles) */
 /* The banners (BN6's battle messages, their table at 0x0801EF84: BN5's at
  * 0x0801B80C, the same up to its Navis' names) */
 #define BN6_MSG_TURN_START    0x0C        /* TURN n START! (n the banner's number) */

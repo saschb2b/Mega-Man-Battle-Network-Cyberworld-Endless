@@ -14,8 +14,9 @@ enum { LAB_PAGE_FOES, LAB_PAGE_FIELD, LAB_PAGE_STAGE, LAB_PAGE_SETS, LAB_PAGES }
 enum { LAB_AT_LIST, LAB_AT_FIELD, LAB_AT_GO };
 #define LAB_ROSTER 128       /* families listed at most */
 #define LAB_ROWS_SHOWN 5     /* the list's rows in sight */
-#define LAB_STAGE_ROWS 3     /* STAGE's rows: the background, the song, the folder */
+#define LAB_STAGE_ROWS 3     /* STAGE's rows: the background, the song, the folder (+ Real-Op once unlocked) */
 #define LAB_ROW_FOLDER 2     /* ... the folder's */
+#define LAB_ROW_REALOP 3     /* ... SciLab Real Operation toggle */
 #define LAB_LOCK 20          /* frames before it takes a key: a press that opened it is not its first */
 #define LAB_REPEAT_AFTER 18  /* a direction held this many frames from its press steps again, then every LAB_REPEAT_EVERY (the menus' own, platform.c) */
 #define LAB_REPEAT_EVERY 5

@@ -94,8 +94,11 @@ static void roster_make(void) {
 
 bool lab_set_navi(void) { return LS.set.nfoes && (LS.set.foes[0].version & LAB_NAVI); }
 
+static bool lab_realop_open(void) { return profile.realop_open != 0 || LS.all; }
+
 int lab_rows(void) {
-	return LS.page == LAB_PAGE_FOES ? LS.nroster : LS.page == LAB_PAGE_FIELD ? 1 : LS.page == LAB_PAGE_STAGE ? LAB_STAGE_ROWS : LAB_SETS;
+	int stage = LAB_STAGE_ROWS + (lab_realop_open() ? 1 : 0);
+	return LS.page == LAB_PAGE_FOES ? LS.nroster : LS.page == LAB_PAGE_FIELD ? 1 : LS.page == LAB_PAGE_STAGE ? stage : LAB_SETS;
 }
 
 int lab_foe_at(int col, int line) {
@@ -218,6 +221,9 @@ static void row_turn(int by) {
 		profile.lab_folder_on = !profile.lab_folder_on;
 		profile_save();
 		LS.refold = true;
+	} else if (row == LAB_ROW_REALOP) {
+		profile.lab_realop_on = !profile.lab_realop_on;
+		profile_save();
 	} else {
 		int i = index_of(lab_stage_song, lab_stage_songs(), LS.set.song);
 		turn(&i, lab_stage_songs(), by);
@@ -336,7 +342,7 @@ static void battle(void) {
 	set_keep();
 	LS.fought = LS.set;
 	runlog_choice(CHOICE_LAB);   /* (the run's choices: a test battle fought) */
-	lab_battle_go();
+	lab_battle_go(lab_realop_open() && profile.lab_realop_on);
 	LS.up = false;
 	LS.fighting = true;
 }
@@ -370,6 +376,10 @@ static void take(uint32_t now) {
 	else if (LS.at == LAB_AT_FIELD) panel_take();
 	else if (LS.page == LAB_PAGE_STAGE) {
 		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_FOLDER) folder_edit();
+		else if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_REALOP) {
+			profile.lab_realop_on = !profile.lab_realop_on;
+			profile_save();
+		}
 	}
 	else if (LS.page == LAB_PAGE_SETS) {
 		/* (the set in hand kept first, then the one of the row taken) */

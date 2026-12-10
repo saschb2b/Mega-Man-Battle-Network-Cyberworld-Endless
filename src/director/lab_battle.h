@@ -54,7 +54,7 @@ void lab_battle_panels(const uint8_t *panels);
 void lab_battle_show(const Encounter *e, int backdrop, bool bare);
 bool lab_battle_held(void);
 bool lab_battle_loading(void);
-void lab_battle_go(void);
+void lab_battle_go(bool real_op);
 void lab_battle_leave(void);
 /* Whether one is asked for or on */
 bool lab_battle_on(void);

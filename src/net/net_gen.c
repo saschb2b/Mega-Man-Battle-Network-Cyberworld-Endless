@@ -16,6 +16,7 @@
 #include "net_arena.h"
 #include "net_detours.h"
 #include "net_glitch.h"
+#include "net_relay.h"
 #include "net_tourney.h"
 #include "net_landmarks.h"
 #include "net_layouts.h"
@@ -26,9 +27,6 @@
 #include "pacing.h"
 #include "run.h"
 #include "super_boss.h"
-
-/* Layer generation: a layout after the area's own maps (net_layouts.c),
- * then points of interest (docs/world/level-design/). */
 
 Layer layer;
 
@@ -237,7 +235,7 @@ static bool gap_on_way(int x, int y) {
  * navi, who stays where he stands. */
 static bool talks(int t) {
 	return t == OBJ_SHOP || t == OBJ_HEAL || t == OBJ_TRADER || t == OBJ_BUGTRADER || t == OBJ_NPC ||
-		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY;
+		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY || t == OBJ_RELAY;
 }
 
 /* Whether one MegaMan talks to stands within two panels of (x, y), three
@@ -796,6 +794,13 @@ static void drop_battler(void) {
 		}
 }
 
+static void place_side_events(int depth, int kind, uint8_t *taken, const int *order, int n, int *next) {
+	int battler = layer_battler(depth, kind);
+	if (battler) { --npcs_held; place_battler(battler, taken, order, n, next); }
+	if (layer_tourney(depth, kind)) { npcs_held -= 4; ng_place_tourney(taken, order, n, next); }
+	if (layer_relay(depth, kind)) { --npcs_held; ng_place_relay(taken, order, n, next); }
+}
+
 /* Blue data where the detours end, more of them deeper and in the Undernet
  * (a dark warp's, or the short net's dark way's act), the farthest a tier
  * up where it is a long walk; in a room where the layer has too few
@@ -815,22 +820,9 @@ static void place_data(int depth, int kind, int biome, int size, const int *orde
 		bool far = ng_detour_end(DETOUR_BLUE, taken, &end);
 		NetObj *o = far ? ng_add_obj(OBJ_MYSTERY, end.x, end.y) : PLACE(OBJ_MYSTERY);
 		if (!far) ++*next;
-		/* (the best three times in ten besides: what the old roll gave the
-		 * rich data, about as much in all; by the plan's share of good
-		 * chips, economy.h, the farthest detour's kept whole) */
 		if (o) o->param = k == 0 && far && end.d >= DETOUR_FAR ? 2 : rng_range(0, 99) < econ_scale(30, ECON_LEVER_GOOD, depth) ? 2 : 1;
 	}
-	/* (his room held for him till now, fill_layer) */
-	int battler = layer_battler(depth, kind);
-	if (battler) {
-		--npcs_held;
-		place_battler(battler, taken, order, n, next);
-	}
-	/* (and a tournament's, after him) */
-	if (layer_tourney(depth, kind)) {
-		npcs_held -= 4;
-		ng_place_tourney(taken, order, n, next);
-	}
+	place_side_events(depth, kind, taken, order, n, next);
 	static int dx[256], dy[256];
 	int nde = dead_ends(dx, dy, 256), di = 0;
 	for (int i = nde - 1; i > 0; --i) {
@@ -936,7 +928,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
-	npcs_held += 4 * layer_tourney(depth, kind);         /* (a tournament's Mr.Prog, a watcher, its projector and the hologram, after him) */
+	npcs_held += 4 * layer_tourney(depth, kind) + (layer_relay(depth, kind) != 0);
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
 	npcs_held = 0;

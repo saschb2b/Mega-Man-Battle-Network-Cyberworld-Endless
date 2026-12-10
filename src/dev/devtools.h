@@ -30,6 +30,9 @@ typedef struct {
 	bool tourney;   /* a tournament's Mr.Prog on every layer that can hold one, whatever the seed's coin (docs/game/tournament.md; run_debug_bracket) */
 	bool tourney_yes;   /* ... entered unasked once MegaMan stands free on its layer: the autopilot's A says No (run_debug_bracket_yes) */
 	int tourney_rank;   /* tourneyrank=N: its rank whatever the run has won, 0 The Den Battle Tournament to 3 the Free Tournament; -1 the run's (run_debug_tourney_rank) */
+	bool relay;     /* SciLab's Link Relay on every eligible layer, ignoring the seed's coin (docs/game/real-op.md; run_debug_relay) */
+	bool relay_yes; /* ... entered unasked once MegaMan stands free on its layer (run_debug_relay_yes) */
+	int relay_rank; /* relayrank=N: force protocol rank 0..2 (-1: the run's; run_debug_relay_rank) */
 	bool glitch;    /* every act's first layer from the second holds the Glitch warp (docs/game/glitch-layer.md; run_debug_glitch) */
 	int glitch_stage; /* glitchstage=N: a Glitch layer held at stage N - 1 (1-5), its glitches and battles; 0 the floor's */
 	int glitch_look[4]; /* glitchlook=AREA[+AREA...]: a Glitch layer's looks from these areas first (N a BN6 area, xN another game's,

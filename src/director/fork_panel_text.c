@@ -28,6 +28,7 @@ static const char *call(unsigned holds, bool portal) {
 	static const struct { unsigned holds; bool portal; const char *call; } calls[] = {
 		{ HOLDS_GUARDIAN, false, "Strong Navi signal" },
 		{ HOLDS_TOURNEY, true, "Tournament" },   /* (a tournament on the layer: docs/game/tournament.md) */
+		{ HOLDS_RELAY, true, "Link Relay" },   /* (SciLab's Link Relay: docs/game/real-op.md) */
 		{ HOLDS_SERVER, true, "Strong virus signal" },
 		{ HOLDS_PROGRAMS, true, "NaviCust programs" },
 		{ HOLDS_TRADER, true, "Chip Trader" },
