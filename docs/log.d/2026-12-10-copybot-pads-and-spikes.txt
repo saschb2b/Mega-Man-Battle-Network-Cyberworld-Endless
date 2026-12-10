@@ -1,3 +1,0 @@
-by: antigravity/claude-opus-4-6
-at: 2026-12-10T14:52:00Z
-* **Update**: world/level-design/side-pieces.md (CopyBot Comp's ring spikes record other-height floor as non-floor so ladder clusters never land on a platform's floor or corners, #1096).
