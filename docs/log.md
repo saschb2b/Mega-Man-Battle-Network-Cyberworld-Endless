@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-11
+* **New**: releases/v0.27.0.md (Real Operation release notes with pictures, GIF and before/afters). **Update**: releases/index.md (v0.27.0 line), releases/overview.md (v0.27.0 line), code/layers.md (v0.27.0 row), GUIDE.md (Real Operation, Real-Op HUD option, redesigned minimap, two-tab run summary, 3DS perspective 3D battles).
 * **Update**: game/real-op.md (redesigned Real Operation bottom Battle Chip cartridge dock with class styling, rank crests, element emblems, boosted damage preview, quarter-gauge cost/charge segments, and Options' Detailed/Simple Real-Op HUD toggle).
 * **Update**: engine/stereo.md (evolved 3DS battle 3D depth with true perspective floor tilt, vertical front lip, clean repeating BG1 sky, ghost-free BG2 floor, projected upright bodies with per-object grouping and row-parity alpha separation, top-HUD occluded sprite reconstruction, Custom screen and Battle Result continuity, and pixel-masked priority-0 battle banners), code/gfx-and-audio.md (added `stereo_battle.c`).
 

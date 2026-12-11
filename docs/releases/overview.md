@@ -3,7 +3,7 @@ type: Overview
 title: "Release notes"
 description: "The players' notes of every release, newest first, which the site's versions page renders and each GitHub release opens with."
 tags: [releases]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T11:37:17Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-11T17:30:00Z }
 ---
 
 # Release notes
