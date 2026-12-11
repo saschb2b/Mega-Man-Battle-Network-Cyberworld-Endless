@@ -100,9 +100,10 @@ bottom of the screen.
       segmented gauge cost & live charge meter mirroring the top Custom Gauge's
       quarters.
     - **Simple**: keeps the full class-coded cartridge shells, gold contacts,
-      P.A. circuit bridges, and 1px selection lift, replacing the 2-row
-      metadata layout with a single spacious mixed-case chip name, yellow code,
-      and smooth in-cartridge charge fill.
+      P.A. circuit bridges, and 1px selection lift, replacing the detailed
+      element/crest/quarter-cell grid with a spacious mixed-case chip name,
+      yellow code, live boosted damage readout, and smooth in-cartridge charge
+      fill.
 
 ## SciLab Link Relay (Protocols 1–3)
 

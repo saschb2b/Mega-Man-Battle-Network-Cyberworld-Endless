@@ -462,25 +462,6 @@ static void draw_cartridge(const CartDraw *c) {
 	draw_contacts(sx, sy, SLOT_W, st->contacts, c->ready);
 }
 
-/* Trim a chip name so pixfont fits inside `max_w` pixels with breathing room. */
-static void fit_pix_name(char *name, int max_w) {
-	size_t n = strlen(name);
-	while (n > 1 && pixfont_width(name, 1) > max_w) name[--n] = 0;
-}
-
-/* Simple 1-row content inside a class-coded cartridge: full mixed-case name + yellow code. */
-static void draw_slot_simple(int sx, int sy, int id, int code, bool ready, bool charged) {
-	char raw[20] = "", name[24] = "";
-	chips_name(id, raw, sizeof raw);
-	expand_chip_name(raw, name, sizeof name);
-	char cb[2] = { code == 26 ? '*' : (char)('A' + code), 0 };
-	int code_w = pixfont_width(cb, 1);
-	fit_pix_name(name, SLOT_W - 19 - code_w - 6);
-	SDL_Color nc = ready ? WHITE : charged ? rgba(224, 232, 240, 255) : rgba(200, 216, 232, 255);
-	pixfont_draw(sx + 19, sy + 4, name, nc, HUD_SHADE, PIXFONT_LEFT, 1);
-	pixfont_draw(sx + SLOT_W - 4, sy + 4, cb, ready ? CODE_YELLOW : CODE_DIM, HUD_SHADE, PIXFONT_RIGHT, 1);
-}
-
 /* Format damage or modifier power readout into `out`; sets `*boosted` when armed
  * Atk+ / Navi+ boost will apply to this chip on slot-in. */
 static bool format_power(int id, char *out, size_t n, bool *boosted) {
@@ -501,6 +482,62 @@ static bool format_power(int id, char *out, size_t n, bool *boosted) {
 	return true;
 }
 
+/* Trim a chip name so pixfont fits inside `max_w` pixels with breathing room. */
+static void fit_pix_name(char *name, int max_w) {
+	size_t n = strlen(name);
+	while (n > 1 && pixfont_width(name, 1) > max_w) name[--n] = 0;
+}
+
+/* Simple content inside a class-coded cartridge: vertically centered mixed-case
+ * chip name on the left, yellow code top-right, and impact/damage bottom-right
+ * (glowing gold when an armed Atk+/Navi+ modifier applies). */
+static void draw_slot_simple(int sx, int sy, int id, int code, bool ready, bool charged) {
+	char raw[20] = "", name[24] = "", pwr[12] = "";
+	bool boosted = false;
+	bool has_pwr = format_power(id, pwr, sizeof pwr, &boosted);
+	int right_w = has_pwr ? minifont_width(pwr, 1) : 5;
+	if (right_w < 7) right_w = 7;
+	chips_name(id, raw, sizeof raw);
+	expand_chip_name(raw, name, sizeof name);
+	fit_pix_name(name, SLOT_W - 18 - right_w - 6);
+	SDL_Color nc = ready ? WHITE : charged ? rgba(224, 232, 240, 255) : rgba(200, 216, 232, 255);
+	pixfont_draw(sx + 18, sy + 4, name, nc, HUD_SHADE, PIXFONT_LEFT, 1);
+	draw_code_badge(sx + SLOT_W - 12, sy + 2, code == 26 ? '*' : (char)('A' + code), ready ? CODE_YELLOW : CODE_DIM);
+	if (has_pwr) {
+		SDL_Color pc = boosted ? rgba(255, 236, 80, 255) :
+			ready ? rgba(244, 248, 255, 255) : rgba(188, 204, 220, 255);
+		mini_shadow(sx + SLOT_W - 5 - minifont_width(pwr, 1), sy + 9, pwr, pc, HUD_SHADE);
+	}
+}
+
+/* Detailed 2-row content inside a class-coded cartridge (keeps draw_slot CCN low). */
+typedef struct {
+	int sx, sy, id, code, cls, cost, gauge;
+	bool ready, charged, sel, flash;
+} SlotInfo;
+
+static void draw_slot_detailed(const SlotInfo *s) {
+	const ClassStyle *st = &class_styles[s->cls];
+	char raw[20] = "", name[24] = "", pwr[12] = "";
+	chips_name(s->id, raw, sizeof raw);
+	expand_chip_name(raw, name, sizeof name);
+	SDL_Color nc = s->ready ? WHITE : s->charged ? rgba(224, 232, 240, 255) : rgba(196, 212, 228, 255);
+	draw_chip_name(s->sx + 18, s->sy + 2, name, 46, nc, HUD_SHADE);
+	draw_code_badge(s->sx + SLOT_W - 12, s->sy + 2, s->code == 26 ? '*' : (char)('A' + s->code), s->ready ? CODE_YELLOW : CODE_DIM);
+
+	const uint8_t *rec = chips_record(s->id);
+	draw_elem_glyph(rec ? rec[BN6_CHIP_ELEMENT] : 10, s->sx + 18, s->sy + 9, s->ready || s->sel);
+
+	bool boosted = false;
+	if (format_power(s->id, pwr, sizeof pwr, &boosted)) {
+		SDL_Color pc = boosted ? rgba(255, 236, 80, 255) :
+			s->ready ? rgba(244, 248, 255, 255) : rgba(188, 204, 220, 255);
+		mini_shadow(s->sx + 25, s->sy + 9, pwr, pc, HUD_SHADE);
+	}
+	draw_rank_badge(s->sx + 43, s->sy + 9, s->cls, st, s->ready || s->sel);
+	draw_cost_cells(s->sx + SLOT_W - 3, s->sy + 9, s->cost, s->gauge, st, s->flash);
+}
+
 /* Single Battle Chip cartridge in the bottom 3-slot dock. */
 static void draw_slot(int x0, int y0, int i, int gauge) {
 	bool sel = i == OP.cursor;
@@ -513,52 +550,22 @@ static void draw_slot(int x0, int y0, int i, int gauge) {
 	bool flash = OP.flash_t > 0 && (OP.flash_slot == i || OP.flash_slot < 0);
 	int id = entry != 0xFFFF ? (int)chip_entry_id(entry) : 0;
 	int cls = entry != 0xFFFF ? chip_class_of(id, OP.pa_id > 0) : OP_CLS_STD;
-	const ClassStyle *st = &class_styles[cls];
 	bool simple = realop_hud_simple();
-	int fill_w = -1;
-	if (simple) fill_w = (entry != 0xFFFF && cost > 0) ? (gauge * (SLOT_W - 19)) / cost : 0;
+	int fill_w = simple ? (entry != 0xFFFF && cost > 0 ? (gauge * (SLOT_W - 19)) / cost : 0) : -1;
 	CartDraw cd = { .sx = sx, .sy = sy, .cls = cls, .fill_w = fill_w, .ready = ready, .sel = sel, .flash = flash };
 	draw_cartridge(&cd);
 	if (entry == 0xFFFF) {
 		mini_shadow(sx + 40, sy + 6, "---", rgba(140, 160, 184, 220), HUD_SHADE);
-		if (sel) look_corners(sx - 1, sy - 1, SLOT_W + 2, BAR_H + 2);
-		return;
+	} else {
+		draw_chip_icon(id, sx + 1, sy);
+		int code = (int)chip_entry_code(entry);
+		if (simple) {
+			draw_slot_simple(sx, sy, id, code, ready, charged);
+		} else {
+			SlotInfo si = { sx, sy, id, code, cls, cost, gauge, ready, charged, sel, flash };
+			draw_slot_detailed(&si);
+		}
 	}
-
-	/* 14x14 ROM chip icon centered cleanly at (dx = 2..15, dy = 1..14) */
-	draw_chip_icon(id, sx + 1, sy);
-
-	int code = (int)chip_entry_code(entry);
-	if (simple) {
-		draw_slot_simple(sx, sy, id, code, ready, charged);
-		if (sel) look_corners(sx - 1, sy - 1, SLOT_W + 2, BAR_H + 2);
-		return;
-	}
-
-	/* Detailed view — Row 1 (dy = 2..7): full chip name + dedicated yellow code badge */
-	char raw[20] = "", name[24] = "";
-	chips_name(id, raw, sizeof raw);
-	expand_chip_name(raw, name, sizeof name);
-	SDL_Color nc = ready ? WHITE : charged ? rgba(224, 232, 240, 255) : rgba(196, 212, 228, 255);
-	draw_chip_name(sx + 18, sy + 2, name, 46, nc, HUD_SHADE);
-	draw_code_badge(sx + SLOT_W - 12, sy + 2, code == 26 ? '*' : (char)('A' + code), ready ? CODE_YELLOW : CODE_DIM);
-
-	/* Row 2 (dy = 9..13): 5x5 element emblem, damage/boost, class crest, 1/2/4 cost cells */
-	const uint8_t *rec = chips_record(id);
-	int el = rec ? rec[BN6_CHIP_ELEMENT] : 10;
-	draw_elem_glyph(el, sx + 18, sy + 9, ready || sel);
-
-	char pwr[12];
-	bool boosted = false;
-	if (format_power(id, pwr, sizeof pwr, &boosted)) {
-		SDL_Color pc = boosted ? rgba(255, 236, 80, 255) :
-			ready ? rgba(244, 248, 255, 255) : rgba(188, 204, 220, 255);
-		mini_shadow(sx + 25, sy + 9, pwr, pc, HUD_SHADE);
-	}
-
-	draw_rank_badge(sx + 43, sy + 9, cls, st, ready || sel);
-	draw_cost_cells(sx + SLOT_W - 3, sy + 9, cost, gauge, st, flash);
-
 	if (sel) look_corners(sx - 1, sy - 1, SLOT_W + 2, BAR_H + 2);
 }
 

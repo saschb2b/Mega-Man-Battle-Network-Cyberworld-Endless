@@ -120,7 +120,7 @@ static const char *const words[] = {
 	"Real-Op HUD",   /* OW_OP_HUD */
 	"Detailed",   /* OW_DETAILED */
 	"Real-Op chips show class, element, power and gauge cost",   /* OW_OP_HUD_DETAILED_NOTE */
-	"Clean Real-Op chip tabs with class colour, icon, name and code",   /* OW_OP_HUD_SIMPLE_NOTE */
+	"Clean Real-Op chip tabs with class colour, name, code and power",   /* OW_OP_HUD_SIMPLE_NOTE */
 	"Saves",   /* OW_SAVES */
 	"Export, import, or sync your saves across devices",   /* OW_SAVES_NOTE */
 	"ROMs",   /* OW_ROMS */
@@ -224,8 +224,8 @@ const char *options_reach_note(void) {
 const char *options_realop_hud_note(void) {
 	return "\n# realop_hud: how the 3-chip bar draws in Real Operation. detailed shows\n"
 		"# each chip's class shell, rank crest, element emblem, live boosted power\n"
-		"# and quarter-gauge cost cells; simple shows cleaner single-row class\n"
-		"# tabs with icon, name and code. Options' Game page changes it too.\n";
+		"# and quarter-gauge cost cells; simple shows cleaner class tabs with icon,\n"
+		"# name, code and power. Options' Game page changes it too.\n";
 }
 
 const char *options_vibration_note(void) {
