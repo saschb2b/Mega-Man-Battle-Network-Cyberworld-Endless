@@ -3687,6 +3687,53 @@ N26B_PAIRS = [('compare-pet-place', 'pet-place-oran', 0), ('compare-chat-start',
               ('compare-options-touch', 'options-touch-phone', 0)]
 
 
+# 0.27.0's notes: Real Operation (SciLab Link Relay, Battle Chip cartridge dock in Detailed & Simple HUD, SYNCHRO DATA,
+# Battle Lab Real-Op toggle), New 3DS 3D perspective battles & performance, isometric cyberworld minimap (SELECT & 3DS
+# second screen), reworked two-tab Run Summary (Cause of Defeat), polished title screen, RecompLauncher, zipped ROMs,
+# and fixes (#1096 CopyBot Comp, #1097 Bring ordered chip, #1098 Library tile cache).
+N27_OP_HUD = ('wait 60; press SELECT; wait 150; press R; wait 40; press R; wait 40; '
+              + 'press DOWN; wait 10; ' * 4 + 'wait 30; shot; wait 2; press RIGHT; wait 40; shot; wait 2')
+N27_SAVES_ROMS = ('wait 60; press SELECT; wait 150; press R; wait 40; press R; wait 40; '
+                  'press UP; wait 10; press UP; wait 30; shot; wait 2')
+N27_REALOP = ('wait 150; mash A 300; wait 30; wait 360; press DOWN; wait 40; '
+              'wait 260; press B; wait 120; press B; wait 140; press RIGHT; wait 30; shot; wait 2')
+N27_REALOP_CLIP = n24_script('wait 150; mash A 300; wait 30; wait 320; press DOWN; wait 100; press A; wait 140; '
+                             'press UP; wait 120; press RIGHT; wait 80; press A; wait 160; press B; wait 160')[0]
+N27_SYNCHRO = ('wait 150; mash A 300; wait 30; wait 420; press A; wait 80; press A; wait 120; '
+               'mash A 240; wait 60; shot; wait 2')
+N27_LAB = ('wait 520; mash A 300; wait 240; place -34 -36 7; wait 10; '
+           + 'press A; wait 45; ' * 6 + 'press LEFT; wait 15; press A; wait 45; '
+           'press R; wait 20; press R; wait 20; '
+           + 'press DOWN; wait 10; ' * 3 + 'press RIGHT; wait 30; shot; wait 2')
+N27_SHOTS = [
+    n24_run(['options-realop-hud', 'options-realop-hud-simple'], '--scene title --dev settings', N27_OP_HUD),
+    n24_run(['options-saves-roms'], '--scene title --dev settings', N27_SAVES_ROMS),
+    n24_run(['realop-detailed'], '--scene emu --seed 4 --run-depth 4 --dev relay,relayyes,quiet,god,folder=301/15', N27_REALOP),
+    n24_run(['realop-simple'], '--scene emu --seed 4 --run-depth 4 --dev relay,relayyes,quiet,god,settings,folder=301/15', N27_REALOP),
+    n24_run(['realop-synchro'], '--scene emu --seed 4 --run-depth 4 --dev relay,relayyes,quiet,onehit,god', N27_SYNCHRO),
+    n24_run(['realop-lab'], '--scene home --run-depth 4 --seed 3 --dev lab', N27_LAB),
+    n24_run(['minimap-sky'], '--scene emu --net-biome 2 --run-depth 4 --seed 1 --dev quiet,mapall',
+            N24_LAYER + 'press SELECT; wait 30; shot; wait 2'),
+    ('minimap-second', ['--scene', 'emu', '--net-biome', '2', '--run-depth', '4', '--seed', '1', '--dev', 'quiet,mapall',
+                        '--input', '150:,' + '4:A,6:,' * 30 + '60:'], [(500, 'minimap-second')], {}, '3ds'),
+    n24_run(['summary-guardian', 'summary-records-27'], '--scene summary --run-depth 4',
+            'wait 80; shot; wait 10; press R; wait 30; shot; wait 2'),
+    n24_run(['title-menu-27'], '--scene title', 'wait 60; press START; wait 40; shot; wait 2'),
+    ('title-recomplauncher', ['--scene', 'title'], [(90, 'title-recomplauncher')], {'RECOMPLAUNCHER': '1'}),
+    n24_run(['copybot-clean'], '--scene emu --net-biome 15 --run-depth 2 --seed 104912 --dev quiet',
+            N24_LAYER + 'wait 20; shot; wait 2'),
+]
+SCREENSHOT_PREP['realop-simple'] = (
+    ['--scene', 'title', '--input', '60:,4:SELECT,150:,4:R,40:,4:R,40:,4:DOWN,10:,4:DOWN,10:,4:DOWN,10:,4:DOWN,10:,4:RIGHT,20:,4:B,20:'],
+    {}, 420)
+SCREENSHOTS += N27_SHOTS
+CLIPS += [
+    ('realop-action', ['--scene', 'emu', '--seed', '4', '--run-depth', '4', '--dev', 'relay,relayyes,quiet,god,folder=301/15'],
+     {}, N27_REALOP_CLIP, 780, 1480),
+]
+README_GIFS.update({'realop-action': (None, 15)})
+
+
 def clips(only=None):
     """docs/clips/NAME.webm, .mp4 and .png: frames of scripted runs, 4x, 30 fps (and
     NAME.gif, 2x, at the rate README_GIFS gives, for those in it); a clip

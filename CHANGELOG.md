@@ -3,8 +3,55 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.27.0 (2026-12-11)
 
+- **Real Operation (Operation Battle).** BN4.5 and BN5's Operation Battle
+  plays inside BN6's own battle engine, with no extra ROM needed. On Act
+  2 and deeper first layers, a **SciLab Link Relay** can spawn off the
+  main path with three escalating Protocols (virus squad, Rogue Navi,
+  Overclocked EX/SP Navi) and spared 1 HP defeat: MegaMan dodges and
+  fires on his own while you call `BACK`, `MID` and `FRONT` orders and
+  slot Battle Chips live from a 3-slot cartridge dock. Each cartridge
+  shows its class (Standard, Modifier, Mega, Giga, Dark, and linked
+  Program Advances), chip icon, name, code, element, live boosted damage
+  and quarter-cost gauge; **Options → Game → Real-Op HUD** lets you
+  switch between **Detailed** and a cleaner **Simple** view that still
+  shows each chip's code and damage. Clearing a Protocol pays folder-aware
+  `SYNCHRO DATA` picks (Protocol 1 targets missing third chips for
+  two-of-three Program Advances in your folder), and meeting a Relay
+  opens the **Real-Op** toggle on the Battle Lab's `STAGE` screen.
+- **3D perspective battles and 3D fixes on New 3DS.** Battle 3D on New
+  3DS now tilts the 6×3 battlefield into true perspective at a locked 60
+  fps, with a clean repeating cyber-background behind the stage and
+  through broken panels, upright projected Navis, viruses and attacks
+  separated cleanly by row, and continuous 3D across dialogue boxes, the
+  battle Custom screen and the Battle Result window. Also fixes the
+  top-left HP corner flickering on early layers, horizontal seam lines on
+  scrolling battle backgrounds, and jumping enemies like Quaker flattening
+  into the HUD (issues #1089, #1090, #1091, #1102). Thanks to pvanstra
+  for the reports and the Discord `#ideas` thread for the tilted floor
+  idea.
+- **Faster New 3DS rendering, startup and layer generation.** New 3DS now
+  renders straight to cached RAM with asynchronous GPU transfers, caches
+  verified ROM hashes so repeat starts with BN5 and BN4 beside BN6 do
+  nearly half the work, and generates identical layers faster within the
+  3DS memory budget.
+- **Redesigned cyberworld minimap.** Both `SELECT` and the 3DS / Android
+  second screen now draw the layer as an isometric BN6 PET cyberworld
+  map: 3D-extruded biome-coloured walkways, raised platforms, ladders,
+  arrow lanes, an animated energy-trace way-on path, pixel-art service
+  icons and holographic scanner reticles for sensed services.
+- **Reworked run summary with Cause of Defeat.** The end-of-run summary
+  is now a two-tab PET screen (`RESULT` and `RECORDS`) that showcases
+  what ended the run — the guardian's mugshot or a live 1:1 battle crop
+  of the virus that deleted MegaMan, a remaining-HP bar, a compact
+  telemetry strip and your run's loadout when nothing unlocked.
+- **Polished title screen.** Pressing Start smoothly lifts the logo to
+  open the menu, keyboard-only shows a single blinking `PRESS ANY KEY`
+  in BN6's bold battle font (controllers and touch keep `PRESS START`),
+  an available update shows as a compact `NEW` badge beside `OPTIONS`,
+  and **Saves** and **ROMs** live cleanly under **Options → Game** (`L`
+  and `R` shortcuts still work).
 - **Set up and played from RecompLauncher.** The launcher now asks for
   your BN6 ROM itself, checks it, and starts the game straight on the
   title, with BN5's and BN4's ROMs as add-ons. The game's Display,
@@ -14,13 +61,24 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   progress is still in your usual data folder, and the launcher's copy
   keeps its own now: start the game once outside the launcher, export
   from SAVES' FILE page, and import that file under the launcher.
-
 - **Zipped ROMs work.** Keep your ROMs as `.zip`s: the game reads the
   `.gba` inside, in its ROM folder, on the ROMs screen, in Downloads and
   the front ends' folders, on a PC, a Mac, PortMaster handhelds and the
   consoles. BN5's and BN4's zips beside BN6's count too. A `.7z` or
   `.rar` still needs unzipping, and so does a ROM picked on a phone or
   tablet for now.
+- **Library icons and chip art stay drawn past 90 chips.** Browsing deep
+  into the Library filled the tile cache and left later icons and card
+  art blank; the cache now resets before filling (issue #1098). Thanks to
+  Agergo100 for the report.
+- **Chip requests see chips ordered during the same visit.** Archiving a
+  requested chip in Lan's HP and ordering or winning a spare in AsterLand
+  during the same home visit now updates the requester right away (issue
+  #1097). Thanks to Agergo100 for the report.
+- **CopyBot Comp pads and spikes stay off the floor.** Dark crystal
+  spikes no longer overlap walkable platform corners or warp pads, and
+  platform edges no longer cut across purple-circle pads (issue #1096).
+  Thanks to Agergo100 for the report.
 
 ## 0.26.0 (2026-12-08)
 

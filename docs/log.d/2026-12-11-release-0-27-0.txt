@@ -1,0 +1,3 @@
+by: antigravity/gemini-3-pro
+at: 2026-12-11T17:30:00Z
+* **New**: releases/v0.27.0.md (Real Operation release notes with pictures, GIF and before/afters). **Update**: releases/index.md (v0.27.0 line), releases/overview.md (v0.27.0 line), code/layers.md (v0.27.0 row), GUIDE.md (Real Operation, Real-Op HUD option, redesigned minimap, two-tab run summary, 3DS perspective 3D battles).
