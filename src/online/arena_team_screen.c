@@ -8,6 +8,7 @@
 
 #include <mgba/core/core.h>
 
+#include "arena_loadout.h"
 #include "arena_pair.h"
 #include "arena_team_custom.h"
 #include "arena_team_navi.h"
@@ -42,6 +43,22 @@ struct TeamScreen {
 
 /* the GBA his screen runs on */
 static struct mCore *gba(const TeamScreen *s) { return s->one ? s->one : arena_pair_core(s->pair, s->side); }
+
+static uint32_t core_read32(void *context, uint32_t address) {
+	struct mCore *c = context;
+	return c->rawRead32(c, address, -1);
+}
+
+static void core_write8(void *context, uint32_t address, uint8_t value) {
+	struct mCore *c = context;
+	c->rawWrite8(c, address, -1, value);
+}
+
+/* mark the partner's deck chips owned on his Custom screen core so BN6 does not substitute blank chip 389 */
+static void mark_deck(struct mCore *c, const uint16_t *deck, unsigned n) {
+	ArenaMemory m = { core_read32, core_write8, c };
+	arena_loadout_mark_chips(&m, deck, n);
+}
 
 static double since(uint64_t t) {
 	return (double)(SDL_GetPerformanceCounter() - t) * 1000.0 / (double)SDL_GetPerformanceFrequency();
@@ -100,6 +117,7 @@ bool team_screen_open_one(TeamScreen *s, struct mCore *field, unsigned p, const 
 	if (!arena_core_snap_save(field, s->one_snap) || !arena_core_snap_load(s->one, s->one_snap)) return false;
 	struct mCore *c = s->one;
 	for (unsigned i = 0; i < BN6_DECK_SIZE; ++i) c->rawWrite16(c, BN6_BATTLE_DECK + 2 * i, -1, (uint16_t)(i < n ? deck[i] : NONE16));
+	mark_deck(c, deck, n);
 	/* (his own record as side 0's battle NaviStats there: BN6's screen deals his hand by his own Custom level) */
 	for (unsigned i = 0; own && i < BN6_BATTLE_NAVI_SIZE; ++i) c->rawWrite8(c, BN6_BATTLE_NAVI + i, -1, rec[i]);
 	/* (his own HP and max in the HP box BN6 draws over his screen, which reads side 0's first actor, his lead: issue #757) */
@@ -131,6 +149,7 @@ bool team_screen_open(TeamScreen *s, ArenaPair *pair, const uint16_t *deck, unsi
 	if (!arena_pair_save(pair, s->snap) || !arena_pair_load(s->pair, s->snap)) return false;
 	struct mCore *c = arena_pair_core(s->pair, s->side);
 	for (unsigned i = 0; i < BN6_DECK_SIZE; ++i) c->rawWrite16(c, BN6_BATTLE_DECK + 2 * i, -1, (uint16_t)(i < n ? deck[i] : NONE16));
+	mark_deck(c, deck, n);
 	/* (his own record as his side's battle NaviStats there: BN6's screen deals his hand by his own Custom level, his NaviCust's) */
 	uint8_t rec[BN6_BATTLE_NAVI_SIZE];
 	if (arena_team_navi_record(c, s->side, rec))
