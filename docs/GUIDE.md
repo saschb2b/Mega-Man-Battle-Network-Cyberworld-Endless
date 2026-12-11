@@ -588,6 +588,7 @@ music's and the sound effects' levels, the output and the sound ([Sound](#sound)
 with **Controls** (the controls screen, not on the 3DS, whose buttons are
 its own), **Touch controls** where there is a touch screen (below),
 **Fast forward**'s speed ([Fast forward](#fast-forward)),
+**Run** and **A's reach**, **Real-Op HUD** (**Detailed** or **Simple** for Real Operation's chip dock),
 **Statistics**, your answer to the statistics' question, where the game
 can send them, **Discord** on Windows, Linux and macOS ([Discord](#discord)),
 and in a run **Return to title** (above) — or on the title, **Saves** and
@@ -670,7 +671,7 @@ save folder).
 | L | Ask MegaMan where you are and what's ahead; the layer's Mystery Data counters show at the top right for a few seconds | Open the Custom screen; on it, try to run (never from a guardian) |
 | R | Jack in (at Lan's PC); in Lan's HP, jack out | Open the Custom screen; on it, describe the chip or Cross under the cursor |
 | Start | Open the PET | Pause |
-| Select | Press for the map of the layer so far, and again to close it (a battle, a chat, the PET or a warp closes it too); or hold it and it shows while held, as you like it. MegaMan walks under it. It shows where you have been, the services (those MegaMan senses but you have not reached as rings where they stand, or arrowheads on the frame pointing their way), the way to the exit or guardian (to the Heal first, in the key's green, while the arrow is green: MegaMan is hurt and the layer's Recovery Mr.Prog has his patch), and the Mystery Data MegaMan knows of by colour: taken, of those seen or sensed behind a set piece (dim once all are taken; there may be more out there), each one seen and not yet taken marked where it stands (and, while you hold an Unlocker, every purple one); let go, and the arrow shows the way on | On the Custom screen, hide it to see the field; again to bring it back |
+| Select | Press for the isometric cyberworld map of the layer so far, and again to close it (a battle, a chat, the PET or a warp closes it too); or hold it and it shows while held, as you like it. MegaMan walks under it. It draws extruded biome-coloured walkways, raised platforms, ladders, arrow lanes, pixel-art service icons (holographic scanner reticles for services MegaMan senses but has not reached), an animated energy-trace path to the exit or guardian (or to the Recovery Mr.Prog first while MegaMan is hurt), and the Mystery Data MegaMan knows of | On the Custom screen, hide it to see the field; again to bring it back (in a Battle Lab Real-Op fight, leaves the test) |
 
 Options' **Run** line (on its Game page; `run` in `settings.ini`) says
 how BN6's run is held. **Hold B**, as it comes, is BN6's way: B held runs.
@@ -1153,9 +1154,13 @@ both. A class whole turns its count gold. A Chip Trader's prize is new to
 the Library first, and the summary counts what a run added. The NaviCust programs MegaMan has run with come
 back too: a later run's program vendor lists two of them first, and the
 Spins found, one a run, turn their colour's programs in every run after. The run's
-summary, two PET screens as BN6's RESULT (A turns from RESULT to RECORDS,
-and A again leaves), names how it ended, what it opened (marked NEW), the
-closest goal and the helpers it had. Milestones put BN6's
+summary is a two-tab PET screen (**RESULT** and **RECORDS**; **L** and
+**R** switch tabs, **A** turns from RESULT to RECORDS and again to leave):
+**RESULT** showcases what ended the run — the guardian's mugshot or a live
+1:1 battle snapshot of the virus that deleted MegaMan, its remaining HP
+bar and a compact telemetry strip — while **RECORDS** lists what the run
+opened (marked NEW), the closest goal, the helpers it had and your run's
+loadout when nothing unlocked. Milestones put BN6's
 own marks on the title: Gregar's head for a won short net, Bass for the
 endless net's Nest, the S for the Secret Area, the green disc for a win on
 the top threat rung, STD, MEGA and GIGA COMP for a class of the Library
@@ -1232,19 +1237,38 @@ Talk to the Navi to set up a test battle:
   each in the versions beaten. A Navi fights alone.
 - **FIELD:** A turns the panel under the cursor to its next type; the
   row below takes one of BN6's own fields whole.
-- **STAGE:** the background, the song and the folder: MegaMan's own or
-  the Lab's (Left and Right turn it).
+- **STAGE:** the background, the song, the folder (MegaMan's own or
+  the Lab's) and — once your profile has met a SciLab Link Relay —
+  **Real-Op: Off / On** to test fights in Real Operation (Left and Right
+  turn each).
 - **SETS:** four sets are kept with their best win. A takes one in hand.
 - **BATTLE!** at the foot, or START.
 
 It is a test: nothing in it can delete MegaMan, it pays nothing, and the
 run is afterwards exactly as it was, HP and all. L on the Custom screen
-leaves at once. MegaMan fights with the NaviCust he holds, and with his
+(or SELECT during a Real-Op test) leaves at once. MegaMan fights with the NaviCust he holds, and with his
 folder or the Lab's own: A on STAGE's Folder, turned to the Lab's, opens
 BN6's folder editor with every chip your profile has held in any run, in
 each of its codes. The run's folder and Pack stay as they are.
 Back in the Lab you see the time, the busting level and the HP lost, and
 a set keeps its best.
+
+### Real Operation (SciLab Link Relay)
+
+On Act 2 and deeper first layers, a **SciLab Link Relay** can spawn off
+the main path. Taking it starts a live **Real Operation** (BN4.5/BN5's
+Operation Battle inside BN6's own engine, no extra ROM needed) across
+three escalating Protocols (virus squad, Rogue Navi, Overclocked EX/SP
+Navi) with spared 1 HP defeat. MegaMan moves, dodges and fires on his own
+while you call `BACK`, `MID` and `FRONT` orders and slot chips live from
+the 3-slot Battle Chip dock at the foot of the screen (each cartridge
+showing its class, icon, name, code, element, boosted damage and
+quarter-cost gauge; **Options › Game › Real-Op HUD** switches between
+**Detailed** and a cleaner **Simple** view that still shows code and
+damage). Clearing a Protocol pays a folder-aware `SYNCHRO DATA` pick
+(Protocol 1 targets missing third chips for two-of-three Program Advances
+in your folder) and unlocks **Real-Op** on the Battle Lab's `STAGE`
+screen.
 
 ### Saving and losing
 
@@ -1795,9 +1819,11 @@ game's own pixels. It is off until you turn it on
 (`depth_lighting = on`), and not offered on the Vita. How it works is in
 [Depth lighting](engine/voxel.md).
 
-On the 3DS the same line is **3D depth**: the 3D slider gives
-the picture depth, the world going back into the screen and MegaMan and
-the viruses with it, the HUD and chat boxes at the screen. It is
+On the 3DS the same line is **3D depth**: the 3D slider tilts the 6×3
+battlefield into true perspective at 60 fps with upright projected
+fighters and a repeating cyber-background behind the stage and through
+broken panels, and gives the net and town depth while keeping the HUD,
+dialogue boxes, Custom screen and Battle Result crisp at the screen. It is
 on as it comes (`depth_3d`); off, the slider does nothing. How it works
 is in [3D depth](engine/stereo.md).
 

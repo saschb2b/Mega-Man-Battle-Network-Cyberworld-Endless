@@ -28,7 +28,7 @@ Jack MegaMan into a net that is new every run, and meet other players' MegaMen i
 <p align="center" lang="ja"><sub>ロックマンエグゼ6（北米版）のローグライク、オンライン対応。<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/ja/">日本語のページはこちら</a></sub></p>
 
 <p align="center">
-<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/clips/trailer.mp4"><img src="docs/clips/trailer-play.png" width="640" alt="The 0.25.0 trailer, 64 seconds with sound, told by Lan's dad: its title card, the Cyberworld Endless logo over CHOOSE YOUR WAY and 0.25.0 · OUT NOW in the PET's look. Watch the 0.25.0 trailer"></a>
+<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/clips/trailer.mp4"><img src="docs/clips/trailer-play.png" width="640" alt="The 0.27.0 trailer, 61 seconds with sound, told by Lan's dad: its title card, the Cyberworld Endless logo over REAL OPERATION and 0.27.0 · OUT NOW in the PET's look. Watch the 0.27.0 trailer"></a>
 </p>
 
 <p align="center">

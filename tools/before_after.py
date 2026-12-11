@@ -304,6 +304,24 @@ SCENES += [
     ('bn5-cosmoman-card', *n24b('card-cosmoman-sp')),
     ('bn5-colonelds-pack', *n24b('pack-colonlds')),
     ('hubbatc-card', *n24b('card-hubbatc')),
+    # (0.27.0 against 0.26.0: isometric cyberworld minimap, reworked Cause of Defeat RESULT summary,
+    # polished lifted-logo title menu, CopyBot Comp pads & ring spikes off floor)
+    ('minimap-27', ['--scene', 'emu', '--net-biome', '2', '--run-depth', '4', '--seed', '1', '--dev', 'quiet,mapall',
+                    '--input', MAP_HELD], {}, 755),
+    ('summary-result-27', ['--scene', 'summary', '--run-depth', '4'], {}, 80),
+    ('title-menu-27', ['--scene', 'title', '--input', '60:,6:START,40:'], {}, 100),
+    ('copybot-tiles-27', ['--scene', 'emu', '--net-biome', '15', '--run-depth', '2', '--seed', '104912', '--dev', 'quiet',
+                          '--input', ARRIVED], {}, 530),
+]
+# (0.27.0 fix #1098: Library scrolled to row 111 of BN6 StdChip — blank icons & card art before, crisp after)
+LIB_SCROLL = [
+    ('do', 'wait 40; mash A 460; wait 30'),
+    ('repeat', 'press START; wait 40', 'screen=pet'),
+    ('repeat', 'press DOWN; wait 6; press DOWN; wait 6; press A; wait 60', 'screen=library', 3),
+    ('do', '; '.join(['press DOWN; wait 4'] * 110) + '; wait 20'),
+]
+PLAYS += [
+    ('library-cache-27', '--scene town --seed 2 --dev library=1', LIB_SCROLL, ()),
 ]
 # (--clips: the same walk in both builds as moving pictures, OLD's on the
 # left, docs/clips/NAME.webm, .mp4, .png and .gif (build.py's README_GIFS

@@ -836,3 +836,40 @@ CROSS run. The cut keeps off the reads filmed before the fix.
 Chosen by this cut (the next one's are others): the gold accent, the
 route map's field, the parting cut, the tune "Two ways on", a way taken
 and a BN4 Soul's flash as the cold open.
+
+## 0.27.0: Real Operation (2026-12-11), `tools/trailers/v0_27_0.py`
+
+61 seconds, 37 bars at 150, the fourth cut on the blueprint. Four
+segments (climax last): New 3DS in 3D (perspective-tilted 6x3 battle
+stage at 60 fps, continuous 3D in dialogue and chip select, clean sky
+depth and jumping foes, faster rendering/startup/layers), Cyberworld Map
+(isometric 3D walkways, raised platforms, animated path and service
+icons, 3DS/Android second screen), Fresh Finish (smooth logo lift and
+PRESS ANY KEY, reworked two-tab Run Summary with Cause of Defeat), and
+Real Operation (SciLab Link Relay, autonomous MegaMan taking stance
+orders, class-coded Battle Chip cartridges, Detailed/Simple HUD in
+Options, SYNCHRO DATA rewards and Battle Lab Real-Op toggle). Recap:
+RecompLauncher, zipped GBA ROMs, Library tile-cache fix, CopyBot Comp
+tiles and AsterLand Bring fix (11 changes).
+
+Its own half: Electric PET Cyan (`house.FRAME_HI`) as the accent, a
+receding perspective-tilted 6x3 cyber grid as the field, a top-down
+Battle Chip `slot_in` wipe with a cyan contact-pin scan edge as the cut,
+and Sketch A ("Slot In", `sketch_op_a.py`: BN double-struck sixteenth
+command leaps on `sketch_route_lib`'s tamed-highs house band; 0/234 rubs,
+46/33/19/2, punch 7.9 dB, highs 3.8%).
+
+What went wrong on the way: `CYBERWORLD_STEREO_SHOT` outputs 960x320 (2x)
+L|R BMPs, so cropping 240x160 clipped to the top-left corner until split
+at `w // 2` and scaled nearest; `by exit` warped onto the exit pad
+leaving a black recap tile (`by exitside` instead); Battle Lab needed
+deterministic `before_after.played()` opening instead of blind `A`
+presses; Thumbnail A's `"OPERATION!"` exceeded the 9-letter limit and
+its initial frame caught MegaMan behind a rock (shortened to `REAL OP /
+BATTLES!` on frame 90).
+
+The owner on Sketch A: "Go with A". The owner on the cut: "approved".
+
+Chosen by this cut (the next one's are others): the cyan accent, the
+perspective 6x3 grid field, the `slot_in` chip wipe, the tune "Slot In",
+Real Operation combat + New 3DS 3D perspective battle as the cold open.
