@@ -155,7 +155,7 @@ bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out) {
 
 /* A plain (not turned) sprite's pixels marked a tile row at a time: true
  * where it has one on the screen */
-static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t *mask) {
+static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, uint8_t *mask) {
 	bool any = false, wide = (o->a0 & 0x2000u) != 0, mirrored = (o->a1 & 0x1000u) != 0;
 	unsigned first = o->a2 & 0x3FFu, cols = (unsigned)o->w >> 3;
 	for (int iy = 0; iy < o->h; ++iy) {
@@ -169,7 +169,8 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t *mask
 				unsigned c = wide ? row[k] : (k & 1u) ? row[k >> 1] >> 4 : row[k >> 1] & 15u;
 				int tx = (int)(cx * 8u + k), sx = o->x0 + (mirrored ? o->w - 1 - tx : tx);
 				if (!c || sx < 0 || sx >= W) continue;
-				mask[sy * W + sx] = 1;
+				uint8_t *m = &mask[sy * W + sx];
+				if (!*m || (val == 2 && *m != 2)) *m = val;
 				any = true;
 			}
 		}
@@ -185,7 +186,7 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 		Obj o;
 		if (!want[n] || !obj_read(v, n, &o) || (o.a0 >> 10 & 3u) != 0 || (o.a2 >> 10 & 3u) == 3 || obj_blob(v, &o, flat)) continue;
 		if (!o.turned) {
-			drew[n] = plain_mark(v, &o, flat, mask);
+			drew[n] = plain_mark(v, &o, flat, want[n], mask);
 			continue;
 		}
 		for (int iy = 0; iy < o.bh; ++iy) {
@@ -194,7 +195,8 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 			for (int ix = 0; ix < o.bw; ++ix) {
 				int sx = o.x0 + ix, tx, ty;
 				if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
-				mask[sy * W + sx] = 1;
+				uint8_t *m = &mask[sy * W + sx];
+				if (!*m || (want[n] == 2 && *m != 2)) *m = want[n];
 				drew[n] = 1;
 			}
 		}

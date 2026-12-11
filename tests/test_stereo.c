@@ -6,6 +6,7 @@
 
 #include "gba_layers.h"
 #include "stereo.h"
+#include "stereo_battle.h"
 
 static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -276,6 +277,134 @@ static void test_compose(void) {
 		"stereo: outer screen edges filled without black wedges");
 }
 
+/* Battle floor perspective: register read, BG1 cache (ignoring unused palette
+ * banks), clean BG2 floor extraction, back-to-front body projection (including
+ * hovering chip stack on front row), priority-0 banner separation, and compose */
+static void test_battle_perspective(void) {
+	static uint8_t pal[0x400], mask[STEREO_N];
+	static uint16_t bg1_565[STEREO_BATTLE_BG_SIDE * STEREO_BATTLE_BG_SIDE];
+	static uint32_t bg1_abgr[STEREO_BATTLE_BG_SIDE * STEREO_BATTLE_BG_SIDE];
+	static uint32_t under[STEREO_W * STEREO_BATTLE_FLOOR_MAX], floor_px[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	static uint32_t pic[STEREO_N], tags[STEREO_N], eye[2][STEREO_N];
+	static uint8_t part[STEREO_N];
+	static StereoFlat flat;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	memset(pal, 0, sizeof pal);
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	/* Mode 0, BG0+BG1+BG2+BG3+OBJ; BG1 prio 3 scr 29, BG2 prio 2 scr 30, BG3 prio 1 scr 31 */
+	put16(io, 0x00, 0x1F40);
+	put16(io, 0x0A, (29u << 8) | 3u);
+	put16(io, 0x0C, (30u << 8) | 2u);
+	put16(io, 0x0E, (31u << 8) | 1u);
+	/* Tile 1 (BG1): colour 1 of bank 0 (blue); Tile 2 (BG2): colour 2 of bank 0 (red) */
+	memset(vram + 32, 0x11, 32);
+	memset(vram + 64, 0x22, 32);
+	put16(pal, 2, 0x7C00);   /* bank 0 idx 1 = pure blue */
+	put16(pal, 4, 0x001F);   /* bank 0 idx 2 = pure red */
+	for (unsigned i = 0; i < 1024; ++i) put16(vram, 29u * 0x800u + i * 2u, 1u);
+	for (unsigned cy = 9; cy < 19; ++cy)
+		for (unsigned cx = 0; cx < 30; ++cx)
+			if (!(cy == 12 && cx == 15)) put16(vram, 30u * 0x800u + (cy * 32u + cx) * 2u, 2u);
+	GbaVideo v = { vram, oam, io, pal };
+	StereoBattle b;
+	CHECK(stereo_battle_read(&v, &b) && b.on && b.y_top == STEREO_BATTLE_TOP && b.y_bot == STEREO_BATTLE_BOT,
+		"battle: reads default 6x3 floor rows");
+	uint32_t hash = 0;
+	CHECK(stereo_battle_bg1(&v, &(StereoBg1Dst){ &hash, bg1_565, bg1_abgr }), "battle: BG1 decodes on first call");
+	CHECK(bg1_565[0] == 0x001Fu && bg1_abgr[0] == 0xFFFF0000u, "battle: BG1 pixel colour decoded");
+	CHECK(!stereo_battle_bg1(&v, &(StereoBg1Dst){ &hash, bg1_565, bg1_abgr }), "battle: BG1 cached when unchanged");
+	put16(pal, 10 * 32 + 2, 0x03E0);   /* unused bank 10 changes */
+	CHECK(!stereo_battle_bg1(&v, &(StereoBg1Dst){ &hash, bg1_565, bg1_abgr }), "battle: BG1 stays cached on unused palette bank mutation");
+	put16(pal, 2, 0x03E0);   /* bank 0 idx 1 changes to green */
+	CHECK(stereo_battle_bg1(&v, &(StereoBg1Dst){ &hash, bg1_565, bg1_abgr }) && bg1_abgr[0] == 0xFF00FF00u,
+		"battle: BG1 re-decodes when referenced palette bank changes");
+	/* OAM 0: priority-0 battle banner in middle of screen; OAM 1: standing Navi on floor */
+	memset(vram + 0x10000 + 32, 0x43, 32 * 16);
+	put16(oam, 0, 64); put16(oam, 2, 100 | (1u << 14)); put16(oam, 4, 1u);
+	put16(oam, 8, 88); put16(oam, 10, 40 | (1u << 14)); put16(oam, 12, 1u | (2u << 10));
+	StereoBodies bodies, banners;
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(banners.n == 1 && bodies.n == 1 && mask[66 * STEREO_W + 104] == 2 && mask[92 * STEREO_W + 44] == 1,
+		"battle: separates priority-0 banner (mask 2) from standing body (mask 1)");
+	stereo_battle_under(&v, &b, mask, under);
+	for (int i = 0; i < STEREO_N; ++i) {
+		int x = i % STEREO_W, y = i / STEREO_W;
+		bool hole = (y >= 96 && y < 104 && x >= 120 && x < 128);
+		tags[i] = (y < STEREO_BATTLE_TOP || y >= STEREO_BATTLE_LIP || hole) ? 0xD8000000u : 0xA8000000u;
+		pic[i] = mask[i] ? 0xFF00FFFFu : (hole ? 0xFF00FF00u : 0xFF0000CCu);
+		part[i] = mask[i] == 2 ? STEREO_BANNER : mask[i] == 1 ? STEREO_SPRITE : STEREO_MAP;
+	}
+	StereoFloorSrc fs = { pic, tags, mask, under, NULL, floor_px, NULL, STEREO_W, STEREO_FMT_ABGR8888 };
+	stereo_battle_floor(&b, &fs);
+	CHECK((floor_px[(98 - b.y_top) * STEREO_W + 124] >> 24) == 0u, "battle: broken-panel hole has alpha 0");
+	CHECK(floor_px[(92 - b.y_top) * STEREO_W + 44] == 0xFF0000FFu, "battle: standing sprite replaced with clean BG2 panel");
+	CHECK(floor_px[(92 - b.y_top) * STEREO_W + 80] == 0xFF0000CCu, "battle: unmasked panel keeps live frame pixel");
+	/* Body projection: back-row Navi, front-row Navi + hovering chip stack directly above it */
+	StereoBodies tb = { 3, { { 40, 56, 72, 92 }, { 40, 100, 72, 138 }, { 48, 82, 64, 98 } } };
+	StereoBodyPlace pl[STEREO_BODIES];
+	int nb = 0;
+	stereo_battle_bodies(&tb, &b, STEREO_BATTLE_PERSP, 10.0f, pl, &nb);
+	CHECK(nb == 3 && pl[0].y1 == 92 && pl[0].scale < pl[1].scale, "battle: bodies sorted back-to-front with foreshortened scale");
+	int front_navi = pl[1].y1 == 138 ? 1 : 2, front_chip = front_navi == 1 ? 2 : 1;
+	CHECK(fabsf(pl[front_chip].scale - pl[front_navi].scale) < 0.001f && fabsf(pl[front_chip].shift - pl[front_navi].shift) < 0.001f,
+		"battle: front-row chip stack inherits MegaMan's depth and scale");
+	StereoPicture base = { pic, part, &flat, &bodies, true };
+	StereoBattlePicture bp = { &base, &b, bg1_abgr, floor_px, NULL, STEREO_BATTLE_PERSP };
+	stereo_battle_compose(&bp, -1, 10.0f, 1, eye[0]);
+	stereo_battle_compose(&bp, 1, 10.0f, 1, eye[1]);
+	CHECK(eye[0][98 * STEREO_W + 120] != 0 && eye[1][98 * STEREO_W + 120] != 0, "battle: compose draws BG1 sky through broken panel");
+	/* Custom screen downward BG2VOFS (-15 => 497) keeps battle perspective active */
+	put16(io, 0x1A, 497u);
+	StereoBattle bc;
+	CHECK(stereo_battle_read(&v, &bc) && bc.on && bc.y_top == STEREO_BATTLE_TOP + 15 && bc.y_lip == STEREO_H,
+		"battle: Custom screen BG2VOFS=-15 keeps 3D perspective active");
+	put16(io, 0x1A, 0u);
+	/* Top-left chip stack behind Emotion Window (0..48, 18..34) reconstructed cleanly */
+	static uint32_t patch_abgr[STEREO_W * STEREO_BATTLE_PATCH_H];
+	put16(pal, 0x200 + 6, 0x03FF);   /* OBJ pal idx 3 = yellow */
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	put16(oam, 0, 18 | (1u << 14)); put16(oam, 2, 0 | (2u << 14)); put16(oam, 4, 1u | (2u << 10));   /* Emotion (0..32, 18..34) */
+	put16(oam, 8, 28); put16(oam, 10, 19 | (1u << 14)); put16(oam, 12, 1u | (2u << 10));             /* Chip (19..35, 28..44) */
+	put16(oam, 16, 46); put16(oam, 18, 9 | (2u << 14)); put16(oam, 20, 1u | (2u << 10));             /* MegaMan (9..41, 46..78) */
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_battle_patch(&v, &flat, &bodies, -40, &b, patch_abgr);
+	CHECK(b.patch_on && b.patch_box.x0 == 19 && b.patch_box.y0 == 28 && b.patch_box.y1 == 34 && patch_abgr[0] == 0xFF00FFFFu,
+		"battle: occluded top half of top-left chip stack reconstructed cleanly");
+	StereoBodyPlace p_patch = stereo_battle_project(&bodies, &b.patch_box, &b, STEREO_BATTLE_PERSP, 10.0f);
+	StereoBodyPlace p_chip = stereo_battle_project(&bodies, &bodies.box[0], &b, STEREO_BATTLE_PERSP, 10.0f);
+	CHECK(fabsf(p_patch.scale - p_chip.scale) < 0.001f && fabsf(p_patch.shift - p_chip.shift) < 0.001f,
+		"battle: reconstructed chip top shares exact projection with visible bottom");
+	/* Battle Result window (~436/600 BG3 cells) keeps 3D stage active behind it */
+	for (unsigned cy = 3; cy < 20; ++cy)
+		for (unsigned cx = 3; cx < 27; ++cx) put16(vram, 31u * 0x800u + (cy * 32u + cx) * 2u, 1u);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(!flat.whole, "battle: Result window (408/600 cells) keeps 3D stage active around it");
+	/* Row 1 Shockwave crossing under Row 0 MegaMan stays separate by palette & parity */
+	for (unsigned i = 0; i < 1024; ++i) put16(vram, 31u * 0x800u + i * 2u, 0u);
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	/* OAM 0: Shockwave (12..44, 72..120, pal 2, middle row 1 -> parity 1, mask 3) */
+	put16(oam, 0, 72); put16(oam, 2, 12 | (2u << 14)); put16(oam, 4, 1u | (2u << 10) | (2u << 12));
+	put16(oam, 8, 104 | (1u << 14)); put16(oam, 10, 12 | (2u << 14)); put16(oam, 12, 1u | (2u << 10) | (2u << 12));
+	/* OAM 2: MegaMan (9..41, 46..94, pal 0, back row 0 -> parity 0, mask 1) */
+	put16(oam, 16, 46); put16(oam, 18, 9 | (2u << 14)); put16(oam, 20, 1u | (2u << 10));
+	put16(oam, 24, 78); put16(oam, 26, 9 | (1u << 14)); put16(oam, 28, 1u | (2u << 10));
+	/* OAM 4: Mettaur (134..150, 88..120, pal 1) + OAM 5: HP "40" (116..148, 108..124, pal 14) */
+	put16(oam, 32, 88 | (2u << 14)); put16(oam, 34, 134 | (2u << 14)); put16(oam, 36, 1u | (2u << 10) | (1u << 12));
+	put16(oam, 40, 108 | (1u << 14)); put16(oam, 42, 116 | (2u << 14)); put16(oam, 44, 1u | (2u << 10) | (14u << 12));
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(bodies.n == 3, "battle: Shockwave, MegaMan, and Mettaur+HP form 3 separate bodies (got %d)", bodies.n);
+	CHECK(mask[80 * STEREO_W + 20] == 3 && mask[56 * STEREO_W + 20] == 1,
+		"battle: overlapping Shockwave gets odd-row mask 3, MegaMan keeps even-row mask 1");
+	int sw_i = -1, mm_i = -1;
+	for (int i = 0; i < bodies.n; ++i) {
+		if (bodies.box[i].y1 == 120 && bodies.box[i].x0 == 12) sw_i = i;
+		if (bodies.box[i].y1 == 94 && bodies.box[i].x0 == 9) mm_i = i;
+	}
+	CHECK(sw_i >= 0 && mm_i >= 0 && bodies.parity[sw_i] == 1 && bodies.parity[mm_i] == 0,
+		"battle: Shockwave (y1=120) parity 1 and MegaMan (y1=94) parity 0 never merge");
+}
+
 int test_stereo(void) {
 	failures = 0;
 	test_flat();
@@ -286,5 +415,6 @@ int test_stereo(void) {
 	test_hp_corner();
 	test_battle_sky_and_jumper();
 	test_compose();
+	test_battle_perspective();
 	return failures;
 }

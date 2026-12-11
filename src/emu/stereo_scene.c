@@ -11,6 +11,7 @@
 #include "gba_layers.h"
 #include "platform.h"
 #include "stereo.h"
+#include "stereo_battle.h"
 #include "voxel_scene.h"
 #ifdef __3DS__
 #include "present_3ds.h"
@@ -26,8 +27,17 @@ static struct Stereo {
 	uint8_t io[0x60];
 	StereoFlat flat, made_flat;   /* the frame's flat parts, and those the present's spans were last made from */
 	float made_sep;
-	uint8_t sprites[STEREO_N];    /* the standing sprites' pixels */
+	uint8_t sprites[STEREO_N];    /* 1 standing sprite, 2 priority-0 battle banner */
 	StereoBodies bodies;
+	StereoBattle battle;
+	uint32_t bg1_hash;
+	bool bg1_dirty;
+	uint32_t bg2_under[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	uint32_t patch_abgr[STEREO_W * STEREO_BATTLE_PATCH_H];
+#ifndef __3DS__
+	uint32_t bg1_abgr[STEREO_BATTLE_BG_SIDE * STEREO_BATTLE_BG_SIDE];
+	uint32_t floor_abgr[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+#endif
 	int sky_bg;         /* the moving background's BG index (3 on a net layer, 1 in a battle, -1 none) */
 	bool kept;          /* the frame drawn's parts read */
 	uint64_t live;      /* P.frame + 1 of the frame drawn in 3D */
@@ -61,23 +71,43 @@ static float slider(void) {
 static void keep(void) {
 	if (!st) return;
 	st->kept = false;
+	st->battle.on = false;
 	int kind = slider() > 0.0f ? voxel_scene_kind() : VOXEL_SCENE_NONE;
 	if (kind == VOXEL_SCENE_NONE) return;
-	/* (VRAM and OAM read where the core keeps them: copying 96 KB a frame cost the 3DS a millisecond) */
+	/* (VRAM, OAM and PAL read where the core keeps them: copying 96 KB a frame cost the 3DS a millisecond) */
 	const uint8_t *vram = emu_memory(0x06000000u, 0x18000), *oam = emu_memory(0x07000000u, 0x400);
+	const uint8_t *pal = emu_memory(0x05000000u, 0x400);
 	if (!vram || !oam) return;
 	emu_read_bytes(0x04000000u, st->io, sizeof st->io);
-	GbaVideo video = { vram, oam, st->io, NULL };
+	GbaVideo video = { vram, oam, st->io, pal };
 	int hud_rows = voxel_scene_hud_rows(kind);
-	stereo_analyze(&video, hud_rows, &st->flat, st->sprites, &st->bodies);
-	st->sky_bg = kind == VOXEL_SCENE_BATTLE ? 1 : kind == VOXEL_SCENE_LAYER ? 3 : -1;
+	bool in_battle = kind == VOXEL_SCENE_BATTLE;
+	if (in_battle) stereo_battle_read(&video, &st->battle);
+	stereo_analyze(&video, hud_rows, &st->flat, st->sprites, &st->bodies, st->battle.on ? &st->battle.banners : NULL);
+	if (!st->flat.whole && st->battle.on) {
+#ifdef __3DS__
+		uint16_t *bg_buf = present3ds_bg_buf();
+		if (bg_buf) {
+			if (stereo_battle_bg1(&video, &(StereoBg1Dst){ &st->bg1_hash, bg_buf, NULL })) st->bg1_dirty = true;
+			stereo_battle_under(&video, &st->battle, st->sprites, st->bg2_under);
+			stereo_battle_patch(&video, &st->flat, &st->bodies, hud_rows, &st->battle, st->patch_abgr);
+		} else st->battle.on = false;
+#else
+		stereo_battle_bg1(&video, &(StereoBg1Dst){ &st->bg1_hash, NULL, st->bg1_abgr });
+		stereo_battle_under(&video, &st->battle, st->sprites, st->bg2_under);
+		stereo_battle_patch(&video, &st->flat, &st->bodies, hud_rows, &st->battle, st->patch_abgr);
+#endif
+	} else st->battle.on = false;
+	st->sky_bg = in_battle ? 1 : kind == VOXEL_SCENE_LAYER ? 3 : -1;
 	st->kept = true;
 }
 
-/* A pixel's part (stereo.h's STEREO_MAP, ...) by the standing sprites and
- * mGBA's tag on the core's picture (`tagged`, emu_video's) */
+/* A pixel's part (stereo.h's STEREO_MAP, ...) by the standing/banner sprites
+ * and mGBA's tag on the core's picture (`tagged`, emu_video's) */
 static uint8_t part_of(uint32_t tagged, int i) {
-	if (st->sprites[i]) return STEREO_SPRITE;
+	if (st->sprites[i] == 2) return STEREO_BANNER;
+	if (st->sprites[i] == 3) return STEREO_SPRITE_ODD;
+	if (st->sprites[i] == 1) return STEREO_SPRITE;
 	return stereo_sky_tag(tagged, st->sky_bg) ? STEREO_SKY : STEREO_MAP;
 }
 
@@ -91,11 +121,24 @@ static void shot_save(const uint32_t *px) {
 		const uint32_t *tags = emu_video();
 		for (int i = 0; i < STEREO_N; ++i) part[i] = part_of(tags[i], i);
 		StereoPicture pic = { px, part, &st->flat, &st->bodies, st->sky_bg >= 0 };
+#ifndef __3DS__
+		if (st->battle.on) {
+			StereoFloorSrc fs = { px, tags, st->sprites, st->bg2_under, NULL, st->floor_abgr, NULL, STEREO_W, STEREO_FMT_ABGR8888 };
+			stereo_battle_floor(&st->battle, &fs);
+		}
+		StereoBattlePicture bpic = { &pic, &st->battle, st->bg1_abgr, st->floor_abgr, st->patch_abgr, STEREO_BATTLE_PERSP };
+#endif
 		for (int side = 0; side < 2; ++side) {
-			stereo_compose(&pic, side ? 1 : -1, SEP_MOST, SCALE, eye);
+			int e = side ? 1 : -1;
+#ifndef __3DS__
+			if (st->battle.on) stereo_battle_compose(&bpic, e, SEP_MOST, SCALE, eye);
+			else
+#endif
+				stereo_compose(&pic, e, SEP_MOST, SCALE, eye);
 			for (int y = 0; y < H; ++y) memcpy((uint8_t *)out->pixels + y * out->pitch + side * W * 4, &eye[y * W], W * 4);
 		}
-		printf("stereo: %s, %d of the HUD's sprites flat\n", SDL_SaveBMP(out, shot_path) ? SDL_GetError() : shot_path, st->flat.nrects);
+		printf("stereo: %s, %d of the HUD's sprites flat%s\n", SDL_SaveBMP(out, shot_path) ? SDL_GetError() : shot_path, st->flat.nrects,
+			st->battle.on ? " (battle perspective)" : "");
 	}
 	if (out) SDL_FreeSurface(out);
 	free(part);
@@ -112,24 +155,79 @@ static bool row_boundary(const StereoFlat *f, int y) {
 	return false;
 }
 
+static void fill_battle(Present3dsStereo *out, float sl, float sep) {
+	out->battle_on = true;
+	out->y_top = st->battle.y_top;
+	out->y_bot = st->battle.y_bot;
+	out->y_lip = st->battle.y_lip;
+	out->persp = STEREO_BATTLE_PERSP * sl;
+	out->floor_far = STEREO_BATTLE_FLOOR_FAR * sep;
+	out->sky_first = stereo_shift(1, sep, stereo_battle_sky_depth(0));
+	out->sky_last = stereo_shift(1, sep, stereo_battle_sky_depth(STEREO_H - 1));
+	out->bg_hofs = st->battle.bg_hofs;
+	out->bg_vofs = st->battle.bg_vofs;
+	out->bg_fade = st->battle.bg_fade;
+	out->bg_evy = st->battle.bg_evy;
+	out->bg_dirty = st->bg1_dirty;
+	st->bg1_dirty = false;
+	StereoBodyPlace pl[STEREO_BODIES];
+	int nb = 0;
+	stereo_battle_bodies(&st->bodies, &st->battle, out->persp, sep, pl, &nb);
+	out->nbodies = nb < PRESENT3DS_BODIES ? nb : PRESENT3DS_BODIES;
+	bool has_banners = st->battle.banners.n > 0;
+	for (int b = 0; b < out->nbodies; ++b) {
+		out->box[b][0] = pl[b].x0, out->box[b][1] = pl[b].y0, out->box[b][2] = pl[b].x1, out->box[b][3] = pl[b].y1;
+		out->box_dst_x[b] = pl[b].dst_x;
+		out->box_dst_y[b] = pl[b].dst_y;
+		out->box_scale[b] = pl[b].scale;
+		out->box_shift[b] = pl[b].shift;
+		out->box_parity[b] = has_banners ? 1 : pl[b].parity;
+	}
+	out->nbanners = st->battle.banners.n < PRESENT3DS_BODIES ? st->battle.banners.n : PRESENT3DS_BODIES;
+	for (int b = 0; b < out->nbanners; ++b) {
+		const StereoBox *box = &st->battle.banners.box[b];
+		out->banner[b][0] = box->x0, out->banner[b][1] = box->y0, out->banner[b][2] = box->x1, out->banner[b][3] = box->y1;
+	}
+	out->patch_on = st->battle.patch_on;
+	if (st->battle.patch_on) {
+		StereoBodyPlace pp = stereo_battle_project(&st->bodies, &st->battle.patch_box, &st->battle, out->persp, sep);
+		out->patch_w = (int16_t)(pp.x1 - pp.x0);
+		out->patch_h = (int16_t)(pp.y1 - pp.y0);
+		out->patch_dst_x = pp.dst_x;
+		out->patch_dst_y = pp.dst_y;
+		out->patch_scale = pp.scale;
+		out->patch_shift = pp.shift;
+	}
+}
+
 /* The 3DS's present asks at each frame: each row's spans and shift */
 static bool make(Present3dsStereo *out) {
 	/* (a screen of menus flat: the picture as it is in both eyes) */
-	if (!st || st->live != P.frame + 1 || st->flat.whole) return false;
-	float sep = SEP_MOST * slider();
-	out->map_first = stereo_shift(1, sep, stereo_map_depth(0));
-	out->map_last = stereo_shift(1, sep, stereo_map_depth(STEREO_H - 1));
-	out->sky_first = stereo_shift(1, sep, stereo_sky_depth(0));
-	out->sky_last = stereo_shift(1, sep, stereo_sky_depth(STEREO_H - 1));
+	if (!st || st->live != P.frame + 1 || st->flat.whole) {
+		if (st) st->made_sep = 0;
+		return false;
+	}
+	float sl = slider(), sep = SEP_MOST * sl;
+	bool was_battle = out->battle_on;
+	out->battle_on = false;
+	out->nbanners = 0;
+	out->bg_dirty = false;
 	out->sky_on = st->sky_bg >= 0;
-	out->nbodies = st->bodies.n < PRESENT3DS_BODIES ? st->bodies.n : PRESENT3DS_BODIES;
-	for (int b = 0; b < out->nbodies; ++b) {
-		const StereoBox *box = &st->bodies.box[b];
-		out->box[b][0] = box->x0, out->box[b][1] = box->y0, out->box[b][2] = box->x1, out->box[b][3] = box->y1;
-		out->box_shift[b] = stereo_shift(1, sep, stereo_body_depth(box));
+	if (st->battle.on) fill_battle(out, sl, sep);
+	else {
+		out->map_first = stereo_shift(1, sep, stereo_map_depth(0));
+		out->map_last = stereo_shift(1, sep, stereo_map_depth(STEREO_H - 1));
+		out->sky_first = stereo_shift(1, sep, stereo_sky_depth(0));
+		out->sky_last = stereo_shift(1, sep, stereo_sky_depth(STEREO_H - 1));
+		out->nbodies = st->bodies.n < PRESENT3DS_BODIES ? st->bodies.n : PRESENT3DS_BODIES;
+		for (int b = 0; b < out->nbodies; ++b) {
+			const StereoBox *box = &st->bodies.box[b];
+			out->box[b][0] = box->x0, out->box[b][1] = box->y0, out->box[b][2] = box->x1, out->box[b][3] = box->y1;
+			out->box_shift[b] = stereo_shift(1, sep, stereo_body_depth(box));
+		}
 	}
 	/* (the spans the present keeps, precomputed into bands of identical rows) */
-	if (!memcmp(&st->flat, &st->made_flat, sizeof st->flat) && st->made_sep > 0) return true;
+	if (was_battle == out->battle_on && !memcmp(&st->flat, &st->made_flat, sizeof st->flat) && st->made_sep > 0) return true;
 	st->made_flat = st->flat;
 	st->made_sep = sep;
 	out->nbands = 0;
@@ -156,6 +254,21 @@ static bool make(Present3dsStereo *out) {
 const uint8_t *stereo_scene_sprites(void) { return st && st->kept && !st->flat.whole && slider() > 0.0f ? st->sprites : NULL; }
 
 int stereo_scene_sky(void) { return st ? st->sky_bg : -1; }
+
+int stereo_scene_battle(void) {
+	if (!st || !st->kept || st->flat.whole || !st->battle.on || slider() <= 0.0f) return 0;
+	return st->battle.banners.n > 0 ? 2 : 1;
+}
+
+void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags) {
+	if (!stereo_scene_battle()) return;
+	int stride = 0;
+	uint32_t *dst = present3ds_floor_buf(&stride);
+	if (!dst) return;
+	uint32_t *patch_dst = dst + (size_t)(STEREO_BATTLE_PATCH_Y - 160) * (size_t)stride;
+	StereoFloorSrc fs = { px, tags, st->sprites, st->bg2_under, st->patch_abgr, dst, patch_dst, stride, STEREO_FMT_RGBA8888 };
+	stereo_battle_floor(&st->battle, &fs);
+}
 #endif
 
 void stereo_scene_frame(const uint32_t *px) {
