@@ -218,6 +218,10 @@ PartyCore *party_core_open(const uint8_t *rom, size_t size, const uint8_t *run_r
 	}
 	ArenaMemory m = { mem_read32, mem_write8, pc->core };
 	if (!arena_loadout_install(&m, &b->seat[0], why, wn)) { party_core_close(pc); return NULL; }
+	/* (every partner's folder chips and every Program Advance marked owned on the field's core so BN6's battle hand check
+	 * never overwrites them with blank chip 389) */
+	for (unsigned k = 1; k < b->n; ++k) arena_loadout_mark_chips(&m, b->seat[k].folder, BN6_FOLDER_ENTRIES);
+	arena_loadout_mark_range(&m, BN6_PA_FIRST, BN6_PA_LAST);
 	HookCore *hc = hook_core(pc->core);
 	pc->forcing = true;
 	/* (the partners side 0's slots 1-3 on this core, their own MegaMen given: team_shape.h) */
@@ -419,4 +423,32 @@ void party_core_sound(PartyCore *pc, bool heard) {
 
 void party_core_looks_describe(PartyCore *pc, FILE *f) {
 	if (pc) party_looks_describe(f, pc->core, (unsigned)pc->field.n);
+}
+
+static uint32_t seat_hand_at(PartyCore *pc, unsigned seat) {
+	if (!seat) return BN6_BATTLE_HAND;
+	if (!pc->field.own) return 0;
+	unsigned n = team_partners_of(hook_slot_of(pc->core));
+	if (seat > n) return 0;
+	uint32_t bits = (1u << n) - 1u;
+	if (((uint32_t)pc->core->rawRead32(pc->core, BN6_T4_ACTIVE, -1) & bits) != bits) return 0;
+	return BN6_T4_OBJECTS - BN6_OBJECT_NODE + (32u - n + (seat - 1u)) * BN6_T4_SIZE + BN6_BATTLE_NAVI_SIZE;
+}
+
+void party_core_hand_describe(PartyCore *pc, FILE *f) {
+	if (!pc || !pc->core || !pc->field.standing) return;
+	fprintf(f, "partyhand");
+	for (unsigned k = 0; k < (unsigned)pc->field.n && k < PARTY_MOST; ++k) {
+		uint32_t h = seat_hand_at(pc, k);
+		fprintf(f, " %u:", k);
+		if (!h) { fputc('-', f); continue; }
+		unsigned at = (unsigned)(uint8_t)pc->core->rawRead8(pc->core, h + BN6_HAND_AT, -1), printed = 0;
+		for (unsigned i = at; i < BN6_HAND_MAX; ++i) {
+			uint16_t id = (uint16_t)pc->core->rawRead16(pc->core, h + BN6_HAND_CHIPS + 2u * i, -1);
+			if (id == 0xFFFF || !id) break;
+			fprintf(f, "%s%u", printed++ ? "," : "", (unsigned)id);
+		}
+		if (!printed) fputc('-', f);
+	}
+	fputc('\n', f);
 }

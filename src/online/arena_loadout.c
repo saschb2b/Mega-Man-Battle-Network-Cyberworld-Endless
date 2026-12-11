@@ -45,10 +45,37 @@ static void write_bytes(const ArenaMemory *m, uint32_t at, const uint8_t *data, 
 	for (unsigned i = 0; i < count; ++i) m->write8(m->context, at + i, data[i]);
 }
 
+static uint8_t read8(const ArenaMemory *m, uint32_t at) {
+	return (uint8_t)(m->read32(m->context, at & ~3u) >> (8 * (at & 3u)));
+}
+
+static uint32_t marks_base(const ArenaMemory *m) {
+	uint32_t marks = m->read32(m->context, BN6_TOOLKIT + BN6_TOOLKIT_CHIP_MARKS);
+	return marks >= BN6_EWRAM && marks <= BN6_EWRAM_END - BN6_PACK_EXT_IDS ? marks : 0;
+}
+
+static void mark_id(const ArenaMemory *m, uint32_t marks, unsigned id) {
+	if (id > 0 && id < BN6_PACK_EXT_IDS)
+		m->write8(m->context, marks + id, (uint8_t)(read8(m, BN6_CHIP_KEYS + id) ^ BN6_CHIP_KEY_XOR));
+}
+
+void arena_loadout_mark_chips(const ArenaMemory *m, const uint16_t *entries, unsigned count) {
+	uint32_t marks = marks_base(m);
+	if (!marks || !entries) return;
+	for (unsigned i = 0; i < count; ++i)
+		if (entries[i] != 0xFFFF) mark_id(m, marks, CHIP_ID(entries[i]));
+}
+
+void arena_loadout_mark_range(const ArenaMemory *m, unsigned first, unsigned last) {
+	uint32_t marks = marks_base(m);
+	if (!marks) return;
+	for (unsigned id = first; id <= last && id < BN6_PACK_EXT_IDS; ++id) mark_id(m, marks, id);
+}
+
 /* an event flag set or cleared (BN6_EVENT_FLAGS: a bit a flag, its byte's highest first) */
 static void write_flag(const ArenaMemory *m, unsigned flag, bool on) {
 	uint32_t at = BN6_EVENT_FLAGS + flag / 8;
-	uint8_t byte = (uint8_t)(m->read32(m->context, at & ~3u) >> (8 * (at & 3u)));
+	uint8_t byte = read8(m, at);
 	uint8_t bit = (uint8_t)(0x80u >> (flag & 7));
 	m->write8(m->context, at, on ? (uint8_t)(byte | bit) : (uint8_t)(byte & ~bit));
 }
@@ -60,9 +87,11 @@ bool arena_loadout_install(const ArenaMemory *m, const OnlineLoadout *l, char *w
 	if ((folder & 1u) || folder < BN6_EWRAM || folder > BN6_EWRAM_END - 2 * BN6_FOLDER_ENTRIES ||
 		pack < BN6_EWRAM || pack > BN6_EWRAM_END - BN6_PACK_IDS * BN6_PACK_ENTRY)
 		return REFUSE("the core's folder is not where BN6 keeps it (%#x)", folder);
-	/* the first folder, and the pack's own ids (its extension, BN5's chips' counts, is the pack's clear's at NEW GAME: a
+	/* the first folder, its ownership marks (BN6's Custom screen and battle hand anti-cheat turns unmarked chips into
+	 * blank chip 389), and the pack's own ids (its extension, BN5's chips' counts, is the pack's clear's at NEW GAME: a
 	 * carried pack is the folder's alone, arena_wire.h) */
 	for (unsigned i = 0; i < BN6_FOLDER_ENTRIES; ++i) write16(m, folder + 2 * i, l->folder[i]);
+	arena_loadout_mark_chips(m, l->folder, BN6_FOLDER_ENTRIES);
 	for (unsigned id = 0; id < BN6_PACK_IDS; ++id) write_bytes(m, pack + id * BN6_PACK_ENTRY, l->pack[id], BN6_PACK_ENTRY);
 	write_bytes(m, BN6_NAVICUST_PLACED, l->board, ONLINE_BOARD_BYTES);
 	write_bytes(m, BN6_NAVICUST_GRID, l->grid, ONLINE_BOARD_CELLS);

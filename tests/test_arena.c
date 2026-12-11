@@ -304,6 +304,24 @@ static void install(void) {
 	l.crosses = 0;
 	l.beast = 0;
 	assert(arena_loadout_install(&m, &l, NULL, 0) && !flag(BN6_FLAG_HEAT_CROSS) && !flag(BN6_FLAG_BEAST_OUT));
+	/* ownership marks (BN6_TOOLKIT_CHIP_MARKS): folder chips and explicit ranges marked key ^ XOR, ids >= BN6_PACK_EXT_IDS skipped */
+	uint32_t marks = 0x02004600u;
+	put32(BN6_TOOLKIT + BN6_TOOLKIT_CHIP_MARKS, marks);
+	ewram[BN6_CHIP_KEYS - BN6_EWRAM + 177] = 0x5Au;
+	ewram[BN6_CHIP_KEYS - BN6_EWRAM + 184] = 0xA3u;
+	ewram[BN6_CHIP_KEYS - BN6_EWRAM + BN6_PA_FIRST] = 0x3Cu;
+	ewram[BN6_CHIP_KEYS - BN6_EWRAM + BN6_PA_LAST] = 0xC1u;
+	l.folder[0] = (uint16_t)(177u | 26u << CHIP_ID_BITS);
+	l.folder[1] = (uint16_t)(520u | 0u << CHIP_ID_BITS);
+	assert(arena_loadout_install(&m, &l, NULL, 0) && !outside);
+	assert(at(marks + 177) == (uint8_t)(0x5Au ^ BN6_CHIP_KEY_XOR));
+	assert(at(marks + 184) == 0xEEu);
+	uint16_t deck[2] = { (uint16_t)(184u | 26u << CHIP_ID_BITS), 0xFFFFu };
+	arena_loadout_mark_chips(&m, deck, 2);
+	assert(at(marks + 184) == (uint8_t)(0xA3u ^ BN6_CHIP_KEY_XOR));
+	arena_loadout_mark_range(&m, BN6_PA_FIRST, BN6_PA_LAST);
+	assert(at(marks + BN6_PA_FIRST) == (uint8_t)(0x3Cu ^ BN6_CHIP_KEY_XOR));
+	assert(at(marks + BN6_PA_LAST) == (uint8_t)(0xC1u ^ BN6_CHIP_KEY_XOR) && !outside);
 }
 
 /* ---- the wire: the server's struct shapes (protocol.py), byte for byte ---- */
