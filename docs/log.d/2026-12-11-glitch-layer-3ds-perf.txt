@@ -1,3 +1,0 @@
-by: antigravity/gemini
-at: 2026-12-11T22:40:00Z
-* **Update**: game/glitch-layer.md (async queued LoadBGAnimData on flips and mGBA layer-byte sprite masking for New 3DS performance).
