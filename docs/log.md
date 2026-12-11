@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-11
+* **Update**: GUIDE.md (the touch D-pad takes diagonals in the Net Square too, issue #1113).
 * **Update**: online/shared-dive.md (party field looks check each seat's own NaviStats for forms and allocate Full Synchro when at most two seats wear a look).
 * **Update**: project/youtube.md (0.27.0 trailer video row).
 * **New**: releases/v0.27.0.md (Real Operation release notes with pictures, GIF and before/afters). **Update**: releases/index.md (v0.27.0 line), releases/overview.md (v0.27.0 line), code/layers.md (v0.27.0 row), GUIDE.md (Real Operation, Real-Op HUD option, redesigned minimap, two-tab run summary, 3DS perspective 3D battles).
