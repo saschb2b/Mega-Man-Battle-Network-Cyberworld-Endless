@@ -1245,12 +1245,15 @@ joiners went back to their maps and each fought the guardian alone.
 - **Into the spare palettes, answered by seat** (`party_looks.c`), as
   [a NetBattle's](arena/looks.md) are answered by side: each seat's plain
   body and its pale twin in two of the battle block's eight palettes BN6
-  never picks (seat n's in the spares 2n and 2n + 1), and the pick's end
-  and the form's second reader hooked on the field's core, the seat an
-  object is read from side 0's slots (the slot an enemy's routine has
-  traded in traded back). Four seats take all eight, so Full Synchro and
-  the emotion window's face are BN6's on the field. A seat in BN6's
-  colours takes no palette and no hook.
+  never picks (and Full Synchro for each looked seat too when at most two
+  seats wear a look, leaving spares free), and the pick's end and the form's
+  second reader hooked on the field's core, the seat an object is read from
+  side 0's slots (the slot an enemy's routine has traded in traded back)
+  and its form read from that seat's own battle NaviStats
+  (`arena_team_navi_record_at` for partners, `BN6_BATTLE_NAVI` for the
+  lead) so the lead's Cross, Soul or Beast Out leaves every partner's look
+  intact. The emotion window's face stays BN6's on the field. A seat in
+  BN6's colours takes no palette and no hook.
 - **Held equal.** The looks are in the ROM's palettes the field draws, so
   two games that disagree on a seat's look part at the ready's hash, as
   before; agreeing, they fight on with every hash agreed.

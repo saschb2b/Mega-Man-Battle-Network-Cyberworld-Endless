@@ -7,45 +7,59 @@
 
 #include <mgba/core/core.h>
 
+#include "arena_team_navi.h"
 #include "bn6.h"
 #include "bn6_forms.h"
 #include "bn6_look.h"
 #include "look_apply.h"
-#include "soullife.h"
 
 #define BUS 0x08000000u
-/* each seat's plain body and its pale twin in the block's spare palettes:
- * four seats take all eight, so Full Synchro and the emotion window's face
- * stay BN6's on the field */
-enum { AS_PLAIN, AS_PALE, AS_KINDS };
-_Static_assert(PARTY_MOST * AS_KINDS <= BN6_LOOK_PAL_SPARES, "every seat's palettes in the block's spare ones");
+/* each seat's plain body and its pale twin in the block's spare palettes
+ * (four seats take all eight; with two or fewer seats in a look, the spare
+ * palettes left hold Full Synchro for each too) */
+enum { AS_PLAIN, AS_PALE, AS_SYNCHRO, AS_KINDS };
+_Static_assert(PARTY_MOST * 2 <= BN6_LOOK_PAL_SPARES, "every seat's plain and pale palettes in the block's spare ones");
 
 static const uint8_t spare[BN6_LOOK_PAL_SPARES] = BN6_LOOK_PAL_SPARE;
-static const uint8_t kinds[AS_KINDS] = { BN6_LOOK_PAL_PLAIN, BN6_LOOK_PAL_PALE };
-static const int sprite_of[AS_KINDS] = { LOOK_SPRITE_BATTLE, LOOK_SPRITE_BATTLE_PALE };
+static const uint8_t kinds[AS_KINDS] = { BN6_LOOK_PAL_PLAIN, BN6_LOOK_PAL_PALE, BN6_LOOK_PAL_SYNCHRO };
+static const int sprite_of[AS_KINDS] = { LOOK_SPRITE_BATTLE, LOOK_SPRITE_BATTLE_PALE, LOOK_SPRITE_BATTLE_SYNCHRO };
 
 static struct {
 	bool on;
 	bool looked[PARTY_MOST];
+	uint8_t slot[PARTY_MOST][AS_KINDS];
 } P;
 
 static uint32_t pal_at(int palette) { return BN6_LOOK_BATTLE_PALS + (uint32_t)palette * BN6_LOOK_PAL_SIZE; }
+
+static void write_pal(uint8_t *rom, uint8_t pal_index, const Look *look, int sprite) {
+	uint16_t pal[16];
+	if (!look_palette_of(look, sprite, pal)) return;
+	uint8_t *at = rom + pal_at(pal_index) - BUS;
+	for (int i = 0; i < 16; ++i) at[2 * i] = (uint8_t)pal[i], at[2 * i + 1] = (uint8_t)(pal[i] >> 8);
+}
 
 void party_looks_rom(uint8_t *rom, size_t size, const OnlineLoadout *seat, unsigned n) {
 	memset(&P, 0, sizeof P);
 	look_rom_plain(rom, size);
 	if (pal_at(BN6_LOOK_BATTLE_PAL_COUNT) - BUS > size) return;
+	unsigned used = 0, count = 0;
 	for (unsigned k = 0; k < n && k < PARTY_MOST; ++k) {
 		if (!seat[k].looked || !look_valid(&seat[k].look)) continue;
-		for (int a = 0; a < AS_KINDS; ++a) {
-			uint16_t pal[16];
-			if (!look_palette_of(&seat[k].look, sprite_of[a], pal)) continue;
-			uint8_t *at = rom + pal_at(spare[k * AS_KINDS + (unsigned)a]) - BUS;
-			for (int i = 0; i < 16; ++i) at[2 * i] = (uint8_t)pal[i], at[2 * i + 1] = (uint8_t)(pal[i] >> 8);
+		for (int a = 0; a < AS_SYNCHRO; ++a) {
+			P.slot[k][a] = spare[used++];
+			write_pal(rom, P.slot[k][a], &seat[k].look, sprite_of[a]);
 		}
 		P.looked[k] = true;
 		P.on = true;
+		++count;
 	}
+	if (used + count <= BN6_LOOK_PAL_SPARES)
+		for (unsigned k = 0; k < n && k < PARTY_MOST; ++k) {
+			if (!P.looked[k]) continue;
+			P.slot[k][AS_SYNCHRO] = spare[used++];
+			write_pal(rom, P.slot[k][AS_SYNCHRO], &seat[k].look, sprite_of[AS_SYNCHRO]);
+		}
 }
 
 /* ---- the hooks (user: the field) ---- */
@@ -63,9 +77,11 @@ static int seat_of(uint32_t obj, const PartyField *f) {
 	return -1;
 }
 
-/* MegaMan as BN6 draws him in no form: his own Navi, no Cross, Soul or Beast Out */
-static bool unformed(uint32_t obj) {
-	uint32_t stats = soul_navi_stats(obj);
+/* MegaMan as BN6 draws him in no form: his own Navi, no Cross, Soul or Beast Out
+ * (each partner's own NaviStats in his room, arena_team_navi.h, else the lead's) */
+static bool unformed(int seat) {
+	uint32_t stats = seat > 0 ? arena_team_navi_record_at((unsigned)(seat - 1)) : 0;
+	if (!stats) stats = BN6_BATTLE_NAVI;
 	return !hook_read8(stats + BN6_NAVI_SIDE_NAVI) && !hook_read8(stats + BN6_NAVI_FORM);
 }
 
@@ -74,7 +90,7 @@ static HookAct pick_end(HookRegs *r, void *user) {
 	for (int a = 0; a < AS_KINDS; ++a) {
 		if (r->r[4] != kinds[a]) continue;
 		int s = seat_of(r->r[5], user);
-		if (s >= 0 && unformed(r->r[5])) r->r[4] = spare[(unsigned)s * AS_KINDS + (unsigned)a];
+		if (s >= 0 && P.slot[s][a] && unformed(s)) r->r[4] = P.slot[s][a];
 		break;
 	}
 	return HOOK_CONTINUE;
@@ -83,8 +99,8 @@ static HookAct pick_end(HookRegs *r, void *user) {
 /* (an object drawn as MegaMan by his side's form, r0 the form) */
 static HookAct form_read2(HookRegs *r, void *user) {
 	int s = r->r[0] ? -1 : seat_of(r->r[5], user);
-	if (s < 0 || !unformed(r->r[5])) return HOOK_CONTINUE;
-	r->r[0] = spare[(unsigned)s * AS_KINDS + AS_PLAIN];
+	if (s < 0 || !P.slot[s][AS_PLAIN] || !unformed(s)) return HOOK_CONTINUE;
+	r->r[0] = P.slot[s][AS_PLAIN];
 	r->r[12] = BN6_LOOK_FORM_READ2_SET | 1;
 	return HOOK_JUMP;
 }
@@ -110,8 +126,12 @@ void party_looks_describe(FILE *out, struct mCore *field, unsigned n) {
 	fprintf(out, "partylooks");
 	for (unsigned k = 0; k < n && k < PARTY_MOST; ++k) {
 		const char *says = "-";
-		if (P.looked[k])
-			says = in_obj_palettes(field, pal_at(spare[k * AS_KINDS + AS_PLAIN])) || in_obj_palettes(field, pal_at(spare[k * AS_KINDS + AS_PALE])) ? "drawn" : "unseen";
+		if (P.looked[k]) {
+			bool drawn = false;
+			for (int a = 0; a < AS_KINDS && !drawn; ++a)
+				drawn = P.slot[k][a] && in_obj_palettes(field, pal_at(P.slot[k][a]));
+			says = drawn ? "drawn" : "unseen";
+		}
 		uint32_t obj = (uint32_t)field->rawRead32(field, BN6_BATTLE_PLAYERS + k * BN6_SIDE_PARTNER, -1);
 		fprintf(out, " %u:%s", k, says);
 		/* (where his MegaMan stands, column and row: which of the field's MegaMen is whose) */

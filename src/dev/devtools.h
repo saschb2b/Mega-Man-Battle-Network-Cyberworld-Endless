@@ -128,7 +128,7 @@ typedef struct {
 	int dive_looks; /* divelooks=N: a dive's layers have room for N looks at most besides MegaMan's own, as a crowded layer does (issue #878, dive_looks.h) */
 	int dive_room;  /* diveroom=N: a dive's layers give the other divers N MegaMen at most, as a layer with little room does (issue #755, dive_people.h) */
 	int party_lead; /* partylead=1: a party's enemies aim at the lead alone, as BN6 has it (party_field.h) */
-	int party_bot;  /* partybot=1: my keys in a party's fight on its core a bot's (party_play.h) */
+	int party_bot;  /* partybot=1: every seat's keys in a party's fight on its core a bot's (2: partners only, lead on pad; party_play.h) */
 	int party_aim;     /* partyaim=1: under party=N the enemies' aim passed round the party (party_field_aim; issue #777) */
 	int party_scale;   /* partyscale=1: every guardian scaled for partycore's N as a party's door scales him (boss_party_dev) */
 	int party_hp_per;  /* partyhpper=P: ... his HP P percent of his own more a fighter past the first (0 none; unset the party's rule) */
