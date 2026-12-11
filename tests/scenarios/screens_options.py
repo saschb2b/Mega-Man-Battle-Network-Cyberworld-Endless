@@ -50,6 +50,7 @@ LINES = [
     ('game', 'fast', '3x', 'press RIGHT', '4x'),
     ('game', 'run', 'Hold B', 'press RIGHT', 'Always'),
     ('game', 'reach', 'BN6', 'press RIGHT', 'Wide'),
+    ('game', 'ophud', 'Detailed', 'press RIGHT', 'Simple'),
 ]
 
 MANY = {

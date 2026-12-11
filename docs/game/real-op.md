@@ -91,12 +91,18 @@ bottom of the screen.
     notched corners and a `D` crest for DarkChips, and unified royal gold with
     glowing inter-slot circuit bridges, `PA` crests and a gold P.A. damage
     banner when all 3 slots form a Program Advance.
-  - **Per-slot metadata:** chamfered Battle Chip shell framing the real 14×14
-    ROM chip icon, full non-truncated chip name (with BN6 version marks
-    expanded), dedicated yellow code badge (with crisp `*` wildcard), 5×5
-    element emblem for all 11 BN6 elements, damage readout (lighting up in gold
-    with armed `Atk+`/`Navi+` boosts applied), and a 1/2/4-quarter segmented
-    gauge cost & live charge meter mirroring the top Custom Gauge's quarters.
+  - **Per-slot metadata (`Options -> Game -> Real-Op HUD`, `settings.ini` `realop_hud`):**
+    - **Detailed** (default): chamfered Battle Chip shell framing the real 14×14
+      ROM chip icon, full non-truncated chip name (with BN6 version marks
+      expanded), dedicated yellow code badge (with crisp `*` wildcard), 5×5
+      element emblem for all 11 BN6 elements, damage readout (lighting up in
+      gold with armed `Atk+`/`Navi+` boosts applied), and a 1/2/4-quarter
+      segmented gauge cost & live charge meter mirroring the top Custom Gauge's
+      quarters.
+    - **Simple**: keeps the full class-coded cartridge shells, gold contacts,
+      P.A. circuit bridges, and 1px selection lift, replacing the 2-row
+      metadata layout with a single spacious mixed-case chip name, yellow code,
+      and smooth in-cartridge charge fill.
 
 ## SciLab Link Relay (Protocols 1–3)
 

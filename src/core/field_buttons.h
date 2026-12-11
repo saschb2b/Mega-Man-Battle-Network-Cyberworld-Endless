@@ -31,4 +31,14 @@ bool reach_wide(void);
 const char *reach_word(bool wide);
 bool reach_read(const char *word);
 
+/* settings.ini's `realop_hud` (Options' Real-Op HUD): Detailed shows full
+ * chip metadata (class, element, power, rank crest, quarter cost/charge);
+ * Simple draws cleaner single-row class-colored chip tabs with icon, name
+ * and code (docs/game/real-op.md). */
+void realop_hud_simple_set(bool simple);
+bool realop_hud_simple(void);
+/* "detailed" or "simple", and back (detailed for a word it does not know) */
+const char *realop_hud_word(bool simple);
+bool realop_hud_read(const char *word);
+
 #endif
