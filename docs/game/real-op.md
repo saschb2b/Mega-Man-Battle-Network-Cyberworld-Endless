@@ -74,17 +74,29 @@ bottom of the screen.
   `BACK` / `MID` / `FRONT` column order, align to enemies to fire slotted chips,
   and weave buster/charged shots between chips.
 - **HUD (`src/director/op_battle_draw.c`):**
-  Draws a 240×160 overlay using BN6's own ROM assets (zero custom pixel fonts):
-  spatial column bracket on the field, 25%/50% Custom Gauge ticks, top-right
-  deck counter in BN6's own HP box tiles (`BN6_HUD_HP_BOX` / `BN6_HUD_HP_PAL`)
-  mirroring MegaMan's top-left HP box, a fixed-width stance frame aligned with
-  the Emotion Window (`BN6_CHAT_FONT` via `look_text`), armed modifier boosts
-  in BN6's real gold battle digits (`BN6_HUD_GOLD_PLUS` / `BN6_HUD_GOLD_DIGIT`),
-  and 3 rounded MMBN metallic chip pills sitting at `y = 145..158` with a 3px
-  background margin below row 3 (matching BN4.5/BN5 Operation Battle), showing
-  real 14×14 ROM chip icons, proportional ROM chip names & yellow codes, smooth
-  in-pill charge fills, BN6 `look_corners` selection brackets, and a gold P.A.
-  banner when all 3 slots form a Program Advance.
+  Draws a 240×160 overlay over BN6's battle frame: spatial column bracket on
+  the field, 25%/50%/75% quarter ticks on BN6's Custom Gauge, top-right deck
+  counter in BN6's HP box tiles (`BN6_HUD_HP_BOX` / `BN6_HUD_HP_PAL`) mirroring
+  MegaMan's top-left HP box, a fixed-width stance frame aligned with the
+  Emotion Window (`BN6_CHAT_FONT` via `look_text`), armed modifier boosts in
+  BN6's real gold battle digits (`BN6_HUD_GOLD_PLUS` / `BN6_HUD_GOLD_DIGIT`),
+  and a 3-slot bottom Battle Chip cartridge dock (`y = 144..159`, selected
+  cartridge lifted 1px with a cast shadow and BN6 `look_corners` brackets)
+  giving each chip immediate visual metadata without covering row-3 enemy HP:
+  - **Class identity (color + silhouette + crest):** titanium silver-steel for
+    Standard, emerald-accented housing for 25% Modifier chips (`Atk+10`,
+    `Atk+30`, `Navi+20`), electric aqua-cyan with subtle gold contact pins and
+    an `M` crest for Mega, blazing crimson-rose with gold corner caps, full
+    gold contact pins and a gold-trimmed `G` crest for Giga, deep amethyst with
+    notched corners and a `D` crest for DarkChips, and unified royal gold with
+    glowing inter-slot circuit bridges, `PA` crests and a gold P.A. damage
+    banner when all 3 slots form a Program Advance.
+  - **Per-slot metadata:** chamfered Battle Chip shell framing the real 14×14
+    ROM chip icon, full non-truncated chip name (with BN6 version marks
+    expanded), dedicated yellow code badge (with crisp `*` wildcard), 5×5
+    element emblem for all 11 BN6 elements, damage readout (lighting up in gold
+    with armed `Atk+`/`Navi+` boosts applied), and a 1/2/4-quarter segmented
+    gauge cost & live charge meter mirroring the top Custom Gauge's quarters.
 
 ## SciLab Link Relay (Protocols 1–3)
 

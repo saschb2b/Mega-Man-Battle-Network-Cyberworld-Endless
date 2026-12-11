@@ -81,7 +81,7 @@ void op_battle_install(void) {
 
 /* ---- Chip classification & PA matching ---- */
 
-static bool op_chip_is_mod(int id) {
+bool op_chip_is_mod(int id) {
 	return id == BN6_CHIP_ATK10 || id == BN6_CHIP_ATK30 || id == BN6_CHIP_NAVI20;
 }
 

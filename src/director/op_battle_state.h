@@ -58,5 +58,7 @@ extern OpBattleState OP;
 
 /* Gauge cost for slot `i` (or PA when OP.pa_id > 0). */
 int op_slot_cost(int i);
+/* Whether chip `id` is a 25%-cost modifier chip (Atk+10, Atk+30, Navi+20). */
+bool op_chip_is_mod(int id);
 
 #endif
