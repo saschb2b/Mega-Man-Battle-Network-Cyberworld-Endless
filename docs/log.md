@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-11
+* **Update**: engine/stereo.md (evolved 3DS battle 3D depth with true perspective floor tilt, vertical front lip, clean repeating BG1 sky, ghost-free BG2 floor, projected upright bodies with per-object grouping and row-parity alpha separation, top-HUD occluded sprite reconstruction, Custom screen and Battle Result continuity, and pixel-masked priority-0 battle banners), code/gfx-and-audio.md (added `stereo_battle.c`).
+
 ## 2026-12-10
 * **Update**: code/screens.md (title logo smooth upward glide, CONTINUE PET pill, PRESS ANY KEY prompt), code/update.md (NEW badge beside OPTIONS on the title), engine/saves.md (SAVES from Options' Game page on the title), engine/updates.md (NEW badge beside OPTIONS replacing title key hints), GUIDE.md (Saves and ROMs in Options on the title, NEW badge for updates).
 * **Add**: game/real-op.md (Operation Battle engine, SciLab Link Relay Protocols 1-3, Battle Lab Real-Op toggle), game/index.md (its line), rom/battle.md (Operation Battle hooks and BattleHand addresses), code/director.md (op_battle and relay files), code/core.md (run_relay.c), code/net-and-map.md (net_relay.c), code/layer.md (relay_words.c).

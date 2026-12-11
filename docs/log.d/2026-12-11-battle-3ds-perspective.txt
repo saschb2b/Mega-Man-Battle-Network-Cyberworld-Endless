@@ -1,3 +1,0 @@
-by: antigravity/gemini-4
-at: 2026-12-11T15:44:00Z
-* **Update**: engine/stereo.md (evolved 3DS battle 3D depth with true perspective floor tilt, vertical front lip, clean repeating BG1 sky, ghost-free BG2 floor, projected upright bodies with per-object grouping and row-parity alpha separation, top-HUD occluded sprite reconstruction, Custom screen and Battle Result continuity, and pixel-masked priority-0 battle banners), code/gfx-and-audio.md (added `stereo_battle.c`).
