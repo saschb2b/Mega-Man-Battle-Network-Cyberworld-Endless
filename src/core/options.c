@@ -57,6 +57,7 @@ int options_lines(int kinds[LINES_MAX]) {
 		kinds[n++] = LINE_FAST;
 		kinds[n++] = LINE_RUN;
 		kinds[n++] = LINE_REACH;
+		kinds[n++] = LINE_OP_HUD;
 		if (analytics_ask_here()) kinds[n++] = LINE_STATS;
 		if (update_here()) kinds[n++] = LINE_UPDATES;
 		if (discord_here()) kinds[n++] = LINE_DISCORD;
@@ -225,6 +226,15 @@ static void reach_keep(bool wide) {
 	platform_persist();
 }
 
+/* Real Operation bottom chip bar Detailed or Simple, and kept */
+static void realop_hud_keep(bool simple) {
+	char path[600];
+	realop_hud_simple_set(simple);
+	snprintf(path, sizeof path, "%s/settings.ini", g_data_dir);
+	settings_line_write(path, "realop_hud", realop_hud_word(simple), options_realop_hud_note());
+	platform_persist();
+}
+
 /* the touch controls kept away (`off`) or not, and kept */
 static void touch_keep(bool off) {
 	char path[600];
@@ -269,9 +279,22 @@ static void toggle_updates(void) {
 	}
 }
 
+static bool turn_game(int kind, int dir) {
+	switch (kind) {
+	case LINE_FAST: fast_keep(fast_speed_next(fast_speed(), dir)); return true;
+	case LINE_UPDATES: toggle_updates(); return true;
+	case LINE_DISCORD: discord_set_on(!discord_on()); return true;
+	case LINE_TOUCH: touch_keep(!touch_off()); return true;
+	case LINE_RUN: run_keep(!run_always()); return true;
+	case LINE_REACH: reach_keep(!reach_wide()); return true;
+	case LINE_OP_HUD: realop_hud_keep(!realop_hud_simple()); return true;
+	default: return false;
+	}
+}
+
 /* A line's value turned (`dir`: +1 Right, TURN_PRESS A or a tap, -1 Left) and kept */
 static void turn(int kind, int dir) {
-	switch (kind) {
+	if (!turn_game(kind, dir)) switch (kind) {
 	case LINE_FULLSCREEN: display_fullscreen_keep(!P.fullscreen); break;
 	case LINE_SCALE: display_scale_keep(display_scale_next(dir)); break;
 	case LINE_SMOOTH: display_smooth_keep(!P.blend, true); break;
@@ -282,14 +305,8 @@ static void turn(int kind, int dir) {
 	case LINE_MUSIC:
 	case LINE_EFFECTS: heard_keep(kind, level_next(kind == LINE_MUSIC ? sound_heard_music() : sound_heard_effects(), dir)); break;
 	case LINE_OUTPUT: output_keep((SoundOutput)((sound_output() + SOUND_OUTPUT_COUNT + (dir < 0 ? -1 : 1)) % SOUND_OUTPUT_COUNT)); break;
-	case LINE_FAST: fast_keep(fast_speed_next(fast_speed(), dir)); break;
 	case LINE_VIBRATION: feel_keep(kind, feel_level_next(feel_level(), dir)); break;
 	case LINE_TRIGGERS: feel_keep(kind, !feel_triggers()); break;
-	case LINE_UPDATES: toggle_updates(); break;
-	case LINE_DISCORD: discord_set_on(!discord_on()); break;
-	case LINE_TOUCH: touch_keep(!touch_off()); break;
-	case LINE_RUN: run_keep(!run_always()); break;
-	case LINE_REACH: reach_keep(!reach_wide()); break;
 	default: options_sound_keep((SoundFilter)((sound_filter() + SOUND_FILTER_COUNT + (dir < 0 ? -1 : 1)) % SOUND_FILTER_COUNT), true); break;
 	}
 	audio_sfx(SFX_CURSOR);
@@ -317,6 +334,7 @@ static void defaults(void) {
 		if (fast_speed() != FAST_DEFAULT) fast_keep(FAST_DEFAULT);
 		if (run_always()) run_keep(false);
 		if (reach_wide()) reach_keep(false);
+		if (realop_hud_simple()) realop_hud_keep(false);
 	}
 }
 

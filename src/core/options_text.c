@@ -86,7 +86,7 @@ static const char *const words[] = {
 	"DEFAULT",   /* OW_DEFAULT */
 	"Display back as it came?",   /* OW_ASK_DISPLAY */
 	"Audio back as it came?",   /* OW_ASK_AUDIO */
-	"Fast forward, Run and A's reach back as they came?",   /* OW_ASK_GAME */
+	"Fast forward, Run, A's reach and Real-Op HUD back as they came?",   /* OW_ASK_GAME */
 	"mGBA",   /* OW_MGBA */
 	"mGBA's Audio Filter, as in RetroArch: its low-pass softens the highs",   /* OW_MGBA_NOTE */
 	"Output",   /* OW_OUTPUT */
@@ -117,6 +117,10 @@ static const char *const words[] = {
 	"Wide",   /* OW_WIDE */
 	"A answers what MegaMan faces and touches, as in BN6",   /* OW_REACH_BN6_NOTE */
 	"On the Net A turns MegaMan to what is near and walks him up to it",   /* OW_REACH_WIDE_NOTE */
+	"Real-Op HUD",   /* OW_OP_HUD */
+	"Detailed",   /* OW_DETAILED */
+	"Real-Op chips show class, element, power and gauge cost",   /* OW_OP_HUD_DETAILED_NOTE */
+	"Clean Real-Op chip tabs with class colour, name, code and power",   /* OW_OP_HUD_SIMPLE_NOTE */
 	"Saves",   /* OW_SAVES */
 	"Export, import, or sync your saves across devices",   /* OW_SAVES_NOTE */
 	"ROMs",   /* OW_ROMS */
@@ -215,6 +219,13 @@ const char *options_reach_note(void) {
 		"# him to the one near him and walks him up to one a step or two away,\n"
 		"# never over a gap or off a ledge. The real world is BN6's either way.\n"
 		"# Options changes it too.\n";
+}
+
+const char *options_realop_hud_note(void) {
+	return "\n# realop_hud: how the 3-chip bar draws in Real Operation. detailed shows\n"
+		"# each chip's class shell, rank crest, element emblem, live boosted power\n"
+		"# and quarter-gauge cost cells; simple shows cleaner class tabs with icon,\n"
+		"# name, code and power. Options' Game page changes it too.\n";
 }
 
 const char *options_vibration_note(void) {
