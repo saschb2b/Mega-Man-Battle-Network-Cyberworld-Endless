@@ -64,6 +64,14 @@ void gamecall_install(void) {
 
 static bool call_game(uint32_t fn, uint32_t r0, uint32_t r1, uint32_t r2, uint32_t out[2], bool update) {
 	emu_sync();
+	/* (a non-blocking queued call still waiting: finish it before starting ours) */
+	if (call.queued) {
+		for (int i = 0; i < 120 && !call.done; ++i) {
+			emu_frame(0);
+			emu_sync();
+		}
+		call.queued = false;
+	}
 	memset(&call, 0, sizeof call);
 	call.update = update;
 	call.fn = fn;
@@ -89,6 +97,28 @@ bool game_call_ret(uint32_t fn, uint32_t r0, uint32_t r1, uint32_t r2, uint32_t 
 bool game_call(uint32_t fn, uint32_t r0, uint32_t r1) { return call_game(fn, r0, r1, 0, NULL, false); }
 
 bool game_call_then_update(uint32_t fn, uint32_t r0, uint32_t r1) { return call_game(fn, r0, r1, 0, NULL, true); }
+
+bool game_call_queue(uint32_t fn, uint32_t r0, uint32_t r1) {
+	emu_sync();
+	if (call.queued) return false;
+	memset(&call, 0, sizeof call);
+	call.update = true;
+	call.fn = fn;
+	call.arg[0] = r0;
+	call.arg[1] = r1;
+	call.queued = true;
+	return true;
+}
+
+bool game_call_queued_done(void) {
+	emu_sync();
+	return call.done && !call.queued;
+}
+
+void game_call_cancel(void) {
+	emu_sync();
+	call.queued = false;
+}
 
 /* the game starts a map's song only when it is not the one it last started:
  * after the intro, or a state whose song had stopped, forget it */

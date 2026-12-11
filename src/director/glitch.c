@@ -73,7 +73,9 @@ static struct {
 	uint32_t jitter_seed;
 	unsigned tick;      /* the update's frames, for a glitch's alternating frames */
 	bool box, shown;
+#ifdef CW_GPSP
 	uint8_t sprite[32768 / 8];
+#endif
 	bool settled;       /* the copy deleted: the glitch gone */
 	int stall, drag;    /* a flip's first frames with the music stalled, and its tempo's factor after (glitch_music) */
 	int flips;          /* the flips since the layer began (a state's words) */
@@ -259,7 +261,10 @@ static void left_at(void) {
 void glitch_update(void) {
 	G.shown = false;
 	if (on_map()) left_at();
-	if ((!G.on && !G.warp) || !on_map()) return;
+	if ((!G.on && !G.warp) || !on_map()) {
+		if (G.on) glitch_look_update();
+		return;
+	}
 	/* (the copy deleted before a quit: a CONTINUE makes the layer anew, its
 	 * glitch with it, and the game's flag says it had settled; without this
 	 * the layer glitched again, its battles a stage's again, for a copy
@@ -288,13 +293,17 @@ void glitch_update(void) {
 	++G.tick;
 	G.box = emu_read8(BN6_CHATBOX) != 0;
 	if (G.warp) warp_on_screen();
+#ifdef CW_GPSP
 	if (G.fx != FX_NONE) {
+		uint8_t pal[512];
+		emu_read_bytes(GBA_OBJ_PALETTE, pal, sizeof pal);
 		memset(G.sprite, 0, sizeof G.sprite);
 		for (uint32_t i = 0; i < 256; ++i) {
-			int c = emu_read16(GBA_OBJ_PALETTE + 2 * i) & 0x7FFF;
+			int c = (pal[2 * i] | (pal[2 * i + 1] << 8)) & 0x7FFF;
 			G.sprite[c >> 3] |= (uint8_t)(1u << (c & 7));
 		}
 	}
+#endif
 	G.shown = true;
 }
 
@@ -327,13 +336,23 @@ void glitch_settle(void) {
 
 /* ---- the frame ---- */
 
-/* (a pixel of the map's layers: not the backdrop, which mGBA's top byte
- * names 0xF8, and no sprite's colour, as a liberation's board tells them) */
-static bool floor_px(uint32_t c) {
+/* (a pixel of the map's layers: on mGBA its top byte tags each pixel's layer
+ * directly, BG1=0x18 and BG2=0x28, sprites clear 0x08, BG0 is HUD text, BG3
+ * and backdrop are 0xF8/0xFC; on gpSP, fall back to the OBJ palette table) */
+#ifndef CW_GPSP
+static inline bool floor_px(uint32_t c) {
+	uint32_t tag = c & 0x38000000u;
+	return tag == 0x18000000u || tag == 0x28000000u;
+}
+static inline bool sprite_px(uint32_t c) { return !(c & 0x08000000u); }
+#else
+static inline bool floor_px(uint32_t c) {
 	if (c >> 24 == 0xF8) return false;
 	int k = (int)((c & 0xFF) >> 3 | (c >> 11 & 0x1F) << 5 | (c >> 19 & 0x1F) << 10);
 	return !(G.sprite[k >> 3] >> (k & 7) & 1);
 }
+static inline bool sprite_px(uint32_t c) { return c >> 24 != 0xF8 && !floor_px(c); }
+#endif
 
 static uint32_t hash(uint32_t a, uint32_t b) {
 	uint32_t h = (a ^ 0x85EBCA6Bu) * 0xC2B2AE35u ^ b * 0x27D4EB2Fu;
@@ -342,57 +361,80 @@ static uint32_t hash(uint32_t a, uint32_t b) {
 
 /* Rows torn sideways in bands, a band's rows all by one offset */
 static void tear(uint32_t *px, int y0, int y1) {
-	static uint32_t row[EMU_W];
-	for (int y = y0; y < y1; ++y) {
-		uint32_t h = hash(G.fx_seed, (uint32_t)y / 6);
+	uint32_t row[EMU_W];
+	for (int band = y0 / 6; band * 6 < y1; ++band) {
+		uint32_t h = hash(G.fx_seed, (uint32_t)band);
 		if (h % 3) continue;
 		int dx = (int)(h >> 8 & 31) - 16;
-		memcpy(row, px + y * EMU_W, sizeof row);
-		for (int x = 0; x < EMU_W; ++x) {
-			uint32_t from = row[((x - dx) % EMU_W + EMU_W) % EMU_W];
-			if (floor_px(px[y * EMU_W + x]) && floor_px(from)) px[y * EMU_W + x] = from;
+		if (!dx) continue;
+		int start = band * 6 < y0 ? y0 : band * 6, end = band * 6 + 6 < y1 ? band * 6 + 6 : y1;
+		int fx0 = dx > 0 ? EMU_W - dx : -dx;
+		for (int y = start; y < end; ++y) {
+			uint32_t *dst = px + y * EMU_W;
+			memcpy(row, dst, sizeof row);
+			for (int x = 0, fx = fx0; x < EMU_W; ++x) {
+				uint32_t from = row[fx];
+				if (++fx == EMU_W) fx = 0;
+				if (floor_px(dst[x]) && floor_px(from)) dst[x] = from;
+			}
 		}
 	}
 }
 
 /* Blocks of 8 by 8 slipped by a tile, as a tile map read a tile off */
 static void slip(uint32_t *px, int y0, int y1) {
-	for (int by = y0 / 8; by * 8 < y1; ++by)
+	for (int by = y0 / 8; by * 8 < y1; ++by) {
+		int ey = by * 8 + 8 < y1 ? by * 8 + 8 : y1;
 		for (int bx = 0; bx < EMU_W / 8; ++bx) {
 			uint32_t h = hash(G.fx_seed, (uint32_t)(by * 64 + bx));
 			if (h % 7) continue;
 			int sx = (h >> 8 & 1) ? 8 : -8;
-			for (int y = by * 8; y < by * 8 + 8 && y < y1; ++y)
-				for (int x = bx * 8; x < bx * 8 + 8; ++x) {
-					int fx = x + sx;
-					if (fx < 0 || fx >= EMU_W) continue;
-					uint32_t from = px[y * EMU_W + fx];
-					if (floor_px(px[y * EMU_W + x]) && floor_px(from)) px[y * EMU_W + x] = from;
+			int x0 = bx * 8, x1 = x0 + 8;
+			if (x0 + sx < 0) x0 = -sx;
+			if (x1 + sx > EMU_W) x1 = EMU_W - sx;
+			for (int y = by * 8; y < ey; ++y) {
+				uint32_t *dst = px + y * EMU_W;
+				for (int x = x0; x < x1; ++x) {
+					uint32_t from = dst[x + sx];
+					if (floor_px(dst[x]) && floor_px(from)) dst[x] = from;
 				}
+			}
 		}
+	}
 }
 
 /* Colours turned round in bands, red to green to blue */
 static void turn(uint32_t *px, int y0, int y1) {
-	for (int y = y0; y < y1; ++y) {
-		if (hash(G.fx_seed, (uint32_t)y / 10) % 2) continue;
-		for (int x = 0; x < EMU_W; ++x) {
-			uint32_t c = px[y * EMU_W + x];
-			if (!floor_px(c)) continue;
-			px[y * EMU_W + x] = (c & 0xFF000000u) | (c & 0xFF) << 8 | (c >> 8 & 0xFF) << 16 | (c >> 16 & 0xFF);
+	for (int band = y0 / 10; band * 10 < y1; ++band) {
+		if (hash(G.fx_seed, (uint32_t)band) & 1) continue;
+		int start = band * 10 < y0 ? y0 : band * 10, end = band * 10 + 10 < y1 ? band * 10 + 10 : y1;
+		for (int y = start; y < end; ++y) {
+			uint32_t *dst = px + y * EMU_W;
+			for (int x = 0; x < EMU_W; ++x) {
+				uint32_t c = dst[x];
+				if (floor_px(c)) dst[x] = (c & 0xFF000000u) | (c & 0xFF) << 8 | (c >> 8 & 0xFF) << 16 | (c >> 16 & 0xFF);
+			}
 		}
 	}
 }
 
 /* A flip's edges under BN6's mosaic, as the title changes its backdrops:
- * blocks of `n` by `n`, each its first pixel's colour */
+ * blocks of `n` by `n`, each its first pixel's colour (block-stepped with
+ * no per-pixel modulo on ARM11) */
 static void mosaic(uint32_t *px, int y0, int y1, int n) {
-	for (int y = y0; y < y1; ++y)
-		for (int x = 0; x < EMU_W; ++x) {
-			int fy = y - (y - y0) % n, fx = x - x % n;
-			uint32_t from = px[fy * EMU_W + fx];
-			if (floor_px(px[y * EMU_W + x]) && floor_px(from)) px[y * EMU_W + x] = from;
+	for (int by = y0; by < y1; by += n) {
+		int ey = by + n < y1 ? by + n : y1;
+		for (int bx = 0; bx < EMU_W; bx += n) {
+			uint32_t from = px[by * EMU_W + bx];
+			if (!floor_px(from)) continue;
+			int ex = bx + n < EMU_W ? bx + n : EMU_W;
+			for (int y = by; y < ey; ++y) {
+				uint32_t *dst = px + y * EMU_W;
+				for (int x = bx; x < ex; ++x)
+					if (floor_px(dst[x])) dst[x] = from;
+			}
 		}
+	}
 }
 
 /* The warp's own look, and the copy's (its sprite and what stands round
@@ -404,38 +446,56 @@ static void mosaic(uint32_t *px, int y0, int y1, int n) {
 #define HP_W 48
 #define HP_H 18
 
-static bool megaman_px(int x, int y) { return (abs(x - G.mx) <= 12 && y >= G.my - 34 && y <= G.my + 4) || (x < HP_W && y < HP_H); }
+static inline bool megaman_x(int x, bool mm_y, bool hp_y) {
+	return (mm_y && abs(x - G.mx) <= 12) || (hp_y && x < HP_W);
+}
 
-static uint32_t turned(uint32_t c, int way) {
+static inline uint32_t turned(uint32_t c, int way) {
 	uint32_t r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF, a = c & 0xFF000000u;
 	if (way == 1) return a | g | b << 8 | r << 16;
 	if (way == 2) return a | b | r << 8 | g << 16;
 	return a | (255 - r) | (255 - g) << 8 | (255 - b) << 16;
 }
 
-/* (a row of the box: its pixels shifted `dx` round within it, its sprite's
- * colours turned, MegaMan's box left) */
-static void warp_row(uint32_t *px, int y, int x0, int x1, int dx) {
-	static uint32_t row[EMU_W];
-	memcpy(row, px + y * EMU_W, sizeof row);
+/* (a steady row of the box: in-place sprite recolour, no scanline copy) */
+static void warp_row_still(uint32_t *dst, int x0, int x1, bool mm_y, bool hp_y) {
 	for (int x = x0; x < x1; ++x) {
-		if (megaman_px(x, y)) continue;
-		int fx = x - dx < x0 ? x1 - (x0 - (x - dx)) : x - dx >= x1 ? x0 + (x - dx - x1) : x - dx;
-		uint32_t c = row[fx < 0 ? 0 : fx >= EMU_W ? EMU_W - 1 : fx];
-		if (megaman_px(fx, y)) continue;
-		px[y * EMU_W + x] = c >> 24 != 0xF8 && !floor_px(c) ? turned(c, G.look) : c;
+		if ((mm_y || hp_y) && megaman_x(x, mm_y, hp_y)) continue;
+		uint32_t c = dst[x];
+		if (sprite_px(c)) dst[x] = turned(c, G.look);
 	}
 }
 
-/* (a row of the box split by colour: its red from the left, its blue from
- * the right, as a signal's channels drift apart) */
-static void warp_split(uint32_t *px, int y, int x0, int x1, int d) {
-	static uint32_t row[EMU_W];
-	memcpy(row, px + y * EMU_W, sizeof row);
+/* (a row of the box shifted `dx` round within [x0, x1), its sprite's
+ * colours turned, MegaMan's box left) */
+static void warp_row_shift(uint32_t *dst, int x0, int x1, int dx, bool mm_y, bool hp_y) {
+	uint32_t row[EMU_W];
+	int w = x1 - x0;
+	memcpy(row, dst + x0, (size_t)w * sizeof *row);
 	for (int x = x0; x < x1; ++x) {
-		if (megaman_px(x, y)) continue;
-		uint32_t l = row[x - d < x0 ? x0 : x - d], r = row[x + d >= x1 ? x1 - 1 : x + d], c = row[x];
-		px[y * EMU_W + x] = (c & 0xFF00FF00u) | (l & 0xFFu) | (r & 0xFF0000u);
+		if ((mm_y || hp_y) && megaman_x(x, mm_y, hp_y)) continue;
+		int fx = x - dx;
+		if (fx < x0) fx += w;
+		else if (fx >= x1) fx -= w;
+		if (fx < x0) fx = x0;
+		else if (fx >= x1) fx = x1 - 1;
+		if ((mm_y || hp_y) && megaman_x(fx, mm_y, hp_y)) continue;
+		uint32_t c = row[fx - x0];
+		dst[x] = sprite_px(c) ? turned(c, G.look) : c;
+	}
+}
+
+/* (a row of the box split by colour and sprite-turned in one pass) */
+static void warp_row_split(uint32_t *dst, int x0, int x1, int d, bool mm_y, bool hp_y) {
+	uint32_t row[EMU_W];
+	int w = x1 - x0;
+	memcpy(row, dst + x0, (size_t)w * sizeof *row);
+	for (int x = x0; x < x1; ++x) {
+		if ((mm_y || hp_y) && megaman_x(x, mm_y, hp_y)) continue;
+		int i = x - x0;
+		uint32_t l = row[i - d < 0 ? 0 : i - d], r = row[i + d >= w ? w - 1 : i + d], c = row[i];
+		uint32_t s = (c & 0xFF00FF00u) | (l & 0xFFu) | (r & 0xFF0000u);
+		dst[x] = sprite_px(s) ? turned(s, G.look) : s;
 	}
 }
 
@@ -443,12 +503,23 @@ static void warp_frame(uint32_t *px) {
 	int x0 = G.sx - G.box_w < 0 ? 0 : G.sx - G.box_w, x1 = G.sx + G.box_w > EMU_W ? EMU_W : G.sx + G.box_w;
 	int y0 = G.sy - G.box_up < 0 ? 0 : G.sy - G.box_up, y1 = G.sy + G.box_down, bottom = G.box ? BOX_TOP : EMU_H;
 	if (y1 > bottom) y1 = bottom;
+	if (x0 >= x1 || y0 >= y1) return;
 	bool glitch = G.fx == FX_TEAR || G.fx == FX_SLIP, split = glitch && (G.tick & 1);
+	if (!glitch && !G.jitter) {
+		for (int y = y0; y < y1; ++y)
+			warp_row_still(px + y * EMU_W, x0, x1, y >= G.my - 34 && y <= G.my + 4, y < HP_H);
+		return;
+	}
 	for (int y = y0; y < y1; ++y) {
-		uint32_t h = hash(glitch ? G.fx_seed : G.jitter_seed, (uint32_t)y / 4);
-		int dx = glitch ? (int)(h >> 8 & 15) - 8 : G.jitter && h % 5 == 0 ? (int)(h >> 8 & 3) - 2 : 0;
-		if (split) warp_split(px, y, x0, x1, 2 + (int)(h >> 12 & 1));
-		warp_row(px, y, x0, x1, split ? 0 : dx);
+		uint32_t *dst = px + y * EMU_W;
+		bool mm_y = y >= G.my - 34 && y <= G.my + 4, hp_y = y < HP_H;
+		uint32_t h = hash(glitch ? G.fx_seed : G.jitter_seed, (uint32_t)y >> 2);
+		if (split) warp_row_split(dst, x0, x1, 2 + (int)(h >> 12 & 1), mm_y, hp_y);
+		else {
+			int dx = glitch ? (int)(h >> 8 & 15) - 8 : h % 5 == 0 ? (int)(h >> 8 & 3) - 2 : 0;
+			if (dx) warp_row_shift(dst, x0, x1, dx, mm_y, hp_y);
+			else warp_row_still(dst, x0, x1, mm_y, hp_y);
+		}
 	}
 }
 

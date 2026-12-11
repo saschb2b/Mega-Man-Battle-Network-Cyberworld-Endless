@@ -49,17 +49,19 @@ static struct {
 	/* (what the looks cover, as it was before one came) */
 	uint32_t lo, hi;      /* the VRAM they write */
 	uint32_t *vram;
+	size_t vram_cap;
 	uint8_t pal[PALETTE_SIZE];
 	uint16_t *map;
-	size_t map_bytes;
+	size_t map_bytes, map_cap;
 	bool kept;
 	/* (the backdrops: each look's area's BGAnimData record, the map's own,
-	 * and whether a look's is on BG3 now) */
+	 * whether a look's is on BG3 now, and a queued async LoadBGAnimData) */
 	uint32_t bg[LOOKS], own_bg;
-	bool bg_on;
+	bool bg_on, bg_pending, bg_want;
 } L;
 
 void glitch_looks_free(void) {
+	if (L.bg_pending) game_call_cancel();
 	for (int k = 0; k < L.n; ++k) netmap_look_free(&L.look[k]);
 	free(L.vram);
 	free(L.map);
@@ -132,43 +134,57 @@ int glitch_looks(void) { return L.n; }
 
 int glitch_look_shown(void) { return L.shown; }
 
-/* (VRAM takes words: a byte written there lands in both halves) */
+/* (VRAM takes 32-bit-aligned spans through bulk emu_write) */
 static void vram_write(uint32_t at, const uint8_t *p, size_t n) {
-	for (size_t k = 0; k + 3 < n; k += 4) emu_write32(VRAM + at + (uint32_t)k, (uint32_t)p[k] | (uint32_t)p[k + 1] << 8 | (uint32_t)p[k + 2] << 16 | (uint32_t)p[k + 3] << 24);
+	size_t aligned = n & ~(size_t)3u;
+	if (aligned) emu_write(VRAM + at, p, aligned);
 }
 
 /* What the looks cover, read as it is (the layer's own, its colours
- * cycled as far as they are) */
+ * cycled as far as they are); buffers are reused across flips on the layer */
 static void keep_own(int tw, int th) {
-	free(L.vram);
-	free(L.map);
-	L.vram = malloc((L.hi - L.lo) / 4 * sizeof *L.vram);
-	L.map_bytes = (size_t)tw * th * 4;
-	L.map = malloc(L.map_bytes);
-	L.kept = L.vram && L.map;
+	size_t vram_bytes = L.hi > L.lo ? (size_t)(L.hi - L.lo) : 0;
+	size_t map_bytes = (size_t)tw * (size_t)th * 4u;
+	if (vram_bytes > L.vram_cap) {
+		uint32_t *v = realloc(L.vram, vram_bytes);
+		if (!v) { L.kept = false; return; }
+		L.vram = v;
+		L.vram_cap = vram_bytes;
+	}
+	if (map_bytes > L.map_cap) {
+		uint16_t *m = realloc(L.map, map_bytes);
+		if (!m) { L.kept = false; return; }
+		L.map = m;
+		L.map_cap = map_bytes;
+	}
+	L.map_bytes = map_bytes;
+	L.kept = (!vram_bytes || L.vram) && (!map_bytes || L.map);
 	if (!L.kept) return;
-	for (uint32_t k = 0; k < (L.hi - L.lo) / 4; ++k) L.vram[k] = emu_read32(VRAM + L.lo + 4 * k);
-	for (uint32_t k = 0; k < PALETTE_SIZE; k += 2) { uint16_t c = emu_read16(BN6_BG_PALETTE + k); memcpy(L.pal + k, &c, 2); }
-	for (size_t k = 0; k < L.map_bytes / 2; ++k) L.map[k] = emu_read16(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD + 2 * (uint32_t)k);
+	if (vram_bytes) emu_read_bytes(VRAM + L.lo, (uint8_t *)L.vram, (uint32_t)vram_bytes);
+	emu_read_bytes(BN6_BG_PALETTE, L.pal, PALETTE_SIZE);
+	if (map_bytes) emu_read_bytes(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, (uint8_t *)L.map, (uint32_t)map_bytes);
 }
 
 /* The screen maps where the picture shows the tile map (and a tile round
  * it), both layers: BG1 and BG2 scroll alike (bn6_map.h) */
-static void screen_refresh(int tw, int th) {
+static void screen_refresh(int tw, int th, const uint16_t *map) {
 	int px = bn6_player_x(), py = bn6_player_y();
 	int u = px + py + 4 * tw - 120, v = (py - px) / 2 + 4 * th - 80;
 	int cu = (emu_read16(GBA_BG2HOFS) & 0x1FF) - 376 + 4 * tw, cv = (emu_read16(GBA_BG2VOFS) & 0x1FF) + 176 + 4 * th;
 	u += ((cu - u) % 256 + 256 + 128) % 256 - 128;
 	v += ((cv - v) % 256 + 256 + 128) % 256 - 128;
 	int tx0 = (u >> 3) - 1, ty0 = (v >> 3) - 1, ox = ((376 - 4 * tw) >> 3) & 31, oy = ((-176 - 4 * th) >> 3) & 31;
-	static uint16_t row[32];
+	uint16_t row[32];
+	size_t plane = (size_t)tw * (size_t)th;
 	for (int layer_k = 0; layer_k < 2; ++layer_k) {
-		uint32_t screen = layer_k ? BN6_BG2_SCREEN : BN6_BG1_SCREEN, from = BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD + 2u * (uint32_t)(layer_k * tw * th);
+		uint32_t screen = layer_k ? BN6_BG2_SCREEN : BN6_BG1_SCREEN;
+		const uint16_t *src = map + (size_t)layer_k * plane;
 		for (int ty = ty0; ty < ty0 + 22; ++ty) {
 			if (ty < 0 || ty >= th) continue;
+			const uint16_t *srow = src + (size_t)ty * (size_t)tw;
 			for (int k = 0; k < 32; ++k) {
 				int tx = tx0 + k;
-				row[(tx + ox) & 31] = tx >= 0 && tx < tw ? emu_read16(from + 2u * (uint32_t)(ty * tw + tx)) : 0;
+				row[(tx + ox) & 31] = tx >= 0 && tx < tw ? srow[tx] : 0;
 			}
 			emu_write(screen + 64u * (uint32_t)((ty + oy) & 31), row, sizeof row);
 		}
@@ -176,7 +192,7 @@ static void screen_refresh(int tw, int th) {
 }
 
 void glitch_look_flip(int k) {
-	if (k >= L.n || k == L.shown || !on_map()) return;
+	if (k >= L.n || k == L.shown || (L.step && k == L.want) || !on_map()) return;
 	int tw = emu_read8(BN6_MAP_TILEMAP_W), th = emu_read8(BN6_MAP_TILEMAP_H);
 	if (k >= 0 && (tw != L.look[k].tw || th != L.look[k].th)) return;
 	if (L.shown < 0) keep_own(tw, th);
@@ -191,10 +207,14 @@ void glitch_look_flip(int k) {
 		emu_write(BN6_BG_PALETTE, L.pal, PALETTE_SIZE);
 	}
 	/* (the sky with the floor: the look's area's backdrop on BG3, its tiles,
-	 * map and bank 0, through BN6's own loader as a map's entry loads it;
-	 * the map's own back with the floor) */
+	 * map and bank 0, queued onto the next normal frame through BN6's own
+	 * LoadBGAnimData so the flip never stalls for an extra synchronous frame) */
+	if (L.bg_pending) { game_call_cancel(); L.bg_pending = false; }
 	uint32_t bg = k >= 0 ? L.bg[k] : L.bg_on ? L.own_bg : 0;
-	if (bg && L.own_bg && game_call(BN6_LOAD_BG_ANIM_DATA, bg, 0)) L.bg_on = k >= 0;
+	if (bg && L.own_bg && game_call_queue(BN6_LOAD_BG_ANIM_DATA, bg, 0)) {
+		L.bg_pending = true;
+		L.bg_want = k >= 0;
+	}
 	L.want = k;
 	L.step = 1;
 }
@@ -204,19 +224,31 @@ void glitch_look_flip(int k) {
 static void map_entered(void) {
 	if (L.shown < 0 || L.step) return;
 	const uint16_t *map = L.look[L.shown].map;
-	for (size_t k = 0; k < L.map_bytes / 2; k += 97)
-		if (emu_read16(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD + 2 * (uint32_t)k) != map[k]) { L.shown = -1; L.bg_on = false; return; }
+	const uint8_t *mem = emu_memory(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, (uint32_t)L.map_bytes);
+	for (size_t k = 0; k < L.map_bytes / 2; k += 97) {
+		uint16_t cur;
+		if (mem) memcpy(&cur, mem + 2 * k, 2);
+		else cur = emu_read16(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD + 2 * (uint32_t)k);
+		if (cur != map[k]) { L.shown = -1; L.bg_on = false; return; }
+	}
 }
 
 void glitch_look_update(void) {
-	if (!on_map()) return;
+	if (!on_map()) {
+		if (L.bg_pending) { game_call_cancel(); L.bg_pending = false; }
+		return;
+	}
+	if (L.bg_pending && game_call_queued_done()) {
+		L.bg_on = L.bg_want;
+		L.bg_pending = false;
+	}
 	map_entered();
-	if (L.step != 1) return;
+	if (L.step != 1 || L.bg_pending) return;
 	int tw = emu_read8(BN6_MAP_TILEMAP_W), th = emu_read8(BN6_MAP_TILEMAP_H);
 	const uint16_t *map = L.want >= 0 ? L.look[L.want].map : L.map;
-	if ((size_t)tw * th * 4 == L.map_bytes) {
+	if ((size_t)tw * (size_t)th * 4u == L.map_bytes) {
 		emu_write(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, map, L.map_bytes);
-		screen_refresh(tw, th);
+		screen_refresh(tw, th, map);
 	}
 	L.shown = L.want;
 	L.step = 0;
