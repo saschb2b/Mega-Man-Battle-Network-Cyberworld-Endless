@@ -226,9 +226,10 @@ that frame.
 
 **The tears, slips and turned colours are the frame's**, drawn after BN6
 has drawn it as the dark way's portal is recoloured (`liberation_way.c`):
-the frame alone changes, the backdrop, the sprites (told by the OBJ
-palette's colours) and a chat box's rows left whole, decided in the
-update and read in the draw (`glitch.c`).
+the frame alone changes, the backdrop, the sprites (told by mGBA's top
+layer byte directly, falling back to the OBJ palette on gpSP) and a chat
+box's rows left whole, decided in the update and read in the draw
+(`glitch.c`).
 
 **Its data** stand where any layer's do, their content as data of a
 deeper layer by how far off the way they lie, decided as the layer is
@@ -468,11 +469,13 @@ while it dragged. Measured: the player's clock stands still through a
 stall and runs on slower through the drag.
 
 **Its sky** (`glitch_look.c`): a flip loads the look's area's backdrop
-through BN6's own LoadBGAnimData (`BN6_LOAD_BG_ANIM_DATA`), as a map's
-entry loads it: its tiles, BG3's map and palette bank 0; the layer's own
-again as the floor comes back. Its record is BN6's own map's, or another
-game's copied in (`xbackdrop_area_record`). The layer's own backdrop
-animations keep running over it, a glitch of their own.
+through BN6's own LoadBGAnimData (`BN6_LOAD_BG_ANIM_DATA`), queued onto
+the next normal game frame (`game_call_queue`) so the flip never stalls
+for a synchronous frame on the New 3DS: its tiles, BG3's map and palette
+bank 0; the layer's own again as the floor comes back. Its record is
+BN6's own map's, or another game's copied in (`xbackdrop_area_record`).
+The layer's own backdrop animations keep running over it, a glitch of
+their own.
 
 **Its copy** (`layer_objs.c`, `copy_looks`; `glitch.c`, `warp_look_next`):
 the copy's body glitches between its forms' bodies, as the warp's pads

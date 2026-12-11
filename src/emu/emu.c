@@ -505,13 +505,46 @@ void emu_write32(uint32_t a, uint32_t v) {
 	if (core) core->rawWrite32(core, a, -1, v);
 }
 
+/* Bulk write into RAM, VRAM or palette RAM (faster than byte-by-byte
+ * rawWrite8, especially on the 3DS where VRAM writes notify the video proxy):
+ * returns true if handled. */
+static bool ram_write(uint32_t a, const uint8_t *p, size_t len) {
+	if (!core || !len) return true;
+	unsigned region = a >> 24;
+	uint32_t off = a & 0xFFFFFFu;
+	if (region == 2 || region == 3) {
+		size_t size = 0;
+		uint8_t *block = core->getMemoryBlock(core, region, &size);
+		if (block && off <= size && len <= size - off) { memcpy(block + off, p, len); return true; }
+	} else if (region == 6 && layout_ok) {
+		struct GBA *gba = core->board;
+		if (gba->video.vram && gba->video.renderer && !gba->video.renderer->cache && off <= 0x18000u && len <= 0x18000u - off) {
+			memcpy((uint8_t *)gba->video.vram + off, p, len);
+			for (uint32_t page = off & ~0xFFFu; page < off + (uint32_t)len; page += 0x1000u)
+				gba->video.renderer->writeVRAM(gba->video.renderer, page);
+			return true;
+		}
+	} else if (region == 5 && layout_ok && !(a & 1) && !(len & 1)) {
+		struct GBA *gba = core->board;
+		if (gba->video.renderer && off <= 0x400u && len <= 0x400u - off) {
+			for (size_t i = 0; i < len; i += 2) {
+				uint16_t c = (uint16_t)(p[i] | (uint16_t)p[i + 1] << 8);
+				gba->video.palette[(off + i) >> 1] = c;
+				gba->video.renderer->writePalette(gba->video.renderer, off + (uint32_t)i, c);
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
 void emu_write(uint32_t a, const void *data, size_t len) {
 	const uint8_t *p = data;
 	wait_frame();
 	claims_note(a, (uint32_t)len);
 	free_space_write(a, (uint32_t)len);
 	xlog_write(a, data, len);
-	if (cart_write(a, p, len)) return;
+	if (cart_write(a, p, len) || ram_write(a, p, len)) return;
 	for (size_t i = 0; core && i < len; ++i) core->rawWrite8(core, a + (uint32_t)i, -1, p[i]);
 }
 

@@ -758,7 +758,8 @@ static uint16_t *look_map(Learned *L, int tw, int th) {
 
 bool netmap_look(int area, NetmapLook *out) {
 	memset(out, 0, sizeof *out);
-	if (!nm_cur || !nm_last.map || in_256) return false;
+	const NetAreaDef *na = net_area_def(area);
+	if (!nm_cur || !nm_last.map || in_256 || !na || area_src_bpp8(na->xrom, na->group, na->number)) return false;
 	const NetLayout *cur = nm_cur;
 	MapPlace place = nm_place;
 	AreaFlags flags = flags_now();
@@ -768,15 +769,14 @@ bool netmap_look(int area, NetmapLook *out) {
 	memcpy(stripes, stripe, sizeof stripe);
 	nm_last.seams = nm_last.pasted = nm_last.breaks = NULL;
 	Learned *L = use_area(area);
-	bool ok = L && !area_src_bpp8(L->def->xrom, L->def->group, L->def->number);
+	bool ok = L != NULL;
 	if (ok) {
 		nm_cur = cur;
 		/* (an area that cannot draw the layer's stairs: drawn level, docs/game/glitch-layer.md, Heights in a flip) */
 		out->level = level_look = !nm_stairs_drawn(L);
 		out->map = look_map(L, last.tw, last.th);
 		level_look = false;
-		out->tw = last.tw;
-		out->th = last.th;
+		out->tw = last.tw; out->th = last.th;
 		out->scenery = netmap_scenery;
 		out->sides = netmap_sides();
 		ok = out->map && area_src_vram(L->def->xrom, L->def->group, L->def->number, &out->gfx);

@@ -104,20 +104,22 @@ static int art_at(const Art *t, int x, int y) {
 	return x < 0 || y < 0 || x >= t->W || y >= t->H ? ART_NONE : t->art[(size_t)y * t->W + x];
 }
 
-/* The map's floor pixel at (x, y), 0 where it draws none. */
-static uint32_t art_px(const Art *t, int x, int y) {
-	if (x < 0 || y < 0 || x >= t->W || y >= t->H) return 0;
-	uint32_t c = area_src_floor_px(t->a, (size_t)y * t->W + x);
+/* The map's floor pixel at flat index `at` or (x, y), 0 where it draws none. */
+static inline uint32_t art_px_at(const Art *t, size_t at) {
+	uint32_t c = area_src_floor_px(t->a, at);
 	return c >> 24 ? c : 0;
 }
 
-/* The floor panel a pixel the map's tiles must draw belongs to: the one it
- * lies on, or for a face's pixel the first straight above it (as far up as
- * the tallest slab stands: BN4's Town Area's squares, 17 pixels where the
- * map's walkways are 10). OTHERS where that is none of the floor's: a pixel
- * that floor of another kind must draw, off its own panel. */
-static uint8_t owner_at(const Src *src, const TileGrid *g, int x, int y) {
-	for (int up = 0, pa, pb; up <= 2 * FACE_TALL && y - up >= 0; ++up) {
+static uint32_t art_px(const Art *t, int x, int y) {
+	if (x < 0 || y < 0 || x >= t->W || y >= t->H) return 0;
+	return art_px_at(t, (size_t)y * (size_t)t->W + (size_t)x);
+}
+
+/* The floor panel straight above a face's pixel (up >= 1, caller already
+ * checked up == 0): as far up as the tallest slab stands (BN4's Town Area's
+ * squares, 17 pixels where the map's walkways are 10). OTHERS if none. */
+static uint8_t owner_above(const Src *src, const TileGrid *g, int x, int y) {
+	for (int up = 1, pa, pb; up <= 2 * FACE_TALL && y - up >= 0; ++up) {
 		tl_pixel_panel(g, x, y - up, &pa, &pb);
 		if (own_floor(src, pa, pb)) return panel_code(pa, pb);
 	}
@@ -135,27 +137,30 @@ static void art_begin(const Src *src, const TileGrid *g, const uint8_t *seeds, A
 			uint64_t must = 0, never = 0, deep;
 			if (near) tl_expect(g, tx, ty, tl_src_floor, src, TILE_A, &must, &never, &deep);
 			for (int i = 0, pa, pb; i < 64; ++i) {
-				int x = tx * 8 + i % 8, y = ty * 8 + i / 8;
-				size_t at = (size_t)y * t->W + x;
-				uint32_t c = art_px(t, x, y);
+				int x = tx * 8 + (i & 7), y = ty * 8 + (i >> 3);
+				size_t at = (size_t)y * (size_t)t->W + (size_t)x;
+				uint32_t c = art_px_at(t, at);
 				if (!c) continue;
 				tl_pixel_panel(g, x, y, &pa, &pb);
+				int st = tl_src_panel(src, pa, pb);
+				bool own = (st == TILE_A || st == TILE_B) && !tl_skipped(src, pa, pb);
 				/* (floor of another kind, wherever it lies: its art is followed as
 				 * the floor's own is, and what is nearer to it is its, not ours) */
-				if (tl_src_panel(src, pa, pb) && !own_floor(src, pa, pb)) {
+				if (st && !own) {
 					t->art[at] = ART_OWN;
 					t->of[at] = OTHERS;
 					continue;
 				}
 				if (!near) continue;
-				t->art[at] = must >> i & 1 && (!seeds || seeds[colour_of(c)]) ? ART_OWN : never >> i & 1 ? ART_OPEN : ART_MAY;
-				if (t->art[at] == ART_OWN) t->of[at] = owner_at(src, g, x, y);
+				uint8_t state = must >> i & 1 && (!seeds || seeds[colour_of(c)]) ? ART_OWN : never >> i & 1 ? ART_OPEN : ART_MAY;
+				t->art[at] = state;
+				if (state == ART_OWN) t->of[at] = own ? panel_code(pa, pb) : owner_above(src, g, x, y);
 			}
 		}
 }
 
 /* Pixel i joins the art as its pixel `from` did. */
-static void art_join(const Art *t, size_t i, size_t from, int as) {
+static inline void art_join(const Art *t, size_t i, size_t from, int as) {
 	t->art[i] = (uint8_t)as;
 	t->of[i] = t->of[from];
 }
@@ -167,11 +172,31 @@ static void art_join(const Art *t, size_t i, size_t from, int as) {
  * its rim is not begun in its own colours as the floor's is, and would go
  * to the floor whose rim of the same colour it runs into (BN5's Oran Area:
  * a walkway's grey rim off a room's corner, laid as spikes on every room). */
-static bool art_joins(const Art *t, const uint8_t *seeds, int i, int from) {
+static inline bool art_joins(const Art *t, const uint8_t *seeds, size_t i, size_t from) {
 	if (t->art[i] != ART_OPEN && t->art[i] != ART_MAY) return false;
 	if (t->of[from] == OTHERS) return true;
-	uint32_t c = art_px(t, i % t->W, i / t->W);
-	return (seeds && seeds[colour_of(c)]) || c == art_px(t, from % t->W, from / t->W);
+	uint32_t c = art_px_at(t, i);
+	return (seeds && seeds[colour_of(c)]) || c == art_px_at(t, from);
+}
+
+static inline uint32_t pack_xy(int x, int y) { return (uint32_t)x | ((uint32_t)y << 16); }
+
+/* First ART_OWN 4-neighbour of (x, y) that open pixel `i` may join (in
+ * left, right, up, down order); (size_t)-1 if none. */
+static size_t seed_from(const Art *t, const uint8_t *seeds, int x, int y, size_t i) {
+	size_t W = (size_t)t->W;
+	if (x > 0 && t->art[i - 1] == ART_OWN && art_joins(t, seeds, i, i - 1)) return i - 1;
+	if (x + 1 < t->W && t->art[i + 1] == ART_OWN && art_joins(t, seeds, i, i + 1)) return i + 1;
+	if (y > 0 && t->art[i - W] == ART_OWN && art_joins(t, seeds, i, i - W)) return i - W;
+	if (y + 1 < t->H && t->art[i + W] == ART_OWN && art_joins(t, seeds, i, i + W)) return i + W;
+	return (size_t)-1;
+}
+
+static void follow_push(const Art *t, const uint8_t *seeds, int x, int y, size_t from, uint32_t *queue, int *tail) {
+	size_t i = (size_t)y * (size_t)t->W + (size_t)x;
+	if (!art_joins(t, seeds, i, from)) return;
+	art_join(t, i, from, ART_LINE);
+	queue[(*tail)++] = pack_xy(x, y);
 }
 
 /* The art followed from the pixels it begins in: each open pixel beside one
@@ -181,28 +206,30 @@ static bool art_joins(const Art *t, const uint8_t *seeds, int i, int from) {
  * walkway's rim running past a room came out the room's: BN5's Oran Area.)
  * False without memory. */
 static bool art_follow(const Art *t, const uint8_t *seeds) {
-	int n = 0, head = 0, tail = 0, W = t->W, side[4] = { -1, 1, -t->W, t->W };
-	for (int i = 0; i < W * t->H; ++i) n += t->art[i] == ART_OPEN || t->art[i] == ART_MAY;
-	int *queue = malloc(((size_t)n + 1) * sizeof *queue);
+	int n = 0, head = 0, tail = 0, W = t->W, H = t->H;
+	for (int i = 0; i < W * H; ++i) n += t->art[i] == ART_OPEN || t->art[i] == ART_MAY;
+	uint32_t *queue = malloc(((size_t)n + 1) * sizeof *queue);
 	if (!queue) return false;
-	for (int i = 0; i < W * t->H; ++i)
-		for (int k = 0; k < 4; ++k) {
-			int from = i + side[k];
-			/* (a row's end is not beside the next row's start) */
-			if (from < 0 || from >= W * t->H || (k < 2 && from / W != i / W) || t->art[from] != ART_OWN || !art_joins(t, seeds, i, from)) continue;
-			art_join(t, (size_t)i, (size_t)from, ART_LINE);
-			queue[tail++] = i;
-			break;
+	for (int y = 0; y < H; ++y) {
+		size_t row = (size_t)y * (size_t)W;
+		for (int x = 0; x < W; ++x) {
+			size_t i = row + (size_t)x;
+			if (t->art[i] != ART_OPEN && t->art[i] != ART_MAY) continue;
+			size_t from = seed_from(t, seeds, x, y, i);
+			if (from == (size_t)-1) continue;
+			art_join(t, i, from, ART_LINE);
+			queue[tail++] = pack_xy(x, y);
 		}
+	}
 	while (head < tail) {
-		int from = queue[head++];
+		uint32_t p = queue[head++];
+		int x = (int)(p & 0xFFFFu), y = (int)(p >> 16);
+		size_t from = (size_t)y * (size_t)W + (size_t)x;
 		t->art[from] = ART_OWN;
-		for (int k = 0; k < 4; ++k) {
-			int i = from + side[k];
-			if (i < 0 || i >= W * t->H || (k < 2 && i / W != from / W) || !art_joins(t, seeds, i, from)) continue;
-			art_join(t, (size_t)i, (size_t)from, ART_LINE);
-			queue[tail++] = i;
-		}
+		if (x > 0) follow_push(t, seeds, x - 1, y, from, queue, &tail);
+		if (x + 1 < W) follow_push(t, seeds, x + 1, y, from, queue, &tail);
+		if (y > 0) follow_push(t, seeds, x, y - 1, from, queue, &tail);
+		if (y + 1 < H) follow_push(t, seeds, x, y + 1, from, queue, &tail);
 	}
 	free(queue);
 	return true;
@@ -228,6 +255,13 @@ static void art_under(const Art *t) {
 		if (t->art[i] == ART_LINE) t->art[i] = ART_OWN;
 }
 
+static bool has_bare_near(const Art *t, int x, int y, int n) {
+	for (int dy = -n; dy <= n; ++dy)
+		for (int dx = -n; dx <= n; ++dx)
+			if (!art_px(t, x + dx, y + dy)) return true;
+	return false;
+}
+
 /* The art's outline joins it: what is drawn between its art and nothing,
  * whatever its colour, a line a pixel thick at a time and as many lines as
  * a tile may draw pixels beyond its floor's edge (a rim's highlight, its
@@ -237,16 +271,17 @@ static void art_under(const Art *t) {
 static void art_outline(const Art *t) {
 	static const int side[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
 	for (int line = 0; line < TILE_OUT; ++line) {
-		for (int i = 0; i < t->W * t->H; ++i) {
-			int x = i % t->W, y = i / t->W, from = -1;
-			if (t->art[i] != ART_OPEN && t->art[i] != ART_MAY) continue;
-			for (int k = 0; k < 4 && from < 0; ++k)
-				if (art_at(t, x + side[k][0], y + side[k][1]) == ART_OWN) from = i + side[k][0] + side[k][1] * t->W;
-			bool bare = false;
-			/* (nothing within the lines still to come) */
-			for (int n = TILE_OUT - line, dy = -n; from >= 0 && dy <= n && !bare; ++dy)
-				for (int dx = -n; dx <= n && !bare; ++dx) bare = !art_px(t, x + dx, y + dy);
-			if (bare) art_join(t, (size_t)i, (size_t)from, ART_LINE);
+		int n = TILE_OUT - line;
+		for (int y = 0; y < t->H; ++y) {
+			size_t row = (size_t)y * (size_t)t->W;
+			for (int x = 0; x < t->W; ++x) {
+				size_t i = row + (size_t)x;
+				if (t->art[i] != ART_OPEN && t->art[i] != ART_MAY) continue;
+				int from = -1;
+				for (int k = 0; k < 4 && from < 0; ++k)
+					if (art_at(t, x + side[k][0], y + side[k][1]) == ART_OWN) from = (int)i + side[k][0] + side[k][1] * t->W;
+				if (from >= 0 && has_bare_near(t, x, y, n)) art_join(t, i, (size_t)from, ART_LINE);
+			}
 		}
 		for (int i = 0; i < t->W * t->H; ++i)
 			if (t->art[i] == ART_LINE) t->art[i] = ART_OWN;
