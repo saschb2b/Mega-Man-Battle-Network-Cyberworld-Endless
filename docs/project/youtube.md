@@ -164,6 +164,7 @@ video_only=true`; [Discord](discord.md), Releases there).
 | 0.22.0 | <https://youtu.be/XbueF-wBxt4> | 2026-11-16 |
 | 0.24.0 | <https://youtu.be/dzqTUNPFKKU> | 2026-11-25 |
 | 0.25.0 | <https://youtu.be/tl8kvmpyqT0> | 2026-11-30 |
+| 0.27.0 | <https://youtu.be/5EWpWHgw_Qo> | 2026-12-11 |
 
 0.22.0's master, thumbnails and words were made on 15 November 2026,
 ahead of its release (the owner: the video and the release need not go
