@@ -1,0 +1,3 @@
+by: antigravity/claude-opus-5-5
+at: 2026-12-11T22:45:00Z
+* **Update**: GUIDE.md (the touch D-pad takes diagonals in the Net Square too, issue #1113).

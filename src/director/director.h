@@ -332,6 +332,11 @@ void director_hp_cap_frame(void);
 bool director_goal_panel(int *x, int *y, bool *talk);
 /* Dev tools: MegaMan walks a layer's map (not a battle, a menu, a warp). */
 bool director_on_map(void);
+/* ... whether MegaMan walks BN6's map at all, run by the director or not:
+ * a run's layers, the town and Lan's HP, and the Net Square, which BN6's
+ * map engine runs with the director stopped (issue #1113: the touch
+ * D-pad's diagonals there) */
+bool director_field_walk(void);
 /* SELECT's map of the layer shows over the picture: what is drawn over
  * the layer's field (a diver's name, a ring) waits under it. */
 bool director_map_over(void);
