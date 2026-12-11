@@ -569,9 +569,10 @@ static uint16_t bot(uint32_t tick, unsigned seat) {
 
 /* seat's stream's word for the frame: a partner's own turn's (party_turn.h) where the field gives him one, else his keys */
 static uint16_t word_of(unsigned seat, uint32_t pad, uint32_t tick) {
-	uint16_t keys = (uint16_t)((PP.dev.bot ? bot(tick, seat) : pad) & ARENA_KEYS_MASK);
+	bool auto_keys = PP.dev.bot == 1 || (PP.dev.bot > 1 && seat > 0);
+	uint16_t keys = (uint16_t)((auto_keys ? bot(tick, seat) : pad) & ARENA_KEYS_MASK);
 	if (!PP.b.own || seat == 0 || !PP.core) return keys;
-	return party_turn_word(PP.core, PP.run_rom, seat, keys, PP.dev.bot != 0);
+	return party_turn_word(PP.core, PP.run_rom, seat, keys, auto_keys);
 }
 
 /* this game's own link down mid-fight (issue #180, docs/online/shared-dive.md,
