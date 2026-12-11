@@ -218,9 +218,10 @@ static void tick(void) {
 /* ---- the fingers on the controls ---- */
 
 /* (the D-pad's diagonals where MegaMan walks, whose walkways run along
- * them; elsewhere, a battle's panels, the menus and the Custom screen,
+ * them, the Net Square's too, where the director is stopped (issue
+ * #1113); elsewhere, a battle's panels, the menus and the Custom screen,
  * they only get in the way) */
-static bool four_way(void) { return !director_on_map(); }
+static bool four_way(void) { return !director_field_walk(); }
 
 static bool is_button(int c) { return touch_button(c) != 0; }
 

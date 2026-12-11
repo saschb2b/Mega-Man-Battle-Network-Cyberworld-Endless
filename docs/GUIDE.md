@@ -651,7 +651,8 @@ handheld's own buttons and they get in the way? Options › Game ›
 connected or the keyboard plays (`touch_controls = off` in
 `settings.ini`); a phone with neither still shows them at a touch, so
 it can always be played. The D-pad takes
-diagonals where MegaMan walks (the net's walkways run along them) and four
+diagonals where MegaMan walks (the net's walkways run along them, the Net
+Square's included) and four
 directions in battles and menus. Their **MENU** button pauses the game and
 opens their menu: **SIZE** and **OPACITY** of them all, **HAPTICS** (a tick
 under the thumb, on Android and in browsers that can), **OPTIONS** (the
