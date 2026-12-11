@@ -41,6 +41,10 @@ typedef struct {
  * HUD's, as voxel_lift's (an open chat box's from that row down, or,
  * negative, that many from the top). */
 void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out);
+/* Whether pixel (x, y) lies inside a flat HUD cell or rect */
+bool stereo_flat_at(const StereoFlat *f, int x, int y);
+/* Whether OAM box `b` belongs to the flat HUD (not a 3D standing body) */
+bool stereo_hud_obj(const GbaBox *b, int hud_rows, const StereoFlat *f);
 
 /* A row's spans, left to right: span i from x[i] to x[i + 1] (the last to
  * the frame's edge), flat or the world's; at most STEREO_SPANS (what is
@@ -62,13 +66,19 @@ typedef struct { int16_t x0, y0, x1, y1; } StereoBox;
 typedef struct {
 	int n;
 	StereoBox box[STEREO_BODIES];
+	uint8_t parity[STEREO_BODIES];   /* battle row parity: 0 even (row 0/2, mask 1), 1 odd (row 1, mask 3) */
 } StereoBodies;
 void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out);
-/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM scan */
-void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies);
+/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM scan;
+ * when `banners` is non-NULL, priority-0 non-HUD battle banners go into
+ * `banners` (marked 2 in `mask`), even-row bodies get mask 1 (parity 0),
+ * and odd middle-row bodies get mask 3 (parity 1) so overlapping rows stay apart */
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies, StereoBodies *banners);
 
-/* A pixel's part: the map's (and what lies on it), the moving background's, a standing sprite's */
-enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE };
+/* A pixel's part: the map's (and what lies on it), the moving background's,
+ * an even-row standing sprite's, a flat priority-0 battle banner's, or an
+ * odd middle-row battle sprite's */
+enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE, STEREO_BANNER, STEREO_SPRITE_ODD };
 
 /* Whether a pixel of mGBA's picture belongs to the moving background `bg`
  * (3 for BG3 on a net layer, 1 for BG1 in a battle, -1 none) or the

@@ -135,6 +135,50 @@ GPU: the main core marks pixels it already turns into the texture, and
 the GPU tests their alpha, drawing the picture two more times and each
 body once.
 
+### Battle floor perspective tilt
+
+In a battle (`stereo_battle.c`), BN6's 6x3 panels sit on BG2 (`y = 72..142`
+top surface, `y = 143..148` vertical front lip, offset by `BG2VOFS` during
+shakes and intro slide-in) over a repeating 256x256 cyber-background on BG1
+(mode 0, `size = 0`). With the 3D slider up, battles switch from flat row
+shearing to a true 3D perspective stage:
+
+- **BG1 sky** is decoded from VRAM and palette into a repeating 256x256
+  `GPU_RGB565` VRAM texture (128 KB, double-buffered for async GX transfers)
+  only when its referenced tilemap, palette banks, or tiles change, and
+  drawn behind everything at depth `0.78..1.00` (with `BLDCNT`/`BLDY` fade
+  tints). Broken-panel holes on BG2 naturally reveal the scrolling BG1
+  through the floor.
+- **The 6x3 floor** is assembled into unused rows `160..255` of the 256x256
+  top-screen texture (keeping the live frame's lying shadows and blended
+  effects, alpha `0` on BG1 holes, and clean BG2 pixels substituted under
+  standing sprites so no sprite ghost stays on the floor). The top surface
+  draws through a single projective homography (`C2D_ViewRestore`, back row
+  narrowing to `1 / (1 + 0.22 * slider)`, depth `0..0.65`) while the front
+  lip stays vertical at depth `0`.
+- **Standing bodies** (Navis, viruses, attacks) sort back-to-front by feet
+  row and project upright onto their feet's foreshortened position and scale
+  on the tilted stage; a small chip stack hovering over a taller Navi
+  inherits the Navi's ground row so it stays aligned across all three rows.
+  When the top HUD (such as the Emotion Window on the top-left tile) hides
+  the upper slice of a standing sprite on the 2D framebuffer, the occluded
+  slice is reconstructed from OAM VRAM/palette into rows `238..255` of `tex`
+  and projected seamlessly above the visible body so it is never sliced off
+  below the HUD. Battle sprites are grouped per object (matching palette bank
+  and attaching enemy HP digits at the feet) and tagged with row parity
+  (even rows 0/2 at alpha `0x00`, HUD at `0x80`, odd middle row 1 at `0xFF`,
+  exact GBA OAM priority), so an attack crossing an adjacent row never merges
+  into or ghosts onto a Navi behind it.
+- **Custom screen and Battle Result continuity:** `stereo_battle_read`
+  accepts vertical shifts up to 20 px (covering the Custom screen's `-15 px`
+  `BG2VOFS` shift and slide-in/out), and battle mode only switches to
+  whole-flat past 90% HUD coverage, so both the Custom screen and the
+  centered Result window float flat at depth `0` over the live 3D stage.
+- **Priority-0 battle banners** (`BATTLE START!`, `ENEMY DELETED!`) carry
+  alpha `0x80` and draw flat over bodies; HUD bands (HP, Custom bar, Emotion
+  window, bottom-left chip name) draw flat last with `C2D_ViewReset()` after
+  disabling alpha test to work around PICA200's 3-body-batch flat-pass drop.
+
 ## A look on a computer
 
 `CYBERWORLD_STEREO_SHOT=FRAME:PATH` saves that frame's two eyes side by

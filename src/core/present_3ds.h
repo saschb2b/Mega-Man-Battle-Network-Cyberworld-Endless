@@ -57,10 +57,32 @@ typedef struct {
 	int nbodies;
 	int16_t box[PRESENT3DS_BODIES][4];
 	float box_shift[PRESENT3DS_BODIES];
+	/* battle perspective mode (docs/engine/stereo.md): when `battle_on`,
+	 * BG1 is drawn from bg_tex, the 6x3 floor from rows 160+ of tex with
+	 * perspective homography `persp`, bodies at projected dst/scale/shift,
+	 * priority-0 banners flat, then flat HUD bands */
+	bool battle_on, bg_dirty;
+	int16_t y_top, y_bot, y_lip;
+	float persp, floor_far;
+	uint16_t bg_hofs, bg_vofs;
+	uint8_t bg_fade, bg_evy;
+	float box_dst_x[PRESENT3DS_BODIES], box_dst_y[PRESENT3DS_BODIES], box_scale[PRESENT3DS_BODIES];
+	uint8_t box_parity[PRESENT3DS_BODIES];
+	int nbanners;
+	int16_t banner[PRESENT3DS_BODIES][4];
+	bool patch_on;
+	int16_t patch_w, patch_h;
+	float patch_dst_x, patch_dst_y, patch_scale, patch_shift;
 } Present3dsStereo;
 /* What says each frame's spans, false where the frame is to be flat in both eyes */
 void present3ds_stereo_from(bool (*make)(Present3dsStereo *out));
 /* The 3D slider, 0 to 1 (0 where the screen is not in 3D: Options' 3D depth off) */
 float present3ds_slider(void);
+/* Battle perspective floor strip in rows 160..255 of the current linear
+ * upload buffer (stride 256, RGBA8888), or NULL when not initialised */
+uint32_t *present3ds_floor_buf(int *stride);
+/* Battle perspective 256x256 RGB565 moving-background buffer (in linear
+ * memory, copied into a VRAM texture when dirty), or NULL on allocation failure */
+uint16_t *present3ds_bg_buf(void);
 
 #endif

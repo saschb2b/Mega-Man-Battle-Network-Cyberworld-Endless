@@ -44,6 +44,12 @@ static int bot_draws;   /* frames left to draw it in, both of the screen's buffe
 /* the 3D screen's right eye, and what says each frame's spans (docs/engine/stereo.md) */
 static C3D_RenderTarget *right_eye;
 static bool (*make_spans)(Present3dsStereo *out);
+/* battle perspective mode's repeating 256x256 RGB565 moving background (128 KB VRAM) */
+#define BG_SIDE 256
+static C3D_Tex bg_tex;
+static u16 *bg_pixels[2];
+static int bg_cur;
+static bool bg_ready;
 
 SDL_Surface *present3ds_init(int w, int h) {
 	if (w > TEX || h > TEX) return NULL;
@@ -123,6 +129,31 @@ void present3ds_bottom_show(bool on) {
 void present3ds_stereo_from(bool (*make)(Present3dsStereo *out)) { make_spans = make; }
 
 float present3ds_slider(void) { return display_stereo() && right_eye ? osGet3DSliderState() : 0.0f; }
+
+uint32_t *present3ds_floor_buf(int *stride) {
+	if (stride) *stride = TEX;
+	return pixels[px_cur] ? (uint32_t *)(pixels[px_cur] + 160 * TEX) : NULL;
+}
+
+uint16_t *present3ds_bg_buf(void) {
+	if (!bg_ready) {
+		bg_ready = true;
+		bg_pixels[0] = linearAlloc(BG_SIDE * BG_SIDE * 2);
+		bg_pixels[1] = linearAlloc(BG_SIDE * BG_SIDE * 2);
+		if (!bg_pixels[0] || !bg_pixels[1] || !C3D_TexInitVRAM(&bg_tex, BG_SIDE, BG_SIDE, GPU_RGB565)) {
+			for (int i = 0; i < 2; ++i) {
+				if (bg_pixels[i]) linearFree(bg_pixels[i]);
+				bg_pixels[i] = NULL;
+			}
+			return NULL;
+		}
+		memset(bg_pixels[0], 0, BG_SIDE * BG_SIDE * 2);
+		memset(bg_pixels[1], 0, BG_SIDE * BG_SIDE * 2);
+		C3D_TexSetWrap(&bg_tex, GPU_REPEAT, GPU_REPEAT);
+		bg_cur = 0;
+	}
+	return bg_pixels[bg_cur];
+}
 
 /* Where the canvas's picture lies on the screen and at what scale */
 typedef struct { float x0, y0, sx, s; } Place;
@@ -207,6 +238,100 @@ static void alpha_test(bool on, GPU_TESTFUNC f, int ref) {
 	C3D_AlphaTest(on, f, ref);
 }
 
+/* Perspective homography for the battle's 6x3 floor: keeps the front hinge
+ * (y_bot) at depth 0 and full width, and tilts the back row (y_top) into the
+ * screen with foreshortening 1/(1+k) and right-eye stereo shift floor_far/2. */
+static void battle_floor_view(const Present3dsStereo *st, int eye, const Place *p) {
+	float k = st->persp, y_top_s = p->y0 + (float)st->y_top * p->s, y_bot_s = p->y0 + (float)st->y_bot * p->s;
+	float hs = y_bot_s - y_top_s;
+	if (hs <= 1.0f) { C2D_ViewReset(); return; }
+	float cx_s = p->x0 + 120.0f * p->sx;
+	float d_back_s = 0.5f * (float)eye * st->floor_far * (1.0f + k) * p->sx;
+	float ay = -k / hs, by = 1.0f + k * y_bot_s / hs;
+	float sx_y = (cx_s * k + d_back_s) / hs, yt_y = (y_bot_s * k) / hs;
+	C3D_Mtx m;
+	Mtx_Zeros(&m);
+	m.r[0].x = 1.0f;
+	m.r[0].y = -sx_y;
+	m.r[0].w = sx_y * y_bot_s;
+	m.r[1].y = 1.0f - yt_y;
+	m.r[1].w = yt_y * y_bot_s;
+	m.r[2].y = 0.5f * ay;
+	m.r[2].w = 0.5f * by;
+	m.r[3].y = ay;
+	m.r[3].w = by;
+	C2D_ViewRestore(&m);
+}
+
+static void draw_tex_rows(int src_y, int rows, float dst_y, const Place *p) {
+	if (rows <= 0) return;
+	++quads;
+	Tex3DS_SubTexture t = { (u16)cw, (u16)rows, 0.0f, 1.0f - (float)src_y / TEX, (float)cw / TEX, 1.0f - (float)(src_y + rows) / TEX };
+	C2D_Image img = { &tex, &t };
+	C2D_DrawImageAt(img, p->x0, p->y0 + dst_y * p->s, 0.5f, NULL, p->sx, p->s);
+}
+
+/* One eye of a battle in 3D perspective: repeating BG1 sky behind, tilted 6x3
+ * floor from rows 160+ of tex, vertical front lip, projected upright bodies,
+ * flat priority-0 banners, and flat HUD bands. */
+static void eye_draw_battle(const Present3dsStereo *st, int eye, const Place *p) {
+	float pad = 8.0f, u0 = ((float)st->bg_hofs - pad) / (float)BG_SIDE, v0 = 1.0f - (float)st->bg_vofs / (float)BG_SIDE;
+	Tex3DS_SubTexture bg_sub = { (u16)(cw + 16), (u16)ch, u0, v0, u0 + (float)(cw + 16) / (float)BG_SIDE, v0 - (float)ch / (float)BG_SIDE };
+	C2D_Image bg_img = { &bg_tex, &bg_sub };
+	C2D_ImageTint tint, *use_tint = NULL;
+	if (st->bg_fade >= 2 && st->bg_evy > 0) {
+		C2D_PlainImageTint(&tint, st->bg_fade == 2 ? C2D_Color32(255, 255, 255, 255) : C2D_Color32(0, 0, 0, 255), (float)st->bg_evy / 16.0f);
+		use_tint = &tint;
+	}
+	shear_to(p, (float)eye * st->sky_first, (float)eye * st->sky_last);
+	++quads;
+	C2D_DrawImageAt(bg_img, p->x0 - pad * p->sx, p->y0, 0.5f, use_tint, p->sx, p->s);
+	int top_h = st->y_bot - st->y_top, lip_h = st->y_lip - st->y_bot;
+	alpha_test(true, GPU_GREATER, 0x40);
+	battle_floor_view(st, eye, p);
+	draw_tex_rows(160, top_h, (float)st->y_top, p);
+	C2D_ViewReset();
+	draw_tex_rows(160 + top_h, lip_h, (float)st->y_bot, p);
+	int cur_mode = -1;
+	for (int b = 0; b < st->nbodies; ++b) {
+		const int16_t *box = st->box[b];
+		if (box[2] <= box[0] || box[3] <= box[1]) continue;
+		int mode = st->box_parity[b] ? 1 : 0;
+		if (mode != cur_mode) {
+			alpha_test(true, mode ? GPU_GREATER : GPU_LESS, mode ? 0xC0 : 0x40);
+			C2D_ViewReset();
+			cur_mode = mode;
+		}
+		++quads;
+		Tex3DS_SubTexture t = { (u16)(box[2] - box[0]), (u16)(box[3] - box[1]),
+			(float)box[0] / TEX, 1.0f - (float)box[1] / TEX, (float)box[2] / TEX, 1.0f - (float)box[3] / TEX };
+		C2D_Image img = { &tex, &t };
+		float sc = st->box_scale[b];
+		C2D_DrawImageAt(img, p->x0 + (st->box_dst_x[b] + (float)eye * st->box_shift[b]) * p->sx, p->y0 + st->box_dst_y[b] * p->s, 0.5f, NULL, p->sx * sc, p->s * sc);
+	}
+	if (st->patch_on && st->patch_w > 0 && st->patch_h > 0) {
+		if (cur_mode != 1) { alpha_test(true, GPU_GREATER, 0xC0); C2D_ViewReset(); }
+		++quads;
+		Tex3DS_SubTexture t = { (u16)st->patch_w, (u16)st->patch_h,
+			0.0f, 1.0f - 238.0f / TEX, (float)st->patch_w / TEX, 1.0f - (float)(238 + st->patch_h) / TEX };
+		C2D_Image img = { &tex, &t };
+		float sc = st->patch_scale;
+		C2D_DrawImageAt(img, p->x0 + (st->patch_dst_x + (float)eye * st->patch_shift) * p->sx, p->y0 + st->patch_dst_y * p->s, 0.5f, NULL, p->sx * sc, p->s * sc);
+	}
+	if (st->nbanners > 0) {
+		alpha_test(true, GPU_LESS, 0x40);
+		C2D_ViewReset();
+		for (int b = 0; b < st->nbanners; ++b) {
+			const int16_t *box = st->banner[b];
+			if (box[2] > box[0] && box[3] > box[1]) span_draw(p, box[0], box[2], box[1], box[3] - box[1], (float)box[0], (float)(box[2] - box[0]));
+		}
+	}
+	/* (re-upload the view uniform before the flat pass: PICA200 hardware workaround) */
+	alpha_test(false, GPU_ALWAYS, 0);
+	C2D_ViewReset();
+	spans_draw(st, p, 0.0f, SPANS_FLAT);
+}
+
 /* One eye's picture, `eye` -1 the left, +1 the right: the moving
  * background at its depth (over world spans alone, first at the map's with
  * edge gap fills, then at its own), the map's gap fills and world spans
@@ -214,6 +339,7 @@ static void alpha_test(bool on, GPU_TESTFUNC f, int ref) {
  * cleanly under GPU_LINEAR), each body upright at its depth, then the flat
  * HUD spans */
 static void eye_draw(const Present3dsStereo *st, int eye, const Place *p) {
+	if (st->battle_on && bg_pixels[0]) { eye_draw_battle(st, eye, p); return; }
 	float first = (float)eye * st->map_first, last = (float)eye * st->map_last;
 	if (st->sky_on) {
 		alpha_test(true, GPU_LEQUAL, 0x40);
@@ -290,14 +416,20 @@ static void canvas_upload(u32 *dst) {
 	}
 }
 
-/* Queue the canvas (and bottom screen if updated) GX transfers inside
- * C3D_FrameBegin so citro3d appends them to the frame's command list with
- * no synchronous gspWaitForEvent stall */
-static void queue_transfers(u32 *dst) {
+/* Queue the canvas (and battle BG1 / bottom screen if updated) GX transfers
+ * inside C3D_FrameBegin so citro3d appends them to the frame's command list
+ * with no synchronous gspWaitForEvent stall */
+static void queue_transfers(u32 *dst, u16 *bg_src) {
 	const u32 flags = GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
 		GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
 		GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO);
 	C3D_SyncDisplayTransfer(dst, GX_BUFFER_DIM(TEX, TEX), (u32 *)tex.data, GX_BUFFER_DIM(TEX, TEX), flags);
+	if (bg_src) {
+		const u32 bg_flags = GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
+			GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGB565) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB565) |
+			GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO);
+		C3D_SyncDisplayTransfer((u32 *)bg_src, GX_BUFFER_DIM(BG_SIDE, BG_SIDE), (u32 *)bg_tex.data, GX_BUFFER_DIM(BG_SIDE, BG_SIDE), bg_flags);
+	}
 	if (bot_on && bot_new) {
 		C3D_SyncDisplayTransfer(bot_pixels, GX_BUFFER_DIM(BOT_W, BOT_H), (u32 *)bot_tex.data, GX_BUFFER_DIM(BOT_W, BOT_H), flags);
 		bot_flushed = true;
@@ -349,6 +481,25 @@ static void top_draw(const Present3dsStereo *st, bool fill, bool stretch, bool l
 	}
 }
 
+static u16 *flush_uploads(const Present3dsStereo *st, bool layered, u32 *dst) {
+	bool first = !px_flushed[px_cur];
+	u32 flush_rows = layered && st->battle_on ? (st->patch_on ? (u32)TEX : (u32)(160 + (st->y_lip - st->y_top))) : (u32)ch;
+	if (flush_rows > TEX) flush_rows = TEX;
+	GSPGPU_FlushDataCache(dst, first ? TEX * TEX * 4 : TEX * flush_rows * 4);
+	px_flushed[px_cur] = true;
+	u16 *bg_src = layered && st->battle_on && st->bg_dirty ? bg_pixels[bg_cur] : NULL;
+	if (bg_src) GSPGPU_FlushDataCache(bg_src, BG_SIDE * BG_SIDE * 2);
+	if (bot_on && bot_new) GSPGPU_FlushDataCache(bot_pixels, bot_flushed ? BOT_W * (u32)GSP_SCREEN_WIDTH * 4 : BOT_W * BOT_H * 4);
+	return bg_src;
+}
+
+static void log_3d_counts(const Present3dsStereo *st) {
+	static const char bodies_name[] = "3d bodies", quads_name[] = "3d quads", bg1_name[] = "3d bg1";
+	frame_log_count(bodies_name, st->nbodies);
+	frame_log_count(quads_name, quads);
+	if (st->battle_on) frame_log_count(bg1_name, st->bg_dirty ? 1 : 0);
+}
+
 void present3ds_frame(bool fill, bool stretch, bool sync) {
 	/* (none once the system asks the game to close: the HOME Menu has the
 	 * GPU then, and waiting on it hung the console, a frame drawn after
@@ -360,10 +511,7 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	part("3d spans");
 	u32 *dst = pixels[px_cur];
 	canvas_upload(dst);
-	bool first = !px_flushed[px_cur];
-	GSPGPU_FlushDataCache(dst, first ? TEX * TEX * 4 : TEX * (u32)ch * 4);
-	px_flushed[px_cur] = true;
-	if (bot_on && bot_new) GSPGPU_FlushDataCache(bot_pixels, bot_flushed ? BOT_W * (u32)GSP_SCREEN_WIDTH * 4 : BOT_W * BOT_H * 4);
+	u16 *bg_src = flush_uploads(&st, layered, dst);
 	part("canvas copy");
 	/* (the GPU swaps the picture in at the screen's next refresh. With the
 	 * GBA core on the main core, waiting for that refresh here cost a frame
@@ -375,21 +523,22 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	part("frame wait");
 	bot_busy = false;
 	if (platform_frame_log) frame_log_gpu(C3D_GetDrawingTime());
-	queue_transfers(dst);
+	queue_transfers(dst, bg_src);
 	px_cur ^= 1;
+	if (bg_src) bg_cur ^= 1;
 	GPU_TEXTURE_FILTER_PARAM f = fill ? GPU_LINEAR : GPU_NEAREST;
 	C3D_TexSetFilter(&tex, f, f);
+	if (bg_pixels[0]) {
+		C3D_TexSetFilter(&bg_tex, f, f);
+		if (bg_src) C3D_TexBind(0, &bg_tex);
+	}
 	/* (rebind so citro3d uploads any filter change and clears PICA200's texture
 	 * cache after the GX transfer rewrote tex.data in VRAM) */
 	C3D_TexBind(0, &tex);
 	quads = 0;
 	top_draw(&st, fill, stretch, layered, three_d);
 	part(layered ? "eyes in 3d" : "eyes");
-	if (layered && platform_frame_log) {
-		static const char bodies_name[] = "3d bodies", quads_name[] = "3d quads";
-		frame_log_count(bodies_name, st.nbodies);
-		frame_log_count(quads_name, quads);
-	}
+	if (layered && platform_frame_log) log_3d_counts(&st);
 	bottom_draw();
 	part("bottom screen");
 	C3D_FrameEnd(0);
@@ -399,6 +548,12 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 void present3ds_exit(void) {
 	if (surface) SDL_FreeSurface(surface);
 	surface = NULL;
+	if (bg_pixels[0]) C3D_TexDelete(&bg_tex);
+	for (int i = 0; i < 2; ++i) {
+		if (bg_pixels[i]) linearFree(bg_pixels[i]);
+		bg_pixels[i] = NULL;
+	}
+	bg_ready = false;
 	if (bot_pixels) { C3D_TexDelete(&bot_tex); linearFree(bot_pixels); }
 	bot_pixels = NULL;
 	C3D_TexDelete(&tex);

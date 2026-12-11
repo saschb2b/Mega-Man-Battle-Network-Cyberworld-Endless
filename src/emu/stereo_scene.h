@@ -15,12 +15,16 @@
  * the screen is */
 void stereo_scene_frame(const uint32_t *px);
 #ifdef __3DS__
-/* Where the frame drawn is in 3D, the standing sprites' pixels (1 each;
- * NULL where it is not), and the moving background's BG index (3 on a net
- * layer, 1 in a battle, -1 none): the 3DS's picture carries each pixel's
- * part in its alpha by them */
+/* Where the frame drawn is in 3D, the standing sprites' pixels (1 body,
+ * 2 priority-0 battle banner; NULL where not in 3D), and the moving
+ * background's BG index (3 on a net layer, 1 in a battle, -1 none): the
+ * 3DS's picture carries each pixel's part in its alpha by them */
 const uint8_t *stereo_scene_sprites(void);
 int stereo_scene_sky(void);
+/* Battle perspective mode: 0 off, 1 active (even/odd row alpha split),
+ * 2 active with priority-0 banners (banners at alpha 0x00, bodies at 0xFF). */
+int stereo_scene_battle(void);
+void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags);
 #endif
 
 #endif

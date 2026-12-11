@@ -49,14 +49,14 @@ static StereoBox box_of(const GbaBox *b) {
 /* Battle's Emotion Window (prio 2, y=18..34 under MegaMan's HP box:
  * at x=0..48 in combat, sliding right beside the Custom screen when open) */
 static bool battle_emotion(const GbaBox *b, const StereoFlat *f) {
-	if (b->x < 0 || b->y < 16 || b->y + b->h > HP_BOTTOM) return false;
+	if (b->x < 0 || b->y < 16 || b->y + b->h > 34) return false;
 	if (b->x + b->w <= HP_RIGHT) return true;
 	if (!f || !f->cell[10][0]) return false;
 	StereoBox above = { b->x, 8, (int16_t)(b->x + b->w), 16 };
 	return cells_touch(f, &above);
 }
 
-static bool hud_box(const GbaBox *b, int hud_rows, const StereoFlat *f) {
+bool stereo_hud_obj(const GbaBox *b, int hud_rows, const StereoFlat *f) {
 	if (!b->w) return false;
 	if (b->prio <= 1 && b->x + b->w <= HP_RIGHT && b->y + b->h <= HP_BOTTOM) return true;
 	if (hud_rows > 0 && b->y >= hud_rows) return true;
@@ -136,7 +136,7 @@ static void rects_merge(StereoFlat *out) {
 
 static void flat_objs(const GbaVideo *v, int hud_rows, const GbaBox box[GBA_OBJS], StereoFlat *out) {
 	for (int n = 0; n < GBA_OBJS && out->nrects < STEREO_RECTS; ++n) {
-		if (!hud_box(&box[n], hud_rows, out)) continue;
+		if (!stereo_hud_obj(&box[n], hud_rows, out)) continue;
 		StereoBox sb = box_of(&box[n]);
 		if (cells_cover(out, &sb)) continue;
 		GbaBox r = box[n], tight;
@@ -152,7 +152,7 @@ static void flat_objs(const GbaVideo *v, int hud_rows, const GbaBox box[GBA_OBJS
 	rects_merge(out);
 }
 
-static void flat_bgs(const GbaVideo *v, StereoFlat *out) {
+static void flat_bgs(const GbaVideo *v, StereoFlat *out, bool battle) {
 	memset(out, 0, sizeof *out);
 	GbaBg bg0 = gba_bg(v->io, 0), bg3 = gba_bg(v->io, 3);
 	if (bg0.on) hud_cells(v, &bg0, out);
@@ -160,11 +160,13 @@ static void flat_bgs(const GbaVideo *v, StereoFlat *out) {
 	int cells = 0;
 	for (int cy = 0; cy < CELLS_Y; ++cy)
 		for (int cx = 0; cx < CELLS_X; ++cx) cells += out->cell[cy][cx];
-	out->whole = cells * 3 >= CELLS_X * CELLS_Y * 2;
+	/* (in battle perspective mode, overlays like the Result window leave the
+	 * 3D stage visible around their borders: only go whole-flat past 90%) */
+	out->whole = battle ? cells * 10 >= CELLS_X * CELLS_Y * 9 : cells * 3 >= CELLS_X * CELLS_Y * 2;
 }
 
 void stereo_flat(const GbaVideo *v, int hud_rows, StereoFlat *out) {
-	flat_bgs(v, out);
+	flat_bgs(v, out, false);
 	if (out->whole || !(gba_rd16(v->io, 0) & 0x1000u)) return;
 	GbaBox box[GBA_OBJS];
 	gba_obj_boxes(v, box);
@@ -211,8 +213,7 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out) {
 	}
 }
 
-/* Whether pixel (x, y) lies inside a flat HUD cell or rect */
-static bool flat_at(const StereoFlat *f, int x, int y) {
+bool stereo_flat_at(const StereoFlat *f, int x, int y) {
 	if (f->cell[y >> 3][x >> 3]) return true;
 	for (int r = 0; r < f->nrects; ++r)
 		if (x >= f->rect[r].x0 && x < f->rect[r].x1 && y >= f->rect[r].y0 && y < f->rect[r].y1) return true;
@@ -227,15 +228,15 @@ static bool flat_overlaps(const StereoFlat *f, const StereoBox *b) {
 	return false;
 }
 
-/* Clear any standing mask pixels occluded by `f` inside `b` and tighten `b`
+/* Clear any mask pixels of `val` occluded by `f` inside `b` and tighten `b`
  * to the remaining visible pixels; false if nothing of `b` remains */
-static bool clip_to_visible(const StereoFlat *f, uint8_t *mask, StereoBox *b) {
+static bool clip_to_visible(const StereoFlat *f, uint8_t *mask, uint8_t val, StereoBox *b) {
 	int x0 = STEREO_W, y0 = STEREO_H, x1 = 0, y1 = 0;
 	for (int y = b->y0; y < b->y1; ++y) {
 		uint8_t *row = &mask[y * STEREO_W];
 		for (int x = b->x0; x < b->x1; ++x) {
-			if (!row[x]) continue;
-			if (flat_at(f, x, y)) { row[x] = 0; continue; }
+			if (row[x] != val) continue;
+			if (stereo_flat_at(f, x, y)) { row[x] = 0; continue; }
 			if (x < x0) x0 = x;
 			if (y < y0) y0 = y;
 			if (x + 1 > x1) x1 = x + 1;
@@ -267,30 +268,116 @@ static void bodies_join(StereoBodies *out) {
 		}
 }
 
-static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat, const GbaBox box[GBA_OBJS], uint8_t *mask, StereoBodies *out) {
-	uint8_t want[GBA_OBJS], drew[GBA_OBJS];
-	for (int n = 0; n < GBA_OBJS; ++n) {
-		StereoBox sb = box_of(&box[n]);
-		want[n] = box[n].w && !hud_box(&box[n], hud_rows, flat) && (!flat || !cells_cover(flat, &sb));
+static void body_push(StereoBodies *out, StereoBox b, uint8_t parity) {
+	if (out->n < STEREO_BODIES) {
+		out->parity[out->n] = parity;
+		out->box[out->n++] = b;
+		return;
 	}
-	gba_obj_pixels(v, want, mask, drew);
-	for (int n = 0; n < GBA_OBJS; ++n) {
-		if (!drew[n]) continue;
-		StereoBox b = { box[n].x < 0 ? 0 : box[n].x, box[n].y < 0 ? 0 : box[n].y, (int16_t)(box[n].x + box[n].w), (int16_t)(box[n].y + box[n].h) };
-		if (b.x1 > STEREO_W) b.x1 = STEREO_W;
-		if (b.y1 > STEREO_H) b.y1 = STEREO_H;
-		if (flat && flat_overlaps(flat, &b) && !clip_to_visible(flat, mask, &b)) continue;
-		/* (past the most, the rest joined to the last) */
-		if (out->n < STEREO_BODIES) out->box[out->n++] = b;
-		else {
-			StereoBox *l = &out->box[STEREO_BODIES - 1];
-			if (b.x0 < l->x0) l->x0 = b.x0;
-			if (b.y0 < l->y0) l->y0 = b.y0;
-			if (b.x1 > l->x1) l->x1 = b.x1;
-			if (b.y1 > l->y1) l->y1 = b.y1;
+	StereoBox *l = &out->box[STEREO_BODIES - 1];
+	if (b.x0 < l->x0) l->x0 = b.x0;
+	if (b.y0 < l->y0) l->y0 = b.y0;
+	if (b.x1 > l->x1) l->x1 = b.x1;
+	if (b.y1 > l->y1) l->y1 = b.y1;
+}
+
+typedef struct { uint8_t *mask; StereoBodies *bodies, *banners; } SpriteOut;
+
+static StereoBox box_clamp(const GbaBox *b) {
+	StereoBox r = { b->x < 0 ? 0 : b->x, b->y < 0 ? 0 : b->y, (int16_t)(b->x + b->w), (int16_t)(b->y + b->h) };
+	if (r.x1 > STEREO_W) r.x1 = STEREO_W;
+	if (r.y1 > STEREO_H) r.y1 = STEREO_H;
+	return r;
+}
+
+static void box_grow(StereoBox *a, const StereoBox *b) {
+	if (b->x0 < a->x0) a->x0 = b->x0;
+	if (b->y0 < a->y0) a->y0 = b->y0;
+	if (b->x1 > a->x1) a->x1 = b->x1;
+	if (b->y1 > a->y1) a->y1 = b->y1;
+}
+
+static int uf_find(uint8_t *p, int x) {
+	while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+	return x;
+}
+
+static bool battle_pair_ok(const StereoBox *a, uint8_t pa, const StereoBox *b, uint8_t pb, int pass) {
+	if (!touch(a, b)) return false;
+	int ha = a->y1 - a->y0, hb = b->y1 - b->y0;
+	int dy = a->y1 > b->y1 ? a->y1 - b->y1 : b->y1 - a->y1;
+	if (pass == 0) return pa == pb && !(ha >= 24 && hb >= 24 && dy >= 16);
+	return ((ha <= 16 && hb >= 24) || (hb <= 16 && ha >= 24)) && dy <= 10;
+}
+
+static bool battle_merge_pass(const uint8_t want[GBA_OBJS], uint8_t grp[GBA_OBJS], StereoBox gbox[GBA_OBJS], const uint8_t gpal[GBA_OBJS], int pass) {
+	bool merged = false;
+	for (int i = 0; i < GBA_OBJS; ++i) {
+		if (want[i] != 1 || grp[i] != i) continue;
+		for (int j = i + 1; j < GBA_OBJS; ++j) {
+			if (want[j] != 1 || grp[j] != j) continue;
+			if (!battle_pair_ok(&gbox[i], gpal[i], &gbox[j], gpal[j], pass)) continue;
+			box_grow(&gbox[i], &gbox[j]);
+			grp[j] = (uint8_t)i;
+			merged = true;
 		}
 	}
-	bodies_join(out);
+	return merged;
+}
+
+/* Group battle standing OAM sprites into per-object clusters (Pass 1: touching
+ * sprites sharing a palette bank, never merging two tall different-row bodies;
+ * Pass 2: short HP-digit sprites aligned at a taller body's feet), then tag
+ * `want[n]` with 1 (even row 0/2) or 3 (odd middle row 1) so overlapping rows
+ * stay separate in the texture's alpha channel. */
+static void battle_group_parity(const GbaVideo *v, const GbaBox box[GBA_OBJS], uint8_t want[GBA_OBJS], uint8_t grp[GBA_OBJS]) {
+	StereoBox gbox[GBA_OBJS];
+	uint8_t gpal[GBA_OBJS];
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		grp[n] = (uint8_t)n;
+		if (want[n] != 1) continue;
+		gbox[n] = box_clamp(&box[n]);
+		gpal[n] = (uint8_t)(gba_rd16(v->oam, (unsigned)n * 8u + 4u) >> 12);
+	}
+	for (int pass = 0; pass < 2; ++pass)
+		while (battle_merge_pass(want, grp, gbox, gpal, pass)) {}
+	int dy = (int)(gba_rd16(v->io, 0x1Au) & 255u);
+	if (dy >= 128) dy -= 256;
+	int y_top = 72 - dy;
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		if (want[n] != 1) continue;
+		int r = uf_find(grp, n);
+		grp[n] = (uint8_t)r;
+		bool odd = gbox[r].y1 > y_top + 32 && gbox[r].y1 <= y_top + 56;
+		want[n] = odd ? 3 : 1;
+	}
+}
+
+static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat, const GbaBox box[GBA_OBJS], const SpriteOut *out) {
+	uint8_t want[GBA_OBJS], drew[GBA_OBJS], grp[GBA_OBJS];
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		StereoBox sb = box_of(&box[n]);
+		bool ok = box[n].w && !stereo_hud_obj(&box[n], hud_rows, flat) && (!flat || !cells_cover(flat, &sb));
+		want[n] = !ok ? 0 : (out->banners && box[n].prio == 0 ? 2 : 1);
+	}
+	if (out->banners) battle_group_parity(v, box, want, grp);
+	gba_obj_pixels(v, want, out->mask, drew);
+	int slot[GBA_OBJS];
+	if (out->banners) memset(slot, -1, sizeof slot);
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		if (!drew[n]) continue;
+		StereoBox b = box_clamp(&box[n]);
+		if (flat && flat_overlaps(flat, &b) && !clip_to_visible(flat, out->mask, want[n], &b)) continue;
+		if (want[n] == 2) { body_push(out->banners, b, 0); continue; }
+		if (!out->banners) { body_push(out->bodies, b, 0); continue; }
+		int r = grp[n];
+		if (slot[r] < 0) {
+			slot[r] = out->bodies->n < STEREO_BODIES ? out->bodies->n : STEREO_BODIES - 1;
+			body_push(out->bodies, b, want[n] == 3 ? 1 : 0);
+		} else box_grow(&out->bodies->box[slot[r]], &b);
+	}
+	if (!out->banners) bodies_join(out->bodies);
+	if (out->banners) bodies_join(out->banners);
 }
 
 void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out) {
@@ -298,18 +385,19 @@ void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uin
 	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
 	GbaBox box[GBA_OBJS];
 	gba_obj_boxes(v, box);
-	sprites_from(v, hud_rows, flat, box, mask, out);
+	sprites_from(v, hud_rows, flat, box, &(SpriteOut){ mask, out, NULL });
 }
 
-void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies) {
-	flat_bgs(v, flat);
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies, StereoBodies *banners) {
+	flat_bgs(v, flat, banners != NULL);
+	if (banners) banners->n = 0;
 	if (flat->whole) return;
 	bodies->n = 0;
 	if (!(gba_rd16(v->io, 0) & 0x1000u)) { memset(mask, 0, STEREO_N); return; }
 	GbaBox box[GBA_OBJS];
 	gba_obj_boxes(v, box);
 	flat_objs(v, hud_rows, box, flat);
-	sprites_from(v, hud_rows, flat, box, mask, bodies);
+	sprites_from(v, hud_rows, flat, box, &(SpriteOut){ mask, bodies, banners });
 }
 
 float stereo_depth(int row) {

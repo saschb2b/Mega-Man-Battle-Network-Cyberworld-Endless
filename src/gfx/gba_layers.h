@@ -51,11 +51,12 @@ void gba_obj_boxes(const GbaVideo *v, GbaBox box[GBA_OBJS]);
 /* A sprite's tight box on the screen over its opaque pixels (clipped to
  * 240x160); false where none show. */
 bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out);
-/* The pixels of the sprites that stand, of those `want` names (1 each):
- * 1 in `mask` (240x160, cleared first) where one shows, `drew` 1 for each
- * that showed any. One that lies on the floor (priority 3, or a blob) and
- * a blended one (a shadow, a light) are left out; whatever covers them is
- * not asked. Only the entries wanted are read, a pixel at a time. */
+/* The pixels of the sprites that stand, of those `want` names (non-zero
+ * value written into `mask`, higher winning on overlap; 240x160, cleared
+ * first), `drew` 1 for each that showed any. One that lies on the floor
+ * (priority 3, or a blob) and a blended one (a shadow, a light) are left
+ * out; whatever covers them is not asked. Only the entries wanted are read,
+ * a pixel at a time. */
 void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]);
 
 /* False in a mode other than 0 (its backgrounds are not tile maps alone). */
