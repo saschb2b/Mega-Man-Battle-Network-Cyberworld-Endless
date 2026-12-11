@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "What runs"
 description: "The Arena's parts file by file (`arena_pair.c`, `arena_boot.c`, `arena_input.c`, `arena_sync.c`, `arena.c` and more), the lockstep's frame timing and 128-frame cap, the pair hash every 60 frames, and the `ArenaLink` interface."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T21:51:43Z }
+generated: { by: antigravity/gemini-3.5, at: 2026-12-11T22:58:00Z }
 ---
 
 # What runs

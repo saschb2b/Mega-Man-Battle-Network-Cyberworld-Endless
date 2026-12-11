@@ -1,3 +1,0 @@
-by: antigravity/gemini-3.5
-at: 2026-12-11T22:58:00Z
-* **Update**: online/arena/what-runs.md (arena_loadout_install, party cores and partner Custom screens mark carried chips and Program Advances owned in BN6_TOOLKIT_CHIP_MARKS).

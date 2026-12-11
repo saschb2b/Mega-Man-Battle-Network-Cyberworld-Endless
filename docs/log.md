@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-11
+* **Update**: online/arena/what-runs.md (arena_loadout_install, party cores and partner Custom screens mark carried chips and Program Advances owned in BN6_TOOLKIT_CHIP_MARKS).
 * **Update**: GUIDE.md (the touch D-pad takes diagonals in the Net Square too, issue #1113).
 * **Update**: online/shared-dive.md (party field looks check each seat's own NaviStats for forms and allocate Full Synchro when at most two seats wear a look).
 * **Update**: project/youtube.md (0.27.0 trailer video row).
