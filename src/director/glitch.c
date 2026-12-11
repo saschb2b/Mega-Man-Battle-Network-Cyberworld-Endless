@@ -258,20 +258,39 @@ static void left_at(void) {
 	printf("glitch: at the exit at stage %d, %d%% of its data taken%s\n", G.stage, G.share, G.settled ? ", the copy deleted" : "");
 }
 
-void glitch_update(void) {
-	G.shown = false;
-	if (on_map()) left_at();
-	if ((!G.on && !G.warp) || !on_map()) {
-		if (G.on) glitch_look_update();
-		return;
-	}
+static void glitch_stage_step(void) {
+	if (!G.on || G.settled) return;
 	/* (the copy deleted before a quit: a CONTINUE makes the layer anew, its
 	 * glitch with it, and the game's flag says it had settled; without this
 	 * the layer glitched again, its battles a stage's again, for a copy
 	 * that was gone: tests/scenarios' extras_glitch) */
-	if (G.on && !G.settled && flag_get(LAYER_COPY_WON_FLAG)) glitch_settle();
-	if (G.on && !G.settled) measure();
-	if (G.on && !G.settled) stage_words();
+	if (flag_get(LAYER_COPY_WON_FLAG)) { glitch_settle(); return; }
+	measure();
+	stage_words();
+}
+
+#ifdef CW_GPSP
+static void gpsp_sprite_palette(void) {
+	if (G.fx == FX_NONE) return;
+	uint8_t pal[512];
+	emu_read_bytes(GBA_OBJ_PALETTE, pal, sizeof pal);
+	memset(G.sprite, 0, sizeof G.sprite);
+	for (uint32_t i = 0; i < 256; ++i) {
+		int c = (pal[2 * i] | (pal[2 * i + 1] << 8)) & 0x7FFF;
+		G.sprite[c >> 3] |= (uint8_t)(1u << (c & 7));
+	}
+}
+#endif
+
+void glitch_update(void) {
+	G.shown = false;
+	bool map = on_map();
+	if (map) left_at();
+	if ((!G.on && !G.warp) || !map) {
+		if (G.on) glitch_look_update();
+		return;
+	}
+	glitch_stage_step();
 	glitch_look_update();
 	warp_look_step();
 	if (G.settled) {
@@ -294,15 +313,7 @@ void glitch_update(void) {
 	G.box = emu_read8(BN6_CHATBOX) != 0;
 	if (G.warp) warp_on_screen();
 #ifdef CW_GPSP
-	if (G.fx != FX_NONE) {
-		uint8_t pal[512];
-		emu_read_bytes(GBA_OBJ_PALETTE, pal, sizeof pal);
-		memset(G.sprite, 0, sizeof G.sprite);
-		for (uint32_t i = 0; i < 256; ++i) {
-			int c = (pal[2 * i] | (pal[2 * i + 1] << 8)) & 0x7FFF;
-			G.sprite[c >> 3] |= (uint8_t)(1u << (c & 7));
-		}
-	}
+	gpsp_sprite_palette();
 #endif
 	G.shown = true;
 }
