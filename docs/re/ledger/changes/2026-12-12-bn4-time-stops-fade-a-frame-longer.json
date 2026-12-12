@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-12",
+  "what": "BN4's ColdMan's IceCube (the fourth kind's 0x71: its wait 0x3C at 0x080E9FF2 before its fade down 0x38, tested at 0x080EA020), LaserMan's DarkLase (0x1A: 0x32 at 0x080E3D86) and VideoMan's banner (0x57: 0x32 at 0x080E8360) given KendoMan's frame (FADE_WAITS, issue #1076): BN6's fade down ends a frame sooner where it meets its end (BN4 0x08005BDE blt, BN6 0x08006366 ble), so each wait is a frame longer in the copy; coldman_v1's IceCube stops 157 raw frames in BN6 against BN4's 147 (156 before), the 10 of KendoMan's proved stop for BN6's own banner; MetalMan's GearChng (0x080E93C8) has no wait before its fade, left a frame short (docs/multirom/bn4-navis.md, ColdMan built)"
+}

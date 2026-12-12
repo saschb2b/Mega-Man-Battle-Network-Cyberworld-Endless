@@ -3862,6 +3862,7 @@ static const XvImm coldman_imms[] = {
 	{ 0x080E0B2C, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E9F7C, THUMB_ADDS, 0, 0, 0x68, 0xA0 },   /* the battle state's obstacles by side: BN4 +0x68, BN6 +0xA0 */
 	{ 0x080E9FEC, THUMB_MOVS, 0, 0, 0xAA, 0xD0 },   /* its sound 0xaa: BN4's copied into BN6's empty slot 0xd0, on its player 29 */
+	{ 0x080E9FF2, THUMB_MOVS, 0, 0, 0x3C, 0x3D },   /* its wait before a fade down that meets its end, a frame longer as BN4's fade runs (ColdMan's IceCube (the fourth kind's 0x71, moved): its wait of 0x3C frames after its three cubes set out (0x080E9FF2-0x080EA000), then its fade 0x38 (0x080EA014) down from the 0x40 its fade 0x3C left (0x080E9F04) by 4 to 0, which meets its end (tested at 0x080EA020), then the stop's end and its own (0x080EA02E)) */
 	{ 0x080EA040, THUMB_MOVS, 0, 0, 0x71, 0xE4 },   /* its object's type 0x71: moved, the dispatch's 0xe4 */
 };
 static const XvNumber coldman_numbers[] = {
@@ -4598,6 +4599,7 @@ static const XvImm laserman_imms[] = {
 	{ 0x080D58BA, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080D58D6, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E3D72, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E3D86, THUMB_MOVS, 0, 0, 0x32, 0x33 },   /* its wait before a fade down that meets its end, a frame longer as BN4's fade runs (LaserMan's DarkLase (the fourth kind's 0x1A, moved): its wait of 0x32 frames after his laser set out (0x080E3D86-0x080E3D96), then its fade 0x38 (0x080E3DB0) down from the 0x40 its fade 0x3C left (0x080E3CF0) by 4 to 0, which meets its end, then the stop's end and its own (0x080E3DD0); no spec reaches DarkLase) */
 	{ 0x080E3DE2, THUMB_MOVS, 0, 0, 0x1A, 0xE8 },   /* its object's type 0x1a: moved, the dispatch's 0xe8 */
 	{ 0x080E3DF2, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E3E86, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
@@ -6136,6 +6138,7 @@ static const XvImm videoman_imms[] = {
 	{ 0x080DE5F4, THUMB_MOVS, 0, 0, 0x88, 0x77 },   /* its object's type 0x88: moved, the dispatch's 0x77 */
 	{ 0x080DE604, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xF0 },   /* its object's type 0x28: moved, the dispatch's 0xf0 */
+	{ 0x080E8360, THUMB_MOVS, 0, 0, 0x32, 0x33 },   /* its wait before a fade down that meets its end, a frame longer as BN4's fade runs (VideoMan's attacks' banner (the fourth kind's 0x57, moved): its wait of 0x32 frames flashing him (0x080E8360-0x080E83A4), then its fade 0x38 (0x080E83B8) down from the 0x40 its fade 0x3C left (0x080E82DC) by 4 to 0, which meets its end, then the stop's end and its own (0x080E83D2); no spec reaches FastFwd or Rewind) */
 	{ 0x080E83E4, THUMB_MOVS, 0, 0, 0x57, 0xF1 },   /* its object's type 0x57: moved, the dispatch's 0xf1 */
 };
 static const XvNumber videoman_numbers[] = {
