@@ -504,6 +504,14 @@ For [the Battle Lab](../game/battle-lab.md):
   for a practice or training mode in the series found BN3's Virus Breeder
   (SciLab's Virus Lab: found families kept and fed) and nothing else; the
   games themselves were not searched.
+- **Assumed, BN3's Virus Breeder in more detail** (web searches' excerpts
+  of GameSpot, RPGClassics and Reddit, 12 December 2026, for [Viruses on
+  MegaMan's side](../game/virus-partner.md)): nine families (Mettaur,
+  Bunny, Spikey, Swordy, Jelly, Mushy, Momogra, KillerEye, Scuttlest) won on
+  hidden panels of the net; each fed up to 100 BugFrags, shared over V1, V2,
+  V3 and Omega, a family fed full giving a hint to its Omega; in battle each
+  family a Standard chip that summons it on MegaMan's side, its opened
+  versions spun until A stops one, which attacks. Not checked in BN3 itself.
 - **Names.** BN6 writes a comp as one word of twelve letters at most
   (bn6f's text: MonitorComp, ObservtnComp, TeachrRmComp, WaterMchComp,
   VendngMcComp, StfToySpComp). Its text has no "Battle Lab", no "Echo"
