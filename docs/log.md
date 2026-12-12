@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-12
+* **Update**: game/virus-partner.md (the call worked out as a mechanic: a Mega chip of the player's own drawn and Reg'd by BN6's rules, its price in BN6's budgets with its HP until home and its MB growing with its form, growth by battles and finishes along two branches inside BN6's six forms, the den on the HeelNavi's screen and a PARTNER row on the JACK-IN SETUP; the owner's eight calls on it, online in from the start, and what that leaves open), game/index.md (its line).
 * **Add**: game/virus-partner.md (the players' wishes for a virus of their own read from Discord and taken through the game-design skill: the feelings under them, the references, the tensions, four concepts, the direction of a virus you call, grown by how you fought, remembered by the den, feel checks, and the owner's five calls of 12 December 2026: the feeling as the target, the call (concept B) chosen without the checks first, out until home when deleted, growth within BN6's own forms), game/index.md (its line), research/sources.md (BN3's Virus Breeder in more detail, assumed from web searches).
 
 ## 2026-12-11

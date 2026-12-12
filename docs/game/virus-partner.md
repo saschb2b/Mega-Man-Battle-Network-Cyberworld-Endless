@@ -3,7 +3,7 @@ type: Design
 title: "Viruses on MegaMan's side: a design pass"
 description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks, the owner's calls of 12 December 2026 (concept B chosen) and the call worked out as a mechanic: a Mega chip of the player's own, its price in BN6's budgets, growth by battles and finishes along two branches, the den, and the owner's eight calls on it."
 tags: [game, design, viruses, meta]
-generated: { by: antigravity/claude-opus-5-5, at: 2026-12-12T01:50:00Z }
+generated: { by: antigravity/claude-opus-5-5, at: 2026-12-12T02:20:00Z }
 sources:
   - id: discord
     resource: "https://discord.com/channels/1572977737558265896/1572978639568511006 (the ideas forum: Virus \"Pet\" System, Gotcha Force Style Virus Mode, Greg's idea, Operation Battle Mode) and #general, read through the owner's signed-in browser"
