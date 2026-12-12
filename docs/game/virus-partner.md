@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Viruses on MegaMan's side: a design pass"
-description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks, and the owner's calls of 12 December 2026 (concept B chosen)."
+description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks, the owner's calls of 12 December 2026 (concept B chosen) and the call worked out as a mechanic: a Mega chip of the player's own, its price in BN6's budgets, growth by battles and finishes along two branches, the den, and the owner's eight calls on it."
 tags: [game, design, viruses, meta]
 generated: { by: antigravity/claude-opus-5-5, at: 2026-12-12T01:50:00Z }
 sources:
@@ -237,7 +237,92 @@ first four and chose otherwise on the fifth.
    running the four checks and over asking the players first). The checks
    above stay as what a playtest of B looks at.
 
-What is still to design, through the game-design skill and before any
-plan: the call itself (how it enters the folder and how often it can be
-called), its price, the rules of each branch and how they are shown, and
-the den's record.
+## The call, as a mechanic
+
+Concept B worked out with the skill's mechanic lens (the problem, the
+dialectic, the budget, the telegraph, the pitfalls). Shapes, not numbers:
+the numbers come by measuring.
+
+**The call.** The partner is a chip of the player's own in the folder:
+Mega class, one copy (BN6's rule for a Navi chip), drawn like any chip and
+Reg'd by its MB. Called, it appears on the front free panel of MegaMan's
+row, aimed as a Cannon is by where he stands, does its form's own attack
+(BN6's for that virus), and leaves; how many attacks a call holds is to be
+measured. It can be hit while it is out. The dialectic is the folder's, a
+planned hand against a drawn one ([Reg memory and
+TagChips](meta/reg-memory-and-tagchips.md)): every decision it adds is one
+BN6 already teaches.
+
+**Its price.** A folder slot; one of the five Mega slots, so it takes the
+place of a power the run already gives (the guardians' Navi chips) rather
+than adding one; the draw; its code against the folder's; Reg memory if it
+is to open every battle (4 MB at a run's start, 20 at the short net's end).
+Ours on top: its HP lasts from battle to battle until home, and its MB
+grows with its form, so a strong partner is harder to Reg, a loop that
+holds back a top form as a sure opener in every guardian battle. Its damage
+sits about at the Navi chip it pushes out, act for act; the guardian band
+([the core loop](core-loop.md), Phase 2) measures runs with a partner and
+without.
+
+**Its growth.** Two counters, both of play that happens anyway: *battles*
+it was called in and *finishes* (foes its hit deleted). V1 grows to V2 on
+battles. At V2 the way it is used steers the branch: called early, as an
+opener and bait, battles fill first and lead to V3; kept for the last hit,
+finishes fill first and lead to the rares. A guardian finished by it at V3
+makes it SP, the Digimon moment on the act's peak. Rare 1 grows to Rare 2
+on more finishes. (BN6's six entries a family are taken as V1 to V3, SP and
+two rares by the Battler's spawn's count; which is which and how they
+differ beyond colour are to be read from the ROM.) The change shows after
+the battle's results: a palette flash of about a second and one of BN6's
+boxes. Both counters show wherever the chip is looked at; the den shows the
+tree, the forms reached lit and the next ones' conditions once a neighbour
+is reached. The shape of its pace: V2 within act 1, the branch by act 2's
+guardian, a top form possible at act 3's, so the short net sees the arc.
+
+**The den.** Each family's runs brought, calls, finishes, guardians it
+finished, forms reached and how its last run ended, on the HeelNavi's
+screen in Lan's HP ([The Virus Battler](../world/level-design/virus-battler.md),
+his practice), a page a family with its tree. It is chosen on a PARTNER row
+of the JACK-IN SETUP beside FORM, each family with its last run's line. It
+opens with the BtlrCard and its Mettaur and Gunner; any family on the card
+can be picked. Never feeding, a clock, decay or stats carried over; no
+trait handed down.
+
+**A run, felt.** Mettaur picked, code A to fit the Cannons. In act 1 it
+turns up in the third battle's hand; MegaMan steps into the Canodumb's row
+and calls it, and its wave deletes the Canodumb, a finish; after the next
+battle it flashes into Mettaur2. Kept for last hits through act 2, it takes
+the sharp way to Rare 1, too big for 8 MB of Reg memory. In act 3 it is
+Reg'd, opens every battle, is caught by a Gunner's shot on layer 7 and is
+gone until home. It lands the last hit on HeatMan. The run ends at the
+Nest; the den writes "Rare 2 reached, 31 calls, finished HeatMan", and the
+next run's PARTNER row says so, SP still dark.
+
+### The owner's calls on the mechanic (12 December 2026)
+
+Asked with a recommended answer each; he took all eight recommendations
+except the last.
+
+1. **A chip of the player's own in the folder**, Mega class, one copy,
+   drawn and Reg'd by BN6's rules (chosen over a Custom-screen button and
+   over a gauge on L or R).
+2. **Its code is picked on the PARTNER row from any letter**, a folder
+   decision (chosen over a code fixed by family and over `*`).
+3. **Its HP lasts until home** (chosen over full every battle).
+4. **Its MB grows with its form** (chosen over a fixed MB).
+5. **Two counters and two branches**, SP for a guardian finished at V3
+   (chosen over one straight line).
+6. **Chosen on a PARTNER row of the JACK-IN SETUP** (chosen over the
+   HeelNavi in Lan's HP).
+7. **Silent in BN5's battles**, MegaMan saying so once (chosen over holding
+   it until BN5's engine is looked into). Nine runs in ten carry BN5
+   ([the core loop](core-loop.md), What the statistics say).
+8. **In NetBattles and online from the start** (chosen over leaving it out
+   at first).
+
+Open after call 8, for the design before any plan: which form and HP a
+partner brings to a NetBattle or the Arena, where no run's growth stands
+behind it (the run's form in a run's netbattle; V1 or the den's highest in
+the Square), and whether the Arena's rollback and its two-a-side
+([the Arena](../online/arena/overview.md)) carry a called virus as they carry
+a chip.
