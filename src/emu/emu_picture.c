@@ -77,14 +77,14 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 	}
 	if (battle == 1) {
 		for (int i = 0; i < EMU_W * EMU_H; ++i) {
-			uint32_t c = src[i], a = standing[i] == 1 ? 0x00u : standing[i] == 3 ? 0xFFu : 0x80u;
+			uint32_t c = src[i], a = standing[i] == 1 ? 0x00u : standing[i] == 3 ? PRESENT3DS_BATTLE_BODY : 0x80u;
 			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 		}
 		return;
 	}
 	if (battle == 2) {
 		for (int i = 0; i < EMU_W * EMU_H; ++i) {
-			uint32_t c = src[i], a = standing[i] == 2 ? 0x00u : standing[i] ? 0xFFu : 0x80u;
+			uint32_t c = src[i], a = standing[i] == 2 ? 0x00u : standing[i] ? PRESENT3DS_BATTLE_BODY : 0x80u;
 			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 		}
 		return;

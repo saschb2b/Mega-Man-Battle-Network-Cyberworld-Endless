@@ -3,6 +3,19 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Fixed: battles in 3D on the New 3DS.** With the 3D slider up, a Navi
+  or virus drawn in several sprites (CircusMan, Gunner) no longer breaks
+  into pieces at different depths, and an enemy's HP stays at its feet;
+  ProtoMan's race time and everything else the game draws over a battle
+  show again, flat at the screen (issues #1122, #1124). Thanks to
+  pvanstra for the reports and the photos.
+- **Fixed: MegaMan always warns before a guardian's arena.** He spoke up
+  only while a Net Dealer or a heal was left to point at: shopped and at
+  full HP, a player met CircusMan without a word. Now he says whose arena
+  is just ahead either way (issue #1123).
+
 ## 0.27.0 (2026-12-11)
 
 - **Real Operation (Operation Battle).** BN4.5 and BN5's Operation Battle

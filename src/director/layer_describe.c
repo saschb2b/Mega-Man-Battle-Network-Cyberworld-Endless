@@ -54,6 +54,8 @@ void layer_describe(FILE *f) {
 	int locks = 0;
 	for (int k = 0; k < layer.nblocks; ++k) locks += flag_get(BLOCK_PRESENT_FLAG + k);
 	fprintf(f, "locks %d\npcode %s\n", locks, flag_get(LAYER_PCODE_FLAG) ? "told" : "untold");
+	/* (MegaMan's word on the way into a guardian's arena, briefing_words.c's last_stop, issue #1123) */
+	fprintf(f, "laststop %s\n", D.last_stop_told ? "told" : "untold");
 	/* (the starting folder the layer's whisper tells how to open, issue #864) */
 	fprintf(f, "whisperfolder %s\n", D.objs.folder_told ? meta_folder(D.objs.folder_told)->name : "none");
 	/* (a Navi gate's Navi, and whether his code is earned) */
