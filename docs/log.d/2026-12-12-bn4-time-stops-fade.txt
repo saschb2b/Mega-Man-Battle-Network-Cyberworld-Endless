@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-12T12:00:00Z
-* **Update**: multirom/bn4-navis.md (ColdMan built: his IceCube's wait a frame longer before its fade down, as KendoMan's banner attack, and LaserMan's DarkLase and VideoMan's banner given the same; the IceCube's stop measured against BN4's in raw frames; KendoMan built: MetalMan's GearChng, no wait before its fade, a follow-up), rom/bn4.md (ColdMan, LaserMan and VideoMan derived: each wait before the fade down that ends their time stop).
