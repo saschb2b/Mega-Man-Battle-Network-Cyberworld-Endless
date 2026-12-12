@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-12T17:30:00Z
-* **Fix**: engine/stereo.md (a battle's sprites grouped by palette bank whole, two kept apart only on HP plates of their own, issue #1122; what the engine draws over a battle in 3D found by its alpha and drawn flat, issue #1124), game/bosses/hades.md (the last stop names the arena with nothing left to name, issue #1123), devtools/scenarios.md (the `laststop` line).
