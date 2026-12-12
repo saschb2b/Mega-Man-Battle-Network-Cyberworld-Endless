@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Viruses on MegaMan's side: a design pass"
-description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks before a build and the owner's open questions."
+description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks, and the owner's calls of 12 December 2026 (concept B chosen)."
 tags: [game, design, viruses, meta]
 generated: { by: antigravity/claude-opus-5-5, at: 2026-12-12T01:50:00Z }
 sources:
@@ -202,7 +202,7 @@ Battler's 50 MB, swapped at home), the den as a place (jacked into from
 SciLab, a reason to visit the real world's other maps), unprimed_hunter's
 hunt for a rare virus on a dead end, and the virus run as an event.
 
-## Feel checks before any build
+## Feel checks (what a playtest of B looks at)
 
 1. **The isolation test with what exists:** a few acts with one Navi chip
    played as the partner, held for its moment. Is the call the best second
@@ -215,12 +215,29 @@ hunt for a rare virus on a dead end, and the virus run as an event.
 4. **The expert's test:** whether a call the player times answers
    unprimed_hunter's invincibility-frame worry.
 
-## Open (the owner's)
+## The owner's calls (12 December 2026)
 
-1. Is the target the feeling above, or the chess (C) first?
-2. How far may BN6's battle change for it: not at all (C), BN's own idiom
-   (B), a new body on the field (A)?
-3. A partner deleted in a run: out for the rest of it, or back at the next
-   home?
-4. Growth within BN6's own forms only, or across families too?
-5. The four feel checks before choosing?
+Asked with a recommended answer each; he took the recommendation on the
+first four and chose otherwise on the fifth.
+
+1. **The target is the feeling**: a virus that becomes mine because of how
+   I played, that I could lose, and that the game remembers. The chess lives
+   inside it, not before it (chosen over concept C first, and over both as
+   equals).
+2. **BN6's battle changes only by an idiom BN already had**: the partner is
+   called, as a Navi chip or BN3's virus chips are (concept B; chosen over no
+   change at all, C, and over a body on the field, A).
+3. **A partner deleted in a run is out until MegaMan is next home** in
+   Lan's HP, then back (unprimed_hunter's own rule; chosen over out for the
+   rest of the run and over never deleted).
+4. **Growth stays within BN6's own forms of the family** (V1 to V3, SP, the
+   two rares), branching by how it was fought with (chosen over changing
+   family, Digimon's way, and over a straight line V1 to V3).
+5. **No feel checks first: B is chosen now, from this design** (chosen over
+   running the four checks and over asking the players first). The checks
+   above stay as what a playtest of B looks at.
+
+What is still to design, through the game-design skill and before any
+plan: the call itself (how it enters the folder and how often it can be
+called), its price, the rules of each branch and how they are shown, and
+the den's record.
