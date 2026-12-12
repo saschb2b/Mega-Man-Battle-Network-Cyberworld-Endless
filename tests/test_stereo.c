@@ -403,6 +403,31 @@ static void test_battle_perspective(void) {
 	}
 	CHECK(sw_i >= 0 && mm_i >= 0 && bodies.parity[sw_i] == 1 && bodies.parity[mm_i] == 0,
 		"battle: Shockwave (y1=120) parity 1 and MegaMan (y1=94) parity 0 never merge");
+	/* A Navi in stacked sprites of one bank stays one body, his HP plate at
+	 * his feet; three of a virus family in one column, each on its plate,
+	 * stay three (issue #1122: CircusMan cut in two, as his battle's OAM had
+	 * him, and Gunner's head drawn a row deeper than his feet) */
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	put16(oam, 0, 46); put16(oam, 2, 168 | (2u << 14)); put16(oam, 4, 1u | (2u << 10) | (1u << 12));    /* head (168..200, 46..78) */
+	put16(oam, 8, 68); put16(oam, 10, 147 | (2u << 14)); put16(oam, 12, 1u | (2u << 10) | (1u << 12));  /* body (147..179, 68..100) */
+	put16(oam, 16, 80); put16(oam, 18, 182 | (2u << 14)); put16(oam, 20, 1u | (2u << 10) | (1u << 12)); /* legs (182..214, 80..112) */
+	put16(oam, 24, 108 | (1u << 14)); put16(oam, 26, 164 | (2u << 14)); put16(oam, 28, 1u | (2u << 10) | (14u << 12));   /* HP plate (164..196, 108..124) */
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(bodies.n == 1 && bodies.box[0].y0 == 46 && bodies.box[0].y1 == 124,
+		"battle: a Navi's stacked sprites and his HP plate are one body (got %d)", bodies.n);
+	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
+	for (unsigned k = 0; k < 3; ++k) {
+		unsigned y = 64u + 24u * k;
+		put16(oam, k * 16u, y); put16(oam, k * 16u + 2u, 118 | (2u << 14)); put16(oam, k * 16u + 4u, 1u | (2u << 10) | (2u << 12));
+		put16(oam, k * 16u + 8u, (y + 20u) | (1u << 14)); put16(oam, k * 16u + 10u, 116 | (2u << 14)); put16(oam, k * 16u + 12u, 1u | (2u << 10) | (14u << 12));
+	}
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	int rows[3] = { 0, 0, 0 };
+	for (int i = 0; i < bodies.n; ++i)
+		for (int k = 0; k < 3; ++k)
+			if (bodies.box[i].y0 == 64 + 24 * k && bodies.box[i].y1 == 100 + 24 * k) rows[k] = 1 + bodies.parity[i];
+	CHECK(bodies.n == 3 && rows[0] == 1 && rows[1] == 2 && rows[2] == 1,
+		"battle: three viruses of a family in one column, each on its plate, are three bodies, rows 0 and 2 even, 1 odd (got %d)", bodies.n);
 }
 
 int test_stereo(void) {

@@ -1,6 +1,7 @@
 #include "stereo.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "gba_tiles.h"
@@ -302,53 +303,125 @@ static int uf_find(uint8_t *p, int x) {
 	return x;
 }
 
-static bool battle_pair_ok(const StereoBox *a, uint8_t pa, const StereoBox *b, uint8_t pb, int pass) {
-	if (!touch(a, b)) return false;
-	int ha = a->y1 - a->y0, hb = b->y1 - b->y0;
-	int dy = a->y1 > b->y1 ? a->y1 - b->y1 : b->y1 - a->y1;
-	if (pass == 0) return pa == pb && !(ha >= 24 && hb >= 24 && dy >= 16);
-	return ((ha <= 16 && hb >= 24) || (hb <= 16 && ha >= 24)) && dy <= 10;
+/* BN6's HP plate under an enemy: its digits in palette bank 14, at most 16
+ * rows (the plate of every enemy in OAM dumps of three battles: CircusMan
+ * with a Mettaur2, three Mettaurs in one column, Champy, Gunner and a
+ * Mettaur2; docs/engine/stereo.md, Battle floor perspective tilt) */
+#define HP_PLATE_PAL 14
+
+/* A battle's sprites grouped: each group's box and palette bank by its
+ * first object (`grp` its root) */
+typedef struct {
+	const uint8_t *want;
+	uint8_t grp[GBA_OBJS];
+	StereoBox box[GBA_OBJS];
+	uint8_t pal[GBA_OBJS];
+} BattleGroups;
+
+static bool is_plate(const BattleGroups *g, int n) { return g->pal[n] == HP_PLATE_PAL && g->box[n].y1 - g->box[n].y0 <= 16; }
+
+/* The HP plate whose last row lies at group `n`'s feet (6 above to 8
+ * below its last row, its middle within the group's columns): the object,
+ * or -1. An enemy stands on its plate; a part of one (a Navi's head, his
+ * arm) ends above it */
+static int plate_at_feet(const BattleGroups *g, int n) {
+	const StereoBox *b = &g->box[n];
+	int best = -1, best_d = 99;
+	for (int p = 0; p < GBA_OBJS; ++p) {
+		if (g->want[p] != 1 || g->grp[p] != p || p == n || !is_plate(g, p)) continue;
+		int mid = (g->box[p].x0 + g->box[p].x1) / 2, d = g->box[p].y1 - b->y1;
+		if (mid < b->x0 - 8 || mid > b->x1 + 8 || d < -6 || d > 8) continue;
+		if (abs(d) < best_d) best_d = abs(d), best = p;
+	}
+	return best;
 }
 
-static bool battle_merge_pass(const uint8_t want[GBA_OBJS], uint8_t grp[GBA_OBJS], StereoBox gbox[GBA_OBJS], const uint8_t gpal[GBA_OBJS], int pass) {
+/* Whether two touching groups of one palette bank are one body: always,
+ * but where they end a row apart and each stands on a plate of its own
+ * (two of a virus family in one column). A Navi is drawn in stacked
+ * sprites of one bank, his head's ending a panel's height over his feet:
+ * the old rule, two tall groups ending 16 rows apart kept apart, cut
+ * CircusMan in two and Gunner's head off (issue #1122) */
+static bool battle_same_body(const BattleGroups *g, int a, int b) {
+	if (g->pal[a] != g->pal[b] || !touch(&g->box[a], &g->box[b])) return false;
+	if (abs(g->box[a].y1 - g->box[b].y1) < 16) return true;
+	int pa = plate_at_feet(g, a), pb = plate_at_feet(g, b);
+	return pa < 0 || pb < 0 || pa == pb;
+}
+
+/* A short sprite under a tall body: an HP plate by its columns ending
+ * up to 20 rows below it, a gap of 4 rows between (Champy's plate ended 18
+ * below him, 2 rows apart), or another short one at its feet (a chip
+ * stack, HP digits) */
+static int battle_under(const BattleGroups *g, int s, int t) {
+	const StereoBox *a = &g->box[s], *b = &g->box[t];
+	int hs = a->y1 - a->y0, ht = b->y1 - b->y0, d = a->y1 - b->y1;
+	if (hs > 16 || ht < 24) return -1;
+	if (is_plate(g, s)) {
+		int mid = (a->x0 + a->x1) / 2;
+		bool near = mid >= b->x0 - 8 && mid <= b->x1 + 8 && a->y0 <= b->y1 + 4 && b->y0 <= a->y1;
+		return near && d >= -10 && d <= 20 ? abs(d) : -1;
+	}
+	return touch(a, b) && abs(d) <= 10 ? abs(d) : -1;
+}
+
+static void group_join(BattleGroups *g, int into, int from) {
+	box_grow(&g->box[into], &g->box[from]);
+	g->grp[from] = (uint8_t)into;
+}
+
+/* Pass 1: the groups of one palette bank joined while any two are one body */
+static bool battle_join_banks(BattleGroups *g) {
 	bool merged = false;
 	for (int i = 0; i < GBA_OBJS; ++i) {
-		if (want[i] != 1 || grp[i] != i) continue;
+		if (g->want[i] != 1 || g->grp[i] != i) continue;
 		for (int j = i + 1; j < GBA_OBJS; ++j) {
-			if (want[j] != 1 || grp[j] != j) continue;
-			if (!battle_pair_ok(&gbox[i], gpal[i], &gbox[j], gpal[j], pass)) continue;
-			box_grow(&gbox[i], &gbox[j]);
-			grp[j] = (uint8_t)i;
+			if (g->want[j] != 1 || g->grp[j] != j || !battle_same_body(g, i, j)) continue;
+			group_join(g, i, j);
 			merged = true;
 		}
 	}
 	return merged;
 }
 
-/* Group battle standing OAM sprites into per-object clusters (Pass 1: touching
- * sprites sharing a palette bank, never merging two tall different-row bodies;
- * Pass 2: short HP-digit sprites aligned at a taller body's feet), then tag
- * `want[n]` with 1 (even row 0/2) or 3 (odd middle row 1) so overlapping rows
- * stay separate in the texture's alpha channel. */
-static void battle_group_parity(const GbaVideo *v, const GbaBox box[GBA_OBJS], uint8_t want[GBA_OBJS], uint8_t grp[GBA_OBJS]) {
-	StereoBox gbox[GBA_OBJS];
-	uint8_t gpal[GBA_OBJS];
-	for (int n = 0; n < GBA_OBJS; ++n) {
-		grp[n] = (uint8_t)n;
-		if (want[n] != 1) continue;
-		gbox[n] = box_clamp(&box[n]);
-		gpal[n] = (uint8_t)(gba_rd16(v->oam, (unsigned)n * 8u + 4u) >> 12);
+/* Pass 2: each short group joined to the nearest tall body it lies under */
+static void battle_join_short(BattleGroups *g) {
+	for (int s = 0; s < GBA_OBJS; ++s) {
+		if (g->want[s] != 1 || g->grp[s] != s) continue;
+		int best = -1, best_d = 99;
+		for (int t = 0; t < GBA_OBJS; ++t) {
+			if (t == s || g->want[t] != 1 || g->grp[t] != t) continue;
+			int d = battle_under(g, s, t);
+			if (d >= 0 && d < best_d) best_d = d, best = t;
+		}
+		if (best >= 0) group_join(g, best, s);
 	}
-	for (int pass = 0; pass < 2; ++pass)
-		while (battle_merge_pass(want, grp, gbox, gpal, pass)) {}
+}
+
+/* Group battle standing OAM sprites into per-object clusters (pass 1: one
+ * palette bank's touching sprites, two enemies on plates of their own a row
+ * apart kept apart; pass 2: an HP plate or a chip stack at a taller body's
+ * feet), then tag `want[n]` with 1 (even row 0/2) or 3 (odd middle row 1)
+ * so overlapping rows stay separate in the texture's alpha channel. */
+static void battle_group_parity(const GbaVideo *v, const GbaBox box[GBA_OBJS], uint8_t want[GBA_OBJS], uint8_t grp[GBA_OBJS]) {
+	BattleGroups g;
+	g.want = want;
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		g.grp[n] = (uint8_t)n;
+		if (want[n] != 1) continue;
+		g.box[n] = box_clamp(&box[n]);
+		g.pal[n] = (uint8_t)(gba_rd16(v->oam, (unsigned)n * 8u + 4u) >> 12);
+	}
+	while (battle_join_banks(&g)) {}
+	battle_join_short(&g);
 	int dy = (int)(gba_rd16(v->io, 0x1Au) & 255u);
 	if (dy >= 128) dy -= 256;
 	int y_top = 72 - dy;
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		if (want[n] != 1) continue;
-		int r = uf_find(grp, n);
+		int r = uf_find(g.grp, n);
 		grp[n] = (uint8_t)r;
-		bool odd = gbox[r].y1 > y_top + 32 && gbox[r].y1 <= y_top + 56;
+		bool odd = g.box[r].y1 > y_top + 32 && g.box[r].y1 <= y_top + 56;
 		want[n] = odd ? 3 : 1;
 	}
 }

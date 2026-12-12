@@ -164,18 +164,39 @@ shearing to a true 3D perspective stage:
   the upper slice of a standing sprite on the 2D framebuffer, the occluded
   slice is reconstructed from OAM VRAM/palette into rows `238..255` of `tex`
   and projected seamlessly above the visible body so it is never sliced off
-  below the HUD. Battle sprites are grouped per object (matching palette bank
-  and attaching enemy HP digits at the feet) and tagged with row parity
-  (even rows 0/2 at alpha `0x00`, HUD at `0x80`, odd middle row 1 at `0xFF`,
-  exact GBA OAM priority), so an attack crossing an adjacent row never merges
-  into or ghosts onto a Navi behind it.
+  below the HUD. Battle sprites are grouped per object and tagged with row
+  parity (even rows 0/2 at alpha `0x00`, nothing to lift at `0x80`, odd
+  middle row 1 at `0xF0`, exact GBA OAM priority), so an attack crossing an
+  adjacent row never merges into or ghosts onto a Navi behind it. A group
+  is the touching sprites of one palette bank, all of them: a Navi is drawn
+  in stacked sprites of one bank, and the first rule, two tall groups whose
+  last rows lay 16 or more apart kept apart, cut CircusMan in two and drew
+  Gunner's head a row deeper than his feet (issue #1122). Two of one bank
+  are kept apart only where each stands on an HP plate of its own a row
+  apart (three Mettaurs in one column): BN6 draws an enemy's HP digits in
+  palette bank 14, a plate of at most 16 rows whose last row is its feet's
+  (OAM dumps of three battles: CircusMan, three Mettaurs, Champy and
+  Gunner; `0:dump` in [a battle on demand](../devtools/battle-on-demand.md)).
+  Then each short group joins the nearest tall body over it: an HP plate up
+  to 20 rows under its last (Champy's ended 18 below him) and a gap of 4
+  between, a chip stack touching it.
+- **What the engine draws over a battle** (a duel's times under the Custom
+  gauge, the Real-Op HUD) is in none of those layers: the sky is BG1's,
+  the floor rows 160+ made before the engine draws, and a body takes only
+  its own marks, so in 3D ProtoMan's race showed no time (issue #1124).
+  The engine's drawing changes a pixel's alpha (an opaque one to `0xFF`, a
+  blended one to a mix), so the canvas's upload (`canvas_upload_battle`)
+  finds each pixel whose alpha is none of the battle's three marks, marks
+  it as nothing to lift and its 8x8 cell flat, and those cells are drawn
+  flat at the screen over the stage, as the HUD's are. A fade over the
+  whole canvas makes every cell flat: the picture as BN6 draws it.
 - **Custom screen and Battle Result continuity:** `stereo_battle_read`
   accepts vertical shifts up to 20 px (covering the Custom screen's `-15 px`
   `BG2VOFS` shift and slide-in/out), and battle mode only switches to
   whole-flat past 90% HUD coverage, so both the Custom screen and the
   centered Result window float flat at depth `0` over the live 3D stage.
 - **Priority-0 battle banners** (`BATTLE START!`, `ENEMY DELETED!`) carry
-  alpha `0x80` and draw flat over bodies; HUD bands (HP, Custom bar, Emotion
+  alpha `0x00` (the bodies beside them `0xF0`) and draw flat over bodies; HUD bands (HP, Custom bar, Emotion
   window, bottom-left chip name) draw flat last with `C2D_ViewReset()` after
   disabling alpha test to work around PICA200's 3-body-batch flat-pass drop.
 
@@ -246,6 +267,9 @@ tilted short of the background, a body at its feet's map depth), the
 standing sprites (their pixels marked, two touching joined into one
 body, a lying one and a blended one not, the HP's corner not), and the
 eyes (the background moved 5 each way, the map at its row's depth, a
-body's head moved as its feet, the HP's box the same in both).
+body's head moved as its feet, the HP's box the same in both), and in a
+battle a Navi's stacked sprites with his HP plate one body, three of a
+virus family in one column on their plates three (issue #1122, failing on
+the rule before it).
 `build.py 3ds` builds it; `CYBERWORLD_STEREO_SHOT` was looked over on a
 layer and in a battle (above).

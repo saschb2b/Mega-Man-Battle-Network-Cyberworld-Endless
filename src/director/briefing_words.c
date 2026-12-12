@@ -364,7 +364,8 @@ const char *status_words(void) {
  * line, and a playtester walked past both to SpoutMan at 120 of 140 HP
  * with 1150 zenny unspent. On the way in (the room before the arena, its
  * bridge), the arena within ARENA_AHEAD panels' walk, MegaMan names those
- * not yet used, once, and which way each is. */
+ * not yet used, once, and which way each is; with none, whose arena it is
+ * all the same. */
 /* (where a service lies from MegaMan, as L and the map give it, and how
  * far the walk there is: "right here,to the left", "to the lower right",
  * "a long way back,straight up"; where the walk sets off another
@@ -420,14 +421,16 @@ void last_stop(int cx, int cy) {
 		if (o->type == OBJ_SHOP && !dealer && !flag_get(LAYER_DEALER_TOLD_FLAG)) dealer = service_where(wx, wy, dway, sizeof dway);
 		if (!heal && heal_to_name(o, hp, max)) heal = service_where(wx, wy, hway, sizeof hway);
 	}
-	if (!dealer && !heal) return;
 	static char buf[400];
 	int k = arena_ahead(buf, sizeof buf);
 	/* (no running once in is BN6's own, as from its story bosses, unsaid:
 	 * the voice sweep, docs/voice/sweep/net.md) */
 	/* (a suggestion, not a question: "Want to get ready first?" asked one
 	 * that took no answer, session 77) */
-	if (dealer && heal) snprintf(buf + k, sizeof buf - (size_t)k, "Let's get ready first!|@M The Net Dealer's %s.|@M A Recovery Mr.Prog's %s.", dealer, heal);
+	/* (with nothing left to name, the arena still named: a player who had
+	 * shopped and stood at full HP walked into CircusMan unwarned, issue #1123) */
+	if (!dealer && !heal) snprintf(buf + k, sizeof buf - (size_t)k, "Let's do this!");
+	else if (dealer && heal) snprintf(buf + k, sizeof buf - (size_t)k, "Let's get ready first!|@M The Net Dealer's %s.|@M A Recovery Mr.Prog's %s.", dealer, heal);
 	else if (dealer) snprintf(buf + k, sizeof buf - (size_t)k, "Let's get ready first!|@M The Net Dealer's %s.", dealer);
 	else snprintf(buf + k, sizeof buf - (size_t)k, "Let's heal up first!|@M A Recovery Mr.Prog's %s.", heal);
 	talk_start(buf, FACE_MEGAMAN);

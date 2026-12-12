@@ -74,6 +74,13 @@ typedef struct {
 	int16_t patch_w, patch_h;
 	float patch_dst_x, patch_dst_y, patch_scale, patch_shift;
 } Present3dsStereo;
+/* A battle in 3D marks its canvas otherwise: alpha 0 an even row's body (or
+ * a banner), 0x80 nothing to lift, PRESENT3DS_BATTLE_BODY an odd row's body
+ * (or any body beside a banner); a pixel of any other alpha is one the
+ * engine drew over the game (a duel's times, the Real-Op HUD: issue #1124),
+ * which no layer of the battle's draws, and its 8x8 cell is drawn flat.
+ * Short of 0xFF, so a pixel drawn over a body is told by its alpha too. */
+#define PRESENT3DS_BATTLE_BODY 0xF0u
 /* What says each frame's spans, false where the frame is to be flat in both eyes */
 void present3ds_stereo_from(bool (*make)(Present3dsStereo *out));
 /* The 3D slider, 0 to 1 (0 where the screen is not in 3D: Options' 3D depth off) */

@@ -271,6 +271,8 @@ static void draw_tex_rows(int src_y, int rows, float dst_y, const Place *p) {
 	C2D_DrawImageAt(img, p->x0, p->y0 + dst_y * p->s, 0.5f, NULL, p->sx, p->s);
 }
 
+static void over_draw(const Place *p);
+
 /* One eye of a battle in 3D perspective: repeating BG1 sky behind, tilted 6x3
  * floor from rows 160+ of tex, vertical front lip, projected upright bodies,
  * flat priority-0 banners, and flat HUD bands. */
@@ -330,6 +332,7 @@ static void eye_draw_battle(const Present3dsStereo *st, int eye, const Place *p)
 	alpha_test(false, GPU_ALWAYS, 0);
 	C2D_ViewReset();
 	spans_draw(st, p, 0.0f, SPANS_FLAT);
+	over_draw(p);
 }
 
 /* One eye's picture, `eye` -1 the left, +1 the right: the moving
@@ -413,6 +416,53 @@ static void canvas_upload(u32 *dst) {
 			d[x + 3] = c3 << 8 | c3 >> 24;
 		}
 		for (; x < cw; ++x) d[x] = s[x] << 8 | s[x] >> 24;
+	}
+}
+
+/* What the engine drew over a battle in 3D (present_3ds.h's
+ * PRESENT3DS_BATTLE_BODY): the canvas's 8x8 cells holding a pixel of an
+ * alpha the battle's marks never have, drawn flat over its layers, and
+ * those pixels marked as nothing to lift, so no body takes them along */
+#define OVER_W (TEX / 8)
+#define OVER_H (TEX / 8)
+static uint8_t over[OVER_H][OVER_W];
+static bool over_any;
+
+static bool battle_mark(u32 a) { return a == 0x00u || a == 0x80u || a == PRESENT3DS_BATTLE_BODY; }
+
+static void canvas_upload_battle(u32 *dst) {
+	memset(over, 0, sizeof over);
+	over_any = false;
+	for (int y = 0; y < ch; ++y) {
+		const u32 *s = canvas_px + y * cw;
+		u32 *d = dst + y * TEX;
+		uint8_t *cells = over[y >> 3];
+		for (int x = 0; x < cw; ++x) {
+			u32 c = s[x];
+			if (battle_mark(c >> 24)) {
+				d[x] = c << 8 | c >> 24;
+				continue;
+			}
+			d[x] = c << 8 | 0x80u;
+			cells[x >> 3] = 1;
+			over_any = true;
+		}
+	}
+}
+
+/* ... drawn flat: each cell row's runs of marked cells a quad */
+static void over_draw(const Place *p) {
+	if (!over_any) return;
+	for (int cy = 0; cy * 8 < ch; ++cy) {
+		int rows = ch - cy * 8 < 8 ? ch - cy * 8 : 8;
+		for (int cx = 0; cx * 8 < cw;) {
+			if (!over[cy][cx]) { ++cx; continue; }
+			int end = cx;
+			while (end * 8 < cw && over[cy][end]) ++end;
+			int a = cx * 8, b = end * 8 < cw ? end * 8 : cw;
+			span_draw(p, a, b, cy * 8, rows, (float)a, (float)(b - a));
+			cx = end;
+		}
 	}
 }
 
@@ -510,7 +560,8 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	bool three_d, layered = spans_ready(&st, &three_d);
 	part("3d spans");
 	u32 *dst = pixels[px_cur];
-	canvas_upload(dst);
+	if (layered && st.battle_on) canvas_upload_battle(dst);
+	else canvas_upload(dst);
 	u16 *bg_src = flush_uploads(&st, layered, dst);
 	part("canvas copy");
 	/* (the GPU swaps the picture in at the screen's next refresh. With the
