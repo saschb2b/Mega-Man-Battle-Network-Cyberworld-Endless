@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-12
+* **Add**: game/virus-partner.md (the players' wishes for a virus of their own read from Discord and taken through the game-design skill: the feelings under them, the references, the tensions, four concepts, the direction of a virus you call, grown by how you fought, remembered by the den, feel checks, and the owner's five calls of 12 December 2026: the feeling as the target, the call (concept B) chosen without the checks first, out until home when deleted, growth within BN6's own forms), game/index.md (its line), research/sources.md (BN3's Virus Breeder in more detail, assumed from web searches).
+
 ## 2026-12-11
 * **Update**: game/glitch-layer.md (async queued LoadBGAnimData on flips and mGBA layer-byte sprite masking for New 3DS performance).
 * **Update**: online/arena/what-runs.md (arena_loadout_install, party cores and partner Custom screens mark carried chips and Program Advances owned in BN6_TOOLKIT_CHIP_MARKS).
