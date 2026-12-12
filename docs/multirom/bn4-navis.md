@@ -2201,7 +2201,9 @@ chip sits out. His addresses and how each was read are in
   LaserMan's DarkLase and VideoMan's banner end on the same fade after a
   wait of their own and are given the same frame (ColdMan built);
   MetalMan's GearChng goes from its gears to the fade with no wait, so
-  its stop's tail stays a frame short (a follow-up).
+  its stop's tail stays a frame short: `metalman_v1`'s stop lasts 89 raw
+  frames in BN4's battle and 98 in BN6's, a frame under the banner's 10
+  (a follow-up).
 - **Effects and sounds otherwise named**: his slash's effect added to a
   word his side and flags were ORed into (`ORRED_EFFECTS`), his sound
   0x127 by a literal word (`lit_sounds`), the region words 0x04050501 and
