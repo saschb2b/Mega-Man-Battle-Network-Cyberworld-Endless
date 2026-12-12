@@ -546,6 +546,16 @@ FADE_WAITS = {
                        "(0x080E8E0C-0x080E8E1C), then its fade 0x38 (0x080E8E3C) down from the 0x40 its fade 0x3C left (0x080E8D6C) "
                        "by 4 to 0, which meets its end, then the stop's end and its own (0x080E8E56); kendoman_v1 at t797 its "
                        "statues in play a fight frame longer in BN6 before"),
+    0x080E9FF2: (0x3C, "ColdMan's IceCube (the fourth kind's 0x71, moved): its wait of 0x3C frames after its three cubes set out "
+                       "(0x080E9FF2-0x080EA000), then its fade 0x38 (0x080EA014) down from the 0x40 its fade 0x3C left (0x080E9F04) "
+                       "by 4 to 0, which meets its end (tested at 0x080EA020), then the stop's end and its own (0x080EA02E)"),
+    0x080E3D86: (0x32, "LaserMan's DarkLase (the fourth kind's 0x1A, moved): its wait of 0x32 frames after his laser set out "
+                       "(0x080E3D86-0x080E3D96), then its fade 0x38 (0x080E3DB0) down from the 0x40 its fade 0x3C left (0x080E3CF0) "
+                       "by 4 to 0, which meets its end, then the stop's end and its own (0x080E3DD0); no spec reaches DarkLase"),
+    0x080E8360: (0x32, "VideoMan's attacks' banner (the fourth kind's 0x57, moved): its wait of 0x32 frames flashing him "
+                       "(0x080E8360-0x080E83A4), then its fade 0x38 (0x080E83B8) down from the 0x40 its fade 0x3C left (0x080E82DC) "
+                       "by 4 to 0, which meets its end, then the stop's end and its own (0x080E83D2); no spec reaches FastFwd or "
+                       "Rewind"),
 }
 
 

@@ -1858,6 +1858,19 @@ he asked:
   BN6's tables of its own (736, `xreg4_names`): a name alone, its record
   BN6's blank, no chip a run hands out. The IceCube's +0x17 is its own
   byte, kept there (`KEPT_17`).
+- **A fade a frame longer** (`FADE_WAITS`, as KendoMan's banner attack,
+  issue #1076): the IceCube sets out its cubes, waits 0x3C frames
+  (`0x080E9FF2`) and fades down (0x38) from the 0x40 its fade up left by
+  4 to 0, which meets its end, so BN6's fade step ran a frame shorter and
+  the stop ended a frame early. The wait is a frame longer in his copy
+  (0x3C to 0x3D). `coldman_v1` compares no object across the stop's end,
+  so the frame shows in the traces' raw frames alone: each of his two
+  IceCubes stopped time for 147 raw frames in BN4's battle and 156 in
+  BN6's before, 157 after, the 10 more that KendoMan's proved stop has in
+  BN6's (139 against 149) for BN6's own banner. LaserMan's DarkLase
+  (`0x080E3D86`) and VideoMan's banner (`0x080E8360`) wait 0x32 frames
+  before the same fade and are given the frame too; no spec reaches
+  either attack.
 - **The comparator**: his pool sounds (0x95 at 0x32, 0xA2 at 0x33, 0xA3
   at 0x63, 0xAA at 0xD0, 0xB1 at 0xE0, 0xC8 at 0x104, 0x150 at 0x117) in
   his battles alone; an actor's state kept as it was pushed (+0x5D) read
@@ -2184,9 +2197,13 @@ chip sits out. His addresses and how each was read are in
   BN6's (which clamps at 0) once it reaches it, so BN6's ran a frame
   shorter, the stop ended a frame early and his statues outlived it by a
   fight frame (t797). The wait before that fade is a frame longer in his
-  copy (0x32 to 0x33), so the stop ends at BN4's frame. ColdMan's IceCube
-  ends on the same fade; no spec of his reaches past it with an object
-  alive, so his stop's end is not compared (a follow-up).
+  copy (0x32 to 0x33), so the stop ends at BN4's frame. ColdMan's IceCube,
+  LaserMan's DarkLase and VideoMan's banner end on the same fade after a
+  wait of their own and are given the same frame (ColdMan built);
+  MetalMan's GearChng goes from its gears to the fade with no wait, so
+  its stop's tail stays a frame short: `metalman_v1`'s stop lasts 89 raw
+  frames in BN4's battle and 98 in BN6's, a frame under the banner's 10
+  (a follow-up).
 - **Effects and sounds otherwise named**: his slash's effect added to a
   word his side and flags were ORed into (`ORRED_EFFECTS`), his sound
   0x127 by a literal word (`lit_sounds`), the region words 0x04050501 and
