@@ -126,7 +126,7 @@
 02009F68 BN6_PLAYER_NEXT_X
 02009F6C BN6_PLAYER_NEXT_Y
 02009F8C BN6_PLAYER_PAD
-02009FE5 sprites_behind_second
+02009FE5 BN6_PLAYER_ATTR2_HI
 0200A009 BN6_BATTLE_RESULT
 0200A00C BN6_BATTLE_REWARD
 0200A210 BN6_FRAME_COUNT
@@ -1284,6 +1284,8 @@
 08034068 megaman_mood_kept.jack
 080340F6 megaman_mood_kept_2
 080341A0 jack_out
+08034460 bn6_map_priority
+080345E0 sprites_behind_second
 080345E4 real_world_map_script_lists
 0803461C check_tables
 08034638 real_world_npc_lists

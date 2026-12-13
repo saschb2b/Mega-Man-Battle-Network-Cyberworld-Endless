@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:52:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:47:16Z }
 ---
 
 # The tests

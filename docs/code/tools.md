@@ -3,7 +3,7 @@ type: Code Map
 title: "Tools and skills"
 description: "The research and test tools (romlab, uinput_keys.py, play.py, the cyberworld MCP server and cw.py, the voice catalog and dashboard) and the repository's skills (playtest-loop, game-design, trailer, youtube-publish, release, course-check, discord-sweep, agent-browser)."
 tags: [code]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T12:55:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:47:16Z }
 ---
 
 # Tools and skills
