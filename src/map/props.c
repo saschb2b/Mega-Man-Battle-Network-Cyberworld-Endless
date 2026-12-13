@@ -447,27 +447,51 @@ static bool stamp_zone(float in, float under, float dy, bool alone, bool joined)
 	return in <= 1.0f || joined;
 }
 
-bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out) {
-	if (!out->ok) memset(out, 0, sizeof *out);
-	/* the map's islands, around its middle, fewest bridges beside their
-	 * lower sides first */
-	struct { int A, B, low; } isl[32];
+/* Grid east, south, west, north are world +Y, -X, -Y, +X. The
+ * centre of the painted floor lies four pixels below the panel. */
+static void learn_sides(const AreaSrc *a, int X, int Y, PadSides *s) {
+	static const int dx[] = { 0, -1, 0, 1 }, dy[] = { 1, 0, -1, 0 };
+	int cx = area_px(a->tw, X, Y), cy = area_py(a->th, X, Y) + 4;
+	if ((cx | cy) & 7) return;
+	for (int d = 0; d < 4; ++d) {
+		int x = X + 64 * dx[d], y = Y + 64 * dy[d];
+		int path = area_src_walled_floor(a, x, y) == 1;
+		if (s->found[d][path]) continue;
+		if (area_src_walled_floor(a, x + 32 * dy[d], y + 32 * dx[d]) == 1 ||
+			area_src_walled_floor(a, x - 32 * dy[d], y - 32 * dx[d]) == 1) continue;
+		s->found[d][path] = true;
+		for (int j = 0; j < 6; ++j)
+			for (int i = 0; i < 8; ++i) {
+				int tx = cx / 8 + (dx[d] + dy[d] > 0 ? 2 + i : -3 - i);
+				int ty = cy / 8 + (dy[d] - dx[d] > 0 ? j : -1 - j);
+				if (tx < 0 || ty < 0 || tx >= a->tw || ty >= a->th) continue;
+				s->tile[d][path][j][i] = a->tile[0][(size_t)ty * a->tw + tx];
+			}
+	}
+}
+
+static bool pad_island(const AreaSrc *a, int Xa, int Ya) {
+	int beside = 0;
+	for (int j = -1; j <= 3; ++j)
+		for (int i = -1; i <= 3; ++i) {
+			bool floor = area_src_walled_floor(a, Xa + 16 + PANEL * i, Ya + 16 + PANEL * j) == 1;
+			bool outside_x = i < 0 || i > 2, outside_y = j < 0 || j > 2;
+			if (!outside_x && !outside_y && !floor) return false;
+			if (outside_x && outside_y && floor) return false;
+			if (outside_x || outside_y) beside += floor;
+		}
+	return beside <= 4;
+}
+
+typedef struct { int A, B, low; } PadIsland;
+
+static int pad_islands(const AreaSrc *a, uint16_t hues, PadIsland isl[32]) {
 	int ni = 0;
 	int A0 = -(a->tw * 8 + a->th * 8) / PANEL, A1 = -A0;
 	for (int B = A0; B <= A1; ++B)
 		for (int A = A0; A <= A1; ++A) {
 			int Xa = a->ex + PANEL * A, Ya = a->ey + PANEL * B;
-			bool island = true;
-			int beside = 0;
-			for (int j = -1; j <= 3 && island; ++j)
-				for (int i = -1; i <= 3 && island; ++i) {
-					int f = area_src_walled_floor(a, Xa + 16 + PANEL * i, Ya + 16 + PANEL * j);
-					bool in = i >= 0 && i <= 2 && j >= 0 && j <= 2, corner = (i < 0 || i > 2) && (j < 0 || j > 2);
-					if (in) island = f == 1;
-					else if (corner) island = f != 1;
-					else beside += f == 1;
-				}
-			if (!island || beside > 4) continue;
+			if (!pad_island(a, Xa, Ya)) continue;
 			int cx = area_px(a->tw, Xa + 48, Ya + 48), cy = area_py(a->th, Xa + 48, Ya + 48);
 			if (!(hues >> hue_at(a, cx, cy + 4) & 1)) continue;
 			/* its lower sides on screen, world -X and +Y */
@@ -479,6 +503,18 @@ bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out) 
 			while (k > 0 && isl[k - 1].low > low) { isl[k] = isl[k - 1]; --k; }
 			isl[k].A = A; isl[k].B = B; isl[k].low = low;
 		}
+	return ni;
+}
+
+static void keep_sides(PropStamp *out, const PadSides *sides) {
+	if (!out->sides) out->sides = malloc(sizeof *sides);
+	if (out->sides) *out->sides = *sides;
+}
+
+bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, bool arcs, PropStamp *out) {
+	/* Fewest bridges beside the lower sides first. */
+	PadIsland isl[32];
+	int ni = pad_islands(a, hues, isl);
 	if (!ni) return out->ok;
 	/* its tiles: over the diamond of the first island's panels (the floor
 	 * drawn 4 below their edges), the faces under its lower edges and the
@@ -491,6 +527,8 @@ bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out) 
 	 * stamp left them out) */
 	static StairTile got[600];
 	int n = 0;
+	PadSides sides = { 0 };
+	if (out->sides) sides = *out->sides;
 	bool had = out->ok;
 	if (had) {
 		n = out->ntiles < 600 ? out->ntiles : 600;
@@ -501,6 +539,7 @@ bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out) 
 		int cx = area_px(a->tw, Xa + 48, Ya + 48), cy = area_py(a->th, Xa + 48, Ya + 48);
 		int ax = area_px(a->tw, Xa, Ya), ay = area_py(a->th, Xa, Ya);
 		if (other_look(a, A, B, got, n)) continue;
+		if (arcs) learn_sides(a, Xa + 48, Ya + 48, &sides);
 		joined_px(a, cx, cy + 4);
 		for (int ty = (cy - 56) / 8; ty <= (cy + 72) / 8; ++ty)
 			for (int tx = (cx - 104) / 8; tx <= (cx + 104) / 8; ++tx) {
@@ -515,9 +554,11 @@ bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out) 
 			}
 	}
 	if (n < 40) return out->ok;
-	free(out->tiles);
-	out->tiles = calloc((size_t)n, sizeof *out->tiles);
-	memcpy(out->tiles, got, sizeof *got * (size_t)n);
+	StairTile *tiles = realloc(out->tiles, (size_t)n * sizeof *tiles);
+	if (!tiles) return out->ok;
+	out->tiles = tiles;
+	memcpy(tiles, got, sizeof *tiles * (size_t)n);
+	if (arcs) keep_sides(out, &sides);
 	out->ntiles = n;
 	out->len = 3;
 	if (!had || isl[0].low < out->low) out->low = isl[0].low;
@@ -607,5 +648,6 @@ void props_free(PropStamp *p) {
 	free(p->tiles);
 	free(p->walls);
 	free(p->prio);
+	free(p->sides);
 	memset(p, 0, sizeof *p);
 }

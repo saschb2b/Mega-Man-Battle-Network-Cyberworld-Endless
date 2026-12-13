@@ -18,16 +18,39 @@ sys.path.insert(0, str(ROOT))
 from build import AREAS  # noqa: E402
 
 
-def neighbourhoods(path, source, outline=False):
-    """3x3 material patterns or 5x5 floor outlines, including third surfaces."""
+def grid_floor(path, source):
     rows = [line for line in path.read_text().splitlines() if not line.startswith('(')]
     if not source:
         rows = [line.split()[1] for line in rows]
     # The source calls pads P/Q. A generated stripe is walkway floor,
     # uppercase marks a defect, and * is a marked empty cell.
     codes = {'a': 'a', 'b': 'b', 'P': 'p', 'Q': 'p'} if source else dict(a='a', b='b', p='p', s='b')
-    floor = {(x, y): codes.get(c, '?') for y, row in enumerate(rows)
-             for x, c in enumerate(row if source else row.lower()) if c not in '.*'}
+    return {(x, y): codes.get(c, '?') for y, row in enumerate(rows)
+            for x, c in enumerate(row if source else row.lower()) if c not in '.*'}
+
+
+def square_links(path, source):
+    """3×3 islands with exits only at side centres, linked by a single floor panel."""
+    floor = grid_floor(path, source)
+    inside = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    outside = [(i, j) for i in (-2, -1, 1, 2) for j in (-2, -1, 1, 2) if abs(i) + abs(j) == 3]
+    squares = {(x, y) for x, y in floor
+               if all((x+i, y+j) in floor for i, j in inside)
+               and all((x+i, y+j) not in floor for i, j in outside)}
+    # Count each link from its left or upper square. Its two flanks are in outside.
+    links = sum((x+4*i, y+4*j) in squares and (x+2*i, y+2*j) in floor
+                for x, y in squares for i, j in ((1, 0), (0, 1)))
+    return len(squares), links
+
+
+def square_label(path, source):
+    squares, links = square_links(path, source)
+    return f'3×3 squares · {squares} · single-panel links · {links}'
+
+
+def neighbourhoods(path, source, outline=False):
+    """3x3 material patterns or 5x5 floor outlines, including third surfaces."""
+    floor = grid_floor(path, source)
     if outline:
         floor = dict.fromkeys(floor, '#')
     r = 2 if outline else 1
@@ -251,7 +274,9 @@ Open a row to compare maps side by side. Click a map for full size.</p>
 <p>The source counts below each original go the other way. They count its single tiles used
 anywhere across the area’s sample. The unused tiles link shows them in red.</p>
 <p>Missing patterns use a for platform, b for walkway, p for pad and . for open space.
-All comparisons accept mirror images. Third surfaces count as floor only in the outline check.
+All comparisons accept mirror images. Outlines and square counts include third surfaces.
+A 3×3 square can have exits at the middle of its sides. A single-panel link joins two
+such squares across one panel of floor. Both counts use the base grid of each original.
 Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']
     for area, maps in sorted(sources.items()):
         title = AREAS[area] if area < len(AREAS) else str(area)
@@ -264,13 +289,16 @@ Object markers can obscure tile matches. A local match says nothing about the le
                 original, generated = checks[key]
                 control = (f'<p>Outline matches against the other originals only · '
                            f'this map {original:.1f}% · median generated layer {generated:.1f}%</p>')
-            frequency = scarce(neighbourhoods(directory / f'src_{stem}.txt', True), used)
+            grid = directory / f'src_{stem}.txt'
+            frequency = scarce(neighbourhoods(grid, True), used)
             out.append(f'<figure><a href="src_{stem}.png"><img loading="lazy" src="src_{stem}.png" alt="Map {key}"></a>'
                        f'<figcaption>{key} · <a href="lent_{stem}.bmp">Unused tiles</a> · {escape(counts)}</figcaption>'
+                       f'<p>{square_label(grid, True)}</p>'
                        + control + frequency + missing(key, shapes[key], used) + '</figure>')
         out.append('</section><table><tr><th>Layer</th>' + ''.join(f'<th>{k}</th>' for k in [*maps, 'Any']) + '</tr>')
         for name, label, counts, matches in rows:
-            out.append(comparison(area, maps, name, label, counts, matches, shapes))
+            squares = square_label(directory / f'cells_{name}.txt', False)
+            out.append(comparison(area, maps, name, label, f'{squares} · {counts}', matches, shapes))
             print(area, name, *matches['Any'][:3])
         out.append('</table></details>')
     (directory / 'map-use.html').write_text('\n'.join(out), encoding='utf-8')

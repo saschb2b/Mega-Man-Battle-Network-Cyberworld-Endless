@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: devtools/tile-test.md (how Seaside, Sky and Green keep overlapping floors apart and the seam cost on Seaside), devtools/map-use.md (110 layers against their six source maps), code/tests.md (two floors crossing in a tile).
 * **Update**: devtools/tile-test.md (Town walkway ends and joins across 40 layers), devtools/map-use.md (panel frequencies and warp fragments), code/tests.md (source choice, rim ownership and pattern frequency), code/tools.md (underused patterns in the map report).
 * **Update**: devtools/tile-test.md (Town walkway ends and spacing, 40 layers), devtools/map-use.md (what each Town map lends before and after), code/tests.md (floor edits and locks).
 * **Update**: devtools/tile-test.md (visible panels and the ends of straight walkways at framed squares), code/tests.md (the walkway and foreground checks).
