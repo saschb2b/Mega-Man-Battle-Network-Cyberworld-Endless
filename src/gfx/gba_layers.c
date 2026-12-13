@@ -184,9 +184,13 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 	memset(drew, 0, GBA_OBJS);
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		Obj o;
-		if (!want[n] || !obj_read(v, n, &o) || (o.a0 >> 10 & 3u) != 0 || (o.a2 >> 10 & 3u) == 3 || obj_blob(v, &o, flat)) continue;
+		if (!want[n] || !obj_read(v, n, &o) || (o.a0 >> 10 & 3u) != 0 || (o.a2 >> 10 & 3u) == 3) continue;
+		if (obj_blob(v, &o, flat)) {
+			drew[n] = GBA_OBJ_BLOB;
+			continue;
+		}
 		if (!o.turned) {
-			drew[n] = plain_mark(v, &o, flat, want[n], mask);
+			if (plain_mark(v, &o, flat, want[n], mask)) drew[n] = GBA_OBJ_DRAWN;
 			continue;
 		}
 		for (int iy = 0; iy < o.bh; ++iy) {
@@ -197,7 +201,7 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 				if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
 				uint8_t *m = &mask[sy * W + sx];
 				if (!*m || (want[n] == 2 && *m != 2)) *m = want[n];
-				drew[n] = 1;
+				drew[n] = GBA_OBJ_DRAWN;
 			}
 		}
 	}

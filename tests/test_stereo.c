@@ -277,6 +277,59 @@ static void test_compose(void) {
 		"stereo: outer screen edges filled without black wedges");
 }
 
+/* Issue #1158: three enemies in one column. The HP plates and transparent
+ * padding extend below the feet. At the shadow centre both eyes must put
+ * the upright body exactly where the tilted panel puts the same point. */
+static void test_battle_contact(void) {
+	static uint8_t mask[STEREO_N];
+	GbaVideo v = { vram, oam, io, NULL };
+	StereoFlat flat;
+	StereoBodies bodies, banners;
+	StereoBattle b;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	put16(io, 0, 0x1640);
+	put16(io, 0x0A, 3);
+	put16(io, 0x0C, 2);
+	for (unsigned n = 0; n < GBA_OBJS; ++n) put16(oam, n * 8, 0x0200);
+	memset(vram + 0x10000, 0x21, 32 * 16);
+	memset(vram + 0x10200, 0x33, 32 * 8);
+	for (unsigned i = 0; i < 3; ++i) {
+		unsigned y = 84 + 24 * i;
+		/* HP plate, body, then a one-colour shadow in the body's bank */
+		put16(oam, i * 8, y | (1u << 14));
+		put16(oam, i * 8 + 2, 156 | (2u << 14));
+		put16(oam, i * 8 + 4, (14u << 12) | (2u << 10));
+		put16(oam, 24 + i * 8, y - 20);
+		put16(oam, 26 + i * 8, 164 | (2u << 14));
+		put16(oam, 28 + i * 8, (1u << 12) | (2u << 10));
+		/* The middle shadow is taller and centred two pixels below the plate's top. */
+		put16(oam, 48 + i * 8, (y - (i == 1 ? 6u : 4u)) | (1u << 14));
+		put16(oam, 50 + i * 8, 163 | ((i == 1 ? 2u : 1u) << 14));
+		put16(oam, 52 + i * 8, (1u << 12) | (2u << 10) | 16u);
+	}
+	CHECK(stereo_battle_read(&v, &b), "battle: contact test has a tilted floor");
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(bodies.n == 3 && !mask[82 * STEREO_W + 163], "battle: shadows stay on the floor, three bodies above");
+	for (int i = 0; i < bodies.n; ++i) {
+		const StereoBox *box = &bodies.box[i];
+		float y = i == 1 ? 110.0f : (float)(84 + 24 * i), k = STEREO_BATTLE_PERSP;
+		float u = (b.y_bot - y) / (b.y_bot - b.y_top), w = 1.0f + k * u;
+		StereoBodyPlace p = stereo_battle_project(&bodies, box, &b, k, 10.0f);
+		float py = p.dst_y + (y - box->y0) * p.scale;
+		CHECK(fabsf(py - (b.y_bot - (b.y_bot - y) / w)) < 0.001f, "battle: feet on shadow at row %.0f", y);
+		for (int eye = -1; eye <= 1; eye += 2) {
+			float px = p.dst_x + (179 - box->x0) * p.scale + (float)eye * p.shift;
+			float floor_x = 120.0f + (59.0f + (float)eye * 5.0f * STEREO_BATTLE_FLOOR_FAR * (1.0f + k) * u) / w;
+			CHECK(fabsf(px - floor_x) < 0.001f, "battle: eye %d matches shadow depth at row %.0f", eye, y);
+		}
+	}
+	/* Without a matching shadow, retain the original projection. */
+	put16(oam, 48, 0x0200);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(bodies.n == 3 && !bodies.box[0].ground, "battle: no shadow borrowed from the next row");
+}
+
 /* Battle floor perspective: register read, BG1 cache (ignoring unused palette
  * banks), clean BG2 floor extraction, back-to-front body projection (including
  * hovering chip stack on front row), priority-0 banner separation, and compose */
@@ -441,5 +494,6 @@ int test_stereo(void) {
 	test_battle_sky_and_jumper();
 	test_compose();
 	test_battle_perspective();
+	test_battle_contact();
 	return failures;
 }

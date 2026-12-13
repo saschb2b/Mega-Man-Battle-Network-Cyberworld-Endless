@@ -297,11 +297,12 @@ void stereo_battle_patch(const GbaVideo *v, const StereoFlat *flat, const Stereo
 		memcpy(patch_abgr + (size_t)y * STEREO_W, tmp + (size_t)(ctx.bounds[1] + y) * STEREO_W + ctx.bounds[0], (size_t)pw * 4u);
 }
 
-/* Ground row for a body: if it floats above the battlefield OR is a small chip
- * icon/stack hovering right above a taller Navi's head (on any row, including
- * the front row where the chip stack drops past y_top), inherit the Navi's
- * ground row so the chip stack stays locked to the Navi's depth and scale. */
+/* The shadow stays on the tilted floor. Project its body at that same
+ * depth, keeping the HP digits and padding below the feet in the box.
+ * A chip stack over a Navi inherits the Navi's ground row, even on the
+ * front row where the stack drops past y_top. */
 static float body_ground_row(const StereoBodies *in, const StereoBox *box, const StereoBattle *b) {
+	if (box->ground) return (float)box->ground;
 	float yf = (float)(box->y1 - 1);
 	int bw = box->x1 - box->x0, bh = box->y1 - box->y0;
 	bool above = yf < (float)b->y_top;
@@ -316,7 +317,7 @@ static float body_ground_row(const StereoBodies *in, const StereoBox *box, const
 		int gap = o->y0 - box->y1;
 		if (gap >= -8 && gap < best_gap) {
 			best_gap = gap;
-			best = (float)(o->y1 - 1);
+			best = o->ground ? (float)o->ground : (float)(o->y1 - 1);
 		}
 	}
 	return best > (float)b->y_bot ? (float)b->y_bot : best < (float)b->y_top ? (float)b->y_top : best;

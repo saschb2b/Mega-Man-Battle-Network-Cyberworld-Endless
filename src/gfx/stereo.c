@@ -318,7 +318,9 @@ typedef struct {
 	uint8_t pal[GBA_OBJS];
 } BattleGroups;
 
-static bool is_plate(const BattleGroups *g, int n) { return g->pal[n] == HP_PLATE_PAL && g->box[n].y1 - g->box[n].y0 <= 16; }
+static bool hp_plate(unsigned pal, int height) { return pal == HP_PLATE_PAL && height <= 16; }
+
+static bool is_plate(const BattleGroups *g, int n) { return hp_plate(g->pal[n], g->box[n].y1 - g->box[n].y0); }
 
 /* The HP plate whose last row lies at group `n`'s feet (6 above to 8
  * below its last row, its middle within the group's columns): the object,
@@ -426,6 +428,21 @@ static void battle_group_parity(const GbaVideo *v, const GbaBox box[GBA_OBJS], u
 	}
 }
 
+/* A battle shadow lies at the top of its enemy's HP plate. Find it by
+ * position: in a column of one family it can touch the next body's sprites
+ * of the same bank and be grouped with them instead (issue #1158). */
+static int16_t plate_shadow(const GbaBox *plate, const GbaBox box[GBA_OBJS], const uint8_t drew[GBA_OBJS]) {
+	int row = 0, nearest = plate->h / 2 + 1;
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		if (drew[n] != GBA_OBJ_BLOB) continue;
+		int x = box[n].x + box[n].w / 2, y = box[n].y + box[n].h / 2;
+		if (x < plate->x || x >= plate->x + plate->w || abs(y - plate->y) >= nearest) continue;
+		row = y;
+		nearest = abs(y - plate->y);
+	}
+	return (int16_t)row;
+}
+
 static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat, const GbaBox box[GBA_OBJS], const SpriteOut *out) {
 	uint8_t want[GBA_OBJS], drew[GBA_OBJS], grp[GBA_OBJS];
 	for (int n = 0; n < GBA_OBJS; ++n) {
@@ -438,7 +455,7 @@ static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat
 	int slot[GBA_OBJS];
 	if (out->banners) memset(slot, -1, sizeof slot);
 	for (int n = 0; n < GBA_OBJS; ++n) {
-		if (!drew[n]) continue;
+		if (drew[n] != GBA_OBJ_DRAWN) continue;
 		StereoBox b = box_clamp(&box[n]);
 		if (flat && flat_overlaps(flat, &b) && !clip_to_visible(flat, out->mask, want[n], &b)) continue;
 		if (want[n] == 2) { body_push(out->banners, b, 0); continue; }
@@ -448,6 +465,8 @@ static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat
 			slot[r] = out->bodies->n < STEREO_BODIES ? out->bodies->n : STEREO_BODIES - 1;
 			body_push(out->bodies, b, want[n] == 3 ? 1 : 0);
 		} else box_grow(&out->bodies->box[slot[r]], &b);
+		if (hp_plate(gba_rd16(v->oam, (unsigned)n * 8u + 4u) >> 12, box[n].h))
+			out->bodies->box[slot[r]].ground = plate_shadow(&box[n], box, drew);
 	}
 	if (!out->banners) bodies_join(out->bodies);
 	if (out->banners) bodies_join(out->banners);
