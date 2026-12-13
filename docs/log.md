@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: world/level-design/side-pieces.md (the Undernets' clamps, corner pins and bridge spikes kept with their floor tiles, checked on twenty layers), code/tests.md (the rim's reach).
 * **Update**: world/level-design/generator.md (Oran and SciLab hub approaches, docks and the spokes between SciLab’s nested circuits), world/level-design/oran-tiles.md (the lead’s ground grid and the route in #1147), devtools/map-use.md (occupied sides and docks), code/tests.md (hub layout and grid tests).
 * **Update**: world/level-design/side-pieces.md (Judge Tree Comp 3's tree and console behind a clear rim), rom/net-maps.md (the blank row below its roots), code/net-and-map.md (the tree's reader and placement), code/tests.md (the whole piece in both directions and occupied tiles).
 * **Update**: devtools/tile-test.md (how wide Town floors keep their diamond outlines and the 40-layer comparison), code/tests.md (the complete inset check).
