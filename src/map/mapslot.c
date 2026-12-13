@@ -343,6 +343,19 @@ static bool install_mystery(int group, int number, const MysteryData *md, int nm
 	return true;
 }
 
+/* The original's bridges can put MegaMan behind a generated stair at
+ * ground level (#1128). Leave priority to the new map's coordinate cells.
+ * The game compares a 16-bit map id with the whole word, so an id just
+ * past that range skips one rectangle without ending the list. */
+static void remove_bridges(int group, int number) {
+	uint32_t map = (uint32_t)group | (uint32_t)number << 8;
+	for (uint32_t at = BN6_MAP_PRIORITY; at < BN6_MAP_PRIORITY_END; at += BN6_MAP_PRIORITY_SIZE) {
+		uint32_t id = emu_read32(at);
+		if (id > INT32_MAX) break;
+		if (id == map) emu_write32(at, UINT16_MAX + 1u);
+	}
+}
+
 bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryData *md, int nmd) {
 	bool rw = real_world(group);
 	uint32_t g = rw ? (uint32_t)group : (uint32_t)(group - 0x80);
@@ -386,6 +399,7 @@ bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryDa
 	uint32_t obj_at = npcs && npcs->objects ? npcs->objects : mapslot_alloc(no_objects, 4);
 	if (objs >= 0x08000000u) emu_write32(objs + (uint32_t)number * 4, obj_at);
 	if (rw) return true;   /* no Mystery Data in the real world */
+	if (md) remove_bridges(group, number);
 	return install_mystery(group, number, md, nmd);
 }
 

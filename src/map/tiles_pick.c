@@ -277,6 +277,13 @@ int tiles_trouble(const TileSeams *s, uint32_t look, uint64_t mask, const uint32
 	return t;
 }
 
+/* A walled slot's floor can look like a very deep edge in one of
+ * Mr. Weather Comp's maps. Keep the host's rim depth all the way
+ * around an open gap, as for raised views over ground. */
+static bool map_depth(const TileGrid *g, const TileBook *b) {
+	return g->gaps_apart || b->face > FACE_TALL;
+}
+
 /* (measuring) Why a tile's pick is drawn off: how far the pairs showing
  * what it shows got (TILE_WHY_...). */
 static int why_off(const TileBook *books, int nbooks, const TileGrid *g, int tx, int ty, int phase,
@@ -290,7 +297,7 @@ static int why_off(const TileBook *books, int nbooks, const TileGrid *g, int tx,
 	gk.side = g->face;
 	for (int k = 0; k < nbooks; ++k) {
 		const TileBook *b = &books[k];
-		int face = b->face > FACE_TALL ? g->face : b->face, hang = b->face > FACE_TALL ? g->hang : b->hang;
+		int face = map_depth(g, b) ? g->face : b->face, hang = map_depth(g, b) ? g->hang : b->hang;
 		if (face != gk.face || hang != gk.hang) {
 			gk.face = face; gk.hang = hang;
 			tl_expect(&gk, tx, ty, floor, ctx, cm, &must, &never, &deep);
@@ -337,7 +344,7 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 	Look look;
 	int reach = 0;
 	for (int k = 0; k < nbooks; ++k) {
-		int r = books[k].face > FACE_TALL ? tl_reach_of(g->face, g->hang) : tl_reach_of(books[k].face, books[k].hang);
+		int r = map_depth(g, &books[k]) ? tl_reach_of(g->face, g->hang) : tl_reach_of(books[k].face, books[k].hang);
 		if (r > reach) reach = r;
 	}
 	tl_expect_look(g, tx, ty, floor, ctx, cm, reach, &look);
@@ -364,7 +371,7 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 	int pic = 0;
 	for (int k = 0; k < nbooks; ++k) {
 		const TileBook *b = &books[k];
-		int face = b->face > FACE_TALL ? g->face : b->face, hang = b->face > FACE_TALL ? g->hang : b->hang;
+		int face = map_depth(g, b) ? g->face : b->face, hang = map_depth(g, b) ? g->hang : b->hang;
 		if (face != kface || hang != khang) {
 			kface = face; khang = hang;
 			/* (outlines beside its faces as deep as this map's) */
