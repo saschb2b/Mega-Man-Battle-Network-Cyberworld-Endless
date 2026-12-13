@@ -3,8 +3,14 @@ type: Feature
 title: "3D depth: the 3DS's 3D screen"
 description: "Options' Display's 3D depth on the 3DS (on by default, `depth_3d` in settings.ini) gives the picture depth through the 3DS's own 3D slider: the moving background deepest, the floor tilted back by its rows, what stands on it (MegaMan, viruses, people) upright at its feet's depth, the HUD flat at the screen; how each pixel's part is read as a frame ends and carried in its alpha, how the GPU draws each eye in layers from the frame's own texture, looked at on a computer, what it costs, the two versions before it, and what is still open."
 tags: [engine, display, options, 3ds]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T17:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T18:24:09Z }
 sources:
+  - id: ground-contact
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1158"
+    title: "pvanstra's report of ground viruses floating above their shadows on a New 3DS"
+  - id: ground-mockup
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1158#issuecomment-7677608979"
+    title: "pvanstra's mockup of ground contact on both sides of the field"
   - id: libctru
     resource: "https://libctru.devkitpro.org/gfx_8h.html"
     title: "libctru's gfx.h (gfxSet3D, gfxIs3D) and os.h (osGet3DSliderState), as installed in the 3DS build's image (docker/Dockerfile.3ds), read on 2026-11-14"
@@ -174,12 +180,27 @@ shearing to a true 3D perspective stage:
   Gunner's head a row deeper than his feet (issue #1122). Two of one bank
   are kept apart only where each stands on an HP plate of its own a row
   apart (three Mettaurs in one column): BN6 draws an enemy's HP digits in
-  palette bank 14, a plate of at most 16 rows whose last row is its feet's
+  palette bank 14, a plate of at most 16 rows just below its feet
   (OAM dumps of three battles: CircusMan, three Mettaurs, Champy and
   Gunner; `0:dump` in [a battle on demand](../devtools/battle-on-demand.md)).
   Then each short group joins the nearest tall body over it: an HP plate up
   to 20 rows under its last (Champy's ended 18 below him) and a gap of 4
   between, a chip stack touching it.
+- **Ground contact** works the same on both sides of the field, as in
+  pvanstra's mockup for #1158. A body stands upright at the depth and
+  scale of its shadow's centre. Using the last row of the group's box,
+  which includes padding and HP digits, lifted viruses off the panels.
+  At frame 1320 of a [scripted battle](../devtools/battle-on-demand.md)
+  with `01@61/3D@52/01@43`, the back Mettaur's shadow centred on row 84
+  while the group's box extended through 99. OldStove's shadow centred
+  two rows below the top of its HP plate. The sprite pass already finds
+  the one-colour shadows to leave on the floor. Of those centred within
+  the plate's columns, the nearest to its top within half its height
+  sets the ground row. This keeps three Mettaurs in a column on their own
+  shadows even where one touches another's. For MegaMan and for enemies
+  appearing before the digits, a shadow in the same sprite group counts
+  if its centre falls within the bottom 20 rows of the body. Without a
+  match the usual projection still applies.
 - **What the engine draws over a battle** (a duel's times under the Custom
   gauge, the Real-Op HUD) is in none of those layers: the sky is BG1's,
   the floor rows 160+ made before the engine draws, and a body takes only
@@ -270,6 +291,9 @@ eyes (the background moved 5 each way, the map at its row's depth, a
 body's head moved as its feet, the HP's box the same in both), and in a
 battle a Navi's stacked sprites with his HP plate one body, three of a
 virus family in one column on their plates three (issue #1122, failing on
-the rule before it).
+the rule before it). For #1158 both eyes project the point at the
+shadow's centre to the same place on the body and floor on all three
+rows, including a taller shadow. A missing shadow leaves the next row's
+alone. Both sides keep their footing with no HP digits in the picture.
 `build.py 3ds` builds it; `CYBERWORLD_STEREO_SHOT` was looked over on a
 layer and in a battle (above).

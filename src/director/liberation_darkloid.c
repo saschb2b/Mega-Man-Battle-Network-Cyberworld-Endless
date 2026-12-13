@@ -37,7 +37,7 @@ void lib_darkloid_beaten(void) {
 	if (!guardian_darkloid(LB.darkloid)) return;
 	int v = xguardian_version(LB.darkloid, run.depth);
 	if (v < 0 || v >= 8) return;
-	profile.navi_beaten[LB.darkloid] |= (uint8_t)(1u << v);
+	profile.lab_navi_versions[LB.darkloid] |= (uint8_t)(1u << v);
 	profile_save();
 	if (emu_debug_on()) fprintf(stderr, "liberation: darkloid %d deleted at version %d, noted for the Battle Lab\n", LB.darkloid, v);
 }

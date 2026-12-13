@@ -528,6 +528,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
 TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART += src/map/aquarium.c
 build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \

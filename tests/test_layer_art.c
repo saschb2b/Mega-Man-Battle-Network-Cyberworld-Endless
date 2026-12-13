@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "aquarium.h"
 #include "decor.h"
 #include "legal.h"
 #include "props.h"
@@ -218,6 +219,31 @@ static void mouth(Approach road, unsigned rules, int want) {
 	assert(map[inside] == 3 && !map[W * H + inside]);
 }
 
+/* Only a pair will fit, a panel apart on the diagonal. Blocking just the
+ * last square on the other plane must reject the entire row. */
+static void aquarium(int dy, bool blocked) {
+	enum { W = 14, H = 16, N = W * H };
+	uint16_t map[2 * N] = { 0 }, expected[2 * N], back[16], front[16];
+	for (int i = 0; i < 16; ++i) { back[i] = i + 2; front[i] = 18 - i; }
+	DecorBook book = { .n = 1, .piece = { { 4, 4, back, front } } };
+	for (int i = 0; i < N; ++i) map[i] = 1;
+	for (int k = 0; k < 2; ++k)
+		for (int y = -1; y <= 4; ++y)
+			for (int x = -1; x <= 4; ++x)
+				map[(6 + k * dy + y) * W + 3 + k * 4 + x] = 0;
+	if (blocked) map[N + (6 + dy) * W + 10] = 1;
+	memcpy(expected, map, sizeof map);
+	if (!blocked)
+		for (int k = 0; k < 2; ++k)
+			for (int i = 0; i < 16; ++i) {
+				int at = (6 + k * dy + i / 4) * W + 3 + k * 4 + i % 4;
+				expected[at] = back[i];
+				expected[N + at] = front[i];
+			}
+	assert(aquarium_rows(&book, map, W, H, 5) == (blocked ? 0 : 2));
+	assert(!memcmp(map, expected, sizeof map));
+}
+
 /* Either end of a five-panel run can be shortened. Only one of the
  * two resulting outlines occurs in the source. */
 enum { WIDTH = 9, MID = 4 * WIDTH + 4 };
@@ -357,6 +383,9 @@ int main(void) {
 	solid_rim();
 	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
 	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);
+	aquarium(-2, false);
+	aquarium(2, false);
+	aquarium(2, true);
 	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);
@@ -384,6 +413,6 @@ int main(void) {
 	join(false, false);
 	join(true, false);
 	join(false, true);
-	puts("layer art: projected and split ramps, visible edges, framed walkway ends and spacing");
+	puts("layer art: projected and split ramps, visible edges, framed walkway ends, spacing and Aquarium rows");
 	return 0;
 }

@@ -31,9 +31,11 @@ The Lab is open whenever MegaMan stands in Lan's HP: before the first act and af
 | Foe | Open when | In which versions |
 | --- | --- | --- |
 | A [[Viruses|virus]] family | Its battle data is complete: 8 deletions | Each version MegaMan has deleted at least once, a Rare among them |
-| A [[Guardians|guardian]] | MegaMan has beaten him twice (his NaviCode held) | The versions beaten |
+| A [[Guardians|guardian]] | MegaMan faces him in the arena or a tournament round, even if MegaMan loses | Each version faced |
 | Bass, the Cybeast ([[Super_bosses]]) | Beaten once | The versions beaten |
-| ProtoMan ([[Rival]]) | The netbattle against him won | |
+| ProtoMan ([[Rival]]) | Winning his netbattle also opens him | V1 |
+
+The Lab keeps guardian copies even before it opens. If an older save records a meeting without a version, the Lab offers V1. A NaviCode still takes two wins.
 
 A family still short shows its count on the list ("5/8"). A family of [[Battle_Network_5]] or [[Battle_Network_4]] needs its ROM read: without it, its data is kept and it shows as locked by its game.
 
@@ -41,13 +43,13 @@ A family still short shows its count on the list ("5/8"). A family of [[Battle_N
 
 ![FIELD: the eighteen panels painted one by one](shots/lab-field.png)
 
-Talking to the Navi opens the builder, three pages turned with L and R over BN6's own battle of the set, held still with its field up.
+Talk to the Navi to open the builder. L and R switch between four pages over a live preview of the battle.
 
-- **FOES**: the families with complete data. Left and Right turn the version; A lifts one onto the foes' panels and sets it down; A on a foe set takes it off. Four at most, in any mix of the three games. A Navi fights alone.
-- **FIELD**: A turns the panel under the cursor to its next type; the row below takes one of the games' own fields whole.
+- **FOES** lists virus families and Navis. When arrows appear beside a version, use Left and Right to switch versions. Press A to pick up a foe, then A again to place it. Press A on a placed foe to remove it. Choose up to four viruses from any of the three games. A Navi fights alone, so the count reads 1/1.
+- **FIELD** lets you change one panel at a time with A. The Preset row above the field changes all 18 panels at once.
 - **STAGE**: the background, the song (the [[Jukebox]]'s list), the folder (MegaMan's own or the Lab's), and once a [[Link_Relay]] has been met, the **Real-Op** (`Off` / `On`) toggle to run the test under Operation Battle rules.
 - **SETS**: four sets are kept with their best win. A takes one in hand. A set is its foes, panels, background and song; the folder is not part of it.
-- **BATTLE!** at the foot, or START.
+- **BATTLE!** or START begins the test.
 
 The builder opens on the last set fought.
 

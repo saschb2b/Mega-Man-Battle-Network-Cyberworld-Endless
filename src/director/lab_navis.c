@@ -31,7 +31,7 @@ static int navi_id(int navi, int version) {
 	return e.nfoes ? e.foes[0].id : -1;
 }
 
-bool lab_navi_known(int navi) {
+static bool lab_navi_known(int navi) {
 	if (navi < 1 || navi > LAB_NAVI_MOST || navi >= RIVAL_NAVIS) return false;
 	if (moved(navi)) return xguardian_fightable(navi);
 	const Guardian *g = guardian(navi);
@@ -42,11 +42,9 @@ bool lab_navi_known(int navi) {
 /* (ProtoMan is the rival: his netbattle is every third duel won, docs/game/rival.md; a Darkloid has no rival's record:
  * a dark board won over him is noted by its version alone, liberation_darkloid.c) */
 int lab_navi_wins(int navi) {
-	if (guardian_darkloid(navi)) return profile.navi_beaten[navi] ? 1 : 0;
-	return navi == LAB_PROTOMAN ? profile.duel_won / 3 : rival(navi)->megaman_won;
+	if (guardian_darkloid(navi)) return profile.lab_navi_versions[navi] ? 1 : 0;
+	return rival(navi)->megaman_won + (navi == LAB_PROTOMAN ? profile.duel_won / 3 : 0);
 }
-
-int lab_navi_need(int navi) { return super_boss(navi) || navi == LAB_PROTOMAN || guardian_darkloid(navi) ? 1 : 2; }
 
 unsigned lab_navi_versions(int navi, bool all) {
 	if (!lab_navi_known(navi)) return 0;
@@ -54,9 +52,13 @@ unsigned lab_navi_versions(int navi, bool all) {
 	for (int v = versions_most(navi) - 1; v >= 0; --v)
 		if (navi_id(navi, v) >= 0) { held |= 1u << v; first = 1u << v; }
 	if (all) return held;
-	if (lab_navi_wins(navi) < lab_navi_need(navi)) return 0;
-	unsigned beaten = profile.navi_beaten[navi] & held;
-	return beaten ? beaten : first;
+	unsigned copies = profile.lab_navi_versions[navi];
+	if (navi == LAB_PROTOMAN && profile.duel_won >= 3) copies |= first;
+	if (copies) return copies & held;
+	/* A rival netbattle or an older record without a version. Never
+	 * substitute V1 just because a recorded version is unavailable. */
+	if (lab_navi_wins(navi)) return first;
+	return !super_boss(navi) && !guardian_darkloid(navi) && guardian_met(navi) ? first : 0;
 }
 
 void lab_navi_name(int navi, int version, char *out, size_t n) {

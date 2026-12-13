@@ -3,7 +3,7 @@ type: Tool
 title: "Agents' tools: build, play, capture and compare in a call"
 description: "The `cyberworld` MCP server (`tools/cw_mcp.py`; `tools/cw.py` from a shell), whose `shot`, `play` and `build` capture a screen by route, keep a playtest, compare commits or build in one call, answering in words and a picture."
 tags: [devtools]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T12:55:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T16:56:36Z }
 ---
 
 # Agents' tools: build, play, capture and compare in a call
@@ -107,7 +107,9 @@ open|made` (AsterLand's of the visit), `orderable N` and `orderflag none|some`
 clerk asks, [the home shop](../world/home/home-shop.md)), `courier waiting|heard|gone`,
 `hour morning|afternoon|evening|night`, and in Lan's HP `lab none|keeper`,
 `lab builder page foes foes 1 last won` (`leaving` after it while it asks
-"Leave the Lab?"), `lab fighting`, `lab editing`
+"Leave the Lab?"), `labcopy navi 1 versions 02 wins 0` on a Navi row
+(its number, the available versions in hex with V1 in bit 0, and the
+wins shown), `lab fighting`, `lab editing`
 ([The Battle Lab](../game/battle-lab.md)); with `CYBERWORLD_STATE_POS`
 each lit portal's spot there, `portal 1 on at 68 -72`. In the town
 `CYBERWORLD_STATE_POS` works out the arrow's way for each state, a
