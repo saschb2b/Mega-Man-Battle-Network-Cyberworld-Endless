@@ -287,7 +287,6 @@ typedef int (*TileFloor)(int A, int B, const void *ctx);
  * map draws its pads' own art and no more (tiles_art.c). A hub beside a
  * square can lie where its legs may. */
 #define TILES_PADS_ALONE 0x80000000u
-void tiles_learn(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16_t skip_styles, uint16_t joint_hues, bool bg_in_map, TileBook *out);
 void tiles_free(TileBook *b);
 /* (dev) The panels of map `a` as tiles_learn sees them, as text in a
  * generated layer's rows and columns: 'a' platform floor, 'b' walkway
