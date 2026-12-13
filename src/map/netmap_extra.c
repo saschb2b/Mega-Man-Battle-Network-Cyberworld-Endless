@@ -107,11 +107,10 @@ void nm_blocks_place(int area) {
 	}
 }
 
-/* The gaps' panels, and each one's trigger strip: the lane's floor cells
- * across the gap's first panel, where the engine's probe lands, 24 ahead
- * of MegaMan, when he presses A at the edge (BN6's own strip is the
- * mouth's row, its probe 8 ahead), taking the gap's near record (0x30 +
- * 2g). */
+/* Rush's near record (0x30 + 2g). At the wall BN6's A probe (8 ahead)
+ * lands on the row centred on the mouth itself (issue #1129). Wide (24
+ * ahead) reaches into the first panel. Start at the mouth in either
+ * direction, leaving the lane's side walls and the far edge clear. */
 void nm_gaps_place(void) {
 	ngap_panels = 0;
 	gaps_shut = false;
@@ -127,11 +126,10 @@ void nm_gaps_place(void) {
 		nm_grid_to_panel(p->x + dir_dx[p->dir], p->y + dir_dy[p->dir], &A1, &B1);
 		int ux = A1 - A0, uy = B1 - B0;
 		int ex = nm_place.ex + 16 + 32 * A0 + 16 * ux, ey = nm_place.ey + 16 + 32 * B0 + 16 * uy;   /* the near mouth */
-		for (int cy = (nm_place.ey + 32 * B1) >> 3; cy < (nm_place.ey + 32 * B1 + 32) >> 3; ++cy)
-			for (int cx = (nm_place.ex + 32 * A1) >> 3; cx < (nm_place.ex + 32 * A1 + 32) >> 3; ++cx) {
-				int depth = (cx * 8 + 4 - ex) * ux + (cy * 8 + 4 - ey) * uy;
-				if (depth > 0 && depth < 32 && netmap_floor_cell(cx, cy, 0))
-					add_extra(3, (CoordCell){ (int16_t)(cx * 8), (int16_t)(cy * 8), 0, (uint8_t)(0x30 + 2 * g), 8, 0x11 });
+		for (int depth = 0; depth < 32; depth += 8)
+			for (int side = -8; side <= 8; side += 8) {
+				int x = ex + depth * ux - side * uy, y = ey + depth * uy + side * ux;
+				add_extra(3, (CoordCell){ (int16_t)(x - 4), (int16_t)(y - 4), 0, (uint8_t)(0x30 + 2 * g), 8, 0x11 });
 			}
 	}
 }

@@ -5,6 +5,9 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Rush comes when you press A at the edge with RushFood.** Only Wide
+  reach could call him across the gap. The default BN6 reach now works
+  too. Thanks to pvanstra for the report and photos (issue #1129).
 - **Fixed: battles in 3D on the New 3DS.** With the 3D slider up, a Navi
   or virus drawn in several sprites (CircusMan, Gunner) no longer breaks
   into pieces at different depths, and an enemy's HP stays at its feet;
