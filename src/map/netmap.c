@@ -25,6 +25,7 @@
 #include "netmap_pads.h"
 #include "netmap_paste.h"
 #include "netmap_roads.h"
+#include "rim_runs.h"
 #include "run.h"
 #include "tilemap.h"
 #include "voids.h"
@@ -500,6 +501,11 @@ static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
 	return nled;
 }
 
+/* Oran alone lays whole panels on large hubs without square frames. */
+static bool whole_hub_rims(const NetAreaDef *area) {
+	return area->pad_rooms >= 25 && (area->styles & TILES_WHOLE) && !(area->styles & TILES_SQUARE_PADS);
+}
+
 /* Both tile planes, tw x th, in L's tiles. Stamp whole pieces over the
  * picks (the layer area's own props if requested), then apply palette
  * banks and scenery. The caller frees the map. */
@@ -551,6 +557,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	int voids_left;
 	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number) };
 	voids_mend(&voids, map, &voids_left);
+	if (whole_hub_rims(L->def)) rim_runs_continue(map, &grid, floor_cb, NULL, nm_last.pasted);
 	picking = false;
 	/* how the classes' picks went, where they are drawn: not under what
 	 * was set whole over them */
