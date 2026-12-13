@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-13T15:35:39Z
+* **Update**: world/level-design/side-pieces.md (Judge Tree Comp 3's tree and console behind a clear rim), rom/net-maps.md (the blank row below its roots), code/net-and-map.md (the tree's reader and placement), code/tests.md (the whole piece in both directions and occupied tiles).

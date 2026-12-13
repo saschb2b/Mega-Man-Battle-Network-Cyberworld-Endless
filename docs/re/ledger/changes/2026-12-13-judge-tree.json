@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-13",
+  "what": "Judge Tree Comp 3's second tile plane separates the tree, console and roots from the walkway middles with one blank row. Verified by comparing the two atlas views and counting the 385 entries above that row in Gregar (docs/rom/net-maps.md, Judge Tree)."
+}
