@@ -71,6 +71,7 @@ static void forget(Learned *L) {
 	seams_free(&L->seams);
 	breaks_add(&L->breaks, NULL);
 	decor_free(&L->decor);
+	free(L->judge);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -571,6 +572,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */
 	netmap_scenery = decor_place(&L->decor, map, tw, th, nm_cur->seed);
 	if (L->def == net_area_def(BIOME_AQUARIUM_COMP)) netmap_scenery += aquarium_rows(&L->decor, map, tw, th, nm_cur->seed);
+	if (L->judge && judge_tree_place(L->judge, nm_cur, map, tw, th)) ++netmap_scenery;
 	return map;
 }
 
@@ -820,35 +822,11 @@ void netmap_look_free(NetmapLook *l) {
 	memset(l, 0, sizeof *l);
 }
 
-/* The stairs area `area` can draw: two panels wide and one (bit per
- * STAIR_UP_*), their lengths and their rise; whether its originals raise
- * every platform they can over the walkways (Green's, CopyBot Comp's: its
- * platforms drawn apart, its ladders learned). A way with a stair two wide
- * keeps to it (Sky's: its one-wide stairs stand among Sky Area 1's
- * catwalks at 32 and 64, and cut whole they came out notched where the
- * catwalks' faces hang under their foot; docs/world/level-design/heights.md). */
-static void kit_stairs(int area, LayerKit *kit) {
-	const NetAreaDef *na = net_area_def(area);
-	if (!na) return;
-	Learned *L = learn_area(area);
-	if (!L->ok) return;
-	for (int d = 0; d < STAIR_DIRS; ++d)
-		for (int w = 0; w < STAIR_WIDTHS; ++w) {
-			const StairTemplate *t = &L->stairs[d][w];
-			if (!t->ok || (w == STAIR_NARROW && L->stairs[d][STAIR_WIDE].ok)) continue;
-			if (w == STAIR_WIDE) kit->stair_dirs |= 1u << d;
-			else kit->stair_narrow |= 1u << d;
-			kit->stair_len[d][w] = (uint8_t)t->len;
-			kit->rise = t->rise;
-		}
-	kit->terraced = na->apart == NET_APART_PLATFORMS && kit->stair_narrow;
-}
-
 void netmap_kit(int area, LayerKit *kit) {
 	memset(kit, 0, sizeof *kit);
-	kit_stairs(area, kit);
 	const NetAreaDef *na = net_area_def(area);
-	if (!na || !learned[area].ok) return;
+	if (!na || !learn_area(area)->ok) return;
+	nm_kit_stairs(&learned[area], kit);
 	for (int f = 0; f < 2; ++f) kit->counter_len[f] = learned[area].counter[f].ok ? learned[area].counter[f].len : 0;
 	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
 	int may[LAYER_LEADS];

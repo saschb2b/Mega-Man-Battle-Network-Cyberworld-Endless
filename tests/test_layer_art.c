@@ -5,6 +5,8 @@
 #include <string.h>
 
 #include "aquarium.h"
+#include "debug.h"
+#include "judge_tree.h"
 #include "legal.h"
 #include "panels.h"
 #include "props.h"
@@ -103,6 +105,49 @@ static void ramp(bool up_x, bool split) {
 }
 
 static int platform(int a, int b, const void *ctx) { return TILE_A; }
+
+/* The Judge Tree's grid with (1, 1)'s top at tile (40, 40). */
+void netmap_world(int x, int y, int *wx, int *wy) {
+	*wx = 32 * (1 - y) - 12;
+	*wy = 32 * (x - 1) + 12;
+}
+
+bool emu_debug_on(void) { return false; }
+
+static void judge_tree(void) {
+	enum { W = 80, N = W * W };
+	uint16_t front[32 * 24] = { 0 }, map[2 * N] = { 0 };
+	AreaSrc a = { .tw = 32, .th = 24, .layers = 2, .tile = { NULL, front } };
+	/* A synthetic band of the right extent, with distinct corners and a
+	 * walkway beyond the blank row under it. */
+	for (int y = 1; y <= 20; ++y)
+		for (int x = 1; x <= 19; ++x) front[y * 32 + x] = 1;
+	for (int x = 23; x <= 27; ++x) front[20 * 32 + x] = 0x5402;
+	front[22 * 32 + 1] = 9;
+	front[21 * 32 + 1] = 3;
+	assert(!judge_tree_learn(&a));
+	front[21 * 32 + 1] = 0;
+	JudgeTree *tree = judge_tree_learn(&a);
+	assert(tree);
+	uint8_t cell[25] = { 0 };
+	NetLayout lay = { .gw = 5, .gh = 5, .cell = cell };
+	cell[6] = cell[7] = cell[8] = C_PATH;
+	int first = 27 * W + 40, last = first + 19 * W + 26;
+	for (int plane = 0; plane < 2; ++plane) {
+		map[plane * N + last] = 4;
+		assert(!judge_tree_place(tree, &lay, map, W, W));
+		for (int i = 0; i < 2 * N; ++i) assert(map[i] == (i == plane * N + last ? 4 : 0));
+		map[plane * N + last] = 0;
+	}
+	assert(judge_tree_place(tree, &lay, map, W, W));
+	assert(map[N + first] == 1 && map[N + last] == 0x5402);
+	memset(map, 0, sizeof map);
+	cell[7] = cell[8] = C_VOID;
+	cell[11] = cell[16] = C_PATH;
+	assert(judge_tree_place(tree, &lay, map, W, W));
+	assert(map[N + first - 1] == 0x401 && map[N + first + 19 * W - 27] == 0x5002);
+	free(tree);
+}
 
 /* Two tiles share a back entry. Only one of their fronts meets the
  * neighbour as in the source. Never trade away coverage for the join. */
@@ -336,6 +381,7 @@ int main(void) {
 	inset();
 	pad_sides();
 	crossing();
+	judge_tree();
 	ramp(false, false);
 	ramp(true, false);
 	ramp(false, true);
