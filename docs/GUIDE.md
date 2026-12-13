@@ -1233,9 +1233,13 @@ Talk to the Navi to set up a test battle:
   has deleted (Left and Right turn it). A lifts one onto the foes'
   panels and sets it down; A on a foe set takes it off. Four at most.
   A family still short shows its count, "5/8".
-  Navis follow the viruses: a guardian opens once MegaMan has beaten
-  him twice, Bass and the Cybeast once, ProtoMan with a netbattle won,
-  each in the versions beaten. A Navi fights alone.
+  Navis follow the viruses. As soon as you face a guardian, the Lab
+  can copy that version, even if you lose. If HeatMan EX ends your run,
+  you can practice against him in Lan's HP before the next dive. Meeting
+  him in a tournament round counts too. His NaviCode still takes two
+  wins. Bass and the Cybeast need a win in the form you want to fight.
+  Winning the netbattle against ProtoMan also opens his V1. A Navi
+  fights alone.
 - **FIELD:** A turns the panel under the cursor to its next type; the
   row below takes one of BN6's own fields whole.
 - **STAGE:** the background, the song, the folder (MegaMan's own or

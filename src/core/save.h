@@ -174,10 +174,10 @@ typedef struct {
 	 * set the builder last had in hand, and the sets kept with their bests */
 	uint8_t lab_sent, lab_mailed, lab_slot;
 	LabSaved lab_sets[LAB_SETS];
-	/* the versions of each Navi MegaMan has beaten as a guardian, a bit
-	 * each, by his navi number (rivals.h's): what the Battle Lab can set
-	 * of him (lab_navis.h); noted from the build that added it on */
-	uint8_t navi_beaten[67];
+	/* Battle Lab copies by Navi number (rivals.h), a bit per version:
+	 * guardians met, super bosses and Darkloids beaten. Older profiles
+	 * kept the same bits for victories alone. */
+	uint8_t lab_navi_versions[67];
 	/* the Battle Lab's own folder (docs/game/battle-lab.md, The sandbox folder; lab_folder.h): whether its battles are
 	 * fought with it, and its thirty chips as BN6's folders hold them (chip_entry.h; the first 0: none made yet); a
 	 * profile saved before reads them 0 */

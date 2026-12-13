@@ -62,7 +62,11 @@ void home_lab_frame(void) {
 void home_lab_describe(FILE *f) {
 	static const char *const pages[LAB_PAGES] = { "foes", "field", "stage", "sets" }, *const ends[] = { "none", "won", "deleted", "left" };
 	if (LS.fighting || LS.editing) fprintf(f, "lab %s\n", LS.fighting ? "fighting" : "editing");
-	else if (LS.up)
+	else if (LS.up) {
 		fprintf(f, "lab builder page %s foes %d last %s%s\n", pages[LS.page % LAB_PAGES], LS.set.nfoes, ends[LS.last.end & 3], LS.asking ? " leaving" : "");
-	else if (home_in_hp()) fprintf(f, "lab %s\n", lab_there() && !flag_get(LANHP_LAB_GONE_FLAG) ? "keeper" : "none");
+		if (LS.page == LAB_PAGE_FOES && LS.row[LS.page] < LS.nroster) {
+			const LabRow *r = &LS.roster[LS.row[LS.page]];
+			if (r->navi) fprintf(f, "labcopy navi %d versions %02x wins %d\n", r->family, r->versions, r->count);
+		}
+	} else if (home_in_hp()) fprintf(f, "lab %s\n", lab_there() && !flag_get(LANHP_LAB_GONE_FLAG) ? "keeper" : "none");
 }

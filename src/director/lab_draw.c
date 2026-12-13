@@ -70,8 +70,7 @@ static void info_field(char *s, size_t n, const LabRow *r) {
 /* ... of the roster's row: a family's or a Navi's in its version, or its gauge */
 static void info_row(char *s, size_t n, const LabRow *r) {
 	int hp = 0, damage = 0;
-	if (r->navi && r->versions) lab_info_navi(s, n, lab_navi_hp(r->family, r->version), r->count);
-	else if (r->navi) lab_info_gauge(s, n, r->count, lab_navi_need(r->family));
+	if (r->navi) lab_info_navi(s, n, lab_navi_hp(r->family, r->version), r->count);
 	else if (r->versions) {
 		enemy_stats(enemy_id(0, r->family, r->version), &hp, &damage);
 		lab_info_family(s, n, hp, r->count);
@@ -156,7 +155,7 @@ static void row_draw(SDL_Rect f, int i, int y, bool under) {
 		int at;
 		if (r->versions) at = value_draw(f, y, r->navi ? lab_navi_version_word(r->family, r->version) : lab_version_word(r->version), under && LS.at == LAB_AT_LIST, LOOK_TEXT);
 		else {
-			lab_count_words(v, sizeof v, r->count, r->navi ? lab_navi_need(r->family) : DATA_COMPLETE);
+			lab_count_words(v, sizeof v, r->count, DATA_COMPLETE);
 			at = value_draw(f, y, v, false, LOOK_DIM);
 		}
 		foe_name(r->family, row_version(r), name, sizeof name);

@@ -107,7 +107,9 @@ open|made` (AsterLand's of the visit), `orderable N` and `orderflag none|some`
 clerk asks, [the home shop](../world/home/home-shop.md)), `courier waiting|heard|gone`,
 `hour morning|afternoon|evening|night`, and in Lan's HP `lab none|keeper`,
 `lab builder page foes foes 1 last won` (`leaving` after it while it asks
-"Leave the Lab?"), `lab fighting`, `lab editing`
+"Leave the Lab?"), `labcopy navi 1 versions 02 wins 0` on a Navi row
+(its number, the available versions in hex with V1 in bit 0, and the
+wins shown), `lab fighting`, `lab editing`
 ([The Battle Lab](../game/battle-lab.md)); with `CYBERWORLD_STATE_POS`
 each lit portal's spot there, `portal 1 on at 68 -72`. In the town
 `CYBERWORLD_STATE_POS` works out the arrow's way for each state, a

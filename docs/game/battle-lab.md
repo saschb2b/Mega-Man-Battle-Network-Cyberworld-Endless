@@ -5,6 +5,10 @@ description: "The Battle Lab, a place in Lan's HP to set up any battle and fight
 tags: [game, design, meta]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T00:46:47Z }
 sources:
+  - id: practice
+    resource: "The owner's request of 13 December 2026 to keep a guardian's copy at the first meeting, even on a loss"
+    title: "Guardian practice after a first meeting"
+    author: human:saschb2b
   - id: owner
     resource: "The owner's request of 11 November 2026, given in the project's sessions"
     title: "The owner's request for a test-battle builder"
@@ -125,9 +129,9 @@ folder of the Lab's own and four kept sets. Left for later:
   met in two or three runs opens by itself, so walking in circles on layer
   1 buys little. A dominant strategy: rehearsing the next guardian at
   home before every act costs only time, so an optimizing player might
-  make a chore of it; only foes whose data is complete can be set, which
-  are foes he has beaten before, and the statistics' guardian event will
-  show whether win rates move. Complexity over depth: one rule for the
+  make a chore of it. Each guardian version stays a surprise until
+  MegaMan faces it. The statistics' guardian event will show whether
+  win rates move. Complexity over depth: one rule for the
   gauge, one screen, BN6's own battle.
 - **Resonance.** Knowledge here is data ([What MegaMan
   knows](meta/what-megaman-knows.md)): the PET's battle data on a virus
@@ -192,14 +196,17 @@ shows every gauge.
 
 ### Navis
 
-Recommended: **yes, by the records the profile already keeps, with no
-new count.** A guardian is open once his NaviCode is held (deleted twice
-as a guardian, [Phase two](meta/phase-two.md)), in each version MegaMan
-has beaten; BN5's and BN4's Navis the same way by `rivals.sav`; Bass,
-the Cybeast and ProtoMan after a first win. One Navi a battle and no
-virus beside him at first: BN6's records never set a guardian beside
-viruses, so whether its engine carries that is a thing to measure in the
-build, not to promise here.
+**The first meeting gives the Lab a copy of that version.** The owner
+changed call 5 on 13 December 2026. A player who loses to a guardian
+can practice the fight before risking another run to reach it. The
+[NaviCode](meta/phase-two.md) still takes two wins. Practice gives
+neither wins nor rewards.
+
+The Lab keeps the copy even before its keeper arrives. Seeing a name on
+a route or bracket gives no copy. Standing before the guardian in his
+arena or facing him in a [tournament round](tournament.md) does. If the
+first meeting is HeatMan EX, EX alone opens. V1 and SP each take a
+meeting of their own.
 
 ### Where it lives, and when it opens
 
@@ -500,13 +507,18 @@ is used.
     on every path.
 
 - **Navis** (`src/director/lab_navis.c`), after the virus families on
-  the FOES page. A guardian is listed once MegaMan has beaten him and
-  open at two wins, as the NaviCode; Bass and the Cybeast at one;
-  ProtoMan at a first netbattle won (every third duel won, `duel_won`).
-  A Navi not yet open shows his wins, "1/2". His versions are those
-  beaten as a guardian, noted from this build on
-  (`Profile.navi_beaten`, as a guardian falls); a Navi beaten before
-  that note was kept has his first. BN6's guardians come as V1, EX and
+  the FOES page. `guardian_meet` records the version as the encounter
+  begins, alongside the meeting in `rivals.sav`. A copy with zero wins
+  is selectable. The next visit to Lan's HP offers it if the Lab is
+  open. Bass and the Cybeast still take a win in each form. A win in
+  ProtoMan's rival netbattle (every third duel won, `duel_won`) also
+  gives his first version. Meeting his guardian copy works as for
+  any other guardian.
+  `Profile.lab_navi_versions` uses the same bytes as the old record of
+  versions beaten. Earlier saves keep those versions. A guardian met
+  with no version recorded gets V1, kept when another version is met.
+  Earlier losses left no exact version to recover.
+  BN6's guardians come as V1, EX and
   SP, BN5's and BN4's as V1 to SP where their ROM is read, a super boss
   in his forms. One Navi a battle, alone: setting him takes the foes set
   off the field, and no virus joins him ("A Navi fights alone."). His
@@ -690,13 +702,10 @@ is used.
     the dice. His win has no rival's record (he guards no area, and a
     record there would name him to the town, the Glitch layer's forms
     and the milestones), so the board notes the version alone
-    (`lib_darkloid_beaten`, `Profile.navi_beaten`), from this build on:
+    (`lib_darkloid_beaten`, `Profile.lab_navi_versions`), from this build on:
     a board won before it is not known.
-  - *Team ProtoMan's five open as guardians do*, at two wins, in the
-    versions beaten. No run meets them yet
-    ([Team ProtoMan](team-protoman.md), The build, unit 7), so until
-    they guard they stand on the dev list alone (`lab all`) and a
-    player sees no row of theirs.
+  - [Team ProtoMan's Navis](team-protoman.md) open in each version
+    MegaMan meets as a guardian.
   - Seen headless (`0:lab all`, seed 15): the list's end reads the four
     Darkloids, BN4's Navis, the five and Nebula's two with their own
     HP (Meddy 900, CloudMan 700 at V1); Meddy V1 set, fought and won
@@ -762,7 +771,8 @@ second kind of state: built since as the Lab's folder (Built, above).
 5. **Navis by the records the profile keeps**: the NaviCode and the
    versions beaten, the super bosses and ProtoMan after a first win; one
    Navi a battle, alone, until the build has measured more (over a gauge
-   of their own, and viruses first).
+   of their own, and viruses first). The [first meeting](#navis) replaced
+   the NaviCode requirement on 13 December 2026.
 6. **The folder MegaMan holds**, a sandbox folder from the Library the
    step after this build (over the sandbox from the start, and the held
    folder for good).

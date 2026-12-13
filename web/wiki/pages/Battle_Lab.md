@@ -31,9 +31,11 @@ The Lab is open whenever MegaMan stands in Lan's HP: before the first act and af
 | Foe | Open when | In which versions |
 | --- | --- | --- |
 | A [[Viruses|virus]] family | Its battle data is complete: 8 deletions | Each version MegaMan has deleted at least once, a Rare among them |
-| A [[Guardians|guardian]] | MegaMan has beaten him twice (his NaviCode held) | The versions beaten |
+| A [[Guardians|guardian]] | MegaMan faces him in the arena or a tournament round, even if MegaMan loses | Each version faced |
 | Bass, the Cybeast ([[Super_bosses]]) | Beaten once | The versions beaten |
-| ProtoMan ([[Rival]]) | The netbattle against him won | |
+| ProtoMan ([[Rival]]) | Winning his netbattle also opens him | V1 |
+
+The Lab keeps guardian copies even before it opens. If an older save records a meeting without a version, the Lab offers V1. A NaviCode still takes two wins.
 
 A family still short shows its count on the list ("5/8"). A family of [[Battle_Network_5]] or [[Battle_Network_4]] needs its ROM read: without it, its data is kept and it shows as locked by its game.
 
