@@ -359,3 +359,50 @@ void panels_drop_pads(TilePanels *p) {
 	leave_out(p, drop);
 	free(drop);
 }
+
+/* A wider Town square needs the pale panel between two centres, without
+ * the frame along its outer edge. Take the inward side of a source
+ * panel in the same slot. Prefer the centre the tile sits on, then
+ * the two uphill sides (0x22, away from the face), then a centre on
+ * the same side as the new floor's. */
+static int inward(const TilePanels *p, int phase, unsigned centres, unsigned on) {
+	int slot = p->slot[phase], best = -1, score = -1;
+	unsigned near = tl_nearest(phase, false) & 0xAA;
+	for (int i = 0; i < p->n + p->npart; ++i) {
+		const TilePanel *t = &p->panel[i];
+		unsigned a = t->shape >> 18;
+		if (!(a & near) || !(t->shape & 0x10) || !(t->shape >> 9 & 0x10) || t->rare) continue;
+		if (t->tile[slot] == NO_TILE || (t->no & on)) continue;
+		const PanelTile *q = &p->tile[t->tile[slot]];
+		if (q->mask != UINT64_MAX || ((q->e0 & 0x3FF) && (q->e1 & 0x3FF))) continue;
+		int rank = 4 * !!(a & on) + 2 * !!(a & 0x22) + !!(a & centres);
+		if (rank > score) { best = i; score = rank; }
+	}
+	return best;
+}
+
+bool panels_inset(const TilePanels *p, unsigned centres, const uint16_t *on, uint16_t *index) {
+	unsigned filled = 0;
+	for (int phase = 0; phase < 64; ++phase) {
+		int slot = p->slot[phase];
+		if (slot < 0) continue;
+		if (slot >= PANEL_TILES) return false;
+		int i = inward(p, phase, centres, on[slot]);
+		if (i < 0) return false;
+		index[slot] = (uint16_t)i;
+		filled |= 1u << slot;
+	}
+	return filled == 0xFFFF;
+}
+
+void panels_mark(const TileGrid *g, int tx, int ty, uint8_t *mark) {
+	int phase, A, B, a, b;
+	tile_class(g, tx, ty, &phase, &A, &B);
+	/* (a panel's tiles lie within four tiles of each other) */
+	for (int y = ty - 4; y <= ty + 4; ++y)
+		for (int x = tx - 8; x <= tx + 8; ++x) {
+			if (x < 0 || y < 0 || x >= g->tw || y >= g->th) continue;
+			tile_class(g, x, y, &phase, &a, &b);
+			if (a == A && b == B) mark[(size_t)y * g->tw + x] = 1;
+		}
+}

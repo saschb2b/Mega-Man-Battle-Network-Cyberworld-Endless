@@ -907,6 +907,30 @@ static void lay_thin(const TileBook *books, int nbooks, const TileSeams *seams, 
 		if (!((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) && d->shape[i] >> 9) lay_pieces(books, nbooks, g, d, i, true);
 }
 
+/* Replace only a fully surrounded light pad panel, all slots together. */
+static void inset(Laid *d, size_t i, int nbooks, const uint16_t *on) {
+	unsigned a = d->shape[i] >> 18;
+	if ((d->shape[i] & 0x1FF) != 0x1FF || (a & 0x10) || !(a & 0xAA)) return;
+	uint16_t index[PANEL_TILES];
+	for (int k = 0; k < nbooks; ++k) {
+		if (!d->lend[k] || !panels_inset(&d->books[k].panels, a, on, index)) continue;
+		int at = d->pieced[i] >= 0 ? d->pieced[i] : pieced_new(d);
+		if (at < 0) return;
+		d->pieced[i] = (int16_t)at;
+		d->book[i] = (int8_t)k;
+		memset(d->pieces[at].book, k, sizeof d->pieces[at].book);
+		memcpy(d->pieces[at].index, index, sizeof index);
+		return;
+	}
+}
+
+static void inset_pads(Laid *d, int nbooks) {
+	if (!d->g->square_pads || !d->g->nwalks) return;
+	uint16_t on[PANEL_TILES];
+	for (int s = 0; s < PANEL_TILES; ++s) on[s] = d->view[s].on;
+	for (size_t i = 0; i < (size_t)d->w * d->h; ++i) inset(d, i, nbooks, on);
+}
+
 /* (dev) Tile (tx, ty) as laid, for CYBERWORLD_TILE_AT (docs/devtools/tile-test.md). */
 static void print_laid(const TileBook *books, const Laid *d, int tx, int ty, size_t i, uint32_t from, const PanelTile *t) {
 	uint32_t shape = t == &nothing ? 0 : books[from >> 16].panels.panel[from & 0xFFFF].shape;
@@ -954,6 +978,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 	follow_edges(&d);
 	lift_loose(&d);
 	keep_to_whole(g, &d);
+	inset_pads(&d, nbooks);
 	int tiles = 0;
 	for (int ty = 0; ty < g->th; ++ty)
 		for (int tx = 0; tx < g->tw; ++tx) {
@@ -968,16 +993,4 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 		}
 	laid_close(&d);
 	return tiles;
-}
-
-void panels_mark(const TileGrid *g, int tx, int ty, uint8_t *mark) {
-	int phase, A, B, a, b;
-	tile_class(g, tx, ty, &phase, &A, &B);
-	/* (a panel's tiles lie within four tiles of each other) */
-	for (int y = ty - 4; y <= ty + 4; ++y)
-		for (int x = tx - 8; x <= tx + 8; ++x) {
-			if (x < 0 || y < 0 || x >= g->tw || y >= g->th) continue;
-			tile_class(g, x, y, &phase, &a, &b);
-			if (a == A && b == B) mark[(size_t)y * g->tw + x] = 1;
-		}
 }

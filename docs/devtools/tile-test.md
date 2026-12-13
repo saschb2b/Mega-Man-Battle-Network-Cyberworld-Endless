@@ -3,7 +3,7 @@ type: Tool
 title: "Tile test: clean tiles in every area"
 description: "`python3 build.py tiles [SEEDS]` runs the atlas over every area and layout, lists each area's breaks in its picture, tiles drawn off and seams per 100 panels with reasons, and fails where a layer got worse than the baseline."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:02:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T20:03:29Z }
 ---
 
 # Tile test: clean tiles in every area
@@ -836,6 +836,35 @@ to 14,337 and nicks from 7,092 to 6,045, both down on every layer.
 Seams fell from 4,279 to 2,906. Seed 36261 gained one. No holes were
 left. [The map comparison](map-use.md) counts the original groups
 kept together and the distinct pictures lost.
+
+### Town's wide platform floors, 13 December 2026
+
+The source grid for Town 3 (`src_b35_91_2.txt` in the atlas) shows a
+single centre inside a ring of eight lighter panels on each 3×3 square.
+A larger platform used that centre several times side by side. Its
+diagonal lines broke up where they met. See layer 1 of seed 8 with
+`--net-biome x16` at (46, 30).
+
+During drawing only, alternate the centre and the light panel where
+at least two adjacent panels are also inside the rim. Keep isolated
+centres and the ends of narrow blocks. A light panel surrounded by pad
+floor needs the inner sides of its source panels. `panels_inset` takes
+all sixteen slots from one book or leaves the usual pick in place.
+It favours the side under the tile, then the uphill side, away from
+the face. Using the outside halves repeated little pieces of frame.
+
+On the 40 layers of `atlas a16 10` against 4ca45fa7c, off-near tiles
+fell from 3,552 to 323, breaks from 14,337 to 11,364, nicks from 6,045
+to 5,851 and seams from 2,906 to 2,847. All coordinate hashes matched
+and no holes remained. The two depth-five fields in #1161 went from
+170 and 137 off-near tiles to 5 and 7. On the eight baseline layers,
+breaks fell from 2,916 to 2,314 and off-near tiles from 713 to 64.
+All eight passed the previous limits before their rows were refreshed.
+
+The [map comparison](map-use.md) counted the same distinct pictures
+from each original. The short cuts at stepped rims still need attention
+(#1162). Sixteen layers gained nicks. Route seed 28342 gained one break
+and two layers kept the same count. The other 37 lost breaks.
 
 ## Where two floors cross in the picture
 

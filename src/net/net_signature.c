@@ -140,6 +140,31 @@ static void carve_lagoon(int x, int y, int w, int h) {
 	carve_void(x + 3 + rng_range(0, w - 6 - pw), y + 3 + rng_range(0, h - 6 - ph), pw, ph);
 }
 
+/* A ring with the same footprint and middle spur, made of three-by-three
+ * platforms four apart. Keep it one room, anchored on the plate across
+ * from the middle spur (on the road between two plates on a small ring). */
+int sig_plate_ring(int x, int y, int side) {
+	int last = side - 3;
+	for (int j = 0; j <= last; j += 4)
+		for (int i = 0; i <= last; i += 4) {
+			carve_shape(SHAPE_RECT, x + i, y + j, 3, 3);
+			if (i < last && (!j || j == last)) put(x + i + 3, y + j + 1);
+			if (j < last && (!i || i == last)) put(x + i + 1, y + j + 3);
+		}
+	int r = add_room(x, y, side, side, ROOM_FIELD);
+	if (r < 0) return -1;
+	layer.sig_room = r;
+	int d = side == 11 ? rng_range(0, 3) : DIR_E;
+	int mx = x + side / 2, my = y + side / 2;
+	layer.rooms[r].ax = mx - dir_dx[d] * (side / 2 - 1);
+	layer.rooms[r].ay = my - dir_dy[d] * (side / 2 - 1);
+	if (side == 11) {
+		put(mx + dir_dx[d] * 2, my + dir_dy[d] * 2);
+		add_room(mx - 1, my - 1, 3, 3, ROOM_PAD);
+	}
+	return r;
+}
+
 int sig_carve(int sig, int biome, int x, int y, int w, int h) {
 	int bridge = -1;
 	switch (sig) {

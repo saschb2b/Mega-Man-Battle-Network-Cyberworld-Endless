@@ -139,6 +139,67 @@ void bridge_l(int ax, int ay, int bx, int by, bool x_first) {
 	}
 }
 
+/* Use floor occupancy alone. A path can change colour at its join and
+ * the platform can carry an emblem. Neither divides the floor. */
+static bool filled_square(const uint8_t *p, int span) {
+	for (int y = -1; y <= 1; ++y)
+		for (int x = -1; x <= 1; ++x)
+			if (!p[y * span + x]) return false;
+	return true;
+}
+
+static bool centred_exits(const uint8_t *p, int span) {
+	for (int i = -1; i <= 1; i += 2)
+		for (int j = -1; j <= 1; j += 2)
+			if (p[2 * i * span + j] || p[i * span + 2 * j]) return false;
+	return true;
+}
+
+/* Count only runs the layout can use. A long street is not a short
+ * spur even if the first three panels look like one. */
+static int clear_run(const uint8_t *grid, int span, int x, int y, int d) {
+	int across = dir_dx[d] ? span : 1;
+	for (int k = 2; k <= PLATE_RUNS + 2; ++k) {
+		int i = x + k * dir_dx[d], j = y + k * dir_dy[d];
+		if (i < 0 || j < 0 || i >= span || j >= span) return 0;
+		const uint8_t *p = grid + j * span + i;
+		if (!*p || p[across] || p[-across]) return k - 2;
+	}
+	return 0;
+}
+
+void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
+	*out = (PlateProfile){ 0 };
+	for (int y = 2; y < span - 2; ++y)
+		for (int x = 2; x < span - 2; ++x) {
+			const uint8_t *p = grid + y * span + x;
+			if (!*p || !filled_square(p, span)) continue;
+			out->centres++;
+			if (!centred_exits(p, span)) continue;
+			out->plates++;
+			for (int d = 0; d < 4; ++d) {
+				int length = clear_run(grid, span, x, y, d);
+				if (length) out->runs[length - 1]++;
+			}
+		}
+}
+
+/* A whole plate with a centred path can still lose a corner when the
+ * legalizer adjusts a nearby junction. Keep its nine panels and its
+ * entrances together. Leave the paths beyond them free to change. */
+void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]) {
+	for (int y = 2; y < MAP_H - 2; ++y)
+		for (int x = 2; x < MAP_W - 2; ++x) {
+			const uint8_t *p = &layer.cell[y][x];
+			if (!*p || !filled_square(p, MAP_W) || !centred_exits(p, MAP_W)) continue;
+			for (int j = -2; j <= 2; ++j)
+				for (int i = -2; i <= 2; ++i) {
+					if (abs(i) + abs(j) < 4) keep[y + j][x + i] = 1;
+					if (abs(i) < 2 && abs(j) < 2) pads[y + j][x + i] = 1;
+				}
+		}
+}
+
 int pad_spur(int x, int y, int d, int len) {
 	int sx = dir_dx[(d + 1) % 4], sy = dir_dy[(d + 1) % 4];   /* across */
 	int px = x + dir_dx[d] * (len + 2), py = y + dir_dy[d] * (len + 2);   /* the pad's middle */

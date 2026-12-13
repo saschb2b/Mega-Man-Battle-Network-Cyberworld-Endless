@@ -8,6 +8,7 @@
 #include "debug.h"
 #include "judge_tree.h"
 #include "legal.h"
+#include "panels.h"
 #include "props.h"
 #include "stairs.h"
 #include "tilemap.h"
@@ -191,6 +192,29 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+/* Only the inner half of each side faces the centre of a square.
+ * Both halves have to fit before either can replace the old panel. */
+static void inset(void) {
+	TilePanel side[2] = { 0 };
+	PanelTile tile = { .mask = UINT64_MAX, .e0 = 1 };
+	TilePanels p = { .panel = side, .n = 2, .tile = &tile, .ntile = 1 };
+	memset(p.slot, -1, sizeof p.slot);
+	uint16_t on[PANEL_TILES] = { 0 }, index[PANEL_TILES];
+	for (int i = 0; i < PANEL_TILES; ++i) p.slot[i * 4] = (int8_t)i;
+	side[0].shape = PANEL_SHAPE(0x08, 0x10, 0x18);
+	side[1].shape = PANEL_SHAPE(0x20, 0x10, 0x30);
+	assert(panels_inset(&p, 0x28, on, index));
+	for (int i = 0; i < PANEL_TILES; ++i) assert(index[i] == (i >= PANEL_TILES / 2));
+	side[1].tile[15] = PANEL_NO_TILE;
+	assert(!panels_inset(&p, 0x28, on, index));
+	side[1].tile[15] = 0;
+	tile.e1 = 2;
+	assert(!panels_inset(&p, 0x28, on, index));
+	tile.e1 = 0;
+	tile.mask ^= 1;
+	assert(!panels_inset(&p, 0x28, on, index));
+}
+
 static void solid_rim(void) {
 	uint8_t pixels[64], art[64];
 	memset(pixels, 1, sizeof pixels);
@@ -354,6 +378,7 @@ int main(void) {
 	TileGrid grid = { .tw = 32, .th = 24, .face = 24 };
 	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
+	inset();
 	pad_sides();
 	crossing();
 	judge_tree();
