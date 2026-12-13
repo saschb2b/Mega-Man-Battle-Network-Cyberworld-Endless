@@ -1,25 +1,18 @@
-/* Generated layers as game maps.
- *
- * Tiles: each tile takes a pair of layer entries the area's original map
- * uses at the same place in a panel with the same or the nearest floor
- * around it, checked pixel by pixel (tiles.c).
- *
- * Walls: the game's collision is a list of wall cells (8x8 world units) keyed
- * by row * 254 + column (both offset by 127), each pointing to a 4-byte shape
- * (lowest z, flag, height, type). Panel edges run through cell centres; a
- * cell is floor when its centre is inside floor panels, and the cells around
- * the floor get the wall types the original maps use: 1 NE, 2 SW, 3 SE, 4 NW
- * edges and 5 E, 6 S, 7 N, 8 W outer corners.
- *
- * Here the panels' kinds, the floor's tiles and the map written and built;
- * an area's maps learned is netmap_learn.c's, their scenery pasted
- * netmap_paste.c's, the set pieces' cells netmap_extra.c's. */
+/* Generated layers as game maps. tiles.c picks the original pair at the
+ * same panel position with the closest floor around it, pixel by pixel.
+ * Wall cells (8x8 world units) use row * 254 + column, both offset by 127.
+ * Each points to four bytes (lowest z, flag, height, type). Panel edges
+ * run through cell centres. Centres inside are floor. The bordering cells
+ * use 1 NE, 2 SW, 3 SE, 4 NW for edges and 5 E, 6 S, 7 N, 8 W for corners.
+ * netmap_learn.c learns the maps, netmap_paste.c sets scenery and
+ * netmap_extra.c handles set pieces. */
 #include "netmap.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "aquarium.h"
 #include "bn6.h"
 #include "bn6_map.h"
 #include "bytes.h"
@@ -32,6 +25,7 @@
 #include "netmap_pads.h"
 #include "netmap_paste.h"
 #include "netmap_roads.h"
+#include "run.h"
 #include "tilemap.h"
 #include "voids.h"
 #include "xbackdrop.h"
@@ -573,6 +567,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_unfoot_breaks(tw, th);
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */
 	netmap_scenery = decor_place(&L->decor, map, tw, th, nm_cur->seed);
+	if (L->def == net_area_def(BIOME_AQUARIUM_COMP)) netmap_scenery += aquarium_rows(&L->decor, map, tw, th, nm_cur->seed);
 	return map;
 }
 
