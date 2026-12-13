@@ -209,6 +209,9 @@ extern Layer layer;
 typedef struct {
 	uint16_t centres, plates, runs[PLATE_RUNS];
 	uint16_t street;   /* longest pair of streets with alternating links */
+	uint8_t rings;   /* consecutive paths around a hub, one opening apiece */
+	uint16_t spokes;   /* one bit per direction per ring, innermost first */
+	uint16_t docks, bare;   /* one-panel dead ends and sides with no floor */
 } PlateProfile;
 
 /* A square grid of span by span panels, zero void, every other

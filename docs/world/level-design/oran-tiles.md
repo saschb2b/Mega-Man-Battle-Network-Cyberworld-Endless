@@ -3,7 +3,7 @@ type: Feature
 title: "Oran Area's tiles"
 description: "BN5's Oran Area drawn on generated layers: what its maps draw (octagon hubs, never a bare side), the kinds of breaks its layers showed, the drawing taken (hubs one floor with their circuits, lay 11, hub cells worn to circuits drawn as circuits: 332 to 241 breaks per 100 panels) and what is left."
 tags: [world, level-design, tiles, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T18:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T21:37:47Z }
 sources:
   - id: bn5-maps
     resource: "BN5 Team Colonel (USA), Oran Area 2 (0x90:3) and Oran Area 1 (0x90:2), drawn by `--atlas DIR:a4:2`"
@@ -47,6 +47,24 @@ surveyed by eye beside the generated layers:
   warp pads, which lend no tiles off the hubs (`skip_styles`).
 - Grey sprigs behind the planks' upper edges, which no layer can set
   ([side pieces](side-pieces.md), What Oran Area sets round its floors).
+
+## Hubs in the layout
+
+The [generator](generator.md) takes its platform counts from Oran Area
+2, the lead. In the Team Colonel atlas (`a4:10`, 13 December 2026),
+all eleven full three-by-three centres on its base grid have clear
+corners. Nineteen sides end in a single panel. Four read as empty
+because the grid omits some styles, including the planks and arrow
+panel above. Area 1 still lends tiles. Neither its base grid nor the
+raised grids have a complete square under this test. Each height is
+counted separately.
+
+On the route in #1147 (area 23, depth 2, seed 10932), the change from
+78ea0e5 takes two whole squares to five and one occupied side to
+fourteen, including eight docks. The [five-by-five floor match](../../devtools/map-use.md)
+rises from 6.2% to 23.8%. The walks to the exit and dealers still have two lineups,
+over 82 panels instead of 35. The player can walk on the docks. The same [stair
+checks](heights.md) still exclude the off-grid ramps.
 
 ## The breaks it showed
 

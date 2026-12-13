@@ -81,6 +81,13 @@ class MapUse(unittest.TestCase):
         path.write_text('aaabaaa\naaabaaa\naaa.aaa\n')
         self.assertEqual(map_use.square_links(path, True), (0, 0))
 
+    def test_hub_sides(self):
+        path = self.directory / 'sides.txt'
+        path.write_text('.PPP.PPP.\nbPPPbPPPb\n.PPP.PPP.\n......b..\n.....bb..\n')
+        self.assertEqual(map_use.hub_counts(path, True), (2, 1, 5, 2))
+        path.write_text('aaa.\naaab\naaab\n')
+        self.assertEqual(map_use.hub_counts(path, True), (0, 0, 0, 0))
+
     def test_common_pattern_can_be_present_but_scarce(self):
         original = {'b.bbbbb.b': 8, '....b....': 1, '...bbb...': 1}
         sample = {'b.bbbbb.b': 10, '...bbb...': 90}

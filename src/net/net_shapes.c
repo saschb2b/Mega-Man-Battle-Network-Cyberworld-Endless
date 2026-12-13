@@ -168,6 +168,41 @@ static int clear_run(const uint8_t *grid, int span, int x, int y, int d) {
 	return 0;
 }
 
+/* A ring leaves one opening away from the axes, so a spoke can
+ * still cross it. Walk each corner once. */
+static bool open_ring(const uint8_t *p, int span, int r) {
+	int gaps = 0;
+	for (int d = 0; d < 4; ++d) {
+		int a = (d + 1) % 4;
+		for (int t = -r; t < r; ++t) {
+			int i = r * dir_dx[d] + t * dir_dx[a], j = r * dir_dy[d] + t * dir_dy[a];
+			if (!p[j * span + i] && (!t || ++gaps > 1)) return false;
+		}
+	}
+	return gaps == 1;
+}
+
+/* Remember the spokes leading into each circuit of the deepest nest.
+ * The outermost square must fit across the window. */
+static void hub_rings(PlateProfile *out, const uint8_t *grid, int span, int x, int y) {
+	const uint8_t *p = grid + y * span + x;
+	unsigned spokes = 0;
+	_Static_assert(WIN_U < 18, "one nibble per circuit in PlateProfile.spokes");
+	for (int r = 3; 2 * r <= WIN_U && x >= r && y >= r && x + r < span && y + r < span; r += 2) {
+		if (!open_ring(p, span, r)) break;
+		unsigned mask = 0;
+		for (int d = 0; d < 4; ++d)
+			if (p[(r - 1) * (dir_dx[d] + span * dir_dy[d])]) mask |= 1u << d;
+		if (!mask) break;
+		int n = r / 2;
+		spokes |= mask << (4 * (n - 1));
+		if (n > out->rings) {
+			out->rings = (uint8_t)n;
+			out->spokes = (uint16_t)spokes;
+		}
+	}
+}
+
 void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 	*out = (PlateProfile){ 0 };
 	for (int y = 2; y < span - 2; ++y)
@@ -177,9 +212,13 @@ void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 			out->centres++;
 			if (!centred_exits(p, span)) continue;
 			out->plates++;
+			hub_rings(out, grid, span, x, y);
 			for (int d = 0; d < 4; ++d) {
 				int length = clear_run(grid, span, x, y, d);
 				if (length) out->runs[length - 1]++;
+				int step = dir_dx[d] + dir_dy[d] * span;
+				if (!p[2 * step]) out->bare++;
+				else if (length == 1 && !p[3 * step]) out->docks++;
 			}
 		}
 }
@@ -217,6 +256,22 @@ void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]) {
 					if (abs(i) < 2 && abs(j) < 2) pads[y + j][x + i] = 1;
 				}
 		}
+}
+
+/* For an unused hub side, draw between a one-panel dock and open
+ * space as often as the lead map did. A dock is walked on. Keep its
+ * flanks and its end clear so it cannot make a shortcut. */
+void hub_docks(const PlateProfile *p) {
+	if (!p || !p->docks) return;
+	for (int i = 0; i < layer.nrooms; ++i) {
+		const Room *r = &layer.rooms[i];
+		if (r->w != 3 || r->h != 3) continue;
+		for (int d = 0; d < 4; ++d) {
+			int x = r->ax + 2 * dir_dx[d], y = r->ay + 2 * dir_dy[d];
+			if (!box_free(x + dir_dx[d], y + dir_dy[d], 1, 1, 1) || !win_in(x, y)) continue;
+			if (rng_range(1, p->docks + p->bare) <= p->docks) put(x, y);
+		}
+	}
 }
 
 int pad_spur(int x, int y, int d, int len) {
