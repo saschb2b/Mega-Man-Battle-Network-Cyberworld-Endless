@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: devtools/tile-test.md (visible panels and the ends of straight walkways at framed squares), code/tests.md (the walkway and foreground checks).
 * **Update**: world/level-design/heights.md (projected stair tiles and clean landings), rom/graphics.md (the original maps' priority rectangles), devtools/tile-test.md (matching visible edges and checking the 298 layers), devtools/scenarios.md (fieldpriority and the stair walk), code/tests.md (layer art and stair tests), research/sources.md (the report of MegaMan hidden at a stair, #1128).
 * **Update**: devtools/map-use.md (what each generated layer shares with the original maps, measured both ways), code/tools.md (the local map comparison), code/tests.md (its synthetic atlas).
 * **Update**: game/real-op.md (the live dock, field and charge after a spend), engine/emulation/thread.md (Real Operation's wait while drawing on New 3DS), rom/battle.md (the full flag stops the gauge tick), research/sources.md (pvanstra's report, issue #1130).
