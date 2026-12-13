@@ -510,6 +510,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	 * own; where an area has none, a walkway's end at a room is no piece of
 	 * its maps: TILE_JOINS) */
 	grid.plain_ends = !joints;
+	grid.square_pads = L->def->styles & TILES_SQUARE_PADS;
 	grid.rules = netmap_rules_forced | (L->def->lay & (LAY_RULES | LAY_RIM_OWN | LAY_PADS_WHOLE | LAY_ROOMS_OVER));
 	grid.roads = L->road; grid.nroads = L->nroads;
 	grid.gaps_apart = L->def->styles & TILES_GAPS_APART;

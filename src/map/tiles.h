@@ -127,6 +127,7 @@ typedef struct {
 	const struct TileBook *roads; int nroads;   /* the books of the area's roads, its TILE_ROAD panels' (NULL: it has none) */
 	unsigned rules;    /* the thin books' rules of laying that hold here though the books are not thin (LAY_*, panels_lay.c) */
 	bool thin;         /* its books are thin (a road's): a panel taken up for how it meets its neighbours is laid again from another that meets them (panels_lay.c) */
+	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
 } TileGrid;
 
 /* TileGrid.rules: an end's panels lend a panel that is no end nothing; a

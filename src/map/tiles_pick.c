@@ -197,6 +197,23 @@ static const Columns *columns(const TileGrid *g, int tx, int ty) {
 	return cs;
 }
 
+/* The panels a tile actually sees. A column stops at the first floor:
+ * its top or face hides everything behind it. Keep the centre as well
+ * so the tile still belongs to the right material. */
+unsigned tl_visible(const TileGrid *g, int tx, int ty, unsigned occupied) {
+	const Columns *cs = columns(g, tx, ty);
+	unsigned seen = 0x10;
+	for (int i = 0; i < cs->n; ++i) {
+		const PixCol *col = &cs->col[i];
+		for (int j = 0; j < col->n && col->k[j] != 0xFF; ++j) {
+			unsigned bit = 1u << col->k[j];
+			seen |= bit;
+			if (occupied & bit) break;
+		}
+	}
+	return seen;
+}
+
 /* What a pixel shows of floors (a, b): 0 nothing, else which panel, whether
  * its top or its side face, and its material; 0xFF what does not tell
  * (beyond the 3x3, or under a face, where legs hang alike). */
