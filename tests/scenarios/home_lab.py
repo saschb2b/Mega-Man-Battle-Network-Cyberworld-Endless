@@ -36,7 +36,35 @@ LEAVE = [
 ]
 
 
+# lab open skips the keeper but uses only this profile's battle data.
+RETURN = ('restart', '--scene home --run-depth 7 --seed 3')
+ROSTER = ARRIVED + [('do', 'lab open; wait 60')]
+
 MANY = {
+    'first-guardian-copy': dict(
+        GUARDS="Facing HeatMan EX once opens just EX, even if the player quits at his card. Facing V1 later keeps both copies.",
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 6 --guardian 1 --setup short,0,4,0 --dev quiet',
+        STEPS=[
+            ('expect', 'version=1'),
+            ('until', 'card=title', 4000),
+            ('expect', 'cardsays~HeatMan EX'),
+            RETURN, *ROSTER,
+            ('expect', 'labcopy=navi 1 versions 02 wins 0'),
+            ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev quiet,onehit'),
+            ('until', 'guardian=HeatMan beaten', 6000),
+            RETURN, *ROSTER,
+            ('expect', 'labcopy=navi 1 versions 03 wins 1'),
+        ],
+    ),
+    'older-guardian-loss': dict(
+        GUARDS="An older record with one loss to EraseMan and no version gives his first copy.",
+        START='--scene home --run-depth 7 --seed 3 --dev veteran',
+        STEPS=[
+            ('do', 'mash A 450'), FREE, ('do', 'lab open; wait 60'),
+            ('do', 'press DOWN; wait 20; press DOWN; wait 20'),
+            ('expect', 'labcopy=navi 4 versions 01 wins 0'),
+        ],
+    ),
     'no-keeper-without-battle-data': dict(
         GUARDS="A first profile's Lan's HP has no Battle Lab: nobody stands at its place.",
         START='--scene home --run-depth 7 --seed 3',

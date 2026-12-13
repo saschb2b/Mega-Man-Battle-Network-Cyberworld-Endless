@@ -1,6 +1,11 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: world/level-design/side-pieces.md (Aquarium Comp's rows of shells, stars and coral between its water lanes), code/net-and-map.md (the Aquarium's scenery pass), code/tests.md (the two diagonals and a blocked row).
+* **Update**: engine/stereo.md (depth at the shadow on both sides, before the HP digits appear and on all three rows in both eyes, #1158).
+* **Update**: game/battle-lab.md (a guardian's copy at the first meeting in each version, even on a loss), GUIDE.md (practice at home and the separate NaviCode), code/director.md (the Lab roster), devtools/agents-tools.md (the selected copy and its versions).
+* **Update**: game/battle-lab.md (how the builder shows versions, records, open places and the current set).
+* **Update**: world/level-design/generator.md (Robot Control's single-panel links), devtools/map-use.md (counting linked squares in the original maps and 90 generated layers), devtools/tile-test.md (white arcs at real walkway mouths), code/tools.md (square counts in the map report), code/tests.md (pad placement, directions and links).
 * **Update**: devtools/tile-test.md (how Seaside, Sky and Green keep overlapping floors apart and the seam cost on Seaside), devtools/map-use.md (110 layers against their six source maps), code/tests.md (two floors crossing in a tile).
 * **Update**: devtools/tile-test.md (Town walkway ends and joins across 40 layers), devtools/map-use.md (panel frequencies and warp fragments), code/tests.md (source choice, rim ownership and pattern frequency), code/tools.md (underused patterns in the map report).
 * **Update**: devtools/tile-test.md (Town walkway ends and spacing, 40 layers), devtools/map-use.md (what each Town map lends before and after), code/tests.md (floor edits and locks).

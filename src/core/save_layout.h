@@ -104,7 +104,7 @@ _Static_assert(offsetof(Profile, data_count) == 296, "Profile.data_count save of
 _Static_assert(offsetof(Profile, data_versions) == 552, "Profile.data_versions save offset changed");
 _Static_assert(offsetof(Profile, lab_met) == 808, "Profile.lab_met save offset changed");
 _Static_assert(offsetof(Profile, lab_sent) == 809 && offsetof(Profile, lab_slot) == 811, "Profile.lab_sent save offset changed");
-_Static_assert(offsetof(Profile, navi_beaten) == 980 && sizeof ((Profile *)0)->navi_beaten == RIVAL_NAVIS, "Profile.navi_beaten save layout changed");
+_Static_assert(offsetof(Profile, lab_navi_versions) == 980 && sizeof ((Profile *)0)->lab_navi_versions == RIVAL_NAVIS, "Profile.lab_navi_versions save layout changed");
 _Static_assert(offsetof(Profile, lab_folder_on) == 1047 && offsetof(Profile, lab_folder) == 1048, "Profile.lab_folder save layout changed");
 _Static_assert(offsetof(Profile, heard) == 1108, "Profile.heard save offset changed");
 _Static_assert(offsetof(Profile, forms_open) == 1110 && offsetof(Profile, last_form) == 1112 && offsetof(Profile, form_best) == 1114 &&

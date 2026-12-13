@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "aquarium.h"
 #include "bn6.h"
 #include "bn6_map.h"
 #include "bytes.h"
@@ -24,6 +25,7 @@
 #include "netmap_pads.h"
 #include "netmap_paste.h"
 #include "netmap_roads.h"
+#include "run.h"
 #include "tilemap.h"
 #include "voids.h"
 #include "xbackdrop.h"
@@ -566,6 +568,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_unfoot_breaks(tw, th);
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */
 	netmap_scenery = decor_place(&L->decor, map, tw, th, nm_cur->seed);
+	if (L->def == net_area_def(BIOME_AQUARIUM_COMP)) netmap_scenery += aquarium_rows(&L->decor, map, tw, th, nm_cur->seed);
 	return map;
 }
 
