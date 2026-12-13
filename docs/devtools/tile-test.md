@@ -3,7 +3,7 @@ type: Tool
 title: "Tile test: clean tiles in every area"
 description: "`python3 build.py tiles [SEEDS]` runs the atlas over every area and layout, lists each area's breaks in its picture, tiles drawn off and seams per 100 panels with reasons, and fails where a layer got worse than the baseline."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T13:12:11Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T14:13:33Z }
 ---
 
 # Tile test: clean tiles in every area
