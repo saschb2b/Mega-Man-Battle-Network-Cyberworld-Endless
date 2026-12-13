@@ -79,6 +79,10 @@ void panels_drop_pads(TilePanels *p);
 /* Once an area's books are settled: their tiles' colours freed. */
 void panels_settle(TilePanels *p);
 
+/* A complete light interior panel, from the inward halves of one book's
+ * framed pads. On success, the source panel index for each tile slot. */
+bool panels_inset(const TilePanels *p, unsigned centres, const uint16_t *on, uint16_t *index);
+
 /* ---- laying (tilemap.c) ---- */
 
 /* The floor's panels that an original's panel draws whole, laid, and the
