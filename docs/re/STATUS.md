@@ -39,6 +39,7 @@ Updated 13 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 
 ## Since the last update (12 Dec 2026)
 
+- 13 Dec 2026: Judge Tree Comp 3's second tile plane separates the tree, console and roots from the walkway middles with one blank row. Verified by comparing the two atlas views and counting the 385 entries above that row in Gregar (docs/rom/net-maps.md, Judge Tree).
 - 13 Dec 2026: The original maps' priority rectangles (BN6_MAP_PRIORITY, 0x08034460, 12 rows to 0x080345E0, docs/rom/graphics.md) take precedence over coordinate section 2. Weather Comp 1's z 0 rectangle hid MegaMan at a generated stair's foot (#1128). Verified in Gregar at 0x08035694 and with layer-stairs, seed 8, priority 3 before and 2 after clearing the layer slot's rows.
 
 ## Experiments
