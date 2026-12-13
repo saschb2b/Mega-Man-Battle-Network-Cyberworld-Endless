@@ -7,10 +7,28 @@
 #include "debug.h"
 #include "judge_tree.h"
 #include "legal.h"
+#include "props.h"
 #include "stairs.h"
 #include "tilemap.h"
 #include "tiles_learn.h"
 #include "tiles_parts.h"
+
+/* The four projecting sides, with and without a connecting path. */
+static void pad_sides(void) {
+	PadSides s = { 0 };
+	for (int d = 0; d < 4; ++d) {
+		int x = d == 0 || d == 3 ? 44 : -44, y = d < 2 ? 20 : -20;
+		s.tile[d][0][2][3] = 7;
+		s.tile[d][1][2][3] = 9;
+		assert(props_pad_side(&s, 1u << d, x, y) == 9);
+		assert(props_pad_side(&s, 15u ^ (1u << d), x, y) == 7);
+	}
+	memset(&s, 1, sizeof s);
+	assert(!props_pad_side(&s, 15, 4, 4));
+	assert(!props_pad_side(&s, 15, 76, 4));
+	assert(!props_pad_side(&s, 15, 52, 36));
+	assert(!props_pad_side(NULL, 15, 44, 20));
+}
 
 /* A half tile on the front plane above a solid, different floor. */
 static void crossing(void) {
@@ -307,6 +325,7 @@ int main(void) {
 	TileGrid grid = { .tw = 32, .th = 24, .face = 24 };
 	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
+	pad_sides();
 	crossing();
 	judge_tree();
 	ramp(false, false);
