@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: game/real-op.md (the live dock, field and charge after a spend), engine/emulation/thread.md (Real Operation's wait while drawing on New 3DS), rom/battle.md (the full flag stops the gauge tick), research/sources.md (pvanstra's report, issue #1130).
 * **Update**: world/level-design/rush-gaps.md (the trigger row at the mouth for BN6's reach, the rows inside for Wide and the four walks across, issue #1129).
 
 ## 2026-12-12

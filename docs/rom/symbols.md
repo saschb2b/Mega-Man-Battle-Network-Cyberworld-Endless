@@ -100,14 +100,14 @@ how to verify it.
 | --- | ---: | ---: | ---: |
 | Code (routines, hooks, instructions) | 499 | 52 | 199 |
 | ROM data (tables, text, literals) | 392 | 311 | 257 |
-| ROM, code or data not told | 824 | 827 | 415 |
+| ROM, code or data not told | 826 | 827 | 415 |
 | RAM (variables, structures) | 158 | 67 | 43 |
 | I/O registers | 4 | 0 | 0 |
 | Fields of structures | 201 | 47 | 3 |
 | Event flags | 39 | 3 | 3 |
 | Values of fields | 121 | 16 | 3 |
 | Constants, sizes and counts | 715 | 306 | 416 |
-| All | 2953 | 1629 | 1339 |
+| All | 2955 | 1629 | 1339 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
@@ -115,7 +115,7 @@ how to verify it.
 | Shops and traders | 54 | 0 | 0 |
 | NaviCust | 22 | 2 | 1 |
 | Chips and folders | 428 | 286 | 136 |
-| Battle | 699 | 485 | 380 |
+| Battle | 701 | 485 | 380 |
 | Text and fonts | 49 | 8 | 4 |
 | Sound | 33 | 30 | 14 |
 | Maps and the overworld | 172 | 42 | 31 |
