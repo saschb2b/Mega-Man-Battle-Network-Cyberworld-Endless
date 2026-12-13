@@ -478,6 +478,13 @@ static void look_up(const Ask *a, int tx, int ty, int reach, Look *l) {
 _Static_assert(OUT / 2 == 1 && IN / 2 == 1 && IN <= OUT, "below and inner read up's neighbours");
 
 static bool floor_below(const Ask *a, const Look *l, int tx, int ty, int x, int y) {
+	/* BN6's Undernet clamps rise three pixels above the calibrated rim.
+	 * A side pin lies on the same diamond shifted nine pixels out and
+	 * four down. Only a platform can carry either, never a bridge. */
+	if (a->g->undernet && l->up[y][x + OUT]) {
+		int px = tx * 8 + x, py = ty * 8 + y;
+		if (ask(a, px, py + 3) == TILE_A || ask(a, px + 9, py - 4) == TILE_A || ask(a, px - 9, py - 4) == TILE_A) return true;
+	}
 	return y < 7 ? !l->up[y + 1][x + OUT] : ask(a, tx * 8 + x, ty * 8 + y + OUT / 2) != 0;
 }
 
@@ -651,6 +658,11 @@ void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g) {
 	g->hang = deep > g->dv ? deep - g->dv : 0;
 	/* legs and pedestals, not the faces of floors raised far above */
 	if (g->hang > g->face + HANG_BELOW_FACE) g->hang = g->face + HANG_BELOW_FACE;
+	/* The long spikes occur on bridges alone, below the frequency cut.
+	 * Keep their roots and tips in the same pick, down to pixel 18
+	 * (docs/world/level-design/side-pieces.md, Undernet Zero). */
+	g->undernet = !a->rom && a->group == 0x95;
+	if (g->undernet && g->hang < 18 - OUT) g->hang = 18 - OUT;
 }
 
 int tl_cmp_cand(const void *a, const void *b) {

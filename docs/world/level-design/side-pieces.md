@@ -80,7 +80,7 @@ Taken per area as looked at, as every laying rule is
 | BN4's Undernet | the horns in front of its catwalks, 8 looks; behind them, the rows of horns on the first layer (below), both along whole catwalk runs | yes, both |
 | BN4's countries | nothing; its one thing off the floor, two sockets on platforms' rims joined by a cable through the void, is a set piece no cut takes (below) | no |
 | The Undernet (Undernet 1-3) | its fire bowls beside floors and bridges, alone, in twos and threes: 9 looks, and Undernet Zero's 4; behind upper edges on the second layer, gripping none, a row of five along a walkway, a bowl each, and two alone by its exits: 7 looks (below); the two in a raised ring's holes stand behind no edge and fit no layer (below) | yes, both |
-| Undernet Zero | its fire bowls in threes, 4 looks, and the Undernet's 9; the rest round its floors is drawn into its rims and its bridges' faces, which no cut separates: its rims' clamps and corner pins, and the long spikes under its bridges, tried past the laid depth and not placed (below) | the bowls |
+| Undernet Zero | its fire bowls in threes, 4 looks, and the Undernet's 9; the rest round its floors is drawn into its rims and its bridges' faces, which no cut separates: its rims' clamps and corner pins, and the long spikes under its bridges, kept by the tile pick in both Undernets (below) | the bowls and the floor's own details |
 | BN5's SciLab Area | nothing; its wire tufts behind its circuits' upper edges are drawn into a rim no layer draws (below) | no |
 | BN5's ACDC Area | nothing; its wire tufts behind its blue walkways' upper edges are drawn into a rim no layer draws, its layers laying no blue walkway (below) | no |
 | The Nest (Underground 1-2) | its crystals and their rubble beside its rims, on the second layer: behind upper edges and under lower ones (below), 17 looks; its lone spires fit no layer | yes |
@@ -988,25 +988,26 @@ layer's floor), the warp hubs' discs, the exit arrows on all nine, board
 5's zigzag walkway and board 2's raised hub (issue #505's kinds 3 to 5),
 and the panels' middles, which the looks cover.
 
-## What Undernet Zero sets round its floors (bowls set; measured on the map and the atlas)
+## What Undernet Zero sets round its floors (measured on the map and the atlas)
 
-Undernet Zero's map (0x95:1, the atlas's `6`) shows its layers 57% of its
-different tile pictures (two seeds a layout: 386 of 673). Its fire bowls
-are on its layers already (above, Pieces the game animates). Of the
-rest, what is no floor (its raised plateaus, their ramps and its two exit
+The first survey of Undernet Zero (0x95:1, the atlas's `6`) found its layers
+drawing 57% of its map's different tile pictures (two seeds a layout,
+386 of 673). The layers already had their fire bowls (above, Pieces
+the game animates). Of the rest, what is no floor (its raised plateaus, their ramps and its two exit
 arrows are issue #505's kinds, left to the owner) is small and drawn into
 the floor's own first-layer tiles, so no cut here separates it:
 
 - **Clamps on its plateaus' upper rims**, a pale clamp at every join of
   two panels along an upper edge (2 by 1 tiles, some 50 in the map).
-  Layers draw a plain stud at those joins.
+  Layers then drew a plain stud at those joins.
 - **Pins at its plateaus' left and right corners** (a tile each, some 40).
 - **Two long spikes under each bridge segment**, hanging from one face (a
-  tile wide, some 60 in the map). Layers draw a row of short stubs under
-  both faces of a bridge instead, and no tips: the map draws the spikes
-  deeper (about 27 pixels under a panel's edge) than its tiles are laid
-  (22: `tl_calibrate` keeps only the legs seen under a quarter of the
-  faces, and the spikes hang under the bridges alone).
+  tile wide, some 60 in the map). Layers then drew a row of short stubs under
+  both faces of a bridge. The first survey estimated the spikes' depth
+  at 27 pixels against 22 laid. The pixel test below measures from the
+  calibrated floor edge. `tl_calibrate` counts only legs seen at least
+  a quarter as often as the common face, and the spikes hang under
+  bridges alone.
 - **Bowls over a rim**: 16 tiles where a bowl and the rim behind it are
   drawn in one tile; a bowl set whole draws them where it stands so.
 
@@ -1026,10 +1027,31 @@ stubs, not the map's spike roots, and where an entry matched it was a
 nearly empty tile, so they floated in the void a panel below the bridge.
 Under a plateau's rims and corners (before the cut kept to bridges) they
 hung red posts and broke the picture (21 to 36 breaks on one layer). It
-was taken out. The spikes, and the clamps and pins with them, need the
-bridges and rims laid as the map draws them, which is the laying's
-([the tile test](../../devtools/tile-test.md), Each area's laying), not a
-side piece's.
+was taken out.
+
+### Keeping the bridges and rims whole (both BN6 Undernets, 13 December 2026)
+
+The renderer keeps all three details in the floor tiles. The same
+pixel limits apply when it learns the maps and when it picks a layer's
+tiles. On 0x95:0 and 0x95:1, `tl_calibrate` places the floor three
+pixels down from the panel grid. The clamps reach three pixels above
+that floor. The corner pins fit inside the platform's diamond shifted
+nine pixels out to either side and four down. `floor_below` allows
+those pixels beside platform floor alone. The bridge spikes reach
+18 pixels below the calibrated edge. With the usual three pixels of
+slack that takes a reach of 15, where counting the common faces gave
+10. The pick can now take a spike's root and tip from the same bridge.
+
+In the [tile test](../../devtools/tile-test.md) over ten layers per area
+(`build.py atlas 5,6 2`), breaks fell from 1,254 to 520 in the Undernet
+and from 805 to 379 in Zero. All twenty
+had fewer breaks and the same coordinate data, with no hole left.
+The layers used 424 of Undernet 1's 745 different tile pictures
+(previously 412) and 388 of Zero's 673 (previously 376). In the game
+at seed 8, depth 8, the spikes hang from the striped planks beside
+the arrival pad in the Undernet. In Zero the clamps follow both back
+edges of the arrival platform and the pin projects from its right
+corner.
 
 ## What BN5's ACDC Area sets round its floors (none set; measured on the maps and the atlas)
 
