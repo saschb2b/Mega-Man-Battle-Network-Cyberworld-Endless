@@ -256,6 +256,19 @@ static void inject_chip(int id, uint16_t boost) {
 	OP.pending_frames = 0;
 }
 
+/* Keys on a threaded core precede the draw. Show the spend with the new
+ * hand, keeping the previous frame's gauge for Overclock's delta. */
+static void spend(int gauge, int cost) {
+	OP.hud_gauge = gauge - cost;
+	wr16(BN6_CUSTOM_GAUGE, (uint16_t)OP.hud_gauge);
+	/* BN6_GAUGE_TICK stops at the full flag even if the value fell.
+	 * Release it as BN6_GAUGE_CLEAR does, keeping the rest of the
+	 * battle's flags and the charge left after this order (#1130). */
+	uint16_t flags = emu_read16(BN6_BATTLE_FLAGS);
+	if (flags & BN6_FLAG_GAUGE_FULL)
+		wr16(BN6_BATTLE_FLAGS, (uint16_t)(flags & ~BN6_FLAG_GAUGE_FULL));
+}
+
 static bool slot_in_pressed(void) {
 	if (OP.pending_chip != 0xFFFF) { audio_sfx(SFX_ERROR); return false; }
 	int gauge = emu_read16(BN6_CUSTOM_GAUGE);
@@ -263,7 +276,7 @@ static bool slot_in_pressed(void) {
 	if (gauge < cost) { audio_sfx(SFX_ERROR); return false; }
 	if (OP.pa_id > 0) {
 		int pa = OP.pa_id;
-		wr16(BN6_CUSTOM_GAUGE, (uint16_t)(gauge - cost));
+		spend(gauge, cost);
 		pa_mark_used(pa);
 		uint16_t boost = (uint16_t)OP.boost_atk;
 		OP.boost_atk = 0;
@@ -278,7 +291,7 @@ static bool slot_in_pressed(void) {
 	uint16_t entry = OP.slot[OP.cursor];
 	if (entry == 0xFFFF) { audio_sfx(SFX_ERROR); return false; }
 	int id = (int)chip_entry_id(entry);
-	wr16(BN6_CUSTOM_GAUGE, (uint16_t)(gauge - cost));
+	spend(gauge, cost);
 	if (op_chip_is_mod(id)) {
 		if (id == BN6_CHIP_ATK10) OP.boost_atk += 10;
 		else if (id == BN6_CHIP_ATK30) OP.boost_atk += 30;
@@ -305,7 +318,7 @@ static bool cycle_pressed(void) {
 	if (OP.cycle_cd > 0 || OP.slot[OP.cursor] == 0xFFFF) { audio_sfx(SFX_ERROR); return false; }
 	int gauge = emu_read16(BN6_CUSTOM_GAUGE);
 	if (gauge < OP_COST_MOD) { audio_sfx(SFX_ERROR); return false; }
-	wr16(BN6_CUSTOM_GAUGE, (uint16_t)(gauge - OP_COST_MOD));
+	spend(gauge, OP_COST_MOD);
 	uint16_t old = OP.slot[OP.cursor];
 	if (chip_recyclable(old) && OP.nspent < BN6_DECK_SIZE) OP.spent[OP.nspent++] = old;
 	OP.slot[OP.cursor] = draw_next();
@@ -331,7 +344,7 @@ void op_battle_arm(bool on, bool overclock, bool lab_exit) {
 }
 
 static bool in_fight_phase(void) {
-	return OP.armed && OP.live && emu_read8(BN6_GAMESTATE) == BN6_SUB_BATTLE && emu_read8(BN6_BATTLE_PHASE) == 0x0C;
+	return OP.armed && OP.live && emu_read8(BN6_GAMESTATE) == BN6_SUB_BATTLE && emu_read8(BN6_BATTLE_PHASE) == BN6_PHASE_FIGHT;
 }
 
 bool op_battle_active(void) { return in_fight_phase(); }
@@ -375,6 +388,7 @@ uint32_t op_battle_keys(uint32_t keys) {
 }
 
 void op_battle_update(void) {
+	OP.hud_front = 0;
 	if (!OP.armed) return;
 	if (OP.live && emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) {
 		OP.live = OP.deck_ready = false;
@@ -395,7 +409,7 @@ void op_battle_update(void) {
 			++OP.pending_frames;
 		}
 	}
-	/* Keep BN6_FLAG_GAUGE_FULL quiet when under full; handle Protocol 3 Overclock! */
+	/* Protocol 3 Overclock */
 	int gauge = emu_read16(BN6_CUSTOM_GAUGE);
 	if (OP.overclock && !battle_paused() && !(emu_read16(BN6_BATTLE_FLAGS) & BN6_TIME_STOP)) {
 		/* FastGauge: double fill delta */
@@ -415,7 +429,10 @@ void op_battle_update(void) {
 		}
 		OP.mood_last = mood;
 	}
-	OP.gauge_last = gauge;
+	/* No reads of the running core in the HUD, including the phase
+	 * check. A wait there also replaced the stereo scene mid-draw. */
+	OP.gauge_last = OP.hud_gauge = gauge;
+	OP.hud_front = op_ai_field();
 }
 
 /* ---- Folder helper: find a missing 3rd chip for a 2/3 PA in the player's folder ---- */

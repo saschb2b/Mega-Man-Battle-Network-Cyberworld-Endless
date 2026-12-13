@@ -1,0 +1,8 @@
+{
+  "feature": "Real Operation",
+  "date": "2026-12-13",
+  "name": "Spending from a full Custom Gauge (issue #1130)",
+  "result": "Verified in Gregar and in draw-waits/real-op. With the full flag set the gauge tick returns before adding charge. Cycling from full left the gauge at 75% for 600 frames. Clearing the full bit on a spend lets both a cycle and a chip charge back to full.",
+  "meaning": "Real Operation keeps the unspent charge and leaves pause, time stop and the other battle flags to the game.",
+  "link": "../rom/battle.md"
+}

@@ -66,6 +66,8 @@ bottom of the screen.
   - `L` / `R`: shift MegaMan's preferred tactical column (`BACK`, `MID`, `FRONT`).
   - When the deck runs empty, non-Mega/Giga Standard chips reshuffle back in so
     long fights never soft-lock.
+  - Spending from full releases the [gauge's full flag](../rom/battle.md)
+    so the game charges again from the amount left (issue #1130).
   - Program Advances are matched live across the 3 slots by reading BN6's own PA
     recipe list (`BN6_PA_LIST_REF`, covering BN6, BN5, and BN4 recipes).
 - **Autonomous MegaMan AI (`src/director/op_battle_ai.c`):**
@@ -73,6 +75,11 @@ bottom of the screen.
   incoming threats on a 6-frame human reaction cadence, respect the player's
   `BACK` / `MID` / `FRONT` column order, align to enemies to fire slotted chips,
   and weave buster/charged shots between chips.
+  The AI reads the field once after the frame and scans actors and attacks
+  once per decision. The [threaded core](../engine/emulation/thread.md)
+  can run the next frame while the HUD draws from that field and the
+  updated hand. The column bracket still shows owned ground even if an
+  obstacle blocks MegaMan's step there.
 - **HUD (`src/director/op_battle_draw.c`):**
   Draws a 240×160 overlay over BN6's battle frame: spatial column bracket on
   the field, 25%/50%/75% quarter ticks on BN6's Custom Gauge, top-right deck
@@ -104,6 +111,11 @@ bottom of the screen.
       element/crest/quarter-cell grid with a spacious mixed-case chip name,
       yellow code, live boosted damage readout, and smooth in-cartridge charge
       fill.
+
+The dock fits in one 240×18 texture, refreshed on a change to the hand,
+cursor, boost, flash, charge shown, HUD style or colour correction. The
+shadow blends over the field each frame. If the renderer cannot draw
+into a texture, the same pieces draw straight onto the canvas.
 
 ## SciLab Link Relay (Protocols 1–3)
 

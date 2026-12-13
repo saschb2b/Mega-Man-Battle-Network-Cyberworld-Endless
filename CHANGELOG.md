@@ -5,6 +5,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Fixed: Real Operation.** Spending a full Custom Gauge on a chip or
+  cycling a slot no longer stops it charging. On New 3DS the chip dock
+  stays in view in 3D and drawing it no longer stalls the battle. Thanks
+  to pvanstra for the report and photo (issue #1130).
 - **Fixed: battles in 3D on the New 3DS.** With the 3D slider up, a Navi
   or virus drawn in several sprites (CircusMan, Gunner) no longer breaks
   into pieces at different depths, and an enemy's HP stays at its feet;

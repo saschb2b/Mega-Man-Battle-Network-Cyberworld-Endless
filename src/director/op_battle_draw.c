@@ -13,15 +13,13 @@
 #include "bn6.h"
 #include "bn6_battle_loop.h"
 #include "bn6_chips.h"
-#include "bn6_panels.h"
 #include "bytes.h"
 #include "chip_entry.h"
 #include "chips.h"
 #include "data.h"
-#include "director_state.h"
-#include "emu.h"
 #include "field_buttons.h"
 #include "gfx.h"
+#include "lcd_canvas.h"
 #include "minifont.h"
 #include "op_battle_state.h"
 #include "pet_look.h"
@@ -228,19 +226,6 @@ static int chip_class_of(int id, bool pa) {
 	return OP_CLS_STD;
 }
 
-/* Frontmost owned column for the spatial column bracket. */
-static int hud_target_col(void) {
-	int f = 1;
-	for (int x = 1; x <= 6; ++x)
-		for (int y = 1; y <= 3; ++y) {
-			uint32_t p = BN6_FIELD_PANELS + (uint32_t)(y * BN6_FIELD_COLUMNS + x) * BN6_PANEL_SIZE;
-			if (emu_read8(p + BN6_PANEL_ALLIANCE) == 0 && emu_read8(p + BN6_PANEL_TYPE) > BN6_PANEL_HOLE && x > f) f = x;
-		}
-	if (OP.col_order == OP_COL_BACK) return 1;
-	if (OP.col_order == OP_COL_FRONT) return f;
-	return f >= 2 ? (f > 3 ? f - 1 : 2) : 1;
-}
-
 static void draw_chip_icon(int chip_id, int x, int y) {
 	const uint8_t *r = chip_id > 0 ? chips_record(chip_id) : NULL;
 	if (!r) return;
@@ -257,7 +242,7 @@ static void hud_tile1x2(int tile_idx, int bank, int x, int y, int flip) {
 
 /* Spatial bracket along the bottom of MegaMan's ordered column on the 3x6 grid. */
 static void draw_col_bracket(int x0, int y0) {
-	int col = hud_target_col();
+	int col = op_ordered_col(OP.hud_front);
 	int px = x0 + (col - 1) * PANEL_W;
 	int py = y0 + FIELD_TOP + 3 * PANEL_H - 5;
 	Uint8 a = OP.col_flash > 0 ? 245 : 165;
@@ -404,7 +389,7 @@ static void draw_contacts(int sx, int sy, int w, int kind, bool lit) {
 
 typedef struct {
 	int sx, sy, cls, fill_w;    /* fill_w < 0: Detailed 2-row well; >= 0: Simple 1-row well */
-	bool ready, sel, flash;
+	bool ready, flash;
 } CartDraw;
 
 static SDL_Color mid_tone(SDL_Color a, SDL_Color b) {
@@ -420,7 +405,6 @@ static void draw_cartridge(const CartDraw *c) {
 	SDL_Color lo = c->flash ? rgba(48, 156, 68, 255) : c->ready ? st->lo_r : st->lo_c;
 	SDL_Color top = c->flash ? rgba(56, 176, 80, 252) : c->ready ? st->top_r : st->top_c;
 	SDL_Color bot = c->flash ? rgba(36, 128, 56, 252) : c->ready ? st->bot_r : st->bot_c;
-	if (c->sel) fill_rect(sx + 2, sy + BAR_H, SLOT_W - 4, 1, rgba(12, 16, 28, 220));
 	/* Outer outline with 2px Battle Chip top-left chamfer and 1px rounded other corners */
 	fill_rect(sx + 2, sy, SLOT_W - 3, BAR_H, HUD_OUTLINE);
 	fill_rect(sx + 1, sy + 1, SLOT_W - 1, BAR_H - 2, HUD_OUTLINE);
@@ -552,7 +536,7 @@ static void draw_slot(int x0, int y0, int i, int gauge) {
 	int cls = entry != 0xFFFF ? chip_class_of(id, OP.pa_id > 0) : OP_CLS_STD;
 	bool simple = realop_hud_simple();
 	int fill_w = simple ? (entry != 0xFFFF && cost > 0 ? (gauge * (SLOT_W - 19)) / cost : 0) : -1;
-	CartDraw cd = { .sx = sx, .sy = sy, .cls = cls, .fill_w = fill_w, .ready = ready, .sel = sel, .flash = flash };
+	CartDraw cd = { .sx = sx, .sy = sy, .cls = cls, .fill_w = fill_w, .ready = ready, .flash = flash };
 	draw_cartridge(&cd);
 	if (entry == 0xFFFF) {
 		mini_shadow(sx + 40, sy + 6, "---", rgba(140, 160, 184, 220), HUD_SHADE);
@@ -607,14 +591,70 @@ static void draw_pa_banner(int x0, int y0, int gauge) {
 	look_text(bx + w / 2, by + 1, line, CODE_YELLOW, HUD_SHADE, TEXT_CENTER);
 }
 
+static void draw_dock(int x0, int y0, int gauge) {
+	draw_pa_links(x0, y0, gauge);
+	for (int i = 0; i < OP_SLOTS; ++i) draw_slot(x0, y0, i, gauge);
+}
+
+/* Only the visible charge matters. Detailed shows four pixels per
+ * quarter, the first one lit as soon as the quarter starts filling. */
+static int charge_step(int gauge, bool simple) {
+	if (!simple) return gauge / (OP_COST_MOD / 4) * 2 + (gauge % OP_COST_MOD != 0);
+	/* Each width grows monotonically, so their sum changes whenever
+	 * any bar gains a pixel or reaches its cost. */
+	int total = 0;
+	for (int i = 0; i < OP_SLOTS; ++i) {
+		int cost = op_slot_cost(i);
+		total += gauge >= cost ? SLOT_W - 19 : gauge * (SLOT_W - 19) / cost;
+	}
+	return total;
+}
+
+/* SDL's software renderer on the New 3DS otherwise paints hundreds of
+ * one-pixel letters and emblems on every frame. Reuse one 240x18 dock
+ * until a slot, meter or highlight changes. Keep the translucent shadow
+ * on the live picture. A renderer without targets draws as before. */
+static bool dock_cached(int x, int y, int gauge) {
+	static SDL_Texture *tex;
+	static int lost;
+	static unsigned gen;
+	bool simple = realop_hud_simple();
+	int key[] = { OP.slot[0], OP.slot[1], OP.slot[2], OP.cursor, OP.pa_id,
+		OP.boost_atk, OP.boost_navi, OP.pending_chip, OP.flash_t > 0, OP.flash_slot,
+		simple, charge_step(gauge, simple) };
+	static int last[sizeof key / sizeof key[0]];
+	unsigned colour = lcd_canvas_gen();
+	if (lost != P.textures_lost) { tex = NULL; lost = P.textures_lost; }
+	if (!tex || gen != colour || memcmp(last, key, sizeof key)) {
+		SDL_Texture *was = SDL_GetRenderTarget(P.renderer);
+		if (!tex) tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, CORE_W, BAR_H + 2);
+		if (!tex) return false;
+		if (SDL_SetRenderTarget(P.renderer, tex)) {
+			SDL_DestroyTexture(tex);
+			tex = NULL;
+			return false;
+		}
+		SDL_SetRenderDrawColor(P.renderer, 0, 0, 0, 0);
+		SDL_RenderClear(P.renderer);
+		draw_dock(0, 2 - BAR_Y, gauge);
+		SDL_SetRenderTarget(P.renderer, was);
+		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+		memcpy(last, key, sizeof key);
+		gen = colour;
+	}
+	SDL_Rect dst = { x, y + BAR_Y - 2, CORE_W, BAR_H + 2 };
+	return SDL_RenderCopy(P.renderer, tex, NULL, &dst) == 0;
+}
+
 void director_draw_op_battle(void) {
-	if (!op_battle_active()) return;
+	if (!OP.hud_front) return;
 	int x0 = P.core_x, y0 = P.core_y;
-	int gauge = emu_read16(BN6_CUSTOM_GAUGE);
+	int gauge = OP.hud_gauge;
 	draw_col_bracket(x0, y0);
 	draw_gauge_ticks(x0, y0);
 	draw_top_status(x0, y0);
-	draw_pa_links(x0, y0, gauge);
-	for (int i = 0; i < OP_SLOTS; ++i) draw_slot(x0, y0, i, gauge);
+	int sx = x0 + SLOT_X0 + OP.cursor * (SLOT_W + SLOT_GAP);
+	fill_rect(sx + 2, y0 + BAR_Y + BAR_H - 1, SLOT_W - 4, 1, rgba(12, 16, 28, 220));
+	if (!dock_cached(x0, y0, gauge)) draw_dock(x0, y0, gauge);
 	draw_pa_banner(x0, y0, gauge);
 }

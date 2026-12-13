@@ -59,6 +59,8 @@
 #define BN6_DRAW_TICK         0x080082FEu /* ... ldrh r0,[r5,#8] past that bl, in the same frame: the draw's count, then its wait for the banner */
 #define BN6_DRAW_SHOWN        0x0800830Cu /* ldrh r0,[r5,#8] in the draw, its banner gone */
 #define BN6_DRAW_RETURN       0x08008348u /* ... the routine's pop {pc} */
+#define BN6_GAUGE_TICK        0x0801C470u /* adds the step to BN6_CUSTOM_GAUGE unless paused, time stopped or BN6_FLAG_GAUGE_FULL */
+#define BN6_GAUGE_CLEAR       0x0801DF92u /* zeroes BN6_CUSTOM_GAUGE and clears BN6_FLAG_GAUGE_FULL and BN6_FLAG_ASKED */
 #define BN6_GAUGE_FULL        0x4000      /* BN6_CUSTOM_GAUGE (bn6.h): full */
 /* Operation Battle hooks and live BattleHand (src/director/op_battle.c; docs/rom/battle.md):
  * custMenuMainMaybe_8026A88 (Custom Screen state 4) jumps straight to state 8
