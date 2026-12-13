@@ -3,7 +3,7 @@ type: Design
 title: "The generator"
 description: "The layer generator's rules, measured from BN6's maps: a cap on the way's one-wide walkways (`net_way.c`), each area's layouts (`net_layouts.c`), the guardian's arena, walkway joins, tile picking and the floor legalizer (`legal.c`)."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T21:37:47Z }
 ---
 
 # The generator
@@ -294,6 +294,47 @@ as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
 web, with square platforms and lengths of their links drawn from that
 map's counts (`PlateProfile`). The signature, the minimum floor area,
 the way across and the arena still go through their usual checks.
+
+[Oran](oran-tiles.md) and SciLab use the same ground-floor counts on
+routes and at the ends of ladders or spokes. A chain of small hubs gets
+two more side branches so it can still reach the floor minimum with
+short links. Its next step lines up with a side or leaves room on both
+axes to turn clear of the corners. An Oran ladder leaves its outside
+edges free for hub approaches and keeps its straight crossing.
+
+A dock is a one-panel branch that ends there. A path turning after
+one clear panel counts towards link lengths but never towards docks.
+On an unused side of a three-by-three room, choose between a dock and
+empty space in the proportions seen on the lead map. Check the flanks
+and the far end for clearance before adding floor. The [map comparison](../../devtools/map-use.md)
+counts what survives path widening and tile fitting.
+
+SciLab's three leads have different plans. Counting their base grids
+from the Team Colonel atlas (`a1:10`, group 0x90), rooms 5, 4 and 6 have
+five, two and six whole squares respectively. Around one square in room
+6, the paths three, five and seven panels out have one opening each.
+Three spokes go into the first circuit, four into the second and three
+into the third. Only a lead with this pattern gets nested paths on the
+hub layout. Learn the deepest set that fits across the window, rotate
+its connecting spokes together and draw a new opening between spokes
+on each circuit. The smallest layout uses the two inner circuits and
+an extra pad to reach the minimum floor area. Larger layouts can keep
+all three. The other leads keep the ordinary spoke layout. Widening,
+collision and the guardian's arena use the usual rules.
+
+Against 78ea0e5, the same thirty layers per area in the Team Colonel
+atlas (`a4:10` and `a1:10`, 13 December 2026) give these totals. The
+outline match is the mean across layers. The walks include dealers.
+
+| Area | Whole squares | Five-by-five floor match | Breaks per 100 panels | Lineups |
+| --- | --- | --- | --- | --- |
+| Oran | 85 to 157 | 9.5% to 26.4% | 281 to 193 | 89 to 82 |
+| SciLab | 43 to 165 | 11.8% to 27.0% | 194 to 191 | 57 to 82 |
+
+SciLab's routes account for most of its drop in breaks. On the ten
+forced hub layouts the shorter walks through the old shapes were
+simpler. The new ones have 29 lineups over 349 panels against 21 over
+283, and 199 breaks per 100 panels against 184 (#1169, #1171).
 
 Every layout an area draws must build as planned on most seeds (`build.py
 test` checks 40): one that does not fit the window falls back to another
