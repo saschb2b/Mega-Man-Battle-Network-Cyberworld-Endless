@@ -173,7 +173,34 @@ static void spacing(void) {
 	assert(!st.edits && st.left == 1);
 }
 
+/* A lone diamond centred at (160,128), left and right corners at 128
+ * and 192. Only a platform's rim takes the clamps and corner pins. */
+static int diamond(int a, int b, const void *ctx) {
+	return a || b ? TILE_VOID : *(const int *)ctx;
+}
+
+static bool allowed(const TileGrid *g, int material, int x, int y) {
+	uint64_t must, never, deep;
+	tl_expect(g, x / 8, y / 8, diamond, &material, material, &must, &never, &deep);
+	return !(never >> ((y % 8) * 8 + x % 8) & 1);
+}
+
+static void undernet(void) {
+	TileGrid g = { .tw = 32, .th = 32, .face = 9, .hang = 10 };
+	assert(!allowed(&g, TILE_A, 144, 117));
+	assert(!allowed(&g, TILE_A, 121, 131));
+	g.undernet = true;
+	assert(allowed(&g, TILE_A, 144, 117));
+	assert(!allowed(&g, TILE_A, 144, 116));
+	assert(allowed(&g, TILE_A, 121, 131));
+	assert(allowed(&g, TILE_A, 198, 131));
+	assert(!allowed(&g, TILE_A, 119, 131));
+	assert(!allowed(&g, TILE_B, 144, 117));
+	assert(!allowed(&g, TILE_B, 121, 131));
+}
+
 int main(void) {
+	undernet();
 	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);
@@ -199,6 +226,6 @@ int main(void) {
 	join(false, false);
 	join(true, false);
 	join(false, true);
-	puts("layer art: projected and split ramps, visible edges, framed walkway ends and spacing");
+	puts("layer art: projected and split ramps, visible edges, Undernet rims, framed walkway ends and spacing");
 	return 0;
 }
