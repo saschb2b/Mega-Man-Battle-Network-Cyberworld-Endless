@@ -23,6 +23,9 @@ void nm_stair_origin(const Stair *st, int *X0, int *Y0) {
 	*Y0 = nm_place.ey + 32 * B0;
 }
 
+static bool drawn(uint16_t e) { return e & 0x3FF; }
+static uint16_t front_of(uint16_t e0, uint16_t e1) { return drawn(e1) ? e1 : e0; }
+
 /* The stairs' own tiles over whatever the classes put there. */
 void nm_paste_stairs(const Learned *L, uint16_t *map, int tw, int th) {
 	size_t cells = (size_t)tw * th;
@@ -37,12 +40,14 @@ void nm_paste_stairs(const Learned *L, uint16_t *map, int tw, int th) {
 		for (int k = 0; k < t->ntiles; ++k) {
 			int px = px0 + t->tiles[k].px, py = py0 + t->tiles[k].py;
 			if (px < 0 || py < 0 || (px & 7) || (py & 7) || px / 8 >= tw || py / 8 >= th) continue;
-			/* (not a tile three quarters empty: over void it floated as a
-			 * speck, over floor it cut a notch into it) */
-			if (t->tiles[k].opaque < 16) continue;
+			const StairTile *tile = &t->tiles[k];
+			/* Keep even a thin tread corner over the new floor. A
+			 * paired stamp that sparse would punch a hole through it. */
+			if (!t->front && tile->opaque < 16) continue;
 			size_t at = (size_t)(py / 8) * tw + px / 8;
-			map[at] = t->tiles[k].e0;
-			map[cells + at] = t->tiles[k].e1;
+			uint16_t floor = front_of(map[at], map[cells + at]);
+			map[at] = t->front && tile->e1 ? floor : tile->e0;
+			map[cells + at] = t->front && tile->e0 ? floor : tile->e1;
 			if (nm_last.pasted) nm_last.pasted[at] |= NETMAP_PASTED_STAIR;
 		}
 	}
@@ -164,9 +169,6 @@ static int pad_tile(const Learned *L, int mx, int my, int pu, int pv, bool (*flo
 			}
 	return got;
 }
-
-static bool drawn(uint16_t e) { return e & 0x3FF; }
-static uint16_t front_of(uint16_t e0, uint16_t e1) { return drawn(e1) ? e1 : e0; }
 
 /* A 3 x 3 the stamp goes on, and the floor it is read in. */
 typedef struct { int x, y; bool (*floor)(int, int); } PadAt;

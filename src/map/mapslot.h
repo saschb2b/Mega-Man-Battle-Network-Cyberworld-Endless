@@ -41,7 +41,8 @@ typedef struct {
 uint32_t mapslot_md_content(int i);
 
 /* Clears map (group, number) of the original's NPCs, scripts, objects and
- * Mystery Data, and installs the layer's (or the town's, in the real world;
+ * Mystery Data, clears its bridge priorities for a generated layer,
+ * and installs the layer's (or the town's, in the real world;
  * with `md` NULL a net map of the run's own, as Lan's HP, with none, the
  * layers' lists left as they are). */
 bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryData *md, int nmd);

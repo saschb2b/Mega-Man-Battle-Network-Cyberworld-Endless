@@ -9,6 +9,13 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* The original maps' sprite priority overrides, before coordinate section
+ * 2 (docs/rom/graphics.md). A signed map id, z bounds, priority, x and y
+ * bounds. A negative id ends the table. */
+#define BN6_MAP_PRIORITY      0x08034460u
+#define BN6_MAP_PRIORITY_END  0x080345E0u
+#define BN6_MAP_PRIORITY_SIZE 32u
+
 /* The map's tile map, decompressed at map entry and read in place: a
  * 12-byte header (tw, th, 0, 0, the two layers' offsets), then tw x th
  * entries of layer 0 (BG1), then layer 1's (BG2) */

@@ -200,7 +200,10 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
 | `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `locks N` (still standing), `pcode told`, `laststop told` once MegaMan has said whose arena is just ahead (`untold` before), `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
 
-With `CYBERWORLD_STATE_POS=1` first in its START a scenario also reads
+With `CYBERWORLD_STATE_POS=1` first in its START a scenario reads
+`fieldpriority`, the priority bits of MegaMan's overworld sprite.
+`layer-stairs` walks up and down a [Weather Comp stair](../world/level-design/heights.md)
+and checks priority 2 on both landings (issue #1128). It also reads
 `held`: `held=none` is MegaMan free, so
 `('repeat', 'press A; wait 30', 'held=none')` pages a chat to its end
 whatever its boxes. A question is waited for with

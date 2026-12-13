@@ -527,6 +527,13 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
+TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,stairs.c tilemap.c tiles.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
+	@mkdir -p build/host
+	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \
+		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
+		-o $@ $(TEST_LAYER_ART) -lm
+
 # The floor's holes mended (src/map/voids.c): its tiles' checks from tiles.c, the tile set the test's own.
 build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/map/tiles.c src/map/tiles_parts.h src/map/tiles.h
 	@mkdir -p build/host
@@ -584,7 +591,7 @@ build/host/test_mapslot: $(TEST_MAPSLOT_SRCS) src/*/*.h
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE $(if $(WERROR),-Werror) \
 		$(addprefix -I,$(SRC_DIRS)) -o $@ $(TEST_MAPSLOT_SRCS)
 
-test: build/host/test_core build/host/test_emu build/host/test_transfer build/host/test_discovery build/host/test_saves build/host/test_tiles_order build/host/test_voids build/host/test_network build/host/test_online build/host/test_arena build/host/test_legacy build/host/test_online_frame_wire build/host/test_mapslot
+test: build/host/test_core build/host/test_emu build/host/test_transfer build/host/test_discovery build/host/test_saves build/host/test_tiles_order build/host/test_voids build/host/test_layer_art build/host/test_network build/host/test_online build/host/test_arena build/host/test_legacy build/host/test_online_frame_wire build/host/test_mapslot
 	build/host/test_core
 	build/host/test_emu
 	build/host/test_transfer
@@ -592,6 +599,7 @@ test: build/host/test_core build/host/test_emu build/host/test_transfer build/ho
 	build/host/test_saves
 	build/host/test_tiles_order
 	build/host/test_voids
+	build/host/test_layer_art
 	build/host/test_network
 	build/host/test_online
 	build/host/test_arena

@@ -67,9 +67,29 @@ looked for in the area's own map, then its other maps (`more`), the maps
 it learns arrow panels from and those it takes side pieces from (Green
 Area 2 lends Green its ladders climbing towards +X, Undernet 1 lends
 Undernet Zero its two by two). A layer has one rise: a ramp of another
-rise than those learned is left. Each is cut whole as before: its cells,
-the walls and priorities in its box, and every tile its cells cover from
-foot to top.
+rise than those learned is left. The ramp cells, walls and priorities
+travel together.
+
+**Keeping the treads whole (#1128).** A ramp's cell boxes reach down
+to ground level. Taking all their tiles carried the old landing and
+pieces of other floors along. When the second layer draws the stair
+through the middle of every step, take that layer inside the projected
+ramp and keep the new floor underneath, even for the last few pixels of
+a tread. Reflected to descend to the right, a panel along the stair
+moves (32, 32) pixels and one across moves (32, −16). So the sides
+follow constant x − y and the treads constant x + 2y. The foot includes
+the near corners of the last step, stopping earlier where the front
+also carries the landing (BN5, BN4 Town). A stair split across layers
+keeps both entries, including BN4's countries where the split is at
+the landing. Verified by inspecting the two tile planes of the source
+ramps and the atlas. Mr. Weather Comp has cloud in the crest tiles.
+Its next identical tread, 16 pixels down and across, fits under the new
+upper rim without the cloud.
+
+A generated map also sheds its slot's [bridge priority rectangles](../../rom/graphics.md).
+Those follow world positions on the original map. They could hide
+MegaMan behind the last step as soon as he reached z 0. The new
+coordinate cells govern his priority throughout the climb and descent.
 
 Twelve areas learn stairs (were two): Sky (two wide both ways), Green (ladders
 both ways), the Graveyard and Mr. Weather Comp (ladders rising 64 both

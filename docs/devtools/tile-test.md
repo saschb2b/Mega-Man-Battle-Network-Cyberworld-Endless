@@ -702,6 +702,36 @@ more breaks. The way on is the other height's
 floors known as floor of another kind (A border kept whole, Not mended),
 which would hold this panel's art apart too.
 
+## Checking the last joins (#1128)
+
+Two tiles can have the same back entry and different fronts. Once the
+map is laid, `refine` in `src/map/tilemap.c` checks the four visible
+strips, including those against empty space. It leaves whole panels in
+place. A replacement must agree on the nearby panels and all that can
+show through the tile, fit the pad and layer, and join on at least one
+more side. Every changed strip must occur on a source map. Changing the
+outline also requires covering every required pixel and drawing none
+where the floor must be clear. A neighbour assembled from two separate
+picks has no known strip, so its shared edge stays as it was.
+
+On Mr. Weather Comp, a map's sunken slots also lent their depth to
+parts of an open rim. Use the area's own face and hang for all its books
+(`TILES_GAPS_APART`). Tried across the board, that change alone added
+316 breaks in the one-seed run of area 11. Other areas keep their own
+mix of depths.
+
+With [the stair pass](../world/level-design/heights.md) too, the same
+298 layers (`tiles 2`, BN6, BN5 and BN4, compared with 334a055f8)
+kept all their coordinate hashes and left no floor holes. Breaks went
+from 53,338 to 52,514, nicks from 24,636 to 23,029 and seams from 40,229
+to 40,058. The 134 changed rows were measured again. Undernet and
+Weather stair edges can count more nicks where large breaks went away.
+Weather seed 25608 went from 169 breaks and 78 nicks to 141 and 97,
+losing a cloud fragment and the notch under the last step. Sky seed
+31955 gained one break and lost two nicks. BN5 Undernet seed 161279
+already read 68 off near on the comparison build (40 in the older
+baseline) and stayed at 68, with 20 fewer breaks and 20 fewer nicks.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles

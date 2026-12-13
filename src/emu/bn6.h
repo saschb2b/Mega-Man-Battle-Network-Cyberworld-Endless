@@ -63,9 +63,9 @@
 #define BN6_PLAYER_NEXT_X     (BN6_PLAYER + 0x28)  /* NextX and NextY: where this frame's step goes */
 #define BN6_PLAYER_NEXT_Y     (BN6_PLAYER + 0x2C)
 #define BN6_PLAYER_PAD        (BN6_PLAYER + 0x4C)  /* Unk_4c, u16: the pad as BN6 took it this frame, BN6_PAD_STEP a walk or run; 0 while held (bn6f sub_809D9E0) */
+#define BN6_PLAYER_ATTR2_HI   (BN6_PLAYER + 0xA5)  /* sprite priority in bits 2-3 (docs/rom/graphics.md) */
 #define BN6_PAD_STEP          0x30        /* BN6_PLAYER_PAD: 0x10 a walk, 0x20 a run */
-/* The overworld's NPC objects (eOverworldNPCObjects): 16 of 0xD8 bytes,
- * fields from each one's start */
+/* The overworld's NPC objects (eOverworldNPCObjects): 16 of 0xD8 bytes, fields from each one's start */
 #define BN6_NPC_OBJECTS       0x020057B0u
 #define BN6_NPC_SIZE          0xD8
 #define BN6_NPC_COUNT         16

@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rom.h"
+
 #define PANEL 32
 
 static int floordiv(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
@@ -72,6 +74,55 @@ static CoordCell *cut(const CoordCell *src, int n, const Box *b, int *count) {
 	return out;
 }
 
+/* A split stair (BN5's End Area, for instance) needs both entries.
+ * Check the middle of every step before taking the front alone. BN4's
+ * countries split the landing itself, even with a solid centre line. */
+static bool front_run(const AreaSrc *a, int x0, int top, int width, int len, bool up_x) {
+	if (a->layers < 2 || !a->tile[1] || !a->front) return false;
+	if (a->rom == 1 + XROM_BN4_RED_SUN_US && a->group == 0x93) return false;
+	for (int i = 4; i < len; i += 8) {
+		int x = x0 + width / 2 + (up_x ? len - i : i);
+		int y = top + i - width / 4;
+		if (x < 0 || y < 0 || x >= a->tw * 8 || y >= a->th * 8 || !a->front[y * a->tw * 8 + x]) return false;
+	}
+	return true;
+}
+
+/* A stair drawn on the second layer can travel on its own, without the
+ * source landing, crossing walkway or void behind it. Reflect a +X climb
+ * so both run down-right from the left corner of the upper landing. In
+ * these pixels the sides follow x-y constant, the treads x+2y constant.
+ * Across one panel (32,-16), down one (32,32). Include the tiles whose
+ * corners catch the near face and the last step. BN5's landing itself
+ * is on the front there, BN4 Town's starts one tile closer than BN6's. */
+static bool cut_front(const AreaSrc *a, const Box *b, bool up_x, StairTemplate *t, int cap) {
+	int span = b->w + b->h, width = PANEL * t->wide, len = PANEL * t->len;
+	int x0 = b->x0 + b->y0 + a->tw * 4;
+	int y0 = (b->y0 - b->x0) / 2 - b->z0 + a->th * 4;
+	int top = y0 - t->rise + (up_x ? (width - len) / 2 : 0);
+	if (!front_run(a, x0, top, width, len, up_x)) return false;
+	int foot = 3 * len + (a->rom == 1 + XROM_BN5_COLONEL_US ? 0 : a->rom ? 4 : 12);
+	bool weather = !a->rom && a->group == 0x83;
+	for (int ty = floordiv(top - width / 2 + 8, 8); ty <= floordiv(top + len + 12, 8); ++ty)
+		for (int tx = floordiv(x0, 8); tx <= floordiv(x0 + span - 1, 8); ++tx) {
+			int x = tx * 8 + 4 - x0, y = ty * 8 + 4 - top;
+			if (up_x) x = span - x;
+			if (x - y < -12 || x - y > width * 3 / 2 || x + 2 * y < 0 || x + 2 * y > foot) continue;
+			/* Weather's crest shares its tiles with a cloud. The next
+			 * identical tread, 16 pixels down, goes under the new rim. */
+			bool crest = weather && x + 2 * y <= 48;
+			int sx = tx + (crest ? (up_x ? -2 : 2) : 0), sy = ty + (crest ? 2 : 0);
+			if (sx < 0 || sy < 0 || sx >= a->tw || sy >= a->th) continue;
+			uint16_t e = a->tile[1][sy * a->tw + sx];
+			if (!(e & 0x3FF)) continue;
+			if (t->ntiles == cap) { t->ntiles = 0; return false; }
+			t->tiles[t->ntiles++] = (StairTile){ .px = (int16_t)(tx * 8 - x0), .py = (int16_t)(ty * 8 - y0),
+				.e0 = crest ? e : 0, .e1 = crest ? 0 : e };
+		}
+	t->front = t->ntiles != 0;
+	return t->front;
+}
+
 /* The tiles that draw the ramp: every tile a ramp cell's box covers, from
  * its foot to its top. (Taken from 8 under the foot to 8 over the top, they
  * brought the original's surroundings along: its bridge pad's gem at an
@@ -80,6 +131,7 @@ static CoordCell *cut(const CoordCell *src, int n, const Box *b, int *count) {
 static void cut_tiles(const AreaSrc *a, const int *cells, int n, const Box *b, StairTemplate *t) {
 	int cap = n * 64;
 	t->tiles = calloc((size_t)cap, sizeof *t->tiles);
+	if (t->tiles && cut_front(a, b, a->sec[1][cells[0]].type == 0x13, t, cap)) return;
 	char *mark = calloc((size_t)a->tw * a->th, 1);
 	if (!t->tiles || !mark) { free(mark); return; }
 	int px0 = b->x0 + b->y0 + a->tw * 4, py0 = (b->y0 - b->x0) / 2 - b->z0 + a->th * 4;

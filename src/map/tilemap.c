@@ -239,6 +239,100 @@ static void gaps_apart(Picked *p) {
 	tiles_pick_gaps = false;
 }
 
+/* A side joins where an original drew these two strips of pixels, even
+ * across an empty tile. */
+static unsigned joined(const TileSeams *seams, const TileNeighbours *n, const uint32_t *side, uint32_t blank) {
+	unsigned good = 0;
+	for (int k = 0; k < 4; ++k) {
+		if (!(n->known & (1u << k))) continue;
+		uint32_t a = k < 2 ? n->side[k] : side[k], b = k < 2 ? side[k] : n->side[k];
+		if ((a == blank && b == blank) || seams_strip_seen(seams, a, b, k & 1)) good |= 1u << k;
+	}
+	return good;
+}
+
+/* Only change an edge to a strip seen on a source map. Changing
+ * the outline also requires a perfect fit to the floor. */
+static bool improves(const uint32_t *was, const uint32_t *now, unsigned good, unsigned next) {
+	if ((good & ~next) || next == good) return false;
+	for (int k = 0; k < 4; ++k)
+		if (was[k] != now[k] && !(next >> k & 1)) return false;
+	return true;
+}
+
+typedef struct {
+	uint32_t blank;
+	unsigned near[64];   /* panels that can show through a tile, by phase */
+} Edges;
+
+/* A learned pair at the same place in a panel. Everything close
+ * enough to show on this tile must agree, even a face above it.
+ * Each extra matching side beats any of the nine farther differences.
+ * Check the entry-level seams and cuts separately (NULL side). */
+static const TileCand *better_join(const Picked *p, int x, int y, const TileNeighbours *n, unsigned good, Edges *edges, uint8_t *off) {
+	int phase, A, B;
+	tile_class(p->g, x, y, &phase, &A, &B);
+	unsigned oa, ob;
+	tl_occupancy(p->floor, p->ctx, A, B, &oa, &ob);
+	bool pad = p->floor(A, B, p->ctx) & TILE_PAD;
+	if (!edges->near[phase]) edges->near[phase] = tl_nearest(phase, true) | tl_tile_panels(p->g, x, y, 0, p->g->face + p->g->hang, 0);
+	unsigned near = edges->near[phase];
+	const TilePick *old = &p->pick[y * p->g->tw + x];
+	const TileCand *best = NULL;
+	int score = 0;
+	uint64_t must = 0, never = 0, deep;
+	bool checked = false;
+	int before = tiles_trouble(p->seams, old->look, old->mask, NULL, n);
+	for (int k = 0; k < p->nbooks; ++k) {
+		const TileBook *b = p->books + k;
+		for (int i = tl_first_of(b, KEY(phase, 0, 0)); i < b->n && KEY_PHASE(b->cand[i].key) == phase; ++i) {
+			const TileCand *c = b->cand + i;
+			if (!c->mask || c->other || c->pad != pad) continue;
+			if (p->g->single && (c->e0 & 0x3FF) && (c->e1 & 0x3FF)) continue;
+			unsigned diff = (oa ^ KEY_A(c->key)) | (ob ^ KEY_B(c->key));
+			if (diff & near) continue;
+			unsigned next = joined(p->seams, n, c->side, edges->blank);
+			if (!improves(old->side, c->side, good, next)) continue;
+			if (c->mask != old->mask) {
+				if (!checked) tl_expect(p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A, &must, &never, &deep);
+				checked = true;
+				if ((must & ~c->mask) || (never & c->mask)) continue;
+			}
+			if (tiles_trouble(p->seams, c->e0, c->mask, NULL, n) > before) continue;
+			int s = 16 * __builtin_popcount(next) - __builtin_popcount(diff);
+			if (s > score) { score = s; best = c; *off = diff ? TILE_OFF_FAR : TILE_EXACT; }
+		}
+	}
+	return best;
+}
+
+/* Two pairs can share their back entry, yet the front of one cuts
+ * off a line. Once the neighbours are known, check the actual strips
+ * even where the entries matched. Leave whole panels intact. */
+static void refine(Picked *p) {
+	if (!p->seams || !p->seams->cap) return;
+	int tw = p->g->tw, th = p->g->th;
+	uint32_t blank[4];
+	tiles_sides(NULL, 0, blank);
+	Edges edges = { .blank = blank[0] };
+	for (int y = 0; y < th; ++y)
+		for (int x = 0; x < tw; ++x) {
+			int i = y * tw + x;
+			TilePick *old = &p->pick[i];
+			if (p->whole[i] || !old->mask || !old->side) continue;
+			TileNeighbours n;
+			neighbours(p, x, y, &n);
+			for (int k = 0; k < 4; ++k) if (!n.mask[k]) n.side[k] = blank[0];
+			unsigned good = joined(p->seams, &n, old->side, blank[0]);
+			if (good == n.known) continue;
+			const TileCand *c = better_join(p, x, y, &n, good, &edges, &p->off[i]);
+			if (!c) continue;
+			*old = (TilePick){ c->e0, c->e1, c->e0, c->mask, c->side };
+			p->map[i] = c->e0;
+			p->map[i + tw * th] = c->e1;
+		}
+}
+
 static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g,
 	TileFloor floor, const void *ctx, uint16_t *map, uint8_t *left) {
 	int tw = g->tw, th = g->th;
@@ -278,6 +372,7 @@ static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, 
 		if (!changed) break;
 	}
 	gaps_apart(&p);
+	refine(&p);
 	tiles_stats = first;
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {

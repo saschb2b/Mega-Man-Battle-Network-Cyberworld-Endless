@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
@@ -102,6 +103,15 @@ static uint32_t install_layer(int group, int number) {
 
 int main(void) {
 	fixture();
+	/* Two bridges on the layer's slot, another map of its group, and
+	 * another group. A skipped row must not end the search (#1128). */
+	uint32_t at = BN6_MAP_PRIORITY, step = BN6_MAP_PRIORITY_SIZE;
+	emu_write32(at, 0x180);
+	emu_write32(at + step, 0x080);
+	emu_write32(at + 2 * step, 0x180);
+	emu_write32(at + 3 * step, 0x188);
+	emu_write32(at + 4 * step, UINT32_MAX);
+	emu_write32(at + 5 * step, 0x180);
 	/* home before any layer: its own map alone */
 	mapslot_hp(true);
 	CHECK(mapslot_install(0x88, 0, NULL, NULL, 0), "home before a layer");
@@ -110,6 +120,12 @@ int main(void) {
 		"home before a layer: its own map at the empty list, the rest left");
 	/* a layer: every other map BN6's roll reaches emptied */
 	uint32_t first = install_layer(0x80, 1);
+	for (int k = 0; k <= 2; k += 2) {
+		uint32_t id = emu_read32(at + k * step);
+		CHECK(id > UINT16_MAX && id <= INT32_MAX, "bridge %d matches no map and lets the search continue", k);
+	}
+	CHECK(emu_read32(at + step) == 0x080 && emu_read32(at + 3 * step) == 0x188, "other maps keep their bridges");
+	CHECK(emu_read32(at + 4 * step) == UINT32_MAX && emu_read32(at + 5 * step) == 0x180, "stop at the terminator");
 	uint8_t kept[36];
 	memcpy(kept, memory(first, sizeof kept), sizeof kept);
 	/* home after it: the layer's list kept for the jack-in */

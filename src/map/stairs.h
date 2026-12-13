@@ -21,7 +21,7 @@ typedef struct { int16_t px, py; uint16_t e0, e1; uint8_t opaque, foot; } StairT
                                                                                * foot: a side piece's tile its map draws over floor, its foot) */
 
 typedef struct {
-	bool ok;
+	bool ok, front;        /* front: a single entry per tile, e1 over the new floor or e0 under its rim */
 	int rise;              /* world z the stair climbs */
 	int len, wide;         /* panels along the climb and across it */
 	/* its box of panels: cells are relative to the corner with the lowest

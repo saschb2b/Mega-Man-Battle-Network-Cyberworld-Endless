@@ -131,6 +131,7 @@ void director_describe_pos(FILE *f) {
 		bn6_player_y(), bn6_player_z(), emu_read8(BN6_PLAYER_LOCKED),
 		emu_read8(BN6_PLAYER_STATE), emu_read8(BN6_DIALOGUE_LOCK), flag_get(BN6_FLAG_PLAYER_CAN_MOVE), flag_get(BN6_FLAG_DIALOGUE_1718),
 		flag_get(BN6_FLAG_DIALOGUE_1719), cinema_input_mode());
+	fprintf(f, "fieldpriority %d\n", (emu_read8(BN6_PLAYER_ATTR2_HI) >> 2) & 3);
 	if (D.town) home_describe_pos(f);
 	else {
 		int ns = 0, nf = 0;
