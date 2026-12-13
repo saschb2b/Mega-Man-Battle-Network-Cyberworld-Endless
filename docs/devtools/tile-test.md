@@ -837,6 +837,40 @@ Seams fell from 4,279 to 2,906. Seed 36261 gained one. No holes were
 left. [The map comparison](map-use.md) counts the original groups
 kept together and the distinct pictures lost.
 
+## Where two floors cross in the picture
+
+Seaside 1 puts most of its raised yellow boardwalk on the front plane.
+Checked on the original maps by projecting floor panel centres at
+height 64 into the two pictures read by `area_src.c`. Of 129 sampled
+centres in Seaside 1 the front covered 123, with the rear also drawn
+at 31. In Sky 2 it covered only 20 of 116 at that height. Separating
+the planes throughout Sky lost pieces of its cyan catwalks.
+
+- In Seaside 1 only, read the ground from the rear and the boardwalk
+  from the front. Reuse the front mask for its colours and restore it
+  before the next view. Learn the neighbours on each surface and in the
+  full picture. Take the panel shapes for `legal.c` from the full
+  picture too. Otherwise the change of colour at a crossing can change
+  which shapes the generator knows.
+- In Sky, where the rear alone misses the edge of a raised floor,
+  try the front tile alone under the same pixel test. Keep both when
+  the two together draw the floor. This cuts stray blue and orange
+  slivers out of the lavender rim.
+- In Green, lay the grassy rim over the planks (`LAY_ROOMS_OVER`).
+  The purple face continues under the grass where a plank's corner
+  used to stand in front of it.
+
+Compared with 58c0d69f7 on `tiles 2`, all 298 coordinate hashes
+matched. Refresh the 20 changed rows. Seaside lost 179 breaks and
+140 nicks but gained 101 seams. Four rows exceeded the old seam limit
+(route 8050, field 15969 and depth 3 seeds 104730 and 209459).
+All six Seaside layers needed fewer nearest matches and had fewer
+breaks and nicks in the finished picture. Sky lost 12 breaks, 8 nicks
+and 6 seams. Green lost 14 breaks and 43 nicks with the same seams.
+Green seed 8312 gained one break and lost eight nicks, seed 32086
+gained one nick and lost three breaks. [The larger comparison](map-use.md)
+counts what each original still lends.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles

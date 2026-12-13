@@ -7,7 +7,46 @@
 #include "legal.h"
 #include "stairs.h"
 #include "tilemap.h"
+#include "tiles_learn.h"
 #include "tiles_parts.h"
+
+/* A half tile on the front plane above a solid, different floor. */
+static void crossing(void) {
+	uint8_t rear[64], pixels[64], mask[64];
+	uint16_t back = 7, top = 9;
+	AreaSrc a = { .tw = 1, .th = 1, .layers = 2, .tile = { &back, &top },
+		.idx = pixels, .idx0 = rear, .front = mask, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	for (int i = 0; i < 64; ++i) {
+		mask[i] = i < 32;
+		rear[i] = 1;
+		pixels[i] = 1 + mask[i];
+	}
+	AreaSrc view;
+	tl_plane_begin(&a, &view);
+	assert(view.layers == 1 && view.tile[0] == &back && !view.tile[1] && view.idx == rear);
+	tl_plane_end(&a);
+	a.level = 64;
+	tl_plane_begin(&a, &view);
+	assert(view.layers == 1 && view.tile[0] == &top && !view.tile[1] && view.idx == view.idx0);
+	for (int i = 0; i < 64; ++i) assert(view.idx[i] == (i < 32 ? 2 : 0));
+	tl_plane_end(&a);
+	for (int i = 0; i < 64; ++i) assert(mask[i] == (i < 32) && rear[i] == 1 && pixels[i] == 1 + mask[i]);
+
+	TileCand t;
+	TileStyle style = { 0 };
+	uint64_t half = UINT32_MAX;
+	assert(!tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
+	style.glass_edges = true;
+	assert(tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
+	assert(t.e0 == top && !t.e1 && t.mask == half && t.px[0] == 2 && !t.px[32]);
+	assert(tl_read_tile(&a, &style, 0, 0, UINT64_MAX, 0, &t));
+	assert(t.e0 == back && !t.e1);
+	memset(rear, 0, 32);
+	assert(tl_read_tile(&a, &style, 0, 0, UINT64_MAX, 0, &t));
+	assert(t.e0 == back && t.e1 == top);
+	a.level = 0;
+	assert(!tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
+}
 
 static void ramp(bool up_x, bool split) {
 	static uint8_t front[256 * 256], pixels[256 * 256];
@@ -223,6 +262,7 @@ int main(void) {
 	TileGrid grid = { .tw = 32, .th = 24, .face = 24 };
 	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
+	crossing();
 	ramp(false, false);
 	ramp(true, false);
 	ramp(false, true);

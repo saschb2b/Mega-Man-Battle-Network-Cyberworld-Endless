@@ -8,6 +8,7 @@
 
 #include "debug.h"
 #include "panels.h"
+#include "tiles_learn.h"
 
 /* ---- helpers ---- */
 
@@ -46,6 +47,22 @@ static bool load_map(const NetAreaDef *na, int group, int number, AreaSrc *a) {
 	return area_src_load_as(na->xrom, group, number, na->recolour, a);
 }
 
+/* Seaside 1 draws its boardwalk on the front plane over blue fields.
+ * Learn each surface and the joins on it without the other showing
+ * through. Keep the original pairs too for transitions between them. */
+static void learn_book(const AreaSrc *a, const TileStyle *style, bool split, Learned *L) {
+	TileBook *book = &L->book[L->nbooks++];
+	if (split && a->layers == 2 && a->front && a->tile[1]) {
+		AreaSrc plane;
+		tl_plane_begin(a, &plane);
+		tiles_learn(&plane, a, style, book);
+		seams_add(&L->seams, &plane, true);
+		tl_plane_end(a);
+	} else tiles_learn(a, a, style, book);
+	seams_add(&L->seams, a, style->background);
+	breaks_add(&L->breaks, a);
+}
+
 /* Learns the tiles of map `src` and its mirror image, where their tiles
  * line up with the layer's grid (`grid_of`, src itself or another's: its
  * fields alone are read). The mirror is src turned in place and back
@@ -55,18 +72,12 @@ static void learn_view(AreaSrc *src, const AreaSrc *grid_of, int area, bool own,
 	const NetAreaDef *na = net_area_def(area);
 	/* (its own map's pads alone, TILES_PADS_ALONE: its other maps lend all) */
 	uint32_t styles = (own ? na->styles : na->styles & ~TILES_PADS_ALONE) | (netmap_whole_forced || (na->lay | netmap_rules_forced) & (LAY_WHOLE | LAY_PADS_WHOLE) ? TILES_WHOLE : 0);
-	if (L->nbooks < MAX_BOOKS && aligned(grid_of, src)) {
-		tiles_learn(src, styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, &L->book[L->nbooks++]);
-		seams_add(&L->seams, src, na->bg_in_map);
-		breaks_add(&L->breaks, src);
-	}
+	TileStyle style = { styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, na->glass_edges };
+	bool split = own && na->split_floors;
+	if (L->nbooks < MAX_BOOKS && aligned(grid_of, src)) learn_book(src, &style, split, L);
 	AreaSrc m;
 	if (!area_src_mirror_in(src, &m)) return;
-	if (L->nbooks < MAX_BOOKS && aligned(grid_of, &m)) {
-		tiles_learn(&m, styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, &L->book[L->nbooks++]);
-		seams_add(&L->seams, &m, na->bg_in_map);
-		breaks_add(&L->breaks, &m);
-	}
+	if (L->nbooks < MAX_BOOKS && aligned(grid_of, &m)) learn_book(&m, &style, split, L);
 	area_src_mirror_end(src, &m);
 }
 
@@ -224,10 +235,11 @@ static void learn_roads(AreaSrc *src, int area, const int more[HUES], Learned *L
 	 * laid with its panels alone, tilemap.c) */
 	uint32_t styles = (na->styles & ~(0x1FFFu | TILES_PADS_ALONE)) | TILES_WHOLE;
 	uint16_t skip = na->walk_styles & 0x1FFFu;
-	tiles_learn(src, styles, roads, skip, 0, na->bg_in_map, &L->road[L->nroads++]);
+	TileStyle style = { styles, roads, skip, 0, na->bg_in_map, false };
+	tiles_learn(src, src, &style, &L->road[L->nroads++]);
 	AreaSrc m;
 	if (!area_src_mirror_in(src, &m)) return;
-	if (aligned(src, &m)) tiles_learn(&m, styles, roads, skip, 0, na->bg_in_map, &L->road[L->nroads++]);
+	if (aligned(src, &m)) tiles_learn(&m, &m, &style, &L->road[L->nroads++]);
 	area_src_mirror_end(src, &m);
 	/* (a road is one mostly in the open: where three quarters of its
 	 * panels lie beside other floor, as BN5's Oran Area's planks between
