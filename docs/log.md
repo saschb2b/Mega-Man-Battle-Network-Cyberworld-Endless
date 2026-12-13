@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: world/level-design/generator.md (Oran and SciLab hub approaches, docks and the spokes between SciLab’s nested circuits), world/level-design/oran-tiles.md (the lead’s ground grid and the route in #1147), devtools/map-use.md (occupied sides and docks), code/tests.md (hub layout and grid tests).
 * **Update**: world/level-design/side-pieces.md (Judge Tree Comp 3's tree and console behind a clear rim), rom/net-maps.md (the blank row below its roots), code/net-and-map.md (the tree's reader and placement), code/tests.md (the whole piece in both directions and occupied tiles).
 * **Update**: devtools/tile-test.md (how wide Town floors keep their diamond outlines and the 40-layer comparison), code/tests.md (the complete inset check).
 * **Update**: world/level-design/nebula-tiles.md (how the two maps guide platform shapes, rings and lengths of paths, the fitted floors compared), world/level-design/lead-map.md (the lead in generation), world/level-design/generator.md (Nebula's chains and webs), code/net-and-map.md (plate counts), code/tests.md (plate, ring and lead checks), devtools/map-use.md (compare pads by the material the area draws).
