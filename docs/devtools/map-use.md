@@ -73,6 +73,11 @@ originals and counts each matching position once.
   floors. Object markers on the generated image can hide matches.
 - **Panel patterns** measure how often a panel and its eight neighbours
   have the same arrangement of platform, walkway, pad and empty space.
+  In an area with `TILES_NO_PAD_LOOK`, count a pad's underlying material
+  on both sides. Previously the source called it a pad even when the
+  generated grid called it ordinary floor (#1151). With just this
+  correction, Nebula's chain at depth 2, seed 10801 on 48c1b1853 goes
+  from 10.6% to 43.1%. Its outline and picture are identical.
   Include the alternate views learned for [roads](../world/level-design/roads.md).
   Count stripes as walkway and skip windows containing an unclassified
   third surface. Compare the grids the atlas reports, which flatten the

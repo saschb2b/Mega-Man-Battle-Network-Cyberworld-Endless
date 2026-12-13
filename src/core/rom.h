@@ -87,6 +87,7 @@ typedef struct {
 	bool split_floors;       /* its own map's ground and raised floor occupy separate tile planes */
 	bool glass_edges;        /* its raised catwalks may supply a front tile without the floor behind it */
 	bool pad_arcs;          /* a white arc on each side where the pad meets a path */
+	bool plate_layout;       /* use the lead map's square platforms and lengths of their links in the layout */
 } NetAreaDef;
 
 /* Addresses of the data the engine reads (ROM offsets, not bus addresses). */

@@ -289,6 +289,12 @@ comparison](../../devtools/map-use.md) counts the pairs that stay
 separate and the [tile test](../../devtools/tile-test.md) checks the
 white arcs at their mouths.
 
+An area can borrow proportions from the [lead map](lead-map.md) as well
+as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
+web, with square platforms and lengths of their links drawn from that
+map's counts (`PlateProfile`). The signature, the minimum floor area,
+the way across and the arena still go through their usual checks.
+
 Every layout an area draws must build as planned on most seeds (`build.py
 test` checks 40): one that does not fit the window falls back to another
 layout each time, and its share of the area is silently lost. Crosses did

@@ -38,7 +38,7 @@ inside, its rims in stones cut off at every tile. A room's edge was the
 worst place (1479 of 2969 breaks on 315 of 1086 panels), then where a path
 meets a room (496), a room's corners (371) and notches (244).
 
-## What it draws now
+## The tile pass in November
 
 Two settings of its entry, measured over the atlas (`--atlas DIR:a3:2`,
 six layers, 1086 panels):
@@ -67,7 +67,65 @@ stars meeting where no map sets two plates side by side. The layouts are
 as they were: each layer's coordinate data hashes the same. Its six rows
 in `tests/atlas_baseline.txt` were written again.
 
-## Not mended
+## Which platforms the generator builds (#1145)
+
+On 13 December 2026 the two ground grids from `--atlas DIR:a3:2` gave
+these counts. A centre has floor on all eight sides. To count as a plate,
+the nine panels must have open space outside both ends of each side.
+Only the middle of a side may connect to a path. Each side votes for the
+length of the straight, one-wide run leaving it, stopping before a turn,
+a junction or a platform. Runs longer than three are outside the range
+of the pad spurs and cast no vote.
+
+| Ground grid | Centres | Plates | One panel | Two | Three |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nebula Area 2 | 15 | 10 | 9 | 4 | 6 |
+| Nebula Area 4 | 13 | 11 | 17 | 0 | 2 |
+
+`NetAreaDef.plate_layout` turns this on for Nebula. As the game learns
+each map, `layer_measure_plates` counts its ground floor once. Colours
+all count as floor. The raised view and the mirror contribute no extra
+votes. The [lead map](lead-map.md) for the layer seed supplies both
+counts, even if a guardian's arena takes another try.
+
+In the [generator](generator.md), each ordinary platform in a chain of
+slabs or a web can be a three-by-three square, with probability given by
+plates divided by centres. The other draws keep the layout's own shapes.
+The lengths of the pad spurs follow the same map's votes. The web can
+take a one-panel link too. Spurs try to leave a platform before branching
+from a narrow path. Short dead ends only leave a side with floor behind
+it. A missing profile, a map without plates or a Liberation board uses
+the usual layout.
+
+Where the lead has one-panel paths, the ring keeps its footprint and
+takes a plate at each turn. The seven-wide ring has four plates. The
+eleven-wide ring has eight around the outside and a ninth in the middle
+on a short spur. The outer loop is still one room. The arena keeps its
+own shape, and stairs and path widening still follow.
+
+A ring could lose its corners again when the tile fitter adjusted the
+floor (#1152). Just before fitting, `layer_keep_plates` finds the complete
+squares left after widening. It protects the nine panels and the three
+positions along each outside edge, including the empty ones. The path
+beyond can still change. Only the nine panels count as a pad for floor
+cleanup. They keep their usual colours.
+
+Compared with `48c1b1853` on 13 December, the 36 matching layers at
+depths 2 and 3 in `--atlas DIR:a3:12` had 210 complete plates after
+fitting, up from 84. Breaks per 100 panels fell from 229.0 to 147.4.
+The [map-use report](../../devtools/map-use.md) counted the same pad
+materials on both sides (#1151). The share of five-by-five outlines
+seen in the originals rose from 14.2% to 31.4% on average. Stair samples
+at depth 5 choose their seeds by the presence of stairs and are outside
+this comparison.
+
+On the walks to the exit and dealer the atlas counted 13 narrow
+junctions, down from 21, and 133 exact stops, up from 117 (#1153).
+The web at depth 2, seed 18720, has a wider approach next to the ring.
+Its seams fell from 203 to 160, but the fitter missed an exact match
+on 102 of 145 panels, formerly 74 of 122 (#1154).
+
+## What the November pass left
 
 - **A plate's star where rooms are wider than a plate**: each panel of a
   wide room takes a plate's panel, so the stars' lines repeat and cross
