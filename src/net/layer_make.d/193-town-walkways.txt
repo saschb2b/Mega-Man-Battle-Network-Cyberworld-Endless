@@ -1,0 +1,1 @@
+BN4 Town's one-wide branches inside room bounds stay walkways. Nearby floor edits favour five-by-five outlines learned from its maps.

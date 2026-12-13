@@ -5,6 +5,11 @@
 #include "netmap.h"
 #include "rom.h"   /* NetAreaDef */
 
+void nm_mark_pads(int area, uint8_t pads[MAP_H][MAP_W]);
+
+/* Does the one-wide panel at (x, y) connect to a path? */
+bool nm_branch(int x, int y);
+
 /* Layout `lay` with its pads as area `na` draws them: each piece of pad
  * cells (rooms in their pads' look, joined side by side) cut down to the
  * whole rectangle of floor in it, where the legalizer took a cell from its

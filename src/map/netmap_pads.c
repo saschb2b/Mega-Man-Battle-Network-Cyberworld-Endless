@@ -1,6 +1,6 @@
 /* The pads as they are drawn (issue #1021). A room the area draws in its
  * pads' look (the Aquarium's glass pads: its rooms of up to 16 panels, its
- * guardian's arena and its signature, netmap.c's mark_pads) is laid out as
+ * guardian's arena and its signature, nm_mark_pads) is laid out as
  * a rectangle, and the legalizer may take a cell off its side after. No
  * original map draws a pad with a notch, so the pick found no pieces round
  * one and left the floor under it: the Aquarium's arena drew its glass cut
@@ -14,7 +14,44 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "netmap_parts.h"
 #include "tiles.h"   /* TILES_ONE_WIDE */
+
+/* The pads, in their own look (and where the area's platforms are pads,
+ * the small platforms, the guardian's arena and the layer's signature:
+ * the Aquarium's water never widens into one). */
+void nm_mark_pads(int area, uint8_t pads[MAP_H][MAP_W]) {
+	const NetAreaDef *na = net_area_def(area);
+	int small = na ? na->pad_rooms : 0;
+	bool every = na && (na->styles & TILES_ONE_WIDE);
+	memset(pads, 0, sizeof(uint8_t[MAP_H][MAP_W]));
+	for (int r = 0; r < layer.nrooms; ++r) {
+		const Room *m = &layer.rooms[r];
+		bool pad = m->kind == ROOM_PAD || every || (small && ((m->kind == ROOM_PLATFORM && m->w * m->h <= small) || r == layer.arena || r == layer.sig_room));
+		/* (a pad of another size where the area's pads are cut whole from
+		 * its maps, 3 x 3: a teleport's island of 4 x 4 is a platform there,
+		 * and so is a small platform that is not 3 x 3; picked tile by tile
+		 * in the pads' look it was a jumble of frames) */
+		if (pad && na && na->pad_hues && (m->w != 3 || m->h != 3) && r != layer.arena && r != layer.sig_room) pad = false;
+		if (!pad) continue;
+		for (int y = m->y; y < m->y + m->h; ++y)
+			for (int x = m->x; x < m->x + m->w; ++x) pads[y][x] = 1;
+	}
+}
+
+/* A one-wide path inside a room's box may cross it, or end there.
+ * Keep a lone projection of the square with the square. A walkway's
+ * round cap would show through from under the rim. */
+bool nm_branch(int x, int y) {
+	static const int d4[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	int sides = 0;
+	for (int d = 0; d < 4; ++d) {
+		int nx = x + d4[d][0], ny = y + d4[d][1], kind = nm_kind(nx, ny);
+		if (kind != K_FLOOR && kind != K_SOLID) continue;
+		if (++sides == 2 || nm_walkway(nx, ny)) return true;
+	}
+	return false;
+}
 
 static uint8_t *drawn, *seen;
 static size_t room;

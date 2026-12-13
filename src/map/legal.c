@@ -1,6 +1,6 @@
-/* A layer's floor made drawable. Each panel not drawn exactly tries the
- * cells around it: a floor cell taken away or a void one filled, whichever
- * leaves the fewest such panels near it, as long as the cell is "simple":
+/* A layer's floor made drawable. Near a missed pattern, try removing
+ * a floor cell or filling a gap. Prefer the edit that best matches the
+ * source patterns nearby, as long as the cell is "simple":
  * toggling it neither joins nor splits any floor or void, so routes, rooms,
  * holes and the gaps between walkways stay as the layout made them. */
 #include "legal.h"
@@ -19,7 +19,7 @@
  * the same panels again (callgrind: docs/devtools/profiling.md). */
 typedef struct {
 	const LegalGrid *g;
-	int8_t *memo;        /* unclean() of each panel as the grid stands, -1 not asked yet */
+	int8_t *memo;        /* cost of each panel as the grid stands, INT8_MAX not asked yet */
 	int mw, mh;
 	int floors, voids;   /* topology() of the grid as it stands, floors -1 not counted yet */
 	uint8_t *topo;       /* topology()'s room: the grid in a ring of void (the outside) in a ring of walls */
@@ -39,15 +39,21 @@ static bool drawn(const LegalGrid *g, int x, int y) {
 	return false;
 }
 
-static bool unclean(const LegalGrid *g, int x, int y) {
-	return drawn(g, x, y) && !g->clean(x, y, g->ctx);
+/* A missed neighbourhood costs one. An outline seen on an original
+ * earns one, so a tie favours keeping the shape of the surrounding
+ * walkways. Give no incentive to erase an unfamiliar stretch of floor. */
+static int cost(const LegalGrid *g, int x, int y) {
+	if (!drawn(g, x, y)) return 0;
+	bool matched = g->outline && floor_at(g, x, y) && g->outline(x, y, g->ctx);
+	int miss = !g->clean(x, y, g->ctx);
+	return miss - matched;
 }
 
 /* The grid edited: invalidate all memo entries (whole grid) or just those
  * within DIRTY_R of an edited cell/2x2 block (floor_cb reads at most radius 5) */
 #define DIRTY_R 6
 static void edited(Fix *F) {
-	memset(F->memo, 0xFF, (size_t)F->mw * F->mh);
+	memset(F->memo, INT8_MAX, (size_t)F->mw * F->mh);
 	F->floors = -1;
 }
 
@@ -58,29 +64,29 @@ static void edited_near(Fix *F, int bx, int by, int extra) {
 	if (y0 < 0) y0 = 0;
 	if (x1 >= F->mw) x1 = F->mw - 1;
 	if (y1 >= F->mh) y1 = F->mh - 1;
-	for (int y = y0; y <= y1; ++y) memset(&F->memo[y * F->mw + x0], 0xFF, (size_t)(x1 - x0 + 1));
+	for (int y = y0; y <= y1; ++y) memset(&F->memo[y * F->mw + x0], INT8_MAX, (size_t)(x1 - x0 + 1));
 	F->floors = -1;
 }
 
-/* unclean() of the grid as it stands, asked once between edits. */
-static bool unclean_now(Fix *F, int x, int y) {
+/* cost() of the grid as it stands, asked once between edits. */
+static int cost_now(Fix *F, int x, int y) {
 	int8_t *m = &F->memo[(y + PAD) * F->mw + x + PAD];
-	if (*m < 0) *m = unclean(F->g, x, y);
+	if (*m == INT8_MAX) *m = (int8_t)cost(F->g, x, y);
 	return *m;
 }
 
-/* Panels from (x0, y0) to (x1, y1) not drawn exactly: as the grid stands
+/* Total cost from (x0, y0) to (x1, y1): as the grid stands
  * (`now`), or as a candidate edit has it for the moment. */
-static int unclean_in(Fix *F, int x0, int y0, int x1, int y1, bool now) {
+static int cost_in(Fix *F, int x0, int y0, int x1, int y1, bool now) {
 	int n = 0;
 	for (int y = y0; y <= y1; ++y)
-		for (int x = x0; x <= x1; ++x) n += now ? unclean_now(F, x, y) : unclean(F->g, x, y);
+		for (int x = x0; x <= x1; ++x) n += now ? cost_now(F, x, y) : cost(F->g, x, y);
 	return n;
 }
 
-/* Panels near (x, y) not drawn exactly. */
-static int unclean_near(Fix *F, int x, int y, bool now) {
-	return unclean_in(F, x - REACH, y - REACH, x + REACH, y + REACH, now);
+/* Cost near (x, y). */
+static int cost_near(Fix *F, int x, int y, bool now) {
+	return cost_in(F, x - REACH, y - REACH, x + REACH, y + REACH, now);
 }
 
 /* The floor cells beside (x, y) (bit: N, E, S, W). */
@@ -236,14 +242,13 @@ static void unblock(const LegalGrid *g, int x, int y, const uint8_t filled[4]) {
 		if (filled[k]) g->cell[(y + k / 2) * g->gw + x + k % 2] = 0;
 }
 
-/* Panels near the 2 x 2 block from (x, y) not drawn exactly. */
-static int unclean_near_block(Fix *F, int x, int y, bool now) {
-	return unclean_in(F, x - REACH, y - REACH, x + REACH + 1, y + REACH + 1, now);
+/* Cost near the 2 x 2 block from (x, y). */
+static int cost_near_block(Fix *F, int x, int y, bool now) {
+	return cost_in(F, x - REACH, y - REACH, x + REACH + 1, y + REACH + 1, now);
 }
 
-/* The cell near panel (px, py) whose toggle leaves the fewest panels near
- * it not drawn exactly: their change (below 0 where it helps) and its place
- * in *bx, *by (-1: none helps). */
+/* Return the best change in local cost near (px, py), zero if no
+ * toggle helps. Leave the chosen cell in *bx, *by or -1 for none. */
 static int best_toggle(Fix *F, int px, int py, int *bx, int *by) {
 	const LegalGrid *g = F->g;
 	int best = 0;
@@ -257,10 +262,10 @@ static int best_toggle(Fix *F, int px, int py, int *bx, int *by) {
 			/* floor is only added into a notch: never a bump on a
 			 * path's side or its end drawn out */
 			if (!*c && __builtin_popcount(sides(g, x, y)) < 2) continue;
-			int before = unclean_near(F, x, y, true);
+			int before = cost_near(F, x, y, true);
 			uint8_t was = *c;
 			*c = !was;
-			int delta = unclean_near(F, x, y, false) - before;
+			int delta = cost_near(F, x, y, false) - before;
 			*c = was;
 			if (delta < best) { best = delta; *bx = x; *by = y; }
 		}
@@ -288,9 +293,9 @@ static void best_block(Fix *F, int px, int py, int best, int *kx, int *ky) {
 			int x = px + dx, y = py + dy;
 			if (!block_ok(g, x, y)) continue;
 			uint8_t filled[4];
-			int before = unclean_near_block(F, x, y, true);
+			int before = cost_near_block(F, x, y, true);
 			block(g, x, y, filled);
-			int delta = unclean_near_block(F, x, y, false) - before;
+			int delta = cost_near_block(F, x, y, false) - before;
 			if (delta >= best) { unblock(g, x, y, filled); continue; }
 			if (keeps_topology(F, x, y, filled)) { best = delta; *kx = x; *ky = y; }
 		}
@@ -328,7 +333,7 @@ static bool fix_pass(Fix *F, int budget, LegalStats *st) {
 	bool changed = false;
 	for (int py = -1; py <= F->g->gh && st->edits < budget; ++py)
 		for (int px = -1; px <= F->g->gw && st->edits < budget; ++px)
-			if (!STUCK(F, px, py) && unclean_now(F, px, py)) changed |= fix_panel(F, px, py, st);
+			if (!STUCK(F, px, py) && cost_now(F, px, py) > 0) changed |= fix_panel(F, px, py, st);
 	return changed;
 }
 
@@ -342,7 +347,11 @@ LegalStats legal_fix(const LegalGrid *g, int budget) {
 		edited(&F);
 		while (st.edits < budget && fix_pass(&F, budget, &st)) {}
 		for (int py = -1; py <= g->gh; ++py)
-			for (int px = -1; px <= g->gw; ++px) st.left += unclean_now(&F, px, py);
+			for (int px = -1; px <= g->gw; ++px) {
+				/* Count material misses even on a familiar outline. */
+				if (g->outline) st.left += drawn(g, px, py) && !g->clean(px, py, g->ctx);
+				else st.left += cost_now(&F, px, py);
+			}
 	}
 	free(F.memo);
 	free(F.topo);
