@@ -41,11 +41,6 @@ int tourney_round_fight(const RunBracket *b, int round) {
 void tourney_round_record(const RunBracket *b, int round, bool won) {
 	int navi = b->navi[round], hp = emu_read16(BN6_NAVI_HP), max = emu_read16(BN6_NAVI_MAX_HP);
 	rival_result(navi, won ? RIVAL_MEGAMAN_WON : RIVAL_NAVI_WON, &(RivalEnd){ 0, won ? hp : 0, won ? max : 0 }, profile.runs + 1);
-	/* (the version beaten, for the Battle Lab: lab_navis.h) */
-	if (won && navi > 0 && navi < RIVAL_NAVIS && b->version[round] >= 0 && b->version[round] < 8) {
-		profile.navi_beaten[navi] |= (uint8_t)(1u << b->version[round]);
-		profile_save();
-	}
 }
 
 int tourney_prize_chips(int rank) { return rank >= 2 ? 3 : rank == 1 ? 2 : 1; }

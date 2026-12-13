@@ -9,6 +9,7 @@
 #include "rivals.h"
 #include "rom.h"
 #include "run.h"
+#include "save.h"
 #include "text.h"
 #include "xguardian_bn4.h"
 #include "xnavi.h"
@@ -84,6 +85,19 @@ bool guardian_known(int navi) {
 }
 
 bool guardian_met(int navi) { return guardian_known(navi) || rival(navi)->met > 0; }
+
+void guardian_meet(int navi, int version) {
+	if (navi <= 0 || navi >= RIVAL_NAVIS) return;
+	bool previous = guardian_met(navi);
+	rival_met(navi);
+	if (super_boss(navi) || guardian_darkloid(navi) || version < 0 || version >= 8) return;
+	uint8_t *copies = &profile.lab_navi_versions[navi];
+	if (*copies & (1u << version)) return;
+	/* Keep the V1 copy an older meeting with no version already gives. */
+	if (!*copies && previous) *copies = 1;
+	*copies |= (uint8_t)(1u << version);
+	profile_save();
+}
 
 const Guardian *guardian(int navi) {
 	static const Guardian unknown = { "???", "Guardian", GUARDIAN_NO_MUGSHOT, -1, 200, 200, 200 };
