@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: world/level-design/nebula-tiles.md (how the two maps guide platform shapes, rings and lengths of paths, the fitted floors compared), world/level-design/lead-map.md (the lead in generation), world/level-design/generator.md (Nebula's chains and webs), code/net-and-map.md (plate counts), code/tests.md (plate, ring and lead checks), devtools/map-use.md (compare pads by the material the area draws).
 * **Update**: world/level-design/side-pieces.md (Aquarium Comp's rows of shells, stars and coral between its water lanes), code/net-and-map.md (the Aquarium's scenery pass), code/tests.md (the two diagonals and a blocked row).
 * **Update**: engine/stereo.md (depth at the shadow on both sides, before the HP digits appear and on all three rows in both eyes, #1158).
 * **Update**: game/battle-lab.md (a guardian's copy at the first meeting in each version, even on a loss), GUIDE.md (practice at home and the separate NaviCode), code/director.md (the Lab roster), devtools/agents-tools.md (the selected copy and its versions).

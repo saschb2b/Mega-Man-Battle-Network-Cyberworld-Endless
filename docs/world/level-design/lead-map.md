@@ -3,7 +3,7 @@ type: Feature
 title: "The lead map"
 description: "The lead map: which of an area's original maps a layer's look follows, by the layer's seed (`lead_books`, `NetAreaDef.leads`); an area's own map led every layer, now in twelve areas another of its maps may, each measured as the lead and allowed where its layers drew no worse."
 tags: [world, level-design, tiles, variety]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-13T22:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
 sources:
   - id: owner-concern
     resource: "the owner in the session, 13 November 2026"
