@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-13
+* **Update**: world/level-design/rush-gaps.md (the trigger row at the mouth for BN6's reach, the rows inside for Wide and the four walks across, issue #1129).
+
 ## 2026-12-12
 * **Update**: multirom/bn4-navis.md (ColdMan built: his IceCube's wait a frame longer before its fade down, as KendoMan's banner attack, and LaserMan's DarkLase and VideoMan's banner given the same; the IceCube's stop measured against BN4's in raw frames; KendoMan built: MetalMan's GearChng, no wait before its fade, a follow-up), rom/bn4.md (ColdMan, LaserMan and VideoMan derived: each wait before the fade down that ends their time stop).
 * **Fix**: engine/stereo.md (a battle's sprites grouped by palette bank whole, two kept apart only on HP plates of their own, issue #1122; what the engine draws over a battle in 3D found by its alpha and drawn flat, issue #1124), game/bosses/hades.md (the last stop names the arena with nothing left to name, issue #1123), devtools/scenarios.md (the `laststop` line).

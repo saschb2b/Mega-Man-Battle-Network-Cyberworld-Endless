@@ -23,65 +23,83 @@
 #define AI_DANGER_NEAR  150
 #define AI_DANGER_FAR   20
 
-static uint32_t panel_addr(int x, int y) {
-	return BN6_FIELD_PANELS + (uint32_t)(y * BN6_FIELD_COLUMNS + x) * BN6_PANEL_SIZE;
+/* The field is unchanged while the operator chooses a chip and MegaMan
+ * scores his candidate panels. Keep the 18 panels once, and scan the two
+ * object pools once per decision instead of once per candidate (#1130). */
+static struct {
+	uint8_t floor[4][7];
+	bool struck[4][7];
+	int front;
+	struct { uint8_t x, y; } foes[BN6_T1_COUNT];
+	struct { uint8_t x, y, fx, fy; } attacks[BN6_T3_COUNT];
+	int nfoes, nattacks;
+} field;
+
+int op_ai_field(void) {
+	int front = 1;
+	field.front = 1;
+	for (int y = 1; y <= 3; ++y) {
+		for (int x = 1; x <= 6; ++x) {
+			uint32_t p = BN6_FIELD_PANELS + (uint32_t)(y * BN6_FIELD_COLUMNS + x) * BN6_PANEL_SIZE;
+			field.struck[y][x] = (emu_read32(p + BN6_PANEL_FLAGS) & BN6_PANEL_STRUCK) != 0;
+			field.floor[y][x] = 0;
+			if (emu_read8(p + BN6_PANEL_ALLIANCE)) continue;
+			int type = emu_read8(p + BN6_PANEL_TYPE);
+			if (type <= BN6_PANEL_HOLE) continue;
+			if (x > front) front = x;
+			if ((OP.ai_obstacles >> ((y - 1) * 6 + x - 1)) & 1u) continue;
+			field.floor[y][x] = type == BN6_PANEL_POISON ? 2 : 1;
+			if (x > field.front) field.front = x;
+		}
+	}
+	return front;
 }
 
-static bool actor_alive(uint32_t o) {
-	return (emu_read8(o + BN6_T1_IN_PLAY) & 1) && emu_read16(o + BN6_T1_HP) > 0;
-}
-
-static uint32_t find_megaman(void) {
+static uint32_t read_actors(void) {
+	uint32_t me = 0;
+	field.nfoes = 0;
 	for (uint32_t i = 0; i < BN6_T1_COUNT; ++i) {
 		uint32_t o = BN6_T1_OBJECTS + i * BN6_T1_SIZE;
-		if (actor_alive(o) && emu_read8(o + BN6_T1_ALLIANCE) == 0) return o;
+		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || !emu_read16(o + BN6_T1_HP)) continue;
+		if (!emu_read8(o + BN6_T1_ALLIANCE)) {
+			if (!me) me = o;
+			continue;
+		}
+		int k = field.nfoes++;
+		field.foes[k].x = emu_read8(o + BN6_T1_PANEL_X);
+		field.foes[k].y = emu_read8(o + BN6_T1_PANEL_Y);
 	}
-	return 0;
+	return me;
 }
 
-/* 0 unwalkable, 1 safe own floor, 2 own poison */
-static int own_panel(int x, int y) {
-	if (x < 1 || x > 6 || y < 1 || y > 3) return 0;
-	uint32_t p = panel_addr(x, y);
-	if (emu_read8(p + BN6_PANEL_ALLIANCE) != 0) return 0;
-	if ((OP.ai_obstacles >> ((y - 1) * 6 + x - 1)) & 1u) return 0;
-	int type = emu_read8(p + BN6_PANEL_TYPE);
-	return type <= BN6_PANEL_HOLE ? 0 : type == BN6_PANEL_POISON ? 2 : 1;
-}
-
-/* Frontmost column MegaMan's side owns (normally 3, rises with AreaGrab). */
-static int front_col(void) {
-	int best = 1;
-	for (int x = 1; x <= 6; ++x)
-		for (int y = 1; y <= 3; ++y)
-			if (own_panel(x, y) && x > best) best = x;
-	return best;
-}
-
-/* Preferred column from the player's tactical order (BACK / MID / FRONT). */
-static int ordered_col(void) {
-	int f = front_col();
-	if (OP.col_order == OP_COL_BACK) return 1;
-	if (OP.col_order == OP_COL_FRONT) return f;
-	return f >= 2 ? (f > 3 ? f - 1 : 2) : 1;
+static void read_attacks(void) {
+	field.nattacks = 0;
+	for (uint32_t i = 0; i < BN6_T3_COUNT; ++i) {
+		uint32_t o = BN6_T3_OBJECTS + i * BN6_T1_SIZE;
+		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || !emu_read8(o + BN6_T1_ALLIANCE)) continue;
+		uint8_t x = emu_read8(o + BN6_T1_PANEL_X);
+		if (x < 1 || x > 6) continue;
+		int k = field.nattacks++;
+		field.attacks[k].x = x;
+		field.attacks[k].y = emu_read8(o + BN6_T1_PANEL_Y);
+		field.attacks[k].fx = emu_read8(o + BN6_T1_FUTURE_X);
+		field.attacks[k].fy = emu_read8(o + BN6_T1_FUTURE_Y);
+	}
 }
 
 /* Threat score on panel (x, y): BN6's lit danger panels and active T3 attacks. */
 static int panel_danger(int x, int y) {
-	if (emu_read32(panel_addr(x, y) + BN6_PANEL_FLAGS) & BN6_PANEL_STRUCK) return AI_DANGER_ON;
+	if (field.struck[y][x]) return AI_DANGER_ON;
 	int d = 0;
 	for (int ax = x + 1; ax <= 6; ++ax) {
-		if (emu_read32(panel_addr(ax, y) + BN6_PANEL_FLAGS) & BN6_PANEL_STRUCK) {
+		if (field.struck[y][ax]) {
 			d = ax - x <= 2 ? AI_DANGER_NEAR : AI_DANGER_FAR;
 			break;
 		}
 	}
-	for (uint32_t i = 0; i < BN6_T3_COUNT; ++i) {
-		uint32_t o = BN6_T3_OBJECTS + i * BN6_T1_SIZE;
-		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || emu_read8(o + BN6_T1_ALLIANCE) == 0) continue;
-		int ox = emu_read8(o + BN6_T1_PANEL_X), oy = emu_read8(o + BN6_T1_PANEL_Y);
-		if (ox < 1 || ox > 6) continue;
-		int fx = emu_read8(o + BN6_T1_FUTURE_X), fy = emu_read8(o + BN6_T1_FUTURE_Y);
+	for (int i = 0; i < field.nattacks; ++i) {
+		int ox = field.attacks[i].x, oy = field.attacks[i].y;
+		int fx = field.attacks[i].fx, fy = field.attacks[i].fy;
 		if ((ox == x && oy == y) || (fx == x && fy == y)) return AI_DANGER_ON;
 		int near = ox < x ? 0 : oy == y ? (ox - x <= 2 ? AI_DANGER_NEAR : AI_DANGER_FAR) :
 			(abs(oy - y) == 1 && ox - x <= 1 ? AI_DANGER_NEAR : 0);
@@ -111,11 +129,8 @@ static bool chip_reach_of(int id, int *lo, int *hi, int *rows) {
 static bool hits_foe(int x, int y, int lo, int hi, int rows, bool *in_row) {
 	bool hit = false;
 	*in_row = false;
-	for (uint32_t i = 0; i < BN6_T1_COUNT; ++i) {
-		uint32_t o = BN6_T1_OBJECTS + i * BN6_T1_SIZE;
-		if (!actor_alive(o) || emu_read8(o + BN6_T1_ALLIANCE) == 0) continue;
-		int dx = emu_read8(o + BN6_T1_PANEL_X) - x;
-		int dy = emu_read8(o + BN6_T1_PANEL_Y) - y;
+	for (int i = 0; i < field.nfoes; ++i) {
+		int dx = field.foes[i].x - x, dy = field.foes[i].y - y;
 		if (dy == 0) *in_row = true;
 		if (dx >= lo && dx <= hi && abs(dy) <= rows) hit = true;
 	}
@@ -149,7 +164,7 @@ static bool pick_panel(const AiGoal *g, int *tx, int *ty) {
 	*tx = g->mx; *ty = g->my;
 	for (int y = 1; y <= 3; ++y) {
 		for (int x = 1; x <= 6; ++x) {
-			int p = own_panel(x, y);
+			int p = field.floor[y][x];
 			if (!p) continue;
 			bool hit = false;
 			int cost = panel_cost(g, x, y, p, &hit);
@@ -170,8 +185,8 @@ static uint32_t step_toward(int mx, int my, int tx, int ty) {
 	if (mx == tx && my == ty) { OP.ai_move_dir = 0; OP.ai_move_t = 0; return 0; }
 	int dx = tx - mx, dy = ty - my;
 	uint32_t vdir = dy > 0 ? KEY_DOWN : KEY_UP, hdir = dx > 0 ? KEY_RIGHT : KEY_LEFT;
-	uint32_t dir = (dy && own_panel(mx, my + (dy > 0 ? 1 : -1))) ? vdir
-		: (dx && own_panel(mx + (dx > 0 ? 1 : -1), my)) ? hdir : dy ? vdir : hdir;
+	uint32_t dir = (dy && field.floor[my + (dy > 0 ? 1 : -1)][mx]) ? vdir
+		: (dx && field.floor[my][mx + (dx > 0 ? 1 : -1)]) ? hdir : dy ? vdir : hdir;
 	if ((int)dir == OP.ai_move_dir && mx == OP.ai_last_x && my == OP.ai_last_y) {
 		if (++OP.ai_move_t >= AI_BLOCK_T) { record_obstacle(mx, my, dir); OP.ai_move_t = 0; }
 	} else {
@@ -208,13 +223,14 @@ static uint32_t buster_keys(int mx, int my, bool has_chip, bool ready) {
 }
 
 uint32_t op_ai_keys(void) {
-	uint32_t me = find_megaman();
+	uint32_t me = read_actors();
 	if (!me) return 0;
 	int mx = emu_read8(me + BN6_T1_PANEL_X), my = emu_read8(me + BN6_T1_PANEL_Y);
 	if (mx < 1 || mx > 6 || my < 1 || my > 3) return 0;
+	read_attacks();
 	int cur_d = panel_danger(mx, my);
 	track_threat(mx, my, cur_d);
-	AiGoal g = { mx, my, ordered_col(), OP.pending_chip != 0xFFFF, false, 1, 5, 0 };
+	AiGoal g = { mx, my, op_ordered_col(field.front), OP.pending_chip != 0xFFFF, false, 1, 5, 0 };
 	g.aims = g.has_chip && chip_reach_of(OP.pending_chip, &g.lo, &g.hi, &g.rows);
 	bool ready = emu_read8(me + BN6_T1_ACTION) == BN6_MEGAMAN_READY, in_row = false;
 	if (g.has_chip && ready) {

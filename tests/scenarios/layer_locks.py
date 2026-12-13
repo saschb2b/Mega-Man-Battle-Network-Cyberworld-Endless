@@ -26,6 +26,20 @@ PAGED = ('repeat', 'press A; wait 30', 'held=none')             # a chat's boxes
 # (A at the lock, twice: on this seed the first takes the Mystery Data that stands beside the cube)
 AT_LOCK = [('do', 'by block; wait 10; press A; wait 40'), PAGED, ('do', 'by block; wait 10; press A; wait 40'), PAGED]
 
+
+def rush_bridge(start, approach):
+    return dict(START=f'{start} --talk rushfood:10', STEPS=ARRIVE + [
+        ('keep', 'rushfood bluetaken'),
+        ('do', f'{approach}; press A; wait 60'),
+        ('until', 'chat=open', 600),
+        PAGED,
+        ('moved', 'rushfood', -1),
+        ('do', 'hold AHEAD 110; press A; wait 40'),             # across Rush's back, A at the data on the island
+        PAGED,
+        ('moved', 'bluetaken', 1),
+    ])
+
+
 MANY = {
     # a Security Cube before its P-Code is told: it asks, and stands
     'cube-asks-its-code': dict(START=CUBE, STEPS=ARRIVE + [
@@ -76,17 +90,13 @@ MANY = {
         ('expect', 'locks=1'),
         ('expect', 'zenny=0'),
     ]),
-    # Rush's gap with RushFood held: A at its edge, Rush eats one and lies in it; over him, the island's Mystery Data
-    'rush-gap-bridged': dict(START=f'{GAP} --talk rushfood:10', STEPS=ARRIVE + [
-        ('keep', 'rushfood bluetaken'),
-        ('do', 'by gap; wait 10; press A; wait 60'),
-        ('until', 'chat=open', 600),
-        PAGED,
-        ('moved', 'rushfood', -1),
-        ('do', 'hold AHEAD 60; press A; wait 40'),              # across Rush's back, A at the data on the island
-        PAGED,
-        ('moved', 'bluetaken', 1),
-    ]),
+    # Wide can reach into the gap from the middle of the stand.
+    'rush-gap-bridged': rush_bridge(GAP, 'by gap; wait 10'),
+    # Issue #1129: a player's default reach (settings). Walk to the mouth
+    # and press A at the wall, on each side of both world axes in Seaside.
+    **{f'rush-gap-bn6-{way}': rush_bridge(f'{RUN} --seed {seed} --net-biome 1 --dev quiet,settings,pieces=2',
+                                        'by gap; wait 10; hold AHEAD 30; wait 10')
+       for way, seed in [('plus-x', 1), ('minus-x', 2), ('plus-y', 3), ('minus-y', 11)]},
     # ... and without: no Rush, and the gap holds MegaMan on his side
     'rush-gap-without-food': dict(START=GAP, STEPS=ARRIVE + [
         ('expect', 'rushfood=0'),

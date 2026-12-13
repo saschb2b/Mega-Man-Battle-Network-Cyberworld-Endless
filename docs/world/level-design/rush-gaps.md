@@ -3,7 +3,7 @@ type: Feature
 title: "Rush's gaps"
 description: "Rush's gaps (issue #14): BN6's bone panels over a void gap to a pad of its own holding one blue Mystery Data, crossed with RushFood the Net Dealer sells (`ng_plan_gap`, `ng_carve_gap`, `rush.c`)."
 tags: [world, level-design]
-generated: { by: claude-code/unrecorded, at: 2026-10-19T16:59:51Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:09:41Z }
 ---
 
 # Rush's gaps (built, issue #14)
@@ -31,9 +31,14 @@ a layer gives it what its own maps do.
   panels' edge, and the one on a gap's far edge (from its stand towards
   -X or -Y, the near one) had counted as the next panel's and stood
   unwalled, so MegaMan walked onto the island without Rush and the
-  island's edge held him there (issue #111). Its trigger strip is the lane's floor 24 units
-  in from the near mouth, where the engine's A probe lands (BN6's strip is
-  the mouth's row alone, its probe 8 ahead). Its tiles stay void.
+  island's edge held him there (issue #111).
+  The trigger strip starts on the row centred on the near mouth, where
+  [BN6's default reach](../../game/fidelity.md) lands 8 units ahead of
+  MegaMan at the wall. It runs three cells across and another three rows
+  into the first panel for Wide's 24-unit reach. Leaving out the mouth
+  row meant only Wide could call Rush (issue #1129, reported by pvanstra).
+  The `layer-locks/rush-gap-bn6` scenarios walk to that wall in all four
+  directions and cross to the island's data. The gap's tiles stay void.
 - **The objects** (`rush.c`): per panel Rush (handler 0x25, shown once
   bridged) and the bones (OverworldMapObjects 0xD5 + g, shown until then).
 - **The key:** RushFood, sold by the Net Dealer where the act holds gaps
