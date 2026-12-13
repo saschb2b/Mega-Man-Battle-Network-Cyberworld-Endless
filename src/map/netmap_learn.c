@@ -369,7 +369,7 @@ static void learn_more(const AreaSrc *grid, int area, Learned *L) {
 			if (!L->ornament[o].ok && aligned(grid, &b)) props_learn_ornament(&b, nm_ornament_tile[o], &L->ornament[o]);
 		/* (its pads' tiles too, where its own map's all have a bridge
 		 * beside them there) */
-		if (na->pad_hues && aligned(grid, &b)) props_learn_pad(&b, na->pad_hues, pad_deep(L), &L->pad);
+		if (na->pad_hues && aligned(grid, &b)) props_learn_pad(&b, na->pad_hues, pad_deep(L), na->pad_arcs, &L->pad);
 		/* (its emblem, where its own map draws none: BN4's Undernet's
 		 * plain plates, crossed in another of its maps) */
 		if (na->emblem && !L->emblem.ok && aligned(grid, &b)) props_learn_floor_emblem(&b, na->emblem, &L->emblem);
@@ -434,7 +434,7 @@ bool nm_learn(int area, Learned *L) {
 	/* (the pads' centrepieces are BN6's tiles) */
 	for (int k = 0; k < 3 && !na->xrom; ++k) props_learn_ornament(&a, nm_ornament_tile[k], &L->ornament[k]);
 	if (na->emblem) props_learn_floor_emblem(&a, na->emblem, &L->emblem);
-	if (na->pad_hues) props_learn_pad(&a, na->pad_hues, pad_deep(L), &L->pad);
+	if (na->pad_hues) props_learn_pad(&a, na->pad_hues, pad_deep(L), na->pad_arcs, &L->pad);
 	learn_arrows(&a, L);
 	L->rebank[0] = na->rebank[0];
 	L->rebank[1] = na->rebank[1];

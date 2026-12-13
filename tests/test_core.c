@@ -3395,6 +3395,24 @@ static void test_plate_layouts(void) {
 	run.seed = saved_seed;
 }
 
+/* A link between the centre panels of two pads, with a single
+ * walkable panel in the gap. A strip widened for the way doesn't count. */
+static bool linked_pads(void) {
+	for (int i = 0; i < layer.nrooms; ++i) {
+		const Room *a = &layer.rooms[i];
+		if (a->kind != ROOM_PAD) continue;
+		for (int j = i + 1; j < layer.nrooms; ++j) {
+			const Room *b = &layer.rooms[j];
+			if (b->kind != ROOM_PAD) continue;
+			int dx = b->ax - a->ax, dy = b->ay - a->ay;
+			if ((dx && dy) || abs(dx + dy) != 4) continue;
+			int x = a->ax + dx / 2, y = a->ay + dy / 2;
+			if (walk_floor(x, y) && !walk_floor(x + dy / 4, y + dx / 4) && !walk_floor(x - dy / 4, y - dx / 4)) return true;
+		}
+	}
+	return false;
+}
+
 /* Every layout an area draws builds as planned: one that never fits the
  * window falls back to another every time, and its share of the area is
  * silently lost. */
@@ -3402,13 +3420,15 @@ static void test_layouts_build(void) {
 	for (int b = 0; b < BIOME_COUNT; ++b)
 		for (int l = 0; l < LAYOUT_COUNT; ++l) {
 			if (!layout_weight(b, l)) continue;
-			int ok = 0;
+			int ok = 0, pairs = 0;
 			for (uint32_t seed = 1; seed <= 40; ++seed) {
 				layout_forced = l;
 				layer_generate(seed * 7919u, 2 + (int)(seed % 7), b, LAYER_NORMAL, &kit);
 				ok += layer.layout == l;
+				if (b == BIOME_ROBOT_COMP && layer.layout == l && linked_pads()) ++pairs;
 			}
 			layout_forced = -1;
+			if (b == BIOME_ROBOT_COMP) CHECK(pairs > 0, "Robot Control lost its single-panel links in %s", layout_names[l]);
 			CHECK(ok >= 32, "area %d builds %s on %d of 40 seeds", b, layout_names[l], ok);
 		}
 }

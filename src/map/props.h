@@ -5,10 +5,18 @@
 #define CW_PROPS_H
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 #include "area_src.h"
 #include "net.h"      /* FACES_X, FACES_Y */
 #include "stairs.h"   /* StairTile */
+
+/* Robot Control's white arcs mark the mouths of paths, one per
+ * connected side. Store only the parts that can change. */
+typedef struct {
+	uint16_t tile[4][2][6][8];
+	bool found[4][2];
+} PadSides;
 
 typedef struct {
 	bool ok;
@@ -28,6 +36,7 @@ typedef struct {
 	/* the source's tile lattice (world units mod 32 of tile 0's centre),
 	 * against which the layer's is matched */
 	int fx, fy;
+	PadSides *sides;
 	int low;              /* a pad's: the floor beside its lower sides, which its faces show cut off (0: whole) */
 } PropStamp;
 
@@ -59,8 +68,20 @@ bool props_learn_floor_emblem(const AreaSrc *a, uint16_t bgr, PropStamp *out);
  * bridge beside an island comes along in its tiles there); called again on
  * another map of the area, it fills in `out`. `deep`: how far under its
  * lower edges its side faces are cut with it, in pixels (the map's faces
- * as measured, 12 at least). */
-bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, PropStamp *out);
+ * as measured, 12 at least). With arcs, also learn each side with and
+ * without an exit. */
+bool props_learn_pad(const AreaSrc *a, uint16_t hues, int deep, bool arcs, PropStamp *out);
+/* Tile centre relative to the painted centre of the square. In
+ * panel coordinates the mouth extends 20 units either side of the
+ * path centre and eight beyond the rim. Keep the corners intact. */
+static inline uint16_t props_pad_side(const PadSides *s, unsigned paths, int dx, int dy) {
+	if (!s) return 0;
+	int u = abs(dx), v = abs(dy);
+	if (u < 16 || u >= 80 || v >= 48 || abs(u / 2 - v) > 20 || u / 2 + v > 56) return 0;
+	int d = dy > 0 ? (dx > 0 ? 0 : 1) : (dx < 0 ? 2 : 3);
+	return s->tile[d][paths >> d & 1][v / 8][u / 8 - 2];
+}
+
 /* An arrow panel of `a` (issue #43), carrying MegaMan towards BN6's way d
  * (0 +X, 1 +Y, 2 -X, 3 -Y): one in a lane a panel wide, closed by the
  * lane's end cells (section 3, 0x4C + d); the tiles of both layers whose

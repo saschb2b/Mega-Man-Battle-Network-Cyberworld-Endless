@@ -278,6 +278,17 @@ below).
 | Trail | Central 35 | after Central 1: a path two or three panels wide winding down the window in legs along x and y by turns (each leg's length steered back towards the middle), a bulge a panel wider here and there, pads hung off its sides on short catwalks; a room on every second leg, never raised |
 | Comb | Central 30 | after Central 2: five 1-wide catwalks three apart, long and short in turn, hung off a 2-deep walkway; pads on the short ones, a rung closing one loop, the middle one leading to a plaza, the arrival behind the walkway's end |
 
+Robot Control's routes and crosses use some of their pad spurs to
+join small squares. A route starts with a 3×3 pad. Try its free sides
+for a second pad, centre to centre across one panel of path. Then try
+the same from a new spur if another pad is due, continuing straight
+where there is room. Each partner takes the place of one of the layout's
+ordinary spurs. Where none fits, the remaining spurs grow as usual.
+The way across still widens a link when it needs to. The [map
+comparison](../../devtools/map-use.md) counts the pairs that stay
+separate and the [tile test](../../devtools/tile-test.md) checks the
+white arcs at their mouths.
+
 An area can borrow proportions from the [lead map](lead-map.md) as well
 as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
 web, with square platforms and lengths of their links drawn from that
