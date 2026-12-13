@@ -76,7 +76,10 @@ originals and counts each matching position once.
   Include the alternate views learned for [roads](../world/level-design/roads.md).
   Count stripes as walkway and skip windows containing an unclassified
   third surface. Compare the grids the atlas reports, which flatten the
-  generated layer's heights. Both measures accept a horizontal reflection.
+  generated layer's heights.
+- **Outlines** look two panels out in every direction. All 25 positions
+  must agree on floor or empty space. A third surface counts as floor
+  here. All three comparisons accept a horizontal reflection.
 - **The fraction** reads in the other direction. Of the original's
   different panel patterns, how many occur on this layer? Expand the
   count below the original for the patterns missing from every layer
@@ -102,6 +105,18 @@ tiles and 23,304 different pictures matched. The cleaner joins cost
 and 32 in BN4 Town. The earlier stairs carried pieces of their old
 surroundings. Those pieces counted as reuse too. The counts alone
 cannot tell which lost matches were fragments.
+
+The median **5×5 outline match was 18.8%**. To see how much the
+originals themselves vary, set aside each original in turn and score
+both its base grid and each generated layer against the remaining maps
+of its area. Take the median layer for each such comparison. Across the
+47 comparisons in 18 areas, both medians were 13.7%. The originals
+scored higher in 30 of the 47 comparisons. Robot Comp stands out.
+Its three originals matched the others at 37%, 76% and 52%, their
+corresponding median layers at 15%, 29% and 28%. An exact outline can
+miss by a single panel. These numbers point to layouts to inspect
+alongside the [generator's navigation measures](../world/level-design/generator.md).
+They say little about the length or ease of a journey.
 
 Among the 47 maps in areas with several originals, 46 had at least one
 exclusive group in the sample. BN4 ACDC's `90:0` had none on its eight

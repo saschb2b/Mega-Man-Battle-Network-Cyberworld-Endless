@@ -25,6 +25,18 @@ class MapUse(unittest.TestCase):
         src.write_text('a1\n')
         self.assertFalse(map_use.neighbourhoods(src, True))
 
+    def test_outlines_keep_third_surfaces_and_span_beyond_a_neighbour(self):
+        src = self.directory / 'source.txt'
+        layer = self.directory / 'cells.txt'
+        src.write_text('a1a\n')
+        layer.write_text(' 10 p\n 11 s\n 12 b\n')
+        outline = map_use.neighbourhoods(src, True, outline=True)
+        self.assertEqual(outline, map_use.neighbourhoods(layer, False, outline=True))
+        self.assertEqual(sum(outline.values()), 3)
+        self.assertTrue(all(pattern.count('#') == 3 for pattern in outline))
+        layer.write_text(' 10 p\n 11 s\n 12 .\n')
+        self.assertFalse(outline.keys() & map_use.neighbourhoods(layer, False, outline=True).keys())
+
     def test_whole_groups_and_sky(self):
         sky = (40, 40, 48)
         ids = {bytes(sky) * 64: 0}
@@ -63,16 +75,17 @@ class MapUse(unittest.TestCase):
             image.save(atlas / f'src_{stem}.png')
             image.save(atlas / f'src1_{stem}.bmp')
         sources, layers = map_use.read_atlas(atlas)
-        rows, shapes, used = map_use.compare(atlas, 0, sources[0], layers[0])
+        rows, shapes, used, checks = map_use.compare(atlas, 0, sources[0], layers[0])
         matches = rows[0][3]
-        self.assertEqual(matches['90:1'], ('100.0%', '0.0%', 0, 0))
-        self.assertEqual(matches['Any'], ('100.0%', '100.0%', 2, 0))
+        self.assertEqual(checks, {'90:0': (0, 0), '90:1': (0, 100)})
+        self.assertEqual(matches['90:1'], ('100.0%', '0.0%', '0.0%', 0, 0))
+        self.assertEqual(matches['Any'], ('100.0%', '100.0%', '100.0%', 2, 0))
         self.assertEqual(len(shapes['Any'] - used), 1)
 
         Image.new('RGB', (16, 16), 'red').save(atlas / 'src_b00_90_1.png')
         Image.new('RGB', (16, 16), 'red').save(atlas / 'src1_b00_90_1.bmp')
-        rows, _, _ = map_use.compare(atlas, 0, sources[0], layers[0])
-        self.assertEqual(rows[0][3]['90:0'], ('100.0%', '100.0%', 2, 1))
+        rows, _, _, _ = map_use.compare(atlas, 0, sources[0], layers[0])
+        self.assertEqual(rows[0][3]['90:0'], ('100.0%', '100.0%', '100.0%', 2, 1))
 
 
 if __name__ == '__main__':
