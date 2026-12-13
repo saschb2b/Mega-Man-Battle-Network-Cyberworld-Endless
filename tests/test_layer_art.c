@@ -89,9 +89,31 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+static void solid_rim(void) {
+	uint8_t pixels[64], art[64];
+	memset(pixels, 1, sizeof pixels);
+	memset(art, 1, sizeof art);
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = art };
+	TileGrid grid = { .tw = 1, .th = 1 };
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+	assert(tl_filler(&src, &grid, 0, 0, false));
+	src.styles |= TILES_PADS_ALONE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_ONE_WIDE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_BRANCHES;
+	art[63] = 0;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.art = NULL;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	pixels[63] = 2;
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+}
+
 /* A straight approach, a spur or a fork at the top of a framed pad.
  * Reflect the same floor to reach its other upper edge. */
-typedef struct { bool mirror, spur, fork, joint, bend; int gap; } Approach;
+typedef struct { bool mirror, spur, fork, joint, bend, own_walk; int gap; } Approach;
 
 static int pad_floor(int a, int b, const void *ctx) {
 	const Approach *road = ctx;
@@ -122,6 +144,11 @@ static void mouth(Approach road, unsigned rules, int want) {
 	TileClass cls[4];
 	for (int i = 0; i < 4; ++i) cls[i] = (TileClass){ pair[i].key, i };
 	TileBook book = { .cand = pair, .n = 4, .cls = cls, .ncls = 4 };
+	TileCand walk[] = { pair[0], pair[1] };
+	walk[0].e0 = 4;
+	walk[1].e0 = 5;
+	TileBook paths = { .cand = walk, .n = 2, .cls = cls, .ncls = 2 };
+	if (road.own_walk) { grid.walks = &paths; grid.nwalks = 1; }
 	TileSeams seams = { 0 };
 	uint16_t map[2 * W * H];
 	uint8_t left[W * H];
@@ -132,6 +159,31 @@ static void mouth(Approach road, unsigned rules, int want) {
 	/* No walkway face should lift this floor in front of the warp. */
 	int inside = 12 * W + 20;
 	assert(map[inside] == 3 && !map[W * H + inside]);
+}
+
+/* Only a pair will fit, a panel apart on the diagonal. Blocking just the
+ * last square on the other plane must reject the entire row. */
+static void aquarium(int dy, bool blocked) {
+	enum { W = 14, H = 16, N = W * H };
+	uint16_t map[2 * N] = { 0 }, expected[2 * N], back[16], front[16];
+	for (int i = 0; i < 16; ++i) { back[i] = i + 2; front[i] = 18 - i; }
+	DecorBook book = { .n = 1, .piece = { { 4, 4, back, front } } };
+	for (int i = 0; i < N; ++i) map[i] = 1;
+	for (int k = 0; k < 2; ++k)
+		for (int y = -1; y <= 4; ++y)
+			for (int x = -1; x <= 4; ++x)
+				map[(6 + k * dy + y) * W + 3 + k * 4 + x] = 0;
+	if (blocked) map[N + (6 + dy) * W + 10] = 1;
+	memcpy(expected, map, sizeof map);
+	if (!blocked)
+		for (int k = 0; k < 2; ++k)
+			for (int i = 0; i < 16; ++i) {
+				int at = (6 + k * dy + i / 4) * W + 3 + k * 4 + i % 4;
+				expected[at] = back[i];
+				expected[N + at] = front[i];
+			}
+	assert(aquarium_rows(&book, map, W, H, 5) == (blocked ? 0 : 2));
+	assert(!memcmp(map, expected, sizeof map));
 }
 
 /* Either end of a five-panel run can be shortened. Only one of the
@@ -174,32 +226,10 @@ static void spacing(void) {
 	assert(!st.edits && st.left == 1);
 }
 
-/* Only a pair will fit, a panel apart on the diagonal. Blocking just the
- * last square on the other plane must reject the entire row. */
-static void aquarium(int dy, bool blocked) {
-	enum { W = 14, H = 16, N = W * H };
-	uint16_t map[2 * N] = { 0 }, expected[2 * N], back[16], front[16];
-	for (int i = 0; i < 16; ++i) { back[i] = i + 2; front[i] = 18 - i; }
-	DecorBook book = { .n = 1, .piece = { { 4, 4, back, front } } };
-	for (int i = 0; i < N; ++i) map[i] = 1;
-	for (int k = 0; k < 2; ++k)
-		for (int y = -1; y <= 4; ++y)
-			for (int x = -1; x <= 4; ++x)
-				map[(6 + k * dy + y) * W + 3 + k * 4 + x] = 0;
-	if (blocked) map[N + (6 + dy) * W + 10] = 1;
-	memcpy(expected, map, sizeof map);
-	if (!blocked)
-		for (int k = 0; k < 2; ++k)
-			for (int i = 0; i < 16; ++i) {
-				int at = (6 + k * dy + i / 4) * W + 3 + k * 4 + i % 4;
-				expected[at] = back[i];
-				expected[N + at] = front[i];
-			}
-	assert(aquarium_rows(&book, map, W, H, 5) == (blocked ? 0 : 2));
-	assert(!memcmp(map, expected, sizeof map));
-}
-
 int main(void) {
+	solid_rim();
+	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
+	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);
 	aquarium(-2, false);
 	aquarium(2, false);
 	aquarium(2, true);

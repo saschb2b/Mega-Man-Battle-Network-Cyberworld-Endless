@@ -584,6 +584,24 @@ typedef struct {
 	uint8_t *left, *one_left, *stacked;
 } Stack;
 
+/* Draw a road or a walkway from its own maps where it has them. Their
+ * side faces can be shallower than the framed squares'. Use one plane
+ * per piece so two pieces can share a tile. */
+static void pick_piece(const Stack *s, const TileBook *books, int nbooks, const TileSeams *seams) {
+	TileGrid grid = *s->g;
+	grid.single = true;
+	bool road = s->view->under;
+	if (road || (s->view->lo == REST && grid.nwalks)) {
+		books = road ? grid.roads : grid.walks;
+		nbooks = road ? grid.nroads : grid.nwalks;
+		grid.thin = road;
+		grid.dv = books[0].dv;
+		grid.face = books[0].face;
+		grid.hang = books[0].hang;
+	}
+	pick_all(books, nbooks, seams, &grid, pieces_floor, s->view, s->one, s->one_left);
+}
+
 /* Whether a road's tile at (tx, ty) is its own to draw: in a panel of its
  * floor; in another piece's, where it reaches back onto its own
  * (straddles); off the floor, where it lies on or beside its own or under
@@ -704,10 +722,6 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 		free(all.label);
 		return;
 	}
-	/* (each piece in one layer's tiles: two can always share a tile, and
-	 * none brings what the original drew over its floor on the other) */
-	TileGrid one_layer = *g;
-	one_layer.single = true;
 	Pieces laid = all, view = all;   /* the pieces laid so far, the next one */
 	laid.lo = FIRST_PIECE; laid.hi = FIRST_PIECE - 1;
 	Stack stack = { g, &all, &view, &laid, map, one, left, one_left, stacked };
@@ -721,10 +735,7 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 		view.under = road;
 		if (l == REST && g->plain_ends && g->square_pads && (g->rules & LAY_ROOMS_OVER))
 			view.square = g->rules & LAY_PADS_WHOLE ? WHOLE_PADS : SHORT_GAPS;
-		/* (a road in the books of its own look, drawn as they draw it) */
-		TileGrid road_grid = one_layer;
-		if (road) { road_grid.thin = true; road_grid.dv = g->roads[0].dv; road_grid.face = g->roads[0].face; road_grid.hang = g->roads[0].hang; }
-		pick_all(road ? g->roads : books, road ? g->nroads : nbooks, seams, road ? &road_grid : &one_layer, pieces_floor, &view, one, one_left);
+		pick_piece(&stack, books, nbooks, seams);
 		for (int ty = 0; ty < g->th; ++ty)
 			for (int tx = 0; tx < g->tw; ++tx) road ? stack_road(&stack, tx, ty) : stack_tile(&stack, tx, ty);
 		if (l != REST) laid.hi = l;
