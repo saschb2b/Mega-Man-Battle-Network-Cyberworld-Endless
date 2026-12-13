@@ -164,6 +164,7 @@ static bool roads;            /* its maps have a second look of walkway, which t
 static bool picking;          /* the tiles are picked: the floor as they draw it, not as the legalizer reads it */
 static bool level_look;       /* a look whose area cannot draw the layer's stairs: its raised floor and stairs drawn level with the ground (netmap_look) */
 static bool framed;           /* its platforms drawn apart, and its blocks two wide alone, all drawn as its framed squares, its pads (TILES_SQUARE_PADS) */
+static bool branches;         /* one-wide paths in a square's bounds keep their walkway look */
 static bool split_pads;       /* pads and platforms have two distinct looks drawn as pieces apart (CopyBot Comp, BN5/BN4 Undernet) */
 static uint32_t coord_slot;   /* the layer map's coordinate-data pointer */
 
@@ -341,6 +342,10 @@ static int framed_look(int x, int y, int pad) {
  * (docs/world/level-design/oran-tiles.md). */
 static int pad_at(int x, int y, const void *ctx) {
 	if (!nm_cur->pad || !nm_cur->pad[y * nm_cur->gw + x] || !(pad_look || ctx)) return 0;
+	/* Town marks every room's box, including narrow paths inside it.
+	 * Score their spacing as walkways. At draw time a lone projection
+	 * gets the square's rim, with no round cap sticking out below. */
+	if (branches) return walkway(x, y) && (!picking || nm_branch(x, y)) ? 0 : TILE_PAD;
 	return picking && by_shape && apart == NET_APART_NONE && walkway(x, y) ? 0 : TILE_PAD;
 }
 
@@ -668,8 +673,21 @@ static bool legal_clean(int x, int y, void *ctx) {
 	return tiles_shape_seen(L->book, L->nbooks, TILE_SHAPE(oa, ob, floor_cb(A, B, L) & TILE_PAD));
 }
 
+/* Same projection as legal_clean, including the floor on raised levels. */
+static bool legal_outline(int x, int y, void *ctx) {
+	const Learned *L = ctx;
+	int A, B;
+	nm_grid_to_panel(x, y, &A, &B);
+	uint32_t shape = TILE_OUTLINE;
+	for (int k = 0; k < 25; ++k) {
+		int gx, gy;
+		if (floor_cell(A + k % 5 - 2, B + k / 5 - 2, &gx, &gy)) shape |= 1u << k;
+	}
+	return tiles_shape_seen(L->book, L->nbooks, shape);
+}
+
 static void legalize(Learned *L, const NetLayout *lay) {
-	LegalGrid g = { lay->gw, lay->gh, lay->cell, lay->locked, legal_clean, L };
+	LegalGrid g = { lay->gw, lay->gh, lay->cell, lay->locked, legal_clean, L, branches ? legal_outline : NULL };
 	netmap_legal = legal_fix(&g, LEGAL_BUDGET);
 }
 
@@ -694,6 +712,7 @@ static Learned *use_area(int area) {
 	/* (not where every room is a pad already and the way is kept one wide,
 	 * TILES_ONE_WIDE: BN4's Town Area's blocks framed as its squares, which
 	 * stand on a slab, stood over the squares beside them) */
+	branches = (na->styles & TILES_BRANCHES) == TILES_BRANCHES;
 	framed = apart == NET_APART_PLATFORMS && na->styles & TILES_SQUARE_PADS && !(na->styles & TILES_ONE_WIDE) && pad_look;
 	split_pads = by_shape && apart == NET_APART_PLATFORMS && pad_look && L->pads_seen && !na->pad_rooms && !(na->styles & TILES_ONE_WIDE);
 	return L;
@@ -732,15 +751,15 @@ bool netmap_build(int area, const NetLayout *lay) {
 bool netmap_set_pads(const CoordPad *pads, int n) { return nm_coords_timed(coord_slot, pads, n); }
 
 /* (the area settings the pick reads, kept round another look's) */
-typedef struct { bool one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, split_pads; int apart; } AreaFlags;
+typedef struct { bool one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, branches, split_pads; int apart; } AreaFlags;
 
 static AreaFlags flags_now(void) {
-	return (AreaFlags){ one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, split_pads, apart };
+	return (AreaFlags){ one_floor, by_shape, arena_b, rimmed, pad_look, pads_walkway, arena_drawn, joints, striped, roads, framed, branches, split_pads, apart };
 }
 
 static void flags_set(const AreaFlags *f) {
 	one_floor = f->one_floor; by_shape = f->by_shape; arena_b = f->arena_b; rimmed = f->rimmed; pad_look = f->pad_look;
-	pads_walkway = f->pads_walkway; arena_drawn = f->arena_drawn; joints = f->joints; striped = f->striped; roads = f->roads; framed = f->framed; split_pads = f->split_pads; apart = f->apart;
+	pads_walkway = f->pads_walkway; arena_drawn = f->arena_drawn; joints = f->joints; striped = f->striped; roads = f->roads; framed = f->framed; branches = f->branches; split_pads = f->split_pads; apart = f->apart;
 }
 
 /* The look's tile map: the layer's floor as it stands (its legalizer's
@@ -890,31 +909,9 @@ static const uint8_t *layer_way(void) {
 	return &way[0][0];
 }
 
-/* The pads, in their own look (and where the area's platforms are pads,
- * the small platforms, the guardian's arena and the layer's signature:
- * the Aquarium's water never widens into one). */
-static void mark_pads(int area, uint8_t pads[MAP_H][MAP_W]) {
-	const NetAreaDef *na = net_area_def(area);
-	int small = na ? na->pad_rooms : 0;
-	bool every = na && (na->styles & TILES_ONE_WIDE);
-	memset(pads, 0, sizeof(uint8_t[MAP_H][MAP_W]));
-	for (int r = 0; r < layer.nrooms; ++r) {
-		const Room *m = &layer.rooms[r];
-		bool pad = m->kind == ROOM_PAD || every || (small && ((m->kind == ROOM_PLATFORM && m->w * m->h <= small) || r == layer.arena || r == layer.sig_room));
-		/* (a pad of another size where the area's pads are cut whole from
-		 * its maps, 3 x 3: a teleport's island of 4 x 4 is a platform there,
-		 * and so is a small platform that is not 3 x 3; picked tile by tile
-		 * in the pads' look it was a jumble of frames) */
-		if (pad && na && na->pad_hues && (m->w != 3 || m->h != 3) && r != layer.arena && r != layer.sig_room) pad = false;
-		if (!pad) continue;
-		for (int y = m->y; y < m->y + m->h; ++y)
-			for (int x = m->x; x < m->x + m->w; ++x) pads[y][x] = 1;
-	}
-}
-
 bool netmap_build_layer(int area, uint32_t seed) {
 	static uint8_t pads[MAP_H][MAP_W];
-	mark_pads(area, pads);
+	nm_mark_pads(area, pads);
 	/* what the floor must keep: the cells of objects, rooms' anchors, pads
 	 * and the guardian's arena, and the stairs and raised floors with the
 	 * cells beside them */

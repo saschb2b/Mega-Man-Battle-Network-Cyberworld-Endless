@@ -145,6 +145,25 @@ Start with those joins. Inspect whole edges and the role of each missing
 piece before reusing it. A fragment of a trunk, a pad or an overhead
 crossing can raise the reuse count and still spoil a walkway.
 
+### Town Area, 13 December 2026
+
+Compare the same 40 layers of BN4 Town (`atlas a16 10`) before and
+after [the walkway change](tile-test.md), against c7dd0b5aa. All 40
+had at least one group exclusive to Town 1 and one exclusive to Town 3
+in both builds. Layer means against either source changed as follows.
+
+| Match | Before | After |
+| --- | ---: | ---: |
+| 2×2 tile groups | 77.6% | 78.7% |
+| 3×3 panel patterns | 57.7% | 60.9% |
+| 5×5 floor outlines | 6.7% | 7.6% |
+
+Town 1 (`91:0`) contributed 345 then 347 of 498 different pictures,
+Town 3 (`91:2`) 201 then 202 of 680. The sample still covered 30 of
+Town 1's 32 panel patterns and all 28 of Town 3's. The gain came mostly
+from placing familiar pieces together more often. Many of Town 3's
+pictures still lie outside the squares it lends.
+
 ## What the six-seed run found in November
 
 Six seeds per layout, every area (39 areas, 68 maps): the layers draw

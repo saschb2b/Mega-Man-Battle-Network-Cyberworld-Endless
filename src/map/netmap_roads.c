@@ -75,6 +75,7 @@ static bool bend_seen(const struct TileBook *books, int nbooks, int ax, int ay, 
 	unsigned none = 1u << shape_bit(-ax, -ay) | 1u << shape_bit(-bx, -by) | 1u << shape_bit(ax + bx, ay + by);
 	for (int k = 0; k < nbooks; ++k)
 		for (int i = 0; i < books[k].nshapes; ++i) {
+			if (books[k].shapes[i] & TILE_OUTLINE) break;
 			unsigned o = (books[k].shapes[i] >> 10 | books[k].shapes[i] >> 1) & 0x1FFu;
 			if ((o & need) == need && !(o & none)) return true;
 		}

@@ -527,7 +527,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
-TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,stairs.c tilemap.c tiles.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,legal.c stairs.c tilemap.c tiles.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
 build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \

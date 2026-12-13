@@ -2,7 +2,9 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+#include "legal.h"
 #include "stairs.h"
 #include "tilemap.h"
 #include "tiles_parts.h"
@@ -131,7 +133,48 @@ static void mouth(Approach road, unsigned rules, int want) {
 	assert(map[inside] == 3 && !map[W * H + inside]);
 }
 
+/* Either end of a five-panel run can be shortened. Only one of the
+ * two resulting outlines occurs in the source. */
+enum { WIDTH = 9, MID = 4 * WIDTH + 4 };
+
+static bool run_clean(int x, int y, void *ctx) {
+	const uint8_t *cell = ctx;
+	return x != 4 || y != 4 || !cell[MID - 2] || !cell[MID + 2];
+}
+
+static bool run_outline(int x, int y, void *ctx) {
+	if (x != 4 || y != 4) return false;
+	const uint8_t *cell = ctx;
+	uint32_t keys[] = { TILE_SHAPE(0, 0x38, 0), TILE_OUTLINE | (15u << 10) };
+	TileBook book = { .shapes = keys, .nshapes = 2 };
+	uint32_t shape = TILE_OUTLINE;
+	for (int k = 0; k < 5; ++k)
+		if (cell[MID + k - 2]) shape |= 1u << (10 + k);
+	return tiles_shape_seen(&book, 1, shape);
+}
+
+static void spacing(void) {
+	uint8_t cell[WIDTH * WIDTH] = { 0 }, locked[WIDTH * WIDTH];
+	memset(locked, 1, sizeof locked);
+	memset(cell + MID - 2, 1, 5);
+	locked[MID - 2] = locked[MID + 2] = 0;
+	LegalGrid grid = { WIDTH, WIDTH, cell, locked, run_clean, cell, NULL };
+	LegalStats st = legal_fix(&grid, 1);
+	assert(st.edits == 1 && !st.left && !cell[MID - 2] && cell[MID + 2]);
+	cell[MID - 2] = 1;
+	grid.outline = run_outline;
+	st = legal_fix(&grid, 1);
+	assert(st.edits == 1 && !st.left && cell[MID - 2] && !cell[MID + 2]);
+	cell[MID + 2] = locked[MID + 2] = 1;
+	st = legal_fix(&grid, 1);
+	assert(st.edits == 1 && !st.left && !cell[MID - 2] && cell[MID + 2]);
+	cell[MID - 2] = locked[MID - 2] = 1;
+	st = legal_fix(&grid, 1);
+	assert(!st.edits && st.left == 1);
+}
+
 int main(void) {
+	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);
 	mouth((Approach){ .mirror = true }, whole, 2);
@@ -156,6 +199,6 @@ int main(void) {
 	join(false, false);
 	join(true, false);
 	join(false, true);
-	puts("layer art: projected and split ramps, visible edges and framed walkway ends");
+	puts("layer art: projected and split ramps, visible edges, framed walkway ends and spacing");
 	return 0;
 }

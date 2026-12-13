@@ -93,7 +93,7 @@ typedef struct TileBook {
 	int dv, face, hang;                 /* how the floor is drawn, see TileGrid */
 	int joins;                          /* pairs where the two floors meet */
 	int plain[2][64][TILE_PLAIN], nplain[2][64];   /* per material and phase: the floor's usual looks */
-	uint32_t *shapes;                   /* the panels' neighbourhoods seen (TILE_SHAPE), sorted */
+	uint32_t *shapes;                   /* the panels' neighbourhoods seen (TILE_SHAPE, TILE_OUTLINE), sorted */
 	int nshapes;
 	/* the platform floor's middle as the original lays it, period `pa` x
 	 * `pb` panels: per panel of the period and phase, its pair (an index
@@ -231,17 +231,17 @@ typedef int (*TileFloor)(int A, int B, const void *ctx);
  * gems, which laid over a 5x5 field came out a jumble of joints. */
 #define TILES_ARENA_DRAWN 0x800000
 /* ... and with TILES_ONE_WIDE, its maps draw no floor two panels wide but
- * their pads: every room is drawn as one (netmap.c) and the way's walkways
+ * their pads: every room is marked as one (netmap_pads.c) and the way's walkways
  * stay one wide (net_gen.c, LayerKit.one_wide). BN5's End Area is one-wide
  * roads, rings round posts and pads; a field or a widened way laid out as
  * Seaside's was worn by the legalizer into rings and stubs, a junction at
  * every other panel (issue #164). */
 #define TILES_ONE_WIDE 0x1000000
-/* ... and with TILES_SQUARE_PADS, its pads are its platforms of 9 to 16
- * panels, not the smaller: BN4's ACDC Area frames squares of four by four,
- * which a room drawn as a pad takes (pad_rooms), where its round studs at
- * its paths' ends, pads of four panels, ringed a room's corners. */
+/* Framed platforms of 9 to 16 panels. Smaller pads include ACDC's
+ * round studs at walkway ends, which otherwise ring a room's corners. */
 #define TILES_SQUARE_PADS 0x2000000
+/* Town: one-wide branches between framed squares. */
+#define TILES_BRANCHES (TILES_SQUARE_PADS | TILES_ONE_WIDE)
 /* NetAreaDef.joint_hues: JOINT_GREY, its joints are its walkways' grey
  * panels with no platform floor round them, not those showing its hues:
  * BN4's Undernet's steel joints between its orange cushions, a cushion's
@@ -393,8 +393,8 @@ void tiles_keep_end(void);
 /* A panel's neighbourhood: its 3 x 3 panels' floors (bit k: panel
  * (A + k % 3 - 1, B + k / 3 - 1)) and whether it lies on a pad. */
 #define TILE_SHAPE(oa, ob, pad) ((uint32_t)(oa) << 10 | (uint32_t)(ob) << 1 | ((pad) ? 1u : 0u))
-/* Whether one of the original maps has a panel with this neighbourhood:
- * its tiles are drawn for it. */
+/* A 5 x 5 outline, floor alone. Its tag sorts it past every TILE_SHAPE. */
+#define TILE_OUTLINE (1u << 25)
 bool tiles_shape_seen(const TileBook *books, int nbooks, uint32_t shape);
 
 #endif

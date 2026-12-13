@@ -40,6 +40,15 @@ static bool src_open(Src *s) {
 	return true;
 }
 
+/* The second ring distinguishes parallel branches from an isolated
+ * path. A panel of a different colour still belongs to the floor. */
+static uint32_t outline(const Src *src, int A, int B) {
+	uint32_t shape = TILE_OUTLINE;
+	for (int k = 0; k < 25; ++k)
+		if (tl_src_panel(src, A + k % 5 - 2, B + k / 5 - 2)) shape |= 1u << k;
+	return shape;
+}
+
 /* The panels' neighbourhoods, as legal.c asks after them (every ring of
  * walls inside the floor a hole: what the tiles are learned from leaves the
  * floors a layer keeps as they were), sorted, each once, and kept at the
@@ -51,7 +60,8 @@ static void learn_shapes(const Src *src, uint8_t *pads, TileBook *out) {
 	uint8_t *walled_pads = own ? tl_find_pads(&walled) : pads;
 	if (!own) walled = *src;
 	out->nshapes = 0;
-	out->shapes = walled_pads ? malloc(SPAN * SPAN * sizeof *out->shapes) : NULL;   /* (none: memory ran out) */
+	bool branches = (src->styles & TILES_BRANCHES) == TILES_BRANCHES;
+	out->shapes = walled_pads ? malloc((branches ? 2 : 1) * SPAN * SPAN * sizeof *out->shapes) : NULL;   /* (none: memory ran out) */
 	for (int B = -SPAN / 2 + 1; out->shapes && walled_pads && B < SPAN / 2 - 1; ++B)
 		for (int A = -SPAN / 2 + 1; A < SPAN / 2 - 1; ++A) {
 			unsigned oa = 0, ob = 0;
@@ -62,6 +72,7 @@ static void learn_shapes(const Src *src, uint8_t *pads, TileBook *out) {
 				if (st == TILE_A) oa |= 1u << k;
 				if (st == TILE_B) ob |= 1u << k;
 			}
+			if (branches && ((oa | ob) & 0x10)) out->shapes[out->nshapes++] = outline(&walled, A, B);
 			if (mixed || !(oa | ob)) continue;
 			out->shapes[out->nshapes++] = TILE_SHAPE(oa, ob, walled_pads[(B + SPAN / 2) * SPAN + A + SPAN / 2]);
 		}

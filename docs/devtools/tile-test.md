@@ -555,8 +555,8 @@ stamp's 196 tiles, none of Seaside's or Sky's). Central draws as before.
 from its maps they are 3 x 3, and the stamp is set on a 3 x 3 pad alone. A
 teleport's island is a pad of 4 x 4: picked tile by tile in the pads' look
 it was a jumble of their frames, the worst spot of Central's layers (128
-breaks in one window). Such a pad is drawn as a platform now (`mark_pads`,
-`netmap.c`): Central 56 to 47 breaks per 100 panels, the island a small
+breaks in one window). Such a pad is drawn as a platform now (`nm_mark_pads`,
+`netmap_pads.c`): Central 56 to 47 breaks per 100 panels, the island a small
 field with its teleport's panel.
 
 **Robot Control's pads.** Its layers' rooms were white slabs of every
@@ -768,6 +768,43 @@ and one tied. The two samples together lost 852 breaks and 89 nicks.
 23,119 of 49,974 different tile pictures summed over the 68 originals.
 A piece of a round end in the middle of a crossing counted as reuse too.
 Check where the picture landed as well as how many came through.
+
+## Where a Town walkway runs inside a room
+
+BN4 Town uses framed squares with one-panel branches (`TILES_BRANCHES`).
+The room's bounding box can still cover a path after its floor changes.
+In seed 5 (`--net-biome x16`) at (-384, 232) that put pieces of several
+frames across a fork. Keep the pad mark off a cell in no 2×2 block of
+floor. When drawing, keep a lone projection attached to the square if it
+touches no other walkway and has no second neighbour. Otherwise a slice
+of a round end can show below the rim (field layout 1, seed 60018).
+
+The second check uses the [outlines of Town's two maps](map-use.md).
+The learner records 25 floor bits around each classified floor panel,
+in map orientation. The outer ring can tell an isolated path from one
+running parallel to another. A missing 3×3 material pattern costs one,
+a familiar 5×5 outline earns one. Only a positive cost starts a repair.
+Charging for each unfamiliar outline wore away too much floor. The
+locks, check on connected floor and void, and edit budget still apply.
+The count of inexact panels still measures the 3×3 patterns alone.
+Seed 17 at (-102, -4) shows a square and its approach.
+
+Against c7dd0b5aa the eight Town layers of `tiles 2` all lost breaks
+(3,847 to 3,526 in total). The other 290 layers kept their counts and
+coordinate hashes. Refresh only those eight rows. More cyan walkway
+from Town 1 counts as other colours against Town 3's squares. Some joins
+still got worse. Route layout 0 seed 20423 and field seed 1057829
+gained seams and nicks. More panels are now counted as walkways.
+Breaks at walkway mouths rose by 44 and at ends by 28, while room
+corners lost 97 and room interiors 85.
+
+Over 40 Town layers (`atlas a16 10`, including those eight), breaks fell
+from 19,695 to 17,755, nicks from 7,469 to 7,092 and seams from 4,868
+to 4,279. Six layers gained breaks, at most 32. Floor panels went from
+7,786 to 7,680, with no holes left. The two samples each had 2,024
+panels in the navigation count, with 195 then 196 lineups and 36 then
+37 junctions. A layer can have different floor under the same seed,
+so an old checkpoint starts its layer afresh.
 
 ## The seams, and what was tried against them
 
