@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: world/level-design/generator.md (Robot Control's single-panel links), devtools/map-use.md (counting linked squares in the original maps and 90 generated layers), devtools/tile-test.md (white arcs at real walkway mouths), code/tools.md (square counts in the map report), code/tests.md (pad placement, directions and links).
 * **Update**: devtools/tile-test.md (how Seaside, Sky and Green keep overlapping floors apart and the seam cost on Seaside), devtools/map-use.md (110 layers against their six source maps), code/tests.md (two floors crossing in a tile).
 * **Update**: devtools/tile-test.md (Town walkway ends and joins across 40 layers), devtools/map-use.md (panel frequencies and warp fragments), code/tests.md (source choice, rim ownership and pattern frequency), code/tools.md (underused patterns in the map report).
 * **Update**: devtools/tile-test.md (Town walkway ends and spacing, 40 layers), devtools/map-use.md (what each Town map lends before and after), code/tests.md (floor edits and locks).
