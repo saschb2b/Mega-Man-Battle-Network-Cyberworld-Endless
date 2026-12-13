@@ -871,6 +871,40 @@ Green seed 8312 gained one break and lost eight nicks, seed 32086
 gained one nick and lost three breaks. [The larger comparison](map-use.md)
 counts what each original still lends.
 
+## Robot Control's white arcs
+
+Map `80:0` in the atlas shows white arcs inside the teal squares,
+centred on the entrances to the purple paths. Look at an open side
+and the other three sides of the same square. Pasting one square at
+every pad put white arcs on closed edges, leaving a straight line
+across a path's mouth. This shows particularly clearly between
+[two small squares](map-use.md).
+
+With `pad_arcs`, learn each of the four sides twice, with a path and
+with no path. Check for floor at the centre of the adjacent panel
+and clear space on either side. Read the rear plane of the first
+matching island with the same look. Take just the tiles by the middle
+of that side, up to 20 world units along it either way and eight out
+from the edge. Leave the corners and the centre of the pad alone.
+The stamp can now cover the tile shared with the last panel of a path
+where the source shows how they meet. An absent sample leaves the
+ordinary stamp and path picks in place.
+
+A widened crossing uses the plain edge. Calling any floor beside a
+pad a path brought a triangle of purple over the white slab on route
+seed 9360. Layer 1 of runs 2 and 6 shows both diagonals of the narrow
+link in the game with `--net-biome 11`.
+
+Against 93340a6d8 on `atlas 11 30`, breaks fell from 11,053 to
+9,707, nicks from 8,083 to 7,529 and seams from 5,075 to 4,777.
+The 60 layers beyond the 30 used to try the layouts lost 648 breaks
+and 338 nicks. Over all 90, 21 layers gained breaks and 24 gained
+nicks. In `tiles 2` refresh Robot Control's six rows. Five changed
+coordinates. In all, 130 fewer breaks and 18 fewer seams but ten
+more nicks. Route seed 9360 gained 18 breaks and 29 nicks, route
+17279 gained 15 nicks and crosses 17279 gained eight seams. No
+other area changed its coordinates or counts.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles

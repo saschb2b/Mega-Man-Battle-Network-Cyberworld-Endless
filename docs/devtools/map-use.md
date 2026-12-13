@@ -80,6 +80,12 @@ originals and counts each matching position once.
 - **Outlines** look two panels out in every direction. All 25 positions
   must agree on floor or empty space. A third surface counts as floor
   here. All three comparisons accept a horizontal reflection.
+- **3×3 squares** count solid squares of floor with openings only at
+  the middle of a side. Two such squares four panels apart centre to
+  centre with floor in the gap have one **single-panel link**. Count
+  each link once, in either axis. A row of three squares can have two
+  links. The counts under each original use its base grid, including
+  third surfaces. Open a generated layer to see its counts.
 - **The fraction** reads in the other direction. Of the original's
   different panel patterns, how many occur on this layer? Expand the
   count below the original for the patterns missing from every layer
@@ -211,6 +217,30 @@ pictures in Seaside 1, 2 and 3 the layers used 515, 260 and 432
 (previously 551 and 521). Green held at 316. A picture including a
 second floor behind the first can drop out when the edge is kept
 alone. The two counts answer different questions.
+
+### Robot Control, 13 December 2026
+
+On the atlas grids the three Robot Control sources have a layout
+feature no 5×5 window can show in full. Map `80:0` has 18 small
+squares and 14 single-panel links, `80:1` has seven and two and
+`85:3` has 20 and six. Counted on the original base grids above and
+checked against the map pictures. The one-panel links enter square
+on through the white arcs.
+
+Against 93340a6d8 over `atlas 11 30`, [pairing existing spurs](../world/level-design/generator.md)
+and [drawing the mouths](tile-test.md) took the 90 layers from one
+link to 35 on 34 layers. The 30 routes had eight links, crosses 12,
+the 30 depth 3 layers 15. The number of intact squares went from 188
+to 180. Most layers still lack a pair, and even those with one have
+much less of the original grids of squares. Adding extra pads to
+every spur in a smaller trial increased breaks by 1,156 on 30 layers.
+
+Mean tile group matches rose from 89.75% to 90.39% and outlines from
+33.5% to 34.2%. Panel matches fell from 79.8% to 79.4%. The navigation
+count went from 261 lineups and 16 junctions to 259 and four. No floor
+holes were left. The wider sample includes the first 30 layers tried.
+Distinct tile pictures matched on each source rose from 468 to 500
+on `80:0`, 518 to 547 on `80:1` and 524 to 556 on `85:3`.
 
 ## What the six-seed run found in November
 

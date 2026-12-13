@@ -1,0 +1,1 @@
+Robot Control Comp links small platforms by a single panel on side paths in its route and crosses layouts.

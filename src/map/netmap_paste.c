@@ -173,9 +173,15 @@ static int pad_tile(const Learned *L, int mx, int my, int pu, int pv, bool (*flo
 /* A 3 x 3 the stamp goes on, and the floor it is read in. */
 typedef struct { int x, y; bool (*floor)(int, int); } PadAt;
 
-/* The area's pad stamped on the 3 x 3 `pad`; `beside`, both layers of the
- * floor round the pad picked with the pad's place taken for void
- * (nm_pick_beside_pads), or NULL */
+static unsigned pad_paths(const PadAt *p) {
+	unsigned paths = 0;
+	for (int d = 0; d < 4; ++d) {
+		int x = p->x + 1 + 2 * dir_dx[d], y = p->y + 1 + 2 * dir_dy[d];
+		if (p->floor(x, y) && !in_block(p->floor, x, y)) paths |= 1u << d;
+	}
+	return paths;
+}
+
 /* A pad with no look of its own (TILES_NO_PAD_LOOK with pad_hues: the Judge
  * Tree Comp's round stumps) is stamped only inside its ring's inner outline,
  * the lit centre of its stump: the stump's trunk and rings outside it are a
@@ -191,6 +197,7 @@ static bool inside_centre(int px, int py, int cx, int cy) {
 		<= (long)PAD_CENTRE_ACROSS * PAD_CENTRE_ACROSS * PAD_CENTRE_DOWN * PAD_CENTRE_DOWN;
 }
 
+/* `beside` holds both layers picked with this pad taken for void, or NULL. */
 static void paste_pad(const Learned *L, uint16_t *map, const uint16_t *beside, int tw, int th, const PadAt *pad) {
 	int mx = pad->x, my = pad->y, A, B;
 	nm_grid_to_panel(mx, my + 2, &A, &B);
@@ -203,17 +210,18 @@ static void paste_pad(const Learned *L, uint16_t *map, const uint16_t *beside, i
 	/* (the Judge Tree Comp's stumps alone: the Sky pods share TILES_NO_PAD_LOOK, their look is theirs) */
 	bool centre_only = L->def->group == 0x82 && L->def->number == 2 && L->def->styles & TILES_NO_PAD_LOOK && L->def->pad_hues;
 	size_t cells = (size_t)tw * th;
-	/* the stamp alone over the pad's own panels and the void; never over
-	 * a walkway, whose last panel before the pad its edges and faces cut;
-	 * with a platform it touches, on two layers (below) */
+	unsigned paths = L->pad.sides ? pad_paths(pad) : 0;
+	/* Only an edge learned with its path can cover the last walkway
+	 * tile. A platform touching the pad shares two layers (below). */
 	for (int k = 0; k < L->pad.ntiles; ++k) {
 		int px = px0 + L->pad.tiles[k].px, py = py0 + L->pad.tiles[k].py;
 		if (px < 0 || py < 0 || (px & 7) || (py & 7) || px / 8 >= tw || py / 8 >= th) continue;
 		int over = pad_tile(L, mx, my, px - tw * 4, py - th * 4, pad->floor);
-		if (over & PAD_ON_WALKWAY) continue;
+		uint16_t side = props_pad_side(L->pad.sides, paths, px + 4 - cx, py - cy);
+		if (over == PAD_ON_WALKWAY) { if (!side) continue; over = 0; }
 		if (centre_only && !inside_centre(px, py, cx, cy)) continue;
 		size_t at = (size_t)(py / 8) * tw + px / 8;
-		uint16_t stamp = L->pad.tiles[k].e0, mine = front_of(map[at], map[cells + at]);
+		uint16_t stamp = side ? side : L->pad.tiles[k].e0, mine = front_of(map[at], map[cells + at]);
 		/* (a platform set flush with the pad, as no map sets one, at the
 		 * pad's height: a platform in front of the pad on the second layer,
 		 * picked as if no pad were there, so its top hides the pad's side
