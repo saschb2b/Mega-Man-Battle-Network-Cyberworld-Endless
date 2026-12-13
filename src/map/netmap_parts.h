@@ -7,6 +7,7 @@
 
 #include "breaks.h"
 #include "decor.h"
+#include "judge_tree.h"
 #include "sides.h"
 #include "netmap.h"
 #include "props.h"
@@ -28,6 +29,7 @@ typedef struct {
 	TileSeams seams;          /* the tiles the maps set side by side */
 	Breaks *breaks;           /* (the tile test) the strips they show at their tiles' edges; NULL in a game */
 	DecorBook decor;          /* the scenery of the area's maps */
+	JudgeTree *judge;          /* the whole tree and console from Judge Tree Comp 3 */
 	SideBook sides;           /* what they hang on their floors' sides (sides.h) */
 	SidePiece hole;           /* what one of them sets in a walled hole in its floor, its layers' landmark (hole_learn; ntiles 0: none) */
 	uint32_t desc, coord_slot;   /* the map its layers take over (net_area.host) */

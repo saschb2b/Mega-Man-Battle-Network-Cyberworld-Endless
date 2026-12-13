@@ -429,6 +429,7 @@ bool nm_learn(int area, Learned *L) {
 	learn_map(&a, &a, area, 0, L);
 	learn_roads(&a, area, more, L);
 	learn_decor(&a, na, L);
+	if (!na->xrom && na->group == 0x82 && na->number == 2) L->judge = judge_tree_learn(&a);
 	stairs_learn(&a, a.ex, a.ey, L->stairs, emu_debug_on());
 	learn_counter(na->counter, &a, L);
 	/* (the pads' centrepieces are BN6's tiles) */

@@ -71,6 +71,7 @@ static void forget(Learned *L) {
 	seams_free(&L->seams);
 	breaks_add(&L->breaks, NULL);
 	decor_free(&L->decor);
+	free(L->judge);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -572,6 +573,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_paste_rings(L, map, tw, th);   /* (in the void beside the floor, as scenery is: not its picture) */
 	netmap_scenery = decor_place(&L->decor, map, tw, th, nm_cur->seed);
 	if (L->def == net_area_def(BIOME_AQUARIUM_COMP)) netmap_scenery += aquarium_rows(&L->decor, map, tw, th, nm_cur->seed);
+	if (L->judge && judge_tree_place(L->judge, nm_cur, map, tw, th)) ++netmap_scenery;
 	return map;
 }
 
