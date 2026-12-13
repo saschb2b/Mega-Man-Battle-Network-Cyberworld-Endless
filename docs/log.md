@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: code/net-and-map.md (`rim_runs.c` continues the lower rims of large Oran rooms), world/level-design/oran-tiles.md (the arena's lower faces taken from the clean face beside the bottom corner, lenders beside a walkway skipped, Oran alone, #1173).
 * **Update**: world/level-design/generator.md (Town's paired streets and squares), world/level-design/roads.md (the cyan approaches), devtools/map-use.md (street spans and six matching layers), code/tests.md (street checks).
 * **Update**: world/level-design/side-pieces.md (the Undernets' clamps, corner pins and bridge spikes kept with their floor tiles, checked on twenty layers), code/tests.md (the rim's reach).
 * **Update**: world/level-design/generator.md (Oran and SciLab hub approaches, docks and the spokes between SciLab’s nested circuits), world/level-design/oran-tiles.md (the lead’s ground grid and the route in #1147), devtools/map-use.md (occupied sides and docks), code/tests.md (hub layout and grid tests).

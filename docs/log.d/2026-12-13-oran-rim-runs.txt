@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-13T23:01:57Z
-* **Update**: code/net-and-map.md (`rim_runs.c` continues the lower rims of large Oran rooms), world/level-design/oran-tiles.md (the arena's lower faces taken from the clean face beside the bottom corner, lenders beside a walkway skipped, Oran alone, #1173).
