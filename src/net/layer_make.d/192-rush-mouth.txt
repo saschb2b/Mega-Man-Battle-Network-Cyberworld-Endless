@@ -1,0 +1,1 @@
+Rush's trigger strip includes the row centred on the near mouth for BN6's A reach, changing the layer's coordinate data (issue #1129, nm_gaps_place in src/map/netmap_extra.c).
