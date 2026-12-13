@@ -5,6 +5,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Fixed: Real Operation.** Spending a full Custom Gauge on a chip or
+  cycling a slot no longer stops it charging. On New 3DS the chip dock
+  stays in view in 3D and drawing it no longer stalls the battle. Thanks
+  to pvanstra for the report and photo (issue #1130).
 - **Rush comes when you press A at the edge with RushFood.** Only Wide
   reach could call him across the gap. The default BN6 reach now works
   too. Thanks to pvanstra for the report and photos (issue #1129).

@@ -36,6 +36,8 @@ typedef struct {
 	int boost_atk;                  /* armed Atk+10/30 boost waiting for next compatible attack */
 	int boost_navi;                 /* armed Navi+20 boost waiting for next Navi chip */
 	int cycle_cd;                   /* cooldown frames after a B cycle */
+	int hud_front;                 /* frontmost owned column in the finished frame, 0 outside the fight */
+	int hud_gauge;                 /* its gauge, less any chip just ordered */
 	int gauge_last;                 /* last frame's Custom gauge (for overclock) */
 	uint8_t mood_last;              /* last frame's MegaMan mood (for counter-hit Full Synchro) */
 	uint32_t prev_keys;             /* player's raw keys last frame */
@@ -55,6 +57,14 @@ typedef struct {
 } OpBattleState;
 
 extern OpBattleState OP;
+
+/* The player's order relative to the front of the field. The HUD shows
+ * owned ground even where MegaMan has found an obstacle. */
+static inline int op_ordered_col(int front) {
+	if (OP.col_order == OP_COL_BACK) return 1;
+	if (OP.col_order == OP_COL_FRONT) return front;
+	return front > 3 ? front - 1 : front >= 2 ? 2 : 1;
+}
 
 /* Gauge cost for slot `i` (or PA when OP.pa_id > 0). */
 int op_slot_cost(int i);

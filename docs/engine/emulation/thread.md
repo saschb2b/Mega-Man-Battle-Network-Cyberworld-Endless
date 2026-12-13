@@ -60,6 +60,14 @@ stays open; a liberation's team's HP and a blow's harm read MegaMan's HP
 and place; the divers' names, rings and signs read the camera and
 MegaMan's place.
 
+[Real Operation](../../game/real-op.md) in 0.27.0 read the phase, gauge
+and panels while drawing the dock (issue #1130). The wait also took in
+the next frame's [stereo scene](../stereo.md) after the picture and floor
+had been prepared, so the two eyes could use the next frame's HUD spans
+and sprite boxes. Now the update keeps the gauge and front column,
+zeroing the column outside the fight. The same threaded Relay replay
+through the first cycle went from 1,239 waits to none.
+
 Three things hold it now:
 
 - **The count.** `emu_draw_waits` counts the reads that waited while a

@@ -67,6 +67,26 @@ MANY = {
         ('do', 'wait 300'),
         NONE,
     ]),
+    # The Relay's operator HUD used to wait for the next frame even to
+    # decide whether to draw. Spend charge on both a cycle and a chip.
+    'real-op': dict(
+        GUARDS="Issue #1130: the live chip dock and column orders never wait for the next GBA frame.",
+        START=THREAD + '--scene emu --seed 4 --run-depth 4 --dev relay,relayyes,quiet,god,folder=301/15',
+        STEPS=[
+            ('do', 'wait 150; mash A 300; wait 30'),
+            ('until', 'opbattle=active', 900),
+            ('do', 'press RIGHT; press R; wait 60'),
+            ('until', 'custom=gauge 100%', 900),
+            ('do', 'press B; wait 15'),
+            ('expect', 'custom!=gauge 100%'),
+            ('until', 'custom=gauge 100%', 600),
+            ('do', 'press LEFT; press L; press A; wait 30'),
+            ('expect', 'custom!=gauge 100%'),
+            ('until', 'custom=gauge 100%', 900),
+            ('expect', 'opbattle=active'),
+            NONE,
+        ],
+    ),
     # the town, Lan walking, and the PET's menu there
     'town': dict(START=TOWN, STEPS=[
         ('do', cw_routes.ROOM),
