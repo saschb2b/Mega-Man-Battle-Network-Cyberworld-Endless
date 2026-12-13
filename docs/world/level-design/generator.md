@@ -3,7 +3,7 @@ type: Design
 title: "The generator"
 description: "The layer generator's rules, measured from BN6's maps: a cap on the way's one-wide walkways (`net_way.c`), each area's layouts (`net_layouts.c`), the guardian's arena, walkway joins, tile picking and the floor legalizer (`legal.c`)."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:02:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
 ---
 
 # The generator
@@ -288,6 +288,12 @@ The way across still widens a link when it needs to. The [map
 comparison](../../devtools/map-use.md) counts the pairs that stay
 separate and the [tile test](../../devtools/tile-test.md) checks the
 white arcs at their mouths.
+
+An area can borrow proportions from the [lead map](lead-map.md) as well
+as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
+web, with square platforms and lengths of their links drawn from that
+map's counts (`PlateProfile`). The signature, the minimum floor area,
+the way across and the arena still go through their usual checks.
 
 Every layout an area draws must build as planned on most seeds (`build.py
 test` checks 40): one that does not fit the window falls back to another

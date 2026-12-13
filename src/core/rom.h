@@ -88,6 +88,7 @@ typedef struct {
 	bool glass_edges;        /* its raised catwalks may supply a front tile without the floor behind it */
 	bool robot_scenery;     /* Robot Control Comp's rows of figures and springs below its white platforms */
 	bool pad_arcs;          /* a white arc on each side where the pad meets a path */
+	bool plate_layout;       /* use the lead map's square platforms and lengths of their links in the layout */
 } NetAreaDef;
 
 /* Addresses of the data the engine reads (ROM offsets, not bus addresses). */

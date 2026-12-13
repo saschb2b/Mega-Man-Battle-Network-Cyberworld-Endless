@@ -5,6 +5,8 @@
 
 #include <stdint.h>
 
+#include "net.h"
+
 enum {
 	LAYOUT_ROUTE,     /* platforms in a winding chain, pads on spurs */
 	LAYOUT_FIELD,     /* one big field framed by comb boardwalks */
@@ -32,8 +34,9 @@ int layout_in_act(int biome, uint32_t act_seed, int index);
 /* Builds `layout` into the (cleared) layer; room 0 is where MegaMan
  * arrives. `size` 0-2 grows with depth; `sig` the layer's signature
  * (SIG_*, net_signature.h), set at the layout's heart, its room in
- * layer.sig_room (-1 where it found no place). */
-void layout_build(int layout, int biome, int size, int sig);
+ * layer.sig_room (-1 where it found no place). Slabs and web borrow
+ * platform proportions and spur lengths from plates where supplied. */
+void layout_build(int layout, int biome, int size, int sig, const PlateProfile *plates);
 
 extern const char *const layout_names[LAYOUT_COUNT];
 

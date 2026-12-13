@@ -541,7 +541,7 @@ static void finish_rooms(uint32_t seed, const LayerKit *kit) {
  * guardian's size in the last five where his finds none (the Nest's
  * crosses and slabs at their size seldom left room for his; so, nearly nine
  * layers in ten hold it, tests/test_core.c). */
-static void build_layout(int planned, int sig, int biome, int size, int rise, int arena_n, ArenaInfo *arena) {
+static void build_layout(const LayerPlan *plan, const PlateProfile *plates, int biome, int size, int rise, int arena_n, ArenaInfo *arena) {
 	bool big = arena_n > ARENA_SIZE;
 	int tries = big ? 16 : 12;
 	for (int attempt = 0; attempt < tries; ++attempt) {
@@ -550,8 +550,8 @@ static void build_layout(int planned, int sig, int biome, int size, int rise, in
 		arena->room = -1;
 		/* the planned layout, then any of the area's, last the plainest at its smallest */
 		bool last = attempt == tries - 1;
-		layer.layout = last ? LAYOUT_ROUTE : attempt < 6 ? planned : layout_pick(biome);
-		layout_build(layer.layout, biome, last || (big && attempt >= 2) ? 0 : size, sig);
+		layer.layout = last ? LAYOUT_ROUTE : attempt < 6 ? plan->layout : layout_pick(biome);
+		layout_build(layer.layout, biome, last || (big && attempt >= 2) ? 0 : size, plan->sig, plates);
 		if (layer.nrooms < 3 || (layer.sig && layer.sig_room < 0 && attempt < 8)) continue;
 		choose_arrival();
 		connect_all();
@@ -944,7 +944,7 @@ bool layer_make_dark;
 static bool make_dark(int kind) { return layer_make_dark && kind == LAYER_NORMAL && !layer.boss_layer; }
 
 /* One make of a layer from `seed` (layer_generate below). */
-static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit, const PlateProfile *plates) {
 	int rise = kit ? kit->rise : 0;
 	memset(&layer, 0, sizeof layer);
 	memset(ng_reserved, 0, sizeof ng_reserved);
@@ -966,13 +966,12 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	 * signatures (docs/world/level-design/identity.md), */
 	LayerPlan plan;
 	layer_plan(seed, depth, biome, kind, kit, &plan);
-	int planned = plan.layout, sig = plan.sig;
 	/* ... arrived at from another side of the screen (Arrivals) */
 	layer.arrive_side = plan.side;
 	/* (a super boss's arena is bigger: docs/game/bosses/super-bosses.md) */
 	/* (a super boss's, and the older Net's legend's the run took: docs/game/bosses/legends.md) */
 	int arena_n = super_grand(layer_guardian_of(biome, kind)) ? SUPER_ARENA_SIZE : ARENA_SIZE;
-	build_layout(planned, sig, biome, size, rise, arena_n, &arena);
+	build_layout(&plan, layer.dark ? NULL : plates, biome, size, rise, arena_n, &arena);
 	ng_ring_attach(depth, kind, rise);
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
@@ -985,8 +984,10 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
  * his arena; each seed still makes the same layer every time) */
 #define LAYER_AGAINS 8
 void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit) {
+	/* The lead belongs to the layer seed, even on an arena retry. */
+	const PlateProfile *plates = kit && kit->nleads ? &kit->plates[seed % (uint32_t)kit->nleads] : NULL;
 	for (uint32_t again = 0;; ++again) {
-		layer_generate_seed(seed + again * 0x9E3779B9u, depth, biome, kind, kit);
+		layer_generate_seed(seed + again * 0x9E3779B9u, depth, biome, kind, kit, plates);
 		if (!layer.boss_layer || layer.arena >= 0 || again == LAYER_AGAINS) return;
 	}
 }

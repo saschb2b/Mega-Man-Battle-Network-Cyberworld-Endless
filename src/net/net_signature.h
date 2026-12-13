@@ -41,4 +41,7 @@ void sig_box(int sig, int biome, int size, int *w, int *h);
  * too), -1 for none. */
 int sig_carve(int sig, int biome, int x, int y, int w, int h);
 
+/* Its seven- or eleven-wide ring built of plates on one-panel links. */
+int sig_plate_ring(int x, int y, int side);
+
 #endif

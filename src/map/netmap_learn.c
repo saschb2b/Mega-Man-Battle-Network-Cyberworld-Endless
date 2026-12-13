@@ -99,6 +99,12 @@ static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, L
 	bool own = !map;
 	int count[256] = { 0 }, first = L->nbooks;
 	for (int i = 0; src->hz && i < src->hw * src->hh; ++i) count[src->hz[i]]++;
+	const NetAreaDef *na = net_area_def(area);
+	if (na->plate_layout) {
+		uint8_t *grid = tiles_src_panels(src, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
+		if (grid) layer_measure_plates(&L->plates[map], grid, TILES_SRC_SPAN);
+		free(grid);
+	}
 	learn_view(src, grid_of, area, own, L);
 	for (int z = 8; z < HEIGHT_UNEVEN; z += 8) {
 		if (count[z] < NETMAP_LEVEL_MIN_CELLS) continue;
@@ -317,6 +323,11 @@ static void learn_decor(const AreaSrc *m, const NetAreaDef *na, Learned *L) {
 
 /* (debug output) what area `area` learned */
 static void learn_report(int area, const Learned *L) {
+	for (int m = 0; L->def->plate_layout && m <= NET_MORE_MAPS; ++m) {
+		const PlateProfile *p = &L->plates[m];
+		if (p->centres) fprintf(stderr, "plates area %d map %d: %u of %u centres, runs %u %u %u\n",
+			area, m, p->plates, p->centres, p->runs[0], p->runs[1], p->runs[2]);
+	}
 	for (int k = 0; k < L->nroads; ++k)
 		fprintf(stderr, "roads area %d book %d: %d pairs, %d panels whole and %d in part, floor %d px down, faces %d px, hanging %d px\n", area, k,
 			L->road[k].n, L->road[k].panels.n, L->road[k].panels.npart, L->road[k].dv, L->road[k].face, L->road[k].hang);
@@ -457,6 +468,14 @@ bool nm_learn(int area, Learned *L) {
 	settle(L);
 	if (emu_debug_on()) learn_report(area, L);
 	return true;
+}
+
+int nm_leads(const NetAreaDef *na, int *may) {
+	int n = 0;
+	may[n++] = 0;
+	for (int m = 1; m <= NET_MORE_MAPS; ++m)
+		if (na->leads >> (m - 1) & 1) may[n++] = m;
+	return n;
 }
 
 void nm_kit_hole(const Learned *L, LayerKit *kit) {
