@@ -469,6 +469,26 @@ bool nm_learn(int area, Learned *L) {
 	return true;
 }
 
+/* The stairs the area can draw: two panels wide and one (bit per
+ * STAIR_UP_*), their lengths and their rise; whether its originals raise
+ * every platform they can over the walkways (Green's, CopyBot Comp's: its
+ * platforms drawn apart, its ladders learned). A way with a stair two wide
+ * keeps to it (Sky's: its one-wide stairs stand among Sky Area 1's
+ * catwalks at 32 and 64, and cut whole they came out notched where the
+ * catwalks' faces hang under their foot; docs/world/level-design/heights.md). */
+void nm_kit_stairs(const Learned *L, LayerKit *kit) {
+	for (int d = 0; d < STAIR_DIRS; ++d)
+		for (int w = 0; w < STAIR_WIDTHS; ++w) {
+			const StairTemplate *t = &L->stairs[d][w];
+			if (!t->ok || (w == STAIR_NARROW && L->stairs[d][STAIR_WIDE].ok)) continue;
+			if (w == STAIR_WIDE) kit->stair_dirs |= 1u << d;
+			else kit->stair_narrow |= 1u << d;
+			kit->stair_len[d][w] = (uint8_t)t->len;
+			kit->rise = t->rise;
+		}
+	kit->terraced = L->def->apart == NET_APART_PLATFORMS && kit->stair_narrow;
+}
+
 int nm_leads(const NetAreaDef *na, int *may) {
 	int n = 0;
 	may[n++] = 0;
