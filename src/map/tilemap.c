@@ -260,23 +260,17 @@ static bool improves(const uint32_t *was, const uint32_t *now, unsigned good, un
 	return true;
 }
 
-typedef struct {
-	uint32_t blank;
-	unsigned near[64];   /* panels that can show through a tile, by phase */
-} Edges;
-
-/* A learned pair at the same place in a panel. Everything close
- * enough to show on this tile must agree, even a face above it.
+/* A learned pair at the same place in a panel. Every panel visible
+ * in the tile must agree, even a face above it.
  * Each extra matching side beats any of the nine farther differences.
  * Check the entry-level seams and cuts separately (NULL side). */
-static const TileCand *better_join(const Picked *p, int x, int y, const TileNeighbours *n, unsigned good, Edges *edges, uint8_t *off) {
+static const TileCand *better_join(const Picked *p, int x, int y, const TileNeighbours *n, unsigned good, uint32_t blank, uint8_t *off) {
 	int phase, A, B;
 	tile_class(p->g, x, y, &phase, &A, &B);
 	unsigned oa, ob;
 	tl_occupancy(p->floor, p->ctx, A, B, &oa, &ob);
 	bool pad = p->floor(A, B, p->ctx) & TILE_PAD;
-	if (!edges->near[phase]) edges->near[phase] = tl_nearest(phase, true) | tl_tile_panels(p->g, x, y, 0, p->g->face + p->g->hang, 0);
-	unsigned near = edges->near[phase];
+	unsigned near = tl_visible(p->g, x, y, oa | ob);
 	const TilePick *old = &p->pick[y * p->g->tw + x];
 	const TileCand *best = NULL;
 	int score = 0;
@@ -291,7 +285,7 @@ static const TileCand *better_join(const Picked *p, int x, int y, const TileNeig
 			if (p->g->single && (c->e0 & 0x3FF) && (c->e1 & 0x3FF)) continue;
 			unsigned diff = (oa ^ KEY_A(c->key)) | (ob ^ KEY_B(c->key));
 			if (diff & near) continue;
-			unsigned next = joined(p->seams, n, c->side, edges->blank);
+			unsigned next = joined(p->seams, n, c->side, blank);
 			if (!improves(old->side, c->side, good, next)) continue;
 			if (c->mask != old->mask) {
 				if (!checked) tl_expect(p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A, &must, &never, &deep);
@@ -314,7 +308,6 @@ static void refine(Picked *p) {
 	int tw = p->g->tw, th = p->g->th;
 	uint32_t blank[4];
 	tiles_sides(NULL, 0, blank);
-	Edges edges = { .blank = blank[0] };
 	for (int y = 0; y < th; ++y)
 		for (int x = 0; x < tw; ++x) {
 			int i = y * tw + x;
@@ -325,7 +318,7 @@ static void refine(Picked *p) {
 			for (int k = 0; k < 4; ++k) if (!n.mask[k]) n.side[k] = blank[0];
 			unsigned good = joined(p->seams, &n, old->side, blank[0]);
 			if (good == n.known) continue;
-			const TileCand *c = better_join(p, x, y, &n, good, &edges, &p->off[i]);
+			const TileCand *c = better_join(p, x, y, &n, good, blank[0], &p->off[i]);
 			if (!c) continue;
 			*old = (TilePick){ c->e0, c->e1, c->e0, c->mask, c->side };
 			p->map[i] = c->e0;
@@ -394,6 +387,7 @@ typedef struct {
 	int lo, hi;   /* the pieces a view shows */
 	int roads;    /* the first piece that is a road (TILE_ROAD), after the rooms: no room, a walkway of another look */
 	bool joins;   /* ... its floor beside a room it does not show marked so (TILE_JOINS) */
+	enum { NO_SQUARES, SHORT_GAPS, WHOLE_PADS } square;   /* ... which approaches can run under a framed pad */
 	bool under;   /* ... a road: it runs on two panels under the floor it meets, of any piece (pieces_floor) */
 } Pieces;
 
@@ -447,6 +441,33 @@ static int under_floor(const Pieces *p, int A, int B) {
 	return 0;
 }
 
+static const int above[2][2] = { { 1, 0 }, { 0, -1 } };   /* (upper right, upper left) */
+
+/* A straight, one-panel-wide approach to a square platform continues
+ * under its upper rim. Keep the end of a spur, a bend or a fork as it
+ * is. Between pads picked tile by tile, avoid two caps on the same
+ * short crossing (one or two panels). At a pad laid whole the walkway
+ * needs two straight panels of its own to keep its markings in step.
+ * Only the walkway view sees this extra panel. */
+static int pad_approach(const Pieces *p, int A, int B) {
+	if (!p->square || !(p->floor(A, B, p->ctx) & TILE_PAD)) return TILE_VOID;
+	for (int k = 0; k < 2; ++k) {
+		int da = above[k][0], db = above[k][1];
+		int x = A + da, y = B + db;
+		if (piece(p, x, y) != REST) continue;
+		int u = x + da, v = y + db;
+		int behind = piece(p, u, v);
+		if (behind == REST) {
+			if (piece(p, u + db, v + da) || piece(p, u - db, v - da)) continue;
+			if (p->square == SHORT_GAPS && !room(p, piece(p, u + da, v + db))) continue;
+		} else if (p->square != SHORT_GAPS || !room(p, behind)) continue;
+		if (piece(p, x + db, y + da) || piece(p, x - db, y - da)) continue;
+		int m = p->floor(x, y, p->ctx);
+		if (!(m & TILE_PAD)) return TILE_MATERIAL(m);
+	}
+	return TILE_VOID;
+}
+
 /* The floor of pieces lo..hi alone, the rest taken for void; with
  * p->joins, a panel of theirs beside a room the view does not show (no
  * pad: a pad is where a walkway ends, and its maps draw that) is marked
@@ -456,12 +477,12 @@ static int pieces_floor(int A, int B, const void *ctx) {
 	int l = piece(p, A, B);
 	if (!l || l < p->lo || l > p->hi) {
 		int under = p->under && l ? under_floor(p, A, B) : 0;
+		if (!under && room(p, l)) under = pad_approach(p, A, B);
 		if (under) return under;
 		/* (a room's panel just below a walkway's end on screen: the walkway
 		 * runs on under the room's upper edge, whose wall then covers its
 		 * end; ended at its own panel, picked tile by tile, it stopped in
 		 * steps beside that wall) */
-		static const int above[2][2] = { { 1, 0 }, { 0, -1 } };   /* (upper right, upper left) */
 		for (int k = 0; p->joins && room(p, l) && k < 2; ++k) {
 			int n = piece(p, A + above[k][0], B + above[k][1]);
 			if (n && n >= p->lo && n <= p->hi && !(p->floor(A, B, p->ctx) & TILE_PAD))
@@ -621,8 +642,9 @@ static void stack_tile(const Stack *s, int tx, int ty) {
 	tile_class(s->g, tx, ty, &phase, &A, &B);
 	/* (a walkway run on under a room: in the room's panels its tiles go
 	 * behind the room's, and only those that reach back over the room's
-	 * edge onto the walkway's own panel) */
-	if (s->view->joins && room(s->all, piece(s->all, A, B))) {
+	 * edge onto the walkway's own panel. Clip the faces too: putting a
+	 * room tile on the front plane above them hid part of a warp.) */
+	if ((s->view->joins || s->view->square) && room(s->all, piece(s->all, A, B))) {
 		if (!(drawn(n0) || drawn(n1)) || (drawn(*e0) && drawn(*e1)) || !straddles(s->g, s->view, tx, ty)) return;
 		uint16_t theirs = front_of(*e0, *e1);
 		*e0 = front_of(n0, n1);
@@ -640,6 +662,7 @@ static void stack_tile(const Stack *s, int tx, int ty) {
 	 * area's rooms stand over its walkways) */
 	Pieces own = *s->view;
 	own.joins = false;
+	own.square = NO_SQUARES;
 	if (!under_rim(s, tx, ty) && tiles_in_front(s->g, tx, ty, pieces_floor, &own, pieces_floor, s->laid)) { *e0 = theirs; *e1 = mine; }
 	else if (!drawn(*e0) || !drawn(*e1)) { *e0 = mine; *e1 = theirs; }
 	s->stacked[i] = 1;
@@ -667,7 +690,7 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 	 * marked as roads (TILE_ROAD) are pieces too, after the rooms, each
 	 * picked from the books of the roads' look (g->roads), ending at a room
 	 * as a walkway does and at a walkway plainly. */
-	Pieces all = { floor, ctx, 0, 0, 0, 0, NULL, 0, 0, 0, false, false };
+	Pieces all = { .floor = floor, .ctx = ctx };
 	int pieces = label_pieces(g, &all);
 	size_t cells = (size_t)g->tw * g->th;
 	uint16_t *one = calloc(cells * 2, sizeof *one);
@@ -696,6 +719,8 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 		bool road = l >= all.roads;
 		view.joins = l == REST && g->plain_ends && g->wall;
 		view.under = road;
+		if (l == REST && g->plain_ends && g->square_pads && (g->rules & LAY_ROOMS_OVER))
+			view.square = g->rules & LAY_PADS_WHOLE ? WHOLE_PADS : SHORT_GAPS;
 		/* (a road in the books of its own look, drawn as they draw it) */
 		TileGrid road_grid = one_layer;
 		if (road) { road_grid.thin = true; road_grid.dv = g->roads[0].dv; road_grid.face = g->roads[0].face; road_grid.hang = g->roads[0].hang; }

@@ -707,7 +707,7 @@ which would hold this panel's art apart too.
 Two tiles can have the same back entry and different fronts. Once the
 map is laid, `refine` in `src/map/tilemap.c` checks the four visible
 strips, including those against empty space. It leaves whole panels in
-place. A replacement must agree on the nearby panels and all that can
+place. A replacement must agree on the centre and every panel that can
 show through the tile, fit the pad and layer, and join on at least one
 more side. Every changed strip must occur on a source map. Changing the
 outline also requires covering every required pixel and drawing none
@@ -731,6 +731,43 @@ losing a cloud fragment and the notch under the last step. Sky seed
 31955 gained one break and lost two nicks. BN5 Undernet seed 161279
 already read 68 off near on the comparison build (40 in the older
 baseline) and stayed at 68, with 20 fewer breaks and 20 fewer nicks.
+
+## Where a straight walkway reaches a framed square
+
+For the last joins, `tl_visible` follows each pixel column up to the
+first occupied panel. Empty space before that panel matters. A panel
+hidden behind its top or face cannot change the tile and need not rule
+out a matching pair from another original.
+
+In BN4 Town a short crossing could show a slice of a round end at the
+rim of the square. In ACDC the white walkway could end in two curves.
+Where a straight walkway reaches either upper edge of a framed square
+(`TILES_SQUARE_PADS`, `LAY_ROOMS_OVER`), `pad_approach` lets the picker
+see one more panel under the rim. Only the walkway sees it. In Town
+use it between rooms one or two panels apart. In ACDC, whose pads are
+laid whole, require two straight walkway panels. Keep bends and forks.
+BN5 Undernet's lava joints stayed in place once the rule was confined
+to framed squares.
+
+Clip the walkway's tiles inside the room to those reaching back onto
+the real walkway. That includes the tiles below the extra panel. Without
+the clip the room floor could be lifted onto the front plane and cover
+part of the warp. Check in play, where the warp is drawn, with seed 2
+in ACDC (`--net-biome x15`) at (-280, 192). Town seed 8 (`x16`) at
+(-212, 170) shows the short crossing.
+
+On the 298 layers above, against 2b70771e2, breaks fell from 52,514
+to 52,142 (148 fewer where a walkway meets a room), nicks from 23,029
+to 22,635 and seams from 40,058 to 39,946. The coordinate hashes
+matched, with no holes. The 131 changed rows were measured again.
+On another 32 layers each of ACDC and Town (`atlas a15 10` and
+`atlas a16 10`, excluding the layers already counted), 63 lost breaks
+and one tied. The two samples together lost 852 breaks and 89 nicks.
+
+[The source count](map-use.md) on the 298 layers went from 23,144 to
+23,119 of 49,974 different tile pictures summed over the 68 originals.
+A piece of a round end in the middle of a crossing counted as reuse too.
+Check where the picture landed as well as how many came through.
 
 ## The seams, and what was tried against them
 

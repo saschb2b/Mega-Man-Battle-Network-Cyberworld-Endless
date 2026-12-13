@@ -497,10 +497,9 @@ static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
 	return nled;
 }
 
-/* Both layers of the current layout's tile map in `L`'s tiles, tw x th
- * (freed by the caller): the classes' picks, then what is set whole over
- * them (the props' with `props`: their stamps the layer's own area's), the
- * palette banks and the scenery */
+/* Both tile planes, tw x th, in L's tiles. Stamp whole pieces over the
+ * picks (the layer area's own props if requested), then apply palette
+ * banks and scenery. The caller frees the map. */
 static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	size_t cells = (size_t)tw * th;
 	uint16_t *map = calloc(cells * 2, 2);
@@ -510,6 +509,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	 * own; where an area has none, a walkway's end at a room is no piece of
 	 * its maps: TILE_JOINS) */
 	grid.plain_ends = !joints;
+	grid.square_pads = L->def->styles & TILES_SQUARE_PADS;
 	grid.rules = netmap_rules_forced | (L->def->lay & (LAY_RULES | LAY_RIM_OWN | LAY_PADS_WHOLE | LAY_ROOMS_OVER));
 	grid.roads = L->road; grid.nroads = L->nroads;
 	grid.gaps_apart = L->def->styles & TILES_GAPS_APART;

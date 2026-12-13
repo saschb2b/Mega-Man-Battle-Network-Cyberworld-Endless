@@ -86,13 +86,76 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+/* A straight approach, a spur or a fork at the top of a framed pad.
+ * Reflect the same floor to reach its other upper edge. */
+typedef struct { bool mirror, spur, fork, joint, bend; int gap; } Approach;
+
+static int pad_floor(int a, int b, const void *ctx) {
+	const Approach *road = ctx;
+	int x = road->mirror ? -b : a, y = road->mirror ? -a : b;
+	if (x >= -2 && x <= 0 && abs(y) <= 1) return TILE_A | TILE_PAD | TILE_APART;
+	if (x == 1 && (!y || (road->fork && y == 1))) return TILE_B;
+	if (road->gap && x == road->gap + 1 && !y) return TILE_A | TILE_PAD | TILE_APART;
+	return x == 2 && (!y || (road->bend && y == 1)) && !road->spur ? TILE_B : TILE_VOID;
+}
+
+static void mouth(Approach road, unsigned rules, int want) {
+	enum { W = 32, H = 24 };
+	TileGrid grid = { .tw = W, .th = H, .apart = true, .plain_ends = true, .square_pads = !road.joint,
+		.rules = rules };
+	int x = road.mirror ? 16 : 24, y = 10, phase, a, b;
+	tile_class(&grid, x, y, &phase, &a, &b);
+	assert(a == !road.mirror && b == -road.mirror);
+	/* The same phase on the walkway (capped or straight) and one
+	 * panel in. The room shows sky at the former, floor at the latter. */
+	unsigned end = 0x10 | (road.spur || road.gap == 1 ? 0 : road.mirror ? 2 : 32) | (road.fork ? (road.mirror ? 8 : 128) : 0);
+	if (road.bend) end |= road.mirror ? 1 : 256;
+	TileCand pair[] = {
+		{ .key = KEY(phase, 0, end), .e0 = 1, .mask = ~0ull },
+		{ .key = KEY(phase, 0, end | (road.mirror ? 128 : 8)), .e0 = 2, .mask = ~0ull },
+		{ .key = KEY(phase, road.mirror ? 0x1C0 : 0x49, 0) },
+		{ .key = KEY(phase, road.mirror ? 0x1F8 : 0xDB, 0), .e0 = 3, .pad = true, .mask = ~0ull }
+	};
+	TileClass cls[4];
+	for (int i = 0; i < 4; ++i) cls[i] = (TileClass){ pair[i].key, i };
+	TileBook book = { .cand = pair, .n = 4, .cls = cls, .ncls = 4 };
+	TileSeams seams = { 0 };
+	uint16_t map[2 * W * H];
+	uint8_t left[W * H];
+	tilemap_pick(&book, 1, &seams, &grid, pad_floor, &road, map, left);
+	int i = y * W + x;
+	assert(map[i] == want);
+	assert(!map[W * H + i]);
+	/* No walkway face should lift this floor in front of the warp. */
+	int inside = 12 * W + 20;
+	assert(map[inside] == 3 && !map[W * H + inside]);
+}
+
 int main(void) {
+	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
+	mouth((Approach){ 0 }, whole, 2);
+	mouth((Approach){ .mirror = true }, whole, 2);
+	mouth((Approach){ .spur = true }, whole, 1);
+	mouth((Approach){ .fork = true }, whole, 1);
+	mouth((Approach){ .mirror = true, .fork = true }, whole, 1);
+	mouth((Approach){ .joint = true }, whole, 1);
+	mouth((Approach){ .bend = true }, whole, 1);
+	mouth((Approach){ .gap = 1 }, whole, 1);
+	mouth((Approach){ .gap = 1 }, LAY_ROOMS_OVER, 2);
+	mouth((Approach){ .gap = 2 }, LAY_ROOMS_OVER, 2);
+	mouth((Approach){ .gap = 2, .bend = true }, LAY_ROOMS_OVER, 1);
+	mouth((Approach){ .gap = 1 }, 0, 1);
+	mouth((Approach){ 0 }, LAY_ROOMS_OVER, 1);
+	/* A solid top hides the face above, an open column must match it. */
+	TileGrid grid = { .tw = 32, .th = 24, .face = 24 };
+	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
+	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
 	ramp(false, false);
 	ramp(true, false);
 	ramp(false, true);
 	join(false, false);
 	join(true, false);
 	join(false, true);
-	puts("layer art: projected and split ramps, matching edges with coverage kept");
+	puts("layer art: projected and split ramps, visible edges and framed walkway ends");
 	return 0;
 }
