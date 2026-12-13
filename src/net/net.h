@@ -200,6 +200,21 @@ extern int arrive_forced;
 
 extern Layer layer;
 
+/* The lead map's platform shapes. A centre has floor on all eight sides.
+ * A plate is a centre whose 3 by 3 joins paths only in the middle of
+ * a side. Count the clear runs leaving those sides, by length. */
+#define LAYER_LEADS 4
+#define PLATE_RUNS 3
+typedef struct {
+	uint16_t centres, plates, runs[PLATE_RUNS];
+} PlateProfile;
+
+/* A square grid of span by span panels, zero void, every other
+ * material floor. Only centres with a full two-panel margin count. */
+void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span);
+/* Keep the complete plates of the generated floor through tile fitting. */
+void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]);
+
 /* What an area's original maps give its layers to draw (learned from the
  * ROM, src/map): the stairs it has (two panels wide, bit per STAIR_UP_*;
  * one wide in stair_narrow) and their height,
@@ -227,6 +242,8 @@ typedef struct {
 	uint8_t hole_w, hole_h;
 	int8_t hole_under[16][3];
 	int nhole_under;
+	PlateProfile plates[LAYER_LEADS];  /* in the order the seed can choose them */
+	int nleads;
 } LayerKit;
 
 /* Generation is deterministic for a given seed and kit. */

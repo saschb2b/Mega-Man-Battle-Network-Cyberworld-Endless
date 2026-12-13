@@ -290,7 +290,7 @@ typedef int (*TileFloor)(int A, int B, const void *ctx);
 void tiles_free(TileBook *b);
 /* (dev) The panels of map `a` as tiles_learn sees them, as text in a
  * generated layer's rows and columns: 'a' platform floor, 'b' walkway
- * floor, upper case ('P', 'Q') on its pads; floor of another style by its
+ * floor, upper case ('P', 'Q') on pads with their own look; other floor by its
  * hue bucket (0-9, 'X' 10, 'Y' 11, 'G' grey). */
 void tiles_src_text(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16_t skip_styles, uint16_t joint_hues, bool bg_in_map, FILE *f);
 /* (dev) ... and as numbers: TILES_SRC_SPAN panels a side round the world's

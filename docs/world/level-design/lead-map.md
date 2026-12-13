@@ -3,7 +3,7 @@ type: Feature
 title: "The lead map"
 description: "The lead map: which of an area's original maps a layer's look follows, by the layer's seed (`lead_books`, `NetAreaDef.leads`); an area's own map led every layer, now in twelve areas another of its maps may, each measured as the lead and allowed where its layers drew no worse."
 tags: [world, level-design, tiles, variety]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-13T22:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
 sources:
   - id: owner-concern
     resource: "the owner in the session, 13 November 2026"
@@ -34,9 +34,11 @@ with more than one.
 A layer takes its lead by its seed: the area's own map, or one of its
 other maps that may lead (`NetAreaDef.leads`, a bit a map of its `more`).
 The lead's books come before the others' (`lead_books`,
-`src/map/netmap.c`); nothing else changes. The layout, the legalizer's
-cells and what stands where are as before, and no tile is drawn that the
-area did not draw already somewhere: only which of two fitting looks wins.
+`src/map/netmap.c`). This breaks ties between fitting looks from the
+area's own maps. In [Nebula Area](nebula-tiles.md) the same map also
+guides the shape of the platforms and their links before tiles are picked.
+The atlas's `CYBERWORLD_LEAD` override still changes the drawing alone,
+so two looks can be compared on the same floor.
 
 What it changes to the eye, by the area: Sky's walkways are its glass
 catwalks under one map and its framed squares under the other; the

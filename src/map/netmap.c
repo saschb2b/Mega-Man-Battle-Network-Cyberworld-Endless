@@ -162,7 +162,6 @@ static bool branches;         /* one-wide paths in a square's bounds keep their 
 static bool split_pads;       /* pads and platforms have two distinct looks drawn as pieces apart (CopyBot Comp, BN5/BN4 Undernet) */
 static uint32_t coord_slot;   /* the layer map's coordinate-data pointer */
 
-/* What the layer has at grid cell (x, y). */
 int nm_kind(int x, int y) {
 	if (x < 0 || y < 0 || x >= nm_cur->gw || y >= nm_cur->gh || !nm_cur->cell[y * nm_cur->gw + x]) return K_VOID;
 	for (int i = 0; i < nm_cur->nstairs; ++i)
@@ -354,6 +353,12 @@ static bool floor_cell(int A, int B, int *ox, int *oy) {
 
 static int floor_mat(int x, int y, int walk) {
 	if (one_floor) return TILE_A;
+	/* Town's square has one centre surrounded by light panels. Alternate
+	 * the two inside wider pads, keeping isolated centres and tips. */
+	if (branches && picking && !((x + y) & 1) && !edge(x, y)) {
+		int sides = !edge(x - 1, y) + !edge(x + 1, y) + !edge(x, y - 1) + !edge(x, y + 1);
+		if (sides >= 2) return TILE_B;
+	}
 	if (by_shape) return (walk >= 0 ? walk : walkway(x, y)) || edge(x, y) ? TILE_B : TILE_A;
 	if (arena_walkway(x, y)) return TILE_B;
 	if (striped && stripe[y][x]) return TILE_B;
@@ -486,9 +491,7 @@ bool netmap_whole_forced;
 unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
 
 static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
-	int may[1 + NET_MORE_MAPS] = { 0 }, n = 1, nled = 0;
-	for (int m = 1; m <= NET_MORE_MAPS; ++m)
-		if (L->def->leads >> (m - 1) & 1) may[n++] = m;
+	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def, may), nled = 0;
 	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
 	for (int pass = 0; pass < 2; ++pass)
 		for (int k = 0; k < L->nbooks; ++k)
@@ -848,11 +851,13 @@ void netmap_kit(int area, LayerKit *kit) {
 	const NetAreaDef *na = net_area_def(area);
 	if (!na || !learned[area].ok) return;
 	for (int f = 0; f < 2; ++f) kit->counter_len[f] = learned[area].counter[f].ok ? learned[area].counter[f].len : 0;
+	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
+	int may[LAYER_LEADS];
+	if (na->plate_layout) kit->nleads = nm_leads(na, may);
+	for (int k = 0; k < kit->nleads; ++k) kit->plates[k] = learned[area].plates[may[k]];
 	kit->looks = na->looks;
-	/* (where every room is drawn as the art's own small hubs, BN5's
-	 * Science Labs and Oran Isle, no signature: a bigger room came out
-	 * flat and in pieces of other surfaces, and one of seven a side drew
-	 * its tiles off on a fifth more of the floor, over 18 layers each) */
+	/* (no signature where every room is drawn as a small hub: larger
+	 * rooms drew in pieces of other surfaces in SciLab and Oran) */
 	kit->hub_rooms = na->pad_rooms >= 25;
 	kit->one_wide = na->styles & TILES_ONE_WIDE;
 	kit->narrows = na->narrows;
@@ -912,8 +917,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	static uint8_t pads[MAP_H][MAP_W];
 	nm_mark_pads(area, pads);
 	/* what the floor must keep: the cells of objects, rooms' anchors, pads
-	 * and the guardian's arena, and the stairs and raised floors with the
-	 * cells beside them */
+	 * and the arena, stairs and raised floors with the cells beside them */
 	static uint8_t locked[MAP_H][MAP_W];
 	memset(locked, 0, sizeof locked);
 	/* (and the floor around them: the rules that kept a service off a
@@ -936,6 +940,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	 * Seaside arrival's widened walkway into a one-panel step aside that
 	 * stopped a playtester, session 78) */
 	const NetAreaDef *na = net_area_def(area);
+	if (na && na->plate_layout && !layer.dark) layer_keep_plates(locked, pads);
 	if ((area < NET_AREAS || (na && !na->held)) && !layer.dark) layer_way_floor(locked);
 	/* the props with their aisles and the floor before them */
 	for (int i = 0; i < layer.nprops; ++i) {

@@ -3,7 +3,7 @@ type: Measurement
 title: "What the layers take from a map"
 description: "The atlas counts, per area, how much of each original map its generated layers ever draw (two thirds of the maps' tiles, two fifths of their different tile pictures) and draws each map with the unused tiles tinted; what stays unused, by kind."
 tags: [devtools, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:02:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
 sources:
   - id: tool
     resource: "src/dev/lent.c, src/dev/atlas.c"
@@ -73,6 +73,11 @@ originals and counts each matching position once.
   floors. Object markers on the generated image can hide matches.
 - **Panel patterns** measure how often a panel and its eight neighbours
   have the same arrangement of platform, walkway, pad and empty space.
+  In an area with `TILES_NO_PAD_LOOK`, count a pad's underlying material
+  on both sides. Previously the source called it a pad even when the
+  generated grid called it ordinary floor (#1151). With just this
+  correction, Nebula's chain at depth 2, seed 10801 on 48c1b1853 goes
+  from 10.6% to 43.1%. Its outline and picture are identical.
   Include the alternate views learned for [roads](../world/level-design/roads.md).
   Count stripes as walkway and skip windows containing an unclassified
   third surface. Compare the grids the atlas reports, which flatten the
