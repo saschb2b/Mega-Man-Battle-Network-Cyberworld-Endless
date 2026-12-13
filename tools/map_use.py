@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Compare each generated layer with its area's source maps after build.py tiles.
+Write a local report beside the atlas. See docs/devtools/map-use.md.
+"""
+import argparse
+from collections import Counter, defaultdict
+from html import escape
+from pathlib import Path
+import re
+import sys
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from build import AREAS  # noqa: E402
+
+
+def neighbourhoods(path, source):
+    """3x3 material patterns around the panels the tile picker recognises."""
+    rows = [line for line in path.read_text().splitlines() if not line.startswith('(')]
+    if not source:
+        rows = [line.split()[1] for line in rows]
+    # The source calls pads P/Q. A generated stripe is walkway floor,
+    # uppercase marks a defect, and * is a marked empty cell.
+    codes = {'a': 'a', 'b': 'b', 'P': 'p', 'Q': 'p'} if source else dict(a='a', b='b', p='p', s='b')
+    floor = {(x, y): codes.get(c, '?') for y, row in enumerate(rows)
+             for x, c in enumerate(row if source else row.lower()) if c not in '.*'}
+    result = Counter()
+    for x, y in floor:
+        # A third surface is neither an example of sky nor a floor to learn.
+        if floor[x, y] == '?':
+            continue
+        pattern = ''.join(floor.get((i, j), '.') for j in range(y-1, y+2) for i in range(x-1, x+2))
+        if '?' in pattern:
+            continue
+        # A horizontal reflection of the isometric world swaps the two grid axes.
+        result[min(pattern, pattern[::3] + pattern[1::3] + pattern[2::3])] += 1
+    return result
+
+
+def patches(path, ids, mirror=False):
+    """Overlapping 2x2 groups of complete 8x8 tiles. Keep sky at the edge,
+    omit all-sky groups. Intern pixels within one area, never save them."""
+    with Image.open(path) as im:
+        im = im.convert('RGB')
+        if mirror:
+            im = im.transpose(getattr(Image, 'Transpose', Image).FLIP_LEFT_RIGHT)
+        w, h = im.size
+        if w % 8 or h % 8:
+            raise ValueError(f'{path} is off the tile grid')
+        raw = im.tobytes()
+    stride = 3 * w
+    previous = []
+    result = Counter()
+    for y in range(0, h, 8):
+        lines = [raw[i*stride:(i+1)*stride] for i in range(y, y+8)]
+        row = []
+        for x in range(0, stride, 24):
+            tile = b''.join(line[x:x+24] for line in lines)
+            row.append(ids.setdefault(tile, len(ids)))
+        if previous:
+            result.update(zip(previous, previous[1:], row, row[1:]))
+        previous = row
+    result.pop((0, 0, 0, 0), None)
+    return result
+
+
+def share(items, seen):
+    total = sum(items.values())
+    if not total:
+        return '—'
+    return f'{100 * sum(n for k, n in items.items() if k in seen) / total:.1f}%'
+
+
+def read_atlas(directory):
+    sources = defaultdict(dict)
+    layers = defaultdict(list)
+    for line in (directory / 'lent.txt').read_text().splitlines():
+        key, counts = line.split(': ', 1)
+        _, area, _, name = key.split()
+        if not re.fullmatch(r'[0-9a-f]{2}:\d+', name):
+            raise ValueError(f'invalid source map {key}')
+        sources[int(area)][name] = counts
+    for line in (directory / 'report.txt').read_text().splitlines():
+        if not line.startswith('biome '):
+            continue
+        key, counts = line.split(': ', 1)
+        _, area, _, layout, style, _, depth, _, seed = key.split()
+        if 'coordinates ' not in counts:
+            raise ValueError(f'incomplete layer {key}')
+        name = f'b{int(area):02d}_l{int(layout)}_d{int(depth)}_s{int(seed)}'
+        signature = re.search(r'signature ([^,]+)', counts)[1]
+        layers[int(area)].append((name, f'{style[1:-1]} · {signature} · depth {depth} · seed {seed}', counts))
+    if not layers or layers.keys() != sources.keys():
+        raise ValueError('need matching report.txt and lent.txt from a complete tile test')
+    return sources, layers
+
+
+def compare(directory, area, sources, layers):
+    # VOID_ARGB in src/dev/atlas.c, written as RGB.
+    ids = {bytes((40, 40, 48)) * 64: 0}
+    art, shapes = {}, {}
+    for name in sources:
+        stem = f'b{area:02d}_{name.replace(":", "_")}'
+        art[name], shapes[name] = set(), set()
+        for view in [directory / f'src_{stem}.txt', *directory.glob(f'src_{stem}_z*.txt')]:
+            shapes[name].update(neighbourhoods(view, True))
+            for picture in (view.with_suffix('.png'), directory / view.name.replace('src_', 'src1_').replace('.txt', '.bmp')):
+                for flip in (False, True):
+                    art[name].update(patches(picture, ids, flip))
+        for road in directory.glob(f'roads_{stem}*.txt'):
+            if road.stem == 'roads_' + stem or road.stem.startswith('roads_' + stem + '_z'):
+                shapes[name].update(neighbourhoods(road, True))
+    owners = Counter(group for groups in art.values() for group in groups)
+    art['Any'], shapes['Any'] = set(owners), set().union(*shapes.values())
+    used = set()
+    rows = []
+    for name, title, counts in layers:
+        groups = patches(directory / f'{name}.png', ids)
+        floor = neighbourhoods(directory / f'cells_{name}.txt', False)
+        matches = {}
+        for key in art:
+            unique = sum(owners[group] == 1 for group in groups.keys() & art[key])
+            matches[key] = (share(groups, art[key]), share(floor, shapes[key]),
+                            len(shapes[key] & floor.keys()), unique)
+        used.update(floor)
+        rows.append((name, title, counts, matches))
+    return rows, shapes, used
+
+
+def missing(key, patterns, used):
+    gaps = sorted(patterns - used)
+    if not gaps:
+        return f'<p>All {len(patterns)} reference patterns occur.</p>' if patterns else '<p>No eligible reference patterns.</p>'
+    samples = ''.join(f'<code>{s[:3]}<br>{s[3:6]}<br>{s[6:]}</code>' for s in gaps)
+    return (f'<details><summary>{len(gaps)} of {len(patterns)} patterns absent from the sample</summary>'
+            f'<div class="patterns" aria-label="Missing patterns from {key}">{samples}</div></details>')
+
+
+def comparison(area, maps, name, label, counts, matches, shapes):
+    pictures = {k: f'src_b{area:02d}_{k.replace(":", "_")}.png' for k in maps}
+    first = next(iter(pictures.values()))
+    options = ''.join(f'<option value="{path}">{k}</option>' for k, path in pictures.items())
+    values = []
+    for key, (a, b, n, unique) in matches.items():
+        extra = f'<br>{unique} exclusive groups' if len(maps) > 1 else ''
+        values.append(f'<td>{a} / {b} · {n}/{len(shapes[key])}{extra}</td>')
+    return f'''<tr><td><button type="button" aria-expanded="false"
+onclick="toggleLayer(this)">{escape(label)}</button></td>{''.join(values)}</tr>
+<tr hidden><td colspan="{len(matches)+1}"><section>
+<figure><figcaption>Original <select aria-label="Original map" onchange="chooseMap(this)">
+{options}</select></figcaption><a href="{first}">
+<img loading="lazy" src="{first}" alt="Original map"></a></figure>
+<figure><figcaption>Generated · <a href="seams_{name}.png">Show seams</a></figcaption>
+<a href="{name}.png"><img loading="lazy" src="{name}.png" alt="Generated layer"></a></figure>
+</section><p>{escape(counts)}</p></td></tr>'''
+
+
+def report(directory):
+    sources, layers = read_atlas(directory)
+    out = ['''<!doctype html><meta charset="utf-8"><title>Layer comparisons</title>
+<style>body{background:#171922;color:#e8eaf5;font:16px/1.5 system-ui;margin:2em}
+a{color:#8edbff} summary{cursor:pointer} section{display:flex;flex-wrap:wrap;gap:1em}
+figure{margin:0;flex:1 1 22em} img{width:100%;height:18em;object-fit:contain;background:#282830}
+table{width:100%;text-align:left}th,td{padding:5px;border-bottom:1px solid #444}
+details{margin:.8em 0} p{max-width:80ch}.patterns{display:flex;flex-wrap:wrap}
+code{background:#282830;font-size:15px;padding:6px;line-height:1.15;margin:3px}
+th,td{font-variant-numeric:tabular-nums}tr:nth-child(even){background:#20232e}
+button,select{cursor:pointer;background:#282830;font:inherit;color:#8edbff;border:1px solid #57617a}
+td:last-child{color:#8edbff}td:not(:first-child){white-space:nowrap}
+table{display:block;overflow:auto}td section{width:min(82vw,80em)}</style>
+<script>
+function toggleLayer(button) {
+    const row = button.closest('tr').nextElementSibling
+    row.hidden = !row.hidden
+    button.setAttribute('aria-expanded', String(!row.hidden))
+}
+function chooseMap(select) {
+    const link = select.closest('figure').querySelector('a')
+    link.href = link.querySelector('img').src = select.value
+}
+</script>
+<h1>What each layer shares with the original maps</h1>
+<p>Each row gives two shares of the generated layer. The first counts matching 2×2 tile groups.
+The second counts matching 3×3 panel patterns. The fraction shows how many distinct original
+patterns appear on this layer. Shared art can match several maps. Any counts each match once.
+Exclusive groups count distinct tile groups on this layer found in only one of the area’s originals.
+Open a row to compare maps side by side. Click a map for full size.</p>
+<p>The source counts below each original go the other way. They count its single tiles used
+anywhere across the area’s sample. The unused tiles link shows them in red.</p>
+<p>Missing patterns use a for platform, b for walkway, p for pad and . for open space.
+Both comparisons accept mirror images. Third surfaces are excluded from pattern counts.
+Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']
+    for area, maps in sorted(sources.items()):
+        title = AREAS[area] if area < len(AREAS) else str(area)
+        out.append(f'<details><summary><b>{area} · {escape(title)}</b> · {len(layers[area])} layers · {len(maps)} originals</summary><section>')
+        rows, shapes, used = compare(directory, area, maps, layers[area])
+        for key, counts in maps.items():
+            stem = f'b{area:02d}_{key.replace(":", "_")}'
+            out.append(f'<figure><a href="src_{stem}.png"><img loading="lazy" src="src_{stem}.png" alt="Map {key}"></a>'
+                       f'<figcaption>{key} · <a href="lent_{stem}.bmp">Unused tiles</a> · {escape(counts)}</figcaption>'
+                       + missing(key, shapes[key], used) + '</figure>')
+        out.append('</section><table><tr><th>Layer</th>' + ''.join(f'<th>{k}</th>' for k in [*maps, 'Any']) + '</tr>')
+        for name, label, counts, matches in rows:
+            out.append(comparison(area, maps, name, label, counts, matches, shapes))
+            print(area, name, *matches['Any'][:2])
+        out.append('</table></details>')
+    (directory / 'map-use.html').write_text('\n'.join(out), encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory', nargs='?', type=Path, default=ROOT / '.build' / 'atlas')
+    report(parser.parse_args().directory)

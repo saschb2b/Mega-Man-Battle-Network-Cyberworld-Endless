@@ -11,6 +11,9 @@ sources:
   - id: run
     resource: "python3 build.py atlas all 6"
     title: "The run the table is from, 13 November 2026"
+  - id: layers
+    resource: "python3 build.py tiles 2 && python3 tools/map_use.py"
+    title: "The per-layer comparison, 13 December 2026"
 ---
 
 # What the layers take from a map
@@ -45,7 +48,89 @@ line in `lent.txt` gives two shares:
 - **different, used:** of the map's different tile pictures, how many a
   layer draws. This is the share of the map's art that reaches a run.
 
-## What it found
+## Each generated layer beside its originals
+
+Run the [tile test](tile-test.md) and then compare its finished atlas.
+The second command reads the atlas alone. Keep the report with its
+pictures locally, out of git.
+
+```bash
+python3 build.py tiles 2
+python3 tools/map_use.py
+# Open .build/atlas/map-use.html
+```
+
+Open an area, then a layer. Switch between the area's original maps
+beside it. The seams link marks the joins on that layer. The red tint
+under **Unused tiles** marks the original's art missing across the sample.
+Each column compares the layer with one original. **Any** pools the
+originals and counts each matching position once.
+
+- **Tile groups** measure how often four whole 8×8 tiles, in a square,
+  appear together in an original. Slide the square one tile at a time,
+  keeping the edges against sky and skipping empty sky. Accept the
+  original's combined picture or its back plane alone, also on raised
+  floors. Object markers on the generated image can hide matches.
+- **Panel patterns** measure how often a panel and its eight neighbours
+  have the same arrangement of platform, walkway, pad and empty space.
+  Include the alternate views learned for [roads](../world/level-design/roads.md).
+  Count stripes as walkway and skip windows containing an unclassified
+  third surface. Compare the grids the atlas reports, which flatten the
+  generated layer's heights. Both measures accept a horizontal reflection.
+- **The fraction** reads in the other direction. Of the original's
+  different panel patterns, how many occur on this layer? Expand the
+  count below the original for the patterns missing from every layer
+  sampled in this area.
+- **Exclusive groups** are distinct tile groups seen on this layer that
+  match only one of the area's originals. A match can arise by chance.
+  The [lead map](../world/level-design/lead-map.md) and the other books
+  can share whole stretches of floor. These comparisons cannot establish
+  which book supplied a tile.
+
+### 13 December 2026, two seeds per layout and the stair cases
+
+The 298 layers across 39 areas matched a median **88.2%** of their tile
+groups and **69.3%** of their panel patterns. Looking back at the 68
+source maps, every map had a match. Of 473,789 drawn tiles, 349,868
+matched (73.8%). Of 49,974 different pictures, 23,144 matched (46.3%).
+Of 4,580 different panel patterns, 1,831 were absent. Each original
+counts its own distinct pictures and patterns. Other seeds may show more.
+
+On these same seeds before the stair and edge changes, 352,148 drawn
+tiles and 23,304 different pictures matched. The cleaner joins cost
+160 distinct picture matches in total, including 74 in Weather Comp
+and 32 in BN4 Town. The earlier stairs carried pieces of their old
+surroundings. Those pieces counted as reuse too. The counts alone
+cannot tell which lost matches were fragments.
+
+Among the 47 maps in areas with several originals, 46 had at least one
+exclusive group in the sample. BN4 ACDC's `90:0` had none on its eight
+layers, although 295 of its 659 different single tiles occurred. In
+Robot Comp, `80:0` had just one exclusive group on each of six layers.
+These are good places to look for art that travels only in pieces.
+
+The whole maps were compared by eye with examples at both ends of each
+area's local match range. A few differences worth checking on the next
+pass follow.
+
+| Area | What to look for |
+| --- | --- |
+| Central, Seaside, Green | Central's blue walkways and separate pads carry over. Seaside has less yellow boardwalk along the rims. Green's orange spurs survive, with fewer parallel rungs close together. |
+| Sky, Nest | Sky's square platforms recur more clearly than the spokes around the hub. Nest's holes carry over more often than the prominent raised block. |
+| Judge Comp | The median panel match is almost 99%, yet just 18.7–28.0% of each map's different pictures appear. The broad tree crowns and branching trunks at the ends were missing from the examples reviewed. |
+| Weather Comp | Clouds recur, the pale crossing bands are sparser, and 214 of 318 original panel patterns were absent. Check the rims at the stair crests. |
+| CopyBot Comp | All 42 panel patterns occur across the sample, yet only about 73% of tile groups match on the median layer. Check the outlines around spikes and rails. |
+| BN5 Nebula, SciLab | Nebula's small connected squares give way to larger solid fields. SciLab's stepped rings are hard to see in the simpler hubs. Check the pad classification as well as the room sizes. |
+| BN4 Park | Separate yellow paths recur. Broad pink rooms leave fewer of the original's curved returns. |
+
+For the next edge pass, the 274 ordinary layers in `places.txt` have
+8,933 breaks on 5,183 panels where walkways meet rooms, against 12,352
+on 14,211 room edge panels. Walkway ends have 1,686 on just 531 panels.
+Start with those joins. Inspect whole edges and the role of each missing
+piece before reusing it. A fragment of a trunk, a pad or an overhead
+crossing can raise the reuse count and still spoil a walkway.
+
+## What the six-seed run found in November
 
 Six seeds per layout, every area (39 areas, 68 maps): the layers draw
 **67%** of the maps' drawn tiles and **42%** of their different tile

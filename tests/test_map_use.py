@@ -1,0 +1,79 @@
+"""Small synthetic maps for tools/map_use.py, without game assets."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import map_use  # noqa: E402
+
+
+class MapUse(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.directory = Path(tmp.name)
+
+    def test_grid_reflection_and_atlas_annotations(self):
+        src = self.directory / 'source.txt'
+        layer = self.directory / 'cells.txt'
+        src.write_text('aP.\nb..\nb..\n(rows from A 4 down, columns from B -3)\n')
+        layer.write_text(' 10 ASb\n 11 P.*\n 12 ...\n(x from 3)\n')
+        self.assertEqual(map_use.neighbourhoods(src, True), map_use.neighbourhoods(layer, False))
+        src.write_text('a1\n')
+        self.assertFalse(map_use.neighbourhoods(src, True))
+
+    def test_whole_groups_and_sky(self):
+        sky = (40, 40, 48)
+        ids = {bytes(sky) * 64: 0}
+        path = self.directory / 'map.png'
+        image = Image.new('RGB', (24, 16), sky)
+        image.save(path)
+        self.assertFalse(map_use.patches(path, ids))
+        image.putpixel((0, 0), (1, 2, 3))
+        image.save(path)
+        groups = map_use.patches(path, ids)
+        self.assertEqual(groups, {(1, 0, 0, 0): 1})
+        self.assertFalse(groups.keys() & map_use.patches(path, ids, True).keys())
+        image.putpixel((23, 0), (1, 2, 3))
+        image.save(path)
+        self.assertEqual(map_use.patches(path, ids), map_use.patches(path, ids, True))
+
+    def test_repeated_matches_count_once_per_position(self):
+        self.assertEqual(map_use.share({'a': 3, 'b': 1}, {'a'}), '75.0%')
+        self.assertEqual(map_use.share({}, set()), '—')
+        html = map_use.missing('90:0', {'a...b....', 'aaaaabbbb'}, {'aaaaabbbb'})
+        self.assertIn('1 of 2', html)
+        self.assertIn('a..<br>.b.<br>...', html)
+
+    def test_compare_two_originals_with_one_layer(self):
+        atlas = self.directory
+        (atlas / 'report.txt').write_text(
+            'biome 0 layout -1 (test) depth 3 seed 8: signature plaza, coordinates 42\n')
+        (atlas / 'lent.txt').write_text('lent 0 map 90:0: first\nlent 0 map 90:1: second\n')
+        name = 'b00_l-1_d3_s8'
+        (atlas / f'cells_{name}.txt').write_text(' 10 ab\n(x from 3)\n')
+        image = Image.new('RGB', (16, 16), 'green')
+        image.save(atlas / f'{name}.png')
+        for i in range(2):
+            stem = f'b00_90_{i}'
+            (atlas / f'src_{stem}.txt').write_text('ab\n' if not i else 'a\n')
+            image.save(atlas / f'src_{stem}.png')
+            image.save(atlas / f'src1_{stem}.bmp')
+        sources, layers = map_use.read_atlas(atlas)
+        rows, shapes, used = map_use.compare(atlas, 0, sources[0], layers[0])
+        matches = rows[0][3]
+        self.assertEqual(matches['90:1'], ('100.0%', '0.0%', 0, 0))
+        self.assertEqual(matches['Any'], ('100.0%', '100.0%', 2, 0))
+        self.assertEqual(len(shapes['Any'] - used), 1)
+
+        Image.new('RGB', (16, 16), 'red').save(atlas / 'src_b00_90_1.png')
+        Image.new('RGB', (16, 16), 'red').save(atlas / 'src1_b00_90_1.bmp')
+        rows, _, _ = map_use.compare(atlas, 0, sources[0], layers[0])
+        self.assertEqual(rows[0][3]['90:0'], ('100.0%', '100.0%', 2, 1))
+
+
+if __name__ == '__main__':
+    unittest.main()
