@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-13T21:37:47Z
+* **Update**: world/level-design/generator.md (Oran and SciLab hub approaches, docks and the spokes between SciLab’s nested circuits), world/level-design/oran-tiles.md (the lead’s ground grid and the route in #1147), devtools/map-use.md (occupied sides and docks), code/tests.md (hub layout and grid tests).

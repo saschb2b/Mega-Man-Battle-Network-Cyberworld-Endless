@@ -29,8 +29,8 @@ def grid_floor(path, source):
             for x, c in enumerate(row if source else row.lower()) if c not in '.*'}
 
 
-def square_links(path, source):
-    """3×3 islands with exits only at side centres, linked by a single floor panel."""
+def hub_counts(path, source):
+    """Whole squares, links, occupied sides and one-panel dead ends."""
     floor = grid_floor(path, source)
     inside = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
     outside = [(i, j) for i in (-2, -1, 1, 2) for j in (-2, -1, 1, 2) if abs(i) + abs(j) == 3]
@@ -40,12 +40,24 @@ def square_links(path, source):
     # Count each link from its left or upper square. Its two flanks are in outside.
     links = sum((x+4*i, y+4*j) in squares and (x+2*i, y+2*j) in floor
                 for x, y in squares for i, j in ((1, 0), (0, 1)))
-    return len(squares), links
+    occupied = docks = 0
+    for x, y in squares:
+        for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            if (x + 2*i, y + 2*j) in floor:
+                occupied += 1
+                # Both flanks are empty by the whole-square test.
+                docks += (x + 3*i, y + 3*j) not in floor
+    return len(squares), links, occupied, docks
+
+
+def square_links(path, source):
+    return hub_counts(path, source)[:2]
 
 
 def square_label(path, source):
-    squares, links = square_links(path, source)
-    return f'3×3 squares · {squares} · single-panel links · {links}'
+    squares, links, occupied, docks = hub_counts(path, source)
+    return (f'3×3 squares · {squares} · single-panel links · {links} · '
+            f'occupied sides · {occupied} · of which one-panel docks · {docks}')
 
 
 def neighbourhoods(path, source, outline=False):
@@ -275,8 +287,9 @@ Open a row to compare maps side by side. Click a map for full size.</p>
 anywhere across the area’s sample. The unused tiles link shows them in red.</p>
 <p>Missing patterns use a for platform, b for walkway, p for pad and . for open space.
 All comparisons accept mirror images. Outlines and square counts include third surfaces.
-A 3×3 square can have exits at the middle of its sides. A single-panel link joins two
-such squares across one panel of floor. Both counts use the base grid of each original.
+A 3×3 square can have exits at the middle of its sides.
+Occupied sides count floor at those exits, including one-panel dead ends (docks). A single-panel link joins two
+such squares across one panel of floor. These counts use the base grid of each original.
 Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']
     for area, maps in sorted(sources.items()):
         title = AREAS[area] if area < len(AREAS) else str(area)
