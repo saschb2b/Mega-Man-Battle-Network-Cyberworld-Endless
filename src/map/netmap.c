@@ -1,19 +1,11 @@
-/* Generated layers as game maps.
- *
- * Tiles: each tile takes a pair of layer entries the area's original map
- * uses at the same place in a panel with the same or the nearest floor
- * around it, checked pixel by pixel (tiles.c).
- *
- * Walls: the game's collision is a list of wall cells (8x8 world units) keyed
- * by row * 254 + column (both offset by 127), each pointing to a 4-byte shape
- * (lowest z, flag, height, type). Panel edges run through cell centres; a
- * cell is floor when its centre is inside floor panels, and the cells around
- * the floor get the wall types the original maps use: 1 NE, 2 SW, 3 SE, 4 NW
- * edges and 5 E, 6 S, 7 N, 8 W outer corners.
- *
- * Here the panels' kinds, the floor's tiles and the map written and built;
- * an area's maps learned is netmap_learn.c's, their scenery pasted
- * netmap_paste.c's, the set pieces' cells netmap_extra.c's. */
+/* Generated layers as game maps. tiles.c picks the original pair at the
+ * same panel position with the closest floor around it, pixel by pixel.
+ * Wall cells (8x8 world units) use row * 254 + column, both offset by 127.
+ * Each points to four bytes (lowest z, flag, height, type). Panel edges
+ * run through cell centres. Centres inside are floor. The bordering cells
+ * use 1 NE, 2 SW, 3 SE, 4 NW for edges and 5 E, 6 S, 7 N, 8 W for corners.
+ * netmap_learn.c learns the maps, netmap_paste.c sets scenery and
+ * netmap_extra.c handles set pieces. */
 #include "netmap.h"
 
 #include <stdio.h>
@@ -518,6 +510,9 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	grid.square_pads = L->def->styles & TILES_SQUARE_PADS;
 	grid.rules = netmap_rules_forced | (L->def->lay & (LAY_RULES | LAY_RIM_OWN | LAY_PADS_WHOLE | LAY_ROOMS_OVER));
 	grid.roads = L->road; grid.nroads = L->nroads;
+	if (L->nwalks) {
+		grid.walks = L->book + L->nbooks - L->nwalks; grid.nwalks = L->nwalks;
+	}
 	grid.gaps_apart = L->def->styles & TILES_GAPS_APART;
 	/* (where its pads' panels alone are laid whole, LAY_PADS_WHOLE, the rest is picked as before) */
 	for (int k = 0; k < L->nbooks && !(((L->def->lay | netmap_rules_forced) & LAY_PADS_WHOLE) && !(L->def->lay & LAY_WHOLE) && !(L->def->styles & TILES_WHOLE)); ++k) grid.wall = L->book[k].panels.n ? 8 : grid.wall;

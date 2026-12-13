@@ -60,6 +60,17 @@ class MapUse(unittest.TestCase):
         self.assertIn('1 of 2', html)
         self.assertIn('a..<br>.b.<br>...', html)
 
+    def test_common_pattern_can_be_present_but_scarce(self):
+        original = {'b.bbbbb.b': 8, '....b....': 1, '...bbb...': 1}
+        sample = {'b.bbbbb.b': 10, '...bbb...': 90}
+        html = map_use.scarce(original, sample)
+        self.assertIn('8 (80.00%)<br>10 (10.00%)', html)
+        self.assertLess(html.index('b.b<br>bbb<br>b.b'), html.index('...<br>.b.<br>...'))
+        self.assertNotIn('...<br>bbb<br>...', html)
+        self.assertFalse(map_use.scarce(original, {}))
+        self.assertFalse(map_use.scarce({}, sample))
+        self.assertFalse(map_use.scarce(original, {k: v * 3 for k, v in original.items()}))
+
     def test_compare_two_originals_with_one_layer(self):
         atlas = self.directory
         (atlas / 'report.txt').write_text(
@@ -80,7 +91,7 @@ class MapUse(unittest.TestCase):
         self.assertEqual(checks, {'90:0': (0, 0), '90:1': (0, 100)})
         self.assertEqual(matches['90:1'], ('100.0%', '0.0%', '0.0%', 0, 0))
         self.assertEqual(matches['Any'], ('100.0%', '100.0%', '100.0%', 2, 0))
-        self.assertEqual(len(shapes['Any'] - used), 1)
+        self.assertEqual(len(shapes['Any'].difference(used)), 1)
 
         Image.new('RGB', (16, 16), 'red').save(atlas / 'src_b00_90_1.png')
         Image.new('RGB', (16, 16), 'red').save(atlas / 'src1_b00_90_1.bmp')

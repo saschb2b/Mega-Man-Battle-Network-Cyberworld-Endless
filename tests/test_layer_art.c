@@ -47,6 +47,49 @@ static void ramp(bool up_x, bool split) {
 
 static int platform(int a, int b, const void *ctx) { return TILE_A; }
 
+/* The Judge Tree's grid with (1, 1)'s top at tile (40, 40). */
+void netmap_world(int x, int y, int *wx, int *wy) {
+	*wx = 32 * (1 - y) - 12;
+	*wy = 32 * (x - 1) + 12;
+}
+
+bool emu_debug_on(void) { return false; }
+
+static void judge_tree(void) {
+	enum { W = 80, N = W * W };
+	uint16_t front[32 * 24] = { 0 }, map[2 * N] = { 0 };
+	AreaSrc a = { .tw = 32, .th = 24, .layers = 2, .tile = { NULL, front } };
+	/* A synthetic band of the right extent, with distinct corners and a
+	 * walkway beyond the blank row under it. */
+	for (int y = 1; y <= 20; ++y)
+		for (int x = 1; x <= 19; ++x) front[y * 32 + x] = 1;
+	for (int x = 23; x <= 27; ++x) front[20 * 32 + x] = 0x5402;
+	front[22 * 32 + 1] = 9;
+	front[21 * 32 + 1] = 3;
+	assert(!judge_tree_learn(&a));
+	front[21 * 32 + 1] = 0;
+	JudgeTree *tree = judge_tree_learn(&a);
+	assert(tree);
+	uint8_t cell[25] = { 0 };
+	NetLayout lay = { .gw = 5, .gh = 5, .cell = cell };
+	cell[6] = cell[7] = cell[8] = C_PATH;
+	int first = 27 * W + 40, last = first + 19 * W + 26;
+	for (int plane = 0; plane < 2; ++plane) {
+		map[plane * N + last] = 4;
+		assert(!judge_tree_place(tree, &lay, map, W, W));
+		for (int i = 0; i < 2 * N; ++i) assert(map[i] == (i == plane * N + last ? 4 : 0));
+		map[plane * N + last] = 0;
+	}
+	assert(judge_tree_place(tree, &lay, map, W, W));
+	assert(map[N + first] == 1 && map[N + last] == 0x5402);
+	memset(map, 0, sizeof map);
+	cell[7] = cell[8] = C_VOID;
+	cell[11] = cell[16] = C_PATH;
+	assert(judge_tree_place(tree, &lay, map, W, W));
+	assert(map[N + first - 1] == 0x401 && map[N + first + 19 * W - 27] == 0x5002);
+	free(tree);
+}
+
 /* Two tiles share a back entry. Only one of their fronts meets the
  * neighbour as in the source. Never trade away coverage for the join. */
 static void join(bool hole, bool cut) {
@@ -90,9 +133,31 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+static void solid_rim(void) {
+	uint8_t pixels[64], art[64];
+	memset(pixels, 1, sizeof pixels);
+	memset(art, 1, sizeof art);
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = art };
+	TileGrid grid = { .tw = 1, .th = 1 };
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+	assert(tl_filler(&src, &grid, 0, 0, false));
+	src.styles |= TILES_PADS_ALONE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_ONE_WIDE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_BRANCHES;
+	art[63] = 0;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.art = NULL;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	pixels[63] = 2;
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+}
+
 /* A straight approach, a spur or a fork at the top of a framed pad.
  * Reflect the same floor to reach its other upper edge. */
-typedef struct { bool mirror, spur, fork, joint, bend; int gap; } Approach;
+typedef struct { bool mirror, spur, fork, joint, bend, own_walk; int gap; } Approach;
 
 static int pad_floor(int a, int b, const void *ctx) {
 	const Approach *road = ctx;
@@ -123,6 +188,11 @@ static void mouth(Approach road, unsigned rules, int want) {
 	TileClass cls[4];
 	for (int i = 0; i < 4; ++i) cls[i] = (TileClass){ pair[i].key, i };
 	TileBook book = { .cand = pair, .n = 4, .cls = cls, .ncls = 4 };
+	TileCand walk[] = { pair[0], pair[1] };
+	walk[0].e0 = 4;
+	walk[1].e0 = 5;
+	TileBook paths = { .cand = walk, .n = 2, .cls = cls, .ncls = 2 };
+	if (road.own_walk) { grid.walks = &paths; grid.nwalks = 1; }
 	TileSeams seams = { 0 };
 	uint16_t map[2 * W * H];
 	uint8_t left[W * H];
@@ -175,51 +245,10 @@ static void spacing(void) {
 	assert(!st.edits && st.left == 1);
 }
 
-/* The Judge Tree's grid with (1, 1)'s top at tile (40, 40). */
-void netmap_world(int x, int y, int *wx, int *wy) {
-	*wx = 32 * (1 - y) - 12;
-	*wy = 32 * (x - 1) + 12;
-}
-
-bool emu_debug_on(void) { return false; }
-
-static void judge_tree(void) {
-	enum { W = 80, N = W * W };
-	uint16_t front[32 * 24] = { 0 }, map[2 * N] = { 0 };
-	AreaSrc a = { .tw = 32, .th = 24, .layers = 2, .tile = { NULL, front } };
-	/* A synthetic band of the right extent, with distinct corners and a
-	 * walkway beyond the blank row under it. */
-	for (int y = 1; y <= 20; ++y)
-		for (int x = 1; x <= 19; ++x) front[y * 32 + x] = 1;
-	for (int x = 23; x <= 27; ++x) front[20 * 32 + x] = 0x5402;
-	front[22 * 32 + 1] = 9;
-	front[21 * 32 + 1] = 3;
-	assert(!judge_tree_learn(&a));
-	front[21 * 32 + 1] = 0;
-	JudgeTree *tree = judge_tree_learn(&a);
-	assert(tree);
-	uint8_t cell[25] = { 0 };
-	NetLayout lay = { .gw = 5, .gh = 5, .cell = cell };
-	cell[6] = cell[7] = cell[8] = C_PATH;
-	int first = 27 * W + 40, last = first + 19 * W + 26;
-	for (int plane = 0; plane < 2; ++plane) {
-		map[plane * N + last] = 4;
-		assert(!judge_tree_place(tree, &lay, map, W, W));
-		for (int i = 0; i < 2 * N; ++i) assert(map[i] == (i == plane * N + last ? 4 : 0));
-		map[plane * N + last] = 0;
-	}
-	assert(judge_tree_place(tree, &lay, map, W, W));
-	assert(map[N + first] == 1 && map[N + last] == 0x5402);
-	memset(map, 0, sizeof map);
-	cell[7] = cell[8] = C_VOID;
-	cell[11] = cell[16] = C_PATH;
-	assert(judge_tree_place(tree, &lay, map, W, W));
-	assert(map[N + first - 1] == 0x401 && map[N + first + 19 * W - 27] == 0x5002);
-	free(tree);
-}
-
 int main(void) {
-	judge_tree();
+	solid_rim();
+	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
+	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);
 	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);
@@ -239,6 +268,7 @@ int main(void) {
 	TileGrid grid = { .tw = 32, .th = 24, .face = 24 };
 	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
+	judge_tree();
 	ramp(false, false);
 	ramp(true, false);
 	ramp(false, true);

@@ -20,7 +20,7 @@ typedef struct {
 	bool tried, ok;
 	int ex, ey, tw, th;
 	TileBook book[MAX_BOOKS]; /* each source map, then its mirror image */
-	int nbooks;
+	int nbooks, nwalks;   /* last nwalks books alone for walkways where the main map lends only pads */
 	uint8_t book_map[MAX_BOOKS];   /* which of its maps each book is of: 0 its own, 1 and up its others (NetAreaDef.more) in their order */
 	TileBook road[2];         /* its roads, a second look of walkway found in its own map (netmap_learn.c, road_hues): the map and its mirror image, their roads read as the walkways */
 	int nroads;

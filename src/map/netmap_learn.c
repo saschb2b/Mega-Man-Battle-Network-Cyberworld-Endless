@@ -434,6 +434,7 @@ bool nm_learn(int area, Learned *L) {
 	AreaSrc grid = { .tw = a.tw, .th = a.th, .ex = a.ex, .ey = a.ey };
 	area_src_free(&a);
 	learn_more(&grid, area, L);
+	L->nwalks = na->styles & TILES_PADS_ALONE ? L->nbooks - own : 0;
 	if (emu_debug_on()) fprintf(stderr, "pad stamp area %d ok %d tiles %d, %d panels beside its lower sides\n", area, L->pad.ok, L->pad.ntiles, L->pad.low);
 	/* but not their pieces in colours this one's floors never show: another
 	 * surface's (Central Area 2's raised plateau, yellow where Central's
