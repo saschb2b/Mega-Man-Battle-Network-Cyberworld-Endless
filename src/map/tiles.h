@@ -36,9 +36,8 @@ enum { TILE_VOID, TILE_A, TILE_B };
 #define TILE_MATERIAL(m) ((m) & 3)
 
 /* One pair of layer entries seen for a class (phase, then the platform and
- * walkway panels around), how
- * often, which of its 64 pixels are drawn (bit y * 8 + x) and their
- * colours (BGR555). */
+ * walkway panels around), how often, which pixels are drawn (bit y * 8 + x)
+ * and their colours (BGR555). */
 typedef struct {
 	uint32_t key;
 	uint16_t e0, e1;
@@ -91,6 +90,7 @@ typedef struct TileBook {
 	TileClass *cls;                     /* its classes in order (a pick passes a class whole) */
 	int ncls;
 	int dv, face, hang;                 /* how the floor is drawn, see TileGrid */
+	bool undernet;                      /* BN6's clamps and corner pins, see TileGrid */
 	int joins;                          /* pairs where the two floors meet */
 	int plain[2][64][TILE_PLAIN], nplain[2][64];   /* per material and phase: the floor's usual looks */
 	uint32_t *shapes;                   /* the panels' neighbourhoods seen (TILE_SHAPE, TILE_OUTLINE), sorted */
@@ -112,9 +112,8 @@ typedef struct TileBook {
 	TilePanels panels;                  /* its panels whole */
 } TileBook;
 
-/* Map size, panel origin (world units mod 32), floor offset in pixels,
- * side height and overhang below the faces (such as homepage pedestals).
- * The last three come from TileBook. */
+/* Map size, panel origin (world units mod 32) and the book's floor
+ * offset, face height and reach below the edge, in pixels. */
 typedef struct {
 	int tw, th, ex, ey, dv, face, hang;
 	bool rimmed;       /* floor edges are rims, not plain floor (areas told by shape, TILES_RIMMED) */
@@ -128,6 +127,7 @@ typedef struct {
 	bool thin;         /* its books are thin (a road's): a panel taken up for how it meets its neighbours is laid again from another that meets them (panels_lay.c) */
 	const struct TileBook *walks; int nwalks;   /* walkway books when distinct from the pads (TILES_PADS_ALONE) */
 	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
+	bool undernet;     /* the pixel test allows clamps above platform rims and pins beside their corners */
 } TileGrid;
 
 /* TileGrid.rules: an end's panels lend a panel that is no end nothing; a

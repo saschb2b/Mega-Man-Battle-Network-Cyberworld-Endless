@@ -489,6 +489,7 @@ void tiles_learn(const AreaSrc *a, const AreaSrc *layout, const TileStyle *style
 	memset(src.skipped, -1, SPAN * SPAN);   /* (asked without the pads before: asked again) */
 	TileGrid g = { a->tw, a->th, a->ex, a->ey, 0, 0, 0, false };
 	tl_calibrate(a, &src, &g);
+	out->undernet = g.undernet;
 	out->dv = g.dv;
 	out->face = g.face;
 	out->hang = g.hang;

@@ -1,0 +1,7 @@
+{
+  "branch": "bn5-hub-rims",
+  "what": "Continuous frames on large SciLab and Oran rooms (#1173)",
+  "takes": {},
+  "units": ["BN5 SciLab and Oran large-room rim drawing"],
+  "run": false
+}
