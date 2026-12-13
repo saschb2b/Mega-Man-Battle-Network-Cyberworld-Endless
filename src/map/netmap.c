@@ -162,7 +162,6 @@ static bool branches;         /* one-wide paths in a square's bounds keep their 
 static bool split_pads;       /* pads and platforms have two distinct looks drawn as pieces apart (CopyBot Comp, BN5/BN4 Undernet) */
 static uint32_t coord_slot;   /* the layer map's coordinate-data pointer */
 
-/* What the layer has at grid cell (x, y). */
 int nm_kind(int x, int y) {
 	if (x < 0 || y < 0 || x >= nm_cur->gw || y >= nm_cur->gh || !nm_cur->cell[y * nm_cur->gw + x]) return K_VOID;
 	for (int i = 0; i < nm_cur->nstairs; ++i)
@@ -354,6 +353,12 @@ static bool floor_cell(int A, int B, int *ox, int *oy) {
 
 static int floor_mat(int x, int y, int walk) {
 	if (one_floor) return TILE_A;
+	/* Town's square has one centre surrounded by light panels. Alternate
+	 * the two inside wider pads, keeping isolated centres and tips. */
+	if (branches && picking && !((x + y) & 1) && !edge(x, y)) {
+		int sides = !edge(x - 1, y) + !edge(x + 1, y) + !edge(x, y - 1) + !edge(x, y + 1);
+		if (sides >= 2) return TILE_B;
+	}
 	if (by_shape) return (walk >= 0 ? walk : walkway(x, y)) || edge(x, y) ? TILE_B : TILE_A;
 	if (arena_walkway(x, y)) return TILE_B;
 	if (striped && stripe[y][x]) return TILE_B;
