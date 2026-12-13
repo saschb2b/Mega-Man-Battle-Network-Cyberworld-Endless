@@ -806,6 +806,37 @@ panels in the navigation count, with 195 then 196 lineups and 36 then
 37 junctions. A layer can have different floor under the same seed,
 so an old checkpoint starts its layer afresh.
 
+### Town's walkway ends, 13 December 2026
+
+Town Area 3 already lent its squares alone, but a walkway could still
+pick pieces of those squares. The same seed gave both to the picker,
+in either order. Draw the walkways from Town Area 1 and its mirror,
+using their own side faces. Keep the squares in the usual pool for
+the rooms. If the other map is missing, keep the old choice.
+
+Two more checks against the source pictures in the atlas matter here.
+The pink of Town 1's warp (hue bucket 9) rules out its panels for
+ordinary paths. A solid tile beyond the floor can be part of the blue
+rim on a round end. Keep it where the walkway owns all 64 pixels.
+Extending that exception to other styles made BN5 Undernet worse.
+The headless game shows the stray warp at (22, -119) on seed 2 and a
+piece of square below a corner at (134, 112) on seed 8, both on layer 1
+with `--net-biome x16`, before this change.
+
+Against b67004166 all eight Town layers of `tiles 2` lost breaks
+(3,526 to 2,916), nicks (1,335 to 1,120) and seams (881 to 630).
+204 fewer breaks were at walkway mouths. Refresh these eight rows.
+The old comparison flags more colours outside Town 3's floor on seven
+layers and more nearest matches on depth 3 seed 209493 (10% to 13.1%).
+That layer lost 173 breaks, 44 nicks and 81 seams. The other 290 layers
+kept their counts. All 298 coordinate hashes stayed the same.
+
+Across the 40 Town layers of `atlas a16 10`, breaks fell from 17,755
+to 14,337 and nicks from 7,092 to 6,045, both down on every layer.
+Seams fell from 4,279 to 2,906. Seed 36261 gained one. No holes were
+left. [The map comparison](map-use.md) counts the original groups
+kept together and the distinct pictures lost.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles

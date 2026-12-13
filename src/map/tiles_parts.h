@@ -95,7 +95,7 @@ void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B);
  * its sides too (half as far up and down), and from `up` pixels above it to
  * `down` below. */
 unsigned tl_tile_panels(const TileGrid *g, int tx, int ty, int out, int up, int down);
-bool tl_flat_tile(const AreaSrc *a, int tx, int ty);
+bool tl_filler(const Src *src, const TileGrid *g, int tx, int ty, bool walkway);
 uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64]);
 void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g);
 int tl_cmp_cand(const void *a, const void *b);

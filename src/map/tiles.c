@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "panels.h"
+#include "tiles_art.h"
 #include "tiles_learn.h"
 #include "tiles_parts.h"
 
@@ -584,15 +585,19 @@ bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void 
 
 /* ---- learning ---- */
 
-/* An opaque tile of one colour: filler the original hides under floor */
-bool tl_flat_tile(const AreaSrc *a, int tx, int ty) {
+/* An opaque tile of one colour off the floor is usually filler hidden
+ * under it. Town's rounded ends also have solid tiles in their rims.
+ * Keep one only where all 64 pixels belong to the walkway. */
+bool tl_filler(const Src *src, const TileGrid *g, int tx, int ty, bool walkway) {
+	const AreaSrc *a = src->a;
 	int W = a->tw * 8;
 	uint32_t c = area_src_floor_px(a, (size_t)(ty * 8) * W + tx * 8);
 	if (!(c >> 24)) return false;
 	for (int y = 0; y < 8; ++y)
 		for (int x = 0; x < 8; ++x)
 			if (area_src_floor_px(a, (size_t)(ty * 8 + y) * W + tx * 8 + x) != c) return false;
-	return true;
+	return !walkway || (src->styles & TILES_BRANCHES) != TILES_BRANCHES ||
+		(src->styles & TILES_PADS_ALONE) || tl_art_of(src, g, tx, ty) != UINT64_MAX;
 }
 
 /* The pixels tile (tx, ty) draws as the game shows it, or with `first`
