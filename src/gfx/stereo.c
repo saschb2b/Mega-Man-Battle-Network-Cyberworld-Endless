@@ -443,6 +443,22 @@ static int16_t plate_shadow(const GbaBox *plate, const GbaBox box[GBA_OBJS], con
 	return (int16_t)row;
 }
 
+/* MegaMan has no HP plate at his feet, and enemies appear before their
+ * digits. Use a shadow grouped with the body when its centre lies at the
+ * feet. A plate match takes precedence in a crowded column. */
+static void unplated_shadows(StereoBodies *bodies, const GbaBox *box, const uint8_t *drew,
+	const uint8_t *grp, const int *slot) {
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		if (drew[n] != GBA_OBJ_BLOB || box[n].prio == 0) continue;
+		int i = slot[grp[n]];
+		if (i < 0) continue;
+		StereoBox *b = &bodies->box[i];
+		int x = box[n].x + box[n].w / 2, y = box[n].y + box[n].h / 2;
+		if (b->ground || x < b->x0 || x >= b->x1 || y < b->y0 || y > b->y1 || b->y1 - y > 20) continue;
+		b->ground = (int16_t)y;
+	}
+}
+
 static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat, const GbaBox box[GBA_OBJS], const SpriteOut *out) {
 	uint8_t want[GBA_OBJS], drew[GBA_OBJS], grp[GBA_OBJS];
 	for (int n = 0; n < GBA_OBJS; ++n) {
@@ -468,8 +484,10 @@ static void sprites_from(const GbaVideo *v, int hud_rows, const StereoFlat *flat
 		if (hp_plate(gba_rd16(v->oam, (unsigned)n * 8u + 4u) >> 12, box[n].h))
 			out->bodies->box[slot[r]].ground = plate_shadow(&box[n], box, drew);
 	}
-	if (!out->banners) bodies_join(out->bodies);
-	if (out->banners) bodies_join(out->banners);
+	if (out->banners) {
+		unplated_shadows(out->bodies, box, drew, grp, slot);
+		bodies_join(out->banners);
+	} else bodies_join(out->bodies);
 }
 
 void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out) {

@@ -1,3 +1,3 @@
 by: codex/gpt-6.3-astra
-at: 2026-12-13T18:15:29Z
-* **Update**: engine/stereo.md (an enemy's depth at its shadow, how the HP plate identifies it and both eyes checked on all three rows, #1158).
+at: 2026-12-13T18:24:09Z
+* **Update**: engine/stereo.md (depth at the shadow on both sides, before the HP digits appear and on all three rows in both eyes, #1158).

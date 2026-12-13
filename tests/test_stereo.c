@@ -328,6 +328,22 @@ static void test_battle_contact(void) {
 	put16(oam, 48, 0x0200);
 	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
 	CHECK(bodies.n == 3 && !bodies.box[0].ground, "battle: no shadow borrowed from the next row");
+
+	/* MegaMan on the left and a virus appearing on the right, before
+	 * the HP digits come in. Both cast a shadow on the same row. */
+	for (unsigned n = 0; n < 9; ++n) put16(oam, n * 8, 0x0200);
+	for (unsigned side = 0; side < 2; ++side) {
+		unsigned x = 44 + 120 * side, at = side * 16;
+		put16(oam, at, 88);
+		put16(oam, at + 2, x | (2u << 14));
+		put16(oam, at + 4, (side << 12) | (2u << 10));
+		put16(oam, at + 8, 104 | (1u << 14));
+		put16(oam, at + 10, x | (1u << 14));
+		put16(oam, at + 12, (side << 12) | (2u << 10) | 16u);
+	}
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	CHECK(bodies.n == 2 && bodies.box[0].ground == 108 && bodies.box[1].ground == 108,
+		"battle: both sides anchored at their shadows without HP digits");
 }
 
 /* Battle floor perspective: register read, BG1 cache (ignoring unused palette
