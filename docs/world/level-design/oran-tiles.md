@@ -66,6 +66,20 @@ rises from 6.2% to 23.8%. The walks to the exit and dealers still have two lineu
 over 82 panels instead of 35. The player can walk on the docks. The same [stair
 checks](heights.md) still exclude the off-grid ramps.
 
+Oran's three-by-three hubs have a dock or a connection in the
+middle of each side. Repeating that part on the longer sides of an
+arena left fragments hanging below the orange stripe (#1173). The
+renderer now extends a clean half-panel of the lower face beside the
+bottom corner, in steps of two tiles across and one down. This repeats
+the supports along the stripe. It leaves the floor and compact hubs
+alone. Both the source and destination need two panels of clearance
+from walkways to avoid repeating walkway art (seed 837855).
+
+In the Team Colonel atlas (`a4:10`), eight of ten guardian layers
+had fewer breaks. The other two and all twenty depth-two layers
+were pixel-identical. SciLab keeps its own drawing because the same
+extension increased breaks on all ten of its guardian layers.
+
 ## The breaks it showed
 
 Six layers, two seeds a layout, 809 panels, 2683 breaks, counted by

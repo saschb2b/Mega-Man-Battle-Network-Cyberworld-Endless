@@ -10,10 +10,95 @@
 #include "legal.h"
 #include "panels.h"
 #include "props.h"
+#include "rim_runs.h"
 #include "stairs.h"
 #include "tilemap.h"
 #include "tiles_learn.h"
 #include "tiles_parts.h"
+
+/* Oran's large rooms' straight lower rims (issue #1173): the void panels
+ * under a side four panels long or more take the tiles of the middle half
+ * of the one under its last panel before the bottom corner, half a
+ * panel's step at a time; nothing else changes, not a 3 x 3 hub, not a
+ * side with a mouth, not where a walkway passes the lender (whose art
+ * its tiles hold), not a tile set whole over the picks. */
+typedef struct { int mouth, by; } RimWorld;
+static int rim_floor(int A, int B, const void *ctx) {
+	const RimWorld *w = ctx;
+	if (A >= 0 && A < 5 && B >= 0 && B < 5) return TILE_A | TILE_PAD;     /* a 5 x 5 room */
+	if (A >= 10 && A < 13 && B >= 0 && B < 3) return TILE_A | TILE_PAD;   /* a compact hub */
+	if (w->mouth && A == -1 && B == 2) return TILE_B;                     /* a walkway at the lower left side's middle */
+	if (w->by && A == -3 && B >= 3) return TILE_B;                        /* a walkway passing two panels below its corner */
+	return TILE_VOID;
+}
+#define RIM_T 160
+static const TileGrid rim_grid = { .tw = RIM_T, .th = RIM_T };
+static void rim_panel(int tx, int ty, int *A, int *B, int *along) {
+	int phase;
+	tile_class(&rim_grid, tx, ty, &phase, A, B);
+	*along = phase % 8 * 4;
+}
+/* Whether any tile under the room's lower left side changed. */
+static bool rim_left_changed(const uint16_t *map, const uint16_t *was) {
+	for (int ty = 0; ty < RIM_T; ++ty)
+		for (int tx = 0; tx < RIM_T; ++tx) {
+			int A, B, along;
+			rim_panel(tx, ty, &A, &B, &along);
+			if (A == -1 && map[(size_t)ty * RIM_T + tx] != was[(size_t)ty * RIM_T + tx]) return true;
+		}
+	return false;
+}
+static void test_rim_runs(void) {
+	static uint16_t map[2 * RIM_T * RIM_T], was[2 * RIM_T * RIM_T];
+	static uint8_t keep[RIM_T * RIM_T];
+	const size_t cells = (size_t)RIM_T * RIM_T;
+	for (size_t i = 0; i < cells; ++i) { map[i] = (uint16_t)i; map[cells + i] = (uint16_t)(i ^ 0x5555); }
+	memcpy(was, map, sizeof map);
+	RimWorld w = { 0, 0 };
+	int n = rim_runs_continue(map, &rim_grid, rim_floor, &w, NULL);
+	assert(n > 0);
+	bool lent = true, still = true, hub = true;
+	int under = 0, right = 0;
+	for (int ty = 0; ty < RIM_T; ++ty)
+		for (int tx = 0; tx < RIM_T; ++tx) {
+			size_t i = (size_t)ty * RIM_T + tx;
+			int A, B, along;
+			rim_panel(tx, ty, &A, &B, &along);
+			if (map[i] == was[i]) {
+				if (A == -1 && B >= 1 && B <= 3) lent = false;   /* (every tile under the side's middles is lent) */
+				continue;
+			}
+			/* lent from the void under the side's last panel, its middle half,
+			 * a whole number of half panels along the side, both planes */
+			int sx = map[i] % RIM_T, sy = map[i] / RIM_T, sa, sb, sal;
+			rim_panel(sx, sy, &sa, &sb, &sal);
+			if (A == -1 && B >= 1 && B <= 4) {
+				++under;
+				lent &= sa == -1 && sb == 4 && sal >= 8 && sal < 24 && sx - tx == 2 * (sy - ty) && sy > ty && map[cells + i] == was[cells + (size_t)sy * RIM_T + sx];
+				still &= B < 4 || along < 8;   /* (the lending panel's own middle stays) */
+			} else if (B == 5 && A >= 0 && A <= 3) {
+				++right;
+				lent &= sb == 5 && sa == 0 && tx - sx == 2 * (sy - ty) && sy > ty;
+				lent &= map[cells + i] == was[cells + (size_t)sy * RIM_T + sx];
+			} else still = false;
+			if (A >= 9 && A <= 13 && B >= -1 && B <= 3) hub = false;
+		}
+	assert(under > 0 && right > 0 && lent);
+	assert(still);
+	assert(hub);
+	/* a mouth on the side, or a walkway passing near the lender: left as laid */
+	for (int k = 0; k < 2; ++k) {
+		memcpy(map, was, sizeof map);
+		w = (RimWorld){ k == 0, k == 1 };
+		rim_runs_continue(map, &rim_grid, rim_floor, &w, NULL);
+		assert(!rim_left_changed(map, was));
+	}
+	/* what is set whole over the picks neither changes nor lends */
+	memcpy(map, was, sizeof map);
+	w = (RimWorld){ 0, 0 };
+	memset(keep, 1, sizeof keep);
+	assert(rim_runs_continue(map, &rim_grid, rim_floor, &w, keep) == 0 && !memcmp(map, was, sizeof map));
+}
 
 /* The four projecting sides, with and without a connecting path. */
 static void pad_sides(void) {
@@ -407,6 +492,7 @@ int main(void) {
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
 	inset();
 	pad_sides();
+	test_rim_runs();
 	crossing();
 	judge_tree();
 	ramp(false, false);
