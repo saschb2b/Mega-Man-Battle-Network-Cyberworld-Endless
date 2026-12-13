@@ -476,7 +476,7 @@ static void ladder(int biome, int size, int sig, const PlateProfile *plates) {
 	bool along_x = rng_range(0, 1);
 	int along = along_x ? DIR_E : DIR_S, across = along_x ? DIR_S : DIR_E;
 	int rails = 4 + (size > 0), len = 14 + 2 * size + rng_range(0, 3);
-	int start[5], base = -(rails - 1) * 3 / 2;
+	int start[5] = { 0 }, base = -(rails - 1) * 3 / 2;
 	for (int r = 0; r < rails; ++r) {
 		start[r] = -len / 2 + rng_range(-2, 2);
 		int o = base + 3 * r;
