@@ -495,7 +495,9 @@ void tiles_src_text(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uin
 	for (int A = a1; A >= a0; --A) {
 		for (int B = b0; B <= b1; ++B) {
 			int st = tl_src_panel(&src, A, B);
-			bool pad = pads[(B + H) * SPAN + A + H];
+			/* Match netmap_last_cells: in an area without a separate pad
+			 * look the platform keeps its floor material (#1151). */
+			bool pad = !(styles & TILES_NO_PAD_LOOK) && pads[(B + H) * SPAN + A + H];
 			/* (floor of another style by its hue bucket: 0-9, X, Y, G grey) */
 			int X = a->ex + 16 + 32 * A, Y = a->ey + 16 + 32 * B, hue = st == OTHER ? tl_style_at(a, area_px(a->tw, X, Y), area_py(a->th, X, Y)) : 0;
 			fputc(st == TILE_A ? (pad ? 'P' : 'a') : st == TILE_B ? (pad ? 'Q' : 'b') : st == OTHER ? "0123456789XYG"[hue] : '.', f);
