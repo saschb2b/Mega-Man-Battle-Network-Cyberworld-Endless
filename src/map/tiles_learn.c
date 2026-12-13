@@ -13,6 +13,27 @@
 
 static void learn_variety(TileBook *out);
 
+/* A foreground pixel already has the right palette index in the
+ * combined picture. Reuse the mask so no extra map-sized image lives
+ * beside the source on handhelds. Restore it before mirroring. */
+void tl_plane_begin(const AreaSrc *a, AreaSrc *view) {
+	*view = *a;
+	view->layers = 1;
+	view->tile[1] = NULL;
+	view->idx = a->idx0;
+	if (!a->level) return;
+	size_t n = (size_t)a->tw * a->th * 64;
+	for (size_t i = 0; i < n; ++i) if (a->front[i]) a->front[i] = a->idx[i];
+	view->idx = view->idx0 = a->front;
+	view->tile[0] = a->tile[1];
+}
+
+void tl_plane_end(const AreaSrc *a) {
+	if (!a->level) return;
+	size_t n = (size_t)a->tw * a->th * 64;
+	for (size_t i = 0; i < n; ++i) a->front[i] = !!a->front[i];
+}
+
 /* pixels over a floor's upper edge a wall on it may stand (a panel's tile
  * the pixel test turned down for them is its own: panels.h) */
 #define WALL_BAND 8
@@ -328,7 +349,7 @@ typedef struct {
 	const Src *src;
 	const TileGrid *g;
 	const uint8_t *pads;
-	bool bg_in_map;
+	const TileStyle *style;
 	PanelsLearn *whole;   /* its panels learned too (TILES_WHOLE), or NULL */
 } Learning;
 
@@ -353,6 +374,40 @@ static bool floors_around(const Src *src, int A, int B, unsigned *oa, unsigned *
 static void to_panel(const Learning *L, PanelSpot at, int tx, int ty, uint64_t must, uint64_t never) {
 	panels_loose(L->whole, at, tx, ty, must, never & ~tl_above_floor(L->g, tx, ty, tl_src_floor, L->src, WALL_BAND));
 	panels_own(L->whole, tl_art_of(L->src, L->g, tx, ty), L->src->styles & TILES_PADS_ALONE);
+}
+
+/* A raised glass edge can cross another floor. Where the rear alone
+ * failed, prefer the glass on its own if it covers the required pixels. */
+static uint64_t glass_mask(const AreaSrc *a, int tx, int ty) {
+	uint64_t mask = 0;
+	for (int i = 0; i < 64; ++i)
+		if (a->front[(size_t)(ty * 8 + i / 8) * a->tw * 8 + tx * 8 + i % 8]) mask |= 1ull << i;
+	return mask;
+}
+
+/* Start with the rear alone. An ornament, bridge or second floor in
+ * front of it belongs to that object. Sky can also supply a glass edge
+ * by itself. Otherwise try both together (the Judge Tree draws its
+ * panels' middles on the second), except on maps that store scenery there. */
+bool tl_read_tile(const AreaSrc *a, const TileStyle *style, int tx, int ty, uint64_t must, uint64_t never, TileCand *t) {
+	size_t i = (size_t)ty * a->tw + tx;
+	t->e0 = a->tile[0][i];
+	t->e1 = 0;
+	t->mask = tl_drawn(a, true, tx, ty, t->px);
+	if (tl_misses(t->mask, must, never) <= SLACK) return true;
+	if (a->layers < 2 || style->background) return false;
+	t->mask = tl_drawn(a, false, tx, ty, t->px);
+	if (style->glass_edges && a->level && a->front) {
+		uint64_t front = glass_mask(a, tx, ty);
+		if (front && tl_misses(front, must, never) <= SLACK) {
+			t->e0 = a->tile[1][i];
+			t->mask = front;
+			for (int bit = 0; bit < 64; ++bit) if (!(front >> bit & 1)) t->px[bit] = 0;
+			return true;
+		}
+	}
+	t->e1 = a->tile[1][i];
+	return tl_misses(t->mask, must, never) <= SLACK;
 }
 
 /* Tile (tx, ty) of the map: its pair in *t where it is one of the floor's
@@ -391,26 +446,12 @@ static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
 		return false;
 	}
 	if (filler) { panels_lacks(L->whole, A, B); return false; }
-	/* The first layer alone where it draws the floor: what the originals
-	 * set in front of their floors on the second (bridges, ornaments,
-	 * spikes, floors overlapping others on screen) belongs to them, not to
-	 * the floor. The second too where the floor needs it (the Judge Tree
-	 * draws its panels' middles there), except where the map holds the
-	 * background: there it is that background. */
-	bool back = false;
-	t->mask = tl_drawn(a, true, tx, ty, t->px);
-	if (tl_misses(t->mask, must, never) > SLACK) {
-		bool second = a->layers >= 2 && !L->bg_in_map;
-		if (second) t->mask = tl_drawn(a, false, tx, ty, t->px);
-		/* (made for something else here; a panel may keep it yet) */
-		if (!second || tl_misses(t->mask, must, never) > SLACK) { to_panel(L, at, tx, ty, must, never); return false; }
-		back = true;
+	if (!tl_read_tile(a, L->style, tx, ty, must, never, t) ||
+		(only && tl_popcount64(t->mask & ~tl_art_of(L->src, L->g, tx, ty)) > SLACK)) {
+		to_panel(L, at, tx, ty, must, never);
+		return false;
 	}
-	if (only && tl_popcount64(t->mask & ~tl_art_of(L->src, L->g, tx, ty)) > SLACK) { to_panel(L, at, tx, ty, must, never); return false; }
-	size_t i = (size_t)ty * a->tw + tx;
 	t->key = KEY(phase, oa, ob);
-	t->e0 = a->tile[0][i];
-	t->e1 = back ? a->tile[1][i] : 0;
 	t->count = 1;
 	t->other = 0;
 	t->pad = tl_pad_look(L->src, L->pads, A, B);
@@ -420,9 +461,27 @@ static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
 	return true;
 }
 
-void tiles_learn(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16_t skip_styles, uint16_t joint_hues, bool bg_in_map, TileBook *out) {
+/* A boardwalk seen in isolation has different colours where it
+ * crosses the ground. Keep the original shapes for the legalizer. */
+static void layout_shapes(const AreaSrc *layout, const Src *src, TileBook *out) {
+	Src raw = *src;
+	raw.a = layout;
+	if (!src_open(&raw)) return;
+	uint8_t *pads = tl_find_pads(&raw);
+	raw.pads = pads;
+	if (pads) {
+		memset(raw.skipped, -1, SPAN * SPAN);
+		learn_shapes(&raw, pads, out);
+	}
+	free(pads);
+	src_close(&raw);
+}
+
+void tiles_learn(const AreaSrc *a, const AreaSrc *layout, const TileStyle *style, TileBook *out) {
 	memset(out, 0, sizeof *out);
-	Src src = { a, styles, walk_styles, skip_styles, joint_hues, bg_in_map, NULL, NULL, styles & TILES_INNER_WALLS, NULL };
+	uint32_t styles = style->styles;
+	Src src = { a, styles, style->walk, style->skip, style->joints, style->background, NULL, NULL, styles & TILES_INNER_WALLS, NULL };
+	if (a != layout) layout_shapes(layout, &src, out);
 	if (!src_open(&src)) return;   /* (a book of nothing) */
 	uint8_t *pads = tl_find_pads(&src);
 	if (!pads) { src_close(&src); return; }   /* (a book of nothing) */
@@ -436,7 +495,7 @@ void tiles_learn(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16
 	TileCand *c = malloc(((size_t)a->tw * a->th + 1) * sizeof *c);
 	if (!c) { src_close(&src); free(pads); return; }   /* (a book of nothing) */
 	size_t n = 0;
-	Learning L = { a, &src, &g, pads, bg_in_map, styles & TILES_WHOLE ? panels_begin() : NULL };
+	Learning L = { a, &src, &g, pads, style, styles & TILES_WHOLE ? panels_begin() : NULL };
 	/* (the original map's pixels kept as its tiles are tested: learning an
 	 * area asked after each a thousand times, three quarters of the time) */
 	tiles_keep_begin(&g, tl_src_floor, &src);
@@ -449,7 +508,7 @@ void tiles_learn(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16
 	for (int ty = 0; ty < a->th; ++ty)
 		for (int tx = 0; tx < a->tw; ++tx) n += learn_tile(&L, tx, ty, &c[n]);
 	tiles_keep_end();
-	learn_shapes(&src, pads, out);
+	if (a == layout) learn_shapes(&src, pads, out);
 	keep_cands(c, n, out);
 	tl_find_plain(out);
 	learn_patch(a, &src, &g, pads, out);

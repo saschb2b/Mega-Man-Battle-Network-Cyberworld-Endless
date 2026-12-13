@@ -185,6 +185,33 @@ Town 1 patterns missing altogether (`.../bb./..b` and `b../.b./.b.`)
 occur once each in the original. The large difference is how often
 the lattice repeats.
 
+### Seaside, Sky and Green, 13 December 2026
+
+Compare `atlas 1,2,3 10` with 58c0d69f7 after [separating the floors
+at crossings](tile-test.md). Count the 2×2 groups against each area's
+source pictures as above. All 30 Seaside layers kept a group exclusive
+to each of the three source maps. All 40 Sky layers kept one exclusive
+to each of the two sources. Green has one source. These counts refer to
+the maps supplying floor tiles, excluding maps used only for objects.
+
+| Area | Mean group match | Breaks | Nicks | Seams |
+| --- | ---: | ---: | ---: | ---: |
+| Seaside | 85.23% → 86.58% | 8,177 → 7,210 | 2,623 → 2,144 | 3,124 → 3,566 |
+| Sky | 88.03% → 88.13% | 6,321 → 6,245 | 2,973 → 2,934 | 4,088 → 4,073 |
+| Green | 88.29% → 88.28% | 4,492 → 4,418 | 3,223 → 3,035 | 2,283 → 2,283 |
+
+The gains concentrate on walkway runs, ends and joins to rooms
+(294, 292 and 252 fewer breaks). Pads gained 52 breaks. Seaside
+route seed 31807 gained 13 breaks and lost six nicks. All 110 layers
+kept their coordinate hashes and none had a hole left.
+
+Some original pictures appear less often or drop out. Of the distinct
+pictures in Seaside 1, 2 and 3 the layers used 515, 260 and 432
+(previously 527, 255 and 424). Sky 1 and 2 contributed 543 and 507
+(previously 551 and 521). Green held at 316. A picture including a
+second floor behind the first can drop out when the edge is kept
+alone. The two counts answer different questions.
+
 ## What the six-seed run found in November
 
 Six seeds per layout, every area (39 areas, 68 maps): the layers draw
