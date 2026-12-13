@@ -916,8 +916,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	static uint8_t pads[MAP_H][MAP_W];
 	nm_mark_pads(area, pads);
 	/* what the floor must keep: the cells of objects, rooms' anchors, pads
-	 * and the guardian's arena, and the stairs and raised floors with the
-	 * cells beside them */
+	 * and the arena, stairs and raised floors with the cells beside them */
 	static uint8_t locked[MAP_H][MAP_W];
 	memset(locked, 0, sizeof locked);
 	/* (and the floor around them: the rules that kept a service off a
@@ -940,6 +939,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	 * Seaside arrival's widened walkway into a one-panel step aside that
 	 * stopped a playtester, session 78) */
 	const NetAreaDef *na = net_area_def(area);
+	if (na && na->plate_layout && !layer.dark) layer_keep_plates(locked, pads);
 	if ((area < NET_AREAS || (na && !na->held)) && !layer.dark) layer_way_floor(locked);
 	/* the props with their aisles and the floor before them */
 	for (int i = 0; i < layer.nprops; ++i) {

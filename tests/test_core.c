@@ -3333,6 +3333,27 @@ static void test_plate_measure(void) {
 	CHECK(p.centres == 1 && !p.plates && !p.runs[0] && !p.runs[1], "plate: a corner filled in");
 }
 
+static void test_plate_ring(void) {
+	uint32_t saved_seed = run.seed;
+	for (int side = 7; side <= 11; side += 4) {
+		memset(&layer, 0, sizeof layer);
+		int x = WIN_C - side / 2;
+		int r = sig_plate_ring(x, x, side);
+		CHECK(r == 0 && layer.sig_room == 0 && layer.nrooms == 1 + (side == 11), "ring %d: rooms", side);
+		PlateProfile p;
+		layer_measure_plates(&p, layer.cell[0], MAP_W);
+		CHECK(p.plates == (side == 7 ? 4 : 9) && p.runs[0] == (side == 7 ? 8 : 18), "ring %d: plates and centred links", side);
+		uint8_t keep[MAP_H][MAP_W] = { { 0 } }, pads[MAP_H][MAP_W] = { { 0 } };
+		int reach = reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, keep);
+		CHECK(reach == (side == 7 ? 40 : 90), "ring %d: %d panels reachable from anchor", side, reach);
+		memset(keep, 0, sizeof keep);
+		layer_keep_plates(keep, pads);
+		CHECK(keep[x][x] && keep[x + 1][x + 3] && keep[x - 1][x] && !keep[x - 1][x - 1], "ring %d: rim and links", side);
+		CHECK(pads[x][x] && pads[x + 2][x + 2] && !pads[x + 1][x + 3], "ring %d: only the plate is a pad", side);
+	}
+	run.seed = saved_seed;
+}
+
 /* Alternate two leads, one with no plates. Each must give exactly the
  * layer it gives alone, the missing profile the old layout. */
 static void test_plate_layouts(void) {
@@ -9470,6 +9491,7 @@ int main(int argc, char **argv) {
 	test_bracket_draw();
 	test_layouts_build();
 	test_plate_measure();
+	test_plate_ring();
 	test_plate_layouts();
 	test_identity();
 	test_arrivals();

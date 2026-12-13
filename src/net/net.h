@@ -212,6 +212,8 @@ typedef struct {
 /* A square grid of span by span panels, zero void, every other
  * material floor. Only centres with a full two-panel margin count. */
 void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span);
+/* Keep the complete plates of the generated floor through tile fitting. */
+void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]);
 
 /* What an area's original maps give its layers to draw (learned from the
  * ROM, src/map): the stairs it has (two panels wide, bit per STAIR_UP_*;
