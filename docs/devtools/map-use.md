@@ -89,7 +89,11 @@ originals and counts each matching position once.
   the middle of a side. Two such squares four panels apart centre to
   centre with floor in the gap have one **single-panel link**. Count
   each link once, in either axis. A row of three squares can have two
-  links. The counts under each original use its base grid, including
+  links. **Occupied sides** count exits onto floor, including both ends
+  of such a link. A **one-panel dock** ends immediately beyond a side.
+  A corner or fork one panel farther on rules it out. These are counts
+  of floor shapes, independent of the art on them. The counts under
+  each original use its base grid, including
   third surfaces. Open a generated layer to see its counts.
 - **The fraction** reads in the other direction. Of the original's
   different panel patterns, how many occur on this layer? Expand the

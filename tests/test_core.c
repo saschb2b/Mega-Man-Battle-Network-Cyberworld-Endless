@@ -3328,9 +3328,36 @@ static void test_plate_measure(void) {
 	PlateProfile p;
 	layer_measure_plates(&p, g[0], 17);
 	CHECK(p.centres == 1 && p.plates == 1 && p.runs[0] == 1 && p.runs[1] == 1 && !p.runs[2], "plate: runs end before the turn, long street left out");
+	CHECK(p.docks == 1 && p.bare == 1, "plate: only the east side ends after one panel");
+	g[8][11] = g[7][11] = 1;
+	layer_measure_plates(&p, g[0], 17);
+	CHECK(!p.docks && p.runs[0] == 1, "plate: a one-panel approach to a bend is not a dock");
 	g[7][10] = 1;
 	layer_measure_plates(&p, g[0], 17);
 	CHECK(p.centres == 1 && !p.plates && !p.runs[0] && !p.runs[1], "plate: a corner filled in");
+}
+
+/* The three nested paths can put their gaps in different places.
+ * Read them back from the actual layout, then break the innermost. */
+static void test_hub_rings(void) {
+	PlateProfile p = { .centres = 1, .plates = 1, .rings = 3, .spokes = 0x7FD, .runs = { 1 } }, measured;
+	for (uint32_t seed = 1; seed <= 12; ++seed) {
+		memset(&layer, 0, sizeof layer);
+		rng_seed(seed);
+		layout_build(LAYOUT_HUB, BIOME_SKY, 1, SIG_NONE, &p);
+		layer_measure_plates(&measured, layer.cell[0], MAP_W);
+		CHECK(measured.rings == 3 && measured.plates >= 5, "hub %u: three rings and five whole platforms", seed);
+		CHECK(measured.spokes == 0x7FD || measured.spokes == 0xBFE || measured.spokes == 0xDF7 ||
+			measured.spokes == 0xEFB, "hub %u: spokes must turn together (%x)", seed, measured.spokes);
+		layer.cell[WIN_C][WIN_C + 3] = 0;
+		layer_measure_plates(&measured, layer.cell[0], MAP_W);
+		CHECK(!measured.rings, "hub %u: missing crossing still counted", seed);
+		memset(&layer, 0, sizeof layer);
+		rng_seed(seed);
+		layout_build(LAYOUT_HUB, BIOME_SKY, 0, SIG_NONE, &p);
+		layer_measure_plates(&measured, layer.cell[0], MAP_W);
+		CHECK(measured.rings == 2 && measured.plates >= 5, "hub %u: compact layout lost its inner paths", seed);
+	}
 }
 
 static void test_plate_ring(void) {
@@ -3360,17 +3387,22 @@ static void test_plate_layouts(void) {
 	uint32_t saved_seed = run.seed;
 	LayerKit both = flat, one = flat;
 	both.nleads = 2;
-	both.plates[1] = (PlateProfile){ 1, 1, { 1, 0, 0 } };
+	both.plates[1] = (PlateProfile){ .centres = 1, .plates = 1, .runs = { 1 } };
 	one.nleads = 1;
 	one.plates[0] = both.plates[1];
-	for (int l = LAYOUT_SLABS; l <= LAYOUT_WEB; ++l) {
+	for (int l = LAYOUT_ROUTE; l <= LAYOUT_WEB; ++l) {
+		if (l == LAYOUT_FIELD) continue;
+		int biome = l == LAYOUT_HUB ? BIOME_SKY : l < LAYOUT_SLABS ? BIOME_GREEN : BIOME_GRAVEYARD;
+		one.hub_rooms = both.hub_rooms = l < LAYOUT_SLABS;
+		LayerKit blank = flat;
+		blank.hub_rooms = one.hub_rooms;
 		layout_forced = l;
 		int changed = 0, old = 0, learned = 0;
 		for (uint32_t s = 1; s <= 40; ++s) {
 			uint32_t seed = s * 7919u;
 			int depth = 2 + (int)(s % 3);
 			run.seed = s;
-			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, &both);
+			layer_generate(seed, depth, biome, LAYER_NORMAL, &both);
 			uint8_t cells[MAP_H][MAP_W], seen[MAP_H][MAP_W];
 			memcpy(cells, layer.cell, sizeof cells);
 			CHECK(!layer.boss_layer || layer.arena >= 0, "plates %d seed %u: missing arena", l, seed);
@@ -3378,13 +3410,13 @@ static void test_plate_layouts(void) {
 			int reach = reachable_cells((int)layer.obj[0].x, (int)layer.obj[0].y, seen);
 			gaps_bridge(false);
 			CHECK(reach && seen[layer.rooms[layer.exit_room].ay][layer.rooms[layer.exit_room].ax], "plates %d seed %u: exit cut off", l, seed);
-			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, seed % 2 ? &one : &flat);
+			layer_generate(seed, depth, biome, LAYER_NORMAL, seed % 2 ? &one : &blank);
 			CHECK(!memcmp(cells, layer.cell, sizeof cells), "plates %d seed %u: wrong lead", l, seed);
 			if (!(seed % 2)) continue;
 			PlateProfile p;
 			layer_measure_plates(&p, cells[0], MAP_W);
 			learned += p.plates;
-			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, &flat);
+			layer_generate(seed, depth, biome, LAYER_NORMAL, &blank);
 			layer_measure_plates(&p, layer.cell[0], MAP_W);
 			old += p.plates;
 			changed += memcmp(cells, layer.cell, sizeof cells) != 0;
@@ -9515,6 +9547,7 @@ int main(int argc, char **argv) {
 	test_layouts_build();
 	test_plate_measure();
 	test_plate_ring();
+	test_hub_rings();
 	test_plate_layouts();
 	test_identity();
 	test_arrivals();
