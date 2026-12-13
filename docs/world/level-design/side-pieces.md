@@ -3,7 +3,7 @@ type: Design
 title: "Side pieces"
 description: "What an original map hangs on its floor's sides (CopyBot Comp's claws, the Undernets' flames, the Aquarium's pillars), cut whole from its second tile layer with the panel it grips (`src/map/sides.c`) and set on a generated floor's panel of the same neighbourhood; the survey of what layers still miss (issue #505)."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:30:47Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:35:39Z }
 ---
 
 # Side pieces (built for five areas, issue #505)
@@ -92,7 +92,7 @@ Taken per area as looked at, as every laying rule is
 | BN5's Undernet | nothing that grips, hangs under or stands behind its floors; in the void beside them, on the first layer, its skull totems, which are scenery (below), 4 looks | the skull totems |
 | BN4's ACDC Area | nothing: on its second layer a lid on a hub alone; behind its floors, 6 looks of floor art (dead ends' discs, an arrow's head); no scenery (below) | no |
 | Robot Control Comp | nothing on its second layer; its robot figures and its wires with red lights are scenery, cut against its own faces (below); the bulbs on springs under its white platforms and the fists past its arms' ends are not placed (below) | the scenery |
-| Judge Tree Comp | nothing on the second layer; on its walkways' edges, in the floor's own tiles, the tufts on its back rims and the planters stacked at its walls' feet, 139 looks over its four maps (below). Not placed: its stumps with their tree houses, doors, bridges and roots, and its tree's red court with the tree and the terminal on it, floor of another kind (the stumps its pads' look, the court skipped on purpose, `skip_styles`; issue #505's kinds 3-5) | what grows on the edges |
+| Judge Tree Comp | [the tree and console](#the-judge-tree) from Comp 3 on the second layer, tufts and planters in the walkways' own tiles (139 looks over its four maps). The red court remains a separate floor (`skip_styles`). The stumps lend their lit centres to pads, their doors, bridges and roots stay on the original maps. | the tree behind a rim and what grows on the edges |
 | Mr. Weather Comp | nothing that grips its floors; on its second layer its low clouds over its field are scenery (below), 3 looks; its other clouds are walkable floor at height 64, its pads warps' places, its escalator a conveyor, none placed (below) | the low clouds |
 | Seaside Area | none: its maps set no thing on, beside, under or behind their floors; the one look a cut takes is an arrow field's rim (below) | - |
 | BN4's Park Area | nothing: its second layer holds its two overpasses with their stairs and its Navi's hub's centrepiece; behind its floors, 21 groups that are no thing (below) | - |
@@ -212,6 +212,32 @@ he could pass behind it, a tuft behind a rim over the void and a planter
 under a wall. They are set in `pick_map`'s pastes from the area's
 `Learned` alone, so a [Glitch layer](../../game/glitch-layer.md)'s flip into
 the Judge Tree draws them too; they need no layer priorities.
+
+## The Judge Tree
+
+On [the original map](../../rom/net-maps.md) the red court is the first
+tile layer's. The broad tree above it, including its console, purple base
+and hanging roots, is the second's. The [map comparison](../../devtools/map-use.md)
+found the brick panels a close match while the tree was missing. The
+ordinary side cut stops at 160 tiles. This one spans 385.
+
+`judge_tree_learn` reads Comp 3's first band of occupied rows on that
+plane, stopping at the blank row before the walkway middles. It checks
+the count and the 27 by 20 tile extent before keeping the entries.
+`judge_tree_place` looks for three panels in a straight line along a back
+rim, with empty space behind them. It prefers a room to a narrow path.
+The console faces down-left, or down-right with the entire piece mirrored.
+Every tile the tree draws must fit inside the map and be empty on both
+planes. One occupied tile rules out that site, and where none fits the
+layer goes without. The tree stands across the rim as scenery. It adds
+no walkable court, walls or interaction.
+
+Verified on the four Judge Tree layers of `python3 build.py atlas 13 2`.
+Three took the original facing and one its reflection. Only pixels that
+were empty changed, all 21,862 per tree matching the source plane. The
+layers used 486 of Comp 3's 1,133 different tile pictures, up from 212.
+In the game, seed 2 at depth 2 in area 13, `0:place 260 -52 7` looks
+across a catwalk at the console with the background visible between them.
 
 ## Pieces the game animates (verified in the game)
 
