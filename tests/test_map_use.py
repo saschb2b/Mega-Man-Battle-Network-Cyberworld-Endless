@@ -60,6 +60,15 @@ class MapUse(unittest.TestCase):
         self.assertIn('1 of 2', html)
         self.assertIn('a..<br>.b.<br>...', html)
 
+    def test_parallel_streets(self):
+        floor = {(x, y) for x in range(9) for y in range(5) if y % 2 == 0 or x % 2}
+        self.assertEqual(map_use.street_spans(floor), [9, 9])
+        floor.remove((4, 0))
+        self.assertEqual(map_use.street_spans(floor), [9])
+        floor.add((4, 3))
+        self.assertFalse(map_use.street_spans(floor))
+        self.assertFalse(map_use.street_spans({(x, y) for x in range(9) for y in range(3)}))
+
     def test_square_links(self):
         path = self.directory / 'squares.txt'
         rows = ['PPP.PPP.PPP', 'P6PbPPPbaaa', 'PPP.PPP.PPP']

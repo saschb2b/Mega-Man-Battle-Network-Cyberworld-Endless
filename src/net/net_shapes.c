@@ -223,6 +223,25 @@ void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 		}
 }
 
+/* In source order the next panel east is one row on. A filled strip,
+ * a pair of unrelated paths and a single crossing do not make a street
+ * grid. Require at least two links alternating with two openings. */
+int layer_street_span(const uint8_t *grid, int span) {
+	int longest = 0;
+	for (int x = 1; x < span - 1; ++x) {
+		int length = 0;
+		bool link = false;
+		for (int y = 0; y < span; ++y) {
+			const uint8_t *p = grid + y * span + x;
+			if (!p[-1] || !p[1]) { length = 0; continue; }
+			length = length && link != !!*p ? length + 1 : 1;
+			link = *p != 0;
+			if (length > longest) longest = length;
+		}
+	}
+	return longest >= 5 ? longest : 0;
+}
+
 /* A whole plate with a centred path can still lose a corner when the
  * legalizer adjusts a nearby junction. Keep its nine panels and its
  * entrances together. Leave the paths beyond them free to change. */
@@ -237,6 +256,22 @@ void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]) {
 					if (abs(i) < 2 && abs(j) < 2) pads[y + j][x + i] = 1;
 				}
 		}
+}
+
+/* For an unused hub side, draw between a one-panel dock and open
+ * space as often as the lead map did. A dock is walked on. Keep its
+ * flanks and its end clear so it cannot make a shortcut. */
+void hub_docks(const PlateProfile *p) {
+	if (!p || !p->docks) return;
+	for (int i = 0; i < layer.nrooms; ++i) {
+		const Room *r = &layer.rooms[i];
+		if (r->w != 3 || r->h != 3) continue;
+		for (int d = 0; d < 4; ++d) {
+			int x = r->ax + 2 * dir_dx[d], y = r->ay + 2 * dir_dy[d];
+			if (!box_free(x + dir_dx[d], y + dir_dy[d], 1, 1, 1) || !win_in(x, y)) continue;
+			if (rng_range(1, p->docks + p->bare) <= p->docks) put(x, y);
+		}
+	}
 }
 
 int pad_spur(int x, int y, int d, int len) {

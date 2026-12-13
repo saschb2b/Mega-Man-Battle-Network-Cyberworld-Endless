@@ -99,6 +99,22 @@ static void cut_unseen_bends(const struct TileBook *books, int nbooks, const int
 	}
 }
 
+/* Short bends in Town end in a square notch against a platform.
+ * Leave a straight approach on each side or use the cyan corner. */
+static void town_roads(const int16_t *path, int n) {
+	for (int i = 1; i + 1 < n; ++i) {
+		int c = path[i], x = c % MAP_W, y = c / MAP_W;
+		/* Leave the crossing and its immediate approach to the
+		 * walkway. Its curved corners extend past the last panel. */
+		if (nm_cur->pad && nm_cur->pad[y * nm_cur->gw + x] && road_cell(c)) {
+			road[y][x] = 0;
+			for (int k = i - 1; k <= i + 1; k += 2) road[path[k] / MAP_W][path[k] % MAP_W] = 0;
+		}
+		if (path[i - 1] + path[i + 1] == 2 * c) continue;
+		if (i < 2 || i + 2 >= n || !road_cell(path[i - 2]) || !road_cell(path[i + 2])) road[y][x] = 0;
+	}
+}
+
 /* A run of road shorter than ROAD_MIN panels is walkway: what the way left
  * between two stretches of wider floor (a junction widened to a block, a
  * room) was all ends, and drew as a block of the road's hue with no rim,
@@ -114,7 +130,7 @@ static void drop_short_runs(const int16_t *path, int n) {
 	}
 }
 
-void nm_mark_roads(const struct TileBook *books, int nbooks) {
+void nm_mark_roads(const struct TileBook *books, int nbooks, bool branches) {
 	static int32_t cost[MAP_H][MAP_W];
 	static int16_t path[MAP_H * MAP_W];
 	int gw = nm_cur->gw < MAP_W ? nm_cur->gw : MAP_W, gh = nm_cur->gh < MAP_H ? nm_cur->gh : MAP_H, end[2], n = 0;
@@ -134,6 +150,7 @@ void nm_mark_roads(const struct TileBook *books, int nbooks) {
 		}
 	}
 	cut_unseen_bends(books, nbooks, path, n);
+	if (branches) town_roads(path, n);
 	drop_short_runs(path, n);
 }
 
