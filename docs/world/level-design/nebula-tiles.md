@@ -38,7 +38,7 @@ inside, its rims in stones cut off at every tile. A room's edge was the
 worst place (1479 of 2969 breaks on 315 of 1086 panels), then where a path
 meets a room (496), a room's corners (371) and notches (244).
 
-## What it draws now
+## The tile pass in November
 
 Two settings of its entry, measured over the atlas (`--atlas DIR:a3:2`,
 six layers, 1086 panels):
@@ -67,7 +67,36 @@ stars meeting where no map sets two plates side by side. The layouts are
 as they were: each layer's coordinate data hashes the same. Its six rows
 in `tests/atlas_baseline.txt` were written again.
 
-## Not mended
+## Which platforms the generator builds (#1145)
+
+On 13 December 2026 the two ground grids from `--atlas DIR:a3:2` gave
+these counts. A centre has floor on all eight sides. To count as a plate,
+the nine panels must have open space outside both ends of each side.
+Only the middle of a side may connect to a path. Each side votes for the
+length of the straight, one-wide run leaving it, stopping before a turn,
+a junction or a platform. Runs longer than three are outside the range
+of the pad spurs and cast no vote.
+
+| Ground grid | Centres | Plates | One panel | Two | Three |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nebula Area 2 | 15 | 10 | 9 | 4 | 6 |
+| Nebula Area 4 | 13 | 11 | 17 | 0 | 2 |
+
+`NetAreaDef.plate_layout` turns this on for Nebula. As the game learns
+each map, `layer_measure_plates` counts its ground floor once. Colours
+all count as floor. The raised view and the mirror contribute no extra
+votes. The [lead map](lead-map.md) for the layer seed supplies both
+counts, even if a guardian's arena takes another try.
+
+In the [generator](generator.md), each ordinary platform in a chain of
+slabs or a web can be a three-by-three square, with probability given by
+plates divided by centres. The other draws keep the layout's own shapes.
+The lengths of the pad spurs follow the same map's votes. The web can
+take a one-panel link too. The signature and arena keep their own shapes.
+A missing profile, a map without plates or a Liberation board uses the
+usual layout. The stairs and widening still run after the rooms are built.
+
+## What the November pass left
 
 - **A plate's star where rooms are wider than a plate**: each panel of a
   wide room takes a plate's panel, so the stars' lines repeat and cross

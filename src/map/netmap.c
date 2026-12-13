@@ -492,9 +492,7 @@ bool netmap_whole_forced;
 unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
 
 static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
-	int may[1 + NET_MORE_MAPS] = { 0 }, n = 1, nled = 0;
-	for (int m = 1; m <= NET_MORE_MAPS; ++m)
-		if (L->def->leads >> (m - 1) & 1) may[n++] = m;
+	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def, may), nled = 0;
 	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
 	for (int pass = 0; pass < 2; ++pass)
 		for (int k = 0; k < L->nbooks; ++k)
@@ -852,11 +850,13 @@ void netmap_kit(int area, LayerKit *kit) {
 	const NetAreaDef *na = net_area_def(area);
 	if (!na || !learned[area].ok) return;
 	for (int f = 0; f < 2; ++f) kit->counter_len[f] = learned[area].counter[f].ok ? learned[area].counter[f].len : 0;
+	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
+	int may[LAYER_LEADS];
+	if (na->plate_layout) kit->nleads = nm_leads(na, may);
+	for (int k = 0; k < kit->nleads; ++k) kit->plates[k] = learned[area].plates[may[k]];
 	kit->looks = na->looks;
-	/* (where every room is drawn as the art's own small hubs, BN5's
-	 * Science Labs and Oran Isle, no signature: a bigger room came out
-	 * flat and in pieces of other surfaces, and one of seven a side drew
-	 * its tiles off on a fifth more of the floor, over 18 layers each) */
+	/* (no signature where every room is drawn as a small hub: larger
+	 * rooms drew in pieces of other surfaces in SciLab and Oran) */
 	kit->hub_rooms = na->pad_rooms >= 25;
 	kit->one_wide = na->styles & TILES_ONE_WIDE;
 	kit->narrows = na->narrows;

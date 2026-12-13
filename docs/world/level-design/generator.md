@@ -278,6 +278,12 @@ below).
 | Trail | Central 35 | after Central 1: a path two or three panels wide winding down the window in legs along x and y by turns (each leg's length steered back towards the middle), a bulge a panel wider here and there, pads hung off its sides on short catwalks; a room on every second leg, never raised |
 | Comb | Central 30 | after Central 2: five 1-wide catwalks three apart, long and short in turn, hung off a 2-deep walkway; pads on the short ones, a rung closing one loop, the middle one leading to a plaza, the arrival behind the walkway's end |
 
+An area can borrow proportions from the [lead map](lead-map.md) as well
+as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
+web, with square platforms and lengths of their links drawn from that
+map's counts (`PlateProfile`). The signature, the minimum floor area,
+the way across and the arena still go through their usual checks.
+
 Every layout an area draws must build as planned on most seeds (`build.py
 test` checks 40): one that does not fit the window falls back to another
 layout each time, and its share of the area is silently lost. Crosses did

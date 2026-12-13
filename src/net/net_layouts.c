@@ -210,9 +210,26 @@ static void random_cell(int *x, int *y) {
 	*y = rng_range(WIN_C - 20, WIN_C + 20);
 }
 
+/* Each centre in the lead map votes once. Even a map of mostly
+ * plates can lend the layout a larger platform. */
+static bool choose_plate(const PlateProfile *p) {
+	return p && rng_range(1, p->centres) <= p->plates;
+}
+
+static int spur_length(const PlateProfile *p, int lo, int hi) {
+	if (!p || hi > PLATE_RUNS) return rng_range(lo, hi);
+	int total = 0;
+	for (int i = lo; i <= hi; ++i) total += p->runs[i - 1];
+	if (!total) return rng_range(lo, hi);
+	int pick = rng_range(1, total);
+	for (int i = lo; i < hi; ++i)
+		if ((pick -= p->runs[i - 1]) <= 0) return i;
+	return hi;
+}
+
 /* Pads on spurs off the floor, where there is room: every floor cell is
  * tried, in random order. */
-static void spurs(int want, int minlen, int maxlen) {
+static void spurs(int want, int minlen, int maxlen, const PlateProfile *plates) {
 	static int16_t cx[MAP_W * MAP_H], cy[MAP_W * MAP_H];
 	int n = 0;
 	for (int y = 0; y < MAP_H; ++y)
@@ -228,7 +245,7 @@ static void spurs(int want, int minlen, int maxlen) {
 		for (int k = 0; k < 4; ++k) {
 			int d = (d0 + k) % 4;
 			if (floor_at(cx[i] + dir_dx[d], cy[i] + dir_dy[d]) || !square_on(cx[i], cy[i], d)) continue;
-			if (pad_spur(cx[i], cy[i], d, rng_range(minlen, maxlen)) >= 0) { --want; break; }
+			if (pad_spur(cx[i], cy[i], d, spur_length(plates, minlen, maxlen)) >= 0) { --want; break; }
 		}
 	}
 }
@@ -275,13 +292,16 @@ typedef struct { int biome, size, sig, sw, x, y; bool slabs; } Chain;
 /* The chain's next platform a step on from its last (the signature where
  * `big`; to it and on from it, `near`, a step past its half, the signature
  * whole in the window across the screen); its room, -1 where none fits. */
-static int chain_step(Chain *c, bool big, bool near) {
+static int chain_step(Chain *c, bool big, bool near, const PlateProfile *plates) {
+	bool plate = !big && choose_plate(plates);
 	int made = -1;
 	for (int tries = 0; tries < 24 && made < 0; ++tries) {
 		int step = near ? (c->sw + 1) / 2 + (c->slabs ? 6 : 4) + rng_range(0, 3) : c->slabs ? rng_range(10, 12) : rng_range(6, 9);
 		int sx = rng_range(0, step), nx = c->x + sx, ny = c->y + step - sx;
 		if (abs(nx - ny) > (big ? WIN_U - 1 - (c->sw + 1) / 2 : WIN_U - 3)) continue;
-		made = big ? sig_fit(c->sig, c->biome, nx, ny, c->size, 11) : route_platform(c->biome, c->size, c->slabs, nx, ny);
+		if (big) made = sig_fit(c->sig, c->biome, nx, ny, c->size, 11);
+		else if (plate) made = platform(nx, ny, 3, 3, SHAPE_RECT, ROOM_PLATFORM);
+		else made = route_platform(c->biome, c->size, c->slabs, nx, ny);
 		if (made >= 0) { c->x = nx; c->y = ny; }
 	}
 	return made;
@@ -301,7 +321,7 @@ static void chain_shortcut(const int *chain, int n) {
  * platforms in (a slab's chain, its steps longer, one or two; a guardian's
  * layer one sooner, its arena wanting room past it: the chain's heart, the
  * way runs through it, about the window's middle), then pads and stubs. */
-static void route(int biome, int size, bool slabs, int sig) {
+static void route(int biome, int size, bool slabs, int sig, const PlateProfile *plates) {
 	Chain c = { biome, size, sig, 0, WIN_C - 10 + rng_range(-2, 2), 0, slabs };
 	c.y = WIN_C - 10 + rng_range(-2, 2);
 	int chain[10], n = 0, sh, sig_at = sig ? 2 - slabs - layer.boss_layer + rng_range(0, 1) : -1;
@@ -315,7 +335,7 @@ static void route(int biome, int size, bool slabs, int sig) {
 	chain[n++] = platform(c.x, c.y, 3, 3, SHAPE_RECT, ROOM_PAD);
 	for (int i = 0; i < 8 && chain[n - 1] >= 0; ++i) {
 		bool big = i == sig_at;
-		int made = chain_step(&c, big, big || i == sig_at + 1);
+		int made = chain_step(&c, big, big || i == sig_at + 1, plates);
 		/* (no room for the signature here: a platform first, it further on) */
 		if (made < 0 && big && sig_at < 4) { ++sig_at; --i; continue; }
 		if (made < 0) break;
@@ -323,7 +343,7 @@ static void route(int biome, int size, bool slabs, int sig) {
 		chain[n++] = made;
 	}
 	chain_shortcut(chain, n);
-	spurs(2 + size, 1, 3);
+	spurs(2 + size, 1, 3, plates);
 	stubs(slabs ? 2 : 3 + 2 * size);
 }
 
@@ -366,7 +386,7 @@ static void field(int biome, int size, int sig) {
 			for (int e = -1; e <= 1 && s <= 3; e += 2) put(rx + dir_dx[back] * s + dir_dx[along] * e, ry + dir_dy[back] * s + dir_dy[along] * e);
 		}
 	}
-	spurs(5 + size, 2, 4);
+	spurs(5 + size, 2, 4, NULL);
 	stubs(2);
 }
 
@@ -439,7 +459,7 @@ static void ladder(int biome, int size, int sig) {
 		int b = platform(cx, cy, along_x ? w : h, along_x ? h : w, SHAPE_RECT, ROOM_PLATFORM);
 		(void)b;
 	}
-	spurs(4 + size, 2, 3);
+	spurs(4 + size, 2, 3, NULL);
 	stubs(2);
 }
 
@@ -481,7 +501,7 @@ static void hub(int biome, int size, int sig) {
 /* Plateaus scattered over the window, bridges crossing between them, the
  * signature among them about the window's middle, where the others keep
  * their distance from it as from each other. */
-static void web(int biome, int size, int sig) {
+static void web(int biome, int size, int sig, const PlateProfile *plates) {
 	int want = 6 + 2 * size, made[16], n = 0;
 	/* (its box seven a side at most: a bigger one pushed the plateaus out to
 	 * the window's edges, past what the game's tile map holds) */
@@ -489,12 +509,13 @@ static void web(int biome, int size, int sig) {
 	for (int tries = 0; tries < 400 && n < want; ++tries) {
 		int x, y;
 		random_cell(&x, &y);
-		int w = rng_range(3, 5), h = rng_range(3, 5);
+		bool plate = choose_plate(plates);
+		int w = plate ? 3 : rng_range(3, 5), h = plate ? 3 : rng_range(3, 5);
 		/* (nine panels across the screen from the middle at most, and
 		 * twenty up or down it: plateaus on the window's edges all round,
 		 * their spurs past them, were more than the game's tile map holds) */
 		if (abs(x - y) > 9 || abs(x + y - 2 * WIN_C) > 20 || !box_free(x - w / 2, y - h / 2, w, h, 4)) continue;   /* room for long bridges between */
-		int r = platform(x, y, w, h, route_shape(biome), ROOM_PLATFORM);
+		int r = platform(x, y, w, h, plate ? SHAPE_RECT : route_shape(biome), ROOM_PLATFORM);
 		if (r >= 0) made[n++] = r;
 	}
 	/* a spanning tree by distance, then a couple of crossings (never a
@@ -521,7 +542,7 @@ static void web(int biome, int size, int sig) {
 		int a = rng_range(0, n - 1), b = rng_range(0, n - 1);
 		if (a != b && !(joined[a] >> b & 1)) link(made[a], made[b]);
 	}
-	spurs(1 + size, 2, 3);
+	spurs(1 + size, plates ? 1 : 2, 3, plates);
 	stubs(5 + 2 * size);
 }
 
@@ -567,7 +588,7 @@ static void crosses(int biome, int size, int sig) {
 		int a = across ? node[i][j] : node[j][i], b = across ? node[i + 1][j] : node[j][i + 1];
 		if (a >= 0 && b >= 0 && rng_range(0, 1)) link(a, b);
 	}
-	spurs(2, 2, 3);
+	spurs(2, 2, 3, NULL);
 	stubs(3);
 }
 
@@ -632,7 +653,7 @@ static void comb(int biome, int size, int sig) {
 		if (pad[r]) pad_spur(AT_X(root + len[r], base + GAP * r), AT_Y(root + len[r], base + GAP * r), along, 1);
 #undef AT_X
 #undef AT_Y
-	spurs(1 + size, 1, 2);
+	spurs(1 + size, 1, 2, NULL);
 }
 
 /* The trail swelling into its signature: the box from (x, y), where the last
@@ -701,7 +722,7 @@ static void trail(int biome, int size, int sig) {
 		if (along_x) x += len - 2; else y += len - 2;
 		along_x = !along_x;
 	}
-	spurs(3 + size, 1, 2);
+	spurs(3 + size, 1, 2, NULL);
 	stubs(2);
 }
 
@@ -825,25 +846,26 @@ static void catwalks(int biome, int size, int sig) {
 		if (biome == BIOME_AQUARIUM_COMP) platform(WIN_C + off, WIN_C + off, 4, 4, SHAPE_RECT, ROOM_PLATFORM);
 		else platform(WIN_C + off, WIN_C + off, 5, 4 + rng_range(0, 1), route_shape(biome), ROOM_PLATFORM);
 	}
-	spurs(4 + size, 1, 2);
+	spurs(4 + size, 1, 2, NULL);
 }
 
 #undef NODE_X
 #undef NODE_Y
 
-void layout_build(int layout, int biome, int size, int sig) {
+void layout_build(int layout, int biome, int size, int sig, const PlateProfile *plates) {
+	if (plates && !plates->plates) plates = NULL;
 	layer.sig = sig;
 	layer.sig_room = -1;
 	switch (layout) {
 	case LAYOUT_FIELD: field(biome, size, sig); break;
 	case LAYOUT_LADDER: ladder(biome, size, sig); break;
 	case LAYOUT_HUB: hub(biome, size, sig); break;
-	case LAYOUT_SLABS: route(biome, size, true, sig); break;
-	case LAYOUT_WEB: web(biome, size, sig); break;
+	case LAYOUT_SLABS: route(biome, size, true, sig, plates); break;
+	case LAYOUT_WEB: web(biome, size, sig, plates); break;
 	case LAYOUT_CROSSES: crosses(biome, size, sig); break;
 	case LAYOUT_CATWALKS: catwalks(biome, size, sig); break;
 	case LAYOUT_COMB: comb(biome, size, sig); break;
 	case LAYOUT_TRAIL: trail(biome, size, sig); break;
-	default: route(biome, size, false, sig); break;
+	default: route(biome, size, false, sig, NULL); break;
 	}
 }

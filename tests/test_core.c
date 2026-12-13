@@ -3316,6 +3316,64 @@ static void test_navicust(void) {
 	CHECK(!strcmp(navicust_bug_words(bugs), "@M Lan,our NaviCust has a bug!"), "a colours' bug alone, said: %s", navicust_bug_words(bugs));
 }
 
+/* A different floor colour in the middle, a link east, a turn north,
+ * a long street west. A path beside a corner disqualifies the plate. */
+static void test_plate_measure(void) {
+	uint8_t g[17][17] = { { 0 } };
+	for (int y = 7; y <= 9; ++y)
+		for (int x = 7; x <= 9; ++x) g[y][x] = 2;
+	g[8][8] = 1;
+	g[8][10] = g[6][8] = g[5][8] = g[4][8] = g[4][9] = 3;
+	for (int x = 3; x <= 6; ++x) g[8][x] = 1;
+	PlateProfile p;
+	layer_measure_plates(&p, g[0], 17);
+	CHECK(p.centres == 1 && p.plates == 1 && p.runs[0] == 1 && p.runs[1] == 1 && !p.runs[2], "plate: runs end before the turn, long street left out");
+	g[7][10] = 1;
+	layer_measure_plates(&p, g[0], 17);
+	CHECK(p.centres == 1 && !p.plates && !p.runs[0] && !p.runs[1], "plate: a corner filled in");
+}
+
+/* Alternate two leads, one with no plates. Each must give exactly the
+ * layer it gives alone, the missing profile the old layout. */
+static void test_plate_layouts(void) {
+	uint32_t saved_seed = run.seed;
+	LayerKit both = flat, one = flat;
+	both.nleads = 2;
+	both.plates[1] = (PlateProfile){ 1, 1, { 1, 0, 0 } };
+	one.nleads = 1;
+	one.plates[0] = both.plates[1];
+	for (int l = LAYOUT_SLABS; l <= LAYOUT_WEB; ++l) {
+		layout_forced = l;
+		int changed = 0, old = 0, learned = 0;
+		for (uint32_t s = 1; s <= 40; ++s) {
+			uint32_t seed = s * 7919u;
+			int depth = 2 + (int)(s % 3);
+			run.seed = s;
+			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, &both);
+			uint8_t cells[MAP_H][MAP_W], seen[MAP_H][MAP_W];
+			memcpy(cells, layer.cell, sizeof cells);
+			CHECK(!layer.boss_layer || layer.arena >= 0, "plates %d seed %u: missing arena", l, seed);
+			gaps_bridge(true);
+			int reach = reachable_cells((int)layer.obj[0].x, (int)layer.obj[0].y, seen);
+			gaps_bridge(false);
+			CHECK(reach && seen[layer.rooms[layer.exit_room].ay][layer.rooms[layer.exit_room].ax], "plates %d seed %u: exit cut off", l, seed);
+			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, seed % 2 ? &one : &flat);
+			CHECK(!memcmp(cells, layer.cell, sizeof cells), "plates %d seed %u: wrong lead", l, seed);
+			if (!(seed % 2)) continue;
+			PlateProfile p;
+			layer_measure_plates(&p, cells[0], MAP_W);
+			learned += p.plates;
+			layer_generate(seed, depth, BIOME_GRAVEYARD, LAYER_NORMAL, &flat);
+			layer_measure_plates(&p, layer.cell[0], MAP_W);
+			old += p.plates;
+			changed += memcmp(cells, layer.cell, sizeof cells) != 0;
+		}
+		CHECK(changed && learned > old, "plates: layout %d, %d whole squares against %d", l, learned, old);
+	}
+	layout_forced = -1;
+	run.seed = saved_seed;
+}
+
 /* Every layout an area draws builds as planned: one that never fits the
  * window falls back to another every time, and its share of the area is
  * silently lost. */
@@ -9411,6 +9469,8 @@ int main(int argc, char **argv) {
 	test_seasons();
 	test_bracket_draw();
 	test_layouts_build();
+	test_plate_measure();
+	test_plate_layouts();
 	test_identity();
 	test_arrivals();
 	test_stairs();

@@ -84,6 +84,7 @@ typedef struct {
 	uint8_t side_maps[2][2]; /* more maps (group, number) in the same tiles whose side pieces it takes too, beside its own and `more` (0: none): the Undernet's four maps share one tile set, byte for byte */
 	uint8_t narrows;         /* (another game's) the one-wide walkways its layers' way may cross, where its own maps' way across crosses fewer than the BN6 area it is laid out as lets it (`--atlas nav`; net_way.c's narrow_cap; 0: that area's) */
 	uint8_t scenery_reach;   /* the pixels under its floor's lower edges that are the floor's own (its faces), where its scenery stands closer than most (decor.c; 0: 44): Robot Control's figures and wires a face's depth below its walkways */
+	bool plate_layout;       /* use the lead map's square platforms and lengths of their links in the layout */
 } NetAreaDef;
 
 /* Addresses of the data the engine reads (ROM offsets, not bus addresses). */
