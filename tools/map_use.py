@@ -43,9 +43,30 @@ def square_links(path, source):
     return len(squares), links
 
 
+def street_spans(floor):
+    """Horizontal pairs one panel apart, with alternating cross-links and openings."""
+    pairs = {(x, y) for x, y in floor if (x, y + 2) in floor}
+
+    def extends(x, y):
+        return (x + 1, y) in pairs and (((x, y + 1) in floor) != ((x + 1, y + 1) in floor))
+
+    spans = []
+    for x, y in pairs:
+        if (x - 1, y) in pairs and extends(x - 1, y):
+            continue
+        end = x
+        while extends(end, y):
+            end += 1
+        if end - x + 1 >= 5:
+            spans.append(end - x + 1)
+    return sorted(spans, reverse=True)
+
+
 def square_label(path, source):
     squares, links = square_links(path, source)
-    return f'3×3 squares · {squares} · single-panel links · {links}'
+    spans = street_spans(grid_floor(path, source))
+    streets = ', '.join(map(str, spans)) or 'none'
+    return f'3×3 squares · {squares} · single-panel links · {links} · parallel street spans · {streets}'
 
 
 def neighbourhoods(path, source, outline=False):
@@ -277,6 +298,8 @@ anywhere across the area’s sample. The unused tiles link shows them in red.</p
 All comparisons accept mirror images. Outlines and square counts include third surfaces.
 A 3×3 square can have exits at the middle of its sides. A single-panel link joins two
 such squares across one panel of floor. Both counts use the base grid of each original.
+Parallel street spans count consecutive panels along two rows separated by one panel.
+The gap must alternate crossings and openings over at least five panels.
 Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']
     for area, maps in sorted(sources.items()):
         title = AREAS[area] if area < len(AREAS) else str(area)

@@ -196,6 +196,26 @@ Town 1 patterns missing altogether (`.../bb./..b` and `b../.b./.b.`)
 occur once each in the original. The large difference is how often
 the lattice repeats.
 
+### Town's parallel streets, 13 December 2026
+
+Count a pair where two rows of floor run together and the row between
+alternates between openings and links for at least five panels. A solid
+block or two unrelated paths score zero. The rows run along B in the
+original and x on the layer. The source grids from Red Sun show four
+spans of nine and one of eight in Town 1, none in Town 3. Town 3 has
+two framed squares with centred exits. The [generator](../world/level-design/generator.md)
+uses the longest span, trimmed to an odd width that fits the room.
+It needs at least seven panels to leave space between the squares.
+
+Before #1146, none of 40 Town layers from 0f0de2047 had a pair.
+All eight layers of the new two-seed atlas have a nine-panel pair.
+The atlas searches for stairs, so both depth-five seeds changed.
+For the six matching seeds alone, breaks fell from 1,742 to 762,
+nicks from 863 to 432 and seams from 477 to 147. Floor panels also
+fell from 1,127 to 976. The walks to the exit and dealer crossed 25
+junctions against 9 and required 33 exact lineups against 27 (#1165).
+A lower break count does not measure ease of walking.
+
 ### Seaside, Sky and Green, 13 December 2026
 
 Compare `atlas 1,2,3 10` with 58c0d69f7 after [separating the floors

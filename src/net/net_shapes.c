@@ -184,6 +184,25 @@ void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 		}
 }
 
+/* In source order the next panel east is one row on. A filled strip,
+ * a pair of unrelated paths and a single crossing do not make a street
+ * grid. Require at least two links alternating with two openings. */
+int layer_street_span(const uint8_t *grid, int span) {
+	int longest = 0;
+	for (int x = 1; x < span - 1; ++x) {
+		int length = 0;
+		bool link = false;
+		for (int y = 0; y < span; ++y) {
+			const uint8_t *p = grid + y * span + x;
+			if (!p[-1] || !p[1]) { length = 0; continue; }
+			length = length && link != !!*p ? length + 1 : 1;
+			link = *p != 0;
+			if (length > longest) longest = length;
+		}
+	}
+	return longest >= 5 ? longest : 0;
+}
+
 /* A whole plate with a centred path can still lose a corner when the
  * legalizer adjusts a nearby junction. Keep its nine panels and its
  * entrances together. Leave the paths beyond them free to change. */

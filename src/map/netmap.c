@@ -737,7 +737,7 @@ bool netmap_build(int area, const NetLayout *lay) {
 	}
 	if (striped) make_stripes(keep_pads);
 	nm_cur = lay = nm_pads_drawn(lay, L->def);   /* (a pad the legalizer notched drawn on its whole rectangle, netmap_pads.c) */
-	nm_mark_roads(L->road, roads ? L->nroads : 0);
+	nm_mark_roads(L->road, roads ? L->nroads : 0, branches);
 	coord_slot = L->coord_slot;
 	nm_build_extra(L);
 	nm_gaps_place();
@@ -850,10 +850,7 @@ void netmap_kit(int area, LayerKit *kit) {
 	const NetAreaDef *na = net_area_def(area);
 	if (!na || !learned[area].ok) return;
 	for (int f = 0; f < 2; ++f) kit->counter_len[f] = learned[area].counter[f].ok ? learned[area].counter[f].len : 0;
-	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
-	int may[LAYER_LEADS];
-	if (na->plate_layout) kit->nleads = nm_leads(na, may);
-	for (int k = 0; k < kit->nleads; ++k) kit->plates[k] = learned[area].plates[may[k]];
+	nm_kit_profiles(&learned[area], kit);
 	kit->looks = na->looks;
 	/* (no signature where every room is drawn as a small hub: larger
 	 * rooms drew in pieces of other surfaces in SciLab and Oran) */
@@ -926,7 +923,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	for (int r = 0; r < layer.nrooms; ++r) {
 		const Room *m = &layer.rooms[r];
 		lock(locked, m->ax, m->ay, 1, 1, 0);
-		if (m->kind == ROOM_PAD || r == layer.arena) lock(locked, m->x, m->y, m->w, m->h, 0);
+		if (m->kind == ROOM_PAD || r == layer.arena || (layer.streets && r == layer.sig_room)) lock(locked, m->x, m->y, m->w, m->h, 0);
 	}
 	for (int i = 0; i < layer.nstairs; ++i) lock(locked, layer.stair[i].x, layer.stair[i].y, stair_w(&layer.stair[i]), stair_h(&layer.stair[i]), 2);
 	lock_pieces(locked);

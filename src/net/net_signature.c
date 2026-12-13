@@ -165,6 +165,37 @@ int sig_plate_ring(int x, int y, int side) {
 	return r;
 }
 
+/* A pair of squares with the street entering the middle of each.
+ * Join them on the far side too for the walk round a lagoon. */
+static void street_end(int x, int y, int w, int d, bool join) {
+	carve_shape(SHAPE_RECT, x, y - 1, 3, 3);
+	carve_shape(SHAPE_RECT, x + w - 3, y - 1, 3, 3);
+	if (join) bridge_line(x + 2, y, DIR_E, w - 6);
+	put(x + 1, y + 2 * d);
+	put(x + w - 2, y + 2 * d);
+}
+
+/* The lagoon has squares at both ends. Leave the field open at one
+ * end for longer streets. Keep one room for arrivals and exit choice. */
+int sig_streets(int sig, int x, int y, int w, int h, int span) {
+	int width = w < span ? w : span;
+	if (!(width & 1)) --width;
+	if (width < 7 || h < 7 || (sig != SIG_FIELD && sig != SIG_LAGOON)) return -1;
+	x += (w - width) / 2;
+	bool lagoon = sig == SIG_LAGOON, both = lagoon && h >= 11;
+	bool flip = !both && rng_range(0, 1);
+	if (both && !(h & 1)) --h;
+	if (both || !flip) street_end(x, y + 1, width, 1, lagoon);
+	if (both || flip) street_end(x, y + h - 2, width, -1, lagoon);
+	int rows = h - (both ? 8 : 4);
+	for (int j = 0; j < rows; ++j)
+		for (int i = 0; i < width; ++i)
+			if (!(j & 1) || (i & 1)) put(x + i, y + (flip ? h - 5 - j : j + 4));
+	layer.sig_room = add_room(x, y, width, h, ROOM_FIELD);
+	layer.streets = layer.sig_room >= 0;
+	return layer.sig_room;
+}
+
 int sig_carve(int sig, int biome, int x, int y, int w, int h) {
 	int bridge = -1;
 	switch (sig) {

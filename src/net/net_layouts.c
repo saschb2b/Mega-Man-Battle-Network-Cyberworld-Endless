@@ -111,6 +111,10 @@ static int sig_fit(int sig, int biome, int cx, int cy, int size, int most, const
 	h = h > most ? most : h;
 	int x = cx - w / 2, y = cy - h / 2;
 	if (!sig || !box_free(x, y, w, h, 1)) return -1;
+	if (plates && plates->street) {
+		int r = sig_streets(sig, x, y, w, h, plates->street);
+		if (r >= 0) return r;
+	}
 	if (plates && plates->runs[0] && sig == SIG_RING && w == h && (w == 7 || w == 11)) return sig_plate_ring(x, y, w);
 	return sig_carve(sig, biome, x, y, w, h);
 }
@@ -138,8 +142,13 @@ static bool side_at(int r, int d, int v, int *x, int *y) {
 	for (int k = 0; k < n; ++k) {
 		int u = from - step * k, cx = along_x ? u : v, cy = along_x ? v : u;
 		if (!floor_at(cx, cy)) continue;
-		if (floor_at(cx + dir_dx[d], cy + dir_dy[d]) ||
-			!floor_at(cx + dir_dx[s], cy + dir_dy[s]) || !floor_at(cx - dir_dx[s], cy - dir_dy[s])) return false;
+		if (floor_at(cx + dir_dx[d], cy + dir_dy[d])) return false;
+		bool left = floor_at(cx + dir_dx[s], cy + dir_dy[s]), right = floor_at(cx - dir_dx[s], cy - dir_dy[s]);
+		/* Continue straight out of an open street. Entering between
+		 * two such tips instead would turn both into a block. */
+		if (layer.streets && r == layer.sig_room) {
+			if (k || left != right || !floor_at(cx - dir_dx[d], cy - dir_dy[d])) return false;
+		} else if (!left || !right) return false;
 		*x = cx;
 		*y = cy;
 		return true;
@@ -229,7 +238,7 @@ static bool pair_pad(int room, int first) {
 /* Each centre in the lead map votes once. Even a map of mostly
  * plates can lend the layout a larger platform. */
 static bool choose_plate(const PlateProfile *p) {
-	return p && rng_range(1, p->centres) <= p->plates;
+	return p && p->plates && rng_range(1, p->centres) <= p->plates;
 }
 
 static int spur_length(const PlateProfile *p, int lo, int hi) {
@@ -241,6 +250,15 @@ static int spur_length(const PlateProfile *p, int lo, int hi) {
 	for (int i = lo; i < hi; ++i)
 		if ((pick -= p->runs[i - 1]) <= 0) return i;
 	return hi;
+}
+
+/* A street has single-panel gaps. A spur through a gap would
+ * fill it and fuse the two neighbouring crossings into a platform. */
+static bool spur_start(int x, int y, int d, const PlateProfile *plates) {
+	int i = x + dir_dx[d], j = y + dir_dy[d], side = (d + 1) % 4;
+	if (floor_at(i, j) || !square_on(x, y, d)) return false;
+	return !plates || !plates->street ||
+		(!floor_at(i + dir_dx[side], j + dir_dy[side]) && !floor_at(i - dir_dx[side], j - dir_dy[side]));
 }
 
 /* Pads on spurs off the floor, where there is room: every floor cell is
@@ -266,7 +284,7 @@ static void spurs(int want, int minlen, int maxlen, const PlateProfile *plates) 
 			int d0 = rng_range(0, 3);
 			for (int k = 0; k < 4; ++k) {
 				int d = (d0 + k) % 4;
-				if (floor_at(cx[i] + dir_dx[d], cy[i] + dir_dy[d]) || !square_on(cx[i], cy[i], d)) continue;
+				if (!spur_start(cx[i], cy[i], d, plates)) continue;
 				if (!pass && !floor_at(cx[i] - dir_dx[d], cy[i] - dir_dy[d])) continue;
 				int room = pad_spur(cx[i], cy[i], d, spur_length(plates, minlen, maxlen));
 				if (room < 0) continue;
@@ -375,11 +393,29 @@ static void route(int biome, int size, bool slabs, int sig, const PlateProfile *
 	stubs(slabs ? 2 : 3 + 2 * size, plates != NULL);
 }
 
+/* A rung enters a street at a crossing or a square at its centre.
+ * The regular field widens the landing, which fills a street's holes. */
+static void street_rung(int x, int y, int back, int along, int len, int start) {
+	int dx = dir_dx[back], dy = dir_dy[back], ax = dir_dx[along], ay = dir_dy[along];
+	for (int k = 0; k < len - 4; ++k) {
+		int t = 2 + (start - 2 + k) % (len - 4);
+		int rx = x + ax * t, ry = y + ay * t;
+		for (int s = 1; s <= 5; ++s) {
+			int i = rx + dx * s, j = ry + dy * s;
+			if (floor_at(i, j)) {
+				if (s > 1 && floor_at(i + dx, j + dy) && bridge_line(rx, ry, back, s - 1)) return;
+				break;
+			}
+			if (floor_at(i - ax, j - ay) || floor_at(i + ax, j + ay)) break;
+		}
+	}
+}
+
 /* One big field (ragged, or around a crater) with comb boardwalks; Mr.
  * Weather's is one plain slab, as its comp is, reached by conveyor belts
  * alone (its art has no boardwalks). The field is the layer's signature, in
  * its box a panel or two larger. */
-static void field(int biome, int size, int sig) {
+static void field(int biome, int size, int sig, const PlateProfile *town) {
 	int w = 9 + size + rng_range(0, 2), h = 9 + size + rng_range(0, 2);
 	if (sig) {
 		sig_box(sig, biome, size, &w, &h);
@@ -387,7 +423,8 @@ static void field(int biome, int size, int sig) {
 	}
 	int fx = WIN_C - w / 2, fy = WIN_C - h / 2;
 	bool slab = biome == BIOME_WEATHER_COMP;
-	if (!sig || sig_carve(sig, biome, fx, fy, w, h) < 0) {
+	int made = town ? sig_streets(sig, fx, fy, w, h, town->street) : -1;
+	if (made < 0 && (!sig || sig_carve(sig, biome, fx, fy, w, h) < 0)) {
 		carve_shape(biome == BIOME_CENTRAL ? SHAPE_CRATER : slab ? SHAPE_RECT : SHAPE_RAGGED, fx, fy, w, h);
 		add_room(fx, fy, w, h, ROOM_FIELD);
 	}
@@ -409,12 +446,13 @@ static void field(int biome, int size, int sig) {
 		 * MegaMan over the lane) */
 		for (int r = 0; r < 2; ++r) {
 			int t = rng_range(2, len - 3), back = (d + 2) % 4, s = 1;
+			if (made >= 0) { street_rung(sx, sy, back, along, len, t); continue; }
 			int rx = sx + dir_dx[along] * t, ry = sy + dir_dy[along] * t;
 			for (; s <= 3 && !floor_at(rx + dir_dx[back] * s, ry + dir_dy[back] * s); ++s) put(rx + dir_dx[back] * s, ry + dir_dy[back] * s);
 			for (int e = -1; e <= 1 && s <= 3; e += 2) put(rx + dir_dx[back] * s + dir_dx[along] * e, ry + dir_dy[back] * s + dir_dy[along] * e);
 		}
 	}
-	spurs(5 + size, 2, 4, NULL);
+	spurs(5 + size, 2, 4, town);
 	stubs(2, false);
 }
 
@@ -881,11 +919,13 @@ static void catwalks(int biome, int size, int sig) {
 #undef NODE_Y
 
 void layout_build(int layout, int biome, int size, int sig, const PlateProfile *plates) {
+	const PlateProfile *town = plates && plates->street >= 7 ? plates : NULL;
 	if (plates && !plates->plates) plates = NULL;
 	layer.sig = sig;
 	layer.sig_room = -1;
+	layer.streets = false;
 	switch (layout) {
-	case LAYOUT_FIELD: field(biome, size, sig); break;
+	case LAYOUT_FIELD: field(biome, size, sig, town); break;
 	case LAYOUT_LADDER: ladder(biome, size, sig); break;
 	case LAYOUT_HUB: hub(biome, size, sig); break;
 	case LAYOUT_SLABS: route(biome, size, true, sig, plates); break;
@@ -894,6 +934,6 @@ void layout_build(int layout, int biome, int size, int sig, const PlateProfile *
 	case LAYOUT_CATWALKS: catwalks(biome, size, sig); break;
 	case LAYOUT_COMB: comb(biome, size, sig); break;
 	case LAYOUT_TRAIL: trail(biome, size, sig); break;
-	default: route(biome, size, false, sig, NULL); break;
+	default: route(biome, size, false, sig, town); break;
 	}
 }

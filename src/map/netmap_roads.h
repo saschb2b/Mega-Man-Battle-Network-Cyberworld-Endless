@@ -9,7 +9,7 @@ struct TileBook;
 /* The current layer's way from its arrival to its exit marked again over
  * its floor as it now stands, where the area has roads: `books`, its
  * roads' art (nbooks of them, 0 none), which says where a road may turn. */
-void nm_mark_roads(const struct TileBook *books, int nbooks);
+void nm_mark_roads(const struct TileBook *books, int nbooks, bool branches);
 /* Whether grid cell (x, y) lies on that way and is drawn as road. */
 bool nm_road(int x, int y);
 

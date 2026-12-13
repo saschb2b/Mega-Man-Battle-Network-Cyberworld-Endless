@@ -161,6 +161,7 @@ typedef struct {
 	int biome;
 	int kind;
 	bool boss_layer;
+	bool streets;         /* signature has parallel walkways with alternating links */
 	int boss_navi;
 	int exit_room;
 	int arena;                     /* the guardian's arena room, -1 for none */
@@ -207,11 +208,15 @@ extern Layer layer;
 #define PLATE_RUNS 3
 typedef struct {
 	uint16_t centres, plates, runs[PLATE_RUNS];
+	uint16_t street;   /* longest pair of streets with alternating links */
 } PlateProfile;
 
 /* A square grid of span by span panels, zero void, every other
  * material floor. Only centres with a full two-panel margin count. */
 void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span);
+/* Two parallel streets running along the layer's x axis (source B).
+ * Their one-panel gap alternates links and openings. */
+int layer_street_span(const uint8_t *grid, int span);
 /* Keep the complete plates of the generated floor through tile fitting. */
 void layer_keep_plates(uint8_t keep[MAP_H][MAP_W], uint8_t pads[MAP_H][MAP_W]);
 

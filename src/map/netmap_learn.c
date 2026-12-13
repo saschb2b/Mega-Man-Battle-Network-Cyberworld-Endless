@@ -102,7 +102,11 @@ static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, L
 	const NetAreaDef *na = net_area_def(area);
 	if (na->plate_layout) {
 		uint8_t *grid = tiles_src_panels(src, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
-		if (grid) layer_measure_plates(&L->plates[map], grid, TILES_SRC_SPAN);
+		if (grid) {
+			layer_measure_plates(&L->plates[map], grid, TILES_SRC_SPAN);
+			if ((na->styles & TILES_BRANCHES) == TILES_BRANCHES)
+				L->plates[map].street = (uint16_t)layer_street_span(grid, TILES_SRC_SPAN);
+		}
 		free(grid);
 	}
 	learn_view(src, grid_of, area, own, L);
@@ -324,6 +328,7 @@ static void learn_decor(const AreaSrc *m, const NetAreaDef *na, Learned *L) {
 static void learn_report(int area, const Learned *L) {
 	for (int m = 0; L->def->plate_layout && m <= NET_MORE_MAPS; ++m) {
 		const PlateProfile *p = &L->plates[m];
+		if (p->street) fprintf(stderr, "streets area %d map %d: %u panels\n", area, m, p->street);
 		if (p->centres) fprintf(stderr, "plates area %d map %d: %u of %u centres, runs %u %u %u\n",
 			area, m, p->plates, p->centres, p->runs[0], p->runs[1], p->runs[2]);
 	}
@@ -475,6 +480,30 @@ int nm_leads(const NetAreaDef *na, int *may) {
 	for (int m = 1; m <= NET_MORE_MAPS; ++m)
 		if (na->leads >> (m - 1) & 1) may[n++] = m;
 	return n;
+}
+
+/* Town borrows streets and squares from different maps. A map with
+ * no platform centres has no vote on their size. Use the base map's
+ * proportion there, keeping each lead's own lengths for the side paths. */
+void nm_kit_profiles(const Learned *L, LayerKit *kit) {
+	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
+	if (!L->def->plate_layout) return;
+	int may[LAYER_LEADS];
+	uint16_t street = 0;
+	kit->nleads = nm_leads(L->def, may);
+	for (int k = 0; k < kit->nleads; ++k) {
+		const PlateProfile *p = &L->plates[may[k]];
+		if (p->street > street) street = p->street;
+	}
+	for (int k = 0; k < kit->nleads; ++k) {
+		PlateProfile *p = &kit->plates[k];
+		*p = L->plates[may[k]];
+		if (street && !p->centres) {
+			p->centres = L->plates[0].centres;
+			p->plates = L->plates[0].plates;
+		}
+		p->street = street;
+	}
 }
 
 void nm_kit_hole(const Learned *L, LayerKit *kit) {
