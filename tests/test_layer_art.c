@@ -88,9 +88,31 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+static void solid_rim(void) {
+	uint8_t pixels[64], art[64];
+	memset(pixels, 1, sizeof pixels);
+	memset(art, 1, sizeof art);
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = art };
+	TileGrid grid = { .tw = 1, .th = 1 };
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+	assert(tl_filler(&src, &grid, 0, 0, false));
+	src.styles |= TILES_PADS_ALONE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_ONE_WIDE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_BRANCHES;
+	art[63] = 0;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.art = NULL;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	pixels[63] = 2;
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+}
+
 /* A straight approach, a spur or a fork at the top of a framed pad.
  * Reflect the same floor to reach its other upper edge. */
-typedef struct { bool mirror, spur, fork, joint, bend; int gap; } Approach;
+typedef struct { bool mirror, spur, fork, joint, bend, own_walk; int gap; } Approach;
 
 static int pad_floor(int a, int b, const void *ctx) {
 	const Approach *road = ctx;
@@ -121,6 +143,11 @@ static void mouth(Approach road, unsigned rules, int want) {
 	TileClass cls[4];
 	for (int i = 0; i < 4; ++i) cls[i] = (TileClass){ pair[i].key, i };
 	TileBook book = { .cand = pair, .n = 4, .cls = cls, .ncls = 4 };
+	TileCand walk[] = { pair[0], pair[1] };
+	walk[0].e0 = 4;
+	walk[1].e0 = 5;
+	TileBook paths = { .cand = walk, .n = 2, .cls = cls, .ncls = 2 };
+	if (road.own_walk) { grid.walks = &paths; grid.nwalks = 1; }
 	TileSeams seams = { 0 };
 	uint16_t map[2 * W * H];
 	uint8_t left[W * H];
@@ -174,6 +201,9 @@ static void spacing(void) {
 }
 
 int main(void) {
+	solid_rim();
+	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
+	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);
 	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);

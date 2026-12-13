@@ -84,6 +84,13 @@ originals and counts each matching position once.
   different panel patterns, how many occur on this layer? Expand the
   count below the original for the patterns missing from every layer
   sampled in this area.
+- **Patterns less common on generated layers** ranks the five largest
+  drops in frequency, in percentage points. For each pattern the first
+  line counts its occurrences on the original's base grid, the second
+  across all sampled layers in that area. Divide each by the number of
+  eligible panels on that side. The base grid avoids counting a second
+  reading of the same floor as roads. A layer can mix several maps, so
+  these gaps identify places to inspect, without setting a quota.
 - **Exclusive groups** are distinct tile groups seen on this layer that
   match only one of the area's originals. A match can arise by chance.
   The [lead map](../world/level-design/lead-map.md) and the other books
@@ -163,6 +170,20 @@ Town 3 (`91:2`) 201 then 202 of 680. The sample still covered 30 of
 Town 1's 32 panel patterns and all 28 of Town 3's. The gain came mostly
 from placing familiar pieces together more often. Many of Town 3's
 pictures still lie outside the squares it lends.
+
+After [separating the walkway tiles](tile-test.md) on the same 40 layers,
+the mean 2×2 match rose from 78.7% to 80.7% and the lowest layer from
+70.6% to 74.7%. Town 3 still contributed 202 different pictures.
+Town 1 went from 347 to 251 of 498. The loss includes pieces of its warp
+that had turned up on plain paths. Of its 5,040 drawn tiles, 4,559 still
+matched, down from 4,662.
+
+The floor grids stayed the same. A crossing between two parallel paths
+(`b.b/bbb/b.b`, also read reflected) occurs 37 times among 190 eligible
+panels in Town 1 and just 7 times among 7,633 in the sample. The two
+Town 1 patterns missing altogether (`.../bb./..b` and `b../.b./.b.`)
+occur once each in the original. The large difference is how often
+the lattice repeats.
 
 ## What the six-seed run found in November
 

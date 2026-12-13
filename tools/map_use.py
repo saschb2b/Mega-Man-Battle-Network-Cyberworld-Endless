@@ -148,7 +148,7 @@ def compare(directory, area, sources, layers):
     owners = Counter(group for groups in art.values() for group in groups)
     art['Any'], shapes['Any'] = set(owners), set().union(*shapes.values())
     outlines['Any'] = set().union(*outlines.values())
-    used = set()
+    used = Counter()
     rows = []
     for name, title, counts in layers:
         groups = patches(directory / f'{name}.png', ids)
@@ -167,12 +167,34 @@ def compare(directory, area, sources, layers):
 
 
 def missing(key, patterns, used):
-    gaps = sorted(patterns - used)
+    gaps = sorted(patterns.difference(used))
     if not gaps:
         return f'<p>All {len(patterns)} reference patterns occur.</p>' if patterns else '<p>No eligible reference patterns.</p>'
     samples = ''.join(f'<code>{s[:3]}<br>{s[3:6]}<br>{s[6:]}</code>' for s in gaps)
     return (f'<details><summary>{len(gaps)} of {len(patterns)} patterns absent from the sample</summary>'
             f'<div class="patterns" aria-label="Missing patterns from {key}">{samples}</div></details>')
+
+
+def scarce(original, sample):
+    """Where the original spends more of its floor, including patterns seen only rarely."""
+    base, total = sum(original.values()), sum(sample.values())
+    if not base or not total:
+        return ''
+    gaps = []
+    for pattern, count in original.items():
+        seen = sample.get(pattern, 0)
+        gap = count * total - seen * base
+        if gap > 0:
+            gaps.append((-gap, pattern, count, seen))
+    if not gaps:
+        return ''
+    cells = []
+    for _, s, count, seen in sorted(gaps)[:5]:
+        cells.append(f'<code>{s[:3]}<br>{s[3:6]}<br>{s[6:]}<br>'
+                     f'{count} ({100*count/base:.2f}%)<br>{seen} ({100*seen/total:.2f}%)</code>')
+    return ('<details><summary>Patterns less common on generated layers</summary>'
+            f'<p>Largest gaps in share of eligible panels. Original base grid ({base}) above '
+            f'the pooled sample ({total}).</p><div class="patterns">' + ''.join(cells) + '</div></details>')
 
 
 def comparison(area, maps, name, label, counts, matches, shapes):
@@ -242,9 +264,10 @@ Object markers can obscure tile matches. A local match says nothing about the le
                 original, generated = checks[key]
                 control = (f'<p>Outline matches against the other originals only · '
                            f'this map {original:.1f}% · median generated layer {generated:.1f}%</p>')
+            frequency = scarce(neighbourhoods(directory / f'src_{stem}.txt', True), used)
             out.append(f'<figure><a href="src_{stem}.png"><img loading="lazy" src="src_{stem}.png" alt="Map {key}"></a>'
                        f'<figcaption>{key} · <a href="lent_{stem}.bmp">Unused tiles</a> · {escape(counts)}</figcaption>'
-                       + control + missing(key, shapes[key], used) + '</figure>')
+                       + control + frequency + missing(key, shapes[key], used) + '</figure>')
         out.append('</section><table><tr><th>Layer</th>' + ''.join(f'<th>{k}</th>' for k in [*maps, 'Any']) + '</tr>')
         for name, label, counts, matches in rows:
             out.append(comparison(area, maps, name, label, counts, matches, shapes))
