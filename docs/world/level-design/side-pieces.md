@@ -85,7 +85,7 @@ Taken per area as looked at, as every laying rule is
 | BN5's ACDC Area | nothing; its wire tufts behind its blue walkways' upper edges are drawn into a rim no layer draws, its layers laying no blue walkway (below) | no |
 | The Nest (Underground 1-2) | its crystals and their rubble beside its rims, on the second layer: behind upper edges and under lower ones (below), 17 looks; its lone spires fit no layer | yes |
 | Central Area | on its second layer the Net Dealer's capsule counter, which means a shop; behind its floors one look, the overpass's shadow on a field; nothing else of these kinds (below) | no |
-| Aquarium Comp | one piece on the second layer, nothing to see; under its pads, the pillars; behind its raised landings, the tanks, and on a raised platform's closed corner, the whale-topped console (all below) | the pillars and the tanks |
+| Aquarium Comp | one piece on the second layer, nothing to see; under its pads, the pillars; behind its raised landings, the tanks, and on a raised platform's closed corner, the whale-topped console (all below) | the pillars, the tanks and the rows between water lanes |
 | BN5's End Area | no side piece (below, End Area's survey); in a walled hole, its pagoda, the layer's landmark (below) | the pagoda |
 | BN5's Oran Area | behind its floors, 4 looks that are no thing and its sprigs, which fit no layer (below) | no |
 | BN5's Nebula Area | nothing: its dripping pods and pools are drawn into its plates' corners and its paths' ends, which its layers lay; no cut learns a piece from its maps (below) | - |
@@ -240,6 +240,32 @@ loaded at tile 726, where the bowl's twelve begin). A piece is its tile
 entries, so either area takes the other's too (`net_area.side_maps`):
 Undernet Zero's own come in threes alone, which fit a generated floor about
 once a layer, and with the Undernet's lone bowls and pairs it gets four.
+
+## Between the water lanes (`aquarium_rows`, verified on the maps)
+
+Aquarium Comp sets little groups of shells, stars and coral in the gaps
+between its water lanes. On Gregar's map 0x81:1 three blue shells step
+down to the right and four green corals up to the right, each step 32
+pixels across and 16 up or down. Counted in the [atlas](../../devtools/atlas.md)
+by matching the drawn pixels of each whole 32 by 32 look, pink coral
+included, the four maps (0x81:0, 1, 2 and 0x85:0) show 34, 20, 9 and 35.
+The ordinary scenery pass alone set 12, 12, 10 and 6 on the tile test's
+layers (seeds 9491, 17410, 104741 and 209470), mostly round the outside.
+Only the pink coral, cut as a row of three, kept that spacing.
+
+After that pass `aquarium.c` takes the single looks (four tiles square)
+from the same book, one look a row, up to three rows. It looks for room
+for two to four copies at the maps' step, with a tile clear all round
+each square on both planes and something drawn within ten tiles above
+and below its middle column. It takes the longest rows first, apart from
+one another, the layer seed choosing between ties and where to start in
+the book. All are chosen before any is drawn. The pink trio stays whole.
+
+The same count on the four layers then gives 19, 18, 19 and 15. Every
+changed pixel lay over blank space in the earlier picture. The cells,
+coordinates and break counts matched. On seed 17410 the shells sit
+between a pad and a row of pink coral at the outer edge. The test for
+art above and below takes scenery too.
 
 ## What stands under a raised floor (`hangs_learn`; verified on the maps and in the game)
 
