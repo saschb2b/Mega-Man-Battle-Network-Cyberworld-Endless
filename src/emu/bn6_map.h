@@ -9,6 +9,11 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* Judge Tree Comp 3, the first band of its second plane (docs/rom/net-maps.md, Judge Tree). */
+#define BN6_JUDGE_TREE_W 27
+#define BN6_JUDGE_TREE_H 20
+#define BN6_JUDGE_TREE_TILES 385
+
 /* The original maps' sprite priority overrides, before coordinate section
  * 2 (docs/rom/graphics.md). A signed map id, z bounds, priority, x and y
  * bounds. A negative id ends the table. */
