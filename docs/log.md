@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: devtools/tile-test.md (Town walkway ends and joins across 40 layers), devtools/map-use.md (panel frequencies and warp fragments), code/tests.md (source choice, rim ownership and pattern frequency), code/tools.md (underused patterns in the map report).
 * **Update**: devtools/tile-test.md (Town walkway ends and spacing, 40 layers), devtools/map-use.md (what each Town map lends before and after), code/tests.md (floor edits and locks).
 * **Update**: devtools/tile-test.md (visible panels and the ends of straight walkways at framed squares), code/tests.md (the walkway and foreground checks).
 * **Update**: world/level-design/heights.md (projected stair tiles and clean landings), rom/graphics.md (the original maps' priority rectangles), devtools/tile-test.md (matching visible edges and checking the 298 layers), devtools/scenarios.md (fieldpriority and the stair walk), code/tests.md (layer art and stair tests), research/sources.md (the report of MegaMan hidden at a stair, #1128).
