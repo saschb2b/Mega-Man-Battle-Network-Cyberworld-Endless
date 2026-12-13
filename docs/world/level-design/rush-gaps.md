@@ -3,7 +3,7 @@ type: Feature
 title: "Rush's gaps"
 description: "Rush's gaps (issue #14): BN6's bone panels over a void gap to a pad of its own holding one blue Mystery Data, crossed with RushFood the Net Dealer sells (`ng_plan_gap`, `ng_carve_gap`, `rush.c`)."
 tags: [world, level-design]
-generated: { by: claude-code/unrecorded, at: 2026-10-19T16:59:51Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:09:41Z }
 ---
 
 # Rush's gaps (built, issue #14)
