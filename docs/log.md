@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-13
+* **Update**: devtools/tile-test.md (how wide Town floors keep their diamond outlines and the 40-layer comparison), code/tests.md (the complete inset check).
 * **Update**: world/level-design/nebula-tiles.md (how the two maps guide platform shapes, rings and lengths of paths, the fitted floors compared), world/level-design/lead-map.md (the lead in generation), world/level-design/generator.md (Nebula's chains and webs), code/net-and-map.md (plate counts), code/tests.md (plate, ring and lead checks), devtools/map-use.md (compare pads by the material the area draws).
 * **Update**: world/level-design/side-pieces.md (Aquarium Comp's rows of shells, stars and coral between its water lanes), code/net-and-map.md (the Aquarium's scenery pass), code/tests.md (the two diagonals and a blocked row).
 * **Update**: engine/stereo.md (depth at the shadow on both sides, before the HP digits appear and on all three rows in both eyes, #1158).
