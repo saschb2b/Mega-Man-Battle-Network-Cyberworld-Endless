@@ -3337,6 +3337,69 @@ static void test_plate_measure(void) {
 	CHECK(p.centres == 1 && !p.plates && !p.runs[0] && !p.runs[1], "plate: a corner filled in");
 }
 
+/* Original panels are stored with B running down the array. Count
+ * only complete pairs, with a crossing every other panel. */
+static void test_streets(void) {
+	uint8_t grid[13][13] = { { 0 } };
+	for (int b = 2; b < 11; ++b) {
+		grid[b][3] = 1;
+		grid[b][5] = 2;
+		grid[b][4] = b & 1;
+	}
+	CHECK(layer_street_span(grid[0], 13) == 9, "streets: missed alternating links");
+	grid[6][5] = 0;
+	CHECK(!layer_street_span(grid[0], 13), "streets: counted across a gap");
+	memset(grid, 1, sizeof grid);
+	CHECK(!layer_street_span(grid[0], 13), "streets: a solid room counted");
+
+	uint32_t saved = run.seed;
+	int x = WIN_C - 5;
+	for (int sig = SIG_FIELD; sig <= SIG_LAGOON; ++sig) {
+		memset(&layer, 0, sizeof layer);
+		CHECK(sig_streets(sig, x, x, 11, 11, 6) < 0 && !layer.nrooms, "streets: too narrow");
+		CHECK(sig_streets(sig, x, x, 11, 11, 9) == 0 && layer.sig_room == 0, "streets: missing field");
+		PlateProfile p;
+		layer_measure_plates(&p, layer.cell[0], MAP_W);
+		CHECK(p.plates == (sig == SIG_FIELD ? 2 : 4), "streets: incomplete squares");
+		uint8_t seen[MAP_H][MAP_W];
+		int reached = reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, seen);
+		CHECK(reached == 68, "streets: %d panels reachable", reached);
+	}
+	run.seed = saved;
+}
+
+static void test_street_layouts(void) {
+	uint32_t saved = run.seed;
+	LayerKit town = flat;
+	town.one_wide = true;
+	town.nleads = 2;
+	town.plates[0] = (PlateProfile){ 2, 2, { 1, 1, 1 }, 9 };
+	town.plates[1] = (PlateProfile){ .centres = 2, .plates = 2, .street = 9 };
+	for (int l = LAYOUT_ROUTE; l <= LAYOUT_FIELD; ++l) {
+		layout_forced = l;
+		int kept = 0;
+		for (uint32_t s = 1; s <= 24; ++s) {
+			uint32_t seed = s * 7919u;
+			int depth = 2 + (int)(s % 3);
+			run.seed = s;
+			layer_generate(seed, depth, BIOME_SEASIDE, LAYER_NORMAL, &town);
+			kept += layer.layout == l && layer.sig_room >= 0 && layer.streets;
+			CHECK(!layer.boss_layer || layer.arena >= 0, "streets %d seed %u: missing arena", l, seed);
+			uint8_t cells[MAP_H][MAP_W], seen[MAP_H][MAP_W];
+			memcpy(cells, layer.cell, sizeof cells);
+			gaps_bridge(true);
+			reachable_cells((int)layer.obj[0].x, (int)layer.obj[0].y, seen);
+			gaps_bridge(false);
+			CHECK(seen[layer.rooms[layer.exit_room].ay][layer.rooms[layer.exit_room].ax], "streets %d seed %u: exit cut off", l, seed);
+			layer_generate(seed, depth, BIOME_SEASIDE, LAYER_NORMAL, &town);
+			CHECK(!memcmp(cells, layer.cell, sizeof cells), "streets %d seed %u: different on reload", l, seed);
+		}
+		CHECK(kept > 12, "streets: layout %d kept on just %d seeds", l, kept);
+	}
+	layout_forced = -1;
+	run.seed = saved;
+}
+
 /* The three nested paths can put their gaps in different places.
  * Read them back from the actual layout, then break the innermost. */
 static void test_hub_rings(void) {
@@ -9546,6 +9609,8 @@ int main(int argc, char **argv) {
 	test_bracket_draw();
 	test_layouts_build();
 	test_plate_measure();
+	test_streets();
+	test_street_layouts();
 	test_plate_ring();
 	test_hub_rings();
 	test_plate_layouts();

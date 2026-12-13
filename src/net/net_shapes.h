@@ -41,6 +41,8 @@ int add_room(int x, int y, int w, int h, int kind);
 bool bridge_line(int x, int y, int d, int len);
 /* A 1-wide bridge from (ax, ay) to (bx, by) with one bend. */
 void bridge_l(int ax, int ay, int bx, int by, bool x_first);
+/* One-panel docks on unused hub sides, at the lead map's frequency. */
+void hub_docks(const PlateProfile *p);
 /* A bridge of `len` from (x, y) in direction d, ending in a 3x3 pad (a
  * room of kind ROOM_PAD); the pad's index or -1 when there is no room. */
 int pad_spur(int x, int y, int d, int len);

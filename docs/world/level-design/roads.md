@@ -3,7 +3,7 @@ type: Feature
 title: "Roads on the way"
 description: "Roads: in an area whose map has a second look of walkway, found as it is learned (BN4's Park Area's orange roads, its ACDC Area's cyan, its Town Area's yellow), the walkways of a layer's way from its arrival to its exit are drawn in it, the side paths in the area's walkways; a look alone, no rule of play (`nm_mark_roads`, `TILE_ROAD`, `learn_roads`)."
 tags: [world, level-design, tiles]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T05:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T20:29:29Z }
 sources:
   - id: owner-call
     resource: "the owner's answer in the session, 13 November 2026"
@@ -86,6 +86,14 @@ Rooms on the way stay rooms: a road is the look of a walkway, a floor one
 panel wide. Where the way was widened to two panels (the generator's cap
 on one-wide walkways, [the generator](generator.md), Navigation) it is
 platform floor and no road. A pad is no road either.
+
+In Town, leave a crossing inside a room and the panel on either
+approach in pale cyan. The curves reach past the crossing, so a yellow
+road ending there cuts the blue rim. At a bend, look two panels along
+each arm. If either falls off the walkway, use cyan for the turn.
+Trim short runs after those cuts.
+The [street grid](generator.md) needs the same edges at every junction.
+Some outside approaches still have a step in the rim (#1164).
 
 ## How
 

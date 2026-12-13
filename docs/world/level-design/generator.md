@@ -295,6 +295,22 @@ web, with square platforms and lengths of their links drawn from that
 map's counts (`PlateProfile`). The signature, the minimum floor area,
 the way across and the arena still go through their usual checks.
 
+BN4 Town uses the same profile to combine two originals (#1146).
+Town 1 supplies the [parallel street spacing](../../devtools/map-use.md).
+Town 3 supplies the platform sizes when the lead has no platform centres.
+Each lead keeps its own counts for short paths. Both route and field
+keep their usual site for the signature. A field has two framed squares
+at one end of the grid, with the end chosen by seed. A lagoon joins
+the two around an opening and repeats the pair at the far end if it
+fits. Without a usable span the ordinary signature still applies.
+
+A bridge can continue a street straight out of its end. Check both
+flanks of a new spur before filling its first panel. A rung back from
+a boardwalk leaves the landing one panel wide. The whole grid is one
+room for arrival and exit choice. Keep its openings as well as its
+floor during tile fitting, with the [yellow road](roads.md) stopping
+short of the crossing.
+
 [Oran](oran-tiles.md) and SciLab use the same ground-floor counts on
 routes and at the ends of ladders or spokes. A chain of small hubs gets
 two more side branches so it can still reach the floor minimum with
