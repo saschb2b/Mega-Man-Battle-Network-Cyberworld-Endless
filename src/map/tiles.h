@@ -125,6 +125,7 @@ typedef struct {
 	const struct TileBook *roads; int nroads;   /* the books of the area's roads, its TILE_ROAD panels' (NULL: it has none) */
 	unsigned rules;    /* the thin books' rules of laying that hold here though the books are not thin (LAY_*, panels_lay.c) */
 	bool thin;         /* its books are thin (a road's): a panel taken up for how it meets its neighbours is laid again from another that meets them (panels_lay.c) */
+	const struct TileBook *walks; int nwalks;   /* walkway books when distinct from the pads (TILES_PADS_ALONE) */
 	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
 	bool undernet;     /* the pixel test allows clamps above platform rims and pins beside their corners */
 } TileGrid;
@@ -283,9 +284,8 @@ typedef int (*TileFloor)(int A, int B, const void *ctx);
  * Town Area 3 has the area's squares, but its other floor is roads, hubs
  * and paths of another level, whose pieces a layer's walkways took at
  * their ends and turns; the walkways are Town Area 1's. A tile of such a
- * map draws its pads' own art and no more (tiles_art.c): a hub
- * set against a square's corner, a road joined to its side are none of the
- * square's, though they lie where its faces and legs may. */
+ * map draws its pads' own art and no more (tiles_art.c). A hub beside a
+ * square can lie where its legs may. */
 #define TILES_PADS_ALONE 0x80000000u
 void tiles_learn(const AreaSrc *a, uint32_t styles, uint16_t walk_styles, uint16_t skip_styles, uint16_t joint_hues, bool bg_in_map, TileBook *out);
 void tiles_free(TileBook *b);

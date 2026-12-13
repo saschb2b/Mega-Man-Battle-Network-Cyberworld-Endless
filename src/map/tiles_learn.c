@@ -381,7 +381,7 @@ static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
 	tl_expect(L->g, tx, ty, tl_src_floor, L->src, TILE_A, &must, &never, &deep);
 	/* (off the floor, filler the map hides under what it sets over it: no
 	 * tile of the floor's, nor of its panel's) */
-	bool filler = off_floor && tl_flat_tile(a, tx, ty);
+	bool filler = off_floor && tl_filler(L->src, L->g, tx, ty, !oa && ob);
 	/* (floor of another kind in or beside its panel: no pair of the floor's,
 	 * but its panel may lend the tile yet, in part) */
 	if (mixed) {

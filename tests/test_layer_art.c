@@ -88,9 +88,57 @@ static void join(bool hole, bool cut) {
 	seams_free(&seams);
 }
 
+/* A lone diamond centred at (160,128), left and right corners at 128
+ * and 192. Only a platform's rim takes the clamps and corner pins. */
+static int diamond(int a, int b, const void *ctx) {
+	return a || b ? TILE_VOID : *(const int *)ctx;
+}
+
+static bool allowed(const TileGrid *g, int material, int x, int y) {
+	uint64_t must, never, deep;
+	tl_expect(g, x / 8, y / 8, diamond, &material, material, &must, &never, &deep);
+	return !(never >> ((y % 8) * 8 + x % 8) & 1);
+}
+
+static void undernet(void) {
+	TileGrid g = { .tw = 32, .th = 32, .face = 9, .hang = 10 };
+	assert(!allowed(&g, TILE_A, 144, 117));
+	assert(!allowed(&g, TILE_A, 121, 131));
+	g.undernet = true;
+	assert(allowed(&g, TILE_A, 144, 117));
+	assert(!allowed(&g, TILE_A, 144, 116));
+	assert(allowed(&g, TILE_A, 121, 131));
+	assert(allowed(&g, TILE_A, 198, 131));
+	assert(!allowed(&g, TILE_A, 119, 131));
+	assert(!allowed(&g, TILE_B, 144, 117));
+	assert(!allowed(&g, TILE_B, 121, 131));
+}
+
+static void solid_rim(void) {
+	uint8_t pixels[64], art[64];
+	memset(pixels, 1, sizeof pixels);
+	memset(art, 1, sizeof art);
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = art };
+	TileGrid grid = { .tw = 1, .th = 1 };
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+	assert(tl_filler(&src, &grid, 0, 0, false));
+	src.styles |= TILES_PADS_ALONE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_ONE_WIDE;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.styles = TILES_BRANCHES;
+	art[63] = 0;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	src.art = NULL;
+	assert(tl_filler(&src, &grid, 0, 0, true));
+	pixels[63] = 2;
+	assert(!tl_filler(&src, &grid, 0, 0, true));
+}
+
 /* A straight approach, a spur or a fork at the top of a framed pad.
  * Reflect the same floor to reach its other upper edge. */
-typedef struct { bool mirror, spur, fork, joint, bend; int gap; } Approach;
+typedef struct { bool mirror, spur, fork, joint, bend, own_walk; int gap; } Approach;
 
 static int pad_floor(int a, int b, const void *ctx) {
 	const Approach *road = ctx;
@@ -121,6 +169,11 @@ static void mouth(Approach road, unsigned rules, int want) {
 	TileClass cls[4];
 	for (int i = 0; i < 4; ++i) cls[i] = (TileClass){ pair[i].key, i };
 	TileBook book = { .cand = pair, .n = 4, .cls = cls, .ncls = 4 };
+	TileCand walk[] = { pair[0], pair[1] };
+	walk[0].e0 = 4;
+	walk[1].e0 = 5;
+	TileBook paths = { .cand = walk, .n = 2, .cls = cls, .ncls = 2 };
+	if (road.own_walk) { grid.walks = &paths; grid.nwalks = 1; }
 	TileSeams seams = { 0 };
 	uint16_t map[2 * W * H];
 	uint8_t left[W * H];
@@ -173,34 +226,11 @@ static void spacing(void) {
 	assert(!st.edits && st.left == 1);
 }
 
-/* A lone diamond centred at (160,128), left and right corners at 128
- * and 192. Only a platform's rim takes the clamps and corner pins. */
-static int diamond(int a, int b, const void *ctx) {
-	return a || b ? TILE_VOID : *(const int *)ctx;
-}
-
-static bool allowed(const TileGrid *g, int material, int x, int y) {
-	uint64_t must, never, deep;
-	tl_expect(g, x / 8, y / 8, diamond, &material, material, &must, &never, &deep);
-	return !(never >> ((y % 8) * 8 + x % 8) & 1);
-}
-
-static void undernet(void) {
-	TileGrid g = { .tw = 32, .th = 32, .face = 9, .hang = 10 };
-	assert(!allowed(&g, TILE_A, 144, 117));
-	assert(!allowed(&g, TILE_A, 121, 131));
-	g.undernet = true;
-	assert(allowed(&g, TILE_A, 144, 117));
-	assert(!allowed(&g, TILE_A, 144, 116));
-	assert(allowed(&g, TILE_A, 121, 131));
-	assert(allowed(&g, TILE_A, 198, 131));
-	assert(!allowed(&g, TILE_A, 119, 131));
-	assert(!allowed(&g, TILE_B, 144, 117));
-	assert(!allowed(&g, TILE_B, 121, 131));
-}
-
 int main(void) {
 	undernet();
+	solid_rim();
+	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
+	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);
 	spacing();
 	unsigned whole = LAY_ROOMS_OVER | LAY_PADS_WHOLE;
 	mouth((Approach){ 0 }, whole, 2);
