@@ -86,6 +86,7 @@ typedef struct {
 	uint8_t scenery_reach;   /* the pixels under its floor's lower edges that are the floor's own (its faces), where its scenery stands closer than most (decor.c; 0: 44): Robot Control's figures and wires a face's depth below its walkways */
 	bool split_floors;       /* its own map's ground and raised floor occupy separate tile planes */
 	bool glass_edges;        /* its raised catwalks may supply a front tile without the floor behind it */
+	bool robot_scenery;     /* Robot Control Comp's rows of figures and springs below its white platforms */
 	bool pad_arcs;          /* a white arc on each side where the pad meets a path */
 	bool plate_layout;       /* use the lead map's square platforms and lengths of their links in the layout */
 } NetAreaDef;

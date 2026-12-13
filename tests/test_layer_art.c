@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "aquarium.h"
+#include "decor.h"
 #include "debug.h"
 #include "judge_tree.h"
 #include "legal.h"
@@ -463,8 +464,103 @@ static void spacing(void) {
 	assert(!st.edits && st.left == 1);
 }
 
+/* A wall with a light already in its tiles needs the whole spring, or
+ * nothing where a piece of either plane is in the way. */
+static void springs(void) {
+	enum { W = 180, H = 106, TW = 6, TH = 6, N = TW * TH };
+	static uint16_t source[W * H];
+	AreaSrc a = { .group = 0x80, .number = 1, .tw = W, .th = H, .tile = { source } };
+	DecorBook b = { 0 };
+	uint16_t map[2 * N] = { 0 };
+	for (int k = 0; k < 10; ++k)
+		source[(61 + k / 2) * W + 101 + k % 2] = (uint16_t)(k + 1);
+	decor_learn_robot(&a, &b);
+	int start = TW + 2;
+	for (int k = 0; k < 4; ++k) map[start + (k / 2) * TW + k % 2] = (uint16_t)(k + 1);
+	for (int plane = 0; plane < 2; ++plane) {
+		int last = plane * N + start + 4 * TW + 1;
+		map[last] = 123;
+		assert(decor_place(&b, map, TW, TH, 1) == 0);
+		assert(map[last] == 123 && !map[start + TW * 2]);
+		map[last] = 0;
+	}
+	assert(decor_place(&b, map, TW, TH - 1, 1) == 0);
+	map[N + start] = 0x400;   /* tile zero flipped in front of the light */
+	assert(decor_place(&b, map, TW, TH, 1) == 1);
+	for (int k = 0; k < 10; ++k) assert(map[start + (k / 2) * TW + k % 2] == k + 1);
+	decor_free(&b);
+}
+
+/* Where a lower walkway blocks the spring, the blank face replaces
+ * just the cap. A neighbouring face with another palette stays put. */
+static void blocked_spring(void) {
+	enum { W = 180, H = 106, TW = 6, TH = 6, N = TW * TH };
+	static uint16_t source[W * H];
+	AreaSrc a = { .group = 0x80, .number = 1, .tw = W, .th = H, .tile = { source } };
+	DecorBook b = { 0 };
+	uint16_t map[2 * N] = { 0 };
+	int start = TW + 2;
+	for (int k = 0; k < 8; ++k)
+		source[(66 + k / 2) * W + 88 + k % 2] = (uint16_t)(k + 1);
+	for (int k = 0; k < 6; ++k)
+		source[(81 + k / 2) * W + 56 + k % 2] = (uint16_t)(k + 11);
+	decor_learn_robot(&a, &b);
+	for (int k = 0; k < 4; ++k) map[start + (k / 2) * TW + k % 2] = (uint16_t)(k + 1);
+	map[start + 3 * TW] = 100;
+	map[start] |= 0x1000;
+	assert(!decor_place(&b, map, TW, TH, 3));
+	assert(map[start] == 0x1001);
+	map[start] = 1;
+	assert(!decor_place(&b, map, TW, TH, 3));
+	assert(map[start + 3 * TW] == 100);
+	for (int k = 0; k < 4; ++k) assert(map[start + (k / 2) * TW + k % 2] == k + 13);
+	decor_free(&b);
+}
+
+static void robot_row(void) {
+	uint16_t source[11 * 8] = { 0 };
+	AreaSrc a = { .tw = 11, .th = 8, .tile = { source } };
+	DecorBook b = { .n = 1 };
+	DecorPiece *p = &b.piece[0];
+	p->w = 3;
+	p->h = 4;
+	p->e0 = calloc(12, sizeof *p->e0);
+	p->e1 = calloc(12, sizeof *p->e1);
+	for (int k = 0; k < 12; ++k) {
+		p->e0[k] = (uint16_t)(k + 1);
+		p->e1[k] = 0x400;
+		for (int i = 0; i < 3; ++i) source[(2 * i + k / 3) * 11 + 4 * i + k % 3] = p->e0[k];
+	}
+	source[87] = 0;
+	decor_learn_robot(&a, &b);
+	assert(b.n == 1);
+	source[87] = 12;
+	decor_learn_robot(&a, &b);
+	decor_learn_robot(&a, &b);
+	assert(b.n == 2 && b.rows == 1 && b.piece[1].row);
+	assert(b.piece[1].w == 11 && b.piece[1].h == 8);
+	assert(!memcmp(source, b.piece[1].e0, sizeof source));
+	/* First and last robots straddle the opening, with no floor beside
+	 * the middle one. A loose robot can fit, a whole row cannot. */
+	enum { W = 13, H = 12 };
+	uint16_t map[2 * W * H] = { 0 };
+	map[2] = map[4 * W + 10] = 100;
+	DecorBook only = { .piece = { b.piece[1] }, .rows = 1, .n = 1 };
+	assert(!decor_place(&only, map, W, H, 3));
+	map[2 * W + 6] = 100;
+	assert(decor_place(&only, map, W, H, 3) == 1);
+	assert(map[4 * W + 10] == 100);  /* the floor beside the last figure */
+	map[4 * W + 10] = 0;
+	for (int j = 0; j < 8; ++j)
+		assert(!memcmp(map + (j + 3) * W + 1, source + j * 11, 11 * sizeof *map));
+	decor_free(&b);
+}
+
 int main(void) {
 	undernet();
+	springs();
+	blocked_spring();
+	robot_row();
 	solid_rim();
 	mouth((Approach){ .own_walk = true, .gap = 1 }, LAY_ROOMS_OVER, 5);
 	mouth((Approach){ .own_walk = true, .spur = true }, LAY_ROOMS_OVER, 4);

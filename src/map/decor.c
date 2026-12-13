@@ -267,10 +267,167 @@ void decor_learn_floating(const AreaSrc *a, DecorBook *out) {
 
 void decor_free(DecorBook *b) {
 	for (int i = 0; i < b->n; ++i) { free(b->piece[i].e0); free(b->piece[i].e1); }
-	b->n = 0;
+	free(b->lights);
+	*b = (DecorBook){ 0 };
 }
 
 static uint32_t next(uint32_t *s) { *s = *s * 1103515245u + 12345u; return *s >> 16; }
+
+/* ---- Robot Control Comp (docs/world/level-design/side-pieces.md) ---- */
+
+/* The first two rows of a light are the platform face itself. Keep both
+ * halves together, including the last turn of the spring. Where the source
+ * also has a bare face, keep its two rows and the pair immediately above
+ * as a socket. Only that exact strip may take a new light. */
+typedef struct {
+	uint16_t light[10], bare[6];
+	int height;
+} Spring;
+
+struct RobotLights { Spring spring[4]; };
+
+static void read_strip(const AreaSrc *a, int x, int y, int h, uint16_t *out) {
+	for (int j = 0; j < h; ++j)
+		memcpy(out + j * 2, a->tile[0] + (y + j) * a->tw + x, 2 * sizeof *out);
+}
+
+/* Whole examples on Comp 2, in map tiles. Other occurrences run into
+ * wires, a walkway or a second light. Read the entries (including their
+ * palette and flips) from the player's map. */
+static void learn_lights(const AreaSrc *a, DecorBook *b) {
+	if (a->group != 0x80 || a->number != 1 || a->tw != 180 || a->th != 106 || b->lights) return;
+	struct RobotLights *lights = calloc(1, sizeof *lights);
+	if (!lights) return;
+	Spring *p = lights->spring;
+	p[0].height = p[1].height = 5;
+	p[2].height = p[3].height = 4;
+	read_strip(a, 101, 61, 5, p[0].light);
+	read_strip(a, 59, 80, 5, p[1].light);
+	read_strip(a, 88, 66, 4, p[2].light);
+	read_strip(a, 64, 43, 4, p[3].light);
+	read_strip(a, 69, 76, 3, p[0].bare);
+	read_strip(a, 56, 81, 3, p[2].bare);
+	read_strip(a, 68, 76, 3, p[3].bare);
+	b->lights = lights;
+}
+
+/* A map can flip tile zero or give it a palette. It is still air. */
+static uint16_t visible_entry(uint16_t e) { return e & 0x3FF ? e : 0; }
+
+static bool strip_matches(const uint16_t *p, int tw, const uint16_t *strip, int h) {
+	for (int y = 0; y < h; ++y)
+		for (int x = 0; x < 2; ++x)
+			if (visible_entry(p[y * tw + x]) != visible_entry(strip[2 * y + x])) return false;
+	return true;
+}
+
+/* A second floor or an ornament can leave room for the head alone.
+ * Where the bare face fits, put it back. Never erase a tile below it. */
+static bool spring_blocked(const Spring *s, const uint16_t *p, int tw, int cells) {
+	bool blocked = false;
+	for (int y = 2; y < s->height; ++y)
+		for (int x = 0; x < 2; ++x) {
+			int i = y * tw + x;
+			blocked |= visible_entry(p[cells + i]) || visible_entry(p[i]);
+		}
+	return blocked;
+}
+
+static bool set_light(const Spring *s, uint16_t *p, int tw, int cells, uint32_t *seed) {
+	bool head = strip_matches(p, tw, s->light, 2);
+	bool plain = s->bare[0] && strip_matches(p - tw, tw, s->bare, 3);
+	if (!head && !plain) return false;
+	for (int y = 0; y < 2; ++y)
+		for (int x = 0; x < 2; ++x)
+			if (visible_entry(p[cells + y * tw + x])) return false;
+	if (spring_blocked(s, p, tw, cells)) {
+		if (head && s->bare[0] && !strip_matches(p, tw, s->light, s->height))
+			for (int j = 0; j < 2; ++j)
+				memcpy(p + j * tw, s->bare + 2 + 2 * j, 2 * sizeof *p);
+		return false;
+	}
+	if (!head && next(seed) % 4) return false;
+	for (int j = 0; j < s->height; ++j)
+		memcpy(p + j * tw, s->light + 2 * j, 2 * sizeof *p);
+	return true;
+}
+
+static int place_lights(const struct RobotLights *b, uint16_t *map, int tw, int th, uint32_t seed) {
+	int placed = 0;
+	for (int y = 1; y + 4 <= th; ++y)
+		for (int x = 0; x + 2 <= tw; ++x) {
+			uint16_t *p = map + y * tw + x;
+			if (!visible_entry(*p)) continue;
+			for (int k = 0; k < 4; ++k) {
+				const Spring *s = &b->spring[k];
+				if (y + s->height > th || !s->light[0]) continue;
+				if (!set_light(s, p, tw, tw * th, &seed)) continue;
+				++placed;
+				break;
+			}
+		}
+	return placed;
+}
+
+/* The free-standing cut has a complete figure. Look it up on the map
+ * again, including where two neighbours nearly touch. Only take rows the
+ * source actually draws, a panel (four tiles across, two down) apart. */
+static const DecorPiece *figure_at(const AreaSrc *a, const DecorBook *b, int x, int y) {
+	if (x + 3 > a->tw || y < 0 || y + 4 > a->th) return NULL;
+	const uint16_t *src = a->tile[0] + y * a->tw + x;
+	if (!visible_entry(*src)) return NULL;
+	for (int k = 0; k < b->n; ++k) {
+		const DecorPiece *p = &b->piece[k];
+		if (p->w != 3 || p->h != 4 || p->e0[0] != *src) continue;
+		int i = 0;
+		while (i < 12 && !visible_entry(p->e1[i]) && visible_entry(p->e0[i]) &&
+		       p->e0[i] == src[i / 3 * a->tw + i % 3]) ++i;
+		if (i == 12) return p;
+	}
+	return NULL;
+}
+
+static void add_row(DecorBook *b, const DecorPiece *const *figures, int dy, int count) {
+	if (b->n >= DECOR_MAX) return;
+	int w = 4 * count - 1, h = 2 * count + 2;
+	DecorPiece row = { .w = (uint8_t)w, .h = (uint8_t)h, .row = (int8_t)dy };
+	row.e0 = calloc((size_t)w * h, sizeof *row.e0);
+	row.e1 = calloc((size_t)w * h, sizeof *row.e1);
+	if (row.e0 && row.e1) {
+		for (int i = 0; i < count; ++i) {
+			int y = dy < 0 ? h - 4 + dy * i : dy * i;
+			for (int j = 0; j < 4; ++j)
+				memcpy(row.e0 + (y + j) * w + 4 * i, figures[i]->e0 + 3 * j, 3 * sizeof *row.e0);
+		}
+		bool dup = false;
+		for (int i = 0; i < b->n; ++i) dup |= same_piece(&b->piece[i], &row);
+		if (!dup) {
+			b->piece[b->n++] = row;
+			++b->rows;
+			return;
+		}
+	}
+	free(row.e0);
+	free(row.e1);
+}
+
+void decor_learn_robot(const AreaSrc *a, DecorBook *out) {
+	learn_lights(a, out);
+	/* A row may alternate poses. Keep the order the source shows. */
+	const DecorPiece *figures[4];
+	for (int y = 0; y < a->th; ++y)
+		for (int x = 0; x < a->tw; ++x) {
+			figures[0] = figure_at(a, out, x, y);
+			if (!figures[0]) continue;
+			for (int dy = -2; dy <= 2; dy += 4) {
+				for (int i = 1; i < 4; ++i) {
+					figures[i] = figure_at(a, out, x + 4 * i, y + dy * i);
+					if (!figures[i]) break;
+					if (i >= 2) add_row(out, figures, dy, i + 1);
+				}
+			}
+		}
+}
 
 /* Whether piece p fits at (px, py): its tiles and their neighbours empty,
  * the floor within NEAR_FLOOR tiles. */
@@ -296,26 +453,69 @@ static bool fits(const DecorPiece *p, const uint16_t *map, int tw, int th, int p
 	return false;
 }
 
+/* Each figure must see the same diagonal of the floor, two or three
+ * tiles above its head or below its feet. The regular clearance check
+ * keeps a gap even for the short side of the diagonal. */
+static bool alongside(const DecorPiece *p, const uint16_t *map, int tw, int th, int x, int y) {
+	int top = p->row < 0 ? y + p->h - 4 : y;
+	bool above = true, below = true;
+	for (int i = 1; i < p->w; i += 4, top += p->row) {
+		int at = top * tw + x + i;
+		above &= top >= 3 && (visible_entry(map[at - 2 * tw]) || visible_entry(map[at - 3 * tw]));
+		below &= top + 6 < th && (visible_entry(map[at + 5 * tw]) || visible_entry(map[at + 6 * tw]));
+		if (!above && !below) return false;
+	}
+	return true;
+}
+
+static void paste(const DecorPiece *p, uint16_t *dest, int tw, int th) {
+	for (int y = 0; y < p->h; ++y)
+		for (int x = 0; x < p->w; ++x) {
+			int k = y * p->w + x, i = y * tw + x;
+			if (p->e0[k]) dest[i] = p->e0[k];
+			if (p->e1[k]) dest[tw * th + i] = p->e1[k];
+		}
+}
+
+/* Pick one of the places where an entire row can flank the floor.
+ * Do this before any loose scenery can pass for the floor itself. */
+static int place_row(const DecorBook *b, uint16_t *map, int tw, int th, uint32_t *seed) {
+	const DecorPiece *chosen = NULL;
+	int at = 0;
+	uint32_t n = 0;
+	for (int k = 0; k < b->n; ++k) {
+		const DecorPiece *p = &b->piece[k];
+		if (!p->row) continue;
+		for (int y = 1; y + p->h < th; ++y)
+			for (int x = 1; x + p->w < tw; ++x) {
+				if (!alongside(p, map, tw, th, x, y) || !fits(p, map, tw, th, x, y)) continue;
+				if (next(seed) % ++n) continue;
+				chosen = p;
+				at = y * tw + x;
+			}
+	}
+	if (!chosen) return 0;
+	paste(chosen, map + at, tw, th);
+	return 1;
+}
+
 int decor_place(const DecorBook *b, uint16_t *map, int tw, int th, uint32_t seed) {
-	if (!b->n) return 0;
-	size_t cells = (size_t)tw * th;
+	int lights = b->lights ? place_lights(b->lights, map, tw, th, seed) : 0;
+	if (!b->n) return lights;
 	uint32_t s = seed ^ 0xDEC0u;
-	int want = PIECES_MIN + (int)(next(&s) % (PIECES_MAX - PIECES_MIN + 1)), placed = 0;
+	int want = PIECES_MIN + (int)(next(&s) % (PIECES_MAX - PIECES_MIN + 1));
+	int placed = b->rows ? place_row(b, map, tw, th, &s) : 0;
 	uint8_t used[DECOR_MAX] = { 0 };
 	for (int t = 0; t < TRIES && placed < want; ++t) {
 		int k = (int)(next(&s) % (uint32_t)b->n);
 		if (used[k] >= 2) continue;   /* a piece twice at most */
 		const DecorPiece *p = &b->piece[k];
+		if (p->row || p->w > tw || p->h > th) continue;
 		int px = (int)(next(&s) % (uint32_t)(tw - p->w + 1)), py = (int)(next(&s) % (uint32_t)(th - p->h + 1));
 		if (!fits(p, map, tw, th, px, py)) continue;
-		for (int y = 0; y < p->h; ++y)
-			for (int x = 0; x < p->w; ++x) {
-				size_t i = (size_t)(py + y) * tw + px + x;
-				if (p->e0[y * p->w + x]) map[i] = p->e0[y * p->w + x];
-				if (p->e1[y * p->w + x]) map[cells + i] = p->e1[y * p->w + x];
-			}
+		paste(p, map + py * tw + px, tw, th);
 		used[k]++;
 		++placed;
 	}
-	return placed;
+	return placed + lights;
 }

@@ -14,11 +14,14 @@
 typedef struct {
 	uint8_t w, h;
 	uint16_t *e0, *e1;
+	int8_t row;              /* vertical step between figures, 0 for a loose piece */
 } DecorPiece;
 
 typedef struct {
 	DecorPiece piece[DECOR_MAX];
 	int n;
+	int rows;                /* number of rows of figures in piece[] */
+	struct RobotLights *lights;
 } DecorBook;
 
 /* Adds the scenery of map `a` to `out`, each look once; `reach`: the
@@ -31,6 +34,8 @@ void decor_learn(const AreaSrc *a, bool bg_in_map, int reach, DecorBook *out);
  * and on no raised floor (Mr. Weather Comp's low clouds; its walkable
  * ones lie on floor at height 64), each look once. */
 void decor_learn_floating(const AreaSrc *a, DecorBook *out);
+/* Robot Control Comp's recurring formations and lights in the faces. */
+void decor_learn_robot(const AreaSrc *a, DecorBook *out);
 void decor_free(DecorBook *b);
 /* Sets some pieces into the layers of a tw x th tile map (layer 1 after
  * layer 0's cells), on empty tiles near its floor, chosen by `seed`; how
