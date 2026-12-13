@@ -8,9 +8,9 @@
 
 #include "lab_battle.h"
 
-extern const char lab_title[], lab_go[];
+extern const char lab_title[], lab_go[], lab_hp[], lab_wins[], lab_deleted[];
 extern const char *const lab_tabs[4];
-extern const char lab_row_preset[], lab_row_area[], lab_row_song[], lab_row_folder[], lab_row_realop[], lab_own_song[], lab_plain_field[];
+extern const char lab_row_preset[], lab_preset_hint[], lab_row_area[], lab_row_song[], lab_row_folder[], lab_row_realop[], lab_own_song[], lab_plain_field[];
 /* B at a page's own place: the question, and its two answers */
 extern const char lab_ask_leave[], lab_yes[], lab_no[];
 /* a STAGE row's value in the information box: its name as a line, ended as the box's other lines end */
@@ -26,17 +26,14 @@ const char *lab_version_word(int version);
 /* A Navi's version as a row names it: BN6's guardians' (kind 0: V1, EX,
  * SP), another game's (1: V1, V2, V3, SP), a super boss's form (2) */
 const char *lab_navi_word(int kind, int version);
-/* The information box of a Navi's row, and of a foe that cannot join a Navi */
-void lab_info_navi(char *out, size_t n, int hp, int wins);
+/* A foe that cannot join a Navi */
 void lab_info_alone(char *out, size_t n);
 /* A count of the foes set, "2/4" */
 void lab_count_words(char *out, size_t n, int foes, int most);
 /* BN6's field `field` as the preset's value */
 void lab_preset_words(char *out, size_t n, int field);
-/* The information box: a family's row (complete: its HP and deletions;
- * not yet: its gauge), a family lifted, a panel, the button with nothing
- * set, and how the last battle ended */
-void lab_info_family(char *out, size_t n, int hp, int deleted);
+/* The information box: an incomplete family's gauge, a family lifted,
+ * a panel, the button with nothing set, and how the last battle ended */
 void lab_info_gauge(char *out, size_t n, int deleted, int complete);
 void lab_info_lifted(char *out, size_t n, const char *name, int foes, int most);
 void lab_info_panel(char *out, size_t n, const char *panel, const char *foe);

@@ -575,6 +575,14 @@ is used.
   the foes' sprites read from the ROM, tried the day before, was dropped
   for this.
 
+  On FOES, the version has its own column. The orange arrows appear
+  only when another version is available. HP and the family's deletions
+  or the Navi's wins sit side by side below the list. A first loss can
+  therefore show **WINS 0** on a copy ready to fight. The count beside
+  BATTLE! reads **1/1** with a Navi on the field. Virus sets have four
+  places. SETS marks the set in hand in gold and dims empty slots.
+  When the Lab asks whether to leave, only the answer has a cursor.
+
 - **The stage takes every game's** (`src/director/lab_stage.c`). STAGE's
   background row lists each background once: BN6's areas' first and
   then their second ("Central", "Central 2"; 21 of BN6's 22, an area's

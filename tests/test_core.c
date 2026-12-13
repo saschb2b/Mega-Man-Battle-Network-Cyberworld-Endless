@@ -8981,9 +8981,12 @@ static void test_lab_text(void) {
 	CHECK(!strcmp(s, "No win yet."), "lab: a kept set without a win (%s)", s);
 	lab_set_value(s, sizeof s, 1);
 	CHECK(!strcmp(s, "1 foe"), "lab: a set's foes (%s)", s);
-	lab_info_navi(s, sizeof s, 800, 3);
-	CHECK(!strcmp(s, "HP 800. Beaten 3.") && !strcmp(lab_navi_word(0, 1), "EX") && !strcmp(lab_navi_word(1, 2), "V3") && !lab_navi_word(0, 3)[0],
-		"lab: a Navi's row and his versions' words (%s)", s);
+	lab_preset_words(s, sizeof s, 12);
+	CHECK(!strcmp(s, "No.12"), "lab: a field preset (%s)", s);
+	lab_set_words(s, sizeof s, 0);
+	CHECK(!strcmp(s, "Set 1"), "lab: the first set (%s)", s);
+	CHECK(!strcmp(lab_navi_word(0, 1), "EX") && !strcmp(lab_navi_word(1, 2), "V3") && !lab_navi_word(0, 3)[0],
+		"lab: a Navi's versions");
 	CHECK(!strcmp(lab_panel_name(9), "Conveyor up") && !strcmp(lab_panel_name(12), "Conveyor right") && !strcmp(lab_panel_name(13), "BN5 Lava") &&
 		!strcmp(lab_panel_name(16), "BN4 Hole") && !lab_panel_name(17)[0] && !strcmp(lab_version_word(3), "SP"),
 		"lab: the panels' and versions' names");
@@ -8995,7 +8998,7 @@ static void test_lab_text(void) {
 	char a[32], b[32];
 	lab_info_folder(a, sizeof a, true);
 	lab_info_folder(b, sizeof b, false);
-	CHECK(!strcmp(a, "The Lab's. A edits it.") && !strcmp(b, "MegaMan's own."), "lab: whose folder a test battle is fought with (%s, %s)", a, b);
+	CHECK(!strcmp(a, "The Lab's.|A edits it.") && !strcmp(b, "MegaMan's own."), "lab: whose folder a test battle is fought with (%s, %s)", a, b);
 	lab_stage_words(s, sizeof s, "BN5", "Oran Area", false);
 	lab_stage_words(a, sizeof a, "", "Central", true);
 	lab_stage_words(b, sizeof b, "", "Central", false);
