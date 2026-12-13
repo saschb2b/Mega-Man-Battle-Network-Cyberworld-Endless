@@ -1,0 +1,1 @@
+Robot Control Comp hangs lights under white platforms and lines up its figures beside the floor.

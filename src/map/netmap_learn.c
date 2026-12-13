@@ -303,6 +303,7 @@ static void learn_decor(const AreaSrc *m, const NetAreaDef *na, Learned *L) {
 	 * draws over its floor: Mr. Weather Comp's low clouds, decor.h) */
 	if (!(na->styles & TILES_NO_SCENERY) && na->bg_in_map) decor_learn_floating(m, &L->decor);
 	/* (and what it hangs on its floor's sides, where the area sets such: sides.h) */
+	if (na->robot_scenery) decor_learn_robot(m, &L->decor);
 	if (na->sides & 1) (na->sides & 8 ? sides_learn_under : sides_learn)(m, &L->sides);
 	if (na->sides & 4) behind_learn(m, &L->sides);
 	if (na->sides & SIDES_BEHIND_FRONT) sides_learn_behind(m, &L->sides);

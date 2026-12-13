@@ -700,16 +700,43 @@ different tile pictures where they drew 46 to 49% (two seeds a layout). In
 the game the figures glow as the maps' do: their colours are the palette
 the area's own map cycles.
 
+### Robot Control’s rows and springs
+
+The same 3 by 4 figure stands at (27, 35), (31, 33) and (35, 31) in
+Comp 1, in tiles from the top left. The Pavilion’s map also draws rows
+along the other diagonal. Verified on the atlas originals. Once the cut
+has the whole figures, `decor_learn_robot` looks for three or four
+on the same map, a panel apart. It keeps their poses in order. Before setting
+loose pieces a layer tries one of those rows as one of its pieces. Each
+figure needs a clear tile around it on both planes and the floor two or
+three tiles above its head or below its feet, on the same side for the
+whole row.
+
+A bulb on a spring shares its top two rows with the white platform’s
+face. The floor pick could draw those rows alone. Comp 2 supplies four
+whole examples, two tiles wide, at (101, 61), (59, 80), (88, 66) and
+(64, 43). The first two run five tiles deep and the last two four.
+The layer matches all four entries of a bulb already in the face,
+including flips and palette, before finishing its spring. Three plain
+stretches at (69, 76), (56, 81) and (68, 76) also take lights, matching
+six entries including the row above. The seed picks one in four such
+matches on average. Both planes under the light and the front plane
+over the face must be empty. A flipped or coloured tile zero is still
+empty. Where a lower walkway blocks a spring, a cap with a matching
+plain face loses the bulb. This leaves the teal pads alone.
+
+Compared with 310104159 over `atlas 11 30` (90 layers), matching the
+four caps and their entire strips in the finished pictures found 721
+caps missing their springs before and 1,356 whole lights with none of
+those caps cut after. The number of rows of three or four matching
+whole figures a panel apart went from zero to 79. The
+[tile groups](../../devtools/map-use.md) matching the sources rose
+from 90.39% to 90.88% on average. All 90 coordinate hashes stayed the
+same. The break count is taken before scenery, so it cannot check a
+spring. Checked both lengths in the running game.
+
 Left as they are:
 
-- **The bulbs on springs** under its white platforms' lower faces (Comp 2
-  and the Pavilion's map). They share their tiles with the face they hang
-  from, so they come only with a stretch of it. The cut under a floor
-  (`hangs_learn`) at the ground's level takes them so, but also flat
-  scraps where the platforms' inner walls ring their cubes, bare face
-  segments and a fist, and sets what it cuts under pads alone; a layer's
-  pads here are its teal ones, which hang none. A rule of their own would
-  set a face-and-bulb stretch under a room's lower edge.
 - **Figures and wires touching a walkway or an arm**, behind its upper
   edge or against its face, share a tile with its art and are refused by
   the scenery cut (a tile of the map holds both). The cut behind a floor
