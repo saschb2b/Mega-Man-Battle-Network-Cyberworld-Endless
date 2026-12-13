@@ -60,6 +60,18 @@ class MapUse(unittest.TestCase):
         self.assertIn('1 of 2', html)
         self.assertIn('a..<br>.b.<br>...', html)
 
+    def test_square_links(self):
+        path = self.directory / 'squares.txt'
+        rows = ['PPP.PPP.PPP', 'P6PbPPPbaaa', 'PPP.PPP.PPP']
+        path.write_text('\n'.join(rows))
+        self.assertEqual(map_use.square_links(path, True), (3, 2))
+        path.write_text(''.join(f'{i} {"".join(row)}\n' for i, row in enumerate(zip(*rows))))
+        self.assertEqual(map_use.square_links(path, False), (3, 2))
+        path.write_text('aaa.aaa\naaa.aaa\naaa.aaa\n')
+        self.assertEqual(map_use.square_links(path, True), (2, 0))
+        path.write_text('aaabaaa\naaabaaa\naaa.aaa\n')
+        self.assertEqual(map_use.square_links(path, True), (0, 0))
+
     def test_common_pattern_can_be_present_but_scarce(self):
         original = {'b.bbbbb.b': 8, '....b....': 1, '...bbb...': 1}
         sample = {'b.bbbbb.b': 10, '...bbb...': 90}

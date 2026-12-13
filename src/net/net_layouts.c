@@ -210,9 +210,26 @@ static void random_cell(int *x, int *y) {
 	*y = rng_range(WIN_C - 20, WIN_C + 20);
 }
 
+/* Robot Control's small squares come in strings. Try a second one
+ * across a single panel from the middle of a free side, keeping the
+ * same room budget. The first square is already a clear 3 by 3. */
+static bool pair_pad(int room, int first) {
+	const Room *r = &layer.rooms[room];
+	if (layer.nrooms == MAX_ROOMS) return false;
+	for (int k = 0; k < 4; ++k) {
+		int d = (first + k) % 4;
+		int x = r->ax + dir_dx[d], y = r->ay + dir_dy[d];
+		if (!floor_at(x + dir_dx[d], y + dir_dy[d]) && pad_spur(x, y, d, 1) >= 0) return true;
+	}
+	return false;
+}
+
 /* Pads on spurs off the floor, where there is room: every floor cell is
  * tried, in random order. */
 static void spurs(int want, int minlen, int maxlen) {
+	/* A route already has a square at the head of the chain. */
+	bool pairs = layer.biome == BIOME_ROBOT_COMP;
+	if (pairs && layer.nrooms && layer.rooms[0].kind == ROOM_PAD && pair_pad(0, DIR_E)) --want;
 	static int16_t cx[MAP_W * MAP_H], cy[MAP_W * MAP_H];
 	int n = 0;
 	for (int y = 0; y < MAP_H; ++y)
@@ -228,7 +245,11 @@ static void spurs(int want, int minlen, int maxlen) {
 		for (int k = 0; k < 4; ++k) {
 			int d = (d0 + k) % 4;
 			if (floor_at(cx[i] + dir_dx[d], cy[i] + dir_dy[d]) || !square_on(cx[i], cy[i], d)) continue;
-			if (pad_spur(cx[i], cy[i], d, rng_range(minlen, maxlen)) >= 0) { --want; break; }
+			int room = pad_spur(cx[i], cy[i], d, rng_range(minlen, maxlen));
+			if (room < 0) continue;
+			--want;
+			if (want && pairs && pair_pad(room, d)) --want;
+			break;
 		}
 	}
 }
