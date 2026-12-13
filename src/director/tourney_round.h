@@ -13,8 +13,7 @@
  * and nothing paid on its RESULT, the prize being the champion's. The HP
  * he is fought at. */
 int tourney_round_fight(const RunBracket *b, int round);
-/* ... and its end kept: his record with MegaMan (rivals.sav), and the
- * version beaten for the Battle Lab */
+/* ... and its end kept: his record with MegaMan (rivals.sav) */
 void tourney_round_record(const RunBracket *b, int round, bool won);
 /* The champion's prize said and given (tourney_words.c's script): the
  * Navi chips bracket `b`'s rank pays, the final's at The Den Battle

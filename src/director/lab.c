@@ -74,12 +74,13 @@ static void roster_make(void) {
 		r->version = 0;
 		while (r->versions && !(r->versions >> r->version & 1)) ++r->version;
 	}
-	/* (the Navis after them: those MegaMan has beaten, open or not yet) */
+	/* A guardian's copy can be ready with no victories. */
 	for (int n = 1; n <= LAB_NAVI_MOST && LS.nroster < LAB_ROSTER; ++n) {
-		int wins = lab_navi_known(n) ? lab_navi_wins(n) : 0;
-		if (!lab_navi_known(n) || (!LS.all && !wins)) continue;
+		unsigned versions = lab_navi_versions(n, LS.all);
+		if (!versions) continue;
+		int wins = lab_navi_wins(n);
 		LabRow *r = &LS.roster[LS.nroster++];
-		*r = (LabRow){ (uint8_t)n, 1, (uint8_t)lab_navi_versions(n, LS.all), 0, (uint8_t)(wins > 255 ? 255 : wins) };
+		*r = (LabRow){ (uint8_t)n, 1, (uint8_t)versions, 0, (uint8_t)(wins > 255 ? 255 : wins) };
 		while (r->versions && !(r->versions >> r->version & 1)) ++r->version;
 	}
 	/* (the list in words, for a reader of the debug lines: each row's place, kind, number, name and versions) */

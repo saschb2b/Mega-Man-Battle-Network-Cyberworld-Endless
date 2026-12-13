@@ -62,7 +62,10 @@ void stereo_row(const StereoFlat *f, int y, StereoRow *out);
  * sprites (as stereo_flat's) and pixels covered by `flat` (may be NULL)
  * left out */
 #define STEREO_BODIES 48
-typedef struct { int16_t x0, y0, x1, y1; } StereoBox;
+typedef struct {
+	int16_t x0, y0, x1, y1;
+	int16_t ground;   /* battle shadow centre, 0 when unknown */
+} StereoBox;
 typedef struct {
 	int n;
 	StereoBox box[STEREO_BODIES];

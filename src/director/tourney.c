@@ -15,7 +15,6 @@
 #include "gamecall.h"
 #include "guardians.h"
 #include "layer_objs.h"
-#include "rivals.h"
 #include "runlog.h"
 #include "talk.h"
 #include "tourney_round.h"
@@ -186,7 +185,7 @@ static void round_in_update(void) {
 	if (T.t == 1) { cinema_letterbox(true); cinema_input(CINEMA_HOLD); }
 	if (T.t < 10 && music_on()) game_call(BN6_PLAY_MUSIC, SONG_STOP, 0);
 	if (T.t < CARD_AFTER) return;
-	rival_met(T.b.navi[T.round]);
+	guardian_meet(T.b.navi[T.round], T.b.version[T.round]);
 	boss_title(T.b.navi[T.round], T.b.version[T.round], T.round);
 	to(T_TITLE);
 }

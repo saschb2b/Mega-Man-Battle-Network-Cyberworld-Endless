@@ -42,7 +42,7 @@ static inline int guardian_of_older(int ai) { return ai - BN5_NAVI_COLONEL + GUA
 #define GUARDIAN_DARKLOID_LAST  33
 /* ... and DarkMegaMan, mission 4's Darkloid (docs/multirom/navis.md, DarkMegaMan): no Navi of BN5's Navi tables but a MegaMan
  * of the player's kind (its ids table's type 2, AI 23), moved into BN6's engine as one (xnavi_player.h), navi 23 here (a number
- * of the enemy table's Navis no guardian of BN6's is, its rival record and Profile.navi_beaten's byte kept since their first
+ * of the enemy table's Navis no guardian of BN6's is, its rival record and Profile.lab_navi_versions's byte kept since their first
  * versions, so neither grows), met on a dark board as the four are */
 #define GUARDIAN_DARKMEGA 23
 static inline bool guardian_darkloid(int navi) {
@@ -72,14 +72,14 @@ static inline bool guardian_bn4(int navi) { return navi >= GUARDIAN_BN4_FIRST &&
 #define GUARDIAN_NEBULA_LAST  66
 static inline bool guardian_nebula(int navi) { return navi >= GUARDIAN_NEBULA_FIRST && navi <= GUARDIAN_NEBULA_LAST; }
 /* BN5's Bass (BN5's AI 19, bn5.h BN5_NAVI_BASS) as navi 21 here, moved into BN6's engine (seat 19, docs/multirom/navis.md,
- * Bass): 21-23 the numbers no guardian held, inside rivals.sav's and Profile.navi_beaten's room, so his record needs no
+ * Bass): 21-23 the numbers no guardian held, inside rivals.sav's and Profile.lab_navi_versions's room, so his record needs no
  * new version; no Soul, one of the older Net's legends (guardian_legend below, docs/game/bosses/legends.md), in no pool.
  * BN6's own Bass, the super boss, stays navi 19 */
 #define GUARDIAN_BN5_BASS 21
 static inline bool guardian_bn5_bass(int navi) { return navi == GUARDIAN_BN5_BASS; }
 /* BN5's last boss, Nebula Grey (BN5's AI 20, bn5.h BN5_NAVI_NEBULA_GREY), as navi 22 here, moved into BN6's engine (seat 21,
  * docs/multirom/navis.md, Nebula Grey): one of 21-23, the numbers no guardian held, inside rivals.sav's and
- * Profile.navi_beaten's room; no Soul, the guardian of the run's last act where BN5 dresses the Graveyard as its Nebula Area, in
+ * Profile.lab_navi_versions's room; no Soul, the guardian of the run's last act where BN5 dresses the Graveyard as its Nebula Area, in
  * half those runs (docs/game/bosses/bn5-navis.md, Nebula Grey), fought to BN5's Final Battle */
 #define GUARDIAN_NEBULA_GREY 22
 static inline bool guardian_nebula_grey(int navi) { return navi == GUARDIAN_NEBULA_GREY; }
@@ -159,6 +159,9 @@ bool guardian_known(int navi);
  * staging begins), whether or not a battle ended. His name is known from
  * then on, his moves only once known (docs/game/meta/what-megaman-knows.md). */
 bool guardian_met(int navi);
+/* Standing before him in the arena or a tournament round: keep the
+ * meeting and its version for the Lab, independently of the result. */
+void guardian_meet(int navi, int version);
 /* A guardian's overworld sprite (list 6), where Gregar has one; else a
  * HeelNavi's (Falzar's Navis, who stand in their battle sprites instead:
  * guardian_body). */

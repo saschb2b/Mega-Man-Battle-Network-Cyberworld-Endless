@@ -9,9 +9,11 @@
 #include "xpanels.h"
 
 const char lab_title[] = "BATTLE LAB";
+const char lab_hp[] = "HP", lab_wins[] = "WINS", lab_deleted[] = "DELETED";
 const char lab_go[] = "BATTLE!";
 const char *const lab_tabs[4] = { "FOES", "FIELD", "STAGE", "SETS" };
 const char lab_row_preset[] = "Preset";
+const char lab_preset_hint[] = "Changes all 18 panels.";
 const char lab_row_area[] = "Background";
 const char lab_row_song[] = "Song";
 const char lab_row_folder[] = "Folder";
@@ -47,9 +49,7 @@ const char *lab_version_word(int version) {
 
 void lab_count_words(char *out, size_t n, int foes, int most) { snprintf(out, n, "%d/%d", foes, most); }
 
-void lab_preset_words(char *out, size_t n, int field) { snprintf(out, n, "Field %d", field); }
-
-void lab_info_family(char *out, size_t n, int hp, int deleted) { snprintf(out, n, "HP %d. Deleted %d.", hp, deleted); }
+void lab_preset_words(char *out, size_t n, int field) { snprintf(out, n, "No.%d", field); }
 
 void lab_info_gauge(char *out, size_t n, int deleted, int complete) { snprintf(out, n, "Battle data %d of %d.", deleted, complete); }
 
@@ -82,7 +82,7 @@ void lab_info_result(char *out, size_t n, const LabResult *r) {
 	else snprintf(out, n, "Left at|%d:%02d:%02d.", m, sec, cs);
 }
 
-void lab_set_words(char *out, size_t n, int slot) { snprintf(out, n, "%d", slot + 1); }
+void lab_set_words(char *out, size_t n, int slot) { snprintf(out, n, "Set %d", slot + 1); }
 
 void lab_set_value(char *out, size_t n, int foes) {
 	if (!foes) snprintf(out, n, "Empty");
@@ -96,7 +96,7 @@ void lab_stage_words(char *out, size_t n, const char *tag, const char *name, boo
 	else snprintf(out, n, "%s", name);
 }
 
-void lab_info_folder(char *out, size_t n, bool labs) { snprintf(out, n, labs ? "The Lab's. A edits it." : "MegaMan's own."); }
+void lab_info_folder(char *out, size_t n, bool labs) { snprintf(out, n, labs ? "The Lab's.|A edits it." : "MegaMan's own."); }
 
 void lab_info_realop(char *out, size_t n, bool on) {
 	snprintf(out, n, on ? "On. MegaMan|fights alone." : "Off. Normal|controls.");
@@ -113,8 +113,6 @@ const char *lab_navi_word(int kind, int version) {
 	const char *w = kind >= 0 && kind < 3 && version >= 0 && version < 6 ? words[kind][version] : NULL;
 	return w ? w : "";
 }
-
-void lab_info_navi(char *out, size_t n, int hp, int wins) { snprintf(out, n, "HP %d. Beaten %d.", hp, wins); }
 
 void lab_info_alone(char *out, size_t n) { snprintf(out, n, "A Navi fights alone."); }
 
