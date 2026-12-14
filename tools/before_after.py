@@ -323,6 +323,17 @@ LIB_SCROLL = [
 PLAYS += [
     ('library-cache-27', '--scene town --seed 2 --dev library=1', LIB_SCROLL, ()),
 ]
+# (0.28.0's scenery: a layer's arrival, its words paged, the same seed in both builds; Undernet Zero's rim clamps
+# and corner pins, Aquarium Comp's starfish by the purple Mystery Data, and BN5's Nebula plates and SciLab's
+# nested circuits, whose layouts were learnt anew)
+SCENES += [
+    ('undernet-zero-rims-28', ['--scene', 'emu', '--net-biome', '6', '--seed', '8', '--run-depth', '8', '--dev', 'quiet',
+                               '--input', ARRIVED], {}, 530),
+    ('aquarium-starfish-28', ['--scene', 'emu', '--net-biome', '12', '--seed', '2', '--run-depth', '2', '--dev', 'quiet',
+                              '--input', ARRIVED + ',0:by purple,30:'], {}, 560),
+    ('bn5-nebula-plates-28', ['--scene', 'emu', '--net-biome', 'x3', '--seed', '1', '--dev', 'quiet', '--input', ARRIVED], {}, 530),
+    ('bn5-scilab-circuits-28', ['--scene', 'emu', '--net-biome', 'x1', '--seed', '3', '--dev', 'quiet', '--input', ARRIVED], {}, 530),
+]
 # (0.28.0's fixes against 0.27.0, each the course of its fix's scenario without the expects: the Battle Lab's
 # foes after a first loss to HeatMan (tests/scenarios/battle_guardian_deleted.py), the roster empty before #1144 and
 # HeatMan V1 ready after; the builder's FOES page as build.py's lab-build leaves it, versions and records in their own
