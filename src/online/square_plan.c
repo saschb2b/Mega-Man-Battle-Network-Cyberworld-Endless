@@ -194,7 +194,7 @@ static void dress(SquarePlan *p) {
  * logins get different panels even before a snapshot arrives. */
 void square_plan_arrival(const SquarePlan *p, uint32_t id, int *gx, int *gy) {
 	static const int offset[SQUARE_ARRIVALS][2] = {
-		{ 0, 0 }, { 1, 0 }, { 1, 1 }, { 2, 1 }, { 2, 2 }, { 3, 2 }, { 3, 3 }, { 2, 3 }
+		{ 0, 0 }, { 1, 0 }, { 2, 2 }, { 2, 1 }, { 1, 1 }, { 3, 2 }, { 3, 3 }, { 2, 3 }
 	};
 	unsigned i = (id - 1u) % SQUARE_ARRIVALS;
 	*gx = p->at[SQ_ARRIVE][0] + offset[i][0];

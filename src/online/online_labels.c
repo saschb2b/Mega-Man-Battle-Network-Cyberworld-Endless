@@ -96,14 +96,21 @@ static void place_board(int i, const int camera[3]) {
 	const SquareGuide *g = &guides[i];
 	int fx, fy;
 	map_label_floor(g->x, g->y, g->z, camera, &fx, &fy);
+	/* Let the clerks and the stage fill the view as you reach them.
+	 * The referee keeps his sign during bouts. */
+	boards[i].y = -20;
+	if ((g->to == SQ_COUNTER || g->to == SQ_APRON) && !g->lit &&
+	    abs(fx - EMU_W / 2) < 94 && abs(fy - EMU_H / 2) < 56) return;
 	int w = pixfont_width(square_route_name(g->to), 1) + 13;
 	if (*g->detail) w += 5 + pixfont_width(g->detail, 1);
 	boards[i].w = w;
 	boards[i].x = fx < w / 2 + 2 ? w / 2 + 2 : fx > EMU_W - w / 2 - 2 ? EMU_W - w / 2 - 2 : fx;
 	int y = fy - (g->to == SQ_DOCK ? 68 : g->to >= SQ_COUNTER ? 47 : 36);
+	/* At the market entrance the two clerks stand right under HP.
+	 * Put their sign alongside HP so both faces stay in view. */
+	if (g->to == SQ_COUNTER && y < 19 && boards[i].x - w / 2 < 49) boards[i].x = 50 + w / 2;
 	if (fy > EMU_H) y = EMU_H - 16;
 	if (y < 3) y = 3;
-	boards[i].y = -20;
 	for (int d = 0; d < EMU_H; ++d) {
 		if (clear_row(i, y - d)) { boards[i].y = y - d; break; }
 		if (clear_row(i, y + d)) { boards[i].y = y + d; break; }
@@ -165,7 +172,8 @@ void online_labels_update(const OnlineSnapshot *shown, uint32_t now) {
 			labels[count++].phrase = bark;
 		}
 	nboards = square_life_guides(guides);
-	if (nboards) square_lights_update(guides, nboards, camera, shown);
+	if (!nboards) { count = 0; return; }
+	square_lights_update(guides, nboards, camera, shown);
 	for (int i = 0; i < nboards; ++i) place_board(i, camera);
 }
 

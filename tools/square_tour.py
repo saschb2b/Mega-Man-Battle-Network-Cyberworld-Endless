@@ -31,14 +31,13 @@ import trailer_online as online  # noqa: E402
 WORK = os.path.join(ROOT, '.build', 'square-tour')
 
 # (the plan's places from the plaza's middle, square_plan.c: grid x, y)
-ARRIVE = (0, -2)
 # each warp: its part, its gem in the plaza, its gem in its part, and the
 # waypoints there from the arrival round the landmark (BN6 steps MegaMan
 # off a gem as he lands: back onto it is the way back)
 WARPS = [
     ('trade', (-6, 0), (-11, 0), [(-2, -2), (-2, 0)]),
     ('arena', (0, -6), (-2, -11), [(0, -3)]),
-    ('stage', (0, 6), (-2, 16), [(2, -2), (2, 2), (0, 2)]),
+    ('stage', (0, 6), (-2, 16), [(2, -1), (2, 1), (0, 3)]),
 ]
 # the pad's eight ways as BN6 walks them, in world units
 WAYS = {'UP': (1, -1), 'UP+RIGHT': (1, 0), 'RIGHT': (1, 1), 'DOWN+RIGHT': (0, 1), 'DOWN': (-1, 1),
@@ -190,9 +189,10 @@ def tour(seed, roms):
         for g in games:
             g.batch('150')
         sq = Square(kei.text())
-        mira.batch('look 2.2,2.9,2.12;45')
-        dex.batch('look 10.1,10.3,10.10;45')
+        mira.batch('look 2,2,2,2,9,12;45')
+        dex.batch('look 10,10,10,1,3,10;45')
         kei.batch('90;shot ' + os.path.join(out, 'meet.bmp'))
+        start = kei.pos()
         # (Mira in the Arena's stands, Dex at Trade Central's desk; then they wait)
         mira.batch('place %d %d 1;60' % sq.world((1, -11)))
         dex.batch('place %d %d 7;60' % sq.world((-13, 0)))
@@ -207,7 +207,7 @@ def tour(seed, roms):
         kei.batch('180;shot ' + os.path.join(out, 'plaza.bmp'))
         times = {}
         for part, hub, gem, there in WARPS:
-            kei.batch('place %d %d 7;30' % sq.world(ARRIVE))
+            kei.batch('place %d %d 7;30' % start)
             frames = 0
             shots = None
             if part == 'arena':
@@ -252,7 +252,7 @@ def tour(seed, roms):
             print(f'seed {seed} (area {sq.area}): the {part}, {frames} frames there from the arrival, {way} back', flush=True)
         # Walk to the dive from the plaza.
         # The dock has room to stand on every side of the portal.
-        kei.batch('place %d %d 5;30' % sq.world(ARRIVE))
+        kei.batch('place %d %d 5;30' % start)
         for target in ((2, -2), (2, 2), (3, 2), (3, 4), (4, 4)):
             if steer(kei, sq.world(target)) is None:
                 sys.exit(f'seed {seed}: blocked on the way to the dock at {target}')

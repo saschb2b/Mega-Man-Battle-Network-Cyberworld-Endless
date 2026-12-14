@@ -24,6 +24,7 @@
 #include "mapslot.h"
 #include "netmap.h"
 #include "npc.h"
+#include "online_transport.h"
 #include "pad_art.h"
 #include "puppet.h"
 #include "rom.h"
@@ -248,22 +249,45 @@ static bool install_square(uint32_t seed) {
 	return mapslot_music(group, number, BN6_SONG_NAVI_CUSTOMIZER);
 }
 
+/* A later login can have the same preferred spot as a friend who
+ * stayed. If the first snapshots have arrived, use a clear one. The
+ * landing is the only choice here. Every client builds the same map. */
+static bool landing_clear(const OnlineSnapshot *s, int x, int y) {
+	for (size_t i = 0; i < s->peer_count; ++i) {
+		const OnlinePeer *p = &s->peers[i];
+		if (!p->diving && abs(x - p->x) < 24 && abs(y - p->y) < 24) return false;
+	}
+	return true;
+}
+
+static int landing(uint32_t player_id, int *x, int *y) {
+	OnlineSnapshot s;
+	online_transport_snapshot(&s);
+	uint32_t first = s.position_serial && !s.peer_count ? 1 : player_id;
+	int gx, gy;
+	for (unsigned i = 0; i < SQUARE_ARRIVALS; ++i) {
+		square_plan_arrival(&plan, first + i, &gx, &gy);
+		netmap_world(gx, gy, x, y);
+		/* Give the outstretched wing a margin on the left. */
+		if (plan.landmark == LOOK_STATUE && gx == plan.at[SQ_ARRIVE][0] && gy == plan.at[SQ_ARRIVE][1]) *x -= 12;
+		if (landing_clear(&s, *x, *y)) break;
+	}
+	return gy < plan.at[SQ_CENTER][1] ? 5 : 7;
+}
+
 bool online_square_build(uint32_t seed, uint32_t player_id) {
 	claims_begin(SQUARE_WRITER);
 	bool ok = install_square(seed);
 	claims_end();
 	if (!ok) return false;
-	int x, y, gx, gy;
-	square_plan_arrival(&plan, player_id, &gx, &gy);
-	netmap_world(gx, gy, &x, &y);
+	int x, y, face = landing(player_id, &x, &y);
 	int cx, cy;
 	netmap_world(plan.at[SQ_CENTER][0], plan.at[SQ_CENTER][1], &cx, &cy);
 	fprintf(stderr, "online: square area %d, arrival at %d,%d, the landmark at %d,%d\n", plan.area, x, y, cx, cy);
 	director_map_label("Net Square", "Net Square");
 	/* Face the plinth. Start a step out so the automatic walk
 	 * finishes on the chosen panel, clear of the pedestal. */
-	bool side = gy < plan.at[SQ_CENTER][1];
-	emu_warp(group, number, x + (side ? ARRIVE_STEP : 0), y + (side ? 0 : ARRIVE_STEP), side ? 5 : 7);
+	emu_warp(group, number, x + (face == 5 ? ARRIVE_STEP : 0), y + (face == 7 ? ARRIVE_STEP : 0), face);
 	return true;
 }
 

@@ -99,10 +99,10 @@ waypoints, words that agree with the map): the sign over each gem
 posts who is there and the offers; MegaMan, at the Arena's braziers,
 "Lan,look! The Arena's over there!" and "Mira's over there!"), and L's
 third option, **Look around** (`square_life_look`, words in
-`square_life_words.c`): in the plaza, "Lan,Trade Central's warp is to the
-upper left!", "The Arena's is to the upper right." and "And the stage's
-is to the lower left!", then the weekly dock. In a part, "The warp we came in on goes back to
-the plaza,Lan!"; then who is in each other part ("Mira's in the Arena!",
+`square_life_words.c`). In the plaza MegaMan points to Trade Central
+on the upper left, the Arena on the upper right, the stage on the
+lower left and the weekly dock below the landmark. In a part he points
+back to the plaza. Then he tells Lan who is in each other part ("Mira's in the Arena!",
 "Dex and 2 more are at Trade Central!"). The signs follow the destination to the edge of the
 screen. Trade offers and an ongoing match take precedence over a name.
 The dock's count comes from the same DIVERS report as the portal.

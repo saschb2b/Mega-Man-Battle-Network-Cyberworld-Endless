@@ -16,7 +16,7 @@ Grid x goes down and right on the screen, y down and left.
 | Place | How it reads on foot |
 | --- | --- |
 | Promenade | Two clear lanes all round the plinth. The statue's long base occupies three panels along x. The monument and giant cybertree each take one. The four former corner obstacles stand clear of the circuit. |
-| Arrival | Eight positions wind round the open side of the landmark, one for each of eight successive player IDs. The log-in step finishes on the chosen panel. The keeper stands at (4, -3) on the Board's balcony, clear of the welcome sign. |
+| Arrival | Eight positions wind round the open side of the landmark. Successive player IDs prefer different panels. When the game knows who is already here, it skips occupied spots and gives a lone arrival the first view. The log-in step finishes on the chosen panel. The keeper stands at (4, -3) on the Board's balcony, clear of the welcome sign. |
 | Weekly dock | The portal at (5, 4) has eight open neighbours. A party can wait round it on all four sides. The return pad is centred on a separate two-by-two pier beginning at (6, -1). |
 | Trade Central | The upper left gem leads to an aisle with two side bays. The reception desk stands at (-14, 0). Both the board at the entrance and the one in the market show the offers. |
 | Arena | The upper right gem leads to the stands. The referee at (2, -12) faces the approach to the ring. Braziers flank the route and two colours of lights mark the sides of the ring. |
@@ -40,8 +40,8 @@ signs and warps need none of them.
 
 **Walking the Square.** `tools/square_tour.py` runs three games on a
 local server. Mira waits in the stands and Dex at the counter. Kei runs
-by the pad with B held. In Sky (seed 121), Trade Central took 284 frames
-from the arrival, the Arena 212 and the stage 348, including each beam
+by the pad with B held. In Sky (seed 121), Trade Central took 290 frames
+from the arrival, the Arena 218 and the stage 336, including each beam
 and camera ride. The previous walks took 396, 294 and 300 frames.
 The stage is the longer trip now. The gem back took 168 to 174 frames,
 under three seconds. The tour also walks to the desk, up to both

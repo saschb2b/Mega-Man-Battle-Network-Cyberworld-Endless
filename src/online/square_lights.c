@@ -77,10 +77,12 @@ static bool visible(int x, int y) {
 static void lamp(int x, int y, SDL_Color c, bool on) {
 	if (!visible(x, y)) return;
 	x += P.core_x; y += P.core_y;
-	SDL_Rect well[] = { { x - 6, y, 13, 1 }, { x - 4, y - 1, 9, 3 }, { x - 2, y - 2, 5, 5 } };
+	SDL_Rect well[] = { { x - 6, y, 13, 2 }, { x - 4, y - 1, 9, 4 }, { x - 2, y - 2, 5, 6 } };
 	fill_rects(well, 3, LOOK_NAVY_LO);
+	fill_rect(x - 2, y + 3, 5, 1, LOOK_METAL_HI);
 	SDL_Rect lens[] = { { x - 4, y, 9, 1 }, { x - 2, y - 1, 5, 3 } };
 	fill_rects(lens, 2, c);
+	fill_rect(x - 1, y - 1, 3, 1, WHITE);
 	if (on) {
 		fill_rect(x - 1, y - 2, 3, 5, WHITE);
 		fill_rect(x - 3, y, 7, 1, WHITE);
@@ -96,6 +98,10 @@ static void approach(int i) {
 	int w = to == SQ_DOCK ? 38 : 32;
 	lamp(p.x - w, p.y, c, phase == 4);
 	lamp(p.x + w, p.y, c, phase == 4);
+	if (to == SQ_DOCK) {
+		for (int j = 1; j <= 3; ++j)
+			lamp(view.centre.x + (3 - j) * 32, view.centre.y + (3 + j) * 16, c, phase == j);
+	}
 	if (to <= SQ_PART_PLAZA || to >= SQ_PARTS) return;
 	for (int j = 2; j <= 4; ++j) {
 		int x = (p.x - view.centre.x) * j / 6, y = (p.y - view.centre.y) * j / 6;
@@ -104,20 +110,59 @@ static void approach(int i) {
 	}
 }
 
-/* Two teams of lights chase each other around the ring. At the theatre
- * the same beat travels along the lip of the stage like footlights. */
-static void footlights(void) {
-	Point p = view.centre;
-	int beat = (int)(view.show.frame / 8u % 12u);
-	if (view.part == SQ_PART_ARENA) {
-		for (int side = -1; side <= 1; side += 2)
-			for (int k = -3; k <= 3; ++k) {
-				int x = k * 16, y = side * 32;
-				lamp(p.x + x - y - 16, p.y + (x + y) / 2 + 8, side < 0 ? LOOK_EDGE_HI : LOOK_ORANGE, beat == 3 + side * k);
-			}
-	} else if (view.part == SQ_PART_STAGE) {
-		for (int k = -5; k <= 5; ++k)
-			lamp(p.x + k * 16 - 40, p.y + k * 8 + 20, k % 2 ? LOOK_GOLD : LOOK_GREEN_HI, beat == k + 5);
+/* A strip set flush in the floor. Along a panel edge the projection
+ * advances two pixels across for every one down. Batch a colour at a
+ * time, leaving a gap where someone is standing over the strip. */
+static void strip(Point a, Point b, SDL_Color c) {
+	SDL_Rect row[96];
+	int n = 0, dx = a.x < b.x ? 2 : -2, dy = a.y < b.y ? 1 : -1;
+	for (int k = 0; k < abs(b.y - a.y) && k < 96; ++k) {
+		int x = a.x + dx * k, y = a.y + dy * k;
+		if (visible(x, y)) row[n++] = (SDL_Rect){ P.core_x + x - 1, P.core_y + y - 1, 2, 4 };
+	}
+	if (!n) return;
+	fill_rects(row, n, LOOK_NAVY_LO);
+	for (int k = 0; k < n; ++k) { ++row[k].y; row[k].h = 2; }
+	fill_rects(row, n, c);
+	for (int k = 0; k < n; ++k) { row[k].y += 2; row[k].h = 1; }
+	fill_rects(row, n, LOOK_METAL_HI);
+}
+
+static Point edge(Point p, int across, int along) {
+	return (Point){ p.x + across - along, p.y + (across + along) / 2 };
+}
+
+/* The ring is six panels picked out in two teams' colours. The sides
+ * meet halfway, directly opposite one another. */
+static void ring(Point p, int beat) {
+	p = edge(p, 0, 16);
+	for (int side = -1; side <= 1; side += 2) {
+		SDL_Color c = side < 0 ? LOOK_EDGE_HI : rgba(255, 115, 74, 255);
+		Point a = edge(p, -48, side * 32), b = edge(p, 48, side * 32);
+		strip(a, b, c);
+		strip(edge(p, -48, 0), a, c);
+		strip(edge(p, 48, 0), b, c);
+		for (int k = -3; k <= 3; ++k) {
+			Point q = edge(p, k * 16, side * 32);
+			lamp(q.x, q.y, c, beat == 3 + side * k);
+		}
+	}
+}
+
+/* Footlights at the lip of the stage. A little bank of light rises
+ * from each one in turn, the shared cheer bringing up the whole row. */
+static void theatre(Point p, int beat) {
+	strip(edge(p, -88, 40), edge(p, 88, 40), LOOK_GOLD);
+	for (int k = -5; k <= 5; ++k) {
+		Point q = edge(p, k * 16, 40);
+		int pulse = abs(k + 5 - beat);
+		SDL_Color c = k % 2 ? LOOK_GOLD : LOOK_GREEN_HI;
+		lamp(q.x, q.y, c, !pulse);
+		int bars = (pulse < 3 ? 3 - pulse : 0) + (view.show.cheers ? 2 : 0);
+		for (int j = 0; j < bars; ++j) {
+			int y = q.y - 5 - j * 3;
+			if (visible(q.x, y)) fill_rect(P.core_x + q.x - 2, P.core_y + y, 5, 2, j + 1 == bars ? WHITE : c);
+		}
 	}
 }
 
@@ -145,6 +190,8 @@ static void sparks(void) {
 
 void square_lights_draw(void) {
 	for (int i = 0; i < view.n; ++i) approach(i);
-	footlights();
+	int beat = (int)(view.show.frame / 8u % 12u);
+	if (view.part == SQ_PART_ARENA) ring(view.centre, beat);
+	if (view.part == SQ_PART_STAGE) theatre(view.centre, beat);
 	sparks();
 }

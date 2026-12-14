@@ -21,7 +21,7 @@
  * SQUARE_HASH beside it is square_plan_hash of seed 120's plan, which the
  * unit tests hold the generator to. */
 #define SQUARE_MAKE 4
-#define SQUARE_HASH 0x623F32E9u
+#define SQUARE_HASH 0xF0191931u
 
 #define SQUARE_W 26
 #define SQUARE_H 39

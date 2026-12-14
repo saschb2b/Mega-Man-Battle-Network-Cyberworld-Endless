@@ -119,11 +119,10 @@ guidance-and-feedback: wayfinding, signposting, feedforward):
   - *A warp as an invitation* (feedforward: what awaits, before the
     step): BN6's own gem, which BN6 players already read as a teleport;
     a sign in the same colour as its lights shows the destination,
-    live activity or the Navis there. Each part's props
-    flanking it in the plaza (the Arena's braziers, the stage's
-    cybertrees, Trade Central's BBS of offers); the part itself across
-    the void, two panels past its warp; the camera's ride across on the
-    way, which shows where the part lies.
+    live activity or the Navis there. The Arena's braziers, the stage's
+    cybertrees and Trade Central's BBS of offers stand beside their
+    warps in the plaza. The camera follows the crossing and shows where
+    the destination lies across the void.
   - *The way back is where you landed* (the Saucer's tubes): each part's
     gem beside its arrival, the plaza's label over it.
   - *Presence at a glance and on asking*: the labels' counts and names;

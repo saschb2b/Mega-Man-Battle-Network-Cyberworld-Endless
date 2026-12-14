@@ -181,8 +181,8 @@ const char *square_look_words(const SquareFacts *f) {
 	static char s[512];
 	int n;
 	if (f->part <= SQ_PART_PLAZA)
-		n = snprintf(s, sizeof s, "Lan,Trade Central's warp is to the upper left!|The Arena's is to the upper right.|"
-			"And the stage's is to the lower left!|The week's portal? Down past the %s!", landmark_name(f->landmark));
+		n = snprintf(s, sizeof s, "Lan,Trade Central's to the upper left!|The Arena's upper right,the stage lower left!|"
+			"The week's portal? Down past the %s!", landmark_name(f->landmark));
 	else n = snprintf(s, sizeof s, "The warp we came in on goes back to the plaza,Lan!");
 	if (f->battle_on) n += snprintf(s + n, sizeof s - (size_t)n, "|A NetBattle's on! Let's see the referee!");
 	if (f->parade) n += snprintf(s + n, sizeof s - (size_t)n, "|Hey,the parade's going by!");
