@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-14T20:48:06Z
-* **Update**: game/glitch-layer.md (the copy's forked platform, several areas showing through at once and the signal on approach, including the PSP pass), engine/voxel.md (the same tears before the lift), devtools/scenarios.md (glitchsignal), code/director.md (the field), code/net-and-map.md (the forked platform), code/gfx-and-audio.md (the mask), code/tests.md (the walk and the moving camera).

@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-14
+* **Update**: game/glitch-layer.md (the copy's forked platform, several areas showing through at once and the signal on approach, including the PSP pass), engine/voxel.md (the same tears before the lift), devtools/scenarios.md (glitchsignal), code/director.md (the field), code/net-and-map.md (the forked platform), code/gfx-and-audio.md (the mask), code/tests.md (the walk and the moving camera).
 * **New**: releases/v0.28.0.md (the net's set pieces release notes, with before/afters of the scenery, the Battle Lab and the fixes). **Update**: releases/index.md (v0.28.0 line), releases/overview.md (v0.28.0 line), code/layers.md (v0.28.0 row).
 * **Update**: online/weekly-net.md (The start's fingerprint: protocol v34's START at the end of WEEK_POST and DIVE end, the server's start_off and flagged.jsonl, the owner's call of 14 December 2026 over keeping saves on the server, the deepnet-start and boot-remade statistics), online/index.md (its line), code/director.md (dive_start.c), engine/saves.md (weekly.sav's 76 bytes, the start kept).
 * **Update**: engine/emulation/boot.md (The power-on's blank cart: a BN6 save in the core's save RAM, a Chip Trader's trade's, put BN6's title on CONTINUE and every new run and dive began as that played game; the boot blanks the save RAM first, emu_save_blank; a guardian's program draft, empty under the played MegaMan's full board, kept by a second scenario), engine/emulation/index.md (its line).
