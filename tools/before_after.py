@@ -323,6 +323,56 @@ LIB_SCROLL = [
 PLAYS += [
     ('library-cache-27', '--scene town --seed 2 --dev library=1', LIB_SCROLL, ()),
 ]
+# (0.28.0's fixes against 0.27.0, each the course of its fix's scenario without the expects: the Battle Lab's
+# foes after a first loss to HeatMan (tests/scenarios/battle_guardian_deleted.py), the roster empty before #1144 and
+# HeatMan V1 ready after; the builder's FOES page as build.py's lab-build leaves it, versions and records in their own
+# columns after; A at Rush's gap with RushFood and BN6's default reach (tests/scenarios/layer_locks.py's
+# rush-gap-bn6-plus-x), nothing before #1131 and Rush after; the walk into HeatMan's arena shopped and at full HP
+# (tests/scenarios/battle_guardian_warned.py), his card with no word before and MegaMan's after)
+LAB_AFTER_LOSS = [
+    ('until', 'battle=guardian', 4000),
+    ('until', 'scene=title', 8000),
+    ('repeat', 'press A; wait 40', 'page=records'),
+    ('repeat', 'press A; wait 40', 'title=start'),
+    ('restart', '--scene home --run-depth 7 --seed 3'),
+    ('until', 'chat=open', 900),
+    ('repeat', 'mash A 60', 'chat=closed', 20),
+    ('until', 'held=none', 600),
+    ('do', 'lab open; wait 60; press RIGHT; wait 20; press A; wait 20; press A; wait 60'),
+]
+RUSH_EDGE = [
+    ('do', 'wait 150; mash A 300; wait 20'),
+    ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+    ('until', 'screen=map', 600),
+    ('do', 'by gap; wait 10; hold AHEAD 30; wait 10; press A; wait 60'),
+    ('repeat', 'press A; wait 30', 'held=none', 20),
+    ('do', 'hold AHEAD 40; wait 10'),
+]
+GUARDIAN_WARNED = [
+    ('do', 'wait 300'),
+    ('do', 'flags 0x144F 0x144F 1'),
+    ('repeat', 'wait 8', 'talk=director|card=title', 400),
+    ('do', 'wait 20'),
+]
+SCENES += [
+    ('lab-foes-28', build.LAB_BUILD, {}, 1000),
+    # (#1179: seed 4's fourth layer, which holds a Virus Battler, with the Relay asked for (--dev relay), its map whole:
+    # the Relay's Mr.Prog on it too before, kept off after)
+    ('relay-off-battler', ['--scene', 'emu', '--run-depth', '4', '--seed', '4', '--dev', 'relay,quiet,mapall', '--input', MAP_HELD],
+     {}, 755),
+]
+PLAYS += [
+    ('lab-after-a-loss', 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev fragile,quiet',
+     LAB_AFTER_LOSS, ()),
+    ('rush-at-the-edge', 'CYBERWORLD_STATE_POS=1 --scene emu --run-depth 2 --seed 1 --net-biome 1 --dev quiet,settings,pieces=2 '
+     '--talk rushfood:10', RUSH_EDGE, ()),
+    # (#1118: a party's core with a folder of Invisibl * (tests/scenarios/party_blank_chips.py), its first Custom
+    # screen: blank chip 389 before, Invisibl * after)
+    ('party-carried-chips', 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --dev quiet,folder=177,partycore=2,partybot=1',
+     [('until', 'partycustom=chips', 3000), ('do', 'wait 40')], ()),
+    ('guardian-warned', 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet',
+     GUARDIAN_WARNED, ()),
+]
 # (--clips: the same walk in both builds as moving pictures, OLD's on the
 # left, docs/clips/NAME.webm, .mp4, .png and .gif (build.py's README_GIFS
 # names its rate); 0.21.1's: an area's first layer as the weak autopilot
@@ -433,9 +483,10 @@ def played(binary, name, start, steps, needs):
     os.makedirs(h)
     at, step = 0, ('start', start)
     try:
-        state, _ = scenarios.start(h, start, True, scenarios.rom_folder(roms, needs))
+        folder = scenarios.rom_folder(roms, needs)
+        state, _ = scenarios.start(h, start, True, folder)
         for at, step in enumerate(steps, 1):
-            state, _ = scenarios.step_run(h, step, state, {})
+            state, _ = scenarios.step_run(h, step, state, {}, folder)   # (a restart takes the ROMs too)
         _, _, shots, _, _ = scenarios.cw.batch(h, 'shot', record=False)
         return pics.game(pics.load(shots[-1][1]))
     except scenarios.Failed as e:
