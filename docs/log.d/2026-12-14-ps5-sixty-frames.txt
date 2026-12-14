@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-14T12:00:00Z
+* **Update**: code/core.md (`platform_window.c`, the window's icon moved there and the canvas copied into a software-drawn window's pixel order before its stretch: the PS5's 30 frames a second).
