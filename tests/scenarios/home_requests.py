@@ -108,12 +108,18 @@ MANY = {
         ]),
     'counted-kept-paid': dict(
         GUARDS="A request's whole course: taken, its battles counted in the Net until it is done, home after the act's guardian, kept through a quit and CONTINUE there, and paid by its asker in class 6-1.",
-        # (three wins in ten seconds each, by the autopilot with one-hit enemies; the act's guardian falls the same way)
-        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --dev job=2,god,onehit',
+        # Three short fights before the guardian, however few encounters
+        # the walk across the layer rolls. The pilot has to win each one.
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --dev job=2,god,onehit,quiet',
         STEPS=[
             ('expect', 'request~quick taken got 0 of 3'),
-            ('until', 'request~got 1 of 3', 6000),
-            ('until', 'request~quick done got 3 of 3', 12000),
+            ('until', 'chat=open', 1200),
+            ('until', 'held=none', 1200),
+            *[step for win in range(1, 4) for step in (
+                ('do', 'foes 01@52'),
+                ('until', f'request~got {win} of 3', 6000),
+            )],
+            ('expect', 'request~quick done got 3 of 3'),
             ('until', 'where=town', 12000),
             ('until', 'chat=open', 900),                                # Lan's HP's arrival words ...
             ('until', 'held=none', 900),                                # ... paged, MegaMan free: the run saved there

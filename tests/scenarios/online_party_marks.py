@@ -43,8 +43,10 @@ MANY = {
     'dev-field': dict(
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --dev quiet,partycore=3,partybot=1,partyview=1', STEPS=[
             ('until', 'partyfield=3 seat 1', 3000),   # the guardian's fight on the party's core, at its first Custom screen
+            # Seat 1 can still be choosing on his private screen. Read the
+            # marks as soon as his view returns to the shared Custom screen.
+            ('repeat', 'wait 2', 'hpbox=own', 300),
             ('expect', 'marks=0 apart'),              # no marks over the Custom screen
-            ('expect', 'hpbox=own'),                  # a partner's HP box his own, not the lead's
             ('until', 'marks=3 apart', 1500),         # the screen closed: three marks, none meeting
             ('expect', 'mark1~own'),
             ('expect', 'mark1~tag P2'),
