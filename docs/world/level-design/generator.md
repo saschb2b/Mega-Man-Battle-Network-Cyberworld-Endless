@@ -280,9 +280,12 @@ below).
 
 **Seaside's waterfront.** All three [Seaside maps](method.md) have
 two 3×3 pads and one large platform. It holds 190 of 238, 316 of 390
-and 363 of 429 panels. In the first area a yellow boardwalk crosses
-above the blue field. The generated walks run beside it at the same
-height. The player can take the direct way across the blue or follow
+and 363 of 429 panels. In Seaside 1 MegaMan can walk under a yellow
+boardwalk on the blue field. The [ramp survey](heights.md) repeated
+on the three maps' coordinate tables finds two floor heights on the
+first map, one each on Seaside 2 and 3 and no stairs on any of them.
+The generated walks meet the blue floor at the same height on every
+seed. The player can take the direct way across the blue or follow
 the yellow round to the data on its outside turns.
 
 On an ordinary BN6 Seaside layer, `net_seaside.c` grows two banks from
@@ -290,7 +293,7 @@ opposite corners of a single [field or lagoon](identity.md). Its wings
 give the services rooms on the same wide floor. A lagoon keeps three
 panels of floor round the opening. The field layout sends a comb round
 three sides of a landing, with a much shorter bridge straight to it.
-The route follows two steps in the bank and puts its pad on a spur.
+The route follows two bends in the bank and puts its pad on a spur.
 Either layout can draw the shorter, straight pier on the far bank.
 A guardian's layer always takes that option to leave room for the arena.
 The seed turns the coast and chooses which bank has the short docks.

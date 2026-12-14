@@ -3630,7 +3630,7 @@ static LayerKit area_kit(int b) {
 		[BIOME_SECRET] = 1u << LOOK_STATUE | 1u << LOOK_BRAZIER,
 	};
 	k.looks = looks[b];
-	/* All three Seaside maps are flat (docs/world/level-design/heights.md). */
+	/* No Seaside map supplies stairs (docs/world/level-design/heights.md). */
 	if (b == BIOME_SEASIDE) { k.stair_dirs = 0; k.rise = 0; }
 	return k;
 }
