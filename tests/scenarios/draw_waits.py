@@ -69,9 +69,11 @@ MANY = {
     ]),
     # The Relay's operator HUD used to wait for the next frame even to
     # decide whether to draw. Spend charge on both a cycle and a chip.
+    # (seed 1: seed 4's layer 4 holds a Virus Battler, whose layer the
+    # Relay keeps off, --dev relay or not)
     'real-op': dict(
         GUARDS="Issue #1130: the live chip dock and column orders never wait for the next GBA frame.",
-        START=THREAD + '--scene emu --seed 4 --run-depth 4 --dev relay,relayyes,quiet,god,folder=301/15',
+        START=THREAD + '--scene emu --seed 1 --run-depth 4 --dev relay,relayyes,quiet,god,folder=301/15',
         STEPS=[
             ('do', 'wait 150; mash A 300; wait 30'),
             ('until', 'opbattle=active', 900),
