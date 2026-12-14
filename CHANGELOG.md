@@ -3,7 +3,7 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.28.0 (2026-12-14)
 
 - **The net looks more like its originals.** Generated layers now carry
   the set pieces and shapes of the maps each area's art comes from:
