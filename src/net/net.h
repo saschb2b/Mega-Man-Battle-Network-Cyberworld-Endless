@@ -166,7 +166,7 @@ typedef struct {
 	int biome;
 	int kind;
 	bool boss_layer;
-	bool waterfront;      /* Seaside's own field and boardwalks */
+	bool waterfront;      /* Seaside's flat field and boardwalks */
 	bool streets;         /* signature has parallel walkways with alternating links */
 	int boss_navi;
 	int exit_room;

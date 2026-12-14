@@ -3486,6 +3486,8 @@ static void test_seaside(void) {
 		boards += n;
 	}
 	CHECK(boards > 24, "Seaside: a board on %d of 48 waterfronts", boards);
+	layer_generate(7919u, 2, BIOME_SEASIDE, LAYER_NORMAL, &kit);
+	CHECK(!layer.waterfront, "a stair kit got Seaside's flat waterfront");
 	run.seed = saved;
 }
 
@@ -3628,6 +3630,8 @@ static LayerKit area_kit(int b) {
 		[BIOME_SECRET] = 1u << LOOK_STATUE | 1u << LOOK_BRAZIER,
 	};
 	k.looks = looks[b];
+	/* All three Seaside maps are flat (docs/world/level-design/heights.md). */
+	if (b == BIOME_SEASIDE) { k.stair_dirs = 0; k.rise = 0; }
 	return k;
 }
 

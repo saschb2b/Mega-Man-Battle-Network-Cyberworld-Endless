@@ -295,8 +295,8 @@ Either layout can draw the shorter, straight pier on the far bank.
 A guardian's layer always takes that option to leave room for the arena.
 The seed turns the coast and chooses which bank has the short docks.
 Only the [arrow lanes](arrow-lanes.md) that carry MegaMan use arrows.
-The other games' narrow streets, dark boards and side layers keep
-their own layouts.
+Areas with narrow streets or [stairs](heights.md), dark boards and
+side layers keep their own layouts.
 
 Measured with `build.py atlas 1 18` before and after the change. A
 panel in any 2×2 square is wide. Count the largest group of wide
