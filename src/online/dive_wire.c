@@ -57,7 +57,23 @@ size_t dive_wire_end(uint8_t out[ONLINE_DIVE_END_BYTES], const DiveEnd *e) {
 	online_put16(out + 11, (uint16_t)e->minutes);
 	out[13] = (uint8_t)e->flags;
 	out[14] = (uint8_t)e->party;
+	dive_wire_start(out + 15, e->start);
 	return ONLINE_DIVE_END_BYTES;
+}
+
+_Static_assert(ONLINE_START_SETUP == WEEKLY_START_SETUP && ONLINE_START_MEGAMAN == WEEKLY_START_MEGAMAN &&
+	ONLINE_START_NONE == WEEKLY_START_NONE, "the start's flags are the wire's");
+_Static_assert(ONLINE_DIVE_END_BYTES == 15 + ONLINE_START_BYTES, "DIVE end ends with the start");
+
+void dive_wire_start(uint8_t out[ONLINE_START_BYTES], const WeeklyStart *s) {
+	memset(out, 0, ONLINE_START_BYTES);
+	if (!s || !s->kept) { out[3] = ONLINE_START_NONE; return; }
+	memcpy(out, s->build, 3);
+	out[3] = (uint8_t)(s->off & (ONLINE_START_SETUP | ONLINE_START_MEGAMAN));
+	out[4] = s->folder; out[5] = s->threat; out[6] = s->helpers; out[7] = s->cross; out[8] = s->form;
+	online_put16(out + 9, s->max_hp);
+	online_put32(out + 11, s->folder_hash);
+	out[15] = s->pack;
 }
 
 size_t dive_wire_found(uint8_t out[ONLINE_DIVE_FOUND_BYTES], unsigned index) {

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import time
 
-from .week import compact, week_of
+from .week import compact, compact_flagged, week_of
 from . import traces
 from .identity import (KICK_MINUTES, kick_expires, prune_kicks, prune_moderation, public_id, read_json,
                        state_lock, write_json)
@@ -78,16 +78,17 @@ def perform(action, directory, identity=None, reason="", minutes=None, week=None
 
 def forget(directory, identity):
     """A public identity taken out of the trades' log (its side of each
-    trade blanked, the other's kept), the Board's log, the players' logs
+    trade blanked, the other's kept), the Board's log and its flagged dives', the players' logs
     and moderation.json's kicks and hidden entries. The running server
     shows its entries on this week's Board until it restarts; the backups
     hold them until they age out."""
     _, trades = prune_log(directory, 0, forget=identity)
     _, board = compact(directory, 0, forget=identity)
+    _, flagged = compact_flagged(directory, 0, forget=identity)
     _, dives = traces.compact(directory, 0, forget=identity)
     logs = PlayersLog(directory).forget(identity)
     moderation = prune_moderation(directory, time.time(), forget=identity)
-    return {"action": "forget", "identity": identity, "trades": trades, "board": board, "dives": dives, "logs": logs,
+    return {"action": "forget", "identity": identity, "trades": trades, "board": board, "flagged": flagged, "dives": dives, "logs": logs,
             "moderation": moderation, "then": "restart the server, which reads the Board only as it starts"}
 
 

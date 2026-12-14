@@ -34,6 +34,21 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   before (issue #1076).
 - **Glitch layers run smoothly on the New 3DS.** Building their look no
   longer stalls the frame.
+- **The week's Board takes only dives that began as everyone's did.**
+  Each dive now tells the server how it started: the setup, MegaMan's HP
+  and pack, and a fingerprint of the starting folder. A dive that didn't
+  start from the week's standard setup and a new game's MegaMan stays
+  off the Board, so a broken install or an edited save can't top it. Its
+  anonymous statistics, where you said yes, now say when a dive begins
+  and when the game had to repair a broken start. Online play needs this
+  version and the server that comes with it.
+- **Fixed: a new run or a week's dive starting as your old game.** After
+  a run that had traded at a Chip Trader, the game could keep that run's
+  MegaMan for every new run and every dive: its HP, zenny, chips,
+  NaviCust and folder, so guardians offered no program and dealers sold
+  only programs you had. A new run now always starts as BN6's NEW GAME, and
+  a game already caught by this is mended at its next new run, nothing
+  deleted. Thanks to the player who sent their save.
 - **Fixed: the PS5 shows 60 frames a second.** The game kept its speed
   but drew only every other frame, 30 a second: turning the picture into
   the PS5's colour order cost a whole frame's time. Thanks to Cubones for

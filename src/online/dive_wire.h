@@ -15,6 +15,7 @@
 #include <stdint.h>
 
 #include "protocol.h"
+#include "weekly.h"
 
 /* (the most entries of each DIVE_TRACES kind one message holds) */
 #define DIVE_TRACES_ROOM (ONLINE_MAX_MESSAGE - ONLINE_TRACE_HEAD)
@@ -157,12 +158,19 @@ size_t dive_wire_enter(uint8_t out[ONLINE_DIVE_ENTER_BYTES], uint16_t week, uint
 size_t dive_wire_leave(uint8_t out[ONLINE_DIVE_LEAVE_BYTES]);
 /* A dive's end: how (deleted or won), where, what deleted MegaMan, and
  * (v27) what the Board takes from it: the dive's minutes, its flags
- * (ONLINE_WEEK_PULLED) and the acts whose guardian was fought in a party */
+ * (ONLINE_WEEK_PULLED) and the acts whose guardian was fought in a party;
+ * (v34) how the dive began (NULL or none kept: ONLINE_START_NONE) */
 typedef struct {
 	unsigned how;
 	int x, y, z;
 	unsigned cause, minutes, flags, party;
+	const WeeklyStart *start;
 } DiveEnd;
+/* v34: how a dive began, its ONLINE_START_BYTES (the build's version, the
+ * flags, the setup, MegaMan's max HP, the starting folder's hash and the
+ * pack's chips), at the end of WEEK_POST and DIVE end; `s` NULL or one
+ * never read is sent as ONLINE_START_NONE with the rest 0 */
+void dive_wire_start(uint8_t out[ONLINE_START_BYTES], const WeeklyStart *s);
 size_t dive_wire_end(uint8_t out[ONLINE_DIVE_END_BYTES], const DiveEnd *e);
 size_t dive_wire_found(uint8_t out[ONLINE_DIVE_FOUND_BYTES], unsigned index);
 /* v24: MegaMan's HP and max HP (1..9999, hp at most it) */

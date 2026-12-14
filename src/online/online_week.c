@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "dive_wire.h"
 #include "online_transport.h"
 #include "online_wire.h"
 
@@ -52,15 +53,18 @@ bool online_week_mail(const uint8_t *data, size_t size) {
 	return true;
 }
 
-bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash) {
+_Static_assert(ONLINE_WEEK_POST_BYTES == 18 + ONLINE_START_BYTES, "WEEK_POST ends with the start");
+
+bool online_week_post(const WeeklyRecord *r, unsigned flags) {
 	uint8_t m[ONLINE_WEEK_POST_BYTES] = { ONLINE_WEEK_POST };
-	online_put16(m + 1, week);
-	online_put32(m + 3, seed);
-	online_put16(m + 7, (uint16_t)depth);
-	m[9] = (uint8_t)act;
+	online_put16(m + 1, r->r_week);
+	online_put32(m + 3, r->r_seed);
+	online_put16(m + 7, r->r_depth);
+	m[9] = r->r_act;
 	m[10] = (uint8_t)(flags & (WEEK_POST_WON | ONLINE_WEEK_PULLED));
-	online_put16(m + 11, (uint16_t)(minutes > 0xFFFF ? 0xFFFF : minutes));
-	online_put32(m + 13, hash);
+	online_put16(m + 11, r->r_minutes);
+	online_put32(m + 13, r->r_hash);
 	/* (v19: m[17], the acts whose guardian was fought in a party: none yet, the dive's parties not yet the game's) */
+	dive_wire_start(m + 18, &r->r_start);
 	return online_transport_send(m, sizeof m);
 }

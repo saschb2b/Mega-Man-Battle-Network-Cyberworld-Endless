@@ -19,6 +19,10 @@
  *                 its seconds
  *   deepnet-post  the week's dive taken by the Board: its layer, act and
  *                 whether it reached the end
+ *   deepnet-start the week's dive begun: its form, whether its setup was
+ *                 the week's standard and MegaMan a new game's (the
+ *                 start's fingerprint, docs/online/weekly-net.md), and
+ *                 its starting folder's hash
  *
  * The other player's system crosses no wire, so a NetBattle names ours
  * alone. */
@@ -26,6 +30,7 @@
 #define CW_ANALYTICS_ONLINE_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /* A visit over: `ended` the visit's end (VisitEnd, online_visit.h), `full`
  * the NetPass's full set, `seconds` in the Square (below 0: MegaMan never
@@ -68,6 +73,9 @@ enum {
 };
 void analytics_watch(int how, int seconds);
 
+/* The week's dive begun: its form (RUN_FORM_*), its WEEKLY_START_* bits
+ * and its starting folder's hash (weekly.h's WeeklyStart) */
+void analytics_dive_start(int form, unsigned off, uint32_t folder_hash);
 /* The week's dive taken by the Board: its layer, act, and won */
 void analytics_dive_post(int layer, int act, bool won);
 /* The shared dive's company as a dive ends (docs/online/shared-dive.md):

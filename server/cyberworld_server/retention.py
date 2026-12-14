@@ -9,6 +9,8 @@ else that names a player goes by itself:
 - `trades.jsonl`, the trades committed: `trade_days` days;
 - `weeks.jsonl`, the week's Board: `board_weeks` weeks, this one and the
   last (the Board shows both), each identity's best in each;
+- `flagged.jsonl`, the dives kept off the Board for a start off the
+  week's standard (protocol v34, week.py): the same weeks;
 - `dives.jsonl`, the shared dive's traces (protocol v19, traces.py): the
   same weeks, rewritten as they stand;
 - `moderation.json`'s kicks once they end, and its Board entries hidden
@@ -42,7 +44,7 @@ from .identity import append_log, prune_moderation, rewrite_log, state_lock
 from . import stats, sync
 from .protocol import SPEC
 from .trade import prune_log
-from .week import compact
+from .week import compact, compact_flagged
 from . import traces
 
 DAY = 24 * 3600
@@ -137,6 +139,7 @@ def apply(directory, policy, now, week):
     first_week = week - policy.board_weeks + 1
     gone = {"trades": prune_log(directory, now - policy.trade_days * DAY)[0],
             "board": compact(directory, first_week)[1],
+            "flagged": compact_flagged(directory, first_week)[1],
             "dives": traces.compact(directory, first_week)[1],
             "moderation": prune_moderation(directory, now, first_week),
             "logs": PlayersLog(directory, policy.log_days).prune(now),

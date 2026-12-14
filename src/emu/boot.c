@@ -56,27 +56,49 @@ static void state_path(char *out, size_t n, const char *name) { snprintf(out, n,
  * and the pack holding the Standard folder's thirty chips and no other. A
  * kept state that differs is a played game's, and a new run begun from it
  * keeps that game's MegaMan (issue #688): it is made again. */
-static bool new_game_held(void) {
+bool emu_new_game_seen(EmuNewGame *g) {
+	memset(g, 0, sizeof *g);
 	uint32_t keys = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS), pack = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_PACK);
 	if (keys < BN6_EWRAM || keys + KEY_ITEMS > BN6_EWRAM_END || pack < BN6_EWRAM || pack >= BN6_EWRAM_END) return false;
-	int items = 0, chips = 0;
 	for (uint32_t i = KEY_REG_UPS; i < KEY_ITEMS; ++i)
-		if (i < KEY_REG_UPS_END || i >= KEY_SUBCHIPS) items += emu_read8(keys + i);
+		if (i < KEY_REG_UPS_END || i >= KEY_SUBCHIPS) g->items += emu_read8(keys + i);
 	for (unsigned id = 1; id < BN6_PACK_IDS; ++id)
-		for (uint32_t k = 0, e = bn6_pack_entry(pack, id); e && k < 4; ++k) chips += emu_read8(e + k);
-	unsigned zenny = emu_read32(BN6_ZENNY), frags = emu_read32(BN6_BUGFRAGS), hp = emu_read16(BN6_NAVI_MAX_HP), base = emu_read16(BN6_NAVI_BASE_MAX_HP);
-	bool ok = !zenny && !frags && hp == 100 && base == 100 && !items && chips == 30;
-	if (!ok) printf("boot: the kept state is no new game's (zenny %u, BugFrags %u, max HP %u/%u, a run's key items %d, chips %d): made again\n",
-		zenny, frags, hp, base, items, chips);
+		for (uint32_t k = 0, e = bn6_pack_entry(pack, id); e && k < 4; ++k) g->chips += emu_read8(e + k);
+	g->zenny = emu_read32(BN6_ZENNY);
+	g->frags = emu_read32(BN6_BUGFRAGS);
+	g->max_hp = emu_read16(BN6_NAVI_MAX_HP);
+	g->base_hp = emu_read16(BN6_NAVI_BASE_MAX_HP);
+	return !g->zenny && !g->frags && g->max_hp == 100 && g->base_hp == 100 && !g->items && g->chips == 30;
+}
+
+static EmuNewGame remade;
+static bool was_remade;
+
+const EmuNewGame *emu_boot_remade(void) { return was_remade ? &remade : NULL; }
+
+static bool new_game_held(void) {
+	EmuNewGame g;
+	bool ok = emu_new_game_seen(&g);
+	if (!ok) {
+		printf("boot: the kept state is no new game's (zenny %u, BugFrags %u, max HP %u/%u, a run's key items %d, chips %d): made again\n",
+			g.zenny, g.frags, g.max_hp, g.base_hp, g.items, g.chips);
+		remade = g;
+		was_remade = true;
+	}
 	return ok;
 }
 
 bool emu_boot(const char *from) {
 	char path[600];
+	was_remade = false;
 	state_path(path, sizeof path, BOOT_STATE);
 	if (emu_load_state(from ? from : path) && new_game_held()) return true;
 	uint32_t t0 = SDL_GetTicks();
 	ran = 0;
+	/* (a new cart: a BN6 save in the core's save RAM, a checkpoint's whose
+	 * run traded at a Chip Trader, put the title's cursor on CONTINUE, and
+	 * the A below loaded that played game into every new run and dive) */
+	emu_save_blank();
 	emu_reset();
 	run(400, 0);
 	run(4, KEY_START);

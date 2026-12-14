@@ -94,6 +94,10 @@ void analytics_run_start(void);
  * and its most, the battle's frames (0 unknown) */
 enum { ANALYTICS_WON, ANALYTICS_LOST, ANALYTICS_LEFT };
 void analytics_guardian(int navi, int result, int hp, int max_hp, int frames);
+/* ... the boot's kept state held a played game and was made again (issue
+ * #688, boot.h's emu_boot_remade): what it held, its zenny, MegaMan's max
+ * HP, a run's key items and the pack's chips; numbers only */
+void analytics_boot_remade(unsigned zenny, unsigned max_hp, int items, int chips);
 /* The run's economy, counted as it goes whatever the answer (docs/
  * docs/game/economy/guard.md; the run log keeps them, runlog.h): the chips
  * found (a battle's reward, a Mystery Data's, a Guardian Data's) and the
