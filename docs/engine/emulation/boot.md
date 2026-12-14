@@ -104,6 +104,16 @@ gives the next start's boot that checkpoint as its kept state: without
 the blank cart the new run held the traded run's pack, with it the
 Standard folder's 30 chips.
 
+The same player saw no program offered by a guardian's data and dealers
+selling only programs they held, for weeks: the played MegaMan's 21
+programs, 8 of them on a full board, left the draft nothing that fit
+beside them (`navicust_draft_fitting`), and the dealers' stock never
+looks at programs held unplaced. Their profile was whole; with the blank
+cart the draft offered three again.
+`tests/scenarios/guardian_draft_after_a_trader_save.py` keeps that: the
+traded run's checkpoint given to the boot, the autopilot to HeatMan, his
+data holding the draft.
+
 The boot's frames are never shown, so the core draws no picture for them;
 nor for a frame the main loop plays unshown to catch up with the GBA's pace
 (`emu_frame` sets the core's frame-skip counter for that one frame, where

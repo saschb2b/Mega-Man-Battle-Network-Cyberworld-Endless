@@ -8,7 +8,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **Fixed: a new run or a week's dive starting as your old game.** After
   a run that had traded at a Chip Trader, the game could keep that run's
   MegaMan for every new run and every dive: its HP, zenny, chips,
-  NaviCust and folder. A new run now always starts as BN6's NEW GAME, and
+  NaviCust and folder, so guardians offered no program and dealers sold
+  only programs you had. A new run now always starts as BN6's NEW GAME, and
   a game already caught by this is mended at its next new run, nothing
   deleted. Thanks to the player who sent their save.
 - **Fixed: the PS5 shows 60 frames a second.** The game kept its speed
