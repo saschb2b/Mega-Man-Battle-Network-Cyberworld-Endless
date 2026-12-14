@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-5
+at: 2026-12-14T16:26:53Z
+* **Update**: engine/emulation/boot.md (The power-on's blank cart: a BN6 save in the core's save RAM, a Chip Trader's trade's, put BN6's title on CONTINUE and every new run and dive began as that played game; the boot blanks the save RAM first, emu_save_blank), engine/emulation/index.md (its line).

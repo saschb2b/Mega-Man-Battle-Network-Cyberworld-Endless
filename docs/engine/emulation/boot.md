@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "A new run and boot"
-description: "NEW GAME's start in the town (first layer built, Lan warped to his start, jack-in flag 0x1727 cleared) and `emu_boot`, which presses through BN6's title to Seaside Area 1 and saves `boot-4.state`, its number bumped when what NEW GAME gives changes, and a kept state that holds a played game made again (issue #688)."
+description: "NEW GAME's start in the town (first layer built, Lan warped to his start, jack-in flag 0x1727 cleared) and `emu_boot`, which presses through BN6's title to Seaside Area 1 and saves `boot-4.state`, its number bumped when what NEW GAME gives changes, and a kept state that holds a played game made again (issue #688), from a blank cart's power-on."
 tags: [engine, emulation]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-16T23:10:00Z }
 ---
@@ -73,6 +73,36 @@ mended at its next NEW GAME, with no data deleted.
 `tests/scenarios/run_new_from_a_played_boot.py` gives the boot the run's
 own checkpoint as its kept state (`--dev bootplayed`): without the check
 the new run kept the run's 10000 zenny, with it none.
+
+### The power-on's blank cart
+
+How a kept state came to hold a played game was found in December 2026,
+from a player's `.cwsave` (0.27.0, Android): their week's dive and their
+next run both began with their endless run's MegaMan (1000 HP, 378,106
+zenny, 21 programs, their own folder), so the check above refused the
+kept state at every start and the state made again was played all the
+same. The power-on itself loaded it. BN6's own save still runs at a Chip
+Trader's trade and writes a BN6 save into the cart's save RAM, which every
+checkpoint keeps ([Memory](memory.md)); the core lives from one scene to
+the next (`emu_init` keeps it) and `emu_reset` leaves its save RAM as it
+is. So where a checkpoint whose run had traded was loaded that session
+(a CONTINUE, or the kept state's own save RAM), the boot's power-on found
+a save on BN6's title, its cursor on CONTINUE, and the scripted A loaded
+that save: the state kept was the played game, again at every start. A
+start with no kept state did it too (the first after the boot-3 to boot-4
+rename, a reinstall with cloud or imported saves), which is likely #688's
+own origin.
+
+The boot now blanks the save RAM before its power-on (`emu_save_blank`,
+`emu.c`, and gpSP's in `emu_gpsp.c`: a new cart's, BN6's title offering
+NEW GAME alone; the engine's pack in the save RAM marked anew,
+`xchips_pack_ready`). A device holding such a state is mended at its next
+new run, nothing deleted (the player's own files: refused, made from a
+blank cart, the new run at 100 HP, zenny 0, 30 chips, Cannon A first).
+`tests/scenarios/run_new_after_a_trader_save.py` trades once, saves, and
+gives the next start's boot that checkpoint as its kept state: without
+the blank cart the new run held the traded run's pack, with it the
+Standard folder's 30 chips.
 
 The boot's frames are never shown, so the core draws no picture for them;
 nor for a frame the main loop plays unshown to catch up with the GBA's pace

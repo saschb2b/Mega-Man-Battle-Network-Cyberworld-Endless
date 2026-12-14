@@ -316,6 +316,14 @@ void emu_reset(void) {
 	if (ready) retro_reset();
 	save_mask_loaded();
 }
+/* (a new cart's save RAM, erased: emu.h; the engine's pack in it marked anew, as at the core's start) */
+void emu_save_blank(void) {
+	uint8_t *s = ready ? retro_get_memory_data(RETRO_MEMORY_SAVE_RAM) : NULL;
+	size_t n = ready ? retro_get_memory_size(RETRO_MEMORY_SAVE_RAM) : 0;
+	if (!s || !n) return;
+	memset(s, 0xFF, n);
+	xchips_pack_ready(NULL);
+}
 bool emu_threaded(void) { return false; }
 void emu_sync(void) {}
 void emu_quit(void) {}

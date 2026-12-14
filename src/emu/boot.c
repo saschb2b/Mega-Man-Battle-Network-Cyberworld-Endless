@@ -77,6 +77,10 @@ bool emu_boot(const char *from) {
 	if (emu_load_state(from ? from : path) && new_game_held()) return true;
 	uint32_t t0 = SDL_GetTicks();
 	ran = 0;
+	/* (a new cart: a BN6 save in the core's save RAM, a checkpoint's whose
+	 * run traded at a Chip Trader, put the title's cursor on CONTINUE, and
+	 * the A below loaded that played game into every new run and dive) */
+	emu_save_blank();
 	emu_reset();
 	run(400, 0);
 	run(4, KEY_START);
