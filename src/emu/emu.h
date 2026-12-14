@@ -29,6 +29,12 @@ bool emu_init(const uint8_t *rom, size_t len);
 void emu_log_quiet(void);
 bool emu_ready(void);
 void emu_reset(void);
+/* The cart's save RAM blank, as a new cart's: BN6's title then offers NEW
+ * GAME alone. The boot's power-on takes it first: a BN6 save there (BN6's
+ * own save runs at a Chip Trader's trade, and the core keeps its save RAM
+ * across a reset and from one scene to the next) put the title's cursor
+ * on CONTINUE, and every new run began as that played game. */
+void emu_save_blank(void);
 
 /* Runs one frame with these keys held. Where the core has a thread of
  * its own (emu_threaded), starts it: the next access to the core waits for
