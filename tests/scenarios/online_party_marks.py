@@ -18,7 +18,7 @@ import scenarios_online as online
 from scenarios_online import soon
 
 NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
-PORTAL = 'place -44 150 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
+PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 LONG = 'wwwwwwwwwwwwwwww'              # a name of sixteen wide letters, the most a name has: cut to a panel
 # (the field's turns go on, each game's keys there a bot's; not quiet: the battle step goes through BN6's roll)
 BOT = online.HOME.replace('quiet,', '') + ',partybot=1'

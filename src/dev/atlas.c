@@ -497,7 +497,7 @@ static void hand_floor(const char *dir, int area) {
 	run_new(1);
 	memset(&layer, 0, sizeof layer);
 	layer.arena = layer.sig_room = layer.exit_room = -1;
-	NetLayout lay = { MAP_W, MAP_H, &cell[0][0], NULL, NULL, 0, NULL, 0, 0, 0, 0, 0, 1, &pad[0][0], NULL, 0, NULL, 0, &way[0][0] };
+	NetLayout lay = { MAP_W, MAP_H, &cell[0][0], NULL, NULL, 0, NULL, 0, 0, 0, 0, 0, 1, &pad[0][0], NULL, 0, NULL, 0, &way[0][0], NULL };
 	memset(&tiles_stats, 0, sizeof tiles_stats);
 	if (!netmap_build(area, &lay)) { printf("atlas: the floor was not built\n"); return; }
 	int tw, th;

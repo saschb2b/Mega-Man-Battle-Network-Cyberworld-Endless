@@ -1397,21 +1397,22 @@ He also moves you to the next or the last channel.
 
 #### Finding your way
 
-You arrive in the **welcome plaza**: the Square's landmark in its
-middle, the pad home beside you, the week's portal, the keeper and the
-Board close by. Everyone arrives here, and everyone comes back here. Off three
-of its sides stand warps, BN6's gem pads, each with its part's name over
-it in gold and who is there now ("ARENA: Mira"):
+Everyone arrives in the **welcome plaza** and comes back here between
+trips. Meet by the landmark. The lights on the floor match the signs
+that show where each route leads.
 
-- **Trade Central**, to the upper left: the trade desk, its board of
-  offers beside the warp.
-- **The Arena**, to the upper right: the ring and its stands, the referee
-  at its foot.
-- **The stage**, to the lower left: step up and be seen.
+- **Trade Central** is to the upper left. Check the offers on the
+  board beside the warp or by the clerks.
+- **The Arena** is to the upper right. LIVE means a NetBattle is on.
+  See the referee by the ring to watch.
+- **The stage** is to the lower left. Step into the footlights and
+  cheer with friends.
+- **Weekly** marks the dock below the landmark. The portal shows how
+  many Navis are diving. The way home has its own pier to the right.
 
-Step on a warp and MegaMan beams across; the warp back to the plaza is
-right where he lands. Press **L** and pick **Look around**: MegaMan says
-which way each warp lies and who is in which part.
+The signs show a friend's name or the crowd size when there's no
+event to announce. The gem you arrive on takes you back. Press **L**
+and pick **Look around** to hear who's where.
 
 #### If your connection drops
 
@@ -1483,9 +1484,9 @@ handheld's second display) while you are in the Square.
 
 The welcome plaza with a landmark in its middle (a statue, a monument or
 a giant cybertree, by the server), its board and the pad home, and warps
-to Trade Central, the Arena's ring with its stands, and a stage up a
-stair. The week's portal calls out who logs in, two Navis stroll about
-(one round the landmark, one before the stage) and chat about who's here
+to Trade Central, the Arena's ring with its stands, and a stage.
+In Sky Area, stairs lead up to the stage and the ring. The week's portal calls out who logs in, two Navis stroll about
+(one by the market warp, one before the stage) and chat about who's here
 and what just happened, and every three
 minutes they parade round the landmark: walk with them. A on a tree, the
 landmark, the sign or the board says what it is; the board lists who's

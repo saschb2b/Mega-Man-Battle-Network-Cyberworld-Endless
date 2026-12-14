@@ -23,6 +23,8 @@ uint32_t online_square_hash(void);
 /* The plan the Square was built from (its stage and ring stand raised
  * where the area's maps have stairs). */
 const SquarePlan *online_square_plan(void);
+/* The centre of a place in world units, at its actual height. */
+void online_square_place(int at, int *x, int *y, int *z);
 /* The world middle of warp `k`'s gem in the plaza (`end` 0) or in its
  * part (1). */
 bool online_square_gem(int k, int end, int *x, int *y);

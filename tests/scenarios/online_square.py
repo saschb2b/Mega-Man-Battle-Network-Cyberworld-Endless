@@ -36,16 +36,15 @@ MANY = {
 
 SQUARE = dict(START=online.HOME, SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE})
 
-# (seed 120's Square, square_plan.c's places in the game's world: MegaMan arrives at -4 120, the landmark at 20 44; the
+# (seed 120's Square, square_plan.c's places in the game's world: MegaMan arrives at 84 44, the landmark at 20 44; the
 # warps' gems in the plaza: Trade Central's 20 -148, the Arena's 212 44, the stage's -172 44; the pad's ways: UP+RIGHT is
 # +x, UP+LEFT is -y, DOWN+RIGHT is +y, DOWN+LEFT is -x)
 MANY['walk-to-the-arena'] = dict(SQUARE, STEPS=online.course(
     online.into_square(),
     ('expect', 'part=plaza'),
-    # (walked as a player walks it, round the landmark to the Arena's gem and through it)
-    ('repeat', 'hold DOWN+RIGHT+B 4', 'squarey>=140', 40),
-    ('repeat', 'hold UP+RIGHT+B 6', 'squarex>=116', 60),
-    ('repeat', 'hold UP+LEFT+B 6', 'squarey<=44', 60),
+    # (walked as a player walks it, straight along the inlay to the Arena's gem and through it)
+    ('expect', 'squarex=84'),
+    ('expect', 'squarey=44'),
     ('repeat', 'hold UP+RIGHT+B 6', 'part=arena', 90),
     soon('held=none'),
     ('expect', 'part=arena'),

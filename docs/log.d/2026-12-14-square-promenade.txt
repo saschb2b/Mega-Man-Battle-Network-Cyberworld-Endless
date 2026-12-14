@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-14T23:42:12Z
+* **Update**: online/square/hub.md (the owner’s redesign and the three hubs behind it), online/square/layout.md (the promenade, dock, wings and timed walks), online/square/life.md (live signs, facing and the lights), online/square/dropped-link.md (the matching plan version), code/online.md (the lights), GUIDE.md (finding a friend, a fight or a dive).

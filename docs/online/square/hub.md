@@ -1,12 +1,44 @@
 ---
 type: Feature
 title: "A hub and its parts"
-description: "The Square as a compact hub (`SQUARE_MAKE` 3, after the owner's playtest of 23 October 2026): a welcome plaza with BN6's gem warps to Trade Central, the Arena and the stage, one map's islands."
+description: "The Net Square's shared promenade, weekly dock and three gem warps, how each part shows its activity, and why all four parts share one map (`SQUARE_MAKE` 4)."
 tags: [online]
 generated: { by: claude-code/unrecorded, at: 2026-10-23T14:25:12Z }
 ---
 
 # A hub and its parts
+
+## The December redesign
+
+The owner wanted room to mingle around the landmark and a reason to
+follow each branch. The [layout](layout.md) keeps the short round trips
+of October's Square. Each visitor now lands on the open side of the
+landmark. A lap of the promenade passes the entrances to the market,
+the stands, the performance space and the week's dive. The way home
+has a pier of its own.
+
+Three details shaped the new layout (read 15 December 2026).
+
+- [Square Enix's tour of Rebirth](https://ffvii.square-enix-games.com/en-gb/games/rebirth/world)
+  gives each of the Gold Saucer's seven squares its own attraction.
+  Here the market has an aisle with two side bays, the Arena has two
+  facing ranks of lights and the stage has a long row of footlights.
+  A short sign at the far end of each ride names what to head for.
+- In [Final Fantasy XIV](https://na.finalfantasyxiv.com/lodestone/topics/detail/3a23a8ba13b2c4152681ec4fa5716915b851002f)
+  the Entrance Square attendant knows the event schedule. Here a
+  visitor can read the Square before committing to a trip. A match,
+  offers and weekly divers show on their destinations, and a parade
+  calls visitors back from the wings.
+- [Capcom's account of the Battle Hub](https://blog.playstation.com/?p=369804)
+  puts spectators at the same cabinets as the players. In our Arena
+  the referee stands beside the way up to the ring. When a match is
+  on, the sign there repeats the plaza's LIVE signal. Even if both
+  opponents started elsewhere, visitors can find the stands.
+
+The [Square's life](life.md) describes the signals and how cheers
+change the light show. They use events that already reach every client.
+
+## Why the Square kept its warps
 
 The owner, 23 October 2026, after playing with friends: "they wandered
 off. We didn't see each other in that area quite often. I think this is
@@ -72,7 +104,7 @@ guidance-and-feedback: wayfinding, signposting, feedforward):
 - **Loop** (the session between acts): arrive in the plaza, read the
   warps, choose one, do its one thing, step back on the gem you came in
   on, land in the plaza among everyone again, choose another, or go home
-  from the pad beside the arrival.
+  from the pier.
 - **Patterns**:
   - *Hub and spokes, one door in* (the Gold Saucer's station, a city's
     aetheryte plaza, the Gathering Hub): every Navi arrives in the
@@ -86,8 +118,8 @@ guidance-and-feedback: wayfinding, signposting, feedforward):
     its stands, the stage is the stage.
   - *A warp as an invitation* (feedforward: what awaits, before the
     step): BN6's own gem, which BN6 players already read as a teleport;
-    over it a gold label with the part's name and who is there now
-    ("ARENA: Mira", "TRADE CENTRAL: 3 NAVIS"); its part's own props
+    a sign in the same colour as its lights shows the destination,
+    live activity or the Navis there. Each part's props
     flanking it in the plaza (the Arena's braziers, the stage's
     cybertrees, Trade Central's BBS of offers); the part itself across
     the void, two panels past its warp; the camera's ride across on the
@@ -99,19 +131,16 @@ guidance-and-feedback: wayfinding, signposting, feedforward):
     says which way each warp lies and who is in which part.
   - *Diegetic, not a map*: no map screen and no arrow; the world says it,
     as BN6's nets do.
-- **What stays where**: the week's DeepNet post stays the greeter's, by
-  the Board in the plaza: a dive leaves the Square, as the pad home does,
-  so everything that leaves starts from the plaza (the Gathering Hub's
-  quest counter is at the hub too). The log-in plaza and the plaza are
-  one now. The stage, which shared the plaza's edge, is a part of its
-  own with the GirlNavi on its floor.
+- **Departures**. Both ways out start in the plaza. The week's
+  DeepNet portal stands on its own dock and the home pad on the pier.
+  The stage has its own audience floor where the GirlNavi walks.
 
 **One map, and what the server knows.** The plaza and its three parts
 are islands of one BN6 map, the parts reached only by their gems. Every
 snapshot already carries each Navi's place, so who is in which part is
 counted on each client from the plan (`square_plan_part`), the same on
-every client: the wire and the server are unchanged (protocol v15), and
-only `SQUARE_MAKE` 3 and its hash move with the plan (`protocol.json`'s
+every client: the messages keep their existing formats. Both ends must agree on
+`SQUARE_MAKE` 4 and its hash (`protocol.json`'s
 `square_make` and `square_hash`, which the server's tests hold).
 Separate maps would have needed the server to route snapshots by part,
 and a map loaded with a fade on every warp. A Navi in another part is

@@ -64,9 +64,11 @@ const char *square_look_words(const SquareFacts *f);
 /* The sign by part `part`'s warp in the plaza, checked: what awaits
  * there, and who is there now. */
 const char *square_sign_words(int part, const SquareFacts *f);
-/* The label over a warp's gem: the part it goes to, and how many Navis are
- * there now (`navis`; `name` one of them). */
-void square_warp_label(char *out, size_t n, int part, unsigned navis, const char *name);
+/* The destinations of the Square's signs. The first four are the
+ * parts themselves, the last three the attractions in their order. */
+enum { SQ_DOCK = SQ_PARTS, SQ_HOME, SQ_COUNTER, SQ_STANDS, SQ_APRON, SQ_DESTINATIONS };
+const char *square_route_name(int to);
+void square_route_detail(char *s, size_t n, int to, unsigned navis, const char *name, unsigned activity);
 /* Over the ambient Navis' heads when `together` MegaMen emote together at
  * the landmark or on the stage, and over the first as a parade begins;
  * the greeter's call over his head when four or more do (issue #176). */

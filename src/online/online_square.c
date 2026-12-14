@@ -58,7 +58,7 @@ static const int extra_sprites[SQUARE_ACTORS][2] = { { 6, 62 }, { 6, 69 }, { 7, 
  * stair) */
 static const int prog_at[SQUARE_PROGS] = { SQ_KEEPER, SQ_GREETER, SQ_REFEREE };
 static const int prog_face[SQUARE_PROGS] = { 5, 1, 7 };
-#define ARRIVE_FACE 7      /* MegaMan arrives facing the landmark (grid -x) */
+#define ARRIVE_STEP 20    /* the step BN6 takes after log-in, as after a gem */
 #define WARP_ENTRY 2       /* the first warp's entry in the map's warp list (1 is a layer's exit) */
 
 static SquarePlan plan;
@@ -156,7 +156,7 @@ static void desk(NpcList *npcs, const uint8_t *empty) {
 static bool people(NpcList *npcs) {
 	int x, y;
 	netmap_world(plan.at[SQ_EXIT][0], plan.at[SQ_EXIT][1], &x, &y);
-	exit_x = x + 8; exit_y = y + 8;   /* (the middle of its four panels) */
+	exit_x = x - 16; exit_y = y + 16;   /* (the middle of its four panels) */
 	if (npc_need_sprite(npcs, 7, RETURN_PAD)) npcs->script[npcs->n++] = npc_prop(7, RETURN_PAD, exit_x, exit_y, 0, 0);
 	static const uint8_t empty[TALK_ROOM] = { 2, 0, 0xE6 };
 	talk_room = mapslot_alloc(empty, TALK_ROOM);
@@ -226,7 +226,7 @@ static bool install_square(uint32_t seed) {
 	memset(actors, 0, sizeof actors);
 	memset(extras, 0, sizeof extras);
 	for (int k = 0; k < SQUARE_WARPS * 2; ++k) { gems[k][0] = plan.gem[k / 2][k % 2][0]; gems[k][1] = plan.gem[k / 2][k % 2][1]; }
-	NetLayout lay = { .gw = SQUARE_W, .gh = SQUARE_H, .cell = &cells[0][0], .seed = seed, .pad = &plan.pad[0][0],
+	NetLayout lay = { .gw = SQUARE_W, .gh = SQUARE_H, .cell = &cells[0][0], .seed = seed, .pad = &plan.pad[0][0], .inlay = &plan.inlay[0][0],
 		.props = plan.props, .nprops = plan.nprops, .gems = (const int (*)[2])gems, .ngems = SQUARE_WARPS * 2 };
 	heights(&lay);
 	if (!netmap_build(plan.area, &lay)) return false;
@@ -253,16 +253,17 @@ bool online_square_build(uint32_t seed, uint32_t player_id) {
 	bool ok = install_square(seed);
 	claims_end();
 	if (!ok) return false;
-	int x, y;
-	netmap_world(plan.at[SQ_ARRIVE][0], plan.at[SQ_ARRIVE][1], &x, &y);
-	/* (most of a panel apart by player, so arrivals at once stand apart) */
-	x -= (int)(player_id & 1u) * 24;
-	y -= (int)(player_id >> 1 & 1u) * 24;
+	int x, y, gx, gy;
+	square_plan_arrival(&plan, player_id, &gx, &gy);
+	netmap_world(gx, gy, &x, &y);
 	int cx, cy;
 	netmap_world(plan.at[SQ_CENTER][0], plan.at[SQ_CENTER][1], &cx, &cy);
 	fprintf(stderr, "online: square area %d, arrival at %d,%d, the landmark at %d,%d\n", plan.area, x, y, cx, cy);
 	director_map_label("Net Square", "Net Square");
-	emu_warp(group, number, x, y, ARRIVE_FACE);
+	/* Face the plinth. Start a step out so the automatic walk
+	 * finishes on the chosen panel, clear of the pedestal. */
+	bool side = gy < plan.at[SQ_CENTER][1];
+	emu_warp(group, number, x + (side ? ARRIVE_STEP : 0), y + (side ? 0 : ARRIVE_STEP), side ? 5 : 7);
 	return true;
 }
 
@@ -273,6 +274,13 @@ bool online_square_arrived(void) {
 }
 
 uint32_t online_square_hash(void) { return world_hash; }
+
+void online_square_place(int at, int *x, int *y, int *z) {
+	const int *q = plan.at[at];
+	netmap_world(q[0], q[1], x, y);
+	*z = level_z(q[0], q[1]);
+	if (at == SQ_EXIT) { *x = exit_x; *y = exit_y; }
+}
 
 bool online_square_gem(int k, int end, int *x, int *y) {
 	if (k < 0 || k >= SQUARE_WARPS || end < 0 || end > 1) return false;
@@ -368,15 +376,21 @@ void online_square_peer_pose(unsigned slot, int anim, int sound) {
 	if (sound > 0) sound_once(&actors[slot], sound);
 }
 
-int online_square_actor_ahead(int x, int y, int face) {
-	int dx, dy, best = -1, best_d = 24 * 24;
-	npc_probe(face, &dx, &dy);
-	for (int k = 0; k < SQUARE_WALKERS; ++k) {
-		if (!extras[k].visible) continue;
-		int ex = extras[k].x - (x + dx), ey = extras[k].y - (y + dy), d = ex * ex + ey * ey;
-		if (d < best_d) { best = k; best_d = d; }
+static int person_ahead(const Puppet *people_here, int n, int x, int y, int dx, int dy) {
+	int best = -1, score = 0, z = bn6_player_z();
+	for (int k = 0; k < n; ++k) {
+		const Puppet *a = &people_here[k];
+		if (!a->visible) continue;
+		int d = square_focus(a->x - x, a->y - y, a->z - z, dx, dy);
+		if (d >= 0 && (best < 0 || d < score)) { best = k; score = d; }
 	}
 	return best;
+}
+
+int online_square_actor_ahead(int x, int y, int face) {
+	int dx, dy;
+	npc_probe(face, &dx, &dy);
+	return person_ahead(extras, SQUARE_WALKERS, x, y, dx, dy);
 }
 
 void online_square_peers(const OnlineSnapshot *shown) {
@@ -403,15 +417,9 @@ int online_square_peer_ahead(int x, int y, int face) {
 	 * them waits) */
 	for (int k = 0; k < FIXTURES; ++k) {
 		int fx = fixture[k][0] - (x + dx), fy = fixture[k][1] - (y + dy);
-		if (fx * fx + fy * fy <= fixture[k][2] * fixture[k][2]) return -2;
+		if ((fx + dx) * dx + (fy + dy) * dy > 0 && fx * fx + fy * fy <= fixture[k][2] * fixture[k][2]) return -2;
 	}
-	int best = -1, best_d = 24 * 24;
-	for (int i = 0; i < SQUARE_PEERS; ++i) {
-		if (!actors[i].visible) continue;
-		int ex = actors[i].x - (x + dx), ey = actors[i].y - (y + dy), d = ex * ex + ey * ey;
-		if (d < best_d) { best = i; best_d = d; }
-	}
-	return best;
+	return person_ahead(actors, SQUARE_PEERS, x, y, dx, dy);
 }
 
 bool online_square_peer_position(unsigned slot, int *x, int *y, int *z) {

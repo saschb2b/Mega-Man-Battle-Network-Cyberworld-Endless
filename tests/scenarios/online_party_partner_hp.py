@@ -10,7 +10,7 @@ import scenarios_online as online
 from scenarios_online import soon
 
 NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
-PORTAL = 'place -44 150 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
+PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 MENU = 'hold SELECT 4; hold SELECT+R 4; wait 6; '
 WIN = MENU + 'press DOWN; ' * 4 + 'press A; wait 60'          # the dev menu's Win this battle
 # (not quiet: the battle step goes through BN6's roll; the field's turns a bot's)

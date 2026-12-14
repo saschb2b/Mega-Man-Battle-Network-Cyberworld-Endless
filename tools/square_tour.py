@@ -31,14 +31,14 @@ import trailer_online as online  # noqa: E402
 WORK = os.path.join(ROOT, '.build', 'square-tour')
 
 # (the plan's places from the plaza's middle, square_plan.c: grid x, y)
-ARRIVE = (3, 0)
+ARRIVE = (0, -2)
 # each warp: its part, its gem in the plaza, its gem in its part, and the
 # waypoints there from the arrival round the landmark (BN6 steps MegaMan
 # off a gem as he lands: back onto it is the way back)
 WARPS = [
-    ('trade', (-6, 0), (-11, 0), [(3, -3), (-3, -3), (-3, 0)]),
-    ('arena', (0, -6), (-2, -11), [(3, -3), (0, -3)]),
-    ('stage', (0, 6), (-2, 16), [(3, 3), (0, 3)]),
+    ('trade', (-6, 0), (-11, 0), [(-2, -2), (-2, 0)]),
+    ('arena', (0, -6), (-2, -11), [(0, -3)]),
+    ('stage', (0, 6), (-2, 16), [(2, -2), (2, 2), (0, 2)]),
 ]
 # the pad's eight ways as BN6 walks them, in world units
 WAYS = {'UP': (1, -1), 'UP+RIGHT': (1, 0), 'RIGHT': (1, 1), 'DOWN+RIGHT': (0, 1), 'DOWN': (-1, 1),
@@ -155,6 +155,21 @@ def near(sq, p, reach=20):
     return lambda pos: abs(pos[0] - w[0]) <= reach and abs(pos[1] - w[1]) <= reach
 
 
+def visit(g, sq, part, out):
+    """Walk off the landing to the attraction and back, up and down the stairs on Sky."""
+    if part == 'trade':
+        targets = [(-12, -1), (-12.7, 0)]
+    else:
+        foot, top = (-12, -16) if part == 'arena' else (15, 11)
+        targets = [(-0.5, foot), (-0.5, top)]
+    for target in targets:
+        if steer(g, sq.world(target), most=240) is None:
+            sys.exit(f'{part}: blocked on the way to {target} ({g.log})')
+    g.batch('20;shot ' + os.path.join(out, f'{part}-floor.bmp'))
+    if steer(g, sq.world(targets[0]), most=240) is None:
+        sys.exit(f'{part}: blocked on the way back ({g.log})')
+
+
 def tour(seed, roms):
     out = os.path.join(WORK, str(seed))
     shutil.rmtree(out, ignore_errors=True)
@@ -162,15 +177,22 @@ def tour(seed, roms):
     server = online.Server(os.path.join(WORK, f'server-{seed}'), seed)
     games = []
     try:
-        for name in ('Mira', 'Dex', 'Kei'):
+        for name in ('Kei', 'Mira', 'Dex'):
             games.append(Game(os.path.join(WORK, f'{seed}-{name.lower()}'), name, server.url, roms))
-        mira, dex, kei = games
+        kei, mira, dex = games
         for g in games:
             # (the arrival's words in Lan's HP paged, then onto the gate: --dev online goes at once)
             g.batch('600;' + '6 A;94;' * 6 + 'place 16 72 3;60')
         for g in games:
             wait_log(g, 'online: square area')
+        # Wait for the automatic step, on all three. Staging a visitor
+        # while the log-in beam still owns his feet can leave him in the plaza.
+        for g in games:
+            g.batch('150')
         sq = Square(kei.text())
+        mira.batch('look 2.2,2.9,2.12;45')
+        dex.batch('look 10.1,10.3,10.10;45')
+        kei.batch('90;shot ' + os.path.join(out, 'meet.bmp'))
         # (Mira in the Arena's stands, Dex at Trade Central's desk; then they wait)
         mira.batch('place %d %d 1;60' % sq.world((1, -11)))
         dex.batch('place %d %d 7;60' % sq.world((-13, 0)))
@@ -182,7 +204,7 @@ def tour(seed, roms):
         threads = [threading.Thread(target=idling, args=(g,), daemon=True) for g in (mira, dex)]
         for t in threads:
             t.start()
-        kei.batch('240;shot ' + os.path.join(out, 'plaza.bmp'))
+        kei.batch('180;shot ' + os.path.join(out, 'plaza.bmp'))
         times = {}
         for part, hub, gem, there in WARPS:
             kei.batch('place %d %d 7;30' % sq.world(ARRIVE))
@@ -192,9 +214,14 @@ def tour(seed, roms):
                 shots = os.path.join(out, 'walk')
                 os.makedirs(shots, exist_ok=True)
             for w in there:
-                frames += steer(kei, sq.world(w), shots)
+                took = steer(kei, sq.world(w), shots)
+                if took is None:
+                    sys.exit(f'{part}: blocked at {w} ({kei.log})')
+                frames += took
             # (a panel from its pad: the warp's look from the plaza, its label, its part across the void)
             look = steer(kei, sq.world(((hub[0] + w[0]) / 2, (hub[1] + w[1]) / 2)), shots)
+            if look is None:
+                sys.exit(f'{part}: blocked at the gate ({kei.log})')
             frames += look
             kei.batch('shot ' + os.path.join(out, f'{part}-warp.bmp'))
             took = steer(kei, sq.world(hub), shots, until=near(sq, gem, 40))
@@ -207,6 +234,11 @@ def tour(seed, roms):
             frames += kei.frame - t0
             kei.batch('shot ' + os.path.join(out, f'{part}.bmp'))
             hold(kei, 60, shots)
+            # Visit timed separately, leaving the measured round trip intact.
+            landing = kei.pos()
+            visit(kei, sq, part, out)
+            if steer(kei, landing, most=180) is None:
+                sys.exit(f'{part}: blocked on the landing ({kei.log})')
             way = 0
             took = steer(kei, sq.world(gem), shots, until=near(sq, hub, 40))
             if took is None:
@@ -218,16 +250,24 @@ def tour(seed, roms):
             hold(kei, 40, shots)
             times[part] = (frames, way)
             print(f'seed {seed} (area {sq.area}): the {part}, {frames} frames there from the arrival, {way} back', flush=True)
-        # (the Arena's sign, read; then L's Look around)
+        # Walk to the dive from the plaza.
+        # The dock has room to stand on every side of the portal.
+        kei.batch('place %d %d 5;30' % sq.world(ARRIVE))
+        for target in ((2, -2), (2, 2), (3, 2), (3, 4), (4, 4)):
+            if steer(kei, sq.world(target)) is None:
+                sys.exit(f'seed {seed}: blocked on the way to the dock at {target}')
+        kei.batch('20;shot ' + os.path.join(out, 'dock.bmp'))
+        # Read the Arena sign from the floor on the plaza side.
+
         kei.batch('place %d %d 1;20;6 A;40;shot %s' % (*sq.world((-2, -4)), os.path.join(out, 'sign.bmp')))
         kei.batch('6 A;30;6 A;40;shot ' + os.path.join(out, 'sign-who.bmp'))
-        for _ in range(4):
+        for _ in range(8):
             kei.batch('6 B;20')
         # (the keeper's corner by the way in, the welcome sign before him on the
         # screen, each on the floor (issue #1020); then his words, A from beside him)
         kei.batch('place %d %d 7;30;shot %s' % (*sq.world((4, -1)), os.path.join(out, 'keeper.bmp')))
         kei.batch('place %d %d 1;20;6 A;60;shot %s' % (*sq.world((4, -2.3)), os.path.join(out, 'keeper-talk.bmp')))
-        for _ in range(4):
+        for _ in range(8):
             kei.batch('6 B;20')
         # (L's chat: the strip's hint first, the first time; then Look around, and its pages)
         kei.batch('6 L;60;6 A;60;shot ' + os.path.join(out, 'look.bmp'))

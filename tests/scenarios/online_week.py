@@ -19,7 +19,7 @@ from scenarios_online import soon
 
 NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
 CAST = dict(START=online.HOME, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
-PORTAL = 'place -44 150 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
+PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 
 
 def dive(game=''):

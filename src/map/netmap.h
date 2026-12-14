@@ -31,6 +31,7 @@ typedef struct {
 	const int (*gems)[2];
 	int ngems;
 	const uint8_t *way;     /* 1 on the cells of the way from its arrival to its exit (NULL: none marked): its walkways there are roads where the area's map has that look (netmap_learn.c, road_hues) */
+	const uint8_t *inlay;   /* panels drawn in the walkway material inside a platform (the Square) */
 } NetLayout;
 
 /* How many wall cells of floor (nine panels) a map has at a height for its
