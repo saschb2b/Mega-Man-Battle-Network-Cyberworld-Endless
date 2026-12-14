@@ -3,7 +3,7 @@ type: Design
 title: "SciLab Link Relay and Real Operation"
 description: "Operation Battle (BN4.5/BN5 Real Operation) replicated inside BN6's battle engine as the SciLab Link Relay spawnable event (Protocols 1–3) and an unlocked Battle Lab toggle."
 tags: [game, battle, events]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:25:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:50:32Z }
 ---
 
 # SciLab Link Relay and Real Operation
@@ -120,7 +120,15 @@ into a texture, the same pieces draw straight onto the canvas.
 ## SciLab Link Relay (Protocols 1–3)
 
 Placed off the main path at a detour end (`src/net/net_relay.c`,
-`src/core/run_relay.c`) as a blue SciLab Mr.Prog (`SPR_PROG_BLUE`). The first
+`src/core/run_relay.c`) as a blue SciLab Mr.Prog (`SPR_PROG_BLUE`). Nor
+does it share a layer with [a Virus Battler](../world/level-design/virus-battler.md),
+another blue Mr.Prog off the way: a player on 0.27.0 met both a few panels
+apart and took them for one doubled. The Relay keeps to the acts he leaves
+free, his act's even where the run's extras leave him out (his layer stands
+the same without him), and an endless cycle's
+guaranteed Relay is drawn from those; in the one cycle in about thirty
+whose every act has a Battler (or a Glitch warp or a tournament), that
+cycle has no Relay. The first
 time a profile meets a Relay, Dad calls (`HEARD_REALOP`, `src/layer/relay_words.c`)
 to explain his Real Operation link test. Protocol rank persists across the run
 in BN6 event flags `RELAY_RANK_FLAG` (`0x14F9`–`0x14FA`, 2 bits):

@@ -3,7 +3,7 @@ type: Feature
 title: "Depth lighting: the world lit in 3D"
 description: "Options' Display's Depth lighting (off by default, `depth_lighting` in settings.ini; the code's `voxel_` files, its first name) lights the world as the game runs, on the net, in town and in battle (a sun with soft shadows, shaded sides, a glow, what is far out of focus), and on a net layer rebuilds the picture as columns under a camera a little lower than BN6's: how a frame is read, lifted over the layer's own floor, lit and drawn at the screen's scale, what it costs a frame, where it runs, what it leaves alone, and what is still open."
 tags: [engine, display, options, voxel]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-14T22:40:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:00:00Z }
 sources:
   - id: reference-mod
     resource: "https://github.com/scottcandy34/DramaticShapeVoxelMod-latest"
@@ -54,7 +54,12 @@ show as they always do. The owner asked for the town and battles on
 The HUD stays BN6's own pixels on the canvas, and so does everything the
 engine draws over the picture; the canvas is clear where the world
 shows, and the platform lays it over the voxel picture
-(`platform_set_under`). The HUD is: BG0; BG3 where its priority puts it
+(`platform_set_under`). That picture goes under any present that shows
+its frame: with smooth motion on, the present comes after the frames it
+mixes have ended, so the picture of the last frame or the one before it
+is taken. Held to the frame under way alone, the world showed black
+there and only the HUD drew (0.22.0 to 0.27.0, reported on Windows on
+2026-12-12). The HUD is: BG0; BG3 where its priority puts it
 before BG1 and BG2 (`gba_bg3_front`: a battle's Custom screen, measured
 there as priority 1 over the field's 2 and 3, where a net map's BG3 is
 the sky at priority 3); a sprite on either; a sprite all in the HP's

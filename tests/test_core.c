@@ -9540,25 +9540,32 @@ static void test_group_arc(void) {
 
 static void test_relay(void) {
 	Run before = run;
-	int eligible = 0, relays = 0, guaranteed_ok = 0;
+	int eligible = 0, relays = 0, guaranteed_ok = 0, cycles_free = 0, shared = 0;
 	for (uint32_t s = 1; s <= 300; ++s) {
 		memset(&run, 0, sizeof run);
 		run.seed = s * 2654435761u;
 		run.mode = s % 2 ? RUN_SHORT : RUN_ENDLESS;
-		int in_cycle = 0;
+		int in_cycle = 0, free_acts = 0;
 		for (int d = 1; d <= CYCLE_LAYERS; ++d) {
 			int p = (d - 1) % CYCLE_LAYERS, act = p / 3;
+			/* (nor a Virus Battler's layer: his blue Mr.Prog and the Relay's
+			 * stood a few panels apart, one read as the other doubled) */
 			bool can = p < 18 && p % 3 == 0 && act >= 1 && (run.mode != RUN_SHORT || act <= 2) &&
-				!run_glitch_at(d) && !run_tourney_at(d);
+				!run_glitch_at(d) && !run_tourney_at(d) && !layer_battler(d, LAYER_NORMAL);
 			bool has = run_relay_at(d);
 			CHECK(can || !has, "seed %u: relay on ineligible layer %d", (unsigned)s, d);
 			if (has) { ++relays; ++in_cycle; }
-			if (can) ++eligible;
+			if (can) { ++eligible; ++free_acts; }
 		}
-		if (run.mode == RUN_ENDLESS) guaranteed_ok += in_cycle >= 1;
+		/* (nor with the Battler left out of the run: his layer stands the same without him) */
+		run.extras_off = 1 << EXTRA_BATTLER;
+		for (int d = 1; d <= CYCLE_LAYERS; ++d) shared += layer_battler(d, LAYER_NORMAL) && run_relay_at(d);
+		run.extras_off = 0;
+		if (run.mode == RUN_ENDLESS && free_acts) { ++cycles_free; guaranteed_ok += in_cycle >= 1; }
 	}
 	CHECK(relays > eligible / 5 && relays < (eligible * 2) / 3, "relay rate out of range (%d of %d)", relays, eligible);
-	CHECK(guaranteed_ok == 150, "relay not guaranteed in every Endless cycle (%d/150)", guaranteed_ok);
+	CHECK(cycles_free >= 140 && guaranteed_ok == cycles_free, "relay not guaranteed in every Endless cycle with a free act (%d/%d)", guaranteed_ok, cycles_free);
+	CHECK(shared == 0, "the Relay on %d Battlers' layers with the Battler left out", shared);
 	run = before;
 }
 

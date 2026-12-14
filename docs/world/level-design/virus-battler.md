@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T00:46:47Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:50:32Z }
 ---
 
 # The Virus Battler
@@ -31,7 +31,8 @@ first win pays a chip or a NaviCust program, a later one zenny or
 BugFrags. Each Battler is a Mr.Prog of his own colour (red, blue, orange,
 yellow, gold), never the green one.
 
-**Where he stands** (`src/net/net_pieces.c`, `layer_battler`; placed by
+**Where he stands** (`src/net/net_pieces.c`, `layer_battler`, which asks
+`src/core/run_battler.c`'s `run_battler_at` for the act; placed by
 `src/net/net_gen.c`'s `place_battler`). On an act's first layer, from the
 second act to the last before the Nest: each of those acts holds one by a
 coin of the run's seed, and where no coin came up, one of them anyway, so
@@ -43,7 +44,10 @@ shorter one, else a room), as BN6's Battlers stand off the way. The
 Battler is BN6's by how far the act is through its net: the endless
 net's second act has the first, its sixth the fifth (Mettaur and BlastMan
 last of all); the short net's second act the first, its third the fifth;
-a later cycle's acts the fifth. Never on a side layer, a trip back, a
+a later cycle's acts the fifth. His layer holds no other Mr.Prog's event:
+[SciLab's Link Relay](../../game/real-op.md) keeps off it (a player on
+0.27.0 met both, two blue Mr.Progs a few panels apart, and took them for
+one doubled). Never on a side layer, a trip back, a
 guardian's layer or a dark one. He wears his own Mr.Prog, set by BN6's own
 NPC command, which gives his sprite its colour (`npc_variation`).
 
