@@ -22,6 +22,7 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## The releases
 
+- [Cyberworld Endless 0.28.0](v0.28.0.md): The net's set pieces, back where they belong.
 - [Cyberworld Endless 0.27.0](v0.27.0.md): Real Operation.
 - [Cyberworld Endless 0.26.0](v0.26.0.md): Legends of the older Net.
 - [Cyberworld Endless 0.25.0](v0.25.0.md): Choose your way.
