@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-14
+* **Update**: game/real-op.md (the Relay keeps off a Virus Battler's layer, its guarantee drawn from the acts left free), world/level-design/virus-battler.md (his act decided in `run_battler.c`; no Relay on his layer), code/core.md (`run_battler.c`, and the Relay's exclusions).
 * **Update**: engine/voxel.md (the picture under the canvas goes under smooth motion's present too, which comes after the frames it mixes; the world had shown black there).
 
 ## 2026-12-13
