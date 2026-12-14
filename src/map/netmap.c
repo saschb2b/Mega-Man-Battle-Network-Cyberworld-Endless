@@ -789,7 +789,7 @@ static uint16_t *look_map(Learned *L, int tw, int th) {
 bool netmap_look(int area, NetmapLook *out) {
 	memset(out, 0, sizeof *out);
 	const NetAreaDef *na = net_area_def(area);
-	if (!nm_cur || !nm_last.map || in_256 || !na || area_src_bpp8(na->xrom, na->group, na->number)) return false;
+	if (!nm_cur || !nm_last.map || !na || area_src_bpp8(na->xrom, na->group, na->number)) return false;
 	const NetLayout *cur = nm_cur;
 	MapPlace place = nm_place;
 	AreaFlags flags = flags_now();
@@ -807,6 +807,7 @@ bool netmap_look(int area, NetmapLook *out) {
 		out->map = look_map(L, last.tw, last.th);
 		level_look = false;
 		out->tw = last.tw; out->th = last.th;
+		out->overlay_only = in_256;
 		out->scenery = netmap_scenery;
 		out->sides = netmap_sides();
 		ok = out->map && area_src_vram(L->def->xrom, L->def->group, L->def->number, &out->gfx);
@@ -913,6 +914,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	}
 	for (int i = 0; i < layer.nstairs; ++i) lock(locked, layer.stair[i].x, layer.stair[i].y, stair_w(&layer.stair[i]), stair_h(&layer.stair[i]), 2);
 	lock_pieces(locked);
+	layer_keep_heart(locked);
 	/* (and in another game's area, the way's floor: its maps' walkways are
 	 * one panel wide, and the legalizer wore the way's widened walkways
 	 * back to one wide, stepped them aside and cut their mouths off a

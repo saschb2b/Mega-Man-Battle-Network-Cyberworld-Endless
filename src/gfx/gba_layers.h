@@ -61,6 +61,11 @@ enum { GBA_OBJ_DRAWN = 1, GBA_OBJ_BLOB };
  * a pixel at a time. */
 void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]);
 
+/* A net map's paintable pixels, one byte each: 1 floor (BG1 or BG2),
+ * 3 sky, GBA_LAYER_OBJ over any sprite (pads and shadows included), 0
+ * over BG0. No colour reads or full GbaLayers needed. */
+void gba_field_mask(const GbaVideo *v, uint8_t *mask);
+
 /* False in a mode other than 0 (its backgrounds are not tile maps alone). */
 bool gba_layers(const GbaVideo *v, GbaLayers *out);
 /* ... in two steps: the sprites, then the backgrounds' rows `from` to `to`

@@ -148,6 +148,11 @@ typedef struct { int x, y, dir, len; } NetLane;
  * map's walls. */
 #define MAX_PATHS 1
 
+/* The Glitch layer's copy at the end of its own detour. The panel
+ * it leaves from, DIR_* into it, and its half width (0 if absent). */
+typedef struct { int x, y, dir, radius; } NetHeart;
+void layer_keep_heart(uint8_t keep[MAP_H][MAP_W]);
+
 typedef struct {
 	uint8_t cell[MAP_H][MAP_W];
 	uint8_t level[MAP_H][MAP_W];   /* 1: a raised room's floor */
@@ -168,6 +173,7 @@ typedef struct {
 	int ante;                      /* the room before it, with the last services */
 	int ring, ring_dir;            /* a tournament's ring, a platform of its own by one bridge (docs/game/tournament.md), -1 none;
 	                                  DIR_* from the room its bridge leaves into it */
+	NetHeart heart;
 	int arena_dir;                 /* DIR_* from the antechamber into the arena */
 	int layout;                    /* LAYOUT_* (net_layouts.h) */
 	NetProp props[MAX_PROPS];

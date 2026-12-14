@@ -44,6 +44,7 @@ extern uint32_t reg[64];
 extern uint8_t ewram[1024 * 256 * 2];   /* the work RAM, then its code's marks */
 extern uint8_t iwram[1024 * 32 * 2];    /* the internal RAM's code marks, then the RAM */
 extern uint8_t vram[1024 * 96];
+extern uint16_t io_registers[512];
 extern uint8_t *memory_map_read[8 * 1024];
 uint32_t read_memory8(uint32_t address);
 uint32_t read_memory16(uint32_t address);
@@ -108,6 +109,9 @@ static void ram_code_check(uint32_t a) {
 }
 
 static uint8_t raw_read8(uint32_t a) {
+	/* BG0..3 scroll is write-only on the bus. Like mGBA's raw reads,
+	 * let the renderer see the offsets the core actually used. */
+	if (a >= 0x04000010u && a < 0x04000020u) return ((const uint8_t *)io_registers)[a - 0x04000000u];
 	if (is_rom(a)) return memory_map_read[a >> 15][a & (PAGE - 1)];
 	uint8_t *p = ram_at(a);
 	if (p) return *p;
@@ -335,8 +339,9 @@ bool emu_video_layer_shown(unsigned id) { (void)id; return true; }
 /* (the 3DS's 3D screen's alone: none on the PSP) */
 void emu_after_frame(void (*step)(void)) { (void)step; }
 const uint8_t *emu_memory(uint32_t a, uint32_t len) {
-	(void)a;
-	(void)len;
+	/* A Glitch layer reads the displayed tiles in place, as on mGBA. */
+	uint32_t off = a - 0x06000000u;
+	if (ready && off < sizeof vram && len <= sizeof vram - off) return vram + off;
 	return NULL;
 }
 bool emu_drawing;

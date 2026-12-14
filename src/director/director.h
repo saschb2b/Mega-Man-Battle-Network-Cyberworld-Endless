@@ -167,8 +167,8 @@ void director_megaman_hp(int *hp, int *max);
  * in the core's frame `px` (240 x 160, the core's own pixels), and its
  * phase, par, banner and command menu over the picture. */
 void director_tint_board(uint32_t *px);
-/* A Glitch layer's glitches over the core's frame `px`, read-only: rows
- * torn, blocks slipped, colours turned (glitch.c, docs/game/glitch-layer.md) */
+/* The Glitch layer's tears and its copy over the core's frame `px`
+ * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
 void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
 /* The rival's duel: its clock against ProtoMan's time, in battle (docs/game/rival.md). */

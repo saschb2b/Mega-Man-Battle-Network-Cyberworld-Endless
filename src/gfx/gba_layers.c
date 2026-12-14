@@ -178,19 +178,22 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, 
 	return any;
 }
 
-void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]) {
+/* With no selection, protect every sprite, including the ones that lie
+ * down and the translucent ones. Stereo selects standing bodies alone. */
+static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, uint8_t *drew) {
 	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
 	memset(mask, 0, W * H);
-	memset(drew, 0, GBA_OBJS);
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		Obj o;
-		if (!want[n] || !obj_read(v, n, &o) || (o.a0 >> 10 & 3u) != 0 || (o.a2 >> 10 & 3u) == 3) continue;
-		if (obj_blob(v, &o, flat)) {
+		uint8_t value = want ? want[n] : GBA_LAYER_OBJ;
+		if (!value || !obj_read(v, n, &o)) continue;
+		if (want && ((o.a0 >> 10 & 3u) != 0 || (o.a2 >> 10 & 3u) == 3)) continue;
+		if (want && obj_blob(v, &o, flat)) {
 			drew[n] = GBA_OBJ_BLOB;
 			continue;
 		}
 		if (!o.turned) {
-			if (plain_mark(v, &o, flat, want[n], mask)) drew[n] = GBA_OBJ_DRAWN;
+			if (plain_mark(v, &o, flat, value, mask) && drew) drew[n] = GBA_OBJ_DRAWN;
 			continue;
 		}
 		for (int iy = 0; iy < o.bh; ++iy) {
@@ -200,9 +203,30 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 				int sx = o.x0 + ix, tx, ty;
 				if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
 				uint8_t *m = &mask[sy * W + sx];
-				if (!*m || (want[n] == 2 && *m != 2)) *m = want[n];
-				drew[n] = GBA_OBJ_DRAWN;
+				if (!*m || (value == 2 && *m != 2)) *m = value;
+				if (drew) drew[n] = GBA_OBJ_DRAWN;
 			}
+		}
+	}
+}
+
+void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]) {
+	memset(drew, 0, GBA_OBJS);
+	mark_objects(v, want, mask, drew);
+}
+
+void gba_field_mask(const GbaVideo *v, uint8_t *mask) {
+	GbaBg text = gba_bg(v->io, 0), back = gba_bg(v->io, 1), front = gba_bg(v->io, 2);
+	uint8_t hud[W], a[W], b[W];
+	if (gba_rd16(v->io, 0) & 0x1000u) mark_objects(v, NULL, mask, NULL);
+	else memset(mask, 0, W * H);
+	for (int y = 0; y < H; ++y, mask += W) {
+		gba_screen_row(v->vram, &text, 0, y, W, hud);
+		gba_screen_row(v->vram, &back, 0, y, W, a);
+		gba_screen_row(v->vram, &front, 0, y, W, b);
+		for (int x = 0; x < W; ++x) {
+			if (hud[x]) mask[x] = 0;
+			else if (!mask[x]) mask[x] = a[x] || b[x] ? 1 : 3;
 		}
 	}
 }

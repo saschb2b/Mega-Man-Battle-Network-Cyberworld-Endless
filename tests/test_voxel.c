@@ -5,6 +5,7 @@
 
 #include "gba_layers.h"
 #include "gba_world.h"
+#include "glitch_field.h"
 #include "voxel.h"
 
 static int failures;
@@ -60,6 +61,63 @@ static void test_layers(void) {
 	CHECK(!gba_bg3_front(io), "layers: BG3 level with BG1 is the sky");
 	put16(io, 0x00, 0x1241);
 	CHECK(!gba_layers(&(GbaVideo){ vram, oam, io, pal }, &l), "layers: mode 1 is refused");
+}
+
+/* A blended floor and a sprite can have the same high byte on the core's
+ * picture. The Glitch layer must still leave the sprite and text whole. */
+static void test_field_mask(void) {
+	static uint8_t mask[240 * 160];
+	video_make();
+	GbaVideo v = { vram, oam, io, NULL };
+	put16(oam, 0, 4 | 1 << 10);
+	put16(oam, 4, 2 | 3 << 10);
+	gba_field_mask(&v, mask);
+	CHECK(mask[0] == 1 && mask[8] == 3 && mask[4 * 240 + 4] == GBA_LAYER_OBJ, "glitch: floor, sky and a translucent sprite");
+	put16(io, 0x14, 4);
+	gba_field_mask(&v, mask);
+	CHECK(mask[3] == 1 && mask[4] == 3, "glitch: a half tile of scroll");
+	put16(io, 0, 0x1340);
+	put16(io, 8, 0x0900);
+	put16(vram, 0x4800, 1);
+	gba_field_mask(&v, mask);
+	CHECK(!mask[0] && !mask[4 * 240 + 4] && mask[4 * 240 + 8] == GBA_LAYER_OBJ, "glitch: BG0 above both floor and sprite");
+}
+
+/* One synthetic look. Moving the camera by a fraction of a tile, or
+ * drawing a window of the map on another thread, keeps the same pixels
+ * at the same place in the world. */
+static void test_glitch_field(void) {
+	enum { W = 160, H = 96 };
+	static uint32_t whole[W * H], part[W * H];
+	static uint8_t mask[W * H];
+	static uint16_t entries[2 * 24 * 16];
+	uint8_t tiles[32];
+	memset(tiles, 0x21, sizeof tiles);
+	for (int i = 0; i < 24 * 16; ++i) entries[i] = 1;
+	NetmapLook look = { entries, 24, 16, { { tiles }, { sizeof tiles }, { 32 }, { 0 }, 6 } };
+	put16(look.gfx.pal, 2, 0x1F);
+	put16(look.gfx.pal, 4, 0x3E0);
+	GlitchField f = { .looks = &look, .n = 1, .seed = 3, .tick = 113, .x = -80, .y = -48,
+		.sx = 80, .sy = 48, .arms = true, .tip = { { -64, 13 }, { 58, 36 } }, .strength = 82, .shown = -1 };
+	memset(mask, 1, sizeof mask);
+	mask[0] = 0;
+	mask[48 * W + 80] = GBA_LAYER_OBJ;
+	for (int i = 0; i < W * H; ++i) whole[i] = part[i] = 0xFF202020u;
+	glitch_field_draw(&f, &(GbaWindow){ 0, 0, W, H, W, whole, NULL }, mask, NULL);
+	CHECK(whole[0] == 0xFF202020u && whole[48 * W + 80] == whole[0], "glitch: HUD and body over the pulse");
+	int red = 0, green = 0;
+	for (int i = 0; i < W * H; ++i) {
+		red += (whole[i] & 255) > 145 && (whole[i] >> 8 & 255) < 70;
+		green += (whole[i] >> 8 & 255) > 145 && (whole[i] & 255) < 70;
+	}
+	CHECK(red > 80 && green > 80, "glitch: both colours from the borrowed tiles, %d red, %d green", red, green);
+	f.x += 5; f.sx -= 5;
+	int at = 23 * W + 5;
+	glitch_field_draw(&f, &(GbaWindow){ 0, 23, W - 5, H - 23, W, part + at, NULL }, mask + at, NULL);
+	for (int y = 23; y < H; ++y) {
+		int i = y * W + 5;
+		CHECK(!memcmp(whole + i, part + i, (W - 5) * sizeof *part), "glitch: world row %d moved with the camera", y);
+	}
 }
 
 static void test_world(void) {
@@ -193,6 +251,8 @@ int test_voxel(void) {
 	failures = 0;
 	test_layers();
 	test_world();
+	test_field_mask();
+	test_glitch_field();
 	test_lift();
 	test_light_and_draw();
 	return failures;

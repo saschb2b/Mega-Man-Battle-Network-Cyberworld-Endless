@@ -15,6 +15,9 @@ sources:
   - id: code
     resource: "src/scenes/scene_title.c (the backdrops' mosaic), src/director/liberation_way.c (a portal recoloured on the frame), src/director/battle_spare.c (a battle ended as BN6's draw), src/net/net_services.c (the dark warp's roll), src/director/director_state.h (D.seen)"
     title: "What the engine already has"
+  - id: heart
+    resource: "src/net/net_glitch.c, src/director/glitch.c, src/director/glitch_field.c, src/gfx/gba_layers.c, tests/scenarios/extras_glitch.py"
+    title: "The copy's circuit, its signal and the walk back out"
 ---
 
 # The Glitch layer
@@ -189,11 +192,11 @@ reaching stage 2 to 4 without a detour; by the data taken it stays at 0.)
 
 | Stage | Its look | Its battles | Said |
 | --- | --- | --- | --- |
-| 0 | the layer's own; now and then a band of rows torn sideways for a few frames | the layer's depth, as any layer's | on arrival, three boxes |
-| 1 | tears more often; blocks of the picture slipped by a tile | as 0 | |
-| 2 | **flips**: the whole layer shown in another area's look for a moment, under BN6's mosaic in and out, as the title changes its backdrops; colours turned in bands | each battle a group of any area's or net's families ([Encounter groups](progression/encounter-groups.md); a visitor in each, before them) | "The floor turned into another area!" |
+| 0 | tears already open on other areas, widening with each pulse from the copy | the layer's depth, as any layer's | on arrival, three boxes |
+| 1 | wider tears, the borrowed rows slipping by a tile in bursts | as 0 | |
+| 2 | **flips** into another area's look across the whole floor where the tile formats match, colours turned in bands | each battle a group of any area's or net's families ([Encounter groups](progression/encounter-groups.md); a visitor in each, before them) | "The floor turned into another area!" |
 | 3 | flips longer and more often | an act deeper | "The viruses here... They're getting stronger!" |
-| 4 | flips every second or two | as 3 | "Something's at the middle of all this!" |
+| 4 | the widest tears, bursts a second or two apart | as 3 | "Something's at the middle of all this!" |
 
 **The flips are BN6's own renderer.** A layer is a BN6 map whose tile
 set, palette and tile map the engine writes (`netmap.c`). As the map is
@@ -206,7 +209,7 @@ themselves: [the net maps' rows](../rom/net-maps.md)). As the Glitch
 layer begins, the engine picks up to three other areas' tiles for its
 floor as it stands (`netmap_look`: the areas that draw the run's this
 run, BN5's among them where its ROM is there, the layer's own props left
-out; two on the 3DS), and a flip writes a look's tile sets and colours
+out, two looks on the 3DS and PSP), and a flip writes a look's tile sets and colours
 into VRAM and the palette buffer in one director step and its tile map
 into BN6's buffer and the screen maps in the next (`glitch_look.c`): the
 frame between, one area's tile map read with the other's tiles, is the
@@ -224,12 +227,31 @@ stood black in its flips before (captured since: a flip into it, a totem
 in its colours). The scripts do not run on a flip, so those banks stay at
 that frame.
 
-**The tears, slips and turned colours are the frame's**, drawn after BN6
-has drawn it as the dark way's portal is recoloured (`liberation_way.c`):
-the frame alone changes, the backdrop, the sprites (told by mGBA's top
-layer byte directly, falling back to the OBJ palette on gpSP) and a chat
-box's rows left whole, decided in the update and read in the draw
-(`glitch.c`).
+**The tears stay open between flips.** A tear shows the other area's
+floor at that very place. Its edges slip sideways in short strips. The
+next pulse opens it wider and brings a different area through. Each cut
+stays on its panels as the camera moves. When the whole map flips, the
+tears favour the other looks. A 256-colour floor can show 16-colour
+looks this way too, keeping its own tiles and palette in VRAM.
+
+The director reads the displayed scroll, backgrounds and sprite shapes
+at the update (`glitch.c`, `gba_field_mask`). On Sky HP the blended floor
+and MegaMan can carry the same top byte in the core's picture. Going by
+that byte left the floor untouched and turned a whole rectangle of it
+round the copy. The mask now protects the sprites, BG0 and the rows of
+an open chat box. The cuts paint only where the actual map has a pixel.
+[Depth lighting](../engine/voxel.md) reads the same cuts on its separate
+map and sky before raising the floor. Neither draw advances the effect.
+
+**The signal** runs out from the copy in a broken diamond every 128 map
+frames. The sky darkens and streaks pass behind the paths. Within 14
+panels of the copy the tears open wider with every step towards it, even
+before MegaMan takes a single data. The strength in hundredths is 8,
+plus 7 per stage, plus up to 64 by proximity. Walking away takes that
+last part back out. The [scenario](../devtools/scenarios.md)
+`extras-glitch/towards-the-heart` checks both directions at stage zero.
+The stage alone still decides the words and the battles. Deleting the
+copy quiets the whole layer, including on CONTINUE.
 
 **Its data** stand where any layer's do, their content as data of a
 deeper layer by how far off the way they lie, decided as the layer is
@@ -240,9 +262,29 @@ deeper, and the farthest of them two acts deeper on any layout; the
 
 ## The copy at its heart
 
+**The approach** (14 December 2026). The owner wanted the end of the
+detour to feel as corrupted as the walk to it. A circuit of floor
+branches off a detour, two unequal arms curling back around the copy's
+platform across open sky. At their tips two columns break into cyan and
+pink packets. A charge jumps from them to the copy just before the wave
+leaves its feet. The middle stays straight, clear all the way to A. The
+[way on](ways-on.md) still goes to the return pad.
+
+`net_glitch.c` tries the forked circuit seven panels across and eight
+deep, then a five by six version. It turns the shape to fit the free
+space, favouring the deepest detour and a walk already lined up with
+the entrance. It checks the actual tile map budget and reserves the
+floor and its openings before the rest of the pieces are placed. The
+[generator](../world/level-design/generator.md) retries a crowded layout
+on its usual sequence of seeds, keeping the services the fork read.
+If all attempts fail, the copy can still take an existing detour end or
+a spare room. A 600-seed walkability check with the unit tests' surface
+kit found 521 full circuits and 79 compact ones. All had a walk onto
+the panel before the copy with the solid objects in place.
+
 The run's guardians are the Nest's copies ([the rival](rival.md)). At the
-Glitch layer's heart, the farthest end of its detours, stands one that
-went wrong: copies written over each other. On the layer it is its first
+Glitch layer's heart stands one that went wrong, copies written over
+each other. On the layer it is its first
 form's body, its colours turned and torn as the warp's are. Talked to, it
 names what its data holds (the three chips) and asks; it never blocks
 the exit and never moves. A later talk on the layer, after a No or a run
@@ -449,7 +491,8 @@ channels the glitch had not touched, each telling the player something
 or costing nothing at the floor. Sprites flickering, words corrupted,
 frames stuttering, a Mystery Data's colour as a timing gamble (it moves
 the economy's bands) and two looks on the floor at once (VRAM's room
-unmeasured) were left.
+unmeasured) were left then. The tears above now show several looks
+together by reading their tiles outside VRAM.
 
 **Towards the heart** (`glitch.c`, `heart_near`): within 14 panels of
 the copy (448 world units, walking across) the glitches come up to twice

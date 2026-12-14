@@ -3,13 +3,16 @@
  * further MegaMan explores it, and the copy at its heart. The director's
  * part: the layer's stage, the glitches it schedules and draws, its
  * battles, the copy's fight and prize (glitch.c), and the other areas'
- * looks flipped onto its floor (glitch_look.c). */
+ * looks flipped onto its floor (glitch_look.c) and showing through its
+ * tears (glitch_field.c). */
 #ifndef CW_GLITCH_H
 #define CW_GLITCH_H
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+
+#include "gba_world.h"
 
 /* How far a Glitch layer has come apart: 0 on arrival to GLITCH_STAGES - 1,
  * by the share of its Mystery Data taken; it never falls. */
@@ -21,6 +24,8 @@ void glitch_layer_begin(void);
 /* Each director frame on the map: the stage, the next glitch scheduled,
  * the stage's words */
 void glitch_update(void);
+/* The same tears on depth lighting's map and sky, before the lift. */
+void glitch_world(const GbaWindow *win, const uint32_t *lut);
 /* The next random battle on a Glitch layer: its depth (an act deeper from
  * stage 3) and whether it is a group of any area's or net's families
  * (from stage 2: an encounter group in the area's own battle's place,
@@ -29,7 +34,8 @@ void glitch_update(void);
 void glitch_battle(int *depth, bool *mixed);
 /* The Glitch layer in a state's words (director_describe; tests/scenarios'
  * extras_glitch): `glitchwarp here` on the layer that holds its warp, none
- * elsewhere; on a Glitch layer its stage (`glitchstage` 0-4), the share of
+ * elsewhere; on a Glitch layer its stage (`glitchstage` 0-4), the visual
+ * strength (`glitchsignal` 0-100), the share of
  * its data taken, the stages said, its looks, the flips since it began and the look on the floor
  * (`glitchlook` own or 0-2), the glitch under way (`glitchfx`), what its
  * next battle is (`glitchbattles` own, mixed or deeper), `glitched on` or
@@ -54,12 +60,8 @@ void glitch_music(int u);
 void glitch_music_whole(void);
 
 /* (glitch_look.c) The layer's other looks, made as it begins: the same
- * floor in up to three other areas' tiles, from the areas that draw the
- * run's (not `own`, the layer's), the `nfirst` areas in `first` first (dev,
- * glitchlook=: any area, another game's area N as -1 - N); and freed */
-void glitch_looks_make(int own, const int *first, int nfirst);
+ * floor in up to three other areas' tiles (glitch_field.h). */
 void glitch_looks_free(void);
-int glitch_looks(void);
 /* ... look `k` flipped in (-1: the layer's own back), its tiles and colours
  * now and its tile map at the next update; the look on screen (-1 its own) */
 void glitch_look_flip(int k);

@@ -22,6 +22,7 @@
 #include "director_state.h"
 #include "emu.h"
 #include "gamecall.h"
+#include "glitch_field.h"
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
@@ -102,7 +103,7 @@ static int candidates(int *out, int max, int own, const int *first, int nfirst) 
 	return n;
 }
 
-void glitch_looks_make(int own, const int *first, int nfirst) {
+void glitch_looks_make(GlitchField *field, int own, const int *first, int nfirst) {
 	glitch_looks_free();
 	int areas[2 * BIOME_COUNT + 4], n = candidates(areas, 2 * BIOME_COUNT + 4, own, first, nfirst < 4 ? nfirst : 4), got[LOOKS];
 	uint32_t t0 = SDL_GetTicks();
@@ -115,6 +116,8 @@ void glitch_looks_make(int own, const int *first, int nfirst) {
 			xbackdrop_palette_first(areas[i], L.look[L.n].gfx.pal, L.look[L.n].gfx.npal);
 			got[L.n++] = areas[i];
 		}
+	field->looks = L.look;
+	field->n = L.n;
 	L.own_bg = xbackdrop_map_record(D.group, D.number);
 	printf("glitch: %d looks of other areas (", L.n);
 	for (int k = 0; k < L.n; ++k) printf("%s%d", k ? ", " : "", got[k]);
@@ -129,8 +132,6 @@ void glitch_looks_make(int own, const int *first, int nfirst) {
 		}
 	L.hi = (L.hi + 3) & ~3u;
 }
-
-int glitch_looks(void) { return L.n; }
 
 int glitch_look_shown(void) { return L.shown; }
 
