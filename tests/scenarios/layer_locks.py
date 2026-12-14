@@ -96,7 +96,7 @@ MANY = {
     # and press A at the wall, on each side of both world axes in Seaside.
     **{f'rush-gap-bn6-{way}': rush_bridge(f'{RUN} --seed {seed} --net-biome 1 --dev quiet,settings,pieces=2',
                                         'by gap; wait 10; hold AHEAD 30; wait 10')
-       for way, seed in [('plus-x', 1), ('minus-x', 2), ('plus-y', 3), ('minus-y', 11)]},
+       for way, seed in [('plus-x', 2), ('minus-x', 3), ('plus-y', 12), ('minus-y', 1)]},
     # ... and without: no Rush, and the gap holds MegaMan on his side
     'rush-gap-without-food': dict(START=GAP, STEPS=ARRIVE + [
         ('expect', 'rushfood=0'),

@@ -22,7 +22,7 @@ STEPS = [
     ('expect', 'viruses=0'),                  # a Navi is no virus of the tally
     ('expect', 'known=yes'),                  # battle data on him, from here on
     ('expect', 'data=hidden'),
-    ('until', 'chat=open', 600),              # his last word
+    ('repeat', 'wait 5', 'chat=open', 120),   # the pilot can page his last word between two 60-frame reads
     ('until', 'data=fresh|data=waiting', 600),
     ('expect', 'exitpad=shut'),               # not before his data is taken
     ('until', 'screen=reward-pick', 2000),

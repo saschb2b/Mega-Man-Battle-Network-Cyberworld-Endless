@@ -112,7 +112,7 @@ Through the game-design skill:
 | Area | Signatures (weight) | After |
 | --- | --- | --- |
 | Central | crater 50, plaza 50 | Central Area 3's field round a pit; Central Area 1's big field |
-| Seaside | field 50, lagoon 50 | its one great field with ragged edges; the same round a pool of the void, where Seaside Area 2's field holds a field of its arrow panels ([Arrow lanes](arrow-lanes.md)) |
+| Seaside | field 50, lagoon 50 | a [waterfront](generator.md) with two banks and boardwalks, open or round a pool of the void, where Seaside Area 2's field holds a field of its arrow panels ([Arrow lanes](arrow-lanes.md)) |
 | Sky | ring 50, plaza 50 | Sky Area 3's ring road (round its coloured fields; here round a sunken middle, a pad in it on a bridge); its pods grown to an octagon |
 | Green | grove 60, plaza 40 | Green Area 2's field with the giant cybertree at its back; Green Area 1's grass field with holes in it (seen in its map) |
 | Graveyard | slab 60, ring 40 | its great slab with a line of holes, the monument past its back; a slab round one hole (its loops are holes punched in its slabs) |
@@ -122,7 +122,8 @@ Through the game-design skill:
 | Comps, homepages | plaza 50, cross 50 (Robot Control 60, 40) | a plaza square, octagonal on the homepages, ragged on the Judge Tree; the Aquarium's a glass pool its pads' size, Mr. Weather's and CopyBot's a plaza alone (a hole or a plus in Mr. Weather's slab its art draws in pieces) |
 
 - **Its size**: 8 to 13 panels a side by the layer's size (a ring 11, a
-  plus 11 or 13, Seaside's fields 10 to 12).
+  plus 11 or 13). Seaside's waterfront starts with 11, 13 or 15
+  panels on each axis before the banks go on.
 - **None where the art has no big room**: BN5's Science Labs and Oran
   Isle draw every room as their small hubs (`LayerKit.hub_rooms`). A
   signature bigger than those came out flat and in pieces of other

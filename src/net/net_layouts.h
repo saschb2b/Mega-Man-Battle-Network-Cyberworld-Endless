@@ -21,6 +21,9 @@ enum {
 	LAYOUT_COUNT
 };
 
+/* The field or the stepped route on Seaside's own wide floor. */
+void layout_seaside(bool route, int size, int sig);
+
 /* One of the area's layouts, from the generator's random numbers, or
  * `layout_forced` when that is set (tools and tests; -1 otherwise). */
 int layout_pick(int biome);

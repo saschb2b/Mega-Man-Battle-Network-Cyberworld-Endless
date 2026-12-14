@@ -971,6 +971,10 @@ void layout_build(int layout, int biome, int size, int sig, const PlateProfile *
 	layer.sig = sig;
 	layer.sig_room = -1;
 	layer.streets = false;
+	if (layer.waterfront && (layout == LAYOUT_ROUTE || layout == LAYOUT_FIELD)) {
+		layout_seaside(layout == LAYOUT_ROUTE, size, sig);
+		return;
+	}
 	switch (layout) {
 	case LAYOUT_FIELD: field(biome, size, sig, town); break;
 	case LAYOUT_LADDER: ladder(biome, size, sig, plates); break;
