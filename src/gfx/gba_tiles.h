@@ -22,6 +22,17 @@ static inline GbaBg gba_bg(const uint8_t *io, unsigned b) {
 		cnt >> 14, gba_rd16(io, 0x10u + 4u * b) & 0x1FFu, gba_rd16(io, 0x12u + 4u * b) & 0x1FFu };
 }
 
+/* A four-bit tile row, including one in a decoded block outside VRAM. */
+static inline void gba_tile_row4(const uint8_t *p, unsigned e, uint8_t out[8]) {
+	bool flip = (e & 0x400u) != 0;
+	unsigned bank = (e >> 12) * 16u;
+	for (int i = 0; i < 4; ++i) {
+		unsigned lo = p[i] & 15u, hi = (unsigned)p[i] >> 4;
+		out[flip ? 7 - 2 * i : 2 * i] = (uint8_t)(lo ? bank + lo : 0u);
+		out[flip ? 6 - 2 * i : 2 * i + 1] = (uint8_t)(hi ? bank + hi : 0u);
+	}
+}
+
 /* Screen entry `e`'s tile at its row `ty`, flipped as the entry says:
  * the eight pixels' palette indices into `out` (0 clear) */
 static inline void gba_tile_row(const uint8_t *vram, const GbaBg *b, unsigned e, unsigned ty, uint8_t out[8]) {
@@ -33,12 +44,7 @@ static inline void gba_tile_row(const uint8_t *vram, const GbaBg *b, unsigned e,
 		return;
 	}
 	const uint8_t *p = &vram[(b->chars + (e & 0x3FFu) * 32u + ty * 4u) & 0xFFFFu];
-	unsigned bank = (e >> 12) * 16u;
-	for (int i = 0; i < 4; ++i) {
-		unsigned lo = p[i] & 15u, hi = (unsigned)p[i] >> 4;
-		out[flip ? 7 - 2 * i : 2 * i] = (uint8_t)(lo ? bank + lo : 0u);
-		out[flip ? 6 - 2 * i : 2 * i + 1] = (uint8_t)(hi ? bank + hi : 0u);
-	}
+	gba_tile_row4(p, e, out);
 }
 
 /* The `w` pixels from the frame's (x0, y) of a background's own screen

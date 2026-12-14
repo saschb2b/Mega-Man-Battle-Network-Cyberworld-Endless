@@ -944,7 +944,11 @@ bool layer_make_dark;
 static bool make_dark(int kind) { return layer_make_dark && kind == LAYER_NORMAL && !layer.boss_layer; }
 
 /* One make of a layer from `seed` (layer_generate below). */
-static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit, const PlateProfile *plates) {
+static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, const LayerKit *kit, const PlateProfile *plates, uint32_t again) {
+	/* The Glitch fork's read of the services belongs to the original
+	 * seed even if a crowded layout has to give way to another. */
+	uint32_t original = seed;
+	seed += again * 0x9E3779B9u;
 	int rise = kit ? kit->rise : 0;
 	memset(&layer, 0, sizeof layer);
 	memset(ng_reserved, 0, sizeof ng_reserved);
@@ -976,7 +980,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */
-	if (!layer.dark) fill_layer(seed, depth, biome, kind, size, rise, kit);
+	if (!layer.dark) fill_layer(kind == LAYER_GLITCH ? original : seed, depth, biome, kind, size, rise, kit);
 }
 
 /* (a guardian's layer no try of build_layout gave an arena to, rare, is made
@@ -987,7 +991,8 @@ void layer_generate(uint32_t seed, int depth, int biome, int kind, const LayerKi
 	/* The lead belongs to the layer seed, even on an arena retry. */
 	const PlateProfile *plates = kit && kit->nleads ? &kit->plates[seed % (uint32_t)kit->nleads] : NULL;
 	for (uint32_t again = 0;; ++again) {
-		layer_generate_seed(seed + again * 0x9E3779B9u, depth, biome, kind, kit, plates);
+		layer_generate_seed(seed, depth, biome, kind, kit, plates, again);
+		if (kind == LAYER_GLITCH && !layer.heart.radius && again < LAYER_AGAINS) continue;
 		if (!layer.boss_layer || layer.arena >= 0 || again == LAYER_AGAINS) return;
 	}
 }

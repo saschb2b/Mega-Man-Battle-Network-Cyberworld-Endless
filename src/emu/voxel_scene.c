@@ -16,6 +16,7 @@
 #include "emu.h"
 #include "frame_log.h"
 #include "gba_world.h"
+#include "glitch.h"
 #include "lcd_frame.h"
 #include "liberation.h"
 #include "online_visit.h"
@@ -194,7 +195,9 @@ static void layer_rows(int from, int to, void *ctx) { gba_layers_rows(ctx, &V.la
 static void world_rows(int from, int to, void *ctx) {
 	VoxSpan sp = V.scene.span;
 	int at = (sp.y0 + from) * VOX_WW + sp.x0;
-	gba_world(ctx, &(GbaWindow){ sp.x0 - VOX_LEFT, sp.y0 + from - VOX_UP, sp.x1 - sp.x0, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at });
+	GbaWindow win = { sp.x0 - VOX_LEFT, sp.y0 + from - VOX_UP, sp.x1 - sp.x0, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at };
+	gba_world(ctx, &win);
+	glitch_world(&win, V.lut);
 }
 
 /* ---- the draw's bands on threads ---- */

@@ -122,6 +122,20 @@ MANY = {
             ('expect', 'sidelayer=none'),
         ]),
     **{f'stage-{n}': stage(n) for n in range(5)},
+    'towards-the-heart': dict(
+        GUARDS="The copy's signal grows on approach and falls again on leaving. The battles and stage stay the layer's own.",
+        START=LAYER,
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'glitchsignal>0'),
+            ('expect', 'glitchsignal<45'),
+            ('do', 'by copy; wait 20'),
+            ('expect', 'glitchsignal>=60'),
+            ('expect', 'glitchstage=0'),
+            ('expect', 'glitchbattles=own'),
+            ('do', 'by returnside; wait 20'),
+            ('expect', 'glitchsignal<45'),
+        ]),
     'stage-by-data': dict(
         GUARDS="A Glitch layer comes apart by its Mystery Data taken (BN6's own flags): stage 1 at the first, 4 with all, "
                'and never back.',
@@ -155,6 +169,7 @@ MANY = {
             ('repeat', WIN_AGAIN, 'doing=map', 12),
             ('expect', 'copy=deleted'),
             ('expect', 'glitched=settled'),
+            ('expect', 'glitchsignal=0'),
             ('expect', 'zenny>0'),
             ('until', 'chat=open', 900),                       # its data: the pick's opening
             ('repeat', 'press A; wait 40', 'screen=reward-pick', 20),
@@ -164,6 +179,7 @@ MANY = {
             *CONTINUE,
             ('expect', 'copy=taken'),
             ('expect', 'glitched=settled'),
+            ('expect', 'glitchsignal=0'),
             ('until', 'layer=5', 20000),
             ('expect', 'sidelayer=none'),
         ]),
@@ -200,6 +216,7 @@ MANY = {
             ('repeat', 'press A; wait 40', 'chat=closed', 20),
             ('expect', 'copy=deleted'),
             ('expect', 'glitched=settled'),
+            ('expect', 'glitchsignal=0'),
             ('until', 'screen=reward-pick', 2400),             # talked to again: its data still there, the pick again
             ('repeat', 'press A; wait 40', 'copy=taken', 20),
         ]),

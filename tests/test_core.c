@@ -2005,6 +2005,29 @@ static void test_route_reads(void) {
 	run = before;
 }
 
+/* The copy's arm tips have floor, the walk between them reaches it
+ * directly and every other object keeps clear of the whole circuit. */
+static void check_heart(uint32_t seed) {
+	const NetHeart *a = &layer.heart;
+	int r = a->radius, dx = dir_dx[a->dir], dy = dir_dy[a->dir];
+	CHECK(r == 2 || r == 3, "seed %u: no circuit for the copy", seed);
+	if (!r) return;
+	CHECK(layer_detour(a->x, a->y) > 0 && walk_to(0, OBJ_COPY) >= r + 2, "seed %u: the copy needs a reachable detour", seed);
+	for (int k = 0; k <= r + 3; ++k)
+		CHECK(layer.cell[a->y + k * dy][a->x + k * dx] == C_PATH, "seed %u: the copy's approach broken at %d", seed, k);
+	for (int i = 0; i < 2; ++i) {
+		int k = r + 1 + i, s = i ? r : -r;
+		int x = a->x + k * dx - s * dy, y = a->y + k * dy + s * dx;
+		CHECK(layer.cell[y][x] == C_PATH && !layer.cell[y - dy][x - dx], "seed %u: arm %d missing its tip", seed, i);
+	}
+	for (int i = 0; i < layer.nobj; ++i) {
+		const NetObj *o = &layer.obj[i];
+		int x = (int)o->x - a->x, y = (int)o->y - a->y, k = x * dx + y * dy, s = y * dx - x * dy;
+		if (o->type == OBJ_COPY) CHECK(k == r + 3 && !s, "seed %u: the copy stands off its centre", seed);
+		else CHECK(k < 2 || k > 2 * r + 2 || abs(s) > r, "seed %u: object %d on the circuit", seed, o->type);
+	}
+}
+
 /* The run's Glitch layer (docs/game/glitch-layer.md): one run in three
  * holds one, on an act's first layer from the second act, never two; its
  * warp stands on that layer in a dark warp's place, away from the arrival;
@@ -2016,6 +2039,7 @@ static void glitch_layers(uint32_t seed, int depth) {
 	/* (its way in the exit pad's fork of that layer, the Undernet's detour never beside it: docs/game/ways-on.md) */
 	CHECK(run_glitch_at(depth), "seed %u depth %d: the layer's exit pad does not lead to the run's Glitch layer", (unsigned)seed, depth);
 	layer_generate(seed ^ 0x77u, depth, biome, LAYER_GLITCH, &kit);
+	check_heart(seed);
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		copies += o->type == OBJ_COPY;

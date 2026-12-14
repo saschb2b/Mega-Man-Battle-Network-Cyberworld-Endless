@@ -184,7 +184,9 @@ depth lighting's time and scale to its line each second.
 
 The world's colours go through the GBA's screen's colour correction
 ([the GBA's screen](lcd.md)) as the frame's sprites do; its frame
-blending is not applied to them.
+blending is not applied to them. On the [Glitch layer](../game/glitch-layer.md)
+each band draws the tears and the copy's pulse into the world before
+the lift. The borrowed tiles go through the same colour table.
 
 ## Open
 
@@ -193,8 +195,7 @@ blending is not applied to them.
   floats; the lift's bodies and the faces' heights stay on one thread.
 - Scenery that stands (a tower's art in the map's layers) is painted
   flat; a stair's ramp is taken as even, and casts no shadow.
-- The world skips the frame blending, a liberation's panel tints and a
-  Glitch layer's frame.
+- The world skips the frame blending and a liberation's panel tints.
 - The engine's own marks over the world (the Net Square's visitors, a
   liberation's pieces) are placed for BN6's camera, not the lower one.
 - The wide-screen picture the whole tile map allows.
