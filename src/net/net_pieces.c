@@ -153,24 +153,12 @@ bool layer_purple(int depth, int biome, int kind) { return layer_pieces(depth, b
 
 int layer_battler_forced;
 
-/* Whether act `act` (0-based) of cycle `loop` holds a Battler, of the acts
- * 1 to `last`: a coin each, and where none came up, one of them anyway */
-static bool battler_act(int loop, int act, int last) {
-	bool any = false;
-	for (int a = 1; a <= last; ++a) any |= piece_hash(loop * 32 + a, 0xBA771E5u) >> 11 & 1;
-	if (!any) return act == 1 + (int)(piece_hash(loop * 32, 0xBA771E6u) % (uint32_t)last);
-	return piece_hash(loop * 32 + act, 0xBA771E5u) >> 11 & 1;
-}
-
-/* (BN6's five in order through the acts that may hold one: the endless
- * net's second act the first, its sixth the fifth; the short net's second
- * act the first, its third the fifth; a later cycle's the fifth) */
+/* (the act's Battler, run_battler_at: its first layer's, BN6's five in
+ * order) */
 int layer_battler(int depth, int kind) {
 	if (kind != LAYER_NORMAL || is_boss_depth(depth)) return 0;
 	if (layer_battler_forced) return layer_battler_forced;
-	int act = pacing_act(depth), loop = pacing_loop(depth), last = run.mode == RUN_SHORT ? 2 : 5;
-	if (layer_in_act(depth) != 0 || act < 1 || act > last || !battler_act(loop, act, last)) return 0;
-	return loop ? 5 : 1 + (4 * (act - 1) + (last - 1) / 2) / (last - 1);
+	return run_battler_at(depth);
 }
 
 /* A tournament's Mr.Prog on the layer (run_tourney_at: an act's first
