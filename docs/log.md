@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-14
+* **Update**: engine/emulation/boot.md (The power-on's blank cart: a BN6 save in the core's save RAM, a Chip Trader's trade's, put BN6's title on CONTINUE and every new run and dive began as that played game; the boot blanks the save RAM first, emu_save_blank; a guardian's program draft, empty under the played MegaMan's full board, kept by a second scenario), engine/emulation/index.md (its line).
 * **Update**: code/core.md (`platform_window.c`, the window's icon moved there and the canvas copied into a software-drawn window's pixel order before its stretch: the PS5's 30 frames a second).
 * **Update**: game/real-op.md (the Relay keeps off a Virus Battler's layer, its guarantee drawn from the acts left free), world/level-design/virus-battler.md (his act decided in `run_battler.c`; no Relay on his layer), code/core.md (`run_battler.c`, and the Relay's exclusions).
 * **Update**: engine/voxel.md (the picture under the canvas goes under smooth motion's present too, which comes after the frames it mixes; the world had shown black there).
