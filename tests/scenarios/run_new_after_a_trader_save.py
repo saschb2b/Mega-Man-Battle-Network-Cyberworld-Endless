@@ -18,8 +18,8 @@ ARRIVE = [
     ('until', 'screen=map', 600),
 ]
 
-# (a Chip Trader on the layer, layer_trader_save.py's; pack=120 chips to trade, a played pack the new run must not hold)
-START = '--scene emu --seed 19 --run-depth 4 --dev quiet,pack=120'
+# (a Chip Trader on the layer, layer_trader_save.py's; pack=120 chips to trade and programs=20 held, a played game's the new run must not hold)
+START = '--scene emu --seed 19 --run-depth 4 --dev quiet,pack=120,programs=20'
 
 STEPS = ARRIVE + [
     ('do', 'by trader; wait 10'),
@@ -35,6 +35,7 @@ STEPS = ARRIVE + [
     ('do', 'press A; wait 30'),
     ('repeat', 'press A; wait 30', 'held=none', 30),
     ('expect', 'chips>100'),                                 # the played pack, the trade's save in the save RAM
+    ('expect', 'programs=20'),
     # (the quit saves the run; the next start's boot takes its checkpoint, save RAM and all, as its kept state)
     ('restart', '--scene title --dev bootplayed'),
     ('repeat', 'press START; wait 40', 'title=menu', 12),
