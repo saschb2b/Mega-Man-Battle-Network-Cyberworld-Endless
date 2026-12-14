@@ -473,7 +473,9 @@ static void week(void) {
 	/* (issue #779: one box, the count the server's, none said where it has not told it) */
 	assert(!strcmp(square_week_question(true, 3), "3 NAVIS DIVING!\nDIVE IN?\n") && strstr(square_week_question(true, 1), "1 NAVI DIVING!") &&
 		strstr(square_week_question(true, 0), "NO NAVI") && !strstr(square_week_question(false, 0), "NAVI"));
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, NULL) && sent_size == ONLINE_WEEK_POST_BYTES);
+	WeeklyRecord post = { 0 };
+	post.r_week = 2963; post.r_seed = 0xF521FE36u; post.r_depth = 5; post.r_act = 2; post.r_minutes = 12; post.r_hash = 0x1234;
+	assert(online_week_post(&post, 0) && sent_size == ONLINE_WEEK_POST_BYTES);
 	assert(sent[0] == ONLINE_WEEK_POST && sent[1] == 0x0B && sent[2] == 0x93 && sent[8] == 5 && sent[9] == 2 && sent[10] == 0 && sent[12] == 12);
 	/* (v19: a post's last byte the acts fought in a party, none yet; an entry's bit 1 a party's mark, no bit past it) */
 	assert(ONLINE_WEEK_POST_BYTES == 34 && sent[17] == 0);
@@ -481,17 +483,19 @@ static void week(void) {
 	assert(sent[21] == ONLINE_START_NONE && !sent[18] && !sent[22] && !sent[33]);
 	static const WeeklyStart begun = { 0xA1B2C3D4u, 100, { 0, 27, 1 }, ONLINE_START_MEGAMAN, 0, 0, 0, 0, 2, 30, 1, { 0, 0, 0 } };
 	static const uint8_t start[ONLINE_START_BYTES] = { 0, 27, 1, ONLINE_START_MEGAMAN, 0, 0, 0, 0, 2, 0, 100, 0xA1, 0xB2, 0xC3, 0xD4, 30 };
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, &begun) && !memcmp(sent + 18, start, sizeof start));
-	WeeklyStart unread = begun;
-	unread.kept = 0;
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, &unread) && sent[21] == ONLINE_START_NONE && !sent[19] && !sent[33]);
+	post.r_start = begun;
+	assert(online_week_post(&post, 0) && !memcmp(sent + 18, start, sizeof start));
+	post.r_start.kept = 0;
+	assert(online_week_post(&post, 0) && sent[21] == ONLINE_START_NONE && !sent[19] && !sent[33]);
 	online_put16(m + 6 + ONLINE_WEEK_ENTRY_BYTES + 16, 10);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = ONLINE_WEEK_PARTY;
 	assert(online_week_mail(m, sizeof m) && online_week_board()->top[0].party && !online_week_board()->top[0].won);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = 8; assert(!online_week_mail(m, sizeof m));
 	/* (v22: a dive pulled back once by its crew, its post's flags and the Board's mark) */
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, ONLINE_WEEK_PULLED, 12, 0x1234, NULL) && sent[10] == ONLINE_WEEK_PULLED);
-	assert(online_week_post(2963, 0xF521FE36u, 10, 4, WEEK_POST_WON | 8u, 12, 0x1234, NULL) && sent[10] == 1);
+	post.r_start = (WeeklyStart){ 0 };
+	assert(online_week_post(&post, ONLINE_WEEK_PULLED) && sent[10] == ONLINE_WEEK_PULLED);
+	post.r_depth = 10; post.r_act = 4;
+	assert(online_week_post(&post, WEEK_POST_WON | 8u) && sent[10] == 1);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = ONLINE_WEEK_PULLED;
 	assert(online_week_mail(m, sizeof m) && online_week_board()->top[0].pulled && !online_week_board()->top[0].party);
 	s = square_week_board(online_week_board(), 2963, NULL, NULL);

@@ -38,7 +38,7 @@ const WeekBoard *online_week_board(void);
  * ONLINE_WEEK_PULLED, and (v34) how its dive began (NULL: none kept);
  * false where it was not sent. */
 #define WEEK_POST_WON 1
-bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash, const WeeklyStart *start);
+bool online_week_post(const WeeklyRecord *r, unsigned flags);
 /* Week `week`'s Monday, seconds since 1970 (UTC). */
 int64_t online_week_start(uint16_t week);
 

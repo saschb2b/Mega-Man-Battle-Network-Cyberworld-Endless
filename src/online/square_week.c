@@ -45,7 +45,7 @@ static void post(void) {
 		Q.sent_board = b->serial;
 		Q.sent_notice = Q.s.notice_serial;
 		unsigned flags = (r->r_won ? WEEK_POST_WON : 0u) | (r->r_pulled ? ONLINE_WEEK_PULLED : 0u);
-		Q.sent = online_week_post(r->r_week, r->r_seed, r->r_depth, r->r_act, flags, r->r_minutes, r->r_hash, &r->r_start);
+		Q.sent = online_week_post(r, flags);
 		return;
 	}
 	const WeekBoard *b = online_week_board();
