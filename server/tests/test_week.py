@@ -165,6 +165,58 @@ class WeekTests(unittest.IsolatedAsyncioTestCase):
         await b.send(bytes((SPEC["week_post"], 0)))
         self.assertEqual((await b.message(SPEC["error"]))[:3], struct.pack("!BH", SPEC["error"], 1))
 
+    def test_the_weeks_form_is_the_games(self):
+        # (src/core/run.h's run_week_form on the seeds tests/test_online.c reckons too)
+        self.assertEqual((week.week_form(0xF521FE36), week.week_form(0x08429FF5)), (2, 1))
+
+    async def test_a_start_off_the_standard_keeps_the_dive_off_the_board(self):
+        """v34 (docs/online/weekly-net.md, The start's fingerprint): the standard start goes on the Board with its build
+        and folder kept; one off it is answered NOTICE 25, kept off the Board in flagged.jsonl with what was off, and
+        counted; an older build's dive, no start read, is taken as before."""
+        a, seed, number = await self.connect("Alpha")
+        b, _, _ = await self.connect("Beta")
+        c, _, _ = await self.connect("Gamma")
+        await self.board(a)
+        standard = week.standard_start(seed, build=(0, 28, 0), folder_hash=0xA1B2C3D4)
+        await a.send(week.post(number, seed, 5, 2, False, 40, 7, start=standard))
+        self.assertEqual((await self.board(a))[3], [("Alpha", 5, 2, 0, 40)])
+        played = dict(standard, off=SPEC["start_megaman"], max_hp=1000, pack=255)
+        other = dict(standard, folder=3, form=standard["form"] % 3 + 1)
+        for client, start, off in ((b, played, "megaman"), (c, other, "setup")):
+            await client.send(week.post(number, seed, 10, 4, True, 30, 7, start=start))
+            self.assertEqual(await self.notice(client), 25)
+        # (an older build's dive: none read, on the Board as before)
+        await c.send(week.post(number, seed, 3, 1, False, 20, 7))
+        while len((await self.board(a))[3]) < 2:
+            pass
+        self.assertEqual([e["name"] for e in self.server.weeks.ranked(number)], ["Alpha", "Gamma"])
+        self.assertEqual(self.server.daily.today["dives_flagged"], 2)
+        await asyncio.gather(*self.server.writes)
+        kept = [json.loads(line) for line in (Path(self.dir.name) / "weeks.jsonl").read_text().splitlines()]
+        self.assertEqual([line["start"] for line in kept], [
+            dict(build="0.28.0", folder_hash="a1b2c3d4", off=0, folder=0, threat=0, helpers=0, cross=0, form=standard["form"],
+                 max_hp=100, pack=30),
+            {"none": True}])
+        flagged = [json.loads(line) for line in (Path(self.dir.name) / week.FLAGGED_LOG).read_text().splitlines()]
+        self.assertEqual([(line["name"], line["depth"], line["off"], line["start"]["max_hp"]) for line in flagged],
+                         [("Beta", 10, "megaman", 1000), ("Gamma", 10, "setup", 100)])
+        # (forget takes a player's flagged dives too)
+        result = admin.perform("forget", self.dir.name, flagged[0]["identity"])
+        self.assertEqual(result["flagged"], 1)
+        self.assertEqual(len((Path(self.dir.name) / week.FLAGGED_LOG).read_text().splitlines()), 1)
+
+    def test_start_off_names_what_was_off(self):
+        seed = 0xF521FE36
+        standard = week.standard_start(seed)
+        self.assertIsNone(week.start_off(standard, seed))
+        self.assertIsNone(week.start_off(None, seed))
+        self.assertIsNone(week.start_off(dict(standard, off=SPEC["start_none"], max_hp=1000), seed))
+        for change, off in ((dict(threat=2), "setup"), (dict(helpers=8), "setup"), (dict(cross=1), "setup"),
+                            (dict(form=week.week_form(seed) % 3 + 1), "setup"), (dict(off=SPEC["start_setup"]), "setup"),
+                            (dict(pack=31), "megaman"), (dict(max_hp=120), "megaman"), (dict(off=8), "flags"),
+                            (dict(folder=1, off=SPEC["start_megaman"]), "setup,megaman")):
+            self.assertEqual(week.start_off(dict(standard, **change), seed), off, change)
+
     async def test_a_moderator_hides_an_entry(self):
         a, seed, number = await self.connect("Alpha")
         await self.board(a)

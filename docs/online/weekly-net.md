@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "The week's net"
-description: "The week's net (issue #127): each server's weekly seed (`week.py`), a dive in a save slot of its own from a standard profile (`src/core/weekly.c`), the portal's offer, WEEK_POST and the Board's reported depths."
+description: "The week's net (issue #127): each server's weekly seed (`week.py`), a dive in a save slot of its own from a standard profile (`src/core/weekly.c`), the portal's offer, WEEK_POST and the Board's reported depths, and each dive's start fingerprinted and held to the week's standard (protocol v34)."
 tags: [online]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T20:40:00Z }
 ---
@@ -112,6 +112,44 @@ changes. A moderator takes an entry down with `--admin hide IDENTITY
 [--week N]`, which also refuses that identity's posts for that week.
 A depth is a claim: a modified game can post any layer, and nothing is
 given for one, so the Board says "as reported".
+
+### The start's fingerprint
+
+Since protocol v34 a dive's end carries how the dive began, 16 bytes at
+the end of WEEK_POST and of DIVE end (`ONLINE_START_BYTES`): the build's
+version, the game's own flags, the setup (folder, threat, helpers, Cross,
+form), MegaMan's max HP and the pack's chips as the boot left them, and an
+FNV-1a hash of the starting folder's thirty entries. The game reads them
+as the dive's first layer is made (`src/director/dive_start.c`): MegaMan
+before the setup reaches the game (`emu_new_game_seen`, the boot's own
+reading of a new game, [A new run and boot](../engine/emulation/boot.md)),
+the folder after it. They are kept in `weekly.sav` (`WeeklyStart`, the
+slot's dive and the end to post) until the next dive begins.
+
+The server (`week.py`'s `start_off`) holds them to the week's standard: the
+Standard folder at threat 0, no helper, no Cross brought, the week's form
+(`week_form`, `run_week_form`'s), 100 HP, the pack's 30 chips, and no flag
+the game raised (`start_setup`, `start_megaman`). A dive off it is kept off
+the Board: written to `flagged.jsonl` with what was off and its start,
+logged by session number, counted in the day's `dives_flagged`, and a
+WEEK_POST of it answered NOTICE 25. Every kept entry of `weeks.jsonl`
+keeps its start's summary too (the build and the folder's hash), so a
+moderator can set dives side by side. A dive begun by an older build has
+none read (`start_none`) and is taken as before.
+
+These are the game's claims, as the depth is: they catch a broken install
+(a played game's MegaMan in a fresh dive, as the boot's blank cart fixed:
+[A new run and boot](../engine/emulation/boot.md), The power-on's blank
+cart) and an edited save, not a modified game. The owner chose this, and
+the statistics below, over keeping players' saves on the server
+(14 December 2026): the server is ROM-free and cannot replay a dive, and
+the Board buys nothing.
+
+The anonymous statistics' `deepnet-start` (src/analytics/analytics_online.h)
+tells the same at a dive's start, where the player said yes: its form,
+whether the setup was the standard and MegaMan a new game's, and the
+folder's hash; `boot-remade` tells when a boot found its kept state
+holding a played game.
 
 Over HTTP, beside `/health` and `/stats`, `GET /week` (`Weeks.public`)
 says the same to anyone outside the game: the week's number, its first

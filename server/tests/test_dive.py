@@ -856,6 +856,20 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         lines = [json.loads(line) for line in (Path(self.dir.name) / "weeks.jsonl").read_text().splitlines()]
         self.assertEqual([(line["depth"], line["minutes"], line.get("pulled")) for line in lines], [(4, 33, True), (5, 50, False)])
 
+    async def test_a_dives_end_off_the_standard_start_stays_off_the_board(self):
+        """v34: DIVE end carries the dive's start; one off the week's standard is kept off the Board (week.py)."""
+        a, b = await self.connect("Alpha"), await self.connect("Beta")
+        await self.enter(a, 4)
+        start = week.standard_start(self.seed, build=(0, 28, 0))
+        played = [start[k] for k in protocol.START_FIELDS]
+        played[protocol.START_FIELDS.index("max_hp")] = 1000
+        await a.send(protocol.dive(END, SPEC["dive_deleted"], 0, 0, 0, 0, 33, 0, 0, *played))
+        await self.enter(b, 4)
+        await b.send(protocol.dive(END, SPEC["dive_deleted"], 0, 0, 0, 0, 20, 0, 0, *(start[k] for k in protocol.START_FIELDS)))
+        _, _, _, top, _ = board(await self.until(b, SPEC["week_board"], lambda m: len(board(m)[3]) == 1))
+        self.assertEqual(top[0][0], "Beta")
+        self.assertEqual((self.server.daily.today["dives"], self.server.daily.today["dives_flagged"]), (1, 1))
+
     async def test_week_post_carries_the_crews_pull_back(self):
         a, b = await self.connect("Alpha"), await self.connect("Beta")
         await a.send(week.post(self.week, self.seed, 7, 3, False, 40, 9, pulled=True))

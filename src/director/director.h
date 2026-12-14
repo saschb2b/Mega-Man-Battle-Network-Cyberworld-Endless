@@ -19,6 +19,13 @@ bool director_start_layer(void);
 bool director_saved_home(uint32_t seed, int depth);
 /* A new run: Lan in the town, the first layer built for the port's jack-in. */
 bool director_start_run(void);
+/* A new run's start, just booted, before its setup reaches the game
+ * (dive_start.c): a kept boot state made again told the statistics, and
+ * on the week's dive MegaMan read as the boot left him; ... and once its
+ * setup is in the game, the dive's start kept to post with its end
+ * (docs/online/weekly-net.md, The start's fingerprint). */
+void director_start_seen(void);
+void director_start_noted(void);
 /* The core's ROM copy as the game's own NEW GAME needs it (before its boot):
  * the chip records the All * helper changed for a run before, put back. */
 void director_before_boot(void);
