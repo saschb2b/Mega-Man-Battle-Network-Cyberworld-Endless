@@ -560,7 +560,8 @@ jobs:
 
   # Single required status check for dev's branch ruleset and armed auto-merge
   # (docs/project/merging.md): always runs even when platform jobs are skipped
-  # by `changes`, and allows macOS/iOS jobs cancelled unrun on PRs while still
+  # by `changes`, and allows macOS/iOS jobs cancelled unrun on PRs (or
+  # "abandoned": no runner took them before the queue gave up) while still
   # failing on any actual failure.
   gate:
     name: CI gate
@@ -585,7 +586,7 @@ jobs:
                   if res != "success":
                       bad.append(f"{name}: {res}")
               elif name in mac_hosted:
-                  if res not in ("success", "skipped", "cancelled"):
+                  if res not in ("success", "skipped", "cancelled", "abandoned"):
                       bad.append(f"{name}: {res}")
               else:
                   if res not in ("success", "skipped"):
