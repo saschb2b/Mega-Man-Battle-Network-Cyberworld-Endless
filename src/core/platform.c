@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "platform_order.h"
 #include "platform_phone.h"
 #include "platform_second.h"
 #include "present_3ds.h"
@@ -231,6 +232,7 @@ static void layout_canvas(void) {
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
 	blend_reset();
+	platform_order_layout(P.renderer, P.window, CANVAS_FORMAT, P.w, P.h);
 #ifndef __3DS__
 	P.canvas = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w, P.h);
 	SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeNearest);
@@ -242,7 +244,7 @@ static void layout_canvas(void) {
 	if (P.fill > 0) {
 		/* (the whole scales just over the fill's, across and down) */
 		int wx = (int)P.fill + 1, wy = (int)P.fill_y + 1;
-		P.sharp = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
+		P.sharp = SDL_CreateTexture(P.renderer, platform_order_format(CANVAS_FORMAT), SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
 		if (P.sharp) SDL_SetTextureScaleMode(P.sharp, SDL_ScaleModeLinear);
 #ifdef __PSP__   /* (its 2 MB of video memory holds none past the canvas: the canvas itself to the screen, smoothly) */
 		else SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeLinear);
@@ -905,6 +907,7 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
  * soft, no pixel drawn wider than the next). */
 static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_Rect dst = canvas_rect();
+	if (platform_order_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_order_copy(); newer = NULL; }
 	if (P.fill > 0 && P.sharp) {
 		SDL_SetRenderTarget(P.renderer, P.sharp);
 		copy_frames(older, newer, alpha, NULL, false);

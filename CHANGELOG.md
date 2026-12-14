@@ -5,6 +5,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Fixed: the PS5 shows 60 frames a second.** The game kept its speed
+  but drew only every other frame, 30 a second: turning the picture into
+  the PS5's colour order cost a whole frame's time. Thanks to Cubones for
+  the report.
 - **Fixed: Real Operation.** Spending a full Custom Gauge on a chip or
   cycling a slot no longer stops it charging. On New 3DS the chip dock
   stays in view in 3D and drawing it no longer stalls the battle. Thanks

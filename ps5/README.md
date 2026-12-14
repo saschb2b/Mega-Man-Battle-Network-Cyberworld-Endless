@@ -115,6 +115,14 @@ What differs from the other builds:
   mspace of libSceLibcInternal's on flexible memory; a pointer from
   outside it (libc's own `strdup`, `getcwd`, `realpath`) goes back to the
   system's `free`.
+- **The picture.** PacBrew's SDL draws the PS5's screen in software: its
+  renderer draws into a 1920x1080 surface in ABGR order, which each
+  present turns into the video buffer's tiles and then waits for the
+  refresh. The canvas is ARGB, and SDL stretches across two orders pixel
+  by pixel (some 20 ms a frame at 6x), so up to 0.27.0 a frame missed its
+  refresh and the PS5 showed 30 frames a second, the game still at the
+  GBA's pace. The canvas is copied into the window's order at its own size
+  first, and that copy stretched (2 ms; `src/core/platform_order.c`).
 - **The launch and the end** (`src/core/main.c`, `start_ps4.c`): the
   system passes the app its title ID as an argument, which the game
   passes over; and an app may not return from `main` or call `exit` (its
