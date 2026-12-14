@@ -268,8 +268,15 @@ extern int run_debug_tourney_rank;
 /* Whether the run's layer at `depth` (a normal layer's) holds Dad's SciLab
  * Link Relay (docs/game/real-op.md): an optional Operation Battle event off
  * the way on an act's first layer from Act 2 onward (~1 in 3 acts, guaranteed
- * at least once per endless cycle), never on a Glitch or Tournament layer. */
+ * at least once per endless cycle where an act is free), never on a Glitch,
+ * Tournament or Virus Battler layer. */
 bool run_relay_at(int depth);
+/* The Virus Battler (1-5, BN6's five in order; 0 none) the run's normal
+ * layer at `depth` holds (docs/world/level-design/virus-battler.md): an
+ * act's first layer, about one act in two from the second, at least one a
+ * run; whatever the run's extras (net.h's layer_battler places him, the
+ * generator takes him away where they leave him out). */
+int run_battler_at(int depth);
 extern bool run_debug_relay, run_debug_relay_yes;
 extern int run_debug_relay_rank;
 /* A tournament's bracket (docs/game/tournament.md, The entrants): its

@@ -21,7 +21,7 @@ The **Link Relay** (SciLab Link Relay) is an optional event on a layer inspired 
 
 - **An [[Acts|act]]'s first layer**, from act 2 on, at the end of a side detour, marked by a blue SciLab Mr.Prog.
 - **About one act in three**, decided by the run's seed, and guaranteed at least once per cycle of the [[Endless_Net|endless net]].
-- **Never** at the Nest, on a guardian's layer, on a side layer, or on a layer that already holds a [[Glitch_layer|Glitch]] warp or a [[Tournament|tournament]]. It may share a layer with a [[Virus_Battler]].
+- **Never** at the Nest, on a guardian's layer, on a side layer, or on a layer that already holds a [[Glitch_layer|Glitch]] warp, a [[Tournament|tournament]] or a [[Virus_Battler]] (whose Mr.Prog is blue too).
 
 In [[Lan's_HP]], the ROUTE screen lists "Link Relay" on a way whose first layer holds one, and MegaMan senses SciLab's live link signal. The Link Relay switch on the [[Unlocks#Extras|EXTRAS page]] of the run's setup leaves it out.
 
