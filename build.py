@@ -3733,6 +3733,11 @@ CLIPS += [
 ]
 README_GIFS.update({'realop-action': (None, 15)})
 
+# 0.28.0's notes, the net's scenery (the pairs against 0.27.0 are tools/before_after.py's *-28): Robot Control's
+# first layer on seed 3, its gift taken: a white platform's hanging lights and the rows of robots below it
+SCREENSHOTS += [
+    n24_run(['robot-rows-28'], '--scene emu --net-biome 11 --seed 3 --dev quiet', N24_LAYER + 'wait 20; shot; wait 2'),
+]
 
 def clips(only=None):
     """docs/clips/NAME.webm, .mp4 and .png: frames of scripted runs, 4x, 30 fps (and
