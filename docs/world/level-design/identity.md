@@ -3,7 +3,7 @@ type: Design
 title: "Identity"
 description: "Layer identity (issue #98): what repeated before, each layer's signature room drawn from its area's pool (`net_signature.c`), the way run through it and its landmark, and an act's three layers kept apart (`net_plan.c`)."
 tags: [world, level-design]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T13:05:29Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:08:26Z }
 ---
 
 # Identity (built, issue #98)
