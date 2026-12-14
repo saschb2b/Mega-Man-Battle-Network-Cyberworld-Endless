@@ -1,7 +1,22 @@
-/* platform_order.h */
-#include "platform_order.h"
+/* platform_window.h */
+#include "platform_window.h"
 
 #include <stdio.h>
+#ifdef CW_DESKTOP
+#include "app_icon.h"
+#endif
+
+void platform_window_icon(SDL_Window *win) {
+#ifdef CW_DESKTOP
+	/* (SDL takes the pixels as void *, and only reads them) */
+	union { const void *c; void *v; } pixels = { app_icon_rgba };
+	SDL_Surface *icon = SDL_CreateRGBSurfaceWithFormatFrom(pixels.v, APP_ICON_SIZE, APP_ICON_SIZE, 32,
+		APP_ICON_SIZE * 4, SDL_PIXELFORMAT_RGBA32);
+	if (icon) { SDL_SetWindowIcon(win, icon); SDL_FreeSurface(icon); }
+#else
+	(void)win;
+#endif
+}
 
 static Uint32 order;   /* the window's order with an alpha channel; 0: unknown */
 static bool found;
@@ -33,7 +48,7 @@ static void find(SDL_Renderer *r, SDL_Window *win, Uint32 canvas_format) {
 	if (order) printf("display: the canvas copied into the window's order, %s\n", SDL_GetPixelFormatName(order));
 }
 
-void platform_order_layout(SDL_Renderer *r, SDL_Window *win, Uint32 canvas_format, int w, int h) {
+void platform_window_layout(SDL_Renderer *r, SDL_Window *win, Uint32 canvas_format, int w, int h) {
 	if (!found) find(r, win, canvas_format);
 	if (copy) SDL_DestroyTexture(copy);
 	copy = NULL;
@@ -42,8 +57,8 @@ void platform_order_layout(SDL_Renderer *r, SDL_Window *win, Uint32 canvas_forma
 	if (copy) SDL_SetTextureScaleMode(copy, SDL_ScaleModeNearest);
 }
 
-Uint32 platform_order_format(Uint32 canvas_format) { return copy ? order : canvas_format; }
+Uint32 platform_window_format(Uint32 canvas_format) { return copy ? order : canvas_format; }
 
-bool platform_order_target(SDL_Renderer *r) { return copy && SDL_SetRenderTarget(r, copy) == 0; }
+bool platform_window_target(SDL_Renderer *r) { return copy && SDL_SetRenderTarget(r, copy) == 0; }
 
-SDL_Texture *platform_order_copy(void) { return copy; }
+SDL_Texture *platform_window_copy(void) { return copy; }

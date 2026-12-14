@@ -122,7 +122,7 @@ What differs from the other builds:
   by pixel (some 20 ms a frame at 6x), so up to 0.27.0 a frame missed its
   refresh and the PS5 showed 30 frames a second, the game still at the
   GBA's pace. The canvas is copied into the window's order at its own size
-  first, and that copy stretched (2 ms; `src/core/platform_order.c`).
+  first, and that copy stretched (2 ms; `src/core/platform_window.c`).
 - **The launch and the end** (`src/core/main.c`, `start_ps4.c`): the
   system passes the app its title ID as an argument, which the game
   passes over; and an app may not return from `main` or call `exit` (its

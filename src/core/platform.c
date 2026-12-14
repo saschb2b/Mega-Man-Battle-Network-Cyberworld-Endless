@@ -1,5 +1,5 @@
 #include "platform.h"
-#include "platform_order.h"
+#include "platform_window.h"
 #include "platform_phone.h"
 #include "platform_second.h"
 #include "present_3ds.h"
@@ -12,7 +12,6 @@
 #endif
 #ifdef CW_DESKTOP
 #include <stdlib.h>
-#include "app_icon.h"
 #endif
 #include "analytics_net.h"
 #include "audio.h"
@@ -232,7 +231,7 @@ static void layout_canvas(void) {
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
 	blend_reset();
-	platform_order_layout(P.renderer, P.window, CANVAS_FORMAT, P.w, P.h);
+	platform_window_layout(P.renderer, P.window, CANVAS_FORMAT, P.w, P.h);
 #ifndef __3DS__
 	P.canvas = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w, P.h);
 	SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeNearest);
@@ -244,7 +243,7 @@ static void layout_canvas(void) {
 	if (P.fill > 0) {
 		/* (the whole scales just over the fill's, across and down) */
 		int wx = (int)P.fill + 1, wy = (int)P.fill_y + 1;
-		P.sharp = SDL_CreateTexture(P.renderer, platform_order_format(CANVAS_FORMAT), SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
+		P.sharp = SDL_CreateTexture(P.renderer, platform_window_format(CANVAS_FORMAT), SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
 		if (P.sharp) SDL_SetTextureScaleMode(P.sharp, SDL_ScaleModeLinear);
 #ifdef __PSP__   /* (its 2 MB of video memory holds none past the canvas: the canvas itself to the screen, smoothly) */
 		else SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeLinear);
@@ -588,13 +587,7 @@ bool platform_init(int force_w, int force_h, bool headless, bool fullscreen) {
 	P.window = SDL_CreateWindow("Mega Man Battle Network: Cyberworld Endless",
 		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww, wh, flags);
 	if (!P.window) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); return false; }
-#ifdef CW_DESKTOP
-	/* (SDL takes the pixels as void *, and only reads them) */
-	union { const void *c; void *v; } pixels = { app_icon_rgba };
-	SDL_Surface *icon = SDL_CreateRGBSurfaceWithFormatFrom(pixels.v, APP_ICON_SIZE, APP_ICON_SIZE, 32,
-		APP_ICON_SIZE * 4, SDL_PIXELFORMAT_RGBA32);
-	if (icon) { SDL_SetWindowIcon(P.window, icon); SDL_FreeSurface(icon); }
-#endif
+	platform_window_icon(P.window);
 	render_hints();
 #ifdef __3DS__
 	/* (the 3DS: the renderer draws a canvas of the GBA's size into memory
@@ -907,7 +900,7 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
  * soft, no pixel drawn wider than the next). */
 static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_Rect dst = canvas_rect();
-	if (platform_order_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_order_copy(); newer = NULL; }
+	if (platform_window_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_window_copy(); newer = NULL; }
 	if (P.fill > 0 && P.sharp) {
 		SDL_SetRenderTarget(P.renderer, P.sharp);
 		copy_frames(older, newer, alpha, NULL, false);
