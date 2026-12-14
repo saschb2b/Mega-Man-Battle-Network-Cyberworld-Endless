@@ -105,10 +105,10 @@ static void place_board(int i, const int camera[3]) {
 	if (*g->detail) w += 5 + pixfont_width(g->detail, 1);
 	boards[i].w = w;
 	boards[i].x = fx < w / 2 + 2 ? w / 2 + 2 : fx > EMU_W - w / 2 - 2 ? EMU_W - w / 2 - 2 : fx;
-	int y = fy - (g->to == SQ_DOCK ? 68 : g->to >= SQ_COUNTER ? 47 : 36);
+	int y = fy - (g->to == SQ_DOCK || g->to == SQ_COUNTER ? 68 : g->to >= SQ_COUNTER ? 47 : 36);
 	/* At the market entrance the two clerks stand right under HP.
 	 * Put their sign alongside HP so both faces stay in view. */
-	if (g->to == SQ_COUNTER && y < 19 && boards[i].x - w / 2 < 49) boards[i].x = 50 + w / 2;
+	if (g->to == SQ_COUNTER && y < 19 && boards[i].x - w / 2 < 54) boards[i].x = 54 + w / 2;
 	if (fy > EMU_H) y = EMU_H - 16;
 	if (y < 3) y = 3;
 	for (int d = 0; d < EMU_H; ++d) {
