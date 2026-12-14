@@ -5,6 +5,35 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The net looks more like its originals.** Generated layers now carry
+  the set pieces and shapes of the maps each area's art comes from:
+  Robot Control's hanging lights, rows of robots and paired platforms;
+  the bridge spikes, rim clamps and corner pins of both Undernets; shells,
+  starfish and coral between Aquarium Comp's lanes; the Judge Tree and
+  its console; Town's parallel streets and framed squares, and BN4
+  Town's diamonds across wide platforms; Oran's arena rims and docked
+  hubs, SciLab's nested circuits and Nebula's square plates. Seaside's
+  boardwalks, Sky's catwalks and Green's grass rims keep their edges,
+  and walkways and stairs join cleanly (issues #1128, #1146, #1152,
+  #1161). Thanks to pvanstra for the stairs report.
+- **Practise a guardian after meeting him once.** The Battle Lab now
+  keeps each guardian's version the first time you face it, even on a
+  loss; his NaviCode still takes two wins. The Lab's builder gives the
+  version, the record and the battle count room of their own.
+- **Fixed: two blue Mr.Progs on one layer.** SciLab's Link Relay and a
+  Virus Battler no longer turn up on the same layer. Thanks to the
+  player who sent the picture.
+- **Fixed: chips going blank in online battles.** A carried folder's
+  chips showed blank on BN6's Custom screen in party battles and the
+  Arena; a partner also kept their own look when the lead took a Cross,
+  a Soul or a Beast Out.
+- **The touch D-pad walks diagonally in the Net Square.** Thanks to
+  stalechips510 for the report (issue #1113).
+- **ColdMan's IceCube stops time exactly as long as in BN4**, as do
+  LaserMan's DarkLase and VideoMan's banner: one frame longer than
+  before (issue #1076).
+- **Glitch layers run smoothly on the New 3DS.** Building their look no
+  longer stalls the frame.
 - **Fixed: the PS5 shows 60 frames a second.** The game kept its speed
   but drew only every other frame, 30 a second: turning the picture into
   the PS5's colour order cost a whole frame's time. Thanks to Cubones for
@@ -23,7 +52,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   or virus drawn in several sprites (CircusMan, Gunner) no longer breaks
   into pieces at different depths, and an enemy's HP stays at its feet;
   ProtoMan's race time and everything else the game draws over a battle
-  show again, flat at the screen (issues #1122, #1124). Thanks to
+  show again, flat at the screen, and ground viruses stand on their
+  shadows on the tilted panels (issues #1122, #1124, #1158). Thanks to
   pvanstra for the reports and the photos.
 - **Fixed: MegaMan always warns before a guardian's arena.** He spoke up
   only while a Net Dealer or a heal was left to point at: shopped and at
