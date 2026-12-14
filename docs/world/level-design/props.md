@@ -85,8 +85,8 @@ Each area furnishes its layers from its own maps' objects (`RomLayout.
 net_area[].looks`): the originals' map objects by their ids, each at its
 panel's spot 14 and 18 in from the corner as the originals set theirs,
 spawned with the layer's map ([The real world and home](../../rom/world.md), Map objects). The
-generator composes them after the services and before the loose Mystery
-Data and bystanders, as a map is built before it is filled
+generator places the landmark first, then the services, then rows
+and signs before the loose Mystery Data and bystanders
 (`ng_landmark`, `ng_rows`, `ng_signs` in `net_landmarks.c`):
 
 | Area | Landmark | Rows and signs |
@@ -95,7 +95,7 @@ Data and bystanders, as a map is built before it is filled
 | Undernet, Secret Area | the statue past a back rim, a brazier two panels to either side, mirrored; where the court has no such rim, in a walled hole in its floor, the braziers in holes beside it, mirrored about it; either way the floor under its pedestal walled off (below) | |
 | Graveyard | the monument past a back rim | rows of three gravestones in one walled hole of three panels in a big slab |
 | Central, Sky | an avenue of cybertrees past the signature's back rim, mirrored, a panel's gap in its middle, two to four pairs (as Green Area 2 frames its giant tree) | rows of three cybertrees past rims; the WELCOME sign by the counter |
-| Seaside | | a BBS past the signature's rim, else a big room's; the WELCOME sign by the counter |
+| Seaside | the BBS past the [waterfront's](generator.md) back rim, else a bank's, two panels clear of the way | the WELCOME sign by the counter. Where the board found no place, try it once more past a big room's rim |
 | BN5's End Area | its pagoda in a walled hole of 2 by 2 in a room's back corner, tiles of its map cut whole ([Side pieces](side-pieces.md), What stands in a walled hole) | |
 
 The rules, from the originals' numbers above:

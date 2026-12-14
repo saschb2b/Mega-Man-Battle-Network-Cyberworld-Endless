@@ -268,6 +268,9 @@ static int landmark_set(const LayerKit *kit) {
 	if (kit->looks & (1u << LOOK_GIANT_TREE)) return LOOK_GIANT_TREE;
 	if (kit->looks & (1u << LOOK_STATUE)) return LOOK_STATUE;
 	if (kit->looks & (1u << LOOK_MONUMENT)) return LOOK_MONUMENT;
+	/* Give Seaside's board first choice of the field's two back rims,
+	 * before a counter fills one of them. */
+	if (layer.waterfront && (kit->looks & (1u << LOOK_BBS))) return LOOK_BBS;
 	return kit->looks & (1u << LOOK_TREE) && layer.sig_room >= 0 ? SET_AVENUE : -1;
 }
 
@@ -288,13 +291,18 @@ static int avenue(const Room *m, const Rim *rim, int mid, int from) {
 	return pairs;
 }
 
+static bool board_at(int x, int y) {
+	return ng_far_from_way(x, y) >= 2 && !ng_prop_at_cell(x, y) && add_sprite(LOOK_BBS, x, y);
+}
+
 /* The set at `mid` of a room's back rim, where it fits: the giant tree in
  * the floor one panel in from the rim with its avenue past it; the statue
- * past the rim between two braziers; the monument past it; an avenue alone
+ * past the rim between two braziers; the monument or board past it; an avenue alone
  * of two pairs or more, a panel's gap in its middle. */
 static bool landmark_at(const LayerKit *kit, int set, const Room *m, const Rim *rim, int mid) {
 	int px, py;
 	past_cell(m, rim->s, mid, 1, &px, &py);
+	if (set == LOOK_BBS) return board_at(px, py);
 	if (set == SET_AVENUE) {
 		int ax, ay;
 		past_cell(m, rim->s, mid - 2, 1, &ax, &ay);
@@ -394,8 +402,8 @@ static bool statue_in_floor(const LayerKit *kit, const Room *m) {
  * of its biggest room off the way): Green's giant cybertree in the floor
  * with an avenue of trees past the rim on both sides of it, mirrored; the
  * Undernet's statue past the rim between two braziers, mirrored (else in
- * the signature's floor); the Graveyard's monument past it; Central's and
- * Sky's signature framed by an avenue of trees. Returns the room it stands
+ * the signature's floor); the Graveyard's monument or Seaside's board
+ * past the rim; an avenue in Central and Sky. Returns the room it stands
  * in, or -1. */
 int ng_landmark(const LayerKit *kit) {
 	int set = landmark_set(kit);
@@ -603,7 +611,7 @@ void ng_signs(const LayerKit *kit, int skip, const int *order, int n) {
 		for (int k = 0; k < 2; ++k)
 			if (ng_void_cell(cand[k][0], cand[k][1]) && !ng_prop_at_cell(cand[k][0], cand[k][1])) { add_sprite(LOOK_SIGN, cand[k][0], cand[k][1]); break; }
 	}
-	if (!(kit->looks & (1u << LOOK_BBS))) return;
+	if (!(kit->looks & (1u << LOOK_BBS)) || (skip >= 0 && landmark_set(kit) == LOOK_BBS)) return;
 	/* (the layer's signature's first, where it has one: Seaside's great
 	 * field with its board) */
 	for (int i = -1; i < n; ++i) {
@@ -614,9 +622,7 @@ void ng_signs(const LayerKit *kit, int skip, const int *order, int n) {
 		if (rim.len < 3) continue;
 		int x, y;
 		past_cell(m, rim.s, rim.u0 + rim.len / 2, 1, &x, &y);
-		if (ng_far_from_way(x, y) < 2 || ng_prop_at_cell(x, y)) continue;
-		add_sprite(LOOK_BBS, x, y);
-		return;
+		if (board_at(x, y)) return;
 	}
 }
 

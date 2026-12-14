@@ -960,6 +960,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	layer.boss_layer = kind == LAYER_NORMAL && is_boss_depth(depth);
 	if (kind == LAYER_SECRET) layer.boss_layer = !run.secret_cleared;
 	layer.dark = make_dark(kind);
+	layer.waterfront = biome == BIOME_SEASIDE && kind == LAYER_NORMAL && !layer.dark && !(kit && (kit->one_wide || kit->hub_rooms));
 	layer.arena = layer.ante = layer.ring = -1;
 	ArenaInfo arena = { -1, -1, 0, 0, 0 };
 

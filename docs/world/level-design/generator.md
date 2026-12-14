@@ -267,8 +267,8 @@ below).
 
 | Layout | Areas (weight) | Built from |
 | --- | --- | --- |
-| Route | Seaside 40, Sky 45, Green 45, Secret 25, the comps and homepage 30 | a winding chain of platforms on bridges, pad spurs, stubs, a shortcut |
-| Field | Central 35 (around a crater), Seaside 60 (ragged), Comp 40 | one big field, comb boardwalks with teeth on two or three sides, pads |
+| Route | Seaside 40, Sky 45, Green 45, Secret 25, the comps and homepage 30 | a winding chain of platforms on bridges, pad spurs, stubs, a shortcut. In Seaside the walk follows the steps of one coast |
+| Field | Central 35 (around a crater), Seaside 60 (boardwalks round the landings), Comp 40 | one big field, comb boardwalks with teeth on two or three sides, pads |
 | Ladder | Green 55 | four or five parallel planks joined by rungs, teeth on the outer ones, grass blocks at the ends; one line of rungs straight across every plank near its middle, the way's crossing, and one or two more a pair at random |
 | Hub | Sky 55, Secret 25, Homepage 40 | an octagon centre, four mirrored spokes to pods, a ring between them |
 | Slabs | Graveyard 65, Nest 40 | a chain of big slabs with punched holes, long bridges between |
@@ -277,6 +277,39 @@ below).
 | Catwalks | Undernet 30, Aquarium and Judge Tree comps | a maze of 1-wide turns with some walls knocked through, plazas at its ends |
 | Trail | Central 35 | after Central 1: a path two or three panels wide winding down the window in legs along x and y by turns (each leg's length steered back towards the middle), a bulge a panel wider here and there, pads hung off its sides on short catwalks; a room on every second leg, never raised |
 | Comb | Central 30 | after Central 2: five 1-wide catwalks three apart, long and short in turn, hung off a 2-deep walkway; pads on the short ones, a rung closing one loop, the middle one leading to a plaza, the arrival behind the walkway's end |
+
+**Seaside's waterfront.** All three [Seaside maps](method.md) have
+two 3×3 pads and one large platform. It holds 190 of 238, 316 of 390
+and 363 of 429 panels. In the first area a yellow boardwalk crosses
+above the blue field. The generated walks run beside it at the same
+height. The player can take the direct way across the blue or follow
+the yellow round to the data on its outside turns.
+
+On an ordinary BN6 Seaside layer, `net_seaside.c` grows two banks from
+opposite corners of a single [field or lagoon](identity.md). Its wings
+give the services rooms on the same wide floor. A lagoon keeps three
+panels of floor round the opening. The field layout sends a comb round
+three sides of a landing, with a much shorter bridge straight to it.
+The route follows two steps in the bank and puts its pad on a spur.
+Either layout can draw the shorter, straight pier on the far bank.
+A guardian's layer always takes that option to leave room for the arena.
+The seed turns the coast and chooses which bank has the short docks.
+Only the [arrow lanes](arrow-lanes.md) that carry MegaMan use arrows.
+The other games' narrow streets, dark boards and side layers keep
+their own layouts.
+
+Measured with `build.py atlas 1 18` before and after the change. A
+panel in any 2×2 square is wide. Count the largest group of wide
+panels joined along their edges and the panels in no square, each as
+a share of all floor, then average the shares across maps. The 54
+layers include 18 routes, 18 fields and 18 guardian layers, whose
+arenas are separate platforms.
+
+| Maps | Largest platform | One panel wide |
+| --- | ---: | ---: |
+| BN6 Seaside 1–3 | 81.8% | 12.7% |
+| Previous generator | 68.3% | 10.5% |
+| Waterfront | 78.2% | 12.9% |
 
 Robot Control's routes and crosses use some of their pad spurs to
 join small squares. A route starts with a 3×3 pad. Try its free sides

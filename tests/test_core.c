@@ -3408,6 +3408,7 @@ static void test_street_layouts(void) {
 			run.seed = s;
 			layer_generate(seed, depth, BIOME_SEASIDE, LAYER_NORMAL, &town);
 			kept += layer.layout == l && layer.sig_room >= 0 && layer.streets;
+			CHECK(!layer.waterfront, "Town %u: Seaside replaced the streets", seed);
 			CHECK(!layer.boss_layer || layer.arena >= 0, "streets %d seed %u: missing arena", l, seed);
 			uint8_t cells[MAP_H][MAP_W], seen[MAP_H][MAP_W];
 			memcpy(cells, layer.cell, sizeof cells);
@@ -3421,6 +3422,70 @@ static void test_street_layouts(void) {
 		CHECK(kept > 12, "streets: layout %d kept on just %d seeds", l, kept);
 	}
 	layout_forced = -1;
+	run.seed = saved;
+}
+
+/* Both Seaside layouts start with one continuous platform and two
+ * small landings. Count them before the way widens and islands and
+ * the guardian's arena are added (docs/world/level-design/method.md). */
+static void seaside_floor(int layout, uint32_t seed) {
+	memset(&layer, 0, sizeof layer);
+	layer.waterfront = true;
+	rng_seed(seed);
+	int sig = seed & 1 ? SIG_FIELD : SIG_LAGOON;
+	layout_build(layout, BIOME_SEASIDE, (int)(seed % 3), sig, NULL);
+	CHECK(layer.sig_room >= 0, "Seaside %d seed %u: field missing", layout, seed);
+	if (layer.sig_room < 0) return;
+	const Room *field = &layer.rooms[layer.sig_room];
+	uint8_t seen[MAP_H][MAP_W];
+	int all = reachable_cells(field->ax, field->ay, seen), pool = 0, narrow = 0;
+	for (int y = field->y; y < field->y + field->h; ++y)
+		for (int x = field->x; x < field->x + field->w; ++x) {
+			if (walk_floor(x, y)) continue;
+			++pool;
+			CHECK(x >= field->x + 3 && x < field->x + field->w - 3 && y >= field->y + 3 && y < field->y + field->h - 3,
+				"Seaside %d seed %u: pool too close to shore", layout, seed);
+		}
+	CHECK((pool > 0) == (sig == SIG_LAGOON), "Seaside %d seed %u: wrong pool", layout, seed);
+	/* Removing a cell in no 2x2 leaves every 2x2 intact. */
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			if (!walk_floor(x, y)) continue;
+			CHECK(seen[y][x], "Seaside %d seed %u: broken boardwalk at %d,%d", layout, seed, x, y);
+			if (shape_wide(x, y)) continue;
+			layer.cell[y][x] = C_VOID;
+			++narrow;
+		}
+	int main_floor = reachable_cells(field->ax, field->ay, seen), pads = 0;
+	for (int i = 0; i < layer.nrooms; ++i) {
+		const Room *r = &layer.rooms[i];
+		if (r->kind != ROOM_PAD) continue;
+		++pads;
+		CHECK(!seen[r->ay][r->ax], "Seaside %d seed %u: landing joined to field", layout, seed);
+		for (int y = r->ay - 1; y <= r->ay + 1; ++y)
+			for (int x = r->ax - 1; x <= r->ax + 1; ++x)
+				CHECK(walk_floor(x, y), "Seaside %d seed %u: clipped landing", layout, seed);
+	}
+	CHECK(pads == 2 && main_floor + narrow + 18 == all && main_floor * 3 >= all * 2 && narrow >= 18,
+		"Seaside %d seed %u: %d pads, %d of %d in field, %d narrow", layout, seed, pads, main_floor, all, narrow);
+}
+
+static void test_seaside(void) {
+	uint32_t saved = run.seed;
+	int boards = 0;
+	LayerKit sea = { .counter_len = { 2, 2 }, .looks = 1u << LOOK_BBS | 1u << LOOK_SIGN };
+	for (uint32_t s = 1; s <= 48; ++s) {
+		run.seed = s;
+		seaside_floor(LAYOUT_ROUTE, s);
+		seaside_floor(LAYOUT_FIELD, s);
+		layer_generate(s * 7919u, 1 + (int)(s % 18), BIOME_SEASIDE, LAYER_NORMAL, &sea);
+		CHECK(layer.waterfront && layer.sig_room >= 0, "Seaside %u: missing waterfront", s);
+		int n = 0;
+		for (int i = 0; i < layer.nprops; ++i) n += layer.props[i].kind == PROP_SPRITE && layer.props[i].look == LOOK_BBS;
+		CHECK(n <= 1, "Seaside %u: %d boards", s, n);
+		boards += n;
+	}
+	CHECK(boards > 24, "Seaside: a board on %d of 48 waterfronts", boards);
 	run.seed = saved;
 }
 
@@ -9642,6 +9707,7 @@ int main(int argc, char **argv) {
 	test_plate_measure();
 	test_streets();
 	test_street_layouts();
+	test_seaside();
 	test_plate_ring();
 	test_hub_rings();
 	test_plate_layouts();

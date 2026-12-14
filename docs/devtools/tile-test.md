@@ -980,6 +980,14 @@ polish (their BN6 and BN5 layers the same as before, byte for byte).
 After a change to what seeds make, write it again (`--baseline`) once
 the areas' pictures are looked over.
 
+The [Seaside waterfront](../world/level-design/generator.md) changed
+the six Seaside floors. On its two route samples, the floor grew from
+210 and 208 panels to 268 and 266, seams from 96 and 91 to 117 and 109.
+Both have fewer seams per panel. Over the same 54 layers as the floor
+comparison the count per 100 panels went from 51.6 to 37.3 seams,
+104.7 to 73.2 breaks and 29.8 to 18.8 nicks. The six new pictures and
+their joins were checked before keeping their counts.
+
 The check sees the classes' picks, not what is pasted over them (pads,
 emblems, stairs, props), so look over the pictures too. To see why a tile
 was picked, `CYBERWORLD_TILE_AT="x,y;x,y" python3 build.py atlas BIOME
