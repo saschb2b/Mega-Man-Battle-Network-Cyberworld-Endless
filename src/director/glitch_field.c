@@ -46,17 +46,20 @@ static void tile(const AreaVram *g, unsigned e, int y, uint8_t out[8]) {
 
 /* A missing pixel leaves the original underneath. Never fill a gap in
  * the real path or cut one in it, even where a look levels the stairs. */
-static void borrow(const NetmapLook *l, int u, int v, const uint32_t *lut, uint32_t out[8]) {
+static void borrow(const NetmapLook *l, int u, int v, const uint32_t *lut, const uint32_t *colours, uint32_t out[8]) {
 	int x = u + 4 * l->tw, y = v + 4 * l->th;
 	if (x < 0 || y < 0 || x >= 8 * l->tw || y >= 8 * l->th) return;
 	int i = (y >> 3) * l->tw + (x >> 3);
 	const AreaVram *g = &l->gfx;
+	if (!((l->map[i] | l->map[i + l->tw * l->th]) & 1023u)) return;
 	uint8_t lower[8] = { 0 }, upper[8] = { 0 };
 	tile(g, l->map[i], y, lower);
 	tile(g, l->map[i + l->tw * l->th], y, upper);
 	for (int k = 0; k < 8; ++k) {
 		unsigned index = upper[k] ? upper[k] : lower[k];
-		if (!index || 2 * index + 2 > g->npal) continue;
+		if (!index) continue;
+		if (colours) { out[k] = colours[index]; continue; }
+		if (2 * index + 2 > g->npal) continue;
 		unsigned c = gba_rd16(g->pal, 2 * index) & 0x7FFFu;
 		out[k] = lut ? lut[c] : gba_shown(c);
 	}
@@ -195,9 +198,32 @@ static uint32_t through(uint32_t c, uint32_t art, int v, bool turn) {
 	return mix(c, BLUE, (v & 3) ? 2 : 5);
 }
 
-static void draw_cut(const Line *line, const Cut *cut, int x0, int x1) {
+/* On the PSP, spend the frame on the open cuts, the pulse and the
+ * circuit itself. Keep the sky and the undamaged floor in their native
+ * colours. Only the leading edge of each wave needs a row there. */
+static void crest(const Line *line, int width) {
+	const GlitchField *f = line->f;
+	int centre = f->sx - line->x0, dy = line->y - f->sy;
+	int edge = (int)(f->tick * 2 & 255) - 2 * abs(dy);
+	for (int d = edge; d < HEART_REACH - 2 * abs(dy); d += 256) {
+		if (d < 0) continue;
+		for (int sign = -1; sign <= 1; sign += 2)
+			for (int k = 0; k < 5; ++k) {
+				int x = centre + sign * (d - k);
+				if (x >= 0 && x < width && line->mask[x] == 1)
+					line->map[x] = mix(line->map[x], k < 2 ? CYAN : PINK, 10);
+			}
+	}
+	int r = 53 - 2 * abs(dy);
+	int start = centre - r;
+	for (int x = start > 0 ? start : 0; x <= centre + r && x < width; ++x)
+		if (line->mask[x] == 1) line->map[x] = pulse(f, line->map[x], x - centre, dy);
+}
+
+static void draw_span(const Line *line, const Cut *cut, int x0, int x1) {
 	const GlitchField *f = line->f;
 	int dy = line->y - f->sy, v = line->y + f->y;
+	const uint32_t *colours = !line->lut && f->colours && cut->look >= 0 ? f->colours + 256 * cut->look : NULL;
 	int aligned = f->x + line->x0 + (f->n ? 4 * f->looks->tw : 0);
 	for (int x = x0; x < x1;) {
 		int at = (aligned + x) & 7, stop = x + 8 - at;
@@ -205,10 +231,14 @@ static void draw_cut(const Line *line, const Cut *cut, int x0, int x1) {
 		uint32_t paint[8] = { 0 };
 		int dx = x + line->x0 - f->sx;
 		if (cut->look >= 0 && dx <= cut->right && dx + 8 > cut->left)
-			borrow(&f->looks[cut->look], f->x + x + line->x0 - at + ((dy & 8) ? f->slip : 0), v, line->lut, paint);
+			borrow(&f->looks[cut->look], f->x + x + line->x0 - at + ((dy & 8) ? f->slip : 0), v, line->lut, colours, paint);
 		for (; x < stop; ++x, ++at, ++dx) {
 			int part = line->mask ? line->mask[x] : line->map[x] ? 1 : 3;
-			if (part == 3) {
+			if (f->sparse) {
+				if (part != 1) continue;
+				if (dx <= cut->left + 1 || dx >= cut->right - 1) line->map[x] = seam(line->map[x], cut, dx, dy);
+				else if (paint[at]) line->map[x] = paint[at];
+			} else if (part == 3) {
 				uint32_t *p = line->sky ? line->sky + x : line->map + x;
 				*p = stream(f, echo(f, sky(&line->trail, *p, dx), dx, dy), dx, dy);
 			} else if (part == 1) {
@@ -219,6 +249,17 @@ static void draw_cut(const Line *line, const Cut *cut, int x0, int x1) {
 			}
 		}
 	}
+}
+
+static void draw_cut(const Line *line, const Cut *cut, int x0, int x1) {
+	const GlitchField *f = line->f;
+	if (f->sparse) {
+		int left = cut->left + f->sx - line->x0, right = cut->right + f->sx - line->x0;
+		if (left >= right) return;
+		if (x0 < left - 1) x0 = left - 1;
+		if (x1 > right + 2) x1 = right + 2;
+	}
+	draw_span(line, cut, x0, x1);
 }
 
 /* Each broken arm ends in a vertical shaft, split into packets climbing
@@ -247,7 +288,8 @@ static void arms(const Line *line, int width) {
 		int y = line->y - f->sy - f->tip[k].y;
 		if (y > 10 || y < -90) continue;
 		int centre = f->sx + f->tip[k].x - line->x0;
-		int start = centre - 20, end = centre + 21;
+		int r = y < -10 ? 11 : 20;
+		int start = centre - r, end = centre + r + 1;
 		for (int x = start > 0 ? start : 0; x < width && x < end; ++x) {
 			int part = line->mask ? line->mask[x] : line->map[x] ? 1 : 3;
 			if (part != 1 && part != 3) continue;
@@ -306,6 +348,7 @@ void glitch_field_draw(const GlitchField *f, const GbaWindow *win, const uint8_t
 			draw_cut(&line, &cut, x, end < win->w ? end : win->w);
 			x = end;
 		}
+		if (f->sparse) crest(&line, win->w);
 		if (f->arms) arms(&line, win->w);
 	}
 	if (f->arms)

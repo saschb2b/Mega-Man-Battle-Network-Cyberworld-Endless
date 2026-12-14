@@ -12,11 +12,13 @@
 
 typedef struct {
 	const NetmapLook *looks;
+	const uint32_t *colours; /* 256 colours per look in the core's format */
 	int n;
 	uint32_t seed;
 	unsigned tick;
 	int x, y;           /* top left of the frame on the map, relative to its centre */
 	int sx, sy;         /* feet of the copy, on the frame */
+	bool sparse;        /* gpSP draws just the cuts and the wave crest */
 	bool arms;
 	struct { int x, y; } tip[2]; /* the circuit's ends relative to the copy */
 	int strength;       /* 0..100, Mystery Data and distance to the copy */

@@ -170,7 +170,7 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, 
 				int tx = (int)(cx * 8u + k), sx = o->x0 + (mirrored ? o->w - 1 - tx : tx);
 				if (!c || sx < 0 || sx >= W) continue;
 				uint8_t *m = &mask[sy * W + sx];
-				if (!*m || (val == 2 && *m != 2)) *m = val;
+				if (*m < val) *m = val;
 				any = true;
 			}
 		}
@@ -182,7 +182,6 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, 
  * down and the translucent ones. Stereo selects standing bodies alone. */
 static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, uint8_t *drew) {
 	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
-	memset(mask, 0, W * H);
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		Obj o;
 		uint8_t value = want ? want[n] : GBA_LAYER_OBJ;
@@ -203,7 +202,7 @@ static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, 
 				int sx = o.x0 + ix, tx, ty;
 				if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
 				uint8_t *m = &mask[sy * W + sx];
-				if (!*m || (value == 2 && *m != 2)) *m = value;
+				if (*m < value) *m = value;
 				if (drew) drew[n] = GBA_OBJ_DRAWN;
 			}
 		}
@@ -211,24 +210,63 @@ static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, 
 }
 
 void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]) {
+	memset(mask, 0, W * H);
 	memset(drew, 0, GBA_OBJS);
 	mark_objects(v, want, mask, drew);
 }
 
-void gba_field_mask(const GbaVideo *v, uint8_t *mask) {
-	GbaBg text = gba_bg(v->io, 0), back = gba_bg(v->io, 1), front = gba_bg(v->io, 2);
-	uint8_t hud[W], a[W], b[W];
-	if (gba_rd16(v->io, 0) & 0x1000u) mark_objects(v, NULL, mask, NULL);
-	else memset(mask, 0, W * H);
-	for (int y = 0; y < H; ++y, mask += W) {
-		gba_screen_row(v->vram, &text, 0, y, W, hud);
-		gba_screen_row(v->vram, &back, 0, y, W, a);
-		gba_screen_row(v->vram, &front, 0, y, W, b);
-		for (int x = 0; x < W; ++x) {
-			if (hud[x]) mask[x] = 0;
-			else if (!mask[x]) mask[x] = a[x] || b[x] ? 1 : 3;
+/* A mask needs only opacity. Visit each screen entry once and fill an
+ * opaque row in one go. Expanding three screens of palette indices every
+ * frame cost over 10 ms in PPSSPP. */
+static void mask_tile(const uint8_t *tile, unsigned e, bool wide, int x, int y, uint8_t *mask, uint8_t value) {
+	int start = x < 0 ? -x : 0, end = x + 8 > W ? W - x : 8;
+	for (int j = y < 0 ? -y : 0; j < 8 && y + j < H; ++j) {
+		const uint8_t *row = tile + ((e & 0x800u) ? 7 - j : j) * (wide ? 8 : 4);
+		uint8_t *dst = mask + ((y + j) * W + x + start);
+		if (!wide) {
+			uint32_t bits;
+			memcpy(&bits, row, sizeof bits);
+			if (!bits) continue;
+			bits |= bits >> 2;
+			bits |= bits >> 1;
+			if ((bits & 0x11111111u) == 0x11111111u) {
+				memset(dst, value, (size_t)(end - start));
+				continue;
+			}
+		}
+		for (int i = start; i < end; ++i) {
+			int k = e & 0x400u ? 7 - i : i;
+			unsigned c = wide ? row[k] : row[k >> 1] >> (4 * (k & 1)) & 15u;
+			if (c) dst[i - start] = value;
 		}
 	}
+}
+
+static void mask_bg(const GbaVideo *v, uint8_t *mask, unsigned n, uint8_t value) {
+	GbaBg b = gba_bg(v->io, n);
+	if (!b.on) return;
+	unsigned bytes = b.wide ? 64 : 32;
+	static const uint8_t blank[64];
+	bool empty = !memcmp(v->vram + b.chars, blank, bytes);
+	for (int y = -(int)(b.vofs & 7u); y < H; y += 8) {
+		unsigned py = ((unsigned)y + b.vofs) & ((b.size & 2u) ? 511u : 255u);
+		unsigned row = b.screen + (py >> 8) * ((b.size & 1u) ? 2u : 1u) * 0x800u + (py >> 3 & 31u) * 64u;
+		for (int x = -(int)(b.hofs & 7u); x < W; x += 8) {
+			unsigned px = ((unsigned)x + b.hofs) & ((b.size & 1u) ? 511u : 255u);
+			unsigned e = gba_rd16(v->vram, (row + (px >> 8) * 0x800u + (px >> 3 & 31u) * 2u) & 0xFFFEu);
+			unsigned index = e & 0x3FFu;
+			if (!index && empty) continue;
+			mask_tile(v->vram + ((b.chars + bytes * index) & 0xFFFFu), e, b.wide, x, y, mask, value);
+		}
+	}
+}
+
+void gba_field_mask(const GbaVideo *v, uint8_t *mask) {
+	memset(mask, 3, W * H);
+	mask_bg(v, mask, 1, 1);
+	mask_bg(v, mask, 2, 1);
+	if (gba_rd16(v->io, 0) & 0x1000u) mark_objects(v, NULL, mask, NULL);
+	mask_bg(v, mask, 0, 0);
 }
 
 bool gba_bg3_front(const uint8_t *io) {

@@ -27,6 +27,7 @@
 #include "mapslot.h"
 #include "net_shapes.h"
 #include "npc_sprite.h"
+#include "platform.h"
 #include "run.h"
 #include "talk.h"
 
@@ -117,6 +118,9 @@ void glitch_layer_begin(void) {
 		}
 	arm_ends();
 	G.field.seed = run.layer_seed;
+#ifdef CW_GPSP
+	G.field.sparse = true;
+#endif
 	G.next = roll(gap_lo[0], gap_hi[0]);
 	G.look = 1;
 	if (G.on) glitch_looks_make(&G.field, D.layer_tiles, dev.glitch_look, dev.glitch_looks);
@@ -328,6 +332,9 @@ void glitch_update(void) {
 	glitch_music(G.fx != FX_FLIP || glitch_look_shown() < 0 ? 0x100 : G.fx_len - G.fx_left < G.stall ? 0 : G.drag);
 	warp_jitter();
 	++G.field.tick;
+	/* A catch-up frame on the PSP still runs the game and the schedule.
+	 * Only a picture that will be shown or blended needs its mask. */
+	if (G.field.sparse && P.skip_present && !P.blend) return;
 	G.box = emu_read8(BN6_CHATBOX) != 0;
 	see_field();
 }
@@ -471,5 +478,8 @@ void director_glitch_frame(uint32_t *px) {
 }
 
 void glitch_world(const GbaWindow *win, const uint32_t *lut) {
-	if (G.on && field_visible()) glitch_field_draw(&G.field, win, NULL, lut);
+	if (!G.on || !field_visible()) return;
+	GlitchField field = G.field;
+	field.sparse = false;  /* the world has its own sky, no core mask */
+	glitch_field_draw(&field, win, NULL, lut);
 }

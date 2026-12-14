@@ -5,6 +5,7 @@
 
 #include "gba_layers.h"
 #include "gba_world.h"
+#include "gba_tiles.h"
 #include "glitch_field.h"
 #include "voxel.h"
 
@@ -81,12 +82,33 @@ static void test_field_mask(void) {
 	put16(vram, 0x4800, 1);
 	gba_field_mask(&v, mask);
 	CHECK(!mask[0] && !mask[4 * 240 + 4] && mask[4 * 240 + 8] == GBA_LAYER_OBJ, "glitch: BG0 above both floor and sprite");
+	/* With sprites disabled, compare the fast opacity pass to the actual
+	 * palette indices, including flipped tiles and wrap in both axes. */
+	put16(io, 0, 0x0600);
+	for (int i = 0; i < 0x10000; ++i) vram[i] = (uint8_t)((i * 13 + i / 37) & (i % 3 ? 0x71 : 0));
+	for (int wide = 0; wide < 2; ++wide) {
+		put16(io, 0x0A, 0xC800u | ((unsigned)wide << 7));
+		put16(io, 0x0C, 0x5104);
+		put16(io, 0x14, 507);
+		put16(io, 0x16, 391);
+		put16(io, 0x18, 19);
+		put16(io, 0x1A, 254);
+		gba_field_mask(&v, mask);
+		GbaBg a = gba_bg(io, 1), b = gba_bg(io, 2);
+		int wrong = 0;
+		for (int y = 0; y < 160; ++y)
+			for (int x = 0; x < 240; ++x) {
+				bool floor = gba_bg_pixel(vram, &a, x, y) || gba_bg_pixel(vram, &b, x, y);
+				wrong += mask[y * 240 + x] != (floor ? 1 : 3);
+			}
+		CHECK(!wrong, "glitch: %d pixels disagree with the two backgrounds (wide %d)", wrong, wide);
+	}
 }
 
 /* One synthetic look. Moving the camera by a fraction of a tile, or
  * drawing a window of the map on another thread, keeps the same pixels
  * at the same place in the world. */
-static void test_glitch_field(void) {
+static void test_glitch_field(bool sparse) {
 	enum { W = 160, H = 96 };
 	static uint32_t whole[W * H], part[W * H];
 	static uint8_t mask[W * H];
@@ -98,7 +120,7 @@ static void test_glitch_field(void) {
 	put16(look.gfx.pal, 2, 0x1F);
 	put16(look.gfx.pal, 4, 0x3E0);
 	GlitchField f = { .looks = &look, .n = 1, .seed = 3, .tick = 113, .x = -80, .y = -48,
-		.sx = 80, .sy = 48, .arms = true, .tip = { { -64, 13 }, { 58, 36 } }, .strength = 82, .shown = -1 };
+		.sx = 80, .sy = 48, .sparse = sparse, .arms = true, .tip = { { -64, 13 }, { 58, 36 } }, .strength = 82, .shown = -1 };
 	memset(mask, 1, sizeof mask);
 	mask[0] = 0;
 	mask[48 * W + 80] = GBA_LAYER_OBJ;
@@ -252,7 +274,8 @@ int test_voxel(void) {
 	test_layers();
 	test_world();
 	test_field_mask();
-	test_glitch_field();
+	test_glitch_field(false);
+	test_glitch_field(true);
 	test_lift();
 	test_light_and_draw();
 	return failures;
