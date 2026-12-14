@@ -133,6 +133,13 @@ static void wait_frame(void);
 bool emu_ready(void) { return core != NULL; }
 void emu_reset(void) { wait_frame(); if (core) { core->reset(core); hook_reapply(); save_mask_loaded(); } }
 
+void emu_save_blank(void) {
+	wait_frame();
+	if (!core) return;
+	core->loadSave(core, VFileMemChunk(NULL, 0));
+	xchips_pack_ready(core);
+}
+
 bool emu_hook(uint32_t addr, EmuHook fn, void *user) {
 	wait_frame();
 	bool ok = core && hook_add(addr, fn, user);
