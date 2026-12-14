@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-14
+* **Update**: engine/voxel.md (the picture under the canvas goes under smooth motion's present too, which comes after the frames it mixes; the world had shown black there).
+
 ## 2026-12-13
 * **Update**: world/level-design/side-pieces.md (Robot Control Comp’s rows of figures and the springs under its white platforms), code/tests.md (the whole row and clearance on both planes).
 * **Update**: code/net-and-map.md (`rim_runs.c` continues the lower rims of large Oran rooms), world/level-design/oran-tiles.md (the arena's lower faces taken from the clean face beside the bottom corner, lenders beside a walkway skipped, Oran alone, #1173).
