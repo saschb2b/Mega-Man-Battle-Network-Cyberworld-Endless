@@ -28,6 +28,7 @@ A yes helps a free game. The statistics show which systems it runs on, which set
 | The game starts | The system (Linux, Windows, Steam Deck, Android, 3DS, Switch, PS Vita, PS5, the browser and so on), the version and the screen's size |
 | A [[Run|run]] begins | Its setup (net, folder, MegaMan's form, Cross, threat, helpers, the extras switched off), whether BN5 joins, and how many runs were finished before |
 | A guardian's battle ends | The guardian, won, lost or left, the layer, net and threat, MegaMan's HP left in percent, the battle's seconds, and how many times the player has met him |
+| A new run finds the game's kept start broken | What it held (it is made again): its zenny, MegaMan's max HP, a run's key items and the pack's chips, as numbers |
 | An act ends | The act and cycle, net and threat, whether its guardian fell, and of its random battles how many were fought, won and run from, the HP they cost in percent and the busting levels of those won: the area's own battles, and apart from them those built around the act's signature virus family |
 | A run ends | Won or lost, the layer and area, who deleted MegaMan (a guardian, ProtoMan or viruses), the minutes played, its setup, and what it found: how many chips and how many of them good ones, how many Mystery Data opened and how much zenny earned, in the whole run and in its first act; and of how many virus families the battle data is complete |
 | ... and beside it, what the run chose | The trips back home, the requests taken, kept and vowed, the orders made, the NaviCust drafts left for their BugFrags, the Undernet's and dark layers entered, ProtoMan's duels and netbattles taken and won, the folder's edits between layers, the Virus Battlers' series begun and pots taken, and the seconds on the net's maps against those in battle |
@@ -42,7 +43,8 @@ Online play's statistics go under the same answer: counts and settings only, so 
 | A NetBattle ends | The system, which side of the cable the player was, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, its seconds, and how it ended |
 | A trade is done | That one was, and whether it began with a trade board's offer |
 | A watched battle is left | How (its end, left, too slow, stopped, the connection lost) and its seconds |
-| The week's [[DeepNet|dive]] is posted | Its layer and act, and whether it reached the end |
+| The week's [[DeepNet|dive]] begins | MegaMan's form, whether its setup was the week's standard one and MegaMan a new game's, and a hash of its starting folder (a number, never the chips) |
+| The week's dive is posted | Its layer and act, and whether it reached the end |
 | The week's dive ends | How many layers it entered, on how many another diver was too, the most divers on one, the biggest crew, the party fights and the biggest party |
 
 ## What is never sent

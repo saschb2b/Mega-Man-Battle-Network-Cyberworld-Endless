@@ -12,6 +12,24 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* How a dive began, posted with its end (protocol v34, docs/online/weekly-net.md,
+ * The start's fingerprint): read in the game as its first layer was made,
+ * the standard setup and a new game's MegaMan or not. The Board's server
+ * keeps a dive whose start is off the week's standard off the Board. */
+typedef struct {
+	uint32_t folder_hash;  /* FNV-1a over the starting folder's thirty entries as the game holds them */
+	uint16_t max_hp;       /* MegaMan's maximum HP as the dive began (the boot's, before the setup) */
+	uint8_t build[3];      /* the build's version: major, minor, patch (0 0 0 a dev build's) */
+	uint8_t off;           /* WEEKLY_START_* bits */
+	uint8_t folder, threat, helpers, cross, form;   /* the run's setup (run.h) */
+	uint8_t pack;          /* the pack's chips as the dive began, 255 at most */
+	uint8_t kept;          /* 1 where this was read (0: a dive begun by a build before it) */
+	uint8_t spare[3];      /* (zero: the size a whole four) */
+} WeeklyStart;
+#define WEEKLY_START_SETUP   1   /* the setup is not the week's standard one */
+#define WEEKLY_START_MEGAMAN 2   /* MegaMan was not as NEW GAME leaves him (zenny, HP, items, pack: issue #688) */
+#define WEEKLY_START_NONE    4   /* none read: a dive begun by an older build (set as it is sent) */
+
 /* savedata/weekly.sav: the dive in the slot, and a dive's end to post */
 typedef struct {
 	uint16_t week;       /* the dive in the slot: its week's number (0 none) */
@@ -30,7 +48,14 @@ typedef struct {
 	uint8_t crew_fought, crew_won;   /* the dive in the slot: its crew's battles fought and won (issue #769; 0 in older files) */
 	uint16_t intro_week; /* the week whose first layer's words and act card were shown (issue #779; 0 none: an older file's) */
 	uint8_t spare[2];    /* (zero: the record's size a whole four) */
+	WeeklyStart start;   /* the dive in the slot: how it began (protocol v34; none kept in older files) */
+	WeeklyStart r_start; /* the end to post: how its dive began */
 } WeeklyRecord;
+
+/* The dive in the slot began as `s` says (the director, as its first layer
+ * is made): kept with the record, posted with its end. Nothing outside a
+ * dive. */
+void weekly_started(const WeeklyStart *s);
 
 /* The week's dive's first layer: its words and the act's card shown this
  * week already (once a week, issue #779), and marked shown. Both nothing

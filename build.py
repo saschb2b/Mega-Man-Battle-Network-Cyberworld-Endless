@@ -3739,6 +3739,15 @@ SCREENSHOTS += [
     n24_run(['robot-rows-28'], '--scene emu --net-biome 11 --seed 3 --dev quiet', N24_LAYER + 'wait 20; shot; wait 2'),
 ]
 
+# 0.28.0's notes (media: fixes and the Battle Lab): pictures a scenario's course reaches, its last frame, drawn by
+# tools/before_after.py's played() as N26B_PLAYS's are (picture, the scenario, the steps kept, steps after, a pair):
+# the Guardian Data's draft with its programs after a run that traded at a Chip Trader and was saved (#1181). The
+# pairs against 0.27.0 are tools/before_after.py's (lab-foes-28, lab-after-a-loss, rush-at-the-edge,
+# guardian-warned, party-carried-chips, relay-off-battler).
+N28_PLAYS = [
+    ('guardian-draft-after-a-trade', 'guardian-draft-after-a-trader-save', None, [('do', 'wait 30')], False),
+]
+
 def clips(only=None):
     """docs/clips/NAME.webm, .mp4 and .png: frames of scripted runs, 4x, 30 fps (and
     NAME.gif, 2x, at the rate README_GIFS gives, for those in it); a clip

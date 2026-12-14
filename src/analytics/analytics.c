@@ -309,6 +309,18 @@ void analytics_run_start(void) {
 	payload_send(&j, true, false);
 }
 
+void analytics_boot_remade(unsigned zenny, unsigned max_hp, int items, int chips) {
+	if (!sends()) return;
+	char out[ANALYTICS_PAYLOAD];
+	Json j;
+	payload_begin(&j, out, sizeof out, A.path, "boot-remade");
+	json_int(&j, "zenny", zenny > 9999999u ? 9999999 : (int)zenny);
+	json_int(&j, "max_hp", (int)(max_hp > 0xFFFFu ? 0xFFFFu : max_hp));
+	json_int(&j, "items", items);
+	json_int(&j, "chips", chips);
+	payload_send(&j, true, false);
+}
+
 void analytics_guardian(int navi, int result, int hp, int max_hp, int frames) {
 	if (!sends()) return;
 	char out[ANALYTICS_PAYLOAD];

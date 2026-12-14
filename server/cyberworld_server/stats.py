@@ -29,7 +29,7 @@ LOG = "stats.jsonl"
 SHOWN = 30              # the days /stats serves besides today
 VERSIONS = 16           # protocol versions counted apart; the rest as "other"
 COUNTS = ("joins", "peak", "trades", "battles_started", "battles_finished", "watched", "dives",
-          "transfers_held", "transfers_taken", "sync_pulls", "sync_pushes")
+          "transfers_held", "transfers_taken", "sync_pulls", "sync_pushes", "dives_flagged")
 KEPT = ("sync_slots",)  # how many of a thing are kept as the day ends (or so far): a number, not counted up
 
 
