@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-14T19:00:00Z
-* **New**: releases/v0.28.0.md (the net's set pieces release notes, with before/afters of the scenery, the Battle Lab and the fixes). **Update**: releases/index.md (v0.28.0 line), releases/overview.md (v0.28.0 line), code/layers.md (v0.28.0 row).
