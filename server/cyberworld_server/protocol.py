@@ -56,10 +56,21 @@ QUEUE_ENTRY = struct.Struct("!I16sB")
 PARTY = struct.Struct("!BIHH")
 SPLITS_HEAD = struct.Struct("!BH")
 SPLITS_ENTRY = struct.Struct("!H16s")
+# (v34: how a dive began, at the end of WEEK_POST and DIVE end: the build's version, the flags, the setup, MegaMan's max
+# HP, the starting folder's hash and the pack's chips; week.py's start_off judges it)
+START = struct.Struct("!BBBBBBBBBHIB")
+START_FIELDS = ("major", "minor", "patch", "off", "folder", "threat", "helpers", "cross", "form", "max_hp", "folder_hash", "pack")
+
+
+def start_of(values):
+    """A start's fields (START's, in its order) by name."""
+    return dict(zip(START_FIELDS, values))
+
+
 # (DIVE's actions: each one's fields after the type and the action byte, its whole size protocol.json's)
 DIVE_BODIES = {SPEC["dive_enter"]: (struct.Struct("!HIBBB"), "dive_enter_bytes"),
                SPEC["dive_leave"]: (struct.Struct("!"), "dive_leave_bytes"),
-               SPEC["dive_end"]: (struct.Struct("!BhhhHHBB"), "dive_end_bytes"),
+               SPEC["dive_end"]: (struct.Struct("!BhhhHHBB" + START.format[1:]), "dive_end_bytes"),
                SPEC["dive_found"]: (struct.Struct("!B"), "dive_found_bytes"),
                SPEC["dive_phrase"]: (struct.Struct("!Bhhh"), "dive_phrase_bytes"),
                SPEC["dive_wave"]: (struct.Struct("!I"), "dive_wave_bytes"),
@@ -481,8 +492,9 @@ def dive_fields_ok(action, fields):
     if action == SPEC["dive_enter"]:
         return 1 <= fields[2] <= SPEC["week_layers"]
     if action == SPEC["dive_end"]:
-        how, x, y, z, _, _, flags, party = fields
-        # (v27: the dive's flags, `week_pulled` alone, and the acts whose guardian was fought in a party)
+        how, x, y, z, _, _, flags, party = fields[:8]
+        # (v27: the dive's flags, `week_pulled` alone, and the acts whose guardian was fought in a party; v34: its start
+        # after them, judged where the Board takes the end: week.py)
         return how in (SPEC["dive_deleted"], SPEC["dive_won"]) and all(abs(v) <= limit for v in (x, y, z)) \
             and not flags & ~SPEC["week_pulled"] and not party & ~0xF
     if action == SPEC["dive_phrase"]:
@@ -502,8 +514,12 @@ def dive_fields_ok(action, fields):
 
 
 def dive(action, *fields):
-    """A DIVE as a game sends it (the tests')."""
+    """A DIVE as a game sends it (the tests'): a DIVE end given without its
+    start (v34) carries one never read (start_none), as an older build's
+    dive does."""
     body, _ = DIVE_BODIES[action]
+    if action == SPEC["dive_end"] and len(fields) == 8:
+        fields = (*fields, 0, 0, 0, SPEC["start_none"], 0, 0, 0, 0, 0, 0, 0, 0)
     return bytes((SPEC["dive"], action)) + body.pack(*fields)
 
 

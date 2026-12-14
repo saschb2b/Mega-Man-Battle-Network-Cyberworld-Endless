@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "dive_wire.h"
 #include "online_transport.h"
 #include "online_wire.h"
 
@@ -52,7 +53,9 @@ bool online_week_mail(const uint8_t *data, size_t size) {
 	return true;
 }
 
-bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash) {
+_Static_assert(ONLINE_WEEK_POST_BYTES == 18 + ONLINE_START_BYTES, "WEEK_POST ends with the start");
+
+bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash, const WeeklyStart *start) {
 	uint8_t m[ONLINE_WEEK_POST_BYTES] = { ONLINE_WEEK_POST };
 	online_put16(m + 1, week);
 	online_put32(m + 3, seed);
@@ -62,5 +65,6 @@ bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned
 	online_put16(m + 11, (uint16_t)(minutes > 0xFFFF ? 0xFFFF : minutes));
 	online_put32(m + 13, hash);
 	/* (v19: m[17], the acts whose guardian was fought in a party: none yet, the dive's parties not yet the game's) */
+	dive_wire_start(m + 18, start);
 	return online_transport_send(m, sizeof m);
 }

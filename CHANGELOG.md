@@ -5,6 +5,14 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **The week's Board takes only dives that began as everyone's did.**
+  Each dive now tells the server how it started: the setup, MegaMan's HP
+  and pack, and a fingerprint of the starting folder. A dive that didn't
+  start from the week's standard setup and a new game's MegaMan stays
+  off the Board, so a broken install or an edited save can't top it. Its
+  anonymous statistics, where you said yes, now say when a dive begins
+  and when the game had to repair a broken start. Online play needs this
+  version and the server that comes with it.
 - **Fixed: the PS5 shows 60 frames a second.** The game kept its speed
   but drew only every other frame, 30 a second: turning the picture into
   the PS5's colour order cost a whole frame's time. Thanks to Cubones for

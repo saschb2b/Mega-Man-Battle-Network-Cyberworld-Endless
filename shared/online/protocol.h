@@ -3,7 +3,7 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 33
+#define ONLINE_PROTOCOL_VERSION 34
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
@@ -67,7 +67,15 @@
 #define ONLINE_WANT_LAST 9
 #define ONLINE_WEEK_POST 24
 #define ONLINE_WEEK_BOARD 25
-#define ONLINE_WEEK_POST_BYTES 18  /* (v19: the acts whose guardian was fought in a party) */
+#define ONLINE_WEEK_POST_BYTES 34  /* (v19: the acts whose guardian was fought in a party; v34: the dive's start) */
+#define ONLINE_START_BYTES 16      /* v34: how the dive began, at the end of WEEK_POST and DIVE end (docs/online/weekly-net.md) */
+#define ONLINE_START_SETUP 1       /* ... its flags: the setup not the week's standard one */
+#define ONLINE_START_MEGAMAN 2     /* ... MegaMan not as NEW GAME leaves him */
+#define ONLINE_START_NONE 4        /* ... none read: a dive begun by an older build */
+#define ONLINE_WEEK_START_HP 100   /* ... the standard start's maximum HP */
+#define ONLINE_WEEK_START_PACK 30  /* ... and its pack's chips (the Standard folder's) */
+#define ONLINE_WEEK_FORM_FIRST 1   /* ... and the week's form: run_week_form's, RUN_FORM_CROSS ... */
+#define ONLINE_WEEK_FORMS 3        /* ... and the forms it is one of (CROSS, SOUL BN5, SOUL BN4) */
 #define ONLINE_WEEK_ENTRY_BYTES 22
 #define ONLINE_WEEK_TOP 8
 #define ONLINE_WEEK_LAST_TOP 3
@@ -171,7 +179,7 @@
 #define ONLINE_DIVE_WHERE 9           /* v26: where MegaMan is, ONLINE_WHERE_* (issue #756) */
 #define ONLINE_DIVE_ENTER_BYTES 11    /* ... and each one's size, its type byte counted */
 #define ONLINE_DIVE_LEAVE_BYTES 2
-#define ONLINE_DIVE_END_BYTES 15        /* (v27: the dive's minutes, its flags and its party's acts, for the Board) */
+#define ONLINE_DIVE_END_BYTES 31        /* (v27: the dive's minutes, its flags and its party's acts, for the Board; v34: its start) */
 #define ONLINE_DIVE_FOUND_BYTES 3
 #define ONLINE_DIVE_PHRASE_BYTES 9
 #define ONLINE_DIVE_WAVE_BYTES 6

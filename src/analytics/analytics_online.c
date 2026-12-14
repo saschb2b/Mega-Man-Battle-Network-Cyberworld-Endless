@@ -4,10 +4,13 @@
 #include "analytics_online.h"
 
 #include <stddef.h>
+#include <stdio.h>
 
 #include "analytics.h"
 #include "analytics_payload.h"
+#include "meta.h"
 #include "online_visit.h"
+#include "weekly.h"
 
 /* The visit's end as the statistics name it */
 static const char *visit_end(int ended) {
@@ -89,6 +92,20 @@ void analytics_watch(int how, int seconds) {
 	analytics_event_begin(&j, out, sizeof out, "online-watch");
 	json_member(&j, "ended", how >= 0 && how < (int)(sizeof words / sizeof *words) ? words[how] : "stopped");
 	if (seconds >= 0) json_int(&j, "seconds", seconds);
+	analytics_event_send(&j);
+}
+
+void analytics_dive_start(int form, unsigned off, uint32_t folder_hash) {
+	if (!analytics_sends()) return;
+	char out[ANALYTICS_PAYLOAD];
+	Json j;
+	char hash[12];
+	snprintf(hash, sizeof hash, "%08x", (unsigned)folder_hash);
+	analytics_event_begin(&j, out, sizeof out, "deepnet-start");
+	json_member(&j, "form", meta_form_name(form));
+	json_bool(&j, "standard", !(off & WEEKLY_START_SETUP));
+	json_bool(&j, "fresh", !(off & WEEKLY_START_MEGAMAN));
+	json_member(&j, "folder", hash);
 	analytics_event_send(&j);
 }
 

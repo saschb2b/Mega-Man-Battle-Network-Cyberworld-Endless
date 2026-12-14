@@ -248,7 +248,7 @@ class Dive:
 
     # -- traces --
 
-    async def end(self, player, room, how, x, y, z, cause, minutes=0, flags=0, party=0):
+    async def end(self, player, room, how, x, y, z, cause, minutes=0, flags=0, party=0, *start):
         if how == SPEC["dive_won"] and room.depth != SPEC["week_layers"]:
             await self.server.notice(player, 25, "That dive does not add up")
             return
@@ -264,7 +264,8 @@ class Dive:
         self.server.parties.left(player.id)
         # (v27: its end on the Board at once, the layer the server's own, no visit to the Square waited for; the
         # game's WEEK_POST after it confirms the same entry, week.py)
-        await self.server.weeks.from_dive(player, room.week, room.key[1], depth, how == SPEC["dive_won"], minutes, flags, party)
+        await self.server.weeks.from_dive(player, room.week, room.key[1], depth, how == SPEC["dive_won"], minutes, flags, party,
+                                          protocol.start_of(start) if start else None)
 
     async def found(self, player, room, index):
         layer = self.traces.layers.get(room.key)

@@ -526,6 +526,7 @@ bool new_layer(bool leaving) {
 void forget_heard(void) { D.heard_act = D.dealer_act = 0; D.mail_quiet = false; D.mail_due = 0; }
 
 bool director_start_run(void) {
+	director_start_seen();
 	drop_events();
 	dark_new_run(run.seed);
 	souls_new_run(run.seed);
@@ -551,6 +552,7 @@ bool director_start_run(void) {
 	star_folder_pack();
 	note_folder_codes();
 	meta_library_from_here();
+	director_start_noted();
 	/* (or one begun and quit before any save: no run to continue, and no
 	 * deletion either, session 74) */
 	bool abandoned = save_exists() || meta_run_was_open();
@@ -567,6 +569,7 @@ bool director_start_run(void) {
 }
 
 bool director_start_layer(void) {
+	director_start_seen();
 	drop_events();
 	off_board_forget();
 	forget_heard();
@@ -587,6 +590,7 @@ bool director_start_layer(void) {
 	star_folder_pack();
 	note_folder_codes();
 	meta_library_from_here();
+	director_start_noted();
 	if (!new_layer(false)) return false;
 	lock_run();
 	emu_warp(D.group, D.number, D.start_x, D.start_y, D.start_face);

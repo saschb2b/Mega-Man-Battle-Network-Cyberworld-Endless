@@ -218,6 +218,9 @@ DIVE_NAMES = ("week_post_bytes", "week_party", "hello_no_arena", "peer_diving", 
               "crew_busy")
 # (protocol v22, issue #718: a dive pulled back once by its crew, the Board's mark)
 PULL_NAMES = ("week_pulled",)
+# (protocol v34: a dive's start, at the end of WEEK_POST and DIVE end)
+START_NAMES = ("start_bytes", "start_setup", "start_megaman", "start_none", "week_start_hp", "week_start_pack",
+               "week_form_first", "week_forms")
 # (protocol v30, issue #854: MegaMan's look)
 LOOK_NAMES = ("look", "look_bytes", "look_channels", "look_palettes", "look_colours", "look_none")
 
@@ -245,7 +248,7 @@ class ContractTests(unittest.TestCase):
                      "sync_state_bytes", "sync_slot_bytes", "sync_auth_bytes", "sync_max", "sync_days", "sync_same",
                      "sync_found", "sync_none", "sync_denied", "sync_ready", "sync_stored", "sync_conflict",
                      "sync_busy", "sync_off", "sync_dropped",
-                     *DIVE_NAMES, *PULL_NAMES, *LOOK_NAMES):
+                     *DIVE_NAMES, *PULL_NAMES, *LOOK_NAMES, *START_NAMES):
             value = int(re.search(r"#define ONLINE_" + name.upper() + r"\s+(\d+)", header)[1])
             self.assertEqual(value, protocol.SPEC[name])
         self.assertIn(f'#define ONLINE_PROTOCOL_VERSION {protocol.SPEC["version"]}', header)
@@ -260,6 +263,11 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(protocol.PEER.size, protocol.SPEC["peer_bytes"])
         self.assertEqual(protocol.WELCOME.size, protocol.SPEC["welcome_bytes"])
         self.assertEqual(protocol.HELLO.size, protocol.SPEC["hello_bytes"])
+        # (v34: the start, and the two messages that end with it)
+        self.assertEqual(protocol.START.size, protocol.SPEC["start_bytes"])
+        from cyberworld_server import week
+        self.assertEqual(week.POST.size, protocol.SPEC["week_post_bytes"])
+        self.assertEqual(2 + protocol.DIVE_BODIES[protocol.SPEC["dive_end"]][0].size, protocol.SPEC["dive_end_bytes"])
         # (the stands, protocol v7)
         self.assertEqual(protocol.STANDS_ENTRY.size, protocol.SPEC["stands_entry_bytes"])
         self.assertEqual(protocol.ARENA_STATUS.size, protocol.SPEC["arena_status_bytes"])

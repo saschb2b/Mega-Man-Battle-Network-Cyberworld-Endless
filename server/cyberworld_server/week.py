@@ -28,6 +28,20 @@ and nothing is given for one. Moderators hide an entry (`--admin hide`):
 moderation.json's `hidden` list, its week named, which also refuses that
 identity's posts for that week.
 
+Since v34 a dive's end carries how it began (protocol.START, at the end of
+WEEK_POST and of DIVE end: docs/online/weekly-net.md, The start's
+fingerprint): the build's version, the game's own flags (its setup off the
+week's standard, its MegaMan no new game's), the setup, MegaMan's max HP,
+the starting folder's hash and the pack's chips. A start off the week's
+standard (`start_off`: the flags, a setup but the Standard folder at threat
+0 with no helper and no Cross, another form than the week's, another HP or
+pack than a new game's) keeps the dive off the Board: it is written to
+`flagged.jsonl` with its reasons, logged, counted in the day's
+`dives_flagged`, and a WEEK_POST of it answered NOTICE 25. A dive begun by
+an older build carries none (`start_none`) and is taken as before. Like
+the rest these are the game's claims: they catch a broken install or an
+edited save, not a modified game.
+
 The Board is every game's to read (a WEEK_BOARD after every WELCOME);
 posting a dive takes the full set (protocol v9, protocol.full_set), a
 post from a game without it refused with NOTICE notice_pass. A system
@@ -56,8 +70,10 @@ LOG = logging.getLogger("cyberworld.server")
 SPEC = protocol.SPEC
 WEEK = 7 * 24 * 3600
 BOARD_LOG = "weeks.jsonl"
+FLAGGED_LOG = "flagged.jsonl"           # (v34: the dives whose start was off the standard, kept off the Board)
 FIELDS = ("week", "identity", "name", "depth", "act", "won", "minutes", "time")
-POST = struct.Struct("!BHIHBBHIB")      # (v19: the acts whose guardian was fought in a party)
+START = protocol.START
+POST = struct.Struct("!BHIHBBHIB" + START.format[1:])   # (v19: the acts whose guardian was fought in a party; v34: the start)
 ENTRY = struct.Struct("!16sHBBH")
 BOARD_HEAD = struct.Struct("!BHBBB")
 WON = 1
@@ -65,6 +81,7 @@ PARTY = SPEC["week_party"]              # WEEK_BOARD's entry flags: a guardian o
 PULLED = SPEC["week_pulled"]            # WEEK_POST's and WEEK_BOARD's entry flags: pulled back once by the crew (v22, issue #718)
 ACTS = 0xF                              # the party byte's bits: acts 1 to 4
 MAX_MINUTES = 0xFFFF
+SETUP, MEGAMAN, NONE = SPEC["start_setup"], SPEC["start_megaman"], SPEC["start_none"]
 
 
 def week_of(now):
@@ -81,6 +98,44 @@ def act_of(depth):
     return min((depth - 1) // 3 + 1, (SPEC["week_layers"] - 1) // 3 + 1)
 
 
+def week_form(seed):
+    """MegaMan's form for the week's dive on `seed` (src/core/run.h's
+    run_week_form): CROSS, SOUL BN5 or SOUL BN4, the game's RUN_FORM_*."""
+    h = (seed * 2654435761) & 0xFFFFFFFF
+    h ^= h >> 15
+    return SPEC["week_form_first"] + h % SPEC["week_forms"]
+
+
+def standard_start(seed, build=(0, 0, 0), folder_hash=1):
+    """A start as the standard one on `seed` is sent: a test's, a tool's."""
+    return protocol.start_of((*build, 0, 0, 0, 0, 0, week_form(seed), SPEC["week_start_hp"], folder_hash, SPEC["week_start_pack"]))
+
+
+def start_off(start, seed):
+    """Why a dive's start is off the week's standard on `seed`, its reasons
+    joined ("setup", "megaman", "flags"); None where it is the standard,
+    or where none was read (a dive begun by an older build: NONE)."""
+    if not start or start["off"] & NONE:
+        return None
+    reasons = []
+    if start["off"] & SETUP or any(start[k] for k in ("folder", "threat", "helpers", "cross")) or start["form"] != week_form(seed):
+        reasons.append("setup")
+    if start["off"] & MEGAMAN or start["max_hp"] != SPEC["week_start_hp"] or start["pack"] != SPEC["week_start_pack"]:
+        reasons.append("megaman")
+    if start["off"] & ~(SETUP | MEGAMAN):
+        reasons.append("flags")
+    return ",".join(reasons) or None
+
+
+def start_summary(start):
+    """What weeks.jsonl and flagged.jsonl keep of a start: the build, the
+    folder's hash and its readings; {"none": true} where none was read."""
+    if not start or start["off"] & NONE:
+        return {"none": True}
+    return {"build": "%d.%d.%d" % (start["major"], start["minor"], start["patch"]), "folder_hash": "%08x" % start["folder_hash"],
+            **{k: start[k] for k in ("off", "folder", "threat", "helpers", "cross", "form", "max_hp", "pack")}}
+
+
 def better(a, b):
     """Whether entry `a` ranks above `b`: deeper, then won, then quicker, then earlier."""
     return (a["depth"], a["won"], -a["minutes"], -a["time"]) > (b["depth"], b["won"], -b["minutes"], -b["time"])
@@ -89,14 +144,21 @@ def better(a, b):
 def read_post(data):
     if len(data) != SPEC["week_post_bytes"] or data[0] != SPEC["week_post"]:
         raise protocol.ProtocolError("Malformed WEEK_POST")
-    _, week, seed, depth, act, flags, minutes, summary, party = POST.unpack(data)
+    _, week, seed, depth, act, flags, minutes, summary, party, *start = POST.unpack(data)
     return dict(week=week, seed=seed, depth=depth, act=act, won=flags & WON, flags=flags,
-                minutes=minutes, hash=summary, party=party, pulled=bool(flags & PULLED))
+                minutes=minutes, hash=summary, party=party, pulled=bool(flags & PULLED), start=protocol.start_of(start))
 
 
-def post(week, seed, depth, act, won, minutes, summary, party=0, pulled=False):
+def start_bytes(start=None):
+    """A start's START bytes; none read (NONE) where `start` is None."""
+    if start is None:
+        return START.pack(0, 0, 0, NONE, 0, 0, 0, 0, 0, 0, 0, 0)
+    return START.pack(*(start[k] for k in protocol.START_FIELDS))
+
+
+def post(week, seed, depth, act, won, minutes, summary, party=0, pulled=False, start=None):
     flags = (WON if won else 0) | (PULLED if pulled else 0)
-    return POST.pack(SPEC["week_post"], week, seed, depth, act, flags, minutes, summary, party)
+    return struct.pack("!BHIHBBHIB", SPEC["week_post"], week, seed, depth, act, flags, minutes, summary, party) + start_bytes(start)
 
 
 def compact(directory, first_week, forget=None):
@@ -116,6 +178,21 @@ def compact(directory, first_week, forget=None):
                 continue
         return [entry for _, entry in sorted(best.values(), key=lambda kept: kept[0])]
     return rewrite_log(directory, BOARD_LOG, keep)
+
+
+def compact_flagged(directory, first_week, forget=None):
+    """flagged.jsonl as its entries from `first_week` on, `forget`'s none:
+    the entries kept and how many lines went (retention.py, admin.py)."""
+    def keep(entries):
+        kept = []
+        for entry in entries:
+            try:
+                if int(entry["week"]) >= first_week and str(entry["identity"]) != forget:
+                    kept.append(entry)
+            except (KeyError, TypeError, ValueError):
+                continue
+        return kept
+    return rewrite_log(directory, FLAGGED_LOG, keep)
 
 
 class Weeks:
@@ -226,34 +303,57 @@ class Weeks:
         if refused:
             await self.server.notice(player, *refused)
             return
+        off = start_off(entry["start"], entry["seed"])
+        if off:
+            self.flag(player, entry, off)
+            await self.server.notice(player, 25, "That dive does not add up")
+            return
         # (a dive the server posted from its end is counted there: its confirmation is no second dive)
         known = self.best.get((entry["week"], identity))
         if not known or (known["depth"], known["won"], known["minutes"]) != (entry["depth"], entry["won"], entry["minutes"]):
             self.server.daily.count("dives")
         await self.take(player, entry)
 
-    async def from_dive(self, player, week, seed, depth, won, minutes, flags, party):
+    async def from_dive(self, player, week, seed, depth, won, minutes, flags, party, start=None):
         """A dive's end as the server saw it (DIVE end, v27): posted as the
         game's WEEK_POST would be, the layer the room's, so the Board has it
         without the diver's visit to the Square; the game's own post after
         it is the same entry, which changes nothing (issue #759)."""
         entry = dict(week=week, seed=seed, depth=depth, act=act_of(depth), won=WON if won else 0,
                      flags=(WON if won else 0) | (flags & PULLED), minutes=minutes, hash=1, party=party,
-                     pulled=bool(flags & PULLED))
+                     pulled=bool(flags & PULLED), start=start)
         identity = player.identity.hex()
         refused = None if protocol.full_set(player.roms) else (0, "no full NetPass")
         refused = refused or self.refusal(entry, identity)
         if refused:
             LOG.info("week: %s's dive end not posted: %s", player.name, refused[1])
             return
+        off = start_off(start, seed)
+        if off:
+            self.flag(player, entry, off)
+            return
         self.server.daily.count("dives")
         await self.take(player, entry)
+
+    def flag(self, player, entry, off):
+        """A dive whose start was off the week's standard (`off`, start_off's
+        reasons): kept off the Board, written to flagged.jsonl for a
+        moderator, logged and counted."""
+        summary = start_summary(entry.get("start"))
+        LOG.warning("week: session %d's dive of week %d (layer %d) kept off the Board, its start off the standard (%s): %s",
+                    player.id, entry["week"], entry["depth"], off, summary)
+        self.server.daily.count("dives_flagged")
+        self.server.event("week_flagged", id=player.id, week=entry["week"], depth=entry["depth"], off=off)
+        if self.server.store.directory:
+            self.server.append(FLAGGED_LOG, {"week": entry["week"], "identity": player.identity.hex(), "name": player.name,
+                                             "depth": entry["depth"], "act": entry["act"], "won": entry["won"],
+                                             "minutes": entry["minutes"], "time": self.clock(), "off": off, "start": summary})
 
     async def take(self, player, entry):
         """A plausible end kept where it is the identity's best of its week
         (never one worse over a better, never one twice), told to everyone."""
         identity = player.identity.hex()
-        entry.update(identity=identity, name=player.name, time=self.clock())
+        entry.update(identity=identity, name=player.name, time=self.clock(), start=start_summary(entry.get("start")))
         key = (entry["week"], identity)
         if key in self.best and not better(entry, self.best[key]):
             await self.send(player)

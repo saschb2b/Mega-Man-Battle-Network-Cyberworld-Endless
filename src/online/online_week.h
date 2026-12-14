@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 #include "protocol.h"
+#include "weekly.h"
 
 typedef struct {
 	char name[ONLINE_NAME_BYTES + 1];
@@ -34,9 +35,10 @@ void online_week_reset(void);
 bool online_week_mail(const uint8_t *data, size_t size);
 const WeekBoard *online_week_board(void);
 /* A dive's end posted (WEEK_POST), its flags WEEK_POST_WON and
- * ONLINE_WEEK_PULLED; false where it was not sent. */
+ * ONLINE_WEEK_PULLED, and (v34) how its dive began (NULL: none kept);
+ * false where it was not sent. */
 #define WEEK_POST_WON 1
-bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash);
+bool online_week_post(uint16_t week, uint32_t seed, int depth, int act, unsigned flags, unsigned minutes, uint32_t hash, const WeeklyStart *start);
 /* Week `week`'s Monday, seconds since 1970 (UTC). */
 int64_t online_week_start(uint16_t week);
 

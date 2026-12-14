@@ -178,7 +178,14 @@ _Static_assert(offsetof(Job, code) == 7, "Job.code save offset changed");
 _Static_assert(offsetof(Job, pay) == 8, "Job.pay save offset changed");
 _Static_assert(offsetof(Job, depth) == 10, "Job.depth save offset changed");
 
-_Static_assert(sizeof(WeeklyRecord) == 36, "WeeklyRecord save size changed");
+_Static_assert(sizeof(WeeklyRecord) == 76, "WeeklyRecord save size changed");
+_Static_assert(sizeof(WeeklyStart) == 20, "WeeklyStart save size changed");
+_Static_assert(offsetof(WeeklyRecord, start) == 36, "WeeklyRecord.start save offset changed");
+_Static_assert(offsetof(WeeklyRecord, r_start) == 56, "WeeklyRecord.r_start save offset changed");
+_Static_assert(offsetof(WeeklyStart, max_hp) == 4, "WeeklyStart.max_hp save offset changed");
+_Static_assert(offsetof(WeeklyStart, off) == 9, "WeeklyStart.off save offset changed");
+_Static_assert(offsetof(WeeklyStart, pack) == 15, "WeeklyStart.pack save offset changed");
+_Static_assert(offsetof(WeeklyStart, kept) == 16, "WeeklyStart.kept save offset changed");
 _Static_assert(offsetof(WeeklyRecord, intro_week) == 32, "WeeklyRecord.intro_week save offset changed");
 _Static_assert(offsetof(WeeklyRecord, week) == 0, "WeeklyRecord.week save offset changed");
 _Static_assert(offsetof(WeeklyRecord, running) == 2, "WeeklyRecord.running save offset changed");

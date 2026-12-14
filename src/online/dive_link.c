@@ -25,6 +25,9 @@
 #include "square_week.h"
 #include "weekly.h"
 
+/* (the server judges a dive's start by the week's form as run_week_form makes it: week.py's week_form) */
+_Static_assert(ONLINE_WEEK_FORM_FIRST == RUN_FORM_CROSS && ONLINE_WEEK_FORMS == RUN_FORMS - RUN_FORM_CROSS, "the week's forms are the server's");
+
 /* A dropped link on a dive (issue #751, docs/online/arena/dropped-link.md,
  * A dropped link on a dive layer): the transport tries again for its 30 seconds,
  * and past them the dive takes its link up again as long as it lasts, a
@@ -154,8 +157,9 @@ static void send(const uint8_t *m, size_t n) {
 static void ended(void) {
 	/* (this dive's own end, which the server posts to the Board: the week's best the record keeps may be another's) */
 	const WeeklyEnd *w = weekly_last_end();
+	/* (v34: how it began, the record's, kept until the next dive begins) */
 	DiveEnd e = { w->won ? ONLINE_DIVE_WON : ONLINE_DIVE_DELETED, L.x, L.y, L.z, dive_splits_cause(), w->minutes,
-		w->pulled ? ONLINE_WEEK_PULLED : 0u, 0 };
+		w->pulled ? ONLINE_WEEK_PULLED : 0u, 0, &weekly_record()->start };
 	uint8_t m[ONLINE_DIVE_END_BYTES];
 	send(m, dive_wire_end(m, &e));
 	OnlineSnapshot s;

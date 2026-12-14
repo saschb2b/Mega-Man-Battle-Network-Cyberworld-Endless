@@ -473,17 +473,25 @@ static void week(void) {
 	/* (issue #779: one box, the count the server's, none said where it has not told it) */
 	assert(!strcmp(square_week_question(true, 3), "3 NAVIS DIVING!\nDIVE IN?\n") && strstr(square_week_question(true, 1), "1 NAVI DIVING!") &&
 		strstr(square_week_question(true, 0), "NO NAVI") && !strstr(square_week_question(false, 0), "NAVI"));
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234) && sent_size == ONLINE_WEEK_POST_BYTES);
+	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, NULL) && sent_size == ONLINE_WEEK_POST_BYTES);
 	assert(sent[0] == ONLINE_WEEK_POST && sent[1] == 0x0B && sent[2] == 0x93 && sent[8] == 5 && sent[9] == 2 && sent[10] == 0 && sent[12] == 12);
 	/* (v19: a post's last byte the acts fought in a party, none yet; an entry's bit 1 a party's mark, no bit past it) */
-	assert(ONLINE_WEEK_POST_BYTES == 18 && sent[17] == 0);
+	assert(ONLINE_WEEK_POST_BYTES == 34 && sent[17] == 0);
+	/* (v34: the dive's start after it, none kept said so, the rest 0; one kept, byte for byte as week.py's START reads it) */
+	assert(sent[21] == ONLINE_START_NONE && !sent[18] && !sent[22] && !sent[33]);
+	static const WeeklyStart begun = { 0xA1B2C3D4u, 100, { 0, 27, 1 }, ONLINE_START_MEGAMAN, 0, 0, 0, 0, 2, 30, 1, { 0, 0, 0 } };
+	static const uint8_t start[ONLINE_START_BYTES] = { 0, 27, 1, ONLINE_START_MEGAMAN, 0, 0, 0, 0, 2, 0, 100, 0xA1, 0xB2, 0xC3, 0xD4, 30 };
+	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, &begun) && !memcmp(sent + 18, start, sizeof start));
+	WeeklyStart unread = begun;
+	unread.kept = 0;
+	assert(online_week_post(2963, 0xF521FE36u, 5, 2, 0, 12, 0x1234, &unread) && sent[21] == ONLINE_START_NONE && !sent[19] && !sent[33]);
 	online_put16(m + 6 + ONLINE_WEEK_ENTRY_BYTES + 16, 10);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = ONLINE_WEEK_PARTY;
 	assert(online_week_mail(m, sizeof m) && online_week_board()->top[0].party && !online_week_board()->top[0].won);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = 8; assert(!online_week_mail(m, sizeof m));
 	/* (v22: a dive pulled back once by its crew, its post's flags and the Board's mark) */
-	assert(online_week_post(2963, 0xF521FE36u, 5, 2, ONLINE_WEEK_PULLED, 12, 0x1234) && sent[10] == ONLINE_WEEK_PULLED);
-	assert(online_week_post(2963, 0xF521FE36u, 10, 4, WEEK_POST_WON | 8u, 12, 0x1234) && sent[10] == 1);
+	assert(online_week_post(2963, 0xF521FE36u, 5, 2, ONLINE_WEEK_PULLED, 12, 0x1234, NULL) && sent[10] == ONLINE_WEEK_PULLED);
+	assert(online_week_post(2963, 0xF521FE36u, 10, 4, WEEK_POST_WON | 8u, 12, 0x1234, NULL) && sent[10] == 1);
 	m[6 + ONLINE_WEEK_ENTRY_BYTES + 19] = ONLINE_WEEK_PULLED;
 	assert(online_week_mail(m, sizeof m) && online_week_board()->top[0].pulled && !online_week_board()->top[0].party);
 	s = square_week_board(online_week_board(), 2963, NULL, NULL);
@@ -510,7 +518,8 @@ static void week(void) {
 static void dive_sent(void) {
 	uint8_t m[ONLINE_MAX_MESSAGE];
 	static const uint8_t enter[] = { 41, 1, 11, 147, 245, 33, 254, 54, 3, 2, 7 };
-	static const uint8_t end[] = { 41, 3, 1, 255, 251, 0, 6, 0, 0, 0, 145, 0, 42, ONLINE_WEEK_PULLED, 5 };
+	static const uint8_t end[] = { 41, 3, 1, 255, 251, 0, 6, 0, 0, 0, 145, 0, 42, ONLINE_WEEK_PULLED, 5,
+		0, 0, 0, ONLINE_START_NONE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	static const uint8_t phrase[] = { 41, 5, 4, 0, 10, 255, 236, 0, 0 };
 	static const uint8_t split[] = { 41, 7, 0, 1, 44, 9, 1, 2 };
 	static const uint8_t crew[] = { 47, 5, 0, 0, 0, 0, 4, 0, 0, 0 };
@@ -518,7 +527,7 @@ static void dive_sent(void) {
 	static const uint8_t damage[] = { 51, 0, 0, 0, 77, 0, 120, 0, 80 };
 	DiveWay way = { 3, 2, 7 }, none = { 0, 0, 0 };
 	assert(dive_wire_enter(m, 2963, 0xF521FE36u, way) == sizeof enter && !memcmp(m, enter, sizeof enter));
-	DiveEnd e = { ONLINE_DIVE_DELETED, -5, 6, 0, 0x91, 42, ONLINE_WEEK_PULLED, 5 };
+	DiveEnd e = { ONLINE_DIVE_DELETED, -5, 6, 0, 0x91, 42, ONLINE_WEEK_PULLED, 5, NULL };
 	assert(dive_wire_end(m, &e) == sizeof end && !memcmp(m, end, sizeof end));
 	assert(dive_wire_phrase(m, 4, 10, -20, 0) == sizeof phrase && !memcmp(m, phrase, sizeof phrase));
 	DiveSplit s = { .index = 0, .party = 2, .tenths = 300, .level = 9, .guardian = true };
@@ -534,8 +543,8 @@ static void dive_sent(void) {
 	 * party, level and time, an ask with nobody, a join with no door, HP past its max) */
 	DiveWay deep = { 11, 0, 0 };
 	assert(!dive_wire_enter(m, 1, 1, none) && !dive_wire_enter(m, 1, 1, deep));
-	DiveEnd bad[] = { { 3, 0, 0, 0, 0, 0, 0, 0 }, { ONLINE_DIVE_WON, 8193, 0, 0, 0, 0, 0, 0 }, { 1, 0, 0, 0, 0x10000, 0, 0, 0 },
-		{ 1, 0, 0, 0, 0, 0x10000, 0, 0 }, { 1, 0, 0, 0, 0, 0, 1, 0 }, { 1, 0, 0, 0, 0, 0, 0, 0x10 } };
+	DiveEnd bad[] = { { 3, 0, 0, 0, 0, 0, 0, 0, NULL }, { ONLINE_DIVE_WON, 8193, 0, 0, 0, 0, 0, 0, NULL }, { 1, 0, 0, 0, 0x10000, 0, 0, 0, NULL },
+		{ 1, 0, 0, 0, 0, 0x10000, 0, 0, NULL }, { 1, 0, 0, 0, 0, 0, 1, 0, NULL }, { 1, 0, 0, 0, 0, 0, 0, 0x10, NULL } };
 	for (size_t k = 0; k < sizeof bad / sizeof *bad; ++k) assert(!dive_wire_end(m, &bad[k]));
 	assert(!dive_wire_phrase(m, ONLINE_PHRASE_COUNT, 0, 0, 0) && !dive_wire_phrase(m, 0, 0, -8193, 0));
 	s.party = 5; assert(!dive_wire_split(m, &s)); s.party = 1; s.level = 12; assert(!dive_wire_split(m, &s));
