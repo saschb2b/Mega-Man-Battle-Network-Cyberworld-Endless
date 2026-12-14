@@ -330,7 +330,11 @@ static uint32_t by_lut(uint32_t c) { return V.lut[(c >> 3 & 31u) | (c >> 11 & 31
 /* ---- the picture, and its place under the canvas ---- */
 
 static bool under(SDL_Renderer *r, const SDL_Rect *canvas) {
-	if (!vox || !V.out || V.live != P.frame + 1) return false;
+	/* (the picture of a frame the present shows: this one's, or, with
+	 * smooth motion, which presents after the frames it mixes have ended
+	 * (main.c's blend_frames), the last one's or the one before; held to
+	 * this frame alone, smooth motion's world showed black) */
+	if (!vox || !V.out || V.live + 1 < P.frame) return false;
 	SDL_Rect dst = { canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h };
 	if (!V.tex || V.on != r || V.tex_scale != V.scale || V.lost != P.textures_lost) {
 		if (V.tex && V.on == r && V.lost == P.textures_lost) SDL_DestroyTexture(V.tex);

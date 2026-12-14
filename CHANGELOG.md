@@ -5,6 +5,9 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Fixed: Depth lighting with Smooth motion on.** The world stayed black
+  and only the HUD showed. It now draws lit as it should. Thanks to
+  _mustard for the report.
 - **Fixed: Real Operation.** Spending a full Custom Gauge on a chip or
   cycling a slot no longer stops it charging. On New 3DS the chip dock
   stays in view in 3D and drawing it no longer stalls the battle. Thanks
