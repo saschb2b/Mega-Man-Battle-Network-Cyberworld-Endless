@@ -2,7 +2,7 @@
 title: Cyberworld Endless
 summary: Cyberworld Endless is a roguelike that runs Mega Man Battle Network 6 from the player's own ROM and builds a new net around it on every run, with online play in the Net Square.
 categories: Project
-sources: README.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/platforms.md, CHANGELOG.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/releases/v0.22.0.md, README.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/platforms.md, CHANGELOG.md
 redirects: Cyberworld, Mega_Man_Battle_Network_Cyberworld_Endless
 hatnote: This page is about the game as a whole. For how one playthrough goes, see [[Run]]; for getting it onto a system, see [[Installation]].
 image: shots/title.png
@@ -76,11 +76,16 @@ Mega Man Battle Network is © Capcom. Cyberworld Endless is an unofficial fan pr
 
 ## History
 
-- {{v|0.1.0}} (27 September 2026): the first version.
+- {{v|0.1.0}}: the first version.
 - {{v|0.6.0}}: Battle Network 5 joins the runs.
 - {{v|0.13.0}}: the Net Square, the game's online play.
 - {{v|0.15.0}}: Liberation Missions.
 - {{v|0.20.0}}: Battle Network 4 joins the runs.
+- {{v|0.22.0}}: players can dive the weekly DeepNet together.
+- {{v|0.25.0}}: ROUTE shows the forks. Runs gained forms and shareable seeds.
+- {{v|0.26.0}}: the older Net’s legends and the first seasonal event.
+- {{v|0.27.0}}: Real Operation, a new map and a two-tab run summary.
+- {{v|0.28.0}}: new area landmarks and guardian practice after a first meeting.
 
 Every release, with its notes, is on the [versions page](site:versions/).
 
@@ -88,5 +93,5 @@ Every release, with its notes, is on the [versions page](site:versions/).
 
 ![A run begins at Lan's PC](shots/home-pc.png)
 ![A layer in the style of Sky Area](clips/sky.gif)
-![A guardian's arena](shots/guardian.png)
-![The Net Square's welcome plaza](shots/online-square.png)
+![HeatMan guards the way out of Seaside Area](shots/heatman-29.png)
+![The new signs in Net Square](clips/square-29.png)

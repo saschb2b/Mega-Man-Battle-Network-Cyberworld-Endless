@@ -2,7 +2,7 @@
 title: HP
 summary: Cyberworld Endlessのランでは、ロックマンのHPは100から始まり、HPメモリ1つで20増えます。ガーディアンごとに5つ、HPメモリで増えるのは1000まで。その先はナビカスのHP+のプログラムだけです。ダークチップの力を使ったバトルは、ランの終わりまで最大HPを20減らします。
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/bn6-data.md, docs/game/meta/darkchips.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/meta/decisions.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/bn6-data.md, docs/game/meta/darkchips.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/meta/decisions.md
 redirects: HPMemory, Max_HP
 hatnote: このページはロックマンの最大HPについてです。ランの途中で減ったHPを戻す方法は[[Healing|回復]]へ。
 image: shots/reward.png
@@ -61,4 +61,4 @@ infobox:
 - {{v|0.1.0}}：ガーディアンがHPメモリをくれる。ショップで1つ売る。
 - {{v|0.9.0}}：ダークチップと、バトル1回につき最大HP20の代価。
 - {{v|0.24.2}}：上限の1000では、ショップのリストにHPメモリが出なくなる。
-- 次のリリース：上限では、ガーディアンデータ、レアなミステリーデータ、誓いが、意味のないHPメモリを渡さなくなる。
+- {{v|0.25.0}}：上限では、ガーディアンデータ、レアなミステリーデータ、誓いが、意味のないHPメモリを渡さなくなる。

@@ -2,7 +2,7 @@
 title: ウイルスバトラー
 summary: ウイルスバトラーは、エグゼ6のミニゲームをランの中の賭けにしたもの。脇道の先のバトラーのプログラムくんにゼニーを賭け、1勝するたびに、賞金を受け取るか続けるかを選びます。
 categories: Events, Set_pieces
-sources: docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
 redirects: Virus_Battlers, BtlrCard
 image: clips/vb-fight.gif
 caption: 1戦：プレイヤーのウイルスが相手の2体と勝手に戦い、ロックマンはフィールドの外
@@ -70,7 +70,7 @@ infobox:
 
 ![スパーリング役のヒールナビの画面：Red Battlerの3戦](shots/spar-screen.png)
 
-プロフィールがBtlrCardを持つと、[[Lan's_HP|熱斗のHP]]の左奥のかべぞいの列の3番目に、ヒールナビが立つようになります。エグゼ6でカードを売っていた彼が、ここでは練習相手です。話しかけると専用の画面が開きます。5人のバトラーの連戦（Redの3戦からGoldの10戦まで）をLとR（または左右）で切り替え、1行に1戦、その相手の2体が並びます。Aでカーソルの1戦を戦い、どの連戦のどの1戦からでも始められます。Bで終わります。
+プロフィールがBtlrCardを持つと、[[Lan's_HP|熱斗のHP]]の最後の分かれ道から階段を上った先に、ヒールナビが立つようになります。エグゼ6でカードを売っていた彼が、ここでは練習相手です。話しかけると専用の画面が開きます。5人のバトラーの連戦（Redの3戦からGoldの10戦まで）をLとR（または左右）で切り替え、1行に1戦、その相手の2体が並びます。Aでカーソルの1戦を戦い、どの連戦のどの1戦からでも始められます。Bで終わります。
 
 1戦はエグゼ6のもので、カードのウイルスで戦いますが、賭け金も賞金も賞品もありません。どの1戦も、[[Battle_Lab|バトルラボ]]のテストバトルと同じくゲームのスナップショットの中で戦うので、終わればすべて元どおりです。画面にもどると、その1戦にWON、LOST、DRAWの印がつき、勝ったときはカーソルが次の1戦に進みます。ゼニーを賭ける前に、カードのどのウイルスがどの2体に勝てるかを確かめる場所です。
 
@@ -81,7 +81,8 @@ infobox:
 ## 歴史
 
 - {{v|0.16.0}}：ウイルスバトラー。
-- 次のリリース：熱斗のHPのスパーリング役のヒールナビとの練習。
+- {{v|0.25.0}}：熱斗のHPのスパーリング役のヒールナビとの練習。
+- {{v|0.29.0}}：練習場が熱斗のHPの上段の庭に移動。BtlrCardでウイルスの庭にも行けるように。
 
 ## ギャラリー
 

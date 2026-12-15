@@ -2,7 +2,7 @@
 title: オラン島エリア
 summary: エグゼ5のオラン島エリアは、北米版エグゼ5のROMがあれば、グリーンエリアに来るランの約半分でその代わりに現れます。オリーブ色の回路とオレンジのハブ。その半分でシャドーマンがガーディアンに。
 categories: Areas, BN5_areas
-sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-oran.png
 caption: オラン島エリアのオレンジのハブと、そこからのびるオリーブ色の回路
 infobox:
@@ -45,3 +45,4 @@ infobox:
 
 - {{v|0.9.0}}：エグゼ5のこのエリアが、そのタイルと音楽でランに加わる。
 - {{v|0.12.0}}：バトルとガーディアンがエグゼ6のエンジンで動くように。
+- {{v|0.28.0}}：通路に小さな足場が付き、アリーナのふちにもオレンジの帯を表示。

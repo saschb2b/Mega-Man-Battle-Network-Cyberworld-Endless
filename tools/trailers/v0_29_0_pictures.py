@@ -81,9 +81,27 @@ def montage(name, cuts, poster):
             raise SystemExit(f'could not encode {name}')
 
 
+def site():
+    """Whole frames for the wiki and the longer takes for Inside the game."""
+    for name, path in (('gate', 'lan-homepage/gate'), ('archive-desk', 'lan-homepage/archive'),
+                       ('weekly', 'net-square-festival/weekly'), ('parade', 'net-square-festival/central-meet')):
+        recorded(path + '.png').save(SHOTS / f'{name}-29.png', optimize=True)
+    for name, scene, frame in (
+            ('boardwalk', 'boardwalk', 78), ('home', 'hp-walk', 48), ('garden', 'hp-walk', 223),
+            ('threshold', 'seal', 97), ('heatman', 'seal', 147), ('crystal', 'unlock', 22),
+            ('exit', 'unlock', 190), ('circuit', 'fracture', 112), ('tear', 'fracture', 38)):
+        take(scene, frame).save(SHOTS / f'{name}-29.png', optimize=True)
+    montage('glitch-29', [('fracture', 0, 248, 1)], 158)
+    montage('square-29', [('promenade-lan', 10, 271, 1)], 96)
+    montage('legends-29', [('bass-cloak', 28, 100, 1), ('duo-gold', 26, 100, 1),
+                           ('grey-rise', 26, 114, 1)], 177)
+    montage('gregar-29', [('beast-roar', 44, 153, 1), ('beast-fire', 8, 166, 1)], 20)
+
+
 if __name__ == '__main__':
     os.environ.setdefault('CYBERWORLD_DOCKER_NAME', 'cw-home-notes')
     pictures()
+    site()
     montage('den-evolutions-29', [('den-gunner', 286, 430, 2), ('den-swordy', 286, 430, 2),
                                   ('den-evolve', 238, 382, 2)], 199)
     montage('den-games-29', [('den-dig', 221, 263, 1), ('den-rally', 99, 141, 1),

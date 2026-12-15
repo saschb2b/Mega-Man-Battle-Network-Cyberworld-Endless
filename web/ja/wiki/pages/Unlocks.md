@@ -2,7 +2,7 @@
 title: 開くもの
 summary: Cyberworld Endlessのランが次のランに残すもの。強さではなく選択肢で、それぞれ何をすれば開き、何が手に入るかの一覧。
 categories: Between_runs
-sources: docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
+sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
 redirects: Meta, Carries_over, What_carries_over
 hatnote: これらを全部しまっているファイルについては[[Profiles|プロフィール]]へ。
 image: shots/shelf-open.png
@@ -95,9 +95,9 @@ EXTRASページには、ランがエグゼ6に足しているものが並びま�
 
 ## ランが教えてくれること
 
-![RECORDS：そのランで開いたもの（NEW）と、いちばん近い目標](shots/summary-records.png)
+![新たな解放がなかったときのRECORDS。設定とシードを表示](shots/summary-records-27.png)
 
-ランのまとめは、エグゼ6のRESULTと同じ作りのPET画面が2枚です。RESULTがランの終わり方を伝え、AでRECORDSへ。RECORDSにはライブラリとそのランで増えた分、そのランで開いたもの（NEWの印つき）、いちばん近い次の目標、使った助っ人が並びます。そのランで取ったマークは、まとめのあとタイトルに点滅しながら現れます。
+LかRでRESULTとRECORDSを切り替えます。RECORDSにはシード、ライブラリの数、最高到達記録、解放したもの、助っ人と次の目標が出ます。解放がなければ、フォルダ、フォーム、ネットが出ます。新しいマークはまとめの後、タイトルで点滅します。
 
 いちばん近い目標は、そのまま書かれます（"Win a short net to open the endless net."）。ただし、ロックマンがまだ開き方を聞いていない初期フォルダだけは、ヒントになります。
 
@@ -118,4 +118,6 @@ EXTRASページには、ランがエグゼ6に足しているものが並びま�
 - {{v|0.20.0}}：準備が3ページになり、エクストラが加わる。
 - {{v|0.21.0}}：バトルラボ。
 - {{v|0.24.0}}：すべての初期フォルダが棚に並び、4種類が加わる。パレット。
-- 次のリリース：チップアーカイブ。入力したシードのランは切り離される。FORMの行とソウルのフォーム。Breakerのフォルダ。
+- {{v|0.25.0}}：チップアーカイブ。入力したシードのランは切り離される。FORMの行とソウルのフォーム。Breakerのフォルダ。
+- {{v|0.26.0}}：Seasonalの設定とHolidayパレットを追加。
+- {{v|0.27.0}}：解放がないときはRECORDSに設定を表示。リンク中継器に出会うとバトルラボでReal-Opが開く。

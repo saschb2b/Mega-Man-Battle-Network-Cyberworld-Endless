@@ -2,13 +2,13 @@
 title: 今週のディープネット
 summary: 今週のディープネットは、各サーバーが毎週月曜に開くネット。ダイブする全員に同じネットで、同じスタートからいっしょに潜り、いちばん深いダイブが掲示板に並びます。もらえるものはありません。
 categories: Online
-sources: docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
 redirects: Weekly_net, Week's_DeepNet, Dive
-image: shots/online-dive-portal.png
-caption: ウェルカム広場のポータル
+image: shots/weekly-29.png
+caption: 今週のダイブに向かう紫のポータル
 infobox:
   種類: 週がわりのネット
-  行き方: [[Net_Square|ネットスクエア]]のウェルカム広場のポータル。ダイブの途中ならタイトルのCONTINUE
+  行き方: [[Net_Square|ネットスクエア]]の「WEEKLY」の先にあるポータル。ダイブの途中ならタイトルのCONTINUE
   必要なもの: [[NetPass]]のDeepNetのスタンプ。エグゼ6、5、4のROMがそろって押される。掲示板のランキングはなくても読めます
   開く日: 毎週月曜0時（UTC）、サーバーごとに1つ
   スタート: 短いネット、Standardフォルダ、[[Threat|脅威度]]0、助っ人なし、クロスなし
@@ -26,7 +26,7 @@ infobox:
 
 ## ダイブする
 
-入口は、ウェルカム広場にある紫のうずのポータルです。DeepNetのスタンプがあるパスには、いま何人がダイブしているかを添えた質問がひとつ出ます（「3 NAVIS DIVING! DIVE IN?」）。Yesで、ロックマンはそのままダイブの最初のレイヤーへ。その週の最初のダイブでは、まず週の日付を聞き、カーソルは**No**にあります。2回目からはYesです。
+ウェルカム広場から「WEEKLY」の表示をたどると、紫のうずのポータルに着きます。DeepNetのスタンプがあるパスには、いま何人がダイブしているかを添えた質問がひとつ出ます（「3 NAVIS DIVING! DIVE IN?」）。Yesで、ロックマンはそのままダイブの最初のレイヤーへ。その週の最初のダイブでは、まず週の日付を聞き、カーソルは**No**にあります。2回目からはYesです。
 
 進行中のランは別のセーブで、手つかずのまま待っています。ダイブが終わっていないあいだ、タイトルのCONTINUEはそのレイヤーにまっすぐ戻り（「Dive L3」と出ます）、着くと同時にスクエアとまたつながります。ダイブが終われば（勝っても、[[Deletion|デリート]]されても）、CONTINUEはいつものランに戻ります。ポータルでも途中のダイブを選べます：**Keep diving**（続ける）、**Start over**（やり直す）、**Not now**（あとで）。
 
@@ -86,7 +86,7 @@ infobox:
 - いまだれがどのレイヤーにいるか
 - 各ガーディアンのその週の最速タイム（ひとり、パーティーの人数ごと）
 
-順位は、レイヤー、勝ち（短いネットの[[Nest|電脳獣の巣]]）、少ない分数、早い投稿の順で決まります。何度でもダイブできて、数えるのはベストだけです。掲示板には、レイヤーはプレイヤーの報告どおりと書いてあります。サーバーが確かめられるのは、その報告がありうるかどうかだけです。深さは自己申告で、それで何かがもらえることはありません。
+今週の標準設定と初期状態のロックマンで始めたダイブだけが対象です。順位は深さ、クリアの有無、所要時間の短さ、投稿の早さの順で決まります。何度でも潜れますが、載るのは自己ベストだけです。
 
 ## もらえるもの
 
@@ -113,10 +113,12 @@ infobox:
 - {{v|0.22.0}}：ポータルから、いっしょにダイブ。レイヤーで見えるダイバー、クルー、クルーのバトル、ガーディアンの扉、その週の跡。
 - {{v|0.24.0}}：クルーは「いっしょに歩いている人」になり、申しこみ不要に。クルーの札、引き戻し、クルーを待つ扉、ダイバーのカラー。
 - {{v|0.24.1}}：New 3DSが、追加のROMを両方読んでまたダイブできるように。
+- {{v|0.28.0}}：今週の標準設定と初期状態のロックマンで始めたダイブだけをランキングに登録。
+- {{v|0.29.0}}：広場のシンボルの下にダイブ専用の桟橋を追加。「WEEKLY」の表示が目印。
 
 ## ギャラリー
 
-![ダイブ](clips/online-dive.gif)
+![3人で挑むバトル](shots/dive-crew-battle-three.png)
 ![扉がクルーを待つ](shots/dive-door.png)
 ![仲間のバトル](shots/dive-crew-battle.png)
 ![ガーディアンと戦うパーティー](shots/online-dive-party.png)

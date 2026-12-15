@@ -2,7 +2,7 @@
 title: Endless Net
 summary: The Endless Net is the net under the town that every run goes down: as the short net of ten layers, and, once that is won, as the endless net of nineteen layers a cycle that repeats harder.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/meta/decisions.md, docs/world/home/going-back.md, src/core/run.h, src/core/pacing.c, src/core/loot.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/meta/decisions.md, docs/world/home/going-back.md, src/core/run.h, src/core/pacing.c, src/core/loot.c
 redirects: Short_net
 image: shots/nest.png
 caption: The card of the Cybeast Nest, the bottom of each Net
@@ -39,7 +39,7 @@ Winning a short net opens the endless net, chosen in the run's setup. Its first 
 | 6 | 16 to 18 | The Graveyard |
 | Nest | 19 | The Underground, the Cybeast's den |
 
-No copied guardian waits on layer 19 but Gregar itself, in BN6's own final battle: 2500 HP on the first Net, and Gregar SP at 4000 on every Net after it. Beating it there gives [[Beast_Out|BeastOut]] for the rest of the run.
+No copied guardian waits on layer 19 but Gregar itself, in BN6's own final battle: 2500 HP on the first Net, and Gregar SP at 4000 on every Net after it. A CROSS run earns [[Beast_Out|BeastOut]] for the rest of the run. A Soul run earns SoulT+1.
 
 ## Cycles
 
@@ -63,6 +63,8 @@ At home after an act, the pink pad's ROUTE screen in [[Lan's_HP]] has a second p
 
 - {{v|0.2.0}}: the short net, and the endless net a win opens.
 - {{v|0.11.0}}: going back, priced by the Net's clock; the Cybeast at the bottom of the endless net gives BeastOut.
+- {{v|0.25.0}}: the pink pad’s ROUTE screen lists the ways back. Gregar now rewards the form chosen at setup.
+- {{v|0.26.0}}: a crowned route can lead to a legend in acts 5 and 6.
 
 ## Gallery
 

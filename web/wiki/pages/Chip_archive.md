@@ -2,10 +2,10 @@
 title: Chip archive
 summary: The chip archive is Dad's lab keeping chips between runs: a Mr.Prog in Lan's HP takes spare chips, a kind is archived for good once a chip has been sent in every one of its codes, and from ten archived kinds the first layer's gift offers chips from the archive.
 categories: Between_runs, Chips
-sources: docs/game/meta/archive.md, docs/GUIDE.md, docs/world/home/lans-hp.md, docs/game/reward-pick.md, src/core/archive.h
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/game/meta/archive.md, docs/GUIDE.md, docs/world/home/lans-hp.md, docs/game/reward-pick.md, src/core/archive.h
 redirects: Archive, Chip_donations, Archive_Mr.Prog
-image: shots/archive-prog.png
-caption: The archive's Mr.Prog counts the kinds archived
+image: shots/archive-desk-29.png
+caption: The archive terminal across from the request board
 infobox:
   Kind: Collection
   Place: [[Lan's_HP]], the gold landing across from Requests
@@ -16,7 +16,7 @@ infobox:
   25 kinds: That chip is a pack of two
   50 kinds: A pack of three
   Carries over: On the profile, for every run
-  Since: Next release
+  Since: {{v|0.25.0}}
 ---
 The **chip archive** is Dad's lab keeping chips from one [[Run|run]] to the next. A Mr.Prog of the lab in [[Lan's_HP]] takes spare chips; once a chip has been sent in every one of its codes, its kind is archived for good, and from ten archived kinds the first layer's gift can be a chip, or later a pack of chips, drawn from the archive.
 
@@ -61,7 +61,8 @@ The pack is still one choice of three. It never comes on top of the HPMemory or 
 
 ## History
 
-- Next release: the chip archive. The idea came from a player on the game's Discord ([[Community]]).
+- {{v|0.25.0}}: the chip archive. The idea came from a player on the game's Discord ([[Community]]).
+- {{v|0.29.0}}: Auto files spares after a guardian and keeps chips needed for all three folders and the partner’s next evolution. The desk accepts batches.
 
 ## See also
 

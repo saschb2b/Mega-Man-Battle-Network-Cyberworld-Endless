@@ -46,7 +46,7 @@ The pass shows the operator's card, the stamps held ("1 of 4", "4 of 4"), a slot
 
 ## The stamp moment
 
-![The pass at the gate, before the Yes](shots/online-gate.png)
+![The Online Gate between two WELCOME signs](shots/gate-29.png)
 
 On the first visit after the pass becomes full, the greeter Mr.Prog stamps it: the pass opens and the new stamps land one by one, then its header turns to gold. **A** or **B** lands them all at once. It happens once for each time the set is filled, and it follows the player's ROMs, not a run: the game keeps the most stamps it has seen in `netpass.ini` in its data folder.
 

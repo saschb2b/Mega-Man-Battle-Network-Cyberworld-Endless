@@ -2,7 +2,7 @@
 title: ネットバトル
 summary: ネットバトルは、ネットスクエアで出会ったふたりが、ランで育てたロックマンのまま戦うエグゼ6の練習ネットバトル。ロールバックで動き、勝っても負けても得るものも失うものもなく、ほかの人は観客席から観戦できます。
 categories: Online
-sources: docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
 redirects: NetBattle, Arena_(online), Team_NetBattles
 hatnote: このページはプレイヤーどうしのバトルについてです。ランの中でのブルースとのネットバトルは[[Rival|ライバル]]へ。
 image: shots/online-battle.png
@@ -122,7 +122,8 @@ Side by side。4人のロックマンがひとつのフィールドで2対2で�
 - {{v|0.18.0}}：Switch、PS Vita、PS4、PS5でも対戦。
 - {{v|0.21.0}}：エグゼ4（Red Sun）がフルセットに。エグゼ4のチップは確かめられたものから順にネットバトルへ。
 - {{v|0.24.0}}：ネットバトルが回線切れを乗りこえる。ロックマンはそれぞれのプレイヤーのカラーで戦う。
-- 次のリリース：遅延がプレイヤーごとに決まり、0フレームまで下がる。ネットバトルの入力がWebSocketに加えてUDPでも送られる。ゲームとサーバーの両方に新しいバージョンが必要。
+- {{v|0.25.0}}：遅延がプレイヤーごとに決まり、0フレームまで下がる。ネットバトルの入力がWebSocketに加えてUDPでも送られる。ゲームとサーバーの両方に新しいバージョンが必要。
+- {{v|0.28.0}}：持ち込んだフォルダのチップがカスタム画面で空白になる不具合を修正。
 
 ## ギャラリー
 

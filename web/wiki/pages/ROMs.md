@@ -2,7 +2,7 @@
 title: ROMs
 summary: The ROM files Cyberworld Endless takes (Battle Network 6 Cybeast Gregar, and optionally Battle Network 5 Team Colonel and Battle Network 4 Red Sun, all USA), their SHA-1s, what the game refuses and why, and why no game is included.
 categories: Setup
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
 hatnote: For the screen that takes the files, see [[ROMs_screen]]. For what the two optional games add to a run, see [[Battle_Network_5]] and [[Battle_Network_4]].
 image: shots/launcher-bn4-line.png
@@ -26,6 +26,8 @@ infobox:
 
 The file's name does not matter: the game reads the game code in the file's header, then the whole file's SHA-1, and takes it only where both are right. Each file is 8 MB.
 
+On a PC, a Mac, PortMaster handhelds and consoles, the .gba can stay inside a .zip file. For the browser, phone or tablet, extract it first.
+
 The two optional ROMs go in the same folder as BN6's. With one beside it, that game's areas, viruses, chips and Navis join the [[Run|runs]], fought in BN6's engine, and a note in the title's top right corner says "BN5 found" or "BN4 found" as the game starts. One added later is found at the next start.
 
 ## What is refused
@@ -37,7 +39,7 @@ A file that is not one of the three is not taken, and the game says why. Nothing
 | The other version (Cybeast Falzar, Team ProtoMan, Blue Moon) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
 | Another region's (Europe's, or Japan's ロックマンエグゼ) | Its name, and "not the USA version" |
 | The right game, but patched, trimmed or a bad dump | "changed: patched, trimmed or a bad dump" |
-| Zipped | "zipped: unzip it first" |
+| A .zip in the browser or a phone’s file picker, or a .7z or .rar anywhere | Extract the .gba first |
 | Not 8 MB, or not a GBA ROM at all | "not an 8 MB GBA ROM", "not a GBA ROM" |
 | Another GBA game | "not a supported ROM", with its game code |
 
@@ -68,6 +70,7 @@ Nothing else carries a ROM away either. A save file holds none ([[Saves]]), and 
 - {{v|0.11.0}}: the ROMs screen takes the files on a PC, a Mac and a phone.
 - {{v|0.20.0}}: Battle Network 4: Red Sun (USA), optional.
 - {{v|0.24.1}}: the New 3DS reads both optional ROMs; before, one of them.
+- {{v|0.27.0}}: the desktop, PortMaster handhelds and consoles can read .gba files inside .zip archives.
 
 ## See also
 

@@ -2,9 +2,9 @@
 title: Seaside Area
 summary: Seaside Area is one of the three areas a run can open in: one great field with ragged edges, boardwalks and yellow-framed pads, and more arrow lanes than any other area.
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
-image: shots/seaside.png
-caption: A layer of Seaside Area
+sources: CHANGELOG.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/boardwalk-29.png
+caption: Yellow boardwalks and broad blue platforms
 infobox:
   Game: Battle Network 6
   Acts: 1 and 2
@@ -56,3 +56,4 @@ Where another game's area stands in for it, a Navi of that game guards it in abo
 
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.11.0}}: each layer gets its signature room, here the field or the lagoon.
+- {{v|0.29.0}}: Yellow boardwalks run down both sides of the blue field, with wider gaps between crossings.

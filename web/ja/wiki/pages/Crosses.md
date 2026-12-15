@@ -2,7 +2,7 @@
 title: クロスシステム
 summary: Cyberworld EndlessのCROSSのランでは、クロスを持つナビを幕のガーディアンとしてデリートすると、そのクロスがランの終わりまでロックマンのものになります。グレイガ版の5つもファルザー版の5つもあり、ほかのガーディアンは同じ系統のクロスをくれます。以後のランをクロスで始めることもできます。
 categories: MegaMan, Forms
-sources: docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/bosses/guardians.md, docs/game/meta/souls.md, docs/game/liberation/index.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/bosses/guardians.md, docs/game/meta/souls.md, docs/game/liberation/index.md
 redirects: Cross, Cross_System
 image: shots/falzar-crossselect.png
 caption: ファルザー版の5つが並ぶCROSSSELECT
@@ -65,4 +65,4 @@ CROSSSELECTは5行で、ランは10個のクロスを持てます。並ぶ5つ�
 
 - {{v|0.3.0}}：設定で、最初のバトルからクロスを持っていける。
 - {{v|0.24.0}}：ファルザー版の5つのクロス。5つより多いときのフォームの画面。
-- 次のリリース：クロスがランのフォームに。CROSSのランではどのガーディアンもクロスをくれ、最初のバトルから持っていくクロスは、ランのただ1つのクロスではなくなる。
+- {{v|0.25.0}}：クロスがランのフォームに。CROSSのランではどのガーディアンもクロスをくれ、最初のバトルから持っていくクロスは、ランのただ1つのクロスではなくなる。

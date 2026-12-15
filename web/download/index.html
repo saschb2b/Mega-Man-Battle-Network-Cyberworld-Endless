@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Cyberworld Endless · Windows, Mac, Linux, Android, iPhone, 3DS, Switch, Vita, PSP, PS4</title>
+<title>Download Cyberworld Endless · Windows, Mac, Linux, Android, iPhone, 3DS, Switch, Vita, PSP, PS4, PS5</title>
 <meta name="description" content="Free downloads of Cyberworld Endless, the Mega Man Battle Network 6 roguelike: Windows, macOS, Linux (AppImage, Flatpak, .deb), the Steam Deck, Android, iPhone and iPad (SideStore, AltStore Classic), handhelds with PortMaster, the New 3DS, the Switch, the PS Vita, the PSP, the PS4 and the PS5, every one but the PSP online. Bring your own ROM.">
 <link rel="canonical" href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/">
 <link rel="alternate" hreflang="en" href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/">
@@ -21,12 +21,11 @@
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Cyberworld Endless: a roguelike for Mega Man Battle Network 6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4a7b42">
+<meta name="theme-color" content="#00643e">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/180.png">
 <link rel="preconnect" href="https://api.github.com">
 <link rel="preload" href="../assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="download.css">
 <script type="application/ld+json">
@@ -40,15 +39,14 @@
 
 <header class="pet-bar">
 	<div class="wrap">
-		<a class="brand" href="../"><i class="dot" aria-hidden="true"></i><span>Cyberworld Endless</span></a>
+		<a class="brand" aria-label="Cyberworld Endless" href="../"><i class="mark" aria-hidden="true"></i><span>Cyberworld <b>Endless</b></span></a>
 		<nav aria-label="Site">
-			<a class="opt" href="../#online">Online</a>
-			<a class="opt" href="../#game">Game</a>
+			<a class="opt home" href="../">Home</a>
 			<a href="./" aria-current="page">Download</a>
 			<a href="../play/" data-umami-event="go-play" data-umami-event-from="nav">Play</a>
 			<a href="../wiki/" data-umami-event="go-wiki" data-umami-event-from="nav">Wiki</a>
 			<a class="opt" href="../versions/" data-umami-event="go-versions" data-umami-event-from="nav">Versions</a>
-			<a class="opt" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">Source</a>
+			<a class="opt repo" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">GitHub <span aria-hidden="true">↗</span></a>
 			<a class="lang" href="../ja/download/" hreflang="ja" lang="ja" data-umami-event="lang" data-umami-event-to="ja" data-umami-event-from="nav">日本語</a>
 		</nav>
 	</div>
@@ -57,82 +55,68 @@
 <main>
 	<section id="download">
 		<div class="wrap">
-			<div class="band"><h1>Download</h1><span class="hint" id="release-hint"></span></div>
-
-			<!-- what you need, once: the ROM, its checksum folded away -->
-			<div class="textbox rom">
-				<p><b>Free.</b> Every build runs on your own <b>Mega Man Battle Network 6: Cybeast Gregar (USA)</b>, an unzipped
-					<code>.gba</code>. None contains anything of the game.</p>
-				<p><b>BN5 Team Colonel (USA)</b> and <b>BN4 Red Sun (USA)</b> beside it are optional: their areas and viruses join the runs, and BN4 brings a tournament of Navis.</p>
-				<p><b>Online</b> on every system: the Net Square with BN6 alone, and NetBattles, trades and the week's DeepNet with
-					<b>BN5 Team Colonel (USA)</b> and <b>BN4 Red Sun (USA)</b> beside it. The New 3DS has all of it but NetBattles.</p>
-				<details>
-					<summary>Check your ROM</summary>
-					<p>Its SHA-1: <code id="rom-sha1">89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6</code>
-						<button class="copy" type="button" data-copy="89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6">Copy</button></p>
-					<p>BN5 Team Colonel's: <code>5f472f78d8de2df01d5039e045c043cb40969a39</code>
-						<button class="copy" type="button" data-copy="5f472f78d8de2df01d5039e045c043cb40969a39">Copy</button></p>
-					<p>BN4 Red Sun's: <code>a97e96a7da03abd70f7953328e511b9fa29179f1</code>
-						<button class="copy" type="button" data-copy="a97e96a7da03abd70f7953328e511b9fa29179f1">Copy</button></p>
-					<p>The game checks them for you and says when a file is another version.</p>
-				</details>
+			<div class="band">
+				<h1>Download</h1>
+				<span class="hint" id="release-hint" aria-live="polite"><a href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Releases on GitHub</a></span>
+				<a class="browser" href="../play/" data-umami-event="go-play" data-umami-event-from="download">Play in browser →</a>
 			</div>
+			<p class="requirement">Free to play with your own <b>BN6 Cybeast Gregar (USA)</b> ROM. <a href="#rom">ROM details</a></p>
 
-			<!-- the best pick for this device, from the list below (download.js) -->
-			<div class="panel best" id="best" hidden>
-				<span class="who" id="best-for">Best pick</span>
-				<ul class="rows slot"></ul>
-				<p class="elsewhere">Another system? <a href="#systems">Every system is below</a>.</p>
+			<!-- The complete list is also the source of the platform picker. -->
+			<div class="downloads">
+			<div class="panel picker" hidden>
+				<label class="label" for="platform">Choose a platform</label>
+				<select id="platform"></select>
+				<nav aria-label="Platforms"></nav>
 			</div>
-
-			<div class="panel systems" id="systems">
+			<div class="systems" id="systems" aria-live="polite">
 				<h2 class="vh">Every system</h2>
 
 				<h3 class="group label">Computer</h3>
-				<ul class="rows">
-					<li class="row entry" data-os="windows">
+				<ul class="builds">
+					<li class="panel entry" data-os="windows">
 						<i class="icon i-pc" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Windows</b>
-							<small>Windows 10 and 11, 64-bit.</small>
-							<span class="also">Also: <a data-asset="cyberworld-endless-windows-x64.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">portable zip</a></span>
+							<small>Windows 10 or 11, 64-bit</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-windows-x64-setup.exe cyberworld-endless-setup-x64.exe" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Installer</a>
+						<a class="exit get" data-asset="cyberworld-endless-windows-x64-setup.exe cyberworld-endless-setup-x64.exe" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">installer</a>
+						<span class="also">Also: <a data-asset="cyberworld-endless-windows-x64.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">portable zip</a></span>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
-								<li>Start the installer: it installs for you alone, no administrator, with a Start menu entry. Or unpack the zip anywhere and start <code>cyberworld-endless.exe</code>.</li>
+								<li>Run the installer. Or unzip the portable version and open <code>cyberworld-endless.exe</code>.</li>
 								<li>If Windows says it protected your PC: <b>More info</b>, then <b>Run anyway</b>. The game isn't signed.</li>
 								<li>On its first start, the game asks for your ROM.</li>
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="macos">
+					<li class="panel entry" data-os="macos">
 						<i class="icon i-pc" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Mac</b>
-							<small>One app for Apple silicon and Intel, macOS 11 and newer.</small>
+							<small>macOS 11 or later · Apple silicon and Intel</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-macos.dmg" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Mac app</a>
+						<a class="exit get" data-asset="cyberworld-endless-macos.dmg" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.dmg</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
 								<li>Open the <code>.dmg</code> and drag the app into Applications.</li>
 								<li>It isn't notarized, so macOS stops its first start: open <b>System Settings › Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</li>
-								<li>The game asks for your ROM.</li>
+								<li>Select your ROM.</li>
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="linux">
+					<li class="panel entry" data-os="linux">
 						<i class="icon i-pc" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Linux</b>
-							<small>Any x86-64 distribution. On a Steam Deck? Take its <a href="#deck">Flatpak</a>.</small>
-							<span class="also">Also: <a data-asset="cyberworld-endless.flatpak" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Flatpak</a> ·
+							<small>x86-64 · <a href="#deck">Steam Deck instructions</a></small>
+						</div>
+						<a class="exit get" data-asset="cyberworld-endless-x86_64.AppImage" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">AppImage</a>
+						<span class="also">Also: <a data-asset="cyberworld-endless.flatpak" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Flatpak</a> ·
 								<a data-asset="cyberworld-endless_amd64.deb" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.deb</a> for Debian, Ubuntu and Mint ·
 								<a data-asset="cyberworld-endless-linux-x86_64.tar.gz" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">a plain folder</a></span>
-						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-x86_64.AppImage" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">AppImage</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -145,32 +129,32 @@
 				</ul>
 
 				<h3 class="group label">Phone &amp; tablet</h3>
-				<ul class="rows">
-					<li class="row entry" data-os="android">
+				<ul class="builds">
+					<li class="panel entry" data-os="android">
 						<i class="icon i-phone" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Android</b>
-							<small>Android 5 and newer: phones, tablets and Android handhelds. Touch controls, or a controller.</small>
+							<small>Android 5+ · Touch or controller</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.apk" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Android app</a>
+						<a class="exit get" data-asset="cyberworld-endless.apk" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Android APK</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
 								<li>Open the <code>.apk</code>, and allow your browser or file manager to install it when Android asks.</li>
-								<li>The app asks once for your ROM and keeps a copy beside your saves; uninstalling deletes both, but a copy of your saves stays in your ROM folder.</li>
+								<li>Choose your ROM. If you uninstall, a backup of your saves stays in your ROM folder.</li>
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="ios">
+					<li class="panel entry" data-os="ios">
 						<i class="icon i-phone" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">iPhone &amp; iPad</b>
-							<small>iOS 14 and newer, through SideStore, which installs it with your Apple ID and keeps it up to date. Not AltStore PAL, the EU's App Marketplace edition: it installs only apps Apple has notarized.</small>
-							<span class="also">Also: <a class="source-link" data-needs="altstore-source.json" data-umami-event="download" data-umami-event-file="altstore-source" href="altstore://source?url=https%3A%2F%2Fgithub.com%2Fsaschb2b%2FMega-Man-Battle-Network-Cyberworld-Endless%2Freleases%2Flatest%2Fdownload%2Faltstore-source.json">add to AltStore Classic</a> ·
+							<small>iOS 14+ · SideStore or AltStore Classic. AltStore PAL is unsupported.</small>
+						</div>
+						<a class="exit get source-link" data-needs="altstore-source.json" data-umami-event="download" data-umami-event-file="sidestore-source" href="sidestore://source?url=https%3A%2F%2Fgithub.com%2Fsaschb2b%2FMega-Man-Battle-Network-Cyberworld-Endless%2Freleases%2Flatest%2Fdownload%2Faltstore-source.json">Add to SideStore</a>
+						<span class="also">Also: <a class="source-link" data-needs="altstore-source.json" data-umami-event="download" data-umami-event-file="altstore-source" href="altstore://source?url=https%3A%2F%2Fgithub.com%2Fsaschb2b%2FMega-Man-Battle-Network-Cyberworld-Endless%2Freleases%2Flatest%2Fdownload%2Faltstore-source.json">add to AltStore Classic</a> ·
 								<a data-asset="cyberworld-endless.ipa" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">the IPA</a> ·
 								no setup? <a href="../play/" data-umami-event="go-play" data-umami-event-from="download-ios">play in Safari</a></span>
-						</div>
-						<a class="exit small get source-link" data-needs="altstore-source.json" data-umami-event="download" data-umami-event-file="sidestore-source" href="sidestore://source?url=https%3A%2F%2Fgithub.com%2Fsaschb2b%2FMega-Man-Battle-Network-Cyberworld-Endless%2Freleases%2Flatest%2Fdownload%2Faltstore-source.json">Add to SideStore</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -186,16 +170,16 @@
 				</ul>
 
 				<h3 class="group label">Handheld &amp; console</h3>
-				<ul class="rows">
-					<li class="row entry" data-os="deck">
+				<ul class="builds">
+					<li class="panel entry" data-os="deck">
 						<i class="icon i-wide" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Steam Deck</b>
-							<small>Installed in Desktop Mode, played in Gaming Mode with its own art in your library.</small>
-							<span class="also">Also: <a data-asset="cyberworld-endless-x86_64.AppImage" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">AppImage</a> ·
-								<a data-asset="cyberworld-endless-linux-x86_64.tar.gz" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">a plain folder</a></span>
+							<small>Install in Desktop Mode. Play in Gaming Mode.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.flatpak" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Flatpak</a>
+						<a class="exit get" data-asset="cyberworld-endless.flatpak" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">Flatpak</a>
+						<span class="also">Also: <a data-asset="cyberworld-endless-x86_64.AppImage" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">AppImage</a> ·
+								<a data-asset="cyberworld-endless-linux-x86_64.tar.gz" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">a plain folder</a></span>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -205,13 +189,13 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="handheld">
+					<li class="panel entry" data-os="handheld">
 						<i class="icon i-handheld" aria-hidden="true"></i>
 						<div class="what">
-							<b class="name">Handhelds with PortMaster</b>
-							<small>AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and the other firmware PortMaster runs on. Made on a Retroid Nova and a Retroid Pocket Flip 2.</small>
+							<b class="name">PortMaster handhelds</b>
+							<small>AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and other PortMaster systems.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-portmaster.zip cyberworld-endless-rocknix-portmaster.zip cyberworld.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">PortMaster zip</a>
+						<a class="exit get" data-asset="cyberworld-endless-portmaster.zip cyberworld-endless-rocknix-portmaster.zip cyberworld.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">PortMaster zip</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -221,33 +205,33 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="3ds">
+					<li class="panel entry" data-os="3ds">
 						<i class="icon i-3ds" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">New 3DS</b>
-							<small>New 3DS, New 3DS XL and New 2DS XL with custom firmware; the older 3DS and 2DS are too slow for it. Online: the Net Square, and with BN5's and BN4's ROMs beside BN6's, trades and the week's DeepNet dive. No NetBattles, whose two GBAs it cannot run in time.</small>
-							<span class="also">Also: <a data-asset="cyberworld-endless.3dsx" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.3dsx</a> for the Homebrew Launcher</span>
+							<small>New 3DS, New 3DS XL or New 2DS XL with custom firmware. Online play excludes NetBattles.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.cia" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">CIA</a>
+						<a class="exit get" data-asset="cyberworld-endless.cia" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">CIA</a>
+						<span class="also">Also: <a data-asset="cyberworld-endless.3dsx" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.3dsx</a> for the Homebrew Launcher</span>
 						<div class="n3ds">
 							<figure class="qr">
 								<div class="code">The QR code shows here once a release has the 3DS title.</div>
 								<figcaption>FBI › Remote Install › Scan QR Code</figcaption>
 							</figure>
 							<ol>
-								<li>Scan the code with <b>FBI</b> on your 3DS: <b>Remote Install</b>, then <b>Scan QR Code</b>. FBI downloads the game and installs it on the HOME Menu.</li>
+								<li>Scan the QR code with <b>FBI</b> to install on the HOME Menu.</li>
 								<li>Your ROM goes in <code>sdmc:/3ds/cyberworld-endless/rom/</code>, or stays where you keep GBA games (<code>sdmc:/roms/gba/</code>). Any file name works.</li>
 								<li>The <code>.3dsx</code> instead: copy it into <code>sdmc:/3ds/</code> and start it from the Homebrew Launcher.</li>
 							</ol>
 						</div>
 					</li>
-					<li class="row entry" data-os="switch">
+					<li class="panel entry" data-os="switch">
 						<i class="icon i-switch" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Switch</b>
-							<small>A Switch with custom firmware (Atmosphère), started from the Homebrew Menu. Online too.</small>
+							<small>Requires Atmosphère custom firmware.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.nro" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.nro</a>
+						<a class="exit get" data-asset="cyberworld-endless.nro" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">.nro</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -257,13 +241,13 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="vita">
+					<li class="panel entry" data-os="vita">
 						<i class="icon i-vita" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">PS Vita</b>
-							<small>A PlayStation Vita or PlayStation TV with custom firmware (HENkaku or h-encore), installed with VitaShell. Online too.</small>
+							<small>PS Vita or PlayStation TV with HENkaku or h-encore.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.vpk" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">VPK</a>
+						<a class="exit get" data-asset="cyberworld-endless.vpk" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">VPK</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -273,13 +257,13 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="psp">
+					<li class="panel entry" data-os="psp">
 						<i class="icon i-pad" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">PSP</b>
-							<small>A PSP-2000, 3000, Go or Street with custom firmware (6.61 PRO or ARK-4). BN6's net alone, offline.</small>
+							<small>PSP-2000, 3000, Go or Street with 6.61 PRO or ARK-4. Offline, BN6 only.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-psp.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">ZIP</a>
+						<a class="exit get" data-asset="cyberworld-endless-psp.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">ZIP</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -289,13 +273,13 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="ps4">
+					<li class="panel entry" data-os="ps4">
 						<i class="icon i-pad" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">PS4</b>
-							<small>A PS4 with GoldHEN; a PS5 that installs PS4 packages (etaHEN) takes it too. Online too.</small>
+							<small>PS4 with GoldHEN or PS5 with etaHEN and PS4 package support.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless.pkg" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">PKG</a>
+						<a class="exit get" data-asset="cyberworld-endless.pkg" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">PKG</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -305,13 +289,13 @@
 							</ol>
 						</details>
 					</li>
-					<li class="row entry" data-os="ps5">
+					<li class="panel entry" data-os="ps5">
 						<i class="icon i-pad" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">PS5</b>
-							<small>A jailbroken PS5, as a native app: from Prospero Store, or its folder by hand. Online too.</small>
+							<small>Native app for a jailbroken PS5. Also on Prospero Store.</small>
 						</div>
-						<a class="exit small get" data-asset="cyberworld-endless-ps5.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">ZIP</a>
+						<a class="exit get" data-asset="cyberworld-endless-ps5.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">ZIP</a>
 						<details class="how">
 							<summary>How to install</summary>
 							<ol>
@@ -324,14 +308,14 @@
 				</ul>
 
 				<h3 class="group label">No install</h3>
-				<ul class="rows">
-					<li class="row entry" data-os="browser">
+				<ul class="builds">
+					<li class="panel entry" data-os="browser">
 						<i class="icon i-web" aria-hidden="true"></i>
 						<div class="what">
 							<b class="name">Browser</b>
-							<small>Desktop and phone browsers. The ROM and your saves stay in your browser. Online too, NetBattles and watching them included.</small>
+							<small>No install. Your ROM and saves stay in this browser.</small>
 						</div>
-						<a class="exit small get" href="../play/" data-umami-event="go-play" data-umami-event-from="download">Play now</a>
+						<a class="exit get" href="../play/" data-umami-event="go-play" data-umami-event-from="download">Play now</a>
 						<details class="how">
 							<summary>How to play</summary>
 							<ol>
@@ -343,6 +327,35 @@
 				</ul>
 			</div>
 
+			<aside class="support" aria-labelledby="support-title">
+				<i class="icon i-mail-open" aria-hidden="true"></i>
+				<div>
+					<h2 id="support-title">From Saschb2b</h2>
+					<p>A coffee helps me pay for the Net Square's server and the tools I use for each update.</p>
+				</div>
+				<a href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee" data-umami-event-from="download"><i class="icon i-coffee" aria-hidden="true"></i>Buy me a coffee <span aria-hidden="true">↗</span></a>
+			</aside>
+
+			<div class="rom panel" id="rom">
+				<h2>Your ROMs</h2>
+				<p>Use an unmodified <code>.gba</code> file of <b>Mega Man Battle Network 6: Cybeast Gregar (USA)</b>. No ROMs included.</p>
+				<details>
+					<summary>Optional ROMs &amp; online play</summary>
+					<p>On every system except PSP, <b>BN5 Team Colonel (USA)</b> and <b>BN4 Red Sun (USA)</b> add areas, viruses and chips. BN4 also adds a tournament. Both optional games together unlock trades, NetBattles and the weekly DeepNet. New 3DS supports everything except NetBattles. <a href="../wiki/NetPass/">How the NetPass works</a></p>
+				</details>
+				<details>
+					<summary>Check your ROM (SHA-1)</summary>
+					<p>BN6 Cybeast Gregar (SHA-1) <code id="rom-sha1">89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6</code>
+						<button class="copy" type="button" data-copy="89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6">Copy</button></p>
+					<p>BN5 Team Colonel (SHA-1) <code>5f472f78d8de2df01d5039e045c043cb40969a39</code>
+						<button class="copy" type="button" data-copy="5f472f78d8de2df01d5039e045c043cb40969a39">Copy</button></p>
+					<p>BN4 Red Sun (SHA-1) <code>a97e96a7da03abd70f7953328e511b9fa29179f1</code>
+						<button class="copy" type="button" data-copy="a97e96a7da03abd70f7953328e511b9fa29179f1">Copy</button></p>
+					<p>The game checks them for you and says when a file is another version.</p>
+				</details>
+			</div>
+			</div>
+
 			<!-- after the files: what else there is, in two of the PET's windows -->
 			<div class="grid-2 more">
 				<div class="panel">
@@ -352,16 +365,16 @@
 							<i class="icon i-swap" aria-hidden="true"></i>
 							<div class="what">
 								<b class="name">Moving to another system?</b>
-								<small><b>SAVES</b> on the title exports one <code>.cwsave</code> file and imports it on the other device. Your controls and screen settings stay local.</small>
+								<small><b>SAVES</b> on the title screen transfers your progress in one <code>.cwsave</code> file.</small>
 								<span class="also"><a href="../wiki/Saves/#What_survives_an_uninstall" data-umami-event="go-wiki" data-umami-event-from="download">How saves move</a></span>
 							</div>
 						</li>
 						<li class="row entry" id="release-line">
 							<i class="icon i-layers" aria-hidden="true"></i>
 							<div class="what">
-								<b class="name">Every file, every version</b>
-								<small>Checksums and older versions are on GitHub, and this site, to host it yourself.</small>
-								<span class="also"><a href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases" data-umami-event="outbound" data-umami-event-to="releases">All files and older versions</a> · <a data-asset="cyberworld-endless-website.zip cyberworld-endless-web.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">This site's files</a></span>
+								<b class="name">Release archive</b>
+								<small>Older builds, checksums and self-hosting files.</small>
+								<span class="also"><a href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases" data-umami-event="outbound" data-umami-event-to="releases">GitHub releases</a> · <a data-asset="cyberworld-endless-website.zip cyberworld-endless-web.zip" data-umami-event="download" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases">This site's files</a></span>
 							</div>
 						</li>
 						<li class="row entry" id="server-line">
@@ -381,7 +394,6 @@
 						<li><a class="row link" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases.atom" data-umami-event="outbound" data-umami-event-to="feed"><i class="icon i-feed" aria-hidden="true"></i><span><b>The release feed</b><small>For any RSS reader</small></span></a></li>
 						<li><a class="row link" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions" data-umami-event="outbound" data-umami-event-to="discussions"><i class="icon i-talk" aria-hidden="true"></i><span><b>Discussions</b><small>Questions, ideas and your runs, on GitHub</small></span></a></li>
 						<li><a class="row link" href="https://discord.gg/mfZyWFvyfG" data-umami-event="outbound" data-umami-event-to="discord"><i class="icon i-chat" aria-hidden="true"></i><span><b>Discord</b><small>Chat with other players and find a NetBattle</small></span></a></li>
-						<li><a class="row link coffee" href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee"><i class="icon i-coffee" aria-hidden="true"></i><span><b>Buy me a coffee</b><small>Free to play; coffees pay for the server and tools</small></span></a></li>
 					</ul>
 				</div>
 			</div>
@@ -398,8 +410,7 @@
 			<a href="https://saschb2b.itch.io/cyberworld-endless" data-umami-event="outbound" data-umami-event-to="itch">itch.io</a> ·
 			<a href="../versions/" data-umami-event="go-versions" data-umami-event-from="footer">Versions</a> ·
 			<a href="../press/" data-umami-event="go-press" data-umami-event-from="footer">Press</a> ·
-			<a href="../LICENSE.txt">MIT license</a> ·
-			<a href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee">Buy me a coffee</a></p>
+			<a href="../LICENSE.txt">MIT license</a></p>
 		<p>Mega Man Battle Network is © Capcom. This is an unofficial fan project, not affiliated with or endorsed by
 			Capcom, and it contains no game data. The builds embed <a href="https://mgba.io">mGBA</a>
 			(<a href="../licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib), the PSP's <a href="https://github.com/libretro/gpsp">gpSP</a> (<a href="https://github.com/libretro/gpsp/blob/master/COPYING">GPL-2.0</a>).</p>
@@ -417,7 +428,7 @@
 		</div>
 		<div class="textbox">
 			<h2 id="thanks-title">Thanks for downloading!</h2>
-			<p id="thanks-text">I hope you have fun with it. It's free and stays free. I make it in my spare time, and the Net Square's server and my tools cost money every month. If you enjoy it, a coffee helps keep it going.</p>
+			<p id="thanks-text">The game is free and always will be. Enjoying it? A coffee helps me cover the Net Square's server and the tools for future updates.</p>
 		</div>
 		<a class="exit coffee" href="https://buymeacoffee.com/saschb2b" target="_blank" rel="noopener" data-umami-event="outbound" data-umami-event-to="coffee" data-umami-event-from="thanks"><i class="icon i-coffee" aria-hidden="true"></i><span>Buy me a coffee<span class="vh"> (opens in a new tab)</span></span></a>
 		<h3 class="label">Stay in touch</h3>

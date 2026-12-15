@@ -183,7 +183,11 @@ The sections' sessions and every later edit write to this.
   word-for-word translations, with the same sections.
 - **Sections from the wikis' common stock** where they fit: Effects,
   Obtaining, Behavior, Strategy, Notes, History, Gallery, See also. History
-  lists the versions that changed the thing, each `{{v|X.Y.Z}}`.
+  lists the versions that changed the thing, each `{{v|X.Y.Z}}`. Begin
+  the bullet with the version. The build supplies its date from the
+  CHANGELOG and a jump to History beside the title. For a change on dev
+  use the version in the current draft release title. Until dated, the
+  entry reads “In development” and links to the unreleased changes.
 - **The lead** opens with the page's name in bold and says what the thing
   is in one sentence; a reader who stops there has the answer. A class or
   list page's intro gives its counts, then a table per sub-class.
@@ -246,13 +250,15 @@ links The Rockman EXE Zone for his own data; it copies none of it.
 
 `tools/site_wiki.py`'s `check()` reads the sources: every English article
 has its Japanese one with the same headings level by level, the same
-pictures, infobox rows, categories, redirects and sources; a title, a
+pictures, infobox rows, categories, redirects, sources and sequence of
+version links in the body. The checks also require a title, a
 summary and sources on each; the lead's bold name; every picture one of
 `docs/screenshots` or `docs/clips`; no link, navbox member or sidebar
 member to a page that is neither written nor planned (a page both
 written and planned passes); every
 `[[Page#Section]]` a section there is; every `{{v|...}}` a released
-version; no markdown left as text in a written page. `tests/test_wiki.py`
+version (or the draft at the start of a History item) and no markdown
+left as text in a written page. `tests/test_wiki.py`
 adds the written pages' side, as `tests/test_site.py` has it for the other
 pages (language, canonical address, hreflang, the bar's link to the other
 language, every link's file and anchor, the Japanese page's ids and

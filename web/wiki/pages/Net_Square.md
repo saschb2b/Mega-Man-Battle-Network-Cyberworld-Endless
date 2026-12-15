@@ -2,11 +2,11 @@
 title: Net Square
 summary: The Net Square is the game's online place, a plaza on a server reached through the gate in Lan's HP, where up to eight players a channel meet, trade a chip, NetBattle and dive the week's DeepNet.
 categories: Online
-sources: docs/GUIDE.md, docs/online/overview.md, docs/world/home/square-gate.md, docs/online/square/layout.md, docs/online/square/hub.md, docs/online/square/dropped-link.md, docs/online/square/pet.md, docs/online/square/looks.md, docs/online/arena/stands.md, docs/online/not-yet.md, psp/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/overview.md, docs/world/home/square-gate.md, docs/online/square/layout.md, docs/online/square/hub.md, docs/online/square/dropped-link.md, docs/online/square/pet.md, docs/online/square/looks.md, docs/online/arena/stands.md, docs/online/not-yet.md, psp/README.md
 redirects: Square, Online
 hatnote: For the room the gate stands in, see [[Lan's_HP]]. For running a Square of your own, see [[Hosting_a_server]].
-image: shots/online-square.png
-caption: The welcome plaza, the warps to Trade Central, the Arena and the stage off its sides
+image: clips/square-29.gif
+caption: The signs show who is at Trade Central and the Arena
 infobox:
   Kind: Place
   Reached: The gate in [[Lan's_HP]]
@@ -22,9 +22,9 @@ Nothing in the Square makes a [[Run|run]] stronger. It has no battles of the net
 
 ## Going online
 
-![MegaMan asks at the gate, the NetPass's stamps over the top](shots/online-gate.png)
+![The Online Gate between two WELCOME signs](shots/gate-29.png)
 
-The gate stands at the front of Lan's HP, where every run begins after the jack-in and where MegaMan comes [[Home|home]] after each act. There is no going online without a run: with none in progress, start one and walk to the gate.
+The gate is on the lower path at the middle crossing in Lan’s HP, where every run begins after the jack-in and where MegaMan comes [[Home|home]] after each act. There is no going online without a run: with none in progress, start one and walk to the gate.
 
 Step on it. The first time, the Mr.Prog who keeps it asks for the name other players will see (up to 16 letters, digits, spaces, `-` and `_`), says what the server learns (the PET's address, that name, and MegaMan as he is) and asks before you go, the cursor on **No**. After that MegaMan asks each time, and a strip over the top of the screen shows the NetPass's four stamps, so what this visit opens is seen before the Yes. Yes saves the run right there, and you go; the gate flickers while the server answers, and **B** calls it off. If the run cannot be saved, MegaMan stays home.
 
@@ -32,15 +32,16 @@ Talked to, the keeper says where the gate leads and changes it: the official Squ
 
 ## Finding your way
 
-You arrive in the **welcome plaza**: the Square's landmark in its middle (a statue, a monument or a giant cybertree, by the server), the pad home beside you, the week's portal, the keeper and the Board close by. Everyone arrives here, and everyone comes back here. Off three of its sides stand warps, BN6's gem pads, each with its part's name over it in gold and who is there now ("ARENA: Mira").
+Everyone arrives in the **welcome plaza**. Follow the lights to Trade Central, the Arena, the stage or the weekly dock. The signs show who is there, which offers are open and when a battle is live.
 
 | Part | From the plaza | What is there |
 | --- | --- | --- |
-| [[Trade_Central]] | Upper left | The trade desk and its clerks; its board of offers stands beside the warp |
+| [[Trade_Central]] | Upper left | The trade desk and clerks, with offers posted at the entrance and in the market |
 | The Arena | Upper right | The ring and its stands, the referee at the foot of the stair: [[NetBattles]] |
-| The stage | Lower left | A stage up a stair: step up and be seen |
+| The stage | Lower left | A stage with footlights and a cybertree backdrop |
+| Weekly dock | Below the landmark | The portal to this week’s [[DeepNet]] |
 
-Step on a warp and MegaMan beams across; the warp back to the plaza is right where he lands, and the way back takes under three seconds. Tap **L** and pick **Look around**: MegaMan says which way each warp lies and who is in which part. The keeper in the plaza says which channel this is and how many Navis are in it, and moves you to the next or the last channel.
+The keeper in the plaza tells you the channel and how many Navis are in it. Ask him to change channels.
 
 ## In the Square
 
@@ -105,12 +106,14 @@ With the Arena stamp he also asks whether to watch. Yes shows the battle itself,
 - {{v|0.21.0}}: the PET opens in the Square.
 - {{v|0.22.0}}: the week's DeepNet is dived together, from a portal in the plaza.
 - {{v|0.24.0}}: players' MegaMen wear their colours in the Square; a NetBattle rides out a dropped link.
+- {{v|0.28.0}}: the touch D-pad now handles diagonal movement in the Square.
+- {{v|0.29.0}}: Lights lead from the plaza to each destination. Signs show who is there, open trade offers and live battles.
 
 ## Gallery
 
 ![The keeper says what the server learns](shots/gate-keeper.png)
 ![The first visit asks, the cursor on No](shots/gate-consent.png)
-![The plaza with its parts' names in gold](shots/online-looks.png)
+![The lights point from the plaza to the Arena](clips/square-29.png)
 ![The PET in the Square](shots/online-pet.png)
 ![Watching a NetBattle from the stands](shots/online-stands.png)
 ![Back online](shots/link-back.png)

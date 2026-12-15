@@ -2,7 +2,7 @@
 title: Super bosses
 summary: Bass and the Cybeast Gregar, the two fights above a guardian's: the Cybeast at the bottom of every endless Net, and Bass in the Secret Area once it has been cleared.
 categories: Guardians
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
+sources: CHANGELOG.md, docs/game/bosses/legends.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
 redirects: Super_boss
 image: shots/cybeast-den.png
 caption: After the Cybeast's fall, Dad calls
@@ -32,7 +32,7 @@ The short net keeps a guardian in its Nest. Its last words say that something de
 
 ### What it pays
 
-Five HPMemory (four on the ninth [[Threat|threat]] rung), a full heal, the [[NaviCust]]'s draft, BN6's own zenny for the Busting Level (1000 to 3000), and the Giga chip BugRSwrd. Beating it also gives the run [[Beast_Out|BeastOut]] for the Nets after, and opens the BeastOut helper for later runs ([[Unlocks]]). It earns the title's Bass mark ([[Title_marks]]).
+Five HPMemory (four on the ninth [[Threat|threat]] rung), a full heal, the [[NaviCust]]'s draft, BN6's own zenny for the Busting Level (1000 to 3000), and the Giga chip BugRSwrd. CROSS earns [[Beast_Out|BeastOut]] for later cycles and opens the BeastOut helper for later runs. A Soul run earns SoulT+1 ([[Unlocks]]). It earns the title's Bass mark ([[Title_marks]]).
 
 ## Bass
 
@@ -60,6 +60,20 @@ Five HPMemory, a full heal, BN6's zenny for the Busting Level, and one of BN6's 
 | Bass SP | The Bass Giga chip |
 | Bass BX | ColForce |
 
+## Legends
+
+![The crowned route to Nebula Grey](shots/legend-route.png)
+
+Before acts 5 and 6 of the endless net, check the pink pad in [[Lan's_HP]]. A second row with a crown means a legend can take the guardian’s place. The normal route stays selected until you choose the crown.
+
+| Act | Area and ROM | Legend |
+| --- | --- | --- |
+| 5 | The Undernet from BN4 or BN5 | That game’s Bass |
+| 6 | Nebula Area from BN5 | Nebula Grey |
+| 6 | The Graveyard with BN4, outside Nebula Area | Duo |
+
+A legend keeps his own HP, grows stronger after a win and steps up again in later cycles. Victory pays a power missing from the run’s [[Forms|form]] and a GigaChip from his game. A loss ends the run.
+
 ## The staging
 
 | | A guardian | A super boss |
@@ -81,7 +95,12 @@ Nobody says how to fight them before the call. Once MegaMan has battled one, in 
 ## History
 
 - {{v|0.11.0}}: Bass in the Secret Area, the Cybeast in the endless net's Nest.
+- {{v|0.25.0}}: a Soul form earns SoulT+1 from Gregar instead of BeastOut.
+- {{v|0.26.0}}: the crowned route to Duo, Nebula Grey and the two older games’ versions of Bass.
+- {{v|0.29.0}}: Nebula Grey rises from a flame, Duo drops into a beam, and both older versions of Bass sweep in with their cloaks. Gregar rears up.
 
 ## Gallery
 
-![The Cybeast rears](clips/cybeast-arrival.gif)
+![The Cybeast rears](clips/gregar-29.gif)
+![Bass, Duo and Nebula Grey enter the arena](clips/legends-29.gif)
+![Nebula Grey reaches behind MegaMan](shots/legend-nebula.png)

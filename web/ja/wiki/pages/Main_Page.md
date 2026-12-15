@@ -6,9 +6,7 @@ toc: no
 ---
 <div class="mp-welcome">
 
-**Cyberworld Endless Wikiへようこそ**
-
-自分のROMで動くロックマンエグゼ6のローグライク、[[Cyberworld_Endless]]の資料集です。いまの記事は{{articles}}本。だれでも書き足せます。
+[[Cyberworld_Endless]]の[[Installation|インストール]]から[[Endless_Net|エンドレスネット]]まで、全**{{articles}}記事**。だれでも書き足せます。
 
 </div>
 

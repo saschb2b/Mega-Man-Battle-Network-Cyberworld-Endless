@@ -10,8 +10,8 @@ the releases need (a script block of JSON, id "versions-words") and puts in:
 <!-- versions:newest --> the newest version, <!-- versions:releases --> one
 article a release and <!-- versions:list --> one row a release.
 
-A page that only names the newest release (STAMPED: the press page, web/press/
-and web/ja/press/) takes its marks alone (stamp): <!-- versions:newest -->,
+A page that only names the newest release (STAMPED: the home and press pages
+in both languages) takes its marks alone (stamp): <!-- versions:newest -->,
 <!-- versions:date --> the day it came out, <!-- versions:count --> how many
 releases there have been and <!-- versions:first --> the first one's day.
 
@@ -43,7 +43,7 @@ PAGES = {'en': 'versions/', 'ja': 'ja/versions/'}
 SITE_DIRS = {'screenshots': 'shots', 'clips': 'clips'}
 FEED = 'versions/feed.xml'
 # (pages that name the newest release and no more: stamp)
-STAMPED = {'en': ('press/',), 'ja': ('ja/press/',)}
+STAMPED = {'en': ('', 'press/'), 'ja': ('ja/', 'ja/press/')}
 
 
 # ---- the releases ----
@@ -225,7 +225,11 @@ def article(rel, current, newest, lang, up, words, newer=None, older=None):
     if intro:
         blocks = re.findall(r'<p align="center">(.*?)</p>', intro, re.S)
         leads = [p for p in blocks if '<img' not in p]
-        lead = ' '.join(leads[-1].split()) if leads else ''
+        lead = ' '.join(leads[0].split()) if leads else ''
+        # A community invitation follows the opening in recent releases.
+        # Keep it with the notes, leaving the summary above the files.
+        for paragraph in leads[1:]:
+            body += f'\n\n<p align="center">{paragraph.strip()}</p>'
         # (the opening's pictures; under a trailer, the first of the notes)
         shown = '\n'.join(f'<p align="center">{p.strip()}</p>' for p in blocks if '<img' in p and not re.search(r'\.mp4"', p))
         if video and shown:
@@ -326,7 +330,7 @@ def feed(rels=None):
     for r in rels:
         intro, _ = parts(r['md'])
         leads = [p for p in re.findall(r'<p align="center">(.*?)</p>', intro, re.S) if '<img' not in p]
-        summary = ' '.join(re.sub(r'<[^>]+>', '', leads[-1]).split()) if leads else headline(r)
+        summary = ' '.join(re.sub(r'<[^>]+>', '', leads[0]).split()) if leads else headline(r)
         entries.append(
             f'  <entry>\n    <title>Cyberworld Endless {r["version"]}: {html.escape(headline(r))}</title>\n'
             f'    <link rel="alternate" type="text/html" href="{page}#{anchor(r["version"])}"/>\n'

@@ -1,68 +1,175 @@
-// The home page: its clips and the trailer, and the download button named
-// for the visitor's system (the downloads have their own page).
+// Home page. Show one moment at a time, keeping each one directly linkable.
 'use strict';
 
-// ---- the clips: they play while on screen, and not at all for visitors
-// who asked for less motion (they get the controls instead) ----
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+	navigator.connection?.saveData || !('IntersectionObserver' in window);
 
 (() => {
-	const clips = [...document.querySelectorAll('video.clip')];
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-		for (const v of clips) v.controls = true;
-		return;
+	const scenes = document.querySelector('.scenes');
+	const articles = [...scenes.querySelectorAll('article')];
+	const nav = document.createElement('nav');
+	nav.setAttribute('aria-labelledby', 'inside');
+	const toggle = document.createElement('button');
+	toggle.className = 'toggle';
+	toggle.type = 'button';
+	document.querySelector('.tour .band').append(toggle);
+	const ja = LANG === 'ja';
+	let current, clip;
+	let paused = still;
+	let visible = !('IntersectionObserver' in window);
+
+	function playback() {
+		toggle.textContent = paused ? (ja ? '再生' : 'Play') : (ja ? '一時停止' : 'Pause');
+		toggle.classList.toggle('paused', paused);
+		if (!paused && visible && !document.hidden) {
+			const requested = clip;
+			clip.play().catch(err => {
+				if (requested === clip && err.name !== 'AbortError') {
+					paused = true;
+					playback();
+				}
+			});
+		} else clip.pause();
 	}
-	const seen = new IntersectionObserver((entries) => {
-		for (const e of entries) {
-			if (e.isIntersecting) { e.target.preload = 'auto'; e.target.play().catch(() => { e.target.controls = true; }); }
-			else e.target.pause();
+
+	function show(selected) {
+		if (current === selected) return;
+		if (clip) clip.pause();
+		current = selected;
+		clip = current.querySelector('video');
+		if (clip.currentTime) clip.currentTime = 0;
+		for (const [i, article] of articles.entries()) {
+			article.inert = article !== current;
+			nav.children[i].style.removeProperty('--played');
+			if (article === current) nav.children[i].setAttribute('aria-current', 'location');
+			else nav.children[i].removeAttribute('aria-current');
 		}
-	}, { threshold: 0.25 });
-	for (const v of clips) seen.observe(v);
+		playback();
+	}
+
+	function fromAddress() {
+		show(articles.find(a => '#' + a.id === location.hash) || articles[0]);
+	}
+
+	for (const [i, article] of articles.entries()) {
+		const video = article.querySelector('video');
+		const next = articles[(i + 1) % articles.length];
+		video.controls = video.loop = false;
+		const link = document.createElement('a');
+		link.href = '#' + article.id;
+		const thumb = new Image(81, 54);
+		thumb.alt = '';
+		thumb.src = video.poster;
+		link.append(thumb, article.querySelector('h3').textContent);
+		video.addEventListener('timeupdate', () => {
+			if (video !== clip || !video.duration) return;
+			const progress = video.currentTime / video.duration;
+			link.style.setProperty('--played', progress);
+			// Give the following clip time to buffer without fetching the whole gallery.
+			if (progress > 0.7 && !still && !video.paused) next.querySelector('video').preload = 'auto';
+		});
+		video.addEventListener('ended', () => {
+			if (video !== clip) return;
+			if (!still && !paused && visible && !document.hidden) show(next);
+			else {
+				paused = true;
+				playback();
+			}
+		});
+		article.addEventListener('focusin', () => {
+			// Keep the wiki link in place while someone is using the keyboard.
+			paused = true;
+			playback();
+		});
+		link.addEventListener('click', e => {
+			if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+			e.preventDefault();
+			history.replaceState(history.state, '', link.hash);
+			show(article);
+			track('scene', { from: article.id });
+		});
+		nav.append(link);
+	}
+	scenes.append(nav);
+	toggle.addEventListener('click', () => {
+		paused = !paused;
+		playback();
+	});
+	window.addEventListener('hashchange', fromAddress);
+	document.addEventListener('visibilitychange', playback);
+	fromAddress();
+	if ('IntersectionObserver' in window) {
+		new IntersectionObserver(([entry]) => {
+			visible = entry.intersectionRatio >= 0.25;
+			playback();
+		}, { threshold: 0.25 }).observe(scenes);
+	}
 })();
 
-// ---- the trailer: muted while on screen, its words carry it; Sound on
-// starts it over with the music. Phones, and visitors who asked for less
-// motion or to save data, get its poster and the player's own controls ----
-
+// The trailer plays muted in view on larger screens. Sound starts it from
+// the beginning. A deliberate pause survives scrolling away and back.
 (() => {
 	const v = document.querySelector('video.trailer');
 	const sound = document.querySelector('.theater .sound');
-	if (!v) return;
-	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData
-		|| !window.matchMedia('(min-width: 700px)').matches || !('IntersectionObserver' in window);
-	if (still) {
-		v.muted = false;
-		v.loop = false;
-		v.controls = true;
+	const ja = LANG === 'ja';
+	if (still || !window.matchMedia('(min-width: 700px)').matches) {
+		v.muted = v.loop = false;
+		// Leave the whole opening shot visible until the visitor presses Play.
+		const watch = document.createElement('button');
+		watch.className = 'watch';
+		watch.textContent = ja ? 'トレーラーを再生' : 'Watch trailer';
+		watch.addEventListener('click', () => {
+			v.controls = true;
+			watch.remove();
+			v.play().catch(() => { /* native controls remain available */ });
+		});
+		v.addEventListener('play', () => track('trailer-play', { from: 'home' }), { once: true });
+		v.after(watch);
+		v.controls = false;
 		return;
 	}
-	sound.hidden = false;
-	const seen = new IntersectionObserver(([e]) => {
-		if (e.isIntersecting) {
-			v.preload = 'auto';
-			v.play().catch(() => { sound.hidden = true; v.muted = false; v.controls = true; });
-		} else v.pause();
+	const toggle = document.createElement('button');
+	toggle.className = 'toggle';
+	sound.parentElement.prepend(toggle);
+	const expand = document.createElement('button');
+	expand.className = 'expand';
+	expand.title = ja ? '全画面' : 'Full screen';
+	if (document.fullscreenEnabled) sound.after(expand);
+
+	let paused = false;
+	function play() {
+		v.play().catch(err => {
+			if (err.name !== 'AbortError') v.controls = true;
+		});
+	}
+	function update() {
+		toggle.classList.toggle('paused', v.paused);
+		toggle.title = v.paused ? (ja ? '再生' : 'Play trailer') : (ja ? '一時停止' : 'Pause trailer');
+		sound.querySelector('span').textContent = ja ? (v.muted ? '音を出す' : '音を消す') : v.muted ? 'Sound on' : 'Sound off';
+		sound.querySelector('.icon').className = 'icon ' + (v.muted ? 'i-sound' : 'i-muted');
+	}
+	v.controls = sound.hidden = false;
+	for (const event of ['play', 'pause', 'volumechange']) v.addEventListener(event, update);
+	update();
+	const seen = new IntersectionObserver(([entry]) => {
+		if (entry.intersectionRatio < 0.3) v.pause();
+		else if (!paused) play();
 	}, { threshold: 0.3 });
 	seen.observe(v);
-	sound.addEventListener('click', () => {
-		const on = v.muted;
-		v.muted = !on;
-		if (on) track('trailer-sound');
-		if (on) { v.currentTime = 0; v.play(); }
-		sound.setAttribute('aria-pressed', String(on));
-		sound.querySelector('span').textContent = LANG === 'ja' ? (on ? '音を消す' : '音を出す') : on ? 'Sound off' : 'Sound on';
-		sound.querySelector('.icon').className = `icon ${on ? 'i-muted' : 'i-sound'}`;
+	toggle.addEventListener('click', () => {
+		paused = !v.paused;
+		if (paused) v.pause();
+		else play();
 	});
-})();
-
-// ---- the way in: the hero's download button says whose download it leads
-// to; the download page leads with it, so the link stays the page's own
-// (an address naming the system had scrolled down to its entry in the
-// list, past the pick on top) ----
-
-(() => {
-	const mine = detectPlatform();
-	if (mine === 'browser') return;
-	const hero = document.querySelector('.hero .actions .plate[href="download/"]');
-	if (hero) hero.lastChild.textContent = LANG === 'ja' ? `${PLATFORMS[mine]}版をダウンロード` : `Download for ${PLATFORMS[mine]}`;
+	sound.addEventListener('click', () => {
+		v.muted = !v.muted;
+		if (!v.muted) {
+			track('trailer-sound');
+			v.currentTime = 0;
+			paused = false;
+			play();
+		}
+	});
+	expand.addEventListener('click', () => v.requestFullscreen().catch(() => { v.controls = true; }));
+	document.addEventListener('fullscreenchange', () => { v.controls = document.fullscreenElement === v; });
 })();

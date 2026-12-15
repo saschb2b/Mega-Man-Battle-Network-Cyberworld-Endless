@@ -2,19 +2,19 @@
 title: Layers
 summary: A layer is one generated map of the net, laid out anew for every run in the style of one of the game's areas, with an exit pad that leads one layer deeper.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/way-on-arrow.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, src/net/net_services.c, src/director/director_layer.c
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.25.0.md, docs/releases/v0.24.0.md, docs/releases/v0.22.0.md, docs/releases/v0.20.0.md, docs/GUIDE.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/way-on-arrow.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, src/net/net_services.c, src/director/director_layer.c
 redirects: Layer
-image: shots/net.png
-caption: MegaMan on a generated layer
+image: shots/robot-rows-28.png
+caption: Robot Control Comp, with lights under the platform and robots on the grid
 infobox:
   Made from: The run's seed, in an area's own tiles
-  Leads on: The exit pad, or the guardian's arena
+  Leads on: The exit pad, behind a barrier on guardian layers
   An act: Three layers
   The short net: Layers 1 to 10
   The endless net: 19 layers a cycle
   Since: {{v|0.1.0}}
 ---
-A **layer** is one map of the net: platforms and walkways laid out anew in the style of one of the game's [[Areas|areas]], with the area's [[Viruses|viruses]], music and battlefields. Its exit pad leads one layer deeper. Three layers make an [[Acts|act]], and the third ends in a [[Guardians|guardian]]'s arena in the exit's place.
+A **layer** is one map of the net: platforms and walkways laid out anew in the style of one of the game's [[Areas|areas]], with the area's [[Viruses|viruses]], music and battlefields. Its exit pad leads one layer deeper. Three layers make an [[Acts|act]]. On the third, defeat the [[Guardians|guardian]] and take the Guardian Data to clear the barrier and reach the pad home.
 
 ## Layout
 
@@ -38,6 +38,8 @@ A layer is made from the run's seed alone, so a CONTINUE finds it as it was. An 
 | Sealed gate | From the third act: sealed with a Navi's code, earned by deleting him twice as a guardian, in any runs. It opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a [[Library]] of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
 | [[Virus_Battler]] | At a side path's end on an act's first layer, in about half the acts from the second |
+| [[Link_Relay]] | From act 2, a blue Mr.Prog can offer Real Operation on the first layer. A Relay and a Virus Battler never share a layer. |
+| [[Tournament]] | With BN4, a Mr.Prog can hold a three-round tournament on a side path from act 2. |
 | RegUp | One on each layer before a guardian's, behind a lock or at a detour's end |
 
 BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, the Link Navis' obstacles, invisible paths, teleports, arrow lanes and the Undernet's doors. [[Set_pieces]] describes each and its key.
@@ -47,7 +49,7 @@ BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, t
 | Kind | What differs |
 | --- | --- |
 | A layer of the way | The first two of an act: an exit pad at the end |
-| A guardian's layer | The third of an act: a last stop with a heal and the Net Dealer, then the arena |
+| A guardian's layer | The third of an act: a last stop with a heal and the Net Dealer, then the arena and the sealed exit |
 | An Undernet side layer | Chosen at an act's first exit pad in its second layer's place ([[#The_way_on]]): tougher viruses and better data, no shop or heal, and its exit leads to the guardian's layer |
 | A trip back | One layer of an area already won, from [[Lan's_HP]], which moves the Net's clock ([[Endless_Net#Going_back]]) |
 | A dark layer | A [[Liberation_Missions|Liberation Mission]]'s board |
@@ -74,7 +76,7 @@ From the second [[Acts|act]], every act forks once inside it, at its first layer
 
 Either way the next layer is the guardian's. The picture at the foot shows it: the two layers side by side, both traces meeting under the one guardian, his Navi chip's icon where MegaMan knows him and his signal, a moving wave, where he does not. Beside it MegaMan says what he senses of the row under the cursor, with his HP on the box's edge. The cursor starts on the first row. A takes the row; B closes the screen, and the pad asks again when MegaMan steps on it anew. Before this the Undernet's and the Glitch layer were a layer more behind a second pad on the floor, and the dark layer stood behind one of the two ways in [[Lan's_HP]].
 
-SELECT opens the map of the layer so far: where MegaMan has been, the services he has reached or senses, the way to the exit, and the Mystery Data he knows of. L asks MegaMan where they are and what is ahead, and shows the layer's Mystery Data counters at the top right for a few seconds.
+Tap SELECT to keep the map open while walking, or hold it for a quick look. It shows the paths MegaMan has explored, raised platforms, ladders and arrow lanes. A moving light traces the way on. Icons mark nearby services and Mystery Data. L asks MegaMan what lies ahead and briefly shows the data counters.
 
 ## Battles on a layer
 
@@ -85,12 +87,19 @@ Every layer without a guardian has at least one random battle. Where BN6's roll 
 - {{v|0.1.0}}: generated layers, the way-on arrow.
 - {{v|0.3.0}}: collector's vaults.
 - {{v|0.17.0}}: a won Server pays a pick of three chips.
+- {{v|0.20.0}}: a Glitch warp could lead to a layer that changed as MegaMan took its data.
+- {{v|0.22.0}}: the map traces a green path to the heal. Walking away turns the arrow back towards the exit.
+- {{v|0.24.0}}: tap SELECT to keep the map open while walking.
+- {{v|0.25.0}}: from act 2, the first exit opens ROUTE. The riskier path replaces the middle layer and costs the shop and heal.
+- {{v|0.27.0}}: the map shows the height of paths and an animated route. A Link Relay can appear on the first layer of an act.
+- {{v|0.28.0}}: areas gained their own landmarks and platform shapes. MegaMan warns of an arena even at full HP after shopping.
+- {{v|0.29.0}}: The Glitch layer has a broken circuit. On guardian layers the exit is visible behind a barrier until MegaMan takes the Guardian Data.
 
 ## Gallery
 
 ![L: where we are, and the layer's Mystery Data counters](shots/counters-l.png)
-![The map, the way drawn to the heal while MegaMan is hurt](shots/map-heal-way.png)
+![The path across Sky Area on the SELECT map](shots/minimap-sky.png)
 ![MegaMan senses what a layer holds](shots/sense.png)
 ![A Chip Trader on a layer, after a trade](shots/trader-after-trade.png)
 ![A Server names the three chips it holds](shots/server-offer.png)
-![A layer of Sky Area](clips/sky.gif)
+![The broken circuit leads to the copy on a Glitch layer](clips/glitch-29.gif)

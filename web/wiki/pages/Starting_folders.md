@@ -2,7 +2,7 @@
 title: Starting folders
 summary: The eleven folders a run can begin with: what each plays like, the hint its locked row shows, what opens it and where it came from.
 categories: Between_runs
-sources: docs/GUIDE.md, docs/game/meta/shelf.md, docs/game/meta/decisions.md, docs/game/meta/design.md, docs/game/meta/folders-measured.md, docs/game/meta/forms.md, docs/game/meta/rumors.md, src/core/meta.h, src/core/meta_text.c, CHANGELOG.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/shelf.md, docs/game/meta/decisions.md, docs/game/meta/design.md, docs/game/meta/folders-measured.md, docs/game/meta/forms.md, docs/game/meta/rumors.md, src/core/meta.h, src/core/meta_text.c, CHANGELOG.md
 redirects: Shelf, Starting_folder
 hatnote: For the folder during a run, see [[Folder]].
 image: shots/shelf-states.png
@@ -44,7 +44,7 @@ A locked folder can be looked at, not taken: its thirty chips stay hidden, A on 
 | Navi | BlastMan, DiveMan and CircusMan with small chips in their codes and help to hold a foe; the rest hits soft | Opens when a friend helps | Use a Navi chip | BN6's Navi folder made a start's, {{v|0.24.0}} |
 | Ember | GrasSeed's grass, then Fire chips on it for double; short reach | Opens in the heat of a big fight | Delete a guardian in HeatCross | Ours, {{v|0.24.0}} |
 | Tide | Aqua chips in A and T: double on Fire foes, bubbles and ice to hold one | Opens where the flames burn hottest | Delete a Fire guardian (HeatMan or BlastMan) | Ours, {{v|0.24.0}} |
-| Breaker | AreaGrab, CrakShot and Geddon in A and B: the enemies' panels grabbed or broken, little damage, and holes on MegaMan's side too | Opens when their ground gives way | Win a battle with the enemies on three panels or fewer (a hole counts as none) | Ours, next release |
+| Breaker | AreaGrab, CrakShot and Geddon in A and B: the enemies' panels grabbed or broken, little damage, and holes on MegaMan's side too | Opens when their ground gives way | Win a battle with the enemies on three panels or fewer (a hole counts as none) | Ours, {{v|0.25.0}} |
 
 Each opens in any run, helped or not, and stays open. A deed done before its folder existed counts: a profile that has beaten HeatMan or BlastMan had Tide at once.
 
@@ -74,7 +74,7 @@ The chips the net gives lean to the codes the starting folder holds most: a chip
 - {{v|0.2.0}}: Blade and Storm beside Standard.
 - {{v|0.17.0}}: Z-Canon, Busting and Lean.
 - {{v|0.24.0}}: the shelf (every folder shown, the locked ones with a hint, the deed heard in the net), Steady, Navi, Ember and Tide, and Z-Canon rebuilt around three Program Advances.
-- Next release: Breaker, the panel game.
+- {{v|0.25.0}}: Breaker, the panel game.
 
 ## Gallery
 

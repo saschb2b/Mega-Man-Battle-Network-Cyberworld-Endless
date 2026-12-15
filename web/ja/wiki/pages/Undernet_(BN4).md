@@ -2,7 +2,7 @@
 title: ウラインターネット（エグゼ4）
 summary: エグゼ4のウラインターネットは、北米版エグゼ4のROMがあれば、エグゼ6のウラインターネットの代わりに現れます。オレンジのクッションの道、鋼の枠の足場、ツノ。曲はエグゼ4のウラインターネットのテーマ。ガーディアンにはサーチマンかジャンクマンも。
 categories: Areas, BN4_areas
-sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.26.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: このページはエグゼ4のウラインターネットについてです。エグゼ6のものは[[Undernet|ウラインターネット]]、エグゼ5のものは[[Undernet_(BN5)|ウラインターネット（エグゼ5）]]へ。
 image: shots/bn4-horns-run.png
 caption: 通路の下から大きなツノがのび、ふちには小さなツノが並ぶ
@@ -13,7 +13,7 @@ infobox:
   必要なROM: エグゼ6と、北米版エグゼ4（Red Sun）
   組み方: ウェブ、キャットウォーク、クロス（ウラインターネットのもの）
   仕掛け: 紫のミステリーデータ、ラッシュのすき間、数字の扉とドクロの扉、矢印のレーン、見えない道
-  ガーディアン: サーチマン、ジャンクマン。またはウラインターネットのナビ
+  ガーディアン: サーチマン、ジャンクマン、深い幕のレーザーマン、またはウラインターネットのナビ
   音楽: エグゼ4のUndernet（ウラインターネットのテーマ）
   登場: {{v|0.20.0}}
 ---
@@ -47,3 +47,4 @@ infobox:
 - {{v|0.20.0}}：エグゼ4の5つのエリアが、そのタイル、音楽、バトルの背景でランに加わる。
 - {{v|0.21.0}}：約半分のランで、エグゼ4のナビがガーディアンに。
 - {{v|0.22.0}}：通路の下にツノが立つように。
+- {{v|0.26.0}}：深い幕でガーディアンの候補にレーザーマンが加わった。

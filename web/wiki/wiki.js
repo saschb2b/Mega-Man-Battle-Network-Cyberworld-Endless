@@ -65,23 +65,36 @@
 		if (!found.length) {
 			const li = document.createElement('li');
 			li.className = 'none';
-			li.textContent = input.dataset.none;
+			const all = document.createElement('a');
+			all.href = form.action;
+			all.textContent = input.dataset.all;
+			li.append(index.length ? input.dataset.none : input.dataset.error, ' ', all);
 			list.append(li);
 		}
 		list.hidden = false;
 	}
 
-	input.addEventListener('focus', () => load().then(show));
+	input.addEventListener('focus', (e) => {
+		if (!list.contains(e.relatedTarget)) load().then(show);
+	});
+	form.addEventListener('focusout', (e) => {
+		if (!form.contains(e.relatedTarget)) list.hidden = true;
+	});
 	input.addEventListener('input', () => load().then(show));
 	form.addEventListener('submit', (e) => {
 		e.preventDefault();
-		load().then(() => { show(); const first = list.querySelector('a'); if (first) location.href = first.href; });
+		load().then(() => { show(); const first = list.querySelector('a.row'); if (first) location.href = first.href; });
 	});
 	// up and down through the finds, as on the PET; Escape closes them
 	form.addEventListener('keydown', (e) => {
 		const rows = [...list.querySelectorAll('a')];
-		if (e.key === 'Escape') { list.hidden = true; input.blur(); return; }
-		if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !rows.length) return;
+		if (e.key === 'Escape' && !list.hidden) {
+			e.preventDefault();
+			input.focus();
+			list.hidden = true;
+			return;
+		}
+		if (list.hidden || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !rows.length) return;
 		e.preventDefault();
 		const i = rows.indexOf(document.activeElement);
 		const next = e.key === 'ArrowDown' ? i + 1 : i - 1;

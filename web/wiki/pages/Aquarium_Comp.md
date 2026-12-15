@@ -2,7 +2,7 @@
 title: Aquarium Comp
 summary: Aquarium Comp is one of the eight middle areas of a run: a maze of water channels between glass pads raised on legs.
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 image: shots/aquarium-tank.png
 caption: A glass tank behind the walkway
 infobox:
@@ -47,3 +47,4 @@ The area's own Navis are ElecMan, SpoutMan, DiveMan. Its [[Guardians|guardian]] 
 ## History
 
 - {{v|0.1.0}}: the area is in the first version.
+- {{v|0.28.0}}: shells, starfish and coral now appear between the lanes.

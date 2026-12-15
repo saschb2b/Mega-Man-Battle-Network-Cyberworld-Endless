@@ -2,7 +2,7 @@
 title: Set pieces
 summary: Set pieces are what a generated layer holds beside its floor, as BN6's own net maps do: Rush's gaps, Link Navi obstacles, Security Cubes, the Undernet's doors, invisible paths, purple Mystery Data, teleports and arrow lanes, each with what it asks and what it guards.
 categories: Events, Set_pieces
-sources: docs/world/level-design/set-pieces.md, docs/world/level-design/rush-gaps.md, docs/world/level-design/link-navi-obstacles.md, docs/world/level-design/security-cubes.md, docs/world/level-design/undernet-doors.md, docs/world/level-design/invisible-paths.md, docs/world/level-design/purple-data.md, docs/world/level-design/teleports.md, docs/world/level-design/arrow-lanes.md, docs/world/level-design/teaching-set-pieces.md, docs/world/level-design/floor-holes.md, docs/GUIDE.md
+sources: docs/releases/v0.28.0.md, docs/world/level-design/set-pieces.md, docs/world/level-design/rush-gaps.md, docs/world/level-design/link-navi-obstacles.md, docs/world/level-design/security-cubes.md, docs/world/level-design/undernet-doors.md, docs/world/level-design/invisible-paths.md, docs/world/level-design/purple-data.md, docs/world/level-design/teleports.md, docs/world/level-design/arrow-lanes.md, docs/world/level-design/teaching-set-pieces.md, docs/world/level-design/floor-holes.md, docs/GUIDE.md
 redirects: Set_piece, Security_Cube, Arrow_lanes, Invisible_paths, Link_Navi_obstacles, Undernet_doors
 image: clips/rush.gif
 caption: Rush's gap: two RushFood, two Rushes, and the way to an island's Mystery Data
@@ -101,7 +101,7 @@ The larger things a run can hold have pages of their own.
 | [[Liberation_Missions|Liberation Mission]] | An act's second layer, behind a way at the fork | BN5's Liberation Missions |
 | [[Tournament]] | A ring off the way on an act's first layer | BN4's tournaments, its bracket screen and its hologram projector |
 | [[Virus_Battler]] | A side path's end on an act's first layer | BN6's Virus Battlers |
-| [[Glitch_layer]] | Behind a warp on an act's first layer | The run's own |
+| [[Glitch_layer]] | The ??? choice at an act’s first exit | The run's own |
 | The [[Rival|rival]]'s duel | An act's second layer | The run's own, on BN6's DeleteTime |
 
 A layer can also hold a gate or a challenge, each described with what it leads to: a Server's strong virus signal ([[Battles]]), the golden gate that three ScrtData open ([[Super_bosses]]), a sealed gate with a Navi's code ([[Guardians]]), a Collector's vault ([[Library]]) and Chaud's official gates ([[Rival]]).
@@ -116,6 +116,7 @@ A layer can also hold a gate or a challenge, each described with what it leads t
 
 - {{v|0.8.0}}: Rush's gaps, Link Navi obstacles, security cubes, the Undernet's doors, invisible paths, purple data, teleports, arrow lanes and the layers' RegUps.
 - {{v|0.22.0}}: every act's middle layer holds a lock; BN6's gold Security Cube takes the P-Code, the cyberbarrier the toll and the doors.
+- {{v|0.28.0}}: Rush answers at the edge of a gap with RushFood even at the default reach.
 
 ## Gallery
 

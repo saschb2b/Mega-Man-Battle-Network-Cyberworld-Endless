@@ -6,9 +6,7 @@ toc: no
 ---
 <div class="mp-welcome">
 
-**Welcome to the Cyberworld Endless Wiki**
-
-The reference for [[Cyberworld_Endless]], the roguelike that runs Mega Man Battle Network 6 from your own ROM. Articles so far: {{articles}}. Anyone can add to them.
+Explore **{{articles}} articles** about [[Cyberworld_Endless]], from your [[Installation|first install]] to the [[Endless_Net|Endless Net]]. Anyone can contribute.
 
 </div>
 

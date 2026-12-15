@@ -2,7 +2,7 @@
 title: ラン
 summary: ランとは、Cyberworld Endlessの1回のプレイのこと。熱斗のパソコンから、新しく作られたネットの幕を下へ進み、電脳獣の巣を落とすか、ロックマンがデリートされるまで。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
 redirects: Runs, Playthrough
 hatnote: このページは1回のプレイの始まりから終わりまでについてです。ランをまたいで残るものは[[Unlocks]]へ。
 image: shots/home-pc.png
@@ -58,9 +58,9 @@ infobox:
 - **デリート。** ロックマンがデリートされると、ランは終わりです。そのときタイトルに出るものと残るものは[[Deletion|デリート]]へ。
 - **やめる。** セーブしたランがあるままNEW GAMEを始めると、そのランは終わります。データフォルダの`savedata/run.sav`を消しても同じです。最高到達の深さはプロフィールに残ります。
 
-どの場合も、ランはまとめの画面で閉じます。エグゼ6のRESULTと同じ作りのPETの画面が2枚で、終わり方、開いたもの（NEWの印）、いちばん近い目標、使った助っ人が出ます。
+まとめには2つのタブがあります。RESULTにはランの終わり方、RECORDSにはシード、新しく開いたものと次の目標が出ます。解放がなければフォルダ、フォーム、ネットが表示されます。LかRで切り替えます。
 
-![クリアしたランのまとめ](shots/summary.png)
+![メットールにデリートされたときのRESULT](shots/summary-virus.png)
 
 ## セーブ
 
@@ -73,10 +73,14 @@ infobox:
 - {{v|0.9.0}}：ガーディアンのアリーナの入口でセーブ。
 - {{v|0.11.0}}：幕が終わるたびに家へ。
 - {{v|0.21.0}}：各幕に主役のウイルス。
+- {{v|0.25.0}}：開始時にフォームとシードを設定。道はROUTE画面で選べるように。
+- {{v|0.26.0}}：12月に始めたランに雪、氷パネル、パパからのプレゼントが登場。
+- {{v|0.27.0}}：RESULTに最後の相手と残りHPを表示。解放がなければRECORDSに装備を表示。
+- {{v|0.28.0}}：前のランでチップトレーダーを使っても、新しいランに装備などが残らないように修正。
 
 ## ギャラリー
 
-![熱斗のHP。ネットの上の家](shots/home-hp.png)
-![ネットのレイヤー](shots/net.png)
+![幕の間に戻る熱斗のHP](shots/home-29.png)
+![出口でウラインターネットへの道を選ぶときの代償](shots/route-undernet.png)
 ![幕のカード](shots/act-card.png)
-![ガーディアンがログイン](shots/guardian.png)
+![シーサイドエリアの出口を守るヒートマン](shots/heatman-29.png)

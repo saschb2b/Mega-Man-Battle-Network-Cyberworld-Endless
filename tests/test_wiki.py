@@ -158,6 +158,12 @@ check('wiki/index.html' in out and 'wiki/Cyberworld_Endless/index.html' in out, 
 check(f'>{real.newest["version"]}</a>' in out['wiki/Cyberworld_Endless/index.html'],
       f'web: Cyberworld_Endless names the newest version, {real.newest["version"]}, from the CHANGELOG')
 for lang, prefix in LANGS.items():
+    layers = out[prefix + 'wiki/Layers/index.html']
+    check('<a href="#History">' in layers and f'<time datetime="{real.versions["0.28.0"]}">' in layers,
+          f'{lang}: layer history links to the section and dates the release')
+    if real.draft and '{{v|' + real.draft + '}}' in real.pages[lang]['Layers']['body']:
+        check('CHANGELOG.md#unreleased' in layers and f'versions/#{site_versions.anchor(real.draft)}' not in layers,
+              f'{lang}: the draft points to the changelog until it has a release date')
     for name in site_wiki.SOURCES:
         check(os.path.exists(os.path.join(WEB, prefix, 'wiki', name)) or name in ('categories', 'navboxes', 'sidebar.txt', 'planned.txt'),
               f'web/{prefix}wiki/{name} is there')
@@ -248,6 +254,7 @@ broken(add('ja', 'Places', '[[Nowhere]]へ。'), 'ja Places: a red link')
 broken(add('en', 'Places', "[[Lan's_desk#Shelf]]"), 'names a section that page does not have')
 broken(add('en', 'Places', '[[Ring]]'), 'an old title')
 broken(add('en', 'Places', '{{v|9.9.9}}'), 'names no released version')
+broken(add('en', 'Places', '- {{v|0.1.0}}: first appearance.'), 'the same version links as the English page')
 broken(add('en', 'Places', '## One more'), 'the same headings as the English page')
 broken(add('ja', 'Places', '![x](shots/title.png)'), 'the same pictures as the English page')
 broken(add('en', 'Places', '![x](shots/no-such-shot.png)'), 'is not one of docs/screenshots')

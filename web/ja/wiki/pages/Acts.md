@@ -2,7 +2,7 @@
 title: 幕
 summary: 幕とは、1つのエリアの3レイヤーと、その終わりのガーディアンのアリーナのこと。短いネットは3幕と電脳獣の巣、エンドレスネットは6幕と巣でできています。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/game/progression/encounter-groups.md, docs/world/home/index.md, src/core/pacing.c, src/net/net_services.c
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/game/progression/encounter-groups.md, docs/world/home/index.md, src/core/pacing.c, src/net/net_services.c
 redirects: Act
 image: shots/act-card.png
 caption: 幕のカード：幕、エリア、ガーディアン。ロックマンが戦ったことのない相手は「???」
@@ -75,4 +75,4 @@ infobox:
 - {{v|0.1.0}}：3レイヤーの幕。ガーディアンはHPメモリ5つとチップと全回復を残す。
 - {{v|0.11.0}}：幕が終わるたびに家へ。次の道は熱斗のHPで選ぶ。
 - {{v|0.21.0}}：カードに幕のウイルスの名前。
-- 次のリリース：2つ目の幕から、どの幕も最初のレイヤーの出口のワープパネルで道が分かれ、ROUTE画面で選ぶように。トーナメントはガーディアンのアリーナを離れ、幕の最初のレイヤーのリングへ。
+- {{v|0.25.0}}：2つ目の幕から、どの幕も最初のレイヤーの出口のワープパネルで道が分かれ、ROUTE画面で選ぶように。トーナメントはガーディアンのアリーナを離れ、幕の最初のレイヤーのリングへ。

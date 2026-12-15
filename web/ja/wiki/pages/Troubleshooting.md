@@ -14,7 +14,7 @@ hatnote: 機種ごとの手順は[[Installation|インストール]]へ。
 | "Put your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM in ..." | ゲームがROMを見つけられませんでした。メッセージにあるフォルダ（PortMaster対応の携帯ゲーム機では`ports/cyberworld/rom/`）に`.gba`ファイルを置くか、[[ROMs_screen|ROMの画面]]を使ってください |
 | "... is not a supported ROM"、またはスロットの"Not taken"と理由 | 別のゲーム、別のバージョン、別の地域のファイルです。使えるのは改造していない北米版のROMだけで、日本版のロックマンエグゼにはまだ対応していません：[[ROMs#What_is_refused|ROMの「断られるもの」]] |
 | "... is not an 8 MB GBA ROM"、"changed: patched, trimmed or a bad dump" | パッチ、トリミング、圧縮がされているか、吸い出しに失敗したファイルです。パッチを当てずに、もう一度吸い出してください |
-| "zipped: unzip it first" | ファイルを解凍してください。ゲームが読むのは`.gba`ファイルです |
+| "zipped: unzip it first" | ブラウザ、スマートフォン、タブレットでは先に.gbaを取り出してください。パソコン、PortMaster携帯機、ゲーム機は.zipにも対応しています。 |
 | ファイルを選ぶ画面が開かない（Steam Deckのゲームモード、`zenity`も`kdialog`もないLinux、Flatpak） | ファイルをダウンロードフォルダに置いてください。ROMの画面が数秒で見つけます |
 | タイトルに"BN5 found"や"BN4 found"が出ない | 追加のROMがエグゼ6のROMの横にないか、北米版ではありません。タイトルでRを押すとROMの画面が開き、そのスロットが理由を教えてくれます |
 | 起動するとROMの画面に戻る | エグゼ6のROMが元の場所にないか、エグゼ5かエグゼ4のROMがなくなっています |

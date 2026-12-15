@@ -2,9 +2,9 @@
 title: New 3DS
 summary: Luma3DSを入れたNew 3DS、New 3DS LL、New 2DS LLで遊ぶCyberworld Endless。FBIがQRコードから入れるHOMEメニューのタイトルで、下画面はPET、3Dボリュームで奥行きが出て、オンラインはネットバトル以外に対応。
 categories: Systems
-sources: docs/GUIDE.md, 3ds/README.md, docs/code/platforms.md, docs/engine/updates.md, CHANGELOG.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/GUIDE.md, 3ds/README.md, docs/code/platforms.md, docs/engine/updates.md, CHANGELOG.md
 redirects: 3DS, Nintendo_3DS
-image: shots/3ds.png
+image: shots/minimap-second.png
 caption: ネットでの2画面。上がゲーム、下がレイヤーのマップ
 infobox:
   種類: 携帯ゲーム機
@@ -64,6 +64,8 @@ ROMは`sdmc:/3ds/cyberworld-endless/rom/`に置くか、3DSでGBAのゲームを
 - {{v|0.20.0}}：エグゼ4のROM。追加のROMは2つのうち1つだけ。
 - {{v|0.22.0}}：フルスピードの立体視。`.3dsx`が自分でアップデート。
 - {{v|0.24.1}}：エグゼ5とエグゼ4のROMを両方読む。
+- {{v|0.27.0}}：バトルに遠近感がつき、下画面のマップが立体に。レイヤーの生成も高速化。
+- {{v|0.28.0}}：3Dバトルの敵とHP表示の奥行き、グリッチレイヤーの処理落ちを修正。
 
 ## ギャラリー
 

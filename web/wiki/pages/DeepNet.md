@@ -2,13 +2,13 @@
 title: DeepNet
 summary: The week's DeepNet is a net each server opens every Monday, the same for everyone who dives it and dived together from the same start, with a Board of the deepest dives; it pays nothing.
 categories: Online
-sources: docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
 redirects: Weekly_net, Week's_DeepNet, Dive
-image: shots/online-dive-portal.png
-caption: The portal in the welcome plaza
+image: shots/weekly-29.png
+caption: The purple portal at the weekly dock
 infobox:
   Kind: Weekly net
-  Reached: The portal in the [[Net_Square]]'s welcome plaza; the title's CONTINUE while a dive is unfinished
+  Reached: The weekly dock in [[Net_Square]]; the title's CONTINUE while a dive is unfinished
   Needs: The DeepNet stamp on the [[NetPass]], which takes the full set: BN6, BN5 and BN4's ROMs. The Board's ranking reads without it
   Opens: Every Monday, 00:00 UTC, a net a server
   Start: The short net, the Standard folder, [[Threat|threat]] 0, no helpers, no Cross
@@ -26,7 +26,7 @@ So is the start: the short net, the Standard [[Starting_folders|folder]], threat
 
 ## Diving
 
-The portal in the welcome plaza, a purple vortex, offers the dive to a pass with the DeepNet stamp in one question that says how many dive right now ("3 NAVIS DIVING! DIVE IN?"). Yes warps MegaMan straight onto the dive's first layer. Your first dive of a week hears the week's dates first, its cursor on **No**; after that the cursor starts on Yes.
+Follow WEEKLY from the welcome plaza to the dock. The purple portal offers the dive to a pass with the DeepNet stamp in one question that says how many dive right now ("3 NAVIS DIVING! DIVE IN?"). Yes warps MegaMan straight onto the dive's first layer. Your first dive of a week hears the week's dates first, its cursor on **No**; after that the cursor starts on Yes.
 
 Your run in progress waits in its own save, untouched. While a dive is unfinished the title's CONTINUE takes you straight back onto its layer (it says "Dive L3"), linked to the Square again as you land. When the dive ends, won or [[Deletion|deleted]], CONTINUE is your run again. The portal also offers an unfinished dive: **Keep diving**, **Start over** or **Not now**.
 
@@ -86,7 +86,7 @@ The Board in the welcome plaza lists:
 - who is diving right now and on which layer;
 - the week's fastest busts of each guardian, alone and by party size.
 
-Dives rank by layer, then by a win (the short net's [[Nest]]), then by fewer minutes, then by the earlier post. Dive as often as you like: your best counts. The Board says the layers are as players report them. A server can check only that a post is possible, so a depth is a claim and nothing is given for one.
+Only dives begun with the week’s standard setup and a fresh MegaMan qualify. Dives rank by depth, then by a win, fewer minutes and finally the earlier post. Dive as often as you like. Only your best counts.
 
 ## What it pays
 
@@ -113,10 +113,12 @@ The dive goes on while the link is down. The band says **Reconnecting...**, then
 - {{v|0.22.0}}: dived together, from a portal: divers seen on the layer, crews, a crew's battles, the guardian's door, the week's traces.
 - {{v|0.24.0}}: a crew is who walks with you, with nothing to ask; the crew's plates; a crewmate pulled back; the door's wait for the crew; divers wear their colours.
 - {{v|0.24.1}}: the New 3DS dives again, with both extra ROMs.
+- {{v|0.28.0}}: the Board accepts only dives begun with the standard setup and a fresh MegaMan.
+- {{v|0.29.0}}: The portal has its own dock below the plaza landmark. Follow the WEEKLY sign.
 
 ## Gallery
 
-![A dive](clips/online-dive.gif)
+![Three divers sharing a battle](shots/dive-crew-battle-three.png)
 ![The door waits for the crew](shots/dive-door.png)
 ![A crewmate's battle](shots/dive-crew-battle.png)
 ![A party against a guardian](shots/online-dive-party.png)

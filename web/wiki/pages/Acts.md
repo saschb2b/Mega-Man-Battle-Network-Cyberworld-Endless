@@ -2,7 +2,7 @@
 title: Acts
 summary: An act is three layers of one area that end in a guardian's arena; the short net has three acts and the Cybeast Nest, the endless net six and the Nest.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/game/progression/encounter-groups.md, docs/world/home/index.md, src/core/pacing.c, src/net/net_services.c
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/game/progression/encounter-groups.md, docs/world/home/index.md, src/core/pacing.c, src/net/net_services.c
 redirects: Act
 image: shots/act-card.png
 caption: An act's card: the act, its area, and its guardian, unknown until MegaMan has battled him
@@ -75,4 +75,4 @@ From the second act, with BN5's ROM, the risked layer at an act's fork can be a 
 - {{v|0.1.0}}: acts of three layers; a guardian leaves five HPMemory, his chip and a full heal.
 - {{v|0.11.0}}: home after every act, and the ways on chosen in Lan's HP.
 - {{v|0.21.0}}: the card names the act's virus family.
-- Next release: every act from the second forks at its first layer's exit pad, on the ROUTE screen; the tournament leaves the guardian's arena for a ring on an act's first layer.
+- {{v|0.25.0}}: every act from the second forks at its first layer's exit pad, on the ROUTE screen; the tournament leaves the guardian's arena for a ring on an act's first layer.

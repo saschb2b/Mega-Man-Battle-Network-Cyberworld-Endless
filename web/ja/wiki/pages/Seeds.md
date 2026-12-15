@@ -2,7 +2,7 @@
 title: シード
 summary: ランのシードは、そのネットを作るもとになる数。準備画面のSeedの行はRandomのままにするか、16進数8けたを入力できます。シード、準備、ROM、バージョンが同じなら同じネットを歩けるのでレースに使えますが、入力したシードのランは何も開かず、記録も残しません。
 categories: Gameplay
-sources: docs/game/meta/seeded-runs.md, docs/GUIDE.md, docs/game/meta/weekly-net.md, src/scenes/title_setup.c
+sources: docs/releases/v0.25.0.md, docs/game/meta/seeded-runs.md, docs/GUIDE.md, docs/game/meta/weekly-net.md, src/scenes/title_setup.c
 redirects: Seed, Seeded_runs, Seeded_run, Races
 image: shots/setup-seed.png
 caption: Seedの行に2F000000を入力したところ
@@ -13,7 +13,7 @@ infobox:
   最初の状態: Random
   同じネットになる条件: シード、準備、ROM、バージョンが同じ
   開くもの: なし。記録も残らない
-  登場: 次のリリース
+  登場: {{v|0.25.0}}
 ---
 ランの**シード**は、ネット全体を作るもとになる数です。[[Areas|エリア]]の順番、[[Guardians|ガーディアン]]、どの[[Layers|レイヤー]]の形と中身も、ここから決まります。ふだんはランごとに偶然で決まりますが、準備画面の**Seed**の行で自分で入力することもできます。いっしょに遊ばなくても、友だちと同じネットでレースができます。
 
@@ -55,7 +55,7 @@ infobox:
 
 ## 歴史
 
-- 次のリリース：Seedの行と、まとめに出るどのランのシードも。ゲームのDiscordでのプレイヤーの案から生まれました（[[Community|コミュニティ]]）。
+- {{v|0.25.0}}：Seedの行と、まとめに出るどのランのシードも。ゲームのDiscordでのプレイヤーの案から生まれました（[[Community|コミュニティ]]）。
 
 ## 関連項目
 

@@ -2,10 +2,10 @@
 title: ウラインターネット
 summary: ウラインターネットは、エンドレスネットの5つ目の幕で、幕の最初の出口で選べる危険なレイヤーでもあります。赤いしまの橋でつながる石の足場と、このエリアだけの扉。
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 hatnote: このページはエグゼ6のウラインターネットについてです。その代わりに現れるほかのゲームのエリアは[[Undernet_(BN5)|ウラインターネット（エグゼ5）]]と[[Undernet_(BN4)|ウラインターネット（エグゼ4）]]へ。
 image: shots/undernet.png
-caption: ウラインターネットのレイヤー。階段にヒールナビ
+caption: ウラインターネットの足場の縁としま模様の橋
 infobox:
   ゲーム: ロックマンエグゼ6
   出番: [[Endless_Net|エンドレスネット]]の5つ目の幕。短いネットの闇の道では3つ目の幕。わき道のレイヤー
@@ -58,3 +58,4 @@ infobox:
 
 - {{v|0.1.0}}：最初のバージョンからあるエリア。
 - {{v|0.11.0}}：レイヤーごとに目印の部屋ができ、ほとんど立たなかった像が、約半分のレイヤーで足場に立つように。
+- {{v|0.28.0}}：橋の下にトゲ、足場のふちに留め具、角にピンを追加。

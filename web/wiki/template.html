@@ -21,11 +21,10 @@
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Cyberworld Endless: a roguelike for Mega Man Battle Network 6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4a7b42">
+<meta name="theme-color" content="#00643e">
 <link rel="icon" href="{wiki:up}assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{wiki:up}assets/icons/180.png">
 <link rel="preload" href="{wiki:up}assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{wiki:up}assets/fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{wiki:up}assets/site.css">
 <link rel="stylesheet" href="{wiki:up}wiki/wiki.css">
 <script defer src="https://umami.saschb2b.com/script.js" data-website-id="3782c2fc-732a-43b0-b570-4e26cfe29dab" data-domains="saschb2b.github.io" data-exclude-hash="true"></script>
@@ -34,15 +33,14 @@
 
 <header class="pet-bar">
 	<div class="wrap">
-		<a class="brand" href="{wiki:home}"><i class="dot" aria-hidden="true"></i><span>Cyberworld Endless</span></a>
+		<a class="brand" aria-label="Cyberworld Endless" href="{wiki:home}"><i class="mark" aria-hidden="true"></i><span>Cyberworld <b>Endless</b></span></a>
 		<nav aria-label="Site">
-			<a class="opt" href="{wiki:home}#online">Online</a>
-			<a class="opt" href="{wiki:home}#game">Game</a>
+			<a class="opt home" href="{wiki:home}">Home</a>
 			<a href="{wiki:home}download/" data-umami-event="go-download" data-umami-event-from="nav">Download</a>
 			<a href="{wiki:home}play/" data-umami-event="go-play" data-umami-event-from="nav">Play</a>
 			<a href="{wiki:wiki}" aria-current="true" data-umami-event="go-wiki" data-umami-event-from="nav">Wiki</a>
 			<a class="opt" href="{wiki:home}versions/">Versions</a>
-			<a class="opt" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">Source</a>
+			<a class="opt repo" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">GitHub <span aria-hidden="true">↗</span></a>
 			<a class="lang" href="{wiki:other}" hreflang="ja" lang="ja" data-umami-event="lang" data-umami-event-to="ja" data-umami-event-from="nav">日本語</a>
 		</nav>
 	</div>
@@ -80,26 +78,27 @@
 }
 </script>
 <main class="wrap">
-	<div class="wiki-head">
+	<div class="wiki-head" id="wiki-top">
 		<div class="band"><a href="{wiki:wiki}">Wiki</a><span class="hint">{wiki:kind}</span></div>
+		<a class="pill jump" href="#wiki-menu">Menu</a>
 		<form class="wiki-search" role="search" action="{wiki:wiki}Special/AllPages/" data-index="{wiki:wiki}search.json" data-root="{wiki:wiki}">
 			<label class="vh" for="wiki-q">Search the wiki</label>
-			<input id="wiki-q" type="search" name="q" autocomplete="off" placeholder="Search the wiki" aria-controls="wiki-results" data-none="No page found">
+			<input id="wiki-q" type="search" name="q" autocomplete="off" placeholder="Search the wiki" aria-controls="wiki-results" data-all="Browse all pages" data-error="Search is unavailable." data-none="No page found">
 			<ul id="wiki-results" class="rows" hidden></ul>
 		</form>
 	</div>
 
 	<div class="wiki-frame">
 		<article class="wiki-page">
-			<p class="jump"><a class="pill" href="#wiki-menu">Menu</a></p>
 			<div class="textbox wiki-body">
-				<h1 id="top">{wiki:title}</h1>
+				<div class="article-title"><h1 id="top">{wiki:title}</h1>{wiki:history}</div>
 {wiki:content}
 			</div>
 		</article>
 
 		<nav class="panel wiki-side" id="wiki-menu" aria-label="Wiki">
 {wiki:sidebar}
+			<a class="jump" href="#wiki-top">↑ Back to top</a>
 		</nav>
 	</div>
 </main>
@@ -109,7 +108,7 @@
 		<p>The wiki describes Cyberworld Endless, and names what is Battle Network's own without copying it: its pictures are screenshots of the game running from
 			a player's ROM. Mega Man Battle Network is © Capcom. Unofficial fan project, not affiliated with or endorsed by Capcom.
 			Code under the <a href="{wiki:up}LICENSE.txt">MIT license</a>; embeds <a href="https://mgba.io">mGBA</a>
-			(<a href="{wiki:up}licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib). Enjoying it? <a href="https://buymeacoffee.com/saschb2b">Buy me a coffee</a>. Writing about it? <a href="{wiki:home}press/" data-umami-event="go-press" data-umami-event-from="footer">Press</a>.</p>
+			(<a href="{wiki:up}licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib). Enjoying it? <a href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee" data-umami-event-from="wiki-footer">Buy me a coffee</a>. Writing about it? <a href="{wiki:home}press/" data-umami-event="go-press" data-umami-event-from="footer">Press</a>.</p>
 	</div>
 </footer>
 

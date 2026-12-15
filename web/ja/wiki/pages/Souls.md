@@ -2,7 +2,7 @@
 title: ソウルユニゾン
 summary: ソウルのフォームで遊ぶランでは、ガーディアンがソウルをくれて、そのランのすべてのバトルで使えます。エグゼ6のカスタム画面で、その系統のチップと引きかえにUNITE。エグゼ5の12のソウルに12の系統とカオスユニゾン、またはエグゼ4の12のソウル。
 categories: MegaMan, Forms
-sources: docs/game/meta/souls.md, docs/game/team-protoman.md, docs/game/economy/held-soul-kind.md, docs/game/meta/forms.md, docs/game/meta/forms-screen.md, docs/game/navicust.md, docs/multirom/souls.md, docs/multirom/bn4-souls.md, docs/game/bosses/bn5-navis.md, docs/research/sources.md, docs/GUIDE.md
+sources: docs/releases/v0.25.0.md, docs/game/meta/souls.md, docs/game/team-protoman.md, docs/game/economy/held-soul-kind.md, docs/game/meta/forms.md, docs/game/meta/forms-screen.md, docs/game/navicust.md, docs/multirom/souls.md, docs/multirom/bn4-souls.md, docs/game/bosses/bn5-navis.md, docs/research/sources.md, docs/GUIDE.md
 redirects: Soul, Soul_Unison, Double_Soul, Chaos_Unison
 image: shots/bn5-unite.png
 caption: OKの下、獣化のエンブレムの場所に出るUNITE
@@ -107,7 +107,7 @@ UNITEは、エグゼ6のカスタム画面のOKの下、エグゼ6が[[Beast_Out
 - {{v|0.21.0}}：SoulT+1。
 - {{v|0.24.0}}：チーム オブ ブルースの6つのソウル。
 - {{v|0.24.1}}：エグゼ4の12のソウルが組みこまれる。
-- 次のリリース：ソウルがランのフォームに（SOUL BN5、SOUL BN4）。最初のバトルからソウルを1つ。
+- {{v|0.25.0}}：ソウルがランのフォームに（SOUL BN5、SOUL BN4）。最初のバトルからソウルを1つ。
 
 ## ギャラリー
 

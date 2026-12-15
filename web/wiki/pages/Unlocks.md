@@ -2,7 +2,7 @@
 title: Unlocks
 summary: What a run of Cyberworld Endless leaves for the next: options and never power, each unlock with what opens it and what it gives.
 categories: Between_runs
-sources: docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
+sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
 redirects: Meta, Carries_over, What_carries_over
 hatnote: For the file that keeps all of this, see [[Profiles]].
 image: shots/shelf-open.png
@@ -95,9 +95,9 @@ The EXTRAS page holds what the run adds to BN6, each on unless switched off. A r
 
 ## How a run tells you
 
-![RECORDS: what the run opened, marked NEW, and the closest goal](shots/summary-records.png)
+![RECORDS shows the setup and seed when nothing new opened](shots/summary-records-27.png)
 
-The run's summary is two PET screens, as BN6's RESULT: RESULT names how the run ended, and A turns to RECORDS, which lists the Library and what the run added, what the run opened (marked NEW), the closest goal still ahead, and the helpers it had. A mark the run earned blinks in on the title after it.
+L or R switches between RESULT and RECORDS. RECORDS shows the seed, Library count, best depth, new unlocks, helpers and closest goal. When nothing opened it shows the folder, form and net. A new mark blinks on the title after the summary.
 
 The closest goal is said plainly ("Win a short net to open the endless net.") but for a starting folder nobody has told MegaMan about, which gets its hint.
 
@@ -118,4 +118,6 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.20.0}}: the setup in three pages, with the extras.
 - {{v|0.21.0}}: the Battle Lab.
 - {{v|0.24.0}}: every starting folder on the shelf, four more of them, palettes.
-- Next release: the chip archive; a typed seed's run kept apart; the FORM row and its Soul forms; the Breaker folder.
+- {{v|0.25.0}}: the chip archive; a typed seed's run kept apart; the FORM row and its Soul forms; the Breaker folder.
+- {{v|0.26.0}}: the Seasonal switch and the Holiday palette.
+- {{v|0.27.0}}: RECORDS shows the setup when nothing unlocked. Meeting a Link Relay opens Real-Op in the Battle Lab.

@@ -4,8 +4,8 @@ summary: Cyberworld Endless in a current browser, a phone's too: nothing to inst
 categories: Systems
 sources: docs/GUIDE.md, docs/code/builds.md, docs/code/site-and-media.md, docs/engine/updates.md
 redirects: Web, Browser_player
-image: shots/online-browser.png
-caption: The Net Square in the browser's player, its Menu at the top right
+image: shots/browser-player.png
+caption: Layer 1 in the browser, with keyboard controls below the game
 infobox:
   Kind: Browser
   File: None: the site's player
@@ -35,7 +35,7 @@ The page keeps the ROMs and the saves in the browser's own storage (IndexedDB). 
 
 ## Differences
 
-**The Menu.** **Menu** over the screen (or F1) pauses the game and holds what a window's frame would: Fullscreen, Smooth motion, the controls, Save backup, Load backup and Forget all.
+**Toolbar.** Open Controls or switch to fullscreen above the game. **Menu** (F1) pauses play and offers Smooth motion, Save backup, Load backup and Forget all.
 
 **The picture.** The player sizes the picture itself, at the largest whole scale its window holds.
 

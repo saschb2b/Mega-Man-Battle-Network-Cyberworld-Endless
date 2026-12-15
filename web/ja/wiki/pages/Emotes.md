@@ -108,4 +108,4 @@ infobox:
 ## ギャラリー
 
 ![みんなでCheer](clips/cheer.gif)
-![ウェルカム広場に並ぶフレーズ](shots/online-square.png)
+![ウェルカム広場のパレード](shots/parade-29.png)

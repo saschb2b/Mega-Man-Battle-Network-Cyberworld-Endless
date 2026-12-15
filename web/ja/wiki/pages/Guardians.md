@@ -2,23 +2,23 @@
 title: ガーディアン
 summary: ランの幕の終わりに待つ、コピーされたナビ。アリーナとその入口、ガーディアンデータの中身、幕ごとの選ばれ方、エグゼ6・エグゼ5・エグゼ4のだれがどのエリアを守るか。
 categories: Guardians
-sources: docs/GUIDE.md, docs/game/bosses/overview.md, docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/bn5-navis.md, docs/game/bosses/bn4-navis.md, docs/game/meta/arena-door.md, docs/game/progression/bn6-data.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/xguardian.c, src/layer/xguardian_bn4.c, src/core/rom.c
+sources: CHANGELOG.md, docs/world/home/lans-hp.md, docs/releases/v0.28.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/bosses/overview.md, docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/bn5-navis.md, docs/game/bosses/bn4-navis.md, docs/game/meta/arena-door.md, docs/game/progression/bn6-data.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/xguardian.c, src/layer/xguardian_bn4.c, src/core/rom.c
 redirects: Guardian, Guardian_Data, Bosses
 hatnote: フォルテと電脳獣は[[Super_bosses]]、リベレートミッションの盤面のナビは[[Liberation_Missions]]へ。
-image: shots/guardian.png
-caption: ガーディアンのタイトルカード
+image: shots/heatman-29.png
+caption: シーサイドエリアを守るヒートマン
 infobox:
   種類: 分類のページ
   出会う場所: 各幕の終わり、3つ目のレイヤー
   エグゼ6: 17人
   エグゼ5: 14人（ROMがあれば）
-  エグゼ4: 9人（ROMがあれば）
+  エグゼ4: エリアの9人、レーザーマン、12月のコールドマン
   残すもの: ガーディアンデータ
   負けると: ランは終わり
 ---
 **ガーディアン**は、[[Run|ラン]]の各[[Acts|幕]]の終わりに待つナビです。本物ではなく、コピーです。エンドレスネットは本物のネットにあるものを、いちばん強いナビまでコピーして、3[[Layers|レイヤー]]ごとのアリーナに置きます。倒せば先へ進めます。[[Deletion|デリート]]されれば、ランは終わりです。
 
-エグゼ6の17人がネットを守ります。[[Battle_Network_5|エグゼ5]]のROMがあればエグゼ5の14人が、[[Battle_Network_4|エグゼ4]]のROMがあればエグゼ4の9人が、原作で自分がいたエリアで代わりに立つことがあります。カードに出る二つ名など、ゲーム内の文は英語です。
+エグゼ6の17人がネットを守ります。[[Battle_Network_5|エグゼ5]]のROMがあればエグゼ5の14人が、[[Battle_Network_4|エグゼ4]]のROMがあればエリアの9人のほか、レーザーマンと12月のコールドマンもガーディアンになります。カードに出る二つ名など、ゲーム内の文は英語です。
 
 ## 出会うまで
 
@@ -28,9 +28,9 @@ infobox:
 
 ### アリーナと入口
 
-![ガーディアンの横に進み出るロックマン](shots/guardian-meet.png)
+![バリアの向こうに見える出口](shots/threshold-29.png)
 
-アリーナは、橋の先にある5×5パネルの足場です。その手前の部屋には、必ず回復とショップがあります（[[Healing]]、[[Shops]]）。
+ガーディアンの背後で、紫のバリアが出口をふさいでいます。アリーナの手前には[[Healing|回復]]と[[Shops|ショップ]]があります。
 
 ロックマンがアリーナに足を入れた瞬間に、ランがセーブされます（「Run saved」）。ガーディアンからは逃げられません。戦いの途中でやめても抜け道にはなりません。CONTINUEは「From the arena's door」と出て、入ったときのHPとチップで、戦いが最初から始まります。
 
@@ -42,16 +42,16 @@ infobox:
 
 ## ガーディアンデータ
 
-![ガーディアンのいた場所に残るガーディアンデータ](shots/bn4-gutsman-data.png)
+![アリーナに残ったガーディアンデータ](shots/crystal-29.png)
 
-倒されたガーディアンは、アリーナにガーディアンデータを残します。取ると、エグゼ6の「MegaMan got:」の画面で、次のものが手に入ります。
+ガーディアンを倒すとアリーナにクリスタルが残ります。ガーディアンデータを取り、報酬を選び終えるとバリアが消えます。奥のパネルに乗るとホームに戻れます。
 
 | もの | 補足 |
 | --- | --- |
 | HPメモリ5つ | 最大[[HP]]+100。[[Threat|脅威度]]の9段目では4つ |
 | ナビチップ | 倒したバージョンのもの。エグゼ6に `*` があり、フォルダがその文字を使っていなければ `*` |
 | 力 | ランの[[Forms|フォーム]]に応じたクロスかソウル。自分のゲームがそのフォームなら自分の力、ちがえば同じ系統の力、それもなければランがまだ持っていないもの。ランの終わりまで |
-| 全回復 | |
+| 全回復 | [[Lan's_HP|熱斗のHP]]に戻り、あいさつが終わったとき |
 | [[NaviCust|ナビカス]]のプログラム3つから1つ | 3つの系統から1つずつ。取らなければバグのかけら。2つ目と4つ目の幕のガーディアンは、ナビカスも広げます |
 
 そのあと出口のワープが現れ、ロックマンは[[Home|家]]へ帰ります。
@@ -136,8 +136,10 @@ infobox:
 | [[WindMan|ウインドマン]] | Master of the Wind | 遠い国々のネット | 3、4 | テングマンのもの |
 | [[SearchMan_(BN4)|サーチマン]] | The Unseen Marksman | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | キラーマンのもの |
 | [[JunkMan|ジャンクマン]] | The Scrapheap Storm | エグゼ4のウラインターネット。幕5と6のプール | 5、6 | ダストマンのもの |
+| レーザーマン | The Piercing Beam | エグゼ4のウラインターネット | 5、6 | 自分のもの |
+| コールドマン | The Biting Frost | 12月の深い幕 | 5、6 | 自分のもの |
 
-エグゼ4のナビ自身のチップは、エグゼ6のバトルで使えるものだけが出ます。いまはガッツマンのチップです。ほかのナビは、属性か性質がいちばん近いエグゼ6のナビのナビチップを、戦ったバージョンで残します。SOUL BN4のランでは自分のソウルを、ほかのフォームでは同じ系統の力をくれます。
+ガッツマン、レーザーマン、コールドマンは自分のナビチップを残します。ほかの8人は同じ系統のエグゼ6のナビチップです。ガーディアンデータでもらえるもう一つの力はランの[[Forms|フォーム]]で決まります。
 
 バーナーマン、スパークマン、タップマンは[[Tournament|トーナメント]]で戦い、エリアは守りません。
 
@@ -148,12 +150,15 @@ infobox:
 - {{v|0.12.0}}：エグゼ5のナビを、エグゼ6のエンジンで、ランのクロスを使って戦う。
 - {{v|0.21.0}}：エグゼ4の9人。幕5と6にスワローマンとフットマン。
 - {{v|0.24.0}}：チーム オブ ブルースの相方たち。
-- 次のリリース：どのガーディアンも、ランのフォームに応じてクロスかソウルをくれる。トーナメントはガーディアンの代わりに立たなくなる。
+- {{v|0.25.0}}：どのガーディアンも、ランのフォームに応じてクロスかソウルをくれる。トーナメントはガーディアンの代わりに立たなくなる。
+- {{v|0.26.0}}：エグゼ4のウラインターネットにレーザーマン、12月の深い幕にコールドマンが登場。王冠の道でガーディアンの代わりに伝説の敵を選べるように。
+- {{v|0.28.0}}：初対戦で負けてもそのバージョンがバトルラボに登録される。アリーナ手前で必ず知らせるように。
+- {{v|0.29.0}}：出口に紫のバリアが現れ、ガーディアンデータを取ると解除。全回復のタイミングを帰宅後に変更。
 
 ## ギャラリー
 
-![ガーディアンが話す](shots/guardian-talk.png)
-![覚えている](shots/guardian-memory.png)
+![バリアが消えた出口への道](shots/exit-29.png)
+![ヒートマン、伝説の敵、電脳獣が登場](clips/guardians-29.gif)
 ![アリーナの入口でセーブ](shots/arena-save.png)
 ![エグゼ5のガーディアン](shots/bn5-guardian-card.png)
 ![エグゼ4のガーディアン](shots/bn4-guardian-card.png)

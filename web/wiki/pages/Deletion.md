@@ -2,10 +2,10 @@
 title: Deletion
 summary: When MegaMan is deleted the run is over: the summary and the title show how deep it got, the profile keeps its best depth and what the run opened, and the next run starts as strong as the first.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/meta/arena-door.md, docs/game/meta/overview.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/engine/emulation/layer.md, src/director/director_end.c
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/meta/arena-door.md, docs/game/meta/overview.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/engine/emulation/layer.md, src/director/director_end.c
 redirects: Deleted, Game_over
-image: shots/sorrow-summary.png
-caption: The summary of a run that ended in the Graveyard
+image: shots/summary-guardian.png
+caption: HeatManEX had 240 HP left when the run ended
 infobox:
   Ends: The [[Run|run]]
   Kept: The best depth, the guardians' records, what the run opened
@@ -17,9 +17,9 @@ infobox:
 
 ## What happens
 
-The run closes with its summary, two PET screens laid out as BN6's RESULT. The first says where and to whom MegaMan was deleted, the layer reached and the viruses and Navis deleted. A turns to RECORDS: the [[Library]]'s count, the best depth, what the run opened (marked NEW) and the closest goal. A again leaves to the title, which shows how deep the run got, how many viruses and Navis it deleted, and the profile's best depth.
+RESULT shows the guardian or virus that deleted MegaMan, its remaining HP, the layer reached and the viruses and Navis deleted. L or R switches to RECORDS for the [[Library]], best depth, unlocks and seed. A advances from RESULT to RECORDS and then to the title.
 
-![RECORDS: what the run opened](shots/summary-records.png)
+![RECORDS shows the setup and seed when nothing new opened](shots/summary-records-27.png)
 
 The saved run is removed with it, so CONTINUE is gone until a new run saves.
 
@@ -67,3 +67,4 @@ A NEW GAME over a saved run ends that run. So does deleting `savedata/run.sav` i
 
 - {{v|0.1.0}}: deletion ends the run.
 - {{v|0.9.0}}: the run saves at a guardian arena's door.
+- {{v|0.27.0}}: the RESULT tab shows what deleted MegaMan and how much HP it had left.

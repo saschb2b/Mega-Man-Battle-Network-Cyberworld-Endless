@@ -2,13 +2,13 @@
 title: Battle Lab
 summary: The Battle Lab is a Navi of Dad's lab in Lan's HP who sets up test battles from the foes a profile's battle data has opened, fought without risk or reward.
 categories: Between_runs
-sources: docs/game/battle-lab.md, docs/GUIDE.md, docs/game/pet.md, docs/game/meta/weekly-net.md, src/core/save.h
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/game/battle-lab.md, docs/GUIDE.md, docs/game/pet.md, docs/game/meta/weekly-net.md, src/core/save.h
 redirects: Lab, LabPass, Battle_data
 image: shots/lab-foes.png
 caption: FOES: two families set on the field, BATTLE! 2/4
 infobox:
   Kind: Practice
-  Place: [[Lan's_HP]], the row along the back left wall
+  Place: [[Lan's_HP]], up the middle stairs
   Opens: Battle data complete on three virus families
   A family complete: 8 deletions, any version, any run
   Foes a battle: 4 at most; a Navi alone
@@ -20,7 +20,7 @@ infobox:
 
 ## Obtaining
 
-Every virus MegaMan deletes adds to his battle data on its family. At eight, of any version, in any run, the data on that family is complete. Once it is complete on three families, Dad's lab sends one of its Navis to Lan's HP, a teal one before a glass capsule, in the row along the back left wall. He is there from the next run on; Dad's mail **Battle Lab** on the first layer says so, and the LabPass joins the [[PET]]'s KeyItem, with the number of families whose data is complete.
+Every virus MegaMan deletes adds to his battle data on its family. At eight, of any version, in any run, the data on that family is complete. Once it is complete on three families, Dad's lab sends one of its Navis to Lan's HP, a teal one before a glass capsule, up the stairs at the middle crossing. He is there from the next run on; Dad's mail **Battle Lab** on the first layer says so, and the LabPass joins the [[PET]]'s KeyItem, with the number of families whose data is complete.
 
 What counts is a virus deleted in a run's own battle, whether the battle is then won or lost, with helpers on or off. Not counted: a [[Virus_Battler]]'s rounds, a NetBattle, a test battle, and a dive of the week's [[DeepNet]].
 
@@ -77,7 +77,9 @@ On STAGE the Folder line turns between MegaMan's own folder (the starting folder
 
 - {{v|0.21.0}}: the Battle Lab, with Navis, the Lab's folder and four saved sets.
 - {{v|0.22.0}}: the builder easier to drive: B goes back a level.
-- Next release: the **Real-Op** (`Off` / `On`) row on STAGE, unlocked once a profile meets a [[Link_Relay]].
+- {{v|0.27.0}}: the **Real-Op** (`Off` / `On`) row on STAGE, unlocked once a profile meets a [[Link_Relay]].
+- {{v|0.28.0}}: the first encounter unlocks that guardian version for practice, even on a loss. A NaviCode still takes two wins.
+- {{v|0.29.0}}: The lab moved upstairs in Lan’s HP, across the bridge from Virus Battler practice.
 
 ## Gallery
 

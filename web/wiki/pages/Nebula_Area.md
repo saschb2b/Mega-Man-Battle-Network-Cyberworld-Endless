@@ -2,7 +2,7 @@
 title: Nebula Area
 summary: BN5's Nebula Area stands in for the Graveyard in about half the endless nets that come there, with Team Colonel's ROM beside BN6's: purple platforms on cobbled paths, a dark hole as its landmark, BN5's Undernet theme.
 categories: Areas, BN5_areas
-sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-nebula.png
 caption: Nebula Area's cobbles beside a dark hole
 infobox:
@@ -45,3 +45,4 @@ BN5's maps set only Bass roaming here, so the area has no Navi of its own. Like 
 
 - {{v|0.6.0}}: BN5's area joins the runs, in its own tiles and music.
 - {{v|0.12.0}}: its battles are fought in BN6's engine, and BN5's Navis may guard it.
+- {{v|0.28.0}}: short paths gained square purple plates.

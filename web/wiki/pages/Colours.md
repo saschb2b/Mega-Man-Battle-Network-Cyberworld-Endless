@@ -2,7 +2,7 @@
 title: Colours
 summary: Colours is the PET screen of Cyberworld Endless for MegaMan's look: three channels of his plain body, each coloured from thirteen palettes of sixteen colours, twelve of them earned; a look and nothing else.
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/looks.md, docs/game/looks-earning.md, docs/online/square/looks.md, docs/online/arena/looks.md, docs/game/pet-menu.md
+sources: docs/releases/v0.26.0.md, docs/GUIDE.md, docs/game/looks.md, docs/game/looks-earning.md, docs/online/square/looks.md, docs/online/arena/looks.md, docs/game/pet-menu.md
 redirects: Colors, Looks, Palettes
 image: shots/colours.png
 caption: The Colours screen: the Accent channel in the Glitch palette
@@ -78,10 +78,11 @@ Online it travels with the player's name:
 ## History
 
 - {{v|0.24.0}}: the Colours screen, the twelve palettes and how they are earned, looks in the Net Square, on the DeepNet and in NetBattles.
+- {{v|0.26.0}}: December runs added the Holiday palette. Newly earned palettes are marked.
 
 ## Gallery
 
 ![On the field](shots/colours-field.png)
 ![On the Custom screen](shots/colours-custom.png)
 ![A palette not owned yet](shots/colours-locked.png)
-![The Net Square: each MegaMan in his player's colours](shots/online-looks.png)
+![Three players in their own colours](shots/parade-29.png)

@@ -2,10 +2,10 @@
 title: Undernet
 summary: The Undernet is the endless net's fifth act and a risked layer an act's first exit pad may offer: mauve stone plateaus on red striped bridges, with doors of its own.
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 hatnote: This page is about BN6's Undernet. For the other games' areas that can stand in for it, see [[Undernet_(BN5)]] and [[Undernet_(BN4)]].
 image: shots/undernet.png
-caption: A layer of the Undernet, a HeelNavi on its stairs
+caption: The rim of an Undernet platform and its striped bridge
 infobox:
   Game: Battle Network 6
   Acts: 5 of the [[Endless_Net|endless net]]; 3 by the short net's dark way; side layers
@@ -58,3 +58,4 @@ In the endless net's act 5 the guardian fights at EX where that fits the act's b
 
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.11.0}}: each layer gets its signature room; the statue stands in its court on about half the layers, where it had stood on almost none.
+- {{v|0.28.0}}: bridges gained spikes, with clamps on the rims and pins at the corners of platforms.

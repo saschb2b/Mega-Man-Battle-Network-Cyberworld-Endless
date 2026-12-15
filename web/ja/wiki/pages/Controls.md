@@ -2,7 +2,7 @@
 title: 操作
 summary: Cyberworld Endlessを各機種で遊ぶときのボタンとキー、ラン中のそれぞれの役割、そして変え方：操作設定の画面、タッチ操作、振動、DualSenseのトリガー。
 categories: Setup, Options
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options_text.c, src/core/controls.c, src/core/touch.c, src/core/feel.c, ps4/README.md, psp/README.md, vita/README.md
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options_text.c, src/core/controls.c, src/core/touch.c, src/core/feel.c, ps4/README.md, psp/README.md, vita/README.md
 redirects: Keys, Rumble
 image: shots/controls.png
 caption: 操作設定の画面、コントローラーのタブ
@@ -127,7 +127,8 @@ PS5のDualSenseでは、引くと何かが起きる場面でアダプティブ�
 - {{v|0.12.0}}：ソフトリセットでこのゲームのタイトルに戻る。
 - {{v|0.15.1}}：早送りのボタン。
 - {{v|0.16.0}}：振動と、DualSenseのアダプティブトリガー。
-- 次のリリース：OptionsのRun。ボタンを押さずに走れるように。OptionsのA's reach。最初はエグゼ6そのまま、広い届き方は選べるように。
+- {{v|0.25.0}}：OptionsのRunで、Bを押さずに走れるように。
+- {{v|0.26.0}}：Aの届く距離が標準でエグゼ6と同じに。Wideで以前の広さに戻せる。
 
 ## ギャラリー
 

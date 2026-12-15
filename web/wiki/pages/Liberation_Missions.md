@@ -2,7 +2,7 @@
 title: Liberation Missions
 summary: A Liberation Mission is a layer gone dark, a board of Battle Network 5's made afresh from the layer's own floor, which a team of Navis liberates phase by phase toward a Darkloid.
 categories: Events
-sources: docs/game/liberation/overview.md, docs/game/liberation/decisions.md, docs/game/liberation/special-routes.md, docs/game/liberation/building/stage-1.md, docs/game/liberation/building/stage-2-battle.md, docs/game/liberation/building/stage-3-team.md, docs/game/liberation/building/cross-navis-team.md, docs/game/liberation/building/stage-4-darkloids.md, docs/game/liberation/building/par-prize.md, docs/game/liberation/bn5/overview.md, docs/game/economy/dark-layer-prize.md, docs/GUIDE.md
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/game/liberation/overview.md, docs/game/liberation/decisions.md, docs/game/liberation/special-routes.md, docs/game/liberation/building/stage-1.md, docs/game/liberation/building/stage-2-battle.md, docs/game/liberation/building/stage-3-team.md, docs/game/liberation/building/cross-navis-team.md, docs/game/liberation/building/stage-4-darkloids.md, docs/game/liberation/building/par-prize.md, docs/game/liberation/bn5/overview.md, docs/game/economy/dark-layer-prize.md, docs/GUIDE.md
 redirects: Liberation_Mission, Dark_layer
 image: shots/liberation-darkloid.png
 caption: A dark layer's opening: the camera on the Darkloid at the board's far end
@@ -92,7 +92,7 @@ The commands are BN5's. The Cross Navis borrow those of [[Team_ProtoMan]], each 
 
 ## The Darkloid
 
-The Darkloid is one of BN5's four that fight in BN6's engine: BlizzardMan, ShadeMan, CloudMan and CosmoMan. BN5's order of missions makes the act's own the likeliest (BlizzardMan in act 2, ShadeMan in act 3, CloudMan in act 4), each of the others half as likely. He stands in his own sprite and speaks with his own face, and he is fought at the version the act's guardians are.
+With BN5, the Darkloid can be BlizzardMan, ShadeMan, CloudMan, DarkMegaMan or CosmoMan. The act favours BlizzardMan in act 2, ShadeMan in act 3 and CloudMan in act 4. DarkMegaMan appears in act 5 and sometimes in act 6. In a December run, BlizzardMan is more likely.
 
 ## The prize
 
@@ -134,6 +134,8 @@ The route pays in the run's shape, not in power: a way's guardian fits the act l
 - {{v|0.15.1}}: the team of the run's Soul Navis; BlizzardMan and ShadeMan as Darkloids; BonusPanels; special routes.
 - {{v|0.16.0}}: the Cross Navis join, and the player picks the team.
 - {{v|0.21.0}}: CosmoMan and CloudMan as Darkloids; a board pays its Darkloid's own chip.
+- {{v|0.25.0}}: a dark layer is now a choice at the first exit of an act, in place of its middle layer.
+- {{v|0.26.0}}: DarkMegaMan can lead a dark layer in acts 5 and 6. December favours BlizzardMan.
 
 ## Gallery
 

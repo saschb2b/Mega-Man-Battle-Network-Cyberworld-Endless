@@ -2,11 +2,11 @@
 title: ネットスクエア
 summary: ネットスクエアは、このゲームのオンラインの場所。熱斗のHPのゲートから行くサーバー上の広場で、1チャンネル8人までのプレイヤーが出会い、チップをトレードし、ネットバトルをし、今週のディープネットにダイブします。
 categories: Online
-sources: docs/GUIDE.md, docs/online/overview.md, docs/world/home/square-gate.md, docs/online/square/layout.md, docs/online/square/hub.md, docs/online/square/dropped-link.md, docs/online/square/pet.md, docs/online/square/looks.md, docs/online/arena/stands.md, docs/online/not-yet.md, psp/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/overview.md, docs/world/home/square-gate.md, docs/online/square/layout.md, docs/online/square/hub.md, docs/online/square/dropped-link.md, docs/online/square/pet.md, docs/online/square/looks.md, docs/online/arena/stands.md, docs/online/not-yet.md, psp/README.md
 redirects: Square, Online
 hatnote: ゲートのある部屋は[[Lan's_HP|熱斗のHP]]、自分のスクエアを立てる方法は[[Hosting_a_server|サーバーを立てる]]へ。
-image: shots/online-square.png
-caption: ウェルカム広場。3方向にトレードセンター、アリーナ、ステージへのワープ
+image: clips/square-29.gif
+caption: トレードセンターやアリーナにいる仲間の名前が看板に出る
 infobox:
   種類: 場所
   行き方: [[Lan's_HP|熱斗のHP]]のゲート
@@ -22,9 +22,9 @@ infobox:
 
 ## オンラインへ
 
-![ゲートでロックマンがたずねる。画面の上にNetPassのスタンプ](shots/online-gate.png)
+![2つのWELCOMEの看板に挟まれたオンラインゲート](shots/gate-29.png)
 
-ゲートは熱斗のHPの手前にあります。プラグインのあとランが始まる場所で、幕ごとにロックマンが[[Home|帰ってくる]]場所でもあります。ランがなければオンラインには行けません。進行中のランがないときは、新しく始めてゲートまで歩きます。
+熱斗のHPの真ん中の分かれ道から右下へ進むと、ゲートがあります。プラグインのあとランが始まる場所で、幕ごとにロックマンが[[Home|帰ってくる]]場所でもあります。ランがなければオンラインには行けません。進行中のランがないときは、新しく始めてゲートまで歩きます。
 
 ゲートに乗ります。最初は、ゲートを守るプログラムくんが、ほかのプレイヤーに見える名前をたずね（英数字、スペース、`-`、`_`で16文字まで）、サーバーが知ること（PETのアドレス、その名前、いまのロックマン）を説明し、行くかどうかをたずねます。カーソルは**No**にあります。2回目からは毎回ロックマンがたずね、そのあいだ画面の上にNetPassの4つのスタンプが出るので、今回の訪問で何が開くかを「はい」の前に確かめられます。Yesを選ぶと、ランはその場でセーブされて出発です。サーバーが答えるまでゲートが点滅し、**B**でやめられます。ランをセーブできなかったときは、ロックマンは家に残ります。
 
@@ -32,15 +32,16 @@ infobox:
 
 ## 歩き方
 
-着くのは**ウェルカム広場**です。まん中にスクエアのランドマーク（サーバーによって像、モニュメント、巨大な電脳ツリー）、すぐ横に帰りのパネル、近くに今週のポータル、案内役、掲示板。だれもがここに着き、ここに戻ってきます。広場の3つの辺にはエグゼ6の宝石のワープパネルがあり、その上に行き先の名前が金色で、いまそこにいる人の名前といっしょに出ます（「ARENA: Mira」）。
+全員が**ウェルカム広場**に到着します。光をたどるとトレードセンター、アリーナ、ステージ、今週のダイブの入口へ。看板には仲間の名前やトレードの募集、対戦中の表示が出ます。
 
 | エリア | 広場から見て | あるもの |
 | --- | --- | --- |
-| [[Trade_Central|トレードセンター]] | 左上 | トレードのカウンターと係。募集の掲示板はワープの横 |
+| [[Trade_Central|トレードセンター]] | 左上 | トレードのカウンターと係。入口と市場に募集の掲示板がある |
 | アリーナ | 右上 | リングと観客席、階段の下にレフェリー：[[NetBattles|ネットバトル]] |
-| ステージ | 左下 | 階段の上のステージ。上がって見てもらう場所 |
+| ステージ | 左下 | 足元にライトが並び、後ろに電脳樹があるステージ |
+| 今週のダイブ | 広場のシンボルの下 | 今週の[[DeepNet|ディープネット]]へのポータル |
 
-ワープに乗るとロックマンが転送されます。広場へ戻るワープは着いたその場所にあり、戻るのに3秒もかかりません。**L**を押して**Look around**を選ぶと、ロックマンが各ワープの方向と、だれがどこにいるかを教えてくれます。広場の案内役は、ここが何番のチャンネルで何人いるかを教え、次や前のチャンネルへ移してくれます。
+広場の案内役が今のチャンネルとナビの人数を教えてくれます。チャンネルの移動も頼めます。
 
 ## スクエアで
 
@@ -105,12 +106,14 @@ Arenaのスタンプがあれば、観戦するかどうかもたずねます。
 - {{v|0.21.0}}：スクエアでPETが開く。
 - {{v|0.22.0}}：今週のディープネットを、広場のポータルからいっしょにダイブ。
 - {{v|0.24.0}}：スクエアでプレイヤーのロックマンが自分のカラーに。ネットバトルが回線切れを乗りこえる。
+- {{v|0.28.0}}：タッチの十字ボタンでスクエアを斜めに歩けるように。
+- {{v|0.29.0}}：広場から各施設へ光が案内するように。看板に仲間の名前、トレードの募集、対戦中の表示を追加。
 
 ## ギャラリー
 
 ![サーバーが知ることを説明するプログラムくん](shots/gate-keeper.png)
 ![最初の訪問の質問。カーソルはNo](shots/gate-consent.png)
-![広場と、金色のエリア名](shots/online-looks.png)
+![広場からアリーナへと続く光](clips/square-29.png)
 ![スクエアのPET](shots/online-pet.png)
 ![観客席からネットバトルを観戦](shots/online-stands.png)
 ![Back online](shots/link-back.png)

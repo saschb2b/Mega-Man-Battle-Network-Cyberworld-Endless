@@ -4,8 +4,8 @@ summary: 今のブラウザ（スマホでも）で遊ぶCyberworld Endless。�
 categories: Systems
 sources: docs/GUIDE.md, docs/code/builds.md, docs/code/site-and-media.md, docs/engine/updates.md
 redirects: Web, Browser_player
-image: shots/online-browser.png
-caption: ブラウザのプレイヤーでのネットスクエア。右上にMenu
+image: shots/browser-player.png
+caption: ブラウザでレイヤー1をプレイ中。画面の下にキーボード操作を表示
 infobox:
   種類: ブラウザ
   ファイル: なし：サイトのプレイヤー
@@ -35,7 +35,7 @@ infobox:
 
 ## この機種でのちがい
 
-**Menu。** 画面の上の**Menu**（またはF1）はゲームを止めて、ウィンドウの枠にあたるものをまとめて出します：Fullscreen、Smooth motion、操作、Save backup、Load backup、Forget all。
+**ツールバー。** 画面の上で操作方法の確認と全画面表示の切り替えができます。**メニュー**（F1）でゲームが止まり、なめらか表示、セーブの書き出しと読み込み、データの消去を選べます。
 
 **画面。** プレイヤーが、ウィンドウに収まるいちばん大きな整数倍で映します。
 

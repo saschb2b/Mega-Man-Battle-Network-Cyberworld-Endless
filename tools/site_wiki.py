@@ -159,7 +159,12 @@ class Wiki:
                     self.planned[en.strip().replace(' ', '_')] = ja.strip()
         rels = [r for r in site_versions.releases() if r['date']]
         self.newest = rels[0] if rels else {'version': '', 'date': None}
-        self.versions = {r['version'] for r in rels}
+        self.versions = {r['version']: r['date'] for r in rels}
+        # A History entry can land with its change on dev. Only the current
+        # draft may stand in for a date, and only until the release is dated.
+        draft = os.path.join(ROOT, 'docs', 'releases', 'unreleased.md')
+        title = re.search(r'^title: .*?(\d+\.\d+\.\d+) \(draft\)', read(draft), re.M) if os.path.isfile(draft) else None
+        self.draft = title[1] if title and title[1] not in self.versions else None
         self.templates, self.words = {}, {}
         for lang, prefix in LANGS.items():
             path = os.path.join(src, prefix, 'wiki', 'template.html')
@@ -282,8 +287,19 @@ class Text:
         if name == 'articles':
             return str(len(w.articles()))
         if name == 'v':
+            line = m.string.rfind('\n', 0, m.start()) + 1
+            entry = m.string[line:m.start()] == '- '
+            if entry and arg == w.draft:
+                label = '開発中' if lang == 'ja' else 'In development'
+                return self.stash(f'<a href="{GITHUB}/blob/{BRANCH}/CHANGELOG.md#unreleased">{label}</a>')
             w.uses.append((lang, self.here.slug, 'version:' + arg, ''))
-            return self.stash(f'<a href="{self.here.home}versions/#{site_versions.anchor(arg)}">{html.escape(arg)}</a>')
+            link = f'<a href="{self.here.home}versions/#{site_versions.anchor(arg)}">{html.escape(arg)}</a>'
+            # History entries start a list item with the version. Inline
+            # references and the infobox's Since row keep the short link.
+            date = w.versions.get(arg)
+            if date and entry:
+                link = f'<time datetime="{date}">{site_versions.when(date, lang, short=True)}</time> ' + link
+            return self.stash(link)
         return m.group(0)
 
     def figure(self, m):
@@ -478,6 +494,8 @@ def page(wiki, lang, slug, title, content, summary, kind, source=None, index=Tru
     other = 'ja' if lang == 'en' else 'en'
     fill = {
         'title': html.escape(title),
+        'history': (f'<a href="#History">{html.escape(wiki.section(slug, "History", lang))} ↓</a>'
+                    if '<h2 id="History">' in content else ''),
         'pagetitle': html.escape(words['site'] if main else f'{title}{words["sep"]}{words["site"]}'),
         'description': html.escape(summary),
         'canonical': html.escape(here.url),
@@ -564,6 +582,9 @@ def check(wiki, out=None):
         shots = [re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)', p['body']) + [p['meta'].get('image')] for p in (a, b)]
         if shots[0] != shots[1]:
             bad.append(f'ja {slug}: the same pictures as the English page, in order')
+        versions = [re.findall(r'\{\{v\|([^}]+)\}\}', p['body']) for p in (a, b)]
+        if versions[0] != versions[1]:
+            bad.append(f'ja {slug}: the same version links as the English page, in order')
         rows = [len(p['meta'].get('infobox') or []) if isinstance(p['meta'].get('infobox'), list) else 0 for p in (a, b)]
         if rows[0] != rows[1]:
             bad.append(f'ja {slug}: the infobox\'s rows as the English page\'s ({rows[0]} against {rows[1]})')

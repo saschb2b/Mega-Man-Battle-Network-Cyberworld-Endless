@@ -2,9 +2,9 @@
 title: 熱斗のHP
 summary: 熱斗のHPは、プラグインしたときやガーディアンを倒したあとに戻ってくる拠点です。ピンクのワープパネルで行き先を選び、脇道からネットスクエアやウイルスの庭へ行けます。
 categories: Home
-sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/game/virus-partner.md, docs/GUIDE.md
-image: shots/home-hp.png
-caption: 熱斗のHPの上段にある通路
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/game/virus-partner.md, docs/GUIDE.md
+image: shots/home-29.png
+caption: 青いパネルからピンクのパネルへ続く道
 infobox:
   種類: ワープの拠点
   マップ: 熱斗のHP
@@ -73,7 +73,7 @@ Rを押すか、木の通路の始点にある青いパネルに乗ってプラ�
 
 ## ゲート
 
-![ゲートの質問。上にNetPassのスタンプ](shots/online-gate.png)
+![2つのWELCOMEの看板に挟まれたオンラインゲート](shots/gate-29.png)
 
 真ん中の分かれ道を右下に進むと、2枚のWELCOMEの看板の間に白い転送装置があります。横にいるプログラムくんがネットスクエアへのゲートの番人です。
 
@@ -104,7 +104,8 @@ Yesを選ぶと、ランはロックマンが立っている場所でセーブ�
 - {{v|0.13.0}}：ネットスクエアへのゲートとその番人。
 - {{v|0.15.1}}：特別なルートが右のリンクに3つ目の道を開く。
 - {{v|0.21.0}}：バトルラボのナビ。
-- 次のリリース：進む道も戻る道もすべて、ピンクのワープパネルのROUTE画面で選ぶように。リンクはどれも開かない。
+- {{v|0.25.0}}：進む道も戻る道もすべて、ピンクのワープパネルのROUTE画面で選ぶように。リンクはどれも開かない。
+- {{v|0.29.0}}：青とピンクのパネルを木の通路で接続。途中の3か所から各施設やオンラインゲート、ウイルスの庭へ。上段の練習場どうしは橋でつながる。
 
 ## ギャラリー
 

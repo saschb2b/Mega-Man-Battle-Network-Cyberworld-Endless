@@ -1,190 +1,240 @@
-/* The home page's screens (site.css holds the PET's pieces). */
-
-/* the hero: the trailer on the net's dark blue (the PET's green starts
- * below it), what the game is, and the two ways in. The trailer plays
- * muted while it is on screen: its words carry it without sound. Its
- * frame grows with the window's height, so the bar under it stays in
- * view, but not below 820 pixels, where the bar's words would crowd. */
+/* The title's lettering and the Net are the same art as the Steam library. */
 .hero {
-	--seat: max(min(100%, 820px), min(100%, calc((100svh - 300px) * 16 / 9 + 30px)));
-	padding: 30px 0 34px;
-	background:
-		radial-gradient(60% 55% at 50% 42%, rgb(66 198 231 / 0.2), transparent 70%),
-		linear-gradient(#0f2b5c 3px, transparent 3px) 0 0 / 48px 48px,
-		linear-gradient(90deg, #0f2b5c 3px, transparent 3px) 0 0 / 48px 48px,
-		#07183a;
-	border-bottom: var(--u) solid #214a52;
-}
-.theater { position: relative; width: var(--seat); margin: 0 auto; }
-.theater video { aspect-ratio: 16 / 9; image-rendering: auto; background: #07183a; }
-.theater .sound {
-	position: absolute;
-	left: 27px;
-	bottom: 27px;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	border: 12px solid transparent;
-	border-image: url(ui/exit.png) 4 fill / 12px;
-	padding: 0 8px 0 2px;
-	color: var(--white);
-	font: 700 0.95rem/1 var(--caps);
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	cursor: pointer;
-	background: none;
-	opacity: 0.92;
-}
-.theater .sound:hover, .theater .sound:focus-visible { color: #c6ff8c; opacity: 1; outline: none; }
-.theater .sound[hidden] { display: none; }
-.hero .bar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 18px 36px;
-	width: var(--seat);
-	margin: 26px auto 0;
-	padding: 0 6px;
-}
-.hero h1 { margin: 0 0 6px; font: 700 clamp(1.15rem, 2.2vw, 1.55rem)/1.25 var(--caps); color: var(--white); text-shadow: var(--edge); letter-spacing: 0.04em; text-wrap: balance; }
-.pitch { margin: 0; max-width: 34em; font-size: 1.2rem; line-height: 1.45; color: #d6f4ff; text-wrap: pretty; }
-/* (the Japanese page's word on the ROM under the pitch: Japan's players
- * mostly hold Rockman EXE 6, which the game does not read) */
-.hero .need { margin: 10px 0 0; max-width: 34em; font: 400 0.95rem/1.45 var(--pixel); color: var(--gold); text-wrap: pretty; }
-.actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-.actions .exit { justify-content: center; }
-.actions .plate { padding-right: 16px; }
-@media (max-height: 780px) { .hero { padding: 20px 0 22px; } .hero .bar { margin-top: 18px; } }
-@media (max-width: 960px) {
-	.hero .bar { flex-direction: column; text-align: center; }
-	.pitch, .hero .need { margin-inline: auto; }
-	.actions { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; }
-}
-@media (max-width: 760px) {
-	.hero { padding-top: 18px; }
-	.theater .sound { left: 21px; bottom: 21px; font-size: 0.8rem; }
-}
-
-/* ---- the Net Square: the way there and what players do together, six
- * screens each with BN6's text box under it, three across; the NetPass's
- * rule in a panel under them ---- */
-.square { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 20px; }
-.spot { display: flex; flex-direction: column; }
-.spot .frame img, .spot .frame video, .pass .frame video { image-rendering: pixelated; }
-.spot .note { flex: 1; margin-top: 10px; font-size: 1rem; line-height: 1.45; }
-.pass { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); align-items: center; gap: 18px 26px; margin-top: 34px; }
-.pass h3 { margin: 0 0 10px; }
-.pass p { margin: 0; font-size: 1.05rem; line-height: 1.45; color: #d6f4ff; }
-.pass .systems { list-style: none; display: grid; gap: 8px; margin: 14px 0; padding: 0; }
-.pass .systems li { display: flex; align-items: center; gap: 8px; font: 700 0.8rem/1.25 var(--caps); text-transform: uppercase; color: var(--white); text-shadow: var(--edge); }
-.pass .more { font-size: 0.95rem; }
-.pass a { color: var(--gold); }
-@media (max-width: 900px) { .square { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .square, .pass { grid-template-columns: minmax(0, 1fr); } }
-
-/* ---- one run, as one picture (after Stone Librande's one-page designs):
- * the net's spine runs down the middle, MegaMan's way from Lan's room to
- * the Nest; what happens on the way branches off it, left and right in
- * turn, each a screen and BN6's text box, half a stop below the last so
- * the two sides interlock. A phone puts the spine at the left. ---- */
-.dive {
-	--spine: 96px;
-	--card: 440px;
 	position: relative;
-	list-style: none;
-	margin: 0;
-	padding: 18px 0 0;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) var(--spine) minmax(0, 1fr);
+	isolation: isolate;
+	background: #04152b;
+	border-bottom: 4px solid var(--green);
+	padding: clamp(42px, 5vw, 78px) 0;
 }
-/* the spine: a walkway of the net, its data running down in steps */
-.dive::before {
+.net { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::before {
 	content: "";
 	position: absolute;
-	top: 0;
-	bottom: -42px;
-	left: 50%;
-	width: 24px;
-	translate: -50% 0;
-	background:
-		repeating-linear-gradient(180deg, #c6ff8c 0 6px, transparent 6px 36px) 50% 0 / 6px 100% no-repeat,
-		linear-gradient(90deg, #214a52 0 3px, var(--cyan) 3px 21px, #214a52 21px);
-	animation: flow 1.2s steps(6) infinite;
+	z-index: -1;
+	inset: 0;
+	background: linear-gradient(90deg, #04152b66, #04152bdb 38%, transparent 65%);
 }
-@keyframes flow { to { background-position: 50% 36px, 0 0; } }
-.stop { position: relative; margin: 0 0 30px; }
-.stop:nth-child(odd) { grid-column: 1; }
-.stop:nth-child(even) { grid-column: 3; }
-.stop:nth-child(1) { grid-row: 1 / span 2; }
-.stop:nth-child(2) { grid-row: 2 / span 2; }
-.stop:nth-child(3) { grid-row: 3 / span 2; }
-.stop:nth-child(4) { grid-row: 4 / span 2; }
-.stop:nth-child(5) { grid-row: 5 / span 2; }
-.stop:nth-child(6) { grid-row: 6 / span 2; }
-.stop:nth-child(7) { grid-row: 7 / span 2; }
-.stop:nth-child(8) { grid-row: 8 / span 2; }
-.stop .frame, .stop .note { width: min(100%, var(--card)); }
-.stop:nth-child(odd) .frame, .stop:nth-child(odd) .note { margin-left: auto; }
-.stop.tall .frame { width: min(100%, 270px); }
-.stop .frame img, .stop .frame video { image-rendering: pixelated; }
-.stop.tall .frame video { aspect-ratio: 416 / 512; }
-.stop .note { margin-top: 10px; font-size: 1.05rem; }
-.stop h3, .spot h3 { margin: 0 0 2px; font: 700 1rem/1.3 var(--caps); letter-spacing: 0.04em; text-transform: uppercase; color: #10364a; }
-/* where on the way: a pill on the screen's corner by the spine */
-.stop .depth { position: absolute; top: -15px; z-index: 2; }
-.stop:nth-child(odd) .depth { right: -12px; }
-.stop:nth-child(even) .depth { left: -12px; }
-/* a line from the screen to its mark on the spine, BN6's map diamond */
-.stop::before, .stop::after { content: ""; position: absolute; z-index: 1; }
-.stop::before { top: 46px; width: calc(var(--spine) / 2); height: 6px; background: #214a52; }
-.stop:nth-child(odd)::before { left: 100%; }
-.stop:nth-child(even)::before { right: 100%; }
-.stop::after { top: 37px; width: 24px; height: 24px; rotate: 45deg; background: var(--cyan); box-shadow: 0 0 0 var(--u) #214a52; }
-.stop:nth-child(odd)::after { left: calc(100% + var(--spine) / 2 - 12px); }
-.stop:nth-child(even)::after { right: calc(100% + var(--spine) / 2 - 12px); }
-.stop.home::after { background: #4ae773; }
-.stop.gold::after { background: var(--gold); }
-/* the bottom of the spine: the run won, and what it opens */
-.won {
+.hero .wrap { display: grid; align-items: center; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 76px); }
+.latest { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font: 600 1rem/1.3 var(--pixel); color: #d2f7ff; }
+.latest b {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+	color: var(--lime);
+	font: 700 1rem/1.3 var(--pixel);
+	border: 2px solid #08bd73;
+	padding: 2px 10px;
+	background: #00412e;
+	border-radius: 4px;
+}
+.latest b::before { content: ""; width: 7px; height: 7px; background: #4ae773; }
+.latest span { font-size: 1.2em; }
+.latest:hover { color: var(--gold); }
+.hero h1 { margin: 22px 0 24px; }
+.hero h1 img { display: block; width: 100%; height: auto; filter: drop-shadow(0 5px 0 #020919); }
+.pitch { margin: 0; color: #def4ff; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; text-wrap: pretty; text-shadow: 1px 2px #04152b; }
+.pitch strong { color: var(--white); font-weight: 650; }
+.actions { display: flex; gap: 16px; margin: 28px 0 16px; }
+.actions a { min-height: 56px; padding: 6px clamp(14px, 1.75vw, 24px); font-size: 1.25rem; }
+.actions .plate {
+	background: none;
+	border: solid transparent;
+	border-width: 9px 30px 9px 9px;
+	border-image: url(ui/plate.png) 3 10 3 3 fill / 9px 30px 9px 9px;
+	padding: 0 10px;
+	text-shadow: var(--edge);
+}
+.actions .plate:hover { background: none; border-color: transparent; border-image-source: url(ui/plate-on.png); }
+.actions .icon { width: 27px; height: 27px; background-size: contain; }
+.actions .i-play { filter: brightness(0.22); }
+.need { margin: 0; color: #c1e6f4; font-size: 0.9rem; text-shadow: 1px 1px #04152b; }
+.need a { color: inherit; }
+.need a:hover { color: var(--cyan); }
+
+/* Keep playback controls off the picture. Native controls are the fallback. */
+.theater {
 	position: relative;
-	z-index: 1;
-	width: fit-content;
-	margin: 42px auto 0;
-	padding: 10px 18px 8px;
-	background: #214a52;
-	box-shadow: 0 0 0 var(--u) var(--cyan);
+	border: 10px solid transparent;
+	border-image: url(ui/screen.png) 5 fill / 10px;
+	filter: drop-shadow(0 8px 0 #00172399);
+}
+.theater video { aspect-ratio: 16 / 9; image-rendering: auto; background: #07183a; }
+.theater figcaption {
+	display: flex;
+	align-items: center;
+	min-height: 46px;
+	gap: 6px;
+	padding: 0 6px;
+	background: #00314a;
+	font: 600 1rem/1.4 var(--pixel);
 	color: #d6f4ff;
-	font: 400 1.05rem/1.4 var(--pixel);
-	text-align: center;
 }
-.won b { color: var(--gold); font: 700 1rem/1 var(--caps); text-transform: uppercase; letter-spacing: 0.06em; }
-
-/* ---- past the run: three panels, each two screens and a line ---- */
-.beyond { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
-.beyond .panel { display: flex; flex-direction: column; gap: 12px; }
-.beyond h3 { margin: 2px 2px 0; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.pair .frame { border-width: 9px; border-image-width: 9px; }
-.beyond p { margin: 0 2px 2px; font-size: 1rem; line-height: 1.45; color: #d6f4ff; }
-
-@media (max-width: 900px) {
-	.dive { --spine: 48px; grid-template-columns: var(--spine) minmax(0, 1fr); }
-	.dive::before { left: 24px; bottom: 0; }
-	.stop:nth-child(n) { grid-column: 2; grid-row: auto; margin-bottom: 40px; }
-	.stop:nth-child(n) .frame, .stop:nth-child(n) .note { margin-left: 0; width: min(100%, 420px); }
-	.stop.tall .frame { width: min(100%, 270px); }
-	.stop:nth-child(n) .depth { left: -12px; right: auto; }
-	.stop:nth-child(n)::before { left: auto; right: 100%; width: 24px; }
-	.stop:nth-child(n)::after { left: auto; right: calc(100% + 12px); }
-	.won { margin: 0 0 0 var(--spine); }
-	.beyond { grid-template-columns: minmax(0, 1fr); }
+.theater figcaption > span { margin-right: auto; }
+.theater button { border: 0; background: none; padding: 0 8px; height: 44px; color: var(--white); font: inherit; }
+.theater button:hover { color: var(--cyan); }
+.theater:has(.watch) figcaption { display: none; }
+.theater:has(.watch) video { image-rendering: pixelated; }
+.theater .watch {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	justify-content: center;
+	align-items: end;
+	gap: 10px;
+	width: 100%;
+	height: 100%;
+	padding-bottom: 12px;
+	background: linear-gradient(transparent 62%, #00152cf5);
+	font: 700 1.24rem/1.2 var(--pixel);
+	text-shadow: 0 2px #00314a;
+}
+.theater .watch::before { content: ""; width: 15px; height: 18px; margin-bottom: 3px; background: var(--gold); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.theater .sound:not([hidden]) { display: inline-flex; gap: 8px; align-items: center; }
+.theater .icon { width: 24px; height: 24px; background-size: contain; }
+.toggle::before { content: ""; display: block; width: 5px; height: 15px; border-inline: 5px solid currentColor; }
+.toggle.paused::before { width: 14px; border: 0; background: var(--cyan); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.theater .expand { line-height: 0; }
+.theater .expand::before {
+	content: "";
+	display: inline-block;
+	width: 15px;
+	height: 15px;
+	border: 2px solid currentColor;
+	clip-path: polygon(0 0, 36% 0, 36% 20%, 64% 20%, 64% 0, 100% 0, 100% 36%, 80% 36%, 80% 64%, 100% 64%, 100% 100%, 64% 100%, 64% 80%, 36% 80%, 36% 100%, 0 100%, 0 64%, 20% 64%, 20% 36%, 0 36%);
 }
 
-/* ---- the way in: the player, the downloads, where it plays, the ROM ---- */
-.get .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 0 2px; }
-.get .ways .plate { padding-right: 16px; }
-.get .systems { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 18px; margin: 18px 2px 0; padding: 0; }
-.get .systems li { display: inline-flex; align-items: center; gap: 6px; font: 700 0.8rem/1 var(--caps); text-transform: uppercase; color: var(--white); text-shadow: var(--edge); }
-.get .rom { margin: 16px 4px 2px; font: 400 0.95rem/1.45 var(--pixel); color: #d6f4ff; }
-.get .rom code { color: var(--gold); }
-.get .rom a { color: var(--gold); }
+/* A single large frame and a menu of whole-frame previews. Without script
+   every article has its own heading, playback controls and wiki link. */
+.tour .band { justify-content: space-between; }
+.tour .wrap, #get { color: var(--white); }
+.tour .toggle {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 0 10px 12px;
+	border: none;
+	background: transparent;
+	color: var(--cyan);
+	font: 600 1rem/1.3 var(--pixel);
+}
+.tour .toggle:hover { color: var(--white); }
+.scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.scenes:has(nav) { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); align-items: start; gap: clamp(24px, 4vw, 56px); }
+.scenes article { scroll-margin-top: 85px; }
+/* Stack the scenes so even the longest caption reserves its space. */
+.scenes:has(nav) article {
+	grid-area: 1 / 1;
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 420ms ease;
+}
+.scenes article[inert] {
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 420ms ease, visibility 0s 420ms;
+}
+.scenes video {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 2;
+	border: 10px solid transparent;
+	border-image: url(ui/screen.png) 5 fill / 10px;
+	background: var(--panel);
+	filter: drop-shadow(0 6px 0 #00172399);
+}
+.scenes h3 { margin: 18px 0 7px; font: 700 1.45rem/1.25 var(--pixel); }
+.scenes:has(nav) h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scenes p { color: #d6f4ff; margin: 20px 0 0; text-wrap: pretty; }
+.scenes p a { display: inline-block; font: 600 1.1rem/1.4 var(--pixel); text-decoration: none; }
+.scenes p a:hover { text-decoration: underline; }
+.scenes p a::after, .resources a::after { content: " →"; white-space: pre; }
+.scenes nav { display: grid; gap: 5px; }
+.scenes nav a {
+	position: relative;
+	display: flex;
+	gap: clamp(12px, 1.4vw, 20px);
+	align-items: center;
+	padding: 8px 14px 8px 8px;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	color: var(--white);
+	text-decoration: none;
+	font: 600 clamp(1.05rem, 1.65vw, 1.48rem)/1.2 var(--pixel);
+}
+.scenes nav img { width: 24%; height: auto; aspect-ratio: 3 / 2; }
+.scenes nav a:hover { background: #106078; }
+.scenes nav a[aria-current] { background: #007947; border-color: #42eb8c; text-shadow: 1px 2px #00314a; }
+.scenes nav a[aria-current]::before {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 3px;
+	background: var(--gold);
+	transform: scaleX(var(--played, 0));
+	transform-origin: left;
+	transition: transform 260ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+	.scenes:has(nav) article, .scenes nav a[aria-current]::before { transition: none; }
+}
+.scenes nav a[aria-current]::after {
+	content: "";
+	flex: none;
+	width: 12px;
+	height: 16px;
+	margin-left: auto;
+	background: var(--gold);
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.resources a::after { color: var(--cyan); }
+.resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.resources a { display: flex; gap: 14px; align-items: center; padding: 15px 20px; border: 2px solid #2687a3; border-radius: 5px; color: var(--white); background: var(--panel); font: 600 1.15rem/1.35 var(--pixel); text-decoration: none; }
+.resources a:hover { border-color: var(--cyan); background: var(--lit); }
+.resources a::after { margin-left: auto; font-size: 1.3em; }
+
+@media (max-width: 1030px) {
+	.actions { gap: 10px; }
+	.actions a { padding: 12px; min-height: 50px; font-size: 0.96rem; }
+	.hero .wrap { gap: 32px; }
+	.scenes { gap: 18px; }
+}
+@media (max-width: 880px) {
+	.hero::before { background: linear-gradient(#04152b73, #04152bdd 42%, #04152b55); }
+	.net { object-position: 45% 50%; }
+	.hero .wrap { grid-template-columns: minmax(0, 1fr); max-width: 740px; }
+	.intro { text-align: center; }
+	.hero h1 { max-width: 440px; margin: 18px auto 22px; }
+	.actions { margin: 22px 0 12px; justify-content: center; }
+	.actions a { padding-inline: 20px; }
+	.scenes p { font-size: 0.94rem; }
+	.resources a { padding: 12px; }
+}
+@media (max-width: 720px) {
+	.hero { padding: 30px 0; }
+	.scenes, .scenes:has(nav), .resources { grid-template-columns: minmax(0, 1fr); }
+	.scenes:has(nav) { gap: 12px; }
+	.scenes nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+	.scenes nav a { padding: 5px 4px; gap: 8px; font-size: clamp(0.9rem, 3.8vw, 1.1rem); }
+	.scenes nav a:lang(ja) { font-size: clamp(0.78rem, 3.4vw, 1rem); }
+	.scenes nav img { width: 30%; }
+	.scenes nav a[aria-current]::after { display: none; }
+	.scenes article { scroll-margin-top: 100px; }
+	.scenes video { border-width: 7px; border-image-width: 7px; }
+	.scenes p { margin-top: 14px; }
+	.tour .band { gap: 8px; margin-bottom: 12px; }
+	.tour .toggle { font-size: 0.9rem; padding-left: 4px; }
+}
+@media (max-width: 430px) {
+	.tour .toggle { font-size: 0; width: 44px; height: 44px; justify-content: center; padding: 0; gap: 0; }
+	.tour .band h2 { font-size: clamp(1.05rem, 5.9vw, 1.5rem); }
+}
+@media (max-width: 500px) {
+	.actions .icon { width: 20px; height: 20px; }
+	.actions .plate { padding: 0; border-width: 6px 20px 6px 6px; border-image-width: 6px 20px 6px 6px; }
+	.actions a { flex: auto; padding: 10px 6px; gap: 7px; font-size: clamp(0.8rem, 3.9vw, 1rem); }
+	.actions a:lang(ja) { font-size: clamp(0.73rem, 3.55vw, 1rem); }
+	.pitch { font-size: 1rem; }
+	.need { font-size: 0.81rem; }
+	.hero .wrap { gap: 24px; }
+}

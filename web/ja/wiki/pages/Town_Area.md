@@ -2,7 +2,7 @@
 title: タウンエリア
 summary: エグゼ4のタウンエリアは、北米版エグゼ4のROMがあれば、シーサイドエリアの代わりに現れます。幅1パネルのうすい水色の通路と黄色い道。約半分のランでファイアマンかロールがガーディアンに。
 categories: Areas, BN4_areas
-sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-town-exit-pad.png
 caption: ファイアマンを倒したあとのタウンエリア：アリーナの床に出口のパネル
 infobox:
@@ -45,3 +45,4 @@ infobox:
 
 - {{v|0.20.0}}：エグゼ4の5つのエリアが、そのタイル、音楽、バトルの背景でランに加わる。
 - {{v|0.21.0}}：約半分のランで、エグゼ4のナビがガーディアンに。
+- {{v|0.28.0}}：平行に走る道、枠付きの広場、広い足場のひし形を追加。

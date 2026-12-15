@@ -1,8 +1,8 @@
 ---
 title: ロックマンエグゼ4
-summary: 北米版エグゼ4『Red Sun』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンになるナビ9人、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
+summary: 北米版エグゼ4『Red Sun』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
 categories: Project, Other_games
-sources: docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
 hatnote: このページは、あれば使えるROMと、それで加わるものについてです。なくては始まらないROMは[[ROMs]]へ。
 image: shots/bn4-acdc.png
@@ -14,7 +14,7 @@ infobox:
   必要か: いいえ。エグゼ6のROMだけで遊べます
   エリア: 5
   ウイルス: 9種類
-  ガーディアン: 9人。トーナメントには16人
+  ガーディアン: エリアの9人に加え、レーザーマンと12月のコールドマン
   使えるチップ: 77種類。プログラムアドバンスは17種類
   ジュークボックスの曲: 34曲
   読めない機種: [[PSP]]
@@ -83,6 +83,10 @@ infobox:
 | ウインドマン | テングマンのチップ |
 | サーチマン | キラーマンのチップ |
 | ジャンクマン | ダストマンのチップ |
+| レーザーマン | 自分のチップ。エグゼ4のウラインターネットに登場 |
+| コールドマン | 自分のチップ。12月に登場 |
+
+エンドレスネットでは、王冠の道で[[Super_bosses#Legends|フォルテかデューオ]]に会えることもあります。
 
 8人は、自分のチップがまだ移されていないので、同じ系統のエグゼ6のナビのチップを残します。
 
@@ -118,6 +122,8 @@ infobox:
 - {{v|0.20.0}}：エグゼ4がランに加わる。
 - {{v|0.21.0}}：NetPassのフルセットに加わる。
 - {{v|0.24.1}}：New 3DSが、BN5のROMの横でBN4のROMも読む。
+- {{v|0.25.0}}：SOUL BN4がラン全体のフォームに。トーナメントは専用のリングへ移動。
+- {{v|0.26.0}}：深い幕にレーザーマンと12月のゲスト、コールドマンが登場。大会に4人が加わり、王冠の道にはフォルテとデューオが登場。
 
 ## ギャラリー
 

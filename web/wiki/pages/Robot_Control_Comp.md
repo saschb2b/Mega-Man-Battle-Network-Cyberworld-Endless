@@ -2,9 +2,9 @@
 title: Robot Control Comp
 summary: Robot Control Comp is one of the eight middle areas of a run: long white slabs on circuit walkways, robot figures and wires in the void beside them.
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
-image: shots/robot-figure.png
-caption: A robot figure in the void behind the arrival pad
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/robot-rows-28.png
+caption: A row of robots behind the hanging lights
 infobox:
   Game: Battle Network 6
   Acts: 2 and 3
@@ -47,3 +47,4 @@ The area's own Navis are HeatMan, BlastMan, ChargeMan. Its [[Guardians|guardian]
 ## History
 
 - {{v|0.1.0}}: the area is in the first version.
+- {{v|0.28.0}}: lights hang below platforms, robots stand in rows, and narrow paths join paired squares.
