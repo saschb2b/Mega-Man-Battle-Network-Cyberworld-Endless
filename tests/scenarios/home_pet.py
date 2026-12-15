@@ -166,8 +166,10 @@ MANY = {
         GUARDS="A release picture can play all three cartridges. A normal restart still has the empty album.",
         START='jukebox --dev recordings', NEEDS=('bn5', 'bn4'),
         STEPS=[
-            ('expect', 'jukebox~section 1 of 17'), ('expect', 'songs~0 of 106'),
-            ('do', 'press LEFT; wait 20; press A; wait 45'),
+            ('expect', 'jukebox~section 1 of 15'), ('expect', 'songs~0 of 106'),
+            ('do', 'press LEFT; press LEFT; press LEFT; press LEFT; wait 20'),
+            ('expect', 'jukebox~section 12 of 15'),
+            ('do', 'press DOWN; press DOWN; press DOWN; press A; wait 45'),
             ('expect', 'jukebox~playing bn4:10'), ('do', 'press B; wait 20'),
             ('restart', 'jukebox'), ('expect', 'jukebox~row 0 of 0'),
         ]),

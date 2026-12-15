@@ -49,6 +49,7 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
+void director_house_tv(uint32_t *px);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */
@@ -124,16 +125,15 @@ void director_fork_keys(uint32_t keys);
 void director_draw_fork(void);
 /* Each frame the scene shows: the closed screen's halves parting over the game (fork_panel_draw.c) */
 void director_fork_tick(void);
-/* Only the optional phone code holds the field. The signals themselves
- * are three walkable pads on the starting island. */
+void director_fork_shut(void);
+void director_fork_describe(FILE *f);
+/* On Crosstalk only the phone pairing screen pauses the field. */
 bool director_radio_shown(void);
 bool director_radio_at(void);
 bool director_radio_action(bool a, bool l, bool r);
 void director_radio_keys(uint32_t keys);
 void director_draw_radio(void);
 void director_radio_frame(uint32_t *pixels);
-void director_fork_shut(void);
-void director_fork_describe(FILE *f);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
  * watch after each frame of the game that brings it back as its battle
@@ -394,7 +394,6 @@ void director_net_biome_arg(const char *v);
 extern const char *director_dev_talks;
 /* --dev recordings shows the complete list for headless PET screenshots. */
 extern bool director_dev_recordings;
-/* --dev crosstalk=1..3 supplies a Wi-Fi reading and forces an eligible fork. */
-extern int director_dev_crosstalk;
+extern int director_dev_crosstalk;   /* --dev crosstalk=1..3 forces a reading at an eligible fork. */
 
 #endif

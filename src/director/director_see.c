@@ -201,6 +201,7 @@ void director_see(void) {
 	seen.custom = seen.battle && emu_read8(BN6_CUSTOM_WINDOW);
 	seen.fade = emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING) != 0;
 	seen.chat = emu_read8(BN6_CHATBOX) != 0;
+	house_tv_see();
 	/* (the map's way: what is gone from the floor and the heal's call, both read from the game's flags and MegaMan's HP) */
 	seen.heal = false;
 	if (D.active && !D.town) {

@@ -39,7 +39,7 @@ Updated 15 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 
 ## Since the last update (13 Dec 2026)
 
-- Nothing.
+- 15 Dec 2026: BN6_HOUSE_TV_CHECK is the living room TV's check in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF3 in two rows. At (-44, -112) facing northwest the probe hit (-44, -120) and the original TV text opened.
 
 ## Experiments
 

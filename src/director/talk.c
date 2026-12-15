@@ -13,6 +13,7 @@
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
+#include "place_lines.h"
 #include "script_kit.h"
 #include "text.h"
 
@@ -56,7 +57,19 @@ bool talk_start(const char *boxes, int face) {
 	static TextArchive a;
 	static uint8_t bytes[TEXT_ARCHIVE_MAX];
 	ta_begin(&a);
-	ta_talk(&a, boxes, face);
+	if (boxes == place_tv) {
+		/* The dialogue already holds Lan. Change his standing pose on
+		 * the page break, then restore it when the question closes. */
+		static const uint8_t turn[] = { BN6_TEXT_PLAYER, 1, 4 };
+		static const uint8_t back[] = { BN6_TEXT_PLAYER, 4 };
+		bool first = true;
+		ta_script(&a);
+		ta_pages(&a, boxes, face, &first);
+		ta_bytes(&a, turn, sizeof turn);
+		ta_pages(&a, place_tv_viewer, face, &first);
+		ta_bytes(&a, back, sizeof back);
+		ta_end(&a);
+	} else ta_talk(&a, boxes, face);
 	int n = ta_build(&a, bytes);
 	if (emu_debug_on()) fprintf(stderr, "talk: %d bytes%s: %s\n", n, a.full ? ", FULL" : "", boxes);
 	if (n > TALK_SIZE) return false;

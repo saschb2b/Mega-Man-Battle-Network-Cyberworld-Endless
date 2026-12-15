@@ -49,11 +49,8 @@ BtlrCardを手に入れたら、熱斗のHPにいるメットールに話しか�
 | Battles | ウイルスバスティング、ボス前とボス戦、最終決戦 |
 | Story | イベントの曲 |
 | Screens | タイトル、ナビカス、バトルの勝ち負け、ゲームオーバー、スタッフロール |
-| Unused | エグゼ5とエグゼ4だけ。カートリッジに入っているのに一度も流れない曲。番号で表示（"Song 07"） |
 
-Unusedには、ゲームのどこからも呼ばれない曲が、エグゼ5に7曲、エグゼ4に3曲あります。それでも、どれも1曲としてちゃんと出来ています。
-
-曲名はこのゲームで付けたもので、その曲が流れる場所の名前です。ほとんどはROMで確かめました（マップの音楽リスト、バトルのデータ、イベントのスクリプト）。エグゼ6の一部は、ファンのあいだでの呼び名からの推定です。
+エグゼ5のQueen Bohemia、End City、Nebula BaseはTownsにあります。Drill Compやエグゼ4のToyRobo Compなど、電脳の曲はThe Netにあります。
 
 ## 操作
 
@@ -92,4 +89,4 @@ Unusedには、ゲームのどこからも呼ばれない曲が、エグゼ5に7
 
 ![エグゼ5のThe Netのセクション](shots/jukebox-bn5.png)
 ![エグゼ4のTownsのセクション](shots/jukebox-bn4.png)
-![エグゼ5のUnusedのセクション](shots/jukebox-bn5-unused.png)
+![エグゼ5のTownsでQueen Bohemiaを再生中](shots/jukebox-bn5-towns.png)

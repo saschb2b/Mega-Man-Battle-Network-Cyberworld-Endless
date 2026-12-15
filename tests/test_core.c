@@ -7612,6 +7612,7 @@ static void test_jukebox_songs(void) {
 		++seen[s->game][s->song];
 		++per[s->game][s->kind];
 		CHECK(s->title && strlen(s->title) > 0 && strlen(s->title) <= JUKE_TITLE_MOST, "jukebox: song %d's name \"%s\" past a row", i, s->title ? s->title : "");
+		CHECK(s->title && strncmp(s->title, "Song ", 5) != 0, "jukebox: %s song %#x needs a name", juke_music[s->game].name, s->song);
 	}
 	for (int g = 0; g < JUKE_GAMES; ++g) {
 		CHECK(jukebox_game_tags[g] && strlen(jukebox_game_tags[g]) > 0, "jukebox: game %d has no tag", g);
