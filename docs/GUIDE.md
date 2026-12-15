@@ -2202,10 +2202,10 @@ any firmware PortMaster serves, with the firmware's own SDL2; the Linux desktop 
 bookworm with SDL2 built to load X11, Wayland and the sound servers at run
 time, the browser with Emscripten.
 
-GitHub Actions (`.github/workflows/`) builds every target on each push and
-pull request, runs the ROM-free tests under the sanitizers and lints the
-scripts. A push to `main` publishes the browser build on GitHub Pages; a
-tag such as `v1.0.0` publishes a release with all three archives.
+GitHub Actions runs lint and ROM-free tests on ready pull requests.
+A push to `main` publishes the browser build on GitHub Pages. The
+[manual release workflow](code/platforms.md#publishing-a-release) builds
+and checks every platform on the tagged commit before publishing.
 
 `build.py shot` runs the game headlessly for scripted screenshots and soak
 tests, `build.py atlas` draws every area's layers and `build.py tour` has the

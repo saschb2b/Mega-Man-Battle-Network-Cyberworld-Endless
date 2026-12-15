@@ -2,17 +2,12 @@
 # Linux x86-64 and ARM64, Windows x64, macOS Intel and Apple Silicon, each
 # frozen with the pinned PyInstaller on its own runner (PyInstaller does
 # not cross-compile), smoke-tested as a real process and uploaded as
-# server-TARGET; the Python zipapp is built beside Linux x86-64. A release
-# runs it (release.yml, on its tag); server.yml runs it by hand.
+# server-TARGET. Server calls this at its own commit, on a manual run or
+# for Release. Linux x86-64 also builds the Python zipapp.
 name: Server native builds
 
 on:
   workflow_call:
-    inputs:
-      ref:
-        description: The commit or tag to build (the caller's own by default)
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -33,8 +28,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13.16'

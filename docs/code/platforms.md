@@ -24,7 +24,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:18:54Z }
 | `ps4/` | The PS4 build, a PS5's too (`build.py ps4`): its README (playing, building, testing on a PS4), the home screen's icon (`icon0.png`, `tools/app_icon.py`) and the fake PKG's project (`pkg.gp4`), which `PkgTool.Core` packs with the eboot and its `param.sfo`. It builds against the OpenOrbis toolchain's SDL 2.0.9 (`src/core/sdl_old.h` stands in for what it lacks); `src/core/start_ps4.c` sets its folders and ROM places; online play goes over BSD sockets and mbedTLS (`src/online/online_stream_tls.c`), the SDK having no libcurl |
 | `ps5/` | The PS5's own build (`build.py ps5`): its README (playing, building, submitting to Prospero Store, testing on a PS5) and the icon; `sce_sys/param.json` at the repository's root (title ID `CWEN00001`, its contentVersion raised with each release and held to the CHANGELOG by `build.py lint`), where Prospero Store's catalog reads it (`icon0.png`, `tools/app_icon.py`). drakmor's ps5-native-app-boilerplate (GPL-3.0, pinned) gives the CRT, linker script, ELF converter, FSELF signer and clean-room `libc.prx`; the Makefile lays out `CWEN00001/` and zips it, links only against modules a game's process gets (`PS5_LOADED`) and sends the allocations to `src/core/ps5_heap.c`'s heap on flexible memory, which `param.json`'s `kernel.flexibleMemorySize` gives. `src/core/ps5_libc.c` gives what the native runtime lacks of the C library; online play and the statistics go over PacBrew's libcurl (`src/online/online_stream_curl.c`) |
 | `docker/` | Build images: `Dockerfile` (host, Debian trixie), `Dockerfile.portmaster` (the PortMaster port's aarch64 binary: Debian bullseye's glibc 2.31 and SDL2 2.0.14, older than any firmware PortMaster serves; `debian/eol` from its snapshot), `Dockerfile.linux` (desktop release, bookworm, SDL2 from source), `Dockerfile.windows` (MinGW-w64, SDL2 and mGBA static, NSIS), `Dockerfile.android` (the SDK, NDK and Gradle, SDL2's source, mGBA per ABI), `Dockerfile.web` (Emscripten, mGBA without threads), `Dockerfile.3ds` (devkitPro's devkitARM, SDL2 and mGBA's library for the 3DS, makerom and bannertool from their sources for the CIA: `ctrtools.sh`), `Dockerfile.switch` (devkitPro's devkitA64 with libnx, its SDL2 and libcurl, and mGBA's library for the Switch), `Dockerfile.vita` (VitaSDK with its SDL2 and libcurl, and mGBA's library for the Vita), `Dockerfile.psp` (pspdev's toolchain, pinned, with its SDL2; gpSP with the game's additions, `gpsp.sh` and `gpsp-cyberworld.patch`; mGBA's library for the parts the rest of the code names), `Dockerfile.ps4` (the OpenOrbis toolchain, and mbedTLS and mGBA's library built for it through `ps4.cmake`: `mbedtls.sh`), `Dockerfile.ps5` (the native-app template's pipeline, its converter's RELRO placement corrected, the PS5 payload SDK and PacBrew's SDL2 and libcurl, and mGBA's library through `ps5.cmake`), `Dockerfile.tools` (the build image with Pillow, where the tools that run the game start themselves on Windows: `tools/in_docker.py`, [the dev tools on Windows](../devtools/windows.md)), `Dockerfile.music` (the trailers' music when a piece plays a soundfont: Debian's FluidR3 GM, MIT, never in git; `tools/trailer_soundfont.py` reads it, `tools/trailer_music.py`'s render_any runs a piece there) |
-| `.github/` | CI (`ci.yml`: checks, every target on a push and a pull request's share of them, [below](#ci-on-a-pull-request), Pages from `main`), the files tools write, committed after each push to `dev` (`generated.yml`, [Merging in parallel](../project/merging.md)), releases (`release.yml`, on `v*` tags; each carries the update.json `tools/update_manifest.py` writes for [the game's own updates](update.md), and once published calls `discord-release.yml`, its post in [the Discord server](../project/discord.md)), the week's DeepNet's post there every Monday (`discord-week.yml`, a schedule), the nightly pre-release from `dev`'s newest green commit and its page at `play-nightly/` (`nightly.yml`, a schedule; `build.py nightly`, [the nightly](../engine/nightly.md)), the cached image build action, Dependabot (`dependabot.yml`: the actions and the build images' bases monthly, its PRs to `dev`), the issue chooser (`ISSUE_TEMPLATE/`: the bug report's form `bug.yml` and `config.yml`, [below](#issue-forms)) |
+| `.github/` | [CI and the release checks](#ci-on-a-pull-request) (`ci.yml`, `checks.yml`, `platforms.yml`, Pages from `main`), the files tools write, committed after each push to `dev` (`generated.yml`, [Merging in parallel](../project/merging.md)), manual releases (`release.yml` on the tagged `main` commit, with `update.json` from `tools/update_manifest.py` for [the game's own updates](update.md) and `discord-release.yml` for [the Discord post](../project/discord.md)), the week's DeepNet's post there every Monday (`discord-week.yml`, a schedule), the nightly pre-release from `dev`'s newest green commit and its page at `play-nightly/` (`nightly.yml`, a schedule; `build.py nightly`, [the nightly](../engine/nightly.md)), the cached image build action, Dependabot (`dependabot.yml`: the actions and the build images' bases monthly, its PRs to `dev`), the issue chooser (`ISSUE_TEMPLATE/`: the bug report's form `bug.yml` and `config.yml`, [below](#issue-forms)) |
 
 Systems the game is not built for: an old 3DS or 2DS, whose ARM11 takes
 longer than a frame for mGBA alone (`3ds/README.md`; gpSP, the PSP's
@@ -43,25 +43,33 @@ runner-minutes; of 400 pull request runs 20 failed, 8 of them in the code
 checks and 8 in one platform's job alone (iOS 4, macOS, Windows, Vita and
 PS5 one each); the unit tests never failed there alone.
 
-So a pull request always runs the scripts' lint, the code checks, the
-unit tests, the Linux desktop, PortMaster and Windows builds and the 3DS's
-(the 32-bit console), and each of the other nine (Switch, Vita, PSP, PS4,
-PS5, Android, macOS, iOS, the browser) only where its change can reach
-it. `tools/ci_changes.py`, the workflow's first job, decides:
+On 15 December 2026 the owner moved the required builds to release time.
+The [merge policy](../project/merging.md#merging-a-ready-pull-request)
+applies to open pull requests too. The jobs in `.github/workflows/` run
+without game data.
 
-| The pull request changes | Runs |
+| Event | Work |
 | --- | --- |
-| A platform's own folder (`ios/`, `vita/`, `web/` ...; `macos/` for iOS too, `ps4/` for the PS5 too) | That platform's job |
-| The Makefile, `build.py`, `docker/`, `.github/`, `shared/` | All nine |
-| A source file that tests a system's macro (`__3DS__`, `__APPLE__`, `_WIN32`, the PSP's core's `CW_GPSP` ...) or is Objective-C, or one removed | All nine |
-| Anything else | None of the nine |
+| Draft PR | No runner. Marking it ready starts CI. Returning to draft cancels the previous run. |
+| Ready PR, including changes to the build itself | Advisory script lint, `build.py lint` and Linux `build.py test` with sanitizers and the server suite (`checks.yml`). No platform packages or artifact uploads. |
+| Push to `dev` | `CI` runs the unit tests for [the nightly](../engine/nightly.md). It finishes the current run and keeps only the newest waiting push. The generated files have their own workflow. |
+| Push to `main` | Unit tests and the browser build, then Pages with the nightly page preserved. |
+| Manual CI on a branch | `gh workflow run CI --ref BRANCH` adds the transport checks and all game platforms (`platforms.yml`). The optional `public_wss` input includes the development server. |
+| Manual Server | `server.yml` runs the deployment and process smoke tests and calls `server-native.yml` for the five native packages and the Python archive. |
 
-Of the last 146 merged pull requests this would have run all eight for
-58, some for 5 and none for 83. A push to `dev` or `main`, and a run
-started by hand, run everything, and every push to `dev` is checked to
-its end on its own (a later push no longer cancels it), so a target a
-pull request left out is built on its merge and a break is that merge's.
-To build every target on a branch first: `gh workflow run CI --ref BRANCH`.
+### Publishing a release
+
+Push an annotated `vX.Y.Z` tag at the tip of `main`, then run
+`gh workflow run release.yml --ref main -f tag=vX.Y.Z`. Pushing the tag
+alone publishes nothing. Release checks that both refs resolve to the
+dispatch commit before building and again just before publishing.
+
+Release runs the full checks, including a strict check of the generated
+files, every game platform, Server and Flatpak. It publishes only after
+they succeed. It takes the checked packages from that same run, adds the
+manifests and checksums, and fails if a required file is missing. Without
+the Android signing key, the APK is tested and omitted from the release.
+The server image (`server-image.yml`) and Discord post follow publication.
 
 ## Issue forms
 
