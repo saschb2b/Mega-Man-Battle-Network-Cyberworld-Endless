@@ -34,7 +34,6 @@ typedef struct {
 	bool relay_yes; /* ... entered unasked once MegaMan stands free on its layer (run_debug_relay_yes) */
 	int relay_rank; /* relayrank=N: force protocol rank 0..2 (-1: the run's; run_debug_relay_rank) */
 	bool glitch;    /* every act's first layer from the second holds the Glitch warp (docs/game/glitch-layer.md; run_debug_glitch) */
-	int crosstalk; /* crosstalk=1..3: scripted Wi-Fi sample, force the fork from act two */
 	int glitch_stage; /* glitchstage=N: a Glitch layer held at stage N - 1 (1-5), its glitches and battles; 0 the floor's */
 	int glitch_look[4]; /* glitchlook=AREA[+AREA...]: a Glitch layer's looks from these areas first (N a BN6 area, xN another game's,
 	                       as --net-biome names them, kept as -1 - N; docs/game/glitch-layer.md, Checking an area's look) */

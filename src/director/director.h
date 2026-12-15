@@ -394,5 +394,7 @@ void director_net_biome_arg(const char *v);
 extern const char *director_dev_talks;
 /* --dev recordings shows the complete list for headless PET screenshots. */
 extern bool director_dev_recordings;
+/* --dev crosstalk=1..3 supplies a Wi-Fi reading and forces an eligible fork. */
+extern int director_dev_crosstalk;
 
 #endif

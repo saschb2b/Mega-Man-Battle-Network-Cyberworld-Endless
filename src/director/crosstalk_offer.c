@@ -3,7 +3,7 @@
 #include "crosstalk.h"
 
 #include "crosstalk_state.h"
-#include "devtools.h"
+#include "director.h"
 #include "director_way.h"
 #include "group_pool.h"
 #include "loot.h"
@@ -13,6 +13,7 @@
 #include "save.h"
 #include "weekly.h"
 
+int director_dev_crosstalk;
 static int sample;
 
 typedef struct {
@@ -63,26 +64,24 @@ bool radio_groups(int depth, uint32_t seed, GroupFill *out, GroupFill *packs) {
 }
 
 bool crosstalk_sample(void) {
-	sample = dev.crosstalk ? dev.crosstalk : P.headless ? 0 : platform_radio(NULL);
+	sample = director_dev_crosstalk ? director_dev_crosstalk : P.headless ? 0 : platform_radio(NULL);
 	return sample >= 1 && sample <= 3;
 }
 
-static bool can_wire(int depth) {
+/* A direct test start must pass the same formation check as a fork. */
+bool crosstalk_available(int depth) {
 	GroupFill check, packs[3];
-	return radio_groups(depth, run_layer_seed(depth, LAYER_CROSSTALK), &check, packs);
+	return crosstalk_sample() && radio_groups(depth, run_layer_seed(depth, LAYER_CROSSTALK), &check, packs);
 }
 
 bool crosstalk_offer(int side) {
 	if (run.mode != RUN_ENDLESS || weekly_on() || profile_run_seeded()) return false;
 	if (side != ALT_UNDERNET && side != ALT_CROSSTALK) return false;
-	if (!dev.crosstalk && !run_crosstalk_at(run.depth)) return false;
-	return crosstalk_sample() && can_wire(run.depth + 1);
+	if (!director_dev_crosstalk && !run_crosstalk_at(run.depth)) return false;
+	return crosstalk_available(run.depth + 1);
 }
 
 void crosstalk_enter(void) {
-	/* A development start skips the fork. Apply the same formation
-	 * check so a depth with no legal pair never gets a free crossing. */
-	if (dev.side == LAYER_CROSSTALK && !can_wire(run.depth)) return;
 	run.side_kind = LAYER_CROSSTALK;
 	run.layer_seed = (run_layer_seed(run.depth, run.side_kind) & ~3u) | (unsigned)(sample - 1);
 }

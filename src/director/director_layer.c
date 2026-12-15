@@ -584,7 +584,7 @@ bool director_start_layer(void) {
 	forget_heard();
 	D.town = false;
 	/* (--dev side=N: a test's start on a side layer, once) */
-	if (dev.side == LAYER_CROSSTALK && crosstalk_sample()) crosstalk_enter();
+	if (dev.side == LAYER_CROSSTALK && crosstalk_available(run.depth)) crosstalk_enter();
 	if (dev.side == LAYER_UNDERNET || dev.side == LAYER_SECRET || dev.side == LAYER_GLITCH) run.side_kind = dev.side;
 	dev.side = 0;
 	/* (a headless run starting in the net: its folder as the town would

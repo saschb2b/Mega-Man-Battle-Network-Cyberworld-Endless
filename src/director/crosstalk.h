@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdint.h>
 bool crosstalk_sample(void);
+bool crosstalk_available(int depth);
 bool crosstalk_offer(int side);
 void crosstalk_enter(void);
 void crosstalk_begin(void);
