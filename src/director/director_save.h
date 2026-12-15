@@ -10,6 +10,8 @@ void arena_door_save(void);
  * town between acts, a CONTINUE going on there: its checkpoint in Lan's HP
  * and the PET's Save, once MegaMan (or Lan) is free */
 void home_saves(void);
+/* Clear a read receipt in the home checkpoint without another state save. */
+void home_archive_read(void);
 /* The layer's checkpoint, once a frame on its map: due, and MegaMan free */
 void checkpoint_update(void);
 /* MegaMan into the layer's map again where he stands (or at its start) */

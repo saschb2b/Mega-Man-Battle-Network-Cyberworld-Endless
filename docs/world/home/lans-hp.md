@@ -50,8 +50,11 @@ inside, with a blue return pad that brings him back beside the Mettaur.
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed
-when home is built. The week's net has no archive. Nothing on the walk
-changes a reward, opens a service early or grants a stat.
+when home is built. After a Guardian the [archive Mr.Prog](../../game/meta/archive.md)
+files spares at the end of the greeting if Auto is on. A NEW tag over
+his antenna means he has a report. Talk to him or check the terminal
+when ready. The week's net has no archive. The flowers and planters
+are purely visual.
 
 The design follows [Sparklite's Refuge](https://www.highgroundgaming.com/sparklite-review/),
 where new arrivals give a return trip a different purpose. A distinct

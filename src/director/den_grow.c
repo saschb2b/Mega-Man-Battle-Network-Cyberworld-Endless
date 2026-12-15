@@ -19,20 +19,20 @@ static DenSpare spares[4 * CHIPS_IDS];
 
 const DenSpare *den_spare(int i) { return i >= 0 && i < den.food ? spares + i : NULL; }
 
-static bool edible(int id) { return id > 0 && chip_standard(id) && chip_pool_tier(id) >= 0; }
+bool den_edible(int id) { return id > 0 && chip_standard(id) && chip_pool_tier(id) >= 0; }
 
-int den_favorite(void) {
-	int current = partner_form_now(den.ai);
+int den_favorite(int ai) {
+	int current = partner_form_now(ai);
 	for (int k = 0; k < PARTNER_FORMS; ++k) {
-		int id = chips_call_drop(den.ai, (current + k) % PARTNER_FORMS);
-		if (edible(id)) return id;
+		int id = chips_call_drop(ai, (current + k) % PARTNER_FORMS);
+		if (den_edible(id)) return id;
 	}
 	return 0;
 }
 
 static void list_pack(void) {
 	den.food = 0;
-	int favorite = den_favorite();
+	int favorite = den_favorite(den.ai);
 	for (int i = 0; i < CHIPS_IDS; ++i) {
 		if (i == favorite) continue;
 		int id = i ? i : favorite;
@@ -42,7 +42,7 @@ static void list_pack(void) {
 			uint8_t code = rec[BN6_CHIP_CODES + k];
 			if (code > CHIP_CODE_STAR) continue;
 			int n = pack_spare((unsigned)id, code);
-			if (n > 0 && edible(id)) spares[den.food++] = (DenSpare){ (uint16_t)id, code, (uint8_t)n };
+			if (n > 0 && den_edible(id)) spares[den.food++] = (DenSpare){ (uint16_t)id, code, (uint8_t)n };
 		}
 	}
 	if (den.pick >= den.food) den.pick = den.food ? den.food - 1 : 0;
@@ -86,13 +86,13 @@ static void give(void) {
 	PartnerGrowth *g = &profile.growth[den.ai];
 	int left = partner_food(den.goal) - g->food;
 	den.page = DEN_PACK;
-	if (!s || left <= 0 || !edible(s->id) || pack_spare(s->id, s->code) != s->count ||
+	if (!s || left <= 0 || !den_edible(s->id) || pack_spare(s->id, s->code) != s->count ||
 	    !game_call_ret(BN6_TAKE_CHIPS, s->id, s->code, 1, NULL) || pack_spare(s->id, s->code) != s->count - 1) {
 		list_pack();
 		audio_sfx(SFX_ERROR);
 		return;
 	}
-	int gain = s->id == den_favorite() && left > 1 ? 2 : 1;
+	int gain = s->id == den_favorite(den.ai) && left > 1 ? 2 : 1;
 	g->food += (uint8_t)gain;
 	den.fed = 32;
 	keep();
@@ -185,5 +185,5 @@ void den_grow_describe(FILE *f) {
 	const DenSpare *s = den_spare(den.pick);
 	if (den.page == DEN_PACK || den.page == DEN_GIVE)
 		fprintf(f, "feed %d of %d id %d code %d left %d favorite %d\n", den.pick, den.food,
-			s ? s->id : 0, s ? s->code : 0, s ? s->count : 0, den_favorite());
+			s ? s->id : 0, s ? s->code : 0, s ? s->count : 0, den_favorite(den.ai));
 }

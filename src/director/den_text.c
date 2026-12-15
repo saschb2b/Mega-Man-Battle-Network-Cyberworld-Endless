@@ -142,7 +142,7 @@ const char *den_pond_status(void) {
 
 static const char *chip_note(char *s, size_t n) {
 	const DenSpare *spare = den_spare(den.pick);
-	int favorite = den_favorite();
+	int favorite = den_favorite(den.ai);
 	char name[32] = "";
 	if (den.page == DEN_GIVE && spare) {
 		chips_name(spare->id, name, sizeof name);
