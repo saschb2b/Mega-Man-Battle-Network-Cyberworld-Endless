@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "gfx.h"
 #include "jukebox_text.h"
@@ -19,10 +20,10 @@
  * screen's foot */
 #define CARD_X 7
 #define BODY_Y 18
-#define CARD_W 88
+#define CARD_W 79
 #define BODY_H 134
-#define LIST_X 98
-#define LIST_W 135
+#define LIST_X 89
+#define LIST_W 144
 #define LIST_TOP 12   /* the section's name over the songs */
 #define ROW_H 16
 #define LIGHT_SEGS 8
@@ -37,7 +38,7 @@ static SDL_Color game_color(int game) {
 static const char *game_tag(int game) { return jukebox_game_tags[game >= 0 && game < JUKE_GAMES ? game : 0]; }
 
 /* a note, 6 x 8 from (x, y) */
-static void note(int x, int y, SDL_Color c) {
+void jukebox_note(int x, int y, SDL_Color c) {
 	static const char *const rows[8] = { "..####", "..#..#", "..#..#", "..#..#", "..#..#", "###.##", "###.##", ".#...." };
 	SDL_Rect px[30];
 	int n = 0;
@@ -51,7 +52,11 @@ static void note(int x, int y, SDL_Color c) {
 
 static void band(int x, int y, const JukeView *v) {
 	look_screen(x, y, W, H, jukebox_title);
-	look_band_hint(x, y, W, "START", jukebox_mode_names[v->mode]);
+	char count[24];
+	snprintf(count, sizeof count, "%d/%d", v->found, v->total);
+	look_caps(x + 78, y + 6, count, LOOK_GOLD, LOOK_EDGE_LO);
+	if (v->garden) look_tag(x + 163, y + 3, 66, 9, "VIRUS DEN", LOOK_GREEN_LO);
+	else if (v->found) look_band_hint(x, y, W, "START", jukebox_mode_names[v->mode]);
 }
 
 SDL_Rect jukebox_mode_rect(const JukeView *v) {
@@ -86,10 +91,23 @@ static void card(int x, int y, const JukeView *v) {
 	const char *tag = game_tag(game);
 	int ly = f.y + 42;
 	if (!on) {
-		lights(fx, ly + 12, fw, v);
+		int ty = f.y + 17;
+		for (int g = 0; g < JUKE_GAMES; ++g) {
+			if (!v->available[g]) continue;
+			char count[24];
+			snprintf(count, sizeof count, "%d/%d", v->owned[g], v->available[g]);
+			look_tag(fx, ty, 26, 9, game_tag(g), game_color(g));
+			look_caps(fx + 32, ty + 2, count, LOOK_GOLD, NONE);
+			ty += 14;
+		}
+		lights(fx, ly + 24, fw, v);
 		return;
 	}
-	look_wrapped(s->title, fx, f.y + 12, fw, 2, LOOK_TEXT, LOOK_PANEL_SHADE);
+	/* A single long word such as Transmission still fits in the
+	 * PET's label face. Leave the full name on its row either way. */
+	if ((!strchr(s->title, ' ') && look_text_width(s->title) > fw) || look_wrapped_lines(s->title, fw) > 2)
+		look_caps(fx, f.y + 17, s->title, LOOK_TEXT, LOOK_PANEL_SHADE);
+	else look_wrapped(s->title, fx, f.y + 12, fw, 2, LOOK_TEXT, LOOK_PANEL_SHADE);
 	/* (the game's tag and the song's number; under the lights how long it has played, how often round) */
 	int tw = look_caps_width(tag) + 6;
 	look_tag(fx, ly - 2, tw, 9, tag, game_color(game));
@@ -120,14 +138,23 @@ SDL_Rect jukebox_turn_rect(int right) { return (SDL_Rect){ right ? LIST_X + LIST
 static void row(int x, int y, int w, int song, bool lit, bool playing) {
 	const JukeSong *s = &jukebox_songs[song];
 	if (lit) look_cursor(x + 2, y + 4);
-	if (playing) note(x + w - 10, y + 4, LOOK_GOLD);
+	if (playing && look_text_width(s->title) <= w - 24) jukebox_note(x + w - 10, y + 4, LOOK_GOLD);
+	else if (playing && !lit) jukebox_note(x + 3, y + 4, LOOK_GOLD);
 	look_text(x + 13, y + 1, s->title, playing ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
 
 static void list_panel(int x, int y, const JukeView *v) {
 	bool bar = v->n > JUKE_ROWS;
-	look_window(x + LIST_X, y + BODY_Y, LIST_W, BODY_H, LIST_TOP, true);
+	look_window(x + LIST_X, y + BODY_Y, LIST_W, BODY_H, LIST_TOP, bar);
 	/* (the section in the band over its songs, between its arrows: its game's tag and its name) */
+	if (!v->n) {
+		int cx = x + LIST_X + LIST_W / 2;
+		look_text(cx, y + BODY_Y + 3, "Recordings", LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);
+		jukebox_note(cx - 3, y + 57, LOOK_GOLD);
+		look_text(cx, y + 74, jukebox_empty, LOOK_GOLD, LOOK_SHADE, TEXT_CENTER);
+		look_wrapped(jukebox_find, x + LIST_X + 11, y + 97, LIST_W - 22, 3, LOOK_TEXT, LOOK_SHADE);
+		return;
+	}
 	char name[40];
 	snprintf(name, sizeof name, "%s %s", game_tag(v->game), v->section ? v->section : "");
 	look_text(x + LIST_X + LIST_W / 2, y + BODY_Y + 3, name, LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);

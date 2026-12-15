@@ -6,6 +6,7 @@
 
 #include "bn6.h"
 #include "cinema.h"
+#include "den.h"
 #include "director.h"
 #include "director_folder.h"
 #include "director_see.h"
@@ -127,6 +128,8 @@ int pet_key_item(void) {
 
 bool pet_holds(void) {
 	bool juke = jukebox_update(), lib = library_update(), forms = pet_screens_holds();
+	const JukeSong *song = jukebox_take();
+	if (song) den_music_start(song);
 	return juke || lib || forms;
 }
 
@@ -149,7 +152,7 @@ void pet_describe(FILE *f) {
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown(); }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert; }
 
 void pet_leave(void) {
 	jukebox_shut();
@@ -188,7 +191,7 @@ uint32_t pet_keys(uint32_t keys) {
 	}
 	/* (A on the Jukebox: it opens over the KeyItem screen, the game held under it, scene_emu.c) */
 	if (!saving && (keys & KEY_A) && btn_pressed(BTN_A) && !jukebox_shown() && pet_key_item() == PET_ITEM_JUKEBOX) {
-		jukebox_open();
+		den_music_open(false);
 		return keys & ~(uint32_t)KEY_A;
 	}
 	if (box_wait > 0 && (talk_busy() || --box_wait == 0)) box_wait = 0;

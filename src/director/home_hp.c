@@ -12,7 +12,7 @@
 #include "save.h"
 
 bool home_hp_install(int acts) {
-	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held() };
+	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), card_families() };
 	return lanhp_install(&visit, D.group, D.number);
 }
 

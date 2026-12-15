@@ -57,6 +57,8 @@ uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 	if (emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_CHATBOX) || talk_busy()) return keys;
 	int near = den_nearest();
 	if (r) return_home();
+	else if (a && den.cabinet) den_music_open(true);
+	else if (a && den.bank) den_pond_play();
 	else if (a && near) {
 		PartnerTrip *t = &partner_run()->family[near];
 		if (t->visits < UINT8_MAX) ++t->visits;
@@ -67,6 +69,7 @@ uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 		audio_sfx(SFX_CONFIRM);
 	} else if (l) {
 		int ai = near ? near : partner_run()->active;
+		if (den.dancer) ai = den.dancer;
 		if (!partner_open(ai)) ai = partner_next(0, 1, false);
 		if (!ai) return 0;
 		show_family(ai);
@@ -84,7 +87,7 @@ void den_grown(void) {
 	den.flash = 60;
 }
 
-bool director_den_shown(void) { return den.up; }
+bool director_den_shown(void) { return den.up || den.concert || den.game; }
 
 static void play(void) {
 	PartnerTrip *t = &partner_run()->family[den.ai];
@@ -122,6 +125,12 @@ static void cancel(void) {
 }
 
 void director_den_keys(uint32_t keys) {
+	if (den.game) {
+		den_pond_keys(keys & ~den.was);
+		den.was = keys;
+		return;
+	}
+	if (den.concert) { den_music_tick(keys); return; }
 	if (!den.up) return;
 	++den.ticks;
 	if (den.play) --den.play;
@@ -150,11 +159,16 @@ uint32_t director_den_after(uint32_t keys) {
 	return keys & ~den.release;
 }
 
-void director_den_shut(void) { den = (Den){ 0 }; }
+void director_den_shut(void) { den_music_stop(); den = (Den){ 0 }; }
 
 void home_den_describe(FILE *f) {
+	den_music_describe(f);
 	const PartnerRun *p = partner_run();
-	if (home_in_den()) fprintf(f, "garden near %d\n", den_nearest());
+	if (home_in_den()) {
+		fprintf(f, "garden near %d\n", den_nearest());
+		fprintf(f, "habitat %d\n", den_stage() + 1);
+	}
+	fprintf(f, "pond %d host %d bank %d game %d hits %d phase %d keepsakes %d\n", profile.pond, profile.host, den.bank, den.game, den.hits, den.phase, profile.keepsakes);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
 	int chip = partner_current();
 	if (chip) {

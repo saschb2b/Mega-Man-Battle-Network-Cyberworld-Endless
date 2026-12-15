@@ -37,6 +37,10 @@ void hp_garden_begin(const HpVisit *visit) {
 	directions();
 }
 
+int den_stage(void) {
+	return (here.families >= 5) + (here.families >= 10) + (here.families >= 18);
+}
+
 const HpBay *hp_bay(int index) {
 	static const HpBay closed_lab = { 0, -6, 2, 2, HP_TERRACE };
 	static const HpBay closed_ring = { 3, -6, 2, 2, HP_TERRACE };

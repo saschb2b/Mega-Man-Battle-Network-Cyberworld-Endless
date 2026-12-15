@@ -9,6 +9,7 @@ typedef struct {
 	int acts;           /* guardians passed this cycle */
 	int pack;           /* archive pack size, -1 while the archive is closed */
 	bool lab, spar;
+	int families;        /* residents on the BtlrCard at this visit */
 } HpVisit;
 
 /* World positions, shared with the people and their talk scripts. */
@@ -25,6 +26,7 @@ enum {
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
 	HP_DEN_X = 160, HP_DEN_Y = 100,
 	DEN_EXIT_X = -128, DEN_EXIT_Y = -80, DEN_START_X = -84,
+	DEN_JUKE_X = -32, DEN_JUKE_Y = -96,
 	HP_GATE_X = 16, HP_GATE_Y = 72,
 	HP_KEEPER_X = -36, HP_KEEPER_Y = 76
 };
@@ -39,6 +41,7 @@ enum HpDeck hp_at(int x, int y);
 extern const int hp_bay_count;
 
 bool hp_raised(const HpBay *bay);
+int den_stage(void);
 bool den_floor(int cx, int cy);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);

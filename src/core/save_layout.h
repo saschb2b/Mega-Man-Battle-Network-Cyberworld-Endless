@@ -22,7 +22,9 @@ _Static_assert(CHAR_BIT == 8 && sizeof(int) == 4 && sizeof(bool) == 1, "Save sca
  * zero) */
 _Static_assert(offsetof(Profile, den) == 1684, "Profile.den save offset changed");
 _Static_assert(sizeof(PartnerHistory) == 24 && sizeof(PartnerRun) == 484, "Partner save size changed");
-_Static_assert(sizeof(Profile) == 2408, "Profile save size changed");
+_Static_assert(offsetof(Profile, songs) == 2408, "Profile.songs save offset changed");
+_Static_assert(offsetof(Profile, danced) == 3176, "Profile.danced save offset changed");
+_Static_assert(sizeof(Profile) == 3208, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

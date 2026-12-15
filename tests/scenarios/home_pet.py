@@ -17,6 +17,14 @@ def town(dev=''):
     return '--scene town --seed 2' + (f' --dev {dev}' if dev else '')
 
 
+def recording_layer(seed):
+    return f'--scene emu --seed {seed} --run-depth 2 --dev quiet'
+
+
+FIND = ('do', 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60; '
+              'by green; wait 10; press A; wait 40; mash A 90; wait 20')
+
+
 MANY = {
     # Folder: EDIT, the first chip held, the Pack's second put in its place
     'folder-swap': dict(
@@ -131,16 +139,28 @@ MANY = {
             ('expect', 'screen=keyitem'),
             ('repeat', 'press B; wait 40', 'screen=pet'),
         ]),
-    'jukebox-plays': dict(
-        GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, and it opens again on the song and the mode it was left with.",
+    'jukebox-empty': dict(
+        GUARDS="An empty collection opens with a hint. Even A, the page keys and START cannot play a missing song.",
         START='jukebox',
         STEPS=[
-            ('expect', 'screen=jukebox'),
+            ('expect', 'songs~0 of 37'),
+            ('do', 'press A; press RIGHT; press START; press R; wait 30'),
+            ('expect', 'jukebox~row 0 of 0 playing none mode repeat'),
+            ('do', 'press B; wait 32'), ('expect', 'screen=keyitem'),
+        ]),
+    'jukebox-plays': dict(
+        GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, and it opens again on the song and the mode it was left with.",
+        START=recording_layer(15),
+        STEPS=[
+            FIND, ('expect', 'recording=0 03'),
+            ('restart', recording_layer(15)), FIND, ('expect', 'songs~1 of 37'),
+            ('restart', recording_layer(4)), FIND, ('expect', 'songs~2 of 37'),
+            ('restart', 'jukebox'), ('expect', 'screen=jukebox'),
             ('expect', 'jukebox~playing none mode repeat'),
             ('do', 'press A; wait 30'),
-            ('expect', 'jukebox~row 1 of 8 playing bn6:03'),
+            ('expect', 'jukebox~row 1 of 2 playing bn6:03'),
             ('do', 'press DOWN; wait 10; press A; wait 30'),
-            ('expect', 'jukebox~row 2 of 8 playing bn6:'),
+            ('expect', 'jukebox~row 2 of 2 playing bn6:'),
             ('keep', 'jukebox'),
             ('do', 'press START; wait 20'),
             ('expect', 'jukebox~mode order'),
@@ -149,7 +169,7 @@ MANY = {
             ('do', 'wait 60'),
             ('expect', 'screen=keyitem'),
             ('do', 'press A; wait 40'),                             # opened again: the row and the mode kept, nothing playing
-            ('expect', 'jukebox~row 2 of 8 playing none mode order'),
+            ('expect', 'jukebox~row 2 of 2 playing none mode order'),
         ]),
     'options-back': dict(
         GUARDS="The PET's Options in a run: Options' Display page, and B goes back to the PET's menu, not through it to the room.",

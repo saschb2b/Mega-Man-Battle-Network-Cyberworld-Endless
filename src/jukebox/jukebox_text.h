@@ -30,7 +30,7 @@ extern const char *const jukebox_game_tags[JUKE_GAMES];
 /* the play modes' names (jukebox.h's JukeMode order) */
 extern const char *const jukebox_mode_names[3];
 
-extern const char jukebox_title[];
+extern const char jukebox_title[], jukebox_empty[], jukebox_find[];
 extern const char jukebox_now_label[], jukebox_idle_label[];
 /* "No. 13" as the card shows a song's number */
 void jukebox_number_words(char *out, int n, int song);

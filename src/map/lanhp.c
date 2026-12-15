@@ -239,6 +239,7 @@ int lanhp_den_number(void) { return den_slot; }
 
 static bool den_map(void) {
 	NpcList npcs = { 0 };
+	fixture(&npcs, 0x5C, DEN_JUKE_X, DEN_JUKE_Y, 0);
 	return mapslot_install(LANHP_GROUP, den_slot, &npcs, NULL, 0) &&
 		mapslot_own_warps(LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1) &&
 		mapslot_music_home(8, LANHP_GROUP, den_slot, SONG);

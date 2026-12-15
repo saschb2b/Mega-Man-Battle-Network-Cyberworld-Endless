@@ -66,6 +66,7 @@
 #include "home_words.h"
 #include "economy.h"
 #include "jobs.h"
+#include "album.h"
 #include "jukebox_text.h"
 #include "library_pages.h"
 #include "loot.h"
@@ -7485,6 +7486,30 @@ static const struct { int game, song; const char *why; } juke_left_out[] = {
 	{ 1, 0x0A, "an empty header on player 0, no music" },
 };
 
+static void test_recordings(void) {
+	uint32_t songs[ALBUM_SLOTS] = { 0 };
+	CHECK(!album_count(songs, 7) && album_count(NULL, 7) == 106, "a blank Jukebox, three cartridges");
+	for (int ai = 0; ai <= PARTNER_FAMILIES; ++ai) {
+		const JukeSong *s = album_favourite(ai);
+		CHECK((s != NULL) == partner_family(ai) && (!s || (!s->game && album_fan(s) == ai)), "a signature song for family %d", ai);
+	}
+	for (int k = 0; k < jukebox_song_count; ++k) {
+		const JukeSong *s = &jukebox_songs[k];
+		CHECK(partner_family(album_fan(s)) && album_saved((unsigned)album_slot(s) + 1) == s,
+			"song %d belongs to a resident, including its cartridge", k);
+	}
+	CHECK(album_find(songs, 1, 23, 1) == album_favourite(1), "Mettaur's song comes first");
+	CHECK(!album_find(songs, 7, 23, 23), "a new ROM cannot reward the same layer twice");
+	for (uint32_t key = 100; key < 136; ++key)
+		CHECK(album_find(songs, 1, key, 1), "a new BN6 recording");
+	CHECK(!album_find(songs, 1, 144, 0) && album_count(songs, 1) == 37, "every BN6 recording once");
+	for (uint32_t key = 200; key < 269; ++key)
+		CHECK(album_find(songs, 7, key, 0), "the guest cartridges expand the collection");
+	CHECK(!album_find(songs, 7, 270, 0) && album_count(songs, 7) == 106, "a full album");
+	CHECK(album_count(songs, 1) == 37 && album_count(songs, 5) == 71 && album_count(songs, 3) == 72,
+		"putting a cartridge away hides only its recordings");
+}
+
 static void test_jukebox_songs(void) {
 	enum { SONGS = 0x40 };
 	_Static_assert(sizeof juke_music / sizeof *juke_music == JUKE_GAMES, "a music range for each of the Jukebox's games");
@@ -9796,6 +9821,7 @@ int main(int argc, char **argv) {
 	test_sound_mgba();
 	test_sound_output();
 	test_sound_levels();
+	test_recordings();
 	test_jukebox_songs();
 	test_library_pages();
 	test_archive();

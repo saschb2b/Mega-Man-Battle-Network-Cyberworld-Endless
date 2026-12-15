@@ -2,8 +2,11 @@
 #include "den.h"
 
 #include <stdio.h>
+#include "album.h"
 #include "data.h"
 #include "director.h"
+#include "jukebox.h"
+#include "jukebox_draw.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "save.h"
@@ -41,48 +44,76 @@ static void tree(int x, int y, unsigned seen, int form) {
 	}
 }
 
+static void details(int x, int y, const PartnerTrip *t, bool active) {
+	char line[40];
+	int max = partner_max(den.ai, t->form);
+	snprintf(line, sizeof line, "%d/%d", t->forms ? t->hp : max, max);
+	look_caps(x, y, "HP", LOOK_GOLD, LOOK_SHADE);
+	look_text(x, y + 7, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+	snprintf(line, sizeof line, "%c   %dMB", den.code + 'A', partner_mb(t->form));
+	look_caps(x, y + 28, active ? "ON CHIP" : "IN DEN", LOOK_GOLD, LOOK_SHADE);
+	look_text(x, y + 36, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+}
+
+static void last_dance(int x, int y, const PartnerTrip *t) {
+	const JukeSong *s = album_saved(profile.danced[den.ai - 1]);
+	if (s) {
+		int left = x - (look_text_width(s->title) + 10) / 2;
+		jukebox_note(left, y + 3, LOOK_GOLD);
+		look_text(left + 10, y, s->title, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		return;
+	}
+	char line[40];
+	snprintf(line, sizeof line, "%u fight%s  %u KOs", t->battles, t->battles == 1 ? "" : "s", t->finishes);
+	look_text(x, y, line, LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
+}
+
 static void card(int x, int y, const PartnerTrip *t, const PartnerHistory *h) {
 	char name[32], line[64];
 	enemy_name(partner_id(den.ai, PET_V1), name, sizeof name);
 	bool active = den.ai == partner_run()->active;
-	look_window(x, y, 226, 72, 12, false);
+	SDL_Rect f = look_window(x, y, 155, 88, 14, false);
 	look_arrow(x + 5, y + 5, false);
-	look_arrow(x + 213, y + 5, true);
-	snprintf(line, sizeof line, "%s  %s%s", name, partner_rank(t->form), active ? "   PARTNER" : "");
-	look_text(x + 113, y + 3, line, active ? LOOK_GOLD : LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);
-	portrait(x + 42, y + 65, t);
+	look_arrow(x + 142, y + 5, true);
+	snprintf(line, sizeof line, "%s %s", name, partner_rank(t->form));
+	look_text(x + 77, y + 3, line, LOOK_PAGE, LOOK_EDGE_LO, TEXT_CENTER);
 	if (den.action == DEN_STORY) {
-		look_caps(x + 84, y + 21, "FORMS REACHED", LOOK_TEXT, LOOK_SHADE);
-		tree(x + 84, y + 33, h->forms | t->forms | 1, t->form);
+		look_caps(x + 12, y + 24, "FORMS", LOOK_GOLD, LOOK_SHADE);
+		look_caps(x + 75, y + 24, den_mood(den.ai), LOOK_TEXT, LOOK_SHADE);
+		tree(x + 11, y + 35, h->forms | t->forms | 1, t->form);
+		last_dance(x + 77, y + 66, t);
 		return;
 	}
-	int max = partner_max(den.ai, t->form);
-	snprintf(line, sizeof line, "HP %d/%d    %dMB", t->forms ? t->hp : max, max, partner_mb(t->form));
-	look_text(x + 84, y + 21, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
-	snprintf(line, sizeof line, "%d battles   %d KOs", t->battles, t->finishes);
-	look_text(x + 84, y + 35, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
-	snprintf(line, sizeof line, "Call   %c   %s", den.code + 'A', active ? "Ready" : "In den");
-	look_text(x + 84, y + 49, line, LOOK_GOLD, LOOK_SHADE, TEXT_LEFT);
+	gfx_clip(&f);
+	portrait(x + 38, y + 70, t);
+	details(x + 71, y + 25, t, active);
+	gfx_clip(NULL);
 }
 
 static void actions(int x, int y) {
-	static const char *const row[] = { "Play", "Team up", "Record" };
+	static const char *const row[] = { "Play", "Team", "Diary" };
+	look_panel(x, y, 68, 88);
 	for (int k = 0; k < DEN_ACTIONS; ++k) {
-		int l = x + 76 * k;
-		if (den.action == k) { look_button(l, y, 73, 15); look_cursor(l + 4, y + 2); }
-		else look_pill(l, y + 1, 73);
-		look_text(l + 41, y + 1, row[k], LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
+		int top = y + 13 + k * 24;
+		bool on = den.action == k;
+		if (on) look_cursor(x + 4, top + 2);
+		look_text(x + 17, top, row[k], on ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
 	}
 }
 
 static void note(int x, int y, const PartnerTrip *t, const PartnerHistory *h) {
 	char line[128];
 	const char *title = den_note(line, sizeof line, t, h);
-	SDL_Rect f = look_info(x, y, 226, 44, title);
-	look_wrapped(line, f.x + 4, f.y + 2, f.w - 8, 2, LOOK_INK, LOOK_INK_SHADE);
+	SDL_Rect f = look_info(x, y, 226, 46, "INFORMATION");
+	int w = look_caps_width(title) + 10;
+	look_tag(x + 223 - w, y + 1, w, 7, title, LOOK_BAND);
+	fill_rect(f.x + 1, f.y + 1, f.w - 2, f.h - 1, LOOK_PAGE);
+	look_wrapped(line, f.x + 6, f.y + 4, f.w - 12, 2, LOOK_INK, LOOK_INK_SHADE);
 }
 
 void director_draw_den(void) {
+	if (jukebox_shown()) return;
+	den_music_news();
 	int x = P.core_x, y = P.core_y;
 	if (den.flash) {
 		anim_draw(&den.pet, x + 120, y + 75, false, partner_run()->family[den.ai].form, den.flash % 14 >= 9 ? FX_FLASH : 0);
@@ -93,7 +124,7 @@ void director_draw_den(void) {
 	look_screen(x, y, CORE_W, CORE_H, "VIRUS DEN");
 	look_hint(x + 156, y + 5, "L R", "FAMILY");
 	card(x + 7, y + 17, t, h);
-	actions(x + 7, y + 91);
-	note(x + 7, y + 110, t, h);
+	actions(x + 165, y + 17);
+	note(x + 7, y + 108, t, h);
 	look_fade_in(x, y, CORE_W, CORE_H, den.ticks);
 }

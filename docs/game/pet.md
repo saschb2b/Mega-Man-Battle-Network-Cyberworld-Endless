@@ -153,7 +153,7 @@ three open the golden gate) and five of the profile's, in the ids
 | DarkPass | once the Secret Area has been cleared in any run | that the dark way to the Undernet is open |
 | LibCard | always | how many chips the Library holds, and at how many a vault on this layer opens |
 | NetPass | always | what the player's games open online, as stamps; A opens the pass (in the Net Square R on the PET's menu opens it too) |
-| Jukebox | always | every song of the town and the Net; A opens the Jukebox |
+| Jukebox | always | the recordings found in Mystery Data |
 | LabPass | once the Battle Lab is there ([the Battle Lab](battle-lab.md)) | that it is the lab's pass, and on how many virus families the battle data is complete |
 | BtlrCard | once the first Virus Battler has given it ([The Virus Battler](../world/level-design/virus-battler.md)) | BN6's own words; A opens BN6's own VIRUS LIST of the card: the families on it, their V1's data and descriptions |
 
@@ -204,10 +204,26 @@ the run saved at the gate, and a note says so.
 
 ### The Jukebox
 
-The Jukebox (`0x4B`) is a music player: every song of the music player
-of the games in use, BN6's 37 and, with BN5's ROM beside it, BN5's 35,
-and with BN4's, BN4's 34, played as the cartridge plays them (each game's
-own song table, on the engine's MP2K). A on it opens a PET screen over the
+The Jukebox (`0x4B`) starts empty. The first green, blue or purple
+Mystery Data taken on a layer adds a recording alongside the normal
+reward. The field shows its title and cartridge once the box closes.
+The [profile](../engine/saves.md) keeps it immediately. BN6 offers 37
+songs. BN5 adds 35 to the pool and BN4 adds 34. Only the installed
+cartridges count toward the total. Removing one hides its recordings
+until it returns.
+
+`den_music_frame` observes a rise in the number taken. The first
+observation establishes a baseline so a checkpoint cannot collect a
+find by loading it. `album_find` remembers the layer seed against the
+cartridge and song number. It picks among missing songs with a private
+roll and skips a seed already collected, even on a different set of ROMs.
+With Mettaur home and an empty collection, the first song is Green Town.
+This leaves the layer generator, its rewards and the run's RNG alone.
+The [Virus Den's cabinet](virus-partner.md#by-the-trees) plays these same
+recordings for the residents. The Battle Lab keeps its choice of backing
+music.
+
+A on it opens a PET screen over the
 KeyItem screen in the look of the NetPass and Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
@@ -215,9 +231,9 @@ stops with it and goes on where it was once the Jukebox closes; the
 songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
 engine's own sound).
 
-The songs are in sections by game, then by where they play: Towns, The
-Net, Battles, Story, Screens, and Unused (BN5's and BN4's songs nothing in
-their cartridge starts). A unit test (`tests/test_core.c`, test_jukebox_songs)
+Only collected songs appear. Each game's sections group them by where
+they play (Towns, The Net, Battles, Story and Screens). Unused holds
+BN5's and BN4's songs nothing in their cartridge starts. A unit test (`tests/test_core.c`, test_jukebox_songs)
 holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
 engine reads, so the next ROM's songs cannot be left out. On the left the song
@@ -241,10 +257,9 @@ and a half seconds; a song that ends (the jingles) ends, BN6's holding a
 minute of rests before their end, which three seconds of silence after
 it has sounded counts as its end. Then the next, after three quarters of
 a second. The last song and the play mode are kept in the data folder's
-`jukebox.ini` (never in the run's save), so it opens there again; it
-opens quiet. Left out on purpose: favourites, a song as the title's
-music, and music over play (the owner's design call for this first
-version: the game's own music is the run's).
+`jukebox.ini`. The player opens quiet and returns to that song if this
+profile has it and its ROM is present. The game's own music stays with
+the run.
 
 **The names** are ours, for where each song plays (`jukebox_text.c`):
 

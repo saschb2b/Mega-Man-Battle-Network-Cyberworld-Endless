@@ -66,7 +66,7 @@ statistics, troubleshooting and building the game yourself.
   in a BN6 area, more often the deeper the run. Such a battle pays from
   that family's own rewards. Half the chips their shops and
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
-  flames of darkness hold BN5's DarkChips. Its songs join the
+  flames of darkness hold BN5's DarkChips. You can collect its songs for the
   [Jukebox](#the-jukebox). Online, with BN4's ROM beside it too, it completes the
   [NetPass](#the-netpass): NetBattles, trades and the week's DeepNet. A note in
   the title's top right corner says "BN5 found" as the game starts. On
@@ -95,7 +95,7 @@ statistics, troubleshooting and building the game yourself.
   seventeen of its Program Advances form on the Custom screen: half the
   chips a layer of BN4's areas hands out are BN4's, which the Library
   lists on BN4's page. A chip of BN4's that does not play yet pays 200
-  zenny, and its dark chips stay out of a run. Its songs join the
+  zenny, and its dark chips stay out of a run. You can collect its songs for the
   [Jukebox](#the-jukebox), and online its ROM is part of the
   [NetPass](#the-netpass)'s full set. It
   also brings tournaments: now and then a Mr.Prog runs one off the way
@@ -796,10 +796,18 @@ take a turn when you have something to do at home.
   Battler practice once you have the BtlrCard. You can cross the bridge
   between them from your very first visit.
 - With the BtlrCard, talk to **Mettaur** opposite the practice stairs
-  to visit the **Virus Den**. Press A in the clearing to call everyone
-  over. Press A beside a friend to pet it and again to play fetch. L
-  opens its card. Pick **Team up** and a chip code, or look through
-  the other families and their records. Leave by the blue pad or with R.
+  to visit the **Virus Den**. The woods open up as more families move
+  in. Press A on the grass to call nearby friends over, beside one to
+  pet it and again to play fetch. L opens its card. Pick **Team** and
+  a chip code, or flip through the families with L and R. Leave by the
+  blue pad or with R.
+- Try the **Jukebox** by the trees. Pick one of your [recordings](#the-jukebox)
+  and watch who comes running. The biggest fan jumps higher and sends
+  up hearts. Left and Right change the song, B stops it. The tune goes
+  in that friend's **Diary**.
+- Press A at the **pond** to float a toy. Come back after a Guardian to
+  see what Mettaur and Gunner have made of it. Mettaur likes to bounce
+  it, Gunner sends it across the water. Three good taps leave a souvenir.
 
 You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
 one Mega slot. Play it with an open panel in your row for four seconds
@@ -1910,10 +1918,15 @@ what they run. Output and Sound are your own there too.
 
 ## The Jukebox
 
-Every song of the game, and of BN5 and BN4 with their ROMs beside BN6's, to listen
-to whenever you like: **KeyItem** in the PET, then A on **Jukebox**. The
-game holds still while it is open, its music too, and goes on where it
-was when you close it.
+Your Jukebox starts empty. Open **Mystery Data** on a layer to find
+a recording along with the usual reward. The first find on each new
+layer adds a song you don't have yet. You keep it even if the run ends
+there. There are 37 songs to find with BN6, another 35 with BN5 and
+34 with BN4. Put a ROM back to hear its recordings again.
+
+Open **KeyItem** in the PET and choose **Jukebox** to listen. The game
+and its music pause until you close it. You can also play your collection
+for your friends in the Virus Den.
 
 The songs are in sections by game and by where they play (Towns, The
 Net, Battles, Story, Screens; the songs BN5's and BN4's cartridges hold
