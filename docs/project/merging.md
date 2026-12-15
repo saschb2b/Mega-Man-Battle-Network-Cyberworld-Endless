@@ -74,17 +74,18 @@ did anything to the other. These are therefore **written on `dev` alone**:
 | `docs/log.md`, and each concept's `generated` line | `tools/log_fold.py` | the entries' files in `docs/log.d/` ([The log](#the-log)) |
 | `tests/layer_make_hash.txt` | `tools/layer_make.py` | the unit tests, after a merge that added a bump ([Counters](#counters)) |
 
-All three tools need no ROM and nothing outside git, so a workflow can run
-them: `.github/workflows/generated.yml` runs `python3 tools/generated.py
-write` after each push to `dev` and commits what changed, as
-`github-actions[bot]`, pushing with the `GENERATED_DEPLOY_KEY` deploy key
-and `[skip ci]` so its own push starts no other workflow. Where it fails,
-the files stay as they were until the next successful run.
+After each push to `dev`, `.github/workflows/generated.yml` runs
+`python3 tools/generated.py write`, checks the result and commits what
+changed as `github-actions[bot]`. Pushing with the built-in `GITHUB_TOKEN`
+keeps that push from starting another run on `dev`. The commit carries
+no skip instruction, so promoting it to `main` and tagging it still starts
+CI and Release. If generation fails, the files stay as they were until
+the next successful run.
 
 ## Merging a ready pull request
 
 On 15 December 2026 the owner moved the required checks to the
-[manual release on main](../code/platforms.md#publishing-a-release).
+[automatic release on a version tag](../code/platforms.md#publishing-a-release).
 The repository's `dev CI gate` ruleset is disabled. A pending or failed
 check on an existing PR no longer holds the merge. The draft state,
 review threads and conflicts still belong to the author.
