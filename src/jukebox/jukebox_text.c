@@ -1,8 +1,9 @@
 /* jukebox_text.h. Each song is named for where it plays: its maps' music
  * lists, its battles' records, the scripts and code that start it
  * (docs/game/pet.md, The Jukebox, says which are verified and how; BN5's
- * read by tools/bn5_songs.py, BN4's by tools/bn4_songs.py); a song that
- * nothing in its cartridge starts carries its number, in Unused. */
+ * read by tools/bn5_songs.py, BN4's by tools/bn4_songs.py). Community
+ * music lists identify themes the script searches missed. Keep table
+ * order stable for album_find's seeded picks. The player filters by kind. */
 #include "jukebox_text.h"
 
 #include <stdio.h>
@@ -30,9 +31,9 @@ const JukeSong jukebox_songs[] = {
 	{ 0, 0x15, JUKE_BATTLES, "Virus Busting" },
 	{ 0, 0x1C, JUKE_BATTLES, "Before the Boss" },
 	{ 0, 0x16, JUKE_BATTLES, "Boss Battle" },
-	{ 0, 0x22, JUKE_BATTLES, "Showdown" },
+	{ 0, 0x22, JUKE_BATTLES, "Crossover" },
 	{ 0, 0x17, JUKE_BATTLES, "Final Battle" },
-	{ 0, 0x23, JUKE_BATTLES, "The Chase" },
+	{ 0, 0x23, JUKE_STORY, "Shark Chase" },
 	{ 0, 0x02, JUKE_STORY, "Villains" },
 	{ 0, 0x0B, JUKE_STORY, "Something's Up" },
 	{ 0, 0x0C, JUKE_STORY, "Crisis" },
@@ -51,7 +52,7 @@ const JukeSong jukebox_songs[] = {
 	{ 1, 0x04, JUKE_TOWNS, "Indoors" },
 	{ 1, 0x05, JUKE_TOWNS, "SciLab" },
 	{ 1, 0x13, JUKE_NET, "The Net" },
-	{ 1, 0x10, JUKE_NET, "Comp" },
+	{ 1, 0x10, JUKE_NET, "Main Comp" },
 	{ 1, 0x14, JUKE_NET, "Undernet" },
 	{ 1, 0x22, JUKE_NET, "Liberation" },
 	{ 1, 0x15, JUKE_BATTLES, "Virus Busting" },
@@ -64,7 +65,7 @@ const JukeSong jukebox_songs[] = {
 	{ 1, 0x0D, JUKE_STORY, "Sorrow" },
 	{ 1, 0x0E, JUKE_STORY, "Hope" },
 	{ 1, 0x0F, JUKE_STORY, "Transmission" },
-	{ JUKE_BN5, JUKE_BEACH_DAY, JUKE_STORY, "Beach Day" },
+	{ JUKE_BN5, JUKE_BEACH_DAY, JUKE_TOWNS, "Beach Day" },
 	{ 1, 0x23, JUKE_STORY, "Challenge" },
 	{ 1, 0x01, JUKE_SCREENS, "Title" },
 	{ 1, 0x1E, JUKE_SCREENS, "NaviCust" },
@@ -75,21 +76,21 @@ const JukeSong jukebox_songs[] = {
 	{ 1, 0x1A, JUKE_SCREENS, "Defeat" },
 	{ 1, 0x1B, JUKE_SCREENS, "Game Over" },
 	{ 1, 0x1D, JUKE_SCREENS, "Credits" },
-	{ 1, 0x07, JUKE_MORE, "Song 07" },
-	{ 1, 0x08, JUKE_MORE, "Song 08" },
-	{ 1, 0x09, JUKE_MORE, "Song 09" },
-	{ 1, 0x11, JUKE_MORE, "Song 11" },
-	{ 1, 0x12, JUKE_MORE, "Song 12" },
-	{ 1, 0x20, JUKE_MORE, "Song 20" },
-	{ 1, 0x21, JUKE_MORE, "Song 21" },
+	{ 1, 0x07, JUKE_TOWNS, "Queen Bohemia" },
+	{ 1, 0x08, JUKE_TOWNS, "End City" },
+	{ 1, 0x09, JUKE_TOWNS, "Nebula Base" },
+	{ 1, 0x11, JUKE_NET, "Drill Comp" },
+	{ 1, 0x12, JUKE_NET, "Factory Comp" },
+	{ 1, 0x20, JUKE_NET, "Ship Comp" },
+	{ 1, 0x21, JUKE_NET, "Gargoyle Comp" },
 	/* Battle Network 4 Red Sun */
 	{ 2, 0x02, JUKE_TOWNS, "ACDC Town" },
 	{ 2, 0x03, JUKE_TOWNS, "Indoors" },
-	{ 2, 0x04, JUKE_TOWNS, "Den City" },
+	{ 2, 0x04, JUKE_TOWNS, "ElecTown" },
 	{ 2, 0x05, JUKE_TOWNS, "Den Dome" },
 	{ 2, 0x08, JUKE_TOWNS, "Space Center" },
 	{ 2, 0x12, JUKE_NET, "The Net" },
-	{ 2, 0x0F, JUKE_NET, "Rusted Comp" },
+	{ 2, 0x0F, JUKE_NET, "ElecTower Comp" },
 	{ 2, 0x13, JUKE_NET, "Undernet" },
 	{ 2, 0x21, JUKE_BATTLES, "Tutorial" },
 	{ 2, 0x14, JUKE_BATTLES, "Virus Busting" },
@@ -102,8 +103,8 @@ const JukeSong jukebox_songs[] = {
 	{ 2, 0x0B, JUKE_STORY, "Emergency" },
 	{ 2, 0x0C, JUKE_STORY, "Sorrow" },
 	{ 2, 0x0D, JUKE_STORY, "Hope" },
-	{ 2, 0x06, JUKE_STORY, "Homeward" },
-	{ 2, 0x07, JUKE_STORY, "Abroad" },
+	{ 2, 0x06, JUKE_TOWNS, "Castillo" },
+	{ 2, 0x07, JUKE_TOWNS, "Netopia" },
 	{ 2, 0x09, JUKE_STORY, "Tournament" },
 	{ 2, 0x1F, JUKE_STORY, "Champion" },
 	{ 2, 0x00, JUKE_SCREENS, "Title" },
@@ -114,13 +115,13 @@ const JukeSong jukebox_songs[] = {
 	{ 2, 0x19, JUKE_SCREENS, "Defeat" },
 	{ 2, 0x1A, JUKE_SCREENS, "Game Over" },
 	{ 2, 0x1C, JUKE_SCREENS, "Credits" },
-	{ 2, 0x10, JUKE_MORE, "Song 10" },
-	{ 2, 0x11, JUKE_MORE, "Song 11" },
-	{ 2, 0x20, JUKE_MORE, "Song 20" },
+	{ 2, 0x10, JUKE_NET, "ToyRobo Comp" },
+	{ 2, 0x11, JUKE_NET, "Meteor Comp" },
+	{ 2, 0x20, JUKE_NET, "Dracky Comp" },
 };
 const int jukebox_song_count = (int)(sizeof jukebox_songs / sizeof *jukebox_songs);
 
-const char *const jukebox_kind_names[JUKE_KINDS] = { "Towns", "The Net", "Battles", "Story", "Screens", "Unused" };
+const char *const jukebox_kind_names[JUKE_KINDS] = { "Towns", "The Net", "Battles", "Story", "Screens" };
 const char *const jukebox_game_tags[JUKE_GAMES] = { "BN6", "BN5", "BN4" };
 const char *const jukebox_mode_names[3] = { "Repeat", "In order", "Shuffle" };
 

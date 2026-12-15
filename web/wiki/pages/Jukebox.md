@@ -49,11 +49,10 @@ The songs are in sections by game, then by where they play:
 | Battles | Virus busting, the boss's prelude and battle, the final battles |
 | Story | The scenes' songs |
 | Screens | The title, the NaviCust, a battle's win and loss, game over, the credits |
-| Unused | BN5 and BN4 alone: the songs their cartridges hold and never play, by their number ("Song 07") |
 
-The Unused section holds seven songs of BN5's and three of BN4's that nothing in those games starts. Each is a whole song all the same.
+Look in Towns for Queen Bohemia, End City and Nebula Base. The Net holds Drill, Factory, Ship and Gargoyle Comp in BN5 and ToyRobo, Meteor and Dracky Comp in BN4.
 
-The names are the project's own, for where each song plays. Most were verified in the ROMs (a map's music list, a battle's record, a scene's script); a few of BN6's are assumed from the community's names for them.
+The names describe the places and scenes. Community music lists helped identify the ten songs previously listed by number.
 
 ## Controls
 
@@ -92,4 +91,4 @@ On the left the song playing: its game, its name, its number in its game's song 
 
 ![BN5's The Net section](shots/jukebox-bn5.png)
 ![BN4's Towns section](shots/jukebox-bn4.png)
-![BN5's Unused section](shots/jukebox-bn5-unused.png)
+![Queen Bohemia playing in BN5's Towns](shots/jukebox-bn5-towns.png)

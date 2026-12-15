@@ -640,9 +640,28 @@ how it is known:
   songs follow BN6's order a place earlier from 0x0A on (Something's Up,
   Crisis as Emergency, Sorrow, Victory, Defeat, Game Over, Credits,
   NaviCust, Fanfare), each verified where BN4 plays it, not by the order.
-  Assumed: the place names Den City (group 0x01, by the Metroline map's
-  title) and Den Dome (group 0x02, by its scenes).
-- **Never started:** BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21.
+  The earlier label Den City for the street of shops was inferred
+  from the Metroline title. Den Dome (group 0x02) is inferred from its scenes.
+- **Community identifications, 15 December 2026.** The owner's suggestion
+  to check online led to The Rockman EXE Zone's Custom Battle Guides.
+  Their Music tables give hexadecimal song numbers, unlike album track
+  numbers. Verified against the lists below. The exact triggers remain
+  unverified where the searches below found none.
+  - [BN5](https://forums.therockmanexezone.com/mmbn5-custom-battle-guide-t5381.html)
+    identifies 07–09 as the ship Queen Bohemia, End City and the Nebula
+    base. The comps at 10–12 are Main, Drill and Factory, with Ship at
+    20 and Gargoyle at 21. Oran Island (06) is our Beach Day.
+  - [BN4](https://forums.therockmanexezone.com/mmbn4-custom-battle-guide-t5349.html)
+    associates 06 and 07 with Castillo and Netopia. The scenes above
+    explain the old labels Homeward and Abroad. The tower at 0F and
+    [MMHP's map notes](https://www.mmhp.net/GameHints/MMBN4.html) place
+    the shops in ElecTown. The comps at 10, 11 and 20 are ToyRobo,
+    the space stage and Dracky. We use [the walkthrough's MeteorComp name](https://www.supercheats.com/gameboyadvance/walkthroughs/megamanbattlenetwork4redsun-walkthrough02.txt)
+    for the space stage. Keep Tutorial for 21, a verified battle use.
+  - [BN6](https://forums.therockmanexezone.com/mmbn6-custom-battle-guide-t5316.html)
+    identifies 22 as the crossover battle and 23 as the shark chase.
+    We file the chase with story events.
+- **No start found by the searches:** BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21.
   Searched: every call of its song starters (PlayMusic `0x080005A0`, its
   forced and faded-in forms, PlaySoundEffect with a song's number), its
   four map-music lists, every battle record's music byte, every map

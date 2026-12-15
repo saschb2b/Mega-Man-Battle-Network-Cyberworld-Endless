@@ -2319,7 +2319,7 @@ SCREENSHOTS = [
      [(640, 'library-bn6'), (680, 'library-bn6-mega'), (720, 'library-bn6-giga'), (800, 'library-bn5'), (840, 'library-bn5-mega'),
       (1042, 'library-bn4'), (1076, 'library-bn4-mega'), (1120, 'library-bn4-giga')], {}),
     # (the Jukebox with BN4's ROM read: R to its BN4 Towns section, a song played)
-    ('jukebox-bn4', JUKEBOX_SHOT + [JUKEBOX_OPEN + '6:R,34:,' * 11 + '6:DOWN,14:,6:DOWN,14:,6:A,200:'],
+    ('jukebox-bn4', JUKEBOX_SHOT + [JUKEBOX_OPEN + '6:R,34:,' * 10 + '6:DOWN,14:,6:DOWN,14:,6:A,200:'],
      [(1430, 'jukebox-bn4')], JUKEBOX_SOUND),
     # (the act's card naming its family; the three beats, each layer's first
     # battle on BN6's Custom screen: Gunner alone, beside Catack, in its
@@ -2391,9 +2391,9 @@ N22_ONLINE = ['--scene', 'emu', '--run-depth', '5', '--seed', '7', '--dev', f'qu
 N22_UPDATE = '240:,6:pad.start,180:,6:pad.dpright,80:,6:pad.b,60:,6:pad.back,160:'
 # (Options from the PET on seed 4's second layer, its Audio page; the
 # builder with two Mettaurs set, B at FOES; the Jukebox from Lan's room,
-# L from BN6's Towns seven sections back to BN5's Unused)
+# R from BN6's Towns five sections ahead to BN5's Towns)
 N22_OPTIONS = N22_ARRIVE + '6:START,40:,' + '6:DOWN,6:,' * 6 + '6:A,120:,6:R,60:'
-N22_JUKEBOX = JUKEBOX_OPEN + '6:L,20:,' * 7 + '60:'
+BN5_TOWNS = JUKEBOX_OPEN + '6:R,20:,' * 5 + '6:DOWN,14:,' * 4 + '6:A,80:'
 SCREENSHOTS += [
     ('saves-pages', N22_SAVED + ['--size', '240x160', '--input', N22_SAVES + '70:,6:R,74:,6:DOWN,40:,6:R,120:'],
      [(800, 'saves-page-cloud'), (890, 'saves-page-code'), (1010, 'saves-page-file')], {}),
@@ -2412,7 +2412,7 @@ SCREENSHOTS += [
                      '--depth-lighting', 'on', '--input', N22_ARRIVE + '100:UP+RIGHT,60:'], [(600, 'depth-climb')], {}, 1),
     ('lab-leave', LAB + ['--input', LAB_METS + '6:B,60:'], [(936, 'lab-leave')], {}),
     ('title-best', N22_SAVED + ['--input', N22_TITLE + '60:,6:START,150:'], [(840, 'title-best')], {}),
-    ('jukebox-bn5-unused', JUKEBOX_SHOT + [N22_JUKEBOX], [(1035, 'jukebox-bn5-unused')], {}),
+    ('jukebox-bn5-towns', JUKEBOX_SHOT + [BN5_TOWNS], [(1080, 'jukebox-bn5-towns')], {}),
 ]
 WHOLE_ROMS_A += ('lab-leave',)
 # (the pictures that talk to a server of this machine, started before the
