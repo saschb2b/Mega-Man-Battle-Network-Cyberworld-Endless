@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T22:57:59Z
-* **Update**: rom/battle.md (the surviving find and RESULT's chip code draw), research/sources.md (Catack and Armadill freeze reproduced), devtools/scenarios.md (gemreward), code/tests.md (the battle Mystery Data scenarios).

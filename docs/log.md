@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: rom/battle.md (the surviving find and RESULT's chip code draw), research/sources.md (Catack and Armadill freeze reproduced), devtools/scenarios.md (gemreward), code/tests.md (the battle Mystery Data scenarios).
 * **Update**: code/site-and-media.md (the Virus Pet showcase, the Den guide's captures and the release preview label).
 * **Update**: code/site-and-media.md (the title art, trailer and new gameplay captures, platform picker and install steps, browser player sizing and controls, support links and site build), project/wiki.md (dated History entries, the draft and matching release references in both languages).
 * **Update**: releases/unreleased.md (the illustrated Home Away from Home draft), releases/overview.md (where the draft waits for review), code/tools.md (the two cues, footage, cut and pictures for 0.29.0).

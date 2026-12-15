@@ -247,6 +247,14 @@
   ],
   "experiments": [
     {
+      "feature": "BN4's chips in BN6's tables",
+      "date": "2026-12-15",
+      "name": "The chip code on the second RESULT card",
+      "result": "Gregar USA froze at the code draw on a surviving find encoded as a folder entry. In romlab the same battle with only the find changed froze for code indices 28 and 30 and finished for O, P and zenny.",
+      "meaning": "Both rewards use the same split. The battle-mystery-data scenarios check both cards, the return to the map and what the Pack and wallet gained, including chip 642 B.",
+      "link": "../rom/battle.md"
+    },
+    {
       "feature": "The Virus Battler",
       "date": "2026-12-15",
       "name": "Version palettes and two den games",
