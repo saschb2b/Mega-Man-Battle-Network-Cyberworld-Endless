@@ -94,7 +94,6 @@ static uint32_t pad(int i, int a, int b, uint32_t base) {
 	if (radius > 210) return base;
 	int lane = CT.cursor < 0 ? 0 : (i + 3 - CT.cursor) % 3;
 	uint32_t hi = lane == 1 ? ICE : lane == 2 ? ROSE : GOLD;
-	if (CT.ping && (radius / 16 + CT.ping) % 16 < 5) return LIGHT;
 	if (radius > 168) return RGB(40, 50, 105);
 	if (radius > 104) return ((a + b + scene.tick / 2) & 31) < 6 ? LIGHT : hi;
 	if (radius < 26) return i == CT.cursor ? LIGHT : hi;
@@ -110,7 +109,7 @@ static uint32_t line_ink(int line, int u, int v, int d, uint32_t base) {
 	if (d == 3) return RGB(63, 81, 153);
 	if (d == 2 || CT.chosen < 0 || (line == CT_GOLD && CT.relays != 3)) return RGB(29, 48, 101);
 	int t = u - v + scene.tick * 2 * ((1 << line) & CT.relays ? -1 : 1);
-	if ((t + 6144) % 48 < 8 || (CT.ping && ((u - v + CT.ping * 5) & 63) < 18)) return LIGHT;
+	if ((t + 6144) % 48 < 8) return LIGHT;
 	return line == CT_CYAN ? RGB(0, 232, 255) : line == CT_PINK ? RGB(255, 92, 175) : GOLD;
 }
 
@@ -160,10 +159,6 @@ static uint32_t signals(int u, int v, uint32_t back) {
 	return back;
 }
 
-static bool pulse_at(int u, int timer) {
-	return timer && abs(u - (64 - timer) * 4) < 5;
-}
-
 /* Within the span, the dotted lines give way to the rising deck and
  * the two signals along its rails. */
 static uint32_t bridge(int u, int v, uint32_t back) {
@@ -178,7 +173,6 @@ static uint32_t bridge(int u, int v, uint32_t back) {
 		back = deck(u, v);
 	} else {
 		if (v > 16 && v <= 20) back = v == 20 ? RGB(230, 115, 64) : RGB(114, 55, 66);
-		if (pulse_at(u, CT.ping) || pulse_at(u, CT.echo)) return LIGHT;
 	}
 	return signals(u, v, back);
 }

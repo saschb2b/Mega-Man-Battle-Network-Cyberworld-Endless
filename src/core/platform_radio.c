@@ -3,17 +3,15 @@
 #if defined(__ANDROID__)
 #include "android_call.h"
 
-static int current_link(uint32_t *address) {
+int platform_radio(void) {
 	AndroidCall c;
-	if (!android_call_begin(&c, "radioLink", "()J")) return 0;
-	uint64_t link = (uint64_t)(*c.env)->CallLongMethod(c.env, c.activity, c.m);
-	if (!android_call_end(&c)) return 0;
-	*address = (uint32_t)link;
-	return (int)(link >> 32);
+	if (!android_call_begin(&c, "radioLink", "()I")) return 0;
+	int bars = (*c.env)->CallIntMethod(c.env, c.activity, c.m);
+	return android_call_end(&c) ? bars : 0;
 }
 
 #elif defined(__linux__) && !defined(__EMSCRIPTEN__)
-#include <arpa/inet.h>
+#include <sys/socket.h>
 #include <ifaddrs.h>
 #include <stdio.h>
 #include <string.h>
@@ -42,14 +40,13 @@ static int strength(const char *name) {
 	return result;
 }
 
-static int current_link(uint32_t *address) {
+int platform_radio(void) {
 	struct ifaddrs *list;
 	if (getifaddrs(&list)) return 0;
 	int bars = 0;
 	for (const struct ifaddrs *i = list; i && !bars; i = i->ifa_next) {
 		if (!i->ifa_addr || i->ifa_addr->sa_family != AF_INET) continue;
 		bars = strength(i->ifa_name);
-		if (bars) *address = ntohl(((const struct sockaddr_in *)i->ifa_addr)->sin_addr.s_addr);
 	}
 	freeifaddrs(list);
 	return bars;
@@ -63,30 +60,23 @@ static int current_link(uint32_t *address) {
 
 /* Adapter type and operational state only. Use the middle wiring
  * where the platform doesn't report signal quality. */
-static int current_link(uint32_t *address) {
+int platform_radio(void) {
 	ULONG len = 0;
 	ULONG flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER | GAA_FLAG_SKIP_FRIENDLY_NAME;
 	if (GetAdaptersAddresses(AF_INET, flags, NULL, NULL, &len) != ERROR_BUFFER_OVERFLOW) return 0;
 	IP_ADAPTER_ADDRESSES *list = malloc(len);
 	if (!list) return 0;
+	int bars = 0;
 	if (!GetAdaptersAddresses(AF_INET, flags, NULL, list, &len)) {
 		for (const IP_ADAPTER_ADDRESSES *i = list; i; i = i->Next) {
 			if (i->IfType != IF_TYPE_IEEE80211 || i->OperStatus != IfOperStatusUp || !i->FirstUnicastAddress) continue;
-			const struct sockaddr_in *v4 = (const struct sockaddr_in *)i->FirstUnicastAddress->Address.lpSockaddr;
-			*address = ntohl(v4->sin_addr.s_addr);
+			bars = 2;
 			break;
 		}
 	}
 	free(list);
-	return *address ? 2 : 0;
-}
-#else
-static int current_link(uint32_t *address) { (void)address; return 0; }
-#endif
-
-int platform_radio(uint32_t *address) {
-	uint32_t local = 0;
-	int bars = current_link(&local);
-	if (address) *address = local;
 	return bars;
 }
+#else
+int platform_radio(void) { return 0; }
+#endif

@@ -2,6 +2,7 @@
  * docs/world/level-design/fork-read.md). */
 #ifndef CW_FORK_WORDS_H
 #define CW_FORK_WORDS_H
+
 #include <stdbool.h>
 
 /* Which way he reads on the ROUTE panel (docs/game/ways-on.md): a layer's
@@ -17,6 +18,6 @@ const char *fork_words(unsigned holds, bool dark, int where);
 
 const char *fork_radio_words(void);
 const char *fork_radio_gate(void);
-const char *fork_radio_read(int row, bool paired);
+const char *fork_radio_read(int row);
 const char *fork_radio_clear(int relay, int mask);
 #endif

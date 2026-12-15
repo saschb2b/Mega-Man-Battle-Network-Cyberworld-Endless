@@ -129,9 +129,8 @@ void director_draw_fork(void);
 void director_fork_tick(void);
 void director_fork_shut(void);
 void director_fork_describe(FILE *f);
-bool director_radio_shown(void);   /* Only the phone pairing screen pauses the field. */
 bool director_radio_at(void);
-void director_radio_keys(uint32_t keys);
+bool director_radio_action(bool cut, bool listen);
 void director_draw_radio(void);
 void director_radio_frame(uint32_t *pixels);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its

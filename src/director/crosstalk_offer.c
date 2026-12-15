@@ -64,7 +64,7 @@ bool radio_groups(int depth, uint32_t seed, GroupFill *out, GroupFill *packs) {
 }
 
 bool crosstalk_sample(void) {
-	sample = director_dev_crosstalk ? director_dev_crosstalk : P.headless ? 0 : platform_radio(NULL);
+	sample = director_dev_crosstalk ? director_dev_crosstalk : P.headless ? 0 : platform_radio();
 	return sample >= 1 && sample <= 3;
 }
 

@@ -26,7 +26,6 @@ const char *screen_name(void) {
 	/* (SAVES and the ROMs screen are scenes of their own: their names) */
 	if (scene_current() != &scene_emu) return scene_current() ? scene_current()->name : "none";
 	if (director_pick_shown()) return "reward-pick";
-	if (director_radio_shown()) return "crosstalk";
 	if (director_fork_shown()) return "route";
 	if (director_den_shown()) return "den";
 	if (director_spar_shown()) return "spar";

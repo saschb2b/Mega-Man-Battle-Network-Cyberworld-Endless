@@ -47,6 +47,10 @@ MANY = {
             ('until', 'sidelayer=crosstalk', 600), *ARRIVE,
             ('expect', 'layer=5'), ('expect', 'wiring=2'), ('expect', 'bridge=0'),
             ('do', MIDDLE), ('expect', 'screen=map'), ('expect', 'radiochoice=2'),
+            # The usual field response on R leaves the pad and both lines alone.
+            ('do', 'press R; wait 4'), ('until', 'chat=open', 120),
+            ('repeat', 'press A; wait 50', 'chat=closed', 8),
+            ('expect', 'radiochoice=2'), ('expect', 'bridge=0'),
             ('do', 'press A; wait 70'), ('expect', 'bridge=2'),
             ('keep', 'signal1 signal2 signal3 spares'), *CONTINUE,
             ('expect', 'wiring=2'), ('expect', 'bridge=2'), ('same', 'signal1 signal2 signal3 spares'),

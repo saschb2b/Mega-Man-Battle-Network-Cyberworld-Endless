@@ -153,7 +153,7 @@ endif
 ifeq ($(TARGET),windows)
 FILE_VERSION ?= 0,0,0,0
 CFLAGS += -D_USE_MATH_DEFINES -D__USE_MINGW_ANSI_STDIO=1
-LDLIBS := $(MGBA)/libmgba.a $(shell $(PKGCONF) --static --libs sdl2) -static -lshlwapi -liphlpapi -lws2_32 -lbcrypt
+LDLIBS := $(MGBA)/libmgba.a $(shell $(PKGCONF) --static --libs sdl2) -static -lshlwapi -liphlpapi
 OBJS += $(OUT)/obj/windows.res.o
 endif
 # the browser build (docker/Dockerfile.web, web/): one thread, the page

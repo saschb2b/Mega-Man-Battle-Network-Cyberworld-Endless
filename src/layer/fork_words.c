@@ -44,10 +44,10 @@ const char *fork_radio_words(void) {
 	return "Lan...? Did you just call me?";
 }
 
-const char *fork_radio_read(int row, bool paired) {
+const char *fork_radio_read(int row) {
 	if (row == 0) return "Hey,even my echo's got an echo!";
 	if (row == 1) return "This one keeps cutting in and out...";
-	return paired ? "Lan! Somebody's tapping back!" : "It's faint... Can you hear it too,Lan?";
+	return "It's faint... Can you hear it too,Lan?";
 }
 
 const char *fork_radio_gate(void) {

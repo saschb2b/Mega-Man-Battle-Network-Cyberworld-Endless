@@ -5,6 +5,7 @@
 
 #include <string.h>
 
+#include "audio.h"
 #include "battle_data.h"
 #include "bn6_fields.h"
 #include "cinema.h"
@@ -28,7 +29,6 @@ Radio CT;
 
 void crosstalk_stop(void) {
 	if (CT.here) {
-		radio_phone_close();
 		radio_music(0);
 		emu_encounters_hold(false);
 	}
@@ -133,7 +133,6 @@ static void intercept(int fight) {
 	Encounter e = { .biome = run.biome, .held = true, .from_biome = -1, .from_pick = -1 };
 	group_place(pool, &g, &e);
 	radio_music(0);
-	if (fight == 3) radio_phone_close();
 	set_encounter(&e, true);
 	emu_battle_unpaid();  /* both chips together, once, on the far bank */
 	D.challenge = true;
@@ -178,8 +177,6 @@ static void crossing(void) {
 
 void crosstalk_update(void) {
 	if (!CT.here) return;
-	radio_phone_update();
-	CT.dock = CT.relays == 3 && !flag_get(LAYER_SERVER_WON_FLAG) && distance_to(CT_BANK) <= 56 * 56;
 	++CT.frame;
 	if (CT.go) --CT.go;
 	CT.field = CT.trio.n && !D.warping && !D.challenge && !D.area_card && !D.beat[0] && !cinema_busy() &&
@@ -189,10 +186,23 @@ void crosstalk_update(void) {
 	radio_field_update();
 }
 
-bool director_radio_shown(void) { return CT.pairing; }
-
 bool director_radio_at(void) {
-	return CT.field && CT.chosen < 0 && CT.cursor >= 0 && !D.map_shown && !CT.pairing;
+	return CT.field && CT.chosen < 0 && CT.cursor >= 0 && !D.map_shown;
+}
+
+/* Only a fresh press cuts the line. Walking across a pad with the
+ * button held leaves it alone, and MegaMan can still listen there. */
+bool director_radio_action(bool cut, bool listen) {
+	if ((!cut && !listen) || !director_radio_at()) return false;
+	if (listen) talk_start(fork_radio_read(CT.cursor), FACE_MEGAMAN);
+	else {
+		CT.chosen = CT.cursor;
+		flag_set(RADIO_CUT_FLAG + CT.chosen);
+		D.checkpoint = true;
+		CT.go = 24;
+		audio_sfx(SFX_CONFIRM);
+	}
+	return true;
 }
 
 void crosstalk_describe(FILE *f) {

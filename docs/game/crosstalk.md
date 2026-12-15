@@ -9,7 +9,7 @@ sources:
     resource: "Owner's brief and approval, 15 December 2026"
     title: "An optional way on that brings the player's real Wi-Fi link into a layer"
   - id: implementation
-    resource: "src/core/run_crosstalk.c, src/core/platform_radio.c, src/core/platform_radio_phone.c, src/net/net_crosstalk.c, src/director/crosstalk.c, src/director/crosstalk_offer.c, src/director/crosstalk_field.c, src/director/crosstalk_draw.c, src/layer/crosstalk_prizes.c, tests/scenarios/extras_crosstalk.py"
+    resource: "src/core/run_crosstalk.c, src/core/platform_radio.c, src/net/net_crosstalk.c, src/director/crosstalk.c, src/director/crosstalk_offer.c, src/director/crosstalk_field.c, src/director/crosstalk_draw.c, src/layer/crosstalk_prizes.c, tests/scenarios/extras_crosstalk.py"
     title: "The roll, the radio, the crossing and its live scenarios"
 ---
 
@@ -19,8 +19,10 @@ MegaMan hears Lan three times. On the first island a chip hangs over
 each of three pads. Stand on one and the other two light up blue and
 pink. The little diagram in the corner is the [ROUTE screen's
 bracket](ways-on.md) with those two chips at the ends. Step away or
-walk across the three to try another wiring. A fresh press of A cuts
-the line underfoot. Its voice drops out of the music.
+walk across the three to try another wiring. The only prompt is
+**Cut**, with the [bound key](../engine/ui.md#keys-in-play) for the
+device in use. A fresh press cuts the line underfoot. Its voice
+drops out of the music.
 
 ## What MegaMan hears
 
@@ -93,21 +95,8 @@ A reading of −75 dBm or lower, a middle reading and one of −55 dBm
 or higher give the three wirings. Each rotates which virus goes with
 each chip. The chips, virus families and layout are independent
 of the reading. The seed's low two bits record that rotation. No
-network name, device list, hardware address or raw reading is needed.
-
-## A second player in the room
-
-R on a signal pad or at the foot of the raised bridge opens a
-temporary button on the player's private Wi-Fi IPv4 address. A phone
-on that network can scan the QR code. Taps send flashes along the
-lines and down both rails. R there unlinks the phone, and B leaves
-the code. Closing the code before pairing, leaving the layer, reaching
-the final fight or two minutes of elapsed time ends the link. Pair
-again at the bridge if the first link has expired. Someone with the
-code can send a flash. No request can move the player or change a
-choice or reward. The address and random link stay out of saves and
-run logs. A network that keeps clients apart can leave the phone
-unable to connect. The crossing works on its own.
+network name, device list, hardware address or raw reading is saved.
+The crossing opens no network connection.
 
 ## What survives a quit
 
@@ -122,7 +111,7 @@ The two caches use Mystery Data slots 0 and 1. Six flags at the far
 end of the same range record the cut, the relays and the keeper.
 The Server flags record the last win and the completed two-chip
 script. A cut, a win and the award each request a checkpoint.
-CONTINUE restores the map and its flags offline. Pairing is temporary.
+CONTINUE restores the map and its flags offline.
 
 The [live scenarios](../devtools/scenarios.md) use the development
 setting `crosstalk=1` through `crosstalk=3` to supply a reading at

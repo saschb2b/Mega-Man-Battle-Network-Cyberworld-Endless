@@ -38,7 +38,7 @@ import org.libsdl.app.SDLActivity;
  */
 public class GameActivity extends SDLActivity {
     // The local link only. No Wi-Fi scan, location permission or network name.
-    public long radioLink() {
+    public int radioLink() {
         if (Build.VERSION.SDK_INT < 23) return 0;
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         android.net.Network net = cm.getActiveNetwork();
@@ -46,16 +46,7 @@ public class GameActivity extends SDLActivity {
         android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(net);
         if (caps == null || !caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return 0;
         int dbm = Build.VERSION.SDK_INT >= 29 ? caps.getSignalStrength() : 0;
-        int bars = dbm > -10 || dbm < -110 ? 2 : dbm <= -75 ? 1 : dbm >= -55 ? 3 : 2;
-        long value = (long) bars << 32;
-        android.net.LinkProperties lp = cm.getLinkProperties(net);
-        if (lp != null) {
-            for (android.net.LinkAddress link : lp.getLinkAddresses()) {
-                byte[] bytes = link.getAddress().getAddress();
-                if (bytes.length == 4) return value | (java.nio.ByteBuffer.wrap(bytes).getInt() & 0xffffffffL);
-            }
-        }
-        return value;
+        return dbm > -10 || dbm < -110 ? 2 : dbm <= -75 ? 1 : dbm >= -55 ? 3 : 2;
     }
 
     /** Called by the game's networking worker through SDL's JNI environment. */

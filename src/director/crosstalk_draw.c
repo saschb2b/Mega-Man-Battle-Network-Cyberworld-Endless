@@ -1,11 +1,11 @@
 /* The choice stays on the floor. Walk onto a pad to read its chip and
- * the two circuits it leaves lit in ROUTE's bracket. Only the optional
- * phone link ever covers the field. */
+ * the two circuits it leaves lit in ROUTE's bracket. */
 #include "crosstalk_state.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "controls_prompt.h"
 #include "data.h"
 #include "director.h"
 #include "director_state.h"
@@ -19,10 +19,6 @@
 #define DARK rgba(9, 40, 67, 255)
 #define AQUA rgba(101, 249, 246, 255)
 #define PINK rgba(255, 157, 223, 255)
-
-static void label(int mid, int y, const char *s, SDL_Color ink) {
-	look_caps(mid - look_caps_width(s) / 2, y, s, ink, DARK);
-}
 
 static char letter(int code) { return code == 26 ? '*' : (char)('A' + code); }
 
@@ -84,55 +80,22 @@ static void reading(int x, int y) {
 	fork_panel_fit(ci.name, f.w - 18);
 	look_text(f.x + 3, f.y + 2, ci.name, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	look_text(f.x + f.w - 3, f.y + 2, code, LOOK_GOLD, LOOK_SHADE, TEXT_RIGHT);
-	const char *tag = !i ? "PET" : i == 1 ? "Router" : CT.paired ? "Phone" : "Tower";
+	const char *tag = !i ? "PET" : i == 1 ? "Router" : "Tower";
 	fork_panel_wave(f.x + 10, f.y + 23, CT.frame / (2 + i), 5);
 	char word[24];
 	snprintf(word, sizeof word, "%s", CT.known[foe] ? CT.names[foe] : tag);
 	fork_panel_fit(word, f.w - 24);
 	look_text(f.x + 22, f.y + 17, word, AQUA, LOOK_SHADE, TEXT_LEFT);
 	fill_rect(f.x + 1, f.y + 32, f.w - 2, 1, LOOK_SHADE);
-	look_hint(f.x + 3, f.y + 38, "A", "CUT");
-	look_hint(f.x + f.w - 3 - look_hint_width("R", CT.paired ? "OFF" : "PHONE"), f.y + 38, "R", CT.paired ? "OFF" : "PHONE");
-}
-
-static void phone(void) {
-	int w = look_hint_width("B", "BACK");
-	fill_rect(P.core_x + CORE_W - 14 - w, P.core_y + 9, w + 8, 9, LOOK_GREEN);
-	look_band_hint(P.core_x, P.core_y, CORE_W, "B", "BACK");
-	look_box(P.core_x + 9, P.core_y + 21, 222, 129, DARK);
-	if (CT.error) {
-		text_draw(P.core_x + 120, P.core_y + 63, "No local link", LOOK_GOLD, TEXT_CENTER);
-		text_draw(P.core_x + 120, P.core_y + 83, "You can still cross.", LOOK_TEXT, TEXT_CENTER);
-		return;
-	}
-	int k = 116 / (CT.size + 8), x0 = P.core_x + 73 - k * CT.size / 2, y0 = P.core_y + 85 - k * CT.size / 2;
-	fill_rect(P.core_x + 15, P.core_y + 27, 116, 116, LOOK_TEXT);
-	for (int y = 0; y < CT.size; ++y)
-		for (int x = 0; x < CT.size; ++x)
-			if (CT.code[y * CT.size + x]) fill_rect(x0 + k * x, y0 + k * y, k, k, rgba(0, 0, 0, 255));
-	label(P.core_x + 180, P.core_y + 39, "PHONE", AQUA);
-	text_draw(P.core_x + 180, P.core_y + 58, "Same Wi-Fi", LOOK_TEXT, TEXT_CENTER);
-	text_draw(P.core_x + 180, P.core_y + 78, "Scan to", LOOK_TEXT, TEXT_CENTER);
-	text_draw(P.core_x + 180, P.core_y + 92, "send a pulse", LOOK_TEXT, TEXT_CENTER);
-	text_draw(P.core_x + 180, P.core_y + 106, "on the line!", LOOK_GOLD, TEXT_CENTER);
+	int w = control_hint_width(BTN_A, "CUT");
+	control_hint(f.x + (f.w - w) / 2, f.y + 35, BTN_A, "CUT");
 }
 
 void director_draw_radio(void) {
 	int x = P.core_x, y = P.core_y;
-	if (CT.pairing) {
-		look_screen(x, y, CORE_W, CORE_H, "CROSSTALK");
-		phone();
-		return;
-	}
 	if (!CT.field || D.map_shown || director_cover() != COVER_NONE) return;
 	if (CT.chosen >= 0 && !CT.go) {
 		relays();
-		if (CT.dock) {
-			const char *tag = CT.paired ? "UNLINK" : "PHONE";
-			int w = look_hint_width("R", tag);
-			look_slot(x + 6, y + 139, w + 10, 15);
-			look_hint(x + 11, y + 144, "R", tag);
-		}
 		return;
 	}
 	for (int i = 0; i < 3; ++i) receiver(i);
