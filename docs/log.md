@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-14
+* **Update**: online/square/hub.md (the owner’s redesign and the three hubs behind it), online/square/layout.md (the promenade, dock, wings and timed walks), online/square/life.md (live signs, facing and the lights), online/square/dropped-link.md (the matching plan version), code/online.md (the lights), GUIDE.md (finding a friend, a fight or a dive).
 * **Update**: world/level-design/generator.md (Seaside's waterfront measured against its three maps, and the overpass in Seaside 1), world/level-design/identity.md (field and lagoon), world/level-design/props.md (the board before counters), devtools/tile-test.md (the six new Seaside floors), code/net-and-map.md (net_seaside.c), code/tests.md (the waterfront checks).
 * **Update**: game/glitch-layer.md (the copy's forked platform, several areas showing through at once and the signal on approach, including the PSP pass), engine/voxel.md (the same tears before the lift), devtools/scenarios.md (glitchsignal), code/director.md (the field), code/net-and-map.md (the forked platform), code/gfx-and-audio.md (the mask), code/tests.md (the walk and the moving camera).
 * **New**: releases/v0.28.0.md (the net's set pieces release notes, with before/afters of the scenery, the Battle Lab and the fixes). **Update**: releases/index.md (v0.28.0 line), releases/overview.md (v0.28.0 line), code/layers.md (v0.28.0 row).

@@ -2197,14 +2197,14 @@
   },
   "square_life_words:square_cheer_bark": {
    "header": "Over the ambient Navis' heads when `together` MegaMen emote together at the landmark or on the stage, and over the first as a parade begins; the greeter's call over his head when four or more do (issue #176).",
-   "line": 216
+   "line": 231
   },
   "square_life_words:square_greeter_bark": {
    "header": "The word over the week's portal (where the greeter stood) as a Navi logs in (`in`) or out.",
    "line": 25
   },
   "square_life_words:square_greeter_cheer_call": {
-   "line": 218
+   "line": 233
   },
   "square_life_words:square_look_words": {
    "comment": "(a player ran round an empty Square for ten calls and found neither Trade Central's clerk nor the referee, session 74: L names the way to each part, and who is there, so friends find each other)",
@@ -2212,7 +2212,7 @@
    "line": 180
   },
   "square_life_words:square_parade_bark": {
-   "line": 220
+   "line": 235
   },
   "square_life_words:square_referee_bark": {
    "line": 60
@@ -2225,20 +2225,16 @@
    "header": "The referee by the Arena's ring, and his call over his head as a battle of this game's ends (`result` 1 won, 2 lost, 4 broken off, else over; `name` the other's).",
    "line": 40
   },
+  "square_life_words:square_route_detail": {
+   "line": 221
+  },
   "square_life_words:square_sign_words": {
    "comment": "(the Arena's braziers and the stage's cybertrees by their warps say it as MegaMan reads the place; Trade Central's board in its own posts)",
    "header": "The sign by part `part`'s warp in the plaza, checked: what awaits there, and who is there now.",
-   "line": 193
-  },
-  "square_life_words:square_sign_words.sign": {
    "line": 195
   },
-  "square_life_words:square_warp_label": {
-   "header": "The label over a warp's gem: the part it goes to, and how many Navis are there now (`navis`; `name` one of them).",
-   "line": 208
-  },
-  "square_life_words:square_warp_label.label": {
-   "line": 209
+  "square_life_words:square_sign_words.sign": {
+   "line": 197
   },
   "square_life_words:tally": {
    "comment": "the bouts with the last one in a row, as the referee keeps count",
@@ -3425,7 +3421,7 @@
    "comment": "",
    "domain": "Net Square",
    "kind": "speech",
-   "lines": 78,
+   "lines": 82,
    "shows": [],
    "speaker": "Bystander",
    "stem": "square_life_words"
@@ -3672,7 +3668,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3056,
+  "boxes": 3063,
   "domains": {
    "Arena": {
     "files": [
@@ -3818,8 +3814,8 @@
      "src/online/square_words.c"
     ],
     "flagged": 17,
-    "lines": 151,
-    "speech": 123
+    "lines": 155,
+    "speech": 129
    },
    "Options": {
     "files": [
@@ -4100,7 +4096,7 @@
    "Navis (bosses, bystanders)": {
     "bangs_per_box": 0.02,
     "bn6": "Navis (bosses, bystanders)",
-    "boxes": 592,
+    "boxes": 596,
     "dots_per_box": 0.28,
     "end_ask": 0.06,
     "end_bang": 0.54,
@@ -4109,15 +4105,15 @@
      "You",
      "The",
      "My",
-     "I",
      "A",
+     "I",
      "It"
     ],
     "stutters": "1 box in 99",
     "words_per_box": 5.6
    }
   },
-  "lines": 2740,
+  "lines": 2744,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4141,10 +4137,10 @@
    "Bystander": {
     "bangs_per_box": 0.03,
     "bn6": "Navis (bosses, bystanders)",
-    "boxes": 151,
+    "boxes": 155,
     "dots_per_box": 0.25,
     "end_ask": 0.03,
-    "end_bang": 0.65,
+    "end_bang": 0.66,
     "end_dots": 0.14,
     "openers": [
      "A",
@@ -4154,8 +4150,8 @@
      "...and",
      "I"
     ],
-    "stutters": "1 box in 151",
-    "words_per_box": 7.2
+    "stutters": "1 box in 155",
+    "words_per_box": 7.1
    },
    "ChargeMan": {
     "bangs_per_box": 0.0,
@@ -4687,7 +4683,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 1971
+  "speech": 1977
  },
  "version": 1,
  "conversations": [
@@ -5010,14 +5006,13 @@
   {"container":"square_life_words:square_check_words","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_check_words","line":149,"lines":["square_life_words:square_check_words:caseLOOK_SIGN.0","square_life_words:square_check_words:caseLOOK_STATUE.0","square_life_words:square_check_words:caseLOOK_MONUMENT.0","square_life_words:square_check_words:caseLOOK_GIANT_TREE.0","square_life_words:square_check_words:caseLOOK_BRAZIER.0","square_life_words:square_check_words:casedefault.0"],"speakers":["Mr.Prog","Bystander"],"title":"A prop checked","when":"A prop checked: its LOOK_* (the Board's posts, the sign's words)."},
   {"container":"square_life_words:part_in","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:part_in","line":162,"lines":["square_life_words:part_in:0","square_life_words:part_in:1","square_life_words:part_in:2","square_life_words:part_in:3"],"speakers":["Bystander"],"title":"Where a Navi is, part by part, as MegaMan says it","when":"where a Navi is, part by part, as MegaMan says it"},
   {"container":"square_life_words:who_where","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:who_where","line":171,"lines":["square_life_words:who_where:0"],"speakers":["Bystander"],"title":"Who is in each part but MegaMan's, a box each","when":"who is in each part but MegaMan's, a box each: \"Alpha's in the Arena!\", \"Alpha and 2 more are on the stage!\""},
-  {"container":"square_life_words:square_look_words","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_look_words","line":184,"lines":["square_life_words:square_look_words:0","square_life_words:square_look_words:1"],"speakers":["Bystander"],"title":"L's Look around","when":"(a player ran round an empty Square for ten calls and found neither Trade Central's clerk nor the referee, session 74: L names the way to each part, and who is there, so friends find each other)"},
-  {"container":"square_life_words:square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_sign_words.sign","line":195,"lines":["square_life_words:square_sign_words.sign:1","square_life_words:square_sign_words.sign:2","square_life_words:square_sign_words.sign:3"],"speakers":["Bystander"],"title":"Square sign words: sign","when":""},
-  {"container":"square_life_words:square_sign_words","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_sign_words","line":200,"lines":["square_life_words:square_sign_words:0","square_life_words:square_sign_words:1","square_life_words:square_sign_words:2","square_life_words:square_sign_words:3","square_life_words:square_sign_words:4","square_life_words:square_sign_words:5"],"speakers":["Bystander"],"title":"The sign by part `part`'s warp in the plaza, checked","when":"(the Arena's braziers and the stage's cybertrees by their warps say it as MegaMan reads the place; Trade Central's board in its own posts)"},
-  {"container":"square_life_words:square_warp_label.label","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_warp_label.label","line":209,"lines":["square_life_words:square_warp_label.label:1"],"speakers":["Bystander"],"title":"Square warp label: label","when":""},
-  {"container":"square_life_words:square_warp_label","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_warp_label","line":213,"lines":["square_life_words:square_warp_label:0"],"speakers":["Bystander"],"title":"The label over a warp's gem","when":"The label over a warp's gem: the part it goes to, and how many Navis are there now (`navis`; `name` one of them)."},
-  {"container":"square_life_words:square_cheer_bark","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_cheer_bark","line":216,"lines":["square_life_words:square_cheer_bark:0"],"speakers":["Bystander"],"title":"Square cheer bark","when":"Over the ambient Navis' heads when `together` MegaMen emote together at the landmark or on the stage, and over the first as a parade begins; the greeter's call over his head when four or more do (issue #176)."},
-  {"container":"square_life_words:square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_greeter_cheer_call","line":218,"lines":["square_life_words:square_greeter_cheer_call:0","square_life_words:square_greeter_cheer_call:1"],"speakers":["Mr.Prog"],"title":"Square greeter cheer call","when":""},
-  {"container":"square_life_words:square_parade_bark","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_parade_bark","line":220,"lines":["square_life_words:square_parade_bark:0"],"speakers":["Bystander"],"title":"Square parade bark","when":""},
+  {"container":"square_life_words:square_look_words","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_look_words","line":184,"lines":["square_life_words:square_look_words:0","square_life_words:square_look_words:1","square_life_words:square_look_words:2","square_life_words:square_look_words:3"],"speakers":["Bystander"],"title":"L's Look around","when":"(a player ran round an empty Square for ten calls and found neither Trade Central's clerk nor the referee, session 74: L names the way to each part, and who is there, so friends find each other)"},
+  {"container":"square_life_words:square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_sign_words.sign","line":197,"lines":["square_life_words:square_sign_words.sign:1","square_life_words:square_sign_words.sign:2","square_life_words:square_sign_words.sign:3"],"speakers":["Bystander"],"title":"Square sign words: sign","when":""},
+  {"container":"square_life_words:square_sign_words","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_sign_words","line":202,"lines":["square_life_words:square_sign_words:0","square_life_words:square_sign_words:1","square_life_words:square_sign_words:2","square_life_words:square_sign_words:3","square_life_words:square_sign_words:4","square_life_words:square_sign_words:5","square_life_words:square_sign_words:6"],"speakers":["Bystander"],"title":"The sign by part `part`'s warp in the plaza, checked","when":"(the Arena's braziers and the stage's cybertrees by their warps say it as MegaMan reads the place; Trade Central's board in its own posts)"},
+  {"container":"square_life_words:square_route_detail","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_route_detail","line":223,"lines":["square_life_words:square_route_detail:0","square_life_words:square_route_detail:1","square_life_words:square_route_detail:2"],"speakers":["Bystander","Mr.Prog"],"title":"Square route detail","when":""},
+  {"container":"square_life_words:square_cheer_bark","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_cheer_bark","line":231,"lines":["square_life_words:square_cheer_bark:0"],"speakers":["Bystander"],"title":"Square cheer bark","when":"Over the ambient Navis' heads when `together` MegaMen emote together at the landmark or on the stage, and over the first as a parade begins; the greeter's call over his head when four or more do (issue #176)."},
+  {"container":"square_life_words:square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_greeter_cheer_call","line":233,"lines":["square_life_words:square_greeter_cheer_call:0","square_life_words:square_greeter_cheer_call:1"],"speakers":["Mr.Prog"],"title":"Square greeter cheer call","when":""},
+  {"container":"square_life_words:square_parade_bark","domain":"Net Square","file":"src/online/square_life_words.c","id":"square_life_words:square_parade_bark","line":235,"lines":["square_life_words:square_parade_bark:0"],"speakers":["Bystander"],"title":"Square parade bark","when":""},
   {"container":"square_week_words:square_week_again_options","domain":"Net Square","file":"src/online/square_week_words.c","id":"square_week_words:square_week_again_options","line":6,"lines":["square_week_words:square_week_again_options:0","square_week_words:square_week_again_options:1","square_week_words:square_week_again_options:2"],"speakers":["MegaMan"],"title":"Square week again options","when":""},
   {"container":"square_week_words:square_week_post","domain":"Net Square","file":"src/online/square_week_words.c","id":"square_week_words:square_week_post","line":37,"lines":["square_week_words:square_week_post:0","square_week_words:square_week_post:caseWEEK_OFFER_NEW.0","square_week_words:square_week_post:caseWEEK_OFFER_ON.0","square_week_words:square_week_post:caseWEEK_OFFER_TRADE.0","square_week_words:square_week_post:caseWEEK_OFFER_STAMP.0"],"speakers":["Mr.Prog"],"title":"The portal's post on the week's net","when":"The portal's post on the week's net (pages, '|' between boxes); `posted` the layer of MegaMan's dive the Board just took (0 none); `first` no dive of this week's yet: a new dive's dates said once (else a new dive's nothing but its question, issue #779)."},
   {"container":"square_week_words:square_week_question","domain":"Net Square","file":"src/online/square_week_words.c","id":"square_week_words:square_week_question","line":70,"lines":["square_week_words:square_week_question:0","square_week_words:square_week_question:1","square_week_words:square_week_question:2","square_week_words:square_week_question:3"],"speakers":["Mr.Prog"],"title":"Square week question","when":"... a new dive's question, one box (its end a '\\n'): the week's net and, `known` (the server's DIVERS heard), how many dive now; two lines"},
@@ -7697,23 +7692,27 @@
   {"boxes":[{"pages":[["in the Arena"]],"speaker":"Bystander","text":"in the Arena"}],"container":"part_in","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"fragment":true,"id":"square_life_words:part_in:2","kind":"speech","line":162,"speaker":"Bystander","speakers":["Bystander"],"text":"in the Arena","text_hash":"9c70eafbe260"},
   {"boxes":[{"pages":[["on the stage"]],"speaker":"Bystander","text":"on the stage"}],"container":"part_in","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"fragment":true,"id":"square_life_words:part_in:3","kind":"speech","line":162,"speaker":"Bystander","speakers":["Bystander"],"text":"on the stage","text_hash":"f9588e314cd8"},
   {"boxes":[{"pages":[["{in_name} and {in_part}","more are {part_in}!"]],"speaker":"Bystander","text":"{in_name} and {in_part} more are {part_in}!"}],"container":"who_where","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:who_where:0","kind":"speech","line":171,"placeholders":[{"name":"in_name","spec":"%s"},{"name":"in_part","spec":"%u"},{"name":"part_in","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|{in_name} and {in_part} more are {part_in}!","text_hash":"8fdf5c7efc86"},
-  {"boxes":[{"pages":[["Lan,Trade Central's","warp is to the upper","left!"]],"speaker":"Bystander","text":"Lan,Trade Central's warp is to the upper left!"},{"pages":[["The Arena's is to","the upper right."]],"speaker":"Bystander","text":"The Arena's is to the upper right."},{"pages":[["And the stage's is","to the lower left!"]],"speaker":"Bystander","text":"And the stage's is to the lower left!"}],"container":"square_look_words","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_look_words:0","kind":"speech","line":184,"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,Trade Central's warp is to the upper left!|The Arena's is to the upper right.|And the stage's is to the lower left!","text_hash":"d58698e6ddab"},
+  {"boxes":[{"pages":[["Lan,Trade Central's","to the upper left!"]],"speaker":"Bystander","text":"Lan,Trade Central's to the upper left!"},{"pages":[["The Arena's upper","right,the stage","lower left!"]],"speaker":"Bystander","text":"The Arena's upper right,the stage lower left!"},{"pages":[["The week's portal?","Down past the","{landmark_name}!"]],"speaker":"Bystander","text":"The week's portal? Down past the {landmark_name}!"}],"container":"square_look_words","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_look_words:0","kind":"speech","line":184,"placeholders":[{"name":"landmark_name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,Trade Central's to the upper left!|The Arena's upper right,the stage lower left!|The week's portal? Down past the {landmark_name}!","text_hash":"d719fba00b2e"},
   {"boxes":[{"pages":[["The warp we came in","on goes back to the","plaza,Lan!"]],"speaker":"Bystander","text":"The warp we came in on goes back to the plaza,Lan!"}],"container":"square_look_words","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_look_words:1","kind":"speech","line":186,"speaker":"Bystander","speakers":["Bystander"],"text":"The warp we came in on goes back to the plaza,Lan!","text_hash":"e9c9278c6c0b"},
-  {"boxes":[{"pages":[["TRADE CENTRAL BBS","Spare chips,swapped","one for one."]],"speaker":"Bystander","text":"TRADE CENTRAL BBS\nSpare chips,swapped\none for one."}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:1","kind":"speech","line":195,"speaker":"Bystander","speakers":["Bystander"],"text":"TRADE CENTRAL BBS\nSpare chips,swapped\none for one.","text_hash":"979440612939"},
-  {"boxes":[{"pages":[["Lan,look! The","Arena's over there!"]],"speaker":"Bystander","text":"Lan,look! The\nArena's over there!"},{"pages":[["Navis NetBattle","in its ring!"]],"speaker":"Bystander","text":"Navis NetBattle\nin its ring!"}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:2","kind":"speech","line":196,"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,look! The\nArena's over there!|Navis NetBattle\nin its ring!","text_hash":"6c570cfa2e8a"},
-  {"boxes":[{"pages":[["Lan,that's the","stage over there!"]],"speaker":"Bystander","text":"Lan,that's the\nstage over there!"},{"pages":[["Up there,everyone","sees you!"]],"speaker":"Bystander","text":"Up there,everyone\nsees you!"}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:3","kind":"speech","line":196,"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,that's the\nstage over there!|Up there,everyone\nsees you!","text_hash":"f79aa7a0e678"},
-  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","nobody yet."]],"speaker":"Bystander","text":">There now:\nnobody yet."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:0","kind":"speech","line":200,"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\nnobody yet.","text_hash":"6d91b48cc6ab"},
-  {"boxes":[{"pages":[["Nobody's there yet."]],"speaker":"Bystander","text":"Nobody's there yet."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:1","kind":"speech","line":200,"speaker":"Bystander","speakers":["Bystander"],"text":"|Nobody's there yet.","text_hash":"31370843e40c"},
-  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","{in_name}."]],"speaker":"Bystander","text":">There now:\n{in_name}."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:2","kind":"speech","line":201,"placeholders":[{"name":"in_name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\n{in_name}.","text_hash":"f7273d66fbf6"},
-  {"boxes":[{"pages":[["{in_name}'s over","there!"]],"speaker":"Bystander","text":"{in_name}'s over there!"}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:3","kind":"speech","line":201,"placeholders":[{"name":"in_name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|{in_name}'s over there!","text_hash":"0bfaf3cfbbe5"},
-  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","{in_name}","and {in_part} more."]],"speaker":"Bystander","text":">There now:\n{in_name}\nand {in_part} more."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:4","kind":"speech","line":202,"placeholders":[{"name":"in_name","spec":"%s"},{"name":"in_part","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\n{in_name}\nand {in_part} more.","text_hash":"5bd08b4788fe"},
-  {"boxes":[{"pages":[["{in_name} and {in_part}","more are there!"]],"speaker":"Bystander","text":"{in_name} and {in_part} more are there!"}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:5","kind":"speech","line":202,"placeholders":[{"name":"in_name","spec":"%s"},{"name":"in_part","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|{in_name} and {in_part} more are there!","text_hash":"00995faa0ddc"},
-  {"boxes":[{"pages":[["TRADE CENTRAL"]],"speaker":"Bystander","text":"TRADE CENTRAL"}],"container":"square_warp_label.label","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_warp_label.label:1","kind":"screen","line":209,"speaker":"Bystander","speakers":["Bystander"],"text":"TRADE CENTRAL","text_hash":"d70dccbafc3b"},
-  {"boxes":[{"pages":[["{label}: {navis} NAVIS"]],"speaker":"Bystander","text":"{label}: {navis} NAVIS"}],"container":"square_warp_label","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_warp_label:0","kind":"screen","line":213,"placeholders":[{"name":"label","spec":"%s"},{"name":"navis","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"{label}: {navis} NAVIS","text_hash":"33ea1e5141c7"},
-  {"boxes":[{"pages":[["Yeah!! Go,go!"]],"speaker":"Bystander","text":"Yeah!! Go,go!"}],"container":"square_cheer_bark","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_cheer_bark:0","kind":"speech","line":216,"speaker":"Bystander","speakers":["Bystander"],"text":"Yeah!! Go,go!","text_hash":"cdd73807ac28"},
-  {"boxes":[{"pages":[["WHOA! EVERYBODY!!"]],"speaker":"Mr.Prog","text":"WHOA! EVERYBODY!!"}],"container":"square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_greeter_cheer_call:0","kind":"speech","line":218,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"WHOA! EVERYBODY!!","text_hash":"912e8f3bb55e"},
-  {"boxes":[{"pages":[["ALL TOGETHER NOW!"]],"speaker":"Mr.Prog","text":"ALL TOGETHER NOW!"}],"container":"square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_greeter_cheer_call:1","kind":"speech","line":218,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ALL TOGETHER NOW!","text_hash":"74397e9ff5c0"},
-  {"boxes":[{"pages":[["Parade time!"]],"speaker":"Bystander","text":"Parade time!"}],"container":"square_parade_bark","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_parade_bark:0","kind":"speech","line":220,"speaker":"Bystander","speakers":["Bystander"],"text":"Parade time!","text_hash":"668e785abdbe"},
+  {"boxes":[{"pages":[["A NetBattle's on!","Let's see the","referee!"]],"speaker":"Bystander","text":"A NetBattle's on! Let's see the referee!"}],"container":"square_look_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_look_words:2","kind":"speech","line":187,"speaker":"Bystander","speakers":["Bystander"],"text":"|A NetBattle's on! Let's see the referee!","text_hash":"5012834df86f"},
+  {"boxes":[{"pages":[["Hey,the parade's","going by!"]],"speaker":"Bystander","text":"Hey,the parade's going by!"}],"container":"square_look_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_look_words:3","kind":"speech","line":188,"speaker":"Bystander","speakers":["Bystander"],"text":"|Hey,the parade's going by!","text_hash":"70017c8e7eca"},
+  {"boxes":[{"pages":[["TRADE CENTRAL BBS","Spare chips,swapped","one for one."]],"speaker":"Bystander","text":"TRADE CENTRAL BBS\nSpare chips,swapped\none for one."}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:1","kind":"speech","line":197,"speaker":"Bystander","speakers":["Bystander"],"text":"TRADE CENTRAL BBS\nSpare chips,swapped\none for one.","text_hash":"979440612939"},
+  {"boxes":[{"pages":[["Lan,look! The","Arena's over there!"]],"speaker":"Bystander","text":"Lan,look! The\nArena's over there!"},{"pages":[["Navis NetBattle","in its ring!"]],"speaker":"Bystander","text":"Navis NetBattle\nin its ring!"}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:2","kind":"speech","line":198,"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,look! The\nArena's over there!|Navis NetBattle\nin its ring!","text_hash":"6c570cfa2e8a"},
+  {"boxes":[{"pages":[["Lan,that's the","stage over there!"]],"speaker":"Bystander","text":"Lan,that's the\nstage over there!"},{"pages":[["Up there,everyone","sees you!"]],"speaker":"Bystander","text":"Up there,everyone\nsees you!"}],"container":"square_sign_words.sign","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words.sign:3","kind":"speech","line":198,"speaker":"Bystander","speakers":["Bystander"],"text":"Lan,that's the\nstage over there!|Up there,everyone\nsees you!","text_hash":"f79aa7a0e678"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","nobody yet."]],"speaker":"Bystander","text":">There now:\nnobody yet."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:0","kind":"speech","line":202,"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\nnobody yet.","text_hash":"6d91b48cc6ab"},
+  {"boxes":[{"pages":[["Nobody's there yet."]],"speaker":"Bystander","text":"Nobody's there yet."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:1","kind":"speech","line":202,"speaker":"Bystander","speakers":["Bystander"],"text":"|Nobody's there yet.","text_hash":"31370843e40c"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","{in_name}."]],"speaker":"Bystander","text":">There now:\n{in_name}."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:2","kind":"speech","line":203,"placeholders":[{"name":"in_name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\n{in_name}.","text_hash":"f7273d66fbf6"},
+  {"boxes":[{"pages":[["{in_name}'s over","there!"]],"speaker":"Bystander","text":"{in_name}'s over there!"}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:3","kind":"speech","line":203,"placeholders":[{"name":"in_name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|{in_name}'s over there!","text_hash":"0bfaf3cfbbe5"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[[">There now:","{in_name}","and {in_part} more."]],"speaker":"Bystander","text":">There now:\n{in_name}\nand {in_part} more."}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":["colon"],"id":"square_life_words:square_sign_words:4","kind":"speech","line":204,"placeholders":[{"name":"in_name","spec":"%s"},{"name":"in_part","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|>There now:\n{in_name}\nand {in_part} more.","text_hash":"5bd08b4788fe"},
+  {"boxes":[{"pages":[["{in_name} and {in_part}","more are there!"]],"speaker":"Bystander","text":"{in_name} and {in_part} more are there!"}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:5","kind":"speech","line":204,"placeholders":[{"name":"in_name","spec":"%s"},{"name":"in_part","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"|{in_name} and {in_part} more are there!","text_hash":"00995faa0ddc"},
+  {"boxes":[{"pages":[["Hey,a match is on!"]],"speaker":"Bystander","text":"Hey,a match is on!"},{"pages":[["Let's see the","referee!"]],"speaker":"Bystander","text":"Let's see the referee!"}],"container":"square_sign_words","continues":true,"domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_sign_words:6","kind":"speech","line":207,"speaker":"Bystander","speakers":["Bystander"],"text":"|Hey,a match is on!|Let's see the referee!","text_hash":"8b813224f63d"},
+  {"boxes":[{"pages":[["{activity}","OFFER{activity}"]],"speaker":"Bystander","text":"{activity} OFFER{activity}"}],"container":"square_route_detail","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"fragment":true,"id":"square_life_words:square_route_detail:0","kind":"speech","line":223,"placeholders":[{"name":"activity","spec":"%u"},{"name":"activity","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"{activity} OFFER{activity}","text_hash":"cfcab92f8ad2"},
+  {"boxes":[{"pages":[["{activity} DIVING"]],"speaker":"Mr.Prog","text":"{activity} DIVING"}],"container":"square_route_detail","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"fragment":true,"id":"square_life_words:square_route_detail:1","kind":"speech","line":224,"placeholders":[{"name":"activity","spec":"%u"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{activity} DIVING","text_hash":"90e55e954d21"},
+  {"boxes":[{"pages":[["{navis} NAVIS"]],"speaker":"Bystander","text":"{navis} NAVIS"}],"container":"square_route_detail","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"fragment":true,"id":"square_life_words:square_route_detail:2","kind":"speech","line":227,"placeholders":[{"name":"navis","spec":"%u"}],"speaker":"Bystander","speakers":["Bystander"],"text":"{navis} NAVIS","text_hash":"4eea3bdd50a0"},
+  {"boxes":[{"pages":[["Yeah!! Go,go!"]],"speaker":"Bystander","text":"Yeah!! Go,go!"}],"container":"square_cheer_bark","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_cheer_bark:0","kind":"speech","line":231,"speaker":"Bystander","speakers":["Bystander"],"text":"Yeah!! Go,go!","text_hash":"cdd73807ac28"},
+  {"boxes":[{"pages":[["WHOA! EVERYBODY!!"]],"speaker":"Mr.Prog","text":"WHOA! EVERYBODY!!"}],"container":"square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_greeter_cheer_call:0","kind":"speech","line":233,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"WHOA! EVERYBODY!!","text_hash":"912e8f3bb55e"},
+  {"boxes":[{"pages":[["ALL TOGETHER NOW!"]],"speaker":"Mr.Prog","text":"ALL TOGETHER NOW!"}],"container":"square_greeter_cheer_call","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_greeter_cheer_call:1","kind":"speech","line":233,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ALL TOGETHER NOW!","text_hash":"74397e9ff5c0"},
+  {"boxes":[{"pages":[["Parade time!"]],"speaker":"Bystander","text":"Parade time!"}],"container":"square_parade_bark","domain":"Net Square","file":"src/online/square_life_words.c","flags":[],"id":"square_life_words:square_parade_bark:0","kind":"speech","line":235,"speaker":"Bystander","speakers":["Bystander"],"text":"Parade time!","text_hash":"668e785abdbe"},
   {"boxes":[{"pages":[["Keep diving"]],"speaker":"MegaMan","text":"Keep diving"}],"container":"square_week_again_options","domain":"Net Square","file":"src/online/square_week_words.c","flags":[],"id":"square_week_words:square_week_again_options:0","kind":"screen","line":6,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Keep diving","text_hash":"87475f552013"},
   {"boxes":[{"pages":[["Start over"]],"speaker":"MegaMan","text":"Start over"}],"container":"square_week_again_options","domain":"Net Square","file":"src/online/square_week_words.c","flags":[],"id":"square_week_words:square_week_again_options:1","kind":"screen","line":6,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Start over","text_hash":"51dd91dc98a9"},
   {"boxes":[{"pages":[["Not now"]],"speaker":"MegaMan","text":"Not now"}],"container":"square_week_again_options","domain":"Net Square","file":"src/online/square_week_words.c","flags":[],"id":"square_week_words:square_week_again_options:2","kind":"screen","line":6,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Not now","text_hash":"e45714907316"},

@@ -3,7 +3,7 @@ type: Feature
 title: "The layout"
 description: "The Net Square's layout on a 26 x 39 grid: the welcome plaza and its landmark, Trade Central, the Arena and the stage as warped parts, Sky's raised floors, walk times (`tools/square_tour.py`), the unit tests."
 tags: [online]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-05T12:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
 ---
 
 # The layout
