@@ -1,4 +1,4 @@
-# Only manual CI and Release call these builds. All checkouts follow the
+# CI on main, manual CI and Release call these builds. All checkouts follow the
 # caller's immutable SHA. Only cyberworld-* artifacts go into the release.
 name: Platform builds
 
@@ -8,6 +8,10 @@ on:
       tag:
         type: string
         default: ''
+      pages:
+        description: Stage the browser build for GitHub Pages on a main push
+        type: boolean
+        default: false
       public_wss:
         type: boolean
         default: false
@@ -463,7 +467,26 @@ jobs:
       - uses: ./.github/actions/image
         with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
       - run: python3 build.py web
-      # Use the same portable site (without Pages analytics) as build.py release.
+      # (the nightly's page at play-nightly/, from the nightly pre-release,
+      # which this publish would otherwise take down until the next night:
+      # nightly.yml, docs/engine/nightly.md)
+      - name: The nightly's page
+        if: inputs.pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release download nightly -p cyberworld-endless-nightly-web.zip -D .build/nightly-web --clobber; then
+            unzip -q -o .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
+          else
+            echo "no nightly yet: the site goes without its page"
+          fi
+      - name: Pages artifact
+        if: inputs.pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      # Stage Pages first. web_release replaces build/site with the portable copy.
       - run: python3 -c 'import build; build.web_release()'
       - uses: actions/upload-artifact@v7
         with:

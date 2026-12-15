@@ -1,8 +1,17 @@
-# build.py test already runs the server suite on PRs and dev. Packaging,
-# deployment smoke tests and native builds run by hand or for Release.
+# PRs and dev run the server suite through build.py test. On main, server
+# changes also exercise deployments. Release and manual runs add native builds.
 name: Server
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'shared/online/**'
+      - 'deploy/**'
+      - '.github/workflows/server.yml'
+      - '.github/workflows/server-native.yml'
+      - '.github/workflows/server-image.yml'
   workflow_dispatch:
   workflow_call:
 
@@ -40,4 +49,6 @@ jobs:
           docker rm -f square-check
 
   native:
+    # A reusable workflow sees its caller's event, including a version tag push.
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     uses: ./.github/workflows/server-native.yml
