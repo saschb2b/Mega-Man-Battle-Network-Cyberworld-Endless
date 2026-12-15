@@ -1,13 +1,13 @@
 ---
 name: orchestrate
-description: Run several sessions or subagents at once on Cyberworld Endless without waste - when to fan out and how far, what every brief carries (claims, time box, the machine's caps, one CI watcher), starting sessions from the right branch, keeping their PRs moving with a sweep of stale ones, checking what each reports, and cleaning up. Use whenever more than one session or agent is to work at a time - a bug hunt, a batch of features, playtesters, a release's media and trailer agents, a wiki or docs fan-out - or when asked to spawn, split off, parallelize, or check on and merge other sessions' PRs.
+description: Run several sessions or subagents at once on Cyberworld Endless without waste - when to fan out and how far, what every brief carries (claims, time box, the machine's caps, when to merge), starting sessions from the right branch, keeping their PRs moving with a sweep of stale ones, checking what each reports, and cleaning up. Use whenever more than one session or agent is to work at a time - a bug hunt, a batch of features, playtesters, a release's media and trailer agents, a wiki or docs fan-out - or when asked to spawn, split off, parallelize, or check on and merge other sessions' PRs.
 ---
 
 # Orchestrating sessions and agents
 
 The owner pays for every token and waits on the slowest agent. You are the
 organizer: the work is split so the pieces never touch, each runs inside a
-time box, and their PRs merge as they go green. AGENTS.md's Claims and
+time box, and their PRs merge when ready. AGENTS.md's Claims and
 Merging sections are the rules this applies; this is how it is run.
 
 ## 1. How far to fan out
@@ -37,7 +37,7 @@ Merging sections are the rules this applies; this is how it is run.
   otherwise, and `main` is far behind `dev`. Pass `source_branch`, or have
   the brief reset the branch onto `origin/dev` before any edit. Agents
   with `isolation: worktree` start on `main`'s tip as well.
-- Waiting on a PR still in CI need not hold the batch: a base branch of
+- Waiting on a PR still in development need not hold the batch: a base branch of
   `dev` plus that PR, made without a checkout (`git merge-tree
   --write-tree` and `git commit-tree`), lets the others start from it.
 
@@ -51,12 +51,9 @@ Merging sections are the rules this applies; this is how it is run.
   named containers.
 - **Push first** (AGENTS.md): no local `build.py test` or `lint` before a
   push; locally only what needs the ROM.
-- **One CI watcher**: `gh run watch RUN --interval 180 --exit-status` in
-  background mode on its own PR, none on `dev` after a merge (you watch
-  `dev` once). Ten sessions watching at the default pace spent the
-  account's 5000 API calls in minutes. Nothing wakes a session on green
-  (the app's Auto-fix wakes it on red only), so the brief names the watch,
-  then the merge as AGENTS.md's Merging says.
+- **Merge when ready.** Follow AGENTS.md's Merging section. CI on
+  `dev` and PRs is advisory. Leave the platform checks to Release unless
+  the owner asks for a full build or the work needs one.
 - Where the owner's words started it, his words quoted, not your reading
   of them: a relayed "like ProtoMan's challenge" was built as the wrong
   thing (docs/game/tournament.md).
@@ -68,14 +65,11 @@ Merging sections are the rules this applies; this is how it is run.
   ignores it.
 - **The sweep**, about every half hour while sessions run (a
   session-only cron, set again in a new session): a PR is stale when it
-  sat green and unmerged 20 minutes or more, a failed check is untouched,
-  it conflicts with `dev`, or it has no checks on its head (a run stuck
-  queued: `gh workflow run CI --ref BRANCH`). Message the session that
-  owns it directly, found by branch in the linked sessions. Skip the
-  owner's drafts, sessions working right now and those waiting on him.
-  A green PR of a session you started merges by your hand once that
-  session is idle; a PR of a session you did not start is never yours to
-  merge.
+  has been ready for at least 20 minutes or conflicts with `dev`.
+  Message the session that owns it directly, found by branch in the
+  linked sessions. Skip drafts, sessions working right now and those
+  waiting on the owner. Merge a ready PR of a session you started once
+  that session is idle. Leave other sessions' PRs to their authors.
 - Several PRs ready together merge in AGENTS.md's Merging order, all
   merged locally first.
 

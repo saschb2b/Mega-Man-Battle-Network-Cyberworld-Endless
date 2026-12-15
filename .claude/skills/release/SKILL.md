@@ -79,17 +79,25 @@ the last trailer everywhere; the notes open with it.
   0.21.0 at the first hit; docs/devtools/old-checkpoint.md). A FAIL is
   fixed before the tag; its lists say what the old state still held.
 
-## 5. Main and the tag
+## 5. Main, the tag and manual publication
 
-- Push dev and wait for its CI green (`gh run watch ID --exit-status` in the
-  background).
-- Bring dev to main by fast-forward (`git push origin SHA:main`, `git branch
-  -f main SHA`; no checkout needed), check `git diff dev main` is empty,
-  then tag it annotated "Cyberworld Endless X.Y.Z (beta)" and push the tag.
-- A flaky job (the iOS Simulator's check, a server timing test) is rerun
-  with `gh run rerun ID --failed`, after looking at why.
+- Use the exact `dev` commit with its generated files in step. The nightly's
+  unit tests alone do not qualify a release. For an optional rehearsal,
+  `gh workflow run CI --ref dev` checks the game platforms without publishing.
+- Fast-forward `main` to that SHA. If the generated commit carries
+  `[skip ci]`, use an empty follow-up commit so the Pages push runs.
+  Confirm the tree on `main` matches the candidate. Tag that exact commit
+  with the annotated `vX.Y.Z` tag and push the tag.
+- With the owner's release go-ahead, run
+  `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. Only this manual
+  run publishes. It checks that the tag and `main` both match the run's
+  SHA before building and again before publication. It runs the checks,
+  game builds, server builds, deployment tests and Flatpak build itself.
+- Inspect any failure. Re-run failed jobs for a transient failure. For
+  a fix, promote the corrected commit and move only an unpublished tag
+  as in [lessons.md](lessons.md). Dispatch Release again from `main`.
 
-## 6. After the tag
+## 6. After publication
 
 - Check the release: its title, latest, its assets (the IPA,
   `altstore-source.json` and, from 0.22.0, `update.json` among them: the

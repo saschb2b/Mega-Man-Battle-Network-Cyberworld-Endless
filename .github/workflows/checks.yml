@@ -1,0 +1,83 @@
+# CI calls this for feedback. Release asks for every check on its own SHA.
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: false
+      release:
+        type: boolean
+        default: false
+      public_wss:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOCKER_CONTEXT_NAME: ""
+  CYBERWORLD_TEST_PUBLIC_WSS: ${{ inputs.public_wss && 'true' || 'false' }}
+
+jobs:
+  lint:
+    if: github.event_name == 'pull_request' || inputs.full
+    name: Lint scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shell scripts
+        run: shellcheck -S warning linux/install.sh docker/mgba.sh docker/gpsp.sh docker/sdl2.sh docker/appimage.sh tools/android_key.sh ios/deps.sh
+      - name: Python
+        run: python3 -m py_compile build.py tools/*.py
+      - name: Workflows
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 120 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+  code:
+    if: github.event_name == 'pull_request' || inputs.full
+    # (issue #19: each against its baseline in tests/lint, which only shrinks)
+    name: Code checks (analyzer, unreached functions, complexity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 2 }   # a pull request's merge and dev's tip under it: tools/generated.py compares the two
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile, tag: cyberworld-build }
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile.portmaster, tag: cyberworld-portmaster }
+      - run: python3 build.py lint
+      - name: Check the release's generated files
+        if: inputs.release
+        run: python3 tools/generated.py check --strict
+
+  test:
+    name: Unit tests (sanitizers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/image
+        with: { dockerfile: Dockerfile, tag: cyberworld-build }
+      - run: python3 build.py test
+      - name: The Arena's base, two linked cores and their snapshot, builds
+        if: inputs.full
+        run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src cyberworld-build make online-pair WERROR=1
+      - name: Native transport runtime and hostile-server checks
+        if: inputs.full
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src cyberworld-build make online-transport WERROR=1
+          docker run --rm -u "$(id -u):$(id -g)" -e CYBERWORLD_TEST_PUBLIC_WSS -v "$PWD:/src" -w /src cyberworld-build python3 tests/test_online_transport.py
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.full
+        with:
+          name: online-transport-linux
+          path: .build/online-transport/report.json
+          retention-days: 14

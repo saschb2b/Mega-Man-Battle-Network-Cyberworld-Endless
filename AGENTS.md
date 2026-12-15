@@ -303,8 +303,8 @@ back to him. His design calls on each feature are in its concept (an
 "owner's calls" or "decisions" section); these hold everywhere.
 
 - **Work on without asking.** Pick the next step from the evidence,
-  automatically open a PR targeting `dev` and arm GitHub auto-merge on
-  green (`gh pr merge N --auto --merge --match-head-commit SHA --delete-branch`),
+  automatically open a PR targeting `dev` and merge its pushed head
+  when ready (`gh pr merge N --merge --match-head-commit SHA --delete-branch`),
   and make a visual choice within these rules by eye, saying why in the
   report. Stop for him only where a change decides how the game plays
   (rules, balance, a cap), reverses one of his calls, or is risky or
@@ -404,39 +404,28 @@ two claims meet (`tools/claims.py`; docs/project/claims.md).
 
 ### Merging
 
-The owner does not merge. Once a branch's local checks and **Checked**
-list are done, automatically open a pull request targeting `dev` and arm
-GitHub auto-merge pinned to the pushed commit:
+The owner does not merge. Open a pull request targeting `dev`. Once
+the local checks and **Checked** list are done, resolve conflicts and
+review threads, then merge the ready PR pinned to the pushed commit.
 
 ```sh
-gh pr merge N --auto --merge --match-head-commit SHA --delete-branch
+gh pr merge N --merge --match-head-commit SHA --delete-branch
 ```
 
-`dev` has an active branch ruleset (`dev CI gate`) requiring the single
-`CI gate` check from `.github/workflows/ci.yml` (with repository
-`allow_auto_merge` and `delete_branch_on_merge` enabled). GitHub holds the
-merge while `CI gate` is pending and merges automatically with a merge
-commit the moment it turns green, as long as there is no conflict with
-`dev` and no review comment left unanswered. If a check fails, fix it on
-the branch, push, and re-arm `--auto` pinned to the new head commit; a
-check that cannot be made green goes back to the owner with why, unmerged.
+The owner made CI advisory on 15 December 2026. The `dev CI gate` ruleset
+is disabled. Do not wait on Actions or dispatch builds to merge. Keep
+drafts as drafts until their work is ready. Full checks and platform
+builds must pass on the release commit before publication.
 
-One exception (the owner's call, 2026-11-24): a macOS or iOS job that
-never started, queued or cancelled with no step run, does not hold a
-pull request whose other checks are green (`CI gate` accepts `skipped` or
-`cancelled` for `macos` and `ios`, while still failing on any actual
-failure). `dev`'s CI on the merge is that build, and a red there is the
-merging session's to fix at once.
-
-**A PR brings `dev` in only when it must.** Every time costs a commit, a
-run of CI and a wait, and in a month 261 of `dev`'s 600 merge commits
+**A PR brings `dev` in only when it must.** Every time costs a commit and a
+run of CI. In one month 261 of `dev`'s 600 merge commits
 were one (docs/project/merging.md has the count and what conflicted).
 
 It must, when:
 
 - **GitHub calls it conflicting** (`gh pr view N --json mergeable`): git
   found a conflict in a file a person writes. Bring `dev` in, resolve
-  it, and wait for green on the new commit.
+  it and check the resolution on the new commit.
 - **It needs what merged since:** it calls, reads or tests something
   another PR changed, or takes a counted value another PR took too
   (`RUN_MAGIC`, an id, a slot, a free-space region, the economy's
@@ -464,11 +453,9 @@ It does not, when:
 After each merge `dev`'s workflow commits what the tools write
 ("Generated files, written from ...", by `github-actions[bot]`), so
 `dev`'s tip is often that commit; it changes no file a branch changes.
-Where the workflow fails, `dev`'s commit shows it, and it is fixed
-before anything else merges. `dev`'s CI on the merge also builds the
-platform targets the pull request's own run left out
-(docs/code/platforms.md, CI on a pull request): the session that merged
-watches that run, and a red there is its to fix at once.
+Repair a failed generation so the release can verify the written files.
+The nightly uses a successful unit test run on `dev`. A later merge can
+supply that result.
 
 Several PRs open at once, in one session's hands, are merged so that the
 least waits and the least is done twice:
@@ -485,15 +472,10 @@ least waits and the least is done twice:
    file with, then the rest from the fewest shared files to the most;
    between two that tighten the run (prices, heals, sinks, battles), the
    one the statistics measure first.
-3. **Merge the first** as soon as its checks are green. Each next one
-   merges as it stands where GitHub calls it mergeable and step 1 showed
-   no clash with what went before; otherwise bring `dev` in, reuse step
-   1's resolution, and set counted values anew. A PR whose only change
-   since its green checks is `dev` brought in, its resolution in text
-   alone or tested in step 1, merges at once without waiting on CI
-   again; any other change waits for green.
-4. **After the last**, `dev`'s own CI on the merge is the check of the
-   whole: a red there is fixed before anything else merges.
+3. **Merge each ready PR** as it stands where GitHub calls it mergeable
+   and step 1 showed no clash with what went before. Otherwise bring
+   `dev` in, reuse step 1's resolution and set counted values anew.
+   Check any new resolution before merging the updated head.
 
 A merged branch goes: deleted on GitHub and here, its worktree
 (`.claude/worktrees/`, `.build/`) removed once it holds no changes. At
@@ -579,22 +561,16 @@ The desktop and browser builds' differences are
 [docs/devtools/play.md](docs/devtools/play.md); `tools/romlab`
 [docs/devtools/romlab.md](docs/devtools/romlab.md).
 
-CI runs without a ROM: it builds every target with `-Werror`
-(`WERROR=1`, set when `CI` is) on each push to `dev` and `main`; a pull
-request builds the Linux desktop, PortMaster, Windows and the 3DS, and
-the other nine (Switch, Vita, PSP, PS4, PS5, Android, macOS, iOS, the
-browser) only where its change can reach them: their own folder, the
-Makefile, `build.py`, `docker/`, `.github/`, `shared/`, or a source file
-that holds a system's own code (`tools/ci_changes.py`;
-docs/code/platforms.md, CI on a pull request). So `dev`'s CI on the
-merge is where a pull request's left-out targets are built: a red there
-is the merging session's to fix at once. To build them all on a branch
-before merging, `gh workflow run CI --ref BRANCH`. CI runs `build.py lint` and
-`tests/test_core.c`, `tests/test_backup.c`, `tests/test_saves.c`,
-`tests/test_transfer.c`, `tests/test_discovery.c` and `tests/test_mapslot.c` under the
-sanitizers, then `tests/test_add_to_steam.py`; its android job runs
-`tests/test_android_saves.py`. Everything that needs the game (captures, autopilot, atlas,
-pacing) stays local.
+CI runs without a ROM (docs/code/platforms.md, CI on a pull request).
+Ready PRs get script lint, `build.py lint` and `build.py test` with
+sanitizers. A push to `dev` runs the unit tests for the nightly. A push
+to `main` also builds and deploys Pages. For a deliberate test of all
+game platforms with `-Werror`, run `gh workflow run CI --ref BRANCH`.
+The Server workflow checks server packaging and deployment by hand.
+Both sets of checks run in the manual Release workflow on `main` before
+it publishes the tested files. A tag push alone publishes nothing.
+Everything that needs the game (captures, autopilot, atlas, pacing)
+stays local.
 
 ### Push first: CI's checks are CI's
 
@@ -606,13 +582,11 @@ again after each time `dev` was brought in (the owner's call, 2026-11-24:
 
 - **Push as soon as the change does what it should** in the one look that
   shows it (the capture, the scenario, the test written for it). Open the
-  PR then, a draft while its own checks still run. CI's red is the report:
-  `gh pr checks N`, `gh run view RUN --log-failed`, the fix in the next
-  push. The app's Auto-fix wakes the session on a red; nobody polls.
-- **Here, only what CI cannot do:** what needs the ROM (scenarios,
+  PR then, a draft while local work is still in progress. Mark it
+  ready once that work is complete. A ready PR starts advisory CI.
+- **Here, only what CI cannot do.** Run what needs the ROM (scenarios,
   captures, `tiles`, `town`, `pacing`, `economy`, `xdiff`, `mp2k_verify`,
-  an autopilot run) and a look by eye. They run while CI runs, not before
-  the push.
+  an autopilot run) and look by eye.
 - **As much of it as the change reaches.** While working, the scenarios of
   the part touched, by name. The whole set (`build.py scenarios`) once, on
   the commit that is to merge, and not again because `dev` was brought in,
@@ -658,7 +632,7 @@ again after each time `dev` was brought in (the owner's call, 2026-11-24:
 | PS5 build | `build.py ps5` (its zip's folder, `param.json` and signed `eboot.bin` checked as CI does; `sce_sys/param.json`'s contentVersion raised with each release, `build.py lint` holding it to the CHANGELOG's version); on a jailbroken PS5 with ShadowMountPlus (ps5/README.md, Testing on a PS5): the folder in `/data/homebrew/`, `log.txt`'s `ps5:` and `emu:` lines, NEW GAME to the first layer, Cross as A, the gate to the Net Square and a NetBattle, the statistics' question, an update over the folder keeping the saves; the title ID stays `CWEN00001` |
 | PortMaster port | `build.py package`; `build/port/cyberworld` copied into a PortMaster-New checkout's `ports/` passes its `tools/build_release.py --do-check` and `tools/build_gameinfo.py`; the binary asks for glibc 2.30 at most (CI checks); a device run; a new PortMaster-New pull request needs the testing its template lists (ArkOS, AmberELEC, ROCKNIX, muOS, Knulli; 640x480 and larger) |
 | Linux packaging | `build.py linux`; the AppImage and the `.deb` in a clean distribution container (first start without a ROM, the menu entry, a start with one); `--add-to-steam` with `HOME` at a made-up Steam folder |
-| Release | A new trailer where the release earns one (Trailers), made before the tag; `sce_sys/param.json`'s contentVersion set to the new version's (ps5/README.md, lint fails until it is); `python3 tools/old_checkpoint.py` (the last two releases' runs continued by this build go on: a battle won, the next layer reached; docs/devtools/old-checkpoint.md); `build.py release`, the Linux AppImage, `.deb` and archive each started fresh; tag `vX.Y.Z` on `main`; after the release is published, the PS5 zip's update to Prospero Store's catalog (ps5/README.md, Submitting to Prospero Store), the itch.io page in step (docs/project/itch.md, Each release): its files (`python3 tools/itch.py push`), its devlog post (`tools/itch.py devlog`, posted on itch, `tools/itch.py record --post`), and `tools/itch.py check` in step; `build.py lint` fails the next release's work while a release lacks its post; runs on real devices are the owner's, after the release, and no blocker |
+| Release | A new trailer where the release earns one (Trailers), made before the tag; `sce_sys/param.json`'s contentVersion set to the new version's (ps5/README.md, lint fails until it is); `python3 tools/old_checkpoint.py` (the last two releases' runs continued by this build go on: a battle won, the next layer reached; docs/devtools/old-checkpoint.md); `build.py release`, the Linux AppImage, `.deb` and archive each started fresh; tag `vX.Y.Z` on `main` and manually run `gh workflow run release.yml --ref main -f tag=vX.Y.Z`; after the release is published, the PS5 zip's update to Prospero Store's catalog (ps5/README.md, Submitting to Prospero Store), the itch.io page in step (docs/project/itch.md, Each release): its files (`python3 tools/itch.py push`), its devlog post (`tools/itch.py devlog`, posted on itch, `tools/itch.py record --post`), and `tools/itch.py check` in step; `build.py lint` fails the next release's work while a release lacks its post; runs on real devices are the owner's, after the release, and no blocker |
 
 ### Long commands and round trips
 

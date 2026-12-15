@@ -3,7 +3,7 @@ type: Process
 title: "Merging in parallel"
 description: "How pull requests made side by side stay out of each other's way: what conflicted when `dev` was brought into a branch, measured; the files a tool writes, which `dev`'s workflow commits and no branch does (`tools/generated.py`); the registries kept a file an entry (`tools/shards.py`); the log folded from a file a change (`tools/log_fold.py`); what a branch does when it meets any of them; when a branch brings `dev` in, what that saves and what still conflicts."
 tags: [project, process, git, ci]
-generated: { by: antigravity/gemini, at: 2026-12-10T13:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:02:16Z }
 sources:
   - { id: merges, title: "origin/dev's last 600 merge commits (6 October to 11 November 2026), each merge of dev into a branch redone with git merge-tree", resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/commits/dev" }
   - { id: pr387, title: "Pull request #387 at 62c907ac against dev at dbecd569: GitHub's CONFLICTING, docs/log.md the only file", resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/pull/387" }
@@ -78,31 +78,30 @@ All three tools need no ROM and nothing outside git, so a workflow can run
 them: `.github/workflows/generated.yml` runs `python3 tools/generated.py
 write` after each push to `dev` and commits what changed, as
 `github-actions[bot]`, pushing with the `GENERATED_DEPLOY_KEY` deploy key
-(which bypasses the `dev CI gate` ruleset) and `[skip ci]` so its own push
-starts no other workflow. Where it fails, `dev`'s commit shows it red, and
-the files stay as they were until the next push.
+and `[skip ci]` so its own push starts no other workflow. Where it fails,
+the files stay as they were until the next successful run.
 
-## Armed auto-merge (`dev CI gate`)
+## Merging a ready pull request
 
-The repository has `allow_auto_merge` and `delete_branch_on_merge` enabled,
-and an active ruleset (`dev CI gate`) on `refs/heads/dev` requiring the
-single `CI gate` check from `.github/workflows/ci.yml` (`strict: false`, so
-parallel PRs do not need to merge `dev` back in whenever another PR lands).
-Because `ci.yml` skips untouched platform jobs via `Which platforms`, `CI gate`
-aggregates all jobs with `if: always()`: core jobs must succeed, conditional
-Linux/Docker jobs must succeed or be skipped, and macOS/iOS jobs may be
-skipped or cancelled unrun (failing on any actual failure). Sessions open a
-PR targeting `dev` and immediately arm `gh pr merge N --auto --merge
---match-head-commit SHA --delete-branch` so GitHub merges automatically
-the moment `CI gate` turns green.
+On 15 December 2026 the owner moved the required checks to the
+[manual release on main](../code/platforms.md#publishing-a-release).
+The repository's `dev CI gate` ruleset is disabled. A pending or failed
+check on an existing PR no longer holds the merge. The draft state,
+review threads and conflicts still belong to the author.
 
-What `build.py lint` held before is still held:
+Once local checks are done, resolve conflicts and review threads and
+merge the ready PR at the head just checked. Use
+`gh pr merge N --merge --match-head-commit SHA --delete-branch`.
+The repository deletes merged branches automatically. A new push needs
+a fresh look at the head before merging.
+
+### Generated file checks
 
 | Check | Where now |
 | --- | --- |
-| Every name in `bn6.h`, `bn5.h` and `bn4.h` described; the ledger's shape; the words files readable | `build.py lint` and `build.py test` on every branch (`--lint` of each tool) |
-| The written files in step with their sources | The workflow, right after writing (`tools/generated.py check --strict`); `build.py lint` on `main`, on a tag and on a pull request to anything but `dev` (a release's) |
-| No branch changes a written file | `build.py lint` on every branch, new: against the commit the branch left `dev` at (in CI, against `dev`'s tip under the pull request's merge). A branch that changes a tool itself (`tools/re_status.py`, `tools/symbols.py`, `tools/voice_catalog.py`) writes that tool's files, and is held to their being in step instead |
+| Every name in `bn6.h`, `bn5.h` and `bn4.h` described; the ledger's shape; the words files readable | `build.py lint` and `build.py test` on ready PRs (`--lint` of each tool) |
+| The written files in step with their sources | The generator and Release run `tools/generated.py check --strict`. A PR targeting a branch other than `dev` gets the same check in `build.py lint`. |
+| No branch changes a written file | `build.py lint` compares each ready PR with the base commit under its test merge. A branch that changes a tool itself (`tools/re_status.py`, `tools/symbols.py`, `tools/voice_catalog.py`) writes that tool's files, and is held to their being in step instead |
 
 The counts of bn6f's functions on the Symbols page (its second marked
 part) are not among them: only `tools/symbols.py --full` writes them, from
@@ -278,12 +277,12 @@ two such merges the hash was neither branch's. It conflicted in 13 of the
   make is past the recorded one (a bump was added: the record follows
   after the merge). They fail where generation changed and no bump was
   added, and name the file to add. `build.py lint` holds the files well
-  formed and, on `main`, the record at the tree's make.
+  formed. Release checks that the record matches the tree's make.
 
 Between a merge that bumps and the workflow's commit after it, `dev`'s
 make is past its record, and a change to generation without a bump would
-pass there; the workflow's run is a few minutes, and a red one is fixed
-before anything else merges.
+pass there. Repair a failed generation promptly so the recorded hash
+catches up before release.
 
 Not built, and still as [What it saves, and what is left](#what-it-saves-and-what-is-left)
 has them: the counts `tests/test_core.c` asserts, the free space's regions
@@ -296,8 +295,8 @@ in when GitHub calls its pull request conflicting, which now means a
 conflict in a file a person writes, or when it needs what merged since (a
 function another branch changed, a counted value another took). It does
 not because `dev` moved: GitHub merges a pull request without conflict
-however old its base, and `dev`'s own CI on the merge checks the two
-together.
+however old its base. CI tests the integrated tree on `dev` for the
+nightly.
 
 ## What it saves, and what is left
 
