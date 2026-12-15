@@ -64,7 +64,7 @@ const JukeSong jukebox_songs[] = {
 	{ 1, 0x0D, JUKE_STORY, "Sorrow" },
 	{ 1, 0x0E, JUKE_STORY, "Hope" },
 	{ 1, 0x0F, JUKE_STORY, "Transmission" },
-	{ 1, 0x06, JUKE_STORY, "Beach Day" },
+	{ JUKE_BN5, JUKE_BEACH_DAY, JUKE_STORY, "Beach Day" },
 	{ 1, 0x23, JUKE_STORY, "Challenge" },
 	{ 1, 0x01, JUKE_SCREENS, "Title" },
 	{ 1, 0x1E, JUKE_SCREENS, "NaviCust" },

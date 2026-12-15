@@ -1,8 +1,8 @@
 """A guardian from his arena's door to the way on, by the autopilot: the
 run saved at the door, his title card naming him, his words, the fight,
-his last word and log-out, his Guardian Data (five HPMemory, MegaMan's HP
-restored, the program draft), the barrier opening only once it is taken,
-and the pad home to Lan's HP after the act."""
+his last word and log-out, his Guardian Data (five HPMemory and the program
+draft), the exit pad opening only once it is taken, and the full heal when
+he gets home to Lan's HP after the act."""
 
 # (onehit: a short fight; quiet: no random battle on the way to his arena)
 START = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet'
@@ -39,7 +39,7 @@ STEPS = [
     ('expect', 'exitpad=shut'),               # not before his data is taken
     ('until', 'screen=reward-pick', 2000),
     ('expect', 'pick=draft'),
-    ('expect', 'hp=200/200'),                 # five HPMemory, and his HP restored
+    ('expect', 'hp=100/200'),                 # the Prog patched him to 100. Only his max rises here
     ('repeat', 'wait 6', 'staging=opening', 200),
     ('expect', 'data=taken'),
     ('expect', 'exitpad=shut'),
@@ -53,5 +53,8 @@ STEPS = [
     ('expect', 'guardian=HeatMan done'),
     ('until', 'where=town', 1200),            # the act's end: home
     ('until', "place=Lan's HP", 600),
-    ('expect', 'hp=200/200'),
+    ('expect', 'hp=100/200'),
+    ('until', 'talk=director', 600),
+    ('until', 'hp=200/200', 600),             # the full heal as the greeting ends
+    ('expect', 'talk=none'),
 ]

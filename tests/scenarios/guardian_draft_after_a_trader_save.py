@@ -22,5 +22,5 @@ STEPS = ARRIVE + TRADED[len(ARRIVE):TRADED.index(('expect', 'programs=20')) + 1]
     ('until', 'battle=guardian', 6000),
     ('until', 'screen=reward-pick', 8000),
     ('expect', 'pick=draft'),                 # (the player's: a full board of the played game's, no program fit)
-    ('expect', 'hp=200/200'),                 # the run's own MegaMan: 100, and five HPMemory
+    ('expect', 'hp=100/200'),                 # the run's own MegaMan: 100, and five HPMemory
 ]

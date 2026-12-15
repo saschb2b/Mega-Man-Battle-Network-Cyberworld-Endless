@@ -8,7 +8,7 @@
  *   had before the cap hid it is kept in the entry's spare byte (0 in
  *   BN6's entries), so a row bought is never given back;
  * - LAYER_HP_CAPPED_FLAG is set, which a Guardian Data's script reads to
- *   give its heal without the HPMemory (reward_words.c);
+ *   skip the HPMemory (reward_words.c);
  * - a rich Mystery Data that holds an HPMemory holds its stand-in, a chip
  *   three tiers up (LayerObjs.md_rich), in its content in the ROM copy,
  *   and the HPMemory again below the cap (a DarkChip's price takes max HP

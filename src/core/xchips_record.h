@@ -93,6 +93,8 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]);
  * codes, class and MB, no power, Null, inert, BN6's blank art. */
 void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[3], uint8_t out[XREC_SIZE]);
 
+int xrec_abc_compare(const char *a, const char *b);
+
 /* The folder editor's ABC place for a chip named `name`: the place of the
  * chip of `n` whose name comes last before it (case aside; a tie the editor
  * breaks by id), skipping places of 0 (none: DarkChips, pseudo-chips); 1
@@ -104,6 +106,9 @@ uint16_t xrec_abc_place(const char *name, const char *const *names, const uint16
  * icon of BN6's has it), any of 10-15 as BN6's nearest of 1-9 */
 void xrec_icon_colours(const uint8_t bn5_pal[32], const uint8_t bn6_pal[32], uint8_t map[16]);
 void xrec_icon_recolour(uint8_t icon[0x80], const uint8_t map[16]);
+
+/* Put the partner's heart on the centre of a 16 by 16 chip icon. */
+void xrec_heart_icon(uint8_t *out);
 
 /* The battle deck (`n` u16 entries, chip | code << 9, 0xFFFF after the
  * chips) with the chips whose bit `sits` has (a bit per id, 512) taken out,

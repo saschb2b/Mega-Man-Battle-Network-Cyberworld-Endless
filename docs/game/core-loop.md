@@ -3,7 +3,7 @@ type: Design
 title: "The core loop, reviewed"
 description: "The core loop reviewed in October 2026 with the game-design skill, a team of six analysts, a devil's advocate and the players' own statistics: what works, what it lacks, what has grown, the next evolution's phases, what it freezes and the owner's decisions."
 tags: [game, core-loop]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T01:10:05Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
 sources:
   - id: umami
     resource: "umami.saschb2b.com, site Cyberworld Endless: run-start, run-end, guardian and online events"
@@ -60,7 +60,10 @@ Every source agrees on one small core:
   death-as-story: the copies learn from every fight, so repetition is the
   plot.
 - **Variety, not power, at the meta.** Folders, Cross starts, the threat
-  staircase, helpers as the chosen exception. Hades II is the warning
+  staircase, helpers as the first exception. On 15 December 2026 the
+  owner chose a second one. A [virus partner](virus-partner.md) keeps
+  its earned form and full strength in the same single Mega slot.
+  Hades II is the warning
   for the other road: its most cited friction was gathering, many
   currencies and features behind recipes, and Supergiant spent patches
   reducing it. No gathering, no crafting gates, no meta currency, ever.

@@ -26,8 +26,10 @@ def data(options):
         ('until', 'exitpad=open', 3000),      # taken: the way on
         ('expect', 'data=taken'),
         ('expect', 'barrier=open'),
-        ('expect', 'hp=200/200'),
+        ('expect', 'hp=100/200'),
         ('until', 'where=town', 1200),
+        ('until', "place=Lan's HP", 600),
+        ('until', 'hp=200/200', 900),
     ]
 
 
@@ -64,9 +66,10 @@ OPENING = [
     ('expect', 'barrier=open'),
     ('expect', 'camera=megaman'),
     ('expect', 'guardian=HeatMan done'),
-    ('expect', 'hp=200/200'),
+    ('expect', 'hp=100/200'),
     ('expect', 'navis=1'),
     ('until', 'where=town', 1200),
+    ('until', 'hp=200/200', 900),
 ]
 
 # On seed 3 the line from HeatMan (140,-348) goes up-left. The

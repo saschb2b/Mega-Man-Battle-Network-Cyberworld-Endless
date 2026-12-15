@@ -15,9 +15,11 @@ def data(hp, rows):
         ('until', 'battle=guardian', 4000),
         ('until', 'screen=reward-pick', 6000),
         ('expect', 'pick=draft'),
-        ('expect', f'hp={hp}/{hp}'),
+        ('expect', f'hp=100/{hp}'),
         ('expect', f'pickrows={rows}'),
         ('expect', 'offers~bugfrags'),
+        ('until', "place=Lan's HP", 3000),
+        ('until', f'hp={hp}/{hp}', 900),
     ]
 
 

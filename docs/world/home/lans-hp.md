@@ -3,7 +3,7 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T10:59:17Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # Lan's HP after an act, the warp zone
@@ -16,8 +16,13 @@ approach. The PET and the save still name the whole place Lan's HP.
 
 ## 1. After an act: Lan's HP
 
-The last layer's exit plays the link warp to Lan's HP. AREA CLEAR, a
-word on the act and a save there follow. MegaMan is already healed.
+The last layer's exit plays the link warp to Lan's HP. MegaMan keeps
+his remaining HP through AREA CLEAR and his word with Lan. When the
+greeting closes, BN6's green numbers climb to his new maximum and the
+checkpoint records full HP. He shares one recovery sound with any
+[partner who rested](../../game/virus-partner.md#returning-home).
+A trip back to an old layer, another save or CONTINUE grants MegaMan
+no extra heal.
 R asks to jack out, as does walking back onto the blue pad. Lan can
 visit [Central Town](central-town.md) or go straight back through his
 PC. The short net ends at the Nest as before, with its second guardian

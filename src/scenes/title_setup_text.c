@@ -7,12 +7,16 @@
 #include "save.h"
 
 const char *setup_partner_note(char *buf, size_t n, int ai, int editing) {
-	if (editing) return "Left/Right   Chip code|A   Keep     B   Undo";
-	if (!ai) return "Pick a den partner.|One Mega slot.";
+	if (editing) return "Choose a chip code.|{A}Keep {B}Undo";
+	if (!ai) return "{<>}Choose a partner|One Mega slot. 4 sec.";
 	const PartnerHistory *h = &profile.den[ai];
-	if (!h->runs) return "Call to your row for 4s.|One Mega slot.|A   Pick a chip code.";
-	snprintf(buf, n, "1 Mega slot. A for code.|Last   %s  %u calls|%u finishes  %s", partner_rank(h->last_form),
-		h->last_calls, h->last_finishes, h->end == PET_WON ? "Cleared" : h->end == PET_LEFT ? "Retired" : "Deleted");
+	int form = partner_home_form(ai);
+	if (!h->runs) {
+		snprintf(buf, n, "%s   1 Mega   %dMB|Call time   4 sec.|{A}Pick code", partner_rank(form), partner_mb(form));
+		return buf;
+	}
+	snprintf(buf, n, "%s   1 Mega   %dMB|%u calls   %u KOs|{A}Pick code", partner_rank(form), partner_mb(form),
+		h->last_calls, h->last_finishes);
 	return buf;
 }
 
@@ -65,11 +69,11 @@ static const char *const words[] = {
 	"LOCKED",   /* SW_LOCKED */
 	"Seed",   /* SW_SEED */
 	"Random",   /* SW_RANDOM */
-	"A new net each time.|A: type a seed",   /* SW_SEED_RANDOM_NOTE */
+	"A new net each time.|{A}Type a seed",   /* SW_SEED_RANDOM_NOTE */
 	"Same seed, setup, ROMs and|version: the same net",   /* SW_SEED_NOTE */
 	"Opens nothing. No record",   /* SW_SEED_QUIET */
-	"Up or Down turns the digit.|Left or Right moves. A: done",   /* SW_SEED_EDIT_NOTE */
-	"B: as it was",   /* SW_SEED_UNDO */
+	"Up or Down turns the digit.|{<>}Move   {A}Done",   /* SW_SEED_EDIT_NOTE */
+	"{B}Undo",   /* SW_SEED_UNDO */
 };
 const char *setup_word(SetupWord w) {
 	_Static_assert(sizeof words / sizeof *words == SW_COUNT, "a word for each SetupWord");

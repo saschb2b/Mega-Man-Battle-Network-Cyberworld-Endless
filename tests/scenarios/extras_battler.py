@@ -52,6 +52,17 @@ CHOICE = [('repeat', 'press A; wait 30', 'potchoice=up', 30), ('do', 'wait 20')]
 # (the dev menu's "Win this battle", its fifth row)
 WIN = 'hold SELECT 4; hold SELECT+R 4; wait 6; press DOWN; press DOWN; press DOWN; press DOWN; press A; wait 60'
 
+WITH_CARD = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth 4 --dev quiet,viruses=0x2'
+
+
+def delete_rare(enemy):
+    return [
+        ('do', f'foes {enemy}@52'), ('until', 'turn>=1', 1200),
+        ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>0', 600),
+        ('do', WIN), ('repeat', 'press A; wait 10', 'doing=map', 60), ('do', 'wait 8'),
+    ]
+
+
 MANY = {
     'card-given': dict(
         GUARDS="A profile's first Virus Battler gives the BtlrCard, Mettaur and Gunner on it; his No costs nothing; the "
@@ -67,7 +78,7 @@ MANY = {
             ('repeat', NO, 'chat=closed', 60),
             ('do', 'wait 60'),
             ('expect', 'btlrcard=held'),
-            ('expect', 'virusdata=2'),
+            ('expect', 'virusdata=2'), ('expect', 'recruit~none'),
             ('expect', 'series=none'),
             ('expect', 'zenny=10000'),
             ('restart', '--scene title'),
@@ -151,20 +162,31 @@ MANY = {
             ('expect', 'vbprize=open'),
         ]),
     'rare-joins-the-card': dict(
-        GUARDS="With the card held, a Rare virus deleted for the first time puts its family on the card, and the profile "
-               'keeps it.',
-        START='--scene emu --seed 3 --run-depth 4 --dev quiet,viruses=0x2',
+        GUARDS="A new family travels from the card to the grass. SELECT pauses the picture. MegaMan can walk "
+               "through it. A Rare 2 of the same family on a later run gives no second arrival.",
+        START=WITH_CARD,
         STEPS=[
             *ARRIVE,
-            ('expect', 'btlrcard=held'),
-            ('expect', 'virusdata=2'),
-            ('do', 'foes B@52'),                          # the second family's first Rare
-            ('until', 'turn>=1', 1200),
-            ('do', 'wait 90; press START; wait 10; press A'),
-            ('until', 'custom>0', 600),
-            ('do', WIN),
-            ('repeat', 'press A; wait 40', 'doing=map', 40),
-            ('expect', 'virusdata=3'),
+            ('expect', 'btlrcard=held'), ('expect', 'virusdata=2'),
+            *delete_rare('B'),                          # Piranha's first Rare
+            ('expect', 'virusdata=3'), ('expect', 'recruit~card family 2 visible 1'),
+            ('do', 'press SELECT; wait 20'), ('expect', 'recruit~card family 2 visible 0'),
+            ('keep', 'recruit'), ('do', 'wait 160'), ('same', 'recruit'),
+            ('do', 'press SELECT'), ('keep', 'pos'),
+            ('do', 'hold UP+RIGHT 22'), ('moved', 'pos', '>=10'),
+            ('repeat', 'wait 3', 'recruit~warp family 2 visible 1', 20),
+            ('do', 'wait 30'), ('expect', 'recruit~den family 2 visible 1'),
+            ('do', 'wait 86'), ('expect', 'recruit~none'), ('expect', 'doing=map'),
+            ('restart', WITH_CARD), *ARRIVE,
+            ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
+            *delete_rare('C'), ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
+        ]),
+    'rare-two-first': dict(
+        GUARDS="A Rare 2 is also a first encounter. Leaving during the arrival keeps the data and clears the animation.",
+        START=WITH_CARD,
+        STEPS=[
+            *ARRIVE, *delete_rare('C'), ('expect', 'recruit~card family 2 visible 1'),
+            ('restart', WITH_CARD), *ARRIVE, ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
         ]),
     'off': dict(
         GUARDS="The setup's Virus Battler switched off: none on the layer, where the dev switch would put one on every layer.",

@@ -6,6 +6,9 @@
 
 #include <stddef.h>
 
+/* The partner's current form and health in the native chip card. */
+void xchips_text_partner(char lines[3][16], int form, int hp, int max);
+
 /* Its name, by BN5's chip id ("BN5-12": its number there) */
 void xchips_text_name(int bn5, char *out, size_t n);
 /* Its description, three lines as the folder's box shows them (nine

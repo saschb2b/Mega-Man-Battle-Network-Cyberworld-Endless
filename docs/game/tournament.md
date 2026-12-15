@@ -3,7 +3,7 @@ type: Design
 title: "The tournament"
 description: "The tournament, BN4's tournaments as a rare event on a layer: on an act's first layer, about one act in four, a Mr.Prog runs one off the way, entered once or left alone as the rival's duel is; three Navis in a row on BN4's bracket, MegaMan's HP carried, a lost round leaving 1 HP and not ending the run, the prize its champion's alone; and it evolves, each one a run wins raising the next through BN4's four titles with harder rounds, a larger prize and a rematch. Its design, the owner's calls, its history in the guardian's place (5 to 30 November 2026) and as built (where BN4's ROM is read; BN6's and BN5's Navis and BN4's twelve proved ones its entrants)."
 tags: [game, design, tournament, bn4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:05:28Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 sources:
   - id: owner
     resource: "The owner's call 2 of 4 November 2026, docs/multirom/bn4.md, The owner's calls"
@@ -745,7 +745,7 @@ layer with the HP it left.
 Only its champion is paid, after the final and the bracket that shows
 MegaMan under its crown: the Mr.Prog's word ("MEGAMAN WINS THE DEN BATTLE
 TOURNAMENT!"), the Navi chips of the rank in BN6's own "MegaMan got:"
-boxes, and a full heal, unsaid as a guardian's is. BN4 has no screen of
+boxes, and a full heal for the champion. BN4 has no screen of
 its own for a winner that the project found ([The tournament's screens in
 BN4](../multirom/bn4-tournament.md), What BN4 shows: the ceremony is its
 stage's cutscene, and four of its sixteen main modes are not

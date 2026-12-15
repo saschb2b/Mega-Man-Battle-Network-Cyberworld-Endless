@@ -219,6 +219,15 @@ static void install_hooks(void) {
 	if (!xchips_shown_install()) fprintf(stderr, "chips: no hook on the PET's computed powers: a moved SP's card reads past BN6's Navis\n");
 }
 
+static void install_vp_mark(void) {
+	uint8_t mark[0x60];
+	chips_vp_mark(mark, false);
+	emu_write(BN6_CHIP_FONT + BN6_MARK_VP * BN6_CHIP_GLYPH, mark, BN6_CHIP_GLYPH);
+	chips_vp_mark(mark, true);
+	emu_write(BN6_CHAT_FONT + BN6_MARK_VP * sizeof mark, mark, sizeof mark);
+	emu_write8(BN6_CHAT_FONT_WIDTHS + BN6_MARK_VP, 8);
+}
+
 static bool install(void) {
 	if (!emu_ready() || !R.data || !R.layout) return false;
 	/* (BN5's chips' moved code where its ROM is read: the families its moved chips' records name; again it does nothing) */
@@ -242,6 +251,7 @@ static bool install(void) {
 	}
 	claims_begin("the chip registry (xchips_install.c)");
 	write_all(img, len);
+	install_vp_mark();
 	/* (BN6's own records where the game reads them now, as a range moved: what reads BN6's record at its own place, a
 	 * trace or the differential's pokes, reads the copy) */
 	xv_moved_add(ref_value(0, true), CHIPS_RECORDS, CHIPS_BN6_RECORDS * BN6_CHIP_RECORD_SIZE);

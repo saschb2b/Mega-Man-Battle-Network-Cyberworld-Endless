@@ -3,7 +3,7 @@ type: Design
 title: "Home's design"
 description: "Home's design by the game-design skill: the old town's faults, two homes (Central Town for Lan, Lan's HP for MegaMan), the prepare-or-press-on dialectic, the loop stack, its patterns and what must not move home."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T03:45:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # Home's design
@@ -93,8 +93,9 @@ next dive, zenny spent at home is not carried to the net's dealers.
 - **A required town.** The town is for errands; a dive straight through
   Lan's HP never needs it.
 - **Long chats.** One line a person, shorter for returning players.
-- **A heal that matters.** The trips heal as BN6's jack-out and jack-in
-  do, after a guardian who healed already.
+- **Repeatable healing.** The act earns a single full heal. It lands
+  [as the greeting ends](lans-hp.md). Taking another trip, saving again
+  or visiting the den gives MegaMan no further HP.
 - **Free farming.** Going back is priced by the clock; one job at a time.
 
 ## No way home mid-act

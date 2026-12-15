@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # The structure
@@ -41,9 +41,10 @@ Every act keeps three layers and gets a fixed rhythm:
 | Second | The full band; a marked Server challenge may appear | Net Dealer and Recovery Mr. Prog, always |
 | Third | The full band | Heal and Net Dealer before the arena, then the guardian |
 
-Beating the guardian heals MegaMan fully and gives the reward (see
-[Growth](#growth)). The act card names the area and its guardian, so the
-player can prepare the folder for it.
+The guardian leaves its reward (see [Growth](#growth)). A trip to
+[Lan's HP](../../world/home/lans-hp.md) after the act restores MegaMan
+to full HP. The act card names the area and its guardian, so the player
+can prepare the folder for it.
 
 ## Targets per act
 
@@ -251,7 +252,11 @@ drawn runs every guardian lies in its act's band (`build.py pacing`).
 
 MegaMan reaches about 100 HP more per act:
 
-- A guardian gives 5 HPMemory (+100) in place of 3, and heals MegaMan fully.
+- A guardian gives 5 HPMemory (+100 max HP) in place of 3. On an act
+  clear the crystal leaves current HP alone. The greeting at home ends
+  with a full heal, before the checkpoint. A guardian on a route that
+  continues directly, like the first of two in the short Nest, still
+  heals at the crystal. The run's last guardian gives only his chip.
 - A guardian also gives its own Navi chip at the version fought (V1, EX,
   SP). Beating a Navi and getting its chip is Battle Network's own reward.
 - From act 2 on, 15% of the rich Mystery Data (the best of three
@@ -345,8 +350,8 @@ Their scripts and contents are made with the layer or the visit, before a
 CONTINUE's state is loaded, so the director reads the cap as the game runs
 (`src/director/director_hp_cap.c`, each frame):
 
-- **A guardian's Guardian Data** gives its heal and no HPMemory: its script
-  holds the boxes twice, and branches on an event flag the director keeps
+- **Guardian Data** skips HPMemory. The full heal at home still applies.
+  The script holds two sets of boxes and reads an event flag the director keeps
   (`LAYER_HP_CAPPED_FLAG`, as the Recovery Mr.Prog's `LAYER_HP_FULL_FLAG`).
   Nothing stands in: the Cross, the chip, the ExpMemry and the program draft
   are the reward, and anything more past the cap would be the power creep

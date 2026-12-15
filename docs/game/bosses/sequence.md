@@ -3,7 +3,7 @@ type: Feature
 title: "The sequence (src/director/boss.c)"
 description: "How the guardian holds the exit behind a cyberbarrier, from the walk into the arena through the battle, Guardian Data and the opening of the path, including the camera and CONTINUE."
 tags: [game, bosses]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T23:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # The sequence (`src/director/boss.c`)
@@ -23,7 +23,7 @@ holds the one way through. His Guardian Data opens it.
 | After and last word | The camera returns to the guardian in silence. He gets the last word. |
 | Log out | His own log-out (`0x21` plus his facing, a frame in lighter colours) beside BN6's beam and its sound, about a quarter second. A sprite without that animation takes the beam alone. The old alpha fade read as a "blup" to the owner. |
 | Crystal | On frame 24 of an ordinary log-out the Guardian Data appears on his panel, BN6's turning Mystery Data crystal (animation 0, sound 0x94). The camera gives the field back to MegaMan over 24 frames. The checkpoint here keeps the win and the data waiting. The area's theme returns, except after the Cybeast. |
-| Reward | The map replaces the red Boss mark with the crystal. The route and L lead to it. For the first second of control (`REWARD_SEEN`) no A takes it. An A held then must be released. Two players paging the last word had taken it from a panel and a half away after only 5 and 14 frames (session 78). |
+| Reward | The map replaces the red Boss mark with the crystal. The route and L lead to it. For the first second of control (`REWARD_SEEN`) no A takes it. An A held then must be released. When the exit leads [home](../../world/home/lans-hp.md), only max HP rises here. The full heal comes after the greeting. Two players paging the last word had taken it from a panel and a half away after only 5 and 14 frames (session 78). |
 | Unlock and open | Once the pick and its last box finish, the camera looks back down the path. On frame 36 BN6 opens the barrier with its own sound and the warp is enabled. The camera holds on the clear path, then returns control on frame 84. Calls and mail wait until then. The player walks onto the pad. |
 
 [Legends](legends.md) and [super bosses](super-bosses.md) have their own

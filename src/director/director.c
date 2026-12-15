@@ -539,7 +539,7 @@ static void after_battle(void) {
 	battler_card_note();
 	if (D.battler) return;
 	bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
-	partner_end_battle(won && boss_fighting());
+	partner_end_battle(won, boss_fighting());
 	runlog_battle_souls(D.souls_used);
 	runlog_battle_end(won, (int)emu_read32(BN6_BATTLE_TIMER));
 	folder_milestone_battle(won, D.foe_ground);

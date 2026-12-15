@@ -58,7 +58,7 @@ def fight(game, biome, navi, name, depth=3, shown=None):
             ('expect', f'guardian={name} beaten'),
             ('until', 'guardian~done', 6000),         # his Guardian Data taken
             ('expect', 'data=taken'),
-            ('expect', f'hp={hp}/{hp}' if hp else 'hp=200/200'),   # its five HPMemory (held at --dev hp's), and the full heal
+            ('expect', f'hp={hp}/{hp}' if hp else 'hp=200/200'),   # five HPMemory. This fixture's god mode keeps HP full.
             ('expect', f'soulsheld={soul:02x}'),      # ... and his Soul, where he has one
             ('expect', f'soulsbn5~{(team | soul << 6):03x} '),
         ])

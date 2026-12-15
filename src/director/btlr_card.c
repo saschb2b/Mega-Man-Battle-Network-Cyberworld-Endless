@@ -40,18 +40,20 @@ void card_to_game(void) {
 	key_item_set(BN6_ITEM_BTLRCARD, held ? 1 : 0);
 }
 
-void card_from_game(void) {
-	bool changed = false;
+uint32_t card_from_game(void) {
+	bool given = false;
 	if (!card_held() && flag_get(BATTLER_TOLD_FLAG)) {
 		profile.btlr_card |= BTLR_CARD_HELD;
 		profile.btlr_data |= 1u << AI_METTAUR | 1u << AI_GUNNER;
-		changed = true;
+		given = true;
 	}
+	uint32_t added = 0;
 	if (card_held())
 		for (int ai = 1; ai <= AI_MOST; ++ai)
 			if (partner_family(ai) && !(profile.btlr_data >> ai & 1) && flag_get(BN6_FLAG_VIRUS_DATA + ai)) {
 				profile.btlr_data |= 1u << ai;
-				changed = true;
+				added |= 1u << ai;
 			}
-	if (changed) profile_save();
+	if (given || added) profile_save();
+	return added;
 }

@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 
+#include "xchips_partner.h"
+
 void xchips_text_name(int bn5, char *out, size_t n) { snprintf(out, n, "BN5-%d", bn5); }
 
 const char *const xchips_text_desc[3] = { "Needs BN5", "ROM back", "to battle" };
@@ -23,3 +25,17 @@ static const char *const bn6_dark_desc[5][3] = {
 };
 
 const char *const *xchips_text_bn6_dark(int bn6) { return bn6 >= 286 && bn6 <= 290 ? bn6_dark_desc[bn6 - 286] : NULL; }
+
+const char *partner_rank(int form) {
+	static const char *const names[] = { "V1", "V2", "V3", "SP", "Rare", "Rare2" };
+	return form >= 0 && form < PARTNER_FORMS ? names[form] : "";
+}
+
+/* The native Folder and Pack cards have three rows of nine cells. */
+void xchips_text_partner(char lines[3][16], int form, int hp, int max) {
+	snprintf(lines[0], 16, "Virus Pet");
+	if (hp) snprintf(lines[1], 16, "%-5s  4s", partner_rank(form));
+	else snprintf(lines[1], 16, "Resting");
+	if ((unsigned)max > 999 || (unsigned)hp > 999) snprintf(lines[2], 16, "HP %d", hp);
+	else snprintf(lines[2], 16, "HP%s%d/%d", max < 100 ? " " : "", hp, max);
+}
