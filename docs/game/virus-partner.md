@@ -63,7 +63,10 @@ to the blue ring beside Mettaur. Walking onto the ring and talking
 to Mettaur both take MegaMan to the clearing. The tree line, flowers
 and lily pond come from Green Town in the player's ROM. The same
 blue ring on the grass leads back to that branch. R takes the same
-link from anywhere on the grass. The brief changed on 15 December.
+link from anywhere on the grass. A partner chasing a toy gets the
+same room as a dancer approaching the Jukebox, so another resident
+at the entrance can step aside for the handoff. The brief changed on
+15 December.
 The garden should feel inhabited even if MegaMan never opens the card.
 [SEGA's pictures](https://sonic.sega.jp/sonicadv2/0601/shots_e.html) informed
 the open ground and water, and [the Chao's actions](https://chao-island.com/wiki/Actions)

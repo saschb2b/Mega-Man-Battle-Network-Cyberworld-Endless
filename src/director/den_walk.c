@@ -191,9 +191,11 @@ static int crowd(const Resident *r, Point q, Point p) {
 
 static bool step(Resident *r, Point p) {
 	Point best = r->pos;
-	/* A fan hurries through a crowd. The other residents still
-	 * give it the full space and move out of its way. */
-	int weight = den.concert && r->ai == den.ai ? 1 : 32;
+	/* Give a chasing pet the same right of way as a fan coming
+	 * to dance. Otherwise a wanderer at the landing can pin it
+	 * just outside handoff range while it brings the toy back. */
+	bool priority = r->ai == W.fetch || (den.concert && r->ai == den.ai);
+	int weight = priority ? 1 : 32;
 	int score = dist(best, r->to) + weight * crowd(r, best, p);
 	for (int dy = -1; dy <= 1; ++dy) {
 		for (int dx = -1; dx <= 1; ++dx) {

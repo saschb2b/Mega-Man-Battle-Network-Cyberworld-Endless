@@ -205,7 +205,7 @@ static void flowers(Source *s, const HpVisit *visit) {
 	/* Leave the plank and the guide's side open. */
 	if (visit->spar) {
 		planted(s, 80, 80, true);
-		planted(s, 112, 176, true);
+		planted(s, 176, 48, true);
 	}
 	/* A pot flowers for each guardian passed. */
 	static const int pots[][2] = { { -80, -48 }, { -80, 16 }, { -16, -48 }, { -16, 16 }, { 112, -48 }, { 112, 16 } };
