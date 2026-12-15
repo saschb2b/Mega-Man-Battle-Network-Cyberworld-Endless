@@ -15,6 +15,8 @@
 #include "guardians.h"
 #include "platform.h"
 #include "rom.h"
+#include "xnavi_bn4_art.h"
+#include "xnavi_install.h"
 
 enum { POOL, FAR_ARM, BODY, HEAD, NEAR_ARM, SOUL, PARTS };
 
@@ -43,6 +45,9 @@ static Sprite *older(int game, int index) {
 static void prepare(int navi, int version) {
 	N.navi = navi;
 	N.palette = SPRITE_PAL_GROUP;
+	/* Read the battle's own palette by record. Duo SP turns gold
+	 * and Bass SP and XX have record versions 3 and 1. */
+	if (guardian_bn4(navi)) N.palette += xnavi_palette(xnavi_bn4_seat(navi - GUARDIAN_BN4_FIRST), version);
 	if (navi == SUPER_CYBEAST) {
 		N.sprite = sprite_get(SPR_BATTLE, BN6_GREGAR_SPRITE);
 		N.count = BN6_GREGAR_PARTS;
@@ -55,7 +60,6 @@ static void prepare(int navi, int version) {
 	} else if (navi == GUARDIAN_BN4_BASS || guardian_bn5_bass(navi)) {
 		bool four = navi == GUARDIAN_BN4_BASS;
 		N.sprite = four ? older(XROM_BN4_RED_SUN_US, BN4_BASS_SPRITE) : older(XROM_BN5_COLONEL_US, BN5_BASS_SPRITE);
-		if (four && version) N.palette += version == 3 ? BN4_BASS_SP_PAL : BN4_BASS_XX_PAL;
 		N.count = 2;
 		anim_play(&N.part[0], N.sprite, 0);
 		anim_play(&N.part[1], N.sprite, four ? BN4_BASS_CAPE : BN5_BASS_CAPE);
@@ -140,6 +144,11 @@ void boss_actor_frame(int navi, int version, int phase, int t) {
 bool boss_actor_giant(void) { return N.height > 0 && guardian_giant(N.navi); }
 bool boss_actor_ready(void) { return N.sprite != NULL; }
 bool boss_actor_visible(void) { return N.height > 0; }
+
+void boss_actor_describe(FILE *f, bool left) {
+	fprintf(f, "fieldbody %s\n", !boss_actor_visible() ? "hidden" : left ? "left" : "right");
+	if (boss_actor_visible()) fprintf(f, "fieldpalette %d\n", N.palette - SPRITE_PAL_GROUP);
+}
 
 /* Clip the rising figure at the lip of the pool. BN6's chat has the
  * picture below it to itself. His soul hangs a panel in front of him. */

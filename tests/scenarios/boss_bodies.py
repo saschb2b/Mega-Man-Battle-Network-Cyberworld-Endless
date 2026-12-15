@@ -50,3 +50,13 @@ for side, index in (('left', 0), ('right', 1)):
     MANY[f'gregar-{side}'] = meeting(19, (6, 2)[index], side)
     MANY[f'bass4-{side}'] = meeting(15, (3, 5)[index], side, 47, 'bn4')
     MANY[f'bass5-{side}'] = meeting(15, (2, 5)[index], side, 21, 'bn5')
+
+# After a win Bass returns as SP. His next Net's record is XX. Their
+# version bytes are 3 and 1, in that order. Duo SP's armour turns gold.
+for depth, navi, name, palette in ((15, 47, 'BassSP', 7), (34, 47, 'BassXX', 9), (37, 58, 'Duo SP', 10)):
+    MANY['bass4-left']['STEPS'] += [
+        ('restart', f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth {depth} --dev legend={navi},quiet,god'),
+        ('until', 'card=grand', 18000),
+        ('expect', f'cardsays~{name}'),
+        ('expect', f'fieldpalette={palette}'),
+    ]

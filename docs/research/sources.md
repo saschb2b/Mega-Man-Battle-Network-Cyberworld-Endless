@@ -130,11 +130,16 @@ in the arena with MegaMan to either side.
 - [Duo](../rom/bn4.md) at depth 18 with `--dev legend=58,quiet,god`,
   seeds 3 and 4. His moving hands and body meet at (180, 102) in
   battle. The descent and the flash on landing are our staging.
+  At depth 37 on seed 3, Duo SP's gold armour and hands match
+  his battle when both use the tenth palette past their own.
 - [Red Sun's Bass](../rom/bn4.md) and [Team Colonel's](../rom/navis.md)
   at depth 15, with `legend=47` on seeds 3 and 5 and `legend=21` on
   seeds 2 and 5. Their cloaks move separately in their own battles,
   at animation 14 and 16 respectively. Gregar's Bass keeps his
-  map sprite and its throw.
+  map sprite and its throw. Check Red Sun's two stronger forms on
+  seed 3. After a win, BassSP at depth 15 has gold fins, BassXX at
+  depth 34 has purple ones, on the field and in battle. The run's
+  form numbers 1 and 2 correspond to [record bytes 3 and 1](../multirom/bn4-navis.md).
 
 
 ## Japanese names

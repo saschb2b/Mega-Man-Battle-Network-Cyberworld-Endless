@@ -133,6 +133,13 @@ static int version_of(const XNavi *n, const Game *g, int v) {
 	return k < XV_VERSIONS ? k : v;
 }
 
+int xnavi_palette(const XNavi *n, int version) {
+	Game g;
+	if (!n || !n->palettes || version < 0 || version >= n->versions || !game_of(n->code.game, &g)) return 0;
+	int k = version_of(n, &g, version);
+	return k < 4 ? (int)((n->palettes >> (8 * k)) & 255) : 0;
+}
+
 /* a BN4 Navi's struct1 and struct2 BN6's way from its enemy records (BN4_ENEMY_STATS, a version each): its battle sprite the
  * recipe's first (list 2 at its seat's number, its record naming BN4's), its palette, mode and shadow the recipe's; each
  * version element << 12 | HP, the version, the recipe's flags, its attack's word (BN4's +0xA), as BN4's families' */

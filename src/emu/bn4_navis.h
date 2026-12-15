@@ -7,8 +7,8 @@
 /* Duo on the field. His hands have their own loop (docs/rom/bn4.md). */
 enum { BN4_DUO_SPRITE = 0x18, BN4_DUO_BODY = 0, BN4_DUO_FLASH = 1, BN4_DUO_HANDS = 3 };
 
-/* Bass's battle body and cape, and his version palettes (docs/rom/bn4.md). */
-enum { BN4_BASS_SPRITE = 0x19, BN4_BASS_CAPE = 14, BN4_BASS_SP_PAL = 7, BN4_BASS_XX_PAL = 9 };
+/* Bass's battle body and cape (docs/rom/bn4.md). */
+enum { BN4_BASS_SPRITE = 0x19, BN4_BASS_CAPE = 14 };
 
 /* BN4's Navis (docs/rom/bn4.md, BN4's Navis; docs/multirom/bn4-navis.md): each a first-kind type of its own, as its
  * families are, its routine's jump table a family's (BN4_TYPE_INIT, _UPDATE, _DYING); its update the Navi pre-step and

@@ -129,8 +129,7 @@ void boss_stage_describe(FILE *f) {
 	fprintf(f, "staging %s\n", phases[S.phase]);
 	fprintf(f, "vignette %s\n", S.shadow ? "dark" : "clear");
 	const GuardianStage *g = &D.objs.guardian;
-	if (guardian_battle_body(g->navi))
-		fprintf(f, "fieldbody %s\n", !boss_actor_visible() ? "hidden" : g->stand_x < g->x ? "left" : "right");
+	if (guardian_battle_body(g->navi)) boss_actor_describe(f, g->stand_x < g->x);
 	if (layer.arena_gate.kind == BLOCK_ARENA)
 		fprintf(f, "barrier %s\n", flag_get(BLOCK_PRESENT_FLAG + ARENA_SLOT) ? "shut" : "open");
 }
