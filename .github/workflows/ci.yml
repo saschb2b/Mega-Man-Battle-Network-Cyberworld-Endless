@@ -1,6 +1,5 @@
 # Ready PRs get feedback without packaging. The nightly picks a successful
-# dev push by this workflow's name. Only a manual run builds every platform,
-# either for inspection or as the checks and files of a release on main.
+# dev push by this workflow's name. Main and manual runs check every platform.
 name: CI
 
 on:
@@ -24,54 +23,25 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  DOCKER_CONTEXT_NAME: ""
-
 jobs:
   checks:
     if: '!github.event.pull_request.draft'
     uses: ./.github/workflows/checks.yml
     with:
-      full: ${{ github.event_name == 'workflow_dispatch' }}
+      full: &full ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       public_wss: ${{ inputs.public_wss || false }}
 
   platforms:
-    if: github.event_name == 'workflow_dispatch'
+    if: *full
     uses: ./.github/workflows/platforms.yml
     with:
+      pages: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       public_wss: ${{ inputs.public_wss || false }}
-
-  web:
-    name: Browser
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/image
-        with: { dockerfile: Dockerfile.web, tag: cyberworld-web }
-      - run: python3 build.py web
-      # (the nightly's page at play-nightly/, from the nightly pre-release,
-      # which this publish would otherwise take down until the next night:
-      # nightly.yml, docs/engine/nightly.md)
-      - name: The nightly's page
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          if gh release download nightly -p cyberworld-endless-nightly-web.zip -D .build/nightly-web --clobber; then
-            unzip -q -o .build/nightly-web/cyberworld-endless-nightly-web.zip -d build/site
-          else
-            echo "no nightly yet: the site goes without its page"
-          fi
-      - name: Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/site
 
   pages:
     name: Publish on GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, web]
+    needs: [checks, platforms]
     runs-on: ubuntu-latest
     permissions:
       pages: write

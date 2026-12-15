@@ -971,11 +971,13 @@ Every package must pass `--help`, an isolated server process serving
 The smoke runs outside the checkout, so a missing bundled `protocol.json`
 fails before publication. Protocol/moderation tests run on every matrix OS.
 
-The manual Release workflow calls Server on the tagged commit from
-`main`. Server also runs on demand. It checks Python 3.11, the zipapp
-process, the Coolify and self-hosted deployments and all five native
-builds (`.github/workflows/server-native.yml`). Ready pull requests and
-pushes to `dev` exercise the server suite through `build.py test`.
+On `main`, changes to the server, shared protocol, deployments or server
+workflows run Server's Linux checks for Python 3.11, the zipapp process
+and the Coolify and self-hosted deployments. A version tag at the tip of
+`main` starts Release, which runs those checks and all five native builds
+(`.github/workflows/server-native.yml`). Running Server on demand does
+the same. Ready pull requests and pushes to `dev` exercise the server
+suite through `build.py test`.
 
 Source zipapp entries have fixed ordering, times and permissions; native
 builds also fix the hash seed and build timestamp. Hosted runner images

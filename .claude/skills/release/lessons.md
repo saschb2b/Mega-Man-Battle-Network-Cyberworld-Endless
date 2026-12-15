@@ -46,9 +46,9 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   (`LC_ALL=C comm`); push it to both and tag it.
 - **A tag whose release never published can be moved** to the fixed
   `main` commit. Verify the release is still unpublished and the old tag
-  hasn't moved. After pushing the corrected tag, run
-  `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. A tag push
-  alone does not start Release.
+  hasn't moved. Pushing the corrected tag starts Release automatically.
+  To retry an interrupted run with the tag already on the tip of `main`,
+  use `gh workflow run release.yml --ref main -f tag=vX.Y.Z`.
 - Flaky jobs seen: the iOS Simulator's check on a slow runner (look at the
   artifact's screenshot), the macOS server's asyncio timing test, macOS's
   `hdiutil verify` (EAGAIN). `gh run rerun ID --failed` after the run

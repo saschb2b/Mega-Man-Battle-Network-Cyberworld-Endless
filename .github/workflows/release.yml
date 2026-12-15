@@ -1,4 +1,4 @@
-# A manual run on main builds its tagged commit and publishes it as a
+# Pushing a version tag at the tip of main builds and publishes a
 # GitHub release: the PortMaster port, the Linux desktop build (AppImage with
 # its .zsync, .deb and tar.gz, and a Flatpak bundle), the Windows build (an
 # installer and a zip), the macOS app (a .dmg), the Nintendo 3DS build (a
@@ -12,6 +12,9 @@
 name: Release
 
 on:
+  push:
+    tags: ['v*']
+  # A retry for an existing tag if the original run was interrupted.
   workflow_dispatch:
     inputs:
       tag:
@@ -27,21 +30,24 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: ${{ inputs.tag }}
+  TAG: &tag ${{ inputs.tag || github.ref_name }}
 
 jobs:
   candidate:
+    if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     steps:
       # Check again just before publication. Checkouts in this workflow and
-      # its local workflows use the dispatch SHA, never a moving tag or branch.
+      # its local workflows use the event SHA, never a moving tag or branch.
       - &verify
         name: Require this exact commit on main and at the release tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$GITHUB_REF" == refs/heads/main && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "::error::Run Release from main with an existing vX.Y.Z tag"
+          expected=refs/heads/main
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then expected="refs/tags/$TAG"; fi
+          [[ "$GITHUB_REF" == "$expected" && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::Push a vX.Y.Z tag at the tip of main or retry that tag from main"
             exit 1
           }
           for ref in heads/main "tags/$TAG"; do
@@ -63,7 +69,7 @@ jobs:
     needs: candidate
     uses: ./.github/workflows/platforms.yml
     with:
-      tag: ${{ inputs.tag }}
+      tag: *tag
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -174,7 +180,7 @@ jobs:
       contents: read
       packages: write
     with:
-      tag: ${{ inputs.tag }}
+      tag: *tag
 
   # the release's post in the Discord server's #announcements, once it is
   # published (discord-release.yml; none without its webhook's secret)
@@ -182,6 +188,6 @@ jobs:
     needs: release
     uses: ./.github/workflows/discord-release.yml
     with:
-      tag: ${{ inputs.tag }}
+      tag: *tag
     secrets:
       DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}

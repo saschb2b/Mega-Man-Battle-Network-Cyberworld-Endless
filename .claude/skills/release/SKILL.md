@@ -79,23 +79,22 @@ the last trailer everywhere; the notes open with it.
   0.21.0 at the first hit; docs/devtools/old-checkpoint.md). A FAIL is
   fixed before the tag; its lists say what the old state still held.
 
-## 5. Main, the tag and manual publication
+## 5. Main, the tag and automatic publication
 
 - Use the exact `dev` commit with its generated files in step. The nightly's
   unit tests alone do not qualify a release. For an optional rehearsal,
   `gh workflow run CI --ref dev` checks the game platforms without publishing.
-- Fast-forward `main` to that SHA. If the generated commit carries
-  `[skip ci]`, use an empty follow-up commit so the Pages push runs.
-  Confirm the tree on `main` matches the candidate. Tag that exact commit
-  with the annotated `vX.Y.Z` tag and push the tag.
-- With the owner's release go-ahead, run
-  `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. Only this manual
-  run publishes. It checks that the tag and `main` both match the run's
+- With the owner's release go-ahead, tag that commit with the annotated
+  `vX.Y.Z` tag and fast-forward `main` in the same push
+  (`git push --atomic origin SHA:refs/heads/main refs/tags/vX.Y.Z`).
+  If `main` already points there, push just the tag.
+- The push to `main` runs full CI and deploys Pages. The tag starts Release
+  automatically. It checks that the tag and `main` both match the run's
   SHA before building and again before publication. It runs the checks,
   game builds, server builds, deployment tests and Flatpak build itself.
 - Inspect any failure. Re-run failed jobs for a transient failure. For
   a fix, promote the corrected commit and move only an unpublished tag
-  as in [lessons.md](lessons.md). Dispatch Release again from `main`.
+  as in [lessons.md](lessons.md).
 
 ## 6. After publication
 
