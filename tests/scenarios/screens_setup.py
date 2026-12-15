@@ -15,9 +15,10 @@ JACK_IN = [   # START: the run begun with the choice as it stood
     ('same', WHAT),
 ]
 # (the short net's last layer by the autopilot, its foes at 1 HP: a win, and its summary)
-WIN = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --setup short --run-depth 10 --dev onehit,god'
+WIN = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --setup short --run-depth 10 --dev onehit,god,hp=1000'
 WON = [
     ('until', 'title=summary', 20000),
+    ('expect', 'ended=won'),
     ('repeat', 'press A; wait 30', 'title=start', 8),
     ('repeat', 'press START; wait 40', 'title=menu'),
     ('repeat', 'press A; wait 40', 'title=setup', 3),

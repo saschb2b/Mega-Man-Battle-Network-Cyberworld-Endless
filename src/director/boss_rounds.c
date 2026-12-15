@@ -31,7 +31,10 @@ void boss_title(int navi, int version, int round) {
 	snprintf(top, sizeof top, "Guardian of %s", guardian_area_in_text(layer.biome, run.side_kind));
 	/* (a tournament's round over his name: docs/game/tournament.md, The card) */
 	if (round >= 0) snprintf(top, sizeof top, "%s", bracket_round_label(round));
-	cinema_title(top, name, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), 170);
+	/* The first meeting keeps the whole pose. On a rematch the seal
+	 * still closes, but the introduction is shorter. */
+	int frames = round >= 0 ? 170 : guardian_known(navi) ? 88 : 154;
+	cinema_title(top, name, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), frames, round < 0);
 }
 
 void boss_bracket_open(const RunBracket *b, int won, bool out) {

@@ -28,6 +28,9 @@
 #define BN5_AFTERIMAGE_LOAD  0x080E3648u /* its init's load of that sprite (0x08002650): the spawner's word */
 
 /* Nebula Grey (AI 20, ids 0x173-0x176 V1-SP), BN5's last boss (docs/multirom/navis.md, Nebula Grey; docs/rom/navis.md) */
+/* His battle sprite's six parts (docs/rom/navis.md, Nebula Grey). */
+enum { BN5_GREY_SPRITE = 0x14, BN5_GREY_SOUL = 0, BN5_GREY_FAR_ARM = 1, BN5_GREY_BODY = 4 };
+enum { BN5_GREY_NEAR_ARM = 7, BN5_GREY_HEAD = 10, BN5_GREY_POOL = 13 };
 #define BN5_GREY_RECORD_V1   0x4F         /* his story records (BN5_STORY_BATTLES): V1 at (5,2), the song 0x17 and background 0x1B, */
 #define BN5_GREY_RECORD_SP   0x68         /* ... and SP the same way (V2 and V3 in 0x50, 0x51 with the boss theme 0x16) */
 #define BN5_GREY_THUNDER_SPAWN 0x080CA1C2u /* the third kind's 0x2A spawned (his dark lightning, kind 2 from his state at 0x080BF194):

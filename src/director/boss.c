@@ -1,17 +1,13 @@
-/* A guardian from beginning to end (docs/game/bosses/), after the way Hades
- * stages its bosses: MegaMan steps into the arena and the music falls
- * away; the guardian logs in over the boss prelude, its name and epithet
- * on a title card, and speaks, remembering how their last battle went. The
- * battle follows without a question. Deleted, it says a last word and logs
- * out; its Guardian Data materializes where it stood, and only once
- * MegaMan takes it does the exit pad appear, with the area's music back. */
+/* A guardian from the arena door to the way on (docs/game/bosses/sequence.md).
+ * His cyberbarrier bars the path to the exit. A win leaves his Guardian
+ * Data behind. Taking it opens the way. */
 #include "boss.h"
 
 #include <stdio.h>
 
 #include "bn6_fields.h"
 #include "boss_grand.h"
-#include "boss_rounds.h"
+#include "boss_stage.h"
 #include "cinema.h"
 #include "debug.h"
 #include "emu.h"
@@ -45,13 +41,13 @@ enum {
 	B_AFTER,     /* back on the map, the music hushed */
 	B_LAST_WORD, /* its words, deleted */
 	B_LOGOUT,    /* it logs out */
+	B_DROP,      /* the camera holds on the crystal */
 	B_REWARD,    /* its Guardian Data waits to be taken */
-	B_OPEN,      /* the exit pad appears */
+	B_UNLOCK,    /* the data taken, the camera returns to the gate */
+	B_OPEN,      /* the way to the pad opens */
 	B_DONE,
 };
 
-/* A guardian's log-out to his data: BN6's 17 frames, then a beat */
-#define LOGOUT_BEAT 45
 /* Frames his data shows before an A takes it: two playtesters' A's,
  * pressed in step to page his last word, came 5 and 14 frames after it
  * showed and took it from a panel and a half away, MegaMan turned and
@@ -186,8 +182,6 @@ static uint32_t walk_toward(int x, int y, int near) {
 	return dirs[B.leg].k;
 }
 
-static void title_card(void) { boss_title(B.foe, B.foe_version, -1); }
-
 static struct { int n, hp_per, steps; } dev_party = { 0, -1, -1 };
 
 void boss_party_dev(int n, int hp_per, int steps) {
@@ -197,6 +191,7 @@ void boss_party_dev(int n, int hp_per, int steps) {
 }
 
 void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
+	boss_stage_frame(ARENA_OFF, 0);
 	B.archive = archive;
 	B.g = *g;
 	/* (a super boss's staging: boss_grand.c) */
@@ -265,7 +260,7 @@ static void wait_update(void) {
 	/* the arena closes around MegaMan, who steps up to the guardian */
 	cinema_input(CINEMA_WALK);
 	cinema_letterbox(true);
-	run_script(B.g.hush);
+	run_script(super_grand(B.g.navi) ? B.g.hush : B.g.fade);
 	guardian_meet(B.foe, B.foe_version);
 	B.there = false;
 	B.leg = -1;
@@ -336,20 +331,12 @@ static void fight_begin(void) {
 	emu_battle_force(&e);
 }
 
-/* The entrance: MegaMan steps up beside the guardian, the prelude, the
- * guardian's log-in with a shake, his card once MegaMan is there; a super
- * boss's is boss_grand.c's, longer */
+/* Both entrances wait for MegaMan to reach his mark. */
 static void enter_update(void) {
 	bool grand = super_grand(B.g.navi);
 	bool there = enter_walk(grand ? GRAND_WALK_FRAMES : WALK_FRAMES, grand ? GRAND_WALK_NEAR : WALK_NEAR);
 	if (there && cinema_input_mode() == CINEMA_WALK) cinema_input(CINEMA_HOLD);
-	if (grand) {
-		if (grand_enter(B.t, there)) to(B_TITLE);
-		return;
-	}
-	if (B.t == 30) run_script(B.g.prelude);
-	if (B.t == 50) { flag_set(LAYER_BOSS_APPEAR_FLAG); cinema_shake(16, 3); }
-	if (B.t >= 80 && there) { title_card(); to(B_TITLE); }
+	if (grand ? grand_enter(B.t, there) : boss_stage_enter(B.t, there)) to(B_TITLE);
 }
 
 /* Back on the map after the battle: bars and silence, then his last word.
@@ -363,7 +350,7 @@ static void after_update(void) {
 		cinema_input(CINEMA_HOLD);
 		cinema_letterbox(true);
 	}
-	if (B.t < 40) {
+	if (B.t < SEAL_SILENCE) {
 		if (music_on()) run_script(B.g.hush);
 		return;
 	}
@@ -388,11 +375,16 @@ static void last_word_done(void) {
  * quiet) */
 static void logout_update(void) {
 	bool grand = super_grand(B.g.navi);
-	if (grand ? !grand_fall(B.t) : B.t < LOGOUT_BEAT) return;
+	if (grand ? !grand_fall(B.t) : B.t < SEAL_DATA) return;
 	flag_set(LAYER_REWARD_FLAG);
+	to(B_DROP);
+}
+
+static void drop_update(void) {
+	if (B.t < SEAL_HANDOFF) return;
 	cinema_letterbox(false);
 	cinema_input(CINEMA_FREE);
-	if (!grand || grand_theme_after()) run_script(B.g.theme);
+	if (!super_grand(B.g.navi) || grand_theme_after()) run_script(B.g.theme);
 	/* (a checkpoint here, which boss_resume takes up with the Guardian
 	 * Data waiting: a playtester quit in its talk after deleting HeatMan,
 	 * and his CONTINUE began the layer, and HeatMan, again) */
@@ -424,6 +416,37 @@ static void reward_health(void) {
 	}
 }
 
+/* Let the pick and its last box finish. The door opens in view,
+ * and the camera returns before the next call or mail. */
+static void reward_update(void) {
+	reward_health();
+	if (!flag_get(LAYER_REWARD_TAKEN_FLAG) || emu_read8(BN6_CHATBOX)) return;
+	reward_taught();
+	cinema_input(CINEMA_HOLD);
+	cinema_letterbox(true);
+	to(B_UNLOCK);
+}
+
+/* Set the picture after the transition, including its first frame. */
+static void stage_update(void) {
+	if (!B.g.navi) return;
+	/* Hold the pose through the last map frame. cinema_on_map gives him
+	 * up as BN6 takes the field into its battle wipe. */
+	if (B.state == B_FIGHT && !B.t && guardian_battle_body(B.g.navi)) return;
+	switch (B.state) {
+	case B_ENTER: boss_stage_frame(ARENA_SEAL, B.t); break;
+	case B_TITLE: boss_stage_frame(ARENA_TITLE, B.t); break;
+	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) ? ARENA_TITLE : ARENA_OFF, B.t); break;
+	case B_AFTER: boss_stage_frame(ARENA_AFTER, B.t); break;
+	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, SEAL_SILENCE); break;
+	case B_LOGOUT: boss_stage_frame(ARENA_FALL, B.t); break;
+	case B_DROP: boss_stage_frame(ARENA_DROP, B.t); break;
+	case B_UNLOCK: boss_stage_frame(ARENA_OPEN, B.t); break;
+	case B_OPEN: boss_stage_frame(ARENA_OPEN, B.t + SEAL_OPEN); break;
+	default: boss_stage_frame(ARENA_OFF, 0); break;
+	}
+}
+
 void boss_update(void) {
 	++B.t;
 	switch (B.state) {
@@ -451,18 +474,24 @@ void boss_update(void) {
 	case B_LOGOUT:
 		logout_update();
 		break;
-	case B_REWARD:
-		reward_health();
-		if (!flag_get(LAYER_REWARD_TAKEN_FLAG) || emu_read8(BN6_CHATBOX)) break;
-		reward_taught();
-		flag_set(LAYER_EXIT_OPEN_FLAG);
-		cinema_shake(12, 2);
-		to(B_OPEN);
+	case B_DROP: drop_update(); break;
+	case B_REWARD: reward_update(); break;
+	case B_UNLOCK:
+		if (B.t >= SEAL_OPEN) {
+			boss_stage_gate(false);
+			flag_set(LAYER_EXIT_OPEN_FLAG);
+			to(B_OPEN);
+		}
 		break;
 	case B_OPEN:
-		if (B.t > 20) to(B_DONE);
+		if (B.t + SEAL_OPEN >= SEAL_END) {
+			cinema_letterbox(false);
+			cinema_input(CINEMA_FREE);
+			to(B_DONE);
+		}
 		break;
 	}
+	stage_update();
 }
 
 bool boss_fighting(void) { return B.state == B_FIGHT; }
@@ -533,7 +562,10 @@ bool boss_exit_open(void) { return B.state == B_NONE || B.state >= B_OPEN; }
 
 bool boss_beaten(void) { return B.state >= B_AFTER; }
 
-bool boss_cinematic(void) { return B.state >= B_ENTER && B.state <= B_LOGOUT && B.state != B_FIGHT; }
+bool boss_cinematic(void) {
+	return (B.state >= B_ENTER && B.state <= B_DROP && B.state != B_FIGHT) ||
+		B.state == B_UNLOCK || B.state == B_OPEN;
+}
 
 bool boss_reward_waiting(void) { return B.state == B_REWARD; }
 
@@ -541,7 +573,7 @@ bool boss_reward_fresh(void) { return B.state == B_REWARD && B.t < REWARD_SEEN; 
 
 bool boss_done(void) { return B.state >= B_OPEN; }
 
-bool boss_idle(void) { return B.state == B_NONE || B.state == B_WAIT || B.state >= B_OPEN; }
+bool boss_idle(void) { return B.state == B_NONE || B.state == B_WAIT || B.state >= B_UNLOCK; }
 
 bool boss_take_checkpoint(void) {
 	bool due = B.checkpoint;
@@ -560,8 +592,13 @@ void boss_resume(void) {
 	 * at the arena's door, he stands in it, and the staging begins) */
 	if (B.state != B_WAIT) return;
 	B.door_taken = entered();
-	if (flag_get(LAYER_EXIT_OPEN_FLAG)) to(B_DONE);
-	else if (flag_get(LAYER_REWARD_FLAG) && !flag_get(LAYER_REWARD_TAKEN_FLAG)) to(B_REWARD);
+	/* A quit during the pan already owns the pick. Continue beyond the
+	 * opening even if the barrier had yet to lift. */
+	if (flag_get(LAYER_EXIT_OPEN_FLAG) || flag_get(LAYER_REWARD_TAKEN_FLAG)) {
+		flag_set(LAYER_EXIT_OPEN_FLAG);
+		to(B_DONE);
+	} else if (flag_get(LAYER_REWARD_FLAG)) to(B_REWARD);
+	boss_stage_gate(B.state != B_DONE);
 }
 
 /* The guardian's course in the state's words (director_describe's; tests/
@@ -572,6 +609,7 @@ void boss_resume(void) {
  * Reads alone. */
 void boss_describe(FILE *f) {
 	if (B.state == B_NONE) return;
+	boss_stage_describe(f);
 	bool taken = B.state >= B_OPEN || flag_get(LAYER_REWARD_TAKEN_FLAG);
 	fprintf(f, "version %d\nknown %s\ndata %s\n", B.g.version, guardian_known(B.g.navi) ? "yes" : "no",
 		taken ? "taken" : B.state != B_REWARD ? "hidden" : boss_reward_fresh() ? "fresh" : "waiting");

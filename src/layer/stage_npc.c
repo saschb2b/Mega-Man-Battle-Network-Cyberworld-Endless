@@ -8,6 +8,7 @@
 
 #include <string.h>
 
+#include "bn6_expression.h"
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
@@ -73,7 +74,7 @@ uint32_t npc_guardian(const NpcBody *b, int x, int y, int z, const StageFlags *f
 	int log_in = npc_sprite_has(b->list, b->index, b->log_in) ? b->log_in : -1;
 	int log_out = npc_sprite_has(b->list, b->index, b->log_out) ? b->log_out : -1;
 	OP(&s, 0x09, 0x25, (uint8_t)b->index, (uint8_t)(b->list * 4), 0x16, (uint8_t)b->anim, 0x0E, 0x13);
-	if (b->mirror) OP(&s, 0x26);   /* (the sprite turned the other way) */
+	if (b->mirror) OP(&s, BN6_NPCSCRIPT_MIRROR);
 	coords(&s, x, y, z);
 	/* (gone already: a CONTINUE by his data, whose map entered again
 	 * starts the NPCs anew; he logged in again there and out, and BN4's
@@ -82,12 +83,19 @@ uint32_t npc_guardian(const NpcBody *b, int x, int y, int z, const StageFlags *f
 	jump_if(&s, f->gone, L_END);
 	wait_flag(&s, f->appear, L_SHOW);
 	mark(&s, L_SHOW);
+	/* A pose already up at login is the full battle body. Keep
+	 * the beam but leave the little map actor out of it. */
+	jump_if(&s, f->pose, L_END);
 	/* logs in where it stands, by its sprite's own log-in beside the beam
 	 * (which sounds), or shown as the beam rises where its sprite has
 	 * none; then strikes its pose for the title card */
 	if (log_in >= 0) OP(&s, 0x16, (uint8_t)log_in, 0x08, 0x2A, 0xC0);
 	else OP(&s, 0x10, BEAM_RISE, 0x08);
-	if (b->pose >= 0) OP(&s, 0x16, (uint8_t)b->pose, 0x10, 90);
+	if (b->pose >= 0) {
+		if (b->turn_pose) OP(&s, BN6_NPCSCRIPT_MIRROR);
+		OP(&s, 0x16, (uint8_t)b->pose, 0x10, 72);
+		if (b->turn_pose) OP(&s, BN6_NPCSCRIPT_MIRROR);
+	}
 	OP(&s, 0x16, (uint8_t)b->anim);
 	mark(&s, L_IDLE);
 	wait_flag(&s, f->gone, L_LEAVE);
@@ -150,16 +158,18 @@ uint32_t npc_super(const SuperBody *b, int x, int y, int z, const StageFlags *f)
 	Script s = { .n = 0 };
 	const NpcBody *n = &b->body;
 	OP(&s, 0x09, 0x25, (uint8_t)n->index, (uint8_t)(n->list * 4), 0x16, (uint8_t)n->anim, 0x0E, 0x13);
-	if (n->mirror) OP(&s, 0x26);
+	if (n->mirror) OP(&s, BN6_NPCSCRIPT_MIRROR);
 	coords(&s, x, y, z);
 	/* (gone already: a CONTINUE by his data) */
 	jump_if(&s, f->gone, L_END);
 	wait_flag(&s, f->appear, L_SHOW);
 	mark(&s, L_SHOW);
+	jump_if(&s, f->pose, L_END);   /* a pose already up at login is Gregar's full body */
 	/* out of the white at once, as BN6 shows its own: no log-in */
 	OP(&s, 0x08);
 	wait_flag(&s, f->pose, L_POSE);
 	mark(&s, L_POSE);
+	if (n->turn_pose) OP(&s, BN6_NPCSCRIPT_MIRROR);
 	OP(&s, 0x16, (uint8_t)n->pose, 0x10, (uint8_t)b->pose_frames, 0x16, (uint8_t)b->after);
 	mark(&s, L_IDLE);
 	wait_flag(&s, f->gone, L_LEAVE);
@@ -206,9 +216,11 @@ uint32_t npc_sealed_pad(int category, int index, int x, int y, int z, int open_f
 	 * looks and BN4's Town Area, whose pale floor hid the pad under it, so
 	 * MegaMan walked onto bare floor and was gone, session 78) */
 	OP(&s, 0x0C, (uint8_t)-NPC_FLOOR_BACK, (uint8_t)NPC_FLOOR_BACK, (uint8_t)NPC_FLOOR_BACK, 0x1A);
-	wait_flag(&s, open_flag, L_SHOW);
-	mark(&s, L_SHOW);
-	sound(&s, SOUND_APPEAR);
+	if (open_flag) {
+		wait_flag(&s, open_flag, L_SHOW);
+		mark(&s, L_SHOW);
+		sound(&s, SOUND_APPEAR);
+	}
 	OP(&s, 0x08, 0x00);
 	return commit(&s);
 }

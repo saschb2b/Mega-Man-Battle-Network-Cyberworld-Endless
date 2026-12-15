@@ -21,7 +21,7 @@ typedef struct {
  * by (-1 none: it shows, or goes, as BN6's beam rises). */
 typedef struct {
 	int list, index, anim;
-	bool mirror;
+	bool mirror, turn_pose;   /* mirror from the start, toggle on the signature pose */
 	int log_in, pose, log_out;
 } NpcBody;
 
@@ -38,7 +38,8 @@ uint32_t npc_beam(int x, int y, int z, const StageFlags *f);
  * which should clear `reward` (the crystal goes) and set `taken`. */
 uint32_t npc_guardian_data(int x, int y, int z, int anim, uint32_t archive, int script, const StageFlags *f);
 /* A floor pad (sprite list `category`, `index`) that appears once
- * `open_flag` is set, over the map's second layer (layer priority 2),
+ * `open_flag` is set (0 shows it from the start behind a cyberbarrier),
+ * over the map's second layer (layer priority 2),
  * where a dark layer's board lies in BN5's look (docs/game/liberation/)
  * and BN4's Town Area draws its pale floor; still under MegaMan, sorted
  * after him by depth. */

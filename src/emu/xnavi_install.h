@@ -34,6 +34,9 @@ void xnavi_install_after_chips(void);
  * is there (now or before); false, nothing of it written, where any check
  * failed (the log says which). */
 bool xnavi_install(const XNavi *n);
+/* Palette offset at spawn for the version's record, for the same
+ * battle sprite in an arena. */
+int xnavi_palette(const XNavi *n, int version);
 /* A MegaMan of another game's of the player's kind (xnavi_player.h): his code moved, `tables` called to write his kind's
  * entries, his ids given `kind` and his AI, named and their reward rows set as a Navi's; registered as the Navis are
  * (xnavi_bn6_id) */

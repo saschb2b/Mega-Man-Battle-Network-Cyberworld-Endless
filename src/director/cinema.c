@@ -6,6 +6,8 @@
 
 #include "bn6_fields.h"
 #include "bn6_forms.h"
+#include "boss_actor.h"
+#include "boss_stage.h"
 #include "emu.h"
 #include "gfx.h"
 #include "platform.h"
@@ -29,10 +31,11 @@
 #define CHAT_TOP     99
 #define ARROW_PUSH   24   /* the farthest it stands out to clear him */
 
-enum { CARD_NONE, CARD_TITLE, CARD_AREA, CARD_GRAND };
+enum { CARD_NONE, CARD_TITLE, CARD_AREA, CARD_GRAND, CARD_GUARDIAN };
 
 static struct {
 	bool off_map;
+	int wipe;       /* last frames of the field as BN6 takes it into battle */
 	bool faded;     /* BN6's own fade on the screen (bn6_screen_faded): nothing of ours over its flash */
 	int input;
 	bool b_latch;   /* a B held as a talk took the keys: kept from it until let go */
@@ -48,6 +51,7 @@ static struct {
 	int arrow_dir, arrow_t, arrow_len;   /* the way-on arrow: screen direction 0-7, frames shown, of */
 	bool arrow_heal;                     /* it leads to the Recovery Mr. Prog: green, the map's Heal */
 	bool arrow_quiet;                    /* it waits unseen (cinema_arrow_quiet) */
+	int cam_x, cam_y;                    /* displayed world centre, in screen axes */
 	int arrow_mx, arrow_my;              /* MegaMan's feet on the picture (megaman_feet) */
 	bool arrow_box;                      /* a chat box open at the picture's foot */
 	int arrow_push, arrow_vis;           /* pixels it stands farther out, clear of him; its opacity, 0-255 */
@@ -55,7 +59,10 @@ static struct {
 	int note_t, note_len;                /* a corner note: frames shown, of */
 } C;
 
-void cinema_reset(void) { memset(&C, 0, sizeof C); }
+void cinema_reset(void) {
+	boss_stage_frame(ARENA_OFF, 0);
+	memset(&C, 0, sizeof C);
+}
 
 /* (a talk that opens on its own takes a B held to run as a press to
  * hurry it: a player running into a guardian's last-stop words saw none
@@ -128,24 +135,36 @@ static bool covers_megaman(const float b[4]) {
 		b[1] < (float)(C.arrow_my + 1) && b[3] > (float)(C.arrow_my - MM_HEIGHT);
 }
 
+/* Read the displayed centre once per frame. The arrow and the arena
+ * both need the floor BN6 drew, even while the next frame is running. */
+static void megaman_feet(void) {
+	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
+	int px = bn6_player_x(), py = bn6_player_y(), pz = bn6_player_z();
+	int cx = px, cy = py, cz = pz;
+	if (cam >= BN6_EWRAM && cam <= BN6_EWRAM_END - 80) {
+		cx = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
+		cy = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
+		cz = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Z) >> 16;
+	}
+	C.cam_x = cx + cy;
+	C.cam_y = (cy - cx) / 2 - cz;
+	C.arrow_mx = px + py - C.cam_x + CAM_X;
+	C.arrow_my = (py - px) / 2 - pz - C.cam_y + CAM_Y + FEET_DY;
+}
+
+SDL_Point cinema_point(int x, int y, int z) {
+	int dx, dy;
+	cinema_offset(&dx, &dy);
+	return (SDL_Point){ P.core_x + CAM_X + dx + x + y - C.cam_x,
+		P.core_y + CAM_Y + dy + FEET_DY + (y - x) / 2 - z - C.cam_y };
+}
+
 /* Where the arrow stands this frame and whether it shows: pushed out along
  * its way until clear of MegaMan at its bob's nearest (pointing down it
  * stood on his legs); unseen while it waits (a chat, a cutscene, a
  * guardian's staging) or where it would cross an open chat box at its
  * bob's farthest (it stood on the box's top edge, session 77). It fades
  * out over 4 frames and in over 8; off the map or under BN6's fade at once. */
-static void megaman_feet(void) {
-	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
-	C.arrow_mx = CAM_X;
-	C.arrow_my = CAM_Y + FEET_DY;
-	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
-	int cx = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16, cy = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
-	int cz = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Z) >> 16;
-	int px = bn6_player_x(), py = bn6_player_y(), pz = bn6_player_z();
-	C.arrow_mx = px + py - (cx + cy) + CAM_X;
-	C.arrow_my = (py - px) / 2 - pz - ((cy - cx) / 2 - cz) + CAM_Y + FEET_DY;
-}
-
 static void arrow_settle(void) {
 	float ux, uy, b[4];
 	megaman_feet();
@@ -178,9 +197,11 @@ static void card(int kind, const char *top, const char *name, const char *l1, co
 	C.accent = accent;
 }
 
-void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames) {
-	card(CARD_TITLE, top, name, epithet, NULL, accent, frames);
+void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames, bool arena) {
+	card(arena ? CARD_GUARDIAN : CARD_TITLE, top, name, epithet, NULL, accent, frames);
 }
+
+int cinema_title_left(void) { return C.card == CARD_GUARDIAN || C.card == CARD_GRAND ? C.card_len - C.card_t : 0; }
 
 void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames) {
 	card(CARD_AREA, small, big, line1, line2, accent, frames);
@@ -190,12 +211,20 @@ void cinema_title_grand(const char *top, const char *name, const char *sub, cons
 	card(CARD_GRAND, top, name, epithet, sub, accent, frames);
 }
 
-void cinema_on_map(bool on_map) { C.off_map = !on_map; }
+void cinema_on_map(bool on_map) {
+	/* BN6 still shows the field for two frames after leaving map
+	 * mode. Keep the boss in place until the first streak. */
+	if (!on_map && !C.off_map) {
+		if (boss_actor_visible()) C.wipe = 3;
+		else boss_stage_frame(ARENA_OFF, 0);
+	}
+	C.off_map = !on_map;
+}
 
 /* The card that shows, in the state's words (director_describe's; tests/
  * scenarios reads them): its kind, and its lines in one. Reads alone. */
 void cinema_describe(FILE *f) {
-	static const char *const kinds[4] = { "none", "title", "area", "grand" };
+	static const char *const kinds[] = { "none", "title", "area", "grand", "title" };
 	if (C.card == CARD_NONE) return;
 	fprintf(f, "card %s\ncardsays %s / %s / %s / %s / %s\n", kinds[C.card], C.top, C.name, C.line1, C.line2, "");
 }
@@ -225,6 +254,7 @@ uint32_t cinema_keys(uint32_t keys) {
 
 void cinema_update(void) {
 	C.faded = bn6_screen_faded();
+	if (C.wipe && !--C.wipe) boss_stage_frame(ARENA_OFF, 0);
 	if (C.bars && C.bar < BAR_FRAMES) ++C.bar;
 	if (!C.bars && C.bar > 0) --C.bar;
 	if (C.white_in + C.white_hold + C.white_out > 0 && ++C.white_t >= C.white_in + C.white_hold + C.white_out)
@@ -294,36 +324,39 @@ static void draw_title(int x0, int y0) {
 	text_draw(ex, mid + 14, C.line1, with_alpha(C.accent, a * ep / 255), TEXT_CENTER);
 }
 
-/* A super boss's card: the picture veiled, a band of 92 opening from the
- * middle, edged twice in his colour (the inner edges pulsing), his name
- * twice the size where it fits, heavier, sliding in from the right, the
- * line under it and his epithet after it. */
-static void draw_grand(int x0, int y0) {
-	int a = card_alpha();
-	int open = ease(C.card_t, 0);
-	fill_rect(x0, y0, CORE_W, CORE_H, rgba(0, 0, 0, 120 * a / 255));
-	int band = 92 * open / 255, mid = y0 + 76;
-	fill_rect(x0, mid - band / 2, CORE_W, band, rgba(8, 0, 16, 215 * a / 255));
-	int line = CORE_W * ease(C.card_t, 4) / 255, inner = (CORE_W - 24) * ease(C.card_t, 8) / 255;
-	int pulse = 150 + (int)(105.0f * sinf((float)C.card_t * 0.12f));
-	for (int edge = -1; edge <= 1; edge += 2) {
-		int y = mid + edge * (band / 2) - (edge > 0);
-		fill_rect(x0 + (CORE_W - line) / 2, y, line, 1, with_alpha(C.accent, a));
-		fill_rect(x0 + (CORE_W - inner) / 2, y - edge * 3, inner, 1, with_alpha(C.accent, a * pulse / 255));
+/* The legend, the meeting and the epithet take turns above a giant.
+ * That leaves the lower bar just his name, clear of his hands. */
+static void giant_caption(int mid, int y, int a) {
+	const char *const lines[] = { C.top, C.line2, C.line1 };
+	int third = (C.card_len + 2) / 3, t = C.card_t % third;
+	int ink = a * ease(t * 2, 0) / 255 * ease((third - t) * 2, 0) / 255;
+	if (ink) text_draw(mid, y, lines[C.card_t / third], with_alpha(WHITE, ink), TEXT_CENTER);
+}
+
+/* Keep the pose clear. BN's type sits in the two letterbox bars. */
+static void draw_guardian(int x0, int y0) {
+	int mid = x0 + CORE_W / 2, a = card_alpha(), t = C.card_t;
+	bool giant = boss_actor_giant();
+	int rise = ease(t, 0), h = BAR_H + (giant ? 12 : 26) * rise / 255;
+	int y = y0 + CORE_H - h, sc = name_scale(C.name);
+	fill_rect(x0, y, CORE_W, h - BAR_H, with_alpha(BLACK, a));
+	if (giant) giant_caption(mid, y0 + 2, a);
+	else text_draw(mid, y0 + 2, C.top, with_alpha(WHITE, a), TEXT_CENTER);
+	int ny = y + 2 + (2 - sc) * TEXT_H / 2;
+	int ink = a * ease(t, 3) / 255;
+	if (ink) {
+		text_draw_scaled(mid + 1, ny + 2, C.name, with_alpha(C.accent, ink), TEXT_CENTER, sc);
+		text_draw_scaled(mid, ny, C.name, with_alpha(WHITE, ink), TEXT_CENTER, sc);
 	}
-	if (band < 88) return;
-	text_draw(x0 + CORE_W / 2, mid - 38, C.top, with_alpha(C.accent, a * ease(C.card_t, 8) / 255), TEXT_CENTER);
-	int in = ease(C.card_t, 12);
-	int nx = x0 + CORE_W / 2 + (255 - in) * 120 / 255;
-	int sc = name_scale(C.name), ny = mid - 20 + (2 - sc) * TEXT_H / 2;
-	SDL_Color deep = rgba(C.accent.r / 3, C.accent.g / 3, C.accent.b / 3, 255);
-	for (int k = 0; k < 4; ++k)
-		text_draw_scaled(nx + (k & 1 ? 2 : -2) * sc / 2, ny + (k & 2 ? 2 : -2) * sc / 2, C.name, with_alpha(deep, a * in / 255), TEXT_CENTER, sc);
-	text_draw_scaled(nx + 1, ny + 2, C.name, with_alpha(C.accent, a * in / 255), TEXT_CENTER, sc);
-	text_draw_scaled(nx, ny, C.name, with_alpha(WHITE, a * in / 255), TEXT_CENTER, sc);
-	int ep = ease(C.card_t, 22);
-	text_draw(x0 + CORE_W / 2, mid + 10, C.line2, with_alpha(C.accent, a * ep / 255), TEXT_CENTER);
-	text_draw(x0 + CORE_W / 2 - (255 - ep) * 90 / 255, mid + 24, C.line1, with_alpha(rgba(224, 224, 240, 255), a * ep / 255), TEXT_CENTER);
+	if (giant) return;
+	/* On a grand entrance, the line about this meeting gives way to
+	 * the epithet. Neither takes a line of the picture from his pose. */
+	int half = C.card_len / 2;
+	bool first = C.line2[0] && t < half;
+	int ep = first ? ease(half - t, 0) : C.line2[0] ? ease(t, half) : 255;
+	int light = ep * a / 255 * ease(t, EASE_IN) / 255;
+	SDL_Color pale = rgba(128 + C.accent.r / 2, 128 + C.accent.g / 2, 128 + C.accent.b / 2, light);
+	if (light) text_draw(mid, y + 28, first ? C.line2 : C.line1, pale, TEXT_CENTER);
 }
 
 /* The area card's parts at (x0, y0), `a` its opacity and `t` its frame */
@@ -449,6 +482,12 @@ void cinema_note_box(int x0, int y0, const char *text, int t, int len) {
 
 static void draw_note(int x0, int y0) {
 	if (!C.note_len || unseen()) return;
+	if (C.bars) {
+		int a = ease(C.note_t, 9) * ease(C.note_len - C.note_t, 0) / 255;
+		if (!C.card && C.bar == BAR_FRAMES && a)
+			text_draw(x0 + CORE_W / 2, y0 + CORE_H - BAR_H + 2, C.note, rgba(200, 236, 255, a), TEXT_CENTER);
+		return;
+	}
 	cinema_note_box(x0, y0, C.note, C.note_t, C.note_len);
 }
 
@@ -465,14 +504,17 @@ void cinema_draw(void) {
 	/* (the bars stage the map: a battle that began under them, issue #24,
 	 * or a menu, is drawn whole) */
 	int bar = C.off_map ? 0 : BAR_H * C.bar / BAR_FRAMES;
-	if (bar) {
-		fill_rect(x0, y0, CORE_W, bar, BLACK);
-		fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
-	}
+	/* Keep the HP corner under the top bar while a giant towers over
+	 * the chat. Gregar's tail would sweep across the digits. */
+	int top = boss_actor_giant() ? BAR_H : bar;
+	if (top) fill_rect(x0, y0, CORE_W, top, BLACK);
+	if (bar) fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
+	/* A giant reaches beyond the bars until they carry his name. */
+	if (C.wipe || !unseen()) boss_stage_draw(CHAT_TOP, C.card == CARD_GRAND ? bar * ease(C.card_t, 0) / 255 : 0);
 	draw_arrow(x0, y0);
-	draw_note(x0, y0);
+	if (C.card != CARD_GUARDIAN && C.card != CARD_GRAND) draw_note(x0, y0);
+	if ((C.card == CARD_GUARDIAN || C.card == CARD_GRAND) && !unseen()) draw_guardian(x0, y0);
 	if (C.card == CARD_TITLE && !unseen()) draw_title(x0, y0);
 	if (C.card == CARD_AREA && !unseen()) draw_area(x0, y0);
-	if (C.card == CARD_GRAND && !unseen()) draw_grand(x0, y0);
 	draw_white(x0, y0);
 }

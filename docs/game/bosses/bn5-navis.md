@@ -3,7 +3,7 @@ type: Feature
 title: "BN5's Navis"
 description: "BN5's six Soul Navis guarding the areas BN5 dresses and, from act 2, their Team ProtoMan partners by a coin, fought in BN6's engine since issue #82: where and how often, version and HP band, Guardian Data with his Soul and Navi chip, and BN5's Darkloids."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # BN5's Navis (4 October 2026, issue #69; in BN6's engine since issue #82)
@@ -117,9 +117,9 @@ the deep's pool, three places of it where BN5 dresses the Graveyard; the
 placement of the nine as one design made him a legend. He is guardian navi
 21, a number no guardian held, inside rivals.sav's and the profile's room,
 so his record needed no new version; BN6's own Bass, the super boss of the
-Secret Area, stays navi 19 with his own record. He looks and speaks as
-BN6's Bass (BN6's face and cloaked sprite, our lines), his epithet the
-older net's; in battle he is BN5's.
+Secret Area, stays navi 19 with his own record. He speaks with BN6's
+face and our lines. On the way to his battle his own [body and
+cape](../../rom/navis.md) appear in the beam, his epithet the older Net's.
 
 **Nebula Grey, the Graveyard's legend** (issue #1057, 7 December 2026).
 BN5's last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),
@@ -134,9 +134,9 @@ navi 22, one of the numbers no guardian held (21-23, inside rivals.sav's
 and the profile's room, so no save grows; Bass 21, DarkMegaMan 23). His
 battle plays BN5's Final Battle (song 0x17, his two story records';
 [BN5's music in a run](../../multirom/music.md)). He has no Soul and BN5
-no Navi chip of his: his data pays a GigaChip, HolyDrem. He has no
-overworld sprite in BN5, so he stands in a HeelNavi's body as Nebula's
-two, and speaks as the dark, never as a Navi. `--dev legend=22` at
+no Navi chip of his: his data pays a GigaChip, HolyDrem. In the
+[arena](legends.md) his battle body rises out of the purple flame,
+which took the place of the old HeelNavi. He speaks as the dark. `--dev legend=22` at
 `--run-depth 16` puts him at the act's end.
 
 **His band**. BN5's story holds a record for each of them at

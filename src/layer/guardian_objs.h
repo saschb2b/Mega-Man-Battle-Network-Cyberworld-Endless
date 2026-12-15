@@ -31,9 +31,8 @@ typedef struct {
 	int stand_x, stand_y, stand_face;
 	int intro, defeat, reward; /* its scripts in the layer's archive */
 	int prelude, hush, theme;  /* music: the boss prelude, silence, the area's */
-	/* a super boss's too (docs/game/bosses/super-bosses.md; -1 for a guardian):
-	 * the area's theme fading out, BN6's rumble (0xE3), the white's sound
-	 * (0x100) and Bass's going (0xD7) */
+	/* The area's theme fading out and BN6's rumble. Only a super boss
+	 * uses the white's sound and Bass's going (-1 for a guardian). */
 	int fade, rumble, reveal, depart;
 } GuardianStage;
 

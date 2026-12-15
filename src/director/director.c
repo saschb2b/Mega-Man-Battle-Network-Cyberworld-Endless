@@ -426,7 +426,7 @@ void director_party_over(bool won, int hp) {
  * said on the map, before the pad (the win went from the pad straight to
  * the title's summary) */
 static void final_update(void) {
-	if (!D.final_told && run.biome == BIOME_NEST && run_short_last(run.depth) && boss_done() && !emu_read8(BN6_CHATBOX) &&
+	if (!D.final_told && run.biome == BIOME_NEST && run_short_last(run.depth) && boss_done() && !boss_cinematic() && !emu_read8(BN6_CHATBOX) &&
 		!talk_busy() && !cinema_busy() && !D.warping && talk_start(final_words(), FACE_MEGAMAN))
 		D.final_told = true;
 }
@@ -662,7 +662,7 @@ static void talks_due(void) {
 	 * in it went back to the layer's start, session 78; what else runs
 	 * here runs each frame as before) */
 	bool refused = talk_refused();
-	if (!talk_due_now()) talk_refuse(true);
+	if (!talk_due_now() || boss_cinematic()) talk_refuse(true);
 	/* (as a talk, MegaMan held: run straight off, the A paging its first
 	 * box talked to the Server he faced, whose own words took the box, and
 	 * the prize was never named) */
