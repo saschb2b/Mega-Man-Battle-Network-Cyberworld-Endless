@@ -387,22 +387,16 @@
    "line": 9
   },
   "den_text:den_note": {
-   "line": 48
+   "line": 26
   },
-  "den_text:den_reaction.gun": {
-   "line": 16
-  },
-  "den_text:den_reaction.met": {
-   "line": 8
-  },
-  "den_text:den_reaction.more": {
-   "line": 23
+  "den_text:den_pond_status": {
+   "line": 53
   },
   "den_text:journal": {
-   "line": 42
+   "line": 17
   },
   "den_text:partner_goal": {
-   "line": 32
+   "line": 7
   },
   "discord_text:details": {
    "comment": "The first line: where",
@@ -888,13 +882,15 @@
   "job_words:says": {
    "line": 86
   },
+  "jukebox_text:jukebox_empty": {
+   "line": 130
+  },
+  "jukebox_text:jukebox_find": {
+   "line": 131
+  },
   "jukebox_text:jukebox_kind_names": {
    "header": "the sections' names, and each game's short name on its cartridge",
    "line": 123
-  },
-  "jukebox_text:jukebox_loops_words": {
-   "header": "how often it has gone round (\"Once round\", \"3 times round\"), \"\" for none",
-   "line": 133
   },
   "jukebox_text:jukebox_mode_names": {
    "header": "the play modes' names (jukebox.h's JukeMode order)",
@@ -905,7 +901,7 @@
   },
   "jukebox_text:jukebox_number_words": {
    "header": "\"No. 13\" as the card shows a song's number",
-   "line": 131
+   "line": 133
   },
   "jukebox_text:jukebox_songs": {
    "line": 10
@@ -2971,7 +2967,7 @@
    "comment": "How a partner responds to a visit.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 26,
+   "lines": 19,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "den_text"
@@ -3192,7 +3188,7 @@
    "comment": "jukebox_text.h. Each song is named for where it plays: its maps' music lists, its battles' records, the scripts and code that start it (docs/game/pet.md, The Jukebox, says which are verified and how; BN5's read by tools/bn5_songs.py, BN4's by tools/bn4_songs.py); a song that nothing in its cartridge starts carries its number, in Unused.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 62,
+   "lines": 64,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "jukebox_text"
@@ -3710,7 +3706,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3110,
+  "boxes": 3095,
   "domains": {
    "Arena": {
     "files": [
@@ -3899,9 +3895,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 55,
-    "lines": 708,
-    "speech": 680
+    "flagged": 56,
+    "lines": 703,
+    "speech": 675
    },
    "Powers": {
     "files": [
@@ -4023,7 +4019,7 @@
     "speech": 13
    }
   },
-  "flagged": 166,
+  "flagged": 167,
   "flags": {
    "beats": 3,
    "box-words": 10,
@@ -4032,11 +4028,11 @@
    "comma-space": 12,
    "line-long": 17,
    "long-speech": 56,
-   "meta": 7,
+   "meta": 8,
    "pages": 26,
    "paren": 1,
    "prog-caps": 1,
-   "rule-talk": 5,
+   "rule-talk": 6,
    "semicolon": 3,
    "spelling": 6,
    "summary": 1
@@ -4102,11 +4098,11 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1122,
+    "boxes": 1102,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.51,
-    "end_dots": 0.1,
+    "end_dots": 0.09,
     "openers": [
      "Lan",
      "The",
@@ -4115,8 +4111,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 160",
-    "words_per_box": 5.5
+    "stutters": "1 box in 157",
+    "words_per_box": 5.6
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4157,7 +4153,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2776,
+  "lines": 2771,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4459,11 +4455,11 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1122,
+    "boxes": 1102,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.51,
-    "end_dots": 0.1,
+    "end_dots": 0.09,
     "openers": [
      "Lan",
      "The",
@@ -4472,8 +4468,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 160",
-    "words_per_box": 5.5
+    "stutters": "1 box in 157",
+    "words_per_box": 5.6
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4727,7 +4723,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2005
+  "speech": 2000
  },
  "version": 1,
  "conversations": [
@@ -5317,12 +5313,10 @@
   {"container":"battler_words:ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:ta_battler_after","line":152,"lines":["battler_words:ta_battler_after:0","battler_words:ta_battler_after:1"],"speakers":["Mr.Prog"],"title":"Battler after","when":""},
   {"container":"crew_words:crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_back_words","line":3,"lines":["crew_words:crew_pull_back_words:0"],"speakers":["MegaMan"],"title":"Crew pull back words","when":""},
   {"container":"crew_words:crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_gave_words","line":5,"lines":["crew_words:crew_pull_gave_words:0"],"speakers":["MegaMan"],"title":"Crew pull gave words","when":""},
-  {"container":"den_text:den_reaction.met","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.met","line":9,"lines":["den_text:den_reaction.met:0","den_text:den_reaction.met:1","den_text:den_reaction.met:2"],"speakers":["MegaMan"],"title":"Den reaction: met","when":""},
-  {"container":"den_text:den_reaction.gun","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.gun","line":17,"lines":["den_text:den_reaction.gun:0","den_text:den_reaction.gun:1","den_text:den_reaction.gun:2"],"speakers":["MegaMan"],"title":"Den reaction: gun","when":""},
-  {"container":"den_text:den_reaction.more","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.more","line":24,"lines":["den_text:den_reaction.more:0","den_text:den_reaction.more:1","den_text:den_reaction.more:2","den_text:den_reaction.more:3"],"speakers":["MegaMan"],"title":"Den reaction: more","when":""},
-  {"container":"den_text:partner_goal","domain":"Other","file":"src/director/den_text.c","id":"den_text:partner_goal","line":34,"lines":["den_text:partner_goal:casePET_V1.0","den_text:partner_goal:casePET_V2.0","den_text:partner_goal:casePET_V3.0","den_text:partner_goal:casePET_RARE.0","den_text:partner_goal:casedefault.0"],"speakers":["MegaMan"],"title":"Partner goal","when":""},
-  {"container":"den_text:journal","domain":"Other","file":"src/director/den_text.c","id":"den_text:journal","line":43,"lines":["den_text:journal:0","den_text:journal:1"],"speakers":["MegaMan"],"title":"Journal","when":""},
-  {"container":"den_text:den_note","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_note","line":49,"lines":["den_text:den_note:0","den_text:den_note:1","den_text:den_note:2","den_text:den_note:3","den_text:den_note:4","den_text:den_note:5","den_text:den_note:6","den_text:den_note:7","den_text:den_note:8"],"speakers":["Mr.Prog","MegaMan"],"title":"Den note","when":""},
+  {"container":"den_text:partner_goal","domain":"Other","file":"src/director/den_text.c","id":"den_text:partner_goal","line":9,"lines":["den_text:partner_goal:casePET_V1.0","den_text:partner_goal:casePET_V2.0","den_text:partner_goal:casePET_V3.0","den_text:partner_goal:casePET_RARE.0","den_text:partner_goal:casedefault.0"],"speakers":["MegaMan"],"title":"Partner goal","when":""},
+  {"container":"den_text:journal","domain":"Other","file":"src/director/den_text.c","id":"den_text:journal","line":19,"lines":["den_text:journal:0","den_text:journal:1"],"speakers":["MegaMan"],"title":"Journal","when":""},
+  {"container":"den_text:den_note","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_note","line":27,"lines":["den_text:den_note:0","den_text:den_note:1","den_text:den_note:2","den_text:den_note:3","den_text:den_note:4","den_text:den_note:5","den_text:den_note:6","den_text:den_note:7","den_text:den_note:8"],"speakers":["Mr.Prog","MegaMan"],"title":"Den note","when":""},
+  {"container":"den_text:den_pond_status","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_pond_status","line":57,"lines":["den_text:den_pond_status:0","den_text:den_pond_status:1","den_text:den_pond_status:2"],"speakers":["MegaMan"],"title":"Den pond status","when":""},
   {"container":"dive_words:dive_feed_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_feed_words","line":11,"lines":["dive_words:dive_feed_words:caseONLINE_FEED_DELETED.0","dive_words:dive_feed_words:caseONLINE_FEED_WON.0","dive_words:dive_feed_words:caseONLINE_FEED_GUARDIAN.0","dive_words:dive_feed_words:caseONLINE_FEED_GUARDIAN.1","dive_words:dive_feed_words:caseONLINE_FEED_FLARE.0","dive_words:dive_feed_words:caseONLINE_FEED_FLARE.1"],"speakers":["MegaMan"],"title":"A line of the feed","when":"A line of the feed: `kind` ONLINE_FEED_*, the diver's name, the layer, a guardian's party's size; `here` MegaMan's own layer (a flare there says \"the door\"); \"\" where the kind is unknown."},
   {"container":"dive_words:dive_door_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_door_words","line":29,"lines":["dive_words:dive_door_words:0","dive_words:dive_door_words:1","dive_words:dive_door_words:2","dive_words:dive_door_words:3","dive_words:dive_door_words:4"],"speakers":["MegaMan"],"title":"The band at a guardian's door while a party forms","when":"The band at a guardian's door while a party forms: `count` in it, whether MegaMan leads it, its leader's name, the seconds the door still waits for the crew (0 none)."},
   {"container":"dive_words:dive_door_full_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_door_full_words","line":36,"lines":["dive_words:dive_door_full_words:0"],"speakers":["MegaMan"],"title":"Dive door full words","when":"... where the door's queue holds its four already and MegaMan is not in it"},
@@ -5382,8 +5376,9 @@
   {"container":"jukebox_text:jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_kind_names","line":123,"lines":["jukebox_text:jukebox_kind_names:1"],"speakers":["MegaMan"],"title":"The sections' names, and each game's short name on its cartridge","when":"the sections' names, and each game's short name on its cartridge"},
   {"container":"jukebox_text:jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_mode_names","line":125,"lines":["jukebox_text:jukebox_mode_names:1"],"speakers":["MegaMan"],"title":"The play modes' names","when":"the play modes' names (jukebox.h's JukeMode order)"},
   {"container":"jukebox_text:jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_now_label","line":128,"lines":["jukebox_text:jukebox_now_label:0"],"speakers":["MegaMan"],"title":"Jukebox now label","when":""},
-  {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":131,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
-  {"container":"jukebox_text:jukebox_loops_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_loops_words","line":135,"lines":["jukebox_text:jukebox_loops_words:0","jukebox_text:jukebox_loops_words:1"],"speakers":["MegaMan"],"title":"How often it has gone round","when":"how often it has gone round (\"Once round\", \"3 times round\"), \"\" for none"},
+  {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":130,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
+  {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":131,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
+  {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":133,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
   {"container":"lab_text:lab_title","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_title","line":11,"lines":["lab_text:lab_title:0"],"speakers":["MegaMan"],"title":"Lab title","when":""},
   {"container":"lab_text:lab_go","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_go","line":13,"lines":["lab_text:lab_go:0"],"speakers":["Mr.Prog"],"title":"Lab go","when":""},
   {"container":"lab_text:lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_preset_hint","line":16,"lines":["lab_text:lab_preset_hint:0"],"speakers":["MegaMan"],"title":"Lab preset hint","when":""},
@@ -6017,32 +6012,25 @@
   {"boxes":[{"pages":[["My next attack chip","hits {plus} harder!"]],"speaker":"MegaMan","text":"My next attack chip hits {plus} harder!"}],"container":"dark_bn5_does","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_bn5_does:0","kind":"speech","line":21,"placeholders":[{"name":"plus","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"My next attack chip hits {plus} harder!","text_hash":"34082edc4710"},
   {"boxes":[{"pages":[["For ten seconds,the","darkness takes over!"]],"speaker":"MegaMan","text":"For ten seconds,the darkness takes over!"},{"pages":[["It fights for us.","Nothing can touch","me!"]],"speaker":"MegaMan","text":"It fights for us. Nothing can touch me!"}],"container":"dark_bn5_does","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_bn5_does:1","kind":"speech","line":22,"speaker":"MegaMan","speakers":["MegaMan"],"text":"For ten seconds,the darkness takes over!|It fights for us. Nothing can touch me!","text_hash":"bc7e15d16021"},
   {"boxes":[{"pages":[["We had no","BugFrags,Lan..."]],"speaker":"MegaMan","text":"We had no BugFrags,Lan..."},{"pages":[["So that {dark} was","only a {base}."]],"speaker":"MegaMan","text":"So that {dark} was only a {base}."}],"container":"dark_base_words","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_base_words:0","kind":"speech","line":29,"placeholders":[{"name":"dark","spec":"%s"},{"name":"base","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M We had no BugFrags,Lan...|@M So that {dark} was only a {base}.","text_hash":"aa6d73ce5e61"},
-  {"boxes":[{"pages":[["It hides under its","hat."]],"speaker":"MegaMan","text":"It hides under its hat."},{"pages":[["One eye peeks out..."]],"speaker":"MegaMan","text":"One eye peeks out..."}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:0","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It hides under its hat.|One eye peeks out...","text_hash":"c724ec4313f6"},
-  {"boxes":[{"pages":[["Tap,tap..."]],"speaker":"MegaMan","text":"Tap,tap..."},{"pages":[["It taps your hand","back!"]],"speaker":"MegaMan","text":"It taps your hand back!"}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:1","kind":"speech","line":10,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Tap,tap...|It taps your hand back!","text_hash":"cd9360c15e7b"},
-  {"boxes":[{"pages":[["It tips its hat."]],"speaker":"MegaMan","text":"It tips its hat."},{"pages":[["There's room for","two!"]],"speaker":"MegaMan","text":"There's room for two!"}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:2","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It tips its hat.|There's room for two!","text_hash":"a3581ded7c85"},
-  {"boxes":[{"pages":[["It turns to follow","you."]],"speaker":"MegaMan","text":"It turns to follow you."},{"pages":[["Left... Right...","Left!"]],"speaker":"MegaMan","text":"Left... Right... Left!"}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:0","kind":"speech","line":17,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It turns to follow you.|Left... Right... Left!","text_hash":"663599f0d62c"},
-  {"boxes":[{"pages":[["Click,click,click!"]],"speaker":"MegaMan","text":"Click,click,click!"},{"pages":[["It keeps time with","you."]],"speaker":"MegaMan","text":"It keeps time with you."}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:1","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Click,click,click!|It keeps time with you.","text_hash":"5db7adbd8c21"},
-  {"boxes":[{"pages":[["It leans against","you."]],"speaker":"MegaMan","text":"It leans against you."},{"pages":[["Its barrel feels","warm."]],"speaker":"MegaMan","text":"Its barrel feels warm."}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:2","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It leans against you.|Its barrel feels warm.","text_hash":"86f455d8ff7f"},
-  {"boxes":[{"pages":[["A race to the edge!"]],"speaker":"MegaMan","text":"A race to the edge!"},{"pages":[["You almost had it!"]],"speaker":"MegaMan","text":"You almost had it!"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:0","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A race to the edge!|You almost had it!","text_hash":"32d35725a3e7"},
-  {"boxes":[{"pages":[["It curls up beside","you."]],"speaker":"MegaMan","text":"It curls up beside you."},{"pages":[["Just a little","longer..."]],"speaker":"MegaMan","text":"Just a little longer..."}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:1","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It curls up beside you.|Just a little longer...","text_hash":"552b3838eb78"},
-  {"boxes":[{"pages":[["It nudges your hand."]],"speaker":"MegaMan","text":"It nudges your hand."},{"pages":[["One more round?"]],"speaker":"MegaMan","text":"One more round?"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:2","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It nudges your hand.|One more round?","text_hash":"888abcbf87ed"},
-  {"boxes":[{"pages":[["It scampers over to","you."]],"speaker":"MegaMan","text":"It scampers over to you."},{"pages":[["It knows your step!"]],"speaker":"MegaMan","text":"It knows your step!"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:3","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It scampers over to you.|It knows your step!","text_hash":"1fc0d4938ad7"},
-  {"boxes":[{"pages":[["V2 {battles}/{PARTNER_V2_BATTLES} battles"]],"speaker":"MegaMan","text":"V2  {battles}/{PARTNER_V2_BATTLES} battles"},{"pages":[["A Play together"]],"speaker":"MegaMan","text":"A   Play together"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V1.0","kind":"speech","line":34,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V2_BATTLES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V2  {battles}/{PARTNER_V2_BATTLES} battles|A   Play together","text_hash":"c5c6a7c4d9e9"},
-  {"boxes":[{"pages":[["V3 {battles}/{PARTNER_V3_BATTLES} battles"]],"speaker":"MegaMan","text":"V3  {battles}/{PARTNER_V3_BATTLES} battles"},{"pages":[["Rare {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V2.0","kind":"speech","line":35,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V3_BATTLES","spec":"%d"},{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V3  {battles}/{PARTNER_V3_BATTLES} battles|Rare  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"d5ba574cf8df"},
-  {"boxes":[{"pages":[["SP Finish a Guardian"]],"speaker":"MegaMan","text":"SP  Finish a Guardian"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_V3.0","kind":"speech","line":36,"speaker":"MegaMan","speakers":["MegaMan"],"text":"SP  Finish a Guardian","text_hash":"4954e3430e5d"},
-  {"boxes":[{"pages":[["Rare2 {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_RARE.0","kind":"speech","line":37,"placeholders":[{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"645347d04dd5"},
-  {"boxes":[{"pages":[["Top form reached!"]],"speaker":"MegaMan","text":"Top form reached!"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casedefault.0","kind":"speech","line":38,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Top form reached!","text_hash":"59bde0da1901"},
-  {"boxes":[{"pages":[["First trip together!"]],"speaker":"MegaMan","text":"First trip together!"},{"pages":[["Gold marks this","form."]],"speaker":"MegaMan","text":"Gold marks this form."}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:0","kind":"speech","line":43,"speaker":"MegaMan","speakers":["MegaMan"],"text":"First trip together!|Gold marks this form.","text_hash":"e2156d96e827"},
-  {"boxes":[{"pages":[["{runs} runs {calls} calls","{finishes} KOs"]],"speaker":"MegaMan","text":"{runs} runs {calls} calls {finishes} KOs"},{"pages":[["{guardians} bosses {partner_rank}","{end}"]],"speaker":"MegaMan","text":"{guardians} bosses  {partner_rank} {end}"}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:1","kind":"speech","line":45,"placeholders":[{"name":"runs","spec":"%u"},{"name":"calls","spec":"%u"},{"name":"finishes","spec":"%u"},{"name":"guardians","spec":"%u"},{"name":"partner_rank","spec":"%s"},{"name":"end","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{runs} runs {calls} calls {finishes} KOs|{guardians} bosses  {partner_rank} {end}","text_hash":"7ea360e87b81"},
-  {"boxes":[{"pages":[["NEXT FORM"]],"speaker":"Mr.Prog","text":"NEXT FORM"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:0","kind":"speech","line":49,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEXT FORM","text_hash":"5ff054a03f54"},
-  {"boxes":[{"pages":[["DEN RECORD"]],"speaker":"Mr.Prog","text":"DEN RECORD"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:1","kind":"speech","line":50,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"DEN RECORD","text_hash":"cb798b427c75"},
-  {"boxes":[{"pages":[["PLAY TIME"]],"speaker":"Mr.Prog","text":"PLAY TIME"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:2","kind":"speech","line":51,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PLAY TIME","text_hash":"8da6128200d2"},
-  {"boxes":[{"pages":[["You're a team!"]],"speaker":"MegaMan","text":"You're a team!"},{"pages":[["Call it to your row."]],"speaker":"MegaMan","text":"Call it to your row."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:3","kind":"speech","line":53,"speaker":"MegaMan","speakers":["MegaMan"],"text":"You're a team!|Call it to your row.","text_hash":"0aa73a33bcdc"},
-  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:4","kind":"speech","line":54,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
-  {"boxes":[{"pages":[["Left/Right Code {code}"]],"speaker":"MegaMan","text":"Left/Right   Code {code}"},{"pages":[["A Team up B Cancel"]],"speaker":"MegaMan","text":"A   Team up      B   Cancel"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:5","kind":"speech","line":56,"placeholders":[{"name":"code","spec":"%c"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Left/Right   Code {code}|A   Team up      B   Cancel","text_hash":"c9e3e6db1ed7"},
-  {"boxes":[{"pages":[["PICK A CODE"]],"speaker":"Mr.Prog","text":"PICK A CODE"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:6","kind":"speech","line":57,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PICK A CODE","text_hash":"29b5c77142a6"},
-  {"boxes":[{"pages":[["One Mega slot. 4","sec."]],"speaker":"MegaMan","text":"One Mega slot. 4 sec."},{"pages":[["A Pick a chip code."]],"speaker":"MegaMan","text":"A   Pick a chip code."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:7","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"One Mega slot. 4 sec.|A   Pick a chip code.","text_hash":"a98b9c877e3f"},
-  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:8","kind":"speech","line":60,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
+  {"boxes":[{"pages":[["V2 {battles}/{PARTNER_V2_BATTLES} battles"]],"speaker":"MegaMan","text":"V2  {battles}/{PARTNER_V2_BATTLES} battles"},{"pages":[["A Play together"]],"speaker":"MegaMan","text":"A   Play together"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V1.0","kind":"speech","line":9,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V2_BATTLES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V2  {battles}/{PARTNER_V2_BATTLES} battles|A   Play together","text_hash":"c5c6a7c4d9e9"},
+  {"boxes":[{"pages":[["V3 {battles}/{PARTNER_V3_BATTLES} battles"]],"speaker":"MegaMan","text":"V3  {battles}/{PARTNER_V3_BATTLES} battles"},{"pages":[["Rare {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V2.0","kind":"speech","line":10,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V3_BATTLES","spec":"%d"},{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V3  {battles}/{PARTNER_V3_BATTLES} battles|Rare  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"d5ba574cf8df"},
+  {"boxes":[{"pages":[["SP Finish a Guardian"]],"speaker":"MegaMan","text":"SP  Finish a Guardian"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_V3.0","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"SP  Finish a Guardian","text_hash":"4954e3430e5d"},
+  {"boxes":[{"pages":[["Rare2 {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_RARE.0","kind":"speech","line":12,"placeholders":[{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"645347d04dd5"},
+  {"boxes":[{"pages":[["Top form reached!"]],"speaker":"MegaMan","text":"Top form reached!"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casedefault.0","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Top form reached!","text_hash":"59bde0da1901"},
+  {"boxes":[{"pages":[["Calls {calls} Visits {visits}"]],"speaker":"MegaMan","text":"Calls {calls}    Visits {visits}"},{"pages":[["Guardian KOs {guardians}"]],"speaker":"MegaMan","text":"Guardian KOs {guardians}"}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:0","kind":"speech","line":19,"placeholders":[{"name":"calls","spec":"%u"},{"name":"visits","spec":"%u"},{"name":"guardians","spec":"%u"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Calls {calls}    Visits {visits}|Guardian KOs {guardians}","text_hash":"de568ce77270"},
+  {"boxes":[{"pages":[["{runs} runs {calls} calls","{finishes} KOs"]],"speaker":"MegaMan","text":"{runs} runs {calls} calls {finishes} KOs"},{"pages":[["{guardians} bosses {partner_rank}","{end}"]],"speaker":"MegaMan","text":"{guardians} bosses  {partner_rank} {end}"}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:1","kind":"speech","line":23,"placeholders":[{"name":"runs","spec":"%u"},{"name":"calls","spec":"%u"},{"name":"finishes","spec":"%u"},{"name":"guardians","spec":"%u"},{"name":"partner_rank","spec":"%s"},{"name":"end","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{runs} runs {calls} calls {finishes} KOs|{guardians} bosses  {partner_rank} {end}","text_hash":"7ea360e87b81"},
+  {"boxes":[{"pages":[["NEXT FORM"]],"speaker":"Mr.Prog","text":"NEXT FORM"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:0","kind":"speech","line":27,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEXT FORM","text_hash":"5ff054a03f54"},
+  {"boxes":[{"pages":[["DEN RECORD"]],"speaker":"Mr.Prog","text":"DEN RECORD"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:1","kind":"speech","line":28,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"DEN RECORD","text_hash":"cb798b427c75"},
+  {"boxes":[{"flags":[{"at":"THIS RUN","code":"rule-talk"},{"at":"THIS RUN","code":"meta"}],"pages":[["THIS RUN"]],"speaker":"Mr.Prog","text":"THIS RUN"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":["meta","rule-talk"],"fragment":true,"id":"den_text:den_note:2","kind":"speech","line":28,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"THIS RUN","text_hash":"eb0a0441dd69"},
+  {"boxes":[{"pages":[["Partner set. Code {code}"]],"speaker":"MegaMan","text":"Partner set. Code {code}"},{"pages":[["Call time 4 sec."]],"speaker":"MegaMan","text":"Call time   4 sec."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:3","kind":"speech","line":30,"placeholders":[{"name":"code","spec":"%c"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Partner set. Code {code}|Call time   4 sec.","text_hash":"a9b3d85e9b56"},
+  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:4","kind":"speech","line":31,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
+  {"boxes":[{"pages":[["Left/Right Code {code}"]],"speaker":"MegaMan","text":"Left/Right   Code {code}"},{"pages":[["A Team up B Cancel"]],"speaker":"MegaMan","text":"A   Team up      B   Cancel"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:5","kind":"speech","line":33,"placeholders":[{"name":"code","spec":"%c"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Left/Right   Code {code}|A   Team up      B   Cancel","text_hash":"c9e3e6db1ed7"},
+  {"boxes":[{"pages":[["PICK A CODE"]],"speaker":"Mr.Prog","text":"PICK A CODE"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:6","kind":"speech","line":34,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PICK A CODE","text_hash":"29b5c77142a6"},
+  {"boxes":[{"pages":[["One Mega slot. 4","sec."]],"speaker":"MegaMan","text":"One Mega slot. 4 sec."},{"pages":[["A Pick a chip code."]],"speaker":"MegaMan","text":"A   Pick a chip code."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:7","kind":"speech","line":36,"speaker":"MegaMan","speakers":["MegaMan"],"text":"One Mega slot. 4 sec.|A   Pick a chip code.","text_hash":"a98b9c877e3f"},
+  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:8","kind":"speech","line":37,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
+  {"boxes":[{"pages":[["A as it lands"]],"speaker":"MegaMan","text":"A as it lands"}],"container":"den_pond_status","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_pond_status:0","kind":"speech","line":57,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A as it lands","text_hash":"876261f2044a"},
+  {"boxes":[{"pages":[["A between the arrows"]],"speaker":"MegaMan","text":"A between the arrows"}],"container":"den_pond_status","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_pond_status:1","kind":"speech","line":57,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A between the arrows","text_hash":"bb74f0a644df"},
+  {"boxes":[{"pages":[["After the next","Guardian"]],"speaker":"MegaMan","text":"After the next Guardian"}],"container":"den_pond_status","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_pond_status:2","kind":"speech","line":60,"speaker":"MegaMan","speakers":["MegaMan"],"text":"After the next Guardian","text_hash":"0f06b1bb812f"},
   {"boxes":[{"pages":[["Hmph. You stopped it","just in time."]],"speaker":"Chaud","text":"Hmph. You stopped it just in time."},{"pages":[["That one's","ProtoMan's,Lan."]],"speaker":"Chaud","text":"That one's ProtoMan's,Lan."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:0","kind":"speech","line":23,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You stopped it just in time.|@C That one's ProtoMan's,Lan.|","text_hash":"120f78c1d18a"},
   {"boxes":[{"pages":[["Hmph. You ran,Lan?"]],"speaker":"Chaud","text":"Hmph. You ran,Lan?"},{"pages":[["Better than deleted.","But it's a loss."]],"speaker":"Chaud","text":"Better than deleted. But it's a loss."},{"pages":[["ProtoMan will be","back."]],"speaker":"Chaud","text":"ProtoMan will be back."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:1","kind":"speech","line":24,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You ran,Lan?|@C Better than deleted. But it's a loss.|@C ProtoMan will be back.|","text_hash":"83af981db450"},
   {"boxes":[{"pages":[["Hmph. You ran from","the duel?"]],"speaker":"Chaud","text":"Hmph. You ran from the duel?"},{"pages":[["That's a loss,Lan."]],"speaker":"Chaud","text":"That's a loss,Lan."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:2","kind":"speech","line":25,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You ran from the duel?|@C That's a loss,Lan.|","text_hash":"fea235fa02db"},
@@ -6502,7 +6490,7 @@
   {"boxes":[{"pages":[["Clearing the Secret","Area opened the dark","way to the Undernet."]],"speaker":"Screen","text":"Clearing the Secret Area opened the dark way to the Undernet."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:1","kind":"screen","line":162,"speaker":"Screen","speakers":["Screen"],"text":"Clearing the Secret Area opened the dark way to the Undernet.","text_hash":"a005dcf3db00"},
   {"boxes":[{"pages":[["Library: {meta_library_count} chips.","Vaults open at {meta_vault_need}.","Rare chips inside!"]],"speaker":"Screen","text":"Library: {meta_library_count} chips. Vaults open at {meta_vault_need}. Rare chips inside!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:2","kind":"screen","line":167,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","placeholders":[{"name":"meta_library_count","spec":"%d"},{"name":"meta_vault_need","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Library: {meta_library_count} chips. Vaults open at {meta_vault_need}. Rare chips inside!","text_hash":"486dc9e66775"},
   {"boxes":[{"pages":[["Stamps for the Net","Square. Press A to","see them!"]],"speaker":"Screen","text":"Stamps for the Net Square. Press A to see them!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:3","kind":"screen","line":169,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Stamps for the Net Square. Press A to see them!","text_hash":"2d40cbf157ca"},
-  {"boxes":[{"pages":[["Every song of the","town and the Net.","Press A to listen!"]],"speaker":"Screen","text":"Every song of the town and the Net. Press A to listen!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:4","kind":"screen","line":170,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Every song of the town and the Net. Press A to listen!","text_hash":"1facbd370afc"},
+  {"boxes":[{"pages":[["Find songs in","Mystery Data! Press","A to listen!"]],"speaker":"Screen","text":"Find songs in Mystery Data! Press A to listen!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:4","kind":"screen","line":170,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Find songs in Mystery Data! Press A to listen!","text_hash":"50509b5f582b"},
   {"boxes":[{"pages":[["The Battle Lab's","pass. Data on {battle_data_families_complete}","virus families."]],"speaker":"Screen","text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:5","kind":"screen","line":172,"note":"(the Battle Lab's pass, docs/game/battle-lab.md: what the lab holds)","placeholders":[{"name":"battle_data_families_complete","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families.","text_hash":"7661e92918a0"},
   {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["In","it,{strong}{strong}."]],"speaker":"Dad","text":"In it,{strong}{strong}."},{"pages":[["{navis}{navis}{weak}","attacks do double to","it,and break it."]],"speaker":"Dad","text":"{navis}{navis}{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:0","kind":"speech","line":280,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"strong","spec":"%c"},{"name":"strong","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\fIn it,{strong}{strong}.\f{navis}{navis}{weak} attacks do double to it,and break it.","text_hash":"31e142cb4817"},
   {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["{weak} attacks do","double to it,and","break it."]],"speaker":"Dad","text":"{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:1","kind":"speech","line":282,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\f{weak} attacks do double to it,and break it.","text_hash":"6c3255f4ba44"},
@@ -6719,9 +6707,11 @@
   {"boxes":[{"pages":[["The Net"]],"speaker":"MegaMan","text":"The Net"}],"container":"jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_kind_names:1","kind":"screen","line":123,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The Net","text_hash":"4d7643ab79da"},
   {"boxes":[{"pages":[["In order"]],"speaker":"MegaMan","text":"In order"}],"container":"jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_mode_names:1","kind":"screen","line":125,"speaker":"MegaMan","speakers":["MegaMan"],"text":"In order","text_hash":"32a183d41686"},
   {"boxes":[{"pages":[["NOW PLAYING"]],"speaker":"MegaMan","text":"NOW PLAYING"}],"container":"jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_now_label:0","kind":"screen","line":128,"speaker":"MegaMan","speakers":["MegaMan"],"text":"NOW PLAYING","text_hash":"586fa7a8e5c4"},
-  {"boxes":[{"pages":[["No. {song}"]],"speaker":"MegaMan","text":"No. {song}"}],"container":"jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_number_words:0","kind":"speech","line":131,"placeholders":[{"name":"song","spec":"%02X"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"No. {song}","text_hash":"0360326014a4"},
-  {"boxes":[{"pages":[["Round once"]],"speaker":"MegaMan","text":"Round once"}],"container":"jukebox_loops_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_loops_words:0","kind":"speech","line":135,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round once","text_hash":"8761349c61fc"},
-  {"boxes":[{"pages":[["Round {loops} times"]],"speaker":"MegaMan","text":"Round {loops} times"}],"container":"jukebox_loops_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_loops_words:1","kind":"speech","line":136,"placeholders":[{"name":"loops","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round {loops} times","text_hash":"1d2bf1423337"},
+  {"boxes":[{"pages":[["No songs yet"]],"speaker":"MegaMan","text":"No songs yet"}],"container":"jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_empty:0","kind":"speech","line":130,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No songs yet","text_hash":"70cd5c188453"},
+  {"boxes":[{"pages":[["Find songs in"]],"speaker":"MegaMan","text":"Find songs in"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:0","kind":"speech","line":131,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Find songs in","text_hash":"191e5dc64f50"},
+  {"boxes":[{"pages":[["Mystery Data"]],"speaker":"MegaMan","text":"Mystery Data"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:1","kind":"speech","line":131,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Mystery Data","text_hash":"e12c8fcc22fd"},
+  {"boxes":[{"pages":[["on the Net."]],"speaker":"MegaMan","text":"on the Net."}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:2","kind":"speech","line":131,"speaker":"MegaMan","speakers":["MegaMan"],"text":"on the Net.","text_hash":"1b95ee1b3986"},
+  {"boxes":[{"pages":[["No. {song}"]],"speaker":"MegaMan","text":"No. {song}"}],"container":"jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_number_words:0","kind":"speech","line":133,"placeholders":[{"name":"song","spec":"%02X"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"No. {song}","text_hash":"0360326014a4"},
   {"boxes":[{"pages":[["Cyberworld Endless"]],"speaker":"Screen","text":"Cyberworld Endless"}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:1","kind":"screen","line":12,"speaker":"Screen","speakers":["Screen"],"text":"Cyberworld Endless","text_hash":"58c8c32a5ac4"},
   {"boxes":[{"pages":[["CHOOSE FILE"]],"speaker":"Screen","text":"CHOOSE FILE"}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:6","kind":"screen","line":17,"speaker":"Screen","speakers":["Screen"],"text":"CHOOSE FILE","text_hash":"7bf4e02d02ca"},
   {"boxes":[{"pages":[["CHOOSE FOLDER"]],"speaker":"Screen","text":"CHOOSE FOLDER"}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:7","kind":"screen","line":18,"speaker":"Screen","speakers":["Screen"],"text":"CHOOSE FOLDER","text_hash":"2c27c3592323"},
