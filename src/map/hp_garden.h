@@ -24,8 +24,12 @@ enum {
 	HP_TANK_X = 52, HP_TANK_Y = -218,
 	HP_SCOPE_X = -8, HP_SCOPE_Y = -232,
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
-	HP_DEN_X = 160, HP_DEN_Y = 100,
-	DEN_EXIT_X = -128, DEN_EXIT_Y = -80, DEN_START_X = -84,
+	HP_DEN_X = 144, HP_DEN_Y = 112,       /* ring on the last branch */
+	/* CONTINUE skips the link's twenty-unit walk off each ring. */
+	HP_DEN_START = HP_DEN_Y - 16, HP_DEN_STEP = HP_DEN_START - 20,
+	HP_GUIDE_X = 176, HP_GUIDE_Y = 140,
+	DEN_EXIT_X = -96, DEN_EXIT_Y = -80,
+	DEN_START_X = DEN_EXIT_X + 12, DEN_STEP_X = DEN_START_X + 20,
 	DEN_JUKE_X = -32, DEN_JUKE_Y = -96,
 	HP_GATE_X = 16, HP_GATE_Y = 72,
 	HP_KEEPER_X = -36, HP_KEEPER_Y = 76
@@ -45,6 +49,8 @@ int den_stage(void);
 bool den_floor(int cx, int cy);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);
+/* The same blue ring on both sides. */
+bool hp_den_pad(int x, int y, bool in_den);
 bool hp_standable(int x, int y, bool courier);
 /* The next turn to the pink pad. Guidance only. */
 bool hp_turn(int x, int y, int *tx, int *ty);

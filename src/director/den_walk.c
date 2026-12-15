@@ -9,6 +9,7 @@
 #include "bn6_expression.h"
 #include "controls_prompt.h"
 #include "den_game.h"
+#include "director_hold.h"
 #include "emu.h"
 #include "hp_garden.h"
 #include "pet_look.h"
@@ -31,7 +32,7 @@ static struct {
 	Anim toy, glint;
 	Point from, target, camera;
 	int fetch, flight, patience;
-	bool carrying;
+	bool carrying, prompts;
 } W;
 
 static int dist(Point p, Point q) {
@@ -101,6 +102,12 @@ static bool grass(Point p) {
 		den_floor((p.u / 2 - p.v) >> 3, (p.u / 2 + p.v) >> 3);
 }
 
+/* Pets can cross the ring. Choose a place MegaMan can actually
+ * approach when they settle down or come to a whistle. */
+static bool can_rest(Point p) {
+	return grass(p) && !hp_den_pad(p.u / 2 - p.v, p.u / 2 + p.v, true);
+}
+
 /* Find a patch of open grass beside the caller, even on the bank.
  * A whistle seats friends in a loose circle around him. */
 static Point beside(Point p, int k) {
@@ -109,7 +116,7 @@ static Point beside(Point p, int k) {
 	for (int j = 0; j < n; ++j) {
 		Point d = offsets[(j + k) % n];
 		Point q = { p.u + d.u, p.v + d.v };
-		if (grass(q)) return q;
+		if (can_rest(q)) return q;
 	}
 	return (Point){ p.u * 3 / 4, p.v / 2 };
 }
@@ -191,9 +198,11 @@ static int crowd(const Resident *r, Point q, Point p) {
 
 static bool step(Resident *r, Point p) {
 	Point best = r->pos;
-	/* A fan hurries through a crowd. The other residents still
-	 * give it the full space and move out of its way. */
-	int weight = den.concert && r->ai == den.ai ? 1 : 32;
+	/* Give a chasing pet the same right of way as a fan coming
+	 * to dance. Otherwise a wanderer at the landing can pin it
+	 * just outside handoff range while it brings the toy back. */
+	bool priority = r->ai == W.fetch || (den.concert && r->ai == den.ai);
+	int weight = priority ? 1 : 32;
 	int score = dist(best, r->to) + weight * crowd(r, best, p);
 	for (int dy = -1; dy <= 1; ++dy) {
 		for (int dx = -1; dx <= 1; ++dx) {
@@ -232,13 +241,13 @@ static void destination(Resident *r, int k, Point p) {
 	/* Places to visit, from the water's edge to the flower beds. */
 	static const Point spots[] = {
 		{ -126, 48 }, { 6, -23 }, { 166, 42 }, { -196, -18 }, { -44, 72 },
-		{ 145, -46 }, { -12, 36 }, { -84, -28 }, { 86, 20 }, { -154, 12 }
+		{ 145, -46 }, { -12, 36 }, { -84, -28 }, { 86, 20 }, { -184, 60 }
 	};
 	int t = ++r->activity + r->ai * 3;
 	r->to = spots[t % (int)(sizeof spots / sizeof spots[0])];
 	if (W.n > 6 && (t % 4 || dist(r->pos, r->home) > 160 * 160))
 		r->to = t % 3 ? beside(r->home, t) : r->home;
-	if (!grass(r->to)) r->to = r->home;
+	if (!can_rest(r->to)) r->to = r->home;
 	int trait = den_trait(r->ai);
 	r->nap = W.time > 220 && t % (trait == DEN_SLEEPY ? 3 : 7) == 0;
 	if (trait == DEN_DANCER && !r->nap) r->joy = 64;
@@ -333,6 +342,10 @@ static void wander(Resident *r, int k, Point p) {
 		return;
 	}
 	destination(r, k, p);
+	if (!can_rest(r->pos)) {
+		r->wait = 0;
+		r->nap = false;
+	}
 }
 
 static void follow(Resident *r, Point p) {
@@ -350,12 +363,16 @@ static void read_camera(void) {
 	int x = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
 	int y = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
 	W.camera = (Point){ x + y, (y - x) / 2 };
-	den.visible = true;
+	/* The clearing fades in before MegaMan's link finishes. */
+	den.visible = !bn6_screen_faded();
 }
 
 void den_walk_frame(void) {
 	if (den.up || den.game) return;
 	read_camera();
+	bool departing = emu_read8(BN6_WARP_PENDING) != 0;
+	W.prompts = den.concert || !bn6_held();
+	if (departing) return;   /* leave the residents on the lawn through the beam */
 	W.time = (W.time + 1) % 100000;
 	if (W.gathering && !den.concert) --W.gathering;
 	if (W.fetch && W.flight) --W.flight;
@@ -481,7 +498,9 @@ void den_walk_draw(void) {
 		order[i] = &W.pet[k];
 	}
 	for (int k = 0; k < W.n; ++k) draw_pet(order[k], u, v);
-	hints(P.core_x + 240, P.core_y + 2);
-	den_pond_hints(P.core_x, P.core_y);
+	if (W.prompts) {
+		hints(P.core_x + 240, P.core_y + 2);
+		den_pond_hints(P.core_x, P.core_y);
+	}
 	gfx_clip(NULL);
 }

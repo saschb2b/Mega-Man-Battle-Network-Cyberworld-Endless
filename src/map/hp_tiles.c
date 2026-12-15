@@ -202,15 +202,25 @@ static void flowers(Source *s, const HpVisit *visit) {
 	planted(s, -240, 48, true);
 	planted(s, 272, -80, true);
 	planted(s, 304, 48, true);
+	/* Leave the plank and the guide's side open. */
+	if (visit->spar) {
+		planted(s, 80, 80, true);
+		planted(s, 208, 48, true);
+	}
 	/* A pot flowers for each guardian passed. */
 	static const int pots[][2] = { { -80, -48 }, { -80, 16 }, { -16, -48 }, { -16, 16 }, { 112, -48 }, { 112, 16 } };
 	for (int i = 0; i < 6; ++i) planted(s, pots[i][0], pots[i][1], i < visit->acts);
 	for (int i = 0; i < 3 && visit->pack >= 0; ++i) planted(s, -208, 80 + i * 32, i < visit->pack);
 }
 
-static void home(Source *s) {
+static void blue_pad(Source *s, int u, int v) {
+	stamp(s, u - 40, v - 24, (Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+}
+
+static void home(Source *s, const HpVisit *visit) {
 	/* The PC and route move with their native rings and rims. */
-	stamp(s, -232 + HP_BLUE_DX, 56 - HP_BLUE_DX / 2, (Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+	blue_pad(s, -192 + HP_BLUE_DX, 80 - HP_BLUE_DX / 2);
+	if (visit->spar) blue_pad(s, HP_DEN_X + HP_DEN_Y, (HP_DEN_Y - HP_DEN_X) / 2);
 	stamp(s, 152 + HP_PINK_DX, -136 - HP_PINK_DX / 2, (Cut){ 472, 72, 80, 48, 1, (1 << 12) | (1 << BN6_HP_RIM_BANK) });
 }
 
@@ -243,14 +253,13 @@ bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit) {
 		s->den = true;
 		s->bad = !den_meadow(art);
 		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false))
-			stamp(s, DEN_EXIT_X + DEN_EXIT_Y - 40, (DEN_EXIT_Y - DEN_EXIT_X) / 2 - 24,
-				(Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+			blue_pad(s, DEN_EXIT_X + DEN_EXIT_Y, (DEN_EXIT_Y - DEN_EXIT_X) / 2);
 	} else if (open_map(s, 0x92, 0, true)) {
 		garden(s);
 		steps(s, kit);
 		if (open_map(s, 0x94, 2, false)) courtyard(s);
 		if (open_map(s, 0x92, 0, false)) flowers(s, visit);
-		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) home(s);
+		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) home(s, visit);
 	}
 	close_map(s);
 	bool ok = !s->bad;

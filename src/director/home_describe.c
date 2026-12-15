@@ -26,7 +26,7 @@ void home_describe(FILE *f) {
 	home_jobs_describe(f);
 	home_den_describe(f);
 	if (!D.town) return;
-	if (home_in_hp()) fprintf(f, "bay %s\n", home_hp_label());
+	if (home_in_hp() || home_in_den()) fprintf(f, "bay %s\n", home_hp_label());
 	int on = 0, back = 0;
 	bool sealed = false;
 	home_ways(&on, &sealed);

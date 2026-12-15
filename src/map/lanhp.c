@@ -229,7 +229,7 @@ static void fixture(NpcList *npcs, int sprite, int x, int y, int z) {
 static void den_guide(NpcList *npcs) {
 	uint32_t archive_at = npc_trigger(LANHP_DEN_FLAG);
 	if (!archive_at || !npc_need_sprite(npcs, BN6_SPRITES_VIRUSES, 1)) return;
-	uint32_t guide = npc_talker(BN6_SPRITES_VIRUSES, 1, HP_DEN_X, HP_DEN_Y, 0, 0, archive_at, 0, -1, false);
+	uint32_t guide = npc_talker(BN6_SPRITES_VIRUSES, 1, HP_GUIDE_X, HP_GUIDE_Y, 0, 0, archive_at, 0, -1, false);
 	if (guide) npcs->script[npcs->n++] = guide;
 }
 
@@ -240,9 +240,14 @@ int lanhp_den_number(void) { return den_slot; }
 static bool den_map(void) {
 	NpcList npcs = { 0 };
 	fixture(&npcs, 0x5C, DEN_JUKE_X, DEN_JUKE_Y, 0);
-	return mapslot_install(LANHP_GROUP, den_slot, &npcs, NULL, 0) &&
-		mapslot_own_warps(LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1) &&
-		mapslot_music_home(8, LANHP_GROUP, den_slot, SONG);
+	if (!mapslot_install(LANHP_GROUP, den_slot, &npcs, NULL, 0)) return false;
+	uint32_t back = mapslot_own_warps(LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1);
+	if (!back) return false;
+	/* The beam lands on each pad. The link's own walk carries
+	 * MegaMan clear of the rim before control returns. */
+	mapslot_warp(H.warps, LANHP_DEN_WARP, LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1);
+	mapslot_warp(back, LANHP_DEN_WARP, LANHP_GROUP, LANHP_NUMBER, HP_DEN_X, HP_DEN_START, 7);
+	return mapslot_music_home(8, LANHP_GROUP, den_slot, SONG);
 }
 
 static void fixtures(NpcList *npcs, const HpVisit *visit) {

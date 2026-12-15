@@ -7,11 +7,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "pad_art.h"
+
 static const HpBay bays[] = {
 	{ -7, -1, 15, 1, HP_PATH },
 	{ -4, -3, 1, 5, HP_CROSSING },  /* requests and files */
 	{  0, -2, 1, 3, HP_CROSSING },  /* lab and online */
-	{  4, -2, 1, 4, HP_CROSSING },  /* practice and lookout */
+	{  4, -2, 1, 4, HP_CROSSING },  /* practice and the den */
 
 	{ -5, -6, 3, 3, HP_MAIL },
 	{ -6,  2, 3, 3, HP_FILES },
@@ -21,7 +23,7 @@ static const HpBay bays[] = {
 	{  2, -6, 1, 1, HP_BRIDGE },
 	{  3, -8, 3, 4, HP_RING },
 	{ -2,  1, 4, 4, HP_ONLINE },
-	{  4,  2, 2, 2, HP_LAWN },
+	{  3,  2, 3, 3, HP_LAWN },
 
 	{ -10, -2, 3, 3, HP_ARRIVAL },
 	{   8, -2, 3, 3, HP_ROUTE }
@@ -44,7 +46,9 @@ int den_stage(void) {
 const HpBay *hp_bay(int index) {
 	static const HpBay closed_lab = { 0, -6, 2, 2, HP_TERRACE };
 	static const HpBay closed_ring = { 3, -6, 2, 2, HP_TERRACE };
+	static const HpBay lookout = { 4, 2, 2, 2, HP_LAWN };
 	const HpBay *b = &bays[index];
+	if (b->kind == HP_LAWN && !here.spar) return &lookout;
 	if (b->kind == HP_LAB && !here.lab) return &closed_lab;
 	if (b->kind == HP_RING && !here.spar) return &closed_ring;
 	return b;
@@ -95,6 +99,14 @@ static bool occupied(int x, int y, int ox, int oy) {
 	return dx * dx + dy * dy < 16 * 16;
 }
 
+/* Both portals use the same cut of Lan's blue pad. Cover the visible
+ * rim with the same shoe allowance as the pink pad. */
+bool hp_den_pad(int x, int y, bool in_den) {
+	if (!here.spar) return false;
+	PadArt ring = { in_den ? DEN_EXIT_X : HP_DEN_X, in_den ? DEN_EXIT_Y : HP_DEN_Y, 31, 21 };
+	return pad_art_on(&ring, x, y, 0);
+}
+
 bool hp_standable(int x, int y, bool courier) {
 	if (!hp_floor(x >> 3, y >> 3)) return false;
 	if (occupied(x, y, HP_KEEPER_X, HP_KEEPER_Y)) return false;
@@ -103,7 +115,7 @@ bool hp_standable(int x, int y, bool courier) {
 	if (here.lab && (occupied(x, y, HP_LAB_X, HP_LAB_Y) || occupied(x, y, HP_TANK_X, HP_TANK_Y) ||
 	    occupied(x, y, HP_SCOPE_X, HP_SCOPE_Y))) return false;
 	return !here.spar || (!occupied(x, y, HP_SPARRING_X, HP_SPARRING_Y) &&
-		!occupied(x, y, HP_DEN_X, HP_DEN_Y));
+		!occupied(x, y, HP_GUIDE_X, HP_GUIDE_Y) && !hp_den_pad(x, y, false));
 }
 
 /* A step back to the boardwalk from every side room. Flood once per

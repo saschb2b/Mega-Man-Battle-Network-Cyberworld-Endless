@@ -3,7 +3,7 @@ The calls run on the game's own battle field (docs/game/virus-partner.md)."""
 
 HOME = '--scene home --run-depth 7 --seed 3 --dev god,onehit,viruses=1'
 ENTER = [
-    ('do', 'wait 590; mash A 600; wait 60; place 160 78 3; wait 30'),
+    ('do', 'wait 590; mash A 600; wait 60; place 176 118 3; wait 30'),
     ('expect', "place=Lan's HP"),
     ('do', 'press A; wait 175'),
     ('expect', 'place=Virus Den'), ('expect', 'garden=near 1'),
