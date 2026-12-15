@@ -117,9 +117,9 @@ the deep's pool, three places of it where BN5 dresses the Graveyard; the
 placement of the nine as one design made him a legend. He is guardian navi
 21, a number no guardian held, inside rivals.sav's and the profile's room,
 so his record needed no new version; BN6's own Bass, the super boss of the
-Secret Area, stays navi 19 with his own record. He looks and speaks as
-BN6's Bass (BN6's face and cloaked sprite, our lines), his epithet the
-older net's; in battle he is BN5's.
+Secret Area, stays navi 19 with his own record. He speaks with BN6's
+face and our lines. On the way to his battle his own [body and
+cape](../../rom/navis.md) appear in the beam, his epithet the older Net's.
 
 **Nebula Grey, the Graveyard's legend** (issue #1057, 7 December 2026).
 BN5's last boss, moved into BN6's engine ([Transplanted Navis](../../multirom/navis.md),

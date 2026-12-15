@@ -36,9 +36,16 @@ the guardian's sequence only from 5 to 30 November 2026.
 it follows MegaMan. Its follow pointer stays in place. The field keeps its own light through the
 approach to the barrier, the face-off, the crystal and the opening.
 Only [Nebula Grey](legends.md) pulls the edges into shadow, in time
-with the tremors around his flame. BN6 draws the actors, the
-barrier and the warp. Over the flame, `boss_grey.c` plays the parts
-of the giant from [the player's BN5](../../rom/navis.md). The pad stays above the second floor layer and under
+with the tremors around his flame. BN6 draws the beam, barrier, warp and map
+actors. For the four legends and Gregar, `boss_actor.c` plays the
+parts of the battle sprite at the panel's position on the screen.
+An early pose flag at login keeps the small actor out of the beam.
+Grey keeps his flame. If the sprite is unavailable the map actor
+still appears. The full figure stays for the chat and gives way to
+BN6 at the first streak of the battle transition. On return it leaves
+before the crystal comes up.
+
+The pad stays above the second floor layer and under
 MegaMan (priority 2). BN4's Town Area and BN5's floors had hidden it
 at priority 3 (session 78).
 
@@ -72,8 +79,10 @@ third, so where the arena lay below its way in, a guardian he walked
 straight at stood half behind the box through the talk. Now he steps up
 to a place at the guardian's height on the screen, on the side the
 bridge comes in from, and turns to him (`guardian_stand`: 24 world units
-off on both axes, 48 pixels across the picture). The super bosses and
-legends take 28, Nebula Grey 54 to clear his outstretched hand. The
+off on both axes, 48 pixels across the picture). The three Basses
+take 28, Duo 44, Nebula Grey and Gregar 54 to clear the reach of
+the fist or jaws. The camera looks up as they rise, then eases down
+to keep MegaMan above the chat box. The
 guardian logs in facing him (BlastMan, ElementMan
 and Bass, drawn only towards the camera, turned down-left where he stands
 on their left). The camera leaves space on the side the guardian looks

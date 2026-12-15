@@ -7,7 +7,7 @@
 
 #include "blockers.h"
 #include "bn6_fields.h"
-#include "boss_grey.h"
+#include "boss_actor.h"
 #include "boss_rounds.h"
 #include "cinema.h"
 #include "director_see.h"
@@ -72,20 +72,23 @@ void boss_stage_shadow(int age, int half, int peak) {
 static void frame_arena(const GuardianStage *g, int path, int t) {
 	int dx = D.objs.exit_x - g->x, dy = D.objs.exit_y - g->y;
 	int door = super_grand(g->navi) ? 12 : 8;   /* sixteenths of the way to the pad */
-	int headroom = g->navi == SUPER_CYBEAST ? 17 : 8;
+	int headroom = 8;
 	if (g->navi == 9 || g->navi == 28) headroom = 13;   /* GroundMan's drill, KnightMan's mace */
 	if (S.phase == ARENA_AFTER || S.phase == ARENA_FALL || S.phase == ARENA_DROP) headroom = 0;
-	if (guardian_nebula_grey(g->navi)) {
+	if (guardian_giant(g->navi)) {
 		/* Keep MegaMan's feet above the chat, then look back up. */
 		int room = 256;
 		if (S.phase == ARENA_TITLE) room = ramp(cinema_title_left(), 18);
 		if (S.phase == ARENA_AFTER) room = ramp(SEAL_SILENCE - t, 18);
-		if (S.phase == ARENA_FALL) room = ramp(t, GREY_RECOIL);
-		headroom = 6 + 21 * room / 256;
+		if (S.phase == ARENA_FALL) room = ramp(t, GIANT_RECOIL);
+		int high = g->navi == GUARDIAN_BN4_DUO ? 31 : 27;
+		headroom = 6 + (high - 6) * room / 256;
 	}
 	/* Leave room on the side he looks towards. The two actors share
 	 * a screen height, so shifting both axes only moves us sideways. */
-	int across = headroom && g->stand_face >= 0 ? (g->stand_x - g->x) * (256 - path) / 768 : 0;
+	/* Gregar's tail reaches a hundred pixels behind him. */
+	int margin = g->navi == SUPER_CYBEAST ? 9 : 3;
+	int across = headroom && g->stand_face >= 0 ? (g->stand_x - g->x) * (256 - path) / (256 * margin) : 0;
 	int x = g->x + across + headroom + (dx * door / 16 - headroom) * path / 256;
 	int y = g->y + across - headroom + (dy * door / 16 + headroom) * path / 256;
 	camera_arena(x, y, S.strength);
@@ -97,8 +100,8 @@ void boss_stage_frame(int phase, int t) {
 	if (phase == ARENA_OFF && !S.phase) return;
 	S.phase = phase;
 	const GuardianStage *g = &D.objs.guardian;
-	bool grey = guardian_nebula_grey(g->navi);
-	boss_grey_frame(grey ? phase : ARENA_OFF, t);
+	bool giant = guardian_giant(g->navi);
+	boss_actor_frame(g->navi, g->version, phase, t);
 	if (phase != ARENA_SEAL && phase != ARENA_FALL) S.shadow = 0;
 	if (!phase) { camera_arena(0, 0, 0); return; }
 	int path = 0;
@@ -109,8 +112,8 @@ void boss_stage_frame(int phase, int t) {
 		path = ramp(back - t, back < 60 ? 24 : back - 48);
 		break;
 	}
-	case ARENA_TITLE: S.strength = grey ? 256 : ramp(cinema_title_left(), 26); break;
-	case ARENA_AFTER: S.strength = grey ? 256 : ramp(t, 32); break;
+	case ARENA_TITLE: S.strength = giant ? 256 : ramp(cinema_title_left(), 26); break;
+	case ARENA_AFTER: S.strength = giant ? 256 : ramp(t, 32); break;
 	case ARENA_FALL: S.strength = 256; break;
 	case ARENA_DROP: S.strength = ramp(SEAL_HANDOFF - t, SEAL_HANDOFF); break;
 	case ARENA_OPEN:
@@ -126,8 +129,8 @@ void boss_stage_describe(FILE *f) {
 	fprintf(f, "staging %s\n", phases[S.phase]);
 	fprintf(f, "vignette %s\n", S.shadow ? "dark" : "clear");
 	const GuardianStage *g = &D.objs.guardian;
-	if (guardian_nebula_grey(g->navi))
-		fprintf(f, "nebula %s\n", !boss_grey_visible() ? "hidden" : g->stand_x < g->x ? "left" : "right");
+	if (guardian_battle_body(g->navi))
+		fprintf(f, "fieldbody %s\n", !boss_actor_visible() ? "hidden" : g->stand_x < g->x ? "left" : "right");
 	if (layer.arena_gate.kind == BLOCK_ARENA)
 		fprintf(f, "barrier %s\n", flag_get(BLOCK_PRESENT_FLAG + ARENA_SLOT) ? "shut" : "open");
 }
@@ -150,10 +153,10 @@ static void shade(SDL_Point p, int radius) {
 }
 
 void boss_stage_draw(int chat_top, int bar) {
-	if ((!S.shadow && !boss_grey_visible()) || !D.active || D.town || D.warping || D.map_shown) return;
+	if ((!S.shadow && !boss_actor_visible()) || !D.active || D.town || D.warping || D.map_shown) return;
 	const GuardianStage *g = &D.objs.guardian;
 	SDL_Point p = cinema_point(g->x, g->y, g->z);
 	if (S.shadow && !seen.chat)
 		for (int i = 0; i < 5; ++i) shade(p, 96 - S.shadow + 15 * i);
-	boss_grey_draw(p, g->stand_x < g->x, bar, seen.chat ? chat_top : CORE_H - bar);
+	boss_actor_draw(p, g->stand_x < g->x, bar, seen.chat ? chat_top : CORE_H - bar);
 }

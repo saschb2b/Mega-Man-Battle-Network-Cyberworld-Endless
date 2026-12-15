@@ -177,12 +177,20 @@ SuperBody super_body(int navi, int face);
 enum { GUARDIAN_FACE_RIGHT = 2, GUARDIAN_FACE_LEFT = 6 };
 /* How far MegaMan stands off a guardian, world units on both axes (twice as
  * many pixels across the screen: a world unit is a pixel across and half
- * of one up or down). Leave room for Nebula Grey's outstretched fist. */
+ * of one up or down). Leave room for a giant's head and hands. */
 #define GUARDIAN_STAND       24
 #define GUARDIAN_STAND_SUPER 28
-#define GUARDIAN_STAND_GREY  54
+#define GUARDIAN_STAND_DUO   44
+#define GUARDIAN_STAND_GIANT 54
+static inline bool guardian_giant(int navi) {
+	return guardian_nebula_grey(navi) || navi == GUARDIAN_BN4_DUO || navi == SUPER_CYBEAST;
+}
+/* Gregar and the four legends play their multipart battle sprites.
+ * BN6's Bass has his own cloak throw on the map. */
+static inline bool guardian_battle_body(int navi) { return super_grand(navi) && navi != SUPER_BASS; }
 static inline int guardian_spread(int navi) {
-	if (guardian_nebula_grey(navi)) return GUARDIAN_STAND_GREY;
+	if (navi == GUARDIAN_BN4_DUO) return GUARDIAN_STAND_DUO;
+	if (guardian_giant(navi)) return GUARDIAN_STAND_GIANT;
 	return super_grand(navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND;
 }
 /* Where MegaMan meets a guardian in his arena (docs/game/bosses/sequence.md, the

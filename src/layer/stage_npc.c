@@ -83,6 +83,9 @@ uint32_t npc_guardian(const NpcBody *b, int x, int y, int z, const StageFlags *f
 	jump_if(&s, f->gone, L_END);
 	wait_flag(&s, f->appear, L_SHOW);
 	mark(&s, L_SHOW);
+	/* A pose already up at login is the full battle body. Keep
+	 * the beam but leave the little map actor out of it. */
+	jump_if(&s, f->pose, L_END);
 	/* logs in where it stands, by its sprite's own log-in beside the beam
 	 * (which sounds), or shown as the beam rises where its sprite has
 	 * none; then strikes its pose for the title card */
@@ -161,6 +164,7 @@ uint32_t npc_super(const SuperBody *b, int x, int y, int z, const StageFlags *f)
 	jump_if(&s, f->gone, L_END);
 	wait_flag(&s, f->appear, L_SHOW);
 	mark(&s, L_SHOW);
+	jump_if(&s, f->pose, L_END);   /* a pose already up at login is Gregar's full body */
 	/* out of the white at once, as BN6 shows its own: no log-in */
 	OP(&s, 0x08);
 	wait_flag(&s, f->pose, L_POSE);

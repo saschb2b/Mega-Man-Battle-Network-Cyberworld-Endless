@@ -115,6 +115,28 @@ keeps that 36-pixel lead and lets the soul's animation play. On seed 2
 the whole figure looks left. On seed 4 MegaMan stands to the right,
 so every part turns and the soul moves to that side too.
 
+## The other battle bodies
+
+**Verified in Gregar, Red Sun and Team Colonel USA and in play**
+(15 December 2026). The owner asked which other legends and super
+bosses could stand in the arena at battle size. Read each sprite's
+animation table, frame delays, OBJ positions and palette banks. Match
+the moving parts in whole battle frames, then watch the same parts
+in the arena with MegaMan to either side.
+
+- [Gregar](../rom/graphics.md) at depth 19, seeds 6 and 2. Five groups
+  share a pivot at (180, 108) in battle. The lift takes ten frames.
+  In the arena the roar holds for 32 before he settles.
+- [Duo](../rom/bn4.md) at depth 18 with `--dev legend=58,quiet,god`,
+  seeds 3 and 4. His moving hands and body meet at (180, 102) in
+  battle. The descent and the flash on landing are our staging.
+- [Red Sun's Bass](../rom/bn4.md) and [Team Colonel's](../rom/navis.md)
+  at depth 15, with `legend=47` on seeds 3 and 5 and `legend=21` on
+  seeds 2 and 5. Their cloaks move separately in their own battles,
+  at animation 14 and 16 respectively. Gregar's Bass keeps his
+  map sprite and its throw.
+
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

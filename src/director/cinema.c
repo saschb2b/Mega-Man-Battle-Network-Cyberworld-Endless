@@ -6,7 +6,7 @@
 
 #include "bn6_fields.h"
 #include "bn6_forms.h"
-#include "boss_grey.h"
+#include "boss_actor.h"
 #include "boss_stage.h"
 #include "emu.h"
 #include "gfx.h"
@@ -213,9 +213,9 @@ void cinema_title_grand(const char *top, const char *name, const char *sub, cons
 
 void cinema_on_map(bool on_map) {
 	/* BN6 still shows the field for two frames after leaving map
-	 * mode. Keep the giant over his flame until the first streak. */
+	 * mode. Keep the boss in place until the first streak. */
 	if (!on_map && !C.off_map) {
-		if (boss_grey_visible()) C.wipe = 3;
+		if (boss_actor_visible()) C.wipe = 3;
 		else boss_stage_frame(ARENA_OFF, 0);
 	}
 	C.off_map = !on_map;
@@ -324,9 +324,9 @@ static void draw_title(int x0, int y0) {
 	text_draw(ex, mid + 14, C.line1, with_alpha(C.accent, a * ep / 255), TEXT_CENTER);
 }
 
-/* The legend, the meeting and the epithet take turns above Grey.
+/* The legend, the meeting and the epithet take turns above a giant.
  * That leaves the lower bar just his name, clear of his hands. */
-static void grey_caption(int mid, int y, int a) {
+static void giant_caption(int mid, int y, int a) {
 	const char *const lines[] = { C.top, C.line2, C.line1 };
 	int third = (C.card_len + 2) / 3, t = C.card_t % third;
 	int ink = a * ease(t * 2, 0) / 255 * ease((third - t) * 2, 0) / 255;
@@ -336,11 +336,11 @@ static void grey_caption(int mid, int y, int a) {
 /* Keep the pose clear. BN's type sits in the two letterbox bars. */
 static void draw_guardian(int x0, int y0) {
 	int mid = x0 + CORE_W / 2, a = card_alpha(), t = C.card_t;
-	bool giant = boss_grey_visible();
+	bool giant = boss_actor_giant();
 	int rise = ease(t, 0), h = BAR_H + (giant ? 12 : 26) * rise / 255;
 	int y = y0 + CORE_H - h, sc = name_scale(C.name);
 	fill_rect(x0, y, CORE_W, h - BAR_H, with_alpha(BLACK, a));
-	if (giant) grey_caption(mid, y0 + 2, a);
+	if (giant) giant_caption(mid, y0 + 2, a);
 	else text_draw(mid, y0 + 2, C.top, with_alpha(WHITE, a), TEXT_CENTER);
 	int ny = y + 2 + (2 - sc) * TEXT_H / 2;
 	int ink = a * ease(t, 3) / 255;
@@ -504,11 +504,12 @@ void cinema_draw(void) {
 	/* (the bars stage the map: a battle that began under them, issue #24,
 	 * or a menu, is drawn whole) */
 	int bar = C.off_map ? 0 : BAR_H * C.bar / BAR_FRAMES;
-	if (bar) {
-		fill_rect(x0, y0, CORE_W, bar, BLACK);
-		fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
-	}
-	/* Grey rises beyond the bars until they carry his name. */
+	/* Keep the HP corner under the top bar while a giant towers over
+	 * the chat. Gregar's tail would sweep across the digits. */
+	int top = boss_actor_giant() ? BAR_H : bar;
+	if (top) fill_rect(x0, y0, CORE_W, top, BLACK);
+	if (bar) fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
+	/* A giant reaches beyond the bars until they carry his name. */
 	if (C.wipe || !unseen()) boss_stage_draw(CHAT_TOP, C.card == CARD_GRAND ? bar * ease(C.card_t, 0) / 255 : 0);
 	draw_arrow(x0, y0);
 	if (C.card != CARD_GUARDIAN && C.card != CARD_GRAND) draw_note(x0, y0);

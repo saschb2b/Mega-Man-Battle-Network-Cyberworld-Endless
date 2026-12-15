@@ -148,7 +148,8 @@ barred path and comes back for the older Net's signal. BN6's beam brings
 each of the four in and takes him away.
 
 - Both older Basses arrive in the hush and leave with a short, bare
-  log-out. BN4's has his own sprite, BN5's wears BN6 Bass's cloak.
+  log-out. Each floats in the cloak from his own battle, [BN4's](../../rom/bn4.md)
+  or [BN5's](../../rom/navis.md), its folds moving independently.
 - Nebula Grey begins as BN5's flame of darkness. A shadow draws in
   around it, then a deeper one peaks at the beam. He skips the first
   on a rematch. The owner's call on 15 December was to show the giant
@@ -158,13 +159,14 @@ each of the four in and takes him away.
   as he swings. The camera lowers for the chat and looks up again
   as he recoils after his last word. The edges darken as he sinks
   back into the pool. BN6 takes the last flame away in the beam.
-- A white fade lifts over Duo's arrival. He strikes the floor hardest
-  of the four. The light recedes again after he leaves.
+- Duo drops into the beam as the white lifts. His chest flares as he
+  hits the floor, the hardest impact of the four. [His hands](../../rom/bn4.md)
+  keep moving through his words. The white takes him away again.
 
 The grand title gives the meeting's line and then the epithet below
-the name, in his game's form. Grey fills the frame, so the short lines
-take turns above him, leaving room below for his hands. Taking the
-data opens the same
+the name, in his game's form. Grey and Duo fill the frame, so the short
+lines take turns above them, leaving room below for their hands.
+Taking the data opens the same
 [way out](sequence.md) as a guardian's.
 
 **His lore**, in his own voice (`src/layer/legend_lines.c`): the legends

@@ -7,6 +7,9 @@
 #ifndef CW_BN5_BASS_H
 #define CW_BN5_BASS_H
 
+/* The body and its cape share the same battle sprite (docs/rom/navis.md). */
+enum { BN5_BASS_SPRITE = 0x13, BN5_BASS_CAPE = 16 };
+
 #define BN5_BASS_INIT         0x08101F30u /* his spawn's end (table 7): spawns his cape, then, his version 5 (BassXX) alone, a
                                              barrier of kind 0xA (0x080174D2, BN6_BARRIER_SET's twin) and his aura */
 #define BN5_BASS_CAPE_WORD    0x08101F60u /* the word his init loads into r4 for his cape's spawn (0x080C399E: the first kind's

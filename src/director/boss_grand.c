@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 #include "bn6.h"
-#include "boss_grey.h"
+#include "boss_actor.h"
 #include "boss_stage.h"
 #include "cinema.h"
 #include "emu.h"
@@ -32,7 +32,7 @@ enum {
 	T_WHITE = 160,     /* the fade to white, with its sound: in 12 frames, held 40, out 24 */
 	T_APPEAR = 172,    /* in the white: he stands there, the stone in pieces */
 	T_PRELUDE = 212,   /* the prelude, as the white lifts */
-	T_POSE = 236,      /* the white gone, his pose: Bass's cloak, the beast's roar */
+	T_POSE = T_APPEAR + GREGAR_ROAR,      /* the white gone, his pose: Bass's cloak, the beast's roar */
 	T_CARD = 276,      /* his title card */
 };
 
@@ -94,15 +94,9 @@ static void grand_card(void) {
 	cinema_title_grand(top, name, sub, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), frames - (G.rematch ? 48 : 0));
 }
 
-/* The older Net's copies have an actual login beam. Leave it visible.
- * Its Basses arrive in the quiet. Nebula Grey gathers in two tremors,
- * Duo steps out of the white. The prelude lands on their arrival. */
-static bool legend_enter(int t, bool there) {
-	bool duo = G.g.navi == LEGEND_DUO, grey = G.g.navi == LEGEND_NEBULA_GREY;
-	int arrive = (duo || grey ? 138 : 112) - (G.rematch ? 24 : 0);
-	if (t == 1) G.k = 0;
-	if (G.k + 1 < arrive - 32 || there) ++G.k;
-	int beat = G.k - arrive;
+/* The older Net's Basses arrive in the quiet. Grey gathers in two
+ * tremors and Duo drops out of the white. */
+static void legend_tremors(int beat, bool duo, bool grey) {
 	if (grey) {
 		if (beat >= -24) boss_stage_shadow(beat + 24, 28, 48);
 		else if (!G.rematch) boss_stage_shadow(beat + 56, 16, 23);
@@ -115,8 +109,21 @@ static bool legend_enter(int t, bool there) {
 		cinema_whiteout(8, 8, 18);
 		play(G.g.reveal);
 	}
-	if (beat == 0) flag_set(LAYER_BOSS_APPEAR_FLAG);
-	if (beat == 12) {
+}
+
+/* Leave the beam visible. The prelude lands on the arrival. */
+static bool legend_enter(int t, bool there) {
+	bool duo = G.g.navi == LEGEND_DUO, grey = G.g.navi == LEGEND_NEBULA_GREY;
+	int arrive = (duo || grey ? 138 : 112) - (G.rematch ? 24 : 0);
+	if (t == 1) G.k = 0;
+	if (G.k + 1 < arrive - 32 || there) ++G.k;
+	int beat = G.k - arrive;
+	legend_tremors(beat, duo, grey);
+	if (!beat) {
+		if (!grey && boss_actor_ready()) flag_set(LAYER_SUPER_POSE_FLAG);
+		flag_set(LAYER_BOSS_APPEAR_FLAG);
+	}
+	if (beat == (duo ? DUO_LAND : 12)) {
 		cinema_shake(duo || grey ? 24 : 16, duo ? 4 : 3);
 		play(G.g.prelude);
 	}
@@ -124,7 +131,7 @@ static bool legend_enter(int t, bool there) {
 		cinema_shake(18, 3);
 		play(G.g.rumble);
 	}
-	if (beat < (grey ? 102 : 46)) return false;
+	if (beat < (grey ? 102 : duo ? DUO_LAND + 44 : 46)) return false;
 	grand_card();
 	return true;
 }
@@ -150,7 +157,10 @@ bool grand_enter(int t, bool there) {
 		cinema_whiteout(T_APPEAR - T_WHITE, T_PRELUDE - T_APPEAR, T_POSE - T_PRELUDE);
 		play(G.g.reveal);
 	}
-	if (k == T_APPEAR) flag_set(LAYER_BOSS_APPEAR_FLAG);
+	if (k == T_APPEAR) {
+		if (G.g.navi == SUPER_CYBEAST && boss_actor_ready()) flag_set(LAYER_SUPER_POSE_FLAG);
+		flag_set(LAYER_BOSS_APPEAR_FLAG);
+	}
 	if (k == T_PRELUDE) play(G.g.prelude);
 	if (k == T_POSE) {
 		flag_set(LAYER_SUPER_POSE_FLAG);
@@ -173,7 +183,7 @@ static bool legend_fall(int t) {
 		cinema_shake(20, 2);
 		play(G.g.rumble);
 	}
-	if (t == (grey ? GREY_LEAVE : 1)) flag_set(LAYER_BOSS_GONE_FLAG);
+	if (t == (grey ? GREY_LEAVE : duo ? GIANT_WHITE : 1)) flag_set(LAYER_BOSS_GONE_FLAG);
 	if (duo && t == 14) {
 		cinema_whiteout(10, 8, 20);
 		play(G.g.depart);
