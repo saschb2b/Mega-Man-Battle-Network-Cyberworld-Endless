@@ -105,6 +105,7 @@ void map_label(void) {
 	if (D.town) snprintf(name, sizeof name, "%s", home_place_name());
 	else if (run.side_kind == LAYER_UNDERNET) snprintf(name, sizeof name, "Undernet");
 	else if (run.side_kind == LAYER_SECRET) snprintf(name, sizeof name, "Secret Area");
+	else if (run.side_kind == LAYER_CROSSTALK) snprintf(name, sizeof name, "Crosstalk");
 	else if (run.side_kind == LAYER_GLITCH) snprintf(name, sizeof name, "Layer %d?", run.depth);
 	else if (run.side_kind == LAYER_BACK) snprintf(name, sizeof name, "%s", guardian_area_short(run.biome));
 	else if (run.biome == BIOME_NEST) snprintf(name, sizeof name, "Cybeast Nest");
@@ -173,6 +174,7 @@ static const __typeof__(R.layout->net_area[0]) *area(int biome) {
 /* The area of the run's layer at `depth` of kind `side` (LAYER_*) */
 int layer_biome_at(int depth, int side) {
 	if (director_debug_biome >= 0 && director_debug_biome < BIOME_COUNT) return director_debug_biome;
+	if (side == LAYER_CROSSTALK) return BIOME_SKY;
 	if (side == LAYER_UNDERNET) return BIOME_UNDERNET;
 	if (side == LAYER_SECRET) return BIOME_SECRET;
 	return biome_for_depth(depth);
@@ -405,12 +407,31 @@ static void extras_log(int tiles) {
 		guardian_moved(run_layer_guardian()));
 }
 
+static void prepare_layer_objects(void) {
+	/* (the layer just left had its Net Dealer speak: this act's next say
+	 * a line, not the greeting and the pick's reasons again, 5 to 8 boxes
+	 * on every layer for a playtester) */
+	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
+	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
+	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
+	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
+	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	D.duel_call_due = false;
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_DUEL) duel_roll();
+	layer_objs_server_navi = "";
+	D.server_rolled = false;
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_CHALLENGE) { server_roll(); break; }
+}
+
 static bool build_layer(void) {
 	int biome = layer_biome(), tiles = layer_area(&biome);
 	if (lib_layer_dark()) tiles = lib_layer_tiles(tiles, biome);
 	run.biome = biome;
 	D.layer_tiles = tiles;
-	run.layer_seed = run_layer_seed(run.depth, run.side_kind);
+	/* The crossing's seed includes the wiring frozen at the fork. */
+	if (run.side_kind != LAYER_CROSSTALK) run.layer_seed = run_layer_seed(run.depth, run.side_kind);
 	/* (each trip back another layer: the clock counts them) */
 	if (run.side_kind == LAYER_BACK) run.layer_seed ^= (uint32_t)run.clock * 0x9E3779B9u;
 	LayerKit kit;
@@ -430,32 +451,19 @@ static bool build_layer(void) {
 	const __typeof__(R.layout->net_area[0]) *a = area(biome);
 	layer_host(tiles, &D.group, &D.number);   /* (the map its layers take over, their bystanders) */
 	extras_log(tiles);
-	/* (the layer just left had its Net Dealer speak: this act's next say
-	 * a line, not the greeting and the pick's reasons again, 5 to 8 boxes
-	 * on every layer for a playtester) */
-	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
-	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
-	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
-	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
-	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
-	D.duel_call_due = false;
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_DUEL) duel_roll();
-	layer_objs_server_navi = "";
-	D.server_rolled = false;
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_CHALLENGE) { server_roll(); break; }
+	prepare_layer_objects();
 	int song = layer_song(tiles, a->song);   /* (before the objects: the guardian's prelude names its song) */
 	if (!layer_objs_install(D.group, D.number, &D.objs)) return false;
 	lib_begin();
 	glitch_layer_begin();
 	/* (the run's choices: a dark layer or the Undernet's entered, once) */
 	runlog_layer_entered((uint32_t)run.depth << 8 | (uint32_t)run.side_kind, layer.dark, run.side_kind);
-	mapslot_music(D.group, D.number, lib_board_song(song));
+	mapslot_music(D.group, D.number, run.side_kind == LAYER_CROSSTALK ? 0 : lib_board_song(song));
 	D.chosen = D.choices_due = 0;
 	boss_begin_layer(D.objs.archive, &D.objs.guardian);
 	tourney_begin_layer();
 	relay_begin_layer();
+	crosstalk_begin();
 
 	D.battles = 0;
 	roll_encounter();
@@ -576,6 +584,7 @@ bool director_start_layer(void) {
 	forget_heard();
 	D.town = false;
 	/* (--dev side=N: a test's start on a side layer, once) */
+	if (dev.side == LAYER_CROSSTALK && crosstalk_available(run.depth)) crosstalk_enter();
 	if (dev.side == LAYER_UNDERNET || dev.side == LAYER_SECRET || dev.side == LAYER_GLITCH) run.side_kind = dev.side;
 	dev.side = 0;
 	/* (a headless run starting in the net: its folder as the town would

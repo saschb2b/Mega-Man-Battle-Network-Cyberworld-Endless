@@ -393,6 +393,7 @@ static void overlays_draw(void) {
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());
+	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("den", director_draw_den());

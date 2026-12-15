@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "A layer's ways on, chosen at the pad"
-description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the pink pad (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
+description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the pink pad (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
 tags: [game, design, ui, progression]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
 sources:
@@ -256,6 +256,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | The Undernet's layer in its place | wedge | No shop/heal, gold | Tough viruses,richer data |
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation,speed pays |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal, gold | It keeps changing |
+| [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 tangled signals |
 | An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |

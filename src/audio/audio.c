@@ -17,6 +17,7 @@
 #include "rom.h"
 #include "sound_filter.h"
 #include "sound_heard.h"
+#include "radio_music.h"
 #include "touch.h"
 
 #define OUT_RATE 48000
@@ -155,6 +156,7 @@ static void mix_sources(int16_t *out, int frames) {
  * both players' systems play them: sound_quiet.h) */
 static void mix_out(int16_t *out, int frames) {
 	mix_sources(out, frames);
+	radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
 	sound_filter_run(out, frames, louder_level());
 }
 

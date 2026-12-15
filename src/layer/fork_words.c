@@ -39,3 +39,23 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 	if (said) return words;
 	return pad ? "@M It's quiet,Lan." : NULL;
 }
+
+const char *fork_radio_words(void) {
+	return "Lan...? Did you just call me?";
+}
+
+const char *fork_radio_read(int row) {
+	if (row == 0) return "Hey,even my echo's got an echo!";
+	if (row == 1) return "This one keeps cutting in and out...";
+	return "It's faint... Can you hear it too,Lan?";
+}
+
+const char *fork_radio_gate(void) {
+	return "SHHH! I NEED TO HEAR BOTH RELAYS!";
+}
+
+const char *fork_radio_clear(int relay, int mask) {
+	if (mask == 3) return "@M Lan! Both signals are heading the same way!";
+	return relay ? "@M Only the blue line's buzzing now!" :
+		"@M Only the pink line's buzzing now!";
+}

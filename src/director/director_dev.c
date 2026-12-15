@@ -140,6 +140,7 @@ bool director_goal_panel(int *x, int *y, bool *talk) {
 	/* the guardian's arena and its Guardian Data, then the exit pad */
 	if (boss_goal(x, y, talk)) return true;
 	*talk = false;
+	if (crosstalk_goal(x, y)) return true;
 	for (int i = 0; i < layer.nobj; ++i) {
 		int t = layer.obj[i].type;
 		if (t == OBJ_EXIT || t == OBJ_RETURN) {

@@ -34,7 +34,7 @@
 #define WIN_W (CORE_W - 2 * WIN_X)
 #define NAV_Y (CORE_H - LOOK_RAIL - LOOK_NAV_H)
 #define WIN_H (NAV_Y - WIN_Y - 2)
-#define SLOT_X 6
+#define SLOT_X WIN_X
 #define SLOT_W 60
 #define NAV_X (SLOT_X + SLOT_W + 2)
 /* (the NAVIGATOR box's page, look_navigator's 45 short of the box, its words 4 in from either side: fork_read.h's width) */
@@ -58,6 +58,9 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 	case WAY_UNDERNET:
 		/* (a way down: a wedge) */
 		for (int r = 0; r < 7; ++r) fill_rect(x - 3 + (r + 1) / 2, y - 3 + r, 7 - 2 * ((r + 1) / 2), 1, c);
+		break;
+	case WAY_CROSSTALK:
+		for (int k = 0; k < 3; ++k) fill_rect(x - 3 + 3 * k, y + 1 - 2 * k, 2, 3 + 2 * k, c);
 		break;
 	case WAY_GLITCH:
 		/* (a square torn in two, its halves slipped apart; they swap as it tears) */
@@ -165,13 +168,18 @@ static void way_line(const SDL_Point *pt, int n, const Ink *k, int gap, bool on)
 }
 
 /* a layer's plate, 13 x 11 round (x, y): a pill's light top and dark foot, its kind's shape in ink */
-static void plate(int x, int y, int kind, bool on, int tear) {
-	SDL_Color c = on ? TRACE_ON : TRACE_OFF, hi = on ? rgba(255, 239, 140, 255) : PLATE_HI, lo = on ? TRACE_ON_LO : TRACE_OFF_LO;
+static void signal_plate(int x, int y, int kind, int tear, Ink k, SDL_Color hi) {
+	SDL_Color c = k.c, lo = k.lo;
 	fill_rect(x - 7, y - 6, 15, 13, PLATE_INK);
 	fill_rect(x - 6, y - 5, 13, 11, c);
 	fill_rect(x - 6, y - 5, 13, 1, hi);
 	fill_rect(x - 6, y + 5, 13, 1, lo);
 	shape(x, y, kind, PLATE_INK, tear);
+}
+
+static void plate(int x, int y, int kind, bool on, int tear) {
+	Ink k = on ? (Ink){ TRACE_ON, TRACE_ON_LO, 3 } : (Ink){ TRACE_OFF, TRACE_OFF_LO, 2 };
+	signal_plate(x, y, kind, tear, k, on ? rgba(255, 239, 140, 255) : PLATE_HI);
 }
 
 /* where MegaMan stands: a white plate, his place marked as the PET marks its own */
@@ -201,6 +209,11 @@ static void wave_row(int x, int y, int kind, int phase, int amp) {
 		if (kind != SIGNAL_DARK || (i + FK.t / 7) % 5) fill_rect(x - 7 + i, y + lo, 1, hi - lo + 1, c);
 		prev = v;
 	}
+}
+
+void fork_panel_wave(int x, int y, int phase, int amp) {
+	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
+	wave_row(x, y, SIGNAL_NAVI, phase, amp);
 }
 
 static void signal_wave(int x, int y, int kind) {
@@ -392,7 +405,7 @@ static void glitched(char *s) {
 }
 
 /* `s` cut to `w` pixels of a list's letters, two dots where it was */
-static void fitted(char *s, int w) {
+void fork_panel_fit(char *s, int w) {
 	size_t n = strlen(s);
 	if (look_text_width(s) <= w) return;
 	while (n > 2 && look_text_width(s) > w) { s[--n] = 0; s[n - 1] = '.'; if (n > 1) s[n - 2] = '.'; }
@@ -434,7 +447,7 @@ static void row(SDL_Rect f, int r, int way, int h, bool two) {
 	int side_w = side ? look_text_width(w->side) + (w->side_guardian ? 12 : 5) : 0;
 	char name[sizeof w->name];
 	snprintf(name, sizeof name, "%s", w->name);
-	fitted(name, right - side_w - x);
+	fork_panel_fit(name, right - side_w - x);
 	if (w->kind == WAY_GLITCH) glitched(name);
 	look_text(x, y, name, ink, LOOK_SHADE, TEXT_LEFT);
 	if (side) words(right, y, w->side, w->side_ink, sealed ? SEALED_INK : FACT, TEXT_RIGHT);
@@ -464,6 +477,29 @@ static void navigator(int x, int y, int w) {
 	fork_text_hp(tag, sizeof tag, hp, max);
 	int tw = look_caps_width(tag) + 8;
 	look_tag(x + w - tw - 3, y + 1, tw, 7, tag, LOOK_BAND);
+}
+
+/* The same bracket as slot_fork. Both relays stay lit, each ending at
+ * the chip it carries. On A the two pulses leave together. */
+void fork_panel_radio(int x, int y, const int chips[2], int age, int go) {
+	SDL_Rect s = look_slot(x + SLOT_X, y + NAV_Y, SLOT_W, LOOK_NAV_H);
+	int cx = s.x + s.w / 2, foot = s.y + s.h - 8, bus = s.y + 41, gy = s.y + 12;
+	for (int i = 0; i < 2; ++i) {
+		int px = across(cx, i, 2, 14);
+		Ink k = i ? (Ink){ rgba(255, 140, 206, 255), rgba(189, 74, 148, 255), 3 } : (Ink){ TRACE_OFF, TRACE_OFF_LO, 3 };
+		SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, gy + 9 } };
+		way_line(pt, 4, &k, 0, true);
+		int t = go ? (24 - go) * 2 : (age / 2 + i * 18) % 46;
+		if (t <= 36) {
+			SDL_Point p = along(t);
+			fill_rect(p.x - 1, p.y - 1, 3, 3, WHITE);
+		}
+		signal_plate(px, s.y + 31, WAY_CROSSTALK, 0, k, i ? rgba(255, 214, 231, 255) : PLATE_HI);
+		fill_rect(px - 9, gy - 9, 18, 18, WHITE);
+		second_chip_icon(chips[i], px - 8, gy - 8);
+		if (go && go <= 7) look_corners(px - 11, gy - 11, 22, 22);
+	}
+	here(cx, foot);
 }
 
 static void screen(int x0, int y0) {

@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* a way's kind: its shape on the slot and before its name (fork_panel_draw.c) */
-enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_MISSED, WAY_LEGEND, WAY_KINDS };
+enum { WAY_LINE, WAY_UNDERNET, WAY_GLITCH, WAY_DARK, WAY_SPECIAL, WAY_SEALED, WAY_BACK, WAY_MISSED, WAY_LEGEND, WAY_CROSSTALK, WAY_KINDS };
 /* ... a way no A takes, shown for what would open it: the dark way sealed,
  * a dark layer's route left unfound (docs/game/ways-on.md, The teases) */
 #define WAY_SHUT(kind) ((kind) == WAY_SEALED || (kind) == WAY_MISSED)
@@ -62,5 +62,10 @@ void fork_panel_open(const ForkOffer *o);
 bool fork_panel_up(void);
 /* Once after it closed: the way A took into `*row`, its place in the offer, -1 where B left it */
 bool fork_panel_taken(int *row);
+
+/* The field's receiver borrows the route's lower-left diagram. */
+void fork_panel_wave(int x, int y, int phase, int amp);
+void fork_panel_fit(char *s, int w);
+void fork_panel_radio(int x, int y, const int chips[2], int age, int go);
 
 #endif

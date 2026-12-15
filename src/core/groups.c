@@ -201,6 +201,50 @@ static bool fit(At *a, int test, const GroupLimits *l, GroupFill *out) {
 	return true;
 }
 
+/* A Crosstalk signal can be muted independently, so each surviving
+ * pair must fit at the same versions. Order the candidates by the layer
+ * seed, not by signal strength. No draw from the battle roll. */
+typedef struct { int16_t family; int8_t v; } Carrier;
+
+static bool carrier_pair(const GroupFam *pool, const GroupLimits *l, Carrier a, Carrier b) {
+	if (a.family == b.family) return false;
+	At pair = { { &pool[a.family], &pool[b.family] }, { a.v, b.v }, 2 };
+	int hp = ver(&pair, 0)->hp + ver(&pair, 1)->hp;
+	if (hp < l->band.lo || hp > l->band.hi) return false;
+	int p = pressure_of(&pair);
+	return p >= 0 && p <= l->pressure && cost_fits(&pair, l);
+}
+
+bool group_carriers(const GroupFam *pool, int n, const GroupLimits *l, uint32_t seed, GroupFill *out) {
+	Carrier order[GROUP_POOL_MAX * GROUP_VERSIONS];
+	int count = 0;
+	for (int i = 0; i < n && i < GROUP_POOL_MAX; ++i) {
+		if (!group_in_pool(&pool[i], l)) continue;
+		for (int v = 0; v < GROUP_VERSIONS; ++v) {
+			if (!version_fits(&pool[i], v, l)) continue;
+			seed = seed * 1664525u + 1013904223u;
+			int at = (int)((seed >> 8) % (unsigned)(count + 1));
+			if (at != count) order[count] = order[at];
+			order[at] = (Carrier){ (int16_t)i, (int8_t)v };
+			++count;
+		}
+	}
+	for (int i = 0; i < count; ++i) {
+		Carrier a = order[i];
+		for (int j = i + 1; j < count; ++j) {
+			Carrier b = order[j];
+			if (!carrier_pair(pool, l, a, b)) continue;
+			for (int k = j + 1; k < count; ++k) {
+				Carrier c = order[k];
+				if (!carrier_pair(pool, l, a, c) || !carrier_pair(pool, l, b, c)) continue;
+				*out = (GroupFill){ .n = 3, .fam = { a.family, b.family, c.family }, .ver = { a.v, b.v, c.v } };
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 /* ---- every filling of a template ---- */
 
 typedef struct {

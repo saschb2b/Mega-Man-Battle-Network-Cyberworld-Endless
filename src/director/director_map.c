@@ -11,6 +11,8 @@
 
 #include "boss.h"
 #include "cinema.h"
+#include "crosstalk.h"
+#include "net_crosstalk.h"
 #include "director.h"
 #include "director_map_art.h"
 #include "director_see.h"
@@ -200,6 +202,7 @@ static void map_way(const MapView *m, int px, int py) {
 	double wx, wy;
 	netmap_grid(px, py, &wx, &wy);
 	if (seen.heal) { ex = seen.heal_x; ey = seen.heal_y; tc = map_color[MAP_HEAL]; }
+	else if (crosstalk_goal(&ex, &ey)) tc = map_color[MAP_EVENT];
 	else if (!netmap_panel(tx, ty, &ex, &ey)) return;
 	int nseen = seen_count();
 	if (way.mx != m->mx || way.my != m->my || way.ex != ex || way.ey != ey || way.seen != nseen || way.layer != run.layer_seed || way.gone != route_gone) {
@@ -242,6 +245,14 @@ static void map_marks(const MapView *m, int *gx, int *gy, SDL_Color *gc) {
 		else if (o->type == OBJ_EXIT && !goal_boss) { *gx = x; *gy = y; }
 		map_mark(m, o->type, kind, x, y, map_color[kind]);
 	}
+	int pending = crosstalk_pending();
+	for (int k = 0; k < 2; ++k) {
+		if (!(pending & (1 << k))) continue;
+		const Room *r = &layer.rooms[CT_WEST + k];
+		SDL_Color ink = k ? rgba(255, 139, 221, 255) : rgba(86, 247, 255, 255);
+		map_mark(m, -1, MAP_EVENT, r->ax, r->ay, ink);
+	}
+	if (crosstalk_goal(gx, gy)) *gc = map_color[MAP_EVENT];
 }
 
 /* the layer's locks still shut, and the flame of darkness while it burns */
@@ -368,6 +379,7 @@ int director_counts_bottom(void) { return seen.counts_a && md_counts_bold(0, 0, 
 static void place_title(char *out, size_t n) {
 	if (run.side_kind == LAYER_UNDERNET) snprintf(out, n, "UNDERNET");
 	else if (run.side_kind == LAYER_SECRET) snprintf(out, n, "SECRET AREA");
+	else if (run.side_kind == LAYER_CROSSTALK) snprintf(out, n, "CROSSTALK");
 	else if (run.side_kind == LAYER_GLITCH) snprintf(out, n, "LAYER %d?", run.depth);
 	else if (run.side_kind == LAYER_BACK) snprintf(out, n, "%s", guardian_area_short(run.biome));
 	else if (run.biome == BIOME_NEST) snprintf(out, n, "CYBEAST NEST");

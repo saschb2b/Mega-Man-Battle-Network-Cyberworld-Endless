@@ -253,6 +253,8 @@ bool run_dark_act(int act);
  * first layer from the second holds one, run_debug_glitch) */
 bool run_glitch_at(int depth);
 extern bool run_debug_glitch;
+/* The one eligible first layer in a cycle, before checking Wi-Fi. */
+bool run_crosstalk_at(int depth);
 /* Whether the run's layer at `depth` (a normal layer's) holds a
  * tournament (docs/game/tournament.md): an event off the way, entered at
  * its Mr.Prog or left alone, as the rival's duel is. Rare: an act's first

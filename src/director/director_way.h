@@ -38,7 +38,7 @@ void arrow_update(void);
 bool fork_exit_held(void);
 /* ... the risked layer its exit pad leads to in the act's second layer's
  * place, ALT_NONE for none */
-enum { ALT_NONE = -1, ALT_UNDERNET, ALT_GLITCH, ALT_DARK };
+enum { ALT_NONE = -1, ALT_UNDERNET, ALT_GLITCH, ALT_DARK, ALT_CROSSTALK };
 int fork_exit_side(void);
 enum { FORK_NONE, FORK_LINE, FORK_SIDE };
 int fork_layer_frame(int *side);

@@ -129,6 +129,10 @@ void director_draw_fork(void);
 void director_fork_tick(void);
 void director_fork_shut(void);
 void director_fork_describe(FILE *f);
+bool director_radio_at(void);
+bool director_radio_action(bool cut, bool listen);
+void director_draw_radio(void);
+void director_radio_frame(uint32_t *pixels);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
  * watch after each frame of the game that brings it back as its battle
@@ -389,5 +393,6 @@ void director_net_biome_arg(const char *v);
 extern const char *director_dev_talks;
 /* --dev recordings shows the complete list for headless PET screenshots. */
 extern bool director_dev_recordings;
+extern int director_dev_crosstalk;   /* --dev crosstalk=1..3 forces a reading at an eligible fork. */
 
 #endif

@@ -226,6 +226,7 @@ void goal_way(void) {
 	if (D.town) { cinema_arrow_heal(false); home_way(&far); return; }
 	int gx = D.objs.exit_x, gy = D.objs.exit_y;
 	if (D.objs.guardian.navi && !boss_done()) { gx = D.objs.guardian.x; gy = D.objs.guardian.y; }
+	else if (crosstalk_goal(&hx, &hy)) netmap_world(hx, hy, &gx, &gy);
 	bool heal = heal_first(&hx, &hy);
 	if (heal) netmap_world(hx, hy, &gx, &gy);
 	cinema_arrow_heal(heal);

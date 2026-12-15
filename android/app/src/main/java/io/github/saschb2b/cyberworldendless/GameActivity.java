@@ -37,6 +37,18 @@ import org.libsdl.app.SDLActivity;
  * the saves' copy written into that folder.
  */
 public class GameActivity extends SDLActivity {
+    // The local link only. No Wi-Fi scan, location permission or network name.
+    public int radioLink() {
+        if (Build.VERSION.SDK_INT < 23) return 0;
+        android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        android.net.Network net = cm.getActiveNetwork();
+        if (net == null) return 0;
+        android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+        if (caps == null || !caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return 0;
+        int dbm = Build.VERSION.SDK_INT >= 29 ? caps.getSignalStrength() : 0;
+        return dbm > -10 || dbm < -110 ? 2 : dbm <= -75 ? 1 : dbm >= -55 ? 3 : 2;
+    }
+
     /** Called by the game's networking worker through SDL's JNI environment. */
     public OnlineStream onlineStream() { return new OnlineStream(); }
 

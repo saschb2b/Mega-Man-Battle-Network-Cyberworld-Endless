@@ -116,6 +116,19 @@ static const char *grand_arrival(bool first_of_act) {
 	return legend ? legend_arrival(legend, guardian_known(legend)) : NULL;
 }
 
+static void battlefield_words(void) {
+	/* (the area's battlefields, on its first layer: a playtester froze on
+	 * the Aquarium's ice, 140 to 80 HP, and nothing had said so; a
+	 * homepage's conveyor carried another off the row he stepped into,
+	 * every time. Said on arriving, where L's first words carried it,
+	 * among ten boxes, session 77) */
+	bool icy = run.biome == BIOME_AQUARIUM_COMP, belts = run.biome == BIOME_HOMEPAGE;
+	size_t k = strlen(D.beat);
+	if ((icy || belts) && k < sizeof D.beat)
+		snprintf(D.beat + k, sizeof D.beat - k, "%s%s", k ? "|" : "",
+			icy ? "@M Brr... The battlefields here are icy,Lan." : "@M The battlefields here have conveyors and ice!");
+}
+
 /* What MegaMan and Lan (and Dad) say on arriving somewhere new: the first
  * layer, a new cycle, the Undernet, the Graveyard, the Nest, the side
  * layers; where a super boss waits, what MegaMan senses of him. Empty for
@@ -133,6 +146,8 @@ void arrival_words(void) {
 	else if (run.side_kind == LAYER_UNDERNET)
 		snprintf(D.beat, sizeof D.beat, "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|"
 			"@M Right. Back to the main path!");
+	else if (run.side_kind == LAYER_CROSSTALK)
+		snprintf(D.beat, sizeof D.beat, "@M Lan,I can hear you three times!|@L Three!? Hang on,I'll cut one of the lines!");
 	/* (the run's Glitch layer: docs/game/glitch-layer.md) */
 	else if (run.side_kind == LAYER_GLITCH)
 		snprintf(D.beat, sizeof D.beat, "@M Lan... Everything here just flickered.|@L Huh? It looks normal to me...|@L Let's look around. Carefully.");
@@ -160,16 +175,7 @@ void arrival_words(void) {
 	 * at its end the act card's, just before; the main path's words cut,
 	 * one channel a fact: docs/game/core-loop.md) */
 	if (!heard_this_week) nets_arrival_words();
-	/* (the area's battlefields, on its first layer: a playtester froze on
-	 * the Aquarium's ice, 140 to 80 HP, and nothing had said so; a
-	 * homepage's conveyor carried another off the row he stepped into,
-	 * every time. Said on arriving, where L's first words carried it,
-	 * among ten boxes, session 77) */
-	bool icy = run.biome == BIOME_AQUARIUM_COMP, belts = run.biome == BIOME_HOMEPAGE;
-	size_t k = strlen(D.beat);
-	if (first_of_act && (icy || belts) && k < sizeof D.beat)
-		snprintf(D.beat + k, sizeof D.beat - k, "%s%s", k ? "|" : "",
-			icy ? "@M Brr... The battlefields here are icy,Lan." : "@M The battlefields here have conveyors and ice!");
+	if (first_of_act) battlefield_words();
 }
 
 /* What the act's card says beside its number: the act's signature family
@@ -198,6 +204,10 @@ static const char *card_motto(int biome, SDL_Color *accent) {
 	 * the ROUTE screen, the same words in a list's light green, so what
 	 * the row promised is the first thing the layer says:
 	 * docs/game/ways-on.md, The way taken) */
+	if (run.side_kind == LAYER_CROSSTALK) {
+		*accent = rgba(112, 248, 240, 255);
+		return fork_text_air();
+	}
 	if (run.side_kind == LAYER_UNDERNET || run.side_kind == LAYER_GLITCH) {
 		*accent = rgba(173, 255, 189, 255);
 		return run.side_kind == LAYER_GLITCH ? fork_text_glitch() : fork_text_undernet();
@@ -255,7 +265,8 @@ void area_card(void) {
 	snprintf(act + k, sizeof act - k, "%s", nets_card(biome));
 	SDL_Color accent;
 	const char *motto = card_motto(biome, &accent);
-	cinema_card(act, guardian_area_name(biome), motto, ahead[0] ? ahead : NULL, accent, 200);
+	const char *area = run.side_kind == LAYER_CROSSTALK ? fork_text_radio() : guardian_area_name(biome);
+	cinema_card(act, area, motto, ahead[0] ? ahead : NULL, accent, 200);
 }
 
 /* Leaving an area past its beaten guardian. */

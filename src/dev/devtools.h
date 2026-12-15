@@ -67,7 +67,7 @@ typedef struct {
 	unsigned viruses; /* viruses=MASK: the profile's BtlrCard held, with the families of the mask's bits (AI 1-29) beside Mettaur and Gunner
 	                     (a capture of the VIRUS LIST; docs/world/level-design/virus-battler.md); battler=K, net.h's layer_battler_forced */
 	int lib_par;    /* libpar=N: a dark layer's par made N (each tier of its prize, docs/game/liberation/); 0 the planner's */
-	int side;       /* side=N: the run starts on side layer N at --run-depth, 1 the Undernet (its golden gate), 2 the Secret Area (Bass's once the title's S is held, --marks 08: docs/game/bosses/), 4 the Glitch layer (docs/game/glitch-layer.md) */
+	int side;       /* side=N: the run starts on side layer N at --run-depth, 1 the Undernet (its golden gate), 2 the Secret Area (Bass's once the title's S is held, --marks 08: docs/game/bosses/), 4 the Glitch layer (docs/game/glitch-layer.md), 5 Crosstalk (docs/game/crosstalk.md) */
 	int legend;     /* legend=N: navi N the older Net's legend taken for the act at --run-depth, waiting at its end as the fork's legend way leaves him (docs/game/bosses/legends.md: 22 Nebula Grey) */
 	int bass;       /* bass=N: MegaMan's wins over Bass made N (his form: Bass, SP from 1, BX from 2 with the Cybeast beaten) */
 	int beast;      /* beast=N: ... and over the Cybeast (its rematch's words; Bass BX) */

@@ -561,6 +561,7 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 	/* (A ends the arrival's card early: its words wait on it) */
 	if (D.arrival_hold && a_pressed && cinema_card_age() >= CARD_SKIP) cinema_card_yield();
 	if (home_in_den()) return home_den_keys(keys, a_pressed, pressed, r_pressed);
+	if (director_radio_action(a_pressed, pressed)) return keys & ~(KEY_A | KEY_L);
 	if (!lib_on()) keys = a_keys(keys, a_pressed);
 	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
 	if (lib_on()) return lib_keys(keys);

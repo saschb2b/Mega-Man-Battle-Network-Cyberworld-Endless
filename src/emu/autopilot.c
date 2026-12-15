@@ -600,6 +600,7 @@ static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t 
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
+	if (director_radio_at()) { *keys = frame % 12 == 0 ? KEY_A : 0; return HOME_KEYS; }
 	if (director_fork_shown()) { *keys = route_keys(frame); return HOME_KEYS; }
 	if (director_in_hp()) {
 		lanhp_portal_spot(0, wx, wy);
