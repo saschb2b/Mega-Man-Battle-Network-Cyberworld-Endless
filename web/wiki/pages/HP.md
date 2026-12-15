@@ -2,7 +2,7 @@
 title: HP
 summary: MegaMan's HP in a run of Cyberworld Endless starts at 100 and grows by 20 with each HPMemory, five from every guardian, up to 1000, and past that with the NaviCust's HP+ programs alone; a battle fought with a DarkChip's power costs 20 max HP for the rest of the run.
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/bn6-data.md, docs/game/meta/darkchips.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/meta/decisions.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/bn6-data.md, docs/game/meta/darkchips.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/meta/decisions.md
 redirects: HPMemory, Max_HP
 hatnote: This page is about MegaMan's maximum HP. For getting lost HP back during a run, see [[Healing]].
 image: shots/reward.png
@@ -61,4 +61,4 @@ Nothing of this carries over. A new run starts at 100 again.
 - {{v|0.1.0}}: guardians give HPMemory; the Net Dealer sells one.
 - {{v|0.9.0}}: DarkChips, and their price of 20 max HP a battle.
 - {{v|0.24.2}}: at the cap of 1000 the Net Dealer no longer lists HPMemory.
-- Next release: at the cap the Guardian Data, a rich Mystery Data and the vow no longer give HPMemory that count for nothing.
+- {{v|0.25.0}}: at the cap the Guardian Data, a rich Mystery Data and the vow no longer give HPMemory that count for nothing.

@@ -2,7 +2,7 @@
 title: ネビュラホールエリア
 summary: エグゼ5のネビュラホールエリアは、北米版エグゼ5のROMがあれば、エンドレスネットの約半分でグレイブヤードの代わりに現れます。石だたみの道とむらさきの足場、目印はダークホール。曲はエグゼ5のウラインターネットのテーマ。
 categories: Areas, BN5_areas
-sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-nebula.png
 caption: ネビュラホールエリアの石だたみと、そばのダークホール
 infobox:
@@ -45,3 +45,4 @@ infobox:
 
 - {{v|0.6.0}}：エグゼ5のこのエリアが、そのタイルと音楽でランに加わる。
 - {{v|0.12.0}}：バトルがエグゼ6のエンジンで動くようになり、エグゼ5のナビがガーディアンになれるように。
+- {{v|0.28.0}}：短い道に紫の四角いプレートを追加。

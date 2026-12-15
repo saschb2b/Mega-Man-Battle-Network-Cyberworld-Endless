@@ -2,7 +2,7 @@
 title: Oran Area
 summary: BN5's Oran Area stands in for Green Area in about half the runs that come there, with Team Colonel's ROM beside BN6's: olive circuits and orange hubs, and ShadowMan as its guardian in half of those.
 categories: Areas, BN5_areas
-sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-oran.png
 caption: An orange hub of Oran Area, olive circuits running off it
 infobox:
@@ -45,3 +45,4 @@ In about half the runs it dresses (a coin of its own per area), the Navi BN5 set
 
 - {{v|0.9.0}}: BN5's area joins the runs, in its own tiles and music.
 - {{v|0.12.0}}: its battles and its guardian are fought in BN6's engine.
+- {{v|0.28.0}}: small hubs now dock at the paths and the arena keeps its orange stripe.

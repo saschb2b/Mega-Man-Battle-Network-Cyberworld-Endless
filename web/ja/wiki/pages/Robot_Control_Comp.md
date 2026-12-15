@@ -2,9 +2,9 @@
 title: Robot Control Comp
 summary: Robot Control Compは、ランの中盤に来る8つのエリアの1つ。回路の通路でつながる長い白い足場と、そのわきに立つロボットの人形や配線。
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
-image: shots/robot-figure.png
-caption: 到着のパネルの奥の空間に立つロボットの人形
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+image: shots/robot-rows-28.png
+caption: 足場から下がるライトと、奥に並ぶロボット
 infobox:
   ゲーム: ロックマンエグゼ6
   出番: 2つ目と3つ目の幕
@@ -47,3 +47,4 @@ infobox:
 ## 歴史
 
 - {{v|0.1.0}}：最初のバージョンからあるエリア。
+- {{v|0.28.0}}：足場の下にライトが下がり、ロボットが列を作る。対になった広場を細い道で結ぶように。

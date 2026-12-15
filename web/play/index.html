@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Cyberworld Endless: a roguelike for Mega Man Battle Network 6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4a7b42">
+<meta name="theme-color" content="#00643e">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../assets/icons/180.png">
@@ -43,15 +43,14 @@
 
 <header class="pet-bar">
 	<div class="wrap">
-		<a class="brand" href="../"><i class="dot" aria-hidden="true"></i><span>Cyberworld Endless</span></a>
+		<a class="brand" aria-label="Cyberworld Endless" href="../"><i class="mark" aria-hidden="true"></i><span>Cyberworld <b>Endless</b></span></a>
 		<nav aria-label="Site">
-			<a class="opt" href="../#online">Online</a>
-			<a class="opt" href="../#game">Game</a>
+			<a class="opt home" href="../">Home</a>
 			<a href="../download/" data-umami-event="go-download" data-umami-event-from="nav">Download</a>
 			<a href="./" aria-current="page">Play</a>
 			<a href="../wiki/" data-umami-event="go-wiki" data-umami-event-from="nav">Wiki</a>
 			<a class="opt" href="../versions/" data-umami-event="go-versions" data-umami-event-from="nav">Versions</a>
-			<a class="opt" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">Source</a>
+			<a class="opt repo" href="https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless" data-umami-event="outbound" data-umami-event-to="github">GitHub <span aria-hidden="true">↗</span></a>
 			<a class="lang" href="../ja/play/" hreflang="ja" lang="ja" data-umami-event="lang" data-umami-event-to="ja" data-umami-event-from="nav">日本語</a>
 		</nav>
 	</div>
@@ -59,11 +58,12 @@
 
 <main class="console">
 	<!-- Nintendo's way for a classic game, in BN6's PET: the game alone at its largest whole scale, a slim PET band over it
-	     with the place and MENU, the ROMs put in on the screen itself, and every tool in one PET menu over the paused game -->
+	     with controls, fullscreen and MENU, the ROMs put in on the screen itself, and every tool in one PET menu over the paused game -->
 	<div id="app" class="screen-wrap">
 		<div class="pet-band">
-			<h1 class="pet-name">PET</h1><i class="stripes" aria-hidden="true"></i>
-			<span class="place"><b>Place</b><span id="pet-place">ROMs</span></span>
+			<h1 class="player-name"><span class="chooser-name">Browser player</span><span class="game-name">Cyberworld <b>Endless</b></span></h1>
+			<button id="keys-open" class="tool" type="button" aria-haspopup="dialog" aria-controls="menu"><i class="icon i-code" aria-hidden="true"></i>Controls</button>
+			<button id="expand" class="tool" type="button" aria-label="Fullscreen" title="Fullscreen" data-umami-event="fullscreen" hidden><i class="icon i-full" aria-hidden="true"></i></button>
 			<button id="menu-open" class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu">Menu <kbd>F1</kbd></button>
 		</div>
 		<div id="stage">
@@ -93,7 +93,7 @@
 					<button id="play" class="go" type="button" hidden>Play</button>
 					<label id="pick" class="go" hidden><input id="rom" type="file" accept=".gba,application/octet-stream" multiple><span>Choose ROMs</span></label>
 				</div>
-				<p class="fine">Your own unmodified <code>.gba</code> files. They stay in this browser, never uploaded.</p>
+				<p class="fine">Your <code>.gba</code> files stay in this browser.</p>
 			</section>
 		</div>
 		<p id="hints" class="hints" aria-hidden="true"></p>
@@ -102,7 +102,8 @@
 		<section id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-name" hidden>
 			<div class="menu-panel">
 				<div class="pet-band"><h2 id="menu-name" class="pet-name">Menu</h2><i class="stripes" aria-hidden="true"></i>
-					<span class="place"><b>Place</b><span id="menu-place">ROMs</span></span></div>
+					<span class="place" id="menu-place">ROMs</span>
+					<button class="tool" id="menu-close" type="button" aria-label="Close menu">×</button></div>
 				<div class="menu-body" id="menu-main">
 					<ul class="menu" id="menu-list">
 						<li><button id="continue" class="plate" type="button"><i class="icon i-play" aria-hidden="true"></i>Continue</button></li>
@@ -136,9 +137,9 @@
 						<tr><td>R</td><td><kbd>E</kbd></td><td>R</td></tr>
 						<tr><td>Start</td><td><kbd>Enter</kbd></td><td>Start</td></tr>
 						<tr><td>Select</td><td><kbd>R</kbd><kbd>Bksp</kbd></td><td>Back</td></tr>
-						<tr><td>Fast forward</td><td><kbd>Tab</kbd><kbd>Space</kbd></td><td>Right trigger, right stick press</td></tr>
+						<tr><td>Fast forward</td><td><kbd>Tab</kbd><kbd>Space</kbd></td><td>Right trigger or stick click</td></tr>
 					</table>
-					<p class="note">The layout of Capcom's PC version; keys are positions (on AZERTY, Z Q S D move). OPTIONS on the title's menu, or the PET's in a run, opens Options, whose Controls sets keys and buttons.</p>
+					<p class="note">Keys follow their physical positions (ZQSD on AZERTY). Change them in <b>Options → Controls</b>.</p>
 					<ul class="menu"><li><button id="hide-controls" class="plate" type="button"><i class="icon i-play" aria-hidden="true"></i>Back</button></li></ul>
 				</div>
 				<p class="menu-foot"><kbd>↑</kbd><kbd>↓</kbd> Choose <kbd>Enter</kbd> OK <kbd>Esc</kbd> Back</p>
@@ -149,17 +150,11 @@
 	<input id="saves-file" type="file" accept=".cwsave,application/octet-stream" hidden>
 
 	<details class="help">
-		<summary>About the browser player</summary>
+		<summary>Saves & online play</summary>
 		<div class="textbox">
-			<p>The run is saved in this browser on every new layer; CONTINUE on the title picks it up. <em>Save backup</em> and <em>Load backup</em>
-				in the menu open the game's SAVES screen, over the title: EXPORT downloads your saves as one file, <code>cyberworld-endless.cwsave</code>,
-				and a file loaded or dropped on the player is shown beside this browser's saves before you choose which to keep. The same file
-				works on the other systems. Clearing this site's data deletes your ROMs and saves.</p>
-			<p>On a phone or tablet the game fills the screen and draws its own buttons round the picture; added to the home screen, it opens full
-				screen. Also for Windows, macOS, Linux, the Steam Deck, Android, handhelds and the 3DS: <a href="../download/" data-umami-event="go-download" data-umami-event-from="play">the downloads</a>.</p>
-			<p>The player goes online as the other systems do, through the gate in Lan's HP: the Net Square with BN6 alone, and
-				NetBattles, watching them, trades and the week's DeepNet with BN5 Team Colonel's and BN4 Red Sun's ROMs chosen beside it.
-				<a href="../wiki/Net_Square/#Going_online" data-umami-event="go-wiki" data-umami-event-from="play">How to play online</a>.</p>
+			<p>Each layer saves automatically. Choose <b>Continue</b> on the title screen to resume.</p>
+			<p>Clearing site data erases your ROMs and saves. At the title screen, use <b>Menu → Save backup</b> to export a <code>.cwsave</code> file first. Use <b>Load backup</b> to restore it.</p>
+			<p>Enter the Net Square from Lan’s HP. Trades and NetBattles also need BN5 and BN4. <a href="../wiki/Net_Square/#Going_online" data-umami-event="go-wiki" data-umami-event-from="play">How to play online</a></p>
 		</div>
 	</details>
 </main>
@@ -168,7 +163,7 @@
 	<div class="wrap">
 		<p>Mega Man Battle Network is © Capcom. Unofficial fan project, not affiliated with or endorsed by Capcom.
 			Code under the <a href="../LICENSE.txt">MIT license</a>; embeds <a href="https://mgba.io">mGBA</a>
-			(<a href="../licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib). Enjoying it? <a href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee">Buy me a coffee</a>. Writing about it? <a href="../press/" data-umami-event="go-press" data-umami-event-from="footer">Press</a>.</p>
+			(<a href="../licenses/mGBA.txt">MPL-2.0</a>) and SDL2 (zlib). Enjoying it? <a href="https://buymeacoffee.com/saschb2b" data-umami-event="outbound" data-umami-event-to="coffee" data-umami-event-from="play-footer">Buy me a coffee</a>. Writing about it? <a href="../press/" data-umami-event="go-press" data-umami-event-from="footer">Press</a>.</p>
 	</div>
 </footer>
 

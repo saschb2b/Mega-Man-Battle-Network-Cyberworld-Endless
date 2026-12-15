@@ -2,7 +2,7 @@
 title: Seeds
 summary: A run's seed is the number its net is made from; the setup's Seed row leaves it Random or takes eight hex digits, so that players with the same seed, setup, ROMs and version walk the same net, for races, while a typed seed's run opens nothing and sets no record.
 categories: Gameplay
-sources: docs/game/meta/seeded-runs.md, docs/GUIDE.md, docs/game/meta/weekly-net.md, src/scenes/title_setup.c
+sources: docs/releases/v0.25.0.md, docs/game/meta/seeded-runs.md, docs/GUIDE.md, docs/game/meta/weekly-net.md, src/scenes/title_setup.c
 redirects: Seed, Seeded_runs, Seeded_run, Races
 image: shots/setup-seed.png
 caption: The Seed row with 2F000000 typed
@@ -13,7 +13,7 @@ infobox:
   As it comes: Random
   Same net for: The same seed, setup, ROMs and version
   Opens: Nothing; no record
-  Since: Next release
+  Since: {{v|0.25.0}}
 ---
 A run's **seed** is the number its whole net is made from: its [[Areas|areas]] in order, its [[Guardians|guardians]], the shape and contents of every [[Layers|layer]]. Each run takes a new one by chance. The setup's **Seed** row lets a player type one instead, so that friends can race the same net without playing it together.
 
@@ -55,7 +55,7 @@ The summary says so in its information box: "A typed seed's net. It opens nothin
 
 ## History
 
-- Next release: the Seed row, and every run's seed on its summary. The idea came from a player on the game's Discord ([[Community]]).
+- {{v|0.25.0}}: the Seed row, and every run's seed on its summary. The idea came from a player on the game's Discord ([[Community]]).
 
 ## See also
 

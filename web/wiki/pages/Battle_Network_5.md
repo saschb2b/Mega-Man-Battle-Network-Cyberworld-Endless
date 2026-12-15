@@ -2,7 +2,7 @@
 title: Battle Network 5
 summary: What the ROM of Mega Man Battle Network 5 Team Colonel (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
 categories: Project, Other_games
-sources: docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
 hatnote: This page is about the optional ROM and what it brings. For the ROM the game cannot do without, see [[ROMs]].
 image: shots/bn5-oran.png
@@ -91,7 +91,7 @@ In about half the runs a Navi of Team Colonel's guards the BN5 area he belongs t
 
 Team Colonel's ROM draws none of the first five partners on the net, so they stand there in a HeelNavi's body; their battles are their own. The Undernet's and the Graveyard's acts draw their [[Guardians|guardians]] from both games' Navis, all twelve of these among them, and there alone Nebula's LarkMan and GridMan.
 
-A Team Colonel Navi leaves his Navi chip in his Guardian Data, a partner a chip of his Soul's kind, and LarkMan and GridMan their Navi chips. BN5's four Darkloids, BlizzardMan, ShadeMan, CloudMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
+A Team Colonel Navi leaves his Navi chip in his Guardian Data, a partner a chip of his Soul's kind, and LarkMan and GridMan their Navi chips. BN5's five Darkloids, BlizzardMan, ShadeMan, CloudMan, DarkMegaMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
 
 ## Souls
 
@@ -120,6 +120,8 @@ Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle
 - {{v|0.6.0}}: Battle Network 5 joins the runs.
 - {{v|0.20.0}}: [[Battle_Network_4]] joins beside it.
 - {{v|0.21.0}}: the NetPass's full set becomes three games.
+- {{v|0.25.0}}: SOUL BN5 became a form for the whole run.
+- {{v|0.26.0}}: DarkMegaMan joined the dark layers. Bass and Nebula Grey can appear on the crowned route.
 
 ## Gallery
 

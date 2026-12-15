@@ -2,7 +2,7 @@
 title: 隠しボス
 summary: フォルテと電脳獣グレイガ。ガーディアンより上の2つの戦い。電脳獣はエンドレスネットの底に、フォルテはクリアしたあとのシークレットエリアにいる。
 categories: Guardians
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
+sources: CHANGELOG.md, docs/game/bosses/legends.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c
 redirects: Super_boss
 image: shots/cybeast-den.png
 caption: 電脳獣を倒したあと、パパからの電話
@@ -32,7 +32,7 @@ infobox:
 
 ### 報酬
 
-HPメモリ5つ（[[Threat|脅威度]]の9段目では4つ）、全回復、[[NaviCust|ナビカス]]のプログラムの選択、バスティングレベルに応じたエグゼ6のゼニー（1000〜3000）、そしてギガチップのBugRSwrd。倒すと、そのランのそれからのネットで[[Beast_Out|獣化]]でき、あとのランで使える獣化の助っ人も開きます（[[Unlocks]]）。タイトルにフォルテのマークが付きます（[[Title_marks]]）。
+HPメモリ5つ（[[Threat|脅威度]]の9段目では4つ）、全回復、[[NaviCust|ナビカス]]のプログラムの選択、バスティングレベルに応じたエグゼ6のゼニー（1000〜3000）、そしてギガチップのBugRSwrd。CROSSのランでは次の周回で[[Beast_Out|獣化]]でき、獣化の助っ人が開きます。ソウルのランではSoulT+1を獲得します（[[Unlocks]]）。タイトルにフォルテのマークが付きます（[[Title_marks]]）。
 
 ## フォルテ
 
@@ -60,6 +60,20 @@ HPメモリ5つ、全回復、バスティングレベルに応じたエグゼ6�
 | フォルテSP | フォルテのギガチップ（Bass） |
 | フォルテBX | ColForce |
 
+## 伝説の敵
+
+![王冠が付いたネビュラグレイへの道](shots/legend-route.png)
+
+エンドレスネットの第5・6幕に入る前に、[[Lan's_HP|熱斗のHP]]のピンクのワープパネルで行き先を確認できます。2行目に王冠があれば、ガーディアンの代わりに伝説の敵を選べます。最初のカーソルはいつもの道にあります。
+
+| 幕 | エリアとROM | 伝説の敵 |
+| --- | --- | --- |
+| 5 | エグゼ4か5のウラインターネット | その作品のフォルテ |
+| 6 | エグゼ5のネビュラエリア | ネビュラグレイ |
+| 6 | エグゼ4のROMがあり、ネビュラエリア以外のグレイブヤード | デューオ |
+
+HPは幕の上限を超えます。一度倒すと強くなり、2周目からはさらに強くなります。勝てば今の[[Forms|フォーム]]でまだ持っていない力と、相手の作品のギガチップが手に入ります。負けるとランは終了です。
+
 ## 演出
 
 | | ガーディアン | 隠しボス |
@@ -81,7 +95,12 @@ HPメモリ5つ、全回復、バスティングレベルに応じたエグゼ6�
 ## 歴史
 
 - {{v|0.11.0}}：シークレットエリアにフォルテ、エンドレスネットの巣に電脳獣。
+- {{v|0.25.0}}：ソウルのフォームではグレイガを倒すと獣化の代わりにSoulT+1を獲得。
+- {{v|0.26.0}}：デューオ、ネビュラグレイ、エグゼ4・5のフォルテに通じる王冠の道を追加。
+- {{v|0.29.0}}：炎から現れるネビュラグレイ、光の中に降り立つデューオ、マントをひるがえす過去作のフォルテ2体、立ち上がるグレイガの登場演出を追加。
 
 ## ギャラリー
 
-![立ち上がる電脳獣](clips/cybeast-arrival.gif)
+![立ち上がる電脳獣](clips/gregar-29.gif)
+![アリーナに現れるフォルテ、デューオ、ネビュラグレイ](clips/legends-29.gif)
+![ロックマンの背後に手を伸ばすネビュラグレイ](shots/legend-nebula.png)

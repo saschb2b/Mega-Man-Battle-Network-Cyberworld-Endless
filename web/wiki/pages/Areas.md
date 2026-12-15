@@ -2,7 +2,7 @@
 title: Areas
 summary: The 30 areas whose style a layer of a run can take, 19 of Battle Network 6's, 6 of Battle Network 5's and 5 of Battle Network 4's, with the acts each comes in, its music and its guardians.
 categories: Areas
-sources: docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
 redirects: Area, Net_areas
 ---
 **Areas** are the styles a [[Layers|layer]] of the net is built in: every layer of a [[Run|run]] takes the tiles, layouts, battles, music and guardians of one of the original games' net areas. There are 30: 19 of Battle Network 6's (8 net areas, 11 comps and homepages), and with the other games' ROMs read, 6 of [[Battle_Network_5|Battle Network 5]]'s and 5 of [[Battle_Network_4|Battle Network 4]]'s, which stand in for the BN6 areas they resemble.
@@ -106,6 +106,7 @@ Older nets in the EXTRAS of a run's setup switches both games' areas off.
 - {{v|0.9.0}}: BN5's Oran Area, SciLab Area and Undernet; an act's layers arrive at different sides.
 - {{v|0.11.0}}: a signature room on every layer, and an act's three layers kept apart.
 - {{v|0.20.0}}: BN4's five areas.
+- {{v|0.28.0}}: generated paths and landmarks now reflect the area, from the Judge Tree to the nested circuits of SciLab.
 
 ## Gallery
 

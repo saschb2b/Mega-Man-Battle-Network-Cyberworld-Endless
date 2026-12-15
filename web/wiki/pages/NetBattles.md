@@ -2,7 +2,7 @@
 title: NetBattles
 summary: A NetBattle is BN6's Practice NetBattle between two players in the Net Square, each with the MegaMan their run built, played with rollback; nothing is won or lost, and others watch from the stands.
 categories: Online
-sources: docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
 redirects: NetBattle, Arena_(online), Team_NetBattles
 hatnote: This page is about battles between players. For ProtoMan's netbattle in a run, see [[Rival]].
 image: shots/online-battle.png
@@ -122,7 +122,8 @@ Anyone else in the channel whose pass holds the Arena stamp can watch a NetBattl
 - {{v|0.18.0}}: the Switch, the PS Vita, the PS4 and the PS5 battle too.
 - {{v|0.21.0}}: BN4 Red Sun joins the full set; BN4's chips go into NetBattles as each is proved.
 - {{v|0.24.0}}: a NetBattle rides out a dropped link; each MegaMan fights in his player's colours.
-- Next release: each player's own delay, down to none; a NetBattle's keys over UDP beside the WebSocket. Game and server both need the new version.
+- {{v|0.25.0}}: each player's own delay, down to none; a NetBattle's keys over UDP beside the WebSocket. Game and server both need the new version.
+- {{v|0.28.0}}: chips in a carried folder appear correctly on the Custom screen again.
 
 ## Gallery
 

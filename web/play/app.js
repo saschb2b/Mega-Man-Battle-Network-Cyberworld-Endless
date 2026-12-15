@@ -78,7 +78,7 @@ const W = JA ? {
 	tapSlot: 'スロットをタップ', clickSlot: 'スロットをクリックするか、ここにドロップ',
 	runSaved: (when) => 'ランのセーブ：' + when + '。', ready: '準備OK。', extraCan: (what, how) => '\n' + what + ' も入れられます：' + how + '。',
 	extraIn: (what) => what + ' が入りました。次は BN6 です。',
-	chooseRoms: 'ROM ファイルを選んでください。', dropRoms: 'ROM ファイルをここにドロップするか、選んでください。',
+	chooseRoms: 'ROM ファイルを選んでください。', dropRoms: 'ROM ファイルをここにドロップ。',
 	cartReady: '：準備OK', cartNeeded: '：必須、選んでください', cartOptional: '：任意、選んでください',
 	game: 'ゲーム',
 	notGba: 'GBA の ROM ではありません', changed: (tag) => tag + 'ですが、中身が違います（パッチ済み、切り詰め、または吸い出しの不良）',
@@ -93,7 +93,7 @@ const W = JA ? {
 	backedUp: (file) => 'バックアップを保存しました：' + file + '。',
 	forget: 'このブラウザから ROM とすべてのセーブを消しますか？',
 	keptIn: 'あり', keptNotYet: 'まだ', keptOptional: 'なし（任意）', keptNone: 'まだなし', never: 'まだなし',
-	move: '移動', menu: 'メニュー', fast: '早送り',
+	move: '移動', fast: '早送り',
 	smooth: (on) => 'なめらか表示：' + (on ? 'オン' : 'オフ'),
 	sound: (word) => 'サウンド：' + ({ soft: 'ソフト', mgba: 'mGBA' }[word] || 'GBA'),
 } : {
@@ -102,7 +102,7 @@ const W = JA ? {
 	tapSlot: 'tap its slot', clickSlot: 'click its slot or drop it here',
 	runSaved: (when) => 'Run saved ' + when + '.', ready: 'Ready.', extraCan: (what, how) => '\n' + what + ' can join: ' + how + '.',
 	extraIn: (what) => what + (what.includes(' and ') ? ' are' : ' is') + ' in. Now BN6.',
-	chooseRoms: 'Choose your ROM files.', dropRoms: 'Drop your ROM files here, or choose them.',
+	chooseRoms: 'Choose your ROM files.', dropRoms: 'Drop your ROMs here.',
 	cartReady: ': ready', cartNeeded: ': needed, choose it', cartOptional: ': optional, choose it',
 	game: 'Game',
 	notGba: 'not a GBA ROM', changed: (tag) => tag + ', but changed: patched, trimmed or a bad dump',
@@ -117,7 +117,7 @@ const W = JA ? {
 	backedUp: (file) => 'Backup saved: ' + file + '.',
 	forget: 'Remove your ROMs and all saves from this browser?',
 	keptIn: 'In', keptNotYet: 'Not yet', keptOptional: 'Not in (optional)', keptNone: 'None yet', never: 'Never',
-	move: 'Move', menu: 'Menu', fast: 'Fast',
+	move: 'Move', fast: 'Fast',
 	smooth: (on) => 'Smooth motion: ' + (on ? 'on' : 'off'),
 	sound: (word) => 'Sound: ' + ({ soft: 'soft', mgba: 'mGBA' }[word] || 'GBA'),
 };
@@ -322,7 +322,7 @@ function face(rom, where, canvas) {
 function start() {
 	if (!ready || started || !kept('bn6')) return;
 	started = true;
-	$('pet-place').textContent = $('menu-place').textContent = W.game;
+	$('menu-place').textContent = W.game;
 	document.body.classList.add('playing');
 	track('game-start', { input: touchPlay ? 'touch' : 'keys', bn5: kept('bn5') ? 'yes' : 'no' });
 	gate.hidden = true;
@@ -505,40 +505,42 @@ $('forget').addEventListener('click', () => {
 	req.onsuccess = req.onerror = req.onblocked = () => location.reload();
 });
 
-// ---- the screen: 240x160 at the largest whole scale in device pixels that
-// the window leaves it (the site's bar away while the game plays), the
-// ROMs on it at the same size; a phone's narrow page its whole width ----
-
+// Keep every 240x160 frame whole. Calculate the largest integer scale in
+// device pixels first, then use any spare height for one line of key hints.
 function fit() {
 	if (touchPlay && started) return;
-	const dpr = window.devicePixelRatio || 1, root = document.documentElement;
-	if (document.fullscreenElement === app) {
-		const k = Math.max(1, Math.floor(Math.min((screen.width * dpr) / 240, (screen.height * dpr) / 160)));
-		app.style.setProperty('--fw', (240 * k) / dpr + 'px');
+	const dpr = window.devicePixelRatio || 1;
+	const full = document.fullscreenElement === app;
+	const width = window.innerWidth - (full ? 0 : 24);
+	if (!started) {
+		const chooser = Math.min(900, width);
+		app.parentElement.style.setProperty('--sw', chooser + 'px');
+		app.style.setProperty('--px', Math.max(1.25, chooser / 240) + 'px');
 		return;
 	}
-	const bar = document.querySelector('.pet-bar'), band = app.querySelector('.pet-band'), hints = $('hints');
-	const room = window.innerHeight - (started ? 0 : bar.offsetHeight) - band.offsetHeight - (hints.offsetHeight + 10) - 52;
-	const width = app.parentElement.clientWidth - 30;
-	// (a phone's or tablet's: the page's width, as the game takes the whole
-	// screen once it starts; elsewhere the largest whole scale)
-	const k = Math.max(1, Math.floor(Math.min((width * dpr) / 240, (room * dpr) / 160)));
-	root.style.setProperty('--sw', touchPlay ? '100%' : (240 * k) / dpr + 'px');
-	// (one of the game's pixels on the page: the ROMs screen's unit)
-	root.style.setProperty('--px', (touchPlay ? Math.max(1.25, width / 240) : k / dpr) + 'px');
+	const height = window.innerHeight - (full ? 0 : app.querySelector('.pet-band').offsetHeight + 12);
+	const scale = Math.max(1, Math.floor(Math.min(width / 240, height / 160) * dpr));
+	const size = 240 * scale / dpr + 'px';
+	app.style.setProperty(full ? '--fw' : '--sw', size);
+	$('hints').hidden = full || height - 160 * scale / dpr < 44;
 }
 
 window.addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', fit);
-$('fullscreen').addEventListener('click', () => {
+function toggleFullscreen() {
 	closeMenu();
 	if (document.fullscreenElement) document.exitFullscreen();
 	else app.requestFullscreen().catch(() => {});
-});
+	if (started) canvas.focus();
+}
+for (const button of [$('fullscreen'), $('expand')]) {
+	button.hidden = !document.fullscreenEnabled;
+	button.addEventListener('click', toggleFullscreen);
+}
 
 // ---- the PET menu: over the game, which waits under it (cw_set_paused) ----
 
-function plates() { return Array.from(menu.querySelectorAll('.menu-body:not([hidden]) .plate')); }
+function plates() { return Array.from(menu.querySelectorAll('.menu-body:not([hidden]) .plate:not([hidden])')); }
 
 // the cursor: on the plate the keys or the pointer last chose, one only
 function cursorTo(plate) {
@@ -579,22 +581,35 @@ function closeMenu() {
 	if (menu.hidden) return;
 	menu.hidden = true;
 	if (started) { Module.ccall('cw_set_paused', null, ['number'], [0]); canvas.focus(); }
+	else $('menu-open').focus();
 }
 
 $('menu-open').addEventListener('click', openMenu);
+$('menu-close').addEventListener('click', closeMenu);
 $('continue').addEventListener('click', closeMenu);
 menu.addEventListener('click', (e) => { if (e.target === menu) closeMenu(); });
-$('show-controls').addEventListener('click', () => { $('menu-main').hidden = true; $('menu-controls').hidden = false; $('hide-controls').focus(); });
+function showControls() {
+	openMenu();
+	$('menu-main').hidden = true;
+	$('menu-controls').hidden = false;
+	$('menu-close').focus({ preventScroll: true });
+	menu.querySelector('.menu-panel').scrollTop = 0;
+}
+$('keys-open').addEventListener('click', showControls);
+$('show-controls').addEventListener('click', showControls);
 $('hide-controls').addEventListener('click', () => { $('menu-controls').hidden = true; $('menu-main').hidden = false; $('show-controls').focus(); });
 // F1 opens and closes it, Esc closes it, the arrows walk its plates
 document.addEventListener('keydown', (e) => {
 	if (e.key === 'F1') { e.preventDefault(); e.stopPropagation(); if (menu.hidden) openMenu(); else closeMenu(); return; }
 	if (menu.hidden) return;
 	if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
-	if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+	if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab') {
 		e.preventDefault();
-		const list = plates(), i = list.indexOf(document.activeElement);
-		list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus();
+		const list = plates();
+		if (e.key === 'Tab') list.push($('menu-close'));
+		const i = list.indexOf(document.activeElement);
+		const forward = e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey);
+		list[((i < 0 && !forward ? 0 : i) + (forward ? 1 : list.length - 1)) % list.length].focus();
 	}
 	// (none of it reaches the game, which waits)
 	e.stopPropagation();
@@ -605,8 +620,8 @@ document.addEventListener('keydown', (e) => {
 function showHints() {
 	const pad = navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean);
 	const keys = pad
-		? [['A', 'A'], ['B', 'B'], ['L R', 'L R'], ['Start', 'Start'], ['Back', 'Select'], ['RT', W.fast], ['F1', W.menu]]
-		: [['WASD', W.move], ['J', 'A'], ['K', 'B'], ['Q E', 'L R'], ['Enter', 'Start'], ['Bksp', 'Select'], ['Tab', W.fast], ['F1', W.menu]];
+		? [['A', 'A'], ['B', 'B'], ['L R', 'L R'], ['Start', 'Start'], ['Back', 'Select'], ['RT', W.fast]]
+		: [['WASD', W.move], ['J', 'A'], ['K', 'B'], ['Q E', 'L R'], ['Enter', 'Start'], ['Bksp', 'Select'], ['Tab', W.fast]];
 	$('hints').innerHTML = keys.map(([k, what]) => '<span>' + k.split(' ').map((c) => '<kbd>' + c + '</kbd>').join('') + what + '</span>').join('');
 	fit();
 }

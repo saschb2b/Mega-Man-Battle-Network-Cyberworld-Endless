@@ -2,7 +2,7 @@
 title: Hosting a server
 summary: Anyone can host a Net Square: the server is one small program that needs no ROM and nothing set, started on a computer for a LAN party or on a server with a domain for a Square that stays up.
 categories: Online
-sources: server/README.md, docs/GUIDE.md, docs/code/server.md, shared/online/README.md, deploy/selfhost/compose.yaml
+sources: docs/releases/v0.25.0.md, server/README.md, docs/GUIDE.md, docs/code/server.md, shared/online/README.md, deploy/selfhost/compose.yaml
 redirects: Host_a_server, Self-hosting
 hatnote: For what a server is and keeps, see [[Servers]].
 infobox:
@@ -121,4 +121,4 @@ The server's state folder holds its secret (`identity.key`), its moderation and 
 - {{v|0.13.0}}: the server ships with the game, as archives and a Docker recipe.
 - {{v|0.16.0}}: nothing to set: started with no settings it names its own address, and a Compose file brings a Square with HTTPS up in three commands; the server's image is published with each release.
 - {{v|0.22.0}}: servers hold saves sent by a code and saves kept in step.
-- Next release: UDP 8765 beside TCP, for a NetBattle's keys.
+- {{v|0.25.0}}: UDP 8765 beside TCP, for a NetBattle's keys.

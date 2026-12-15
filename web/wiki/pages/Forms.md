@@ -2,7 +2,7 @@
 title: Forms
 summary: A run of Cyberworld Endless plays one of MegaMan's forms, chosen on the setup's FORM row, CROSS (BN6's Crosses and Beast Out), SOUL BN5 or SOUL BN4, and FORMS is the PET screen that lists the powers the run holds and picks the five Crosses for CROSSSELECT.
 categories: MegaMan, Forms
-sources: docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/meta/souls.md, docs/game/pet-menu.md, docs/game/looks.md, docs/GUIDE.md, src/core/run.h, src/scenes/title_setup.c
+sources: docs/releases/v0.25.0.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/meta/souls.md, docs/game/pet-menu.md, docs/game/looks.md, docs/GUIDE.md, src/core/run.h, src/scenes/title_setup.c
 redirects: Forms_screen, FORM
 image: shots/forms-screen.png
 caption: FORMS: CROSSSELECT's five and the spares
@@ -68,4 +68,4 @@ A run saved before the FORM row finishes as the mix it was, Crosses, Beast Out a
 ## History
 
 - {{v|0.24.0}}: the forms screen; Forms in the PET's menu.
-- Next release: the FORM row: a run plays CROSS, SOUL BN5 or SOUL BN4.
+- {{v|0.25.0}}: the FORM row: a run plays CROSS, SOUL BN5 or SOUL BN4.

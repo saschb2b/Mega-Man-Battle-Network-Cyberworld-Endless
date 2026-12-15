@@ -2,13 +2,13 @@
 title: Saves
 summary: When Cyberworld Endless saves a run and what a quit keeps, where the saves are, and how they move between systems through the title's SAVES screen: a .cwsave file, a ten-digit code, or cloud saves, with both saves shown before anything is replaced and Undo after.
 categories: Setup
-sources: docs/GUIDE.md, docs/engine/saves.md, docs/engine/saves-screens.md, docs/code/screens.md, docs/releases/v0.9.0.md, src/director/director_save.c
+sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/GUIDE.md, docs/engine/saves.md, docs/engine/saves-screens.md, docs/code/screens.md, docs/releases/v0.9.0.md, src/director/director_save.c
 redirects: Save, Cloud_saves
 image: shots/saves-page-file.png
 caption: SAVES' FILE page
 infobox:
   A run is saved: On arriving on a layer, at a guardian's door, as Guardian Data appears, with the PET's Save, at a quit
-  Screen: SAVES: L on the title (Q on a keyboard)
+  Screen: Options → Game → Saves at the title, or L (Q on a keyboard)
   Ways to move: CLOUD, CODE, FILE
   File: `cyberworld-endless.cwsave`
   Holds: The profile, the records, the current run; no ROM
@@ -134,6 +134,8 @@ It never writes over a file another device left there. Such a file opens the com
 - {{v|0.12.0}}: SAVES on the title: export, import, the comparison and Undo, on every system.
 - {{v|0.22.0}}: sending by code, cloud saves, and the pages CLOUD, CODE and FILE.
 - {{v|0.22.1}}: Options' Return to title, the way to SAVES from a run.
+- {{v|0.26.0}}: a save interrupted by a sudden shutdown can be recovered.
+- {{v|0.27.0}}: Saves is on the title’s Options → Game page. L still opens it directly.
 
 ## Gallery
 

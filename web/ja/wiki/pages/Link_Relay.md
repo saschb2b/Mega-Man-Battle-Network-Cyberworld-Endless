@@ -2,10 +2,10 @@
 title: リンク中継器
 summary: 科学省のリンク中継器は、第2幕からレイヤーに現れる任意のイベント。エグゼ6のエンジンの中でオペレーションバトル（リアルオペレーション）を動かし、自律で戦うロックマンに3枚のチップバーからリアルタイムで指示を出し、プロトコル1〜3へ挑みます。
 categories: Events
-sources: docs/game/real-op.md, docs/game/battle-lab.md, docs/GUIDE.md, src/core/run_relay.c, src/director/op_battle.c, src/director/link_relay.c, src/layer/relay_words.c
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/game/real-op.md, docs/game/battle-lab.md, docs/GUIDE.md, src/core/run_relay.c, src/director/op_battle.c, src/director/link_relay.c, src/layer/relay_words.c
 redirects: SciLab_Link_Relay, Real_Operation, Operation_Battle
-image: shots/real-op-battle.png
-caption: エグゼ6のバトル内で動くリアルオペレーション：3枚のチップバー、残り枚数、FRONT隊形
+image: shots/realop-detailed.png
+caption: MIDで戦うロックマンとDetailed表示のチップ3枚
 infobox:
   種類: レイヤーの、道から外れたえらべるイベント
   場所: 幕の最初のレイヤー。幕2から
@@ -13,7 +13,7 @@ infobox:
   必要なもの: エグゼ6のROMだけ（追加ROM不要）
   報酬: シンクロデータの3択1つと、フルシンクロまたは全回復
   負けると: HP1で終了。ランは続く
-  登場: 次のリリース
+  登場: {{v|0.27.0}}
 ---
 **リンク中継器**（SciLab Link Relay）は、『ロックマンエグゼ4.5 リアルオペレーション』や『エグゼ5』のオペレーションバトルに着想を得た、レイヤーの任意のイベントです。寄り道の先に立つ青い科学省のプログラムくんが、パパの新しいリンク試験をエグゼ6自身のバトルエンジンの中で動かします。追加のROMはいりません。ロックマンは自分でよけて撃ち、プレイヤーは画面下の3枚のチップバーからリアルタイムでオペレートします。同じ[[Run|ラン]]の中で勝つたびにプロトコルが3段階まで上がり、1度でも中継器に出会うと[[Battle_Lab|バトルラボ]]でリアルオペレーションを切り替えられるようになります。
 
@@ -42,6 +42,8 @@ infobox:
 - **その場で組む[[Program_Advances|プログラムアドバンス]]。** 3つのスロットにエグゼ6・5・4のP.A.の3枚が順不同でそろうと、3つとも金色に光ってP.A.バナーが出ます。ゲージ100%でAを押すと3枚まとめてP.A.として放ちます。
 - **デリートされない。** ブルースとの[[Rival|決闘]]や[[Tournament|トーナメント]]と同じく、デリートされるはずの一撃は[[HP]]1で止まり、ランは続きます（通常のバトルでは[[Deletion|デリート]]のとおりです）。逃げた場合もその場の中継器が閉じます。
 
+[[Options|オプション]]のGameにあるReal-Op HUDで、属性やゲージ消費量も見えるDetailedと、コードや威力を残して表示を絞ったSimpleを切り替えられます。
+
 ## プロトコル1〜3
 
 プロフィールで初めて中継器に話しかけると、パパからPETへ通信が入り、リアルオペレーション試験の仕組みを話してからプログラムくんが条件を伝えます。同じランで勝つたびにランクが上がり、負けたり見送ったりしたときはそのままです。
@@ -52,17 +54,18 @@ infobox:
 | 2 | Live Fire | その幕の帯のシードされたナビ | レア・メガチップ2枚とオペレーター向け[[NaviCust|ナビカス]]プログラム1つ（`Custom1`、`SuperArmor`、`ChpShufl`、`MegFldr1`、`FldrPak1`、`Custom2`）の3択＋フルシンクロ |
 | 3 | Full Synchro | オーバークロック（ファストゲージ＋カウンターヒットでゲージ+25%）つきのEX/SP帯ナビ | 倒したナビのチップ1枚と上位チップ2枚の3択＋全回復 |
 
-![プロトコル1のシンクロデータ選択：ライフソードを完成させるLongSwrd Sが並ぶ](shots/real-op-synchro.png)
+![プロトコル1のシンクロデータ選択：ライフソードを完成させるLongSwrd Sが並ぶ](shots/realop-synchro.png)
 
 ## バトルラボでは
 
 どのランでも1度リンク中継器に出会うと、[[Battle_Lab|バトルラボ]]のSTAGEページに**Real-Op**（`Off` / `On`）の行がずっと開きます。Onにすると、開いているウイルス編成・ナビ・フォルダのどれでもオペレーションバトルで試せます。`SELECT`を押せばテストを切り上げて、RAMを1バイトも変えずビルダーへもどります。
 
-![バトルラボのSTAGEページでReal-OpをOnにしたところ](shots/real-op-lab.png)
+![バトルラボのSTAGEページでReal-OpをOnにしたところ](shots/realop-lab.png)
 
 ## 歴史
 
-- 次のリリース：科学省のリンク中継器（プロトコル1〜3）、エグゼ6のバトル内で動くオペレーションバトル、バトルラボのReal-Op切替。アイデアはDiscordのプレイヤーから（[[Community|コミュニティ]]）。
+- {{v|0.27.0}}：科学省のリンク中継器（プロトコル1〜3）、エグゼ6のバトル内で動くオペレーションバトル、バトルラボのReal-Op切替。アイデアはDiscordのプレイヤーから（[[Community|コミュニティ]]）。
+- {{v|0.28.0}}：ゲージを使い切った後やスロット変更後も再充填するよう修正。ウイルスバトラーと同じレイヤーには出なくなる。
 
 ## 関連項目
 

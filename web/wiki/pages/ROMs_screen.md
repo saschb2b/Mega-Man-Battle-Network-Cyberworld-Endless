@@ -2,13 +2,13 @@
 title: ROMs screen
 summary: The ROMs screen is the game's first screen on a PC, a Mac and a phone: three cartridge slots that take the player's ROM files, check them and say where the saves are kept.
 categories: Setup
-sources: docs/GUIDE.md, docs/code/screens.md, docs/engine/saves.md, src/launcher/launcher_text.c
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/code/screens.md, docs/engine/saves.md, src/launcher/launcher_text.c
 redirects: Launcher
 hatnote: For the files themselves and their checksums, see [[ROMs]].
 image: shots/launcher-desktop.png
 caption: Two cartridges in, each with its game's face from the player's own ROM
 infobox:
-  Opens: At the first start; R on the title
+  Opens: First start, then Options → Game → ROMs or R at the title
   Systems: [[Windows]], [[macOS]], [[Linux]], [[Steam_Deck]], [[Android]], [[iPhone_and_iPad]]
   Slots: BN6 (needed), BN5, BN4
   Since: {{v|0.11.0}}
@@ -27,7 +27,7 @@ Each file is checked by its SHA-1, and one that is not right is named with the r
 
 ## Later starts
 
-Later starts go straight to the title. The screen comes back by itself only when BN6 is missing, or when BN5 or BN4 has gone. To add a ROM later, press R on the title (the small line by its menu names the key) and choose it; **DONE** goes back to the title.
+Later starts go straight to the title. The screen comes back by itself only when BN6 is missing, or when BN5 or BN4 has gone. To add a ROM later, open Options → Game → ROMs on the title, or press R, and choose the file; **DONE** goes back to the title.
 
 ## Where the saves are
 
@@ -43,6 +43,7 @@ The handhelds and the consoles have no ROMs screen: the game reads its `rom` fol
 
 - {{v|0.11.0}}: the ROMs screen, and a copy of the saves in the ROM folder on a phone.
 - {{v|0.20.0}}: the third slot, BN4 Red Sun.
+- {{v|0.27.0}}: Options → Game opens ROMs from the title where available. R still works. Desktop builds can read a .gba inside a .zip.
 
 ## Gallery
 

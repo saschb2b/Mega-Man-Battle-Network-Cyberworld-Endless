@@ -2,7 +2,7 @@
 title: Souls
 summary: In a run that plays a Soul form, each guardian gives MegaMan a Soul for every battle of the run: UNITE on BN6's Custom screen for a chip of its kind, BN5's twelve Souls of twelve kinds with Chaos Unison, or BN4's twelve.
 categories: MegaMan, Forms
-sources: docs/game/meta/souls.md, docs/game/team-protoman.md, docs/game/economy/held-soul-kind.md, docs/game/meta/forms.md, docs/game/meta/forms-screen.md, docs/game/navicust.md, docs/multirom/souls.md, docs/multirom/bn4-souls.md, docs/game/bosses/bn5-navis.md, docs/research/sources.md, docs/GUIDE.md
+sources: docs/releases/v0.25.0.md, docs/game/meta/souls.md, docs/game/team-protoman.md, docs/game/economy/held-soul-kind.md, docs/game/meta/forms.md, docs/game/meta/forms-screen.md, docs/game/navicust.md, docs/multirom/souls.md, docs/multirom/bn4-souls.md, docs/game/bosses/bn5-navis.md, docs/research/sources.md, docs/GUIDE.md
 redirects: Soul, Soul_Unison, Double_Soul, Chaos_Unison
 image: shots/bn5-unite.png
 caption: UNITE under OK, in the Beast Out emblem's place
@@ -107,7 +107,7 @@ BN4 has no Chaos Unison.
 - {{v|0.21.0}}: SoulT+1.
 - {{v|0.24.0}}: Team ProtoMan's six Souls.
 - {{v|0.24.1}}: BN4's twelve Souls built.
-- Next release: Souls as a run's form, SOUL BN5 or SOUL BN4; one Soul brought from the first battle.
+- {{v|0.25.0}}: Souls as a run's form, SOUL BN5 or SOUL BN4; one Soul brought from the first battle.
 
 ## Gallery
 

@@ -2,7 +2,7 @@
 title: リベレートミッション
 summary: リベレートミッションは闇に落ちたレイヤー。エグゼ5のリベレートミッションをレイヤーの床から新しく作った盤面で、ナビのチームがフェイズごとにダークパネルを解放し、奥のダークロイドをめざします。
 categories: Events
-sources: docs/game/liberation/overview.md, docs/game/liberation/decisions.md, docs/game/liberation/special-routes.md, docs/game/liberation/building/stage-1.md, docs/game/liberation/building/stage-2-battle.md, docs/game/liberation/building/stage-3-team.md, docs/game/liberation/building/cross-navis-team.md, docs/game/liberation/building/stage-4-darkloids.md, docs/game/liberation/building/par-prize.md, docs/game/liberation/bn5/overview.md, docs/game/economy/dark-layer-prize.md, docs/GUIDE.md
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/game/liberation/overview.md, docs/game/liberation/decisions.md, docs/game/liberation/special-routes.md, docs/game/liberation/building/stage-1.md, docs/game/liberation/building/stage-2-battle.md, docs/game/liberation/building/stage-3-team.md, docs/game/liberation/building/cross-navis-team.md, docs/game/liberation/building/stage-4-darkloids.md, docs/game/liberation/building/par-prize.md, docs/game/liberation/bn5/overview.md, docs/game/economy/dark-layer-prize.md, docs/GUIDE.md
 redirects: Liberation_Mission, Dark_layer
 image: shots/liberation-darkloid.png
 caption: 闇のレイヤーの始まり：カメラが盤面の奥のダークロイドを映す
@@ -92,7 +92,7 @@ PLAYER PHASEでは、チームのナビが1人1回ずつ行動します。操作
 
 ## ダークロイド
 
-ダークロイドは、エグゼ6のエンジンで戦えるエグゼ5の4人、ブリザードマン、シェードマン、クラウドマン、コスモマンのだれかです。エグゼ5のミッションの順番どおり、その幕のダークロイドがいちばん出やすく（幕2はブリザードマン、幕3はシェードマン、幕4はクラウドマン）、ほかはそれぞれその半分の確率。自分のスプライトと顔で登場し、強さはその幕のガーディアンと同じバージョンです。
+エグゼ5のROMがあると、ブリザードマン、シェードマン、クラウドマン、ダークロックマン、コスモマンがダークロイドとして登場します。第2幕ではブリザードマン、第3幕ではシェードマン、第4幕ではクラウドマンが出やすくなります。ダークロックマンは第5幕と、ときどき第6幕に登場。12月はブリザードマンが出やすくなります。
 
 ## 報酬
 
@@ -134,6 +134,8 @@ PLAYER PHASEでは、チームのナビが1人1回ずつ行動します。操作
 - {{v|0.15.1}}：ソウルのナビのチーム。ブリザードマンとシェードマンがダークロイドに。ボーナスパネル。特別なルート。
 - {{v|0.16.0}}：クロスナビが加わり、チームを選べるように。
 - {{v|0.21.0}}：コスモマンとクラウドマンがダークロイドに。報酬がダークロイド自身のチップに。
+- {{v|0.25.0}}：幕の最初の出口で、2層目の代わりに闇のレイヤーを選べるように。
+- {{v|0.26.0}}：第5・6幕の闇のレイヤーにダークロックマンが登場。12月はブリザードマンが出やすい。
 
 ## ギャラリー
 

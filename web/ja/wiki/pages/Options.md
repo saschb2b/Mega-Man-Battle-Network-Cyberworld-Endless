@@ -2,18 +2,18 @@
 title: オプション
 summary: OptionsはCyberworld Endlessのすべての設定を、Display、Audio、Gameの3ページにまとめた画面。タイトルのメニューからも、ラン中のPETのメニューからも開けます。このページは、各行と選択肢、くわしい説明のあるページの一覧です。
 categories: Setup, Options
-sources: docs/GUIDE.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options.c, src/core/options_text.c, src/core/display.c
+sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options.c, src/core/options_text.c, src/core/display.c
 redirects: Settings
 image: shots/options.png
 caption: タイトルの上に開いたOptions
 infobox:
   開き方: タイトルのメニューのOPTIONS（Selectでも）、[[PET]]のメニューのOptions、タッチ操作のメニューのOPTIONS
   ページ: Display、Audio、Game
-  行: 21。その機種にあるものだけ表示
+  表示する項目: 機種とプレイ状況によって変わる
   保存先: データフォルダの`settings.ini`
   登場: {{v|0.14.1}}
 ---
-**オプション**（画面の表記は**Options**）は、ゲームの設定をまとめた画面です。どこにいてもボタンひとつで開けます。**Display**（画面）、**Audio**（サウンド）、**Game**（ゲーム）の3ページに、合わせて22の行があります。行は、それが設定するものを持つ機種でだけ出るので、全部が並ぶ機種はありません。なお、ゲーム内の文章は北米版の英語のままなので、行や選択肢の名前も英語です。
+**オプション**（画面の表記は**Options**）は、ゲームの設定をまとめた画面です。どこにいてもボタンひとつで開けます。**Display**（画面）、**Audio**（サウンド）、**Game**（ゲーム）の3ページに、機種とプレイ状況に応じた項目が並びます。なお、ゲーム内の文章は北米版の英語のままなので、行や選択肢の名前も英語です。
 
 ## 開き方
 
@@ -25,7 +25,7 @@ infobox:
 
 ページはリストの上に並ぶタブで、開いているページのタブが緑に光ります。**L**と**R**でとなりのページへ（ライブラリのページ送りと同じです）。タブをタップしても開きます。左右で行の値が変わり、その場で保存されます。Aでも値が変わるか、その行の画面が開きます。Bで閉じ、次に開くと前に閉じたページと行から始まります。リストの下の枠には、カーソルの下の行がいまの設定で何をするかが出ます。
 
-**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forward、Run、A's reachです。
+**START**（またはSTART:DEFAULTをタップ）は、Yesと答えたあと、そのページの行を最初の状態に戻します。Fullscreen、Controls、Touch controls、Statistics、Updates、Discordは設定したままです。Gameページで戻るのはFast forward、Run、A's reach、Real-Op HUDです。
 
 Displayページでは、説明の横でエグゼ6のバトルが流れます。そのバトルにはDisplayの設定がすべてそのままかかっていて、行を変えるとすぐに変わります（[[Display#The_scene_beside_the_lines|行の横のバトル]]）。
 
@@ -69,6 +69,9 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 | **Fast forward** | 2x、3x、4x、Off | 3x | すべて | [[Fast_forward]] |
 | **Run** | Hold B、Always | Hold B | すべて | [[Controls#Running|走る]] |
 | **A's reach** | BN6、Wide | BN6 | すべて | [[Controls#A's_reach|Aの届く距離]] |
+| **Real-Op HUD** | Detailed、Simple | Detailed | すべて | [[Link_Relay]] |
+| **Saves** | AでSAVESを開く | | タイトル | [[Saves]] |
+| **ROMs** | AでROM選択画面を開く | | 対応機種のタイトル | [[ROMs_screen]] |
 | **Statistics** | On、Off。Aでもう一度たずねる | 最初の起動での答え | ゲームが統計を送れるところ | [[Anonymous_statistics]] |
 | **Updates** | On、Off | On | ゲームが新しいバージョンを確かめるところ | [[Updates#Turning_the_look_off|確認を切る]] |
 | **Discord** | On、Off | On | Windows、macOS、Linux | [[Discord_presence]] |
@@ -101,13 +104,15 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 - {{v|0.22.0}}：Updates、New 3DSの3D depth。
 - {{v|0.22.1}}：Return to title。
 - {{v|0.23.0}}：Discord。
-- 次のリリース：Run。ボタンを押さずにフィールドを走れるように。
+- {{v|0.25.0}}：Run。ボタンを押さずにフィールドを走れるように。
+- {{v|0.26.0}}：Aの届く距離をBN6とWideから選べるように。
+- {{v|0.27.0}}：Real-Op HUDと、タイトルから開くGameページにSavesとROMsを追加。
 
 ## ギャラリー
 
 ![Displayページ](shots/options-display.png)
 ![Audioページ](shots/options-audio.png)
-![Gameページ](shots/options-game.png)
+![タイトルから開いたGameページのSavesとROMs](shots/options-saves-roms.png)
 ![RunをAlwaysにしたところ](shots/options-run.png)
 ![PETのメニューのOptions](shots/pet-options.png)
 ![Return to titleはまず確認をたずねる](shots/options-return-ask.png)

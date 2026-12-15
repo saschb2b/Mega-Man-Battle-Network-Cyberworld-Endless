@@ -2,7 +2,7 @@
 title: Beast Out
 summary: In Cyberworld Endless MegaMan gains Beast Out by beating the Cybeast at the endless net's own Nest, for the rest of that run; after that a helper on the setup can bring it from the first battle of any run.
 categories: MegaMan, Forms
-sources: docs/GUIDE.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/beastout-helper.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/bosses/super-bosses.md, docs/game/looks-earning.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/beastout-helper.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/bosses/super-bosses.md, docs/game/looks-earning.md
 redirects: BeastOut, Beast_Over
 image: shots/setup-beast.png
 caption: The fifth helper, on the setup's HELP page
@@ -47,9 +47,9 @@ A run with the helper counts for everything, as every helped run does; its summa
 ## History
 
 - {{v|0.11.0}}: Beast Out comes from the Cybeast's fall (until then the Graveyard's guardian gave it); the helper.
-- Next release: Beast Out is the CROSS form's; a Soul form takes SoulT+1 from the Cybeast.
+- {{v|0.25.0}}: Beast Out is the CROSS form's; a Soul form takes SoulT+1 from the Cybeast.
 
 ## Gallery
 
-![The Cybeast arrives in its den](clips/cybeast-arrival.gif)
+![The Cybeast arrives in its den](clips/gregar-29.gif)
 ![The Custom screen's Beast emblem, there from the first battle](shots/beast-out-custom.png)

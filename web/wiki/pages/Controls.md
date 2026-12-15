@@ -2,7 +2,7 @@
 title: Controls
 summary: The buttons and keys Cyberworld Endless is played with on each system, what each does in a run, and how to change them: the controls screen, the touch controls, rumble and a DualSense's triggers.
 categories: Setup, Options
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options_text.c, src/core/controls.c, src/core/touch.c, src/core/feel.c, ps4/README.md, psp/README.md, vita/README.md
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/core.md, docs/engine/settings-screens.md, src/core/options_text.c, src/core/controls.c, src/core/touch.c, src/core/feel.c, ps4/README.md, psp/README.md, vita/README.md
 redirects: Keys, Rumble
 image: shots/controls.png
 caption: The controls screen, a controller's tab
@@ -127,7 +127,8 @@ Options' Audio page sets both: **Vibration** (**Strong**, **Medium**, the defaul
 - {{v|0.12.0}}: the soft reset returns to this game's title.
 - {{v|0.15.1}}: fast forward's button.
 - {{v|0.16.0}}: rumble, and a DualSense's adaptive triggers.
-- Next release: Options' Run, for running with no button held; Options' A's reach, BN6's own as it comes, the wide reach a choice.
+- {{v|0.25.0}}: Run in Options lets MegaMan and Lan run without holding B.
+- {{v|0.26.0}}: A’s reach defaults to BN6. Wide keeps the longer reach.
 
 ## Gallery
 

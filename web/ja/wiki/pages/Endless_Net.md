@@ -2,7 +2,7 @@
 title: エンドレスネット
 summary: エンドレスネットは町の下に開いたネットで、どのランもここを下ります。10レイヤーの短いネットと、それをクリアすると開く、1周19レイヤーで周ごとに手ごわくなるエンドレスネットがあります。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/meta/decisions.md, docs/world/home/going-back.md, src/core/run.h, src/core/pacing.c, src/core/loot.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/meta/decisions.md, docs/world/home/going-back.md, src/core/run.h, src/core/pacing.c, src/core/loot.c
 redirects: Short_net
 image: shots/nest.png
 caption: 電脳獣の巣のカード。ネットのいちばん底
@@ -39,7 +39,7 @@ infobox:
 | 6 | 16〜18 | グレイブヤード |
 | 巣 | 19 | アンダーグラウンド、電脳獣のすみか |
 
-レイヤー19で待っているのはコピーのガーディアンではなく、グレイガそのもの。エグゼ6の最終バトルです。最初のネットではHP2500、2周目からはグレイガSPでHP4000。ここで倒すと、そのランの残りで[[Beast_Out|獣化]]が使えます。
+レイヤー19で待っているのはコピーのガーディアンではなく、グレイガそのもの。エグゼ6の最終バトルです。最初のネットではHP2500、2周目からはグレイガSPでHP4000。ここで倒すと、CROSSのランでは残りのランで[[Beast_Out|獣化]]が使えるようになり、ソウルのランではSoulT+1が手に入ります。
 
 ## 周回
 
@@ -63,6 +63,8 @@ infobox:
 
 - {{v|0.2.0}}：短いネットと、クリアで開くエンドレスネット。
 - {{v|0.11.0}}：ネットの時計と引きかえに戻れるように。エンドレスネットの底の電脳獣を倒すと獣化。
+- {{v|0.25.0}}：ピンクのパネルのROUTE画面に戻る道をまとめた。グレイガの報酬が設定時のフォームに応じて変わるように。
+- {{v|0.26.0}}：第5・6幕で、伝説の敵が待つ王冠の道が登場。
 
 ## ギャラリー
 

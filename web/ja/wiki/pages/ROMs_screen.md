@@ -2,13 +2,13 @@
 title: ROMの画面
 summary: ROMの画面は、PC、Mac、スマートフォンでゲームが最初に開く画面です。3つのカートリッジスロットがプレイヤーのROMを受け取って確かめ、セーブの保存場所も示します。
 categories: Setup
-sources: docs/GUIDE.md, docs/code/screens.md, docs/engine/saves.md, src/launcher/launcher_text.c
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/code/screens.md, docs/engine/saves.md, src/launcher/launcher_text.c
 redirects: Launcher
 hatnote: ファイルそのものとチェックサムは[[ROMs|ROM]]へ。
 image: shots/launcher-desktop.png
 caption: カートリッジが2本。ラベルの顔は、プレイヤー自身のROMから描かれる
 infobox:
-  開くとき: 最初の起動。タイトルでR
+  開くとき: 初回起動時。以降はタイトルのOptions → Game → ROMsかR
   機種: [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]]、[[Android]]、[[iPhone_and_iPad]]
   スロット: BN6（必要）、BN5、BN4
   登場: {{v|0.11.0}}
@@ -27,7 +27,7 @@ infobox:
 
 ## 2回目からの起動
 
-2回目からは、そのままタイトルへ進みます。この画面が自分から出てくるのは、BN6が見つからないときと、BN5かBN4がなくなったときだけです。あとからROMを足すには、タイトルでRを押して（メニューの横の小さな行にキーの名前があります）スロットを選びます。**DONE**でタイトルに戻ります。
+2回目からは、そのままタイトルへ進みます。この画面が自分から出てくるのは、BN6が見つからないときと、BN5かBN4がなくなったときだけです。あとからROMを足すには、タイトルのOptions → Game → ROMsかRで開き、スロットを選びます。**DONE**でタイトルに戻ります。
 
 ## セーブの場所
 
@@ -43,6 +43,7 @@ SAVESは、タイトルの上と同じようにこの画面の上にも開きま
 
 - {{v|0.11.0}}：ROMの画面。スマートフォンでは、ROMのフォルダにセーブのコピー。
 - {{v|0.20.0}}：3つ目のスロット、BN4 Red Sun。
+- {{v|0.27.0}}：対応機種ではタイトルのOptions → GameからROMsを開けるように。Rも使用可能。パソコンではZIP内の.gbaにも対応。
 
 ## ギャラリー
 

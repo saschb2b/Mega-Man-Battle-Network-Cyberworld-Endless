@@ -2,10 +2,10 @@
 title: チップアーカイブ
 summary: チップアーカイブは、パパの研究室がランをこえてチップをあずかるしくみ。熱斗のHPのプログラムくんにあまりのチップを送り、1種類のチップをすべてのコードで送るとその種類はずっと保管されます。10種類から、最初のレイヤーの贈り物にアーカイブのチップが出ます。
 categories: Between_runs, Chips
-sources: docs/game/meta/archive.md, docs/GUIDE.md, docs/world/home/lans-hp.md, docs/game/reward-pick.md, src/core/archive.h
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/game/meta/archive.md, docs/GUIDE.md, docs/world/home/lans-hp.md, docs/game/reward-pick.md, src/core/archive.h
 redirects: Archive, Chip_donations, Archive_Mr.Prog
-image: shots/archive-prog.png
-caption: アーカイブのプログラムくんが、保管した種類の数を言う
+image: shots/archive-desk-29.png
+caption: 依頼掲示板の向かいにあるアーカイブ端末
 infobox:
   種類: コレクション
   場所: [[Lan's_HP|熱斗のHP]]の依頼掲示板の向かいにある金色の足場
@@ -16,7 +16,7 @@ infobox:
   25種類: そのチップが2枚のパックになる
   50種類: 3枚のパック
   引きつぐもの: プロフィールに残り、どのランにも
-  登場: 次のリリース
+  登場: {{v|0.25.0}}
 ---
 **チップアーカイブ**は、パパの研究室が[[Run|ラン]]からランへチップをあずかるしくみです。[[Lan's_HP|熱斗のHP]]にいる研究室のプログラムくんが、あまりのチップを受け取ります。1種類のチップをすべてのコードで送ると、その種類はずっと保管されます。保管した種類が10になると、最初のレイヤーの贈り物のチップが、やがてはチップのパックが、アーカイブから出るようになります。
 
@@ -61,7 +61,8 @@ infobox:
 
 ## 歴史
 
-- 次のリリース：チップアーカイブ。ゲームのDiscordでのプレイヤーの案から生まれました（[[Community|コミュニティ]]）。
+- {{v|0.25.0}}：チップアーカイブ。ゲームのDiscordでのプレイヤーの案から生まれました（[[Community|コミュニティ]]）。
+- {{v|0.29.0}}：ガーディアン戦後に余ったチップを自動で送れるように。3つのフォルダとパートナーの次の進化に必要な分は残す。端末でまとめて送ることも可能。
 
 ## 関連項目
 

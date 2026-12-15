@@ -2,9 +2,9 @@
 title: New 3DS
 summary: Cyberworld Endless on a New 3DS, New 3DS XL or New 2DS XL with Luma3DS: a HOME Menu title FBI installs from a QR code, the PET on the bottom screen, the 3D slider's depth, and online play without NetBattles.
 categories: Systems
-sources: docs/GUIDE.md, 3ds/README.md, docs/code/platforms.md, docs/engine/updates.md, CHANGELOG.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/GUIDE.md, 3ds/README.md, docs/code/platforms.md, docs/engine/updates.md, CHANGELOG.md
 redirects: 3DS, Nintendo_3DS
-image: shots/3ds.png
+image: shots/minimap-second.png
 caption: Both screens on the net: the game above, the layer's map below
 infobox:
   Kind: Handheld
@@ -64,6 +64,8 @@ The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/3ds/
 - {{v|0.20.0}}: BN4's ROM, one of the two extra ROMs at a time.
 - {{v|0.22.0}}: 3D depth at full speed; the `.3dsx` updates itself.
 - {{v|0.24.1}}: BN5's and BN4's ROMs are read together.
+- {{v|0.27.0}}: battles gained perspective, the lower screen gained the isometric map, and layers load faster.
+- {{v|0.28.0}}: fixed the depth of enemies and their HP in 3D battles, and pauses on Glitch layers.
 
 ## Gallery
 

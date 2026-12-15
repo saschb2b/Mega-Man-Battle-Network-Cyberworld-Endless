@@ -2,7 +2,7 @@
 title: Undernet (BN4)
 summary: BN4's Undernet stands in for BN6's Undernet with Red Sun's ROM beside BN6's: orange cushion paths and steel-framed plates over horns, BN4's Undernet theme, and SearchMan or JunkMan among its guardians.
 categories: Areas, BN4_areas
-sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.26.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 4's Undernet. For BN6's, see [[Undernet]]; for Battle Network 5's, [[Undernet_(BN5)]].
 image: shots/bn4-horns-run.png
 caption: Big horns rise below the catwalk, small ones line its rims
@@ -13,7 +13,7 @@ infobox:
   Needs: The BN6 ROM and BN4 Red Sun (USA)
   Layouts: Web, Catwalks, Crosses (the Undernet's)
   Set pieces: Purple Mystery Data, Rush's gaps, number and skull doors, arrow lanes, invisible paths
-  Guardians' pool: SearchMan, JunkMan; else the Undernet's
+  Guardians' pool: SearchMan, JunkMan, LaserMan in deep acts, or an Undernet Navi
   Music: BN4's Undernet
   Since: {{v|0.20.0}}
 ---
@@ -47,3 +47,4 @@ In about half the runs it dresses (a coin of its own per area), a Navi BN4's net
 - {{v|0.20.0}}: BN4's five areas join the runs, in their own tiles, music and battle backgrounds.
 - {{v|0.21.0}}: BN4's Navis guard its areas in half the runs.
 - {{v|0.22.0}}: its horns stand below its catwalks.
+- {{v|0.26.0}}: LaserMan joined the pool of guardians for deep acts.

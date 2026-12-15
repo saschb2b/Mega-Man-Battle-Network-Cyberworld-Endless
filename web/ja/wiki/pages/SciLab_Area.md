@@ -2,7 +2,7 @@
 title: 科学省エリア
 summary: エグゼ5の科学省エリアは、北米版エグゼ5のROMがあれば、スカイエリアに来るランの約半分でその代わりに現れます。緑の回路と白っぽい八角形のハブ。その半分でトマホークマンがガーディアンに。
 categories: Areas, BN5_areas
-sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-scilab.png
 caption: 水色と緑の回路にかこまれた、科学省エリアの白っぽいハブ
 infobox:
@@ -45,3 +45,4 @@ infobox:
 
 - {{v|0.9.0}}：エグゼ5のこのエリアが、そのタイルと音楽でランに加わる。
 - {{v|0.12.0}}：バトルとガーディアンがエグゼ6のエンジンで動くように。
+- {{v|0.28.0}}：回路が幾重にも重なる場所で、道の向きを回路に合わせるように。

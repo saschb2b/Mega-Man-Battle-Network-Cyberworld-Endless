@@ -1,8 +1,8 @@
 ---
 title: Battle Network 4
-summary: What the ROM of Mega Man Battle Network 4 Red Sun (USA) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, nine Navis as guardians, and a tournament of three Navis in a row on BN4's own bracket.
+summary: What the ROM of Mega Man Battle Network 4 Red Sun (USA) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, guardians and legends, and a tournament of three Navis in a row on BN4's own bracket.
 categories: Project, Other_games
-sources: docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
 hatnote: This page is about the optional ROM and what it brings. For the ROM the game cannot do without, see [[ROMs]].
 image: shots/bn4-acdc.png
@@ -14,7 +14,7 @@ infobox:
   Needed: No. BN6's ROM alone plays
   Areas: 5
   Virus families: 9
-  Guardians: 9, and 16 in the tournament
+  Guardians: 9 area Navis, plus LaserMan and the seasonal ColdMan
   Chips that play: 77, and 17 Program Advances
   Songs in the Jukebox: 34
   Not read on: [[PSP]]
@@ -83,6 +83,10 @@ In half the runs where BN4 dresses an area, one of that area's Navis guards it, 
 | WindMan | TenguMan's |
 | SearchMan | EraseMan's |
 | JunkMan | DustMan's |
+| LaserMan | His own, in BN4’s Undernet |
+| ColdMan | His own, in December |
+
+In the endless net, crowned routes can lead to [[Super_bosses#Legends|Bass or Duo]].
 
 Eight of them leave the Navi chip of a BN6 Navi of their kind, since their own chips are among those not moved yet.
 
@@ -118,6 +122,8 @@ BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and 
 - {{v|0.20.0}}: Battle Network 4 joins the runs.
 - {{v|0.21.0}}: it joins the NetPass's full set.
 - {{v|0.24.1}}: the New 3DS reads BN4's ROM beside BN5's.
+- {{v|0.25.0}}: SOUL BN4 became a form for the whole run. The tournament moved to its own ring.
+- {{v|0.26.0}}: LaserMan and the December guest ColdMan can guard deep acts. Four more Navis joined the tournament. Bass and Duo can appear on a crowned route.
 
 ## Gallery
 

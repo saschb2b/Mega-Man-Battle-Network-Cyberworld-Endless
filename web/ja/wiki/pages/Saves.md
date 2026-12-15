@@ -2,13 +2,13 @@
 title: セーブ
 summary: Cyberworld Endlessがランをいつセーブし、終了したとき何が残るのか、セーブがどこにあるのか、そしてタイトルのSAVES画面でほかの機種へ移す方法（.cwsaveファイル、10桁のコード、クラウドセーブ）。何かが置きかわる前に両方のセーブが並んで表示され、あとから元に戻せます。
 categories: Setup
-sources: docs/GUIDE.md, docs/engine/saves.md, docs/engine/saves-screens.md, docs/code/screens.md, docs/releases/v0.9.0.md, src/director/director_save.c
+sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/GUIDE.md, docs/engine/saves.md, docs/engine/saves-screens.md, docs/code/screens.md, docs/releases/v0.9.0.md, src/director/director_save.c
 redirects: Save, Cloud_saves
 image: shots/saves-page-file.png
 caption: SAVESのFILEページ
 infobox:
   ランのセーブ: レイヤーに着いたとき、ガーディアンの入口、ガーディアンデータが現れたとき、PETのSave、終了時
-  画面: SAVES：タイトルでL（キーボードはQ）
+  画面: タイトルのOptions → Game → Saves、またはL（キーボードはQ）
   移す方法: CLOUD、CODE、FILE
   ファイル: `cyberworld-endless.cwsave`
   中身: プロフィール、記録、進行中のラン。ROMは入らない
@@ -134,6 +134,8 @@ Steamクラウドのようにセーブをずっと同期しておくには、1�
 - {{v|0.12.0}}：タイトルのSAVES。書き出し、インポート、比較、Undoが全機種で。
 - {{v|0.22.0}}：コードでの送信、クラウドセーブ、CLOUD・CODE・FILEのページ。
 - {{v|0.22.1}}：OptionsのReturn to title。ラン中からSAVESへ行く道。
+- {{v|0.26.0}}：セーブ中の突然の電源断に対応。
+- {{v|0.27.0}}：タイトルのOptions → GameにSavesを追加。Lでも直接開ける。
 
 ## ギャラリー
 

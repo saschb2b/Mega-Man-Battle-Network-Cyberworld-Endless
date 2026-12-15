@@ -2,9 +2,9 @@
 title: Lan's HP
 summary: Lan's HP is the run's home base. The pink pad leads to the next act and back to areas already won. The side paths lead to services, the Net Square and the Virus Den.
 categories: Home
-sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/game/virus-partner.md, docs/GUIDE.md
-image: shots/home-hp.png
-caption: The upper walk in Lan's HP
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/game/virus-partner.md, docs/GUIDE.md
+image: shots/home-29.png
+caption: The boardwalk from the blue pad to the pink one
 infobox:
   Kind: Warp zone
   Map: Lan's HP
@@ -73,7 +73,7 @@ He relays the town's posts and the shop's stock, never the net ahead. Once heard
 
 ## The gate
 
-![The gate asks, the NetPass's stamps over it](shots/online-gate.png)
+![The Online Gate between two WELCOME signs](shots/gate-29.png)
 
 The lower path at the middle crossing leads to the white teleporter between two WELCOME signs. A Mr.Prog looks after the gate to the Net Square.
 
@@ -104,7 +104,8 @@ The stairs lead to the [[Battle_Lab]] once the profile has battle data on three 
 - {{v|0.13.0}}: the gate to the Net Square and its keeper.
 - {{v|0.15.1}}: a special route lights a third way at the link on the right.
 - {{v|0.21.0}}: the Battle Lab's Navi.
-- Next release: every way, on and back, is chosen at the pink pad on the ROUTE screen; no link is lit.
+- {{v|0.25.0}}: every way, on and back, is chosen at the pink pad on the ROUTE screen; no link is lit.
+- {{v|0.29.0}}: A boardwalk connects the two pads. Three crossings lead to the services, the Online Gate and the Virus Den. A bridge joins the two practice areas.
 
 ## Gallery
 

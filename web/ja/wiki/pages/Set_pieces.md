@@ -2,7 +2,7 @@
 title: 仕掛け
 summary: 仕掛けは、生成されたレイヤーに床のほかに置かれるもの。エグゼ6のネットのマップと同じく、ラッシュの穴、リンクナビの障害物、セキュリティキューブ、ウラインターネットのドア、見えない道、紫のミステリーデータ、テレポート、矢印パネルがあり、それぞれに必要なものと守っているものがあります。
 categories: Events, Set_pieces
-sources: docs/world/level-design/set-pieces.md, docs/world/level-design/rush-gaps.md, docs/world/level-design/link-navi-obstacles.md, docs/world/level-design/security-cubes.md, docs/world/level-design/undernet-doors.md, docs/world/level-design/invisible-paths.md, docs/world/level-design/purple-data.md, docs/world/level-design/teleports.md, docs/world/level-design/arrow-lanes.md, docs/world/level-design/teaching-set-pieces.md, docs/world/level-design/floor-holes.md, docs/GUIDE.md
+sources: docs/releases/v0.28.0.md, docs/world/level-design/set-pieces.md, docs/world/level-design/rush-gaps.md, docs/world/level-design/link-navi-obstacles.md, docs/world/level-design/security-cubes.md, docs/world/level-design/undernet-doors.md, docs/world/level-design/invisible-paths.md, docs/world/level-design/purple-data.md, docs/world/level-design/teleports.md, docs/world/level-design/arrow-lanes.md, docs/world/level-design/teaching-set-pieces.md, docs/world/level-design/floor-holes.md, docs/GUIDE.md
 redirects: Set_piece, Security_Cube, Arrow_lanes, Invisible_paths, Link_Navi_obstacles, Undernet_doors
 image: clips/rush.gif
 caption: ラッシュの穴：ラッシュフード2つでラッシュが2匹、島のミステリーデータへの道に
@@ -101,7 +101,7 @@ infobox:
 | [[Liberation_Missions|リベレートミッション]] | 幕の2つ目のレイヤー。分かれ道の片方の先 | エグゼ5のリベレートミッション |
 | [[Tournament|トーナメント]] | 幕の最初のレイヤーの、道から外れたリング | エグゼ4のトーナメント、トーナメント表、ホログラム装置 |
 | [[Virus_Battler|ウイルスバトラー]] | 幕の最初のレイヤーの脇道の先 | エグゼ6のウイルスバトラー |
-| [[Glitch_layer|グリッチレイヤー]] | 幕の最初のレイヤーのワープの先 | このゲームだけのもの |
+| [[Glitch_layer|グリッチレイヤー]] | 幕の最初の出口で「???」を選ぶ | このゲームだけのもの |
 | [[Rival|ライバル]]とのデュエル | 幕の2つ目のレイヤー | このゲームだけのもの。エグゼ6のデリートタイムで計る |
 
 レイヤーには、ゲートや腕だめしもあります。それぞれ、行き先のページで説明しています。強いウイルスの反応があるサーバー（[[Battles]]）、シークレットデータ3つで開く金色のゲート（[[Super_bosses]]）、ナビのコードで封じられたゲート（[[Guardians]]）、コレクターの金庫（[[Library]]）、炎山のオフィシャルゲート（[[Rival]]）。
@@ -116,6 +116,7 @@ infobox:
 
 - {{v|0.8.0}}：ラッシュの穴、リンクナビの障害物、セキュリティキューブ、ウラインターネットのドア、見えない道、紫のデータ、テレポート、矢印パネルの道、レイヤーのレギュラーUP。
 - {{v|0.22.0}}：幕のまん中のレイヤーに必ずロック。Pコードはエグゼ6の金色のセキュリティキューブに、通行料とドアは電脳バリアに。
+- {{v|0.28.0}}：Aの届く距離が標準でも、ラッシュフードを持って穴のふちで呼べるように。
 
 ## ギャラリー
 

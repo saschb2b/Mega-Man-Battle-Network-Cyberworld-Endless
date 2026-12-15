@@ -2,9 +2,9 @@
 title: Gregar
 summary: The Cybeast Gregar as a super boss in a run: it waits in the endless net's Nest on layer 19 and every nineteenth layer after, in BN6's own final battle, and its fall gives the run Beast Out and rebuilds the Net.
 categories: Guardians, Super_bosses
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
+sources: CHANGELOG.md, docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
 redirects: Cybeast, Cybeast_Gregar
-image: clips/cybeast-arrival.gif
+image: clips/gregar-29.gif
 caption: The Cybeast rears
 infobox:
   Kind: Super boss
@@ -72,6 +72,7 @@ Its fall rebuilds the Net, harder, and the run goes on. Across runs it opens the
 ## History
 
 - {{v|0.11.0}}: the Cybeast waits in the endless net's Nest.
+- {{v|0.29.0}}: Gregar rears up over the arena before the battle.
 
 ## Gallery
 

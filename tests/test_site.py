@@ -62,6 +62,7 @@ class Page(html.parser.HTMLParser):
         self.links, self.metas = [], {}
         self.ids, self.media, self.code, self.urls = [], [], [], []
         self.systems, self.assets, self.lang_links = [], [], []
+        self.coffee = []
         self.releases, self.rows = [], []
         with open(os.path.join(WEB, path), encoding='utf-8') as f:
             self.text = f.read()
@@ -105,6 +106,8 @@ class Page(html.parser.HTMLParser):
                 self.assets.append(a[k])
         if tag == 'a' and 'lang' in (a.get('class') or '').split():
             self.lang_links.append(a)
+        if tag == 'a' and a.get('href') == 'https://buymeacoffee.com/saschb2b' and a.get('data-umami-event-to') == 'coffee':
+            self.coffee.append(a.get('data-umami-event-from'))
         # (the head's canonical and hreflang addresses are the live site's,
         # which site() leaves out)
         self.urls += [a[k] for k in ('href', 'src', 'poster') if a.get(k)]
@@ -125,6 +128,8 @@ def target(path):
     """The file a site path is, or None for one the site's build makes"""
     if path.startswith(MADE):
         return None
+    if path in ('assets/logo.png', 'assets/hero.png'):
+        return os.path.join(ROOT, 'linux', 'steam', os.path.basename(path))
     for prefix, folder in BUILT.items():
         if path.startswith(prefix):
             return os.path.join(folder, path[len(prefix):])
@@ -212,6 +217,20 @@ for (lang, page), p in pages.items():
     check(bar is not None and re.search(r'<a href="(\.\./)?wiki/" data-umami-event="go-wiki" data-umami-event-from="nav">Wiki</a>', bar.group(0)) is not None,
           f'{me}: the bar links the wiki')
     check('faq/' not in p.text, f'{me}: no link to the FAQ\'s old address')
+
+# The title artwork and the link to the current release come from the build.
+for lang, prefix in LANGS.items():
+    home = pages[lang, '']
+    check('assets/logo.png' in home.media and 'assets/hero.png' in home.media,
+          f'{prefix}index.html: the shared logo and Net artwork')
+    newest = next(r['version'] for r in RELEASES if r['date'])
+    check(f'<b>v{newest}</b>' in home.text, f'{prefix}index.html: the build names the latest release')
+    check(home.coffee == ['home'], f'{prefix}index.html: one link from the maker’s note')
+    download = pages[lang, 'download/']
+    check(download.coffee == ['download', 'thanks'], f'{prefix}download/: the note and the thank-you are counted separately')
+    check({'platform', 'systems', 'rom', 'thanks'} <= set(download.ids), f'{prefix}download/: platform picker and setup')
+    check({'keys-open', 'expand', 'menu-close', 'canvas'} <= set(pages[lang, 'play/'].ids),
+          f'{prefix}play/: controls, fullscreen and menu around the game')
 
 # the Japanese pages kept in step with the English ones
 for page in PAGES:

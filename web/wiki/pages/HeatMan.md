@@ -3,6 +3,8 @@ title: HeatMan
 summary: HeatMan as a guardian in a run: the areas and acts he guards, his version and HP by act, what his Guardian Data holds (HeatCross) and what MegaMan's battle data says of him.
 categories: Guardians, BN6_guardians
 sources: docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/overview.md, docs/game/progression/bn6-data.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/guardian_lines.c, src/layer/layer_words.c, src/core/meta.c
+image: shots/heatman-29.png
+caption: HeatMan in Seaside Area
 infobox:
   Kind: Guardian
   Game: Battle Network 6

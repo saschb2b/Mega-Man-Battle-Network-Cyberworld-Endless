@@ -2,7 +2,7 @@
 title: フォーム
 summary: Cyberworld Endlessのランは、準備画面のFORMの行で選んだロックマンのフォーム1つで遊びます。CROSS（エグゼ6のクロスと獣化）、SOUL BN5、SOUL BN4。FORMSは、ランで持っている力を並べ、CROSSSELECTに出す5つのクロスを選ぶPETの画面です。
 categories: MegaMan, Forms
-sources: docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/meta/souls.md, docs/game/pet-menu.md, docs/game/looks.md, docs/GUIDE.md, src/core/run.h, src/scenes/title_setup.c
+sources: docs/releases/v0.25.0.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/meta/souls.md, docs/game/pet-menu.md, docs/game/looks.md, docs/GUIDE.md, src/core/run.h, src/scenes/title_setup.c
 redirects: Forms_screen, FORM
 image: shots/forms-screen.png
 caption: FORMS：CROSSSELECTの5つと、控え
@@ -68,4 +68,4 @@ FORMの行ができる前にセーブしたランは、クロス、獣化、エ�
 ## 歴史
 
 - {{v|0.24.0}}：フォームの画面。PETのメニューにForms。
-- 次のリリース：FORMの行。ランはCROSS、SOUL BN5、SOUL BN4のどれか1つで遊ぶ。
+- {{v|0.25.0}}：FORMの行。ランはCROSS、SOUL BN5、SOUL BN4のどれか1つで遊ぶ。

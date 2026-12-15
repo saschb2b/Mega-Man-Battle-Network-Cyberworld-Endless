@@ -2,7 +2,7 @@
 title: Aquarium Comp
 summary: Aquarium Compは、ランの中盤に来る8つのエリアの1つ。脚で持ち上げられたガラスのパネルのあいだを水路がめぐる迷路です。
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 image: shots/aquarium-tank.png
 caption: 通路の奥に立つガラスの水槽
 infobox:
@@ -47,3 +47,4 @@ infobox:
 ## 歴史
 
 - {{v|0.1.0}}：最初のバージョンからあるエリア。
+- {{v|0.28.0}}：水路の間に貝殻、ヒトデ、サンゴを追加。

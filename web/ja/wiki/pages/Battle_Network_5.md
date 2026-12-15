@@ -2,7 +2,7 @@
 title: ロックマンエグゼ5
 summary: 北米版エグゼ5『Team Colonel』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
 categories: Project, Other_games
-sources: docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
+sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
 hatnote: このページは、あれば使えるROMと、それで加わるものについてです。なくては始まらないROMは[[ROMs]]へ。
 image: shots/bn5-oran.png
@@ -93,7 +93,7 @@ infobox:
 
 Team ColonelのROMには、はじめの5人のネットでの姿がないので、ネットではヒールナビの姿で立っています。バトルは本人のものです。ウラインターネットとグレイブヤードの幕では、両方のゲームのナビから[[Guardians|ガーディアン]]が選ばれ、この12人も、そしてそこだけはネビュラのLarkMan（スワローマン）とGridMan（フットマン）も加わります。
 
-チーム オブ カーネルのナビはガーディアンデータに自分のナビチップを、パートナーは自分のソウルの系統のチップを、LarkManとGridManは自分のナビチップを残します。エグゼ5のダークロイド4人（ブリザードマン、シェードマン、クラウドマン、コスモマン）は、[[Liberation_Missions|リベレートミッション]]の闇のレイヤーを守っています。
+チーム オブ カーネルのナビはガーディアンデータに自分のナビチップを、パートナーは自分のソウルの系統のチップを、LarkManとGridManは自分のナビチップを残します。エグゼ5のダークロイド5人（ブリザードマン、シェードマン、クラウドマン、ダークロックマン、コスモマン）は、[[Liberation_Missions|リベレートミッション]]の闇のレイヤーを守っています。
 
 ## ソウル
 
@@ -122,6 +122,8 @@ Team ColonelのROMには、はじめの5人のネットでの姿がないので�
 - {{v|0.6.0}}：エグゼ5がランに加わる。
 - {{v|0.20.0}}：[[Battle_Network_4|エグゼ4]]が横に加わる。
 - {{v|0.21.0}}：NetPassのフルセットが3本になる。
+- {{v|0.25.0}}：SOUL BN5がラン全体のフォームに。
+- {{v|0.26.0}}：闇のレイヤーにダークロックマンが登場。王冠の道にフォルテとネビュラグレイが登場。
 
 ## ギャラリー
 

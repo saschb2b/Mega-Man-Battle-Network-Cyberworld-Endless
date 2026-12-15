@@ -2,7 +2,7 @@
 title: Cyberworld Endless
 summary: Cyberworld Endlessは、プレイヤー自身のROMでロックマンエグゼ6を動かし、ランのたびに新しいネットを作るローグライク。ネットスクエアでオンラインにも対応。
 categories: Project
-sources: README.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/platforms.md, CHANGELOG.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/releases/v0.22.0.md, README.md, docs/GUIDE.md, docs/game/fidelity.md, docs/code/platforms.md, CHANGELOG.md
 redirects: Cyberworld, Mega_Man_Battle_Network_Cyberworld_Endless
 hatnote: このページはゲーム全体についてです。1回のプレイの流れは[[Run|ラン]]、各機種への入れ方は[[Installation|インストール]]へ。
 image: shots/title.png
@@ -76,11 +76,16 @@ infobox:
 
 ## 歴史
 
-- {{v|0.1.0}}（2026年9月27日）：最初のバージョン。
+- {{v|0.1.0}}：最初のバージョン。
 - {{v|0.6.0}}：エグゼ5がランに加わる。
 - {{v|0.13.0}}：ネットスクエア、このゲームのオンライン。
 - {{v|0.15.0}}：リベレートミッション。
 - {{v|0.20.0}}：エグゼ4がランに加わる。
+- {{v|0.22.0}}：今週のディープネットに一緒に潜れるように。
+- {{v|0.25.0}}：分岐をROUTEに集約。フォームと共有できるシードを追加。
+- {{v|0.26.0}}：かつてのネットの伝説と最初の季節イベントが登場。
+- {{v|0.27.0}}：リアルオペレーション、立体マップ、2タブのランまとめを追加。
+- {{v|0.28.0}}：エリアごとに目印を追加。初対戦後にガーディアンと練習できるように。
 
 すべてのリリースとそのノートは[更新履歴](site:versions/)にあります。
 
@@ -88,5 +93,5 @@ infobox:
 
 ![ランは熱斗のパソコンから](shots/home-pc.png)
 ![スカイエリアの様式のレイヤー](clips/sky.gif)
-![ガーディアンのアリーナ](shots/guardian.png)
-![ネットスクエアのウェルカム広場](shots/online-square.png)
+![シーサイドエリアの出口を守るヒートマン](shots/heatman-29.png)
+![ネットスクエアの案内表示](clips/square-29.png)

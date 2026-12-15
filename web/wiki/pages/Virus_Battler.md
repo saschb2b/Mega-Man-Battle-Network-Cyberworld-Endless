@@ -2,7 +2,7 @@
 title: Virus Battler
 summary: The Virus Battler is BN6's own minigame as a wager in a run: a Battler Mr.Prog at a side path's end takes a stake of zenny, and after each round won the player takes the pot or fights on.
 categories: Events, Set_pieces
-sources: docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
 redirects: Virus_Battlers, BtlrCard
 image: clips/vb-fight.gif
 caption: A round: the player's viruses fight his pair on their own, MegaMan off the field
@@ -70,7 +70,7 @@ A card of Mettaur and Gunner loses more than it wins and should stop early. A ca
 
 ![The sparring HeelNavi's screen: Red Battler's three rounds](shots/spar-screen.png)
 
-Once a profile holds the BtlrCard, a HeelNavi stands in [[Lan's_HP]], third in the row along the back left wall. In BN6 he sold the card; here he spars. Talked to, he opens a screen of his own: the five Battlers' series, Red's 3 rounds to Gold's 10, turned with L and R (or Left and Right), a round a row with its pair. A fights the round under the cursor, any round of any series, and B leaves.
+Once a profile holds the BtlrCard, a HeelNavi stands in [[Lan's_HP]], up the stairs at the last crossing. In BN6 he sold the card; here he spars. Talked to, he opens a screen of his own: the five Battlers' series, Red's 3 rounds to Gold's 10, turned with L and R (or Left and Right), a round a row with its pair. A fights the round under the cursor, any round of any series, and B leaves.
 
 A round is BN6's own, fought with the card's viruses, but with no stake, no pot and no prize. Each is fought inside a snapshot of the game, as the [[Battle_Lab]]'s test battles are: when it ends, everything is put back, and the screen comes back with the round marked WON, LOST or DRAW, the cursor on the next round after a win. It is the place to learn which of the card's viruses beat a pair before zenny rides on it.
 
@@ -81,7 +81,8 @@ BN6 pays a first series won with the Battler's prize and a later one with zenny 
 ## History
 
 - {{v|0.16.0}}: the Virus Battler.
-- Next release: practice with the sparring HeelNavi in Lan's HP.
+- {{v|0.25.0}}: practice with the sparring HeelNavi in Lan's HP.
+- {{v|0.29.0}}: The practice arena moved to the upper garden in Lan’s HP. The BtlrCard also opens the Virus Den.
 
 ## Gallery
 

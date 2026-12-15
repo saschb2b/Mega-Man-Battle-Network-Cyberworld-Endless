@@ -67,5 +67,5 @@ infobox:
 
 ## ギャラリー
 
-![エンドレスネットの巣の最後の部屋に、電脳獣が現れる](clips/cybeast-arrival.gif)
+![エンドレスネットの巣の最後の部屋に、電脳獣が現れる](clips/gregar-29.gif)
 ![電脳獣を倒したあと](shots/cybeast-den.png)

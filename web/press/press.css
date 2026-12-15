@@ -9,13 +9,13 @@ section:first-child { padding-top: 44px; }
 .more { margin-top: 0; }
 
 /* the systems, one line of names */
-.os { list-style: none; margin: 0; padding: 0; font: 400 1rem/1.4 var(--pixel); color: #d6f4ff; }
+.os { list-style: none; margin: 0; padding: 0; font: 400 0.95rem/1.5 var(--body); color: #d6f4ff; }
 .os li { display: inline; }
 .os li + li::before { content: " · "; color: #8fb3bd; }
 .entry time { color: var(--gold); font-weight: 700; white-space: nowrap; }
 
 /* a window's line on what may be done with what it holds */
-.use { margin: 2px 6px 14px; font: 400 1.05rem/1.45 var(--pixel); color: #d6f4ff; text-wrap: pretty; }
+.use { margin: 2px 6px 14px; font: 400 1rem/1.6 var(--body); color: #d6f4ff; text-wrap: pretty; }
 
 /* ---- the trailer: the player, and beside it what may be done with it and its files ---- */
 
@@ -31,22 +31,21 @@ section:first-child { padding-top: 44px; }
 	.reel .use { margin-top: 12px; }
 }
 
-/* ---- pictures: each at the game's own size, a link to its file ---- */
+/* Each whole frame links to its file. */
 
-.shots { list-style: none; margin: 0 6px 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 246px); justify-content: space-between; gap: 16px 12px; }
+.shots { list-style: none; margin: 0 6px 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr)); gap: 16px 12px; }
 .shots a { display: block; border: var(--u) solid #10364a; background: #07183a; line-height: 0; }
 .shots a:hover, .shots a:focus-visible { border-color: var(--gold); outline: none; }
-.shots img { display: block; width: 240px; height: auto; }
-.cap { display: block; margin-top: 5px; font: 700 0.72rem/1.3 var(--caps); color: #8fd6e7; letter-spacing: 0.04em; }
+.shots img { display: block; width: 100%; height: auto; }
+.cap { display: block; margin-top: 5px; font: 700 0.8rem/1.3 var(--mono); color: #8fd6e7; letter-spacing: 0.04em; }
 .cap b { display: block; font: 700 1rem/1.25 var(--pixel); color: var(--white); letter-spacing: 0; text-shadow: 2px 2px 0 #10364a; }
 .cap i { font-style: normal; color: var(--gold); }
 
-/* a phone: two pictures a row at half size */
+/* A phone fits two frames per row. */
 @media (max-width: 640px) {
 	.band .hint { font-size: 0.7rem; line-height: 1.3; }
 	.about { font-size: 1rem; line-height: 1.45; }
 	.use { font-size: 0.95rem; }
-	.shots { grid-template-columns: repeat(auto-fill, 126px); justify-content: space-evenly; }
-	.shots img { width: 120px; image-rendering: auto; }
+	.shots { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
 	.cap b { font-size: 0.9rem; }
 }

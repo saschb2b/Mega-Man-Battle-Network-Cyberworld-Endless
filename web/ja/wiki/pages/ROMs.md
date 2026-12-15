@@ -2,7 +2,7 @@
 title: ROM
 summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、あれば北米版のエグゼ5 Team Colonelとエグゼ4 Red Sun）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
 categories: Setup
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
 hatnote: ファイルを入れる画面は[[ROMs_screen|ROMの画面]]へ。追加の2本がランに加えるものは[[Battle_Network_5|エグゼ5]]と[[Battle_Network_4|エグゼ4]]へ。
 image: shots/launcher-bn4-line.png
@@ -28,6 +28,8 @@ infobox:
 
 ファイル名は関係ありません。ゲームはファイルのヘッダにあるゲームコードを読み、次にファイル全体のSHA-1を計算して、両方が合うものだけを受け付けます。どのファイルも8 MBです。
 
+パソコン、PortMaster携帯機、ゲーム機では、.gbaを.zipに入れたまま使えます。ブラウザ、スマートフォン、タブレットでは先に取り出してください。
+
 追加の2本は、エグゼ6のROMと同じフォルダに置きます。横にあれば、そのゲームのエリア、ウイルス、チップ、ナビが[[Run|ラン]]に加わってエグゼ6のエンジンで戦い、起動時にタイトルの右上に「BN5 found」「BN4 found」と出ます。あとから置いたROMは、次の起動で見つかります。
 
 ## 受け付けないファイル
@@ -39,7 +41,7 @@ infobox:
 | もう一方のバージョン（Cybeast Falzar、Team ProtoMan、Blue Moon） | その名前と、使えるバージョン：「BN6 Cybeast Falzar, not Gregar」 |
 | ほかの地域の版（欧州版、日本版のロックマンエグゼ） | その名前と「not the USA version」 |
 | ゲームは合っているが、パッチ済み、切り詰め、吸い出しミス | 「changed: patched, trimmed or a bad dump」 |
-| ZIPのまま | 「zipped: unzip it first」 |
+| ブラウザやスマートフォンのファイル選択での.zip、またはどの機種でも.7zや.rar | 先に.gbaを取り出してください |
 | 8 MBではない、またはGBAのROMではない | 「not an 8 MB GBA ROM」「not a GBA ROM」 |
 | ほかのGBAのゲーム | 「not a supported ROM」とそのゲームコード |
 
@@ -70,6 +72,7 @@ ROMこそがゲームだからです。エグゼ6のバトル、チップ、ウ�
 - {{v|0.11.0}}：PC、Mac、スマートフォンでROMの画面がファイルを受け取る。
 - {{v|0.20.0}}：北米版エグゼ4 Red Sun（任意）。
 - {{v|0.24.1}}：New 3DSが追加の2本を両方読む。それまではどちらか1本。
+- {{v|0.27.0}}：パソコン、PortMaster携帯機、ゲーム機でZIP内の.gbaに対応。
 
 ## 関連項目
 

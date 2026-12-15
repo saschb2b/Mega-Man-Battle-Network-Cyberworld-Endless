@@ -3,6 +3,8 @@ title: ヒートマン
 summary: ガーディアンとしてのヒートマン。守るエリアと幕、幕ごとのバージョンとHP、ガーディアンデータの中身（ヒートクロス）、バトルデータが教えること。
 categories: Guardians, BN6_guardians
 sources: docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/overview.md, docs/game/progression/bn6-data.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/guardian_lines.c, src/layer/layer_words.c, src/core/meta.c
+image: shots/heatman-29.png
+caption: シーサイドエリアのヒートマン
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ6

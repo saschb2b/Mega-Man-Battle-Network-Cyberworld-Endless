@@ -2,7 +2,7 @@
 title: 獣化
 summary: Cyberworld Endlessでは、エンドレスネットの巣で電脳獣を倒すと、そのランの残りは獣化（ビーストアウト）できます。以後は、設定の助っ人で、どのランでも最初のバトルから持っていけます。
 categories: MegaMan, Forms
-sources: docs/GUIDE.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/beastout-helper.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/bosses/super-bosses.md, docs/game/looks-earning.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/beastout-helper.md, docs/game/meta/souls.md, docs/game/navicust.md, docs/game/bosses/super-bosses.md, docs/game/looks-earning.md
 redirects: BeastOut, Beast_Over
 image: shots/setup-beast.png
 caption: 設定のHELPページの、5つ目の助っ人
@@ -47,9 +47,9 @@ infobox:
 ## 歴史
 
 - {{v|0.11.0}}：獣化が電脳獣の撃破で手に入るようになる（それまではグレイブヤードのガーディアンがくれていました）。助っ人。
-- 次のリリース：獣化はCROSSのフォームのものに。ソウルのフォームでは、電脳獣からSoulT+1。
+- {{v|0.25.0}}：獣化はCROSSのフォームのものに。ソウルのフォームでは、電脳獣からSoulT+1。
 
 ## ギャラリー
 
-![すみかに現れる電脳獣](clips/cybeast-arrival.gif)
+![すみかに現れる電脳獣](clips/gregar-29.gif)
 ![カスタム画面の獣化のエンブレム。最初のバトルから出る](shots/beast-out-custom.png)

@@ -2,10 +2,10 @@
 title: デリート
 summary: ロックマンがデリートされると、ランは終わりです。まとめとタイトルにどこまで潜ったかが出て、最高到達の深さとランが開いたものはプロフィールに残り、次のランは最初と同じ強さで始まります。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/meta/arena-door.md, docs/game/meta/overview.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/engine/emulation/layer.md, src/director/director_end.c
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/meta/arena-door.md, docs/game/meta/overview.md, docs/game/progression/structure.md, docs/game/progression/status.md, docs/engine/emulation/layer.md, src/director/director_end.c
 redirects: Deleted, Game_over
-image: shots/sorrow-summary.png
-caption: グレイブヤードで終わったランのまとめ
+image: shots/summary-guardian.png
+caption: ヒートマンEXの残りHPが240のところでラン終了
 infobox:
   終わるもの: [[Run|ラン]]
   残るもの: 最高到達の深さ、ガーディアンの記憶、ランが開いたもの
@@ -17,9 +17,9 @@ infobox:
 
 ## 何が起きるか
 
-ランはまとめの画面で閉じます。エグゼ6のRESULTと同じ作りのPETの画面が2枚。1枚目には、どこでだれにデリートされたか、着いたレイヤー、デリートしたウイルスとナビの数。AでRECORDSへ：[[Library|ライブラリ]]の数、最高到達の深さ、ランが開いたもの（NEWの印）、いちばん近い目標。もう一度Aでタイトルへ。タイトルには、どこまで潜ったか、ウイルスとナビを何体デリートしたか、そしてプロフィールの最高到達の深さが出ます。
+RESULTにはロックマンをデリートしたガーディアンやウイルス、相手の残りHP、到達したレイヤー、倒したウイルスとナビの数が出ます。LかRでRECORDSに切り替えると、[[Library|ライブラリ]]、最高到達記録、解放したもの、シードを確認できます。AでRESULTからRECORDSへ、もう一度Aでタイトルに戻ります。
 
-![RECORDS：ランが開いたもの](shots/summary-records.png)
+![新たな解放がなかったときのRECORDS。設定とシードを表示](shots/summary-records-27.png)
 
 セーブしてあったランもいっしょに消えるので、新しいランがセーブされるまでCONTINUEはありません。
 
@@ -67,3 +67,4 @@ CONTINUEで戻る場所は、どこでやめたかで決まります。
 
 - {{v|0.1.0}}：デリートでランが終わる。
 - {{v|0.9.0}}：ガーディアンのアリーナの入口でセーブ。
+- {{v|0.27.0}}：RESULTにデリートした相手とその残りHPを表示。

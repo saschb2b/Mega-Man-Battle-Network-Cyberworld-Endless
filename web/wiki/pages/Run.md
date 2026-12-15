@@ -2,7 +2,7 @@
 title: Run
 summary: A run is one playthrough of Cyberworld Endless, from Lan's PC down through the acts of a newly generated net to the Cybeast Nest, or to MegaMan's deletion.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
 redirects: Runs, Playthrough
 hatnote: This page is about one playthrough from start to end. For what stays between runs, see [[Unlocks]].
 image: shots/home-pc.png
@@ -58,9 +58,9 @@ A run ends in one of three ways.
 - **Deletion.** When MegaMan is deleted the run is over. [[Deletion]] says what the title shows then and what stays.
 - **Giving up.** Starting a NEW GAME over a saved run ends it; so does deleting `savedata/run.sav` in the data folder. The best depth stays in the profile.
 
-Either way the run closes with its summary, two PET screens laid out as BN6's RESULT: how it ended, what it opened (marked NEW), the closest goal and the helpers it had.
+The summary has two tabs. RESULT shows how the run ended. RECORDS shows the seed, new unlocks and the next goal, or the folder, form and net when nothing opened. Switch tabs with L or R.
 
-![The summary of a run that was won](shots/summary.png)
+![RESULT after a Mettaur ended the run](shots/summary-virus.png)
 
 ## Saving
 
@@ -73,10 +73,14 @@ The run is saved each time MegaMan arrives on a layer, as a guardian's Guardian 
 - {{v|0.9.0}}: the run saves at a guardian arena's door.
 - {{v|0.11.0}}: home after every act.
 - {{v|0.21.0}}: each act is about one virus family.
+- {{v|0.25.0}}: choose a form and a seed at setup, then choose the way on at each ROUTE screen.
+- {{v|0.26.0}}: runs begun in December can have snow, ice panels and a gift from Dad.
+- {{v|0.27.0}}: RESULT shows the last opponent and its remaining HP. RECORDS shows the loadout if nothing opened.
+- {{v|0.28.0}}: a new run starts fresh even after trading at a Chip Trader in the previous one.
 
 ## Gallery
 
-![Lan's HP, home on the net](shots/home-hp.png)
-![A layer of the net](shots/net.png)
+![Lan’s HP between acts](shots/home-29.png)
+![The choice at an exit pad, with the price of taking the Undernet](shots/route-undernet.png)
 ![An act's card](shots/act-card.png)
-![A guardian logs in](shots/guardian.png)
+![HeatMan guards the way out of Seaside Area](shots/heatman-29.png)

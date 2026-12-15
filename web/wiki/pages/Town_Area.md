@@ -2,7 +2,7 @@
 title: Town Area
 summary: BN4's Town Area stands in for Seaside Area with Red Sun's ROM beside BN6's: pale cyan walkways one panel wide, yellow roads, and FireMan or Roll as its guardian in half the runs.
 categories: Areas, BN4_areas
-sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
+sources: docs/releases/v0.28.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-town-exit-pad.png
 caption: Town Area after FireMan: the exit pad on the arena's floor
 infobox:
@@ -45,3 +45,4 @@ In about half the runs it dresses (a coin of its own per area), a Navi BN4's net
 
 - {{v|0.20.0}}: BN4's five areas join the runs, in their own tiles, music and battle backgrounds.
 - {{v|0.21.0}}: BN4's Navis guard its areas in half the runs.
+- {{v|0.28.0}}: parallel streets, framed squares and diamonds on wide platforms.

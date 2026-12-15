@@ -2,7 +2,7 @@
 title: ロックマンのカラー
 summary: Coloursは、Cyberworld Endlessでロックマンの見た目を決めるPETの画面です。元の体の3つのチャンネルを、16色のパレット13種類から塗ります。12種類は手に入れるもの。変わるのは見た目だけです。
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/looks.md, docs/game/looks-earning.md, docs/online/square/looks.md, docs/online/arena/looks.md, docs/game/pet-menu.md
+sources: docs/releases/v0.26.0.md, docs/GUIDE.md, docs/game/looks.md, docs/game/looks-earning.md, docs/online/square/looks.md, docs/online/arena/looks.md, docs/game/pet-menu.md
 redirects: Colors, Looks, Palettes
 image: shots/colours.png
 caption: Coloursの画面：AccentのチャンネルをGlitchのパレットで
@@ -78,10 +78,11 @@ Classicは最初から持っています。ほかの12種類は手に入れる�
 ## 歴史
 
 - {{v|0.24.0}}：Coloursの画面、12種類のパレットとその手に入れ方、ネットスクエア・ディープネット・ネットバトルでの見た目。
+- {{v|0.26.0}}：12月にHolidayパレットが登場。手に入れたばかりのパレットに印が付くように。
 
 ## ギャラリー
 
 ![フィールドで](shots/colours-field.png)
 ![カスタム画面で](shots/colours-custom.png)
 ![まだ持っていないパレット](shots/colours-locked.png)
-![ネットスクエア：どのロックマンもプレイヤーの色](shots/online-looks.png)
+![それぞれのカラーで集まった3人](shots/parade-29.png)

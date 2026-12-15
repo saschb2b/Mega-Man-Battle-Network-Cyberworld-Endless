@@ -2,9 +2,9 @@
 title: 電脳獣グレイガ
 summary: ランの隠しボスとしての電脳獣グレイガ。エンドレスネットの巣（レイヤー19と、そこから19レイヤーごと）で待ち、バトルはエグゼ6の最終戦です。倒すとそのランで獣化でき、ネットが作り直されます。
 categories: Guardians, Super_bosses
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
+sources: CHANGELOG.md, docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
 redirects: Cybeast, Cybeast_Gregar
-image: clips/cybeast-arrival.gif
+image: clips/gregar-29.gif
 caption: 立ち上がる電脳獣
 infobox:
   種類: 隠しボス
@@ -72,6 +72,7 @@ infobox:
 ## 歴史
 
 - {{v|0.11.0}}：エンドレスネットの巣で、電脳獣が待つように。
+- {{v|0.29.0}}：バトルの前にグレイガがアリーナで立ち上がる演出を追加。
 
 ## ギャラリー
 

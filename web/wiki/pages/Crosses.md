@@ -2,7 +2,7 @@
 title: Crosses
 summary: In a CROSS run of Cyberworld Endless a Cross Navi deleted as an act's guardian gives MegaMan his Cross for the rest of the run, Gregar's five and Falzar's five alike, any other guardian the Cross of his kind, and a profile can start later runs in one.
 categories: MegaMan, Forms
-sources: docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/bosses/guardians.md, docs/game/meta/souls.md, docs/game/liberation/index.md
+sources: docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/design.md, docs/game/meta/forms-screen.md, docs/game/meta/forms.md, docs/game/bosses/guardians.md, docs/game/meta/souls.md, docs/game/liberation/index.md
 redirects: Cross, Cross_System
 image: shots/falzar-crossselect.png
 caption: CROSSSELECT with Falzar's five
@@ -63,4 +63,4 @@ Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can
 
 - {{v|0.3.0}}: a Cross from the first battle, on the setup.
 - {{v|0.24.0}}: Falzar's five Crosses; the forms screen for more than five.
-- Next release: Crosses as a run's form: every guardian of a CROSS run pays one, and a Cross brought from the first battle is no longer the run's only one.
+- {{v|0.25.0}}: Crosses as a run's form: every guardian of a CROSS run pays one, and a Cross brought from the first battle is no longer the run's only one.

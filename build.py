@@ -909,6 +909,9 @@ def site(analytics=True):
     out = os.path.join(ROOT, 'build', 'site')
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, 'web'), out)
+    # The title's original lettering and Net, shared with the Steam library and trailers.
+    for name in ('logo.png', 'hero.png'):
+        shutil.copy2(os.path.join(ROOT, 'linux', 'steam', name), os.path.join(out, 'assets'))
     # (every release's notes on the versions page, and its feed)
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import site_versions
@@ -3728,12 +3731,13 @@ SCREENSHOT_PREP['realop-simple'] = (
     {}, 420)
 SCREENSHOTS += N27_SHOTS
 CLIPS += [
-    ('realop-action', ['--scene', 'emu', '--seed', '4', '--run-depth', '4', '--dev', 'relay,relayyes,quiet,god,folder=301/15'],
+    ('realop-action', ['--scene', 'emu', '--seed', '1', '--run-depth', '4', '--dev', 'relay,relayyes,quiet,god,folder=301/15'],
      {}, N27_REALOP_CLIP, 780, 1480),
 ]
 README_GIFS.update({'realop-action': (None, 15)})
 # The 0.29.0 notes use the trailer's whole takes, cut by v0_29_0_pictures.py.
-README_GIFS.update({name: (None, 15) for name in ('den-evolutions-29', 'den-games-29', 'guardians-29')})
+README_GIFS.update({name: (None, 15) for name in (
+    'den-evolutions-29', 'den-games-29', 'guardians-29', 'glitch-29', 'square-29', 'legends-29', 'gregar-29')})
 
 # 0.28.0's notes, the net's scenery (the pairs against 0.27.0 are tools/before_after.py's *-28): Robot Control's
 # first layer on seed 3, its gift taken: a white platform's hanging lights and the rows of robots below it

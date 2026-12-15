@@ -2,7 +2,7 @@
 title: Judge Tree Comp
 summary: Judge Tree Compは、ランの中盤に来る8つのエリアの1つ。レンガの通路の迷路と、丸い切り株のパネル、並んだプランター。
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
 image: shots/judge-planters.png
 caption: レンガの壁の足もとに並ぶプランター
 infobox:
@@ -46,3 +46,4 @@ infobox:
 ## 歴史
 
 - {{v|0.1.0}}：最初のバージョンからあるエリア。
+- {{v|0.28.0}}：裁判の木が操作盤や垂れ下がる根とともに現れるように。

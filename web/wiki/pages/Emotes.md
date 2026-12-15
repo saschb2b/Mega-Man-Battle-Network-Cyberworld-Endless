@@ -108,4 +108,4 @@ Tap **L** and pick **Quiet please** to hide everyone else's phrases and emotes u
 ## Gallery
 
 ![A group's Cheer](clips/cheer.gif)
-![Phrases over the welcome plaza](shots/online-square.png)
+![A parade in the welcome plaza](shots/parade-29.png)

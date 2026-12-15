@@ -67,5 +67,5 @@ The Nest's own Navis are SlashMan, EraseMan and ProtoMan. In the short net one o
 
 ## Gallery
 
-![The Cybeast arrives in the endless Nest's last room](clips/cybeast-arrival.gif)
+![The Cybeast arrives in the endless Nest's last room](clips/gregar-29.gif)
 ![After the Cybeast's fall](shots/cybeast-den.png)

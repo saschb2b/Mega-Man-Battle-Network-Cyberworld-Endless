@@ -2,9 +2,9 @@
 title: 2画面目
 summary: 2画面目は、New 3DSの下画面と、2つ目のディスプレイがあるAndroid携帯機に出る、ゲームの横のPET。ネットではレイヤーのマップ、それ以外ではプレイヤーが開いているエグゼ6の画面に合わせたパネル。
 categories: PET
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/world/home/second-screen.md, docs/code/screens.md, docs/rom/pet-and-second-screen.md, docs/game/pet.md, docs/game/meta/library.md, docs/online/shared-dive.md, CHANGELOG.md
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/world/home/second-screen.md, docs/code/screens.md, docs/rom/pet-and-second-screen.md, docs/game/pet.md, docs/game/meta/library.md, docs/online/shared-dive.md, CHANGELOG.md
 redirects: Bottom_screen, Two_screens
-image: shots/3ds.png
+image: shots/minimap-second.png
 caption: New 3DS：上にネット、下にレイヤーのマップ
 infobox:
   種類: 画面
@@ -52,7 +52,7 @@ New 3DSのパネルに出るのは、最初の3つです。
 
 ## マップ
 
-![下の画面にレイヤーのマップ](shots/second-screen.png)
+![同じスカイエリアのマップをSELECTで開いたところ](shots/minimap-sky.png)
 
 マップは、SELECTで絵の上に開くものと同じで、それを開いたままにしています。画面が1つならSELECTを押して開き、次に押すまで出ています。2つあればいつも出ていて、操作と絵はゲームのものです。
 
@@ -68,6 +68,7 @@ New 3DSのパネルに出るのは、最初の3つです。
 - {{v|0.10.0}}：ゲームの横のPET。フォルダ編集、バトル、ナビカスタマイザー、ショップとトレーダーのパネル。
 - {{v|0.11.0}}：ホームのパネル、ライブラリのカード、メールの差出人、PETのメニュー中のACCESSING。
 - {{v|0.14.0}}：スクエアのエモートパレット。
+- {{v|0.27.0}}：下画面もSELECTと同じ立体マップになり、足場、施設のアイコン、ルートを表示。
 
 ## ギャラリー
 

@@ -2,9 +2,9 @@
 title: Second screen
 summary: The second screen is the PET beside the game on a New 3DS's bottom screen and an Android handheld's second display: the layer's map on the net, and a panel for whichever screen of BN6's the player is on.
 categories: PET
-sources: docs/GUIDE.md, docs/game/fidelity.md, docs/world/home/second-screen.md, docs/code/screens.md, docs/rom/pet-and-second-screen.md, docs/game/pet.md, docs/game/meta/library.md, docs/online/shared-dive.md, CHANGELOG.md
+sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/world/home/second-screen.md, docs/code/screens.md, docs/rom/pet-and-second-screen.md, docs/game/pet.md, docs/game/meta/library.md, docs/online/shared-dive.md, CHANGELOG.md
 redirects: Bottom_screen, Two_screens
-image: shots/3ds.png
+image: shots/minimap-second.png
 caption: A New 3DS: the net on top, the layer's map below
 infobox:
   Kind: Display
@@ -52,7 +52,7 @@ The New 3DS's panel shows the first three.
 
 ## The map
 
-![A layer's map on the lower screen](shots/second-screen.png)
+![The same Sky Area map opened with SELECT](shots/minimap-sky.png)
 
 The map is the one SELECT opens over the picture, kept open: on one screen a press opens it until the next, and with two it is always there, the controls and the picture left to the game.
 
@@ -68,6 +68,7 @@ The map is the one SELECT opens over the picture, kept open: on one screen a pre
 - {{v|0.10.0}}: the PET beside the game: panels for the folder editor, battles, the NaviCustomizer, shops and traders.
 - {{v|0.11.0}}: the home panel, the Library's card, a mail's sender, ACCESSING under the PET's menu.
 - {{v|0.14.0}}: the Square's emote palette.
+- {{v|0.27.0}}: the lower screen now uses the same isometric map as SELECT, including platforms, service icons and the route.
 
 ## Gallery
 

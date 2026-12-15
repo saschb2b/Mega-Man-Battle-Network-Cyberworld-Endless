@@ -2,7 +2,7 @@
 title: エリア
 summary: ランのレイヤーが様式を借りる30のエリアの一覧。エグゼ6の19、エグゼ5の6、エグゼ4の5について、出番の幕、音楽、ガーディアンをまとめます。
 categories: Areas
-sources: docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
+sources: docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
 redirects: Area, Net_areas
 ---
 **エリア**は、ネットの[[Layers|レイヤー]]が組まれる様式です。[[Run|ラン]]のレイヤーはどれも、原作のネットのエリアのどれか1つから、タイル、組み方、バトル、音楽、ガーディアンを借ります。全部で30：エグゼ6の19（ネットのエリア8、電脳とホームページ11）と、ほかのゲームのROMがあれば、[[Battle_Network_5|エグゼ5]]の6、[[Battle_Network_4|エグゼ4]]の5。あとの2つは、似ているエグゼ6のエリアの代わりに現れます。ゲーム内の表示は北米版の英語なので、電脳とホームページの名前は英語のまま書きます。
@@ -106,6 +106,7 @@ redirects: Area, Net_areas
 - {{v|0.9.0}}：エグゼ5のオラン島エリア、科学省エリア、ウラインターネット。幕のレイヤーが別々の辺から始まるように。
 - {{v|0.11.0}}：すべてのレイヤーに目印の部屋。1つの幕の3レイヤーが別々のものに。
 - {{v|0.20.0}}：エグゼ4の5つのエリア。
+- {{v|0.28.0}}：裁判の木や科学省の回路など、エリア固有の目印や通路の形が加わった。
 
 ## ギャラリー
 

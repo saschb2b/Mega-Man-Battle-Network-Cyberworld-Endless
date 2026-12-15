@@ -5,30 +5,72 @@
  * itself, every tool in one PET menu over the paused game. */
 
 body.play {
+	--orange: #f7a500; --gold: #ffd610; --cyan: #42c6e7;
+	--edge: 0 2px #214a52, 2px 0 #214a52, 0 -2px #214a52, -2px 0 #214a52, 2px 2px #214a52, -2px -2px #214a52, 2px -2px #214a52, -2px 2px #214a52;
+	font: 18px/1.5 var(--pixel);
 	--pet-green: #08bd73; --pet-line: #4ae773; --pet-dark: #007b4a; --pet-cyan: #42c6e7; --pet-cyan-hi: #6bdeff;
-	--pet-navy: #10526b; --pet-slot: #10636b; --pet-edge: #214a52; --pet-ink: #00314a; --pet-dim: #6b9cad;
-	background-color: #0b2532;
-	background-image: linear-gradient(rgba(66, 198, 231, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(66, 198, 231, 0.07) 1px, transparent 1px);
-	background-size: 24px 24px;
+	--pet-navy: #10526b; --pet-slot: #10636b; --pet-edge: #214a52; --pet-ink: #00314a; --pet-dim: #a4d3e1;
+	background: linear-gradient(#031527c9, #031527ef), url(../assets/hero.png) center / cover fixed, #031527;
 }
-/* (playing: the game the page's one thing, the site's bar and the rest away) */
+
+/* The toolbar and keys live outside the picture. The site goes away in play. */
 body.play.playing .pet-bar, body.play.playing .help, body.play.playing footer.site { display: none; }
-
-.console { display: flex; flex-direction: column; align-items: center; padding: 21px 15px 28px; }
-.screen-wrap { width: var(--sw, 720px); max-width: 100%; }
-
-/* ---- the PET's band: its name and three stripes, the place on a slot ---- */
-.pet-band { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 3px 3px 3px 12px; background: var(--pet-dark); }
-/* (the band and the screen framed in the PET's green, outside their boxes: the screen's inside is the game's exact size) */
-.screen-wrap > .pet-band, #stage { box-shadow: 0 0 0 3px var(--pet-green); }
-.screen-wrap > .pet-band { margin-bottom: 3px; }
-.pet-name { margin: 0; font: 700 1rem/1 var(--caps); color: var(--white); letter-spacing: 0.1em; text-transform: uppercase; }
-.pet-band .stripes { width: 24px; height: 12px; background: repeating-linear-gradient(115deg, var(--pet-line) 0 3px, transparent 3px 8px); }
-.place { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 4px 10px 3px; background: var(--pet-slot); border: 3px solid var(--pet-edge); font: 700 0.75rem/1 var(--caps); color: var(--white); white-space: nowrap; }
-.place b { color: var(--pet-cyan-hi); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.menu-btn { display: flex; align-items: center; gap: 8px; padding: 4px 10px 3px; background: var(--gold); border: 3px solid var(--pet-ink); color: var(--pet-ink); font: 700 0.8rem/1 var(--caps); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-.menu-btn:hover, .menu-btn:focus-visible { background: #fff27b; outline: none; }
-.menu-btn kbd, .menu-foot kbd, .hints kbd { display: inline-block; min-width: 1.6em; padding: 2px 4px 1px; border: 2px solid currentColor; font: 700 0.65rem/1 var(--caps); text-align: center; }
+.console { display: flex; flex-direction: column; align-items: center; padding: 32px 12px; }
+.playing .console { padding: 6px 12px; min-height: 100vh; min-height: 100dvh; justify-content: center; }
+.screen-wrap { width: var(--sw, 900px); max-width: 100%; container: player / inline-size; }
+.pet-band { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: #00643e; }
+.screen-wrap > .pet-band {
+	padding: 2px 6px 2px 12px;
+	height: 44px;
+	gap: 6px;
+	box-shadow: 0 0 0 3px var(--pet-green);
+}
+#stage { box-shadow: 0 0 0 3px var(--pet-green), 0 8px 0 #031527; }
+.player-name {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 auto 0 0;
+	font: 700 1.24rem/1 var(--pixel);
+	text-shadow: 2px 2px #00314a;
+	white-space: nowrap;
+}
+.player-name::before { content: ""; width: 30px; height: 30px; background: url(../assets/icons/180.png) center / contain; }
+body:not(.playing) .game-name, .playing .chooser-name, body:not(.playing) .player-name::before { display: none; }
+.player-name b { color: var(--gold); }
+.player-name::after, .pet-band .stripes { content: ""; width: 28px; height: 14px; background: repeating-linear-gradient(115deg, var(--pet-line) 0 3px, transparent 3px 8px); }
+.pet-name { margin: 0; font: 700 1rem/1 var(--pixel); }
+.place { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.94rem; }
+.menu-panel > .pet-band { position: sticky; top: 0; z-index: 1; }
+#menu-close { font: 1.4rem/1 var(--body); }
+.tool, .menu-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 34px;
+	min-width: 40px;
+	gap: 7px;
+	padding: 0 9px;
+	border: 0;
+	border-radius: 3px;
+	background: #004838;
+	color: var(--white);
+	font: 600 1rem/1.1 var(--pixel);
+}
+.tool .icon { width: 22px; height: 22px; background-size: contain; }
+.tool:hover { background: #00314a; }
+.menu-btn { background: var(--gold); color: var(--pet-ink); padding-inline: 14px; font-weight: 700; box-shadow: inset 0 -3px #f7a500; }
+.menu-btn:hover { background: #fff27b; }
+.menu-btn kbd { min-width: 0; font: 700 0.76rem/1 var(--body); padding: 2px 4px; background: none; color: inherit; border: 1px solid; margin: 0; box-shadow: none; }
+.menu-foot kbd { min-width: 1.6em; padding: 2px 4px 1px; border: 2px solid currentColor; font: 700 0.65rem/1 var(--caps); }
+@container player (max-width: 580px) {
+	.player-name::after, .menu-btn kbd, .tool .i-code { display: none; }
+	.player-name { font-size: 1rem; }
+}
+@container player (max-width: 470px) {
+	.player-name .game-name { position: absolute; clip-path: inset(50%); }
+	.tool, .menu-btn { font-size: 0.94rem; padding-inline: 7px; }
+}
 
 /* ---- the screen: black round the game, framed in the PET's green ---- */
 #stage {
@@ -44,12 +86,15 @@ body.play.playing .pet-bar, body.play.playing .help, body.play.playing footer.si
 #canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; }
 #stage, #canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #canvas { touch-action: none; }
-/* (a phone's narrow screen: the ROMs need more room than its 3:2) */
-@media (max-width: 600px) { #stage:has(> #gate:not([hidden])) { aspect-ratio: auto; min-height: 66vw; } }
+/* The chooser grows to fit all three cartridges on a phone. */
+body:not(.playing) #stage { aspect-ratio: auto; }
+body:not(.playing) #canvas { display: none; }
+body:not(.playing) #expand { display: none; }
+body:not(.playing) #app:fullscreen #stage { width: min(100vw, var(--sw)); max-height: 100dvh; overflow-y: auto; }
 
 /* the screen on its own, fullscreen: the game and nothing else */
 #app:fullscreen { width: 100vw; height: 100vh; display: grid; place-items: center; background: #000; }
-#app:fullscreen .pet-band, #app:fullscreen .hints { display: none; }
+#app:fullscreen > .pet-band, #app:fullscreen .hints { display: none; }
 #app:fullscreen #stage { width: var(--fw, 100vw); box-shadow: none; }
 
 /* a phone or tablet: the game fills the screen, its own buttons drawn round
@@ -74,18 +119,18 @@ body.touch-play #canvas {
 	align-items: center;
 	/* (sized in the game's own pixels, --px, as its ROMs screen draws itself at the picture's scale) */
 	gap: calc(4 * var(--px, 3px));
-	padding: calc(6 * var(--px, 3px)) 16px;
+	padding: clamp(24px, 4vw, 56px) 16px;
 	text-align: center;
 	color: var(--white);
-	background: var(--pet-navy);
+	background: linear-gradient(160deg, #10636b, #0b3854);
 }
 #gate[hidden], [hidden] { display: none !important; }
 #gate p { max-width: 560px; margin: 0; }
 #gate code { color: var(--gold); }
 .insert { font: 700 max(15px, calc(5.5 * var(--px, 3px)))/1.2 var(--caps); color: var(--white); letter-spacing: 0.06em; text-transform: uppercase; text-shadow: var(--edge); }
-#status { min-height: 1.3em; font: 700 max(12px, calc(4 * var(--px, 3px)))/1.4 var(--caps); color: var(--gold); white-space: pre-line; }
+#status { min-height: 1.3em; font: 600 1rem/1.4 var(--body); overflow-wrap: anywhere; color: var(--gold); white-space: pre-line; }
 #status.refused { padding: 6px 10px 5px; background: var(--pet-slot); border: 3px solid var(--pet-edge); color: var(--white); }
-.fine { font-size: max(12px, calc(3.6 * var(--px, 3px))); color: var(--pet-dim); }
+.fine { font: 0.9rem/1.4 var(--body); color: var(--pet-dim); }
 .actions { display: flex; gap: 12px; justify-content: center; }
 
 /* PLAY: the one thing to press, gold as the game's own */
@@ -108,23 +153,49 @@ body.touch-play #canvas {
 .go:hover, .go:focus-visible, .go:focus-within { background: #fff27b; outline: none; }
 .go input, .plate input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
-/* ---- the keys under the screen, one line ---- */
-.hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 10px 0 0; font: 700 0.7rem/1.4 var(--caps); color: var(--pet-dim); text-transform: uppercase; }
-.hints span { display: inline-flex; align-items: center; gap: 5px; }
+/* One line of key hints when it fits. Controls always opens the full list. */
+.hints {
+	display: flex;
+	align-items: center;
+	justify-content: space-evenly;
+	height: 44px;
+	margin: 0;
+	padding: 4px 0 0;
+	background: #062638;
+	box-shadow: 0 3px #00314a;
+	color: #c4e3ed;
+	font: 500 0.88rem/1 var(--body);
+}
+.hints span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hints kbd {
+	margin: 0;
+	padding: 3px 6px;
+	min-width: 22px;
+	font: 650 0.8125rem/1.15 var(--body);
+	background: #d3f6ff;
+	color: #00314a;
+	box-shadow: 0 2px #478aa5;
+	border-radius: 3px;
+}
+body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: none; }
+@container player (max-width: 680px) { .hints span:nth-child(n+5) { display: none; } }
+@container player (max-width: 350px) { .hints span:nth-child(n+4) { display: none; } }
 @media (pointer: coarse) { .hints, .menu-btn kbd, .menu-foot { display: none; } }
-/* (a window as narrow as a phone's, a mouse's: the band's MENU without its key, so it stays in the band) */
-@media (max-width: 420px) { .menu-btn kbd { display: none; } }
 
-/* the two cartridges, as the game's launcher draws them (src/launcher/):
+/* The cartridge slots follow the game's launcher (src/launcher/):
  * an open spot until the ROM is in, then the cartridge, its label in its
  * game's colours with the game's face, drawn from the ROM by app.js (never
- * a file of the site's); one game pixel --k of the page's: two, one and a
- * a phone's narrow page; two, one and a half on a phone's */
-.carts { display: flex; gap: 10px 28px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
-/* (BN6's a game pixel a pixel of the picture's, BN5's, the optional one, three quarters of it) */
-.cart.main { --k: max(1.5px, calc(0.95 * var(--px, 3px))); }
-.cart.extra { --k: max(1.2px, calc(0.7 * var(--px, 3px))); }
-.carts { gap: calc(3 * var(--px, 3px)) calc(9 * var(--px, 3px)); }
+ * a file of the site). BN6 leads, the two optional games beside it. */
+.carts { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
+.cart.main { --k: max(1.5px, calc(0.88 * var(--px, 3px))); }
+.cart.extra { --k: max(1.2px, calc(0.64 * var(--px, 3px))); }
+@media (max-width: 500px) {
+	.cart.main { flex-basis: 100%; --k: 1.8px; }
+	.cart.extra { --k: 1.25px; }
+	.cart.extra .caption:lang(ja) { min-height: 2.4em; }
+	.carts .cart { padding: 4px; }
+	.carts .cart .spot .need { font-size: 10px; }
+}
 .cart {
 	display: flex;
 	flex-direction: column;
@@ -148,7 +219,7 @@ body.touch-play #canvas {
 .cart:hover .spot, .cart:focus-visible .spot { background-image: url(../assets/ui/cart-spot-on.png); }
 .cart .spot b { font: 700 calc(11 * var(--k))/0.8 var(--caps); color: #6bdeff; }
 .cart .spot .big { font: 700 calc(13 * var(--k))/1 var(--caps); color: #6bdeff; text-shadow: var(--k) var(--k) 0 #00314a; }
-.cart .spot .need { font: 700 calc(4.5 * var(--k))/1 var(--caps); color: #6b9cad; text-transform: uppercase; }
+.cart .spot .need { font: 700 calc(4.5 * var(--k))/1 var(--caps); color: var(--pet-dim); text-transform: uppercase; }
 #cart-bn6 .spot .need { color: var(--orange); }
 .cart:hover .spot b, .cart:focus-visible .spot b, .cart:hover .spot .need, .cart:focus-visible .spot .need { color: var(--gold); }
 .cart .shell { display: none; background-image: url(../assets/ui/cart-bn6.png); }
@@ -166,23 +237,35 @@ body.touch-play #canvas {
 .cart .sub { top: calc(32 * var(--k)); font: 700 calc(5 * var(--k))/1 var(--caps); text-transform: uppercase; }
 .cart .ready { position: absolute; right: calc(3 * var(--k)); bottom: var(--k); padding: calc(1.3 * var(--k)) calc(2 * var(--k)) calc(0.7 * var(--k)); background: #108c52; font: 700 calc(4.3 * var(--k))/1 var(--caps); text-transform: uppercase; }
 .cart .ready::before { content: "\2713\00a0"; }
-.cart .caption { font: 700 calc(4.8 * var(--k))/1.2 var(--caps); color: #6b9cad; }
+.cart .caption { max-width: calc(92 * var(--k)); font: 700 max(12px, calc(4.8 * var(--k)))/1.2 var(--pixel); color: #bedcea; }
 .cart.in .caption { color: var(--white); }
 
-/* ---- the PET menu over the paused game ---- */
-#menu { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 18, 28, 0.74); backdrop-filter: blur(2px); }
-.menu-panel { width: min(680px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; background: var(--pet-navy); border: 3px solid var(--pet-cyan); box-shadow: 0 0 0 3px var(--pet-green); }
-.menu-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; padding: 16px 16px 8px; }
-.menu-body .menu { gap: 4px; }
-.menu-body .plate { width: 100%; min-height: 40px; gap: 8px; font-size: 0.85rem; }
-.menu-body .icon { width: 24px; height: 24px; background-size: 24px 24px; }
-.plate.warn { color: var(--orange); }
-/* (one cursor, BN6's: where the keys or the pointer last were, app.js's .cursor; not one for each) */
-#menu .menu li::before { content: none !important; }
-#menu .plate:hover, #menu .plate:focus-visible { border-image-source: url(../assets/ui/plate.png); }
-#menu .menu li.cursor .plate { border-image-source: url(../assets/ui/plate-on.png); }
+/* ---- plates: the PET's menu, flat on the left, slanted on the right ---- */
+
+.plate {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	border-style: solid;
+	border-color: transparent;
+	border-width: 9px 30px 9px 9px;
+	border-image: url(../assets/ui/plate.png) 3 10 3 3 fill / 9px 30px 9px 9px;
+	padding: 0 4px;
+	color: var(--white);
+	font: 700 1.05rem/1 var(--caps);
+	text-shadow: var(--edge);
+	text-decoration: none;
+	cursor: pointer;
+	background: none;
+}
+.plate:hover, .plate:focus-visible, .plate.on { border-image-source: url(../assets/ui/plate-on.png); outline: none; }
+
+/* the cursor: an orange arrow before the chosen line */
+.menu { list-style: none; margin: 0; padding: 0 0 0 30px; display: grid; gap: 3px; }
+.menu li { position: relative; }
 #menu .menu li.cursor::before {
-	content: "" !important;
+	content: "";
 	position: absolute;
 	left: -27px;
 	top: 50%;
@@ -193,35 +276,70 @@ body.touch-play #canvas {
 	clip-path: polygon(0 0, 100% 50%, 0 100%);
 	animation: nudge 0.5s steps(2) infinite;
 }
+@keyframes nudge { 50% { left: -23px; } }
+
+/* keys: dark caps with a light edge, as the game's button prompts */
+kbd {
+	display: inline-block;
+	min-width: 30px;
+	margin: 0 3px 3px 0;
+	padding: 3px 6px 1px;
+	background: #214a52;
+	box-shadow: inset 0 0 0 var(--u) var(--cyan), 0 var(--u) 0 #10364a;
+	color: var(--white);
+	font: 700 0.85rem/1.3 var(--caps);
+	text-align: center;
+}
+
+/* ---- the PET menu over the paused game ---- */
+#menu { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 18, 28, 0.74); backdrop-filter: blur(2px); }
+.menu-panel { width: min(680px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; background: var(--pet-navy); border: 3px solid var(--pet-cyan); box-shadow: 0 0 0 3px var(--pet-green); }
+.menu-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; padding: 16px 16px 8px; }
+.menu-body .menu { gap: 4px; }
+.menu-body .plate { width: 100%; min-height: 40px; gap: 8px; font-size: 0.85rem; }
+.menu-body .icon { width: 24px; height: 24px; background-size: 24px 24px; }
+.plate.warn { color: var(--orange); }
+#menu .plate:hover, #menu .plate:focus-visible { border-image-source: url(../assets/ui/plate.png); }
+#menu .menu li.cursor .plate { border-image-source: url(../assets/ui/plate-on.png); }
 .kept { align-self: start; padding: 10px 12px; background: var(--pet-slot); border: 3px solid var(--pet-edge); color: var(--white); }
-.kept .who { margin: 0 0 8px; }
+.kept .who { margin: 0 0 8px; color: var(--white); }
 .kept dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 0.85rem; }
 .kept dt { font: 700 0.7rem/1.5 var(--caps); color: var(--pet-cyan-hi); text-transform: uppercase; }
 .kept dd { margin: 0; }
 .kept .note { margin: 10px 0 0; font-size: 0.85rem; color: var(--gold); }
-.controls-view { grid-template-columns: 1fr; }
+.controls-view { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* (the keys as a card the eye reads in rows: the GBA's button in gold, each
  * key a light keycap, a line between rows; the owner found it hard to read) */
 .controls-view table { border-collapse: collapse; width: 100%; background: var(--pet-slot); border: 3px solid var(--pet-edge); }
 .controls-view tr + tr { border-top: 2px solid var(--pet-edge); }
-.controls-view th, .controls-view td { padding: 9px 12px; text-align: left; vertical-align: middle; }
+.controls-view th, .controls-view td { padding: 5px 10px; text-align: left; vertical-align: middle; }
 .controls-view th { font: 700 0.75rem/1 var(--caps); color: var(--pet-cyan-hi); text-transform: uppercase; letter-spacing: 0.08em; background: var(--pet-edge); }
-.controls-view td { font-size: 1rem; color: var(--white); }
-.controls-view td:first-child { width: 22%; font: 700 1rem/1 var(--caps); color: var(--gold); text-transform: uppercase; }
-.controls-view td kbd { display: inline-block; min-width: 1.9em; margin: 2px 4px 2px 0; padding: 5px 6px 4px; background: var(--white); border: 0; box-shadow: 0 3px 0 #9fb7bf; color: var(--pet-ink); font: 700 0.85rem/1 var(--caps); text-align: center; }
-.controls-view .note { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.5; color: #d6f4ff; }
+.controls-view td { font: 0.94rem/1.35 var(--body); color: var(--white); }
+.controls-view td:first-child { width: 22%; font: 700 1rem/1 var(--pixel); color: var(--gold); text-transform: uppercase; }
+.controls-view td kbd { display: inline-block; min-width: 1.9em; margin: 2px 4px 2px 0; padding: 5px 6px 4px; background: var(--white); border: 0; box-shadow: 0 3px 0 #9fb7bf; color: var(--pet-ink); font: 700 0.84rem/1 var(--body); text-align: center; }
+.controls-view .note { margin: 0; font: 0.88rem/1.4 var(--body); color: #d6f4ff; }
 .menu-foot { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: 0; padding: 6px 16px 10px; font: 700 0.7rem/1 var(--caps); color: var(--pet-dim); text-transform: uppercase; }
 @media (max-width: 560px) {
-	.menu-body { grid-template-columns: 1fr; }
+	.menu-panel { min-width: 0; }
+	.menu-body { grid-template-columns: minmax(0, 1fr); }
+	.menu-body .plate { font-size: 0.76rem; }
+	.menu-foot { flex-wrap: wrap; font-size: 0.6rem; }
 	/* (a phone's width: the card's three columns tighter, so they fit it) */
 	#menu { padding: 6px; }
 	.controls-view { padding: 10px 10px 6px; }
-	.controls-view th, .controls-view td { padding: 8px 6px; }
+	.controls-view th, .controls-view td { padding: 6px 4px; }
 	.controls-view td, .controls-view td:first-child { font-size: 0.85rem; }
-	.controls-view td:first-child { width: auto; }
+	.controls-view td:first-child { width: 23%; overflow-wrap: normal; word-break: keep-all; }
+}
+
+@media (max-width: 400px) {
+	.controls-view th { font-size: 0.61rem; letter-spacing: 0; }
+	.controls-view td kbd { min-width: 1.5em; padding-inline: 3px; }
+	.controls-view td { overflow-wrap: anywhere; }
+	.menu-body .plate { gap: 5px; font-size: 0.71rem; }
 }
 
 /* ---- below the screen: what the player is, folded ---- */
-.help { width: var(--sw, 720px); max-width: 100%; margin-top: 22px; }
-.help summary { cursor: pointer; font: 700 0.8rem/1 var(--caps); color: var(--pet-cyan-hi); text-transform: uppercase; letter-spacing: 0.08em; }
-.help .textbox { margin-top: 10px; }
+.help { width: var(--sw, 900px); max-width: 100%; margin-top: 22px; }
+.help summary { cursor: pointer; font: 600 1.05rem/1.4 var(--pixel); color: var(--pet-cyan-hi); }
+.help .textbox { margin-top: 10px; font: 1rem/1.55 var(--body); }

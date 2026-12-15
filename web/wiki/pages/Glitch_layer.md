@@ -2,10 +2,10 @@
 title: Glitch layer
 summary: The Glitch layer is a rare side layer behind an exit pad that glitches, which comes apart the more of its data MegaMan takes and holds a copy at its heart that fights as three guardians in one battle.
 categories: Events
-sources: docs/game/glitch-layer.md, docs/game/tournament.md, docs/GUIDE.md, src/core/run_glitch.c
+sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/game/glitch-layer.md, docs/game/tournament.md, docs/GUIDE.md, src/core/run_glitch.c
 redirects: Glitch_layers, Glitch_copy
-image: clips/glitch-layer.gif
-caption: The floor of a Sky layer flips to other areas' looks and back
+image: clips/glitch-29.gif
+caption: The circuit breaks open on the way to the copy
 infobox:
   Kind: A side layer
   Comes: The second row at the exit pad of an act's first layer: acts 2 and 3 of the short net, 2 to 5 of the [[Endless_Net|endless net]]
@@ -24,7 +24,7 @@ The layer whose exit pad leads to a run's Glitch layer holds no [[Tournament|tou
 
 ## The warp
 
-![The pad switches between three pads under BN6's mosaic](clips/glitch-warp.gif)
+![The first exit pad flickers before the choice](clips/route-glitch-pad.gif)
 
 The way in is the exit pad of the act's first layer ([[Layers#The_way_on]]). Where a Glitch layer waits behind it the pad glitches: every three to seven seconds it tears sideways for a few frames and comes back as another of three of BN6's floor pads under BN6's sprite mosaic.
 
@@ -38,19 +38,19 @@ The Glitch layer is a fresh layout with what any side layer holds: its services 
 
 | Stage | Reached at | Its look | Its battles |
 | --- | --- | --- | --- |
-| 0 | Arrival | The layer's own; now and then a band of rows torn sideways | The layer's own |
-| 1 | The first data | Tears more often; blocks of the picture slipped by a tile | As before |
-| 2 | 30% of the data | Flips: the whole floor in another area's look for a moment, under BN6's mosaic in and out | Each battle a group of any area's or net's viruses ([[Encounter_groups]]) |
+| 0 | Arrival | The first tears widen with each pulse from the copy | The layer’s own |
+| 1 | The first data | The tears spread and rows of tiles slip sideways | As before |
+| 2 | 30% of the data | The colours shift in bands. On compatible floors, another area takes over briefly | Each battle a group of any area's or net's viruses ([[Encounter_groups]]) |
 | 3 | 55% | Flips longer and more often | An act deeper |
-| 4 | 80% | A flip every second or two | An act deeper |
+| 4 | 80% | The widest tears, with bursts a second or two apart | An act deeper |
 
-A flip is BN6's own renderer at work: the engine writes another area's tiles and colours over the floor as it stands, and the frame between, one area's map read with the other's tiles, is the corruption a GBA really shows. MegaMan, the Navis and the walls never change. The looks are up to three other [[Areas|areas]] of the run, BN5's among them where its ROM is read. While a look is on the floor the music drags, the sky turns with the floor, and from stage 3 a flip opens on a stall of a few frames.
+Follow the broken circuit to the copy on its raised platform. The tears show other [[Areas|areas]] of the run, including BN5 areas when its ROM is present. The floor can change beneath MegaMan, but the paths keep their shape.
 
 Its data hold what a deeper layer's would, by how far off the way they lie: on the way the layer's own, on a detour an act deeper, at a detour's far end or behind a [[Set_pieces|set piece]]'s lock two acts deeper.
 
 ## The copy
 
-![The copy standing as SpoutMan](shots/glitch-copy-spoutman.png)
+![The copy on its platform at the far end of the circuit](shots/circuit-29.png)
 
 A run's guardians are the Nest's copies. At the Glitch layer's heart, the farthest end of its detours, stands one that went wrong: copies written over each other. Within fourteen panels of it the glitches come up to twice as often, a warmer and colder that leads there, and its body glitches between its forms' bodies, so the fight is shown before it is chosen. It never moves and never blocks the exit. Talked to, it names the three chips its data holds and asks.
 
@@ -76,10 +76,12 @@ Deleting the last form wins a pick of one of its forms' Navi chips, a version ab
 
 - {{v|0.20.0}}: the Glitch layer.
 - {{v|0.22.0}}: glitchier towards its heart; the music drags and the sky flips with the floor; the copy's body glitches between its forms.
+- {{v|0.25.0}}: the glitch moved to the exit pad. Choosing ??? on ROUTE replaces the middle layer.
+- {{v|0.29.0}}: Other areas break through the floor in strips. A broken circuit leads to the copy on its own raised platform.
 
 ## Gallery
 
-![The floor flipped to another area's blocks over the Sky's backdrop](shots/glitch-flip.png)
+![A different area breaks through the floor](shots/tear-29.png)
 ![GLITCH DATA: the deleted copy's pick of three Navi chips](shots/glitch-pick.png)
 ![A form deleted, the next arrives on his panel](clips/glitch-copy.gif)
 

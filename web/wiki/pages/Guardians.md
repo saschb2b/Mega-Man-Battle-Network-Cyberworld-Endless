@@ -2,23 +2,23 @@
 title: Guardians
 summary: The copied Navis that end each act of a run: their arena and its door, what Guardian Data holds, how one is picked for an act, and who guards which areas in BN6, Battle Network 5 and Battle Network 4.
 categories: Guardians
-sources: docs/GUIDE.md, docs/game/bosses/overview.md, docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/bn5-navis.md, docs/game/bosses/bn4-navis.md, docs/game/meta/arena-door.md, docs/game/progression/bn6-data.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/xguardian.c, src/layer/xguardian_bn4.c, src/core/rom.c
+sources: CHANGELOG.md, docs/world/home/lans-hp.md, docs/releases/v0.28.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/bosses/overview.md, docs/game/bosses/guardians.md, docs/game/bosses/sequence.md, docs/game/bosses/bn5-navis.md, docs/game/bosses/bn4-navis.md, docs/game/meta/arena-door.md, docs/game/progression/bn6-data.md, src/core/run.c, src/core/pacing.c, src/layer/guardians.c, src/layer/xguardian.c, src/layer/xguardian_bn4.c, src/core/rom.c
 redirects: Guardian, Guardian_Data, Bosses
 hatnote: For Bass and the Cybeast, see [[Super_bosses]]; for the Navis of a Liberation Mission's board, see [[Liberation_Missions]].
-image: shots/guardian.png
-caption: A guardian's title card
+image: shots/heatman-29.png
+caption: HeatMan guards Seaside Area
 infobox:
   Kind: Class page
   Met: At the end of every act, on its third layer
   BN6: 17 Navis
   BN5: 14 Navis, with its ROM
-  BN4: 9 Navis, with its ROM
+  BN4: 9 area Navis, LaserMan and the seasonal ColdMan
   Leaves: Guardian Data
   Lost to: The run ends
 ---
 **Guardians** are the Navis that wait at the end of each [[Acts|act]] of a [[Run|run]]. They are copies: the Endless Net copies everything of the real net, its strongest Navis too, and sets one in an arena on every third [[Layers|layer]]. Deleting him is the way on; being [[Deletion|deleted]] by him ends the run.
 
-Seventeen Navis of BN6's guard its net. With [[Battle_Network_5|Battle Network 5]]'s ROM fourteen of BN5's can stand in their place, and with [[Battle_Network_4|Battle Network 4]]'s nine of BN4's, each on the areas his own game sets him in.
+Seventeen Navis of BN6's guard its net. With [[Battle_Network_5|Battle Network 5]]'s ROM fourteen of BN5's can stand in their place, and with [[Battle_Network_4|Battle Network 4]]'s nine area Navis, LaserMan and the December guest ColdMan can guard a layer.
 
 ## Meeting one
 
@@ -28,9 +28,9 @@ In [[Lan's_HP]], between the acts, each way on tells the guardian's signal besid
 
 ### The arena and its door
 
-![MegaMan steps up beside the guardian](shots/guardian-meet.png)
+![The exit pad behind the barrier](shots/threshold-29.png)
 
-The arena is a platform of five panels by five at the end of a bridge. The room before it always has a heal and the Net Dealer ([[Healing]], [[Shops]]).
+A purple barrier blocks the exit beyond the guardian. The last stop before the arena has a [[Healing|heal]] and a [[Shops|Net Dealer]].
 
 The run saves the moment MegaMan steps into the arena: "Run saved". There is no running from a guardian, and a quit inside the fight is no way out either: CONTINUE says "From the arena's door" and starts the fight again with the HP and chips MegaMan walked in with.
 
@@ -42,16 +42,16 @@ A guardian is a copy built from battle data, and the game keeps a record for eac
 
 ## Guardian Data
 
-![Guardian Data, where the guardian stood](shots/bn4-gutsman-data.png)
+![Guardian Data in the arena](shots/crystal-29.png)
 
-A beaten guardian leaves Guardian Data in the arena. Taking it gives, in BN6's own "MegaMan got:" boxes:
+The guardian leaves a crystal in the arena. Take the Guardian Data and finish the reward choice to open the barrier. Walk onto the pad to go home. The rewards are listed below.
 
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth [[Threat|threat]] rung |
 | His Navi chip | At the version beaten, in `*` where BN6 has it in one and the folder does not use its letter |
 | His power | A Cross or a Soul, by the run's [[Forms|form]]: his own where his game is the form's, else the one of his kind, else one the run lacks; kept for the rest of the run |
-| A full heal | |
+| Full recovery | Back in [[Lan's_HP]], after the greeting |
 | A draft of three [[NaviCust]] programs | One from each of three builds, or BugFrags for taking none. The second and fourth acts' guardians also grow the board |
 
 Then the exit pad appears, and it takes MegaMan [[Home|home]].
@@ -136,8 +136,10 @@ With BN4's ROM, on an act one of BN4's areas dresses, a Navi of BN4's guards it 
 | [[WindMan]] | Master of the Wind | The far countries' net | 3, 4 | TenguMan's |
 | [[SearchMan_(BN4)|SearchMan]] | The Unseen Marksman | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | EraseMan's |
 | [[JunkMan]] | The Scrapheap Storm | BN4's Undernet, in acts 5 and 6's pool | 5, 6 | DustMan's |
+| LaserMan | The Piercing Beam | BN4’s Undernet | 5, 6 | His own |
+| ColdMan | The Biting Frost | The deep acts in December | 5, 6 | His own |
 
-A BN4 Navi's own chip is given where it plays in BN6's battles; so far that is GutsMan's. The others leave the Navi chip of the BN6 Navi nearest them, by element or by kind, at the version fought. In a SOUL BN4 run each gives his own Soul, and in the other forms the power of his kind.
+GutsMan, LaserMan and ColdMan leave their own Navi chips. The other eight leave the chip of a BN6 Navi of their kind. The run’s [[Forms|form]] determines the other power in Guardian Data.
 
 BurnerMan, SparkMan and TopMan fight in the [[Tournament|tournament]]'s rounds and guard no area.
 
@@ -148,12 +150,15 @@ BurnerMan, SparkMan and TopMan fight in the [[Tournament|tournament]]'s rounds a
 - {{v|0.12.0}}: BN5's Navis fought in BN6's engine, with the run's Cross.
 - {{v|0.21.0}}: Battle Network 4's nine; LarkMan and GridMan in acts 5 and 6.
 - {{v|0.24.0}}: Team ProtoMan's partners.
-- Next release: every guardian pays in the run's form, a Cross or a Soul; the tournament no longer stands in a guardian's place.
+- {{v|0.25.0}}: every guardian pays in the run's form, a Cross or a Soul; the tournament no longer stands in a guardian's place.
+- {{v|0.26.0}}: LaserMan can guard BN4’s Undernet and ColdMan can guard a deep act in December. A crowned route offers a legend in place of the usual guardian.
+- {{v|0.28.0}}: a first meeting adds that version to the Battle Lab, even if MegaMan loses. The arena warning always plays.
+- {{v|0.29.0}}: A purple barrier seals the exit. Taking Guardian Data opens it. The full heal now comes on returning home.
 
 ## Gallery
 
-![A guardian speaks](shots/guardian-talk.png)
-![He remembers](shots/guardian-memory.png)
+![The clear path to the exit](shots/exit-29.png)
+![HeatMan, the legends and the Cybeast arrive](clips/guardians-29.gif)
 ![The run saved at the arena's door](shots/arena-save.png)
 ![One of Battle Network 5's](shots/bn5-guardian-card.png)
 ![One of Battle Network 4's](shots/bn4-guardian-card.png)

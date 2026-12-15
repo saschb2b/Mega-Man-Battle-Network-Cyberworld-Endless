@@ -2,7 +2,7 @@
 title: サーバーを立てる
 summary: ネットスクエアはだれでも立てられます。サーバーは小さなプログラムひとつで、ROMも設定もいりません。LANパーティーなら自分のパソコンで、いつも開いているスクエアならドメインのあるサーバーで。
 categories: Online
-sources: server/README.md, docs/GUIDE.md, docs/code/server.md, shared/online/README.md, deploy/selfhost/compose.yaml
+sources: docs/releases/v0.25.0.md, server/README.md, docs/GUIDE.md, docs/code/server.md, shared/online/README.md, deploy/selfhost/compose.yaml
 redirects: Host_a_server, Self-hosting
 hatnote: サーバーとは何か、何を残すかは[[Servers|サーバー]]へ。
 infobox:
@@ -121,4 +121,4 @@ docker compose up -d
 - {{v|0.13.0}}：サーバーがゲームといっしょに、アーカイブとDockerのレシピで配られる。
 - {{v|0.16.0}}：設定いらずに。設定なしで起動すると自分のアドレスを表示し、Composeファイルで、HTTPSつきのスクエアが3つのコマンドで立つ。サーバーのイメージがリリースごとに公開される。
 - {{v|0.22.0}}：サーバーが、コードで送るセーブと同期するセーブを預かる。
-- 次のリリース：ネットバトルの入力用に、TCPに加えてUDPの8765番。
+- {{v|0.25.0}}：ネットバトルの入力用に、TCPに加えてUDPの8765番。
