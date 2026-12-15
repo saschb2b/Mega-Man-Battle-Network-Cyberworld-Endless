@@ -15,6 +15,11 @@ STEPS = [
     ('expect', 'cursor=new'),
     ('repeat', 'press A; wait 40', 'title=setup|title=leaving|scene=emu'),
     ('repeat', 'press START; wait 60', 'scene=emu'),            # the setup's START: jack in
-    ('until', 'screen=battle', 20000),        # the next run, from Lan's room to its first battle
+    # The walk through Lan's HP can put a sample in the battle's opening
+    # fade. The screen already says battle then, but no rules are reported
+    # until the fight starts. Catch either result in the very first fight.
+    ('until', 'rules=plain|rules=liberation', 20000),
+    ('expect', 'screen=battle'),
+    ('expect', 'battles=1'),
     ('expect', 'rules=plain'),
 ]
