@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "album.h"
 #include "audio.h"
+#include "director.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "emu.h"
@@ -17,7 +18,12 @@
 
 _Static_assert(sizeof profile.songs / sizeof profile.songs[0] == ALBUM_SLOTS, "one slot per cartridge and song");
 
-void den_music_open(bool garden) { jukebox_open(profile.songs, garden); }
+bool director_dev_recordings;
+
+void den_music_open(bool garden) {
+	bool picture = P.headless && director_dev_recordings && !garden;
+	jukebox_open(picture ? NULL : profile.songs, garden);
+}
 
 /* Read just the edges of the counters, never a new roll on CONTINUE
  * or a flag left over during a warp. Hold the news for a clear field. */

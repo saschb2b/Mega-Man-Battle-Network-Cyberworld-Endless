@@ -51,7 +51,7 @@ unsigned jukebox_games(void) {
 	return games;
 }
 
-static bool found(int i) { return J.songs[album_slot(&jukebox_songs[i])] != 0; }
+static bool found(int i) { return !J.songs || J.songs[album_slot(&jukebox_songs[i])] != 0; }
 
 /* the sections of the games there, each with a song, by game then kind */
 static void sections_find(void) {
@@ -233,7 +233,7 @@ const JukeSong *jukebox_take(void) {
 
 static bool inside(SDL_Rect r, int x, int y) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }
 
-/* a tap on the picture: a row plays, the arrows turn, the mode's hint turns the mode */
+/* a tap on the picture: a row plays, the arrows turn, the panel below the player changes mode */
 static void taps(const int *rows, int n) {
 	int x, y;
 	if (!platform_tap(&x, &y)) return;
@@ -243,7 +243,7 @@ static void taps(const int *rows, int n) {
 		if (inside(jukebox_row_rect(i), x, y)) { cursor_to(J.top + i, n); select_song(rows[J.at]); return; }
 	for (int r = 0; r < 2; ++r)
 		if (inside(jukebox_turn_rect(r), x, y)) { turn(r ? 1 : -1); return; }
-	if (n && !J.v.garden && inside(jukebox_mode_rect(&J.v), x, y)) mode_next();
+	if (n && !J.v.garden && inside(jukebox_mode_rect(), x, y)) mode_next();
 }
 
 static void keys(const int *rows, int n) {

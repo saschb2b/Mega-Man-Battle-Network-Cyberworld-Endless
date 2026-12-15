@@ -19,6 +19,7 @@
 typedef enum { JUKE_REPEAT, JUKE_IN_ORDER, JUKE_SHUFFLE, JUKE_MODES } JukeMode;
 
 unsigned jukebox_games(void);
+/* NULL shows every song for the release pictures. */
 void jukebox_open(const uint32_t *songs, bool garden);
 const JukeSong *jukebox_take(void);
 bool jukebox_shown(void);

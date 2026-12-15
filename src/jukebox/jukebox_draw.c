@@ -26,7 +26,7 @@
 #define LIST_W 144
 #define LIST_TOP 12   /* the section's name over the songs */
 #define ROW_H 16
-#define LIGHT_SEGS 8
+#define LIGHT_SEGS 6
 #define LIGHT_SEG_H 3
 
 /* a game's tag colours, the ROMs screen's cartridges' labels' feet (launcher_art.c): BN6 green, BN5 blue, BN4 red */
@@ -48,21 +48,22 @@ void jukebox_note(int x, int y, SDL_Color c) {
 	fill_rects(px, n, c);
 }
 
-/* ---- the band ---- */
+/* The title stands alone. The mode and its tap target stay together
+ * below the player while songs are browsed and while they play. */
+enum { MODE_H = 32, MODE_GAP = 3 };
 
-static void band(int x, int y, const JukeView *v) {
-	look_screen(x, y, W, H, jukebox_title);
-	char count[24];
-	snprintf(count, sizeof count, "%d/%d", v->found, v->total);
-	look_caps(x + 78, y + 6, count, LOOK_GOLD, LOOK_EDGE_LO);
-	if (v->garden) look_tag(x + 163, y + 3, 66, 9, "VIRUS DEN", LOOK_GREEN_LO);
-	else if (v->found) look_band_hint(x, y, W, "START", jukebox_mode_names[v->mode]);
+SDL_Rect jukebox_mode_rect(void) {
+	return (SDL_Rect){ CARD_X, BODY_Y + BODY_H - MODE_H, CARD_W, MODE_H };
 }
 
-SDL_Rect jukebox_mode_rect(const JukeView *v) {
-	/* (where the hint lies, as look_band_hint lays it: nothing is drawn here) */
-	int ww = look_hint_width("START", jukebox_mode_names[v->mode]);
-	return (SDL_Rect){ W - 10 - ww - 2, 9, ww + 4, 11 };
+static void mode(int x, int y, const JukeView *v) {
+	SDL_Rect r = jukebox_mode_rect();
+	x += r.x;
+	y += r.y;
+	look_panel(x, y, r.w, r.h);
+	look_caps(x + 7, y + 5, "MODE", LOOK_PAGE, NONE);
+	look_tag(x + 36, y + 3, 37, 10, "START", LOOK_NAVY_LO);
+	look_text(x + r.w / 2, y + 15, jukebox_mode_names[v->mode], LOOK_GOLD, LOOK_PANEL_SHADE, TEXT_CENTER);
 }
 
 /* ---- the card: the song playing ---- */
@@ -81,45 +82,70 @@ static void lights(int x, int y, int w, const JukeView *v) {
 	}
 }
 
-static void card(int x, int y, const JukeView *v) {
-	SDL_Rect f = look_panel(x, y, CARD_W, BODY_H);
-	int fx = f.x + 2, fw = f.w - 4;
-	bool on = v->playing >= 0;
-	const JukeSong *s = on ? &jukebox_songs[v->playing] : NULL;
-	look_caps(fx, f.y + 3, on ? jukebox_now_label : jukebox_idle_label, on ? LOOK_PAGE : LOOK_DIM, NONE);
-	int game = on ? s->game : v->game;
-	const char *tag = game_tag(game);
-	int ly = f.y + 42;
-	if (!on) {
-		int ty = f.y + 17;
-		for (int g = 0; g < JUKE_GAMES; ++g) {
-			if (!v->available[g]) continue;
-			char count[24];
-			snprintf(count, sizeof count, "%d/%d", v->owned[g], v->available[g]);
-			look_tag(fx, ty, 26, 9, game_tag(g), game_color(g));
-			look_caps(fx + 32, ty + 2, count, LOOK_GOLD, NONE);
-			ty += 14;
-		}
-		lights(fx, ly + 24, fw, v);
+/* Keep the same two lines in the narrow player panel. A word like
+ * Transmission or Mr.Weather needs the smaller PET label face. */
+static void track_name(int x, int y, int width, const char *name) {
+	char first[JUKE_TITLE_MOST + 1];
+	snprintf(first, sizeof first, "%s", name);
+	char *rest = strchr(first, ' ');
+	if (rest) *rest++ = '\0';
+	if (look_text_width(first) <= width && (!rest || look_text_width(rest) <= width || strchr(rest, ' ')) &&
+	    look_wrapped_lines(name, width) <= 2) {
+		look_wrapped(name, x, y, width, 2, LOOK_TEXT, LOOK_PANEL_SHADE);
 		return;
 	}
-	/* A single long word such as Transmission still fits in the
-	 * PET's label face. Leave the full name on its row either way. */
-	if ((!strchr(s->title, ' ') && look_text_width(s->title) > fw) || look_wrapped_lines(s->title, fw) > 2)
-		look_caps(fx, f.y + 17, s->title, LOOK_TEXT, LOOK_PANEL_SHADE);
-	else look_wrapped(s->title, fx, f.y + 12, fw, 2, LOOK_TEXT, LOOK_PANEL_SHADE);
-	/* (the game's tag and the song's number; under the lights how long it has played, how often round) */
-	int tw = look_caps_width(tag) + 6;
-	look_tag(fx, ly - 2, tw, 9, tag, game_color(game));
+	look_caps(x + (width - look_caps_width(first)) / 2, y + (rest ? 4 : 9), first, LOOK_TEXT, LOOK_PANEL_SHADE);
+	if (rest) look_caps(x + (width - look_caps_width(rest)) / 2, y + 15, rest, LOOK_TEXT, LOOK_PANEL_SHADE);
+}
+
+/* A short gauge per cartridge. Keep a single game's count only once. */
+static void gauge(int x, int y, int have, int total) {
+	int lit = have * 69 / total;
+	for (int k = 0; k < 69; k += 5) {
+		fill_rect(x + k, y, 4, 3, LIGHT_OFF);
+		if (lit > k) fill_rect(x + k, y, lit - k < 4 ? lit - k : 4, 3, LOOK_EDGE_HI);
+	}
+}
+
+static void collection(SDL_Rect f, const JukeView *v) {
+	int cx = f.x + f.w / 2, n = 0;
+	for (int g = 0; g < JUKE_GAMES; ++g) n += v->available[g] != 0;
+	look_caps(cx - look_caps_width(jukebox_idle_label) / 2, f.y + 4, jukebox_idle_label, LOOK_PAGE, NONE);
+	char count[24];
+	snprintf(count, sizeof count, "%d/%d", v->found, v->total);
+	int top = f.y + (n == 1 ? f.h / 2 - 18 : 13);
+	look_text(cx, top, count, LOOK_GOLD, LOOK_PANEL_SHADE, TEXT_CENTER);
+	int step = (f.h - 30) / (n ? n : 1);
+	int y = f.y + 30 + (step - 18) / 2;
+	for (int g = 0; g < JUKE_GAMES; ++g) {
+		if (!v->available[g]) continue;
+		if (n == 1) {
+			gauge(cx - 34, top + 18, v->found, v->total);
+			look_tag(cx - 14, top + 29, 28, 11, game_tag(g), game_color(g));
+			return;
+		}
+		snprintf(count, sizeof count, "%d/%d", v->owned[g], v->available[g]);
+		look_tag(f.x + 2, y + 1, 25, 10, game_tag(g), game_color(g));
+		look_text(f.x + f.w - 2, y, count, LOOK_PAGE, LOOK_PANEL_SHADE, TEXT_RIGHT);
+		gauge(cx - 34, y + 14, v->owned[g], v->available[g]);
+		y += step;
+	}
+}
+
+static void now_playing(SDL_Rect f, const JukeView *v) {
+	int x = f.x + 2, w = f.w - 4;
+	const JukeSong *s = &jukebox_songs[v->playing];
+	look_caps(x, f.y + 3, jukebox_now_label, LOOK_PAGE, NONE);
+	track_name(x, f.y + 11, w, s->title);
+	look_tag(x, f.y + 39, 25, 10, game_tag(s->game), game_color(s->game));
 	char num[16], time[16], loops[32];
 	jukebox_number_words(num, sizeof num, s->song);
-	look_caps(fx + tw + 4, ly, num, LOOK_GOLD, NONE);
-	lights(fx, ly + 12, fw, v);
-	int ty = ly + 12 + LIGHT_SEGS * (LIGHT_SEG_H + 1) + 4;
+	look_caps(x + 31, f.y + 41, num, LOOK_GOLD, NONE);
+	lights(x, f.y + 53, w, v);
 	snprintf(time, sizeof time, "%d:%02d", v->seconds / 60, v->seconds % 60);
-	look_caps(fx, ty, time, LOOK_TEXT, NONE);
 	jukebox_loops_words(loops, sizeof loops, v->loops);
-	look_caps(fx, ty + 8, loops, LOOK_DIM, NONE);
+	look_text(x, f.y + 80, time, LOOK_PAGE, LOOK_PANEL_SHADE, TEXT_LEFT);
+	look_caps(x + w - look_caps_width(loops), f.y + 84, loops, LOOK_GOLD, NONE);
 }
 
 /* ---- the list: the section's songs ---- */
@@ -150,9 +176,11 @@ static void list_panel(int x, int y, const JukeView *v) {
 	if (!v->n) {
 		int cx = x + LIST_X + LIST_W / 2;
 		look_text(cx, y + BODY_Y + 3, "Recordings", LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);
-		jukebox_note(cx - 3, y + 57, LOOK_GOLD);
-		look_text(cx, y + 74, jukebox_empty, LOOK_GOLD, LOOK_SHADE, TEXT_CENTER);
-		look_wrapped(jukebox_find, x + LIST_X + 11, y + 97, LIST_W - 22, 3, LOOK_TEXT, LOOK_SHADE);
+		sprite_draw_frame(sprite_get(SPR_OBJECT, 2), 0, 0, cx, y + 72, false, 0, 0);
+		jukebox_note(cx + 13, y + 49, LOOK_GOLD);
+		look_text(cx, y + 75, jukebox_empty, LOOK_GOLD, LOOK_SHADE, TEXT_CENTER);
+		for (int k = 0; k < 3; ++k)
+			look_text(cx, y + 96 + k * LOOK_LINE, jukebox_find[k], LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 		return;
 	}
 	char name[40];
@@ -172,7 +200,12 @@ static void list_panel(int x, int y, const JukeView *v) {
 }
 
 void jukebox_draw_view(int x, int y, const JukeView *v) {
-	band(x, y, v);
-	card(x + CARD_X, y + BODY_Y, v);
+	look_screen(x, y, W, H, jukebox_title);
+	bool modes = v->found && !v->garden;
+	int height = modes ? BODY_H - MODE_H - MODE_GAP : BODY_H;
+	SDL_Rect f = look_panel(x + CARD_X, y + BODY_Y, CARD_W, height);
+	if (v->playing >= 0) now_playing(f, v);
+	else collection(f, v);
+	if (modes) mode(x, y, v);
 	list_panel(x, y, v);
 }

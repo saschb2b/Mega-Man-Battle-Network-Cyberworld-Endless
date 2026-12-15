@@ -210,7 +210,8 @@ reward. The field shows its title and cartridge once the box closes.
 The [profile](../engine/saves.md) keeps it immediately. BN6 offers 37
 songs. BN5 adds 35 to the pool and BN4 adds 34. Only the installed
 cartridges count toward the total. Removing one hides its recordings
-until it returns.
+until it returns. A [weekly dive](../online/weekly-net.md) writes only
+to the week's profile, as it does for other finds.
 
 `den_music_frame` observes a rise in the number taken. The first
 observation establishes a baseline so a checkpoint cannot collect a
@@ -236,11 +237,10 @@ they play (Towns, The Net, Battles, Story and Screens). Unused holds
 BN5's and BN4's songs nothing in their cartridge starts. A unit test (`tests/test_core.c`, test_jukebox_songs)
 holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
-engine reads, so the next ROM's songs cannot be left out. On the left the song
-playing: its game's label, its name, its number in its game's song table,
-how long it has played, a light a track for its eight tracks, lit by
-their loudness, and how often it has gone round. On the right the
-section's songs; under them the keys.
+engine reads, so the next ROM's songs cannot be left out. The left panel shows the collection by cartridge until a song plays.
+Then it shows the song's name, game, number, elapsed time, loops and a
+meter for each of its eight tracks. The current mode and START share
+a panel below it. The right window holds the section's songs.
 
 | Key | Does |
 | --- | --- |
@@ -251,7 +251,7 @@ section's songs; under them the keys.
 | B | closes it, the song stopped |
 
 A tap does each: a song's row plays it, the section's arrows turn it, the
-mode's slot and the keys' caps do as their buttons. In order and
+panel below the player changes mode. In order and
 Shuffle, a song that loops plays its loop twice, then fades over two
 and a half seconds; a song that ends (the jingles) ends, BN6's holding a
 minute of rests before their end, which three seconds of silence after

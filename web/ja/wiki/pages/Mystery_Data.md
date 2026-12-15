@@ -2,7 +2,7 @@
 title: ミステリーデータ
 summary: ランのレイヤーのミステリーデータは、エグゼ6と同じ3色。緑は行き止まりに、青は寄り道の先に、ときどきロックのかかった紫。中身は深さに応じて決まります。
 categories: Gameplay, Economy
-sources: docs/GUIDE.md, docs/game/economy/overview.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/world/level-design/set-pieces.md, src/core/loot.c, src/net/net_gen.c, src/core/economy.c
+sources: docs/GUIDE.md, docs/game/pet.md, docs/game/economy/overview.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/world/level-design/set-pieces.md, src/core/loot.c, src/net/net_gen.c, src/core/economy.c
 image: shots/reward.png
 caption: ミステリーデータの拾い物。エグゼ6そのままのメッセージで
 infobox:
@@ -13,6 +13,8 @@ infobox:
   登場: {{v|0.1.0}}
 ---
 **ミステリーデータ**は、エグゼ6のネットと同じように、同じ色で、ランのどの[[Layers|レイヤー]]にもあります。場所と中身は、レイヤーといっしょにランのシードから作られます。もらえるものは[[Acts|幕]]が進むほど増えます（[[Zenny#The_opening_plan|ゼニー]]）。
+
+未入手の曲が残っていれば、新しいレイヤーで最初にミステリーデータを開いたときに、[[Jukebox|ジュークボックス]]の曲も1曲手に入ります。そのレイヤーでランが終わっても、曲はプロフィールに残ります。
 
 ## 色
 

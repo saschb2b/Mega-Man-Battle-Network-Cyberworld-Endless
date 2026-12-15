@@ -38,6 +38,6 @@ void jukebox_draw_view(int x, int y, const JukeView *v);
 /* where a tap takes each part, from the picture's top left */
 SDL_Rect jukebox_row_rect(int i);           /* row i shown */
 SDL_Rect jukebox_turn_rect(int right);      /* the section's arrows */
-SDL_Rect jukebox_mode_rect(const JukeView *v);   /* START's hint, the mode */
+SDL_Rect jukebox_mode_rect(void);           /* the mode panel below the player */
 
 #endif

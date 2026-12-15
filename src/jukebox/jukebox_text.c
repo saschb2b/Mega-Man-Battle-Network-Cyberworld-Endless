@@ -126,14 +126,13 @@ const char *const jukebox_mode_names[3] = { "Repeat", "In order", "Shuffle" };
 
 const char jukebox_title[] = "Jukebox";
 const char jukebox_now_label[] = "NOW PLAYING";
-const char jukebox_idle_label[] = "READY";
+const char jukebox_idle_label[] = "COLLECTION";
 const char jukebox_empty[] = "No songs yet";
-const char jukebox_find[] = "Look inside|Mystery Data|on the Net.";
+const char *const jukebox_find[3] = { "Find songs in", "Mystery Data", "on the Net." };
 
 void jukebox_number_words(char *out, int n, int song) { snprintf(out, (size_t)n, "No. %02X", song); }
 
 void jukebox_loops_words(char *out, int n, int loops) {
 	if (loops <= 0) snprintf(out, (size_t)n, "%s", "");
-	else if (loops == 1) snprintf(out, (size_t)n, "%s", "Round once");
-	else snprintf(out, (size_t)n, "Round %d times", loops);
+	else snprintf(out, (size_t)n, "x%d", loops);
 }

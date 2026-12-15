@@ -148,6 +148,29 @@ MANY = {
             ('expect', 'jukebox~row 0 of 0 playing none mode repeat'),
             ('do', 'press B; wait 32'), ('expect', 'screen=keyitem'),
         ]),
+    'jukebox-on-a-layer': dict(
+        GUARDS="Play a new song through KeyItem during a dive, with no BtlrCard, then return to the same spot.",
+        START='CYBERWORLD_STATE_POS=1 ' + recording_layer(15),
+        STEPS=[
+            FIND, ('expect', 'recording=0 03'), ('keep', 'pos'),
+            ('do', 'wait 180; press START; wait 45; ' + entry('keyitem')),
+            ('expect', 'screen=keyitem'), ('do', 'press DOWN; press RIGHT; wait 16; press A; wait 35'),
+            ('expect', 'screen=jukebox'), ('expect', 'where=layer'),
+            ('do', 'press A; wait 66'), ('expect', 'jukebox~playing bn6:03 mode repeat'),
+            ('do', 'press START; wait 33'), ('expect', 'jukebox~mode order'),
+            ('do', 'press B; wait 36'), ('expect', 'screen=keyitem'),
+            ('do', 'press B; wait 45; press B; wait 54'),
+            ('expect', 'where=layer'), ('expect', 'screen=map'), ('same', 'pos'),
+        ]),
+    'jukebox-pictures': dict(
+        GUARDS="A release picture can play all three cartridges. A normal restart still has the empty album.",
+        START='jukebox --dev recordings', NEEDS=('bn5', 'bn4'),
+        STEPS=[
+            ('expect', 'jukebox~section 1 of 17'), ('expect', 'songs~0 of 106'),
+            ('do', 'press LEFT; wait 20; press A; wait 45'),
+            ('expect', 'jukebox~playing bn4:10'), ('do', 'press B; wait 20'),
+            ('restart', 'jukebox'), ('expect', 'jukebox~row 0 of 0'),
+        ]),
     'jukebox-plays': dict(
         GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, and it opens again on the song and the mode it was left with.",
         START=recording_layer(15),

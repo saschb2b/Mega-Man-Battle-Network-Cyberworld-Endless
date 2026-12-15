@@ -182,7 +182,10 @@ record lacks blank, no picture, no code and no effect, its own JustcOne and
 FireBrn2 in * too, and the `chip` step says so where it is given one),
 `folder=ID/N` its first N
 entries alone; `library=N` puts every Nth chip id in the profile's Library
-at the start (1: every chip), for its pictures; `archive=N` archives the
+at the start (1: every chip), for its pictures. On a headless run only,
+`recordings` shows the full list in the [PET's Jukebox](../game/pet.md#the-jukebox)
+for screenshots. It leaves the profile and the den's cabinet alone.
+`archive=N` archives the
 first N standard kinds in the chip archive at the start (the gift's pack
 from 10, [The chip archive](../game/meta/archive.md)); `alias=ID` makes chip ID a copy of Cannon (an id past
 BN6's records, the proof of chip ids past 511) and `reward=ID` makes every

@@ -383,5 +383,7 @@ extern int director_debug_area;
 void director_net_biome_arg(const char *v);
 /* --talk: chats to open at given frames (director_dev.c) */
 extern const char *director_dev_talks;
+/* --dev recordings shows the complete list for headless PET screenshots. */
+extern bool director_dev_recordings;
 
 #endif

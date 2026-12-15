@@ -1922,10 +1922,12 @@ Your Jukebox starts empty. Open **Mystery Data** on a layer to find
 a recording along with the usual reward. The first find on each new
 layer adds a song you don't have yet. You keep it even if the run ends
 there. There are 37 songs to find with BN6, another 35 with BN5 and
-34 with BN4. Put a ROM back to hear its recordings again.
+34 with BN4. Put a ROM back to hear its recordings again. The week's
+DeepNet has its own save slot, so songs found there stay in that dive.
 
-Open **KeyItem** in the PET and choose **Jukebox** to listen. The game
-and its music pause until you close it. You can also play your collection
+You can listen right on the layer where you found a song. Open
+**KeyItem** in the PET and choose **Jukebox**. The game and its music
+pause until you close it. You can also play your collection
 for your friends in the Virus Den.
 
 The songs are in sections by game and by where they play (Towns, The
@@ -1933,7 +1935,7 @@ Net, Battles, Story, Screens; the songs BN5's and BN4's cartridges hold
 but never play are in **Unused**, by their number). **L** and **R** (or
 Left and Right) turn the sections, Up and Down pick a song, **A** plays
 it, **START** turns the mode and **B** closes it. On a phone a song's row plays it, the
-green arrows turn the sections and the mode on the band turns the mode.
+green arrows turn the sections and the panel below the player changes mode.
 
 | Mode | Plays |
 | --- | --- |
