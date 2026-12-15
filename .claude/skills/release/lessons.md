@@ -26,8 +26,8 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   SHA:PATH,...` to lend an old build a dev switch.
 - **Read each sub-session's last messages** before releasing its work: in
   0.24.2 the owner had reversed a merged fix inside its session.
-- **The server's native builds run only in the release**: run `gh
-  workflow run server.yml --ref dev` and wait for green before tagging
+- **The server's native builds** run in Release before publication.
+  To rehearse them separately, use `gh workflow run server.yml --ref dev`
   (0.13.0's first tag failed on Windows).
 - **Flatpak builds only in the release** (freedesktop's newer glibc and
   C23): before tagging, `gcc -std=gnu2x -D_GNU_SOURCE -fsyntax-only` over
@@ -44,11 +44,11 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   `git commit-tree dev^{tree} -p dev -p main`, after checking it equals
   `git merge-tree --write-tree` and that `main` has no file `dev` lacks
   (`LC_ALL=C comm`); push it to both and tag it.
-- **A tag whose release never published can be moved**: `git push origin
-  :refs/tags/vX.Y.Z`, tag the fixed commit, push. A failed release is run
-  again for the same tag from a fix branch with `gh workflow run
-  release.yml --ref BRANCH -f tag=vX.Y.Z` (cancel the tag's own rerun
-  first).
+- **A tag whose release never published can be moved** to the fixed
+  `main` commit. Verify the release is still unpublished and the old tag
+  hasn't moved. After pushing the corrected tag, run
+  `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. A tag push
+  alone does not start Release.
 - Flaky jobs seen: the iOS Simulator's check on a slow runner (look at the
   artifact's screenshot), the macOS server's asyncio timing test, macOS's
   `hdiutil verify` (EAGAIN). `gh run rerun ID --failed` after the run
