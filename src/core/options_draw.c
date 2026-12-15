@@ -153,6 +153,7 @@ static const char *update_name(void) {
 static const char *update_value(void) {
 	static char s[8];
 	if (update_state() == UPDATE_FAILED) return update_word(UW_FAILED);
+	if (update_state() == UPDATE_DOWNLOADED) return update_word(UW_DEB_VALUE);
 	if (update_state() != UPDATE_GETTING && update_state() != UPDATE_READY) return NULL;
 	snprintf(s, sizeof s, "%d%%", update_percent());
 	return s;
@@ -207,8 +208,7 @@ static void line_draw(int x0, int y, int kind, bool on) {
 	const char *value = kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) :
 		kind == LINE_UPDATE ? update_value() : NULL;
 	if (value) look_text(x0 + VALUE_R - look_text_width(value), y, value, LOOK_EDGE_HI, LOOK_SHADE, TEXT_LEFT);
-	bool chevron = kind != LINE_UPDATE || (update_state() != UPDATE_GETTING && update_state() != UPDATE_READY &&
-		(update_way() == UPDATE_WAY_INSTALL || update_way() == UPDATE_WAY_PAGE));
+	bool chevron = kind != LINE_UPDATE || update_way() == UPDATE_WAY_INSTALL || update_way() == UPDATE_WAY_PAGE || update_way() == UPDATE_WAY_DEB;
 	if (chevron) look_pointer(x0 + VALUE_R + 6, y + 1, 3, false, on ? LOOK_GOLD : LOOK_DIM);
 }
 
@@ -217,11 +217,13 @@ static void line_draw(int x0, int y, int kind, bool on) {
 static const char *update_note(void) {
 	static const UpdateWord ways[] = { [UPDATE_WAY_NONE] = UW_RELEASES_NOTE, [UPDATE_WAY_INSTALL] = UW_INSTALL_NOTE,
 		[UPDATE_WAY_PAGE] = UW_PAGE_NOTE, [UPDATE_WAY_RELEASES] = UW_RELEASES_NOTE, [UPDATE_WAY_ITCH] = UW_ITCH_NOTE,
-		[UPDATE_WAY_STORE] = UW_STORE_NOTE };
+		[UPDATE_WAY_STORE] = UW_STORE_NOTE, [UPDATE_WAY_DEB] = UW_DEB_NOTE };
 	UpdateState s = update_state();
 	/* (the 3DS's .3dsx: the game closes, and the player starts it again) */
 	bool again = update_way() != UPDATE_WAY_INSTALL || update_starts_again();
 	if (s == UPDATE_FAILED) return update_word(UW_FAILED_NOTE);
+	if (s == UPDATE_DOWNLOADED) return update_word(UW_DEB_LINE);
+	if (s == UPDATE_GETTING && update_way() == UPDATE_WAY_DEB) return update_word(UW_DEB_HIDDEN);
 	/* (found again after the last one did not go in) */
 	if (s == UPDATE_FOUND && !strcmp(update_missed(), update_version())) return update_word(UW_MISSED_NOTE);
 	if (s == UPDATE_GETTING || (s == UPDATE_READY && !again)) return update_word(again ? UW_GETTING_NOTE : UW_GETTING_END_NOTE);

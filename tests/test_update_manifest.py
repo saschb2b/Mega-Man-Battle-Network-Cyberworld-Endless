@@ -5,6 +5,7 @@ notes (the tagline, the summary, sections, headings, points; pictures,
 rules and tables left off) and from a made-up CHANGELOG where a release
 has no notes (headlines marked, sub-points kept, markdown and other
 letters left off), a long one cut at a heading with the rest named."""
+import hashlib
 import os
 import struct
 import sys
@@ -104,6 +105,18 @@ class Changes(unittest.TestCase):
 
     def test_none(self):
         self.assertEqual(update_manifest.changes('9.9.9', self.path, self.none), '')
+
+    def test_debian_package(self):
+        with tempfile.TemporaryDirectory() as folder:
+            name = 'cyberworld-endless_amd64.deb'
+            self.assertNotIn('deb', update_manifest.manifest('v9.9.9', folder, self.path)['files'])
+            with open(os.path.join(folder, name), 'wb') as f:
+                f.write(b'package')
+            files = update_manifest.manifest('v9.9.9', folder, self.path)['files']
+            self.assertEqual(files['deb'], {
+                'url': f'https://github.com/{update_manifest.REPO}/releases/download/v9.9.9/{name}',
+                'size': 7, 'sha256': hashlib.sha256(b'package').hexdigest(),
+            })
 
     def test_cut(self):
         """Past the limit the box gets the entries whole that fit, and a line naming the rest."""

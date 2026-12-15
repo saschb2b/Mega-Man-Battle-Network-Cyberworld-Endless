@@ -8,8 +8,9 @@ that page's QR code and any button goes back; and the last update's outcome
 (CYBERWORLD_UPDATE_PENDING, as settings.ini's update_pending says it) is told
 once: one that went in, and one that did not, whose box asks again though
 Later was said. The newer version is made up and served on this machine
-alone ({update}); the box's Yes, which would open the download page in a
-browser, is never pressed."""
+alone ({update}); the download page without a browser must still leave a way to
+get the file. The .deb lands in a test home's Downloads. A bad digest must
+leave a retry in the box, and a good one must never quit the game."""
 
 # (the game told where to look, and which version it counts as; settings:
 # a headless start reads settings.ini, where a Later and the switch are kept)
@@ -24,7 +25,85 @@ RELEASES = 'CYBERWORLD_UPDATE_WAY=releases ' + START
 WENT_IN = 'CYBERWORLD_UPDATE_PENDING=0.1.0 ' + START    # (the version this build counts as: it went in)
 NOT_IN = 'CYBERWORLD_UPDATE_PENDING=99.0.0 ' + START    # (newer than this build: it did not)
 
+DEB = 'HOME={dir} XDG_CONFIG_HOME={dir} CYBERWORLD_UPDATE_WAY=deb ' + START
+PACKAGE = DEB.replace('{update}', '{update}/deb')
+
 MANY = {
+    'deb-download-and-reopen': dict(START=PACKAGE, STEPS=[
+        MENU,
+        ('until', 'screen=update-box', 20000),
+        ('do', 'wait 30; shot; press A'),
+        ('until', 'update=downloaded', 20000),
+        ('do', 'wait 10; shot'),
+        ('expect', 'screen=update-box'),
+        ('expect', 'updateview=installer-failed'),  # no desktop in a headless game
+        ('expect', 'package=cyberworld-endless-99.0.0.deb'),
+        ('do', 'press B; wait 20; press SELECT; wait 40'),
+        ('expect', 'line=update'),
+        ('do', 'press A; wait 40'),
+        ('expect', 'updateview=saved'),
+        ('do', 'press A; wait 10'),
+        ('expect', 'updateview=installer-failed'),
+        ('do', 'press B; wait 10'),
+        ('expect', 'screen=options-game'),
+        ('restart', PACKAGE),
+        ('until', 'update=found', 20000),
+        MENU,
+        ('do', 'wait 60'),
+        ('expect', 'screen=title'),                # no false "not installed" and re-offer
+        ('do', 'press SELECT; wait 40; press A; wait 40; press A'),
+        ('until', 'update=downloaded', 20000),
+        ('expect', 'package=cyberworld-endless-99.0.0-2.deb'),  # first file left alone
+    ]),
+    'deb-no-downloads-folder': dict(START=PACKAGE.replace('HOME={dir} ', 'HOME={dir}/missing/home ', 1), STEPS=[
+        MENU,
+        ('until', 'screen=update-box', 20000),
+        ('do', 'wait 30; press A'),
+        ('until', 'update=failed', 20000),
+        ('expect', 'screen=update-box'),
+        ('expect', 'updatefailure=write'),
+    ]),
+    'deb-download-unavailable': dict(START=DEB.replace('{update}', '{update}/offline'), STEPS=[
+        MENU,
+        ('until', 'screen=update-box', 20000),
+        ('do', 'wait 30; press A'),
+        ('until', 'update=failed', 20000),
+        ('expect', 'updatefailure=transfer'),
+        ('do', 'press B; wait 20; press SELECT; wait 40'),
+        ('expect', 'line=update'),
+        ('do', 'press A; wait 40'),
+        ('until', 'update=failed', 20000),
+        ('expect', 'screen=update-box'),
+    ]),
+    'deb-retry-after-a-bad-checksum': dict(START=DEB.replace('{update}', '{update}/retry'), STEPS=[
+        MENU,
+        ('until', 'screen=update-box', 20000),
+        ('do', 'wait 30; press A'),
+        ('until', 'update=failed', 20000),
+        ('do', 'wait 10; shot'),
+        ('expect', 'screen=update-box'),
+        ('expect', 'updatefailure=check'),
+        ('do', 'press A'),
+        ('until', 'update=downloaded', 20000),
+        ('expect', 'package=cyberworld-endless-99.0.0.deb'),
+    ]),
+    'no-browser-keeps-the-update-on-screen': dict(START=DEB, STEPS=[
+        MENU,
+        ('until', 'screen=update-box', 20000),
+        ('do', 'wait 30; shot; press A; wait 20; shot'),
+        ('expect', 'screen=update-box'),
+        ('expect', 'updateview=browser-failed'),
+        ('do', 'press A; wait 10'),
+        ('expect', 'updatecode=shown'),
+        ('do', 'press B; wait 10; press B; wait 20'),
+        ('expect', 'updateview=notes'),
+        ('do', 'press B; wait 10'),
+        ('expect', 'screen=title'),
+        ('do', 'press SELECT; wait 40; press A; wait 40; press START; wait 10'),
+        ('expect', 'updateview=browser-failed'),
+        ('do', 'press B; wait 10; press B; wait 10'),
+        ('expect', 'screen=options-game'),
+    ]),
     'the-releases-way-shows-a-qr-code': dict(START=RELEASES, STEPS=[
         MENU,
         ('until', 'screen=update-box', 20000),
