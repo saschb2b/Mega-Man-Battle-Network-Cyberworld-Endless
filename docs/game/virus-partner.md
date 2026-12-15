@@ -41,8 +41,8 @@ informed the decision to let residents initiate visits and take naps.
 The owner's [DigiFarm reference](https://digimon.fandom.com/wiki/DigiFarm)
 led to a place that changes while MegaMan is away. An act gives the
 residents time to do something of their own. Finding a song on the Net
-gives the player a reason to take the long way home. These are memories
-of a dive. They grant no strength, demand no upkeep and have no deadline.
+gives the player a reason to take the long way home. The memories of a dive
+have no upkeep or deadline. A dance or a game can now count as care.
 
 - Each family on the BtlrCard has a spot on the grass. The tree line
   and walkable ground move together at five, ten and eighteen families.
@@ -84,6 +84,15 @@ frames' grace on each side. Missing costs nothing. Three hits leave
 another toy bobbing on the water, one for each game. A side trip or a
 reload leaves the host alone.
 
+The partners take one beat to reach the bank before scoring starts.
+They make room on the side where the player can see the full swing.
+Mettaur lifts its pick four frames before the next cycle, so the head
+comes down at frame 32. Gunner aims, fires and settles. The toy keeps
+moving even after a miss. The bound key lights in the scoring window.
+The [sprite timing](../rom/virus-families.md) comes from each pose in
+the player's ROM. The same helmet that lifts for a swing covers a
+sleeping Mettaur on the lawn.
+
 ## The owner's decisions on 15 December 2026
 
 JACK-IN SETUP and the den both pick the same partner. Its chip takes
@@ -95,29 +104,61 @@ frames. The first balance pass measured two Mettaur waves or one three-shot
 Gunner burst in that window. The virus can take damage and sits out once
 deleted. Returning home restores HP.
 
-| Form | Earned in this run | MB |
-| --- | --- | --- |
-| V1 | First trip of the run | 4 |
-| V2 | Two battles with a successful call | 8 |
-| V3 | Five such battles unless the Rare branch opened | 12 |
-| SP | A Guardian finished by this V3 | 20 |
-| Rare | Two foes finished at V2, including on the fifth battle | 12 |
-| Rare 2 | Two more foes finished as Rare | 20 |
+### Growing up
 
-A finish belongs to the virus whose attack landed the deleting hit.
-Calls in the same battle count once toward battles. A form change adds
-the difference in max HP to a surviving partner. A new run starts at V1.
-The profile remembers the trips, calls, finishes, Guardians, forms and
-last ending of each family. In the [Square](../online/arena/overview.md),
-a carried call takes the best tier reached at full HP. The current form
-wins a tie. A shared dive sends each caller's own run HP and form.
+The owner's exception to the [meta rule](core-loop.md) is one lasting
+bond. A chosen form joins the next dive at full strength in that same
+Mega slot. Older diaries start with the best recorded form. In the
+[Square](../online/arena/overview.md) the highest tier comes at full HP,
+the current one winning a tie. A shared dive uses each caller's run HP
+and form.
+
+The tension is attachment across runs against mastery on a fresh dive.
+Care makes the return home matter. A feat asks the player to time the
+call in battle. [Chao evolution](https://chao-island.com/wiki/Evolution)
+suggested divergent paths. [DigiFarm's meals and training](https://www.bandainamcoent.com/news/digimon-story-time-stranger-what-you-need-to-know)
+and [Digimon Pendulum's conditions](https://humulos.com/digimon/pen/)
+suggested separating attention from combat. Here each goal is visible,
+the two branches stay open and a long absence costs nothing.
+
+- Two different kinds of care per evolution. Pet it, finish fetch, dance
+  to a favorite or win the pond game it hosts. Petting and fetch are
+  enough even with an empty Jukebox.
+- Spare Standard chips give one point. A family's preferred drop gives
+  two. Use its current form's drop, cycling to the next eligible one
+  when needed. The Pack lists that chip first and protects all three
+  folders by chip and code. Confirm each gift. The home checkpoint saves
+  the new count.
+- A feat needs a successful call and a win. Only deleting hits credited
+  to the partner count. The family remembers each feat, care activity
+  and meal across runs. Playing a learned form again is free.
+
+| Form | Feat for this branch | Food | MB |
+| --- | --- | --- | --- |
+| V1 | Family joins the BtlrCard | 0 | 4 |
+| V2 | At V1, score a KO or survive a Guardian win | 4 | 8 |
+| V3 | At V2 or higher, win against a Guardian with full partner HP | 6 | 12 |
+| Rare | Three partner KOs at V2 or higher | 6 | 12 |
+| SP | As V3, land the final hit on a Guardian | 8 | 20 |
+| Rare 2 | As Rare, score two KOs in one win | 8 | 20 |
+
+Grow shows the requirements. Left and Right browse reachable forms.
+Evolve spends the food shown and clears care for the next form. The
+family and the call change before the reveal starts. The owner's
+[opening sequence reference](https://www.youtube.com/watch?v=P2J0Lvs1rMM&t=15s)
+at 15 to 20 seconds suggested the rhythm. Contacts wrap behind and in
+front, colour drains, the palette turns under the silhouette, then
+the contacts fly apart. The new form lands and its name stays up.
+Start skips to that last pose.
 
 ### How to check it
 
-`tests/scenarios/virus_partner.py` enters through the guide, tests the
-two exits, switches family, saves on the lawn and earns Rare in four
-fights. It checks all four sizes, a toy left over a Guardian fight,
-two songs with different dancers and a fan crossing a full lawn.
+`tests/scenarios/virus_partner.py` enters through the guide, tests both
+exits, changes partners and saves on the lawn. Two wins leave Mettaur
+at V1. Care and gifts on another visit unlock its V2 reveal. Check the
+Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
+a toy left through a Guardian fight, two dances and a full lawn.
+`tests/test_core.c` exercises both evolution branches.
 The map uses a spare homepage with a working arrival table
 (88:01, or 88:05 when the layer occupies 01). The [battle hooks](../rom/virus-battler.md)
 track who made each attack. The deck carries one id per form starting

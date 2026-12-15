@@ -812,10 +812,17 @@ take a turn when you have something to do at home.
 You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
 one Mega slot. Play it with an open panel in your row for four seconds
 of help. A partner keeps its HP between battles and recovers at home.
-Only battles you call it into count. Two earn V2. Five earn V3, then a
-Guardian finish earns SP. Two finishes at V2 instead earn Rare, and two
-more earn Rare 2. Every new run starts at V1. The den remembers the
-forms you've reached, and the Net Square brings your best at full HP.
+Open **Grow** on its card. For V2, let your partner land a knockout or
+survive a Guardian fight you win. Back home, pet it and play fetch.
+Dancing to a favorite song or winning its pond game counts too. Pick
+two different activities, then give it spare Standard chips from the
+Pack. The favorite at the top earns double. Copies in folders stay put.
+
+Choose **Evolve** when all three rows are full. Later forms ask for
+different feats. Browse them with Left and Right. You can earn both
+branches and switch between forms you've learned. Progress carries
+over, and your chosen form starts the next run at full strength. In
+the Net Square your best form joins you at full HP.
 
 Where the run forks, stepping on the pink pad opens the ROUTE
 screen: a row for each way into the next act, its area and its guardian

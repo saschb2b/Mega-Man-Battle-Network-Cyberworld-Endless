@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "audio.h"
+#include "controls_prompt.h"
 #include "data.h"
 #include "extras.h"
 #include "extras_text.h"
@@ -457,11 +458,12 @@ static void note_draw(int x0, int y0) {
 	SDL_Rect r = look_info(x0 + WIN_X, y0 + NOTE_Y, WIN_W, NOTE_H, setup_word(SW_INFORMATION));
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
 	int x = r.x + 6, w = r.w - 12, end = r.y + 1 + NOTE_LINES * LOOK_LINE;
-	int y = look_wrapped(note, x, r.y + 1, w, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
+	int y = control_info(note, x, r.y + 1, w, NOTE_LINES);
 	for (int i = 0; i < nshut; ++i) {
 		int lines = look_text_width(shut[i]) <= w ? 1 : 2;
 		if (y + lines * LOOK_LINE > end) break;
-		y = look_wrapped(shut[i], x, y, w, lines, LOOK_DIM, LOOK_INK_SHADE);
+		if (shut[i][0] == '{') y = control_info(shut[i], x, y, w, lines);
+		else y = look_wrapped(shut[i], x, y, w, lines, LOOK_DIM, LOOK_INK_SHADE);
 	}
 }
 
@@ -617,7 +619,8 @@ void title_setup_describe(FILE *f) {
 
 void title_setup_draw(int x0, int y0) {
 	pet_panel_draw(x0, y0, setup_word(SW_TITLE));
-	look_band_hint(x0, y0, CORE_W, "START", setup_word(SW_START_HINT));
+	const char *jack = setup_word(SW_START_HINT);
+	control_hint(x0 + 230 - control_hint_width(BTN_START, jack), y0 + 1, BTN_START, jack);
 	tabs_draw(x0, y0);
 	SDL_Rect win = { x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H };
 	look_window(win.x, win.y, win.w, win.h, 0, true);

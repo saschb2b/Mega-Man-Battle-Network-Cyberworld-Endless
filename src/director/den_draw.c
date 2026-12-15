@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include "album.h"
+#include "bn6_families.h"
+#include "controls_prompt.h"
 #include "data.h"
 #include "director.h"
 #include "jukebox.h"
@@ -11,6 +13,16 @@
 #include "platform.h"
 #include "save.h"
 #include "text.h"
+
+/* A version advances a group of banks. One family can use several
+ * banks at once (docs/rom/virus-families.md). */
+int den_palette(int ai, int form) {
+	uint8_t stats[BN6_STATS_SIZE], traits[BN6_TRAITS_SIZE];
+	int id = partner_id(ai, form);
+	const uint8_t *v = enemy_triple(id);
+	if (!v || !enemy_raw(id, stats, traits)) return 0;
+	return SPRITE_PAL_GROUP + v[0] * traits[BN6_TRAITS_PALETTE];
+}
 
 static int hop(void) {
 	if (den.play <= 60) return 0;
@@ -26,7 +38,7 @@ static void portrait(int x, int y, const PartnerTrip *t) {
 		Sprite *me = sprite_get(SPR_BATTLE, 0);
 		sprite_draw_frame(me, 0, 0, x - 19, y - h / 3, false, 0, 0);
 	}
-	anim_draw(&den.pet, x + (den.play ? 16 : 0) - h / 2, y - h, false, t->form, 0);
+	anim_portrait(&den.pet, x + (den.play ? 14 : 0) - h / 2, y - 18 - h, den.play ? 33 : 44, den_palette(den.ai, t->form), 255);
 }
 
 static void tree(int x, int y, unsigned seen, int form) {
@@ -91,40 +103,43 @@ static void card(int x, int y, const PartnerTrip *t, const PartnerHistory *h) {
 }
 
 static void actions(int x, int y) {
-	static const char *const row[] = { "Play", "Team", "Diary" };
+	static const char *const row[] = { "Play", "Team", "Diary", "Grow" };
 	look_panel(x, y, 68, 88);
 	for (int k = 0; k < DEN_ACTIONS; ++k) {
-		int top = y + 13 + k * 24;
+		int top = y + 7 + k * 20;
 		bool on = den.action == k;
+		bool ready = k == DEN_GROW && partner_ready(den.ai, den_goal(den.ai));
 		if (on) look_cursor(x + 4, top + 2);
-		look_text(x + 17, top, row[k], on ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
+		look_text(x + 17, top, row[k], on || ready ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
+		if (ready) look_caps(x + 57, top + 3, "!", LOOK_GOLD, LOOK_PANEL_SHADE);
 	}
 }
 
-static void note(int x, int y, const PartnerTrip *t, const PartnerHistory *h) {
-	char line[128];
-	const char *title = den_note(line, sizeof line, t, h);
+void den_info(int x, int y, const char *title, const char *line) {
 	SDL_Rect f = look_info(x, y, 226, 46, "INFORMATION");
 	int w = look_caps_width(title) + 10;
 	look_tag(x + 223 - w, y + 1, w, 7, title, LOOK_BAND);
 	fill_rect(f.x + 1, f.y + 1, f.w - 2, f.h - 1, LOOK_PAGE);
-	look_wrapped(line, f.x + 6, f.y + 4, f.w - 12, 2, LOOK_INK, LOOK_INK_SHADE);
+	control_info(line, f.x + 6, f.y + 4, f.w - 12, 2);
 }
 
 void director_draw_den(void) {
 	if (jukebox_shown()) return;
 	den_music_news();
 	int x = P.core_x, y = P.core_y;
-	if (den.flash) {
-		anim_draw(&den.pet, x + 120, y + 75, false, partner_run()->family[den.ai].form, den.flash % 14 >= 9 ? FX_FLASH : 0);
-	}
 	if (!den.up) { den_walk_draw(); return; }
-	const PartnerTrip *t = &partner_run()->family[den.ai];
+	if (den.page == DEN_TRANSFORM) { den_evolve_draw(x, y); return; }
+	if (den.page) { den_grow_draw(x, y); return; }
+	PartnerTrip shown = partner_run()->family[den.ai];
+	shown.form = (uint8_t)partner_form_now(den.ai);
+	const PartnerTrip *t = &shown;
 	const PartnerHistory *h = &profile.den[den.ai];
 	look_screen(x, y, CORE_W, CORE_H, "VIRUS DEN");
-	look_hint(x + 156, y + 5, "L R", "FAMILY");
+	control_shoulders(x + 230, y + 1, "FAMILY");
 	card(x + 7, y + 17, t, h);
 	actions(x + 165, y + 17);
-	note(x + 7, y + 108, t, h);
+	char line[128];
+	const char *title = den_note(line, sizeof line, t, h);
+	den_info(x + 7, y + 108, title, line);
 	look_fade_in(x, y, CORE_W, CORE_H, den.ticks);
 }

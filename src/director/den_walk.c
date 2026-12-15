@@ -5,7 +5,9 @@
 #include <stdlib.h>
 #include "audio.h"
 #include "bn6_fields.h"
+#include "bn6_families.h"
 #include "bn6_expression.h"
+#include "controls_prompt.h"
 #include "emu.h"
 #include "hp_garden.h"
 #include "pet_look.h"
@@ -161,7 +163,7 @@ void den_walk_play(int ai) {
 void den_toss_or_pat(int ai) {
 	Resident *r = find(ai);
 	if (W.fetch) { den_whistle(); return; }
-	if (!r || ai != W.lead) { den_walk_play(ai); return; }
+	if (!r || ai != W.lead) { den_walk_play(ai); partner_care(ai, CARE_PET); return; }
 	Point p = player();
 	int dir = p.u > 0 ? -1 : 1;
 	W.from = p;
@@ -219,6 +221,7 @@ static void fetch(Resident *r, Point p) {
 		r->joy = 36;
 	} else if (W.carrying && dist(r->pos, p) < 64 * 64) {
 		W.fetch = 0;
+		partner_care(r->ai, CARE_FETCH);
 		r->joy = 80;
 		audio_sfx(SFX_RECOVER);
 	}
@@ -248,16 +251,71 @@ static void destination(Resident *r, int k, Point p) {
 	}
 }
 
-static void pond_guest(Resident *r, Point p) {
-	Point seat = { r->ai == profile.host ? -62 : 46, -23 };
-	/* Come round the front of MegaMan to reach the opposite bank. */
-	bool crossing = (seat.u - p.u) * (r->pos.u - p.u) < 0;
-	if (crossing && r->pos.v < p.v + 36) r->to = (Point){ r->pos.u, p.v + 40 };
-	else if (crossing || abs(r->pos.u - p.u) < 30) r->to = (Point){ seat.u, p.v + 40 };
-	else r->to = seat;
-	r->nap = false;
-	if (den.pulse || den.smile) r->joy = 70;
-	if (!step(r, p)) r->left = r->ai != profile.host;
+/* Leave enough grass on either side of the timing mark for the
+ * partner's full reach. Mirror the whole game on the west bank. */
+void den_pond_seats(void) {
+	Point p = player();
+	den.facing = p.u < -27 ? -1 : 1;
+	den.shore = p.u - den.facing * 62;
+	for (int k = 0; k < W.n; ++k) {
+		Resident *r = &W.pet[k];
+		if (r->ai != 1 && r->ai != 23) continue;
+		r->nap = false;
+		r->joy = r->wait = 0;
+		r->to = r->pos;
+		anim_play(&r->anim, r->anim.spr, 0);
+	}
+}
+
+void den_pond_describe(FILE *f) {
+	const Resident *r = find(profile.host);
+	fprintf(f, "pond %d host %d bank %d game %d hits %d phase %d keepsakes %d pose %d frame %d\n",
+		profile.pond, profile.host, den.bank, den.game, den.hits, den.phase, profile.keepsakes,
+		r ? r->anim.anim : 0, r ? r->anim.frame : 0);
+}
+
+static void pond_guest(Resident *r) {
+	bool host = r->ai == profile.host;
+	int dir = den.facing;
+	int seat = host ? den.shore : den.shore + dir * 111;
+	/* A late arrival watches from the grass below a crowded bank. */
+	int feet = -21;
+	if (!host && (seat < -90 || seat > 66)) {
+		seat = den.shore + dir * 92;
+		feet = 14;
+	}
+	int span = POND_LEAD - 8;
+	int t = den.phase + POND_LEAD;
+	if (t < span) {
+		/* Both come round the near side of the player. A little
+		 * scamper ends with their feet planted for the wind-up. */
+		int bend = abs(seat - r->to.u) > 65 ? 48 : 0;
+		r->pos.u = r->to.u + (seat - r->to.u) * t / span;
+		r->pos.v = r->to.v + (feet - r->to.v) * t / span + 4 * bend * t * (span - t) / (span * span);
+		r->left = r->to.u > seat;
+		r->step = t;
+		return;
+	}
+	r->pos = (Point){ seat, feet };
+	r->step = 0;
+	r->left = host ? dir < 0 : dir > 0;
+	if (host) den_pond_pose(&r->anim);
+	if ((!host && den.pulse == 23) || den.smile == 65) r->joy = 80;
+}
+
+/* A Mettaur actually pulls its helmet down for a nap. A whistle
+ * interrupts the nap with the same peek as waking on its own. */
+static void garden_pose(Resident *r) {
+	Anim *a = &r->anim;
+	int pose = 0;
+	if (r->ai == 1) {
+		if (r->nap) {
+			pose = a->anim == BN6_MET_COVER || (a->anim == BN6_MET_HIDE && a->done) ? BN6_MET_COVER : BN6_MET_HIDE;
+		} else if (a->anim == BN6_MET_HIDE || a->anim == BN6_MET_COVER || (a->anim == BN6_MET_PEEK && !a->done)) {
+			pose = BN6_MET_PEEK;
+		}
+	} else if (r->ai != 23) return;
+	if (pose != a->anim) anim_play(a, a->spr, pose);
 }
 
 static void wander(Resident *r, int k, Point p) {
@@ -314,7 +372,7 @@ void den_walk_frame(void) {
 	if (W.gathering && !den.concert) --W.gathering;
 	if (W.fetch && W.flight) --W.flight;
 	anim_update(&W.toy);
-	if (W.time % 73 == 0 || (den.game && (den.phase == 22 || den.pulse == 24))) anim_play(&W.glint, W.glint.spr, 8);
+	if (den.game ? den.phase == POND_BEAT - 1 || den.pulse == 24 : W.time % 73 == 0) anim_play(&W.glint, W.glint.spr, 8);
 	anim_update(&W.glint);
 	Point p = player();
 	den.cabinet = abs(p.u - DEN_JUKE_X - DEN_JUKE_Y) < 36 && abs(p.v - (DEN_JUKE_Y - DEN_JUKE_X) / 2) <= 23;
@@ -326,14 +384,23 @@ void den_walk_frame(void) {
 		Resident *r = &W.pet[k];
 		anim_update(&r->anim);
 		if (r->joy) --r->joy;
-		if (den.game && (r->ai == 1 || r->ai == 23)) pond_guest(r, p);
+		if (den.game && (r->ai == 1 || r->ai == 23)) pond_guest(r);
 		else if (r->ai == W.fetch) fetch(r, p);
 		else if (r->ai == W.lead) follow(r, p);
 		else wander(r, k, p);
+		if (!den.game) garden_pose(r);
 		int d = dist(p, r->pos);
 		if (den.concert && r->ai == den.ai && d < 85 * 85) den_music_remember();
 		if ((!W.fetch || W.fetch == r->ai) && d < best) { best = d; W.nearest = r->ai; }
 	}
+}
+
+static void ready_star(const Resident *r, int x, int y) {
+	int phase = (W.time + r->ai * 9) % 70;
+	if (phase >= 36 || !partner_ready(r->ai, den_goal(r->ai))) return;
+	int f = phase / 3;
+	Sprite *star = sprite_get(SPR_HIT, BN6_FX_SPARKLE);
+	if (f < sprite_frame_count(star, 8)) sprite_draw_frame(star, 8, f, x - 12, y - 25, false, 0, FX_HALF);
 }
 
 static void draw_pet(const Resident *r, int u, int v) {
@@ -345,25 +412,26 @@ static void draw_pet(const Resident *r, int u, int v) {
 		int bounce = r->ai == den.ai ? 11 + den.loud / 26 : r->called ? 2 + den.loud / 64 : 0;
 		h = t * (28 - t) * bounce / 196;
 	}
+	if (den.game && den.phase < -8 && (r->ai == 1 || r->ai == 23)) h = (r->step % 14) * (14 - r->step % 14) / 10;
 	if (W.fetch == r->ai) h = (r->step / 3 % 5) * 2;
-	const PartnerTrip *trip = &partner_run()->family[r->ai];
 	SDL_Color shade = rgba(24, 78, 55, 116);
 	fill_rect(x - 9, y - 2, 18, 4, shade);
 	fill_rect(x - 6, y - 3, 12, 1, shade);
 	fill_rect(x - 6, y + 2, 12, 1, shade);
 	bool flip = r->ai == 1 ? r->left : !r->left;
-	anim_draw(&r->anim, x, y - h, flip, trip->form, r->ai == 1 ? 0 : FX_HALF);
+	anim_draw(&r->anim, x, y - h, flip, den_palette(r->ai, partner_form_now(r->ai)), r->ai == 1 ? 0 : FX_HALF);
 	if (den.concert && r->ai == den.ai) {
 		int t0 = den.beat % 52;
 		sprite_draw_frame(W.heart, 4, 0, x + 10, y - 22 - h - t0 / 4, false, 0, FX_HALF);
 		if (t0 >= 18) sprite_draw_frame(W.heart, 4, 0, x - 9, y - 20 - h - (t0 - 18) / 2, false, 0, FX_HALF);
 	} else if (!den.concert && r->joy) sprite_draw_frame(W.heart, 4, 0, x + 10, y - 24 - (80 - r->joy) / 5, false, 0, FX_HALF);
 	else if (r->nap) look_caps(x + 6, y - 28 - W.time / 5 % 15, "Z", LOOK_PAGE, LOOK_GREEN_LO);
+	if (!den.concert && !den.game) ready_star(r, x, y - h);
 	if (W.fetch == r->ai && W.carrying) anim_draw(&W.toy, x + (r->left ? -12 : 12), y - 10 - h, false, 0, FX_HALF);
 }
 
 static void scenery(int u, int v) {
-	if (!W.glint.done) anim_draw(&W.glint, u + W.time / 73 * 41 % 124 - 52, v - 68 - W.time / 73 * 17 % 35, false, 0, 0);
+	if (!den.game && !W.glint.done) anim_draw(&W.glint, u + W.time / 73 * 41 % 124 - 52, v - 68 - W.time / 73 * 17 % 35, false, 0, 0);
 	if (!W.fetch || W.carrying) return;
 	int a = W.flight, b = TOSS - a;
 	int x = (W.from.u * a + W.target.u * b) / TOSS, y = (W.from.v * a + W.target.v * b) / TOSS;
@@ -372,23 +440,35 @@ static void scenery(int u, int v) {
 
 static void hints(int x, int y) {
 	if (den.concert) {
-		look_panel(x - 191, y, 189, 14);
-		look_text(x - 120, y + 1, den.playing->title, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
-		if (den.turns) {
-			look_arrow(x - 190, y + 3, false);
-			look_arrow(x - 58, y + 3, true);
+		int w = control_hint_width(BTN_B, "STOP");
+		int left = x - 176, span = 156 - w;
+		int over = look_text_width(den.playing->title) - span;
+		look_panel(x - 191, y, 189, 16);
+		if (over <= 0) look_text(left + span / 2, y + 2, den.playing->title, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
+		else {
+			int scroll = W.time / 3 % (over + 44) - 22;
+			SDL_Rect title = { left, y, span, 16 };
+			gfx_clip(&title);
+			look_text(left - (scroll < 0 ? 0 : scroll > over ? over : scroll), y + 2, den.playing->title, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
+			gfx_clip(NULL);
 		}
-		look_hint(x - 47, y + 3, "B", "STOP");
+		if (den.turns) {
+			look_arrow(x - 188, y + 4, false);
+			look_arrow(x - w - 18, y + 4, true);
+		}
+		control_hint(x - w - 6, y + 2, BTN_B, "STOP");
 		return;
 	}
 	if (den.game) return;
 	const char *action = den.cabinet ? "JUKEBOX" : den.bank ? den_pond_label() : (W.fetch || !W.nearest) ? "CALL" : W.lead == W.nearest ? "FETCH" : "PET";
-	int w = look_hint_width("A", action), l = look_hint_width("L", "CARD");
-	x -= w + l + look_hint_width("R", "EXIT") + 16;
-	fill_rect(x - 4, y, P.core_x + 240 - x + 4, 12, LOOK_GREEN_LO);
-	look_hint(x, y + 3, "A", action);
-	look_hint(x + w + 6, y + 3, "L", "CARD");
-	look_hint(x + w + l + 12, y + 3, "R", "EXIT");
+	int w = control_hint_width(BTN_A, action), l = control_hint_width(BTN_L, "CARD"), r = control_hint_width(BTN_R, "EXIT");
+	bool exit_fits = w + l + r + 22 <= 190;
+	int width = w + l + 15 + (exit_fits ? r + 7 : 0);
+	x -= width + 2;
+	look_panel(x, y, width, 16);
+	control_hint(x + 4, y + 2, BTN_A, action);
+	control_hint(x + w + 11, y + 2, BTN_L, "CARD");
+	if (exit_fits) control_hint(x + w + l + 18, y + 2, BTN_R, "EXIT");
 }
 
 void den_walk_draw(void) {
@@ -398,7 +478,7 @@ void den_walk_draw(void) {
 	gfx_clip(&box);
 	scenery(u, v);
 	den_music_station(u + DEN_JUKE_X + DEN_JUKE_Y, v + (DEN_JUKE_Y - DEN_JUKE_X) / 2, W.time);
-	den_pond_draw(u, v, &W.toy, &W.glint);
+	if (!den.game) den_pond_draw(u, v, &W.toy, &W.glint);
 	const Resident *order[RESIDENTS];
 	for (int k = 0; k < W.n; ++k) {
 		int i = k;
@@ -406,6 +486,7 @@ void den_walk_draw(void) {
 		order[i] = &W.pet[k];
 	}
 	for (int k = 0; k < W.n; ++k) draw_pet(order[k], u, v);
+	if (den.game) den_pond_draw(u, v, &W.toy, &W.glint);
 	hints(P.core_x + 240, P.core_y + 2);
 	den_pond_hints(P.core_x, P.core_y);
 	gfx_clip(NULL);

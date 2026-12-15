@@ -74,6 +74,13 @@ kind, each with its own look:
 | A screen that waits for a press says so in words | RESULT's `PRESS (A) BUTTON` |
 | Yes and No are asked in the chat box: both words in the chat font, the green triangle before the one chosen, neither coloured | A Chip Trader's "Insert 3 BtlChips?"; "Quit the Navi Customizer?" |
 
+In the Virus Den and JACK-IN SETUP, `controls_prompt.c` pairs the
+action with a raised key. It uses the live Controls binding for the last
+device, including remaps. The garden puts the key at the point of
+contact. Its face rises and turns gold for exactly the frames that score.
+The button returns to rest after one press. Information boxes keep two deliberate lines,
+with `{A}` and `{B}` for keys and `{<>}` for the page arrows.
+
 ## The cursor and the one action
 
 | Rule | Measured from |

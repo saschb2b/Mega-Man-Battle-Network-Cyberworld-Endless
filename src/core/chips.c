@@ -422,16 +422,21 @@ static void record6_make(int id, const uint8_t *table, const uint32_t blank[3], 
 	for (int k = 0; art && k < 3; ++k) put32(out + BN6_CHIP_ICON_PTR + 4 * k, art[k]);
 }
 
-/* Use the family's own drop for its picture and icon. Read the
- * unmodified drop row, independent of the run's reward modifiers. */
-static void call_record(int id, const uint8_t *table, uint8_t *out) {
-	int ai = partner_ai(id), form = partner_form(id);
-	int art = 1;
+/* The call's icon and its favourite food agree even with a reward modifier. */
+int chips_call_drop(int ai, int form) {
+	if (!partner_family(ai) || form < 0 || form >= PARTNER_FORMS || !R.data) return 0;
 	for (unsigned k = 0; k < ENEMY_DROPS; ++k) {
 		uint32_t n = (uint32_t)partner_id(ai, form) * ENEMY_DROPS + k;
 		unsigned v = rom_u16(rom_off(BN6_DROP_ROWS) + 2 * n);
-		if (v < 0x4000 && (v & 511) && (v & 511) < CHIPS_BN6_RECORDS) { art = (int)(v & 511); break; }
+		if (v < 0x4000 && (v & 511) && (v & 511) < CHIPS_BN6_RECORDS) return (int)(v & 511);
 	}
+	return 0;
+}
+
+static void call_record(int id, const uint8_t *table, uint8_t *out) {
+	int ai = partner_ai(id), form = partner_form(id);
+	int art = chips_call_drop(ai, form);
+	if (!art) art = 1;
 	memcpy(out, table + XREC_SIZE, XREC_SIZE);
 	memcpy(out + BN6_CHIP_ICON_PTR, table + XREC_SIZE * art + BN6_CHIP_ICON_PTR, 12);
 	memset(out, 0xFF, 4);

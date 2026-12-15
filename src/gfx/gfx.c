@@ -8,6 +8,7 @@
 #include "chips.h"
 #include "platform.h"
 #include "rom.h"
+#include "sprite_frame.h"
 
 /* The textures made from colours (sprites' frames, tiles, the font and
  * its lines) made again where lcd_canvas.h's correction came on or off
@@ -22,19 +23,6 @@ static void colours_follow(void);
  * list offsets, then delay and flags (0x80 last frame, 0x40 loop). Each
  * object is 5 bytes: tile, x, y, size|hflip<<6|vflip<<7, shape|bank<<4.
  * Compressed sprites (pointer bit 31) are LZ77 with a 4-byte prefix. */
-
-/* CachedFrame's part for a whole frame kept as pixels, for memory */
-#define RAW_PART (-1)
-
-typedef struct CachedFrame {
-	uint32_t frame_off;
-	int pal;
-	int part;         /* 0 whole frame, n: only its object n-1 */
-	SDL_Texture *tex;
-	uint32_t *raw;    /* ... or, drawn into memory (sprite_draw_into), its RGBA8888 pixels */
-	int ox, oy, w, h; /* bounds relative to origin */
-	struct CachedFrame *next;
-} CachedFrame;
 
 struct Sprite {
 	const uint8_t *base; /* points at the animation table */
@@ -180,6 +168,18 @@ static int frame_bounds(const uint8_t *obj, int part, int *minx, int *miny, int 
 #define OWN_PAL 0x4000000
 static const uint8_t *own_pal;
 
+static const uint8_t *frame_palette(const Sprite *s, const uint8_t *pals, int banks, int index, int pal) {
+	if (pal == OWN_PAL) return own_pal;
+	if (pal == SPRITE_WHITE) return NULL;
+	if (pal >= SPRITE_PAL_GROUP) {
+		size_t off = 32u * (unsigned)(index + pal - SPRITE_PAL_GROUP);
+		return (size_t)(pals - s->base) + off + 32 <= s->size ? pals + off : pals;
+	}
+	if (pal >= SPRITE_PAL_PAST) return pals + (pal - SPRITE_PAL_PAST) * 32;
+	if (pal >= SPRITE_ROM_PAL) return R.data + (pal - SPRITE_ROM_PAL);
+	return pals + (index + pal) % banks * 32;
+}
+
 static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) {
 	const uint8_t *b = s->base;
 	const uint8_t *tiles = b + le32(f);
@@ -208,10 +208,8 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int k = 0;
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		if ((o[4] & 3) > 2 || (part > 0 && k != part - 1)) continue;
-		int bank = ((o[4] >> 4) + pal) % banks;
-		const uint8_t *pl = pal == OWN_PAL ? own_pal : pal >= SPRITE_PAL_PAST ? pals + (pal - SPRITE_PAL_PAST) * 32
-			: pal >= SPRITE_ROM_PAL && pal != SPRITE_WHITE ? R.data + (pal - SPRITE_ROM_PAL) : pals + bank * 32;
-		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pal == SPRITE_WHITE ? NULL : pl);
+		const uint8_t *pl = frame_palette(s, pals, banks, o[4] >> 4, pal);
+		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pl);
 	}
 	cf->ox = minx; cf->oy = miny; cf->w = W; cf->h = H;
 	/* (kept as pixels for memory: ARGB to RGBA, colour 0 left 0) */
@@ -230,7 +228,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	return cf;
 }
 
-static CachedFrame *get_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
+CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
 	if (part != RAW_PART) colours_follow();
 	const uint8_t *f = frame_ptr(s, anim, frame);
 	if (!f) return NULL;
@@ -244,7 +242,7 @@ static CachedFrame *get_frame_part(Sprite *s, int anim, int frame, int pal, int 
 	return c;
 }
 
-static CachedFrame *get_frame(Sprite *s, int anim, int frame, int pal) { return get_frame_part(s, anim, frame, pal, 0); }
+static CachedFrame *get_frame(Sprite *s, int anim, int frame, int pal) { return gfx_frame_part(s, anim, frame, pal, 0); }
 
 void anim_play(Anim *a, Sprite *s, int anim) {
 	a->spr = s;
@@ -575,7 +573,7 @@ static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
 static bool raw_tile_on(void) { return raw.px != NULL; }
 
 void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
-	CachedFrame *c = raw.px ? get_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
+	CachedFrame *c = raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
 	if (!c || !c->raw) return;
 	x += c->ox * scale;
 	y += c->oy * scale;

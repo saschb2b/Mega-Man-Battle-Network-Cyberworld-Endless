@@ -9184,6 +9184,43 @@ static void test_area_views(void) {
  * family complete at DATA_COMPLETE of any version, its versions those
  * deleted; a checkpoint's tally read back counts no battle twice, and a
  * run left without its end is counted as the next begins. */
+static void test_partner_fork(void) {
+	PartnerGrowth *g = &profile.growth[1];
+	PartnerTrip *t = &partner_run()->family[1];
+	partner_care(1, CARE_POND);
+	partner_care(1, CARE_FETCH);
+	g->food = 6;
+	partner_battle(partner_current(), 59, 1, 2, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_ready(1, PET_V3) && !partner_ready(1, PET_RARE), "a wounded call and just two KOs");
+	partner_rest();
+	partner_battle(partner_current(), 60, 1, 0, FEAT_WIN | FEAT_BOSS);
+	CHECK(partner_ready(1, PET_V3) && !partner_target(1, PET_SP), "full HP on the Guardian, SP still locked");
+	partner_battle(partner_current(), 60, 1, 1, FEAT_WIN);
+	CHECK(partner_ready(1, PET_RARE) && partner_change(1, PET_V3), "both earned feats, the player picks V3");
+	CHECK(!partner_change(1, PET_RARE) && partner_target(1, PET_SP), "care and food spent once");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_FETCH);
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_change(1, PET_SP), "a Guardian win without the finishing blow");
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS | FEAT_LAST);
+	CHECK(partner_change(1, PET_SP) && t->form == PET_SP && t->guardians == 1, "the V3 partner scored the finish");
+	partner_care(1, CARE_FETCH);
+	partner_care(1, CARE_SONG);
+	g->food = 6;
+	CHECK(partner_change(1, PET_RARE) && t->form == PET_RARE, "the other branch stays open");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_SONG);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	CHECK(!partner_change(1, PET_RARE2), "separate finishes are not a double");
+	partner_battle(partner_current(), 40, 1, 2, FEAT_WIN);
+	CHECK(partner_change(1, PET_RARE2) && partner_current() == 773 && partner_best(1) == PET_RARE2, "a Rare double finish");
+	CHECK(partner_change(1, PET_V2) && partner_best(1) == PET_RARE2, "the Square keeps the highest form");
+	CHECK(partner_change(1, PET_SP) && partner_home_form(1) == PET_SP, "choosing a learned form persists");
+}
+
 static void test_virus_partner(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -9195,40 +9232,51 @@ static void test_virus_partner(void) {
 	CHECK(!partner_current(), "the BtlrCard opens the den");
 	profile.btlr_card = BTLR_CARD_HELD;
 	profile.btlr_data = 1u << 1 | 1u << 23;
+	for (int k = 0; k < PARTNER_FORMS; ++k) {
+		EnemyMoved e = { .stats = { (uint8_t)(40 + 20 * k) } };
+		CHECK(enemy_moved_set(partner_id(1, k), &e), "a known max HP for form %d", k);
+	}
 	partner_choose(1, 1);
 	int chip = partner_current();
 	CHECK(chip == 768 && partner_next(1, 1, false) == 23 && partner_next(23, 1, true) == 0,
 	      "only recorded families and none");
-	partner_battle(chip, 0, 0, 0, false);
-	partner_battle(chip, 0, 2, 2, false);
+	partner_battle(chip, 40, 0, 0, FEAT_WIN);
+	partner_battle(chip, 40, 2, 0, FEAT_WIN);
 	PartnerTrip *t = &partner_run()->family[1];
 	CHECK(t->battles == 1 && t->calls == 2 && !t->form, "a call counts once per battle");
-	partner_battle(chip, 0, 1, 1, false);
-	CHECK(t->form == PET_V2 && !t->branch && !t->hp, "evolving neither revives nor carries finishes into V2");
+	PartnerGrowth *g = &profile.growth[1];
+	partner_battle(chip, 0, 1, 1, 0);
+	CHECK(!g->feats && !t->hp && !t->form, "a loss gives no feat, two battles give no form");
+	partner_rest();
+	partner_battle(chip, 27, 1, 1, FEAT_WIN);
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_PET);
+	g->food = 4;
+	CHECK(partner_care_count(1) == 1 && !partner_change(1, PET_V2), "the same pat counts once");
 	partner_choose(23, 25);
-	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25, "change at home");
+	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25 && !partner_ready(23, PET_V2), "change at home");
 	partner_choose(1, 1);
-	partner_battle(partner_current(), 0, 1, 1, false);
 	battle_data_save();
 	battle_data_load(72);
 	CHECK(!partner_current(), "the same profile's other seed does not carry the call");
 	battle_data_load(71);
-	CHECK(t->form == PET_V2 && t->branch == 1 && partner_current() == 769, "return with the first finish");
-	partner_battle(partner_current(), 0, 1, 1, false);
-	CHECK(t->form == PET_RARE && !t->branch, "two V2 finishes");
-	partner_battle(partner_current(), 0, 1, 2, false);
-	CHECK(t->form == PET_RARE2, "two more finishes");
+	partner_care(1, CARE_SONG);
+	CHECK(t->hp == 27 && partner_ready(1, PET_V2) && !partner_change(1, PET_RARE), "a song counts and cannot skip a form");
+	CHECK(partner_change(1, PET_V2) && t->hp == 60 && !g->food && !g->care && !partner_change(1, PET_V2), "one reveal");
+	partner_battle(769, 19, 1, 0, FEAT_WIN);
 	partner_record(partner_run(), PET_WON);
 	battle_data_run_end();
 	profile.last_partner = 1;
 	run.seed = 72;
 	battle_data_begin(run.seed);
-	CHECK(partner_current() == chip && partner_best(1) == PET_RARE2 && profile.den[1].runs == 1 &&
-	      profile.den[1].calls == 6 && profile.den[1].finishes == 7, "the Square remembers, a run starts at V1");
-	for (int k = 0; k < 5; ++k) partner_battle(partner_current(), 0, 1, 0, false);
-	CHECK(t->form == PET_V3 && t->battles == 5, "the long branch");
-	partner_battle(partner_current(), 0, 1, 1, true);
-	CHECK(t->form == PET_SP && t->guardians == 1, "a V3 guardian finish");
+	CHECK(partner_current() == 769 && t->hp == 60 && !t->calls && profile.den[1].runs == 1 &&
+	      profile.den[1].calls == 5 && profile.den[1].finishes == 2, "full strength in a new run, fresh tally");
+	test_partner_fork();
+	profile.den[23].high = PET_RARE;
+	profile.den[23].forms = 19;
+	partner_choose(23, 2);
+	CHECK(partner_current() == 904, "a pre-growth diary starts at its best form");
+	for (int k = 0; k < PARTNER_FORMS; ++k) enemy_moved_set(partner_id(1, k), NULL);
 	data_blob.n = offsetof(DataTally, partner);
 	battle_data_load(72);
 	CHECK(!partner_current(), "a pre-den checkpoint has no partner");

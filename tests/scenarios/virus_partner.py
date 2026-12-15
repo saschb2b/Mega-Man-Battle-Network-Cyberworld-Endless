@@ -55,6 +55,7 @@ MANY = {
             ('do', 'press A; wait 110'), ('expect', 'songs~concert 1 fan 1'), ('expect', 'danced=1 8'),
             ('do', 'press RIGHT; wait 115'), ('expect', 'songs~concert 1 fan 23'), ('expect', 'danced=23 21'),
             ('do', 'press B; wait 36'), ('expect', 'songs~concert 0'),
+            ('do', 'press L; wait 20'), ('expect', 'growth~23 care 4'), ('do', 'press B; wait 20'),
         ] + BACK,
     ),
     'distant-fan': dict(
@@ -78,10 +79,11 @@ MANY = {
             ('until', 'where=town', 10000), ('expect', 'pond~2 host 1'),
             ('restart', HOME),
         ] + ENTER[:4] + BANK + [
-            ('do', 'press A; wait 20'), ('expect', 'pond~game 1 hits 0 phase 32'),
+            ('do', 'press A; wait 68'), ('expect', 'pond~game 1 hits 0 phase 16'), ('expect', 'pond~pose 1 frame 6'),
+            ('do', 'wait 16'), ('expect', 'pond~game 1 hits 0 phase 32'), ('expect', 'pond~pose 1 frame 11'),
             ('do', 'press A; wait 52; press A; wait 52; press A; wait 44'),
             ('expect', 'pond~game 1 hits 3'), ('expect', 'pond~keepsakes 1'),
-            ('do', 'wait 72'), ('expect', 'pond~game 0'),
+            ('do', 'wait 72'), ('expect', 'pond~game 0'), ('expect', 'pond~pose 0 frame 0'),
             ('restart', HOME), ('do', 'wait 450'), ('expect', 'pond~keepsakes 1'),
         ],
     ),
@@ -134,12 +136,51 @@ MANY = {
         ] + BACK,
     ),
     'growth': dict(
-        GUARDS="Four battles. Only the Mettaur's own finishes at V2 count toward Rare.",
+        GUARDS="Two finishes alone change nothing. Pet and play fetch, give two favorite chips, then evolve "
+               "at home. CONTINUE keeps the new call, and a fresh run starts with it at full strength.",
         START=HOME,
         STEPS=ENTER + TEAM + BACK + LAYER
         + call(768, 'form V1 battles 1 calls 1 finishes 1')
-        + call(768, 'form V2 battles 2 calls 2 finishes 2')
-        + call(769, 'form V2 battles 3 calls 3 finishes 3')
-        + call(769, 'form Rare battles 4 calls 4 finishes 4'),
+        + call(768, 'form V1 battles 2 calls 2 finishes 2')
+        + [('restart', HOME.replace('seed 3', 'seed 5'))] + ENTER + [
+            ('do', 'press A; wait 18; press A; wait 130'),
+            ('do', 'chip 131 A 1; chip 131 A 1; wait 5; press L; wait 25'),
+            ('expect', 'growth~1 care 3 food 0 feats 2'),
+            ('do', 'press A; wait 12; press A; wait 15'), ('expect', 'partner~1 chip 768 A'),
+            ('do', 'press DOWN; wait 8; press DOWN; wait 8; press A; wait 12'),
+            ('do', 'press DOWN; wait 8; press A; wait 12'), ('expect', 'feed~id 131 code 0'),
+            ('keep', 'chips'), ('keep', 'folder'), ('do', 'press A; wait 12; press B; wait 12'),
+            ('same', 'chips'), ('do', 'press A; wait 12; press A; wait 12'),
+            ('same', 'folder'), ('expect', 'growth~1 care 3 food 2 feats 2'),
+            ('do', 'press A; wait 12; press A; wait 12'), ('same', 'folder'),
+            ('expect', 'growth~1 care 3 food 4 feats 2 rare 0 page 1 goal V2 row 3'),
+            ('do', 'press A; wait 110'), ('expect', 'growth~page 4 goal V2'),
+            ('expect', 'partner~1 chip 769 A hp 80 form V2'), ('do', 'wait 180'),
+            ('expect', 'growth~scene 245'), ('do', 'press A; wait 16'),
+            ('expect', 'growth~1 care 0 food 0'), ('expect', 'den~1 action 2'),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', 'place=Virus Den', 1200), ('do', 'wait 120'), ('expect', 'partner~1 chip 769 A hp 80 form V2'),
+            ('restart', '--scene setup --seed 13 --dev viruses=1'),
+            ('do', 'wait 60; press START; wait 150; mash A 480; wait 30'),
+            ('expect', 'partner~1 chip 769 A hp 80 form V2'),
+        ],
+    ),
+    'spare': dict(
+        GUARDS="None of the folder is food. One ordinary spare gives one point, even across a reload.",
+        START=HOME,
+        STEPS=ENTER + [
+            ('do', 'press L; wait 20; press DOWN; wait 10; press DOWN; wait 10; press A; wait 10'),
+            ('do', 'press DOWN; wait 10; press A; wait 10'), ('expect', 'feed~of 0'),
+            ('do', 'press B; wait 12; press B; wait 12; press B; wait 15; chip 1 B 1; wait 12'),
+            ('do', 'press L; wait 20; press DOWN; wait 10; press DOWN; wait 10; press A; wait 10'),
+            ('do', 'press DOWN; wait 10; press A; wait 10'), ('expect', 'feed~of 2 id 1 code 0'),
+            ('keep', 'folder'), ('do', 'press A; wait 8; press A; wait 20'),
+            ('same', 'folder'), ('expect', 'growth~1 care 0 food 1 feats 0'), ('expect', 'chips=31'),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', 'place=Virus Den', 1200), ('do', 'wait 120; press L; wait 20'),
+            ('expect', 'growth~1 care 0 food 1 feats 0'), ('expect', 'chips=31'), ('same', 'folder'),
+        ],
     ),
 }

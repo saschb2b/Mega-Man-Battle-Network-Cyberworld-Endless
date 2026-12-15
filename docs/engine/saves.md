@@ -127,7 +127,11 @@ and the last setup choice to the profile (1,684 to 2,408 bytes). The
 [Jukebox](../game/pet.md#the-jukebox) and garden take it to 3,208 bytes.
 Each cartridge has 64 slots for the layer seed of a find. The last 32
 bytes hold a song per family and the pond's toy, host and keepsakes.
-Older profiles read the new fields as zero. The current trips travel
+The den's growth records take the profile to 3,360 bytes. Starting at
+3,208, each of 30 indices has five bytes for care, food, feats, Rare
+finishes and the chosen form. Two alignment bytes follow. Older profiles
+read the new fields as zero. With no choice yet, a family uses the best
+form already in its diary. The current trips travel
 with the run in `run.data` (516 to 1,000 bytes).
 The shorter tally still loads with the partner portion clear. The
 checkpoint's run structure and magic stay the same.

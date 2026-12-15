@@ -1,5 +1,4 @@
-/* A visit to the den. The map's residents are the door. No feeding
- * schedule or bonuses. A call joins the folder only on confirmation. */
+/* A visit to the den. A call joins the folder only on confirmation. */
 #include "den.h"
 
 #include <stdio.h>
@@ -39,7 +38,6 @@ static void return_home(void) {
 
 void home_den_frame(void) {
 	den.visible = false;
-	if (den.flash) { --den.flash; anim_update(&den.pet); }
 	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	if (home_in_den()) {
 		int dx = bn6_player_x() - DEN_EXIT_X, dy = bn6_player_y() - DEN_EXIT_Y;
@@ -82,17 +80,13 @@ uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 	return keys & ~(KEY_A | KEY_L | KEY_R);
 }
 
-void den_grown(void) {
-	show_family(partner_run()->active);
-	den.flash = 60;
-}
-
 bool director_den_shown(void) { return den.up || den.concert || den.game; }
 
 static void play(void) {
 	PartnerTrip *t = &partner_run()->family[den.ai];
 	if (t->visits < UINT8_MAX) ++t->visits;
 	den_walk_play(den.ai);
+	partner_care(den.ai, CARE_PET);
 	den.play = 100;
 	den.joined = 0;
 	audio_sfx(SFX_SELECT);
@@ -112,6 +106,7 @@ static void choose(void) {
 
 static void act(void) {
 	if (den.action == DEN_PLAY) { play(); return; }
+	if (den.action == DEN_GROW) { den_grow_open(); return; }
 	if (den.action == DEN_STORY) { den.action = DEN_PLAY; audio_sfx(SFX_CANCEL); return; }
 	den.editing = true;
 	den.joined = den.play = 0;
@@ -139,6 +134,7 @@ void director_den_keys(uint32_t keys) {
 	uint32_t now = keys & ~den.was;
 	den.was = keys;
 	if (den.ticks < 8) return;
+	if (den.page) { den_grow_keys(now); return; }
 	int d = now & (KEY_RIGHT | KEY_R) ? 1 : now & (KEY_LEFT | KEY_L) ? -1 : 0;
 	if (now & KEY_B) { cancel(); return; }
 	if (den.editing) {
@@ -163,12 +159,13 @@ void director_den_shut(void) { den_music_stop(); den = (Den){ 0 }; }
 
 void home_den_describe(FILE *f) {
 	den_music_describe(f);
+	if (den.up) den_grow_describe(f);
 	const PartnerRun *p = partner_run();
 	if (home_in_den()) {
 		fprintf(f, "garden near %d\n", den_nearest());
 		fprintf(f, "habitat %d\n", den_stage() + 1);
 	}
-	fprintf(f, "pond %d host %d bank %d game %d hits %d phase %d keepsakes %d\n", profile.pond, profile.host, den.bank, den.game, den.hits, den.phase, profile.keepsakes);
+	den_pond_describe(f);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
 	int chip = partner_current();
 	if (chip) {

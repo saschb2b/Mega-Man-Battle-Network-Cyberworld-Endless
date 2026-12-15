@@ -250,6 +250,7 @@ typedef struct {
 	 * Zero is uncollected. The den keeps its projects between runs. */
 	uint32_t songs[192];
 	uint8_t danced[PARTNER_FAMILIES], pond, host, keepsakes;
+	PartnerGrowth growth[PARTNER_FAMILIES + 1];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

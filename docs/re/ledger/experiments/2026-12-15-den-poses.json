@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-15",
+  "name": "Version palettes and two pond games",
+  "result": "Gregar USA, list 1. Across 27 card families, applying the traits palette step per version before the OBJ bank gave six distinct first-pose palettes apiece. Slot 1 animation 1 takes 63 ticks with contact starting at tick 36. Animations 2 to 4 cover and uncover the face. Slot 23 animations 1 to 3 aim, fire in a 14-tick loop and recover.",
+  "meaning": "The den uses the learned form's own colours and times the landing to the pick. Verify with the frame walk in docs/rom/virus-families.md and the pond scenario.",
+  "link": null
+}

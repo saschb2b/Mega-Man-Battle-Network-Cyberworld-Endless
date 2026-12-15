@@ -91,9 +91,11 @@ void partner_start_battle(void) {
 	partner_call_begin(chip, chip ? p->family[p->active].hp : 0);
 }
 
-void partner_end_battle(bool guardian) {
+void partner_end_battle(bool won, bool guardian) {
 	PartnerResult r = partner_call_result();
 	if (!r.calls || r.chip != partner_current()) return;
-	partner_battle(r.chip, r.hp, r.calls, r.finishes, guardian && r.navi);
+	int result = won ? FEAT_WIN : 0;
+	if (won && guardian) result |= FEAT_BOSS | (r.navi ? FEAT_LAST : 0);
+	partner_battle(r.chip, r.hp, r.calls, r.finishes, result);
 	partner_equip();
 }

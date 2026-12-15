@@ -22,6 +22,7 @@
 #include "xchips_registry.h"
 
 #define CHIPS_CALL_DESC 64
+int chips_call_drop(int ai, int form);
 /* Change the registry's one active call. Returns its live description
  * to copy into the core at the same offset. */
 const uint8_t *chips_call(int id, int code, int hp, int max, int battles, int finishes);

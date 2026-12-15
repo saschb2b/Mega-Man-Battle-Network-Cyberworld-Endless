@@ -104,6 +104,7 @@ void den_music_stop(void) {
 void den_music_remember(void) {
 	if (den.beat < 18 || !den.ai || den.dancer) return;
 	den.dancer = den.ai;
+	partner_care(den.ai, CARE_SONG);
 	uint8_t tune = (uint8_t)(album_slot(den.playing) + 1);
 	if (profile.danced[den.ai - 1] == tune) return;
 	profile.danced[den.ai - 1] = tune;

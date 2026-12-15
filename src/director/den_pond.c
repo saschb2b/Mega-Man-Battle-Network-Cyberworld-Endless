@@ -4,13 +4,15 @@
 
 #include <stdlib.h>
 #include "audio.h"
+#include "bn6_families.h"
+#include "controls_prompt.h"
 #include "emu.h"
 #include "director_home.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "save.h"
 
-enum { MET = 1, GUNNER = 23, PERIOD = 64, HIT = 9, PASSES = 3 };
+enum { MET = 1, GUNNER = 23, HIT = 9, PASSES = 3 };
 
 /* Called for a Guardian's return only. Keep the last host on a visit
  * back from a side trip or CONTINUE. */
@@ -30,11 +32,12 @@ void den_pond_frame(int u, int v) {
 	if (den.misses) --den.misses;
 	if (den.pulse) --den.pulse;
 	if (den.smile) --den.smile;
-	den.phase = (den.phase + 1) % PERIOD;
+	if (++den.phase >= POND_PERIOD) den.phase = 0;
 }
 
 static void leave(void) {
 	den.game = false;
+	den.phase = 0;
 	den.release = ~0u;
 	den.misses = den.pulse = den.smile = den.news = 0;
 }
@@ -54,11 +57,13 @@ void den_pond_play(void) {
 	}
 	den.hits = den.misses = den.pulse = 0;
 	den.game = true;
+	den.phase = -POND_LEAD;
+	den_pond_seats();
 	den.was = ~0u;
 	audio_sfx(SFX_CONFIRM);
 }
 
-static bool on_beat(void) { return abs(den.phase - PERIOD / 2) <= HIT; }
+static bool on_beat(void) { return abs(den.phase - POND_BEAT) <= HIT; }
 
 void den_pond_keys(uint32_t now) {
 	if (now & KEY_B) { leave(); return; }
@@ -67,9 +72,10 @@ void den_pond_keys(uint32_t now) {
 		if (on_beat()) {
 			den.pulse = 24;
 			den.misses = 0;
-			audio_sfx(profile.host == MET ? SFX_PICKAXE : SFX_BUSTER);
+			audio_sfx(SFX_SELECT);
 			if (++den.hits == PASSES) {
 				den.smile = 100;
+				partner_care(profile.host, CARE_POND);
 				profile.keepsakes |= profile.host == MET ? 1 : 2;
 				profile_save();
 			}
@@ -79,32 +85,78 @@ void den_pond_keys(uint32_t now) {
 		}
 	}
 	den_walk_frame();
+	if (den.phase == POND_BEAT && (!den.smile || den.smile > 80))
+		audio_sfx(profile.host == MET ? SFX_PICKAXE : SFX_BUSTER);
 	if (den.smile == 74) audio_sfx(SFX_RECOVER);
 }
 
-/* The bank sits at the top of a 240x160 picture. Keep the target over
- * water, between the pads and below the window's top edge. */
-static void pass(int x, int y, const Anim *toy, const Anim *glint) {
-	int at = den.hits * 25 - 38;
-	int d = den.phase - PERIOD / 2;
-	int height = 0, dx = 0;
-	if (den.pulse) {
-		dx = -25 * den.pulse / 24;
-		height = den.pulse * (24 - den.pulse) / 10;
-	} else if (!den.smile) {
-		if (profile.host == MET) height = abs(d) * 2 / 3;
-		else dx = (den.hits & 1 ? -d : d) * 2;
-		look_arrow(x + at - 17, y - 7, true);
-		look_arrow(x + at + 10, y - 7, false);
+/* Use the sprite's own durations. The pick reaches the toy 36 ticks
+ * into the swing, so start it four ticks before each new beat. */
+void den_pond_pose(Anim *pose) {
+	int t = den.phase;
+	int windup = POND_BEAT - BN6_MET_IMPACT;
+	if (profile.host == MET) {
+		if (!den.smile && (t == windup || t == POND_PERIOD + windup))
+			anim_play(pose, pose->spr, BN6_MET_SWING);
+		else if (pose->done && pose->anim) anim_play(pose, pose->spr, 0);
+	} else {
+		if (!den.smile && t == POND_BEAT - 24) anim_play(pose, pose->spr, BN6_GUN_AIM);
+		if (t == POND_BEAT && pose->anim == BN6_GUN_AIM) anim_play(pose, pose->spr, BN6_GUN_BURST);
+		if (t == POND_BEAT + 14 && pose->anim == BN6_GUN_BURST) anim_play(pose, pose->spr, BN6_GUN_REST);
+		if (pose->anim == BN6_GUN_REST && pose->done) anim_play(pose, pose->spr, 0);
 	}
-	anim_draw(toy, x + at + dx, y - height, false, 0, FX_HALF);
-	if (den.pulse || den.smile || on_beat())
-		anim_draw(glint, x + at, y - 5, false, 0, 0);
+}
+
+/* Keep the toy in flight even on a miss. Mettaur bounces it off
+ * the head of the pick. Gunner sends it skimming across the water. */
+static void pass(int u, int v, const Anim *toy, const Anim *glint) {
+	bool met = profile.host == MET;
+	int dir = den.facing, d = den.phase - POND_BEAT;
+	int x = u + den.shore + dir * (met ? 24 : 19);
+	int y = v - (met ? 22 : 36);
+	int bx = u - 16, by = v - 50;
+	int age = den.smile ? 100 - den.smile : 0;
+	int a = den.phase < 0 ? 32 : abs(d);
+	int arc = 1024 - (32 - a) * (32 - a);
+	int height = met ? 40 : 13;
+	int tx = x + dir * (met ? arc * 12 / 1024 : a * 2);
+	int ty = y - height * arc / 1024;
+	if (den.phase < 0) {
+		int t = den.phase + POND_LEAD;
+		tx = bx + (tx - bx) * t / POND_LEAD;
+		ty = by + (ty - by) * t / POND_LEAD - t * (POND_LEAD - t) / 90;
+	} else if (age > 14) {
+		/* Ease the final toss back to its spot on the water. */
+		int t = age - 14;
+		if (t > 24) t = 24;
+		tx += (bx - tx) * t / 24;
+		ty += (by - ty) * t / 24;
+	}
+	if (!den.smile && den.phase >= -10) {
+		bool lit = on_beat() && !den.pulse;
+		int w = control_key_width(BTN_A);
+		int k = x - w / 2;
+		if (dir > 0 && w > 26) k -= (w - 26) / 2;
+		if (dir < 0 && w > 26) k += (w - 26) / 2;
+		control_key(k, v - 14 - (lit ? 2 : 0), BTN_A, lit);
+		look_arrow(k - 10, v - 12, true);
+		look_arrow(k + w + 3, v - 12, false);
+	}
+	if ((!den.smile || age < 22) && (den.pulse || (d >= 0 && d < 12)) && !glint->done)
+		anim_draw(glint, x, y - 5, false, 0, 0);
+	/* A bright rim keeps the tiny blue toy legible over the pond. */
+	if (den.phase > -40 && age < 35) {
+		anim_draw(toy, tx - 1, ty, false, SPRITE_WHITE, FX_HALF);
+		anim_draw(toy, tx + 1, ty, false, SPRITE_WHITE, FX_HALF);
+		anim_draw(toy, tx, ty - 1, false, SPRITE_WHITE, FX_HALF);
+		anim_draw(toy, tx, ty + 1, false, SPRITE_WHITE, FX_HALF);
+	}
+	anim_draw(toy, tx, ty, false, 0, FX_HALF);
 }
 
 void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint) {
 	int x = u - 8, y = v - 50;
-	if (den.game) { pass(x, y, toy, glint); return; }
+	if (den.game) { pass(u, v, toy, glint); return; }
 	if (!profile.pond) {
 		if (!glint->done) anim_draw(glint, x - 20, y, false, 0, 0);
 		return;
@@ -119,12 +171,13 @@ void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint) {
 void den_pond_hints(int x, int y) {
 	if (den.concert) return;
 	if (den.game) {
-		look_panel(x + 54, y + 2, 182, 13);
-		look_hint(x + 60, y + 5, "A", profile.host == MET ? "TAP" : "CATCH");
-		look_hint(x + 181, y + 5, "B", "QUIT");
+		int w = control_hint_width(BTN_B, "QUIT") + 43;
+		int u = x + 238 - w;
+		look_panel(u, y + 2, w, 16);
+		control_hint(u + 37, y + 4, BTN_B, "QUIT");
 		char score[16];
 		snprintf(score, sizeof score, "%d/%d", den.hits, PASSES);
-		look_caps(x + 132, y + 6, score, den.misses ? LOOK_ORANGE : on_beat() ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE);
+		look_caps(u + 9, y + 7, score, den.misses ? LOOK_ORANGE : on_beat() ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE);
 	}
 	const char *line = den_pond_status();
 	if (!line) return;
