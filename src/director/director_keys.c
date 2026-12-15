@@ -452,7 +452,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	/* (turned to what A would talk to, the pad left alone for that frame so
 	 * the game does not turn him back; not in the town, where A also reads
 	 * the doors and signs Lan faces) */
-	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping;
+	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping && (D.town || !boss_cinematic());
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
 	else if (a_pressed && !D.town && idle) keys = net_a(keys);
@@ -478,7 +478,7 @@ static void l_keys(bool pressed) {
 	if (pressed && can_l) {
 		l_taken();
 		/* (the arrow shows through the words and a few seconds after) */
-		if (talk_start(status_words(), FACE_MEGAMAN) && (D.town || !D.objs.guardian.navi || !boss_beaten() || boss_done())) {
+		if (talk_start(status_words(), FACE_MEGAMAN)) {
 			D.arrow_pending = true;
 			cinema_arrow(way_last(), 600);
 		}
@@ -553,7 +553,7 @@ static void map_close(uint32_t keys) {
  * the map's alone on a layer (a warp's frames too) */
 static uint32_t map_frame(uint32_t keys, bool chord) {
 	if (!D.active || D.town || !on_map()) { map_close(keys); return keys; }
-	if (D.warping || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
+	if (D.warping || boss_cinematic() || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
 	return map_keys(keys, chord);
 }
 

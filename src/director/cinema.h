@@ -22,6 +22,8 @@ void cinema_update(void);
  * this frame, shaken. */
 void cinema_offset(int *dx, int *dy);
 void cinema_draw(void);
+/* The spot (x,y,z) on the field in the current picture, including shake. */
+SDL_Point cinema_point(int x, int y, int z);
 /* The GBA keys that reach the game. */
 uint32_t cinema_keys(uint32_t keys);
 /* Off the map (a battle, a menu) the player always plays. */
@@ -52,11 +54,11 @@ int cinema_arrow_age(void);
  * where BN6's camera draws him, clear of him and of an open chat box. */
 void cinema_arrow_quiet(bool quiet);
 /* A guardian's title card: `top` over its name, large, and `epithet`. */
-void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames);
-/* A super boss's title card (docs/game/bosses/super-bosses.md): the picture
- * darkened, a taller band with double edges in his colour, `top` over his
- * name, larger and heavier, `sub` under it (his form, the Net's bottom)
- * and `epithet`; held longer than a guardian's. */
+void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames, bool arena);
+/* Frames left on the guardian's title, for the pan back to MegaMan. */
+int cinema_title_left(void);
+/* A legend or super boss keeps his name over two lines in turn, the
+ * meeting (`sub`) and his epithet. See docs/game/bosses/super-bosses.md. */
 void cinema_title_grand(const char *top, const char *name, const char *sub, const char *epithet, SDL_Color accent, int frames);
 /* The picture fading to white over `in` frames, held white `hold`, and
  * back over `out` (a super boss's reveal, as BN6's own scenes fade): no

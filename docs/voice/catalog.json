@@ -847,6 +847,10 @@
    "header": "MegaMan at a portal (docs/world/home/): what he reads through the link of area `biome` (its data, never its name: he has not been there) and of `navi` its guardian (his signal named where MegaMan has battled him); `dark` the dark way into the Undernet, `sealed` that way still shut; `route` the way a special route found on a dark layer opened; `holds` what the way's first layer holds (fork_holds_in, its HOLDS_* bits: docs/world/level-design/fork-read.md).",
    "line": 72
   },
+  "home_words:home_snow_words": {
+   "header": "Their first step into December's snow.",
+   "line": 204
+  },
   "home_words:home_words": {
    "header": "Their words on arriving in Lan's HP, `beaten` the guardian just deleted (NULL unknown), the run at the next act's first layer; how many ways lead on (the pink pad's panel shows them, docs/game/ways-on.md), `sealed` a dark way standing shut beside them, `route` a special route's way among them (docs/game/liberation/special-routes.md).",
    "line": 16
@@ -3071,7 +3075,7 @@
    "comment": "home_words.h. Coming home after an act: MegaMan's relief and Lan's answer, one beat a box (docs/voice/rules.md), by how far the run has come; Lan's HP's portals and what MegaMan says of them.",
    "domain": "Lan's HP and the gate",
    "kind": "speech",
-   "lines": 60,
+   "lines": 61,
    "shows": [
     "screenshots/home-back.png",
     "screenshots/home-courier.png"
@@ -3763,7 +3767,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3206,
+  "boxes": 3208,
   "domains": {
    "Arena": {
     "files": [
@@ -3839,8 +3843,8 @@
      "src/director/home_words.c"
     ],
     "flagged": 1,
-    "lines": 92,
-    "speech": 89
+    "lines": 93,
+    "speech": 90
    },
    "Layers: dealers and finds": {
     "files": [
@@ -4136,7 +4140,7 @@
    "Lan": {
     "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 106,
+    "boxes": 107,
     "dots_per_box": 0.18,
     "end_ask": 0.2,
     "end_bang": 0.67,
@@ -4149,16 +4153,16 @@
      "Battle",
      "Dad"
     ],
-    "stutters": "1 box in 53",
+    "stutters": "1 box in 54",
     "words_per_box": 5.5
    },
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1169,
+    "boxes": 1170,
     "dots_per_box": 0.21,
     "end_ask": 0.04,
-    "end_bang": 0.49,
+    "end_bang": 0.48,
     "end_dots": 0.09,
     "openers": [
      "The",
@@ -4210,7 +4214,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2866,
+  "lines": 2867,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4455,7 +4459,7 @@
    "Lan": {
     "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 106,
+    "boxes": 107,
     "dots_per_box": 0.18,
     "end_ask": 0.2,
     "end_bang": 0.67,
@@ -4468,7 +4472,7 @@
      "Battle",
      "Dad"
     ],
-    "stutters": "1 box in 53",
+    "stutters": "1 box in 54",
     "words_per_box": 5.5
    },
    "MagnetMan": {
@@ -4512,10 +4516,10 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1169,
+    "boxes": 1170,
     "dots_per_box": 0.21,
     "end_ask": 0.04,
-    "end_bang": 0.49,
+    "end_bang": 0.48,
     "end_dots": 0.09,
     "openers": [
      "The",
@@ -4780,7 +4784,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2094
+  "speech": 2095
  },
  "version": 1,
  "conversations": [
@@ -4872,6 +4876,7 @@
   {"container":"home_words:home_door_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","id":"home_words:home_door_words","line":160,"lines":["home_words:home_door_words:0"],"speakers":["MegaMan"],"title":"L's words in Lan's house `words`, then where its front door is","when":"L's words in Lan's house `words`, then where its front door is (`door` from Lan, way_to's word)."},
   {"container":"home_words:home_hp_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","id":"home_words:home_hp_words","line":165,"lines":["home_words:home_hp_words:0","home_words:home_hp_words:1"],"speakers":["MegaMan"],"title":"MegaMan in Lan's HP the run's first time there","when":"MegaMan in Lan's HP the run's first time there: what it is, or, to a profile `taught` that, a word."},
   {"container":"home_words:home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","id":"home_words:home_courier_words","line":188,"lines":["home_words:home_courier_words:0","home_words:home_courier_words:1","home_words:home_courier_words:2","home_words:home_courier_words:3","home_words:home_courier_words:4","home_words:home_courier_words:5","home_words:home_courier_words:6"],"speakers":["Mr.Prog"],"title":"The courier in Lan's HP","when":"The courier in Lan's HP (docs/world/home/lans-hp.md, piece 2), a box each (a held request he settles, job_courier_script): the `n_offers` requests posted on AsterLand's BBS, new after an act, simply up at the run's first visit (`first`), what each asks and pays a box each (`offers`, boxes apart by '|'), and what AsterLand's SubChip seller has in stock: `unlockers` Unlockers, RushFood, a WWW-ID. \"\" for none."},
+  {"container":"home_words:home_snow_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","id":"home_words:home_snow_words","line":205,"lines":["home_words:home_snow_words:0"],"speakers":["Lan","MegaMan"],"title":"Home snow words: their first step into December's snow","when":"Their first step into December's snow."},
   {"container":"gate_words:gate_options","domain":"Lan's HP and the gate","file":"src/director/gate_words.c","id":"gate_words:gate_options","line":8,"lines":["gate_words:gate_options:0","gate_words:gate_options:1","gate_words:gate_options:2"],"speakers":["MegaMan"],"title":"Gate options","when":""},
   {"container":"gate_words:gate_keeper_hello","domain":"Lan's HP and the gate","file":"src/director/gate_words.c","id":"gate_words:gate_keeper_hello","line":12,"lines":["gate_words:gate_keeper_hello:0","gate_words:gate_keeper_hello:1"],"speakers":["Mr.Prog"],"title":"The keeper talked to","when":"The keeper talked to: who he is, where the gate leads (the official Square or another server's, never its address), then his question over the options."},
   {"container":"gate_words:gate_keeper_ask","domain":"Lan's HP and the gate","file":"src/director/gate_words.c","id":"gate_words:gate_keeper_ask","line":16,"lines":["gate_words:gate_keeper_ask:0"],"speakers":["Mr.Prog"],"title":"Gate keeper ask","when":""},
@@ -6350,6 +6355,7 @@
   {"boxes":[{"pages":[["AN UNLOCKER"]],"speaker":"Mr.Prog","text":"AN UNLOCKER"}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:4","kind":"speech","line":194,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"AN UNLOCKER","text_hash":"ec5a018f8091"},
   {"boxes":[{"pages":[["A WWW-ID"]],"speaker":"Mr.Prog","text":"A WWW-ID"}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:5","kind":"speech","line":196,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"A WWW-ID","text_hash":"74d37e848e02"},
   {"boxes":[{"pages":[["{k}ASTERLAND","HAS"]],"speaker":"Mr.Prog","text":"{k}ASTERLAND HAS "}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:6","kind":"speech","line":198,"placeholders":[{"name":"k","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{k}ASTERLAND HAS ","text_hash":"e89021ffad33"},
+  {"boxes":[{"pages":[["Brrr! Glad I wore my","thermo shorts!"]],"speaker":"Lan","text":"Brrr! Glad I wore my thermo shorts!"},{"pages":[["What about your","knees,Lan?"]],"speaker":"MegaMan","text":"What about your knees,Lan?"}],"container":"home_snow_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"id":"home_words:home_snow_words:0","kind":"speech","line":205,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L Brrr! Glad I wore my thermo shorts!|@M What about your knees,Lan?","text_hash":"239d7e647d03"},
   {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"MegaMan","text":"BATTLE LAB"}],"container":"lab_title","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_title:0","kind":"screen","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
   {"boxes":[{"pages":[["BATTLE!"]],"speaker":"Mr.Prog","text":"BATTLE!"}],"container":"lab_go","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_go:0","kind":"speech","line":13,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"BATTLE!","text_hash":"d5a73634e967"},
   {"boxes":[{"pages":[["Changes all 18","panels."]],"speaker":"MegaMan","text":"Changes all 18 panels."}],"container":"lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_preset_hint:0","kind":"screen","line":16,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Changes all 18 panels.","text_hash":"d99c997f70ae"},

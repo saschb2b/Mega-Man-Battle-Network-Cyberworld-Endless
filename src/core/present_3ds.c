@@ -24,7 +24,7 @@ static void part(const char *name) {
 #define TEX 256   /* the texture's side, the canvas's rows 256 pixels apart */
 
 static C3D_RenderTarget *top, *bottom;
-static C3D_Tex tex;
+static C3D_Tex tex, flakes_tex;
 static Tex3DS_SubTexture sub;
 static u32 *canvas_px;   /* cached RAM ARGB8888 surface drawn directly by SDL's software renderer */
 static u32 *pixels[2];   /* double-buffered linear RGBA8888 memory for async GX_DisplayTransfer */
@@ -87,6 +87,10 @@ SDL_Surface *present3ds_init(int w, int h) {
 	 * main core work in: the frame log's GPU time doubled in a battle) */
 	if (!C3D_TexInitVRAM(&tex, TEX, TEX, GPU_RGBA8)) return NULL;
 	C3D_TexSetWrap(&tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+	/* A nearest sampler over the same VRAM. A flake never picks up a
+	 * neighbour's colour at the edge of a transparent tile. */
+	flakes_tex = tex;
+	C3D_TexSetFilter(&flakes_tex, GPU_NEAREST, GPU_NEAREST);
 	/* (the canvas's first row is the texture's top as the copy leaves it:
 	 * turned over by the copy, it drew upside down in the screen's foot) */
 	sub = (Tex3DS_SubTexture){ (u16)w, (u16)h, 0.0f, 1.0f, (float)w / TEX, 1.0f - (float)h / TEX };
@@ -335,6 +339,19 @@ static void eye_draw_battle(const Present3dsStereo *st, int eye, const Place *p)
 	over_draw(p);
 }
 
+/* Identical positions in both eyes, under the HUD. The bodies' alpha
+ * test is still on, so the clear parts leave the world in depth. */
+static void snow_draw(const Present3dsStereo *st, const Place *p) {
+	for (int k = 0; k < st->flakes; ++k) {
+		const int16_t *f = st->flake[k];
+		Tex3DS_SubTexture t = { 8, 8, (float)f[2] / TEX, 1.0f - 160.0f / TEX,
+			(float)(f[2] + 8) / TEX, 1.0f - 168.0f / TEX };
+		C2D_Image img = { &flakes_tex, &t };
+		C2D_DrawImageAt(img, p->x0 + f[0] * p->sx, p->y0 + f[1] * p->s, 0.5f, NULL, p->sx, p->s);
+		++quads;
+	}
+}
+
 /* One eye's picture, `eye` -1 the left, +1 the right: the moving
  * background at its depth (over world spans alone, first at the map's with
  * edge gap fills, then at its own), the map's gap fills and world spans
@@ -362,6 +379,7 @@ static void eye_draw(const Present3dsStereo *st, int eye, const Place *p) {
 		const int16_t *box = st->box[b];
 		if (box[2] > box[0] && box[3] > box[1]) span_draw(p, box[0], box[2], box[1], box[3] - box[1], (float)box[0] + (float)eye * st->box_shift[b], (float)(box[2] - box[0]));
 	}
+	snow_draw(st, p);
 	/* (re-upload the view uniform before the flat pass: on real PICA200
 	 * hardware, toggling alpha test off right after a 3-body batch without
 	 * a vertex-uniform write lets the flat HUD pass drop and expose the
@@ -534,6 +552,7 @@ static void top_draw(const Present3dsStereo *st, bool fill, bool stretch, bool l
 static u16 *flush_uploads(const Present3dsStereo *st, bool layered, u32 *dst) {
 	bool first = !px_flushed[px_cur];
 	u32 flush_rows = layered && st->battle_on ? (st->patch_on ? (u32)TEX : (u32)(160 + (st->y_lip - st->y_top))) : (u32)ch;
+	if (layered && st->flakes) flush_rows = 168;
 	if (flush_rows > TEX) flush_rows = TEX;
 	GSPGPU_FlushDataCache(dst, first ? TEX * TEX * 4 : TEX * flush_rows * 4);
 	px_flushed[px_cur] = true;

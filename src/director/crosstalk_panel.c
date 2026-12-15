@@ -4,6 +4,7 @@
 
 #include "audio.h"
 #include "director.h"
+#include "director_keys.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"

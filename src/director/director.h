@@ -49,6 +49,8 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
+/* Lan's footprints in December, on the exposed pavement. */
+void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
 void director_house_tv(uint32_t *px);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
@@ -127,10 +129,8 @@ void director_draw_fork(void);
 void director_fork_tick(void);
 void director_fork_shut(void);
 void director_fork_describe(FILE *f);
-/* On Crosstalk only the phone pairing screen pauses the field. */
-bool director_radio_shown(void);
+bool director_radio_shown(void);   /* Only the phone pairing screen pauses the field. */
 bool director_radio_at(void);
-bool director_radio_action(bool a, bool l, bool r);
 void director_radio_keys(uint32_t keys);
 void director_draw_radio(void);
 void director_radio_frame(uint32_t *pixels);

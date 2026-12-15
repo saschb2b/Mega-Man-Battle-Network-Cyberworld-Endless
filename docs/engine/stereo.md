@@ -3,7 +3,7 @@ type: Feature
 title: "3D depth: the 3DS's 3D screen"
 description: "Options' Display's 3D depth on the 3DS (on by default, `depth_3d` in settings.ini) gives the picture depth through the 3DS's own 3D slider: the moving background deepest, the floor tilted back by its rows, what stands on it (MegaMan, viruses, people) upright at its feet's depth, the HUD flat at the screen; how each pixel's part is read as a frame ends and carried in its alpha, how the GPU draws each eye in layers from the frame's own texture, looked at on a computer, what it costs, the two versions before it, and what is still open."
 tags: [engine, display, options, 3ds]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T18:24:09Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:36:11Z }
 sources:
   - id: ground-contact
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1158"
@@ -68,6 +68,27 @@ liberation's board, a visit to another's Square, and a screen whose HUD
 backgrounds cover two thirds of it or more (a battle's result screen) stay
 flat in both eyes. Standing sprites wholly behind flat HUD are dropped and
 partially occluded ones clip cleanly so they never lift HUD pixels into 3D.
+
+## Falling snow
+
+[December's storm](../game/seasons/december.md) is the exception to the
+front BG3 rule. Counting a flake as a HUD tile pulled whole patches of
+pavement and people to the screen as the storm moved. A capture by the
+plaza counted 105 flat cells from the weather alone.
+
+With depth on, `stereo_scene_weather` leaves BG3 out of mGBA's drawing
+while [the snow effect](../rom/net-maps.md) runs on the map. The game
+keeps scrolling it and playing the wind. After the frame,
+`stereo_snow_read` reads the visible tiles at that scroll, including
+partial tiles at the edges. The HUD scan sees a copy of the registers
+with BG3 off. In the same capture the weather now accounts for zero
+flat cells.
+
+Three tiles share the first eight rows of the unused battle floor strip.
+The GPU draws their visible copies after the bodies and before the HUD,
+at the same coordinates for both eyes. Clear pixels leave the scene
+underneath at its own depth. The stereo capture on a computer composes
+the same tiles. With the slider down the core draws the storm as usual.
 
 ## How a frame is drawn
 

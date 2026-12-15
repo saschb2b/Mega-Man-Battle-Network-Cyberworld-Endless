@@ -9,7 +9,6 @@
 
 #include "bn6.h"
 #include "bn6_fields.h"
-#include "bn6_map.h"
 #include "director.h"
 #include "director_state.h"
 #include "director_way.h"
@@ -37,8 +36,7 @@ void home_describe(FILE *f) {
 	/* (whether BN6 holds MegaMan to be in the PET: where it does not, R at a jack-in answers "MegaMan isn't in the PET...", issue #682) */
 	fprintf(f, "megaman %s\n", flag_get(BN6_FLAG_NAVI_IN_PET) ? "in" : "out");
 	/* (BN6's snow armed on the map, December's in Central Town: docs/game/seasons/december.md) */
-	bool snow = emu_read8(BN6_EFFECT_SLOT + BN6_EFFECT_ARMED) && emu_read32(BN6_EFFECT_SLOT + BN6_EFFECT_FRAME) == BN6_SNOW_FRAME;
-	fprintf(f, "weather %s\n", snow ? "snow" : "none");
+	fprintf(f, "weather %s\nfootprints %d\n", bn6_snowing() ? "snow" : "none", home_snow_count());
 	if (run.clock) fprintf(f, "clock %d\n", run.clock);
 	fprintf(f, "order %s\ncourier %s\nhour %s\n", flag_get(HOME_ORDER_FLAG) ? "made" : "open",
 		flag_get(LANHP_COURIER_GONE_FLAG) ? "gone" : flag_get(LANHP_COURIER_TOLD_FLAG) ? "heard" : "waiting", hours[home_hour() & 3]);

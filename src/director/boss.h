@@ -26,7 +26,7 @@ void boss_lost(void);
 /* The exit pad works: no guardian, or it is beaten and its data taken. */
 bool boss_exit_open(void);
 bool boss_beaten(void);
-/* The guardian's scene holds the stage (from its entrance to its logout). */
+/* The guardian holds the stage at the entrance, defeat and opening. */
 bool boss_cinematic(void);
 /* Its Guardian Data shows, not yet taken. */
 bool boss_reward_waiting(void);
@@ -35,8 +35,8 @@ bool boss_reward_waiting(void);
 bool boss_reward_fresh(void);
 /* Its Guardian Data has been taken. */
 bool boss_done(void);
-/* Nothing of the guardian under way: not met yet, or all done (a run can
- * be saved then). */
+/* No fight or reward pending. A quit can keep the run here, including
+ * the moment the data was taken. */
 bool boss_idle(void);
 /* Whether the guardian has just fallen and the run wants a checkpoint
  * (once: the call clears it). */

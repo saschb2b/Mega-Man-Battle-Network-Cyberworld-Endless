@@ -5,6 +5,7 @@
 #define CW_BN6_FIELDS_H
 
 #include "bn6.h"
+#include "bn6_map.h"
 #include "emu.h"
 
 static inline int bn6_player_x(void) { return (int)emu_read32(BN6_PLAYER_X) >> 16; }
@@ -15,5 +16,10 @@ static inline int bn6_player_z(void) { return (int)emu_read32(BN6_PLAYER_Z) >> 1
  * after one (eScreenFade's first byte): a jack-in's flash, a warp's, a
  * jack-out's, and the fade back in after each */
 static inline bool bn6_screen_faded(void) { return emu_read8(BN6_SCREEN_FADE) == 1; }
+
+/* Central Town's storm only. Other effects can own the same slot. */
+static inline bool bn6_snowing(void) {
+	return emu_read8(BN6_EFFECT_SLOT + BN6_EFFECT_ARMED) && emu_read32(BN6_EFFECT_SLOT + BN6_EFFECT_FRAME) == BN6_SNOW_FRAME;
+}
 
 #endif

@@ -38,7 +38,7 @@
 #define H3_ORIGINALS 86
 #define BLOCKERS_AT  FREE_BLOCKERS         /* BN6's records, then the engine's (docs/engine/emulation/) */
 #define BLOCK_ID0    0x56          /* the engine's: + variant x 8 + slot */
-#define BLOCK_SLOTS  4           /* (a layer's two locks, MAX_BLOCKS, then another game's prop) */
+#define BLOCK_SLOTS  4           /* (a layer's two locks, the arena gate and another game's prop) */
 #define NET_CHECKS   0x08034728u   /* per internet group from 0x80, per map: the 16 checks' scripts */
 #define NET_ARCHIVES 0x08040798u   /* per internet group from 0x80, per map: its LZ77 text archive */
 
@@ -58,10 +58,10 @@ enum { V_CUBE, V_WATER = 4, V_TREE, V_FLAMES, V_CYCLONE, V_CLOUD, V_XCUBE, V_XWA
 static const uint8_t security_cube[10] = { 0x1C, 0x01, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 };
 #define XPROP_SLOT 3   /* the slot of another game's prop: its present flag set while it stands, its walls and check named by no cell */
 static const uint8_t templates[V_XCUBE][10] = {
-	{ 0x1C, 0x03, 0, 0, 0x38, 0, 2, 0xFF, 0x74, 0 },
-	{ 0x1C, 0x03, 1, 1, 0x38, 0, 2, 0xFF, 0x74, 0 },
-	{ 0x1C, 0x03, 2, 2, 0x38, 0, 2, 0xFF, 0x74, 0 },
-	{ 0x1C, 0x03, 3, 3, 0x38, 0, 2, 0xFF, 0x74, 0 },
+	{ 0x1C, CYBERBARRIER_SPRITE, 0, 0, 0x38, 0, 2, 0xFF, 0x74, 0 },
+	{ 0x1C, CYBERBARRIER_SPRITE, 1, 1, 0x38, 0, 2, 0xFF, 0x74, 0 },
+	{ 0x1C, CYBERBARRIER_SPRITE, 2, 2, 0x38, 0, 2, 0xFF, 0x74, 0 },
+	{ 0x1C, CYBERBARRIER_SPRITE, 3, 3, 0x38, 0, 2, 0xFF, 0x74, 0 },
 	{ 0x0C, 0x25, 1, 2, 0, 0, 3, 0xFF, 0x74, 0 },    /* the cyber geyser (BN6's id 0x36) */
 	{ 0x1C, 0x1F, 0, 0, 0, 0, 2, 0xFF, 0x74, 0 },    /* the cybertree (0x38) */
 	{ 0x1C, 0x0E, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 },    /* the flames (0x3C) */
@@ -125,6 +125,7 @@ void blockers_install(void) {
 		emu_write32(H3_LITERAL, BLOCKERS_AT);
 	}
 	for (int k = 0; k < layer.nblocks; ++k) flag_set(BLOCK_PRESENT_FLAG + k);
+	if (layer.arena_gate.kind == BLOCK_ARENA) flag_set(BLOCK_PRESENT_FLAG + ARENA_SLOT);
 }
 
 bool blocker_is_cube(int b) {
@@ -177,8 +178,9 @@ int blockers_xprop(uint8_t *recs, int n, int max, int x, int y) {
 }
 
 int blockers_objects(uint8_t *recs, int n, int max) {
-	for (int k = 0; k < layer.nblocks && n < max; ++k) {
-		const NetBlock *b = &layer.block[k];
+	for (int k = 0; k <= ARENA_SLOT && n < max; ++k) {
+		const NetBlock *b = layer_block(k);
+		if (!b) continue;
 		int dir, edge, side, x, y;
 		netmap_block_edges(b, &dir, &edge, &side);
 		/* (a Security Cube, BN5's or BN6's, stands on its panel's middle,

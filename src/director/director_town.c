@@ -147,6 +147,7 @@ static bool settled(void) {
  * there), once a place */
 static void home_talk(void) {
 	if (!settled()) return;
+	home_snow_talk();
 	if (home_in_hp()) {
 		if (D.home ? D.intro_said : D.hp_said) return;
 		if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
@@ -243,6 +244,7 @@ static void megaman_in_pet(void) {
 
 void home_update(void) {
 	static bool was_hp;
+	home_snow_update();
 	map_label();
 	if (home_in_den()) {
 		if (on_map() && !emu_read8(BN6_WARP_PENDING)) { D.town_seen = true; ++D.town_frames; }

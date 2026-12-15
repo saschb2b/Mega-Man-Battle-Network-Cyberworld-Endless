@@ -40,8 +40,7 @@ static const Guardian guardians[] = {
 	 * map; their poses super_body's */
 	[19] = { "Bass", "The Strongest Navi", 0x5B, -1, 232, 176, 40 },
 	[20] = { "Gregar", "It copies everything", 0x58, -1, 248, 128, 40 },
-	/* BN5's last boss, Nebula Grey (guardians.h GUARDIAN_NEBULA_GREY): no overworld sprite of his in BN5, a HeelNavi's body as
-	 * Nebula's two */
+	/* BN5's last boss, Nebula Grey. His battle body rises out of the flame (boss_actor.c). */
 	[22] = { "NebulaGrey", "Darkness of Nebula", GUARDIAN_NO_MUGSHOT, -1, 120, 112, 136 },
 	/* BN5's DarkMegaMan, mission 4's Darkloid (guardians.h GUARDIAN_DARKMEGA): no overworld sprite of his read yet */
 	[23] = { "DarkMega", "MegaMan's Own Dark", GUARDIAN_NO_MUGSHOT, -1, 104, 72, 152 },
@@ -158,7 +157,7 @@ static int toward_camera(int face) {
  *   (as they stood invisible there) or to the left (toward_camera);
  *   Falzar's Navis, whom Gregar has no overworld sprite of, in their
  *   battle sprites (list 0, 0x2E + the navi, each uncompressed), which face
- *   left as they fight, mirrored to face right, standing in animation 0
+ *   right on the map, mirrored to face left, standing in animation 0
  *   and logging in by BN6's warp-in, their animation 3 (docs/rom/). */
 /* How a Navi's overworld sprite logs in and out on the net, as BN6's
  * scenes play them beside the beam (docs/rom/battle.md, Guardians): its
@@ -175,10 +174,19 @@ static void log_anims(NpcBody *b) {
 	else if (b->index == 0x56) b->log_in = b->log_out = -1;
 }
 
+/* Fixed poses have a direction of their own. Keep the gesture on
+ * MegaMan's side and go back to the directional idle afterwards. */
+static bool turn_pose(int navi, int face) {
+	if (navi == 2 || navi == 25) return face == GUARDIAN_FACE_LEFT;    /* ElecMan, ShadowMan */
+	if (navi == 24 || navi == 26) return face == GUARDIAN_FACE_RIGHT;   /* Colonel, NumberMan */
+	return false;
+}
+
 NpcBody guardian_body(int navi, int face) {
-	NpcBody b = { 6, guardian_sprite(navi), face, false, -1, guardian(navi)->pose, -1 };
-	if (navi == 12 || navi == 16) b.anim = toward_camera(face);
+	NpcBody b = { 6, guardian_sprite(navi), face, false, turn_pose(navi, face), -1, guardian(navi)->pose, -1 };
+	if (navi == 12 || navi == 16 || guardian_bn5_bass(navi)) b.anim = toward_camera(face);
 	log_anims(&b);
+	if (guardian_bn5_bass(navi)) b.log_in = b.log_out = -1;   /* the beam, in his cloak throughout */
 	/* (BN4's overworld sprites hold 6 to 18 animations, none at 0x19 on:
 	 * he shows and goes with the beam, as ElementMan, and stands in the
 	 * diagonal his sprite draws nearest his facing, a side turned to the
@@ -193,14 +201,12 @@ NpcBody guardian_body(int navi, int face) {
 	if (!npc_sprite_shows(b.list, b.index, b.anim)) b.anim = toward_camera(face);
 	/* (Falzar's in their battle sprites: BN6's warp-in, their animation 3,
 	 * and its reverse, 4) */
-	if (navi >= 6 && navi <= 10) b = (NpcBody){ 0, 0x2E + navi, 0, face >= 1 && face <= 3, 3, -1, 4 };
-	/* (Nebula Grey, of whom BN5 draws no overworld sprite, the older Net's legend (docs/game/bosses/legends.md): the darkness
-	 * itself, so BN5's own flame of darkness (xnavi.h XOBJ_DARK_FLAME; BN6's turned purple where it is not copied in), where
-	 * it stands; he shows and goes with the beam. A HeelNavi's body stood there before, which the owner took for a bystander;
-	 * his battle sprite, a giant's, draws nothing whole on the net) */
+	if (navi >= 6 && navi <= 10) b = (NpcBody){ 0, 0x2E + navi, 0, face >= 5 && face <= 7, false, 3, -1, 4 };
+	/* Nebula Grey's flame comes and goes with the beam. The map keeps
+	 * it beneath his six moving parts (docs/game/bosses/legends.md). */
 	int flame = navi == GUARDIAN_NEBULA_GREY ? xnavi_object(XOBJ_DARK_FLAME) : -1;
 	if (navi == GUARDIAN_NEBULA_GREY && flame < 0) flame = xnavi_bn6_flame();
-	if (flame >= 0) b = (NpcBody){ 7, flame, 0, false, -1, -1, -1 };
+	if (flame >= 0) b = (NpcBody){ 7, flame, 0, false, false, -1, -1, -1 };
 	return b;
 }
 
@@ -209,11 +215,13 @@ NpcBody guardian_body(int navi, int face) {
  * Bass cloaked, drawn only towards the camera as BlastMan is (2 to 5),
  * throwing his cloak open (26) to stand without it (25), as he fights;
  * the Cybeast's beast crouching (28), rearing with a roar (29), its sprite
- * drawn facing left, mirrored to face right. */
+ * and both of Bass's open-cloak animations face right on the map.
+ * Bass turns only at the throw, Gregar from the start. */
 SuperBody super_body(int navi, int face) {
+	bool left = face >= 5 && face <= 7;
 	if (navi == SUPER_BASS)
-		return (SuperBody){ { 6, guardian_sprite(navi), toward_camera(face), false, -1, 26, -1 }, 16, 25, false };
-	return (SuperBody){ { 6, guardian_sprite(navi), 28, face >= 1 && face <= 3, -1, 29, -1 }, 60, 28, true };
+		return (SuperBody){ { 6, guardian_sprite(navi), toward_camera(face), false, left, -1, 26, -1 }, 16, 25, false };
+	return (SuperBody){ { 6, guardian_sprite(navi), 28, left, false, -1, 29, -1 }, 60, 28, true };
 }
 
 int guardian_stand(int arena_dir, int gx, int gy, int spread, int *sx, int *sy) {

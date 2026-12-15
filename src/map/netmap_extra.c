@@ -90,15 +90,18 @@ static bool block_cube(const NetBlock *b, int area) {
  * nearer, its cells' middles on the panel's edge as BN6's cubes' walls
  * are: the cube fills its panel (issue #735). */
 void nm_blocks_place(int area) {
-	for (int k = 0; k < layer.nblocks; ++k) {
+	for (int k = 0; k <= ARENA_SLOT; ++k) {
+		const NetBlock *b = layer_block(k);
+		if (!b) continue;
 		int dir, e, s;
-		netmap_block_edges(&layer.block[k], &dir, &e, &s);
+		netmap_block_edges(b, &dir, &e, &s);
 		bool along_x = !(dir & 1);
-		int sign = dir < 2 ? 1 : -1, at = block_cube(&layer.block[k], area) ? e - 4 : e + (sign > 0 ? 4 : -12);
+		int sign = dir < 2 ? 1 : -1, at = block_cube(b, area) ? e - 4 : e + (sign > 0 ? 4 : -12);
 		for (int i = 0; i < 5; ++i) {
 			int a = at, c = s - 4 + 8 * i;
 			add_extra(0, (CoordCell){ (int16_t)(along_x ? a : c), (int16_t)(along_x ? c : a), 0, (uint8_t)(0x80 + k), 8, (uint8_t)(1 + dir % 2 * 2 + (dir >= 2)) });
 		}
+		if (k == ARENA_SLOT) continue;   /* no A check, the Guardian Data opens it */
 		for (int j = 0; j < 4; ++j)
 			for (int i = 0; i < 9; ++i) {
 				int a = at + sign * 8 * j, c = s - 20 + 8 * i;

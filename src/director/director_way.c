@@ -161,7 +161,7 @@ void hp_full_watch(void) {
  * two playtesters followed a green arrow away from an exit pad on the
  * screen without knowing what the colour meant (session 76). */
 bool heal_first(int *x, int *y) {
-	if (D.town || D.heal_declined || !hurt_now() || heal_spent()) return false;
+	if (D.town || boss_reward_waiting() || D.heal_declined || !hurt_now() || heal_spent()) return false;
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].type == OBJ_HEAL) { *x = (int)layer.obj[i].x; *y = (int)layer.obj[i].y; return true; }
 	return false;
@@ -217,16 +217,16 @@ int arena_walk(int cx, int cy) {
 	return len;
 }
 
-/* The way on as the arrow shows it: along the floor to the exit or the
- * guardian (the port in the town); way_dir holds it. While MegaMan is
+/* The way on as the arrow shows it: along the floor to the guardian,
+ * then his data, then the open exit (the port in the town). While MegaMan is
  * hurt, to the layer's Recovery Mr. Prog first, as L says (a playtester
  * at 180 HP heard which way it was, and the arrow led to the exit). */
 void goal_way(void) {
 	int far, hx, hy;
 	if (D.town) { cinema_arrow_heal(false); home_way(&far); return; }
 	int gx = D.objs.exit_x, gy = D.objs.exit_y;
-	if (D.objs.guardian.navi && !boss_beaten()) { gx = D.objs.guardian.x; gy = D.objs.guardian.y; }
-	if (crosstalk_goal(&hx, &hy)) netmap_world(hx, hy, &gx, &gy);
+	if (D.objs.guardian.navi && !boss_done()) { gx = D.objs.guardian.x; gy = D.objs.guardian.y; }
+	else if (crosstalk_goal(&hx, &hy)) netmap_world(hx, hy, &gx, &gy);
 	bool heal = heal_first(&hx, &hy);
 	if (heal) netmap_world(hx, hy, &gx, &gy);
 	cinema_arrow_heal(heal);

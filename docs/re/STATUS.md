@@ -39,7 +39,11 @@ Updated 15 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 
 ## Since the last update (13 Dec 2026)
 
+- 15 Dec 2026: Matched Gregar’s five animation groups, Duo’s body and hands and each older Bass’s body and cape to their battles. Verified the poses on the field in both directions and the battle colours of Duo SP, BassSP and BassXX (docs/rom/graphics.md, docs/rom/bn4.md, docs/rom/navis.md, docs/research/sources.md).
+- 15 Dec 2026: Corrected the direction of Falzar's five Navis on the map. Gregar and Bass with his cloak off also face right before BN6's NPC mirror command. Verified against both approaches in the arena (docs/research/sources.md, Which way a guardian looks).
 - 15 Dec 2026: BN6_HOUSE_TV_CHECK is the living room TV's check in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF3 in two rows. At (-44, -112) facing northwest the probe hit (-44, -120) and the original TV text opened.
+- 15 Dec 2026: Matched Nebula Grey's six parts in BN5 Team Colonel USA list 2 entry 0x14 to his moved battle. Verified their loops, banks, shared pivot and the soul's lead in both directions on the net (docs/rom/navis.md, docs/research/sources.md).
+- 15 Dec 2026: Central Town, group 1 map 0. Verified list 7 slots 0x51 and 0x16 for the trees and the bird's flower bed by following the map objects and tinting their palettes in Gregar. Its snow uses three visible BG3 tiles in 96 positions, counted in a live frame. BN6_TOWN_TREE and BN6_TOWN_BIRD in bn6_map.h, docs/rom/net-maps.md.
 
 ## Experiments
 

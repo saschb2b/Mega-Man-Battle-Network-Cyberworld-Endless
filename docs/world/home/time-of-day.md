@@ -3,7 +3,7 @@ type: Feature
 title: "8. Time of day by act"
 description: "Time of day by act (issue #90, `home_hour`): morning to night before the Nest, tinted onto Central Town's map and sprites as `scene_emu.c` draws it, since BN6 has no time of day."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T09:44:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:36:11Z }
 ---
 
 # 8. Time of day by act
@@ -30,5 +30,6 @@ and a door first flashed daylight), not under the PET's menu: Lan's
 house, AsterLand, the Academy and Lan's HP keep BN6's light. The
 hour is the run's (`home_hour`): morning at its start, then afternoon,
 evening and night before the Nest (the endless net two acts an hour, a
-new morning with each cycle). BN6's rain, snow and wind are left for
-later.
+new morning with each cycle). [December](../../game/seasons/december.md) brings BN6's snow and
+gusts. The snow on the ground and the falling flakes take the hour
+together, including on the [3DS](../../engine/stereo.md#falling-snow).

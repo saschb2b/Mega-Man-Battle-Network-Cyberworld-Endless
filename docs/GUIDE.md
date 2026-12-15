@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:16:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # The player's guide
@@ -935,9 +935,10 @@ Step into the arena and the Navi logs in for the game's own boss
 battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
-battles went. Collect the Guardian Data to open the exit. At the end
-of an act, the pad takes MegaMan home to Lan's HP. As he and Lan finish
-talking, watch his HP climb in green. If your partner needed rest too,
+battles went. You can see the exit pad down a narrow path past the
+guardian. Take the Guardian Data left behind after the battle and the
+purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
+home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
 you'll hear one recovery chime for both of them.
 
 The pink pad's ROUTE screen lists the ways into the next act. For

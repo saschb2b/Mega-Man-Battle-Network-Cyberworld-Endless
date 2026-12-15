@@ -6,9 +6,11 @@
 
 #include <SDL.h>
 
+#include "bn6_fields.h"
 #include "display.h"
 #include "emu.h"
 #include "gba_layers.h"
+#include "lcd_frame.h"
 #include "platform.h"
 #include "stereo.h"
 #include "stereo_battle.h"
@@ -32,7 +34,11 @@ static struct Stereo {
 	StereoBattle battle;
 	uint32_t bg1_hash;
 	bool bg1_dirty;
-	uint32_t bg2_under[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	int flakes;
+	union {
+		StereoSnow snow;
+		uint32_t bg2_under[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	};
 	uint32_t patch_abgr[STEREO_W * STEREO_BATTLE_PATCH_H];
 #ifndef __3DS__
 	uint32_t bg1_abgr[STEREO_BATTLE_BG_SIDE * STEREO_BATTLE_BG_SIDE];
@@ -65,12 +71,36 @@ static float slider(void) {
 	return shot_wanted() ? 1.0f : 0.0f;
 }
 
+/* Keep the clean town underneath the flakes, even as they cross Lan.
+ * The effect slot still runs, including its palette, scroll and gusts. */
+void stereo_scene_weather(void) {
+	if (!st) return;
+	bool snow = slider() > 0.0f && bn6_snowing() && voxel_scene_kind() == VOXEL_SCENE_FLAT;
+	emu_video_layer(3, !snow);
+}
+
+/* Apply the town's hour and the screen's correction once per palette.
+ * The renderer and our palette use ABGR, the correction takes ARGB. */
+static void snow_read(const GbaVideo *video) {
+	st->flakes = stereo_snow_read(video, &st->snow);
+	st->io[1] &= (uint8_t)~8u;
+	if (st->flakes) {
+		emu_picture_tint_world(st->snow.colour, 16);
+		for (int i = 0; i < 16; ++i) {
+			uint32_t c = st->snow.colour[i];
+			uint32_t rgb = lcd_correct_argb((c & 0xFF00FF00u) | (c & 255) << 16 | (c >> 16 & 255));
+			st->snow.colour[i] = (rgb & 0xFF00FF00u) | (rgb & 255) << 16 | (rgb >> 16 & 255);
+		}
+	}
+}
+
 /* (after each frame the core ends, before the next begins: what of it is
  * flat, from its sprites' table and its HUD backgrounds' maps, where the
  * drawing's own reads would wait for the next frame) */
 static void keep(void) {
 	if (!st) return;
 	st->kept = false;
+	st->flakes = 0;
 	st->battle.on = false;
 	int kind = slider() > 0.0f ? voxel_scene_kind() : VOXEL_SCENE_NONE;
 	if (kind == VOXEL_SCENE_NONE) return;
@@ -80,6 +110,7 @@ static void keep(void) {
 	if (!vram || !oam) return;
 	emu_read_bytes(0x04000000u, st->io, sizeof st->io);
 	GbaVideo video = { vram, oam, st->io, pal };
+	if (kind == VOXEL_SCENE_FLAT && !emu_video_layer_shown(3)) snow_read(&video);
 	int hud_rows = voxel_scene_hud_rows(kind);
 	bool in_battle = kind == VOXEL_SCENE_BATTLE;
 	if (in_battle) stereo_battle_read(&video, &st->battle);
@@ -135,6 +166,7 @@ static void shot_save(const uint32_t *px) {
 			else
 #endif
 				stereo_compose(&pic, e, SEP_MOST, SCALE, eye);
+			if (st->flakes) stereo_snow_over(&st->snow, st->flakes, &st->flat, SCALE, eye);
 			for (int y = 0; y < H; ++y) memcpy((uint8_t *)out->pixels + y * out->pitch + side * W * 4, &eye[y * W], W * 4);
 		}
 		printf("stereo: %s, %d of the HUD's sprites flat%s\n", SDL_SaveBMP(out, shot_path) ? SDL_GetError() : shot_path, st->flat.nrects,
@@ -200,6 +232,30 @@ static void fill_battle(Present3dsStereo *out, float sl, float sep) {
 	}
 }
 
+/* The three tiles share eight spare rows below the canvas. */
+static void fill_snow(Present3dsStereo *out) {
+	_Static_assert(STEREO_FLAKES <= PRESENT3DS_FLAKES, "snow positions");
+	out->flakes = 0;
+	if (!st->flakes) return;
+	int stride;
+	uint32_t *dst = present3ds_floor_buf(&stride);
+	if (!dst || st->snow.tiles * 8 > stride) return;
+	for (int t = 0; t < st->snow.tiles; ++t)
+		for (int j = 0; j < 64; ++j) {
+			uint8_t index = st->snow.pixels[t][j];
+			uint32_t c = st->snow.colour[index];
+			dst[(j >> 3) * stride + t * 8 + (j & 7)] = index ?
+				(c & 255u) << 24 | (c & 0xFF00u) << 8 | (c >> 8 & 0xFF00u) | 255u : 0;
+		}
+	for (int i = 0; i < st->flakes; ++i) {
+		const StereoFlake *f = &st->snow.flake[i];
+		out->flake[i][0] = f->x;
+		out->flake[i][1] = f->y;
+		out->flake[i][2] = (int16_t)(8 * f->tile);
+	}
+	out->flakes = st->flakes;
+}
+
 /* The 3DS's present asks at each frame: each row's spans and shift */
 static bool make(Present3dsStereo *out) {
 	/* (a screen of menus flat: the picture as it is in both eyes) */
@@ -213,6 +269,7 @@ static bool make(Present3dsStereo *out) {
 	out->nbanners = 0;
 	out->bg_dirty = false;
 	out->sky_on = st->sky_bg >= 0;
+	fill_snow(out);
 	if (st->battle.on) fill_battle(out, sl, sep);
 	else {
 		out->map_first = stereo_shift(1, sep, stereo_map_depth(0));

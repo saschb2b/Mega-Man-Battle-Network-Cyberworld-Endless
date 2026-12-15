@@ -434,6 +434,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	 * longest and the slack about it, the raised floor no higher than its rise) */
 	V.scene.span = voxel_span(&cam, 40, on_layer ? netmap_rise() + 4 : 4);
 	if (!scene_read(kind, cam_u, cam_v)) return false;
+	if (kind == SCENE_FLAT) director_snow_steps(V.scene.map + VOX_UP * VOX_WW + VOX_LEFT, VOX_WW, emu_video());
 	if (on_layer) ground_at(cam_u, cam_v);
 	else if (V.ground_ok || V.ground.z[1]) {
 		memset(&V.ground, 0, sizeof V.ground);

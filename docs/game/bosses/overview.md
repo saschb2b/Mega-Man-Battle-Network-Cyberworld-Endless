@@ -3,17 +3,16 @@ type: Overview
 title: "Guardians and super bosses"
 description: "Guardian Navis and super bosses: how a guardian is met, fought and left behind from approach to next area, staged after Hades with BN6's own scripts and `src/director/cinema.c`, plus Bass and the Cybeast."
 tags: [game, bosses]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T09:38:17Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # Guardians and super bosses
 
-How a guardian Navi is met, fought and left behind, from the approach to the
-next area. The structure follows how Hades stages its bosses; everything on
-screen is the game's own (NPC and text commands, mugshots, songs, sounds)
-or drawn over its frame by `src/director/cinema.c`. The super bosses, Bass
-and the Cybeast, have places and a staging of their own: [Super
-bosses](super-bosses.md), below.
+The [guardian's sequence](sequence.md) follows the route that he guards.
+The camera visits the blocked warp on the way in, the guardian, the data
+he leaves, then the open way out. The [older Net's legends](legends.md),
+[Bass and the Cybeast](super-bosses.md) each have their own reveal and
+departure on that route.
 
 ## Contents
 
