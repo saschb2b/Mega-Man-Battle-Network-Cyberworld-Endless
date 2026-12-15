@@ -9,6 +9,12 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native
+ * tracks run through the rim tiles of both pads. */
+#define BN6_HP_RIM_BANK       8
+#define BN6_HP_TRACK_EDGE     9
+#define BN6_HP_TRACK_CENTRE   10
+
 /* Judge Tree Comp 3, the first band of its second plane (docs/rom/net-maps.md, Judge Tree). */
 #define BN6_JUDGE_TREE_W 27
 #define BN6_JUDGE_TREE_H 20

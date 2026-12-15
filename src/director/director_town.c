@@ -66,35 +66,17 @@ bool home_counter(uint32_t *archive, int *script) {
  * stopped it) */
 void home_entered(void) {
 	if (!home_in_hp()) return;
-	lanhp_lit(home_lit(), 0);
+	lanhp_lit(home_lit());
 	flag_clear(BN6_FLAG_NO_JACK);
 }
 
-/* Lan's HP's corridor to its pink pad, BN6's own map: its mouth at x 119,
- * open from y -24 to -1 (walked: a straight walk up its way from any y
- * between goes in, from -25 or 0 it stops at the mouth's side), which a
- * walk straight from the blue pad (-198, 6) meets a few units off its
- * line, at its lip (session 69: sixteen calls pushing there, the arrow
- * pointing at the pad through the wall). Off that band the arrow and L
- * lead at the mouth's middle, from the wall beside it too, where MegaMan
- * stops at its x: there the arrow had pointed at the pad through the wall,
- * and L said "straight up", which a playtester pushed into for eight calls
- * (session 74), as the town's way names its walk's first stretch. Within
- * it, at the pad: the band had been the line -22 to -6, narrower than the
- * mouth, and from -5 and -1, where a walk goes in, the arrow sent MegaMan
- * across it instead, then back as he overshot (session 76). How far stays
- * the pad's. */
-#define HP_MOUTH_X 119
-#define HP_MOUTH_TOP (-24)
-#define HP_MOUTH_BOTTOM (-1)
 #define ASTER_NEAR 80        /* L names AsterLand's door from farther than this (world units, x and y summed) */
 
 static const char *hp_way(int *far) {
 	int x, y, px = bn6_player_x(), py = bn6_player_y(), f;
 	lanhp_portal_spot(0, &x, &y);
 	const char *way = way_to(x, y, far);
-	if (px <= HP_MOUTH_X && (py < HP_MOUTH_TOP || py > HP_MOUTH_BOTTOM))
-		way = way_to(HP_MOUTH_X, (HP_MOUTH_TOP + HP_MOUTH_BOTTOM) / 2, &f);
+	if (hp_turn(px, py, &x, &y)) way = way_to(x, y, &f);
 	return way;
 }
 

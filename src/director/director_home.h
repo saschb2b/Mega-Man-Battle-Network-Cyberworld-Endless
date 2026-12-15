@@ -15,6 +15,10 @@
 /* Whether the exit MegaMan steps on now leads home: an act's guardian
  * deleted, on the act's last layer (not the short net's Nest). */
 bool home_due(void);
+
+/* Furnish the homepage and name the current bay on the map. */
+bool home_hp_install(int acts);
+const char *home_hp_label(void);
 /* The exit's warp turned home, the next act's first layer built and
  * `beaten` the guardian deleted on the way: the run's town and Lan's house
  * installed, his PC's jack-in to Lan's HP, Lan's HP with the next act's

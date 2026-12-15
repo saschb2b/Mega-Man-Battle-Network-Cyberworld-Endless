@@ -10,7 +10,7 @@ HOME = '--scene home --run-depth 7 --seed 3'
 FREE = ('until', 'held=none', 600)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
 # (in front of the archive's Mr.Prog, his talk open: home_archive.py's spot)
-TALK = [('do', 'place 30 -42 7; wait 10'), ('do', 'press A; wait 40'), ('expect', 'chat=open')]
+TALK = [('do', 'place -144 84 3; wait 10'), ('do', 'press A; wait 40'), ('expect', 'chat=open')]
 
 MANY = {
     'start-held': dict(
