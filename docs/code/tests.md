@@ -10,7 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 
 | Path | Contents |
 | --- | --- |
-| `tests/scenarios/extras_crosstalk.py` | [Crosstalk](../game/crosstalk.md) at a fork, three cuts, a fight, the award and CONTINUE without a radio. `tests/test_core.c` checks the roll, the map and every eligible pair. |
+| `tests/scenarios/extras_crosstalk.py` | [Crosstalk](../game/crosstalk.md) at a fork, three field cuts, the caches, both relay orders, the combined battle, the award and CONTINUE without a radio. `tests/test_core.c` checks the roll, the map and every eligible pair. |
 | `tests/scenarios/home_pet.py` | Exercise the [PET](../game/pet.md), including collecting a song on a layer, listening through KeyItem, resuming in place and keeping the picture setup out of the collection. |
 | `tests/scenarios/extras_battler.py` | The [Virus Battler](../world/level-design/virus-battler.md), his stake and series, the BtlrCard, [a new resident](../game/virus-partner.md#joining-the-den) from either Rare, repeats, walking, the map and restart. |
 | `tests/scenarios/den_games.py` | Walk up to a host or pick Play from a card, play the [three story games](../game/den-minigames/story-games.md), miss, recover, replay and restart. |

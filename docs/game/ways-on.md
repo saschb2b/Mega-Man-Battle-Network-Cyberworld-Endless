@@ -256,7 +256,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | The Undernet's layer in its place | wedge | No shop/heal, gold | Tough viruses,richer data |
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation,speed pays |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal, gold | It keeps changing |
-| [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | Cut a signal,win two chips |
+| [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 tangled signals |
 | An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |

@@ -7,6 +7,9 @@
 #include "data.h"
 #include "game.h"
 #include "loot.h"
+#include "net_crosstalk.h"
+#include "netmap.h"
+#include "fork_words.h"
 #include "run.h"
 #include "script_kit.h"
 
@@ -30,6 +33,7 @@ static void packets(LayerObjs *out) {
 }
 
 void crosstalk_prizes(LayerObjs *out, TextArchive *text) {
+	out->radio_gate = ta_say(text, FACE_PROG, fork_radio_gate());
 	uint32_t was = rng_state();
 	rng_seed((run.layer_seed & ~3u) ^ 0x52414449u);
 	packets(out);
@@ -48,4 +52,21 @@ void crosstalk_prizes(LayerObjs *out, TextArchive *text) {
 		ta_flag_set(text, LAYER_SERVER_TAKEN_FLAG);
 		ta_end(text);
 	}
+}
+
+/* The servers stand on the two ends of the loop. The keeper stands
+ * on the one-panel causeway and steps aside when its last relay wakes. */
+void crosstalk_terminals(NpcList *npcs, const LayerObjs *out) {
+	int wx, wy;
+	npc_need_sprite(npcs, 7, SPR_SERVER);
+	for (int k = 0; k < 2; ++k) {
+		const Room *r = &layer.rooms[CT_WEST + k];
+		netmap_world(r->ax, r->ay, &wx, &wy);
+		npcs->script[npcs->n++] = npc_mark(7, SPR_SERVER, wx, wy, 0, 0, RADIO_RELAY_FLAG + k);
+	}
+	netmap_world(CT_GATE_X, CT_GATE_Y, &wx, &wy);
+	npc_need_sprite(npcs, 6, SPR_PROG_BLUE);
+	uint32_t at = npc_talker(6, SPR_PROG_BLUE, wx, wy, 0, 4, out->archive, out->radio_gate, RADIO_GATE_FLAG, false);
+	npc_variation(at);
+	npcs->script[npcs->n++] = at;
 }

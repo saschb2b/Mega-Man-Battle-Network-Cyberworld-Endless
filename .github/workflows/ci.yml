@@ -186,7 +186,7 @@ jobs:
           dlls=$(docker run --rm -v "$PWD:/src" -w /src cyberworld-windows \
             x86_64-w64-mingw32-objdump -p build/windows-stage/cyberworld-endless.exe | awk '/DLL Name/ { print tolower($3) }')
           echo "$dlls"
-          if grep -vxE '(kernel32|user32|gdi32|advapi32|shell32|shlwapi|ole32|oleaut32|imm32|setupapi|version|winmm|comdlg32|msvcrt)\.dll' <<< "$dlls"; then
+          if grep -vxE '(kernel32|user32|gdi32|advapi32|shell32|shlwapi|bcrypt|iphlpapi|ws2_32|ole32|oleaut32|imm32|setupapi|version|winmm|comdlg32|msvcrt)\.dll' <<< "$dlls"; then
             echo "imports a DLL Windows does not have"; exit 1
           fi
           file build/release/cyberworld-endless-windows-x64-setup.exe | tee /dev/stderr | grep -q 'Nullsoft Installer'

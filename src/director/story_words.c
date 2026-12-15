@@ -135,7 +135,7 @@ void arrival_words(void) {
 			"@M Right. Back to the main path!");
 	/* (the run's Glitch layer: docs/game/glitch-layer.md) */
 	else if (run.side_kind == LAYER_CROSSTALK)
-		snprintf(D.beat, sizeof D.beat, "@M Lan! There's no bridge!|@L Use one of those signals!|@M OK! I'll get the chips from the other two!");
+		snprintf(D.beat, sizeof D.beat, "@M Lan,I can hear you three times!|@L Three!? Hang on,I'll cut one of the lines!");
 	else if (run.side_kind == LAYER_GLITCH)
 		snprintf(D.beat, sizeof D.beat, "@M Lan... Everything here just flickered.|@L Huh? It looks normal to me...|@L Let's look around. Carefully.");
 	else if (run.side_kind == LAYER_SECRET)

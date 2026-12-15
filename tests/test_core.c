@@ -20,6 +20,7 @@
 #include "game.h"
 #include "net.h"
 #include "net_arena.h"
+#include "net_crosstalk.h"
 #include "net_layouts.h"
 #include "net_route.h"
 #include "net_shapes.h"
@@ -2087,11 +2088,25 @@ static void test_crosstalk(void) {
 		run.mode = RUN_SHORT;
 		CHECK(!run_crosstalk_at(4) && !run_crosstalk_at(7), "Crosstalk on the short net");
 		run.mode = RUN_ENDLESS;
-		layer_generate(s, 5, BIOME_SKY, LAYER_CROSSTALK, NULL);
-		CHECK(layer.nrooms == 2 && layer.nobj == 2 && layer.obj[0].type == OBJ_WARP_IN && layer.obj[1].type == OBJ_RETURN &&
-			!layer.dark && !layer.boss_layer, "Crosstalk needs exactly two banks and both pads");
-		for (int y = layer.rooms[1].ay; y <= layer.rooms[0].ay; ++y)
-			CHECK(layer.cell[y][layer.rooms[0].ax] == C_PATH, "Crosstalk bridge gap on seed %u", (unsigned)s);
+		layer_generate(s * 0x9E3779B9u, 5, BIOME_SKY, LAYER_CROSSTALK, NULL);
+		CHECK(layer.nrooms == CT_ROOMS && layer.nobj == 4 && layer.obj[0].type == OBJ_WARP_IN && layer.obj[1].type == OBJ_RETURN &&
+			!layer.dark && !layer.boss_layer, "Crosstalk needs a circuit, two pads and two caches");
+		uint8_t seen[MAP_H][MAP_W];
+		reachable_cells(layer.rooms[CT_HUB].ax, layer.rooms[CT_HUB].ay, seen);
+		for (int k = 0; k < CT_ROOMS; ++k)
+			CHECK(seen[layer.rooms[k].ay][layer.rooms[k].ax], "Crosstalk room %d unreachable on seed %u", k, s);
+		for (int k = 0; k < 2; ++k) {
+			const Room *r = &layer.rooms[CT_CACHE_W + k];
+			const NetObj *o = &layer.obj[2 + k];
+			CHECK(o->type == OBJ_MYSTERY && !o->param && (int)o->x == r->ax && (int)o->y == r->ay, "Crosstalk cache %d on seed %u", k, s);
+		}
+		for (int k = 0; k < 3; ++k) CHECK(seen[34 - k][32 + k], "Crosstalk pad %d unreachable on seed %u", k, s);
+		layer.cell[CT_GATE_Y][CT_GATE_X] = C_VOID;
+		reachable_cells(layer.rooms[CT_HUB].ax, layer.rooms[CT_HUB].ay, seen);
+		CHECK(!seen[layer.rooms[CT_BANK].ay][layer.rooms[CT_BANK].ax], "Crosstalk gate bypass on seed %u", s);
+		for (int k = CT_WEST; k <= CT_EAST; ++k)
+			CHECK(seen[layer.rooms[k].ay][layer.rooms[k].ax], "Crosstalk relay %d behind gate on seed %u", k, s);
+		layer.cell[CT_GATE_Y][CT_GATE_X] = C_PATH;
 	}
 	run = before;
 }

@@ -13,5 +13,7 @@ void crosstalk_stop(void);
 void crosstalk_update(void);
 void crosstalk_over(bool won);
 bool crosstalk_shut(void);
+bool crosstalk_goal(int *x, int *y);
+int crosstalk_pending(void);
 void crosstalk_describe(FILE *f);
 #endif

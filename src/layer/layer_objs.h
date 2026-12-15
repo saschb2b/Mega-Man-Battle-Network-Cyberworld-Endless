@@ -19,6 +19,13 @@
 #define GATE_CODE 2
 /* Event flags the layer's choices set (Yes), one per choice. */
 #define LAYER_FLAG_BASE 0x1440
+/* The crossing's two data take slots 0 and 1. Its wires use the far
+ * end of the same layer-local range. */
+#define RADIO_CUT_FLAG (MAPSLOT_MD_FLAG + 48)
+#define RADIO_RELAY_FLAG (MAPSLOT_MD_FLAG + 51)
+#define RADIO_GATE_FLAG (MAPSLOT_MD_FLAG + 53)
+#define SPR_SERVER 0x9B
+#define SPR_PROG_BLUE 93
 #define LAYER_MAX_CHOICES 8
 /* A choice that is no object's: the whisper of a starting folder said
  * (LayerObjs.folder_told; the director keeps it as heard) */
@@ -105,6 +112,7 @@ typedef struct {
 	int nchoices;
 	struct { int type, flag; } choice[LAYER_MAX_CHOICES];   /* type: OBJ_* */
 	int challenge_reward;      /* the script a won challenge runs, -1 for none */
+	int radio_gate;
 	struct { int id, code, prize; } radio[3];   /* chip on this signal, and the script that gives the other two */
 	int copy_reward;           /* ... and a Glitch layer's copy deleted, its pick, -1 for none */
 	NpcLooks glitch_warp;      /* the layer's Glitch warp, or a Glitch layer's copy, its look changed through these (npc_talker_looks), jump_at 0 none */
@@ -147,6 +155,7 @@ void glitch_copy_looks_more(NpcList *npcs, LayerObjs *out);
 /* (lib_prizes.c) A dark layer's prizes by its par, and the chips and zenny
  * its board's item panels hold: their scripts into `out` (docs/game/liberation/) */
 void crosstalk_prizes(LayerObjs *out, TextArchive *text);
+void crosstalk_terminals(NpcList *npcs, const LayerObjs *out);
 void lib_prizes_install(LayerObjs *out, TextArchive *text);
 /* ... the chip of par tier `tier` (0 two under par, 1 at par: the act's
  * Darkloid's own SP and V1 where the registry holds his chips, else a

@@ -7,7 +7,7 @@
 
 #include "net_shapes.h"
 
-void ng_crosstalk(uint32_t seed);
+#include "net_crosstalk.h"
 NetObj *ng_add_obj(int type, int x, int y);
 /* Object `type` in the next room of `order` (`next` into it), apart from
  * anyone to talk to where it can be; its panel into (*x, *y) */

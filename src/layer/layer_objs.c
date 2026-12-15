@@ -31,11 +31,9 @@
 #define SPR_EXIT_PAD    0x22
 #define SPR_RETURN_PAD  0x81
 #define SPR_GATE        0x36
-#define SPR_SERVER      0x9B
 #define SPR_CHIP_TRADER 0x5C
 /* Mr. Progs and navis (sprite list 6) */
 #define SPR_PROG        60
-#define SPR_PROG_BLUE   93
 /* List 6's generic navis are three: GreenNavi (62-66, 87: one sprite), EvilNavi
  * (67, 68) and GirlNavi (69, 70), each role its own (Kai took bystanders for
  * the dealer while they shared GreenNavi); 56-58 are Roll, GutsMan and Glyde,
@@ -525,13 +523,13 @@ static void install_begin(Install *in) {
 	/* ScrtData lie in deep layers until three are out there (none on a
 	 * trip back, docs/world/home/) */
 	rolls_of(0x100);
-	bool fragment = !run.secret_cleared && run.fragments < 3 && run.side_kind != LAYER_BACK &&
+	bool fragment = run.side_kind != LAYER_CROSSTALK && !run.secret_cleared && run.fragments < 3 && run.side_kind != LAYER_BACK &&
 		(run.side_kind == LAYER_UNDERNET || run.depth >= 4) && rng_range(0, 99) < FRAGMENT_CHANCE;
 	/* the run's Spin, in the best Mystery Data of one layer of 4-8 (docs/
 	 * docs/game/meta/spins.md: one a run, a colour the profile lacks, kept for good) */
-	int spin_colour = meta_spin_here() ? meta_spin_colour() : 0;
+	int spin_colour = run.side_kind != LAYER_CROSSTALK && meta_spin_here() ? meta_spin_colour() : 0;
 	in->plan = (MysteryPlan){ spin_colour ? best_mystery() : -1, spin_colour, -1, -1, fragment, false, false, NULL, 0, -1, -1 };
-	in->plan.look_palette = layer_look_find();   /* (the run's rare find of colours: layer_looks.c) */
+	in->plan.look_palette = run.side_kind == LAYER_CROSSTALK ? -1 : layer_look_find();   /* (the run's rare find of colours: layer_looks.c) */
 	in->spin_first = meta_spins() == 0;
 	/* the Net Dealer's stock, before his words (they say how many of his
 	 * answer he brought) */
@@ -983,6 +981,7 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	if (out->spin_colour) out->spin_found = spin_words(&text, out->spin_colour, in.spin_first);
 	uint32_t archive = commit_text(&text, group, number);
 	out->archive = archive;
+	if (layer.kind == LAYER_CROSSTALK) crosstalk_terminals(npcs, out);
 	layer_heal_place(out, archive, text.n, &in.heal);
 	if (out->guardian.navi) guardian_actors(npcs, archive, &out->guardian);
 	for (int i = 0; i < in.ntalk && npcs->n < 32; ++i) {

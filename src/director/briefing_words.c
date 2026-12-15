@@ -315,6 +315,15 @@ const char *status_words(void) {
 	#define ADD(...) (k += snprintf(buf + k, k < (int)sizeof buf ? sizeof buf - (size_t)k : 0, __VA_ARGS__))
 	/* (home's own way on, docs/world/home/: no landmark's port there) */
 	if (D.town && town_is_home()) return home_status();
+	int rx, ry;
+	if (crosstalk_goal(&rx, &ry)) {
+		int wx, wy, far;
+		netmap_world(rx, ry, &wx, &wy);
+		const char *way = route_to(wx, wy, &far);
+		if (!way) way = way_to(wx, wy, &far);
+		snprintf(buf, sizeof buf, "@M I hear that buzzing %s...", way);
+		return buf;
+	}
 	if (D.town) {
 		int far;
 		const char *way = town_way(&far);

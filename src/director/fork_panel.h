@@ -63,4 +63,9 @@ bool fork_panel_up(void);
 /* Once after it closed: the way A took into `*row`, its place in the offer, -1 where B left it */
 bool fork_panel_taken(int *row);
 
+/* The field's receiver borrows the route's lower-left diagram. */
+void fork_panel_wave(int x, int y, int phase, int amp);
+void fork_panel_fit(char *s, int w);
+void fork_panel_radio(int x, int y, const int chips[2], int age, int go);
+
 #endif

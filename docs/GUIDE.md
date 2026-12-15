@@ -961,11 +961,11 @@ glitches where one waits). Either way the next layer is the guardian's.
 The cursor never starts on the risked row.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
-Undernet's place. Walk to the edge of the island. Each signal carries
-a chip and a virus. Follow the line from one to the other. Left and
-right show which line you'll cut. Press A to give up that chip and
-turn its signal into a bridge. Beat the other two viruses together
-on the far side to get both their chips.
+Undernet's place. Three signals have got mixed up. Walk from pad to
+pad on the first island and watch the two lights in the corner. L
+lets you hear what MegaMan makes of the signal. A cuts the line
+underfoot. Follow the blue and pink lines in either order. Each has
+a side path of its own.
 
 Your own Wi-Fi signal sets the wiring as you go in. Losing the link
 after that is fine. The game never searches for nearby devices.
@@ -973,12 +973,12 @@ PortMaster handhelds, Linux, Windows and Android can offer the crossing
 when they can confirm a Wi-Fi connection. Runs with a seed you entered
 and weekly dives keep their usual routes.
 
-For a friend in the room, R on the signal screen shows a private QR
-code. Scan it on a phone on the same Wi-Fi to take the tower's place
-and tap the phone to light the bridge. Anyone with the code on that
-network can send flashes. B backs out of the code, R disconnects a
-paired phone, and the button closes at the fight or after two minutes.
-The phone has no say in the fight or what you win.
+For a friend in the room, press R on a signal pad or at the foot of
+the bridge. Scan the private QR code on a phone on the same Wi-Fi.
+Tap the phone to light the lines. Anyone on that network with the
+code can send flashes. B backs out of the code. R there disconnects
+a paired phone. The button closes at the last fight or after two
+minutes. The phone has no say in the fight or what you win.
 
 The risked layer at an act's fork can be a layer gone dark (its row
 says "Dark layer", and MegaMan says so too): a Liberation Mission of

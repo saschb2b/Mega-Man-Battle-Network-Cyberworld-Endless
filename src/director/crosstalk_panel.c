@@ -8,6 +8,8 @@
 #include "emu.h"
 #include "flags.h"
 #include "platform_radio.h"
+#include "fork_words.h"
+#include "talk.h"
 
 void radio_phone_close(void) {
 	radio_close();
@@ -48,31 +50,28 @@ static void pair(void) {
 	audio_sfx(CT.error ? SFX_ERROR : SFX_DESC_OPEN);
 }
 
-void director_radio_keys(uint32_t keys) {
-	uint32_t now = CT.frame ? keys & ~CT.was : 0;
-	CT.was = keys;
-	++CT.frame;
-	radio_phone_update();
-	if (CT.go) {
-		if (--CT.go == 0) {
-			CT.chosen = CT.cursor;
-			flag_set(MAPSLOT_MD_FLAG + CT.chosen);
-			CT.up = false;
-			D.checkpoint = true;
-		}
-		return;
-	}
-	if (!(keys & KEY_A)) CT.ready = true;
-	if (CT.pairing) {
-		if (now & (KEY_B | KEY_R)) pair();
-		return;
-	}
-	if (now & KEY_R) { pair(); return; }
-	if (now & (KEY_LEFT | KEY_RIGHT)) {
-		CT.cursor = (CT.cursor + (now & KEY_LEFT ? 2 : 1)) % 3;
-		audio_sfx(SFX_CURSOR);
-	} else if ((now & KEY_A) && CT.frame >= 18 && CT.ready) {
-		CT.go = 16;
+/* A held on the way onto a pad cannot cut it. Walking away changes
+ * nothing. L is what MegaMan hears here, as on the rest of the Net. */
+bool director_radio_action(bool a, bool l, bool r) {
+	if (!director_radio_at() && !(CT.field && CT.dock && !D.map_shown && r)) return false;
+	if (r) {
+		CT.was = KEY_R;
+		pair();
+	} else if (l) {
+		talk_start(fork_radio_read(CT.cursor, CT.paired), FACE_MEGAMAN);
+	} else if (a) {
+		CT.chosen = CT.cursor;
+		flag_set(RADIO_CUT_FLAG + CT.chosen);
+		D.checkpoint = true;
+		CT.go = 24;
 		audio_sfx(SFX_CONFIRM);
 	}
+	return true;
+}
+
+void director_radio_keys(uint32_t keys) {
+	uint32_t now = keys & ~CT.was;
+	CT.was = keys;
+	radio_phone_update();
+	if (CT.pairing && (now & (KEY_B | KEY_R))) pair();
 }

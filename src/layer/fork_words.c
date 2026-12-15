@@ -41,5 +41,21 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 }
 
 const char *fork_radio_words(void) {
-	return "Lan! Viruses are riding those signals!";
+	return "Lan...? Did you just call me?";
+}
+
+const char *fork_radio_read(int row, bool paired) {
+	if (row == 0) return "Hey,even my echo's got an echo!";
+	if (row == 1) return "This one keeps cutting in and out...";
+	return paired ? "Lan! Somebody's tapping back!" : "It's faint... Can you hear it too,Lan?";
+}
+
+const char *fork_radio_gate(void) {
+	return "SHHH! I'M WAITING FOR BOTH RELAYS TO ANSWER... ALL I GET IS STATIC!";
+}
+
+const char *fork_radio_clear(int relay, int mask) {
+	if (mask == 3) return "@M Lan! Both signals are heading the same way!";
+	return relay ? "@M The pink line's clear! That buzzing... It's coming from the blue one!" :
+		"@M The blue line's clear! That buzzing... It's coming from the pink one!";
 }

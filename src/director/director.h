@@ -123,7 +123,11 @@ void director_fork_keys(uint32_t keys);
 void director_draw_fork(void);
 /* Each frame the scene shows: the closed screen's halves parting over the game (fork_panel_draw.c) */
 void director_fork_tick(void);
+/* Only the optional phone code holds the field. The signals themselves
+ * are three walkable pads on the starting island. */
 bool director_radio_shown(void);
+bool director_radio_at(void);
+bool director_radio_action(bool a, bool l, bool r);
 void director_radio_keys(uint32_t keys);
 void director_draw_radio(void);
 void director_radio_frame(uint32_t *pixels);

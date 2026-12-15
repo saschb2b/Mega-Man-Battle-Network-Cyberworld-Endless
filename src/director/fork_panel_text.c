@@ -22,7 +22,7 @@ const char *fork_text_navigator(void) { return "NAVIGATOR"; }
 const char *fork_text_turn(void) { return "L/R"; }
 
 const char *fork_text_radio(void) { return "Crosstalk"; }
-const char *fork_text_air(void) { return "Cut a signal,win two chips"; }
+const char *fork_text_air(void) { return "3 tangled signals"; }
 
 const char *fork_text_unknown(void) { return "???"; }
 

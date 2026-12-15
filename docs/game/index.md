@@ -1,7 +1,7 @@
 # The run: how it plays
 
 * [The core loop, reviewed](core-loop.md) - The core loop reviewed in October 2026 with the game-design skill, a team of six analysts, a devil's advocate and the players' own statistics: what works, what it lacks, what has grown, the next evolution's phases, what it freezes and the owner's decisions.
-* [Crosstalk](crosstalk.md) - A rare Wi-Fi route in the endless net where one of three signals becomes a bridge and the two left carry both the fight and the chips it pays.
+* [Crosstalk](crosstalk.md) - A rare Wi-Fi route in the endless net where a cut on the starting island sends two signals through separate relays to a shared fight on the far bank.
 * [Fidelity](fidelity.md) - Each element the player sees, from the title and town to battles, the PET's look and the second screen, marked original (from the ROM), generated (in the game's formats) or adapted (ours), with known gaps.
 * [The Glitch layer](glitch-layer.md) - A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026.
 * [MegaMan's palettes, earned](looks-earning.md) - How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule, one as Dad's December gift; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time.

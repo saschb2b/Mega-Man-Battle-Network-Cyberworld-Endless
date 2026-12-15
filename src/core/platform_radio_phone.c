@@ -82,17 +82,16 @@ void radio_close(void) {
 #endif
 }
 
-static bool bind_button(uint32_t address, char *url, size_t size) {
+static bool bind_button(Handle fd, uint32_t address, char *url, size_t size) {
 	unsigned char bytes[16];
 	if (!random_bytes(bytes, sizeof bytes)) return false;
-	listener = socket(AF_INET, SOCK_STREAM, 0);
-	if (listener == INVALID || !nonblock(listener)) return false;
+	if (!nonblock(fd)) return false;
 	struct sockaddr_in a = { 0 };
 	a.sin_family = AF_INET;
 	a.sin_addr.s_addr = htonl(address);
 	AddrSize len = sizeof a;
-	if (bind(listener, (const struct sockaddr *)&a, len) || listen(listener, 3) ||
-	    getsockname(listener, (struct sockaddr *)&a, &len)) return false;
+	if (bind(fd, (const struct sockaddr *)&a, len) || listen(fd, 3) ||
+	    getsockname(fd, (struct sockaddr *)&a, &len)) return false;
 	path[0] = '/';
 	for (int k = 0; k < 16; ++k) snprintf(path + 1 + 2 * k, 3, "%02x", bytes[k]);
 	int n = snprintf(url, size, "http://%u.%u.%u.%u:%u%s", address >> 24, address >> 16 & 255u,
@@ -110,7 +109,14 @@ bool radio_listen(char *url, size_t size) {
 	if (WSAStartup(MAKEWORD(2, 2), &d)) return false;
 	started = true;
 #endif
-	if (bind_button(addr, url, size)) return true;
+	Handle fd = socket(AF_INET, SOCK_STREAM, 0);
+	if (fd != INVALID) {
+		if (bind_button(fd, addr, url, size)) {
+			listener = fd;
+			return true;
+		}
+		drop(fd);
+	}
 	radio_close();
 	return false;
 }
