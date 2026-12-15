@@ -296,6 +296,31 @@ NaviCust](../rom/navicust.md) (BN5's NaviCust programs).
   programs' routines. Read as code, none played: what a player sees of
   each (a message, an icon) was not looked at.
 
+## Story settings for the den
+
+For [three original games in the den](../game/den-minigames/story-games.md),
+15 December 2026. Each association is a design choice. The sources
+verify the settings and the BN6 attacks independently.
+
+- **BN4**. [MMHP's walkthrough](https://www.mmhp.net/GameHints/MMBN4.html)
+  puts a vampire mansion and a vampire ToyRobo at Castillo. Its house
+  suggested a puzzle about lighting the windows.
+- **BN5**. [End City's visit](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Scenario_5)
+  gives Lan a wooden sword and a test at Gargoyle Castle. Our rack tests
+  which of Swordy's two reaches catches more gems.
+- **BN6**. [MMHP's walkthrough](https://mmhp.net/GameHints/MMBN6.html)
+  follows Mick's penguin to Seaside Aquarium and returns programs to
+  their tanks. See also Gregar's aquarium and penguin dialogue in
+  bn6f's CompText87ABF88. The school of fish is our memory game.
+- **Verified in play**. Start a battle in Gregar USA with a single
+  foe at (5, 2). In the developer tools use `foes` with ids `43`, `13`
+  and `07` separately (hex). Watch the candle light a square, the
+  blade move separately from Swordy's hand and the Piranha sight
+  travel. [MMHP's virus guide](https://mmhp.net/GameHints/MMBN6-Data.html)
+  describes Wide and Long range and the shared response of a school to
+  one lock. The [sprite records](../rom/virus-families.md) give the
+  poses and durations.
+
 ## The Virus Battler (BN6)
 
 **Verified in the ROM and the disassembly** (25 October 2026, a spike for

@@ -252,6 +252,8 @@ typedef struct {
 	uint8_t danced[PARTNER_FAMILIES], pond, host, keepsakes;
 	PartnerGrowth growth[PARTNER_FAMILIES + 1];
 	uint16_t dig_best, rally_best;  /* metres in the clearing, points at the pond */
+	uint16_t game_pad;              /* the previous end of Profile was word aligned */
+	uint16_t story_best[3], story_round[3];  /* manor, castle and school, in that order */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

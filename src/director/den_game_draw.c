@@ -287,8 +287,9 @@ static void score(const DenGame *g, int x, int y) {
 		control_hint(done, y + 1, BTN_B, "DONE");
 		return;
 	}
+	if (g->ai != DIG && g->ai != RALLY) return;
 	bool dig = g->ai == DIG;
-	look_band(x, y, 240, dig ? "GEM DIG" : "POND RALLY");
+	look_band(x, y, 240, den_game_name(g->ai));
 	char line[16];
 	int quit = x + 230 - control_hint_width(BTN_B, "QUIT");
 	control_hint(quit, y + 1, BTN_B, "QUIT");
@@ -348,11 +349,13 @@ void den_game_picture(const DenGame *g, int x, int y) {
 	if (!w) return;
 	SDL_Rect box = { x, y, w, 160 };
 	gfx_clip(&box);
-	field(g, x, y);
-	if (g->ai == DIG) clearing(g, x, y);
-	else pool(g, x, y);
+	if (g->ai == DIG || g->ai == RALLY) {
+		field(g, x, y);
+		if (g->ai == DIG) clearing(g, x, y);
+		else pool(g, x, y);
+		if (g->finish) celebration(g, x, y);
+	} else den_story_picture(g, x, y);
 	score(g, x, y);
-	if (g->finish) celebration(g, x, y);
 	if (w < 240) {
 		fill_rect(x + w - 6, y, 6, 160, LOOK_EDGE);
 		fill_rect(x + w - 3, y, 2, 160, LOOK_PAGE);

@@ -647,13 +647,7 @@ static uint32_t font_px[16 * 16 * 128];
 static uint16_t glyph_texels[16 * 16 * 128];
 static uint16_t glyph_first[129];
 
-int text_code(unsigned char ch) {
-	if (ch == CHIPS_VP_MARK) return BN6_MARK_VP;
-	if (ch >= 1 && ch <= 5) return BN6_MARK_RV + ch - 1; /* version marks */
-	if (ch == ' ') return 0;
-	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
-	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
-	if (ch >= 'a' && ch <= 'z') return 0x26 + ch - 'a';
+static int punctuation_code(unsigned char ch) {
 	switch (ch) {
 	case '*': return 0x25;
 	case '-': return 0x98;
@@ -677,6 +671,16 @@ int text_code(unsigned char ch) {
 	case '_': return 0xB2;
 	default: return -1;
 	}
+}
+
+int text_code(unsigned char ch) {
+	if (ch == CHIPS_VP_MARK) return BN6_MARK_VP;
+	if (ch >= 1 && ch <= 5) return BN6_MARK_RV + ch - 1; /* version marks */
+	if (ch == ' ') return 0;
+	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
+	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
+	if (ch >= 'a' && ch <= 'z') return 0x26 + ch - 'a';
+	return punctuation_code(ch);
 }
 
 /* a glyph's first drawn column in its 8-pixel cell (8: none) */

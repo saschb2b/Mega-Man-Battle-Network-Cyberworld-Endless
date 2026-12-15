@@ -5,7 +5,30 @@
 #include "chip_entry.h"
 #include "chips.h"
 #include "data.h"
+#include "den_game.h"
 #include "save.h"
+
+/* Order is also the saved keepsake bit. New hosts follow the existing ones. */
+static const struct { int ai; const char *name, *goal, *place; } games[] = {
+	{ DIG, "Gem Dig", "6 swings. Tap on impact!", "MINI-GAME" },
+	{ RALLY, "Pond Rally", "Line up. Shoot the gems!", "MINI-GAME" },
+	{ MANOR, "Manor Lights", "Flip four. Light them all!", "CASTILLO" },
+	{ CASTLE, "Castle Cut", "One cut. Get more gems!", "GARGOYLE CASTLE" },
+	{ SCHOOL, "School Call", "Echo the fish in order!", "SEASIDE AQUARIUM" },
+};
+
+_Static_assert(sizeof games / sizeof games[0] == DEN_GAMES, "Each game has a resident");
+_Static_assert(DEN_GAMES - GARDEN_GAMES == sizeof profile.story_best / sizeof profile.story_best[0], "One record per game");
+
+int den_host(int index) {
+	return index >= 0 && index < DEN_GAMES ? games[index].ai : 0;
+}
+
+int den_host_index(int ai) {
+	for (int i = 0; den_host(i); ++i)
+		if (den_host(i) == ai) return i;
+	return -1;
+}
 
 static const char *partner_goal(char *out, size_t n) {
 	int form = den_goal(den.ai);
@@ -82,13 +105,14 @@ static const char *team(char *s, size_t n) {
 
 const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
 	const char *title;
+	int game = den_host_index(den.ai);
 	if (den.action == DEN_STORY) { journal(line, n, t, h); title = h->runs ? "DEN RECORD" : "THIS RUN"; }
 	else if (den.action == DEN_TEAM) {
 		title = team(line, n);
 	} else if (den.action == DEN_GROW) title = partner_goal(line, n);
-	else if (den_game_name(den.ai)) {
-		snprintf(line, n, "{A}Play %s|%s", den_game_name(den.ai), den.ai == 1 ? "6 swings. Tap on impact!" : "Line up. Shoot the gems!");
-		title = "MINI-GAME";
+	else if (game >= 0) {
+		snprintf(line, n, "{A}Play %s|%s", games[game].name, games[game].goal);
+		title = games[game].place;
 	} else { snprintf(line, n, "{A}Call over and pet|{A}Play fetch nearby"); title = "PET"; }
 	return title;
 }
@@ -101,13 +125,13 @@ const char *den_mood(int ai) {
 }
 
 const char *den_game_name(int ai) {
-	if (ai == 1) return "Gem Dig";
-	if (ai == 23) return "Pond Rally";
-	return NULL;
+	int i = den_host_index(ai);
+	return i < 0 ? NULL : games[i].name;
 }
 
 const char *den_pond_label(void) {
-	if (profile.pond == 2 && partner_open(profile.host)) return "PLAY";
+	const char *name = den_game_name(profile.host);
+	if (name && profile.pond == 2 && partner_open(profile.host)) return name;
 	return profile.pond ? "TOSS" : "FLOAT";
 }
 

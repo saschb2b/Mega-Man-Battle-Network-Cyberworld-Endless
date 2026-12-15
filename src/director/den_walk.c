@@ -8,6 +8,7 @@
 #include "bn6_families.h"
 #include "bn6_expression.h"
 #include "controls_prompt.h"
+#include "den_game.h"
 #include "emu.h"
 #include "hp_garden.h"
 #include "pet_look.h"
@@ -260,6 +261,22 @@ int den_near_game(void) {
 
 /* A quick bow when petted. At the bank an invited host gives a
  * single demonstration, with no score or controls on the grass. */
+static int visitor_pose(const Resident *r, bool greet) {
+	const Anim *a = &r->anim;
+	if (r->ai == MANOR && (greet || r->joy >= 60 || (den.guide && profile.host == r->ai && W.time > 178 && W.time < 201)))
+		return BN6_CANDLE_BURN;
+	if (r->ai == SCHOOL) {
+		if (greet) return BN6_FISH_AIM;
+		if (a->anim == BN6_FISH_AIM) return a->done ? BN6_FISH_RECOVER : BN6_FISH_AIM;
+		if (a->anim == BN6_FISH_RECOVER && !a->done) return BN6_FISH_RECOVER;
+	}
+	if (r->ai == CASTLE) {
+		if (greet || (a->anim == BN6_SWORD_LIFT && !a->done)) return BN6_SWORD_LIFT;
+		if ((a->anim == BN6_SWORD_LIFT || a->anim == BN6_SWORD_HOLD) && r->joy >= 53) return BN6_SWORD_HOLD;
+	}
+	return 0;
+}
+
 static int greeting(const Resident *r) {
 	const Anim *a = &r->anim;
 	bool guide = den.guide && profile.host == r->ai && W.time == 178;
@@ -270,7 +287,7 @@ static int greeting(const Resident *r) {
 		if (guide || r->joy == 79) return BN6_GUN_AIM;
 		if (a->anim == BN6_GUN_AIM) return a->done ? BN6_GUN_REST : BN6_GUN_AIM;
 		if (a->anim == BN6_GUN_REST && !a->done) return BN6_GUN_REST;
-	}
+	} else return visitor_pose(r, guide || r->joy == 79);
 	return 0;
 }
 
@@ -285,7 +302,7 @@ static void garden_pose(Resident *r) {
 		} else if (a->anim == BN6_MET_HIDE || a->anim == BN6_MET_COVER || (a->anim == BN6_MET_PEEK && !a->done)) {
 			pose = BN6_MET_PEEK;
 		}
-	} else if (r->ai != 23) return;
+	} else if (!den_game_name(r->ai)) return;
 	if (pose != a->anim) anim_play(a, a->spr, pose);
 }
 
@@ -388,7 +405,13 @@ static void draw_pet(const Resident *r, int u, int v) {
 	fill_rect(x - 6, y - 3, 12, 1, shade);
 	fill_rect(x - 6, y + 2, 12, 1, shade);
 	bool flip = r->ai == 1 ? r->left : !r->left;
-	anim_draw(&r->anim, x, y - h, flip, virus_palette(r->ai, partner_form_now(r->ai)), r->ai == 1 ? 0 : FX_HALF);
+	int pal = virus_palette(r->ai, partner_form_now(r->ai));
+	anim_draw(&r->anim, x, y - h, flip, pal, r->ai == DIG ? 0 : FX_HALF);
+	if (r->ai == CASTLE) {
+		int pose = BN6_BLADE_IDLE + r->anim.anim;
+		int frame = pose == BN6_BLADE_IDLE ? W.time / 7 % 4 : r->anim.frame;
+		sprite_draw_frame(r->anim.spr, pose, frame, x, y - h, flip, pal, FX_HALF);
+	}
 	if (den.concert && r->ai == den.ai) {
 		int t0 = den.beat % 52;
 		sprite_draw_frame(W.heart, 4, 0, x + 10, y - 22 - h - t0 / 4, false, 0, FX_HALF);

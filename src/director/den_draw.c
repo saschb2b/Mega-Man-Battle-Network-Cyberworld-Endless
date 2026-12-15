@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include "album.h"
+#include "bn6_families.h"
+#include "den_game.h"
 #include "controls_prompt.h"
 #include "data.h"
 #include "director.h"
@@ -19,6 +21,16 @@ static int hop(void) {
 	return t * (20 - t) / 10;
 }
 
+/* The sword is a second part of its pose, including when a new
+ * form is coming into view. Keep the two palette banks together. */
+void den_pet_portrait(int x, int y, int size, int pal, int alpha) {
+	anim_portrait(&den.pet, x, y, size, pal, alpha);
+	if (den.ai == CASTLE) {
+		Anim blade = { .spr = den.pet.spr, .anim = BN6_BLADE_IDLE, .frame = den.ticks / 7 % 4 };
+		anim_portrait(&blade, x, y, size, pal, alpha);
+	}
+}
+
 static void portrait(int x, int y, const PartnerTrip *t) {
 	/* Both faces come out of the ROM. A little give and take as they
 	 * play, then back to the same spot. */
@@ -27,7 +39,7 @@ static void portrait(int x, int y, const PartnerTrip *t) {
 		Sprite *me = sprite_get(SPR_BATTLE, 0);
 		sprite_draw_frame(me, 0, 0, x - 19, y - h / 3, false, 0, 0);
 	}
-	anim_portrait(&den.pet, x + (den.play ? 14 : 0) - h / 2, y - 18 - h, den.play ? 33 : 44, virus_palette(den.ai, t->form), 255);
+	den_pet_portrait(x + (den.play ? 14 : 0) - h / 2, y - 18 - h, den.play ? 33 : 44, virus_palette(den.ai, t->form), 255);
 }
 
 static void tree(int x, int y, unsigned seen, int form) {

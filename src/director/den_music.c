@@ -22,6 +22,8 @@ _Static_assert(sizeof profile.songs / sizeof profile.songs[0] == ALBUM_SLOTS, "o
 
 bool director_dev_recordings;
 
+static void den_music_stop(void);
+
 /* One music player for the theme and the Jukebox. The core can still
  * play every field effect. Its own song runs underneath, unheard until
  * the warp home, so no extra map song slot or saved pointer is needed. */
@@ -129,7 +131,7 @@ void den_music_station(int x, int y, int time) {
 	}
 }
 
-void den_music_stop(void) {
+static void den_music_stop(void) {
 	if (!den.concert) return;
 	const JukeSong *s = den.playing;
 	audio_song_stop(s->game, s->song);

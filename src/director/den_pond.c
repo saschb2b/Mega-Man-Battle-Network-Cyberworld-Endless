@@ -4,19 +4,29 @@
 
 #include <stdlib.h>
 #include "audio.h"
+#include "bn6.h"
+#include "bn6_families.h"
 #include "director_home.h"
 #include "den_game.h"
 #include "pet_look.h"
 #include "save.h"
 
-enum { MET = 1, GUNNER = 23 };
-
 void den_pond_home(void) {
-	bool met = partner_open(MET), gun = partner_open(GUNNER);
-	if (!profile.pond || (!met && !gun)) return;
+	if (!profile.pond) return;
 	int away = partner_run()->active;
-	bool turn = away == MET || (away != GUNNER && profile.host == MET);
-	profile.host = gun && (!met || turn) ? GUNNER : MET;
+	int first = den_host_index(profile.host);
+	/* Start just after the last guest. Leave the travelling partner
+	 * with MegaMan unless it is the only resident who can play. */
+	int host = 0;
+	for (int i = 1; i <= DEN_GAMES; ++i) {
+		int ai = den_host((first + i) % DEN_GAMES);
+		if (partner_open(ai)) {
+			host = ai;
+			if (ai != away) break;
+		}
+	}
+	if (!host) return;
+	profile.host = (uint8_t)host;
 	profile.pond = 2;
 	profile_save();
 }
@@ -57,6 +67,12 @@ void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint) {
 		if (rare && !glint->done) anim_draw(glint, x - 38, y - 17 + dy, false, 0, 0);
 	}
 	if (profile.keepsakes & 2) anim_draw(toy, x + 44, y - 9 + dy, false, 0, FX_HALF);
+	if (profile.keepsakes & 4)
+		sprite_draw_frame(sprite_get(SPR_OBJECT, BN6_FLAME_SPRITE), 0, den.phase / 4 % 4, x + 12, y - 9 + dy, false, 0, FX_HALF);
+	if (profile.keepsakes & 8)
+		sprite_draw_frame(sprite_get(SPR_VIRUS, CASTLE), BN6_BLADE_IDLE, den.phase / 7 % 4, x - 35, y + 9 - dy, false, 0, FX_HALF);
+	if (profile.keepsakes & 16)
+		sprite_draw_frame(sprite_get(SPR_VIRUS, SCHOOL), BN6_FISH_SIGHT, den.phase / 5 % 2, x + 27, y - 2 - dy, false, 0, FX_HALF);
 }
 
 void den_pond_hints(int x, int y) {

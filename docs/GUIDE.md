@@ -807,7 +807,7 @@ take a turn when you have something to do at home.
   and watch who comes running. The biggest fan jumps higher and sends
   up hearts. Left and Right change the song, B stops it. The tune goes
   in that friend's **Diary**.
-- Walk up to Mettaur or Gunner and use **Play** (Select). You can also
+- Walk up to a host and use **Play** (Select). You can also
   pick **Play** on their cards. Finish a round at any score to earn
   care and leave a keepsake at the pond.
   - **Gem Dig** gives Mettaur six swings. Tap as the pick lands.
@@ -815,8 +815,14 @@ take a turn when you have something to do at home.
   - In **Pond Rally**, move Gunner into a crystal's lane and fire.
     The first shot starts the 18-second clock. Aim for pairs and keep
     your streak going for a high score.
-- Float a toy at the **pond** and come back after a Guardian. One of
-  the two will invite you to its game there.
+  - In **Manor Lights**, Haunted Candle flips four windows at once.
+    Light the whole wall in eight casts. Take as long as you like.
+  - In **Castle Cut**, press Up for Swordy's wide cut or Right for the
+    long one. Count the gems in each path. You get one cut per rack.
+  - In **School Call**, watch the four Piranhas and tap their directions
+    back in order when the arrows appear. The call grows to seven notes.
+- Float a toy at the **pond** and come back after a Guardian. The hosts
+  take turns inviting you to their games.
 
 You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
 (Virus Pet) stacked beside its name and a heart in your hand. **Team**

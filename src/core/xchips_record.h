@@ -93,6 +93,8 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]);
  * codes, class and MB, no power, Null, inert, BN6's blank art. */
 void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[3], uint8_t out[XREC_SIZE]);
 
+int xrec_abc_compare(const char *a, const char *b);
+
 /* The folder editor's ABC place for a chip named `name`: the place of the
  * chip of `n` whose name comes last before it (case aside; a tie the editor
  * breaks by id), skipping places of 0 (none: DarkChips, pseudo-chips); 1

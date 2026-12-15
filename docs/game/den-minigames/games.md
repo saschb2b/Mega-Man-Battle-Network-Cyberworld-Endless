@@ -22,6 +22,7 @@ sources:
 # Gem Dig and Pond Rally
 
 These are the first two applications of the [minigame design guide](design.md).
+[Three more residents](story-games.md) host a puzzle, a sword drill and a memory game.
 The timings and scores below belong to these games. They are tuning
 choices for this version. All times use 60 updates per second.
 

@@ -123,17 +123,19 @@ windows and sounds run on a local clock. The garden holds still.
 
 In [Gem Dig and Pond Rally](den-minigames/games.md), Mettaur digs
 for a buried crystal over six swings and Gunner shoots across three
-currents against the clock. [Designing a Virus Den minigame](den-minigames/design.md)
+currents against the clock. In [the three story games](den-minigames/story-games.md),
+Haunted Candle lights the windows of Castillo, Swordy practices two
+cuts at Gargoyle Castle and Piranha leads a call and response in
+Seaside Aquarium. [Designing a Virus Den minigame](den-minigames/design.md)
 records the owner's decisions for future hosts.
 
 Finishing a round at any score earns that host's care activity and
 leaves its keepsake bobbing at the pond. Rare finds and personal bests
 are optional. Replay, or leave with B to stand exactly where the visit
 began. The first toy left at the bank still brings an invitation after
-a Guardian. When both hosts live here, the one who stayed home invites
-MegaMan. Otherwise they take turns.
-The invitation is an extra entrance. Both games open as soon as their
-respective hosts move in.
+a Guardian. Hosts take turns, skipping the travelling partner if another
+can invite MegaMan. The bank names the game on offer. Each game is also
+available directly as soon as its host joins the BtlrCard.
 
 ## The owner's decisions on 15 December 2026
 

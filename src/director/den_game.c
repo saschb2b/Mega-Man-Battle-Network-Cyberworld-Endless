@@ -28,6 +28,18 @@ static void serve(void) {
 	}
 }
 
+static uint16_t *best_score(int ai) {
+	if (ai == DIG) return &profile.dig_best;
+	if (ai == RALLY) return &profile.rally_best;
+	int i = den_host_index(ai) - GARDEN_GAMES;
+	return i >= 0 ? &profile.story_best[i] : NULL;
+}
+
+int den_game_best(int ai) {
+	const uint16_t *best = best_score(ai);
+	return best ? *best : 0;
+}
+
 static void start(int ai, bool replay) {
 	int round = replay ? (G.round + 1) % 12 : 0;
 	G = (DenGame){ .ai = ai, .lane = 1, .round = round,
@@ -35,6 +47,12 @@ static void start(int ai, bool replay) {
 	if (ai == RALLY) serve();
 	anim_play(&G.host, sprite_get(SPR_VIRUS, ai), 0);
 	anim_play(&G.gem, sprite_get(SPR_OBJECT, 2), 0);
+	int i = den_host_index(ai) - GARDEN_GAMES;
+	if (i >= 0) {
+		G.phase = replay ? 0 : -WIPE;
+		G.round = profile.story_round[i];
+		den_story_start(&G);
+	}
 	audio_sfx(replay ? SFX_CONFIRM : SFX_CUSTOM_OPEN);
 }
 
@@ -54,18 +72,21 @@ static void leave(void) {
 	if (G.finish) den_walk_play(G.ai);
 }
 
-/* The round earns care. The score determines only the record and
- * the rare glow of Mettaur's find. Keep one profile write. */
+/* Completion always earns care. Save the record, keepsake and
+ * next deal in the same profile write. */
 static void finish(void) {
-	uint16_t *best = G.ai == DIG ? &profile.dig_best : &profile.rally_best;
+	uint16_t *best = best_score(G.ai);
+	if (!best) return;
 	G.record = G.points > *best;
 	if (G.record) *best = (uint16_t)G.points;
-	uint8_t bit = G.ai == DIG ? 1 : 2;
+	int index = den_host_index(G.ai);
+	if (index >= GARDEN_GAMES) ++profile.story_round[index - GARDEN_GAMES];
+	uint8_t bit = (uint8_t)(1u << index);
 	bool fresh = !(profile.keepsakes & bit);
 	profile.keepsakes |= bit;
 	G.finish = 1;
 	if (!(profile.growth[G.ai].care & CARE_POND)) partner_care(G.ai, CARE_POND);
-	else if (fresh || G.record) profile_save();
+	else if (fresh || G.record || index >= GARDEN_GAMES) profile_save();
 }
 
 bool den_game_window(const DenGame *g) {
@@ -209,7 +230,8 @@ void den_game_keys(uint32_t now) {
 		if (G.finish == 22) anim_play(&G.host, G.host.spr, 0);
 	}
 	if (G.ai == DIG) dig(now);
-	else rally(now);
+	else if (G.ai == RALLY) rally(now);
+	else if (!G.finish && den_story_play(&G, now)) finish();
 }
 
 void den_game_draw(int x, int y) { den_game_picture(&G, x, y); }
@@ -223,5 +245,6 @@ void den_game_describe(FILE *f) {
 	fprintf(f, "play %d window %d replay %d lane %d up %d down %d fire %d shot %d\n",
 		G.ai, den_game_window(&G), G.finish >= AGAIN, G.lane, den_game_move(&G, -1), den_game_move(&G, 1), den_game_fire(&G), G.shot);
 	if (G.ai == DIG) fprintf(f, "dig %d swings %d rare %d best %d\n", G.points, G.swings, G.points >= RARE_DEPTH, profile.dig_best);
-	else fprintf(f, "rally %d clock %d chain %d best %d\n", G.points, G.elapsed, G.chain, profile.rally_best);
+	else if (G.ai == RALLY) fprintf(f, "rally %d clock %d chain %d best %d\n", G.points, G.elapsed, G.chain, profile.rally_best);
+	else den_story_describe(&G, f);
 }

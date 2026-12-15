@@ -45,8 +45,8 @@ static void pair(SDL_Rect r, int pal, int tick) {
 	int d = tick < 14 ? tick : 14;
 	int size = 14 + 19 * d / 14;
 	int v = y + 3 - d * (14 - d) / 8;
-	anim_portrait(&den.pet, x + 23, v, size, pal, 255);
-	if (tick < 14) anim_portrait(&den.pet, x + 23, v, size, SPRITE_WHITE, (14 - d) * 18);
+	den_pet_portrait(x + 23, v, size, pal, 255);
+	if (tick < 14) den_pet_portrait(x + 23, v, size, SPRITE_WHITE, (14 - d) * 18);
 	Sprite *star = sprite_get(SPR_HIT, BN6_FX_SPARKLE);
 	if (tick / 2 < sprite_frame_count(star, 8))
 		sprite_draw_frame(star, 8, tick / 2, x + 44, y - 4, false, 0, FX_HALF);
@@ -65,8 +65,8 @@ static void send(int x, int y, int dest, int pal) {
 		for (int k = 1; k < 4; ++k)
 			fill_rect(u - k * 7, v - 4 + k * 2, 5, 2, rgba(165, 255, 255, 245 - k * 44));
 	}
-	anim_portrait(&den.pet, u, v, size, pal, 255);
-	if (t) anim_portrait(&den.pet, u, v, size, SPRITE_WHITE, 255 * t / TEAM_LOCK);
+	den_pet_portrait(u, v, size, pal, 255);
+	if (t) den_pet_portrait(u, v, size, SPRITE_WHITE, 255 * t / TEAM_LOCK);
 }
 
 static void readout(int x, int y, int w, int form) {
@@ -103,7 +103,7 @@ void den_team_draw(int x, int y) {
 	gfx_clip(NULL);
 	chip(x + 160, y + 18, partner_chip(den.ai, form));
 	if (den.joined < TEAM_LOCK) send(x + 80, r.y + 26, x + 196, pal);
-	else if (!den.place.in_use) anim_portrait(&den.pet, x + 80, r.y + 26, FACE, pal, 255);
+	else if (!den.place.in_use) den_pet_portrait(x + 80, r.y + 26, FACE, pal, 255);
 	readout(r.x, r.y + r.h, r.w, form);
 	den_team_note(line, sizeof line);
 	den_info(x + 7, y + 108, den_destination(), line);

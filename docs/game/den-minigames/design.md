@@ -41,7 +41,9 @@ the [ROM map](../../rom/virus-families.md). A new background, faster
 clock or different number of hits alone leaves the same game underneath.
 
 Write down these decisions with the pitch. Compare them with
-[the games already playable](games.md) before choosing numbers.
+[Gem Dig and Pond Rally](games.md) and the [three story games](story-games.md)
+before choosing numbers. The five cover timing, aim, a spatial puzzle,
+a quick choice of reach and memory. This is the owner's first lineup.
 
 | Question | What the answer should tell us |
 | --- | --- |
@@ -105,5 +107,5 @@ Keep a [scenario](../../devtools/scenarios.md) for what the player did.
 Cover a held key, a successful action, an early exit, a low score,
 a record, replay and a restart. Confirm care on completion, a single
 credit for this activity and no changes to the chosen call. Add each
-new host to [the games reference](games.md) so the next pitch has
+new host to [the games reference](index.md) so the next pitch has
 something concrete to compare against.

@@ -190,7 +190,7 @@ void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[
 }
 
 /* names compared as the editor's ABC sort reads them, case aside */
-static int name_cmp(const char *a, const char *b) {
+int xrec_abc_compare(const char *a, const char *b) {
 	for (;; ++a, ++b) {
 		int x = *a >= 'a' && *a <= 'z' ? *a - 32 : *a, y = *b >= 'a' && *b <= 'z' ? *b - 32 : *b;
 		if (x != y || !x) return x - y;
@@ -202,7 +202,7 @@ uint16_t xrec_abc_place(const char *name, const char *const *names, const uint16
 	uint16_t place = 1;
 	for (int i = 0; i < n; ++i) {
 		if (!places[i] || !names[i] || !names[i][0]) continue;
-		if (name_cmp(names[i], name) < 0 && (!best || name_cmp(names[i], best) > 0)) {
+		if (xrec_abc_compare(names[i], name) < 0 && (!best || xrec_abc_compare(names[i], best) > 0)) {
 			best = names[i];
 			place = places[i];
 		}
