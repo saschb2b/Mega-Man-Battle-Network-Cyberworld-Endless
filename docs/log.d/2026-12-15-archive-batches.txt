@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T17:48:45Z
-* **Update**: game/meta/archive.md (collect spare codes after a Guardian or with Send all, leave the active partner's next meal), game/virus-partner.md (preferred chips kept first), world/home/lans-hp.md (Mr.Prog's optional report), GUIDE.md (Auto, individual picks and food), engine/saves.md (unread report in the home checkpoint), engine/emulation/layer.md (choices in the archive flags), code/director.md (batch and report), code/tests.md (home and weekly checks).

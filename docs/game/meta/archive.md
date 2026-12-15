@@ -3,7 +3,7 @@ type: Design
 title: "The chip archive"
 description: "The chip archive (issue #918): a run's spare chips sent to Dad's lab from Lan's HP, one in each of a chip's codes to archive its kind for good, and the first gift of a dive drawn from the archived kinds once there are ten, a pack of two at twenty-five and three at fifty; the design, the player's proposal and what changed from it."
 tags: [game, meta, home, chips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
 sources:
   - id: issue-1015
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1015"

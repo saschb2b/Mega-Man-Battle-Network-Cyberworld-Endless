@@ -13,19 +13,36 @@
    "comment": "(in AnalyticsWord's order, its name beside each)",
    "line": 7
   },
-  "archive_words:count": {
-   "comment": "the archive's count and the next dive's gift, two boxes",
-   "line": 11
+  "archive_words:choices": {
+   "line": 97
   },
-  "archive_words:menu": {
-   "comment": "the chips to send, two a box, More... going on, Back to the first; each from script `pick` on, B to `bye`",
+  "archive_words:count": {
+   "line": 12
+  },
+  "archive_words:food": {
    "line": 19
   },
+  "archive_words:main_menu": {
+   "line": 82
+  },
+  "archive_words:report": {
+   "line": 26
+  },
+  "archive_words:singles": {
+   "comment": "The familiar list, two chips per page. A chip reserved for the den takes a deliberate second choice and defaults to staying in the Pack.",
+   "line": 117
+  },
   "archive_words:ta_archive": {
-   "line": 34
+   "line": 141
+  },
+  "archive_words:ta_archive_mode": {
+   "line": 63
+  },
+  "archive_words:ta_archive_report": {
+   "line": 54
   },
   "archive_words:ta_archive_sent": {
-   "line": 66
+   "line": 162
   },
   "arena_text:arena_again_asked": {
    "header": "The rematch asked, and the other's answer as it comes: wants another, my Yes waiting on his, gone or not this time",
@@ -2946,10 +2963,10 @@
    "stem": "xchips_text"
   },
   "src/director/archive_words.c": {
-   "comment": "The chip archive's Mr.Prog's words (archive_words.h): a Mr.Prog of Dad's lab, capitals and cheer, the archive and its gift in a box each.",
+   "comment": "One report for the trip. The lab's program saves his news for a visit to the terminal so MegaMan can walk straight to the next act.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 13,
+   "lines": 36,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "archive_words"
@@ -3740,7 +3757,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3185,
+  "boxes": 3203,
   "domains": {
    "Arena": {
     "files": [
@@ -3929,9 +3946,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 71,
-    "lines": 772,
-    "speech": 744
+    "flagged": 74,
+    "lines": 795,
+    "speech": 767
    },
    "Powers": {
     "files": [
@@ -4053,18 +4070,18 @@
     "speech": 13
    }
   },
-  "flagged": 182,
+  "flagged": 185,
   "flags": {
    "beats": 5,
    "box-words": 13,
    "button": 6,
    "colon": 66,
    "comma-space": 17,
-   "line-long": 17,
-   "long-speech": 56,
-   "meta": 13,
-   "pages": 33,
-   "paren": 1,
+   "line-long": 18,
+   "long-speech": 55,
+   "meta": 14,
+   "pages": 34,
+   "paren": 2,
    "prog-caps": 1,
    "rule-talk": 7,
    "semicolon": 3,
@@ -4132,10 +4149,10 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1167,
+    "boxes": 1168,
     "dots_per_box": 0.21,
     "end_ask": 0.04,
-    "end_bang": 0.49,
+    "end_bang": 0.48,
     "end_dots": 0.09,
     "openers": [
      "The",
@@ -4151,7 +4168,7 @@
    "Mr.Prog": {
     "bangs_per_box": 0.02,
     "bn6": "Mr.Prog",
-    "boxes": 317,
+    "boxes": 325,
     "dots_per_box": 0.05,
     "end_ask": 0.08,
     "end_bang": 0.87,
@@ -4160,12 +4177,12 @@
      "THE",
      "A",
      "ONE",
-     "HMM",
      "OH",
+     "HMM",
      "THIS"
     ],
     "stutters": "never",
-    "words_per_box": 5.3
+    "words_per_box": 5.4
    },
    "Navis (bosses, bystanders)": {
     "bangs_per_box": 0.02,
@@ -4187,7 +4204,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2841,
+  "lines": 2864,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4489,10 +4506,10 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1167,
+    "boxes": 1168,
     "dots_per_box": 0.21,
     "end_ask": 0.04,
-    "end_bang": 0.49,
+    "end_bang": 0.48,
     "end_dots": 0.09,
     "openers": [
      "The",
@@ -4508,7 +4525,7 @@
    "Mr.Prog": {
     "bangs_per_box": 0.02,
     "bn6": "Mr.Prog",
-    "boxes": 317,
+    "boxes": 325,
     "dots_per_box": 0.05,
     "end_ask": 0.08,
     "end_bang": 0.87,
@@ -4517,12 +4534,12 @@
      "THE",
      "A",
      "ONE",
-     "HMM",
      "OH",
+     "HMM",
      "THIS"
     ],
     "stutters": "never",
-    "words_per_box": 5.3
+    "words_per_box": 5.4
    },
    "NapalmMan": {
     "bangs_per_box": 0.0,
@@ -4757,7 +4774,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2069
+  "speech": 2092
  },
  "version": 1,
  "conversations": [
@@ -5333,10 +5350,16 @@
   {"container":"liberation_pick_text:lib_pick_word","domain":"Other","file":"src/director/liberation_pick_text.c","id":"liberation_pick_text:lib_pick_word","line":21,"lines":["liberation_pick_text:lib_pick_word:0"],"speakers":["Screen"],"title":"Lib pick word","when":""},
   {"container":"liberation_pick_text:lib_pick_hp","domain":"Other","file":"src/director/liberation_pick_text.c","id":"liberation_pick_text:lib_pick_hp","line":31,"lines":["liberation_pick_text:lib_pick_hp:0"],"speakers":["Screen"],"title":"The Navi's HP","when":"The Navi's HP (\"HP 350\")"},
   {"container":"liberation_pick_text:lib_pick_command_note","domain":"Other","file":"src/director/liberation_pick_text.c","id":"liberation_pick_text:lib_pick_command_note","line":37,"lines":["liberation_pick_text:lib_pick_command_note:caseLIB_DO_NONE.0","liberation_pick_text:lib_pick_command_note:caseLIB_DO_BOMB.0","liberation_pick_text:lib_pick_command_note:casedefault.0"],"speakers":["Screen"],"title":"What command `command`","when":"What command `command` (liberation_board.h's LIB_DO_*) costs, in small capitals for its tag: a battle, none, or always on"},
-  {"container":"archive_words:count","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:count","line":13,"lines":["archive_words:count:0","archive_words:count:1"],"speakers":["Mr.Prog"],"title":"The archive's count and the next dive's gift, two boxes","when":"the archive's count and the next dive's gift, two boxes"},
-  {"container":"archive_words:menu","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:menu","line":28,"lines":["archive_words:menu:0"],"speakers":["MegaMan"],"title":"The chips to send, two a box, More","when":"the chips to send, two a box, More... going on, Back to the first; each from script `pick` on, B to `bye`"},
-  {"container":"archive_words:ta_archive","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive","line":38,"lines":["archive_words:ta_archive:0","archive_words:ta_archive:1","archive_words:ta_archive:2","archive_words:ta_archive:3","archive_words:ta_archive:4"],"speakers":["Mr.Prog"],"title":"Archive","when":""},
-  {"container":"archive_words:ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive_sent","line":69,"lines":["archive_words:ta_archive_sent:0","archive_words:ta_archive_sent:1","archive_words:ta_archive_sent:2","archive_words:ta_archive_sent:3","archive_words:ta_archive_sent:4"],"speakers":["Mr.Prog"],"title":"Archive sent","when":""},
+  {"container":"archive_words:count","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:count","line":14,"lines":["archive_words:count:0","archive_words:count:1","archive_words:count:2"],"speakers":["Mr.Prog"],"title":"Count","when":""},
+  {"container":"archive_words:food","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:food","line":22,"lines":["archive_words:food:0"],"speakers":["Mr.Prog"],"title":"Food","when":""},
+  {"container":"archive_words:report","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:report","line":30,"lines":["archive_words:report:0","archive_words:report:1","archive_words:report:2","archive_words:report:3","archive_words:report:4","archive_words:report:5","archive_words:report:6"],"speakers":["Mr.Prog"],"title":"Report","when":""},
+  {"container":"archive_words:ta_archive_report","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive_report","line":55,"lines":["archive_words:ta_archive_report:0"],"speakers":["Mr.Prog"],"title":"Archive report","when":""},
+  {"container":"archive_words:ta_archive_mode","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive_mode","line":64,"lines":["archive_words:ta_archive_mode:0","archive_words:ta_archive_mode:1"],"speakers":["Mr.Prog"],"title":"Archive mode","when":""},
+  {"container":"archive_words:main_menu","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:main_menu","line":85,"lines":["archive_words:main_menu:0","archive_words:main_menu:1","archive_words:main_menu:2","archive_words:main_menu:3"],"speakers":["MegaMan"],"title":"Main menu","when":""},
+  {"container":"archive_words:choices","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:choices","line":101,"lines":["archive_words:choices:0","archive_words:choices:1","archive_words:choices:2","archive_words:choices:3","archive_words:choices:4","archive_words:choices:5","archive_words:choices:6"],"speakers":["Mr.Prog","MegaMan"],"title":"Choices","when":""},
+  {"container":"archive_words:singles","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:singles","line":124,"lines":["archive_words:singles:0","archive_words:singles:1","archive_words:singles:2","archive_words:singles:3"],"speakers":["MegaMan","Mr.Prog"],"title":"The familiar list, two chips per page","when":"The familiar list, two chips per page. A chip reserved for the den takes a deliberate second choice and defaults to staying in the Pack."},
+  {"container":"archive_words:ta_archive","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive","line":146,"lines":["archive_words:ta_archive:0","archive_words:ta_archive:1"],"speakers":["Mr.Prog"],"title":"Archive","when":""},
+  {"container":"archive_words:ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","id":"archive_words:ta_archive_sent","line":165,"lines":["archive_words:ta_archive_sent:0","archive_words:ta_archive_sent:1","archive_words:ta_archive_sent:2","archive_words:ta_archive_sent:3","archive_words:ta_archive_sent:4"],"speakers":["Mr.Prog"],"title":"Archive sent","when":""},
   {"container":"battler_words:answers","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:answers","line":17,"lines":["battler_words:answers:0","battler_words:answers:1","battler_words:answers:2"],"speakers":["Mr.Prog"],"title":"Answers","when":""},
   {"container":"battler_words:offer","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:offer","line":34,"lines":["battler_words:offer:0","battler_words:offer:1"],"speakers":["Mr.Prog"],"title":"The pair after `lead`","when":"The pair after `lead` (its boxes, or its line in the pair's box), the stake and the question, then the stake taken, into the script under way: the box opened (`first`)"},
   {"container":"battler_words:card","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:card","line":46,"lines":["battler_words:card:0","battler_words:card:1"],"speakers":["Mr.Prog","MegaMan","Lan"],"title":"The BtlrCard, BN6's own","when":"The BtlrCard, BN6's own: its key item and the flags BN6's HeelNavi sets as he sells it (the card, Mettaur's and Gunner's data), and his rules"},
@@ -5966,19 +5989,42 @@
   {"boxes":[{"pages":[["puff and"]],"speaker":"Screen","text":"puff and"}],"container":"bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"fragment":true,"id":"xchips_text:bn6_dark_desc:4.1","kind":"screen","line":24,"speaker":"Screen","speakers":["Screen"],"text":"puff and","text_hash":"72ab5e3ac127"},
   {"boxes":[{"pages":[["Virus Pet"]],"speaker":"Screen","text":"Virus Pet"}],"container":"xchips_text_partner","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:xchips_text_partner:0","kind":"screen","line":36,"speaker":"Screen","speakers":["Screen"],"text":"Virus Pet","text_hash":"80fcec77b064"},
   {"boxes":[{"pages":[["HP {hp}"]],"speaker":"Screen","text":"HP {hp}"}],"container":"xchips_text_partner","domain":"The PET","file":"src/core/xchips_text.c","flags":[],"id":"xchips_text:xchips_text_partner:1","kind":"screen","line":39,"placeholders":[{"name":"hp","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"HP {hp}","text_hash":"f211f572bf4c"},
-  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["ARCHIVED: {kinds} KINDS!"]],"speaker":"Mr.Prog","text":"ARCHIVED: {kinds} KINDS!"},{"pages":[["{kinds} MORE,AND A","DIVE'S FIRST GIFT","COMES FROM HERE!"]],"speaker":"Mr.Prog","text":"{kinds} MORE,AND A DIVE'S FIRST GIFT COMES FROM HERE!"}],"container":"count","domain":"Other","file":"src/director/archive_words.c","flags":["colon"],"id":"archive_words:count:0","kind":"speech","line":13,"placeholders":[{"name":"kinds","spec":"%d"},{"name":"kinds","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ARCHIVED: {kinds} KINDS!|{kinds} MORE,AND A DIVE'S FIRST GIFT COMES FROM HERE!","text_hash":"8d5e6e73c791"},
-  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["ARCHIVED: {kinds} KINDS!"]],"speaker":"Mr.Prog","text":"ARCHIVED: {kinds} KINDS!"},{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["A DIVE'S FIRST GIFT","IS {pack}"],["CHIP{pack} FROM","HERE!"]],"speaker":"Mr.Prog","text":"A DIVE'S FIRST GIFT IS {pack} CHIP{pack} FROM HERE!"}],"container":"count","domain":"Other","file":"src/director/archive_words.c","flags":["colon","pages"],"id":"archive_words:count:1","kind":"speech","line":14,"placeholders":[{"name":"kinds","spec":"%d"},{"name":"pack","spec":"%d"},{"name":"pack","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ARCHIVED: {kinds} KINDS!|A DIVE'S FIRST GIFT IS {pack} CHIP{pack} FROM HERE!","text_hash":"0c4e6091ae10"},
-  {"boxes":[{"pages":[["More..."]],"speaker":"MegaMan","text":"More..."}],"container":"menu","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:menu:0","kind":"speech","line":28,"speaker":"MegaMan","speakers":["MegaMan"],"text":"More...","text_hash":"3c25ce154a91"},
-  {"boxes":[{"pages":[["HELLO,HELLO! I'M","DR.HIKARI'S ARCHIVE","PROGRAM!"]],"speaker":"Mr.Prog","text":"HELLO,HELLO! I'M DR.HIKARI'S ARCHIVE PROGRAM!"},{"pages":[["A DIVE'S CHIPS","VANISH WHEN IT ENDS."]],"speaker":"Mr.Prog","text":"A DIVE'S CHIPS VANISH WHEN IT ENDS."},{"pages":[["THE LAB KEEPS THEIR","DATA,THOUGH!"]],"speaker":"Mr.Prog","text":"THE LAB KEEPS THEIR DATA,THOUGH!"},{"pages":[["SEND A SPARE CHIP IN","EVERY CODE IT HAS!"]],"speaker":"Mr.Prog","text":"SEND A SPARE CHIP IN EVERY CODE IT HAS!"},{"pages":[["THEN IT'S ARCHIVED","FOR GOOD!"]],"speaker":"Mr.Prog","text":"THEN IT'S ARCHIVED FOR GOOD!"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":["long-speech"],"id":"archive_words:ta_archive:0","kind":"speech","line":38,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HELLO,HELLO! I'M DR.HIKARI'S ARCHIVE PROGRAM!|A DIVE'S CHIPS VANISH WHEN IT ENDS.|THE LAB KEEPS THEIR DATA,THOUGH!|SEND A SPARE CHIP IN EVERY CODE IT HAS!|THEN IT'S ARCHIVED FOR GOOD!","text_hash":"5b5ec08b95b1"},
-  {"boxes":[{"pages":[["HELLO! CHIP DATA FOR","THE LAB?"]],"speaker":"Mr.Prog","text":"HELLO! CHIP DATA FOR THE LAB?"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:1","kind":"speech","line":43,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HELLO! CHIP DATA FOR THE LAB?","text_hash":"d06a2719074f"},
-  {"boxes":[{"pages":[["NO SPARE CHIPS THE","ARCHIVE LACKS! COME","BACK WITH MORE!"]],"speaker":"Mr.Prog","text":"NO SPARE CHIPS THE ARCHIVE LACKS! COME BACK WITH MORE!"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:2","kind":"speech","line":48,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NO SPARE CHIPS THE ARCHIVE LACKS! COME BACK WITH MORE!","text_hash":"da1ba218430a"},
-  {"boxes":[{"pages":[["WHICH ONE?"]],"speaker":"Mr.Prog","text":"WHICH ONE?"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:3","kind":"speech","line":52,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"WHICH ONE?","text_hash":"e3da5bddd469"},
-  {"boxes":[{"pages":[["SEE YOU! DIVE SAFE!"]],"speaker":"Mr.Prog","text":"SEE YOU! DIVE SAFE!"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:4","kind":"speech","line":62,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"SEE YOU! DIVE SAFE!","text_hash":"ea449e0c508b"},
-  {"boxes":[{"pages":[["OH NO! {name} {code} IS","IN A FOLDER NOW!"]],"speaker":"Mr.Prog","text":"OH NO! {name} {code} IS IN A FOLDER NOW!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:0","kind":"speech","line":69,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"OH NO! {name} {code} IS IN A FOLDER NOW!","text_hash":"3e4688918b69"},
-  {"boxes":[{"pages":[["{name} {code},RECEIVED!"]],"speaker":"Mr.Prog","text":"{name} {code},RECEIVED!"},{"pages":[["{name}: {left} OF {codes}","CODES! {left} TO GO!"]],"speaker":"Mr.Prog","text":"{name}: {left} OF {codes} CODES! {left} TO GO!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:1","kind":"speech","line":71,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"},{"name":"name","spec":"%s"},{"name":"left","spec":"%d"},{"name":"codes","spec":"%d"},{"name":"left","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{name} {code},RECEIVED!|{name}: {left} OF {codes} CODES! {left} TO GO!","text_hash":"b8dacc487816"},
-  {"boxes":[{"pages":[["{name} {code},RECEIVED!"]],"speaker":"Mr.Prog","text":"{name} {code},RECEIVED!"},{"pages":[["EVERY CODE! {name}","IS ARCHIVED! THAT'S","{kinds} KINDS!"]],"speaker":"Mr.Prog","text":"EVERY CODE! {name} IS ARCHIVED! THAT'S {kinds} KINDS!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:2","kind":"speech","line":74,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"},{"name":"name","spec":"%s"},{"name":"kinds","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{name} {code},RECEIVED!|EVERY CODE! {name} IS ARCHIVED! THAT'S {kinds} KINDS!","text_hash":"d7e4dbc4ab91"},
-  {"boxes":[{"pages":[["A DIVE'S FIRST GIFT","IS FROM HERE NOW!"]],"speaker":"Mr.Prog","text":"A DIVE'S FIRST GIFT IS FROM HERE NOW!"}],"container":"ta_archive_sent","continues":true,"domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:3","kind":"speech","line":76,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"|A DIVE'S FIRST GIFT IS FROM HERE NOW!","text_hash":"777e0afe5bd4"},
-  {"boxes":[{"pages":[["A DIVE'S FIRST GIFT","IS {pack} CHIPS NOW!"]],"speaker":"Mr.Prog","text":"A DIVE'S FIRST GIFT IS {pack} CHIPS NOW!"}],"container":"ta_archive_sent","continues":true,"domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:4","kind":"speech","line":76,"placeholders":[{"name":"pack","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"|A DIVE'S FIRST GIFT IS {pack} CHIPS NOW!","text_hash":"e68b77850fda"},
+  {"boxes":[{"pages":[["{kinds} KIND{kinds} FILED!","{kinds} TO GO FOR A","CHIP FROM THE LAB!"]],"speaker":"Mr.Prog","text":"{kinds} KIND{kinds} FILED!\n{kinds} TO GO FOR A\nCHIP FROM THE LAB!"}],"container":"count","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:count:0","kind":"speech","line":14,"placeholders":[{"name":"kinds","spec":"%d"},{"name":"kinds","spec":"%s"},{"name":"kinds","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{kinds} KIND{kinds} FILED!\n{kinds} TO GO FOR A\nCHIP FROM THE LAB!","text_hash":"23d73ec4b89e"},
+  {"boxes":[{"pages":[["{kinds} KINDS FILED!","{kinds} MORE FOR A","{archive_pack_of}-CHIP PACK!"]],"speaker":"Mr.Prog","text":"{kinds} KINDS FILED!\n{kinds} MORE FOR A\n{archive_pack_of}-CHIP PACK!"}],"container":"count","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:count:1","kind":"speech","line":15,"placeholders":[{"name":"kinds","spec":"%d"},{"name":"kinds","spec":"%d"},{"name":"archive_pack_of","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{kinds} KINDS FILED!\n{kinds} MORE FOR A\n{archive_pack_of}-CHIP PACK!","text_hash":"fa3748799747"},
+  {"boxes":[{"pages":[["{kinds} KINDS FILED!","A 3-CHIP PACK FOR","YOUR NEXT DIVE!"]],"speaker":"Mr.Prog","text":"{kinds} KINDS FILED!\nA 3-CHIP PACK FOR\nYOUR NEXT DIVE!"}],"container":"count","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:count:2","kind":"speech","line":16,"placeholders":[{"name":"kinds","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{kinds} KINDS FILED!\nA 3-CHIP PACK FOR\nYOUR NEXT DIVE!","text_hash":"76f017af80cb"},
+  {"boxes":[{"flags":[{"at":"SAVE","code":"meta"}],"pages":[["I'LL SAVE {kept}","CHIP{kept} FOR","{name}!"]],"speaker":"Mr.Prog","text":"I'LL SAVE {kept} CHIP{kept} FOR {name}!"}],"container":"food","domain":"Other","file":"src/director/archive_words.c","flags":["meta"],"id":"archive_words:food:0","kind":"speech","line":22,"placeholders":[{"name":"kept","spec":"%d"},{"name":"kept","spec":"%s"},{"name":"name","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"I'LL SAVE {kept} CHIP{kept} FOR {name}!","text_hash":"f8b5fd0a5589"},
+  {"boxes":[{"pages":[["WE DID IT! A GIFT","CHIP FOR YOUR NEXT","DIVE!"]],"speaker":"Mr.Prog","text":"WE DID IT! A GIFT CHIP FOR YOUR NEXT DIVE!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:0","kind":"speech","line":30,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"WE DID IT! A GIFT CHIP FOR YOUR NEXT DIVE!","text_hash":"2ded176c2eb9"},
+  {"boxes":[{"pages":[["WE DID IT! YOUR NEXT","PACK HAS {pack} CHIPS!"]],"speaker":"Mr.Prog","text":"WE DID IT! YOUR NEXT PACK HAS {pack} CHIPS!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:1","kind":"speech","line":31,"placeholders":[{"name":"pack","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"WE DID IT! YOUR NEXT PACK HAS {pack} CHIPS!","text_hash":"0e4c4420efa3"},
+  {"boxes":[{"flags":[{"at":"6 lines","code":"pages"},{"at":"{kept} CHIP{kept} KEPT FOR","code":"line-long"}],"pages":[["{sent} NEW","CODE{sent}!","{kept}"],["CHIP{kept} KEPT","FOR","{name}!"]],"speaker":"Mr.Prog","text":"{sent} NEW CODE{sent}!\n{kept} CHIP{kept} KEPT FOR\n{name}!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":["line-long","pages"],"id":"archive_words:report:2","kind":"speech","line":37,"placeholders":[{"name":"sent","spec":"%d"},{"name":"sent","spec":"%s"},{"name":"kept","spec":"%d"},{"name":"kept","spec":"%s"},{"name":"name","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{sent} NEW CODE{sent}!\n{kept} CHIP{kept} KEPT FOR\n{name}!","text_hash":"ed4fd333b949"},
+  {"boxes":[{"pages":[["{sent} NEW","CODE{sent} FOR THE","LAB!"]],"speaker":"Mr.Prog","text":"{sent} NEW CODE{sent} FOR THE LAB!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:3","kind":"speech","line":39,"placeholders":[{"name":"sent","spec":"%d"},{"name":"sent","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{sent} NEW CODE{sent} FOR THE LAB!","text_hash":"09eaed6962ca"},
+  {"boxes":[{"pages":[["{a}! THAT'S","EVERY CODE!"]],"speaker":"Mr.Prog","text":"{a}! THAT'S EVERY CODE!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:4","kind":"speech","line":45,"placeholders":[{"name":"a","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{a}! THAT'S EVERY CODE!","text_hash":"bfb036115310"},
+  {"boxes":[{"pages":[["EVERY CODE FOR","{a} AND","{b}!"]],"speaker":"Mr.Prog","text":"EVERY CODE FOR {a} AND {b}!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:5","kind":"speech","line":46,"placeholders":[{"name":"a","spec":"%s"},{"name":"b","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"EVERY CODE FOR {a} AND {b}!","text_hash":"9de29d6ae9b4"},
+  {"boxes":[{"pages":[["ALL CODES FOR","{a},{b}","AND {filled} MORE!"]],"speaker":"Mr.Prog","text":"ALL CODES FOR\n{a},{b}\nAND {filled} MORE!"}],"container":"report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:report:6","kind":"speech","line":47,"placeholders":[{"name":"a","spec":"%s"},{"name":"b","spec":"%s"},{"name":"filled","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ALL CODES FOR\n{a},{b}\nAND {filled} MORE!","text_hash":"7198a11712f8"},
+  {"boxes":[{"pages":[["OH! THE PACK'S","CHANGED! LET ME","CHECK AGAIN."]],"speaker":"Mr.Prog","text":"OH! THE PACK'S CHANGED! LET ME CHECK AGAIN."}],"container":"ta_archive_report","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_report:0","kind":"speech","line":55,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"OH! THE PACK'S CHANGED! LET ME CHECK AGAIN.","text_hash":"0976de7f98fc"},
+  {"boxes":[{"pages":[["I'LL WAIT FOR YOU TO","PICK WHAT TO SEND!"]],"speaker":"Mr.Prog","text":"I'LL WAIT FOR YOU TO PICK WHAT TO SEND!"}],"container":"ta_archive_mode","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_mode:0","kind":"speech","line":64,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"I'LL WAIT FOR YOU TO PICK WHAT TO SEND!","text_hash":"1c7033448fcf"},
+  {"boxes":[{"pages":[["GOT IT! I'LL FILE","YOUR SPARES WHEN YOU","GET HOME!"]],"speaker":"Mr.Prog","text":"GOT IT! I'LL FILE YOUR SPARES WHEN YOU GET HOME!"}],"container":"ta_archive_mode","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_mode:1","kind":"speech","line":64,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"GOT IT! I'LL FILE YOUR SPARES WHEN YOU GET HOME!","text_hash":"b2dd28890bbc"},
+  {"boxes":[{"flags":[{"at":"()","code":"paren"}],"pages":[["Send all ({send})"]],"speaker":"MegaMan","text":"Send all ({send})"}],"container":"main_menu","domain":"Other","file":"src/director/archive_words.c","flags":["paren"],"id":"archive_words:main_menu:0","kind":"speech","line":85,"placeholders":[{"name":"send","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Send all ({send})","text_hash":"fc0a455b772a"},
+  {"boxes":[{"pages":[["Pick a chip"]],"speaker":"MegaMan","text":"Pick a chip"}],"container":"main_menu","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:main_menu:1","kind":"speech","line":88,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Pick a chip","text_hash":"1b4d4c978b66"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["Auto: OFF"]],"speaker":"MegaMan","text":"Auto: OFF"}],"container":"main_menu","domain":"Other","file":"src/director/archive_words.c","flags":["colon"],"fragment":true,"id":"archive_words:main_menu:2","kind":"speech","line":90,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Auto: OFF","text_hash":"d7c6edc03890"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["Auto: ON"]],"speaker":"MegaMan","text":"Auto: ON"}],"container":"main_menu","domain":"Other","file":"src/director/archive_words.c","flags":["colon"],"fragment":true,"id":"archive_words:main_menu:3","kind":"speech","line":90,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Auto: ON","text_hash":"4826f975eccb"},
+  {"boxes":[{"pages":[["SEND {send} SPARE","CHIP{send} TO THE","LAB?"]],"speaker":"Mr.Prog","text":"SEND {send} SPARE CHIP{send} TO THE LAB?"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:choices:0","kind":"speech","line":101,"placeholders":[{"name":"send","spec":"%d"},{"name":"send","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"SEND {send} SPARE CHIP{send} TO THE LAB?","text_hash":"a767771babfc"},
+  {"boxes":[{"pages":[["Send all"]],"speaker":"MegaMan","text":"Send all"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:choices:1","kind":"speech","line":103,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Send all","text_hash":"8bc6132233d5"},
+  {"boxes":[{"pages":[["Go back"]],"speaker":"MegaMan","text":"Go back"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:choices:2","kind":"speech","line":103,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Go back","text_hash":"e84712fbf4ee"},
+  {"boxes":[{"pages":[["FILE SPARE CHIPS","AFTER EACH GUARDIAN?"]],"speaker":"Mr.Prog","text":"FILE SPARE CHIPS\nAFTER EACH GUARDIAN?"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:choices:3","kind":"speech","line":105,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"FILE SPARE CHIPS\nAFTER EACH GUARDIAN?","text_hash":"afac8097e766"},
+  {"boxes":[{"pages":[["Auto on"]],"speaker":"MegaMan","text":"Auto on"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:choices:4","kind":"speech","line":107,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Auto on","text_hash":"5f966be17f89"},
+  {"boxes":[{"pages":[["Auto off"]],"speaker":"MegaMan","text":"Auto off"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:choices:5","kind":"speech","line":107,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Auto off","text_hash":"3053e90caa7e"},
+  {"boxes":[{"pages":[["DIVE SAFE!"]],"speaker":"Mr.Prog","text":"DIVE SAFE!"}],"container":"choices","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:choices:6","kind":"speech","line":108,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"DIVE SAFE!","text_hash":"8afde329232a"},
+  {"boxes":[{"pages":[["More..."]],"speaker":"MegaMan","text":"More..."}],"container":"singles","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:singles:0","kind":"speech","line":124,"speaker":"MegaMan","speakers":["MegaMan"],"text":"More...","text_hash":"3c25ce154a91"},
+  {"boxes":[{"pages":[["THAT ONE'S YOUR","PARTNER'S FOOD!"]],"speaker":"Mr.Prog","text":"THAT ONE'S YOUR PARTNER'S FOOD!"}],"container":"singles","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:singles:1","kind":"speech","line":131,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"THAT ONE'S YOUR PARTNER'S FOOD!","text_hash":"3281a7eb9b15"},
+  {"boxes":[{"pages":[["Keep it"]],"speaker":"MegaMan","text":"Keep it"}],"container":"singles","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:singles:2","kind":"speech","line":132,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Keep it","text_hash":"d9f369249799"},
+  {"boxes":[{"pages":[["Send it"]],"speaker":"MegaMan","text":"Send it"}],"container":"singles","domain":"Other","file":"src/director/archive_words.c","flags":[],"fragment":true,"id":"archive_words:singles:3","kind":"speech","line":132,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Send it","text_hash":"c4a3b420951d"},
+  {"boxes":[{"pages":[["HELLO,HELLO! I FILE","CHIP DATA FOR","DR.HIKARI!"]],"speaker":"Mr.Prog","text":"HELLO,HELLO! I FILE CHIP DATA FOR DR.HIKARI!"},{"pages":[["SEND EVERY CODE OF A","CHIP TO FILE IT!"]],"speaker":"Mr.Prog","text":"SEND EVERY CODE OF A CHIP TO FILE IT!"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:0","kind":"speech","line":146,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HELLO,HELLO! I FILE CHIP DATA FOR DR.HIKARI!|SEND EVERY CODE OF A CHIP TO FILE IT!","text_hash":"054ef8103d72"},
+  {"boxes":[{"pages":[["NO NEW CODES FOR ME","TODAY!"]],"speaker":"Mr.Prog","text":"NO NEW CODES FOR ME TODAY!"}],"container":"ta_archive","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive:1","kind":"speech","line":152,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NO NEW CODES FOR ME TODAY!","text_hash":"932632740510"},
+  {"boxes":[{"pages":[["OH! CHECK {name} {code}","IN YOUR PACK!"]],"speaker":"Mr.Prog","text":"OH! CHECK {name} {code} IN YOUR PACK!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:0","kind":"speech","line":165,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"OH! CHECK {name} {code} IN YOUR PACK!","text_hash":"5e0897cd3c18"},
+  {"boxes":[{"pages":[["{name} {code},RECEIVED!"]],"speaker":"Mr.Prog","text":"{name} {code},RECEIVED!"},{"pages":[["{name}: {left} OF {codes}","CODES! {left} TO GO!"]],"speaker":"Mr.Prog","text":"{name}: {left} OF {codes} CODES! {left} TO GO!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:1","kind":"speech","line":167,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"},{"name":"name","spec":"%s"},{"name":"left","spec":"%d"},{"name":"codes","spec":"%d"},{"name":"left","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{name} {code},RECEIVED!|{name}: {left} OF {codes} CODES! {left} TO GO!","text_hash":"b8dacc487816"},
+  {"boxes":[{"pages":[["{name} {code},RECEIVED!"]],"speaker":"Mr.Prog","text":"{name} {code},RECEIVED!"},{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["EVERY CODE! {name}","IS ARCHIVED! THAT'S"],["{kinds}","KIND{kinds}!"]],"speaker":"Mr.Prog","text":"EVERY CODE! {name} IS ARCHIVED! THAT'S {kinds} KIND{kinds}!"}],"container":"ta_archive_sent","domain":"Other","file":"src/director/archive_words.c","flags":["pages"],"id":"archive_words:ta_archive_sent:2","kind":"speech","line":170,"placeholders":[{"name":"name","spec":"%s"},{"name":"code","spec":"%c"},{"name":"name","spec":"%s"},{"name":"kinds","spec":"%d"},{"name":"kinds","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"{name} {code},RECEIVED!|EVERY CODE! {name} IS ARCHIVED! THAT'S {kinds} KIND{kinds}!","text_hash":"310994643f1c"},
+  {"boxes":[{"pages":[["WE DID IT! A GIFT","CHIP FOR YOUR NEXT","DIVE!"]],"speaker":"Mr.Prog","text":"WE DID IT! A GIFT CHIP FOR YOUR NEXT DIVE!"}],"container":"ta_archive_sent","continues":true,"domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:3","kind":"speech","line":173,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"|WE DID IT! A GIFT CHIP FOR YOUR NEXT DIVE!","text_hash":"a6caf2ef4d83"},
+  {"boxes":[{"pages":[["WE DID IT! YOUR NEXT","PACK HAS {pack} CHIPS!"]],"speaker":"Mr.Prog","text":"WE DID IT! YOUR NEXT PACK HAS {pack} CHIPS!"}],"container":"ta_archive_sent","continues":true,"domain":"Other","file":"src/director/archive_words.c","flags":[],"id":"archive_words:ta_archive_sent:4","kind":"speech","line":173,"placeholders":[{"name":"pack","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"|WE DID IT! YOUR NEXT PACK HAS {pack} CHIPS!","text_hash":"6cb97a90a34a"},
   {"boxes":[{"pages":[["Lan,{off} isn't","on our board!"]],"speaker":"MegaMan","text":"Lan,{off} isn't on our board!"}],"container":"off_board_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:off_board_words:0","kind":"speech","line":23,"placeholders":[{"name":"off","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,{off} isn't on our board!","text_hash":"3edd5c32995d"},
   {"boxes":[{"pages":[["A RegUp,Lan! Our Reg","memory's {reg} MB now!"]],"speaker":"MegaMan","text":"A RegUp,Lan! Our Reg memory's {reg} MB now!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:0","kind":"speech","line":34,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M A RegUp,Lan! Our Reg memory's {reg} MB now!","text_hash":"fbefd1c61377"},
   {"boxes":[{"pages":[["Reg memory up! It's","{reg} MB now,Lan!"]],"speaker":"MegaMan","text":"Reg memory up! It's {reg} MB now,Lan!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:1","kind":"speech","line":35,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Reg memory up! It's {reg} MB now,Lan!","text_hash":"04019d8ad4c1"},
