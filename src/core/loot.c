@@ -156,7 +156,7 @@ void loot_gem_rewards(int depth, uint16_t out[4]) {
 		int id = roll_chip(depth, 2, &code);
 		char c = loot_folder_code(id, true);
 		if (c) code = c;
-		out[k] = chip_entry((unsigned)id & CHIP_ID_MASK, (unsigned)(code == '*' ? 26 : code - 'A'));
+		out[k] = reward_chip((unsigned)id, (unsigned)(code == '*' ? CHIP_CODE_STAR : code - 'A'));
 	}
 	int zenny = 1600 + depth * 120;
 	if (run.threat < 6) out[3] = (uint16_t)(0x4000 | (zenny > 0x3FFF ? 0x3FFF : zenny));
