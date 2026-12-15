@@ -51,7 +51,7 @@ MANY = {
             ('do', 'place -40 -8 7; wait 10; press R; wait 40'),       # his PC: Lan's HP
             ('until', "place=Lan's HP", 900),
             ('repeat', 'mash A 60', 'held=none', 20),
-            ('do', 'place 171 0 1; wait 10; hold UP+RIGHT 25'),         # its pink pad: the first layer
+            ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'),         # its pink pad: the first layer
             ('until', 'layer=1', 900),
             ('repeat', 'mash A 60', 'held=none', 30),
             ('same', 'folder'),

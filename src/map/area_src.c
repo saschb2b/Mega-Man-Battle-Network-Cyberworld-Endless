@@ -143,7 +143,7 @@ static bool draw_map(AreaSrc *a, uint32_t ts, uint32_t pal, uint32_t tm) {
 	return true;
 }
 
-static bool decode_tiles(AreaSrc *a) {
+static bool decode_tiles(AreaSrc *a, bool draw) {
 	uint32_t ts, pal, tm;
 	if (!map_desc(a->group, a->number, &a->desc, &ts, &pal, &tm)) return false;
 	a->tw = src.data[tm]; a->th = src.data[tm + 1];
@@ -160,6 +160,7 @@ static bool decode_tiles(AreaSrc *a) {
 		for (size_t i = 0; i < cells; ++i) a->tile[l][i] = (uint16_t)(m[(l * cells + i) * 2] | m[(l * cells + i) * 2 + 1] << 8);
 	}
 	free(m);
+	if (!draw) return a->layers != 0;
 	a->idx = calloc(cells * 64, 1);
 	a->idx0 = calloc(cells * 64, 1);
 	a->front = calloc(cells * 64, 1);
@@ -579,7 +580,7 @@ static bool load(int group, int number, AreaSrc *a) {
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
-	if (!decode_tiles(a)) { area_src_free(a); return false; }
+	if (!decode_tiles(a, true)) { area_src_free(a); return false; }
 	decode_coords(a);
 	decode_edges(a);
 	/* (a Liberation map's panels' edges, its board's: its record's origin) */
@@ -588,6 +589,16 @@ static bool load(int group, int number, AreaSrc *a) {
 	decode_rings(a);
 	find_arrows(a);
 	return true;
+}
+
+bool area_src_tiles(int group, int number, AreaSrc *a) {
+	use_rom(-1);
+	memset(a, 0, sizeof *a);
+	a->group = group;
+	a->number = number;
+	if (decode_tiles(a, false)) return true;
+	area_src_free(a);
+	return false;
 }
 
 bool area_src_load(int group, int number, AreaSrc *a) {

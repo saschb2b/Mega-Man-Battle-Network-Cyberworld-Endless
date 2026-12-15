@@ -9,7 +9,7 @@ guardian (forms.c, What a guardian pays). BN5's and BN4's ROMs beside BN6's."""
 HOME = '--scene home --run-depth 16 --seed 2'
 FREE = ('until', 'held=none', 600)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
-PAD = 'place 171 0 1; wait 10; hold UP+RIGHT 25'
+PAD = 'place 267 0 1; wait 10; hold UP+RIGHT 25'
 ON_LAYER = [('until', 'where=layer', 900), ('repeat', 'mash A 60', 'held=none', 30)]
 
 MANY = {

@@ -34,6 +34,7 @@ bool game_call_ret(uint32_t fn, uint32_t r0, uint32_t r1, uint32_t r2, uint32_t 
 /* Warps MegaMan to map (group, number) at world (x, y) at once, through the
  * game's own warp routine; `facing` is the overworld direction. */
 void emu_warp(int group, int number, int x, int y, int facing);
+void emu_warp_at(int group, int number, int x, int y, int z, int facing);
 
 /* Starts the game's warp to entry 1 of the current map's warp list with its
  * departure: MegaMan jacks out, and in at the entry's place. */

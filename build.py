@@ -1534,7 +1534,7 @@ SIG_PAGED = '150:,' + '4:A,6:,' * 30 + '0:sig,'
 # frame 1230: the BBS, then each offer and its pay)
 HOME_BBS = HOME_ASTER + '0:place -76 -38 0,20:,6:A,60:,6:A,80:,6:A,60:,6:A,120:,62:,6:A,200:,6:A,150:,6:A,300:'
 HP_2 = ['--scene', 'home', '--run-depth', '7', '--seed', '2']
-COURIER_OFFERS = HP_PAGED + '0:place -98 -36 7,10:,6:A,124:,' + '6:A,104:,' * 3 + '120:'
+COURIER_OFFERS = HP_PAGED + '0:place -112 -98 7,10:,6:A,124:,' + '6:A,104:,' * 3 + '120:'
 # (an endless run's first layer, seed 1: its three boxes paged, then its
 # first battle, the Custom screen open by frame 920)
 FIRST_HAND = ['--scene', 'emu', '--seed', '1', '--dev', 'quiet']
@@ -1689,7 +1689,7 @@ NO_BN4_A = ('netpass-slot',)
 # pad walked onto, the ROUTE screen up from frame 1235; the short net's act 3 with a tournament on its first layer
 # whatever the seed's coin, BN6's Navis alone)
 N25A_ARRIVE = '150:,' + '4:A,6:,' * 40 + '30:,'
-N25A_PAD = HP_PAGED + '0:place 171 0 1,10:,25:UP+RIGHT,'
+N25A_PAD = HP_PAGED + '0:place 267 0 1,10:,25:UP+RIGHT,'
 N25A_TOURNEY = ['--scene', 'emu', '--seed', '6', '--run-depth', '7', '--setup', 'short,0,0,0,0,32', '--dev']
 N25A_STUDY = N25A_ARRIVE + '0:by tourney3,60:,6:A,60:,6:A,60:,6:A,100:'
 SCREENSHOTS = [
@@ -1729,14 +1729,14 @@ SCREENSHOTS = [
     ('town-morning', ['--scene', 'town', '--seed', '2', '--input', TOWN_PLAZA], [(870, 'town-morning')], {}),
     ('town-night', ['--scene', 'town', '--seed', '2', '--run-depth', '10', '--input', TOWN_PLAZA], [(870, 'town-night')], {}),
     # (the room's people in their row, docs/world/home/lans-hp.md, The row: the lab's Navi and the sparring HeelNavi there too)
-    ('home-hp', HP_7 + ['--dev', 'lab,viruses=2', '--input', HP_PAGED + '0:place -44 -22 7,30:'], [(1229, 'home-hp')], {}),
-    ('home-courier', HP_7 + ['--dev', 'job=2,jobstate=2', '--input', HP_PAGED + '0:place -98 -36 7,10:,6:A,124:'],
+    ('home-hp', HP_7 + ['--dev', 'lab,viruses=2', '--input', HP_PAGED + '0:place 54 -176 1,30:'], [(1229, 'home-hp')], {}),
+    ('home-courier', HP_7 + ['--dev', 'job=2,jobstate=2', '--input', HP_PAGED + '0:place -112 -98 7,10:,6:A,124:'],
      [(1330, 'home-courier')], {}),
     # (the ROUTE screen, docs/game/ways-on.md: Lan's HP's pink pad, its ways on
     # and, R, its ways back; and act 2's first exit pad, the dark layer's
     # row under the cursor. home-back.png, a way back's question at its
     # link, stays as 0.11.0's notes show it and is made no more)
-    ('route-home', HP_7 + ['--input', HP_PAGED + '0:place 171 0 1,10:,25:UP+RIGHT,120:,6:R,90:'],
+    ('route-home', HP_7 + ['--input', HP_PAGED + '0:place 267 0 1,10:,25:UP+RIGHT,120:,6:R,90:'],
      [(1330, 'route-home'), (1440, 'route-back')], {}),
     ('route-act', ['--scene', 'emu', '--run-depth', '4', '--seed', '7', '--dev', 'quiet', '--input',
                    '150:,' + '4:A,6:,' * 40 + '30:,0:by exit,90:,6:DOWN,60:'],
@@ -2297,7 +2297,7 @@ SCREENSHOTS = [
     ('lab-won', LAB + ['--input', LAB_WON], [(1250, 'lab-running'), (1600, 'lab-result'), (1800, 'lab-time'), (1880, 'lab-sets')], {}),
     # (the keeper at the lab's station in Lan's HP (--dev lab: the Lab sent),
     # MegaMan put before him, his three boxes)
-    ('lab-keeper', HP_2 + ['--dev', 'lab', '--input', HP_PAGED + '0:place -34 -40 7,20:,6:A,100:,6:A,100:,6:A,100:,100:'],
+    ('lab-keeper', HP_2 + ['--dev', 'lab', '--input', HP_PAGED + '0:place 16 -188 7,20:,6:A,100:,6:A,100:,6:A,100:,100:'],
      [(1218, 'lab-keeper'), (1320, 'lab-keeper-talk'), (1425, 'lab-keeper-data'), (1530, 'lab-keeper-offer')], {}),
     # (Dad's mail on a run's first layer: E-Mail, down to Battle Lab, read)
     ('lab-mail', LAB[:-1] + ['quiet,lab', '--input', LAYER_15 + '6:START,40:,' + '6:DOWN,10:,' * 4 + '6:A,60:,' + '6:DOWN,10:,' * 3 +
@@ -2675,7 +2675,7 @@ CLIPS = [
     # card; and seed 3's exit pad where the run's Glitch layer waits, the screen shut with B, the pad under MegaMan
     # taking another pad's look twice
     ('route-choose', ['--scene', 'home', '--run-depth', '7', '--seed', '8', '--setup', 'short', '--dev', 'veteran'], {},
-     HP_PAGED + '6:A,94:,6:A,94:,0:place 171 0 1,10:,25:UP+RIGHT,140:,6:DOWN,84:,6:DOWN,84:,6:R,84:,6:DOWN,84:,6:L,84:,6:UP,60:', 1480, 2010),
+     HP_PAGED + '6:A,94:,6:A,94:,0:place 267 0 1,10:,25:UP+RIGHT,140:,6:DOWN,84:,6:DOWN,84:,6:R,84:,6:DOWN,84:,6:L,84:,6:UP,60:', 1480, 2010),
     ('route-take', ['--scene', 'emu', '--run-depth', '4', '--seed', '1', '--dev', 'quiet'], {},
      N25A_ARRIVE + '0:by exit,80:,6:DOWN,60:,6:A,500:', 680, 1050),
     ('route-glitch-pad', ['--scene', 'emu', '--run-depth', '4', '--seed', '3', '--dev', 'quiet'], {},
@@ -2938,7 +2938,7 @@ N221_LIBERATION = ['--scene', 'emu', '--seed', '5', '--run-depth', '5', '--dev',
 # the second run's RESULT from 4622; tests/scenarios/battle_deleted.py)
 N221_DELETED = '0:foes 01@52/01@41/01@63,240:,6:START,6:,10:,6:A,6:,60:,' + '4:B,6:,' * 9 + '300:,' + '6:A,6:,60:,' * 3
 N221_NEXT_RUN = ('6:A,6:,40:,' * 4 + '6:START,6:,40:,6:A,6:,40:,6:START,6:,60:,' + '100:,' + '4:A,6:,' * 46 +
-                 '30:,0:place -40 -8 7,10:,6:R,6:,500:,' + '4:A,6:,' * 6 + '30:,0:place 171 0 1,10:,25:UP+RIGHT,60:,')
+                 '30:,0:place -40 -8 7,10:,6:R,6:,500:,' + '4:A,6:,' * 6 + '30:,0:place 267 0 1,10:,25:UP+RIGHT,60:,')
 N221_TWO_RUNS = ['--scene', 'emu', '--seed', '1', '--run-depth', '2', '--dev', 'onehit,fragile', '--input',
                  '1:,' + N221_ARRIVE + N221_DELETED + N221_NEXT_RUN + N221_ARRIVE + N221_DELETED + '120:']
 # (the Library after a chip just found, where 0.22.0 missed it: a new game, Lan's room (Dad's call paged), out
@@ -3253,7 +3253,7 @@ def n24_run(names, start, commands, env=None):
 # courier spoken to from below him, as tests/scenarios/home_requests.py's COURIER)
 N24_LAYER = 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60; '
 N24_ROOM = 'wait 40; mash A 460; wait 30; '
-N24_COURIER = 'wait 300; mash A 900; wait 60; place -98 -42 7; wait 10; press A; wait 40; '
+N24_COURIER = 'wait 300; mash A 900; wait 60; place -112 -98 7; wait 10; press A; wait 40; '
 N24_FIRST = '--scene emu --seed 15 --net-biome 0 --dev god,quiet,hp=2000'
 N24_SECOND = '--scene emu --seed 3 --run-depth 2 --dev quiet'
 N24_FORMS = '--scene emu --seed 1 --run-depth 2 --setup short,0,0,0,1 --dev quiet,god'
@@ -3408,9 +3408,9 @@ WIKI_SHOTS = [
     n24_run(['options-run'], '--scene title', 'wait 60; press SELECT; wait 150; press R; wait 40; press R; wait 40; '
             'press DOWN; wait 10; press DOWN; wait 10; press RIGHT; wait 40; shot'),
     n24_run(['spar-screen'], '--scene home --run-depth 7 --seed 3 --dev viruses=0x10000',
-            'wait 520; mash A 300; wait 120; place -4 -36 7; wait 10; ' + 'press A; wait 40; ' * 6 + 'wait 80; shot'),
+            'wait 520; mash A 300; wait 120; place 144 -188 7; wait 10; ' + 'press A; wait 40; ' * 6 + 'wait 80; shot'),
     n24_run(['archive-prog'], '--scene home --run-depth 7 --seed 3 --dev archive=12',
-            'wait 520; mash A 300; wait 270; place 30 -42 7; wait 10; ' + 'press A; wait 40; ' * 5 + 'press A; wait 50; ' * 5 + 'shot'),
+            'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; ' + 'press A; wait 40; ' * 5 + 'press A; wait 50; ' * 5 + 'shot'),
     n24_run(['archive-gift'], '--scene emu --seed 3 --dev quiet,archive=30',
             'wait 300; ' + 'press A; wait 20; ' * 12 + 'wait 120; ' + 'press A; wait 30; ' * 5 + 'wait 60; press DOWN; wait 20; shot'),
 ]
@@ -3557,9 +3557,9 @@ N25B_GEDDON = N24_LAYER + 'wait 30; foes 01@52; wait 330; shot; wait 2; press A;
 # Red's first round, BN6's VIRUS LIST: Mettaur, ErthDrgn its fourteenth, OK, each placed, "Fight with this set?",
 # Yes; the round fought, and his screen again with the round marked)
 N25B_HOME = '--scene home --run-depth 7 --seed 3'
-N25B_ARCHIVE = ('wait 520; mash A 300; wait 270; chip 1 B 1; wait 150; place 30 -42 7; wait 10; ' + 'press A; wait 40; ' * 15 + 'shot; wait 2; '
+N25B_ARCHIVE = ('wait 520; mash A 300; wait 270; chip 1 B 1; wait 150; place -144 84 3; wait 10; ' + 'press A; wait 40; ' * 15 + 'shot; wait 2; '
                 + 'press A; wait 40; ' * 4 + 'shot; wait 20')
-N25B_SPAR = ('wait 520; mash A 300; wait 120; place -4 -36 7; wait 10; shot; wait 2; ' + 'press A; wait 40; ' * 6 + 'wait 80; press A; wait 20; wait 400; press A; wait 30; '
+N25B_SPAR = ('wait 520; mash A 300; wait 120; place 144 -188 7; wait 10; shot; wait 2; ' + 'press A; wait 40; ' * 6 + 'wait 80; press A; wait 20; wait 400; press A; wait 30; '
              + 'press DOWN 3; wait 8; ' * 13 + 'press A; wait 30; press A; wait 40; press A; wait 40; press UP; wait 10; press A; wait 40; press A; wait 40; '
              'shot; wait 2; press A; wait 40; wait 300; shot; wait 300; shot; wait 20')
 # (a checkpoint that will not load, issue #1000: SCREENSHOT_PREP's run quit on seed 3's second layer; this start's
@@ -3630,7 +3630,7 @@ N26B_ORAN = '--scene emu --seed 5 --run-depth 5 --dev quiet'
 # (Lan's HP before layer 7 of seed 3, the archive's Mr.Prog spoken to, START held through his talk, as
 # tests/scenarios/chat_box_start.py's start-held)
 N26B_HOME = '--scene home --run-depth 7 --seed 3'
-N26B_CHAT = 'wait 520; mash A 300; wait 270; place 30 -42 7; wait 10; press A; wait 40; hold START 24; shot; hold START 20; wait 10'
+N26B_CHAT = 'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; press A; wait 40; hold START 24; shot; hold START 20; wait 10'
 # (Options from the title on a 1080x1920 phone, the touch controls under it: Down, Down and A tapped on them, the
 # cursor down to Smooth motion and it turned on; the whole screen at a third)
 N26B_TOUCH = ['--scene', 'title', '--touch', '--size', '1080x1920', '--dpi', '420', '--input', '60:,4:SELECT,150:',
@@ -3701,7 +3701,7 @@ N27_REALOP_CLIP = n24_script('wait 150; mash A 300; wait 30; wait 320; press DOW
                              'press UP; wait 120; press RIGHT; wait 80; press A; wait 160; press B; wait 160')[0]
 N27_SYNCHRO = ('wait 150; mash A 300; wait 30; wait 420; press A; wait 80; press A; wait 120; '
                'mash A 240; wait 60; shot; wait 2')
-N27_LAB = ('wait 520; mash A 300; wait 240; place -34 -36 7; wait 10; '
+N27_LAB = ('wait 520; mash A 300; wait 240; place 16 -188 7; wait 10; '
            + 'press A; wait 45; ' * 6 + 'press LEFT; wait 15; press A; wait 45; '
            'press R; wait 20; press R; wait 20; '
            + 'press DOWN; wait 10; ' * 3 + 'press RIGHT; wait 30; shot; wait 2')

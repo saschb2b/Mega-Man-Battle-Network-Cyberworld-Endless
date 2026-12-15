@@ -44,7 +44,7 @@ STEPS = [
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
     ('do', 'place -40 -8 7; wait 10; press R; wait 500'),
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
-    ('do', 'place 171 0 1; wait 10; hold UP+RIGHT 25'),
+    ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'),
     ('until', 'where=layer', 1200),
     ('expect', 'layer=1'),
     ('do', 'wait 150; mash A 300; wait 20'),

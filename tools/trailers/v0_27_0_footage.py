@@ -82,7 +82,7 @@ REALOP_SYNCHRO = cmd(
     'mash A 240; wait 120; press DOWN; wait 40; press DOWN; wait 40'
 )
 REALOP_LAB = cmd(
-    'wait 520; mash A 300; wait 240; place -34 -36 7; wait 10; '
+    'wait 520; mash A 300; wait 240; place 16 -188 7; wait 10; '
     + 'press A; wait 45; ' * 6 + 'press LEFT; wait 15; press A; wait 45; '
     'press R; wait 20; press R; wait 20; '
     + 'press DOWN; wait 10; ' * 3 + 'wait 50; press RIGHT; wait 90'
@@ -308,7 +308,7 @@ def footage(keep):
         base_steps = [
             ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20),
             ('until', 'held=none', 600),
-            ('do', 'place -34 -36 7; wait 10'),
+            ('do', 'place 16 -188 7; wait 10'),
             ('repeat', 'press A; wait 40', 'lab~builder', 30),
             ('do', 'wait 20; press R; wait 20; press R; wait 20; press DOWN; wait 10; press DOWN; wait 10; press DOWN; wait 20'),
         ]

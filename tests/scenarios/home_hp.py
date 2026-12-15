@@ -9,19 +9,65 @@ HOME = '--scene home --run-depth 7 --seed 3'
 FREE = ('until', 'held=none', 600)
 PAGED = ('repeat', 'press A; wait 20', 'chat=closed', 40)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
-# (the portals' spots, BN6's map's own: the pink pad at the corridor's end,
-# the link up top, a way on before issue #922 and dark now, the link on the left a way back)
-# (a link asks where MegaMan steps onto its art, as a walk meets it: its front, 32 before its cells' middle)
-LINK_ON = 'place 68 -40 7; wait 30'
+# The old link locations remain inert. One now faces empty sky and
+# the other lies under the Online Gate's approach.
+LINK_ON = 'place 68 -16 7; wait 30'
 # (the pink pad walked onto where the run forks: the ROUTE panel up)
-PAD = 'place 171 0 1; wait 10; hold UP+RIGHT 25'
+PAD = 'place 267 0 1; wait 10; hold UP+RIGHT 25'
 PANEL = [('do', PAD), ('until', 'ways=up', 300), ('expect', 'wayrows=2')]
 TAKE = [('until', 'wayready=yes', 200), ('repeat', 'press A; wait 30', 'ways=none', 10)]
-LINK_BACK = 'place -27 -70 1; wait 30'
+LINK_BACK = 'place -34 36 1; wait 30'
 ON_LAYER = [('until', 'where=layer', 900), ('repeat', 'mash A 60', 'held=none', 30)]
 
 
+def garden(reverse, occupied):
+    first, second = ('VirusBattler', 'Battle Lab') if reverse else ('Battle Lab', 'VirusBattler')
+    return dict(
+        GUARDS="Walk from the blue pad, climb one Green Area stair, cross the upper walk and descend the other "
+               + ("from practice to the lab." if reverse else "to the right, with both lookouts still gardens."),
+        START="CYBERWORLD_STATE_POS=1 " + HOME + (' --dev lab,viruses=0x10000' if occupied else ''),
+        STEPS=ARRIVED + [
+            ('do', 'wait 60; hold UP+RIGHT ' + ('400' if reverse else '272')),
+            ('do', 'hold UP+LEFT 62'),
+            ('expect', 'pos~' + ('144' if reverse else '16') + ' -85 10 '),
+            ('do', 'hold UP+LEFT 64'),
+            ('expect', 'bay=' + (first if occupied else 'Sky Garden')),
+            ('do', 'hold ' + ('DOWN+LEFT' if reverse else 'UP+RIGHT') + ' 64'),
+            ('expect', 'bay=Sky Garden'),
+            ('expect', 'pos~' + ('81' if reverse else '79') + ' -171 32 '),
+            ('do', 'hold ' + ('DOWN+LEFT' if reverse else 'UP+RIGHT') + ' 64'),
+            ('expect', 'bay=' + (second if occupied else 'Sky Garden')),
+            ('do', 'hold DOWN+RIGHT 128'),
+            ('expect', 'pos~' + ('17' if reverse else '143') + ' -12 0 '),
+            ('do', 'hold UP+RIGHT 240' if not reverse else 'hold UP+RIGHT 360'),
+            ('expect', 'ways=up'),
+        ])
+
+
 MANY = {
+    'upper-walk': garden(False, False),
+    'upper-walk-reverse': garden(True, True),
+    'request-board': dict(
+        GUARDS="The bulletin board beside the courier opens his request talk and clears the burst when heard.",
+        START=HOME, STEPS=ARRIVED + [
+            ('do', 'place -134 -128 7; wait 10; press A; wait 36'),
+            ('expect', 'bay=Requests'),
+            ('expect', 'chat=open'), PAGED, FREE, ('expect', 'courier=heard'),
+        ]),
+    'archive-slot': dict(
+        GUARDS="A walk from the blue pad through the first turn reaches the archive terminal without crossing a portal.",
+        START=HOME, STEPS=ARRIVED + [
+            ('do', 'wait 60; hold UP+RIGHT 144; hold DOWN+RIGHT 126; wait 12'),
+            ('expect', 'bay=Chip Archive'),
+            ('do', 'press A; wait 32'), ('expect', 'chat=open'),
+        ]),
+    'online-walk': dict(
+        GUARDS="From the blue pad the middle turn announces the Online Gate before its core opens the question.",
+        START=HOME, STEPS=ARRIVED + [
+            ('do', 'wait 60; hold UP+RIGHT 272; hold DOWN+RIGHT 42; wait 6'),
+            ('expect', 'bay=Online Gate'), ('expect', 'chat=closed'),
+            ('do', 'hold DOWN+RIGHT 50; wait 36'), ('expect', 'chat=open'),
+        ]),
     'arrival': dict(
         GUARDS="Lan's HP after act 2: MegaMan's words paged, two ways on and two back lit, layer 7 ahead, the courier waiting, the visit's order open, MegaMan whole.",
         START=HOME,
@@ -103,13 +149,13 @@ MANY = {
             ('expect', 'layer=7'),
         ]),
     'link-is-no-way-on': dict(
-        GUARDS="The link that was a way on (issue #922: every way on is the pink pad's): stepped on and walked across, it asks nothing and takes MegaMan nowhere.",
+        GUARDS="Where a link once led on, the edge of the walk stops MegaMan and no warp is left.",
         START=HOME,
         STEPS=ARRIVED + [
             ('do', LINK_ON),
             ('do', 'wait 60'),
             ('expect', 'chat=closed'),
-            ('do', 'hold UP+LEFT 30; wait 120'),                        # on up the square, onto its cells
+            ('do', 'hold UP+LEFT 30; wait 120'),                        # against the edge towards the old link
             ('expect', "place=Lan's HP"),
             ('expect', 'chat=closed'),
         ]),
@@ -174,7 +220,7 @@ MANY = {
         GUARDS="A facing the pink pad from its edge where the run forks: nothing said (its ways are the panel's), and he stays home until he steps on it.",
         START=HOME,
         STEPS=ARRIVED + [
-            ('do', 'place 165 -15 1; wait 30; press A; wait 40'),
+            ('do', 'place 261 -15 1; wait 30; press A; wait 40'),
             ('expect', 'chat=closed'),
             ('expect', 'ways=none'),
             ('expect', "place=Lan's HP"),
@@ -184,7 +230,7 @@ MANY = {
         START=HOME,
         STEPS=ARRIVED + [
             ('expect', 'courier=waiting'),
-            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),
+            ('do', 'place -112 -98 7; wait 10; press A; wait 30'),
             ('expect', 'chat=open'),
             PAGED, FREE,
             ('expect', 'courier=heard'),

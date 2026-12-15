@@ -139,7 +139,7 @@ const RunWay *home_ways(int *n, bool *dark_sealed) {
 /* Lan's HP installed, each open way's portal to the layer built (the
  * first way's) */
 static bool hp_ready(void) {
-	if (!lanhp_install()) return false;
+	if (!home_hp_install(next_act())) return false;
 	for (int k = 0; k < nways; ++k) lanhp_portal(k, D.group, D.number, D.start_x, D.start_y, D.start_face);
 	return true;
 }
@@ -292,8 +292,17 @@ void home_resume(void) {
 	home_places_shops();
 	/* (the game reloads the map's people and tiles from its tables, which a
 	 * state does not hold: Lan's HP, or the town where Lan stood) */
-	emu_warp(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), (int)emu_read32(BN6_PLAYER_X) >> 16, (int)emu_read32(BN6_PLAYER_Y) >> 16,
-		(int)emu_read8(BN6_PLAYER_FACING));
+	int g = emu_read8(BN6_MAP_GROUP), n = emu_read8(BN6_MAP_NUMBER), face = emu_read8(BN6_PLAYER_FACING);
+	int x = (int)emu_read32(BN6_PLAYER_X) >> 16, y = (int)emu_read32(BN6_PLAYER_Y) >> 16, z = 0;
+	if (g == LANHP_GROUP && n == LANHP_NUMBER) {
+		/* A save from the previous room may be over sky or in a desk. */
+		if (!hp_standable(x, y)) {
+			lanhp_arrival(&x, &y);
+			face = ARRIVE_FACE;
+		}
+		z = hp_height(x, y);
+	}
+	emu_warp_at(g, n, x, y, z, face);
 	/* (R jacks out there, or in, which the run's lock had stopped) */
 	flag_clear(BN6_FLAG_NO_JACK);
 	D.town = true;

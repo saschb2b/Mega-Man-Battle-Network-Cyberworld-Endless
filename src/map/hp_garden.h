@@ -1,0 +1,46 @@
+/* The fixed floor of Lan's HP (docs/world/home/lans-hp.md). The garden
+ * fills in as people move in. The walk to the pink pad stays clear. */
+#ifndef CW_HP_GARDEN_H
+#define CW_HP_GARDEN_H
+
+#include <stdbool.h>
+
+typedef struct {
+	int acts;           /* guardians passed this cycle */
+	int pack;           /* archive pack size, -1 while the archive is closed */
+	bool lab, spar;
+} HpVisit;
+
+/* World positions, shared with the people and their talk scripts. */
+enum {
+	HP_RISE = 32,
+	HP_BLUE_DX = -96, HP_PINK_DX = 96,  /* native pad, trigger and arrival move together */
+	HP_MAIL_X = -112, HP_MAIL_Y = -118,
+	HP_BOARD_X = -134, HP_BOARD_Y = -148,
+	HP_FILE_X = -144, HP_FILE_Y = 104,
+	HP_SLOT_X = -114, HP_SLOT_Y = 112,
+	HP_LAB_X = 16, HP_LAB_Y = -208,
+	HP_TANK_X = 52, HP_TANK_Y = -218,
+	HP_SCOPE_X = -8, HP_SCOPE_Y = -232,
+	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
+	HP_GATE_X = 16, HP_GATE_Y = 72,
+	HP_KEEPER_X = -36, HP_KEEPER_Y = 76
+};
+
+/* A landing or a length of boardwalk. Origins are the low (x, y)
+ * corner in 32-unit panels. At the PC one stands on panel (-8,-1). */
+enum HpDeck { HP_PATH, HP_CROSSING, HP_STAIR, HP_BRIDGE, HP_TERRACE, HP_MAIL, HP_FILES, HP_LAB, HP_RING, HP_ONLINE, HP_LAWN, HP_ARRIVAL, HP_ROUTE };
+typedef struct { int x, y, w, h; enum HpDeck kind; } HpBay;
+void hp_garden_begin(const HpVisit *visit);
+const HpBay *hp_bay(int index);
+enum HpDeck hp_at(int x, int y);
+extern const int hp_bay_count;
+
+bool hp_raised(const HpBay *bay);
+bool hp_floor(int cx, int cy);
+int hp_height(int x, int y);
+bool hp_standable(int x, int y);
+/* The next turn to the pink pad. Guidance only. */
+bool hp_turn(int x, int y, int *tx, int *ty);
+
+#endif

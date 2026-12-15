@@ -117,6 +117,10 @@
 #define FREE_VENUE_END       (EMU_FREE + 0x2BA000u)
 #define FREE_BASS_SPRITE     (EMU_FREE + 0x2BA000u)  /* BN5's Bass's battle sprite (67,606 bytes: the largest Navi's), at list 2's 0x33 (xnavi_sprites.c) */
 #define FREE_BASS_SPRITE_END (EMU_FREE + 0x2CAC00u)
+#define FREE_HP_GARDEN       (EMU_FREE + 0x2CAC00u)  /* Lan's HP's tiles, colours and map (hp_map.c) */
+#define FREE_HP_GARDEN_END   (EMU_FREE + 0x2D6C00u)
+#define FREE_HP_WALLS        (EMU_FREE + 0x2D6C00u)  /* Lan's HP's walls and its two working pads (coords.c) */
+#define FREE_HP_WALLS_END    (EMU_FREE + 0x2D9C00u)
 #define FREE_BN4_SOUL_LOOK   (EMU_FREE + 0x2E1000u)  /* BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are (soullook.c) */
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
 #define FREE_NEBULA_GREY_ART (EMU_FREE + 0x2FB000u)  /* BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites (xnavi_install.c, xnavi_sprites.c) */
@@ -285,6 +289,8 @@
 	X("FREE_FLAME", (EMU_FREE + 0x2A6000u), (EMU_FREE + 0x2A7000u), "", "world") \
 	X("FREE_VENUE", (EMU_FREE + 0x2A7000u), (EMU_FREE + 0x2BA000u), "", "world") \
 	X("FREE_BASS_SPRITE", (EMU_FREE + 0x2BA000u), (EMU_FREE + 0x2CAC00u), "", "world") \
+	X("FREE_HP_GARDEN", (EMU_FREE + 0x2CAC00u), (EMU_FREE + 0x2D6C00u), "", "world") \
+	X("FREE_HP_WALLS", (EMU_FREE + 0x2D6C00u), (EMU_FREE + 0x2D9C00u), "", "world") \
 	X("FREE_BN4_SOUL_LOOK", (EMU_FREE + 0x2E1000u), (EMU_FREE + 0x2FB000u), "", "world") \
 	X("FREE_NEBULA_GREY_ART", (EMU_FREE + 0x2FB000u), (EMU_FREE + 0x320000u), "", "world") \
 	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x32F000u), "", "world") \

@@ -76,7 +76,7 @@ MANY = {
         STEPS=[
             ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE,
             ('expect', BOTH),
-            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),     # the courier, from below him
+            ('do', 'place -112 -98 7; wait 10; press A; wait 30'),     # the courier, from below him
             ('repeat', 'press A; wait 40', 'doing=menu', 8),
             ('do', 'wait 60'),
             ('do', 'press DOWN; wait 10; press A; wait 60'),
@@ -98,7 +98,7 @@ MANY = {
             ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE,
             ('expect', 'bringpack=37:B:2'),
             # (archive the spare RiskyHoney1 B at the Chip Archive Prog in Lan's HP, leaving none in the Pack)
-            ('do', 'place 30 -42 7; wait 10'),
+            ('do', 'place -144 84 3; wait 10'),
             ('repeat', 'press A; wait 40', 'choice=1/2', 20),
             ('repeat', 'press A; wait 40', 'bringpack=37:B:1', 20),
             ('repeat', 'press A; wait 40', 'chat=closed', 20), FREE,

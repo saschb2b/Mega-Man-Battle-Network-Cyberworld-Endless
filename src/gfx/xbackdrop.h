@@ -28,6 +28,10 @@ int xbackdrop_install(int xrom, int bg, int fallback);
  * area's, in their order; again where the core's ROM copy was made anew. */
 void xbackdrop_map(int area);
 
+/* Use another homepage's backdrop and scroll on a homepage in the same
+ * group. Keep the two pads' own palette animation scripts. */
+void xbackdrop_home(int group, int number, int other);
+
 /* Where BN6 loads the backdrop of map (group, number) as set now, its
  * tiles' VRAM [*lo, *hi) (bus addresses); false where it has none. */
 bool xbackdrop_map_vram(int group, int number, uint32_t *lo, uint32_t *hi);

@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "hp_garden.h"
+
 #define LANHP_GROUP  0x88   /* bn6f HOMEPAGES */
 #define LANHP_NUMBER 0x00   /* ... LAN_HP */
 #define LANHP_PORTALS 5     /* its warp spots but the arrival pad */
@@ -18,14 +20,9 @@
  * change). */
 #define LANHP_COURIER_TOLD_FLAG 0x1472
 
-/* Lan's HP installed: BN6's own tiles, walls and decorations, no map
- * scripts or Mystery Data, its own warp list (every entry back to the
- * arrival until a portal is pointed) and its song; of people, the courier,
- * a Mr.Prog with BN6's "!!" over his head, who is there while
- * LANHP_COURIER_GONE_FLAG is clear, and says nothing until
- * lanhp_courier_say; the Net Square's gate and its keeper, who says
- * nothing until lanhp_keeper_say. False where the map's warp spots cannot be read. */
-bool lanhp_install(void);
+/* Install the garden and its residents on Lan's HP, keeping the
+ * jack-in, jack-out, song and the run's portal destinations. */
+bool lanhp_install(const HpVisit *visit);
 /* The courier's words: a text archive's bytes (ta_build, his talk its
  * script 0), written over his last; false where they do not fit. */
 bool lanhp_courier_say(const uint8_t *archive, int n);
@@ -61,11 +58,9 @@ void lanhp_arrival(int *x, int *y);
 void lanhp_portal(int k, int group, int number, int x, int y, int facing);
 /* The portal a warp entry (BN6_WARP_INDEX) is; -1 the arrival or none. */
 int lanhp_portal_of(int entry);
-/* The portals in `lit` on (bit k portal k), the rest off (BN6's warp-off
- * flags, which entering a map clears: again after each entry); those in
- * `back`, ways back, in a look of their own and locked until lanhp_take
- * (issue #110). The blue pad stays BN6's jack-out. */
-void lanhp_lit(unsigned lit, unsigned back);
+/* Only the pink pad leads on. The fork can hold it for the ROUTE panel.
+ * The blue pad stays BN6's jack-out. */
+void lanhp_lit(unsigned lit);
 /* Portal `k` taken: BN6's link warp to where it points, as its cells'. */
 void lanhp_take(int k);
 /* The portal MegaMan at world (x, y) faces (`face` 0-7) for A; -1 none. */
