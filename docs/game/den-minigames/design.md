@@ -48,6 +48,7 @@ Write down these decisions with the pitch. Compare them with
 | What does this virus do? | Name the native action, the tell and the visible consequence of the player's input. |
 | Where does that make sense? | Pick terrain, light, framing and a prop that explain the action. Explain what moves in the scene. |
 | What does the player decide? | Describe a good second of play. Which cue matters, what can the player do and what does a miss look like? |
+| What will the player hear? | Name the music, what happens to it on entry and exit, and which sounds separate a tell, a commitment and the result. |
 | How does the round change? | Give the player time to learn. Then change what they need to read, choose or anticipate. |
 | What ends a round? | Pick an end that fits the activity and remains reachable after a mistake. Identify the first deliberate input and the last scoring event. |
 | Why play again? | Name a personal goal and how the player will see their improvement. Explain how it differs from the nearest existing game. |
@@ -76,6 +77,21 @@ three-success finish applied to every host.
   the run's randomness alone. Draw from state. Advance it only on the
   update path. Let the player replay or return to the same spot,
   folder and partner. Guard against a held input on both sides.
+
+## Music and effects
+
+The owner wants the sound of the Mega Man games in the den, including
+[evolution](../virus-partner.md#growing-up). Use the player's ROMs for
+both music and effects. Leave original compositions and custom samples
+out of these scenes. Use the existing music and effects volume settings.
+
+Decide what the music should do across entry, replay and return. The
+first two games [keep the garden song going](games.md#sound-in-the-garden).
+That lets the pick and the barrel set different rhythms. Anchor each
+sound to its event in the update, with a matching cue on screen. Check
+that a held key, a skipped reveal or a replay cannot double the cue.
+A game must work with an empty Jukebox. Background music grants no
+recording or dance credit.
 
 ## Review a moving round
 

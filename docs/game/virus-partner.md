@@ -160,6 +160,13 @@ front, colour drains, the palette turns under the silhouette, then
 the contacts fly apart. The new form lands and its name stays up.
 Start skips to that last pose.
 
+[The den's music](den-minigames/games.md#sound-in-the-garden) carries
+through the transformation. The short build and release come from
+BN6 effects. The charge starts on confirmation. Materialization at
+frame 34 and full charge at 78 lead into the warp at 119, shockwave
+at 170 and reward sound on landing at 209. Skipping goes straight to
+the reward cue. Changing to a familiar form uses a confirmation sound.
+
 ### How to check it
 
 `tests/scenarios/virus_partner.py` enters through the guide, tests both

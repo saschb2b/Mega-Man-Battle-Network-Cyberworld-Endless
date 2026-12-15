@@ -11,6 +11,9 @@ sources:
   - id: game
     resource: "src/director/den_game.h, src/director/den_game.c, src/director/den_game_draw.c, src/director/den_pond.c"
     title: "Game clocks, inputs, scoring, results and pond keepsakes"
+  - id: sound
+    resource: "src/map/lanhp.c, src/emu/scene_emu.c, src/audio/music_carry.c, src/audio/audio.c"
+    title: "The den's map music and the ROM players heard under a held screen"
   - id: play
     resource: "tests/scenarios/virus_partner.py"
     title: "The pond, gem-dig, early-exit and pond-rally scenarios"
@@ -84,6 +87,30 @@ reach the bank breaks the streak. Replay changes the lane order.
 combines aiming, a time limit and targets of different values. Here
 the space between shots makes the player choose between a nearby
 crystal about to escape and a pair in another lane.
+
+## Sound in the garden
+
+Lan's HP and the den share **The Net** (BN6 song `0x13`, using the
+[Jukebox's names](../pet.md#the-jukebox)). The [music handover](../../engine/emulation/engine-sound.md)
+continues the song when the core pauses. Neither game restarts it on
+entry or replay. The Jukebox has a separate listening mode. Stop the
+concert to return to the grass before playing a game.
+
+- **Gem Dig** sounds the pick at contact on every swing. The scoring
+  window stays open for late taps. When it closes, a hit gets a short
+  confirmation and a chain of precise hits gets a shockwave.
+- **Pond Rally** sounds a cursor on a lane change and the buster when
+  Gunner fires. Impact has a separate cue. A pair uses the recovery
+  sound, a crystal that gets away uses the wave. The gap between fire
+  and impact follows the distance to the target.
+- Both games use the Custom screen's opening sound on entry and the
+  item cue during the celebration. Every effect comes from BN6.
+
+Verified with Gregar USA in the running game. Match the song header at
+`mp2k_carry_in` to the [song table](../../rom/sound.md). Check
+`CYBERWORLD_SFX_LOG=1` against the player's starts at `mp2k_player_start`.
+In the opening Pond Rally shot at the waiting crystal, the buster and
+the hit were nine frames apart.
 
 ## Evidence to keep
 

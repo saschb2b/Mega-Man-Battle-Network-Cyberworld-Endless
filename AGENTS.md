@@ -285,8 +285,9 @@ and compare the idea with [the playable games](docs/game/den-minigames/games.md)
 Start from the resident's own motion. Give it a distinct arena, a
 decision to make and its own way to finish. Keep the lawn quiet and
 the input at the action. A finished round earns care at any score.
-Reserve rare finds and personal bests for mastery. Keep both documents
-current as new residents gain games.
+Reserve rare finds and personal bests for mastery. Use music and
+effects from the player's Mega Man ROMs for these games and evolution.
+Keep both documents current as new residents gain games.
 
 The whole game's course is checked with the course-check skill
 (`.claude/skills/course-check/`) every few minor releases, or when the
