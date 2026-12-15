@@ -126,16 +126,19 @@ MANY['crew-battle-unasked'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS
 # he is taken into ("Alpha's battle!"), long enough to read.
 MANY['crew-on-screen-only'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS=online.course(
     MANY['dive-together']['STEPS'],
-    ('do', 'place 0 0 3; wait 5'),
-    ('@beta', 'do', 'place 80 0 3; wait 5'),          # within the far reach: a crew, each in the other's picture
+    # A wall on the weekly map can push Beta off a panel edge (96 to 104 on seed e004d5c6).
+    # Stand on panel centres as in divers-on-the-map. Both spots are 96 pixels across from
+    # Alpha, first 16 up and then 48 up, past the crew's vertical reach of 44.
+    ('do', 'place 0 0 3 panel; wait 5'),
+    ('@beta', 'do', 'place 64 32 3 panel; wait 5'),
     ('sleep', 0.5),
-    ('do', 'wait 10'),
+    soon('mapdots=1: Beta(1,-2)*', '', 900),
     ('expect', 'crew=2: Alpha Beta'),
     ('expect', 'insight~Beta'),
     ('@beta', 'expect', 'insight~Alpha'),
-    ('@beta', 'do', 'place 96 0 3; wait 5'),          # past it: still seen, still a crew for crew_split_ms
+    ('@beta', 'do', 'place 96 0 3 panel; wait 5'),    # still seen, still a crew for crew_split_ms
     ('sleep', 0.5),
-    soon('diver~Beta at 96 ', '', 900),               # (the server has his new place: Alpha's snapshot says it)
+    soon('mapdots=1: Beta(0,-3)*', '', 900),
     ('expect', 'insight~Beta'),
     ('expect', 'crew=2: Alpha Beta'),
     ('do', 'battle; wait 10'),                         # Alpha's battle: Beta, at the picture's edge, offered none
