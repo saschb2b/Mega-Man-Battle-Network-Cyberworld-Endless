@@ -22,7 +22,8 @@ the net in his own shape (`guardian_body`):
 - Falzar's Navis (SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan),
   whom Gregar has no overworld sprite or face of, in their battle sprites
   (sprite list 0, `0x2E` + the navi), standing in animation 0, logging in
-  by BN6's battle warp-in (their animation 3) and mirrored to face right.
+  by BN6's battle warp-in (their animation 3) and mirrored to face left on the map
+  ([verified on both approaches](../../research/sources.md#which-way-a-guardian-looks)).
   They speak with a portrait from MegaMan's battle data (`portrait.c`): a
   40 x 48 window of the same battle sprite, in the frame of a BN6 face, on
   a ground of their title card's colour.

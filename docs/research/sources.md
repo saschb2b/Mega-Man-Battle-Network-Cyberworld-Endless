@@ -78,6 +78,70 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Which way a guardian looks
+
+**Verified in play and in bn6f** (15 December 2026). The owner asked
+that a guardian look towards MegaMan. The previous note in
+[Sprites](../rom/graphics.md) had the direction of the battle sprites
+on the map backwards. BN6's NPC command 0x26 toggles a horizontal flip
+that lasts across animations (`NPCCommand_toggle_sprite_mirror` and
+`npc_standard_809E5E2` in bn6f's `asm/npc.s`). On Gregar USA the five
+Falzar Navis stand facing right without it. So do Gregar crouching and
+rearing, and Bass throwing off his cloak and standing without it.
+
+Compare whole frames with `--run-depth 3 --guardian 7 --dev quiet,god`,
+`--seed 1 --net-biome 0` and `--seed 3 --net-biome 1`. Walk in from
+`by arena` with AHEAD. MegaMan stands to the left on the first and to
+the right on the second. Before the correction TomahawkMan had his back
+to him both times. Turning the first alone brings them face to face.
+For Bass use guardian 19, biome 6, seeds 3 and 2. His directional
+cloaked view needs no flip. Toggle it at the throw only on seed 3.
+For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
+old flip turned the beast away from him.
+
+## Nebula Grey's body
+
+**Verified in Team Colonel USA and in play** (15 December 2026).
+The owner asked to see the boss himself where the flame had stood.
+The [sprite's frame tables](../rom/navis.md) give the four matching
+sets of poses and separate clocks for the pool and soul. A single
+animation on the map only shows part of him.
+
+Compare the arena and the moved battle with the same BN5 beside Gregar
+USA, `--run-depth 18 --dev legend=22,god,quiet`. In a whole battle frame
+on seed 2 the pool and body shared a pivot at (212, 108) and the soul
+was at (176, 109), measured by matching the frame colours. The staging
+keeps that 36-pixel lead and lets the soul's animation play. On seed 2
+the whole figure looks left. On seed 4 MegaMan stands to the right,
+so every part turns and the soul moves to that side too.
+
+## The other battle bodies
+
+**Verified in Gregar, Red Sun and Team Colonel USA and in play**
+(15 December 2026). The owner asked which other legends and super
+bosses could stand in the arena at battle size. Read each sprite's
+animation table, frame delays, OBJ positions and palette banks. Match
+the moving parts in whole battle frames, then watch the same parts
+in the arena with MegaMan to either side.
+
+- [Gregar](../rom/graphics.md) at depth 19, seeds 6 and 2. Five groups
+  share a pivot at (180, 108) in battle. The lift takes ten frames.
+  In the arena the roar holds for 32 before he settles.
+- [Duo](../rom/bn4.md) at depth 18 with `--dev legend=58,quiet,god`,
+  seeds 3 and 4. His moving hands and body meet at (180, 102) in
+  battle. The descent and the flash on landing are our staging.
+  At depth 37 on seed 3, Duo SP's gold armour and hands match
+  his battle when both use the tenth palette past their own.
+- [Red Sun's Bass](../rom/bn4.md) and [Team Colonel's](../rom/navis.md)
+  at depth 15, with `legend=47` on seeds 3 and 5 and `legend=21` on
+  seeds 2 and 5. Their cloaks move separately in their own battles,
+  at animation 14 and 16 respectively. Gregar's Bass keeps his
+  map sprite and its throw. Check Red Sun's two stronger forms on
+  seed 3. After a win, BassSP at depth 15 has gold fins, BassXX at
+  depth 34 has purple ones, on the field and in battle. The run's
+  form numbers 1 and 2 correspond to [record bytes 3 and 1](../multirom/bn4-navis.md).
+
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

@@ -82,7 +82,8 @@ static int map_kind(int type) {
 /* a mark the map leaves out: a Server's once its battle is taken, ProtoMan's
  * once his duel is done or put off, the guardian's once he is deleted */
 static bool map_left_out(int type) {
-	if (type == OBJ_BOSS) return boss_beaten();
+	if (type == OBJ_BOSS) return boss_beaten() && !boss_reward_waiting();
+	if (type == OBJ_EXIT || type == OBJ_RETURN) return !boss_exit_open();
 	if (type == OBJ_RELAY) return flag_get(LAYER_RELAY_TAKEN_FLAG) || flag_get(LAYER_RELAY_LOST_FLAG);
 	if (type != OBJ_CHALLENGE && type != OBJ_DUEL) return false;
 	for (int i = 0; i < D.objs.nchoices; ++i)
@@ -191,7 +192,11 @@ static void way_legs(double wx, double wy, int mx, int my, int ex, int ey) {
 static void map_way(const MapView *m, int px, int py) {
 	int tx = D.objs.exit_x, ty = D.objs.exit_y, ex, ey;
 	SDL_Color tc = map_color[MAP_EXIT];
-	if (D.objs.guardian.navi && !boss_beaten()) { tx = D.objs.guardian.x; ty = D.objs.guardian.y; tc = rgba(255, 96, 84, 255); }
+	if (D.objs.guardian.navi && !boss_done()) {
+		tx = D.objs.guardian.x;
+		ty = D.objs.guardian.y;
+		tc = boss_beaten() ? LOOK_EDGE_HI : map_color[MAP_BOSS];
+	}
 	double wx, wy;
 	netmap_grid(px, py, &wx, &wy);
 	if (seen.heal) { ex = seen.heal_x; ey = seen.heal_y; tc = map_color[MAP_HEAL]; }
@@ -225,6 +230,14 @@ static void map_marks(const MapView *m, int *gx, int *gy, SDL_Color *gc) {
 		const NetObj *o = &layer.obj[i];
 		int x = (int)o->x, y = (int)o->y, kind = map_kind(o->type);
 		if (kind < 0 || x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || map_left_out(o->type)) continue;
+		/* The guardian's red mark goes with him. The way ends on the
+		 * crystal until the pick has paid and the pad opens. */
+		if (o->type == OBJ_BOSS && boss_reward_waiting()) {
+			*gx = x; *gy = y; *gc = LOOK_EDGE_HI; goal_boss = true;
+			int sx = map_x(m, x, y), sy = map_y(m, x, y);
+			if (map_inside(m, sx, sy, 4)) map_art_crystal(sx - 3, sy - 3, LOOK_EDGE_HI, false, 255, true, D.frame);
+			continue;
+		}
 		if (o->type == OBJ_BOSS) { *gx = x; *gy = y; *gc = map_color[kind]; goal_boss = true; }
 		else if (o->type == OBJ_EXIT && !goal_boss) { *gx = x; *gy = y; }
 		map_mark(m, o->type, kind, x, y, map_color[kind]);

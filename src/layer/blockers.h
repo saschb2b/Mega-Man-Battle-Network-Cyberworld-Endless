@@ -10,8 +10,10 @@
 
 /* The obstacles' present flags, one a slot (layer.block[]): set, the
  * obstacle stands; cleared, it opens and stays open (docs/rom/).
- * The last slot's (+7) another game's prop's, set while it stands. */
+ * After the two pockets come the arena's cyberbarrier and another
+ * game's prop. */
 #define BLOCK_PRESENT_FLAG 0x1458
+#define CYBERBARRIER_SPRITE 0x03
 
 /* Readies the layer's obstacles: their records (once a core) and their
  * present flags (set, never cleared here: an obstacle of the map being left

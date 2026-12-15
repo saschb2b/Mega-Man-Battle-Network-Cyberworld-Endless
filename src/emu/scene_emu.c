@@ -403,7 +403,9 @@ static void draw(void) {
 	if (online_visit_held()) { online_visit_draw(); return; }
 	int dx = 0, dy = 0;
 	cinema_offset(&dx, &dy);
+	if (dx || dy) gfx_clip(&(SDL_Rect){ P.core_x, P.core_y, EMU_W, EMU_H });
 	TIMED("picture", emu_picture_draw(P.core_x + dx, P.core_y + dy));
+	if (dx || dy) gfx_clip(NULL);
 	if (!revealed) { fill_rect(P.core_x, P.core_y, EMU_W, EMU_H, BLACK); return; }
 	if (revealed < REVEAL_FRAMES) { P.fx_fade = REVEAL_FRAMES - revealed; P.fx_fade_color = BLACK; }
 	if (online_visit_away()) { TIMED("square", online_visit_draw()); return; }

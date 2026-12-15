@@ -1,41 +1,68 @@
 ---
 type: Feature
 title: "The sequence (src/director/boss.c)"
-description: "The guardian fight's states in `src/director/boss.c` (enter, title card, talk, battle, last word, log-out, Guardian Data, open exit; a tournament's bracket, rounds and prizes between), its event flags, BN6's no-song 0x63 for silence, and MegaMan stepping up beside the guardian (`guardian_stand`)."
+description: "How the guardian holds the exit behind a cyberbarrier, from the walk into the arena through the battle, Guardian Data and the opening of the path, including the camera and CONTINUE."
 tags: [game, bosses]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # The sequence (`src/director/boss.c`)
 
+The opening and closing shots look down the same path. The pad is already
+there when MegaMan arrives. Between him and it stands BN6's striped
+[cyberbarrier](../../world/level-design/security-cubes.md). The guardian
+holds the one way through. His Guardian Data opens it.
+
 | State | What happens |
 | --- | --- |
-| Wait | The guardian's NPC waits hidden in the arena's middle |
-| Enter | MegaMan steps into the arena: bars slide in, the music stops, MegaMan steps up to his place beside the guardian's and turns to it; the boss prelude starts, the guardian logs in facing him as BN6's Navis do (BN6's beam rising, its sound 0x76, and his sprite's own log-in, `0x19` + his facing) and the screen shakes; the card waits for MegaMan to be there |
-| Title | The title card, while Gregar's own Navis strike their signature pose (animation 24) |
-| Talk | The intro lines; input is A and B only. A B held as the talk opens counts once let go, so a player running in reads the lines; one pressed while the staging held MegaMan hurries them (a CONTINUE from the arena's door, MegaMan back on the step in, begins the staging at once: a playtester's B pressed under the title card waited on the first box, session 77) |
-| Fight | The game's navi battle, forced at once (the random battle record is not re-rolled over it) |
-| After | Back on the map: bars, silence. From here the map (SELECT) leaves out his red Boss mark and its key's entry: two playtesters read it on the arena after he was gone (session 78) |
-| Last word | Its defeat line |
-| Log out | His sprite's own log-out (`0x21` + his facing: a frame in his lighter colours, then gone) beside BN6's beam and its sound, about a quarter of a second, as BN6's Navis log out on the net; no flash and no fading by alpha, which BN6 never does (the owner saw the old fade as a "blup"); then a beat, 45 frames from its start |
-| Reward | The Guardian Data shows (sound 0x94), BN6's Mystery Data crystal turning (its sprite's animation 0); the area's theme returns and MegaMan walks to it. For its first second (`REWARD_SEEN`, 60 frames) no A reaches it, and an A held from then counts only once let go: two playtesters' A's, pressed in step to page the last word, came 5 and 14 frames after it showed, and A's reach turned MegaMan and walked him to it from a panel and a half away (session 78). Taken, it gives in BN6's own "MegaMan got:" boxes, MegaMan's one word on a Cross and on a first meeting's battle data, then the draft in one box and its menu. When the exit leads [home](../../world/home/lans-hp.md), only max HP rises here. The full heal comes after the greeting. Its chat clears the shown flag as it opens, and the crystal goes as the boxes close, before the draft's screen: BN6 runs no NPC's script while its chat is open, as its own Mystery Data goes when its box closes; it had waited for the taken flag at the chat's end, through the pick |
-| Open | Taken: the exit pad appears and its warp works. The pad draws over the map's second layer (layer priority 2), still under MegaMan: BN4's Town Area lays its pale floor there, and the pad under it was unseen (session 78), as BN5's looks hid a dark layer's |
+| Wait | A checkpoint at the arena door, before the staging takes the pad. The save notice fades out of the lower bar by the login beam. |
+| Enter | MegaMan walks to his mark. The theme fades and falls silent. The camera travels past him to the barrier. A rumble there, then back to the guardian for BN6's login beam and its sound (0x76). His own login where his sprite has one (`0x19` plus his facing). The prelude lands on his arrival. |
+| Title | Both rivals stay in view. The area appears above, the guardian's name, version and epithet below. His pose (animation 24 for Gregar's Navis) has the field to itself. The first meeting gets 154 frames, a rematch 88. |
+| Talk | His words and MegaMan's answer. A and B page the boxes. B held to run when the scene began must be released first. Pressing B during the card still hurries the first box (session 77). |
+| Fight | The game starts the Navi battle after the last line. No random battle is rolled over it. |
+| After and last word | The camera returns to the guardian in silence. He gets the last word. |
+| Log out | His own log-out (`0x21` plus his facing, a frame in lighter colours) beside BN6's beam and its sound, about a quarter second. A sprite without that animation takes the beam alone. The old alpha fade read as a "blup" to the owner. |
+| Crystal | On frame 24 of an ordinary log-out the Guardian Data appears on his panel, BN6's turning Mystery Data crystal (animation 0, sound 0x94). The camera gives the field back to MegaMan over 24 frames. The checkpoint here keeps the win and the data waiting. The area's theme returns, except after the Cybeast. |
+| Reward | The map replaces the red Boss mark with the crystal. The route and L lead to it. For the first second of control (`REWARD_SEEN`) no A takes it. An A held then must be released. When the exit leads [home](../../world/home/lans-hp.md), only max HP rises here. The full heal comes after the greeting. Two players paging the last word had taken it from a panel and a half away after only 5 and 14 frames (session 78). |
+| Unlock and open | Once the pick and its last box finish, the camera looks back down the path. On frame 36 BN6 opens the barrier with its own sound and the warp is enabled. The camera holds on the clear path, then returns control on frame 84. Calls and mail wait until then. The player walks onto the pad. |
 
-The tournament is no part of this sequence any more
-([the tournament](../tournament.md), A rare event on a layer: its own
-course on a layer, `src/director/tourney.c`, which shares the title card
-and BN4's bracket screen, `boss_rounds.c`). From 5 to 30 November 2026 it
-stood in the guardian's place, its rounds states of this sequence
-(Bracket, Round in, Prize), the final the guardian's own log-in; those
-states are gone, and an arena holds its guardian alone.
+[Legends](legends.md) and [super bosses](super-bosses.md) have their own
+approaches, poses and departures. They share the passage, the crystal and
+the opening. The [tournament](../tournament.md) has its own ring and
+round cards in `tourney.c` and `boss_rounds.c`. Its rounds were part of
+the guardian's sequence only from 5 to 30 November 2026.
 
-Event flags `0x1448`-`0x144C` drive the NPCs: the guardian leaves, logs in,
-the Guardian Data shows, it was taken, the exit shows. A CONTINUE enters
-the map again, which starts the NPCs anew: the guardian and his beam,
-gone already, end at once rather than play his log-in again (issue
-#614: BN4's GutsMan, waiting on a log-in animation his sprite lacks,
-stood unseen over his data, and no A reached it). While the exit is
-shut, flag `0x16F1` keeps its warp from starting.
+`boss_stage.c` borrows [BN6's camera](../../rom/liberation.md) only while
+it follows MegaMan. Its follow pointer stays in place. The field keeps its own light through the
+approach to the barrier, the face-off, the crystal and the opening.
+Only [Nebula Grey](legends.md) pulls the edges into shadow, in time
+with the tremors around his flame. BN6 draws the beam, barrier, warp and map
+actors. For the four legends and Gregar, `boss_actor.c` plays the
+parts of the battle sprite at the panel's position on the screen.
+An early pose flag at login keeps the small actor out of the beam.
+Grey keeps his flame. If the sprite is unavailable the map actor
+still appears. The full figure stays for the chat and gives way to
+BN6 at the first streak of the battle transition. On return it leaves
+before the crystal comes up.
+
+The pad stays above the second floor layer and under
+MegaMan (priority 2). BN4's Town Area and BN5's floors had hidden it
+at priority 3 (session 78).
+
+Flags `0x1448` through `0x144C` record the guardian gone, login, crystal
+shown, data taken and exit open. The pickup clears the shown flag as
+its chat begins. BN6 resumes the crystal's script when the box closes,
+so it goes before the draft. The warp stays disabled by `0x16F1` until
+the opening. The [map object](../../rom/net-maps.md) has its own present
+flag, `BLOCK_PRESENT_FLAG + ARENA_SLOT`, separate from the pocket locks.
+
+CONTINUE starts the NPCs again. The guardian and beam end at once if
+he is gone (issue #614, GutsMan waiting on an animation he lacked once
+blocked his data). With the crystal waiting the barrier stands again.
+A quit during the opening already owns the pick, even before the
+barrier lifts. CONTINUE opens the path and resumes with the camera on
+MegaMan. The [scenarios](../../devtools/scenarios.md) check both sides
+of that handoff.
 
 The silence is BN6's own "no song", 0x63, which its `PlayMusic` stops
 every song for, as its scripts hush a scene. Until 6 October 2026 the
@@ -52,10 +79,18 @@ third, so where the arena lay below its way in, a guardian he walked
 straight at stood half behind the box through the talk. Now he steps up
 to a place at the guardian's height on the screen, on the side the
 bridge comes in from, and turns to him (`guardian_stand`: 24 world units
-off on both axes, 48 pixels across the picture, a super boss 28, his
-sprite being wider); the guardian logs in facing him (BlastMan, ElementMan
+off on both axes, 48 pixels across the picture). The three Basses
+take 28, Duo 44, Nebula Grey and Gregar 54 to clear the reach of
+the fist or jaws. The camera looks up as they rise, then eases down
+to keep MegaMan above the chat box. The
+guardian logs in facing him (BlastMan, ElementMan
 and Bass, drawn only towards the camera, turned down-left where he stands
-on their left). The steps are the staging's own, as BN6's cutscenes walk
+on their left). The camera leaves space on the side the guardian looks
+towards. A flourish lasts 72 frames before he faces MegaMan in his
+standing animation. [The sprite's own direction](../../rom/graphics.md)
+decides which way to turn a fixed pose. Bass changes to his open-cloak
+view at the throw. Gregar and Falzar's five Navis turn from the start.
+The steps are the staging's own, as BN6's cutscenes walk
 MegaMan (`cs_move_player_in_facing_direction`: as if the player walked,
 the pad the cutscene's): the player's pad is held from the step in to
 the battle, as before, and his own walking is BN6's everywhere else. The

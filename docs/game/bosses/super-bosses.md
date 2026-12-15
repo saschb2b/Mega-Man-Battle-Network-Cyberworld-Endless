@@ -160,12 +160,16 @@ Bass, once the Secret Area is his:
 | | A guardian | A super boss |
 | --- | --- | --- |
 | Arena | 5 x 5 panels at the end of a bridge | 7 x 7, an octagon, where the layer has room: four more tries at the layout, at its smallest from the third, and a guardian's 5 x 5 in the last five (the Nest's crosses and slabs at their size seldom had room; so, nearly nine layers in ten) |
-| Approach | The arena silences the area's theme | The theme fades out as MegaMan steps into the room before the arena, as BN6's own scenes fade it; before the Cybeast, the floor shakes now and then with BN6's rumble (sound `0xE3`); before Bass, his stone stands in the arena |
-| Entrance | Bars, the prelude, a log-in with a shake, about 1.3 s | Bars and silence; the rumble every 32 frames, harder each time (BN6's own cadence); Bass's stone shakes and cracks (`0xFE`); the screen fades to white with sound `0x100` and holds; in the white the stone lies broken and the super boss stands; the prelude starts as the white lifts, as in BN6; once it has, Bass throws his cloak open, the Cybeast rears with a roar and a heavy shake, and the card follows. About 4.6 s, 3.3 s at a rematch, which skips the first two rumbles |
-| Title card | A band, the area, the name, the epithet | A darkened picture, a taller band with double edges in its colour, the name larger and heavier, its form or the Net beneath, held longer |
+| Approach | The area's theme fades on entry | The fade starts in the antechamber. The Cybeast shakes the floor there with BN6's rumble (sound `0xE3`). Bass's stone already stands in the arena. |
+| Entrance | The camera shows the cyberbarrier and pad, then the beam and pose | A sweep down the passage and back. Bass's stone cracks in silence (`0xFE`). In the Nest the rumble builds every 32 frames. White with sound `0x100`, the prelude as the white lifts, the stone in pieces and Bass throwing his cloak open, or the Cybeast rearing with a roar. The first entrance takes 276 frames. A rematch skips 40. |
+| Title | Area above the pose, name and epithet below | Bass's meeting and epithet take turns below his name. Gregar's lines take turns above the beast, the name alone below. Bass gets 218 frames and the Cybeast 240, each 48 shorter on a rematch. The camera leaves room for the beast to rear. |
 | Words | The guardian's line, MegaMan's answer, the battle call | Bass speaks (his face, BN6's), by his record; the Cybeast roars (its face) while MegaMan, Lan and Dad speak; no word on how to fight them before the call (MegaMan never coaches, [Voice](../../voice/rules.md#what-nobody-says), What nobody says): MegaMan's battle data on their moves, once fought in any run, is the briefing's and the second screen's, watched in god mode (Bass's cape takes no damage and comes off as he attacks; every attack of the Cybeast's lights its panels first) |
 | Fight | BN6's boss theme, the area's background | BN6's own record: Bass's boss theme (`0x16`), the Cybeast's final battle theme (`0x17`), the background of the map it stands on as BN6's records ask (`0xFF`), no running |
-| After | Silence, last word, a flash, the log-out | Silence; Bass's last word, a white fade with BN6's `0xD7` as he goes, his stone's pieces fading with him; the Cybeast's last growl, a long white fade with the floor shaking, then the Net stays silent through Dad's call (the CybeastButton unlocked, where the fall gave the run BeastOut) |
+| After | Silence, last word, the log-out beam | Silence; Bass's last word, a white fade with BN6's `0xD7` as he goes, his stone's pieces fading with him; the Cybeast's last growl, a long white fade with the floor shaking, then the Net stays silent through Dad's call (the CybeastButton unlocked, where the fall gave the run BeastOut) |
+
+After either departure, the camera holds on the data. The
+[barrier lifts](sequence.md) once the data has been taken, before the
+next call. The Cybeast's silence lasts through the opening.
 
 ## What they pay
 
@@ -193,9 +197,12 @@ Link Gate's, unverified in the US version.
   as BN6's story records have it).
 - `src/net/net_gen.c`: his arena, 7 x 7 where the layer has room
   (`build_layout`); `LAYER_MAKE` 88.
-- `src/layer/stage_npc.c`: `npc_super` (hidden until the white, his pose
-  on flag `0x1454`, then what he stands in after it; a slow fade for the
-  beast) and `npc_seal`, Bass's stone (BN6's own sprite, list 7 `0x9B`:
+- `src/director/boss_actor.c` plays [Gregar's five parts](../../rom/graphics.md)
+  at their full battle size. He lifts his head, roars for 32 frames
+  and settles before the name comes in. His last roar goes into the white.
+- `src/layer/stage_npc.c`: `npc_super` (hidden until the white, Bass's pose
+  on flag `0x1454`, the small beast kept out of the picture by the same
+  flag at login if the large one is ready) and `npc_seal`, Bass's stone (BN6's own sprite, list 7 `0x9B`:
   standing, shaking with its crack on flag `0x1452`, in pieces once he
   stands, fading with him; nothing walks into it). `guardians.c` gives
   their bodies (`super_body`), `guardian_objs.c` their scripts: BN6's

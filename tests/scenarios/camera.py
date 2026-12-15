@@ -2,8 +2,9 @@
 layer 30 the view stayed still while he walked out of the picture, the
 PET's Save no help). The state's `camera` line names its holder:
 `megaman` (BN6's map follows him), `board` (a liberation's pan), `still`
-(mode 0 and no one holding it: the bug). The engine takes BN6's camera in
-one place, a liberation's board (liberation_camera.c); the hold a board
+(mode 0 and no one holding it: the bug). The guardian's arena holds it too
+(`arena`, battle_guardian.py). A board's pan (liberation_camera.c) once
+failed to end. The hold a board
 won by a teammate never let go is `team-won`. Whatever leaves it still,
 the layer's checkpoint (its arrival, the PET's Save) gives it back to him
 (camera.c) and says so in the log: the `camera still` dev step leaves it

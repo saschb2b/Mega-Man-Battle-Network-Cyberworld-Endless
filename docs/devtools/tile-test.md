@@ -980,6 +980,12 @@ polish (their BN6 and BN5 layers the same as before, byte for byte).
 After a change to what seeds make, write it again (`--baseline`) once
 the areas' pictures are looked over.
 
+The [guardian passage](../game/bosses/sequence.md) changed the 78
+depth 3 arena samples on 15 December 2026. On those whole floors the
+seams went from 9,722 to 10,158, breaks from 11,915 to 12,368 and
+nicks from 5,518 to 5,681. The 78 maps and their joins were checked
+before recording those floors again. The other 220 stayed as they were.
+
 The [Seaside waterfront](../world/level-design/generator.md) changed
 the six Seaside floors. On its two route samples, the floor grew from
 210 and 208 panels to 268 and 266, seams from 96 and 91 to 117 and 109.
