@@ -940,6 +940,13 @@ static void more_npcs(NpcList *npcs) {
 	if (layer_objs_more) layer_objs_more(npcs);
 }
 
+static void log_shop_chip(const ShopItem *item) {
+	if (item->kind != 2) return;
+	ChipInfo ci;
+	chip_info(item->id, &ci);
+	fprintf(stderr, "shop chip %s %c %dz\n", ci.name, item->code == 26 ? '*' : 'A' + item->code, item->price * 100);
+}
+
 bool layer_objs_install(int group, int number, LayerObjs *out) {
 	mapslot_reset();
 	static TextArchive text;
@@ -957,13 +964,7 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	if (layer.kind == LAYER_CROSSTALK) crosstalk_prizes(out, &text);
 	rolls_of(0x1FF);
 	/* the shops' stock, in the game's shop data */
-	if (emu_debug_on())
-		for (int i = 0; i < in.nstock; ++i)
-			if (in.stock[i].kind == 2) {
-				ChipInfo ci;
-				chip_info(in.stock[i].id, &ci);
-				fprintf(stderr, "shop chip %s %c %dz\n", ci.name, in.stock[i].code == 26 ? '*' : 'A' + in.stock[i].code, in.stock[i].price * 100);
-			}
+	if (emu_debug_on()) for (int i = 0; i < in.nstock; ++i) log_shop_chip(&in.stock[i]);
 	for (int i = 0; i < in.nstock; ++i) out->dealer[i] = in.stock[i];
 	out->ndealer = in.nstock;
 	layer_objs_shops(out, false);

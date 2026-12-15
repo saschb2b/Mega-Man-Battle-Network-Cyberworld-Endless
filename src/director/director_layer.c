@@ -407,6 +407,24 @@ static void extras_log(int tiles) {
 		guardian_moved(run_layer_guardian()));
 }
 
+static void prepare_layer_objects(void) {
+	/* (the layer just left had its Net Dealer speak: this act's next say
+	 * a line, not the greeting and the pick's reasons again, 5 to 8 boxes
+	 * on every layer for a playtester) */
+	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
+	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
+	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
+	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
+	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	D.duel_call_due = false;
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_DUEL) duel_roll();
+	layer_objs_server_navi = "";
+	D.server_rolled = false;
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_CHALLENGE) { server_roll(); break; }
+}
+
 static bool build_layer(void) {
 	int biome = layer_biome(), tiles = layer_area(&biome);
 	if (lib_layer_dark()) tiles = lib_layer_tiles(tiles, biome);
@@ -433,21 +451,7 @@ static bool build_layer(void) {
 	const __typeof__(R.layout->net_area[0]) *a = area(biome);
 	layer_host(tiles, &D.group, &D.number);   /* (the map its layers take over, their bystanders) */
 	extras_log(tiles);
-	/* (the layer just left had its Net Dealer speak: this act's next say
-	 * a line, not the greeting and the pick's reasons again, 5 to 8 boxes
-	 * on every layer for a playtester) */
-	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
-	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
-	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
-	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
-	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
-	D.duel_call_due = false;
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_DUEL) duel_roll();
-	layer_objs_server_navi = "";
-	D.server_rolled = false;
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == OBJ_CHALLENGE) { server_roll(); break; }
+	prepare_layer_objects();
 	int song = layer_song(tiles, a->song);   /* (before the objects: the guardian's prelude names its song) */
 	if (!layer_objs_install(D.group, D.number, &D.objs)) return false;
 	lib_begin();

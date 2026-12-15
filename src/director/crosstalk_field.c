@@ -160,26 +160,36 @@ static uint32_t signals(int u, int v, uint32_t back) {
 	return back;
 }
 
+static bool pulse_at(int u, int timer) {
+	return timer && abs(u - (64 - timer) * 4) < 5;
+}
+
+/* Within the span, the dotted lines give way to the rising deck and
+ * the two signals along its rails. */
+static uint32_t bridge(int u, int v, uint32_t back) {
+	int d = abs(v);
+	if (CT.relays != 3 || u >= CT.built) {
+		if ((u & 15) < 5 && (v == 0 || d == 12))
+			return v < 0 ? ICE : v > 0 ? ROSE : GOLD;
+		return back;
+	}
+	if (d <= 16) {
+		if (CT.built - u <= 5) return LIGHT;
+		back = deck(u, v);
+	} else {
+		if (v > 16 && v <= 20) back = v == 20 ? RGB(230, 115, 64) : RGB(114, 55, 66);
+		if (pulse_at(u, CT.ping) || pulse_at(u, CT.echo)) return LIGHT;
+	}
+	return signals(u, v, back);
+}
+
 static uint32_t surface(int x, int y, bool space, uint32_t base) {
 	int dx = x - scene.x, dy = y - scene.y;
 	int u = (dx - 2 * dy + 1024) / 2 - 512, v = dx - u;
 	bool span = u >= 0 && u < scene.len;
-	bool deck_here = span && abs(v) <= 16;
 	if (!space && !(span && v >= -18 && v <= 27)) return trace(u, v, base);
-	uint32_t c = sky(x, y);
-	if (CT.relays != 3 || u >= CT.built) {
-		if (span && abs(v) <= 22 && (u & 15) < 5 && (v == 0 || abs(v) == 12))
-			return v < 0 ? ICE : v > 0 ? ROSE : GOLD;
-		return c;
-	}
-	if (span && CT.built - u <= 5 && abs(v) <= 16) return LIGHT;
-	if (deck_here) c = deck(u, v);
-	if (span && v > 16 && v <= 20) c = v == 20 ? RGB(230, 115, 64) : RGB(114, 55, 66);
-	if (span && abs(v) < 29) {
-		if (abs(v) >= 17 && ((CT.ping && abs(u - (64 - CT.ping) * 4) < 5) || (CT.echo && abs(u - (64 - CT.echo) * 4) < 5))) return LIGHT;
-		return signals(u, v, c);
-	}
-	return c;
+	uint32_t back = sky(x, y);
+	return span && abs(v) < 29 ? bridge(u, v, back) : back;
 }
 
 void director_radio_frame(uint32_t *pixels) {
