@@ -3,13 +3,14 @@ type: Code Map
 title: "The director: the run on the game"
 description: "What `src/director/` holds, file by file: the frame's course and its shared state, layers, checkpoints, encounters, bosses, home and Lan's HP, the requests, a dark layer's liberation, and the words files."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:34:04Z }
 ---
 
 # The director: the run on the game
 
 | Path | Contents |
 | --- | --- |
+| `src/director/house_tv.c`, `src/director/nt-warrior.ctv` | The [living room TV](../world/home/town-remembers.md#the-living-room-tv), the bundled opening, local overrides and its position as Lan walks |
 | `src/director/den.c`, `den.h`, `den_walk.c`, `den_pond.c`, `den_music.c`, `den_draw.c`, `den_text.c` | The [Virus Den](../game/virus-partner.md), its warps, roaming families, pond invitations, Beach Day, song discoveries and dances, PET card and diary. |
 | `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing on the grass. A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
 | `src/director/den_story.c`, `den_story_draw.c` | [Three story games](../game/den-minigames/story-games.md), their deals, gestures, cameras and scores. |

@@ -29,6 +29,13 @@ file(GLOB LAYER_BUMPS CONFIGURE_DEPENDS ${GAME}/src/net/layer_make.d/*.txt)
 list(LENGTH LAYER_BUMPS LAYER_MAKE_BUMPS)
 file(WRITE ${CMAKE_BINARY_DIR}/gen/layer_make_count.h "#define LAYER_MAKE_BUMPS ${LAYER_MAKE_BUMPS}\n")
 
+# Same embedded TV loop as the Makefile.
+set(TV_FILE "${GAME}/src/director/nt-warrior.ctv")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${TV_FILE}")
+file(READ "${TV_FILE}" TV_HEX HEX)
+string(REGEX REPLACE "(..)" "0x\\1," TV_BYTES "${TV_HEX}")
+file(WRITE "${CMAKE_BINARY_DIR}/gen/house_tv.inc" "${TV_BYTES}")
+
 add_library(main SHARED ${SRCS})
 # (others' code, third_party/: the Makefile's THIRD_SRCS, none of the game's warnings)
 add_library(third_party STATIC ${GAME}/third_party/monocypher/monocypher.c)

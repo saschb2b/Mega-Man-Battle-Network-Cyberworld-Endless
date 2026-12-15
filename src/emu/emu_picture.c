@@ -136,7 +136,10 @@ void emu_picture_draw(int x, int y) {
 	if (!hour) memcpy(px, v, (size_t)rows * EMU_W * sizeof *px);
 	else for (int i = 0; i < EMU_W * rows; ++i) px[i] = shade(v[i], i / EMU_W);
 	if (rows < EMU_H) pet_menu_under(v, hour ? shade : NULL);
-	else if (!online_visit_away()) director_snow_steps(px, EMU_W, v);
+	else if (!online_visit_away()) {
+		director_house_tv(px);
+		director_snow_steps(px, EMU_W, v);
+	}
 	frame_part_end("picture: tint", tint_t);
 	/* (a liberation's dark panels, docs/game/liberation/) */
 	PART("picture: board", director_tint_board(px));

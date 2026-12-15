@@ -3,13 +3,14 @@ type: Code Map
 title: "Tools and skills"
 description: "The research and test tools (romlab, uinput_keys.py, play.py, the cyberworld MCP server and cw.py, the voice catalog and dashboard) and the repository's skills (playtest-loop, game-design, trailer, youtube-publish, release, course-check, discord-sweep, agent-browser)."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:02:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:34:04Z }
 ---
 
 # Tools and skills
 
 | Path | Contents |
 | --- | --- |
+| `tools/house_tv.py` | Packs a local video for the [living room TV](../world/home/town-remembers.md#the-living-room-tv) |
 | `tools/romlab/` | libmgba research harness (dev only, needs your ROM): scripted input, peeks and pokes, states, recordings, probes on the code and watches on stores ([tools/romlab](../devtools/romlab.md)) |
 | `tools/chip_texts.py` | Every chip's name and description against its own entry in BN6's, BN5's or BN4's archives, from the host build's `--chip-texts` dump with the ROMs read ([Chip texts](../devtools/chip-texts.md)) |
 | `tools/turned_sweep.py` | Every chip a run can hand out used by MegaMan turned left on a Surrounded field, against the same unturned and BN6's own battle (the differential's BN6 battle alone, its traces read): each marked OK, or where it misses; `.build/turned/sweep.tsv` ([The chip registry and BN5's chips' code](../rom/chips-code.md), A chip used turned round; issue #838) |
