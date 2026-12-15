@@ -125,12 +125,11 @@
 #define BN6_SPRITES_VIRUSES   1           /* sprite list 1, the viruses' battle sprites (BN6_TRAITS_LIST 4), its pointer word at RomLayout.sprite_lists
                                              + 4 x 1, as each list's: */
 #define BN6_SPRITES_VIRUSES_COUNT 32      /* ... its numbers (0x08031D24 on) */
-/* List 1, slots 1 and 23. See docs/rom/virus-families.md. */
-enum {
-	BN6_MET_SWING = 1, BN6_MET_HIDE, BN6_MET_COVER, BN6_MET_PEEK,
-	BN6_MET_IMPACT = 36, /* ticks from the start of the swing */
-	BN6_GUN_AIM = 1, BN6_GUN_BURST, BN6_GUN_REST
-};
+/* Mettaur's pick swing, hide, cover and peek poses in sprite list 1, slot 1. See docs/rom/virus-families.md. */
+enum { BN6_MET_SWING = 1, BN6_MET_HIDE, BN6_MET_COVER, BN6_MET_PEEK };
+#define BN6_MET_IMPACT        36          /* ticks from the start of Mettaur's swing */
+/* Gunner's aim, burst and recovery poses in sprite list 1, slot 23. */
+enum { BN6_GUN_AIM = 1, BN6_GUN_BURST, BN6_GUN_REST };
 #define BN6_SPRITES_NAVIS     2           /* sprite list 2, the Navis' battle sprites (struct1's list offset 8): */
 #define BN6_SPRITES_NAVIS_COUNT 23        /* ... its numbers (0x08031DA4 on) */
 #define BN6_SPRITE_PLACEHOLDER 0x084DC040u /* the placeholder sprite (a white dot) a list's unused numbers point at: list 1's 0x00 and 0x1E, list 7's

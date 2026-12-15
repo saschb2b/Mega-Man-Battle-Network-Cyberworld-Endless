@@ -41,7 +41,7 @@ const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHi
 		title = "PARTNER CHIP";
 	} else if (den.action == DEN_GROW) title = partner_goal(line, n);
 	else if (den_game_name(den.ai)) {
-		snprintf(line, n, "{A}Play %s|%s", den_game_name(den.ai), den.ai == 1 ? "Tap as the pick lands." : "Move to the gem's lane.");
+		snprintf(line, n, "{A}Play %s|%s", den_game_name(den.ai), den.ai == 1 ? "6 swings. Tap on impact!" : "Line up. Shoot the gems!");
 		title = "MINI-GAME";
 	} else { snprintf(line, n, "{A}Call over and pet|{A}Play fetch nearby"); title = "PET"; }
 	return title;

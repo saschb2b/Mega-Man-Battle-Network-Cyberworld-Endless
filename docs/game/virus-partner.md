@@ -88,21 +88,17 @@ mixes timing, aiming and searching. Here the resident is the way in.
 A brief wipe opens its own full-screen view. The camera, toys, input
 windows and sounds run on a local clock. The garden holds still.
 
-- **Gem Dig** is a rhythm game in a sunny clearing. React to the pick.
-  [Mettaur's swing](../rom/virus-families.md) starts four ticks before
-  the next cycle, placing contact at frame 32 of 64. One tap scores
-  within nine frames of contact. The gem flies to the score.
-- **Pond Rally** is a positioning game at night. Move Gunner between
-  three currents. Line up at the crossing for an automatic return.
-  The gem takes 78, 69 and 60 frames to cross. A miss repeats the
-  lane. A replay starts at the opposite end. The [arrows](../engine/ui.md#keys-in-play)
-  move with Gunner and show the available directions.
+In [Gem Dig and Pond Rally](den-minigames/games.md), Mettaur digs
+for a buried crystal over six swings and Gunner shoots across three
+currents against the clock. [Designing a Virus Den minigame](den-minigames/design.md)
+records the owner's decisions for future hosts.
 
-Three successes earn that host's care activity and leave its keepsake
-bobbing at the pond. Misses cost nothing. Replay, or leave with B to
-stand exactly where the visit began. The first toy left at the bank
-still brings an invitation after a Guardian. When both hosts live here,
-the one who stayed home invites MegaMan. Otherwise they take turns.
+Finishing a round at any score earns that host's care activity and
+leaves its keepsake bobbing at the pond. Rare finds and personal bests
+are optional. Replay, or leave with B to stand exactly where the visit
+began. The first toy left at the bank still brings an invitation after
+a Guardian. When both hosts live here, the one who stayed home invites
+MegaMan. Otherwise they take turns.
 The invitation is an extra entrance. Both games open as soon as their
 respective hosts move in.
 
@@ -135,7 +131,7 @@ suggested separating attention from combat. Here each goal is visible,
 the two branches stay open and a long absence costs nothing.
 
 - Two different kinds of care per evolution. Pet it, finish fetch, dance
-  to a favorite or win the pond game it hosts. Petting and fetch are
+  to a favorite or finish a round of its game. Petting and fetch are
   enough even with an empty Jukebox.
 - Spare Standard chips give one point. A family's preferred drop gives
   two. Use its current form's drop, cycling to the next eligible one

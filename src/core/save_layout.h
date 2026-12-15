@@ -25,7 +25,8 @@ _Static_assert(sizeof(PartnerHistory) == 24 && sizeof(PartnerRun) == 484, "Partn
 _Static_assert(offsetof(Profile, songs) == 2408, "Profile.songs save offset changed");
 _Static_assert(offsetof(Profile, danced) == 3176, "Profile.danced save offset changed");
 _Static_assert(offsetof(Profile, growth) == 3208 && sizeof(PartnerGrowth) == 5, "Profile.growth save offset changed");
-_Static_assert(sizeof(Profile) == 3360, "Profile save size changed");
+_Static_assert(offsetof(Profile, dig_best) == 3358 && offsetof(Profile, rally_best) == 3360, "Den records moved");
+_Static_assert(sizeof(Profile) == 3364, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

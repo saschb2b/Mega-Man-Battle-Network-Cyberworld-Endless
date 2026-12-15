@@ -82,12 +82,13 @@ already looking. Keep the playfield clear of instruction boxes.
 
 - **Movement.** Reuse the PET arrows in `pet_look.h`. Anchor them to
   the moving actor, on the sides it can go. The handling and drawing
-  share a single check. In [Pond Rally](../game/virus-partner.md#playing-with-a-resident)
+  share a single check. In [Pond Rally](../game/den-minigames/games.md#pond-rally)
   the middle lane shows both arrows. The top has only Down, the bottom
-  only Up. They disappear during the wipe and at the final catch.
+  only Up. Hide them during a wipe, lane change, burst or result.
+  The bound fire key appears at the muzzle when a shot is possible.
 - **Timing.** Put the bound key at the target. In Gem Dig, marks converge
   under the pick, the key lifts and lights during the scoring window and
-  clears after one hit. A colour change alone is easy to miss.
+  clears on the first tap or when the window closes. A colour change alone is easy to miss.
 - **Hotkeys.** A compact key face belongs beside the action in a menu
   or in the existing header for Quit and Again. Use `controls_prompt.h`
   and measure the result. Take the live Controls binding for the last

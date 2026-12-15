@@ -10,10 +10,29 @@
 
 static DenGame G;
 
+/* A local pattern, rotated on replay. One opening target to learn
+ * the controls. Later waves overlap and some carry a second gem. */
+static void serve(void) {
+	static const int order[] = { 0, 2, 1, 0, 1, 2, 0, 2, 1, 2, 0, 1 };
+	int pace = G.elapsed / 360;
+	int first = order[(G.wave + 3 * G.round) % 12];
+	for (int i = 0; i < 3; ++i) {
+		int lane = (first + i) % 3;
+		if (G.round & 1) lane = 2 - lane;
+		if (G.row[lane].travel) continue;
+		bool pair = G.wave && (G.wave + G.round) % 4 == 2;
+		G.row[lane] = (DenCrystal){ .travel = 142 - pace * 18 - (G.wave % 3) * 7, .pair = pair };
+		++G.wave;
+		G.next = 69 - 16 * pace;
+		return;
+	}
+}
+
 static void start(int ai, bool replay) {
-	bool mirror = replay && !G.mirrored;
-	G = (DenGame){ .ai = ai, .lane = 1, .target = mirror ? 2 : 0, .mirrored = mirror,
-		.travel = 78, .phase = replay ? -20 : -INTRO, .time = replay ? INTRO : 0 };
+	int round = replay ? (G.round + 1) % 12 : 0;
+	G = (DenGame){ .ai = ai, .lane = 1, .round = round,
+		.phase = replay ? -20 : -INTRO, .time = replay ? INTRO : 0 };
+	if (ai == RALLY) serve();
 	anim_play(&G.host, sprite_get(SPR_VIRUS, ai), 0);
 	anim_play(&G.gem, sprite_get(SPR_OBJECT, 2), 0);
 	audio_sfx(replay ? SFX_CONFIRM : SFX_CUSTOM_OPEN);
@@ -32,68 +51,83 @@ void den_game_open(int ai) {
 static void leave(void) {
 	den.game = false;
 	den.release = ~0u;
-	if (G.won) den_walk_play(G.ai);
+	if (G.finish) den_walk_play(G.ai);
 }
 
-bool den_game_window(const DenGame *g) {
-	return !g->won && g->ai == DIG && !g->hit && abs(g->phase - BEAT) <= GRACE;
-}
-
-static void score(void) {
-	G.hit = PRIZE;
-	G.miss = 0;
-	audio_sfx(SFX_SELECT);
-	if (++G.hits != GOAL) return;
-	G.won = 1;
+/* The round earns care. The score determines only the record and
+ * the rare glow of Mettaur's find. Keep one profile write. */
+static void finish(void) {
+	uint16_t *best = G.ai == DIG ? &profile.dig_best : &profile.rally_best;
+	G.record = G.points > *best;
+	if (G.record) *best = (uint16_t)G.points;
 	uint8_t bit = G.ai == DIG ? 1 : 2;
 	bool fresh = !(profile.keepsakes & bit);
 	profile.keepsakes |= bit;
+	G.finish = 1;
 	if (!(profile.growth[G.ai].care & CARE_POND)) partner_care(G.ai, CARE_POND);
-	else if (fresh) profile_save();
+	else if (fresh || G.record) profile_save();
 }
 
-/* The pick always swings. The player's tap shakes a gem loose. */
+bool den_game_window(const DenGame *g) {
+	return g->ai == DIG && !g->finish && !g->close && !g->tapped && abs(g->phase - BEAT) <= GRACE;
+}
+
+/* The first swing can be watched indefinitely. After the first tap
+ * every swing counts. A bull's-eye after another sends a deeper wave. */
+static void strike(void) {
+	++G.swings;
+	G.dust = 29;
+	G.chain = G.tapped && G.error <= 2 ? G.chain + 1 : 0;
+	G.gain = 0;
+	if (G.tapped && G.error <= GRACE) {
+		G.gain = G.chain ? (G.chain > 1 ? 7 : 5) : G.error <= 5 ? 3 : 1;
+		G.points += G.gain;
+		++G.hits;
+		audio_sfx(G.chain > 1 ? SFX_SHOCKWAVE : SFX_SELECT);
+	}
+	G.rest = G.points >= 16 ? 22 : G.points >= 8 ? 12 : 0;
+	if (G.swings == SWINGS) finish();
+}
+
 static void dig(uint32_t now) {
-	if ((now & KEY_A) && !G.hit && !G.won && G.phase >= 0) {
-		if (den_game_window(&G)) score();
-		else { G.miss = 12; audio_sfx(SFX_CURSOR); }
+	if (G.dust) --G.dust;
+	if (G.finish) return;
+	if ((now & KEY_A) && !G.tapped && G.phase >= 0 && G.phase <= BEAT + GRACE) {
+		G.started = G.tapped = true;
+		G.error = abs(G.phase - BEAT);
+		if (G.error > GRACE) audio_sfx(SFX_CURSOR);
 	}
-	if (++G.phase == PERIOD) G.phase = 0;
+	/* Keep the pick's 63 native ticks intact. Rest between swings
+	 * grows longer as the pick reaches the denser layers. */
 	int windup = BEAT - BN6_MET_IMPACT;
-	Anim *a = &G.host;
-	if (!G.won && (G.phase == windup || G.phase == PERIOD + windup))
-		anim_play(a, a->spr, BN6_MET_SWING);
-	else if (a->anim && a->done) anim_play(a, a->spr, 0);
-	if (G.phase == BEAT && (!G.won || G.won <= GRACE)) audio_sfx(SFX_PICKAXE);
+	if (G.phase == PERIOD + windup - 1 && G.rest) { --G.rest; return; }
+	if (++G.phase == PERIOD) { G.phase = 0; G.tapped = false; }
+	if (G.phase == windup || G.phase == PERIOD + windup) anim_play(&G.host, G.host.spr, BN6_MET_SWING);
+	if (G.phase == BEAT) audio_sfx(SFX_PICKAXE);
+	if (G.started && G.phase == BEAT + GRACE + 1) strike();
 }
 
-/* Gunner moves between three currents. Stay in the gem's lane at
- * the crossing to volley it. A missed gem repeats the same lane. */
-static void paddle(void) {
-	Anim *a = &G.host;
-	if (a->anim == BN6_GUN_BURST && G.phase == G.travel + 14) anim_play(a, a->spr, BN6_GUN_REST);
-	if (a->anim == BN6_GUN_REST && a->done) anim_play(a, a->spr, 0);
-	if (G.won) return;
-	if (G.phase == G.travel - 24) anim_play(a, a->spr, BN6_GUN_AIM);
-	if (G.phase != G.travel) return;
-	if (G.lane == G.target) {
-		G.glide = 0;
-		anim_play(a, a->spr, BN6_GUN_BURST);
-		audio_sfx(SFX_BUSTER);
-		score();
-	} else {
-		G.miss = RETURN;
-		anim_play(a, a->spr, BN6_GUN_REST);
-		audio_sfx(SFX_WAVE);
-	}
+int den_game_multiplier(const DenGame *g) {
+	return g->chain >= 6 ? 3 : g->chain >= 3 ? 2 : 1;
+}
+
+static bool control(const DenGame *g) {
+	return g->ai == RALLY && g->time >= WIPE && !g->close && !g->glide && !g->shot && g->elapsed < RALLY_TIME;
+}
+
+bool den_game_fire(const DenGame *g) {
+	const DenCrystal *c = &g->row[g->lane];
+	return control(g) && c->travel && !c->splash;
 }
 
 bool den_game_move(const DenGame *g, int dir) {
-	return g->ai == RALLY && !g->won && !g->close && g->time >= WIPE && dir &&
-		g->lane + dir >= 0 && g->lane + dir < 3;
+	return control(g) && dir && g->lane + dir >= 0 && g->lane + dir < 3;
 }
 
-static void rally(uint32_t now) {
+/* Aiming never scores. The shot has to cross the water and hit the
+ * locked crystal before the next lane can be chosen. */
+static void gunner(uint32_t now) {
+	Anim *a = &G.host;
 	int dir = now & KEY_DOWN ? 1 : now & KEY_UP ? -1 : 0;
 	if (den_game_move(&G, dir)) {
 		G.lane += dir;
@@ -102,14 +136,58 @@ static void rally(uint32_t now) {
 	}
 	if (abs(G.glide) <= 6) G.glide = 0;
 	else G.glide += G.glide > 0 ? -6 : 6;
-	if (G.phase < G.travel + RETURN) ++G.phase;
-	paddle();
-	if (G.phase == G.travel + RETURN && !G.won) {
-		G.target = G.hits == 1 ? 2 : G.hits == 2 ? 1 : 0;
-		if (G.mirrored) G.target = 2 - G.target;
-		G.travel = 78 - G.hits * 9;
-		G.phase = 0;
+	if (den_game_fire(&G)) {
+		if (a->anim != BN6_GUN_AIM) anim_play(a, a->spr, BN6_GUN_AIM);
+		if (now & KEY_A) {
+			const DenCrystal *c = &G.row[G.lane];
+			G.started = true;
+			G.shot = 1;
+			G.flight = 14 - 8 * c->age / c->travel;
+			anim_play(a, a->spr, BN6_GUN_BURST);
+			audio_sfx(SFX_BUSTER);
+		}
+	} else if (a->anim == BN6_GUN_AIM) anim_play(a, a->spr, BN6_GUN_REST);
+	else if (a->anim == BN6_GUN_REST && a->done) anim_play(a, a->spr, 0);
+}
+
+static void burst(void) {
+	DenCrystal *c = &G.row[G.lane];
+	if (++G.shot == G.flight) {
+		c->broken = true;
+		c->splash = 1;
+		G.points += (c->pair ? 20 : 10) * den_game_multiplier(&G);
+		++G.chain;
+		++G.hits;
+		audio_sfx(c->pair ? SFX_RECOVER : SFX_HIT);
 	}
+	if (G.shot == 15) anim_play(&G.host, G.host.spr, BN6_GUN_REST);
+	if (G.shot >= 23) G.shot = 0;
+}
+
+static void drift(int lane) {
+	DenCrystal *c = &G.row[lane];
+	if (!c->travel) return;
+	if (c->splash) {
+		if (++c->splash >= 22) *c = (DenCrystal){ 0 };
+		return;
+	}
+	if (G.shot && lane == G.lane) return;
+	if (!G.started && (G.time < INTRO || c->age >= c->travel / 2)) return;
+	if (++c->age < c->travel) return;
+	c->splash = 1;
+	G.chain = 0;
+	audio_sfx(SFX_WAVE);
+}
+
+static void rally(uint32_t now) {
+	if (G.finish) return;
+	if (G.shot) burst();
+	else gunner(now);
+	if (G.elapsed < RALLY_TIME) {
+		for (int i = 0; i < 3; ++i) drift(i);
+		if (G.started && ++G.elapsed < RALLY_TIME && --G.next <= 0) serve();
+	}
+	if (G.elapsed == RALLY_TIME && !G.shot) finish();
 }
 
 void den_game_keys(uint32_t now) {
@@ -122,13 +200,14 @@ void den_game_keys(uint32_t now) {
 		audio_sfx(SFX_CANCEL);
 		return;
 	}
-	if (G.won >= AGAIN && (now & KEY_A)) { start(G.ai, true); return; }
-	if (G.hit) --G.hit;
-	if (G.miss) --G.miss;
-	if (G.won && G.won < AGAIN && ++G.won == PRIZE) audio_sfx(SFX_GOT);
+	if (G.finish >= AGAIN && (now & KEY_A)) { start(G.ai, true); return; }
 	if (++G.time == 4096) G.time = 1024;
 	anim_update(&G.gem);
 	anim_update(&G.host);
+	if (G.finish && G.finish < AGAIN) {
+		if (++G.finish == 24) audio_sfx(SFX_GOT);
+		if (G.finish == 22) anim_play(&G.host, G.host.spr, 0);
+	}
 	if (G.ai == DIG) dig(now);
 	else rally(now);
 }
@@ -140,7 +219,9 @@ void den_game_describe(FILE *f) {
 	fprintf(f, "pond %d host %d bank %d game %d hits %d phase %d keepsakes %d pose %d frame %d\n",
 		profile.pond, profile.host, den.bank, on, on ? G.hits : 0, on ? G.phase : den.phase,
 		profile.keepsakes, on ? G.host.anim : 0, on ? G.host.frame : 0);
-	if (on) fprintf(f, "play %d window %d miss %d replay %d lane %d target %d up %d down %d\n",
-		G.ai, den_game_window(&G), G.miss, G.won >= AGAIN, G.lane, G.target,
-		den_game_move(&G, -1), den_game_move(&G, 1));
+	if (!on) return;
+	fprintf(f, "play %d window %d replay %d lane %d up %d down %d fire %d shot %d\n",
+		G.ai, den_game_window(&G), G.finish >= AGAIN, G.lane, den_game_move(&G, -1), den_game_move(&G, 1), den_game_fire(&G), G.shot);
+	if (G.ai == DIG) fprintf(f, "dig %d swings %d rare %d best %d\n", G.points, G.swings, G.points >= RARE_DEPTH, profile.dig_best);
+	else fprintf(f, "rally %d clock %d chain %d best %d\n", G.points, G.elapsed, G.chain, profile.rally_best);
 }

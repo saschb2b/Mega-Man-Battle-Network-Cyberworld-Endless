@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "audio.h"
 #include "director_home.h"
+#include "den_game.h"
 #include "pet_look.h"
 #include "save.h"
 
@@ -50,7 +51,11 @@ void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint) {
 		int a = den.float_time;
 		anim_draw(toy, x - 8 - a, y - dy + a - a * (34 - a) / 11, false, 0, FX_HALF);
 	} else if (!glint->done) anim_draw(glint, x - 20, y, false, 0, 0);
-	if (profile.keepsakes & 1) anim_draw(toy, x - 42, y - 9 + dy, false, 0, FX_HALF);
+	if (profile.keepsakes & 1) {
+		bool rare = profile.dig_best >= RARE_DEPTH;
+		anim_draw(toy, x - 42, y - 9 + dy, false, 0, rare ? 0 : FX_HALF);
+		if (rare && !glint->done) anim_draw(glint, x - 38, y - 17 + dy, false, 0, 0);
+	}
 	if (profile.keepsakes & 2) anim_draw(toy, x + 44, y - 9 + dy, false, 0, FX_HALF);
 }
 
