@@ -259,25 +259,30 @@ static void code_drop(void) {
 	K.coding = false;
 }
 
-/* The release page's code shown, made the first time: false where there is
- * none (no page, or an address too long for a code) */
-static bool code_show(void) {
+static void code_make(void) {
 	static uint8_t m[QR_MAX * QR_MAX];
 	char url[160];
-	int n = !K.code && update_release_page(url, sizeof url) ? qr_make(url, m) : 0;
+	if (!update_release_page(url, sizeof url)) return;
+	int n = qr_make(url, m);
+	if (!n) return;
 	int side = (n + 2 * CODE_QUIET) * CODE_K;
-	uint32_t *px = n ? malloc((size_t)side * side * sizeof *px) : NULL;
-	for (int y = 0; px && y < side; ++y)
+	uint32_t *px = malloc((size_t)side * side * sizeof *px);
+	if (!px) return;
+	for (int y = 0; y < side; ++y)
 		for (int x = 0; x < side; ++x) {
 			int mx = x / CODE_K - CODE_QUIET, my = y / CODE_K - CODE_QUIET;
 			bool dark = mx >= 0 && my >= 0 && mx < n && my < n && m[my * n + mx];
 			px[y * side + x] = dark ? 0xFF000000u : 0xFFFFFFFFu;
 		}
-	if (px) {
-		K.code = texture_of(px, side, side);
-		K.code_side = side;
-		free(px);
-	}
+	K.code = texture_of(px, side, side);
+	K.code_side = side;
+	free(px);
+}
+
+/* The release page's code shown, made the first time: false where there is
+ * none (no page, or an address too long for a code) */
+static bool code_show(void) {
+	if (!K.code) code_make();
 	K.coding = K.code != NULL;
 	return K.coding;
 }
