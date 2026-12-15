@@ -3,7 +3,7 @@ type: Overview
 title: "Guardians and super bosses"
 description: "Guardian Navis and super bosses: how a guardian is met, fought and left behind from approach to next area, staged after Hades with BN6's own scripts and `src/director/cinema.c`, plus Bass and the Cybeast."
 tags: [game, bosses]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T09:38:17Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # Guardians and super bosses
