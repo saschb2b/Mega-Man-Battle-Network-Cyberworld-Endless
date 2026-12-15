@@ -38,6 +38,7 @@ static void return_home(void) {
 }
 
 void home_den_frame(void) {
+	den.visible = false;
 	if (den.flash) { --den.flash; anim_update(&den.pet); }
 	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	if (home_in_den()) {

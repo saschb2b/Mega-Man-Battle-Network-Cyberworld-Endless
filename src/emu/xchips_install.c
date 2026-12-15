@@ -211,6 +211,14 @@ static void write_all(const uint8_t *img, uint32_t len) {
 	}
 }
 
+static void install_hooks(void) {
+	if (!emu_hook(BN6_DECK_DEALT, deal, NULL)) fprintf(stderr, "chips: no hook on the deck's deal: BN5's chips play where they sit out\n");
+	/* (without it the routine's own loop zeroes the save RAM's entries, a third of a frame's work: xchips_pack.h) */
+	if (!emu_hook(CHIPS_CODE + XPACK_CLEAR_HOOK, xchips_pack_cleared, NULL))
+		fprintf(stderr, "chips: no hook on the pack's clear: its loop zeroes the save RAM's entries\n");
+	if (!xchips_shown_install()) fprintf(stderr, "chips: no hook on the PET's computed powers: a moved SP's card reads past BN6's Navis\n");
+}
+
 static bool install(void) {
 	if (!emu_ready() || !R.data || !R.layout) return false;
 	/* (BN5's chips' moved code where its ROM is read: the families its moved chips' records name; again it does nothing) */
@@ -239,11 +247,7 @@ static bool install(void) {
 	xv_moved_add(ref_value(0, true), CHIPS_RECORDS, CHIPS_BN6_RECORDS * BN6_CHIP_RECORD_SIZE);
 	memcpy(sits, chips_sit_bits(), sizeof sits);
 	sits_shelved();
-	if (!installed_len && !emu_hook(BN6_DECK_DEALT, deal, NULL)) fprintf(stderr, "chips: no hook on the deck's deal: BN5's chips play where they sit out\n");
-	/* (without it the routine's own loop zeroes the save RAM's entries, a third of a frame's work: xchips_pack.h) */
-	if (!installed_len && !emu_hook(CHIPS_CODE + XPACK_CLEAR_HOOK, xchips_pack_cleared, NULL))
-		fprintf(stderr, "chips: no hook on the pack's clear: its loop zeroes the save RAM's entries\n");
-	if (!installed_len && !xchips_shown_install()) fprintf(stderr, "chips: no hook on the PET's computed powers: a moved SP's card reads past BN6's Navis\n");
+	if (!installed_len) install_hooks();
 	claims_end();
 	if (!installed_len && !partner_call_install()) fprintf(stderr, "chips: virus call could not be installed\n");
 	xchips_wide_install();

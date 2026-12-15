@@ -89,6 +89,16 @@ MANY = {
             NONE,
         ],
     ),
+    'den': dict(
+        GUARDS="The garden draws its residents from the camera already read during the update.",
+        START=THREAD + '--scene home --run-depth 7 --seed 3 --dev viruses=1',
+        STEPS=[
+            ('do', 'wait 590; mash A 600; wait 60; place 160 78 3; wait 30; press A; wait 175'),
+            ('expect', 'place=Virus Den'), ('do', 'press A; wait 32; hold RIGHT 72; wait 30'),
+            NONE,
+            ('do', 'press L; wait 30'), ('expect', 'screen=den'), NONE,
+        ],
+    ),
     # the town, Lan walking, and the PET's menu there
     'town': dict(START=TOWN, STEPS=[
         ('do', cw_routes.ROOM),

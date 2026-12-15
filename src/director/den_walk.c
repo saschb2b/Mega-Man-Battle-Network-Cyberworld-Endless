@@ -6,8 +6,6 @@
 #include "audio.h"
 #include "bn6_fields.h"
 #include "bn6_expression.h"
-#include "director_home.h"
-#include "director_state.h"
 #include "emu.h"
 #include "hp_garden.h"
 #include "pet_look.h"
@@ -28,7 +26,7 @@ static struct {
 	int n, lead, nearest, time, gathering;
 	Sprite *heart;
 	Anim toy, glint;
-	Point from, target;
+	Point from, target, camera;
 	int fetch, flight, patience;
 	bool carrying;
 } W;
@@ -220,8 +218,20 @@ static void follow(Resident *r, Point p) {
 		if (!step(r, p)) break;
 }
 
+/* A threaded core may already be on the next frame when we draw.
+ * Take this frame's camera with its residents, even in a quiet garden. */
+static void read_camera(void) {
+	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
+	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
+	int x = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
+	int y = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
+	W.camera = (Point){ x + y, (y - x) / 2 };
+	den.visible = true;
+}
+
 void den_walk_frame(void) {
 	if (den.up) return;
+	read_camera();
 	W.time = (W.time + 1) % 100000;
 	if (W.gathering) --W.gathering;
 	if (W.fetch && W.flight) --W.flight;
@@ -279,12 +289,8 @@ static void hints(int x, int y) {
 }
 
 void den_walk_draw(void) {
-	if (!home_in_den() || !on_map() || emu_read8(BN6_WARP_PENDING) || !W.time) return;
-	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
-	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
-	int cx = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
-	int cy = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
-	int u = P.core_x + 120 - cx - cy, v = P.core_y + 81 - (cy - cx) / 2;
+	if (!den.visible) return;
+	int u = P.core_x + 120 - W.camera.u, v = P.core_y + 81 - W.camera.v;
 	SDL_Rect box = { P.core_x, P.core_y, CORE_W, CORE_H };
 	gfx_clip(&box);
 	scenery(u, v);

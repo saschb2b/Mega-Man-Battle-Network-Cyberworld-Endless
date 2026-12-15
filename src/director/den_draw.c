@@ -75,27 +75,9 @@ static void actions(int x, int y) {
 	}
 }
 
-static void journal(char *out, size_t n, const PartnerHistory *h) {
-	if (!h->runs) { snprintf(out, n, "First trip together!|Gold marks this form."); return; }
-	const char *end = h->end == PET_WON ? "Cleared" : h->end == PET_LEFT ? "Retired" : "Deleted";
-	snprintf(out, n, "%u runs %u calls %u KOs|%u bosses  %s %s", h->runs, h->calls, h->finishes, h->guardians, partner_rank(h->last_form), end);
-}
-
 static void note(int x, int y, const PartnerTrip *t, const PartnerHistory *h) {
 	char line[128];
-	const char *title = "NEXT FORM";
-	if (den.action == DEN_STORY) { journal(line, sizeof line, h); title = "DEN RECORD"; }
-	else if (den.play) { snprintf(line, sizeof line, "%s", den_reaction(den.ai, t->visits)); title = "PLAY TIME"; }
-	else if (den.joined) {
-		snprintf(line, sizeof line, "You're a team!|Call it to your row.");
-		title = "PARTNER CHIP";
-	} else if (den.editing) {
-		snprintf(line, sizeof line, "Left/Right   Code %c|A   Team up      B   Cancel", den.code + 'A');
-		title = "PICK A CODE";
-	} else if (den.action == DEN_TEAM) {
-		snprintf(line, sizeof line, "One Mega slot. 4 sec.|A   Pick a chip code.");
-		title = "PARTNER CHIP";
-	} else partner_goal(t, line, sizeof line);
+	const char *title = den_note(line, sizeof line, t, h);
 	SDL_Rect f = look_info(x, y, 226, 44, title);
 	look_wrapped(line, f.x + 4, f.y + 2, f.w - 8, 2, LOOK_INK, LOOK_INK_SHADE);
 }

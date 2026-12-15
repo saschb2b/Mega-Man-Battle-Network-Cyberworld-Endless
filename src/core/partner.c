@@ -2,12 +2,8 @@
  * blows since branching. No strength comes out of the den into a run. */
 #include "partner.h"
 
-#include <stdio.h>
-
 #include "data.h"
 #include "save.h"
-
-enum { SECOND = 2, THIRD = 5, RARE_STEP = 2 };
 
 bool partner_open(int ai) {
 	return partner_family(ai) && (profile.btlr_card & BTLR_CARD_HELD) && (profile.btlr_data >> ai & 1);
@@ -81,10 +77,10 @@ void partner_record(const PartnerRun *p, int end) {
 
 static int advance(const PartnerTrip *t, bool guardian) {
 	switch (t->form) {
-	case PET_V1: return t->battles >= SECOND ? PET_V2 : PET_V1;
-	case PET_V2: return t->branch >= RARE_STEP ? PET_RARE : t->battles >= THIRD ? PET_V3 : PET_V2;
+	case PET_V1: return t->battles >= PARTNER_V2_BATTLES ? PET_V2 : PET_V1;
+	case PET_V2: return t->branch >= PARTNER_RARE_FINISHES ? PET_RARE : t->battles >= PARTNER_V3_BATTLES ? PET_V3 : PET_V2;
 	case PET_V3: return guardian ? PET_SP : PET_V3;
-	case PET_RARE: return t->branch >= RARE_STEP ? PET_RARE2 : PET_RARE;
+	case PET_RARE: return t->branch >= PARTNER_RARE_FINISHES ? PET_RARE2 : PET_RARE;
 	default: return t->form;
 	}
 }
@@ -116,14 +112,4 @@ void partner_battle(int chip, int hp, int calls, int finishes, bool guardian) {
 const char *partner_rank(int form) {
 	static const char *const names[] = { "V1", "V2", "V3", "SP", "Rare", "Rare2" };
 	return form >= 0 && form < PARTNER_FORMS ? names[form] : "";
-}
-
-void partner_goal(const PartnerTrip *t, char *out, size_t n) {
-	switch (t->form) {
-	case PET_V1: snprintf(out, n, "V2  %d/%d battles|A   Play together", t->battles, SECOND); break;
-	case PET_V2: snprintf(out, n, "V3  %d/%d battles|Rare  %d/%d finishes", t->battles, THIRD, t->branch, RARE_STEP); break;
-	case PET_V3: snprintf(out, n, "SP  Finish a Guardian"); break;
-	case PET_RARE: snprintf(out, n, "Rare2  %d/%d finishes", t->branch, RARE_STEP); break;
-	default: snprintf(out, n, "Top form reached!"); break;
-	}
 }

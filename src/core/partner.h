@@ -3,9 +3,9 @@
 #ifndef CW_PARTNER_H
 #define CW_PARTNER_H
 
-#include <stddef.h>
 #include "xchips_partner.h"
 
+enum { PARTNER_V2_BATTLES = 2, PARTNER_V3_BATTLES = 5, PARTNER_RARE_FINISHES = 2 };
 enum { PET_LOST = 1, PET_WON, PET_LEFT };
 enum { PET_GROWN = 1, PET_HURT };
 
@@ -36,5 +36,4 @@ void partner_rest(void);
 void partner_record(const PartnerRun *trip, int end);
 void partner_battle(int chip, int hp, int calls, int finishes, bool guardian);
 const char *partner_rank(int form);
-void partner_goal(const PartnerTrip *t, char *out, size_t n);
 #endif
