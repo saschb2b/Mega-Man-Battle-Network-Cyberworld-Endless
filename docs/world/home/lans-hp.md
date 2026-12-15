@@ -110,8 +110,8 @@ rim and the middle of the pad into layer one.
 ### Requests and storage
 
 Either the board or the courier opens his talk. The [chip archive](../../game/meta/archive.md)
-works from its terminal or its Mr.Prog. The spare comes out of the Pack
-only after a choice, one chip per visit to the list.
+works from its terminal or its Mr.Prog. Either lets you review his
+report, change Auto, send a batch or pick a spare by hand.
 
 The courier (issue #108): playtests jacked out only when told to, and the
 owner wanted no more "take time to explore" talk, so the choice is shown
