@@ -299,7 +299,11 @@ void home_resume(void) {
 	int x = (int)emu_read32(BN6_PLAYER_X) >> 16, y = (int)emu_read32(BN6_PLAYER_Y) >> 16, z = 0;
 	if (g == LANHP_GROUP && n == LANHP_NUMBER) {
 		/* A save from the previous room may be over sky or in a desk. */
-		if (!hp_standable(x, y, !flag_get(LANHP_COURIER_GONE_FLAG))) {
+		if (hp_den_pad(x, y, false)) {
+			x = HP_DEN_X;
+			y = HP_DEN_STEP;
+			face = 7;
+		} else if (!hp_standable(x, y, !flag_get(LANHP_COURIER_GONE_FLAG))) {
 			lanhp_arrival(&x, &y);
 			/* CONTINUE skips the jack-in's walk off the blue trigger. */
 			x += 20;
@@ -312,7 +316,7 @@ void home_resume(void) {
 		n = lanhp_den_number();
 		/* A checkpoint from the original full meadow may be inside
 		 * the tree line of a young garden. Keep the player on grass. */
-		if (!den_floor(x >> 3, y >> 3)) { x = DEN_START_X; y = DEN_EXIT_Y; }
+		if (!den_floor(x >> 3, y >> 3) || hp_den_pad(x, y, true)) { x = DEN_START_X; y = DEN_EXIT_Y; }
 		z = 0;
 	}
 	emu_warp_at(g, n, x, y, z, face);

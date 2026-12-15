@@ -24,7 +24,9 @@ enum {
 	HP_TANK_X = 52, HP_TANK_Y = -218,
 	HP_SCOPE_X = -8, HP_SCOPE_Y = -232,
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
-	HP_DEN_X = 160, HP_DEN_Y = 100,
+	HP_DEN_X = 144, HP_DEN_Y = 112,       /* ring on the last branch */
+	HP_DEN_STEP = HP_DEN_Y - 36,          /* approach, facing the boardwalk */
+	HP_GUIDE_X = 176, HP_GUIDE_Y = 140,
 	DEN_EXIT_X = -128, DEN_EXIT_Y = -80, DEN_START_X = -84,
 	DEN_JUKE_X = -32, DEN_JUKE_Y = -96,
 	HP_GATE_X = 16, HP_GATE_Y = 72,
@@ -45,6 +47,8 @@ int den_stage(void);
 bool den_floor(int cx, int cy);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);
+/* The same blue ring on both sides. */
+bool hp_den_pad(int x, int y, bool in_den);
 bool hp_standable(int x, int y, bool courier);
 /* The next turn to the pink pad. Guidance only. */
 bool hp_turn(int x, int y, int *tx, int *ty);

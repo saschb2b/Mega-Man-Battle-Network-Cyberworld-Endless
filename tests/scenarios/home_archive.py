@@ -60,7 +60,7 @@ MANY = {
 # worth two food points. Two spares feed the next form, a third can go.
 WITH_PET = '--scene home --run-depth 3 --guardian 1 --seed 3 --dev hp=1000,onehit,quiet,viruses=1'
 PARTNER = [
-    ('do', 'wait 590; mash A 600; wait 60; place 160 78 3; wait 30; press A; wait 175'),
+    ('do', 'wait 590; mash A 600; wait 60; place 176 118 3; wait 30; press A; wait 175'),
     ('expect', 'place=Virus Den'),
     ('do', 'press L; wait 30; press A; wait 12; press A; wait 50; press B; wait 20'),
     ('expect', 'partner~1 chip 768 A hp 40 form V1'),

@@ -59,9 +59,11 @@ during the warp keeps the resident without replaying the animation.
 ## The clearing
 
 With the BtlrCard, follow the last lower branch in [Lan's HP](../world/home/lans-hp.md)
-and talk to Mettaur. It takes MegaMan to another map. The tree line,
-flowers and lily pond come from Green Town in the player's ROM. The
-blue pad leads home. R does too. The brief changed on 15 December.
+to the blue ring beside Mettaur. Walking onto the ring and talking
+to Mettaur both take MegaMan to the clearing. The tree line, flowers
+and lily pond come from Green Town in the player's ROM. The same
+blue ring on the grass leads back to that branch. R takes the same
+link from anywhere on the grass. The brief changed on 15 December.
 The garden should feel inhabited even if MegaMan never opens the card.
 [SEGA's pictures](https://sonic.sega.jp/sonicadv2/0601/shots_e.html) informed
 the open ground and water, and [the Chao's actions](https://chao-island.com/wiki/Actions)

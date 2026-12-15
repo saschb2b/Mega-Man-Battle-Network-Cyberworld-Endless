@@ -3,7 +3,7 @@
 HOME = 'CYBERWORLD_STATE_POS=1 --scene home --run-depth 7 --seed 3 --dev god,onehit,viruses='
 MANOR, CASTLE, SCHOOL = (HOME + hex(2 | 1 << ai) for ai in (12, 4, 2))
 ENTER = [
-    ('do', 'wait 590; mash A 600; wait 60; place 160 78 3; wait 30; press A; wait 175'),
+    ('do', 'wait 590; mash A 600; wait 60; place 176 118 3; wait 30; press A; wait 175'),
     ('expect', 'place=Virus Den'), ('keep', 'pos'), ('keep', 'folder'),
     ('do', 'press L; wait 22; press RIGHT; wait 13; press UP; wait 13'),
 ]

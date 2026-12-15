@@ -38,15 +38,17 @@ adds a loop to that walk. There is no need to go upstairs to leave.
 | --- | --- | --- |
 | First crossing | Requests, a courier and a bulletin board | Chip Archive, a Mr.Prog and a terminal on gold |
 | Middle crossing | A stair to the Battle Lab | The [Online Gate](square-gate.md), a white teleporter between two WELCOME signs |
-| Last crossing | The other stair, up to Virus Battler practice | A Mettaur at the [Virus Den](../../game/virus-partner.md) entrance once the card opens it |
+| Last crossing | The other stair, up to Virus Battler practice | A blue ring and Mettaur at the [Virus Den](../../game/virus-partner.md) once the card opens it |
 
 The two upper landings begin as green lookouts. A short bridge joins
 them even on the first visit. When Dad sends the [Battle Lab](../../game/battle-lab.md),
 one grows to hold its keeper, glass tank and monitor. When the profile
 has the BtlrCard the other becomes a two-colour [practice court](../level-design/virus-battler.md).
-Talk to the Mettaur across from practice to visit the den. Only the
-entrance is on the little green lookout. MegaMan walks a separate map
-inside, with a blue return pad that brings him back beside the Mettaur.
+Across from practice, the BtlrCard expands the green lookout from two
+panels square to three. From the boardwalk, walk straight through the
+blue ring to visit the den. Mettaur now waits to one side of the ring.
+Talking to it still takes MegaMan in. The two entrances share the same
+ring, shown against green on the landing and grass in the clearing.
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed
@@ -73,7 +75,15 @@ The four old links have no markers or trigger cells here. Their warp
 slots are still available to the route code. The run knows which ways
 are open and MegaMan describes only what he can sense or has already seen.
 
-The two pads and their trigger cells move three panels outward at
+The den is a short detour from the last turn. The field label reads
+**To Virus Den** on the branch and **To Lan's HP** facing the return
+ring. The PET keeps the actual place. Each end uses its own seventh
+warp entry, outside the jack-out and the five route entries. The link
+plays in both directions. Each arrival faces away from the ring,
+clear of its trigger. The route arrow accounts for the ring and
+Mettaur when guiding a player back to the boardwalk.
+
+The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.
 The blue pad keeps warp 1 and the original jack-out. The pink pad keeps
 warp 2 and the extra check of its visible ring. In the earlier room
@@ -104,7 +114,8 @@ it uses the place the jack-in walk ends, clear of the blue trigger.
 
 `tests/scenarios/home_hp.py` walks the loop in both directions, checks
 the height on the stairs, bridge and ground, and checks the lower
-turns. `home_jackin.py` takes the straight walk from the PC, the left
+turns. Its den cases walk the empty lookout before the card, take the link
+both ways after it and open ROUTE again. `home_jackin.py` takes the straight walk from the PC, the left
 rim and the middle of the pad into layer one.
 
 ### Requests and storage

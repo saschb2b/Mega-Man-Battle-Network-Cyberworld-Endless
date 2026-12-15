@@ -89,6 +89,25 @@ MANY = {
             ('expect', 'bay=Chip Archive'),
             ('do', 'press A; wait 32'), ('expect', 'chat=open'),
         ]),
+    'den-lookout': dict(
+        GUARDS="Before the BtlrCard the last lower turn is an ordinary lookout, even over the future ring.",
+        START=HOME, STEPS=ARRIVED + [
+            ('do', 'wait 60; hold UP+RIGHT 400; hold DOWN+RIGHT 124; wait 120'),
+            ('expect', "place=Lan's HP"), ('expect', "bay=Lan's HP"), ('expect', 'portals=on 2 back 2'),
+        ]),
+    'den-link': dict(
+        GUARDS="Walk straight through the last turn to the den. Approach its visible rim from the grass "
+               "and return to the branch. Neither arrival bounces back or spends a route.",
+        START='CYBERWORLD_STATE_POS=1 ' + HOME + ' --dev viruses=1',
+        STEPS=ARRIVED + [
+            ('keep', 'chips folder'), ('do', 'wait 60; hold UP+RIGHT 400; hold DOWN+RIGHT 74; wait 6'),
+            ('expect', 'bay=To Virus Den'), ('expect', 'chat=closed'),
+            ('do', 'hold DOWN+RIGHT 52; wait 200'), ('expect', 'place=Virus Den'), ('expect', 'bay=Virus Den'), FREE,
+            ('do', 'place -95 -80 5; wait 12'), ('expect', "bay=To Lan's HP"),
+            ('do', 'hold DOWN+LEFT 20; wait 200'), ('expect', "place=Lan's HP"), FREE,
+            ('expect', 'bay=To Virus Den'), ('expect', 'portals=on 2 back 2'), ('same', 'chips folder'),
+            ('do', 'hold UP+LEFT 72; wait 24'), ('expect', "bay=Lan's HP"),
+        ] + PANEL),
     'online-walk': dict(
         GUARDS="From the blue pad the middle turn announces the Online Gate before its core opens the question.",
         START=HOME, STEPS=ARRIVED + [

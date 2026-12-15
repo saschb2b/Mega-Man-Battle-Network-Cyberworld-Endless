@@ -53,24 +53,20 @@ static void show_family(int ai) {
 	anim_play(&den.pet, sprite_get(SPR_VIRUS, ai), 0);
 }
 
-static void return_home(void) {
-	emu_warp(LANHP_GROUP, LANHP_NUMBER, HP_DEN_X, HP_DEN_Y - 22, 5);
-}
-
 void home_den_frame(void) {
 	if (den.game || den.up) return;
 	den.visible = false;
 	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	if (home_in_den()) {
-		int dx = bn6_player_x() - DEN_EXIT_X, dy = bn6_player_y() - DEN_EXIT_Y;
-		if (dx * dx + dy * dy < 16 * 16) return_home();
+		if (hp_den_pad(bn6_player_x(), bn6_player_y(), true)) emu_warp_link(LANHP_DEN_WARP);
 		else den_walk_frame();
 		return;
 	}
-	if (!home_in_hp() || !flag_get(LANHP_DEN_FLAG)) return;
+	if (!home_in_hp() || lanhp_den_number() < 0) return;
+	if (!flag_get(LANHP_DEN_FLAG) && !hp_den_pad(bn6_player_x(), bn6_player_y(), false)) return;
 	flag_clear(LANHP_DEN_FLAG);
 	den_walk_begin();
-	emu_warp(LANHP_GROUP, lanhp_den_number(), DEN_START_X, DEN_EXIT_Y, 1);
+	emu_warp_link(LANHP_DEN_WARP);
 }
 
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
@@ -78,7 +74,7 @@ uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 	int near = den_nearest();
 	bool play = (keys & KEY_SELECT) && !(den.was & KEY_SELECT);
 	den.was = keys;
-	if (r) return_home();
+	if (r) emu_warp_link(LANHP_DEN_WARP);
 	else if (play && den_near_game()) { den_game_open(near); return 0; }
 	else if (a && den.cabinet) den_music_open(true);
 	else if (a && den.bank) den_pond_play();

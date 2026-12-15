@@ -1221,9 +1221,12 @@ Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
 Back on the layer, watch it warp from your card into the garden as you
-walk. Visit it in the **Virus Den** through Mettaur in Lan's HP, team up
-or pick it for a Virus Battler match. Each new family starts at V1.
-Later forms come from **Grow** on its card.
+walk. In Lan's HP, take the last turn on the right before the pink pad.
+The blue ring beside Mettaur takes you to the **Virus Den**. You can
+also talk to Mettaur. Visit your new friend, team up or pick it for a
+Virus Battler match. Each new family starts at V1. Later forms come
+from **Grow** on its card. Take the matching ring back or press **R**
+to return to the same landing.
 
 Every chip MegaMan holds joins the Library, which every run's PET shows
 whole, a page per game: Left and Right turn from StdChip to MegaChip and

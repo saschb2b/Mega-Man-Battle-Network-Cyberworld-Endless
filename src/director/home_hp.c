@@ -9,6 +9,7 @@
 #include "director_state.h"
 #include "lab_keeper.h"
 #include "lanhp.h"
+#include "npc.h"
 #include "save.h"
 
 bool home_hp_install(int acts) {
@@ -19,8 +20,15 @@ bool home_hp_install(int acts) {
 int director_hp_height(int x, int y) { return hp_height(x, y); }
 
 const char *home_hp_label(void) {
-	switch (hp_at(bn6_player_x(), bn6_player_y())) {
-	case HP_LAWN: return card_held() && bn6_player_x() > 0 ? "To Virus Den" : "Lan's HP";
+	int x = bn6_player_x(), y = bn6_player_y();
+	if (home_in_den()) {
+		/* Read the exit on approach, never over the arrival. */
+		int dx, dy;
+		npc_probe(emu_read8(BN6_PLAYER_FACING), &dx, &dy);
+		return hp_den_pad(x + 2 * dx, y + 2 * dy, true) ? "To Lan's HP" : "Virus Den";
+	}
+	switch (hp_at(x, y)) {
+	case HP_LAWN: return card_held() && x > 0 ? "To Virus Den" : "Lan's HP";
 	case HP_MAIL: return "Requests";
 	case HP_FILES: return "Chip Archive";
 	case HP_BRIDGE: case HP_TERRACE: return "Sky Garden";

@@ -12,6 +12,8 @@
 #define LANHP_NUMBER 0x00   /* ... LAN_HP */
 /* A spare homepage, chosen after the next layer is installed. */
 int lanhp_den_number(void);
+/* In each map's own list, clear of the jack-out and all five routes. */
+#define LANHP_DEN_WARP 7
 #define LANHP_PORTALS 5     /* its warp spots but the arrival pad */
 
 /* Set while the town holds nothing for this visit: the courier stays away

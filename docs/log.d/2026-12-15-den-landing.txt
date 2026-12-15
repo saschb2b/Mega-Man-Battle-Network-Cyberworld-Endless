@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-15T18:19:31Z
+* **Update**: world/home/lans-hp.md (the last branch opens into a blue warp ring with Mettaur beside it), game/virus-partner.md (matching garden exit and return to the branch), GUIDE.md (how to take the link in either direction).
