@@ -63,7 +63,8 @@ to the blue ring beside Mettaur. Walking onto the ring and talking
 to Mettaur both take MegaMan to the clearing. The tree line, flowers
 and lily pond come from Green Town in the player's ROM. The same
 blue ring on the grass leads back to that branch. R takes the same
-link from anywhere on the grass. A partner chasing a toy gets the
+link from anywhere on the grass. Residents cross the pad but pick
+places to nap or answer a whistle off it. A partner chasing a toy gets the
 same room as a dancer approaching the Jukebox, so another resident
 at the entrance can step aside for the handoff. The brief changed on
 15 December.

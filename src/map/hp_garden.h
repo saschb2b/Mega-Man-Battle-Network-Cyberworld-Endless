@@ -25,9 +25,11 @@ enum {
 	HP_SCOPE_X = -8, HP_SCOPE_Y = -232,
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
 	HP_DEN_X = 144, HP_DEN_Y = 112,       /* ring on the last branch */
-	HP_DEN_STEP = HP_DEN_Y - 36,          /* approach, facing the boardwalk */
+	/* CONTINUE skips the link's twenty-unit walk off each ring. */
+	HP_DEN_START = HP_DEN_Y - 16, HP_DEN_STEP = HP_DEN_START - 20,
 	HP_GUIDE_X = 176, HP_GUIDE_Y = 140,
-	DEN_EXIT_X = -128, DEN_EXIT_Y = -80, DEN_START_X = -84,
+	DEN_EXIT_X = -96, DEN_EXIT_Y = -80,
+	DEN_START_X = DEN_EXIT_X + 12, DEN_STEP_X = DEN_START_X + 20,
 	DEN_JUKE_X = -32, DEN_JUKE_Y = -96,
 	HP_GATE_X = 16, HP_GATE_Y = 72,
 	HP_KEEPER_X = -36, HP_KEEPER_Y = 76

@@ -316,7 +316,11 @@ void home_resume(void) {
 		n = lanhp_den_number();
 		/* A checkpoint from the original full meadow may be inside
 		 * the tree line of a young garden. Keep the player on grass. */
-		if (!den_floor(x >> 3, y >> 3) || hp_den_pad(x, y, true)) { x = DEN_START_X; y = DEN_EXIT_Y; }
+		if (!den_floor(x >> 3, y >> 3) || hp_den_pad(x, y, true)) {
+			x = DEN_STEP_X;
+			y = DEN_EXIT_Y;
+			face = 1;
+		}
 		z = 0;
 	}
 	emu_warp_at(g, n, x, y, z, face);

@@ -243,10 +243,10 @@ static bool den_map(void) {
 	if (!mapslot_install(LANHP_GROUP, den_slot, &npcs, NULL, 0)) return false;
 	uint32_t back = mapslot_own_warps(LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1);
 	if (!back) return false;
-	/* Play the same link departure in either direction. On arrival
-	 * MegaMan faces away from the ring, clear of its near rim. */
+	/* The beam lands on each pad. The link's own walk carries
+	 * MegaMan clear of the rim before control returns. */
 	mapslot_warp(H.warps, LANHP_DEN_WARP, LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1);
-	mapslot_warp(back, LANHP_DEN_WARP, LANHP_GROUP, LANHP_NUMBER, HP_DEN_X, HP_DEN_STEP, 7);
+	mapslot_warp(back, LANHP_DEN_WARP, LANHP_GROUP, LANHP_NUMBER, HP_DEN_X, HP_DEN_START, 7);
 	return mapslot_music_home(8, LANHP_GROUP, den_slot, SONG);
 }
 

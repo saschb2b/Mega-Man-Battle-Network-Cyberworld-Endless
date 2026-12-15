@@ -8,6 +8,7 @@
 #include "gamecall.h"
 #include "director.h"
 #include "director_folder.h"
+#include "director_hold.h"
 #include "director_home.h"
 #include "director_state.h"
 #include "emu.h"
@@ -56,21 +57,23 @@ static void show_family(int ai) {
 void home_den_frame(void) {
 	if (den.game || den.up) return;
 	den.visible = false;
-	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	if (!D.town || !on_map() || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	/* A beam lands on the ring. Let BN6 finish walking him off it. */
 	if (home_in_den()) {
-		if (hp_den_pad(bn6_player_x(), bn6_player_y(), true)) emu_warp_link(LANHP_DEN_WARP);
-		else den_walk_frame();
+		if (hp_den_pad(bn6_player_x(), bn6_player_y(), true) && !bn6_held()) emu_warp_link(LANHP_DEN_WARP);
+		den_walk_frame();
 		return;
 	}
 	if (!home_in_hp() || lanhp_den_number() < 0) return;
 	if (!flag_get(LANHP_DEN_FLAG) && !hp_den_pad(bn6_player_x(), bn6_player_y(), false)) return;
+	if (bn6_held()) return;
 	flag_clear(LANHP_DEN_FLAG);
 	den_walk_begin();
 	emu_warp_link(LANHP_DEN_WARP);
 }
 
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
-	if (emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_CHATBOX) || talk_busy()) return keys;
+	if (talk_busy() || bn6_held()) return keys;
 	int near = den_nearest();
 	bool play = (keys & KEY_SELECT) && !(den.was & KEY_SELECT);
 	den.was = keys;

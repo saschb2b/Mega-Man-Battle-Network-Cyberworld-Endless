@@ -79,8 +79,10 @@ The den is a short detour from the last turn. The field label reads
 **To Virus Den** on the branch and **To Lan's HP** facing the return
 ring. The PET keeps the actual place. Each end uses its own seventh
 warp entry, outside the jack-out and the five route entries. The link
-plays in both directions. Each arrival faces away from the ring,
-clear of its trigger. The route arrow accounts for the ring and
+plays in both directions. Each beam lands on the blue pad and the
+game walks MegaMan clear of the rim before the trigger can fire again.
+A save on the new pad resumes at the end of that walk.
+The route arrow accounts for the ring and
 Mettaur when guiding a player back to the boardwalk.
 
 The two main pads and their trigger cells move three panels outward at
