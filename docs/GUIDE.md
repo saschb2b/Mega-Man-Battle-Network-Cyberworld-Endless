@@ -830,7 +830,10 @@ equips it if there's room for a Mega. Otherwise it waits in the Pack.
 Move it in **ChipFolder**. A new partner takes the same place.
 
 Play the chip with an open panel in your row for four seconds of help.
-A partner keeps its HP between battles and recovers at home.
+Each partner keeps its HP between battles. At zero its chip says
+**Resting** and stays out of the draw. The trip back to Lan's HP
+heals every partner. Watch for your friend's heart and refilling bar
+beside MegaMan's HP when the recovery sound plays.
 
 Open **Grow** on its card. For V2, let your partner land a knockout or
 survive a Guardian fight you win. Back home, pet it and play fetch.

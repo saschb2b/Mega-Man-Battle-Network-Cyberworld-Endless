@@ -20,7 +20,14 @@ typedef struct {
 	char name[32];
 } DenArrival;
 typedef struct {
+	uint64_t last;
+	PartnerRecovery hp;
+	int ticks, palette;
+	Anim pet;
+} DenRecovery;
+typedef struct {
 	DenArrival arrival;
+	DenRecovery recovery;
 	PartnerPlace place;
 	bool up, editing, visible, concert, turns;
 	bool listening, show_find, theme, beach;

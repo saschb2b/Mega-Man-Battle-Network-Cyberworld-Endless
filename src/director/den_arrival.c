@@ -1,6 +1,6 @@
-/* The bit BN6 just set on the BtlrCard gets one trip to the grass.
- * A field overlay only. It never holds the game or takes a key.
- * See docs/game/virus-partner.md, Joining the den. */
+/* A new family heads to the grass. An injured partner recovers at home.
+ * Both play over the field without holding the game or taking a key.
+ * See docs/game/virus-partner.md, Joining the den and Returning home. */
 #include "den.h"
 
 #include <stdlib.h>
@@ -10,10 +10,12 @@
 #include "btlr_card.h"
 #include "data.h"
 #include "director.h"
+#include "director_home.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "pet_look.h"
 #include "platform.h"
+#include "talk.h"
 #include "text.h"
 
 enum { OPEN = 8, LIFT = 53, CROSS = 67, TOUCHDOWN = 81, CLOSE = 148, VIEW = 62 };
@@ -38,7 +40,30 @@ static bool clear_field(void) {
 		!director_pick_shown() && !director_fork_shown() && !director_den_shown();
 }
 
+/* The chip recovered on the warp. Wait for the greeting to finish
+ * so its voice and the warp do not compete with the recovery sound. */
+enum { REST_BEAT = 10, REFILL = 24, REST_END = 72 };
+
+static void recovery_frame(void) {
+	DenRecovery *r = &den.recovery;
+	if (!r->hp.ai) return;
+	if (!D.active || !D.town || (D.town_seen && !home_in_hp())) {
+		*r = (DenRecovery){ 0 };
+		return;
+	}
+	if (r->ticks < REST_BEAT && (!D.town_seen || !D.intro_said || talk_busy() || !clear_field())) return;
+	if (!r->ticks) {
+		anim_play(&r->pet, sprite_get(SPR_VIRUS, r->hp.ai), 0);
+		r->palette = virus_palette(r->hp.ai, partner_form_now(r->hp.ai));
+	} else if (r->last == P.frame) return;
+	r->last = P.frame;
+	if (++r->ticks > REST_END) { *r = (DenRecovery){ 0 }; return; }
+	anim_update(&r->pet);
+	if (r->ticks == REST_BEAT) audio_sfx(SFX_RECOVER);
+}
+
 void den_arrival_frame(void) {
+	recovery_frame();
 	DenArrival *a = &den.arrival;
 	a->visible = false;
 	if (!a->pending && !a->ai) return;
@@ -61,6 +86,7 @@ void den_arrival_frame(void) {
 
 void den_arrival_describe(FILE *f) {
 	const DenArrival *a = &den.arrival;
+	fprintf(f, "healing %d tick %d\n", den.recovery.hp.ai, den.recovery.ticks);
 	const char *step = !a->ai ? "none" : a->ticks < LIFT ? "card" : a->ticks < TOUCHDOWN ? "warp" : "den";
 	fprintf(f, "recruit %s family %d visible %d tick %d\n", step, a->ai, a->visible, a->ticks);
 }
@@ -115,7 +141,43 @@ static void portrait(const DenArrival *a, SDL_Rect r) {
 	}
 }
 
+static void recovery_bar(const PartnerRecovery *hp, int x, int y, int beat, int alpha) {
+	int start = 18 * hp->before / hp->full;
+	int tick = beat < 0 ? 0 : beat > REFILL ? REFILL : beat;
+	int filled = start + (18 - start) * tick / REFILL;
+	SDL_Color back = LOOK_NAVY_LO, fill = LOOK_GREEN_HI;
+	back.a = fill.a = (Uint8)alpha;
+	fill_rect(x - 10, y, 20, 4, back);
+	if (filled) fill_rect(x - 9, y + 1, filled, 2, fill);
+}
+
+/* A resident and the same heart that lands in the garden. Keep the
+ * number in MegaMan's HP box separate from his partner's recovery. */
+static void recovery_draw(void) {
+	const DenRecovery *r = &den.recovery;
+	if (!r->ticks || !clear_field()) return;
+	int t = r->ticks, beat = t - REST_BEAT;
+	int x = P.core_x + 59, y = P.core_y + 13;
+	int edge = t < REST_BEAT ? t : t > REST_END - REST_BEAT ? REST_END - t : REST_BEAT;
+	int hop = beat > 0 && beat < 20 ? beat * (20 - beat) / 32 : 0;
+	int alpha = edge * 255 / REST_BEAT;
+	recovery_bar(&r->hp, x, y + 10, beat, alpha);
+	anim_portrait(&r->pet, x, y - hop, 19, r->palette, alpha);
+	if (beat < 0 || !edge) return;
+	int lift = beat < 30 ? beat / 4 : 7;
+	int old = gfx_obj_alpha;
+	gfx_obj_alpha = alpha;
+	sprite_draw_frame(sprite_get(SPR_ATTACK, BN6_BATTLE_ROLL), 4, 0,
+		x + 17, y + 2 - lift, false, 0, FX_HALF);
+	int flash = beat - REFILL;
+	Sprite *star = sprite_get(SPR_HIT, BN6_FX_SPARKLE);
+	if (flash >= 0 && flash / 2 < sprite_frame_count(star, 8))
+		sprite_draw_frame(star, 8, flash / 2, x + 9, y + 10, false, 0, FX_HALF);
+	gfx_obj_alpha = old;
+}
+
 void den_arrival_draw(void) {
+	recovery_draw();
 	const DenArrival *a = &den.arrival;
 	if (!a->visible || !clear_field()) return;
 	bool grass = a->ticks >= CROSS;

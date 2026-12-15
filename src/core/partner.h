@@ -38,7 +38,9 @@ int partner_max(int ai, int form);
 int partner_current(void);
 int partner_best(int ai);
 void partner_choose(int ai, int code);
-void partner_rest(void);
+/* Restore all partners. Remember one family's change for the homecoming. */
+typedef struct { int ai, before, full; } PartnerRecovery;
+PartnerRecovery partner_rest(void);
 void partner_record(const PartnerRun *trip, int end);
 void partner_battle(int chip, int hp, int calls, int finishes, int result);
 int partner_home_form(int ai);

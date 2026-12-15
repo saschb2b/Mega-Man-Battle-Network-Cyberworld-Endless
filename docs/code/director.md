@@ -11,7 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T20:48:06Z }
 | Path | Contents |
 | --- | --- |
 | `src/director/den.c`, `den.h`, `den_walk.c`, `den_pond.c`, `den_music.c`, `den_draw.c`, `den_text.c` | The [Virus Den](../game/virus-partner.md), its warps, roaming families, pond invitations, Beach Day, song discoveries and dances, PET card and diary. |
-| `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing on the grass. |
+| `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing on the grass. A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
 | `src/director/den_story.c`, `den_story_draw.c` | [Three story games](../game/den-minigames/story-games.md), their deals, gestures, cameras and scores. |
 | `src/director/den_game.c`, `den_game.h`, `den_game_draw.c` | [Gem Dig and Pond Rally](../game/den-minigames/games.md), their clocks, forms, full-screen cameras, scores, inputs and the wipe back to the garden. |
 | `src/director/den_grow.c`, `den_grow_draw.c`, `den_evolve.c` | Choose a form, check its goals and offer spare chips, then play the transformation in the [den](../game/virus-partner.md). |

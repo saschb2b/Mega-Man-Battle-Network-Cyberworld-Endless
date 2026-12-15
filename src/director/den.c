@@ -25,6 +25,12 @@ void home_den_visit(void) {
 	den_walk_begin();
 }
 
+/* A real trip home only. Rebuilding the town on CONTINUE skips this. */
+void partner_home(void) {
+	den.recovery.hp = partner_rest();
+	partner_equip();
+}
+
 static void show_family(int ai) {
 	const PartnerTrip *t = &partner_run()->family[ai];
 	den.ai = ai;

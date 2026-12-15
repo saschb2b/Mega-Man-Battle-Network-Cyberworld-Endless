@@ -51,11 +51,20 @@ void partner_choose(int ai, int code) {
 	t->code = (uint8_t)code;
 }
 
-void partner_rest(void) {
+PartnerRecovery partner_rest(void) {
+	PartnerRun *p = partner_run();
+	PartnerRecovery healed = { 0 };
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
-		PartnerTrip *t = &partner_run()->family[ai];
-		if (t->forms) t->hp = (uint16_t)partner_max(ai, t->form);
+		PartnerTrip *t = &p->family[ai];
+		if (!t->forms) continue;
+		int full = partner_max(ai, t->form);
+		if (t->hp < full && (!healed.ai || ai == p->active))
+			healed = (PartnerRecovery){ ai, t->hp, full };
+		t->hp = (uint16_t)full;
 	}
+	/* A warp may have taken the field before the post-battle conversation. */
+	if (healed.ai && p->notice == PET_HURT) p->notice = 0;
+	return healed;
 }
 
 void partner_record(const PartnerRun *p, int end) {

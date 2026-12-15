@@ -9226,7 +9226,8 @@ static void test_partner_fork(void) {
 	g->food = 6;
 	partner_battle(partner_current(), 59, 1, 2, FEAT_WIN | FEAT_BOSS);
 	CHECK(!partner_ready(1, PET_V3) && !partner_ready(1, PET_RARE), "a wounded call and just two KOs");
-	partner_rest();
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && healed.before == 59 && healed.full == 60, "even a one HP recovery shows the right form");
 	partner_battle(partner_current(), 60, 1, 0, FEAT_WIN | FEAT_BOSS);
 	CHECK(partner_ready(1, PET_V3) && !partner_target(1, PET_SP), "full HP on the Guardian, SP still locked");
 	partner_battle(partner_current(), 60, 1, 1, FEAT_WIN);
@@ -9281,7 +9282,10 @@ static void test_virus_partner(void) {
 	PartnerGrowth *g = &profile.growth[1];
 	partner_battle(chip, 0, 1, 1, 0);
 	CHECK(!g->feats && !t->hp && !t->form, "a loss gives no feat, two battles give no form");
-	partner_rest();
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && !healed.before && healed.full == 40 && t->hp == 40 && !partner_run()->notice,
+	      "returning home brings a resting partner back without a late warning");
+	CHECK(!partner_rest().ai, "no recovery cue when already well");
 	partner_battle(chip, 27, 1, 1, FEAT_WIN);
 	partner_care(1, CARE_PET);
 	partner_care(1, CARE_PET);

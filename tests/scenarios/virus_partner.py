@@ -267,6 +267,25 @@ MANY = {
             ('do', 'wait 120'), ('expect', 'partner~1 chip 768 A hp 40 form V1'),
         ] + BACK,
     ),
+    'recovery': dict(
+        GUARDS="Gunner knocks out Mettaur. The home warp restores the call immediately. Its one recovery "
+               "cue waits for the greeting, then expires. A second arrival at full HP stays quiet.",
+        START=HOME.replace('god', 'hp=1000,quiet'),
+        STEPS=ENTER + TEAM + BACK + LAYER + [
+            ('do', 'chip 768 A 30; foes 88@52'), ('until', 'drawn~768A', 900),
+            ('repeat', 'press A; wait 10', 'handpicks=1'), ('do', 'press START; wait 10; press A'),
+            ('until', 'hand=1', 600), ('until', 'custom>=1', 900),
+            ('do', 'mash A 30; wait 340; mash B 175; mash A 520; wait 45'),
+            ('expect', 'partner~1 chip 768 A hp 0 form V1 battles 1 calls 1'), ('expect', 'talk=none'),
+            ('do', 'home; wait 160'), ('expect', "place=Lan's HP"), ('expect', 'talk=director'),
+            ('expect', 'partner~1 chip 768 A hp 40'), ('expect', 'healing=1 tick 0'),
+            ('repeat', 'press A; wait 10', 'talk=none'), ('do', 'wait 26'), ('expect', 'healing~1 tick'),
+            ('do', 'wait 85'), ('expect', 'healing=0 tick 0'),
+        ] + LAYER + [
+            ('do', 'home; wait 160'), ('expect', "place=Lan's HP"), ('expect', 'talk=director'),
+            ('expect', 'healing=0 tick 0'), ('do', 'mash A 180'), ('expect', 'healing=0 tick 0'),
+        ],
+    ),
     'growth': dict(
         GUARDS="Two finishes alone change nothing. Pet and play fetch, give two favorite chips, then evolve "
                "at home. CONTINUE keeps the new call, and a fresh run starts with it at full strength.",

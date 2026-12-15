@@ -106,11 +106,6 @@ void partner_equip(void) {
 	check_marks(slot, partner_mb(t->form), folder);
 }
 
-void partner_home(void) {
-	partner_rest();
-	partner_equip();
-}
-
 void partner_start_battle(void) {
 	const PartnerRun *p = partner_run();
 	int chip = partner_current();

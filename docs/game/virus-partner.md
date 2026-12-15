@@ -170,8 +170,25 @@ and says Resting while the partner is down. Its history lives in Diary.
 
 The call uses the frontmost free panel of the caller's row for 240 battle
 frames. The first balance pass measured two Mettaur waves or one three-shot
-Gunner burst in that window. The virus can take damage and sits out once
-deleted. Returning home restores HP.
+Gunner burst in that window.
+
+### Returning home
+
+Each family keeps its own HP for the run. At zero, MegaMan and Lan
+check on the partner after battle. The VP chip stays in its chosen
+place and sits out future draws. A healthy call timing out and one
+losing its last HP still share the battle's deletion effect.
+
+Returning to Lan's HP from a layer restores all travelling families
+immediately. Let the player hear the recovery without holding up the
+trip home. After the greeting, the healed partner hops beside MegaMan's
+HP. Its own green bar fills from the HP it had left. The heart rises on
+the game's recovery sound (`SFX_RECOVER`). A glint marks full HP. The
+whole motion takes 72 display frames and accepts no input of its own.
+
+One trip gets one sound, with the active family in view if it healed.
+No change in HP means no cue. Walking back from the den and loading a
+checkpoint skip it too. Visiting the den is never required to heal.
 
 ### Growing up
 
@@ -234,6 +251,9 @@ exits, changes partners and saves on the lawn. Two wins leave Mettaur
 at V1. Care and gifts on another visit unlock its V2 reveal. Check the
 Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
 a toy left through a Guardian fight, two dances and a full lawn.
+In `recovery`, Gunner puts Mettaur at zero. Check the return from
+0/40 to 40/40, then a second trip at full HP. With `CYBERWORLD_SFX_LOG`
+set, only the first homecoming should log the recovery sound.
 `team-editor` moves Mettaur[VP] B into the Pack and back to the top of
 the folder through the native editor. Switching to Gunner[VP] C keeps
 its place and leaves the total at 31 chips. `team-pack` fills the Mega
