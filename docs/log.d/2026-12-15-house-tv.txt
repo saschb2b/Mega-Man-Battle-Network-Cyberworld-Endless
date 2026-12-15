@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T18:34:04Z
-* **Update**: world/home/town-remembers.md (the bundled opening, local overrides and Lan turning to the viewer during the TV conversation), rom/world.md (the TV check cells), code/director.md (drawing the loop), code/tools.md (packing it).

@@ -3,7 +3,7 @@ type: Feature
 title: "7. A town that remembers"
 description: "A town that remembers (issue #87): the plaza Mr.Prog calls the Net's news, four townsfolk speak of the run (`town_words.c`), and people stand elsewhere at each visit (`town_folk.c`)."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-05T23:06:53Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:34:04Z }
 ---
 
 # 7. A town that remembers

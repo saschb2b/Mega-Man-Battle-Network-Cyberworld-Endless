@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: world/home/town-remembers.md (the bundled opening, local overrides and Lan turning to the viewer during the TV conversation), rom/world.md (the TV check cells), code/director.md (drawing the loop), code/tools.md (packing it).
 * **Update**: GUIDE.md (finding songs by place), game/pet.md (five sections per game and stable discoveries), research/sources.md (community song IDs for ten unidentified themes), rom/bn4.md (limits of the music search), rom/bn5-world.md (same for Team Colonel).
 * **Update**: game/meta/archive.md (collect spare codes after a Guardian or with Send all, leave the active partner's next meal), game/virus-partner.md (preferred chips kept first), world/home/lans-hp.md (Mr.Prog's optional report), GUIDE.md (Auto, individual picks and food), engine/saves.md (unread report in the home checkpoint), engine/emulation/layer.md (choices in the archive flags), code/director.md (batch and report), code/tests.md (home and weekly checks).
 * **Update**: game/virus-partner.md (one recovery sound and a refilling bar on a trip home), GUIDE.md (when a partner rests and returns), code/director.md (the field cue), code/tests.md (two trips home), game/den-minigames/design.md (links to both game references).

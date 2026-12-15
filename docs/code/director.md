@@ -3,7 +3,7 @@ type: Code Map
 title: "The director: the run on the game"
 description: "What `src/director/` holds, file by file: the frame's course and its shared state, layers, checkpoints, encounters, bosses, home and Lan's HP, the requests, a dark layer's liberation, and the words files."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:34:04Z }
 ---
 
 # The director: the run on the game
