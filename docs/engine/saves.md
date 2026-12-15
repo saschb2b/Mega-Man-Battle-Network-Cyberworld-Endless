@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T16:29:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
 ---
 
 # Portable saves
@@ -118,9 +118,28 @@ The file holds only the progress files under `savedata/`:
 | `profile.sav` | Runs, records, unlocks and the Library |
 | `rivals.sav`, `battle.sav` | The rival's and the guardians' records |
 | `run.sav`, `run.state` | The current run and its emulator checkpoint |
-| `run.make`, `run.area`, `run.seen`, `run.folder`, `run.act`, `run.dark`, `run.souls`, `run.board`, `run.lib`, `run.tally`, `run.data` | The checkpoint's generation version, area and the rest of the run's data (`run.act`: what the director knows of the act, where the checkpoint was saved and the random battles fought on its layer, so a CONTINUE goes on with the layer's next battle, [Encounter groups](../game/progression/encounter-groups.md); `run.lib`: a dark layer's liberation board as it stood, [Liberation Missions](../game/liberation/overview.md); `run.tally`: its economy's counts, [Economy](../game/economy/overview.md); `run.data`: the viruses it deleted by family, which join the profile's battle data as it ends, [the Battle Lab](../game/battle-lab.md)) |
+| `run.make`, `run.area`, `run.seen`, `run.folder`, `run.act`, `run.dark`, `run.souls`, `run.board`, `run.lib`, `run.tally`, `run.data` | The checkpoint's generation version, area and the rest of the run's data (`run.act`: what the director knows of the act, where the checkpoint was saved and the random battles fought on its layer, so a CONTINUE goes on with the layer's next battle, [Encounter groups](../game/progression/encounter-groups.md). At home its last 12 bytes hold the [archive report](../game/meta/archive.md) until read. Older notes read with an empty report. `run.lib`: a dark layer's liberation board as it stood, [Liberation Missions](../game/liberation/overview.md); `run.tally`: its economy's counts, [Economy](../game/economy/overview.md); `run.data`: the viruses it deleted by family, which join the profile's battle data as it ends, [the Battle Lab](../game/battle-lab.md)) |
 | `weekly.sav`, and each of the above after `weekly-` | The week's net's slot (below): the dive in it and a dive's end waiting for the Board, its own profile, run and checkpoint |
 | `transfer.manifest` | Its format, where it was made and a summary of its progress |
+
+The [Virus Den](../game/virus-partner.md) appends its family histories
+and the last setup choice to the profile (1,684 to 2,408 bytes). The
+[Jukebox](../game/pet.md#the-jukebox) and garden take it to 3,208 bytes.
+Each cartridge has 64 slots for the layer seed of a find. The last 32
+bytes hold a song per family and the pond's toy, host and keepsakes.
+Growth and [minigame records](../game/den-minigames/games.md) take
+the profile to 3,364 bytes. Starting at
+3,208, each of 30 indices has five bytes for care, food, feats, Rare
+finishes and the chosen form. Two 16-bit records follow at 3,358 and
+3,360 for depth and points, then two alignment bytes. The [story games](../game/den-minigames/story-games.md)
+append three 16-bit bests at 3,364 and three 16-bit round numbers at
+3,370, for 3,376 bytes. Each triple is in manor, castle, school order.
+The old alignment bytes stay unused. Older profiles
+read the new fields as zero. With no choice yet, a family uses the best
+form already in its diary. The current trips travel
+with the run in `run.data` (516 to 1,000 bytes).
+The shorter tally still loads with the partner portion clear. The
+checkpoint's run structure and magic stay the same.
 
 The profile's Library holds chip ids to 1023 (`library_w` after the
 rest: a profile saved before reads them 0, and a build before it reads

@@ -8,6 +8,8 @@
 #include <string.h>
 
 #include "audio.h"
+#include "controls_prompt.h"
+#include "data.h"
 #include "extras.h"
 #include "extras_text.h"
 #include "forms.h"
@@ -25,7 +27,7 @@ enum { TAB_RUN, TAB_HELP, TAB_EXTRAS, TABS };
 /* (FORM, MegaMan's form for the run (issue #774);
  * the row after it brings a Cross in CROSS, a Soul in a Soul form; SEED
  * last, a seed of the player's own: issue #915) */
-enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_THREAT, ROW_SEED, RUN_ROWS };
+enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_PARTNER, ROW_THREAT, ROW_SEED, RUN_ROWS };
 #define SEED_DIGITS 8   /* a seed as eight hex digits: run.seed's 32 bits, each seed one way */
 #define SEED_CELL 8     /* ... each in a cell, as BN6 sets a chip's description */
 #define ROWS_MAX 8   /* a page's rows at most */
@@ -59,6 +61,7 @@ enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_THREAT, ROW_SEED, RUN_ROWS 
 typedef struct {
 	int net, folder, cross, threat, helpers;   /* run_setup's */
 	int form, soul;                            /* run_setup_form's */
+	int partner, code;
 	int extras_off;                            /* run_setup_extras' */
 	bool seeded;                               /* SEED: a typed seed (else Random, as runs were) */
 	uint32_t seed;                             /* ... the seed typed, or the last one */
@@ -73,6 +76,9 @@ static struct {
 	SetupChoice c;
 	int look;        /* the folder the FOLDER row shows: the run's, or a locked one looked at (the shelf, issue #864) */
 	bool edit;       /* the SEED row's digits typed, the d-pad's */
+	bool letter;
+	int old_code;
+	Anim pet;
 	int digit;       /* ... the digit under the cursor, 0 the first */
 	bool was_seeded; /* ... and the row before A, which B puts back */
 	uint32_t was_seed;
@@ -80,7 +86,7 @@ static struct {
 
 /* the rows the last summary's unlocks are on (profile.setup_new) */
 static int row_new(int row) {
-	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, SETUP_NEW_THREAT, 0 };
+	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, 0, SETUP_NEW_THREAT, 0 };
 	return row >= 0 && row < RUN_ROWS ? profile.setup_new & bits[row] : 0;
 }
 
@@ -90,7 +96,7 @@ static int rows_of(int tab, int row[ROWS_MAX]) {
 	int n = 0;
 	if (tab == TAB_RUN)
 		for (int r = 0; r < RUN_ROWS; ++r)
-			row[n++] = r;
+			if (r != ROW_PARTNER || partner_next(0, 1, false)) row[n++] = r;
 	if (tab == TAB_HELP)
 		for (int h = 0; h < meta_helpers_shown(); ++h) row[n++] = h;
 	if (tab == TAB_EXTRAS)
@@ -141,6 +147,8 @@ bool title_setup_seed(uint32_t *seed) {
  * the caller) */
 static void remember(void) {
 	profile.last_net = (uint8_t)S.c.net;
+	profile.last_partner = (uint8_t)S.c.partner;
+	profile.partner_code = (uint8_t)S.c.code;
 	profile.last_folder = (uint8_t)S.c.folder;
 	profile.last_cross = (uint8_t)S.c.cross;
 	profile.last_form = (uint8_t)S.c.form;
@@ -162,6 +170,10 @@ void title_setup_apply(void) {
 	remember();
 }
 
+static void show_partner(void) {
+	if (S.c.partner) anim_play(&S.pet, sprite_get(SPR_VIRUS, S.c.partner), 0);
+}
+
 void title_setup_open(void) {
 	S.shown = true;
 	S.t = 0;
@@ -169,6 +181,10 @@ void title_setup_open(void) {
 	meta_shelf_seen();
 	S.c.net = profile.last_net == RUN_ENDLESS && meta_endless_open() ? RUN_ENDLESS : RUN_SHORT;
 	S.c.folder = meta_folder_open(profile.last_folder) ? profile.last_folder : FOLDER_STANDARD;
+	S.letter = false;
+	S.c.partner = partner_open(profile.last_partner) ? profile.last_partner : 0;
+	show_partner();
+	S.c.code = profile.partner_code < 26 ? profile.partner_code : 0;
 	S.c.cross = meta_cross_open(profile.last_cross) ? profile.last_cross : 0;
 	S.c.threat = profile.last_threat <= meta_threat_open() ? profile.last_threat : meta_threat_open();
 	S.c.form = form_offered(profile.last_form) ? profile.last_form : RUN_FORM_CROSS;
@@ -277,6 +293,12 @@ static void row_turn(int row, int d, bool a) {
 		audio_sfx(SFX_SELECT);
 		return;
 	}
+	if (S.tab == TAB_RUN && row == ROW_PARTNER) {
+		if (a && S.c.partner) { S.letter = true; S.old_code = S.c.code; }
+		else { S.c.partner = partner_next(S.c.partner, d, true); show_partner(); }
+		audio_sfx(S.letter ? SFX_SELECT : SFX_CURSOR);
+		return;
+	}
 	if (S.tab == TAB_RUN) { turn(row, d); return; }
 	if (S.tab == TAB_HELP) S.c.helpers ^= 1 << row;
 	else S.c.extras_off ^= 1 << row;
@@ -309,9 +331,18 @@ static void seed_edit(void) {
 	}
 }
 
+static void code_edit(void) {
+	int d = btn_repeat(BTN_RIGHT) ? 1 : btn_repeat(BTN_LEFT) ? -1 : 0;
+	if (d) { S.c.code = (S.c.code + d + 26) % 26; audio_sfx(SFX_CURSOR); }
+	if (btn_pressed(BTN_B)) { S.letter = false; S.c.code = S.old_code; audio_sfx(SFX_CANCEL); }
+	else if (btn_pressed(BTN_A)) { S.letter = false; audio_sfx(SFX_SELECT); }
+}
+
 bool title_setup_update(void) {
 	++S.t;
+	if (S.tab == TAB_RUN && S.c.partner && row_at() == ROW_PARTNER) anim_update(&S.pet);
 	if (btn_pressed(BTN_START)) { S.edit = false; return go(); }
+	if (S.letter) { code_edit(); return false; }
 	if (S.edit) { seed_edit(); return false; }
 	if (btn_pressed(BTN_B)) { S.shown = false; audio_sfx(SFX_CANCEL); return false; }
 	if (btn_pressed(BTN_L) || btn_pressed(BTN_R)) { turn_page(btn_pressed(BTN_L) ? -1 : 1, SFX_CURSOR); return false; }
@@ -388,6 +419,7 @@ static const char *run_note(int row, char *buf, size_t n, char shut[][SHUT_MAX],
 		/* (a locked one's style in a line, so its hint has room under it) */
 		return state == SHELF_OPEN || !f->style ? folder_about(S.look) : f->style;
 	}
+	case ROW_PARTNER: return setup_partner_note(buf, n, S.c.partner, S.letter);
 	case ROW_FORM: return form_note(shut, nshut);
 	case ROW_CROSS: return soul_form() ? soul_note() : cross_note(buf, n, shut, nshut);
 	case ROW_SEED:
@@ -433,11 +465,21 @@ static void note_draw(int x0, int y0) {
 	SDL_Rect r = look_info(x0 + WIN_X, y0 + NOTE_Y, WIN_W, NOTE_H, setup_word(SW_INFORMATION));
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
 	int x = r.x + 6, w = r.w - 12, end = r.y + 1 + NOTE_LINES * LOOK_LINE;
-	int y = look_wrapped(note, x, r.y + 1, w, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
+	if (S.tab == TAB_RUN && row_at() == ROW_PARTNER && S.c.partner) {
+		int ai = S.c.partner;
+		SDL_Rect box = look_slot(r.x + 2, r.y + 1, 44, 36);
+		gfx_clip(&box);
+		anim_portrait(&S.pet, box.x + box.w / 2, box.y + box.h / 2, 29, virus_palette(ai, partner_home_form(ai)), 255);
+		gfx_clip(NULL);
+		x += 45;
+		w -= 45;
+	}
+	int y = control_info(note, x, r.y + 1, w, NOTE_LINES);
 	for (int i = 0; i < nshut; ++i) {
 		int lines = look_text_width(shut[i]) <= w ? 1 : 2;
 		if (y + lines * LOOK_LINE > end) break;
-		y = look_wrapped(shut[i], x, y, w, lines, LOOK_DIM, LOOK_INK_SHADE);
+		if (shut[i][0] == '{') y = control_info(shut[i], x, y, w, lines);
+		else y = look_wrapped(shut[i], x, y, w, lines, LOOK_DIM, LOOK_INK_SHADE);
 	}
 }
 
@@ -485,6 +527,7 @@ static SetupWord run_row_word(int row) {
 	case ROW_NET: return SW_NET;
 	case ROW_FOLDER: return SW_FOLDER;
 	case ROW_FORM: return SW_FORM;
+	case ROW_PARTNER: return SW_PARTNER;
 	case ROW_CROSS: return soul_form() ? SW_SOUL : SW_CROSS;
 	case ROW_SEED: return SW_SEED;
 	default: return SW_THREAT;
@@ -506,6 +549,24 @@ static void seed_edit_draw(int x0, int y) {
 	}
 }
 
+/* The same arrows always enclose the value the player can change.
+ * While picking a letter the family stays put. */
+static void partner_value(int x0, int y) {
+	char name[24], code[2] = { (char)('A' + S.c.code), 0 };
+	enemy_name(partner_id(S.c.partner, PET_V1), name, sizeof name);
+	int x = x0 + VALUE_R - 21;
+	look_text(x, y, name, LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
+	if (S.letter) {
+		look_arrow(x + 4, y + 2, false);
+		look_arrow(x + 26, y + 2, true);
+	} else {
+		look_pointer(x - look_text_width(name) - 5, y, 4, true, PET_ORANGE);
+		look_pointer(x + 4, y, 4, false, PET_ORANGE);
+	}
+	fill_rect(x + 13, y, 12, 12, LOOK_NAVY_LO);
+	look_text(x + 19, y, code, LOOK_GOLD, LOOK_NAVY_LO, TEXT_CENTER);
+}
+
 /* a RUN row: its name and value */
 static void run_row_draw(int x0, int y, int row) {
 	if (row < 0 || row >= RUN_ROWS) return;
@@ -518,13 +579,14 @@ static void run_row_draw(int x0, int y, int row) {
 	const char *start = soul_form() ? (S.c.soul ? forms_power_name(S.c.form, S.c.soul) : setup_word(SW_NONE))
 		: S.c.cross ? powers_cross_name(S.c.cross) : setup_word(SW_NONE);
 	const char *values[RUN_ROWS] = { setup_word(S.c.net == RUN_ENDLESS ? SW_ENDLESS : SW_SHORT), meta_folder(S.look)->name,
-		meta_form_name(S.c.form), start, v, S.c.seeded ? code : setup_word(SW_RANDOM) };
+		meta_form_name(S.c.form), start, setup_word(SW_NONE), v, S.c.seeded ? code : setup_word(SW_RANDOM) };
 	/* (the shelf turns through every folder, the open ones counted beside its name) */
-	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, meta_threat_open() > 0, true };
+	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, true, meta_threat_open() > 0, true };
 	if (row == ROW_FOLDER) setup_folder_count(count, sizeof count, meta_folders_open(), meta_folders());
 	/* (NEW, a folder opened, gives way to a locked one's tag while the row shows one) */
 	bool fresh = row_new(row) && (row != ROW_FOLDER || meta_folder_open(S.look));
 	label_draw(x0, y, setup_word(run_row_word(row)), fresh, row == ROW_FOLDER ? count : NULL);
+	if (row == ROW_PARTNER && S.c.partner) { partner_value(x0, y); return; }
 	if (row == ROW_SEED && S.edit) { seed_edit_draw(x0, y); return; }
 	value_draw(x0, y, values[row], turns[row], row == ROW_FOLDER && !meta_folder_open(S.look) ? setup_word(SW_LOCKED) : NULL);
 }
@@ -562,13 +624,14 @@ static void page_draw(int x0, int y0) {
 
 void title_setup_describe(FILE *f) {
 	if (!S.shown) return;
-	static const char *const tabs[TABS] = { "run", "help", "extras" }, *const rows[RUN_ROWS] = { "net", "folder", "form", "cross", "threat", "seed" };
+	static const char *const tabs[TABS] = { "run", "help", "extras" }, *const rows[RUN_ROWS] = { "net", "folder", "form", "cross", "partner", "threat", "seed" };
 	static const char *const states[] = { "locked", "heard", "open" };
 	int row = row_at(), folders = meta_folders_open();
 	fprintf(f, "tab %s\n", tabs[S.tab]);
 	if (row < 0) fprintf(f, "row foot\n");
 	else if (S.tab == TAB_RUN) fprintf(f, "row %s\n", rows[row]);
 	else fprintf(f, "row %d\n", row);
+	if (S.c.partner) fprintf(f, "startpartner %d %c\n", S.c.partner, 'A' + S.c.code);
 	meta_setup_describe(f, S.c.net, S.c.folder, S.c.cross, S.c.threat, S.c.helpers, S.c.extras_off);
 	/* (the SEED row: Random or the seed typed, and while typed the digit under the cursor) */
 	char code[SEED_DIGITS + 1];
@@ -586,7 +649,8 @@ void title_setup_describe(FILE *f) {
 
 void title_setup_draw(int x0, int y0) {
 	pet_panel_draw(x0, y0, setup_word(SW_TITLE));
-	look_band_hint(x0, y0, CORE_W, "START", setup_word(SW_START_HINT));
+	const char *jack = setup_word(SW_START_HINT);
+	control_hint(x0 + 230 - control_hint_width(BTN_START, jack), y0 + 1, BTN_START, jack);
 	tabs_draw(x0, y0);
 	SDL_Rect win = { x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H };
 	look_window(win.x, win.y, win.w, win.h, 0, true);

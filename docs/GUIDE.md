@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T16:56:36Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:02:16Z }
 ---
 
 # The player's guide
@@ -66,7 +66,7 @@ statistics, troubleshooting and building the game yourself.
   in a BN6 area, more often the deeper the run. Such a battle pays from
   that family's own rewards. Half the chips their shops and
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
-  flames of darkness hold BN5's DarkChips. Its songs join the
+  flames of darkness hold BN5's DarkChips. You can collect its songs for the
   [Jukebox](#the-jukebox). Online, with BN4's ROM beside it too, it completes the
   [NetPass](#the-netpass): NetBattles, trades and the week's DeepNet. A note in
   the title's top right corner says "BN5 found" as the game starts. On
@@ -95,7 +95,7 @@ statistics, troubleshooting and building the game yourself.
   seventeen of its Program Advances form on the Custom screen: half the
   chips a layer of BN4's areas hands out are BN4's, which the Library
   lists on BN4's page. A chip of BN4's that does not play yet pays 200
-  zenny, and its dark chips stay out of a run. Its songs join the
+  zenny, and its dark chips stay out of a run. You can collect its songs for the
   [Jukebox](#the-jukebox), and online its ROM is part of the
   [NetPass](#the-netpass)'s full set. It
   also brings tournaments: now and then a Mr.Prog runs one off the way
@@ -784,16 +784,76 @@ over as they go, and L asks MegaMan where they are.
 
 A run begins at home, in Lan's room in Central Town. Step up to his PC
 and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
-pink pad leads into the net. Lan's HP is home on the net: after every
-act MegaMan comes back to it, and every way from there is chosen on its
-pink pad. Where the run forks, stepping on the pad opens the ROUTE
+pink pad leads into the net. After each act MegaMan comes back here.
+Follow the boardwalk straight from the blue pad to the pink one, or
+take a turn when you have something to do at home.
+
+- The first crossing leads to **Requests** on the upper left and the
+  **Chip Archive** on the lower right.
+- The **Online Gate** is down the middle crossing, by the WELCOME signs.
+- The two staircases meet in the **Sky Garden**. The first leads to
+  the Battle Lab once Dad sends the keeper. The second leads to Virus
+  Battler practice once you have the BtlrCard. You can cross the bridge
+  between them from your very first visit.
+- With the BtlrCard, talk to **Mettaur** opposite the practice stairs
+  to visit the **Virus Den**. The woods open up as more families move
+  in. Press A on the grass to call nearby friends over, beside one to
+  pet it and again to play fetch. L opens its card. Pick **Team** and
+  a chip code, or flip through the families with L and R. Leave by the
+  blue pad or with R.
+- With BN5 installed, **Beach Day** plays in the den. You can still
+  find the recording on a dive.
+- Try the **Jukebox** by the trees. Pick one of your [recordings](#the-jukebox)
+  and watch who comes running. The biggest fan jumps higher and sends
+  up hearts. Left and Right change the song, B stops it. The tune goes
+  in that friend's **Diary**.
+- Walk up to a host and use **Play** (Select). You can also
+  pick **Play** on their cards. Finish a round at any score to earn
+  care and leave a keepsake at the pond.
+  - **Gem Dig** gives Mettaur six swings. Tap as the pick lands.
+    Chain precise hits to reach the rare crystal at 24 m.
+  - In **Pond Rally**, move Gunner into a crystal's lane and fire.
+    The first shot starts the 18-second clock. Aim for pairs and keep
+    your streak going for a high score.
+  - In **Manor Lights**, Haunted Candle flips four windows at once.
+    Light the whole wall in eight casts. Take as long as you like.
+  - In **Castle Cut**, press Up for Swordy's wide cut or Right for the
+    long one. Count the gems in each path. You get one cut per rack.
+  - In **School Call**, watch the four Piranhas and tap their directions
+    back in order when the arrows appear. The call grows to seven notes.
+- Float a toy at the **pond** and come back after a Guardian. The hosts
+  take turns inviting you to their games.
+
+You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
+(Virus Pet) stacked beside its name and a heart in your hand. **Team**
+equips it if there's room for a Mega. Otherwise it waits in the Pack.
+Move it in **ChipFolder**. A new partner takes the same place.
+
+Play the chip with an open panel in your row for four seconds of help.
+Each partner keeps its HP between battles. At zero its chip says
+**Resting** and stays out of the draw. The trip back to Lan's HP
+heals every partner. Watch for your friend's heart and refilling bar
+beside MegaMan's HP when the recovery sound plays.
+
+Open **Grow** on its card. For V2, let your partner land a knockout or
+survive a Guardian fight you win. Back home, pet it and play fetch.
+Dancing to a favorite song or finishing its game counts too. Pick
+two different activities, then give it spare Standard chips from the
+Pack. The favorite at the top earns double. Copies in folders stay put.
+
+Choose **Evolve** when all three rows are full. Later forms ask for
+different feats. Browse them with Left and Right. You can earn both
+branches and switch between forms you've learned. Progress carries
+over, and your chosen form starts the next run at full strength. In
+the Net Square your best form joins you at full HP.
+
+Where the run forks, stepping on the pink pad opens the ROUTE
 screen: a row for each way into the next act, its area and its guardian
 (NEW for one never met), the route drawn at its foot, and MegaMan's
 read of the row under the cursor with his HP beside it. He has not been
 through a way yet, so he only says what he reads through it, the data's
 feel and a strong Navi's signal. A takes the row, B closes the screen.
-The room's link squares are BN6's locked links, and none of them is a
-portal. L or R on the screen turns to its second page, GO BACK, with the
+L or R on the screen turns to its second page, GO BACK, with the
 last two areas already won: a layer of an old area to stock up in, each
 once a visit, its price in gold on the row. But while MegaMan goes back,
 the Net keeps copying: every trip moves the Net's clock a notch, and each
@@ -830,7 +890,7 @@ along it is, and the ways on.
 
 <p align="center">
 <img src="screenshots/home-pc.png" width="240" alt="Lan at his PC in his room: Jack in! MegaMan, Execute!!">
-<img src="screenshots/home-hp.png" width="240" alt="MegaMan in Lan's HP before the row along its back left wall: the town's Mr.Prog, the Battle Lab's Navi, the sparring HeelNavi and the chip archive's Mr.Prog">
+<img src="screenshots/home-hp.png" width="240" alt="The bridge between the Battle Lab and Virus Battler practice in Lan's HP">
 <img src="screenshots/town-central.png" width="240" alt="Lan out of his front door in Central Town, his house's blue roof behind him">
 </p>
 
@@ -875,8 +935,13 @@ Step into the arena and the Navi logs in for the game's own boss
 battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
-battles went. Their Guardian Data takes MegaMan home to Lan's HP,
-where the pink pad's ROUTE screen lists the ways into the next act; for
+battles went. You can see the exit pad down a narrow path past the
+guardian. Take the Guardian Data left behind after the battle and the
+purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
+home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
+you'll hear one recovery chime for both of them.
+
+The pink pad's ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -983,13 +1048,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
 - **A gift to start.** On the first layer a Mr. Prog lets you pick one: two
   HPMemory, a ★3 chip or a NaviCust program. If your last run ended before
   its first guardian, he adds an HPMemory.
-- **Guardian Data.** Every guardian leaves five HPMemory (+100 max HP), its
+- **Guardian Data.** An act's guardian normally leaves five HPMemory (+100 max HP), its
   own Navi chip at the version you beat (in `*` where BN6 has one and your
   folder doesn't use its letter), and a Cross or a Soul, by the run's
-  form (Forms, below). Taking it also restores MegaMan's HP. Past 1000
-  max HP BN6 counts no HPMemory, so at 1000 the Guardian Data gives its
-  heal and the rest of its reward, and a rich Mystery Data holds a chip
-  in the HPMemory's place.
+  form (Forms, below). Your maximum goes up at the crystal. Your HP
+  refills back at Lan's HP, even if you've reached the HPMemory limit
+  of 1000 base HP. At the limit the crystal skips HPMemory and a rich
+  Mystery Data holds a chip in its place.
 - **The NaviCust.** Guardian Data also offers three NaviCust programs, one
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a
@@ -1052,7 +1117,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
-| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi in the row along Lan's HP's back left wall lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
+| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi up the second staircase in Lan's HP lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
 
 ### What carries over
 
@@ -1133,17 +1198,36 @@ in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
-Dad's lab keeps chips too. In Lan's HP its archive Mr.Prog takes a
-spare chip (a copy your folders don't hold) in a code the archive lacks,
-one a talk; send a chip in every one of its codes (Cannon A, B, C and
-\*) and its kind is archived for good. He lists the kinds nearest done
-first. Once ten kinds are archived, the chip among the first layer's
-three gifts is one of them; at twenty-five it is a pack of two, at fifty
-of three, still one choice against two HPMemory or a program.
+**What does the Chip Archive take?** When you return to Lan's HP after
+a Guardian, Mr.Prog files one spare per missing code. He checks all three
+folders first. He also leaves enough food in your Pack for your active
+partner's next form if you have it, keeping preferred chips first. Look
+for **NEW** over his head to hear what he filed.
 
-The BtlrCard carries over too: the viruses on it (Mettaur and Gunner, and
-each Rare virus deleted in any run, BN6's "You got new Virus Data") are
-yours in every run, for the Virus Battlers alone.
+Saving chips to trade? Set **Auto** to **OFF** at the archive. **Send all**
+shows the number he'll take and keeps the same food aside. **Pick a chip**
+lets you send one yourself, even a reserved chip if you confirm.
+
+Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
+good. At ten kinds, the chip among the first layer's three gifts comes
+from the archive. At twenty-five you can pick a pack of two and at fifty
+a pack of three, still one choice against two HPMemory or a program.
+
+**How do I get more viruses for the den?** With Virus Battler enabled,
+look down side paths on the first layer of an act, starting on Layer 4.
+The first Virus Battler you talk to gives you the **BtlrCard** with
+**Mettaur and Gunner**. You can turn down the paid match and keep the card.
+
+Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
+Delete a Rare or Rare 2 from a family you don't have and win the battle.
+When you get **new Virus Data**, that family is yours across runs.
+Back on the layer, watch it warp from your card into the garden as you
+walk. In Lan's HP, take the last turn on the right before the pink pad.
+The blue ring beside Mettaur takes you to the **Virus Den**. You can
+also talk to Mettaur. Visit your new friend, team up or pick it for a
+Virus Battler match. Each new family starts at V1. Later forms come
+from **Grow** on its card. Take the matching ring back or press **R**
+to return to the same landing.
 
 Every chip MegaMan holds joins the Library, which every run's PET shows
 whole, a page per game: Left and Right turn from StdChip to MegaChip and
@@ -1368,7 +1452,7 @@ what you changed in the PET there: a folder, the NaviCust.
 
 #### Going online
 
-The way there is the great white gate at the front of Lan's HP, where
+The way there is the white Online Gate off the middle crossing in Lan's HP, where
 every run begins after the jack-in and where MegaMan comes home after
 each act. Step on it. The first time, the Mr.Prog who keeps it asks for
 the name other players will see, says what the server learns (your
@@ -1397,21 +1481,22 @@ He also moves you to the next or the last channel.
 
 #### Finding your way
 
-You arrive in the **welcome plaza**: the Square's landmark in its
-middle, the pad home beside you, the week's portal, the keeper and the
-Board close by. Everyone arrives here, and everyone comes back here. Off three
-of its sides stand warps, BN6's gem pads, each with its part's name over
-it in gold and who is there now ("ARENA: Mira"):
+Everyone arrives in the **welcome plaza** and comes back here between
+trips. Meet by the landmark. The lights on the floor match the signs
+that show where each route leads.
 
-- **Trade Central**, to the upper left: the trade desk, its board of
-  offers beside the warp.
-- **The Arena**, to the upper right: the ring and its stands, the referee
-  at its foot.
-- **The stage**, to the lower left: step up and be seen.
+- **Trade Central** is to the upper left. Check the offers on the
+  board beside the warp or by the clerks.
+- **The Arena** is to the upper right. LIVE means a NetBattle is on.
+  See the referee by the ring to watch.
+- **The stage** is to the lower left. Step into the footlights and
+  cheer with friends.
+- **Weekly** marks the dock below the landmark. The portal shows how
+  many Navis are diving. The way home has its own pier to the right.
 
-Step on a warp and MegaMan beams across; the warp back to the plaza is
-right where he lands. Press **L** and pick **Look around**: MegaMan says
-which way each warp lies and who is in which part.
+The signs show a friend's name or the crowd size when there's no
+event to announce. The gem you arrive on takes you back. Press **L**
+and pick **Look around** to hear who's where.
 
 #### If your connection drops
 
@@ -1483,9 +1568,9 @@ handheld's second display) while you are in the Square.
 
 The welcome plaza with a landmark in its middle (a statue, a monument or
 a giant cybertree, by the server), its board and the pad home, and warps
-to Trade Central, the Arena's ring with its stands, and a stage up a
-stair. The week's portal calls out who logs in, two Navis stroll about
-(one round the landmark, one before the stage) and chat about who's here
+to Trade Central, the Arena's ring with its stands, and a stage.
+In Sky Area, stairs lead up to the stage and the ring. The week's portal calls out who logs in, two Navis stroll about
+(one by the market warp, one before the stage) and chat about who's here
 and what just happened, and every three
 minutes they parade round the landmark: walk with them. A on a tree, the
 landmark, the sign or the board says what it is; the board lists who's
@@ -1887,17 +1972,25 @@ what they run. Output and Sound are your own there too.
 
 ## The Jukebox
 
-Every song of the game, and of BN5 and BN4 with their ROMs beside BN6's, to listen
-to whenever you like: **KeyItem** in the PET, then A on **Jukebox**. The
-game holds still while it is open, its music too, and goes on where it
-was when you close it.
+Your Jukebox starts empty. Open **Mystery Data** on a layer to find
+a recording along with the usual reward. The first find on each new
+layer adds a song you don't have yet. You keep it even if the run ends
+there. There are 37 songs to find with BN6, another 35 with BN5 and
+34 with BN4. Put a ROM back to hear its recordings again. The week's
+DeepNet has its own save slot, so songs found there stay in that dive.
 
-The songs are in sections by game and by where they play (Towns, The
-Net, Battles, Story, Screens; the songs BN5's and BN4's cartridges hold
-but never play are in **Unused**, by their number). **L** and **R** (or
+You can listen right on the layer where you found a song. Open
+**KeyItem** in the PET and choose **Jukebox**. The game and its music
+pause until you close it. You can also play your collection
+for your friends in the Virus Den.
+
+Each game has five sections. Look in **Towns** for real-world places
+like Queen Bohemia and in **The Net** for areas and comps like ToyRobo
+Comp. The other sections are **Battles**, **Story** and **Screens**.
+**L** and **R** (or
 Left and Right) turn the sections, Up and Down pick a song, **A** plays
 it, **START** turns the mode and **B** closes it. On a phone a song's row plays it, the
-green arrows turn the sections and the mode on the band turns the mode.
+green arrows turn the sections and the panel below the player changes mode.
 
 | Mode | Plays |
 | --- | --- |
@@ -1917,20 +2010,21 @@ what is new in it and its files. Nothing about you, your game or your
 device is sent. When one is out, the first time the title's menu shows a
 box opens with what is new, the release's notes a page an entry, each
 with its picture: Left and Right turn the pages, Up and Down scroll a
-long one, SELECT shows the picture full size. Its buttons say
-what they do: **Update now** (A) or **Later** (B), or **Download** where
-your copy updates from the download page. Later is kept for that
-version, so the box does not come back; a **NEW** badge then sits beside
-**OPTIONS** on the title's menu, and **Options** on the title opens on a line for
-it, **Update to 0.22.0**, whose A shows the box again. What **Update
-now** does on your system:
+long one, SELECT shows the picture full size. **Later** (B) dismisses
+this version's offer. You can still open it from **OPTIONS** on the
+title, marked **NEW**. Choose **Update to** on the Game page.
 
-| You play | Update now |
+**Update now** and **Download** show a progress bar. **Hide** leaves
+the percentage in Options. If the download stops or the file fails its
+check, the box tells you what went wrong and offers **Retry**.
+
+| You play | How to update |
 | --- | --- |
 | On Windows, installed with the installer | Downloads the new installer, and the game ends, installs the new version over itself (no administrator, nothing to click) and starts again |
 | The Linux AppImage | Downloads the new AppImage over the old one (the same file name, so a menu entry or Steam's shortcut keeps working) and starts it |
 | A copy the itch app installed | Nothing: the itch app updates it by itself |
-| Windows' zip, the Flatpak, the `.deb`, the tar.gz | Opens the download page |
+| The Linux `.deb` | **Download** saves the checked `.deb` in Downloads. Keep the box open to start your package installer. Confirm the upgrade there and restart the game. If the installer stays closed, use **Open .deb** or open the file shown in Downloads yourself |
+| Windows' zip, the Flatpak, the tar.gz | **Open site** asks your browser to open the download page. Download and install the same kind of file you used last time. If no page appears, SELECT copies the release link and **QR code** shows it for a phone |
 | A PortMaster handheld | Downloads the new version, and the game ends: PortMaster's message asks you to keep the device on while the launcher puts it in place (your saves and ROMs stay in the folder), then the game starts again. Switched off halfway, the next start puts the old version back. Where the launcher is older than 0.22.0 (a folder copied over by hand), the game puts it in place itself as it closes: start it again from the ports' list |
 | Android | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks you to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap (before Android 12, Android asks each time) |
 | The Switch, from the Homebrew Menu | Downloads the new `.nro` beside yours, and the game ends, puts it in your file's place and starts it again |
@@ -1939,11 +2033,15 @@ now** does on your system:
 | The PSP | Nothing: it plays offline and does not look; the new zip unpacked over the old folder updates it |
 | The PS5 | Nothing: the note names Prospero Store, which lists the new version, and the releases page |
 
-The download is checked against the release's own SHA-256 before it
-replaces anything; a failed one leaves your copy as it was, and A tries
-again. The next start says how it went, at the title's top: **Updated to
-v0.22.2**, or that it was not installed, when the box asks again. Your saves, your run at its checkpoint and your settings stay as
-they are. The line shows on the title only, never in a run.
+**Upgrading an older Linux package?** Through 0.28.0, **Download** on
+the `.deb` only asks a browser to open the site. If it returns straight to
+the menu, get [the Linux Debian package](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest/download/cyberworld-endless_amd64.deb)
+and install it over the old version. You can keep your saves and settings.
+
+The game checks each file it downloads against the release's SHA-256.
+After it hands off an update, the next start tells you whether it went
+in. If it didn't, the box asks again. Your run stays at its checkpoint.
+The update line shows on the title only, never in a run.
 **Updates** on Options' Game page switches the look off (`updates = off`
 in `settings.ini`) and on again. The iPhone and iPad app updates through
 SideStore or AltStore, as before.
@@ -2107,10 +2205,10 @@ any firmware PortMaster serves, with the firmware's own SDL2; the Linux desktop 
 bookworm with SDL2 built to load X11, Wayland and the sound servers at run
 time, the browser with Emscripten.
 
-GitHub Actions (`.github/workflows/`) builds every target on each push and
-pull request, runs the ROM-free tests under the sanitizers and lints the
-scripts. A push to `main` publishes the browser build on GitHub Pages; a
-tag such as `v1.0.0` publishes a release with all three archives.
+GitHub Actions runs lint and ROM-free tests on ready pull requests.
+A push to `main` publishes the browser build on GitHub Pages. The
+[manual release workflow](code/platforms.md#publishing-a-release) builds
+and checks every platform on the tagged commit before publishing.
 
 `build.py shot` runs the game headlessly for scripted screenshots and soak
 tests, `build.py atlas` draws every area's layers and `build.py tour` has the

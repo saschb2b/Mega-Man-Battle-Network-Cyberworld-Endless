@@ -19,7 +19,7 @@ from scenarios_online import soon
 
 NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
 CAST = dict(START=online.HOME, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
-PORTAL = 'place -44 150 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
+PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 
 
 def dive(game=''):
@@ -32,6 +32,13 @@ def dive(game=''):
 
 
 MANY = {
+    'no-archive': dict(CAST, GUARDS="The weekly Pack keeps its spares, and the archive desk stays closed.", STEPS=online.course(
+        online.into_square(), dive(),
+        ('do', 'chip 1 B 1; wait 40'), ('keep', 'chips folder spares'),
+        ('do', 'home; wait 200; mash A 500; wait 140'), ('expect', "place=Lan's HP"),
+        ('expect', 'archive~none'), ('expect', 'filing~send 0 food 0 news 0'),
+        ('same', 'chips folder spares'),
+    )),
     'dive-together': dict(CAST, GAMES={'beta': online.HOME}, STEPS=online.course(
         online.into_square(),
         ('expect', 'weekoffer=new'),
@@ -126,16 +133,19 @@ MANY['crew-battle-unasked'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS
 # he is taken into ("Alpha's battle!"), long enough to read.
 MANY['crew-on-screen-only'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS=online.course(
     MANY['dive-together']['STEPS'],
-    ('do', 'place 0 0 3; wait 5'),
-    ('@beta', 'do', 'place 80 0 3; wait 5'),          # within the far reach: a crew, each in the other's picture
+    # A wall on the weekly map can push Beta off a panel edge (96 to 104 on seed e004d5c6).
+    # Stand on panel centres as in divers-on-the-map. Both spots are 96 pixels across from
+    # Alpha, first 16 up and then 48 up, past the crew's vertical reach of 44.
+    ('do', 'place 0 0 3 panel; wait 5'),
+    ('@beta', 'do', 'place 64 32 3 panel; wait 5'),
     ('sleep', 0.5),
-    ('do', 'wait 10'),
+    soon('mapdots=1: Beta(1,-2)*', '', 900),
     ('expect', 'crew=2: Alpha Beta'),
     ('expect', 'insight~Beta'),
     ('@beta', 'expect', 'insight~Alpha'),
-    ('@beta', 'do', 'place 96 0 3; wait 5'),          # past it: still seen, still a crew for crew_split_ms
+    ('@beta', 'do', 'place 96 0 3 panel; wait 5'),    # still seen, still a crew for crew_split_ms
     ('sleep', 0.5),
-    soon('diver~Beta at 96 ', '', 900),               # (the server has his new place: Alpha's snapshot says it)
+    soon('mapdots=1: Beta(0,-3)*', '', 900),
     ('expect', 'insight~Beta'),
     ('expect', 'crew=2: Alpha Beta'),
     ('do', 'battle; wait 10'),                         # Alpha's battle: Beta, at the picture's edge, offered none

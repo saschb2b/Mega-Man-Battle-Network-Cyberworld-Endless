@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "album.h"
 #include "audio.h"
 #include "buttons.h"
 #include "compat.h"
@@ -24,6 +25,8 @@
 
 static struct {
 	bool shown, letting_go;
+	const uint32_t *songs;
+	const JukeSong *chosen;
 	struct { uint8_t game, kind; } sec[SECTIONS_MOST];
 	int nsec, section;
 	int at, top;
@@ -41,6 +44,15 @@ static bool game_there(int game) {
 	return game - 1 < XROM_COUNT && XR[game - 1].data && XR[game - 1].layout;
 }
 
+unsigned jukebox_games(void) {
+	unsigned games = 0;
+	for (int g = 0; g < JUKE_GAMES; ++g)
+		if (game_there(g)) games |= 1u << g;
+	return games;
+}
+
+static bool found(int i) { return !J.songs || J.songs[album_slot(&jukebox_songs[i])] != 0; }
+
 /* the sections of the games there, each with a song, by game then kind */
 static void sections_find(void) {
 	J.nsec = 0;
@@ -48,7 +60,7 @@ static void sections_find(void) {
 		if (!game_there(g)) continue;
 		for (int k = 0; k < JUKE_KINDS && J.nsec < SECTIONS_MOST; ++k)
 			for (int i = 0; i < jukebox_song_count; ++i)
-				if (jukebox_songs[i].game == g && jukebox_songs[i].kind == k) {
+				if (found(i) && jukebox_songs[i].game == g && jukebox_songs[i].kind == k) {
 					J.sec[J.nsec].game = (uint8_t)g;
 					J.sec[J.nsec++].kind = (uint8_t)k;
 					break;
@@ -58,9 +70,10 @@ static void sections_find(void) {
 
 /* section s's songs, in their order, into rows: how many */
 static int section_rows(int s, int *rows) {
+	if (s < 0 || s >= J.nsec) return 0;
 	int n = 0;
 	for (int i = 0; i < jukebox_song_count && n < JUKE_SECTION_MOST; ++i)
-		if (jukebox_songs[i].game == J.sec[s].game && jukebox_songs[i].kind == J.sec[s].kind) rows[n++] = i;
+		if (found(i) && jukebox_songs[i].game == J.sec[s].game && jukebox_songs[i].kind == J.sec[s].kind) rows[n++] = i;
 	return n;
 }
 
@@ -86,7 +99,7 @@ static void kept_read(void) {
 	if (f) fclose(f);
 	J.mode = mode >= 0 && mode < JUKE_MODES ? mode : JUKE_REPEAT;
 	for (int i = 0; i < jukebox_song_count; ++i)
-		if (jukebox_songs[i].game == game && jukebox_songs[i].song == song && section_of(i) >= 0) {
+		if (found(i) && jukebox_songs[i].game == game && jukebox_songs[i].song == song && section_of(i) >= 0) {
 			int rows[JUKE_SECTION_MOST], n;
 			J.section = section_of(i);
 			n = section_rows(J.section, rows);
@@ -204,28 +217,42 @@ static void close_it(void) {
 	audio_sfx(SFX_DESC_CLOSE);
 }
 
+/* The cabinet returns a recording to the meadow. The PET itself
+ * plays songs on its own screen. */
+static void select_song(int index) {
+	if (!J.v.garden) { play(index); return; }
+	J.chosen = &jukebox_songs[index];
+	close_it();
+}
+
+const JukeSong *jukebox_take(void) {
+	const JukeSong *song = J.chosen;
+	J.chosen = NULL;
+	return song;
+}
+
 static bool inside(SDL_Rect r, int x, int y) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }
 
-/* a tap on the picture: a row plays, the arrows turn, the mode's hint turns the mode */
+/* a tap on the picture: a row plays, the arrows turn, the panel below the player changes mode */
 static void taps(const int *rows, int n) {
 	int x, y;
 	if (!platform_tap(&x, &y)) return;
 	x -= P.core_x;
 	y -= P.core_y;
 	for (int i = 0; i < JUKE_ROWS && J.top + i < n; ++i)
-		if (inside(jukebox_row_rect(i), x, y)) { cursor_to(J.top + i, n); play(rows[J.at]); return; }
+		if (inside(jukebox_row_rect(i), x, y)) { cursor_to(J.top + i, n); select_song(rows[J.at]); return; }
 	for (int r = 0; r < 2; ++r)
 		if (inside(jukebox_turn_rect(r), x, y)) { turn(r ? 1 : -1); return; }
-	if (inside(jukebox_mode_rect(&J.v), x, y)) mode_next();
+	if (n && !J.v.garden && inside(jukebox_mode_rect(), x, y)) mode_next();
 }
 
 static void keys(const int *rows, int n) {
 	if (btn_repeat(BTN_UP) && J.at > 0) { cursor_to(J.at - 1, n); audio_sfx(SFX_CURSOR); }
 	else if (btn_repeat(BTN_DOWN) && J.at < n - 1) { cursor_to(J.at + 1, n); audio_sfx(SFX_CURSOR); }
-	if (btn_pressed(BTN_L | BTN_LEFT)) turn(-1);
-	else if (btn_pressed(BTN_R | BTN_RIGHT)) turn(1);
-	if (btn_pressed(BTN_START | BTN_SELECT)) mode_next();
-	if (btn_pressed(BTN_A) && n) play(rows[J.at]);
+	if (btn_pressed(BTN_L | BTN_LEFT)) { turn(-1); return; }
+	if (btn_pressed(BTN_R | BTN_RIGHT)) { turn(1); return; }
+	if (n && !J.v.garden && btn_pressed(BTN_START | BTN_SELECT)) mode_next();
+	if (btn_pressed(BTN_A) && n) select_song(rows[J.at]);
 	else if (btn_pressed(BTN_B)) close_it();
 }
 
@@ -233,8 +260,8 @@ static void keys(const int *rows, int n) {
 static void view(const int *rows, int n) {
 	JukeView *v = &J.v;
 	++v->t;
-	v->game = J.sec[J.section].game;
-	v->section = jukebox_kind_names[J.sec[J.section].kind];
+	v->game = n ? J.sec[J.section].game : 0;
+	v->section = n ? jukebox_kind_names[J.sec[J.section].kind] : NULL;
 	v->section_at = J.section;
 	v->sections = J.nsec;
 	memcpy(v->rows, rows, (size_t)n * sizeof *rows);
@@ -247,18 +274,27 @@ static void view(const int *rows, int n) {
 	if (J.playing < 0) v->loops = 0;
 }
 
-void jukebox_open(void) {
+void jukebox_open(const uint32_t *songs, bool garden) {
+	J.songs = songs;
 	sections_find();
-	if (!J.nsec) return;
 	J.shown = true;
 	J.section = J.at = J.top = 0;
 	J.playing = -1;
 	memset(&J.v, 0, sizeof J.v);
 	J.v.playing = -1;
+	J.chosen = NULL;
+	J.v.garden = garden;
+	unsigned games = jukebox_games();
+	J.v.found = album_count(songs, games);
+	J.v.total = album_count(NULL, games);
+	for (int g = 0; g < JUKE_GAMES; ++g) {
+		J.v.owned[g] = album_count(songs, games & (1u << g));
+		J.v.available[g] = album_count(NULL, games & (1u << g));
+	}
 	kept_read();
 	int rows[JUKE_SECTION_MOST], n = section_rows(J.section, rows);
 	J.top = 0;
-	cursor_to(J.at, n);
+	if (n) cursor_to(J.at, n);
 	J.rng = (uint32_t)SDL_GetPerformanceCounter() | 1u;
 	platform_picture_taps(true);
 	audio_sfx(SFX_DESC_OPEN);
@@ -271,7 +307,7 @@ void jukebox_describe(FILE *f) {
 	static const char *const games[] = { "bn6", "bn5", "bn4" }, *const modes[JUKE_MODES] = { "repeat", "order", "shuffle" };
 	if (!J.shown) return;
 	int rows[JUKE_SECTION_MOST], n = section_rows(J.section, rows);
-	fprintf(f, "jukebox section %d of %d row %d of %d playing ", J.section + 1, J.nsec, J.at + 1, n);
+	fprintf(f, "jukebox section %d of %d row %d of %d playing ", J.nsec ? J.section + 1 : 0, J.nsec, n ? J.at + 1 : 0, n);
 	if (J.playing < 0) fprintf(f, "none");
 	else fprintf(f, "%s:%02X", games[jukebox_songs[J.playing].game % 3], jukebox_songs[J.playing].song);
 	fprintf(f, " mode %s\n", modes[J.mode % JUKE_MODES]);
@@ -294,7 +330,10 @@ bool jukebox_update(void) {
 	/* (its first frame's keys are the ones that opened it) */
 	if (J.v.t > 0) {
 		keys(rows, n);
-		if (J.shown) taps(rows, n);
+		if (J.shown) {
+			n = section_rows(J.section, rows);
+			taps(rows, n);
+		}
 	}
 	if (!J.shown) return true;
 	n = section_rows(J.section, rows);

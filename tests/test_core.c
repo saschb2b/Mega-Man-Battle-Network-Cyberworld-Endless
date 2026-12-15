@@ -66,6 +66,7 @@
 #include "home_words.h"
 #include "economy.h"
 #include "jobs.h"
+#include "album.h"
 #include "jukebox_text.h"
 #include "library_pages.h"
 #include "loot.h"
@@ -395,9 +396,9 @@ static void check_approach(uint32_t seed, int wx, int wy) {
  * floor under his feet, on the side the bridge comes in from (nearer the
  * antechamber than the place across the guardian), whichever way the
  * arena is entered. */
-static void check_stand(uint32_t seed) {
+static void check_stand(uint32_t seed, int spread) {
 	const Room *a = &layer.rooms[layer.arena], *r = &layer.rooms[layer.ante];
-	int spread = super_boss(layer.boss_navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, sx, sy;
+	int sx, sy;
 	int face = guardian_stand(layer.arena_dir, 0, 0, spread, &sx, &sy);
 	CHECK(sx == sy && (sx > 0 ? face == GUARDIAN_FACE_LEFT : face == GUARDIAN_FACE_RIGHT) && (sx > 0 ? sx : -sx) == spread,
 		"seed %u: the place beside the guardian is off his height, or MegaMan is turned away", seed);
@@ -412,15 +413,32 @@ static void check_stand(uint32_t seed) {
 	CHECK(nx * nx + ny * ny < fx * fx + fy * fy, "seed %u: the place beside the guardian is across him from the bridge", seed);
 }
 
-/* A guardian's arena: one way in, the guardian in its middle, the exit
- * inside it, and nothing else there. */
+/* The only way to the pad is through the barrier. No floor beside
+ * either panel or beyond the warp, even on a super boss's smaller arena. */
+static void check_passage(uint32_t seed, const Room *room, const NetBlock *gate) {
+	int d = layer.arena_dir, dx = dir_dx[d], dy = dir_dy[d];
+	int x = room->ax + dx * (room->w / 2 + 1), y = room->ay + dy * (room->h / 2 + 1);
+	CHECK(gate && gate->dir == d && gate->x == x && gate->y == y && gate->rx == x + dx && gate->ry == y + dy,
+		"seed %u: the arena's barrier and pad are off its line", seed);
+	for (int k = 0; k < 2; ++k) {
+		int px = x + k * dx, py = y + k * dy;
+		CHECK(floor_at(px, py) && !floor_at(px + dy, py + dx) && !floor_at(px - dy, py - dx),
+			"seed %u: the exit path at %d %d is missing or can be walked around", seed, px, py);
+	}
+	CHECK(!floor_at(x + 2 * dx, y + 2 * dy), "seed %u: floor past the arena's exit", seed);
+}
+
+/* One way in, the guardian in the middle and a guarded way out. */
 static void check_arena(uint32_t seed) {
 	const Room *a = &layer.rooms[layer.arena];
+	const NetBlock *gate = layer_block(ARENA_SLOT);
+	check_passage(seed, a, gate);
 	int ways = 0, wx = -1, wy = -1;
 	for (int y = a->y - 1; y <= a->y + a->h; ++y)
 		for (int x = a->x - 1; x <= a->x + a->w; ++x) {
 			bool inside = x >= a->x && x < a->x + a->w && y >= a->y && y < a->y + a->h;
 			bool corner = (x < a->x || x >= a->x + a->w) && (y < a->y || y >= a->y + a->h);
+			if (gate && x == gate->x && y == gate->y) continue;
 			if (!inside && !corner && layer.cell[y][x] == C_PATH) { ++ways; wx = x; wy = y; }
 		}
 	CHECK(ways == 1, "seed %u: the arena has %d ways in", seed, ways);
@@ -429,11 +447,15 @@ static void check_arena(uint32_t seed) {
 		const NetObj *o = &layer.obj[i];
 		bool inside = (int)o->x >= a->x && (int)o->x < a->x + a->w && (int)o->y >= a->y && (int)o->y < a->y + a->h;
 		if (o->type == OBJ_BOSS) CHECK((int)o->x == a->ax && (int)o->y == a->ay, "seed %u: the guardian is off the arena's middle", seed);
-		else if (o->type == OBJ_EXIT || o->type == OBJ_RETURN) CHECK(inside, "seed %u: the exit is outside the arena", seed);
+		else if (o->type == OBJ_EXIT || o->type == OBJ_RETURN) CHECK(gate && (int)o->x == gate->rx && (int)o->y == gate->ry, "seed %u: the pad is off its path", seed);
 		else CHECK(!inside, "seed %u: object type %d in the arena", seed, o->type);
 	}
 	CHECK(layer.ante >= 0 && layer.ante != layer.arena, "seed %u: no antechamber", seed);
-	if (layer.ante >= 0) check_stand(seed);
+	if (layer.ante >= 0) {
+		check_stand(seed, guardian_spread(layer.boss_navi));
+		/* Even a fallback square has to fit a legend's widest stand. */
+		check_stand(seed, guardian_spread(GUARDIAN_NEBULA_GREY));
+	}
 }
 
 /* Whether (x, y) is beside a panel-wide stretch of floor: a walkway's
@@ -2005,6 +2027,29 @@ static void test_route_reads(void) {
 	run = before;
 }
 
+/* The copy's arm tips have floor, the walk between them reaches it
+ * directly and every other object keeps clear of the whole circuit. */
+static void check_heart(uint32_t seed) {
+	const NetHeart *a = &layer.heart;
+	int r = a->radius, dx = dir_dx[a->dir], dy = dir_dy[a->dir];
+	CHECK(r == 2 || r == 3, "seed %u: no circuit for the copy", seed);
+	if (!r) return;
+	CHECK(layer_detour(a->x, a->y) > 0 && walk_to(0, OBJ_COPY) >= r + 2, "seed %u: the copy needs a reachable detour", seed);
+	for (int k = 0; k <= r + 3; ++k)
+		CHECK(layer.cell[a->y + k * dy][a->x + k * dx] == C_PATH, "seed %u: the copy's approach broken at %d", seed, k);
+	for (int i = 0; i < 2; ++i) {
+		int k = r + 1 + i, s = i ? r : -r;
+		int x = a->x + k * dx - s * dy, y = a->y + k * dy + s * dx;
+		CHECK(layer.cell[y][x] == C_PATH && !layer.cell[y - dy][x - dx], "seed %u: arm %d missing its tip", seed, i);
+	}
+	for (int i = 0; i < layer.nobj; ++i) {
+		const NetObj *o = &layer.obj[i];
+		int x = (int)o->x - a->x, y = (int)o->y - a->y, k = x * dx + y * dy, s = y * dx - x * dy;
+		if (o->type == OBJ_COPY) CHECK(k == r + 3 && !s, "seed %u: the copy stands off its centre", seed);
+		else CHECK(k < 2 || k > 2 * r + 2 || abs(s) > r, "seed %u: object %d on the circuit", seed, o->type);
+	}
+}
+
 /* The run's Glitch layer (docs/game/glitch-layer.md): one run in three
  * holds one, on an act's first layer from the second act, never two; its
  * warp stands on that layer in a dark warp's place, away from the arrival;
@@ -2016,6 +2061,7 @@ static void glitch_layers(uint32_t seed, int depth) {
 	/* (its way in the exit pad's fork of that layer, the Undernet's detour never beside it: docs/game/ways-on.md) */
 	CHECK(run_glitch_at(depth), "seed %u depth %d: the layer's exit pad does not lead to the run's Glitch layer", (unsigned)seed, depth);
 	layer_generate(seed ^ 0x77u, depth, biome, LAYER_GLITCH, &kit);
+	check_heart(seed);
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		copies += o->type == OBJ_COPY;
@@ -3384,6 +3430,7 @@ static void test_street_layouts(void) {
 			run.seed = s;
 			layer_generate(seed, depth, BIOME_SEASIDE, LAYER_NORMAL, &town);
 			kept += layer.layout == l && layer.sig_room >= 0 && layer.streets;
+			CHECK(!layer.waterfront, "Town %u: Seaside replaced the streets", seed);
 			CHECK(!layer.boss_layer || layer.arena >= 0, "streets %d seed %u: missing arena", l, seed);
 			uint8_t cells[MAP_H][MAP_W], seen[MAP_H][MAP_W];
 			memcpy(cells, layer.cell, sizeof cells);
@@ -3397,6 +3444,72 @@ static void test_street_layouts(void) {
 		CHECK(kept > 12, "streets: layout %d kept on just %d seeds", l, kept);
 	}
 	layout_forced = -1;
+	run.seed = saved;
+}
+
+/* Both Seaside layouts start with one continuous platform and two
+ * small landings. Count them before the way widens and islands and
+ * the guardian's arena are added (docs/world/level-design/method.md). */
+static void seaside_floor(int layout, uint32_t seed) {
+	memset(&layer, 0, sizeof layer);
+	layer.waterfront = true;
+	rng_seed(seed);
+	int sig = seed & 1 ? SIG_FIELD : SIG_LAGOON;
+	layout_build(layout, BIOME_SEASIDE, (int)(seed % 3), sig, NULL);
+	CHECK(layer.sig_room >= 0, "Seaside %d seed %u: field missing", layout, seed);
+	if (layer.sig_room < 0) return;
+	const Room *field = &layer.rooms[layer.sig_room];
+	uint8_t seen[MAP_H][MAP_W];
+	int all = reachable_cells(field->ax, field->ay, seen), pool = 0, narrow = 0;
+	for (int y = field->y; y < field->y + field->h; ++y)
+		for (int x = field->x; x < field->x + field->w; ++x) {
+			if (walk_floor(x, y)) continue;
+			++pool;
+			CHECK(x >= field->x + 3 && x < field->x + field->w - 3 && y >= field->y + 3 && y < field->y + field->h - 3,
+				"Seaside %d seed %u: pool too close to shore", layout, seed);
+		}
+	CHECK((pool > 0) == (sig == SIG_LAGOON), "Seaside %d seed %u: wrong pool", layout, seed);
+	/* Removing a cell in no 2x2 leaves every 2x2 intact. */
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			if (!walk_floor(x, y)) continue;
+			CHECK(seen[y][x], "Seaside %d seed %u: broken boardwalk at %d,%d", layout, seed, x, y);
+			if (shape_wide(x, y)) continue;
+			layer.cell[y][x] = C_VOID;
+			++narrow;
+		}
+	int main_floor = reachable_cells(field->ax, field->ay, seen), pads = 0;
+	for (int i = 0; i < layer.nrooms; ++i) {
+		const Room *r = &layer.rooms[i];
+		if (r->kind != ROOM_PAD) continue;
+		++pads;
+		CHECK(!seen[r->ay][r->ax], "Seaside %d seed %u: landing joined to field", layout, seed);
+		for (int y = r->ay - 1; y <= r->ay + 1; ++y)
+			for (int x = r->ax - 1; x <= r->ax + 1; ++x)
+				CHECK(walk_floor(x, y), "Seaside %d seed %u: clipped landing", layout, seed);
+	}
+	CHECK(pads == 2 && main_floor + narrow + 18 == all && main_floor * 3 >= all * 2 && narrow >= 18,
+		"Seaside %d seed %u: %d pads, %d of %d in field, %d narrow", layout, seed, pads, main_floor, all, narrow);
+}
+
+static void test_seaside(void) {
+	uint32_t saved = run.seed;
+	int boards = 0;
+	LayerKit sea = { .counter_len = { 2, 2 }, .looks = 1u << LOOK_BBS | 1u << LOOK_SIGN };
+	for (uint32_t s = 1; s <= 48; ++s) {
+		run.seed = s;
+		seaside_floor(LAYOUT_ROUTE, s);
+		seaside_floor(LAYOUT_FIELD, s);
+		layer_generate(s * 7919u, 1 + (int)(s % 18), BIOME_SEASIDE, LAYER_NORMAL, &sea);
+		CHECK(layer.waterfront && layer.sig_room >= 0, "Seaside %u: missing waterfront", s);
+		int n = 0;
+		for (int i = 0; i < layer.nprops; ++i) n += layer.props[i].kind == PROP_SPRITE && layer.props[i].look == LOOK_BBS;
+		CHECK(n <= 1, "Seaside %u: %d boards", s, n);
+		boards += n;
+	}
+	CHECK(boards > 24, "Seaside: a board on %d of 48 waterfronts", boards);
+	layer_generate(7919u, 2, BIOME_SEASIDE, LAYER_NORMAL, &kit);
+	CHECK(!layer.waterfront, "a stair kit got Seaside's flat waterfront");
 	run.seed = saved;
 }
 
@@ -3539,6 +3652,8 @@ static LayerKit area_kit(int b) {
 		[BIOME_SECRET] = 1u << LOOK_STATUE | 1u << LOOK_BRAZIER,
 	};
 	k.looks = looks[b];
+	/* No Seaside map supplies stairs (docs/world/level-design/heights.md). */
+	if (b == BIOME_SEASIDE) { k.stair_dirs = 0; k.rise = 0; }
 	return k;
 }
 
@@ -6364,6 +6479,14 @@ static void test_name_cells(void) {
 	n = xchips_cells_fit(5, 247, b, cells_codes("ColonelDS", b, sizeof b));
 	rom_text_bytes(b, n, ascii, sizeof ascii);
 	CHECK(!strcmp(ascii, "ColonlDS"), "names' cells: BN5's 247 fitted to %s", ascii);
+	n = cells_codes("Mettaur", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 1, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: Mettaur and the one-cell VP mark");
+	n = cells_codes("StarFish", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 16, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: only the long name can lose a letter");
 	n = xchips_cells_fit(5, 280, b, cells_codes("DjangoDS", b, sizeof b));
 	CHECK(n == 8, "names' cells: a name of eight cut (%d bytes)", (int)n);
 }
@@ -6875,6 +6998,31 @@ static void test_chip_records(void) {
 		"three among them, the rest in order (%d %04X %04X %u)", taken, deck[1], deck[2], first);
 }
 
+/* The shared heart lives in the extra art. Its name stays put while the
+ * form, letter and health in the native card follow the active partner. */
+static void test_pet_card(void) {
+	int id = partner_chip(1, PET_RARE2);
+	uint8_t mark[BN6_CHIP_GLYPH];
+	uint8_t *font = R.data + rom_off(BN6_CHIP_FONT);
+	memset(font + BN6_MARK_RV * BN6_CHIP_GLYPH + 36, 1, 24);
+	memset(font + BN6_MARK_SP * BN6_CHIP_GLYPH + 36, 2, 24);
+	chips_vp_mark(mark, false);
+	CHECK(mark[11] == 0 && mark[12] == 1 && mark[35] == 1 && mark[36] == 2 && mark[59] == 2 && mark[60] == 0,
+		"chips: VP stacks the lower halves of RV and SP in one version cell");
+	uint32_t icon = get32(chips_record(id) + BN6_CHIP_ICON_PTR);
+	CHECK(icon >= CHIPS_ART && chips_bytes(icon, 128) && icon == get32(chips_record(partner_chip(23, PET_V1)) + BN6_CHIP_ICON_PTR),
+		"chips: Mettaur and Gunner share a heart icon");
+	CHECK(get32(chips_record(id) + BN6_CHIP_IMAGE_PTR) == get32(chips_record(1) + BN6_CHIP_IMAGE_PTR),
+		"chips: a call on an empty test drop table keeps the source picture");
+	CHECK(chips_call(id, 1, 150, 150) && chips_record(id)[BN6_CHIP_CODES] == 1, "chips: live call uses B");
+	char desc[64];
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nRare2  4s\nHP150/150"), "chips: VP info fits three nine-cell rows (%s)", desc);
+	chips_call(id, 1, 0, 150);
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
+}
+
 /* The chips' image (src/core/chips.c) over a made-up BN6 ROM without BN5's:
  * BN6's records and names as they are, the registry's ids as placeholders
  * (their codes, "BN5-9", sitting out), 512 records, names of ids past
@@ -6906,6 +7054,7 @@ static void test_chips_image(void) {
 	CHECK(!strcmp(ci.name, "BN5-9") && !strcmp(ci.codes, "LMN") && ci.mb == 10 && chips_sits_out(204) && !chips_sits_out(1) && chips_bn5(204) && !chips_from_bn5(),
 		"chips: BN5's WideSht1 without its ROM a placeholder of its codes, sitting out (%s %s %d)", ci.name, ci.codes, ci.mb);
 	CHECK(!strcmp(desc, "Needs BN5 ROM back to battle"), "chips: the placeholder's description (%s)", desc);
+	test_pet_card();
 	CHECK(chips_record(511) && chips_record(1023) && !chips_record(1024) && get16(chips_record(204) + BN6_CHIP_ID_SORT) == 204,
 		"chips: 1024 records, the registry's its id's sort place");
 	/* (BN4's Hole without its ROM: the placeholder of its row) */
@@ -7392,6 +7541,30 @@ static const struct { int game, song; const char *why; } juke_left_out[] = {
 	{ 1, 0x0A, "an empty header on player 0, no music" },
 };
 
+static void test_recordings(void) {
+	uint32_t songs[ALBUM_SLOTS] = { 0 };
+	CHECK(!album_count(songs, 7) && album_count(NULL, 7) == 106, "a blank Jukebox, three cartridges");
+	for (int ai = 0; ai <= PARTNER_FAMILIES; ++ai) {
+		const JukeSong *s = album_favourite(ai);
+		CHECK((s != NULL) == partner_family(ai) && (!s || (!s->game && album_fan(s) == ai)), "a signature song for family %d", ai);
+	}
+	for (int k = 0; k < jukebox_song_count; ++k) {
+		const JukeSong *s = &jukebox_songs[k];
+		CHECK(partner_family(album_fan(s)) && album_saved((unsigned)album_slot(s) + 1) == s,
+			"song %d belongs to a resident, including its cartridge", k);
+	}
+	CHECK(album_find(songs, 1, 23, 1) == album_favourite(1), "Mettaur's song comes first");
+	CHECK(!album_find(songs, 7, 23, 23), "a new ROM cannot reward the same layer twice");
+	for (uint32_t key = 100; key < 136; ++key)
+		CHECK(album_find(songs, 1, key, 1), "a new BN6 recording");
+	CHECK(!album_find(songs, 1, 144, 0) && album_count(songs, 1) == 37, "every BN6 recording once");
+	for (uint32_t key = 200; key < 269; ++key)
+		CHECK(album_find(songs, 7, key, 0), "the guest cartridges expand the collection");
+	CHECK(!album_find(songs, 7, 270, 0) && album_count(songs, 7) == 106, "a full album");
+	CHECK(album_count(songs, 1) == 37 && album_count(songs, 5) == 71 && album_count(songs, 3) == 72,
+		"putting a cartridge away hides only its recordings");
+}
+
 static void test_jukebox_songs(void) {
 	enum { SONGS = 0x40 };
 	_Static_assert(sizeof juke_music / sizeof *juke_music == JUKE_GAMES, "a music range for each of the Jukebox's games");
@@ -7407,6 +7580,7 @@ static void test_jukebox_songs(void) {
 		++seen[s->game][s->song];
 		++per[s->game][s->kind];
 		CHECK(s->title && strlen(s->title) > 0 && strlen(s->title) <= JUKE_TITLE_MOST, "jukebox: song %d's name \"%s\" past a row", i, s->title ? s->title : "");
+		CHECK(s->title && strncmp(s->title, "Song ", 5) != 0, "jukebox: %s song %#x needs a name", juke_music[s->game].name, s->song);
 	}
 	for (int g = 0; g < JUKE_GAMES; ++g) {
 		CHECK(jukebox_game_tags[g] && strlen(jukebox_game_tags[g]) > 0, "jukebox: game %d has no tag", g);
@@ -7774,12 +7948,17 @@ static void super_records(void) {
 	CHECK(super_bass_form(2, true) == SUPER_BASS_BX && super_bass_form(7, true) == SUPER_BASS_BX, "super: Bass BX with the beast's data");
 	/* (turned across the screen to MegaMan beside them, the nearest way
 	 * each sprite shows: Bass's, BlastMan's and ElementMan's only towards
-	 * the camera, the beast's and Falzar's Navis' mirrored to the right) */
+	 * the camera. The unmirrored beast, Falzar's Navis and Bass after
+	 * his cloak opens all look right on the map.) */
 	CHECK(super_body(SUPER_BASS, GUARDIAN_FACE_LEFT).body.anim == 5 && super_body(SUPER_BASS, GUARDIAN_FACE_RIGHT).body.anim == 2 &&
-		super_body(SUPER_CYBEAST, GUARDIAN_FACE_RIGHT).body.mirror && !super_body(SUPER_CYBEAST, GUARDIAN_FACE_LEFT).body.mirror &&
+		super_body(SUPER_BASS, GUARDIAN_FACE_LEFT).body.turn_pose && !super_body(SUPER_BASS, GUARDIAN_FACE_RIGHT).body.turn_pose &&
+		!super_body(SUPER_CYBEAST, GUARDIAN_FACE_RIGHT).body.mirror && super_body(SUPER_CYBEAST, GUARDIAN_FACE_LEFT).body.mirror &&
 		guardian_body(12, GUARDIAN_FACE_LEFT).anim == 5 && guardian_body(16, GUARDIAN_FACE_RIGHT).anim == 2 &&
-		guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT && guardian_body(7, GUARDIAN_FACE_RIGHT).mirror &&
-		!guardian_body(7, GUARDIAN_FACE_LEFT).mirror, "super: facing across the screen");
+		guardian_body(GUARDIAN_BN5_BASS, GUARDIAN_FACE_LEFT).anim == 5 && guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT,
+		"super: facing across the screen");
+	for (int navi = 6; navi <= 10; ++navi)
+		CHECK(guardian_body(navi, GUARDIAN_FACE_LEFT).mirror && !guardian_body(navi, GUARDIAN_FACE_RIGHT).mirror,
+			"guardian: Falzar's Navi faces MegaMan on both approaches");
 	/* (BN4's in the diagonal their sprites draw towards the camera, never
 	 * mirrored: the front views' 3 and 5, WindMan's and Duo's four 1 and 2;
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left
@@ -9066,6 +9245,111 @@ static void test_area_views(void) {
  * family complete at DATA_COMPLETE of any version, its versions those
  * deleted; a checkpoint's tally read back counts no battle twice, and a
  * run left without its end is counted as the next begins. */
+static void test_partner_fork(void) {
+	PartnerGrowth *g = &profile.growth[1];
+	PartnerTrip *t = &partner_run()->family[1];
+	partner_care(1, CARE_POND);
+	partner_care(1, CARE_FETCH);
+	g->food = 6;
+	partner_battle(partner_current(), 59, 1, 2, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_ready(1, PET_V3) && !partner_ready(1, PET_RARE), "a wounded call and just two KOs");
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && healed.before == 59 && healed.full == 60, "even a one HP recovery shows the right form");
+	partner_battle(partner_current(), 60, 1, 0, FEAT_WIN | FEAT_BOSS);
+	CHECK(partner_ready(1, PET_V3) && !partner_target(1, PET_SP), "full HP on the Guardian, SP still locked");
+	partner_battle(partner_current(), 60, 1, 1, FEAT_WIN);
+	CHECK(partner_ready(1, PET_RARE) && partner_change(1, PET_V3), "both earned feats, the player picks V3");
+	CHECK(!partner_change(1, PET_RARE) && partner_target(1, PET_SP), "care and food spent once");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_FETCH);
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_change(1, PET_SP), "a Guardian win without the finishing blow");
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS | FEAT_LAST);
+	CHECK(partner_change(1, PET_SP) && t->form == PET_SP && t->guardians == 1, "the V3 partner scored the finish");
+	partner_care(1, CARE_FETCH);
+	partner_care(1, CARE_SONG);
+	g->food = 6;
+	CHECK(partner_change(1, PET_RARE) && t->form == PET_RARE, "the other branch stays open");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_SONG);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	CHECK(!partner_change(1, PET_RARE2), "separate finishes are not a double");
+	partner_battle(partner_current(), 40, 1, 2, FEAT_WIN);
+	CHECK(partner_change(1, PET_RARE2) && partner_current() == 773 && partner_best(1) == PET_RARE2, "a Rare double finish");
+	CHECK(partner_change(1, PET_V2) && partner_best(1) == PET_RARE2, "the Square keeps the highest form");
+	CHECK(partner_change(1, PET_SP) && partner_home_form(1) == PET_SP, "choosing a learned form persists");
+}
+
+static void test_virus_partner(void) {
+	Profile keep = profile;
+	Run run_keep = run;
+	profile = (Profile){ 0 };
+	memset(&data_blob, 0, sizeof data_blob);
+	run.seed = 71;
+	battle_data_begin(run.seed);
+	partner_choose(1, 0);
+	CHECK(!partner_current(), "the BtlrCard opens the den");
+	profile.btlr_card = BTLR_CARD_HELD;
+	profile.btlr_data = 1u << 1 | 1u << 23;
+	for (int k = 0; k < PARTNER_FORMS; ++k) {
+		EnemyMoved e = { .stats = { (uint8_t)(40 + 20 * k) } };
+		CHECK(enemy_moved_set(partner_id(1, k), &e), "a known max HP for form %d", k);
+	}
+	partner_choose(1, 1);
+	int chip = partner_current();
+	CHECK(chip == 768 && partner_next(1, 1, false) == 23 && partner_next(23, 1, true) == 0,
+	      "only recorded families and none");
+	partner_battle(chip, 40, 0, 0, FEAT_WIN);
+	partner_battle(chip, 40, 2, 0, FEAT_WIN);
+	PartnerTrip *t = &partner_run()->family[1];
+	CHECK(t->battles == 1 && t->calls == 2 && !t->form, "a call counts once per battle");
+	PartnerGrowth *g = &profile.growth[1];
+	partner_battle(chip, 0, 1, 1, 0);
+	CHECK(!g->feats && !t->hp && !t->form, "a loss gives no feat, two battles give no form");
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && !healed.before && healed.full == 40 && t->hp == 40 && !partner_run()->notice,
+	      "returning home brings a resting partner back without a late warning");
+	CHECK(!partner_rest().ai, "no recovery cue when already well");
+	partner_battle(chip, 27, 1, 1, FEAT_WIN);
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_PET);
+	g->food = 4;
+	CHECK(partner_care_count(1) == 1 && !partner_change(1, PET_V2), "the same pat counts once");
+	partner_choose(23, 25);
+	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25 && !partner_ready(23, PET_V2), "change at home");
+	partner_choose(1, 1);
+	battle_data_save();
+	battle_data_load(72);
+	CHECK(!partner_current(), "the same profile's other seed does not carry the call");
+	battle_data_load(71);
+	partner_care(1, CARE_SONG);
+	CHECK(t->hp == 27 && partner_ready(1, PET_V2) && !partner_change(1, PET_RARE), "a song counts and cannot skip a form");
+	CHECK(partner_change(1, PET_V2) && t->hp == 60 && !g->food && !g->care && !partner_change(1, PET_V2), "one reveal");
+	partner_battle(769, 19, 1, 0, FEAT_WIN);
+	partner_record(partner_run(), PET_WON);
+	battle_data_run_end();
+	profile.last_partner = 1;
+	run.seed = 72;
+	battle_data_begin(run.seed);
+	CHECK(partner_current() == 769 && t->hp == 60 && !t->calls && profile.den[1].runs == 1 &&
+	      profile.den[1].calls == 5 && profile.den[1].finishes == 2, "full strength in a new run, fresh tally");
+	test_partner_fork();
+	profile.den[23].high = PET_RARE;
+	profile.den[23].forms = 19;
+	partner_choose(23, 2);
+	CHECK(partner_current() == 904, "a pre-growth diary starts at its best form");
+	for (int k = 0; k < PARTNER_FORMS; ++k) enemy_moved_set(partner_id(1, k), NULL);
+	data_blob.n = offsetof(DataTally, partner);
+	battle_data_load(72);
+	CHECK(!partner_current(), "a pre-den checkpoint has no partner");
+	memset(&data_blob, 0, sizeof data_blob);
+	profile = keep;
+	run = run_keep;
+}
+
 static void test_battle_data(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -9589,6 +9873,7 @@ int main(int argc, char **argv) {
 	test_sha1();
 	test_looks();
 	test_battle_data();
+	test_virus_partner();
 	test_lab_text();
 	test_heal_again();
 	test_shops_checked();
@@ -9618,6 +9903,7 @@ int main(int argc, char **argv) {
 	test_plate_measure();
 	test_streets();
 	test_street_layouts();
+	test_seaside();
 	test_plate_ring();
 	test_hub_rings();
 	test_plate_layouts();
@@ -9648,6 +9934,7 @@ int main(int argc, char **argv) {
 	test_sound_mgba();
 	test_sound_output();
 	test_sound_levels();
+	test_recordings();
 	test_jukebox_songs();
 	test_library_pages();
 	test_archive();

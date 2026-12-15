@@ -22,3 +22,9 @@ int season_today(void) {
 	const struct tm *t = localtime(&now);
 	return t ? season_of_date(t->tm_mon + 1, t->tm_mday) : SEASON_NONE;
 }
+
+int season_december_year(void) {
+	time_t now = time(NULL);
+	const struct tm *t = localtime(&now);
+	return t ? t->tm_year + 1900 - (t->tm_mon < 11) : 1;
+}

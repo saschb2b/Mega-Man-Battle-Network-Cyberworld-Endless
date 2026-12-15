@@ -5,7 +5,6 @@
 #define CW_PET_SCREENS_H
 
 #include <stdbool.h>
-#include <stdio.h>
 
 /* Each frame in the PET: what the screens keep in step with the run */
 void pet_screens_update(void);
@@ -16,7 +15,5 @@ bool pet_screens_second(void);
 void pet_screens_draw(void);
 /* Put away at once: the game's scene left */
 void pet_screens_leave(void);
-/* The state in words (docs/devtools/scenarios.md); reads only */
-void pet_screens_describe(FILE *f);
 
 #endif

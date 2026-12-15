@@ -452,7 +452,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	/* (turned to what A would talk to, the pad left alone for that frame so
 	 * the game does not turn him back; not in the town, where A also reads
 	 * the doors and signs Lan faces) */
-	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping;
+	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping && (D.town || !boss_cinematic());
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
 	else if (a_pressed && !D.town && idle) keys = net_a(keys);
@@ -478,7 +478,7 @@ static void l_keys(bool pressed) {
 	if (pressed && can_l) {
 		l_taken();
 		/* (the arrow shows through the words and a few seconds after) */
-		if (talk_start(status_words(), FACE_MEGAMAN) && (D.town || !D.objs.guardian.navi || !boss_beaten() || boss_done())) {
+		if (talk_start(status_words(), FACE_MEGAMAN)) {
 			D.arrow_pending = true;
 			cinema_arrow(way_last(), 600);
 		}
@@ -553,13 +553,30 @@ static void map_close(uint32_t keys) {
  * the map's alone on a layer (a warp's frames too) */
 static uint32_t map_frame(uint32_t keys, bool chord) {
 	if (!D.active || D.town || !on_map()) { map_close(keys); return keys; }
-	if (D.warping || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
+	if (D.warping || boss_cinematic() || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
 	return map_keys(keys, chord);
+}
+
+static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_pressed) {
+	/* (A ends the arrival's card early: its words wait on it) */
+	if (D.arrival_hold && a_pressed && cinema_card_age() >= CARD_SKIP) cinema_card_yield();
+	if (home_in_den()) return home_den_keys(keys, a_pressed, pressed, r_pressed);
+	if (!lib_on()) keys = a_keys(keys, a_pressed);
+	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
+	if (lib_on()) return lib_keys(keys);
+	if (director_in_town() && r_pressed && home_r(&keys)) return keys;
+	if (!D.town && r_pressed) keys = layer_r(keys);
+	/* on the map L is MegaMan's word on where they are: the game's own
+	 * has no lines for this story */
+	keys &= ~KEY_L;
+	l_keys(pressed);
+	return keys;
 }
 
 uint32_t director_keys(uint32_t keys) {
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
+	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */
 	if (home_gate_holds()) return 0;
@@ -580,18 +597,7 @@ uint32_t director_keys(uint32_t keys) {
 	keys = map_frame(keys, pressed || r_pressed);
 	if (D.active && !autopilot_on()) keys = custom_buffer(keys, pressed, r_pressed);
 	if (!D.active || !on_map()) return keys;   /* (in battle L opens the Custom screen) */
-	/* (A ends the arrival's card early: its words wait on it) */
-	if (D.arrival_hold && a_pressed && cinema_card_age() >= CARD_SKIP) cinema_card_yield();
-	if (!lib_on()) keys = a_keys(keys, a_pressed);
-	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
-	if (lib_on()) return lib_keys(keys);
-	if (director_in_town() && r_pressed && home_r(&keys)) return keys;
-	if (!D.town && r_pressed) keys = layer_r(keys);
-	/* on the map L is MegaMan's word on where they are: the game's own
-	 * has no lines for this story */
-	keys &= ~KEY_L;
-	l_keys(pressed);
-	return keys;
+	return field_keys(keys, a_pressed, pressed, r_pressed);
 }
 
 /* MegaMan wedged inside an NPC (a walker came at him, or a wall's push-out

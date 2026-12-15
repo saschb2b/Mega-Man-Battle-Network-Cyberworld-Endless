@@ -37,6 +37,7 @@ enum {
 	FX_FLASH = 1,       /* white hit flash */
 	FX_GHOST = 2,       /* half transparent */
 	FX_DARK = 4,
+	FX_HALF = 8,        /* half-size field visitors, anchored at the feet */
 };
 
 bool gfx_init(void);
@@ -49,9 +50,12 @@ int sprite_frame_count(const Sprite *s, int anim);
 
 void anim_play(Anim *a, Sprite *s, int anim);
 void anim_update(Anim *a);
-/* Draws with the sprite origin at (x, y). pal selects a palette bank
- * (virus versions use banks 1-5). */
+/* Draws with the sprite origin at (x, y). pal selects a palette bank. */
 void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
+/* The form's complete set of palette banks, including accessories. */
+int virus_palette(int ai, int form);
+/* Centre the idle pose inside a square and keep its pivot as it moves. */
+void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha);
 /* pal = SPRITE_ROM_PAL + offset draws every object with that ROM palette
  * (the game loads some effects in palettes of their own). */
 #define SPRITE_ROM_PAL 0x1000000
@@ -61,6 +65,9 @@ void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
  * the frame's own, past what its block counts (BN5's effects choose
  * theirs so, by their variant: BN5_LIB_HEAL_PAL). */
 #define SPRITE_PAL_PAST 0x3000000
+/* The battle sprite's per-object bank within a version's group, allowing
+ * groups past the first palette (docs/rom/virus-families.md). */
+#define SPRITE_PAL_GROUP 0x5000000
 /* OBJ mosaic block size (0/1 off) and alpha (255 opaque) for sprite draws,
  * as the GBA's MOSAIC and BLDALPHA registers; callers restore them. */
 extern int gfx_obj_mosaic;
@@ -84,7 +91,7 @@ void rom_tiles(uint32_t first, uint32_t pal, int x, int y, int w, int h, int fli
 void rom_tiles_scaled(uint32_t first, uint32_t pal, int x, int y, int w, int h, int scale);
 /* ROM tiles dropped because the tile texture cache was full (0 when it resets before filling) */
 int gfx_tile_drops(void);
-/* The game's character code for a byte of text (1-5 the version marks),
+/* The game's character code for a byte of text (1-6 the version marks),
  * -1 where it has none; the battle and chat fonts share the codes. */
 int text_code(unsigned char ch);
 /* Text in the game's bold battle font. Height 12 on screen. */

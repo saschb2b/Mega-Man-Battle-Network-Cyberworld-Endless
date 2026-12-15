@@ -3,7 +3,7 @@ type: Feature
 title: "A dropped link"
 description: "A dropped link in the Square (issue #153, protocol v10): the game holds under a Reconnecting panel (`reconnect_draw.c`), the server keeps the place 40 seconds (`holds.py`), maintenance and version answers, and the seeded Square's plan."
 tags: [online]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T14:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
 ---
 
 # A dropped link
@@ -132,7 +132,7 @@ HELLO (seen with a copy of the server speaking v11: the keeper's two
 boxes, and the server's log "Protocol version mismatch", code 2).
 
 **The Square.** The server sends a seed; each game plans the same Square
-from it (`square_plan.c`, `SQUARE_MAKE` 3) in one of BN6's busy daylight
+from it ([the plan](layout.md), `SQUARE_MAKE` 4) in one of BN6's busy daylight
 nets (Central, Sky or Green Area; not Seaside, whose layers stand in
 another map's slot). Whatever the area, the Square plays its own music:
 BN6's Navi Customizer theme (song 0x1E, `BN6_SONG_NAVI_CUSTOMIZER`, the

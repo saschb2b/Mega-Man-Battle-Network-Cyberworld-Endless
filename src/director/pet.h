@@ -32,7 +32,7 @@ bool pet_holds(void);
 /* ... and whether the second screen follows it meanwhile (the Library's
  * chip under the cursor) */
 bool pet_second_follows(void);
-/* ... and whether it plays its own music meanwhile (the Jukebox's songs):
+/* ... and whether it plays its own music meanwhile (the Jukebox or garden):
  * the game's then waits for it (audio.h, music_carry_held) */
 bool pet_plays_music(void);
 /* How the game's next frame is to run where its core has a thread of its

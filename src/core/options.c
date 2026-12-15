@@ -116,7 +116,7 @@ void options_open(void) {
 	touch_release();
 }
 
-/* Options on the update's line: the update box's Yes on the title shows the download go there */
+/* Hiding a download on the title leaves the progress on Options' first line. */
 void options_open_update(void) {
 	options_open();
 	if (!update_line_shown()) return;
@@ -387,7 +387,7 @@ static void choose(void) {
 	case LINE_STATS: if (analytics_ask_open()) audio_sfx(SFX_SELECT); break;
 	/* (the download begun, or the download page opened: update.h) */
 	/* (the update box, its news and Yes; a failed download tried again at once) */
-	case LINE_UPDATE: if (update_state() == UPDATE_FAILED ? update_press() : news_box_open()) audio_sfx(SFX_SELECT); break;
+	case LINE_UPDATE: if (news_box_open()) audio_sfx(SFX_SELECT); break;
 	default: turn(options_line_kind(), TURN_PRESS); break;
 	}
 }

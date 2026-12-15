@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:31:13Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -135,7 +135,11 @@ Nothing a scenario does leaves the machine: a start that is no player's
 sends no statistics, the one that holds an answer across a restart is
 given this machine's own closed port (`--dev
 statsurl=http://127.0.0.1:9/api/send`, [Statistics](statistics.md)), and
-the update box's Yes, which opens a browser, is never pressed.
+the headless updater opens no browser or package installer. In
+`screens_update.py`, `{update}/deb` serves a made-up package into the
+test home's Downloads, `{update}/offline` refuses its download, and
+`{update}/retry` first serves the wrong bytes of the right size, then
+the right ones.
 
 A failure names the step, says the state it found, and keeps that state,
 the game's picture and its log in `.build/scenarios/NAME/`:
@@ -508,6 +512,7 @@ its own part and called from `director_describe` (the summary's from
 | --- | --- | --- |
 | `viruses N`, `navis N`, `battles N`; in a battle `foes N`, `down N` | `tally_describe` (`director_tally.c`) | the run's tally as RESULT will count it, the layer's random battles fought, a battle's enemies and those down |
 | `battle random`, `guardian`, `duel`, `gate`, `copy`, `server` or `floor`; `phase custom`, `fight`, `results` or `other`; `form none`, `HeatCross` ... `BeastOut`; `busterattack N` (the battle's Attack level, a buster shot's damage before a form's bonus: BusterUp's +1); `foestatus none`, `paralysed`, `dragged`, `frozen` or `bubbled`; `megamanfaces right` or `left` (turned round on a Surrounded field's L or R) and `foeshurt none` or the columns of the foes that have lost HP, left to right (`foeshurt 2`: where an attack struck, issue #838); in a swap's battle (the copy's, the `swap` step's) `swapform N` (the form fighting, 1 first) and `leftovers N` (the objects bound to the last form taken off still at work, 0 where they ended with it: issue #733); at its results `result won`, `lost`, `ran` or `draw` and `reward zenny N`, `chip ID CODE`, `hp N`, `bugfrags N`; on the map after one `lastbattle won` ... | `battle_state_describe` (`battle_state.c`) | a battle: what it is, where it stands, how it ended and what its RESULT paid, MegaMan's form and buster, the statuses its enemies are held in, the way he faces and where an attack struck, a swap's form and what the last left behind |
+| `staging off`, `approach`, `pose`, `defeated`, `logout`, `crystal` or `opening`, `barrier shut` or `open`, `vignette dark` during Nebula Grey’s tremors and `clear` otherwise, `fieldbody left`, `right` or `hidden` for the four legends and Gregar and `fieldpalette N` for the visible sprite's palette offset, `camera arena` while the arena holds the view | `boss_stage_describe` and `camera_holder` | [The guardian's sequence](../game/bosses/sequence.md). The barrier still stands during the first part of the opening. The warp has its own `exitpad` line. |
 | `version N`, `known yes` or `no`, `data hidden`, `fresh`, `waiting` or `taken` (the exit pad's line is the layer's, above); in his fight `guardianhp N` | `boss_describe` (`boss.c`), beside `guardian NAME waiting` ... | the guardian's course: his version, whether MegaMan has battle data on him, his Guardian Data (`fresh` its first second, when no A takes it) and the exit pad |
 | `duel none`, `waiting`, `on` or `fought`; `rung N`; `duelswon N`, `duelslost N`, `clearance N`; `chaud new` or `known`; `verdict none`, `beat`, `slow`, `hit` or `lost` | `duel_describe` (`director_duel.c`) | the rival: the layer's duel and its rung, the record, what his respect has opened, whether Chaud has called before, the last verdict |
 | `pick gift`, `draft`, `vault`, `order`, `official`, `server` or `copy`; `offers hpmemory:2 chip:137 program:1 [bugfrags]`; `pickrows N`, `pickrow N`, `pickready yes` or `no` | `director_pick_describe` (`reward_pick.c`) | a reward pick while it is up: its rows, the cursor's, whether an A would take one yet |
@@ -616,7 +621,7 @@ there are:
 | The state says | Where | Written by |
 | --- | --- | --- |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
-| `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
+| `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchsignal N` (the strength by stage and distance from the copy, 0-100, zero once settled), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
 | `bracket none` (no tournament on this layer), `waiting` (its Mr.Prog stands, not entered), `asking` (his question open), `study` (its projector checked: BN4's bracket shown, nothing entered), `entered` (the Yes, the run being saved), `screen` (BN4's, off the map), `round` (one under way: its card, its battle), `won` or `lost`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `rank N` (0 The Den Battle Tournament to 3 the Free Tournament), `tourneyswon N` (the run's), in a round's battle `roundhp N`; a battle's `battle tourney` | a layer | `tourney_describe`, `tourney.c`; `battle_state.c` |
 | `btlrcard held` or `none`, `virusdata N`; `battler N` or `none`, `stake N`, `vbrounds N`, `series none`, `on` or `over`, `vbround N`, `vbwins N`, `pot N`, `vblast none`, `won`, `lost` or `draw`, `vbprize open` or `taken`; after a round won `potchoice up`; in a round `vbscreen list`, `ok`, `placing`, `confirm` or `fight`, `vbpicked N`, `vbplaced N` | a layer | `battler_describe`, `director_battler.c` |
 | `flame none`, `burning` or `taken`, `flamechip NAME`, `flamenet bn6` or `bn5`; `darkchips N` (kinds the run holds), `darkpack N` (their chips in the Pack and folder), `basehp N` (the max HP a DarkChip's price lowers), `darktaught none`, or `flame`, `price`, `bn5` joined by `+` (the profile's) | a layer | `dark_describe`, `director_dark.c` |
@@ -676,7 +681,7 @@ change nothing.
 | Options | `line` the line under the cursor (scale, smooth, colour, blend, lcd3x, depth, music, effects, output, sound, vibration, controls, fast, statistics, update, updates) and `value` as the page shows it; `defaults` no or yes while START asks |
 | The controls screen | `device` controller or keyboard, `button` the row (a, b, dpad, ... or setall, defaults, done), `slot` main or also, `bound` what is on it, `asking` none, slot, dpad, all or keep, `said` its passing word |
 | The statistics | `statistics` on, off or unasked, where the session may hold an answer; `answer` wait, no or yes while the question is up |
-| The update | `update` none, found, getting, failed or ready, where this copy looks; `newversion` |
+| The update | `update` none, found, getting, failed, ready or downloaded, where this copy looks, `newversion` the version it found, `updateview` the box's screen, `updatecode` the QR code shown or hidden, `package` the downloaded file's name, `updatefailure` transfer, write, check or missing |
 | SAVES | `savesview` home, compare, result, send or receive; `savespage` cloud, code or file; `savesfocus` the line or button; `here` this device's saves' hash (none), `herelayer`, `hereruns`; `theirs`, `theirlayer`, `theirstatus` ok or refused; `undo` yes or no; `autocopy`; `savesasks`; `savesnote` |
 | The cloud (every scene, where this system is linked to a slot) | `cloud` idle, pulling, pushing or dropping; `cloudtrouble` the last exchange's: fine, unreached, busy, gone, denied, off, conflict, damaged, toobig or nomemory; `cloudgen` the receipt's generation; `cloudends` exchanges ended so far |
 | The ROMs | `roms` those read (`bn6 bn5`, none) on every screen; on the ROMs screen `cartridges`, `romfocus` bn6, bn5, bn4, alt or play, `romnote` and `romnotekind` info, good or bad |

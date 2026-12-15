@@ -3,6 +3,8 @@
 #include <string.h>
 
 #include "emu.h"
+#include "chip_entry.h"
+#include "partner.h"
 #include "navicust.h"
 #include "run.h"
 
@@ -30,10 +32,35 @@ static bool snapshot_flag(const OnlineMemory *m, unsigned flag) {
 bool online_snapshot_read(OnlineLoadout *out, unsigned souls) {
 	const OnlineMemory m = { main_read8, NULL };
 	if (!online_snapshot_read_from(&m, out, souls)) return false;
+	int id = partner_current();
+	for (int i = 0; id && i < BN6_FOLDER_ENTRIES; ++i)
+		if ((int)chip_entry_id(out->folder[i]) == id) {
+			out->call_hp = (uint16_t)(partner_run()->family[partner_ai(id)].hp + 1);
+			if (out->call_hp == 1) out->folder[i] = 0xFFFF;
+		}
 	/* (the profile's worn look: the run's own MegaMan's, not a checkpoint's another core reads) */
 	out->look = looks_worn();
 	Look plain = look_plain();
 	out->looked = look_valid(&out->look) && memcmp(&out->look, &plain, sizeof plain) != 0;
+	return true;
+}
+
+/* Square only: carry the best form this family reached, at full HP.
+ * Leave the run, including its folder in the Square's PET, untouched. */
+bool online_snapshot_square(OnlineLoadout *out, unsigned souls) {
+	if (!online_snapshot_read(out, souls)) return false;
+	out->call_hp = 0;
+	for (int k = 0; k < ONLINE_FOLDERS; ++k)
+		for (int i = 0; i < BN6_FOLDER_ENTRIES; ++i) {
+			uint16_t e = out->folders[k][i];
+			int ai = partner_ai((int)chip_entry_id(e));
+			if (!ai) continue;
+			int form = partner_best(ai);
+			out->folders[k][i] = chip_entry((unsigned)partner_chip(ai, form), chip_entry_code(e));
+			if (out->regulars[k] == i && partner_mb(form) > out->regular_mb) out->regulars[k] = 0xFF;
+		}
+	memcpy(out->folder, out->folders[0], sizeof out->folder);
+	out->regular = out->regulars[0];
 	return true;
 }
 

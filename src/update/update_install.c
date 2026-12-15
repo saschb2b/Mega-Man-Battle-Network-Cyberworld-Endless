@@ -1,4 +1,10 @@
 /* update_install.h. */
+#if defined(__linux__) && defined(CW_DESKTOP) && !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
+#define CW_DEB 1
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE   /* renameat2 with RENAME_NOREPLACE */
+#endif
+#endif
 #include "update_install.h"
 
 #include <stdint.h>
@@ -10,12 +16,14 @@
 /* the project's download page, which leads with the system it is opened on */
 #define PAGE_URL "https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/"
 
-bool update_install_page(void) {
+static bool open_url(const char *url) {
 #if SDL_VERSION_ATLEAST(2, 0, 14)
-	return SDL_OpenURL(PAGE_URL) == 0;
+	if (SDL_OpenURL(url) == 0) return true;
+	printf("update: could not open %s: %s\n", url, SDL_GetError());
 #else
-	return false;
+	(void)url;
 #endif
+	return false;
 }
 
 #if defined(__linux__) && !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
@@ -49,6 +57,68 @@ static const char *appimage(void) {
 }
 
 #ifdef CW_DESKTOP
+#include "desktop.h"
+
+/* The .deb belongs to the system. Keep the download in the player's
+ * Downloads, where they can still open it if the desktop has no handler.
+ * Only a file this process created is ever removed. */
+static bool deb;
+static char downloads[1024], package[1100];
+static struct stat saved;
+
+static FILE *deb_open(void) {
+	if (!desktop_saves_default(downloads, sizeof downloads) || downloads[0] != '/' || strlen(downloads) == sizeof downloads - 1 ||
+		(mkdir(downloads, 0755) != 0 && errno != EEXIST)) return NULL;
+	snprintf(staged, sizeof staged, "%s/.cyberworld-endless-XXXXXX", downloads);
+	int fd = mkstemp(staged);
+	if (fd < 0) {
+		staged[0] = 0;
+		return NULL;
+	}
+	FILE *f = fdopen(fd, "wb");
+	if (!f) close(fd);
+	return f;
+}
+
+/* Publish only after verification, beside any previous download. */
+static bool deb_place(const char *version) {
+	if (lstat(staged, &saved) != 0) return false;
+	for (int i = 1; i <= 100; ++i) {
+		char suffix[16] = "";
+		if (i > 1) snprintf(suffix, sizeof suffix, "-%d", i);
+		int n = snprintf(package, sizeof package, "%s/cyberworld-endless-%s%s.deb", downloads, version, suffix);
+		if (n < 0 || (size_t)n >= sizeof package) break;
+		if (renameat2(AT_FDCWD, staged, AT_FDCWD, package, RENAME_NOREPLACE) == 0) {
+			staged[0] = 0;
+			printf("update: saved %s\n", package);
+			return true;
+		}
+		if (errno != EEXIST) break;
+	}
+	package[0] = 0;
+	return false;
+}
+
+/* SDL hands a URI to the desktop. Spaces, #, % and non-ASCII bytes in a
+ * player's Downloads path must survive that trip. */
+static UpdateOpen deb_launch(void) {
+	/* Open .deb can be pressed again much later, after the player moved
+	 * or replaced the file in Downloads. Offer a fresh download then. */
+	struct stat now;
+	if (!package[0] || lstat(package, &now) != 0 || now.st_dev != saved.st_dev || now.st_ino != saved.st_ino ||
+		now.st_size != saved.st_size || now.st_mtim.tv_sec != saved.st_mtim.tv_sec || now.st_mtim.tv_nsec != saved.st_mtim.tv_nsec)
+		return OPEN_MISSING;
+	char url[8 + 3 * sizeof package] = "file://";
+	size_t n = strlen(url);
+	for (size_t i = 0; package[i]; ++i) {
+		unsigned char c = (unsigned char)package[i];
+		if (SDL_isalnum(c) || strchr("/-._~", c)) url[n++] = (char)c;
+		else n += (size_t)snprintf(url + n, 4, "%%%02X", (unsigned)c);
+	}
+	url[n] = 0;
+	return open_url(url) ? OPEN_SENT : OPEN_REFUSED;
+}
+
 /* `file`'s folder holds the itch app's receipt (.itch/): its install */
 static bool itch_beside(const char *file) {
 	char dir[1100], probe[1200];
@@ -137,9 +207,17 @@ UpdateWay update_install_way(const char **key) {
 	self[n > 0 ? n : 0] = 0;
 	const char *a = appimage();
 	if (itch_beside(a[0] ? a : self)) return UPDATE_WAY_ITCH;
-	/* (the Flatpak's sandbox, the .deb's /usr and a folder from the
-	 * tar.gz: the download page) */
-	if (!a[0] || access("/.flatpak-info", F_OK) == 0 || !folder_writable(a)) return UPDATE_WAY_PAGE;
+	if (access("/.flatpak-info", F_OK) == 0) return UPDATE_WAY_PAGE;
+	/* build.py's deb() installs this exact binary under /usr. A tarball
+	 * on the same machine must never switch to the system package. */
+	const char *way = getenv("CYBERWORLD_UPDATE_WAY");
+	if (!a[0] && (!strcmp(self, "/usr/lib/cyberworld-endless/cyberworld-endless") ||
+		(way && !strcmp(way, "deb") && getenv("CYBERWORLD_UPDATE_URL")))) {
+		deb = true;
+		*key = "deb";
+		return UPDATE_WAY_DEB;
+	}
+	if (!a[0] || !folder_writable(a)) return UPDATE_WAY_PAGE;
 	snprintf(staged, sizeof staged, "%s.update", a);
 	*key = "appimage";
 	return UPDATE_WAY_INSTALL;
@@ -150,19 +228,30 @@ UpdateWay update_install_way(const char **key) {
  * last game ended: stale) */
 void update_install_tidy(void) {
 	if (staged[0]) remove(staged);
+#ifdef CW_DESKTOP
+	if (deb) staged[0] = 0;
+#endif
 	if (port_zip[0]) {
 		remove(port_ready);
 		remove(port_zip);
 	}
 }
 
-FILE *update_install_open(void) { return staged[0] ? fopen(staged, "wb") : NULL; }
+FILE *update_install_open(void) {
+#ifdef CW_DESKTOP
+	if (deb) return deb_open();
+#endif
+	return staged[0] ? fopen(staged, "wb") : NULL;
+}
 
 /* (the running AppImage keeps the file it was started from: the new one
  * replaces its name, never its bytes; a handheld's zip waits for its
  * launcher, ready.txt last) */
 bool update_install_place(const char *version) {
 	if (!staged[0]) return false;
+#ifdef CW_DESKTOP
+	if (deb) return deb_place(version);
+#endif
 	if (!port_zip[0]) return chmod(staged, 0755) == 0 && rename(staged, appimage()) == 0;
 	FILE *f = rename(staged, port_zip) == 0 ? fopen(port_ready, "w") : NULL;
 	if (!f) return false;
@@ -418,3 +507,17 @@ bool update_install_starts_again(void) {
 }
 
 #endif
+
+const char *update_package_name(void) {
+#ifdef CW_DEB
+	if (update_state() == UPDATE_DOWNLOADED) return package + strlen(downloads) + 1;
+#endif
+	return "";
+}
+
+UpdateOpen update_install_external(UpdateWay way) {
+#ifdef CW_DEB
+	if (way == UPDATE_WAY_DEB) return deb_launch();
+#endif
+	return way == UPDATE_WAY_PAGE && open_url(PAGE_URL) ? OPEN_SENT : OPEN_REFUSED;
+}

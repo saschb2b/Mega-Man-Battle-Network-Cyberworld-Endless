@@ -58,7 +58,7 @@ def board(seed, depth, first, last):
 # seed 7's fork before act 2, its pink pad the dark way: the welcome's
 # "Two ways open this time!", MegaMan away from the pad (its swirl shows
 # only then), then at it, A: his reading of the way, "Part of it's gone dark."
-FORK = ('40:,' + '4:A,12:,' * 4 + '160:,' + '4:A,12:,' * 6 + '0:place 120 -15 1,180:,0:place 165 -15 1,30:,6:A,'
+FORK = ('40:,' + '4:A,12:,' * 4 + '160:,' + '4:A,12:,' * 6 + '0:place 120 -15 1,180:,0:place 261 -15 1,30:,6:A,'
         + '90:,4:A,60:,4:A,60:,4:A,60:,4:A,60:,4:A,200:')
 FIRST = {}      # each scene's first game frame, for the samples below
 

@@ -48,9 +48,14 @@
  * across two CONTINUEs (session 77).
  * (A note from before `heard` or `battles` reads it as 0.) */
 #define ACT_NOTE_MAGIC 0x41435432u   /* "ACT2" */
-/* (capped: D.home_hp_capped, a note from before it 0) */
-typedef struct { uint32_t seed; int32_t act, viruses, frames, dealer, unknown, heard, where, battles, capped; } ActNote;
-_Static_assert(sizeof(ActNote) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
+/* Older notes have no cap flag or archive receipt. save_read_blob_upto
+ * leaves the missing tail zero. */
+typedef struct {
+	uint32_t seed;
+	int32_t act, viruses, frames, dealer, unknown, heard, where, battles, capped;
+	ArchiveReport archive;
+} ActNote;
+_Static_assert(sizeof(ActNote) == 52 && offsetof(ActNote, archive) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&
 	offsetof(ActNote, unknown) == 20 && offsetof(ActNote, heard) == 24 && offsetof(ActNote, where) == 28 &&
 	offsetof(ActNote, battles) == 32 && offsetof(ActNote, capped) == 36, "Act save layout changed");
@@ -65,15 +70,29 @@ static void act_note_save(void) {
 	/* (an act already continued without one has no whole count to keep) */
 	ActNote an = { run.seed, (run.depth - 1) / 3, D.act_viruses, D.act_frames, D.dealer_act, D.act_resumed, D.heard_act,
 		before ? before : suspending ? SAVED_LEFT : D.town ? (D.checkpoint_here ? SAVED_HOME_HERE : SAVED_HOME) : D.checkpoint_door ? SAVED_DOOR : D.checkpoint_here ? SAVED_HERE :
-		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped };
+		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped, { 0 } };
+	if (D.town && D.home) an.archive = home_archive_report();
 	save_write_blob("run.act", ACT_NOTE_MAGIC, &an, sizeof an);
+}
+
+static bool home_note(ActNote *an, uint32_t seed, int depth) {
+	return save_read_blob_upto("run.act", ACT_NOTE_MAGIC, an, sizeof *an) && an->seed == seed && an->act == (depth - 1) / 3 &&
+		(an->where == SAVED_HOME || an->where == SAVED_HOME_HERE);
 }
 
 /* on CONTINUE, before the layer is built: its dealer's greeting reads it */
 bool director_saved_home(uint32_t seed, int depth) {
-	ActNote an = { 0 };
-	return save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &an, sizeof an) && an.seed == seed && an.act == (depth - 1) / 3 &&
-		(an.where == SAVED_HOME || an.where == SAVED_HOME_HERE);
+	ActNote an;
+	return home_note(&an, seed, depth);
+}
+
+/* Quitting at home can go back to the arrival checkpoint. Keep the
+ * rest of that checkpoint's note exactly as saved. */
+void home_archive_read(void) {
+	ActNote an;
+	if (!home_note(&an, run.seed, run.depth) || !an.archive.sent) return;
+	an.archive = (ArchiveReport){ 0 };
+	save_write_blob("run.act", ACT_NOTE_MAGIC, &an, sizeof an);
 }
 
 static void act_note_read(void) {
@@ -257,7 +276,7 @@ void arena_door_save(void) {
 	save_checkpoint();
 	D.checkpoint_door = false;
 	D.saved_at = "Run saved at the arena's door";
-	cinema_note("Run saved", 150);
+	cinema_note("Run saved", 66);   /* in the lower bar, clear by the login beam */
 }
 
 /* (the PET's Save says so in its own box, pet.c; the others in the
@@ -281,6 +300,8 @@ void home_saves(void) {
 	}
 	if (D.home && home_in_hp() && D.intro_said && !D.home_saved) {
 		D.home_saved = true;
+		if (D.home_beaten) home_archive_collect();
+		home_recover();
 		home_save(false);
 	}
 }
@@ -395,6 +416,7 @@ static bool resume_home(void) {
 	star_folder_pack();
 	official_sync(true);
 	home_resume();
+	home_archive_resume(act_note.archive);
 	hold_watch_arm();
 	act_note_apply();
 	D.beat[0] = 0;
@@ -427,6 +449,7 @@ bool director_resume(void) {
 	bool same = same_layer();
 	if (emu_load_state(path)) {
 		lock_run();
+		partner_equip();
 		/* (chips or Souls of BN5's, BN5's ROM not read: they wait for it,
 		 * and MegaMan says so, docs/multirom/) */
 		D.resumed = true;

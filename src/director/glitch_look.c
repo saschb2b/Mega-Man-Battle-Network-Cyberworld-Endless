@@ -22,6 +22,7 @@
 #include "director_state.h"
 #include "emu.h"
 #include "gamecall.h"
+#include "glitch_field.h"
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
@@ -42,6 +43,7 @@
 
 static struct {
 	NetmapLook look[LOOKS];
+	uint32_t colours[256 * LOOKS];
 	int n;
 	int shown;            /* the look on screen, -1 the layer's own */
 	int step;             /* 0 none; 1 the tiles written, the map next */
@@ -102,7 +104,7 @@ static int candidates(int *out, int max, int own, const int *first, int nfirst) 
 	return n;
 }
 
-void glitch_looks_make(int own, const int *first, int nfirst) {
+void glitch_looks_make(GlitchField *field, int own, const int *first, int nfirst) {
 	glitch_looks_free();
 	int areas[2 * BIOME_COUNT + 4], n = candidates(areas, 2 * BIOME_COUNT + 4, own, first, nfirst < 4 ? nfirst : 4), got[LOOKS];
 	uint32_t t0 = SDL_GetTicks();
@@ -113,8 +115,16 @@ void glitch_looks_make(int own, const int *first, int nfirst) {
 			 * palette scripts' first frames: a bank its map stores blank,
 			 * BN5's Undernet's skull totems', is coloured by its script) */
 			xbackdrop_palette_first(areas[i], L.look[L.n].gfx.pal, L.look[L.n].gfx.npal);
+			const AreaVram *g = &L.look[L.n].gfx;
+			for (unsigned j = 0; j < g->npal / 2 && j < 256; ++j) {
+				unsigned c = (unsigned)g->pal[2 * j] | (unsigned)g->pal[2 * j + 1] << 8;
+				L.colours[256 * L.n + j] = gba_shown(c);
+			}
 			got[L.n++] = areas[i];
 		}
+	field->looks = L.look;
+	field->colours = L.colours;
+	field->n = L.n;
 	L.own_bg = xbackdrop_map_record(D.group, D.number);
 	printf("glitch: %d looks of other areas (", L.n);
 	for (int k = 0; k < L.n; ++k) printf("%s%d", k ? ", " : "", got[k]);
@@ -129,8 +139,6 @@ void glitch_looks_make(int own, const int *first, int nfirst) {
 		}
 	L.hi = (L.hi + 3) & ~3u;
 }
-
-int glitch_looks(void) { return L.n; }
 
 int glitch_look_shown(void) { return L.shown; }
 

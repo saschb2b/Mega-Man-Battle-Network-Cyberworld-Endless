@@ -7,6 +7,32 @@
 
 #include "bytes.h"
 
+/* A heart in the centre of an ordinary chip. Leave both frames of
+ * the player's icon in place. The small shine sits on the left lobe.
+ * The 4bpp tiles are two across. See docs/rom/graphics.md. */
+void xrec_heart_icon(uint8_t *out) {
+	static const char *const heart[] = {
+		"888888888888",
+		"886668866688",
+		"863336633568",
+		"861134645568",
+		"861444445568",
+		"864444455568",
+		"886444555688",
+		"888644556888",
+		"888864568888",
+		"888886688888",
+		"888888888888",
+		"888888888888",
+	};
+	for (int y = 2; y < 14; ++y)
+		for (int x = 2; x < 14; x += 2) {
+			int tile = 2 * (y / 8) + x / 8;
+			const char *p = heart[y - 2] + x - 2;
+			out[tile * 32 + y % 8 * 4 + x % 8 / 2] = (uint8_t)((p[0] - '0') | ((p[1] - '0') << 4));
+		}
+}
+
 int xrec_icon_element(int bn5) {
 	/* (BN5: 0-3 the elements, 4 Recovery, 5 Plus, 6 Sword, 7 Invisible, 8
 	 * Cursor, 9 Obstacle, 10 Wind, 11 Break, 12 Null, 13 a Program
@@ -164,7 +190,7 @@ void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[
 }
 
 /* names compared as the editor's ABC sort reads them, case aside */
-static int name_cmp(const char *a, const char *b) {
+int xrec_abc_compare(const char *a, const char *b) {
 	for (;; ++a, ++b) {
 		int x = *a >= 'a' && *a <= 'z' ? *a - 32 : *a, y = *b >= 'a' && *b <= 'z' ? *b - 32 : *b;
 		if (x != y || !x) return x - y;
@@ -176,7 +202,7 @@ uint16_t xrec_abc_place(const char *name, const char *const *names, const uint16
 	uint16_t place = 1;
 	for (int i = 0; i < n; ++i) {
 		if (!places[i] || !names[i] || !names[i][0]) continue;
-		if (name_cmp(names[i], name) < 0 && (!best || name_cmp(names[i], best) > 0)) {
+		if (xrec_abc_compare(names[i], name) < 0 && (!best || xrec_abc_compare(names[i], best) > 0)) {
 			best = names[i];
 			place = places[i];
 		}

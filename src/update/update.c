@@ -51,6 +51,7 @@ static struct {
 	bool settled, looked, here, on, offered, ended, asking;
 	bool pended, again, dev_pending;   /* the handover kept; its miss's box due again; a developer's */
 	UpdateWay way;
+	UpdateFailure failure;     /* written before the download publishes FAILED */
 	const char *key;           /* this copy's file in update.json, where it installs one */
 	char url[300];             /* update.json's address (a developer's may differ) */
 	char from[48];             /* this build's version (a nightly's 0.25.0+37.gabc12345.nightly) */
@@ -173,7 +174,14 @@ typedef struct {
 
 static bool keep_file(void *user, const void *data, size_t n) {
 	Download *d = user;
-	if (d->got + (long long)n > U.found.size || fwrite(data, 1, n, d->f) != n) return false;
+	if (d->got + (long long)n > U.found.size) {
+		U.failure = UPDATE_CHECK;
+		return false;
+	}
+	if (fwrite(data, 1, n, d->f) != n) {
+		U.failure = UPDATE_WRITE;
+		return false;
+	}
 	sha256_feed(&d->hash, data, n);
 	d->got += (long long)n;
 	SDL_AtomicSet(&U.percent, (int)(d->got * 100 / U.found.size));
@@ -186,13 +194,25 @@ static int fetch(void *arg) {
 	Download d = { update_install_open(), { { 0 }, 0, { 0 } }, 0 };
 	sha256_begin(&d.hash);
 	bool ok = d.f && analytics_http_get(U.found.url, U.agent, keep_file, &d, &U.stop);
-	if (d.f && fclose(d.f) != 0) ok = false;
+	if (!d.f || fclose(d.f) != 0) {
+		U.failure = UPDATE_WRITE;
+		ok = false;
+	}
 	char hex[65];
 	sha256_end(&d.hash, hex);
-	ok = ok && d.got == U.found.size && !strcmp(hex, U.found.sha256) && !SDL_AtomicGet(&U.stop) && update_install_place(U.found.version);
+	if (ok && (d.got != U.found.size || strcmp(hex, U.found.sha256))) {
+		U.failure = UPDATE_CHECK;
+		ok = false;
+	}
+	if (SDL_AtomicGet(&U.stop)) ok = false;
+	if (ok && !update_install_place(U.found.version)) {
+		U.failure = UPDATE_WRITE;
+		ok = false;
+	}
 	if (!ok) update_install_drop();
-	printf("update: %s %s\n", U.found.version, ok ? "downloaded and in place" : "not downloaded");
-	if (SDL_AtomicGet(&U.state) == UPDATE_GETTING) SDL_AtomicSet(&U.state, ok ? UPDATE_READY : UPDATE_FAILED);
+	UpdateState done = U.way == UPDATE_WAY_DEB ? UPDATE_DOWNLOADED : UPDATE_READY;
+	printf("update: %s %s\n", U.found.version, ok ? "downloaded and checked" : "not downloaded");
+	SDL_AtomicCAS(&U.state, UPDATE_GETTING, ok ? done : UPDATE_FAILED);
 	SDL_AtomicSet(&U.busy, 0);
 	return 0;
 }
@@ -386,6 +406,8 @@ bool update_on(void) {
 
 UpdateState update_state(void) { return U.on ? (UpdateState)SDL_AtomicGet(&U.state) : UPDATE_IDLE; }
 
+UpdateFailure update_failure(void) { return update_state() == UPDATE_FAILED ? U.failure : UPDATE_TRANSFER; }
+
 UpdateWay update_way(void) { return U.way; }
 
 bool update_starts_again(void) { return update_install_starts_again(); }
@@ -445,10 +467,27 @@ bool update_release_page(char *url, size_t n) {
 
 bool update_press(void) {
 	UpdateState s = update_state();
-	if (!at_title() || (s != UPDATE_FOUND && s != UPDATE_FAILED)) return false;
-	if (U.way == UPDATE_WAY_PAGE) return update_install_page();
+	if (!at_title()) return false;
+	if (s == UPDATE_DOWNLOADED || (s == UPDATE_FOUND && U.way == UPDATE_WAY_PAGE)) {
+		/* Receiving the request doesn't tell us whether the player
+		 * installed anything. Only a later start can confirm it. */
+		if (P.headless) return false;
+		UpdateOpen result = update_install_external(U.way);
+		if (result == OPEN_MISSING) {
+			U.failure = UPDATE_MISSING;
+			SDL_AtomicSet(&U.state, UPDATE_FAILED);
+		}
+		if (result != OPEN_SENT) return false;
+		if (s == UPDATE_DOWNLOADED && !U.pended) {
+			U.pended = true;
+			pending_write(U.found.version);
+		}
+		return true;
+	}
 #ifdef UPDATE_HERE
-	if (U.way != UPDATE_WAY_INSTALL) return false;
+	if (s != UPDATE_FOUND && s != UPDATE_FAILED) return false;
+	if (U.way != UPDATE_WAY_INSTALL && U.way != UPDATE_WAY_DEB) return false;
+	U.failure = UPDATE_TRANSFER;
 	SDL_AtomicSet(&U.percent, 0);
 	SDL_AtomicSet(&U.stop, 0);
 	SDL_AtomicSet(&U.state, UPDATE_GETTING);

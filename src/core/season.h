@@ -21,5 +21,7 @@ const char *season_name(int s);
 /* Today's, by the local clock; --dev season=N sets it (-1 none:
  * run_debug_season, run.h; a headless start's is -1 unless given). */
 int season_today(void);
+/* Year of the last December to begin, for Lan's once-a-winter line. */
+int season_december_year(void);
 
 #endif

@@ -19,18 +19,35 @@ CAST = dict(NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
 # armour red and suit green, Beta's armour yellow, suit purple and accent green; each game names its own look first)
 LOOK_A, LOOK_B, LOOK_C = '0306FF0207FF', '06040B010309', '0B0B0B050507'
 # (both in the plaza, Alpha within A's reach of Beta and facing him: BN6's talk probe reaches 8 ahead, a peer within 24 of it)
-MEET = online.course(
+PAIR = online.course(
     online.into_square(),
     online.into_square('beta'),
     soon('peers~Beta'),
     ('@beta', 'do', 'place 116 -52 5; wait 10'),
     ('do', 'place 92 -52 1; wait 10'),
-    soon('peer~Beta at 116 -52'),
 )
+MEET = online.course(PAIR, soon('peer~Beta at 116 -52'))
 # (his card paged to its options, Battle the first: the challenge)
 CHALLENGE = [('repeat', 'press A; wait 10', 'choice=1/3', 20), *online.pick('challenge~to Beta|visit=battle')]
 
 MANY = {
+    # The match starts in the plaza. A third player sees it there, takes the Arena warp,
+    # asks the referee to watch and comes back to the stands. Gamma enters first so
+    # the walk starts on the centre lane and Alpha is Gamma's first reported peer.
+    'watch-from-square': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT, 'gamma': online.HOME}, STEPS=online.course(
+        online.into_square('gamma'), PAIR, ('do', 'wait 40'), CHALLENGE,
+        soon('visit=battle', '', 900),
+        soon('peer~Alpha at 92 -52 in plaza battle', 'gamma', 900),
+        ('@gamma', 'do', 'wait 30'),
+        ('@gamma', 'repeat', 'hold UP+RIGHT+B 6', 'part=arena', 90),
+        soon('held=none', 'gamma', 600),
+        ('@gamma', 'do', 'wait 150; place 404 86 3; wait 15'),
+        ('@gamma', 'repeat', 'press A; wait 12', 'choice=1/2', 40),
+        online.pick('visit=watching', 'gamma'),
+        ('@gamma', 'do', 'wait 80'),
+        ('@gamma', 'repeat', 'press B; wait 10', 'visit=square', 30),
+        ('@gamma', 'expect', 'part=arena'),
+    )),
     'netbattle': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
         MEET, CHALLENGE,
         soon('visit=battle', '', 600),

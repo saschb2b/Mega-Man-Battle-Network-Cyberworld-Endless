@@ -31,6 +31,7 @@ typedef struct {
 	const int (*gems)[2];
 	int ngems;
 	const uint8_t *way;     /* 1 on the cells of the way from its arrival to its exit (NULL: none marked): its walkways there are roads where the area's map has that look (netmap_learn.c, road_hues) */
+	const uint8_t *inlay;   /* panels drawn in the walkway material inside a platform (the Square) */
 } NetLayout;
 
 /* How many wall cells of floor (nine panels) a map has at a height for its
@@ -55,6 +56,7 @@ typedef struct {
 	AreaVram gfx;
 	int scenery, sides;   /* the scenery and side pieces its pick set (netmap_scenery, netmap_sides) */
 	bool level;           /* its area cannot draw the layer's stairs: its raised floor and stairs drawn level with the ground */
+	bool overlay_only;    /* a 256-colour base can show this look through tears, never in its own VRAM */
 } NetmapLook;
 bool netmap_look(int area, NetmapLook *out);
 void netmap_look_free(NetmapLook *l);

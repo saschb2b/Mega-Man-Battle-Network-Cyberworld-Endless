@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:50:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
 ---
 
 # The Virus Battler
@@ -51,15 +51,26 @@ one doubled). Never on a side layer, a trip back, a
 guardian's layer or a dark one. He wears his own Mr.Prog, set by BN6's own
 NPC command, which gives his sprite its colour (`npc_variation`).
 
-**The card** (`src/director/btlr_card.c`). The profile keeps it like the
-Library: the card held and a bit per family (`Profile.btlr_card`,
-`btlr_data`). The first Battler a profile meets gives it as BN6's
-HeelNavi sells it, its key item and the flags of Mettaur's and Gunner's
-data, with his rules said once. Every run's game gets the card's flags on
-each layer (and its key item, in KeyItem), so BN6's own results register
-the run's Rares (act 3 on, 3% of battles, `src/core/loot.c`, unchanged),
-and the director reads them back into the profile after every battle.
-The viruses on it do nothing outside the Battler.
+**The card** (`src/director/btlr_card.c`). The profile stores the
+BtlrCard and one bit per family (`Profile.btlr_card`, `btlr_data`).
+The first Battler gives the card, Mettaur and Gunner before asking
+for the stake. Declining still leaves both starters on the card.
+On each layer the game receives the stored flags and the key item.
+After each battle the director reads back any new Virus Data registered
+by BN6's results screen and saves it to the profile.
+
+The [Virus Den](../../game/virus-partner.md#joining-the-den) uses the same
+27 family flags for its residents. Deleting a Rare or Rare 2 adds an
+eligible family once. Its partner starts at V1.
+
+From act 3 (Layer 7) in each cycle, `pacing_rare` in `src/core/pacing.c`
+rolls 3% plus two percentage points per completed cycle. This is a
+chance to try a substitution. In `src/core/loot.c`, an eligible virus
+needs the corresponding Rare form and the encounter must still fit
+its HP and damage caps. A successful roll can still give an ordinary
+battle. The scenarios `extras-battler/card-given` and
+`extras-battler/rare-joins-the-card` cover the starter pair and a
+third family's registration.
 
 **The visit** (`src/director/director_battler.c`, his words
 `src/layer/battler_words.c`). He names his first pair, as BN6's record
@@ -94,9 +105,8 @@ from farming him.
 **Practice at home** (issue #921, the owner's call of 29 November 2026:
 another NPC in Lan's HP for training, with a screen of his own). A player asked on Discord to try a
 team before zenny rides on it. Once the profile holds the BtlrCard, a
-HeelNavi stands in Lan's HP, third in the row along its back left wall
-([Lan's HP](../home/lans-hp.md), The row; by the Net Square's gate
-until 30 November 2026) (`src/map/lanhp.c`,
+HeelNavi stands on the two-colour court in [Lan's HP](../home/lans-hp.md),
+up the second stair or across the bridge from the Battle Lab (`src/map/lanhp.c`,
 his course `src/director/spar.c`, his lines `spar_words.c`): BN6's own
 BtlrCard seller is a HeelNavi on Class 1-2's blackboard
 ([Sources](../../research/sources.md)), so he says he used to sell those

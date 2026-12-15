@@ -78,6 +78,23 @@ void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uin
  * and odd middle-row bodies get mask 3 (parity 1) so overlapping rows stay apart */
 void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies, StereoBodies *banners);
 
+/* The town's snow, a sparse foreground on BG3. Keep only the visible
+ * tiles (96 nonempty in the whole 32x32 map) and their screen positions. */
+#define STEREO_FLAKES 96
+#define STEREO_SNOW_TILES 3
+typedef struct {
+	int16_t x, y;
+	uint8_t tile;
+} StereoFlake;
+typedef struct {
+	StereoFlake flake[STEREO_FLAKES];
+	int tiles;
+	uint8_t pixels[STEREO_SNOW_TILES][64];
+	uint32_t colour[16];
+} StereoSnow;
+int stereo_snow_read(const GbaVideo *v, StereoSnow *snow);
+void stereo_snow_over(const StereoSnow *snow, int n, const StereoFlat *flat, int scale, uint32_t *eye);
+
 /* A pixel's part: the map's (and what lies on it), the moving background's,
  * an even-row standing sprite's, a flat priority-0 battle banner's, or an
  * odd middle-row battle sprite's */

@@ -76,7 +76,7 @@ static bool gate_start(int16_t dist[MAP_H][MAP_W], int r, int d, int *ex, int *e
  * signature where it can be: the way to the guardian runs through it,
  * docs/world/level-design/identity.md; a gate the walk meets on its line
  * first, wherever one is) */
-int arena_attach(int n, ArenaInfo *out, bool lined_first, int rise) {
+int arena_attach(int n, ArenaInfo *out, bool lined_first, int rise, bool gate) {
 	static int16_t dist[MAP_H][MAP_W];
 	ng_walk_past_signature(dist);
 	int best = -1, best_r = -1, best_d = 0, best_len = 0, best_x = 0, best_y = 0;
@@ -89,6 +89,10 @@ int arena_attach(int n, ArenaInfo *out, bool lined_first, int rise) {
 				int x0, y0;
 				arena_box(ex, ey, d, len, n, &x0, &y0);
 				if (!bridge_clear(ex, ey, d, len) || !box_free(x0, y0, n, n, 1)) continue;
+				/* The first panel is in the box's clear margin. The
+				 * second needs void on both sides and past the pad. */
+				if (gate && !box_free(x0 + n / 2 + dir_dx[d] * (n / 2 + 2),
+					y0 + n / 2 + dir_dy[d] * (n / 2 + 2), 1, 1, 1)) continue;
 				bool lines = lined && lined_first && ng_fits_with(rise, x0, y0, x0 + n - 1, y0 + n - 1);
 				int score = dist[ey][ex] + len + (lines ? GATE_LINED : 0);
 				if (score > best) { best = score; best_r = r; best_d = d; best_len = len; best_x = ex; best_y = ey; }
@@ -126,6 +130,22 @@ bool arena_approach(int x, int y) {
 	return x == a->ax && y >= from && y < to;
 }
 
+/* A cyberbarrier on the first panel, the visible warp on the second.
+ * Keep the passage and its void sides free of other set pieces. */
+static void passage(ArenaInfo *a) {
+	int dx = dir_dx[a->dir], dy = dir_dy[a->dir];
+	int x = a->exit_x + dx, y = a->exit_y + dy;
+	a->exit_x = x + dx;
+	a->exit_y = y + dy;
+	layer.arena_gate = (NetBlock){ x, y, a->dir, BLOCK_ARENA, x + dx, y + dy };
+	put(x, y);
+	put(x + dx, y + dy);
+	for (int k = 0; k < 2; ++k)
+		for (int i = -1; i <= 1; ++i)
+			ng_reserved[y + k * dy + i * dx][x + k * dx + i * dy] = 1;
+	ng_reserved[y + 2 * dy][x + 2 * dx] = 1;
+}
+
 /* A guardian's arena, `arena_n` panels a side, on the layout just built,
  * a guardian's size instead where `fallback` and his finds no room. */
 bool arena_fits(int arena_n, bool fallback, int rise, ArenaInfo *arena) {
@@ -135,9 +155,15 @@ bool arena_fits(int arena_n, bool fallback, int rise, ArenaInfo *arena) {
 	memcpy(cells, layer.cell, sizeof cells);
 	int rooms = layer.nrooms;
 	for (int lined = 1; lined >= 0; --lined) {
-		int got = arena_attach(arena_n, arena, lined, rise);
-		if (got < 0 && fallback) got = arena_attach(ARENA_SIZE, arena, lined, rise);
-		if (got >= 0 && ng_fits(rise)) return true;
+		int got = arena_attach(arena_n, arena, lined, rise, true);
+		if (got < 0 && fallback) got = arena_attach(ARENA_SIZE, arena, lined, rise, true);
+		if (got >= 0) {
+			int x = arena->exit_x + 2 * dir_dx[arena->dir], y = arena->exit_y + 2 * dir_dy[arena->dir];
+			if (ng_fits_with(rise, x, y, x, y)) {
+				passage(arena);
+				return true;
+			}
+		}
 		memcpy(layer.cell, cells, sizeof cells);
 		layer.nrooms = rooms;
 	}

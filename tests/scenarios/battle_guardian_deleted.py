@@ -43,6 +43,10 @@ STEPS = [
     ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev fragile,quiet'),
     ('expect', 'guardian=HeatMan waiting'),   # known: named before he is met
     ('expect', 'known=yes'),
+    ('until', 'staging=approach', 3000),
+    ('repeat', 'wait 5', 'staging=pose', 24),
+    ('expect', 'barrier=shut'),
+    ('repeat', 'wait 5', 'chat=open', 20),   # shorter title on a rematch
     *LOST,
     ('expect', 'learned=none'),               # nothing new the second time
 ]

@@ -45,9 +45,12 @@ static Cell from(const CoordCell *c) {
 	return o;
 }
 
-/* The floor the walls ring: the layer's by level (netmap), or the town's. */
-static bool (*town_floor)(int cx, int cy);
-static bool floor_at(int cx, int cy, int level) { return town_floor ? town_floor(cx, cy) : netmap_floor_cell(cx, cy, level); }
+/* The floor the walls ring: a layer by level, the town, or Lan's HP. */
+/* The HP never crosses under itself. One outside wall can span the
+ * walk and terrace, including the full length of a ramp. */
+static int fixed_rise;
+static bool (*fixed_floor)(int cx, int cy);
+static bool floor_at(int cx, int cy, int level) { return fixed_floor ? fixed_floor(cx, cy) : netmap_floor_cell(cx, cy, level); }
 
 /* What walls() asks of the cells it looks at, -127 to 126 each way (the
  * ring round its -126 to 125): floor of the level, the ground's floor
@@ -77,6 +80,7 @@ static int walls(Cell *w, int cap, int level, int z, int rise) {
 		{ -1, 1, 7 }, { -1, -1, 5 }, { 1, -1, 6 }, { 1, 1, 8 },
 	};
 	ground_fill(level, rise);
+	int height = fixed_rise ? fixed_rise + 10 : 8;
 	int n = 0;
 	for (int cy = -126; cy < 126; ++cy)
 		for (int cx = -126; cx < 126; ++cx) {
@@ -90,7 +94,7 @@ static int walls(Cell *w, int cap, int level, int z, int rise) {
 				if ((G(cx + dir[k][0], cy + dir[k][1]) & (G_FLOOR | G_STAIR)) == G_FLOOR) m |= 1 << k;
 			if ((m & 3) && (m & 3) != 3 && (m & 12) && (m & 12) != 12 && n < cap) {
 				static const int corner[2][2] = { { 5, 7 }, { 6, 8 } };   /* [+X][+Y] */
-				w[n++] = cell(cx, cy, z, 0, 8, corner[(m & 2) != 0][(m & 8) != 0]);
+				w[n++] = cell(cx, cy, z, 0, height, corner[(m & 2) != 0][(m & 8) != 0]);
 				continue;
 			}
 			bool edge = false;
@@ -101,7 +105,7 @@ static int walls(Cell *w, int cap, int level, int z, int rise) {
 				if (k < 4) edge = true;
 				bool by_stair = G(nx, ny) & G_STAIR;
 				if (by_stair && level) { if (k >= 4) break; continue; }   /* the ground's wall covers it */
-				w[n++] = by_stair ? cell(cx, cy, 0, 0, rise + 10, dir[k][2]) : cell(cx, cy, z, 0, 8, dir[k][2]);
+				w[n++] = by_stair ? cell(cx, cy, 0, 0, rise + 10, dir[k][2]) : cell(cx, cy, z, 0, height, dir[k][2]);
 				if (k >= 4) break;
 			}
 		}
@@ -183,7 +187,7 @@ static int gap_mouths(Cell *w, int cap, int rise, const Cell *open, int nopen) {
 static bool write_at(uint32_t at, uint32_t end, uint32_t slot, const CoordPad *pads, int npads, const CoordExtra *extra);
 
 bool coords_write(uint32_t slot, const CoordPad *pads, int npads, const CoordExtra *extra) {
-	town_floor = NULL;
+	fixed_floor = NULL;
 	return write_at(COORD_AT, FREE_COORDS_END, slot, pads, npads, extra);
 }
 
@@ -200,9 +204,18 @@ static uint32_t fnv1a(const uint8_t *p, size_t n) {
 }
 
 bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra) {
-	town_floor = floor;
+	fixed_floor = floor;
 	bool ok = write_at(TOWN_COORD_AT, FREE_TOWN_COORDS_END, slot, NULL, 0, extra);
-	town_floor = NULL;
+	fixed_floor = NULL;
+	return ok;
+}
+
+bool coords_write_hp(bool den, uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra) {
+	fixed_floor = floor;
+	fixed_rise = rise;
+	bool ok = write_at(den ? FREE_DEN_WALLS : FREE_HP_WALLS, den ? FREE_DEN_WALLS_END : FREE_HP_WALLS_END, slot, NULL, 0, extra);
+	fixed_rise = 0;
+	fixed_floor = NULL;
 	return ok;
 }
 
@@ -234,9 +247,9 @@ static bool write_at(uint32_t at_bus, uint32_t end_bus, uint32_t slot, const Coo
 	enum { WALLS_MAX = 16384, TRIGGERS_MAX = PAD_CELLS * 16 };
 	static Cell sec[4][WALLS_MAX];
 	int n[4] = { 0 };
-	int rise = town_floor || raw_only ? 0 : netmap_rise();
+	int rise = fixed_floor || raw_only ? 0 : netmap_rise();
 	if (!raw_only) n[0] = walls(sec[0], WALLS_MAX, 0, 0, rise);
-	if (!town_floor && !raw_only) n[0] += gap_mouths(sec[0] + n[0], WALLS_MAX - n[0], rise, sec[0], n[0]);
+	if (!fixed_floor && !raw_only) n[0] += gap_mouths(sec[0] + n[0], WALLS_MAX - n[0], rise, sec[0], n[0]);
 	if (rise) n[0] += walls(sec[0] + n[0], WALLS_MAX - n[0], 1, rise, rise);
 	/* a prop's walls in place of the floor's own at their cells */
 	if (extra && extra->nover) {
@@ -253,7 +266,7 @@ static bool write_at(uint32_t at_bus, uint32_t end_bus, uint32_t slot, const Coo
 	/* raised floor heights, stairs' ramps, walls and layer priorities */
 	for (int s = 0; extra && s < 4; ++s)
 		for (int i = 0; i < extra->n[s] && n[s] < WALLS_MAX; ++i) sec[s][n[s]++] = from(&extra->cells[s][i]);
-	if (emu_debug_on() && !town_floor && !raw_only) debug_print(sec[0], n[0]);
+	if (emu_debug_on() && !fixed_floor && !raw_only) debug_print(sec[0], n[0]);
 	size_t cap = 32 + (size_t)(n[0] + n[1] + n[2] + n[3]) * 8;
 	uint8_t *d = calloc(cap, 1);
 	size_t at[4], len = 0;

@@ -86,6 +86,7 @@ static void enter(void) {
 	printf("3ds: the core started, the installs done; %s\n", heap);
 #endif
 	game_hooks_install();
+	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
 		emu_resume_requested = false;
@@ -119,6 +120,7 @@ static void leave(void) {
 	director_pick_shut();
 	director_fork_shut();
 	director_spar_shut();
+	director_den_shut();
 	online_visit_shutdown();
 	audio_external(NULL);
 	platform_second_screen(NULL, NULL);
@@ -283,7 +285,8 @@ static void held(void) {
  * engine's MP2K while it runs (audio.h, music_fast_update) */
 static void fast_step(bool dev_fast) {
 	if (!dev_fast) fast_forward_update();
-	music_fast_update(!dev_fast && fast_forward_running());
+	/* Beach Day already runs at normal speed on the engine's MP2K. */
+	music_fast_update(!dev_fast && fast_forward_running() && !pet_plays_music());
 }
 
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its
@@ -309,6 +312,11 @@ static void update(void) {
 	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
 	if (choice_screen()) { held(); return; }
 	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
+	if (director_den_shown()) {
+		director_den_keys(keys_from_buttons());
+		held();
+		return;
+	}
 	if (director_spar_shown()) {
 		director_spar_keys(keys_from_buttons());
 		held();
@@ -372,6 +380,7 @@ static void update(void) {
 static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
 	TIMED("map", director_draw_map());
+	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
 	TIMED("fast forward", fast_forward_draw());
 	TIMED("bug note", director_draw_bug_note());
@@ -386,6 +395,7 @@ static void overlays_draw(void) {
 	TIMED("fork", director_draw_fork());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
+	TIMED("den", director_draw_den());
 }
 
 static void draw(void) {
@@ -394,7 +404,9 @@ static void draw(void) {
 	if (online_visit_held()) { online_visit_draw(); return; }
 	int dx = 0, dy = 0;
 	cinema_offset(&dx, &dy);
+	if (dx || dy) gfx_clip(&(SDL_Rect){ P.core_x, P.core_y, EMU_W, EMU_H });
 	TIMED("picture", emu_picture_draw(P.core_x + dx, P.core_y + dy));
+	if (dx || dy) gfx_clip(NULL);
 	if (!revealed) { fill_rect(P.core_x, P.core_y, EMU_W, EMU_H, BLACK); return; }
 	if (revealed < REVEAL_FRAMES) { P.fx_fade = REVEAL_FRAMES - revealed; P.fx_fade_color = BLACK; }
 	if (online_visit_away()) { TIMED("square", online_visit_draw()); return; }

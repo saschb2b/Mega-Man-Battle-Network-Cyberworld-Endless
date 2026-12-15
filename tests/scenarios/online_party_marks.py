@@ -18,7 +18,7 @@ import scenarios_online as online
 from scenarios_online import soon
 
 NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
-PORTAL = 'place -44 150 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
+PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 LONG = 'wwwwwwwwwwwwwwww'              # a name of sixteen wide letters, the most a name has: cut to a panel
 # (the field's turns go on, each game's keys there a bot's; not quiet: the battle step goes through BN6's roll)
 BOT = online.HOME.replace('quiet,', '') + ',partybot=1'
@@ -43,8 +43,10 @@ MANY = {
     'dev-field': dict(
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --dev quiet,partycore=3,partybot=1,partyview=1', STEPS=[
             ('until', 'partyfield=3 seat 1', 3000),   # the guardian's fight on the party's core, at its first Custom screen
+            # Seat 1 can still be choosing on his private screen. Read the
+            # marks as soon as his view returns to the shared Custom screen.
+            ('repeat', 'wait 2', 'hpbox=own', 300),
             ('expect', 'marks=0 apart'),              # no marks over the Custom screen
-            ('expect', 'hpbox=own'),                  # a partner's HP box his own, not the lead's
             ('until', 'marks=3 apart', 1500),         # the screen closed: three marks, none meeting
             ('expect', 'mark1~own'),
             ('expect', 'mark1~tag P2'),

@@ -31,6 +31,7 @@ typedef struct {
 	/* a shared dive's: his crew's pull-back spent this dive (crew_pull.h),
 	 * the loadout's flags' second bit (v22) */
 	bool pulled;
+	uint16_t call_hp;   /* a shared run only, one plus HP (1 deleted). 0 in the Square */
 	/* his look, where it is not BN6's own colours (the loadout's flags'
 	 * third bit): the shared dive's field draws each seat's MegaMan in it
 	 * (party_looks.h; issue #879) */
@@ -41,6 +42,7 @@ typedef struct {
 /* Between emulator frames. The caller supplies souls_held(), which is a
  * run-side record rather than BN6 RAM. False before the folder/pack exist. */
 bool online_snapshot_read(OnlineLoadout *out, unsigned souls);
+bool online_snapshot_square(OnlineLoadout *out, unsigned souls);
 
 /* ... from another core's memory, a byte at a time (the Arena's reading
  * of a checkpoint's state: arena_carry.c) */

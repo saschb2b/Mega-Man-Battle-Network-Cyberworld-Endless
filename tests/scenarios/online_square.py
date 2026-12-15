@@ -36,16 +36,15 @@ MANY = {
 
 SQUARE = dict(START=online.HOME, SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE})
 
-# (seed 120's Square, square_plan.c's places in the game's world: MegaMan arrives at -4 120, the landmark at 20 44; the
+# (seed 120's Square, square_plan.c's places in the game's world: MegaMan arrives at 72 44, the landmark at 20 44; the
 # warps' gems in the plaza: Trade Central's 20 -148, the Arena's 212 44, the stage's -172 44; the pad's ways: UP+RIGHT is
 # +x, UP+LEFT is -y, DOWN+RIGHT is +y, DOWN+LEFT is -x)
 MANY['walk-to-the-arena'] = dict(SQUARE, STEPS=online.course(
     online.into_square(),
     ('expect', 'part=plaza'),
-    # (walked as a player walks it, round the landmark to the Arena's gem and through it)
-    ('repeat', 'hold DOWN+RIGHT+B 4', 'squarey>=140', 40),
-    ('repeat', 'hold UP+RIGHT+B 6', 'squarex>=116', 60),
-    ('repeat', 'hold UP+LEFT+B 6', 'squarey<=44', 60),
+    # (walked as a player walks it, straight along the inlay to the Arena's gem and through it)
+    ('expect', 'squarex=72'),
+    ('expect', 'squarey=44'),
     ('repeat', 'hold UP+RIGHT+B 6', 'part=arena', 90),
     soon('held=none'),
     ('expect', 'part=arena'),
@@ -54,6 +53,17 @@ MANY['walk-to-the-arena'] = dict(SQUARE, STEPS=online.course(
     soon('part=plaza'),
     soon('held=none'),
     online.home_again(),
+    ('expect', 'visitended=left'),
+))
+# The pier starts clear of the pad. Walk up to its middle, as drawn,
+# and leave through the question it brings up without an A press.
+MANY['walk-home'] = dict(SQUARE, STEPS=online.course(
+    online.into_square(),
+    ('do', 'place 36 204 3; wait 15'),
+    ('expect', 'chat=closed'),
+    ('repeat', 'hold DOWN+RIGHT+B 3', 'chat=open', 30),
+    online.yes(),
+    soon('visit=home', '', 900),
     ('expect', 'visitended=left'),
 ))
 # (Trade Central's and the stage's gems stepped onto, and back)

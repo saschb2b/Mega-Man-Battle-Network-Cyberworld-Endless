@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "gba_tiles.h"
+#include "gba_world.h"
 
 /* Where BN6 keeps its corner HUD (priority 0-1): the net's HP box
  * (0..48, 0..16) and town's PET icon (2..34, 3..35); world sprites carry
@@ -89,6 +90,36 @@ static unsigned entry_at(const uint8_t *vram, const GbaBg *b, unsigned px, unsig
 	py &= (b->size & 2u) ? 511u : 255u;
 	unsigned block = (px >> 8) + (py >> 8) * ((b->size & 1u) ? 2u : 1u);
 	return gba_rd16(vram, (b->screen + block * 0x800u + ((py >> 3 & 31u) * 32u + (px >> 3 & 31u)) * 2u) & 0xFFFEu);
+}
+
+/* Follow the actual scroll, including a partial tile at either edge.
+ * Transparent pixels never take the pavement or a piece of a body with
+ * them. Only the local IO snapshot loses BG3 for the HUD scan. */
+int stereo_snow_read(const GbaVideo *v, StereoSnow *snow) {
+	GbaBg bg = gba_bg(v->io, 3);
+	if (!bg.on || bg.wide || bg.size || !v->pal) return 0;
+	unsigned entries[STEREO_SNOW_TILES], bank = 0;
+	snow->tiles = 0;
+	uint8_t seen[1024] = { 0 };
+	int n = 0;
+	for (int y = -(int)(bg.vofs & 7u); y < STEREO_H; y += 8)
+		for (int x = -(int)(bg.hofs & 7u); x < STEREO_W; x += 8) {
+			unsigned e = entry_at(v->vram, &bg, (unsigned)x + bg.hofs, (unsigned)y + bg.vofs);
+			if (!tile_drawn(v->vram, &bg, e, seen)) continue;
+			if (!n) bank = e >> 12;
+			if (n == STEREO_FLAKES || e >> 12 != bank) return 0;
+			e &= 0xFFFu;
+			int k = 0;
+			while (k < snow->tiles && entries[k] != e) ++k;
+			if (k == snow->tiles) {
+				if (k == STEREO_SNOW_TILES) return 0;
+				entries[snow->tiles++] = e;
+				for (unsigned r = 0; r < 8; ++r) gba_tile_row(v->vram, &bg, e, r, snow->pixels[k] + 8 * r);
+			}
+			snow->flake[n++] = (StereoFlake){ (int16_t)x, (int16_t)y, (uint8_t)k };
+		}
+	for (unsigned i = 0; i < 16; ++i) snow->colour[i] = gba_shown(gba_rd16(v->pal, bank * 32 + i * 2));
+	return n;
 }
 
 /* The frame's cells a HUD background has a pixel in: each cell asks the
@@ -557,6 +588,18 @@ static void world_row(const uint32_t *line, const uint8_t *part, const StereoRow
 		if (s > 0 && (parts >> part[a] & 1)) paint(e, (float)a, (float)a + s, line[a]);
 		if (s < 0 && (parts >> part[b - 1] & 1)) paint(e, (float)b + s, (float)b, line[b - 1]);
 		row_pass(line, part, parts, a, b, s, e);
+	}
+}
+
+void stereo_snow_over(const StereoSnow *snow, int n, const StereoFlat *flat, int scale, uint32_t *eye) {
+	for (int k = 0; k < n; ++k) {
+		const StereoFlake *t = &snow->flake[k];
+		const uint8_t *pixels = snow->pixels[t->tile];
+		for (int j = 0; j < 64; ++j) {
+			int x = t->x + (j & 7), y = t->y + (j >> 3);
+			if (!pixels[j] || x < 0 || x >= STEREO_W || y < 0 || y >= STEREO_H || stereo_flat_at(flat, x, y)) continue;
+			paint(&(Eye){ eye, STEREO_W * scale, y * scale, scale }, (float)x, (float)x + 1, snow->colour[pixels[j]]);
+		}
 	}
 }
 

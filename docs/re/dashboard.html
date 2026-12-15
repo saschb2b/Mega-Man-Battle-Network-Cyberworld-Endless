@@ -81,8 +81,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-13",
-  "previous": "2026-12-12",
+  "updated": "2026-12-15",
+  "previous": "2026-12-13",
   "features": [
     {
       "name": "Net Square",
@@ -304,15 +304,75 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "decisions": [],
   "since": [
     {
-      "date": "2026-12-13",
-      "what": "Judge Tree Comp 3's second tile plane separates the tree, console and roots from the walkway middles with one blank row. Verified by comparing the two atlas views and counting the 385 entries above that row in Gregar (docs/rom/net-maps.md, Judge Tree)."
+      "date": "2026-12-15",
+      "what": "Matched Gregar’s five animation groups, Duo’s body and hands and each older Bass’s body and cape to their battles. Verified the poses on the field in both directions and the battle colours of Duo SP, BassSP and BassXX (docs/rom/graphics.md, docs/rom/bn4.md, docs/rom/navis.md, docs/research/sources.md)."
     },
     {
-      "date": "2026-12-13",
-      "what": "The original maps' priority rectangles (BN6_MAP_PRIORITY, 0x08034460, 12 rows to 0x080345E0, docs/rom/graphics.md) take precedence over coordinate section 2. Weather Comp 1's z 0 rectangle hid MegaMan at a generated stair's foot (#1128). Verified in Gregar at 0x08035694 and with layer-stairs, seed 8, priority 3 before and 2 after clearing the layer slot's rows."
+      "date": "2026-12-15",
+      "what": "Corrected the direction of Falzar's five Navis on the map. Gregar and Bass with his cloak off also face right before BN6's NPC mirror command. Verified against both approaches in the arena (docs/research/sources.md, Which way a guardian looks)."
+    },
+    {
+      "date": "2026-12-15",
+      "what": "BN6_HOUSE_TV_CHECK is the living room TV's check in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF3 in two rows. At (-44, -112) facing northwest the probe hit (-44, -120) and the original TV text opened."
+    },
+    {
+      "date": "2026-12-15",
+      "what": "Matched Nebula Grey's six parts in BN5 Team Colonel USA list 2 entry 0x14 to his moved battle. Verified their loops, banks, shared pivot and the soul's lead in both directions on the net (docs/rom/navis.md, docs/research/sources.md)."
+    },
+    {
+      "date": "2026-12-15",
+      "what": "Central Town, group 1 map 0. Verified list 7 slots 0x51 and 0x16 for the trees and the bird's flower bed by following the map objects and tinting their palettes in Gregar. Its snow uses three visible BG3 tiles in 96 positions, counted in a live frame. BN6_TOWN_TREE and BN6_TOWN_BIRD in bn6_map.h, docs/rom/net-maps.md."
     }
   ],
   "experiments": [
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "Version palettes and two den games",
+      "result": "Gregar USA, list 1. Across 27 card families, applying the traits palette step per version before the OBJ bank gave six distinct first-pose palettes apiece. Slot 1 animation 1 takes 63 ticks with contact starting at tick 36. Animations 2 to 4 cover and uncover the face. Slot 23 animations 1 to 3 aim, fire in a 14-tick loop and recover. List 4 slot 5 has two single-frame rock poses with opaque bounds of 32 by 22 and 20 by 18 pixels.",
+      "meaning": "The den uses the learned form's own colours and times the landing to the pick. Verify with the frame walk in docs/rom/virus-families.md and the pond and pond-rally scenarios.",
+      "link": null
+    },
+    {
+      "feature": "Trade",
+      "date": "2026-12-15",
+      "name": "HPMemory and current HP on the way home",
+      "result": "Verified frame by frame on Gregar USA with the crystal's full heal omitted. Five HPMemory alone took 100/100 to 200/200. HeatMan's reward raised current and maximum in the same frame. On CONTINUE at GutsMan's crystal, the maximum rose one frame earlier.",
+      "meaning": "On a route home, preserve the pre-gift HP once both values rise. battle-guardian and battle-guardian-continue cover both orders. hp-memory-cap/guardian-heals-at-home checks the refill and save when there is no HPMemory.",
+      "link": "../rom/game-state.md"
+    },
+    {
+      "feature": "The net maps' own pieces on generated layers",
+      "date": "2026-12-15",
+      "name": "The two pad rims share tiles with the cyan tracks",
+      "result": "In Gregar, the six bank-8 entries across the top and bottom of either ring in Lan’s HP carry both the track and the rim. Only indices 9 and 10 run past the rim. Whole frames of both landings confirm that masking these two leaves the rings closed.",
+      "meaning": "A rectangular cut alone brings stripes from the old floor. Clip the two track inks in the copy of the bank-8 tiles. Keep the rim and the two animated core banks.",
+      "link": null
+    },
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "Three story games and their host poses",
+      "result": "Gregar USA, sprite list 1. Slot 12 has the candle's bow, rise and tall flame. Slot 4 has two 6-tick lifts and two 18-tick follow-throughs. Its separate blade shares the origin and reaches across on frame 2 of animations 10 and 13. Slot 2 has a 16-tick windup, a 2-tick firing pose and a 15-tick recovery. Animation 8 alternates two 5-tick sight frames.",
+      "meaning": "Use the same form palette on Swordy and its blade. Move the four sights to one point when a full call is answered. Check full den-game frames against the frame walk in docs/rom/virus-families.md.",
+      "link": null
+    },
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "A card virus on the caller's side in a normal battle",
+      "result": "The native uncounted spawn acts from an open panel in the owner's row. In 240 fight frames Mettaur dealt two ten-point waves and Gunner three ten-point hits. The running object at a successful child spawn joins a wave's successive panels to the same parent. The HP store still has the collision bits and the new HP.",
+      "meaning": "Credit a call's own finish and time it on the field's clock. The repeated fight scenario takes Mettaur to V2 then Rare. The three instruction sites are in docs/rom/virus-battler.md.",
+      "link": null
+    },
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "One version cell for a Virus Pet",
+      "result": "Gregar's Folder Edit loads the first 160 cells of the battle font. Compared with the two-letter build, only the VP cell changed in that table. With ProtoMn EX and Mettaur VP adjacent, both suffixes occupy the eighth cell. Custom and the next chip on the field showed the same stacked letters. Across three cartridges all 162 call names fit, with 27 distinct families. The other 862 archive entries matched byte for byte.",
+      "meaning": "Compose VP from the lower letters of RV and SP in the player's fonts. The call has seven cells for its family. See docs/rom/graphics.md and docs/multirom/chip-registry.md.",
+      "link": null
+    },
     {
       "feature": "Real Operation",
       "date": "2026-12-13",

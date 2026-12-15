@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The chip registry"
 description: "BN5's 283 chips in BN6's chip tables grown to 1024 (`src/core/xchips_registry.c`, `chips.c`): a chip both games name stays BN6's, the rest take free ids, with placeholders without BN5's ROM and the pack extended in EWRAM."
 tags: [multirom, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:20:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T15:15:06Z }
 ---
 
 # The chip registry
@@ -229,6 +229,21 @@ past eight cells in the core's copy (all three ROMs read). A name past eight
 with no listed cut is still cut, by the smallest rule (the last small vowel
 past its first letter, then the last small letter), so none reaches a
 ninth cell.
+
+The [Virus Pet call](../game/virus-partner.md#choosing-a-partner) keeps
+one cell for [V over P](../rom/graphics.md), as the owner requested
+after comparing the call with EX. The V1 family name and its ABC
+place stay the same across learned forms. Mettaur fits in full.
+Only names longer than seven cells need the small-vowel cut. The
+chip code has its own field.
+In the running game, check the last row of the first folder, the Pack
+and the name over the picture in Custom.
+
+All calls share a 16 by 16 heart icon after the other art in the core's
+copy (128 bytes). Forms point straight to their own drop's picture
+and palette. Where the drop row gives no chip, use V1's. By the
+owner's choice the picture stays clear, the list identifies the
+partner by its name and the hand by the heart.
 
 Not yet, each its later milestone's: CustSwrd's power (BN5's computed power 44,
 past BN6's table) and the AntiFire, AntiWatr, AntiElec and AntiWood

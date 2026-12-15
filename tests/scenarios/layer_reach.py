@@ -1,7 +1,7 @@
 """A's reach on a layer (issue #1018): wide on flat ground, so a player
 need not line up with what he means, but never across a gap. One blue
 Mystery Data, 52 units off: from the floor it stands on, straight along
-it, A takes it; from a platform across a panel of void, sixteen panels'
+it, A takes it; from a platform across a panel of void, twenty panels'
 walk round, A does nothing, as BN6 would make MegaMan walk there. Up a
 ramp, which he walks, A still reaches what stands at its top.
 
@@ -11,12 +11,11 @@ settings, a fresh one's the defaults), A is BN6's own: from 52 units it
 does nothing and walks MegaMan nowhere; walked up to the data, it takes
 it."""
 
-# (an act's middle layer, BN6's alone: its blue Mystery Data at (108,
-# -380) stands on a walkway running on along -x, panels at x 76 and 44,
-# and the platform at x 172 to 236 lies across one panel of void, x 140;
-# MegaMan put down 52 units off it on either side, facing it: facing 1 +x,
-# 5 -x)
-LAYER = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 5 --run-depth 2 --dev quiet'
+# Seaside's blue Mystery Data at (-84, -220) has floor straight back
+# along -y at -252 and -284. Across the gap at -188 the other bank
+# starts with a panel at -156. Stand 52 units off on either side,
+# facing 3 (+y) or 7 (-y) towards the same data.
+LAYER = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 29 --net-biome 1 --run-depth 2 --dev quiet'
 # (the same layer by a player's settings: A's reach BN6's)
 BN6 = LAYER + ',settings'
 # (an Undernet layer with a stair two panels wide climbing +x from world
@@ -39,7 +38,7 @@ MANY = {
     # flat ground: taken from 52 units, as the widened reach has it
     'flat-ground': dict(START=LAYER, STEPS=ARRIVE + [
         ('keep', 'bluetaken'),
-        ('do', 'place 56 -380 1; wait 10; press A; wait 60'),
+        ('do', 'place -84 -272 3; wait 10; press A; wait 60'),
         ('expect', 'chat=open'),
         *PAGED,
         ('moved', 'bluetaken', 1),
@@ -48,9 +47,10 @@ MANY = {
     # nothing (no chat, nothing taken), pressed twice
     'across-a-gap': dict(START=LAYER, STEPS=ARRIVE + [
         ('keep', 'bluetaken'),
-        ('do', 'place 160 -380 5; wait 10; press A; wait 60'),
+        ('do', 'place -84 -168 7; wait 10; press A; wait 60'),
         ('expect', 'chat=closed'),
         ('expect', 'held=none'),
+        ('expect', 'pos~-84 -168 '),
         ('do', 'press A; wait 60'),
         ('expect', 'chat=closed'),
         ('same', 'bluetaken'),
@@ -60,11 +60,11 @@ MANY = {
     # him, A takes it
     'bn6-reach': dict(START=BN6, STEPS=ARRIVE + [
         ('keep', 'bluetaken'),
-        ('do', 'place 56 -380 1; wait 10; press A; wait 60'),
+        ('do', 'place -84 -272 3; wait 10; press A; wait 60'),
         ('expect', 'chat=closed'),
-        ('expect', 'pos~56 -380 '),
+        ('expect', 'pos~-84 -272 '),
         ('same', 'bluetaken'),
-        ('do', 'hold UP+RIGHT 40; wait 10; press A; wait 60'),
+        ('do', 'hold DOWN+RIGHT 40; wait 10; press A; wait 60'),
         ('expect', 'chat=open'),
         *PAGED,
         ('moved', 'bluetaken', 1),

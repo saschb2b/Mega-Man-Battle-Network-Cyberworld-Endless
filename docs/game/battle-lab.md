@@ -3,7 +3,7 @@ type: Design
 title: "The Battle Lab"
 description: "The Battle Lab, a place in Lan's HP to set up any battle and fight it without risk or reward, in the manner of Warframe's Simulacrum: foes opened by battle data gathered across runs (a family complete at 8 deletions), a builder for their versions, panels, field, background and song, the battle fought inside a snapshot of the game; designed with the game-design skill and the owner's eight calls of 11 November 2026."
 tags: [game, design, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:27:31Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
 sources:
   - id: practice
     resource: "The owner's request of 13 December 2026 to keep a guardian's copy at the first meeting, even on a loss"
@@ -489,11 +489,10 @@ is used.
   - *The lab's station* (the owner, 12 November 2026: the keeper stood
     behind a link square that becomes a portal, hard to reach once it is
     one, and looked like any Mr.Prog). It stood in the room's back left
-    corner then; since 30 November 2026 it is second in the row along
-    the back left wall, between the courier and the sparring HeelNavi
-    ([Lan's HP](../world/home/lans-hp.md), The row): the keeper at its
-    front, facing the room, on the wall behind her BN6's own glass
-    capsule (list 7's 61) and its orange monitor of green bars (149).
+    corner then and moved to the row on 30 November 2026. Now the
+    first staircase in [Lan's HP](../world/home/lans-hp.md) leads to her
+    own terrace. The keeper stands between BN6's glass capsule
+    (list 7's 61) and the orange monitor of green bars (149).
     Each of the three opens the Lab.
   - *The keeper is a Navi* (the owner's call, 12 November 2026): BN6's
     teal Navi (list 6's `0x41`, by BN6's own variation of that sprite),

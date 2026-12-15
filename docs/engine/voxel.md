@@ -3,7 +3,7 @@ type: Feature
 title: "Depth lighting: the world lit in 3D"
 description: "Options' Display's Depth lighting (off by default, `depth_lighting` in settings.ini; the code's `voxel_` files, its first name) lights the world as the game runs, on the net, in town and in battle (a sun with soft shadows, shaded sides, a glow, what is far out of focus), and on a net layer rebuilds the picture as columns under a camera a little lower than BN6's: how a frame is read, lifted over the layer's own floor, lit and drawn at the screen's scale, what it costs a frame, where it runs, what it leaves alone, and what is still open."
 tags: [engine, display, options, voxel]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T20:48:06Z }
 sources:
   - id: reference-mod
     resource: "https://github.com/scottcandy34/DramaticShapeVoxelMod-latest"
@@ -184,7 +184,9 @@ depth lighting's time and scale to its line each second.
 
 The world's colours go through the GBA's screen's colour correction
 ([the GBA's screen](lcd.md)) as the frame's sprites do; its frame
-blending is not applied to them.
+blending is not applied to them. On the [Glitch layer](../game/glitch-layer.md)
+each band draws the tears and the copy's pulse into the world before
+the lift. The borrowed tiles go through the same colour table.
 
 ## Open
 
@@ -193,8 +195,7 @@ blending is not applied to them.
   floats; the lift's bodies and the faces' heights stay on one thread.
 - Scenery that stands (a tower's art in the map's layers) is painted
   flat; a stair's ramp is taken as even, and casts no shadow.
-- The world skips the frame blending, a liberation's panel tints and a
-  Glitch layer's frame.
+- The world skips the frame blending and a liberation's panel tints.
 - The engine's own marks over the world (the Net Square's visitors, a
   liberation's pieces) are placed for BN6's camera, not the lower one.
 - The wide-screen picture the whole tile map allows.

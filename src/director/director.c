@@ -69,7 +69,7 @@ bool on_map(void) { return main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTA
 
 int key_item(int id) { return emu_read8(emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS) + (uint32_t)id); }
 
-bool director_in_town(void) { return D.active && D.town && !home_in_hp(); }
+bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !home_in_den(); }
 
 bool director_in_hp(void) { return D.active && home_in_hp(); }
 
@@ -426,7 +426,7 @@ void director_party_over(bool won, int hp) {
  * said on the map, before the pad (the win went from the pad straight to
  * the title's summary) */
 static void final_update(void) {
-	if (!D.final_told && run.biome == BIOME_NEST && run_short_last(run.depth) && boss_done() && !emu_read8(BN6_CHATBOX) &&
+	if (!D.final_told && run.biome == BIOME_NEST && run_short_last(run.depth) && boss_done() && !boss_cinematic() && !emu_read8(BN6_CHATBOX) &&
 		!talk_busy() && !cinema_busy() && !D.warping && talk_start(final_words(), FACE_MEGAMAN))
 		D.final_told = true;
 }
@@ -481,6 +481,7 @@ static void battle_update(void) {
 	}
 	if (!D.in_battle) {
 		bool guardian = boss_fighting();
+		partner_start_battle();
 		D.record_known = guardian;
 		if (!guardian && !D.challenge) ++D.battles;
 		/* (the one fought, BN5's by his id moved into BN6's engine) */
@@ -538,6 +539,7 @@ static void after_battle(void) {
 	battler_card_note();
 	if (D.battler) return;
 	bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
+	partner_end_battle(won, boss_fighting());
 	runlog_battle_souls(D.souls_used);
 	runlog_battle_end(won, (int)emu_read32(BN6_BATTLE_TIMER));
 	folder_milestone_battle(won, D.foe_ground);
@@ -660,12 +662,13 @@ static void talks_due(void) {
 	 * in it went back to the layer's start, session 78; what else runs
 	 * here runs each frame as before) */
 	bool refused = talk_refused();
-	if (!talk_due_now()) talk_refuse(true);
+	if (!talk_due_now() || boss_cinematic()) talk_refuse(true);
 	/* (as a talk, MegaMan held: run straight off, the A paging its first
 	 * box talked to the Server he faced, whose own words took the box, and
 	 * the prize was never named) */
 	if (D.reward_due && talk_script(D.objs.archive, D.objs.challenge_reward)) D.reward_due = false;
 	if (D.copy_due && talk_script(D.objs.archive, D.objs.copy_reward)) D.copy_due = false;
+	partner_words();
 	mail_update();
 	rival_update();
 	words_due();
@@ -735,6 +738,7 @@ void director_update(void) {
 	held_watch();
 	if (!D.active) return;
 	netmap_colours();
+	home_den_frame();
 	if (D.town) { home_update(); return; }
 	++D.frame;
 	++D.act_frames;

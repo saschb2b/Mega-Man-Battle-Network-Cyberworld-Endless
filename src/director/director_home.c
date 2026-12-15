@@ -34,7 +34,7 @@
 #include "town.h"
 
 #define HOME_WAYS 3   /* run_ways's most: the act's own, the other way, the dark way or a special route's; the older portals after them */
-#define ARRIVE_FACE 1   /* +x: up the corridor to the pink pad, the way on (issue #110) */
+#define ARRIVE_FACE 1   /* +x: up the boardwalk to the pink pad, the way on (issue #110) */
 
 /* The next act's ways (run_ways), worked out from the run's seed at home
  * and again on a CONTINUE there; the one whose first layer is built; and
@@ -139,7 +139,7 @@ const RunWay *home_ways(int *n, bool *dark_sealed) {
 /* Lan's HP installed, each open way's portal to the layer built (the
  * first way's) */
 static bool hp_ready(void) {
-	if (!lanhp_install()) return false;
+	if (!home_hp_install(next_act())) return false;
 	for (int k = 0; k < nways; ++k) lanhp_portal(k, D.group, D.number, D.start_x, D.start_y, D.start_face);
 	return true;
 }
@@ -175,7 +175,7 @@ void home_route_passed(void) {
 }
 
 bool home_due(void) {
-	return boss_beaten() && run.side_kind == LAYER_NORMAL && is_boss_depth(run.depth) && !run_short_nest(run.depth);
+	return boss_beaten() && guardian_leads_home();
 }
 
 /* Where BN6's jack-out from Lan's HP sets Lan down: where he jacked in,
@@ -207,6 +207,7 @@ static bool home_install(void) {
 		home_gate_visit();
 		home_lab_visit();
 		home_spar_visit();
+		home_den_visit();
 		home_archive_visit();
 	}
 	return ok;
@@ -268,6 +269,8 @@ static bool home_arrive(const char *beaten, bool back) {
 	D.town_frames = 0;
 	D.intro_said = false;
 	D.errands_told = false;
+	partner_home();
+	if (beaten) den_pond_home();
 	D.home_beaten = beaten;
 	D.home_back = back;
 	D.home_saved = false;
@@ -292,8 +295,35 @@ void home_resume(void) {
 	home_places_shops();
 	/* (the game reloads the map's people and tiles from its tables, which a
 	 * state does not hold: Lan's HP, or the town where Lan stood) */
-	emu_warp(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), (int)emu_read32(BN6_PLAYER_X) >> 16, (int)emu_read32(BN6_PLAYER_Y) >> 16,
-		(int)emu_read8(BN6_PLAYER_FACING));
+	int g = emu_read8(BN6_MAP_GROUP), n = emu_read8(BN6_MAP_NUMBER), face = emu_read8(BN6_PLAYER_FACING);
+	int x = (int)emu_read32(BN6_PLAYER_X) >> 16, y = (int)emu_read32(BN6_PLAYER_Y) >> 16, z = 0;
+	if (g == LANHP_GROUP && n == LANHP_NUMBER) {
+		/* A save from the previous room may be over sky or in a desk. */
+		if (hp_den_pad(x, y, false)) {
+			x = HP_DEN_X;
+			y = HP_DEN_STEP;
+			face = 7;
+		} else if (!hp_standable(x, y, !flag_get(LANHP_COURIER_GONE_FLAG))) {
+			lanhp_arrival(&x, &y);
+			/* CONTINUE skips the jack-in's walk off the blue trigger. */
+			x += 20;
+			face = ARRIVE_FACE;
+		}
+		z = hp_height(x, y);
+	}
+	/* A den save's spare slot can move with the waiting layer. */
+	if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
+		n = lanhp_den_number();
+		/* A checkpoint from the original full meadow may be inside
+		 * the tree line of a young garden. Keep the player on grass. */
+		if (!den_floor(x >> 3, y >> 3) || hp_den_pad(x, y, true)) {
+			x = DEN_STEP_X;
+			y = DEN_EXIT_Y;
+			face = 1;
+		}
+		z = 0;
+	}
+	emu_warp_at(g, n, x, y, z, face);
 	/* (R jacks out there, or in, which the run's lock had stopped) */
 	flag_clear(BN6_FLAG_NO_JACK);
 	D.town = true;

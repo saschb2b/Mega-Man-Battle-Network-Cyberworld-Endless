@@ -100,7 +100,7 @@ BN4's twelve Souls, Red Sun's six and Blue Moon's six, which Red Sun's ROM also 
 
 ## Music
 
-BN4's net and Undernet themes, its battle and boss themes and its tournament song play in a run. 34 of BN4's songs join the [[Jukebox]].
+BN4's net and Undernet themes, its battle and boss themes and its tournament song play in a run. Players can collect 34 of BN4's songs for the [[Jukebox]].
 
 ## Online
 

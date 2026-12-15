@@ -16,6 +16,7 @@
 #include "emu.h"
 #include "frame_log.h"
 #include "gba_world.h"
+#include "glitch.h"
 #include "lcd_frame.h"
 #include "liberation.h"
 #include "online_visit.h"
@@ -194,7 +195,9 @@ static void layer_rows(int from, int to, void *ctx) { gba_layers_rows(ctx, &V.la
 static void world_rows(int from, int to, void *ctx) {
 	VoxSpan sp = V.scene.span;
 	int at = (sp.y0 + from) * VOX_WW + sp.x0;
-	gba_world(ctx, &(GbaWindow){ sp.x0 - VOX_LEFT, sp.y0 + from - VOX_UP, sp.x1 - sp.x0, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at });
+	GbaWindow win = { sp.x0 - VOX_LEFT, sp.y0 + from - VOX_UP, sp.x1 - sp.x0, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at };
+	gba_world(ctx, &win);
+	glitch_world(&win, V.lut);
 }
 
 /* ---- the draw's bands on threads ---- */
@@ -431,6 +434,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	 * longest and the slack about it, the raised floor no higher than its rise) */
 	V.scene.span = voxel_span(&cam, 40, on_layer ? netmap_rise() + 4 : 4);
 	if (!scene_read(kind, cam_u, cam_v)) return false;
+	if (kind == SCENE_FLAT) director_snow_steps(V.scene.map + VOX_UP * VOX_WW + VOX_LEFT, VOX_WW, emu_video());
 	if (on_layer) ground_at(cam_u, cam_v);
 	else if (V.ground_ok || V.ground.z[1]) {
 		memset(&V.ground, 0, sizeof V.ground);

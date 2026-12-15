@@ -3,7 +3,7 @@ type: Feature
 title: "The game's own updates"
 description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, Android's installer, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
 tags: [engine, updates, platforms]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T21:38:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:36:15Z }
 ---
 
 # The game's own updates
@@ -36,8 +36,8 @@ next](#what-comes-next).
   one, its scroll bar beside it. Under the window two buttons say what
   they do, each with its key, where a Yes and No said nothing of it:
   **A: Update now** (NaviCust's green RUN!) and **B: Later**; **A:
-  Download** where the copy updates from the download page; **A: QR
-  code** where it comes from the releases page (a handheld with no
+  Download** for the Linux `.deb`, **A: Open site** for the browser,
+  **A: QR code** where it comes from the releases page (a handheld with no
   browser: the 3DS's CIA, the Vita, a PortMaster handheld without
   python3), which shows that release's page on GitHub as a QR code for a
   phone, whole over the box as a picture is, three pixels a module, any
@@ -53,11 +53,20 @@ next](#what-comes-next).
   is found, keeping the bottom corners clear of extra lines.
 - **Options**, opened on the title: the Game page's first line is
   `Update to 0.22.0`, and the first opening after the find puts the
-  cursor on it. A opens the box again; Update now there starts the
-  download, the line's value its share in percent, and a failed
-  download says `Failed`, where A tries again at once.
+  cursor on it. A opens the box again.
+- **After the press**, the same box shows the download's percentage
+  and a bar. Hide leaves the percentage on the Options line. A brings
+  back the progress or retries a failure. The box distinguishes a
+  failed transfer, a file it could not write and a failed check, with
+  Retry beside Close. A, Start and a tap take the same action.
+- **Open site** keeps the box up. SDL can report that it passed the
+  request to the desktop even when no browser window shows. Both that
+  screen and a refusal offer SELECT to copy the version's GitHub link
+  and a QR code for the same page. Back returns to the notes. On the
+  0.24.1 Debian build, Download asked for a web page and closed the
+  box whatever the result.
 - **The next start, after an update.** As the download is handed over
-  (the state READY: the game ending, or Android's installer holding it)
+  (READY for a self-update, or the desktop taking the checked `.deb`)
   its version goes into `settings.ini` as `update_pending`. The next
   start reads it with the rest of the updater's lines and clears it: a
   build of that version or newer means it went in, and the title's
@@ -119,7 +128,7 @@ files, and the release carries it beside them, so
     https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest/download/update.json
 
 is always the newest release's. It holds the version and, under a key
-per file (`appimage`, `windows-setup`, `macos`, `android`, `switch`,
+per file (`appimage`, `deb`, `windows-setup`, `macos`, `android`, `switch`,
 `3ds-3dsx` and the rest), the file's address at the release's tag, its
 size and its SHA-256. A release's address is GitHub's download redirect,
 not its API, which limits a machine to 60 calls an hour.
@@ -153,11 +162,13 @@ update.json, any build, headless too) and `CYBERWORLD_UPDATE_FROM` (the
 version the build counts as); a local `python3 -m http.server` with a
 made-up update.json and file tests the whole way, as this page's first
 check did. Android's app takes both as `GameActivity`'s string extras
-([below](#android)). Two more show what a host cannot reach by itself:
+([below](#android)). Other test settings cover specific installations.
 `CYBERWORLD_UPDATE_WAY=releases` (the copy updated from the releases
-page, the box's QR code with it) and `CYBERWORLD_UPDATE_PENDING=VERSION`
-(as if `settings.ini`'s `update_pending` said so, left as it is);
-`tests/scenarios/screens_update.py` plays both.
+page, the box's QR code with it), `CYBERWORLD_UPDATE_WAY=deb` (the
+Linux package, with a test manifest) and `CYBERWORLD_UPDATE_PENDING=VERSION`
+(as if `settings.ini`'s `update_pending` said so, left as it is) are in
+[the update scenarios](../devtools/scenarios.md). A headless game never
+starts a browser or package installer.
 
 ## Each copy's way
 
@@ -169,7 +180,8 @@ page, the box's QR code with it) and `CYBERWORLD_UPDATE_PENDING=VERSION`
 | Windows, the installer's copy (the .exe in the folder the installer wrote under `HKCU\Software\<app id>`) | Installs itself (`windows-setup`) | Downloads the new installer to `%TEMP%`, checks it, and as the game exits runs it with `/S /RUN`: per user, so no administrator's prompt, and a file the game downloads itself carries no Mark of the Web, so no SmartScreen. The installer waits up to ten seconds for the old .exe to be free, installs over it and starts the game (`windows/installer.nsi`) |
 | Installed by the itch app (`.itch/` beside it) | The itch app's | Nothing: the itch app updates it on its own |
 | Started by RecompLauncher (`RECOMPLAUNCHER=1`, any desktop copy) | None: no look, no Updates line | Nothing: the launcher installs every release over the game's folder ([RecompLauncher](recomplauncher.md)) |
-| The Flatpak, the .deb, the tar.gz's folder, Windows' zip | The download page | Opens the project's download page in the browser |
+| The Linux `.deb` | The desktop's package installer (`deb`) | Downloads and checks the package, then asks the desktop to open it. The player approves the upgrade there and restarts the game |
+| The Flatpak, the tar.gz's folder, Windows' zip, or a release missing this copy's file | The download page | Asks the browser to open the project's download page and keeps the release link and QR code available |
 | A PortMaster handheld whose launcher gives an update folder (`CYBERWORLD_UPDATE_DIR`: the 0.22.0 launcher on, with python3) | Installs itself (`portmaster`) | Downloads the port's zip into `ports/.cyberworld-update/`, checks it and writes `ready.txt` with its version; as the game ends, the launcher shows PortMaster's "keep the device on" message and runs `update.py` (below) |
 | A PortMaster handheld whose launcher is older than 0.22.0's (a folder copied over by hand keeps the launcher beside it), with python3 and `update.py` in the game's folder | Installs itself (`portmaster`) | Makes the update folder itself and downloads the port's zip there; as the game ends it becomes `update.py apply` (the launcher waits on it as on the game, its lines in `update.log`), which puts the new folder and launcher in place: the game closes, and the player starts the new version from the ports' list, the 0.22.0 launcher from then on ([below](#the-portmaster-port)) |
 | A PortMaster handheld without python3 | The releases page | Nothing: the note names the releases page, where the port came from |
@@ -181,11 +193,33 @@ page, the box's QR code with it) and `CYBERWORLD_UPDATE_PENDING=VERSION`
 | The PS5's app | Its store (Prospero Store) | Nothing: the note names Prospero Store, whose listing follows the releases, and the releases page |
 
 A download is placed only whole: its size the manifest's and its SHA-256
-the manifest's, over TLS from GitHub. A failed one is removed, and the
-next start removes what an earlier one left. The game ends the frame
-after the file is in place (`update_tick` sets the platform's quit, so
-the run, the settings and the statistics end as at any quit), and the
-exit handler starts the new version.
+the manifest's, over TLS from GitHub. A failed one is removed. For a
+self-update outside Android, the game ends the frame after the file is in
+place (`update_tick` sets the platform's quit, so the run, the settings
+and the statistics end as at any quit). The exit handler starts the new
+version where the system allows it.
+
+## The Linux Debian package
+
+`build.py`'s `deb()` installs the binary at
+`/usr/lib/cyberworld-endless/cyberworld-endless`. Only that executable
+takes this path, even on a desktop with several copies installed. The
+AppImage, Flatpak, itch app and RecompLauncher keep their own routes.
+Through 0.28.0 the release's `update.json` omitted the `deb` entry. If the
+entry is absent or incomplete, the box offers Open site.
+
+`update_install.c` uses the desktop's Downloads folder, as SAVES does.
+The worker writes a private temporary file there. After the size and
+hash checks it renames the file to `cyberworld-endless-VERSION.deb`,
+adding a number on a collision. The game never replaces a previous
+download or writes to the installation in `/usr`.
+
+DOWNLOADED keeps the game open. While the box is up it asks the desktop
+once to open the file. Hide leaves it in Downloads. In either case the
+box shows the name and **Open .deb** can open it again. If it moved or
+changed, the box offers a fresh download. Only a request the desktop
+accepts sets `update_pending`. The next start compares versions as for
+the other installers.
 
 ## Android
 

@@ -56,6 +56,7 @@ int party_core_boot(const uint8_t *rom, size_t size, unsigned frames);
  * (emu_rom_clean's, EMU_ROM_SIZE bytes), run to the battle's first Custom
  * screen; NULL, the reason in `why`, where it could not be */
 PartyCore *party_core_open(const uint8_t *rom, size_t size, const uint8_t *run_rom, const PartyBattle *b, char *why, size_t wn);
+bool party_core_take_call(PartyCore *pc, unsigned seat);
 void party_core_close(PartyCore *pc);
 
 /* One frame with each seat's keys (keys[0] the lead's pad) */

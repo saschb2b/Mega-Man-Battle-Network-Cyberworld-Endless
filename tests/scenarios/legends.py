@@ -9,7 +9,7 @@ guardian (forms.c, What a guardian pays). BN5's and BN4's ROMs beside BN6's."""
 HOME = '--scene home --run-depth 16 --seed 2'
 FREE = ('until', 'held=none', 600)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
-PAD = 'place 171 0 1; wait 10; hold UP+RIGHT 25'
+PAD = 'place 267 0 1; wait 10; hold UP+RIGHT 25'
 ON_LAYER = [('until', 'where=layer', 900), ('repeat', 'mash A 60', 'held=none', 30)]
 
 MANY = {
@@ -35,7 +35,16 @@ MANY = {
         NEEDS=('bn5',),
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --run-depth 18 --seed 2 --dev legend=22,god',
         STEPS=[
-            ('until', 'screen=battle', 20000),
+            ('until', 'staging=approach', 20000),
+            ('expect', 'vignette=clear'),
+            ('repeat', 'wait 5', 'vignette=dark', 50),
+            ('until', 'card=grand', 300),
+            ('expect', 'vignette=clear'),
+            ('expect', 'staging=pose'),
+            ('expect', 'camera=arena'),
+            ('expect', 'barrier=shut'),
+            ('expect', 'met=beside'),
+            ('until', 'screen=battle', 2400),
             ('expect', 'guardian~NebulaGrey'),
             ('expect', 'guardianhp=2500'),
             ('expect', 'guardianfought~version 1'),

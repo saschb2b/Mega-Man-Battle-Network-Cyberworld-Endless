@@ -1,4 +1,4 @@
-/* The ROM's pictures on the second screen (second_art.c): drawn from the
+/* Chip pictures shared by the PET, Den and second screen: drawn from the
  * player's ROM as the game runs, never kept in a file (AGENTS.md). */
 #ifndef CW_SECOND_ART_H
 #define CW_SECOND_ART_H

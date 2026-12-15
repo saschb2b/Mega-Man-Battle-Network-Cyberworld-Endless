@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "archive_batch.h"
 #include "director_courier.h"   /* (Lan's HP's courier, another part) */
 #include "director_gate.h"   /* (its Net Square gate, another) */
 #include "director_jobs.h"   /* (jobs at home, its other part) */
@@ -15,6 +16,19 @@
 /* Whether the exit MegaMan steps on now leads home: an act's guardian
  * deleted, on the act's last layer (not the short net's Nest). */
 bool home_due(void);
+void partner_home(void);
+/* After the greeting, once on the free field before the home checkpoint. */
+void home_recover(void);
+void den_pond_home(void);
+void home_den_visit(void);
+void home_den_frame(void);
+bool home_in_den(void);
+uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
+void home_den_describe(FILE *f);
+
+/* Furnish the homepage and name the current bay on the map. */
+bool home_hp_install(int acts);
+const char *home_hp_label(void);
 /* The exit's warp turned home, the next act's first layer built and
  * `beaten` the guardian deleted on the way: the run's town and Lan's house
  * installed, his PC's jack-in to Lan's HP, Lan's HP with the next act's
@@ -101,14 +115,15 @@ void home_lab_describe(FILE *f);
 void home_spar_visit(void);
 void home_spar_frame(void);
 void home_spar_describe(FILE *f);
-/* The chip archive's Mr.Prog (archive_prog.c; docs/game/meta/archive.md):
- * a visit of Lan's HP begins, his words written with the spares the
- * archive lacks, and he there but in the week's net; each frame at home,
- * a chip picked sent (taken from the Pack, its code kept in the profile,
- * the run saved again) and his word on it, his list written again as the
- * Pack changes; and in words, in Lan's HP (`archive prog|none kinds K
- * pack P offers N`), reads only */
+/* The chip archive's Mr.Prog (archive_prog.c, docs/game/meta/archive.md).
+ * Install his choices at home and refresh them as the Pack changes.
+ * Absent from the week's net. */
 void home_archive_visit(void);
+/* Once after an act, before the home checkpoint. Only news is restored
+ * on CONTINUE, never the action that moved the chips. */
+void home_archive_collect(void);
+ArchiveReport home_archive_report(void);
+void home_archive_resume(ArchiveReport report);
 void home_archive_frame(void);
 void home_archive_describe(FILE *f);
 /* The place's name for the map's label: Lan's HP, his house or room,
@@ -120,6 +135,7 @@ bool home_indoors(void);
 /* What A reads ahead of Lan where home's place answers instead of BN6
  * (home_places_check); NULL elsewhere. */
 const char *home_check(void);
+bool house_tv_playing(void);
 /* Whether A ahead of Lan talks to a keeper across a counter (AsterLand's
  * clerk and SubChip seller, home_places_counter): their talk's archive and
  * script. */
@@ -153,6 +169,10 @@ void home_describe_pos(FILE *f);
  * layer's arrival; home_entered after the game enters a map (its portals'
  * flags). */
 void home_update(void);
+/* December outdoors (snow_steps.c), the trail and the first visit. */
+void home_snow_update(void);
+void home_snow_talk(void);
+int home_snow_count(void);
 void home_entered(void);
 
 /* A CONTINUE at home, before its state loads: the town and Lan's house

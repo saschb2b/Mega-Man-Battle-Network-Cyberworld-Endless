@@ -15,9 +15,11 @@ def data(hp, rows):
         ('until', 'battle=guardian', 4000),
         ('until', 'screen=reward-pick', 6000),
         ('expect', 'pick=draft'),
-        ('expect', f'hp={hp}/{hp}'),
+        ('expect', f'hp=100/{hp}'),
         ('expect', f'pickrows={rows}'),
         ('expect', 'offers~bugfrags'),
+        ('until', "place=Lan's HP", 3000),
+        ('until', f'hp={hp}/{hp}', 900),
     ]
 
 
@@ -34,8 +36,13 @@ MANY = {
         ('until', 'battle=guardian', 6000),
         ('until', 'exitpad=open', 6000),
         ('until', 'layer=11', 2400),          # his pad leads down
+        # The next layer is built during jack-out. The pad's flag still
+        # belongs to the first Nest until BN6 enters the second map.
+        ('until', 'held!~warp', 900),
         ('expect', 'scene=emu'),
         ('expect', 'area=the Cybeast Nest'),
+        ('expect', 'guardian~waiting'),
+        ('expect', 'barrier=shut'),
         ('expect', 'exitpad=shut'),           # the second stands
         ('expect', 'navis=1'),
     ]),

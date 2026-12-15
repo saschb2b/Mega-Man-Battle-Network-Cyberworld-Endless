@@ -7,8 +7,8 @@
  * .3dsx), A on that line downloads it, checks its SHA-256, and the game
  * ends and starts again as the new version (on Android, Android's
  * installer ends it and puts the new one in place; the 3DS's is started
- * again from the Homebrew Launcher); elsewhere the line says where it
- * comes from.
+ * again from the Homebrew Launcher). The .deb goes to Downloads for
+ * the desktop's installer. Elsewhere the line says where it comes from.
  * On by default (the owner's call, 2026-11-14), Options' Updates line and
  * settings.ini's `updates = off` switch it off. Nothing is sent but the
  * request for that one file.
@@ -18,7 +18,8 @@
  * version this build counts as); on Android, the same names as
  * GameActivity's string extras. And what a host cannot reach by itself:
  * CYBERWORLD_UPDATE_WAY=releases (this copy updated from the releases
- * page, the box's QR code with it), CYBERWORLD_UPDATE_PENDING=VERSION (as
+ * page, the box's QR code with it), or deb (Linux's package in Downloads),
+ * CYBERWORLD_UPDATE_PENDING=VERSION (as
  * if settings.ini's update_pending said so, left as it is). */
 #ifndef CW_UPDATE_H
 #define CW_UPDATE_H
@@ -29,15 +30,19 @@
 /* Where it stands: nothing (none found, not looked, or switched off), a
  * newer version found, its download under way, failed, or done and in
  * place (the game ends at the next tick and starts it; on Android, in
- * the hands of Android's installer, which ends the game itself) */
-typedef enum { UPDATE_IDLE, UPDATE_FOUND, UPDATE_GETTING, UPDATE_FAILED, UPDATE_READY } UpdateState;
+ * the hands of Android's installer, which ends the game itself). A
+ * DOWNLOADED package still needs the player's OK outside the game. */
+typedef enum { UPDATE_IDLE, UPDATE_FOUND, UPDATE_GETTING, UPDATE_FAILED, UPDATE_READY, UPDATE_DOWNLOADED } UpdateState;
+typedef enum { UPDATE_TRANSFER, UPDATE_WRITE, UPDATE_CHECK, UPDATE_MISSING } UpdateFailure;
 
 /* How this copy is updated: by the game itself, from the download page
  * in the browser, from the releases page by hand (a PortMaster handheld
  * whose launcher cannot put it in place, the 3DS's CIA, the Vita: no
  * browser), by the itch app that installed it, or from the console's
- * store (the PS5's Prospero Store) */
-typedef enum { UPDATE_WAY_NONE, UPDATE_WAY_INSTALL, UPDATE_WAY_PAGE, UPDATE_WAY_RELEASES, UPDATE_WAY_ITCH, UPDATE_WAY_STORE } UpdateWay;
+ * store (the PS5's Prospero Store), or by opening the checked .deb */
+typedef enum {
+	UPDATE_WAY_NONE, UPDATE_WAY_INSTALL, UPDATE_WAY_PAGE, UPDATE_WAY_RELEASES, UPDATE_WAY_ITCH, UPDATE_WAY_STORE, UPDATE_WAY_DEB
+} UpdateWay;
 
 /* A frame of the title's, or of Options' over anything (title_version.c,
  * options.c): the first starts the look (settings.ini read by then); a
@@ -51,6 +56,8 @@ bool update_on(void);
 void update_set_on(bool on);
 
 UpdateState update_state(void);
+/* The reason for UPDATE_FAILED. */
+UpdateFailure update_failure(void);
 UpdateWay update_way(void);
 /* Whether the game, where it installs one, starts the new version itself
  * as it ends (the 3DS's .3dsx is started again from the Homebrew Launcher) */
@@ -64,9 +71,10 @@ int update_percent(void);
 bool update_line_shown(void);
 /* ... once a start, when Options opens with it: its cursor goes there */
 bool update_line_first(void);
-/* A on the line: the download begun, or the download page opened; false
- * where it does nothing (the itch app's, a handheld's releases page) */
+/* Start the download or ask the desktop to open the site or checked package. */
 bool update_press(void);
+/* The checked package's name in Downloads, or "" where none. */
+const char *update_package_name(void);
 
 /* The newer version's changes: its CHANGELOG section as update.json has
  * it, a paragraph a line, a headline marked "# " ("" where it has none) */

@@ -12,7 +12,7 @@
 /* the cells a name of BN6's text codes takes: a glyph each, to its first command (0xE5 on) */
 int xchips_cells(const uint8_t *s, size_t n);
 
-/* the cell the series' own shortening drops from chip `index` of game `game` (5 or 4) as BN6's codes spell it, -1 where
+/* the cell the series' own shortening drops from chip `index` of game `game` (5 or 4, or 6 for a VP family) as BN6's codes spell it, -1 where
  * the chip has none listed */
 int xchips_cells_cut(int game, int index);
 

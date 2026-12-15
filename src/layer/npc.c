@@ -28,6 +28,7 @@
 #include "mapslot.h"
 #include "npc_sprite.h"
 #include "rom.h"
+#include "script_kit.h"
 
 /* A navi's radius (the game's is 4 units; a panel is 32), for talking and
  * collision both: with MegaMan's facing probes widened (npc_reach_install)
@@ -46,6 +47,15 @@ static int floor_place(uint8_t *s, int x, int y, int z) {
 	};
 	memcpy(s, c, sizeof c);
 	return (int)sizeof c;
+}
+
+uint32_t npc_trigger(int flag) {
+	static TextArchive t;
+	ta_begin(&t);
+	ta_script(&t);
+	ta_flag_set(&t, flag);
+	ta_end(&t);
+	return ta_commit(&t);
 }
 
 uint32_t npc_mystery(int index) {
@@ -147,18 +157,6 @@ uint32_t npc_mark(int category, int index, int x, int y, int z, int anim, int go
 		0x14, (uint8_t)x, (uint8_t)(x >> 8), (uint8_t)y, (uint8_t)(y >> 8), (uint8_t)z, (uint8_t)(z >> 8),
 	};
 	return idle_and_write(s, 17, gone_flag);
-}
-
-uint32_t npc_floor_mark(int category, int index, int x, int y, int anim, int gone_flag) {
-	uint8_t s[48] = {
-		0x08,
-		0x25, (uint8_t)index, (uint8_t)(category * 4),
-		0x16, (uint8_t)anim,
-		0x0A, 0x00,   /* no collision radius */
-		0x1F,
-		0x0E,         /* nothing to talk to */
-	};
-	return idle_and_write(s, 10 + floor_place(s + 10, x, y, 0), gone_flag);
 }
 
 /* Script `s`'s first `n` bytes, then a loop setting animation `anim`

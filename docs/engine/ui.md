@@ -3,7 +3,7 @@ type: Style Guide
 title: "The PET's screens: Battle Network's rules"
 description: "BN6's PET screens' rules measured from Gregar (band, windows, information box, cursor, motion, keys, letters, colours) and what the engine's own screens (the Jukebox, Options and its pages and scene, Trade Central) take from them through `pet_look.c`."
 tags: [engine, ui]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T19:52:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
 ---
 
 # The PET's screens: Battle Network's rules
@@ -73,6 +73,32 @@ kind, each with its own look:
 | One screen names its key: the one that does something a player would not guess | E-Mail's `START:SORT`, the key white, the action orange |
 | A screen that waits for a press says so in words | RESULT's `PRESS (A) BUTTON` |
 | Yes and No are asked in the chat box: both words in the chat font, the green triangle before the one chosen, neither coloured | A Chip Trader's "Insert 3 BtlChips?"; "Quit the Navi Customizer?" |
+
+### Keys in play
+
+The owner's call on 15 December 2026 applies to new screens and to
+prompts touched during a rework. Show the input where the player is
+already looking. Keep the playfield clear of instruction boxes.
+
+- **Movement.** Reuse the PET arrows in `pet_look.h`. Anchor them to
+  the moving actor, on the sides it can go. The handling and drawing
+  share a single check. In [Pond Rally](../game/den-minigames/games.md#pond-rally)
+  the middle lane shows both arrows. The top has only Down, the bottom
+  only Up. Hide them during a wipe, lane change, burst or result.
+  The bound fire key appears at the muzzle when a shot is possible.
+- **Timing.** Put the bound key at the target. In Gem Dig, marks converge
+  under the pick, the key lifts and lights during the scoring window and
+  clears on the first tap or when the window closes. A colour change alone is easy to miss.
+- **Hotkeys.** A compact key face belongs beside the action in a menu
+  or in the existing header for Quit and Again. Use `controls_prompt.h`
+  and measure the result. Take the live Controls binding for the last
+  device, including remaps. A bare A in a sentence can be a chip code.
+  On a PET page with an existing description, `control_info` reads
+  `{A}`, `{B}` and `{<>}` as key faces and page arrows.
+- **Review.** Play the approach, the unavailable state, the first
+  legal frame, both extremes and the return. Check moving poses at
+  240x160 with a pad and a keyboard. A held key must never confirm the
+  next choice. Keep the score, moving actor and focus clear throughout.
 
 ## The cursor and the one action
 
@@ -240,10 +266,14 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   dimmed with LOCKED in PLAIN's place; ChipFolder's SELECT pop-up for a
   look's copy (SELECT on its band, its rows in capitals), its question in the INFORMATION box with Yes and No behind
   the green triangle, No chosen; `L/R:PALETTE` on the band.
-- One key's hint on the band where the key does something unguessed:
-  the Jukebox's `START:REPEAT` (the mode), Options' `START:DEFAULT` (a
-  page's lines back, on pages that have such lines), the reconnect
-  wait's `B:GO HOME` (leaving the Square). None at the foot.
+- Options' `START:DEFAULT` (a page's lines back) and the reconnect wait's
+  `B:GO HOME` (leaving the Square) each take the band's one hint.
+- The [Jukebox](../game/pet.md#the-jukebox) leaves the band to its title.
+  The owner found the count and mode hard to read across its stripes.
+  The left panel shows collection totals while browsing, then the current
+  recording and its meters. The mode stays below that panel with its
+  START key. The whole control takes a tap. It is absent from an empty
+  collection and the den's song picker.
 - Pages turn by L and R under green arrows: the Jukebox's sections,
   Options' three pages (Display, Audio, Game: no hub above them, as
   Valhalla's tabs and Forza's LB and RB turn,

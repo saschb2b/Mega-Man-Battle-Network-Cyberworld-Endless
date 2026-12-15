@@ -33,6 +33,8 @@ void director_before_boot(void);
  * MegaMan is in Lan's HP. */
 bool director_in_town(void);
 bool director_in_hp(void);
+/* World height of the home floor for a CONTINUE or a dev placement. */
+int director_hp_height(int x, int y);
 /* Where Lan or MegaMan is at home: "Lan's HP", or the town's name. */
 const char *director_place_name(void);
 /* The first older portal open in Lan's HP (docs/world/home/going-back.md): its
@@ -47,6 +49,9 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
+/* Lan's footprints in December, on the exposed pavement. */
+void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
+void director_house_tv(uint32_t *px);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */
@@ -57,6 +62,7 @@ int director_home_ways(DirectorWay *out, int most);
  * party core, party_play.h) over: won or not, MegaMan's HP left written
  * into the run, and the guardian's course on as after a fight of its own;
  * HP 0, he was deleted, and the run ends as a deletion ends it */
+void partner_end_battle(bool won, bool guardian);
 void director_party_over(bool won, int hp);
 bool director_on_layer(void);
 /* The guardian whose battle runs (his navi index, guardians.h), 0 in any
@@ -92,6 +98,7 @@ void director_see(void);
 void director_draw_map(void);
 /* The layer's Mystery Data counters over the picture, a few seconds after L. */
 void director_draw_counts(void);
+void director_draw_archive(void);
 /* ... the picture's row under them while they show, else 0 */
 int director_counts_bottom(void);
 /* The run's reward pick (reward_pick.h): a pick's flag as its script set
@@ -144,6 +151,11 @@ uint32_t director_lab_after(uint32_t keys);
  * Practice at home): up over the held game, its keys a frame, its
  * picture, the keys the game gets after it (none held as it left, until
  * let go), and shut as the scene leaves */
+bool director_den_shown(void);
+void director_den_keys(uint32_t keys);
+void director_draw_den(void);
+uint32_t director_den_after(uint32_t keys);
+void director_den_shut(void);
 bool director_spar_shown(void);
 void director_spar_keys(uint32_t keys);
 void director_draw_spar(void);
@@ -167,8 +179,8 @@ void director_megaman_hp(int *hp, int *max);
  * in the core's frame `px` (240 x 160, the core's own pixels), and its
  * phase, par, banner and command menu over the picture. */
 void director_tint_board(uint32_t *px);
-/* A Glitch layer's glitches over the core's frame `px`, read-only: rows
- * torn, blocks slipped, colours turned (glitch.c, docs/game/glitch-layer.md) */
+/* The Glitch layer's tears and its copy over the core's frame `px`
+ * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
 void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
 /* The rival's duel: its clock against ProtoMan's time, in battle (docs/game/rival.md). */
@@ -375,5 +387,7 @@ extern int director_debug_area;
 void director_net_biome_arg(const char *v);
 /* --talk: chats to open at given frames (director_dev.c) */
 extern const char *director_dev_talks;
+/* --dev recordings shows the complete list for headless PET screenshots. */
+extern bool director_dev_recordings;
 
 #endif

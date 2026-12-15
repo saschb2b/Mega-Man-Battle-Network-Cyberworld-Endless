@@ -1,19 +1,20 @@
 ---
 title: Lan's HP
-summary: Lan's HP is BN6's own homepage map used as the run's warp zone: every jack-in lands there, and its pink pad's ROUTE screen holds every way: into the next act, and back to areas already won.
+summary: Lan's HP is the run's home base. The pink pad leads to the next act and back to areas already won. The side paths lead to services, the Net Square and the Virus Den.
 categories: Home
-sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/GUIDE.md
+sources: docs/world/home/lans-hp.md, docs/world/home/going-back.md, docs/world/home/square-gate.md, docs/world/home/jobs.md, docs/world/home/second-screen.md, docs/game/battle-lab.md, docs/game/virus-partner.md, docs/GUIDE.md
 image: shots/home-hp.png
-caption: MegaMan before the row along the back left wall, from the town's Mr.Prog to the chip archive's
+caption: The upper walk in Lan's HP
 infobox:
   Kind: Warp zone
-  Map: BN6's Lan's HP, whole
-  Ways on: The pink pad and up to two links
-  Ways back: Two links, each once a visit
+  Map: Lan's HP
+  Ways on: ROUTE at the pink pad
+  Ways back: The second page of ROUTE
+  Virus Den: The blue ring beside Mettaur after the BtlrCard
   Online: The gate to the [[Net_Square]]
   Since: {{v|0.11.0}}
 ---
-**Lan's HP** is MegaMan's homepage and the run's warp zone: every jack-in lands on its blue pad, and after each [[Acts|act]] its pink pad holds every way: on to the next act, and back to the areas won. It is BN6's map as it stands, with its tiles, its link markers and the homepages' song. BN6's people and Mystery Data are left out, and where its pads and links lead is the run's.
+**Lan's HP** is MegaMan's home base at jack-in and after each [[Acts|act]]. A boardwalk connects the blue arrival pad to the pink pad for the next act. Three crossings lead to the services around it.
 
 ## The ways on
 
@@ -56,13 +57,13 @@ Each way back opens once a visit and costs a notch of the Net's clock: a tenth m
 
 ## Jacking out
 
-R asks BN6's "MegaMan, jack out?". Yes, or the blue pad, sets Lan down at his PC in his room, and the PC jacks MegaMan back in to the blue pad. Outside the front door is [[Central_Town]].
+Press R or use the blue pad at the start of the boardwalk to jack out to Lan's PC. Outside the front door is [[Central_Town]].
 
 ## The town's Mr.Prog
 
 ![The Mr.Prog on a new request: what it asks and pays](shots/home-courier-offer.png)
 
-While the town holds something for this visit, a Mr.Prog stands at the near end of the row along the back left wall, BN6's "!!" burst over his head. The Battle Lab's Navi, the sparring HeelNavi ([[Virus_Battler#Practice]]) and the [[Chip_archive|chip archive]]'s Mr.Prog stand in that row beside him. He speaks only when spoken to, and names what waits and where, the most valuable first:
+When there is news from town, a Mr.Prog stands by the request board at the first crossing with a !! over his head. Across the walk is the [[Chip_archive|chip archive]]. The courier lists what is waiting and where, most valuable first.
 
 - A request held from the last visit: he settles it himself in the asker's name. He hands over the pay, takes a Bring request's chip to the NetBattler and brings the trade back, or passes on the asker's word where the request was not done. The asker still settles it in town for whoever goes there first.
 - The new requests posted, by place, with what each asks and pays.
@@ -74,7 +75,7 @@ He relays the town's posts and the shop's stock, never the net ahead. Once heard
 
 ![The gate asks, the NetPass's stamps over it](shots/online-gate.png)
 
-BN6's great white teleporter stands on the free floor at the room's front, a Mr.Prog keeper beside it. It is the way to the Net Square: going online is a place in the HP, not a menu.
+The lower path at the middle crossing leads to the white teleporter between two WELCOME signs. A Mr.Prog looks after the gate to the Net Square.
 
 Stepping on the gate asks first. The first time a server is used, the keeper says plainly what that server sees (the PET's address, the player's name and MegaMan as he is) and asks "SO! GO ONLINE?"; with no name chosen yet, he asks for one before that. After that it is MegaMan who asks, "To the Net Square,Lan?", each time. While he asks, a strip over the screen shows the [[NetPass]]'s four stamps, so the player sees what this visit opens before answering.
 
@@ -82,9 +83,13 @@ Yes saves the run where MegaMan stands, and he is warped to the Square once the 
 
 Talked to, the keeper says where the gate leads and changes it: the official Square, another server by its address, or the player's name.
 
+## The Virus Den
+
+The [[Virus_Battler]] gives MegaMan the BtlrCard. The last lower branch before the pink pad then grows into a landing with a blue ring beside Mettaur. Follow **To Virus Den** onto the ring, or talk to Mettaur. The matching ring on the grass and R both return MegaMan to that landing. Visiting the den leaves every route available.
+
 ## Others who stand there
 
-Once a profile's battle data on three virus families is complete, a Navi of Dad's lab stands in the HP and opens the [[Battle_Lab]].
+The stairs lead to the [[Battle_Lab]] once the profile has battle data on three virus families. Across the upper walk, the HeelNavi offers [[Virus_Battler#Practice|practice]] after MegaMan gets the card.
 
 ## Notes
 

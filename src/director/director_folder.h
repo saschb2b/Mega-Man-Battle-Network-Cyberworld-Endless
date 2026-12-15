@@ -8,6 +8,19 @@
 
 #include "flags.h"
 
+/* partner_folder.c and partner_words.c */
+/* The same destination before a Team change and on confirmation.
+ * slot is zero-based across the three folders, -1 for the Pack. */
+typedef struct {
+	int slot;
+	uint16_t entry;
+	bool in_use;
+} PartnerPlace;
+PartnerPlace partner_place(void);
+int partner_matches(int slot, int code);
+void partner_equip(void);
+void partner_start_battle(void);
+void partner_words(void);
 void folder_now(uint16_t folder[BN6_FOLDER_ENTRIES]);
 void folder_made_save(void);
 void folder_made_load(void);

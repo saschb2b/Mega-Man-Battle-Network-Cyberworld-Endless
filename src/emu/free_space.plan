@@ -28,6 +28,7 @@ FREE_BLOCKERS          +0x000700  +0x0012E0  end  blockers.c                engi
 FREE_CHIP_PAS          +0x001300  +0x001700  end  xchips_code.c             rom/chips-code.md           BN6's Program Advances' list grown with BN5's: their recipes, then the list
 FREE_CHIP_AI           +0x001700  +0x001740  end  darkinvs.c                engine/emulation/memory.md  the player's chip AI's stub
 FREE_SWAP_RETURN       +0x001740  +0x001760  end  battle_swap.c             rom/navis.md                where the swap's spawn returns mid-battle: a hook
+FREE_PARTNER           +0x001760  +0x001780  end  partner_call.c            rom/virus-battler.md        the call chip's attack entry and the native summon return
 FREE_NCP               +0x001800  +0x002800  end  xncp.c                    rom/navicust.md             BN6's NaviCust programs' tables grown for program 48, BN5's SoulT+1: its routine and shapes, the list's stub, the effects, codes and records
 
 # (the layers' regions sized by their largest, November 2026: the tile
@@ -102,6 +103,10 @@ FREE_MAP_BACKDROPS     +0x286000  +0x2A6000  end  xbackdrop.c               mult
 FREE_FLAME             +0x2A6000  +0x2A7000  end  xnavi.c                   game/meta/bn6-darkchips.md  BN6's own flame of darkness
 FREE_VENUE             +0x2A7000  +0x2BA000  end  xnavi_venue.c             game/tournament.md          BN4's tournament venue on a tournament's ring: its hologram projector, the venue's by the tournament's rank (0x1000; BN4's list-7 0x01, 0x23 or 0x30, 1,316 bytes at most), listed at Gregar's list-7 0x7D, then a Navi's hologram, his overworld sprite with every palette turned cyan (0x12000, the largest KnightMan's), listed at list-7 0x0D; one of each at a time, set as its layer begins and again once a CONTINUE's state is back
 FREE_BASS_SPRITE       +0x2BA000  +0x2CAC00  end  xnavi_sprites.c           multirom/navis.md           BN5's Bass's battle sprite (67,606 bytes: the largest Navi's), at list 2's 0x33
+FREE_HP_GARDEN         +0x2CAC00  +0x2D6C00  end  hp_map.c                  world/home/lans-hp.md      Lan's HP's tiles, colours and map
+FREE_HP_WALLS          +0x2D6C00  +0x2D9C00  end  coords.c                  world/home/lans-hp.md      Lan's HP's walls and its two working pads
+FREE_DEN_GARDEN        +0x2D9C00  +0x2DF000  end  hp_map.c                  game/virus-partner.md       The Virus Den's meadow and return landing
+FREE_DEN_WALLS         +0x2DF000  +0x2E1000  end  coords.c                  game/virus-partner.md       The Virus Den's clearing and shoreline
 FREE_BN4_SOUL_LOOK     +0x2E1000  +0x2FB000  end  soullook.c                multirom/bn4-souls.md       BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are
 FREE_NEBULA_GREY_ART   +0x2FB000  +0x320000  end  xnavi_install.c,xnavi_sprites.c  multirom/navis.md  BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites
 FREE_BN4_CHIP_SPRITE   +0x320000  +0x32F000  end  xnavi_bn4_chip.c          multirom/bn4-chips.md       a BN4 Navi chip's Navi's battle sprite as the chip is used, one room (the largest of the moved Navis', GutsMan's, 60,988 bytes); in the world zone, the one with room left

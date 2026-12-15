@@ -56,8 +56,8 @@
  * frame): a Recovery Mr. Prog keeps his patch (session 75). */
 #define LAYER_HP_FULL_FLAG     0x1464
 /* MegaMan's HPMemory is at BN6's cap (BN6_HP_MEMORY_LIMIT; the director
- * keeps it each frame): a guardian's Guardian Data gives none, its heal
- * kept (issue 967). */
+ * keeps it each frame): Guardian Data skips its HPMemory
+ * (issue 967). The act's full heal comes at home. */
 #define LAYER_HP_CAPPED_FLAG   0x14DF
 /* A navi of the layer has told its security cube's P-Code (issue #45). */
 #define LAYER_PCODE_FLAG       0x1465

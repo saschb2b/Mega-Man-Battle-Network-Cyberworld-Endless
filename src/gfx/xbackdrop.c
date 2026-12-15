@@ -543,6 +543,14 @@ void xbackdrop_map(int area) {
 	if (k >= 0 && k < XAREAS_MAX && M.area[k].ok) map_point(k, true);
 }
 
+void xbackdrop_home(int group, int number, int other) {
+	MapTables t;
+	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, group, &t)) return;
+	uint32_t n = (uint32_t)number, k = (uint32_t)other;
+	emu_write32(t.records + 4 * n, entry_at(R.data, t.records, k));
+	emu_write(t.scroll + 16 * n, R.data + (t.scroll - BUS) + 16 * k, 16);
+}
+
 bool xbackdrop_map_vram(int group, int number, uint32_t *lo, uint32_t *hi) {
 	MapTables own;
 	if (!R.data || !R.layout || !R.layout->map_anims || number < 0

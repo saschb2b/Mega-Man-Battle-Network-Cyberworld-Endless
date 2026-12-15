@@ -3,7 +3,7 @@ type: Tool
 title: "Tile test: clean tiles in every area"
 description: "`python3 build.py tiles [SEEDS]` runs the atlas over every area and layout, lists each area's breaks in its picture, tiles drawn off and seams per 100 panels with reasons, and fails where a layer got worse than the baseline."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T20:03:29Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 ---
 
 # Tile test: clean tiles in every area
@@ -979,6 +979,20 @@ commit already. A stale baseline, written again with BN4's areas'
 polish (their BN6 and BN5 layers the same as before, byte for byte).
 After a change to what seeds make, write it again (`--baseline`) once
 the areas' pictures are looked over.
+
+The [guardian passage](../game/bosses/sequence.md) changed the 78
+depth 3 arena samples on 15 December 2026. On those whole floors the
+seams went from 9,722 to 10,158, breaks from 11,915 to 12,368 and
+nicks from 5,518 to 5,681. The 78 maps and their joins were checked
+before recording those floors again. The other 220 stayed as they were.
+
+The [Seaside waterfront](../world/level-design/generator.md) changed
+the six Seaside floors. On its two route samples, the floor grew from
+210 and 208 panels to 268 and 266, seams from 96 and 91 to 117 and 109.
+Both have fewer seams per panel. Over the same 54 layers as the floor
+comparison the count per 100 panels went from 51.6 to 37.3 seams,
+104.7 to 73.2 breaks and 29.8 to 18.8 nicks. The six new pictures and
+their joins were checked before keeping their counts.
 
 The check sees the classes' picks, not what is pasted over them (pads,
 emblems, stairs, props), so look over the pictures too. To see why a tile

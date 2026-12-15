@@ -319,7 +319,8 @@ def error(exc):
 def chip_valid(chip, code):
     """A chip id of BN6's tables as a game with BN5 grows them (to 511) and
     a code (A..Z, * as 26); whose chip it is, chip_bn5 says."""
-    return 1 <= chip <= SPEC["chip_last"] and 0 <= code <= SPEC["code_last"]
+    # Den calls travel with a battle folder only (xchips_partner.h).
+    return 1 <= chip <= SPEC["chip_last"] and not 768 <= chip < 942 and 0 <= code <= SPEC["code_last"]
 
 
 def chip_bn5(chip):

@@ -319,6 +319,7 @@ static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p,
 /* The obstacles' sprites, first: one that could not load would stand as
  * noise in its pocket's mouth. */
 static void blocker_sprites(NpcList *npcs) {
+	if (layer.arena_gate.kind == BLOCK_ARENA) npc_need_sprite(npcs, 7, CYBERBARRIER_SPRITE);
 	for (int b = 0; b < layer.nblocks; ++b) {
 		int cat, idx;
 		blocker_sprite(b, &cat, &idx);
@@ -558,8 +559,7 @@ static void install_begin(Install *in) {
 }
 
 /* The exit (or return) pad: the game's own warp pad, trigger cells taking
- * warp 1, and a teleport pair's, warps 2 and 3 to each other; a guardian's
- * exit shows once the guardian is beaten */
+ * warp 1. An arena with a cyberbarrier shows the pad beyond it from the start. */
 static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
 	int pad = o->type == OBJ_EXIT ? SPR_EXIT_PAD : SPR_RETURN_PAD;
 	in->out->exit_x = wx; in->out->exit_y = wy;
@@ -575,7 +575,7 @@ static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
 		return;
 	}
 	if (in->npcs.n < 32)
-		in->npcs.script[in->npcs.n++] = layer.boss_layer || layer.dark ? npc_sealed_pad(7, pad, wx, wy, wz, LAYER_EXIT_OPEN_FLAG)
+		in->npcs.script[in->npcs.n++] = layer.boss_layer || layer.dark ? npc_sealed_pad(7, pad, wx, wy, wz, layer_block(ARENA_SLOT) ? 0 : LAYER_EXIT_OPEN_FLAG)
 			: npc_prop(7, pad, wx, wy, wz, 0);
 }
 

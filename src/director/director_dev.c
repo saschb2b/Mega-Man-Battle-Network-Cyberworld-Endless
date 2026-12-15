@@ -63,6 +63,7 @@ void director_dev_place(int x, int y, int face) {
 	emu_write32(BN6_PLAYER_Y, (uint32_t)y << 16);
 	emu_write32(BN6_PLAYER_NEXT_X, (uint32_t)x << 16);
 	emu_write32(BN6_PLAYER_NEXT_Y, (uint32_t)y << 16);
+	if (director_in_hp()) emu_write32(BN6_PLAYER_Z, (uint32_t)director_hp_height(x, y) << 16);
 	if (face >= 0 && face < 8) { emu_write8(BN6_PLAYER_FACING, (uint8_t)face); emu_write8(BN6_PLAYER_ANIM, (uint8_t)face); }
 }
 

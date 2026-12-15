@@ -9,6 +9,14 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+#define BN6_HOUSE_TV_CHECK    0xF3        /* Lan's house, coordinate section 3 (docs/rom/world.md) */
+
+/* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native
+ * tracks run through the rim tiles of both pads. */
+#define BN6_HP_RIM_BANK       8
+#define BN6_HP_TRACK_EDGE     9
+#define BN6_HP_TRACK_CENTRE   10
+
 /* Judge Tree Comp 3, the first band of its second plane (docs/rom/net-maps.md, Judge Tree). */
 #define BN6_JUDGE_TREE_W 27
 #define BN6_JUDGE_TREE_H 20
@@ -89,6 +97,8 @@
 #define BN6_SNOW_FRAME        0x0804D4C5u /* the snow's frame routine (Falzar sub_804C700, Thumb) */
 #define BN6_SNOW_END          0x0804D4E1u /* ... its end, BG3 off (Falzar sub_804C71C, Thumb) */
 #define BN6_SNOW_WORD         0x00000000u /* the word BN6's own re-entry passes: no fade, its gusts' sound (0x1D9) now and then */
+#define BN6_TOWN_BIRD         0x16        /* list 7, the bird statue and its flower bed (object 0x16) */
+#define BN6_TOWN_TREE         0x51        /* list 7, both of Central Town's trees (objects 0x7D and 0x7E) */
 #define BN6_SNOW_FLAG         0x0A9B      /* the event BN6's Central Town snows under */
 #define BN6_EFFECT_SLOT       0x0200A6A0u /* the map's effect slot (bn6f eStruct200a6a0): +0 1 while armed, +4 its frame routine */
 #define BN6_EFFECT_ARMED      0x00

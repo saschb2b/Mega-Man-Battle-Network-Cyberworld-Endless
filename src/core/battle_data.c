@@ -12,6 +12,15 @@
 
 static DataTally T;
 
+PartnerRun *partner_run(void) { return &T.partner; }
+
+static bool read_tally(DataTally *t) {
+	if (save_read_blob("run.data", DATA_MAGIC, t, sizeof *t)) return true;
+	/* Profiles and checkpoints made before the den have no companion. */
+	memset(t, 0, sizeof *t);
+	return save_read_blob("run.data", DATA_MAGIC, t, offsetof(DataTally, partner));
+}
+
 static int sum255(int a, int b) { return a + b > 255 ? 255 : a + b; }
 
 static bool known(int family) { return family > 0 && family < DATA_FAMILIES; }
@@ -44,19 +53,21 @@ void battle_data_save(void) {
 
 void battle_data_begin(uint32_t seed) {
 	DataTally left;
-	if (save_read_blob("run.data", DATA_MAGIC, &left, sizeof left) && left.seed && left.seed != seed) {
+	if (read_tally(&left) && left.seed && left.seed != seed) {
 		fold(&left);
+		partner_record(&left.partner, PET_LEFT);
 		profile_save();
 	}
 	memset(&T, 0, sizeof T);
 	T.seed = seed;
+	partner_choose(profile.last_partner, profile.partner_code);
 	/* (at once: the tally left is counted, and not to be read again) */
 	battle_data_save();
 }
 
 void battle_data_load(uint32_t seed) {
 	/* (none, a run saved before its tally: from here on) */
-	if (!save_read_blob("run.data", DATA_MAGIC, &T, sizeof T) || T.seed != seed) {
+	if (!read_tally(&T) || T.seed != seed) {
 		memset(&T, 0, sizeof T);
 		T.seed = seed;
 	}

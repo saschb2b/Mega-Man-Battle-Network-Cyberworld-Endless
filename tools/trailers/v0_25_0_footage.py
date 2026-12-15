@@ -255,10 +255,10 @@ ROOM = HP + ['--dev', 'lab,viruses=0x10000']
 HOME = 'wait 600; mash A 600; wait 30; '
 # the chip archive's Mr.Prog (tests/scenarios/home_archive.py): a Cannon B put in the folder, so Cannon A and B are
 # spares; from the floor before him, his talk, his list, a chip picked, his word
-ARCHIVE = cmd(HOME + 'chip 1 B 1; wait 150; place 30 -42 7; wait 60; ' + 'press A; wait 100; ' * 12 + 'wait 60')
+ARCHIVE = cmd(HOME + 'chip 1 B 1; wait 150; place -144 84 3; wait 60; ' + 'press A; wait 100; ' * 12 + 'wait 60')
 # the sparring HeelNavi (home_spar.py): his words, his screen; R through the five Battlers' series and L back; A on
 # Red's first round: BN6's VIRUS LIST, Mettaur and ErthDrgn picked and placed, their round, the screen again, WON
-SPAR = cmd(HOME + 'place -4 -36 7; wait 60; ' + 'press A; wait 88; ' * 3 + 'press A; wait 150; ' + 'press R; wait 80; ' * 4
+SPAR = cmd(HOME + 'place 144 -188 7; wait 60; ' + 'press A; wait 88; ' * 3 + 'press A; wait 150; ' + 'press R; wait 80; ' * 4
            + 'press L; wait 50; ' * 4 + 'wait 40; press A; wait 380; press A; wait 50; ' + 'press DOWN 3; wait 8; ' * 13
            + 'wait 30; press A; wait 50; press A; wait 50; press A; wait 50; press UP; wait 10; press A; wait 70; press A; wait 50; '
            'press A; wait 50; wait 700')

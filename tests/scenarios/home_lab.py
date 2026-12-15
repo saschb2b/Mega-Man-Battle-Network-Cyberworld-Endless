@@ -13,7 +13,7 @@ RUN = 'hp zenny bugfrags folder chips unlockers subchips mail request portals ah
 # (the keeper, from the cell before him: his first meeting's words, his
 # question on Yes, and the builder over the game)
 KEEPER = [
-    ('do', 'place -34 -36 7; wait 10'),
+    ('do', 'place 16 -188 7; wait 10'),
     ('repeat', 'press A; wait 40', 'lab~builder', 30),
 ]
 # (FOES' first family, Mettaur, lifted and set on the panel the cursor goes to; START is BATTLE!)
@@ -112,7 +112,7 @@ MANY = {
             ('expect', 'lab~page foes'),
         ] + LEAVE + [
             ('same', RUN),
-            ('do', 'place 171 0 1; wait 10; hold UP+RIGHT 25'),
+            ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'),
             ('until', 'ways=up', 300),                                  # the run forks: the pink pad's panel, its own way
             ('until', 'wayready=yes', 200),
             ('repeat', 'press A; wait 30', 'ways=none', 10),

@@ -7,6 +7,7 @@
 
 #include "lab_set.h"
 #include "looks.h"
+#include "partner.h"
 #include "run.h"
 
 /* What the profile has heard of the starting folders still locked
@@ -243,6 +244,17 @@ typedef struct {
 	uint8_t realop_open;
 	uint8_t realop_wins;
 	uint8_t realop_best;
+	PartnerHistory den[PARTNER_FAMILIES + 1];
+	uint8_t last_partner, partner_code;
+	uint8_t archive_manual, den_pad;  /* first reserved byte, zero keeps automatic collection on */
+	/* One layer seed per recording, in cartridge and song order.
+	 * Zero is uncollected. The den keeps its projects between runs. */
+	uint32_t songs[192];
+	uint8_t danced[PARTNER_FAMILIES], pond, host, keepsakes;
+	PartnerGrowth growth[PARTNER_FAMILIES + 1];
+	uint16_t dig_best, rally_best;  /* metres in the clearing, points at the pond */
+	uint16_t snow_year;             /* last December Lan remarked on his shorts, formerly game_pad */
+	uint16_t story_best[3], story_round[3];  /* manor, castle and school, in that order */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

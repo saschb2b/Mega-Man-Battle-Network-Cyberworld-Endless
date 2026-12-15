@@ -14,6 +14,8 @@
 /* The frame drawn (`px`, the picture as the canvas has it) in 3D where
  * the screen is */
 void stereo_scene_frame(const uint32_t *px);
+/* Before the frame, leave the storm out of the picture that will tilt. */
+void stereo_scene_weather(void);
 #ifdef __3DS__
 /* Where the frame drawn is in 3D, the standing sprites' pixels (1 body,
  * 2 priority-0 battle banner; NULL where not in 3D), and the moving

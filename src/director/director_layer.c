@@ -114,7 +114,7 @@ void map_label(void) {
 	char place[16];
 	if (D.town || run.side_kind != LAYER_NORMAL || run.biome == BIOME_NEST) snprintf(place, sizeof place, "%s", name);
 	else snprintf(place, sizeof place, "%s %d", guardian_area_short(run.biome), run.depth);
-	director_map_label(name, place);
+	director_map_label(home_in_hp() || home_in_den() ? home_hp_label() : name, place);
 }
 
 void director_map_label(const char *name, const char *place) {
@@ -550,6 +550,7 @@ bool director_start_run(void) {
 	dev_folder();
 	dev_programs();
 	star_folder_pack();
+	partner_equip();
 	note_folder_codes();
 	meta_library_from_here();
 	director_start_noted();
@@ -588,6 +589,7 @@ bool director_start_layer(void) {
 	dev_folder();
 	dev_programs();
 	star_folder_pack();
+	partner_equip();
 	note_folder_codes();
 	meta_library_from_here();
 	director_start_noted();

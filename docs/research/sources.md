@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:31:13Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:36:11Z }
 ---
 
 # Sources
@@ -77,6 +77,81 @@ article; nothing was done, and its facts below come from search excerpts.
   romlab or a headless capture.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
+
+## Which way a guardian looks
+
+**Verified in play and in bn6f** (15 December 2026). The owner asked
+that a guardian look towards MegaMan. The previous note in
+[Sprites](../rom/graphics.md) had the direction of the battle sprites
+on the map backwards. BN6's NPC command 0x26 toggles a horizontal flip
+that lasts across animations (`NPCCommand_toggle_sprite_mirror` and
+`npc_standard_809E5E2` in bn6f's `asm/npc.s`). On Gregar USA the five
+Falzar Navis stand facing right without it. So do Gregar crouching and
+rearing, and Bass throwing off his cloak and standing without it.
+
+Compare whole frames with `--run-depth 3 --guardian 7 --dev quiet,god`,
+`--seed 1 --net-biome 0` and `--seed 3 --net-biome 1`. Walk in from
+`by arena` with AHEAD. MegaMan stands to the left on the first and to
+the right on the second. Before the correction TomahawkMan had his back
+to him both times. Turning the first alone brings them face to face.
+For Bass use guardian 19, biome 6, seeds 3 and 2. His directional
+cloaked view needs no flip. Toggle it at the throw only on seed 3.
+For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
+old flip turned the beast away from him.
+
+## Nebula Grey's body
+
+**Verified in Team Colonel USA and in play** (15 December 2026).
+The owner asked to see the boss himself where the flame had stood.
+The [sprite's frame tables](../rom/navis.md) give the four matching
+sets of poses and separate clocks for the pool and soul. A single
+animation on the map only shows part of him.
+
+Compare the arena and the moved battle with the same BN5 beside Gregar
+USA, `--run-depth 18 --dev legend=22,god,quiet`. In a whole battle frame
+on seed 2 the pool and body shared a pivot at (212, 108) and the soul
+was at (176, 109), measured by matching the frame colours. The staging
+keeps that 36-pixel lead and lets the soul's animation play. On seed 2
+the whole figure looks left. On seed 4 MegaMan stands to the right,
+so every part turns and the soul moves to that side too.
+
+## The other battle bodies
+
+**Verified in Gregar, Red Sun and Team Colonel USA and in play**
+(15 December 2026). The owner asked which other legends and super
+bosses could stand in the arena at battle size. Read each sprite's
+animation table, frame delays, OBJ positions and palette banks. Match
+the moving parts in whole battle frames, then watch the same parts
+in the arena with MegaMan to either side.
+
+- [Gregar](../rom/graphics.md) at depth 19, seeds 6 and 2. Five groups
+  share a pivot at (180, 108) in battle. The lift takes ten frames.
+  In the arena the roar holds for 32 before he settles.
+- [Duo](../rom/bn4.md) at depth 18 with `--dev legend=58,quiet,god`,
+  seeds 3 and 4. His moving hands and body meet at (180, 102) in
+  battle. The descent and the flash on landing are our staging.
+  At depth 37 on seed 3, Duo SP's gold armour and hands match
+  his battle when both use the tenth palette past their own.
+- [Red Sun's Bass](../rom/bn4.md) and [Team Colonel's](../rom/navis.md)
+  at depth 15, with `legend=47` on seeds 3 and 5 and `legend=21` on
+  seeds 2 and 5. Their cloaks move separately in their own battles,
+  at animation 14 and 16 respectively. Gregar's Bass keeps his
+  map sprite and its throw. Check Red Sun's two stronger forms on
+  seed 3. After a win, BassSP at depth 15 has gold fins, BassXX at
+  depth 34 has purple ones, on the field and in battle. The run's
+  form numbers 1 and 2 correspond to [record bytes 3 and 1](../multirom/bn4-navis.md).
+
+
+## Central Town in the snow (15 December 2026)
+
+**Verified for the outdoor entry path.** Searched bn6f's
+`maps/CentralTown/loader.s` and `data.s` for the map selection and event
+`A9B`, then followed the weather setup and scroll in `asm/asm03_2.s`.
+The event arms [falling snow on BG3](../rom/net-maps.md). The loader
+selects the map by group and number. No alternate snow-covered street
+or roof tiles turned up on that path. Checked the layer and its scroll
+in a live Gregar frame outside Lan's house. [December's settled
+snow](../game/seasons/december.md) is an adaptation of the regular town.
 
 ## Japanese names
 
@@ -198,6 +273,16 @@ four a code the pack lacks. The project's traders follow it since issue
 
 ## A chip's name in eight cells (issue #732)
 
+**Verified in Gregar USA, 15 December 2026.** The owner suggested
+matching the VP call suffix to EX. Put chip 225 B in the first position
+and open ChipFolder. ProtoMn's EX stacks two small capitals in one
+cell. Its height matches the version cells RV and SP. See the [font
+measurement](../rom/graphics.md) for the rows. VP is our addition.
+The Gregar chip and enemy names, chip descriptions, item and NaviCust
+names were scanned up to their archives' entry counts. None used
+`0x45`, the code after the five marks. This check covers those US
+archives only.
+
 **Verified in the ROMs** (21 November 2026): BN5 Team Colonel writes its
 DS mark as one glyph, code 0x9F, in all thirteen DS Navi chips' names
 (BN5's 244-280, every third; its font compared with BN6's glyph for glyph
@@ -285,6 +370,31 @@ NaviCust](../rom/navicust.md) (BN5's NaviCust programs).
   AutoRun runs MegaMan unheld on the net; HubBatc calls eight other
   programs' routines. Read as code, none played: what a player sees of
   each (a message, an icon) was not looked at.
+
+## Story settings for the den
+
+For [three original games in the den](../game/den-minigames/story-games.md),
+15 December 2026. Each association is a design choice. The sources
+verify the settings and the BN6 attacks independently.
+
+- **BN4**. [MMHP's walkthrough](https://www.mmhp.net/GameHints/MMBN4.html)
+  puts a vampire mansion and a vampire ToyRobo at Castillo. Its house
+  suggested a puzzle about lighting the windows.
+- **BN5**. [End City's visit](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Scenario_5)
+  gives Lan a wooden sword and a test at Gargoyle Castle. Our rack tests
+  which of Swordy's two reaches catches more gems.
+- **BN6**. [MMHP's walkthrough](https://mmhp.net/GameHints/MMBN6.html)
+  follows Mick's penguin to Seaside Aquarium and returns programs to
+  their tanks. See also Gregar's aquarium and penguin dialogue in
+  bn6f's CompText87ABF88. The school of fish is our memory game.
+- **Verified in play**. Start a battle in Gregar USA with a single
+  foe at (5, 2). In the developer tools use `foes` with ids `43`, `13`
+  and `07` separately (hex). Watch the candle light a square, the
+  blade move separately from Swordy's hand and the Piranha sight
+  travel. [MMHP's virus guide](https://mmhp.net/GameHints/MMBN6-Data.html)
+  describes Wide and Long range and the shared response of a school to
+  one lock. The [sprite records](../rom/virus-families.md) give the
+  poses and durations.
 
 ## The Virus Battler (BN6)
 
@@ -485,6 +595,15 @@ does, decides how a guardian of BN4's stands to MegaMan.
   `0x08050000`-`0x080B0000`, which held every likely hit; scripts
   elsewhere, or one setting the sprite another way, were not searched.
 
+## HPMemory at the end of an act (15 December 2026)
+
+Verified in Gregar USA by reading [current and maximum HP](../rom/game-state.md)
+frame by frame through the crystal with the script's full heal omitted.
+Five HPMemory took 100/100 to 200/200. Both values rose together on
+HeatMan's layer. On CONTINUE at GutsMan's crystal the first reading was
+100/200, the next 200/200. The [act's reward](../game/progression/structure.md)
+keeps the maximum increase and saves the refill for home.
+
 ## The Battle Lab (11 November 2026)
 
 For [the Battle Lab](../game/battle-lab.md):
@@ -596,9 +715,28 @@ how it is known:
   songs follow BN6's order a place earlier from 0x0A on (Something's Up,
   Crisis as Emergency, Sorrow, Victory, Defeat, Game Over, Credits,
   NaviCust, Fanfare), each verified where BN4 plays it, not by the order.
-  Assumed: the place names Den City (group 0x01, by the Metroline map's
-  title) and Den Dome (group 0x02, by its scenes).
-- **Never started:** BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21.
+  The earlier label Den City for the street of shops was inferred
+  from the Metroline title. Den Dome (group 0x02) is inferred from its scenes.
+- **Community identifications, 15 December 2026.** The owner's suggestion
+  to check online led to The Rockman EXE Zone's Custom Battle Guides.
+  Their Music tables give hexadecimal song numbers, unlike album track
+  numbers. Verified against the lists below. The exact triggers remain
+  unverified where the searches below found none.
+  - [BN5](https://forums.therockmanexezone.com/mmbn5-custom-battle-guide-t5381.html)
+    identifies 07–09 as the ship Queen Bohemia, End City and the Nebula
+    base. The comps at 10–12 are Main, Drill and Factory, with Ship at
+    20 and Gargoyle at 21. Oran Island (06) is our Beach Day.
+  - [BN4](https://forums.therockmanexezone.com/mmbn4-custom-battle-guide-t5349.html)
+    associates 06 and 07 with Castillo and Netopia. The scenes above
+    explain the old labels Homeward and Abroad. The tower at 0F and
+    [MMHP's map notes](https://www.mmhp.net/GameHints/MMBN4.html) place
+    the shops in ElecTown. The comps at 10, 11 and 20 are ToyRobo,
+    the space stage and Dracky. We use [the walkthrough's MeteorComp name](https://www.supercheats.com/gameboyadvance/walkthroughs/megamanbattlenetwork4redsun-walkthrough02.txt)
+    for the space stage. Keep Tutorial for 21, a verified battle use.
+  - [BN6](https://forums.therockmanexezone.com/mmbn6-custom-battle-guide-t5316.html)
+    identifies 22 as the crossover battle and 23 as the shark chase.
+    We file the chase with story events.
+- **No start found by the searches:** BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21.
   Searched: every call of its song starters (PlayMusic `0x080005A0`, its
   forced and faded-in forms, PlaySoundEffect with a song's number), its
   four map-music lists, every battle record's music byte, every map

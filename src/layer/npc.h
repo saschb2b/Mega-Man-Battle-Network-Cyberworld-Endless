@@ -14,6 +14,8 @@
 /* A Mystery Data crystal for flag MAPSLOT_MD_FLAG + index; the game places
  * it at its placement and gives its content when taken. */
 uint32_t npc_mystery(int index);
+/* A talk archive that simply requests a director action. */
+uint32_t npc_trigger(int flag);
 /* A floor sprite (a pad) at world (x, y, z) playing `anim`: no collision,
  * drawn under MegaMan and the NPCs; category is the sprite list (7
  * overworld objects), index its sprite. */
@@ -23,9 +25,6 @@ uint32_t npc_prop(int category, int index, int x, int y, int z, int anim);
  * into or talk to (a mark over someone's head: z his height), gone once
  * event flag `gone_flag` is set (-1: never). */
 uint32_t npc_mark(int category, int index, int x, int y, int z, int anim, int gone_flag);
-/* ... drawn on the floor at world (x, y), as npc_prop's pads. */
-uint32_t npc_floor_mark(int category, int index, int x, int y, int anim, int gone_flag);
-
 /* ... a floor sprite whose animation follows the byte at *anim_at (the
  * caller writes it between frames: a gate's still and swirling looks). */
 uint32_t npc_floor_live(int category, int index, int x, int y, int anim, uint32_t *anim_at);

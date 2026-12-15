@@ -4,7 +4,7 @@ into MaxBaseHP up to 1000 and no further. At the cap a gift counts for
 nothing, the Net Dealer's HPMemory row is not on his list (so zenny is not
 taken for it), and the reward pick offers its other choices. Below the cap
 an HPMemory still counts 20. Issue 967: at the cap a guardian's Guardian
-Data gives its heal and no HPMemory, a rich Mystery Data that held one
+Data skips HPMemory and MegaMan recovers at home. Rich Mystery Data that held one
 holds a chip three tiers up, and the NetBattler's vow pays zenny in place
 of its two, through a quit and CONTINUE at home too."""
 
@@ -90,8 +90,31 @@ MANY = {
         ('expect', 'richdata=taken'),
         ('expect', 'hp=1000/1000'),
     ]),
-    # a guardian's Guardian Data at the cap: no HPMemory, the heal kept and the draft
-    # after; home, a quit and CONTINUE there, and the vow's two HPMemory paid as zenny
+    'guardian-heals-at-home': dict(
+        GUARDS="At the base HP cap, leave the crystal hurt. The greeting ends with a full heal, saved at home.",
+        START='CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet,hp=1000/690',
+        STEPS=[
+            ('until', 'guardian=HeatMan beaten', 6000),
+            ('expect', 'hp=690/1000'),
+            ('until', 'screen=reward-pick', 2500),
+            ('expect', 'hp=690/1000'),
+            ('until', 'exitpad=open', 1500),
+            ('expect', 'hp=690/1000'),
+            ('until', "place=Lan's HP", 1200),
+            ('expect', 'hp=690/1000'),
+            ('until', 'hp=1000/1000', 900),
+            ('expect', 'talk=none'),
+            ('do', 'wait 18'),
+            ('restart', '--scene title'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', "place=Lan's HP", 1200),
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'hp=1000/1000'),
+            ('expect', 'healing=0 tick 0'),
+        ]),
+    # The guardian's draft at the cap, then home, a quit and CONTINUE there.
+    # The vow's two HPMemory pay out as zenny.
     'guardian-vow-at-cap': dict(
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet,job=5,jobstate=2 --talk hpmemory45:300',
         STEPS=[
@@ -112,7 +135,7 @@ MANY = {
             ('repeat', 'mash A 60', 'held=none', 20),
             ('expect', 'hp=1000/1000'),
             ('keep', 'zenny'),
-            ('do', 'place -98 -42 7; wait 10; press A; wait 30'),   # the courier, from below him
+            ('do', 'place -112 -98 7; wait 10; press A; wait 30'),   # the courier, from below him
             ('expect', 'chat=open'),
             ('repeat', 'press A; wait 20', 'chat=closed', 40),
             ('until', 'held=none', 600),

@@ -127,11 +127,16 @@ static void restart_music(void) {
 }
 
 void emu_warp(int group, int number, int x, int y, int facing) {
+	emu_warp_at(group, number, x, y, 0, facing);
+}
+
+void emu_warp_at(int group, int number, int x, int y, int z, int facing) {
 	restart_music();
 	/* Warp2011bb0: the destination, warp index 1 of a list holding it */
 	uint8_t data[32] = { (uint8_t)group, (uint8_t)number, 0, (uint8_t)facing };
 	put32(data + 4, (uint32_t)x << 16);
 	put32(data + 8, (uint32_t)y << 16);
+	put32(data + 12, (uint32_t)z << 16);
 	data[17] = 1;
 	put32(data + 20, WARP_DATA);
 	emu_write(WARP_DATA, data, sizeof data);

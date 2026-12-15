@@ -11,8 +11,11 @@
 #define JUKE_SECTION_MOST 40   /* songs in a section at most */
 #define JUKE_TITLE_MOST 15     /* a name's letters at most: a row of the list holds as many */
 
-/* a song's section: where it plays (JUKE_MORE: nowhere, "Unused") */
-typedef enum { JUKE_TOWNS, JUKE_NET, JUKE_BATTLES, JUKE_STORY, JUKE_SCREENS, JUKE_MORE, JUKE_KINDS } JukeKind;
+/* Also the garden's backing music, independent of the collection. */
+enum { JUKE_BN5 = 1, JUKE_BN4 = 2, JUKE_BEACH_DAY = 0x06 };
+
+/* a song's section: where it plays */
+typedef enum { JUKE_TOWNS, JUKE_NET, JUKE_BATTLES, JUKE_STORY, JUKE_SCREENS, JUKE_KINDS } JukeKind;
 
 /* a song: its game (0 BN6, 1 + XRomId another: mp2k.h), its number in
  * that game's song table, its section and its name */
@@ -30,11 +33,12 @@ extern const char *const jukebox_game_tags[JUKE_GAMES];
 /* the play modes' names (jukebox.h's JukeMode order) */
 extern const char *const jukebox_mode_names[3];
 
-extern const char jukebox_title[];
+extern const char jukebox_title[], jukebox_empty[];
+extern const char *const jukebox_find[3];
 extern const char jukebox_now_label[], jukebox_idle_label[];
 /* "No. 13" as the card shows a song's number */
 void jukebox_number_words(char *out, int n, int song);
-/* how often it has gone round ("Once round", "3 times round"), "" for none */
+/* Completed loops alongside the elapsed time. Empty on the first pass. */
 void jukebox_loops_words(char *out, int n, int loops);
 
 #endif

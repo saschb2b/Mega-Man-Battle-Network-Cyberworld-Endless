@@ -105,7 +105,7 @@ static void meeting(GuardianStage *g) {
 	g->face = facing(layer.arena >= 0 ? (layer.arena_dir + 2) & 3 : 1);
 	if (layer.arena < 0) return;
 	const Room *a = &layer.rooms[layer.arena];
-	int spread = super_grand(g->navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, k = (spread + 16) / 32;
+	int spread = guardian_spread(g->navi), k = (spread + 16) / 32;
 	if (a->w < 2 * k + 1 || a->h < 2 * k + 1) return;
 	g->stand_face = guardian_stand(layer.arena_dir, g->x, g->y, spread, &g->stand_x, &g->stand_y);
 	g->face = (g->stand_face + 4) & 7;
@@ -130,13 +130,12 @@ static const char *data_cross(const GuardianStage *g) {
 	return super_grand(g->navi) || guardian_moved(g->navi) ? NULL : powers_reward_cross(g->navi, run.depth);
 }
 
-/* A super boss's staging (docs/game/bosses/super-bosses.md; boss_grand.c):
- * the theme's fade, BN6's rumble, the white's sound, Bass's going; -1 for
- * a guardian */
-static void grand_scripts(TextArchive *text, GuardianStage *g) {
+/* The area's theme fades in the walk up to the lock. A super boss's
+ * longer fade starts out on the approach (boss_grand.c). */
+static void stage_scripts(TextArchive *text, GuardianStage *g) {
 	bool grand = super_grand(g->navi);
-	g->fade = grand ? ta_music_fade(text, FADE_STEPS) : -1;
-	g->rumble = grand ? ta_sound(text, SOUND_RUMBLE) : -1;
+	g->fade = ta_music_fade(text, grand ? FADE_STEPS : 2);
+	g->rumble = ta_sound(text, SOUND_RUMBLE);
 	g->reveal = grand ? ta_sound(text, SOUND_REVEAL) : -1;
 	g->depart = grand ? ta_sound(text, SOUND_DEPART) : -1;
 }
@@ -202,13 +201,14 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	/* (a first battle with this Navi, in any run: its battle data comes
 	 * with the Guardian Data, and the next briefing reads it) */
 	ScriptsReward reward = { .name = gd->name, .cross = data_cross(g), .power = data_says(g), .chip = chip, .code = code, .chip_name = ci.name, .last = last,
+		.heal_at_home = guardian_leads_home(),
 		.taken_flag = LAYER_REWARD_TAKEN_FLAG, .shown_flag = LAYER_REWARD_FLAG, .hp_memories = run.threat >= 9 ? SCRIPTS_BOSS_HP_MEMORIES - 1 : SCRIPTS_BOSS_HP_MEMORIES,
 		.draft = &draft, .head = super_boss(g->navi) ? super_reward_head(g->navi) : run_legend_is(g->navi) ? legend_reward_head(g->navi) : NULL };
 	g->reward = ta_guardian_reward(text, &reward);
 	g->prelude = ta_music(text, super_grand(g->navi) ? GUARDIAN_PRELUDE : guardian_prelude_song);   /* (a super boss's staging BN6's: docs/game/bosses/) */
 	g->hush = ta_music(text, SONG_STOP);
 	g->theme = ta_music(text, SCRIPTS_AREA_MUSIC);
-	grand_scripts(text, g);
+	stage_scripts(text, g);
 	for (int f = LAYER_BOSS_GONE_FLAG; f <= LAYER_EXIT_OPEN_FLAG; ++f) flag_clear(f);
 	flag_clear(LAYER_SUPER_SEAL_FLAG);
 	flag_clear(LAYER_SUPER_POSE_FLAG);

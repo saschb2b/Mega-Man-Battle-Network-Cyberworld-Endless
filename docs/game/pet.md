@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items, the NetPass and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T16:47:40Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:16:08Z }
 ---
 
 # The PET
@@ -153,7 +153,7 @@ three open the golden gate) and five of the profile's, in the ids
 | DarkPass | once the Secret Area has been cleared in any run | that the dark way to the Undernet is open |
 | LibCard | always | how many chips the Library holds, and at how many a vault on this layer opens |
 | NetPass | always | what the player's games open online, as stamps; A opens the pass (in the Net Square R on the PET's menu opens it too) |
-| Jukebox | always | every song of the town and the Net; A opens the Jukebox |
+| Jukebox | always | the recordings found in Mystery Data |
 | LabPass | once the Battle Lab is there ([the Battle Lab](battle-lab.md)) | that it is the lab's pass, and on how many virus families the battle data is complete |
 | BtlrCard | once the first Virus Battler has given it ([The Virus Battler](../world/level-design/virus-battler.md)) | BN6's own words; A opens BN6's own VIRUS LIST of the card: the families on it, their V1's data and descriptions |
 
@@ -204,10 +204,27 @@ the run saved at the gate, and a note says so.
 
 ### The Jukebox
 
-The Jukebox (`0x4B`) is a music player: every song of the music player
-of the games in use, BN6's 37 and, with BN5's ROM beside it, BN5's 35,
-and with BN4's, BN4's 34, played as the cartridge plays them (each game's
-own song table, on the engine's MP2K). A on it opens a PET screen over the
+The Jukebox (`0x4B`) starts empty. The first green, blue or purple
+Mystery Data taken on a layer adds a recording alongside the normal
+reward. The field shows its title and cartridge once the box closes.
+The [profile](../engine/saves.md) keeps it immediately. BN6 offers 37
+songs. BN5 adds 35 to the pool and BN4 adds 34. Only the installed
+cartridges count toward the total. Removing one hides its recordings
+until it returns. A [weekly dive](../online/weekly-net.md) writes only
+to the week's profile, as it does for other finds.
+
+`den_music_frame` observes a rise in the number taken. The first
+observation establishes a baseline so a checkpoint cannot collect a
+find by loading it. `album_find` remembers the layer seed against the
+cartridge and song number. It picks among missing songs with a private
+roll and skips a seed already collected, even on a different set of ROMs.
+With Mettaur home and an empty collection, the first song is Green Town.
+This leaves the layer generator, its rewards and the run's RNG alone.
+The [Virus Den's cabinet](virus-partner.md#by-the-trees) plays these same
+recordings for the residents. The Battle Lab keeps its choice of backing
+music.
+
+A on it opens a PET screen over the
 KeyItem screen in the look of the NetPass and Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
@@ -215,16 +232,18 @@ stops with it and goes on where it was once the Jukebox closes; the
 songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
 engine's own sound).
 
-The songs are in sections by game, then by where they play: Towns, The
-Net, Battles, Story, Screens, and Unused (BN5's and BN4's songs nothing in
-their cartridge starts). A unit test (`tests/test_core.c`, test_jukebox_songs)
+Only collected songs appear. Each cartridge has Towns (real-world
+places), The Net (areas and comps), Battles, Story and Screens.
+Empty sections disappear. The list filters the original table in place
+so the same seed still picks the same recording. The Den matches guest
+songs to residents by cartridge and number independently of the section.
+A unit test (`tests/test_core.c`, test_jukebox_songs)
 holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
-engine reads, so the next ROM's songs cannot be left out. On the left the song
-playing: its game's label, its name, its number in its game's song table,
-how long it has played, a light a track for its eight tracks, lit by
-their loudness, and how often it has gone round. On the right the
-section's songs; under them the keys.
+engine reads, so the next ROM's songs cannot be left out. The left panel shows the collection by cartridge until a song plays.
+Then it shows the song's name, game, number, elapsed time, loops and a
+meter for each of its eight tracks. The current mode and START share
+a panel below it. The right window holds the section's songs.
 
 | Key | Does |
 | --- | --- |
@@ -235,16 +254,15 @@ section's songs; under them the keys.
 | B | closes it, the song stopped |
 
 A tap does each: a song's row plays it, the section's arrows turn it, the
-mode's slot and the keys' caps do as their buttons. In order and
+panel below the player changes mode. In order and
 Shuffle, a song that loops plays its loop twice, then fades over two
 and a half seconds; a song that ends (the jingles) ends, BN6's holding a
 minute of rests before their end, which three seconds of silence after
 it has sounded counts as its end. Then the next, after three quarters of
 a second. The last song and the play mode are kept in the data folder's
-`jukebox.ini` (never in the run's save), so it opens there again; it
-opens quiet. Left out on purpose: favourites, a song as the title's
-music, and music over play (the owner's design call for this first
-version: the game's own music is the run's).
+`jukebox.ini`. The player opens quiet and returns to that song if this
+profile has it and its ROM is present. The game's own music stays with
+the run.
 
 **The names** are ours, for where each song plays (`jukebox_text.c`):
 
@@ -269,7 +287,7 @@ version: the game's own music is the run's).
   where its game starts it: its map-music lists (`0x080361C8`) for ACDC
   Town 0x03, Indoors 0x04 (ACDC Town's houses), SciLab 0x05 (group
   0x01's five maps, and Higsby's, 0x00:7: its lab, lobby and
-  control room, seen in romlab), Comp 0x10, The Net 0x13, Undernet 0x14;
+  control room, seen in romlab), Main Comp 0x10, The Net 0x13, Undernet 0x14;
   its battles' records for 0x15, 0x16 and Final Battle 0x17 (its last
   story records, its final boss's); the same calls as BN6's, at the same
   routines moved, for 0x01, 0x0F, 0x1A, 0x1B, 0x1D and 0x1E, and its
@@ -300,7 +318,7 @@ version: the game's own music is the run's).
   0x04 (group 0x01's street of shops), 0x05 (group 0x02, the tournament's
   stadium, in one of the lists), Space Center 0x08 (group 0x05: a control
   room over space and its tower), The Net 0x12 (the net's areas and
-  comps), Rusted Comp 0x0F (group 0x80's two rusted maps), Undernet 0x13
+  comps), ElecTower Comp 0x0F (group 0x80's two rusted maps), Undernet 0x13
   (the Undernet and Black Earth), and Emergency 0x0B (the second list,
   ACDC Town and the city as trouble strikes); its battles' records for
   Tutorial 0x21 (the first lessons' Mettaurs), Virus Busting 0x14, Boss
@@ -317,29 +335,24 @@ version: the game's own music is the run's).
   shows itself), Something's Up 0x0A (a dark chip explained, a shop
   threatened, a curse spoken of), Emergency 0x0B (attacks, kidnappings,
   fires and hostages), Sorrow 0x0C (farewells), Hope 0x0D (friends calling
-  MegaMan on, a foe turned), Homeward 0x06 (MegaMan unhurt on the way
-  home), Abroad 0x07 (the countries' scenes, group 0x04), Before the Boss
+  MegaMan on, a foe turned), Castillo 0x06 (MegaMan unhurt on the way
+  home), Netopia 0x07 (the countries' scenes, group 0x04), Before the Boss
   0x1B (Nebula's Navis showing themselves before a fight). *Assumed:* the
-  two place names, Den City 0x04 (the Metroline map's title) and Den Dome
+  two place names, ElecTown 0x04 (the shops) and Den Dome
   0x05 (the stadium as its scenes name it), the places themselves seen.
 - *Assumed from bn6f's names* (`constants/enums/SoundOffsets.inc`, the
   community disassembly's, read as leads, never copied as a list) where
   no map list or code reached them: The Expo 0x25, Pavilion 0x18,
   Pavilion Comp 0x20, Cybeasts 0x21, Before the Boss 0x1C (the boss
-  prelude the run's guardians play), Showdown 0x22, Final Battle 0x17,
-  The Chase 0x23, Villains 0x02, Sorrow 0x0D, Good Times 0x0E, Victory
+  prelude the run's guardians play), Crossover 0x22, Final Battle 0x17,
+  Shark Chase 0x23, Villains 0x02, Sorrow 0x0D, Good Times 0x0E, Victory
   0x19, Fanfare 0x1F: BN6's alone now, BN5's each named for its own
   place above.
-- *Never started:* BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21,
-  which nothing in Team Colonel starts, and BN4's 0x10, 0x11 and 0x20,
-  which nothing in Red Sun starts (the searches, [Sources](../research/sources.md#the-jukeboxs-songs), The
-  Jukebox's songs): they carry their number ("Song 07") in Unused. Each
-  is a whole song all the same, none left out: on the music's player
-  (31), BN5's with six tracks and BN4's with eight, tracks of its own
-  that no other song's header points at (each song table read, 15
-  November 2026). The section was named More until a playtester read its
-  "Song 07" rows as placeholders (session 76); its name says now why they
-  are named for no place.
+- *Identified by song number* in [the community music lists](../research/sources.md#the-jukeboxs-songs).
+  BN5's Queen Bohemia, End City and Nebula Base join Beach Day in Towns.
+  Drill, Factory, Ship and Gargoyle join Main Comp in The Net. BN4's
+  ToyRobo, Meteor and Dracky are comps too. The script searches did
+  not locate the triggers for these ten recordings.
 
 **In a run**, three of BN5's songs play where BN5 plays them
 ([BN5's music in a run](../multirom/music.md)): Before the Boss as a guardian

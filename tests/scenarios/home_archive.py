@@ -1,8 +1,7 @@
-"""The chip archive (docs/game/meta/archive.md, issue #918): the archive's
-Mr.Prog in Lan's HP lists the spares (copies past the folders') in codes
-the archive lacks and takes the one picked out of the Pack, the folders
-untouched; and once enough kinds are archived, the first layer's gift
-offers a pack of them, every chip of it given."""
+"""The chip archive (docs/game/meta/archive.md, issues #918 and #1015).
+A Guardian return or Send all files one spare per missing code after
+reserving the partner's next meal. The player can still pick one chip.
+Enough kinds open the first layer's gift pack."""
 
 HOME = '--scene home --run-depth 7 --seed 3'
 FREE = ('until', 'held=none', 600)
@@ -15,7 +14,7 @@ SPARES = [('do', 'chip 1 B 1; wait 150'), ('expect', 'archive=prog kinds 0 pack 
 # until the Pack holds `left`, his word paged)
 def send(left):
     return [
-        ('do', 'place 30 -42 7; wait 10'),
+        ('do', 'place -144 84 3; wait 10'),
         ('repeat', 'press A; wait 40', f'chips={left}', 30),
         ('repeat', 'press A; wait 40', 'chat=closed', 10),
         FREE,
@@ -55,3 +54,149 @@ MANY = {
             ('expect', 'chips=32'),
         ]),
 }
+
+
+# A real trip through HeatMan with Mettaur in the folder. Rflectr1 A is
+# worth two food points. Two spares feed the next form, a third can go.
+WITH_PET = '--scene home --run-depth 3 --guardian 1 --seed 3 --dev hp=1000,onehit,quiet,viruses=1'
+PARTNER = [
+    ('do', 'wait 590; mash A 600; wait 60; place 176 118 3; wait 30; press A; wait 175'),
+    ('expect', 'place=Virus Den'),
+    ('do', 'press L; wait 30; press A; wait 12; press A; wait 50; press B; wait 20'),
+    ('expect', 'partner~1 chip 768 A hp 40 form V1'),
+]
+BACK = [('do', 'press R; wait 150'), ('expect', "place=Lan's HP")]
+STOCK = 'chip 1 B 1; chip 1 C 1; chip 1 * 1; chip 2 R 1; chip 3 E 1; chip 4 A 1; chip 5 A 1; chip 6 A 1; chip 7 A 1; chip 131 A 1; chip 131 A 1'
+AT_DESK = ('do', 'place -144 84 3; wait 20')
+READ = [('repeat', 'press A; wait 60', 'chat=closed', 16), FREE]
+CONTINUE = [
+    ('restart', '--scene title'),
+    ('repeat', 'press START; wait 40', 'title=menu'),
+    ('repeat', 'press A; wait 40', 'scene=emu'),
+    ('until', "place=Lan's HP", 1200),
+    ('repeat', 'mash A 60', 'held=none', 20),
+    ('do', 'wait 150'),
+]
+ALL = [
+    AT_DESK, ('repeat', 'press A; wait 70', 'choice=1/3', 18),
+    ('do', 'press DOWN; wait 15'), ('expect', 'choice=2/3'),
+    ('repeat', 'press A; wait 70', 'choice=1/2', 8),
+]
+
+
+MANY['auto-at-guardian'] = dict(
+    GUARDS="Thirteen new codes, three kinds and two Rflectr1 left for Mettaur. One home save. "
+           "CONTINUE keeps the report and the Pack. Reading it never sends another copy.",
+    START=WITH_PET,
+    STEPS=PARTNER + BACK + [
+        ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25; wait 60; press A; wait 250; mash A 540; wait 60'),
+        ('do', 'by arena; wait 60; mash A 240; wait 40; by arena; wait 20; hold AHEAD+B 70'),
+        ('repeat', 'mash A 60', 'phase=custom', 20), ('do', 'wait 75'),
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight', 12),
+        ('repeat', 'mash B 40; press UP; mash B 40; press DOWN; mash B 40; press DOWN; mash B 40; press UP', 'phase=results', 18),
+        ('repeat', 'press A; wait 20', 'screen=map', 40),
+        ('repeat', 'press A; wait 30', 'data=waiting', 40),
+        ('repeat', 'press A; wait 30', 'screen=reward-pick', 40),
+        ('repeat', 'press A; wait 30', 'exitpad=open', 30),
+        ('do', 'mash A 180; wait 35; ' + STOCK + '; wait 25'),
+        ('expect', 'spares~131Ax3'), ('keep', 'chips folder saves'),
+        ('do', 'by exit; wait 190; wait 130; mash A 500; wait 170'),
+        ('expect', "place=Lan's HP"), ('same', 'folder'), ('moved', 'chips', -13), ('moved', 'saves', 1),
+        ('expect', 'archive=prog kinds 3 pack 0 offers 0'),
+        ('expect', 'filing=on send 0 food 2 news 13 filled 3'), ('expect', 'spares~131Ax2'),
+        ('keep', 'chips folder spares'),
+    ] + CONTINUE + [
+        ('same', 'chips folder spares'), ('expect', 'filing=on send 0 food 2 news 13 filled 3'),
+        ('keep', 'saves'), AT_DESK, ('repeat', 'press A; wait 60', 'choice=1/2', 16),
+        ('do', 'press B; wait 20'),
+    ] + READ + [
+        ('expect', 'filing=on send 0 food 2 news 0 filled 0'), ('same', 'chips folder spares saves'),
+    ] + CONTINUE + [('same', 'chips folder spares'), ('expect', 'filing=on send 0 food 2 news 0 filled 0')])
+
+MANY['send-all'] = dict(
+    GUARDS="Cancel a manual batch, then send all twelve codes from a six-row list. "
+           "Even with three favorite spares only one goes to the lab. Keep the others and save once.",
+    START=WITH_PET,
+    STEPS=PARTNER + BACK + [
+        ('do', STOCK + '; wait 150'), ('expect', 'archive~offers 6'), ('expect', 'filing=on send 12 food 2 news 0 filled 0'),
+        ('keep', 'folder chips saves'),
+    ] + ALL + [
+        ('do', 'press B; wait 110'), ('expect', 'choice=1/3'), ('same', 'folder chips saves'),
+        ('do', 'press DOWN; wait 16'), ('repeat', 'press A; wait 70', 'choice=1/2', 8),
+        ('do', 'press A; wait 60'), ('expect', 'talk=director'), ('moved', 'chips', -12),
+    ] + READ + [
+        ('same', 'folder'), ('moved', 'saves', 1), ('expect', 'spares~131Ax2'),
+        ('expect', 'filing=on send 0 food 2 news 0 filled 0'),
+        ('keep', 'chips folder spares'),
+    ] + CONTINUE + [('same', 'chips folder spares'), ('expect', 'archive=prog kinds 3 pack 0 offers 0')])
+
+MANY['first-pack'] = dict(
+    GUARDS="A batch can open the lab's first gift. The old codes stay in the Pack.",
+    START=WITH_PET + ',archive=9',
+    STEPS=PARTNER + BACK + [
+        ('do', 'chip 131 A 1; chip 131 A 1; wait 150'), ('expect', 'archive~kinds 9 pack 0'),
+        ('expect', 'filing~send 2 food 2'), ('keep', 'folder chips'),
+    ] + ALL + [('do', 'press A; wait 60')] + READ + [
+        ('same', 'folder'), ('moved', 'chips', -2), ('expect', 'archive~kinds 10 pack 1'),
+        ('expect', 'spares=2: 1A 131Ax2'),
+    ])
+
+MANY['reserve-one'] = dict(
+    GUARDS="The single spare is needed as ordinary food. A personal pick defaults to keeping it. "
+           "Confirm an override explicitly and only then take it.",
+    START=WITH_PET,
+    STEPS=PARTNER + BACK + [
+        ('expect', 'filing=on send 0 food 1 news 0 filled 0'), ('keep', 'folder chips'), AT_DESK,
+        ('repeat', 'press A; wait 70', 'choice=1/2', 18),
+        ('do', 'press A; wait 100'), ('expect', 'chat=open'),   # WhiCaps * alone
+        ('repeat', 'press A; wait 70', 'choice=1/2', 8), ('same', 'folder chips'),
+        ('do', 'press DOWN; wait 15; press A; wait 55'), ('moved', 'chips', -1),
+    ] + READ + [('same', 'folder'), ('expect', 'filing=on send 0 food 0 news 0 filled 0')])
+
+MANY['favorite-first'] = dict(
+    GUARDS="Two preferred chips and three ordinary spares. Protect both preferred copies, even though "
+           "sending one and keeping ordinary chips would fill the same meter.",
+    START=WITH_PET,
+    STEPS=PARTNER + BACK + [
+        ('do', 'chip 131 A 1; chip 1 B 1; wait 150'), ('expect', 'filing=on send 3 food 2 news 0 filled 0'),
+        ('keep', 'folder chips'),
+    ] + ALL + [('do', 'press A; wait 60')] + READ + [
+        ('same', 'folder'), ('moved', 'chips', -3), ('expect', 'spares=1: 131Ax2'),
+    ])
+
+MANY['ordinary-food'] = dict(
+    GUARDS="With no favorite in the Pack, hold four ordinary copies. Surplus copies count first.",
+    START=WITH_PET,
+    STEPS=PARTNER + BACK + [
+        ('do', 'chip 1 B 1; chip 1 C 1; chip 1 * 1; chip 4 A 1; wait 150'),
+        ('expect', 'filing=on send 6 food 4 news 0 filled 0'), ('keep', 'folder chips'),
+    ] + ALL + [('do', 'press A; wait 60')] + READ + [
+        ('same', 'folder'), ('moved', 'chips', -6), ('expect', 'filing=on send 0 food 4 news 0 filled 0'),
+    ])
+
+MANY['meal-started'] = dict(
+    GUARDS="Feeding one Rflectr1 in the garden already filled two points. Hold one more, even though changing "
+           "the folder left extra Standard chips in other codes.",
+    START=WITH_PET,
+    STEPS=PARTNER + [
+        ('do', 'chip 131 A 1; chip 131 A 1; wait 12; press L; wait 25'),
+        ('do', 'press DOWN; wait 8; press DOWN; wait 8; press A; wait 12'),
+        ('do', 'press DOWN; wait 8; press A; wait 12'), ('expect', 'feed~id 131 code 0'),
+        ('do', 'press A; wait 12; press A; wait 12'), ('expect', 'growth~food 2'),
+        ('do', 'press B; wait 18; press B; wait 18; press B; wait 18'),
+    ] + BACK + [('do', 'wait 145'), ('expect', 'filing=on send 3 food 1 news 0 filled 0'),
+                ('expect', 'spares~131Ax2')])
+
+MANY['auto-off'] = dict(
+    GUARDS="Even with no offers the player can turn auto off. A real act clear in the next run keeps every spare.",
+    START=HOME,
+    STEPS=ARRIVED + [
+        AT_DESK, ('repeat', 'press A; wait 70', 'choice=1/2', 18),
+        ('do', 'press A; wait 120; press A; wait 110'), ('expect', 'choice=1/2'),
+        ('do', 'press DOWN; wait 15; press A; wait 50'), ('expect', 'filing~off send'),
+    ] + READ + [
+        ('restart', 'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet'),
+        ('until', 'exitpad=open', 9000), ('keep', 'folder chips spares'),
+        ('until', "place=Lan's HP", 1200), ('until', 'hp=200/200', 900), ('do', 'wait 20'),
+        ('same', 'folder chips spares'), ('expect', 'filing=off send 1 food 0 news 0 filled 0'),
+    ])

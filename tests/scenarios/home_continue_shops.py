@@ -25,7 +25,7 @@ CONTINUE = [
 ]
 # (MegaMan on the pink pad's middle; through BN6's warp, or the ways' panel on its first, into the layer)
 THROUGH = [
-    ('do', 'place 194 0 1; wait 10'),
+    ('do', 'place 290 0 1; wait 10'),
     ('repeat', 'wait 60; press A; wait 40', 'where=layer', 20),
     ('do', 'wait 120'),
     ('repeat', 'mash A 60', 'held=none', 20),

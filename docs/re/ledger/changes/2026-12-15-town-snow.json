@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-15",
+  "what": "Central Town, group 1 map 0. Verified list 7 slots 0x51 and 0x16 for the trees and the bird's flower bed by following the map objects and tinting their palettes in Gregar. Its snow uses three visible BG3 tiles in 96 positions, counted in a live frame. BN6_TOWN_TREE and BN6_TOWN_BIRD in bn6_map.h, docs/rom/net-maps.md."
+}

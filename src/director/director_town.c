@@ -31,12 +31,15 @@
 
 static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
 
+bool home_in_den(void) { return D.town && map_is(LANHP_GROUP, lanhp_den_number()); }
+
 bool home_in_hp(void) { return D.town && map_is(LANHP_GROUP, LANHP_NUMBER); }
 
 /* the map Lan or MegaMan stands on as home_places sees it */
 static int place_here(void) { return home_places_at(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER)); }
 
 const char *home_place_name(void) {
+	if (home_in_den()) return "Virus Den";
 	if (home_in_hp()) return "Lan's HP";
 	const char *name = home_places_name(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER));
 	if (name) return name;
@@ -45,14 +48,14 @@ const char *home_place_name(void) {
 
 bool home_map(int group, int number) {
 	return (group == town_info()->group && number == town_info()->number) || home_places_at(group, number) != HOME_PLACE_NONE ||
-		(group == LANHP_GROUP && number == LANHP_NUMBER);
+		(group == LANHP_GROUP && (number == LANHP_NUMBER || number == lanhp_den_number()));
 }
 
 bool home_indoors(void) { return D.town && place_here() != HOME_PLACE_NONE; }
 
 const char *home_check(void) {
 	return D.town ? home_places_check(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), bn6_player_x(), bn6_player_y(),
-		emu_read8(BN6_PLAYER_FACING) & 7) : NULL;
+		emu_read8(BN6_PLAYER_FACING) & 7, house_tv_playing()) : NULL;
 }
 
 bool home_counter(uint32_t *archive, int *script) {
@@ -66,40 +69,23 @@ bool home_counter(uint32_t *archive, int *script) {
  * stopped it) */
 void home_entered(void) {
 	if (!home_in_hp()) return;
-	lanhp_lit(home_lit(), 0);
+	lanhp_lit(home_lit());
 	flag_clear(BN6_FLAG_NO_JACK);
 }
 
-/* Lan's HP's corridor to its pink pad, BN6's own map: its mouth at x 119,
- * open from y -24 to -1 (walked: a straight walk up its way from any y
- * between goes in, from -25 or 0 it stops at the mouth's side), which a
- * walk straight from the blue pad (-198, 6) meets a few units off its
- * line, at its lip (session 69: sixteen calls pushing there, the arrow
- * pointing at the pad through the wall). Off that band the arrow and L
- * lead at the mouth's middle, from the wall beside it too, where MegaMan
- * stops at its x: there the arrow had pointed at the pad through the wall,
- * and L said "straight up", which a playtester pushed into for eight calls
- * (session 74), as the town's way names its walk's first stretch. Within
- * it, at the pad: the band had been the line -22 to -6, narrower than the
- * mouth, and from -5 and -1, where a walk goes in, the arrow sent MegaMan
- * across it instead, then back as he overshot (session 76). How far stays
- * the pad's. */
-#define HP_MOUTH_X 119
-#define HP_MOUTH_TOP (-24)
-#define HP_MOUTH_BOTTOM (-1)
 #define ASTER_NEAR 80        /* L names AsterLand's door from farther than this (world units, x and y summed) */
 
 static const char *hp_way(int *far) {
 	int x, y, px = bn6_player_x(), py = bn6_player_y(), f;
 	lanhp_portal_spot(0, &x, &y);
 	const char *way = way_to(x, y, far);
-	if (px <= HP_MOUTH_X && (py < HP_MOUTH_TOP || py > HP_MOUTH_BOTTOM))
-		way = way_to(HP_MOUTH_X, (HP_MOUTH_TOP + HP_MOUTH_BOTTOM) / 2, &f);
+	if (hp_turn(px, py, &x, &y)) way = way_to(x, y, &f);
 	return way;
 }
 
 const char *home_way(int *far) {
 	int x, y;
+	if (home_in_den()) return way_to(DEN_EXIT_X, DEN_EXIT_Y, far);
 	if (home_in_hp()) return hp_way(far);
 	if (home_places_way(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), &x, &y)) return way_to(x, y, far);
 	return town_way(far);
@@ -161,6 +147,7 @@ static bool settled(void) {
  * there), once a place */
 static void home_talk(void) {
 	if (!settled()) return;
+	home_snow_talk();
 	if (home_in_hp()) {
 		if (D.home ? D.intro_said : D.hp_said) return;
 		if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
@@ -248,7 +235,7 @@ static void town_tint(void) {
  * held to what is true wherever Lan stands free, never while a chat, a warp
  * or BN6's jack-in has him. */
 static void megaman_in_pet(void) {
-	if (!on_map() || home_in_hp() || !home_map(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER))) return;
+	if (!on_map() || home_in_hp() || home_in_den() || !home_map(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER))) return;
 	if (emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_CHATBOX) || !flag_get(BN6_FLAG_PLAYER_CAN_MOVE)) return;
 	if (flag_get(BN6_FLAG_NAVI_IN_PET)) return;
 	flag_set(BN6_FLAG_NAVI_IN_PET);
@@ -257,7 +244,14 @@ static void megaman_in_pet(void) {
 
 void home_update(void) {
 	static bool was_hp;
+	home_snow_update();
 	map_label();
+	if (home_in_den()) {
+		if (on_map() && !emu_read8(BN6_WARP_PENDING)) { D.town_seen = true; ++D.town_frames; }
+		talk_update();
+		home_saves();
+		return;
+	}
 	arrow_update();
 	/* (and the way-on arrow after pushing a while where the pad goes
 	 * nowhere, as on a layer: at the HP's corridor lip, session 69) */

@@ -2,10 +2,10 @@
 #include "pet.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include "bn6.h"
 #include "cinema.h"
+#include "den.h"
 #include "director.h"
 #include "director_folder.h"
 #include "director_see.h"
@@ -20,7 +20,6 @@
 #include "pet_text.h"
 #include "platform.h"
 #include "rom.h"
-#include "shop.h"
 #include "square_pet.h"
 #include "talk.h"
 
@@ -71,7 +70,6 @@ void pet_install(void) {
 	/* Comm made Options and lit, else greyed as BN6 has it without a link */
 	pet_options_install();
 	pet_menu_install();
-	emu_video_before_frame(pet_menu_label);
 }
 
 void pet_update(void) {
@@ -127,29 +125,14 @@ int pet_key_item(void) {
 
 bool pet_holds(void) {
 	bool juke = jukebox_update(), lib = library_update(), forms = pet_screens_holds();
+	const JukeSong *song = jukebox_take();
+	if (song) den_music_start(song);
 	return juke || lib || forms;
-}
-
-void pet_describe(FILE *f) {
-	int mails = (int)emu_read32(BN6_MAIL_COUNT), unread = 0;
-	mails = mails < 0 || mails > BN6_MAIL_MAX ? 0 : mails;
-	for (int i = 0; i < mails; ++i) unread += flag_get(BN6_FLAG_MAIL_NEW + emu_read8(BN6_MAIL_LIST + (uint32_t)i));
-	folder_describe(f);
-	uint32_t items = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS);
-	if (items >= BN6_EWRAM && items < BN6_EWRAM_END)
-		fprintf(f, "subchips minienrg %d fullenrg %d sneakrun %d untrap %d\n", emu_read8(items + SUB_MINI_ENERGY),
-			emu_read8(items + SUB_FULL_ENERGY), emu_read8(items + SUB_SNEAK_RUN), emu_read8(items + SUB_UNTRAP));
-	fprintf(f, "mail %d unread %d\n", mails, unread);
-	jukebox_describe(f);
-	library_describe(f);
-	pet_menu_describe(f);
-	pet_options_describe(f);
-	pet_screens_describe(f);
 }
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown(); }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme; }
 
 void pet_leave(void) {
 	jukebox_shut();
@@ -188,7 +171,7 @@ uint32_t pet_keys(uint32_t keys) {
 	}
 	/* (A on the Jukebox: it opens over the KeyItem screen, the game held under it, scene_emu.c) */
 	if (!saving && (keys & KEY_A) && btn_pressed(BTN_A) && !jukebox_shown() && pet_key_item() == PET_ITEM_JUKEBOX) {
-		jukebox_open();
+		den_music_open(false);
 		return keys & ~(uint32_t)KEY_A;
 	}
 	if (box_wait > 0 && (talk_busy() || --box_wait == 0)) box_wait = 0;

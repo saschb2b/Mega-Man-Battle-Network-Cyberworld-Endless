@@ -16,7 +16,7 @@ The **sound** of Cyberworld Endless is BN6's own: its music and sounds, played b
 
 ## Whose sound it is
 
-In a [[Run|run]] the game itself plays its music and sounds. On the title and the screens around it the engine plays them by the same sound engine's rules, followed note for note. With another game's ROM beside BN6's, that game's music plays in its areas and its songs join the [[Jukebox]] ([[Battle_Network_5]], [[Battle_Network_4]]).
+In a [[Run|run]] the game itself plays its music and sounds. On the title and the screens around it the engine plays them by the same sound engine's rules, followed note for note. With another game's ROM beside BN6's, that game's music plays in its areas and its songs can be collected for the [[Jukebox]] ([[Battle_Network_5]], [[Battle_Network_4]]).
 
 The Legacy Collection's sound is not this one: it plays recordings from the soundtrack CDs in the game's place, mixed its own way, BN6's more muffled than the cartridge (The Rockman EXE Zone's wiki). So the same song can sound brighter here. BN6 mixes its music 10512 times a second, and what the GBA makes of that mix carries a bright hiss above the music.
 

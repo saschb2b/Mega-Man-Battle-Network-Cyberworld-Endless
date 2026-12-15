@@ -14,7 +14,7 @@
 
 void ng_ring_attach(int depth, int kind, int rise) {
 	ArenaInfo ring;
-	layer.ring = layer_tourney(depth, kind) ? arena_attach(RING_SIZE, &ring, false, rise) : -1;
+	layer.ring = layer_tourney(depth, kind) ? arena_attach(RING_SIZE, &ring, false, rise, false) : -1;
 	if (layer.ring < 0) return;
 	layer.ring_dir = ring.dir;
 	/* (a pad as ProtoMan's ring is: the area's props and set pieces leave pads alone) */

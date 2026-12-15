@@ -12,6 +12,7 @@
 #include "bn6_fields.h"
 #include "boss.h"
 #include "briefing_words.h"
+#include "den.h"
 #include "director.h"
 #include "director_board.h"
 #include "director_folder.h"
@@ -200,6 +201,7 @@ void director_see(void) {
 	seen.custom = seen.battle && emu_read8(BN6_CUSTOM_WINDOW);
 	seen.fade = emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING) != 0;
 	seen.chat = emu_read8(BN6_CHATBOX) != 0;
+	house_tv_see();
 	/* (the map's way: what is gone from the floor and the heal's call, both read from the game's flags and MegaMan's HP) */
 	seen.heal = false;
 	if (D.active && !D.town) {
@@ -208,6 +210,8 @@ void director_see(void) {
 	}
 	see_tent();
 	see_counts();
+	den_arrival_frame();
+	den_music_frame();
 	see_locks();
 	see_bug_note();
 	lib_see();
