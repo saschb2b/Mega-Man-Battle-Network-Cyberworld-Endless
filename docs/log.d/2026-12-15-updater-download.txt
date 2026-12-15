@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T14:36:15Z
-* **Update**: engine/updates.md (the Linux package in Downloads, progress, retry and a browser handoff that keeps the link in reach), GUIDE.md (how to finish the update, including from an older .deb), code/update.md (the box and manifest), devtools/scenarios.md (the test package and the box's state).

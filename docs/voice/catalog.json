@@ -2819,15 +2819,15 @@
   },
   "update_text:update_offered_note": {
    "header": "... before the update_offered line",
-   "line": 70
+   "line": 104
   },
   "update_text:update_pending_note": {
    "header": "... before the update_pending line",
-   "line": 65
+   "line": 99
   },
   "update_text:update_setting_note": {
    "header": "settings.ini's comment before the updates line, where one is added",
-   "line": 59
+   "line": 93
   },
   "update_text:words": {
    "comment": "(in UpdateWord's order, its name beside each)",
@@ -3578,7 +3578,7 @@
    "comment": "update_text.h. Menu words, short and plain: what the check does and sends, what a press does, as docs/GUIDE.md's Updates says it.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 32,
+   "lines": 56,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "update_text"
@@ -3706,7 +3706,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3095,
+  "boxes": 3119,
   "domains": {
    "Arena": {
     "files": [
@@ -3895,9 +3895,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 56,
-    "lines": 703,
-    "speech": 675
+    "flagged": 68,
+    "lines": 727,
+    "speech": 699
    },
    "Powers": {
     "files": [
@@ -4019,17 +4019,17 @@
     "speech": 13
    }
   },
-  "flagged": 167,
+  "flagged": 179,
   "flags": {
-   "beats": 3,
-   "box-words": 10,
+   "beats": 5,
+   "box-words": 13,
    "button": 6,
-   "colon": 63,
-   "comma-space": 12,
+   "colon": 66,
+   "comma-space": 15,
    "line-long": 17,
    "long-speech": 56,
-   "meta": 8,
-   "pages": 26,
+   "meta": 12,
+   "pages": 33,
    "paren": 1,
    "prog-caps": 1,
    "rule-talk": 6,
@@ -4098,10 +4098,10 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1102,
+    "boxes": 1114,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
-    "end_bang": 0.51,
+    "end_bang": 0.5,
     "end_dots": 0.09,
     "openers": [
      "Lan",
@@ -4111,7 +4111,7 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 157",
+    "stutters": "1 box in 159",
     "words_per_box": 5.6
    },
    "Mr.Prog": {
@@ -4153,7 +4153,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2771,
+  "lines": 2795,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4455,10 +4455,10 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1102,
+    "boxes": 1114,
     "dots_per_box": 0.22,
     "end_ask": 0.04,
-    "end_bang": 0.51,
+    "end_bang": 0.5,
     "end_dots": 0.09,
     "openers": [
      "Lan",
@@ -4468,7 +4468,7 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 157",
+    "stutters": "1 box in 159",
     "words_per_box": 5.6
    },
    "Mr.Prog": {
@@ -4723,7 +4723,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2000
+  "speech": 2024
  },
  "version": 1,
  "conversations": [
@@ -5503,10 +5503,10 @@
   {"container":"tourney_words:ta_tourney_prize.crowns","domain":"Other","file":"src/layer/tourney_words.c","id":"tourney_words:ta_tourney_prize.crowns","line":78,"lines":["tourney_words:ta_tourney_prize.crowns:0","tourney_words:ta_tourney_prize.crowns:1","tourney_words:ta_tourney_prize.crowns:2","tourney_words:ta_tourney_prize.crowns:3"],"speakers":["Mr.Prog"],"title":"Tourney prize: crowns","when":""},
   {"container":"tourney_words:ta_tourney_prize","domain":"Other","file":"src/layer/tourney_words.c","id":"tourney_words:ta_tourney_prize","line":90,"lines":["tourney_words:ta_tourney_prize:0"],"speakers":["Lan"],"title":"The champion's prize, in BN6's own \"MegaMan got:\" boxes after the Mr.Prog's word","when":"The champion's prize, in BN6's own \"MegaMan got:\" boxes after the Mr.Prog's word: the Navi chips `chip` (ids), `name` and `code`, `n` of them, and the full heal, unsaid as a guardian's is; `won` set as it ends (the layer's flag: the prize given); its script"},
   {"container":"tourney_words:tourney_lost_words","domain":"Other","file":"src/layer/tourney_words.c","id":"tourney_words:tourney_lost_words","line":97,"lines":["tourney_words:tourney_lost_words:0","tourney_words:tourney_lost_words:1"],"speakers":["Lan","MegaMan"],"title":"Lan and MegaMan after a round lost","when":"Lan and MegaMan after a round lost (the blow that would have deleted him stopped short, or the battle left)"},
-  {"container":"update_text:words","domain":"Other","file":"src/update/update_text.c","id":"update_text:words","line":9,"lines":["update_text:words:1","update_text:words:2","update_text:words:3","update_text:words:4","update_text:words:5","update_text:words:6","update_text:words:7","update_text:words:8","update_text:words:9","update_text:words:10","update_text:words:11","update_text:words:12","update_text:words:13","update_text:words:15","update_text:words:16","update_text:words:17","update_text:words:19","update_text:words:23","update_text:words:24","update_text:words:27","update_text:words:30","update_text:words:31","update_text:words:32","update_text:words:34","update_text:words:35","update_text:words:36","update_text:words:37","update_text:words:38","update_text:words:0"],"speakers":["MegaMan"],"title":"Words","when":"(in UpdateWord's order, its name beside each)"},
-  {"container":"update_text:update_setting_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_setting_note","line":60,"lines":["update_text:update_setting_note:0"],"speakers":["MegaMan"],"title":"Settings.ini's comment before the updates line, where one is added","when":"settings.ini's comment before the updates line, where one is added"},
-  {"container":"update_text:update_pending_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_pending_note","line":66,"lines":["update_text:update_pending_note:0"],"speakers":["MegaMan"],"title":"Update pending note","when":"... before the update_pending line"},
-  {"container":"update_text:update_offered_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_offered_note","line":71,"lines":["update_text:update_offered_note:0"],"speakers":["MegaMan"],"title":"Update offered note","when":"... before the update_offered line"},
+  {"container":"update_text:words","domain":"Other","file":"src/update/update_text.c","id":"update_text:words","line":9,"lines":["update_text:words:1","update_text:words:2","update_text:words:3","update_text:words:4","update_text:words:5","update_text:words:6","update_text:words:7","update_text:words:8","update_text:words:9","update_text:words:10","update_text:words:11","update_text:words:12","update_text:words:13","update_text:words:15","update_text:words:16","update_text:words:17","update_text:words:19","update_text:words:23","update_text:words:24","update_text:words:27","update_text:words:30","update_text:words:31","update_text:words:32","update_text:words:34","update_text:words:35","update_text:words:36","update_text:words:37","update_text:words:38","update_text:words:39","update_text:words:40","update_text:words:41","update_text:words:42","update_text:words:43","update_text:words:44","update_text:words:46","update_text:words:47","update_text:words:51","update_text:words:53","update_text:words:54","update_text:words:55","update_text:words:56","update_text:words:57","update_text:words:58","update_text:words:59","update_text:words:60","update_text:words:61","update_text:words:64","update_text:words:65","update_text:words:66","update_text:words:67","update_text:words:68","update_text:words:69","update_text:words:0"],"speakers":["MegaMan","Mr.Prog"],"title":"Words","when":"(in UpdateWord's order, its name beside each)"},
+  {"container":"update_text:update_setting_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_setting_note","line":94,"lines":["update_text:update_setting_note:0"],"speakers":["MegaMan"],"title":"Settings.ini's comment before the updates line, where one is added","when":"settings.ini's comment before the updates line, where one is added"},
+  {"container":"update_text:update_pending_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_pending_note","line":100,"lines":["update_text:update_pending_note:0"],"speakers":["MegaMan"],"title":"Update pending note","when":"... before the update_pending line"},
+  {"container":"update_text:update_offered_note","domain":"Other","file":"src/update/update_text.c","id":"update_text:update_offered_note","line":105,"lines":["update_text:update_offered_note:0"],"speakers":["MegaMan"],"title":"Update offered note","when":"... before the update_offered line"},
   {"container":"discord_text:details","domain":"Discord","file":"src/discord/discord_text.c","id":"discord_text:details","line":18,"lines":["discord_text:details:caseDISCORD_TITLE.0","discord_text:details:caseDISCORD_SETUP.0","discord_text:details:caseDISCORD_SUMMARY.0","discord_text:details:caseDISCORD_SUMMARY.1","discord_text:details:caseDISCORD_LAYER.0","discord_text:details:caseDISCORD_LAYER.1","discord_text:details:caseDISCORD_HOME.0","discord_text:details:caseDISCORD_SQUARE.0","discord_text:details:casedefault.0"],"speakers":["Screen"],"title":"The first line","when":"The first line: where"},
   {"container":"discord_text:doing","domain":"Discord","file":"src/discord/discord_text.c","id":"discord_text:doing","line":34,"lines":["discord_text:doing:caseDISCORD_BATTLE.0","discord_text:doing:caseDISCORD_GUARDIAN.0","discord_text:doing:caseDISCORD_DUEL.0"],"speakers":["Screen"],"title":"Doing","when":"... on a layer, what MegaMan does"},
   {"container":"discord_text:state","domain":"Discord","file":"src/discord/discord_text.c","id":"discord_text:state","line":47,"lines":["discord_text:state:caseDISCORD_SUMMARY.0","discord_text:state:caseDISCORD_LAYER.0","discord_text:state:caseDISCORD_HOME.0"],"speakers":["Screen"],"title":"The second line","when":"The second line: what"},
@@ -8227,7 +8227,7 @@
   {"boxes":[{"pages":[["Update to"]],"speaker":"MegaMan","text":"Update to"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:3","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Update to","text_hash":"e16acfb55448"},
   {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"},{"at":"saves","code":"meta"}],"pages":[["A: what's new, then","Update now: Android"],["installs it. Your","saves stay"]],"speaker":"MegaMan","text":"A: what's new, then Update now: Android installs it. Your saves stay"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","comma-space","meta","pages"],"fragment":true,"id":"update_text:words:4","kind":"speech","line":14,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new, then Update now: Android installs it. Your saves stay","text_hash":"9478be67a064"},
   {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"15 words","code":"box-words"},{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"},{"at":"saves","code":"meta"}],"pages":[["A: what's new, then","Update now. Your"],["saves and your run","stay as they are"]],"speaker":"MegaMan","text":"A: what's new, then Update now. Your saves and your run stay as they are"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","meta","pages"],"fragment":true,"id":"update_text:words:5","kind":"speech","line":16,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new, then Update now. Your saves and your run stay as they are","text_hash":"6e97a73ecb1f"},
-  {"boxes":[{"flags":[{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"}],"pages":[["A: what's new, then","the download page"]],"speaker":"MegaMan","text":"A: what's new, then the download page"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","comma-space"],"fragment":true,"id":"update_text:words:6","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new, then the download page","text_hash":"d16da066abc8"},
+  {"boxes":[{"flags":[{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"}],"pages":[["A: what's new, then","open the download","page in your browser"]],"speaker":"MegaMan","text":"A: what's new, then open the download page in your browser"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","comma-space"],"fragment":true,"id":"update_text:words:6","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new, then open the download page in your browser","text_hash":"79cb56d29e72"},
   {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["A: what's new. It is","on the game's","releases page"]],"speaker":"MegaMan","text":"A: what's new. It is on the game's releases page"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon"],"fragment":true,"id":"update_text:words:7","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new. It is on the game's releases page","text_hash":"2f0bd3d47517"},
   {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["A: what's new. The","itch app installs it","for you"]],"speaker":"MegaMan","text":"A: what's new. The itch app installs it for you"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon"],"fragment":true,"id":"update_text:words:8","kind":"speech","line":20,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new. The itch app installs it for you","text_hash":"52df58ebe579"},
   {"boxes":[{"flags":[{"at":":","code":"colon"}],"pages":[["A: what's new.","Prospero Store has","it"]],"speaker":"MegaMan","text":"A: what's new. Prospero Store has it"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon"],"fragment":true,"id":"update_text:words:9","kind":"speech","line":21,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new. Prospero Store has it","text_hash":"afebd221f93a"},
@@ -8250,10 +8250,34 @@
   {"boxes":[{"flags":[{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"}],"pages":[["Not installed last","time. A: what's new,","then try again"]],"speaker":"MegaMan","text":"Not installed last time. A: what's new, then try again"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","comma-space"],"fragment":true,"id":"update_text:words:36","kind":"speech","line":51,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Not installed last time. A: what's new, then try again","text_hash":"cedf395e0b3c"},
   {"boxes":[{"pages":[["QR code"]],"speaker":"MegaMan","text":"QR code"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:37","kind":"speech","line":52,"speaker":"MegaMan","speakers":["MegaMan"],"text":"QR code","text_hash":"abba02fcdd8b"},
   {"boxes":[{"pages":[["Scan it for the","release page"]],"speaker":"MegaMan","text":"Scan it for the release page"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:38","kind":"speech","line":53,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Scan it for the release page","text_hash":"bb1fe27fe0c8"},
-  {"boxes":[{"pages":[["a word for each","UpdateWord"]],"speaker":"MegaMan","text":"a word for each UpdateWord"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:0","kind":"speech","line":55,"speaker":"MegaMan","speakers":["MegaMan"],"text":"a word for each UpdateWord","text_hash":"18054f4fc55d"},
-  {"boxes":[{"flags":[{"at":"10 lines","code":"pages"},{"at":"# update.json on GitHub; nothing about you or your game is sent), and","code":"line-long"},{"at":"31 words","code":"box-words"},{"at":"sent), and","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"},{"at":"()","code":"paren"}],"pages":[["# updates: on looks","for a new version at","each start (the"],["release's","# update.json on","GitHub; nothing"],["about you or your","game is sent), and"],["# Options offers it.","off never looks."]],"speaker":"MegaMan","text":"\n# updates: on looks for a new version at each start (the release's\n# update.json on GitHub; nothing about you or your game is sent), and\n# Options offers it. off never looks.\n"}],"container":"update_setting_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","paren","semicolon"],"id":"update_text:update_setting_note:0","kind":"speech","line":60,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# updates: on looks for a new version at each start (the release's\n# update.json on GitHub; nothing about you or your game is sent), and\n# Options offers it. off never looks.\n","text_hash":"19e9485385b7"},
-  {"boxes":[{"flags":[{"at":"8 lines","code":"pages"},{"at":"# game ended; the next start says whether it went in, and clears it.","code":"line-long"},{"at":"25 words","code":"box-words"},{"at":"in, and","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"}],"pages":[["# update_pending:","the version an","update was putting"],["in place as the","# game ended; the","next start says"],["whether it went in,","and clears it."]],"speaker":"MegaMan","text":"\n# update_pending: the version an update was putting in place as the\n# game ended; the next start says whether it went in, and clears it.\n"}],"container":"update_pending_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","semicolon"],"id":"update_text:update_pending_note:0","kind":"speech","line":66,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# update_pending: the version an update was putting in place as the\n# game ended; the next start says whether it went in, and clears it.\n","text_hash":"d8c040a616d6"},
-  {"boxes":[{"flags":[{"at":"7 lines","code":"pages"},{"at":"# update_offered: the newest version the title's update box has shown;","code":"line-long"},{"at":"22 words","code":"box-words"},{"at":"version, its","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"}],"pages":[["# update_offered:","the newest version","the title's update"],["box has shown;","# it shows once a"],["version, its news","and Yes or No."]],"speaker":"MegaMan","text":"\n# update_offered: the newest version the title's update box has shown;\n# it shows once a version, its news and Yes or No.\n"}],"container":"update_offered_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","semicolon"],"id":"update_text:update_offered_note:0","kind":"speech","line":71,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# update_offered: the newest version the title's update box has shown;\n# it shows once a version, its news and Yes or No.\n","text_hash":"f0d719cb02b0"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"13 words","code":"box-words"},{"at":"new, then","code":"comma-space"},{"at":":","code":"colon"}],"pages":[["A: what's new, then","download the .deb"],["and open it with","your installer"]],"speaker":"MegaMan","text":"A: what's new, then download the .deb and open it with your installer"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","pages"],"fragment":true,"id":"update_text:words:39","kind":"speech","line":54,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: what's new, then download the .deb and open it with your installer","text_hash":"eda116e1ef95"},
+  {"boxes":[{"pages":[["Keep this box open","to start the .deb","installer."]],"speaker":"MegaMan","text":"Keep this box open to start the .deb installer."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"id":"update_text:words:40","kind":"speech","line":55,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Keep this box open to start the .deb installer.","text_hash":"cb9a74e0fb4e"},
+  {"boxes":[{"flags":[{"at":":","code":"colon"},{"at":"Saving","code":"meta"}],"pages":[["Saving the .deb to","Downloads. A: show","progress"]],"speaker":"MegaMan","text":"Saving the .deb to Downloads. A: show progress"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","meta"],"fragment":true,"id":"update_text:words:41","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Saving the .deb to Downloads. A: show progress","text_hash":"07320b26ef37"},
+  {"boxes":[{"flags":[{"at":"Saved","code":"meta"}],"pages":[["Saved to Downloads"]],"speaker":"MegaMan","text":"Saved to Downloads"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["meta"],"fragment":true,"id":"update_text:words:42","kind":"speech","line":57,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Saved to Downloads","text_hash":"799427840f1b"},
+  {"boxes":[{"flags":[{"at":".deb, then","code":"comma-space"}],"pages":[["Install the .deb,","then restart the","game."]],"speaker":"MegaMan","text":"Install the .deb, then restart the game."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["comma-space"],"id":"update_text:words:43","kind":"speech","line":58,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Install the .deb, then restart the game.","text_hash":"33802aa2c93c"},
+  {"boxes":[{"pages":[["Couldn't open the","installer. Open the","file in Downloads."]],"speaker":"MegaMan","text":"Couldn't open the installer. Open the file in Downloads."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"id":"update_text:words:44","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Couldn't open the installer. Open the file in Downloads.","text_hash":"0691232b8342"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":":","code":"colon"},{"at":"saved","code":"meta"}],"pages":[["A: view the saved","package. Restart the"],["game after","installing"]],"speaker":"MegaMan","text":"A: view the saved package. Restart the game after installing"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["colon","meta","pages"],"fragment":true,"id":"update_text:words:46","kind":"speech","line":61,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A: view the saved package. Restart the game after installing","text_hash":"b28b3e753072"},
+  {"boxes":[{"pages":[["Open site"]],"speaker":"MegaMan","text":"Open site"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:47","kind":"speech","line":62,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Open site","text_hash":"fd0f0a0b0269"},
+  {"boxes":[{"pages":[["Open .deb"]],"speaker":"MegaMan","text":"Open .deb"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:51","kind":"speech","line":66,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Open .deb","text_hash":"43a678c66954"},
+  {"boxes":[{"pages":[["COPY LINK"]],"speaker":"Mr.Prog","text":"COPY LINK"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:53","kind":"speech","line":68,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"COPY LINK","text_hash":"1ccac4fe147c"},
+  {"boxes":[{"pages":[["Check your browser"]],"speaker":"MegaMan","text":"Check your browser"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:54","kind":"speech","line":69,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Check your browser","text_hash":"0ba8592b2b64"},
+  {"boxes":[{"pages":[["No browser opened"]],"speaker":"MegaMan","text":"No browser opened"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:55","kind":"speech","line":70,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No browser opened","text_hash":"aac87896b3ba"},
+  {"boxes":[{"pages":[["Link copied"]],"speaker":"MegaMan","text":"Link copied"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:56","kind":"speech","line":71,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Link copied","text_hash":"c2e98476efb5"},
+  {"boxes":[{"pages":[["Can't copy the link"]],"speaker":"MegaMan","text":"Can't copy the link"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:57","kind":"speech","line":72,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Can't copy the link","text_hash":"437a60a18fa0"},
+  {"boxes":[{"flags":[{"at":"5 lines","code":"pages"},{"at":"17 words","code":"box-words"},{"at":"3 sentences","code":"beats"}],"pages":[["Download and install","the new version","there. No browser?"],["Copy the link or","scan the QR code."]],"speaker":"MegaMan","text":"Download and install the new version there. No browser? Copy the link or scan the QR code."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["beats","box-words","pages"],"id":"update_text:words:58","kind":"speech","line":73,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Download and install the new version there. No browser? Copy the link or scan the QR code.","text_hash":"bfd44038e8b2"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"16 words","code":"box-words"}],"pages":[["Copy the link into a","browser or scan the"],["QR code to get the","new version."]],"speaker":"MegaMan","text":"Copy the link into a browser or scan the QR code to get the new version."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["box-words","pages"],"id":"update_text:words:59","kind":"speech","line":74,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Copy the link into a browser or scan the QR code to get the new version.","text_hash":"35cbd3ab10ed"},
+  {"boxes":[{"pages":[["Paste the link into","a browser to get the","new version."]],"speaker":"MegaMan","text":"Paste the link into a browser to get the new version."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"id":"update_text:words:60","kind":"speech","line":75,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Paste the link into a browser to get the new version.","text_hash":"c9c117eed207"},
+  {"boxes":[{"pages":[["Scan the QR code to","get the new version."]],"speaker":"MegaMan","text":"Scan the QR code to get the new version."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"id":"update_text:words:61","kind":"speech","line":76,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Scan the QR code to get the new version.","text_hash":"b4d4ab8d4125"},
+  {"boxes":[{"pages":[["Update stopped"]],"speaker":"MegaMan","text":"Update stopped"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:64","kind":"speech","line":79,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Update stopped","text_hash":"de4394bd98ab"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["Android didn't","install the update."],["Try again when","you're ready."]],"speaker":"MegaMan","text":"Android didn't install the update. Try again when you're ready."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["pages"],"id":"update_text:words:65","kind":"speech","line":81,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Android didn't install the update. Try again when you're ready.","text_hash":"7045ef01e82b"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["Check your","connection and try"],["again. Your game","hasn't changed."]],"speaker":"MegaMan","text":"Check your connection and try again. Your game hasn't changed."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["pages"],"id":"update_text:words:66","kind":"speech","line":83,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Check your connection and try again. Your game hasn't changed.","text_hash":"7e51e4a86af1"},
+  {"boxes":[{"flags":[{"at":"permissions, then","code":"comma-space"}],"pages":[["Check free space and","folder permissions,","then try again."]],"speaker":"MegaMan","text":"Check free space and folder permissions, then try again."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["comma-space"],"id":"update_text:words:67","kind":"speech","line":85,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Check free space and folder permissions, then try again.","text_hash":"6ebe358c9196"},
+  {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"3 sentences","code":"beats"}],"pages":[["The file didn't","match the release."],["It was discarded.","Try again."]],"speaker":"MegaMan","text":"The file didn't match the release. It was discarded. Try again."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["beats","pages"],"id":"update_text:words:68","kind":"speech","line":86,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The file didn't match the release. It was discarded. Try again.","text_hash":"fcd8bc840556"},
+  {"boxes":[{"flags":[{"at":"saved","code":"meta"}],"pages":[["The saved .deb moved","or changed. Download","it again."]],"speaker":"MegaMan","text":"The saved .deb moved or changed. Download it again."}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["meta"],"id":"update_text:words:69","kind":"speech","line":87,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The saved .deb moved or changed. Download it again.","text_hash":"d7ef4699218b"},
+  {"boxes":[{"pages":[["a word for each","UpdateWord"]],"speaker":"MegaMan","text":"a word for each UpdateWord"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:0","kind":"speech","line":89,"speaker":"MegaMan","speakers":["MegaMan"],"text":"a word for each UpdateWord","text_hash":"18054f4fc55d"},
+  {"boxes":[{"flags":[{"at":"10 lines","code":"pages"},{"at":"# update.json on GitHub; nothing about you or your game is sent), and","code":"line-long"},{"at":"31 words","code":"box-words"},{"at":"sent), and","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"},{"at":"()","code":"paren"}],"pages":[["# updates: on looks","for a new version at","each start (the"],["release's","# update.json on","GitHub; nothing"],["about you or your","game is sent), and"],["# Options offers it.","off never looks."]],"speaker":"MegaMan","text":"\n# updates: on looks for a new version at each start (the release's\n# update.json on GitHub; nothing about you or your game is sent), and\n# Options offers it. off never looks.\n"}],"container":"update_setting_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","paren","semicolon"],"id":"update_text:update_setting_note:0","kind":"speech","line":94,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# updates: on looks for a new version at each start (the release's\n# update.json on GitHub; nothing about you or your game is sent), and\n# Options offers it. off never looks.\n","text_hash":"19e9485385b7"},
+  {"boxes":[{"flags":[{"at":"8 lines","code":"pages"},{"at":"# game ended; the next start says whether it went in, and clears it.","code":"line-long"},{"at":"25 words","code":"box-words"},{"at":"in, and","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"}],"pages":[["# update_pending:","the version an","update was putting"],["in place as the","# game ended; the","next start says"],["whether it went in,","and clears it."]],"speaker":"MegaMan","text":"\n# update_pending: the version an update was putting in place as the\n# game ended; the next start says whether it went in, and clears it.\n"}],"container":"update_pending_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","semicolon"],"id":"update_text:update_pending_note:0","kind":"speech","line":100,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# update_pending: the version an update was putting in place as the\n# game ended; the next start says whether it went in, and clears it.\n","text_hash":"d8c040a616d6"},
+  {"boxes":[{"flags":[{"at":"7 lines","code":"pages"},{"at":"# update_offered: the newest version the title's update box has shown;","code":"line-long"},{"at":"22 words","code":"box-words"},{"at":"version, its","code":"comma-space"},{"at":":","code":"colon"},{"at":";","code":"semicolon"}],"pages":[["# update_offered:","the newest version","the title's update"],["box has shown;","# it shows once a"],["version, its news","and Yes or No."]],"speaker":"MegaMan","text":"\n# update_offered: the newest version the title's update box has shown;\n# it shows once a version, its news and Yes or No.\n"}],"container":"update_offered_note","domain":"Other","file":"src/update/update_text.c","flags":["box-words","colon","comma-space","line-long","pages","semicolon"],"id":"update_text:update_offered_note:0","kind":"speech","line":105,"speaker":"MegaMan","speakers":["MegaMan"],"text":"\n# update_offered: the newest version the title's update box has shown;\n# it shows once a version, its news and Yes or No.\n","text_hash":"f0d719cb02b0"},
   {"boxes":[{"pages":[["{pay} Zenny"]],"speaker":"Townsfolk","text":"{pay} Zenny"}],"container":"pay_name","domain":"Requests","file":"src/world/job_words.c","flags":[],"id":"job_words:pay_name:casePAY_ZENNY.0","kind":"screen","line":40,"placeholders":[{"name":"pay","spec":"%u"}],"speaker":"Townsfolk","speakers":["Townsfolk"],"text":"{pay} Zenny","text_hash":"ef8c122df22c"},
   {"boxes":[{"pages":[["{pay} BugFrags"]],"speaker":"Townsfolk","text":"{pay} BugFrags"}],"container":"pay_name","domain":"Requests","file":"src/world/job_words.c","flags":[],"id":"job_words:pay_name:casePAY_BUGFRAGS.0","kind":"screen","line":41,"placeholders":[{"name":"pay","spec":"%u"}],"speaker":"Townsfolk","speakers":["Townsfolk"],"text":"{pay} BugFrags","text_hash":"abde07b70af6"},
   {"boxes":[{"pages":[["{pay} HPMemory"]],"speaker":"Townsfolk","text":"{pay} HPMemory"}],"container":"pay_name","domain":"Requests","file":"src/world/job_words.c","flags":[],"id":"job_words:pay_name:casedefault.0","kind":"screen","line":47,"placeholders":[{"name":"pay","spec":"%u"}],"speaker":"Townsfolk","speakers":["Townsfolk"],"text":"{pay} HPMemory","text_hash":"223da561ea98"},
