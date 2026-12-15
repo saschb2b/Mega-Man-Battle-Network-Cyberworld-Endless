@@ -3,7 +3,7 @@ type: ROM Map
 title: "The net's maps and their pieces"
 description: "Addresses behind the generated net layers: map takeover, net maps and buffers, the map's BG controls (16 or 256 colours), warp pads, arrow panels, Rush's gaps, teleports, Link Navi obstacles, purple Mystery Data, height, counters, framed pads, floor shades and emblems."
 tags: [rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T15:35:39Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"

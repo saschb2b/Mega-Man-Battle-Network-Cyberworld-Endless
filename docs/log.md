@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-15
+* **Update**: world/home/lans-hp.md (the garden, its two ways up, services and old saves), world/home/index.md (the new description), GUIDE.md (finding the turns), world/home/square-gate.md (the Online Gate), world/level-design/way-on-arrow.md (directions on the two levels), world/level-design/virus-battler.md (the practice court), game/battle-lab.md (the keeper's terrace), game/meta/archive.md (the terminal), rom/world.md (the two live pads), rom/net-maps.md (the native rings and tracks), code/net-and-map.md (Lan's HP, its floor plan and original map pieces), code/director.md (the visit and its field labels), engine/emulation/memory.md (map and coordinate regions), engine/emulation/free-space.md (headroom after the garden).
+
 ## 2026-12-14
 * **Update**: online/square/hub.md (the owner’s redesign and the three hubs behind it), online/square/layout.md (the promenade, dock, wings and timed walks), online/square/life.md (live signs, facing and the lights), online/square/dropped-link.md (the matching plan version), code/online.md (the lights), GUIDE.md (finding a friend, a fight or a dive).
 * **Update**: world/level-design/generator.md (Seaside's waterfront measured against its three maps, and the overpass in Seaside 1), world/level-design/identity.md (field and lagoon), world/level-design/props.md (the board before counters), devtools/tile-test.md (the six new Seaside floors), code/net-and-map.md (net_seaside.c), code/tests.md (the waterfront checks).

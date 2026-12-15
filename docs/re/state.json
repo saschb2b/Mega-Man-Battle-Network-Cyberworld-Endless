@@ -2,8 +2,8 @@
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-13",
-  "previous": "2026-12-12",
+  "updated": "2026-12-15",
+  "previous": "2026-12-13",
   "features": [
     {
       "name": "Net Square",
@@ -223,17 +223,16 @@
     }
   ],
   "decisions": [],
-  "since": [
-    {
-      "date": "2026-12-13",
-      "what": "Judge Tree Comp 3's second tile plane separates the tree, console and roots from the walkway middles with one blank row. Verified by comparing the two atlas views and counting the 385 entries above that row in Gregar (docs/rom/net-maps.md, Judge Tree)."
-    },
-    {
-      "date": "2026-12-13",
-      "what": "The original maps' priority rectangles (BN6_MAP_PRIORITY, 0x08034460, 12 rows to 0x080345E0, docs/rom/graphics.md) take precedence over coordinate section 2. Weather Comp 1's z 0 rectangle hid MegaMan at a generated stair's foot (#1128). Verified in Gregar at 0x08035694 and with layer-stairs, seed 8, priority 3 before and 2 after clearing the layer slot's rows."
-    }
-  ],
+  "since": [],
   "experiments": [
+    {
+      "feature": "The net maps' own pieces on generated layers",
+      "date": "2026-12-15",
+      "name": "The two pad rims share tiles with the cyan tracks",
+      "result": "In Gregar, the six bank-8 entries across the top and bottom of either ring in Lan’s HP carry both the track and the rim. Only indices 9 and 10 run past the rim. Whole frames of both landings confirm that masking these two leaves the rings closed.",
+      "meaning": "A rectangular cut alone brings stripes from the old floor. Clip the two track inks in the copy of the bank-8 tiles. Keep the rim and the two animated core banks.",
+      "link": null
+    },
     {
       "feature": "Real Operation",
       "date": "2026-12-13",

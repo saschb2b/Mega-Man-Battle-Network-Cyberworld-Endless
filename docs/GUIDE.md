@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
 ---
 
 # The player's guide

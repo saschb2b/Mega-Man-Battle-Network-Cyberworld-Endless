@@ -3,7 +3,7 @@ type: Feature
 title: "The way-on arrow"
 description: "The arrow over MegaMan that shows the way on along the floor (to the exit, the guardian, at home the port), green and to the Recovery Mr.Prog first while he is hurt until he turns away from it, the map's way drawn in the same colour as its key's Heal (`goal_way`, `heal_first`, `heal_turn_watch`, `map_way`, `hp_way`)."
 tags: [world, level-design, guidance, interface]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T12:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
 sources:
   - id: code
     resource: "src/director/director_way.c (goal_way, heal_first, heal_turn_watch, arrow_update, arrow_quiet), src/director/director_map.c (map_way), src/director/director_town.c (hp_way), src/director/cinema.c (draw_arrow, arrow_settle, megaman_feet)"
