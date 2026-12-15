@@ -39,14 +39,18 @@ static SDL_Texture *garden(bool night) {
 	return tex;
 }
 
+void den_garden_view(SDL_Rect src, SDL_Rect dst, bool night) {
+	SDL_Texture *tex = garden(night);
+	if (tex) SDL_RenderCopy(P.renderer, tex, &src, &dst);
+	else fill_rect(dst.x, dst.y, dst.w, dst.h, LOOK_NAVY);
+}
+
 static void field(const DenGame *g, int x, int y) {
 	bool night = g->ai == RALLY;
-	SDL_Texture *tex = garden(night);
 	int d = g->phase - BEAT;
 	int bump = !night && d >= 0 && d < 6 && !g->finish ? (d % 2 ? -1 : 1) * (6 - d) / 2 : 0;
 	SDL_Rect src = { 8, 8 + bump, 240, 160 }, dst = { x, y, 240, 160 };
-	if (tex) SDL_RenderCopy(P.renderer, tex, &src, &dst);
-	else fill_rect(x, y, 240, 160, LOOK_NAVY);
+	den_garden_view(src, dst, night);
 	for (int i = 0; i < 21; ++i) {
 		int t = (g->time + 39 * i) % 192;
 		int u = x + (37 * i + t / 4) % 237;

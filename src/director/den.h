@@ -11,6 +11,15 @@
 
 enum { DEN_PLAY, DEN_TEAM, DEN_STORY, DEN_GROW, DEN_ACTIONS };
 typedef struct {
+	uint32_t pending;
+	uint64_t last;
+	int ai, ticks, count;
+	bool visible;
+	Anim pet;
+	char name[32];
+} DenArrival;
+typedef struct {
+	DenArrival arrival;
 	bool up, editing, visible, concert, turns;
 	bool listening, show_find;
 	bool bank, game, guide, cabinet;
@@ -57,6 +66,10 @@ void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint);
 void den_pond_hints(int x, int y);
 const char *den_pond_status(void);
 const char *den_pond_label(void);
+void den_garden_view(SDL_Rect src, SDL_Rect dst, bool night);
+void den_arrival_frame(void);
+void den_arrival_draw(void);
+void den_arrival_describe(FILE *f);
 void den_music_frame(void);
 void den_music_news(void);
 void den_music_stop(void);

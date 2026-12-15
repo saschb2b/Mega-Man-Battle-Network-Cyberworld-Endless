@@ -27,13 +27,36 @@ sources:
 
 # The Virus Den and MegaMan's partner
 
-## The clearing
+## Joining the den
 
 The first [Virus Battler](../world/level-design/virus-battler.md)
 gives the BtlrCard with Mettaur and Gunner before asking for the stake.
 With the card, winning a battle against a new eligible Rare or Rare 2
 adds its family to the profile. The next visit includes that resident
 at V1. Recruit once per family, then [raise its forms](#growing-up).
+
+The owner's call on 15 December is to show where the virus goes and
+keep the dive moving. The tension is the pride of finding a Rare against
+the wish to get on with the run. [Waddle Dee Town](https://www.nintendo.com/my/switch/arzg/town/index.html)
+connects rescues to a home that grows. [Microsoft's guidance on notifications](https://learn.microsoft.com/en-us/xbox/game-bar/designguide/notifications)
+pairs a short message with an image. Here the same portrait connects
+two places.
+
+BN6 gives its Virus Data message in the battle results. Once the layer
+is clear, a little BtlrCard window shows the new family and the count.
+A shaft of light takes the virus off the grid and puts it on the grass
+by the trees. The name stays in place. A hop and a heart finish the
+arrival. The card cue, warp and landing sound come from BN6. The player
+can walk the whole time.
+
+The sequence takes 148 visible frames, about two and a half seconds.
+The map, a conversation, a battle or an earlier song find can take
+the picture back and pause the clock. Only newly set family bits queue
+a visit. The two starters, a repeat Rare and a restored card skip it.
+The profile already has the family when the picture starts. A quit
+during the warp keeps the resident without replaying the animation.
+
+## The clearing
 
 With the BtlrCard, follow the last lower branch in [Lan's HP](../world/home/lans-hp.md)
 and talk to Mettaur. It takes MegaMan to another map. The tree line,

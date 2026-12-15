@@ -12,6 +12,7 @@
 #include "bn6.h"
 #include "btlr_card.h"
 #include "debug.h"
+#include "den.h"
 #include "director_state.h"
 #include "emu.h"
 #include "encounter.h"
@@ -70,7 +71,7 @@ void battler_round_over(int result) {
 	if (emu_debug_on()) fprintf(stderr, "battler %d: round %d result %d\n", B.k, B.round + 1, result);
 }
 
-void battler_card_note(void) { card_from_game(); }
+void battler_card_note(void) { den.arrival.pending |= card_from_game(); }
 
 /* (a round's battle: BN6's VIRUS LIST, the picks placed, its question, the fight) */
 void battler_round_describe(FILE *f) {

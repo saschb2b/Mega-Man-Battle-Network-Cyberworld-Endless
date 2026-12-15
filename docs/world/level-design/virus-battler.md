@@ -59,7 +59,7 @@ On each layer the game receives the stored flags and the key item.
 After each battle the director reads back any new Virus Data registered
 by BN6's results screen and saves it to the profile.
 
-The [Virus Den](../../game/virus-partner.md#the-clearing) uses the same
+The [Virus Den](../../game/virus-partner.md#joining-the-den) uses the same
 27 family flags for its residents. Deleting a Rare or Rare 2 adds an
 eligible family once. Its partner starts at V1.
 

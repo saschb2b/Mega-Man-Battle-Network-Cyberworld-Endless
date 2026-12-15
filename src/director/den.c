@@ -164,6 +164,7 @@ void director_den_shut(void) { den_music_stop(); den = (Den){ 0 }; }
 
 void home_den_describe(FILE *f) {
 	den_music_describe(f);
+	den_arrival_describe(f);
 	if (den.up) den_grow_describe(f);
 	const PartnerRun *p = partner_run();
 	if (home_in_den()) {

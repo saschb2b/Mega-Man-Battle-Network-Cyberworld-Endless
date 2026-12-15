@@ -126,6 +126,7 @@ void den_info(int x, int y, const char *title, const char *line) {
 
 void director_draw_den(void) {
 	if (jukebox_shown()) return;
+	den_arrival_draw();
 	den_music_news();
 	int x = P.core_x, y = P.core_y;
 	if (den.game) { den_game_draw(x, y); return; }

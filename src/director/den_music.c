@@ -47,7 +47,7 @@ void den_music_frame(void) {
 	den.taken = taken;
 	den.listening = true;
 	den.layer = run.layer_seed;
-	if (!den.find_time || seen.chat || D.map_shown || seen.counts_a) return;
+	if (!den.find_time || den.arrival.visible || seen.chat || D.map_shown || seen.counts_a) return;
 	den.show_find = true;
 	if (den.find_time == 180) audio_sfx(SFX_RECOVER);
 	--den.find_time;
