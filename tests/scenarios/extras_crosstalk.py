@@ -67,11 +67,21 @@ MANY = {
         START=FORK,
         STEPS=[*OFFER, ('do', 'press A; wait 60'), ('until', 'layer=5', 600), ('expect', 'sidelayer=none')]),
     'caches': dict(
-        GUARDS='The optional spurs have one ordinary green Mystery Data each. Neither opens the exit.',
+        GUARDS='Walk both detours and the outside loop without going back to the hub. '
+               'Each spur has one green Mystery Data. The two together leave the exit shut.',
         START=SPAN + '2',
-        STEPS=[*ARRIVE, ('do', 'by green; wait 10; press A; wait 50; mash A 150; wait 30'),
-               ('expect', 'greentaken=1'), ('do', 'by green2; wait 10; press A; wait 50; mash A 150; wait 30'),
-               ('expect', 'greentaken=2'), ('expect', 'bridge=0'), ('expect', 'exitpad=shut')]),
+        STEPS=[
+            *ARRIVE, ('do', MIDDLE + '; press A; wait 44; hold UP 33; wait 5; hold DOWN+LEFT 221; wait 6; hold UP+LEFT 46'),
+            *fight(1, WIN, 1),
+            ('do', 'hold UP+LEFT 45; wait 6; hold UP+RIGHT 62; wait 4; hold UP+LEFT 130; wait 10'),
+            ('do', 'press A; wait 40; mash A 150; wait 45'), ('expect', 'greentaken=1'),
+            ('do', 'hold DOWN+RIGHT 132; wait 5; hold DOWN+LEFT 194; wait 6; hold DOWN+RIGHT 162; wait 4; '
+                   'hold UP+RIGHT 98; wait 4; hold DOWN+RIGHT 162; wait 6'),
+            ('do', 'hold UP+RIGHT 162; wait 4; hold DOWN+RIGHT 99; wait 4; hold UP+RIGHT 163; wait 10; hold UP+LEFT 115'),
+            *fight(2, AGAIN, 3),
+            ('do', 'hold UP+LEFT 108; wait 6; hold UP+RIGHT 130; wait 8; press A; wait 45; mash A 130; wait 40'),
+            ('expect', 'greentaken=2'), ('expect', 'exitpad=shut'), ('expect', 'transmitted=no'),
+        ]),
 }
 
 for bars, direction in [(1, 'LEFT'), (3, 'RIGHT')]:

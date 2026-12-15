@@ -51,11 +51,11 @@ const char *fork_radio_read(int row, bool paired) {
 }
 
 const char *fork_radio_gate(void) {
-	return "SHHH! I'M WAITING FOR BOTH RELAYS TO ANSWER... ALL I GET IS STATIC!";
+	return "SHHH! I NEED TO HEAR BOTH RELAYS!";
 }
 
 const char *fork_radio_clear(int relay, int mask) {
 	if (mask == 3) return "@M Lan! Both signals are heading the same way!";
-	return relay ? "@M The pink line's clear! That buzzing... It's coming from the blue one!" :
-		"@M The blue line's clear! That buzzing... It's coming from the pink one!";
+	return relay ? "@M Only the blue line's buzzing now!" :
+		"@M Only the pink line's buzzing now!";
 }

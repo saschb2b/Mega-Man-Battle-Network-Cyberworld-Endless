@@ -67,15 +67,22 @@ bool crosstalk_sample(void) {
 	return sample >= 1 && sample <= 3;
 }
 
+static bool can_wire(int depth) {
+	GroupFill check, packs[3];
+	return radio_groups(depth, run_layer_seed(depth, LAYER_CROSSTALK), &check, packs);
+}
+
 bool crosstalk_offer(int side) {
 	if (run.mode != RUN_ENDLESS || weekly_on() || profile_run_seeded()) return false;
 	if (side != ALT_UNDERNET && side != ALT_CROSSTALK) return false;
 	if (!dev.crosstalk && !run_crosstalk_at(run.depth)) return false;
-	GroupFill check, packs[3];
-	return crosstalk_sample() && radio_groups(run.depth + 1, run_layer_seed(run.depth + 1, LAYER_CROSSTALK), &check, packs);
+	return crosstalk_sample() && can_wire(run.depth + 1);
 }
 
 void crosstalk_enter(void) {
+	/* A development start skips the fork. Apply the same formation
+	 * check so a depth with no legal pair never gets a free crossing. */
+	if (dev.side == LAYER_CROSSTALK && !can_wire(run.depth)) return;
 	run.side_kind = LAYER_CROSSTALK;
 	run.layer_seed = (run_layer_seed(run.depth, run.side_kind) & ~3u) | (unsigned)(sample - 1);
 }
