@@ -21,10 +21,16 @@
 #include "free_space.h"
 #include "xchips_registry.h"
 
+/* The call's one-cell version mark, after the five native marks.
+ * The letters come from the resident fonts in the player's ROM. */
+#define CHIPS_VP_MARK '\x06'
+void chips_vp_mark(uint8_t *out, bool chat);
+
 #define CHIPS_CALL_DESC 64
+int chips_call_drop(int ai, int form);
 /* Change the registry's one active call. Returns its live description
  * to copy into the core at the same offset. */
-const uint8_t *chips_call(int id, int code, int hp, int max, int battles, int finishes);
+const uint8_t *chips_call(int id, int code, int hp, int max);
 #define CHIPS_IDS 1024                         /* the records: ids 0-1023 (ten-bit chip ids, chip_entry.h) */
 #define CHIPS_BN6_RECORDS 411                  /* BN6's own, 0-410 */
 #define CHIPS_FREE FREE_CHIPS                  /* the chips' place in the core's copy (free_space.h; docs/engine/emulation/), to: */

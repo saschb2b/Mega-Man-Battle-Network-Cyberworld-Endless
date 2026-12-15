@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-15",
+  "name": "One version cell for a Virus Pet",
+  "result": "Gregar's Folder Edit loads the first 160 cells of the battle font. Compared with the two-letter build, only the VP cell changed in that table. With ProtoMn EX and Mettaur VP adjacent, both suffixes occupy the eighth cell. Custom and the next chip on the field showed the same stacked letters. Across three cartridges all 162 call names fit, with 27 distinct families. The other 862 archive entries matched byte for byte.",
+  "meaning": "Compose VP from the lower letters of RV and SP in the player's fonts. The call has seven cells for its family. See docs/rom/graphics.md and docs/multirom/chip-registry.md.",
+  "link": null
+}

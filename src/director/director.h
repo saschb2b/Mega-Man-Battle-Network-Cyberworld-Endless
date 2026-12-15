@@ -59,7 +59,7 @@ int director_home_ways(DirectorWay *out, int most);
  * party core, party_play.h) over: won or not, MegaMan's HP left written
  * into the run, and the guardian's course on as after a fight of its own;
  * HP 0, he was deleted, and the run ends as a deletion ends it */
-void partner_end_battle(bool guardian);
+void partner_end_battle(bool won, bool guardian);
 void director_party_over(bool won, int hp);
 bool director_on_layer(void);
 /* The guardian whose battle runs (his navi index, guardians.h), 0 in any

@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
 ---
 
 # The Virus Battler
@@ -51,15 +51,26 @@ one doubled). Never on a side layer, a trip back, a
 guardian's layer or a dark one. He wears his own Mr.Prog, set by BN6's own
 NPC command, which gives his sprite its colour (`npc_variation`).
 
-**The card** (`src/director/btlr_card.c`). The profile keeps it like the
-Library: the card held and a bit per family (`Profile.btlr_card`,
-`btlr_data`). The first Battler a profile meets gives it as BN6's
-HeelNavi sells it, its key item and the flags of Mettaur's and Gunner's
-data, with his rules said once. Every run's game gets the card's flags on
-each layer (and its key item, in KeyItem), so BN6's own results register
-the run's Rares (act 3 on, 3% of battles, `src/core/loot.c`, unchanged),
-and the director reads them back into the profile after every battle.
-The viruses on it do nothing outside the Battler.
+**The card** (`src/director/btlr_card.c`). The profile stores the
+BtlrCard and one bit per family (`Profile.btlr_card`, `btlr_data`).
+The first Battler gives the card, Mettaur and Gunner before asking
+for the stake. Declining still leaves both starters on the card.
+On each layer the game receives the stored flags and the key item.
+After each battle the director reads back any new Virus Data registered
+by BN6's results screen and saves it to the profile.
+
+The [Virus Den](../../game/virus-partner.md#joining-the-den) uses the same
+27 family flags for its residents. Deleting a Rare or Rare 2 adds an
+eligible family once. Its partner starts at V1.
+
+From act 3 (Layer 7) in each cycle, `pacing_rare` in `src/core/pacing.c`
+rolls 3% plus two percentage points per completed cycle. This is a
+chance to try a substitution. In `src/core/loot.c`, an eligible virus
+needs the corresponding Rare form and the encounter must still fit
+its HP and damage caps. A successful roll can still give an ordinary
+battle. The scenarios `extras-battler/card-given` and
+`extras-battler/rare-joins-the-card` cover the starter pair and a
+third family's registration.
 
 **The visit** (`src/director/director_battler.c`, his words
 `src/layer/battler_words.c`). He names his first pair, as BN6's record

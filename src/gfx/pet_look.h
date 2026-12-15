@@ -138,6 +138,8 @@ void look_choice(int x, int y);
  * 8 x 8 from (x, y), pointing right or left */
 #define LOOK_ARROW_W 8
 void look_arrow(int x, int y, bool right);
+/* The same PET arrow pointing along a vertical movement axis. */
+void look_vertical_arrow(int x, int y, bool down);
 /* A screen's pages as tabs over its list (Options', the JACK-IN SETUP's):
  * STATUS's pills between the Library's green arrows with L and R at the
  * row's ends, from `left` to `right`, the page `shown` lit as NaviCust's

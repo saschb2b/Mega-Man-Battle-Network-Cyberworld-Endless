@@ -3,7 +3,7 @@ type: Design
 title: "BN4's Navis as guardians"
 description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo, one of the older Net's legends: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
 tags: [game, bosses, bn4, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 sources:
   - id: records
     resource: "BN4 Red Sun's net battle records, tallied by tools/bn4_lab.py (docs/rom/bn4.md, Battle records): which Navis each net group's lists hold"
@@ -169,7 +169,7 @@ unseen there (15 November 2026).
 
 ## His Guardian Data
 
-Five HPMemory, a full heal and the NaviCust's draft, as every guardian's,
+Five HPMemory and the NaviCust's draft, as with BN6's guardians,
 and his Navi chip: his own from BN4 where the registry's row plays in
 BN6's battles (V1 in the first three acts, his SP from the fourth, as
 BN5's), else a stand-in, the Navi chip of the BN6 Navi of his element, or

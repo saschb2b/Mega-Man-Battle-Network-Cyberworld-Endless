@@ -175,7 +175,7 @@ void home_route_passed(void) {
 }
 
 bool home_due(void) {
-	return boss_beaten() && run.side_kind == LAYER_NORMAL && is_boss_depth(run.depth) && !run_short_nest(run.depth);
+	return boss_beaten() && guardian_leads_home();
 }
 
 /* Where BN6's jack-out from Lan's HP sets Lan down: where he jacked in,

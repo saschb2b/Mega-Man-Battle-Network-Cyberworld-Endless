@@ -50,6 +50,7 @@ commits, issues and old notes) are mapped section by section in
 | The PET's entries in a run: Save, E-Mail (the lab's mails), KeyItem, the Jukebox | [docs/game/pet.md](docs/game/pet.md) |
 | The chip Library, a page per entry (BN6, BN5, BN4): what each page lists and counts, its order and numbers, what the vaults and marks count | [docs/game/meta/library.md](docs/game/meta/library.md) |
 | The rival, Chaud and ProtoMan: busting duels, the record, what his respect opens | [docs/game/rival.md](docs/game/rival.md) |
+| Virus Den minigames, the design decisions for new hosts and how the first two games work | [docs/game/den-minigames/](docs/game/den-minigames/index.md) |
 | The Battle Lab: test battles set up in Lan's HP from the foes a profile's battle data has opened, fought without risk or reward; the owner's calls | [docs/game/battle-lab.md](docs/game/battle-lab.md) |
 | What is original, generated or adapted | [docs/game/fidelity.md](docs/game/fidelity.md) |
 | BN5's Liberation Missions dissected, how they join the run, and the generator that makes them afresh (its prototype in `tools/liberation.py`, BN5's own nine measured by `tools/liberation_bn5.py`) | [docs/game/liberation/](docs/game/liberation/index.md) |
@@ -279,6 +280,15 @@ and screens, "is this fun") goes through the game-design skill first: name
 the dialectic it serves, the loop layer it feeds and the patterns it uses,
 before the numbers. This holds mid-implementation too.
 
+For a Virus Den minigame, read [Designing a Virus Den minigame](docs/game/den-minigames/design.md)
+and compare the idea with [the playable games](docs/game/den-minigames/games.md).
+Start from the resident's own motion. Give it a distinct arena, a
+decision to make and its own way to finish. Keep the lawn quiet and
+the input at the action. A finished round earns care at any score.
+Reserve rare finds and personal bests for mastery. Use music and
+effects from the player's Mega Man ROMs for these games and evolution.
+Keep both documents current as new residents gain games.
+
 The whole game's course is checked with the course-check skill
 (`.claude/skills/course-check/`) every few minor releases, or when the
 owner asks to step back: the players' statistics first, a time-boxed
@@ -318,6 +328,15 @@ back to him. His design calls on each feature are in its concept (an
   against the original (docs/devtools/tile-test.md).
 - **New marks and buttons compose BN's PET pieces** (`src/gfx/pet_look.h`:
   the orange cursor, the triangles, the page arrows) before any new art.
+- **Show the input where it acts.** See
+  [Keys in play](docs/engine/ui.md#keys-in-play). Put movement arrows
+  against the actor on the sides it can move to. Share the input check
+  so a blocked direction disappears. A timed action uses the actual
+  bound key at the target, with motion for the scoring window. Use
+  `controls_prompt.h` for hotkeys and actions on menus. Never put a
+  button prompt in a gameplay text box or leave a button name as a bare
+  letter in a sentence. Check the full 240x160 frame at the limits,
+  during motion and with another input device.
 - **Words in public.** The brand is Saschb2b, capital S, in what players
   read; handles and URLs stay lowercase. The handheld port is "PortMaster
   handhelds" (firmwares listed alphabetically when listed), never ROCKNIX

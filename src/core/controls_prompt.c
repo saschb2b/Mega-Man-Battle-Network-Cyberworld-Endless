@@ -1,0 +1,111 @@
+/* The same binding as Controls, with a raised key next to its verb.
+ * In a timing window the key lifts and its face lights up. */
+#include "controls_prompt.h"
+
+#include <string.h>
+#include "controls.h"
+#include "minifont.h"
+#include "pet_look.h"
+
+/* Long keyboard names keep both ends, including the keypad number.
+ * The cap never exceeds 47 pixels on a 240-wide field. */
+static const char *binding(uint32_t button, char short_name[11]) {
+	const char *s = controls_word(button);
+	if (!strcmp(s, "Cross")) return "X";
+	if (!strcmp(s, "Circle")) return "O";
+	size_t n = strlen(s);
+	if (n <= 10) return s;
+	memcpy(short_name, s, 5);
+	short_name[5] = '.';
+	memcpy(short_name + 6, s + n - 4, 5);
+	return short_name;
+}
+
+static int key_width(const char *s) {
+	if (!s[1]) return 15;
+	return (strlen(s) > 5 ? minifont_width(s, 1) : look_caps_width(s)) + 8;
+}
+
+int control_key_width(uint32_t button) {
+	char name[11];
+	return key_width(binding(button, name));
+}
+
+void control_key(int x, int y, uint32_t button, bool lit) {
+	char name[11];
+	const char *s = binding(button, name);
+	int w = key_width(s);
+	SDL_Color rim = lit ? LOOK_GOLD : LOOK_METAL_HI;
+	SDL_Color face = lit ? LOOK_GOLD : LOOK_NAVY_LO;
+	SDL_Color ink = lit ? LOOK_NAVY_LO : LOOK_PAGE;
+	if (lit) --y;
+	fill_rect(x + 2, y + 1, w - 4, 11, LOOK_NAVY_LO);
+	fill_rect(x, y + 3, w, 7, LOOK_NAVY_LO);
+	fill_rect(x + 2, y, w - 4, 11, rim);
+	fill_rect(x + 1, y + 1, w - 2, 9, rim);
+	fill_rect(x + 2, y + 2, w - 4, 7, face);
+	fill_rect(x + 3, y + 1, w - 6, 9, face);
+	if (strlen(s) > 5) minifont_draw(x + 4, y + 3, s, ink, 1);
+	else if (!s[1] && s[0] >= 'A' && s[0] <= 'Z') look_title(x + (w - look_title_width(s)) / 2, y + 2, s, ink);
+	else look_caps(x + (w - look_caps_width(s)) / 2, y + 3, s, ink, rgba(0, 0, 0, 0));
+}
+
+int control_hint_width(uint32_t button, const char *action) {
+	return control_key_width(button) + 3 + look_caps_width(action);
+}
+
+void control_hint(int x, int y, uint32_t button, const char *action) {
+	control_key(x, y, button, false);
+	look_caps(x + control_key_width(button) + 3, y + 3, action, LOOK_GOLD, LOOK_PANEL_SHADE);
+}
+
+void control_shoulders(int right, int y, const char *action) {
+	int x = right - control_hint_width(BTN_R, action);
+	int left = x - control_key_width(BTN_L) - 1;
+	if (right - left > 126) {
+		look_arrow(right - 23, y + 2, false);
+		look_arrow(right - 10, y + 2, true);
+		return;
+	}
+	control_key(left, y, BTN_L, false);
+	control_hint(x, y, BTN_R, action);
+}
+
+static void action_line(char *line, int x, int y) {
+	while (*line) {
+		if (!strncmp(line, "{<>}", 4)) {
+			look_arrow(x, y + 3, false);
+			look_arrow(x + 10, y + 3, true);
+			line += 4;
+			x += 22;
+		} else if (!strncmp(line, "{A}", 3) || !strncmp(line, "{B}", 3)) {
+			uint32_t button = line[1] == 'A' ? BTN_A : BTN_B;
+			control_key(x, y, button, false);
+			x += control_key_width(button) + 4;
+			line += 3;
+		}
+		char *next = *line ? strchr(line + 1, '{') : NULL;
+		if (next) *next = 0;
+		look_text(x, y, line, LOOK_INK, LOOK_INK_SHADE, TEXT_LEFT);
+		if (!next) return;
+		x += look_text_width(line) + 9;
+		*next = '{';
+		line = next;
+	}
+}
+
+int control_info(const char *text, int x, int y, int w, int lines) {
+	if (!strchr(text, '{')) return look_wrapped(text, x, y, w, lines, LOOK_INK, LOOK_INK_SHADE);
+	for (int i = 0; i < lines && *text; ++i) {
+		char row[128];
+		size_t n = strcspn(text, "|");
+		size_t take = n < sizeof row ? n : sizeof row - 1;
+		memcpy(row, text, take);
+		row[take] = 0;
+		action_line(row, x, y);
+		y += LOOK_LINE;
+		text += n;
+		if (*text) ++text;
+	}
+	return y;
+}

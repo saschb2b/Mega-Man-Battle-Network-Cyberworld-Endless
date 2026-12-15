@@ -297,20 +297,15 @@ static uint32_t archive_of(bool desc, int half) {
  * its own, BN6's id's BN6's, an id past BN6's archives' none */
 /* Reserve space in the third high bank for the active call's live
  * record. Every form has its own id, also on the remote battle core. */
-static void call_desc(uint8_t *b, int hp, int max, int battles, int finishes) {
-	static const uint8_t box[] = { 0xE8, 6, 1, 1, 0xF1, 0, 0 };
-	memcpy(b, box, sizeof box);
-	int n = sizeof box;
-	char line[32];
-	n += ta_encode(hp ? "Call on row" : "Rest at HP", b + n, 16);
-	b[n++] = 0xE9;
-	snprintf(line, sizeof line, "HP %d/%d", hp, max);
-	n += ta_encode(line, b + n, 16);
-	b[n++] = 0xE9;
-	snprintf(line, sizeof line, "%d bouts %dKO", battles, finishes);
-	n += ta_encode(line, b + n, 16);
-	b[n++] = 0xE7; b[n++] = 1;
-	memset(b + n, TEXT_END, CHIPS_CALL_DESC - (size_t)n);
+static void call_desc(uint8_t *b, int form, int hp, int max) {
+	char text[3][16];
+	uint8_t row[3][9];
+	const uint8_t *lines[3] = { row[0], row[1], row[2] };
+	uint32_t len[3];
+	xchips_text_partner(text, form, hp, max);
+	for (int i = 0; i < 3; ++i) len[i] = (uint32_t)ta_encode(text[i], row[i], (int)sizeof row[i]);
+	uint32_t n = box_make(b, CHIPS_CALL_DESC, lines, len, 3);
+	memset(b + n, TEXT_END, CHIPS_CALL_DESC - n);
 }
 
 static void call_text(Entries *e, int id, bool desc) {
@@ -318,14 +313,16 @@ static void call_text(Entries *e, int id, bool desc) {
 	int enemy = id - PARTNER_FIRST + 1;
 	if (!desc) {
 		char name[32] = "";
-		enemy_name(enemy, name, sizeof name);
-		name[8] = 0;
-		entry_add(e, b, (uint32_t)ta_encode(name, b, 60));
+		int ai = partner_ai(id);
+		enemy_name(partner_id(ai, PET_V1), name, sizeof name);
+		int n = ta_encode(name, b, (int)sizeof b - 1);
+		b[n++] = BN6_MARK_VP;
+		entry_add(e, b, (uint32_t)xchips_cells_fit(6, ai, b, (size_t)n));
 		return;
 	}
 	int hp = 0, power = 0;
 	enemy_stats(enemy, &hp, &power);
-	call_desc(b, hp, hp, 0, 0);
+	call_desc(b, partner_form(id), hp, hp);
 	entry_add(e, b, sizeof b);
 }
 
@@ -392,6 +389,15 @@ static void abc_make(void) {
 		chips_name(r->bn6, me, sizeof me);
 		put16(M.img + XREC_SIZE * r->bn6 + BN6_CHIP_ALPHA_SORT, xrec_abc_place(me, refs, places, n));
 	}
+	/* All learned forms sort by the same VP name. */
+	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
+		if (!partner_family(ai)) continue;
+		char me[24];
+		chips_name(partner_chip(ai, PET_V1), me, sizeof me);
+		uint16_t place = xrec_abc_place(me, refs, places, n);
+		for (int f = PET_V1; f < PARTNER_FORMS; ++f)
+			put16(M.img + XREC_SIZE * (uint32_t)partner_chip(ai, f) + BN6_CHIP_ALPHA_SORT, place);
+	}
 	for (int i = 0; i < xreg4_count; ++i) {
 		char me[24];
 		if (M.alias == xreg4_rows[i].bn6) continue;
@@ -422,18 +428,25 @@ static void record6_make(int id, const uint8_t *table, const uint32_t blank[3], 
 	for (int k = 0; art && k < 3; ++k) put32(out + BN6_CHIP_ICON_PTR + 4 * k, art[k]);
 }
 
-/* Use the family's own drop for its picture and icon. Read the
- * unmodified drop row, independent of the run's reward modifiers. */
-static void call_record(int id, const uint8_t *table, uint8_t *out) {
-	int ai = partner_ai(id), form = partner_form(id);
-	int art = 1;
+/* The call's picture and its favourite food come from the original drop row. */
+int chips_call_drop(int ai, int form) {
+	if (!partner_family(ai) || form < 0 || form >= PARTNER_FORMS || !R.data) return 0;
 	for (unsigned k = 0; k < ENEMY_DROPS; ++k) {
 		uint32_t n = (uint32_t)partner_id(ai, form) * ENEMY_DROPS + k;
 		unsigned v = rom_u16(rom_off(BN6_DROP_ROWS) + 2 * n);
-		if (v < 0x4000 && (v & 511) && (v & 511) < CHIPS_BN6_RECORDS) { art = (int)(v & 511); break; }
+		if (v < 0x4000 && (v & 511) && (v & 511) < CHIPS_BN6_RECORDS) return (int)(v & 511);
 	}
+	return 0;
+}
+
+static void call_record(int id, const uint8_t *table, uint8_t *out) {
+	int ai = partner_ai(id), form = partner_form(id);
+	int art = chips_call_drop(ai, form);
+	if (!art) art = chips_call_drop(ai, PET_V1);
+	if (!art) art = 1;
 	memcpy(out, table + XREC_SIZE, XREC_SIZE);
-	memcpy(out + BN6_CHIP_ICON_PTR, table + XREC_SIZE * art + BN6_CHIP_ICON_PTR, 12);
+	put32(out + BN6_CHIP_ICON_PTR, CHIPS_FREE + M.len - ICON_BYTES);
+	memcpy(out + BN6_CHIP_IMAGE_PTR, table + XREC_SIZE * art + BN6_CHIP_IMAGE_PTR, 8);
 	memset(out, 0xFF, 4);
 	out[BN6_CHIP_CODES] = 0;
 	out[BN6_CHIP_LIBRARY_TYPE] = 1;
@@ -470,6 +483,16 @@ static void records_make(const uint32_t blank[3]) {
 	}
 }
 
+/* Append one icon after all borrowed art. Every form keeps the
+ * picture and palette of its drop, exactly as they are in the ROM. */
+static void call_icon(void) {
+	uint8_t *out = M.img + M.len - ICON_BYTES;
+	const uint8_t *cannon = R.data + R.layout->chip_data + XREC_SIZE;
+	const uint8_t *plate = chips_bytes(get32(cannon + BN6_CHIP_ICON_PTR), ICON_BYTES);
+	if (plate) memcpy(out, plate, ICON_BYTES);
+	xrec_heart_icon(out);
+}
+
 static void sits_make(void) {
 	memset(M.sits, 0, sizeof M.sits);
 	for (int i = 0; i < xreg_count; ++i) {
@@ -493,7 +516,7 @@ static bool make(void) {
 	const uint32_t blank[3] = { get32(table + BN6_CHIP_ICON_PTR), get32(table + BN6_CHIP_IMAGE_PTR), get32(table + BN6_CHIP_PALETTE_PTR) };
 	uint32_t art = art_plan(blank);
 	free(M.img);
-	M.len = CHIPS_ART - CHIPS_FREE + art;
+	M.len = CHIPS_ART - CHIPS_FREE + art + ICON_BYTES;
 	M.img = calloc(M.len, 1);
 	if (!M.img) return false;
 	records_make(blank);
@@ -508,6 +531,7 @@ static bool make(void) {
 	put32(M.img + (CHIPS_TABLES - CHIPS_FREE) + 0x20u, get32(R.data + (BN6_CHIP_NAMES_REF_PACK + 4u + 8u - 0x08000000u)));
 	abc_make();
 	art_copy();
+	call_icon();
 	sits_make();
 	return fit;
 }
@@ -526,12 +550,12 @@ static bool ready(void) {
 
 /* ---- read ---- */
 
-const uint8_t *chips_call(int id, int code, int hp, int max, int battles, int finishes) {
+const uint8_t *chips_call(int id, int code, int hp, int max) {
 	if (!partner_ai(id) || !ready()) return NULL;
 	uint32_t at = CHIPS_DESCS3 - CHIPS_FREE;
 	uint8_t *b = M.img + at + get16(M.img + at + 2u * (uint32_t)(id & 255));
 	M.img[XREC_SIZE * (uint32_t)id + BN6_CHIP_CODES] = (uint8_t)code;
-	call_desc(b, hp, max, battles, finishes);
+	call_desc(b, partner_form(id), hp, max);
 	return b;
 }
 
@@ -544,11 +568,33 @@ bool chips_preset_nine(uint16_t e) {
 	return false;
 }
 
+/* The lower letters of RV and SP fit the two halves of EX. The
+ * battle font's marks start on row 3, the chat font's on row 1. */
+void chips_vp_mark(uint8_t *out, bool chat) {
+	const uint8_t *font = R.data + rom_off(chat ? BN6_CHAT_FONT : BN6_CHIP_FONT);
+	size_t bytes = chat ? 0x60 : BN6_CHIP_GLYPH;
+	size_t pitch = chat ? 8 : 4;
+	size_t lower = (chat ? 7 : 9) * pitch;
+	size_t rows = (chat ? 5 : 6) * pitch;
+	memset(out, 0, bytes);
+	memcpy(out + lower - 6 * pitch, font + BN6_MARK_RV * bytes + lower, rows);
+	memcpy(out + lower, font + BN6_MARK_SP * bytes + lower, rows);
+}
+
 void chips_name(int id, char *out, size_t n) {
 	uint32_t len;
 	if (id < 0 || id >= CHIPS_IDS || !ready()) { if (n) out[0] = 0; return; }
 	const uint8_t *s = text_of(id, false, &len);
 	rom_text_bytes(s, len, out, n);
+	/* Code 45 is special only in our call names. Other games keep
+	 * their own decoding of this cell. */
+	if (partner_ai(id) && n) {
+		size_t k = strlen(out);
+		if (k < len && s[k] == BN6_MARK_VP && k + 1 < n) {
+			out[k] = CHIPS_VP_MARK;
+			out[k + 1] = 0;
+		}
+	}
 }
 
 void chips_desc(int id, char *out, size_t n) {

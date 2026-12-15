@@ -8,6 +8,8 @@
 enum { PARTNER_FIRST = 768, PARTNER_FORMS = 6, PARTNER_FAMILIES = 29, PARTNER_ATTACK = 0x5F };
 enum { PET_V1, PET_V2, PET_V3, PET_SP, PET_RARE, PET_RARE2 };
 
+const char *partner_rank(int form);
+
 static inline bool partner_family(int ai) {
 	return ai >= 1 && ai <= PARTNER_FAMILIES && ai != 10 && ai != 13;
 }

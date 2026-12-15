@@ -151,6 +151,13 @@
  * late. BN6's own names keep to eight (its version marks one glyph each: JudgeMn[EX]) */
 #define BN6_LIST_NAME_DRAW    0x08122090u /* bn6f sub_81202B4: r0 the name, r2 and r3 its glyphs' top and bottom tile-map entries,
                                              r4 the font's first tile, r5 the cells to fill (8 from its callers) */
+/* The list, Custom and field fonts. The VP cell is ours in the core's
+ * copy. See docs/rom/graphics.md, The Virus Pet mark. */
+#define BN6_CHIP_FONT         0x086B5A2Cu
+#define BN6_CHIP_GLYPH        64
+#define BN6_MARK_RV           0x40
+#define BN6_MARK_SP           0x43
+#define BN6_MARK_VP           0x45
 #define BN6_CHIP_NAME_CELLS   8           /* the cells a chip's name has in BN6's lists */
 #define BN6_CHIP_DESC_READ    0x0811A88Cu /* a description's archive picked of two by id > 255, five instructions (ldr; ldrh r1,[r5,#0xe]; cmp
                                              r1,#0xff; bgt; ldr), its first archive's literal at +0x130: a chip's card in the PET, */

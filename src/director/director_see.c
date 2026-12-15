@@ -209,6 +209,7 @@ void director_see(void) {
 	}
 	see_tent();
 	see_counts();
+	den_arrival_frame();
 	den_music_frame();
 	see_locks();
 	see_bug_note();

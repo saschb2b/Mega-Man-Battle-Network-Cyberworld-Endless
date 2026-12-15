@@ -16,7 +16,8 @@ void card_to_game(void);
  * while the profile holds none; with Mettaur's and Gunner's data), and
  * the families the run's game has put on it since (a Rare deleted: BN6's
  * "You got new Virus Data"), the profile saved where it changed. */
-void card_from_game(void);
+/* Newly recorded families only, excluding the two on a starter card. */
+uint32_t card_from_game(void);
 bool card_held(void);
 /* The families on the card, BN6's VIRUS LIST's count of BN6_CARD_FAMILIES */
 int card_families(void);

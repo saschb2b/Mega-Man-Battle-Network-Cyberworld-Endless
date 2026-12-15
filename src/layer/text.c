@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "chips.h"
 #include "mapslot.h"
 
 static int code_of(char c) {
@@ -24,12 +25,12 @@ static int code_of(char c) {
 	}
 }
 
-/* The version marks chip names carry as bytes 1-5 (rom.c): the chat
+/* The version marks chip names carry as bytes 1-6 (rom.c): the chat
  * box's font has kanji where the chip font has them, so they are spelt
  * out ("BlastMn" and [EX] showed as "BlastMn" and a blank). */
 static const char *mark_letters(char c) {
-	static const char *const marks[5] = { "RV", "BX", "EX", "SP", "FZ" };
-	return c >= 1 && c <= 5 ? marks[c - 1] : NULL;
+	static const char *const marks[] = { "RV", "BX", "EX", "SP", "FZ", "VP" };
+	return c >= 1 && c <= CHIPS_VP_MARK ? marks[c - 1] : NULL;
 }
 
 int ta_encode(const char *s, uint8_t *out, int max) {

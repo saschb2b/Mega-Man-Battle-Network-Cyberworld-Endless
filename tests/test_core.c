@@ -6496,6 +6496,14 @@ static void test_name_cells(void) {
 	n = xchips_cells_fit(5, 247, b, cells_codes("ColonelDS", b, sizeof b));
 	rom_text_bytes(b, n, ascii, sizeof ascii);
 	CHECK(!strcmp(ascii, "ColonlDS"), "names' cells: BN5's 247 fitted to %s", ascii);
+	n = cells_codes("Mettaur", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 1, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: Mettaur and the one-cell VP mark");
+	n = cells_codes("StarFish", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 16, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: only the long name can lose a letter");
 	n = xchips_cells_fit(5, 280, b, cells_codes("DjangoDS", b, sizeof b));
 	CHECK(n == 8, "names' cells: a name of eight cut (%d bytes)", (int)n);
 }
@@ -7007,6 +7015,31 @@ static void test_chip_records(void) {
 		"three among them, the rest in order (%d %04X %04X %u)", taken, deck[1], deck[2], first);
 }
 
+/* The shared heart lives in the extra art. Its name stays put while the
+ * form, letter and health in the native card follow the active partner. */
+static void test_pet_card(void) {
+	int id = partner_chip(1, PET_RARE2);
+	uint8_t mark[BN6_CHIP_GLYPH];
+	uint8_t *font = R.data + rom_off(BN6_CHIP_FONT);
+	memset(font + BN6_MARK_RV * BN6_CHIP_GLYPH + 36, 1, 24);
+	memset(font + BN6_MARK_SP * BN6_CHIP_GLYPH + 36, 2, 24);
+	chips_vp_mark(mark, false);
+	CHECK(mark[11] == 0 && mark[12] == 1 && mark[35] == 1 && mark[36] == 2 && mark[59] == 2 && mark[60] == 0,
+		"chips: VP stacks the lower halves of RV and SP in one version cell");
+	uint32_t icon = get32(chips_record(id) + BN6_CHIP_ICON_PTR);
+	CHECK(icon >= CHIPS_ART && chips_bytes(icon, 128) && icon == get32(chips_record(partner_chip(23, PET_V1)) + BN6_CHIP_ICON_PTR),
+		"chips: Mettaur and Gunner share a heart icon");
+	CHECK(get32(chips_record(id) + BN6_CHIP_IMAGE_PTR) == get32(chips_record(1) + BN6_CHIP_IMAGE_PTR),
+		"chips: a call on an empty test drop table keeps the source picture");
+	CHECK(chips_call(id, 1, 150, 150) && chips_record(id)[BN6_CHIP_CODES] == 1, "chips: live call uses B");
+	char desc[64];
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nRare2  4s\nHP150/150"), "chips: VP info fits three nine-cell rows (%s)", desc);
+	chips_call(id, 1, 0, 150);
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
+}
+
 /* The chips' image (src/core/chips.c) over a made-up BN6 ROM without BN5's:
  * BN6's records and names as they are, the registry's ids as placeholders
  * (their codes, "BN5-9", sitting out), 512 records, names of ids past
@@ -7038,6 +7071,7 @@ static void test_chips_image(void) {
 	CHECK(!strcmp(ci.name, "BN5-9") && !strcmp(ci.codes, "LMN") && ci.mb == 10 && chips_sits_out(204) && !chips_sits_out(1) && chips_bn5(204) && !chips_from_bn5(),
 		"chips: BN5's WideSht1 without its ROM a placeholder of its codes, sitting out (%s %s %d)", ci.name, ci.codes, ci.mb);
 	CHECK(!strcmp(desc, "Needs BN5 ROM back to battle"), "chips: the placeholder's description (%s)", desc);
+	test_pet_card();
 	CHECK(chips_record(511) && chips_record(1023) && !chips_record(1024) && get16(chips_record(204) + BN6_CHIP_ID_SORT) == 204,
 		"chips: 1024 records, the registry's its id's sort place");
 	/* (BN4's Hole without its ROM: the placeholder of its row) */
@@ -9222,6 +9256,44 @@ static void test_area_views(void) {
  * family complete at DATA_COMPLETE of any version, its versions those
  * deleted; a checkpoint's tally read back counts no battle twice, and a
  * run left without its end is counted as the next begins. */
+static void test_partner_fork(void) {
+	PartnerGrowth *g = &profile.growth[1];
+	PartnerTrip *t = &partner_run()->family[1];
+	partner_care(1, CARE_POND);
+	partner_care(1, CARE_FETCH);
+	g->food = 6;
+	partner_battle(partner_current(), 59, 1, 2, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_ready(1, PET_V3) && !partner_ready(1, PET_RARE), "a wounded call and just two KOs");
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && healed.before == 59 && healed.full == 60, "even a one HP recovery shows the right form");
+	partner_battle(partner_current(), 60, 1, 0, FEAT_WIN | FEAT_BOSS);
+	CHECK(partner_ready(1, PET_V3) && !partner_target(1, PET_SP), "full HP on the Guardian, SP still locked");
+	partner_battle(partner_current(), 60, 1, 1, FEAT_WIN);
+	CHECK(partner_ready(1, PET_RARE) && partner_change(1, PET_V3), "both earned feats, the player picks V3");
+	CHECK(!partner_change(1, PET_RARE) && partner_target(1, PET_SP), "care and food spent once");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_FETCH);
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS);
+	CHECK(!partner_change(1, PET_SP), "a Guardian win without the finishing blow");
+	partner_battle(partner_current(), 70, 1, 1, FEAT_WIN | FEAT_BOSS | FEAT_LAST);
+	CHECK(partner_change(1, PET_SP) && t->form == PET_SP && t->guardians == 1, "the V3 partner scored the finish");
+	partner_care(1, CARE_FETCH);
+	partner_care(1, CARE_SONG);
+	g->food = 6;
+	CHECK(partner_change(1, PET_RARE) && t->form == PET_RARE, "the other branch stays open");
+	g->food = 8;
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_SONG);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
+	CHECK(!partner_change(1, PET_RARE2), "separate finishes are not a double");
+	partner_battle(partner_current(), 40, 1, 2, FEAT_WIN);
+	CHECK(partner_change(1, PET_RARE2) && partner_current() == 773 && partner_best(1) == PET_RARE2, "a Rare double finish");
+	CHECK(partner_change(1, PET_V2) && partner_best(1) == PET_RARE2, "the Square keeps the highest form");
+	CHECK(partner_change(1, PET_SP) && partner_home_form(1) == PET_SP, "choosing a learned form persists");
+}
+
 static void test_virus_partner(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -9233,40 +9305,54 @@ static void test_virus_partner(void) {
 	CHECK(!partner_current(), "the BtlrCard opens the den");
 	profile.btlr_card = BTLR_CARD_HELD;
 	profile.btlr_data = 1u << 1 | 1u << 23;
+	for (int k = 0; k < PARTNER_FORMS; ++k) {
+		EnemyMoved e = { .stats = { (uint8_t)(40 + 20 * k) } };
+		CHECK(enemy_moved_set(partner_id(1, k), &e), "a known max HP for form %d", k);
+	}
 	partner_choose(1, 1);
 	int chip = partner_current();
 	CHECK(chip == 768 && partner_next(1, 1, false) == 23 && partner_next(23, 1, true) == 0,
 	      "only recorded families and none");
-	partner_battle(chip, 0, 0, 0, false);
-	partner_battle(chip, 0, 2, 2, false);
+	partner_battle(chip, 40, 0, 0, FEAT_WIN);
+	partner_battle(chip, 40, 2, 0, FEAT_WIN);
 	PartnerTrip *t = &partner_run()->family[1];
 	CHECK(t->battles == 1 && t->calls == 2 && !t->form, "a call counts once per battle");
-	partner_battle(chip, 0, 1, 1, false);
-	CHECK(t->form == PET_V2 && !t->branch && !t->hp, "evolving neither revives nor carries finishes into V2");
+	PartnerGrowth *g = &profile.growth[1];
+	partner_battle(chip, 0, 1, 1, 0);
+	CHECK(!g->feats && !t->hp && !t->form, "a loss gives no feat, two battles give no form");
+	PartnerRecovery healed = partner_rest();
+	CHECK(healed.ai == 1 && !healed.before && healed.full == 40 && t->hp == 40 && !partner_run()->notice,
+	      "returning home brings a resting partner back without a late warning");
+	CHECK(!partner_rest().ai, "no recovery cue when already well");
+	partner_battle(chip, 27, 1, 1, FEAT_WIN);
+	partner_care(1, CARE_PET);
+	partner_care(1, CARE_PET);
+	g->food = 4;
+	CHECK(partner_care_count(1) == 1 && !partner_change(1, PET_V2), "the same pat counts once");
 	partner_choose(23, 25);
-	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25, "change at home");
+	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25 && !partner_ready(23, PET_V2), "change at home");
 	partner_choose(1, 1);
-	partner_battle(partner_current(), 0, 1, 1, false);
 	battle_data_save();
 	battle_data_load(72);
 	CHECK(!partner_current(), "the same profile's other seed does not carry the call");
 	battle_data_load(71);
-	CHECK(t->form == PET_V2 && t->branch == 1 && partner_current() == 769, "return with the first finish");
-	partner_battle(partner_current(), 0, 1, 1, false);
-	CHECK(t->form == PET_RARE && !t->branch, "two V2 finishes");
-	partner_battle(partner_current(), 0, 1, 2, false);
-	CHECK(t->form == PET_RARE2, "two more finishes");
+	partner_care(1, CARE_SONG);
+	CHECK(t->hp == 27 && partner_ready(1, PET_V2) && !partner_change(1, PET_RARE), "a song counts and cannot skip a form");
+	CHECK(partner_change(1, PET_V2) && t->hp == 60 && !g->food && !g->care && !partner_change(1, PET_V2), "one reveal");
+	partner_battle(769, 19, 1, 0, FEAT_WIN);
 	partner_record(partner_run(), PET_WON);
 	battle_data_run_end();
 	profile.last_partner = 1;
 	run.seed = 72;
 	battle_data_begin(run.seed);
-	CHECK(partner_current() == chip && partner_best(1) == PET_RARE2 && profile.den[1].runs == 1 &&
-	      profile.den[1].calls == 6 && profile.den[1].finishes == 7, "the Square remembers, a run starts at V1");
-	for (int k = 0; k < 5; ++k) partner_battle(partner_current(), 0, 1, 0, false);
-	CHECK(t->form == PET_V3 && t->battles == 5, "the long branch");
-	partner_battle(partner_current(), 0, 1, 1, true);
-	CHECK(t->form == PET_SP && t->guardians == 1, "a V3 guardian finish");
+	CHECK(partner_current() == 769 && t->hp == 60 && !t->calls && profile.den[1].runs == 1 &&
+	      profile.den[1].calls == 5 && profile.den[1].finishes == 2, "full strength in a new run, fresh tally");
+	test_partner_fork();
+	profile.den[23].high = PET_RARE;
+	profile.den[23].forms = 19;
+	partner_choose(23, 2);
+	CHECK(partner_current() == 904, "a pre-growth diary starts at its best form");
+	for (int k = 0; k < PARTNER_FORMS; ++k) enemy_moved_set(partner_id(1, k), NULL);
 	data_blob.n = offsetof(DataTally, partner);
 	battle_data_load(72);
 	CHECK(!partner_current(), "a pre-den checkpoint has no partner");

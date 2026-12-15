@@ -3,7 +3,7 @@ type: Feature
 title: "BN5's Navis"
 description: "BN5's six Soul Navis guarding the areas BN5 dresses and, from act 2, their Team ProtoMan partners by a coin, fought in BN6's engine since issue #82: where and how often, version and HP band, Guardian Data with his Soul and Navi chip, and BN5's Darkloids."
 tags: [game, bosses]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
 ---
 
 # BN5's Navis (4 October 2026, issue #69; in BN6's engine since issue #82)
@@ -188,7 +188,7 @@ pay where their row holds their Navi chip. Lost, the run ends as at any
 guardian.
 
 **His Guardian Data**: his Soul with MegaMan's words, five
-HPMemory, a full heal and the NaviCust's draft, as BN6's; and his own
+HPMemory and the NaviCust's draft, as with BN6's guardians, and his own
 Navi chip, registered in BN6's chip tables ([The chip registry](../../multirom/chip-registry.md), The chip
 registry), as BN6's guardians give theirs: BN5's V1 of him in the first
 three acts, his SP from the fourth (BN5 has no EX: its SP stands where

@@ -1,5 +1,5 @@
-/* The two paths, by battles where the call succeeded or by finishing
- * blows since branching. No strength comes out of the den into a run. */
+/* Care and achievements follow a family. Only its present health, calls
+ * and the placement of its chip belong to the run. */
 #include "partner.h"
 
 #include "data.h"
@@ -43,18 +43,28 @@ void partner_choose(int ai, int code) {
 	PartnerRun *p = partner_run();
 	PartnerTrip *t = &p->family[ai];
 	if (!t->forms) {
-		t->hp = (uint16_t)partner_max(ai, PET_V1);
-		t->forms = 1;
+		t->form = (uint8_t)partner_home_form(ai);
+		t->hp = (uint16_t)partner_max(ai, t->form);
+		t->forms = (uint8_t)(1u << t->form);
 	}
 	p->active = (uint8_t)ai;
 	t->code = (uint8_t)code;
 }
 
-void partner_rest(void) {
+PartnerRecovery partner_rest(void) {
+	PartnerRun *p = partner_run();
+	PartnerRecovery healed = { 0 };
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
-		PartnerTrip *t = &partner_run()->family[ai];
-		if (t->forms) t->hp = (uint16_t)partner_max(ai, t->form);
+		PartnerTrip *t = &p->family[ai];
+		if (!t->forms) continue;
+		int full = partner_max(ai, t->form);
+		if (t->hp < full && (!healed.ai || ai == p->active))
+			healed = (PartnerRecovery){ ai, t->hp, full };
+		t->hp = (uint16_t)full;
 	}
+	/* A warp may have taken the field before the post-battle conversation. */
+	if (healed.ai && p->notice == PET_HURT) p->notice = 0;
+	return healed;
 }
 
 void partner_record(const PartnerRun *p, int end) {
@@ -75,41 +85,115 @@ void partner_record(const PartnerRun *p, int end) {
 	}
 }
 
-static int advance(const PartnerTrip *t, bool guardian) {
-	switch (t->form) {
-	case PET_V1: return t->battles >= PARTNER_V2_BATTLES ? PET_V2 : PET_V1;
-	case PET_V2: return t->branch >= PARTNER_RARE_FINISHES ? PET_RARE : t->battles >= PARTNER_V3_BATTLES ? PET_V3 : PET_V2;
-	case PET_V3: return guardian ? PET_SP : PET_V3;
-	case PET_RARE: return t->branch >= PARTNER_RARE_FINISHES ? PET_RARE2 : PET_RARE;
-	default: return t->form;
+/* Before permanent growth, the diary already recorded a family's best.
+ * A player who learned both branches may choose either for the next run. */
+int partner_home_form(int ai) {
+	if (!partner_family(ai)) return PET_V1;
+	int pick = profile.growth[ai].selected;
+	if (pick && pick < PARTNER_FORMS && (profile.den[ai].forms & (1u << pick))) return pick;
+	return highest(profile.den[ai].high, PET_V1);
+}
+
+int partner_form_now(int ai) {
+	const PartnerTrip *t = &partner_run()->family[ai];
+	return t->forms ? t->form : partner_home_form(ai);
+}
+
+bool partner_learned(int ai, int form) {
+	if (!partner_family(ai) || form < 0 || form >= PARTNER_FORMS) return false;
+	unsigned seen = profile.den[ai].forms | partner_run()->family[ai].forms | 1u;
+	return (seen & (1u << form)) != 0;
+}
+
+/* Keep both branches open. At the fork and beyond, changing back to a
+ * learned form costs nothing and consumes none of the next form's food. */
+bool partner_target(int ai, int form) {
+	static const int base[] = { PET_V1, PET_V1, PET_V2, PET_V3, PET_V2, PET_RARE };
+	return partner_open(ai) && form > PET_V1 && form < PARTNER_FORMS && partner_learned(ai, base[form]);
+}
+
+int partner_food(int form) {
+	static const int need[] = { 0, 4, 6, 8, 6, 8 };
+	return form > PET_V1 && form < PARTNER_FORMS ? need[form] : 0;
+}
+
+int partner_care_count(int ai) {
+	unsigned care = profile.growth[ai].care;
+	int n = 0;
+	for (; care; care >>= 1) n += (int)(care & 1);
+	return n;
+}
+
+void partner_care(int ai, unsigned activity) {
+	if (!partner_open(ai)) return;
+	PartnerGrowth *g = &profile.growth[ai];
+	if (g->care & activity) return;
+	g->care |= (uint8_t)activity;
+	profile_save();
+}
+
+bool partner_ready(int ai, int form) {
+	if (!partner_target(ai, form) || partner_learned(ai, form)) return false;
+	const PartnerGrowth *g = &profile.growth[ai];
+	return partner_care_count(ai) >= CARE_NEEDED && g->food >= partner_food(form) && (g->feats & (1u << form));
+}
+
+bool partner_change(int ai, int form) {
+	if (!partner_target(ai, form) || form == partner_form_now(ai)) return false;
+	PartnerGrowth *g = &profile.growth[ai];
+	PartnerHistory *h = &profile.den[ai];
+	PartnerTrip *t = &partner_run()->family[ai];
+	if (!partner_learned(ai, form)) {
+		if (!partner_ready(ai, form)) return false;
+		g->food -= (uint8_t)partner_food(form);
+		g->care = 0;
 	}
+	g->selected = (uint8_t)form;
+	h->forms |= (uint8_t)(t->forms | 1u | (1u << form));
+	h->high = (uint8_t)highest(highest(h->high, t->form), form);
+	if (t->forms) {
+		t->form = (uint8_t)form;
+		t->forms |= (uint8_t)(1u << form);
+		t->hp = (uint16_t)partner_max(ai, form);
+	}
+	return true;
+}
+
+/* Only a victory can earn a feat. A surviving call against a Guardian
+ * gives a slow or defensive family its first way forward. */
+static void feats(int ai, const PartnerTrip *t, int finishes, int result) {
+	if (!(result & FEAT_WIN)) return;
+	PartnerGrowth *g = &profile.growth[ai];
+	unsigned badges = g->feats;
+	int rare = g->rare;
+	bool boss = (result & FEAT_BOSS) && t->hp;
+	if (t->form == PET_V1) {
+		if (finishes || boss) badges |= 1u << PET_V2;
+	} else {
+		if (boss && t->hp == partner_max(ai, t->form)) badges |= 1u << PET_V3;
+		rare += finishes;
+		if (rare >= RARE_FINISHES) { rare = RARE_FINISHES; badges |= 1u << PET_RARE; }
+		if (t->form == PET_V3 && (result & FEAT_LAST)) badges |= 1u << PET_SP;
+		if (t->form == PET_RARE && finishes >= 2) badges |= 1u << PET_RARE2;
+	}
+	if (badges == g->feats && rare == g->rare) return;
+	g->feats = (uint8_t)badges;
+	g->rare = (uint8_t)rare;
+	profile_save();
 }
 
 static uint16_t count(int n) { return n > UINT16_MAX ? UINT16_MAX : (uint16_t)n; }
 
-void partner_battle(int chip, int hp, int calls, int finishes, bool guardian) {
+void partner_battle(int chip, int hp, int calls, int finishes, int result) {
 	if (!calls || !chip || chip != partner_current()) return;
 	PartnerRun *p = partner_run();
 	PartnerTrip *t = &p->family[p->active];
 	t->battles = count(t->battles + 1);
 	t->calls = count(t->calls + calls);
 	t->finishes = count(t->finishes + finishes);
-	t->branch = count(t->branch + finishes);
-	t->guardians = count(t->guardians + guardian);
-	int form = advance(t, guardian);
-	int max = partner_max(p->active, form);
-	if (form != t->form) {
-		if (hp) hp += max - partner_max(p->active, t->form);
-		t->branch = 0;
-		t->form = (uint8_t)form;
-		t->forms |= (uint8_t)(1u << form);
-		p->notice = PET_GROWN;
-	}
+	t->guardians = count(t->guardians + !!(result & FEAT_LAST));
+	int max = partner_max(p->active, t->form);
 	t->hp = (uint16_t)(hp < 0 ? 0 : hp > max ? max : hp);
+	feats(p->active, t, finishes, result);
 	if (!t->hp) p->notice = PET_HURT;
-}
-
-const char *partner_rank(int form) {
-	static const char *const names[] = { "V1", "V2", "V3", "SP", "Rare", "Rare2" };
-	return form >= 0 && form < PARTNER_FORMS ? names[form] : "";
 }

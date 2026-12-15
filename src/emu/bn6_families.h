@@ -125,6 +125,16 @@
 #define BN6_SPRITES_VIRUSES   1           /* sprite list 1, the viruses' battle sprites (BN6_TRAITS_LIST 4), its pointer word at RomLayout.sprite_lists
                                              + 4 x 1, as each list's: */
 #define BN6_SPRITES_VIRUSES_COUNT 32      /* ... its numbers (0x08031D24 on) */
+/* Mettaur's pick swing, hide, cover and peek poses in sprite list 1, slot 1. See docs/rom/virus-families.md. */
+enum { BN6_MET_SWING = 1, BN6_MET_HIDE, BN6_MET_COVER, BN6_MET_PEEK };
+#define BN6_MET_IMPACT        36          /* ticks from the start of Mettaur's swing */
+/* Gunner's aim, burst and recovery poses in sprite list 1, slot 23. */
+enum { BN6_GUN_AIM = 1, BN6_GUN_BURST, BN6_GUN_REST };
+/* The other den hosts. Swordy's blade is a separate animation on the same origin. */
+enum { BN6_FISH_AIM = 4, BN6_FISH_SHOOT, BN6_FISH_RECOVER, BN6_FISH_SHADOW, BN6_FISH_SIGHT };
+enum { BN6_SWORD_LIFT = 1, BN6_SWORD_HOLD, BN6_SWORD_STRIKE, BN6_SWORD_HIGH, BN6_SWORD_WAIT, BN6_SWORD_CUT };
+enum { BN6_BLADE_IDLE = 7, BN6_BLADE_LIFT, BN6_BLADE_HOLD, BN6_BLADE_STRIKE, BN6_BLADE_HIGH, BN6_BLADE_WAIT, BN6_BLADE_CUT };
+enum { BN6_CANDLE_BOW = 1, BN6_CANDLE_HOLD, BN6_CANDLE_RISE, BN6_CANDLE_BURN, BN6_CANDLE_FLARE };
 #define BN6_SPRITES_NAVIS     2           /* sprite list 2, the Navis' battle sprites (struct1's list offset 8): */
 #define BN6_SPRITES_NAVIS_COUNT 23        /* ... its numbers (0x08031DA4 on) */
 #define BN6_SPRITE_PLACEHOLDER 0x084DC040u /* the placeholder sprite (a white dot) a list's unused numbers point at: list 1's 0x00 and 0x1E, list 7's

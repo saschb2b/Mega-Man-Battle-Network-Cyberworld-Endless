@@ -281,6 +281,7 @@ void home_saves(void) {
 	}
 	if (D.home && home_in_hp() && D.intro_said && !D.home_saved) {
 		D.home_saved = true;
+		home_recover();
 		home_save(false);
 	}
 }

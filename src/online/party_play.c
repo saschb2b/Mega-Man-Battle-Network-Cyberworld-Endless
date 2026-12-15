@@ -708,7 +708,7 @@ static void results_frame(uint32_t pad) {
 	/* (a crew's battle: its end kept for its caller, the reward BN6's results gave on the field this game's to give in
 	 * its own run, party_play_crew_end) */
 	bool crew = PP.crew;
-	if (party_core_take_call(PP.core, PP.seat)) partner_end_battle(!crew && won);
+	if (party_core_take_call(PP.core, PP.seat)) partner_end_battle(won, !crew);
 	if (crew) crew_over(won);
 	bool on = PP.on;
 	stop();

@@ -284,7 +284,8 @@ static void held(void) {
  * engine's MP2K while it runs (audio.h, music_fast_update) */
 static void fast_step(bool dev_fast) {
 	if (!dev_fast) fast_forward_update();
-	music_fast_update(!dev_fast && fast_forward_running());
+	/* Beach Day already runs at normal speed on the engine's MP2K. */
+	music_fast_update(!dev_fast && fast_forward_running() && !pet_plays_music());
 }
 
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its

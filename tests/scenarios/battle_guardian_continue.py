@@ -24,8 +24,10 @@ def data(options):
         ('expect', 'navis=1'),
         ('until', 'exitpad=open', 3000),      # taken: the way on
         ('expect', 'data=taken'),
-        ('expect', 'hp=200/200'),
+        ('expect', 'hp=100/200'),
         ('until', 'where=town', 1200),
+        ('until', "place=Lan's HP", 600),
+        ('until', 'hp=200/200', 900),
     ]
 
 

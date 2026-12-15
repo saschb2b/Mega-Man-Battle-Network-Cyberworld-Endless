@@ -18,6 +18,9 @@ typedef struct {
 } HpTiles;
 
 bool den_meadow(HpTiles *art);
+/* A close view of each host's patch of Green Town. */
+enum { DEN_VIEW_W = 256, DEN_VIEW_H = 176 };
+bool den_playfield(uint32_t *pixels, bool pool);
 bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit);
 
 #endif
