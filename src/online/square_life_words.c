@@ -178,12 +178,14 @@ static int who_where(char *s, size_t n, const SquareFacts *f) {
  * Trade Central's clerk nor the referee, session 74: L names the way to
  * each part, and who is there, so friends find each other) */
 const char *square_look_words(const SquareFacts *f) {
-	static char s[360];
+	static char s[512];
 	int n;
 	if (f->part <= SQ_PART_PLAZA)
-		n = snprintf(s, sizeof s, "Lan,Trade Central's warp is to the upper left!|The Arena's is to the upper right.|"
-			"And the stage's is to the lower left!");
+		n = snprintf(s, sizeof s, "Lan,Trade Central's to the upper left!|The Arena's upper right,the stage lower left!|"
+			"The week's portal? Down past the %s!", landmark_name(f->landmark));
 	else n = snprintf(s, sizeof s, "The warp we came in on goes back to the plaza,Lan!");
+	if (f->battle_on) n += snprintf(s + n, sizeof s - (size_t)n, "|A NetBattle's on! Let's see the referee!");
+	if (f->parade) n += snprintf(s + n, sizeof s - (size_t)n, "|Hey,the parade's going by!");
 	who_where(s + n, sizeof s - (size_t)n, f);
 	return s;
 }
@@ -202,15 +204,28 @@ const char *square_sign_words(int part, const SquareFacts *f) {
 	else n += snprintf(s + n, sizeof s - (size_t)n, post ? "|>There now:\n%s\nand %u more." : "|%s and %u more are there!",
 		f->in_name[part], f->in_part[part] - 1);
 	if (post) offers(s, sizeof s, n, f);
+	if (part == SQ_PART_ARENA && f->battle_on) snprintf(s + n, sizeof s - (size_t)n, "|Hey,a match is on!|Let's see the referee!");
 	return s;
 }
 
-void square_warp_label(char *out, size_t n, int part, unsigned navis, const char *name) {
-	static const char *const label[SQ_PARTS] = { "PLAZA", "TRADE CENTRAL", "ARENA", "STAGE" };
-	if (part < 0 || part >= SQ_PARTS) snprintf(out, n, "%s", "");
-	else if (!navis || !name) snprintf(out, n, "%s", label[part]);
-	else if (navis == 1) snprintf(out, n, "%s: %s", label[part], name);
-	else snprintf(out, n, "%s: %u NAVIS", label[part], navis);
+/* A route has a name and a short, live second half. A match can be
+ * started anywhere. An offer stays up when its owner leaves the desk.
+ * Keep showing both even when their destinations stand empty. */
+const char *square_route_name(int to) {
+	static const char *const names[SQ_DESTINATIONS] = {
+		"PLAZA", "TRADE", "ARENA", "STAGE", "WEEKLY", "HOME", "CLERKS", "REFEREE", "STAGE"
+	};
+	return to >= 0 && to < SQ_DESTINATIONS ? names[to] : "";
+}
+
+void square_route_detail(char *s, size_t n, int to, unsigned navis, const char *name, unsigned activity) {
+	if (activity && (to == SQ_PART_ARENA || to == SQ_STANDS)) snprintf(s, n, "LIVE");
+	else if (activity && (to == SQ_PART_TRADE || to == SQ_COUNTER)) snprintf(s, n, "%u OFFER%s", activity, activity == 1 ? "" : "S");
+	else if (activity && to == SQ_DOCK) snprintf(s, n, "%u DIVING", activity);
+	else if (activity && to == SQ_PART_PLAZA) snprintf(s, n, "PARADE");
+	else if (navis == 1 && name) snprintf(s, n, "%s", name);
+	else if (navis) snprintf(s, n, "%u NAVIS", navis);
+	else if (n) s[0] = 0;
 }
 
 const char *square_cheer_bark(int together) { return together >= 3 ? "Yeah!! Go,go!" : "!!"; }

@@ -271,6 +271,74 @@ static void square_reach(const SquarePlan *p) {
 	}
 }
 
+/* Each of a full channel's arrival panels is free, off the portals,
+ * in sight of the landmark, with a circuit two abreast round it.
+ * None of the four face-to-face approaches to the dive is a trigger. */
+static void square_plaza(const SquarePlan *p) {
+	int cx = p->at[SQ_CENTER][0], cy = p->at[SQ_CENTER][1];
+	for (int y = -3; y <= 3; ++y)
+		for (int x = -3; x <= 3; ++x) {
+			bool base = !y && (!x || (p->landmark == LOOK_STATUE && abs(x) == 1));
+			assert(p->cell[cy + y][cx + x] == (base ? C_SOLID : C_PATH));
+			assert(!p->pad[cy + y][cx + x]);
+		}
+	assert(SQUARE_ARRIVALS == ONLINE_MAX_PLAYERS);
+	for (uint32_t i = 1; i <= SQUARE_ARRIVALS; ++i) {
+		int x, y;
+		square_plan_arrival(p, i, &x, &y);
+		assert(p->cell[y][x] == C_PATH && !p->pad[y][x] && !p->level[y][x]);
+		assert(x >= cx && x <= cx + 3 && y >= cy - 2 && y <= cy + 1);
+		assert((x - cx) - (y - cy) >= 2 || x - cx + y - cy >= 3);
+		assert(p->cell[y - (y < cy)][x + (y >= cy)] == C_PATH);
+		for (uint32_t j = 1; j < i; ++j) {
+			int u, v;
+			square_plan_arrival(p, j, &u, &v);
+			assert(u != x || v != y);
+		}
+	}
+	for (int y = -1; y <= 1; ++y)
+		for (int x = -1; x <= 1; ++x) {
+			int gx = p->at[SQ_GREETER][0] + x, gy = p->at[SQ_GREETER][1] + y;
+			assert(p->cell[gy][gx] == C_PATH && !p->pad[gy][gx] && p->inlay[gy][gx]);
+		}
+	for (int k = 0; k < SQ_PARTS; ++k) {
+		assert(p->sign[k] >= 0 && p->sign[k] < p->nprops);
+		if (!k) continue;
+		assert(p->opposite[k] >= 0 && p->opposite[k] < p->nprops);
+		assert(p->props[p->sign[k]].look == p->props[p->opposite[k]].look);
+	}
+	for (int y = 0; y < SQUARE_H; ++y)
+		for (int x = 0; x < SQUARE_W; ++x)
+			if (p->inlay[y][x]) assert(p->cell[y][x] != C_VOID && !p->pad[y][x]);
+}
+
+static void square_signs(void) {
+	char s[24];
+	square_route_detail(s, sizeof s, SQ_PART_ARENA, 0, NULL, 1);
+	assert(!strcmp(s, "LIVE"));
+	square_route_detail(s, sizeof s, SQ_PART_ARENA, 1, "Mira", 0);
+	assert(!strcmp(s, "Mira"));
+	square_route_detail(s, sizeof s, SQ_COUNTER, 0, NULL, 1);
+	assert(!strcmp(s, "1 OFFER"));
+	square_route_detail(s, sizeof s, SQ_PART_TRADE, 0, NULL, 2);
+	assert(!strcmp(s, "2 OFFERS"));
+	square_route_detail(s, sizeof s, SQ_DOCK, 0, NULL, 7);
+	assert(!strcmp(s, "7 DIVING"));
+	square_route_detail(s, sizeof s, SQ_PART_STAGE, 2, NULL, 0);
+	assert(!strcmp(s, "2 NAVIS"));
+	square_route_detail(s, sizeof s, SQ_PART_PLAZA, 1, "Mira", 1);
+	assert(!strcmp(s, "PARADE"));
+	square_route_detail(s, sizeof s, SQ_PART_PLAZA, 0, NULL, 0);
+	assert(!*s);
+	assert(square_focus(24, 0, 0, 8, 0) >= 0);
+	assert(square_focus(14, -14, 0, 6, -6) >= 0);
+	assert(square_focus(-4, 0, 0, 8, 0) < 0);
+	assert(square_focus(0, 8, 0, 8, 0) < 0);
+	assert(square_focus(12, 0, 32, 8, 0) < 0);
+	assert(square_focus(12, 0, -32, 8, 0) < 0);
+	assert(square_focus(90, 0, 0, 8, 0) < 0);
+}
+
 /* The Square's plan: the same for a seed on every client (its hash the
  * one protocol.json and the server hold), every floor panel reached from
  * the arrival, its stage and ring up their stairs, over many seeds. */
@@ -279,6 +347,9 @@ static void square(void) {
 	square_plan(120, &p);
 	square_plan(120, &q);
 	assert(!memcmp(&p, &q, sizeof p));
+	square_signs();
+	q.at[SQ_GREETER][0]++;
+	assert(square_plan_hash(&p) != square_plan_hash(&q));
 	if (square_plan_hash(&p) != SQUARE_HASH) {
 		fprintf(stderr, "the Square's plan changed: its hash is 0x%08Xu; set SQUARE_HASH (and protocol.json's square_hash) and bump SQUARE_MAKE\n",
 			square_plan_hash(&p));
@@ -290,6 +361,7 @@ static void square(void) {
 		assert(q.nstairs == SQUARE_STAIRS && q.nprops <= SQUARE_PROPS);
 		square_reach(&q);
 		square_heights(&q);
+		square_plaza(&q);
 	}
 }
 

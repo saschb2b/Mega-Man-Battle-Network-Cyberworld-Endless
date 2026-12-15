@@ -170,11 +170,11 @@ LOOKS = {'sol': '2.2,2.9,2.12', 'kai': '3.6,3.2,3.11', 'nova': '4.2,4.5,4.9', 'r
 OPERATOR = {'sol': 'Sol', 'kai': 'Kai', 'nova': 'Nova', 'rin': 'Rin'}
 
 # ---- the takes ----
-# the portal's four sides (it stands at -44,172 in seed 120's Square), each facing it: two MegaMen on one
+# the portal's four sides (it stands at -108,204 in seed 120's Square), each facing it: two MegaMen on one
 # panel would speak to each other instead
-SIDES = {'sol': '-18 172 5', 'kai': '-44 146 3', 'nova': '-70 172 1', 'rin': '-44 198 7'}
+SIDES = {'sol': '-82 204 5', 'kai': '-108 178 3', 'nova': '-134 204 1', 'rin': '-108 230 7'}
 # two panels out on the same line, for the walk in
-OUT = {'sol': '30 172 5', 'kai': '-44 98 3', 'nova': '-118 172 1', 'rin': '-44 246 7'}
+OUT = {'sol': '-34 204 5', 'kai': '-108 130 3', 'nova': '-182 204 1', 'rin': '-108 278 7'}
 _PAGE = '6:B,24:,'
 
 

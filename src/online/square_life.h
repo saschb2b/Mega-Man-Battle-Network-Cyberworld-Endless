@@ -12,6 +12,7 @@
 #include <stddef.h>
 
 #include "online_types.h"
+#include "square_plan.h"
 
 /* As MegaMan arrives in the Square. */
 void square_life_reset(void);
@@ -24,11 +25,19 @@ bool square_life_talk(int x, int y, int face);
  * stands, and who is in which part (square_look_words); false where no
  * talk began. */
 bool square_life_look(void);
-/* The label over warp gem `i` (warp i / 2's, in the plaza for an even i,
- * in its part for an odd one): where it goes and who is there now
- * (square_warp_label), and its world middle; false none, a gem of
- * another part than MegaMan's, or under a chat box. */
-bool square_life_warp(int i, char *text, size_t n, int *x, int *y);
+/* World anchors and live notices for the destinations in this part.
+ * At most the plaza's three gems, the weekly dock and the pad home. */
+#define SQUARE_GUIDES 5
+typedef struct { int to, x, y, z; bool lit; char detail[24]; } SquareGuide;
+int square_life_guides(SquareGuide *out);
+/* The same parade, walkers and shared cheer as the people on the map. */
+typedef struct {
+	unsigned frame;
+	int part, cheers;
+	bool parade;
+	int walker[SQUARE_WALKERS][2];
+} SquareShow;
+void square_life_show(SquareShow *out);
 /* A word over someone's head this frame (world x, y, z): `k` 0 a walker's
  * or a Mr.Prog's, 1 the greeter's call on a big cheer; false none. */
 bool square_life_bark(int k, const char **text, int *x, int *y, int *z);

@@ -20,14 +20,12 @@
  * (protocol.json's square_make, held by the server's tests), and
  * SQUARE_HASH beside it is square_plan_hash of seed 120's plan, which the
  * unit tests hold the generator to. */
-#define SQUARE_MAKE 3
-#define SQUARE_HASH 0xAB972E7Bu
+#define SQUARE_MAKE 4
+#define SQUARE_HASH 0xF0191931u
 
 #define SQUARE_W 26
 #define SQUARE_H 39
-/* The welcome plaza's panels out from its middle (SQ_CENTER), each way: 9
- * a side */
-#define SQUARE_PLAZA_HALF 4
+#define SQUARE_ARRIVALS 8
 #define SQUARE_PROPS 24
 #define SQUARE_STAIRS 2
 /* The ambient Navis who walk the Square, and their routes' waypoints at
@@ -50,6 +48,7 @@ enum { SQ_PART_PLAZA, SQ_PART_TRADE, SQ_PART_ARENA, SQ_PART_STAGE, SQ_PARTS };
 typedef struct {
 	uint8_t cell[SQUARE_H][SQUARE_W];   /* C_PATH floor, C_SOLID a prop's hole, C_VOID none */
 	uint8_t pad[SQUARE_H][SQUARE_W];    /* 1 on the pads' panels: the pad home's, the gems' */
+	uint8_t inlay[SQUARE_H][SQUARE_W];  /* contrasting floor, still walkable where cell says so */
 	uint8_t level[SQUARE_H][SQUARE_W];  /* 1 on the stage's and the ring's floor (and props past their rims) */
 	Stair stairs[SQUARE_STAIRS];        /* their stairs, climbing towards grid -y (STAIR_UP_NY) */
 	int nstairs;
@@ -68,6 +67,7 @@ typedef struct {
 	/* each part's prop by its warp in the plaza (its pair's the same
 	 * look), which says what awaits there; the plaza's: the welcome sign */
 	int sign[SQ_PARTS];
+	int opposite[SQ_PARTS];  /* second flank, or -1 */
 	/* each walker's waypoints (x, y and the seconds he stands there),
 	 * walked round in order, each leg along a grid axis */
 	int route[SQUARE_WALKERS][SQUARE_ROUTE][3];
@@ -77,9 +77,14 @@ typedef struct {
 
 /* The plan for server seed `seed`. */
 void square_plan(uint32_t seed, SquarePlan *out);
-/* Its cells, pads, levels, stairs, props, area, warps and routes as a
+/* Where a player arrives on the promenade. */
+void square_plan_arrival(const SquarePlan *p, uint32_t id, int *gx, int *gy);
+/* Its floor, places, stairs, props, area, warps and routes as a
  * hash (FNV-1a). */
 uint32_t square_plan_hash(const SquarePlan *p);
+/* The people in reach of A, best first by distance from the facing
+ * probe. dx,dy,dz from the player, px,py the probe. -1 out of reach. */
+int square_focus(int dx, int dy, int dz, int px, int py);
 /* The part grid panel (x, y) is in (SQ_PART_*), -1 none. */
 int square_plan_part(const SquarePlan *p, int x, int y);
 

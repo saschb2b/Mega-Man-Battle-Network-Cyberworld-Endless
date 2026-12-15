@@ -10,6 +10,7 @@
 #include "bn6_fields.h"
 #include "chips.h"
 #include "debug.h"
+#include "dive_pack.h"
 #include "emu.h"
 #include "netmap.h"
 #include "netpass.h"
@@ -529,18 +530,16 @@ static int prop_ahead(int x, int y, int face) {
 		for (int i = 0; i < p->nprops; ++i)
 			if (p->props[i].x == gx && p->props[i].y == gy) return i;
 		/* (the landmark's walled base round it, the landmark the first prop) */
-		if (abs(gx - p->at[SQ_CENTER][0]) <= 1 && abs(gy - p->at[SQ_CENTER][1]) <= 1) return 0;
+		if (gx >= 0 && gy >= 0 && gx < SQUARE_W && gy < SQUARE_H && p->cell[gy][gx] == C_SOLID) return 0;
 	}
 	return -1;
 }
 
-/* the part whose prop by its warp prop `i` is (either of a flanking
- * pair: the same look on the same row), -1 none */
+/* Both ends of the market's board, and both sides of each gate.
+ * A brazier by the dock has no business advertising the Arena. */
 static int sign_of(const SquarePlan *p, int i) {
-	for (int k = 0; k < SQ_PARTS; ++k) {
-		const NetProp *s = &p->props[p->sign[k]];
-		if (p->sign[k] == i || (p->props[i].look == s->look && p->props[i].y == s->y && abs(p->props[i].x - s->x) <= 4)) return k;
-	}
+	for (int k = 0; k < SQ_PARTS; ++k)
+		if (i == p->sign[k] || i == p->opposite[k]) return k;
 	return -1;
 }
 
@@ -574,13 +573,60 @@ bool square_life_look(void) {
 	return talk_start(square_look_words(&f), FACE_MEGAMAN);
 }
 
-bool square_life_warp(int i, char *text, size_t n, int *x, int *y) {
-	if (!L.ready || i < 0 || i >= SQUARE_WARPS * 2 || !online_square_gem(i / 2, i % 2, x, y)) return false;
-	/* (the warps of the part MegaMan is in: the plaza's three, or his part's way back) */
-	int from = i % 2 ? i / 2 + 1 : SQ_PART_PLAZA, to = i % 2 ? SQ_PART_PLAZA : i / 2 + 1;
-	if (part_at(bn6_player_x(), bn6_player_y()) != from || talk_busy() || emu_read8(BN6_CHATBOX)) return false;
-	square_warp_label(text, n, to, L.in_part[to], L.in_name[to]);
-	return true;
+/* A sign at each end of a journey. In the plaza: three gems and
+ * the weekly dock. In a wing: its attraction and the return gem.
+ * The pad home only calls attention to itself on its own pier. */
+static unsigned activity(int to) {
+	if (to == SQ_PART_ARENA || to == SQ_STANDS) return square_watch_live();
+	if (to == SQ_PART_TRADE || to == SQ_COUNTER) {
+		const BoardOffer *offers;
+		return (unsigned)online_board_offers(&offers);
+	}
+	if (to == SQ_DOCK) return dive_pack_heard() ? dive_pack_now()->total : 0;
+	return to == SQ_PART_PLAZA && L.parading;
+}
+
+static void guide(SquareGuide *g, int to, int x, int y) {
+	*g = (SquareGuide){ .to = to, .x = x, .y = y };
+	unsigned navis = to < SQ_PARTS ? L.in_part[to] : 0;
+	unsigned event = activity(to);
+	g->lit = navis || event;
+	square_route_detail(g->detail, sizeof g->detail, to, navis, to < SQ_PARTS ? L.in_name[to] : NULL, event);
+}
+
+int square_life_guides(SquareGuide *out) {
+	if (!L.ready || talk_busy() || emu_read8(BN6_CHATBOX)) return 0;
+	int z;
+	int px = bn6_player_x(), py = bn6_player_y(), part = part_at(px, py);
+	int n = 0, x, y;
+	if (part < 0) return 0;
+	for (int k = 0; k < SQUARE_WARPS; ++k) {
+		if (part && part != k + 1) continue;
+		if (online_square_gem(k, part != 0, &x, &y)) guide(&out[n++], part ? SQ_PART_PLAZA : k + 1, x, y);
+	}
+	if (part) {
+		static const int place[SQ_PARTS] = { SQ_CENTER, SQ_TRADE, SQ_REFEREE, SQ_STAGE };
+		online_square_place(place[part], &x, &y, &z);
+		guide(&out[n], SQ_COUNTER + part - 1, x, y);
+		out[n++].z = z;
+	} else {
+		online_square_place(SQ_GREETER, &x, &y, &z);
+		guide(&out[n++], SQ_DOCK, x, y);
+		online_square_place(SQ_EXIT, &x, &y, &z);
+		if (abs(px - x) <= 80 && abs(py - y) <= 80) guide(&out[n++], SQ_HOME, x, y);
+	}
+	return n;
+}
+
+void square_life_show(SquareShow *out) {
+	out->frame = L.frames;
+	out->part = part_at(bn6_player_x(), bn6_player_y());
+	out->cheers = L.cheered_at && L.frames - L.cheered_at < BARK_FRAMES ? L.cheer_tier : 0;
+	out->parade = L.parading;
+	for (int k = 0; k < SQUARE_WALKERS; ++k) {
+		out->walker[k][0] = L.wx[k];
+		out->walker[k][1] = L.wy[k];
+	}
 }
 
 bool square_life_bark(int k, const char **text, int *x, int *y, int *z) {

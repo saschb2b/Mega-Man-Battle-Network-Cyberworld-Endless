@@ -355,6 +355,7 @@ static bool floor_cell(int A, int B, int *ox, int *oy) {
 
 static int floor_mat(int x, int y, int walk) {
 	if (one_floor) return TILE_A;
+	if (nm_cur->inlay && nm_cur->inlay[y * nm_cur->gw + x]) return TILE_B;
 	/* Town's square has one centre surrounded by light panels. Alternate
 	 * the two inside wider pads, keeping isolated centres and tips. */
 	if (branches && picking && !((x + y) & 1) && !edge(x, y)) {
