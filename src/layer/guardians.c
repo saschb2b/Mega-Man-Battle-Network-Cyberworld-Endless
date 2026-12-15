@@ -40,8 +40,7 @@ static const Guardian guardians[] = {
 	 * map; their poses super_body's */
 	[19] = { "Bass", "The Strongest Navi", 0x5B, -1, 232, 176, 40 },
 	[20] = { "Gregar", "It copies everything", 0x58, -1, 248, 128, 40 },
-	/* BN5's last boss, Nebula Grey (guardians.h GUARDIAN_NEBULA_GREY): no overworld sprite of his in BN5, a HeelNavi's body as
-	 * Nebula's two */
+	/* BN5's last boss, Nebula Grey. His battle body rises out of the flame (boss_grey.c). */
 	[22] = { "NebulaGrey", "Darkness of Nebula", GUARDIAN_NO_MUGSHOT, -1, 120, 112, 136 },
 	/* BN5's DarkMegaMan, mission 4's Darkloid (guardians.h GUARDIAN_DARKMEGA): no overworld sprite of his read yet */
 	[23] = { "DarkMega", "MegaMan's Own Dark", GUARDIAN_NO_MUGSHOT, -1, 104, 72, 152 },
@@ -203,10 +202,8 @@ NpcBody guardian_body(int navi, int face) {
 	/* (Falzar's in their battle sprites: BN6's warp-in, their animation 3,
 	 * and its reverse, 4) */
 	if (navi >= 6 && navi <= 10) b = (NpcBody){ 0, 0x2E + navi, 0, face >= 5 && face <= 7, false, 3, -1, 4 };
-	/* (Nebula Grey, of whom BN5 draws no overworld sprite, the older Net's legend (docs/game/bosses/legends.md): the darkness
-	 * itself, so BN5's own flame of darkness (xnavi.h XOBJ_DARK_FLAME; BN6's turned purple where it is not copied in), where
-	 * it stands; he shows and goes with the beam. A HeelNavi's body stood there before, which the owner took for a bystander;
-	 * his battle sprite, a giant's, draws nothing whole on the net) */
+	/* Nebula Grey's flame comes and goes with the beam. The map keeps
+	 * it beneath his six moving parts (docs/game/bosses/legends.md). */
 	int flame = navi == GUARDIAN_NEBULA_GREY ? xnavi_object(XOBJ_DARK_FLAME) : -1;
 	if (navi == GUARDIAN_NEBULA_GREY && flame < 0) flame = xnavi_bn6_flame();
 	if (flame >= 0) b = (NpcBody){ 7, flame, 0, false, false, -1, -1, -1 };

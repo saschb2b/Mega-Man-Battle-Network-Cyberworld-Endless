@@ -177,9 +177,14 @@ SuperBody super_body(int navi, int face);
 enum { GUARDIAN_FACE_RIGHT = 2, GUARDIAN_FACE_LEFT = 6 };
 /* How far MegaMan stands off a guardian, world units on both axes (twice as
  * many pixels across the screen: a world unit is a pixel across and half
- * of one up or down); a super boss's sprite is wider */
+ * of one up or down). Leave room for Nebula Grey's outstretched fist. */
 #define GUARDIAN_STAND       24
 #define GUARDIAN_STAND_SUPER 28
+#define GUARDIAN_STAND_GREY  54
+static inline int guardian_spread(int navi) {
+	if (guardian_nebula_grey(navi)) return GUARDIAN_STAND_GREY;
+	return super_grand(navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND;
+}
 /* Where MegaMan meets a guardian in his arena (docs/game/bosses/sequence.md, the
  * sequence): beside him on the screen and at his height, `spread` world
  * units off on both axes (GUARDIAN_STAND), on the side the arena's bridge

@@ -99,6 +99,22 @@ cloaked view needs no flip. Toggle it at the throw only on seed 3.
 For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
 old flip turned the beast away from him.
 
+## Nebula Grey's body
+
+**Verified in Team Colonel USA and in play** (15 December 2026).
+The owner asked to see the boss himself where the flame had stood.
+The [sprite's frame tables](../rom/navis.md) give the four matching
+sets of poses and separate clocks for the pool and soul. A single
+animation on the map only shows part of him.
+
+Compare the arena and the moved battle with the same BN5 beside Gregar
+USA, `--run-depth 18 --dev legend=22,god,quiet`. In a whole battle frame
+on seed 2 the pool and body shared a pivot at (212, 108) and the soul
+was at (176, 109), measured by matching the frame colours. The staging
+keeps that 36-pixel lead and lets the soul's animation play. On seed 2
+the whole figure looks left. On seed 4 MegaMan stands to the right,
+so every part turns and the soul moves to that side too.
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

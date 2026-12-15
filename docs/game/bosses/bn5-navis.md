@@ -134,9 +134,9 @@ navi 22, one of the numbers no guardian held (21-23, inside rivals.sav's
 and the profile's room, so no save grows; Bass 21, DarkMegaMan 23). His
 battle plays BN5's Final Battle (song 0x17, his two story records';
 [BN5's music in a run](../../multirom/music.md)). He has no Soul and BN5
-no Navi chip of his: his data pays a GigaChip, HolyDrem. He has no
-overworld sprite in BN5, so he stands in a HeelNavi's body as Nebula's
-two, and speaks as the dark, never as a Navi. `--dev legend=22` at
+no Navi chip of his: his data pays a GigaChip, HolyDrem. In the
+[arena](legends.md) his battle body rises out of the purple flame,
+which took the place of the old HeelNavi. He speaks as the dark. `--dev legend=22` at
 `--run-depth 16` puts him at the act's end.
 
 **His band**. BN5's story holds a record for each of them at

@@ -11,7 +11,7 @@ enum {
 };
 
 enum {
-	SEAL_DATA = 24, SEAL_HANDOFF = 24, SEAL_OPEN = 36, SEAL_END = 84,
+	SEAL_SILENCE = 40, SEAL_DATA = 24, SEAL_HANDOFF = 24, SEAL_OPEN = 36, SEAL_END = 84,
 };
 
 /* His entrance, until he is in place and the title begins. */
@@ -20,7 +20,7 @@ bool boss_stage_enter(int t, bool there);
  * peak the opacity of each step at the edge. */
 void boss_stage_shadow(int age, int half, int peak);
 void boss_stage_frame(int phase, int t);
-void boss_stage_draw(void);
+void boss_stage_draw(int chat_top, int bar);
 void boss_stage_gate(bool shut);
 void boss_stage_describe(FILE *f);
 

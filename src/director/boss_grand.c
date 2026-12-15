@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "bn6.h"
+#include "boss_grey.h"
 #include "boss_stage.h"
 #include "cinema.h"
 #include "emu.h"
@@ -119,7 +120,11 @@ static bool legend_enter(int t, bool there) {
 		cinema_shake(duo || grey ? 24 : 16, duo ? 4 : 3);
 		play(G.g.prelude);
 	}
-	if (beat < (grey ? 60 : 46)) return false;
+	if (grey && beat == GREY_STRIKE) {
+		cinema_shake(18, 3);
+		play(G.g.rumble);
+	}
+	if (beat < (grey ? 102 : 46)) return false;
 	grand_card();
 	return true;
 }
@@ -163,17 +168,17 @@ bool grand_enter(int t, bool there) {
  * while Duo leaves a last wash of light behind him. */
 static bool legend_fall(int t) {
 	bool grey = G.g.navi == LEGEND_NEBULA_GREY, duo = G.g.navi == LEGEND_DUO;
-	if (grey) boss_stage_shadow(t, 24, 42);
+	if (grey) boss_stage_shadow(t, 32, 42);
 	if (grey && t == 1) {
 		cinema_shake(20, 2);
 		play(G.g.rumble);
 	}
-	if (t == (grey ? 24 : 1)) flag_set(LAYER_BOSS_GONE_FLAG);
+	if (t == (grey ? GREY_LEAVE : 1)) flag_set(LAYER_BOSS_GONE_FLAG);
 	if (duo && t == 14) {
 		cinema_whiteout(10, 8, 20);
 		play(G.g.depart);
 	}
-	return t >= (duo ? 56 : grey ? 54 : 36);
+	return t >= (duo ? 56 : grey ? GREY_LEAVE + 30 : 36);
 }
 
 bool grand_fall(int t) {

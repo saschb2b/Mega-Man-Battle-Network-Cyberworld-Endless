@@ -396,9 +396,9 @@ static void check_approach(uint32_t seed, int wx, int wy) {
  * floor under his feet, on the side the bridge comes in from (nearer the
  * antechamber than the place across the guardian), whichever way the
  * arena is entered. */
-static void check_stand(uint32_t seed) {
+static void check_stand(uint32_t seed, int spread) {
 	const Room *a = &layer.rooms[layer.arena], *r = &layer.rooms[layer.ante];
-	int spread = super_boss(layer.boss_navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, sx, sy;
+	int sx, sy;
 	int face = guardian_stand(layer.arena_dir, 0, 0, spread, &sx, &sy);
 	CHECK(sx == sy && (sx > 0 ? face == GUARDIAN_FACE_LEFT : face == GUARDIAN_FACE_RIGHT) && (sx > 0 ? sx : -sx) == spread,
 		"seed %u: the place beside the guardian is off his height, or MegaMan is turned away", seed);
@@ -451,7 +451,11 @@ static void check_arena(uint32_t seed) {
 		else CHECK(!inside, "seed %u: object type %d in the arena", seed, o->type);
 	}
 	CHECK(layer.ante >= 0 && layer.ante != layer.arena, "seed %u: no antechamber", seed);
-	if (layer.ante >= 0) check_stand(seed);
+	if (layer.ante >= 0) {
+		check_stand(seed, guardian_spread(layer.boss_navi));
+		/* Even a fallback square has to fit a legend's widest stand. */
+		check_stand(seed, guardian_spread(GUARDIAN_NEBULA_GREY));
+	}
 }
 
 /* Whether (x, y) is beside a panel-wide stretch of floor: a walkway's

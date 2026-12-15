@@ -6,6 +6,7 @@
 
 #include "bn6_fields.h"
 #include "bn6_forms.h"
+#include "boss_grey.h"
 #include "boss_stage.h"
 #include "emu.h"
 #include "gfx.h"
@@ -34,6 +35,7 @@ enum { CARD_NONE, CARD_TITLE, CARD_AREA, CARD_GRAND, CARD_GUARDIAN };
 
 static struct {
 	bool off_map;
+	int wipe;       /* last frames of the field as BN6 takes it into battle */
 	bool faded;     /* BN6's own fade on the screen (bn6_screen_faded): nothing of ours over its flash */
 	int input;
 	bool b_latch;   /* a B held as a talk took the keys: kept from it until let go */
@@ -209,7 +211,15 @@ void cinema_title_grand(const char *top, const char *name, const char *sub, cons
 	card(CARD_GRAND, top, name, epithet, sub, accent, frames);
 }
 
-void cinema_on_map(bool on_map) { C.off_map = !on_map; }
+void cinema_on_map(bool on_map) {
+	/* BN6 still shows the field for two frames after leaving map
+	 * mode. Keep the giant over his flame until the first streak. */
+	if (!on_map && !C.off_map) {
+		if (boss_grey_visible()) C.wipe = 3;
+		else boss_stage_frame(ARENA_OFF, 0);
+	}
+	C.off_map = !on_map;
+}
 
 /* The card that shows, in the state's words (director_describe's; tests/
  * scenarios reads them): its kind, and its lines in one. Reads alone. */
@@ -244,6 +254,7 @@ uint32_t cinema_keys(uint32_t keys) {
 
 void cinema_update(void) {
 	C.faded = bn6_screen_faded();
+	if (C.wipe && !--C.wipe) boss_stage_frame(ARENA_OFF, 0);
 	if (C.bars && C.bar < BAR_FRAMES) ++C.bar;
 	if (!C.bars && C.bar > 0) --C.bar;
 	if (C.white_in + C.white_hold + C.white_out > 0 && ++C.white_t >= C.white_in + C.white_hold + C.white_out)
@@ -313,19 +324,31 @@ static void draw_title(int x0, int y0) {
 	text_draw(ex, mid + 14, C.line1, with_alpha(C.accent, a * ep / 255), TEXT_CENTER);
 }
 
+/* The legend, the meeting and the epithet take turns above Grey.
+ * That leaves the lower bar just his name, clear of his hands. */
+static void grey_caption(int mid, int y, int a) {
+	const char *const lines[] = { C.top, C.line2, C.line1 };
+	int third = (C.card_len + 2) / 3, t = C.card_t % third;
+	int ink = a * ease(t * 2, 0) / 255 * ease((third - t) * 2, 0) / 255;
+	if (ink) text_draw(mid, y, lines[C.card_t / third], with_alpha(WHITE, ink), TEXT_CENTER);
+}
+
 /* Keep the pose clear. BN's type sits in the two letterbox bars. */
 static void draw_guardian(int x0, int y0) {
 	int mid = x0 + CORE_W / 2, a = card_alpha(), t = C.card_t;
-	int rise = ease(t, 0), h = BAR_H + 26 * rise / 255;
+	bool giant = boss_grey_visible();
+	int rise = ease(t, 0), h = BAR_H + (giant ? 12 : 26) * rise / 255;
 	int y = y0 + CORE_H - h, sc = name_scale(C.name);
 	fill_rect(x0, y, CORE_W, h - BAR_H, with_alpha(BLACK, a));
-	text_draw(mid, y0 + 2, C.top, with_alpha(WHITE, a), TEXT_CENTER);
+	if (giant) grey_caption(mid, y0 + 2, a);
+	else text_draw(mid, y0 + 2, C.top, with_alpha(WHITE, a), TEXT_CENTER);
 	int ny = y + 2 + (2 - sc) * TEXT_H / 2;
 	int ink = a * ease(t, 3) / 255;
 	if (ink) {
 		text_draw_scaled(mid + 1, ny + 2, C.name, with_alpha(C.accent, ink), TEXT_CENTER, sc);
 		text_draw_scaled(mid, ny, C.name, with_alpha(WHITE, ink), TEXT_CENTER, sc);
 	}
+	if (giant) return;
 	/* On a grand entrance, the line about this meeting gives way to
 	 * the epithet. Neither takes a line of the picture from his pose. */
 	int half = C.card_len / 2;
@@ -481,11 +504,12 @@ void cinema_draw(void) {
 	/* (the bars stage the map: a battle that began under them, issue #24,
 	 * or a menu, is drawn whole) */
 	int bar = C.off_map ? 0 : BAR_H * C.bar / BAR_FRAMES;
-	if (!unseen()) boss_stage_draw();
 	if (bar) {
 		fill_rect(x0, y0, CORE_W, bar, BLACK);
 		fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
 	}
+	/* Grey rises beyond the bars until they carry his name. */
+	if (C.wipe || !unseen()) boss_stage_draw(CHAT_TOP, C.card == CARD_GRAND ? bar * ease(C.card_t, 0) / 255 : 0);
 	draw_arrow(x0, y0);
 	if (C.card != CARD_GUARDIAN && C.card != CARD_GRAND) draw_note(x0, y0);
 	if ((C.card == CARD_GUARDIAN || C.card == CARD_GRAND) && !unseen()) draw_guardian(x0, y0);

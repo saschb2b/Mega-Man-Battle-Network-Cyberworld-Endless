@@ -149,16 +149,22 @@ each of the four in and takes him away.
 
 - Both older Basses arrive in the hush and leave with a short, bare
   log-out. BN4's has his own sprite, BN5's wears BN6 Bass's cloak.
-- Nebula Grey stands as BN5's flame of darkness, the owner's choice
-  after the HeelNavi read as a bystander. A brief shadow draws in
-  around it, then a deeper one peaks at the beam. The map is clear
-  again before the title. He skips the first on a rematch. The flame
-  shudders and the edges darken once more as the beam takes him.
+- Nebula Grey begins as BN5's flame of darkness. A shadow draws in
+  around it, then a deeper one peaks at the beam. He skips the first
+  on a rematch. The owner's call on 15 December was to show the giant
+  himself. [His six battle animations](../../rom/navis.md) rise from
+  the flame at their full size. The pool and the tips of the fire
+  reach past the bars. He draws his fists in and the floor shakes
+  as he swings. The camera lowers for the chat and looks up again
+  as he recoils after his last word. The edges darken as he sinks
+  back into the pool. BN6 takes the last flame away in the beam.
 - A white fade lifts over Duo's arrival. He strikes the floor hardest
   of the four. The light recedes again after he leaves.
 
 The grand title gives the meeting's line and then the epithet below
-the name, in his game's form. Taking the data opens the same
+the name, in his game's form. Grey fills the frame, so the short lines
+take turns above him, leaving room below for his hands. Taking the
+data opens the same
 [way out](sequence.md) as a guardian's.
 
 **His lore**, in his own voice (`src/layer/legend_lines.c`): the legends

@@ -105,7 +105,7 @@ static void meeting(GuardianStage *g) {
 	g->face = facing(layer.arena >= 0 ? (layer.arena_dir + 2) & 3 : 1);
 	if (layer.arena < 0) return;
 	const Room *a = &layer.rooms[layer.arena];
-	int spread = super_grand(g->navi) ? GUARDIAN_STAND_SUPER : GUARDIAN_STAND, k = (spread + 16) / 32;
+	int spread = guardian_spread(g->navi), k = (spread + 16) / 32;
 	if (a->w < 2 * k + 1 || a->h < 2 * k + 1) return;
 	g->stand_face = guardian_stand(layer.arena_dir, g->x, g->y, spread, &g->stand_x, &g->stand_y);
 	g->face = (g->stand_face + 4) & 7;

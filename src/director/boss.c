@@ -350,7 +350,7 @@ static void after_update(void) {
 		cinema_input(CINEMA_HOLD);
 		cinema_letterbox(true);
 	}
-	if (B.t < 40) {
+	if (B.t < SEAL_SILENCE) {
 		if (music_on()) run_script(B.g.hush);
 		return;
 	}
@@ -430,11 +430,15 @@ static void reward_update(void) {
 /* Set the picture after the transition, including its first frame. */
 static void stage_update(void) {
 	if (!B.g.navi) return;
+	/* Hold Grey through the last map frame. cinema_on_map gives him
+	 * up as BN6 takes the field into its battle wipe. */
+	if (B.state == B_FIGHT && !B.t && guardian_nebula_grey(B.g.navi)) return;
 	switch (B.state) {
 	case B_ENTER: boss_stage_frame(ARENA_SEAL, B.t); break;
 	case B_TITLE: boss_stage_frame(ARENA_TITLE, B.t); break;
+	case B_TALK: boss_stage_frame(guardian_nebula_grey(B.g.navi) ? ARENA_TITLE : ARENA_OFF, B.t); break;
 	case B_AFTER: boss_stage_frame(ARENA_AFTER, B.t); break;
-	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, 40); break;
+	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, SEAL_SILENCE); break;
 	case B_LOGOUT: boss_stage_frame(ARENA_FALL, B.t); break;
 	case B_DROP: boss_stage_frame(ARENA_DROP, B.t); break;
 	case B_UNLOCK: boss_stage_frame(ARENA_OPEN, B.t); break;
