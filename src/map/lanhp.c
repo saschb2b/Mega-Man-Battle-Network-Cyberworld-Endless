@@ -224,16 +224,40 @@ static void fixture(NpcList *npcs, int sprite, int x, int y, int z) {
 	if (at) npcs->script[npcs->n++] = at;
 }
 
+/* The BtlrCard's first resident greets MegaMan at the turn. The den
+ * itself has a separate map and its own return landing. */
+static void den_guide(NpcList *npcs) {
+	uint32_t archive_at = npc_trigger(LANHP_DEN_FLAG);
+	if (!archive_at || !npc_need_sprite(npcs, BN6_SPRITES_VIRUSES, 1)) return;
+	uint32_t guide = npc_talker(BN6_SPRITES_VIRUSES, 1, HP_DEN_X, HP_DEN_Y, 0, 0, archive_at, 0, -1, false);
+	if (guide) npcs->script[npcs->n++] = guide;
+}
+
+static int den_slot;
+
+int lanhp_den_number(void) { return den_slot; }
+
+static bool den_map(void) {
+	NpcList npcs = { 0 };
+	return mapslot_install(LANHP_GROUP, den_slot, &npcs, NULL, 0) &&
+		mapslot_own_warps(LANHP_GROUP, den_slot, DEN_START_X, DEN_EXIT_Y, 1) &&
+		mapslot_music_home(8, LANHP_GROUP, den_slot, SONG);
+}
+
 static void fixtures(NpcList *npcs, const HpVisit *visit) {
 	fixture(npcs, 0x2B, 48, 144, 0);         /* Central's WELCOME */
 	fixture(npcs, 0x2B, -48, 144, 0);
 	fixture(npcs, 0x1F, -160, 180, 0);
+	if (visit->spar) den_guide(npcs);
 	fixture(npcs, 0x1F, 208, 112, 0);
 	if (!visit->lab) fixture(npcs, 0x1F, 16, -208, HP_RISE);
 	if (!visit->spar) fixture(npcs, 0x1F, 144, -208, HP_RISE);
 }
 
-bool lanhp_install(const HpVisit *visit) {
+bool lanhp_install(const HpVisit *visit, int layer_group, int layer_number) {
+	/* Both homepages have full entrance tables. Do not disturb the
+	 * layer which is already built behind the pink warp. */
+	den_slot = !visit->spar ? -1 : layer_group == LANHP_GROUP && layer_number == 1 ? 5 : 1;
 	if (!read_spots()) return false;
 	CoordExtra pads = { 0 };
 	pads.cells[3] = H.pads;
@@ -250,7 +274,7 @@ bool lanhp_install(const HpVisit *visit) {
 	fixtures(&npcs, visit);
 	bool ok = mapslot_install(LANHP_GROUP, LANHP_NUMBER, &npcs, NULL, 0) &&
 		(H.warps = mapslot_own_warps(LANHP_GROUP, LANHP_NUMBER, H.arrive_x, H.arrive_y, 1)) != 0 &&
-		mapslot_music_home(0, LANHP_GROUP, LANHP_NUMBER, SONG);
+		mapslot_music_home(0, LANHP_GROUP, LANHP_NUMBER, SONG) && (!visit->spar || den_map());
 	mapslot_hp(false);
 	if (ok) emu_write(H.warps + 16u * (ARRIVAL_ENTRY - 1), H.jack_out, sizeof H.jack_out);
 	return ok;

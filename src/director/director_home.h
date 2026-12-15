@@ -15,6 +15,12 @@
 /* Whether the exit MegaMan steps on now leads home: an act's guardian
  * deleted, on the act's last layer (not the short net's Nest). */
 bool home_due(void);
+void partner_home(void);
+void home_den_visit(void);
+void home_den_frame(void);
+bool home_in_den(void);
+uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
+void home_den_describe(FILE *f);
 
 /* Furnish the homepage and name the current bay on the map. */
 bool home_hp_install(int acts);

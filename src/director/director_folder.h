@@ -8,6 +8,10 @@
 
 #include "flags.h"
 
+/* partner_folder.c and partner_words.c */
+void partner_equip(void);
+void partner_start_battle(void);
+void partner_words(void);
 void folder_now(uint16_t folder[BN6_FOLDER_ENTRIES]);
 void folder_made_save(void);
 void folder_made_load(void);

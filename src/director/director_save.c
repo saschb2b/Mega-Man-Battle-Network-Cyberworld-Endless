@@ -427,6 +427,7 @@ bool director_resume(void) {
 	bool same = same_layer();
 	if (emu_load_state(path)) {
 		lock_run();
+		partner_equip();
 		/* (chips or Souls of BN5's, BN5's ROM not read: they wait for it,
 		 * and MegaMan says so, docs/multirom/) */
 		D.resumed = true;

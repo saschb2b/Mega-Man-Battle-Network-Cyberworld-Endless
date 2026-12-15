@@ -1,7 +1,7 @@
 ---
 type: Design
-title: "Viruses on MegaMan's side: a design pass"
-description: "The players' wishes for a virus of their own (a partner beside MegaMan, a Pokemon-like team, Digimon-like growth, a Chao Garden, Gotcha Force's box), read from Discord on 12 December 2026 and taken through the game-design skill before any plan: the feeling under each wish, what makes the reference games feel good, the tensions, the partner's verb judged by feel, four concepts, a devil's advocate, the direction (a virus you call, grown by how you fought, remembered by the den), the feel checks, the owner's calls of 12 December 2026 (concept B chosen) and the call worked out as a mechanic: a Mega chip of the player's own, its price in BN6's budgets, growth by battles and finishes along two branches, the den, and the owner's eight calls on it."
+title: "The Virus Den and MegaMan's partner"
+description: "The Virus Den, the BtlrCard families you can bring on a run, how a call chip works and grows, what the den remembers, and the design choices behind it."
 tags: [game, design, viruses, meta]
 generated: { by: antigravity/claude-opus-5-5, at: 2026-12-12T02:20:00Z }
 sources:
@@ -14,12 +14,82 @@ sources:
   - id: games
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
+  - id: den
+    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    title: "The running garden and calls, 15 December 2026"
+  - id: garden
+    resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
+    title: "SEGA's Chao World pictures and Chao Island's account of actions"
   - id: skill
     resource: ".claude/skills/game-design/ (method, frameworks, patterns, principles, critique, systems)"
     title: "The game-design skill's lens, patterns and smells"
 ---
 
-# Viruses on MegaMan's side: a design pass
+# The Virus Den and MegaMan's partner
+
+## The clearing
+
+With the BtlrCard, follow the last lower branch in [Lan's HP](../world/home/lans-hp.md)
+and talk to Mettaur. It takes MegaMan to another map. The tree line,
+flowers and lily pond come from Green Town in the player's ROM. The
+blue pad leads home. R does too. The brief changed on 15 December.
+The garden should feel inhabited even if MegaMan never opens the card.
+[SEGA's pictures](https://sonic.sega.jp/sonicadv2/0601/shots_e.html) informed
+the open ground and water, and [the Chao's actions](https://chao-island.com/wiki/Actions)
+informed the decision to let residents initiate visits and take naps.
+
+- Up to six friends wander between the flowers, bank and each other.
+  A in open space calls them over. A beside one pets it. It follows
+  MegaMan, then a second A throws a piece of Mystery Data to fetch.
+  This is play, with no item transfer, stat, hunger or clock to keep up.
+- L opens the closest friend's card. Left and right visit any family on
+  the BtlrCard. Play brings even a family off the lawn out to join in.
+  Record shows the branches and last trip. Team up chooses the code and
+  partner for this run, even after jack-in. Switching back restores that
+  family's progress. The HeelNavi still runs practice separately.
+- A PET save in the clearing restores the place and partner. The residents
+  start roaming afresh. Their choices never advance the run's RNG.
+
+## The owner's decisions on 15 December 2026
+
+JACK-IN SETUP and the den both pick the same partner. Its chip takes
+one Mega slot. On first joining, the last unmarked Standard chip moves
+to the Pack if there's room for a Mega in the folder. Otherwise the call
+waits in the Pack. Changing form, family or code preserves that placement.
+The call uses the frontmost free panel of the caller's row for 240 battle
+frames. The first balance pass measured two Mettaur waves or one three-shot
+Gunner burst in that window. The virus can take damage and sits out once
+deleted. Returning home restores HP.
+
+| Form | Earned in this run | MB |
+| --- | --- | --- |
+| V1 | First trip of the run | 4 |
+| V2 | Two battles with a successful call | 8 |
+| V3 | Five such battles unless the Rare branch opened | 12 |
+| SP | A Guardian finished by this V3 | 20 |
+| Rare | Two foes finished at V2, including on the fifth battle | 12 |
+| Rare 2 | Two more foes finished as Rare | 20 |
+
+A finish belongs to the virus whose attack landed the deleting hit.
+Calls in the same battle count once toward battles. A form change adds
+the difference in max HP to a surviving partner. A new run starts at V1.
+The profile remembers the trips, calls, finishes, Guardians, forms and
+last ending of each family. In the [Square](../online/arena/overview.md),
+a carried call takes the best tier reached at full HP. The current form
+wins a tie. A shared dive sends each caller's own run HP and form.
+
+### How to check it
+
+`tests/scenarios/virus_partner.py` enters through the guide, tests the
+two exits, switches family, saves on the lawn and earns Rare in four
+fights. The map uses a spare homepage with a working arrival table
+(88:01, or 88:05 when the layer occupies 01). The [battle hooks](../rom/virus-battler.md)
+track who made each attack. The deck carries one id per form starting
+at 768, six per family in card order with gaps for 10 and 13. The
+new attack family is 0x5F. Its art is the family's drop art. The
+profile keeps its permanent records apart from the [checkpoint](../engine/saves.md).
+
+## The design pass of 12 December
 
 Players asked, in several threads at once, for viruses on MegaMan's side:
 a partner that fights beside him, a team built like Pokemon's, growth like
@@ -27,7 +97,7 @@ Digimon's, a place like Sonic Adventure 2's Chao Garden, a box of viruses
 like Gotcha Force's. The owner joined in ("I would love to explore such a
 direction … beyond Virus Battler") and asked for a design pass through the
 game-design skill before any plan: an approach that feels good first. This
-is that pass. Nothing here is built or scheduled.
+is that pass. The decisions above supersede the early sketch below.
 
 ## The wishes
 
@@ -319,10 +389,3 @@ except the last.
    ([the core loop](core-loop.md), What the statistics say).
 8. **In NetBattles and online from the start** (chosen over leaving it out
    at first).
-
-Open after call 8, for the design before any plan: which form and HP a
-partner brings to a NetBattle or the Arena, where no run's growth stands
-behind it (the run's form in a run's netbattle; V1 or the den's highest in
-the Square), and whether the Arena's rollback and its two-a-side
-([the Arena](../online/arena/overview.md)) carry a called virus as they carry
-a chip.

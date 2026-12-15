@@ -33,7 +33,7 @@ bool coords_write(uint32_t slot, const CoordPad *pads, int npads, const CoordExt
 bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra);
 
 /* Lan's HP has its own walls while the layer and town are both live. */
-bool coords_write_hp(uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra);
+bool coords_write_hp(bool den, uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra);
 
 /* ... or only `extra`: a town copied whole brings its original's own walls
  * and heights. */

@@ -207,6 +207,7 @@ static bool home_install(void) {
 		home_gate_visit();
 		home_lab_visit();
 		home_spar_visit();
+		home_den_visit();
 		home_archive_visit();
 	}
 	return ok;
@@ -268,6 +269,7 @@ static bool home_arrive(const char *beaten, bool back) {
 	D.town_frames = 0;
 	D.intro_said = false;
 	D.errands_told = false;
+	partner_home();
 	D.home_beaten = beaten;
 	D.home_back = back;
 	D.home_saved = false;
@@ -303,6 +305,11 @@ void home_resume(void) {
 			face = ARRIVE_FACE;
 		}
 		z = hp_height(x, y);
+	}
+	/* A den save's spare slot can move with the waiting layer. */
+	if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
+		n = lanhp_den_number();
+		z = 0;
 	}
 	emu_warp_at(g, n, x, y, z, face);
 	/* (R jacks out there, or in, which the run's lock had stopped) */

@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-15",
+  "name": "A card virus on the caller's side in a normal battle",
+  "result": "The native uncounted spawn acts from an open panel in the owner's row. In 240 fight frames Mettaur dealt two ten-point waves and Gunner three ten-point hits. The running object at a successful child spawn joins a wave's successive panels to the same parent. The HP store still has the collision bits and the new HP.",
+  "meaning": "Credit a call's own finish and time it on the field's clock. The repeated fight scenario takes Mettaur to V2 then Rare. The three instruction sites are in docs/rom/virus-battler.md.",
+  "link": null
+}

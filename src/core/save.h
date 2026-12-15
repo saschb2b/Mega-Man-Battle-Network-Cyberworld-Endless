@@ -7,6 +7,7 @@
 
 #include "lab_set.h"
 #include "looks.h"
+#include "partner.h"
 #include "run.h"
 
 /* What the profile has heard of the starting folders still locked
@@ -243,6 +244,8 @@ typedef struct {
 	uint8_t realop_open;
 	uint8_t realop_wins;
 	uint8_t realop_best;
+	PartnerHistory den[PARTNER_FAMILIES + 1];
+	uint8_t last_partner, partner_code, den_pad[2];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

@@ -189,7 +189,7 @@ void own_folder_chips(void) {
 	if (widened && !all) printf("folder: %d of the Standard folder's entries widened, nine-bit as a boot state before ten-bit chip ids gave them\n", widened);
 	for (int i = 0; i < BN6_FOLDER_ENTRIES; ++i) {
 		int id = (int)chip_entry_id(emu_read16(data + 2u * (uint32_t)i));
-		if (id > 0) emu_write8(marks + (uint32_t)id, (uint8_t)(emu_read8(BN6_CHIP_KEYS + (uint32_t)id) ^ BN6_CHIP_KEY_XOR));
+		if (id > 0 && id < BN6_PACK_EXT_IDS) emu_write8(marks + (uint32_t)id, (uint8_t)(emu_read8(BN6_CHIP_KEYS + (uint32_t)id) ^ BN6_CHIP_KEY_XOR));
 	}
 }
 

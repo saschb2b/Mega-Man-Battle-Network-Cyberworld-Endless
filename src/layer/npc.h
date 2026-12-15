@@ -14,6 +14,8 @@
 /* A Mystery Data crystal for flag MAPSLOT_MD_FLAG + index; the game places
  * it at its placement and gives its content when taken. */
 uint32_t npc_mystery(int index);
+/* A talk archive that simply requests a director action. */
+uint32_t npc_trigger(int flag);
 /* A floor sprite (a pad) at world (x, y, z) playing `anim`: no collision,
  * drawn under MegaMan and the NPCs; category is the sprite list (7
  * overworld objects), index its sprite. */

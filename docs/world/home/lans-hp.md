@@ -33,12 +33,15 @@ adds a loop to that walk. There is no need to go upstairs to leave.
 | --- | --- | --- |
 | First crossing | Requests, a courier and a bulletin board | Chip Archive, a Mr.Prog and a terminal on gold |
 | Middle crossing | A stair to the Battle Lab | The [Online Gate](square-gate.md), a white teleporter between two WELCOME signs |
-| Last crossing | The other stair, up to Virus Battler practice | A small lookout |
+| Last crossing | The other stair, up to Virus Battler practice | A Mettaur at the [Virus Den](../../game/virus-partner.md) entrance once the card opens it |
 
 The two upper landings begin as green lookouts. A short bridge joins
 them even on the first visit. When Dad sends the [Battle Lab](../../game/battle-lab.md),
 one grows to hold its keeper, glass tank and monitor. When the profile
 has the BtlrCard the other becomes a two-colour [practice court](../level-design/virus-battler.md).
+Talk to the Mettaur across from practice to visit the den. Only the
+entrance is on the little green lookout. MegaMan walks a separate map
+inside, with a blue return pad that brings him back beside the Mettaur.
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed

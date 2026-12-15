@@ -13,7 +13,7 @@ typedef enum {
 	SW_TITLE,          /* the band's name */
 	SW_START_HINT,     /* ... and START's word on it */
 	SW_TAB_RUN, SW_TAB_HELP, SW_TAB_EXTRAS,     /* the pages' tabs */
-	SW_NET, SW_FOLDER, SW_CROSS, SW_THREAT,     /* the RUN page's rows */
+	SW_NET, SW_FOLDER, SW_CROSS, SW_THREAT, SW_PARTNER,     /* the RUN page's rows */
 	SW_FORM, SW_SOUL,  /* ... MegaMan's form, and in a Soul form the Soul brought (issue #774) */
 	SW_SHORT, SW_ENDLESS, SW_NONE, SW_ON, SW_OFF,      /* their values */
 	SW_NEXT,           /* a page's foot */
@@ -35,6 +35,7 @@ typedef enum {
 	SW_COUNT
 } SetupWord;
 const char *setup_word(SetupWord w);
+const char *setup_partner_note(char *buf, size_t n, int ai, int editing);
 
 /* The Cross row's note for a Cross with its `strong` power and `weak`
  * element (strong NULL: only the weakness), into buf: '|' breaks a line */

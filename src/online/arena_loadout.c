@@ -4,6 +4,7 @@
 #include "arena_loadout.h"
 
 #include "chip_entry.h"
+#include "xchips_partner.h"
 
 #include <stdio.h>
 
@@ -23,12 +24,14 @@
  * the chip registry's (BN5's chips and BN4's from protocol v17, the same
  * in every game of the NetPass's full set, docs/multirom/chip-registry.md;
  * online_chips.h), a pending one sitting out of the deck on both cores */
-static bool chip_held(unsigned id) { return online_chip_known(id); }
+static bool chip_held(unsigned id) { return partner_ai((int)id) || online_chip_known(id); }
 
 bool arena_loadout_check(const OnlineLoadout *l, char *why, size_t n) {
+	int calls = 0;
 	for (unsigned i = 0; i < BN6_FOLDER_ENTRIES; ++i) {
 		uint16_t e = l->folder[i];
 		if (e == 0xFFFF || !CHIP_ID(e)) continue;
+		if (partner_ai((int)CHIP_ID(e)) && ++calls > 1) return REFUSE("only one virus partner fits in a folder");
 		if (!chip_held(CHIP_ID(e))) return REFUSE("the folder holds chip %u, which this game has no record of", CHIP_ID(e));
 		if (CHIP_CODE(e) > CODE_STAR) return REFUSE("the folder holds a chip of code %u, which BN6 has not", CHIP_CODE(e));
 	}

@@ -20,6 +20,7 @@
 #include "free_space.h"
 #include "hook.h"
 #include "party_looks.h"
+#include "partner_call.h"
 #include "soulunite.h"
 #include "team_shape.h"
 #include "xinstall_log.h"
@@ -235,8 +236,14 @@ PartyCore *party_core_open(const uint8_t *rom, size_t size, const uint8_t *run_r
 	pc->scratch_size = pc->core->stateSize(pc->core);
 	if (!(pc->scratch = malloc(pc->scratch_size))) { fail(pc, why, wn, "no memory for the party's core"); return NULL; }
 	if (!to_custom(pc)) { fail(pc, why, wn, "the party's battle did not begin"); return NULL; }
+	for (unsigned i = 0; i < b->n; ++i)
+		partner_call_share(hook_slot_of(pc->core), i, b->seat[i].call_hp);
 	pc->frames = 0;
 	return pc;
+}
+
+bool party_core_take_call(PartyCore *pc, unsigned seat) {
+	return partner_call_take(hook_slot_of(pc->core), seat);
 }
 
 void party_core_close(PartyCore *pc) {

@@ -569,7 +569,7 @@ void meta_unlocks_unsaid(void) {
 }
 
 bool meta_setup_has_choice(void) {
-	if (meta_endless_open() || meta_threat_open() > 0 || meta_beast_open()) return true;
+	if (meta_endless_open() || meta_threat_open() > 0 || meta_beast_open() || partner_next(0, 1, false)) return true;
 	for (int f = FOLDER_STANDARD + 1; f < FOLDER_COUNT; ++f)
 		if (meta_folder_open(f)) return true;
 	for (int n = 1; n <= META_CROSSES; ++n)
@@ -608,6 +608,7 @@ void meta_run_over(bool won) {
 	/* (the run's battle data on the families it deleted, battle_data.h; and
 	 * the Battle Lab, which Dad's lab sends once it holds enough:
 	 * docs/game/battle-lab.md, How it is earned) */
+	partner_record(partner_run(), won ? PET_WON : PET_LOST);
 	int data = battle_data_run_end();
 	if (!profile.lab_sent && battle_data_families_complete() >= DATA_LAB_OPENS) {
 		profile.lab_sent = 1;

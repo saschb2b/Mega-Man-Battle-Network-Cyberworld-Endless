@@ -10,6 +10,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "partner.h"
 
 #define DATA_FAMILIES 256    /* the engine's AI indexes: BN6's 1-31, the moved families' from 32 */
 #define DATA_VERSIONS 6      /* a family's versions, a bit each: 0-3, the Rares 4 and 5 */
@@ -21,6 +22,7 @@ typedef struct {
 	uint32_t seed;
 	uint8_t count[DATA_FAMILIES];      /* to 255 */
 	uint8_t versions[DATA_FAMILIES];   /* bit v: version v deleted */
+	PartnerRun partner;
 } DataTally;
 
 /* A new run: its tally begun. A tally another run left on disk without

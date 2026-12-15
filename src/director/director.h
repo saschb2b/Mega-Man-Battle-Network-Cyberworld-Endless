@@ -59,6 +59,7 @@ int director_home_ways(DirectorWay *out, int most);
  * party core, party_play.h) over: won or not, MegaMan's HP left written
  * into the run, and the guardian's course on as after a fight of its own;
  * HP 0, he was deleted, and the run ends as a deletion ends it */
+void partner_end_battle(bool guardian);
 void director_party_over(bool won, int hp);
 bool director_on_layer(void);
 /* The guardian whose battle runs (his navi index, guardians.h), 0 in any
@@ -146,6 +147,11 @@ uint32_t director_lab_after(uint32_t keys);
  * Practice at home): up over the held game, its keys a frame, its
  * picture, the keys the game gets after it (none held as it left, until
  * let go), and shut as the scene leaves */
+bool director_den_shown(void);
+void director_den_keys(uint32_t keys);
+void director_draw_den(void);
+uint32_t director_den_after(uint32_t keys);
+void director_den_shut(void);
 bool director_spar_shown(void);
 void director_spar_keys(uint32_t keys);
 void director_draw_spar(void);
