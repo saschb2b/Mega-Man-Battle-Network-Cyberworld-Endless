@@ -3,46 +3,70 @@
 #include "director_see.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "bn6.h"
 #include "director.h"
+#include "director_home.h"
 #include "emu.h"
 #include "game.h"
 #include "lan_house.h"
 
 #define GBA_BG1HOFS 0x04000014u
 #define GBA_BG1VOFS 0x04000016u
-enum { WIDTH = 32, HEIGHT = 18, FRAMES = 36, HOLD = 5 };
-typedef struct {
-	uint32_t palette[256];
-	uint8_t pixels[FRAMES][HEIGHT][WIDTH];
-} Show;
+enum { WIDTH = 32, HEIGHT = 18, HOLD = 5 };
+static FILE *stream;
+static long first, remaining, frames;
+static uint32_t palette[256];
+static uint8_t pixels[HEIGHT][WIDTH];
+static int left, top, held;
+static bool visible, unavailable;
 
-static Show *show;
-static int left, top;
-static unsigned tick;
-static bool visible;
+bool house_tv_playing(void) { return stream != NULL; }
 
-static Show *load_show(void) {
+static void close_show(void) {
+	if (stream) fclose(stream);
+	stream = NULL;
+	held = 0;
+}
+
+/* CTV1 held exactly three seconds. CTV2 gives the frame count so a
+ * truncated file, even one missing a whole frame, never starts. */
+static bool open_show(void) {
 	char path[544];
 	snprintf(path, sizeof path, "%s/house-tv.dat", g_data_dir);
-	FILE *f = fopen(path, "rb");
-	if (!f) return NULL;
-	uint8_t header[4 + 256 * 3];
-	Show *s = malloc(sizeof *s);
-	if (!s || fread(header, 1, sizeof header, f) != sizeof header || memcmp(header, "CTV1", 4) ||
-		fread(s->pixels, 1, sizeof s->pixels, f) != sizeof s->pixels || fgetc(f) != EOF) {
-		free(s);
-		s = NULL;
+	stream = fopen(path, "rb");
+	if (!stream) return false;
+	uint8_t magic[4], rgb[256][3];
+	if (fread(magic, 1, 4, stream) != 4) return false;
+	uint32_t count = 36;
+	if (!memcmp(magic, "CTV2", 4)) {
+		uint8_t n[4];
+		if (fread(n, 1, 4, stream) != 4) return false;
+		count = n[0] | n[1] << 8 | n[2] << 16 | (uint32_t)n[3] << 24;
+	} else if (memcmp(magic, "CTV1", 4)) return false;
+	if (!count || fread(rgb, 1, sizeof rgb, stream) != sizeof rgb) return false;
+	first = ftell(stream);
+	if (first < 0 || fseek(stream, 0, SEEK_END)) return false;
+	long end = ftell(stream);
+	if (end < first || (uint64_t)(end - first) != (uint64_t)count * sizeof pixels) return false;
+	for (int i = 0; i < 256; ++i)
+		palette[i] = rgb[i][0] | rgb[i][1] << 8 | rgb[i][2] << 16;
+	frames = count;
+	remaining = 0;
+	return true;
+}
+
+static bool next_picture(void) {
+	if (!stream && !open_show()) return false;
+	if (!remaining) {
+		if (fseek(stream, first, SEEK_SET)) return false;
+		remaining = frames;
 	}
-	fclose(f);
-	if (s) for (int i = 0; i < 256; ++i) {
-		const uint8_t *rgb = header + 4 + 3 * i;
-		s->palette[i] = rgb[0] | rgb[1] << 8 | rgb[2] << 16;
-	}
-	return s;
+	if (fread(pixels, 1, sizeof pixels, stream) != sizeof pixels) return false;
+	--remaining;
+	held = HOLD;
+	return true;
 }
 
 /* BG1 scroll wraps at 256, as in liberation_draw.c. */
@@ -51,20 +75,24 @@ static int scroll(int value, int center) {
 }
 
 void house_tv_see(void) {
-	static bool tried;
 	visible = false;
-	if ((tried && !show) || !director_in_town() || !seen.on_map || seen.fade ||
-		emu_read8(BN6_MAP_GROUP) != LAN_HOUSE_GROUP || emu_read8(BN6_MAP_NUMBER) != LAN_HOUSE) return;
-	if (!tried) {
-		tried = true;
-		show = load_show();
-		if (!show) return;
+	if (unavailable) return;
+	if (!director_in_town() || emu_read8(BN6_MAP_GROUP) != LAN_HOUSE_GROUP ||
+		emu_read8(BN6_MAP_NUMBER) != LAN_HOUSE) {
+		if (stream) close_show();
+		return;
 	}
+	if (!seen.on_map || seen.fade) return;
+	if (!held && !next_picture()) {
+		close_show();
+		unavailable = true;
+		return;
+	}
+	--held;
 	/* At the foot of the stairs the glass starts at (40, 79) on
 	 * camera (-104, -68). Each pair of columns climbs one pixel. */
 	left = -64 - scroll(emu_read16(GBA_BG1HOFS), seen.px + seen.py);
 	top = 11 - scroll(emu_read16(GBA_BG1VOFS), (seen.py - seen.px) / 2);
-	tick = (tick + 1) % (FRAMES * HOLD);
 	visible = left > -WIDTH && left < EMU_W && top > -HEIGHT && top - (WIDTH / 2 - 1) < EMU_H;
 }
 
@@ -77,7 +105,7 @@ void director_house_tv(uint32_t *px) {
 			int v = top + y - x / 2;
 			if (v < 0 || v >= EMU_H || (seen.chat && v >= 96)) continue;
 			uint32_t *p = px + v * EMU_W + u;
-			*p = (*p & 0xFF000000u) | show->palette[show->pixels[tick / HOLD][y][x]];
+			*p = (*p & 0xFF000000u) | palette[pixels[y][x]];
 		}
 	}
 }

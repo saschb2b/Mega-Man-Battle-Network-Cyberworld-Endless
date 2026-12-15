@@ -38,15 +38,22 @@ More walkers and news on the TV are still ideas.
 
 ## The living room TV
 
-The TV downstairs can play a short silent loop from a local video. With
+The TV downstairs can play a silent loop from a local video. With
 FFmpeg, Python and Pillow installed, run
-`python3 tools/house_tv.py video.mp4 /path/to/data --start 19.75`.
-The last number is the start in seconds. Use the folder containing
+`python3 tools/house_tv.py video.mp4 /path/to/data`.
+The whole video plays from the beginning. To keep part of it, add
+`--start 19.75 --duration 3` (seconds). Use the folder containing
 `settings.ini`. Restart the game after adding or removing `house-tv.dat`.
 Without it the TV plays its usual programme. No footage ships with the game.
 
-The converter fits three seconds to 36 pictures sharing one palette
-(21,508 bytes including the header). At the foot of the stairs in the
+Check the set while it plays and Lan and MegaMan catch someone watching
+them. The [TV check](../../rom/world.md) follows the eight cells of the
+set itself. With no loop the original check still answers.
+
+The converter keeps 12 pictures per second sharing one palette. Each
+picture costs 576 bytes on disk plus a single 776-byte header per file.
+The player reads one picture at a time, keeping 1,600 bytes of pixels and
+palette in memory. Leaving the house closes the file. At the foot of the stairs in the
 [headless capture](../../devtools/headless-shot.md) setup (town, seed 2, down after
 Dad's call), the glass begins at (40, 79) in the 240 by 160 frame. Its
 32 columns rise a pixel per pair and each holds 18 pixels. The director

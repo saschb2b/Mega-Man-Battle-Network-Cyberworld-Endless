@@ -135,6 +135,7 @@ bool home_indoors(void);
 /* What A reads ahead of Lan where home's place answers instead of BN6
  * (home_places_check); NULL elsewhere. */
 const char *home_check(void);
+bool house_tv_playing(void);
 /* Whether A ahead of Lan talks to a keeper across a counter (AsterLand's
  * clerk and SubChip seller, home_places_counter): their talk's archive and
  * script. */
