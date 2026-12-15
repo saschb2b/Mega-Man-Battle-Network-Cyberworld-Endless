@@ -132,9 +132,10 @@ typedef struct { int x, y, dir, len; bool island; } NetGap;
  * DIR_* from the room into it, (rx, ry) its reward's panel. */
 enum { BLOCK_WATER, BLOCK_TREE, BLOCK_FLAMES, BLOCK_CYCLONE, BLOCK_CLOUD, BLOCK_KINDS,
 	BLOCK_PCODE = BLOCK_KINDS, BLOCK_TOLL,      /* (and BN6's security cubes, issue #45: a P-Code's, a toll's, */
-	BLOCK_SKULL, BLOCK_NUMBER };                /* the Undernet's skull door and number door, issue #47) */
+	BLOCK_SKULL, BLOCK_NUMBER, BLOCK_ARENA };   /* the Undernet's doors and the guardian's cyberbarrier) */
 typedef struct { int x, y, dir, kind, rx, ry; } NetBlock;
 #define MAX_BLOCKS 2
+#define ARENA_SLOT MAX_BLOCKS    /* the next map-object slot, separate from the pockets */
 
 /* A lane of arrow panels (issue #43): BN6's own, which carry MegaMan one
  * way, input held, until he is past them. From the floor at (x, y) its
@@ -181,6 +182,7 @@ typedef struct {
 	int nprops;
 	NetGap gap[MAX_GAPS];
 	int ngaps;
+	NetBlock arena_gate;          /* BLOCK_ARENA across the way out, (rx, ry) its pad */
 	NetBlock block[MAX_BLOCKS];
 	int nblocks;
 	int teller;        /* the navi who tells a P-Code cube's code: its object + 1, 0 none */
@@ -207,6 +209,12 @@ enum { SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT, SIDE_COUNT };
 extern int arrive_forced;
 
 extern Layer layer;
+
+/* Each slot owns its wall even where the layer has no other locks. */
+static inline const NetBlock *layer_block(int slot) {
+	if (slot == ARENA_SLOT && layer.arena_gate.kind == BLOCK_ARENA) return &layer.arena_gate;
+	return slot >= 0 && slot < layer.nblocks ? &layer.block[slot] : 0;
+}
 
 /* The lead map's platform shapes. A centre has floor on all eight sides.
  * A plate is a centre whose 3 by 3 joins paths only in the middle of

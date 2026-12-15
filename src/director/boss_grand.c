@@ -25,8 +25,7 @@
 
 #define RUMBLE_EVERY  32    /* BN6's own: its cutscenes shake and rumble every 0x20 frames */
 #define QUAKE_EVERY   150   /* the approach's tremors before the Cybeast */
-#define REMATCH_SKIP  80    /* the frames of the entrance a rematch skips: its first two rumbles */
-#define CARD_FRAMES   260
+#define REMATCH_SKIP  40    /* leave time to see the stone start to crack */
 
 /* The entrance's beats, at frames of the first meeting's */
 enum {
@@ -93,11 +92,40 @@ static void grand_card(void) {
 		super_card(G.g.navi, G.g.version, run.depth, &top, &sub);
 		snprintf(name, sizeof name, "%s%s", gd->name, super_suffix(G.g.navi, G.g.version));
 	}
-	cinema_title_grand(top, name, sub, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), CARD_FRAMES);
+	int frames = G.g.navi == SUPER_CYBEAST ? 240 : G.g.navi == SUPER_BASS ? 218 : 196;
+	cinema_title_grand(top, name, sub, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), frames - (G.rematch ? 48 : 0));
+}
+
+/* The older Net's copies have an actual login beam. Leave it visible.
+ * Its Basses arrive in the quiet. Nebula Grey gathers in two tremors,
+ * Duo steps out of the white. The prelude lands on their arrival. */
+static bool legend_enter(int t, bool there) {
+	bool duo = G.g.navi == LEGEND_DUO, grey = G.g.navi == LEGEND_NEBULA_GREY;
+	int arrive = (duo || grey ? 138 : 112) - (G.rematch ? 24 : 0);
+	if (t == 1) G.k = 0;
+	if (G.k + 1 < arrive - 32 || there) ++G.k;
+	int beat = G.k - arrive;
+	if (beat == -24 || (grey && beat == -56)) {
+		cinema_shake(12, 2);
+		play(G.g.rumble);
+	}
+	if (duo && beat == -20) {
+		cinema_whiteout(8, 8, 18);
+		play(G.g.reveal);
+	}
+	if (beat == 0) flag_set(LAYER_BOSS_APPEAR_FLAG);
+	if (beat == 12) {
+		cinema_shake(duo || grey ? 24 : 16, duo ? 4 : 3);
+		play(G.g.prelude);
+	}
+	if (beat < (grey ? 60 : 46)) return false;
+	grand_card();
+	return true;
 }
 
 bool grand_enter(int t, bool there) {
-	/* (a rematch skips the first rumbles; the white waits for MegaMan to
+	if (run_legend_is(G.g.navi)) return legend_enter(t, there);
+	/* (a rematch skips the first rumble; the white waits for MegaMan to
 	 * have stepped up beside him) */
 	if (t == 1) G.k = G.rematch ? REMATCH_SKIP : 0;
 	if (G.k + 1 < T_WHITE || there) ++G.k;
@@ -124,9 +152,26 @@ bool grand_enter(int t, bool there) {
 	return true;
 }
 
+/* Let the old signal die in its own beam. The flame shudders first,
+ * while Duo leaves a last wash of light behind him. */
+static bool legend_fall(int t) {
+	bool grey = G.g.navi == LEGEND_NEBULA_GREY, duo = G.g.navi == LEGEND_DUO;
+	if (grey && t == 1) {
+		cinema_shake(20, 2);
+		play(G.g.rumble);
+	}
+	if (t == (grey ? 24 : 1)) flag_set(LAYER_BOSS_GONE_FLAG);
+	if (duo && t == 14) {
+		cinema_whiteout(10, 8, 20);
+		play(G.g.depart);
+	}
+	return t >= (duo ? 56 : grey ? 54 : 36);
+}
+
 bool grand_fall(int t) {
-	if (G.g.navi != SUPER_CYBEAST) {
-		/* he goes as BN6's Bass goes: its sound, a white (an older Net's legend too) */
+	if (run_legend_is(G.g.navi)) return legend_fall(t);
+	if (G.g.navi == SUPER_BASS) {
+		/* he goes as BN6's Bass goes: its sound, a white */
 		if (t == 1) {
 			cinema_whiteout(8, 24, 30);
 			play(G.g.depart);

@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-15",
+  "what": "Corrected the direction of Falzar's five Navis on the map. Gregar and Bass with his cloak off also face right before BN6's NPC mirror command. Verified against both approaches in the arena (docs/research/sources.md, Which way a guardian looks)."
+}

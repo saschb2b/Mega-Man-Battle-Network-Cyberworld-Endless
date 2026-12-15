@@ -142,15 +142,22 @@ the guardian's place; the area's own guardian keeps his for the next Net.
 The act's first layer's arrival, L's word on its layers, a bystander's
 rumor, the second screen's next step and the last stop before the arena
 say an old signal waits at the end, unnamed until met
-([the voice rules](../../voice/rules.md)). The arena is the super
-bosses' 7 x 7 where the layer has room; the approach fades the theme, the
-entrance rumbles, whites out and brings him in with the prelude, his card
-the grand one ("A legend of the older Net", his game's name for his form,
-the line under it by his meeting); he stands in his own body (BN4's
-sprite; BN5's Bass in BN6's cloaked Bass; Nebula Grey, whom BN5 draws on
-no map, as the darkness itself, BN5's own flame of darkness, where a
-HeelNavi's body read as a bystander), logs in and out by BN6's beam
-inside the white.
+([the voice rules](../../voice/rules.md)). The arena shares the [super bosses' octagon](super-bosses.md)
+where it fits. The theme fades on approach. The camera looks along the
+barred path and comes back for the older Net's signal. BN6's beam brings
+each of the four in and takes him away.
+
+- Both older Basses arrive in the hush and leave with a short, bare
+  log-out. BN4's has his own sprite, BN5's wears BN6 Bass's cloak.
+- Nebula Grey gathers in two tremors. He stands as BN5's flame of
+  darkness, the owner's choice after the HeelNavi read as a bystander.
+  The flame shudders once more before the beam takes it.
+- A white fade lifts over Duo's arrival. He strikes the floor hardest
+  of the four. The light recedes again after he leaves.
+
+The grand title gives the meeting's line and then the epithet below
+the name, in his game's form. Taking the data opens the same
+[way out](sequence.md) as a guardian's.
 
 **His lore**, in his own voice (`src/layer/legend_lines.c`): the legends
 are copies too, the older Net's strongest, which the Net kept when it

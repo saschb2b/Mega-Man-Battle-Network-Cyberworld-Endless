@@ -17,8 +17,9 @@ typedef struct {
  * room for; its room index, or -1 (nothing carved) when none fits.
  * lined_first: a bridge the walk meets on its line first, wherever one
  * fits (its side's end or straight on, the layer still fitting the map
- * with its rise: ng_fits), else from a side's middle. */
-int arena_attach(int n, ArenaInfo *out, bool lined_first, int rise);
+ * with its rise: ng_fits), else from a side's middle. With gate, leave
+ * room for the narrow way out behind the guardian. */
+int arena_attach(int n, ArenaInfo *out, bool lined_first, int rise, bool gate);
 
 /* A guardian's arena, `arena_n` panels a side, on the layout just built (a
  * guardian's size instead where `fallback` and his finds no room): whether it

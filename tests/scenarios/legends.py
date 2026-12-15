@@ -35,7 +35,12 @@ MANY = {
         NEEDS=('bn5',),
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --run-depth 18 --seed 2 --dev legend=22,god',
         STEPS=[
-            ('until', 'screen=battle', 20000),
+            ('until', 'card=grand', 20000),
+            ('expect', 'staging=pose'),
+            ('expect', 'camera=arena'),
+            ('expect', 'barrier=shut'),
+            ('expect', 'met=beside'),
+            ('until', 'screen=battle', 2400),
             ('expect', 'guardian~NebulaGrey'),
             ('expect', 'guardianhp=2500'),
             ('expect', 'guardianfought~version 1'),

@@ -74,7 +74,7 @@ int layer_prop_objects(NpcList *npcs, const NetProp *p, int cz, uint8_t *recs, i
 }
 
 uint32_t layer_props_objects(NpcList *npcs) {
-	static uint8_t recs[(MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 1) * 20];
+	static uint8_t recs[(MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 2) * 20];
 	int n = 0;
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
@@ -83,7 +83,7 @@ uint32_t layer_props_objects(NpcList *npcs) {
 	}
 	n = xprops_objects(recs, n, MAX_PROPS * 3 + 1);
 	n = rush_objects(recs, n, MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX);
-	n = blockers_objects(recs, n, MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS);
+	n = blockers_objects(recs, n, MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 1);
 	if (!n) return 0;
 	memset(recs + n * 20, 0, 4);
 	recs[n * 20] = 0xFF;

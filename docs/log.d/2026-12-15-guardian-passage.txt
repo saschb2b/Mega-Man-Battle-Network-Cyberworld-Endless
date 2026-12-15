@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-15T18:04:47Z
+* **Update**: game/bosses/sequence.md (the camera, barrier, data and return to play), game/bosses/overview.md (the shared route), game/bosses/hades.md (the guarded exit), game/bosses/legends.md (the four arrivals and departures), game/bosses/super-bosses.md (the stone and the roar), world/level-design/generator.md (the two panels beyond the arena), code/director.md (boss_stage), devtools/scenarios.md (the camera and barrier), code/tests.md (the super bosses through the opening), game/bosses/guardians.md (facing MegaMan), rom/graphics.md (the mirror command), research/sources.md (verified directions on the map), GUIDE.md (taking the data opens the path).

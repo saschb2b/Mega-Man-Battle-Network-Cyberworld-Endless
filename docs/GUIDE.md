@@ -905,7 +905,9 @@ Step into the arena and the Navi logs in for the game's own boss
 battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
-battles went. Their Guardian Data takes MegaMan home to Lan's HP,
+battles went. You can see the exit pad down a narrow path past the
+guardian. Take the Guardian Data left behind after the battle and the
+purple cyberbarrier lifts. The pad takes MegaMan home to Lan's HP,
 where the pink pad's ROUTE screen lists the ways into the next act; for
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what

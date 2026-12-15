@@ -407,8 +407,13 @@ stumps or Sky's round pods; Robot Control's are cut whole from its maps,
 as Central's are), the originals' free-standing scenery is
 set in the void beside the floor (`src/map/decor.c`), and what they hang
 on their floors' sides on the floor's panels ([Side pieces](side-pieces.md)). The
-guardian holds its middle and the exit waits on its far side; the room the
-bridge leaves from gets the heal and the Net Dealer ([Guardians and super bosses](../../game/bosses/overview.md)). Services go to the bigger platforms, the
+guardian holds its middle. Two more panels in the bridge's line lead
+out of the far side, one wide. The first carries a [cyberbarrier](security-cubes.md),
+the second the warp. `arena_attach` checks the void beside and beyond
+the pad. `arena_fits` includes the tip in the map's bounds. The barrier's
+wall spans the mouth with no A check. [Taking the Guardian Data](../../game/bosses/sequence.md)
+opens it. This holds for the larger octagon too. The room the bridge
+leaves from gets the heal and the Net Dealer ([Guardians and super bosses](../../game/bosses/overview.md)). Services go to the bigger platforms, the
 better Mystery Data to pads, and most other Mystery Data to dead ends. A
 layer has 120 to about 250 panels (depth grows the layouts) and fits a
 window of 29 x 53 panels along the grid's diagonals, the screen rectangle

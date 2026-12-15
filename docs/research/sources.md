@@ -78,6 +78,27 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Which way a guardian looks
+
+**Verified in play and in bn6f** (15 December 2026). The owner asked
+that a guardian look towards MegaMan. The previous note in
+[Sprites](../rom/graphics.md) had the direction of the battle sprites
+on the map backwards. BN6's NPC command 0x26 toggles a horizontal flip
+that lasts across animations (`NPCCommand_toggle_sprite_mirror` and
+`npc_standard_809E5E2` in bn6f's `asm/npc.s`). On Gregar USA the five
+Falzar Navis stand facing right without it. So do Gregar crouching and
+rearing, and Bass throwing off his cloak and standing without it.
+
+Compare whole frames with `--run-depth 3 --guardian 7 --dev quiet,god`,
+`--seed 1 --net-biome 0` and `--seed 3 --net-biome 1`. Walk in from
+`by arena` with AHEAD. MegaMan stands to the left on the first and to
+the right on the second. Before the correction TomahawkMan had his back
+to him both times. Turning the first alone brings them face to face.
+For Bass use guardian 19, biome 6, seeds 3 and 2. His directional
+cloaked view needs no flip. Toggle it at the throw only on seed 3.
+For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
+old flip turned the beast away from him.
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

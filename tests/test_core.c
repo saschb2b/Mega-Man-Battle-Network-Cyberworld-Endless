@@ -413,15 +413,32 @@ static void check_stand(uint32_t seed) {
 	CHECK(nx * nx + ny * ny < fx * fx + fy * fy, "seed %u: the place beside the guardian is across him from the bridge", seed);
 }
 
-/* A guardian's arena: one way in, the guardian in its middle, the exit
- * inside it, and nothing else there. */
+/* The only way to the pad is through the barrier. No floor beside
+ * either panel or beyond the warp, even on a super boss's smaller arena. */
+static void check_passage(uint32_t seed, const Room *room, const NetBlock *gate) {
+	int d = layer.arena_dir, dx = dir_dx[d], dy = dir_dy[d];
+	int x = room->ax + dx * (room->w / 2 + 1), y = room->ay + dy * (room->h / 2 + 1);
+	CHECK(gate && gate->dir == d && gate->x == x && gate->y == y && gate->rx == x + dx && gate->ry == y + dy,
+		"seed %u: the arena's barrier and pad are off its line", seed);
+	for (int k = 0; k < 2; ++k) {
+		int px = x + k * dx, py = y + k * dy;
+		CHECK(floor_at(px, py) && !floor_at(px + dy, py + dx) && !floor_at(px - dy, py - dx),
+			"seed %u: the exit path at %d %d is missing or can be walked around", seed, px, py);
+	}
+	CHECK(!floor_at(x + 2 * dx, y + 2 * dy), "seed %u: floor past the arena's exit", seed);
+}
+
+/* One way in, the guardian in the middle and a guarded way out. */
 static void check_arena(uint32_t seed) {
 	const Room *a = &layer.rooms[layer.arena];
+	const NetBlock *gate = layer_block(ARENA_SLOT);
+	check_passage(seed, a, gate);
 	int ways = 0, wx = -1, wy = -1;
 	for (int y = a->y - 1; y <= a->y + a->h; ++y)
 		for (int x = a->x - 1; x <= a->x + a->w; ++x) {
 			bool inside = x >= a->x && x < a->x + a->w && y >= a->y && y < a->y + a->h;
 			bool corner = (x < a->x || x >= a->x + a->w) && (y < a->y || y >= a->y + a->h);
+			if (gate && x == gate->x && y == gate->y) continue;
 			if (!inside && !corner && layer.cell[y][x] == C_PATH) { ++ways; wx = x; wy = y; }
 		}
 	CHECK(ways == 1, "seed %u: the arena has %d ways in", seed, ways);
@@ -430,7 +447,7 @@ static void check_arena(uint32_t seed) {
 		const NetObj *o = &layer.obj[i];
 		bool inside = (int)o->x >= a->x && (int)o->x < a->x + a->w && (int)o->y >= a->y && (int)o->y < a->y + a->h;
 		if (o->type == OBJ_BOSS) CHECK((int)o->x == a->ax && (int)o->y == a->ay, "seed %u: the guardian is off the arena's middle", seed);
-		else if (o->type == OBJ_EXIT || o->type == OBJ_RETURN) CHECK(inside, "seed %u: the exit is outside the arena", seed);
+		else if (o->type == OBJ_EXIT || o->type == OBJ_RETURN) CHECK(gate && (int)o->x == gate->rx && (int)o->y == gate->ry, "seed %u: the pad is off its path", seed);
 		else CHECK(!inside, "seed %u: object type %d in the arena", seed, o->type);
 	}
 	CHECK(layer.ante >= 0 && layer.ante != layer.arena, "seed %u: no antechamber", seed);
@@ -7892,12 +7909,17 @@ static void super_records(void) {
 	CHECK(super_bass_form(2, true) == SUPER_BASS_BX && super_bass_form(7, true) == SUPER_BASS_BX, "super: Bass BX with the beast's data");
 	/* (turned across the screen to MegaMan beside them, the nearest way
 	 * each sprite shows: Bass's, BlastMan's and ElementMan's only towards
-	 * the camera, the beast's and Falzar's Navis' mirrored to the right) */
+	 * the camera. The unmirrored beast, Falzar's Navis and Bass after
+	 * his cloak opens all look right on the map.) */
 	CHECK(super_body(SUPER_BASS, GUARDIAN_FACE_LEFT).body.anim == 5 && super_body(SUPER_BASS, GUARDIAN_FACE_RIGHT).body.anim == 2 &&
-		super_body(SUPER_CYBEAST, GUARDIAN_FACE_RIGHT).body.mirror && !super_body(SUPER_CYBEAST, GUARDIAN_FACE_LEFT).body.mirror &&
+		super_body(SUPER_BASS, GUARDIAN_FACE_LEFT).body.turn_pose && !super_body(SUPER_BASS, GUARDIAN_FACE_RIGHT).body.turn_pose &&
+		!super_body(SUPER_CYBEAST, GUARDIAN_FACE_RIGHT).body.mirror && super_body(SUPER_CYBEAST, GUARDIAN_FACE_LEFT).body.mirror &&
 		guardian_body(12, GUARDIAN_FACE_LEFT).anim == 5 && guardian_body(16, GUARDIAN_FACE_RIGHT).anim == 2 &&
-		guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT && guardian_body(7, GUARDIAN_FACE_RIGHT).mirror &&
-		!guardian_body(7, GUARDIAN_FACE_LEFT).mirror, "super: facing across the screen");
+		guardian_body(GUARDIAN_BN5_BASS, GUARDIAN_FACE_LEFT).anim == 5 && guardian_body(1, GUARDIAN_FACE_LEFT).anim == GUARDIAN_FACE_LEFT,
+		"super: facing across the screen");
+	for (int navi = 6; navi <= 10; ++navi)
+		CHECK(guardian_body(navi, GUARDIAN_FACE_LEFT).mirror && !guardian_body(navi, GUARDIAN_FACE_RIGHT).mirror,
+			"guardian: Falzar's Navi faces MegaMan on both approaches");
 	/* (BN4's in the diagonal their sprites draw towards the camera, never
 	 * mirrored: the front views' 3 and 5, WindMan's and Duo's four 1 and 2;
 	 * GutsMan's left stood in his back, WindMan's past his four; up-left

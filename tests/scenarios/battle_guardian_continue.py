@@ -21,9 +21,11 @@ def data(options):
         ('until', 'screen=map', 2400),
         ('same', 'guardian area'),            # gone, and his data there
         ('expect', 'data=fresh|data=waiting'),
+        ('expect', 'barrier=shut'),
         ('expect', 'navis=1'),
         ('until', 'exitpad=open', 3000),      # taken: the way on
         ('expect', 'data=taken'),
+        ('expect', 'barrier=open'),
         ('expect', 'hp=200/200'),
         ('until', 'where=town', 1200),
     ]
@@ -44,7 +46,50 @@ DOOR = [
     ('until', 'guardian=HeatMan beaten', 4000),
 ]
 
+# Taken but not open yet. Neither the reward nor the pan plays twice.
+OPENING = [
+    ('until', 'screen=reward-pick', 6000),
+    ('repeat', 'wait 6', 'staging=opening', 200),
+    ('do', 'wait 12'),
+    ('expect', 'quit=here'),
+    ('expect', 'camera=arena'),
+    ('expect', 'barrier=shut'),
+    ('expect', 'data=taken'),
+    ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --guardian 1 --dev quiet'),
+    ('repeat', 'press START; wait 40', 'title=menu'),
+    ('expect', 'cursor=continue'),
+    ('repeat', 'press A; wait 40', 'scene=emu'),
+    ('until', 'screen=map', 2400),
+    ('until', 'exitpad=open', 600),
+    ('expect', 'barrier=open'),
+    ('expect', 'camera=megaman'),
+    ('expect', 'guardian=HeatMan done'),
+    ('expect', 'hp=200/200'),
+    ('expect', 'navis=1'),
+    ('until', 'where=town', 1200),
+]
+
+# On seed 3 the line from HeatMan (140,-348) goes up-left. The
+# barrier must actually stop MegaMan before the portal at (140,-476).
+WALL = [
+    ('until', 'data=fresh|data=waiting', 6000),
+    ('restart', 'CYBERWORLD_STATE_POS=1 --scene title --guardian 1 --dev quiet'),
+    ('repeat', 'press START; wait 40', 'title=menu'),
+    ('repeat', 'press A; wait 40', 'scene=emu'),
+    ('until', 'data=waiting', 2400),
+    ('repeat', 'mash A 30', 'held=none', 30),
+    ('do', 'wait 220; place 140 -410 7; wait 5; hold UP+LEFT 75; wait 2'),
+    ('expect', 'pos~140 -432 0'),
+    ('do', 'hold UP+LEFT+B 30'),
+    ('expect', 'pos~140 -432 0'),
+    ('expect', 'barrier=shut'),
+    ('expect', 'exitpad=shut'),
+    ('expect', 'data=waiting'),
+]
+
 MANY = {
+    'wall': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=WALL),
+    'opening': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=OPENING),
     'data/heatman': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet',
                          STEPS=data('--guardian 1 --dev quiet')),
     # (BN4's ACDC Area, which run seed 6 has GutsMan guard, by the run's own
