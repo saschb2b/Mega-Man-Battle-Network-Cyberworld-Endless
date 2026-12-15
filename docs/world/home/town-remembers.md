@@ -34,4 +34,21 @@ different one in four is out and the standing people trade places
 (`town_folk.c`: from the run's depth, so a CONTINUE finds them where they
 were; a walker keeps his walk, the Mr.Prog and the robot dog theirs).
 The profile keeps how the last run ended (`last_lost_to`, `last_won`).
-Not yet: more of them walking, and the TV in Lan's house.
+More walkers and news on the TV are still ideas.
+
+## The living room TV
+
+The TV downstairs can play a short silent loop from a local video. With
+FFmpeg, Python and Pillow installed, run
+`python3 tools/house_tv.py video.mp4 /path/to/data --start 19.75`.
+The last number is the start in seconds. Use the folder containing
+`settings.ini`. Restart the game after adding or removing `house-tv.dat`.
+Without it the TV plays its usual programme. No footage ships with the game.
+
+The converter fits three seconds to 36 pictures sharing one palette
+(21,508 bytes including the header). At the foot of the stairs in the
+[headless capture](../../devtools/headless-shot.md) setup (town, seed 2, down after
+Dad's call), the glass begins at (40, 79) in the 240 by 160 frame. Its
+32 columns rise a pixel per pair and each holds 18 pixels. The director
+follows the same BG1 scroll as the liberation board, laying one picture
+over the glass for five game frames before the LCD filter runs.
