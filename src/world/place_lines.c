@@ -37,7 +37,8 @@ const PlaceFolk place_folk[] = {
 const int place_nfolk = (int)(sizeof place_folk / sizeof *place_folk);
 
 const char *const place_tv =
-	"@L Hey,MegaMan! We're on TV!|@M And someone's watching us watch TV!|@L ...How long have you been there!?";
+	"@L Hey,MegaMan! We're on TV!|@M And someone's watching us watch TV!";
+const char *const place_tv_viewer = "@L ...How long have you been there!?";
 
 const char *const place_number_trader = "The Number Trader...|There's an \"Out of order\" sign on it.";
 

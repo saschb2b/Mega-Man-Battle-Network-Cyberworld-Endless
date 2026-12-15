@@ -47,7 +47,8 @@ The whole video plays from the beginning. To keep part of it, add
 Without it the TV plays its usual programme. No footage ships with the game.
 
 Check the set while it plays and Lan and MegaMan catch someone watching
-them. The [TV check](../../rom/world.md) follows the eight cells of the
+them. Lan turns to face the player as he asks how long they've been
+there and looks back at the set when the box closes. The [TV check](../../rom/world.md) follows the eight cells of the
 set itself. With no loop the original check still answers.
 
 The converter keeps 12 pictures per second sharing one palette. Each
