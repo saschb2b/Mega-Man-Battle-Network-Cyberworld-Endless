@@ -29,6 +29,12 @@ sources:
 
 ## The clearing
 
+The first [Virus Battler](../world/level-design/virus-battler.md)
+gives the BtlrCard with Mettaur and Gunner before asking for the stake.
+With the card, winning a battle against a new eligible Rare or Rare 2
+adds its family to the profile. The next visit includes that resident
+at V1. Recruit once per family, then [raise its forms](#growing-up).
+
 With the BtlrCard, follow the last lower branch in [Lan's HP](../world/home/lans-hp.md)
 and talk to Mettaur. It takes MegaMan to another map. The tree line,
 flowers and lily pond come from Green Town in the player's ROM. The

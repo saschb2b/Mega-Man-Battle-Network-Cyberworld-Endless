@@ -1185,9 +1185,17 @@ first. Once ten kinds are archived, the chip among the first layer's
 three gifts is one of them; at twenty-five it is a pack of two, at fifty
 of three, still one choice against two HPMemory or a program.
 
-The BtlrCard carries over too: the viruses on it (Mettaur and Gunner, and
-each Rare virus deleted in any run, BN6's "You got new Virus Data") are
-yours in every run, for the Virus Battlers alone.
+**How do I get more viruses for the den?** With Virus Battler enabled,
+look down side paths on the first layer of an act, starting on Layer 4.
+The first Virus Battler you talk to gives you the **BtlrCard** with
+**Mettaur and Gunner**. You can turn down the paid match and keep the card.
+
+Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
+Delete a Rare or Rare 2 from a family you don't have and win the battle.
+When you get **new Virus Data**, that family is yours across runs. You
+can visit it in the **Virus Den** through Mettaur in Lan's HP, team up
+or pick it for a Virus Battler match. Each new family starts at V1.
+Later forms come from **Grow** on its card.
 
 Every chip MegaMan holds joins the Library, which every run's PET shows
 whole, a page per game: Left and Right turn from StdChip to MegaChip and
