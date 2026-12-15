@@ -98,7 +98,7 @@ how to verify it.
 
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| Code (routines, hooks, instructions) | 499 | 52 | 199 |
+| Code (routines, hooks, instructions) | 502 | 52 | 199 |
 | ROM data (tables, text, literals) | 392 | 311 | 257 |
 | ROM, code or data not told | 828 | 827 | 415 |
 | RAM (variables, structures) | 157 | 67 | 43 |
@@ -107,7 +107,7 @@ how to verify it.
 | Event flags | 39 | 3 | 3 |
 | Values of fields | 121 | 16 | 3 |
 | Constants, sizes and counts | 715 | 306 | 416 |
-| All | 2957 | 1629 | 1339 |
+| All | 2960 | 1629 | 1339 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
@@ -120,7 +120,7 @@ how to verify it.
 | Sound | 33 | 30 | 14 |
 | Maps and the overworld | 174 | 42 | 31 |
 | Events and progress | 83 | 21 | 16 |
-| Engine core | 1328 | 751 | 754 |
+| Engine core | 1331 | 751 | 754 |
 
 <!-- end of what tools/symbols.py writes -->
 

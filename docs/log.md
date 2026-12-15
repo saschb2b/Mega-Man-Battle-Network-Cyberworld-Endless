@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: game/virus-partner.md (the clearing, call and two growth paths), world/home/lans-hp.md (the guide), GUIDE.md (how to visit), engine/saves.md (records and trips), rom/virus-battler.md (the call on the field), engine/emulation/free-space.md (den and chip space), engine/emulation/memory.md (the regions), code/core.md (partner records), code/director.md (the visit and folder), code/emu.md (the call), code/net-and-map.md (the clearing), code/tests.md (the courses of play).
 * **Update**: world/home/lans-hp.md (the garden, its two ways up, services and old saves), world/home/index.md (the new description), GUIDE.md (finding the turns), world/home/square-gate.md (the Online Gate), world/level-design/way-on-arrow.md (directions on the two levels), world/level-design/virus-battler.md (the practice court), game/battle-lab.md (the keeper's terrace), game/meta/archive.md (the terminal), rom/world.md (the two live pads), rom/net-maps.md (the native rings and tracks), code/net-and-map.md (Lan's HP, its floor plan and original map pieces), code/director.md (the visit and its field labels), engine/emulation/memory.md (map and coordinate regions), engine/emulation/free-space.md (headroom after the garden).
 
 ## 2026-12-14

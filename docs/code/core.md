@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:50:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T10:59:17Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves

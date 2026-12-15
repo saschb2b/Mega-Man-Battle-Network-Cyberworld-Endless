@@ -386,6 +386,24 @@
    "comment": "A DarkChip's price, `lost` max HP (dark_price): the first BN6 battle's, its bug gone (what it burned, its flame has said); the session's first; one more",
    "line": 9
   },
+  "den_text:den_note": {
+   "line": 48
+  },
+  "den_text:den_reaction.gun": {
+   "line": 16
+  },
+  "den_text:den_reaction.met": {
+   "line": 8
+  },
+  "den_text:den_reaction.more": {
+   "line": 23
+  },
+  "den_text:journal": {
+   "line": 42
+  },
+  "den_text:partner_goal": {
+   "line": 32
+  },
   "discord_text:details": {
    "comment": "The first line: where",
    "line": 16
@@ -1621,6 +1639,9 @@
   "order_looks_words:order_looks_thanks": {
    "line": 22
   },
+  "partner_words:partner_words": {
+   "line": 9
+  },
   "pet_text:bbs_posts": {
    "line": 384
   },
@@ -2474,26 +2495,29 @@
   "title_setup_text:setup_cross_note": {
    "comment": "(its costs said: BN6's own weakness, which a playtester was told wrong; and \"break it\": a playtester knew it from BN6, a newer player would not)",
    "header": "The Cross row's note for a Cross with its `strong` power and `weak` element (strong NULL: only the weakness), into buf: '|' breaks a line",
-   "line": 74
+   "line": 86
   },
   "title_setup_text:setup_folder_heard": {
    "comment": "(heard: the deed, as the summary says it, \"Delete any guardian to open it\")",
-   "line": 104
+   "line": 116
   },
   "title_setup_text:setup_folder_hint": {
    "comment": "(the kind of deed, never the deed: \"Opens when something big falls\")",
-   "line": 98
+   "line": 110
   },
   "title_setup_text:setup_form_best": {
    "header": "a form's record, its best threat rung won (-1 none)",
-   "line": 80
+   "line": 92
+  },
+  "title_setup_text:setup_partner_note": {
+   "line": 9
   },
   "title_setup_text:setup_word": {
-   "line": 62
+   "line": 74
   },
   "title_setup_text:words": {
    "comment": "(in SetupWord's order, its name beside each)",
-   "line": 9
+   "line": 20
   },
   "title_summary_text:summary_band": {
    "header": "run modifiers tag: \"HELP: HP+ OFF: DarkChips\", \"THREAT 3\", or compact counts",
@@ -2943,6 +2967,15 @@
    "speaker": "MegaMan",
    "stem": "dark_words"
   },
+  "src/director/den_text.c": {
+   "comment": "How a partner responds to a visit.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 26,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "den_text"
+  },
   "src/director/duel_words.c": {
    "comment": "Chaud's lines (docs/game/rival.md, docs/voice/rules.md): his call on a duel layer and his verdict after it.",
    "domain": "Chaud and ProtoMan",
@@ -3075,6 +3108,15 @@
    ],
    "speaker": "MegaMan",
    "stem": "nets_words"
+  },
+  "src/director/partner_words.c": {
+   "comment": "What MegaMan sees as the result screen clears.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 2,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "partner_words"
   },
   "src/director/pet_text.c": {
    "comment": "The PET's KeyItem and E-Mail screens with the run's own words (docs/game/pet.md, docs/rom/).",
@@ -3507,7 +3549,7 @@
    "comment": "title_setup_text.h. Menu words, short and plain: what each row sets, and in the information box what the choice under the cursor does, as KeyItem's says what an item is.",
    "domain": "Title",
    "kind": "screen",
-   "lines": 37,
+   "lines": 41,
    "shows": [],
    "speaker": "Screen",
    "stem": "title_setup_text"
@@ -3668,7 +3710,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3063,
+  "boxes": 3110,
   "domains": {
    "Arena": {
     "files": [
@@ -3831,6 +3873,7 @@
      "src/core/looks_got_words.c",
      "src/director/archive_words.c",
      "src/director/crew_words.c",
+     "src/director/den_text.c",
      "src/director/fork_panel_text.c",
      "src/director/forms_words.c",
      "src/director/lab_text.c",
@@ -3840,6 +3883,7 @@
      "src/director/liberation_team_words.c",
      "src/director/liberation_words.c",
      "src/director/looks_words.c",
+     "src/director/partner_words.c",
      "src/director/spar_words.c",
      "src/forms/forms_text.c",
      "src/jukebox/jukebox_text.c",
@@ -3856,8 +3900,8 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 55,
-    "lines": 680,
-    "speech": 652
+    "lines": 708,
+    "speech": 680
    },
    "Powers": {
     "files": [
@@ -3958,7 +4002,7 @@
      "src/scenes/title_summary_text.c"
     ],
     "flagged": 0,
-    "lines": 122,
+    "lines": 126,
     "speech": 9
    },
    "Trade Central": {
@@ -4039,10 +4083,10 @@
    "Lan": {
     "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 103,
+    "boxes": 105,
     "dots_per_box": 0.17,
     "end_ask": 0.19,
-    "end_bang": 0.67,
+    "end_bang": 0.68,
     "end_dots": 0.07,
     "openers": [
      "Then",
@@ -4058,8 +4102,8 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1085,
-    "dots_per_box": 0.23,
+    "boxes": 1122,
+    "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.51,
     "end_dots": 0.1,
@@ -4071,8 +4115,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 155",
-    "words_per_box": 5.6
+    "stutters": "1 box in 160",
+    "words_per_box": 5.5
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4113,7 +4157,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2744,
+  "lines": 2776,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4358,10 +4402,10 @@
    "Lan": {
     "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 103,
+    "boxes": 105,
     "dots_per_box": 0.17,
     "end_ask": 0.19,
-    "end_bang": 0.67,
+    "end_bang": 0.68,
     "end_dots": 0.07,
     "openers": [
      "Then",
@@ -4415,8 +4459,8 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1085,
-    "dots_per_box": 0.23,
+    "boxes": 1122,
+    "dots_per_box": 0.22,
     "end_ask": 0.04,
     "end_bang": 0.51,
     "end_dots": 0.1,
@@ -4428,8 +4472,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 155",
-    "words_per_box": 5.6
+    "stutters": "1 box in 160",
+    "words_per_box": 5.5
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4683,18 +4727,19 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 1977
+  "speech": 2005
  },
  "version": 1,
  "conversations": [
   {"container":"title_lines:summary_words.said","domain":"Title","file":"src/scenes/title_lines.c","id":"title_lines:summary_words.said","line":7,"lines":["title_lines:summary_words.said:SUMMARY_WON_HOW","title_lines:summary_words.said:SUMMARY_WON","title_lines:summary_words.said:SUMMARY_LOST_HOW","title_lines:summary_words.said:SUMMARY_LEARNED","title_lines:summary_words.said:SUMMARY_BEST","title_lines:summary_words.said:SUMMARY_ROUGH","title_lines:summary_words.said:SUMMARY_FURTHER"],"speakers":["MegaMan"],"title":"Summary words: said","when":""},
   {"container":"title_lines:summary_dive_words","domain":"Title","file":"src/scenes/title_lines.c","id":"title_lines:summary_dive_words","line":18,"lines":["title_lines:summary_dive_words:0","title_lines:summary_dive_words:1"],"speakers":["MegaMan"],"title":"Summary dive words","when":"... and a dive's end's (issue #769): his word on the dive, then (`again`) the portal open for the next"},
-  {"container":"title_setup_text:words","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:words","line":10,"lines":["title_setup_text:words:0","title_setup_text:words:1","title_setup_text:words:17","title_setup_text:words:20","title_setup_text:words:21","title_setup_text:words:22","title_setup_text:words:23","title_setup_text:words:24","title_setup_text:words:25","title_setup_text:words:26","title_setup_text:words:27","title_setup_text:words:28","title_setup_text:words:29","title_setup_text:words:30","title_setup_text:words:31","title_setup_text:words:32","title_setup_text:words:33","title_setup_text:words:34","title_setup_text:words:35","title_setup_text:words:36","title_setup_text:words:37","title_setup_text:words:38","title_setup_text:words:39","title_setup_text:words:40","title_setup_text:words:42","title_setup_text:words:46","title_setup_text:words:47","title_setup_text:words:48","title_setup_text:words:49","title_setup_text:words:50"],"speakers":["Screen"],"title":"Words","when":"(in SetupWord's order, its name beside each)"},
-  {"container":"title_setup_text:setup_word","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_word","line":63,"lines":["title_setup_text:setup_word:0"],"speakers":["Screen"],"title":"Setup word","when":""},
-  {"container":"title_setup_text:setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_cross_note","line":75,"lines":["title_setup_text:setup_cross_note:0","title_setup_text:setup_cross_note:1"],"speakers":["Screen"],"title":"The Cross row's note for a Cross with its `strong` power and `weak` element","when":"(its costs said: BN6's own weakness, which a playtester was told wrong; and \"break it\": a playtester knew it from BN6, a newer player would not)"},
-  {"container":"title_setup_text:setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_form_best","line":81,"lines":["title_setup_text:setup_form_best:0","title_setup_text:setup_form_best:1"],"speakers":["Screen"],"title":"A form's record, its best threat rung won","when":"a form's record, its best threat rung won (-1 none)"},
-  {"container":"title_setup_text:setup_folder_hint","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_folder_hint","line":99,"lines":["title_setup_text:setup_folder_hint:0"],"speakers":["Screen"],"title":"Setup folder hint","when":"(the kind of deed, never the deed: \"Opens when something big falls\")"},
-  {"container":"title_setup_text:setup_folder_heard","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_folder_heard","line":105,"lines":["title_setup_text:setup_folder_heard:0"],"speakers":["Screen"],"title":"Setup folder heard","when":"(heard: the deed, as the summary says it, \"Delete any guardian to open it\")"},
+  {"container":"title_setup_text:setup_partner_note","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_partner_note","line":10,"lines":["title_setup_text:setup_partner_note:0","title_setup_text:setup_partner_note:1","title_setup_text:setup_partner_note:2","title_setup_text:setup_partner_note:3"],"speakers":["Screen"],"title":"Setup partner note","when":""},
+  {"container":"title_setup_text:words","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:words","line":21,"lines":["title_setup_text:words:0","title_setup_text:words:1","title_setup_text:words:18","title_setup_text:words:21","title_setup_text:words:22","title_setup_text:words:23","title_setup_text:words:24","title_setup_text:words:25","title_setup_text:words:26","title_setup_text:words:27","title_setup_text:words:28","title_setup_text:words:29","title_setup_text:words:30","title_setup_text:words:31","title_setup_text:words:32","title_setup_text:words:33","title_setup_text:words:34","title_setup_text:words:35","title_setup_text:words:36","title_setup_text:words:37","title_setup_text:words:38","title_setup_text:words:39","title_setup_text:words:40","title_setup_text:words:41","title_setup_text:words:43","title_setup_text:words:47","title_setup_text:words:48","title_setup_text:words:49","title_setup_text:words:50","title_setup_text:words:51"],"speakers":["Screen"],"title":"Words","when":"(in SetupWord's order, its name beside each)"},
+  {"container":"title_setup_text:setup_word","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_word","line":75,"lines":["title_setup_text:setup_word:0"],"speakers":["Screen"],"title":"Setup word","when":""},
+  {"container":"title_setup_text:setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_cross_note","line":87,"lines":["title_setup_text:setup_cross_note:0","title_setup_text:setup_cross_note:1"],"speakers":["Screen"],"title":"The Cross row's note for a Cross with its `strong` power and `weak` element","when":"(its costs said: BN6's own weakness, which a playtester was told wrong; and \"break it\": a playtester knew it from BN6, a newer player would not)"},
+  {"container":"title_setup_text:setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_form_best","line":93,"lines":["title_setup_text:setup_form_best:0","title_setup_text:setup_form_best:1"],"speakers":["Screen"],"title":"A form's record, its best threat rung won","when":"a form's record, its best threat rung won (-1 none)"},
+  {"container":"title_setup_text:setup_folder_hint","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_folder_hint","line":111,"lines":["title_setup_text:setup_folder_hint:0"],"speakers":["Screen"],"title":"Setup folder hint","when":"(the kind of deed, never the deed: \"Opens when something big falls\")"},
+  {"container":"title_setup_text:setup_folder_heard","domain":"Title","file":"src/scenes/title_setup_text.c","id":"title_setup_text:setup_folder_heard","line":117,"lines":["title_setup_text:setup_folder_heard:0"],"speakers":["Screen"],"title":"Setup folder heard","when":"(heard: the deed, as the summary says it, \"Delete any guardian to open it\")"},
   {"container":"meta_text:folders","domain":"Title","file":"src/core/meta_text.c","id":"meta_text:folders","line":15,"lines":["meta_text:folders:FOLDER_STANDARD.1","meta_text:folders:FOLDER_BLADE.1","meta_text:folders:FOLDER_BLADE.2","meta_text:folders:FOLDER_BLADE.3","meta_text:folders:FOLDER_BLADE.4","meta_text:folders:FOLDER_STORM.1","meta_text:folders:FOLDER_STORM.2","meta_text:folders:FOLDER_STORM.3","meta_text:folders:FOLDER_STORM.4","meta_text:folders:FOLDER_ZCANON.1","meta_text:folders:FOLDER_ZCANON.2","meta_text:folders:FOLDER_ZCANON.3","meta_text:folders:FOLDER_ZCANON.4","meta_text:folders:FOLDER_BUSTING.1","meta_text:folders:FOLDER_BUSTING.2","meta_text:folders:FOLDER_BUSTING.3","meta_text:folders:FOLDER_BUSTING.4","meta_text:folders:FOLDER_LEAN.1","meta_text:folders:FOLDER_LEAN.2","meta_text:folders:FOLDER_LEAN.3","meta_text:folders:FOLDER_LEAN.4","meta_text:folders:FOLDER_STEADY.1","meta_text:folders:FOLDER_STEADY.2","meta_text:folders:FOLDER_STEADY.3","meta_text:folders:FOLDER_STEADY.4","meta_text:folders:FOLDER_NAVI.1","meta_text:folders:FOLDER_NAVI.2","meta_text:folders:FOLDER_NAVI.3","meta_text:folders:FOLDER_NAVI.4","meta_text:folders:FOLDER_EMBER.1","meta_text:folders:FOLDER_EMBER.2","meta_text:folders:FOLDER_EMBER.3","meta_text:folders:FOLDER_EMBER.4","meta_text:folders:FOLDER_TIDE.1","meta_text:folders:FOLDER_TIDE.2","meta_text:folders:FOLDER_TIDE.3","meta_text:folders:FOLDER_TIDE.4","meta_text:folders:FOLDER_BREAKER.1","meta_text:folders:FOLDER_BREAKER.2","meta_text:folders:FOLDER_BREAKER.3","meta_text:folders:FOLDER_BREAKER.4"],"speakers":["Screen"],"title":"Folders","when":"(in the folders' order, FOLDER_STANDARD first; an id no folder holds left blank, its name NULL: meta_folder_exists)"},
   {"container":"meta_text:meta_standard_about","domain":"Title","file":"src/core/meta_text.c","id":"meta_text:meta_standard_about","line":44,"lines":["meta_text:meta_standard_about:0","meta_text:meta_standard_about:1"],"speakers":["Screen"],"title":"Meta standard about","when":"(BN4's AirShot A and Vulcan1 V are codes BN6's records lack: in the nearest they hold, xfolder_code)"},
   {"container":"meta_text:meta_form_name.names","domain":"Title","file":"src/core/meta_text.c","id":"meta_text:meta_form_name.names","line":52,"lines":["meta_text:meta_form_name.names:2","meta_text:meta_form_name.names:3"],"speakers":["Screen"],"title":"Meta form name: names","when":""},
@@ -5272,6 +5317,12 @@
   {"container":"battler_words:ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:ta_battler_after","line":152,"lines":["battler_words:ta_battler_after:0","battler_words:ta_battler_after:1"],"speakers":["Mr.Prog"],"title":"Battler after","when":""},
   {"container":"crew_words:crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_back_words","line":3,"lines":["crew_words:crew_pull_back_words:0"],"speakers":["MegaMan"],"title":"Crew pull back words","when":""},
   {"container":"crew_words:crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_gave_words","line":5,"lines":["crew_words:crew_pull_gave_words:0"],"speakers":["MegaMan"],"title":"Crew pull gave words","when":""},
+  {"container":"den_text:den_reaction.met","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.met","line":9,"lines":["den_text:den_reaction.met:0","den_text:den_reaction.met:1","den_text:den_reaction.met:2"],"speakers":["MegaMan"],"title":"Den reaction: met","when":""},
+  {"container":"den_text:den_reaction.gun","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.gun","line":17,"lines":["den_text:den_reaction.gun:0","den_text:den_reaction.gun:1","den_text:den_reaction.gun:2"],"speakers":["MegaMan"],"title":"Den reaction: gun","when":""},
+  {"container":"den_text:den_reaction.more","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_reaction.more","line":24,"lines":["den_text:den_reaction.more:0","den_text:den_reaction.more:1","den_text:den_reaction.more:2","den_text:den_reaction.more:3"],"speakers":["MegaMan"],"title":"Den reaction: more","when":""},
+  {"container":"den_text:partner_goal","domain":"Other","file":"src/director/den_text.c","id":"den_text:partner_goal","line":34,"lines":["den_text:partner_goal:casePET_V1.0","den_text:partner_goal:casePET_V2.0","den_text:partner_goal:casePET_V3.0","den_text:partner_goal:casePET_RARE.0","den_text:partner_goal:casedefault.0"],"speakers":["MegaMan"],"title":"Partner goal","when":""},
+  {"container":"den_text:journal","domain":"Other","file":"src/director/den_text.c","id":"den_text:journal","line":43,"lines":["den_text:journal:0","den_text:journal:1"],"speakers":["MegaMan"],"title":"Journal","when":""},
+  {"container":"den_text:den_note","domain":"Other","file":"src/director/den_text.c","id":"den_text:den_note","line":49,"lines":["den_text:den_note:0","den_text:den_note:1","den_text:den_note:2","den_text:den_note:3","den_text:den_note:4","den_text:den_note:5","den_text:den_note:6","den_text:den_note:7","den_text:den_note:8"],"speakers":["Mr.Prog","MegaMan"],"title":"Den note","when":""},
   {"container":"dive_words:dive_feed_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_feed_words","line":11,"lines":["dive_words:dive_feed_words:caseONLINE_FEED_DELETED.0","dive_words:dive_feed_words:caseONLINE_FEED_WON.0","dive_words:dive_feed_words:caseONLINE_FEED_GUARDIAN.0","dive_words:dive_feed_words:caseONLINE_FEED_GUARDIAN.1","dive_words:dive_feed_words:caseONLINE_FEED_FLARE.0","dive_words:dive_feed_words:caseONLINE_FEED_FLARE.1"],"speakers":["MegaMan"],"title":"A line of the feed","when":"A line of the feed: `kind` ONLINE_FEED_*, the diver's name, the layer, a guardian's party's size; `here` MegaMan's own layer (a flare there says \"the door\"); \"\" where the kind is unknown."},
   {"container":"dive_words:dive_door_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_door_words","line":29,"lines":["dive_words:dive_door_words:0","dive_words:dive_door_words:1","dive_words:dive_door_words:2","dive_words:dive_door_words:3","dive_words:dive_door_words:4"],"speakers":["MegaMan"],"title":"The band at a guardian's door while a party forms","when":"The band at a guardian's door while a party forms: `count` in it, whether MegaMan leads it, its leader's name, the seconds the door still waits for the crew (0 none)."},
   {"container":"dive_words:dive_door_full_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_door_full_words","line":36,"lines":["dive_words:dive_door_full_words:0"],"speakers":["MegaMan"],"title":"Dive door full words","when":"... where the door's queue holds its four already and MegaMan is not in it"},
@@ -5434,6 +5485,7 @@
   {"container":"order_looks_words:order_looks_broke","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_broke","line":20,"lines":["order_looks_words:order_looks_broke:0"],"speakers":["MegaMan"],"title":"Short of the zenny","when":"Short of the zenny; the palette sold already this visit; as he hands it over"},
   {"container":"order_looks_words:order_looks_sold","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_sold","line":21,"lines":["order_looks_words:order_looks_sold:0"],"speakers":["MegaMan"],"title":"Order looks sold","when":""},
   {"container":"order_looks_words:order_looks_thanks","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_thanks","line":22,"lines":["order_looks_words:order_looks_thanks:0"],"speakers":["MegaMan"],"title":"Order looks thanks","when":""},
+  {"container":"partner_words:partner_words","domain":"Other","file":"src/director/partner_words.c","id":"partner_words:partner_words","line":16,"lines":["partner_words:partner_words:0","partner_words:partner_words:1"],"speakers":["MegaMan","Lan"],"title":"Partner words","when":""},
   {"container":"relay_words:ta_relay","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:ta_relay","line":12,"lines":["relay_words:ta_relay:0","relay_words:ta_relay:1","relay_words:ta_relay:2","relay_words:ta_relay:3"],"speakers":["Mr.Prog"],"title":"Relay","when":""},
   {"container":"relay_words:relay_dad_call","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:relay_dad_call","line":31,"lines":["relay_words:relay_dad_call:0"],"speakers":["Dad","Lan","MegaMan"],"title":"Dad's call the first time a profile meets a SciLab Link Relay","when":"Dad's call the first time a profile meets a SciLab Link Relay."},
   {"container":"relay_words:relay_terms.fresh","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:relay_terms.fresh","line":42,"lines":["relay_words:relay_terms.fresh:0","relay_words:relay_terms.fresh:1","relay_words:relay_terms.fresh:2"],"speakers":["Mr.Prog"],"title":"Relay terms: fresh","when":""},
@@ -5965,6 +6017,32 @@
   {"boxes":[{"pages":[["My next attack chip","hits {plus} harder!"]],"speaker":"MegaMan","text":"My next attack chip hits {plus} harder!"}],"container":"dark_bn5_does","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_bn5_does:0","kind":"speech","line":21,"placeholders":[{"name":"plus","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"My next attack chip hits {plus} harder!","text_hash":"34082edc4710"},
   {"boxes":[{"pages":[["For ten seconds,the","darkness takes over!"]],"speaker":"MegaMan","text":"For ten seconds,the darkness takes over!"},{"pages":[["It fights for us.","Nothing can touch","me!"]],"speaker":"MegaMan","text":"It fights for us. Nothing can touch me!"}],"container":"dark_bn5_does","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_bn5_does:1","kind":"speech","line":22,"speaker":"MegaMan","speakers":["MegaMan"],"text":"For ten seconds,the darkness takes over!|It fights for us. Nothing can touch me!","text_hash":"bc7e15d16021"},
   {"boxes":[{"pages":[["We had no","BugFrags,Lan..."]],"speaker":"MegaMan","text":"We had no BugFrags,Lan..."},{"pages":[["So that {dark} was","only a {base}."]],"speaker":"MegaMan","text":"So that {dark} was only a {base}."}],"container":"dark_base_words","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_base_words:0","kind":"speech","line":29,"placeholders":[{"name":"dark","spec":"%s"},{"name":"base","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M We had no BugFrags,Lan...|@M So that {dark} was only a {base}.","text_hash":"aa6d73ce5e61"},
+  {"boxes":[{"pages":[["It hides under its","hat."]],"speaker":"MegaMan","text":"It hides under its hat."},{"pages":[["One eye peeks out..."]],"speaker":"MegaMan","text":"One eye peeks out..."}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:0","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It hides under its hat.|One eye peeks out...","text_hash":"c724ec4313f6"},
+  {"boxes":[{"pages":[["Tap,tap..."]],"speaker":"MegaMan","text":"Tap,tap..."},{"pages":[["It taps your hand","back!"]],"speaker":"MegaMan","text":"It taps your hand back!"}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:1","kind":"speech","line":10,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Tap,tap...|It taps your hand back!","text_hash":"cd9360c15e7b"},
+  {"boxes":[{"pages":[["It tips its hat."]],"speaker":"MegaMan","text":"It tips its hat."},{"pages":[["There's room for","two!"]],"speaker":"MegaMan","text":"There's room for two!"}],"container":"den_reaction.met","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.met:2","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It tips its hat.|There's room for two!","text_hash":"a3581ded7c85"},
+  {"boxes":[{"pages":[["It turns to follow","you."]],"speaker":"MegaMan","text":"It turns to follow you."},{"pages":[["Left... Right...","Left!"]],"speaker":"MegaMan","text":"Left... Right... Left!"}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:0","kind":"speech","line":17,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It turns to follow you.|Left... Right... Left!","text_hash":"663599f0d62c"},
+  {"boxes":[{"pages":[["Click,click,click!"]],"speaker":"MegaMan","text":"Click,click,click!"},{"pages":[["It keeps time with","you."]],"speaker":"MegaMan","text":"It keeps time with you."}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:1","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Click,click,click!|It keeps time with you.","text_hash":"5db7adbd8c21"},
+  {"boxes":[{"pages":[["It leans against","you."]],"speaker":"MegaMan","text":"It leans against you."},{"pages":[["Its barrel feels","warm."]],"speaker":"MegaMan","text":"Its barrel feels warm."}],"container":"den_reaction.gun","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.gun:2","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It leans against you.|Its barrel feels warm.","text_hash":"86f455d8ff7f"},
+  {"boxes":[{"pages":[["A race to the edge!"]],"speaker":"MegaMan","text":"A race to the edge!"},{"pages":[["You almost had it!"]],"speaker":"MegaMan","text":"You almost had it!"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:0","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan"],"text":"A race to the edge!|You almost had it!","text_hash":"32d35725a3e7"},
+  {"boxes":[{"pages":[["It curls up beside","you."]],"speaker":"MegaMan","text":"It curls up beside you."},{"pages":[["Just a little","longer..."]],"speaker":"MegaMan","text":"Just a little longer..."}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:1","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It curls up beside you.|Just a little longer...","text_hash":"552b3838eb78"},
+  {"boxes":[{"pages":[["It nudges your hand."]],"speaker":"MegaMan","text":"It nudges your hand."},{"pages":[["One more round?"]],"speaker":"MegaMan","text":"One more round?"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:2","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It nudges your hand.|One more round?","text_hash":"888abcbf87ed"},
+  {"boxes":[{"pages":[["It scampers over to","you."]],"speaker":"MegaMan","text":"It scampers over to you."},{"pages":[["It knows your step!"]],"speaker":"MegaMan","text":"It knows your step!"}],"container":"den_reaction.more","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_reaction.more:3","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It scampers over to you.|It knows your step!","text_hash":"1fc0d4938ad7"},
+  {"boxes":[{"pages":[["V2 {battles}/{PARTNER_V2_BATTLES} battles"]],"speaker":"MegaMan","text":"V2  {battles}/{PARTNER_V2_BATTLES} battles"},{"pages":[["A Play together"]],"speaker":"MegaMan","text":"A   Play together"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V1.0","kind":"speech","line":34,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V2_BATTLES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V2  {battles}/{PARTNER_V2_BATTLES} battles|A   Play together","text_hash":"c5c6a7c4d9e9"},
+  {"boxes":[{"pages":[["V3 {battles}/{PARTNER_V3_BATTLES} battles"]],"speaker":"MegaMan","text":"V3  {battles}/{PARTNER_V3_BATTLES} battles"},{"pages":[["Rare {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casePET_V2.0","kind":"speech","line":35,"placeholders":[{"name":"battles","spec":"%d"},{"name":"PARTNER_V3_BATTLES","spec":"%d"},{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"V3  {battles}/{PARTNER_V3_BATTLES} battles|Rare  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"d5ba574cf8df"},
+  {"boxes":[{"pages":[["SP Finish a Guardian"]],"speaker":"MegaMan","text":"SP  Finish a Guardian"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_V3.0","kind":"speech","line":36,"speaker":"MegaMan","speakers":["MegaMan"],"text":"SP  Finish a Guardian","text_hash":"4954e3430e5d"},
+  {"boxes":[{"pages":[["Rare2 {branch}/{PARTNER_RARE_FINISHES}","finishes"]],"speaker":"MegaMan","text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:partner_goal:casePET_RARE.0","kind":"speech","line":37,"placeholders":[{"name":"branch","spec":"%d"},{"name":"PARTNER_RARE_FINISHES","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Rare2  {branch}/{PARTNER_RARE_FINISHES} finishes","text_hash":"645347d04dd5"},
+  {"boxes":[{"pages":[["Top form reached!"]],"speaker":"MegaMan","text":"Top form reached!"}],"container":"partner_goal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:partner_goal:casedefault.0","kind":"speech","line":38,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Top form reached!","text_hash":"59bde0da1901"},
+  {"boxes":[{"pages":[["First trip together!"]],"speaker":"MegaMan","text":"First trip together!"},{"pages":[["Gold marks this","form."]],"speaker":"MegaMan","text":"Gold marks this form."}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:0","kind":"speech","line":43,"speaker":"MegaMan","speakers":["MegaMan"],"text":"First trip together!|Gold marks this form.","text_hash":"e2156d96e827"},
+  {"boxes":[{"pages":[["{runs} runs {calls} calls","{finishes} KOs"]],"speaker":"MegaMan","text":"{runs} runs {calls} calls {finishes} KOs"},{"pages":[["{guardians} bosses {partner_rank}","{end}"]],"speaker":"MegaMan","text":"{guardians} bosses  {partner_rank} {end}"}],"container":"journal","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:journal:1","kind":"speech","line":45,"placeholders":[{"name":"runs","spec":"%u"},{"name":"calls","spec":"%u"},{"name":"finishes","spec":"%u"},{"name":"guardians","spec":"%u"},{"name":"partner_rank","spec":"%s"},{"name":"end","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{runs} runs {calls} calls {finishes} KOs|{guardians} bosses  {partner_rank} {end}","text_hash":"7ea360e87b81"},
+  {"boxes":[{"pages":[["NEXT FORM"]],"speaker":"Mr.Prog","text":"NEXT FORM"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:0","kind":"speech","line":49,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEXT FORM","text_hash":"5ff054a03f54"},
+  {"boxes":[{"pages":[["DEN RECORD"]],"speaker":"Mr.Prog","text":"DEN RECORD"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:1","kind":"speech","line":50,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"DEN RECORD","text_hash":"cb798b427c75"},
+  {"boxes":[{"pages":[["PLAY TIME"]],"speaker":"Mr.Prog","text":"PLAY TIME"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:2","kind":"speech","line":51,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PLAY TIME","text_hash":"8da6128200d2"},
+  {"boxes":[{"pages":[["You're a team!"]],"speaker":"MegaMan","text":"You're a team!"},{"pages":[["Call it to your row."]],"speaker":"MegaMan","text":"Call it to your row."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:3","kind":"speech","line":53,"speaker":"MegaMan","speakers":["MegaMan"],"text":"You're a team!|Call it to your row.","text_hash":"0aa73a33bcdc"},
+  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:4","kind":"speech","line":54,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
+  {"boxes":[{"pages":[["Left/Right Code {code}"]],"speaker":"MegaMan","text":"Left/Right   Code {code}"},{"pages":[["A Team up B Cancel"]],"speaker":"MegaMan","text":"A   Team up      B   Cancel"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:5","kind":"speech","line":56,"placeholders":[{"name":"code","spec":"%c"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Left/Right   Code {code}|A   Team up      B   Cancel","text_hash":"c9e3e6db1ed7"},
+  {"boxes":[{"pages":[["PICK A CODE"]],"speaker":"Mr.Prog","text":"PICK A CODE"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:6","kind":"speech","line":57,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PICK A CODE","text_hash":"29b5c77142a6"},
+  {"boxes":[{"pages":[["One Mega slot. 4","sec."]],"speaker":"MegaMan","text":"One Mega slot. 4 sec."},{"pages":[["A Pick a chip code."]],"speaker":"MegaMan","text":"A   Pick a chip code."}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"id":"den_text:den_note:7","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"One Mega slot. 4 sec.|A   Pick a chip code.","text_hash":"a98b9c877e3f"},
+  {"boxes":[{"pages":[["PARTNER CHIP"]],"speaker":"Mr.Prog","text":"PARTNER CHIP"}],"container":"den_note","domain":"Other","file":"src/director/den_text.c","flags":[],"fragment":true,"id":"den_text:den_note:8","kind":"speech","line":60,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"PARTNER CHIP","text_hash":"775b9c5d4a53"},
   {"boxes":[{"pages":[["Hmph. You stopped it","just in time."]],"speaker":"Chaud","text":"Hmph. You stopped it just in time."},{"pages":[["That one's","ProtoMan's,Lan."]],"speaker":"Chaud","text":"That one's ProtoMan's,Lan."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:0","kind":"speech","line":23,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You stopped it just in time.|@C That one's ProtoMan's,Lan.|","text_hash":"120f78c1d18a"},
   {"boxes":[{"pages":[["Hmph. You ran,Lan?"]],"speaker":"Chaud","text":"Hmph. You ran,Lan?"},{"pages":[["Better than deleted.","But it's a loss."]],"speaker":"Chaud","text":"Better than deleted. But it's a loss."},{"pages":[["ProtoMan will be","back."]],"speaker":"Chaud","text":"ProtoMan will be back."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:1","kind":"speech","line":24,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You ran,Lan?|@C Better than deleted. But it's a loss.|@C ProtoMan will be back.|","text_hash":"83af981db450"},
   {"boxes":[{"pages":[["Hmph. You ran from","the duel?"]],"speaker":"Chaud","text":"Hmph. You ran from the duel?"},{"pages":[["That's a loss,Lan."]],"speaker":"Chaud","text":"That's a loss,Lan."}],"container":"verdict_result","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_result:2","kind":"speech","line":25,"note":"(his blow would have deleted MegaMan, and Lan stopped the battle: the netbattle's loss, no longer the dive's end, docs/game/rival.md)","speaker":"Chaud","speakers":["Chaud"],"text":"@C Hmph. You ran from the duel?|@C That's a loss,Lan.|","text_hash":"fea235fa02db"},
@@ -6414,6 +6492,8 @@
   {"boxes":[{"pages":[["Huh? That {name}","was one of ours,Lan!"]],"speaker":"MegaMan","text":"Huh? That {name} was one of ours,Lan!"},{"pages":[["In the older Net!?"]],"speaker":"Lan","text":"In the older Net!?"},{"pages":[["The Nets meet here.","Stay sharp!"]],"speaker":"MegaMan","text":"The Nets meet here. Stay sharp!"}],"container":"visitor_words","domain":"Where the nets meet","file":"src/director/nets_words.c","flags":[],"id":"nets_words:visitor_words:4","kind":"speech","line":113,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Huh? That {name} was one of ours,Lan!|@L In the older Net!?|@M The Nets meet here. Stay sharp!","text_hash":"b14a1ca94773"},
   {"boxes":[{"pages":[["Huh? Some of our","chips came from the","older Net..."]],"speaker":"MegaMan","text":"Huh? Some of our chips came from the older Net..."},{"pages":[["And its cartridge","isn't here!"]],"speaker":"Lan","text":"And its cartridge isn't here!"},{"pages":[["Right. They'll sit","out until it's back!"]],"speaker":"MegaMan","text":"Right. They'll sit out until it's back!"}],"container":"old_net_words","domain":"Where the nets meet","file":"src/director/nets_words.c","flags":[],"id":"nets_words:old_net_words:0","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Huh? Some of our chips came from the older Net...|@L And its cartridge isn't here!|@M Right. They'll sit out until it's back!","text_hash":"143d68c42df1"},
   {"boxes":[{"pages":[["{k}I can't feel","the old Souls,Lan..."]],"speaker":"MegaMan","text":"{k}I can't feel the old Souls,Lan..."},{"pages":[["Not till the older","Net's back."]],"speaker":"MegaMan","text":"Not till the older Net's back."}],"container":"old_net_words","domain":"Where the nets meet","file":"src/director/nets_words.c","flags":[],"id":"nets_words:old_net_words:1","kind":"speech","line":141,"placeholders":[{"name":"k","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{k}@M I can't feel the old Souls,Lan...|@M Not till the older Net's back.","text_hash":"99823cc29555"},
+  {"boxes":[{"pages":[["{name}! Hang on!"]],"speaker":"MegaMan","text":"{name}! Hang on!"},{"pages":[["Back to the","den,buddy. Rest up","till we get home!"]],"speaker":"Lan","text":"Back to the den,buddy. Rest up till we get home!"}],"container":"partner_words","domain":"Other","file":"src/director/partner_words.c","flags":[],"id":"partner_words:partner_words:0","kind":"speech","line":16,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M {name}! Hang on!|@L Back to the den,buddy. Rest up till we get home!","text_hash":"ba8520acde8d"},
+  {"boxes":[{"pages":[["Lan,look at","{name}!"]],"speaker":"MegaMan","text":"Lan,look at {name}!"},{"pages":[["Wow! It's grown to","{partner_rank}!"]],"speaker":"Lan","text":"Wow! It's grown to {partner_rank}!"}],"container":"partner_words","domain":"Other","file":"src/director/partner_words.c","flags":[],"id":"partner_words:partner_words:1","kind":"speech","line":18,"placeholders":[{"name":"name","spec":"%s"},{"name":"partner_rank","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan,look at {name}!|@L Wow! It's grown to {partner_rank}!","text_hash":"a35db05f4552"},
   {"boxes":[{"pages":[["No codes yet. Delete","a guardian twice for","his."]],"speaker":"Screen","text":"No codes yet. Delete a guardian twice for his."}],"container":"codes_known","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:codes_known:0","kind":"screen","line":140,"speaker":"Screen","speakers":["Screen"],"text":"No codes yet. Delete a guardian twice for his.","text_hash":"892d9903cf7b"},
   {"boxes":[{"pages":[["{name}'s code. It","opens the gate","sealed with it."]],"speaker":"Screen","text":"{name}'s code. It opens the gate sealed with it."}],"container":"codes_known","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:codes_known:1","kind":"screen","line":141,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{name}'s code. It opens the gate sealed with it.","text_hash":"5b008824ba15"},
   {"boxes":[{"pages":[["{name}'s and","{name}'s codes.","Each opens its gate."]],"speaker":"Screen","text":"{name}'s and {name}'s codes. Each opens its gate."}],"container":"codes_known","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:codes_known:2","kind":"screen","line":142,"placeholders":[{"name":"name","spec":"%s"},{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{name}'s and {name}'s codes. Each opens its gate.","text_hash":"f3506815db83"},
@@ -7992,43 +8072,47 @@
   {"boxes":[{"pages":[["We'll get further","next time!"]],"speaker":"MegaMan","text":"We'll get further next time!"}],"container":"summary_words.said","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_words.said:SUMMARY_FURTHER","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"We'll get further next time!","text_hash":"8624c0b3705a"},
   {"boxes":[{"pages":[["The portal's open.","Let's dive again!"]],"speaker":"MegaMan","text":"The portal's open. Let's dive again!"}],"container":"summary_dive_words","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_dive_words:0","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The portal's open. Let's dive again!","text_hash":"f48827a34a39"},
   {"boxes":[{"pages":[["That's our","dive,Lan..."]],"speaker":"MegaMan","text":"That's our dive,Lan..."}],"container":"summary_dive_words","domain":"Title","file":"src/scenes/title_lines.c","flags":[],"id":"title_lines:summary_dive_words:1","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"That's our dive,Lan...","text_hash":"2ea7d60d1b9e"},
-  {"boxes":[{"pages":[["JACK-IN SETUP"]],"speaker":"Screen","text":"JACK-IN SETUP"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:0","kind":"screen","line":10,"speaker":"Screen","speakers":["Screen"],"text":"JACK-IN SETUP","text_hash":"30a7d532d142"},
-  {"boxes":[{"pages":[["JACK IN"]],"speaker":"Screen","text":"JACK IN"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:1","kind":"screen","line":11,"speaker":"Screen","speakers":["Screen"],"text":"JACK IN","text_hash":"1310d2c5061f"},
-  {"boxes":[{"pages":[["JACK IN!"]],"speaker":"Screen","text":"JACK IN!"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:17","kind":"screen","line":27,"speaker":"Screen","speakers":["Screen"],"text":"JACK IN!","text_hash":"943f33452e84"},
-  {"boxes":[{"pages":[["Three acts, then the","Nest"]],"speaker":"Screen","text":"Three acts, then the Nest"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:20","kind":"screen","line":30,"speaker":"Screen","speakers":["Screen"],"text":"Three acts, then the Nest","text_hash":"86f33c4a3cae"},
-  {"boxes":[{"pages":[["Three acts, then the","Nest. Win it for the","endless net"]],"speaker":"Screen","text":"Three acts, then the Nest. Win it for the endless net"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:21","kind":"screen","line":31,"speaker":"Screen","speakers":["Screen"],"text":"Three acts, then the Nest. Win it for the endless net","text_hash":"a40cc46f182c"},
-  {"boxes":[{"pages":[["The net repeats,","harder each time"]],"speaker":"Screen","text":"The net repeats, harder each time"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:22","kind":"screen","line":32,"speaker":"Screen","speakers":["Screen"],"text":"The net repeats, harder each time","text_hash":"d91dade671c2"},
-  {"boxes":[{"pages":[["The net as it comes"]],"speaker":"Screen","text":"The net as it comes"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:23","kind":"screen","line":33,"speaker":"Screen","speakers":["Screen"],"text":"The net as it comes","text_hash":"c53247f9dd42"},
-  {"boxes":[{"pages":[["The net as it comes.","Win it for threat 1"]],"speaker":"Screen","text":"The net as it comes. Win it for threat 1"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:24","kind":"screen","line":34,"speaker":"Screen","speakers":["Screen"],"text":"The net as it comes. Win it for threat 1","text_hash":"eb63cdf13355"},
-  {"boxes":[{"pages":[["Delete a Cross Navi","to start in his","Cross"]],"speaker":"Screen","text":"Delete a Cross Navi to start in his Cross"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:25","kind":"screen","line":35,"speaker":"Screen","speakers":["Screen"],"text":"Delete a Cross Navi to start in his Cross","text_hash":"76b743931c4a"},
-  {"boxes":[{"pages":[["Crosses from the","guardians we delete"]],"speaker":"Screen","text":"Crosses from the guardians we delete"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:26","kind":"screen","line":36,"speaker":"Screen","speakers":["Screen"],"text":"Crosses from the guardians we delete","text_hash":"070406c0651a"},
-  {"boxes":[{"pages":[["From the first","battle"]],"speaker":"Screen","text":"From the first battle"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:27","kind":"screen","line":37,"speaker":"Screen","speakers":["Screen"],"text":"From the first battle","text_hash":"20ecea50d5ea"},
-  {"boxes":[{"pages":[["Start in more:","delete Navis"]],"speaker":"Screen","text":"Start in more: delete Navis"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:28","kind":"screen","line":38,"speaker":"Screen","speakers":["Screen"],"text":"Start in more: delete Navis","text_hash":"5fda215a4041"},
-  {"boxes":[{"pages":[["Next, the helpers:","each on or off. A"],["helped run's summary","names them"]],"speaker":"Screen","text":"Next, the helpers: each on or off. A helped run's summary names them"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:29","kind":"screen","line":39,"speaker":"Screen","speakers":["Screen"],"text":"Next, the helpers: each on or off. A helped run's summary names them","text_hash":"5dbcd7cf4f10"},
-  {"boxes":[{"pages":[["Next, the extras:","what the run adds to","BN6, each on or off"]],"speaker":"Screen","text":"Next, the extras: what the run adds to BN6, each on or off"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:30","kind":"screen","line":40,"speaker":"Screen","speakers":["Screen"],"text":"Next, the extras: what the run adds to BN6, each on or off","text_hash":"67854dfb4513"},
-  {"boxes":[{"pages":[["Into the net with","these. They stay for","the next run"]],"speaker":"Screen","text":"Into the net with these. They stay for the next run"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:31","kind":"screen","line":41,"speaker":"Screen","speakers":["Screen"],"text":"Into the net with these. They stay for the next run","text_hash":"c52667baadda"},
-  {"boxes":[{"pages":[["Crosses and","BeastOut. Guardians","give Crosses"]],"speaker":"Screen","text":"Crosses and BeastOut. Guardians give Crosses"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:32","kind":"screen","line":42,"speaker":"Screen","speakers":["Screen"],"text":"Crosses and BeastOut. Guardians give Crosses","text_hash":"12d5d4d61c73"},
-  {"boxes":[{"pages":[["BN5's Souls.","Guardians give Souls"]],"speaker":"Screen","text":"BN5's Souls. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:33","kind":"screen","line":43,"speaker":"Screen","speakers":["Screen"],"text":"BN5's Souls. Guardians give Souls","text_hash":"c701b81d3e84"},
-  {"boxes":[{"pages":[["BN4's Souls.","Guardians give Souls"]],"speaker":"Screen","text":"BN4's Souls. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:34","kind":"screen","line":44,"speaker":"Screen","speakers":["Screen"],"text":"BN4's Souls. Guardians give Souls","text_hash":"0fffb5bf05fa"},
-  {"boxes":[{"pages":[["More forms: delete","BN5's or BN4's Navis"]],"speaker":"Screen","text":"More forms: delete BN5's or BN4's Navis"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:35","kind":"screen","line":45,"speaker":"Screen","speakers":["Screen"],"text":"More forms: delete BN5's or BN4's Navis","text_hash":"9a4b860e9989"},
-  {"boxes":[{"pages":[["BN5's Souls and","folder. Guardians","give Souls"]],"speaker":"Screen","text":"BN5's Souls and folder. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:36","kind":"screen","line":46,"speaker":"Screen","speakers":["Screen"],"text":"BN5's Souls and folder. Guardians give Souls","text_hash":"1bd6eb047c49"},
-  {"boxes":[{"pages":[["BN4's Souls and","folder. Guardians","give Souls"]],"speaker":"Screen","text":"BN4's Souls and folder. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:37","kind":"screen","line":47,"speaker":"Screen","speakers":["Screen"],"text":"BN4's Souls and folder. Guardians give Souls","text_hash":"353d0ac47f5b"},
-  {"boxes":[{"pages":[["From the first","battle. Guardians","give the rest"]],"speaker":"Screen","text":"From the first battle. Guardians give the rest"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:38","kind":"screen","line":48,"speaker":"Screen","speakers":["Screen"],"text":"From the first battle. Guardians give the rest","text_hash":"7deb137d42b6"},
-  {"boxes":[{"pages":[["Win a Soul to start","with it"]],"speaker":"Screen","text":"Win a Soul to start with it"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:39","kind":"screen","line":49,"speaker":"Screen","speakers":["Screen"],"text":"Win a Soul to start with it","text_hash":"21157b00bbeb"},
-  {"boxes":[{"pages":[["Souls from the","guardians we delete"]],"speaker":"Screen","text":"Souls from the guardians we delete"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:40","kind":"screen","line":50,"speaker":"Screen","speakers":["Screen"],"text":"Souls from the guardians we delete","text_hash":"10342d39a9e5"},
-  {"boxes":[{"pages":[["Each unison a turn","longer, from the","first battle"]],"speaker":"Screen","text":"Each unison a turn longer, from the first battle"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:42","kind":"screen","line":52,"speaker":"Screen","speakers":["Screen"],"text":"Each unison a turn longer, from the first battle","text_hash":"0ce83450fdde"},
-  {"boxes":[{"pages":[["A new net each time."]],"speaker":"Screen","text":"A new net each time."},{"pages":[["A: type a seed"]],"speaker":"Screen","text":"A: type a seed"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:46","kind":"screen","line":56,"speaker":"Screen","speakers":["Screen"],"text":"A new net each time.|A: type a seed","text_hash":"68ee59346ec9"},
-  {"boxes":[{"pages":[["Same seed, setup,","ROMs and"]],"speaker":"Screen","text":"Same seed, setup, ROMs and"},{"pages":[["version: the same","net"]],"speaker":"Screen","text":"version: the same net"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:47","kind":"screen","line":57,"speaker":"Screen","speakers":["Screen"],"text":"Same seed, setup, ROMs and|version: the same net","text_hash":"b8827ec48d65"},
-  {"boxes":[{"pages":[["Opens nothing. No","record"]],"speaker":"Screen","text":"Opens nothing. No record"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:48","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"Opens nothing. No record","text_hash":"76fa8a61ba6a"},
-  {"boxes":[{"pages":[["Up or Down turns the","digit."]],"speaker":"Screen","text":"Up or Down turns the digit."},{"pages":[["Left or Right moves.","A: done"]],"speaker":"Screen","text":"Left or Right moves. A: done"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:49","kind":"screen","line":59,"speaker":"Screen","speakers":["Screen"],"text":"Up or Down turns the digit.|Left or Right moves. A: done","text_hash":"7c0f79703f99"},
-  {"boxes":[{"pages":[["B: as it was"]],"speaker":"Screen","text":"B: as it was"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:50","kind":"screen","line":60,"speaker":"Screen","speakers":["Screen"],"text":"B: as it was","text_hash":"bd479c11d4af"},
-  {"boxes":[{"pages":[["a word for each","SetupWord"]],"speaker":"Screen","text":"a word for each SetupWord"}],"container":"setup_word","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"fragment":true,"id":"title_setup_text:setup_word:0","kind":"screen","line":63,"speaker":"Screen","speakers":["Screen"],"text":"a word for each SetupWord","text_hash":"98c8cbb753e2"},
-  {"boxes":[{"pages":[["{strong}."]],"speaker":"Screen","text":"{strong}."},{"pages":[["{weak} hits do 2x","and break it"]],"speaker":"Screen","text":"{weak} hits do 2x and break it"}],"container":"setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_cross_note:0","kind":"screen","line":75,"placeholders":[{"name":"strong","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{strong}.|{weak} hits do 2x and break it","text_hash":"49fa4eed54b7"},
-  {"boxes":[{"pages":[["From the first","battle. {weak}"],["hits do 2x and break","it"]],"speaker":"Screen","text":"From the first battle. {weak} hits do 2x and break it"}],"container":"setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_cross_note:1","kind":"screen","line":76,"placeholders":[{"name":"weak","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"From the first battle. {weak} hits do 2x and break it","text_hash":"8c0dc446ee0c"},
-  {"boxes":[{"pages":[["No win yet in this","form"]],"speaker":"Screen","text":"No win yet in this form"}],"container":"setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_form_best:0","kind":"screen","line":81,"speaker":"Screen","speakers":["Screen"],"text":"No win yet in this form","text_hash":"b579ff017b48"},
-  {"boxes":[{"pages":[["Best win: threat {rung}"]],"speaker":"Screen","text":"Best win: threat {rung}"}],"container":"setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_form_best:1","kind":"screen","line":82,"placeholders":[{"name":"rung","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Best win: threat {rung}","text_hash":"269abfd25a1a"},
-  {"boxes":[{"pages":[["Opens {hint}"]],"speaker":"Screen","text":"Opens {hint}"}],"container":"setup_folder_hint","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_folder_hint:0","kind":"screen","line":99,"placeholders":[{"name":"hint","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"Opens {hint}","text_hash":"cf9671da8b9f"},
-  {"boxes":[{"pages":[["{opens}{opens} to","open it"]],"speaker":"Screen","text":"{opens}{opens} to open it"}],"container":"setup_folder_heard","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_folder_heard:0","kind":"screen","line":105,"placeholders":[{"name":"opens","spec":"%c"},{"name":"opens","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{opens}{opens} to open it","text_hash":"18b2c14047e9"},
+  {"boxes":[{"pages":[["Left/Right Chip code"]],"speaker":"Screen","text":"Left/Right   Chip code"},{"pages":[["A Keep B Undo"]],"speaker":"Screen","text":"A   Keep     B   Undo"}],"container":"setup_partner_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_partner_note:0","kind":"screen","line":10,"speaker":"Screen","speakers":["Screen"],"text":"Left/Right   Chip code|A   Keep     B   Undo","text_hash":"4299554671d0"},
+  {"boxes":[{"pages":[["Pick a den partner."]],"speaker":"Screen","text":"Pick a den partner."},{"pages":[["One Mega slot."]],"speaker":"Screen","text":"One Mega slot."}],"container":"setup_partner_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_partner_note:1","kind":"screen","line":11,"speaker":"Screen","speakers":["Screen"],"text":"Pick a den partner.|One Mega slot.","text_hash":"80bc24f3a266"},
+  {"boxes":[{"pages":[["Call to your row for","4s."]],"speaker":"Screen","text":"Call to your row for 4s."},{"pages":[["One Mega slot."]],"speaker":"Screen","text":"One Mega slot."},{"pages":[["A Pick a chip code."]],"speaker":"Screen","text":"A   Pick a chip code."}],"container":"setup_partner_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_partner_note:2","kind":"screen","line":13,"speaker":"Screen","speakers":["Screen"],"text":"Call to your row for 4s.|One Mega slot.|A   Pick a chip code.","text_hash":"ce5bb9c03f48"},
+  {"boxes":[{"pages":[["1 Mega slot. A for","code."]],"speaker":"Screen","text":"1 Mega slot. A for code."},{"pages":[["Last {partner_rank} {last_calls}","calls"]],"speaker":"Screen","text":"Last   {partner_rank}  {last_calls} calls"},{"pages":[["{last_finishes} finishes","{PET_LEFT}"]],"speaker":"Screen","text":"{last_finishes} finishes  {PET_LEFT}"}],"container":"setup_partner_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_partner_note:3","kind":"screen","line":14,"placeholders":[{"name":"partner_rank","spec":"%s"},{"name":"last_calls","spec":"%u"},{"name":"last_finishes","spec":"%u"},{"name":"PET_LEFT","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"1 Mega slot. A for code.|Last   {partner_rank}  {last_calls} calls|{last_finishes} finishes  {PET_LEFT}","text_hash":"f2e24aaa8be5"},
+  {"boxes":[{"pages":[["JACK-IN SETUP"]],"speaker":"Screen","text":"JACK-IN SETUP"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:0","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"JACK-IN SETUP","text_hash":"30a7d532d142"},
+  {"boxes":[{"pages":[["JACK IN"]],"speaker":"Screen","text":"JACK IN"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:1","kind":"screen","line":22,"speaker":"Screen","speakers":["Screen"],"text":"JACK IN","text_hash":"1310d2c5061f"},
+  {"boxes":[{"pages":[["JACK IN!"]],"speaker":"Screen","text":"JACK IN!"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:18","kind":"screen","line":39,"speaker":"Screen","speakers":["Screen"],"text":"JACK IN!","text_hash":"943f33452e84"},
+  {"boxes":[{"pages":[["Three acts, then the","Nest"]],"speaker":"Screen","text":"Three acts, then the Nest"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:21","kind":"screen","line":42,"speaker":"Screen","speakers":["Screen"],"text":"Three acts, then the Nest","text_hash":"86f33c4a3cae"},
+  {"boxes":[{"pages":[["Three acts, then the","Nest. Win it for the","endless net"]],"speaker":"Screen","text":"Three acts, then the Nest. Win it for the endless net"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:22","kind":"screen","line":43,"speaker":"Screen","speakers":["Screen"],"text":"Three acts, then the Nest. Win it for the endless net","text_hash":"a40cc46f182c"},
+  {"boxes":[{"pages":[["The net repeats,","harder each time"]],"speaker":"Screen","text":"The net repeats, harder each time"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:23","kind":"screen","line":44,"speaker":"Screen","speakers":["Screen"],"text":"The net repeats, harder each time","text_hash":"d91dade671c2"},
+  {"boxes":[{"pages":[["The net as it comes"]],"speaker":"Screen","text":"The net as it comes"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:24","kind":"screen","line":45,"speaker":"Screen","speakers":["Screen"],"text":"The net as it comes","text_hash":"c53247f9dd42"},
+  {"boxes":[{"pages":[["The net as it comes.","Win it for threat 1"]],"speaker":"Screen","text":"The net as it comes. Win it for threat 1"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:25","kind":"screen","line":46,"speaker":"Screen","speakers":["Screen"],"text":"The net as it comes. Win it for threat 1","text_hash":"eb63cdf13355"},
+  {"boxes":[{"pages":[["Delete a Cross Navi","to start in his","Cross"]],"speaker":"Screen","text":"Delete a Cross Navi to start in his Cross"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:26","kind":"screen","line":47,"speaker":"Screen","speakers":["Screen"],"text":"Delete a Cross Navi to start in his Cross","text_hash":"76b743931c4a"},
+  {"boxes":[{"pages":[["Crosses from the","guardians we delete"]],"speaker":"Screen","text":"Crosses from the guardians we delete"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:27","kind":"screen","line":48,"speaker":"Screen","speakers":["Screen"],"text":"Crosses from the guardians we delete","text_hash":"070406c0651a"},
+  {"boxes":[{"pages":[["From the first","battle"]],"speaker":"Screen","text":"From the first battle"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:28","kind":"screen","line":49,"speaker":"Screen","speakers":["Screen"],"text":"From the first battle","text_hash":"20ecea50d5ea"},
+  {"boxes":[{"pages":[["Start in more:","delete Navis"]],"speaker":"Screen","text":"Start in more: delete Navis"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:29","kind":"screen","line":50,"speaker":"Screen","speakers":["Screen"],"text":"Start in more: delete Navis","text_hash":"5fda215a4041"},
+  {"boxes":[{"pages":[["Next, the helpers:","each on or off. A"],["helped run's summary","names them"]],"speaker":"Screen","text":"Next, the helpers: each on or off. A helped run's summary names them"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:30","kind":"screen","line":51,"speaker":"Screen","speakers":["Screen"],"text":"Next, the helpers: each on or off. A helped run's summary names them","text_hash":"5dbcd7cf4f10"},
+  {"boxes":[{"pages":[["Next, the extras:","what the run adds to","BN6, each on or off"]],"speaker":"Screen","text":"Next, the extras: what the run adds to BN6, each on or off"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:31","kind":"screen","line":52,"speaker":"Screen","speakers":["Screen"],"text":"Next, the extras: what the run adds to BN6, each on or off","text_hash":"67854dfb4513"},
+  {"boxes":[{"pages":[["Into the net with","these. They stay for","the next run"]],"speaker":"Screen","text":"Into the net with these. They stay for the next run"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:32","kind":"screen","line":53,"speaker":"Screen","speakers":["Screen"],"text":"Into the net with these. They stay for the next run","text_hash":"c52667baadda"},
+  {"boxes":[{"pages":[["Crosses and","BeastOut. Guardians","give Crosses"]],"speaker":"Screen","text":"Crosses and BeastOut. Guardians give Crosses"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:33","kind":"screen","line":54,"speaker":"Screen","speakers":["Screen"],"text":"Crosses and BeastOut. Guardians give Crosses","text_hash":"12d5d4d61c73"},
+  {"boxes":[{"pages":[["BN5's Souls.","Guardians give Souls"]],"speaker":"Screen","text":"BN5's Souls. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:34","kind":"screen","line":55,"speaker":"Screen","speakers":["Screen"],"text":"BN5's Souls. Guardians give Souls","text_hash":"c701b81d3e84"},
+  {"boxes":[{"pages":[["BN4's Souls.","Guardians give Souls"]],"speaker":"Screen","text":"BN4's Souls. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:35","kind":"screen","line":56,"speaker":"Screen","speakers":["Screen"],"text":"BN4's Souls. Guardians give Souls","text_hash":"0fffb5bf05fa"},
+  {"boxes":[{"pages":[["More forms: delete","BN5's or BN4's Navis"]],"speaker":"Screen","text":"More forms: delete BN5's or BN4's Navis"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:36","kind":"screen","line":57,"speaker":"Screen","speakers":["Screen"],"text":"More forms: delete BN5's or BN4's Navis","text_hash":"9a4b860e9989"},
+  {"boxes":[{"pages":[["BN5's Souls and","folder. Guardians","give Souls"]],"speaker":"Screen","text":"BN5's Souls and folder. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:37","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"BN5's Souls and folder. Guardians give Souls","text_hash":"1bd6eb047c49"},
+  {"boxes":[{"pages":[["BN4's Souls and","folder. Guardians","give Souls"]],"speaker":"Screen","text":"BN4's Souls and folder. Guardians give Souls"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:38","kind":"screen","line":59,"speaker":"Screen","speakers":["Screen"],"text":"BN4's Souls and folder. Guardians give Souls","text_hash":"353d0ac47f5b"},
+  {"boxes":[{"pages":[["From the first","battle. Guardians","give the rest"]],"speaker":"Screen","text":"From the first battle. Guardians give the rest"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:39","kind":"screen","line":60,"speaker":"Screen","speakers":["Screen"],"text":"From the first battle. Guardians give the rest","text_hash":"7deb137d42b6"},
+  {"boxes":[{"pages":[["Win a Soul to start","with it"]],"speaker":"Screen","text":"Win a Soul to start with it"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:40","kind":"screen","line":61,"speaker":"Screen","speakers":["Screen"],"text":"Win a Soul to start with it","text_hash":"21157b00bbeb"},
+  {"boxes":[{"pages":[["Souls from the","guardians we delete"]],"speaker":"Screen","text":"Souls from the guardians we delete"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:41","kind":"screen","line":62,"speaker":"Screen","speakers":["Screen"],"text":"Souls from the guardians we delete","text_hash":"10342d39a9e5"},
+  {"boxes":[{"pages":[["Each unison a turn","longer, from the","first battle"]],"speaker":"Screen","text":"Each unison a turn longer, from the first battle"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:43","kind":"screen","line":64,"speaker":"Screen","speakers":["Screen"],"text":"Each unison a turn longer, from the first battle","text_hash":"0ce83450fdde"},
+  {"boxes":[{"pages":[["A new net each time."]],"speaker":"Screen","text":"A new net each time."},{"pages":[["A: type a seed"]],"speaker":"Screen","text":"A: type a seed"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:47","kind":"screen","line":68,"speaker":"Screen","speakers":["Screen"],"text":"A new net each time.|A: type a seed","text_hash":"68ee59346ec9"},
+  {"boxes":[{"pages":[["Same seed, setup,","ROMs and"]],"speaker":"Screen","text":"Same seed, setup, ROMs and"},{"pages":[["version: the same","net"]],"speaker":"Screen","text":"version: the same net"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:48","kind":"screen","line":69,"speaker":"Screen","speakers":["Screen"],"text":"Same seed, setup, ROMs and|version: the same net","text_hash":"b8827ec48d65"},
+  {"boxes":[{"pages":[["Opens nothing. No","record"]],"speaker":"Screen","text":"Opens nothing. No record"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:49","kind":"screen","line":70,"speaker":"Screen","speakers":["Screen"],"text":"Opens nothing. No record","text_hash":"76fa8a61ba6a"},
+  {"boxes":[{"pages":[["Up or Down turns the","digit."]],"speaker":"Screen","text":"Up or Down turns the digit."},{"pages":[["Left or Right moves.","A: done"]],"speaker":"Screen","text":"Left or Right moves. A: done"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:50","kind":"screen","line":71,"speaker":"Screen","speakers":["Screen"],"text":"Up or Down turns the digit.|Left or Right moves. A: done","text_hash":"7c0f79703f99"},
+  {"boxes":[{"pages":[["B: as it was"]],"speaker":"Screen","text":"B: as it was"}],"container":"words","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:words:51","kind":"screen","line":72,"speaker":"Screen","speakers":["Screen"],"text":"B: as it was","text_hash":"bd479c11d4af"},
+  {"boxes":[{"pages":[["a word for each","SetupWord"]],"speaker":"Screen","text":"a word for each SetupWord"}],"container":"setup_word","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"fragment":true,"id":"title_setup_text:setup_word:0","kind":"screen","line":75,"speaker":"Screen","speakers":["Screen"],"text":"a word for each SetupWord","text_hash":"98c8cbb753e2"},
+  {"boxes":[{"pages":[["{strong}."]],"speaker":"Screen","text":"{strong}."},{"pages":[["{weak} hits do 2x","and break it"]],"speaker":"Screen","text":"{weak} hits do 2x and break it"}],"container":"setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_cross_note:0","kind":"screen","line":87,"placeholders":[{"name":"strong","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{strong}.|{weak} hits do 2x and break it","text_hash":"49fa4eed54b7"},
+  {"boxes":[{"pages":[["From the first","battle. {weak}"],["hits do 2x and break","it"]],"speaker":"Screen","text":"From the first battle. {weak} hits do 2x and break it"}],"container":"setup_cross_note","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_cross_note:1","kind":"screen","line":88,"placeholders":[{"name":"weak","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"From the first battle. {weak} hits do 2x and break it","text_hash":"8c0dc446ee0c"},
+  {"boxes":[{"pages":[["No win yet in this","form"]],"speaker":"Screen","text":"No win yet in this form"}],"container":"setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_form_best:0","kind":"screen","line":93,"speaker":"Screen","speakers":["Screen"],"text":"No win yet in this form","text_hash":"b579ff017b48"},
+  {"boxes":[{"pages":[["Best win: threat {rung}"]],"speaker":"Screen","text":"Best win: threat {rung}"}],"container":"setup_form_best","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_form_best:1","kind":"screen","line":94,"placeholders":[{"name":"rung","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Best win: threat {rung}","text_hash":"269abfd25a1a"},
+  {"boxes":[{"pages":[["Opens {hint}"]],"speaker":"Screen","text":"Opens {hint}"}],"container":"setup_folder_hint","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_folder_hint:0","kind":"screen","line":111,"placeholders":[{"name":"hint","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"Opens {hint}","text_hash":"cf9671da8b9f"},
+  {"boxes":[{"pages":[["{opens}{opens} to","open it"]],"speaker":"Screen","text":"{opens}{opens} to open it"}],"container":"setup_folder_heard","domain":"Title","file":"src/scenes/title_setup_text.c","flags":[],"id":"title_setup_text:setup_folder_heard:0","kind":"screen","line":117,"placeholders":[{"name":"opens","spec":"%c"},{"name":"opens","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{opens}{opens} to open it","text_hash":"18b2c14047e9"},
   {"boxes":[{"pages":[["DIVE OVER"]],"speaker":"Screen","text":"DIVE OVER"}],"container":"words","domain":"Title","file":"src/scenes/title_summary_text.c","flags":[],"id":"title_summary_text:words:6","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"DIVE OVER","text_hash":"dfd5bbd4e217"},
   {"boxes":[{"pages":[["The Nest"]],"speaker":"Screen","text":"The Nest"}],"container":"words","domain":"Title","file":"src/scenes/title_summary_text.c","flags":[],"id":"title_summary_text:words:7","kind":"screen","line":20,"speaker":"Screen","speakers":["Screen"],"text":"The Nest","text_hash":"ed84fa857f6a"},
   {"boxes":[{"pages":[["Unknown Foe"]],"speaker":"Screen","text":"Unknown Foe"}],"container":"words","domain":"Title","file":"src/scenes/title_summary_text.c","flags":[],"id":"title_summary_text:words:8","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"Unknown Foe","text_hash":"92a452726dfe"},
