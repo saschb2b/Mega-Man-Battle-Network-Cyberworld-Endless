@@ -2,9 +2,9 @@
 title: ウイルス
 summary: ランのバトルに出るウイルスの種類。エグゼ6の29、エグゼ5の25、エグゼ4の11。それぞれが加わる幕と、その報酬。
 categories: Viruses
-sources: docs/GUIDE.md, docs/game/progression/bn6-data.md, docs/game/progression/encounter-groups.md, docs/game/progression/encounter-groups-measured.md, docs/multirom/families.md, docs/multirom/status.md, src/core/group_pool.c, src/core/loot.c, src/emu/xvirus_bn5.c, src/emu/xvirus_bn4.c
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/progression/bn6-data.md, docs/game/progression/encounter-groups.md, docs/game/progression/encounter-groups-measured.md, docs/multirom/families.md, docs/multirom/status.md, src/core/group_pool.c, src/core/loot.c, src/emu/xvirus_bn5.c, src/emu/xvirus_bn4.c
 redirects: Virus, Virus_families
-hatnote: 幕のバトルが1種類のウイルスを軸に組まれる仕組みは[[Encounter_groups]]、ロックマンの側で戦うウイルスは[[Virus_Battler]]へ。
+hatnote: 敵の組み合わせは[[Encounter_groups]]、ウイルス同士の対戦は[[Virus_Battler]]、仲間の育成と進化は[[Virus_Den]]へ。
 image: shots/bn5-viruses.png
 caption: エグゼ6のバトルに出るエグゼ5のウイルス
 infobox:

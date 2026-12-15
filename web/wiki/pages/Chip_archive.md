@@ -24,7 +24,7 @@ The **chip archive** is Dad's lab keeping chips from one [[Run|run]] to the next
 
 After a Guardian, Mr.Prog files spare chips when MegaMan gets home. He stands by the terminal on the gold landing opposite Requests. **NEW** means he has a report. Talk to him or check the terminal to see which kinds are complete and how close the lab is to the next gift. He stays home during the week's [[DeepNet]].
 
-He takes one spare for each missing code. He counts all three folders first, just as [[Trade_Central]] does. If MegaMan has an active virus partner, Mr.Prog leaves food for its next form in the Pack. Preferred chips come first. Food the partner has already eaten counts toward the goal.
+He takes one spare for each missing code. He counts all three folders first, just as [[Trade_Central]] does. If MegaMan has an active [[Virus_Den|virus partner]], Mr.Prog leaves food for its next form in the Pack. Preferred chips come first. Food the partner has already eaten counts toward the goal.
 
 - **Auto** starts on. Turn it off to keep spares for trades. The [[Profiles|profile]] remembers the setting.
 - **Send all** shows how many chips the lab can take from the whole Pack. Confirm once to send them. The same food reserve applies.

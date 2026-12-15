@@ -2,7 +2,7 @@
 title: よくある質問
 summary: Cyberworld Endlessについてよく聞かれる質問への短い答えと、くわしく書いてある記事への案内。
 categories: Project
-sources: docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
 redirects: FAQ
 hatnote: ゲームの不具合は質問ではありません。[[Reporting_bugs|バグ報告]]へ。ゲームが起動しないときは[[Troubleshooting|困ったときは]]へ。
 ---
@@ -98,7 +98,7 @@ Standard以外の10個は、それぞれ決まった行いで開きます。ど�
 
 ## ウイルスバトラーのウイルスデータを増やすには？
 
-バトラーではなく、ランのふつうのバトルのレアウイルスから手に入ります。プロフィールが最初に出会うバトラーが、メットールとガンナーの入ったBtlrCardをくれます。それからは、どのランでもレアウイルスをデリートするたびに、その種類がずっとカードに入ります。全部で27種類です。レアウイルスは幕3から、バトル100回に3回ほど出ます。熱斗のHPの練習相手のヒールナビなら、カードのウイルスを、どのバトラーの2体とも賭けなしで戦わせられます。くわしくは[[Virus_Battler|ウイルスバトラー]]へ。
+最初の[[Virus_Battler|ウイルスバトラー]]からメットールとガンナーの入ったBtlrCardをもらえます。第3幕以降、通常のバトルでレアかレア2に勝つと仲間が増えます。全部で27種族です。[[Virus_Den|ウイルスの庭]]で育てた仲間は、VPチップでバトルに呼べます。
 
 ## 友だちと同じネットでレースできる？
 

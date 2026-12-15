@@ -40,7 +40,7 @@ Explore **{{articles}} articles** about [[Cyberworld_Endless]], from your [[Inst
 
 With the ROMs of [[Battle_Network_5]] and [[Battle_Network_4]] beside BN6's, their areas, viruses, chips and Navis join the runs. Through the gate in [[Lan's_HP]] a run reaches the [[Net_Square]], where players meet, [[Trade_Central|trade chips]] and fight [[NetBattles]].
 
-Read more in [[Cyberworld_Endless]], or start with the [[Installation|install on your system]].
+Raise a partner in the [[Virus_Den]] or read about the [[Unlocks|other things you keep between runs]].
 
 </section>
 <section class="mp-box">

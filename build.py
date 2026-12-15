@@ -3737,7 +3737,8 @@ CLIPS += [
 README_GIFS.update({'realop-action': (None, 15)})
 # The 0.29.0 notes use the trailer's whole takes, cut by v0_29_0_pictures.py.
 README_GIFS.update({name: (None, 15) for name in (
-    'den-evolutions-29', 'den-games-29', 'guardians-29', 'glitch-29', 'square-29', 'legends-29', 'gregar-29')})
+    'den-evolutions-29', 'den-games-29', 'guardians-29', 'glitch-29', 'square-29', 'legends-29', 'gregar-29',
+    'den-partner-29')})
 
 # 0.28.0's notes, the net's scenery (the pairs against 0.27.0 are tools/before_after.py's *-28): Robot Control's
 # first layer on seed 3, its gift taken: a white platform's hanging lights and the rows of robots below it

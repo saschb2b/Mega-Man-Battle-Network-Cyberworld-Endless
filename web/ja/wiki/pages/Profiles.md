@@ -2,7 +2,7 @@
 title: プロフィール
 summary: プロフィールは、ランのセーブとは別にゲームが持つ記録。これまでのランで開いたもの、集めたもの、やったことがすべて入っている。
 categories: Between_runs
-sources: docs/GUIDE.md, docs/engine/saves.md, docs/game/meta/overview.md, docs/game/meta/weekly-net.md, docs/game/meta/what-megaman-knows.md, docs/game/battle-lab.md, docs/game/pet.md, docs/game/rival.md, src/core/save.h
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/engine/saves.md, docs/game/meta/overview.md, docs/game/meta/weekly-net.md, docs/game/meta/what-megaman-knows.md, docs/game/battle-lab.md, docs/game/pet.md, docs/game/rival.md, src/core/save.h
 redirects: Profile
 hatnote: ランそのもののセーブと、機種のあいだでの移し方は[[Saves|セーブ]]へ。
 image: shots/title-best.png
@@ -32,7 +32,7 @@ infobox:
 | ナビカスのプログラム | 一緒に戦ったプログラムすべて。後のランのプログラム屋が2つを最初に並べる |
 | スピン | 見つけた色。全6色 |
 | 圧縮コード | 入力したコードすべて。ランの始まりに毎回適用される |
-| BtlrCard | カードにあるウイルスの種類。[[Virus_Battler|ウイルスバトラー]]用 |
+| BtlrCard | [[Virus_Battler|ウイルスバトラー]]に出せる種族と、[[Virus_Den|ウイルスの庭]]で育てた仲間ごとの成長と姿 |
 | パレットとルック | 持っているパレットと、保存した3つのルック（[[Colours|ロックマンのカラー]]） |
 
 ### バトルデータ

@@ -2,7 +2,7 @@
 title: MegaMan
 summary: MegaMan starts every run of Cyberworld Endless as strong as the first time and grows only inside it, through HPMemory, the NaviCust, his folder, Crosses, Beast Out and Souls.
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/navicust.md, docs/game/meta/overview.md, docs/game/meta/forms-screen.md, docs/game/meta/souls.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/looks.md, docs/game/fidelity.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/navicust.md, docs/game/meta/overview.md, docs/game/meta/forms-screen.md, docs/game/meta/souls.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/looks.md, docs/game/fidelity.md
 redirects: Mega_Man, Getting_stronger
 hatnote: This page is about how MegaMan grows in a run. For what a profile keeps between runs, see [[Unlocks]].
 image: shots/pick-gift.png
@@ -35,7 +35,7 @@ A run plays one of the three, chosen on the setup's FORM row, and [[Forms]] list
 
 ## What he keeps between runs
 
-Nothing that makes him stronger. A new run is a new game: no HPMemory, no program, no chip, no Cross and no Soul comes along. A profile keeps knowledge and choices instead:
+MegaMan starts each run with his base HP and a fresh folder. A partner from the [[Virus_Den]] keeps the forms it has earned. The profile also keeps the following choices and records.
 
 - the [[Starting_folders|starting folders]] it has opened, one of which is the run's first folder;
 - a Cross to bring from the first battle, once its Navi has fallen as a guardian ([[Crosses#Starting_in_a_Cross]]);

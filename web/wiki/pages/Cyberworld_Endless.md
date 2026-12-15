@@ -35,7 +35,7 @@ A run begins in Lan's room, at his PC, and leads through [[Lan's_HP]] into the n
 
 After each of the three [[Acts|acts]] MegaMan comes [[Home|home]] to [[Central_Town]], which remembers the run. The fourth stop is the [[Nest|Cybeast Nest]] on layer 10, and its guardian's fall wins the run: about an hour for the short net. A win opens the [[Endless_Net|endless net]], nineteen layers down through the Undernet and the Graveyard to the Cybeast's den, then around again, harder.
 
-When MegaMan is [[Deletion|deleted]], the run is over. He starts every run as strong as the first time: what runs leave behind is options, not power. Those are the [[Starting_folders|starting folders]], MegaMan's [[Forms|form]], a Cross or a Soul from the first battle, the [[Threat|threat]] rungs and the helpers, listed under [[Unlocks]].
+When MegaMan is [[Deletion|deleted]], the run ends. [[Unlocks]] include [[Starting_folders|starting folders]], [[Forms|forms]] and [[Threat|threat]] levels. A partner raised in the [[Virus_Den]] keeps its growth. Choose a form it has learned, then call it into battle with its VP chip.
 
 ### Events
 
@@ -86,6 +86,7 @@ Mega Man Battle Network is © Capcom. Cyberworld Endless is an unofficial fan pr
 - {{v|0.26.0}}: the older Net’s legends and the first seasonal event.
 - {{v|0.27.0}}: Real Operation, a new map and a two-tab run summary.
 - {{v|0.28.0}}: new area landmarks and guardian practice after a first meeting.
+- {{v|0.29.0}}: raise a Virus Pet in the Den, evolve it and bring it into battle.
 
 Every release, with its notes, is on the [versions page](site:versions/).
 

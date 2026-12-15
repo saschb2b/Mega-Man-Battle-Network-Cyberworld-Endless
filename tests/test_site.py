@@ -225,6 +225,13 @@ for lang, prefix in LANGS.items():
           f'{prefix}index.html: the shared logo and Net artwork')
     newest = next(r['version'] for r in RELEASES if r['date'])
     check(f'<b>v{newest}</b>' in home.text, f'{prefix}index.html: the build names the latest release')
+    preview = '<!-- versions:preview:0.29.0 -->'
+    release = {'version': '0.29.0', 'date': None}
+    previous = {'version': '0.28.0', 'date': '2026-12-14'}
+    check('0.29.0' in site_versions.stamp(preview, lang, [release, previous]),
+          f'{prefix}index.html: the upcoming version is labelled while undated')
+    check(not site_versions.stamp(preview, lang, [dict(release, date='2027-01-01'), previous]),
+          f'{prefix}index.html: the preview label expires on release')
     check(home.coffee == ['home'], f'{prefix}index.html: one link from the maker’s note')
     download = pages[lang, 'download/']
     check(download.coffee == ['download', 'thanks'], f'{prefix}download/: the note and the thank-you are counted separately')
