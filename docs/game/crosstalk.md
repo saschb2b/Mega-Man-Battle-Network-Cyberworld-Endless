@@ -3,7 +3,7 @@ type: Design
 title: "Crosstalk"
 description: "A rare Wi-Fi route in the endless net where a cut on the starting island sends two signals through separate relays to a shared fight on the far bank."
 tags: [game, design, layers, progression]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:25:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:13:53Z }
 sources:
   - id: design
     resource: "Owner's brief and approval, 15 December 2026"

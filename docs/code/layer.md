@@ -3,7 +3,7 @@ type: Code Map
 title: "What stands on a layer"
 description: "What `src/layer/` holds: the objects on a layer (NPCs, services, shops, choices, guardians), the chat parts in `scripts.c` and the words files the lines live in."
 tags: [code]
-generated: { by: antigravity/gemini-3-pro, at: 2026-12-10T20:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:13:53Z }
 ---
 
 # What stands on a layer

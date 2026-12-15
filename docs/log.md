@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: game/crosstalk.md (the optional Wi-Fi crossing, the signal pads, the two relays and the final fight), game/ways-on.md (its row at the fork), GUIDE.md (how to choose a signal and cross), code/core.md (roll and local Wi-Fi reading), code/net-and-map.md (the relay circuit), code/director.md (the field controls and radio pattern), code/layer.md (terminals and prizes), code/gfx-and-audio.md (the three voices), code/tests.md (fork, field cuts, caches, relay orders and CONTINUE).
 * **Update**: code/platforms.md (full CI and Pages on main, automatic publication on a version tag), project/merging.md (generated commits still run CI when promoted), code/tools.md (the release skill), GUIDE.md (what starts the builds and publishes the downloads).
 * **Update**: world/home/lans-hp.md (the last branch opens into a blue warp ring with Mettaur beside it), game/virus-partner.md (matching exit, resting spots off the ring and room to bring a toy back past other residents), GUIDE.md (how to take the link in either direction).
 * **Update**: code/platforms.md (advisory CI and manual release of the tested main commit), project/merging.md (ready PRs merge without waiting for builds), code/tools.md (retire the platform selector and update the release and merge instructions), GUIDE.md (when packages are built).
