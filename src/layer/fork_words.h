@@ -16,4 +16,5 @@ enum { FORK_PAD, FORK_PORTAL };
  * act's first layer) */
 const char *fork_words(unsigned holds, bool dark, int where);
 
+const char *fork_radio_words(void);
 #endif

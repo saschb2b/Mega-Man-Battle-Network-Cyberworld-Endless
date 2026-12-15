@@ -4,7 +4,6 @@
  * services, the data and the people stand; the detours are net_detours.c's,
  * the landmarks and props net_landmarks.c's, the set pieces' places
  * net_set_pieces.c's. */
-
 #include "net_gen.h"
 
 #include <stdlib.h>
@@ -963,6 +962,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	layer.waterfront = biome == BIOME_SEASIDE && kind == LAYER_NORMAL && !layer.dark
 		&& !(kit && (kit->rise || kit->one_wide || kit->hub_rooms));
 	layer.arena = layer.ante = layer.ring = -1;
+	if (kind == LAYER_CROSSTALK) { ng_crosstalk(seed); place_ends(kind, biome, NULL); return; }
 	ArenaInfo arena = { -1, -1, 0, 0, 0 };
 
 	/* bigger layouts deeper into a cycle */

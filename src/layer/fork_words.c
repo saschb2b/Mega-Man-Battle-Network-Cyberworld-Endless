@@ -39,3 +39,7 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 	if (said) return words;
 	return pad ? "@M It's quiet,Lan." : NULL;
 }
+
+const char *fork_radio_words(void) {
+	return "Lan! Viruses are riding those signals!";
+}

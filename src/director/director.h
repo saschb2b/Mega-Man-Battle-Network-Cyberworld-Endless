@@ -123,6 +123,10 @@ void director_fork_keys(uint32_t keys);
 void director_draw_fork(void);
 /* Each frame the scene shows: the closed screen's halves parting over the game (fork_panel_draw.c) */
 void director_fork_tick(void);
+bool director_radio_shown(void);
+void director_radio_keys(uint32_t keys);
+void director_draw_radio(void);
+void director_radio_frame(uint32_t *pixels);
 void director_fork_shut(void);
 void director_fork_describe(FILE *f);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its

@@ -23,7 +23,7 @@
  * whose battles are its own; not a trip back, the player's errand home;
  * not where BN6's random battles are off) */
 bool floor_owed(void) {
-	return D.active && D.battles == 0 && !D.objs.guardian.navi && !layer.dark && run.side_kind != LAYER_BACK && !D.battler_series &&
+	return D.active && run.side_kind != LAYER_CROSSTALK && D.battles == 0 && !D.objs.guardian.navi && !layer.dark && run.side_kind != LAYER_BACK && !D.battler_series &&
 		!flag_get(BN6_FLAG_NO_ENCOUNTERS);
 }
 

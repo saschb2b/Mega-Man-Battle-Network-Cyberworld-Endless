@@ -1,6 +1,5 @@
 /* Layer objects on the game's own NPCs, Mystery Data and text scripts. */
 #include "layer_objs.h"
-
 #include <stdio.h>
 #include <string.h>
 
@@ -957,6 +956,7 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	install_begin(&in);
 	for (int i = 0; i < layer.nobj; ++i) install_object(&in, i);
 	if (layer.dark) lib_prizes_install(out, &text);
+	if (layer.kind == LAYER_CROSSTALK) crosstalk_prizes(out, &text);
 	rolls_of(0x1FF);
 	/* the shops' stock, in the game's shop data */
 	if (emu_debug_on())

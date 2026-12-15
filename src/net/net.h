@@ -97,7 +97,7 @@ typedef struct {
  * the layer whose warp led there (docs/game/glitch-layer.md: its secrets a
  * normal layer's, its services a side layer's, the copy at its heart; its
  * exit leads on to the act's next layer). */
-enum { LAYER_NORMAL, LAYER_UNDERNET, LAYER_SECRET, LAYER_BACK, LAYER_GLITCH };
+enum { LAYER_NORMAL, LAYER_UNDERNET, LAYER_SECRET, LAYER_BACK, LAYER_GLITCH, LAYER_CROSSTALK };
 
 /* Which way a stair climbs: towards grid -x or -y (see src/map/stairs.h),
  * and how wide it is: two panels (Sky's and the Undernet's) or one, a

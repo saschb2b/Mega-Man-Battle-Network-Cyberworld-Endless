@@ -105,6 +105,7 @@ typedef struct {
 	int nchoices;
 	struct { int type, flag; } choice[LAYER_MAX_CHOICES];   /* type: OBJ_* */
 	int challenge_reward;      /* the script a won challenge runs, -1 for none */
+	struct { int id, code, prize; } radio[3];   /* chip on this signal, and the script that gives the other two */
 	int copy_reward;           /* ... and a Glitch layer's copy deleted, its pick, -1 for none */
 	NpcLooks glitch_warp;      /* the layer's Glitch warp, or a Glitch layer's copy, its look changed through these (npc_talker_looks), jump_at 0 none */
 	uint8_t glitch_looks;      /* ... the looks whose sprites the map loads, a bit each */
@@ -145,6 +146,7 @@ void glitch_copy_looks_more(NpcList *npcs, LayerObjs *out);
 
 /* (lib_prizes.c) A dark layer's prizes by its par, and the chips and zenny
  * its board's item panels hold: their scripts into `out` (docs/game/liberation/) */
+void crosstalk_prizes(LayerObjs *out, TextArchive *text);
 void lib_prizes_install(LayerObjs *out, TextArchive *text);
 /* ... the chip of par tier `tier` (0 two under par, 1 at par: the act's
  * Darkloid's own SP and V1 where the registry holds his chips, else a

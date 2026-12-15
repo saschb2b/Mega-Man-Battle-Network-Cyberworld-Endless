@@ -210,6 +210,9 @@ bool group_same(const GroupFam *pool, int i, int count, bool floor, const GroupL
 /* The group on the enemy's panels, as `e`'s foes (its field and the rest
  * left as they are): the front's in the first column, the back's in the
  * last, a roamer's between, on the rows 2, 1, 3; a swarm's one a column */
+/* Three different radio carriers, every pair at the exact versions shown
+ * fitting a normal battle. Place only the two the player keeps. */
+bool group_carriers(const GroupFam *pool, int n, const GroupLimits *l, uint32_t seed, GroupFill *out);
 void group_place(const GroupFam *pool, const GroupFill *g, Encounter *e);
 
 #endif

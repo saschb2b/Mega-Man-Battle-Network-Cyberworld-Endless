@@ -497,6 +497,7 @@ bool director_resume(void) {
 		boss_resume();
 		tourney_resume();
 		relay_resume();
+		crosstalk_resume();
 		/* (a liberation's board as it stood: its panels, units and phase) */
 		if (same) lib_resume();
 		else lib_camera_mend();

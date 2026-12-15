@@ -291,9 +291,10 @@ static void fast_step(bool dev_fast) {
  * keys the player's, or the autopilot's, which takes a row of each */
 static bool choice_screen(void) {
 	bool pick = director_pick_shown();
-	if (!pick && !director_fork_shown()) return false;
+	if (!pick && !director_fork_shown() && !director_radio_shown()) return false;
 	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
-	if (pick) director_pick_keys(keys);
+	if (director_radio_shown()) director_radio_keys(keys);
+	else if (pick) director_pick_keys(keys);
 	else director_fork_keys(keys);
 	return true;
 }
@@ -390,6 +391,7 @@ static void overlays_draw(void) {
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());
+	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("den", director_draw_den());

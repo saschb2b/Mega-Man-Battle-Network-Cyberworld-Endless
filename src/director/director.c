@@ -125,7 +125,7 @@ bool director_on_map(void) { return D.active && on_map(); }
 
 bool director_field_walk(void) { return emu_ready() && on_map(); }
 
-void director_stop(void) { D.active = false; }
+void director_stop(void) { crosstalk_stop(); D.active = false; }
 
 /* Into the Undernet or the Secret Area: MegaMan jacks out as on a warp pad,
  * and into the side layer built meanwhile. */
@@ -230,7 +230,8 @@ static bool act_on_fork(void) {
 			run_left();
 			runlog_layer_left(D.battles, D.objs.guardian.navi);
 			run.depth++;
-			run.side_kind = side == ALT_GLITCH ? LAYER_GLITCH : LAYER_UNDERNET;
+			if (side == ALT_CROSSTALK) crosstalk_enter();
+			else run.side_kind = side == ALT_GLITCH ? LAYER_GLITCH : LAYER_UNDERNET;
 			enter_side_layer();
 			return true;
 		}
@@ -302,7 +303,7 @@ static bool follow_exit_warp(void) {
  * as the guardian's state changes and after the game enters a map (bn6f
  * EnterMap clears the map's flags, 0x1640-0x16FF: EV_MAP_ENTER). */
 static void exit_flag(bool entered) {
-	bool shut = !boss_exit_open() || lib_exit_shut() || floor_owed() || fork_exit_held();
+	bool shut = crosstalk_shut() || !boss_exit_open() || lib_exit_shut() || floor_owed() || fork_exit_held();
 	if (!entered && shut == D.exit_shut) return;
 	D.exit_shut = shut;
 	if (shut) flag_set(BN6_FLAG_WARP_OFF + 1);
@@ -590,6 +591,7 @@ static void after_forced(void) {
 		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
 		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch());
 		else if (relay_fighting()) relay_battle_over(won, emu_battle_unwatch());
+		else if (run.side_kind == LAYER_CROSSTALK) crosstalk_over(won);
 		else if (D.battler) battler_round_over(emu_read8(BN6_BATTLE_RESULT));
 		else if (D.gate_fight) {
 			D.gate_due = won && D.objs.gate_reward >= 0;
@@ -768,6 +770,7 @@ void director_update(void) {
 	guardian_update();
 	arrival_update();
 	lib_update();
+	crosstalk_update();
 	dev_steps();
 	battler_update();
 	if (act_on_choices() || act_on_fork()) return;

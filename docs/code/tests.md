@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T11:55:52Z }
 
 | Path | Contents |
 | --- | --- |
+| `tests/scenarios/extras_crosstalk.py` | [Crosstalk](../game/crosstalk.md) at a fork, three cuts, a fight, the award and CONTINUE without a radio. `tests/test_core.c` checks the roll, the map and every eligible pair. |
 | `tests/scenarios/home_pet.py` | Exercise the [PET](../game/pet.md), including collecting a song on a layer, listening through KeyItem, resuming in place and keeping the picture setup out of the collection. |
 | `tests/scenarios/virus_partner.py` | Choose a partner in setup or in the [den](../game/virus-partner.md), play fetch, visit each size of garden, bring two recordings home, switch dancers, float a toy and return after a Guardian, save and return, then earn Rare on the field. |
 | `tests/test_voxel.c` | The GBA's layers, the world beyond the frame, depth lighting and the [Glitch layer](../game/glitch-layer.md) as the camera and its drawing window move. |

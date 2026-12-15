@@ -34,6 +34,7 @@ typedef struct {
 	bool relay_yes; /* ... entered unasked once MegaMan stands free on its layer (run_debug_relay_yes) */
 	int relay_rank; /* relayrank=N: force protocol rank 0..2 (-1: the run's; run_debug_relay_rank) */
 	bool glitch;    /* every act's first layer from the second holds the Glitch warp (docs/game/glitch-layer.md; run_debug_glitch) */
+	int crosstalk; /* crosstalk=1..3: scripted Wi-Fi sample, force the fork from act two */
 	int glitch_stage; /* glitchstage=N: a Glitch layer held at stage N - 1 (1-5), its glitches and battles; 0 the floor's */
 	int glitch_look[4]; /* glitchlook=AREA[+AREA...]: a Glitch layer's looks from these areas first (N a BN6 area, xN another game's,
 	                       as --net-biome names them, kept as -1 - N; docs/game/glitch-layer.md, Checking an area's look) */
@@ -67,7 +68,7 @@ typedef struct {
 	unsigned viruses; /* viruses=MASK: the profile's BtlrCard held, with the families of the mask's bits (AI 1-29) beside Mettaur and Gunner
 	                     (a capture of the VIRUS LIST; docs/world/level-design/virus-battler.md); battler=K, net.h's layer_battler_forced */
 	int lib_par;    /* libpar=N: a dark layer's par made N (each tier of its prize, docs/game/liberation/); 0 the planner's */
-	int side;       /* side=N: the run starts on side layer N at --run-depth, 1 the Undernet (its golden gate), 2 the Secret Area (Bass's once the title's S is held, --marks 08: docs/game/bosses/), 4 the Glitch layer (docs/game/glitch-layer.md) */
+	int side;       /* side=N: the run starts on side layer N at --run-depth, 1 the Undernet (its golden gate), 2 the Secret Area (Bass's once the title's S is held, --marks 08: docs/game/bosses/), 4 the Glitch layer (docs/game/glitch-layer.md), 5 Crosstalk (docs/game/crosstalk.md) */
 	int legend;     /* legend=N: navi N the older Net's legend taken for the act at --run-depth, waiting at its end as the fork's legend way leaves him (docs/game/bosses/legends.md: 22 Nebula Grey) */
 	int bass;       /* bass=N: MegaMan's wins over Bass made N (his form: Bass, SP from 1, BX from 2 with the Cybeast beaten) */
 	int beast;      /* beast=N: ... and over the Cybeast (its rematch's words; Bass BX) */

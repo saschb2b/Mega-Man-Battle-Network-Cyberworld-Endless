@@ -134,6 +134,8 @@ void arrival_words(void) {
 		snprintf(D.beat, sizeof D.beat, "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|"
 			"@M Right. Back to the main path!");
 	/* (the run's Glitch layer: docs/game/glitch-layer.md) */
+	else if (run.side_kind == LAYER_CROSSTALK)
+		snprintf(D.beat, sizeof D.beat, "@M Lan! There's no bridge!|@L Use one of those signals!|@M OK! I'll get the chips from the other two!");
 	else if (run.side_kind == LAYER_GLITCH)
 		snprintf(D.beat, sizeof D.beat, "@M Lan... Everything here just flickered.|@L Huh? It looks normal to me...|@L Let's look around. Carefully.");
 	else if (run.side_kind == LAYER_SECRET)
@@ -198,6 +200,10 @@ static const char *card_motto(int biome, SDL_Color *accent) {
 	 * the ROUTE screen, the same words in a list's light green, so what
 	 * the row promised is the first thing the layer says:
 	 * docs/game/ways-on.md, The way taken) */
+	if (run.side_kind == LAYER_CROSSTALK) {
+		*accent = rgba(112, 248, 240, 255);
+		return fork_text_air();
+	}
 	if (run.side_kind == LAYER_UNDERNET || run.side_kind == LAYER_GLITCH) {
 		*accent = rgba(173, 255, 189, 255);
 		return run.side_kind == LAYER_GLITCH ? fork_text_glitch() : fork_text_undernet();
@@ -255,7 +261,8 @@ void area_card(void) {
 	snprintf(act + k, sizeof act - k, "%s", nets_card(biome));
 	SDL_Color accent;
 	const char *motto = card_motto(biome, &accent);
-	cinema_card(act, guardian_area_name(biome), motto, ahead[0] ? ahead : NULL, accent, 200);
+	const char *area = run.side_kind == LAYER_CROSSTALK ? fork_text_radio() : guardian_area_name(biome);
+	cinema_card(act, area, motto, ahead[0] ? ahead : NULL, accent, 200);
 }
 
 /* Leaving an area past its beaten guardian. */

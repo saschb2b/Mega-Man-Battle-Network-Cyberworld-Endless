@@ -53,6 +53,13 @@ static void way_side(ForkWay *w, int side) {
 	w->steps = 2;
 	w->side_ink = INK_COST;
 	snprintf(w->side, sizeof w->side, "%s", fork_text_stake());
+	if (side == ALT_CROSSTALK) {
+		w->kind = WAY_CROSSTALK;
+		snprintf(w->name, sizeof w->name, "%s", fork_text_radio());
+		snprintf(w->fact, sizeof w->fact, "%s", fork_text_air());
+		snprintf(w->read, sizeof w->read, "%s", fork_radio_words());
+		return;
+	}
 	if (side == ALT_GLITCH) {
 		w->kind = WAY_GLITCH;
 		snprintf(w->name, sizeof w->name, "%s", fork_text_unknown());

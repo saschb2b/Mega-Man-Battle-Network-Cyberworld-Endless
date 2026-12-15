@@ -168,6 +168,8 @@ bool chips_all_star(void) { return run_all_star(); }
  * guardian is the run's pick) */
 int run_dress(int biome) { return biome; }
 int run_guardian(int biome) { return run.boss_order[biome]; }
+/* Two dark forks when enabled, to test that the radio roll keeps off them. */
+bool run_dark_act(int act) { return run_extra(EXTRA_LIBERATION) && (act == 2 || act == 3); }
 static uint32_t rng_s = 1;
 /* (as the game's: the seed mixed first) */
 void rng_seed(uint32_t s) {
@@ -2056,6 +2058,42 @@ static void glitch_layers(uint32_t seed, int depth) {
 		CHECK(forms[k] > 0 && forms[k] != ahead && !super_boss(forms[k]), "seed %u: the copy's form %d is %d", (unsigned)seed, k, forms[k]);
 		for (int j = 0; j < k; ++j) CHECK(forms[j] != forms[k], "seed %u: the copy's form %d twice", (unsigned)seed, forms[k]);
 	}
+}
+
+/* Only one fork of a cycle may have the radio variation. With the
+ * dark and Glitch layers off there is always room in a chosen cycle. */
+static void test_crosstalk(void) {
+	Run before = run;
+	run = (Run){ .mode = RUN_ENDLESS, .extras_off = (1 << EXTRA_LIBERATION) | (1 << EXTRA_GLITCH) };
+	int offers = 0;
+	for (uint32_t s = 1; s <= 3000; ++s) {
+		run.seed = s;
+		int n = 0;
+		for (int d = 1; d <= CYCLE_LAYERS; ++d) {
+			if (!run_crosstalk_at(d)) continue;
+			CHECK(d >= 4 && d <= 16 && (d - 1) % 3 == 0, "Crosstalk at depth %d", d);
+			++n;
+		}
+		CHECK(n <= 1, "Crosstalk offered twice in one cycle");
+		offers += n;
+	}
+	CHECK(offers >= 520 && offers <= 680, "Crosstalk on %d of 3000 runs", offers);
+	run.extras_off = 0;
+	for (uint32_t s = 1; s <= 300; ++s) {
+		run.seed = s;
+		for (int d = 1; d <= 2 * CYCLE_LAYERS; ++d)
+			if (run_crosstalk_at(d))
+				CHECK(!run_glitch_at(d) && !run_dark_act(((d - 1) % CYCLE_LAYERS) / 3), "Crosstalk displaces a special fork");
+		run.mode = RUN_SHORT;
+		CHECK(!run_crosstalk_at(4) && !run_crosstalk_at(7), "Crosstalk on the short net");
+		run.mode = RUN_ENDLESS;
+		layer_generate(s, 5, BIOME_SKY, LAYER_CROSSTALK, NULL);
+		CHECK(layer.nrooms == 2 && layer.nobj == 2 && layer.obj[0].type == OBJ_WARP_IN && layer.obj[1].type == OBJ_RETURN &&
+			!layer.dark && !layer.boss_layer, "Crosstalk needs exactly two banks and both pads");
+		for (int y = layer.rooms[1].ay; y <= layer.rooms[0].ay; ++y)
+			CHECK(layer.cell[y][layer.rooms[0].ax] == C_PATH, "Crosstalk bridge gap on seed %u", (unsigned)s);
+	}
+	run = before;
 }
 
 static void test_glitch(void) {
@@ -9459,6 +9497,24 @@ static void fills_keep(const GroupFill *g, void *ctx) {
 	++f->n;
 }
 
+static void test_carriers(void) {
+	GroupFam pool[3] = { 0 };
+	for (int i = 0; i < 3; ++i) {
+		pool[i].family = (int16_t)(i + 1);
+		pool[i].pressure = 20;
+		pool[i].ver[0] = (GroupVer){ (int16_t)(1 + i), (int16_t)(40 + i * 10), 10, 0 };
+	}
+	GroupLimits l = { { 90, 110, 30 }, { 0, 0, 0 }, 0, 1, 2000, GROUP_NO_COST };
+	GroupFill g;
+	CHECK(group_carriers(pool, 3, &l, 7, &g) && g.n == 3 && g.fam[0] != g.fam[1] && g.fam[0] != g.fam[2] &&
+		g.fam[1] != g.fam[2], "Crosstalk needs three distinct signals");
+	l.band.hi = 109;
+	CHECK(!group_carriers(pool, 3, &l, 7, &g), "Crosstalk offered a pair over the HP cap");
+	l.band.hi = 110;
+	l.pressure = 39;
+	CHECK(!group_carriers(pool, 3, &l, 7, &g), "Crosstalk offered a pair over the pressure cap");
+}
+
 static void test_groups(void) {
 	CHECK(group_lean(0, 0, 0) == GROUP_FREE && group_lean(1, 0, 4) == GROUP_BACK && group_lean(3, 1, 1) == GROUP_FRONT &&
 		group_lean(1, 3, 1) == GROUP_FREE && group_lean(2, 0, 2) == GROUP_BACK && group_lean(2, 2, 1) == GROUP_FRONT,
@@ -9783,6 +9839,7 @@ int main(int argc, char **argv) {
 	test_fork_read();
 	test_route_reads();
 	test_glitch();
+	test_crosstalk();
 	test_extras();
 	test_seasons();
 	test_bracket_draw();
@@ -9882,6 +9939,7 @@ int main(int argc, char **argv) {
 	test_analytics_online();
 	test_visitors();
 	test_groups();
+	test_carriers();
 	test_group_arc();
 	test_relay();
 	/* AreaGrab's search (grab_search.h): BN6 walks against the grabber's facing first, then with it; lost where it leaves

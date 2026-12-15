@@ -355,6 +355,7 @@ int director_counts_bottom(void) { return seen.counts_a && md_counts_bold(0, 0, 
 static void place_title(char *out, size_t n) {
 	if (run.side_kind == LAYER_UNDERNET) snprintf(out, n, "UNDERNET");
 	else if (run.side_kind == LAYER_SECRET) snprintf(out, n, "SECRET AREA");
+	else if (run.side_kind == LAYER_CROSSTALK) snprintf(out, n, "CROSSTALK");
 	else if (run.side_kind == LAYER_GLITCH) snprintf(out, n, "LAYER %d?", run.depth);
 	else if (run.side_kind == LAYER_BACK) snprintf(out, n, "%s", guardian_area_short(run.biome));
 	else if (run.biome == BIOME_NEST) snprintf(out, n, "CYBEAST NEST");

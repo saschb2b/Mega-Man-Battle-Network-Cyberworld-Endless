@@ -62,6 +62,9 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 		/* (a way down: a wedge) */
 		for (int r = 0; r < 7; ++r) fill_rect(x - 3 + (r + 1) / 2, y - 3 + r, 7 - 2 * ((r + 1) / 2), 1, c);
 		break;
+	case WAY_CROSSTALK:
+		for (int k = 0; k < 3; ++k) fill_rect(x - 3 + 3 * k, y + 1 - 2 * k, 2, 3 + 2 * k, c);
+		break;
 	case WAY_GLITCH:
 		/* (a square torn in two, its halves slipped apart; they swap as it tears) */
 		fill_rect(x - 3 + 3 * tear, y - 3, 4, 3, c);

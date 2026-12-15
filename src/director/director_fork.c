@@ -22,6 +22,7 @@
 #include "boss.h"
 #include "cinema.h"
 #include "director_state.h"
+#include "crosstalk.h"
 #include "emu.h"
 #include "fork_panel.h"
 #include "liberation.h"
@@ -62,6 +63,13 @@ int fork_layer_frame(int *side) {
 	int row;
 	if (fork_panel_taken(&row)) {
 		if (row == 0) { D.fork_open = true; return FORK_LINE; }
+		if (row == 1 && D.fork_side == ALT_CROSSTALK && !crosstalk_sample()) {
+			/* The link went away while the menu was open. Re-offer
+			 * both ways without accepting a different one for them. */
+			D.fork_side = ALT_UNDERNET;
+			fork_offer_open(D.fork_side);
+			return FORK_NONE;
+		}
 		if (row == 1) { *side = D.fork_side; D.fork_open = true; return FORK_SIDE; }
 		/* (B: asked again once he has left the pad and stepped on anew) */
 		return FORK_NONE;
@@ -75,6 +83,9 @@ int fork_layer_frame(int *side) {
 	if (floor_at_exit() || floor_owed()) return FORK_NONE;
 	D.fork_asked = true;
 	runlog_fork_shown((uint32_t)run.depth << 8 | 0x80u);
+	/* Only sample a radio at a real offer, never on a draw or an exit flag read. */
+	if (crosstalk_offer(D.fork_side)) D.fork_side = ALT_CROSSTALK;
+	else if (D.fork_side == ALT_CROSSTALK) D.fork_side = ALT_UNDERNET;
 	fork_offer_open(D.fork_side);
 	return FORK_NONE;
 }
