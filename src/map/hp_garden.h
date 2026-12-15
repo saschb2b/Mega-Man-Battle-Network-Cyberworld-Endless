@@ -39,7 +39,7 @@ extern const int hp_bay_count;
 bool hp_raised(const HpBay *bay);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);
-bool hp_standable(int x, int y);
+bool hp_standable(int x, int y, bool courier);
 /* The next turn to the pink pad. Guidance only. */
 bool hp_turn(int x, int y, int *tx, int *ty);
 

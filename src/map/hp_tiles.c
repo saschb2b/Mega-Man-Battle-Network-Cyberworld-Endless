@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "area_src.h"
+#include "bn6_map.h"
 #include "lanhp.h"
 
 typedef struct {
@@ -32,8 +33,20 @@ static bool open_map(Source *s, int group, int number, bool stairs) {
 	return false;
 }
 
+/* The two rings share their top and bottom rim tiles with the cyan
+ * tracks on the old floor. Drop just the two track inks from bank 8
+ * in this copy. The rim crosses both tracks, so keep its outline. */
+static void trim_tracks(uint8_t *data) {
+	for (int i = 0; i < 32; ++i) {
+		int lo = data[i] & 15, hi = data[i] >> 4;
+		if (lo == BN6_HP_TRACK_EDGE || lo == BN6_HP_TRACK_CENTRE) data[i] &= 0xF0;
+		if (hi == BN6_HP_TRACK_EDGE || hi == BN6_HP_TRACK_CENTRE) data[i] &= 0x0F;
+	}
+}
+
 /* Reserve tile zero for empty space and bank zero for the backdrop. */
-static int tile(Source *s, int from) {
+static int tile(Source *s, int e) {
+	int from = e & 1023;
 	HpTiles *a = s->art;
 	if (s->tile[from]) return s->tile[from];
 	uint32_t at = (uint32_t)from * 32;
@@ -42,6 +55,7 @@ static int tile(Source *s, int from) {
 		size_t off = at - s->gfx.vram[k];
 		if (off + 32 > s->gfx.n[k] || a->count >= HP_TILES) continue;
 		memcpy(a->tiles[a->count], s->gfx.tiles[k] + off, 32);
+		if (s->map.group == LANHP_GROUP && e >> 12 == BN6_HP_RIM_BANK) trim_tracks(a->tiles[a->count]);
 		s->tile[from] = a->count++;
 		return s->tile[from];
 	}
@@ -81,7 +95,7 @@ static void put_entry(Source *s, int u, int v, int e) {
 	int d = row * HP_TW + col;
 	uint16_t *below = &s->art->map[0][d], *above = &s->art->map[1][d];
 	if (*above) *below = *above;
-	uint16_t out = (uint16_t)(tile(s, e & 1023) | (e & 0xC00) | bank(s, k) << 12);
+	uint16_t out = (uint16_t)(tile(s, e) | (e & 0xC00) | bank(s, k) << 12);
 	if (*below) *above = out;
 	else *below = out;
 }
@@ -108,8 +122,7 @@ static void stamp(Source *s, int u, int v, Cut c) {
 			place(s, u + x, v + y, c.x + x, c.y + y, c.plane, c.banks);
 }
 
-/* Sky Area 3's four-panel-wide floating
- * courts. Keep the outside edges whole and shorten only the middle
+/* Sky Area 3's floating courts. Keep the outside edges whole and shorten only the middle
  * courses. The rows of the practice floor change sides across the net. */
 static void field(Source *s, const HpBay *b) {
 	bool green = b->kind == HP_LAWN || b->kind == HP_MAIL || b->kind == HP_TERRACE;
@@ -197,8 +210,8 @@ static void flowers(Source *s, const HpVisit *visit) {
 
 static void home(Source *s) {
 	/* The PC and route move with their native rings and rims. */
-	stamp(s, -232 + HP_BLUE_DX, 56 - HP_BLUE_DX / 2, (Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << 8) });
-	stamp(s, 152 + HP_PINK_DX, -136 - HP_PINK_DX / 2, (Cut){ 472, 72, 80, 48, 1, (1 << 12) | (1 << 8) });
+	stamp(s, -232 + HP_BLUE_DX, 56 - HP_BLUE_DX / 2, (Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+	stamp(s, 152 + HP_PINK_DX, -136 - HP_PINK_DX / 2, (Cut){ 472, 72, 80, 48, 1, (1 << 12) | (1 << BN6_HP_RIM_BANK) });
 }
 
 /* The two entrances to the garden are the same Green Area stair.

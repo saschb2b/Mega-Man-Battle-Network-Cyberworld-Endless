@@ -3,7 +3,9 @@
  * into working rooms when their residents arrive. */
 #include "hp_garden.h"
 
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 static const HpBay bays[] = {
 	{ -7, -1, 15, 1, HP_PATH },
@@ -28,7 +30,12 @@ const int hp_bay_count = sizeof bays / sizeof bays[0];
 
 static HpVisit here;
 
-void hp_garden_begin(const HpVisit *visit) { here = *visit; }
+static void directions(void);
+
+void hp_garden_begin(const HpVisit *visit) {
+	here = *visit;
+	directions();
+}
 
 const HpBay *hp_bay(int index) {
 	static const HpBay closed_lab = { 0, -6, 2, 2, HP_TERRACE };
@@ -84,29 +91,57 @@ static bool occupied(int x, int y, int ox, int oy) {
 	return dx * dx + dy * dy < 16 * 16;
 }
 
-bool hp_standable(int x, int y) {
+bool hp_standable(int x, int y, bool courier) {
 	if (!hp_floor(x >> 3, y >> 3)) return false;
-	if (occupied(x, y, HP_MAIL_X, HP_MAIL_Y) || occupied(x, y, HP_BOARD_X, HP_BOARD_Y) ||
-	    occupied(x, y, HP_KEEPER_X, HP_KEEPER_Y)) return false;
+	if (occupied(x, y, HP_KEEPER_X, HP_KEEPER_Y)) return false;
+	if (courier && (occupied(x, y, HP_MAIL_X, HP_MAIL_Y) || occupied(x, y, HP_BOARD_X, HP_BOARD_Y))) return false;
 	if (here.pack >= 0 && (occupied(x, y, HP_FILE_X, HP_FILE_Y) || occupied(x, y, HP_SLOT_X, HP_SLOT_Y))) return false;
 	if (here.lab && (occupied(x, y, HP_LAB_X, HP_LAB_Y) || occupied(x, y, HP_TANK_X, HP_TANK_Y) ||
 	    occupied(x, y, HP_SCOPE_X, HP_SCOPE_Y))) return false;
 	return !here.spar || !occupied(x, y, HP_SPARRING_X, HP_SPARRING_Y);
 }
 
-/* Leave the upper walk by the nearest stair. Approach a crossing square
- * on, then follow it to the boardwalk. Never steer the player. */
-bool hp_turn(int x, int y, int *tx, int *ty) {
-	if (x >= 256 || (y >= -32 && y < 0)) return false;
-	*ty = -16;
-	if (x < -224) { *tx = -240; return true; }
-	*tx = x < -64 ? -112 : x < 80 ? 16 : 144;
-	if (y < -192) {
-		/* Go round the lab and the practice partner into the aisle. */
-		if (abs(x - *tx) <= 16) *tx -= 28;
-		*ty = -176;
-	} else if (abs(x - *tx) > 10) {
-		*ty = y < -128 ? -176 : y;
+/* A step back to the boardwalk from every side room. Flood once per
+ * visit, leaving an empty cell around the bounding box. Keep the arrow
+ * clear of the backs of the desks and the online prompt. */
+enum { ORIGIN_X = 41, ORIGIN_Y = 33, GRID_W = 86, GRID_H = 54, WALK = 127 };
+static int8_t step[GRID_W * GRID_H];
+
+static int index_of(int x, int y) { return (y + ORIGIN_Y) * GRID_W + x + ORIGIN_X; }
+
+static void directions(void) {
+	static const int delta[4] = { GRID_W, -GRID_W, 1, -1 };
+	memset(step, 0, sizeof step);
+	uint16_t *queue = malloc(GRID_W * GRID_H * sizeof *queue);
+	if (!queue) return;
+	int head = 0, tail = 0;
+	for (int x = -28; x < 32; ++x) {
+		int at = index_of(x, -2);
+		step[at] = WALK;
+		queue[tail++] = (uint16_t)at;
 	}
+	while (head < tail) {
+		int at = queue[head++];
+		for (int i = 0; i < 4; ++i) {
+			int next = at + delta[i];
+			if (step[next]) continue;
+			int x = (next % GRID_W - ORIGIN_X) * 8 + 4, y = (next / GRID_W - ORIGIN_Y) * 8 + 4;
+			if (!hp_standable(x, y, true) || occupied(x, y, HP_GATE_X, HP_GATE_Y)) continue;
+			step[next] = (int8_t)-delta[i];
+			queue[tail++] = (uint16_t)next;
+		}
+	}
+	free(queue);
+}
+
+/* Follow just the first straight stretch. Only the arrow and L read
+ * this direction. The game's movement stays entirely in its hands. */
+bool hp_turn(int x, int y, int *tx, int *ty) {
+	if (x >= 256 || (y >= -32 && y < 0) || !hp_floor(x >> 3, y >> 3)) return false;
+	int at = index_of(x >> 3, y >> 3), d = step[at];
+	if (!d || d == WALK) return false;
+	for (int i = 0; i < 8 && step[at] == d; ++i) at += d;
+	*tx = (at % GRID_W - ORIGIN_X) * 8 + 4;
+	*ty = (at / GRID_W - ORIGIN_Y) * 8 + 4;
 	return true;
 }

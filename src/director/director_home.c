@@ -34,7 +34,7 @@
 #include "town.h"
 
 #define HOME_WAYS 3   /* run_ways's most: the act's own, the other way, the dark way or a special route's; the older portals after them */
-#define ARRIVE_FACE 1   /* +x: up the corridor to the pink pad, the way on (issue #110) */
+#define ARRIVE_FACE 1   /* +x: up the boardwalk to the pink pad, the way on (issue #110) */
 
 /* The next act's ways (run_ways), worked out from the run's seed at home
  * and again on a CONTINUE there; the one whose first layer is built; and
@@ -296,8 +296,10 @@ void home_resume(void) {
 	int x = (int)emu_read32(BN6_PLAYER_X) >> 16, y = (int)emu_read32(BN6_PLAYER_Y) >> 16, z = 0;
 	if (g == LANHP_GROUP && n == LANHP_NUMBER) {
 		/* A save from the previous room may be over sky or in a desk. */
-		if (!hp_standable(x, y)) {
+		if (!hp_standable(x, y, !flag_get(LANHP_COURIER_GONE_FLAG))) {
 			lanhp_arrival(&x, &y);
+			/* CONTINUE skips the jack-in's walk off the blue trigger. */
+			x += 20;
 			face = ARRIVE_FACE;
 		}
 		z = hp_height(x, y);

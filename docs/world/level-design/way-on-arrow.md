@@ -32,7 +32,7 @@ pushing where the pad goes nowhere (`arrow_update`, `push_arrow`).
 
 Along the floor, not as the crow flies (`net_route.c`): the exit pad, or the
 guardian while he stands; at home the town's walk to the port, and in
-Lan's HP the pink pad by its corridor (below). It turns as MegaMan walks,
+Lan's HP the pink pad by its boardwalk (below). It turns as MegaMan walks,
 only when a new way comes twice running and lies past the edge of the one
 shown, so it does not wobble at a walkway's mouth.
 
@@ -95,16 +95,14 @@ at a walkway's crossing the arrow turns as MegaMan reaches it.
 
 ## Lan's HP's corridor
 
-The way from the blue pad to the pink pad runs up a corridor whose mouth at
-x 119 is open from y -24 to -1 ([Lan's HP](../home/lans-hp.md); walked
-again in session 76 from x 40 and 90: -25 and 0 stop at the mouth's side).
-Within that band the arrow points at the pad, which a walk up its way
-reaches. Off it, before the mouth, the arrow points at the mouth's middle
-(119, -12): from far off that is up-right, from near it the diagonal into
-the band, and from the wall beside the mouth across to it.
+In the [garden](../home/lans-hp.md), the boardwalk points straight at
+the pink pad. From a side room the first turn leads back through the
+crossing. Upstairs, the arrow leads to a stair, down it and out onto the
+walk. The distance is still measured to the pink pad. These directions
+change the arrow and L's words alone.
 
-It had wanted a narrower band (-22 to -6), and from x 55 pointed straight
-across to its line. From y -5 and -1, where a walk goes in, it sent MegaMan
-upper-left; held 30 frames he overshot and it turned lower-right (kai5,
-frames 5033-5163). Followed from nine starts round the room now, the
-arrow takes him into the corridor each time.
+In the earlier room the narrow mouth at x 119 had led the arrow into
+a wall (sessions 69 and 74). After widening the target band from
+−22 through −6 to −24 through −1 the player could follow the arrow
+from nine starts without overshooting (session 76). The new walk
+removes that offset at the blue pad.

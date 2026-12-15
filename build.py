@@ -1728,8 +1728,8 @@ SCREENSHOTS = [
      [(830, 'town-central')], {}),
     ('town-morning', ['--scene', 'town', '--seed', '2', '--input', TOWN_PLAZA], [(870, 'town-morning')], {}),
     ('town-night', ['--scene', 'town', '--seed', '2', '--run-depth', '10', '--input', TOWN_PLAZA], [(870, 'town-night')], {}),
-    # (the room's people in their row, docs/world/home/lans-hp.md, The row: the lab's Navi and the sparring HeelNavi there too)
-    ('home-hp', HP_7 + ['--dev', 'lab,viruses=2', '--input', HP_PAGED + '0:place 54 -176 1,30:'], [(1229, 'home-hp')], {}),
+    # The upper walk between the lab and the sparring court (docs/world/home/lans-hp.md).
+    ('home-hp', HP_7 + ['--dev', 'lab,viruses=2', '--input', HP_PAGED + '0:place 88 -184 1,30:'], [(1229, 'home-hp')], {}),
     ('home-courier', HP_7 + ['--dev', 'job=2,jobstate=2', '--input', HP_PAGED + '0:place -112 -98 7,10:,6:A,124:'],
      [(1330, 'home-courier')], {}),
     # (the ROUTE screen, docs/game/ways-on.md: Lan's HP's pink pad, its ways on
@@ -2140,7 +2140,7 @@ SCREENSHOTS = [
     ('fork-pad', ['--scene', 'emu', '--run-depth', '4', '--seed', '30', '--dev', 'quiet', '--input', '300:,0:place 284 -300 1,110:'],
      [(405, 'fork-pad')], {}),
     ('fork-portal', ['--scene', 'home', '--run-depth', '7', '--seed', '7', '--input',
-                     HP_PAGED + '0:place 160 37 0,20:,6:A,100:,6:A,90:,6:A,90:'], [(1516, 'fork-portal')], {}),
+                     HP_PAGED + '0:place 256 -14 1,20:,6:A,100:,6:A,90:,6:A,90:'], [(1516, 'fork-portal')], {}),
     # (a won Server pays a pick: seed 8's layer 4, its offer naming the
     # three, Yes, the battle won by the buster down each row, then the pick)
     ('server-pick', SERVER_8 + ['--input', SERVER_PICK], [(546, 'server-offer'), (2556, 'server-pick')], {}),

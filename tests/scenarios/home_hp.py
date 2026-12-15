@@ -20,23 +20,22 @@ LINK_BACK = 'place -34 36 1; wait 30'
 ON_LAYER = [('until', 'where=layer', 900), ('repeat', 'mash A 60', 'held=none', 30)]
 
 
-def garden(reverse, occupied):
-    first, second = ('VirusBattler', 'Battle Lab') if reverse else ('Battle Lab', 'VirusBattler')
+def garden(reverse):
     return dict(
         GUARDS="Walk from the blue pad, climb one Green Area stair, cross the upper walk and descend the other "
                + ("from practice to the lab." if reverse else "to the right, with both lookouts still gardens."),
-        START="CYBERWORLD_STATE_POS=1 " + HOME + (' --dev lab,viruses=0x10000' if occupied else ''),
+        START="CYBERWORLD_STATE_POS=1 " + HOME + (' --dev lab,viruses=0x10000' if reverse else ''),
         STEPS=ARRIVED + [
             ('do', 'wait 60; hold UP+RIGHT ' + ('400' if reverse else '272')),
             ('do', 'hold UP+LEFT 62'),
             ('expect', 'pos~' + ('144' if reverse else '16') + ' -85 10 '),
             ('do', 'hold UP+LEFT 64'),
-            ('expect', 'bay=' + (first if occupied else 'Sky Garden')),
+            ('expect', 'bay=' + ('VirusBattler' if reverse else 'Sky Garden')),
             ('do', 'hold ' + ('DOWN+LEFT' if reverse else 'UP+RIGHT') + ' 64'),
             ('expect', 'bay=Sky Garden'),
             ('expect', 'pos~' + ('81' if reverse else '79') + ' -171 32 '),
             ('do', 'hold ' + ('DOWN+LEFT' if reverse else 'UP+RIGHT') + ' 64'),
-            ('expect', 'bay=' + (second if occupied else 'Sky Garden')),
+            ('expect', 'bay=' + ('Battle Lab' if reverse else 'Sky Garden')),
             ('do', 'hold DOWN+RIGHT 128'),
             ('expect', 'pos~' + ('17' if reverse else '143') + ' -12 0 '),
             ('do', 'hold UP+RIGHT 240' if not reverse else 'hold UP+RIGHT 360'),
@@ -44,9 +43,38 @@ def garden(reverse, occupied):
         ])
 
 
+def saved_floor(where, then):
+    return ARRIVED + [
+        ('do', 'wait 60; ' + where + '; wait 20'),
+        ('do', 'press START; wait 40; press UP; wait 10; press A; wait 60'),
+        ('expect', 'chat=open'), PAGED, FREE,
+        ('restart', 'CYBERWORLD_STATE_POS=1 --scene title'),
+        ('repeat', 'press START; wait 40', 'title=menu'),
+        ('expect', 'cursor=continue'),
+        ('repeat', 'press A; wait 40', 'scene=emu'),
+        ('until', "place=Lan's HP", 1200),
+        ('do', 'wait 120'), FREE,
+        ('expect', 'pos~' + then + ' '),
+        ('expect', 'portals=on 2 back 2'),
+    ]
+
+
 MANY = {
-    'upper-walk': garden(False, False),
-    'upper-walk-reverse': garden(True, True),
+    'continue-on-bridge': dict(
+        GUARDS="A PET save between the two stairs reopens on top of the bridge and can walk down to the boardwalk.",
+        START='CYBERWORLD_STATE_POS=1 ' + HOME,
+        STEPS=saved_floor('hold UP+RIGHT 272; hold UP+LEFT 126; hold UP+RIGHT 64', '79 -171 32') + [
+            ('do', 'hold UP+RIGHT 64; hold DOWN+RIGHT 130'),
+            ('expect', "bay=Lan's HP"),
+        ]),
+    'continue-from-old-floor': dict(
+        GUARDS="A save at the old lab approach now over sky reopens clear of the blue pad, still in the HP.",
+        START='CYBERWORLD_STATE_POS=1 ' + HOME,
+        STEPS=saved_floor('place -56 -42 7', '-254 -14 0') + [
+            ('do', 'hold UP+RIGHT 540'), ('expect', 'ways=up'),
+        ]),
+    'upper-walk': garden(False),
+    'upper-walk-reverse': garden(True),
     'request-board': dict(
         GUARDS="The bulletin board beside the courier opens his request talk and clears the burst when heard.",
         START=HOME, STEPS=ARRIVED + [

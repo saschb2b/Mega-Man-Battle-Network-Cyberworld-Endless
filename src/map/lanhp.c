@@ -1,10 +1,6 @@
-/* lanhp.h. BN6's own Lan's HP (map 0x88:00) is a little hub already: its
- * blue pad, where the jack-in from Lan's PC lands (destination 1) and
- * whose warp jacks MegaMan out (warp entry 1, departure 0x10), its pink pad
- * to Central Area 1 (2) and four link squares on its floor to the
- * Aquarium, Green, Sky and ACDC HPs (3 to 6; docs/rom/world.md, Lan's HP).
- * The run's portals are the pink pad and the links; where each leads is
- * the director's. The blue pad stays BN6's way out. */
+/* lanhp.h. The run's home in the player's Lan's HP slot. The two
+ * active pads keep their native cells and departures. ROUTE still
+ * uses the old link indices to identify its choices. */
 #include "lanhp.h"
 
 #include <stdint.h>
@@ -29,8 +25,8 @@
 #define FIRST_LINK 3
 #define LINK_OPEN 0x017D
 
-/* the warp entry (its trigger cells' value) of each portal: the pink pad,
- * then the floor's link squares, nearest the pink pad's side first */
+/* Keep the original route slot order. Only the pink pad has floor
+ * triggers here. The other four destinations open through ROUTE. */
 static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 
 /* The courier at the bulletin board, with BN6's burst for news. */
@@ -42,7 +38,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 
 /* The Net Square's gate (docs/world/home/square-gate.md; docs/online/): BN6's
  * great white teleporter (sprite list 7's 0x06: its core lit in animation
- * 0, dark in 2) on the free floor at the room's front, the way out
+ * 0, dark in 2) on the free floor at the middle crossing, the way out
  * to other players; its keeper, a Mr.Prog (list 6's 61) beside it, facing
  * the room, his words an archive of their own, which the director writes */
 #define GATE_SPRITE 0x06
@@ -57,7 +53,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 /* The Battle Lab (docs/game/battle-lab.md, Where it lives): the lab's
  * station. Its keeper, a Navi of Dad's lab (BN6's teal
  * Navi: the owner's call of 12 November 2026, over a Mr.Prog, whose mint
- * read as frozen), stands at its front; on the wall behind her BN6's own
+ * read as frozen), stands at its front; behind her BN6's own
  * glass capsule (list 7's 61), where the copies are made, and beside it,
  * clear of the courier's burst, its orange monitor of green bars (149),
  * the gauge. Each talks as the keeper does, whose words are an archive of
@@ -84,22 +80,9 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define ARCHIVE_SPRITE 60
 #define ARCHIVE_TEXT 1280
 
-/* A portal draws in front of its trigger cells, BN6's own and ours alike.
- * MegaMan seen on a link marker's middle stood 14 units short of its
- * cells' middle in x and 12 past it in y, outside them, and A from the
- * marker's front corner reached none of them (session 73). The pink pad
- * is BN6's own art over BN6's own cells (x 192 to 223, y -32 to -1), and
- * BN6's trigger stops short of their front corner on the line
- * x - y = 201 (walked in from the front at x 194 to 200: it fired at y -7,
- * -5, -3 and -1, v0.12.0 the same): MegaMan seen on its pink middle,
- * at 194, 0 or 186, 6, stood outside it, and a playtester stood there in
- * four runs and never warped (session 74). Stretched towards the screen's
- * front, the pad's zone still left out its left rim, where a playtester
- * stood at 176, 0 for 150 frames (session 75). A portal's zone for the
- * checks, the questions and the pink pad's step is its cells and its art
- * as MegaMan stands on it (pad_art.h): the pink pad's ring, measured on
- * the screen 62 by 42 pixels round a middle 4 units in front of its
- * cells' (-x, +y); a link's marker, its sprite on its cells' middle. */
+/* On the original HP the pink trigger missed MegaMan at (194, 0)
+ * and at (176, 0) on its left rim. Measure the 62 by 42 ring at his
+ * feet, relative to the moved trigger (docs/rom/world.md, Lan's HP). */
 #define PINK_ACROSS 31
 #define PINK_DOWN 21
 #define PINK_FRONT 4
@@ -233,7 +216,7 @@ static void archive(NpcList *npcs) {
 	if (prog) npcs->script[npcs->n++] = prog;
 }
 
-/* Set dressing past the rims, away from the floor. The props' sprite
+/* Set dressing at the edges, clear of the approaches. The props' sprite
  * and height are those of their own maps (docs/rom/net-maps.md). */
 static void fixture(NpcList *npcs, int sprite, int x, int y, int z) {
 	if (!npc_need_sprite(npcs, 7, sprite)) return;
@@ -337,8 +320,8 @@ void lanhp_lit(unsigned lit) {
 }
 
 int lanhp_portal_ahead(int x, int y, int face) {
-	/* (BN6's own probe for A, then two and three times as far: a link
-	 * square is flat, and MegaMan checks it from its edge) */
+	/* Try BN6's probe for A, then twice and three times its reach
+	 * so the pink ring can be checked from the edge. */
 	int dx, dy;
 	npc_probe(face, &dx, &dy);
 	for (int m = 1; m <= 3; ++m) {

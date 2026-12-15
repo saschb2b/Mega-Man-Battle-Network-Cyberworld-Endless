@@ -15,13 +15,12 @@ player). It was the PC's third choice (Jack in / Network / Cancel) and a
 Network screen of its own; both are gone.
 
 **The station.** BN6's great white teleporter (sprite list 7's `0x06`,
-its core lit in animation 0 and dark in 2) stands on the free floor at
-the room's front (world 16, 72: the band from y 48 to 96 between the
-front link squares and the edge holds nothing of BN6's), drawn at layer
-priority 2 so the room's floor lines stay under it; its keeper, a
-Mr.Prog (list 6's 61), stands beside it facing the room. The blue pad
-docks, the pink pad and the links lead on and back, the gate leads out:
-one room, its stations each a way, as the Orbiter's are. Built in
+its core lit in animation 0 and dark in 2) stands on a glass court down
+the lower-right branch of the middle crossing in [Lan's HP](lans-hp.md).
+The field name reads Online Gate before the player reaches its core at
+(16, 72). Two WELCOME signs mark the far edge. The keeper, a Mr.Prog
+(list 6's 61), stands clear of the approach. The blue pad docks, the pink
+pad leads on or back and the white one leads to other players. Built in
 `src/map/lanhp.c` (the gate, its keeper) and `src/director/director_gate.c`
 (what they do), their words in `gate_words.c`.
 

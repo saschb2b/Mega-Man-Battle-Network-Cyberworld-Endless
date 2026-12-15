@@ -784,16 +784,25 @@ over as they go, and L asks MegaMan where they are.
 
 A run begins at home, in Lan's room in Central Town. Step up to his PC
 and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
-pink pad leads into the net. Lan's HP is home on the net: after every
-act MegaMan comes back to it, and every way from there is chosen on its
-pink pad. Where the run forks, stepping on the pad opens the ROUTE
+pink pad leads into the net. After each act MegaMan comes back here.
+Follow the boardwalk straight from the blue pad to the pink one, or
+take a turn when you have something to do at home.
+
+- The first crossing leads to **Requests** on the upper left and the
+  **Chip Archive** on the lower right.
+- The **Online Gate** is down the middle crossing, by the WELCOME signs.
+- The two staircases meet in the **Sky Garden**. The first leads to
+  the Battle Lab once Dad sends the keeper. The second leads to Virus
+  Battler practice once you have the BtlrCard. You can cross the bridge
+  between them from your very first visit.
+
+Where the run forks, stepping on the pink pad opens the ROUTE
 screen: a row for each way into the next act, its area and its guardian
 (NEW for one never met), the route drawn at its foot, and MegaMan's
 read of the row under the cursor with his HP beside it. He has not been
 through a way yet, so he only says what he reads through it, the data's
 feel and a strong Navi's signal. A takes the row, B closes the screen.
-The room's link squares are BN6's locked links, and none of them is a
-portal. L or R on the screen turns to its second page, GO BACK, with the
+L or R on the screen turns to its second page, GO BACK, with the
 last two areas already won: a layer of an old area to stock up in, each
 once a visit, its price in gold on the row. But while MegaMan goes back,
 the Net keeps copying: every trip moves the Net's clock a notch, and each
@@ -830,7 +839,7 @@ along it is, and the ways on.
 
 <p align="center">
 <img src="screenshots/home-pc.png" width="240" alt="Lan at his PC in his room: Jack in! MegaMan, Execute!!">
-<img src="screenshots/home-hp.png" width="240" alt="MegaMan in Lan's HP before the row along its back left wall: the town's Mr.Prog, the Battle Lab's Navi, the sparring HeelNavi and the chip archive's Mr.Prog">
+<img src="screenshots/home-hp.png" width="240" alt="The bridge between the Battle Lab and Virus Battler practice in Lan's HP">
 <img src="screenshots/town-central.png" width="240" alt="Lan out of his front door in Central Town, his house's blue roof behind him">
 </p>
 
@@ -1052,7 +1061,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
-| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi in the row along Lan's HP's back left wall lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
+| Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi up the second staircase in Lan's HP lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
 
 ### What carries over
 
@@ -1368,7 +1377,7 @@ what you changed in the PET there: a folder, the NaviCust.
 
 #### Going online
 
-The way there is the great white gate at the front of Lan's HP, where
+The way there is the white Online Gate off the middle crossing in Lan's HP, where
 every run begins after the jack-in and where MegaMan comes home after
 each act. Step on it. The first time, the Mr.Prog who keeps it asks for
 the name other players will see, says what the server learns (your
