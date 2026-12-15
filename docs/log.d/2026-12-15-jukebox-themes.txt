@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T18:16:08Z
-* **Update**: GUIDE.md (finding songs by place), game/pet.md (five sections per game and stable discoveries), research/sources.md (community song IDs for ten unidentified themes), rom/bn4.md (limits of the music search), rom/bn5-world.md (same for Team Colonel).

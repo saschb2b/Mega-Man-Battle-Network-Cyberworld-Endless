@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items, the NetPass and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T11:55:52Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T18:16:08Z }
 ---
 
 # The PET
