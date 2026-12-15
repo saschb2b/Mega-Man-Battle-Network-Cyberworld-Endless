@@ -11,10 +11,8 @@
 
 /* Gregar's five moving parts. Each takes the same pose number in its
  * own group of sixteen animations (docs/rom/graphics.md). */
-enum {
-	BN6_GREGAR_SPRITE = 0x42, BN6_GREGAR_PARTS = 5, BN6_GREGAR_STRIDE = 16,
-	BN6_GREGAR_LIFT = 14, BN6_GREGAR_HOWL = 11,
-};
+enum { BN6_GREGAR_SPRITE = 0x42, BN6_GREGAR_PARTS = 5, BN6_GREGAR_STRIDE = 16 };
+enum { BN6_GREGAR_LIFT = 14, BN6_GREGAR_HOWL = 11 };
 
 /* A Navi runs as the first kind's type 0 (BN6_T1_TYPES) by its actor type
  * (the id's triple +1: 1 a Navi): BN6_NAVI_OBJECT's init, per frame and
