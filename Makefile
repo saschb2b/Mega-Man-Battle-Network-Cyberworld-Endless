@@ -407,6 +407,13 @@ $(OUT)/obj/windows.res.o: windows/cyberworld-endless.rc windows/cyberworld-endle
 	x86_64-w64-mingw32-windres -I$(GEN) -Iwindows -DCW_FILEVERSION=$(FILE_VERSION) -O coff -o $@ $<
 endif
 
+# Lan's TV travels with the executable, including on ports without a data installer.
+$(OUT)/obj/director/house_tv.o: $(GEN)/house_tv.inc
+$(GEN)/house_tv.inc: src/director/nt-warrior.ctv
+	@mkdir -p $(GEN)
+	@od -An -v -tu1 $< | awk '{for (i=1;i<=NF;i++) printf "%s,", $$i; print ""}' > $@.tmp
+	@mv $@.tmp $@
+
 $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I$(GEN) -c -o $@ $<

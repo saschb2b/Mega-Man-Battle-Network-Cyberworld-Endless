@@ -1,4 +1,4 @@
-/* A local silent loop on the glass in Lan's house (tools/house_tv.py).
+/* A silent loop on the glass in Lan's house (tools/house_tv.py).
  * Only the display copy changes. The original picture stays underneath. */
 #include "director_see.h"
 
@@ -15,29 +15,42 @@
 #define GBA_BG1HOFS 0x04000014u
 #define GBA_BG1VOFS 0x04000016u
 enum { WIDTH = 32, HEIGHT = 18, HOLD = 5 };
+/* The same CTV2 layout tools/house_tv.py writes for an override. */
+static const uint8_t intro[] = {
+#include "house_tv.inc"
+};
+enum { HEADER = 8 + 256 * 3, FRAME = WIDTH * HEIGHT };
+_Static_assert(sizeof intro == HEADER + 724 * FRAME, "Incomplete TV intro");
+
 static FILE *stream;
 static long first, remaining, frames;
 static uint32_t palette[256];
 static uint8_t pixels[HEIGHT][WIDTH];
 static int left, top, held;
-static bool visible, unavailable;
+static bool visible, playing;
 
-bool house_tv_playing(void) { return stream != NULL; }
+bool house_tv_playing(void) { return playing; }
 
 static void close_show(void) {
 	if (stream) fclose(stream);
 	stream = NULL;
+	playing = false;
 	held = 0;
+}
+
+static void set_palette(const uint8_t *rgb) {
+	for (int i = 0; i < 256; ++i, rgb += 3)
+		palette[i] = rgb[0] | rgb[1] << 8 | rgb[2] << 16;
 }
 
 /* CTV1 held exactly three seconds. CTV2 gives the frame count so a
  * truncated file, even one missing a whole frame, never starts. */
-static bool open_show(void) {
+static bool open_override(void) {
 	char path[544];
 	snprintf(path, sizeof path, "%s/house-tv.dat", g_data_dir);
 	stream = fopen(path, "rb");
 	if (!stream) return false;
-	uint8_t magic[4], rgb[256][3];
+	uint8_t magic[4], rgb[256 * 3];
 	if (fread(magic, 1, 4, stream) != 4) return false;
 	uint32_t count = 36;
 	if (!memcmp(magic, "CTV2", 4)) {
@@ -50,23 +63,41 @@ static bool open_show(void) {
 	if (first < 0 || fseek(stream, 0, SEEK_END)) return false;
 	long end = ftell(stream);
 	if (end < first || (uint64_t)(end - first) != (uint64_t)count * sizeof pixels) return false;
-	for (int i = 0; i < 256; ++i)
-		palette[i] = rgb[i][0] | rgb[i][1] << 8 | rgb[i][2] << 16;
+	set_palette(rgb);
 	frames = count;
 	remaining = 0;
 	return true;
 }
 
-static bool next_picture(void) {
-	if (!stream && !open_show()) return false;
+static bool read_override(void) {
 	if (!remaining) {
 		if (fseek(stream, first, SEEK_SET)) return false;
 		remaining = frames;
 	}
-	if (fread(pixels, 1, sizeof pixels, stream) != sizeof pixels) return false;
 	--remaining;
+	return fread(pixels, 1, sizeof pixels, stream) == sizeof pixels;
+}
+
+static void start_intro(void) {
+	close_show();
+	set_palette(intro + 8);
+	frames = (sizeof intro - HEADER) / FRAME;
+	remaining = frames;
+	playing = true;
+}
+
+static void next_picture(void) {
+	if (!playing) {
+		if (open_override()) playing = true;
+		else start_intro();
+	}
+	if (stream && !read_override()) start_intro();
+	if (!stream) {
+		if (!remaining) remaining = frames;
+		memcpy(pixels, intro + HEADER + (frames - remaining) * FRAME, FRAME);
+		--remaining;
+	}
 	held = HOLD;
-	return true;
 }
 
 /* BG1 scroll wraps at 256, as in liberation_draw.c. */
@@ -76,18 +107,13 @@ static int scroll(int value, int center) {
 
 void house_tv_see(void) {
 	visible = false;
-	if (unavailable) return;
 	if (!director_in_town() || emu_read8(BN6_MAP_GROUP) != LAN_HOUSE_GROUP ||
 		emu_read8(BN6_MAP_NUMBER) != LAN_HOUSE) {
-		if (stream) close_show();
+		if (playing) close_show();
 		return;
 	}
 	if (!seen.on_map || seen.fade) return;
-	if (!held && !next_picture()) {
-		close_show();
-		unavailable = true;
-		return;
-	}
+	if (!held) next_picture();
 	--held;
 	/* At the foot of the stairs the glass starts at (40, 79) on
 	 * camera (-104, -68). Each pair of columns climbs one pixel. */

@@ -38,23 +38,29 @@ More walkers and news on the TV are still ideas.
 
 ## The living room TV
 
-The TV downstairs can play a silent loop from a local video. With
-FFmpeg, Python and Pillow installed, run
-`python3 tools/house_tv.py video.mp4 /path/to/data`.
-The whole video plays from the beginning. To keep part of it, add
-`--start 19.75 --duration 3` (seconds). Use the folder containing
-`settings.ini`. Restart the game after adding or removing `house-tv.dat`.
-Without it the TV plays its usual programme. No footage ships with the game.
+The downstairs TV plays the full MegaMan NT Warrior opening from the
+beginning on each visit. The owner supplied the video and approved
+shipping this silent 32 by 18 conversion as an exception to the asset
+rule. The executable contains one copy of `src/director/nt-warrior.ctv`
+(724 frames, 417,800 bytes). The original MP4 stays out of the build.
 
-Check the set while it plays and Lan and MegaMan catch someone watching
-them. Lan turns to face the player as he asks how long they've been
-there and looks back at the set when the box closes. The [TV check](../../rom/world.md) follows the eight cells of the
-set itself. With no loop the original check still answers.
+Check the set and Lan and MegaMan catch someone watching them. Lan turns
+to face the player as he asks how long they've been there and looks back
+at the set when the box closes. The [TV check](../../rom/world.md)
+follows the eight cells of the set itself.
 
-The converter keeps 12 pictures per second sharing one palette. Each
-picture costs 576 bytes on disk plus a single 776-byte header per file.
-The player reads one picture at a time, keeping 1,600 bytes of pixels and
-palette in memory. Leaving the house closes the file. At the foot of the stairs in the
+To replace the opening, install FFmpeg, Python and Pillow and run
+`python3 tools/house_tv.py video.mp4 /path/to/data`. Use the folder
+containing `settings.ini`. To keep part of a video, add
+`--start 19.75 --duration 3` (seconds). Remove `house-tv.dat` to restore
+the opening. A missing or unreadable file also plays the bundled loop.
+
+Both sources use 12 pictures per second sharing one palette. Each picture
+costs 576 bytes plus a single 776-byte header per CTV2 file. The player
+keeps 1,600 bytes for the current picture and palette in addition to the
+read-only opening. Leaving the house closes any override.
+
+At the foot of the stairs in the
 [headless capture](../../devtools/headless-shot.md) setup (town, seed 2, down after
 Dad's call), the glass begins at (40, 79) in the 240 by 160 frame. Its
 32 columns rise a pixel per pair and each holds 18 pixels. The director
