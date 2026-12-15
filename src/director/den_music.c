@@ -7,6 +7,7 @@
 #include "album.h"
 #include "audio.h"
 #include "director.h"
+#include "director_home.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "emu.h"
@@ -15,12 +16,46 @@
 #include "pet_look.h"
 #include "platform.h"
 #include "save.h"
+#include "sound_quiet.h"
 
 _Static_assert(sizeof profile.songs / sizeof profile.songs[0] == ALBUM_SLOTS, "one slot per cartridge and song");
 
 bool director_dev_recordings;
 
+/* One music player for the theme and the Jukebox. The core can still
+ * play every field effect. Its own song runs underneath, unheard until
+ * the warp home, so no extra map song slot or saved pointer is needed. */
+static void beach_day(bool play) {
+	if (den.beach == play) return;
+	if (play) audio_song_start(JUKE_BN5, JUKE_BEACH_DAY);
+	else audio_song_stop(JUKE_BN5, JUKE_BEACH_DAY);
+	den.beach = play;
+}
+
+void den_music_leave(void) {
+	den_music_stop();
+	if (!den.theme) return;
+	beach_day(false);
+	sound_quiet_music_away(false);
+	den.theme = false;
+}
+
+static void garden_music(void) {
+	if (!D.active || !home_in_den()) {
+		if (den.theme) den_music_leave();
+		return;
+	}
+	if (!den.theme) {
+		if (!(jukebox_games() & (1u << JUKE_BN5))) return;
+		music_fast_held();
+		sound_quiet_music_away(true);
+		den.theme = true;
+	}
+	if (!den.concert && !jukebox_shown()) beach_day(true);
+}
+
 void den_music_open(bool garden) {
+	if (!garden) beach_day(false);
 	bool picture = P.headless && director_dev_recordings && !garden;
 	jukebox_open(picture ? NULL : profile.songs, garden);
 }
@@ -28,6 +63,7 @@ void den_music_open(bool garden) {
 /* Read just the edges of the counters, never a new roll on CONTINUE
  * or a flag left over during a warp. Hold the news for a clear field. */
 void den_music_frame(void) {
+	garden_music();
 	den.show_find = false;
 	if (!D.active || D.town || D.warping) {
 		den.listening = false;
@@ -66,6 +102,7 @@ void den_music_news(void) {
 }
 
 void den_music_start(const JukeSong *s) {
+	beach_day(false);
 	int ai = album_fan(s);
 	den.ai = partner_open(ai) ? ai : 0;
 	den.playing = s;
@@ -148,6 +185,7 @@ void den_music_tick(uint32_t keys) {
 
 void den_music_describe(FILE *f) {
 	unsigned games = jukebox_games();
+	if (home_in_den()) fprintf(f, "denmusic %s\n", den.concert ? "dance" : den.beach ? "bn5-06" : den.theme ? "jukebox" : "map");
 	fprintf(f, "songs %d of %d cabinet %d concert %d fan %d\n", album_count(profile.songs, games),
 		album_count(NULL, games), den.cabinet, den.concert, den.concert ? den.ai : 0);
 	if (den.ai && profile.danced[den.ai - 1]) fprintf(f, "danced %d %d\n", den.ai, profile.danced[den.ai - 1] - 1);

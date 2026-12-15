@@ -14,7 +14,7 @@
 #include "save.h"
 
 static void refresh(int id, int code, const PartnerTrip *t) {
-	const uint8_t *text = chips_call(id, code, t->hp, partner_max(partner_ai(id), t->form), t->battles, t->finishes);
+	const uint8_t *text = chips_call(id, code, t->hp, partner_max(partner_ai(id), t->form));
 	if (!text) return;
 	uint32_t at = CHIPS_DESCS3 + emu_read16(CHIPS_DESCS3 + 2u * ((unsigned)id & 255));
 	claims_begin("the chip registry (xchips_install.c)");
@@ -55,6 +55,35 @@ static int initial_slot(uint32_t folder) {
 	return mega < 5 ? slot : -1;
 }
 
+static int call_slot(uint32_t folder) {
+	for (int i = 0; i < BN6_FOLDER_ENTRIES * BN6_FOLDERS; ++i)
+		if (partner_ai((int)chip_entry_id(emu_read16(folder + 2u * (uint32_t)i)))) return i;
+	return partner_run()->assigned ? -1 : initial_slot(folder);
+}
+
+PartnerPlace partner_place(void) {
+	uint32_t folder = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIPS);
+	if (folder < BN6_EWRAM || folder >= BN6_EWRAM_END) return (PartnerPlace){ -1, 0, false };
+	int slot = call_slot(folder);
+	if (slot < 0) return (PartnerPlace){ -1, 0, false };
+	return (PartnerPlace){ slot, emu_read16(folder + 2u * (uint32_t)slot),
+		slot / BN6_FOLDER_ENTRIES == emu_read8(BN6_NAVI_FOLDER) };
+}
+
+/* Count only the other chips with that exact letter in the receiving
+ * folder. A wildcard is playable with every choice. */
+int partner_matches(int slot, int code) {
+	if (slot < 0) return 0;
+	uint32_t folder = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIPS);
+	if (folder < BN6_EWRAM || folder >= BN6_EWRAM_END) return 0;
+	int first = slot - slot % BN6_FOLDER_ENTRIES, n = 0;
+	for (int i = first; i < first + BN6_FOLDER_ENTRIES; ++i) {
+		uint16_t e = emu_read16(folder + 2u * (uint32_t)i);
+		if (i != slot && chip_entry_code(e) == (unsigned)code) ++n;
+	}
+	return n;
+}
+
 void partner_equip(void) {
 	int id = partner_current();
 	uint32_t folder = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIPS);
@@ -63,10 +92,7 @@ void partner_equip(void) {
 	const PartnerTrip *t = &p->family[p->active];
 	int code = run_all_star() ? CHIP_CODE_STAR : t->code;
 	refresh(id, code, t);
-	int slot = -1;
-	for (int i = 0; i < BN6_FOLDER_ENTRIES * BN6_FOLDERS; ++i)
-		if (partner_ai((int)chip_entry_id(emu_read16(folder + 2u * (uint32_t)i)))) { slot = i; break; }
-	if (!p->assigned && slot < 0) slot = initial_slot(folder);
+	int slot = call_slot(folder);
 	/* The Pack counts the copy in the Folder too, including the chip
 	 * displaced on first joining. An evolution retires the old copy. */
 	for (int old = PARTNER_FIRST; old < PARTNER_FIRST + PARTNER_FAMILIES * PARTNER_FORMS; ++old)

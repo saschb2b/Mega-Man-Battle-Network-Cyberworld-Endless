@@ -6458,6 +6458,9 @@ static void test_name_cells(void) {
 	n = xchips_cells_fit(5, 247, b, cells_codes("ColonelDS", b, sizeof b));
 	rom_text_bytes(b, n, ascii, sizeof ascii);
 	CHECK(!strcmp(ascii, "ColonlDS"), "names' cells: BN5's 247 fitted to %s", ascii);
+	n = xchips_cells_fit(6, 1, b, cells_codes("MettaurVP", b, sizeof b));
+	rom_text_bytes(b, n, ascii, sizeof ascii);
+	CHECK(n == BN6_CHIP_NAME_CELLS && !strcmp(ascii, "MetaurVP"), "names' cells: Mettaur's VP suffix in the list (%s)", ascii);
 	n = xchips_cells_fit(5, 280, b, cells_codes("DjangoDS", b, sizeof b));
 	CHECK(n == 8, "names' cells: a name of eight cut (%d bytes)", (int)n);
 }
@@ -6969,6 +6972,22 @@ static void test_chip_records(void) {
 		"three among them, the rest in order (%d %04X %04X %u)", taken, deck[1], deck[2], first);
 }
 
+/* The call's icon lives in the extra art. Its name stays put while the
+ * form, letter and health in the native card follow the active partner. */
+static void test_pet_card(void) {
+	int id = partner_chip(1, PET_RARE2);
+	uint32_t icon = get32(chips_record(id) + BN6_CHIP_ICON_PTR);
+	CHECK(icon >= CHIPS_ART && chips_bytes(icon, 128) && icon == get32(chips_record(partner_chip(23, PET_V1)) + BN6_CHIP_ICON_PTR),
+		"chips: Mettaur and Gunner have a shared VP icon");
+	CHECK(chips_call(id, 1, 150, 150) && chips_record(id)[BN6_CHIP_CODES] == 1, "chips: live call uses B");
+	char desc[64];
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nRare2  4s\nHP150/150"), "chips: VP info fits three nine-cell rows (%s)", desc);
+	chips_call(id, 1, 0, 150);
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "Virus Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
+}
+
 /* The chips' image (src/core/chips.c) over a made-up BN6 ROM without BN5's:
  * BN6's records and names as they are, the registry's ids as placeholders
  * (their codes, "BN5-9", sitting out), 512 records, names of ids past
@@ -7000,6 +7019,7 @@ static void test_chips_image(void) {
 	CHECK(!strcmp(ci.name, "BN5-9") && !strcmp(ci.codes, "LMN") && ci.mb == 10 && chips_sits_out(204) && !chips_sits_out(1) && chips_bn5(204) && !chips_from_bn5(),
 		"chips: BN5's WideSht1 without its ROM a placeholder of its codes, sitting out (%s %s %d)", ci.name, ci.codes, ci.mb);
 	CHECK(!strcmp(desc, "Needs BN5 ROM back to battle"), "chips: the placeholder's description (%s)", desc);
+	test_pet_card();
 	CHECK(chips_record(511) && chips_record(1023) && !chips_record(1024) && get16(chips_record(204) + BN6_CHIP_ID_SORT) == 204,
 		"chips: 1024 records, the registry's its id's sort place");
 	/* (BN4's Hole without its ROM: the placeholder of its row) */

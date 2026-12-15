@@ -50,5 +50,4 @@ int partner_care_count(int ai);
 void partner_care(int ai, unsigned activity);
 bool partner_ready(int ai, int form);
 bool partner_change(int ai, int form);
-const char *partner_rank(int form);
 #endif

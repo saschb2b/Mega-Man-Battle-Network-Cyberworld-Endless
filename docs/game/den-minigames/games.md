@@ -90,11 +90,13 @@ crystal about to escape and a pair in another lane.
 
 ## Sound in the garden
 
-Lan's HP and the den share **The Net** (BN6 song `0x13`, using the
-[Jukebox's names](../pet.md#the-jukebox)). The [music handover](../../engine/emulation/engine-sound.md)
-continues the song when the core pauses. Neither game restarts it on
-entry or replay. The Jukebox has a separate listening mode. Stop the
-concert to return to the grass before playing a game.
+The owner chose [Beach Day](../../multirom/music.md) for the den.
+When BN5 is present, the player starts its song `0x06` on entry. The
+same performance continues into a game, a replay or an evolution.
+Choosing a [Jukebox recording](../pet.md#the-jukebox) takes over.
+Leaving the concert starts Beach Day again. With BN6 alone, the
+[music handover](../../engine/emulation/engine-sound.md)
+carries The Net (song `0x13`) through the pause in emulation.
 
 - **Gem Dig** sounds the pick at contact on every swing. The scoring
   window stays open for late taps. When it closes, a hit gets a short
@@ -106,7 +108,10 @@ concert to return to the grass before playing a game.
 - Both games use the Custom screen's opening sound on entry and the
   item cue during the celebration. Every effect comes from BN6.
 
-Verified with Gregar USA in the running game. Match the song header at
+Verified with Gregar USA and Team Colonel USA. One start of BN5 song
+`0x06` covered the lawn, the reveal and both games. `virus-partner/beach-day`
+checks the empty collection, the concert and the return to the theme.
+With Gregar alone, match the song header at
 `mp2k_carry_in` to the [song table](../../rom/sound.md). Check
 `CYBERWORLD_SFX_LOG=1` against the player's starts at `mp2k_player_start`.
 In the opening Pond Rally shot at the waiting crystal, the buster and

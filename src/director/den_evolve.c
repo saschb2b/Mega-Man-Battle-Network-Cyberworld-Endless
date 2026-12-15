@@ -251,7 +251,7 @@ void den_evolve_draw(int x, int y) {
 	int form = t < REWRITE ? den.from : den.goal;
 	int flash = ramp(t, 78, REWRITE - 4, 255);
 	if (t >= REWRITE - 4) flash = 255 - ramp(t, REWRITE + 9, RELEASE, 255);
-	anim_portrait(&den.pet, cx, cy, size, den_palette(den.ai, form), 255);
+	anim_portrait(&den.pet, cx, cy, size, virus_palette(den.ai, form), 255);
 	if (flash) anim_portrait(&den.pet, cx, cy, size, SPRITE_WHITE, flash);
 	for (int i = -1; i <= 1; i += 2) ribbon(cx, cy, t, i, true);
 	scatter(cx, cy, t);

@@ -2,7 +2,9 @@
 #include "den.h"
 
 #include <stdio.h>
+#include "chip_entry.h"
 #include "chips.h"
+#include "data.h"
 #include "save.h"
 
 static const char *partner_goal(char *out, size_t n) {
@@ -27,18 +29,62 @@ static void journal(char *out, size_t n, const PartnerTrip *t, const PartnerHist
 	snprintf(out, n, "%u runs %u calls %u KOs|%u bosses  %s %s", h->runs, h->calls, h->finishes, h->guardians, partner_rank(h->last_form), end);
 }
 
+const char *den_destination(void) {
+	if (den.editing) return den.place.slot < 0 ? "TO PACK" : "TO FOLDER";
+	return den.place.slot < 0 ? "IN PACK" : "IN FOLDER";
+}
+
+/* Before Team up, describe the chip that will actually move. A second
+ * partner replaces the call. Only a first call can displace a Standard. */
+static void preview(char *s, size_t n) {
+	int old = (int)chip_entry_id(den.place.entry);
+	int code = (int)chip_entry_code(den.place.entry);
+	bool same = den.ai == partner_run()->active;
+	char name[32] = "";
+	if (den.place.slot < 0) {
+		snprintf(s, n, "%s", partner_current() ? "Stays in the Pack." : "No room for a Mega.");
+	} else if (same) {
+		snprintf(s, n, "Change the chip code.");
+	} else {
+		chips_name(old, name, sizeof name);
+		snprintf(s, n, partner_ai(old) ? "Replaces %s %c" : "%s %c to Pack", name, code == CHIP_CODE_STAR ? '*' : 'A' + code);
+	}
+}
+
+void den_team_note(char *s, size_t n) {
+	if (den.editing) {
+		char first[64];
+		preview(first, sizeof first);
+		snprintf(s, n, "%s|{A}%s {B}Cancel", first, den.ai == partner_run()->active ? "Keep" : "Team up");
+		return;
+	}
+	char name[32] = "";
+	enemy_name(partner_id(den.ai, PET_V1), name, sizeof name);
+	if (den.place.slot < 0) snprintf(s, n, "Equip in ChipFolder|to call %s.", name);
+	else if (!den.place.in_use) snprintf(s, n, "Equip this folder|to call %s.", name);
+	else snprintf(s, n, "Calls %s for 4 sec.|Needs room in your row.", name);
+}
+
+static const char *team(char *s, size_t n) {
+	if (partner_run()->active == den.ai) {
+		const char *status = den.place.slot < 0 ? "Equip to call in battle." :
+			den.place.in_use ? "Call time   4 sec." : "Folder not equipped.";
+		snprintf(s, n, "%s|{A}Change code", status);
+		return den_destination();
+	}
+	if (partner_current()) {
+		char name[32];
+		chips_name(partner_current(), name, sizeof name);
+		snprintf(s, n, "Swap out %s|{A}Pick code", name);
+	} else snprintf(s, n, "Mega chip. 4 sec.|{A}Pick code");
+	return "PARTNER CHIP";
+}
+
 const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
 	const char *title;
 	if (den.action == DEN_STORY) { journal(line, n, t, h); title = h->runs ? "DEN RECORD" : "THIS RUN"; }
-	else if (den.joined) {
-		snprintf(line, n, "Partner set. Code %c|Call time   4 sec.", den.code + 'A');
-		title = "PARTNER CHIP";
-	} else if (den.editing) {
-		snprintf(line, n, "{<>}Code %c|{A}Team up {B}Cancel", den.code + 'A');
-		title = "PICK A CODE";
-	} else if (den.action == DEN_TEAM) {
-		snprintf(line, n, "One Mega slot. 4 sec.|{A}Pick chip code");
-		title = "PARTNER CHIP";
+	else if (den.action == DEN_TEAM) {
+		title = team(line, n);
 	} else if (den.action == DEN_GROW) title = partner_goal(line, n);
 	else if (den_game_name(den.ai)) {
 		snprintf(line, n, "{A}Play %s|%s", den_game_name(den.ai), den.ai == 1 ? "6 swings. Tap on impact!" : "Line up. Shoot the gems!");

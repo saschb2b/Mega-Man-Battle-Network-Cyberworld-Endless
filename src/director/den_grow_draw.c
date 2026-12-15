@@ -30,7 +30,7 @@ static void portrait(int x, int y) {
 	look_text(x + 44, y + 3, name, LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);
 	gfx_clip(&f);
 	int h = den.fed % 16;
-	anim_portrait(&den.pet, x + 44, y + 46 - h * (16 - h) / 14, 41, den_palette(den.ai, form), 255);
+	anim_portrait(&den.pet, x + 44, y + 46 - h * (16 - h) / 14, 41, virus_palette(den.ai, form), 255);
 	gfx_clip(NULL);
 	look_text(x + 44, y + 71, partner_rank(form), LOOK_GOLD, LOOK_SHADE, TEXT_CENTER);
 }
@@ -87,7 +87,7 @@ static void pack(int x, int y) {
 		int gain = s->id == den_favorite() && need - count > 1 ? 2 : 1;
 		snprintf(line, sizeof line, "%d/%d +%d", count, need, gain);
 		look_text(x + 37, y + 58, line, LOOK_GOLD, LOOK_PANEL_SHADE, TEXT_CENTER);
-	} else anim_portrait(&den.pet, x + 37, y + 39, 43, den_palette(den.ai, partner_form_now(den.ai)), 255);
+	} else anim_portrait(&den.pet, x + 37, y + 39, 43, virus_palette(den.ai, partner_form_now(den.ai)), 255);
 	meter(x + 14, y + 74, count, need);
 	x += 78;
 	SDL_Rect r = look_window(x, y, 148, 88, 0, den.food > 5);

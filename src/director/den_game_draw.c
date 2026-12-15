@@ -176,7 +176,7 @@ static void clearing(const DenGame *g, int x, int y) {
 	oval(tx, ty, 12, rgba(106, 65, 38, 255));
 	oval(tx, ty - 1, 9, rgba(73, 42, 48, 255));
 	sprite_draw_frame(sprite_get(SPR_EFFECT, BN6_DEBRIS_ART), 1, 0, tx, ty - 2, false, 0, 0);
-	anim_portrait(&g->host, x + 83, y + 90, 39, den_palette(DIG, partner_form_now(DIG)), 255);
+	anim_portrait(&g->host, x + 83, y + 90, 39, virus_palette(DIG, partner_form_now(DIG)), 255);
 	if (!g->finish || g->finish < 13) spray(tx, ty, d + g->finish, false);
 	dig_wave(g, tx, ty);
 	dig_key(g, tx, y);
@@ -265,7 +265,7 @@ static void pool(const DenGame *g, int x, int y) {
 	}
 	int v = y + 55 + g->lane * LANE + g->glide;
 	oval(x + 198, v + 8, 15, rgba(0, 44, 64, 144));
-	anim_draw(&g->host, x + 198, v + 9, true, den_palette(RALLY, partner_form_now(RALLY)), 0);
+	anim_draw(&g->host, x + 198, v + 9, true, virus_palette(RALLY, partner_form_now(RALLY)), 0);
 	/* Follow the body even during its glide. At the ends, show
 	 * only the direction that actually accepts an input. */
 	int bob = abs(g->time % 32 - 16) / 7;

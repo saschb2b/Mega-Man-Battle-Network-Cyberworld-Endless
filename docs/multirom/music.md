@@ -36,9 +36,15 @@ BN5 area BN5's through the guardian's whole scene: its theme, its
 before-the-boss song, its boss theme, as its battles' music already is
 (a super boss's staging keeps BN6's, [Guardians and super bosses](../game/bosses/overview.md)). Weighed and left
 out: Nebula 0x02 (no scene of Nebula's own in a run), Hope 0x0E (no
-friends arriving),
-Beach Day 0x06 and Challenge 0x23 (no such places), Sorrow 0x0D (BN6's
+friends arriving), Challenge 0x23 (no such place), Sorrow 0x0D (BN6's
 own defeat and game over already speak at a run's losses).
+
+**Beach Day** (`0x06`) plays in the [Virus Den](../game/virus-partner.md#by-the-trees)
+by the owner's choice. The Jukebox's MP2K player reads the song directly
+from Team Colonel. This takes no slot in the core. The den mutes the
+field music and leaves effects audible until the warp home. Only a
+recording chosen at the cabinet can start a dance. Check with
+`--render-song x0/0x06:8:PATH` and [the garden's sound checks](../game/den-minigames/games.md#sound-in-the-garden).
 
 **What it costs:** 0x18's copy 1388 bytes of the songs' free space
 (`FREE_SONGS`, 640 KB since 13 November 2026, 472,944 bytes of it taken with every theme and sound of BN5's and BN4's, [Free space](../engine/emulation/free-space.md), The measured pass; some 231 KB with BN5's alone when this was written),

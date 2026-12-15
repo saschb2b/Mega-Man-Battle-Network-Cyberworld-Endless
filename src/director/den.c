@@ -19,6 +19,7 @@
 Den den;
 
 void home_den_visit(void) {
+	den_music_leave();
 	den = (Den){ 0 };
 	flag_clear(LANHP_DEN_FLAG);
 	den_walk_begin();
@@ -27,6 +28,7 @@ void home_den_visit(void) {
 static void show_family(int ai) {
 	const PartnerTrip *t = &partner_run()->family[ai];
 	den.ai = ai;
+	den.place = partner_place();
 	den.code = t->forms ? t->code : profile.partner_code % 26;
 	den.joined = den.play = 0;
 	anim_play(&den.pet, sprite_get(SPR_VIRUS, ai), 0);
@@ -104,15 +106,17 @@ static void choose(void) {
 	partner_equip();
 	profile_save();
 	den_walk_play(den.ai);
-	den.joined = 100;
+	den.place = partner_place();
+	den.joined = 1;
 	den.editing = false;
-	audio_sfx(SFX_CONFIRM);
+	audio_sfx(SFX_CHIP_SELECT);
 }
 
 static void act(void) {
 	if (den.action == DEN_PLAY) { play(); return; }
 	if (den.action == DEN_GROW) { den_grow_open(); return; }
 	if (den.action == DEN_STORY) { den.action = DEN_PLAY; audio_sfx(SFX_CANCEL); return; }
+	den.place = partner_place();
 	den.editing = true;
 	den.joined = den.play = 0;
 	audio_sfx(SFX_SELECT);
@@ -122,6 +126,11 @@ static void cancel(void) {
 	if (den.editing) { den.editing = false; show_family(den.ai); }
 	else { den.up = false; den.release = ~0u; }
 	audio_sfx(SFX_CANCEL);
+}
+
+static void team_tick(void) {
+	if (++den.joined == TEAM_LOCK) audio_sfx(SFX_CHIP_OK);
+	if (den.joined >= TEAM_DONE) den.joined = 0;
 }
 
 void director_den_keys(uint32_t keys) {
@@ -134,7 +143,7 @@ void director_den_keys(uint32_t keys) {
 	if (!den.up) return;
 	++den.ticks;
 	if (den.play) --den.play;
-	if (den.joined) --den.joined;
+	if (den.joined) team_tick();
 	anim_update(&den.pet);
 	uint32_t now = keys & ~den.was;
 	den.was = keys;
@@ -160,7 +169,7 @@ uint32_t director_den_after(uint32_t keys) {
 	return keys & ~den.release;
 }
 
-void director_den_shut(void) { den_music_stop(); den = (Den){ 0 }; }
+void director_den_shut(void) { den_music_leave(); den = (Den){ 0 }; }
 
 void home_den_describe(FILE *f) {
 	den_music_describe(f);
@@ -173,6 +182,10 @@ void home_den_describe(FILE *f) {
 	}
 	den_game_describe(f);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
+	if (den.up && den.action == DEN_TEAM)
+		fprintf(f, "team %s slot %d equipped %d entry %u matches %d\n",
+			den.editing ? "preview" : den.joined ? "joined" : "card", den.place.slot,
+			den.place.in_use, den.place.entry, partner_matches(den.place.slot, den.code));
 	int chip = partner_current();
 	if (chip) {
 		const PartnerTrip *t = &p->family[p->active];

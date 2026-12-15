@@ -1,8 +1,21 @@
 /* Full-colour, scaled portraits with a stable centre across poses. */
 #include "gfx.h"
 
+#include "bn6_families.h"
+#include "data.h"
 #include "platform.h"
 #include "sprite_frame.h"
+#include "xchips_partner.h"
+
+/* A version advances a group of banks. One family can use several
+ * banks at once (docs/rom/virus-families.md). */
+int virus_palette(int ai, int form) {
+	uint8_t stats[BN6_STATS_SIZE], traits[BN6_TRAITS_SIZE];
+	int id = partner_id(ai, form);
+	const uint8_t *v = enemy_triple(id);
+	if (!v || !enemy_raw(id, stats, traits)) return 0;
+	return SPRITE_PAL_GROUP + v[0] * traits[BN6_TRAITS_PALETTE];
+}
 
 /* The first pose sets the camera for the whole animation. A small
  * resident may occupy only a corner of a much larger OBJ. */

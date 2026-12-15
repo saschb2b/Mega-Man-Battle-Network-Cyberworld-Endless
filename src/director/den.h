@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "director_folder.h"
 #include "jukebox_text.h"
 #include "gfx.h"
 #include "partner.h"
@@ -20,8 +21,9 @@ typedef struct {
 } DenArrival;
 typedef struct {
 	DenArrival arrival;
+	PartnerPlace place;
 	bool up, editing, visible, concert, turns;
-	bool listening, show_find;
+	bool listening, show_find, theme, beach;
 	bool bank, game, guide, cabinet;
 	int float_time, phase, news;
 	uint32_t layer;
@@ -47,11 +49,11 @@ void den_evolve_keys(uint32_t now);
 void den_evolve_draw(int x, int y);
 void den_info(int x, int y, const char *title, const char *line);
 const char *den_goal_note(char *s, size_t n);
+void den_music_leave(void);
 void den_music_open(bool garden);
 void den_music_start(const JukeSong *song);
 void den_music_station(int x, int y, int time);
 enum { DEN_BUILDER, DEN_DANCER, DEN_SLEEPY, DEN_CURIOUS, DEN_SOCIAL };
-int den_palette(int ai, int form);
 int den_trait(int ai);
 const char *den_mood(int ai);
 int den_near_game(void);
@@ -67,6 +69,11 @@ void den_pond_hints(int x, int y);
 const char *den_pond_status(void);
 const char *den_pond_label(void);
 void den_garden_view(SDL_Rect src, SDL_Rect dst, bool night);
+enum { TEAM_LOCK = 20, TEAM_LAND = 38, TEAM_DONE = 142 };
+void den_team_draw(int x, int y);
+void den_team_note(char *s, size_t n);
+const char *den_destination(void);
+void den_scan(SDL_Rect r, int t);
 void den_arrival_frame(void);
 void den_arrival_draw(void);
 void den_arrival_describe(FILE *f);

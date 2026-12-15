@@ -105,6 +105,11 @@ uint16_t xrec_abc_place(const char *name, const char *const *names, const uint16
 void xrec_icon_colours(const uint8_t bn5_pal[32], const uint8_t bn6_pal[32], uint8_t map[16]);
 void xrec_icon_recolour(uint8_t icon[0x80], const uint8_t map[16]);
 
+/* A single VP icon and a matching corner on the native call picture.
+ * The forms share the tiles. The mark must read in every palette. */
+void xrec_vp_icon(uint8_t *out);
+void xrec_vp_picture(uint8_t *out, const uint8_t *const palettes[], int count);
+
 /* The battle deck (`n` u16 entries, chip | code << 9, 0xFFFF after the
  * chips) with the chips whose bit `sits` has (a bit per id, 512) taken out,
  * the rest in their order, 0xFFFF after them; how many were taken, and in

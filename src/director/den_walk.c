@@ -388,7 +388,7 @@ static void draw_pet(const Resident *r, int u, int v) {
 	fill_rect(x - 6, y - 3, 12, 1, shade);
 	fill_rect(x - 6, y + 2, 12, 1, shade);
 	bool flip = r->ai == 1 ? r->left : !r->left;
-	anim_draw(&r->anim, x, y - h, flip, den_palette(r->ai, partner_form_now(r->ai)), r->ai == 1 ? 0 : FX_HALF);
+	anim_draw(&r->anim, x, y - h, flip, virus_palette(r->ai, partner_form_now(r->ai)), r->ai == 1 ? 0 : FX_HALF);
 	if (den.concert && r->ai == den.ai) {
 		int t0 = den.beat % 52;
 		sprite_draw_frame(W.heart, 4, 0, x + 10, y - 22 - h - t0 / 4, false, 0, FX_HALF);

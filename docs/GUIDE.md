@@ -801,6 +801,8 @@ take a turn when you have something to do at home.
   pet it and again to play fetch. L opens its card. Pick **Team** and
   a chip code, or flip through the families with L and R. Leave by the
   blue pad or with R.
+- With BN5 installed, **Beach Day** plays in the den. You can still
+  find the recording on a dive.
 - Try the **Jukebox** by the trees. Pick one of your [recordings](#the-jukebox)
   and watch who comes running. The biggest fan jumps higher and sends
   up hearts. Left and Right change the song, B stops it. The tune goes
@@ -816,9 +818,14 @@ take a turn when you have something to do at home.
 - Float a toy at the **pond** and come back after a Guardian. One of
   the two will invite you to its game there.
 
-You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
-one Mega slot. Play it with an open panel in your row for four seconds
-of help. A partner keeps its HP between battles and recovers at home.
+You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
+(Virus Pet) at the end of its chip name and on the picture. **Team**
+equips it if there's room for a Mega. Otherwise it waits in the Pack.
+Move it in **ChipFolder**. A new partner takes the same place.
+
+Play the chip with an open panel in your row for four seconds of help.
+A partner keeps its HP between battles and recovers at home.
+
 Open **Grow** on its card. For V2, let your partner land a knockout or
 survive a Guardian fight you win. Back home, pet it and play fetch.
 Dancing to a favorite song or finishing its game counts too. Pick

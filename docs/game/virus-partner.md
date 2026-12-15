@@ -15,7 +15,7 @@ sources:
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
   - id: den
-    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
     title: "The running garden and calls, 15 December 2026"
   - id: garden
     resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
@@ -90,6 +90,10 @@ have no upkeep or deadline. A dance or a game can now count as care.
 
 ### By the trees
 
+With BN5 installed, [Beach Day](../multirom/music.md) plays as the
+garden opens. The den uses The Net with BN6 alone. The background
+tune awards neither a recording nor care.
+
 The owner wanted to see who likes a song by watching the viruses themselves.
 Use A at the cabinet with the floating note to pick a [recording](pet.md#the-jukebox).
 The list closes. The nearby listeners bob and the biggest fan, if home,
@@ -133,10 +137,34 @@ respective hosts move in.
 
 ## The owner's decisions on 15 December 2026
 
-JACK-IN SETUP and the den both pick the same partner. Its chip takes
-one Mega slot. On first joining, the last unmarked Standard chip moves
-to the Pack if there's room for a Mega in the folder. Otherwise the call
-waits in the Pack. Changing form, family or code preserves that placement.
+### Choosing a partner
+
+The player wants a friend along and has a folder built around particular
+codes. Team connects those choices. JACK-IN SETUP shows the resident
+and form before the dive. At home, open a resident's card and pick Team.
+The arrows move to the letter. Each change shows how many other chips in
+the receiving folder share that exact letter. Wildcards pair with any
+letter. All * shows the override and keeps the chosen letter for later.
+
+The owner's call is to choose a friend and a letter here. ChipFolder
+owns placement. The preview names the chip about to move. The first
+assignment takes one Mega slot and moves the last unmarked Standard
+to the Pack when there is room. Otherwise the call waits in the Pack.
+Cancel leaves both alone. A later change of form, family or code
+follows the chip wherever the player put it, including the Pack.
+
+Confirming writes the choice immediately. The resident jumps into the
+chip on the select sound. The card lights up on the chip confirmation
+sound. If that folder is equipped, the resident appears beside MegaMan.
+Otherwise it stays on the lawn and the card says where the chip went.
+The player can move on at any point in the sequence.
+
+**VP** means **Virus Pet**. The [eight-cell name](../multirom/chip-registry.md#a-name-in-eight-cells)
+ends in VP in ChipFolder, the Pack and battle. The chip code stays in
+its own cell. A VP tab on the picture matches the tiny chip in the hand.
+The card spells out Virus Pet, shows the form, call time and current HP,
+and says Resting while the partner is down. Its history lives in Diary.
+
 The call uses the frontmost free panel of the caller's row for 240 battle
 frames. The first balance pass measured two Mettaur waves or one three-shot
 Gunner burst in that window. The virus can take damage and sits out once
@@ -203,7 +231,11 @@ exits, changes partners and saves on the lawn. Two wins leave Mettaur
 at V1. Care and gifts on another visit unlock its V2 reveal. Check the
 Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
 a toy left through a Guardian fight, two dances and a full lawn.
-`tests/test_core.c` exercises both evolution branches.
+`team-editor` moves MetaurVP B into the Pack and back to the top of
+the folder through the native editor. Switching to GunnerVP C keeps
+its place and leaves the total at 31 chips. `team-pack` fills the Mega
+slots. `team-star` checks the wildcard choice across runs.
+`tests/test_core.c` exercises both evolution branches and the VP card.
 The map uses a spare homepage with a working arrival table
 (88:01, or 88:05 when the layer occupies 01). The [battle hooks](../rom/virus-battler.md)
 track who made each attack. The deck carries one id per form starting

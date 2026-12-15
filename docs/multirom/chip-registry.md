@@ -230,6 +230,21 @@ with no listed cut is still cut, by the smallest rule (the last small vowel
 past its first letter, then the last small letter), so none reaches a
 ninth cell.
 
+The [Virus Pet call](../game/virus-partner.md#choosing-a-partner) keeps
+two of the eight cells for VP. The V1 family name and its ABC place
+stay the same across learned forms. Mettaur drops one t for MetaurVP.
+Other long names drop small vowels first. The code has its own field.
+In the running game, check the last row of the first folder, the Pack
+and the name over the picture in Custom.
+
+Only call records point to the marked art in the core's copy. After
+the older art come a shared 16 by 16 icon and space for a 56 by 48
+picture per family (39,104 bytes including the two gaps). Forms keep
+the palettes of their own drops. Where the drop row gives no chip,
+use V1's. The VP tab uses the pair of inks with the most contrast in
+the weakest of the family's palettes. The original drops keep their
+own pictures, icons and names.
+
 Not yet, each its later milestone's: CustSwrd's power (BN5's computed power 44,
 past BN6's table) and the AntiFire, AntiWatr, AntiElec and AntiWood
 traps (BN6's traps trigger by chip id and it has no elemental kinds);

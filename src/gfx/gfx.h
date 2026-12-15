@@ -52,6 +52,8 @@ void anim_play(Anim *a, Sprite *s, int anim);
 void anim_update(Anim *a);
 /* Draws with the sprite origin at (x, y). pal selects a palette bank. */
 void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
+/* The form's complete set of palette banks, including accessories. */
+int virus_palette(int ai, int form);
 /* Centre the idle pose inside a square and keep its pivot as it moves. */
 void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha);
 /* pal = SPRITE_ROM_PAL + offset draws every object with that ROM palette

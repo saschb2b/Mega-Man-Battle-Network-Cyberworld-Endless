@@ -32,6 +32,8 @@ def call(chip, after):
     ]
 
 
+EDIT = ('do', 'press START; wait 48; press A; wait 68; press A; wait 48; press A; wait 60')
+CLOSE = ('do', 'press B; wait 52; press B; wait 52; press B; wait 45')
 BANK = [('do', 'place 9 -33 1; wait 30'), ('expect', 'pond~bank 1')]
 CABINET = [
     ('do', 'place -43 -85 1; wait 30'), ('expect', 'songs~cabinet 1'),
@@ -42,6 +44,84 @@ FIND = ('do', 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60
 
 
 MANY = {
+    'team-chip': dict(
+        GUARDS="Team previews the actual last unmarked chip, counts the other matching letters, "
+               "and cancels without writing. Swapping families replaces that one slot.",
+        START=HOME,
+        STEPS=ENTER + [
+            ('expect', 'denmusic=map'), ('keep', 'folder'), ('keep', 'chips'),
+            ('do', 'press L; wait 20; press A; wait 12'),
+            ('expect', 'team=preview slot 29 equipped 1 entry 26808 matches 4'),
+            ('do', 'press RIGHT; wait 6; press RIGHT; wait 6'),
+            ('expect', 'team~matches 0'), ('expect', 'den~code C edit 1'),
+            ('do', 'press B; wait 8'), ('expect', 'den~code A edit 0'), ('same', 'folder'), ('same', 'chips'),
+            ('do', 'press A; wait 8; press RIGHT; wait 6; press A; wait 12'),
+            ('expect', 'team~joined slot 29 equipped 1 entry 1792'),
+            ('expect', 'partner~1 chip 768 B'), ('expect', 'chips=31'),
+            ('do', 'press RIGHT; wait 10; press A; wait 8'), ('expect', 'team~preview slot 29 equipped 1 entry 1792'),
+            ('do', 'press RIGHT; wait 6; press A; wait 65'),
+            ('expect', 'team~joined slot 29 equipped 1 entry 2948'), ('expect', 'partner~23 chip 900 C'),
+            ('expect', 'chips=31'), ('do', 'press B; wait 20'), ('expect', 'place=Virus Den'),
+        ] + BACK,
+    ),
+    'team-editor': dict(
+        GUARDS="ChipFolder moves the VP chip to the Pack and back to the top of the folder. "
+               "Swapping to Gunner in the den keeps that position and the native name has its VP suffix.",
+        START=HOME,
+        STEPS=ENTER + [
+            ('do', 'press L; wait 22; press A; wait 12; press RIGHT; wait 10; press A; wait 35; press B; wait 26'),
+            ('expect', 'chips=31'), EDIT,
+            ('do', 'hold DOWN 185; wait 15; press A; wait 24; press RIGHT; wait 40; press A; wait 42; press LEFT; wait 28'),
+            CLOSE, ('do', 'press L; wait 35'), ('expect', 'team~card slot -1 equipped 0'),
+            ('do', 'press B; wait 30'), EDIT,
+            ('do', 'press A; wait 20; press RIGHT; wait 38; press A; wait 28; press LEFT; wait 36'),
+            CLOSE, ('expect', 'folder~first MetaurVP B'),
+            ('do', 'press L; wait 29'), ('expect', 'team~card slot 0 equipped 1 entry 1792'),
+            ('do', 'press RIGHT; wait 12; press A; wait 17; press RIGHT; wait 10; press A; wait 85'),
+            ('expect', 'folder~first GunnerVP C'), ('expect', 'chips=31'),
+        ],
+    ),
+    'team-pack': dict(
+        GUARDS="With five Megas in the folder, the preview and both assignments all say Pack. "
+               "Freeing space later leaves that placement alone.",
+        START=HOME,
+        STEPS=ENTER + [
+            ('do', 'chip 221 R 5; wait 5'), ('keep', 'folder'),
+            ('do', 'press L; wait 20; press A; wait 10'), ('expect', 'team~preview slot -1 equipped 0'),
+            ('do', 'press A; wait 70'), ('expect', 'team~joined slot -1 equipped 0'),
+            ('expect', 'partner~1 chip 768 A'), ('same', 'folder'),
+            ('do', 'press B; wait 16; chip 1 A 5; wait 12'), ('keep', 'folder'),
+            ('do', 'press L; wait 20; press RIGHT; wait 10; press A; wait 10'),
+            ('expect', 'team~preview slot -1 equipped 0'), ('do', 'press A; wait 80'),
+            ('expect', 'team~joined slot -1 equipped 0'), ('expect', 'partner~23 chip 900 A'), ('same', 'folder'),
+        ],
+    ),
+    'team-star': dict(
+        GUARDS="All * wins in the actual slot. B remains the chosen letter for a future run.",
+        START=HOME + ' --setup short,0,0,8,0',
+        STEPS=ENTER + [
+            ('do', 'press L; wait 20; press A; wait 10; press RIGHT; wait 8; press A; wait 60'),
+            ('expect', 'partner~1 chip 768 B'), ('expect', 'team~joined slot 29 equipped 1 entry 27392'),
+            ('restart', '--scene setup --seed 3 --dev viruses=1'),
+            ('do', 'wait 60'), ('expect', 'startpartner=1 B'),
+        ],
+    ),
+    'beach-day': dict(
+        GUARDS="With BN5 installed the den plays Beach Day even with no recordings. The minigame "
+               "keeps the theme. Only an explicit cabinet choice starts a dance.",
+        NEEDS=('bn5',), START=HOME,
+        STEPS=ENTER + [
+            ('expect', 'denmusic=bn5-06'), ('expect', 'songs~0 of'), ('expect', 'songs~concert 0'),
+            ('do', 'press L; wait 30'), ('expect', 'growth~1 care 0'), ('expect', 'denmusic=bn5-06'),
+            ('do', 'press UP; wait 8; press A; wait 90'), ('expect', 'pond~game 1'), ('expect', 'denmusic=bn5-06'),
+            ('do', 'press B; wait 35'), ('expect', 'songs~0 of'),
+            ('restart', '--scene emu --seed 3 --run-depth 2 --dev quiet,viruses=1'), FIND,
+            ('restart', HOME),
+        ] + ENTER + CABINET + [
+            ('do', 'press A; wait 55'), ('expect', 'denmusic=dance'), ('expect', 'songs~concert 1'),
+            ('do', 'press B; wait 40'), ('expect', 'denmusic=bn5-06'), ('expect', 'songs~concert 0'),
+        ] + BACK,
+    ),
     'concert': dict(
         GUARDS="An empty cabinet, two finds, then Mettaur and Gunner take turns dancing to their songs.",
         START=HOME,
@@ -152,7 +232,8 @@ MANY = {
             ('do', 'wait 60; press UP; wait 6; press UP; wait 6; press UP; wait 6; press RIGHT; wait 20'),
             ('expect', 'row=partner'), ('expect', 'startpartner=1 A'),
             ('do', 'press A; wait 8; press RIGHT; wait 10'), ('expect', 'startpartner=1 B'),
-            ('do', 'press A; wait 10; press START; wait 550'),
+            ('do', 'press B; wait 10'), ('expect', 'startpartner=1 A'),
+            ('do', 'press A; wait 6; press RIGHT; wait 6; press A; wait 10; press START; wait 550'),
             ('expect', 'partner~1 chip 768 B hp 40 form V1'),
         ],
     ),

@@ -188,8 +188,3 @@ void partner_battle(int chip, int hp, int calls, int finishes, int result) {
 	feats(p->active, t, finishes, result);
 	if (!t->hp) p->notice = PET_HURT;
 }
-
-const char *partner_rank(int form) {
-	static const char *const names[] = { "V1", "V2", "V3", "SP", "Rare", "Rare2" };
-	return form >= 0 && form < PARTNER_FORMS ? names[form] : "";
-}

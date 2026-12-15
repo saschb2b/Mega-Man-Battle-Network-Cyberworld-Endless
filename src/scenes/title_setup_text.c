@@ -7,14 +7,15 @@
 #include "save.h"
 
 const char *setup_partner_note(char *buf, size_t n, int ai, int editing) {
-	if (editing) return "{<>}Chip code|{A}Keep {B}Undo";
-	if (!ai) return "Pick a den partner.|One Mega slot.";
+	if (editing) return "Choose a chip code.|{A}Keep {B}Undo";
+	if (!ai) return "{<>}Choose a partner|One Mega slot. 4 sec.";
 	const PartnerHistory *h = &profile.den[ai];
+	int form = partner_home_form(ai);
 	if (!h->runs) {
-		snprintf(buf, n, "%s   One Mega slot.|Call time   4 sec.|{A}Pick chip code", partner_rank(partner_home_form(ai)));
+		snprintf(buf, n, "%s   1 Mega   %dMB|Call time   4 sec.|{A}Pick code", partner_rank(form), partner_mb(form));
 		return buf;
 	}
-	snprintf(buf, n, "%s   One Mega slot.|%u calls    %u finishes|{A}Pick chip code", partner_rank(partner_home_form(ai)),
+	snprintf(buf, n, "%s   1 Mega   %dMB|%u calls   %u KOs|{A}Pick code", partner_rank(form), partner_mb(form),
 		h->last_calls, h->last_finishes);
 	return buf;
 }

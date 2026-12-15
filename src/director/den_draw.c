@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 #include "album.h"
-#include "bn6_families.h"
 #include "controls_prompt.h"
 #include "data.h"
 #include "director.h"
@@ -13,16 +12,6 @@
 #include "platform.h"
 #include "save.h"
 #include "text.h"
-
-/* A version advances a group of banks. One family can use several
- * banks at once (docs/rom/virus-families.md). */
-int den_palette(int ai, int form) {
-	uint8_t stats[BN6_STATS_SIZE], traits[BN6_TRAITS_SIZE];
-	int id = partner_id(ai, form);
-	const uint8_t *v = enemy_triple(id);
-	if (!v || !enemy_raw(id, stats, traits)) return 0;
-	return SPRITE_PAL_GROUP + v[0] * traits[BN6_TRAITS_PALETTE];
-}
 
 static int hop(void) {
 	if (den.play <= 60) return 0;
@@ -38,7 +27,7 @@ static void portrait(int x, int y, const PartnerTrip *t) {
 		Sprite *me = sprite_get(SPR_BATTLE, 0);
 		sprite_draw_frame(me, 0, 0, x - 19, y - h / 3, false, 0, 0);
 	}
-	anim_portrait(&den.pet, x + (den.play ? 14 : 0) - h / 2, y - 18 - h, den.play ? 33 : 44, den_palette(den.ai, t->form), 255);
+	anim_portrait(&den.pet, x + (den.play ? 14 : 0) - h / 2, y - 18 - h, den.play ? 33 : 44, virus_palette(den.ai, t->form), 255);
 }
 
 static void tree(int x, int y, unsigned seen, int form) {
@@ -62,8 +51,8 @@ static void details(int x, int y, const PartnerTrip *t, bool active) {
 	snprintf(line, sizeof line, "%d/%d", t->forms ? t->hp : max, max);
 	look_caps(x, y, "HP", LOOK_GOLD, LOOK_SHADE);
 	look_text(x, y + 7, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
-	snprintf(line, sizeof line, "%c   %dMB", den.code + 'A', partner_mb(t->form));
-	look_caps(x, y + 28, active ? "ON CHIP" : "IN DEN", LOOK_GOLD, LOOK_SHADE);
+	snprintf(line, sizeof line, "%c   %dMB", run_all_star() ? '*' : den.code + 'A', partner_mb(t->form));
+	look_caps(x, y + 28, active ? den_destination() : "IN DEN", LOOK_GOLD, LOOK_SHADE);
 	look_text(x, y + 36, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
 
@@ -133,6 +122,7 @@ void director_draw_den(void) {
 	if (!den.up) { den_walk_draw(); return; }
 	if (den.page == DEN_TRANSFORM) { den_evolve_draw(x, y); return; }
 	if (den.page) { den_grow_draw(x, y); return; }
+	if (den.editing || den.joined) { den_team_draw(x, y); return; }
 	PartnerTrip shown = partner_run()->family[den.ai];
 	shown.form = (uint8_t)partner_form_now(den.ai);
 	const PartnerTrip *t = &shown;

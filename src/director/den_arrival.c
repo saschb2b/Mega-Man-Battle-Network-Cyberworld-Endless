@@ -66,7 +66,7 @@ void den_arrival_describe(FILE *f) {
 }
 
 /* The live V1 on the card, in a blue scanning grid. */
-static void scan(SDL_Rect r, int t) {
+void den_scan(SDL_Rect r, int t) {
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_NAVY_LO);
 	for (int i = 0; i < r.w; i += 9) fill_rect(r.x + i, r.y, 1, r.h, LOOK_NAVY);
 	for (int j = 0; j < r.h; j += 9) fill_rect(r.x, r.y + j, r.w, 1, LOOK_NAVY);
@@ -93,7 +93,7 @@ static void transfer(SDL_Rect r, int t) {
 
 static void portrait(const DenArrival *a, SDL_Rect r) {
 	int t = a->ticks, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-	if (t < CROSS) scan(r, t);
+	if (t < CROSS) den_scan(r, t);
 	else den_garden_view((SDL_Rect){ 112, 43, r.w, r.h }, r, false);
 	int jump = t - TOUCHDOWN;
 	int h = jump > 0 && jump < 16 ? jump * (16 - jump) / 14 : 0;
@@ -102,7 +102,7 @@ static void portrait(const DenArrival *a, SDL_Rect r) {
 	if (d < 8) size = d * size / 8;
 	if (size) {
 		int y = cy + (t >= CROSS ? 2 : 0) - h;
-		anim_portrait(&a->pet, cx, y, size, den_palette(a->ai, PET_V1), 255);
+		anim_portrait(&a->pet, cx, y, size, virus_palette(a->ai, PET_V1), 255);
 		if (d < 14) anim_portrait(&a->pet, cx, y, size, SPRITE_WHITE, (14 - d) * 18);
 	}
 	if (d < 14) transfer(r, t);
