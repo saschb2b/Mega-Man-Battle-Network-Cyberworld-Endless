@@ -7,6 +7,12 @@
 #include "net_signature.h"
 #include "run.h"
 
+/* The last exit of an act leads to Lan's HP. The short Nest goes
+ * straight to its next fight or to the end of the run. */
+bool guardian_leads_home(void) {
+	return run.side_kind == LAYER_NORMAL && is_boss_depth(run.depth) && !run_short_nest(run.depth);
+}
+
 /* The draw an act's layouts and signatures come in, from the run's seed:
  * one per act of each cycle. */
 static uint32_t act_seed(int depth) {
