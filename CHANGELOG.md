@@ -3,6 +3,67 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Lan's HP has a new boardwalk.** Go straight from the blue pad to
+  the pink one, or climb either staircase to the Sky Garden. A bridge
+  joins the Battle Lab and Virus Battler practice. A flower opens along
+  the walk for every act you clear this cycle. Step on the blue ring
+  beside Mettaur to visit the Den. Its twin on the grass takes you back.
+- **Bring 27 virus families home.** Mettaur and Gunner move into the
+  Virus Den when you get the BtlrCard. Win against a new Rare family
+  and watch it warp off the card onto the grass. The woods draw back
+  as the Den fills up. Call friends over, pet them and play fetch.
+- **Five residents have games of their own.** Dig for gems with Mettaur,
+  line up crystals with Gunner, light Haunted Candle's windows, choose
+  Swordy's cut and echo Piranha's tune. Finish a round at any score to
+  earn care and leave a keepsake at the pond.
+- **Put a Virus Pet in your folder.** Pick your partner and its code.
+  The heart marks its VP chip. Call it into your row for four seconds
+  of help. Its HP carries between battles. At zero it rests until
+  you get home. Thanks to unprimed_hunter for the idea (issue #1022).
+- **Raise a partner across runs.** Care at home, spare Standard chips
+  and feats in battle open two paths from V2. Go all the way to SP or
+  Rare 2, earn both branches and switch between the forms you've raised.
+- **Bring music back from Mystery Data.** The first find on a new layer
+  adds a recording alongside the usual reward while there are songs to
+  collect. There are 37 with BN6, 35 more with BN5 and 34 with BN4.
+  The Jukebox starts empty, gives the last ten numbered tracks names
+  and plays in the Den. Put on Green Town and watch Mettaur dance.
+- **The Chip Archive saves dinner.** On the way home from a Guardian,
+  Mr.Prog files one spare per missing code. He checks all three folders
+  and sets aside food for your partner's next form. Turn Auto off,
+  send a batch or pick a chip yourself. Thanks to Agergo100 (issue #1015).
+- **You and your partner recover together.** Guardian Data still raises
+  maximum HP. The full heal comes at Lan's HP after the greeting.
+  Watch the two bars fill to a single chime.
+- **Meet in the new Net Square.** Follow the lights from the welcome
+  plaza to Trade Central, the Arena, the stage and the weekly dock.
+  The signs tell you who's there, what's on offer and when a bout is live.
+- **Seaside opens out.** Yellow boardwalks wind down both sides of
+  a broad blue field, with room to run between the crossings.
+- **Three signals, two relays, one cut.** On Wi-Fi, Crosstalk can turn
+  up at a fork in the endless Net. Cut one line and follow the other
+  two. The families you face at the relays meet you together on the
+  far bank. Beat them to bring both chips home.
+- **The Glitch layer tears open underfoot.** Pieces of other areas
+  break through the floor. Follow the broken circuit to the copy on
+  its own platform.
+- **The guardian stands between you and the exit.** You can see the
+  pad beyond the purple barrier. Nebula Grey rises from his flame,
+  Duo drops into the beam, both older Basses sweep in with their
+  cloaks and Gregar rears up. Claim Guardian Data to open the path.
+- **December snow settles in Central Town.** Lan leaves footprints
+  that fill in behind him. On New 3DS the storm stays at screen depth.
+- **There's something on downstairs.** The TV in Lan's living room
+  plays the full MegaMan NT Warrior opening, silently. Check the set
+  and see who catches you watching.
+- **See an update through.** Follow the download in the box or hide
+  it and check the percentage in Options. A failed download tells you
+  why and offers Retry. The Linux Debian package now downloads in the
+  game and opens in your package installer. If 0.28.0 or earlier sends
+  you back to the menu, install this package by hand once.
+
 ## 0.28.0 (2026-12-14)
 
 - **The net looks more like its originals.** Generated layers now carry

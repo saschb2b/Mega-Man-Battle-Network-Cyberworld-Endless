@@ -9,6 +9,9 @@ import importlib
 
 CURRENT = '0.27.0'
 VERSIONS = ('0.3.0', '0.12.0', '0.13.0', '0.14.0', '0.15.0', '0.16.0', '0.17.0', '0.19.0', '0.20.0', '0.21.0', '0.22.0', '0.24.0', '0.25.0', '0.27.0')
+# Only selectable by version. The default YouTube export still has a
+# published master for every entry in VERSIONS during trailer review.
+PREVIEWS = ('0.29.0',)
 
 
 def module(version=None, music=False):
@@ -16,8 +19,8 @@ def module(version=None, music=False):
     `music` its music (which needs nothing outside the standard library,
     for the 3DS build's banner)."""
     version = version or CURRENT
-    if version not in VERSIONS:
-        raise SystemExit(f'no trailer {version}: {", ".join(VERSIONS)}')
+    if version not in VERSIONS + PREVIEWS:
+        raise SystemExit(f'no trailer {version}: {", ".join(VERSIONS + PREVIEWS)}')
     return importlib.import_module('trailers.v' + version.replace('.', '_') + ('_music' if music else ''))
 
 

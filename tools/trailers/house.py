@@ -450,8 +450,13 @@ class Segment:
 class Tile:
     """One of the recap's four: a picture (scene, sample) and two lines"""
 
-    def __init__(self, scene, sample, lines):
+    def __init__(self, scene, sample, lines, rate=0):
         self.scene, self.sample, self.lines = scene, sample, lines
+        self.rate = rate
+
+    def frame(self, elapsed):
+        sample = self.sample + int(self.rate * elapsed) if self.rate else self.sample
+        return pic(self.scene, sample)
 
 
 def changelog(version):
@@ -476,8 +481,9 @@ class Trailer:
     line), 'hard', or a function (small, old, new, t) of its own."""
 
     def __init__(self, version, name, music, cold, hello, thanks, segments, recap, recap_caption,
-                 accent=FRAME, field=net, cut='open', systems=SYSTEMS, foot=FOOT, thanks_line=THANKS):
+                 accent=FRAME, field=net, cut='open', systems=SYSTEMS, foot=FOOT, thanks_line=THANKS, status='OUT NOW'):
         self.version, self.name, self.music = version, name, music
+        self.status = status
         self.cold, self.hello, self.thanks, self.segments = cold, hello, thanks, segments
         self.recap, self.recap_caption = recap, recap_caption
         self.accent, self.field, self.cut = accent, field, cut
@@ -546,7 +552,7 @@ class Trailer:
             d.rectangle([x0, y0, x1, y1], fill=PLATE_EDGE)
             d.rectangle([x0 + 3, y0 + 3, x1 - 3, y1 - 3], fill=PLATE)
             d.rectangle([x0 + 6, y1 - 9, x1 - 6, y1 - 6], fill=GAUGE_IN)
-            text(d, (W // 2, (y0 + y1) / 2), f'{self.version} · OUT NOW', 44, GOLD, True, 'mm', shade=GAUGE_IN,
+            text(d, (W // 2, (y0 + y1) / 2), f'{self.version} · {self.status}', 44, GOLD, True, 'mm', shade=GAUGE_IN,
                  width=x1 - x0 - 60)
         return im
 
@@ -705,7 +711,8 @@ class Trailer:
                 continue
             x, y = 130 + j * 540, 118
             d.rectangle([x - 4, y - 4, x + 483, y + 323], fill=FRAME_HI)
-            im.paste(pic(tile.scene, tile.sample).resize((480, 320), Image.NEAREST), (x, y))
+            elapsed = (fr - start) % self.bar - j * 2 * self.beat
+            im.paste(tile.frame(elapsed).resize((480, 320), Image.NEAREST), (x, y))
             for i, line in enumerate(tile.lines):
                 text(d, (x + 240, y + 320 + 40 + 36 * i), line, 26, WHITE, True, 'mm', shade=GAUGE_IN, width=500)
         self.caption(d, *self.recap_caption)
@@ -740,7 +747,7 @@ class Trailer:
         x0, x1 = 400, 880
         d.rectangle([x0, y, x1, y + 66], fill=PLATE_EDGE)
         d.rectangle([x0 + 3, y + 3, x1 - 3, y + 63], fill=PLATE)
-        text(d, (W // 2, y + 33), f'{self.version} · OUT NOW', 34, GOLD, True, 'mm', shade=GAUGE_IN, width=x1 - x0 - 40)
+        text(d, (W // 2, y + 33), f'{self.version} · {self.status}', 34, GOLD, True, 'mm', shade=GAUGE_IN, width=x1 - x0 - 40)
         y += 66 + 40
         for i, line in enumerate(self.systems):
             text(d, (W // 2, y + 34 * i), line, 22, WHITE, False, 'mm', width=940)
