@@ -23,9 +23,6 @@ uint32_t npc_prop(int category, int index, int x, int y, int z, int anim);
  * into or talk to (a mark over someone's head: z his height), gone once
  * event flag `gone_flag` is set (-1: never). */
 uint32_t npc_mark(int category, int index, int x, int y, int z, int anim, int gone_flag);
-/* ... drawn on the floor at world (x, y), as npc_prop's pads. */
-uint32_t npc_floor_mark(int category, int index, int x, int y, int anim, int gone_flag);
-
 /* ... a floor sprite whose animation follows the byte at *anim_at (the
  * caller writes it between frames: a gate's still and swirling looks). */
 uint32_t npc_floor_live(int category, int index, int x, int y, int anim, uint32_t *anim_at);
