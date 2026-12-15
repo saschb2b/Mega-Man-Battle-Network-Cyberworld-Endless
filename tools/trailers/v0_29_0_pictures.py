@@ -81,8 +81,17 @@ def montage(name, cuts, poster):
             raise SystemExit(f'could not encode {name}')
 
 
+def partner():
+    """Follow one Mettaur from fetch to the V2 reveal and its counter hit."""
+    for name, scene, frame in (('den', 'den-full', 149), ('vp', 'den-team', 48), ('grow', 'den-evolve', 214)):
+        take(scene, frame).save(SHOTS / f'{name}-29.png', optimize=True)
+    montage('den-partner-29', [('den-fetch', 0, 68, 1), ('den-evolve', 201, 377, 1),
+                               ('den-power', 0, 145, 1)], 68 + (352 - 201))
+
+
 def site():
     """Whole frames for the wiki and the longer takes for Inside the game."""
+    partner()
     for name, path in (('gate', 'lan-homepage/gate'), ('archive-desk', 'lan-homepage/archive'),
                        ('weekly', 'net-square-festival/weekly'), ('parade', 'net-square-festival/central-meet')):
         recorded(path + '.png').save(SHOTS / f'{name}-29.png', optimize=True)

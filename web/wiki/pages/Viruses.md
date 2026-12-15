@@ -2,9 +2,9 @@
 title: Viruses
 summary: The virus families a run's random battles draw on, 29 of BN6's, 25 of Battle Network 5's and 11 of Battle Network 4's, with the act each can join and what its own reward row pays.
 categories: Viruses
-sources: docs/GUIDE.md, docs/game/progression/bn6-data.md, docs/game/progression/encounter-groups.md, docs/game/progression/encounter-groups-measured.md, docs/multirom/families.md, docs/multirom/status.md, src/core/group_pool.c, src/core/loot.c, src/emu/xvirus_bn5.c, src/emu/xvirus_bn4.c
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/progression/bn6-data.md, docs/game/progression/encounter-groups.md, docs/game/progression/encounter-groups-measured.md, docs/multirom/families.md, docs/multirom/status.md, src/core/group_pool.c, src/core/loot.c, src/emu/xvirus_bn5.c, src/emu/xvirus_bn4.c
 redirects: Virus, Virus_families
-hatnote: For how an act's battles are built around one family, see [[Encounter_groups]]; for the viruses that fight for MegaMan, see [[Virus_Battler]].
+hatnote: For battle groups see [[Encounter_groups]]. For virus teams see [[Virus_Battler]]. For partners and evolution see [[Virus_Den]].
 image: shots/bn5-viruses.png
 caption: Battle Network 5's viruses in a BN6 battle
 infobox:

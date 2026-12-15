@@ -40,7 +40,7 @@ toc: no
 
 [[Battle_Network_5|エグゼ5]]と[[Battle_Network_4|エグゼ4]]のROMをエグゼ6の横に置くと、そのエリア、ウイルス、チップ、ナビもランに加わります。[[Lan's_HP|熱斗のHP]]のゲートからは[[Net_Square|ネットスクエア]]へ。ほかのプレイヤーと出会い、[[Trade_Central|チップをトレード]]し、[[NetBattles|ネットバトル]]ができます。
 
-くわしくは[[Cyberworld_Endless]]へ。まずは[[Installation|お使いの機種でのインストール]]から。
+[[Virus_Den|ウイルスの庭]]で仲間を育てられます。ほかに何を引き継げるかは[[Unlocks|開くもの]]へ。
 
 </section>
 <section class="mp-box">

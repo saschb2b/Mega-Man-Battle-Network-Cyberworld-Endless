@@ -2,7 +2,7 @@
 title: Frequently asked questions
 summary: Short answers to the questions players ask most about Cyberworld Endless, each with the article that holds the answer in full.
 categories: Project
-sources: docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
 redirects: FAQ
 hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game that will not start is under [[Troubleshooting]].
 ---
@@ -98,7 +98,7 @@ Souls need the Battle Network 5 ROM beside BN6's, and a run that plays a Soul fo
 
 ## How do I get more Virus Data for the Virus Battler?
 
-From Rare viruses in a run's ordinary battles, not from the Battler. The first Battler a profile meets gives the BtlrCard with Mettaur and Gunner on it; from then on every Rare virus deleted in any run adds its family to the card for good, 27 families in all. Rares come from act 3 on, in about three battles in a hundred. The sparring HeelNavi in Lan's HP lets the card's viruses try any Battler's pairs with nothing at stake. See [[Virus_Battler]].
+The first [[Virus_Battler]] gives you the BtlrCard with Mettaur and Gunner. From act 3, win ordinary battles against Rare or Rare 2 viruses to collect up to 27 families. In the [[Virus_Den]] you can raise a partner and call it into battle with a VP chip.
 
 ## Can friends race the same net?
 

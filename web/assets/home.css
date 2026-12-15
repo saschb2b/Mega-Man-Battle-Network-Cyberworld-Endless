@@ -162,7 +162,7 @@
 	text-decoration: none;
 	font: 600 clamp(1.05rem, 1.65vw, 1.48rem)/1.2 var(--pixel);
 }
-.scenes nav img { width: 24%; height: auto; aspect-ratio: 3 / 2; }
+.scenes nav img { width: 20%; height: auto; aspect-ratio: 3 / 2; }
 .scenes nav a:hover { background: #106078; }
 .scenes nav a[aria-current] { background: #007947; border-color: #42eb8c; text-shadow: 1px 2px #00314a; }
 .scenes nav a[aria-current]::before {
@@ -218,6 +218,8 @@
 	.scenes nav a { padding: 5px 4px; gap: 8px; font-size: clamp(0.9rem, 3.8vw, 1.1rem); }
 	.scenes nav a:lang(ja) { font-size: clamp(0.78rem, 3.4vw, 1rem); }
 	.scenes nav img { width: 30%; }
+	.scenes nav a:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+	.scenes nav a:first-child:nth-last-child(odd) img { width: 14%; }
 	.scenes nav a[aria-current]::after { display: none; }
 	.scenes article { scroll-margin-top: 100px; }
 	.scenes video { border-width: 7px; border-image-width: 7px; }

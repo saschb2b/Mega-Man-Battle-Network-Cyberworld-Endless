@@ -1,20 +1,20 @@
 ---
 title: 開くもの
-summary: Cyberworld Endlessのランが次のランに残すもの。強さではなく選択肢で、それぞれ何をすれば開き、何が手に入るかの一覧。
+summary: ランをまたいで残るものの一覧。初期設定の選択肢、仲間にしたウイルス、育てたパートナーの姿など。
 categories: Between_runs
-sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
+sources: CHANGELOG.md, docs/game/virus-partner.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
 redirects: Meta, Carries_over, What_carries_over
 hatnote: これらを全部しまっているファイルについては[[Profiles|プロフィール]]へ。
 image: shots/shelf-open.png
 caption: JACK-IN SETUPのRUNページ。これまでのランで開いたものから、今回のランの分を選ぶ
 infobox:
   種類: ランをまたいで残るもの
-  決まり: 強さではなく選択肢
+  パートナー: 覚えた姿を引き継ぐ
   選ぶ場所: 2回目のランから、NEW GAMEのあとのJACK-IN SETUP
   保存先: [[Profiles|プロフィール]]
   登場: {{v|0.2.0}}
 ---
-**開くもの**（アンロック）は、1回の[[Run|ラン]]が次のランに残すものです。ロックマンの強さは、どのランも最初と同じ。前のランが開くのは選択肢、つまり別の始め方や別の探しものであって、強さではありません。
+**開くもの**（アンロック）は、前の[[Run|ラン]]で増えた選択肢です。ロックマン自身は毎回初期状態に戻ります。[[Virus_Den|ウイルスの庭]]で育てた仲間は成長を引き継ぎ、覚えた姿を選んで次のランに連れていけます。
 
 このページは、ランをまたいで残るものをまとめます。ランの準備で選ぶもの、[[Profiles|プロフィール]]がどのランにも持たせるもの、場所とトロフィー、そして最初から開いているスイッチの順に並べます。今週の[[DeepNet|ディープネット]]へのダイブは別あつかいで、標準の準備で始まり、ここにあるものを何も開きません。
 
@@ -44,7 +44,7 @@ infobox:
 | スピン | 1ランに1つ。レイヤー4〜8のどこかの青い[[Mystery_Data|ミステリーデータ]]に、まだ持っていない色のスピンが入っている | 以後のランで、その色のプログラムをナビカスのボード上でLとRで回せる。全部で6色 |
 | 圧縮コード | ナビカスで一度入力したコード | そのプログラムは、どのランでも圧縮済み。パパのメール「Compression」に、わかっているコードが並ぶ |
 | タッグチップ | 炎山に最初に認められる（[[Rival|ライバル]]） | 以後のランで、エグゼ6のタッグチップが使える |
-| BtlrCardのウイルス | レアウイルスをデリートするたびに1種類。どのランでもよい（メットールとガンナーは最初から） | どの[[Virus_Battler|ウイルスバトラー]]でも使える。バトラー専用。[[Lan's_HP|熱斗のHP]]の練習相手のヒールナビとの練習でも |
+| BtlrCardのウイルス | 最初の[[Virus_Battler|ウイルスバトラー]]からメットールとガンナーを入手。新しい種族のレアかレア2に勝つと追加 | 連戦や練習に参加。[[Virus_Den|ウイルスの庭]]で育てるとロックマンの仲間に |
 | 保管したチップの種類 | 1種類のチップを、そのすべてのコードでパパの研究室に送る（[[Chip_archive|チップアーカイブ]]） | 10種類から、最初のレイヤーの贈り物にアーカイブのチップが出る。25種類から2枚、50種類から3枚のパック |
 | ナビコード | [[Guardians|ガーディアン]]として同じナビを2回デリートする | そのナビのコードで封じられたゲートが、どのランでも開く。奥でそのナビのSPが待っていて、勝てばSPのチップ |
 | DarkPass | シークレットエリアをクリアする | 短いネットから、ウラインターネットへの闇の道 |
@@ -121,3 +121,4 @@ LかRでRESULTとRECORDSを切り替えます。RECORDSにはシード、ライ�
 - {{v|0.25.0}}：チップアーカイブ。入力したシードのランは切り離される。FORMの行とソウルのフォーム。Breakerのフォルダ。
 - {{v|0.26.0}}：Seasonalの設定とHolidayパレットを追加。
 - {{v|0.27.0}}：解放がないときはRECORDSに設定を表示。リンク中継器に出会うとバトルラボでReal-Opが開く。
+- {{v|0.29.0}}：ウイルスのお世話、エサ、バトルの実績、進化させた姿をランをまたいで保存。

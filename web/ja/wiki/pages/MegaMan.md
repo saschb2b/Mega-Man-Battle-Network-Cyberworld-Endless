@@ -2,7 +2,7 @@
 title: ロックマン
 summary: Cyberworld Endlessのロックマンは、どのランも最初と同じ強さで始まり、ランの中でだけ強くなります。HPメモリ、ナビカスタマイザー、フォルダ、クロス、獣化、ソウルがその道です。
 categories: MegaMan
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/navicust.md, docs/game/meta/overview.md, docs/game/meta/forms-screen.md, docs/game/meta/souls.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/looks.md, docs/game/fidelity.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/progression/structure.md, docs/game/navicust.md, docs/game/meta/overview.md, docs/game/meta/forms-screen.md, docs/game/meta/souls.md, docs/game/meta/beastout-cybeast.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/looks.md, docs/game/fidelity.md
 redirects: Mega_Man, Getting_stronger
 hatnote: このページは、ランの中でロックマンがどう強くなるかについてです。ランをまたいで残るものは[[Unlocks|開くもの]]へ。
 image: shots/pick-gift.png
@@ -35,7 +35,7 @@ infobox:
 
 ## ランをまたいで残るもの
 
-強さは何も残りません。新しいランは新しいゲームです。HPメモリもプログラムもチップもクロスもソウルも持ち越しません。プロフィールに残るのは、知識と選択肢です。
+ロックマン自身は初期HPと新しいフォルダでランを始めます。[[Virus_Den|ウイルスの庭]]で育てた仲間は、覚えた姿を引き継げます。プロフィールには、ほかにも次の選択肢や記録が残ります。
 
 - 開いた[[Starting_folders|初期フォルダ]]。その1つがランの最初のフォルダになります。
 - ガーディアンとして倒したナビのクロスを、最初のバトルから持っていくこと（[[Crosses#Starting_in_a_Cross|クロスで始める]]）。

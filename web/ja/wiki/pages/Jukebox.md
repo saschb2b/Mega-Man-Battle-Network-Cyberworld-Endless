@@ -1,6 +1,6 @@
 ---
 title: ジュークボックス
-summary: ジュークボックスでは、ミステリーデータから集めた曲をPETやウイルスのすみかで聴ける。
+summary: ジュークボックスでは、ミステリーデータから集めた曲をPETやウイルスの庭で聴ける。
 categories: PET
 sources: docs/GUIDE.md, docs/game/pet.md, docs/game/virus-partner.md, src/jukebox/album.c, docs/code/gfx-and-audio.md, docs/multirom/music.md, docs/research/sources.md, src/jukebox/jukebox_text.c
 redirects: Music_player, Sound_test
@@ -32,9 +32,9 @@ infobox:
 
 どの曲も、プレイヤーのROMから、カートリッジが鳴らすとおりに、エグゼ6自身のサウンドエンジンで鳴らします。ダウンロードに音楽は入っていません。
 
-## ウイルスのすみかで聴く
+## ウイルスの庭で聴く
 
-BtlrCardを手に入れたら、熱斗のHPにいるメットールに話しかけると、ウイルスのすみか（Virus Den）に行けます。木のそばにあるジュークボックスの前でAを押して曲を選ぶと、リストが閉じて、近くのウイルスたちがリズムに合わせて体を揺らします。その曲が大好きなウイルスがいれば、駆け寄ってきて、頭の上にハートを浮かべながらひときわ高く跳びます。メットールには「Green Town」、ガンナーには「Virus Busting」をかけてみてください。
+BtlrCardを手に入れたら、熱斗のHPにいるメットールに話しかけると、[[Virus_Den|ウイルスの庭]]に行けます。木のそばにあるジュークボックスの前でAを押して曲を選ぶと、リストが閉じて、近くのウイルスたちがリズムに合わせて体を揺らします。その曲が大好きなウイルスがいれば、駆け寄ってきて、頭の上にハートを浮かべながらひときわ高く跳びます。メットールには「Green Town」、ガンナーには「Virus Busting」をかけてみてください。
 
 左右またはLとRで曲を切り替えます。Bで曲を止めて、その場でLを押すと、踊っていたウイルスのカードが開きます。**Diary**には、最後に踊った曲の名前が残ります。
 

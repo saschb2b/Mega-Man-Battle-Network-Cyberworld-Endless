@@ -2,7 +2,7 @@
 title: ウイルスバトラー
 summary: ウイルスバトラーは、エグゼ6のミニゲームをランの中の賭けにしたもの。脇道の先のバトラーのプログラムくんにゼニーを賭け、1勝するたびに、賞金を受け取るか続けるかを選びます。
 categories: Events, Set_pieces
-sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
+sources: docs/game/virus-partner.md, CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
 redirects: Virus_Battlers, BtlrCard
 image: clips/vb-fight.gif
 caption: 1戦：プレイヤーのウイルスが相手の2体と勝手に戦い、ロックマンはフィールドの外
@@ -28,7 +28,7 @@ infobox:
 
 ## カード
 
-プロフィールが最初に会ったバトラーは、BtlrCardをくれます。メットールとガンナーのデータが入っていて、ルールを1度だけ説明します。それからカードは、[[Library|ライブラリ]]と同じくプロフィールのものです。どのランでも、レアウイルスをデリートするたびにその種類が加わり（エグゼ6の「You got new Virus Data」）、そのあとのすべてのランで使えます。カードには27種類が入るので、最初の2種類のあと、見つけるのは25種類です。カードのウイルスは、バトラーと熱斗のHPでの[[#Practice|練習]]のほかでは何もしません。
+初めて出会うバトラーから、メットールとガンナーが入ったBtlrCardをもらいます。通常のバトルで新しい種族のレアかレア2に勝つと、その種族がカードに加わり、次のランにも残ります。全27種族が連戦や[[#Practice|練習]]に参加でき、[[Virus_Den|ウイルスの庭]]で育てた仲間はロックマンと一緒に戦えます。
 
 ウイルスデータは、ランのふつうのバトルで出会うそのレアウイルスからだけ手に入ります。バトラーの試合では増えません。レアウイルスは幕3から、100回のバトルに約3回出ます（[[Viruses]]）。
 
@@ -64,7 +64,7 @@ infobox:
 
 次の2体は選ぶ前に見えるので、リスクは分かったうえで取れます。*w*勝して降りると、賭け金の*w* + 1倍。続けて得になるのは、次の試合に勝てる確率が (*w* + 1) / (*w* + 2) より高いときです。1勝のあとなら3回に2回、2勝のあとなら4回に3回。
 
-メットールとガンナーだけのカードは負けるほうが多いので、早めに降りましょう。何回ものランで育てたカードなら、同じバトラーが長い連戦の賞金になります。カードを育てる意味はそこにあります。ランの選択肢は増えますが、バトラーの外での強さは増えません。
+メットールとガンナーだけのうちは、早めに賞金を受け取るのが無難です。仲間が増えると、次の相手に合わせて組み合わせを選べるようになります。
 
 ## 練習
 

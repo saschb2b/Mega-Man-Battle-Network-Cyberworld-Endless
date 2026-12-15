@@ -2,7 +2,7 @@
 title: Virus Battler
 summary: The Virus Battler is BN6's own minigame as a wager in a run: a Battler Mr.Prog at a side path's end takes a stake of zenny, and after each round won the player takes the pot or fights on.
 categories: Events, Set_pieces
-sources: CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
+sources: docs/game/virus-partner.md, CHANGELOG.md, docs/releases/v0.25.0.md, docs/world/level-design/virus-battler.md, docs/game/economy/virus-battler-stake.md, docs/rom/virus-battler.md, docs/GUIDE.md, src/emu/bn6_battler.h
 redirects: Virus_Battlers, BtlrCard
 image: clips/vb-fight.gif
 caption: A round: the player's viruses fight his pair on their own, MegaMan off the field
@@ -28,7 +28,7 @@ He takes the end of a side path, off the way, as BN6's Battlers stand, and he we
 
 ## The card
 
-The first Battler a profile meets gives the BtlrCard, with Mettaur's and Gunner's data on it and his rules said once. From then on the card is the profile's, like the [[Library]]: every Rare virus deleted in any run adds its family (BN6's "You got new Virus Data"), and every run after has all of them. The card holds 27 families, so 25 are left to find after the first two. The viruses on it do nothing outside the Battler and the [[#Practice|practice]] at home.
+The first Battler gives MegaMan the BtlrCard with Mettaur and Gunner. Winning an ordinary battle against a new Rare or Rare 2 family adds it to the card for good. All 27 families can fight in a series, join [[#Practice|practice]] or move into the [[Virus_Den]], where MegaMan can raise one to fight beside him.
 
 Virus Data comes only from those Rares, met in a run's ordinary battles; the Battler's own rounds add none. Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
 
@@ -64,7 +64,7 @@ Each stake is that Battler's repeat prize in BN6, and each round a fixed pair of
 
 The next pair is shown before each choice, so the risk is known when it is taken. Cashing out after *w* wins pays *w* + 1 stakes. Fighting on is worth it where the next round is won more often than (*w* + 1) in (*w* + 2): two times in three after the first win, three in four after the second.
 
-A card of Mettaur and Gunner loses more than it wins and should stop early. A card grown over many runs turns the same Battler into a long series' pot, which is what a full card is for: it adds choices to a run, never power outside him.
+With only Mettaur and Gunner, it pays to take the pot early. A larger collection gives MegaMan more ways to counter the next pair.
 
 ## Practice
 

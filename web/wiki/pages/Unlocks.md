@@ -1,20 +1,20 @@
 ---
 title: Unlocks
-summary: What a run of Cyberworld Endless leaves for the next: options and never power, each unlock with what opens it and what it gives.
+summary: What carries over between runs, including starting options, collected viruses and the forms each partner has earned.
 categories: Between_runs
-sources: docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
+sources: CHANGELOG.md, docs/game/virus-partner.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/meta/overview.md, docs/game/meta/design.md, docs/game/meta/decisions.md, docs/game/meta/phase-two.md, docs/game/meta/shelf.md, docs/game/meta/extras.md, docs/game/meta/all-star-helper.md, docs/game/meta/beastout-helper.md, docs/game/meta/spins.md, docs/game/meta/compression-codes.md, docs/game/meta/reg-memory-and-tagchips.md, docs/game/meta/what-megaman-knows.md, docs/game/meta/weekly-net.md, docs/game/meta/forms.md, docs/game/looks-earning.md, docs/game/battle-lab.md, src/core/meta.h, src/core/meta.c
 redirects: Meta, Carries_over, What_carries_over
 hatnote: For the file that keeps all of this, see [[Profiles]].
 image: shots/shelf-open.png
 caption: The JACK-IN SETUP's RUN page, where a run chooses among what earlier runs opened
 infobox:
   Kind: What carries over between runs
-  Rule: Options, never power
+  Partner: Keeps its learned forms
   Chosen at: The JACK-IN SETUP, after NEW GAME from the second run
   Kept in: The [[Profiles|profile]]
   Since: {{v|0.2.0}}
 ---
-**Unlocks** are what a [[Run|run]] leaves behind for the ones after it. MegaMan starts every run as strong as the first time: what earlier runs open is options, a different way to start or a different thing to look for, and never power.
+**Unlocks** are the choices a [[Run|run]] opens for later runs. MegaMan starts fresh each time. A partner raised in the [[Virus_Den]] keeps its growth and can start the next run in any form it has earned.
 
 This page goes through what carries over between runs: the run's setup, what the [[Profiles|profile]] keeps for every run, the places and trophies, and the switches that were never locked. A dive of the week's [[DeepNet]] stands apart both ways: it starts from a standard setup and opens nothing here.
 
@@ -44,7 +44,7 @@ These need no choice: once the profile has them, every later run does.
 | The Spins | One a run: a blue [[Mystery_Data]] on a layer from 4 to 8 holds a Spin of a colour the profile lacks | That colour's programs turn with L and R on the NaviCust's board, in every run after. Six in all |
 | Compression codes | A code entered once on the NaviCust | Its program comes compressed in every run; Dad's Compression mail lists the codes known |
 | TagChips | Chaud's first clearance ([[Rival]]) | BN6's TagChip system in later runs |
-| The BtlrCard's viruses | Each Rare virus deleted, in any run (Mettaur and Gunner are on it from the start) | Yours at every [[Virus_Battler]], for the Battlers alone, and at the sparring HeelNavi's practice in [[Lan's_HP]] |
+| The BtlrCard’s viruses | The first [[Virus_Battler]] gives Mettaur and Gunner. Win against new Rare or Rare 2 families to add them. | Battler rounds, practice and [[Virus_Den|partners]] who fight beside MegaMan |
 | Archived chip kinds | A spare chip sent to Dad's lab in each of a kind's codes ([[Chip_archive]]) | From ten kinds, the first layer's gift offers a chip from the archive; a pack of two from 25, of three from 50 |
 | A NaviCode | A [[Guardians|guardian]] deleted twice as a guardian | Every gate sealed with his code opens, in every run: his SP waits behind it, and the win pays his SP chip |
 | The DarkPass | The Secret Area cleared | The short net's dark way into the Undernet |
@@ -121,3 +121,4 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.25.0}}: the chip archive; a typed seed's run kept apart; the FORM row and its Soul forms; the Breaker folder.
 - {{v|0.26.0}}: the Seasonal switch and the Holiday palette.
 - {{v|0.27.0}}: RECORDS shows the setup when nothing unlocked. Meeting a Link Relay opens Real-Op in the Battle Lab.
+- {{v|0.29.0}}: Virus Pets keep their care, food, battle feats and evolved forms across runs.

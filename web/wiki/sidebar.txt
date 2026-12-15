@@ -8,7 +8,7 @@ Gameplay | ゲームプレイ
 MegaMan | ロックマン
   MegaMan, NaviCust, Folder, Crosses, Souls, Forms
 World | 世界
-  Areas, Home, Central_Town, Lan's_HP, Nest, Secret_Area
+  Areas, Home, Central_Town, Lan's_HP, Virus_Den, Nest, Secret_Area
 Chips and foes | チップと敵
   Chips, Program_Advances, Viruses, Guardians, Super_bosses, Team_ProtoMan
 Events | イベント

@@ -85,7 +85,7 @@ Talked to, the keeper says where the gate leads and changes it: the official Squ
 
 ## The Virus Den
 
-The [[Virus_Battler]] gives MegaMan the BtlrCard. The last lower branch before the pink pad then grows into a landing with a blue ring beside Mettaur. Follow **To Virus Den** onto the ring, or talk to Mettaur. The matching ring on the grass and R both return MegaMan to that landing. Visiting the den leaves every route available.
+The [[Virus_Battler]] gives MegaMan the BtlrCard. The last lower branch before the pink pad then grows into a landing with a blue ring beside Mettaur. Follow **To Virus Den** onto the ring, or talk to Mettaur. The matching ring on the grass and R both return MegaMan to that landing. In the [[Virus_Den]], choose a partner and raise its forms across runs.
 
 ## Others who stand there
 

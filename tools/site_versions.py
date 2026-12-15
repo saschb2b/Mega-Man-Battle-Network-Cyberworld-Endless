@@ -14,6 +14,7 @@ A page that only names the newest release (STAMPED: the home and press pages
 in both languages) takes its marks alone (stamp): <!-- versions:newest -->,
 <!-- versions:date --> the day it came out, <!-- versions:count --> how many
 releases there have been and <!-- versions:first --> the first one's day.
+<!-- versions:preview:X.Y.Z --> labels a preview until that release ships.
 
 A release's notes name their pictures by paths relative to docs/releases/,
 which tools/release_notes.py turns into the tag's raw files for GitHub. Here
@@ -302,7 +303,13 @@ def stamp(text, lang, rels=None):
     for mark, words in (('newest', rels[0]['version'] if rels else ''), ('date', day(rels[0]) if rels else ''),
                         ('count', str(len(rels))), ('first', day(rels[-1]) if rels else '')):
         text = text.replace(f'<!-- versions:{mark} -->', words)
-    return text
+
+    def preview(m):
+        if rels and version_key(rels[0]['version']) >= version_key(m[1]):
+            return ''
+        return f'<strong>{m[1]}で登場予定</strong> ' if lang == 'ja' else f'<strong>Coming in {m[1]}</strong> · '
+
+    return re.sub(r'<!-- versions:preview:(\d+\.\d+\.\d+) -->', preview, text)
 
 
 def fill(template, lang, rels=None):

@@ -2,7 +2,7 @@
 title: Profiles
 summary: A profile is the record the game keeps beside the run's save: what the player has opened, collected and done over every run.
 categories: Between_runs
-sources: docs/GUIDE.md, docs/engine/saves.md, docs/game/meta/overview.md, docs/game/meta/weekly-net.md, docs/game/meta/what-megaman-knows.md, docs/game/battle-lab.md, docs/game/pet.md, docs/game/rival.md, src/core/save.h
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/engine/saves.md, docs/game/meta/overview.md, docs/game/meta/weekly-net.md, docs/game/meta/what-megaman-knows.md, docs/game/battle-lab.md, docs/game/pet.md, docs/game/rival.md, src/core/save.h
 redirects: Profile
 hatnote: For the run's own save and moving saves between systems, see [[Saves]].
 image: shots/title-best.png
@@ -32,7 +32,7 @@ The highest [[Threat|threat]] rung open, the [[Starting_folders|starting folders
 | NaviCust programs | Every program he has run with; later runs' vendors list two first |
 | Spins | The colours found, of six |
 | Compression codes | Every code entered, applied as each run begins |
-| The BtlrCard | The virus families on it, for the [[Virus_Battler]] |
+| The BtlrCard | Families for the [[Virus_Battler]] and each partner’s progress and forms in the [[Virus_Den]] |
 | Palettes and looks | The palettes owned and the three looks kept ([[Colours]]) |
 
 ### Battle data

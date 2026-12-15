@@ -34,7 +34,7 @@ Each song is played from the player's ROM as the cartridge plays it, by BN6's ow
 
 ## In the Virus Den
 
-With the BtlrCard, talk to Mettaur in Lan's HP. Press A at the cabinet beside the trees and pick a song. The list closes as the music starts. Nearby viruses bob along. If the song's biggest fan lives in the den, it runs over and jumps higher, with hearts above its head. Try Green Town with Mettaur or Virus Busting with Gunner.
+With the BtlrCard, talk to Mettaur in Lan's HP to enter the [[Virus_Den]]. Press A at the cabinet beside the trees and pick a song. The list closes as the music starts. Nearby viruses bob along. If the song's biggest fan lives in the den, it runs over and jumps higher, with hearts above its head. Try Green Town with Mettaur or Virus Busting with Gunner.
 
 Left and Right or L and R change the song. Press B to stop it, then L at the cabinet to see the dancer's card. Its **Diary** records the last song it danced to.
 
