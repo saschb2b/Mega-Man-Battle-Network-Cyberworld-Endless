@@ -160,8 +160,9 @@ Otherwise it stays on the lawn and the card says where the chip went.
 The player can move on at any point in the sequence.
 
 **VP** means **Virus Pet**. The [eight-cell name](../multirom/chip-registry.md#a-name-in-eight-cells)
-ends in VP in ChipFolder, the Pack and battle. The chip code stays in
-its own cell. A VP tab on the picture matches the tiny chip in the hand.
+has V above P in one cell, like ProtoMn's EX. The family has seven cells
+and the code keeps its own column in ChipFolder, the Pack and battle.
+A heart marks the chip in the list and the hand. Its picture stays clear.
 The card spells out Virus Pet, shows the form, call time and current HP,
 and says Resting while the partner is down. Its history lives in Diary.
 
@@ -231,8 +232,8 @@ exits, changes partners and saves on the lawn. Two wins leave Mettaur
 at V1. Care and gifts on another visit unlock its V2 reveal. Check the
 Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
 a toy left through a Guardian fight, two dances and a full lawn.
-`team-editor` moves MetaurVP B into the Pack and back to the top of
-the folder through the native editor. Switching to GunnerVP C keeps
+`team-editor` moves Mettaur[VP] B into the Pack and back to the top of
+the folder through the native editor. Switching to Gunner[VP] C keeps
 its place and leaves the total at 31 chips. `team-pack` fills the Mega
 slots. `team-star` checks the wildcard choice across runs.
 `tests/test_core.c` exercises both evolution branches and the VP card.

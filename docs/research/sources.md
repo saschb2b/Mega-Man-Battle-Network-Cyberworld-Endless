@@ -198,6 +198,16 @@ four a code the pack lacks. The project's traders follow it since issue
 
 ## A chip's name in eight cells (issue #732)
 
+**Verified in Gregar USA, 15 December 2026.** The owner suggested
+matching the VP call suffix to EX. Put chip 225 B in the first position
+and open ChipFolder. ProtoMn's EX stacks two small capitals in one
+cell. Its height matches the version cells RV and SP. See the [font
+measurement](../rom/graphics.md) for the rows. VP is our addition.
+The Gregar chip and enemy names, chip descriptions, item and NaviCust
+names were scanned up to their archives' entry counts. None used
+`0x45`, the code after the five marks. This check covers those US
+archives only.
+
 **Verified in the ROMs** (21 November 2026): BN5 Team Colonel writes its
 DS mark as one glyph, code 0x9F, in all thirteen DS Navi chips' names
 (BN5's 244-280, every third; its font compared with BN6's glyph for glyph

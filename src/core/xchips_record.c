@@ -7,59 +7,30 @@
 
 #include "bytes.h"
 
-/* The partner mark in a 4bpp chip tile. Use the PET capitals' thick
- * strokes, with a little more height for the small hand icon. */
-static void pixel(uint8_t *out, int stride, int x, int y, int ink) {
-	int tile = (y / 8) * stride + x / 8;
-	uint8_t *p = out + tile * 32 + y % 8 * 4 + x % 8 / 2;
-	int shift = (x & 1) * 4;
-	*p = (uint8_t)((*p & ~(15 << shift)) | (ink << shift));
-}
-
-static void vp_stamp(uint8_t *out, int stride, int top, int dark, int light) {
-	static const char *const vp[] = {
-		"##..##.#####.", "##..##.##..##", "##..##.##..##", "##..##.#####.",
-		".####..##....", ".####..##....", "..##...##...."
+/* A heart in the centre of an ordinary chip. Leave both frames of
+ * the player's icon in place. The small shine sits on the left lobe.
+ * The 4bpp tiles are two across. See docs/rom/graphics.md. */
+void xrec_heart_icon(uint8_t *out) {
+	static const char *const heart[] = {
+		"888888888888",
+		"886668866688",
+		"863336633568",
+		"861134645568",
+		"861444445568",
+		"864444455568",
+		"886444555688",
+		"888644556888",
+		"888864568888",
+		"888886688888",
+		"888888888888",
+		"888888888888",
 	};
-	for (int y = 0; y < 9; ++y)
-		for (int x = 0; x < 16; ++x) {
-			bool ink = y && y < 8 && x && x < 14 && vp[y - 1][x - 1] == '#';
-			pixel(out, stride, x, top + y, ink ? light : dark);
+	for (int y = 2; y < 14; ++y)
+		for (int x = 2; x < 14; x += 2) {
+			int tile = 2 * (y / 8) + x / 8;
+			const char *p = heart[y - 2] + x - 2;
+			out[tile * 32 + y % 8 * 4 + x % 8 / 2] = (uint8_t)((p[0] - '0') | ((p[1] - '0') << 4));
 		}
-}
-
-void xrec_vp_icon(uint8_t *out) {
-	/* The folder card's cut corner and contacts, in the icon palette. */
-	for (int y = 0; y < 16; ++y)
-		for (int x = 0; x < 16; ++x) {
-			int ink = x + y < 3 ? 0 : x + y == 3 || y == 0 || !x || x == 15 || y == 15 ? 9 : 8;
-			if (y >= 12 && y < 15 && x && x < 15) ink = x % 3 == 0 ? 6 : 8;
-			pixel(out, 2, x, y, ink);
-		}
-	/* The icon outline fades in the Custom hand. Keep the letters on ink. */
-	vp_stamp(out, 2, 3, 7, 1);
-}
-
-static int brightness(const uint8_t *pal, int index) {
-	int c = get16(pal + index * 2);
-	return 3 * (c & 31) + 6 * (c >> 5 & 31) + (c >> 10 & 31);
-}
-
-void xrec_vp_picture(uint8_t *out, const uint8_t *const palettes[], int count) {
-	/* Maximise the weakest contrast. Index zero is transparent. */
-	int best = -1, dark = 1, light = 2;
-	for (int a = 1; a < 16; ++a)
-		for (int b = 1; b < 16; ++b) {
-			int floor = 311;
-			for (int k = 0; k < count; ++k) {
-				int d = brightness(palettes[k], b) - brightness(palettes[k], a);
-				if (d < floor) floor = d;
-			}
-			if (floor > best) { dark = a; light = b; best = floor; }
-		}
-	vp_stamp(out, 7, 0, dark, light);
-	for (int i = 0; i < 16; ++i) pixel(out, 7, i, 9, light);
-	for (int i = 0; i < 9; ++i) pixel(out, 7, 16, i, light);
 }
 
 int xrec_icon_element(int bn5) {

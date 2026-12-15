@@ -32,6 +32,7 @@ def call(chip, after):
     ]
 
 
+# Like the game's five version marks, VP travels as one byte (6) in a name.
 EDIT = ('do', 'press START; wait 48; press A; wait 68; press A; wait 48; press A; wait 60')
 CLOSE = ('do', 'press B; wait 52; press B; wait 52; press B; wait 45')
 BANK = [('do', 'place 9 -33 1; wait 30'), ('expect', 'pond~bank 1')]
@@ -75,10 +76,10 @@ MANY = {
             CLOSE, ('do', 'press L; wait 35'), ('expect', 'team~card slot -1 equipped 0'),
             ('do', 'press B; wait 30'), EDIT,
             ('do', 'press A; wait 20; press RIGHT; wait 38; press A; wait 28; press LEFT; wait 36'),
-            CLOSE, ('expect', 'folder~first MetaurVP B'),
+            CLOSE, ('expect', 'folder~first Mettaur\x06 B'),
             ('do', 'press L; wait 29'), ('expect', 'team~card slot 0 equipped 1 entry 1792'),
             ('do', 'press RIGHT; wait 12; press A; wait 17; press RIGHT; wait 10; press A; wait 85'),
-            ('expect', 'folder~first GunnerVP C'), ('expect', 'chips=31'),
+            ('expect', 'folder~first Gunner\x06 C'), ('expect', 'chips=31'),
         ],
     ),
     'team-pack': dict(

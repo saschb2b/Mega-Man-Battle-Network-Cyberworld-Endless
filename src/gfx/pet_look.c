@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "chips.h"
 #include "minifont.h"
 #include "pixfont.h"
 #include "platform.h"
@@ -477,14 +478,16 @@ static bool runs_built;
 static void build_runs(void) {
 	runs_built = true;
 	uint32_t glyphs = rom_off(BN6_CHAT_FONT), wide = rom_off(BN6_CHAT_FONT_WIDTHS);
+	uint8_t vp[0x60];
+	chips_vp_mark(vp, true);
 	int n = 0;
 	for (int ch = 0; ch < 128; ++ch) {
 		run_first[ch] = (uint16_t)n;
 		int code = ch ? text_code((unsigned char)ch) : -1;
 		if (code < 0) continue;
-		int w = R.data[wide + (uint32_t)code];
+		int w = ch == CHIPS_VP_MARK ? 8 : R.data[wide + (uint32_t)code];
 		run_w[ch] = (uint8_t)(w > 16 ? 16 : w);
-		const uint8_t *g = R.data + glyphs + (uint32_t)code * 0x60;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp : R.data + glyphs + (uint32_t)code * 0x60;
 		for (int y = 0; y < 12; ++y)
 			for (int x = 0; x < run_w[ch];) {
 				int v = x & 1 ? g[y * 8 + x / 2] >> 4 : g[y * 8 + x / 2] & 15;

@@ -6458,9 +6458,14 @@ static void test_name_cells(void) {
 	n = xchips_cells_fit(5, 247, b, cells_codes("ColonelDS", b, sizeof b));
 	rom_text_bytes(b, n, ascii, sizeof ascii);
 	CHECK(!strcmp(ascii, "ColonlDS"), "names' cells: BN5's 247 fitted to %s", ascii);
-	n = xchips_cells_fit(6, 1, b, cells_codes("MettaurVP", b, sizeof b));
-	rom_text_bytes(b, n, ascii, sizeof ascii);
-	CHECK(n == BN6_CHIP_NAME_CELLS && !strcmp(ascii, "MetaurVP"), "names' cells: Mettaur's VP suffix in the list (%s)", ascii);
+	n = cells_codes("Mettaur", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 1, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: Mettaur and the one-cell VP mark");
+	n = cells_codes("StarFish", b, sizeof b);
+	b[n++] = BN6_MARK_VP;
+	n = xchips_cells_fit(6, 16, b, n);
+	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: only the long name can lose a letter");
 	n = xchips_cells_fit(5, 280, b, cells_codes("DjangoDS", b, sizeof b));
 	CHECK(n == 8, "names' cells: a name of eight cut (%d bytes)", (int)n);
 }
@@ -6972,13 +6977,22 @@ static void test_chip_records(void) {
 		"three among them, the rest in order (%d %04X %04X %u)", taken, deck[1], deck[2], first);
 }
 
-/* The call's icon lives in the extra art. Its name stays put while the
+/* The shared heart lives in the extra art. Its name stays put while the
  * form, letter and health in the native card follow the active partner. */
 static void test_pet_card(void) {
 	int id = partner_chip(1, PET_RARE2);
+	uint8_t mark[BN6_CHIP_GLYPH];
+	uint8_t *font = R.data + rom_off(BN6_CHIP_FONT);
+	memset(font + BN6_MARK_RV * BN6_CHIP_GLYPH + 36, 1, 24);
+	memset(font + BN6_MARK_SP * BN6_CHIP_GLYPH + 36, 2, 24);
+	chips_vp_mark(mark, false);
+	CHECK(mark[11] == 0 && mark[12] == 1 && mark[35] == 1 && mark[36] == 2 && mark[59] == 2 && mark[60] == 0,
+		"chips: VP stacks the lower halves of RV and SP in one version cell");
 	uint32_t icon = get32(chips_record(id) + BN6_CHIP_ICON_PTR);
 	CHECK(icon >= CHIPS_ART && chips_bytes(icon, 128) && icon == get32(chips_record(partner_chip(23, PET_V1)) + BN6_CHIP_ICON_PTR),
-		"chips: Mettaur and Gunner have a shared VP icon");
+		"chips: Mettaur and Gunner share a heart icon");
+	CHECK(get32(chips_record(id) + BN6_CHIP_IMAGE_PTR) == get32(chips_record(1) + BN6_CHIP_IMAGE_PTR),
+		"chips: a call on an empty test drop table keeps the source picture");
 	CHECK(chips_call(id, 1, 150, 150) && chips_record(id)[BN6_CHIP_CODES] == 1, "chips: live call uses B");
 	char desc[64];
 	chips_desc_lines(id, desc, sizeof desc);

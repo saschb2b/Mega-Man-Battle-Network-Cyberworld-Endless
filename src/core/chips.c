@@ -27,7 +27,6 @@
 #define ICON_BYTES 0x80
 #define PICTURE_BYTES 0x540
 #define PALETTE_BYTES 0x20
-#define VP_ART_BYTES (ICON_BYTES + PARTNER_FAMILIES * PICTURE_BYTES)
 
 static struct {
 	int alias, alias_from;        /* chips_alias's */
@@ -316,8 +315,8 @@ static void call_text(Entries *e, int id, bool desc) {
 		char name[32] = "";
 		int ai = partner_ai(id);
 		enemy_name(partner_id(ai, PET_V1), name, sizeof name);
-		int n = ta_encode(name, b, (int)sizeof b - 2);
-		n += ta_encode("VP", b + n, 2);
+		int n = ta_encode(name, b, (int)sizeof b - 1);
+		b[n++] = BN6_MARK_VP;
 		entry_add(e, b, (uint32_t)xchips_cells_fit(6, ai, b, (size_t)n));
 		return;
 	}
@@ -446,7 +445,8 @@ static void call_record(int id, const uint8_t *table, uint8_t *out) {
 	if (!art) art = chips_call_drop(ai, PET_V1);
 	if (!art) art = 1;
 	memcpy(out, table + XREC_SIZE, XREC_SIZE);
-	memcpy(out + BN6_CHIP_ICON_PTR, table + XREC_SIZE * art + BN6_CHIP_ICON_PTR, 12);
+	put32(out + BN6_CHIP_ICON_PTR, CHIPS_FREE + M.len - ICON_BYTES);
+	memcpy(out + BN6_CHIP_IMAGE_PTR, table + XREC_SIZE * art + BN6_CHIP_IMAGE_PTR, 8);
 	memset(out, 0xFF, 4);
 	out[BN6_CHIP_CODES] = 0;
 	out[BN6_CHIP_LIBRARY_TYPE] = 1;
@@ -483,31 +483,14 @@ static void records_make(const uint32_t blank[3]) {
 	}
 }
 
-/* Only our call records point to the marked tiles. A family shares
- * its picture across forms, each keeping its native palette. Put these
- * last so the older chips keep every address a checkpoint can hold. */
-static void call_art(void) {
-	uint32_t at = M.len - VP_ART_BYTES;
-	xrec_vp_icon(M.img + at);
-	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
-		if (!partner_family(ai)) continue;
-		uint32_t dst = at + ICON_BYTES + (uint32_t)(ai - 1) * PICTURE_BYTES;
-		const uint8_t *pal[PARTNER_FORMS], *base = NULL;
-		int n = 0;
-		for (int f = PET_V1; f < PARTNER_FORMS; ++f) {
-			uint8_t *rec = M.img + XREC_SIZE * (uint32_t)partner_chip(ai, f);
-			put32(rec + BN6_CHIP_ICON_PTR, CHIPS_FREE + at);
-			const uint8_t *pic = chips_bytes(get32(rec + BN6_CHIP_IMAGE_PTR), PICTURE_BYTES);
-			const uint8_t *colors = chips_bytes(get32(rec + BN6_CHIP_PALETTE_PTR), PALETTE_BYTES);
-			if (!pic || !colors || (base && pic != base)) continue;
-			base = pic;
-			pal[n++] = colors;
-			put32(rec + BN6_CHIP_IMAGE_PTR, CHIPS_FREE + dst);
-		}
-		if (!base) continue;
-		memcpy(M.img + dst, base, PICTURE_BYTES);
-		xrec_vp_picture(M.img + dst, pal, n);
-	}
+/* Append one icon after all borrowed art. Every form keeps the
+ * picture and palette of its drop, exactly as they are in the ROM. */
+static void call_icon(void) {
+	uint8_t *out = M.img + M.len - ICON_BYTES;
+	const uint8_t *cannon = R.data + R.layout->chip_data + XREC_SIZE;
+	const uint8_t *plate = chips_bytes(get32(cannon + BN6_CHIP_ICON_PTR), ICON_BYTES);
+	if (plate) memcpy(out, plate, ICON_BYTES);
+	xrec_heart_icon(out);
 }
 
 static void sits_make(void) {
@@ -533,7 +516,7 @@ static bool make(void) {
 	const uint32_t blank[3] = { get32(table + BN6_CHIP_ICON_PTR), get32(table + BN6_CHIP_IMAGE_PTR), get32(table + BN6_CHIP_PALETTE_PTR) };
 	uint32_t art = art_plan(blank);
 	free(M.img);
-	M.len = CHIPS_ART - CHIPS_FREE + art + VP_ART_BYTES;
+	M.len = CHIPS_ART - CHIPS_FREE + art + ICON_BYTES;
 	M.img = calloc(M.len, 1);
 	if (!M.img) return false;
 	records_make(blank);
@@ -548,7 +531,7 @@ static bool make(void) {
 	put32(M.img + (CHIPS_TABLES - CHIPS_FREE) + 0x20u, get32(R.data + (BN6_CHIP_NAMES_REF_PACK + 4u + 8u - 0x08000000u)));
 	abc_make();
 	art_copy();
-	call_art();
+	call_icon();
 	sits_make();
 	return fit;
 }
@@ -585,11 +568,33 @@ bool chips_preset_nine(uint16_t e) {
 	return false;
 }
 
+/* The lower letters of RV and SP fit the two halves of EX. The
+ * battle font's marks start on row 3, the chat font's on row 1. */
+void chips_vp_mark(uint8_t *out, bool chat) {
+	const uint8_t *font = R.data + rom_off(chat ? BN6_CHAT_FONT : BN6_CHIP_FONT);
+	size_t bytes = chat ? 0x60 : BN6_CHIP_GLYPH;
+	size_t pitch = chat ? 8 : 4;
+	size_t lower = (chat ? 7 : 9) * pitch;
+	size_t rows = (chat ? 5 : 6) * pitch;
+	memset(out, 0, bytes);
+	memcpy(out + lower - 6 * pitch, font + BN6_MARK_RV * bytes + lower, rows);
+	memcpy(out + lower, font + BN6_MARK_SP * bytes + lower, rows);
+}
+
 void chips_name(int id, char *out, size_t n) {
 	uint32_t len;
 	if (id < 0 || id >= CHIPS_IDS || !ready()) { if (n) out[0] = 0; return; }
 	const uint8_t *s = text_of(id, false, &len);
 	rom_text_bytes(s, len, out, n);
+	/* Code 45 is special only in our call names. Other games keep
+	 * their own decoding of this cell. */
+	if (partner_ai(id) && n) {
+		size_t k = strlen(out);
+		if (k < len && s[k] == BN6_MARK_VP && k + 1 < n) {
+			out[k] = CHIPS_VP_MARK;
+			out[k + 1] = 0;
+		}
+	}
 }
 
 void chips_desc(int id, char *out, size_t n) {

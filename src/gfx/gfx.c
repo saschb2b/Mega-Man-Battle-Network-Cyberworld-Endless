@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn6_chips.h"
 #include "chips.h"
 #include "platform.h"
 #include "rom.h"
@@ -633,7 +634,8 @@ static void raw_fill(int x, int y, int w, int h, SDL_Color c) {
 /* ------------------------------------------------------------------ */
 /* Font: 8x16 cells at FONT_BASE + code * 64, two tones (fill, shade). */
 
-#define FONT_BASE 0x6B5A2C
+#define FONT_BASE rom_off(BN6_CHIP_FONT)
+static uint8_t vp_glyph[BN6_CHIP_GLYPH];
 #define FONT_TOP 2
 static SDL_Texture *font_tex;
 static uint8_t font_w[256];
@@ -646,7 +648,8 @@ static uint16_t glyph_texels[16 * 16 * 128];
 static uint16_t glyph_first[129];
 
 int text_code(unsigned char ch) {
-	if (ch >= 1 && ch <= 5) return 0x40 + ch - 1; /* version marks */
+	if (ch == CHIPS_VP_MARK) return BN6_MARK_VP;
+	if (ch >= 1 && ch <= 5) return BN6_MARK_RV + ch - 1; /* version marks */
 	if (ch == ' ') return 0;
 	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
 	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
@@ -700,16 +703,17 @@ static void font_texture(void) {
 }
 
 static void build_font(void) {
-	/* Atlas of 16x16 cells indexed by byte 0-127 (1-5 are version marks,
+	/* Atlas of 16x16 cells indexed by byte 0-127 (1-6 are version marks,
 	 * 32-127 ASCII). Fill is white so it can be tinted; shade stays dark. */
 	uint32_t *px = font_px;
 	memset(font_px, 0, sizeof font_px);
+	chips_vp_mark(vp_glyph, false);
 	for (int ch = 1; ch < 128; ++ch) {
-		if (ch > 5 && ch < 32) continue;
+		if (ch > CHIPS_VP_MARK && ch < 32) continue;
 		int code = text_code((unsigned char)ch);
 		int cell = ch;
 		if (code < 0) { font_w[ch] = 4; continue; }
-		const uint8_t *g = R.data + FONT_BASE + code * 64;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
 		/* (a narrow glyph stands in its 8-pixel cell with blank columns on
 		 * its left, BN6's l, i and ! three: drawn at their advance, those
 		 * read as a gap before it, "Co lone l's" (issue #145); each glyph
@@ -751,7 +755,7 @@ void text_draw_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade) 
 		unsigned char ch = (unsigned char)*s;
 		int code = ch < 128 ? text_code(ch) : -1;
 		if (code <= 0) continue;
-		const uint8_t *g = R.data + FONT_BASE + code * 64;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
 		for (int i = 0; i < 128; ++i) {
 			int row = i / 8 - FONT_TOP, ci = (i & 1) ? g[i / 2] >> 4 : g[i / 2] & 15, k = ci == 1 ? 0 : 1;
 			if (ci && row >= 0 && n[k] < 256) r[k][n[k]++] = (SDL_Rect){ x + i % 8, y + row, 1, 1 };
@@ -771,7 +775,7 @@ int text_width(const char *s) {
 	int w = 0;
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch == 0 || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch == 0 || ch >= 128) continue;
 		w += font_w[ch];
 	}
 	return w;
@@ -830,7 +834,7 @@ static SDL_Texture *line_tex(const char *s, int scale) {
 	int x = 0;
 	for (const char *p = s; *p; ++p) {
 		unsigned char ch = (unsigned char)*p;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
 			uint32_t v = font_texel(font_px[ty * 16 * 128 + ch * 16 + tx]);
@@ -876,7 +880,7 @@ void text_draw_scaled(int x, int y, const char *s, SDL_Color c, int align, int s
 	SDL_SetTextureAlphaMod(font_tex, c.a);
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		SDL_Rect src = { ch * 16, 0, 16, 16 };
 		SDL_Rect dst = { x, y, 16 * scale, 16 * scale };
 		SDL_RenderCopy(P.renderer, font_tex, &src, &dst);
@@ -897,7 +901,7 @@ static void raw_text(int x, int y, const char *s, SDL_Color c, int scale) {
 			for (int i = 0; i < 3; ++i) tone[k][i] = tone[k][i] * sa / 255;
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
 			const unsigned *t = tone[glyph_texels[k] >> 8];

@@ -819,7 +819,7 @@ take a turn when you have something to do at home.
   the two will invite you to its game there.
 
 You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
-(Virus Pet) at the end of its chip name and on the picture. **Team**
+(Virus Pet) stacked beside its name and a heart in your hand. **Team**
 equips it if there's room for a Mega. Otherwise it waits in the Pack.
 Move it in **ChipFolder**. A new partner takes the same place.
 

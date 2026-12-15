@@ -21,6 +21,11 @@
 #include "free_space.h"
 #include "xchips_registry.h"
 
+/* The call's one-cell version mark, after the five native marks.
+ * The letters come from the resident fonts in the player's ROM. */
+#define CHIPS_VP_MARK '\x06'
+void chips_vp_mark(uint8_t *out, bool chat);
+
 #define CHIPS_CALL_DESC 64
 int chips_call_drop(int ai, int form);
 /* Change the registry's one active call. Returns its live description
