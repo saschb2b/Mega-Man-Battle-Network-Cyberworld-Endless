@@ -78,6 +78,17 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Central Town in the snow (15 December 2026)
+
+**Verified for the outdoor entry path.** Searched bn6f's
+`maps/CentralTown/loader.s` and `data.s` for the map selection and event
+`A9B`, then followed the weather setup and scroll in `asm/asm03_2.s`.
+The event arms [falling snow on BG3](../rom/net-maps.md). The loader
+selects the map by group and number. No alternate snow-covered street
+or roof tiles turned up on that path. Checked the layer and its scroll
+in a live Gregar frame outside Lan's house. [December's settled
+snow](../game/seasons/december.md) is an adaptation of the regular town.
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

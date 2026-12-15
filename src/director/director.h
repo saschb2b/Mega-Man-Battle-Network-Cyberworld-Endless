@@ -49,6 +49,8 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
+/* Lan's footprints in December, on the exposed pavement. */
+void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */

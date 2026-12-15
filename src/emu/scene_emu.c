@@ -86,6 +86,7 @@ static void enter(void) {
 	printf("3ds: the core started, the installs done; %s\n", heap);
 #endif
 	game_hooks_install();
+	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
 		emu_resume_requested = false;

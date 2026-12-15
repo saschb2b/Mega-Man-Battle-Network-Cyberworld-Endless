@@ -168,6 +168,10 @@ void home_describe_pos(FILE *f);
  * layer's arrival; home_entered after the game enters a map (its portals'
  * flags). */
 void home_update(void);
+/* December outdoors (snow_steps.c), the trail and the first visit. */
+void home_snow_update(void);
+void home_snow_talk(void);
+int home_snow_count(void);
 void home_entered(void);
 
 /* A CONTINUE at home, before its state loads: the town and Lan's house

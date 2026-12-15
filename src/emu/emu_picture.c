@@ -50,6 +50,10 @@ static uint32_t shade(uint32_t c, int y) { return tinted(c, shade_hour, shade_bo
 
 static SDL_Texture *tex;
 
+void emu_picture_prepare(void) {
+	pet_menu_label();
+	stereo_scene_weather();
+}
 
 /* (a part of the picture timed for the frame log, and named while it runs: a read of the game in it that waits is told by it) */
 #define PART(name, call) do { \
@@ -132,6 +136,7 @@ void emu_picture_draw(int x, int y) {
 	if (!hour) memcpy(px, v, (size_t)rows * EMU_W * sizeof *px);
 	else for (int i = 0; i < EMU_W * rows; ++i) px[i] = shade(v[i], i / EMU_W);
 	if (rows < EMU_H) pet_menu_under(v, hour ? shade : NULL);
+	else if (!online_visit_away()) director_snow_steps(px, EMU_W, v);
 	frame_part_end("picture: tint", tint_t);
 	/* (a liberation's dark panels, docs/game/liberation/) */
 	PART("picture: board", director_tint_board(px));
