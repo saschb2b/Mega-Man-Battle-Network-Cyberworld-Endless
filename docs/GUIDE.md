@@ -935,8 +935,12 @@ Step into the arena and the Navi logs in for the game's own boss
 battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
-battles went. Their Guardian Data takes MegaMan home to Lan's HP,
-where the pink pad's ROUTE screen lists the ways into the next act; for
+battles went. Collect the Guardian Data to open the exit. At the end
+of an act, the pad takes MegaMan home to Lan's HP. As he and Lan finish
+talking, watch his HP climb in green. If your partner needed rest too,
+you'll hear one recovery chime for both of them.
+
+The pink pad's ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -1043,13 +1047,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
 - **A gift to start.** On the first layer a Mr. Prog lets you pick one: two
   HPMemory, a ★3 chip or a NaviCust program. If your last run ended before
   its first guardian, he adds an HPMemory.
-- **Guardian Data.** Every guardian leaves five HPMemory (+100 max HP), its
+- **Guardian Data.** An act's guardian normally leaves five HPMemory (+100 max HP), its
   own Navi chip at the version you beat (in `*` where BN6 has one and your
   folder doesn't use its letter), and a Cross or a Soul, by the run's
-  form (Forms, below). Taking it also restores MegaMan's HP. Past 1000
-  max HP BN6 counts no HPMemory, so at 1000 the Guardian Data gives its
-  heal and the rest of its reward, and a rich Mystery Data holds a chip
-  in the HPMemory's place.
+  form (Forms, below). Your maximum goes up at the crystal. Your HP
+  refills back at Lan's HP, even if you've reached the HPMemory limit
+  of 1000 base HP. At the limit the crystal skips HPMemory and a rich
+  Mystery Data holds a chip in its place.
 - **The NaviCust.** Guardian Data also offers three NaviCust programs, one
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a

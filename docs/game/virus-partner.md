@@ -182,10 +182,12 @@ losing its last HP still share the battle's deletion effect.
 Returning to Lan's HP from a layer restores all travelling families
 immediately. Let the player hear the recovery without holding up the
 trip home. After the greeting, the healed partner hops beside MegaMan's
-HP. Its own green bar fills from the HP it had left. The heart rises on
-the game's recovery sound (`SFX_RECOVER`). A glint marks full HP. The
-whole motion takes 72 display frames and accepts no input of its own.
+HP. Its heart rises and its green bar fills from the HP it had left.
+A glint marks full HP. The whole motion takes 72 display frames and
+accepts no input of its own.
 
+After an act MegaMan's HP counts up in green alongside it. They share
+the game's recovery sound (`SFX_RECOVER`) as the greeting closes.
 One trip gets one sound, with the active family in view if it healed.
 No change in HP means no cue. Walking back from the den and loading a
 checkpoint skip it too. Visiting the den is never required to heal.

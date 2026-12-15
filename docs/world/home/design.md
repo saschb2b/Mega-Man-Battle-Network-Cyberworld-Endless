@@ -93,8 +93,9 @@ next dive, zenny spent at home is not carried to the net's dealers.
 - **A required town.** The town is for errands; a dive straight through
   Lan's HP never needs it.
 - **Long chats.** One line a person, shorter for returning players.
-- **A heal that matters.** The trips heal as BN6's jack-out and jack-in
-  do, after a guardian who healed already.
+- **Repeatable healing.** The act earns a single full heal. It lands
+  [as the greeting ends](lans-hp.md). Taking another trip, saving again
+  or visiting the den gives MegaMan no further HP.
 - **Free farming.** Going back is priced by the clock; one job at a time.
 
 ## No way home mid-act

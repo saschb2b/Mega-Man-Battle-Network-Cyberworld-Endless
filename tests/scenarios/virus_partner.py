@@ -277,10 +277,11 @@ MANY = {
             ('until', 'hand=1', 600), ('until', 'custom>=1', 900),
             ('do', 'mash A 30; wait 340; mash B 175; mash A 520; wait 45'),
             ('expect', 'partner~1 chip 768 A hp 0 form V1 battles 1 calls 1'), ('expect', 'talk=none'),
-            ('do', 'home; wait 160'), ('expect', "place=Lan's HP"), ('expect', 'talk=director'),
+            ('keep', 'hp'), ('do', 'home; wait 160'), ('expect', "place=Lan's HP"), ('expect', 'talk=director'),
             ('expect', 'partner~1 chip 768 A hp 40'), ('expect', 'healing=1 tick 0'),
             ('repeat', 'press A; wait 10', 'talk=none'), ('do', 'wait 26'), ('expect', 'healing~1 tick'),
             ('do', 'wait 85'), ('expect', 'healing=0 tick 0'),
+            ('same', 'hp'),  # no Guardian clear on a plain trip home
         ] + LAYER + [
             ('do', 'home; wait 160'), ('expect', "place=Lan's HP"), ('expect', 'talk=director'),
             ('expect', 'healing=0 tick 0'), ('do', 'mash A 180'), ('expect', 'healing=0 tick 0'),

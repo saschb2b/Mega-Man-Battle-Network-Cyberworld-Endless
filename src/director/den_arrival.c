@@ -15,7 +15,6 @@
 #include "director_state.h"
 #include "pet_look.h"
 #include "platform.h"
-#include "talk.h"
 #include "text.h"
 
 enum { OPEN = 8, LIFT = 53, CROSS = 67, TOUCHDOWN = 81, CLOSE = 148, VIEW = 62 };
@@ -51,7 +50,7 @@ static void recovery_frame(void) {
 		*r = (DenRecovery){ 0 };
 		return;
 	}
-	if (r->ticks < REST_BEAT && (!D.town_seen || !D.intro_said || talk_busy() || !clear_field())) return;
+	if (!D.home_saved || (!r->ticks && !clear_field())) return;
 	if (!r->ticks) {
 		anim_play(&r->pet, sprite_get(SPR_VIRUS, r->hp.ai), 0);
 		r->palette = virus_palette(r->hp.ai, partner_form_now(r->hp.ai));
@@ -59,7 +58,6 @@ static void recovery_frame(void) {
 	r->last = P.frame;
 	if (++r->ticks > REST_END) { *r = (DenRecovery){ 0 }; return; }
 	anim_update(&r->pet);
-	if (r->ticks == REST_BEAT) audio_sfx(SFX_RECOVER);
 }
 
 void den_arrival_frame(void) {

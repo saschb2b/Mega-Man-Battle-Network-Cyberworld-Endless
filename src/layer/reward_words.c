@@ -87,7 +87,7 @@ enum { GOT_CROSS, GOT_HP, GOT_CHIP, GOT_EXP };
 static void give(TextArchive *t, const ScriptsReward *r, int kind) {
 	if (kind == GOT_HP) {
 		ta_give_hp_memory(t, r->hp_memories);
-		ta_bytes(t, ta_full_hp, sizeof ta_full_hp);   /* (the heal to the new max, unsaid) */
+		if (!r->heal_at_home) ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
 	} else if (kind == GOT_CHIP) ta_give_chip(t, r->chip, r->code, 1);   /* (to the Pack, as Battle Network gives it) */
 	else if (kind == GOT_EXP) {
 		/* BN6's own ExpMemry (key item 0x71): the game grows the board and
@@ -97,13 +97,12 @@ static void give(TextArchive *t, const ScriptsReward *r, int kind) {
 	}
 }
 
-/* A guardian's Cross, HPMemory, chip and ExpMemry, and the heal, in BN6's
+/* A guardian's Cross, HPMemory, chip and ExpMemry in BN6's
  * own boxes, two things a box ("MegaMan got:", each in quotes), each
  * pair given just before its box: what was given; nothing of the Pack and
  * the Folder, BN6's own (a playtester counted fourteen calls from a
- * guardian's last words to the way on, session 63), nor of the heal, which
- * the act's end and the way home ask nothing of (the main path's words
- * cut, docs/game/core-loop.md: a box a thing was four). The run's last
+ * guardian's last words to the way on, session 63, docs/game/core-loop.md).
+ * After an act MegaMan recovers back at Lan's HP. The run's last
  * gives only his chip: no HP or heal for a walk to its exit (a playtester
  * given five HPMemory and a program after the final fight), and it stays
  * in the Library. */
@@ -112,10 +111,10 @@ static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first, bo
 	int kind[4], n = 0;
 	char hp[24], chip[32];
 	if (r->cross) { kind[n] = GOT_CROSS; thing[n++] = r->cross; }
-	/* (at BN6's cap of HPMemory none is given or named, the heal kept:
-	 * BN6 would cut them to nothing, issue 967) */
-	if (!r->last && capped) ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
-	else if (!r->last) {
+	/* At the cap omit the HPMemory. Only a route without a trip home
+	 * needs its heal here, as on the way to a second fight in the Nest. */
+	if (!r->last && capped && !r->heal_at_home) ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
+	if (!r->last && !capped) {
 		if (r->hp_memories > 1) snprintf(hp, sizeof hp, "%d HPMemory", r->hp_memories);
 		else snprintf(hp, sizeof hp, "HPMemory");
 		kind[n] = GOT_HP; thing[n++] = hp;

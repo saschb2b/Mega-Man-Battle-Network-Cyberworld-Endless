@@ -520,6 +520,15 @@ does, decides how a guardian of BN4's stands to MegaMan.
   `0x08050000`-`0x080B0000`, which held every likely hit; scripts
   elsewhere, or one setting the sprite another way, were not searched.
 
+## HPMemory at the end of an act (15 December 2026)
+
+Verified in Gregar USA by reading [current and maximum HP](../rom/game-state.md)
+frame by frame through the crystal with the script's full heal omitted.
+Five HPMemory took 100/100 to 200/200. Both values rose together on
+HeatMan's layer. On CONTINUE at GutsMan's crystal the first reading was
+100/200, the next 200/200. The [act's reward](../game/progression/structure.md)
+keeps the maximum increase and saves the refill for home.
+
 ## The Battle Lab (11 November 2026)
 
 For [the Battle Lab](../game/battle-lab.md):

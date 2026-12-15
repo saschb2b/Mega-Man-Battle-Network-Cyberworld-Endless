@@ -31,6 +31,19 @@ void partner_home(void) {
 	partner_equip();
 }
 
+/* One chime for the team. A trip back only rests partners. On an act
+ * clear BN6 counts up MegaMan's HP in green from the field's old total. */
+void home_recover(void) {
+	uint16_t max = emu_read16(BN6_NAVI_MAX_HP);
+	bool heal = D.home_beaten && emu_read16(BN6_NAVI_HP) < max;
+	if (heal) {
+		uint8_t bytes[] = { (uint8_t)max, (uint8_t)(max >> 8) };
+		emu_write(BN6_NAVI_HP, bytes, sizeof bytes);
+	}
+	if (heal || (den.recovery.hp.ai && !den.recovery.ticks)) audio_sfx(SFX_RECOVER);
+	D.home_beaten = NULL;   /* the archive can ask for another save this visit */
+}
+
 static void show_family(int ai) {
 	const PartnerTrip *t = &partner_run()->family[ai];
 	den.ai = ai;

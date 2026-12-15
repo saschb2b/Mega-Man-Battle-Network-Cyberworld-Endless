@@ -169,7 +169,7 @@ unseen there (15 November 2026).
 
 ## His Guardian Data
 
-Five HPMemory, a full heal and the NaviCust's draft, as every guardian's,
+Five HPMemory and the NaviCust's draft, as with BN6's guardians,
 and his Navi chip: his own from BN4 where the registry's row plays in
 BN6's battles (V1 in the first three acts, his SP from the fourth, as
 BN5's), else a stand-in, the Navi chip of the BN6 Navi of his element, or

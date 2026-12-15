@@ -86,7 +86,7 @@ int ta_tourney_prize(TextArchive *t, int rank, const int *chip, const char *cons
 		ta_give_chip(t, chip[k], code[k], 1);
 		ta_got_chip(t, name[k], code[k], &first);
 	}
-	ta_bytes(t, ta_full_hp, sizeof ta_full_hp);   /* (the champion patched up, unsaid, as a guardian's data heals) */
+	ta_bytes(t, ta_full_hp, sizeof ta_full_hp);   /* (the champion patched up, unsaid) */
 	ta_pages(t, "@L We won the whole thing,MegaMan!!", FACE_LAN, &first);
 	ta_flag_set(t, won);
 	ta_end(t);

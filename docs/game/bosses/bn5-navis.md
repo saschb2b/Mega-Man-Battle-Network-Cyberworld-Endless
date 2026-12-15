@@ -188,7 +188,7 @@ pay where their row holds their Navi chip. Lost, the run ends as at any
 guardian.
 
 **His Guardian Data**: his Soul with MegaMan's words, five
-HPMemory, a full heal and the NaviCust's draft, as BN6's; and his own
+HPMemory and the NaviCust's draft, as with BN6's guardians, and his own
 Navi chip, registered in BN6's chip tables ([The chip registry](../../multirom/chip-registry.md), The chip
 registry), as BN6's guardians give theirs: BN5's V1 of him in the first
 three acts, his SP from the fourth (BN5 has no EX: its SP stands where
