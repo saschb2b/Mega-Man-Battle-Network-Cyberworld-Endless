@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
 ---
 
 # The Virus Battler

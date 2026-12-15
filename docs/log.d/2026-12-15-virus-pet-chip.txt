@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-15T14:47:56Z
-* **Update**: GUIDE.md (how to spot a VP chip and where to move it), game/virus-partner.md (Team, chip codes and ChipFolder placement), game/den-minigames/games.md (the den theme through games and evolution), multirom/music.md (Beach Day with Team Colonel), multirom/chip-registry.md (VP in eight cells and on call pictures), code/core.md (VP records and text), code/director.md (Team preview and handoff), code/gfx-and-audio.md (shared form palettes), code/tests.md (native VP placement and garden music).

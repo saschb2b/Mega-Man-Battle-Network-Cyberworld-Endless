@@ -226,6 +226,22 @@
   "since": [],
   "experiments": [
     {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "Version palettes and two den games",
+      "result": "Gregar USA, list 1. Across 27 card families, applying the traits palette step per version before the OBJ bank gave six distinct first-pose palettes apiece. Slot 1 animation 1 takes 63 ticks with contact starting at tick 36. Animations 2 to 4 cover and uncover the face. Slot 23 animations 1 to 3 aim, fire in a 14-tick loop and recover. List 4 slot 5 has two single-frame rock poses with opaque bounds of 32 by 22 and 20 by 18 pixels.",
+      "meaning": "The den uses the learned form's own colours and times the landing to the pick. Verify with the frame walk in docs/rom/virus-families.md and the pond and pond-rally scenarios.",
+      "link": null
+    },
+    {
+      "feature": "Trade",
+      "date": "2026-12-15",
+      "name": "HPMemory and current HP on the way home",
+      "result": "Verified frame by frame on Gregar USA with the crystal's full heal omitted. Five HPMemory alone took 100/100 to 200/200. HeatMan's reward raised current and maximum in the same frame. On CONTINUE at GutsMan's crystal, the maximum rose one frame earlier.",
+      "meaning": "On a route home, preserve the pre-gift HP once both values rise. battle-guardian and battle-guardian-continue cover both orders. hp-memory-cap/guardian-heals-at-home checks the refill and save when there is no HPMemory.",
+      "link": "../rom/game-state.md"
+    },
+    {
       "feature": "The net maps' own pieces on generated layers",
       "date": "2026-12-15",
       "name": "The two pad rims share tiles with the cyan tracks",
@@ -236,9 +252,25 @@
     {
       "feature": "The Virus Battler",
       "date": "2026-12-15",
+      "name": "Three story games and their host poses",
+      "result": "Gregar USA, sprite list 1. Slot 12 has the candle's bow, rise and tall flame. Slot 4 has two 6-tick lifts and two 18-tick follow-throughs. Its separate blade shares the origin and reaches across on frame 2 of animations 10 and 13. Slot 2 has a 16-tick windup, a 2-tick firing pose and a 15-tick recovery. Animation 8 alternates two 5-tick sight frames.",
+      "meaning": "Use the same form palette on Swordy and its blade. Move the four sights to one point when a full call is answered. Check full den-game frames against the frame walk in docs/rom/virus-families.md.",
+      "link": null
+    },
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
       "name": "A card virus on the caller's side in a normal battle",
       "result": "The native uncounted spawn acts from an open panel in the owner's row. In 240 fight frames Mettaur dealt two ten-point waves and Gunner three ten-point hits. The running object at a successful child spawn joins a wave's successive panels to the same parent. The HP store still has the collision bits and the new HP.",
       "meaning": "Credit a call's own finish and time it on the field's clock. The repeated fight scenario takes Mettaur to V2 then Rare. The three instruction sites are in docs/rom/virus-battler.md.",
+      "link": null
+    },
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-15",
+      "name": "One version cell for a Virus Pet",
+      "result": "Gregar's Folder Edit loads the first 160 cells of the battle font. Compared with the two-letter build, only the VP cell changed in that table. With ProtoMn EX and Mettaur VP adjacent, both suffixes occupy the eighth cell. Custom and the next chip on the field showed the same stacked letters. Across three cartridges all 162 call names fit, with 27 distinct families. The other 862 archive entries matched byte for byte.",
+      "meaning": "Compose VP from the lower letters of RV and SP in the player's fonts. The call has seven cells for its family. See docs/rom/graphics.md and docs/multirom/chip-registry.md.",
       "link": null
     },
     {
