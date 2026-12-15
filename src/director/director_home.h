@@ -16,6 +16,8 @@
  * deleted, on the act's last layer (not the short net's Nest). */
 bool home_due(void);
 void partner_home(void);
+/* After the greeting, once on the free field before the home checkpoint. */
+void home_recover(void);
 void den_pond_home(void);
 void home_den_visit(void);
 void home_den_frame(void);

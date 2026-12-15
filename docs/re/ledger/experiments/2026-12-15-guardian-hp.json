@@ -1,0 +1,8 @@
+{
+  "feature": "Trade",
+  "date": "2026-12-15",
+  "name": "HPMemory and current HP on the way home",
+  "result": "Verified frame by frame on Gregar USA with the crystal's full heal omitted. Five HPMemory alone took 100/100 to 200/200. HeatMan's reward raised current and maximum in the same frame. On CONTINUE at GutsMan's crystal, the maximum rose one frame earlier.",
+  "meaning": "On a route home, preserve the pre-gift HP once both values rise. battle-guardian and battle-guardian-continue cover both orders. hp-memory-cap/guardian-heals-at-home checks the refill and save when there is no HPMemory.",
+  "link": "../rom/game-state.md"
+}

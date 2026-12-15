@@ -80,7 +80,7 @@ typedef struct {
 	bool home;             /* ... come home after an act (docs/world/home/), not the run's start */
 	bool hp_said;          /* ... MegaMan has said what Lan's HP is, this run */
 	bool portal_taken;     /* ... a portal's way is under way */
-	const char *home_beaten;   /* ... the guardian deleted on the way */
+	const char *home_beaten;   /* ... guardian's name until the greeting and heal */
 	bool home_back;        /* ... home from a trip back (docs/world/home/going-back.md), not an act */
 	bool home_saved;       /* ... and the run saved there */
 	bool home_hp_capped;   /* ... MegaMan's HPMemory at BN6's cap as the visit began: a vow pays zenny (director_jobs.c; kept across a CONTINUE: act_note) */

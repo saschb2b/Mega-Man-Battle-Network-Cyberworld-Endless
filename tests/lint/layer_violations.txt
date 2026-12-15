@@ -74,7 +74,6 @@ src/director/liberation_way.c -> dev/devtools.h
 src/director/pet.c -> online/netpass_screen.h
 src/director/pet.c -> online/online_visit.h
 src/director/pet.c -> online/square_pet.h
-src/director/reward_pick_draw.c -> second/second_art.h
 src/director/reward_pick_draw.c -> second/second_card.h
 src/emu/battle_trace.c -> dev/xdiff_events.h
 src/emu/fast_forward_game.c -> dev/devtools.h
@@ -115,7 +114,6 @@ src/layer/lib_prizes.c -> director/liberation_board.h
 src/layer/reward_words.c -> director/reward_pick.h
 src/layer/service_words.c -> director/darkchips.h
 src/layer/xguardian.c -> director/souls.h
-src/library/library_draw.c -> second/second_art.h
 src/map/lanhp.c -> layer/npc.h
 src/online/arena_card.c -> second/second_frame.h
 src/online/arena_pair.c -> dev/devtools.h
@@ -139,7 +137,6 @@ src/online/square_arena.c -> dev/devtools.h
 src/online/square_ask.c -> second/second_frame.h
 src/online/square_bout.c -> dev/devtools.h
 src/online/square_pet.c -> dev/devtools.h
-src/online/trade_screen_draw.c -> second/second_art.h
 src/saves/saves_draw.c -> second/second_frame.h
 src/saves/saves_text.c -> layer/guardians.h
 src/second/second_home.c -> core/start_3ds.h

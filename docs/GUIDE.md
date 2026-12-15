@@ -801,21 +801,51 @@ take a turn when you have something to do at home.
   pet it and again to play fetch. L opens its card. Pick **Team** and
   a chip code, or flip through the families with L and R. Leave by the
   blue pad or with R.
+- With BN5 installed, **Beach Day** plays in the den. You can still
+  find the recording on a dive.
 - Try the **Jukebox** by the trees. Pick one of your [recordings](#the-jukebox)
   and watch who comes running. The biggest fan jumps higher and sends
   up hearts. Left and Right change the song, B stops it. The tune goes
   in that friend's **Diary**.
-- Press A at the **pond** to float a toy. Come back after a Guardian to
-  see what Mettaur and Gunner have made of it. Mettaur likes to bounce
-  it, Gunner sends it across the water. Three good taps leave a souvenir.
+- Walk up to a host and use **Play** (Select). You can also
+  pick **Play** on their cards. Finish a round at any score to earn
+  care and leave a keepsake at the pond.
+  - **Gem Dig** gives Mettaur six swings. Tap as the pick lands.
+    Chain precise hits to reach the rare crystal at 24 m.
+  - In **Pond Rally**, move Gunner into a crystal's lane and fire.
+    The first shot starts the 18-second clock. Aim for pairs and keep
+    your streak going for a high score.
+  - In **Manor Lights**, Haunted Candle flips four windows at once.
+    Light the whole wall in eight casts. Take as long as you like.
+  - In **Castle Cut**, press Up for Swordy's wide cut or Right for the
+    long one. Count the gems in each path. You get one cut per rack.
+  - In **School Call**, watch the four Piranhas and tap their directions
+    back in order when the arrows appear. The call grows to seven notes.
+- Float a toy at the **pond** and come back after a Guardian. The hosts
+  take turns inviting you to their games.
 
-You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
-one Mega slot. Play it with an open panel in your row for four seconds
-of help. A partner keeps its HP between battles and recovers at home.
-Only battles you call it into count. Two earn V2. Five earn V3, then a
-Guardian finish earns SP. Two finishes at V2 instead earn Rare, and two
-more earn Rare 2. Every new run starts at V1. The den remembers the
-forms you've reached, and the Net Square brings your best at full HP.
+You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
+(Virus Pet) stacked beside its name and a heart in your hand. **Team**
+equips it if there's room for a Mega. Otherwise it waits in the Pack.
+Move it in **ChipFolder**. A new partner takes the same place.
+
+Play the chip with an open panel in your row for four seconds of help.
+Each partner keeps its HP between battles. At zero its chip says
+**Resting** and stays out of the draw. The trip back to Lan's HP
+heals every partner. Watch for your friend's heart and refilling bar
+beside MegaMan's HP when the recovery sound plays.
+
+Open **Grow** on its card. For V2, let your partner land a knockout or
+survive a Guardian fight you win. Back home, pet it and play fetch.
+Dancing to a favorite song or finishing its game counts too. Pick
+two different activities, then give it spare Standard chips from the
+Pack. The favorite at the top earns double. Copies in folders stay put.
+
+Choose **Evolve** when all three rows are full. Later forms ask for
+different feats. Browse them with Left and Right. You can earn both
+branches and switch between forms you've learned. Progress carries
+over, and your chosen form starts the next run at full strength. In
+the Net Square your best form joins you at full HP.
 
 Where the run forks, stepping on the pink pad opens the ROUTE
 screen: a row for each way into the next act, its area and its guardian
@@ -905,8 +935,12 @@ Step into the arena and the Navi logs in for the game's own boss
 battle. Once MegaMan has battled a guardian, in any run, he knows it:
 the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
-battles went. Their Guardian Data takes MegaMan home to Lan's HP,
-where the pink pad's ROUTE screen lists the ways into the next act; for
+battles went. Collect the Guardian Data to open the exit. At the end
+of an act, the pad takes MegaMan home to Lan's HP. As he and Lan finish
+talking, watch his HP climb in green. If your partner needed rest too,
+you'll hear one recovery chime for both of them.
+
+The pink pad's ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -1013,13 +1047,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
 - **A gift to start.** On the first layer a Mr. Prog lets you pick one: two
   HPMemory, a ★3 chip or a NaviCust program. If your last run ended before
   its first guardian, he adds an HPMemory.
-- **Guardian Data.** Every guardian leaves five HPMemory (+100 max HP), its
+- **Guardian Data.** An act's guardian normally leaves five HPMemory (+100 max HP), its
   own Navi chip at the version you beat (in `*` where BN6 has one and your
   folder doesn't use its letter), and a Cross or a Soul, by the run's
-  form (Forms, below). Taking it also restores MegaMan's HP. Past 1000
-  max HP BN6 counts no HPMemory, so at 1000 the Guardian Data gives its
-  heal and the rest of its reward, and a rich Mystery Data holds a chip
-  in the HPMemory's place.
+  form (Forms, below). Your maximum goes up at the crystal. Your HP
+  refills back at Lan's HP, even if you've reached the HPMemory limit
+  of 1000 base HP. At the limit the crystal skips HPMemory and a rich
+  Mystery Data holds a chip in its place.
 - **The NaviCust.** Guardian Data also offers three NaviCust programs, one
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a
@@ -1171,9 +1205,18 @@ first. Once ten kinds are archived, the chip among the first layer's
 three gifts is one of them; at twenty-five it is a pack of two, at fifty
 of three, still one choice against two HPMemory or a program.
 
-The BtlrCard carries over too: the viruses on it (Mettaur and Gunner, and
-each Rare virus deleted in any run, BN6's "You got new Virus Data") are
-yours in every run, for the Virus Battlers alone.
+**How do I get more viruses for the den?** With Virus Battler enabled,
+look down side paths on the first layer of an act, starting on Layer 4.
+The first Virus Battler you talk to gives you the **BtlrCard** with
+**Mettaur and Gunner**. You can turn down the paid match and keep the card.
+
+Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
+Delete a Rare or Rare 2 from a family you don't have and win the battle.
+When you get **new Virus Data**, that family is yours across runs.
+Back on the layer, watch it warp from your card into the garden as you
+walk. Visit it in the **Virus Den** through Mettaur in Lan's HP, team up
+or pick it for a Virus Battler match. Each new family starts at V1.
+Later forms come from **Grow** on its card.
 
 Every chip MegaMan holds joins the Library, which every run's PET shows
 whole, a page per game: Left and Right turn from StdChip to MegaChip and

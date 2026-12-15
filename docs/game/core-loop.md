@@ -60,7 +60,10 @@ Every source agrees on one small core:
   death-as-story: the copies learn from every fight, so repetition is the
   plot.
 - **Variety, not power, at the meta.** Folders, Cross starts, the threat
-  staircase, helpers as the chosen exception. Hades II is the warning
+  staircase, helpers as the first exception. On 15 December 2026 the
+  owner chose a second one. A [virus partner](virus-partner.md) keeps
+  its earned form and full strength in the same single Mega slot.
+  Hades II is the warning
   for the other road: its most cited friction was gathering, many
   currencies and features behind recipes, and Supergiant spent patches
   reducing it. No gathering, no crafting gates, no meta currency, ever.

@@ -381,6 +381,8 @@ int layer_rush_len(int depth, int biome);
 int layer_regup(int depth, int kind);
 int biome_for_depth(int depth);
 bool is_boss_depth(int depth);
+/* A guardian whose exit takes MegaMan home to recover after the act. */
+bool guardian_leads_home(void);
 /* The layer's place in its act, 0-2 (the Nest counts as a first). */
 int layer_in_act(int depth);
 

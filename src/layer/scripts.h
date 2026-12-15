@@ -111,6 +111,7 @@ typedef struct {
 	int chip, code;          /* his navi chip, 0 for none; its code A=0 .. *=26 */
 	const char *chip_name;
 	bool last;               /* the run's last guardian: only what carries over */
+	bool heal_at_home;       /* after an act, the full heal waits for Lan's HP */
 	int taken_flag;          /* event flag set on every branch of the draft */
 	int shown_flag;          /* event flag cleared as it is checked, its crystal gone with it; 0 none */
 	int hp_memories;         /* HPMemory through the game's own item, +20 max HP each */
@@ -119,7 +120,7 @@ typedef struct {
 } ScriptsReward;
 
 /* A guardian's Guardian Data, checked: his power's words, then his Cross,
- * the HPMemory, a full heal, his navi chip and an ExpMemry, two a box,
+ * the HPMemory, his navi chip and an ExpMemry, two a box,
  * the NaviCust's draft, then the taken flag, and
  * last the way on. The run's last guardian gives only what carries over:
  * his chip, for the Library. */

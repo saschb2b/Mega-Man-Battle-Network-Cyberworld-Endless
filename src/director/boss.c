@@ -61,6 +61,7 @@ enum {
 static struct {
 	int state, t;
 	bool chat_seen;
+	uint16_t reward_hp, reward_max;   /* HP as MegaMan checks the crystal */
 	bool checkpoint;      /* the guardian fell: the run wants saving past it */
 	bool door, door_taken;   /* MegaMan stepped in: the run wants saving at the arena's door (once an approach) */
 	bool there;              /* ... and has stepped up to the guardian */
@@ -408,6 +409,21 @@ static void title_done(void) {
 	to(B_TALK);
 }
 
+/* The Guardian Data script clears the crystal flag before its first
+ * gift. HPMemory can raise max HP a frame before it adds the HP.
+ * Wait for both, then keep just the higher maximum until home. */
+static void reward_health(void) {
+	if (!guardian_leads_home()) return;
+	if (flag_get(LAYER_REWARD_FLAG)) {
+		B.reward_hp = emu_read16(BN6_NAVI_HP);
+		B.reward_max = emu_read16(BN6_NAVI_MAX_HP);
+	} else if (B.reward_max && emu_read16(BN6_NAVI_MAX_HP) > B.reward_max && emu_read16(BN6_NAVI_HP) > B.reward_hp) {
+		uint8_t bytes[] = { (uint8_t)B.reward_hp, (uint8_t)(B.reward_hp >> 8) };
+		emu_write(BN6_NAVI_HP, bytes, sizeof bytes);
+		B.reward_max = 0;
+	}
+}
+
 void boss_update(void) {
 	++B.t;
 	switch (B.state) {
@@ -436,6 +452,7 @@ void boss_update(void) {
 		logout_update();
 		break;
 	case B_REWARD:
+		reward_health();
 		if (!flag_get(LAYER_REWARD_TAKEN_FLAG) || emu_read8(BN6_CHATBOX)) break;
 		reward_taught();
 		flag_set(LAYER_EXIT_OPEN_FLAG);

@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-15T15:46:25Z
+* **Add**: game/den-minigames/story-games.md (Manor Lights, Castle Cut and School Call), game/den-minigames/design.md (the first five games), game/den-minigames/games.md (the other hosts), game/virus-partner.md (pond invitations), GUIDE.md (how to play), engine/saves.md (records and deals), research/sources.md (three story settings), rom/virus-families.md (the flame, blade and sight), code/director.md (the story games), code/tests.md (their scenarios).

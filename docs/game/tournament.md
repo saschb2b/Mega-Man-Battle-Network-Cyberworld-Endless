@@ -745,7 +745,7 @@ layer with the HP it left.
 Only its champion is paid, after the final and the bracket that shows
 MegaMan under its crown: the Mr.Prog's word ("MEGAMAN WINS THE DEN BATTLE
 TOURNAMENT!"), the Navi chips of the rank in BN6's own "MegaMan got:"
-boxes, and a full heal, unsaid as a guardian's is. BN4 has no screen of
+boxes, and a full heal for the champion. BN4 has no screen of
 its own for a winner that the project found ([The tournament's screens in
 BN4](../multirom/bn4-tournament.md), What BN4 shows: the ceremony is its
 stage's cutscene, and four of its sixteen main modes are not

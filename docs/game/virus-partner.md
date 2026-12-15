@@ -15,7 +15,7 @@ sources:
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
   - id: den
-    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
     title: "The running garden and calls, 15 December 2026"
   - id: garden
     resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
@@ -26,6 +26,35 @@ sources:
 ---
 
 # The Virus Den and MegaMan's partner
+
+## Joining the den
+
+The first [Virus Battler](../world/level-design/virus-battler.md)
+gives the BtlrCard with Mettaur and Gunner before asking for the stake.
+With the card, winning a battle against a new eligible Rare or Rare 2
+adds its family to the profile. The next visit includes that resident
+at V1. Recruit once per family, then [raise its forms](#growing-up).
+
+The owner's call on 15 December is to show where the virus goes and
+keep the dive moving. The tension is the pride of finding a Rare against
+the wish to get on with the run. [Waddle Dee Town](https://www.nintendo.com/my/switch/arzg/town/index.html)
+connects rescues to a home that grows. [Microsoft's guidance on notifications](https://learn.microsoft.com/en-us/xbox/game-bar/designguide/notifications)
+pairs a short message with an image. Here the same portrait connects
+two places.
+
+BN6 gives its Virus Data message in the battle results. Once the layer
+is clear, a little BtlrCard window shows the new family and the count.
+A shaft of light takes the virus off the grid and puts it on the grass
+by the trees. The name stays in place. A hop and a heart finish the
+arrival. The card cue, warp and landing sound come from BN6. The player
+can walk the whole time.
+
+The sequence takes 148 visible frames, about two and a half seconds.
+The map, a conversation, a battle or an earlier song find can take
+the picture back and pause the clock. Only newly set family bits queue
+a visit. The two starters, a repeat Rare and a restored card skip it.
+The profile already has the family when the picture starts. A quit
+during the warp keeps the resident without replaying the animation.
 
 ## The clearing
 
@@ -41,8 +70,8 @@ informed the decision to let residents initiate visits and take naps.
 The owner's [DigiFarm reference](https://digimon.fandom.com/wiki/DigiFarm)
 led to a place that changes while MegaMan is away. An act gives the
 residents time to do something of their own. Finding a song on the Net
-gives the player a reason to take the long way home. These are memories
-of a dive. They grant no strength, demand no upkeep and have no deadline.
+gives the player a reason to take the long way home. The memories of a dive
+have no upkeep or deadline. A dance or a game can now count as care.
 
 - Each family on the BtlrCard has a spot on the grass. The tree line
   and walkable ground move together at five, ten and eighteen families.
@@ -61,6 +90,10 @@ of a dive. They grant no strength, demand no upkeep and have no deadline.
 
 ### By the trees
 
+With BN5 installed, [Beach Day](../multirom/music.md) plays as the
+garden opens. The den uses The Net with BN6 alone. The background
+tune awards neither a recording nor care.
+
 The owner wanted to see who likes a song by watching the viruses themselves.
 Use A at the cabinet with the floating note to pick a [recording](pet.md#the-jukebox).
 The list closes. The nearby listeners bob and the biggest fan, if home,
@@ -73,51 +106,161 @@ the other cartridges', has one fan. Mettaur likes Green Town and Gunner
 likes Virus Busting. After the fan joins in, its Diary shows the last
 tune under the forms. Just scrolling past a title never writes a memory.
 
-### At the pond
+### Playing with a resident
 
-Float a toy with A at the bank. Come home after a Guardian and a resident
-shows the way to a game. Leave Mettaur home while Gunner comes along
-and Mettaur bounces the toy. Take Mettaur and Gunner sweeps it across
-the pond. Otherwise the two take turns. A scores at the landing or
-between the arrows. The target comes round every 64 frames with nine
-frames' grace on each side. Missing costs nothing. Three hits leave
-another toy bobbing on the water, one for each game. A side trip or a
-reload leaves the host alone.
+The choice is between quiet company and a game that asks for attention.
+Keep the lawn a place to wander. A Mettaur can tuck into its helmet for
+a nap and a Gunner can perk up when petted. Neither gesture starts a
+game. Use the Play shortcut beside a host (Select), or choose Play on
+its card from anywhere in the garden. Switching cards leaves the folder
+alone. A family without a game offers Pet.
+
+[Nintendo's Waddle Dee Town](https://www.nintendo.com/sg/switch/arzg/town/index.html)
+ties each activity to a place. [The Gold Saucer](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/goldsaucer/minigames/)
+mixes timing, aiming and searching. Here the resident is the way in.
+A brief wipe opens its own full-screen view. The camera, toys, input
+windows and sounds run on a local clock. The garden holds still.
+
+In [Gem Dig and Pond Rally](den-minigames/games.md), Mettaur digs
+for a buried crystal over six swings and Gunner shoots across three
+currents against the clock. In [the three story games](den-minigames/story-games.md),
+Haunted Candle lights the windows of Castillo, Swordy practices two
+cuts at Gargoyle Castle and Piranha leads a call and response in
+Seaside Aquarium. [Designing a Virus Den minigame](den-minigames/design.md)
+records the owner's decisions for future hosts.
+
+Finishing a round at any score earns that host's care activity and
+leaves its keepsake bobbing at the pond. Rare finds and personal bests
+are optional. Replay, or leave with B to stand exactly where the visit
+began. The first toy left at the bank still brings an invitation after
+a Guardian. Hosts take turns, skipping the travelling partner if another
+can invite MegaMan. The bank names the game on offer. Each game is also
+available directly as soon as its host joins the BtlrCard.
 
 ## The owner's decisions on 15 December 2026
 
-JACK-IN SETUP and the den both pick the same partner. Its chip takes
-one Mega slot. On first joining, the last unmarked Standard chip moves
-to the Pack if there's room for a Mega in the folder. Otherwise the call
-waits in the Pack. Changing form, family or code preserves that placement.
+### Choosing a partner
+
+The player wants a friend along and has a folder built around particular
+codes. Team connects those choices. JACK-IN SETUP shows the resident
+and form before the dive. At home, open a resident's card and pick Team.
+The arrows move to the letter. Each change shows how many other chips in
+the receiving folder share that exact letter. Wildcards pair with any
+letter. All * shows the override and keeps the chosen letter for later.
+
+The owner's call is to choose a friend and a letter here. ChipFolder
+owns placement. The preview names the chip about to move. The first
+assignment takes one Mega slot and moves the last unmarked Standard
+to the Pack when there is room. Otherwise the call waits in the Pack.
+Cancel leaves both alone. A later change of form, family or code
+follows the chip wherever the player put it, including the Pack.
+
+Confirming writes the choice immediately. The resident jumps into the
+chip on the select sound. The card lights up on the chip confirmation
+sound. If that folder is equipped, the resident appears beside MegaMan.
+Otherwise it stays on the lawn and the card says where the chip went.
+The player can move on at any point in the sequence.
+
+**VP** means **Virus Pet**. The [eight-cell name](../multirom/chip-registry.md#a-name-in-eight-cells)
+has V above P in one cell, like ProtoMn's EX. The family has seven cells
+and the code keeps its own column in ChipFolder, the Pack and battle.
+A heart marks the chip in the list and the hand. Its picture stays clear.
+The card spells out Virus Pet, shows the form, call time and current HP,
+and says Resting while the partner is down. Its history lives in Diary.
+
 The call uses the frontmost free panel of the caller's row for 240 battle
 frames. The first balance pass measured two Mettaur waves or one three-shot
-Gunner burst in that window. The virus can take damage and sits out once
-deleted. Returning home restores HP.
+Gunner burst in that window.
 
-| Form | Earned in this run | MB |
-| --- | --- | --- |
-| V1 | First trip of the run | 4 |
-| V2 | Two battles with a successful call | 8 |
-| V3 | Five such battles unless the Rare branch opened | 12 |
-| SP | A Guardian finished by this V3 | 20 |
-| Rare | Two foes finished at V2, including on the fifth battle | 12 |
-| Rare 2 | Two more foes finished as Rare | 20 |
+### Returning home
 
-A finish belongs to the virus whose attack landed the deleting hit.
-Calls in the same battle count once toward battles. A form change adds
-the difference in max HP to a surviving partner. A new run starts at V1.
-The profile remembers the trips, calls, finishes, Guardians, forms and
-last ending of each family. In the [Square](../online/arena/overview.md),
-a carried call takes the best tier reached at full HP. The current form
-wins a tie. A shared dive sends each caller's own run HP and form.
+Each family keeps its own HP for the run. At zero, MegaMan and Lan
+check on the partner after battle. The VP chip stays in its chosen
+place and sits out future draws. A healthy call timing out and one
+losing its last HP still share the battle's deletion effect.
+
+Returning to Lan's HP from a layer restores all travelling families
+immediately. Let the player hear the recovery without holding up the
+trip home. After the greeting, the healed partner hops beside MegaMan's
+HP. Its heart rises and its green bar fills from the HP it had left.
+A glint marks full HP. The whole motion takes 72 display frames and
+accepts no input of its own.
+
+After an act MegaMan's HP counts up in green alongside it. They share
+the game's recovery sound (`SFX_RECOVER`) as the greeting closes.
+One trip gets one sound, with the active family in view if it healed.
+No change in HP means no cue. Walking back from the den and loading a
+checkpoint skip it too. Visiting the den is never required to heal.
+
+### Growing up
+
+The owner's exception to the [meta rule](core-loop.md) is one lasting
+bond. A chosen form joins the next dive at full strength in that same
+Mega slot. Older diaries start with the best recorded form. In the
+[Square](../online/arena/overview.md) the highest tier comes at full HP,
+the current one winning a tie. A shared dive uses each caller's run HP
+and form.
+
+The tension is attachment across runs against mastery on a fresh dive.
+Care makes the return home matter. A feat asks the player to time the
+call in battle. [Chao evolution](https://chao-island.com/wiki/Evolution)
+suggested divergent paths. [DigiFarm's meals and training](https://www.bandainamcoent.com/news/digimon-story-time-stranger-what-you-need-to-know)
+and [Digimon Pendulum's conditions](https://humulos.com/digimon/pen/)
+suggested separating attention from combat. Here each goal is visible,
+the two branches stay open and a long absence costs nothing.
+
+- Two different kinds of care per evolution. Pet it, finish fetch, dance
+  to a favorite or finish a round of its game. Petting and fetch are
+  enough even with an empty Jukebox.
+- Spare Standard chips give one point. A family's preferred drop gives
+  two. Use its current form's drop, cycling to the next eligible one
+  when needed. The Pack lists that chip first and protects all three
+  folders by chip and code. Confirm each gift. The home checkpoint saves
+  the new count.
+- A feat needs a successful call and a win. Only deleting hits credited
+  to the partner count. The family remembers each feat, care activity
+  and meal across runs. Playing a learned form again is free.
+
+| Form | Feat for this branch | Food | MB |
+| --- | --- | --- | --- |
+| V1 | Family joins the BtlrCard | 0 | 4 |
+| V2 | At V1, score a KO or survive a Guardian win | 4 | 8 |
+| V3 | At V2 or higher, win against a Guardian with full partner HP | 6 | 12 |
+| Rare | Three partner KOs at V2 or higher | 6 | 12 |
+| SP | As V3, land the final hit on a Guardian | 8 | 20 |
+| Rare 2 | As Rare, score two KOs in one win | 8 | 20 |
+
+Grow shows the requirements. Left and Right browse reachable forms.
+Evolve spends the food shown and clears care for the next form. The
+family and the call change before the reveal starts. The owner's
+[opening sequence reference](https://www.youtube.com/watch?v=P2J0Lvs1rMM&t=15s)
+at 15 to 20 seconds suggested the rhythm. Contacts wrap behind and in
+front, colour drains, the palette turns under the silhouette, then
+the contacts fly apart. The new form lands and its name stays up.
+Start skips to that last pose.
+
+[The den's music](den-minigames/games.md#sound-in-the-garden) carries
+through the transformation. The short build and release come from
+BN6 effects. The charge starts on confirmation. Materialization at
+frame 34 and full charge at 78 lead into the warp at 119, shockwave
+at 170 and reward sound on landing at 209. Skipping goes straight to
+the reward cue. Changing to a familiar form uses a confirmation sound.
 
 ### How to check it
 
-`tests/scenarios/virus_partner.py` enters through the guide, tests the
-two exits, switches family, saves on the lawn and earns Rare in four
-fights. It checks all four sizes, a toy left over a Guardian fight,
-two songs with different dancers and a fan crossing a full lawn.
+`tests/scenarios/virus_partner.py` enters through the guide, tests both
+exits, changes partners and saves on the lawn. Two wins leave Mettaur
+at V1. Care and gifts on another visit unlock its V2 reveal. Check the
+Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
+a toy left through a Guardian fight, two dances and a full lawn.
+In `recovery`, Gunner puts Mettaur at zero. Check the return from
+0/40 to 40/40, then a second trip at full HP. With `CYBERWORLD_SFX_LOG`
+set, only the first homecoming should log the recovery sound.
+`team-editor` moves Mettaur[VP] B into the Pack and back to the top of
+the folder through the native editor. Switching to Gunner[VP] C keeps
+its place and leaves the total at 31 chips. `team-pack` fills the Mega
+slots. `team-star` checks the wildcard choice across runs.
+`tests/test_core.c` exercises both evolution branches and the VP card.
 The map uses a spare homepage with a working arrival table
 (88:01, or 88:05 when the layer occupies 01). The [battle hooks](../rom/virus-battler.md)
 track who made each attack. The deck carries one id per form starting

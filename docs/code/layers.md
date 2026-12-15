@@ -385,7 +385,8 @@ file listing the same, and is the owner's call.
 
 Ten baseline entries or small groups, cheapest first, each one small pull
 request. "Ends" names the pair of units that would no longer include each
-other. None is started.
+other. Cut 10 moved the shared chip art to `gfx` for the
+[Virus Den](../game/virus-partner.md).
 
 | # | The cut | Entries | Files | Risk |
 | ---: | --- | ---: | --- | --- |

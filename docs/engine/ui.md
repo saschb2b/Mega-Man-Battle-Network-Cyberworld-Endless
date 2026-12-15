@@ -74,6 +74,32 @@ kind, each with its own look:
 | A screen that waits for a press says so in words | RESULT's `PRESS (A) BUTTON` |
 | Yes and No are asked in the chat box: both words in the chat font, the green triangle before the one chosen, neither coloured | A Chip Trader's "Insert 3 BtlChips?"; "Quit the Navi Customizer?" |
 
+### Keys in play
+
+The owner's call on 15 December 2026 applies to new screens and to
+prompts touched during a rework. Show the input where the player is
+already looking. Keep the playfield clear of instruction boxes.
+
+- **Movement.** Reuse the PET arrows in `pet_look.h`. Anchor them to
+  the moving actor, on the sides it can go. The handling and drawing
+  share a single check. In [Pond Rally](../game/den-minigames/games.md#pond-rally)
+  the middle lane shows both arrows. The top has only Down, the bottom
+  only Up. Hide them during a wipe, lane change, burst or result.
+  The bound fire key appears at the muzzle when a shot is possible.
+- **Timing.** Put the bound key at the target. In Gem Dig, marks converge
+  under the pick, the key lifts and lights during the scoring window and
+  clears on the first tap or when the window closes. A colour change alone is easy to miss.
+- **Hotkeys.** A compact key face belongs beside the action in a menu
+  or in the existing header for Quit and Again. Use `controls_prompt.h`
+  and measure the result. Take the live Controls binding for the last
+  device, including remaps. A bare A in a sentence can be a chip code.
+  On a PET page with an existing description, `control_info` reads
+  `{A}`, `{B}` and `{<>}` as key faces and page arrows.
+- **Review.** Play the approach, the unavailable state, the first
+  legal frame, both extremes and the return. Check moving poses at
+  240x160 with a pad and a keyboard. A held key must never confirm the
+  next choice. Keep the score, moving actor and focus clear throughout.
+
 ## The cursor and the one action
 
 | Rule | Measured from |

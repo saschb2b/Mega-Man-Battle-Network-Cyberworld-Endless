@@ -5,9 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn6_chips.h"
 #include "chips.h"
 #include "platform.h"
 #include "rom.h"
+#include "sprite_frame.h"
 
 /* The textures made from colours (sprites' frames, tiles, the font and
  * its lines) made again where lcd_canvas.h's correction came on or off
@@ -22,19 +24,6 @@ static void colours_follow(void);
  * list offsets, then delay and flags (0x80 last frame, 0x40 loop). Each
  * object is 5 bytes: tile, x, y, size|hflip<<6|vflip<<7, shape|bank<<4.
  * Compressed sprites (pointer bit 31) are LZ77 with a 4-byte prefix. */
-
-/* CachedFrame's part for a whole frame kept as pixels, for memory */
-#define RAW_PART (-1)
-
-typedef struct CachedFrame {
-	uint32_t frame_off;
-	int pal;
-	int part;         /* 0 whole frame, n: only its object n-1 */
-	SDL_Texture *tex;
-	uint32_t *raw;    /* ... or, drawn into memory (sprite_draw_into), its RGBA8888 pixels */
-	int ox, oy, w, h; /* bounds relative to origin */
-	struct CachedFrame *next;
-} CachedFrame;
 
 struct Sprite {
 	const uint8_t *base; /* points at the animation table */
@@ -180,6 +169,18 @@ static int frame_bounds(const uint8_t *obj, int part, int *minx, int *miny, int 
 #define OWN_PAL 0x4000000
 static const uint8_t *own_pal;
 
+static const uint8_t *frame_palette(const Sprite *s, const uint8_t *pals, int banks, int index, int pal) {
+	if (pal == OWN_PAL) return own_pal;
+	if (pal == SPRITE_WHITE) return NULL;
+	if (pal >= SPRITE_PAL_GROUP) {
+		size_t off = 32u * (unsigned)(index + pal - SPRITE_PAL_GROUP);
+		return (size_t)(pals - s->base) + off + 32 <= s->size ? pals + off : pals;
+	}
+	if (pal >= SPRITE_PAL_PAST) return pals + (pal - SPRITE_PAL_PAST) * 32;
+	if (pal >= SPRITE_ROM_PAL) return R.data + (pal - SPRITE_ROM_PAL);
+	return pals + (index + pal) % banks * 32;
+}
+
 static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) {
 	const uint8_t *b = s->base;
 	const uint8_t *tiles = b + le32(f);
@@ -208,10 +209,8 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int k = 0;
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		if ((o[4] & 3) > 2 || (part > 0 && k != part - 1)) continue;
-		int bank = ((o[4] >> 4) + pal) % banks;
-		const uint8_t *pl = pal == OWN_PAL ? own_pal : pal >= SPRITE_PAL_PAST ? pals + (pal - SPRITE_PAL_PAST) * 32
-			: pal >= SPRITE_ROM_PAL && pal != SPRITE_WHITE ? R.data + (pal - SPRITE_ROM_PAL) : pals + bank * 32;
-		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pal == SPRITE_WHITE ? NULL : pl);
+		const uint8_t *pl = frame_palette(s, pals, banks, o[4] >> 4, pal);
+		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pl);
 	}
 	cf->ox = minx; cf->oy = miny; cf->w = W; cf->h = H;
 	/* (kept as pixels for memory: ARGB to RGBA, colour 0 left 0) */
@@ -230,7 +229,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	return cf;
 }
 
-static CachedFrame *get_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
+CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
 	if (part != RAW_PART) colours_follow();
 	const uint8_t *f = frame_ptr(s, anim, frame);
 	if (!f) return NULL;
@@ -244,7 +243,7 @@ static CachedFrame *get_frame_part(Sprite *s, int anim, int frame, int pal, int 
 	return c;
 }
 
-static CachedFrame *get_frame(Sprite *s, int anim, int frame, int pal) { return get_frame_part(s, anim, frame, pal, 0); }
+static CachedFrame *get_frame(Sprite *s, int anim, int frame, int pal) { return gfx_frame_part(s, anim, frame, pal, 0); }
 
 void anim_play(Anim *a, Sprite *s, int anim) {
 	a->spr = s;
@@ -575,7 +574,7 @@ static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
 static bool raw_tile_on(void) { return raw.px != NULL; }
 
 void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
-	CachedFrame *c = raw.px ? get_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
+	CachedFrame *c = raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
 	if (!c || !c->raw) return;
 	x += c->ox * scale;
 	y += c->oy * scale;
@@ -635,7 +634,8 @@ static void raw_fill(int x, int y, int w, int h, SDL_Color c) {
 /* ------------------------------------------------------------------ */
 /* Font: 8x16 cells at FONT_BASE + code * 64, two tones (fill, shade). */
 
-#define FONT_BASE 0x6B5A2C
+#define FONT_BASE rom_off(BN6_CHIP_FONT)
+static uint8_t vp_glyph[BN6_CHIP_GLYPH];
 #define FONT_TOP 2
 static SDL_Texture *font_tex;
 static uint8_t font_w[256];
@@ -647,12 +647,7 @@ static uint32_t font_px[16 * 16 * 128];
 static uint16_t glyph_texels[16 * 16 * 128];
 static uint16_t glyph_first[129];
 
-int text_code(unsigned char ch) {
-	if (ch >= 1 && ch <= 5) return 0x40 + ch - 1; /* version marks */
-	if (ch == ' ') return 0;
-	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
-	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
-	if (ch >= 'a' && ch <= 'z') return 0x26 + ch - 'a';
+static int punctuation_code(unsigned char ch) {
 	switch (ch) {
 	case '*': return 0x25;
 	case '-': return 0x98;
@@ -676,6 +671,16 @@ int text_code(unsigned char ch) {
 	case '_': return 0xB2;
 	default: return -1;
 	}
+}
+
+int text_code(unsigned char ch) {
+	if (ch == CHIPS_VP_MARK) return BN6_MARK_VP;
+	if (ch >= 1 && ch <= 5) return BN6_MARK_RV + ch - 1; /* version marks */
+	if (ch == ' ') return 0;
+	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
+	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
+	if (ch >= 'a' && ch <= 'z') return 0x26 + ch - 'a';
+	return punctuation_code(ch);
 }
 
 /* a glyph's first drawn column in its 8-pixel cell (8: none) */
@@ -702,16 +707,17 @@ static void font_texture(void) {
 }
 
 static void build_font(void) {
-	/* Atlas of 16x16 cells indexed by byte 0-127 (1-5 are version marks,
+	/* Atlas of 16x16 cells indexed by byte 0-127 (1-6 are version marks,
 	 * 32-127 ASCII). Fill is white so it can be tinted; shade stays dark. */
 	uint32_t *px = font_px;
 	memset(font_px, 0, sizeof font_px);
+	chips_vp_mark(vp_glyph, false);
 	for (int ch = 1; ch < 128; ++ch) {
-		if (ch > 5 && ch < 32) continue;
+		if (ch > CHIPS_VP_MARK && ch < 32) continue;
 		int code = text_code((unsigned char)ch);
 		int cell = ch;
 		if (code < 0) { font_w[ch] = 4; continue; }
-		const uint8_t *g = R.data + FONT_BASE + code * 64;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
 		/* (a narrow glyph stands in its 8-pixel cell with blank columns on
 		 * its left, BN6's l, i and ! three: drawn at their advance, those
 		 * read as a gap before it, "Co lone l's" (issue #145); each glyph
@@ -753,7 +759,7 @@ void text_draw_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade) 
 		unsigned char ch = (unsigned char)*s;
 		int code = ch < 128 ? text_code(ch) : -1;
 		if (code <= 0) continue;
-		const uint8_t *g = R.data + FONT_BASE + code * 64;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
 		for (int i = 0; i < 128; ++i) {
 			int row = i / 8 - FONT_TOP, ci = (i & 1) ? g[i / 2] >> 4 : g[i / 2] & 15, k = ci == 1 ? 0 : 1;
 			if (ci && row >= 0 && n[k] < 256) r[k][n[k]++] = (SDL_Rect){ x + i % 8, y + row, 1, 1 };
@@ -773,7 +779,7 @@ int text_width(const char *s) {
 	int w = 0;
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch == 0 || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch == 0 || ch >= 128) continue;
 		w += font_w[ch];
 	}
 	return w;
@@ -832,7 +838,7 @@ static SDL_Texture *line_tex(const char *s, int scale) {
 	int x = 0;
 	for (const char *p = s; *p; ++p) {
 		unsigned char ch = (unsigned char)*p;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
 			uint32_t v = font_texel(font_px[ty * 16 * 128 + ch * 16 + tx]);
@@ -878,7 +884,7 @@ void text_draw_scaled(int x, int y, const char *s, SDL_Color c, int align, int s
 	SDL_SetTextureAlphaMod(font_tex, c.a);
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		SDL_Rect src = { ch * 16, 0, 16, 16 };
 		SDL_Rect dst = { x, y, 16 * scale, 16 * scale };
 		SDL_RenderCopy(P.renderer, font_tex, &src, &dst);
@@ -899,7 +905,7 @@ static void raw_text(int x, int y, const char *s, SDL_Color c, int scale) {
 			for (int i = 0; i < 3; ++i) tone[k][i] = tone[k][i] * sa / 255;
 	for (; *s; ++s) {
 		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > 5) || ch >= 128) continue;
+		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
 			const unsigned *t = tone[glyph_texels[k] >> 8];

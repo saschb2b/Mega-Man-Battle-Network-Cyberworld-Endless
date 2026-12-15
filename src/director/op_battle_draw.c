@@ -198,13 +198,13 @@ static void draw_code_badge(int x, int y, char code, SDL_Color c) {
 	}
 }
 
-/* Expand BN6's control-byte version marks (1..5) into ASCII for minifont. */
+/* Expand BN6's control-byte version marks (1..6) into ASCII for minifont. */
 static void expand_chip_name(const char *src, char *out, size_t n) {
-	static const char *const marks[5] = { "RV", "BX", "EX", "SP", "FZ" };
+	static const char *const marks[] = { "RV", "BX", "EX", "SP", "FZ", "VP" };
 	size_t o = 0;
 	for (; *src && o + 1 < n; ++src) {
 		unsigned char ch = (unsigned char)*src;
-		if (ch >= 1 && ch <= 5) {
+		if (ch >= 1 && ch <= CHIPS_VP_MARK) {
 			const char *m = marks[ch - 1];
 			while (*m && o + 1 < n) out[o++] = *m++;
 		} else if (ch >= 32 && ch < 128) {

@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-15",
+  "name": "Three story games and their host poses",
+  "result": "Gregar USA, sprite list 1. Slot 12 has the candle's bow, rise and tall flame. Slot 4 has two 6-tick lifts and two 18-tick follow-throughs. Its separate blade shares the origin and reaches across on frame 2 of animations 10 and 13. Slot 2 has a 16-tick windup, a 2-tick firing pose and a 15-tick recovery. Animation 8 alternates two 5-tick sight frames.",
+  "meaning": "Use the same form palette on Swordy and its blade. Move the four sights to one point when a full call is answered. Check full den-game frames against the frame walk in docs/rom/virus-families.md.",
+  "link": null
+}

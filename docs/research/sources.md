@@ -198,6 +198,16 @@ four a code the pack lacks. The project's traders follow it since issue
 
 ## A chip's name in eight cells (issue #732)
 
+**Verified in Gregar USA, 15 December 2026.** The owner suggested
+matching the VP call suffix to EX. Put chip 225 B in the first position
+and open ChipFolder. ProtoMn's EX stacks two small capitals in one
+cell. Its height matches the version cells RV and SP. See the [font
+measurement](../rom/graphics.md) for the rows. VP is our addition.
+The Gregar chip and enemy names, chip descriptions, item and NaviCust
+names were scanned up to their archives' entry counts. None used
+`0x45`, the code after the five marks. This check covers those US
+archives only.
+
 **Verified in the ROMs** (21 November 2026): BN5 Team Colonel writes its
 DS mark as one glyph, code 0x9F, in all thirteen DS Navi chips' names
 (BN5's 244-280, every third; its font compared with BN6's glyph for glyph
@@ -285,6 +295,31 @@ NaviCust](../rom/navicust.md) (BN5's NaviCust programs).
   AutoRun runs MegaMan unheld on the net; HubBatc calls eight other
   programs' routines. Read as code, none played: what a player sees of
   each (a message, an icon) was not looked at.
+
+## Story settings for the den
+
+For [three original games in the den](../game/den-minigames/story-games.md),
+15 December 2026. Each association is a design choice. The sources
+verify the settings and the BN6 attacks independently.
+
+- **BN4**. [MMHP's walkthrough](https://www.mmhp.net/GameHints/MMBN4.html)
+  puts a vampire mansion and a vampire ToyRobo at Castillo. Its house
+  suggested a puzzle about lighting the windows.
+- **BN5**. [End City's visit](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Scenario_5)
+  gives Lan a wooden sword and a test at Gargoyle Castle. Our rack tests
+  which of Swordy's two reaches catches more gems.
+- **BN6**. [MMHP's walkthrough](https://mmhp.net/GameHints/MMBN6.html)
+  follows Mick's penguin to Seaside Aquarium and returns programs to
+  their tanks. See also Gregar's aquarium and penguin dialogue in
+  bn6f's CompText87ABF88. The school of fish is our memory game.
+- **Verified in play**. Start a battle in Gregar USA with a single
+  foe at (5, 2). In the developer tools use `foes` with ids `43`, `13`
+  and `07` separately (hex). Watch the candle light a square, the
+  blade move separately from Swordy's hand and the Piranha sight
+  travel. [MMHP's virus guide](https://mmhp.net/GameHints/MMBN6-Data.html)
+  describes Wide and Long range and the shared response of a school to
+  one lock. The [sprite records](../rom/virus-families.md) give the
+  poses and durations.
 
 ## The Virus Battler (BN6)
 
@@ -484,6 +519,15 @@ does, decides how a guardian of BN4's stands to MegaMan.
 - **Where the scripts are**: found by their bytes (`17 IDX 14`) in
   `0x08050000`-`0x080B0000`, which held every likely hit; scripts
   elsewhere, or one setting the sprite another way, were not searched.
+
+## HPMemory at the end of an act (15 December 2026)
+
+Verified in Gregar USA by reading [current and maximum HP](../rom/game-state.md)
+frame by frame through the crystal with the script's full heal omitted.
+Five HPMemory took 100/100 to 200/200. Both values rose together on
+HeatMan's layer. On CONTINUE at GutsMan's crystal the first reading was
+100/200, the next 200/200. The [act's reward](../game/progression/structure.md)
+keeps the maximum increase and saves the refill for home.
 
 ## The Battle Lab (11 November 2026)
 

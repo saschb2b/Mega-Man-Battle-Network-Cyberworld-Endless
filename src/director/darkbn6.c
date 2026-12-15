@@ -15,6 +15,7 @@
 #include "meta.h"
 #include "rom.h"
 #include "xchips_moved.h"
+#include "xchips_record.h"
 
 #define BUS 0x08000000u
 #define CHIP_IDS CHIPS_IDS   /* (BN6's chip ids, ten bits) */
@@ -65,14 +66,6 @@ static void power(bool own) {
 	if (emu_debug_on()) fprintf(stderr, "dark: BN6's DarkChips show %s power\n", own ? "their own" : "their base chips'");
 }
 
-/* (names compared as the editor's ABC sort reads them, case aside) */
-static int name_cmp(const char *a, const char *b) {
-	for (;; ++a, ++b) {
-		int x = *a >= 'a' && *a <= 'z' ? *a - 32 : *a, y = *b >= 'a' && *b <= 'z' ? *b - 32 : *b;
-		if (x != y || !x) return x - y;
-	}
-}
-
 #define SORTED_CHIPS 314   /* (the chips a folder or the pack holds, 1-313) */
 
 /* DarkChip `id`'s place in the folder editor's ABC order: the place of the
@@ -87,7 +80,7 @@ static uint16_t alpha_place(int id) {
 		uint16_t a = get16(record(c) + BN6_CHIP_ALPHA_SORT);
 		if (!a || dark_bn6_kind(c) >= 0) continue;
 		chip_info(c, &ci);
-		if (name_cmp(ci.name, me.name) < 0 && (!best[0] || name_cmp(ci.name, best) > 0)) {
+		if (xrec_abc_compare(ci.name, me.name) < 0 && (!best[0] || xrec_abc_compare(ci.name, best) > 0)) {
 			snprintf(best, sizeof best, "%s", ci.name);
 			place = a;
 		}
