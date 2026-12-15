@@ -245,7 +245,8 @@ typedef struct {
 	uint8_t realop_wins;
 	uint8_t realop_best;
 	PartnerHistory den[PARTNER_FAMILIES + 1];
-	uint8_t last_partner, partner_code, den_pad[2];
+	uint8_t last_partner, partner_code;
+	uint8_t archive_manual, den_pad;  /* first reserved byte, zero keeps automatic collection on */
 	/* One layer seed per recording, in cartridge and song order.
 	 * Zero is uncollected. The den keeps its projects between runs. */
 	uint32_t songs[192];

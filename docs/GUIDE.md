@@ -1197,13 +1197,20 @@ in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
-Dad's lab keeps chips too. In Lan's HP its archive Mr.Prog takes a
-spare chip (a copy your folders don't hold) in a code the archive lacks,
-one a talk; send a chip in every one of its codes (Cannon A, B, C and
-\*) and its kind is archived for good. He lists the kinds nearest done
-first. Once ten kinds are archived, the chip among the first layer's
-three gifts is one of them; at twenty-five it is a pack of two, at fifty
-of three, still one choice against two HPMemory or a program.
+**What does the Chip Archive take?** When you return to Lan's HP after
+a Guardian, Mr.Prog files one spare per missing code. He checks all three
+folders first. He also leaves enough food in your Pack for your active
+partner's next form if you have it, keeping preferred chips first. Look
+for **NEW** over his head to hear what he filed.
+
+Saving chips to trade? Set **Auto** to **OFF** at the archive. **Send all**
+shows the number he'll take and keeps the same food aside. **Pick a chip**
+lets you send one yourself, even a reserved chip if you confirm.
+
+Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
+good. At ten kinds, the chip among the first layer's three gifts comes
+from the archive. At twenty-five you can pick a pack of two and at fifty
+a pack of three, still one choice against two HPMemory or a program.
 
 **How do I get more viruses for the den?** With Virus Battler enabled,
 look down side paths on the first layer of an act, starting on Layer 4.

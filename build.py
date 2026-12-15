@@ -3410,7 +3410,7 @@ WIKI_SHOTS = [
     n24_run(['spar-screen'], '--scene home --run-depth 7 --seed 3 --dev viruses=0x10000',
             'wait 520; mash A 300; wait 120; place 144 -188 7; wait 10; ' + 'press A; wait 40; ' * 6 + 'wait 80; shot'),
     n24_run(['archive-prog'], '--scene home --run-depth 7 --seed 3 --dev archive=12',
-            'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; ' + 'press A; wait 40; ' * 5 + 'press A; wait 50; ' * 5 + 'shot'),
+            'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; ' + 'press A; wait 140; ' * 3 + 'shot'),
     n24_run(['archive-gift'], '--scene emu --seed 3 --dev quiet,archive=30',
             'wait 300; ' + 'press A; wait 20; ' * 12 + 'wait 120; ' + 'press A; wait 30; ' * 5 + 'wait 60; press DOWN; wait 20; shot'),
 ]
