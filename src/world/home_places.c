@@ -7,7 +7,9 @@
 
 #include "academy.h"
 #include "aster_land.h"
+#include "area_src.h"
 #include "bn6_fields.h"
+#include "bn6_map.h"
 #include "indoors.h"
 #include "lan_house.h"
 #include "npc.h"
@@ -60,9 +62,30 @@ bool home_places_counter(int group, int number, int x, int y, int face, uint32_t
 	return dy < 0 && home_places_at(group, number) == HOME_PLACE_ASTER && indoors_counter(group, number, x + dx, y + dy, archive, script);
 }
 
-const char *home_places_check(int group, int number, int x, int y, int face) {
+/* The TV's eight check cells form two staggered rows. A bounding box
+ * would catch the wall as well. Read them once, on the first check. */
+static bool on_tv(int x, int y) {
+	static int cells[8][2], count;
+	if (!count) {
+		AreaSrc a;
+		if (!area_src_load(LAN_HOUSE_GROUP, LAN_HOUSE, &a)) return false;
+		for (int i = 0; i < a.nsec[3] && count < 8; ++i) {
+			const CoordCell *c = &a.sec[3][i];
+			if (c->value != BN6_HOUSE_TV_CHECK) continue;
+			cells[count][0] = c->x;
+			cells[count++][1] = c->y;
+		}
+		area_src_free(&a);
+	}
+	for (int i = 0; i < count; ++i)
+		if ((unsigned)(x - cells[i][0]) < 8 && (unsigned)(y - cells[i][1]) < 8) return true;
+	return false;
+}
+
+const char *home_places_check(int group, int number, int x, int y, int face, bool tv_playing) {
 	int dx, dy;
 	npc_probe(face, &dx, &dy);
+	if (tv_playing && group == LAN_HOUSE_GROUP && number == LAN_HOUSE && on_tv(x + dx, y + dy)) return place_tv;
 	/* (the request board is BN6's own Request BBS, the visit's requests
 	 * posted on it: request_bbs.c) */
 	return aster_land_map(group, number) && aster_land_number_trader(x + dx, y + dy) ? place_number_trader : NULL;

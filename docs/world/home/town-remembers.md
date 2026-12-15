@@ -34,4 +34,35 @@ different one in four is out and the standing people trade places
 (`town_folk.c`: from the run's depth, so a CONTINUE finds them where they
 were; a walker keeps his walk, the Mr.Prog and the robot dog theirs).
 The profile keeps how the last run ended (`last_lost_to`, `last_won`).
-Not yet: more of them walking, and the TV in Lan's house.
+More walkers and news on the TV are still ideas.
+
+## The living room TV
+
+The downstairs TV plays the full MegaMan NT Warrior opening from the
+beginning on each visit. The owner supplied the video and approved
+shipping this silent 32 by 18 conversion as an exception to the asset
+rule. The executable contains one copy of `src/director/nt-warrior.ctv`
+(724 frames, 417,800 bytes). The original MP4 stays out of the build.
+
+Check the set and Lan and MegaMan catch someone watching them. Lan turns
+to face the player as he asks how long they've been there and looks back
+at the set when the box closes. The [TV check](../../rom/world.md)
+follows the eight cells of the set itself.
+
+To replace the opening, install FFmpeg, Python and Pillow and run
+`python3 tools/house_tv.py video.mp4 /path/to/data`. Use the folder
+containing `settings.ini`. To keep part of a video, add
+`--start 19.75 --duration 3` (seconds). Remove `house-tv.dat` to restore
+the opening. A missing or unreadable file also plays the bundled loop.
+
+Both sources use 12 pictures per second sharing one palette. Each picture
+costs 576 bytes plus a single 776-byte header per CTV2 file. The player
+keeps 1,600 bytes for the current picture and palette in addition to the
+read-only opening. Leaving the house closes any override.
+
+At the foot of the stairs in the
+[headless capture](../../devtools/headless-shot.md) setup (town, seed 2, down after
+Dad's call), the glass begins at (40, 79) in the 240 by 160 frame. Its
+32 columns rise a pixel per pair and each holds 18 pixels. The director
+follows the same BG1 scroll as the liberation board, laying one picture
+over the glass for five game frames before the LCD filter runs.

@@ -29,6 +29,7 @@ typedef struct {
 	bool gate_strip;                /* the gate in Lan's HP asking: the NetPass's strip over the picture (read in the drawing, on the 3DS each frame waited for the core) */
 } Seen;
 extern Seen seen;
+void house_tv_see(void);
 
 bool md_on_map(int k);
 bool md_known(int k, bool taken);
