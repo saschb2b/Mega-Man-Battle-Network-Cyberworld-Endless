@@ -35,7 +35,11 @@ MANY = {
         NEEDS=('bn5',),
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --run-depth 18 --seed 2 --dev legend=22,god',
         STEPS=[
-            ('until', 'card=grand', 20000),
+            ('until', 'staging=approach', 20000),
+            ('expect', 'vignette=clear'),
+            ('repeat', 'wait 5', 'vignette=dark', 50),
+            ('until', 'card=grand', 300),
+            ('expect', 'vignette=clear'),
             ('expect', 'staging=pose'),
             ('expect', 'camera=arena'),
             ('expect', 'barrier=shut'),

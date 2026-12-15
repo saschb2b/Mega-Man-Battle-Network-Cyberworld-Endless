@@ -17,6 +17,7 @@ STEPS = [
     ('until', 'card=title', 300),            # in his arena: his card
     ('expect', 'cardsays~HeatMan'),
     ('expect', 'staging=pose'),
+    ('expect', 'vignette=clear'),
     ('expect', 'camera=arena'),
     ('expect', 'barrier=shut'),
     ('expect', 'guardian=HeatMan waiting'),
@@ -46,6 +47,7 @@ STEPS = [
     ('expect', 'barrier=shut'),
     ('repeat', 'wait 5', 'exitpad=open', 20),
     ('expect', 'barrier=open'),
+    ('expect', 'vignette=clear'),
     ('expect', 'camera=arena'),
     ('expect', 'chat=closed'),                # Dad's mail waits for the opening
     ('until', 'staging=off', 120),

@@ -459,6 +459,12 @@ void cinema_note_box(int x0, int y0, const char *text, int t, int len) {
 
 static void draw_note(int x0, int y0) {
 	if (!C.note_len || unseen()) return;
+	if (C.bars) {
+		int a = ease(C.note_t, 9) * ease(C.note_len - C.note_t, 0) / 255;
+		if (!C.card && C.bar == BAR_FRAMES && a)
+			text_draw(x0 + CORE_W / 2, y0 + CORE_H - BAR_H + 2, C.note, rgba(200, 236, 255, a), TEXT_CENTER);
+		return;
+	}
 	cinema_note_box(x0, y0, C.note, C.note_t, C.note_len);
 }
 
@@ -481,9 +487,7 @@ void cinema_draw(void) {
 		fill_rect(x0, y0 + CORE_H - bar, CORE_W, bar, BLACK);
 	}
 	draw_arrow(x0, y0);
-	if (C.bars && !C.card && C.note_len && !unseen() && bar >= TEXT_H)
-		text_draw(x0 + CORE_W / 2, y0 + CORE_H - bar + 2, C.note, rgba(200, 236, 255, 255), TEXT_CENTER);
-	if (!C.bars && C.card != CARD_GUARDIAN && C.card != CARD_GRAND) draw_note(x0, y0);
+	if (C.card != CARD_GUARDIAN && C.card != CARD_GRAND) draw_note(x0, y0);
 	if ((C.card == CARD_GUARDIAN || C.card == CARD_GRAND) && !unseen()) draw_guardian(x0, y0);
 	if (C.card == CARD_TITLE && !unseen()) draw_title(x0, y0);
 	if (C.card == CARD_AREA && !unseen()) draw_area(x0, y0);

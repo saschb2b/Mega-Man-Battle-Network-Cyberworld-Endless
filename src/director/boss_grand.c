@@ -1,17 +1,14 @@
 /* The super bosses' staging, after BN6's own scenes for Bass and the
  * Cybeast (bn6f's cutscenes before their battles; docs/game/bosses/super-bosses.md, Super
- * bosses): the music fades as the scene begins, the screen shakes with
- * the rumble every 32 frames, the music stops and the screen fades to
- * white with its sound, the boss stands there out of the white, and the
- * prelude starts after it. Bass's stone cracks before he wakes; the
- * Cybeast rears and roars. A rematch skips the first rumbles: the long
- * entrance is for the first meeting (the transitions' budget: rare, so it
- * may take its time). */
+ * bosses). Bass's stone cracks in silence. The Nest shakes with a
+ * rumble every 32 frames until the white, then the Cybeast rears and
+ * roars. The older Net's legends keep their own beams and timing. */
 #include "boss_grand.h"
 
 #include <stdio.h>
 
 #include "bn6.h"
+#include "boss_stage.h"
 #include "cinema.h"
 #include "emu.h"
 #include "flags.h"
@@ -105,7 +102,11 @@ static bool legend_enter(int t, bool there) {
 	if (t == 1) G.k = 0;
 	if (G.k + 1 < arrive - 32 || there) ++G.k;
 	int beat = G.k - arrive;
-	if (beat == -24 || (grey && beat == -56)) {
+	if (grey) {
+		if (beat >= -24) boss_stage_shadow(beat + 24, 28, 48);
+		else if (!G.rematch) boss_stage_shadow(beat + 56, 16, 23);
+	}
+	if (beat == -24 || (grey && !G.rematch && beat == -56)) {
 		cinema_shake(12, 2);
 		play(G.g.rumble);
 	}
@@ -130,12 +131,16 @@ bool grand_enter(int t, bool there) {
 	if (t == 1) G.k = G.rematch ? REMATCH_SKIP : 0;
 	if (G.k + 1 < T_WHITE || there) ++G.k;
 	int k = G.k;
-	/* the rumble, harder each time */
-	if (k >= T_RUMBLE && k < T_WHITE && (k - T_RUMBLE) % RUMBLE_EVERY == 0) {
+	/* In the Nest the rumble builds. For Bass the first sound in
+	 * the silence is the stone itself, played by npc_seal. */
+	if (G.g.navi == SUPER_CYBEAST && k >= T_RUMBLE && k < T_WHITE && (k - T_RUMBLE) % RUMBLE_EVERY == 0) {
 		cinema_shake(16, 1 + (k - T_RUMBLE) / (2 * RUMBLE_EVERY));
 		play(G.g.rumble);
 	}
-	if (k == T_SEAL && G.g.navi == SUPER_BASS) flag_set(LAYER_SUPER_SEAL_FLAG);
+	if (k == T_SEAL && G.g.navi == SUPER_BASS) {
+		flag_set(LAYER_SUPER_SEAL_FLAG);
+		cinema_shake(9, 2);
+	}
 	if (k == T_WHITE) {
 		cinema_whiteout(T_APPEAR - T_WHITE, T_PRELUDE - T_APPEAR, T_POSE - T_PRELUDE);
 		play(G.g.reveal);
@@ -144,8 +149,10 @@ bool grand_enter(int t, bool there) {
 	if (k == T_PRELUDE) play(G.g.prelude);
 	if (k == T_POSE) {
 		flag_set(LAYER_SUPER_POSE_FLAG);
-		cinema_shake(30, 4);
-		if (G.g.navi == SUPER_CYBEAST) play(G.g.rumble);
+		if (G.g.navi == SUPER_CYBEAST) {
+			cinema_shake(30, 4);
+			play(G.g.rumble);
+		}
 	}
 	if (k < T_CARD) return false;
 	grand_card();
@@ -156,6 +163,7 @@ bool grand_enter(int t, bool there) {
  * while Duo leaves a last wash of light behind him. */
 static bool legend_fall(int t) {
 	bool grey = G.g.navi == LEGEND_NEBULA_GREY, duo = G.g.navi == LEGEND_DUO;
+	if (grey) boss_stage_shadow(t, 24, 42);
 	if (grey && t == 1) {
 		cinema_shake(20, 2);
 		play(G.g.rumble);

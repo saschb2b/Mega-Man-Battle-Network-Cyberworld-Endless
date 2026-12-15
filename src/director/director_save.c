@@ -257,7 +257,7 @@ void arena_door_save(void) {
 	save_checkpoint();
 	D.checkpoint_door = false;
 	D.saved_at = "Run saved at the arena's door";
-	cinema_note("Run saved", 150);
+	cinema_note("Run saved", 66);   /* in the lower bar, clear by the login beam */
 }
 
 /* (the PET's Save says so in its own box, pet.c; the others in the

@@ -16,6 +16,9 @@ enum {
 
 /* His entrance, until he is in place and the title begins. */
 bool boss_stage_enter(int t, bool there);
+/* One pulse around Nebula Grey's flame. Age and half-length in frames,
+ * peak the opacity of each step at the edge. */
+void boss_stage_shadow(int age, int half, int peak);
 void boss_stage_frame(int phase, int t);
 void boss_stage_draw(void);
 void boss_stage_gate(bool shut);

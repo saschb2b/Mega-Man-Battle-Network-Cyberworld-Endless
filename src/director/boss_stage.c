@@ -47,8 +47,7 @@ void boss_stage_gate(bool shut) {
 }
 
 static struct {
-	int phase, strength, shade, radius;
-	int x, y, z;   /* the focus of the vignette, in world coordinates */
+	int phase, strength, shadow;
 } S;
 
 /* A smooth start and stop, 0 to 256. */
@@ -59,14 +58,21 @@ static int ramp(int t, int duration) {
 	return u * u * (768 - 2 * u) / 65536;
 }
 
+/* Nebula Grey alone draws the field into darkness with his tremors.
+ * The clock is his beam's, independent of the camera's travel. */
+void boss_stage_shadow(int age, int half, int peak) {
+	S.shadow = peak * ramp(half - abs(half - age), half) / 256;
+}
+
 /* The door and the rivals are the two marks for the camera. On a
  * guardian's square, keep MegaMan in the shot with the warp. On the
  * larger octagon, look all the way down the passage before sweeping
  * back. Leave the tallest poses room under the upper bar. */
 static void frame_arena(const GuardianStage *g, int path) {
 	int dx = D.objs.exit_x - g->x, dy = D.objs.exit_y - g->y;
-	int door = super_grand(g->navi) ? 12 : 7;   /* sixteenths of the way to the pad */
+	int door = super_grand(g->navi) ? 12 : 8;   /* sixteenths of the way to the pad */
 	int headroom = g->navi == SUPER_CYBEAST ? 17 : 8;
+	if (g->navi == 9 || g->navi == 28) headroom = 13;   /* GroundMan's drill, KnightMan's mace */
 	if (S.phase == ARENA_AFTER || S.phase == ARENA_FALL || S.phase == ARENA_DROP) headroom = 0;
 	/* Leave room on the side he looks towards. The two actors share
 	 * a screen height, so shifting both axes only moves us sideways. */
@@ -74,9 +80,6 @@ static void frame_arena(const GuardianStage *g, int path) {
 	int x = g->x + across + headroom + (dx * door / 16 - headroom) * path / 256;
 	int y = g->y + across - headroom + (dy * door / 16 + headroom) * path / 256;
 	camera_arena(x, y, S.strength);
-	S.x = g->x + across + dx * 3 * path / 1024;
-	S.y = g->y + across + dy * 3 * path / 1024;
-	S.z = g->z;
 }
 
 /* Track the barrier to the login beam, the stone before it cracks,
@@ -84,12 +87,10 @@ static void frame_arena(const GuardianStage *g, int path) {
 void boss_stage_frame(int phase, int t) {
 	if (phase == ARENA_OFF && !S.phase) return;
 	S.phase = phase;
+	if (phase != ARENA_SEAL && phase != ARENA_FALL) S.shadow = 0;
 	if (!phase) { camera_arena(0, 0, 0); return; }
 	const GuardianStage *g = &D.objs.guardian;
-	bool grand = super_grand(g->navi);
 	int path = 0;
-	S.shade = g->navi == SUPER_CYBEAST ? 78 : g->navi == SUPER_BASS || guardian_nebula_grey(g->navi) ? 66 : grand ? 53 : 37;
-	S.radius = g->navi == SUPER_CYBEAST ? 70 : 55;
 	switch (phase) {
 	case ARENA_SEAL: {
 		int back = g->navi == SUPER_CYBEAST ? 92 : g->navi == SUPER_BASS && guardian_known(g->navi) ? 56 : SEAL_LAND;
@@ -112,17 +113,18 @@ void boss_stage_frame(int phase, int t) {
 void boss_stage_describe(FILE *f) {
 	static const char *const phases[] = { "off", "approach", "pose", "defeated", "logout", "crystal", "opening" };
 	fprintf(f, "staging %s\n", phases[S.phase]);
+	fprintf(f, "vignette %s\n", S.shadow ? "dark" : "clear");
 	if (layer.arena_gate.kind == BLOCK_ARENA)
 		fprintf(f, "barrier %s\n", flag_get(BLOCK_PRESENT_FLAG + ARENA_SLOT) ? "shut" : "open");
 }
 
-/* Dim only the surroundings. Clip to the field above a chat box. */
+/* A wide, soft edge around the flame. Nothing covers the actor. */
 static void shade(SDL_Point p, int radius) {
 	SDL_Rect side[2 * CORE_H];
-	int n = 0, height = seen.chat ? 96 : CORE_H;
-	for (int k = 0; k < height; ++k) {
+	int n = 0;
+	for (int k = 0; k < CORE_H; ++k) {
 		int y = P.core_y + k, dy = abs(y - p.y + 16);
-		int r = radius - (dy < 35 ? dy / 2 : 17 + (dy - 35) * 2);
+		int r = dy < radius ? radius - dy * dy / radius : 0;
 		if (r <= 0) side[n++] = (SDL_Rect){ P.core_x, y, CORE_W, 1 };
 		else {
 			int left = p.x - P.core_x - r, right = P.core_x + CORE_W - p.x - r;
@@ -130,11 +132,12 @@ static void shade(SDL_Point p, int radius) {
 			if (right > 0) side[n++] = (SDL_Rect){ right > CORE_W ? P.core_x : p.x + r, y, right > CORE_W ? CORE_W : right, 1 };
 		}
 	}
-	fill_rects(side, n, rgba(6, 6, 34, S.shade * S.strength / 256));
+	fill_rects(side, n, rgba(16, 4, 36, S.shadow));
 }
 
 void boss_stage_draw(void) {
-	if (!S.phase || !S.strength || !D.active || D.town || D.warping || D.map_shown) return;
-	SDL_Point p = cinema_point(S.x, S.y, S.z);
-	for (int i = -10; i <= 10; i += 10) shade(p, S.radius + i);
+	if (!S.shadow || !D.active || D.town || D.warping || D.map_shown || seen.chat) return;
+	const GuardianStage *g = &D.objs.guardian;
+	SDL_Point p = cinema_point(g->x, g->y, g->z);
+	for (int i = 0; i < 5; ++i) shade(p, 96 - S.shadow + 15 * i);
 }

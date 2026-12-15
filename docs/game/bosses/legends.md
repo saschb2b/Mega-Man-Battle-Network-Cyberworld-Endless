@@ -149,9 +149,11 @@ each of the four in and takes him away.
 
 - Both older Basses arrive in the hush and leave with a short, bare
   log-out. BN4's has his own sprite, BN5's wears BN6 Bass's cloak.
-- Nebula Grey gathers in two tremors. He stands as BN5's flame of
-  darkness, the owner's choice after the HeelNavi read as a bystander.
-  The flame shudders once more before the beam takes it.
+- Nebula Grey stands as BN5's flame of darkness, the owner's choice
+  after the HeelNavi read as a bystander. A brief shadow draws in
+  around it, then a deeper one peaks at the beam. The map is clear
+  again before the title. He skips the first on a rematch. The flame
+  shudders and the edges darken once more as the beam takes him.
 - A white fade lifts over Duo's arrival. He strikes the floor hardest
   of the four. The light recedes again after he leaves.
 

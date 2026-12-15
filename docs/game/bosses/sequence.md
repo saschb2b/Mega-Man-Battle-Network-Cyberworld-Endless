@@ -15,7 +15,7 @@ holds the one way through. His Guardian Data opens it.
 
 | State | What happens |
 | --- | --- |
-| Wait | A checkpoint at the arena door, before the staging takes the pad. The guardian waits hidden in the middle. |
+| Wait | A checkpoint at the arena door, before the staging takes the pad. The save notice fades out of the lower bar by the login beam. |
 | Enter | MegaMan walks to his mark. The theme fades and falls silent. The camera travels past him to the barrier. A rumble there, then back to the guardian for BN6's login beam and its sound (0x76). His own login where his sprite has one (`0x19` plus his facing). The prelude lands on his arrival. |
 | Title | Both rivals stay in view. The area appears above, the guardian's name, version and epithet below. His pose (animation 24 for Gregar's Navis) has the field to itself. The first meeting gets 154 frames, a rematch 88. |
 | Talk | His words and MegaMan's answer. A and B page the boxes. B held to run when the scene began must be released first. Pressing B during the card still hurries the first box (session 77). |
@@ -33,9 +33,11 @@ round cards in `tourney.c` and `boss_rounds.c`. Its rounds were part of
 the guardian's sequence only from 5 to 30 November 2026.
 
 `boss_stage.c` borrows [BN6's camera](../../rom/liberation.md) only while
-it follows MegaMan. Its follow pointer stays in place. The vignette
-tracks the field as BN6 drew it. The game draws the actors, the barrier
-and the warp. The pad stays above the second floor layer and under
+it follows MegaMan. Its follow pointer stays in place. The field keeps its own light through the
+approach to the barrier, the face-off, the crystal and the opening.
+Only [Nebula Grey](legends.md) pulls the edges into shadow, in time
+with the tremors around his flame. The game draws the actors, the
+barrier and the warp. The pad stays above the second floor layer and under
 MegaMan (priority 2). BN4's Town Area and BN5's floors had hidden it
 at priority 3 (session 78).
 

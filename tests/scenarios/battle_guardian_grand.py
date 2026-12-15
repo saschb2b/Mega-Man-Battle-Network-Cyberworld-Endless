@@ -7,6 +7,7 @@ INTRO = [
     ('expect', 'barrier=shut'),
     ('until', 'card=grand', 600),
     ('expect', 'staging=pose'),
+    ('expect', 'vignette=clear'),
     ('expect', 'met=beside'),
     ('expect', 'camera=arena'),
     ('expect', 'exitpad=shut'),
