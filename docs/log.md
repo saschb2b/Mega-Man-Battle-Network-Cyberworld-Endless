@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: code/platforms.md (full CI and Pages on main, automatic publication on a version tag), project/merging.md (generated commits still run CI when promoted), code/tools.md (the release skill), GUIDE.md (what starts the builds and publishes the downloads).
 * **Update**: world/home/lans-hp.md (the last branch opens into a blue warp ring with Mettaur beside it), game/virus-partner.md (matching exit, resting spots off the ring and room to bring a toy back past other residents), GUIDE.md (how to take the link in either direction).
 * **Update**: code/platforms.md (advisory CI and manual release of the tested main commit), project/merging.md (ready PRs merge without waiting for builds), code/tools.md (retire the platform selector and update the release and merge instructions), GUIDE.md (when packages are built).
 * **Update**: game/seasons/december.md (snow on Central Town, Lan's footprints and a joke once a winter), world/home/time-of-day.md (snow at each hour), engine/stereo.md (flakes at screen depth between the people and HUD), rom/net-maps.md (tree and bird sprites, the storm's three tiles), research/sources.md (the town's weather script and loader), code/world.md (town art), code/director.md (Lan's tracks).
