@@ -1980,9 +1980,10 @@ You can listen right on the layer where you found a song. Open
 pause until you close it. You can also play your collection
 for your friends in the Virus Den.
 
-The songs are in sections by game and by where they play (Towns, The
-Net, Battles, Story, Screens; the songs BN5's and BN4's cartridges hold
-but never play are in **Unused**, by their number). **L** and **R** (or
+Each game has five sections. Look in **Towns** for real-world places
+like Queen Bohemia and in **The Net** for areas and comps like ToyRobo
+Comp. The other sections are **Battles**, **Story** and **Screens**.
+**L** and **R** (or
 Left and Right) turn the sections, Up and Down pick a song, **A** plays
 it, **START** turns the mode and **B** closes it. On a phone a song's row plays it, the
 green arrows turn the sections and the panel below the player changes mode.

@@ -232,9 +232,12 @@ stops with it and goes on where it was once the Jukebox closes; the
 songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
 engine's own sound).
 
-Only collected songs appear. Each game's sections group them by where
-they play (Towns, The Net, Battles, Story and Screens). Unused holds
-BN5's and BN4's songs nothing in their cartridge starts. A unit test (`tests/test_core.c`, test_jukebox_songs)
+Only collected songs appear. Each cartridge has Towns (real-world
+places), The Net (areas and comps), Battles, Story and Screens.
+Empty sections disappear. The list filters the original table in place
+so the same seed still picks the same recording. The Den matches guest
+songs to residents by cartridge and number independently of the section.
+A unit test (`tests/test_core.c`, test_jukebox_songs)
 holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
 engine reads, so the next ROM's songs cannot be left out. The left panel shows the collection by cartridge until a song plays.
@@ -284,7 +287,7 @@ the run.
   where its game starts it: its map-music lists (`0x080361C8`) for ACDC
   Town 0x03, Indoors 0x04 (ACDC Town's houses), SciLab 0x05 (group
   0x01's five maps, and Higsby's, 0x00:7: its lab, lobby and
-  control room, seen in romlab), Comp 0x10, The Net 0x13, Undernet 0x14;
+  control room, seen in romlab), Main Comp 0x10, The Net 0x13, Undernet 0x14;
   its battles' records for 0x15, 0x16 and Final Battle 0x17 (its last
   story records, its final boss's); the same calls as BN6's, at the same
   routines moved, for 0x01, 0x0F, 0x1A, 0x1B, 0x1D and 0x1E, and its
@@ -315,7 +318,7 @@ the run.
   0x04 (group 0x01's street of shops), 0x05 (group 0x02, the tournament's
   stadium, in one of the lists), Space Center 0x08 (group 0x05: a control
   room over space and its tower), The Net 0x12 (the net's areas and
-  comps), Rusted Comp 0x0F (group 0x80's two rusted maps), Undernet 0x13
+  comps), ElecTower Comp 0x0F (group 0x80's two rusted maps), Undernet 0x13
   (the Undernet and Black Earth), and Emergency 0x0B (the second list,
   ACDC Town and the city as trouble strikes); its battles' records for
   Tutorial 0x21 (the first lessons' Mettaurs), Virus Busting 0x14, Boss
@@ -332,29 +335,24 @@ the run.
   shows itself), Something's Up 0x0A (a dark chip explained, a shop
   threatened, a curse spoken of), Emergency 0x0B (attacks, kidnappings,
   fires and hostages), Sorrow 0x0C (farewells), Hope 0x0D (friends calling
-  MegaMan on, a foe turned), Homeward 0x06 (MegaMan unhurt on the way
-  home), Abroad 0x07 (the countries' scenes, group 0x04), Before the Boss
+  MegaMan on, a foe turned), Castillo 0x06 (MegaMan unhurt on the way
+  home), Netopia 0x07 (the countries' scenes, group 0x04), Before the Boss
   0x1B (Nebula's Navis showing themselves before a fight). *Assumed:* the
-  two place names, Den City 0x04 (the Metroline map's title) and Den Dome
+  two place names, ElecTown 0x04 (the shops) and Den Dome
   0x05 (the stadium as its scenes name it), the places themselves seen.
 - *Assumed from bn6f's names* (`constants/enums/SoundOffsets.inc`, the
   community disassembly's, read as leads, never copied as a list) where
   no map list or code reached them: The Expo 0x25, Pavilion 0x18,
   Pavilion Comp 0x20, Cybeasts 0x21, Before the Boss 0x1C (the boss
-  prelude the run's guardians play), Showdown 0x22, Final Battle 0x17,
-  The Chase 0x23, Villains 0x02, Sorrow 0x0D, Good Times 0x0E, Victory
+  prelude the run's guardians play), Crossover 0x22, Final Battle 0x17,
+  Shark Chase 0x23, Villains 0x02, Sorrow 0x0D, Good Times 0x0E, Victory
   0x19, Fanfare 0x1F: BN6's alone now, BN5's each named for its own
   place above.
-- *Never started:* BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21,
-  which nothing in Team Colonel starts, and BN4's 0x10, 0x11 and 0x20,
-  which nothing in Red Sun starts (the searches, [Sources](../research/sources.md#the-jukeboxs-songs), The
-  Jukebox's songs): they carry their number ("Song 07") in Unused. Each
-  is a whole song all the same, none left out: on the music's player
-  (31), BN5's with six tracks and BN4's with eight, tracks of its own
-  that no other song's header points at (each song table read, 15
-  November 2026). The section was named More until a playtester read its
-  "Song 07" rows as placeholders (session 76); its name says now why they
-  are named for no place.
+- *Identified by song number* in [the community music lists](../research/sources.md#the-jukeboxs-songs).
+  BN5's Queen Bohemia, End City and Nebula Base join Beach Day in Towns.
+  Drill, Factory, Ship and Gargoyle join Main Comp in The Net. BN4's
+  ToyRobo, Meteor and Dracky are comps too. The script searches did
+  not locate the triggers for these ten recordings.
 
 **In a run**, three of BN5's songs play where BN5 plays them
 ([BN5's music in a run](../multirom/music.md)): Before the Boss as a guardian
