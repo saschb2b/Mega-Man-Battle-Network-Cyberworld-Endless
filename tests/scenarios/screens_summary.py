@@ -7,7 +7,7 @@ what the run opened, the next run."""
 # (a layer walked by the autopilot; fragile: the first hit deletes MegaMan)
 LOST = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile'
 # (the short net's last layer, the Cybeast's Nest, its foes at 1 HP: its fall wins the run)
-WON = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --setup short --run-depth 10 --dev onehit,god'
+WON = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --setup short --run-depth 10 --dev onehit,god,hp=1000'
 MENU = ('repeat', 'press START; wait 40', 'title=menu')
 NEXT = [   # the way on from the title: NEW GAME, the setup (a profile with a run behind it), the next run
     MENU,
