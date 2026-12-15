@@ -110,7 +110,8 @@ static void actions(int x, int y) {
 		bool on = den.action == k;
 		bool ready = k == DEN_GROW && partner_ready(den.ai, den_goal(den.ai));
 		if (on) look_cursor(x + 4, top + 2);
-		look_text(x + 17, top, row[k], on || ready ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
+		const char *label = k == DEN_PLAY && !den_game_name(den.ai) ? "Pet" : row[k];
+		look_text(x + 17, top, label, on || ready ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
 		if (ready) look_caps(x + 57, top + 3, "!", LOOK_GOLD, LOOK_PANEL_SHADE);
 	}
 }
@@ -127,6 +128,7 @@ void director_draw_den(void) {
 	if (jukebox_shown()) return;
 	den_music_news();
 	int x = P.core_x, y = P.core_y;
+	if (den.game) { den_game_draw(x, y); return; }
 	if (!den.up) { den_walk_draw(); return; }
 	if (den.page == DEN_TRANSFORM) { den_evolve_draw(x, y); return; }
 	if (den.page) { den_grow_draw(x, y); return; }

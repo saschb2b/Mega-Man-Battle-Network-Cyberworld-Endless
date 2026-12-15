@@ -318,6 +318,15 @@ back to him. His design calls on each feature are in its concept (an
   against the original (docs/devtools/tile-test.md).
 - **New marks and buttons compose BN's PET pieces** (`src/gfx/pet_look.h`:
   the orange cursor, the triangles, the page arrows) before any new art.
+- **Show the input where it acts.** See
+  [Keys in play](docs/engine/ui.md#keys-in-play). Put movement arrows
+  against the actor on the sides it can move to. Share the input check
+  so a blocked direction disappears. A timed action uses the actual
+  bound key at the target, with motion for the scoring window. Use
+  `controls_prompt.h` for hotkeys and actions on menus. Never put a
+  button prompt in a gameplay text box or leave a button name as a bare
+  letter in a sentence. Check the full 240x160 frame at the limits,
+  during motion and with another input device.
 - **Words in public.** The brand is Saschb2b, capital S, in what players
   read; handles and URLs stay lowercase. The handheld port is "PortMaster
   handhelds" (firmwares listed alphabetically when listed), never ROCKNIX

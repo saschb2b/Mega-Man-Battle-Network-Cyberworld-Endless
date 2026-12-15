@@ -79,12 +79,46 @@ MANY = {
             ('until', 'where=town', 10000), ('expect', 'pond~2 host 1'),
             ('restart', HOME),
         ] + ENTER[:4] + BANK + [
-            ('do', 'press A; wait 68'), ('expect', 'pond~game 1 hits 0 phase 16'), ('expect', 'pond~pose 1 frame 6'),
+            ('do', 'press A; wait 69'), ('expect', 'pond~game 1 hits 0 phase 16'), ('expect', 'pond~pose 1 frame 6'),
             ('do', 'wait 16'), ('expect', 'pond~game 1 hits 0 phase 32'), ('expect', 'pond~pose 1 frame 11'),
             ('do', 'press A; wait 52; press A; wait 52; press A; wait 44'),
             ('expect', 'pond~game 1 hits 3'), ('expect', 'pond~keepsakes 1'),
-            ('do', 'wait 72'), ('expect', 'pond~game 0'), ('expect', 'pond~pose 0 frame 0'),
+            ('expect', 'play~replay 1'), ('do', 'press B; wait 32'),
+            ('expect', 'pond~game 0'), ('expect', 'pond~pose 0 frame 0'),
             ('restart', HOME), ('do', 'wait 450'), ('expect', 'pond~keepsakes 1'),
+        ],
+    ),
+    'gem-dig': dict(
+        GUARDS="Meet Mettaur without floating a toy. A held key cannot play the game. Miss, then win, replay "
+               "and leave the controls and the player exactly where they were.",
+        START='CYBERWORLD_STATE_POS=1 ' + HOME,
+        STEPS=ENTER + [
+            ('keep', 'pos'), ('keep', 'folder'), ('do', 'press SELECT; wait 69'),
+            ('expect', 'pond~0 host 0 bank 0 game 1 hits 0 phase 16'),
+            ('do', 'hold A 16'), ('expect', 'pond~hits 0 phase 32'), ('expect', 'play~1 window 1'),
+            ('do', 'wait 64; press A; wait 52; press A; wait 52; press A; wait 48'),
+            ('expect', 'pond~hits 3'), ('expect', 'play~replay 1'), ('same', 'pos'),
+            ('do', 'press A; wait 30'), ('expect', 'pond~game 1 hits 0'),
+            ('do', 'press B; wait 24'), ('expect', 'pond~game 0'), ('expect', 'place=Virus Den'),
+            ('same', 'folder'), ('do', 'press L; wait 26'), ('expect', 'growth~1 care 8'),
+        ],
+    ),
+    'pond-rally': dict(
+        GUARDS="Pick Gunner on the card. Missing leaves the lane open. Move up and down to return three gems "
+               "without tapping. A win leaves Gunner's keepsake and never switches the call.",
+        START=HOME,
+        STEPS=ENTER + TEAM + [
+            ('do', 'press L; wait 24; press RIGHT; wait 8; press UP; wait 8'),
+            ('expect', 'den~23 action 0'), ('do', 'press A; wait 145'),
+            ('expect', 'pond~game 1 hits 0'), ('expect', 'play~lane 1 target 0 up 1 down 1'),
+            ('do', 'press UP; wait 96'), ('expect', 'pond~hits 1'), ('expect', 'play~lane 0 target 0 up 0 down 1'),
+            ('do', 'press DOWN; wait 18; press DOWN; wait 50'), ('expect', 'pond~hits 2'),
+            ('expect', 'play~lane 2 target 2 up 1 down 0'),
+            ('do', 'press UP; wait 140'), ('expect', 'pond~hits 3'), ('expect', 'play~replay 1'),
+            ('expect', 'play~up 0 down 0'), ('expect', 'pond~keepsakes 2'),
+            ('do', 'press A; wait 9'), ('expect', 'play~lane 1 target 2 up 1 down 1'),
+            ('do', 'press B; wait 18'),
+            ('expect', 'pond~game 0'), ('expect', 'partner~1 chip 768 A hp 40 form V1'),
         ],
     ),
     'habitat': dict(

@@ -805,16 +805,20 @@ take a turn when you have something to do at home.
   and watch who comes running. The biggest fan jumps higher and sends
   up hearts. Left and Right change the song, B stops it. The tune goes
   in that friend's **Diary**.
-- Press A at the **pond** to float a toy. Come back after a Guardian to
-  see what Mettaur and Gunner have made of it. Mettaur likes to bounce
-  it, Gunner sends it across the water. Three good taps leave a souvenir.
+- Walk up to Mettaur or Gunner and use **Play** (Select). You can also
+  pick **Play** on their cards. In **Gem Dig**, tap as Mettaur's pick
+  hits the ground. In **Pond Rally**, move Gunner up or down into the
+  gem's lane. It will send the gem back. Three catches or digs leave
+  a keepsake at the pond. Play again or head straight back to the grass.
+- Float a toy at the **pond** and come back after a Guardian. One of
+  the two will invite you to its game there.
 
 You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
 one Mega slot. Play it with an open panel in your row for four seconds
 of help. A partner keeps its HP between battles and recovers at home.
 Open **Grow** on its card. For V2, let your partner land a knockout or
 survive a Guardian fight you win. Back home, pet it and play fetch.
-Dancing to a favorite song or winning its pond game counts too. Pick
+Dancing to a favorite song or winning its game counts too. Pick
 two different activities, then give it spare Standard chips from the
 Pack. The favorite at the top earns double. Copies in folders stay put.
 

@@ -114,7 +114,7 @@ static void woods(Meadow *m) {
 
 /* Lily rafts from Green Town's pool. Let the dark open water join up
  * between them, with a narrow border of the lawn's own long grass. */
-static void water(Meadow *m) {
+static void water(Meadow *m, bool open) {
 	for (int v = -152; v < -24; ++v) {
 		for (int u = -128; u < 152; ++u) {
 			uint8_t *p = &m->lawn[H / 2 + v][W / 2 + u];
@@ -124,6 +124,11 @@ static void water(Meadow *m) {
 			}
 			int x = 56 - u, y = v + 72;
 			if (u < 0) { x = u + 48; y = v + 96; }
+			if (open) {
+				/* Leave an uninterrupted lane across the cove. */
+				if (v < -87) { x = u - 63; y = v + 143; }
+				else { x = -2 - u; y = v + 33; }
+			}
 			if (abs(x) + 2 * abs(y) > 61) { *p = 139; continue; }
 			int c = sample(m, 432 + x, 448 + y);
 			bool lily = (c >= 80 && c <= 84) || (c >= 161 && c <= 163) || c == 91 || (c >= 34 && c <= 37);
@@ -197,6 +202,45 @@ static bool pack(Meadow *m, HpTiles *art) {
 	return true;
 }
 
+/* Same source, two deliberate framings. At the clearing, the trees
+ * frame the swing. At the cove, the lily rafts frame open water. */
+static void backdrop(Meadow *m, bool pool, int u, int v) {
+	field(m);
+	for (int k = -1; k <= 1; ++k)
+		tree(m, u + k * 120, v - 38 + abs(k) * 21);
+	for (int i = 0; i < 5; ++i) {
+		int side = i & 1 ? -1 : 1;
+		pines(m, u + side * (122 - i * 18), v - 10 - 8 * i);
+	}
+	if (pool) water(m, true);
+	else {
+		pines(m, u - 122, v + 44);
+		pines(m, u + 108, v + 24);
+	}
+	for (int j = 0; j < 2; ++j) {
+		int side = j ? 1 : -1;
+		pines(m, u + side * 119, v + 104);
+		pines(m, u + side * 100, v + 131);
+	}
+}
+
+bool den_playfield(uint32_t *pixels, bool pool) {
+	Meadow *m = calloc(1, sizeof *m);
+	if (!m) return false;
+	bool ok = area_src_load(4, 0, &m->town) && m->town.tw >= 69 && m->town.th >= 75;
+	if (ok) {
+		int u = pool ? 77 : 0, v = pool ? -87 : 0;
+		backdrop(m, pool, u, v);
+		for (int j = 0; j < DEN_VIEW_H; ++j) {
+			const uint8_t *row = &m->lawn[H / 2 + v - DEN_VIEW_H / 2 + j][W / 2 + u - DEN_VIEW_W / 2];
+			for (int i = 0; i < DEN_VIEW_W; ++i) *pixels++ = m->town.colors[row[i]];
+		}
+	}
+	area_src_free(&m->town);
+	free(m);
+	return ok;
+}
+
 bool den_meadow(HpTiles *art) {
 	Meadow *m = calloc(1, sizeof *m);
 	if (!m) return false;
@@ -204,7 +248,7 @@ bool den_meadow(HpTiles *art) {
 	if (ok) {
 		field(m);
 		woods(m);
-		water(m);
+		water(m, false);
 		ok = pack(m, art);
 	}
 	area_src_free(&m->town);

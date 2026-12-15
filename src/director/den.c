@@ -37,6 +37,7 @@ static void return_home(void) {
 }
 
 void home_den_frame(void) {
+	if (den.game || den.up) return;
 	den.visible = false;
 	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	if (home_in_den()) {
@@ -54,7 +55,10 @@ void home_den_frame(void) {
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 	if (emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_CHATBOX) || talk_busy()) return keys;
 	int near = den_nearest();
+	bool play = (keys & KEY_SELECT) && !(den.was & KEY_SELECT);
+	den.was = keys;
 	if (r) return_home();
+	else if (play && den_near_game()) { den_game_open(near); return 0; }
 	else if (a && den.cabinet) den_music_open(true);
 	else if (a && den.bank) den_pond_play();
 	else if (a && near) {
@@ -77,12 +81,13 @@ uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
 		den.up = true;
 		return 0;
 	}
-	return keys & ~(KEY_A | KEY_L | KEY_R);
+	return keys & ~(KEY_A | KEY_L | KEY_R | KEY_SELECT);
 }
 
 bool director_den_shown(void) { return den.up || den.concert || den.game; }
 
 static void play(void) {
+	if (den_game_name(den.ai)) { den_game_open(den.ai); return; }
 	PartnerTrip *t = &partner_run()->family[den.ai];
 	if (t->visits < UINT8_MAX) ++t->visits;
 	den_walk_play(den.ai);
@@ -121,7 +126,7 @@ static void cancel(void) {
 
 void director_den_keys(uint32_t keys) {
 	if (den.game) {
-		den_pond_keys(keys & ~den.was);
+		den_game_keys(keys & ~den.was);
 		den.was = keys;
 		return;
 	}
@@ -165,7 +170,7 @@ void home_den_describe(FILE *f) {
 		fprintf(f, "garden near %d\n", den_nearest());
 		fprintf(f, "habitat %d\n", den_stage() + 1);
 	}
-	den_pond_describe(f);
+	den_game_describe(f);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
 	int chip = partner_current();
 	if (chip) {

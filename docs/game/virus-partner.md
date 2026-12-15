@@ -73,25 +73,38 @@ the other cartridges', has one fan. Mettaur likes Green Town and Gunner
 likes Virus Busting. After the fan joins in, its Diary shows the last
 tune under the forms. Just scrolling past a title never writes a memory.
 
-### At the pond
+### Playing with a resident
 
-Float a toy with A at the bank. Come home after a Guardian and a resident
-shows the way to a game. Leave Mettaur home while Gunner comes along
-and Mettaur bounces the toy. Take Mettaur and Gunner sweeps it across
-the pond. Otherwise the two take turns. A scores at the landing or
-between the arrows. The target comes round every 64 frames with nine
-frames' grace on each side. Missing costs nothing. Three hits leave
-another toy bobbing on the water, one for each game. A side trip or a
-reload leaves the host alone.
+The choice is between quiet company and a game that asks for attention.
+Keep the lawn a place to wander. A Mettaur can tuck into its helmet for
+a nap and a Gunner can perk up when petted. Neither gesture starts a
+game. Use the Play shortcut beside a host (Select), or choose Play on
+its card from anywhere in the garden. Switching cards leaves the folder
+alone. A family without a game offers Pet.
 
-The partners take one beat to reach the bank before scoring starts.
-They make room on the side where the player can see the full swing.
-Mettaur lifts its pick four frames before the next cycle, so the head
-comes down at frame 32. Gunner aims, fires and settles. The toy keeps
-moving even after a miss. The bound key lights in the scoring window.
-The [sprite timing](../rom/virus-families.md) comes from each pose in
-the player's ROM. The same helmet that lifts for a swing covers a
-sleeping Mettaur on the lawn.
+[Nintendo's Waddle Dee Town](https://www.nintendo.com/sg/switch/arzg/town/index.html)
+ties each activity to a place. [The Gold Saucer](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/goldsaucer/minigames/)
+mixes timing, aiming and searching. Here the resident is the way in.
+A brief wipe opens its own full-screen view. The camera, toys, input
+windows and sounds run on a local clock. The garden holds still.
+
+- **Gem Dig** is a rhythm game in a sunny clearing. React to the pick.
+  [Mettaur's swing](../rom/virus-families.md) starts four ticks before
+  the next cycle, placing contact at frame 32 of 64. One tap scores
+  within nine frames of contact. The gem flies to the score.
+- **Pond Rally** is a positioning game at night. Move Gunner between
+  three currents. Line up at the crossing for an automatic return.
+  The gem takes 78, 69 and 60 frames to cross. A miss repeats the
+  lane. A replay starts at the opposite end. The [arrows](../engine/ui.md#keys-in-play)
+  move with Gunner and show the available directions.
+
+Three successes earn that host's care activity and leave its keepsake
+bobbing at the pond. Misses cost nothing. Replay, or leave with B to
+stand exactly where the visit began. The first toy left at the bank
+still brings an invitation after a Guardian. When both hosts live here,
+the one who stayed home invites MegaMan. Otherwise they take turns.
+The invitation is an extra entrance. Both games open as soon as their
+respective hosts move in.
 
 ## The owner's decisions on 15 December 2026
 

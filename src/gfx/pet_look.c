@@ -351,11 +351,14 @@ void look_fade_in(int x, int y, int w, int h, int t) {
 
 /* `rows` of a small picture from (x, y), mirrored when `flip`: each letter
  * a colour of `pal` ('a' its first), '.' nothing */
-static void picture(int x, int y, const char *const *rows, int n, const SDL_Color *pal, bool flip) {
+static void picture(int x, int y, const char *const *rows, int n, const SDL_Color *pal, bool flip, bool vertical) {
 	for (int r = 0; r < n; ++r) {
 		int w = (int)strlen(rows[r]);
-		for (int i = 0; i < w; ++i)
-			if (rows[r][i] != '.') fill_rect(flip ? x + 7 - i : x + i, y + r, 1, 1, pal[rows[r][i] - 'a']);
+		for (int i = 0; i < w; ++i) {
+			if (rows[r][i] == '.') continue;
+			int k = flip ? 7 - i : i;
+			fill_rect(x + (vertical ? r : k), y + (vertical ? k : r), 1, 1, pal[rows[r][i] - 'a']);
+		}
 	}
 }
 
@@ -364,15 +367,18 @@ void look_choice(int x, int y) {
 	static const char *const rows[14] = { "aa", "aba", "aeba", "aecba", "abccba", "abcccba", "abccccba", "abccccadd", "abcccadd",
 		"abccadd", "abcadd", "abadd", "aadd", ".dd" };
 	static const SDL_Color pal[5] = { { 33, 165, 33, 255 }, { 115, 255, 74, 255 }, { 57, 255, 0, 255 }, { 49, 57, 82, 255 }, { 247, 255, 247, 255 } };
-	picture(x, y, rows, 14, pal, false);
+	picture(x, y, rows, 14, pal, false, false);
 }
 
-void look_arrow(int x, int y, bool right) {
+static void arrow(int x, int y, bool positive, bool vertical) {
 	/* (the Library's: lit along its top and left, darker along its point's lower edges, a shade under them) */
 	static const char *const rows[8] = { "aaaab", "accccb", "acccccb", "accccccd", "acccccde", "accccde", "cdddde", ".eeee" };
 	static const SDL_Color pal[5] = { { 189, 231, 132, 255 }, { 140, 231, 57, 255 }, { 74, 198, 16, 255 }, { 8, 165, 0, 255 }, { 16, 74, 74, 255 } };
-	picture(x, y, rows, 8, pal, !right);
+	picture(x, y, rows, 8, pal, !positive, vertical);
 }
+
+void look_arrow(int x, int y, bool right) { arrow(x, y, right, false); }
+void look_vertical_arrow(int x, int y, bool down) { arrow(x, y, down, true); }
 
 void look_tabs(int x, int y, int w, int count, int shown, const char *const *names) {
 	int l = x + LOOK_TABS_IN, r = x + w - LOOK_TABS_IN, tw = (r - l - (count - 1) * LOOK_TAB_GAP) / count;

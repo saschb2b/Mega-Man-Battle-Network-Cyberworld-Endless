@@ -40,7 +40,10 @@ const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHi
 		snprintf(line, n, "One Mega slot. 4 sec.|{A}Pick chip code");
 		title = "PARTNER CHIP";
 	} else if (den.action == DEN_GROW) title = partner_goal(line, n);
-	else { snprintf(line, n, "{A}Call over and pet|{A}Play fetch nearby"); title = "PLAY"; }
+	else if (den_game_name(den.ai)) {
+		snprintf(line, n, "{A}Play %s|%s", den_game_name(den.ai), den.ai == 1 ? "Tap as the pick lands." : "Move to the gem's lane.");
+		title = "MINI-GAME";
+	} else { snprintf(line, n, "{A}Call over and pet|{A}Play fetch nearby"); title = "PET"; }
 	return title;
 }
 
@@ -51,15 +54,18 @@ const char *den_mood(int ai) {
 	return traits[den_trait(ai)];
 }
 
+const char *den_game_name(int ai) {
+	if (ai == 1) return "Gem Dig";
+	if (ai == 23) return "Pond Rally";
+	return NULL;
+}
+
 const char *den_pond_label(void) {
-	return profile.pond == 2 ? "PLAY" : profile.pond ? "TOSS" : "FLOAT";
+	if (profile.pond == 2 && partner_open(profile.host)) return "PLAY";
+	return profile.pond ? "TOSS" : "FLOAT";
 }
 
 const char *den_pond_status(void) {
-	if (den.game) {
-		if (den.smile || den.phase < -12) return NULL;
-		return profile.host == 1 ? "Tap as it lands" : "Catch between arrows";
-	}
 	if (!den.bank || !den.news || profile.pond != 1) return NULL;
 	return "After the next Guardian";
 }
