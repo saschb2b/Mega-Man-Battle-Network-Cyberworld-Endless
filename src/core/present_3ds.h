@@ -38,6 +38,7 @@ void present3ds_bottom_show(bool on);
  * eye's, in the canvas's pixels (the left's the other way). */
 #define PRESENT3DS_SPANS 8
 #define PRESENT3DS_BODIES 48
+#define PRESENT3DS_FLAKES 96
 typedef struct {
 	uint8_t n;
 	int16_t x[PRESENT3DS_SPANS];
@@ -54,6 +55,9 @@ typedef struct {
 	int nbands;
 	float map_first, map_last, sky_first, sky_last;
 	bool sky_on;
+	/* Town weather occupies one strip of the unused battle floor. */
+	int flakes;
+	int16_t flake[PRESENT3DS_FLAKES][3];  /* screen x, y, strip x */
 	int nbodies;
 	int16_t box[PRESENT3DS_BODIES][4];
 	float box_shift[PRESENT3DS_BODIES];

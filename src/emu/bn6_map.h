@@ -97,6 +97,8 @@
 #define BN6_SNOW_FRAME        0x0804D4C5u /* the snow's frame routine (Falzar sub_804C700, Thumb) */
 #define BN6_SNOW_END          0x0804D4E1u /* ... its end, BG3 off (Falzar sub_804C71C, Thumb) */
 #define BN6_SNOW_WORD         0x00000000u /* the word BN6's own re-entry passes: no fade, its gusts' sound (0x1D9) now and then */
+#define BN6_TOWN_BIRD         0x16        /* list 7, the bird statue and its flower bed (object 0x16) */
+#define BN6_TOWN_TREE         0x51        /* list 7, both of Central Town's trees (objects 0x7D and 0x7E) */
 #define BN6_SNOW_FLAG         0x0A9B      /* the event BN6's Central Town snows under */
 #define BN6_EFFECT_SLOT       0x0200A6A0u /* the map's effect slot (bn6f eStruct200a6a0): +0 1 while armed, +4 its frame routine */
 #define BN6_EFFECT_ARMED      0x00

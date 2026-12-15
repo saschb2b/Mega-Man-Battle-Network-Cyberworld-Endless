@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-15T19:36:11Z
+* **Update**: game/seasons/december.md (snow on Central Town, Lan's footprints and a joke once a winter), world/home/time-of-day.md (snow at each hour), engine/stereo.md (flakes at screen depth between the people and HUD), rom/net-maps.md (tree and bird sprites, the storm's three tiles), research/sources.md (the town's weather script and loader), code/world.md (town art), code/director.md (Lan's tracks).

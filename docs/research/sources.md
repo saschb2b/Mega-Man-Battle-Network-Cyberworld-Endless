@@ -142,6 +142,17 @@ in the arena with MegaMan to either side.
   form numbers 1 and 2 correspond to [record bytes 3 and 1](../multirom/bn4-navis.md).
 
 
+## Central Town in the snow (15 December 2026)
+
+**Verified for the outdoor entry path.** Searched bn6f's
+`maps/CentralTown/loader.s` and `data.s` for the map selection and event
+`A9B`, then followed the weather setup and scroll in `asm/asm03_2.s`.
+The event arms [falling snow on BG3](../rom/net-maps.md). The loader
+selects the map by group and number. No alternate snow-covered street
+or roof tiles turned up on that path. Checked the layer and its scroll
+in a live Gregar frame outside Lan's house. [December's settled
+snow](../game/seasons/december.md) is an adaptation of the regular town.
+
 ## Japanese names
 
 The site's Japanese pages (`web/ja/`) call BN6 and BN5 what Capcom's

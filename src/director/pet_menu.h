@@ -59,7 +59,7 @@ bool pet_menu_unshown(void);
 void pet_menu_frame(uint32_t *px);
 /* Before each frame of the game: BG0 drawn off on the frames the map's
  * field is kept from, so the map's name label is not in the field under
- * the menu (pet_menu_frame.c); registered by pet_install */
+ * the menu (pet_menu_frame.c); called by emu_picture_prepare */
 void pet_menu_label(void);
 /* Whether the map's picture was kept for the menu to stand on (BN6's teal where not) */
 bool pet_menu_field_kept(void);

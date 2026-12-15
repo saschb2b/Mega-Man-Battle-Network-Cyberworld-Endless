@@ -23,11 +23,11 @@
 #include "coords.h"
 #include "debug.h"
 #include "emu.h"
-#include "lz.h"
 #include "mapslot.h"
 #include "npc.h"
 #include "rom.h"
 #include "text.h"
+#include "town_art.h"
 #include "town_folk.h"
 #include "town_lines.h"
 #include "town_ports.h"
@@ -36,8 +36,6 @@
 #include "indoors.h"
 #include "job_words.h"
 #include "townsrc.h"
-
-#define TOWN_TILEMAP_AT FREE_TOWN_TILE_MAP    /* the town's tile map (LZ77) */
 
 #define PLAN_R 64                 /* the plan spans cells -PLAN_R .. PLAN_R - 1 */
 #define PLAN_N (2 * PLAN_R)
@@ -942,18 +940,6 @@ bool town_install(int to_group, int to_number, int x, int y) {
 	if (!T.tiles || (T.style->door && !indoors_bn6_warps(T.style->group, T.style->number))) return false;
 	uint32_t desc, coord_slot;
 	townsrc_slots(T.book, &desc, &coord_slot);
-	int tw = T.info.tw, th = T.info.th;
-	/* the tile map */
-	size_t cells = (size_t)tw * th, raw = cells * 4;
-	uint8_t *out = malloc(16 + raw + raw / 8 + 16);
-	size_t lz = lz_literal((const uint8_t *)T.tiles, raw, out + 12);
-	out[0] = (uint8_t)tw; out[1] = (uint8_t)th; out[2] = out[3] = 0;
-	put32(out + 4, 12);
-	put32(out + 8, (uint32_t)(12 + cells * 2));
-	if (12 + lz > FREE_TOWN_TILE_MAP_END - TOWN_TILEMAP_AT) { fprintf(stderr, "town: a tile map of %u bytes past its region: not written\n", (unsigned)(12 + lz)); free(out); return false; }
-	emu_write(TOWN_TILEMAP_AT, out, 12 + lz);
-	free(out);
-	emu_write32(0x08000000u + desc + 8, TOWN_TILEMAP_AT);
 	/* walls around the walkable cells, the cells behind the art, the jack-in */
 	/* (a closed port's ground before a check no trigger) */
 	static CoordCell trig[MAX_TRIG];
@@ -993,7 +979,7 @@ bool town_install(int to_group, int to_number, int x, int y) {
 		town_warps(g, n) &&
 		mapslot_checks(g, n, check_script, archive_bytes, archive_len) &&
 		mapslot_jack_in(g, n, to_group, to_number, x, y, 4) &&
-		mapslot_music(g, n, T.style->song) && mapslot_weather(g, n);
+		mapslot_music(g, n, T.style->song) && mapslot_weather(g, n) && town_art(&T.info, desc, T.tiles);
 	mapslot_town(false);
 	townsrc_installed();
 	return ok;

@@ -59,6 +59,45 @@ static void test_flat(void) {
 	CHECK(f.cell[5][3] && !f.cell[5][4], "stereo: BG3 in front flat where it has a tile");
 }
 
+/* A flake in front of the map and one over the HUD, scrolled by part of
+ * a tile. The same tile wraps across the left edge, flipped. */
+static void test_snow(void) {
+	static uint8_t pal[0x400], part[STEREO_N];
+	static uint32_t picture[STEREO_N], eye[2][STEREO_N];
+	static StereoSnow snow;
+	static StereoFlat flat;
+	static StereoBodies bodies;
+	video_make();
+	GbaVideo v = { vram, oam, io, pal };
+	CHECK(!stereo_snow_read(&v, &snow), "snow: off indoors");
+	put16(io, 0, 0x1B40);
+	put16(io, 0x0E, 0x0C01);
+	put16(io, 0x1C, 259);
+	put16(io, 0x1E, 2);
+	vram[64] = 3;
+	put16(pal, (16 + 3) * 2, 0x7FFF);
+	put16(vram, 0x6000 + (7 * 32 + 11) * 2, 0x1002);
+	put16(vram, 0x6000 + (7 * 32 + 0) * 2, 0x1402);
+	put16(vram, 0x6000 + (1 * 32 + 1) * 2, 0x1002);
+	int n = stereo_snow_read(&v, &snow);
+	CHECK(n == 3 && snow.tiles == 2, "snow: two tiles shared by three positions, got %d", n);
+	stereo_flat(&v, 0, &flat);
+	CHECK(stereo_flat_at(&flat, 85, 54), "snow: the old HUD test flattens the pavement");
+	io[1] &= (uint8_t)~8u;
+	stereo_flat(&v, 0, &flat);
+	CHECK(!stereo_flat_at(&flat, 85, 54), "snow: the pavement stays in depth");
+	for (int i = 0; i < STEREO_N; ++i) picture[i] = 0xFF000000u | (uint32_t)i;
+	StereoPicture p = { picture, part, &flat, &bodies, false };
+	int at = 54 * STEREO_W + 85;
+	for (int e = 0; e < 2; ++e) {
+		stereo_compose(&p, e ? 1 : -1, 10.0f, 1, eye[e]);
+		stereo_snow_over(&snow, n, &flat, 1, eye[e]);
+		CHECK(eye[e][at] == 0xFFFFFFFFu && eye[e][54 * STEREO_W + 4] == 0xFFFFFFFFu, "snow: both eyes at the same pixels");
+		CHECK(eye[e][6 * STEREO_W + 5] == picture[6 * STEREO_W + 5], "snow: the PET stays in front");
+	}
+	CHECK(eye[0][at + 1] != eye[1][at + 1], "snow: the clear pixel beside the flake still has parallax");
+}
+
 static void test_rows(void) {
 	static StereoFlat f;
 	video_make();
@@ -502,6 +541,7 @@ static void test_battle_perspective(void) {
 int test_stereo(void) {
 	failures = 0;
 	test_flat();
+	test_snow();
 	test_rows();
 	test_depth();
 	test_sprites();

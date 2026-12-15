@@ -13,7 +13,7 @@ sources:
     resource: "~/.cache/mmbn-ref/bn6f: maps/CentralTown/data.s (MapScriptOnInitCentralTown, its 0x38 command under event A9B), data/dat24.s (the weather's cutscene), asm/asm03_2.s (sub_804C700, sub_804C71C, sub_804C72C, sub_804C770), asm/asm00_2.s (sub_8016730, the slide on panel type 7)"
     title: "BN6's snow and Ice panels, in its disassembly"
   - id: code
-    resource: "src/map/mapslot.c (mapslot_weather), src/core/group_pool.c (group_snowed_in), src/core/loot.c (loot_random_battle), src/core/run.c (bn5_darkloid), src/director/looks_due.c, src/director/looks_words.c, src/director/pet_text.c (MAIL_HOLIDAY), src/world/town_lines.c, src/world/town_words.c, src/layer/npc_lines.c, src/layer/reward_words.c"
+    resource: "src/map/mapslot.c (mapslot_weather), src/world/town_art.c, src/director/snow_steps.c, src/director/home_words.c, src/core/season.c, src/core/group_pool.c (group_snowed_in), src/core/loot.c (loot_random_battle), src/core/run.c (bn5_darkloid), src/director/looks_due.c, src/director/looks_words.c, src/director/pet_text.c (MAIL_HOLIDAY), src/world/town_lines.c, src/world/town_words.c, src/layer/npc_lines.c, src/layer/reward_words.c"
     title: "December as built"
 ---
 
@@ -50,6 +50,22 @@ Captured headless with `--dev season=1`: the town under BN6's snow, the
 flakes streaking down and across as in its fourth chapter. The
 time-of-day tint ([time of day](../../world/home/time-of-day.md)) tints
 the snow with the rest of the map.
+
+**Snow on the ground.** We found falling snow in [the town's entry
+script](../../research/sources.md#central-town-in-the-snow-15-december-2026).
+The snow that stays is ours. At installation `town_art.c` gives the
+pavements, plaza, roofs and gardens winter colours and banks up snow
+beside the kerbs in the ground tiles. The road stays darker so the
+crossings show. The tree crowns and the flowers under the blue bird
+have their own sprite palettes. All the changes live in the core's
+copy of the game. A town installed out of season takes the original
+pointers again.
+
+Lan leaves up to six alternating prints. They follow the ground as the
+camera moves and fill in over 90 frames. Only walking lays them down.
+They cost no game sprites, change no footing and vanish through a door.
+In [3D on a 3DS](../../engine/stereo.md#falling-snow) the prints stay
+with the street while the storm crosses both eyes at screen depth.
 
 ## Icy battlefields
 
@@ -144,7 +160,17 @@ Every line is in a words file and follows the voice rules
 
 > Hehe. Let's dive before you catch a cold,Lan!
 
-**Central Town.**
+**Central Town.** The first time Lan steps out into the snow each
+December, once per profile, the two have a word.
+
+> Brrr! Glad I wore my thermo shorts!
+
+> What about your knees,Lan?
+
+`Profile.snow_year` records the year when the conversation starts in
+the two bytes set aside as `game_pad`. A December run continued in
+January still counts for the December just past.
+
 - **The people** (`town_december_folk`) say December's lines in place
   of their own: the cold, AsterLand's lights and presents, the late
   LevBus, winter break, the lab's holiday (but for Dad), the club's
@@ -172,4 +198,6 @@ Every line is in a words file and follows the voice rules
   kept in `extras_off`'s top bits beside the extras, none with Seasonal
   off.
 - `tests/scenarios/season_december.py`: a December run from Lan's room
-  out to the town, its season and the Holiday colours in the state.
+  out to the town, its season and the Holiday colours in the state,
+  six prints and their fading, the joke once through a second visit
+  and a restart, and quiet streets with Seasonal off or no season.

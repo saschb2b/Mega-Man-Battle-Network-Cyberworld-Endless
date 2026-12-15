@@ -55,4 +55,7 @@ const char *home_back_words(int clock);
  * RushFood, a WWW-ID. "" for none. */
 const char *home_courier_words(const char *offers, int n_offers, bool first, int unlockers, bool rush_food, bool www_id);
 
+/* Their first step into December's snow. */
+const char *home_snow_words(void);
+
 #endif

@@ -200,3 +200,7 @@ const char *home_courier_words(const char *offers, int n_offers, bool first, int
 	snprintf(w + k, sizeof w - k, "!");
 	return w;
 }
+
+const char *home_snow_words(void) {
+	return "@L Brrr! Glad I wore my thermo shorts!|@M What about your knees,Lan?";
+}
