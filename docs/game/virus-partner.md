@@ -3,7 +3,7 @@ type: Design
 title: "The Virus Den and MegaMan's partner"
 description: "The Virus Den, the BtlrCard families you can bring on a run, how a call chip works and grows, what the den remembers, and the design choices behind it."
 tags: [game, design, viruses, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:39:10Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
 sources:
   - id: discord
     resource: "https://discord.com/channels/1572977737558265896/1572978639568511006 (the ideas forum: Virus \"Pet\" System, Gotcha Force Style Virus Mode, Greg's idea, Operation Battle Mode) and #general, read through the owner's signed-in browser"
@@ -216,7 +216,10 @@ the two branches stay open and a long absence costs nothing.
   two. Use its current form's drop, cycling to the next eligible one
   when needed. The Pack lists that chip first and protects all three
   folders by chip and code. Confirm each gift. The home checkpoint saves
-  the new count.
+  the new count. The [Chip Archive](meta/archive.md) leaves food for
+  the active partner's next form when filing a batch. It checks how
+  much you have already given and keeps preferred chips first. You can
+  still send a reserved chip by hand or feed it to another family.
 - A feat needs a successful call and a win. Only deleting hits credited
   to the partner count. The family remembers each feat, care activity
   and meal across runs. Playing a learned form again is free.

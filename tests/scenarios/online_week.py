@@ -32,6 +32,13 @@ def dive(game=''):
 
 
 MANY = {
+    'no-archive': dict(CAST, GUARDS="The weekly Pack keeps its spares, and the archive desk stays closed.", STEPS=online.course(
+        online.into_square(), dive(),
+        ('do', 'chip 1 B 1; wait 40'), ('keep', 'chips folder spares'),
+        ('do', 'home; wait 200; mash A 500; wait 140'), ('expect', "place=Lan's HP"),
+        ('expect', 'archive~none'), ('expect', 'filing~send 0 food 0 news 0'),
+        ('same', 'chips folder spares'),
+    )),
     'dive-together': dict(CAST, GAMES={'beta': online.HOME}, STEPS=online.course(
         online.into_square(),
         ('expect', 'weekoffer=new'),

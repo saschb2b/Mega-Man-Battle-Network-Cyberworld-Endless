@@ -380,6 +380,7 @@ static void update(void) {
 static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
 	TIMED("map", director_draw_map());
+	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
 	TIMED("fast forward", fast_forward_draw());
 	TIMED("bug note", director_draw_bug_note());

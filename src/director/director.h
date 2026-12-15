@@ -95,6 +95,7 @@ void director_see(void);
 void director_draw_map(void);
 /* The layer's Mystery Data counters over the picture, a few seconds after L. */
 void director_draw_counts(void);
+void director_draw_archive(void);
 /* ... the picture's row under them while they show, else 0 */
 int director_counts_bottom(void);
 /* The run's reward pick (reward_pick.h): a pick's flag as its script set

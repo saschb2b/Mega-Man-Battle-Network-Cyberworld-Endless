@@ -8,8 +8,8 @@ image: shots/archive-prog.png
 caption: The archive's Mr.Prog counts the kinds archived
 infobox:
   Kind: Collection
-  Place: [[Lan's_HP]], the far end of the row along the back left wall
-  Takes: A spare chip in a code the archive lacks, one a talk
+  Place: [[Lan's_HP]], the gold landing across from Requests
+  Takes: One spare for each missing code
   A kind archived: A chip sent in each of its codes
   Pays:
   10 kinds: The first gift's chip comes from the archive
@@ -22,11 +22,13 @@ The **chip archive** is Dad's lab keeping chips from one [[Run|run]] to the next
 
 ## Sending a chip
 
-The archive's Mr.Prog stands at the far end of the row along the back left wall of Lan's HP, beside the [[Battle_Lab]]'s Navi and the sparring HeelNavi, in every run but the week's [[DeepNet]]. Talked to, he says how many kinds are archived and what that makes of the first gift, then lists up to six chips MegaMan could send.
+After a Guardian, Mr.Prog files spare chips when MegaMan gets home. He stands by the terminal on the gold landing opposite Requests. **NEW** means he has a report. Talk to him or check the terminal to see which kinds are complete and how close the lab is to the next gift. He stays home during the week's [[DeepNet]].
 
-- **Only spares.** A chip is listed only where the Pack holds a copy past what MegaMan's three folders hold, the same rule [[Trade_Central]] uses, so a folder is never short of a chip it holds.
-- **Only codes the archive lacks.** A code sent once is never asked for again. The kinds nearest whole come first.
-- **One a talk.** The chip picked leaves the Pack, its code is kept on the [[Profiles|profile]], and the run is saved again with it gone.
+He takes one spare for each missing code. He counts all three folders first, just as [[Trade_Central]] does. If MegaMan has an active virus partner, Mr.Prog leaves food for its next form in the Pack. Preferred chips come first. Food the partner has already eaten counts toward the goal.
+
+- **Auto** starts on. Turn it off to keep spares for trades. The [[Profiles|profile]] remembers the setting.
+- **Send all** shows how many chips the lab can take from the whole Pack. Confirm once to send them. The same food reserve applies.
+- **Pick a chip** lists up to six choices, nearest completion first. Mr.Prog asks again if the chip is set aside for the partner.
 
 A kind is archived once every code it comes in has been sent: Cannon needs four (A, B, C and \*), a chip of one code needs one. Every chip a run can hold counts, standard, Mega and Giga, BN6's and the older games' alike.
 
@@ -54,7 +56,7 @@ The pack is still one choice of three. It never comes on top of the HPMemory or 
 ## Notes
 
 - Only whole kinds feed the pack: it never holds a chip of a kind with a code still missing.
-- The Prog's list names the six kinds nearest whole; there is no page yet listing every kind sent with its missing codes, nor a mark for an archived kind in the [[Library]].
+- The [[Library]] records chips found. The archive counts the codes actually sent.
 - The week's DeepNet has no archive Prog, and its gift is the standard one.
 
 ## History

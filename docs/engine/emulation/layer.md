@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T00:10:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
 ---
 
 # A layer
@@ -156,7 +156,7 @@ made at AsterLand's counter, piece 6, and `0x14F4` that its list can order
 nothing (no chip it lists held with stock left), which the director keeps
 in AsterLand and the clerk's script asks before his screen; `0x147A` that a Glitch layer's
 copy was deleted and `0x147B` that its pick gave its chip ([the Glitch
-layer](../../game/glitch-layer.md)); taken too, each named where its code defines it: `0x1458` (`BLOCK_PRESENT_FLAG`, `blockers.h`), `0x1465`, `0x1466`, `0x146D`, `0x147E` and `0x147F` (`LAYER_PCODE_FLAG`, `LAYER_NUMBER_SEALED_FLAG`, `LAYER_DARK_TAKEN_FLAG`, `LAYER_SERVER_WON_FLAG`, `LAYER_SERVER_TAKEN_FLAG`, `layer_objs.h`), `0x1467`-`0x1469` and `0x147C` (`REWARD_KIND_FLAG`, `REWARD_PICK_FLAG`, `reward_pick.h`), `0x1477`-`0x1479` (the Virus Battler's, `battler.h`), `0x147D` (`LAB_OPEN_FLAG`, `lab_keeper.h`), `0x14A5`-`0x14AE` (Trade Central's board and an offer answered for each of seven peers, `trade_central.c`), `0x14DA` (`LOOKS_SOLD_FLAG`, `order_looks.h`), `0x14DE` (`SPAR_OPEN_FLAG`, `spar.c`), `0x14E3` (`LANHP_ARCHIVE_GONE_FLAG`, `lanhp.h`), `0x14E4` and `0x14EA` (`ARCHIVE_PICK_FLAG`, `ARCHIVE_HEARD_FLAG`, `archive_prog.c`); `0x1473` the Yes of the Net
+layer](../../game/glitch-layer.md)); taken too, each named where its code defines it: `0x1458` (`BLOCK_PRESENT_FLAG`, `blockers.h`), `0x1465`, `0x1466`, `0x146D`, `0x147E` and `0x147F` (`LAYER_PCODE_FLAG`, `LAYER_NUMBER_SEALED_FLAG`, `LAYER_DARK_TAKEN_FLAG`, `LAYER_SERVER_WON_FLAG`, `LAYER_SERVER_TAKEN_FLAG`, `layer_objs.h`), `0x1467`-`0x1469` and `0x147C` (`REWARD_KIND_FLAG`, `REWARD_PICK_FLAG`, `reward_pick.h`), `0x1477`-`0x1479` (the Virus Battler's, `battler.h`), `0x147D` (`LAB_OPEN_FLAG`, `lab_keeper.h`), `0x14A5`-`0x14AE` (Trade Central's board and an offer answered for each of seven peers, `trade_central.c`), `0x14DA` (`LOOKS_SOLD_FLAG`, `order_looks.h`), `0x14DE` (`SPAR_OPEN_FLAG`, `spar.c`), `0x14E3` (`LANHP_ARCHIVE_GONE_FLAG`, `lanhp.h`), `0x14E4` through `0x14E9` (four bits of choice, two spare) and `0x14EA` (heard the introduction or report) in `archive_prog.c` (`ARCHIVE_PICK_FLAG`, `ARCHIVE_HEARD_FLAG`); `0x1473` the Yes of the Net
 Square's gate's questions and `0x1474`-`0x1476` its keeper's options,
 the official Square, another server and the name, piece 11, which the
 director clears as each visit home begins). In the Net Square itself,
