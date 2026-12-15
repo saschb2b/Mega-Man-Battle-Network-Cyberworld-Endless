@@ -106,6 +106,7 @@ impact, next choice or result is hard to read, revise and play again.
 Keep a [scenario](../../devtools/scenarios.md) for what the player did.
 Cover a held key, a successful action, an early exit, a low score,
 a record, replay and a restart. Confirm care on completion, a single
-credit for this activity and no changes to the chosen call. Add each
-new host to [the games reference](index.md) so the next pitch has
-something concrete to compare against.
+credit for this activity and no changes to the chosen call.
+Document each new host alongside [Gem Dig and Pond Rally](games.md) or
+[the story games](story-games.md) so the next pitch has something
+concrete to compare against.
