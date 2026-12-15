@@ -135,7 +135,11 @@ Nothing a scenario does leaves the machine: a start that is no player's
 sends no statistics, the one that holds an answer across a restart is
 given this machine's own closed port (`--dev
 statsurl=http://127.0.0.1:9/api/send`, [Statistics](statistics.md)), and
-the update box's Yes, which opens a browser, is never pressed.
+the headless updater opens no browser or package installer. In
+`screens_update.py`, `{update}/deb` serves a made-up package into the
+test home's Downloads, `{update}/offline` refuses its download, and
+`{update}/retry` first serves the wrong bytes of the right size, then
+the right ones.
 
 A failure names the step, says the state it found, and keeps that state,
 the game's picture and its log in `.build/scenarios/NAME/`:
@@ -676,7 +680,7 @@ change nothing.
 | Options | `line` the line under the cursor (scale, smooth, colour, blend, lcd3x, depth, music, effects, output, sound, vibration, controls, fast, statistics, update, updates) and `value` as the page shows it; `defaults` no or yes while START asks |
 | The controls screen | `device` controller or keyboard, `button` the row (a, b, dpad, ... or setall, defaults, done), `slot` main or also, `bound` what is on it, `asking` none, slot, dpad, all or keep, `said` its passing word |
 | The statistics | `statistics` on, off or unasked, where the session may hold an answer; `answer` wait, no or yes while the question is up |
-| The update | `update` none, found, getting, failed or ready, where this copy looks; `newversion` |
+| The update | `update` none, found, getting, failed, ready or downloaded, where this copy looks, `newversion` the version it found, `updateview` the box's screen, `updatecode` the QR code shown or hidden, `package` the downloaded file's name, `updatefailure` transfer, write, check or missing |
 | SAVES | `savesview` home, compare, result, send or receive; `savespage` cloud, code or file; `savesfocus` the line or button; `here` this device's saves' hash (none), `herelayer`, `hereruns`; `theirs`, `theirlayer`, `theirstatus` ok or refused; `undo` yes or no; `autocopy`; `savesasks`; `savesnote` |
 | The cloud (every scene, where this system is linked to a slot) | `cloud` idle, pulling, pushing or dropping; `cloudtrouble` the last exchange's: fine, unreached, busy, gone, denied, off, conflict, damaged, toobig or nomemory; `cloudgen` the receipt's generation; `cloudends` exchanges ended so far |
 | The ROMs | `roms` those read (`bn6 bn5`, none) on every screen; on the ROMs screen `cartridges`, `romfocus` bn6, bn5, bn4, alt or play, `romnote` and `romnotekind` info, good or bad |

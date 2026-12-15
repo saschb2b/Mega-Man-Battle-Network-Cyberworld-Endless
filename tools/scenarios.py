@@ -272,11 +272,35 @@ def serve_update():
     address while the scenarios play: the address a game is given as
     CYBERWORLD_UPDATE_URL={update} (docs/engine/updates.md), so its look
     finds version 99.0.0 and never asks GitHub."""
+    package = b'a test package'
+
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            body = UPDATE.encode()
+            kind = 'application/json'
+            if self.path == '/offline/package':
+                self.send_response(503)
+                self.end_headers()
+                return
+            if self.path.endswith('/package'):
+                kind = 'application/octet-stream'
+                # The first try has the right size but the wrong hash.
+                if self.path == '/retry/package' and not self.server.retried:
+                    self.server.retried = True
+                    body = b'?' * len(package)
+                else:
+                    body = package
+            elif self.path in ('/update.json/deb', '/update.json/retry', '/update.json/offline'):
+                data = json.loads(UPDATE)
+                mode = self.path.rsplit('/', 1)[1]
+                data['files']['deb'] = {
+                    'url': f'http://127.0.0.1:{self.server.server_port}/{mode}/package',
+                    'size': len(package), 'sha256': hashlib.sha256(package).hexdigest(),
+                }
+                body = json.dumps(data).encode()
+            else:
+                body = UPDATE.encode()
             self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Type', kind)
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -284,6 +308,7 @@ def serve_update():
         def log_message(self, *args):
             pass
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    server.retried = False
     threading.Thread(target=server.serve_forever, daemon=True).start()
     SERVED.append(f'http://127.0.0.1:{server.server_address[1]}/update.json')
 

@@ -9,7 +9,8 @@
  * the Switch's .nro and the 3DS's .3dsx put the new file in their own
  * place as the game ends (update_swap.c), the Switch's loader starting
  * it; the 3DS's CIA and the Vita's VPK come from the releases page, the
- * PS5's app from Prospero Store; any other is updated from the download
+ * PS5's app from Prospero Store; the .deb goes to Downloads for the
+ * desktop's installer; any other is updated from the download
  * page. The download is written to a file of this module's, and placed
  * only once update.c has checked it whole. */
 #ifndef CW_UPDATE_INSTALL_H
@@ -39,7 +40,9 @@ void update_install_start(void);
 /* Whether the new version starts by itself once the game has ended (the
  * 3DS's .3dsx is started again from the Homebrew Launcher) */
 bool update_install_starts_again(void);
-/* The download page, in the system's browser: false where none opened */
-bool update_install_page(void);
+/* Ask the desktop to open the download page or the checked .deb. SENT
+ * means it took the request. A missing package needs a fresh download. */
+typedef enum { OPEN_REFUSED, OPEN_SENT, OPEN_MISSING } UpdateOpen;
+UpdateOpen update_install_external(UpdateWay way);
 
 #endif

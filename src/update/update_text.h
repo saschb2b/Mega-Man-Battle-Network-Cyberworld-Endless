@@ -29,7 +29,7 @@ typedef enum {
 	UW_BOX_SCROLL,     /* ... its band's hint, Up and Down's */
 	UW_BOX_PICTURE,    /* ... or SELECT's, where the page has a picture */
 	UW_BTN_UPDATE,     /* ... its buttons, by the way this copy updates: the game itself */
-	UW_BTN_DOWNLOAD,   /* ... the download page */
+	UW_BTN_DOWNLOAD,   /* ... the .deb package */
 	UW_BTN_LATER,      /* ... and the other */
 	UW_BOX_ITCH,       /* ... or what it says where it can do nothing, OK beside it */
 	UW_BOX_RELEASES,
@@ -40,6 +40,37 @@ typedef enum {
 	UW_MISSED_NOTE,    /* Options' update line's note, found again after that */
 	UW_BTN_CODE,       /* the box's button where the update is on the releases page: its QR code, */
 	UW_CODE_NOTE,      /* ... and the words under the code */
+	/* Package, browser handoff and download progress in the update box */
+	UW_DEB_NOTE,
+	UW_DEB_GETTING,
+	UW_DEB_HIDDEN,
+	UW_DEB_SAVED,
+	UW_DEB_READY,
+	UW_DEB_OPEN,
+	UW_DEB_VALUE,
+	UW_DEB_LINE,
+	UW_BTN_SITE,
+	UW_BTN_HIDE,
+	UW_BTN_BACK,
+	UW_BTN_CLOSE,
+	UW_BTN_OPEN,
+	UW_BTN_RETRY,
+	UW_COPY_LINK,
+	UW_PAGE_SENT,
+	UW_PAGE_FAILED,
+	UW_LINK_COPIED,
+	UW_LINK_FAILED,
+	UW_PAGE_HELP,
+	UW_PAGE_FALLBACK,
+	UW_PAGE_PASTE,
+	UW_PAGE_SCAN,
+	UW_DOWNLOADING,
+	UW_INSTALLING,
+	UW_STOPPED,
+	UW_FAIL_TRANSFER,
+	UW_FAIL_WRITE,
+	UW_FAIL_CHECK,
+	UW_FAIL_MISSING,
 	UW_COUNT
 } UpdateWord;
 

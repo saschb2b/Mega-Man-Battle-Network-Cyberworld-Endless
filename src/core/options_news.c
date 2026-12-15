@@ -69,8 +69,15 @@ typedef struct {
 	int h;            /* its height, the scroll's reach */
 } Page;
 
+/* The box stays up through a download or a handoff. A desktop may take
+ * the request but never open a window, so keep the alternatives in view. */
+typedef enum {
+	N_NEWS, N_SITE, N_NO_SITE, N_COPIED, N_NO_COPY, N_PROGRESS, N_FAILED, N_READY, N_SAVED, N_NO_INSTALLER
+} NewsView;
+
 static struct {
 	bool open, first, zoom, coding;
+	NewsView view;
 	int t, page, scroll, pars, pages;
 	char text[TEXT_MAX];
 	Par par[PARS_MAX];
@@ -83,11 +90,8 @@ static struct {
 	int code_side;
 } K;
 
-static bool asks(void) { return update_way() == UPDATE_WAY_INSTALL || update_way() == UPDATE_WAY_PAGE; }
-/* (the releases page's: its QR code on A) */
-static bool codes(void) { return update_way() == UPDATE_WAY_RELEASES; }
-/* (an act and Later, else OK alone) */
-static bool two(void) { return asks() || codes(); }
+static bool browser(void) { return K.view == N_SITE || K.view == N_NO_SITE || K.view == N_COPIED || K.view == N_NO_COPY; }
+static bool busy(void) { return K.view == N_PROGRESS || K.view == N_READY; }
 
 /* ---- the notes laid out ---- */
 
@@ -255,25 +259,30 @@ static void code_drop(void) {
 	K.coding = false;
 }
 
-/* The release page's code shown, made the first time: false where there is
- * none (no page, or an address too long for a code) */
-static bool code_show(void) {
+static void code_make(void) {
 	static uint8_t m[QR_MAX * QR_MAX];
 	char url[160];
-	int n = !K.code && update_release_page(url, sizeof url) ? qr_make(url, m) : 0;
+	if (!update_release_page(url, sizeof url)) return;
+	int n = qr_make(url, m);
+	if (!n) return;
 	int side = (n + 2 * CODE_QUIET) * CODE_K;
-	uint32_t *px = n ? malloc((size_t)side * side * sizeof *px) : NULL;
-	for (int y = 0; px && y < side; ++y)
+	uint32_t *px = malloc((size_t)side * side * sizeof *px);
+	if (!px) return;
+	for (int y = 0; y < side; ++y)
 		for (int x = 0; x < side; ++x) {
 			int mx = x / CODE_K - CODE_QUIET, my = y / CODE_K - CODE_QUIET;
 			bool dark = mx >= 0 && my >= 0 && mx < n && my < n && m[my * n + mx];
 			px[y * side + x] = dark ? 0xFF000000u : 0xFFFFFFFFu;
 		}
-	if (px) {
-		K.code = texture_of(px, side, side);
-		K.code_side = side;
-		free(px);
-	}
+	K.code = texture_of(px, side, side);
+	K.code_side = side;
+	free(px);
+}
+
+/* The release page's code shown, made the first time: false where there is
+ * none (no page, or an address too long for a code) */
+static bool code_show(void) {
+	if (!K.code) code_make();
 	K.coding = K.code != NULL;
 	return K.coding;
 }
@@ -284,6 +293,7 @@ static void open_box(bool first) {
 	K.shown = -1;
 	K.open = true;
 	K.first = first;
+	K.view = N_NEWS;
 	K.t = K.page = K.scroll = 0;
 	picture_drop();
 	code_drop();
@@ -297,9 +307,31 @@ void news_box_offer(void) {
 	if (!K.open && !options_shown() && update_box_due()) open_box(true);
 }
 
+/* Poll only while the box is shown. Hiding it must never launch a
+ * package installer over a game the player has gone on to start. */
+static void status_sync(void) {
+	UpdateState s = update_state();
+	if (s == UPDATE_GETTING) K.view = N_PROGRESS;
+	else if (s == UPDATE_FAILED) K.view = N_FAILED;
+	else if (s == UPDATE_READY) K.view = N_READY;
+	else if (s == UPDATE_DOWNLOADED) {
+		if (K.view == N_NEWS) K.view = N_SAVED;
+		else if (K.view == N_PROGRESS) {
+			K.view = update_press() ? N_SAVED : N_NO_INSTALLER;
+			audio_sfx(SFX_CONFIRM);
+		}
+	}
+}
+
 bool news_box_open(void) {
-	if (update_state() != UPDATE_FOUND) return false;
+	UpdateState s = update_state();
+	if (s == UPDATE_IDLE) return false;
 	open_box(false);
+	if (s == UPDATE_FAILED) {
+		K.view = N_PROGRESS;
+		update_press();
+	}
+	status_sync();
 	return true;
 }
 
@@ -307,27 +339,67 @@ bool news_box_shown(void) { return K.open; }
 
 void news_box_describe(FILE *f) {
 	static const char *const states[] = { [UPDATE_IDLE] = "none", [UPDATE_FOUND] = "found", [UPDATE_GETTING] = "getting", [UPDATE_FAILED] = "failed",
-		[UPDATE_READY] = "ready" };
+		[UPDATE_READY] = "ready", [UPDATE_DOWNLOADED] = "downloaded" };
+	static const char *const views[] = { "notes", "browser", "browser-failed", "copied", "copy-failed",
+		"progress", "failed", "installing", "saved", "installer-failed" };
 	if (!update_here()) return;
 	fprintf(f, "update %s\n", states[update_state()]);
 	if (update_state() != UPDATE_IDLE) fprintf(f, "newversion %s\n", update_version());
 	/* (what the last update came to, and the box's QR code) */
 	if (update_installed()[0]) fprintf(f, "updated %s\n", update_installed());
 	if (update_missed()[0]) fprintf(f, "missed %s\n", update_missed());
-	if (K.open) fprintf(f, "updatecode %s\n", K.coding ? "shown" : "hidden");
+	if (K.open) fprintf(f, "updatecode %s\nupdateview %s\n", K.coding ? "shown" : "hidden", views[K.view]);
+	if (update_state() == UPDATE_DOWNLOADED) fprintf(f, "package %s\n", update_package_name());
+	if (update_state() == UPDATE_FAILED) {
+		static const char *const why[] = { "transfer", "write", "check", "missing" };
+		fprintf(f, "updatefailure %s\n", why[update_failure()]);
+	}
 }
 
-/* A button: kept for the version (the title's box shows once), then the
- * download or the download page; from the title, Options on the update's
- * line to show the download go */
-static void press(bool act) {
-	update_box_done();
-	K.open = false;
-	picture_drop();
-	code_drop();
-	audio_sfx(act ? SFX_SELECT : SFX_CANCEL);
-	if (!act || !asks() || !update_press()) return;
-	if (K.first && update_way() == UPDATE_WAY_INSTALL) options_open_update();
+/* The right button or Back. Only leaving the box remembers the offer.
+ * A hidden transfer is still visible on Options' first line. */
+static void leave_box(void) {
+	if (browser()) {
+		K.view = N_NEWS;
+	} else {
+		update_box_done();
+		K.open = false;
+		picture_drop();
+		code_drop();
+		if (K.first && busy()) options_open_update();
+	}
+	audio_sfx(SFX_CANCEL);
+}
+
+static void copy_link(void) {
+	char url[160];
+	bool ok = update_release_page(url, sizeof url) && SDL_SetClipboardText(url) == 0;
+	K.view = ok ? N_COPIED : N_NO_COPY;
+	audio_sfx(ok ? SFX_CONFIRM : SFX_ERROR);
+}
+
+/* One action for A, Start and a tap, including the fallback after a
+ * desktop request and a retry without leaving the box. */
+static void act(void) {
+	if (busy()) return;
+	UpdateWay way = update_way();
+	bool ok;
+	if (browser() || way == UPDATE_WAY_RELEASES) ok = code_show();
+	else if (way == UPDATE_WAY_PAGE) {
+		ok = update_press();
+		K.view = ok ? N_SITE : N_NO_SITE;
+	} else if (K.view == N_SAVED || K.view == N_NO_INSTALLER) {
+		ok = update_press();
+		K.view = ok ? N_SAVED : N_NO_INSTALLER;
+	} else if (way == UPDATE_WAY_INSTALL || way == UPDATE_WAY_DEB) {
+		K.view = N_PROGRESS;
+		ok = update_press();
+		status_sync();
+	} else {
+		leave_box();
+		return;
+	}
+	audio_sfx(ok ? SFX_SELECT : SFX_ERROR);
 }
 
 static int scroll_most(void) {
@@ -352,7 +424,8 @@ static void turn(int by) {
 
 void news_box_update(void) {
 	if (!K.open) return;
-	picture_sync();
+	status_sync();
+	if (K.view == N_NEWS) picture_sync();
 	if (++K.t < BOX_WAIT) return;
 	uint32_t pr = P.menu_pressed, rep = P.menu_repeat;
 	/* (a picture or the code whole: any of the buttons back to the page) */
@@ -363,15 +436,13 @@ void news_box_update(void) {
 		}
 		return;
 	}
+	if (pr & BTN_B) { leave_box(); return; }
+	if (pr & (BTN_A | BTN_START)) { act(); return; }
+	if (browser() && (pr & BTN_SELECT)) copy_link();
+	if (K.view != N_NEWS) return;
 	if ((pr & BTN_SELECT) && K.full && page_picture()) {
 		K.zoom = true;
 		audio_sfx(SFX_SELECT);
-		return;
-	}
-	if (pr & BTN_B) { press(false); return; }
-	if (pr & (BTN_A | BTN_START)) {
-		if (codes() && code_show()) audio_sfx(SFX_SELECT);
-		else press(asks());
 		return;
 	}
 	if (rep & (BTN_UP | BTN_DOWN)) scroll_by(rep & BTN_UP ? -LOOK_LINE : LOOK_LINE);
@@ -384,11 +455,33 @@ bool news_box_back(void) {
 		K.zoom = K.coding = false;
 		return true;
 	}
-	press(false);
+	leave_box();
 	return true;
 }
 
-static int buttons(void) { return two() ? 2 : 1; }
+/* The left button's action, UW_COUNT for a single right button. */
+static UpdateWord action_word(void) {
+	if (busy()) return UW_COUNT;
+	if (K.view == N_FAILED) return UW_BTN_RETRY;
+	if (K.view == N_SAVED || K.view == N_NO_INSTALLER) return UW_BTN_OPEN;
+	if (browser()) return UW_BTN_CODE;
+	switch (update_way()) {
+	case UPDATE_WAY_INSTALL: return UW_BTN_UPDATE;
+	case UPDATE_WAY_DEB: return UW_BTN_DOWNLOAD;
+	case UPDATE_WAY_PAGE: return UW_BTN_SITE;
+	case UPDATE_WAY_RELEASES: return UW_BTN_CODE;
+	default: return UW_COUNT;
+	}
+}
+
+static UpdateWord back_word(void) {
+	if (busy()) return UW_BTN_HIDE;
+	if (browser()) return UW_BTN_BACK;
+	if (K.view != N_NEWS) return UW_BTN_CLOSE;
+	return action_word() == UW_COUNT ? UW_OK : UW_BTN_LATER;
+}
+
+static int buttons(void) { return action_word() == UW_COUNT ? 1 : 2; }
 
 /* the button `b`'s place, from the picture's corner (OK alone at the right) */
 static SDL_Rect button_rect(int b) {
@@ -402,13 +495,15 @@ void news_box_tap(int x, int y) {
 		K.zoom = K.coding = false;
 		return;
 	}
+	if (browser() && y < LOOK_BAND_H && x >= CORE_W / 2) { copy_link(); return; }
 	for (int b = 0; b < buttons(); ++b) {
 		SDL_Rect r = button_rect(b);
 		if (x < r.x || x >= r.x + r.w || y < r.y - 2 || y >= r.y + r.h + 2) continue;
-		if (b == 0 && codes() && code_show()) audio_sfx(SFX_SELECT);
-		else press(asks() && b == 0);
+		if (b == 0 && !busy()) act();
+		else leave_box();
 		return;
 	}
+	if (K.view != N_NEWS) return;
 	/* (the window's left third a page back, its right third on, between them a scroll down) */
 	if (y < WIN_Y || y >= WIN_Y + WIN_H) return;
 	if (x < CORE_W / 3) turn(-1);
@@ -488,25 +583,73 @@ static void head_draw(int x0, int y0) {
 }
 
 static void buttons_draw(int x0, int y0) {
-	static const UpdateWord acts[] = { [UPDATE_WAY_INSTALL] = UW_BTN_UPDATE, [UPDATE_WAY_PAGE] = UW_BTN_DOWNLOAD,
-		[UPDATE_WAY_RELEASES] = UW_BTN_CODE };
-	static const UpdateWord says[] = { [UPDATE_WAY_NONE] = UW_BOX_RELEASES, [UPDATE_WAY_RELEASES] = UW_BOX_RELEASES,
-		[UPDATE_WAY_ITCH] = UW_BOX_ITCH, [UPDATE_WAY_STORE] = UW_BOX_STORE };
-	UpdateWay way = update_way();
-	if (!two()) look_text(x0 + WIN_X + 2, y0 + BUTTON_Y + 2, update_word(says[way]), LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+	UpdateWord action = action_word(), back = back_word();
+	if (back == UW_OK) {
+		UpdateWord note = update_way() == UPDATE_WAY_ITCH ? UW_BOX_ITCH : update_way() == UPDATE_WAY_STORE ? UW_BOX_STORE : UW_BOX_RELEASES;
+		look_text(x0 + WIN_X + 2, y0 + BUTTON_Y + 2, update_word(note), LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+	}
 	for (int b = 0; b < buttons(); ++b) {
 		SDL_Rect r = button_rect(b);
 		r.x += x0;
 		r.y += y0;
-		bool act = two() && b == 0;
+		bool primary = action != UW_COUNT && b == 0;
 		/* (STATUS's pills; the action NaviCust's green RUN!, as BN6 marks its one action) */
-		if (act && K.t >= BOX_WAIT) look_button(r.x, r.y, r.w - 1, r.h - 1);
+		if (primary && K.t >= BOX_WAIT) look_button(r.x, r.y, r.w - 1, r.h - 1);
 		else look_pill(r.x, r.y, r.w);
 		char label[48];
-		snprintf(label, sizeof label, "%s: %s", controls_word(act || !two() ? BTN_A : BTN_B),
-			update_word(!two() ? UW_OK : act ? acts[way] : UW_BTN_LATER));
+		snprintf(label, sizeof label, "%s: %s", controls_word(primary || back == UW_OK ? BTN_A : BTN_B),
+			update_word(primary ? action : back));
 		look_text(r.x + r.w / 2, r.y + 1, label, LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 	}
+}
+
+static UpdateWord status_note(void) {
+	switch (K.view) {
+	case N_SITE: return UW_PAGE_HELP;
+	case N_NO_SITE: return UW_PAGE_FALLBACK;
+	case N_COPIED: return UW_PAGE_PASTE;
+	case N_NO_COPY: return UW_PAGE_SCAN;
+	case N_FAILED:
+		if (update_failure() == UPDATE_MISSING) return UW_FAIL_MISSING;
+		if (update_failure() == UPDATE_CHECK) return UW_FAIL_CHECK;
+		if (update_failure() == UPDATE_WRITE) return UW_FAIL_WRITE;
+		return UW_FAIL_TRANSFER;
+	case N_READY: return UW_READY_NOTE;
+	case N_SAVED: return UW_DEB_READY;
+	case N_NO_INSTALLER: return UW_DEB_OPEN;
+	default:
+		if (update_way() == UPDATE_WAY_DEB) return UW_DEB_GETTING;
+		return update_starts_again() ? UW_GETTING_NOTE : UW_GETTING_END_NOTE;
+	}
+}
+
+static void status_draw(int x0, int y0) {
+	static const UpdateWord titles[] = {
+		[N_SITE] = UW_PAGE_SENT, [N_NO_SITE] = UW_PAGE_FAILED, [N_COPIED] = UW_LINK_COPIED, [N_NO_COPY] = UW_LINK_FAILED,
+		[N_PROGRESS] = UW_DOWNLOADING, [N_FAILED] = UW_STOPPED, [N_READY] = UW_INSTALLING,
+		[N_SAVED] = UW_DEB_SAVED, [N_NO_INSTALLER] = UW_DEB_SAVED
+	};
+	if (browser()) look_band_hint(x0, y0, CORE_W, controls_word(BTN_SELECT), update_word(UW_COPY_LINK));
+	char s[64];
+	snprintf(s, sizeof s, "%s v%s", update_word(UW_GET), update_version());
+	look_caps(x0 + WIN_X + 2, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
+	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, 0, false);
+	int x = f.x + 7, y = f.y + 8, w = f.w - 14;
+	text_draw(x, y, update_word(titles[K.view]), PET_GOLD, TEXT_LEFT);
+	y += 20;
+	if (K.view == N_PROGRESS) {
+		int percent = update_percent();
+		snprintf(s, sizeof s, "%d%%", percent);
+		look_text(x + w, y - 20, s, LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
+		SDL_Rect bar = look_slot(x, y, w, 10);
+		fill_rect(bar.x, bar.y, bar.w * percent / 100, bar.h, LOOK_GREEN_HI);
+		y += 17;
+	} else if (K.view == N_SAVED || K.view == N_NO_INSTALLER) {
+		look_caps(x, y + 3, update_package_name(), LOOK_EDGE_HI, LOOK_SHADE);
+		y += 16;
+	}
+	look_wrapped(update_word(status_note()), x, y, w, (f.y + f.h - y) / LOOK_LINE, LOOK_TEXT, LOOK_SHADE);
+	buttons_draw(x0, y0);
 }
 
 void news_box_draw(void) {
@@ -528,8 +671,12 @@ void news_box_draw(void) {
 		SDL_RenderCopy(P.renderer, K.full, NULL, &dst);
 		return;
 	}
-	bool long_page = scroll_most() > 0;
 	pet_panel_draw(x0, y0, update_word(UW_BOX_TITLE));
+	if (K.view != N_NEWS) {
+		status_draw(x0, y0);
+		return;
+	}
+	bool long_page = scroll_most() > 0;
 	/* (the band's hint: SELECT's picture where the page has one, else Up and Down's scroll) */
 	if (K.full && page_picture()) look_band_hint(x0, y0, CORE_W, controls_word(BTN_SELECT), update_word(UW_BOX_PICTURE));
 	else if (long_page) look_band_hint(x0, y0, CORE_W, "UP/DOWN", update_word(UW_BOX_SCROLL));

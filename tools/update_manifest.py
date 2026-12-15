@@ -128,6 +128,7 @@ def pack(pictures):
 # ones the systems that update themselves later will ask for)
 FILES = {
     'appimage': 'cyberworld-endless-x86_64.AppImage',
+    'deb': 'cyberworld-endless_amd64.deb',
     'windows-setup': 'cyberworld-endless-windows-x64-setup.exe',
     'windows-zip': 'cyberworld-endless-windows-x64.zip',
     'macos': 'cyberworld-endless-macos.dmg',

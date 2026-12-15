@@ -1955,20 +1955,21 @@ what is new in it and its files. Nothing about you, your game or your
 device is sent. When one is out, the first time the title's menu shows a
 box opens with what is new, the release's notes a page an entry, each
 with its picture: Left and Right turn the pages, Up and Down scroll a
-long one, SELECT shows the picture full size. Its buttons say
-what they do: **Update now** (A) or **Later** (B), or **Download** where
-your copy updates from the download page. Later is kept for that
-version, so the box does not come back; a **NEW** badge then sits beside
-**OPTIONS** on the title's menu, and **Options** on the title opens on a line for
-it, **Update to 0.22.0**, whose A shows the box again. What **Update
-now** does on your system:
+long one, SELECT shows the picture full size. **Later** (B) dismisses
+this version's offer. You can still open it from **OPTIONS** on the
+title, marked **NEW**. Choose **Update to** on the Game page.
 
-| You play | Update now |
+**Update now** and **Download** show a progress bar. **Hide** leaves
+the percentage in Options. If the download stops or the file fails its
+check, the box tells you what went wrong and offers **Retry**.
+
+| You play | How to update |
 | --- | --- |
 | On Windows, installed with the installer | Downloads the new installer, and the game ends, installs the new version over itself (no administrator, nothing to click) and starts again |
 | The Linux AppImage | Downloads the new AppImage over the old one (the same file name, so a menu entry or Steam's shortcut keeps working) and starts it |
 | A copy the itch app installed | Nothing: the itch app updates it by itself |
-| Windows' zip, the Flatpak, the `.deb`, the tar.gz | Opens the download page |
+| The Linux `.deb` | **Download** saves the checked `.deb` in Downloads. Keep the box open to start your package installer. Confirm the upgrade there and restart the game. If the installer stays closed, use **Open .deb** or open the file shown in Downloads yourself |
+| Windows' zip, the Flatpak, the tar.gz | **Open site** asks your browser to open the download page. Download and install the same kind of file you used last time. If no page appears, SELECT copies the release link and **QR code** shows it for a phone |
 | A PortMaster handheld | Downloads the new version, and the game ends: PortMaster's message asks you to keep the device on while the launcher puts it in place (your saves and ROMs stay in the folder), then the game starts again. Switched off halfway, the next start puts the old version back. Where the launcher is older than 0.22.0 (a folder copied over by hand), the game puts it in place itself as it closes: start it again from the ports' list |
 | Android | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks you to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap (before Android 12, Android asks each time) |
 | The Switch, from the Homebrew Menu | Downloads the new `.nro` beside yours, and the game ends, puts it in your file's place and starts it again |
@@ -1977,11 +1978,15 @@ now** does on your system:
 | The PSP | Nothing: it plays offline and does not look; the new zip unpacked over the old folder updates it |
 | The PS5 | Nothing: the note names Prospero Store, which lists the new version, and the releases page |
 
-The download is checked against the release's own SHA-256 before it
-replaces anything; a failed one leaves your copy as it was, and A tries
-again. The next start says how it went, at the title's top: **Updated to
-v0.22.2**, or that it was not installed, when the box asks again. Your saves, your run at its checkpoint and your settings stay as
-they are. The line shows on the title only, never in a run.
+**Upgrading an older Linux package?** Through 0.28.0, **Download** on
+the `.deb` only asks a browser to open the site. If it returns straight to
+the menu, get [the Linux Debian package](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest/download/cyberworld-endless_amd64.deb)
+and install it over the old version. You can keep your saves and settings.
+
+The game checks each file it downloads against the release's SHA-256.
+After it hands off an update, the next start tells you whether it went
+in. If it didn't, the box asks again. Your run stays at its checkpoint.
+The update line shows on the title only, never in a run.
 **Updates** on Options' Game page switches the look off (`updates = off`
 in `settings.ini`) and on again. The iPhone and iPad app updates through
 SideStore or AltStore, as before.
