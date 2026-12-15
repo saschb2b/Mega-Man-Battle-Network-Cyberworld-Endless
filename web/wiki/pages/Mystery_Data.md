@@ -2,7 +2,7 @@
 title: Mystery Data
 summary: Mystery Data on a run's layers comes in BN6's three colours: green at dead ends, blue at the ends of detours, and now and then a locked purple one; what each holds is rolled by depth.
 categories: Gameplay, Economy
-sources: docs/GUIDE.md, docs/game/economy/overview.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/world/level-design/set-pieces.md, src/core/loot.c, src/net/net_gen.c, src/core/economy.c
+sources: docs/GUIDE.md, docs/game/pet.md, docs/game/economy/overview.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/world/level-design/set-pieces.md, src/core/loot.c, src/net/net_gen.c, src/core/economy.c
 image: shots/reward.png
 caption: A Mystery Data's find, in BN6's own box
 infobox:
@@ -13,6 +13,8 @@ infobox:
   Since: {{v|0.1.0}}
 ---
 **Mystery Data** lies on every [[Layers|layer]] of a run as it does in BN6's net, in BN6's colours. Where it lies and what it holds are made from the run's seed with the layer; what it gives opens up [[Acts|act]] by act ([[Zenny#The_opening_plan]]).
+
+The first find on a new layer also adds a recording to the [[Jukebox]] if any songs remain to collect. It stays with the profile even if the run ends there.
 
 ## Colours
 

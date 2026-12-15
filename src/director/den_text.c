@@ -2,32 +2,7 @@
 #include "den.h"
 
 #include <stdio.h>
-
-static const char *den_reaction(int ai, int visits) {
-	if (ai == 1) {
-		static const char *const met[] = {
-			"It hides under its hat.|One eye peeks out...",
-			"Tap,tap...|It taps your hand back!",
-			"It tips its hat.|There's room for two!"
-		};
-		return met[(visits + 2) % 3];
-	}
-	if (ai == 23) {
-		static const char *const gun[] = {
-			"It turns to follow you.|Left... Right... Left!",
-			"Click,click,click!|It keeps time with you.",
-			"It leans against you.|Its barrel feels warm."
-		};
-		return gun[(visits + 2) % 3];
-	}
-	static const char *const more[] = {
-		"A race to the edge!|You almost had it!",
-		"It curls up beside you.|Just a little longer...",
-		"It nudges your hand.|One more round?",
-		"It scampers over to you.|It knows your step!"
-	};
-	return more[(ai + visits) % 4];
-}
+#include "save.h"
 
 static void partner_goal(const PartnerTrip *t, char *out, size_t n) {
 	switch (t->form) {
@@ -39,18 +14,20 @@ static void partner_goal(const PartnerTrip *t, char *out, size_t n) {
 	}
 }
 
-static void journal(char *out, size_t n, const PartnerHistory *h) {
-	if (!h->runs) { snprintf(out, n, "First trip together!|Gold marks this form."); return; }
+static void journal(char *out, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
+	if (!h->runs) {
+		snprintf(out, n, "Calls %u    Visits %u|Guardian KOs %u", t->calls, t->visits, t->guardians);
+		return;
+	}
 	const char *end = h->end == PET_WON ? "Cleared" : h->end == PET_LEFT ? "Retired" : "Deleted";
 	snprintf(out, n, "%u runs %u calls %u KOs|%u bosses  %s %s", h->runs, h->calls, h->finishes, h->guardians, partner_rank(h->last_form), end);
 }
 
 const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
 	const char *title = "NEXT FORM";
-	if (den.action == DEN_STORY) { journal(line, n, h); title = "DEN RECORD"; }
-	else if (den.play) { snprintf(line, n, "%s", den_reaction(den.ai, t->visits)); title = "PLAY TIME"; }
+	if (den.action == DEN_STORY) { journal(line, n, t, h); title = h->runs ? "DEN RECORD" : "THIS RUN"; }
 	else if (den.joined) {
-		snprintf(line, n, "You're a team!|Call it to your row.");
+		snprintf(line, n, "Partner set. Code %c|Call time   4 sec.", den.code + 'A');
 		title = "PARTNER CHIP";
 	} else if (den.editing) {
 		snprintf(line, n, "Left/Right   Code %c|A   Team up      B   Cancel", den.code + 'A');
@@ -60,4 +37,25 @@ const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHi
 		title = "PARTNER CHIP";
 	} else partner_goal(t, line, n);
 	return title;
+}
+
+const char *den_mood(int ai) {
+	static const char *const traits[] = {
+		"BUILDER", "DANCER", "SLEEPY", "CURIOUS", "FRIENDLY"
+	};
+	return traits[den_trait(ai)];
+}
+
+const char *den_pond_label(void) {
+	return profile.pond == 2 ? "PLAY" : profile.pond ? "TOSS" : "FLOAT";
+}
+
+const char *den_pond_status(void) {
+	if (den.game) {
+		if (den.smile) return NULL;
+		if (den.misses) return NULL;
+		return profile.host == 1 ? "A as it lands" : "A between the arrows";
+	}
+	if (!den.bank || !den.news || profile.pond != 1) return NULL;
+	return "After the next Guardian";
 }

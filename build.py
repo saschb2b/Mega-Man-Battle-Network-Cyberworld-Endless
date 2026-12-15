@@ -1516,12 +1516,14 @@ GATE_KEEPER = HP_PAGED + '0:place 16 80 3,20:,8:UP,40:,6:A,60:,6:A,60:,' + GATE_
 # the sorts)
 TRADE_SPARES = ('250:,' + ''.join(f'0:chip {c} 1,' for c in ('1 A', '20 F', '72 S', '89 G', '121 D', '154 L', '227 H', '411 M', '413 E')) +
                 '0:trade list,50:,' + '4:DOWN,36:,' * 4 + '4:START,56:,' * 2 + '4:DOWN,46:,' + '4:DOWN,30:,' * 5 + '4:START,60:')
-# (the Jukebox, docs/game/pet.md: Dad's call paged in Lan's room, the PET's
-# KeyItem, A on the Jukebox; BN6's Central Town played, then R to BN5's
-# The Net and its Undernet; the sound rendered frame by frame, so the
-# lights and the time are the song's)
-JUKEBOX = (HOME_PAGED + '6:START,40:,' + '6:DOWN,6:,' * 5 + '6:A,40:,6:DOWN,6:,6:RIGHT,20:,6:A,30:,6:A,330:,' + '6:R,6:,' * 6 +
-           '6:DOWN,6:,6:DOWN,6:,6:A,330:')
+# The Jukebox (docs/game/pet.md). The screen can show all recordings
+# for a picture without writing any to the headless profile. KeyItem
+# follows Looks and E-Mail. All four shots use this same route.
+JUKEBOX_SHOT = ['--scene', 'town', '--seed', '2', '--dev', 'recordings', '--input']
+JUKEBOX_OPEN = HOME_PAGED + '6:START,40:,' + '6:DOWN,6:,' * 7 + '6:A,60:,6:DOWN,6:,6:RIGHT,14:,6:A,40:,'
+# Central Town, then BN5's Undernet. Offline audio advances the meters
+# and clock with the game even in a headless capture.
+JUKEBOX = JUKEBOX_OPEN + '6:A,330:,' + '6:R,6:,' * 6 + '6:DOWN,6:,6:DOWN,6:,6:A,330:'
 JUKEBOX_SOUND = {'CYBERWORLD_AUDIO_DUMP': '/src/.build/screenshots/sound.raw', 'CYBERWORLD_AUDIO_OFFLINE': '1'}
 # (issue #98's identity: a layer's arrival words paged, then the sig dev
 # step puts MegaMan in the room the layer is remembered by)
@@ -1722,7 +1724,7 @@ SCREENSHOTS = [
     # ways back's orange pads and the courier's "!!"; the courier's word on
     # a finished request; a way back checked, its question on No)
     ('home-room', ['--scene', 'town', '--seed', '2'], [(280, 'home-room')], {}),
-    ('jukebox-bn5', ['--scene', 'town', '--seed', '2', '--input', JUKEBOX], [(1086, 'jukebox'), (1520, 'jukebox-bn5')], JUKEBOX_SOUND),
+    ('jukebox-bn5', JUKEBOX_SHOT + [JUKEBOX], [(1104, 'jukebox'), (1536, 'jukebox-bn5')], JUKEBOX_SOUND),
     ('home-pc', ['--scene', 'town', '--seed', '2', '--input', HOME_PAGED + '0:place -40 -8 7,10:,6:R,100:'], [(616, 'home-pc')], {}),
     ('town-central', ['--scene', 'town', '--seed', '2', '--input', HOME_PAGED + '24:DOWN,90:,0:place -78 55 1,10:,30:DOWN,150:'],
      [(830, 'town-central')], {}),
@@ -2317,9 +2319,8 @@ SCREENSHOTS = [
      [(640, 'library-bn6'), (680, 'library-bn6-mega'), (720, 'library-bn6-giga'), (800, 'library-bn5'), (840, 'library-bn5-mega'),
       (1042, 'library-bn4'), (1076, 'library-bn4-mega'), (1120, 'library-bn4-giga')], {}),
     # (the Jukebox with BN4's ROM read: R to its BN4 Towns section, a song played)
-    ('jukebox-bn4', ['--scene', 'town', '--seed', '2', '--input', PET_ROOM + '6:DOWN,6:,' * 5 + '6:A,60:,6:DOWN,6:,6:RIGHT,14:,6:A,40:,' +
-                     '6:R,34:,' * 11 + '6:DOWN,14:,6:DOWN,14:,6:A,200:'],
-     [(1390, 'jukebox-bn4')], {}),
+    ('jukebox-bn4', JUKEBOX_SHOT + [JUKEBOX_OPEN + '6:R,34:,' * 11 + '6:DOWN,14:,6:DOWN,14:,6:A,200:'],
+     [(1430, 'jukebox-bn4')], JUKEBOX_SOUND),
     # (the act's card naming its family; the three beats, each layer's first
     # battle on BN6's Custom screen: Gunner alone, beside Catack, in its
     # constellation with Armadill and Piranha; side by side in a sheet)
@@ -2390,10 +2391,9 @@ N22_ONLINE = ['--scene', 'emu', '--run-depth', '5', '--seed', '7', '--dev', f'qu
 N22_UPDATE = '240:,6:pad.start,180:,6:pad.dpright,80:,6:pad.b,60:,6:pad.back,160:'
 # (Options from the PET on seed 4's second layer, its Audio page; the
 # builder with two Mettaurs set, B at FOES; the Jukebox from Lan's room,
-# L from BN6's Towns six sections back to BN5's Unused)
+# L from BN6's Towns seven sections back to BN5's Unused)
 N22_OPTIONS = N22_ARRIVE + '6:START,40:,' + '6:DOWN,6:,' * 6 + '6:A,120:,6:R,60:'
-N22_JUKEBOX = ('40:,' + '6:A,4:,' * 46 + '30:,6:START,6:,40:,' + '6:DOWN,6:,' * 5 + '6:A,6:,60:,6:DOWN,6:,6:RIGHT,6:,14:,6:A,6:,40:,'
-               + '40:,6:L,60:,6:DOWN,40:,6:DOWN,60:,' + '6:L,10:,' * 6 + '60:')
+N22_JUKEBOX = JUKEBOX_OPEN + '6:L,20:,' * 7 + '60:'
 SCREENSHOTS += [
     ('saves-pages', N22_SAVED + ['--size', '240x160', '--input', N22_SAVES + '70:,6:R,74:,6:DOWN,40:,6:R,120:'],
      [(800, 'saves-page-cloud'), (890, 'saves-page-code'), (1010, 'saves-page-file')], {}),
@@ -2412,7 +2412,7 @@ SCREENSHOTS += [
                      '--depth-lighting', 'on', '--input', N22_ARRIVE + '100:UP+RIGHT,60:'], [(600, 'depth-climb')], {}, 1),
     ('lab-leave', LAB + ['--input', LAB_METS + '6:B,60:'], [(936, 'lab-leave')], {}),
     ('title-best', N22_SAVED + ['--input', N22_TITLE + '60:,6:START,150:'], [(840, 'title-best')], {}),
-    ('jukebox-bn5-unused', ['--scene', 'town', '--seed', '2', '--input', N22_JUKEBOX], [(1144, 'jukebox-bn5-unused')], {}),
+    ('jukebox-bn5-unused', JUKEBOX_SHOT + [N22_JUKEBOX], [(1035, 'jukebox-bn5-unused')], {}),
 ]
 WHOLE_ROMS_A += ('lab-leave',)
 # (the pictures that talk to a server of this machine, started before the

@@ -240,10 +240,14 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   dimmed with LOCKED in PLAIN's place; ChipFolder's SELECT pop-up for a
   look's copy (SELECT on its band, its rows in capitals), its question in the INFORMATION box with Yes and No behind
   the green triangle, No chosen; `L/R:PALETTE` on the band.
-- One key's hint on the band where the key does something unguessed:
-  the Jukebox's `START:REPEAT` (the mode), Options' `START:DEFAULT` (a
-  page's lines back, on pages that have such lines), the reconnect
-  wait's `B:GO HOME` (leaving the Square). None at the foot.
+- Options' `START:DEFAULT` (a page's lines back) and the reconnect wait's
+  `B:GO HOME` (leaving the Square) each take the band's one hint.
+- The [Jukebox](../game/pet.md#the-jukebox) leaves the band to its title.
+  The owner found the count and mode hard to read across its stripes.
+  The left panel shows collection totals while browsing, then the current
+  recording and its meters. The mode stays below that panel with its
+  START key. The whole control takes a tap. It is absent from an empty
+  collection and the den's song picker.
 - Pages turn by L and R under green arrows: the Jukebox's sections,
   Options' three pages (Display, Audio, Game: no hub above them, as
   Valhalla's tabs and Forza's LB and RB turn,

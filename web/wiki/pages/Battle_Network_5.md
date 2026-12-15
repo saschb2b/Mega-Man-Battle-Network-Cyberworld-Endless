@@ -101,7 +101,7 @@ Beaten in a run that plays SOUL BN5 as its [[Forms|form]], one of the twelve giv
 
 ## Music
 
-A BN5 area plays BN5's net or Undernet theme, its battles BN5's battle and boss themes, a guardian's prelude there BN5's Before the Boss, and a battle won there BN5's victory songs. Dark layers take BN5's Liberation cues. 35 of BN5's songs join the [[Jukebox]].
+A BN5 area plays BN5's net or Undernet theme, its battles BN5's battle and boss themes, a guardian's prelude there BN5's Before the Boss, and a battle won there BN5's victory songs. Dark layers take BN5's Liberation cues. Players can collect 35 of BN5's songs for the [[Jukebox]].
 
 ## Online
 

@@ -22,11 +22,22 @@ static bool pond(int u, int v) {
 	return x * x + y * y < 11236 || a * a + b * b < 3600;
 }
 
+/* The same banks for the whole family. Push the tree line out to
+ * make room first for the flowers, then the grove, then the far bank. */
+static int east(void) {
+	static const int edge[] = { 88, 168, 248, 304 };
+	return edge[den_stage()];
+}
+
+static int south(void) { return 80 + 16 * den_stage(); }
+
 bool den_floor(int cx, int cy) {
 	int u = (cx + cy) * 8 + 8, v = (cy - cx) * 4;
-	return abs(u) < 256 && abs(v) < 112 && abs(u) + 2 * abs(v) < 376 &&
-		!pond(u, v) && (u < 88 || v < 80) &&
-		(u > -168 || v > -32) && (u < 176 || v > -24);
+	if (abs(u - DEN_JUKE_X - DEN_JUKE_Y) < 17 && abs(v - (DEN_JUKE_Y - DEN_JUKE_X) / 2) < 10) return false;
+	return u > -256 && u < east() && v > -112 && v < south() &&
+		2 * abs(v) - u < 376 && u + 2 * abs(v) < east() + 120 &&
+		!pond(u, v) && (u < east() - 72 || v < south() - 24) &&
+		(u > -168 || v > -32) && (u < east() - 64 || v > -24);
 }
 
 static uint8_t sample(const Meadow *m, int x, int y) {
@@ -39,7 +50,8 @@ static void field(Meadow *m) {
 		{ -232,-16 }, { -176,-32 }, { -112,64 }, { -144,80 }, { -16,88 },
 		{ 120,48 }, { 152,64 }, { 192,-8 }, { 224,-24 }, { 232,40 },
 		{ -208,56 }, { -72,-40 }, { 40,-24 }, { 80,-48 }, { 16,56 },
-		{ -176,72 }, { -128,-64 }, { 56,80 }, { 176,72 }
+		{ -176,72 }, { -128,-64 }, { 56,80 }, { 176,72 },
+		{ 272,-16 }, { 248,56 }, { -48,112 }, { 48,112 }, { 256,72 }
 	};
 	for (int k = 0; k < 150; ++k) {
 		int u = (k % 17) * 40 - 320 + (k * 17 % 4) * 8;
@@ -82,18 +94,22 @@ static void pines(Meadow *m, int u, int v) {
 static void woods(Meadow *m) {
 	for (int i = -384; i <= 384; i += 128) tree(m, i, -96 + abs(i / 16) % 16);
 	tree(m, -344, 16);
-	tree(m, 344, 8);
+	tree(m, east() + 104, 8);
 	tree(m, -352, 128);
-	tree(m, 352, 144);
+	tree(m, east() + 104, 136);
 	static const int row[][2] = {
 		{ -288,104 }, { -272,-32 }, { -232,-56 }, { -216,-32 }, { -176,-40 }, { -152,-96 },
-		{ -112,-88 }, { -72,-112 }, { 128,-96 }, { 160,-88 }, { 216,-72 },
-		{ 184,-32 }, { 240,-40 }, { 272,72 }, { 296,48 }, { 320,24 }, { 344,0 },
-		{ -312,80 }, { -336,56 }, { -360,32 }, { 136,144 }, { 168,152 },
-		{ 208,144 }, { 232,128 }, { -224,144 }, { -248,128 }, { -272,112 }
+		{ -112,-88 }, { -72,-112 }, { 128,-96 }, { 160,-88 },
+		{ -312,80 }, { -336,56 }, { -360,32 }, { -224,144 }, { -248,128 }, { -272,112 }
 	};
 	for (size_t k = 0; k < sizeof row / sizeof row[0]; ++k) pines(m, row[k][0], row[k][1]);
-	for (int i = -384; i <= 384; i += 128) tree(m, i, 272 + i / 16 % 16);
+	for (int i = 0; i < 4; ++i) {
+		pines(m, east() + 16 + 24 * i, 80 - 24 * i);
+		pines(m, east() - 88 + 32 * i, south() + 56 - 8 * i);
+	}
+	pines(m, east() - 32, -40);
+	pines(m, east() - 64, -32);
+	for (int i = -384; i <= 384; i += 128) tree(m, i, south() + 168 + i / 16 % 16);
 }
 
 /* Lily rafts from Green Town's pool. Let the dark open water join up

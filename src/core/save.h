@@ -246,6 +246,10 @@ typedef struct {
 	uint8_t realop_best;
 	PartnerHistory den[PARTNER_FAMILIES + 1];
 	uint8_t last_partner, partner_code, den_pad[2];
+	/* One layer seed per recording, in cartridge and song order.
+	 * Zero is uncollected. The den keeps its projects between runs. */
+	uint32_t songs[192];
+	uint8_t danced[PARTNER_FAMILIES], pond, host, keepsakes;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

@@ -15,7 +15,7 @@ sources:
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
   - id: den
-    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
     title: "The running garden and calls, 15 December 2026"
   - id: garden
     resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
@@ -38,17 +38,51 @@ The garden should feel inhabited even if MegaMan never opens the card.
 the open ground and water, and [the Chao's actions](https://chao-island.com/wiki/Actions)
 informed the decision to let residents initiate visits and take naps.
 
-- Up to six friends wander between the flowers, bank and each other.
-  A in open space calls them over. A beside one pets it. It follows
-  MegaMan, then a second A throws a piece of Mystery Data to fetch.
-  This is play, with no item transfer, stat, hunger or clock to keep up.
-- L opens the closest friend's card. Left and right visit any family on
-  the BtlrCard. Play brings even a family off the lawn out to join in.
-  Record shows the branches and last trip. Team up chooses the code and
-  partner for this run, even after jack-in. Switching back restores that
-  family's progress. The HeelNavi still runs practice separately.
+The owner's [DigiFarm reference](https://digimon.fandom.com/wiki/DigiFarm)
+led to a place that changes while MegaMan is away. An act gives the
+residents time to do something of their own. Finding a song on the Net
+gives the player a reason to take the long way home. These are memories
+of a dive. They grant no strength, demand no upkeep and have no deadline.
+
+- Each family on the BtlrCard has a spot on the grass. The tree line
+  and walkable ground move together at five, ten and eighteen families.
+  The pond, cabinet and way home stay put. All 27 families fit at once.
+  A friend may nap, visit another, bounce or investigate the bank.
+- A on open grass calls up to five nearby friends. A beside one pets
+  it. It follows MegaMan, then a second A throws a piece of Mystery
+  Data to fetch. The toy comes back to wherever MegaMan has gone.
+- L opens a friend's card. Left and Right or L and R turn the families.
+  Play calls one to MegaMan. Diary shows the branches and last trip.
+  Team picks the code and partner for this run, even after jack-in.
+  Switching back restores that family's progress. The HeelNavi still
+  runs practice separately.
 - A PET save in the clearing restores the place and partner. The residents
   start roaming afresh. Their choices never advance the run's RNG.
+
+### By the trees
+
+The owner wanted to see who likes a song by watching the viruses themselves.
+Use A at the cabinet with the floating note to pick a [recording](pet.md#the-jukebox).
+The list closes. The nearby listeners bob and the biggest fan, if home,
+comes running, leaps higher and sends up hearts. The eight music tracks'
+levels feed the bounce. Left and Right or L and R change the tune on
+the lawn. B stops it. L at the cabinet then opens the dancer's card.
+
+A family has a signature tune on BN6 alone. Every recording, including
+the other cartridges', has one fan. Mettaur likes Green Town and Gunner
+likes Virus Busting. After the fan joins in, its Diary shows the last
+tune under the forms. Just scrolling past a title never writes a memory.
+
+### At the pond
+
+Float a toy with A at the bank. Come home after a Guardian and a resident
+shows the way to a game. Leave Mettaur home while Gunner comes along
+and Mettaur bounces the toy. Take Mettaur and Gunner sweeps it across
+the pond. Otherwise the two take turns. A scores at the landing or
+between the arrows. The target comes round every 64 frames with nine
+frames' grace on each side. Missing costs nothing. Three hits leave
+another toy bobbing on the water, one for each game. A side trip or a
+reload leaves the host alone.
 
 ## The owner's decisions on 15 December 2026
 
@@ -82,7 +116,9 @@ wins a tie. A shared dive sends each caller's own run HP and form.
 
 `tests/scenarios/virus_partner.py` enters through the guide, tests the
 two exits, switches family, saves on the lawn and earns Rare in four
-fights. The map uses a spare homepage with a working arrival table
+fights. It checks all four sizes, a toy left over a Guardian fight,
+two songs with different dancers and a fan crossing a full lawn.
+The map uses a spare homepage with a working arrival table
 (88:01, or 88:05 when the layer occupies 01). The [battle hooks](../rom/virus-battler.md)
 track who made each attack. The deck carries one id per form starting
 at 768, six per family in card order with gaps for 10 and 13. The

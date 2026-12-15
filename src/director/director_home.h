@@ -16,6 +16,7 @@
  * deleted, on the act's last layer (not the short net's Nest). */
 bool home_due(void);
 void partner_home(void);
+void den_pond_home(void);
 void home_den_visit(void);
 void home_den_frame(void);
 bool home_in_den(void);

@@ -123,8 +123,12 @@ The file holds only the progress files under `savedata/`:
 | `transfer.manifest` | Its format, where it was made and a summary of its progress |
 
 The [Virus Den](../game/virus-partner.md) appends its family histories
-and the last setup choice to the profile (1,684 to 2,408 bytes). Its
-current trips travel with the run in `run.data` (516 to 1,000 bytes).
+and the last setup choice to the profile (1,684 to 2,408 bytes). The
+[Jukebox](../game/pet.md#the-jukebox) and garden take it to 3,208 bytes.
+Each cartridge has 64 slots for the layer seed of a find. The last 32
+bytes hold a song per family and the pond's toy, host and keepsakes.
+Older profiles read the new fields as zero. The current trips travel
+with the run in `run.data` (516 to 1,000 bytes).
 The shorter tally still loads with the partner portion clear. The
 checkpoint's run structure and magic stay the same.
 

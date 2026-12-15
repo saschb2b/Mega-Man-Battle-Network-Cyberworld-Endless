@@ -12,6 +12,7 @@
 #include "bn6_fields.h"
 #include "boss.h"
 #include "briefing_words.h"
+#include "den.h"
 #include "director.h"
 #include "director_board.h"
 #include "director_folder.h"
@@ -208,6 +209,7 @@ void director_see(void) {
 	}
 	see_tent();
 	see_counts();
+	den_music_frame();
 	see_locks();
 	see_bug_note();
 	lib_see();

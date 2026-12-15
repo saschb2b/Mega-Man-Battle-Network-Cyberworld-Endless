@@ -167,7 +167,7 @@ static void install_descriptions(void) {
 	snprintf(text, sizeof text, "Library: %d chips. Vaults open at %d. Rare chips inside!", meta_library_count(-1), meta_vault_need(run.depth));
 	rep[ITEM_LIBRARY] = (Script){ library, description(v31, text, library, sizeof library) };
 	rep[ITEM_NETPASS] = (Script){ netpass, description(v31, "Stamps for the Net Square. Press A to see them!", netpass, sizeof netpass) };
-	rep[ITEM_JUKEBOX] = (Script){ jukebox, description(v31, "Every song of the town and the Net. Press A to listen!", jukebox, sizeof jukebox) };
+	rep[ITEM_JUKEBOX] = (Script){ jukebox, description(v31, "Find songs in Mystery Data! Press A to listen!", jukebox, sizeof jukebox) };
 	/* (the Battle Lab's pass, docs/game/battle-lab.md: what the lab holds) */
 	snprintf(text, sizeof text, "The Battle Lab's pass. Data on %d virus families.", battle_data_families_complete());
 	rep[ITEM_LAB] = (Script){ lab, description(v31, text, lab, sizeof lab) };

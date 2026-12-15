@@ -270,6 +270,7 @@ static bool home_arrive(const char *beaten, bool back) {
 	D.intro_said = false;
 	D.errands_told = false;
 	partner_home();
+	if (beaten) den_pond_home();
 	D.home_beaten = beaten;
 	D.home_back = back;
 	D.home_saved = false;
@@ -309,6 +310,9 @@ void home_resume(void) {
 	/* A den save's spare slot can move with the waiting layer. */
 	if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
 		n = lanhp_den_number();
+		/* A checkpoint from the original full meadow may be inside
+		 * the tree line of a young garden. Keep the player on grass. */
+		if (!den_floor(x >> 3, y >> 3)) { x = DEN_START_X; y = DEN_EXIT_Y; }
 		z = 0;
 	}
 	emu_warp_at(g, n, x, y, z, face);

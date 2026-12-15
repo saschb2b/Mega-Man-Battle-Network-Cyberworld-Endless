@@ -22,6 +22,9 @@ typedef struct {
 	int section_at, sections;         /* its place among the sections */
 	int rows[JUKE_SECTION_MOST];      /* its songs, indexes of jukebox_songs */
 	int n, at, top;                   /* their count, the cursor, the first shown */
+	int found, total;
+	bool garden;
+	int owned[JUKE_GAMES], available[JUKE_GAMES];
 	int playing;                      /* the song playing (jukebox_songs), -1 none */
 	int mode;                         /* JukeMode */
 	int seconds, loops;               /* how long it has played, how often round */
@@ -29,11 +32,12 @@ typedef struct {
 	int tracks;
 } JukeView;
 
+void jukebox_note(int x, int y, SDL_Color c);
 void jukebox_draw_view(int x, int y, const JukeView *v);
 
 /* where a tap takes each part, from the picture's top left */
 SDL_Rect jukebox_row_rect(int i);           /* row i shown */
 SDL_Rect jukebox_turn_rect(int right);      /* the section's arrows */
-SDL_Rect jukebox_mode_rect(const JukeView *v);   /* START's hint, the mode */
+SDL_Rect jukebox_mode_rect(void);           /* the mode panel below the player */
 
 #endif

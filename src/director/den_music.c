@@ -1,0 +1,154 @@
+/* One recording per explored layer. The cabinet brings the collection
+ * into the garden. The Battle Lab's choice of backing music is separate.
+ * See docs/game/pet.md, The Jukebox. */
+#include "den.h"
+
+#include <stdio.h>
+#include "album.h"
+#include "audio.h"
+#include "director.h"
+#include "director_see.h"
+#include "director_state.h"
+#include "emu.h"
+#include "jukebox.h"
+#include "jukebox_draw.h"
+#include "pet_look.h"
+#include "platform.h"
+#include "save.h"
+
+_Static_assert(sizeof profile.songs / sizeof profile.songs[0] == ALBUM_SLOTS, "one slot per cartridge and song");
+
+bool director_dev_recordings;
+
+void den_music_open(bool garden) {
+	bool picture = P.headless && director_dev_recordings && !garden;
+	jukebox_open(picture ? NULL : profile.songs, garden);
+}
+
+/* Read just the edges of the counters, never a new roll on CONTINUE
+ * or a flag left over during a warp. Hold the news for a clear field. */
+void den_music_frame(void) {
+	den.show_find = false;
+	if (!D.active || D.town || D.warping) {
+		den.listening = false;
+		den.find_time = 0;
+		return;
+	}
+	if (!seen.on_map || seen.fade || seen.battle) return;
+	int taken = seen.md_taken[0] + seen.md_taken[1] + seen.md_taken[2];
+	if (den.listening && den.layer == run.layer_seed && taken > den.taken) {
+		const JukeSong *s = album_find(profile.songs, jukebox_games(), run.layer_seed, partner_open(1) ? 1 : 0);
+		if (s) {
+			den.recording = s;
+			den.find_time = 180;
+			profile_save();
+		}
+	}
+	den.taken = taken;
+	den.listening = true;
+	den.layer = run.layer_seed;
+	if (!den.find_time || seen.chat || D.map_shown || seen.counts_a) return;
+	den.show_find = true;
+	if (den.find_time == 180) audio_sfx(SFX_RECOVER);
+	--den.find_time;
+}
+
+void den_music_news(void) {
+	if (!den.show_find || !den.recording || jukebox_shown()) return;
+	const JukeSong *s = den.recording;
+	int width = look_text_width(s->title) + 22;
+	if (width < 126) width = 126;
+	int x = P.core_x + 236 - width, y = P.core_y + 3;
+	SDL_Rect f = look_box(x, y, width, 33, LOOK_NAVY);
+	look_caps(f.x + 5, f.y + 3, "NEW SONG", LOOK_GOLD, LOOK_NAVY_LO);
+	look_tag(f.x + f.w - 30, f.y + 2, 26, 9, jukebox_game_tags[s->game], LOOK_GREEN_LO);
+	look_text(f.x + 5, f.y + 11, s->title, LOOK_PAGE, LOOK_NAVY_LO, TEXT_LEFT);
+}
+
+void den_music_start(const JukeSong *s) {
+	int ai = album_fan(s);
+	den.ai = partner_open(ai) ? ai : 0;
+	den.playing = s;
+	den.dancer = 0;
+	den.concert = true;
+	den.was = ~0u;
+	den.turns = album_count(profile.songs, jukebox_games()) > 1;
+	den.beat = den.loud = 0;
+	den.silent = -1;
+	den_whistle();
+	if (den.ai) den_walk_play(den.ai);
+	audio_song_start(s->game, s->song);
+}
+
+void den_music_station(int x, int y, int time) {
+	/* The player's ROM supplies the cabinet. Its floating notes use
+	 * the same glyph as the current row on the PET. */
+	int n = den.concert ? 3 : 1;
+	for (int k = 0; k < n; ++k) {
+		int t = ((den.concert ? den.beat : time / 2) + 10 * k) % 32;
+		int u = x + (k == 1 ? 1 : -1) * (18 + t / 4), v = y - 20 - t / 2;
+		jukebox_note(u + 1, v + 1, LOOK_NAVY_LO);
+		jukebox_note(u, v, k ? LOOK_PAGE : LOOK_GOLD);
+	}
+}
+
+void den_music_stop(void) {
+	if (!den.concert) return;
+	const JukeSong *s = den.playing;
+	audio_song_stop(s->game, s->song);
+	den.concert = false;
+	den.playing = NULL;
+	den.release = ~0u;
+}
+
+void den_music_remember(void) {
+	if (den.beat < 18 || !den.ai || den.dancer) return;
+	den.dancer = den.ai;
+	uint8_t tune = (uint8_t)(album_slot(den.playing) + 1);
+	if (profile.danced[den.ai - 1] == tune) return;
+	profile.danced[den.ai - 1] = tune;
+	profile_save();
+}
+
+static void change_song(int step) {
+	int i = (int)(den.playing - jukebox_songs);
+	unsigned games = jukebox_games();
+	for (int k = 1; k < jukebox_song_count; ++k) {
+		i = (i + step + jukebox_song_count) % jukebox_song_count;
+		const JukeSong *s = &jukebox_songs[i];
+		if (!(games & (1u << s->game)) || !profile.songs[album_slot(s)]) continue;
+		den_music_stop();
+		den_music_start(s);
+		return;
+	}
+}
+
+void den_music_tick(uint32_t keys) {
+	uint32_t now = keys & ~den.was;
+	den.was = keys;
+	if (now & KEY_B) { den_music_stop(); return; }
+	if (den.turns && (now & (KEY_L | KEY_R | KEY_LEFT | KEY_RIGHT)))
+		change_song(now & (KEY_L | KEY_LEFT) ? -1 : 1);
+	const JukeSong *s = den.playing;
+	uint8_t levels[8];
+	int n;
+	if (audio_song_state(s->game, s->song, levels, 8, &n) < 0) { den_music_stop(); return; }
+	int peak = 0;
+	for (int k = 0; k < n; ++k)
+		if (levels[k] > peak) peak = levels[k];
+	/* Some jingles end in an extended rest, as in the PET. */
+	if (peak) den.silent = 0;
+	else if (n && den.silent >= 0) ++den.silent;
+	if (den.silent >= 180) { den_music_stop(); return; }
+	den.loud = peak;
+	++den.beat;
+	den_walk_frame();
+}
+
+void den_music_describe(FILE *f) {
+	unsigned games = jukebox_games();
+	fprintf(f, "songs %d of %d cabinet %d concert %d fan %d\n", album_count(profile.songs, games),
+		album_count(NULL, games), den.cabinet, den.concert, den.concert ? den.ai : 0);
+	if (den.ai && profile.danced[den.ai - 1]) fprintf(f, "danced %d %d\n", den.ai, profile.danced[den.ai - 1] - 1);
+	if (den.find_time && den.recording) fprintf(f, "recording %d %02X\n", den.recording->game, den.recording->song);
+}

@@ -1,6 +1,6 @@
 /* The Jukebox (docs/game/pet.md, The Jukebox): a PET screen over the held game,
- * opened from its key item, that plays every song of the music player of
- * the games in use (BN6's, BN5's and BN4's where their ROMs are beside it),
+ * opened from its key item or the den's cabinet. Songs found on the
+ * Net play from the games in use (BN6 and the guest ROMs present),
  * by game and section, on the engine's own MP2K (mp2k.h), BN6's code. The game holds
  * still under it, its music with it, and goes on where it was once the
  * Jukebox closes. L and R turn the sections, Up and Down pick, A plays,
@@ -11,12 +11,17 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdint.h>
+#include "jukebox_text.h"
 
 /* the play modes: the song over and over, the section in its order, the
  * section in any order */
 typedef enum { JUKE_REPEAT, JUKE_IN_ORDER, JUKE_SHUFFLE, JUKE_MODES } JukeMode;
 
-void jukebox_open(void);
+unsigned jukebox_games(void);
+/* NULL shows every song for the release pictures. */
+void jukebox_open(const uint32_t *songs, bool garden);
+const JukeSong *jukebox_take(void);
 bool jukebox_shown(void);
 /* The state in words, while it is up: its section and row, the song
  * playing (its game and number, none) and the play mode; reads only
