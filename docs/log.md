@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-15
+* **Update**: code/site-and-media.md (the title art, trailer and new gameplay captures, platform picker and install steps, browser player sizing and controls, support links and site build), project/wiki.md (dated History entries, the draft and matching release references in both languages).
 * **Update**: releases/unreleased.md (the illustrated Home Away from Home draft), releases/overview.md (where the draft waits for review), code/tools.md (the two cues, footage, cut and pictures for 0.29.0).
 * **Update**: game/crosstalk.md (the optional Wi-Fi crossing, the signal pads, the two relays and the final fight), game/ways-on.md (its row at the fork), GUIDE.md (how to choose a signal and cross), code/core.md (roll and local Wi-Fi reading), code/net-and-map.md (the relay circuit), code/director.md (the field controls and radio pattern), code/layer.md (terminals and prizes), code/gfx-and-audio.md (the three voices), code/tests.md (fork, field cuts, caches, relay orders and CONTINUE).
 * **Update**: code/platforms.md (full CI and Pages on main, automatic publication on a version tag), project/merging.md (generated commits still run CI when promoted), code/tools.md (the release skill), GUIDE.md (what starts the builds and publishes the downloads).
