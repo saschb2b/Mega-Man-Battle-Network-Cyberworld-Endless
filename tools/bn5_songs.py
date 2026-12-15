@@ -371,7 +371,7 @@ def main():
         ps = places.get(song, [])
         kinds = defaultdict(int)
         for how, a, label in ps: kinds[how] += 1
-        line = ', '.join('%s %d' % (k, v) for k, v in sorted(kinds.items())) or 'never started'
+        line = ', '.join('%s %d' % (k, v) for k, v in sorted(kinds.items())) or 'no start found'
         print('0x%02X  %s' % (song, line))
         if want:
             for how, a, label in sorted(ps, key=lambda p: (p[0], p[1])):

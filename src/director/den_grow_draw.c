@@ -84,7 +84,7 @@ static void pack(int x, int y) {
 		fill_rect(x + 8, y + 6, 58, 50, LOOK_CARD_DARK);
 		second_chip_art(s->id, x + 9, y + 7, 1);
 		char line[32];
-		int gain = s->id == den_favorite() && need - count > 1 ? 2 : 1;
+		int gain = s->id == den_favorite(den.ai) && need - count > 1 ? 2 : 1;
 		snprintf(line, sizeof line, "%d/%d +%d", count, need, gain);
 		look_text(x + 37, y + 58, line, LOOK_GOLD, LOOK_PANEL_SHADE, TEXT_CENTER);
 	} else den_pet_portrait(x + 37, y + 39, 43, virus_palette(den.ai, partner_form_now(den.ai)), 255);

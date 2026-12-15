@@ -3,8 +3,11 @@ type: Design
 title: "The chip archive"
 description: "The chip archive (issue #918): a run's spare chips sent to Dad's lab from Lan's HP, one in each of a chip's codes to archive its kind for good, and the first gift of a dive drawn from the archived kinds once there are ten, a pack of two at twenty-five and three at fifty; the design, the player's proposal and what changed from it."
 tags: [game, meta, home, chips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
 sources:
+  - id: issue-1015
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1015"
+    title: "Agergo100's request to batch spare chips on the return from a Guardian"
   - id: issue-918
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/918"
     title: "Chip donations: a starter pack earned by giving a chip in every code (Agergo100, Discord's ideas, 25 November 2026)"
@@ -20,15 +23,33 @@ is the idea refined through the game-design skill and built.
 
 ## What it is
 
-- **Sending.** In Lan's HP a Mr.Prog of Dad's lab stands beside the chip
-  terminal on the gold landing across from Requests, in every run but
-  the week's net. Either opens the archive. He says how many kinds
-  are archived and what that makes of a dive's first gift, then lists up
-  to six chips MegaMan could send: spares (copies past what his three
-  folders hold, Trade Central's rule) in a code the archive lacks, the
-  kinds nearest whole first. The one picked leaves the Pack, its code is
-  kept in the profile, and the run is saved again with it gone. One chip
-  a talk; a code sent once is never asked for again.
+- **Coming home.** In Lan's HP the archive Mr.Prog stands by the terminal
+  on the gold landing across from Requests. After a Guardian, as the
+  greeting ends, he files one spare per missing code across the Pack.
+  All three folders keep their copies by chip and code, as in Trade
+  Central. The home checkpoint saves the result once. The first visit,
+  side trips, CONTINUE, a dive lost before reaching home and the week's
+  net collect nothing. The week's net has no archive desk.
+- **The next meal.** At the owner's request (15 December 2026), both
+  Auto and Send all leave food for the active [virus partner](../virus-partner.md).
+  Use the next form Grow opens on and subtract food already given.
+  Reserve preferred spares first, worth two points apiece, then other
+  edible Standard chips worth one. Within each group count extra copies
+  and already filed codes first. Two Rflectr1 for Mettaur cover four
+  points. If it has eaten one already, keep just one. With too little
+  food, keep all that can help. With no partner, a full meter or every
+  form learned, hold nothing. The chips stay in the Pack for the player
+  to give, trade or use.
+- **His news.** A NEW tag over Mr.Prog waits for the player to talk to
+  him or check the terminal. A gift milestone leads the report. He gives
+  the code count, chips kept for the partner, up to two newly complete
+  kinds by name and how many more, then the total and next gift.
+- **At his desk.** Auto starts on. Turn it off here to save spares for
+  trades or folder changes, even with nothing to send. Send all shows
+  the count for the whole Pack and asks once. Pick a chip shows up to
+  six individual choices, nearest completion first. A reserved copy
+  needs a second choice, with Keep it selected. Each transfer uses one
+  checkpoint. Reading news and changing Auto cost no extra checkpoint.
 - **Archived.** A kind is archived once every code its record lists has
   been sent (Cannon: four, A, B, C and \*; a chip of one code, one). It
   stays archived in every run after. Every chip a run can hold counts:
@@ -51,11 +72,11 @@ is the idea refined through the game-design skill and built.
   run's trades and folder edits for a later run's start. It costs the run
   something now, which is what makes the archive a choice and not a
   collection that fills itself as the Library does.
-- **The loop layers.** The session loop (a visit home) gets one more
-  errand that reads the Pack; the meta loop gets a long goal with a
-  visible next step (the Prog names the kinds to the next step, and lists
-  the kinds nearest whole first: the chase is a list, not a search). Its
-  output feeds the next run's first minute, closing the loop.
+- **The loop layers.** Agergo100 asked to cut the repeated talks
+  (#1015). At the session level the choice belongs to the homecoming.
+  Batching the repetitions keeps the trade decision and gives back
+  time to visit the den. At the meta level one optional report shows
+  what changed and how close the lab is to the next gift.
 - **The patterns.** *Collection with a completion rule* (Pokédex, the
   Library's own pages): a kind counts only whole, so the codes a run's
   finds come in matter again past the folder. *Meta unlocks variety*: the
@@ -68,10 +89,8 @@ is the idea refined through the game-design skill and built.
   dive's chips vanish, the PET's Library keeps their data. The archive is
   the lab keeping more than the data's name: a chip sent in each code is a
   chip the lab can rebuild, and the dive support program, also Dad's,
-  hands it out at the next dive. The archive Prog says the first half in
-  three boxes ("A DIVE'S CHIPS VANISH WHEN IT ENDS. THE LAB KEEPS THEIR
-  DATA,THOUGH!") and nothing of BN6's own chips or codes, which a BN
-  player knows.
+  hands it out at the next dive. The lab works while MegaMan rests.
+  His next stop is up to the player.
 
 ## The proposal, and what changed
 
@@ -104,12 +123,18 @@ read first if the steps are to move.
   its own, so the first layer's other rolls stay as they were). Profiles
   saved before read it empty: the profile grew at its end, 1152 to 1664
   bytes; `Run` is untouched.
-- `src/director/archive_prog.c` and `archive_words.c`: the Prog's course at
-  home (his list from the Pack, looked at again every two seconds while
-  he is not talking; a pick's chip taken with BN6's own TakeChips; his
-  word), and his lines. His place is `src/map/lanhp.c`'s `ARCHIVE_X`,
-  `ARCHIVE_Y`, flag `0x14E3` keeping him away in the week's net, his picks
-  `0x14E4`-`0x14E9`, his first words heard `0x14EA`.
+- `src/director/archive_batch.c` plans both kinds of transfer and the
+  individual choices. It checks each spare again and credits the code
+  only after TakeChips has removed exactly one copy. `den_grow.c`
+  supplies the same goal, preferred chip and eligibility as feeding.
+- `src/director/archive_prog.c` refreshes the menu with `archive_words.c`
+  every two seconds at rest if the offers change. Flag `0x14E3` hides
+  him for the week, `0x14E4` through `0x14E7` encode his choice within
+  the six old pick flags, and `0x14EA` acknowledges his words.
+- `Profile.archive_manual` uses a reserved byte, zero for Auto on.
+  `src/director/director_save.c` collects before recovery consumes the
+  Guardian return. Its [checkpoint note](../../engine/saves.md) remembers
+  unread news. Reading clears just the receipt in that note.
 - `src/emu/pack_spares.c`: the Pack's copies of a chip in a code, the
   folders', the spares past them; Trade Central's spares read the same.
 - `src/layer/gift_archive.c` (`gift_archive`, called by `layer_objs.c`'s

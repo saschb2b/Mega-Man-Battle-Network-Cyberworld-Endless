@@ -2,7 +2,9 @@
  * comes out of the run. See docs/game/pet.md, The Jukebox. */
 #include "album.h"
 
+#include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 int album_slot(const JukeSong *song) { return song->game * ALBUM_SIDE + song->song; }
 
@@ -36,10 +38,20 @@ int album_count(const uint32_t *songs, unsigned games) {
 
 /* Every recording has one biggest fan. Related themes on the guest
  * cartridges can become favourites too. */
+static bool shares_theme(const JukeSong *s) {
+	/* Preserve the original guest matches when a song changes section.
+	 * A shared number alone can mean unrelated songs on two cartridges. */
+	static const uint8_t bn5[] = { 0x02, 0x03, 0x04, 0x05, 0x0B, 0x0E, 0x0F, 0x10, 0x13, 0x14, 0x15, 0x16, 0x1C, 0x1E };
+	static const uint8_t bn4[] = { 0x03, 0x04, 0x05, 0x08, 0x0B, 0x12, 0x13, 0x15, 0x16, 0x1E };
+	if (!s->game) return true;
+	if (s->game == JUKE_BN5) return memchr(bn5, s->song, sizeof bn5) != NULL;
+	return s->game == JUKE_BN4 && memchr(bn4, s->song, sizeof bn4) != NULL;
+}
+
 int album_fan(const JukeSong *s) {
-	for (int i = 1; i <= 29; ++i) {
+	if (shares_theme(s)) for (int i = 1; i <= 29; ++i) {
 		const JukeSong *theme = album_favourite(i);
-		if (theme && theme->song == s->song && theme->kind == s->kind) return i;
+		if (theme && theme->song == s->song) return i;
 	}
 	int i = album_slot(s) % 27 + 1;
 	if (i >= 10) ++i;

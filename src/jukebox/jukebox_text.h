@@ -12,10 +12,10 @@
 #define JUKE_TITLE_MOST 15     /* a name's letters at most: a row of the list holds as many */
 
 /* Also the garden's backing music, independent of the collection. */
-enum { JUKE_BN5 = 1, JUKE_BEACH_DAY = 0x06 };
+enum { JUKE_BN5 = 1, JUKE_BN4 = 2, JUKE_BEACH_DAY = 0x06 };
 
-/* a song's section: where it plays (JUKE_MORE: nowhere, "Unused") */
-typedef enum { JUKE_TOWNS, JUKE_NET, JUKE_BATTLES, JUKE_STORY, JUKE_SCREENS, JUKE_MORE, JUKE_KINDS } JukeKind;
+/* a song's section: where it plays */
+typedef enum { JUKE_TOWNS, JUKE_NET, JUKE_BATTLES, JUKE_STORY, JUKE_SCREENS, JUKE_KINDS } JukeKind;
 
 /* a song: its game (0 BN6, 1 + XRomId another: mp2k.h), its number in
  * that game's song table, its section and its name */

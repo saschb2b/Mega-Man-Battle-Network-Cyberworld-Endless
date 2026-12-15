@@ -1,35 +1,25 @@
-/* What the chip archive's Mr.Prog in Lan's HP says (archive_words.c;
- * docs/game/meta/archive.md; docs/voice/rules.md, Mr.Prog: capitals,
- * cheerful, one thing explained): his first words once a profile, the
- * archive's count and what it makes of the next dive's first gift, the
- * chips he would take, and his word on a chip sent. */
+/* The archive Mr.Prog's native menus and his report (issue #1015). */
 #ifndef CW_ARCHIVE_WORDS_H
 #define CW_ARCHIVE_WORDS_H
 
-#include <stdbool.h>
-
+#include "archive_batch.h"
 #include "text.h"
 
-#define ARCHIVE_LISTED 6   /* the chips his talk offers at most */
+/* A choice in the archive's existing pick flags. Zero means no action. */
+enum { ARCHIVE_ALL = ARCHIVE_LISTED + 1, ARCHIVE_AUTO, ARCHIVE_BITS = 4 };
 
-/* His talk, its script in `t`: his first words once a profile (`first`,
- * ending by setting `heard`), else a box; the archive's count (`kinds`)
- * and the gift's step; then `n` chips to send (`labels`, "Cannon B"),
- * two a box with More... going on, each setting `pick` + its index, or
- * that MegaMan has none the archive lacks. */
 typedef struct {
-	bool first;
-	int heard, pick;
-	int kinds;
+	bool first, manual;
+	int heard, pick, kinds;
 	const char *const *labels;
-	int n;
+	const ArchiveOffers *offers;
+	const ArchiveReport *report;
 } ArchiveTalk;
 int ta_archive(TextArchive *t, const ArchiveTalk *a);
+int ta_archive_report(TextArchive *t, const ArchiveReport *r);
+int ta_archive_mode(TextArchive *t, bool manual);
 
-/* His word on chip `name` in code `code` (0-25, 26 '*') sent: `left` of
- * its `codes` still to send, the kind archived where none is left, the
- * archive's count after (`kinds`) and the gift's step if it grew; or
- * the chip no spare any more (`gone`). Its script in `t`. */
+/* One individually picked chip, checked again as the choice closes. */
 typedef struct {
 	const char *name;
 	int code, left, codes, kinds;
