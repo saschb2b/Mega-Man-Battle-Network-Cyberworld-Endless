@@ -89,12 +89,14 @@ static void aim(FILE *f) {
 
 /* what the RESULT gives: a chip by its id and code, zenny, HP or BugFrags
  * by their amount (chip_entry.h's reward) */
-static void reward(FILE *f) {
+static void reward(FILE *f, const char *name, uint16_t r) {
 	static const char *const kinds[4] = { "chip", "zenny", "hp", "bugfrags" };
-	uint16_t r = emu_read16(BN6_BATTLE_REWARD);
-	if (r == REWARD_NONE) fprintf(f, "reward none\n");
-	else if (reward_is_chip(r)) fprintf(f, "reward chip %u %c\n", reward_chip_id(r), reward_chip_code(r) >= 26 ? '*' : (int)('A' + reward_chip_code(r)));
-	else fprintf(f, "reward %s %u\n", kinds[reward_kind(r)], reward_amount(r));
+	if (!r || r == REWARD_NONE) fprintf(f, "%s none\n", name);
+	else if (reward_is_chip(r)) {
+		unsigned code = reward_chip_code(r);
+		if (code > 26) fprintf(f, "%s chip %u invalid code %u\n", name, reward_chip_id(r), code);
+		else fprintf(f, "%s chip %u %c\n", name, reward_chip_id(r), code == 26 ? '*' : (int)('A' + code));
+	} else fprintf(f, "%s %s %u\n", name, kinds[reward_kind(r)], reward_amount(r));
 }
 
 void battle_state_describe(FILE *f) {
@@ -117,5 +119,8 @@ void battle_state_describe(FILE *f) {
 	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\n", sw.form + 1, sw.leftovers);
 	if (phase != BN6_PHASE_RESULTS) return;
 	fprintf(f, "result %s\n", result());
-	if (emu_read8(BN6_BATTLE_RESULT) == BN6_RESULT_WON) reward(f);
+	if (emu_read8(BN6_BATTLE_RESULT) == BN6_RESULT_WON) {
+		reward(f, "reward", emu_read16(BN6_BATTLE_REWARD));
+		reward(f, "gemreward", emu_read16(BN6_BATTLE_FIND));
+	}
 }
