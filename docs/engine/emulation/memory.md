@@ -56,7 +56,8 @@ offers NetBattles; not in a New 3DS's runs, which offer none (there for
 | `+0x1300`-`+0x1700` | `FREE_CHIP_PAS` | BN6's Program Advances' list grown with BN5's (`FREE_CHIP_PAS`, issue #82; [The chip registry and BN5's chips' code](../../rom/chips-code.md), BN5's Program Advances in BN6's lists), written as the chips' code is installed, where BN5's ROM is read: BN5's recipes of the registry's in BN6's ids (`src/core/xchips_pas.c`, 6 bytes each), then at the end BN6's 43 recipes' words, BN5's after them and 0, the Custom screen's word (`0x080295B4`) pointed at it | `xchips_code.c` |
 | `+0x1700`-`+0x1740` | `FREE_CHIP_AI` | The player's chip AI's stub (`FREE_CHIP_AI`, issue #82): from BN6's idle state's hook, a call into BN5's chip AI for the player (moved with the Dark Soul's code) and the state left as BN5's leaves it (`movs r0,#1; pop {r4,r6,r7,pc}`), where BN5's ROM is read | `darkinvs.c` |
 | `+0x1740`-`+0x1760` | `FREE_SWAP_RETURN` | Where the swap's spawn returns mid-battle: a hook | `battle_swap.c` |
-| `+0x1760`-`+0x1800` | | Free (160 bytes; zone engine) | |
+| `+0x1760`-`+0x1780` | `FREE_PARTNER` | The call chip's attack entry and the native summon return | `partner_call.c` |
+| `+0x1780`-`+0x1800` | | Free (128 bytes; zone engine) | |
 | `+0x1800`-`+0x2800` | `FREE_NCP` | BN6's NaviCust programs' tables grown for program 48, BN5's SoulT+1: its routine and shapes, the list's stub, the effects, codes and records | `xncp.c` |
 | `+0x2800`-`+0x2F00` | | Free (1,792 bytes; zone engine) | |
 | `+0x2F00`-`+0x3000` | `FREE_WARP_LIST` | The layer map's warp list (entry 1: the exit pad) | `mapslot.c` |
@@ -103,7 +104,8 @@ offers NetBattles; not in a New 3DS's runs, which offer none (there for
 | `+0x2BA000`-`+0x2CAC00` | `FREE_BASS_SPRITE` | BN5's Bass's battle sprite (67,606 bytes: the largest Navi's), at list 2's 0x33 | `xnavi_sprites.c` |
 | `+0x2CAC00`-`+0x2D6C00` | `FREE_HP_GARDEN` | Lan's HP's tiles, colours and map | `hp_map.c` |
 | `+0x2D6C00`-`+0x2D9C00` | `FREE_HP_WALLS` | Lan's HP's walls and its two working pads | `coords.c` |
-| `+0x2D9C00`-`+0x2E1000` | | Free (29,696 bytes; zone world) | |
+| `+0x2D9C00`-`+0x2DF000` | `FREE_DEN_GARDEN` | The Virus Den's gardens and return landing | `hp_map.c` |
+| `+0x2DF000`-`+0x2E1000` | `FREE_DEN_WALLS` | The Virus Den's walls and lookout | `coords.c` |
 | `+0x2E1000`-`+0x2FB000` | `FREE_BN4_SOUL_LOOK` | BN4's united Soul's look, one room for whichever Soul is united (the owner's call): his sprite (the largest RollSoul's 42,324 bytes), his unison's picture, his face, and BN4's count's digits | `soullook.c` |
 | `+0x2FB000`-`+0x320000` | `FREE_NEBULA_GREY_ART` | BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites | `xnavi_install.c`, `xnavi_sprites.c` |
 | `+0x320000`-`+0x32F000` | `FREE_BN4_CHIP_SPRITE` | A BN4 Navi chip's Navi's battle sprite as the chip is used, one room (the largest of the moved Navis', GutsMan's, 60,988 bytes); in the world zone, the one with room left | `xnavi_bn4_chip.c` |

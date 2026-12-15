@@ -16,6 +16,8 @@
 #include "text.h"
 #include "xchips_cells.h"
 #include "xchips_record.h"
+#include "xchips_partner.h"
+#include "data.h"
 #include "xchips_text.h"
 
 #define BUS 0x08000000u
@@ -293,6 +295,40 @@ static uint32_t archive_of(bool desc, int half) {
 
 /* names (`desc` false) or descriptions for ids 256 * half on: an own id's
  * its own, BN6's id's BN6's, an id past BN6's archives' none */
+/* Reserve space in the third high bank for the active call's live
+ * record. Every form has its own id, also on the remote battle core. */
+static void call_desc(uint8_t *b, int hp, int max, int battles, int finishes) {
+	static const uint8_t box[] = { 0xE8, 6, 1, 1, 0xF1, 0, 0 };
+	memcpy(b, box, sizeof box);
+	int n = sizeof box;
+	char line[32];
+	n += ta_encode(hp ? "Call on row" : "Rest at HP", b + n, 16);
+	b[n++] = 0xE9;
+	snprintf(line, sizeof line, "HP %d/%d", hp, max);
+	n += ta_encode(line, b + n, 16);
+	b[n++] = 0xE9;
+	snprintf(line, sizeof line, "%d bouts %dKO", battles, finishes);
+	n += ta_encode(line, b + n, 16);
+	b[n++] = 0xE7; b[n++] = 1;
+	memset(b + n, TEXT_END, CHIPS_CALL_DESC - (size_t)n);
+}
+
+static void call_text(Entries *e, int id, bool desc) {
+	uint8_t b[CHIPS_CALL_DESC];
+	int enemy = id - PARTNER_FIRST + 1;
+	if (!desc) {
+		char name[32] = "";
+		enemy_name(enemy, name, sizeof name);
+		name[8] = 0;
+		entry_add(e, b, (uint32_t)ta_encode(name, b, 60));
+		return;
+	}
+	int hp = 0, power = 0;
+	enemy_stats(enemy, &hp, &power);
+	call_desc(b, hp, hp, 0, 0);
+	entry_add(e, b, sizeof b);
+}
+
 static bool texts_make(bool desc, int half) {
 	static Entries e;
 	memset(e.at, 0, sizeof e.at);
@@ -304,6 +340,7 @@ static bool texts_make(bool desc, int half) {
 		const XChipReg *r = xreg_at(256 * half + i);
 		const uint8_t *s = NULL;
 		uint32_t len = 0;
+		if (partner_ai(256 * half + i)) { call_text(&e, 256 * half + i, desc); continue; }
 		if (r) { own_text(r, desc, &e); continue; }
 		if (M.alias && 256 * half + i == M.alias) {
 			uint32_t from = desc ? R.layout->chip_descs[M.alias_from >> 8] : R.layout->chip_names[M.alias_from >> 8];
@@ -385,12 +422,39 @@ static void record6_make(int id, const uint8_t *table, const uint32_t blank[3], 
 	for (int k = 0; art && k < 3; ++k) put32(out + BN6_CHIP_ICON_PTR + 4 * k, art[k]);
 }
 
+/* Use the family's own drop for its picture and icon. Read the
+ * unmodified drop row, independent of the run's reward modifiers. */
+static void call_record(int id, const uint8_t *table, uint8_t *out) {
+	int ai = partner_ai(id), form = partner_form(id);
+	int art = 1;
+	for (unsigned k = 0; k < ENEMY_DROPS; ++k) {
+		uint32_t n = (uint32_t)partner_id(ai, form) * ENEMY_DROPS + k;
+		unsigned v = rom_u16(rom_off(BN6_DROP_ROWS) + 2 * n);
+		if (v < 0x4000 && (v & 511) && (v & 511) < CHIPS_BN6_RECORDS) { art = (int)(v & 511); break; }
+	}
+	memcpy(out, table + XREC_SIZE, XREC_SIZE);
+	memcpy(out + BN6_CHIP_ICON_PTR, table + XREC_SIZE * art + BN6_CHIP_ICON_PTR, 12);
+	memset(out, 0xFF, 4);
+	out[BN6_CHIP_CODES] = 0;
+	out[BN6_CHIP_LIBRARY_TYPE] = 1;
+	out[BN6_CHIP_MB] = (uint8_t)partner_mb(form);
+	out[BN6_CHIP_FAMILY] = PARTNER_ATTACK;
+	out[BN6_CHIP_SUBFAMILY] = (uint8_t)partner_id(ai, form);
+	out[BN6_CHIP_EFFECT_FLAGS] = BN6_CHIP_LEFT_ALONE;
+	out[BN6_CHIP_LOCK_ON] = 0;
+	out[BN6_CHIP_LOCK_ON_TYPE] = 0;
+	out[BN6_CHIP_LIBRARY_NUMBER] = 0;
+	put16(out + BN6_CHIP_ATTACK_POWER, 0);
+	put16(out + BN6_CHIP_ID_SORT, (uint16_t)id);
+}
+
 static void records_make(const uint32_t blank[3]) {
 	const uint8_t *table = R.data + R.layout->chip_data;
 	for (int id = 0; id < CHIPS_IDS; ++id) {
 		uint8_t *out = M.img + XREC_SIZE * (uint32_t)id;
 		const XChipReg *r = xreg_at(id);
 		if (!r && M.alias && id == M.alias) { memcpy(out, table + XREC_SIZE * (uint32_t)M.alias_from, XREC_SIZE); continue; }
+		if (partner_ai(id)) { call_record(id, table, out); continue; }
 		const XChipReg4 *r4 = r ? NULL : xreg4_at(id);
 		if (r4 && M.rom4) {
 			record4_make(id, r4, table, out);
@@ -461,6 +525,15 @@ static bool ready(void) {
 }
 
 /* ---- read ---- */
+
+const uint8_t *chips_call(int id, int code, int hp, int max, int battles, int finishes) {
+	if (!partner_ai(id) || !ready()) return NULL;
+	uint32_t at = CHIPS_DESCS3 - CHIPS_FREE;
+	uint8_t *b = M.img + at + get16(M.img + at + 2u * (uint32_t)(id & 255));
+	M.img[XREC_SIZE * (uint32_t)id + BN6_CHIP_CODES] = (uint8_t)code;
+	call_desc(b, hp, max, battles, finishes);
+	return b;
+}
 
 const uint8_t *chips_record(int id) { return id >= 0 && id < CHIPS_IDS && ready() ? M.img + XREC_SIZE * (uint32_t)id : NULL; }
 

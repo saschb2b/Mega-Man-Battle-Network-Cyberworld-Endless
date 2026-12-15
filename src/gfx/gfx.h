@@ -37,6 +37,7 @@ enum {
 	FX_FLASH = 1,       /* white hit flash */
 	FX_GHOST = 2,       /* half transparent */
 	FX_DARK = 4,
+	FX_HALF = 8,        /* half-size field visitors, anchored at the feet */
 };
 
 bool gfx_init(void);

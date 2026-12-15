@@ -27,6 +27,7 @@
  * by their SHA-1s, so the pairs hold for every player's); xreg_check
  * holds its rules in the unit tests, which have no ROM to read names in. */
 #include "xchips_registry.h"
+#include "xchips_partner.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -359,7 +360,7 @@ const XChipReg *xreg_named(int bn6) {
 bool xreg_free_id(int id) {
 	/* (BN6's blank records: docs/rom/chips-code.md, The chip registry; 365-367
 	 * too, the end of 350-368, whose 368 is BN6's pseudo-chips' bound) */
-	return BN6_CHIP_BLANK(id) || (id >= 350 && id <= 367) || (id >= 411 && id < XREG_IDS && id != XREG_HELD);
+	return BN6_CHIP_BLANK(id) || (id >= 350 && id <= 367) || (id >= 411 && id < XREG_IDS && id != XREG_HELD && !partner_ai(id));
 }
 
 static int bad(int i, char *why, size_t len, const char *what) {

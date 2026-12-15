@@ -119,6 +119,7 @@ static void leave(void) {
 	director_pick_shut();
 	director_fork_shut();
 	director_spar_shut();
+	director_den_shut();
 	online_visit_shutdown();
 	audio_external(NULL);
 	platform_second_screen(NULL, NULL);
@@ -309,6 +310,11 @@ static void update(void) {
 	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
 	if (choice_screen()) { held(); return; }
 	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
+	if (director_den_shown()) {
+		director_den_keys(keys_from_buttons());
+		held();
+		return;
+	}
 	if (director_spar_shown()) {
 		director_spar_keys(keys_from_buttons());
 		held();
@@ -386,6 +392,7 @@ static void overlays_draw(void) {
 	TIMED("fork", director_draw_fork());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
+	TIMED("den", director_draw_den());
 }
 
 static void draw(void) {

@@ -1,0 +1,25 @@
+/* The BtlrCard opens a garden of its own from Lan's HP. */
+#ifndef CW_DEN_H
+#define CW_DEN_H
+
+#include <stdint.h>
+#include "gfx.h"
+
+enum { DEN_PLAY, DEN_TEAM, DEN_STORY, DEN_ACTIONS };
+typedef struct {
+	bool up, editing;
+	int ai, action, code, ticks, play, joined, flash;
+	uint32_t was, release;
+	Anim pet;
+} Den;
+extern Den den;
+void den_grown(void);
+void den_walk_begin(void);
+void den_walk_frame(void);
+void den_walk_draw(void);
+void den_whistle(void);
+void den_toss_or_pat(int ai);
+void den_walk_play(int ai);
+int den_nearest(void);
+const char *den_reaction(int ai, int visits);
+#endif

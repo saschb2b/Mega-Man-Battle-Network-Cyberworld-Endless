@@ -98,7 +98,8 @@ bool hp_standable(int x, int y, bool courier) {
 	if (here.pack >= 0 && (occupied(x, y, HP_FILE_X, HP_FILE_Y) || occupied(x, y, HP_SLOT_X, HP_SLOT_Y))) return false;
 	if (here.lab && (occupied(x, y, HP_LAB_X, HP_LAB_Y) || occupied(x, y, HP_TANK_X, HP_TANK_Y) ||
 	    occupied(x, y, HP_SCOPE_X, HP_SCOPE_Y))) return false;
-	return !here.spar || !occupied(x, y, HP_SPARRING_X, HP_SPARRING_Y);
+	return !here.spar || (!occupied(x, y, HP_SPARRING_X, HP_SPARRING_Y) &&
+		!occupied(x, y, HP_DEN_X, HP_DEN_Y));
 }
 
 /* A step back to the boardwalk from every side room. Flood once per

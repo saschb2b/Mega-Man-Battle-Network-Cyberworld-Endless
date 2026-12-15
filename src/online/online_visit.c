@@ -185,7 +185,7 @@ static void come_home(VisitEnd why) {
 static void go_away(const OnlineSnapshot *s) {
 	emu_sync();
 	V.souls = souls_held();
-	V.carried = online_snapshot_read(&V.loadout, V.souls);
+	V.carried = online_snapshot_square(&V.loadout, V.souls);
 	director_stop();
 	cinema_reset();
 	V.stage = VISIT_AWAY;
@@ -289,7 +289,7 @@ const char *online_visit_name(void) { return V.name; }
 
 void online_visit_carried_again(void) {
 	if (V.stage != VISIT_AWAY) return;
-	V.carried = online_snapshot_read(&V.loadout, V.souls);
+	V.carried = online_snapshot_square(&V.loadout, V.souls);
 	OnlineProfile card;
 	online_visit_profile(&card);
 	online_scene_card(&card);

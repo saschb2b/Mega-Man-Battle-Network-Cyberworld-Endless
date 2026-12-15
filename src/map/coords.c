@@ -210,10 +210,10 @@ bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const Coord
 	return ok;
 }
 
-bool coords_write_hp(uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra) {
+bool coords_write_hp(bool den, uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra) {
 	fixed_floor = floor;
 	fixed_rise = rise;
-	bool ok = write_at(FREE_HP_WALLS, FREE_HP_WALLS_END, slot, NULL, 0, extra);
+	bool ok = write_at(den ? FREE_DEN_WALLS : FREE_HP_WALLS, den ? FREE_DEN_WALLS_END : FREE_HP_WALLS_END, slot, NULL, 0, extra);
 	fixed_rise = 0;
 	fixed_floor = NULL;
 	return ok;

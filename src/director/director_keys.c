@@ -560,6 +560,7 @@ static uint32_t map_frame(uint32_t keys, bool chord) {
 uint32_t director_keys(uint32_t keys) {
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
+	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */
 	if (home_gate_holds()) return 0;
@@ -582,6 +583,7 @@ uint32_t director_keys(uint32_t keys) {
 	if (!D.active || !on_map()) return keys;   /* (in battle L opens the Custom screen) */
 	/* (A ends the arrival's card early: its words wait on it) */
 	if (D.arrival_hold && a_pressed && cinema_card_age() >= CARD_SKIP) cinema_card_yield();
+	if (home_in_den()) return home_den_keys(keys, a_pressed, pressed, r_pressed);
 	if (!lib_on()) keys = a_keys(keys, a_pressed);
 	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
 	if (lib_on()) return lib_keys(keys);

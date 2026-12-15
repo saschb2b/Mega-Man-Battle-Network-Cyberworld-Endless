@@ -448,7 +448,7 @@ static void loadout_bytes(void) {
 	l.pulled = true;
 	n = arena_loadout_pack(&l, b, sizeof b);
 	assert(b[1] == 3 && arena_loadout_unpack(b, n, &back, &carried, why, sizeof why) && carried && back.pulled);
-	b[1] = 9;
+	b[1] = 17;
 	assert(!arena_loadout_unpack(b, n, &back, &carried, why, sizeof why) && strstr(why, "flags"));
 	/* (issue #879: his look, the flags' third bit and six bytes after the tail, back as it went; none where BN6's) */
 	l.pulled = false;
@@ -458,6 +458,12 @@ static void loadout_bytes(void) {
 	size_t looked = arena_loadout_pack(&l, b, sizeof b);
 	assert(b[1] == 5 && arena_loadout_unpack(b, looked, &back, &carried, why, sizeof why) && back.looked);
 	assert(!memcmp(&back.look, &l.look, sizeof l.look) && arena_loadout_pack(&back, again, sizeof again) == looked && !memcmp(again, b, looked));
+	l.call_hp = 23;
+	assert(arena_loadout_pack(&l, b, sizeof b) == looked + 2 && b[1] == 13);
+	assert(arena_loadout_unpack(b, looked + 2, &back, &carried, why, sizeof why) && back.looked && back.call_hp == 23);
+	assert(!arena_loadout_unpack(b, looked, &back, &carried, why, sizeof why));
+	l.call_hp = 0;
+	assert(arena_loadout_pack(&l, b, sizeof b) == looked);
 	b[looked - 4] = LOOK_PALETTES;   /* (a palette past the last: refused) */
 	assert(!arena_loadout_unpack(b, looked, &back, &carried, why, sizeof why) && strstr(why, "colours"));
 	assert(!arena_loadout_unpack(b, looked - 1, &back, &carried, why, sizeof why) && strstr(why, "size"));

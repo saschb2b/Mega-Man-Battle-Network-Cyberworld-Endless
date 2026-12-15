@@ -25,6 +25,9 @@
 /* The battle mode (BN6_BATTLE_SETTINGS' +3) */
 #define BN6_MODE_VIRUS_BATTLER 6
 #define BN6_MODE_LOOPS        0x08007B50u /* the battle loop of each mode, a Thumb pointer each (12), by BattleSettings +3 */
+#define BN6_PARTNER_CHILD     0x080032C6u /* last store of a successful battle object spawn, r5 the new object */
+#define BN6_HP_STORED         0x0800E2E2u /* object_subtractHP: r5 the struck, r1 its new HP before the store */
+#define BN6_PARTNER_TICK      0x0800780Au /* battle_main, after both input updates and before the dispatch (mov r5,r10) */
 #define BN6_VB_LOOP           0x0800961Cu /* ... mode 6's: by BN6_BATTLE_PHASE, 8 its VIRUS LIST and placing (BN6_VB_PICK), 0x0C the fight */
 #define BN6_VB_PICK           0x0802A87Cu /* the VIRUS LIST's step, each frame of phase 8, by BN6_VB_LIST's +0 (it sets BN6_FLAG_VIRUS_DATA
                                              + 1 and + 23 as it opens); its +4 set once the team is placed and confirmed */

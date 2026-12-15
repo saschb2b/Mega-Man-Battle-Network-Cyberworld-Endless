@@ -10,6 +10,8 @@
 
 #define LANHP_GROUP  0x88   /* bn6f HOMEPAGES */
 #define LANHP_NUMBER 0x00   /* ... LAN_HP */
+/* A spare homepage, chosen after the next layer is installed. */
+int lanhp_den_number(void);
 #define LANHP_PORTALS 5     /* its warp spots but the arrival pad */
 
 /* Set while the town holds nothing for this visit: the courier stays away
@@ -22,7 +24,7 @@
 
 /* Install the garden and its residents on Lan's HP, keeping the
  * jack-in, jack-out, song and the run's portal destinations. */
-bool lanhp_install(const HpVisit *visit);
+bool lanhp_install(const HpVisit *visit, int layer_group, int layer_number);
 /* The courier's words: a text archive's bytes (ta_build, his talk its
  * script 0), written over his last; false where they do not fit. */
 bool lanhp_courier_say(const uint8_t *archive, int n);
@@ -38,6 +40,7 @@ bool lanhp_lab_say(const uint8_t *archive, int n);
 /* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
  * at home): a Virus Battler's series without a stake, there while
  * LANHP_SPAR_GONE_FLAG is clear, who says nothing until lanhp_spar_say */
+#define LANHP_DEN_FLAG 0x14FB
 #define LANHP_SPAR_GONE_FLAG 0x14DD
 bool lanhp_spar_say(const uint8_t *archive, int n);
 /* The chip archive's Mr.Prog (docs/game/meta/archive.md): there while

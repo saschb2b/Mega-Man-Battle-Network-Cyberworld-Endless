@@ -9159,6 +9159,59 @@ static void test_area_views(void) {
  * family complete at DATA_COMPLETE of any version, its versions those
  * deleted; a checkpoint's tally read back counts no battle twice, and a
  * run left without its end is counted as the next begins. */
+static void test_virus_partner(void) {
+	Profile keep = profile;
+	Run run_keep = run;
+	profile = (Profile){ 0 };
+	memset(&data_blob, 0, sizeof data_blob);
+	run.seed = 71;
+	battle_data_begin(run.seed);
+	partner_choose(1, 0);
+	CHECK(!partner_current(), "the BtlrCard opens the den");
+	profile.btlr_card = BTLR_CARD_HELD;
+	profile.btlr_data = 1u << 1 | 1u << 23;
+	partner_choose(1, 1);
+	int chip = partner_current();
+	CHECK(chip == 768 && partner_next(1, 1, false) == 23 && partner_next(23, 1, true) == 0,
+	      "only recorded families and none");
+	partner_battle(chip, 0, 0, 0, false);
+	partner_battle(chip, 0, 2, 2, false);
+	PartnerTrip *t = &partner_run()->family[1];
+	CHECK(t->battles == 1 && t->calls == 2 && !t->form, "a call counts once per battle");
+	partner_battle(chip, 0, 1, 1, false);
+	CHECK(t->form == PET_V2 && !t->branch && !t->hp, "evolving neither revives nor carries finishes into V2");
+	partner_choose(23, 25);
+	CHECK(partner_current() == 900 && partner_run()->family[23].code == 25, "change at home");
+	partner_choose(1, 1);
+	partner_battle(partner_current(), 0, 1, 1, false);
+	battle_data_save();
+	battle_data_load(72);
+	CHECK(!partner_current(), "the same profile's other seed does not carry the call");
+	battle_data_load(71);
+	CHECK(t->form == PET_V2 && t->branch == 1 && partner_current() == 769, "return with the first finish");
+	partner_battle(partner_current(), 0, 1, 1, false);
+	CHECK(t->form == PET_RARE && !t->branch, "two V2 finishes");
+	partner_battle(partner_current(), 0, 1, 2, false);
+	CHECK(t->form == PET_RARE2, "two more finishes");
+	partner_record(partner_run(), PET_WON);
+	battle_data_run_end();
+	profile.last_partner = 1;
+	run.seed = 72;
+	battle_data_begin(run.seed);
+	CHECK(partner_current() == chip && partner_best(1) == PET_RARE2 && profile.den[1].runs == 1 &&
+	      profile.den[1].calls == 6 && profile.den[1].finishes == 7, "the Square remembers, a run starts at V1");
+	for (int k = 0; k < 5; ++k) partner_battle(partner_current(), 0, 1, 0, false);
+	CHECK(t->form == PET_V3 && t->battles == 5, "the long branch");
+	partner_battle(partner_current(), 0, 1, 1, true);
+	CHECK(t->form == PET_SP && t->guardians == 1, "a V3 guardian finish");
+	data_blob.n = offsetof(DataTally, partner);
+	battle_data_load(72);
+	CHECK(!partner_current(), "a pre-den checkpoint has no partner");
+	memset(&data_blob, 0, sizeof data_blob);
+	profile = keep;
+	run = run_keep;
+}
+
 static void test_battle_data(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -9682,6 +9735,7 @@ int main(int argc, char **argv) {
 	test_sha1();
 	test_looks();
 	test_battle_data();
+	test_virus_partner();
 	test_lab_text();
 	test_heal_again();
 	test_shops_checked();

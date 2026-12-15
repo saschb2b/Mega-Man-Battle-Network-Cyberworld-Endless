@@ -1,0 +1,164 @@
+/* A visit to the den. The map's residents are the door. No feeding
+ * schedule or bonuses. A call joins the folder only on confirmation. */
+#include "den.h"
+
+#include <stdio.h>
+#include "audio.h"
+#include "bn6.h"
+#include "bn6_fields.h"
+#include "gamecall.h"
+#include "director.h"
+#include "director_folder.h"
+#include "director_home.h"
+#include "director_state.h"
+#include "emu.h"
+#include "flags.h"
+#include "lanhp.h"
+#include "save.h"
+#include "talk.h"
+
+Den den;
+
+void home_den_visit(void) {
+	den = (Den){ 0 };
+	flag_clear(LANHP_DEN_FLAG);
+	den_walk_begin();
+}
+
+static void show_family(int ai) {
+	const PartnerTrip *t = &partner_run()->family[ai];
+	den.ai = ai;
+	den.code = t->forms ? t->code : profile.partner_code % 26;
+	den.joined = den.play = 0;
+	anim_play(&den.pet, sprite_get(SPR_VIRUS, ai), 0);
+}
+
+static void return_home(void) {
+	emu_warp(LANHP_GROUP, LANHP_NUMBER, HP_DEN_X, HP_DEN_Y - 22, 5);
+}
+
+void home_den_frame(void) {
+	if (den.flash) { --den.flash; anim_update(&den.pet); }
+	if (!D.town || !on_map() || emu_read8(BN6_WARP_PENDING) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	if (home_in_den()) {
+		int dx = bn6_player_x() - DEN_EXIT_X, dy = bn6_player_y() - DEN_EXIT_Y;
+		if (dx * dx + dy * dy < 16 * 16) return_home();
+		else den_walk_frame();
+		return;
+	}
+	if (!home_in_hp() || !flag_get(LANHP_DEN_FLAG)) return;
+	flag_clear(LANHP_DEN_FLAG);
+	den_walk_begin();
+	emu_warp(LANHP_GROUP, lanhp_den_number(), DEN_START_X, DEN_EXIT_Y, 1);
+}
+
+uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r) {
+	if (emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_CHATBOX) || talk_busy()) return keys;
+	int near = den_nearest();
+	if (r) return_home();
+	else if (a && near) {
+		PartnerTrip *t = &partner_run()->family[near];
+		if (t->visits < UINT8_MAX) ++t->visits;
+		den_toss_or_pat(near);
+		audio_sfx(SFX_SELECT);
+	} else if (a) {
+		den_whistle();
+		audio_sfx(SFX_CONFIRM);
+	} else if (l) {
+		int ai = near ? near : partner_run()->active;
+		if (!partner_open(ai)) ai = partner_next(0, 1, false);
+		if (!ai) return 0;
+		show_family(ai);
+		den.action = DEN_TEAM;
+		den.ticks = 0;
+		den.was = ~0u;
+		den.up = true;
+		return 0;
+	}
+	return keys & ~(KEY_A | KEY_L | KEY_R);
+}
+
+void den_grown(void) {
+	show_family(partner_run()->active);
+	den.flash = 60;
+}
+
+bool director_den_shown(void) { return den.up; }
+
+static void play(void) {
+	PartnerTrip *t = &partner_run()->family[den.ai];
+	if (t->visits < UINT8_MAX) ++t->visits;
+	den_walk_play(den.ai);
+	den.play = 100;
+	den.joined = 0;
+	audio_sfx(SFX_SELECT);
+}
+
+static void choose(void) {
+	partner_choose(den.ai, den.code);
+	profile.last_partner = (uint8_t)den.ai;
+	profile.partner_code = (uint8_t)den.code;
+	partner_equip();
+	profile_save();
+	den_walk_play(den.ai);
+	den.joined = 100;
+	den.editing = false;
+	audio_sfx(SFX_CONFIRM);
+}
+
+static void act(void) {
+	if (den.action == DEN_PLAY) { play(); return; }
+	if (den.action == DEN_STORY) { den.action = DEN_PLAY; audio_sfx(SFX_CANCEL); return; }
+	den.editing = true;
+	den.joined = den.play = 0;
+	audio_sfx(SFX_SELECT);
+}
+
+static void cancel(void) {
+	if (den.editing) { den.editing = false; show_family(den.ai); }
+	else { den.up = false; den.release = ~0u; }
+	audio_sfx(SFX_CANCEL);
+}
+
+void director_den_keys(uint32_t keys) {
+	if (!den.up) return;
+	++den.ticks;
+	if (den.play) --den.play;
+	if (den.joined) --den.joined;
+	anim_update(&den.pet);
+	uint32_t now = keys & ~den.was;
+	den.was = keys;
+	if (den.ticks < 8) return;
+	int d = now & (KEY_RIGHT | KEY_R) ? 1 : now & (KEY_LEFT | KEY_L) ? -1 : 0;
+	if (now & KEY_B) { cancel(); return; }
+	if (den.editing) {
+		if (d) { den.code = (den.code + d + 26) % 26; audio_sfx(SFX_CURSOR); }
+		else if (now & KEY_A) choose();
+		return;
+	}
+	if (d) { show_family(partner_next(den.ai, d, false)); audio_sfx(SFX_CURSOR); }
+	else if (now & (KEY_UP | KEY_DOWN)) {
+		den.action = (den.action + (now & KEY_UP ? DEN_ACTIONS - 1 : 1)) % DEN_ACTIONS;
+		den.play = den.joined = 0;
+		audio_sfx(SFX_CURSOR);
+	} else if (now & KEY_A) act();
+}
+
+uint32_t director_den_after(uint32_t keys) {
+	den.release &= keys;
+	return keys & ~den.release;
+}
+
+void director_den_shut(void) { den = (Den){ 0 }; }
+
+void home_den_describe(FILE *f) {
+	const PartnerRun *p = partner_run();
+	if (home_in_den()) fprintf(f, "garden near %d\n", den_nearest());
+	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
+	int chip = partner_current();
+	if (chip) {
+		const PartnerTrip *t = &p->family[p->active];
+		fprintf(f, "partner %d chip %d %c hp %d form %s battles %d calls %d finishes %d guardians %d\n",
+			p->active, chip, 'A' + t->code, t->hp, partner_rank(t->form), t->battles, t->calls, t->finishes, t->guardians);
+	}
+}

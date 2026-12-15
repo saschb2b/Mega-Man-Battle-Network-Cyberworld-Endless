@@ -122,6 +122,12 @@ The file holds only the progress files under `savedata/`:
 | `weekly.sav`, and each of the above after `weekly-` | The week's net's slot (below): the dive in it and a dive's end waiting for the Board, its own profile, run and checkpoint |
 | `transfer.manifest` | Its format, where it was made and a summary of its progress |
 
+The [Virus Den](../game/virus-partner.md) appends its family histories
+and the last setup choice to the profile (1,684 to 2,408 bytes). Its
+current trips travel with the run in `run.data` (516 to 1,000 bytes).
+The shorter tally still loads with the partner portion clear. The
+checkpoint's run structure and magic stay the same.
+
 The profile's Library holds chip ids to 1023 (`library_w` after the
 rest: a profile saved before reads them 0, and a build before it reads
 a newer profile's `.cwsave` as made by a newer version), for [ten-bit

@@ -550,6 +550,7 @@ bool director_start_run(void) {
 	dev_folder();
 	dev_programs();
 	star_folder_pack();
+	partner_equip();
 	note_folder_codes();
 	meta_library_from_here();
 	director_start_noted();
@@ -588,6 +589,7 @@ bool director_start_layer(void) {
 	dev_folder();
 	dev_programs();
 	star_folder_pack();
+	partner_equip();
 	note_folder_codes();
 	meta_library_from_here();
 	director_start_noted();

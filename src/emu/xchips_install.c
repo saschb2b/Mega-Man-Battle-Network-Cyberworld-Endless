@@ -11,6 +11,7 @@
 #include "devtools.h"
 #include "emu.h"
 #include "hook.h"
+#include "partner_call.h"
 #include "rom.h"
 #include "xchips_code.h"
 #include "xchips_pack.h"
@@ -168,7 +169,11 @@ static HookAct deal(HookRegs *r, void *user) {
 	for (uint32_t i = 0; i < BN6_DECK_SIZE; ++i) deck[i] = hook_read16(BN6_BATTLE_DECK + 2 * i);
 	int reg = hook_read8(BN6_BATTLE_REGULAR_FIRST) ? 1 : 0, tags = hook_read8(BN6_BATTLE_TAGS_FIRST) ? 2 : 0;
 	unsigned gone;
-	int taken = xrec_deck_sit_out(deck, BN6_DECK_SIZE, sits, reg + tags, &gone);
+	uint8_t here[sizeof sits];
+	memcpy(here, sits, sizeof here);
+	int out = partner_call_out();
+	if (out) here[out >> 3] |= (uint8_t)(1u << (out & 7));
+	int taken = xrec_deck_sit_out(deck, BN6_DECK_SIZE, here, reg + tags, &gone);
 	if (!taken) return HOOK_CONTINUE;
 	for (uint32_t i = 0; i < BN6_DECK_SIZE; ++i) hook_write16(BN6_BATTLE_DECK + 2 * i, deck[i]);
 	if (emu_debug_on()) fprintf(stderr, "chips: %d of the folder's chips sat out of the battle's deck\n", taken);
@@ -240,6 +245,7 @@ static bool install(void) {
 		fprintf(stderr, "chips: no hook on the pack's clear: its loop zeroes the save RAM's entries\n");
 	if (!installed_len && !xchips_shown_install()) fprintf(stderr, "chips: no hook on the PET's computed powers: a moved SP's card reads past BN6's Navis\n");
 	claims_end();
+	if (!installed_len && !partner_call_install()) fprintf(stderr, "chips: virus call could not be installed\n");
 	xchips_wide_install();
 	xncp_install();   /* (BN5's NaviCust program SoulT+1 as BN6's program 48, where BN5's ROM is read) */
 	xnavi_dark_records_remake();   /* (the chip AI's records from the grown tables: the moved chips' among them, xnavi_dark.h) */

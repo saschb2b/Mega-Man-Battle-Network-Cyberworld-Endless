@@ -795,6 +795,19 @@ take a turn when you have something to do at home.
   the Battle Lab once Dad sends the keeper. The second leads to Virus
   Battler practice once you have the BtlrCard. You can cross the bridge
   between them from your very first visit.
+- With the BtlrCard, talk to **Mettaur** opposite the practice stairs
+  to visit the **Virus Den**. Press A in the clearing to call everyone
+  over. Press A beside a friend to pet it and again to play fetch. L
+  opens its card. Pick **Team up** and a chip code, or look through
+  the other families and their records. Leave by the blue pad or with R.
+
+You can also pick a **Partner** in JACK-IN SETUP. Its call chip takes
+one Mega slot. Play it with an open panel in your row for four seconds
+of help. A partner keeps its HP between battles and recovers at home.
+Only battles you call it into count. Two earn V2. Five earn V3, then a
+Guardian finish earns SP. Two finishes at V2 instead earn Rare, and two
+more earn Rare 2. Every new run starts at V1. The den remembers the
+forms you've reached, and the Net Square brings your best at full HP.
 
 Where the run forks, stepping on the pink pad opens the ROUTE
 screen: a row for each way into the next act, its area and its guardian

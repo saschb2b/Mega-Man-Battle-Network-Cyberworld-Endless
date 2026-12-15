@@ -4,6 +4,17 @@
 #include "title_setup_text.h"
 
 #include <stdio.h>
+#include "save.h"
+
+const char *setup_partner_note(char *buf, size_t n, int ai, int editing) {
+	if (editing) return "Left/Right   Chip code|A   Keep     B   Undo";
+	if (!ai) return "Pick a den partner.|One Mega slot.";
+	const PartnerHistory *h = &profile.den[ai];
+	if (!h->runs) return "Call to your row for 4s.|One Mega slot.|A   Pick a chip code.";
+	snprintf(buf, n, "1 Mega slot. A for code.|Last   %s  %u calls|%u finishes  %s", partner_rank(h->last_form),
+		h->last_calls, h->last_finishes, h->end == PET_WON ? "Cleared" : h->end == PET_LEFT ? "Retired" : "Deleted");
+	return buf;
+}
 
 /* (in SetupWord's order, its name beside each) */
 static const char *const words[] = {
@@ -16,6 +27,7 @@ static const char *const words[] = {
 	"Folder",   /* SW_FOLDER */
 	"Cross",   /* SW_CROSS */
 	"Threat",   /* SW_THREAT */
+	"Partner",   /* SW_PARTNER */
 	"Form",   /* SW_FORM */
 	"Soul",   /* SW_SOUL */
 	"Short",   /* SW_SHORT */

@@ -32,6 +32,8 @@
 #define FREE_CHIP_AI_END     (EMU_FREE + 0x001740u)
 #define FREE_SWAP_RETURN     (EMU_FREE + 0x001740u)  /* where the swap's spawn returns mid-battle: a hook (battle_swap.c) */
 #define FREE_SWAP_RETURN_END (EMU_FREE + 0x001760u)
+#define FREE_PARTNER         (EMU_FREE + 0x001760u)  /* the call chip's attack entry and the native summon return (partner_call.c) */
+#define FREE_PARTNER_END     (EMU_FREE + 0x001780u)
 #define FREE_NCP             (EMU_FREE + 0x001800u)  /* BN6's NaviCust programs' tables grown for program 48, BN5's SoulT+1: its routine and shapes, the list's stub, the effects, codes and records (xncp.c) */
 #define FREE_NCP_END         (EMU_FREE + 0x002800u)
 
@@ -121,6 +123,10 @@
 #define FREE_HP_GARDEN_END   (EMU_FREE + 0x2D6C00u)
 #define FREE_HP_WALLS        (EMU_FREE + 0x2D6C00u)  /* Lan's HP's walls and its two working pads (coords.c) */
 #define FREE_HP_WALLS_END    (EMU_FREE + 0x2D9C00u)
+#define FREE_DEN_GARDEN      (EMU_FREE + 0x2D9C00u)  /* The Virus Den's meadow and return landing (hp_map.c) */
+#define FREE_DEN_GARDEN_END  (EMU_FREE + 0x2DF000u)
+#define FREE_DEN_WALLS       (EMU_FREE + 0x2DF000u)  /* The Virus Den's clearing and shoreline (coords.c) */
+#define FREE_DEN_WALLS_END   (EMU_FREE + 0x2E1000u)
 #define FREE_BN4_SOUL_LOOK   (EMU_FREE + 0x2E1000u)  /* BN4's united Soul's look, one room for whichever Soul is united (the owner's call), filled as he unites: his sprite (the largest RollSoul's 42,324 bytes), his unison's picture (his Soul Navi's battle sprite, the largest GutsMan's 60,988), his face, BN4's count's digits, and whose they are (soullook.c) */
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
 #define FREE_NEBULA_GREY_ART (EMU_FREE + 0x2FB000u)  /* BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites (xnavi_install.c, xnavi_sprites.c) */
@@ -240,6 +246,7 @@
 	X("FREE_CHIP_PAS", (EMU_FREE + 0x001300u), (EMU_FREE + 0x001700u), "", "engine") \
 	X("FREE_CHIP_AI", (EMU_FREE + 0x001700u), (EMU_FREE + 0x001740u), "", "engine") \
 	X("FREE_SWAP_RETURN", (EMU_FREE + 0x001740u), (EMU_FREE + 0x001760u), "", "engine") \
+	X("FREE_PARTNER", (EMU_FREE + 0x001760u), (EMU_FREE + 0x001780u), "", "engine") \
 	X("FREE_NCP", (EMU_FREE + 0x001800u), (EMU_FREE + 0x002800u), "", "engine") \
 	X("FREE_WARP_LIST", (EMU_FREE + 0x002F00u), (EMU_FREE + 0x003000u), "", "layers") \
 	X("FREE_LAYER", (EMU_FREE + 0x003000u), (EMU_FREE + 0x010000u), "", "layers") \
@@ -291,6 +298,8 @@
 	X("FREE_BASS_SPRITE", (EMU_FREE + 0x2BA000u), (EMU_FREE + 0x2CAC00u), "", "world") \
 	X("FREE_HP_GARDEN", (EMU_FREE + 0x2CAC00u), (EMU_FREE + 0x2D6C00u), "", "world") \
 	X("FREE_HP_WALLS", (EMU_FREE + 0x2D6C00u), (EMU_FREE + 0x2D9C00u), "", "world") \
+	X("FREE_DEN_GARDEN", (EMU_FREE + 0x2D9C00u), (EMU_FREE + 0x2DF000u), "", "world") \
+	X("FREE_DEN_WALLS", (EMU_FREE + 0x2DF000u), (EMU_FREE + 0x2E1000u), "", "world") \
 	X("FREE_BN4_SOUL_LOOK", (EMU_FREE + 0x2E1000u), (EMU_FREE + 0x2FB000u), "", "world") \
 	X("FREE_NEBULA_GREY_ART", (EMU_FREE + 0x2FB000u), (EMU_FREE + 0x320000u), "", "world") \
 	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x32F000u), "", "world") \

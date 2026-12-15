@@ -28,6 +28,7 @@
 #include "mapslot.h"
 #include "npc_sprite.h"
 #include "rom.h"
+#include "script_kit.h"
 
 /* A navi's radius (the game's is 4 units; a panel is 32), for talking and
  * collision both: with MegaMan's facing probes widened (npc_reach_install)
@@ -46,6 +47,15 @@ static int floor_place(uint8_t *s, int x, int y, int z) {
 	};
 	memcpy(s, c, sizeof c);
 	return (int)sizeof c;
+}
+
+uint32_t npc_trigger(int flag) {
+	static TextArchive t;
+	ta_begin(&t);
+	ta_script(&t);
+	ta_flag_set(&t, flag);
+	ta_end(&t);
+	return ta_commit(&t);
 }
 
 uint32_t npc_mystery(int index) {

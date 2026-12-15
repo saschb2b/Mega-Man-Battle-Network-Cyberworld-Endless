@@ -295,6 +295,12 @@ static void draw_mosaic(CachedFrame *c, SDL_Rect dst, bool flip, int n) {
 static void draw_cached(CachedFrame *c, int x, int y, bool flip, int fx) {
 	if (!c || !c->tex) return;
 	SDL_Rect dst = { flip ? x - c->ox - c->w : x + c->ox, y + c->oy, c->w, c->h };
+	if (fx & FX_HALF) {
+		dst.x = x + (dst.x - x) / 2;
+		dst.y = y + (dst.y - y) / 2;
+		dst.w /= 2;
+		dst.h /= 2;
+	}
 	Uint8 alpha = (Uint8)((fx & FX_GHOST) ? gfx_obj_alpha / 2 : gfx_obj_alpha);
 	SDL_SetTextureAlphaMod(c->tex, alpha);
 	if (fx & FX_DARK) SDL_SetTextureColorMod(c->tex, 90, 90, 120);

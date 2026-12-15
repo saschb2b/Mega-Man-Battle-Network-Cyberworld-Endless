@@ -14,7 +14,7 @@ typedef struct {
 	AreaSrc map;
 	AreaVram gfx;
 	int tile[1024], bank[16];   /* original number -> room in the HP */
-	bool bad;
+	bool bad, den;
 } Source;
 
 static void close_map(Source *s) {
@@ -53,7 +53,7 @@ static int tile(Source *s, int e) {
 	for (int k = 0; k < 2; ++k) {
 		if (at < s->gfx.vram[k]) continue;
 		size_t off = at - s->gfx.vram[k];
-		if (off + 32 > s->gfx.n[k] || a->count >= HP_TILES) continue;
+		if (off + 32 > s->gfx.n[k] || a->count >= (s->den ? DEN_TILES : HP_TILES)) continue;
 		memcpy(a->tiles[a->count], s->gfx.tiles[k] + off, 32);
 		if (s->map.group == LANHP_GROUP && e >> 12 == BN6_HP_RIM_BANK) trim_tracks(a->tiles[a->count]);
 		s->tile[from] = a->count++;
@@ -239,13 +239,19 @@ bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit) {
 	memset(art, 0, sizeof *art);
 	s->art = art;
 	art->count = art->banks = 1;
-	if (open_map(s, 0x92, 0, true)) {
+	if (!visit) {
+		s->den = true;
+		s->bad = !den_meadow(art);
+		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false))
+			stamp(s, DEN_EXIT_X + DEN_EXIT_Y - 40, (DEN_EXIT_Y - DEN_EXIT_X) / 2 - 24,
+				(Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+	} else if (open_map(s, 0x92, 0, true)) {
 		garden(s);
 		steps(s, kit);
+		if (open_map(s, 0x94, 2, false)) courtyard(s);
+		if (open_map(s, 0x92, 0, false)) flowers(s, visit);
+		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) home(s);
 	}
-	if (open_map(s, 0x94, 2, false)) courtyard(s);
-	if (open_map(s, 0x92, 0, false)) flowers(s, visit);
-	if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) home(s);
 	close_map(s);
 	bool ok = !s->bad;
 	free(s);
