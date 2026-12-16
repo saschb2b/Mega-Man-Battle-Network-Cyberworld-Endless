@@ -207,13 +207,15 @@ static bool shallows(const Resident *r, Point q) {
 	return r->ai == SCHOOL && q.u >= -48 && q.u <= 26 && q.v >= -68 && q.v < -12;
 }
 
-static bool step(Resident *r, Point p) {
+static Point footfall(const Resident *r, Point p) {
 	Point best = r->pos;
 	/* Give a chasing pet the same right of way as a fan coming
 	 * to dance. Otherwise a wanderer at the landing can pin it
 	 * just outside handoff range while it brings the toy back. */
 	bool priority = r->ai == W.fetch || (den.concert && r->ai == den.ai);
-	int weight = priority ? 1 : 32;
+	/* Leave a crowded bank as soon as the swim is over. Otherwise
+	 * crowd avoidance can keep the fish out in the water forever. */
+	int weight = shallows(r, r->pos) && !grass(r->pos) ? 0 : priority ? 1 : 32;
 	int score = dist(best, r->to) + weight * crowd(r, best, p);
 	for (int dy = -1; dy <= 1; ++dy) {
 		for (int dx = -1; dx <= 1; ++dx) {
@@ -223,6 +225,11 @@ static bool step(Resident *r, Point p) {
 			if (n < score) { score = n; best = q; }
 		}
 	}
+	return best;
+}
+
+static bool step(Resident *r, Point p) {
+	Point best = footfall(r, p);
 	if (best.u != r->pos.u) r->left = best.u < r->pos.u;
 	if (!dist(best, r->pos)) return false;
 	r->pos = best;
@@ -237,6 +244,7 @@ static bool travel(Resident *r, Point p, int pace) {
 		if (can_rest(r->pos)) return false;
 		pace = DEN_COME;
 	}
+	if (!r->motion.stride && !dist(footfall(r, p), r->pos)) return false;
 	int n = den_stride(&r->motion, pace);
 	for (int i = 0; i < n; ++i) {
 		if (step(r, p)) continue;
@@ -328,6 +336,13 @@ static bool hello(Resident *r) {
 	return true;
 }
 
+static void pause_here(Resident *r, Point p) {
+	if (!--r->wait) r->nap = false;
+	if (r->nap || r->meeting) return;
+	if (!den_stationary(r->ai) && crowd(r, r->pos, p)) step(r, p);
+	else if (dist(p, r->pos) < 90 * 90) r->left = r->pos.u > p.u;
+}
+
 static void wander(Resident *r, int k, Point p) {
 	if (den.guide && r->ai == profile.host) {
 		r->to = W.time < 80 ? beside(p, 0) : (Point){ -58, -24 };
@@ -338,9 +353,7 @@ static void wander(Resident *r, int k, Point p) {
 		return;
 	}
 	if (r->wait > 0) {
-		if (!--r->wait) r->nap = false;
-		if (!r->nap && crowd(r, r->pos, p)) step(r, p);
-		else if (!r->meeting && dist(p, r->pos) < 90 * 90) r->left = r->pos.u > p.u;
+		pause_here(r, p);
 		return;
 	}
 	bool called = W.gathering && r->called;
@@ -378,7 +391,7 @@ static void respond(Resident *r, int d) {
 	/* One look on approach, with room to walk around the same friend
 	 * without starting the pose over on the edge of petting range. */
 	if (d > 85 * 85) r->noticed = false;
-	if (!r->noticed && d < NEARBY * NEARBY && !r->nap && r->wait && !r->reaction) {
+	if (!r->noticed && d < NEARBY * NEARBY && !r->nap && r->wait && !r->reaction && !r->meeting) {
 		r->noticed = true;
 		r->reaction = DEN_NOTICE;
 	}

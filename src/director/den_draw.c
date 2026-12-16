@@ -20,15 +20,8 @@ static int hop(void) {
 	return t * (20 - t) / 10;
 }
 
-/* The card and the lawn show the same parts, even across a change
- * of palette. The idle blade is the only moving accessory here. */
 void den_pet_portrait(int x, int y, int size, int pal, int alpha) {
-	anim_portrait(&den.pet, x, y, size, pal, alpha);
-	int part = virus_part(den.ai, den.pet.anim);
-	if (part >= 0) {
-		Anim layer = { .spr = den.pet.spr, .anim = part, .frame = den.ai == CASTLE ? den.ticks / 7 % 4 : 0 };
-		anim_portrait(&layer, x, y, size, pal, alpha);
-	}
+	virus_portrait(&den.pet, den.ai, den.ticks, (SDL_Point){ x, y }, size, pal, alpha);
 }
 
 static void portrait(int x, int y, const PartnerTrip *t) {

@@ -86,7 +86,7 @@ static const Gesture gestures[PARTNER_FAMILIES + 1] = {
 		{ { BN6_FISH_DIP }, { BN6_FISH_WATCH, 14 }, { BN6_FISH_RISE } },
 		{ { BN6_FISH_AIM }, { BN6_FISH_SHOOT, 6 }, { BN6_FISH_RECOVER } }
 	},
-	[HEADY] = { { { BN6_HEADY_TURN } } },
+	[HEADY] = { { { BN6_HEADY_TURN }, { BN6_HEADY_WAIT, 24 } } },
 	[SWORDY] = {
 		{ { BN6_SWORD_LIFT }, { BN6_SWORD_HOLD, 16 } },
 		{ { BN6_SWORD_HIGH }, { BN6_SWORD_WAIT, 16 }, { BN6_SWORD_CUT } }
@@ -170,7 +170,10 @@ static int landing_pose(const DenMotion *m) {
 	switch (m->ai) {
 	case QUAKER: land = BN6_QUAKE_LAND; break;
 	case BOMBCORN: land = BN6_CORN_LAND; break;
-	case ARMADILL: land = BN6_ARMADILL_OPEN; break;
+	case ARMADILL:
+		if (pose == BN6_ARMADILL_RUN) return 0;
+		land = BN6_ARMADILL_OPEN;
+		break;
 	default: return 0;
 	}
 	if (pose == land) return m->body.done ? 0 : land;
@@ -184,6 +187,7 @@ static int resting_pose(const DenMotion *m, bool waking) {
 		if (waking || (m->body.anim == BN6_MET_PEEK && !m->body.done)) return BN6_MET_PEEK;
 	}
 	if (m->sleeping) return m->ai == KILLREYE ? BN6_EYE_CLOSED : 0;
+	if (m->ai == SNAKEARM) return BN6_SNAKE_TOP;
 	if (m->ai == NGHTMARE) {
 		if (waking || (m->body.anim == BN6_NIGHT_RISE && !m->body.done)) return BN6_NIGHT_RISE;
 		return BN6_NIGHT_FLOAT;
@@ -228,6 +232,7 @@ static int above_ground(const DenMotion *m) {
 		static const int end[] = { 0, 8, 15, 22, 28 };
 		return arc(end[m->body.anim] - m->hold, 28, 16);
 	}
+	if (m->ai == SNAKEARM && !m->travelling) return 11 + arc(t % 60, 60, 2);
 	if (m->ai == ARMADILL && m->body.anim == BN6_ARMADILL_BOUNCE) return 7 + arc(m->hold, 18, 8);
 	if (m->ai == FGTRPLNE) return 4 + arc(t % 60, 60, 3);
 	if (m->ai == KILLREYE || m->ai == PULSBULB || m->ai == BIGHAT || m->ai == NGHTMARE) return arc(t % 64, 64, 3);
@@ -276,11 +281,14 @@ void den_motion_draw(const DenMotion *m, int x, int y, bool left, int pal) {
 	 * moving head. These are parts of one body, not extra poses. */
 	if (m->ai == SNAKEARM && m->body.anim) {
 		int dir = left ? 1 : -1;
+		sprite_draw_frame(m->body.spr, 0, m->clock / 6 % 2, x + dir * m->lift / 2, y + m->lift, left, pal, fx);
 		for (int i = m->lift; i >= 5; i -= 4) {
 			int part = BN6_SNAKE_LINK + (i + m->clock / 3) % (BN6_SNAKE_LINK_LAST - BN6_SNAKE_LINK + 1);
 			sprite_draw_frame(m->body.spr, part, 0, x + dir * i / 2, y + i, left, pal, fx);
 		}
 	}
 	anim_draw(&m->body, x, y, left, pal, fx);
+	if (m->ai == HEADY && m->body.anim == BN6_HEADY_WAIT)
+		x += arc(m->hold, 24, left ? -9 : 9);
 	if (m->part.spr) anim_draw(&m->part, x, y, left, pal, fx);
 }

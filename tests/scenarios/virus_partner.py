@@ -254,6 +254,14 @@ MANY = {
             ('expect', 'growth~2 care 3'),
         ],
     ),
+    'swim-bank': dict(
+        GUARDS="Standing on the bank cannot pin Piranha in the pond when it tries to make room.",
+        START=HOME.replace('viruses=1', 'viruses=0x4'),
+        STEPS=ENTER + [
+            ('do', 'place 22 -21 1; wait 204'), ('expect', 'resident2~at 36 4'),
+            ('expect', 'garden=near 2'),
+        ],
+    ),
     'habitat': dict(
         GUARDS="The same return ring works as the tree line moves. Three expansions reach all families.",
         START=HOME,

@@ -63,7 +63,7 @@ the ordinary build byte for byte. A second Piranha run matched the first.
 | Slot | What to compare in the frame and trace |
 | --- | --- |
 | 2, 9 | Piranha's dip, hold and return are 1–3. The aim sequence is 4–6. Keep the shadow and sight separate. WindBox has just the four-frame loop 0. |
-| 3, 4, 16, 25 | Heady has part 3, Swordy a blade at body pose plus 7, ErthDrgn a base at 8 and DarkMech an arm at body pose plus 6. The parts share an origin. Swordy's strike has six frames against the blade's seven, both 18 ticks. |
+| 3, 4, 16, 25 | Heady has part 3 at rest and 4 when its face comes forward, Swordy a blade at body pose plus 7, ErthDrgn a base at 8 and DarkMech an arm at body pose plus 6. The parts share an origin. Swordy's strike has six frames against the blade's seven, both 18 ticks. |
 | 6, 7, 20, 21, 27 | Quaker holds the last drawing of 1 in the air and lands in 2 for 23 ticks. Catack drives in 4. BombCorn uses 1–3, Shrubby 1–2. Armadill curls in 2, rolls in 3, bounces in 4 and opens in 5. |
 | 26, 29 | SnakeArm's 0 is the mound. Follow the separate head poses 1–4 and links 5–12. Nghtmare's 0 is the shadow. It rises through 5 into 4. |
-| Feet | Check the first two OBJs of each frame for a flat patch at the feet in one nonzero ink. Cragger's uses two halves. One HonyBmbr frame puts the wing first. Only the lawn omits these patches when building textures. |
+| Feet | Check the first two OBJs of each frame for a flat patch at the feet in one nonzero ink. Cragger's uses two halves. One HonyBmbr frame puts the wing first. The lawn omits these patches when building textures. Heady's card omits the second shadow under its face. |

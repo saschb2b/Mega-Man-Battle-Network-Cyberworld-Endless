@@ -57,6 +57,7 @@ void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
 int virus_palette(int ai, int form);
 /* Animation sharing the body's pivot, or -1 for a single sprite. */
 int virus_part(int ai, int pose);
+void virus_portrait(const Anim *a, int ai, int ticks, SDL_Point at, int size, int pal, int alpha);
 /* Centre the idle pose inside a square and keep its pivot as it moves. */
 void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha);
 /* pal = SPRITE_ROM_PAL + offset draws every object with that ROM palette

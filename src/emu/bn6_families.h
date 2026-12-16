@@ -137,7 +137,7 @@ enum { BN6_BLADE_IDLE = 7, BN6_BLADE_LIFT, BN6_BLADE_HOLD, BN6_BLADE_STRIKE, BN6
 enum { BN6_CANDLE_BOW = 1, BN6_CANDLE_HOLD, BN6_CANDLE_RISE, BN6_CANDLE_BURN, BN6_CANDLE_FLARE };
 /* Other BtlrCard residents in list 1. Only the body and its own parts,
  * never the free effects following them. See docs/rom/virus-families.md. */
-enum { BN6_HEADY_TURN = 1, BN6_HEADY_FACE = 3 };
+enum { BN6_HEADY_TURN = 1, BN6_HEADY_WAIT, BN6_HEADY_FACE, BN6_HEADY_REACH };
 enum { BN6_EYE_UP = 1, BN6_EYE_LOOK_UP, BN6_EYE_LEVEL, BN6_EYE_DOWN, BN6_EYE_LOOK_DOWN,
        BN6_EYE_RETURN, BN6_EYE_BLINK, BN6_EYE_CLOSED = 10 };
 enum { BN6_QUAKE_LEAP = 1, BN6_QUAKE_LAND };

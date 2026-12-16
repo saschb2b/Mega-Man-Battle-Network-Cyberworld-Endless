@@ -118,6 +118,12 @@ guide the movement. The distances, pauses and greetings are the den's.
   keep up. Each step still checks the ground and the crowd. The card and
   games pause the lawn. Only the frame update advances the residents.
 
+The card fits both pieces of a resident together and shows SnakeArm's
+head and Nghtmare's floating form. The scenarios `gaits`, `parts`, `swim`
+and `swim-bank` check the poses, pause, fetch and landing at a busy bank.
+In the live state, `resident6` gives Quaker's position, facing, body pose,
+frame, second part (−1 for none), stride, height and nap.
+
 ### By the trees
 
 With BN5 installed, [Beach Day](../multirom/music.md) plays as the
