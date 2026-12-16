@@ -218,13 +218,36 @@ MANY = {
             ('expect', 'pond~game 0'), ('expect', 'partner~1 chip 768 A hp 40 form V1'),
         ],
     ),
+    'first-shore': dict(
+        GUARDS="Piranha opens a way around the Jukebox on its own. The far shore belongs to "
+               "the resident, without the near bank's toy prompt.",
+        START=HOME.replace('viruses=1', 'viruses=4'),
+        STEPS=ENTER + [
+            ('expect', 'habitat=3'), ('do', 'place 64 -184 1; wait 15'),
+            ('expect', 'bay=Tide Pools'), ('expect', 'pond~bank 0'), ('expect', 'garden=near 2'),
+            ('do', 'press L; wait 20'), ('expect', 'den~2 action'), ('do', 'press B; wait 18'),
+        ] + BACK,
+    ),
+    'first-quarry': dict(
+        GUARDS="The same number of families with Cragger instead of Piranha opens the quarry.",
+        START=HOME.replace('viruses=1', 'viruses=0x10000000'),
+        STEPS=ENTER + [
+            ('expect', 'habitat=3'), ('do', 'place -48 -188 1; wait 15'),
+            ('expect', 'bay=Quarry'), ('expect', 'garden=near 28'),
+        ] + BACK,
+    ),
     'habitat': dict(
-        GUARDS="The same return ring works as the tree line moves. Three expansions reach all families.",
+        GUARDS="The same return ring works across visits as the card fills. The full garden opens on all sides.",
         START=HOME,
-        STEPS=ENTER + [('expect', 'habitat=1')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x3e'))] + ENTER[:4] + [('expect', 'habitat=2')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x1ffe'))] + ENTER[:4] + [('expect', 'habitat=3')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x3ffffffe'))] + ENTER[:4] + [('expect', 'habitat=4')] + BACK,
+        STEPS=ENTER + [('expect', 'habitat=2')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x3e'))] + ENTER[:4] + [('expect', 'habitat=6')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x1ffe'))] + ENTER[:4] + [('expect', 'habitat=12')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x3ffffffe'))] + ENTER[:4] + [
+            ('expect', 'habitat=27'), ('do', 'place 200 -80 1; wait 14'), ('expect', 'bay=Wind Ridge'),
+            ('do', 'place 74 168 1; wait 14'), ('expect', 'bay=Night Grove'),
+            ('do', 'place -158 112 1; wait 14'), ('expect', 'bay=Ember Vale'),
+            ('do', 'place -204 -60 1; wait 14'), ('expect', 'bay=Orchard'),
+        ] + BACK,
     ),
     'setup': dict(
         GUARDS="The BtlrCard adds the partner choice. A letter picked there makes it into the run.",

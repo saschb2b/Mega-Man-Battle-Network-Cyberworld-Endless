@@ -474,6 +474,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 	src/core/super_boss.c src/layer/super_lines.c src/core/visitors.c src/core/groups.c src/core/group_arc.c src/core/group_tags.c src/core/extras.c src/core/extras_text.c src/core/season.c src/map/pad_art.c src/core/meta_shelf.c \
 	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_voxel.c src/director/glitch_field.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
 	src/jukebox/jukebox_text.c src/jukebox/album.c src/core/library_pages.c src/core/library_pages_data.c src/core/archive.c src/core/fast_forward.c src/core/feel.c src/map/area_src.c src/map/lz.c \
+	tests/test_den.c src/map/den_habitat.c src/map/hp_garden.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
 	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c

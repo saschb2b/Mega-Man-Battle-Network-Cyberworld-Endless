@@ -6,39 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "area_src.h"
-#include "bytes.h"
+#include "den_habitat.h"
 
 enum { W = HP_TW * 8, H = HP_TH * 8 };
 typedef struct {
 	AreaSrc town;
 	uint8_t lawn[H][W];
 } Meadow;
-
-/* A whole clearing across the camera, with a bay at the north and a
- * shady cove in the south. The return ring is well inside the west edge. */
-static bool pond(int u, int v) {
-	int x = u - 32, y = 2 * (v + 88);
-	int a = u + 40, b = 2 * (v + 84);
-	return x * x + y * y < 11236 || a * a + b * b < 3600;
-}
-
-/* The same banks for the whole family. Push the tree line out to
- * make room first for the flowers, then the grove, then the far bank. */
-static int east(void) {
-	static const int edge[] = { 88, 168, 248, 304 };
-	return edge[den_stage()];
-}
-
-static int south(void) { return 80 + 16 * den_stage(); }
-
-bool den_floor(int cx, int cy) {
-	int u = (cx + cy) * 8 + 8, v = (cy - cx) * 4;
-	if (abs(u - DEN_JUKE_X - DEN_JUKE_Y) < 17 && abs(v - (DEN_JUKE_Y - DEN_JUKE_X) / 2) < 10) return false;
-	return u > -256 && u < east() && v > -112 && v < south() &&
-		2 * abs(v) - u < 376 && u + 2 * abs(v) < east() + 120 &&
-		!pond(u, v) && (u < east() - 72 || v < south() - 24) &&
-		(u > -168 || v > -32) && (u < east() - 64 || v > -24);
-}
 
 static uint8_t sample(const Meadow *m, int x, int y) {
 	return m->town.idx[y * m->town.tw * 8 + x];
@@ -91,115 +65,25 @@ static void pines(Meadow *m, int u, int v) {
 		}
 }
 
-static void woods(Meadow *m) {
-	for (int i = -384; i <= 384; i += 128) tree(m, i, -96 + abs(i / 16) % 16);
-	tree(m, -344, 16);
-	tree(m, east() + 104, 8);
-	tree(m, -352, 128);
-	tree(m, east() + 104, 136);
-	static const int row[][2] = {
-		{ -288,104 }, { -272,-32 }, { -232,-56 }, { -216,-32 }, { -176,-40 }, { -152,-96 },
-		{ -112,-88 }, { -72,-112 }, { 128,-96 }, { 160,-88 },
-		{ -312,80 }, { -336,56 }, { -360,32 }, { -224,144 }, { -248,128 }, { -272,112 }
-	};
-	for (size_t k = 0; k < sizeof row / sizeof row[0]; ++k) pines(m, row[k][0], row[k][1]);
-	for (int i = 0; i < 4; ++i) {
-		pines(m, east() + 16 + 24 * i, 80 - 24 * i);
-		pines(m, east() - 88 + 32 * i, south() + 56 - 8 * i);
-	}
-	pines(m, east() - 32, -40);
-	pines(m, east() - 64, -32);
-	for (int i = -384; i <= 384; i += 128) tree(m, i, south() + 168 + i / 16 % 16);
-}
-
 /* Lily rafts from Green Town's pool. Let the dark open water join up
  * between them, with a narrow border of the lawn's own long grass. */
-static void water(Meadow *m, bool open) {
+static void water(Meadow *m) {
 	for (int v = -152; v < -24; ++v) {
 		for (int u = -128; u < 152; ++u) {
 			uint8_t *p = &m->lawn[H / 2 + v][W / 2 + u];
-			if (!pond(u, v)) {
-				if (pond(u, v - 4) || pond(u, v + 4) || pond(u + 6, v) || pond(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
+			if (!den_pool(u, v)) {
+				if (den_pool(u, v - 4) || den_pool(u, v + 4) || den_pool(u + 6, v) || den_pool(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
 				continue;
 			}
-			int x = 56 - u, y = v + 72;
-			if (u < 0) { x = u + 48; y = v + 96; }
-			if (open) {
-				/* Leave an uninterrupted lane across the cove. */
-				if (v < -87) { x = u - 63; y = v + 143; }
-				else { x = -2 - u; y = v + 33; }
-			}
+			/* Leave an uninterrupted lane across the cove. */
+			int x = v < -87 ? u - 63 : -2 - u;
+			int y = v < -87 ? v + 143 : v + 33;
 			if (abs(x) + 2 * abs(y) > 61) { *p = 139; continue; }
 			int c = sample(m, 432 + x, 448 + y);
 			bool lily = (c >= 80 && c <= 84) || (c >= 161 && c <= 163) || c == 91 || (c >= 34 && c <= 37);
 			*p = lily || c == 137 ? (uint8_t)c : 139;
 		}
 	}
-}
-
-/* Real-world maps have 256 inks per tile. The Net takes fifteen.
- * Pick one bank for each tile and deduplicate the result. */
-enum { FOLIAGE_BANKS = 9 };  /* 0 is sky, 10 and 11 are the ring */
-typedef struct { uint8_t ink[256], used; } Palette;
-
-static bool convert(const uint8_t *p, Palette *bank, uint8_t tile[32]) {
-	Palette next = *bank;
-	for (int j = 0; j < 8; ++j) {
-		uint8_t row[8];
-		for (int i = 0; i < 8; ++i) {
-			int k = p[j * W + i];
-			if (!next.ink[k]) {
-				if (next.used >= 15) return false;
-				next.ink[k] = ++next.used;
-			}
-			row[i] = next.ink[k];
-		}
-		for (int i = 0; i < 4; ++i) tile[4 * j + i] = (uint8_t)(row[2 * i] | row[2 * i + 1] << 4);
-	}
-	*bank = next;
-	return true;
-}
-
-static void colours(HpTiles *art, const AreaSrc *a, const Palette *pal) {
-	for (int i = 0; i < FOLIAGE_BANKS && pal[i].used; ++i) {
-		for (int k = 0; k < 256; ++k) {
-			if (!pal[i].ink[k]) continue;
-			uint32_t c = a->colors[k];
-			uint16_t gba = (uint16_t)(((c >> 19) & 31) | ((c >> 6) & 992) | ((c << 7) & 31744));
-			put16(art->pal[i + 1] + pal[i].ink[k] * 2, gba);
-		}
-		art->banks = i + 2;
-	}
-}
-
-/* The Net's map entry can flip an 8x8, including at a canopy's seam. */
-static int mirror(uint8_t tile[32]) {
-	uint8_t other[32];
-	for (int k = 0; k < 32; ++k) {
-		uint8_t px = tile[k ^ 3];
-		other[k] = (uint8_t)((px >> 4) | (px << 4));
-	}
-	if (memcmp(tile, other, 32) <= 0) return 0;
-	memcpy(tile, other, 32);
-	return 0x400;
-}
-
-static bool pack(Meadow *m, HpTiles *art) {
-	Palette pal[FOLIAGE_BANKS] = { 0 };
-	for (int i = 0; i < HP_CELLS; ++i) {
-		const uint8_t *p = &m->lawn[i / HP_TW * 8][i % HP_TW * 8];
-		uint8_t tile[32];
-		int b = 0, t = 1;
-		while (b < FOLIAGE_BANKS && !convert(p, &pal[b], tile)) ++b;
-		if (b == FOLIAGE_BANKS) return false;
-		int flip = mirror(tile);
-		while (t < art->count && memcmp(art->tiles[t], tile, 32)) ++t;
-		if (t >= DEN_TILES) return false;
-		if (t == art->count) memcpy(art->tiles[art->count++], tile, 32);
-		art->map[0][i] = (uint16_t)(t | flip | (b + 1) << 12);
-	}
-	colours(art, &m->town, pal);
-	return true;
 }
 
 /* Same source, two deliberate framings. At the clearing, the trees
@@ -212,7 +96,7 @@ static void backdrop(Meadow *m, bool pool, int u, int v) {
 		int side = i & 1 ? -1 : 1;
 		pines(m, u + side * (122 - i * 18), v - 10 - 8 * i);
 	}
-	if (pool) water(m, true);
+	if (pool) water(m);
 	else {
 		pines(m, u - 122, v + 44);
 		pines(m, u + 108, v + 24);
@@ -235,21 +119,6 @@ bool den_playfield(uint32_t *pixels, bool pool) {
 			const uint8_t *row = &m->lawn[H / 2 + v - DEN_VIEW_H / 2 + j][W / 2 + u - DEN_VIEW_W / 2];
 			for (int i = 0; i < DEN_VIEW_W; ++i) *pixels++ = m->town.colors[row[i]];
 		}
-	}
-	area_src_free(&m->town);
-	free(m);
-	return ok;
-}
-
-bool den_meadow(HpTiles *art) {
-	Meadow *m = calloc(1, sizeof *m);
-	if (!m) return false;
-	bool ok = area_src_load(4, 0, &m->town) && m->town.tw >= 69 && m->town.th >= 75;
-	if (ok) {
-		field(m);
-		woods(m);
-		water(m, false);
-		ok = pack(m, art);
 	}
 	area_src_free(&m->town);
 	free(m);

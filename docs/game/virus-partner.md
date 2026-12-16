@@ -15,8 +15,8 @@ sources:
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
   - id: den
-    resource: "src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
-    title: "The running garden and calls, 15 December 2026"
+    resource: "src/map/den_habitat.c, src/map/den_tiles.c, src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    title: "The running garden and calls, 16 December 2026"
   - id: garden
     resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
     title: "SEGA's Chao World pictures and Chao Island's account of actions"
@@ -45,8 +45,8 @@ two places.
 BN6 gives its Virus Data message in the battle results. Once the layer
 is clear, a little BtlrCard window shows the new family and the count.
 A shaft of light takes the virus off the grid and puts it on the grass
-by the trees. The name stays in place. A hop and a heart finish the
-arrival. The card cue, warp and landing sound come from BN6. The player
+by the trees. The landing names the new habitat under the family name.
+A hop and a heart finish the arrival. The card cue, warp and landing sound come from BN6. The player
 can walk the whole time.
 
 The sequence takes 148 visible frames, about two and a half seconds.
@@ -79,10 +79,9 @@ residents time to do something of their own. Finding a song on the Net
 gives the player a reason to take the long way home. The memories of a dive
 have no upkeep or deadline. A dance or a game can now count as care.
 
-- Each family on the BtlrCard has a spot on the grass. The tree line
-  and walkable ground move together at five, ten and eighteen families.
-  The pond, cabinet and way home stay put. All 27 families fit at once.
-  A friend may nap, visit another, bounce or investigate the bank.
+- Mettaur and Gunner share the lawn. Each new family on the BtlrCard
+  opens its own stretch of ground on the next visit. The pond, cabinet
+  and way home stay put. All 27 families fit at once.
 - A on open grass calls up to five nearby friends. A beside one pets
   it. It follows MegaMan, then a second A throws a piece of Mystery
   Data to fetch. The toy comes back to wherever MegaMan has gone.
@@ -93,6 +92,49 @@ have no upkeep or deadline. A dance or a game can now count as care.
   runs practice separately.
 - A PET save in the clearing restores the place and partner. The residents
   start roaming afresh. Their choices never advance the run's RNG.
+
+### Habitats
+
+When Piranha comes home first, the player should be able to follow a
+sandy path around the cabinet and find it by the water. When Cragger
+comes home first, the new walk should lead out to the rocks. This is
+the owner's direction of 16 December. A familiar landing makes the
+change easy to spot. A detour on a dive pays off in a place to visit
+across runs, with no second unlock, upkeep or battle bonus.
+
+| Where to look from the ring | Residents | What grows there |
+| --- | --- | --- |
+| The lawn by the pond | Mettaur, Gunner | Flowers around the landing and the Jukebox |
+| Quarry, up and left | Quaker, Cragger, Armadill | Rock faces and a low outcrop in the path |
+| Tide Pools, behind the Jukebox | Piranha, Puffy, StarFish | Sand, palms and another raft of lilies for each arrival |
+| Wind Ridge, around the right shore | WindBox, FgtrPlne, ScarCrow, PulsBulb, Catack | A turquoise path with Sky Town's wind streaks |
+| Night Grove, east | KillrEye, DarkMech, SnakeArm, HeadyA, Nghtmare, BigHat | Violet trees and glints among the flowers |
+| Ember Vale, south | Swordy, ErthDrgn, HntdCndl, OldStov, Champy | Warm ground and little flames over the rocks |
+| Orchard, down and left | BombCorn, Shrubby, HonyBmbr | Fruit trees and flower beds |
+
+These are homes imagined for the den. [Encounter groups](progression/bn6-data.md)
+suggested neighbours such as the Aquarium families. The family numbers
+were checked against the V1 triples and names with `tools/virus_battler.py`
+in Gregar USA. Each home has a permanent position. The travelling partner
+meets MegaMan at the ring first. Others visit their neighbours, head for
+the water, ride the ridge or stop by a tree or outcrop. They can come round
+the pond to dance while the toy invitation stays on the near bank.
+
+`src/map/den_habitat.c` opens a path from the lawn to each home. The paths
+share their inner stretches. The outer banks leave space for the last
+arrival, and the two shores eventually meet. The same plan supplies the
+walls, scenery and detours for residents. A whistle moves residents only.
+The location on a resident's card and the area name on the walk use the
+same names as the arrival. The BtlrCard alone rebuilds the plan on a visit
+or CONTINUE. On an old save outside the new paths MegaMan lands beside
+the return ring.
+
+`src/map/den_tiles.c` reads [map artwork](../rom/net-maps.md) from the
+player's ROM, one map at a time. Green Town supplies the grass, sand,
+canopy and lilies. The Aquarium supplies the rocks and palms, ACDC Town
+the round trees and Sky Town the streaks. The banks meet on the lower
+plane. Plants and the return ring share the upper one. Colour banks let
+one tree grow in different light across the garden.
 
 ### By the trees
 
@@ -260,8 +302,11 @@ the reward cue. Changing to a familiar form uses a confirmation sound.
 `tests/scenarios/virus_partner.py` enters through the guide, tests both
 exits, changes partners and saves on the lawn. Two wins leave Mettaur
 at V1. Care and gifts on another visit unlock its V2 reveal. Check the
-Pack, CONTINUE and a fresh start. The suite also checks all four sizes,
-a toy left through a Guardian fight, two dances and a full lawn.
+Pack, CONTINUE and a fresh start. The suite also checks two different first
+arrivals, the full garden, a toy left through a Guardian fight and two
+dances. `tests/test_den.c` checks each family as the first and last
+addition. Walk from the landing to every resident without crossing the
+return ring, then trace each resident's route to the Jukebox.
 In `recovery`, Gunner puts Mettaur at zero. Check the return from
 0/40 to 40/40, then a second trip at full HP. With `CYBERWORLD_SFX_LOG`
 set, only the first homecoming should log the recovery sound.

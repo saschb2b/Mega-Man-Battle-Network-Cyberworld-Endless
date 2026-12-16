@@ -4,12 +4,13 @@
 #define CW_HP_GARDEN_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 typedef struct {
 	int acts;           /* guardians passed this cycle */
 	int pack;           /* archive pack size, -1 while the archive is closed */
 	bool lab, spar;
-	int families;        /* residents on the BtlrCard at this visit */
+	uint32_t residents; /* family bits on the BtlrCard at this visit */
 } HpVisit;
 
 /* World positions, shared with the people and their talk scripts. */
@@ -45,7 +46,6 @@ enum HpDeck hp_at(int x, int y);
 extern const int hp_bay_count;
 
 bool hp_raised(const HpBay *bay);
-int den_stage(void);
 bool den_floor(int cx, int cy);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);

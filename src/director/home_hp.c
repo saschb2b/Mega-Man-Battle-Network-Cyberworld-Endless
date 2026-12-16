@@ -5,6 +5,7 @@
 #include "archive.h"
 #include "bn6_fields.h"
 #include "btlr_card.h"
+#include "den_habitat.h"
 #include "director.h"
 #include "director_state.h"
 #include "lab_keeper.h"
@@ -13,7 +14,7 @@
 #include "save.h"
 
 bool home_hp_install(int acts) {
-	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), card_families() };
+	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), profile.btlr_data };
 	return lanhp_install(&visit, D.group, D.number);
 }
 
@@ -25,7 +26,7 @@ const char *home_hp_label(void) {
 		/* Read the exit on approach, never over the arrival. */
 		int dx, dy;
 		npc_probe(emu_read8(BN6_PLAYER_FACING), &dx, &dy);
-		return hp_den_pad(x + 2 * dx, y + 2 * dy, true) ? "To Lan's HP" : "Virus Den";
+		return hp_den_pad(x + 2 * dx, y + 2 * dy, true) ? "To Lan's HP" : den_land_name(den_land(x + y, (y - x) / 2));
 	}
 	switch (hp_at(x, y)) {
 	case HP_LAWN: return card_held() && x > 0 ? "To Virus Den" : "Lan's HP";

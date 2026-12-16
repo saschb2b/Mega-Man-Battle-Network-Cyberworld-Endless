@@ -5,6 +5,7 @@
 #include "album.h"
 #include "bn6_families.h"
 #include "den_game.h"
+#include "den_habitat.h"
 #include "controls_prompt.h"
 #include "data.h"
 #include "director.h"
@@ -64,7 +65,7 @@ static void details(int x, int y, const PartnerTrip *t, bool active) {
 	look_caps(x, y, "HP", LOOK_GOLD, LOOK_SHADE);
 	look_text(x, y + 7, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	snprintf(line, sizeof line, "%c   %dMB", run_all_star() ? '*' : den.code + 'A', partner_mb(t->form));
-	look_caps(x, y + 28, active ? den_destination() : "IN DEN", LOOK_GOLD, LOOK_SHADE);
+	look_caps(x, y + 28, active ? den_destination() : den_land_name(den_native(den.ai)), LOOK_GOLD, LOOK_SHADE);
 	look_text(x, y + 36, line, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
 

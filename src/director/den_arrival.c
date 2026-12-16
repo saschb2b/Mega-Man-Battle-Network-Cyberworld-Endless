@@ -9,6 +9,7 @@
 #include "bn6_expression.h"
 #include "btlr_card.h"
 #include "data.h"
+#include "den_habitat.h"
 #include "director.h"
 #include "director_home.h"
 #include "director_see.h"
@@ -194,7 +195,11 @@ void den_arrival_draw(void) {
 	snprintf(count, sizeof count, "%d/%d", a->count, BN6_CARD_FAMILIES);
 	const char *mark = grass ? "NEW!" : count;
 	look_title(u + width - 5 - look_title_width(mark), f.y + 3, mark, LOOK_GOLD);
-	look_text(u + width / 2, f.y + 18, a->name, LOOK_PAGE, LOOK_NAVY_LO, TEXT_CENTER);
+	look_text(u + width / 2, f.y + (grass ? 14 : 18), a->name, LOOK_PAGE, LOOK_NAVY_LO, TEXT_CENTER);
+	if (grass) {
+		const char *place = den_land_name(den_native(a->ai));
+		look_caps(u + (width - look_caps_width(place)) / 2, f.y + 29, place, LOOK_GOLD, LOOK_NAVY_LO);
+	}
 	fill_rect(u - 1, f.y, 1, f.h, LOOK_EDGE);
 	SDL_Rect r = { f.x, f.y, VIEW, f.h }, part;
 	if (SDL_IntersectRect(&show, &r, &part)) {

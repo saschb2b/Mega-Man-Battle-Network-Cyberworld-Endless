@@ -5,6 +5,7 @@
 #include "audio.h"
 #include "bn6.h"
 #include "bn6_fields.h"
+#include "btlr_card.h"
 #include "gamecall.h"
 #include "director.h"
 #include "director_folder.h"
@@ -196,7 +197,7 @@ void home_den_describe(FILE *f) {
 	const PartnerRun *p = partner_run();
 	if (home_in_den()) {
 		fprintf(f, "garden near %d\n", den_nearest());
-		fprintf(f, "habitat %d\n", den_stage() + 1);
+		fprintf(f, "habitat %d\n", card_families());
 	}
 	den_game_describe(f);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
