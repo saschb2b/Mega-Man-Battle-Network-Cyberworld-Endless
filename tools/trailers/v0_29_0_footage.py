@@ -4,10 +4,55 @@ The server and three games are local to the capture. Two friends standing
 on the gems give the plaza its live signs. See tests/scenarios/online_square.py.
 The third follows the floor lights into the ring.
 """
+import hashlib
+from pathlib import Path
+import tempfile
+
 import build
 import trailer_online as online
 from trailers import v0_29_0_action as action
 from trailers import v0_29_0_home as home
+
+
+def rift(work, keep):
+    """Keep the empty arena at 60 Hz for half-speed playback. The door
+    and the approach need the same profile across two starts, so play
+    the scenario up to the walk. See docs/game/bosses/sequence.md."""
+    import cw
+    import cw_pictures as pics
+    import play
+    import scenarios as sc
+
+    out = Path(work) / 'rift-arena'
+    if keep and all((out / f'{i:04d}.png').is_file() for i in range(60)):
+        return
+    run = sc.load()['echo-rebuild/host']
+    roms = sc.rom_folder(sc.have_roms(), run['needs'])
+    with tempfile.TemporaryDirectory(dir=work) as game:
+        try:
+            state, _ = sc.start(game, run['start'], True, roms)
+            kept = {}
+            for step in run['steps']:
+                state, _ = sc.step_run(game, step, state, kept, roms)
+                if step[0] == 'repeat' and step[2] == 'ambush=empty':
+                    break
+            else:
+                raise RuntimeError('No empty arena in the trailer run')
+            # Let the save banner clear before the camera moves.
+            cw.batch(game, 'wait 52; hold AHEAD 45; wait 7')
+            frames = []
+            for _ in range(3):
+                _, _, shots, _, _ = cw.batch(game, 'wait 20', every=1)
+                frames.extend(pics.game(pics.load(path)) for _, path in shots)
+        finally:
+            play.stop(game)
+    # Two frames later the surprise is visible. If the run changes,
+    # check the last frame by eye again before using it.
+    if len(frames) != 60 or hashlib.sha256(frames[-1].tobytes()).hexdigest()[:16] != 'd72a9d4f5462aaa5':
+        raise RuntimeError('The rift take changed. Review the cut before the reveal.')
+    out.mkdir(exist_ok=True)
+    for i, frame in enumerate(frames):
+        frame.save(out / f'{i:04d}.png')
 
 
 def promenade():

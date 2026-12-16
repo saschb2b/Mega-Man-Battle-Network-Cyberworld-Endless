@@ -876,7 +876,7 @@ Real Operation combat + New 3DS 3D perspective battle as the cold open.
 
 ## 0.29.0 — Home Away from Home (2026-12-16), `tools/trailers/v0_29_0.py`
 
-74 seconds. A Glitch fracture and a Mettaur counter open the cut. Follow
+75 seconds. A Glitch fracture and a Mettaur counter open the cut. Follow
 that partner home, then bring it back into battle. The VP heart lends
 its pink to the field. Ripples spread from the boardwalk lights and
 carry the cut between shots.
@@ -892,4 +892,9 @@ Match the flashes and hold each V2 landing. Take the new partner past
 Crosstalk and Glitch to the guardians. End their sequence on the barrier
 opening so the last hit has a consequence.
 
-The owner approved the cut for `dev` on 16 December.
+The owner approved the original cut for `dev` on 16 December, then
+asked for “a slight teaser at the end of the trailer” with music to
+match. Keep the end card for all three bars. After a breath of black,
+let the arena split for two seconds and cut before anyone steps through.
+The celesta repeats the first two notes an octave lower. The strings
+pull apart with the two sides of the picture. Leave the ending open.

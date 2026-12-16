@@ -1,12 +1,12 @@
 """Home Away from Home. 45 bars on the house clock, including 12 slower
 bars at the pond. A glimpse of the partner's wave, then the path from
-the boardwalk to that battle. The bosses get the final six bars.
+the boardwalk to that battle. A wordless glimpse after the end card.
 See docs/releases/overview.md for the players' side.
 """
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import trailer as kit
@@ -132,6 +132,31 @@ def evolutions():
 
 
 class HomeTrailer(h.Trailer):
+    def draw_end(self, fr):
+        # Give the card its full three bars before the signal drops.
+        k = fr - self.slots['end'][1]
+        if k < 0:
+            return super().draw_end(fr)
+        dark = Image.new('RGB', (h.W, h.H))
+        if k < 6:
+            return Image.blend(super().draw_end(fr), dark, (k + 1) / 6)
+        if k < music.RIFT_IN or k >= music.RIFT_OUT:
+            return dark
+
+        # Keep the PET window dim. The far edge catches the violet
+        # light of the split. The entire game frame stays untouched.
+        i = k - music.RIFT_IN
+        frame, _ = self.big_frame(fr)
+        frame = Image.blend(dark, frame, 0.4)
+        rise = min(1, max(0, (k - music.RIFT_TEAR) / 18))
+        if rise:
+            right = (h.W // 2, 0, h.W, h.H)
+            edge = frame.crop(right)
+            violet = ImageOps.colorize(edge.convert('L'), 'black', (217, 101, 255), whitepoint=128)
+            frame.paste(Image.blend(edge, violet, rise), right)
+        frame.paste(h.big('rift-arena', i), h.BIG)
+        return Image.blend(dark, frame, min(1, (i + 1) / 7))
+
     def panel_words(self, d, seg, shot, fr, dx):
         super().panel_words(d, seg, shot, fr, dx)
         if not shot:
@@ -205,6 +230,7 @@ def online_scenes():
 
 def footage(keep):
     online.capture(kit.WORK, online_scenes(), keep)
+    runs.rift(kit.WORK, keep)
 
 
 def compose(only=None):

@@ -7,21 +7,28 @@ passes from saw to steel pan. The last two bars turn back towards F
 minor. Hand drums hand the pulse back to the band's toms and the same
 partner comes in on the downbeat. The two bands share a single mix.
 
+After the card, the pond's celesta repeats the call an octave lower.
+Two strings start a fifth apart. As the picture tears, the fifth
+falls flat against a rising root. Cut them off before they settle.
+
 To hear either cue separately, render this piece and cut at HOME and
 AWAY (seconds). No tempo effect, sampled recording or ROM sound.
 """
-from trailers import house_music as B
+import trailer_soundfont as sf
 from trailer_music import BAR, Score
+from trailers import house_music as B
 from trailers import sketch_garden_a as garden
 from trailers import sketch_home_a as action
 from trailers import sketch_home_lib as H
 from trailers import sketch_route_lib as R
-from trailers.sketch_route_lib import (BPM, CHORD_SAMPLES, DS_LEVEL, HARDWARE, MIX, REVERB, SOUNDFONT, TAIL)
-from trailers.sketch_home_lib import DS_ENV, DS_GAIN, instruments
+from trailers.sketch_route_lib import (BPM, CHORD_SAMPLES, DS_LEVEL, HARDWARE, MIX, REVERB, SOUNDFONT)
 
 SEGMENTS = (4, 6, 6, 6, 6)
 FORM = B.form(SEGMENTS)
 BARS = B.bars(FORM)
+# Video frames from the end of the three-bar card. Two ticks per frame.
+RIFT_IN, RIFT_TEAR, RIFT_OUT = 12, 46, 72
+TAIL = 3.0
 START = B.first(FORM, 'segment')
 RETURN = B.first(FORM, 'segment', 3)
 HOME, AWAY = (bar * 240 / BPM for bar in (START, RETURN))
@@ -29,6 +36,32 @@ BANNER = (B.first(FORM, 'segment', 4) * 240 / BPM, 2.9)
 BANNER_AUDIO = '3ds/banner-0.29.0.wav'
 SAMPLED_PARTS = {k: v + H.SAMPLED_PARTS[k] for k, v in B.SAMPLED_PARTS.items()}
 SAMPLED_LEADS = B.SAMPLED_LEADS + H.SAMPLED_LEADS
+DS_ENV = dict(H.DS_ENV, string=(5, 0, 255, 156))
+DS_GAIN = dict(H.DS_GAIN, string=0.46)
+
+
+def instruments():
+    # The band's strings, one note at a time so each bank can slide.
+    return dict(H.instruments(), string=sf.instrument(48, [53], 2.4))
+
+
+def after_card(s):
+    # Let the last chord end early. Only the head of Follow Me remains.
+    s.hit('pad_m', BARS - 1, 0, 42, 'F3', 72, -0.25)
+    s.hit('pad', BARS - 1, 0, 42, 'F3', 48, 0.25)
+    s.hit('glint', BARS - 1, 0, 21, 'Ab5', 100, -0.36)
+    s.hit('glint', BARS - 1, 30, 22, 'F5', 90, 0.36)
+
+    start, tear, cut = 2 * RIFT_IN, 2 * RIFT_TEAR, 2 * RIFT_OUT
+    s.hit('glint', BARS, start, 32, 'Ab4', 104, -0.48)
+    s.hit('glint', BARS, start + 36, 40, 'F4', 92, 0.48, bend=[(0, 0), (26, 0), (40, -0.6)])
+    for pitch, side, slide in [('F3', -0.68, 0.32), ('C4', 0.68, -1.35)]:
+        s.hit('string', BARS, start, cut - start, pitch, 78, side,
+              bend=[(0, 0), (tear - start, 0), (cut - start, slide)])
+    # A breath drawn in, a single crack, then the floor drops away.
+    s.note('fx', BARS, tear - 24, 24, 0, sweep=(420, 12000), ramp=(0, 6))
+    s.note('fx', BARS, tear, 11, 0, sweep=(66000, 540), ramp=(11, 0))
+    s.hit('finger', BARS, tear, cut - tear, 'F2', 122, bend=[(0, 0), (9, -1), (cut - tear, -12)])
 
 
 def shore():
@@ -51,13 +84,14 @@ def arrangement():
     band = R.arrangement(B.form(SEGMENTS[3:]), action.TUNE)
     pond = shore()
     at, back = START * BAR, RETURN * BAR
+    final_bar = (BARS - 1) * BAR
 
     def join(main, calm, hats=False):
         events = []
         for t, n, *note in main:
             if t < at - 24:
                 events.append((t, min(n, at - 24 - t), *note))
-            elif t >= at:
+            elif t >= at and t + back - at < final_bar:
                 events.append((t + back - at, n, *note))
         # Every garden sixteenth (six ticks) takes eight ticks at band
         # tempo. Scale note ends too, keeping the real gaps between them.
@@ -83,4 +117,5 @@ def arrangement():
     B.doubled(pickup)
     s.ds.extend(pickup.ds)
     s.psg['sq1'].extend(pickup.psg['sq1'])
+    after_card(s)
     return s

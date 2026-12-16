@@ -28,7 +28,7 @@ Jack MegaMan into a net that is new every run, and meet other players' MegaMen i
 <p align="center" lang="ja"><sub>ロックマンエグゼ6（北米版）のローグライク、オンライン対応。<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/ja/">日本語のページはこちら</a></sub></p>
 
 <p align="center">
-<a href="docs/clips/trailer.mp4?raw=true"><img src="docs/clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 74-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
+<a href="docs/clips/trailer.mp4?raw=true"><img src="docs/clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 75-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
 </p>
 
 <p align="center">
