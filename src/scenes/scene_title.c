@@ -16,7 +16,6 @@
 #include "options.h"
 #include "backdrop.h"
 #include "chatbox.h"
-#include "cinema.h"
 #include "game.h"
 #include "gfx.h"
 #include "platform.h"
@@ -35,17 +34,16 @@
 #include "weekly.h"
 
 #define T (R.layout->title)
-#define BLINK 32         /* PRESS START: 32 frames on, 32 off */
-#define MENU_AFTER 24    /* frames from START to the menu (8 flicker + 16 smooth lift) */
-#define LIFT_START 8     /* frame of opening when the logo begins gliding up */
-#define LIFT_PX 8        /* pixels the centered logo glides upward for the menu */
+#define LIFT_START 8     /* the prompt lights up first */
+#define MENU_AFTER (LIFT_START + TITLE_LIFT_FRAMES)
+#define LIFT_PX 14       /* room for the notice above and three rows below */
 #define LEAVE_WHITE 24   /* jacking in: the net rushes by into white... */
 #define LEAVE_FRAMES 40  /* ...which fades to black */
 #define SHOW_FRAMES 600  /* each backdrop's turn */
 #define SWAP_FRAMES 12   /* mosaic out and in between them */
 #define ASK_FIRST "Start over? We'd lose"   /* the question's first line */
 
-#define LOGO_UP 8        /* the logo's resting lift on PRESS START */
+#define LOGO_UP 6        /* the logo's resting lift on PRESS START */
 #define LOGO_BOTTOM 95   /* below: the CYBEAST GREGAR plate */
 #define LOGO_END 0x50    /* banks 0-4 draw the logo, 5-6 the blue, 7-13 the Cybeast */
 
@@ -86,7 +84,7 @@ static struct {
 	SDL_Texture *tex;
 } S;
 
-/* the "BN5 found" note (found_draw): from the title's frame FOUND_AT, on
+/* the "BN5 found" note (found_words): from the title's frame FOUND_AT, on
  * its first entry only, so a run's end does not say it again */
 #define FOUND_AT 30
 #define FOUND_LEN 150
@@ -104,10 +102,10 @@ static bool logo_ready;
 /* ------------------------------------------------------------------ */
 /* The logo */
 
-/* Where the 6 starts on each row of the picture: all of it above MEGAMAN,
- * then along the italic N it leans against, then after BATTLE NETWORK's K. */
+/* Keep just the emblem above the name (four stray background pixels
+ * shared its colours), then follow the italic N and BATTLE NETWORK's K. */
 static int six_left(int y) {
-	if (y < 44) return 160;
+	if (y < 47) return 80;
 	if (y < 54) return 177 - (y - 44) / 2;
 	if (y < 82) return 171 - (y - 54) / 3;
 	return 175;
@@ -167,7 +165,7 @@ static const struct { char ch; const char *rows[9]; } glyphs[] = {
 
 static void build_subtitle(void) {
 	const char *s = "CYBERWORLD ENDLESS";
-	int w = (GLYPH_H - 1) / LEAN + 2;
+	int w = (GLYPH_H - 1) / LEAN - 1;   /* the slant, less the last letter's gap */
 	for (const char *p = s; *p; ++p) w += *p == ' ' ? SPACE_ADV : GLYPH_ADV;
 	uint8_t *m = calloc((size_t)w * GLYPH_H, 1);
 	if (!m) return;
@@ -184,18 +182,24 @@ static void build_subtitle(void) {
 	}
 	/* the plate's colours: green, white in the middle, green (its rows'
 	 * palette indices), a black outline, a dark and a grey rim */
-	static const uint8_t fill[] = { 0x05, 0x04, 0x35, 0x2A, 0x2D, 0x2D, 0x2C, 0x24, 0x07 };
+	static const uint8_t fill[] = { 0x24, 0x35, 0x24, 0x2C, 0x2D, 0x2D, 0x2C, 0x24, 0x35 };
 	static const uint8_t ring[] = { 0x18, 0x27 };
-	stamp(m, w, GLYPH_H, 200 - w, 98, fill, (int)sizeof fill, 0, ring, 2);
+	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, 98, fill, (int)sizeof fill, 0, ring, 2);
 	free(m);
 }
+
+/* Position around the two loops for a glint to follow. Use the same
+ * nearest point as the stroke, so the light passes under at the crossing. */
+enum { LOOP_W = 96, LOOP_H = 52, LOOP_X = 201 - LOOP_W / 2, LOOP_Y = 62 - LOOP_H / 2, LOOP_STEPS = 160 };
+enum { GLINT_START = 44, GLINT_TRAIL = 20 };
+static uint8_t arc[LOOP_H][LOOP_W];   /* 0 outside the gold, 1 at the left turn */
 
 /* The infinity mark: a lemniscate of Bernoulli drawn as a thick stroke,
  * slanted like the logo, the stroke from the upper right to the lower left
  * crossing over the other one; the size of MEGAMAN's letters beside it (at
  * the 6's size it stood over them and outweighed the name). */
 static void build_infinity(void) {
-	enum { W = 96, H = 52, N = 360 };
+	enum { W = LOOP_W, H = LOOP_H, N = 360 };
 	const double A = 23.8, B = 40.8, RAD = 3.6, SLANT = 0.42;
 	static double seg[2][N + 1][2];
 	for (int s = 0; s < 2; ++s)
@@ -209,13 +213,18 @@ static void build_infinity(void) {
 	for (int r = 0; r < H; ++r)
 		for (int c = 0; c < W; ++c) {
 			double py = r - H / 2, px = c - W / 2 + py * SLANT, d[2] = { 1e9, 1e9 };
+			int nearest[2] = { 0 };
 			for (int s = 0; s < 2; ++s)
 				for (int i = 0; i <= N; ++i) {
 					double dx = px - seg[s][i][0], dy = py - seg[s][i][1], q = dx * dx + dy * dy;
-					if (q < d[s]) d[s] = q;
+					if (q < d[s]) { d[s] = q; nearest[s] = i; }
 				}
 			if (d[0] <= RAD * RAD) m[r][c] = 1;
 			else if (d[1] <= RAD * RAD) m[r][c] = d[0] <= (RAD + 1.2) * (RAD + 1.2) && fabs(px) < 2 * RAD + 2 ? 2 : 1;
+			if (m[r][c] == 1) {
+				int i = d[0] <= RAD * RAD ? N + nearest[0] : nearest[1];
+				arc[r][c] = (uint8_t)(1 + i * LOOP_STEPS / (2 * N));
+			}
 		}
 	/* rows of the 6's colours from top to bottom (palette indices) */
 	static const uint8_t fill[] = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
@@ -226,7 +235,7 @@ static void build_infinity(void) {
 		for (int c = 0; c < W; ++c)
 			if (m[r][c]) { if (r < top) top = r; bottom = r; }
 	if (top > bottom) return;
-	stamp(&m[top][0], W, bottom - top + 1, 201 - W / 2, 62 - (bottom - top + 1) / 2, fill, (int)sizeof fill,
+	stamp(&m[top][0], W, bottom - top + 1, LOOP_X, LOOP_Y + top, fill, (int)sizeof fill,
 	      0x46, ring, 2);
 }
 
@@ -427,17 +436,16 @@ static int logo_lift_px(void) {
 	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
 }
 
-static void marks_draw(int x0, int y0) {
-	/* As the big logo lifts smoothly for the menu, the top marks slide cleanly
-	 * off the top edge so they never collide with MEGAMAN */
-	int lift = logo_lift_px();
-	if (lift >= LIFT_PX) return;
-	int dy = -lift * 6;
+static void marks_draw(int x0, int y0, int notice) {
+	/* Slide the marks clear as the menu opens or a notice fades in. */
+	int rise = logo_lift_px() * 48 / LIFT_PX;
+	if (notice * 48 / 255 > rise) rise = notice * 48 / 255;
+	if (rise >= 48) return;
 	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
 	for (unsigned i = 0; i < sizeof mark_parts / sizeof *mark_parts; ++i) {
 		if (!(profile.marks & mark_parts[i].bit)) continue;
 		if ((S.new_marks & mark_parts[i].bit) && S.t < MARK_ARRIVE && (S.t / 4) % 2) continue;
-		int y = mark_parts[i].y + dy;
+		int y = mark_parts[i].y - rise;
 		if (y + mark_parts[i].h * 8 <= 0) continue;
 		rom_tiles(copy + (uint32_t)(mark_parts[i].tile - 0x180) * 32, T.copy_pal + (uint32_t)(mark_parts[i].bank - 5) * 32,
 			x0 + mark_parts[i].x, y0 + y, mark_parts[i].w, mark_parts[i].h, 0);
@@ -562,42 +570,76 @@ static void jack_in(void) {
 
 /* ------------------------------------------------------------------ */
 
-static uint32_t lighten(uint32_t c) {
-	uint32_t r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-	return 0xFF000000u | (r + (255 - r) / 2) << 16 | (g + (255 - g) / 2) << 8 | (b + (255 - b) / 2);
+/* Mix two opaque colours in 256 steps. Red and blue share a multiply. */
+static uint32_t mix(uint32_t a, uint32_t b, uint32_t t) {
+	uint32_t rb = (a & 0xFF00FF) * (256 - t) + (b & 0xFF00FF) * t;
+	uint32_t g = (a & 0xFF00) * (256 - t) + (b & 0xFF00) * t;
+	return 0xFF000000u | ((rb >> 8) & 0xFF00FF) | ((g >> 8) & 0xFF00);
+}
+
+/* A reflection across the name, then one trip around the infinity mark.
+ * The dark outlines stay intact even at the brightest point. */
+static uint32_t logo_pixel(int x, int y, int beat) {
+	uint8_t v = logo[y][x];
+	uint32_t c = logo_col[v];
+	if (beat > GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2 || v == OUTLINE || rim(v)) return c;
+	if (x >= LOOP_X && x < LOOP_X + LOOP_W && y >= LOOP_Y && y < LOOP_Y + LOOP_H) {
+		int pos = arc[y - LOOP_Y][x - LOOP_X];
+		if (pos) {
+			int age = (beat - GLINT_START) * 2 - pos;
+			if (age < 0 || age > GLINT_TRAIL) return c;
+			return mix(c, 0xFFFFFF, (uint32_t)(GLINT_TRAIL - age) * 240 / GLINT_TRAIL);
+		}
+	}
+	int d = abs(x + y / 2 - (beat - 10) * 6);
+	return d < 12 ? mix(c, 0xFFFFFF, (uint32_t)(12 - d) * 14) : c;
+}
+
+/* A brief point of light as the glint turns the upper right bend. */
+static void sparkle(uint32_t *px, int up, int beat) {
+	int size = 6 - abs(beat - (GLINT_START + 34));
+	if (size <= 0) return;
+	uint32_t *centre = px + (LOOP_Y + 8 - up) * CORE_W + LOOP_X + 70;
+	*centre = 0xFFFFFFFF;
+	for (int i = 1; i <= size; ++i) {
+		uint32_t c = i == size ? 0xFFFFDE63 : 0xFFFFFFFF;
+		centre[-i * CORE_W] = centre[i * CORE_W] = c;
+		if (i < size) centre[-i] = centre[i] = c;
+	}
+}
+
+/* Keep the motion and colour behind the name. Fade the field into
+ * midnight blue under the small type, even on the brightest backgrounds. */
+static void compose(uint32_t *px, int lift) {
+	int beat = S.t % 300, up = LOGO_UP + lift;
+	for (int y = 0; y < CORE_H; ++y) {
+		int ly = y + up;
+		int shade = 48 + y / 2 + lift * 2;
+		if (y > 116) shade += (y - 116) * 2;
+		uint32_t *row = px + y * CORE_W;
+		for (int x = 0; x < CORE_W; ++x) {
+			if (ly < CORE_H && logo[ly][x]) {
+				row[x] = logo_pixel(x, ly, beat);
+				continue;
+			}
+			bool shadow = ly - 2 < CORE_H && logo[ly - 2][x];
+			row[x] = mix(row[x], 0x06102A, shadow ? 220u : (uint32_t)shade);
+		}
+	}
+	sparkle(px, up, beat);
 }
 
 static void render(void) {
-	static uint32_t px[240 * 160];
-	/* the net darkens downwards; gently deeper behind the menu without clipping to black */
-	int lift = logo_lift_px();
-	int extra = 0;
-	if (S.pressed) extra = S.t - S.pressed >= 3 ? 4 : (S.t - S.pressed) * 4 / 3;
-	uint8_t dim[160];
-	for (int y = 0; y < 160; ++y) {
-		int menu_band = lift > 0 && y >= 94 ? (y - 94) * lift / 220 : 0;
-		dim[y] = (uint8_t)(1 + y * 8 / 160 + extra + S.lift + menu_band);
-	}
+	static uint32_t px[CORE_W * CORE_H];
+	uint8_t dim[CORE_H];
+	memset(dim, 1 + S.lift, sizeof dim);
 	int k = S.t - S.shown_at, mosaic = 1;
 	if (!S.leaving) {
 		if (k < SWAP_FRAMES && !S.first) mosaic = SWAP_FRAMES - k;
 		else if (k > SHOW_FRAMES - SWAP_FRAMES) mosaic = k - (SHOW_FRAMES - SWAP_FRAMES);
 	}
 	backdrop_draw(&bd, k, 0, S.jack_y >> 4, dim, mosaic, px);
-
-	/* a shine runs over the logo now and then */
-	int shine = S.t % 300 < 40 ? (S.t % 300) * 8 - 40 : -1000;
-	int up = LOGO_UP + lift;
-	for (int y = 0; y < 160; ++y) {
-		int ly = y + up;
-		if (ly >= 160) break;
-		for (int x = 0; x < 240; ++x) {
-			uint8_t v = logo[ly][x];
-			if (!v) continue;
-			int s = x + ly / 2 - shine;
-			px[y * 240 + x] = s >= 0 && s < 7 ? lighten(logo_col[v]) : logo_col[v];
-		}
-	}
+	compose(px, logo_lift_px());
 	lcd_canvas_pixels(px, 240 * 160);
 	if (!S.tex) {
 		S.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
@@ -606,13 +648,8 @@ static void render(void) {
 	SDL_UpdateTexture(S.tex, NULL, px, 240 * 4);
 }
 
-/* "BN5 found": the other games' ROMs read beside BN6's, said once a start
- * in the picture's top right corner a moment after the title comes up, in
- * the map's "Run saved" box, and gone (nothing had said whether Team
- * Colonel was found) */
-/* (its words into s, and the title's frame since it came up into *t: 0
- * or less before it shows, FOUND_LEN on after; false where no other
- * game's ROM is read, s then "") */
+/* Other ROMs found beside BN6's, said once at startup. The note's age
+ * goes into *t even with no other ROM, for the update note that follows. */
 static bool found_words(char *s, size_t len, int *t) {
 	int n = 0;
 	s[0] = 0;
@@ -633,13 +670,6 @@ static bool found_words(char *s, size_t len, int *t) {
 	return true;
 }
 
-static void found_draw(int x0, int y0) {
-	char s[64];
-	int t;
-	if (!found_words(s, sizeof s, &t) || t <= 0 || t >= FOUND_LEN) return;
-	cinema_note_box(x0, y0, s, t, FOUND_LEN);
-}
-
 /* The note in the state's words (capture.c; tests/scenarios' xrom_*):
  * `found` what it says, "nothing" where BN6's ROM stands alone, and
  * `foundnote` whether it is up now, due (the title's first frames), gone,
@@ -652,30 +682,39 @@ void title_found_describe(FILE *f) {
 	fprintf(f, "unloaded %s\n", S.unloaded && S.t < UNLOADED_LEN ? "up" : "none");
 }
 
-/* the top: the marks and the note over them (never over a run's summary,
- * drawn in their place: a start whose title first showed a summary drew
- * "BN5 found" over "MegaMan was deleted", session 68) */
-static void top_draw(int x0, int y0) {
-	marks_draw(x0, y0);
-	found_draw(x0, y0);
-	char s[160];
-	int t, len;
-	/* (the last update's word, once a start: Updated to v0.22.2, or that it
-	 * was not installed, as "BN5 found" is said, and after it) */
-	if (title_version_note(s, sizeof s)) {
-		char f[64];
-		t = entries == 1 ? S.t - (found_words(f, sizeof f, &len) ? FOUND_AT + FOUND_LEN : FOUND_AT) : 0;
-		if (t > 0 && t < UPDATED_LEN) cinema_note_box(x0, y0, s, t, UPDATED_LEN);
+/* Only the topmost notice gets the line. A failed CONTINUE takes
+ * precedence over sync, then the ROMs found and the last update. */
+static bool top_note(char *s, size_t n, int *t, int *len) {
+	if (S.unloaded && S.t < UNLOADED_LEN) {
+		snprintf(s, n, "%s", saves_unloaded_note());
+		*t = S.t;
+		*len = UNLOADED_LEN;
+		return true;
 	}
-	/* (the cloud's word, over "BN5 found" where both are up: saves_cloud.h) */
-	if (saves_cloud_note(s, sizeof s, &t, &len)) cinema_note_box(x0, y0, s, t, len);
-	/* (a checkpoint that did not load, over them all: issue #1000) */
-	if (S.unloaded && S.t < UNLOADED_LEN) cinema_note_box(x0, y0, saves_unloaded_note(), S.t, UNLOADED_LEN);
+	if (saves_cloud_note(s, n, t, len)) return true;
+	if (entries != 1 || S.t <= FOUND_AT) return false;
+	if (found_words(s, n, t)) {
+		*len = FOUND_LEN;
+		if (*t < FOUND_LEN) return true;
+		*t -= FOUND_LEN;
+	}
+	*len = UPDATED_LEN;
+	return *t > 0 && *t < UPDATED_LEN && title_version_note(s, n);
+}
+
+static void top_draw(int x0, int y0) {
+	char s[160];
+	int t, len, alpha = 0;
+	if (top_note(s, sizeof s, &t, &len))
+		alpha = t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
+	marks_draw(x0, y0, alpha);
+	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
 }
 
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */
 static TitleMenu menu_now(void) {
-	TitleMenu m = { S.has_save || S.dive, S.saved_depth, S.saved_home, S.cursor, S.t - S.menu, S.confirm, S.dive != 0 };
+	int frame = S.menu ? S.t - S.menu : S.t - S.pressed - MENU_AFTER;
+	TitleMenu m = { S.has_save || S.dive, S.saved_depth, S.saved_home, S.cursor, frame, S.dive != 0 };
 	if (S.dive) { m.saved_depth = S.dive; m.saved_home = false; }
 	return m;
 }
@@ -708,10 +747,9 @@ static void draw(void) {
 	 * record counting too (the question's box covers both) */
 	if (!S.confirm) title_version_draw(x0, y0, S.saved_depth, S.menu);
 
-	/* PRESS START / PRESS ANY KEY blinks; once pressed it flickers until the menu */
-	bool lit = S.pressed ? ((S.t - S.pressed) / 2) % 2 == 0 : ((S.t / BLINK) & 1) == 0;
-	if (lit && !S.menu) title_prompt_draw(x0, y0);
-	if (S.menu) {
+	if (!S.menu && (!S.pressed || S.t - S.pressed < LIFT_START)) {
+		title_prompt_draw(x0, y0, S.t, S.pressed != 0);
+	} else if (!S.confirm) {
 		TitleMenu m = menu_now();
 		title_menu_draw(x0, y0, &m);
 	}

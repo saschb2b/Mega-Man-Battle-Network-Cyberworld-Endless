@@ -13,16 +13,18 @@ typedef struct {
 	int saved_depth;   /* the saved run's layer, 0 unknown */
 	bool saved_home;   /* ... saved at home, between acts */
 	int cursor;        /* the row the arrow is on */
-	int frame;         /* frames since the menu came: the arrow's turn */
-	bool asking;       /* NEW GAME's question over it: no arrow */
+	int frame;         /* negative during the lift, 0 when input opens */
 	bool dive;         /* CONTINUE's run an unfinished dive (issue #759) */
 } TitleMenu;
 
 /* Its rows: NEW GAME, CONTINUE where a run is saved, OPTIONS the last. */
 int title_menu_rows(bool has_save);
+#define TITLE_LIFT_FRAMES 16
 void title_menu_draw(int x0, int y0, const TitleMenu *m);
 /* The title's start prompt: BN6's own PRESS START on a controller/touch,
  * or PRESS ANY KEY in BN6's bold battle font on keyboard-only. */
-void title_prompt_draw(int x0, int y0);
+void title_prompt_draw(int x0, int y0, int frame, bool pressed);
+/* One line clear of the emblem, even with the menu open. */
+void title_note_draw(int x0, int y0, const char *s, int alpha);
 
 #endif
