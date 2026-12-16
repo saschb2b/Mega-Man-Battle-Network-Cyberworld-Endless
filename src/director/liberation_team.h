@@ -16,15 +16,14 @@
 
 /* The Navis the run holds for a board (MegaMan not among them), in their
  * order: the BN5 Souls whose bodies stand in BN6 (BN5's ROM read, the
- * Souls in BN6's engine: Team Colonel's, then Team ProtoMan's, whose
- * ProtoMan alone has a body, BN6's own), then Gregar's Cross Navis (the Cross brought,
+ * Souls in BN6's engine: Team Colonel's, then Team ProtoMan's), then Gregar's Cross Navis (the Cross brought,
  * else those found as an earlier act's guardian's: the run's state alone,
  * which a checkpoint's rebuild reads as the layer was made); into navi,
  * how many */
 int lib_team_held(uint8_t navi[LIB_HELD]);
-/* A held Navi (MATE_*): his name; his HP on a board of act `act` (a Soul's
- * BN5's for that stage, BN5_LIB_NAVI_HP; a Cross Navi's the median of
- * BN5's six there); the form his battles are fought in ("ColonelSoul",
+/* A held Navi (MATE_*): his name; his HP on a board of act `act` (Team
+ * Colonel's for that stage, the median for Cross Navis and Team ProtoMan);
+ * the form his battles are fought in ("ColonelSoul",
  * "HeatCross") and the element it is weak to (NULL none) */
 const char *lib_navi_name(int navi);
 int lib_navi_hp(int navi, int act);

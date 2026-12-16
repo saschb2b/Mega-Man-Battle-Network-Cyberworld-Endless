@@ -80,6 +80,6 @@ MeddySoul's charged shot is a capsule bomb. What it adds: two capsules on the Cu
 
 ## Gallery
 
-![On her arena, in a HeelNavi's body](shots/team-meddy-map.png)
+![Meddy on her arena in ACDC Area](shots/team-meddy-map.png)
 ![MegaMan in MeddySoul](shots/soul-meddy.png)
 ![MeddySoul's capsules on the Custom screen](shots/soul-meddy-capsules.png)

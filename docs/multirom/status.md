@@ -1,17 +1,18 @@
 ---
 type: Status
 title: "Status"
-description: "Checklist of what BN5's ROM brings a run: done, its areas dressing BN6's, music, bystanders, battles, chips, Navis and Souls in BN6's engine, the 3DS; open, its towns, Team ProtoMan and Falzar; and BN4 Red Sun, offered to players, its five net areas dressing BN6's in runs since 5 November 2026 and nine of its Navis guarding them."
+description: "Checklist of what BN5's ROM brings a run: done, its areas dressing BN6's, music, bystanders, battles, chips, Navis and Souls in BN6's engine, the 3DS; open, its towns and Falzar; and BN4 Red Sun or Blue Moon, offered to players, its five net areas dressing BN6's in runs since 5 November 2026 and nine of its Navis guarding them."
 tags: [multirom, bn5]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
 ---
 
 # Status
 
-- [x] [Double Team DS (USA)](../rom/bn5-ds.md) supplies the same BN5
-  gameplay as Team Colonel. The DS music uses up to eight tracks and
-  Gregar supplies the effects. One picture shared by three chips differs.
-- [x] Battle Network 5: Team Colonel (USA): its map and coordinate
+- [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.
+  Both teams contribute guardians, Souls, portraits and Navi chips.
+  The DS music uses up to eight tracks and Gregar supplies the effects.
+  One picture shared by three chips differs from the GBA reference.
+- [x] BN5's map and coordinate
   tables, its maps drawn through the engine's map reader (`--atlas
   DIR:x0`: ACDC Town, Lan's room, the harbour, the net areas from 0x80).
 - [x] One of its net areas drawn in the game: ACDC Area 1 (0x90:0), its
@@ -19,7 +20,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
   BN6's free space, taking over Central Area 1 and laid out as Central
   Area (`--net-biome x0`; `--atlas DIR:a0:SEEDS` draws its layers).
 - [x] Its ACDC Area in runs: it dresses Central Area in half the runs where
-  Team Colonel sits beside BN6's ROM (`run_dress`, from the run's seed and
+  Double Team DS sits beside BN6's ROM (`run_dress`, from the run's seed and
   the ROMs there: no save changes, and a run continued without it goes on
   in Central Area's tiles), named on the act's card, in MegaMan's words,
   L's and the PET's. Read where BN6's ROM is, on every build (the
@@ -225,7 +226,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
   yet moved.
 - [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
   Red Sun with the same content, drops and NetPass stamp.
-- [ ] Team ProtoMan (the other version), BN6 Falzar.
+- [ ] BN6 Falzar.
 
 ## BN4 Red Sun's areas
 

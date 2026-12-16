@@ -24,7 +24,7 @@ infobox:
 
 ## The ROM
 
-The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its SHA-1. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Team ProtoMan for GBA remains unsupported.
+The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its SHA-1. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Neither GBA edition fills the BN5 slot.
 
 | System | Where the ROM goes |
 | --- | --- |
@@ -91,7 +91,7 @@ In about half the runs a Navi of Team Colonel's guards the BN5 area he belongs t
 
 The first five partners use their own DS sprites and portraits on the net. The Undernet's and the Graveyard's acts draw their [[Guardians|guardians]] from both games' Navis, all twelve of these among them, and there alone Nebula's LarkMan and GridMan.
 
-Both teams, LarkMan and GridMan leave their Navi chips in Guardian Data. BN5's five Darkloids, BlizzardMan, ShadeMan, CloudMan, DarkMegaMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
+Both teams, LarkMan and GridMan leave their Navi chips in Guardian Data. The [[Library]] counts all eighteen of Team ProtoMan’s Navi chips, including ProtoMan and ProtoMan SP shared with BN6. BN5's five Darkloids, BlizzardMan, ShadeMan, CloudMan, DarkMegaMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
 
 ## Souls
 
@@ -110,9 +110,7 @@ Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle
 ## Not moved yet
 
 - BN5's towns, its comps and homepages, and their music.
-- The GBA editions. Double Team DS supplies the Navis, Souls and Navi chips of both teams.
-- Team ProtoMan's Navi chips, and six of BN5's Program Advances that never form.
-- Bass and Nebula Grey, and the DS version's Navis.
+- Six of BN5's Program Advances that never form.
 - Most of BN5's NaviCust programs; SoulT+1 is in.
 
 ## History

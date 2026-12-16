@@ -3275,12 +3275,12 @@ N24_BOARD = ('wait 242; ' + 'press A; wait 20; ' * 8 + 'wait 30; ' + 'press A; w
 N24_TIME_UP = ('wait 150; mash A 700; wait 60; board dark; wait 4; press A; wait 40; press A; wait 270; '
                + 'press START; wait 10; press A; wait 700; ' * 2 + 'press START; wait 10; press A; wait 674; shot; wait 30; shot')
 N24B_SHOTS = [
-    # (Team ProtoMan guarding: DarkProto's card in BN5's Undernet and his slash, Meddy in a HeelNavi's body on
+    # (Team ProtoMan guarding: DarkProto's card in BN5's Undernet and his slash, Meddy's DS sprite on
     # BN5's ACDC Area and her capsules in the fight, the autopilot's walk to each)
     n24_run(['team-darkproto-card', 'team-darkproto'], '--scene emu --seed 3 --run-depth 3 --net-biome x5 --guardian 59 --dev god,quiet,hp=600',
             'wait 1400; shot; wait 1400; shot', N22_AUTO),
     n24_run(['team-meddy-map', 'team-meddy'], '--scene emu --seed 3 --run-depth 3 --net-biome x0 --guardian 64 --dev god,quiet',
-            'wait 1000; shot; wait 1800; shot', N22_AUTO),
+            'wait 1150; shot; wait 1650; shot', N22_AUTO),
     # (their Souls: ProtoSoul held (souls=0x40) and a folder of Sword, UNITE under OK and its picture, MegaMan
     # united, his charged WideSword; MeddySoul (0x800) by Recov10, united, and her two capsules on the second
     # Custom screen, the cursor on the first)

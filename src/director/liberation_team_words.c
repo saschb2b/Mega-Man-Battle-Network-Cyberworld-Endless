@@ -9,9 +9,8 @@
  * swordsman of few words as BN6 gives him. Team ProtoMan's other five, the
  * older net's copies, take a habit from their look as Team Colonel's do:
  * GyroMan a pilot, SearchMan a sniper's few words, NapalmMan a blaster's
- * bang, MagnetMan's poles, Meddy a nurse's care. Each line is his alone (hers,
- * Meddy's), said with his face (the five have none yet: a HeelNavi's body,
- * no face). */
+ * bang, MagnetMan's poles, Meddy a nurse's care. Both teams have speaking
+ * portraits (docs/rom/bn5-ds.md). */
 #include "liberation_team_words.h"
 
 #include <stdio.h>

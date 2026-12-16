@@ -5,10 +5,6 @@
 #ifndef CW_BN5_H
 #define CW_BN5_H
 
-/* The differential's original GBA reference only (docs/rom/bn5-world.md).
- * The DS music bank is packed separately for the playable slot. */
-#define BN5_GUEST_SONGS   0x08155BF4u
-
 #define BN5_TOOLKIT       0x0200A440u /* eToolkit: +0 points at the main mode's index (4 the game, 0x14 its GAME OVER) */
 #define BN5_TOOLKIT_GAMESTATE 0x3C    /* eToolkit +0x3C: the game state */
 #define BN5_GAMESTATE     0x02002940u /* +0 the sub-mode: 4 on the map, 8 a battle beginning, 0xC in battle; +0x1C the battle's record */

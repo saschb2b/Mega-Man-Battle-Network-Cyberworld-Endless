@@ -46,13 +46,12 @@
  * on; and the mission whose HP its Navis have */
 static const int room_of[6] = { 2, 2, 3, 4, 5, 5 };
 static const int mission_of[6] = { 1, 1, 3, 5, 7, 9 };
-/* A Cross Navi's or Team ProtoMan's HP by the act's stage, whom Team
- * Colonel's BN5 never sends (its table holds its own six alone): the
- * median of its six's at the stage's mission, the mean of the middle two,
+/* A Cross Navi or a member of Team ProtoMan keeps Team Colonel's
+ * median HP at the stage's mission, the mean of the middle two,
  * derived from BN5_LIB_NAVI_HP (missions 1-9: 300, 300, 300, 300, 350,
  * 400, 500, 600, 700) and kept as numbers, so a run on BN6's ROM alone has
  * them too (docs/game/liberation/building/cross-navis-team.md, Without
- * BN5's ROM) */
+ * BN5's ROM). The DS rows are for reference only (docs/rom/bn5-ds.md). */
 static const int cross_hp[6] = { 300, 300, 300, 350, 500, 700 };
 static int bodies[LIB_TEAM];   /* each Navi's list-6 number (MegaMan's own), as the team was made */
 static int saved_hp, saved_max;   /* MegaMan's while a teammate fights */

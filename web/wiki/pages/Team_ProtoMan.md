@@ -12,7 +12,7 @@ infobox:
   Game: Battle Network 5 (Double Team DS's ROM)
   Navis: MagnetMan, GyroMan, SearchMan, NapalmMan, Meddy, DarkProto
   Met: From act 2, in their partners' areas; in acts 5 and 6's pool
-  Leave: Their Soul, and a chip of its kind
+  Leave: Their Soul and their Navi chip
   Since: {{v|0.24.0}}
 ---
 **Team ProtoMan** is the team of Battle Network 5's other version, and in a [[Run|run]] its six Navis are [[Guardians|guardians]]. The [[Battle_Network_5|Double Team DS]] cartridge supplies both teams. Each partner can guard an area and give a [[Souls|Soul]].
@@ -69,7 +69,7 @@ With Team Colonel's six that makes twelve Souls of twelve kinds, so no chip ligh
 
 ## On a dark board
 
-A held Soul's Navi joins the team of a [[Liberation_Missions|Liberation Mission]] with his own command: ProtoMan's WideSwrd, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm and MagnetMan's MagnetBarrier. Meddy has none of her own yet. The board's ProtoMan stands in BN6's own body, the other five in a HeelNavi's.
+A held Soul's Navi joins the team of a [[Liberation_Missions|Liberation Mission]] with his own command: ProtoMan's WideSwrd, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm and MagnetMan's MagnetBarrier. Meddy has none of her own yet. The board's ProtoMan stands in BN6's own body, the other five in their own Double Team DS sprites.
 
 ## History
 

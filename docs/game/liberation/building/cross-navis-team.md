@@ -167,10 +167,10 @@ SearchMan PanelSearch, NapalmMan Napalm, MagnetMan MagnetBarrier; Meddy
 none yet, below); a Cross Navi of the same element keeps the one he was
 lent, so the command rule's spot serves both and the pick chooses between
 their battles. His board HP is a Cross Navi's, the median of BN5's six at
-the stage, as Team Colonel's ROM's table (`BN5_LIB_NAVI_HP`) holds its own
-six alone; his battle is MegaMan in his Soul, committed at the first OK as
-Team Colonel's are, its weakness his Soul's element's (NapalmSoul Aqua,
-MagnetSoul Wood).
+the stage. The owner kept that rule after all [twelve original HP
+rows](../../../rom/bn5-ds.md#liberation-hp-reference) were verified. The first OK
+commits MegaMan to fighting in that Navi's Soul. Its element sets the
+weakness, so NapalmSoul is weak to Aqua and MagnetSoul to Wood.
 
 Each stands and speaks as a guardian of ours (`lib_navi_guardian`).
 ProtoSoul is the real ProtoMan's ([The rival](../../rival.md), The
@@ -178,12 +178,9 @@ netbattle): he stands, walks and speaks in BN6's own sprite and face (list
 6 and mugshot 0x3B, the rival's), as the Cross Navis stand in theirs. His
 lines, in `liberation_team_words.c`, are BN6's ProtoMan's habit, a stern
 swordsman of few words ([Voice](../../../voice/rules.md#protoman)): curt
-with his rival, on Chaud's word. Team Colonel's ROM has no overworld
-sprite or face of the other five (its lists 6 and 8 at 0x40-0x44 one
-placeholder each, [BN5's Liberation Missions](../../../rom/liberation.md),
-Team ProtoMan's bodies), so they take their guardians' (navis 59-64): a
-HeelNavi's body and no face, as Nebula's LarkMan and GridMan stand on
-their arenas. Their lines take a habit from their look, as Team Colonel's
+with his rival, on Chaud's word. The other five share their
+guardians' [Double Team DS bodies and faces](../../../rom/bn5-ds.md#bodies-and-dialogue)
+through `lib_navi_sprite`. Their lines take a habit from their look, as Team Colonel's
 do: GyroMan a pilot, SearchMan a sniper's few words, NapalmMan a blaster,
 MagnetMan's poles, Meddy a nurse.
 

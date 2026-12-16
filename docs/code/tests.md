@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
 
 | Path | Contents |
 | --- | --- |
+| `tests/xdiff/chip_team_*.json` | Compare the sixteen [Team ProtoMan chip attacks](../rom/bn5-ds.md#chips-and-battle-code) with their original routines for 300 fight frames each, including the DS variants in dark mode. |
 | `tests/scenarios/home_archive.py`, `online_week.py` | Check the [Chip Archive](../game/meta/archive.md) after a Guardian, across two CONTINUEs, through Send all, individual picks, food reserves, gift steps and Auto off. The weekly dive checks the desk stays closed. |
 | `tests/scenarios/home_pet.py` | Exercise the [PET](../game/pet.md), including collecting a song on a layer, listening through KeyItem, resuming in place and keeping the picture setup out of the collection. |
 | `tests/scenarios/extras_crosstalk.py` | [Crosstalk](../game/crosstalk.md) at a fork, three field cuts, the caches, both relay orders, the combined battle, the award and CONTINUE without a radio. `tests/test_core.c` checks the roll, the map and every eligible pair. |

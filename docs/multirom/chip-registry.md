@@ -1,14 +1,14 @@
 ---
 type: Engine Mechanism
 title: "The chip registry"
-description: "BN5's 283 chips in BN6's chip tables grown to 1024 (`src/core/xchips_registry.c`, `chips.c`): a chip both games name stays BN6's, the rest take free ids, with placeholders without BN5's ROM and the pack extended in EWRAM."
+description: "BN5's 303 chips in BN6's chip tables grown to 1024 (`src/core/xchips_registry.c`, `chips.c`): a chip both games name stays BN6's, the rest take free ids, with placeholders without BN5's ROM and the pack extended in EWRAM."
 tags: [multirom, bn5]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T15:15:06Z }
 ---
 
 # The chip registry
 
-Issue #82's C1, the ground call 4 stands on: Team Colonel's chips in
+Issue #82's C1, the ground call 4 stands on: both teams' chips in
 BN6's own chip tables, so the pack, the folder, the Custom screen and
 BN6's battles take them by their ids as they take BN6's, the same ids at
 every boot, with BN5's ROM or without it. What is registered is the
@@ -25,12 +25,12 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   names its twin, the BN6 chip whose family, subfamily and lock-on its
   record takes, its parameters BN4's: Invis, on Invisibl's, the first
   (`bn4_chip_invis`).
-- **The registry** (`src/core/xchips_registry.c`, numbers only): 283 of
+- **The registry** (`src/core/xchips_registry.c`, numbers only): 303 of
   BN5's chips, each with its id in BN6's tables and how it comes in. One
-  chip per name: the 116 BN6 has by name are BN6's own (its id, record
+  chip per name: the 118 BN6 has by name are BN6's own (its id, record
   and code), and so are three its US release names otherwise (Attck+10
   and Attck+30, BN6's Atk+10 and Atk+30, which BN6's hand merges into the
-  chip before them by their ids; PitHoky, BN6's PitHocky). The other 164
+  chip before them by their ids; PitHoky, BN6's PitHocky). The other 182
   take ids of their own: BN6's records no chip uses (203-220, 291-300,
   314 and 350-367: blank-named, named by none of its tables, docs/
   [The chip registry and BN5's chips' code](../rom/chips-code.md), The chip registry) and 411-510, past its 411 records (511 held, no chip's, `XREG_HELD`: the id whose Library flag a chip past 511 sets in BN6's block of them; [BN4's chips in a run](bn4-chips.md), Past 511).
@@ -64,6 +64,12 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   BN6's own by name (382-384), WhiCapsl's icon and picture BN5's in the
   image, where Gregar's record shows IceCube's (`chips.c`'s
   `art_borrowed`).
+  [Double Team DS](../rom/bn5-ds.md#chips-and-battle-code) adds ids
+  748–762 for GyroMan, NapalmMan, SearchMan, MagnetMan and Meddy, three
+  consecutive versions each (V1, SP, DS), then 763 for ProtoMan DS.
+  BN5 records 239 and 240 use Gregar's 224 and 226. BN4 keeps 736–747
+  and its own SearchMan records. The registry now has 118 SAME, 3 ALIAS,
+  145 MOVED, 8 RECORD, 7 DARK, 20 PA and 2 CAPSULE rows.
   A row of its own keeps its codes, library type and MB: what its
   placeholder needs. The pairs were made by name from both ROMs, which
   their SHA-1s fix; the unit tests hold the table to its rules
@@ -198,9 +204,9 @@ player's Pack; [the routine](../rom/chips-code.md), A name's cells). BN6's
 own names keep to eight, its version marks one glyph each (JudgeMn[EX]).
 BN5 writes its DS mark as one glyph too, which BN6's font lacks, so the
 install spells it D and S (`src/core/rom.c`'s `xrom_text_bn6`), and BN5's
-twelve DS Navi chips came to nine cells; every other moved name, BN5's and
+seventeen DS Navi chips came to nine cells; every other moved name, BN5's and
 BN4's, is eight or fewer (a scan of the registries' names in the three ROMs,
-21 November 2026). `src/core/xchips_cells.c` cuts a name past eight as the
+checked again on 17 December 2026). `src/core/xchips_cells.c` cuts a name past eight as the
 install writes it into BN6's archives, so the Pack, the Folder, the Custom
 screen, a shop, a trade, the results and the Library all show the cut name;
 the pairing by name still reads the games' own names. A cut is the series'
@@ -209,6 +215,11 @@ A chip's name in eight cells), else the smallest:
 
 | BN5's chip | In BN6's lists | The cut |
 | --- | --- | --- |
+| 226 GyroManDS | GyroMnDS | Keep the name and version in eight cells |
+| 229 NaplmMnDS | NaplmMDS | As above |
+| 232 SerchMnDS | SrchMnDS | As above |
+| 235 MagntMnDS | MagntMDS | As above |
+| 241 ProtoMnDS | ProtoMDS | As above |
 | 244 NumbrMnDS | NumbMnDS | BN4 Red Sun's own name of it (its chip 244) |
 | 247 ColonelDS | ColonlDS | the smallest: Colonel's last vowel |
 | 250 ShadoMnDS | ShadoMDS | "Mn" as "M" before the mark, as BN4 writes ProtoMDS (its 241) |

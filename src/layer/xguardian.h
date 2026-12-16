@@ -59,10 +59,10 @@ int guardian_weakness(int navi);
  * his SP from the fourth (where BN6's give EX or SP: BN5 and BN4 have no
  * EX) where it plays in BN6's battles, else his V1; BN4's where his own
  * sits out, his BN6 kin's (xguardian_bn4_kin); its code into *code (the
- * folder's where the chip has it, else its *, else its first); 0 none. Team ProtoMan's, whose Navi chips are not
- * registered yet, give one of BN6's chips of his Soul's kind in its place (docs/game/team-protoman.md, The build) */
+ * folder's where the chip has it, else its *, else its first); 0 none.
+ * Both BN5 teams follow this rule (docs/game/team-protoman.md). */
 int xguardian_chip(int navi, int depth, int *code);
-/* Whether BN6 chip `chip` is one of BN5's Navi chips of the six or BN4's of
+/* Whether BN6 chip `chip` is a Navi chip of either BN5 team or BN4's of
  * its proved (V1, SP, DS: a guardian's reward row holds his) */
 bool xguardian_navi_chip(int chip);
 

@@ -118,7 +118,7 @@ Measured from the three ROMs and the registry by `tools/library_pages.py
 | Page | StdChip | MegaChip | GigaChip | All | Of them BN6's by name |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | BN6 | 200 | 39 | 10 | 249 | all |
-| BN5 (Team Colonel) | 180 of its 180 | 57 of its 60 | 4 of its 7 | 241 | 104 (85, 16, 3) |
+| BN5 (Double Team DS) | 180 | 75 | 4 | 259 | 106 (85, 18, 3) |
 | BN4 (Red Sun) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 | 78 (61, 14, 3) |
 
 The BN4 row is 12 November 2026's, read from the registry on dev as
@@ -129,7 +129,10 @@ them, and FirePlus, which plays and a run hands out, has no number in
 BN4's Library and so no slot: a run can hand out 77 of BN4's own. `--report` counts the table's slots
 (274 for BN4), not which of them play.
 
-BN5's other 137 are the registry's own that play (95, 41, 1). BN4's other
+The BN5 row was checked again on 17 December 2026. All eighteen of
+Team ProtoMan's Navi chips count. ProtoMan and ProtoMan SP fill the
+same slots in the player's collection as Gregar's copies. BN5's other
+153 are the registry's own that play (95, 57, 1). BN4's other
 36 are BN5's own of its name (26, 9, 1). BN4's own 160 chips (99, 56, 5)
 have their slots in the table by the registry's rows (ids 527 on), and
 those that play are listed (Invis the first; 98 with the Program Advances
@@ -141,8 +144,8 @@ the page as it comes to play (since 12 November
 run](../../multirom/bn4-chips.md), unit 7); LifeAura's slot is
 BN6's LifeAur's, one chip under two spellings (the owner's call) ([BN4's chips in a run](../../multirom/bn4-chips.md)),
 towards 186, 79 and 9. The slots the
-pages lack are the chips no run has an id for (Team ProtoMan's Navi chips,
-the Gigas the registry leaves out) and those that sit out.
+pages lack are the chips no run has an id for (including the Gigas
+the registry leaves out) and those that sit out.
 
 ## The order and the numbers
 
@@ -160,8 +163,8 @@ BN5's 5 Vulcan1, 8 Spreader, 9 MrkCan1, 12 Pulsar1, 15 TankCan1, 18
 WideSht1, 21 ElcReel1, 70 AirHoc, BN4's 5 Vulcan1, 9 HeatShot, 12 Bubbler,
 none of which is the chip's id (AirHoc is id 5).
 
-A chip's number is its place in its class among the chips of the version
-read (Team Colonel, Red Sun). The other version's chips are left out of
+A chip's number is its place in its class among the chips of the reference
+order (Team Colonel, Red Sun). The other version's chips are left out of
 that count: its Megas by bit 0 of the record's +0x16 (its six Navis'
 chips and two more, 20 in each game), its Gigas by their version mark
 there ([Chips, folders and the Library](../../rom/chips.md), The Gigas'
@@ -169,7 +172,8 @@ version marks: bit 2 Team ProtoMan's and Red Sun's, bit 3 Team Colonel's
 and Blue Moon's). That numbers Team Colonel's Megas 1 to 60, ending at
 DjangoDS, and Red Sun's Gigas 1 to 5 from RedSun. Those of the other
 version a run has a chip for follow the class's own, numbered on (Blue
-Moon's ProtoMan is BN4's Mega 61).
+Moon's ProtoMan is BN4's Mega 61). Double Team DS keeps the existing
+numbers and appends Team ProtoMan's eighteen Megas at 61–78.
 
 Assumed, not verified in the games: that each version's Library numbers
 its Megas and Gigas so (MMKB's pages were read word for word over the

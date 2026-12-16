@@ -80,6 +80,6 @@ infobox:
 
 ## ギャラリー
 
-![アリーナで。ヒールナビの体で立ちます](shots/team-meddy-map.png)
+![秋原エリアのアリーナに立つメディ](shots/team-meddy-map.png)
 ![メディソウルのロックマン](shots/soul-meddy.png)
 ![カスタム画面の、メディソウルのカプセル](shots/soul-meddy-capsules.png)

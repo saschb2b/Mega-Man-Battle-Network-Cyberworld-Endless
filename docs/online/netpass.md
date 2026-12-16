@@ -17,9 +17,8 @@ read and the week's ranking. Three things need **the full set**, every
 ROM this build supports for online play: the Arena (a NetBattle, and
 watching one), Trade Central (a trade, and posting or answering a trade
 board offer) and the week's DeepNet dive (the greeter's offer and the
-dive's post to the Board). The set is BN6's ROM, one US BN5 cartridge (Team Colonel or
-[Double Team DS](../rom/bn5-ds.md)) and,
-from protocol v17, one US BN4 ROM (Red Sun or Blue Moon), defined in a table
+dive's post to the Board). From protocol v35 the set is Gregar (USA),
+[Double Team DS (USA)](../rom/bn5-ds.md) and one US BN4 ROM (Red Sun or Blue Moon), defined in a table
 (`src/online/netpass.c`). A future game is one entry there: the stamps
 that need it go back to open until a player has it in, which the release
 notes and the site announce ahead ([A game joins the set](#a-game-joins-the-set),
@@ -217,8 +216,8 @@ cannot use.
 **A pass is full when every game of the set that the system can read is
 in** (protocol v18). On every system with room for all of them that is
 the full set as before, BN6's, BN5's and BN4's ROMs. On a system that
-reads one extra ROM at most (`netpass_one_extra`) it is BN6's and one of
-either US BN5 or BN4 edition.
+reads one extra ROM at most (`netpass_one_extra`) it is Gregar plus
+Double Team DS, Red Sun or Blue Moon.
 
 **No system of this build is one any more.** The New 3DS was, until
 0.24.0; since 25 November 2026 it reads both ROMs
@@ -253,7 +252,9 @@ game without BN4's ROM, as ever. The server holds the same line
 chip of a game either side lacks is refused with NOTICE 19
 (`notice_ground`), an answer's ending the trade for both. Whose game a
 chip is goes by the wire's numbers on both sides: BN4's own from
-`bn4_chip_first` (527), BN5's past `bn6_chip_last` and on BN6's blank
+`bn4_chip_first` (527) except for BN5's Team ProtoMan chips at 748–763.
+Check this exception first on both client and server. BN5 also owns
+the earlier chips past `bn6_chip_last` and on BN6's blank
 records, the rest BN6's and every game's.
 
 **Why the week's dive stays shut.** The dive is the same net only for
@@ -331,7 +332,7 @@ Protocol v17 adds BN4 Red Sun: HELLO carries its game code and SHA-1
 after BN5's (all zeros without it, ERROR 15 for another), the server
 keeps it as `roms_bn4` (bit 5 of SNAPSHOT's byte, clear of its busy and
 link bits) and `roms_full` is both bits. A chip of BN4's own (from
-`bn4_chip_first`, 527) is left out of the BOARD of a game without BN4's
+`bn4_chip_first`, 527, except for BN5's 748–763 from v35) is left out of the BOARD of a game without BN4's
 ROM, as BN5's is of a game without BN5's.
 
 Which chips cross ([BN4's chips in a run](../multirom/bn4-chips.md),

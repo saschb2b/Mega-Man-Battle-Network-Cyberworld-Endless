@@ -323,6 +323,16 @@ NetBattle and weekly crew battle passed on the local server.
 [The method and limits](../rom/bn5-ds.md#in-play) distinguish these
 checks from an assertion of identical presentation.
 
+**Verified on 17 December 2026** with the same US cartridges. The
+[DS file and battle checks](../rom/bn5-ds.md) now cover 469 relocated
+code ranges and all 18 Team ProtoMan Navi chip records. Sixteen have
+their own attacks in the registry and two share Gregar's. The DS file
+table supplied the five missing bodies and portraits. Comparing the
+rendered objects in 291 portrait frames verified the conversion for
+rest, blinking and speech. All twelve Soul faces and palettes matched.
+The twelve Liberation HP rows give identical values in pairs for all
+nine missions. The owner kept the existing median rule for Team ProtoMan.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s
