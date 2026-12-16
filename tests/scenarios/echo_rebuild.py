@@ -8,7 +8,7 @@ ARRIVE = [('do', 'wait 130; mash A 560; wait 30'), ('repeat', 'mash A 60; wait 3
           ('until', 'held=none', 600)]
 OPEN = [*ARRIVE, ('expect', 'echo=trace'), ('do', 'battle'), ('until', 'phase=custom', 1200),
         ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>5', 600)]
-WIN = [('do', 'wipe; wait 60'),
+WIN = [('do', 'hold SELECT 4; hold SELECT+R 4; wait 6; ' + 'press DOWN; ' * 4 + 'press A; wait 60'),
        ('until', 'phase=results', 600)]
 ASK = [('repeat', 'press A; wait 14', 'choice=2/2', 80), ('expect', 'echosignal=ask')]
 CONTINUE = [
@@ -31,8 +31,25 @@ def pair(signal, escort):
     ]
 
 
+# Clear the other battles for the long walk. The escort checks above
+# leave their actual HP intact, so the two tests use separate runs.
 MANY = {
-    'trace': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 17 --dev god,onehit,hp=1000',
+    'memory': dict(START='--scene emu --seed 1 --run-depth 2 --dev fragile', STEPS=[
+        *ARRIVE, ('expect', 'echo=none'), ('do', 'foes 01@52 01@41 01@63'),
+        ('until', 'phase=custom', 1200),
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+        ('until', 'doing=gameover|scene=title', 3000),
+        ('repeat', 'press A; wait 60', 'scene=title', 30), ('expect', 'ended=deleted'),
+        ('restart', '--scene emu --seed 3 --run-depth 2 --dev quiet'), *ARRIVE,
+        ('expect', 'echo=stop'), ('expect', 'echosteps=0'), ('expect', 'echosignal=none'),
+        ('do', 'by exit; wait 60'), ('until', 'layer=3', 900), ('expect', 'echo=step'),
+    ]),
+    'gentle': dict(START=START + ' --setup endless,0,0,4', STEPS=[
+        *ARRIVE, ('expect', 'echo=none'), ('expect', 'echosignal=none'),
+    ]),
+    'second-nest': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 38 --dev quiet,god,wipe,hp=1000',
+                        STEPS=[('until', 'guardian~beaten', 15000), ('until', 'echo=core', 8000)]),
+    'trace': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 17 --dev god,wipe,hp=1000',
                   STEPS=[('until', 'echosteps=24', 4000), ('until', 'layer=20', 35000),
                          ('expect', 'echosteps=24'), ('expect', 'echo=trace'),
                          ('until', 'layer=21', 9000), ('expect', 'echo=near'),

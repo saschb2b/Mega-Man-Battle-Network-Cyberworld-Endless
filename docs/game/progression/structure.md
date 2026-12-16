@@ -495,8 +495,10 @@ and can never block the walk.
   MegaMan, even if the player reaches the guardian without a virus fight.
   A first ordinary fight here takes the family's pincer where one fits.
   The guardian keeps its own battle.
-- **The second Nest.** On the way out the two walk in step. Then the
-  copy turns on its own.
+- **The second Nest.** Dad picks up a signal from the core. Lan answers
+  both MegaMen, even if the data broke. On the way out the two walk in
+  step until the copy stops and looks back. The next Net answers Lan
+  twice.
 
 The [encounter rules](encounter-groups.md#the-pair-after-a-rebuild) apply
 to the first act after each Nest on the main path of a personal Endless

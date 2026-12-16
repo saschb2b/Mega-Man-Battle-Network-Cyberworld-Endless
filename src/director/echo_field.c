@@ -18,7 +18,7 @@
 enum { SAMPLE = 5, DELAY = 24 };
 typedef struct { int x, y, face; } Point;
 static struct {
-	int scene, frame, sample, history, moved;
+	int scene, frame, sample, history, moved, pulse;
 	Point prev, past[DELAY];
 	int x, y, pose, alpha;
 	bool ready, moving;
@@ -67,6 +67,9 @@ static Point trace(void) {
 }
 
 static Point follow(Point p, int delay) {
+	/* Leave the other MegaMan one step ahead. He stops and looks back
+	 * even if the player keeps walking. */
+	if (!delay && F.moved >= 10) return (Point){ F.prev.x + 29, F.prev.y - 9, 5 };
 	int k = F.history % DELAY;
 	Point q = F.history >= delay && delay ? F.past[(F.history - delay) % DELAY] : p;
 	F.past[k] = p;
@@ -74,11 +77,8 @@ static Point follow(Point p, int delay) {
 	F.moving = F.history > 1 && (F.prev.x != q.x || F.prev.y != q.y);
 	if (F.moving) ++F.moved;
 	F.prev = q;
-	/* On the way out of the second Nest the command reaches both.
-	 * The copy's next turn is its own. */
-	if (!delay && F.moved > 10) q.face = 5;
-	q.x += delay ? 43 : 29;
-	q.y -= delay ? 14 : 9;
+	q.x += delay ? (delay == DELAY ? 53 : 39) : 29;
+	q.y -= delay ? 15 : 9;
 	return q;
 }
 
@@ -104,8 +104,10 @@ static Point place(int scene, Point p) {
 		F.moving = t >= 30 && t < 46;
 	} else if (scene == ECHO_TRACE) {
 		Point d = trace();
-		q.x += 61 + d.x;
-		q.y += d.y - 13;
+		/* Keep the island clear of the walkway out of the first room. */
+		bool right = D.start_face == 1 || D.start_face == 3;
+		q.x += (right ? -72 : 72) + d.x;
+		q.y += d.y - 17;
 		q.face = d.face;
 	} else return follow(p, scene == ECHO_CLOSE ? DELAY : scene == ECHO_TOGETHER ? 6 : 0);
 	return q;
@@ -115,24 +117,29 @@ static int camera(unsigned scroll, int point) {
 	return point + (int)((scroll - (unsigned)point + 128u) & 255u) - 128;
 }
 
+/* The greeting holds the last pose. At the second Nest the same
+ * clock waits for the player's first step, however long that takes. */
+static bool showing(int scene, bool chat) {
+	if (scene == ECHO_TRACE && (D.echo.signal == ECHO_BROKEN || D.echo.signal == ECHO_LOST)) return false;
+	bool hold = chat || (scene == ECHO_CORE && !F.moved);
+	if (D.echo.ticks < (hold ? 150 : 300)) ++D.echo.ticks;
+	F.frame = D.echo.ticks;
+	F.pulse = (F.pulse + 1) % 64;
+	return scene == ECHO_STOP || F.frame < 300;
+}
+
 void echo_field_update(int scene) {
 	F.ready = false;
+	D.echo.face = emu_read8(BN6_PLAYER_FACING) & 7;
+	bool recording = (run.depth - 1) % CYCLE_LAYERS == 16 && D.echo.count < ECHO_STEPS;
+	if (!scene && !recording) return;
 	if (emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING)) return;
-	int face = emu_read8(BN6_PLAYER_FACING) & 7;
-	D.echo.face = (uint8_t)face;
-	bool chat = talk_busy() || emu_read8(BN6_CHATBOX);
-	if (!scene && (run.depth - 1) % CYCLE_LAYERS != 16) return;
-	int x = bn6_player_x(), y = bn6_player_y();
-	Point p = { x + y, (y - x) / 2 - bn6_player_z(), face };
-	if (!scene) {
-		if (!chat) record(p);
-		return;
-	}
 	if (F.scene != scene) { echo_field_begin(); F.scene = scene; }
-	if (D.echo.ticks < 300 && (!chat || D.echo.ticks < 150)) ++D.echo.ticks;
-	F.frame = D.echo.ticks;
-	if (scene == ECHO_TRACE && (D.echo.signal == ECHO_BROKEN || D.echo.signal == ECHO_LOST)) return;
-	if (scene != ECHO_STOP && F.frame >= 300) return;
+	bool chat = talk_busy() || emu_read8(BN6_CHATBOX);
+	int x = bn6_player_x(), y = bn6_player_y();
+	Point p = { x + y, (y - x) / 2 - bn6_player_z(), D.echo.face };
+	if (recording && !chat) record(p);
+	if (!scene || !showing(scene, chat)) return;
 	Point q = place(scene, p);
 	uint8_t io[32];
 	emu_read_bytes(0x04000000u, io, sizeof io);
@@ -172,11 +179,13 @@ void director_draw_echo(void) {
 	int n = sprite_frame_count(s, F.pose), frame = n ? F.frame / 5 % n : 0;
 	int old = gfx_obj_alpha;
 	gfx_obj_alpha = a;
-	sprite_draw_frame(s, F.pose, frame, x + 2, y, false, SPRITE_WHITE, FX_GHOST | FX_NO_SHADOW);
+	sprite_draw_frame(s, F.pose, frame, x - 1, y - 1, false, SPRITE_WHITE, FX_NO_SHADOW);
+	sprite_draw_frame(s, F.pose, frame, x + (F.pulse < 6 ? 4 : 1), y, false, SPRITE_WHITE, FX_GHOST | FX_NO_SHADOW);
+	gfx_obj_alpha = a * 4 / 5;
 	sprite_draw_frame(s, F.pose, frame, x, y, false, 0, FX_NO_SHADOW);
 	gfx_obj_alpha = old;
 	for (int i = 0; i < 3; ++i) {
-		int k = (F.frame / 2 + 11 * i) % 32;
+		int k = (F.pulse / 2 + 11 * i) % 32;
 		fill_rect(x - 12 + i * 9, y - k, 6, 1, rgba(115, 255, 255, a * 2 / 3));
 	}
 	gfx_clip(NULL);

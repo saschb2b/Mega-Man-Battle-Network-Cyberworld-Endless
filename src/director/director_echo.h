@@ -27,6 +27,7 @@ void echo_encounter(Encounter *e);
 void echo_battle_end(bool won);
 void echo_update(void);
 bool echo_pending(void);
+bool echo_core(void);
 int echo_signature(void);
 void echo_describe(FILE *f);
 void echo_field_begin(void);

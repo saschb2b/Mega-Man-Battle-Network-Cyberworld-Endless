@@ -107,10 +107,17 @@ static void answer(void) {
 	E.asking = talk_ask(echo_received(E.front, E.ground), FACE_MEGAMAN, echo_question(), LAYER_ECHO_FLAG);
 }
 
+bool echo_core(void) {
+	return E.here && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
+}
+
 void echo_update(void) {
 	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic()) return;
 	if (E.rebuilt && E.beat == ARC_ALONE) answer();
-	if (run.depth == 2 * CYCLE_LAYERS && boss_done() && !D.after_call) E.scene = ECHO_CORE;
+	if (E.scene != ECHO_CORE && echo_core() && boss_done() && !D.after_call) {
+		E.scene = ECHO_CORE;
+		D.echo.ticks = 0;
+	}
 	echo_field_update(E.scene);
 }
 
