@@ -1194,7 +1194,7 @@
 08140038 soult_1
 0814C9FC mp2k_library
 08155A74 BN5_MPLAYS
-08155BF4 XRomLayout.song_table
+08155BF4 BN5_GUEST_SONGS
 081D774A bn5_sea_submerge.image
 081D778C bn5_sea_submerge.image_2
 0823158C bn5_cangard.lz77

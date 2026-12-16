@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-17
+* **Update**: rom/bn5-ds.md (both teams, portrait conversion, HP reference and battle checks), research/sources.md (DS verification), multirom/status.md (one BN5 cartridge), multirom/chip-registry.md (sixteen new attacks and two shared chips), game/team-protoman.md (the owner's chip and HP decisions), game/bosses/bn5-navis.md (guardian art and rewards), game/liberation/building/cross-navis-team.md (talking portraits and median HP), game/meta/library.md (eighteen more MegaChips), online/netpass.md (v35 cartridge and chip checks), code/tools.md (loader checks), code/tests.md (new chip comparisons), engine/recomplauncher.md (DS cartridge), GUIDE.md (player setup).
+
 ## 2026-12-16
 * **Update**: code/tools.md (the trailer's one-bar chapter introductions, 4x gameplay and paired recap).
 * **Update**: code/tools.md (the homepage artwork, chapter menu and maker’s note in trailers from 0.29.0).

@@ -3,7 +3,7 @@ type: Feature
 title: "The NetPass"
 description: "The NetPass (issue #131, `src/online/netpass.c`): the full set of ROMs, BN6's, BN5's and BN4's (protocol v17), that opens the Arena, trades and the DeepNet dive, its four stamps, its screen, the stamp moment, a game joining the set, the full pass of a system with room for one game (protocol v18: it trades on the pair's common ground) and protocol v9's NOTICE 28."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
 ---
 
 # The NetPass

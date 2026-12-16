@@ -81,8 +81,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-16",
-  "previous": "2026-12-15",
+  "updated": "2026-12-17",
+  "previous": "2026-12-16",
   "features": [
     {
       "name": "Net Square",
@@ -303,9 +303,9 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "name": "Double Team DS as a BN5 source",
       "state": "works",
-      "now": "The verified US DS cartridge fills the BN5 slot. All 454 CRC-checked sources, 424 chip parameter records and 60 net map reads match. Mixed saves, NetBattles and weekly crew battles passed.",
+      "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library.",
       "left": "The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "link": "../rom/bn5-ds.md",
       "state_text": "Works"
     }
@@ -313,23 +313,19 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "decisions": [],
   "since": [
     {
-      "date": "2026-12-16",
-      "what": "Both US BN4 editions can supply a run. The two-ROM comparison checks the shared battle recipes, tables and edition-specific bracket."
-    },
-    {
-      "date": "2026-12-16",
-      "what": "Enabled Double Team DS in the BN5 slot after comparing the prepared inputs, saves and mixed online battles."
-    },
-    {
-      "date": "2026-12-16",
-      "what": "Measured Double Team DS against Team Colonel. The playable BN5 slot stays GBA-only until full parity."
-    },
-    {
-      "date": "2026-12-16",
-      "what": "Armadill, OldStov and Quaker in Gregar USA. Verified the curls, rolling loops, door, flame, smoke, lift and landing in sprite list 1 and single-foe battles. Named in bn6_families.h and timed in docs/rom/virus-families.md for the Virus Den."
+      "date": "2026-12-17",
+      "what": "Made Double Team DS the only BN5 cartridge, converted talking portraits and added both teams' sprites, Soul faces and Navi chips."
     }
   ],
   "experiments": [
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-17",
+      "name": "Both teams through the DS loader and the battle differential",
+      "result": "Five more field sprites, twelve Soul portraits and palettes, and every visible object across 291 dialogue frames matched the DS files. All 16 new attacks passed 300 fight frames each. Each of six HP pairs agreed across all nine missions.",
+      "meaning": "Dialogue requires three scripts sharing one tile bank. The DS cartridge supplies both teams. The owner kept median board HP and gave both teams the same chip rules.",
+      "link": "../rom/bn5-ds.md"
+    },
     {
       "feature": "BN4 Red Sun's ROM",
       "date": "2026-12-16",

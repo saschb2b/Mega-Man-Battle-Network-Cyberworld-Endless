@@ -3,7 +3,7 @@ type: Feature
 title: "RecompLauncher"
 description: "How RecompLauncher sets the game up and starts it from recomplauncher.json at the top of each desktop release: the player's BN6 ROM (and BN5's and BN4's, optional) checked by game code and CRC32 and passed as --rom and --xrom, the data folder as {data}, Options' display, sound and fast forward on the launcher's page, the saves it backs up, and what the game leaves to the launcher when RECOMPLAUNCHER=1 (its own updates, the ROMs screen, the menu entry and Steam offer)."
 tags: [engine, platforms, launcher, release]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
 ---
 
 # RecompLauncher
