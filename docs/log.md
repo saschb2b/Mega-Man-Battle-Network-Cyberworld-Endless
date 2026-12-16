@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: code/tools.md (the trailer's one-bar chapter introductions, 4x gameplay and paired recap).
 * **Update**: code/tools.md (the homepage artwork, chapter menu and maker’s note in trailers from 0.29.0).
 * **Update**: rom/bn5-ds.md (verified adapter, sound and cross-edition play), research/sources.md (cartridge checks), multirom/status.md (one BN5 slot), multirom/music.md (DS conversion), engine/zipped-roms.md (DS import), online/netpass.md (BN5 stamp), online/arena/what-runs.md (shared audio rows), GUIDE.md (editions and import), code/core.md (loader), code/emu.md (addresses), code/tools.md (paired checks), code/site-and-media.md (DS cartridge).
 * **Add**: rom/bn5-ds.md (the DS cartridge measured against Team Colonel and what parity requires), multirom/status.md (the BN5 slot stays GBA-only), research/sources.md (the comparison's limits), code/emu.md (DS header fields), code/tools.md (the repeatable comparison).
