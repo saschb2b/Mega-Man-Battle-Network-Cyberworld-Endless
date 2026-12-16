@@ -1,6 +1,6 @@
 ---
 title: Park Area
-summary: BN4's Park Area stands in for Green Area with Red Sun's ROM beside BN6's: pink walkways, peach platforms and orange roads, and WoodMan as its guardian in half the runs.
+summary: BN4's Park Area stands in for Green Area with either US BN4 ROM beside BN6's: pink walkways, peach platforms and orange roads, and WoodMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-park-road.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 4
   Acts: 2 and 3
   Stands in for: [[Green_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
   Layouts: Ladder, Route (Green Area's)
   Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: WoodMan; else Green Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**Park Area** of Battle Network 4 stands in for [[Green_Area]], once *Mega Man Battle Network 4: Red Sun* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Oran_Area|BN5's Oran Area]] can stand there too.
+**Park Area** of Battle Network 4 stands in for [[Green_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Oran_Area|BN5's Oran Area]] can stand there too.
 
 ## In a run
 

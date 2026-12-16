@@ -1,6 +1,6 @@
 ---
 title: Net countries
-summary: The net of far countries of BN4 stands in for Sky Area with Red Sun's ROM beside BN6's: green floors and cream framed platforms, and ThunderMan or WindMan as its guardian in half the runs.
+summary: The net of far countries of BN4 stands in for Sky Area with either US BN4 ROM beside BN6's: green floors and cream framed platforms, and ThunderMan or WindMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-countries.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 4
   Acts: 3; 4 in the [[Endless_Net|endless net]]
   Stands in for: [[Sky_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
   Layouts: Hub, Route (Sky Area's)
   Set pieces: Rush's gaps, Link Navi obstacles, purple Mystery Data, arrow lanes, invisible paths
   Guardians' pool: ThunderMan, WindMan; else Sky Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-The **Net countries**, Battle Network 4's net of far countries, stand in for [[Sky_Area]], once *Mega Man Battle Network 4: Red Sun* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[SciLab_Area|BN5's SciLab Area]] can stand there too.
+The **Net countries**, Battle Network 4's net of far countries, stand in for [[Sky_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[SciLab_Area|BN5's SciLab Area]] can stand there too.
 
 ## In a run
 

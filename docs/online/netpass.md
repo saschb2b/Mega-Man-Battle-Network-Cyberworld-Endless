@@ -18,7 +18,7 @@ ROM this build supports for online play: the Arena (a NetBattle, and
 watching one), Trade Central (a trade, and posting or answering a trade
 board offer) and the week's DeepNet dive (the greeter's offer and the
 dive's post to the Board). The set is BN6's ROM, BN5 Team Colonel's and,
-from protocol v17, BN4 Red Sun's, defined once in a table
+from protocol v17, one US BN4 ROM (Red Sun or Blue Moon), defined in a table
 (`src/online/netpass.c`). A future game is one entry there: the stamps
 that need it go back to open until a player has it in, which the release
 notes and the site announce ahead ([A game joins the set](#a-game-joins-the-set),
@@ -166,7 +166,7 @@ adds it. Through the game-design skill:
 - **Dialectic and loop layer** as the pass's own: one crowd against each
   player's collection, read at the gate as a visit begins.
 - **Patterns:** honest feedforward (the pass shows a third slot, open and
-  marching, naming the game: "Red Sun's ROM stamps Arena, Trade and
+  marching, naming the game: "BN4's ROM stamps Arena, Trade and
   DeepNet"); a ceremony per completion (the stamp moment comes again when
   the larger set is filled); and an announcement said once, only to the
   player it changes things for.
@@ -217,7 +217,7 @@ cannot use.
 in** (protocol v18). On every system with room for all of them that is
 the full set as before, BN6's, BN5's and BN4's ROMs. On a system that
 reads one extra ROM at most (`netpass_one_extra`) it is BN6's and one of
-BN5 Team Colonel's or BN4 Red Sun's.
+BN5 Team Colonel's or either US BN4 edition's.
 
 **No system of this build is one any more.** The New 3DS was, until
 0.24.0; since 25 November 2026 it reads both ROMs
@@ -281,7 +281,7 @@ this pass is not, though the rule calls it full), its stamp bar "2 of
 4", the Square's and Trade's stamps held and the Arena's and DeepNet's
 open. The tray shows the slots the system
 has room for: BN6's and the game that is in, or, with none in, both
-games' open (either fits) and "Team Colonel's or Red Sun's ROM stamps
+games' open (either fits) and "Team Colonel's or BN4's ROM stamps
 Trade"; the second game's slot is not drawn once one is in. Its line
 then: "Every game this PET holds is in! It trades. No NetBattles or
 DeepNet here." (`netpass_complete_one_extra`). The stamp moment lands
@@ -319,6 +319,12 @@ refuses a SNAPSHOT that carries bit 6 ("no other bit") and a v17 server
 a HELLO whose channel word carries the new one (a channel it has not),
 so the version moved: a game and a server of v17 and v18 tell each
 other which side is behind (ERROR 2 or 17), as any two versions do.
+
+The client sends the loaded cartridge's actual code and hash. A server
+accepts the Red Sun pair or the [Blue Moon pair](../rom/bn4.md#blue-moon)
+for that one bit. Mixing pairs still fails. Servers built before Blue
+Moon support need the updated identity list and check. Players can use
+different editions. The tray shows the local edition's label colour.
 
 Protocol v17 adds BN4 Red Sun: HELLO carries its game code and SHA-1
 after BN5's (all zeros without it, ERROR 15 for another), the server

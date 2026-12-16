@@ -11,7 +11,7 @@ infobox:
   開き方: PETの**KeyItem**。[[Net_Square|ネットスクエア]]ではPETのメニューで**R**。ゲートでも表示
   スタンプ: Square、Arena、Trade、DeepNet
   Squareに必要: エグゼ6の[[ROMs|ROM]]（だれでも持っています）
-  ほかの3つに必要: 北米版のエグゼ6、[[Battle_Network_5|エグゼ5（Team Colonel）]]、[[Battle_Network_4|エグゼ4（Red Sun）]]
+  ほかの3つに必要: 北米版のエグゼ6、[[Battle_Network_5|エグゼ5（Team Colonel）]]、[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]
   登場: {{v|0.13.0}}
 ---
 **NetPass**（ネットパス）は熱斗のPETのだいじなもので、あなたのゲームがオンラインで開けるものを4つのスタンプで示します。[[Net_Square|ネットスクエア]]そのものはだれにでも開いています。[[NetBattles|ネットバトル]]、[[Trade_Central|トレード]]、今週の[[DeepNet|ディープネット]]には、[[ROMs|ROM]]のフルセットが必要です。
@@ -31,7 +31,7 @@ infobox:
 
 ## フルセット
 
-フルセットは、このバージョンがオンラインで対応するすべてのゲームです：北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』、北米版エグゼ5『Battle Network 5: Team Colonel』、北米版エグゼ4『Battle Network 4: Red Sun』。エグゼ5とエグゼ4のROMをエグゼ6の横に置けば、4つのスタンプがすべてそろいます。日本版のROMは使えません。
+フルセットは、このバージョンがオンラインで対応するすべてのゲームです：北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』、北米版エグゼ5『Battle Network 5: Team Colonel』、北米版エグゼ4『Battle Network 4: Red Sun』または『Blue Moon』。エグゼ5とエグゼ4のROMをエグゼ6の横に置けば、4つのスタンプがすべてそろいます。日本版のROMは使えません。
 
 全員に同じルールなのは、トレードするチップや戦うチップがちがう相手と出会わないようにするためです。コレクションにかかわること（トレードしたチップ、戦うフォルダ、掲示板に載るダイブの深さ）は、全員のコレクションがそろっている場所でだけ起こり、スクエアそのものはどのゲームにもひとつの広場のままです。
 

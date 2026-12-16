@@ -1,6 +1,6 @@
 ---
 title: 秋原エリア（エグゼ4）
-summary: エグゼ4の秋原エリアは、北米版エグゼ4（Red Sun）のROMがあれば、セントラルエリアの代わりに現れます。白い通路と枠つきの四角、エグゼ4の音楽とバトルの背景。約半分のランでガッツマンかアクアマンがガーディアンに。
+summary: エグゼ4の秋原エリアは、北米版エグゼ4（Red Sun または Blue Moon）のROMがあれば、セントラルエリアの代わりに現れます。白い通路と枠つきの四角、エグゼ4の音楽とバトルの背景。約半分のランでガッツマンかアクアマンがガーディアンに。
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: このページはエグゼ4の秋原エリアについてです。エグゼ5のものは[[ACDC_Area_(BN5)|秋原エリア（エグゼ5）]]へ。
@@ -10,7 +10,7 @@ infobox:
   ゲーム: ロックマンエグゼ4
   出番: 1つ目と2つ目の幕
   代わりになるエリア: [[Central_Area|セントラルエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun）
+  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
   組み方: トレイル、フィールド、コーム（セントラルエリアのもの）
   仕掛け: ラッシュのすき間、紫のミステリーデータ、セキュリティキューブ
   ガーディアン: ガッツマン、アクアマン。またはセントラルエリアのナビ
@@ -18,7 +18,7 @@ infobox:
   登場: {{v|0.20.0}}
 ---
 
-エグゼ4の**秋原エリア**は、北米版エグゼ4『Mega Man Battle Network 4: Red Sun』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Central_Area|セントラルエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[ACDC_Area_(BN5)|エグゼ5の秋原エリア]]も出られるなら約4分の1で。
+エグゼ4の**秋原エリア**は、北米版エグゼ4『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Central_Area|セントラルエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[ACDC_Area_(BN5)|エグゼ5の秋原エリア]]も出られるなら約4分の1で。
 
 ## ランでの出番
 

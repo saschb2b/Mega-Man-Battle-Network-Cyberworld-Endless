@@ -26,7 +26,7 @@ The launcher's Easy Setup asks for the player's ROM and sets the game up:
 | --- | --- | --- |
 | `game`: Battle Network 6: Cybeast Gregar (USA), `.gba` or `.zip` | the game | game code `BR5E` at `0xAC`, and the dump's size and CRC32 for the verified badge |
 | `bn5`: Battle Network 5: Team Colonel (USA), `.gba` or `.zip` | optional add-on | game code `BRKE`, size and CRC32 |
-| `bn4`: Battle Network 4: Red Sun (USA), `.gba` or `.zip` | optional add-on | game code `B4WE`, size and CRC32 |
+| `bn4`: Battle Network 4: Red Sun or Blue Moon (USA), `.gba` or `.zip` | optional add-on | `B4WE` (CRC32 `2120695c`) or `B4BE` (`758a46e9`), 8 MiB |
 
 The CRC32s were computed from the copies whose SHA-1 is the one
 `src/core/rom.c` pins for each game, so they name the same dumps the game

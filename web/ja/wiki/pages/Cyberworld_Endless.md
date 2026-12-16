@@ -11,7 +11,7 @@ infobox:
   開発: Saschb2b
   ジャンル: ローグライク
   動かすゲーム: 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』（プレイヤー自身の[[ROMs|ROM]]）
-  あれば使える: [[Battle_Network_5|エグゼ5（Team Colonel）]]と[[Battle_Network_4|エグゼ4（Red Sun）]]の北米版
+  あれば使える: [[Battle_Network_5|エグゼ5（Team Colonel）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]の北米版
   エンジン: C11とSDL2、mGBAのコアを内蔵
   対応機種: [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]]、[[Android]]、[[iPhone_and_iPad]]、[[PortMaster]]、[[New_3DS]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PSP]]、[[PS4]]、[[PS5]]、[[Browser]]
   最初のバージョン: {{v|0.1.0}}（2026年9月27日）
@@ -43,7 +43,7 @@ infobox:
 
 ### ほかのゲーム
 
-北米版エグゼ5『Mega Man Battle Network 5: Team Colonel』をエグゼ6のROMの横に置くと、エグゼ5のエリア、ウイルス、チップ、ナビがそのタイルと音楽のままランに加わり、エグゼ6のエンジンで戦います。ランのフォームに、エグゼ5の[[Souls|ソウル]]を選ぶこともできます。北米版エグゼ4『Mega Man Battle Network 4: Red Sun』も同じように、エグゼ4のエリア、ウイルス、チップ、ナビを加えます。それぞれのROMで加わるものは[[Battle_Network_5]]と[[Battle_Network_4]]へ。
+北米版エグゼ5『Mega Man Battle Network 5: Team Colonel』をエグゼ6のROMの横に置くと、エグゼ5のエリア、ウイルス、チップ、ナビがそのタイルと音楽のままランに加わり、エグゼ6のエンジンで戦います。ランのフォームに、エグゼ5の[[Souls|ソウル]]を選ぶこともできます。北米版エグゼ4『Mega Man Battle Network 4: Red Sun』または『Blue Moon』も同じように、エグゼ4のエリア、ウイルス、チップ、ナビを加えます。それぞれのROMで加わるものは[[Battle_Network_5]]と[[Battle_Network_4]]へ。
 
 ## オンライン
 

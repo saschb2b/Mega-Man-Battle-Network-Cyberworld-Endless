@@ -1,6 +1,6 @@
 ---
 title: Undernet (BN4)
-summary: BN4's Undernet stands in for BN6's Undernet with Red Sun's ROM beside BN6's: orange cushion paths and steel-framed plates over horns, BN4's Undernet theme, and SearchMan or JunkMan among its guardians.
+summary: BN4's Undernet stands in for BN6's Undernet with either US BN4 ROM beside BN6's: orange cushion paths and steel-framed plates over horns, BN4's Undernet theme, and SearchMan or JunkMan among its guardians.
 categories: Areas, BN4_areas
 sources: docs/releases/v0.26.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 4's Undernet. For BN6's, see [[Undernet]]; for Battle Network 5's, [[Undernet_(BN5)]].
@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 4
   Acts: 5 of the [[Endless_Net|endless net]]; 3 by the short net's dark way; side layers
   Stands in for: [[Undernet]]
-  Needs: The BN6 ROM and BN4 Red Sun (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
   Layouts: Web, Catwalks, Crosses (the Undernet's)
   Set pieces: Purple Mystery Data, Rush's gaps, number and skull doors, arrow lanes, invisible paths
   Guardians' pool: SearchMan, JunkMan, LaserMan in deep acts, or an Undernet Navi
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-The **Undernet** of Battle Network 4 stands in for BN6's [[Undernet]], once *Mega Man Battle Network 4: Red Sun* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Undernet_(BN5)|BN5's Undernet]] can stand there too.
+The **Undernet** of Battle Network 4 stands in for BN6's [[Undernet]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Undernet_(BN5)|BN5's Undernet]] can stand there too.
 
 ## In a run
 

@@ -12,6 +12,13 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
    their header's game code and SHA-1, read and never run
    (`xrom_find`). Each has its layout (`XRomLayout`): its tables, found by
    their structure (`tools/rom_tables.py`) and noted in [ROM data](../rom/overview.md).
+   Both US BN4 editions share one id and one set of area, chip and save
+   numbers. The first valid file fills it. `xrom_edition` selects its exact
+   code, hash, file name and native layout. For [Blue Moon](../rom/bn4.md#blue-moon),
+   `rom_blue_prepare` puts only the shared installers' reads in Red Sun
+   coordinates in memory. Desktop imports keep the verified original.
+   The browser and phones also keep the original under `bn4bm.gba`.
+   The cartridge label is cobalt for Blue Moon and red for Red Sun.
    A layout marked `research` is read only when a dev tool sets
    `xrom_research` (the atlas, the differential's guest, `--dev
    showbn4`), so a run, the ROMs screen and the 3DS's heap never meet a
@@ -99,7 +106,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
    browser's play page (`web/play/app.js`) takes BN5's and BN4's files
    beside BN6's, each told by its header's game code and checked by its
    SHA-1, and keeps them in IndexedDB beside BN6's (`rom/bn5c.gba`,
-   `rom/bn4rs.gba`), where
+   `rom/bn4rs.gba` or `rom/bn4bm.gba`), where
    `xrom_find_beside` reads it (issue #68); it asks the engine which extra
    ROMs it offers (`cw_rom_offered`) and hides the others' cartridges,
    refusing their files as another game's. The [browser player](../GUIDE.md#in-a-browser)

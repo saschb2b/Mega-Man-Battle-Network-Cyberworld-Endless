@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
 
 | Path | Contents |
 | --- | --- |
+| `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
 | `src/core/platform_drop.c` | Keeps every path dropped during one SDL poll in order. The [ROMs screen](../GUIDE.md#the-roms-screen) and SAVES consume the paths before the next poll clears the rest. |

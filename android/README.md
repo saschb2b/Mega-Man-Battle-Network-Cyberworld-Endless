@@ -21,7 +21,7 @@ game's C, built by the NDK as `libmain.so` with SDL2 and the GBA core.
   Android 11 and later keep from the folder picker), and `romsResult`
   hands back what `RomLook` found there. It opens only `.gba` files, tells
   each by its header's game code, checks BN6 Cybeast Gregar's, BN5 Team
-  Colonel's and BN4 Red Sun's by their SHA-1 and copies those alone into
+  Colonel's and BN4's (Red Sun or Blue Moon) by their SHA-1 and copies those alone into
   the app's files (`files/rom/bn6g.gba`, `bn5c.gba`, `bn4rs.gba`), where
   the game finds BN5 and BN4 beside BN6; every other `.gba` is named with
   why it was refused. The folder is kept (a persisted grant, read and
@@ -186,7 +186,7 @@ cyberworld-endless.apk`. The first start opens the ROMs screen, whose BN6
 slot asks for the folder the ROMs are in: Mega Man Battle Network 6:
 Cybeast Gregar (USA), unmodified, the same file every other build takes,
 and optionally Mega Man Battle Network 5: Team Colonel (USA) and Mega Man
-Battle Network 4: Red Sun (USA).
+Battle Network 4: Red Sun or Blue Moon (USA).
 
 To try it in the emulator, push copies of the ROMs into its storage, for
 instance `adb push bn6g.gba /sdcard/Download/ROMs/`, then choose

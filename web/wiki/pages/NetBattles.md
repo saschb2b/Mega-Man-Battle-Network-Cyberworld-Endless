@@ -48,7 +48,7 @@ Afterwards a result card shows WIN or LOSE, the HP each side has left, the chips
 
 ## Common ground
 
-Two players never meet with different sets of games. A NetBattle is offered only where both passes hold the Arena stamp, and that stamp needs the full set of [[ROMs]] (BN6's, [[Battle_Network_5|BN5 Team Colonel's]] and [[Battle_Network_4|BN4 Red Sun's]]), so every chip and every Soul in either folder is one both games can run. There are no stand-in chips and no second, smaller format for mixed pairs.
+Two players never meet with different sets of games. A NetBattle is offered only where both passes hold the Arena stamp, and that stamp needs the full set of [[ROMs]] (BN6's, [[Battle_Network_5|BN5 Team Colonel's]] and [[Battle_Network_4|BN4's (Red Sun or Blue Moon)]]), so every chip and every Soul in either folder is one both games can run. There are no stand-in chips and no second, smaller format for mixed pairs.
 
 A chip of BN4's whose code is not yet moved sits out of the deck on both sides, as it does in a run.
 

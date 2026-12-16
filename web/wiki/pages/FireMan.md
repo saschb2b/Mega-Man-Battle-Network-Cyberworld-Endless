@@ -8,7 +8,7 @@ caption: FireMan in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
   Card: The Blazing Furnace
   Guards: [[Town_Area]], for [[Seaside_Area]]
   Acts: 1 and 2

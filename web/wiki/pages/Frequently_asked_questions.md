@@ -18,7 +18,7 @@ Yes, if you have it. Put *Mega Man Battle Network 5: Team Colonel* (USA), unmodi
 
 ## Can Battle Network 4 join in?
 
-Yes, the same way. *Mega Man Battle Network 4: Red Sun* (USA) beside the BN6 ROM adds five of BN4's net areas, nine of its Navis as guardians, nine virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. The title says **BN4 found**. [[Battle_Network_4]] has the lists.
+Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) beside the BN6 ROM adds five of BN4's net areas, nine of its Navis as guardians, nine virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. The title says **BN4 found**. [[Battle_Network_4]] has the lists.
 
 ## How do I play online?
 
@@ -26,7 +26,7 @@ Through the gate in Lan's HP, where every run begins and where MegaMan comes hom
 
 ## What is the NetPass?
 
-What your games open online, as four stamps. **Square** is everyone's, with BN6 alone: walking, phrases and emotes, cards, the board and reading the trade offers. **Arena**, **Trade** and **DeepNet** need every game this version supports online: BN6 Cybeast Gregar, BN5 Team Colonel and BN4 Red Sun, all USA. It is a key item in the PET, and it shows at the gate before you go. [[NetPass]] says what each stamp opens.
+What your games open online, as four stamps. **Square** is everyone's, with BN6 alone: walking, phrases and emotes, cards, the board and reading the trade offers. **Arena**, **Trade** and **DeepNet** need every game this version supports online: BN6 Cybeast Gregar, BN5 Team Colonel and BN4 Red Sun or Blue Moon, all USA. It is a key item in the PET, and it shows at the gate before you go. [[NetPass]] says what each stamp opens.
 
 ## How do NetBattles work?
 

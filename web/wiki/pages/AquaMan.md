@@ -9,7 +9,7 @@ caption: AquaMan in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
   Card: The Rushing Tide
   Guards: [[ACDC_Area_(BN4)]], for [[Central_Area]]
   Acts: 1 and 2

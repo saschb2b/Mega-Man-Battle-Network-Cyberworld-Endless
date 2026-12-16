@@ -31,7 +31,7 @@ By hand:
 
 ## ROMs and saves
 
-The ROM goes where the PS4's does: `/data/cyberworld-endless/rom/`, or a USB drive, in `roms/gba/`, in `gba/` or at the drive's top. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4 Red Sun]]'s go beside it, or in any of those folders.
+The ROM goes where the PS4's does: `/data/cyberworld-endless/rom/`, or a USB drive, in `roms/gba/`, in `gba/` or at the drive's top. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `/data/cyberworld-endless/`, outside the app's folder, so an update keeps them. The PS4's build keeps its own there too.
 

@@ -8,7 +8,7 @@ caption: WindMan in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
   Card: Master of the Wind
   Guards: [[Net_countries]], for [[Sky_Area]]
   Acts: 3 and 4

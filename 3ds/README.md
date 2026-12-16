@@ -34,7 +34,7 @@ GBA core alone takes longer than a frame there.
   viruses, Navis, chips, Souls and DarkChips. The start then takes a few
   seconds more, as the game reads and checks BN5's file, and the title
   says "BN5 found" in its top right corner.
-- Mega Man Battle Network 4: Red Sun (USA) goes there the same way, and
+- Mega Man Battle Network 4: Red Sun or Blue Moon (USA) goes there the same way, and
   its net joins the runs too: BN4's areas, viruses, chips and Navis,
   the title saying "BN4 found". A New 3DS reads both beside BN6's (until
   0.24.0 it read one, BN5's where both were there: Memory, below).

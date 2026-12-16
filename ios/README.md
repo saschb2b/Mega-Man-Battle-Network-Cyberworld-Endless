@@ -34,7 +34,7 @@ has notarized: it refuses the source with "missing a marketplaceID"
    opens only its `.gba` files (and those of the folders directly in
    it), copies Mega Man Battle Network 6: Cybeast Gregar (USA) and, if
    they are there, Mega Man Battle Network 5: Team Colonel (USA) and Mega
-   Man Battle Network 4: Red Sun (USA) in, each checked by its SHA-1, and
+   Man Battle Network 4: Red Sun or Blue Moon (USA) in, each checked by its SHA-1, and
    names every other `.gba` with why it was refused. The folder is kept (a
    bookmark) and looked in again at each start, so BN5 or BN4 put there
    later comes in by itself; R on the title opens the ROMs

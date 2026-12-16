@@ -75,9 +75,12 @@ statistics, troubleshooting and building the game yourself.
   or in another folder the game checks. On a PC, Mac, phone or tablet, R
   on the title also opens the [ROMs screen](#the-roms-screen) to add it,
   and in the browser its slot on the player's screen does.
-- Optional: **Mega Man Battle Network 4: Red Sun (USA)**, unmodified
-  (SHA-1 `a97e96a7da03abd70f7953328e511b9fa29179f1`). Its
-  five net areas then turn up in runs, in place of the BN6 areas they
+- Optional: **Mega Man Battle Network 4: Red Sun or Blue Moon (USA)**.
+  Use one unmodified cartridge dump. Both editions fill the same BN4 slot
+  and unlock the same content. Red Sun's SHA-1 is
+  `a97e96a7da03abd70f7953328e511b9fa29179f1` and Blue Moon's is
+  `5e017c803ddc768efb8010314b46bc17e9757f71`. BN4's five net areas
+  then turn up in runs, in place of the BN6 areas they
   resemble (ACDC Area, Town Area, Park Area, the net of far countries and
   its Undernet), each in about half the runs that come there (a quarter
   where BN5 has an area there too), in BN4's own tiles, music and battle
@@ -151,8 +154,11 @@ is the first that looks: install it by hand once, as before.
 
 You can add all three ROMs at once, in any order. **BN6 Cybeast Gregar
 (USA)** is the only one you need to play. **BN5 Team Colonel (USA)** and
-**BN4 Red Sun (USA)** are optional. Each slot names the edition it takes.
+**BN4 Red Sun or Blue Moon (USA)** are optional. The first valid BN4 ROM
+fills the slot. Its label is red for Red Sun and blue for Blue Moon.
 A check mark means the file passed its SHA-1 check. File names do not matter.
+
+![Blue Moon in the BN4 slot beside Gregar and Team Colonel](screenshots/launcher-desktop.png)
 
 - **PC or Mac.** Select **CHOOSE FILES**, click an empty slot, or drop
   files on the window. Selecting one supported game also finds the others
@@ -410,7 +416,7 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
 name works. BN5 Team Colonel's goes beside it, or in any of those folders,
-and BN4 Red Sun's the same way: the 3DS reads both (one of them, BN5's
+and BN4's the same way: the 3DS reads both (one of them, BN5's
 first, until 0.24.0).
 The first NEW GAME boots BN6 once, about 15 seconds of black
 screen. The bottom screen is the PET beside the game, framed like BN6's
@@ -438,7 +444,7 @@ Album it runs with less.
 
 Put your ROM in `sdmc:/switch/cyberworld-endless/rom/`, or leave it where
 you keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any
-file name works. BN5 Team Colonel's and BN4 Red Sun's go beside it, or in
+file name works. BN5 Team Colonel's and BN4's go beside it, or in
 any of those folders. The GBA's buttons are on the Switch's buttons of the same names,
 Plus for START and Minus for SELECT. Online is as everywhere, NetBattles
 included. [switch/README.md](../switch/README.md) has the rest.
@@ -451,7 +457,7 @@ from VitaShell; the game gets its bubble on the home screen.
 
 Put your ROM in `ux0:data/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`ux0:roms/gba/`, `ux0:roms/`, `ux0:data/gba/`): any file
-name works. BN5 Team Colonel's and BN4 Red Sun's go beside it, or in any of
+name works. BN5 Team Colonel's and BN4's go beside it, or in any of
 those folders. Cross is the GBA's A and Circle its B; a touch on the front screen shows
 the touch controls. Closing the game from the LiveArea ends it at once, so
 a run goes on from its last checkpoint. Online is as everywhere.
@@ -485,7 +491,7 @@ package. The game gets its tile on the home screen.
 Put your ROM in `/data/cyberworld-endless/rom/` on the internal drive
 (GoldHEN's FTP reaches it), or leave it on a USB drive (`roms/gba/`,
 `gba/` or the drive's top): any file name works. BN5 Team Colonel's and
-BN4 Red Sun's go beside it, or in any of those folders. Cross is the GBA's
+BN4's go beside it, or in any of those folders. Cross is the GBA's
 A and Circle its B. Online is as everywhere; this build sends no statistics and never
 asks. [ps4/README.md](../ps4/README.md) has the rest.
 
@@ -1022,7 +1028,7 @@ BombLiberation. A teammate's battles are MegaMan's in that Navi's Soul
 or Cross from the first turn, on that Navi's own HP: if it runs out, he
 leaves the board, not the run.
 
-With BN4 Red Sun's ROM beside BN6's, a layer now and then holds a
+With BN4's ROM beside BN6's, a layer now and then holds a
 tournament: on an act's first layer from act 2, about one act in four, a
 Mr.Prog stands on a ring of its own off the way, as ProtoMan waits for his
 duel. BN4's hologram projector stands there too, its venue's by the
@@ -1039,10 +1045,11 @@ netbattle, and is out. Only the champion is paid, with a Navi chip (the
 final's own, or for one of BN4's a BN6 Navi's) and a full heal.
 
 Tournaments grow over a run. Each one won makes the next a bigger one, in
-BN4's own order: the Den Battle Tournament, the Eagle Tournament (tougher
-rounds, two Navi chips), the Red Sun Tournament (three) and the Free
-Tournament, and the Navi beaten in the last final is back in the next
-bracket for a rematch. One lost or left alone does not move you up.
+BN4's own order. Red Sun calls the first three Den Battle, Eagle and
+Red Sun. Blue Moon calls them City Battle, Hawk and Blue Moon. The second
+has tougher rounds and pays two Navi chips, the third pays three, and
+the Free Tournament follows on either cartridge. The Navi beaten in the
+last final is back in the next bracket for a rematch. One lost or left alone does not move you up.
 
 A run is **the short net**: three acts, then the Cybeast Nest on layer 10,
 about an hour. When the Nest's guardian falls, the run is won, and that
@@ -1225,7 +1232,7 @@ first battle. Helped runs count for everything.
 EXTRAS holds what the run adds to BN6, each on or off, all on unless you
 switch one off: Liberation (BN5's Liberation Missions on a dark layer),
 Tournament (a rare event on a layer: three Navis in a row for a champion's prize,
-with BN4 Red Sun's ROM, on BN4's own bracket;
+with BN4's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
 darkness), where another game's ROM is read, Older nets (its areas,
@@ -1574,7 +1581,7 @@ The NetPass says what your games open online, as four stamps:
 | **DeepNet** | The week's DeepNet dive | The full set |
 
 The full set is every game this version supports online: BN6 Cybeast
-Gregar (USA), BN5 Team Colonel (USA) and BN4 Red Sun (USA). With BN5's
+Gregar (USA), BN5 Team Colonel (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
 and BN4's ROMs beside BN6's, all four stamps are yours, and the greeter
 Mr.Prog stamps them on your next visit. With fewer you hold the Square
 stamp: the whole Square but NetBattles, trades and the dive. If a later
@@ -1586,7 +1593,7 @@ land again when you add BN4's ROM. BN4's chips go into NetBattles and
 trades as each is proved; one not yet proved stays out.
 
 A New 3DS reads both ROMs now, and its pass is everyone's:
-full with BN5 Team Colonel's and BN4 Red Sun's, it trades and the week's
+full with BN5 Team Colonel's and BN4's, it trades and the week's
 DeepNet dive is open. With one of the two it holds the Square's stamp
 alone, as on every system, where 0.24.0 and older gave it a "Trade pass"
 on one ROM: add the other and it trades again. NetBattles and watching

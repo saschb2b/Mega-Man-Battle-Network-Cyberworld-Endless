@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn4-navis.md, docs/multirom/bn4-navis.md, docs/game/bo
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ4
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun）
+  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
   カード: The Towering Timber
   守るエリア: [[Park_Area]]（[[Green_Area]]の代わり）
   幕: 2、3

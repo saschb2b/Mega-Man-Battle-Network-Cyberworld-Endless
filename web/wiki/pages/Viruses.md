@@ -136,7 +136,7 @@ All 25 of Team Colonel's families that were moved. On a layer one of BN5's areas
 
 ## Battle Network 4
 
-Nine of Red Sun's families fight on their own. BN4's areas keep BN6's battles, so its families come as an act's signature or partner, in BN6's areas and in BN5's too. MegaMan names them as the older Net's the first time.
+Nine of BN4's families fight on their own. BN4's areas keep BN6's battles, so its families come as an act's signature or partner, in BN6's areas and in BN5's too. MegaMan names them as the older Net's the first time.
 
 | Family | Element | Its game sets it on | Chips in ten, V1 to top |
 | --- | --- | --- | --- |

@@ -675,6 +675,10 @@ faces, and Souls in battle):
 | His buster's flash | the arm, BN4's third kind's 0x02 (`BN4_T3_ARM`), kind 0x1D: list 3 number 0x36, its animation the battle NaviStats' Navi (0 for MegaMan), spawned by his charged shot's family 0x47 (`movs r4,#0x1d` at `0x080EDCAC`) where the attack's +0xC is not 3 | 0x300 bytes | the arm's kinds' copy (`tools/xchiprecipe_bn4.py`'s table `0x080CD524`), its sprite BN6's list 3 number 0x7A |
 | His arm's points | none: BN4's arm draws at his place less its kind's height (+3 of its row, its update `0x080CD666`) for every form, and no reader of points by sprite is in BN4's ROM | | BN6's chips in a BN4 Soul take MegaMan's own row |
 
+With [Blue Moon as the cartridge](../rom/bn4.md#blue-moon), forms 7–12
+use its six Soul portraits and forms 1–6 use MegaMan's plain face.
+The sprite and the unison still come from the selected ROM for all twelve.
+
 **Blue Moon's six have no face in Red Sun's ROM.** The window's tables
 lie end to end: five mood faces, six Soul faces, six digits, eleven
 palettes. A face is the form + 4, so forms 7-12 read the digits' and the

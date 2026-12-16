@@ -8,7 +8,7 @@ caption: JunkMan in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
   Card: The Scrapheap Storm
   Guards: [[Undernet_(BN4)]]
   Acts: 5 and 6 (the deep acts' pool)

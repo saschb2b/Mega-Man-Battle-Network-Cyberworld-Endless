@@ -28,7 +28,7 @@ Opened that way, the game has a title's whole memory. Opened from the Album, the
 
 ## ROMs and saves
 
-The ROM can also stay where Switch players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4 Red Sun]]'s go beside it, or in any of those folders.
+The ROM can also stay where Switch players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/switch/cyberworld-endless/`.
 
