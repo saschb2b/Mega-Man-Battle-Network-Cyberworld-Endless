@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-16",
+  "name": "Direct comparison of the two US BN5 cartridges",
+  "result": "tools/bn5_ds.py verified the GBA recipe CRCs and searched the full DS image. The 15 maps, 244 icon ranges and 154 of 155 chip picture ranges matched. Five of 432 battle ranges had raw matches.",
+  "meaning": "Shared map and chip data can be studied separately. Direct reuse of the GBA installers for the whole game is unverified.",
+  "link": "../rom/bn5-ds.md"
+}

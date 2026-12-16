@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Measure direct data reuse between US Double Team DS and US Team Colonel.
+
+Usage: python3 tools/bn5_ds.py DOUBLE.nds [COLONEL.gba]
+Read only. A successful audit is not proof of playability. docs/rom/bn5-ds.md.
+"""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import struct
+from zlib import crc32
+
+ROOT = Path(__file__).resolve().parents[1]
+EMU = ROOT / 'src/emu'
+DS = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'
+COLONEL = '5f472f78d8de2df01d5039e045c043cb40969a39'
+BUS = 0x08000000
+# BN5's XRomLayout (src/core/rom.c), group 0x90's 15 maps.
+MAPS, COORDS = 0x0331CC, 0x033FC4
+STAGES = (2, 2, 3, 3, 5)
+RECIPES = ('xvirus_bn5', 'xnavi_bn5', 'xchips_bn5', 'soulcode_bn5')
+
+
+def constants(header, prefix):
+    text = (EMU / header).read_text()
+    return {k: int(v, 0) for k, v in re.findall(
+        rf'^#define {prefix}(\w+)\s+(0x[0-9A-Fa-f]+|[0-9]+)u?\b', text, re.M)}
+
+
+def checked(path, size, sha1):
+    if path.stat().st_size != size:
+        raise SystemExit(f'{path.name}: expected {size} bytes')
+    data = path.read_bytes()
+    if hashlib.sha1(data).hexdigest() != sha1:
+        raise SystemExit(f'{path.name}: wrong SHA-1 for this US edition')
+    return data
+
+
+def word(data, off):
+    return struct.unpack_from('<I', data, off)[0]
+
+
+def catalog(ds, h):
+    """Walk the verified image's filenames. Keep ranges, never extract files."""
+    fnt, fat = word(ds, h['FNT']), word(ds, h['FAT'])
+    files = {}
+
+    def visit(directory, prefix):
+        nth = directory - h['ROOT']
+        offset, index = struct.unpack_from('<IH', ds, fnt + nth * h['RECORD_SIZE'])
+        pos = fnt + offset
+        while ds[pos]:
+            length = ds[pos]
+            pos += 1
+            end = pos + (length & 127)
+            name = prefix + ds[pos:end].decode('ascii')
+            pos = end
+            if length & 128:
+                visit(struct.unpack_from('<H', ds, pos)[0], name + '/')
+                pos += 2
+            else:
+                files[name] = struct.unpack_from('<II', ds, fat + index * h['RECORD_SIZE'])
+                index += 1
+
+    visit(h['ROOT'], '')
+    return files
+
+
+def maps(gba, ds, files):
+    desc = word(gba, MAPS + 16 * 4) - BUS
+    coords = word(gba, COORDS + 16 * 4) - BUS
+    matches, slot = 0, 0
+    for stage, count in enumerate(STAGES, start=90):
+        for number in range(count):
+            name = f'{stage}{number:02}'
+            tiles = '9400' if stage == 94 else '9000'
+            palette = ('9400', '9401', '9401', '9403', '9403')[number] if stage == 94 else f'{stage}00'
+            parts = (tiles + '.pib', palette + '.clb', name + '.srb', name + '.scb')
+            pointers = (*struct.unpack_from('<III', gba, desc + 12 * slot), word(gba, coords + 4 * slot))
+            for part, ptr in zip(parts, pointers):
+                a, b = files['data/rom/a/st' + part]
+                start = ptr - BUS
+                if ds[a:b] == gba[start:start + b - a]:
+                    matches += 1
+                else:
+                    print(f'Mismatch in map {slot}, {part}')
+            slot += 1
+    print(f'Net maps: {matches}/{4 * slot} complete component reads across {slot} maps (shared files counted per map)')
+
+
+def chips(gba, ds, files, header):
+    h = constants('bn5.h', 'BN5_')
+    fields = constants('bn6_chips.h', 'BN6_CHIP_')
+    first = h['CHIP_RECORDS'] + fields['ICON_PTR']
+    stride = fields['RECORD_SIZE']
+    p = word(ds, header['ARM9'])
+    regions = ((p, p + word(ds, header['ARM9_SIZE'])), files['data/rom/c/card_pix.bin'], files['data/rom/c/card_clt.bin'])
+    for k, (label, size) in enumerate((('Icons', 128), ('Pictures', 0x540), ('Palettes', 32))):
+        refs = {}
+        for chip in range(h['CHIPS']):
+            ptr = word(gba, first + stride * chip + k * 4) - BUS
+            if 0 <= ptr <= len(gba) - size:
+                refs.setdefault(ptr, []).append(chip)
+        lo, hi = regions[k]
+        other, missing = 0, []
+        for ptr, ids in refs.items():
+            data = gba[ptr:ptr + size]
+            if ds.find(data, lo, hi) < 0:
+                if data in ds:
+                    other += 1
+                else:
+                    missing.append(ids)
+        print(f'{label}: {len(refs) - len(missing)}/{len(refs)} distinct source ranges found, {other} outside the selected bank')
+        for ids in missing:
+            print('  No raw match for chip IDs', *ids)
+
+
+def recipes(gba, ds):
+    seen = set()
+    for name in RECIPES:
+        source = (EMU / (name + '.c')).read_text()
+        # The HeatMan control is from Gregar.
+        source = re.sub(r'static const XvBlock heatman_blocks\[\] = \{.*?\};', '', source, flags=re.S)
+        blocks = re.findall(r'\{ 0x08([0-9A-F]{6}), 0x08([0-9A-F]{6}), [^,]*, 0x([0-9A-F]{8})u', source)
+        if not blocks:
+            raise SystemExit(f'No recipe ranges read for {name}')
+        for start, end, crc in blocks:
+            lo, hi = int(start, 16), int(end, 16)
+            if crc32(gba[lo:hi]) != int(crc, 16):
+                raise SystemExit(f'Wrong Team Colonel CRC in {name} at {start}')
+            seen.add((lo, hi))
+    sizes = [hi - lo for lo, hi in sorted(seen) if gba[lo:hi] in ds]
+    print(f'Battle recipes: {len(sizes)}/{len(seen)} distinct ranges have an exact raw match. Match lengths:', *sizes)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('nds', type=Path)
+    folder = Path(os.environ.get('CYBERWORLD_ROM_DIR', '~/.cache/mmbn-ref/roms')).expanduser()
+    parser.add_argument('gba', type=Path, nargs='?', default=folder / 'bn5c.gba')
+    args = parser.parse_args()
+    h = constants('bn5_ds.h', 'BN5_DS_')
+    ds = checked(args.nds, h['SIZE'], DS)
+    gba = checked(args.gba, 8 << 20, COLONEL)
+    files = catalog(ds, h)
+    p = h['CODE']
+    print(f'{ds[p:p + 4].decode()}: {len(files)} named files, {word(ds, h["FAT_SIZE"]) // h["RECORD_SIZE"]} allocation entries')
+    print('Exact Team Colonel image embedded:', gba in ds)
+    lo, hi = files['data/rom/ds/sound_data.sdat']
+    print(f'Audio: {hi - lo} bytes, SDAT signature:', ds[lo:lo + 4] == b'SDAT')
+    maps(gba, ds, files)
+    chips(gba, ds, files, h)
+    recipes(gba, ds)
+    print('Research only. DS gameplay and mixed-cartridge parity remain unverified.')
+
+
+if __name__ == '__main__':
+    main()
