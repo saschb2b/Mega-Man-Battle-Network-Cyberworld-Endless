@@ -21,6 +21,8 @@ The first [[Virus_Battler]] gives MegaMan the BtlrCard with Mettaur and Gunner. 
 
 With the card, win an ordinary battle against a Rare or Rare 2 virus from a new family. Its first form, V1, moves into the Den. Every family stays on the [[Profiles|profile]].
 
+Each new family opens a stretch of the garden. The landing after battle names the habitat. Look for Piranha on the sandy shore behind the Jukebox, Cragger in the Quarry to the left and HonyBmbr among the flowers in the Orchard. Friends visit each other and return to their own patch. The pond, Jukebox and return ring stay in place.
+
 ## Fighting together
 
 ![From a game of fetch to Mettaur V2 landing a counter hit](clips/den-partner-29.gif)

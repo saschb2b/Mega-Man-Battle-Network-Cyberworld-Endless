@@ -26,7 +26,7 @@ MANY = {
         GUARDS="Select beside Swordy opens its own game. Back out before impact and leave the folder alone.",
         START=CASTLE,
         STEPS=ENTER[:2] + [
-            ('do', 'place -20 -12 1; wait 15'), ('expect', 'garden=near 4'),
+            ('do', 'place -126 160 1; wait 15'), ('expect', 'garden=near 4'),
             ('keep', 'pos'), ('keep', 'folder'), ('do', 'hold SELECT 75; wait 4'),
             ('expect', 'play~4 window 0'), ('do', 'hold UP 9'),
             ('expect', 'castle~cut 1 swing 9'),

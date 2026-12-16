@@ -4,11 +4,13 @@
 
 #include <stdlib.h>
 #include "audio.h"
+#include "bn6.h"
 #include "bn6_fields.h"
 #include "bn6_families.h"
 #include "bn6_expression.h"
 #include "controls_prompt.h"
 #include "den_game.h"
+#include "den_habitat.h"
 #include "den_motion.h"
 #include "director_hold.h"
 #include "emu.h"
@@ -18,10 +20,11 @@
 #include "save.h"
 
 enum { RESIDENTS = PARTNER_FAMILIES, NEARBY = 54, TOSS = 36 };
-typedef struct { int u, v; } Point;
+typedef DenPoint Point;
 typedef struct {
 	DenMotion motion;
 	Point pos, to, home;
+	DenTrail trail;
 	int ai, wait, joy, activity, visit, reply, reaction, meeting;
 	bool left, nap, called, noticed;
 } Resident;
@@ -56,7 +59,7 @@ static void add(int ai, Point p) {
 	if (!partner_open(ai) || find(ai) || W.n == RESIDENTS) return;
 	Resident *r = &W.pet[W.n++];
 	int wait = W.n == 1 ? 135 : W.n <= 3 ? W.n * 26 : 48 + W.n * 43 % 137;
-	*r = (Resident){ .ai = ai, .pos = p, .home = p, .to = p, .activity = W.n, .wait = wait, .left = p.u > -144 };
+	*r = (Resident){ .ai = ai, .pos = p, .home = den_home(ai), .to = p, .activity = W.n, .wait = wait, .left = p.u > -144 };
 	den_motion_begin(&r->motion, ai);
 }
 
@@ -64,23 +67,13 @@ void den_walk_begin(void) {
 	W.n = W.time = W.lead = W.nearest = W.fetch = W.gathering = 0;
 	if (!partner_next(0, 1, false)) return;
 	int first = partner_open(partner_run()->active) ? partner_run()->active : 1;
-	add(first, (Point){ -99, 3 });
-	add(first == 23 ? 1 : 23, (Point){ -81, 46 });
-	/* Newcomers spread out as the tree line moves. Every family
-	 * gets a place, including the ones beyond the first screen. */
-	static const Point spots[] = {
-		{ -32, 4 }, { 24, 42 },
-		{ 88, 8 }, { 124, 54 }, { -168, 50 }, { 24, -12 }, { -44, 80 },
-		{ 184, 20 }, { 184, 68 }, { 122, -36 }, { -85, -36 },
-		{ -220, -4 }, { -128, 88 }, { 70, 92 }, { -14, 46 },
-		{ 244, 14 }, { 264, 66 }, { 54, -18 }, { 158, 101 }, { 14, 114 },
-		{ -180, 90 }, { 104, 60 }, { -62, -30 }, { 208, -40 }, { -75, 110 }
-	};
-	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
-		if (!partner_open(ai) || find(ai)) continue;
-		int i = W.n >= 2 ? W.n - 2 : 0;
-		if (i < (int)(sizeof spots / sizeof spots[0])) add(ai, spots[i]);
-	}
+	/* The travelling partner comes to greet MegaMan. Everyone keeps
+	 * their own bed, even the one meeting him at the ring. */
+	add(first, den_home(1));
+	if (first != 1) add(1, (Point){ -42, 8 });
+	if (first != RALLY) add(RALLY, den_home(RALLY));
+	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai)
+		if (den_lives_here(ai)) add(ai, den_home(ai));
 	den.news = 220;
 	den.guide = profile.pond == 2;
 	den.bank = false;
@@ -97,17 +90,10 @@ int den_trait(int ai) {
 	return ai % 5;
 }
 
-static bool grass(Point p) {
-	/* The core draws the speaker below us. Leave its face clear. */
-	if (abs(p.u - DEN_JUKE_X - DEN_JUKE_Y) < 33 && p.v < (DEN_JUKE_Y - DEN_JUKE_X) / 2 + 12) return false;
-	return abs(p.u) < 300 && abs(p.v) < 126 &&
-		den_floor((p.u / 2 - p.v) >> 3, (p.u / 2 + p.v) >> 3);
-}
-
 /* Pets can cross the ring. Choose a place MegaMan can actually
  * approach when they settle down or come to a whistle. */
 static bool can_rest(Point p) {
-	return grass(p) && !hp_den_pad(p.u / 2 - p.v, p.u / 2 + p.v, true);
+	return den_roam(p) && !hp_den_pad(p.u / 2 - p.v, p.u / 2 + p.v, true);
 }
 
 /* Find a patch of open grass beside the caller, even on the bank.
@@ -120,7 +106,7 @@ static Point beside(Point p, int k) {
 		Point q = { p.u + d.u, p.v + d.v };
 		if (can_rest(q)) return q;
 	}
-	return (Point){ p.u * 3 / 4, p.v / 2 };
+	return p;
 }
 
 void den_stop_play(void) {
@@ -149,6 +135,7 @@ void den_whistle(void) {
 		}
 		if (!r) break;
 		r->called = true;
+		r->trail.left = 0;
 		r->visit = r->reply = r->meeting = 0;
 		r->to = beside(p, i);
 		r->wait = i * 4;
@@ -163,6 +150,7 @@ void den_walk_play(int ai) {
 	W.fetch = 0;
 	if (!den.concert) W.gathering = 0;
 	W.lead = ai;
+	r->trail.left = 0;
 	r->visit = r->reply = r->meeting = 0;
 	r->reaction = DEN_DELIGHT;
 	r->nap = false;
@@ -180,8 +168,9 @@ void den_toss_or_pat(int ai) {
 	Point p = player();
 	int dir = p.u > 0 ? -1 : 1;
 	W.from = p;
+	r->trail.left = 0;
 	W.target = (Point){ p.u + dir * 90, p.v / 2 + 16 };
-	if (!grass(W.target)) W.target = (Point){ p.u / 2, 20 };
+	if (!can_rest(W.target)) W.target = beside(p, dir < 0);
 	W.flight = TOSS;
 	W.fetch = ai;
 	W.patience = 150;
@@ -204,7 +193,7 @@ static int crowd(const Resident *r, Point q, Point p) {
 /* Only Piranha can cross the shallows. Include the stepped edge
  * where the floor rounds to whole tiles. MegaMan's map stays intact. */
 static bool shallows(const Resident *r, Point q) {
-	return r->ai == SCHOOL && q.u >= -48 && q.u <= 26 && q.v >= -68 && q.v < -12;
+	return r->ai == SCHOOL && (den_water(q.u, q.v) || den_land(q.u, q.v) == DEN_LAKE);
 }
 
 static Point footfall(const Resident *r, Point p) {
@@ -215,12 +204,12 @@ static Point footfall(const Resident *r, Point p) {
 	bool priority = r->ai == W.fetch || (den.concert && r->ai == den.ai);
 	/* Leave a crowded bank as soon as the swim is over. Otherwise
 	 * crowd avoidance can keep the fish out in the water forever. */
-	int weight = shallows(r, r->pos) && !grass(r->pos) ? 0 : priority ? 1 : 32;
+	int weight = shallows(r, r->pos) && !den_roam(r->pos) ? 0 : priority ? 1 : 32;
 	int score = dist(best, r->to) + weight * crowd(r, best, p);
 	for (int dy = -1; dy <= 1; ++dy) {
 		for (int dx = -1; dx <= 1; ++dx) {
 			Point q = { r->pos.u + dx, r->pos.v + dy };
-			if (!grass(q) && !shallows(r, q)) continue;
+			if (!den_roam(q) && !shallows(r, q)) continue;
 			int n = dist(q, r->to) + weight * crowd(r, q, p);
 			if (n < score) { score = n; best = q; }
 		}
@@ -229,9 +218,11 @@ static Point footfall(const Resident *r, Point p) {
 }
 
 static bool step(Resident *r, Point p) {
-	Point best = footfall(r, p);
+	Point best = r->pos;
+	if (r->trail.left && dist(r->to, r->trail.goal) > 48 * 48) r->trail.left = 0;
+	if (!r->trail.left || !den_follow(&r->trail, &best)) best = footfall(r, p);
 	if (best.u != r->pos.u) r->left = best.u < r->pos.u;
-	if (!dist(best, r->pos)) return false;
+	if (!dist(best, r->pos)) return dist(best, r->to) > 36 * 36 && den_route(&r->trail, best, r->to);
 	r->pos = best;
 	return true;
 }
@@ -244,7 +235,9 @@ static bool travel(Resident *r, Point p, int pace) {
 		if (can_rest(r->pos)) return false;
 		pace = DEN_COME;
 	}
-	if (!r->motion.stride && !dist(footfall(r, p), r->pos)) return false;
+	if (!r->motion.stride && !r->trail.left && !dist(footfall(r, p), r->pos)) {
+		if (dist(r->pos, r->to) <= 36 * 36 || !den_route(&r->trail, r->pos, r->to)) return false;
+	}
 	int n = den_stride(&r->motion, pace);
 	for (int i = 0; i < n; ++i) {
 		if (step(r, p)) continue;
@@ -272,29 +265,49 @@ static void fetch(Resident *r, Point p) {
 	}
 }
 
-static void visit(Resident *r, int k, int t, int trait) {
-	/* Sometimes a resident goes to a friend instead. */
-	if ((t % 4 == 2 || (trait == DEN_SOCIAL && t % 2)) && W.n > 1) {
-		Point friend = W.pet[(k + 1) % W.n].pos;
-		if (W.n <= 6 || dist(friend, r->home) < 112 * 112) {
-			r->to = beside(friend, 1);
-			r->visit = W.pet[(k + 1) % W.n].ai;
-		}
+/* Neighbours share their corner of the garden. A visitor stops beside
+ * the other family, then makes its way back to its own clearing. */
+static Point visit(Resident *r, int t) {
+	const Resident *friend = NULL;
+	for (int i = 0; i < W.n; ++i) {
+		const Resident *other = &W.pet[(i + t) % W.n];
+		if (other == r || dist(r->home, other->pos) > 140 * 140) continue;
+		friend = other;
+		if (den_native(other->ai) == den_native(r->ai)) break;
 	}
+	if (!friend) return beside(r->home, t);
+	r->visit = friend->ai;
+	return beside(friend->pos, friend->pos.u > r->home.u);
+}
+
+/* Follow a shore, ride the wind along the ridge or stop beneath the
+ * nearest canopy. With a single family even a short branch has a visit
+ * to make. The player's calls always take precedence. */
+static Point outing(const Resident *r, int t) {
+	enum DenLand land = den_native(r->ai);
+	Point q = r->home;
+	if (land == DEN_TIDE) {
+		q.u = q.u < -90 ? -108 : q.u + (t % 2 ? 26 : -26);
+		while (q.v < -80 && den_roam((Point){ q.u, q.v + 8 })) q.v += 4;
+	} else if (land == DEN_SKY) {
+		q.u += q.u < 152 ? 72 : -72;
+		q.v += 16;
+	} else {
+		const DenLandmark *near = NULL;
+		for (int i = 0; den_landmark(i); ++i) {
+			const DenLandmark *m = den_landmark(i);
+			if (m->land != land || dist(m->foot, q) > 112 * 112) continue;
+			if (!near || dist(m->foot, q) < dist(near->foot, q)) near = m;
+		}
+		if (near) return beside(near->foot, t % 2);
+		return beside(q, t);
+	}
+	return can_rest(q) ? q : beside(r->home, t);
 }
 
 static void destination(Resident *r, int k, Point p) {
-	/* Places to visit, from the water's edge to the flower beds. */
-	static const Point spots[] = {
-		{ -126, 48 }, { 6, -23 }, { 166, 42 }, { -196, -18 }, { -44, 72 },
-		{ 145, -46 }, { -12, 36 }, { -84, -28 }, { 86, 20 }, { -184, 60 }
-	};
-	int t = ++r->activity + r->ai * 3;
-	r->to = spots[t % (int)(sizeof spots / sizeof spots[0])];
-	if (W.n > 6 && (t % 4 || dist(r->pos, r->home) > 160 * 160))
-		r->to = t % 3 ? beside(r->home, t) : r->home;
-	if (!can_rest(r->to)) r->to = r->home;
-	int trait = den_trait(r->ai);
+	int t = ++r->activity + r->ai * 3, trait = den_trait(r->ai);
+	r->to = r->home;
 	r->nap = W.time > 220 && t % (trait == DEN_SLEEPY ? 3 : 7) == 0;
 	if (den_stationary(r->ai) && can_rest(r->pos)) {
 		r->to = r->pos;
@@ -302,14 +315,19 @@ static void destination(Resident *r, int k, Point p) {
 		if (!r->nap) r->reaction = DEN_NOTICE;
 		return;
 	}
+	if (t % 3 && dist(r->home, r->pos) < 144 * 144) {
+		r->to = outing(r, t);
+		if (t % 4 == 2 || (trait == DEN_SOCIAL && t % 2)) r->to = visit(r, t);
+		if (trait == DEN_CURIOUS && t % 4 == 1 && dist(p, r->home) < 104 * 104) r->to = beside(p, k);
+		if (r->ai == DIG && t % 2) r->to = (Point){ -50, -20 };
+	}
+	if (!can_rest(r->to)) r->to = r->home;
+	if (r->ai == SCHOOL && t % 3 == 1 && !r->nap) {
+		r->visit = 0;
+		r->to = (Point){ -64, -96 };
+	}
 	if (trait == DEN_DANCER && !r->nap) r->joy = 64;
-	if (trait == DEN_BUILDER && t % 3 == 0) r->to = (Point){ -50, -20 };
-	if (trait == DEN_CURIOUS && t % 4 == 1) r->to = beside(p, k);
 	r->wait = r->nap ? 184 : 25 + t * 7 % 53;
-	if (r->ai == SCHOOL && t % 3 == 1 && !r->nap)
-		r->to = (Point){ -36, -62 };
-	else
-		visit(r, k, t, trait);
 }
 
 /* SELECT is a shortcut to the same Play option on a resident's
@@ -368,8 +386,8 @@ static void wander(Resident *r, int k, Point p) {
 	if (r->visit && hello(r)) return;
 	/* Dip at the turn and swim back to a reachable patch on the bank.
 	 * A whistle, a pat or a throw can take over on any stroke. */
-	if (shallows(r, r->pos) && !grass(r->pos)) {
-		r->to = r->to.u < 0 && r->to.v == -62 ? (Point){ 24, -62 } : (Point){ 24, 4 };
+	if (shallows(r, r->pos) && !den_roam(r->pos)) {
+		r->to = r->to.u == -64 && r->to.v == -96 ? (Point){ -12, -84 } : (Point){ -110, -112 };
 		r->reaction = DEN_NOTICE;
 		return;
 	}
@@ -451,7 +469,7 @@ static void ready_star(const Resident *r, int x, int y) {
 }
 
 static void footprint(const Resident *r, int x, int y, int h) {
-	if (r->ai == SCHOOL && den_water(r->pos.u, r->pos.v)) {
+	if (shallows(r, r->pos)) {
 		int t = r->motion.clock % 24;
 		SDL_Color water = rgba(188, 246, 254, 200 - 7 * t);
 		int w = 5 + t / 2;
@@ -492,7 +510,26 @@ static void draw_pet(const Resident *r, int u, int v) {
 	if (W.fetch == r->ai && W.carrying) anim_draw(&W.toy, x + (r->left ? -12 : 12), y - 10 - h, false, 0, FX_HALF);
 }
 
+static void lights(int u, int v) {
+	for (int i = 0; den_landmark(i); ++i) {
+		const DenLandmark *m = den_landmark(i);
+		int x = u + m->foot.u, y = v + m->foot.v;
+		if (abs(x - P.core_x - 120) > 148 || abs(y - P.core_y - 80) > 130) continue;
+		int t = W.time + i * 33;
+		if (m->land == DEN_COAL) {
+			sprite_draw_frame(sprite_get(SPR_OBJECT, BN6_FLAME_SPRITE), 0, t / 5 % 4, x + 7, y - 22, false, 0, FX_HALF);
+		} else {
+			int frame = t % (m->land == DEN_SHADE ? 101 : 177) / 3;
+			if (frame >= 16) continue;
+			Sprite *star = sprite_get(SPR_HIT, BN6_FX_SPARKLE);
+			int dx = t / 101 * 13 % 34 - 17, dy = m->land == DEN_ROCK ? 19 : 21 + frame;
+			if (frame < sprite_frame_count(star, 8)) sprite_draw_frame(star, 8, frame, x + dx, y - dy, false, 0, FX_HALF);
+		}
+	}
+}
+
 static void scenery(int u, int v) {
+	lights(u, v);
 	if (!W.glint.done) anim_draw(&W.glint, u + W.time / 73 * 41 % 124 - 52, v - 68 - W.time / 73 * 17 % 35, false, 0, 0);
 	if (!W.fetch || W.carrying) return;
 	int a = W.flight, b = TOSS - a;
@@ -540,9 +577,9 @@ void den_walk_describe(FILE *f) {
 	for (int i = 0; i < W.n; ++i) {
 		const Resident *r = &W.pet[i];
 		const DenMotion *m = &r->motion;
-		fprintf(f, "resident%d at %d %d %s pose %d frame %d part %d stride %d lift %d nap %d\n",
+		fprintf(f, "resident%d at %d %d %s pose %d frame %d part %d stride %d lift %d nap %d swim %d\n",
 			r->ai, r->pos.u, r->pos.v, r->left ? "left" : "right", m->body.anim, m->body.frame,
-			m->part.spr ? m->part.anim : -1, m->stride, m->lift, r->nap);
+			m->part.spr ? m->part.anim : -1, m->stride, m->lift, r->nap, shallows(r, r->pos));
 	}
 }
 

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "den_habitat.h"
 #include "pad_art.h"
 
 static const HpBay bays[] = {
@@ -36,11 +37,8 @@ static void directions(void);
 
 void hp_garden_begin(const HpVisit *visit) {
 	here = *visit;
+	den_habitat_begin(visit->spar ? visit->residents : 0);
 	directions();
-}
-
-int den_stage(void) {
-	return (here.families >= 5) + (here.families >= 10) + (here.families >= 18);
 }
 
 const HpBay *hp_bay(int index) {

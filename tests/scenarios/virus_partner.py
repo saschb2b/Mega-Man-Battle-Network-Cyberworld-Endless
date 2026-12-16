@@ -218,17 +218,39 @@ MANY = {
             ('expect', 'pond~game 0'), ('expect', 'partner~1 chip 768 A hp 40 form V1'),
         ],
     ),
+    'first-shore': dict(
+        GUARDS="Piranha opens a way around the Jukebox on its own. The far shore belongs to "
+               "the resident, without the near bank's toy prompt.",
+        START=HOME.replace('viruses=1', 'viruses=4'),
+        STEPS=ENTER + [
+            ('expect', 'habitat=3'),
+            ('do', 'wait 19; hold UP+LEFT 36; hold UP 72; hold UP+RIGHT 61; wait 24'),
+            ('expect', 'bay=Tide Pools'), ('expect', 'pond~bank 0'), ('expect', 'garden=near 2'),
+            ('do', 'press L; wait 20'), ('expect', 'den~2 action'), ('do', 'press B; wait 18'),
+        ] + BACK,
+    ),
+    'first-quarry': dict(
+        GUARDS="The same number of families with Cragger instead of Piranha opens the quarry.",
+        START=HOME.replace('viruses=1', 'viruses=0x10000000'),
+        STEPS=ENTER + [
+            ('expect', 'habitat=3'), ('do', 'place -48 -188 1; wait 15'),
+            ('expect', 'bay=Quarry'), ('expect', 'garden=near 28'),
+        ] + BACK,
+    ),
     'gaits': dict(
         GUARDS="Quaker leaves the ground as Armadill rolls and Piranha dips in the shallows. "
                "Gunner keeps watch. Opening the card freezes the jump until the lawn returns.",
         START=HOME.replace('viruses=1', 'viruses=0x8000044'),
         STEPS=ENTER + [
-            ('do', 'wait 48'), ('expect', 'resident6~pose 1'), ('expect', 'resident6!~lift 0'),
-            ('expect', 'resident27~pose 3'), ('expect', 'resident2~right pose 2'),
+            ('repeat', 'wait 3', 'resident6~pose 1', 42), ('do', 'wait 22'),
+            ('expect', 'resident6~pose 1'), ('expect', 'resident6!~lift 0'),
             ('expect', 'resident23~at -81 46'), ('keep', 'resident6'),
             ('do', 'press L; wait 60'), ('expect', 'screen=den'), ('same', 'resident6'),
-            ('do', 'press B; wait 20'), ('expect', 'resident6~pose 2'), ('expect', 'resident6~lift 0'),
-            ('expect', 'resident27~pose 5'), ('expect', 'resident23~at -81 46'),
+            ('do', 'press B; wait 3'), ('repeat', 'wait 3', 'resident6~pose 2', 16),
+            ('repeat', 'wait 2', 'resident6~lift 0', 12), ('expect', 'resident6~pose 2'),
+            ('repeat', 'wait 6', 'resident2~swim 1', 32),
+            ('repeat', 'wait 5', 'resident27~pose 3', 64),
+            ('repeat', 'wait 4', 'resident27~pose 5', 12), ('expect', 'resident23~at -81 46'),
         ],
     ),
     'parts': dict(
@@ -238,7 +260,7 @@ MANY = {
         STEPS=ENTER + [
             ('expect', 'resident3~part 3'), ('expect', 'resident4~part 7'),
             ('expect', 'resident16~part 8'), ('expect', 'resident25~part 6'),
-            ('do', 'place -30 30 1; wait 3'), ('expect', 'garden=near 4'),
+            ('do', 'place -126 160 1; wait 3'), ('expect', 'garden=near 4'),
             ('do', 'press A; wait 9'), ('expect', 'resident4~pose 5'), ('expect', 'resident4~part 12'),
             ('do', 'wait 48'), ('expect', 'resident4~pose 0'), ('expect', 'resident4~part 7'),
         ],
@@ -247,9 +269,11 @@ MANY = {
         GUARDS="Piranha crosses the pond, returns to petting range on the bank, then fetches the toy.",
         START=HOME.replace('viruses=1', 'viruses=0x4'),
         STEPS=ENTER + [
-            ('do', 'wait 45'), ('expect', 'resident2~-62 right pose 2'),
-            ('do', 'wait 120'), ('expect', 'resident2~at 24 4'),
-            ('do', 'place -5 -5 1; wait 3'), ('expect', 'garden=near 2'),
+            ('repeat', 'wait 5', 'resident2~swim 1', 52),
+            ('repeat', 'wait 2', 'resident2~right pose 2', 50),
+            ('repeat', 'wait 5', 'resident2~left', 36),
+            ('repeat', 'wait 6', 'resident2~at -110 -112', 32), ('expect', 'resident2~swim 0'),
+            ('do', 'place 64 -184 1; wait 3'), ('expect', 'garden=near 2'),
             ('do', 'press A; wait 36; press A; wait 146; press L; wait 24'),
             ('expect', 'growth~2 care 3'),
         ],
@@ -258,17 +282,23 @@ MANY = {
         GUARDS="Standing on the bank cannot pin Piranha in the pond when it tries to make room.",
         START=HOME.replace('viruses=1', 'viruses=0x4'),
         STEPS=ENTER + [
-            ('do', 'place 22 -21 1; wait 204'), ('expect', 'resident2~at 36 4'),
+            ('until', 'resident2~swim 1', 260), ('do', 'place 57 -167 1; wait 12'),
+            ('repeat', 'wait 6', 'resident2~swim 0', 55), ('do', 'wait 18'), ('expect', 'resident2~swim 0'),
             ('expect', 'garden=near 2'),
         ],
     ),
     'habitat': dict(
-        GUARDS="The same return ring works as the tree line moves. Three expansions reach all families.",
+        GUARDS="The same return ring works across visits as the card fills. The full garden opens on all sides.",
         START=HOME,
-        STEPS=ENTER + [('expect', 'habitat=1')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x3e'))] + ENTER[:4] + [('expect', 'habitat=2')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x1ffe'))] + ENTER[:4] + [('expect', 'habitat=3')] + BACK
-        + [('restart', HOME.replace('viruses=1', 'viruses=0x3ffffffe'))] + ENTER[:4] + [('expect', 'habitat=4')] + BACK,
+        STEPS=ENTER + [('expect', 'habitat=2')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x3e'))] + ENTER[:4] + [('expect', 'habitat=6')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x1ffe'))] + ENTER[:4] + [('expect', 'habitat=12')] + BACK
+        + [('restart', HOME.replace('viruses=1', 'viruses=0x3ffffffe'))] + ENTER[:4] + [
+            ('expect', 'habitat=27'), ('do', 'place 200 -80 1; wait 14'), ('expect', 'bay=Wind Ridge'),
+            ('do', 'place 74 168 1; wait 14'), ('expect', 'bay=Night Grove'),
+            ('do', 'place -158 112 1; wait 14'), ('expect', 'bay=Ember Vale'),
+            ('do', 'place -204 -60 1; wait 14'), ('expect', 'bay=Orchard'),
+        ] + BACK,
     ),
     'setup': dict(
         GUARDS="The BtlrCard adds the partner choice. A letter picked there makes it into the run.",

@@ -32,7 +32,7 @@ void den_pond_home(void) {
 }
 
 void den_pond_frame(int u, int v) {
-	den.bank = u >= -72 && u <= 48 && v <= -7;
+	den.bank = u >= -72 && u <= 48 && v >= -52 && v <= -7;
 	if (den.float_time) --den.float_time;
 	if (den.news) --den.news;
 	den.phase = (den.phase + 1) % 64;

@@ -795,9 +795,12 @@ take a turn when you have something to do at home.
   the Battle Lab once Dad sends the keeper. The second leads to Virus
   Battler practice once you have the BtlrCard. You can cross the bridge
   between them from your very first visit.
-- With the BtlrCard, talk to **Mettaur** opposite the practice stairs
-  to visit the **Virus Den**. The woods open up as more families move
-  in. Press A on the grass to call nearby friends over, beside one to
+- With the BtlrCard, take the blue ring beside **Mettaur** or talk to
+  it to visit the **Virus Den**. Every new family opens a path or
+  extends a clearing. Follow the sand behind the Jukebox to find
+  Piranha at the **Tide Pools**, or look for Cragger among the rocks
+  in the **Quarry**. The ring, pond and Jukebox stay put.
+- Press A on the grass to call nearby friends over, beside one to
   pet it and again to play fetch. L opens its card. Pick **Team** and
   a chip code, or flip through the families with L and R. Leave by the
   blue pad or with R.
