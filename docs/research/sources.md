@@ -396,6 +396,25 @@ verify the settings and the BN6 attacks independently.
   one lock. The [sprite records](../rom/virus-families.md) give the
   poses and durations.
 
+On 16 December 2026 three of the community's suggestions led to
+[Tree Pinball, Lunch Rush and Buoy Hop](../game/den-minigames/trips.md).
+These are our games. The associations below were checked in Gregar.
+
+- [The encounter tables](../game/progression/bn6-data.md#areas) and
+  [the Gregar virus location guide](https://www.supercheats.com/gameboyadvance/walkthroughs/megamanbattlenetwork6cybeastgregar-walkthrough09.txt)
+  place Armadill in Judge Tree Comp, OldStov in Robot Control Comp
+  and Quaker in Aquarium Comp. [Game8](https://game8.jp/rockman-exe6/523320)
+  gives Armadill's Japanese name for the wiki.
+- [MMHP's BN6 walkthrough](https://www.mmhp.net/GameHints/MMBN6.html)
+  describes the Judge Tree's path lighting up and switches opening
+  gates, the unexpected OldStov encounter in class and the return of
+  the displaced programs to the aquarium tanks. The flowering switches,
+  class lunch and life rings are our choices for those locations.
+- In Gregar USA, use `foes` with `9d`, `3d` and `1f` (hex) one at a
+  time at (5, 2). Watch the shell curl and roll, the stove door open
+  before the flame and the hammer lift before the landing. Compare
+  them with the [poses and timings](../rom/virus-families.md).
+
 ## The Virus Battler (BN6)
 
 **Verified in the ROM and the disassembly** (25 October 2026, a spike for

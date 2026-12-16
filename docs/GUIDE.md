@@ -821,6 +821,15 @@ take a turn when you have something to do at home.
     long one. Count the gems in each path. You get one cut per rack.
   - In **School Call**, watch the four Piranhas and tap their directions
     back in order when the arrows appear. The call grows to seven notes.
+  - In **Tree Pinball**, launch Armadill along the dotted path. Use
+    the flippers to light four flowers and shoot through the Judge
+    Tree's gate. The four lights on the right track the flowers.
+    You get three balls. Flowers stay lit when you lose one.
+  - In **Lunch Rush**, tap to stoke OldStov. Keep the needle in the
+    gold band. Check the next order on the board. A hot pan needs
+    time to cool down for soup.
+  - In **Buoy Hop**, steer Quaker in the air. Let go to brake. Aim
+    for the gold centres to build a streak. Two falls end the climb.
 - Float a toy at the **pond** and come back after a Guardian. The hosts
   take turns inviting you to their games.
 

@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include "bn6_expression.h"
 #include "bn6_families.h"
-#include "bn6_panels.h"
 #include "controls_prompt.h"
 #include "pet_look.h"
 #include "save.h"
@@ -58,10 +57,10 @@ static void skillet(const DenGame *g, int x, int y) {
 	fill_rect(x + 27, y - 2, 40, 8, INK);
 	fill_rect(x + 45, y - 1, 21, 3, CHERRY);
 	oval(x, y + 8, 38, 11, INK);
-	oval(x, y + 4, 39, 12, LOOK_METAL_LO);
+	bool hot = abs(l->heat - den_heat_target(l->order[l->dish])) <= den_heat_band(g);
+	oval(x, y + 4, 39, 12, hot ? LOOK_GOLD : LOOK_METAL_LO);
 	oval(x, y, 40, 12, LOOK_METAL_HI);
 	oval(x, y, 37, 10, INK);
-	int jump = l->tick >= COOK ? l->tick - COOK : 0;
 	meal(x, y, l->order[l->dish], l->good / 36);
 	for (int i = 0; i < l->heat / 11; ++i) {
 		int d = (t + i * 7) % 22;
@@ -70,7 +69,7 @@ static void skillet(const DenGame *g, int x, int y) {
 	}
 	if (l->tick < COOK) return;
 	static const char *const result[] = { "MISSED", "OK", "TASTY", "PERFECT" };
-	label(x, y - 19 - jump / 5, result[l->grade[l->dish]], LOOK_GOLD);
+	label(x, y - 18 - (l->tick - COOK) / 20, result[l->grade[l->dish]], LOOK_GOLD);
 }
 
 static void blackboard(const DenGame *g, int x, int y) {
@@ -120,9 +119,13 @@ static void burner(const DenGame *g, int x, int y) {
 			oval(a, v - 14 + j, 6, 2, LOOK_GOLD);
 		}
 	} else if (den_stoke(g)) {
-		bool feed = l->heat < den_heat_target(l->order[l->dish]);
-		control_key(x + 85 - control_key_width(BTN_A) / 2, v - 20 - (feed ? 2 : 0), BTN_A, feed);
-		label(x + 84, v - 6, feed ? "TAP" : "COOL", feed ? LOOK_GOLD : LOOK_PAGE);
+		bool feed = l->heat <= den_heat_target(l->order[l->dish]) - FLARE;
+		if (feed) control_key(x + 84 - control_key_width(BTN_A) / 2, v - 22 - g->time / 8 % 2, BTN_A, true);
+		else {
+			for (int i = 0; i < 3; ++i)
+				fill_rect(x + 76 + 7 * i, v - 17 - (g->time / 3 + i * 3) % 7, 3, 5, FOAM);
+		}
+		label(x + 84, v - 6, feed ? "TAP" : "WAIT", feed ? LOOK_GOLD : LOOK_PAGE);
 	}
 	skillet(g, u, y + 77);
 }
@@ -138,6 +141,10 @@ static void heat(const DenGame *g, int x, int y) {
 		fill_rect(x + 60 + 5 * i, v - 3, 4, 7, i < 8 ? LOOK_EDGE : i < 16 ? LOOK_ORANGE : CHERRY);
 	fill_rect(u - r, v - 6, 2 * r + 1, 13, LOOK_GOLD);
 	fill_rect(u - r + 2, v - 4, 2 * r - 3, 9, rgba(121, 67, 45, 255));
+	for (int d = -1; d <= 1; d += 2) {
+		fill_rect(u + d * r - 1, v - 8, 3, 17, CREAM);
+		fill_rect(u + d * r - 2, v - 8, 5, 2, LOOK_PAGE);
+	}
 	for (int i = -r + 3; i < r - 3; i += 4) fill_rect(u + i, v - 3, 2, 7, LOOK_ORANGE);
 	int needle = x + 60 + l->heat;
 	fill_rect(needle - 2, v - 8, 5, 17, INK);
@@ -146,9 +153,8 @@ static void heat(const DenGame *g, int x, int y) {
 	label(x + 30, v - 2, "LOW", LOOK_EDGE_HI);
 	label(x + 211, v - 2, "HIGH", CREAM);
 	for (int k = 0; k < 3; ++k) {
-		static const int goal[] = { 36, 80, 120 };
-		int from = k ? goal[k - 1] : 0;
-		int w = 39 * (l->good - from) / (goal[k] - from);
+		int from = den_grade_time[k];
+		int w = 39 * (l->good - from) / (den_grade_time[k + 1] - from);
 		fill_rect(x + 60 + k * 41, v + 14, 39, 4, INK);
 		if (w > 0) fill_rect(x + 60 + k * 41, v + 14, w > 39 ? 39 : w, w >= 39 ? 4 : 2, LOOK_GOLD);
 	}
@@ -185,7 +191,8 @@ static void ring(int x, int y, int r, bool target) {
 
 static void aquarium(const DenGame *g, int x, int y) {
 	int t = g->time;
-	fill_rect(x, y + 14, 240, 146, rgba(7, 35, 101, 105));
+	fill_rect(x, y + 14, 240, 146, rgba(7, 35, 101, 125));
+	fill_rect(x, y + 14, 240, 146, rgba(41, 234, 215, 8 * g->hits));
 	for (int i = 0; i < 13; ++i) {
 		int v = y + 15 + i * 11;
 		fill_rect(x, v, 240, 11, rgba(0, 216, 255, 95 - i * 7));
@@ -215,12 +222,12 @@ static void spray(const DenBounce *b, int x, int y) {
 	int t = b->tick;
 	if (t >= 22) return;
 	for (int i = -4; i <= 4; ++i) {
-		int u = x + i * t / 2, v = y - (22 - t) * t / (4 + abs(i));
-		if (u + 3 >= 0) fill_rect(u, v, 2 + (t % 2), 3, i & 1 ? LOOK_EDGE : FOAM);
+		int u = x + i * t / 3, v = y - (22 - t) * t / (4 + abs(i));
+		fill_rect(u, v, 2 + (t % 2), 3, i & 1 ? LOOK_EDGE : FOAM);
 	}
 	if (b->mode == HOP_HIT)
 		for (int d = -1; d <= 1; d += 2) {
-			int u = x + d * t * 2;
+			int u = x + d * t * 5 / 4;
 			fill_rect(u - 9, y - 4, 18, 3, FOAM);
 			fill_rect(u - 5, y - 7, 10, 3, LOOK_EDGE_HI);
 		}
@@ -231,7 +238,7 @@ static void diver(const DenGame *g, int x, int y) {
 	int u = x + b->x, v = y + 134;
 	bool flying = b->mode == HOP_FLY;
 	if (flying) {
-		v -= b->tick * (HOP_AIR - b->tick) / 17;
+		v -= b->tick * (HOP_AIR - b->tick) / 23;
 		oval(u, y + 134, 10, 2, INK);
 		fill_rect(u - 1, y + 130, 3, 7, LOOK_PAGE);
 	} else if (b->mode == HOP_MISS) v += b->tick * 2;
@@ -249,7 +256,7 @@ static void diver(const DenGame *g, int x, int y) {
 	if (b->mode == HOP_HIT) {
 		char s[12];
 		snprintf(s, sizeof s, "+%d", b->gain);
-		look_text(u, v - 54 - b->tick / 2, s, LOOK_GOLD, SEA, TEXT_CENTER);
+		look_text(u, v - 70 - b->tick / 2, s, LOOK_GOLD, SEA, TEXT_CENTER);
 	}
 }
 
@@ -282,12 +289,18 @@ void den_trip_picture(const DenGame *g, int x, int y) {
 
 void den_trip_keepsakes(int x, int y, int dy) {
 	if (profile.keepsakes & 32) {
-		int pal = virus_palette(PINBALL, partner_form_now(PINBALL));
-		sprite_draw_frame(sprite_get(SPR_VIRUS, PINBALL), BN6_ARMADILL_ROLL, den.phase / 4 % 3, x - 13, y + 15 - dy, false, pal, FX_HALF);
+		/* A blossom from the Judge Tree, small enough to float
+		 * between the crystal and the toy. */
+		int u = x - 26, v = y - 5 - dy;
+		oval(u - 3, v, 3, 2, CHERRY);
+		oval(u + 3, v, 3, 2, CHERRY);
+		oval(u, v - 3, 2, 3, LOOK_ORANGE);
+		oval(u, v + 3, 2, 3, LOOK_ORANGE);
+		oval(u, v, 2, 2, CREAM);
 	}
 	if (profile.keepsakes & 64) {
-		oval(x + 8, y + 8 + dy, 7, 4, LOOK_PAGE);
-		oval(x + 8, y + 7 + dy, 3, 2, LOOK_GOLD);
+		oval(x + 4, y + 2 + dy, 7, 4, LOOK_PAGE);
+		oval(x + 4, y + 1 + dy, 3, 2, LOOK_GOLD);
 	}
 	if (profile.keepsakes & 128) ring(x + 49, y + 6 - dy, 10, false);
 }

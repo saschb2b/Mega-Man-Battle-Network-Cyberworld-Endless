@@ -2,7 +2,7 @@
 title: ウイルスの庭
 summary: 熱斗のHPにあるウイルスの庭で仲間を育て、VPチップでバトルに呼び出す方法。進化させた姿は次のランにも引き継げます。
 categories: Home, Viruses, Between_runs
-sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, src/core/partner.c
+sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
 redirects: Virus_Pet, Virus_Pets, Virus_partner, VP_chip
 image: shots/den-29.png
 caption: 仲間が増えると森が開け、草地が広がる
@@ -55,7 +55,13 @@ Lで仲間のカードを開き、**Team**でチップコードを選びます�
 
 ![5種類のウイルスと遊べるミニゲーム](clips/den-games-29.gif)
 
-メットール、ガンナー、Haunted Candle、Swordy、Piranhaのそばで**Play**を選びます。スコアに関係なく、最後まで遊ぶと池に記念品が残ります。ガーディアンを倒して帰ったら、池のほとりで誰が誘っているか見てみましょう。
+ミニゲームで遊べる仲間は8種類です。そばに行くか、カードを開いて**Play**を選びます。メットール、ガンナー、Haunted Candle、Swordy、ピラニアのほか、次の3種類と遊べます。
+
+- **Tree Pinball** では、丸まったアルマンをフリッパーで弾きます。花を4つ咲かせたら、木の上のゲートを狙いましょう。
+- **Lunch Rush** では、オールドストーブの火力を調節して5品を作ります。次がスープなら、早めに火を弱めましょう。
+- **Buoy Hop** では、ジャンプ中のクエイカーを左右に動かします。続けて浮き輪の真ん中に着地すると得点が上がります。
+
+スコアに関係なく、最後まで遊ぶと池に記念品が残ります。ガーディアンを倒して帰ったら、池のほとりで誰が誘っているか見てみましょう。
 
 ## 歴史
 

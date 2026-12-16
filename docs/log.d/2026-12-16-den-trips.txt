@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-16T09:54:14Z
+* **Update**: game/den-minigames/trips.md (Tree Pinball, Lunch Rush and Buoy Hop), game/den-minigames/design.md (eight games and the scrolling camera), game/den-minigames/games.md (the next three), game/virus-partner.md (new hosts), GUIDE.md (how to play), engine/saves.md (appended records), research/sources.md (Gregar settings), rom/virus-families.md (three hosts in motion), code/director.md (the new games and their drawing), code/tests.md (den-trips), releases/unreleased.md (eight games by the pond).

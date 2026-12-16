@@ -268,6 +268,18 @@ int den_near_game(void) {
 	return W.nearest;
 }
 
+static int trip_pose(const Resident *r, bool greet) {
+	const Anim *a = &r->anim;
+	if (r->ai == PINBALL) {
+		if (greet) return BN6_ARMADILL_CURL;
+		if (a->anim == BN6_ARMADILL_CURL) return a->done ? BN6_ARMADILL_UNCURL : a->anim;
+		if (a->anim == BN6_ARMADILL_UNCURL && !a->done) return a->anim;
+	}
+	if (r->ai == LUNCH && (greet || (a->anim == BN6_STOVE_OPEN && !a->done))) return BN6_STOVE_OPEN;
+	if (r->ai == BOUNCE && (greet || (a->anim == BN6_QUAKER_LAND && !a->done))) return BN6_QUAKER_LAND;
+	return 0;
+}
+
 /* A quick bow when petted. At the bank an invited host gives a
  * single demonstration, with no score or controls on the grass. */
 static int visitor_pose(const Resident *r, bool greet) {
@@ -283,7 +295,7 @@ static int visitor_pose(const Resident *r, bool greet) {
 		if (greet || (a->anim == BN6_SWORD_LIFT && !a->done)) return BN6_SWORD_LIFT;
 		if ((a->anim == BN6_SWORD_LIFT || a->anim == BN6_SWORD_HOLD) && r->joy >= 53) return BN6_SWORD_HOLD;
 	}
-	return 0;
+	return trip_pose(r, greet);
 }
 
 static int greeting(const Resident *r) {

@@ -41,14 +41,16 @@ typedef struct {
 /* Judge Tree. Geometry is shared by the table and the drawing. */
 enum {
 	PIN_BALLS = 3, PIN_COURTS = 4, PETALS = 4, PIN_LEFT = 36, PIN_RIGHT = 204, PIN_TOP = 25,
-	PIN_SLOPE = 96, PIN_HINGE = 68, PIN_AXIS = 121, PIN_RADIUS = 9, PIN_BUD = 9,
+	PIN_RISE = 116, PIN_SLOPE = PIN_RISE + 96, PIN_HINGE = 65, PIN_AXIS = PIN_RISE + 121,
+	PIN_RADIUS = 9, PIN_BUD = 10, PIN_POST = 12, PIN_SHOOT = PIN_AXIS - 3,
 	PIN_FLIP = 5, PIN_LOST = 42, PIN_BLOOM = 60
 };
 enum { PIN_SERVE, PIN_CURL, PIN_FREE, PIN_DRAIN, PIN_GATE };
 typedef struct { float x, y; } DenPoint;
 typedef struct {
 	DenPoint pos, speed, anchor, trail[5];
-	int mode, tick, balls, lit, gates, still, aim, flip[2], flash[PETALS];
+	float scroll;
+	int mode, tick, balls, lit, gates, still, aim, flip[2], flash[PETALS], kick[2];
 	bool returned;
 } DenPinball;
 
@@ -92,6 +94,7 @@ bool den_story_play(DenGame *g, uint32_t now, uint32_t held);
 void den_pin_start(DenGame *g);
 bool den_pin_play(DenGame *g, uint32_t now, uint32_t held);
 DenPoint den_pin_tip(int side, int lift);
+DenPoint den_pin_post(int side);
 DenPoint den_pin_flower(const DenGame *g, int index);
 void den_pin_picture(const DenGame *g, int x, int y);
 void den_trip_start(DenGame *g);
@@ -100,6 +103,7 @@ void den_trip_describe(const DenGame *g, FILE *f);
 void den_trip_picture(const DenGame *g, int x, int y);
 void den_trip_keepsakes(int x, int y, int dy);
 bool den_stoke(const DenGame *g);
+extern const int den_grade_time[4];
 int den_heat_target(int order);
 int den_heat_band(const DenGame *g);
 bool den_steer(const DenGame *g, int dir);

@@ -2,7 +2,7 @@
 title: Virus Den
 summary: Raise a Virus Pet in the meadow at Lan's HP, call it into battle with a VP chip and keep its evolved forms across runs.
 categories: Home, Viruses, Between_runs
-sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, src/core/partner.c
+sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
 redirects: Virus_Pet, Virus_Pets, Virus_partner, VP_chip
 image: shots/den-29.png
 caption: The meadow opens up as more families move in
@@ -55,7 +55,13 @@ Choose **Evolve** when the rows are full. Both branches stay open. Switch freely
 
 ![Five residents and their games](clips/den-games-29.gif)
 
-Choose **Play** with Mettaur, Gunner, Haunted Candle, Swordy or Piranha. Finish a round to leave a keepsake at the pond. After a guardian, check the bank for an invitation.
+Choose **Play** beside a host or on its card. Eight residents have games. Alongside Mettaur, Gunner, Haunted Candle, Swordy and Piranha, you can play with three more friends.
+
+- **Tree Pinball** sends Armadill up the Judge Tree. Light four flowers, then aim for the gate. The lights on the right show which flowers still need a hit.
+- **Lunch Rush** puts OldStov in charge of five dishes. Keep the heat in the gold band and leave time to cool the pan before soup.
+- **Buoy Hop** takes Quaker up the aquarium tank. Steer in the air. Land in the centre of consecutive floats to build a streak.
+
+Finish a round to leave a keepsake at the pond. After a guardian, check the bank for an invitation.
 
 ## History
 

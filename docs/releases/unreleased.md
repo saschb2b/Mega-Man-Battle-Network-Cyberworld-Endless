@@ -12,7 +12,7 @@ sources:
 <!-- On promotion, replace this line with the approved trailer poster and link. -->
 <h2 align="center">Home Away from Home.</h2>
 
-<p align="center">That Mettaur you played fetch with just landed the last hit on a guardian. Follow the new boardwalk through Lan's HP, bring 27 virus families home and pick a partner for your folder. Five friends have games to play by the pond. And when the rings of light clear, see who's coming on your next dive.</p>
+<p align="center">That Mettaur you played fetch with just landed the last hit on a guardian. Follow the new boardwalk through Lan's HP, bring 27 virus families home and pick a partner for your folder. Eight friends have games to play by the pond. And when the rings of light clear, see who's coming on your next dive.</p>
 
 <p align="center">Show us your first evolution, your folder or your best run on the game's <a href="https://discord.gg/mfZyWFvyfG">Discord</a>.</p>
 
@@ -34,7 +34,7 @@ The first Virus Battler hands you the BtlrCard with Mettaur and Gunner already o
 
 Step on the blue ring beside Mettaur. Its twin in the Den brings you back. The woods draw back as the meadow fills. Call someone over, give them a pat and see how far they'll chase a throw.
 
-### Five games by the pond
+### Eight games by the pond
 
 <p align="center"><img src="../clips/den-games-29.gif" width="480" alt="Mettaur digs, Gunner fires, Haunted Candle lights windows, Swordy slices gems and Piranha calls the school"></p>
 
@@ -43,6 +43,9 @@ Step on the blue ring beside Mettaur. Its twin in the Den brings you back. The w
 - **Manor Lights** gives Haunted Candle eight casts. Each flips four windows.
 - **Castle Cut** gives Swordy one cut per rack. Go wide or go long?
 - **School Call** starts with four Piranhas and ends with a seven-note tune. Play it back.
+- In **Tree Pinball**, roll Armadill up the Judge Tree. Light four flowers, then shoot for the gate.
+- In **Lunch Rush**, help OldStov serve five dishes. Let the pan cool before you start the soup.
+- In **Buoy Hop**, steer Quaker onto the gold centres. How long can you keep the streak going?
 
 Finish a round at any score to earn care and leave a keepsake at the pond. Come back after a guardian and see who's asking for a game.
 

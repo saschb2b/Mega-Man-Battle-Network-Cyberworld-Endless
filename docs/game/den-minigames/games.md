@@ -23,6 +23,8 @@ sources:
 
 These are the first two applications of the [minigame design guide](design.md).
 [Three more residents](story-games.md) host a puzzle, a sword drill and a memory game.
+[Armadill, OldStov and Quaker](trips.md) add a scrolling pinball table,
+a stovetop and a climb through the Aquarium Comp.
 The timings and scores below belong to these games. They are tuning
 choices for this version. All times use 60 updates per second.
 

@@ -38,8 +38,8 @@ DenPoint den_pin_flower(const DenGame *g, int index) {
 	int shape = (g->round + g->pin.gates - (g->pin.mode == PIN_GATE)) % PIN_COURTS;
 	int side = index & 1;
 	int stagger = !shape ? 0 : (side ? 1 : -1) * (shape == 2 ? -5 : 5);
-	int x = index < 2 ? 68 + (shape == 3 ? 5 : 0) : 94 - (shape == 3 ? 5 : 0);
-	int y = index < 2 ? 85 + stagger : 49 - stagger;
+	int x = index < 2 ? 78 + (shape == 3 ? 7 : 0) : 91 - (shape == 3 ? 8 : 0);
+	int y = index < 2 ? PIN_SLOPE - 31 + stagger : PIN_TOP + 38 - stagger;
 	return (DenPoint){ side ? 240 - x : x, y };
 }
 
@@ -51,7 +51,8 @@ static void state(DenPinball *p, int mode) {
 static void serve(DenGame *g) {
 	DenPinball *p = &g->pin;
 	state(p, PIN_SERVE);
-	p->pos = (DenPoint){ 120, 118 };
+	p->pos = (DenPoint){ 120, PIN_SHOOT };
+	p->scroll = PIN_RISE;
 	p->speed = (DenPoint){ 0 };
 	p->aim = 0;
 	p->flip[0] = p->flip[1] = 0;
@@ -92,7 +93,8 @@ static bool contact(DenPinball *p, DenPoint point, float radius, DenPoint surfac
 	float closing = dot(delta(surface, p->speed), normal);
 	if (closing <= 0) return false;
 	float lift = dot(surface, normal);
-	float bounce = lift > 0 ? .50f : .78f;
+	/* A dead bat absorbs more of the impact than the wooden rail. */
+	float bounce = lift > 0 ? .50f : point.y >= PIN_AXIS ? .40f : .80f;
 	p->speed = offset(p->speed, normal, (1 + bounce) * closing);
 	if (lift > 0) {
 		p->returned = true;
@@ -139,20 +141,32 @@ static void flower(DenGame *g, int i) {
 	int bit = 1 << i;
 	if (!(p->lit & bit)) {
 		p->lit |= bit;
-		g->points += 50;
+		g->points += p->returned ? 60 : 50;
 		++g->hits;
 		audio_sfx(p->lit == ALL_LIT ? SFX_GAUGE_FULL : SFX_RECOVER);
-	} else if (!p->flash[i]) {
-		if (p->returned) g->points += 10;
-		audio_sfx(SFX_GUARD);
-	}
+	} else if (!p->flash[i]) audio_sfx(SFX_GUARD);
 	p->returned = false;
 	p->flash[i] = 14;
 	float speed = sqrtf(dot(p->speed, p->speed));
-	if (speed > .1f && speed < 3.0f) {
-		p->speed.x *= 3.0f / speed;
-		p->speed.y *= 3.0f / speed;
+	if (speed > .1f && speed < 2.8f) {
+		p->speed.x *= 2.8f / speed;
+		p->speed.y *= 2.8f / speed;
 	}
+}
+
+DenPoint den_pin_post(int side) {
+	return (DenPoint){ side ? 179 : 61, 124 };
+}
+
+/* Two mushroom bumpers divide the long sides into return lanes.
+ * The rim throws the shell back into play even at low speed. */
+static void post(DenPinball *p, int side) {
+	DenPoint pt = den_pin_post(side);
+	if (!contact(p, pt, PIN_RADIUS + PIN_POST, fixed)) return;
+	if (!p->kick[side]) audio_sfx(SFX_HIT);
+	p->kick[side] = 12;
+	DenPoint d = delta(p->pos, pt);
+	p->speed = offset(p->speed, d, .065f);
 }
 
 static void collide(DenGame *g, int step) {
@@ -169,7 +183,8 @@ static void collide(DenGame *g, int step) {
 	}
 	rail(p, (DenPoint){ PIN_LEFT + 20, PIN_TOP }, (DenPoint){ PIN_RIGHT - 20, PIN_TOP }, fixed);
 	for (int i = 0; i < PETALS; ++i) flower(g, i);
-	if (p->pos.y > 151 || (p->pos.y > PIN_AXIS && fabsf(p->pos.x - 120) > 57)) {
+	for (int i = 0; i < 2; ++i) post(p, i);
+	if (p->pos.y > PIN_AXIS + 30 || (p->pos.y > PIN_AXIS && fabsf(p->pos.x - 120) > 57)) {
 		state(p, PIN_DRAIN);
 		--p->balls;
 		audio_sfx(SFX_WAVE);
@@ -190,13 +205,25 @@ static void unstick(DenPinball *p) {
 	}
 }
 
-static void rolling(DenGame *g, uint32_t now, uint32_t held) {
+/* Scroll in table coordinates. Lead the fall so the player sees
+ * both bats before the return. Filter rapid reversals at a bumper
+ * and keep the shell inside the centre band between the two stops. */
+static void follow(DenPinball *p) {
+	float y = p->pos.y;
+	float target = y - 86 + 7 * p->speed.y;
+	float step = (target - p->scroll) * .2f;
+	float view = p->scroll + fmaxf(-7, fminf(7, step));
+	view = fmaxf(y - 108, fminf(y - 62, view));
+	p->scroll = fmaxf(0, fminf(PIN_RISE, view));
+}
+
+static void rolling(DenGame *g) {
 	DenPinball *p = &g->pin;
-	bats(p, now, held);
 	for (int i = 4; i > 0; --i) p->trail[i] = p->trail[i - 1];
 	p->trail[0] = p->pos;
-	p->speed.y += .127f;
+	p->speed.y += .075f;
 	for (int k = 1; k <= STEPS && p->mode == PIN_FREE; ++k) collide(g, k);
+	follow(p);
 	if (p->mode != PIN_FREE) return;
 	unstick(p);
 	int anim = p->speed.y < -2 ? BN6_ARMADILL_REBOUND : BN6_ARMADILL_ROLL;
@@ -206,6 +233,8 @@ static void rolling(DenGame *g, uint32_t now, uint32_t held) {
 bool den_pin_play(DenGame *g, uint32_t now, uint32_t held) {
 	DenPinball *p = &g->pin;
 	for (int i = 0; i < PETALS; ++i) if (p->flash[i]) --p->flash[i];
+	for (int i = 0; i < 2; ++i) if (p->kick[i]) --p->kick[i];
+	if (p->mode <= PIN_FREE) bats(p, now, held);
 	++p->tick;
 	switch (p->mode) {
 	case PIN_SERVE:
@@ -213,20 +242,27 @@ bool den_pin_play(DenGame *g, uint32_t now, uint32_t held) {
 			state(p, PIN_CURL);
 			anim_play(&g->host, g->host.spr, BN6_ARMADILL_CURL);
 			audio_sfx(SFX_CHARGE_START);
-		} else p->aim = 32 - abs((p->tick + 32) % 128 - 64);
+		} else {
+			p->tick %= 128;
+			p->aim = 32 - abs((p->tick + 32) % 128 - 64);
+		}
 		break;
 	case PIN_CURL:
 		if (g->host.done) {
 			state(p, PIN_FREE);
-			p->speed = (DenPoint){ p->aim * .0875f, -5.3f };
+			p->speed = (DenPoint){ p->aim * .0875f, -6.0f };
 			p->returned = false;
 			anim_play(&g->host, g->host.spr, BN6_ARMADILL_ROLL);
 			audio_sfx(SFX_DASH);
 		}
 		break;
-	case PIN_FREE: rolling(g, now, held); break;
+	case PIN_FREE: rolling(g); break;
 	case PIN_GATE:
 		if (p->tick == 12) anim_play(&g->host, g->host.spr, BN6_ARMADILL_UNCURL);
+		if (p->gates < PIN_COURTS && p->tick > PIN_BLOOM / 2) {
+			float t = (float)(p->tick * 2 - PIN_BLOOM) / PIN_BLOOM;
+			p->scroll = PIN_RISE * t * t * (3 - 2 * t);
+		}
 		if (p->tick == PIN_BLOOM) {
 			if (p->gates == PIN_COURTS) return true;
 			p->lit = 0;

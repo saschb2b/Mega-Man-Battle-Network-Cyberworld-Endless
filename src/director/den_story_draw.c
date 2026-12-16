@@ -37,7 +37,8 @@ static void scenery(const DenGame *g, int x, int y) {
 	int d = g->ai == MANOR ? 4 : g->ai == CASTLE ? 2 : 7;
 	uint8_t dim[160];
 	for (int v = 0; v < 160; ++v) dim[v] = (uint8_t)(d + v / 24);
-	backdrop_draw(&b, g->time / 2, 0, 0, dim, 1, px);
+	int pan = g->ai == PINBALL ? (int)g->pin.scroll / 3 : 0;
+	backdrop_draw(&b, g->time / 2, 0, pan, dim, 1, px);
 	lcd_canvas_pixels(px, 240 * 160);
 	/* A padded SDL row needs the same expansion as a packed image,
 	 * working upwards so no unread row is overwritten. */
@@ -328,6 +329,12 @@ static void award(const DenGame *g, int x, int y) {
 		u = x + 42;
 		v = y + 118;
 		caption(u, y + 31, g->hits == 16 ? "ALL LIT" : "WICK OUT", LOOK_GOLD);
+	} else if (g->ai == PINBALL || g->ai == LUNCH || g->ai == BOUNCE) {
+		if (g->ai == PINBALL) snprintf(score, sizeof score, "%d/%d GATES", g->pin.gates, PIN_COURTS);
+		else if (g->ai == LUNCH) snprintf(score, sizeof score, "%d PERFECT", g->hits);
+		else snprintf(score, sizeof score, "%d/%d HOPS", g->hits, FLOATS);
+		if (g->ai == LUNCH) { u = x + 143; v = y + 86; }
+		caption(u, v - 26, score, LOOK_PAGE);
 	} else if (g->ai == CASTLE) {
 		snprintf(score, sizeof score, "%d/%d CLEAN", g->hits, GUARDS);
 		caption(u, v - 28, score, LOOK_PAGE);

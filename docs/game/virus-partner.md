@@ -132,7 +132,10 @@ for a buried crystal over six swings and Gunner shoots across three
 currents against the clock. In [the three story games](den-minigames/story-games.md),
 Haunted Candle lights the windows of Castillo, Swordy practices two
 cuts at Gargoyle Castle and Piranha leads a call and response in
-Seaside Aquarium. [Designing a Virus Den minigame](den-minigames/design.md)
+Seaside Aquarium. In [three more visits](den-minigames/trips.md),
+Armadill rolls up the Judge Tree, OldStov cooks for the class and
+Quaker jumps from float to float in the Aquarium Comp.
+[Designing a Virus Den minigame](den-minigames/design.md)
 records the owner's decisions for future hosts.
 
 Finishing a round at any score earns that host's care activity and

@@ -21,6 +21,7 @@
 static void strip(int x, int y, int dx, int dy, int r, SDL_Color ink) {
 	SDL_Rect dots[48];
 	int n = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
+	if (!n || n >= 48) return;
 	for (int i = 0; i <= n; ++i)
 		dots[i] = (SDL_Rect){ x + dx * i / n - r, y + dy * i / n - r, 2 * r + 1, 2 * r + 1 };
 	fill_rects(dots, n + 1, ink);
@@ -46,8 +47,12 @@ static void branch(int x, int y, int dir, int t) {
 	int lean = dir * (PIN_HINGE - PIN_LEFT);
 	wood(edge + dir * 20, y + PIN_TOP, dir * 30, 0);
 	wood(edge, y + PIN_TOP + 20, dir * 20, -20);
-	wood(edge, y + PIN_TOP + 20, 0, 27);
-	wood(edge, y + PIN_TOP + 47, 0, PIN_SLOPE - PIN_TOP - 47);
+	for (int v = PIN_TOP + 20; v < PIN_SLOPE; v += 40) {
+		wood(edge, y + v, 0, PIN_SLOPE - v < 40 ? PIN_SLOPE - v : 40);
+		fill_rect(edge - 3, y + v, 7, 4, BARK);
+		fill_rect(edge - 2, y + v, 5, 2, SUN);
+		leaf(edge + dir * 3, y + v + 3, dir, LIME);
+	}
 	wood(edge, y + PIN_SLOPE, lean, PIN_AXIS - PIN_SLOPE);
 	for (int i = 0; i < 4; ++i) {
 		int u = edge + i * dir * 7, v = y + PIN_SLOPE + 9 + i * 5;
@@ -74,15 +79,23 @@ static void bat(const DenPinball *p, int x, int y, int side, bool play) {
 	fill_rect(u - 4, v - 5, 9, 11, BARK);
 	fill_rect(u - 3, v - 3, 7, 7, SAP);
 	fill_rect(u - 2, v - 2, 4, 3, SUN);
-	if (play) {
+	if (play && lift >= 0) {
 		uint32_t key = side ? BTN_R : BTN_L;
 		control_key(u + (side ? 9 : -9 - control_key_width(key)), v + 9, key, lift > 0);
 	}
 }
 
 static void jewel(int x, int y, int r, SDL_Color c) {
-	fill_rect(x - r + 2, y - r, 2 * r - 3, 2 * r + 1, c);
-	fill_rect(x - r, y - r + 2, 2 * r + 1, 2 * r - 3, c);
+	/* One span per row, so the translucent trail blends only once. */
+	SDL_Rect rows[2 * (PIN_POST + 3) + 1];
+	if (r > PIN_POST + 3) r = PIN_POST + 3;
+	int half = r;
+	for (int i = 0; i <= r; ++i) {
+		while (half * half + i * i > r * (r + 1)) --half;
+		rows[r - i] = (SDL_Rect){ x - half, y - i, 2 * half + 1, 1 };
+		rows[r + i] = (SDL_Rect){ x - half, y + i, 2 * half + 1, 1 };
+	}
+	fill_rects(rows, 2 * r + 1, c);
 }
 
 static void blossom(int x, int y, bool lit, int flash, int age) {
@@ -149,23 +162,119 @@ static void score_posts(const DenGame *g, int x, int y) {
 		int v = y + 51 + i * 17;
 		jewel(x + 223, v, 7, PINE);
 		if (i < p->gates) jewel(x + 223, v, 5, SAP);
+		else if (i == p->gates) jewel(x + 223, v, 5, MOSS);
 		leaf(x + 220, v + 1, 1, i < p->gates ? SUN : MOSS);
 	}
+	/* A miniature of the four switches stays with the gate count
+	 * when the camera leaves either pair behind. */
+	fill_rect(x + 222, y + 123, 2, 27, MOSS);
+	for (int i = 0; i < PETALS; ++i) {
+		int u = x + (i & 1 ? 230 : 216), v = y + (i < 2 ? 145 : 129);
+		fill_rect(u - (i & 1 ? 7 : 0), v, 8, 2, MOSS);
+		jewel(u, v, 5, BARK);
+		jewel(u, v, 4, p->lit & (1 << i) ? LOOK_GOLD : MOSS);
+		if (p->lit & (1 << i)) jewel(u - 1, v - 1, 2, SUN);
+	}
+}
+
+static void spring(const DenPinball *p, int x, int y, int side) {
+	DenPoint pos = den_pin_post(side);
+	int u = x + (int)pos.x, v = y + (int)pos.y;
+	int kick = p->kick[side], r = PIN_POST + kick / 6;
+	jewel(u, v + 2, r + 1, PINE);
+	jewel(u, v, r, BARK);
+	jewel(u, v - 1, r - 1, kick ? SUN : LOOK_EDGE_HI);
+	jewel(u, v, r - 3, kick ? SAP : LOOK_EDGE_LO);
+	jewel(u, v, r - 5, PINE);
+	for (int d = -1; d <= 1; d += 2) {
+		int dir = side ? -1 : 1;
+		strip(u - 2 * dir, v + d * 4, 5 * dir, -d * 4, 1, kick ? SUN : LOOK_EDGE_HI);
+		fill_rect(u - 2, v + d * (r - 2) - 1, 5, 2, LOOK_PAGE);
+	}
+}
+
+/* Roots run up the centre into the four switches. The small
+ * sparks trace the open shot all the way to the crown. */
+static void roots(const DenGame *g, int x, int y) {
+	const DenPinball *p = &g->pin;
+	int u = x + 120;
+	bool open = p->lit == (1 << PETALS) - 1;
+	SDL_Color trunk = rgba(9, 69, 64, 255), gloss = rgba(34, 114, 78, 255);
+	for (int i = 0; i < 2; ++i) {
+		int d = i ? 1 : -1;
+		strip(u + 3 * d, y + PIN_AXIS - 21, d * 22, 16, 3, trunk);
+		strip(u + 3 * d, y + PIN_AXIS - 22, d * 22, 16, 0, gloss);
+		for (int n = i; n < PETALS; n += 2) {
+			DenPoint pt = den_pin_flower(g, n);
+			int v = y + (int)pt.y;
+			SDL_Color light = p->lit & (1 << n) ? rgba(98, 155, 70, 255) : gloss;
+			strip(u, v + 16, d * 21, -16, 3, trunk);
+			strip(u, v + 16, d * 21, -16, 0, light);
+			int dx = (int)pt.x - 120 - d * 21;
+			strip(u + d * 21, v, dx, -4, 2, trunk);
+			strip(u + d * 21, v, dx, -4, 0, light);
+		}
+	}
+	for (int v = y + PIN_TOP + 4; v < y + PIN_AXIS - 26; v += 32) {
+		strip(u, v, 0, 32, 6, trunk);
+		strip(u - 4, v, 0, 32, 1, gloss);
+		strip(u + 3, v, 0, 32, 1, gloss);
+		if (open) look_vertical_arrow(u - 4, v + 17 - g->time / 3 % 16, false);
+	}
+	for (int j = 0; j < 11; ++j) {
+		int a = (g->time + j * 17) % 187;
+		fill_rect(u + abs(a % 20 - 10) - 5, y + PIN_AXIS - 24 - a, 2, 2, open ? SUN : LIME);
+	}
+}
+
+/* The scales are inlaid in the wood. Each pan fills as the two
+ * switches on that side light. The four live lights stay on the HUD. */
+static void scales(const DenPinball *p, int x, int y) {
+	int u = x + 120, v = y + 116;
+	SDL_Color trim = rgba(133, 153, 85, 255);
+	SDL_Color shadow = rgba(24, 74, 57, 255);
+	for (int side = 0; side < 2; ++side) {
+		int d = side ? 1 : -1;
+		int a = u + d * 25;
+		strip(u, v - 4, d * 25, 4, 2, shadow);
+		strip(u, v - 5, d * 25, 4, 1, trim);
+		jewel(a, v, 3, trim);
+		for (int r = -1; r <= 1; r += 2)
+			strip(a, v, r * 9, 15, 0, trim);
+		fill_rect(a - 10, v + 15, 21, 3, shadow);
+		fill_rect(a - 10, v + 15, 21, 1, trim);
+		for (int row = 0; row < 2; ++row) {
+			bool lit = p->lit & (1 << (side + row * 2));
+			fill_rect(a - 8 + row, v + 18 - 2 * row, 17 - row * 2, 2, lit ? SAP : trim);
+		}
+	}
+	jewel(u, v - 4, 6, shadow);
+	jewel(u, v - 4, 4, trim);
+	jewel(u, v - 4, 2, p->lit == (1 << PETALS) - 1 ? SUN : shadow);
 }
 
 static void field(const DenGame *g, int x, int y) {
 	const DenPinball *p = &g->pin;
-	fill_rect(x, y + 14, 240, 146, rgba(3, 47, 46, 145));
-	for (int side = 0; side < 2; ++side) {
-		fill_rect(x + side * 205, y + 14, 35, 146, rgba(7, 29, 41, 177));
-		branch(x + 120, y, side ? -1 : 1, g->time);
+	/* Full height in world space. A bright canopy, cool shade at
+	 * the roots and drifting motes give the climb a direction. */
+	for (int i = 0; i < 16; ++i)
+		fill_rect(x, y + 14 + i * 17, 240, 17, rgba(20 - i, 86 - i * 4, 62, 202));
+	roots(g, x, y);
+	scales(p, x, y);
+	for (int i = 0; i < 8; ++i) {
+		int h = i * 3;
+		fill_rect(x + 46 + h, y + 35 + h, 148 - 2 * h, PIN_RISE + 76 - h, rgba(48, 212, 161, 8));
 	}
-	for (int k = 0; k < 18; ++k) {
-		int t = (g->time / 2 + 19 * k) % 120;
+	for (int side = 0; side < 2; ++side) {
+		fill_rect(x + side * 205, y + 14, 35, PIN_RISE + 146, rgba(7, 29, 41, 207));
+		branch(x + 120, y, side ? -1 : 1, g->time);
+		spring(p, x, y, side);
+	}
+	for (int k = 0; k < 30; ++k) {
+		int t = (g->time / 2 + 19 * k) % (120 + PIN_RISE);
 		int u = x + 45 + k * 71 % 144, v = y + 31 + t;
 		fill_rect(u + abs(t % 27 - 13), v, 2, 1, rgba(212, 255, 126, 112));
 	}
-	score_posts(g, x, y);
 	gate(p, x, y, g->time);
 	for (int i = 0; i < PETALS; ++i) {
 		DenPoint pt = den_pin_flower(g, i);
@@ -178,40 +287,47 @@ static void launch(const DenGame *g, int x, int y, bool live) {
 	for (int i = 1; i <= 5; ++i) {
 		int t = i * 2 + 2;
 		int u = x + 120 + p->aim * 7 * t / 80;
-		int v = y + 118 - 53 * t / 10 + t * (t + 1) / 16;
+		int v = y + PIN_SHOOT - 6 * t + 3 * t * (t + 1) / 80;
 		jewel(u, v, 2, PINE);
 		fill_rect(u - 1, v - 1, 3, 3, g->time / 3 % 5 == i - 1 ? LOOK_PAGE : LOOK_GOLD);
 	}
-	fill_rect(x + 106, y + 127, 28, 4, BARK);
-	fill_rect(x + 107, y + 127, 26, 2, SAP);
+	fill_rect(x + 106, y + PIN_SHOOT + 9, 28, 4, BARK);
+	fill_rect(x + 107, y + PIN_SHOOT + 9, 26, 2, SAP);
 	if (!live || p->mode == PIN_CURL) return;
-	control_key(x + 120 - control_key_width(BTN_A) / 2, y + 132, BTN_A, true);
+	control_key(x + 120 - control_key_width(BTN_A) / 2, y + PIN_SHOOT + 14, BTN_A, true);
 	const char *hint = p->lit == (1 << PETALS) - 1 ? "SHOOT THE GATE" : "LIGHT ALL FOUR";
-	look_caps(x + 120 - look_caps_width(hint) / 2, y + 149, hint, SUN, PINE);
+	look_caps(x + 120 - look_caps_width(hint) / 2, y + PIN_RISE + 149, hint, SUN, PINE);
 }
 
-void den_pin_picture(const DenGame *g, int x, int y) {
+void den_pin_picture(const DenGame *g, int x, int screen) {
 	const DenPinball *p = &g->pin;
 	bool live = g->phase >= 0 && !g->close && !g->finish;
-	bool play = live && p->mode == PIN_FREE;
+	bool play = live && p->mode <= PIN_FREE;
+	int y = screen - (int)(p->scroll + .5f);
 	field(g, x, y);
+	score_posts(g, x, screen);
 	for (int i = 0; i < 2; ++i) bat(p, x, y, i, play);
 	int u = x + (int)p->pos.x, v = y + (int)p->pos.y;
 	if (p->mode == PIN_DRAIN) {
 		int t = p->tick;
 		if (t < 9) anim_draw(&g->host, u, v + 8 + 4 * t, false, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF);
-		if (t >= 9) look_caps(x + 97, y + 130, "BALL OUT", SUN, PINE);
+		if (t >= 9) look_caps(x + 97, screen + 130, "BALL OUT", SUN, PINE);
 		return;
 	}
 	if (p->mode == PIN_GATE) {
 		u = x + 120;
 		v = y + 42;
-		if (!g->finish) look_caps(x + 85, y + 90, "GATE +200", SUN, PINE);
+		if (!g->finish && p->tick <= PIN_BLOOM / 2) look_caps(x + 94, screen + 90, "GATE +200", SUN, PINE);
 	} else if (p->mode == PIN_FREE) {
 		for (int i = 1; i < 5 && i < p->tick; ++i)
 			jewel(x + (int)p->trail[i].x, y + (int)p->trail[i].y, 6 - i, rgba(255, 221, 88, 125 - 22 * i));
 	} else if (!g->finish) launch(g, x, y, live);
-	jewel(u, v + 2, PIN_RADIUS, rgba(5, 21, 43, 149));
+	jewel(u, v + 2, PIN_RADIUS, rgba(5, 21, 43, 190));
+	if (p->mode == PIN_FREE) {
+		jewel(u, v, PIN_RADIUS + 1, rgba(255, 244, 180, 193));
+		if (p->lit == (1 << PETALS) - 1 && p->scroll == PIN_RISE && v < screen + 137)
+			look_caps(x + 79, screen + 149, "SHOOT THE GATE", SUN, PINE);
+	}
 	int dy = g->host.anim == BN6_ARMADILL_REBOUND ? 4 : g->host.anim ? 9 : 6;
 	anim_draw(&g->host, u, v + dy, p->speed.x < 0, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF);
 }

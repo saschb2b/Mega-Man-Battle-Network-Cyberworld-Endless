@@ -14,13 +14,16 @@ static unsigned next(unsigned *seed) {
 
 static void orders(DenGame *g) {
 	DenLunch *l = &g->lunch;
-	unsigned seed = (unsigned)g->round;
+	/* An egg to start, then both other dishes. Use one bit per
+	 * choice so all eight menus come up before any repeats. */
 	l->order[0] = 0;
-	l->order[1] = 1 + (int)(next(&seed) % 2);
+	l->order[1] = 2 - (g->round & 1);
 	l->order[2] = 3 - l->order[1];
-	for (int i = 3; i < DISHES; ++i)
-		l->order[i] = (l->order[i - 1] + 1 + (int)(next(&seed) % 2)) % 3;
+	l->order[3] = (l->order[2] + (g->round & 2 ? 2 : 1)) % 3;
+	l->order[4] = (l->order[3] + (g->round & 4 ? 1 : 2)) % 3;
 }
+
+const int den_grade_time[4] = { 0, 36, 80, 120 };
 
 int den_heat_target(int order) {
 	static const int temperature[] = { 54, 91, 29 };
@@ -72,7 +75,8 @@ static bool lunch(DenGame *g, uint32_t now) {
 		int distance = abs(l->heat - den_heat_target(l->order[l->dish]));
 		if (distance <= den_heat_band(g)) ++l->good;
 		if (l->tick == COOK) {
-			int grade = l->good >= 120 ? 3 : l->good >= 80 ? 2 : l->good >= 36 ? 1 : 0;
+			int grade = 0;
+			while (grade < 3 && l->good >= den_grade_time[grade + 1]) ++grade;
 			l->grade[l->dish] = grade;
 			g->points += l->good + 20 * grade;
 			g->hits += grade == 3;
@@ -209,8 +213,8 @@ bool den_trip_play(DenGame *g, uint32_t now, uint32_t held) {
 void den_trip_describe(const DenGame *g, FILE *f) {
 	if (g->ai == PINBALL) {
 		const DenPinball *p = &g->pin;
-		fprintf(f, "pinball %d balls %d lit %d gates %d flip %d %d aim %d tick %d at %d %d\n",
-			p->mode, p->balls, p->lit, p->gates, p->flip[0], p->flip[1], p->aim, p->tick, (int)p->pos.x, (int)p->pos.y);
+		fprintf(f, "pinball %d balls %d lit %d gates %d flip %d %d aim %d tick %d at %d %d scroll %d\n",
+			p->mode, p->balls, p->lit, p->gates, p->flip[0], p->flip[1], p->aim, p->tick, (int)p->pos.x, (int)p->pos.y, (int)(p->scroll + .5f));
 	} else if (g->ai == LUNCH) {
 		const DenLunch *l = &g->lunch;
 		fprintf(f, "lunch %d tick %d heat %d goal %d good %d grade %d flame %d\n",

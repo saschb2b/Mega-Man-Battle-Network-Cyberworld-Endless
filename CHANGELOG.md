@@ -14,10 +14,12 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   Virus Den when you get the BtlrCard. Win against a new Rare family
   and watch it warp off the card onto the grass. The woods draw back
   as the Den fills up. Call friends over, pet them and play fetch.
-- **Five residents have games of their own.** Dig for gems with Mettaur,
-  line up crystals with Gunner, light Haunted Candle's windows, choose
-  Swordy's cut and echo Piranha's tune. Finish a round at any score to
-  earn care and leave a keepsake at the pond.
+- **Eight residents have games of their own.** Flip Armadill up the
+  Judge Tree, cook lunch with OldStov and bounce across the aquarium
+  with Quaker. Dig for gems with Mettaur, line up crystals with Gunner,
+  light Haunted Candle's windows, choose Swordy's cut and echo Piranha's
+  tune. Finish a round at any score to earn care and leave a keepsake
+  at the pond.
 - **Put a Virus Pet in your folder.** Pick your partner and its code.
   The heart marks its VP chip. Call it into your row for four seconds
   of help. Its HP carries between battles. At zero it rests until
