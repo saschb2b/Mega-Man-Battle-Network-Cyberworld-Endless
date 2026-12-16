@@ -873,3 +873,23 @@ The owner on Sketch A: "Go with A". The owner on the cut: "approved".
 Chosen by this cut (the next one's are others): the cyan accent, the
 perspective 6x3 grid field, the `slot_in` chip wipe, the tune "Slot In",
 Real Operation combat + New 3DS 3D perspective battle as the cold open.
+
+## 0.29.0 — Home Away from Home (2026-12-16), `tools/trailers/v0_29_0.py`
+
+74 seconds. A Glitch fracture and a Mettaur counter open the cut. Follow
+that partner home, then bring it back into battle. The VP heart lends
+its pink to the field. Ripples spread from the boardwalk lights and
+carry the cut between shots.
+
+The owner chose “A · Follow Me”. The steel pan answers the opening
+phrase an octave down. Twelve bars at 112.5 BPM fill the time of sixteen
+at 150. The band comes back on the red Mettaur's first battle at 38.4s.
+
+The owner on evolution said “The animation is so cool, we can't skip
+this in a trailer.” Three pages of nine whole cards and five short
+minigame cuts leave a full bar apiece for Gunner, Swordy and Mettaur.
+Match the flashes and hold each V2 landing. Take the new partner past
+Crosstalk and Glitch to the guardians. End their sequence on the barrier
+opening so the last hit has a consequence.
+
+The owner approved the cut for `dev` on 16 December.
