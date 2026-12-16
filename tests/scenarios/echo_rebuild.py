@@ -10,7 +10,8 @@ OPEN = [*ARRIVE, ('expect', 'echo=trace'), ('do', 'battle'), ('until', 'phase=cu
         ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>5', 600)]
 WIN = [('do', 'hold SELECT 4; hold SELECT+R 4; wait 6; ' + 'press DOWN; ' * 4 + 'press A; wait 60'),
        ('until', 'phase=results', 600)]
-ASK = [('repeat', 'press A; wait 14', 'choice=2/2', 80), ('expect', 'echosignal=ask')]
+ASK = [('repeat', 'press A; wait 14', 'choice=2/2', 80), ('expect', 'echosignal=ask'),
+       ('expect', 'echopath=right')]
 CONTINUE = [
     ('restart', '--scene title --dev quiet,god'),
     ('repeat', 'press START; wait 40', 'title=menu'),
@@ -34,6 +35,22 @@ def pair(signal, escort):
 # Clear the other battles for the long walk. The escort checks above
 # leave their actual HP intact, so the two tests use separate runs.
 MANY = {
+    'replay': dict(START=START, STEPS=[
+        ('until', 'echovoice=recorded', 1200), ('do', 'wait 310'),
+        ('expect', 'echovoice=recorded'), ('expect', 'chat=open'),
+        ('repeat', 'press A; wait 14', 'echovoice=live', 20),
+        ('expect', 'echopath=none'), *ARRIVE, ('expect', 'echovoice=none'),
+    ]),
+    'promise': dict(START=START.replace('depth 20', 'depth 22'), STEPS=[
+        ('until', 'echovoice=recorded', 1200), ('expect', 'echo=together'),
+        ('repeat', 'press A; wait 14', 'echovoice=live', 30), *ARRIVE,
+        ('expect', 'echovoice=none'), ('expect', 'battles=0'),
+    ]),
+    'which-two': dict(START=START.replace('depth 20', 'depth 39'), STEPS=[
+        ('until', 'echovoice=recorded', 1200), ('expect', 'echo=trace'),
+        ('repeat', 'press A; wait 14', 'echovoice=live', 20), *ARRIVE,
+        ('expect', 'echovoice=none'),
+    ]),
     'memory': dict(START='--scene emu --seed 1 --run-depth 2 --dev fragile', STEPS=[
         *ARRIVE, ('expect', 'echo=none'), ('do', 'foes 01@52 01@41 01@63'),
         ('until', 'phase=custom', 1200),
@@ -57,7 +74,10 @@ MANY = {
     'stay': dict(START=START, STEPS=[*OPEN, *WIN, *ASK, ('do', 'press A; wait 60'), *pair('front', 'PlsBulb3')]),
     'switch': dict(START=START, STEPS=[
         *OPEN, *WIN, *ASK, *CONTINUE, *ASK,
-        ('do', 'press LEFT; press A; wait 60'), ('until', 'held=none', 600), ('expect', 'echosignal=ground'),
+        ('do', 'press LEFT; wait 15'), ('expect', 'echopath=left'), ('expect', 'echosignal=ask'),
+        ('do', 'press RIGHT; wait 15'), ('expect', 'echopath=right'), ('expect', 'echosignal=ask'),
+        ('do', 'press LEFT; press A; wait 60'), ('until', 'held=none', 600),
+        ('expect', 'echopath=none'), ('expect', 'echosignal=ground'),
         *CONTINUE, *pair('ground', 'Cateen'),
     ]),
     'break': dict(START=START, STEPS=[

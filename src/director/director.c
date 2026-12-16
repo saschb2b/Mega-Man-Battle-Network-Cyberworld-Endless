@@ -701,7 +701,7 @@ static void arrival_update(void) {
 	 * Secret Area's guardian is done */
 	talk_update();
 	if (!D.area_card && !cinema_busy() && !boss_cinematic() && !boss_fighting() && !talk_busy()) {
-		if (D.beat[0] && talk_start(D.beat, FACE_MEGAMAN)) beat_said();
+		if (D.beat[0] && echo_start_arrival()) beat_said();
 		else if (D.after_call && boss_done() && talk_start(D.objs.guardian.navi == SUPER_CYBEAST ? den_call_words() : secret_call_words(), FACE_MEGAMAN)) {
 			D.after_call = false;
 		}

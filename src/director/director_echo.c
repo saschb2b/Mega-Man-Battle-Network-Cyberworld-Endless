@@ -17,11 +17,13 @@
 #include "loot.h"
 #include "net.h"
 #include "save.h"
+#include "script_kit.h"
 #include "talk.h"
 
 static struct {
-	bool here, rebuilt, asking;
-	int scene, beat, signature;
+	bool here, rebuilt, asking, playing;
+	const char *opening;
+	int scene, beat, signature, voice;
 	Rebuild plan;
 	char front[24], ground[24];
 } E;
@@ -63,7 +65,36 @@ void echo_begin(void) {
 
 int echo_signature(void) { return E.rebuilt ? E.signature : -1; }
 
-void echo_arrival_words(void) { echo_arrival(E.beat, E.front, E.ground); }
+void echo_arrival_words(void) { E.opening = echo_arrival(E.beat, E.front, E.ground); }
+
+/* Let the game's page breaks time the cut. Nothing advances while
+ * the player stays on a line, even with text set to instant. */
+bool echo_start_arrival(void) {
+	if (!E.opening) return talk_start(D.beat, FACE_MEGAMAN);
+	static TextArchive a;
+	ta_begin(&a);
+	int i = ta_script(&a);
+	bool first = true;
+	ta_flag_set(&a, LAYER_ECHO_FLAG);
+	ta_pages(&a, E.opening, FACE_MEGAMAN, &first);
+	ta_flag_clear(&a, LAYER_ECHO_FLAG);
+	ta_pages(&a, D.beat, FACE_MEGAMAN, &first);
+	ta_end(&a);
+	if (!talk_archive(&a, i)) return false;
+	E.opening = NULL;
+	E.playing = true;
+	return true;
+}
+
+static void transmission(void) {
+	if (!E.playing) return;
+	if (!talk_busy()) {
+		flag_clear(LAYER_ECHO_FLAG);
+		E.playing = false;
+		E.voice = ECHO_QUIET;
+	} else if (flag_get(LAYER_ECHO_FLAG)) E.voice = ECHO_REPLAY;
+	else if (E.voice == ECHO_REPLAY) E.voice = ECHO_LIVE;
+}
 
 void echo_encounter(Encounter *e) {
 	if (!E.rebuilt || D.battles || loot_groups_always || !loot_arc) return;
@@ -113,12 +144,13 @@ bool echo_core(void) {
 
 void echo_update(void) {
 	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic()) return;
+	transmission();
 	if (E.rebuilt && E.beat == ARC_ALONE) answer();
 	if (E.scene != ECHO_CORE && echo_core() && boss_done() && !D.after_call) {
 		E.scene = ECHO_CORE;
 		D.echo.ticks = 0;
 	}
-	echo_field_update(E.scene);
+	echo_field_update(E.scene, E.voice, E.asking);
 }
 
 void echo_describe(FILE *f) {
@@ -126,5 +158,8 @@ void echo_describe(FILE *f) {
 	static const char *const signal[] = { "none", "broken", "ask", "lost", "front", "ground" };
 	if (!E.here || D.town) return;
 	fprintf(f, "echo %s\nechosteps %d\nechosignal %s\n", scene[E.scene], D.echo.count, signal[D.echo.signal]);
+	static const char *const voice[] = { "none", "recorded", "live" };
+	int path = echo_field_path();
+	fprintf(f, "echovoice %s\nechopath %s\n", voice[E.voice], path < 0 ? "left" : path > 0 ? "right" : "none");
 	if (E.rebuilt) fprintf(f, "echoescorts %s / %s\n", E.front, E.ground);
 }

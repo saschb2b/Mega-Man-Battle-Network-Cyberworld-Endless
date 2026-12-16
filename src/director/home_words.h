@@ -5,6 +5,9 @@
 
 #include <stdbool.h>
 
+/* The exchange the next Net remembers. */
+extern const char home_rebuild_words[];
+
 /* Their words on arriving in Lan's HP, `beaten` the guardian just deleted
  * (NULL unknown), the run at the next act's first layer; how many ways
  * lead on (the pink pad's panel shows them, docs/game/ways-on.md),

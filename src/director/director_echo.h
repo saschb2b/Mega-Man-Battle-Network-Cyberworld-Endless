@@ -22,6 +22,8 @@ typedef struct {
 enum { ECHO_NONE, ECHO_BROKEN, ECHO_ASK, ECHO_LOST, ECHO_FRONT, ECHO_GROUND };
 enum { ECHO_HIDDEN, ECHO_TRACE, ECHO_CLOSE, ECHO_TOGETHER, ECHO_STOP, ECHO_STEP, ECHO_CORE };
 
+enum { ECHO_QUIET, ECHO_REPLAY, ECHO_LIVE };
+
 void echo_begin(void);
 void echo_encounter(Encounter *e);
 void echo_battle_end(bool won);
@@ -31,9 +33,12 @@ bool echo_core(void);
 int echo_signature(void);
 void echo_describe(FILE *f);
 void echo_field_begin(void);
-void echo_field_update(int scene);
+void echo_field_update(int scene, int voice, bool asking);
+int echo_field_path(void);
+bool echo_start_arrival(void);
 void echo_arrival_words(void);
-void echo_arrival(int beat, const char *front, const char *ground);
+const char *echo_core_call(void);
+const char *echo_arrival(int beat, const char *front, const char *ground);
 const char *echo_received(const char *front, const char *ground);
 const char *echo_question(void);
 const char *echo_lost(void);

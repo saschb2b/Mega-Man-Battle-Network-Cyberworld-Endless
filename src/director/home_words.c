@@ -13,12 +13,14 @@
 #include "net.h"
 #include "run.h"
 
+const char home_rebuild_words[] = "@M Lan... The Net's rebuilding.|@L Then we dive again! Ready,MegaMan?";
+
 const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	static char words[400];
 	const char *who = beaten ? beaten : "The guardian";
 	int act = (run.depth - 1) % CYCLE_LAYERS / 3;   /* (acts cleared in this cycle, the Nest's 0) */
 	if (act == 0)
-		snprintf(words, sizeof words, "@M Lan... The Net's rebuilding.|@L Then we dive again! Ready,MegaMan?");
+		snprintf(words, sizeof words, "%s", home_rebuild_words);
 	else if (run_short_nest(run.depth))
 		snprintf(words, sizeof words, "@M Phew... %s's deleted,Lan.|@M The Nest is next.|@L Then we get ready. Together!", who);
 	else if (act == 1)

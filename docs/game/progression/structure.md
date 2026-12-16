@@ -480,25 +480,39 @@ and can never block the walk.
 - **Before the Nest.** On layer 17, keep the first two seconds of walking
   from the first step, sampled every five frames. Keep the two families
   from its first ordinary pair if fought. A later Net takes a fresh record.
-- **Layer 20.** The projection replays the turns and pauses on a small
-  broken panel near the arrival. Dad reads off the two paths. The first
-  ordinary fight puts a lone attacker on plain panels with one piece of
-  green [Mystery Data](../../rom/battle.md). A win with the data intact
-  pays its usual bonus and lets Lan ask the other MegaMan to switch.
-  No keeps the original path. Losing the data or fleeing leaves the same
-  fight ahead as No, with no question. The call adds no reward of its own.
+- **Layer 20.** The Net plays back the last two boxes from
+  [Lan's HP](../../world/home/lans-hp.md), down to Lan asking if MegaMan
+  is ready. The projection replays the player's turns and pauses on a
+  piece of the pink pad. At the page turn the image splits. Neither of
+  them spoke. A green glint hangs between them. Dad reads the two paths.
+- **The reply.** The first ordinary fight puts a lone attacker on plain
+  panels with one piece of green [Mystery Data](../../rom/battle.md).
+  Win with the data intact and the other MegaMan can finally answer
+  Lan's question. The line joins up. When Lan can ask him to switch, the
+  copy turns with the cursor, a step ahead of the decision. Only the
+  answer sends him off. No keeps the original path. Losing the data or
+  fleeing cuts the reply short and leaves the same fight ahead as No,
+  with no question. The data pays its usual bonus. The call adds none.
 - **Layer 21.** The first ordinary battle pairs a stronger version of
   that family with a guard. Switch, and the same attacker has an escort
   that changes panels instead. The projection follows the player's walk
   24 frames behind. A side route keeps its own battles.
-- **Layer 22.** The delay falls to six frames. Lan hears the other
-  MegaMan, even if the player reaches the guardian without a virus fight.
-  A first ordinary fight here takes the family's pincer where one fits.
-  The guardian keeps its own battle.
-- **The second Nest.** Dad picks up a signal from the core. Lan answers
-  both MegaMen, even if the data broke. On the way out the two walk in
-  step until the copy stops and looks back. The next Net answers Lan
-  twice.
+- **Layer 22.** The delay falls to six frames. The other MegaMan asks if
+  he can come home too. He turns to hear Lan's promise, even if the data
+  broke or the player got here without a virus fight. A first ordinary
+  fight here takes the family's pincer where one fits. The guardian
+  keeps its own battle.
+- **The second Nest.** Dad picks up a signal from the core. Lan asks
+  again. This time both MegaMen answer and Lan calls them both home.
+  On the way out the two walk in step until the copy stops and looks
+  back. The next Net plays their last words back. A third voice wants
+  to know which two Lan meant.
+
+The two conversations share their lines with the places the Net copied.
+The game's chat script marks the pages on the other line and clears the
+mark on the page turn. The projection follows that mark however long
+the player takes to read. The mark is free again when the question
+opens. Only the answer goes into the checkpoint.
 
 The [encounter rules](encounter-groups.md#the-pair-after-a-rebuild) apply
 to the first act after each Nest on the main path of a personal Endless
