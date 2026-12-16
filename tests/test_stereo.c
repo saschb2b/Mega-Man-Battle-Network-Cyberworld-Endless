@@ -150,6 +150,36 @@ static void test_sprites(void) {
 		"stereo: two touching sprites one body: %d, (%d, %d)-(%d, %d)", bodies.n, bodies.box[0].x0, bodies.box[0].y0, bodies.box[0].x1, bodies.box[0].y1);
 }
 
+/* A 256-colour sprite on the last 32-byte slot. The fast mask and
+ * the pixels recovered behind another body must agree across the edge. */
+static void test_sprite_wrap(void) {
+	static uint8_t mask[STEREO_N], indices[STEREO_N];
+	uint8_t want[GBA_OBJS] = { 7 }, drew[GBA_OBJS];
+	bool covered[256] = { [7] = true };
+	video_make();
+	GbaVideo v = { vram, oam, io, NULL };
+	put16(oam, 0, 60 | 0x2000);
+	put16(oam, 2, 100);
+	put16(oam, 4, 1023);
+	vram[0x17FFF] = 3;
+	vram[0x10000] = 5;
+	int at = 60 * STEREO_W + 100;
+	gba_obj_pixels(&v, want, mask, drew);
+	memset(indices, 0, sizeof indices);
+	GbaBox b = gba_obj_covered(&v, 0, mask, covered, indices);
+	CHECK(b.y == 63 && b.h == 2 && indices[at + 3 * STEREO_W + 7] == 3 && indices[at + 4 * STEREO_W] == 5,
+		"stereo: the lower half of an odd 8-bit tile wraps to the start of sprite memory");
+	/* 2D aligns the first tile to 1022, with tile 992 to its right. */
+	put16(io, 0, 0x1300);
+	put16(oam, 2, 100 | (1 << 14));
+	vram[0x10000 + 992 * 32] = 9;
+	gba_obj_pixels(&v, want, mask, drew);
+	memset(indices, 0, sizeof indices);
+	b = gba_obj_covered(&v, 0, mask, covered, indices);
+	CHECK(b.x == 107 && b.w == 2 && b.h == 9 && indices[at + 8] == 9 && indices[at + 7 * STEREO_W + 7] == 3 && indices[at + 8 * STEREO_W + 8] == 5,
+		"stereo: 2D sprite columns and rows wrap independently");
+}
+
 /* Dialogue box (240 BG0 cells) and battle Custom screen (328 BG0/BG3 cells)
  * stay in 3D, while a full-screen result overlay (>= 400 cells) stays flat;
  * HUD sprites over flat cells stay flat, hidden bodies behind them drop out,
@@ -693,6 +723,7 @@ int test_stereo(void) {
 	test_rows();
 	test_depth();
 	test_sprites();
+	test_sprite_wrap();
 	test_overlays();
 	test_hp_corner();
 	test_battle_sky_and_jumper();

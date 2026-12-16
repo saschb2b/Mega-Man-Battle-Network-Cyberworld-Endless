@@ -12,16 +12,27 @@
 static const uint8_t sizes[3][4][2] = { { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 } }, { { 16, 8 }, { 32, 8 }, { 32, 16 }, { 64, 32 } },
 	{ { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } } };
 
+/* The sprite data wraps at 32 KiB. In 1D an 8-bit tile can start
+ * on the last 32 bytes, so wrap the row address, not just the tile.
+ * In 2D each tile row wraps horizontally within its 32 slots. */
+static inline const uint8_t *obj_row(const GbaVideo *v, unsigned first, unsigned cols, unsigned col, unsigned y, bool wide, bool flat) {
+	unsigned slots = wide ? 2u : 1u, tile;
+	if (flat) tile = first + ((y >> 3) * cols + col) * slots;
+	else {
+		if (wide) first &= ~1u;
+		tile = (first & ~31u) + (y >> 3) * 32u + ((first + col * slots) & 31u);
+	}
+	return v->vram + 0x10000u + ((tile * 32u + (y & 7u) * 4u * slots) & 0x7FFFu);
+}
+
 /* The sprites' palette entry (of their 256) a sprite's tiles show at
  * (tx, ty) in it, 0 clear */
 static unsigned obj_pixel(const GbaVideo *v, unsigned a0, unsigned a2, int w, int tx, int ty, bool flat) {
-	unsigned tile = a2 & 0x3FFu, cx = (unsigned)tx >> 3, cy = (unsigned)ty >> 3, ix = (unsigned)tx & 7u, iy = (unsigned)ty & 7u;
-	if (a0 & 0x2000u) {
-		tile += flat ? (cy * (unsigned)(w >> 3) + cx) * 2u : cy * 32u + cx * 2u;
-		return v->vram[0x10000u + (tile & 0x3FFu) * 32u + iy * 8u + ix];
-	}
-	tile += flat ? cy * (unsigned)(w >> 3) + cx : cy * 32u + cx;
-	unsigned byte = v->vram[0x10000u + (tile & 0x3FFu) * 32u + iy * 4u + (ix >> 1)];
+	bool wide = (a0 & 0x2000u) != 0;
+	unsigned ix = (unsigned)tx & 7u;
+	const uint8_t *row = obj_row(v, a2 & 0x3FFu, (unsigned)w >> 3, (unsigned)tx >> 3, (unsigned)ty, wide, flat);
+	if (wide) return row[ix];
+	unsigned byte = row[ix >> 1];
 	unsigned n = (ix & 1u) ? byte >> 4 : byte & 15u;
 	return n ? (a2 >> 12) * 16u + n : 0u;
 }
@@ -178,10 +189,9 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, 
 	for (int iy = 0; iy < o->h; ++iy) {
 		int sy = o->y0 + iy;
 		if (sy < 0 || sy >= H) continue;
-		unsigned ty = (unsigned)((o->a1 & 0x2000u) ? o->h - 1 - iy : iy), cy = ty >> 3;
+		unsigned ty = (unsigned)((o->a1 & 0x2000u) ? o->h - 1 - iy : iy);
 		for (unsigned cx = 0; cx < cols; ++cx) {
-			unsigned tile = first + (wide ? (flat ? (cy * cols + cx) * 2u : cy * 32u + cx * 2u) : (flat ? cy * cols + cx : cy * 32u + cx));
-			const uint8_t *row = &v->vram[0x10000u + (tile & 0x3FFu) * 32u + (ty & 7u) * (wide ? 8u : 4u)];
+			const uint8_t *row = obj_row(v, first, cols, cx, ty, wide, flat);
 			for (unsigned k = 0; k < 8; ++k) {
 				unsigned c = wide ? row[k] : (k & 1u) ? row[k >> 1] >> 4 : row[k >> 1] & 15u;
 				int tx = (int)(cx * 8u + k), sx = o->x0 + (mirrored ? o->w - 1 - tx : tx);
