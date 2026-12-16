@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-16T16:13:07Z
-* **Update**: GUIDE.md (add the ROMs together or in stages), multirom/how-it-is-built.md (discovery across folders and verified copies), engine/zipped-roms.md (browser and New 3DS archives), code/core.md (dropped paths), code/screens.md (the ROMs screen), code/site-and-media.md (the browser picker).

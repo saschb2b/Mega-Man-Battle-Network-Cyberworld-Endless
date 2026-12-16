@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: GUIDE.md (add the ROMs together or in stages), multirom/how-it-is-built.md (discovery across folders and verified copies), engine/zipped-roms.md (browser and New 3DS archives), code/core.md (dropped paths), code/screens.md (the ROMs screen), code/site-and-media.md (the browser picker).
 * **Update**: releases/unreleased.md (the trailer now runs 75 seconds), code/tools.md (the wordless ending and its score).
 * **Update**: game/progression/structure.md (how the portraits distinguish the copied voices), code/director.md (the speaker cue), voice/README.md (the other MegaMan's mark), code/tests.md (the speaker changes), devtools/scenarios.md (echoface).
 * **Update**: game/progression/structure.md (the voice the core kept), game/bosses/sequence.md (the empty arena, both bodies, HP and the release), engine/saves.md (the old maximum and the visitor at the crystal), code/director.md (the ambush), code/tests.md (the two battles and CONTINUE), devtools/scenarios.md (lastmax, ambush and ambushbody).
