@@ -215,7 +215,7 @@ bool xrom_blue_moon(void);
 bool xrom_double_team(void);
 /* Which of the two text banks holds this edition's upper chip names. */
 uint32_t xrom_bn5_archive(uint32_t archive);
-/* A Double Team DS track mapped to an existing Gregar track. */
+/* Double Team DS uses Gregar for effects. Link cores also use its rows for music. */
 bool xrom_ds_effect(int song);
 int xrom_ds_song(int song);
 /* ... in the folder BN6's ROM was found in. */

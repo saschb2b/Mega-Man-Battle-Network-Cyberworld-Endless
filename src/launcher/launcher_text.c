@@ -45,7 +45,7 @@ static const struct { const char *shortname, *caption, *brief, *label[3], *tag, 
 	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
 		"BN6 Gregar", "" },
 	[SLOT_BN5] = { "BN5", "Team Colonel (USA)", "Colonel (USA)", { "COLONEL", "TEAM", "COLONEL" }, "BN5 Team Colonel (USA)",
-		"BN5 Team Colonel", "Adds areas, viruses, Navis and chips." },
+		"BN5 Team Colonel or Double Team DS", "Adds areas, viruses, Navis and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
 		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
 };
@@ -186,6 +186,7 @@ const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsig
 	static char s[128];
 	if (changed && slot_of_code >= 0) {
 		snprintf(s, sizeof s, "Use an unmodified copy of %s",
+			slot_of_code == SLOT_BN5 && !memcmp(code, "A5TE", 4) ? "BN5 Double Team DS (USA)" :
 			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}

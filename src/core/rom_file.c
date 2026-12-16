@@ -1,5 +1,5 @@
 /* A ROM's file, zipped or not. The zip's central directory names the
- * members; the first that ends in .gba is the ROM (a Mac's __MACOSX/ and ._
+ * members; the first that ends in .gba or .nds is the ROM (a Mac's __MACOSX/ and ._
  * files passed over), stored (method 0) or deflated (8), unpacked by
  * inflate.c straight from the file. */
 #include "rom_file.h"
@@ -61,7 +61,7 @@ static bool is_rom_name(const char *name, size_t n) {
 	return n - base < 2 || memcmp(name + base, "._", 2);
 }
 
-/* The first .gba among the directory's entries: its local header's offset
+/* The first .gba or .nds among the directory's entries: its local header's offset
  * and the entry's fields; 0 found, ROM_FILE_* not. */
 static int zip_entry(const uint8_t *dir, uint32_t len, Member *m, uint32_t *local) {
 	int why = ROM_FILE_NONE;
@@ -69,7 +69,7 @@ static int zip_entry(const uint8_t *dir, uint32_t len, Member *m, uint32_t *loca
 		uint32_t flags = le16(dir + p + 8), name = le16(dir + p + 28);
 		uint32_t next = p + 46 + name + le16(dir + p + 30) + le16(dir + p + 32);
 		if (p + 46 + name > len) break;
-		/* (a name that ends in .gba, NUL-free as a C string's end needs) */
+		/* (a name that ends in .gba or .nds, NUL-free as a C string's end needs) */
 		char nm[260];
 		size_t n = name < sizeof nm - 1 ? name : sizeof nm - 1;
 		memcpy(nm, dir + p + 46, n);

@@ -11,6 +11,8 @@
 #define BN5_DS_SAMPLES        0x760000u
 #define BN5_DS_SAMPLES_END    0x7E0000u
 #define BN5_DS_LAST_MUSIC     36
+#define BN5_DS_CARD_PIX       0xB7F400u
+#define BN5_DS_VIEW_PICTURE   0x731B64u
 #define BN5_DS_CHIPS          0x429E8u
 #define BN5_DS_CHIP_SIZE      40
 #define BN5_DS_VIEW_CHIP_SIZE 44

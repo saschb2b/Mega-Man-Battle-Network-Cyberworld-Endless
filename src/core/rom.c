@@ -429,7 +429,7 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	 * ROM is unpacked only that far, docs/engine/zipped-roms.md) */
 	uint8_t head[0xB0];
 	long size = rom_file_head(path, head, sizeof head);
-	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba", path); return false; }
+	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba or .nds", path); return false; }
 	if (size < 0) {
 		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", path);
 		return false;
@@ -746,7 +746,7 @@ static bool ds_load(const char *path, uint8_t *view) {
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "94a3a5473c8c353e3a3223b1c407af90b675b244");
+	return !strcmp(hex, "1a6f600c47a5db4be8831ffa5dc0e6263a6d062d");
 }
 
 bool xrom_load(const char *path) {
@@ -835,7 +835,8 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 		found = rom_load_file(path, why, sizeof why);
 		if (found) break;
 		long size = rom_file_head(path, head, sizeof head);
-		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code((const char *)head + 0xAC)))) continue;
+		const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
+		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code(code)))) continue;
 		snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);

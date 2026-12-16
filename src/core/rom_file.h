@@ -1,5 +1,5 @@
-/* A ROM's file: a .gba as it is, or a .zip holding one (stored or deflated,
- * the first .gba among its members), read the same way by the game's every
+/* A ROM's file: a .gba or .nds as it is, or a .zip holding one (stored or deflated,
+ * the first .gba or .nds among its members), read the same way by the game's every
  * way to a ROM (docs/engine/zipped-roms.md). */
 #ifndef ROM_FILE_H
 #define ROM_FILE_H
@@ -11,10 +11,10 @@
 /* What rom_file_head says of a file that holds no ROM to read. */
 enum {
 	ROM_FILE_BAD = -1,    /* not opened, or a zip it cannot read (encrypted, zip64, another method) */
-	ROM_FILE_NONE = -2,   /* a zip with no .gba in it */
+	ROM_FILE_NONE = -2,   /* a zip with no .gba or .nds in it */
 };
 
-/* A file name a ROM may be in: .gba, or .zip. */
+/* A file name a ROM may be in: .gba, .nds or .zip. */
 bool rom_file_ours(const char *name);
 /* A .zip by its name. */
 bool rom_file_zipped(const char *name);

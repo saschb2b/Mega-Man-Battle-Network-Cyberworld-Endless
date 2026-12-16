@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "bn5.h"
+#include "bn6_chips.h"
 #include "bn5_ds.h"
 #include "bytes.h"
 #include "rom.h"
@@ -76,6 +77,9 @@ static void records(uint8_t *d, const uint8_t *chips) {
 	}
 	EACH(ds_chip) d[r[0]] = (uint8_t)r[1];
 	EACH(ds_pointer) put32(d + r[0], r[1]);
+	/* Records 315-317 share a different picture in the DS bank. */
+	for (int id = 315; id <= 317; ++id)
+		put32(d + BN5_CHIP_RECORDS + id * BN5_DS_VIEW_CHIP_SIZE + BN6_CHIP_IMAGE_PTR, 0x08000000u + BN5_DS_VIEW_PICTURE);
 	EACH(ds_size) put32(d + r[0], r[1]);
 	EACH(ds_count) HALF(r[1]);
 	EACH(ds_damage) HALF(r[1]);
@@ -112,6 +116,7 @@ static void part(uint8_t *dst, uint32_t start, uint32_t len, const uint8_t *data
 
 void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size) {
 	uint32_t end = off + size;
+	part(view + BN5_DS_VIEW_PICTURE, BN5_DS_CARD_PIX + 157 * 0x540, 0x540, data, off, end);
 	part(src->chips, BN5_DS_CHIPS, sizeof src->chips, data, off, end);
 	part(src->sound, BN5_DS_SDAT, sizeof src->sound, data, off, end);
 	for (size_t i = src->first; i < ROWS(ds_span) && ds_span[i][0] < end; ++i) {
