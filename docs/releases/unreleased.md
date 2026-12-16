@@ -3,7 +3,7 @@ type: Release Notes
 title: "Cyberworld Endless 0.29.0 (draft)"
 description: "Home Away from Home."
 tags: [releases]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:54:14Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:04:00Z }
 sources:
   - id: changes
     resource: "CHANGELOG.md, Unreleased"
