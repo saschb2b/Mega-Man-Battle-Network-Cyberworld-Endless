@@ -267,11 +267,12 @@ function showCart(id) {
 	cart.hidden = !offered(id);
 	cart.classList.toggle('in', here);
 	const rom = verified.get(id) || ROMS[id];
-	const tag = !here && id === 'bn4' ? cart.querySelector('.caption').textContent : rom.tag;
+	const tag = !here && id === 'bn4' ? 'BN4 ' + cart.querySelector('.caption').textContent : rom.tag;
 	cart.setAttribute('aria-label', tag + (here ? W.cartReady : id === 'bn6' ? W.cartNeeded : W.cartOptional));
 	if (!here || drawn[id]) return;
 	drawn[id] = true;
 	if (id === 'bn4') {
+		cart.classList.toggle('blue-moon', rom === BLUE_MOON);
 		cart.querySelector('.sub').textContent = rom.version;
 		cart.querySelector('.caption').textContent = rom.version + (JA ? '（北米版）' : ' (USA)');
 	}
