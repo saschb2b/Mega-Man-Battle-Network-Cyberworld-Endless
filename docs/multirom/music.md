@@ -8,6 +8,15 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:47:56Z }
 
 # BN5's music in a run
 
+The GBA references below describe Team Colonel. With [Double Team DS](../rom/bn5-ds.md),
+`src/core/rom_ds_music.c` turns the DS sequences into MP2K tracks. It
+keeps up to eight parts, converts the 48-tick timings to 24 and decodes
+the two banks' IMA ADPCM to signed 8-bit PCM at a reduced rate. Instrument
+envelopes are approximate. Some DS controller events have no counterpart.
+Effects use Gregar's rows, with substitutes for empty slots. The Arena
+uses shared Gregar rows for copied songs on both peers when BN5 is present.
+
+
 Where a run has a moment BN5 has, BN5's song for it plays there, as BN5
 plays it, through BN6's own music player: its copy made once by
 `src/audio/xsong.c` with the board's songs ([Liberation Missions](../game/liberation/overview.md)), after

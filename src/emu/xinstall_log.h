@@ -7,6 +7,8 @@
  * into each one's ROM copy before it starts, the hooks onto each one's own
  * table (hook_core). Two games with the same ROMs and the same build make
  * the same record, which its hash says.
+ * For local music in FREE_SONGS, the Arena records the common Gregar
+ * rows instead. Both link cores play those rows and hash the same bytes.
  *
  * The record is the ROM's alone: what an install writes into RAM is kept
  * patched by the core (emu_keep) where the game copies it from a ROM image

@@ -31,6 +31,7 @@
 #include "emu.h"
 #include "game.h"
 #include "rom.h"
+#include "bn5_ds.h"
 #include "rom_file.h"
 #include "start_console.h"
 
@@ -165,7 +166,9 @@ static void xrom_in(const char *dir, int xrom, char *first, size_t n) {
 		char path[sizeof R.path];
 		uint8_t head[0xB0];
 		if (snprintf(path, sizeof path, "%s/%s", dir, e->d_name) >= (int)sizeof path) continue;
-		if (rom_file_head(path, head, sizeof head) != ROM_SIZE || xrom_of_code((const char *)head + 0xAC) != xrom) continue;
+		long size = rom_file_head(path, head, sizeof head);
+		if ((size != ROM_SIZE && size != BN5_DS_SIZE) ||
+			xrom_of_code((const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC)) != xrom) continue;
 		if (!first[0]) snprintf(first, n, "%s", path);
 		xrom_load(path);
 	}

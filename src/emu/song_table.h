@@ -34,5 +34,7 @@ void song_entry_empty(int slot, uint32_t out[2]);
 /* The table grown (again it does nothing): false where the engine's words
  * do not name BN6's table, nothing written */
 bool song_table_grow(void);
+/* Keep each local entry paired with its Arena version when the table moves. */
+void song_entry_write(int slot, const uint8_t *entry, const uint8_t *shared);
 
 #endif

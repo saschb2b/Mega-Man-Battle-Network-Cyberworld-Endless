@@ -240,8 +240,8 @@ bool guest_start(int xrom) {
 		xrom_find_beside();
 	}
 	/* The differential's guest executes an original Red Sun ROM. Blue
-	 * Moon's prepared buffer only supplies data to the BN6 installers. */
-	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon())) return false;
+	 * Moon's prepared buffer and Double Team DS only supply data to the BN6 installers. */
+	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon()) || (xrom == XROM_BN5_COLONEL_US && xrom_double_team())) return false;
 	G = g;
 	emu_log_quiet();
 	if (!core_make(xrom)) return false;

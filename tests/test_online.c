@@ -30,6 +30,8 @@
 char g_data_dir[512];
 /* (the extra ROMs read: none until the NetPass's test puts one in, rom.c's) */
 XRom XR[XROM_COUNT];
+static bool double_team;
+bool xrom_double_team(void) { return double_team; }
 int xroms_most = XROMS_MOST;
 static unsigned persists;
 void platform_persist(void) { ++persists; }
@@ -421,6 +423,10 @@ static void netpass(void) {
 	static uint8_t bn5, bn4;
 	XR[XROM_BN5_COLONEL_US].data = &bn5;
 	assert(!netpass_full() && !netpass_has(STAMP_ARENA) && netpass_game_in(1) && !netpass_game_in(2));
+	double_team = true;
+	assert(!strcmp(netpass_game(1)->name, "Double Team DS") && netpass_game(1)->bit == ONLINE_ROMS_BN5);
+	double_team = false;
+	assert(!strcmp(netpass_game(1)->name, "Team Colonel"));
 	XR[XROM_BN4_RED_SUN_US].data = &bn4;
 	assert(netpass_full() && netpass_has(STAMP_ARENA) && netpass_has(STAMP_TRADE) && netpass_has(STAMP_DEEPNET));
 	XR[XROM_BN5_COLONEL_US].data = NULL;
@@ -458,9 +464,9 @@ static void netpass(void) {
 	assert(netpass_peer_holds(ONLINE_ROMS_BN4, ONLINE_BN4_CHIP_FIRST) && !netpass_peer_holds(ONLINE_ROMS_BN5, ONLINE_BN4_CHIP_FIRST));
 	assert(netpass_peer_holds(0, 5) && netpass_peer_holds(one5, 5) && netpass_peer_holds(one5, 411) && !netpass_peer_holds(one5, 700));
 	assert(netpass_peer_holds(one4, 700) && !netpass_peer_holds(one4, 411) && !netpass_peer_holds(0, 411) && netpass_peer_holds(ONLINE_ROMS_FULL, 700));
-	assert(!strcmp(netpass_missing_either_words(netpass_game(1)->name, netpass_game(2)->name), "Team Colonel's or BN4's ROM stamps Trade"));
+	assert(!strcmp(netpass_missing_either_words(netpass_game(1)->name, netpass_game(2)->name), "BN5's or BN4's ROM stamps Trade"));
 	assert(strstr(netpass_complete_one_extra, "this PET") && !strstr(netpass_complete_one_extra, "3DS"));
-	assert(!strcmp(netpass_missing_words(netpass_game(1)->name), "Team Colonel's ROM stamps Arena, Trade and DeepNet"));
+	assert(!strcmp(netpass_missing_words(netpass_game(1)->name), "BN5's ROM stamps Arena, Trade and DeepNet"));
 	assert(!strcmp(netpass_missing_words(netpass_game(2)->name), "BN4's ROM stamps Arena, Trade and DeepNet"));
 	/* (characters: stamps, never a game) */
 	const char *said[] = { trade_no_stamp(), trade_none_stamped(), square_greeter_stamp_words(true), square_greeter_grew_words(false),

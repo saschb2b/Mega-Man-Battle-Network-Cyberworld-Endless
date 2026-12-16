@@ -1,5 +1,5 @@
 /* A ROM's file, zipped or not. The zip's central directory names the
- * members; the first that ends in .gba is the ROM (a Mac's __MACOSX/ and ._
+ * members; the first that ends in .gba or .nds is the ROM (a Mac's __MACOSX/ and ._
  * files passed over), stored (method 0) or deflated (8), unpacked by
  * inflate.c straight from the file. */
 #include "rom_file.h"
@@ -18,7 +18,7 @@ static bool ends_with(const char *name, size_t n, const char *ext) {
 
 bool rom_file_zipped(const char *name) { return name && ends_with(name, strlen(name), ".zip"); }
 
-bool rom_file_ours(const char *name) { return name && (ends_with(name, strlen(name), ".gba") || rom_file_zipped(name)); }
+bool rom_file_ours(const char *name) { return name && (ends_with(name, strlen(name), ".gba") || ends_with(name, strlen(name), ".nds") || rom_file_zipped(name)); }
 
 static uint32_t le16(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8); }
 static uint32_t le32(const uint8_t *p) { return le16(p) | le16(p + 2) << 16; }
@@ -54,14 +54,14 @@ static bool zip_end(FILE *f, uint32_t *dir_at, uint32_t *dir_len) {
 }
 
 static bool is_rom_name(const char *name, size_t n) {
-	if (!ends_with(name, n, ".gba")) return false;
+	if (!ends_with(name, n, ".gba") && !ends_with(name, n, ".nds")) return false;
 	if (n >= 9 && !memcmp(name, "__MACOSX/", 9)) return false;
 	size_t base = n;
 	while (base && name[base - 1] != '/') --base;
 	return n - base < 2 || memcmp(name + base, "._", 2);
 }
 
-/* The first .gba among the directory's entries: its local header's offset
+/* The first .gba or .nds among the directory's entries: its local header's offset
  * and the entry's fields; 0 found, ROM_FILE_* not. */
 static int zip_entry(const uint8_t *dir, uint32_t len, Member *m, uint32_t *local) {
 	int why = ROM_FILE_NONE;
@@ -69,7 +69,7 @@ static int zip_entry(const uint8_t *dir, uint32_t len, Member *m, uint32_t *loca
 		uint32_t flags = le16(dir + p + 8), name = le16(dir + p + 28);
 		uint32_t next = p + 46 + name + le16(dir + p + 30) + le16(dir + p + 32);
 		if (p + 46 + name > len) break;
-		/* (a name that ends in .gba, NUL-free as a C string's end needs) */
+		/* (a name that ends in .gba or .nds, NUL-free as a C string's end needs) */
 		char nm[260];
 		size_t n = name < sizeof nm - 1 ? name : sizeof nm - 1;
 		memcpy(nm, dir + p + 46, n);

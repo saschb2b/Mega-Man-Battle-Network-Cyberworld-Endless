@@ -14,6 +14,7 @@
 #include "backup.h"
 #include "ios.h"
 #include "rom.h"
+#include "bn5_ds.h"
 
 /* (SDL_main.h names every main SDL_main, this one too: SDL's own
  * SDL_uikit_main.c undoes it the same way) */
@@ -49,6 +50,10 @@ static Known edition(const XRomLayout *x) {
 }
 static Known known_rom(int i) {
 	Known k = edition(xrom_layout(i - 1));
+	if (i == 1 + XROM_BN5_COLONEL_US) {
+		snprintf(k.tag, sizeof k.tag, "BN5");
+		snprintf(k.named, sizeof k.named, "BN5 Team Colonel or Double Team DS");
+	}
 	if (i == 1 + XROM_BN4_RED_SUN_US) {
 		snprintf(k.tag, sizeof k.tag, "BN4");
 		snprintf(k.named, sizeof k.named, "BN4 Red Sun or Blue Moon");
@@ -140,7 +145,7 @@ static NSString *changed(Known k) {
 /* A copy kept in dir already (bn6g.gba, bn5c.gba, 8 MB) */
 static BOOL kept_file(NSString *dir, const char *file) {
 	NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(file)] error:nil];
-	return a && a.fileSize == (unsigned long long)ROM_SIZE;
+	return a && a.fileSize == (unsigned long long)(!strcmp(file, "bn5ds.nds") ? BN5_DS_SIZE : ROM_SIZE);
 }
 
 /* url read as Files' providers want (coordinated), its path handed to `reader` */
@@ -153,7 +158,7 @@ static void coordinated(NSURL *url, void (^reader)(NSURL *at)) {
 
 typedef struct { uint8_t bytes[0xB0]; int got; long size; } RomHead;
 
-/* A file's header (its game code at 0xAC) and size */
+/* A file's header (its game code at 0xAC for GBA or 0x0C for DS) and size */
 static RomHead head_of(NSURL *url) {
 	__block RomHead h = { .got = -1, .size = -1 };
 	coordinated(url, ^(NSURL *at) {
@@ -175,13 +180,14 @@ static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 	coordinated(url, ^(NSURL *at) {
 		FILE *f = fopen(at.fileSystemRepresentation, "rb");
 		if (!f) return;
-		uint8_t *data = malloc(ROM_SIZE + 1);
-		size_t n = data ? fread(data, 1, ROM_SIZE + 1, f) : 0;
+		size_t size = !strcmp(k.code, "A5TE") ? BN5_DS_SIZE : ROM_SIZE;
+		uint8_t *data = malloc(size + 1);
+		size_t n = data ? fread(data, 1, size + 1, f) : 0;
 		fclose(f);
 		if (!data) return;
 		char hex[41] = "";
-		if (n == ROM_SIZE) sha1_hex(data, n, hex);
-		if (n != ROM_SIZE || strcmp(hex, k.sha1)) why = changed(k);
+		if (n == size) sha1_hex(data, n, hex);
+		if (n != size || strcmp(hex, k.sha1)) why = changed(k);
 		else {
 			FILE *o = fopen(part.fileSystemRepresentation, "wb");
 			BOOL ok = o && fwrite(data, 1, n, o) == n;
@@ -204,14 +210,16 @@ static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLook *l) {
 	RomHead h = head_of(url);
 	if (h.got < 0) { [l refuse:name why:@"could not be read" battleNetwork:NO]; return NO; }
-	if (h.got < (int)sizeof h.bytes) { [l refuse:name why:@"not a GBA ROM" battleNetwork:NO]; return YES; }
-	const char *code = (const char *)h.bytes + 0xAC;
+	if (h.got < (int)sizeof h.bytes) { [l refuse:name why:@"not a GBA or DS ROM" battleNetwork:NO]; return YES; }
+	BOOL ds = !memcmp(h.bytes + BN5_DS_CODE, "A5TE", 4);
+	const char *code = (const char *)h.bytes + (ds ? BN5_DS_CODE : 0xAC);
 	for (int i = 0; i < KNOWN; ++i) {
 		if (!taken(i) || (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4))) continue;
 		Known k = edition(i ? xrom_edition(code) : NULL);
 		if (!(want & (1u << i)) || kept_file(dir, known_rom(i).file) ||
+		    (i == 1 + XROM_BN5_COLONEL_US && kept_file(dir, xrom_edition("A5TE")->file)) ||
 		    (i == 1 + XROM_BN4_RED_SUN_US && kept_file(dir, xrom_edition("B4BE")->file))) { l.had |= 1u << i; return YES; }
-		NSString *why = h.size >= 0 && h.size != ROM_SIZE ? changed(k) : copy_in(url, k, dir);
+		NSString *why = h.size >= 0 && h.size != (ds ? BN5_DS_SIZE : ROM_SIZE) ? changed(k) : copy_in(url, k, dir);
 		if (why) [l refuse:name why:why battleNetwork:YES];
 		else l.kept |= 1u << i;
 		return YES;
@@ -244,7 +252,7 @@ static BOOL not_here(NSURL *url) {
 
 /* The folder's files, and those of the folders directly in it, offered.
  * A quick look (at a start, or the ROM screen's every three seconds) opens
- * only an 8 MB .gba not settled before. */
+ * only a ROM of a supported size not settled before. */
 static void walk(NSURL *folder, int depth, unsigned want, NSString *dir, BOOL quick, NSMutableSet<NSString *> *seen, CWLook *l) {
 	NSArray<NSURLResourceKey> *keys = @[ NSURLIsDirectoryKey, NSURLFileSizeKey, NSURLContentModificationDateKey ];
 	NSArray<NSURL *> *items = [NSFileManager.defaultManager contentsOfDirectoryAtURL:folder includingPropertiesForKeys:keys options:0 error:nil];
@@ -258,16 +266,16 @@ static void walk(NSURL *folder, int depth, unsigned want, NSString *dir, BOOL qu
 			continue;
 		}
 		if (cloud) {
-			if ([cloud.pathExtension caseInsensitiveCompare:@"gba"] == NSOrderedSame) [l.cloud addObject:[folder URLByAppendingPathComponent:cloud]];
+			if ([cloud.pathExtension caseInsensitiveCompare:@"gba"] == NSOrderedSame || [cloud.pathExtension caseInsensitiveCompare:@"nds"] == NSOrderedSame) [l.cloud addObject:[folder URLByAppendingPathComponent:cloud]];
 			continue;
 		}
-		if (zipped(name, l) || [name.pathExtension caseInsensitiveCompare:@"gba"] != NSOrderedSame) continue;
+		if (zipped(name, l) || ([name.pathExtension caseInsensitiveCompare:@"gba"] != NSOrderedSame && [name.pathExtension caseInsensitiveCompare:@"nds"] != NSOrderedSame)) continue;
 		[item getResourceValue:&bytes forKey:NSURLFileSizeKey error:nil];
 		[item getResourceValue:&date forKey:NSURLContentModificationDateKey error:nil];
 		NSString *key = [NSString stringWithFormat:@"%@|%lld|%.0f", item.path, bytes.longLongValue, date.timeIntervalSince1970];
 		if (not_here(item)) { [l.cloud addObject:item]; continue; }
 		l.gba += 1;
-		if (quick && (bytes.longLongValue != ROM_SIZE || [seen containsObject:key])) continue;
+		if (quick && ((bytes.longLongValue != ROM_SIZE && bytes.longLongValue != BN5_DS_SIZE) || [seen containsObject:key])) continue;
 		if (offer(item, name, want, dir, l)) [seen addObject:key];
 	}
 }
@@ -281,7 +289,7 @@ static CWLook *look_in(NSURL *folder, NSString *where, unsigned want, NSString *
 	NSUInteger before = seen.count;
 	coordinated(folder, ^(NSURL *at) { walk(at, 1, want, dir, quick, seen, l); });
 	if (seen.count != before) [prefs setObject:(seen.count > 400 ? @[] : seen.allObjects) forKey:kSeen];
-	NSLog(@"ROM look in %@: %d .gba, kept %u, refused %@, %lu in iCloud", where, l.gba, l.kept, l.refused, (unsigned long)l.cloud.count);
+	NSLog(@"ROM look in %@: %d ROMs, kept %u, refused %@, %lu in iCloud", where, l.gba, l.kept, l.refused, (unsigned long)l.cloud.count);
 	return l;
 }
 
@@ -289,7 +297,7 @@ static CWLook *look_in(NSURL *folder, NSString *where, unsigned want, NSString *
  * there, and why each .gba was refused (the minifont's characters) */
 static NSString *words(CWLook *l, BOOL sent) {
 	NSMutableString *s = [NSMutableString new];
-	if (l.where) [s appendString:l.gba == 0 && !l.cloud.count ? [NSString stringWithFormat:@"No .gba file in %@ or the folders in it.", l.where]
+	if (l.where) [s appendString:l.gba == 0 && !l.cloud.count ? [NSString stringWithFormat:@"No .gba or .nds file in %@ or the folders in it.", l.where]
 		: [NSString stringWithFormat:@"No " BN6_NAME " in %@.", l.where]];
 	else [s appendString:l.files == 1 ? @"That is not " BN6_NAME "." : @"None of those is " BN6_NAME "."];
 	NSUInteger shown = 0;
@@ -298,11 +306,11 @@ static NSString *words(CWLook *l, BOOL sent) {
 		[s appendFormat:@"\n%@", r];
 		++shown;
 	}
-	if (l.refused.count > shown) [s appendFormat:@"\nand %lu more .gba files.", (unsigned long)(l.refused.count - shown)];
+	if (l.refused.count > shown) [s appendFormat:@"\nand %lu more ROM files.", (unsigned long)(l.refused.count - shown)];
 	for (NSUInteger k = 0; k < l.zipped.count && k < 2; ++k) [s appendFormat:@"\n%@ is zipped: unzip it first.", l.zipped[k]];
 	if (l.cloud.count == 1) [s appendFormat:@"\n%@ is in iCloud, not on this phone yet: %@", l.cloud[0].lastPathComponent,
 		sent ? @"downloading it. This screen looks again by itself." : @"download it in Files first."];
-	else if (l.cloud.count) [s appendFormat:@"\n%lu .gba files are in iCloud, not on this phone yet: %@", (unsigned long)l.cloud.count,
+	else if (l.cloud.count) [s appendFormat:@"\n%lu ROM files are in iCloud, not on this phone yet: %@", (unsigned long)l.cloud.count,
 		sent ? @"downloading them. This screen looks again by itself." : @"download BN6's in Files first."];
 	for (int i = 1; i < KNOWN; ++i)
 		if ((l.kept | l.had) & (1u << i)) [s appendFormat:@"\n%s is kept, for when BN6 is here.", known_rom(i).tag];
@@ -415,7 +423,7 @@ static int picked;   /* (ios_pick_result) */
 		 * cartridges. Unrelated files in a library stay quiet. */
 		BOOL mixed = l.files && l.kept && (l.refused.count || l.zipped.count);
 		if (mixed) {
-			NSString *reason = l.refused.firstObject ?: [@"Extract the .gba first. " stringByAppendingString:l.zipped.firstObject];
+			NSString *reason = l.refused.firstObject ?: [@"Extract the ROM first. " stringByAppendingString:l.zipped.firstObject];
 			to_c(reason, pick_msg, sizeof pick_msg);
 		} else {
 			to_c(l.kept & IOS_ROM_BN6 ? took_words(l) : words(l, fetching), pick_msg, sizeof pick_msg);

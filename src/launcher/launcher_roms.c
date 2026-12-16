@@ -23,6 +23,7 @@
 #include "launcher_text.h"
 #include "platform.h"
 #include "rom.h"
+#include "bn5_ds.h"
 #include "rom_file.h"
 #include "startup.h"
 
@@ -55,7 +56,7 @@ static const uint8_t *bytes(int slot) { return slot == SLOT_BN6 ? R.data : XR[sl
 /* Write the bytes we checked, even if a removable drive has gone away.
  * Two players' dumps are often both called game.gba. Never replace a
  * file (even a bad copy), or reuse a name without checking what is in it. */
-static bool write_copy(int slot, const char *dir, const uint8_t *data) {
+static bool write_copy(int slot, const char *dir, const uint8_t *data, size_t size) {
 	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
 	char to[1200];
 	for (int i = 0; i < 100; ++i) {
@@ -72,7 +73,7 @@ static bool write_copy(int slot, const char *dir, const uint8_t *data) {
 		}
 		FILE *out = fdopen(fd, "wb");
 		if (!out) { close(fd); remove(to); return false; }
-		bool ok = fwrite(data, 1, ROM_SIZE, out) == ROM_SIZE;
+		bool ok = fwrite(data, 1, size, out) == size;
 		ok = fclose(out) == 0 && ok;
 		if (!ok) remove(to);
 		return ok;
@@ -83,32 +84,32 @@ static bool write_copy(int slot, const char *dir, const uint8_t *data) {
 
 /* A second valid edition fills the same slot. Compare with the identity
  * on disk, never with the rebased contents of Blue Moon's buffer. */
-static bool verified_bn4(const uint8_t *data) {
-	const char *code = (const char *)data + 0xAC;
-	if (xrom_of_code(code) != XROM_BN4_RED_SUN_US) return false;
+static bool verified_extra(const uint8_t *data, size_t size, int slot) {
+	const char *code = (const char *)data + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
+	if (xrom_of_code(code) != slot - 1) return false;
 	char hex[41];
-	sha1_hex(data, ROM_SIZE, hex);
+	sha1_hex(data, size, hex);
 	return !strcmp(hex, xrom_edition(code)->sha1);
 }
 
 #ifdef CW_DESKTOP
 static bool keep_copy(int slot, const char *dir) {
-	if (slot != SLOT_BN4 || !xrom_blue_moon()) return write_copy(slot, dir, bytes(slot));
-	const XRom *x = &XR[XROM_BN4_RED_SUN_US];
-	uint8_t *raw = malloc(ROM_SIZE);
-	bool ok = raw && rom_file_read(x->path, raw, ROM_SIZE) && !memcmp(raw + 0xAC, x->layout->code, 4) &&
-		verified_bn4(raw) && write_copy(slot, dir, raw);
+	bool ds = slot == SLOT_BN5 && xrom_double_team();
+	if (!ds && (slot != SLOT_BN4 || !xrom_blue_moon())) return write_copy(slot, dir, bytes(slot), ROM_SIZE);
+	const XRom *x = &XR[slot - 1];
+	size_t size = ds ? BN5_DS_SIZE : ROM_SIZE;
+	uint8_t *raw = malloc(size);
+	bool ok = raw && rom_file_read(x->path, raw, size) && !memcmp(raw + (ds ? BN5_DS_CODE : 0xAC), x->layout->code, 4) &&
+		verified_extra(raw, size, slot) && write_copy(slot, dir, raw, size);
 	free(raw);
 	return ok;
 }
 #endif
 
-/* A second copy can have a matching header but a bad dump. It must not
- * replace a live ROM or be described as valid without being checked. */
-static bool same_rom(const char *path, int slot) {
-	uint8_t *data = malloc(ROM_SIZE);
-	bool same = data && rom_file_read(path, data, ROM_SIZE) &&
-		(slot == SLOT_BN4 ? verified_bn4(data) : !memcmp(data, bytes(slot), ROM_SIZE));
+static bool same_rom(const char *path, int slot, size_t size) {
+	uint8_t *data = malloc(size);
+	bool same = data && rom_file_read(path, data, size) &&
+		(slot == SLOT_BN6 ? !memcmp(data, bytes(slot), ROM_SIZE) : verified_extra(data, size, slot));
 	free(data);
 	return same;
 }
@@ -133,7 +134,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 		refused(scan, -1, file, launcher_word(why), picked);
 		return -1;
 	}
-	const char *code = (const char *)head + 0xAC;
+	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
 	int x = xrom_of_code(code);
 	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : xrom_offered(x) ? 1 + x : -1;
 	if (slot < 0) {
@@ -145,7 +146,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool have = roms_have(slot);
 	if (have && !picked) return slot;
 	char msg[512];
-	bool ok = size == ROM_SIZE && (have ? same_rom(path, slot) :
+	bool ok = (size == ROM_SIZE || (size == BN5_DS_SIZE && slot == SLOT_BN5)) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
 		refused(scan, slot, file, refuse_why(code, slot, true, roms_shown_set(false)), picked);

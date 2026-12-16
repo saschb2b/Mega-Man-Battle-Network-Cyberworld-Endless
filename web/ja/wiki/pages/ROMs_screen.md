@@ -13,7 +13,7 @@ infobox:
   スロット: BN6（必要）、BN5、BN4
   登場: {{v|0.11.0}}
 ---
-**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。BN6 Cybeast Gregarが入れば**PLAY**でゲームが始まります。BN5 Team ColonelとBN4は任意です。BN4は最初に確認できた北米版の1本が入り、Red Sunなら赤、Blue Moonなら青のラベルになります。
+**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。BN6 Cybeast Gregarが入れば**PLAY**でゲームが始まります。BN5とBN4は任意です。北米版BN5はTeam Colonelなら青、Double Team DSなら紫のラベルになります。BN4は最初に確認できた北米版の1本が入り、Red Sunなら赤、Blue Moonなら青のラベルになります。
 
 ## ROMを入れる
 
@@ -21,7 +21,7 @@ infobox:
 
 パソコンでは**CHOOSE FILES**で複数のROMをまとめて選べます。対応するROMを1本選ぶだけでも、同じフォルダにある残りのROMを探します。**ADD FOLDER**でフォルダを選ぶと、その直下のサブフォルダも調べます。ファイルやフォルダは、ROMの画面にもタイトル画面にもドロップできます。
 
-スマホやタブレットでは**ADD FOLDER**でフォルダを登録するか、**ADD FILES**で複数の.gbaファイルを選びます。エグゼ5やエグゼ4を先に選んでも、そのまま残ります。
+スマホやタブレットでは**ADD FOLDER**でフォルダを登録するか、**ADD FILES**で複数の.gbaまたは.ndsファイルを選びます。エグゼ5やエグゼ4を先に選んでも、そのまま残ります。
 
 ゲームが自分で見つけたROMは、もうスロットに入っています。探す場所は、ダウンロードフォルダ、EmuDeckとRetroDECKのフォルダ、ゲーム自身の`rom`フォルダです。ファイル選択がない環境（Steam Deckのゲームモード、`zenity`も`kdialog`もないLinux、Flatpakのサンドボックスなど）では、ファイルをダウンロードフォルダに置いてください。数秒で画面が見つけます。空きスロットの**SCAN AGAIN**は、すぐに探し直します。
 

@@ -6,14 +6,13 @@ The normal loader verifies and prepares Blue Moon. Red Sun is the oracle
 only here. Nothing from either game is written out. See docs/rom/bn4.md.
 """
 import argparse
-import ctypes
 import os
 from pathlib import Path
 import re
 import struct
-import subprocess
-import tempfile
 from zlib import crc32
+
+from rom_pair import load_pair
 
 ROOT = Path(__file__).resolve().parents[1]
 BUS = 0x08000000
@@ -21,20 +20,6 @@ SIZE = 8 << 20
 # Only the plate positions and ids, lit lines and tournament graphics
 # have their own checksums. Compare every other block byte for byte.
 BRACKET = {0x103F90: 0xBEB1AB75, 0x4B7E50: 0x75EA1EAA, 0x6C4E40: 0xC822D2D0}
-LOADER = '''
-#include "rom.h"
-#include <stdlib.h>
-
-const void *load(const char *path) {
-    return xrom_load(path) ? XR[XROM_BN4_RED_SUN_US].data : NULL;
-}
-
-void unload(void) {
-    XRom *slot = &XR[XROM_BN4_RED_SUN_US];
-    free(slot->data);
-    *slot = (XRom){0};
-}
-'''
 
 
 def check(ok, where):
@@ -43,33 +28,7 @@ def check(ok, where):
 
 
 def load(blue, red):
-    with tempfile.TemporaryDirectory() as work:
-        lib = Path(work) / 'loader.so'
-        includes = ['-I' + str(d) for d in (ROOT / 'src').iterdir() if d.is_dir()]
-        subprocess.run(['cc', '-shared', '-fPIC', '-std=c11', '-D_DEFAULT_SOURCE', '-O2', *includes,
-                        'src/core/rom.c', 'src/core/rom_file.c', 'src/core/inflate.c', 'src/core/rom_blue.c',
-                        'src/emu/thumb_reloc.c', '-x', 'c', '-', '-o', lib], cwd=ROOT, input=LOADER, text=True, check=True)
-        loader = ctypes.CDLL(str(lib))
-        loader.load.argtypes = [ctypes.c_char_p]
-        loader.load.restype = ctypes.c_void_p
-        loader.xrom_blue_moon.restype = ctypes.c_bool
-        loader.unload.restype = None
-        bad = Path(work) / 'bad.gba'
-        with bad.open('wb') as f:
-            f.seek(0xAC)
-            f.write(b'B4BE')
-            f.truncate(SIZE)
-        check(not loader.load(os.fsencode(bad)), 'bad checksum accepted')
-        views = []
-        for first, second, moon in ((blue, red, True), (red, blue, False)):
-            addr = loader.load(os.fsencode(first))
-            check(addr and loader.xrom_blue_moon() == moon, f'loading {first.name}')
-            check(not loader.load(os.fsencode(second)), 'two editions in one slot')
-            check(loader.xrom_blue_moon() == moon, 'second edition replaced the first')
-            views.append(ctypes.string_at(addr, SIZE))
-            loader.unload()
-        check(views[1] == red.read_bytes(), 'Red Sun changed')
-        return views[1], views[0]
+    return load_pair(red, blue, b'B4BE', 'xrom_blue_moon', check)
 
 
 def blocks(red, blue):

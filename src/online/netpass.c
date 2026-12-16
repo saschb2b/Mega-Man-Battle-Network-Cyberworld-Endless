@@ -10,14 +10,19 @@
 /* the full set: every game this build supports for online play */
 static const NetPassGame set[] = {
 	{ "BN6", "Cybeast Gregar", 0, -1 },
-	{ "BN5", "Team Colonel", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US },
+	{ "BN5", "BN5", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US },
 	{ "BN4", "BN4", ONLINE_ROMS_BN4, XROM_BN4_RED_SUN_US },   /* (protocol v17, the owner's call of 9 November 2026) */
 };
 #define SET_GAMES ((int)(sizeof set / sizeof *set))
 
 int netpass_games(void) { return SET_GAMES; }
 
-const NetPassGame *netpass_game(int i) { return i >= 0 && i < SET_GAMES ? &set[i] : NULL; }
+const NetPassGame *netpass_game(int i) {
+	static const NetPassGame ds = { "BN5", "Double Team DS", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US };
+	static const NetPassGame gba = { "BN5", "Team Colonel", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US };
+	if (i == 1 + XROM_BN5_COLONEL_US && XR[XROM_BN5_COLONEL_US].data) return xrom_double_team() ? &ds : &gba;
+	return i >= 0 && i < SET_GAMES ? &set[i] : NULL;
+}
 
 bool netpass_game_in(int i) {
 	const NetPassGame *g = netpass_game(i);

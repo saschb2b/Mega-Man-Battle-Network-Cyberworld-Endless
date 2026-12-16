@@ -17,7 +17,8 @@ read and the week's ranking. Three things need **the full set**, every
 ROM this build supports for online play: the Arena (a NetBattle, and
 watching one), Trade Central (a trade, and posting or answering a trade
 board offer) and the week's DeepNet dive (the greeter's offer and the
-dive's post to the Board). The set is BN6's ROM, BN5 Team Colonel's and,
+dive's post to the Board). The set is BN6's ROM, one US BN5 cartridge (Team Colonel or
+[Double Team DS](../rom/bn5-ds.md)) and,
 from protocol v17, one US BN4 ROM (Red Sun or Blue Moon), defined in a table
 (`src/online/netpass.c`). A future game is one entry there: the stamps
 that need it go back to open until a player has it in, which the release
@@ -98,7 +99,7 @@ own ROM as the screen opens (never stored), "Lan", "MegaMan" and a stamp
 bar ("1 of 4", "4 of 4"); the four stamps in a 2x2 grid, a gold stamp
 with a check where held, a dashed empty one with "?" where not; and a
 bottom panel with the cartridge slots, BN6 in and BN5 in or open
-(dashed), beside one line of PET text: "Team Colonel's ROM stamps Arena,
+(dashed), beside one line of PET text: "BN5's ROM stamps Arena,
 Trade and DeepNet" while BN5's is missing, "Every game in. The whole Net
 is yours." once the set is complete.
 
@@ -217,7 +218,7 @@ cannot use.
 in** (protocol v18). On every system with room for all of them that is
 the full set as before, BN6's, BN5's and BN4's ROMs. On a system that
 reads one extra ROM at most (`netpass_one_extra`) it is BN6's and one of
-BN5 Team Colonel's or either US BN4 edition's.
+either US BN5 or BN4 edition.
 
 **No system of this build is one any more.** The New 3DS was, until
 0.24.0; since 25 November 2026 it reads both ROMs
@@ -281,7 +282,7 @@ this pass is not, though the rule calls it full), its stamp bar "2 of
 4", the Square's and Trade's stamps held and the Arena's and DeepNet's
 open. The tray shows the slots the system
 has room for: BN6's and the game that is in, or, with none in, both
-games' open (either fits) and "Team Colonel's or BN4's ROM stamps
+games' open (either fits) and "BN5's or BN4's ROM stamps
 Trade"; the second game's slot is not drawn once one is in. Its line
 then: "Every game this PET holds is in! It trades. No NetBattles or
 DeepNet here." (`netpass_complete_one_extra`). The stamp moment lands

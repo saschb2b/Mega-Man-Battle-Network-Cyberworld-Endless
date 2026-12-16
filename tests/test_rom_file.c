@@ -190,6 +190,15 @@ static void test_zips(void) {
 	CHECK(rom_file_read(path, all, 200) && is_made(all, 200) && !rom_file_read(path, all, 201), "a stored .gba read, and no further");
 	remove(path);
 
+	uint8_t ds[sizeof zip_stored];
+	memcpy(ds, zip_stored, sizeof ds);
+	for (size_t i = 0; i + 4 <= sizeof ds; ++i)
+		if (ds[i] == '.' && (ds[i + 1] | 32) == 'g' && (ds[i + 2] | 32) == 'b' && (ds[i + 3] | 32) == 'a')
+			memcpy(ds + i, ".NdS", 4);
+	put_file(path, ds, sizeof ds);
+	CHECK(rom_file_head(path, head, sizeof head) == 200 && is_made(head, sizeof head), "a stored .nds in a ZIP");
+	remove(path);
+
 	snprintf(path, sizeof path, "%s/notes.zip", dir);
 	put_file(path, zip_none, sizeof zip_none);
 	CHECK(rom_file_head(path, head, sizeof head) == ROM_FILE_NONE, "a zip with no .gba says so");
@@ -206,7 +215,7 @@ static void test_zips(void) {
 	CHECK(rom_file_head(path, head, sizeof head) == ROM_FILE_BAD, "a missing file");
 	rmdir(dir);
 
-	CHECK(rom_file_ours("bn6.gba") && rom_file_ours("BN6.ZIP") && !rom_file_ours("bn6.7z") && !rom_file_ours("gba"),
+	CHECK(rom_file_ours("bn6.gba") && rom_file_ours("Bn5.NdS") && !rom_file_ours("bn5.nds.bak") && rom_file_ours("BN6.ZIP") && !rom_file_ours("bn6.7z") && !rom_file_ours("gba"),
 		"the names a ROM may be in");
 }
 

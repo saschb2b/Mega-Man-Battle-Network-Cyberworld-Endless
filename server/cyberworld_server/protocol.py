@@ -126,9 +126,11 @@ def read_hello(data):
         raise ProtocolError("Square generation mismatch", 3)
     if rom != SPEC["rom_code"].encode() or digest.hex() != SPEC["rom_sha1"]:
         raise ProtocolError("BN6 identity mismatch", 4)
-    # (BN5's: none, all zeros, or Team Colonel's exactly as BN6's is checked)
+    # (BN5's: all zeros, or the matching code and hash of either US cartridge)
     bn5 = any(rom5) or any(digest5)
-    if bn5 and (rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]):
+    if bn5 and (rom5, digest5.hex()) not in (
+            (SPEC["bn5_code"].encode(), SPEC["bn5_sha1"]),
+            (SPEC["bn5_ds_code"].encode(), SPEC["bn5_ds_sha1"])):
         raise ProtocolError("BN5 identity mismatch", 15)
     # (BN4's, v17: the same, either US edition or none)
     bn4 = any(rom4) or any(digest4)

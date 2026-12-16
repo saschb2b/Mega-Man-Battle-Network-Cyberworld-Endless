@@ -162,6 +162,10 @@ static bool tiles_stage(int game, const uint8_t *rom) {
 		if (kinds[i].game == game) set_at = kinds[i].set, set_n = kinds[i].set_n;
 	size_t n = 0;
 	uint8_t *set = lz77_decompress(rom + (set_at - BUS), ROM_SIZE - (set_at - BUS), &n);
+	if (set && game == XROM_BN5_COLONEL_US && xrom_double_team() && n == (size_t)set_n * TILE + 4) {
+		n -= 4;
+		memmove(set, set + 4, n);
+	}
 	bool ok = set && n == (size_t)set_n * TILE && rom_u32(BN6_PANEL_TILESET - BUS) == LZ77_HEAD(BN6_TILES_N * TILE);
 	Kind *done[KINDS];
 	int ndone = 0;

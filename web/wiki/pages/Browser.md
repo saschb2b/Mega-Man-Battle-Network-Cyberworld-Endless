@@ -21,7 +21,7 @@ The **browser** build of Cyberworld Endless is the [player](site:play/) on the p
 ## Installing
 
 1. Open [the player](site:play/).
-2. Select several ROMs together or drop them on the page. Where available, **Add folder** checks a folder and its immediate subfolders. Use one game per ZIP. Extract the .gba first for archives over 16 MiB.
+2. Select several ROMs together or drop them on the page. Where available, **Add folder** checks a folder and its immediate subfolders. Use one game per ZIP. Extract the ROM first for archives over 40 MiB.
 3. The page checks each file by its SHA-1, says why it refuses one, and shows each game's face on its cartridge.
 4. With BN6 ready, **Play** starts the game. BN5 and BN4 can be added before playing or on a later visit. Adding the last game starts play automatically unless a file needs attention.
 

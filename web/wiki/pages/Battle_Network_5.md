@@ -1,6 +1,6 @@
 ---
 title: Battle Network 5
-summary: What the ROM of Mega Man Battle Network 5 Team Colonel (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
+summary: What the ROM of Mega Man Battle Network 5 Team Colonel or Double Team DS (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,9 +8,9 @@ hatnote: This page is about the optional ROM and what it brings. For the ROM the
 image: shots/bn5-oran.png
 caption: Oran Area in a run, in BN5's own tiles
 infobox:
-  Game: *Mega Man Battle Network 5: Team Colonel* (USA)
-  Game code: BRKE
-  SHA-1: `5f472f78d8de2df01d5039e045c043cb40969a39`
+  Game: *Mega Man Battle Network 5: Team Colonel or Double Team DS* (USA)
+  Game code: BRKE / A5TE
+  SHA-1: [[ROMs|ROM table]]
   Needed: No. BN6's ROM alone plays
   Areas: 6
   Virus families: 25
@@ -20,11 +20,11 @@ infobox:
   Not read on: [[PSP]]
   Since: {{v|0.6.0}}
 ---
-**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Team Colonel* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works. The game needs none of it: without the ROM a run is BN6's alone.
+**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Team Colonel or Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works. The game needs none of it: without the ROM a run is BN6's alone.
 
 ## The ROM
 
-The file is the US Team Colonel, unmodified, dumped from the player's own cartridge. The game tells it by what is in it, not by its name: its size, the game code `BRKE` in its header and its SHA-1, `5f472f78d8de2df01d5039e045c043cb40969a39`. Team ProtoMan, the European and the Japanese versions are refused, each with a line that names it.
+Either US cartridge fills the slot. The [[ROMs]] table lists the SHA-1 for Team Colonel (`.gba`) and Double Team DS (`.nds`). Both add the same areas, battles and chips. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Team ProtoMan for GBA remains unsupported.
 
 | System | Where the ROM goes |
 | --- | --- |

@@ -30,11 +30,12 @@
 
 /* One texture per label and size. Blue Moon uses a deeper blue than
  * Colonel, so the two cartridges also read apart at compact size. */
-enum { LABEL_BLUE_MOON = SLOTS, LABELS };
+enum { LABEL_BLUE_MOON = SLOTS, LABEL_DOUBLE_TEAM, LABELS };
 static const struct { uint32_t top, foot, stripe; } labels[LABELS] = {
 	[SLOT_BN6] = { 0xFF08BD73u, 0xFF008C52u, 0xFF4AE773u },
 	[SLOT_BN5] = { 0xFF319CDEu, 0xFF1063A5u, 0xFF6BDEFFu },
 	[SLOT_BN4] = { 0xFFE74A31u, 0xFFA51810u, 0xFFFF8C6Bu },
+	[LABEL_DOUBLE_TEAM] = { 0xFF9463DEu, 0xFF4A299Cu, 0xFFD6BDFFu },
 	[LABEL_BLUE_MOON] = { 0xFF3963EFu, 0xFF182994u, 0xFF84B5FFu },
 };
 
@@ -115,7 +116,7 @@ static SDL_Texture *shell_texture(int slot, int size) {
 		memset(shells, 0, sizeof shells);
 		shells_lost = P.textures_lost;
 	}
-	int label = slot == SLOT_BN4 && xrom_blue_moon() ? LABEL_BLUE_MOON : slot;
+	int label = slot == SLOT_BN5 && xrom_double_team() ? LABEL_DOUBLE_TEAM : slot == SLOT_BN4 && xrom_blue_moon() ? LABEL_BLUE_MOON : slot;
 	SDL_Texture **t = &shells[label][size];
 	if (*t) return *t;
 	static uint32_t px[CART_LARGE_W * CART_LARGE_H];

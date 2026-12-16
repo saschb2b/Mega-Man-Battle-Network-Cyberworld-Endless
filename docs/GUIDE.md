@@ -36,9 +36,14 @@ statistics, troubleshooting and building the game yourself.
   file, dumped from your own cartridge. Its SHA-1 is
   `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. Cybeast Falzar, other regions
   and the Legacy Collection version do not work yet.
-- Optional: **Mega Man Battle Network 5: Team Colonel (USA)**, unmodified
-  (SHA-1
-  `5f472f78d8de2df01d5039e045c043cb40969a39`). Its net areas then turn up
+- For BN5, choose **one unmodified US cartridge**. **Team Colonel**
+  uses an 8 MiB `.gba` (SHA-1 `5f472f78d8de2df01d5039e045c043cb40969a39`).
+  **Double Team DS** uses a 32 MiB `.nds`
+  (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). They unlock the same
+  content. The DS version plays arrangements of its own music with up to
+  eight tracks and uses Gregar's sound effects. Its illustration for three
+  chips also differs. The [cartridge comparison](rom/bn5-ds.md) covers
+  these differences. BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
   half the runs that come there, in BN5's own tiles, music and
@@ -153,9 +158,10 @@ is the first that looks: install it by hand once, as before.
 ### The ROMs screen
 
 You can add all three ROMs at once, in any order. **BN6 Cybeast Gregar
-(USA)** is the only one you need to play. **BN5 Team Colonel (USA)** and
-**BN4 Red Sun or Blue Moon (USA)** are optional. The first valid BN4 ROM
-fills the slot. Its label is red for Red Sun and blue for Blue Moon.
+(USA)** is the only one you need to play. **BN5 Team Colonel or Double Team DS (USA)** and
+**BN4 Red Sun or Blue Moon (USA)** are optional. Each extra slot takes the first
+verified cartridge for that game. The BN5 label is blue for Team Colonel
+and purple for Double Team DS. BN4 is red for Red Sun and blue for Blue Moon.
 A check mark means the file passed its SHA-1 check. File names do not matter.
 
 ![Blue Moon in the BN4 slot beside Gregar and Team Colonel](screenshots/launcher-desktop.png)
@@ -163,7 +169,7 @@ A check mark means the file passed its SHA-1 check. File names do not matter.
 - **PC or Mac.** Select **CHOOSE FILES**, click an empty slot, or drop
   files on the window. Selecting one supported game also finds the others
   beside it. **ADD FOLDER** or dropping a folder checks that folder and
-  its immediate subfolders. Use an unmodified `.gba` or one game per
+  its immediate subfolders. Use an unmodified `.gba` or `.nds`, or one game per
   [ZIP file](engine/zipped-roms.md). The game keeps copies of the ROMs it
   finds outside its own folder and leaves your originals alone.
 - **Steam Deck or Linux without a file chooser.** Put your files in
@@ -172,7 +178,7 @@ A check mark means the file passed its SHA-1 check. File names do not matter.
   GBA folders, including EmuDeck's and RetroDECK's. The games can be in
   different folders. On Linux the chooser uses `zenity` or `kdialog`.
 - **Android, iPhone or iPad.** Choose **ADD FOLDER** to remember a folder
-  for later starts, or **ADD FILES** to select several `.gba` files.
+  for later starts, or **ADD FILES** to select several ROMs.
   Extract ZIPs first. On Android, use **ADD FILES** for ROMs directly in
   Download.
 
@@ -289,7 +295,7 @@ software:
 4. The ROM: with EmuDeck or RetroDECK there is nothing to do. The game looks
    in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its
    SD card, finds the ROM by its contents and keeps a copy of its own.
-   Otherwise put the `.gba` file, or its `.zip`, into Downloads: the ROMs screen
+   Otherwise put the `.gba` or `.nds` file, or its `.zip`, into Downloads: the ROMs screen
    finds it within a few seconds, in Gaming Mode too, which has no file
    chooser. Or choose it there in Desktop Mode.
 
@@ -318,8 +324,8 @@ on the phone, tablet or handheld and open it (Android asks once to allow
 installs from your browser or file manager). The first start opens the
 [ROMs screen](#the-roms-screen): tap BN6's slot and choose the folder your
 ROMs are in, with Android's own folder picker. The app opens only the
-`.gba` files there and keeps copies of BN6's and, if they are there,
-BN5's and BN4's in its own storage, beside your saves. It names any `.gba` it refuses,
+`.gba` and `.nds` files there and keeps copies of BN6's and, if they are there,
+BN5's and BN4's in its own storage, beside your saves. It names any ROM it refuses,
 and why ("BN6 Cybeast Falzar, not Gregar"). Android 11 and later keep apps
 out of Download itself: put the ROMs in a folder in it, such as
 Download/ROMs, or tap **ADD FILES** and pick BN6 and the others
@@ -363,7 +369,7 @@ marketplaceID").
    app lasts seven days: SideStore renews it, and offers each new version.
 4. Start it: the [ROMs screen](#the-roms-screen) opens. Tap BN6's slot
    and pick the folder your ROMs are in, in Files. The app opens only the
-   `.gba` files there, copies BN6's and, if they are there, BN5's and
+   `.gba` and `.nds` files there, copies BN6's and, if they are there, BN5's and
    BN4's in, and looks in the folder again at each start, so BN5 or BN4
    put there later comes in by itself. A file in iCloud Drive that is not on the phone yet is
    downloaded first (in a big folder, download BN6's in Files yourself).
@@ -415,7 +421,7 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
 
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
-name works. BN5 Team Colonel's goes beside it, or in any of those folders,
+name works. Either US BN5 cartridge goes beside it, or in any of those folders,
 and BN4's the same way: the 3DS reads both (one of them, BN5's
 first, until 0.24.0).
 The first NEW GAME boots BN6 once, about 15 seconds of black
@@ -444,7 +450,7 @@ Album it runs with less.
 
 Put your ROM in `sdmc:/switch/cyberworld-endless/rom/`, or leave it where
 you keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any
-file name works. BN5 Team Colonel's and BN4's go beside it, or in
+file name works. BN5's and BN4's go beside it, or in
 any of those folders. The GBA's buttons are on the Switch's buttons of the same names,
 Plus for START and Minus for SELECT. Online is as everywhere, NetBattles
 included. [switch/README.md](../switch/README.md) has the rest.
@@ -457,7 +463,7 @@ from VitaShell; the game gets its bubble on the home screen.
 
 Put your ROM in `ux0:data/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`ux0:roms/gba/`, `ux0:roms/`, `ux0:data/gba/`): any file
-name works. BN5 Team Colonel's and BN4's go beside it, or in any of
+name works. BN5's and BN4's go beside it, or in any of
 those folders. Cross is the GBA's A and Circle its B; a touch on the front screen shows
 the touch controls. Closing the game from the LiveArea ends it at once, so
 a run goes on from its last checkpoint. Online is as everywhere.
@@ -511,7 +517,7 @@ everywhere. [ps5/README.md](../ps5/README.md) has the rest.
 Open **[the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/)**. Choose one or more files, or drop them on the page.
 **Add folder** appears in browsers with folder selection. The player
 checks that folder and its immediate subfolders. A ZIP can hold one
-game. Use the extracted `.gba` for archives over 16 MiB.
+game. Extract archives over 40 MiB first.
 
 **Play** is available as soon as BN6 is ready. Add BN5 and BN4 now or
 when you next visit. Adding the last game starts play automatically
@@ -1475,7 +1481,7 @@ copy on or off; elsewhere it starts off and goes to Downloads (a PC or a
 Mac) or the data folder (a PortMaster handheld, the 3DS).
 
 A file from a newer version of the game, a damaged one, or a run that
-needs BN5 where **BN5 Team Colonel (USA)** is missing (always on the 3DS)
+needs BN5 where **BN5 Team Colonel or Double Team DS (USA)** is missing (always on the 3DS)
 is refused, and your saves stay as they were.
 
 ### Online: the Net Square
@@ -1581,7 +1587,7 @@ The NetPass says what your games open online, as four stamps:
 | **DeepNet** | The week's DeepNet dive | The full set |
 
 The full set is every game this version supports online: BN6 Cybeast
-Gregar (USA), BN5 Team Colonel (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
+Gregar (USA), BN5 Team Colonel or Double Team DS (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
 and BN4's ROMs beside BN6's, all four stamps are yours, and the greeter
 Mr.Prog stamps them on your next visit. With fewer you hold the Square
 stamp: the whole Square but NetBattles, trades and the dive. If a later
@@ -1593,7 +1599,7 @@ land again when you add BN4's ROM. BN4's chips go into NetBattles and
 trades as each is proved; one not yet proved stays out.
 
 A New 3DS reads both ROMs now, and its pass is everyone's:
-full with BN5 Team Colonel's and BN4's, it trades and the week's
+full with BN5's and BN4's, it trades and the week's
 DeepNet dive is open. With one of the two it holds the Square's stamp
 alone, as on every system, where 0.24.0 and older gave it a "Trade pass"
 on one ROM: add the other and it trades again. NetBattles and watching

@@ -13,7 +13,7 @@ infobox:
   Slots: BN6 (needed), BN5, BN4
   Since: {{v|0.11.0}}
 ---
-The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available as soon as the BN6 Cybeast Gregar cartridge is in. BN5 Team Colonel and BN4 are optional. The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
+The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available as soon as the BN6 Cybeast Gregar cartridge is in. BN5 and BN4 are optional. The BN5 slot takes Team Colonel (blue) or Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
 
 ## Putting a ROM in
 
@@ -21,7 +21,7 @@ The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a
 
 On a desktop, **CHOOSE FILES** or an empty slot opens the file picker. Selecting one supported ROM finds the others beside it. **ADD FOLDER** checks a folder and its immediate subfolders. Files or folders can also be dropped on the ROMs screen or the title.
 
-On a phone or tablet, **ADD FOLDER** remembers a folder. **ADD FILES** accepts multiple .gba files. BN5 and BN4 stay ready if added before BN6.
+On a phone or tablet, **ADD FOLDER** remembers a folder. **ADD FILES** accepts multiple .gba or .nds files. BN5 and BN4 stay ready if added before BN6.
 
 A ROM the game finds by itself is in its slot already: it looks in Downloads, in EmuDeck's and RetroDECK's folders and in its own `rom` folder. Where there is no file chooser (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox), put the file in Downloads, and the screen finds it within a few seconds. **SCAN AGAIN** checks immediately.
 

@@ -5,6 +5,8 @@
 #include "bn5.h"   /* BN5_NAVI_* */
 #include "rom_file.h"
 #include "rom_blue.h"
+#include "rom_ds.h"
+#include "bn5_ds.h"
 
 #include <dirent.h>
 #include <sys/stat.h>
@@ -114,13 +116,11 @@ static void sha1_block(Sha1 *s, const uint8_t *p) {
 #undef SHA1_R0
 #undef SHA1_W
 
-void sha1_hex(const uint8_t *data, size_t len, char out[41]) {
-	Sha1 s = { { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0 }, 0, { 0 }, 0 };
-	size_t i = 0;
-	for (; i + 64 <= len; i += 64) sha1_block(&s, data + i);
+static const Sha1 sha1_initial = { { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0 }, 0, { 0 }, 0 };
+
+static void sha1_end(Sha1 s, const uint8_t *data, size_t len, size_t rem, char out[41]) {
 	uint8_t tail[128] = { 0 };
-	size_t rem = len - i;
-	memcpy(tail, data + i, rem);
+	if (rem) memcpy(tail, data, rem);
 	tail[rem] = 0x80;
 	size_t tl = rem + 1 + 8 <= 64 ? 64 : 128;
 	uint64_t bits = (uint64_t)len * 8;
@@ -128,6 +128,13 @@ void sha1_hex(const uint8_t *data, size_t len, char out[41]) {
 	sha1_block(&s, tail);
 	if (tl == 128) sha1_block(&s, tail + 64);
 	for (int k = 0; k < 5; ++k) snprintf(out + k * 8, 9, "%08x", s.h[k]);
+}
+
+void sha1_hex(const uint8_t *data, size_t len, char out[41]) {
+	Sha1 s = sha1_initial;
+	size_t i = 0;
+	for (; i + 64 <= len; i += 64) sha1_block(&s, data + i);
+	sha1_end(s, data + i, len, len - i, out);
 }
 
 /* ---- LZ77 ---- */
@@ -253,6 +260,7 @@ size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_
 void xrom_text(int xrom, uint32_t archive, int index, char *out, size_t outlen) {
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) { if (outlen) out[0] = 0; return; }
 	size_t n;
+	if (xrom == XROM_BN5_COLONEL_US) archive = xrom_bn5_archive(archive);
 	const uint8_t *s = entry_of(XR[xrom].data, archive, index, &n);
 	uint8_t bn6[96];
 	rom_text_bytes(bn6, xrom_text_bn6(xrom, s, n, bn6, sizeof bn6), out, outlen);
@@ -421,7 +429,7 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	 * ROM is unpacked only that far, docs/engine/zipped-roms.md) */
 	uint8_t head[0xB0];
 	long size = rom_file_head(path, head, sizeof head);
-	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba", path); return false; }
+	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba or .nds", path); return false; }
 	if (size < 0) {
 		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", path);
 		return false;
@@ -585,6 +593,41 @@ static const XRomLayout blue_moon = {
 
 XRom XR[XROM_COUNT];
 
+static XRomLayout double_team;
+
+static const XRomLayout *ds_edition(void) {
+	if (!double_team.code) {
+		double_team = xlayouts[XROM_BN5_COLONEL_US];
+		double_team.name = "Mega Man Battle Network 5: Double Team DS (USA)";
+		double_team.code = "A5TE";
+		double_team.sha1 = "251ac54ed93e680a64b2fc51f2b806d6b768acfc";
+		double_team.kit_keys_played = true;
+		double_team.song_table = BN5_DS_SONGS;
+		double_team.file = "bn5ds.nds";
+	}
+	return &double_team;
+}
+
+bool xrom_double_team(void) { return XR[XROM_BN5_COLONEL_US].layout == &double_team; }
+
+uint32_t xrom_bn5_archive(uint32_t archive) {
+	return archive == BN5_CHIP_NAMES_HIGH && xrom_double_team() ? BN5_DS_UPPER_NAMES : archive;
+}
+
+bool xrom_ds_effect(int song) { return xrom_double_team() && song > BN5_DS_LAST_MUSIC; }
+
+int xrom_ds_song(int song) {
+	/* Empty slots in Gregar's sound table. */
+	switch (song) {
+	case 0xe0: return 0xe1;
+	case 0x104: return 0x105;
+	case 0x117: return 0x119;
+	case 0x148: case 0x150: return 0x147;
+	case 0x167: case 0x16b: return 0x146;
+	default: return song;
+	}
+}
+
 bool xrom_blue_moon(void) { return XR[XROM_BN4_RED_SUN_US].layout == &blue_moon; }
 int xroms_most = XROMS_MOST;
 
@@ -638,14 +681,19 @@ EMSCRIPTEN_KEEPALIVE void cw_rom_research(void) { xrom_research = true; }
 const char *cw_rom_digest(void);
 EMSCRIPTEN_KEEPALIVE const char *cw_rom_digest(void) {
 	static char hex[41];
-	uint8_t *data = malloc(ROM_SIZE);
+	const char *path = "/tmp/cw-rom.gba";
+	uint8_t head[1];
+	long len = rom_file_head(path, head, sizeof head);
 	hex[0] = 0;
-	if (data && rom_file_read("/tmp/cw-rom.gba", data, ROM_SIZE)) sha1_hex(data, ROM_SIZE, hex);
+	if (len != ROM_SIZE && len != BN5_DS_SIZE) return hex;
+	size_t n = (size_t)len;
+	uint8_t *data = malloc(n);
+	if (data && rom_file_read(path, data, n)) sha1_hex(data, n, hex);
 	free(data);
 	return hex;
 }
 
-/* The page stages one archive in MEMFS. Only the verified .gba ever
+/* The page stages one archive in MEMFS. Only the verified cartridge ever
  * reaches IndexedDB. Use the same ZIP reader as a desktop selection. */
 int cw_rom_unpack(void);
 EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
@@ -653,12 +701,13 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
 	uint8_t head[0xB0];
 	long size = rom_file_head(zip, head, sizeof head);
 	if (size == ROM_FILE_NONE) return 0;
-	if (size != ROM_SIZE) return -1;
-	uint8_t *data = malloc(ROM_SIZE);
-	bool ok = data && rom_file_read(zip, data, ROM_SIZE);
+	if (size != ROM_SIZE && size != BN5_DS_SIZE) return -1;
+	size_t n = (size_t)size;
+	uint8_t *data = malloc(n);
+	bool ok = data && rom_file_read(zip, data, n);
 	if (ok) {
 		FILE *out = fopen("/tmp/cw-rom.gba", "wb");
-		ok = out && fwrite(data, 1, ROM_SIZE, out) == ROM_SIZE;
+		ok = out && fwrite(data, 1, n, out) == n;
 		if (out) ok = fclose(out) == 0 && ok;
 	}
 	free(data);
@@ -666,19 +715,55 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
 }
 #endif
 
+/* A raw DS cartridge is four times the size of a GBA one. Hash and
+ * gather it in one pass so handhelds need only the view and its scratch.
+ * ZIP inflation still needs its whole output for back-references. */
+static bool ds_read(const char *path, uint8_t *view, DsSource *src, char hex[41]) {
+	bool zip = rom_file_zipped(path);
+	uint32_t chunk = zip ? BN5_DS_SIZE : 65536;
+	uint8_t *buf = malloc(chunk);
+	if (!buf) return false;
+	FILE *f = zip ? NULL : fopen(path, "rb");
+	Sha1 hash = sha1_initial;
+	bool ok = true;
+	for (uint32_t off = 0; off < BN5_DS_SIZE && ok; off += chunk) {
+		ok = zip ? rom_file_read(path, buf, chunk) : f && fread(buf, 1, chunk, f) == chunk;
+		if (!ok) break;
+		for (uint32_t i = 0; i < chunk; i += 64) sha1_block(&hash, buf + i);
+		rom_ds_feed(src, view, buf, off, chunk);
+	}
+	if (f) fclose(f);
+	free(buf);
+	sha1_end(hash, NULL, BN5_DS_SIZE, 0, hex);
+	return ok && !strcmp(hex, double_team.sha1);
+}
+
+static bool ds_load(const char *path, uint8_t *view) {
+	char hex[41];
+	DsSource *src = rom_ds_source();
+	bool ok = src && ds_read(path, view, src, hex) && rom_ds_prepare(view, src);
+	free(src);
+	if (!ok) return false;
+	/* Pin the complete result, including the code, art and audio. */
+	sha1_hex(view, ROM_SIZE, hex);
+	return !strcmp(hex, "1a6f600c47a5db4be8831ffa5dc0e6263a6d062d");
+}
+
 bool xrom_load(const char *path) {
 	uint8_t head[0xB0];
-	if (rom_file_head(path, head, sizeof head) != ROM_SIZE) return false;
-	const char *code = (const char *)head + 0xAC;
+	long size = rom_file_head(path, head, sizeof head);
+	if (size != ROM_SIZE && size != BN5_DS_SIZE) return false;
+	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
 	int id = xrom_of_code(code);
 	if (!xrom_offered(id) || XR[id].data) return false;
 	const XRomLayout *layout = xrom_edition(code);
-	uint8_t *data = malloc(ROM_SIZE);
+	bool ds = layout == &double_team;
+	if (ds != (size == BN5_DS_SIZE)) return false;
+	uint8_t *data = ds ? calloc(ROM_SIZE, 1) : malloc(ROM_SIZE);
 	char hex[41] = "";
-	if (!data || !rom_file_read(path, data, ROM_SIZE) || !rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex)) {
-		free(data);
-		return false;
-	}
+	if (!data) return false;
+	bool ok = ds ? ds_load(path, data) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex);
+	if (!ok) { free(data); return false; }
 	if (layout == &blue_moon) rom_blue_prepare(data);
 	XR[id] = (XRom){ data, layout, "" };
 	snprintf(XR[id].path, sizeof XR[id].path, "%s", path);
@@ -686,11 +771,13 @@ bool xrom_load(const char *path) {
 }
 
 const XRomLayout *xrom_edition(const char *code) {
+	if (!memcmp(code, "A5TE", 4)) return ds_edition();
 	if (!memcmp(code, blue_moon.code, 4)) return &blue_moon;
 	return xrom_layout(xrom_of_code(code));
 }
 
 int xrom_of_code(const char *code) {
+	if (!memcmp(code, "A5TE", 4)) return XROM_BN5_COLONEL_US;
 	if (!memcmp(code, blue_moon.code, 4)) return XROM_BN4_RED_SUN_US;
 	for (int i = 0; i < XROM_COUNT; ++i)
 		if (!memcmp(code, xlayouts[i].code, 4)) return i;
@@ -748,7 +835,8 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 		found = rom_load_file(path, why, sizeof why);
 		if (found) break;
 		long size = rom_file_head(path, head, sizeof head);
-		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code((const char *)head + 0xAC)))) continue;
+		const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
+		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code(code)))) continue;
 		snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);

@@ -26,15 +26,15 @@ static const char *const words[] = {
 	"BACK",   /* W_BACK */
 	"SCAN",   /* W_SCAN */
 	"No new ROMs found. Check the USA versions above.",   /* W_NO_MATCH */
-	"No matching ROMs. Check the USA versions and use .gba or .zip files.",   /* W_NO_FILES */
-	"No new ROMs. Put .gba or .zip files in Downloads and scan again.",   /* W_RESCAN */
+	"No matching ROMs. Check the USA versions and use .gba, .nds or .zip files.",   /* W_NO_FILES */
+	"No new ROMs. Put .gba, .nds or .zip files in Downloads and scan again.",   /* W_RESCAN */
 	"Nothing selected. Your ROMs are unchanged.",   /* W_CANCELLED */
 	"Could not open that selection. Try again.",   /* W_FAILED */
-	"Extract the .gba file first",   /* W_UNPACK */
-	"No .gba file in this zip",   /* W_NO_MEMBER */
-	"Cannot open this zip. Extract the .gba first",   /* W_BAD_ZIP */
+	"Extract the ROM file first",   /* W_UNPACK */
+	"No .gba file or .nds file in this zip",   /* W_NO_MEMBER */
+	"Cannot open this zip. Extract the ROM first",   /* W_BAD_ZIP */
 	"Cannot read this file or folder",   /* W_UNREADABLE */
-	"Choose a GBA ROM",   /* W_NOT_ROM */
+	"Choose a .gba or .nds ROM",   /* W_NOT_ROM */
 };
 _Static_assert(sizeof words / sizeof *words == W_COUNT, "a word for each LauncherWord");
 
@@ -45,7 +45,7 @@ static const struct { const char *shortname, *caption, *brief, *label[3], *tag, 
 	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
 		"BN6 Gregar", "" },
 	[SLOT_BN5] = { "BN5", "Team Colonel (USA)", "Colonel (USA)", { "COLONEL", "TEAM", "COLONEL" }, "BN5 Team Colonel (USA)",
-		"BN5 Team Colonel", "Adds areas, viruses, Navis and chips." },
+		"BN5 Team Colonel or Double Team DS", "Adds areas, viruses, Navis and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
 		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
 };
@@ -54,6 +54,10 @@ static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT
 
 const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
 const char *slot_caption(int slot, bool brief) {
+	if (slot == SLOT_BN5) {
+		if (!XR[XROM_BN5_COLONEL_US].data) return brief ? "GBA or DS" : "Team Colonel or DS";
+		if (xrom_double_team()) return brief ? "Double Team DS" : "Double Team DS (USA)";
+	}
 	if (slot == SLOT_BN4) {
 		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon";
 		if (xrom_blue_moon()) return brief ? "Blue Moon" : "Blue Moon (USA)";
@@ -61,6 +65,7 @@ const char *slot_caption(int slot, bool brief) {
 	return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption;
 }
 const char *slot_label(int slot, int line, bool large) {
+	if (slot == SLOT_BN5 && xrom_double_team()) return large ? (line ? "TEAM DS" : "DOUBLE") : "DS";
 	if (slot == SLOT_BN4 && xrom_blue_moon()) return large ? (line ? "MOON" : "BLUE") : "BLUE";
 	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
 }
@@ -80,19 +85,23 @@ static void list_of(unsigned bits, char *out, size_t n) {
 }
 
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
+	const char *tag = slot == SLOT_BN5 ? "BN5 Team Colonel or Double Team DS (USA)" : slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
 	if (!(ROMS_REQUIRED & (1u << slot)))
 		snprintf(out, n, "%s. %s", tag, slots[clamp_slot(slot)].adds);
 	else if (kind & PICK_FILES)
-		snprintf(out, n, "Add %s to play. Choose a folder or select .gba files.", tag);
+		snprintf(out, n, "Add %s to play. Choose a folder or select ROMs.", tag);
 	else if (kind & PICK_FILE)
-		snprintf(out, n, "Add %s to play. Drop files or a folder here (.gba or .zip).", tag);
+		snprintf(out, n, "Add %s to play. Drop files or a folder here (.gba, .nds or .zip).", tag);
 	else
-		snprintf(out, n, "Put %s in Downloads (.gba or .zip). Scanning automatically.", tag);
+		snprintf(out, n, "Put %s in Downloads (.gba, .nds or .zip). Scanning automatically.", tag);
 }
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
+	if (s == SLOT_BN5 && xrom_double_team()) {
+		snprintf(out, n, "BN5 Double Team DS verified. DS music, BN6 sound effects.");
+		return;
+	}
 	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
 }
 
@@ -106,9 +115,9 @@ void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t
 }
 
 void note_alt(unsigned kind, char *out, size_t n) {
-	if (kind & PICK_FILES) snprintf(out, n, "Select one or more .gba files, including files in Downloads.");
+	if (kind & PICK_FILES) snprintf(out, n, "Select .gba, .nds or .zip files, including files in Downloads.");
 	else if (kind & PICK_FOLDER) snprintf(out, n, "Check this folder and one level inside it. Only matching ROMs are copied.");
-	else snprintf(out, n, "Check Downloads, your GBA library and the game's ROM folder again.");
+	else snprintf(out, n, "Check Downloads, your ROM library and the game's ROM folder again.");
 }
 
 void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t n) {
@@ -177,6 +186,7 @@ const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsig
 	static char s[128];
 	if (changed && slot_of_code >= 0) {
 		snprintf(s, sizeof s, "Use an unmodified copy of %s",
+			slot_of_code == SLOT_BN5 && !memcmp(code, "A5TE", 4) ? "BN5 Double Team DS (USA)" :
 			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}
