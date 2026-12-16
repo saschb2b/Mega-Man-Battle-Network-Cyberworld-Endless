@@ -16,7 +16,7 @@ typedef struct {
 
 /* A whole clearing across the camera, with a bay at the north and a
  * shady cove in the south. The return ring is well inside the west edge. */
-static bool pond(int u, int v) {
+bool den_water(int u, int v) {
 	int x = u - 32, y = 2 * (v + 88);
 	int a = u + 40, b = 2 * (v + 84);
 	return x * x + y * y < 11236 || a * a + b * b < 3600;
@@ -36,7 +36,7 @@ bool den_floor(int cx, int cy) {
 	if (abs(u - DEN_JUKE_X - DEN_JUKE_Y) < 17 && abs(v - (DEN_JUKE_Y - DEN_JUKE_X) / 2) < 10) return false;
 	return u > -256 && u < east() && v > -112 && v < south() &&
 		2 * abs(v) - u < 376 && u + 2 * abs(v) < east() + 120 &&
-		!pond(u, v) && (u < east() - 72 || v < south() - 24) &&
+		!den_water(u, v) && (u < east() - 72 || v < south() - 24) &&
 		(u > -168 || v > -32) && (u < east() - 64 || v > -24);
 }
 
@@ -118,8 +118,8 @@ static void water(Meadow *m, bool open) {
 	for (int v = -152; v < -24; ++v) {
 		for (int u = -128; u < 152; ++u) {
 			uint8_t *p = &m->lawn[H / 2 + v][W / 2 + u];
-			if (!pond(u, v)) {
-				if (pond(u, v - 4) || pond(u, v + 4) || pond(u + 6, v) || pond(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
+			if (!den_water(u, v)) {
+				if (den_water(u, v - 4) || den_water(u, v + 4) || den_water(u + 6, v) || den_water(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
 				continue;
 			}
 			int x = 56 - u, y = v + 72;

@@ -197,6 +197,7 @@ void home_den_describe(FILE *f) {
 	if (home_in_den()) {
 		fprintf(f, "garden near %d\n", den_nearest());
 		fprintf(f, "habitat %d\n", den_stage() + 1);
+		den_walk_describe(f);
 	}
 	den_game_describe(f);
 	if (den.up) fprintf(f, "den %d action %d code %c edit %d play %d\n", den.ai, den.action, 'A' + den.code, den.editing, !!den.play);
