@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-16T20:09:22Z
-* **Add**: rom/bn5-ds.md (the DS cartridge measured against Team Colonel and what parity requires), multirom/status.md (the BN5 slot stays GBA-only), research/sources.md (the comparison's limits), code/emu.md (DS header fields), code/tools.md (the repeatable comparison).
