@@ -18,11 +18,14 @@ enum DenLand den_land(int u, int v);
 enum DenLand den_native(int ai);
 DenPoint den_home(int ai);
 bool den_lives_here(int ai);
-bool den_pool(int u, int v);
 bool den_roam(DenPoint p);
 /* A short stretch of native floor cells. Replan on the next bend if a
  * chase takes a resident further than this in one go. */
-typedef struct { uint16_t cell[48]; int next, left; DenPoint goal; } DenTrail;
+typedef struct {
+	uint16_t cell[48];
+	int next, left, progress, length;
+	DenPoint goal, start, delta;
+} DenTrail;
 bool den_route(DenTrail *trail, DenPoint from, DenPoint goal);
 bool den_follow(DenTrail *trail, DenPoint *pos);
 const char *den_land_name(enum DenLand land);

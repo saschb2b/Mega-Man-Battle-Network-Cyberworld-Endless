@@ -76,7 +76,7 @@ const char *den_land_name(enum DenLand land) {
 	return names[land];
 }
 
-bool den_pool(int u, int v) {
+bool den_water(int u, int v) {
 	int x = u - 32, y = 2 * (v + 88);
 	int a = u + 40, b = 2 * (v + 84);
 	return x * x + y * y < 11236 || a * a + b * b < 3600;
@@ -179,7 +179,7 @@ void den_habitat_begin(uint32_t residents) {
 		if (den_lives_here(ai) && sites[ai].land != DEN_GREEN) open_bank(ai);
 	for (int j = 0; j < HP_TH; ++j)
 		for (int i = 0; i < HP_TW; ++i)
-			if (den_pool(i * 8 - HP_TW * 4, j * 8 - HP_TH * 4)) ground[j][i] = DEN_LAKE;
+			if (den_water(i * 8 - HP_TW * 4, j * 8 - HP_TH * 4)) ground[j][i] = DEN_LAKE;
 	join_banks();
 	for (int i = 0; i < LANDMARKS; ++i) {
 		DenPoint p = landmarks[i].foot;
@@ -218,7 +218,7 @@ bool den_route(DenTrail *trail, DenPoint from, DenPoint goal) {
 	static const int delta[] = { -1, 1, -SIDE, SIDE };
 	static uint16_t queue[CELLS];
 	static int8_t back[CELLS];
-	trail->left = trail->next = 0;
+	trail->left = trail->next = trail->progress = 0;
 	if (!den_roam(goal) || !den_roam(from)) return false;
 	memset(back, -1, sizeof back);
 	int end = cell(goal), start = cell(from), n = 1;
@@ -244,17 +244,40 @@ bool den_route(DenTrail *trail, DenPoint from, DenPoint goal) {
 	return true;
 }
 
-bool den_follow(DenTrail *trail, DenPoint *pos) {
+static DenPoint along(DenPoint start, DenPoint delta, int step, int length) {
+	return (DenPoint){ start.u + delta.u * step / length, start.v + delta.v * step / length };
+}
+
+/* Aim at the next bend. A rolled-up Armadill should travel in one
+ * continuous line past a tree, not turn at every little wall cell.
+ * Test the very pixels the stride will use before skipping a corner. */
+static void bend(DenTrail *trail, DenPoint start) {
+	trail->start = start;
+	trail->length = 0;
 	while (trail->left) {
 		DenPoint p = centre(trail->cell[trail->next]);
-		if (p.u == pos->u && p.v == pos->v) {
-			--trail->left;
-			++trail->next;
-			continue;
-		}
-		pos->u += (p.u > pos->u) - (p.u < pos->u);
-		pos->v += (p.v > pos->v) - (p.v < pos->v);
-		return true;
+		DenPoint d = { p.u - start.u, p.v - start.v };
+		int length = abs(d.u) > abs(d.v) ? abs(d.u) : abs(d.v);
+		for (int k = 1; k < length; ++k)
+			if (!den_roam(along(start, d, k, length))) return;
+		trail->delta = d;
+		trail->length = length;
+		++trail->next;
+		--trail->left;
 	}
-	return false;
+}
+
+bool den_follow(DenTrail *trail, DenPoint *pos) {
+	if (!trail->progress) {
+		bend(trail, *pos);
+		if (!trail->length) { trail->left = 0; return false; }
+		/* Count the current leg until the resident lands on its end. */
+		++trail->left;
+	}
+	*pos = along(trail->start, trail->delta, ++trail->progress, trail->length);
+	if (trail->progress == trail->length) {
+		--trail->left;
+		trail->progress = 0;
+	}
+	return true;
 }

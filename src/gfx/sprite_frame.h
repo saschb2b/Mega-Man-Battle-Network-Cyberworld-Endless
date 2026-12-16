@@ -6,6 +6,9 @@
 
 /* CachedFrame's part for a whole frame kept as pixels, for memory */
 #define RAW_PART (-1)
+#define SHADOWLESS_PART (-2)
+
+bool virus_shadow(const uint8_t *o, const uint8_t *tiles, uint32_t len, int w, int h);
 
 typedef struct CachedFrame {
 	uint32_t frame_off;

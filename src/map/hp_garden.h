@@ -47,6 +47,7 @@ extern const int hp_bay_count;
 
 bool hp_raised(const HpBay *bay);
 bool den_floor(int cx, int cy);
+bool den_water(int u, int v);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);
 /* The same blue ring on both sides. */

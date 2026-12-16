@@ -38,6 +38,7 @@ enum {
 	FX_GHOST = 2,       /* half transparent */
 	FX_DARK = 4,
 	FX_HALF = 8,        /* half-size field visitors, anchored at the feet */
+	FX_NO_SHADOW = 16,  /* the Den draws a single shadow at ground level */
 };
 
 bool gfx_init(void);
@@ -54,6 +55,9 @@ void anim_update(Anim *a);
 void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
 /* The form's complete set of palette banks, including accessories. */
 int virus_palette(int ai, int form);
+/* Animation sharing the body's pivot, or -1 for a single sprite. */
+int virus_part(int ai, int pose);
+void virus_portrait(const Anim *a, int ai, int ticks, SDL_Point at, int size, int pal, int alpha);
 /* Centre the idle pose inside a square and keep its pivot as it moves. */
 void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha);
 /* pal = SPRITE_ROM_PAL + offset draws every object with that ROM palette

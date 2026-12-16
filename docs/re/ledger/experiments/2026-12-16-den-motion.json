@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-16",
+  "name": "The residents in motion",
+  "result": "Gregar USA, 600 battle frames per V1 family and a frame walk of list 1. The right side mirrors the sprite. A leap, roll or dash has its own poses. Heady, Swordy, ErthDrgn and DarkMech have separate parts. SnakeArm has a mound, a moving head and a string of links.",
+  "meaning": "Play the body and its parts on their own clocks. The meadow section in docs/rom/virus-families.md gives the native id control and frame checks. The den sets the pace between poses.",
+  "link": null
+}

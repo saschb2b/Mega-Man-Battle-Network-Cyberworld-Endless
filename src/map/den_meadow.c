@@ -71,8 +71,8 @@ static void water(Meadow *m) {
 	for (int v = -152; v < -24; ++v) {
 		for (int u = -128; u < 152; ++u) {
 			uint8_t *p = &m->lawn[H / 2 + v][W / 2 + u];
-			if (!den_pool(u, v)) {
-				if (den_pool(u, v - 4) || den_pool(u, v + 4) || den_pool(u + 6, v) || den_pool(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
+			if (!den_water(u, v)) {
+				if (den_water(u, v - 4) || den_water(u, v + 4) || den_water(u + 6, v) || den_water(u - 6, v)) *p = (u + v) & 2 ? 36 : 37;
 				continue;
 			}
 			/* Leave an uninterrupted lane across the cove. */

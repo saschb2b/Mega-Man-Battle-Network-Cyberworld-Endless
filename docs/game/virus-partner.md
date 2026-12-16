@@ -15,7 +15,7 @@ sources:
     resource: "Web searches' excerpts, read 12 December 2026: GameSpot, RPGClassics, Reddit (BN3's Virus Breeder); the Chao wiki on Fandom, Reddit (Sonic Adventure 2's Chao Garden); digiworldwiki.com, GameSpot (Digimon World); PokeRogue guides; StrategyWiki, Fandom (Gotcha Force)"
     title: "How the reference games raise, keep and fight with their creatures"
   - id: den
-    resource: "src/map/den_habitat.c, src/map/den_tiles.c, src/map/den_meadow.c, src/director/den_walk.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
+    resource: "src/map/den_habitat.c, src/map/den_tiles.c, src/map/den_meadow.c, src/director/den_walk.c, src/director/den_motion.c, src/director/den_music.c, src/director/den_pond.c, src/director/den_team.c, src/director/partner_folder.c, src/core/partner.c, src/emu/partner_call.c and tests/scenarios/virus_partner.py"
     title: "The running garden and calls, 16 December 2026"
   - id: garden
     resource: "https://sonic.sega.jp/sonicadv2/0601/shots_e.html and https://chao-island.com/wiki/Actions"
@@ -135,6 +135,36 @@ canopy and lilies. The Aquarium supplies the rocks and palms, ACDC Town
 the round trees and Sky Town the streaks. The banks meet on the lower
 plane. Plants and the return ring share the upper one. Colour banks let
 one tree grow in different light across the garden.
+
+### How the residents move
+
+The aim is to recognise a friend from across the grass, while keeping
+the den quiet enough to tell when one answers MegaMan. The
+[battle observations](../research/sources.md#how-viruses-move-in-bn6)
+guide the movement. The distances, pauses and greetings are the den's.
+
+- Watch Quaker gather itself, jump and settle, then watch BombCorn cover
+  the same ground in short hops. Armadill curls before a roll. Catack
+  trundles along while Champy darts a few steps and waits. A grounded
+  shadow narrows as the body rises. SnakeArm's links trail its head.
+- Piranha swims out from the Tide Pools, turns by the lilies and
+  comes back to the sand. The water stops MegaMan on both shores.
+  KillrEye, WindBox, Haunted Candle, ScarCrow, HonyBmbr, Gunner and
+  Cragger can keep watch from one spot. A call gets them moving too.
+- Approach a resting friend to see it look up. Give it room and come
+  back for another greeting. A visitor that reaches a resting neighbour
+  turns to face it and gets an answer a moment later. Petting or bringing
+  back the toy can earn a bigger gesture. The [poses](../rom/virus-families.md#the-meadow)
+  play without firing projectiles or starting a battle.
+- A whistle, a dance and fetch have their own pace so a slow resident can
+  keep up. Each step still checks the ground and the crowd. The card and
+  games pause the lawn. Only the frame update advances the residents.
+
+The card fits both pieces of a resident together and shows SnakeArm's
+head and Nghtmare's floating form. The scenarios `gaits`, `parts`, `swim`
+and `swim-bank` check the poses, pause, fetch and landing at a busy bank.
+In the live state, `resident6` gives Quaker's position, facing, body pose,
+frame, second part (−1 for none), stride, height, nap and swim state.
 
 ### By the trees
 
