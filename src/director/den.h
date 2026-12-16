@@ -94,6 +94,7 @@ void den_music_describe(FILE *f);
 void den_walk_begin(void);
 void den_walk_frame(void);
 void den_walk_draw(void);
+void den_walk_describe(FILE *f);
 void den_stop_play(void);
 void den_whistle(void);
 void den_toss_or_pat(int ai);

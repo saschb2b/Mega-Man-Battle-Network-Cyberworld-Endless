@@ -218,6 +218,42 @@ MANY = {
             ('expect', 'pond~game 0'), ('expect', 'partner~1 chip 768 A hp 40 form V1'),
         ],
     ),
+    'gaits': dict(
+        GUARDS="Quaker leaves the ground as Armadill rolls and Piranha dips in the shallows. "
+               "Gunner keeps watch. Opening the card freezes the jump until the lawn returns.",
+        START=HOME.replace('viruses=1', 'viruses=0x8000044'),
+        STEPS=ENTER + [
+            ('do', 'wait 48'), ('expect', 'resident6~pose 1'), ('expect', 'resident6!~lift 0'),
+            ('expect', 'resident27~pose 3'), ('expect', 'resident2~right pose 2'),
+            ('expect', 'resident23~at -81 46'), ('keep', 'resident6'),
+            ('do', 'press L; wait 60'), ('expect', 'screen=den'), ('same', 'resident6'),
+            ('do', 'press B; wait 20'), ('expect', 'resident6~pose 2'), ('expect', 'resident6~lift 0'),
+            ('expect', 'resident27~pose 5'), ('expect', 'resident23~at -81 46'),
+        ],
+    ),
+    'parts': dict(
+        GUARDS="Heady, Swordy, ErthDrgn and DarkMech bring their second sprites to the lawn. "
+               "Swordy's blade follows the lift when petted.",
+        START=HOME.replace('viruses=1', 'viruses=0x2010018'),
+        STEPS=ENTER + [
+            ('expect', 'resident3~part 3'), ('expect', 'resident4~part 7'),
+            ('expect', 'resident16~part 8'), ('expect', 'resident25~part 6'),
+            ('do', 'place -30 30 1; wait 3'), ('expect', 'garden=near 4'),
+            ('do', 'press A; wait 9'), ('expect', 'resident4~pose 5'), ('expect', 'resident4~part 12'),
+            ('do', 'wait 48'), ('expect', 'resident4~pose 0'), ('expect', 'resident4~part 7'),
+        ],
+    ),
+    'swim': dict(
+        GUARDS="Piranha crosses the pond, returns to petting range on the bank, then fetches the toy.",
+        START=HOME.replace('viruses=1', 'viruses=0x4'),
+        STEPS=ENTER + [
+            ('do', 'wait 45'), ('expect', 'resident2~-62 right pose 2'),
+            ('do', 'wait 120'), ('expect', 'resident2~at 24 4'),
+            ('do', 'place -5 -5 1; wait 3'), ('expect', 'garden=near 2'),
+            ('do', 'press A; wait 36; press A; wait 146; press L; wait 24'),
+            ('expect', 'growth~2 care 3'),
+        ],
+    ),
     'habitat': dict(
         GUARDS="The same return ring works as the tree line moves. Three expansions reach all families.",
         START=HOME,

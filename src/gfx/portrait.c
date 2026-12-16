@@ -17,6 +17,40 @@ int virus_palette(int ai, int form) {
 	return SPRITE_PAL_GROUP + v[0] * traits[BN6_TRAITS_PALETTE];
 }
 
+/* The small flat OBJ at the feet uses a single ink. Cragger has two
+ * halves and a frame of HonyBmbr puts its wing first. Test once as the
+ * texture is built, before blitting any feet across the shadow.
+ * See docs/rom/virus-families.md, The meadow. */
+bool virus_shadow(const uint8_t *o, const uint8_t *tiles, uint32_t len, int w, int h) {
+	int y = (int8_t)o[2];
+	if (w < 16 || h > 16 || y < -10 || y > 2) return false;
+	uint32_t off = o[0] * 32u;
+	uint32_t end = off + (unsigned)(w * h / 2);
+	if (end > len) return false;
+	int ink = 0;
+	for (; off < end; ++off) {
+		int c = tiles[off];
+		for (int j = 0; j < 2; ++j, c >>= 4) {
+			if (!(c & 15)) continue;
+			if (ink && ink != (c & 15)) return false;
+			ink = c & 15;
+		}
+	}
+	return ink != 0;
+}
+
+/* These residents carry a second sprite. Its frames have their own
+ * durations even when it follows the body pose for pose. */
+int virus_part(int ai, int pose) {
+	switch (ai) {
+	case 3: return BN6_HEADY_FACE;
+	case 4: return BN6_BLADE_IDLE + pose;
+	case 16: return BN6_DRAGON_BASE;
+	case 25: return BN6_MECH_ARM + pose;
+	default: return -1;
+	}
+}
+
 /* The first pose sets the camera for the whole animation. A small
  * resident may occupy only a corner of a much larger OBJ. */
 static SDL_Rect ink_bounds(const CachedFrame *c) {

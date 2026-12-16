@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 #include "album.h"
-#include "bn6_families.h"
 #include "den_game.h"
 #include "controls_prompt.h"
 #include "data.h"
@@ -21,13 +20,14 @@ static int hop(void) {
 	return t * (20 - t) / 10;
 }
 
-/* The sword is a second part of its pose, including when a new
- * form is coming into view. Keep the two palette banks together. */
+/* The card and the lawn show the same parts, even across a change
+ * of palette. The idle blade is the only moving accessory here. */
 void den_pet_portrait(int x, int y, int size, int pal, int alpha) {
 	anim_portrait(&den.pet, x, y, size, pal, alpha);
-	if (den.ai == CASTLE) {
-		Anim blade = { .spr = den.pet.spr, .anim = BN6_BLADE_IDLE, .frame = den.ticks / 7 % 4 };
-		anim_portrait(&blade, x, y, size, pal, alpha);
+	int part = virus_part(den.ai, den.pet.anim);
+	if (part >= 0) {
+		Anim layer = { .spr = den.pet.spr, .anim = part, .frame = den.ai == CASTLE ? den.ticks / 7 % 4 : 0 };
+		anim_portrait(&layer, x, y, size, pal, alpha);
 	}
 }
 
