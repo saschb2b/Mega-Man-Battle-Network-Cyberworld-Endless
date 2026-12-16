@@ -226,7 +226,7 @@ static void rolling(DenGame *g) {
 	follow(p);
 	if (p->mode != PIN_FREE) return;
 	unstick(p);
-	int anim = p->speed.y < -2 ? BN6_ARMADILL_REBOUND : BN6_ARMADILL_ROLL;
+	int anim = p->speed.y < -2 ? BN6_ARMADILL_BOUNCE : BN6_ARMADILL_ROLL;
 	if (g->host.anim != anim) anim_play(&g->host, g->host.spr, anim);
 }
 
@@ -258,7 +258,7 @@ bool den_pin_play(DenGame *g, uint32_t now, uint32_t held) {
 		break;
 	case PIN_FREE: rolling(g); break;
 	case PIN_GATE:
-		if (p->tick == 12) anim_play(&g->host, g->host.spr, BN6_ARMADILL_UNCURL);
+		if (p->tick == 12) anim_play(&g->host, g->host.spr, BN6_ARMADILL_OPEN);
 		if (p->gates < PIN_COURTS && p->tick > PIN_BLOOM / 2) {
 			float t = (float)(p->tick * 2 - PIN_BLOOM) / PIN_BLOOM;
 			p->scroll = PIN_RISE * t * t * (3 - 2 * t);

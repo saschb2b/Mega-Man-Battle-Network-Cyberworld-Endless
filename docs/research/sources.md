@@ -415,6 +415,23 @@ These are our games. The associations below were checked in Gregar.
   before the flame and the hammer lift before the landing. Compare
   them with the [poses and timings](../rom/virus-families.md).
 
+## How viruses move in BN6
+
+**Verified in Gregar USA, 16 December 2026.** Follow each of the 27 V1
+card families for 600 battle frames, starting at (5, 2) with MegaMan at
+(2, 2). Compare the actor's animation, panel and position with its
+[frame records and accompanying objects](../rom/virus-families.md#the-meadow).
+Catack took about 180 frames to cover a panel and Swordy about 130.
+FgtrPlne crossed one in about 17. Quaker's long leap ends in animation 2.
+BombCorn crouches, hops and lands in three short poses. Armadill curls
+and rolls. The enemies on the right match the **mirrored** first poses.
+
+KillrEye, WindBox, Haunted Candle, Puffy, StarFish, ScarCrow, HonyBmbr,
+Gunner and Cragger stayed on their panel in this setup. This says
+nothing about other opponents or formations. The pauses, swimming route
+and replies in the [clearing](../game/virus-partner.md#how-the-residents-move)
+are design choices.
+
 ## The Virus Battler (BN6)
 
 **Verified in the ROM and the disassembly** (25 October 2026, a spike for

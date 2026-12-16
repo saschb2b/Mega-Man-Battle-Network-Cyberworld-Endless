@@ -45,7 +45,7 @@ static void stove(DenGame *g, uint32_t now) {
 	if (den_stoke(g) && (now & KEY_A)) {
 		g->started = true;
 		l->flame = FLARE;
-		anim_play(&g->host, g->host.spr, BN6_STOVE_BLOW);
+		anim_play(&g->host, g->host.spr, BN6_STOVE_HOT);
 		audio_sfx(SFX_FLAME);
 	}
 	if (l->flame) {
@@ -125,7 +125,7 @@ static void jump(DenGame *g) {
 	DenBounce *b = &g->bounce;
 	b->mode = HOP_LIFT;
 	b->tick = 0;
-	anim_play(&g->host, g->host.spr, BN6_QUAKER_LIFT);
+	anim_play(&g->host, g->host.spr, BN6_QUAKE_LEAP);
 	audio_sfx(SFX_THROW);
 }
 
@@ -134,7 +134,7 @@ static void splash(DenGame *g) {
 	int miss = abs(b->x - b->target);
 	b->tick = 0;
 	b->dx = 0;
-	anim_play(&g->host, g->host.spr, BN6_QUAKER_LAND);
+	anim_play(&g->host, g->host.spr, BN6_QUAKE_LAND);
 	if (miss > b->radius) {
 		b->mode = HOP_MISS;
 		b->gain = g->chain = 0;

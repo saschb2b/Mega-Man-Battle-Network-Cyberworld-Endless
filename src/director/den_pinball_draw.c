@@ -156,7 +156,7 @@ static void score_posts(const DenGame *g, int x, int y) {
 	for (int i = 0; i < PIN_BALLS; ++i) {
 		int v = y + 55 + i * 22;
 		jewel(x + 16, v, 10, PINE);
-		if (i < p->balls) sprite_draw_frame(g->host.spr, BN6_ARMADILL_ROLL, 0, x + 16, v + 8, false, pal, FX_HALF);
+		if (i < p->balls) sprite_draw_frame(g->host.spr, BN6_ARMADILL_ROLL, 0, x + 16, v + 8, false, pal, FX_HALF | FX_NO_SHADOW);
 	}
 	for (int i = 0; i < PIN_COURTS; ++i) {
 		int v = y + 51 + i * 17;
@@ -310,7 +310,7 @@ void den_pin_picture(const DenGame *g, int x, int screen) {
 	int u = x + (int)p->pos.x, v = y + (int)p->pos.y;
 	if (p->mode == PIN_DRAIN) {
 		int t = p->tick;
-		if (t < 9) anim_draw(&g->host, u, v + 8 + 4 * t, false, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF);
+		if (t < 9) anim_draw(&g->host, u, v + 8 + 4 * t, false, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF | FX_NO_SHADOW);
 		if (t >= 9) look_caps(x + 97, screen + 130, "BALL OUT", SUN, PINE);
 		return;
 	}
@@ -328,6 +328,6 @@ void den_pin_picture(const DenGame *g, int x, int screen) {
 		if (p->lit == (1 << PETALS) - 1 && p->scroll == PIN_RISE && v < screen + 137)
 			look_caps(x + 79, screen + 149, "SHOOT THE GATE", SUN, PINE);
 	}
-	int dy = g->host.anim == BN6_ARMADILL_REBOUND ? 4 : g->host.anim ? 9 : 6;
-	anim_draw(&g->host, u, v + dy, p->speed.x < 0, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF);
+	int dy = g->host.anim == BN6_ARMADILL_BOUNCE ? 4 : g->host.anim ? 9 : 6;
+	anim_draw(&g->host, u, v + dy, p->speed.x < 0, virus_palette(PINBALL, partner_form_now(PINBALL)), FX_HALF | FX_NO_SHADOW);
 }

@@ -209,6 +209,8 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int k = 0;
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		if ((o[4] & 3) > 2 || (part > 0 && k != part - 1)) continue;
+		const uint8_t *dim = obj_dims[o[4] & 3][o[3] & 3];
+		if (part == SHADOWLESS_PART && k < 2 && virus_shadow(o, tiles, tiles_len, dim[0], dim[1])) continue;
 		const uint8_t *pl = frame_palette(s, pals, banks, o[4] >> 4, pal);
 		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pl);
 	}
@@ -242,8 +244,6 @@ CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
 	s->cache = c;
 	return c;
 }
-
-static CachedFrame *get_frame(Sprite *s, int anim, int frame, int pal) { return gfx_frame_part(s, anim, frame, pal, 0); }
 
 void anim_play(Anim *a, Sprite *s, int anim) {
 	a->spr = s;
@@ -316,7 +316,8 @@ static void draw_cached(CachedFrame *c, int x, int y, bool flip, int fx) {
 }
 
 void sprite_draw_frame(Sprite *s, int anim, int frame, int x, int y, bool flip, int pal, int fx) {
-	draw_cached(get_frame(s, anim, frame, pal), x, y, flip, fx);
+	int part = fx & FX_NO_SHADOW ? SHADOWLESS_PART : 0;
+	draw_cached(gfx_frame_part(s, anim, frame, pal, part), x, y, flip, fx);
 }
 
 void sprite_draw_palette(Sprite *s, int anim, int frame, int x, int y, bool flip, const uint8_t pal[32]) {

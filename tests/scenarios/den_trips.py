@@ -79,7 +79,8 @@ MANY = {
             ('do', 'press L; wait 30; press A; wait 12; press A; wait 12; press B; wait 20'),
             ('expect', 'partner~1 chip 768 A hp 40 form V1'), ('keep', 'partner'),
         ] + enter(6)[2:] + [
-            ('do', 'press A; wait 150; press A; wait 180'), ('expect', 'story~0 best 0 round 0 care 1'),
+            ('keep', 'resident6'), ('do', 'press A; wait 150; press A; wait 180'),
+            ('expect', 'story~0 best 0 round 0 care 1'), ('same', 'resident6'),
         ] + BACK + [('same', 'partner')],
     ),
     'lunch-rush': dict(

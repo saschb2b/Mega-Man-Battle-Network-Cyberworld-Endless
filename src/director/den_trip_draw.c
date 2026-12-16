@@ -109,7 +109,7 @@ static void burner(const DenGame *g, int x, int y) {
 	}
 	int pal = virus_palette(LUNCH, partner_form_now(LUNCH));
 	oval(x + 43, v + 3, 22, 4, rgba(63, 24, 44, 148));
-	anim_draw(&g->host, x + 43, v, false, pal, 0);
+	anim_draw(&g->host, x + 43, v, false, pal, FX_NO_SHADOW);
 	sprite_draw_frame(g->host.spr, BN6_STOVE_SMOKE, g->time / 8 % 8, x + 43, v, false, pal, 0);
 	if (l->flame) {
 		int end = FLARE - l->flame;
@@ -244,7 +244,7 @@ static void diver(const DenGame *g, int x, int y) {
 	} else if (b->mode == HOP_MISS) v += b->tick * 2;
 	int pal = virus_palette(BOUNCE, partner_form_now(BOUNCE));
 	if (!g->finish && (b->mode == HOP_HIT || b->mode == HOP_MISS)) spray(b, u, y + 139);
-	if (b->mode != HOP_MISS || b->tick < 35) anim_draw(&g->host, u, v, b->dx < 0, pal, 0);
+	if (b->mode != HOP_MISS || b->tick < 35) anim_draw(&g->host, u, v, b->dx < 0, pal, FX_NO_SHADOW);
 	if (den_steer(g, -1)) look_arrow(u - 35, v - 24, false);
 	if (den_steer(g, 1)) look_arrow(u + 27, v - 24, true);
 	if (g->finish || g->close || g->phase < 0) return;

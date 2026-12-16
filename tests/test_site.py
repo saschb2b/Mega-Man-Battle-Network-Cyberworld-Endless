@@ -30,6 +30,7 @@ WEB = os.path.join(ROOT, 'web')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import site_versions  # noqa: E402
 import site_wiki  # noqa: E402
+import trailers  # noqa: E402
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
 PAGES = ('', 'download/', 'play/', 'versions/', 'press/')
@@ -62,6 +63,7 @@ class Page(html.parser.HTMLParser):
         self.links, self.metas = [], {}
         self.ids, self.media, self.code, self.urls = [], [], [], []
         self.systems, self.assets, self.lang_links = [], [], []
+        self.trailer = {}
         self.coffee = []
         self.releases, self.rows = [], []
         with open(os.path.join(WEB, path), encoding='utf-8') as f:
@@ -95,6 +97,8 @@ class Page(html.parser.HTMLParser):
             self.media.append(self.site(a['src']))
         if tag == 'video' and 'poster' in a:
             self.media.append(self.site(a['poster']))
+        if tag == 'video' and 'trailer' in a.get('class', '').split():
+            self.trailer = a
         if tag == 'li' and 'data-os' in a:
             self.systems.append(a['data-os'])
         if tag == 'article' and 'release' in (a.get('class') or '').split():
@@ -223,6 +227,10 @@ for lang, prefix in LANGS.items():
     home = pages[lang, '']
     check('assets/logo.png' in home.media and 'assets/hero.png' in home.media,
           f'{prefix}index.html: the shared logo and Net artwork')
+    check(home.site(home.trailer.get('poster', '')) == 'clips/trailer.png',
+          f'{prefix}index.html: the trailer shows its own poster before playback')
+    check(trailers.CURRENT in home.trailer.get('aria-label', ''),
+          f'{prefix}index.html: the player names the current trailer')
     newest = next(r['version'] for r in RELEASES if r['date'])
     check(f'<b>v{newest}</b>' in home.text, f'{prefix}index.html: the build names the latest release')
     preview = '<!-- versions:preview:0.29.0 -->'

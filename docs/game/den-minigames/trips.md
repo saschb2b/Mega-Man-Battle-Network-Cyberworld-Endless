@@ -19,8 +19,10 @@ sources:
 # Tree Pinball, Lunch Rush and Buoy Hop
 
 A visit home offers company and a chance to improve. The three
-[residents](../virus-partner.md#playing-with-a-resident) can curl up,
-open a door or dip down to say hello. Only Play starts a challenge.
+[residents](../virus-partner.md#playing-with-a-resident) have their own
+[ways of moving](../virus-partner.md#how-the-residents-move) on the
+lawn. Only Play starts a challenge. The resident in the garden holds
+its pose while its counterpart in the game moves.
 Each borrows a [place from Gregar](../../research/sources.md#story-settings-for-the-den)
 and a [motion from its host](../../rom/virus-families.md). All three
 activities are original to the den.

@@ -11,6 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:13:53Z }
 | Path | Contents |
 | --- | --- |
 | `src/director/house_tv.c`, `src/director/nt-warrior.ctv` | The [living room TV](../world/home/town-remembers.md#the-living-room-tv), the bundled opening, local overrides and its position as Lan walks |
+| `src/director/den_motion.c`, `den_motion.h` | Each [resident's gait and greetings](../game/virus-partner.md#how-the-residents-move), its own clock for the body and parts, and the height above its feet. |
 | `src/director/den.c`, `den.h`, `den_walk.c`, `den_pond.c`, `den_music.c`, `den_draw.c`, `den_text.c` | The [Virus Den](../game/virus-partner.md), its warps, roaming families, pond invitations, Beach Day, song discoveries and dances, PET card and diary. |
 | `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing on the grass. A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
 | `src/director/den_story.c`, `den_story_draw.c` | [Three story games](../game/den-minigames/story-games.md), their deals, gestures, cameras and scores. |

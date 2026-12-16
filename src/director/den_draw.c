@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 #include "album.h"
-#include "bn6_families.h"
 #include "den_game.h"
 #include "controls_prompt.h"
 #include "data.h"
@@ -21,14 +20,8 @@ static int hop(void) {
 	return t * (20 - t) / 10;
 }
 
-/* The sword is a second part of its pose, including when a new
- * form is coming into view. Keep the two palette banks together. */
 void den_pet_portrait(int x, int y, int size, int pal, int alpha) {
-	anim_portrait(&den.pet, x, y, size, pal, alpha);
-	if (den.ai == CASTLE) {
-		Anim blade = { .spr = den.pet.spr, .anim = BN6_BLADE_IDLE, .frame = den.ticks / 7 % 4 };
-		anim_portrait(&blade, x, y, size, pal, alpha);
-	}
+	virus_portrait(&den.pet, den.ai, den.ticks, (SDL_Point){ x, y }, size, pal, alpha);
 }
 
 static void portrait(int x, int y, const PartnerTrip *t) {
