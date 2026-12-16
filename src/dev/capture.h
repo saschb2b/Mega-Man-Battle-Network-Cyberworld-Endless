@@ -16,6 +16,8 @@ bool capture_start(void);
  * steps), before the platform's poll; the fingers --taps puts down, after */
 void capture_input(void);
 void capture_taps(void);
+/* Optional picture to capture once the engine has finished this frame. */
+extern void (*capture_drawn)(void);
 /* The pictures due this frame, once it is drawn */
 void capture_shots(void);
 /* --pad's virtual controller, or NULL */

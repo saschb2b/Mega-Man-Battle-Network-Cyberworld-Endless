@@ -7,10 +7,19 @@
 #include <SDL.h>
 
 #include "bn6_fields.h"
-#include "display.h"
+#include "capture.h"
+#include "cinema.h"
+#include "devtools.h"
+#include "director.h"
 #include "emu.h"
 #include "gba_layers.h"
+#include "forms_screen.h"
+#include "jukebox.h"
 #include "lcd_frame.h"
+#include "library.h"
+#include "looks_screen.h"
+#include "netpass_screen.h"
+#include "options.h"
 #include "platform.h"
 #include "stereo.h"
 #include "stereo_battle.h"
@@ -29,7 +38,7 @@ static struct Stereo {
 	uint8_t io[0x60];
 	StereoFlat flat, made_flat;   /* the frame's flat parts, and those the present's spans were last made from */
 	float made_sep;
-	uint8_t sprites[STEREO_N];    /* 1 standing sprite, 2 priority-0 battle banner */
+	uint8_t sprites[STEREO_N];    /* field sprites, or the battle pixel owners */
 	StereoBodies bodies;
 	StereoBattle battle;
 	uint32_t bg1_hash;
@@ -52,6 +61,7 @@ static struct Stereo {
 /* CYBERWORLD_STEREO_SHOT's frame and file (-1: none) */
 static long shot_at = -2;
 static char shot_path[512];
+static const uint32_t *shot_base;  /* emu_picture_draw's buffer before the engine draws */
 
 static bool shot_wanted(void) {
 	if (shot_at == -2) {
@@ -114,21 +124,21 @@ static void keep(void) {
 	int hud_rows = voxel_scene_hud_rows(kind);
 	bool in_battle = kind == VOXEL_SCENE_BATTLE;
 	if (in_battle) stereo_battle_read(&video, &st->battle);
-	stereo_analyze(&video, hud_rows, &st->flat, st->sprites, &st->bodies, st->battle.on ? &st->battle.banners : NULL);
-	if (!st->flat.whole && st->battle.on) {
+	stereo_analyze(&video, hud_rows, &st->flat, st->sprites, &st->bodies, st->battle.on ? &st->battle.objects : NULL);
+	if (st->flat.whole) st->battle.on = false;
+	if (st->battle.on) {
 #ifdef __3DS__
 		uint16_t *bg_buf = present3ds_bg_buf();
-		if (bg_buf) {
-			if (stereo_battle_bg1(&video, &(StereoBg1Dst){ &st->bg1_hash, bg_buf, NULL })) st->bg1_dirty = true;
-			stereo_battle_under(&video, &st->battle, st->sprites, st->bg2_under);
-			stereo_battle_patch(&video, &st->flat, &st->bodies, hud_rows, &st->battle, st->patch_abgr);
-		} else st->battle.on = false;
+		if (!bg_buf) st->battle.on = false;
+		else if (stereo_battle_bg1(&video, &(StereoBg1Dst){ &st->bg1_hash, bg_buf, NULL })) st->bg1_dirty = true;
 #else
 		stereo_battle_bg1(&video, &(StereoBg1Dst){ &st->bg1_hash, NULL, st->bg1_abgr });
-		stereo_battle_under(&video, &st->battle, st->sprites, st->bg2_under);
-		stereo_battle_patch(&video, &st->flat, &st->bodies, hud_rows, &st->battle, st->patch_abgr);
 #endif
-	} else st->battle.on = false;
+	}
+	if (st->battle.on) {
+		stereo_battle_patch(&video, st->sprites, &st->bodies, &st->battle, st->patch_abgr, st->bg2_under);
+		stereo_battle_under(&video, &st->battle, st->sprites, st->bg2_under);
+	}
 	st->sky_bg = in_battle ? 1 : kind == VOXEL_SCENE_LAYER ? 3 : -1;
 	st->kept = true;
 }
@@ -136,41 +146,48 @@ static void keep(void) {
 /* A pixel's part (stereo.h's STEREO_MAP, ...) by the standing/banner sprites
  * and mGBA's tag on the core's picture (`tagged`, emu_video's) */
 static uint8_t part_of(uint32_t tagged, int i) {
-	if (st->sprites[i] == 2) return STEREO_BANNER;
-	if (st->sprites[i] == 3) return STEREO_SPRITE_ODD;
-	if (st->sprites[i] == 1) return STEREO_SPRITE;
+#ifndef __3DS__
+	if (st->battle.on) return st->sprites[i];
+#endif
+	if (st->sprites[i]) return STEREO_SPRITE;
 	return stereo_sky_tag(tagged, st->sky_bg) ? STEREO_SKY : STEREO_MAP;
 }
 
 /* The two eyes side by side, at 2x */
-static void shot_save(const uint32_t *px) {
+static void shot_save(const uint32_t *px, bool layered) {
 	enum { SCALE = 2, W = STEREO_W * SCALE, H = STEREO_H * SCALE };
 	uint32_t *eye = malloc(sizeof *eye * W * H);
 	uint8_t *part = malloc(STEREO_N);
 	SDL_Surface *out = SDL_CreateRGBSurfaceWithFormat(0, W * 2, H, 32, SDL_PIXELFORMAT_ABGR8888);
 	if (eye && part && out) {
-		const uint32_t *tags = emu_video();
-		for (int i = 0; i < STEREO_N; ++i) part[i] = part_of(tags[i], i);
+		const uint32_t *tags = layered ? emu_video() : NULL;
+		if (layered)
+			for (int i = 0; i < STEREO_N; ++i) part[i] = part_of(tags[i], i);
 		StereoPicture pic = { px, part, &st->flat, &st->bodies, st->sky_bg >= 0 };
 #ifndef __3DS__
-		if (st->battle.on) {
-			StereoFloorSrc fs = { px, tags, st->sprites, st->bg2_under, NULL, st->floor_abgr, NULL, STEREO_W, STEREO_FMT_ABGR8888 };
+		if (layered && st->battle.on) {
+			for (int i = 0; i < STEREO_N; ++i)
+				if ((px[i] ^ shot_base[i]) & 0xFFFFFFu) part[i] = STEREO_BANNER;
+			StereoFloorSrc fs = { shot_base, tags, st->sprites, st->bg2_under, NULL, st->floor_abgr, NULL, STEREO_W, STEREO_FMT_ABGR8888 };
 			stereo_battle_floor(&st->battle, &fs);
 		}
 		StereoBattlePicture bpic = { &pic, &st->battle, st->bg1_abgr, st->floor_abgr, st->patch_abgr, STEREO_BATTLE_PERSP };
 #endif
 		for (int side = 0; side < 2; ++side) {
 			int e = side ? 1 : -1;
+			if (!layered) {
+				for (int y = 0; y < H; ++y)
+					for (int x = 0; x < W; ++x) eye[y * W + x] = px[y / SCALE * STEREO_W + x / SCALE];
+			}
 #ifndef __3DS__
-			if (st->battle.on) stereo_battle_compose(&bpic, e, SEP_MOST, SCALE, eye);
-			else
+			else if (st->battle.on) stereo_battle_compose(&bpic, e, SEP_MOST, SCALE, eye);
 #endif
-				stereo_compose(&pic, e, SEP_MOST, SCALE, eye);
-			if (st->flakes) stereo_snow_over(&st->snow, st->flakes, &st->flat, SCALE, eye);
+			else stereo_compose(&pic, e, SEP_MOST, SCALE, eye);
+			if (layered && st->flakes) stereo_snow_over(&st->snow, st->flakes, &st->flat, SCALE, eye);
 			for (int y = 0; y < H; ++y) memcpy((uint8_t *)out->pixels + y * out->pitch + side * W * 4, &eye[y * W], W * 4);
 		}
 		printf("stereo: %s, %d of the HUD's sprites flat%s\n", SDL_SaveBMP(out, shot_path) ? SDL_GetError() : shot_path, st->flat.nrects,
-			st->battle.on ? " (battle perspective)" : "");
+			!layered ? " (flat)" : st->battle.on ? " (battle perspective)" : "");
 	}
 	if (out) SDL_FreeSurface(out);
 	free(part);
@@ -202,34 +219,22 @@ static void fill_battle(Present3dsStereo *out, float sl, float sep) {
 	out->bg_evy = st->battle.bg_evy;
 	out->bg_dirty = st->bg1_dirty;
 	st->bg1_dirty = false;
-	StereoBodyPlace pl[STEREO_BODIES];
+	_Static_assert(PRESENT3DS_BODIES >= STEREO_PLACES, "battle draw capacity");
+	StereoBodyPlace pl[STEREO_PLACES];
 	int nb = 0;
 	stereo_battle_bodies(&st->bodies, &st->battle, out->persp, sep, pl, &nb);
 	out->nbodies = nb < PRESENT3DS_BODIES ? nb : PRESENT3DS_BODIES;
-	bool has_banners = st->battle.banners.n > 0;
+	_Static_assert(STEREO_BANNER == PRESENT3DS_BATTLE_FLAT, "banner mark");
+	out->owners = st->sprites;
 	for (int b = 0; b < out->nbodies; ++b) {
 		out->box[b][0] = pl[b].x0, out->box[b][1] = pl[b].y0, out->box[b][2] = pl[b].x1, out->box[b][3] = pl[b].y1;
 		out->box_dst_x[b] = pl[b].dst_x;
 		out->box_dst_y[b] = pl[b].dst_y;
 		out->box_scale[b] = pl[b].scale;
 		out->box_shift[b] = pl[b].shift;
-		out->box_parity[b] = has_banners ? 1 : pl[b].parity;
+		out->box_mark[b] = pl[b].mark;
 	}
-	out->nbanners = st->battle.banners.n < PRESENT3DS_BODIES ? st->battle.banners.n : PRESENT3DS_BODIES;
-	for (int b = 0; b < out->nbanners; ++b) {
-		const StereoBox *box = &st->battle.banners.box[b];
-		out->banner[b][0] = box->x0, out->banner[b][1] = box->y0, out->banner[b][2] = box->x1, out->banner[b][3] = box->y1;
-	}
-	out->patch_on = st->battle.patch_on;
-	if (st->battle.patch_on) {
-		StereoBodyPlace pp = stereo_battle_project(&st->bodies, &st->battle.patch_box, &st->battle, out->persp, sep);
-		out->patch_w = (int16_t)(pp.x1 - pp.x0);
-		out->patch_h = (int16_t)(pp.y1 - pp.y0);
-		out->patch_dst_x = pp.dst_x;
-		out->patch_dst_y = pp.dst_y;
-		out->patch_scale = pp.scale;
-		out->patch_shift = pp.shift;
-	}
+	out->patch_on = st->battle.patches > 0;
 }
 
 /* The three tiles share eight spare rows below the canvas. */
@@ -266,7 +271,6 @@ static bool make(Present3dsStereo *out) {
 	float sl = slider(), sep = SEP_MOST * sl;
 	bool was_battle = out->battle_on;
 	out->battle_on = false;
-	out->nbanners = 0;
 	out->bg_dirty = false;
 	out->sky_on = st->sky_bg >= 0;
 	fill_snow(out);
@@ -308,14 +312,11 @@ static bool make(Present3dsStereo *out) {
 	return true;
 }
 
-const uint8_t *stereo_scene_sprites(void) { return st && st->kept && !st->flat.whole && slider() > 0.0f ? st->sprites : NULL; }
+const uint8_t *stereo_scene_sprites(void) { return st && st->live == P.frame + 1 ? st->sprites : NULL; }
 
 int stereo_scene_sky(void) { return st ? st->sky_bg : -1; }
 
-int stereo_scene_battle(void) {
-	if (!st || !st->kept || st->flat.whole || !st->battle.on || slider() <= 0.0f) return 0;
-	return st->battle.banners.n > 0 ? 2 : 1;
-}
+bool stereo_scene_battle(void) { return stereo_scene_sprites() && st->battle.on; }
 
 void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags) {
 	if (!stereo_scene_battle()) return;
@@ -328,7 +329,27 @@ void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags) {
 }
 #endif
 
-void stereo_scene_frame(const uint32_t *px) {
+/* The held map still has a perfectly good depth mask. A screen that
+ * replaces it must never inherit that mask, even on its first frame or
+ * as ROUTE parts (issue #1217). Ask at draw time, without reading RAM. */
+static bool screen_over(void) {
+	return director_pick_shown() || director_fork_visible() || director_map_over() ||
+		director_den_shown() || director_spar_shown() || director_lab_shown() ||
+		cinema_busy() || netpass_screen_shown() || jukebox_shown() || library_shown() ||
+		forms_screen_shown() || looks_screen_shown() || options_shown() || devtools_open() || P.quit_prompt;
+}
+
+/* A shot includes the screens drawn over the core picture. */
+static void shot_drawn(void) {
+	SDL_Rect box = { P.core_x, P.core_y, STEREO_W, STEREO_H };
+	uint32_t *px = malloc(STEREO_N * sizeof *px);
+	if (!px) return;
+	if (SDL_RenderReadPixels(P.renderer, &box, SDL_PIXELFORMAT_ABGR8888, px, STEREO_W * 4) == 0)
+		shot_save(px, st->live == P.frame + 1 && !st->flat.whole);
+	free(px);
+}
+
+void stereo_scene_frame(const uint32_t *picture) {
 	if (slider() <= 0.0f) {
 		if (st) st->live = 0;
 		return;
@@ -343,6 +364,9 @@ void stereo_scene_frame(const uint32_t *px) {
 #endif
 		return;
 	}
-	st->live = st->kept ? P.frame + 1 : 0;
-	if (st->kept && shot_wanted() && (long)P.frame == shot_at) shot_save(px);
+	if ((long)P.frame == shot_at) {
+		shot_base = picture;
+		capture_drawn = shot_drawn;
+	}
+	st->live = st->kept && !st->flat.whole && !screen_over() ? P.frame + 1 : 0;
 }

@@ -69,14 +69,28 @@ typedef struct {
 typedef struct {
 	int n;
 	StereoBox box[STEREO_BODIES];
-	uint8_t parity[STEREO_BODIES];   /* battle row parity: 0 even (row 0/2, mask 1), 1 odd (row 1, mask 3) */
+	uint8_t mark[STEREO_BODIES];   /* battle owner in the pixel mask, independent of depth */
 } StereoBodies;
 void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uint8_t *mask, StereoBodies *out);
-/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM scan;
- * when `banners` is non-NULL, priority-0 non-HUD battle banners go into
- * `banners` (marked 2 in `mask`), even-row bodies get mask 1 (parity 0),
- * and odd middle-row bodies get mask 3 (parity 1) so overlapping rows stay apart */
-void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies, StereoBodies *banners);
+/* Battle-only information for the compositor. A plate shares its
+ * body's projection and has a separate mark so it can draw last. */
+#define STEREO_PLATES 8
+#define STEREO_PLATE_BIT 0x40
+typedef struct {
+	StereoBox box;
+	uint8_t mark;
+} StereoPlate;
+typedef struct {
+	uint8_t owner[GBA_OBJS];    /* each standing object's body, 0 for other objects */
+	StereoPlate plate[STEREO_PLATES];
+	int plates;
+	bool banner;
+} StereoObjects;
+
+/* Both stereo_flat and (when !flat->whole) stereo_sprites in one OAM
+ * scan. A non-NULL objects selects battle rules. Each body lifts only
+ * its marks, even where its box surrounds another whole body. */
+void stereo_analyze(const GbaVideo *v, int hud_rows, StereoFlat *flat, uint8_t *mask, StereoBodies *bodies, StereoObjects *objects);
 
 /* The town's snow, a sparse foreground on BG3. Keep only the visible
  * tiles (96 nonempty in the whole 32x32 map) and their screen positions. */
@@ -95,10 +109,9 @@ typedef struct {
 int stereo_snow_read(const GbaVideo *v, StereoSnow *snow);
 void stereo_snow_over(const StereoSnow *snow, int n, const StereoFlat *flat, int scale, uint32_t *eye);
 
-/* A pixel's part: the map's (and what lies on it), the moving background's,
- * an even-row standing sprite's, a flat priority-0 battle banner's, or an
- * odd middle-row battle sprite's */
-enum { STEREO_MAP, STEREO_SKY, STEREO_SPRITE, STEREO_BANNER, STEREO_SPRITE_ODD };
+/* For the field, STEREO_SPRITE covers everyone standing. In battle,
+ * STEREO_SPRITE and up identify individual bodies. */
+enum { STEREO_MAP, STEREO_SKY, STEREO_BANNER, STEREO_HUD, STEREO_SPRITE };
 
 /* Whether a pixel of mGBA's picture belongs to the moving background `bg`
  * (3 for BG3 on a net layer, 1 for BG1 in a battle, -1 none) or the

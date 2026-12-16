@@ -160,8 +160,6 @@ bool stereo_battle_bg1(const GbaVideo *v, const StereoBg1Dst *dst) {
 	return true;
 }
 
-static bool is_bg1_tag(uint32_t tagged) { return (tagged >> 24 & 0x08u) && (tagged >> 28 & 3u) == 1u; }
-
 /* True if any of the `n` bytes at `p` is non-zero */
 static bool any_nonzero(const uint8_t *p, int n) {
 	for (int i = 0; i < n; ++i)
@@ -192,11 +190,11 @@ void stereo_battle_under(const GbaVideo *v, const StereoBattle *b, const uint8_t
 			unsigned shift = px0 & 7u;
 			gba_tile_row(v->vram, &bg2, gba_rd16(v->vram, (rowat + (px0 >> 8) * 0x800u + (px0 >> 3 & 31u) * 2u) & 0xFFFEu), py & 7u, row);
 			for (int k = 0; k < 8; ++k) {
-				if (!mask[x + k]) continue;
 				if (shift + (unsigned)k == 8u) {
 					unsigned px1 = ((unsigned)(x + k) + bg2.hofs) & wm;
 					gba_tile_row(v->vram, &bg2, gba_rd16(v->vram, (rowat + (px1 >> 8) * 0x800u + (px1 >> 3 & 31u) * 2u) & 0xFFFEu), py & 7u, row);
 				}
+				if (!mask[x + k]) continue;
 				unsigned ci = row[(shift + (unsigned)k) & 7u];
 				dst[x + k] = ci ? pal[ci] : 0u;
 			}
@@ -214,87 +212,102 @@ void stereo_battle_floor(const StereoBattle *b, const StereoFloorSrc *src) {
 		const uint8_t *mask = src->sprite_mask + (size_t)y * STEREO_W;
 		const uint32_t *under = src->under + (size_t)(y - b->y_top) * STEREO_W;
 		for (int x = 0; x < STEREO_W; ++x) {
-			uint32_t c = mask[x] ? under[x] : is_bg1_tag(tags[x]) ? 0u : (pic[x] | 0xFF000000u);
+			uint32_t c = mask[x] ? under[x] : stereo_sky_tag(tags[x], 1) ? 0u : (pic[x] | 0xFF000000u);
 			dst[x] = rgba ? abgr_to_rgba(c) : c;
 		}
 	}
-	if (!b->patch_on || !src->patch || !src->patch_out) return;
-	int pw = b->patch_box.x1 - b->patch_box.x0, ph = b->patch_box.y1 - b->patch_box.y0;
-	for (int y = 0; y < ph; ++y) {
+	if (!b->patches || !src->patch || !src->patch_out) return;
+	for (int y = 0; y < STEREO_BATTLE_PATCH_H; ++y) {
 		const uint32_t *s = src->patch + (size_t)y * STEREO_W;
 		uint32_t *d = src->patch_out + (size_t)y * (size_t)src->out_stride;
-		for (int x = 0; x < pw; ++x) d[x] = rgba ? abgr_to_rgba(s[x]) : s[x];
+		for (int x = 0; x < b->patch_w; ++x) d[x] = rgba ? abgr_to_rgba(s[x]) : s[x];
 	}
 }
 
-/* Top-HUD band where Emotion Window (y=18..34) and Custom gauge (y=0..16)
- * can occlude MegaMan's top-left chip stack or a jumping enemy */
-#define PATCH_Y_MAX 36
-
-static unsigned patch_obj_px(const GbaVideo *v, unsigned a0, unsigned a2, int w, int tx, int ty, bool flat) {
-	unsigned tile = a2 & 0x3FFu, cx = (unsigned)tx >> 3, cy = (unsigned)ty >> 3, ix = (unsigned)tx & 7u, iy = (unsigned)ty & 7u;
-	if (a0 & 0x2000u) {
-		tile += flat ? (cy * (unsigned)(w >> 3) + cx) * 2u : cy * 32u + cx * 2u;
-		return v->vram[0x10000u + (tile & 0x3FFu) * 32u + iy * 8u + ix];
+/* If two bodies move together (like a charge and its Navi), neither
+ * can uncover the other. The top HUD can cover a hovering chip stack. */
+static bool can_uncover(const StereoBattle *b, const StereoBodies *bodies, int i, bool covered[256]) {
+	const StereoBox *a = &bodies->box[i];
+	covered[STEREO_BANNER] = b->objects.banner;
+	covered[STEREO_HUD] = a->y0 <= 36;
+	bool any = covered[STEREO_HUD] || covered[STEREO_BANNER];
+	for (int j = 0; j < bodies->n; ++j) {
+		const StereoBox *c = &bodies->box[j];
+		if (i == j || (a->ground && a->ground == c->ground)) continue;
+		if (a->x1 <= c->x0 || a->x0 >= c->x1 || a->y1 <= c->y0 || a->y0 >= c->y1) continue;
+		covered[bodies->mark[j]] = covered[bodies->mark[j] | STEREO_PLATE_BIT] = true;
+		any = true;
 	}
-	tile += flat ? cy * (unsigned)(w >> 3) + cx : cy * 32u + cx;
-	unsigned byte = v->vram[0x10000u + (tile & 0x3FFu) * 32u + iy * 4u + (ix >> 1)];
-	unsigned ci = (ix & 1u) ? byte >> 4 : byte & 15u;
-	return ci ? (a2 >> 12) * 16u + ci : 0u;
+	return any;
 }
 
-typedef struct { uint32_t *buf; const uint32_t *pal; const StereoFlat *flat; int bounds[4]; bool flat1d; } PatchCtx;
-
-static void patch_draw_obj(const GbaVideo *v, int n, const GbaBox *bx, PatchCtx *c) {
-	unsigned at = (unsigned)n * 8u, a0 = gba_rd16(v->oam, at), a1 = gba_rd16(v->oam, at + 2u), a2 = gba_rd16(v->oam, at + 4u);
-	if ((a0 & 0x100u) || (a0 >> 10 & 3u) != 0 || bx->prio == 0 || bx->prio == 3) return;
-	int y0 = bx->y < 0 ? 0 : bx->y, y1 = bx->y + bx->h < PATCH_Y_MAX ? bx->y + bx->h : PATCH_Y_MAX;
-	int x0 = bx->x < 0 ? 0 : bx->x, x1 = bx->x + bx->w < STEREO_W ? bx->x + bx->w : STEREO_W;
-	for (int sy = y0; sy < y1; ++sy) {
-		int ty = (a1 & 0x2000u) ? (int)bx->h - 1 - (sy - bx->y) : sy - bx->y;
-		for (int sx = x0; sx < x1; ++sx) {
-			if (c->buf[sy * STEREO_W + sx] || !stereo_flat_at(c->flat, sx, sy)) continue;
-			int tx = (a1 & 0x1000u) ? (int)bx->w - 1 - (sx - bx->x) : sx - bx->x;
-			unsigned ci = patch_obj_px(v, a0, a2, bx->w, tx, ty, c->flat1d);
-			if (!ci) continue;
-			c->buf[sy * STEREO_W + sx] = c->pal[ci];
-			if (sx < c->bounds[0]) c->bounds[0] = sx;
-			if (sy < c->bounds[1]) c->bounds[1] = sy;
-			if (sx + 1 > c->bounds[2]) c->bounds[2] = sx + 1;
-			if (sy + 1 > c->bounds[3]) c->bounds[3] = sy + 1;
+/* A displaced HP digit, a banner or another actor leaves a hole in the
+ * original picture. Only recover pixels actually covered by one of them.
+ * Keep the winning sprite of each group at a crossing. */
+static StereoBox hidden_pixels(const GbaVideo *v, const StereoObjects *objects, uint8_t mark, const uint8_t *mask,
+	const bool covered[256], uint8_t *indices) {
+	StereoBox box = { STEREO_W, STEREO_H, 0, 0 };
+	for (int prio = 1; prio <= 2; ++prio)
+		for (int n = 0; n < GBA_OBJS; ++n) {
+			if (objects->owner[n] != mark || ((v->oam[n * 8 + 5] >> 2) & 3) != prio) continue;
+			GbaBox r = gba_obj_covered(v, n, mask, covered, indices);
+			if (!r.w) continue;
+			if (r.x < box.x0) box.x0 = r.x;
+			if (r.y < box.y0) box.y0 = r.y;
+			if (r.x + r.w > box.x1) box.x1 = (int16_t)(r.x + r.w);
+			if (r.y + r.h > box.y1) box.y1 = (int16_t)(r.y + r.h);
 		}
+	return box;
+}
+
+/* Pack short slices side by side in the same 18 spare texture rows
+ * the top-left chip stack used. Leave the live picture alone when full. */
+static void pack_hidden(StereoBattle *b, const StereoBox *box, uint8_t mark, uint8_t *indices, const uint32_t *pal, uint32_t *patch) {
+	for (int y = box->y0; y < box->y1; y += STEREO_BATTLE_PATCH_H) {
+		int end = y + STEREO_BATTLE_PATCH_H < box->y1 ? y + STEREO_BATTLE_PATCH_H : box->y1;
+		int x0 = box->x1, x1 = box->x0;
+		for (int sy = y; sy < end; ++sy)
+			for (int x = box->x0; x < box->x1; ++x) {
+				if (!indices[sy * STEREO_W + x]) continue;
+				if (x < x0) x0 = x;
+				if (x >= x1) x1 = x + 1;
+			}
+		if (x0 >= x1) continue;
+		if (b->patches < STEREO_PATCHES && b->patch_w + x1 - x0 <= STEREO_W) {
+			StereoBox rect = { (int16_t)x0, (int16_t)y, (int16_t)x1, (int16_t)end };
+			b->patch[b->patches++] = (StereoPatch){ rect, mark, (uint8_t)b->patch_w };
+			for (int sy = y; sy < end; ++sy) {
+				uint32_t *dst = patch + (sy - y) * STEREO_W + b->patch_w;
+				for (int x = x0; x < x1; ++x) dst[x - x0] = pal[indices[sy * STEREO_W + x]];
+			}
+			b->patch_w += x1 - x0;
+		}
+		for (int sy = y; sy < end; ++sy) memset(indices + sy * STEREO_W + x0, 0, (size_t)(x1 - x0));
 	}
 }
 
-void stereo_battle_patch(const GbaVideo *v, const StereoFlat *flat, const StereoBodies *bodies, int hud_rows, StereoBattle *b, uint32_t *patch_abgr) {
-	b->patch_on = false;
-	if (!b->on || !v->pal || !(gba_rd16(v->io, 0) & 0x1000u)) return;
-	int cx0 = -1, cx1 = -1;
-	for (int i = 0; i < bodies->n; ++i) {
-		if (bodies->box[i].y0 > PATCH_Y_MAX) continue;
-		cx0 = bodies->box[i].x0 - 16;
-		cx1 = bodies->box[i].x1 + 16;
-		break;
+void stereo_battle_patch(const GbaVideo *v, const uint8_t *mask, const StereoBodies *bodies, StereoBattle *b, uint32_t *patch, uint32_t *under) {
+	b->patches = b->patch_w = 0;
+	if (!b->on || !v->pal) return;
+	_Static_assert(STEREO_W * STEREO_BATTLE_FLOOR_MAX * sizeof *under >= STEREO_N, "floor staging holds sprite indices");
+	uint8_t *indices = (uint8_t *)under;
+	uint32_t pal[256];
+	bool cleared = false;
+	for (int i = 0; i < bodies->n && b->patches < STEREO_PATCHES; ++i) {
+		bool covered[256] = { false };
+		if (!can_uncover(b, bodies, i, covered)) continue;
+		if (!cleared) { memset(indices, 0, STEREO_N); cleared = true; }
+		uint8_t mark = bodies->mark[i];
+		StereoBox box = hidden_pixels(v, &b->objects, mark, mask, covered, indices);
+		if (box.x0 >= box.x1) continue;
+		if (!b->patches) {
+			unsigned bld = gba_rd16(v->io, 0x50), evy = gba_rd16(v->io, 0x54) & 31u;
+			int fade = (bld & 0x10u) ? (int)(bld >> 6 & 3u) : 0;
+			bg_palette(v->pal + 0x200, fade, evy > 16u ? 16u : evy, pal);
+			pal[0] = 0;
+		}
+		pack_hidden(b, &box, mark, indices, pal, patch);
 	}
-	if (cx1 <= 0) return;
-	GbaBox obox[GBA_OBJS];
-	gba_obj_boxes(v, obox);
-	uint32_t tmp[STEREO_W * PATCH_Y_MAX], pal[256];
-	memset(tmp, 0, sizeof tmp);
-	bg_palette(v->pal + 0x200, 0, 0, pal);
-	PatchCtx ctx = { tmp, pal, flat, { STEREO_W, PATCH_Y_MAX, 0, 0 }, (gba_rd16(v->io, 0) & 0x40u) != 0 };
-	for (int n = 0; n < GBA_OBJS; ++n) {
-		if (!obox[n].w || obox[n].y >= PATCH_Y_MAX || obox[n].x + obox[n].w <= cx0 || obox[n].x >= cx1) continue;
-		if (stereo_hud_obj(&obox[n], hud_rows, flat)) continue;
-		patch_draw_obj(v, n, &obox[n], &ctx);
-	}
-	if (ctx.bounds[0] >= ctx.bounds[2] || ctx.bounds[1] >= ctx.bounds[3]) return;
-	if (ctx.bounds[3] - ctx.bounds[1] > STEREO_BATTLE_PATCH_H) ctx.bounds[1] = ctx.bounds[3] - STEREO_BATTLE_PATCH_H;
-	b->patch_on = true;
-	b->patch_box = (StereoBox){ (int16_t)ctx.bounds[0], (int16_t)ctx.bounds[1], (int16_t)ctx.bounds[2], (int16_t)ctx.bounds[3] };
-	int pw = ctx.bounds[2] - ctx.bounds[0], ph = ctx.bounds[3] - ctx.bounds[1];
-	for (int y = 0; y < ph; ++y)
-		memcpy(patch_abgr + (size_t)y * STEREO_W, tmp + (size_t)(ctx.bounds[1] + y) * STEREO_W + ctx.bounds[0], (size_t)pw * 4u);
 }
 
 /* The shadow stays on the tilted floor. Project its body at that same
@@ -342,20 +355,48 @@ StereoBodyPlace stereo_battle_project(const StereoBodies *in, const StereoBox *b
 	};
 }
 
-void stereo_battle_bodies(const StereoBodies *in, const StereoBattle *b, float k, float sep, StereoBodyPlace *out, int *out_n) {
-	int order[STEREO_BODIES], n = in->n < STEREO_BODIES ? in->n : STEREO_BODIES;
-	for (int i = 0; i < n; ++i) order[i] = i;
-	/* Sort back-to-front by feet row (y1 ascending) */
-	for (int i = 1; i < n; ++i) {
-		int cur = order[i], j = i - 1;
-		while (j >= 0 && in->box[order[j]].y1 > in->box[cur].y1) { order[j + 1] = order[j]; --j; }
-		order[j + 1] = cur;
-	}
+/* Draw a restored slice or the HP digits with exactly the same
+ * transform as their parent. Only the source texture rectangle changes. */
+static StereoBodyPlace place_slice(StereoBodyPlace p, const StereoBox *box, int x, int y, uint8_t mark) {
+	p.dst_x += (float)(box->x0 - p.x0) * p.scale;
+	p.dst_y += (float)(box->y0 - p.y0) * p.scale;
+	p.x0 = (int16_t)x;
+	p.y0 = (int16_t)y;
+	p.x1 = (int16_t)(x + box->x1 - box->x0);
+	p.y1 = (int16_t)(y + box->y1 - box->y0);
+	p.mark = mark;
+	return p;
+}
+
+void stereo_battle_bodies(const StereoBodies *in, const StereoBattle *b, float k, float sep, StereoBodyPlace out[STEREO_PLACES], int *out_n) {
+	int n = in->n < STEREO_BODIES ? in->n : STEREO_BODIES;
+	/* Back to front by the actual point of contact, including the
+	 * inherited depth of chip stacks. */
+	StereoBodyPlace body[STEREO_BODIES];
 	for (int i = 0; i < n; ++i) {
-		out[i] = stereo_battle_project(in, &in->box[order[i]], b, k, sep);
-		out[i].parity = in->parity[order[i]];
+		StereoBodyPlace p = stereo_battle_project(in, &in->box[i], b, k, sep);
+		p.mark = in->mark[i];
+		int j = i;
+		while (j > 0 && body[j - 1].scale > p.scale) { body[j] = body[j - 1]; --j; }
+		body[j] = p;
 	}
-	*out_n = n;
+	int count = 0;
+	for (int i = 0; i < n; ++i) {
+		out[count++] = body[i];
+		for (int j = 0; j < b->patches; ++j) {
+			const StereoPatch *a = &b->patch[j];
+			if (a->mark == body[i].mark) out[count++] = place_slice(body[i], &a->box, a->left, STEREO_BATTLE_PATCH_Y, 255);
+		}
+	}
+	for (int j = 0; j < b->objects.plates; ++j) {
+		const StereoPlate *a = &b->objects.plate[j];
+		for (int i = 0; i < n; ++i)
+			if ((body[i].mark | STEREO_PLATE_BIT) == a->mark) {
+				out[count++] = place_slice(body[i], &a->box, a->box.x0, a->box.y0, a->mark);
+				break;
+			}
+	}
+	*out_n = count;
 }
 
 float stereo_battle_sky_depth(int row) {
@@ -432,7 +473,7 @@ static void draw_floor(const StereoBattlePicture *p, int eye, float sep, int sca
 
 static void draw_bodies(const StereoBattlePicture *p, int eye, float sep, int scale, uint32_t *out) {
 	int w = STEREO_W * scale, h = STEREO_H * scale, nb = 0;
-	StereoBodyPlace pl[STEREO_BODIES];
+	StereoBodyPlace pl[STEREO_PLACES];
 	stereo_battle_bodies(p->base->bodies, p->battle, p->persp, sep, pl, &nb);
 	for (int i = 0; i < nb; ++i) {
 		float dx0 = pl[i].dst_x + (float)eye * pl[i].shift, dy0 = pl[i].dst_y, sc = pl[i].scale;
@@ -442,40 +483,19 @@ static void draw_bodies(const StereoBattlePicture *p, int eye, float sep, int sc
 		if (ox1 > w) ox1 = w;
 		if (oy0 < 0) oy0 = 0;
 		if (oy1 > h) oy1 = h;
-		uint8_t want_part = pl[i].parity ? STEREO_SPRITE_ODD : STEREO_SPRITE;
+		uint8_t want_part = pl[i].mark;
+		bool patch = pl[i].y0 >= STEREO_BATTLE_PATCH_Y;
+		if (patch && !p->patch) continue;
 		for (int oy = oy0; oy < oy1; ++oy) {
 			int sy = pl[i].y0 + (int)floorf((((float)oy + 0.5f) / (float)scale - dy0) / sc);
 			if (sy < pl[i].y0 || sy >= pl[i].y1) continue;
-			const uint32_t *pic = p->base->picture + (size_t)sy * STEREO_W;
-			const uint8_t *part = p->base->part + (size_t)sy * STEREO_W;
+			const uint32_t *pic = patch ? p->patch + (sy - STEREO_BATTLE_PATCH_Y) * STEREO_W : p->base->picture + sy * STEREO_W;
+			const uint8_t *part = patch ? NULL : p->base->part + sy * STEREO_W;
 			uint32_t *dst = out + (size_t)oy * (size_t)w;
 			for (int ox = ox0; ox < ox1; ++ox) {
 				int sx = pl[i].x0 + (int)floorf((((float)ox + 0.5f) / (float)scale - dx0) / sc);
-				if (sx >= pl[i].x0 && sx < pl[i].x1 && part[sx] == want_part) dst[ox] = pic[sx];
+				if (sx >= pl[i].x0 && sx < pl[i].x1 && (patch ? pic[sx] >> 24 : part[sx]) == want_part) dst[ox] = pic[sx];
 			}
-		}
-	}
-}
-
-static void draw_patch(const StereoBattlePicture *p, int eye, float sep, int scale, uint32_t *out) {
-	if (!p->battle->patch_on || !p->patch) return;
-	StereoBodyPlace pl = stereo_battle_project(p->base->bodies, &p->battle->patch_box, p->battle, p->persp, sep);
-	int w = STEREO_W * scale, h = STEREO_H * scale, pw = pl.x1 - pl.x0, ph = pl.y1 - pl.y0;
-	float dx0 = pl.dst_x + (float)eye * pl.shift, dy0 = pl.dst_y, sc = pl.scale;
-	int ox0 = (int)floorf(dx0 * (float)scale), ox1 = (int)ceilf((dx0 + (float)pw * sc) * (float)scale);
-	int oy0 = (int)floorf(dy0 * (float)scale), oy1 = (int)ceilf((dy0 + (float)ph * sc) * (float)scale);
-	if (ox0 < 0) ox0 = 0;
-	if (ox1 > w) ox1 = w;
-	if (oy0 < 0) oy0 = 0;
-	if (oy1 > h) oy1 = h;
-	for (int oy = oy0; oy < oy1; ++oy) {
-		int py = (int)floorf((((float)oy + 0.5f) / (float)scale - dy0) / sc);
-		if (py < 0 || py >= ph) continue;
-		const uint32_t *src = p->patch + (size_t)py * STEREO_W;
-		uint32_t *dst = out + (size_t)oy * (size_t)w;
-		for (int ox = ox0; ox < ox1; ++ox) {
-			int px = (int)floorf((((float)ox + 0.5f) / (float)scale - dx0) / sc);
-			if (px >= 0 && px < pw && (src[px] >> 24) >= 0xC0u) dst[ox] = src[px];
 		}
 	}
 }
@@ -485,15 +505,10 @@ void stereo_battle_compose(const StereoBattlePicture *p, int eye, float sep, int
 	draw_sky(p, eye, sep, scale, out);
 	draw_floor(p, eye, sep, scale, out);
 	draw_bodies(p, eye, sep, scale, out);
-	draw_patch(p, eye, sep, scale, out);
-	/* Priority-0 battle banners (pixel-masked at depth 0) */
-	for (int k = 0; k < p->battle->banners.n; ++k) {
-		const StereoBox *b = &p->battle->banners.box[k];
-		for (int y = b->y0; y < b->y1; ++y)
-			for (int x = b->x0; x < b->x1; ++x)
-				if (p->base->part[y * STEREO_W + x] == STEREO_BANNER)
-					put_scaled(out, w, scale, x, y, p->base->picture[y * STEREO_W + x]);
-	}
+	/* Priority-0 banners and the engine's own drawing. */
+	for (int i = 0; i < STEREO_N; ++i)
+		if (p->base->part[i] == STEREO_BANNER)
+			put_scaled(out, w, scale, i % STEREO_W, i / STEREO_W, p->base->picture[i]);
 	/* Flat HUD spans at depth 0 */
 	for (int y = 0; y < STEREO_H; ++y) {
 		StereoRow r;

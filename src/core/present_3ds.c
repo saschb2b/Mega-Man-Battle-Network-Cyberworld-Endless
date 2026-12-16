@@ -24,7 +24,7 @@ static void part(const char *name) {
 #define TEX 256   /* the texture's side, the canvas's rows 256 pixels apart */
 
 static C3D_RenderTarget *top, *bottom;
-static C3D_Tex tex, flakes_tex;
+static C3D_Tex tex, point_tex;
 static Tex3DS_SubTexture sub;
 static u32 *canvas_px;   /* cached RAM ARGB8888 surface drawn directly by SDL's software renderer */
 static u32 *pixels[2];   /* double-buffered linear RGBA8888 memory for async GX_DisplayTransfer */
@@ -87,10 +87,10 @@ SDL_Surface *present3ds_init(int w, int h) {
 	 * main core work in: the frame log's GPU time doubled in a battle) */
 	if (!C3D_TexInitVRAM(&tex, TEX, TEX, GPU_RGBA8)) return NULL;
 	C3D_TexSetWrap(&tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
-	/* A nearest sampler over the same VRAM. A flake never picks up a
-	 * neighbour's colour at the edge of a transparent tile. */
-	flakes_tex = tex;
-	C3D_TexSetFilter(&flakes_tex, GPU_NEAREST, GPU_NEAREST);
+	/* Same VRAM, exact texels for the snow and battle owner tests.
+	 * Filtering two owner numbers can invent a third at their border. */
+	point_tex = tex;
+	C3D_TexSetFilter(&point_tex, GPU_NEAREST, GPU_NEAREST);
 	/* (the canvas's first row is the texture's top as the copy leaves it:
 	 * turned over by the copy, it drew upside down in the screen's foot) */
 	sub = (Tex3DS_SubTexture){ (u16)w, (u16)h, 0.0f, 1.0f, (float)w / TEX, 1.0f - (float)h / TEX };
@@ -298,39 +298,17 @@ static void eye_draw_battle(const Present3dsStereo *st, int eye, const Place *p)
 	draw_tex_rows(160, top_h, (float)st->y_top, p);
 	C2D_ViewReset();
 	draw_tex_rows(160 + top_h, lip_h, (float)st->y_bot, p);
-	int cur_mode = -1;
 	for (int b = 0; b < st->nbodies; ++b) {
 		const int16_t *box = st->box[b];
 		if (box[2] <= box[0] || box[3] <= box[1]) continue;
-		int mode = st->box_parity[b] ? 1 : 0;
-		if (mode != cur_mode) {
-			alpha_test(true, mode ? GPU_GREATER : GPU_LESS, mode ? 0xC0 : 0x40);
-			C2D_ViewReset();
-			cur_mode = mode;
-		}
+		alpha_test(true, GPU_EQUAL, st->box_mark[b]);
+		C2D_ViewReset();
 		++quads;
 		Tex3DS_SubTexture t = { (u16)(box[2] - box[0]), (u16)(box[3] - box[1]),
 			(float)box[0] / TEX, 1.0f - (float)box[1] / TEX, (float)box[2] / TEX, 1.0f - (float)box[3] / TEX };
-		C2D_Image img = { &tex, &t };
+		C2D_Image img = { &point_tex, &t };
 		float sc = st->box_scale[b];
 		C2D_DrawImageAt(img, p->x0 + (st->box_dst_x[b] + (float)eye * st->box_shift[b]) * p->sx, p->y0 + st->box_dst_y[b] * p->s, 0.5f, NULL, p->sx * sc, p->s * sc);
-	}
-	if (st->patch_on && st->patch_w > 0 && st->patch_h > 0) {
-		if (cur_mode != 1) { alpha_test(true, GPU_GREATER, 0xC0); C2D_ViewReset(); }
-		++quads;
-		Tex3DS_SubTexture t = { (u16)st->patch_w, (u16)st->patch_h,
-			0.0f, 1.0f - 238.0f / TEX, (float)st->patch_w / TEX, 1.0f - (float)(238 + st->patch_h) / TEX };
-		C2D_Image img = { &tex, &t };
-		float sc = st->patch_scale;
-		C2D_DrawImageAt(img, p->x0 + (st->patch_dst_x + (float)eye * st->patch_shift) * p->sx, p->y0 + st->patch_dst_y * p->s, 0.5f, NULL, p->sx * sc, p->s * sc);
-	}
-	if (st->nbanners > 0) {
-		alpha_test(true, GPU_LESS, 0x40);
-		C2D_ViewReset();
-		for (int b = 0; b < st->nbanners; ++b) {
-			const int16_t *box = st->banner[b];
-			if (box[2] > box[0] && box[3] > box[1]) span_draw(p, box[0], box[2], box[1], box[3] - box[1], (float)box[0], (float)(box[2] - box[0]));
-		}
 	}
 	/* (re-upload the view uniform before the flat pass: PICA200 hardware workaround) */
 	alpha_test(false, GPU_ALWAYS, 0);
@@ -346,7 +324,7 @@ static void snow_draw(const Present3dsStereo *st, const Place *p) {
 		const int16_t *f = st->flake[k];
 		Tex3DS_SubTexture t = { 8, 8, (float)f[2] / TEX, 1.0f - 160.0f / TEX,
 			(float)(f[2] + 8) / TEX, 1.0f - 168.0f / TEX };
-		C2D_Image img = { &flakes_tex, &t };
+		C2D_Image img = { &point_tex, &t };
 		C2D_DrawImageAt(img, p->x0 + f[0] * p->sx, p->y0 + f[1] * p->s, 0.5f, NULL, p->sx, p->s);
 		++quads;
 	}
@@ -437,51 +415,43 @@ static void canvas_upload(u32 *dst) {
 	}
 }
 
-/* What the engine drew over a battle in 3D (present_3ds.h's
- * PRESENT3DS_BATTLE_BODY): the canvas's 8x8 cells holding a pixel of an
- * alpha the battle's marks never have, drawn flat over its layers, and
- * those pixels marked as nothing to lift, so no body takes them along */
-#define OVER_W (TEX / 8)
-#define OVER_H (TEX / 8)
-static uint8_t over[OVER_H][OVER_W];
-static bool over_any;
+/* A battle banner and the engine's drawing (duel times, Real-Op,
+ * issue #1124) share one flat pass. Only their own pixels reach the
+ * screen, so a timer never lifts the rest of an 8x8 cell with it. */
+static int over_top, over_end;
 
-static bool battle_mark(u32 a) { return a == 0x00u || a == 0x80u || a == PRESENT3DS_BATTLE_BODY; }
-
-static void canvas_upload_battle(u32 *dst) {
-	memset(over, 0, sizeof over);
-	over_any = false;
+static void canvas_upload_battle(u32 *dst, const uint8_t *owners) {
+	over_top = ch;
+	over_end = 0;
 	for (int y = 0; y < ch; ++y) {
 		const u32 *s = canvas_px + y * cw;
 		u32 *d = dst + y * TEX;
-		uint8_t *cells = over[y >> 3];
+		const uint8_t *mask = owners + y * cw;
+		bool flat = false;
 		for (int x = 0; x < cw; ++x) {
 			u32 c = s[x];
-			if (battle_mark(c >> 24)) {
-				d[x] = c << 8 | c >> 24;
-				continue;
-			}
-			d[x] = c << 8 | 0x80u;
-			cells[x >> 3] = 1;
-			over_any = true;
+			u32 mark = c >> 24 == PRESENT3DS_BATTLE_BASE ? mask[x] : PRESENT3DS_BATTLE_FLAT;
+			d[x] = c << 8 | mark;
+			flat |= mark == PRESENT3DS_BATTLE_FLAT;
+		}
+		if (flat) {
+			if (y < over_top) over_top = y;
+			over_end = y + 1;
 		}
 	}
 }
 
-/* ... drawn flat: each cell row's runs of marked cells a quad */
 static void over_draw(const Place *p) {
-	if (!over_any) return;
-	for (int cy = 0; cy * 8 < ch; ++cy) {
-		int rows = ch - cy * 8 < 8 ? ch - cy * 8 : 8;
-		for (int cx = 0; cx * 8 < cw;) {
-			if (!over[cy][cx]) { ++cx; continue; }
-			int end = cx;
-			while (end * 8 < cw && over[cy][end]) ++end;
-			int a = cx * 8, b = end * 8 < cw ? end * 8 : cw;
-			span_draw(p, a, b, cy * 8, rows, (float)a, (float)(b - a));
-			cx = end;
-		}
-	}
+	if (over_end <= over_top) return;
+	alpha_test(true, GPU_EQUAL, PRESENT3DS_BATTLE_FLAT);
+	C2D_ViewReset();
+	Tex3DS_SubTexture t = { (u16)cw, (u16)(over_end - over_top),
+		0.0f, 1.0f - (float)over_top / TEX, (float)cw / TEX, 1.0f - (float)over_end / TEX };
+	C2D_Image img = { &point_tex, &t };
+	C2D_DrawImageAt(img, p->x0, p->y0 + (float)over_top * p->s, 0.5f, NULL, p->sx, p->s);
+	++quads;
+	alpha_test(false, GPU_ALWAYS, 0);
+	C2D_ViewReset();
 }
 
 /* Queue the canvas (and battle BG1 / bottom screen if updated) GX transfers
@@ -579,7 +549,7 @@ void present3ds_frame(bool fill, bool stretch, bool sync) {
 	bool three_d, layered = spans_ready(&st, &three_d);
 	part("3d spans");
 	u32 *dst = pixels[px_cur];
-	if (layered && st.battle_on) canvas_upload_battle(dst);
+	if (layered && st.battle_on) canvas_upload_battle(dst, st.owners);
 	else canvas_upload(dst);
 	u16 *bg_src = flush_uploads(&st, layered, dst);
 	part("canvas copy");
