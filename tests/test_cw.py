@@ -305,6 +305,15 @@ def quit_fuzz():
     unmet = state(guardian='??? waiting')
     check(not fuzz.judge('guardian', state(guardian='BlastMan fighting'), dict(door), [unmet], []), '... his name known since: the profile has met him')
     check(fuzz.judge('guardian', state(guardian='BlastMan fighting'), state(guardian='BlastMan done'), [unmet], []), '... but not his end')
+    # Seed 7/4 quit during the pan with the pick already claimed.
+    opening = state(guardian='DiveMan beaten', staging='opening', data='taken', exitpad='shut', hp='90/200')
+    clear = state(guardian='DiveMan done', staging='off', data='taken', exitpad='open', hp='90/200')
+    crystal = state(guardian='DiveMan beaten', data='waiting', hp='90/100')
+    check(not fuzz.judge('guardian', opening, clear, [crystal], []), 'the pick taken before the barrier lifts')
+    for key, wrong in [('guardian', 'DiveMan beaten'), ('guardian', 'BlastMan done'), ('hp', '90/100'),
+                       ('exitpad', 'shut'), ('data', 'waiting'), ('layer', '3')]:
+        check(fuzz.judge('guardian', opening, {**clear, key: wrong}, [crystal], []), f'the pick taken, {key} lost')
+    check(fuzz.judge('guardian', dict(opening, data='waiting'), clear, [crystal], []), 'no early opening before the pick')
     check(fuzz.judge('map', door, dict(unmet), [], []) == ['guardian BlastMan waiting kept, ??? waiting found'], 'a guardian heard of, forgotten')
     check(not fuzz.judge('home', town, dict(saved), [saved], []), 'the town before its save: the layer left')
     check(fuzz.judge('home', town, dict(scene='emu', where='none'), [town], [])[0] == 'where town kept, none found', 'the town: no run found')

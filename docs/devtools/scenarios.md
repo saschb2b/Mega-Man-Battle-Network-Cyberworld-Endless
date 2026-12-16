@@ -397,6 +397,7 @@ quit found the run in, told from the state as a player sees it:
 | **box**: a chat box, a shop, the PET, a reward's pick open | the run as it stood on the last frame MegaMan was free before it opened (the held set) | each line as it was at some moment between the map and the quit: what the box gave may be given again, nothing older is lost |
 | **battle**: a battle under way, to its RESULT | nothing new | the last checkpoint saved, on this layer: the battle is not kept, and neither is what was won since that checkpoint |
 | **guardian**: his staging, his fight and his end, to his Guardian Data | nothing new | the last checkpoint saved: the arena's door, or the Guardian Data once it stands |
+| **guardian** during [the opening pan](../game/bosses/sequence.md), `quit here` with `data taken` (7/4) | the pick already taken | The same layer, HP, funds and ScrtData as at the quit. The same guardian is done, the data taken and the exit pad open. |
 | **home**: in the town | nothing new | the last checkpoint saved: Lan's HP's or the PET's Save's; before the HP's, the layer left, at its Guardian Data |
 
 and after every CONTINUE the game goes on: MegaMan is free within 900
