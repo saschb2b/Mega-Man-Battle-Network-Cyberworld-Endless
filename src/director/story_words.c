@@ -329,9 +329,7 @@ const char *den_call_words(void) {
 		? "@D Lan,MegaMan! You did it!|@D It's deleted... But the Net!|@D It's rebuilding itself!|@M It copied our battle too,Lan.|"
 		  "@M Next time,it'll be stronger.|@L Then so will we!"
 		: "@D Well done,you two!|@D The Net's rebuilding again...|@L We'll be ready for it!";
-	if (echo_core())
-		call = "@D The Net's rebuilding again...|@D Wait,Lan! A signal from the core!|"
-			"@M Lan...? Are you still there?|@L I'm right here!|@L Come on,you two! Let's go!";
+	if (echo_core()) call = echo_core_call();
 	const char *beast = powers_den_text(run.depth);
 	snprintf(words, sizeof words, "%s%s%s", call, beast ? "|" : "", beast ? beast : "");
 	return words;
