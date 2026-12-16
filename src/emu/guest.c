@@ -111,7 +111,7 @@ static const uint16_t bn5_ask[4] = { 0x4801, 0x4200, 0x4770, 0x46C0 };
  * the intro 120 times, and 60 more) */
 static const BootStep bn5_boot[] = { { 0, 1, 600 }, { KEY_START, 6, 70 }, { KEY_A, 1, 130 }, { KEY_A, 120, 50 }, { 0, 1, 60 }, { 0, 0, 0 } };
 
-static const GuestGame bn5 = { XROM_BN5_COLONEL_US, "xdiff-bn5.state", bn5_boot, BN5_ROLL, bn5_ask, 4, BN5_ROLL + 8,
+static const GuestGame bn5 = { XROM_BN5_DS_US, "xdiff-bn5.state", bn5_boot, BN5_ROLL, bn5_ask, 4, BN5_ROLL + 8,
 	BN5_FREE + 0x200, 0x11, 0xC, bn5_on_map, bn5_begun, bn5_over, bn5_hp_in, bn5_begin };
 
 /* ---- BN4 Red Sun: its main mode at [eToolkit] (4 the map, 8 a battle), its save block moving in RAM at each change
@@ -205,12 +205,30 @@ static bool boot_kept(void) {
 	return true;
 }
 
-/* The core for extra ROM `xrom`: its copy padded to EMU_ROM_SIZE as BN6's
- * is, its picture, and its sound at BN6's rate */
+/* The differential's reference only. tools/xdiff.py stages the GBA
+ * cartridge beside Gregar under this name. It never occupies a slot.
+ * The subject under test uses the player's DS cartridge through XR. */
+static bool guest_colonel(uint8_t *copy) {
+	const char *base = strrchr(R.path, '/'), *back = strrchr(R.path, '\\');
+	if (back && (!base || back > base)) base = back;
+	char path[sizeof R.path + 9], hash[41];
+	snprintf(path, sizeof path, "%.*sbn5.gba", base ? (int)(base - R.path + 1) : 0, R.path);
+	FILE *f = fopen(path, "rb");
+	if (!f) return false;
+	bool ok = fread(copy, 1, ROM_SIZE, f) == ROM_SIZE && fgetc(f) == EOF && !ferror(f);
+	fclose(f);
+	if (!ok) return false;
+	sha1_hex(copy, ROM_SIZE, hash);
+	return !strcmp(hash, "5f472f78d8de2df01d5039e045c043cb40969a39");
+}
+
+/* Original reference cartridge padded like Gregar. */
 static bool core_make(int xrom) {
 	uint8_t *copy = malloc(EMU_ROM_SIZE);
 	if (!copy) return false;
-	memcpy(copy, XR[xrom].data, ROM_SIZE);
+	if (xrom == XROM_BN5_DS_US) {
+		if (!guest_colonel(copy)) { free(copy); return false; }
+	} else memcpy(copy, XR[xrom].data, ROM_SIZE);
 	memset(copy + ROM_SIZE, 0xFF, EMU_ROM_SIZE - ROM_SIZE);
 	struct VFile *vf = VFileMemChunk(copy, EMU_ROM_SIZE);
 	free(copy);
@@ -230,7 +248,7 @@ static bool core_make(int xrom) {
 }
 
 bool guest_start(int xrom) {
-	const GuestGame *g = xrom == XROM_BN5_COLONEL_US ? &bn5 : xrom == XROM_BN4_RED_SUN_US ? &bn4 : NULL;
+	const GuestGame *g = xrom == XROM_BN5_DS_US ? &bn5 : xrom == XROM_BN4_RED_SUN_US ? &bn4 : NULL;
 	if (ready || failed) return ready && G == g;   /* (one game a process) */
 	failed = true;
 	if (!g) return false;
@@ -241,7 +259,7 @@ bool guest_start(int xrom) {
 	}
 	/* The differential's guest executes an original Red Sun ROM. Blue
 	 * Moon's prepared buffer and Double Team DS only supply data to the BN6 installers. */
-	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon()) || (xrom == XROM_BN5_COLONEL_US && xrom_double_team())) return false;
+	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon())) return false;
 	G = g;
 	emu_log_quiet();
 	if (!core_make(xrom)) return false;

@@ -143,7 +143,7 @@ static OnlineLoadout carried_all;
 
 static void installs(void) {
 	/* (made once: --dev rollbench,arena made them before) */
-	if (!XR[XROM_BN5_COLONEL_US].data || !emu_init(R.data, ROM_SIZE) || (!xlog_hash() && !xinstall_bn5()))
+	if (!XR[XROM_BN5_DS_US].data || !emu_init(R.data, ROM_SIZE) || (!xlog_hash() && !xinstall_bn5()))
 		printf("arena: BN5's installs not made: a NetBattle needs BN5's ROM beside BN6's\n");
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Nebula Area
-summary: BN5's Nebula Area stands in for the Graveyard in about half the endless nets that come there, with Team Colonel's ROM beside BN6's: purple platforms on cobbled paths, a dark hole as its landmark, BN5's Undernet theme.
+summary: BN5's Nebula Area stands in for the Graveyard in about half the endless nets that come there, with Double Team DS's ROM beside BN6's: purple platforms on cobbled paths, a dark hole as its landmark, BN5's Undernet theme.
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-nebula.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 6 of the [[Endless_Net|endless net]]
   Stands in for: [[Graveyard]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Slabs, Web (the Graveyard's)
   Set pieces: Purple Mystery Data, Link Navi obstacles
   Guardians' pool: The deep acts' pool; else the Graveyard's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**Nebula Area** of Battle Network 5 stands in for the [[Graveyard]] in about half the [[Endless_Net|endless nets]], once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): act 6, the last before the Cybeast's den.
+**Nebula Area** of Battle Network 5 stands in for the [[Graveyard]] in about half the [[Endless_Net|endless nets]], once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): act 6, the last before the Cybeast's den.
 
 ## In a run
 

@@ -149,7 +149,7 @@ extern Rom R;
  * (docs/multirom/; BN4 Red Sun's, docs/multirom/bn4.md). */
 /* One slot per game, shared by both US BN4 editions. The Red Sun name
  * remains the address space of the generated recipes. */
-typedef enum { XROM_BN5_COLONEL_US, XROM_BN4_RED_SUN_US, XROM_COUNT } XRomId;
+typedef enum { XROM_BN5_DS_US, XROM_BN4_RED_SUN_US, XROM_COUNT } XRomId;
 typedef struct {
 	const char *name, *sha1, *code;
 	uint32_t map_table_rw, map_table;       /* MapBGDescriptor lists per map group, as BN6's (docs/rom/) */
@@ -172,7 +172,7 @@ typedef struct {
 	bool kit_keys_played;                   /* a song's drum kits copied for the keys its tracks play alone (src/audio/xsong.c):
 	                                           BN4's one kit holds other data under keys 0-35; BN5's are copied whole as they
 	                                           always were, a saved state's music player pointing into the copies */
-	const char *file;                       /* its copy's name where a phone or the browser keeps one ("bn5c.gba") */
+	const char *file;                       /* its copy's name where a phone or the browser keeps one ("bn5ds.nds") */
 	uint8_t win_songs[2];                   /* its battles' win songs, the numbers BN6's win picks between (its Victory, its Fanfare: the
 	                                           same numbers and the same pick, docs/multirom/music.md); a battle won on its areas plays its
 	                                           own (src/director/win_song.c); 0 none */
@@ -200,7 +200,7 @@ extern int xroms_most;
 void xroms_dev(const char *spec);
 /* ... fewer than there are: a system that cannot read every game at once */
 static inline bool xroms_short(void) { return xroms_most < XROM_COUNT; }
-/* Reads the extra ROMs in dir (any *.gba of theirs); how many are read now. */
+/* Reads the extra ROMs in dir (a .gba, .nds or single-game .zip); how many are read now. */
 int xrom_find(const char *dir);
 /* True until every extra game offered has been read. */
 bool xrom_missing(void);
@@ -212,9 +212,6 @@ int xrom_of_code(const char *code);
 /* The exact edition (and digest) of a four-byte game code, NULL if unknown. */
 const XRomLayout *xrom_edition(const char *code);
 bool xrom_blue_moon(void);
-bool xrom_double_team(void);
-/* Which of the two text banks holds this edition's upper chip names. */
-uint32_t xrom_bn5_archive(uint32_t archive);
 /* Double Team DS uses Gregar for effects. Link cores also use its rows for music. */
 bool xrom_ds_effect(int song);
 int xrom_ds_song(int song);

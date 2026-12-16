@@ -1,8 +1,8 @@
 {
   "name": "Double Team DS as a BN5 source",
   "state": "works",
-  "now": "The verified US DS cartridge fills the BN5 slot. All 454 CRC-checked sources, 424 chip parameter records and 60 net map reads match. Mixed saves, NetBattles and weekly crew battles passed.",
+  "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library.",
   "left": "The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "link": "../rom/bn5-ds.md"
 }

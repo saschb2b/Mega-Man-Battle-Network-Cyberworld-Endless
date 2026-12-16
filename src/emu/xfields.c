@@ -64,7 +64,7 @@ void xfields_install(int xrom) {
 		xpanels_install(xrom);
 		return;
 	}
-	if (done || xrom != XROM_BN5_COLONEL_US || !XR[xrom].data || !R.data || !emu_ready()) return;
+	if (done || xrom != XROM_BN5_DS_US || !XR[xrom].data || !R.data || !emu_ready()) return;
 	done = true;
 	claims_begin("the battlefields (xfields.c)");
 	xpanels_install(xrom);   /* (lava and sea first: the fields with them want them) */
@@ -92,7 +92,7 @@ void xfields_install(int xrom) {
 }
 
 int xfield_bn6(int xrom, int field) {
-	if (xrom != XROM_BN5_COLONEL_US || !done) return -1;
+	if (xrom != XROM_BN5_DS_US || !done) return -1;
 	for (size_t i = 0; i < NFIELDS; ++i)
 		if (fields[i].bn5 == field) return installed[i];
 	return -1;

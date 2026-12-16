@@ -18,7 +18,7 @@
 #include "xvirus_bn4.h"
 
 #define BUS 0x08000000u
-#define XROM XROM_BN5_COLONEL_US
+#define XROM XROM_BN5_DS_US
 #define XROM4 XROM_BN4_RED_SUN_US
 
 /* What the records set, by family (BN6's AI index): its placements in the

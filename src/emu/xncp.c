@@ -123,7 +123,7 @@ bool xncp_install(void) {
 	installed = false;
 	const XProgram *p = xprogram_soult();
 	if (!emu_ready() || !R.data || !R.layout || !R.layout->navicust_programs || !R.layout->navicust_codes || !R.layout->navicust_names) return true;
-	if (!XR[XROM_BN5_COLONEL_US].data) return true;   /* (BN6 alone: its 48 numbers as they are) */
+	if (!XR[XROM_BN5_DS_US].data) return true;   /* (BN6 alone: its 48 numbers as they are) */
 	if (!p) return fail("BN5's record of SoulT+1 does not read as one", 0);
 	uint32_t records = BUS + R.layout->navicust_programs, codes = BUS + R.layout->navicust_codes, names = BUS + R.layout->navicust_names;
 	if (emu_read32(BN6_NCP_EFFECTS_REF) == AT_EFFECTS) return installed = true;   /* (ours already: a core written twice) */

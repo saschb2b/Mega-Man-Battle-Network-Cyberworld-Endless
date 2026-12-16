@@ -8,7 +8,7 @@ caption: ToadMan's title card
 infobox:
   Kind: Guardian
   Game: Battle Network 5
-  ROM needed: BN6's, and Battle Network 5: Team Colonel (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
   Card: Maestro of the Marsh
   Guards: [[End_Area]], for [[Seaside_Area]]
   Acts: 1 and 2; the deep acts' pool

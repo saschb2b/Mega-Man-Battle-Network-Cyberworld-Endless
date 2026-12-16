@@ -110,7 +110,8 @@ static void bystanders_check(void) {
  * its guardians (standing, striking: liberation_look.c) and BN5's map
  * objects (their animations as blockers.c and director_dark.c play them) */
 static void liberation_check(void) {
-	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_OLDER_LAST; ++navi) {
+	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_TEAM_LAST; ++navi) {
+		if (!guardian_older(navi) && (!guardian_team(navi) || !guardian_older_sprite(navi))) continue;
 		int slot = xnavi_mate(0, guardian_older_sprite(navi));
 		if (slot < 0) continue;
 		Check c = { .list = 6, .index = slot };
@@ -158,7 +159,7 @@ int npc_anims_run(const char *path) {
 	bystanders_check();
 	for (int navi = GUARDIAN_OLDER_FIRST; navi <= GUARDIAN_DARKLOID_LAST; ++navi) guardian_check(navi);
 	for (int k = 0; k < xguardian_bn4_count(); ++k) guardian_check(xguardian_bn4_navi(k));
-	for (int navi = GUARDIAN_NEBULA_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) guardian_check(navi);
+	for (int navi = GUARDIAN_TEAM_FIRST; navi <= GUARDIAN_NEBULA_LAST; ++navi) guardian_check(navi);
 	guardian_check(GUARDIAN_BN5_BASS);
 	guardian_check(GUARDIAN_NEBULA_GREY);
 	liberation_check();

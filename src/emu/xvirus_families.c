@@ -166,7 +166,7 @@ static const XvType cangard_types[] = { { 3, 0x25, XV_TYPE_MOVED } };
 
 const XVirusFamily xvirus_cangard = {
 	.name = "CanGard (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 14,
 	.ai = 32,
 	.first_id = XV_FIRST_ID,
@@ -257,7 +257,7 @@ static const XvSprite handi_sprites[] = {
 
 const XVirusFamily xvirus_handi = {
 	.name = "Handi (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 4,
 	.ai = 33,
 	.first_id = XV_FIRST_ID + XV_VERSIONS,

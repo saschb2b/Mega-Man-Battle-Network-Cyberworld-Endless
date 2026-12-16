@@ -178,10 +178,9 @@ moves briefed from battle data once met in any run ([What MegaMan knows](../meta
 MegaMan knows), the rival record his own (beside BN6's Colonel and
 TomahawkMan, who are other Navis' copies). He stands in his own BN5
 overworld sprite and speaks with his own BN5 face, copied in from the
-player's BN5 ROM as its bystanders are; Team ProtoMan's five, whom Team
-Colonel's ROM draws none of (its lists 6 and 8 a placeholder at their
-numbers, [BN5's battles, records and rewards](../../rom/bn5-battles.md)), stand in a HeelNavi's body and
-speak without a face, as Nebula's two. The battle is BN6's engine's (his
+player's BN5 ROM as its bystanders are. The five Team ProtoMan partners
+also stand and speak in their own [DS sprites and portraits](../../rom/bn5-ds.md#bodies-and-dialogue).
+The battle is BN6's engine's (his
 moved id, Navi AI 32-37, at his version), with the area's boss theme and
 background: no running, his reward rows paying the zenny BN6's guardians
 pay where their row holds their Navi chip. Lost, the run ends as at any
@@ -193,12 +192,9 @@ Navi chip, registered in BN6's chip tables ([The chip registry](../../multirom/c
 registry), as BN6's guardians give theirs: BN5's V1 of him in the first
 three acts, his SP from the fourth (BN5 has no EX: its SP stands where
 BN6's EX and SP do), his V1 where his SP does not play in BN6's battles
-yet; in the folder's code or *. Until the last round it gave a chip of
-his Soul's kind in that place, as BN6 had none of his, and Team
-ProtoMan's still do, their Navi chips not registered yet: one of BN6's
-chips of his Soul's kind (a Recovery chip for Meddy, by the kind of its
-name in BN5), its rarest only where there is nothing else, the same at
-every meeting of the run.
+yet. The letter follows the folder where possible, then * or the chip's
+first code. Team ProtoMan now follows the same rule. All eighteen of
+their Navi chips count in the [Library](../meta/library.md).
 
 ## BN5's Darkloids (25 October 2026)
 

@@ -63,8 +63,8 @@ static void family(FILE *out, int net, int ai, int src_ai, int first, bool summo
 static void families(FILE *out) {
 	for (int ai = 1; ai <= 29; ++ai)
 		if (enemy_id(0, ai, 0) >= 0) family(out, VISIT_BN6, ai, ai, 0, false);
-	for (int ai = 1; XR[XROM_BN5_COLONEL_US].data && ai < 64; ++ai) {
-		const XVirusFamily *f = xvirus_installed(XROM_BN5_COLONEL_US, ai);
+	for (int ai = 1; XR[XROM_BN5_DS_US].data && ai < 64; ++ai) {
+		const XVirusFamily *f = xvirus_installed(XROM_BN5_DS_US, ai);
 		if (f) family(out, VISIT_BN5, f->ai, f->src_ai, f->first_id, f->summoned);
 	}
 	for (int i = 0; XR[XROM_BN4_RED_SUN_US].data && i < xvirus_bn4_count; ++i) {
@@ -120,7 +120,7 @@ static void xforms(FILE *out) {
 }
 
 int encounter_tags_run(const char *path) {
-	if (XR[XROM_BN5_COLONEL_US].data || XR[XROM_BN4_RED_SUN_US].data) {
+	if (XR[XROM_BN5_DS_US].data || XR[XROM_BN4_RED_SUN_US].data) {
 		if (!emu_init(R.data, ROM_SIZE)) return 1;
 		xinstall_core(XVIRUS_FAMILIES, XNAVI_BN5);
 	}

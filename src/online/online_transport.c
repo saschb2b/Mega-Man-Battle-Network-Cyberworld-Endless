@@ -152,7 +152,7 @@ static void sha1_bytes(const char *hex, uint8_t *out) {
 }
 
 uint8_t online_transport_roms(void) {
-	return (uint8_t)((XR[XROM_BN5_COLONEL_US].data ? ONLINE_ROMS_BN5 : 0) | (XR[XROM_BN4_RED_SUN_US].data ? ONLINE_ROMS_BN4 : 0));
+	return (uint8_t)((XR[XROM_BN5_DS_US].data ? ONLINE_ROMS_BN5 : 0) | (XR[XROM_BN4_RED_SUN_US].data ? ONLINE_ROMS_BN4 : 0));
 }
 
 /* PING: the clock the server echoes, and (v13) the round trip measured so
@@ -177,7 +177,7 @@ static bool build_hello(const char *name, const uint8_t identity[ONLINE_IDENTITY
 	online_put32(out + 5, SQUARE_HASH);
 	memcpy(out + 9, R.layout->code, 4);
 	sha1_bytes(R.layout->sha1, out + 13);
-	const XRom *bn5 = &XR[XROM_BN5_COLONEL_US], *bn4 = &XR[XROM_BN4_RED_SUN_US];
+	const XRom *bn5 = &XR[XROM_BN5_DS_US], *bn4 = &XR[XROM_BN4_RED_SUN_US];
 	if (online_transport_roms() & ONLINE_ROMS_BN5) {
 		memcpy(out + 33, bn5->layout->code, 4);
 		sha1_bytes(bn5->layout->sha1, out + 37);

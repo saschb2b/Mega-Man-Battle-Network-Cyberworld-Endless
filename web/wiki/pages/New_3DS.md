@@ -31,7 +31,7 @@ For the Homebrew Launcher, copy `cyberworld-endless.3dsx` to `sdmc:/3ds/` and st
 
 ## ROMs and saves
 
-Put the ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where 3DS players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders; the start then takes a few seconds more, as the game reads and checks them.
+Put the ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where 3DS players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders; the start then takes a few seconds more, as the game reads and checks them.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/3ds/cyberworld-endless/`.
 

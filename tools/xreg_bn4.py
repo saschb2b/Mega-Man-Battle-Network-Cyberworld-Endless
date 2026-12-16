@@ -209,6 +209,10 @@ def rows(r):
                     name(r['bn6'], 'bn6', i) == names['bn4'][x]), 0)
         by5 = next((j for j in range(1, COUNT['bn5']) if names['bn5'][j] == names['bn4'][x] and j in reg and
                     reg[j][1] not in ('SAME', 'ALIAS')), 0)
+        # Keep the existing BN4 SearchMan ids stable. The DS summon has its
+        # own record and attack. BN4's reserved rows remain pending.
+        if x == 230:
+            by5 = 0
         if rx[BN4_CLASS] == 4:
             # (a Program Advance BN6 or the registry has by name is the run's)
             if not by6 and not by5:

@@ -1,6 +1,6 @@
 ---
 title: SciLab Area
-summary: BN5's SciLab Area stands in for Sky Area in about half the runs that come there, with Team Colonel's ROM beside BN6's: green circuits and pale octagon hubs, and TomahawkMan as its guardian in half of those.
+summary: BN5's SciLab Area stands in for Sky Area in about half the runs that come there, with Double Team DS's ROM beside BN6's: green circuits and pale octagon hubs, and TomahawkMan as its guardian in half of those.
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-scilab.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 3; 4 in the [[Endless_Net|endless net]]
   Stands in for: [[Sky_Area]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Hub, Route (Sky Area's)
   Set pieces: Rush's gaps, Link Navi obstacles, purple Mystery Data, arrow lanes, invisible paths
   Guardians' pool: TomahawkMan, NapalmMan; else Sky Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-**SciLab Area** of Battle Network 5 stands in for [[Sky_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Sky Area's stand-in it is a late area: act 3, or act 4 of the endless net.
+**SciLab Area** of Battle Network 5 stands in for [[Sky_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Sky Area's stand-in it is a late area: act 3, or act 4 of the endless net.
 
 ## In a run
 

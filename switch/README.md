@@ -16,7 +16,7 @@ signed title.
   `sdmc:/switch/cyberworld-endless/rom/`, or stays where Switch players
   keep GBA games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file
   name works: the game reads the header and checks the contents.
-- Mega Man Battle Network 5: Team Colonel (USA) and Mega Man Battle
+- Mega Man Battle Network 5: Double Team DS (USA) and Mega Man Battle
   Network 4: Red Sun or Blue Moon (USA), if you have them, go beside BN6's ROM, or in
   any of those folders. Their nets join the runs as on every other system
   (docs/GUIDE.md, What you need).

@@ -1,6 +1,6 @@
 ---
 title: ROM
-summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、あれば北米版のエグゼ5 Team ColonelまたはDouble Team DSとエグゼ4 Red Sun または Blue Moon）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
+summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、あれば北米版のエグゼ5 Double Team DSとエグゼ4 Red Sun または Blue Moon）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
 categories: Setup
 sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
@@ -9,12 +9,12 @@ image: shots/launcher-bn4-line.png
 caption: BN6とBN5はスロットに入り、BN4はまだ空き
 infobox:
   必要: 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』
-  あれば使える: 北米版エグゼ5『Team Colonel』または『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
+  あれば使える: 北米版エグゼ5『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
   形式: 改造していない`.gba`（8 MiB）または`.nds`（32 MiB）
   確かめ方: SHA-1
   同梱: なし。プレイヤー自身のもの
 ---
-**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。必要なのは1本、北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』の、自分のカートリッジから吸い出した改造していない`.gba`ファイル。北米版エグゼ5『Battle Network 5: Team Colonel』または『Double Team DS』と北米版エグゼ4『Battle Network 4: Red Sun』または『Blue Moon』は、あれば使います。プロジェクトのダウンロードにもページにも、ROMは入っていません。
+**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。必要なのは1本、北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』の、自分のカートリッジから吸い出した改造していない`.gba`ファイル。北米版エグゼ5『Battle Network 5: Double Team DS』または『Double Team DS』と北米版エグゼ4『Battle Network 4: Red Sun』または『Blue Moon』は、あれば使います。プロジェクトのダウンロードにもページにも、ROMは入っていません。
 
 日本版の『ロックマンエグゼ6 電脳獣グレイガ』『電脳獣ファルザー』には、まだ対応していません。ゲーム内の文章は、北米版の英語のままです。
 
@@ -23,7 +23,6 @@ infobox:
 | ゲーム | 必要 | ゲームコード | SHA-1 |
 | --- | --- | --- | --- |
 | 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』 | はい | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
-| 北米版エグゼ5『Mega Man Battle Network 5: Team Colonel』 | いいえ | `BRKE` | `5f472f78d8de2df01d5039e045c043cb40969a39` |
 | 北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』 | いいえ | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
 | 北米版エグゼ4『Mega Man Battle Network 4: Red Sun』 | いいえ | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
 | 北米版エグゼ4『Mega Man Battle Network 4: Blue Moon』 | いいえ | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |

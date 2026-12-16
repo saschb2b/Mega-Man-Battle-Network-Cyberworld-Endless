@@ -23,7 +23,7 @@ bool director_dev_xrecord(const char *spec) {
 		return false;
 	}
 	Encounter e = D.next;
-	int what = 0, why = xbattle_encounter(XROM_BN5_COLONEL_US, addr, (XScale){ up, 5 }, &e, &what);
+	int what = 0, why = xbattle_encounter(XROM_BN5_DS_US, addr, (XScale){ up, 5 }, &e, &what);
 	if (why != XB_FIGHTABLE) {
 		printf("xrecord: BN5's record %08X is not fought in BN6's engine: %s (%#x)\n", addr, why_name(why), what);
 		return false;

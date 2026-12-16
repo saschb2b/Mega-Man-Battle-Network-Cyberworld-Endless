@@ -122,13 +122,13 @@ static void copy_in(int xrom, int navi) {
  * copied decompressed), the free Gregar number it is listed at, whether
  * its palette is turned purple, and its list there where not 7 */
 static const struct { int xrom; uint8_t index, slot; bool purple; uint8_t list; bool one_bank; } objects[XOBJ_COUNT] = {
-	[XOBJ_DARK_FLAME] = { XROM_BN5_COLONEL_US, 0x68, 0xA0, true },   /* Nebula Area 6's flames of darkness (compressed) */
-	[XOBJ_CUBE] = { XROM_BN5_COLONEL_US, 0x01, 0x92, false },        /* ACDC Area's Security Cubes */
-	[XOBJ_DARK_WALL] = { XROM_BN5_COLONEL_US, 0x5D, 0x8A, false },   /* Nebula Area 6's and End Area 5's walls of dark flames (compressed) */
-	[XOBJ_DARK_HOLE] = { XROM_BN5_COLONEL_US, 0x69, 0x87, false, 0, true },   /* the dark holes of Nebula Areas 1, 3, 4 and 6 and Undernet 2 */
-	[XOBJ_BRUTE] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE, 0x21, false, 6 },       /* a mission's guardians as its board shows them (list 6) */
-	[XOBJ_HAWK] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE + 1, 0x3F, false, 6 },
-	[XOBJ_BLADIA] = { XROM_BN5_COLONEL_US, BN5_LIB_GUARD_SPRITE + 2, 0x50, false, 6 },
+	[XOBJ_DARK_FLAME] = { XROM_BN5_DS_US, 0x68, 0xA0, true },   /* Nebula Area 6's flames of darkness (compressed) */
+	[XOBJ_CUBE] = { XROM_BN5_DS_US, 0x01, 0x92, false },        /* ACDC Area's Security Cubes */
+	[XOBJ_DARK_WALL] = { XROM_BN5_DS_US, 0x5D, 0x8A, false },   /* Nebula Area 6's and End Area 5's walls of dark flames (compressed) */
+	[XOBJ_DARK_HOLE] = { XROM_BN5_DS_US, 0x69, 0x87, false, 0, true },   /* the dark holes of Nebula Areas 1, 3, 4 and 6 and Undernet 2 */
+	[XOBJ_BRUTE] = { XROM_BN5_DS_US, BN5_LIB_GUARD_SPRITE, 0x21, false, 6 },       /* a mission's guardians as its board shows them (list 6) */
+	[XOBJ_HAWK] = { XROM_BN5_DS_US, BN5_LIB_GUARD_SPRITE + 1, 0x3F, false, 6 },
+	[XOBJ_BLADIA] = { XROM_BN5_DS_US, BN5_LIB_GUARD_SPRITE + 2, 0x50, false, 6 },
 };
 
 static struct { bool ready; uint32_t sprite[XOBJ_COUNT]; } O;
@@ -239,7 +239,7 @@ int xnavi_object(int which) {
 		if (O.sprite[k] && emu_read32(BUS + list_entry(own, LIST_OBJECTS, objects[k].slot)) != O.sprite[k]) { memset(&O, 0, sizeof O); break; }
 	if (!O.ready) {
 		O.ready = true;
-		xnavi_slot(XROM_BN5_COLONEL_US, 0, 0);   /* (the Navis first: their place stays the same in every session) */
+		xnavi_slot(XROM_BN5_DS_US, 0, 0);   /* (the Navis first: their place stays the same in every session) */
 		for (int k = 0; k < XOBJ_COUNT; ++k)
 			if (XR[objects[k].xrom].data && XR[objects[k].xrom].layout->sprite_lists) object_in(k, own);
 	}
@@ -304,7 +304,7 @@ static const uint8_t mate_slots[XNAVI_MATES] = { 0x07, 0x28, 0x29, 0x31, 0x35 };
 _Static_assert(XNAVI_MATES * MATE_ROOM <= FREE_LIB_TEAM_END - FREE_LIB_TEAM, "the teammates past their room (free_space.h)");
 
 int xnavi_mate(int k, int navi) {
-	const int xrom = XROM_BN5_COLONEL_US;
+	const int xrom = XROM_BN5_DS_US;
 	if (k < 0 || k >= XNAVI_MATES || !XR[xrom].data || !XR[xrom].layout->sprite_lists || !R.data || !R.layout || !R.layout->sprite_lists) return -1;
 	uint32_t own = R.layout->sprite_lists, lists = XR[xrom].layout->sprite_lists;
 	uint32_t empty = get32(R.data + list_entry(own, LIST_NAVIS, EMPTY_SPRITE)), black = get32(R.data + list_entry(own, LIST_FACES, EMPTY_FACE));

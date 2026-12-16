@@ -12,7 +12,7 @@
 #define READ_MAX 0x20000u   /* a sprite in the core's free space read to here at most (the largest battle sprite is under it) */
 
 uint32_t xd_sprite_crc(int game, uint32_t list_offset, uint32_t number) {
-	int other = game == 4 ? XROM_BN4_RED_SUN_US : XROM_BN5_COLONEL_US;   /* (the guest's game: BN5's, or BN4's) */
+	int other = game == 4 ? XROM_BN4_RED_SUN_US : XROM_BN5_DS_US;   /* (the guest's game: BN5's, or BN4's) */
 	const uint8_t *rom = game == 6 ? R.data : XR[other].data;
 	const XRomLayout *x = game == 6 ? NULL : XR[other].layout;
 	uint32_t lists = game == 6 ? (R.layout ? R.layout->sprite_lists : 0) : (x ? x->sprite_lists : 0);

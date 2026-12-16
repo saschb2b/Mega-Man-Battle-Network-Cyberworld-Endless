@@ -8,7 +8,7 @@ caption: ウラインターネットでのカード
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（ネビュラ）
-  必要なROM: エグゼ6と、北米版エグゼ5（Team Colonel）
+  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
   カード: Talon of Nebula
   守るエリア: ウラインターネットとグレイブヤードの幕
   幕: 5と6だけ

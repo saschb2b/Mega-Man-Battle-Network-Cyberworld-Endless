@@ -14,14 +14,13 @@
     },
     {
       "id": "bn5",
-      "label": "Mega Man Battle Network 5: Team Colonel or Double Team DS (USA) ROM (.gba or .nds)",
+      "label": "Mega Man Battle Network 5: Double Team DS (USA) ROM (.nds)",
       "help": "Optional: BN5's net areas, viruses and Navis join your runs.",
       "role": "dlc",
       "optional": true,
-      "formats": [{ "type": "file", "extensions": ["gba", "nds", "zip"] }],
-      "check": { "ids": ["BRKE", "A5TE"] },
+      "formats": [{ "type": "file", "extensions": ["nds", "zip"] }],
+      "check": { "ids": ["A5TE"] },
       "dumps": [
-        { "name": "Team Colonel (USA)", "size": 8388608, "crc32": "a552f683" },
         { "name": "Double Team DS (USA)", "size": 33554432, "crc32": "16f03f13" }
       ]
     },

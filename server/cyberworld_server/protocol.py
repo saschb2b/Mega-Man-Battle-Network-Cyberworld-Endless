@@ -98,7 +98,7 @@ class ProtocolError(Exception):
 
 def read_hello(data):
     """HELLO checked: its name, guest key, channel, the ROMs its game has
-    (protocol.json's roms_bn5 bit where BN5 Team Colonel's identity came,
+    (protocol.json's roms_bn5 bit where BN5 Double Team DS's identity came,
     roms_bn4 where BN4's did, v17; roms_one_extra where its system
     reads one game's ROM beside BN6's at most, the channel's hello_one_extra
     bit, v18: pass_full)
@@ -126,11 +126,9 @@ def read_hello(data):
         raise ProtocolError("Square generation mismatch", 3)
     if rom != SPEC["rom_code"].encode() or digest.hex() != SPEC["rom_sha1"]:
         raise ProtocolError("BN6 identity mismatch", 4)
-    # (BN5's: all zeros, or the matching code and hash of either US cartridge)
+    # (BN5's: all zeros, or the code and hash of Double Team DS (USA))
     bn5 = any(rom5) or any(digest5)
-    if bn5 and (rom5, digest5.hex()) not in (
-            (SPEC["bn5_code"].encode(), SPEC["bn5_sha1"]),
-            (SPEC["bn5_ds_code"].encode(), SPEC["bn5_ds_sha1"])):
+    if bn5 and (rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]):
         raise ProtocolError("BN5 identity mismatch", 15)
     # (BN4's, v17: the same, either US edition or none)
     bn4 = any(rom4) or any(digest4)
@@ -162,7 +160,7 @@ def hello_version(data):
 
 def full_set(roms):
     """Whether a session's ROMs (HELLO's bits, as read_hello keeps them) are
-    the full set: every bit of protocol.json's roms_full, BN5 Team Colonel's
+    the full set: every bit of protocol.json's roms_full, BN5 Double Team DS's
     and BN4's (v17; BN6's identity every session has). The Square is every game's;
     the Arena, Trade Central and the week's posts take the full set, and
     refuse a session without it with NOTICE notice_pass (docs/online/netpass.md,
@@ -337,7 +335,7 @@ def chip_bn4(chip):
     """A chip only a game with BN4's ROM holds (v17): BN4's own ids,
     from protocol.json's bn4_chip_first (src/core/xchips_registry.h's
     XREG4_PACK_FIRST); BN4's chips of a name BN6 or BN5 has are theirs."""
-    return chip >= SPEC["bn4_chip_first"]
+    return chip >= SPEC["bn4_chip_first"] and not SPEC["bn5_team_first"] <= chip <= SPEC["bn5_team_last"]
 
 
 def read_trade(data):

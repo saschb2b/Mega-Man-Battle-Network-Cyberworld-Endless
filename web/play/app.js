@@ -21,12 +21,11 @@ const DATA = '/cyberworld-endless', ROM_DIR = DATA + '/rom';
 const JA = LANG === 'ja';
 const ROMS = {
 	bn6: { code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', tag: JA ? '北米版 BN6 Cybeast Gregar' : 'BN6 Cybeast Gregar (USA)', named: 'BN6 Gregar' },
-	bn5: { code: 'BRKE', sha1: '5f472f78d8de2df01d5039e045c043cb40969a39', file: 'bn5c.gba', tag: JA ? '北米版 BN5 Team Colonel' : 'BN5 Team Colonel (USA)', named: 'BN5 Team Colonel or Double Team DS', version: 'Team Colonel' },
+	bn5: { code: 'A5TE', size: 32 * 1024 * 1024, sha1: '251ac54ed93e680a64b2fc51f2b806d6b768acfc', file: 'bn5ds.nds', tag: JA ? '北米版 BN5 Double Team DS' : 'BN5 Double Team DS (USA)', named: 'BN5 Double Team DS', version: 'Double Team DS' },
 	bn4: { code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', tag: JA ? '北米版 BN4 Red Sun' : 'BN4 Red Sun (USA)', named: 'BN4 Red Sun or Blue Moon', version: 'Red Sun' },
 };
-const DOUBLE_TEAM = { code: 'A5TE', size: 32 * 1024 * 1024, sha1: '251ac54ed93e680a64b2fc51f2b806d6b768acfc', file: 'bn5ds.nds', tag: JA ? '北米版 BN5 Double Team DS' : 'BN5 Double Team DS (USA)', version: 'Double Team DS' };
 const BLUE_MOON = { code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', tag: JA ? '北米版 BN4 Blue Moon' : 'BN4 Blue Moon (USA)', version: 'Blue Moon' };
-function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : id === 'bn5' ? [ROMS.bn5, DOUBLE_TEAM] : [ROMS[id]]; }
+function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : [ROMS[id]]; }
 const SHOW_BN4 = new URLSearchParams(location.search).get('dev') === 'showbn4';
 // Battle Network 6's and 5's other versions, by their game code: a player
 // who has one is told which it is (on the Japanese page in Japanese, the
@@ -37,11 +36,12 @@ const OTHERS = JA ? {
 	BR6J: '日本版『ロックマンエグゼ6 電脳獣ファルザー』です。必要なのは北米版の BN6 Cybeast Gregar',
 	BR5P: '欧州版の Cybeast Gregar です。必要なのは北米版',
 	BR5J: '日本版『ロックマンエグゼ6 電脳獣グレイガ』です。必要なのは北米版の BN6 Cybeast Gregar',
-	BRBE: 'BN5 Team ProtoMan です。必要なのは北米版の Team Colonel または Double Team DS',
-	BRBP: '欧州版の Team ProtoMan です。必要なのは北米版の Team Colonel または Double Team DS',
-	BRBJ: '日本版『ロックマンエグゼ5 チーム オブ ブルース』です。BN5 は北米版の Team Colonel または Double Team DS',
-	BRKP: '欧州版の Team Colonel です。必要なのは北米版',
-	BRKJ: '日本版『ロックマンエグゼ5 チーム オブ カーネル』です。BN5 は北米版の Team Colonel または Double Team DS',
+	BRKE: 'BN5 Team Colonel です。必要なのは北米版の Double Team DS',
+	BRBE: 'BN5 Team ProtoMan です。必要なのは北米版の Double Team DS',
+	BRBP: '欧州版の Team ProtoMan です。必要なのは北米版の Double Team DS',
+	BRBJ: '日本版『ロックマンエグゼ5 チーム オブ ブルース』です。BN5 は北米版の Double Team DS',
+	BRKP: '欧州版の Team Colonel です。必要なのは北米版の Double Team DS',
+	BRKJ: '日本版『ロックマンエグゼ5 チーム オブ カーネル』です。BN5 は北米版の Double Team DS',
 	B4BJ: '日本版『ロックマンエグゼ4 トーナメント ブルームーン』です。必要なのは北米版',
 	B4WJ: '日本版『ロックマンエグゼ4 トーナメント レッドサン』です。必要なのは北米版',
 } : {
@@ -50,17 +50,18 @@ const OTHERS = JA ? {
 	BR6J: 'Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)',
 	BR5P: 'BN6 Cybeast Gregar (Europe), not the USA version',
 	BR5J: 'Rockman EXE 6 Gregar (Japan), not the USA version',
-	BRBE: 'BN5 Team ProtoMan, not Team Colonel',
-	BRBP: 'BN5 Team ProtoMan (Europe), not Team Colonel (USA)',
-	BRBJ: 'Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)',
-	BRKP: 'BN5 Team Colonel (Europe), not the USA version',
-	BRKJ: 'Rockman EXE 5 Team of Colonel (Japan), not the USA version',
+	BRKE: 'BN5 Team Colonel, choose Double Team DS (USA)',
+	BRBE: 'BN5 Team ProtoMan, choose Double Team DS (USA)',
+	BRBP: 'BN5 Team ProtoMan (Europe), choose Double Team DS (USA)',
+	BRBJ: 'Rockman EXE 5 Team of Blues (Japan), choose Double Team DS (USA)',
+	BRKP: 'BN5 Team Colonel (Europe), choose Double Team DS (USA)',
+	BRKJ: 'Rockman EXE 5 Team of Colonel (Japan), choose Double Team DS (USA)',
 	B4BJ: 'Rockman EXE 4 Blue Moon (Japan), not the USA version',
 	B4WJ: 'Rockman EXE 4 Red Sun (Japan), not the USA version',
 };
 // (each named where its game is offered: BN4's while BN4's is)
 const OTHER_OF = (code) => code.startsWith('B4') ? 'bn4' : /^BR[BK]/.test(code) ? 'bn5' : 'bn6';
-// "not BN6 Gregar or BN5 Team Colonel", the games offered named
+// "not BN6 Gregar or BN5 Double Team DS", the games offered named
 function otherGame() {
 	const names = Object.keys(ROMS).filter(offered).map((id) => ROMS[id].named);
 	if (JA) return names.join(' でも ') + ' でもありません';
@@ -258,7 +259,7 @@ function offer(note) {
 
 const FACES = {   // the label's mugshot: sprite list 8 (src/launcher/launcher_art.c, docs/rom/)
 	bn6: { lists: 0x031CC4, face: 0x37 },   // MegaMan
-	bn5: { lists: 0x03272C, face: 0x45 },   // Colonel
+	bn5: { offset: 0x46FE00 },   // Colonel
 	bn4: { lists: 0x02793C, face: 0x61 },   // Duo (src/emu/bn4.h's BN4_MUGSHOT_FACE)
 };
 const drawn = {};
@@ -273,13 +274,12 @@ function showCart(id) {
 	if (!here || drawn[id]) return;
 	drawn[id] = true;
 	if (id !== 'bn6') {
-		cart.classList.toggle('double-team', rom === DOUBLE_TEAM);
 		cart.classList.toggle('blue-moon', rom === BLUE_MOON);
-		cart.querySelector('.sub').textContent = rom === DOUBLE_TEAM ? 'DS' : id === 'bn5' ? 'Colonel' : rom.version;
+		cart.querySelector('.sub').textContent = id === 'bn5' ? 'DS' : rom.version;
 		cart.querySelector('.caption').textContent = rom.version + (JA ? '（北米版）' : ' (USA)');
 	}
 	try {
-		const art = rom === DOUBLE_TEAM ? { offset: 0x46FE00 } : rom === BLUE_MOON ? { ...FACES.bn4, lists: 0x027940 } : FACES[id];
+		const art = rom === BLUE_MOON ? { ...FACES.bn4, lists: 0x027940 } : FACES[id];
 		face(Module.FS.readFile(ROM_DIR + '/' + rom.file), art, cart.querySelector('canvas'));
 	} catch (e) { /* (a label without its face) */ }
 }
@@ -398,7 +398,7 @@ async function sha1(bytes) {
 // Limit staging to ordinary single-game archives. The engine's ZIP reader
 // extracts the first .gba or .nds into temporary memory, outside of saved data.
 async function unpack(file) {
-	if (file.size > DOUBLE_TEAM.size + ROM_SIZE) return null;
+	if (file.size > ROMS.bn5.size + ROM_SIZE) return null;
 	const FS = Module.FS, zip = '/tmp/cw-rom.zip', gba = '/tmp/cw-rom.gba';
 	try {
 		FS.writeFile(zip, new Uint8Array(await file.arrayBuffer()));
@@ -421,7 +421,7 @@ async function checkRom(file) {
 	const head = new Uint8Array(await file.slice(0, 0xB0).arrayBuffer());
 	if (head.length < 0xB0) return { why: W.notGba, reason: 'other-game' };
 	const ds = String.fromCharCode(...head.subarray(12, 16));
-	const code = ds === DOUBLE_TEAM.code ? ds : String.fromCharCode(...head.subarray(0xAC, 0xB0));
+	const code = ds === ROMS.bn5.code ? ds : String.fromCharCode(...head.subarray(0xAC, 0xB0));
 	const id = Object.keys(ROMS).find((k) => offered(k) && editions(k).some((r) => r.code === code));
 	const other = OTHERS[code] && offered(OTHER_OF(code)) ? OTHERS[code] : null;
 	if (!id) return { slot: other && OTHER_OF(code), why: other || otherGame(), reason: other ? 'version' : 'other-game' };
@@ -432,7 +432,7 @@ async function checkRom(file) {
 	if ((await sha1(bytes)) !== rom.sha1) return { slot: id, why: changed, reason: 'changed' };
 	if (kept(id)) return { id, duplicate: true };
 	// (BN6's in place of any .gba but the extra ROMs': the page kept one ROM before)
-	const FS = Module.FS, extra = (name) => Object.keys(ROMS).some((k) => k !== 'bn6' && editions(k).some((r) => r.file === name));
+	const FS = Module.FS, extra = (name) => name === 'bn5c.gba' || Object.keys(ROMS).some((k) => k !== 'bn6' && editions(k).some((r) => r.file === name));
 	for (const name of FS.readdir(ROM_DIR))
 		if (name === rom.file || (id === 'bn6' && /\.gba$/i.test(name) && !extra(name))) FS.unlink(ROM_DIR + '/' + name);
 	FS.writeFile(ROM_DIR + '/' + rom.file, bytes);

@@ -8,7 +8,7 @@ caption: Meddy in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Team Colonel (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
   Card: Nurse of the Old Net
   Guards: [[End_Area]], for [[Seaside_Area]]
   Acts: From 2, in her partner's area; the deep acts' pool
@@ -20,10 +20,10 @@ infobox:
   Act 6: 1500 (V3)
   Later cycles: 1800 (SP)
   Soul: MeddySoul
-  Navi chip: A Recovery chip of BN6's
+  Navi chip: Meddy or Meddy SP
   Since: {{v|0.24.0}}
 ---
-**Meddy** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Team Colonel's ROM]] she can stand as a [[Guardians|guardian]] in the place of her Team Colonel partner, [[ToadMan]], at the end of an act that [[End_Area]] dresses. Her title card calls her "Nurse of the Old Net", and beaten she gives MeddySoul, a Soul that Team Colonel's MegaMan never had.
+**Meddy** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Double Team DS's ROM]] she can stand as a [[Guardians|guardian]] in the place of her Team Colonel partner, [[ToadMan]], at the end of an act that [[End_Area]] dresses. Her title card calls her "Nurse of the Old Net", and beaten she gives MeddySoul, a Soul that Team Colonel's MegaMan never had.
 
 ## Where she guards
 
@@ -43,7 +43,7 @@ She is taken as every Navi of another game is: the lowest of V1 to V3 whose HP r
 ## Behavior
 
 - **The battle.** She fights in BN6's battle engine: her BN5 battle code moved over and held against BN5's own battle frame by frame. So every Cross, Soul, Beast Out and DarkChip of the run comes into it, under the area's boss theme. Her attacks and their damage are BN5's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them; in battle she carries BN5's own name for the version.
-- **On the net.** Team Colonel's ROM draws nothing of her on the net, so on the arena she stands in a HeelNavi's body and speaks without a face. In battle she is herself.
+- **On the net.** The field sprite and portrait come from Double Team DS.
 - **Her words.** BN5's text is never copied: she speaks lines written for this game, chosen by her record with MegaMan. At a first meeting: "Oh my, you look unwell! Time for your treatment!"
 - **The net's rumor.** Before a first battle, a bystander on the act's first layer passes on her name and one line: "her medicine is no cure!"
 
@@ -60,7 +60,7 @@ Beaten, she leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
-| A chip | A Recovery chip of BN6's, as her own Navi chip is not in BN6's tables yet; the same at every meeting of the run |
+| A chip | Meddy in acts 1–3, Meddy SP from act 4 |
 | MeddySoul | Unites with a Recovery chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
@@ -80,6 +80,6 @@ MeddySoul's charged shot is a capsule bomb. What it adds: two capsules on the Cu
 
 ## Gallery
 
-![On her arena, in a HeelNavi's body](shots/team-meddy-map.png)
+![Meddy on her arena in ACDC Area](shots/team-meddy-map.png)
 ![MegaMan in MeddySoul](shots/soul-meddy.png)
 ![MeddySoul's capsules on the Custom screen](shots/soul-meddy-capsules.png)

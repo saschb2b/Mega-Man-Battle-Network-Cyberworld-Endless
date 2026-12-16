@@ -361,7 +361,7 @@ static bool pull_make(uint8_t out[PULL_SIZE]) {
 		0xBD10,         /* +40 pop {r4,pc} */
 		0x46C0,         /* +42 nop */
 	};
-	const uint8_t *bn5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *bn5 = XR[XROM_BN5_DS_US].data;
 	memset(out, 0, PULL_SIZE);
 	for (int i = 0; i < PULL_CODE / 2; ++i) put16(out + 2 * i, code[i]);
 	put32(out + PULL_LIT, XP_PULL + PULL_TABLE);
@@ -381,7 +381,7 @@ static bool pull_make(uint8_t out[PULL_SIZE]) {
 
 /* BN5's branch as this makes it again: its kind's test and its first and last instructions */
 static bool pull_bn5_ok(void) {
-	const uint8_t *bn5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *bn5 = XR[XROM_BN5_DS_US].data;
 	pull_rows = get32(bn5 + (BN5_PULL_ROWS - BUS));
 	return get16(bn5 + (BN5_STEP_PULL - BUS)) == 0x6D68 && get16(bn5 + (BN5_STEP_PULL - BUS) + 0x40) == 0xBD10 &&
 		get16(bn5 + (BN5_STEP_PULL - BUS) - 0x2C) == 0x2803 && pull_rows && pull_rows < 0x00100000u &&
@@ -482,7 +482,7 @@ static bool flags_ref_ok(void) {
 
 /* BN5's lava's, sea's and magnet panel's words */
 static void flags_bn5(void) {
-	const uint8_t *bn5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *bn5 = XR[XROM_BN5_DS_US].data;
 	flags_base();
 	put32(flags + 4 * XPANEL_LAVA, get32(bn5 + (BN5_PANEL_FLAGS_OF - BUS) + 4 * BN5_PANEL_LAVA));
 	put32(flags + 4 * XPANEL_SEA, get32(bn5 + (BN5_PANEL_FLAGS_OF - BUS) + 4 * BN5_PANEL_SEA));
@@ -553,7 +553,7 @@ static void install_bn5(void) {
 	const char *why = !sites_ok() ? "a hook's site" : !flags_ref_ok() ? "the flags' literal" : !cool_own ? "the element hit's tests"
 		: !bonus_own ? "the panel bonus's tests" : !tables_free() || !free_at(XP_STUB, XP_STUB + STUB_SIZE) || !free_at(XP_PULL, XP_PULL + PULL_SIZE)
 		? "its free space" : !pull_bn5_ok() ? "BN5's pull" : !stub_make(stub) || !cool_make(cool) || !pull_make(pull) ? "its code"
-		: !xpanels_look_stage(XROM_BN5_COLONEL_US) ? "their look" : NULL;
+		: !xpanels_look_stage(XROM_BN5_DS_US) ? "their look" : NULL;
 	if (why) {
 		fprintf(stderr, "xpanels: BN5's lava, sea and magnet panel not in BN6's engine: %s is not as expected\n", why);
 		return;
@@ -590,6 +590,6 @@ void xpanels_install(int xrom) {
 	static bool done[XROM_COUNT];
 	if (xrom < 0 || xrom >= XROM_COUNT || done[xrom] || !XR[xrom].data || !R.data || !emu_ready()) return;
 	done[xrom] = true;
-	if (xrom == XROM_BN5_COLONEL_US) install_bn5();
+	if (xrom == XROM_BN5_DS_US) install_bn5();
 	else if (xrom == XROM_BN4_RED_SUN_US) install_bn4();
 }

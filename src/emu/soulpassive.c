@@ -89,7 +89,7 @@ static HookAct reapply(HookRegs *r, void *user) { (void)user; return passive(r, 
 /* each Soul's routine in BN5's table `table5`, moved (0 for a mov pc,lr alone; ColonelSoul's ready, which the recipe
  * leaves, tools/xsoul.py's UNITS; 0 for one not moved: Team ProtoMan's GyroSoul's and SearchSoul's until theirs are) */
 static void souls_of(uint32_t table5, uint32_t out[SOULS]) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	for (int k = 0; k < SOULS; ++k) {
 		uint32_t e = get32(b5 + (table5 - BUS) + 4u * (uint32_t)(SOUL_FIRST + k));
 		out[k] = get16(b5 + ((e & ~1u) - BUS)) == BN5_THUMB_RETURN ? 0 : soulcode_moved(e);

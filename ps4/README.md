@@ -18,7 +18,7 @@ cannot be a signed title.
   reaches it), or stays on a USB drive: `/mnt/usb0/roms/gba`,
   `/mnt/usb0/gba` or the drive's top. Any file name works: the game reads
   the header and checks the contents.
-- Mega Man Battle Network 5: Team Colonel (USA) and Mega Man Battle
+- Mega Man Battle Network 5: Double Team DS (USA) and Mega Man Battle
   Network 4: Red Sun or Blue Moon (USA), if you have them, go beside BN6's ROM, or in
   any of those folders.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in

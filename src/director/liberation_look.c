@@ -104,7 +104,7 @@ int lib_look_mission(int biome, int act) {
 int lib_look_area(int mission) {
 	for (int k = 0; k < XAREAS_MAX; ++k) {
 		const NetAreaDef *d = net_area_def(NET_AREAS + k);
-		if (d && d->xrom == 1 + XROM_BN5_COLONEL_US && d->group == BN5_LIB_MAP_GROUP && d->number == mission - 1) return NET_AREAS + k;
+		if (d && d->xrom == 1 + XROM_BN5_DS_US && d->group == BN5_LIB_MAP_GROUP && d->number == mission - 1) return NET_AREAS + k;
 	}
 	return -1;
 }
@@ -112,14 +112,14 @@ int lib_look_area(int mission) {
 /* (whether `area` is one of the nine maps) */
 static bool board_area(int area) {
 	const NetAreaDef *d = area >= NET_AREAS ? net_area_def(area) : NULL;
-	return d && d->xrom == 1 + XROM_BN5_COLONEL_US && d->group == BN5_LIB_MAP_GROUP;
+	return d && d->xrom == 1 + XROM_BN5_DS_US && d->group == BN5_LIB_MAP_GROUP;
 }
 
 
 /* The looks and their tiles, from mission 1's record (the same in all
  * nine): false where BN5's ROM is not there or not as mapped */
 static bool read_looks(void) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	if (!x->data) return false;
 	K.rom = x->data;
 	uint32_t rec = rom32(BN5_LIB_MISSIONS + 0x0C + 4 * BN5_LIB_PTR_LOOK);

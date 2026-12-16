@@ -19,7 +19,7 @@
 #include "xvirus.h"
 
 #define BUS 0x08000000u
-#define XROM XROM_BN5_COLONEL_US
+#define XROM XROM_BN5_DS_US
 
 static const char *why_text(int why) {
 	static const char *const text[] = { "fightable", "no record", "a story's battle (byte 7)", "a Navi of BN5's", "a virus family BN6 lacks",
@@ -193,7 +193,7 @@ static int rolls_report(FILE *out, int area) {
 
 int xrecords_report_run(const char *path) {
 	if (!XR[XROM].data) {
-		fprintf(stderr, "xrecords: BN5 Team Colonel's ROM is not beside BN6's\n");
+		fprintf(stderr, "xrecords: BN5 Double Team DS's ROM is not beside BN6's\n");
 		return 2;
 	}
 	/* (the families, fields and Navis a run's core has, the engine's objects they run before them: installed as it starts) */

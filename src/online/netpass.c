@@ -10,7 +10,7 @@
 /* the full set: every game this build supports for online play */
 static const NetPassGame set[] = {
 	{ "BN6", "Cybeast Gregar", 0, -1 },
-	{ "BN5", "BN5", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US },
+	{ "BN5", "BN5", ONLINE_ROMS_BN5, XROM_BN5_DS_US },
 	{ "BN4", "BN4", ONLINE_ROMS_BN4, XROM_BN4_RED_SUN_US },   /* (protocol v17, the owner's call of 9 November 2026) */
 };
 #define SET_GAMES ((int)(sizeof set / sizeof *set))
@@ -18,9 +18,8 @@ static const NetPassGame set[] = {
 int netpass_games(void) { return SET_GAMES; }
 
 const NetPassGame *netpass_game(int i) {
-	static const NetPassGame ds = { "BN5", "Double Team DS", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US };
-	static const NetPassGame gba = { "BN5", "Team Colonel", ONLINE_ROMS_BN5, XROM_BN5_COLONEL_US };
-	if (i == 1 + XROM_BN5_COLONEL_US && XR[XROM_BN5_COLONEL_US].data) return xrom_double_team() ? &ds : &gba;
+	static const NetPassGame ds = { "BN5", "Double Team DS", ONLINE_ROMS_BN5, XROM_BN5_DS_US };
+	if (i == 1 && XR[XROM_BN5_DS_US].data) return &ds;
 	return i >= 0 && i < SET_GAMES ? &set[i] : NULL;
 }
 
@@ -79,6 +78,7 @@ bool netpass_peer_has(uint8_t roms, NetStamp stamp) {
 
 /* (the bit of the game whose ROM chip `id` takes, 0 for one of BN6's) */
 static uint8_t chip_game(unsigned id) {
+	if (id >= ONLINE_BN5_TEAM_FIRST && id <= ONLINE_BN5_TEAM_LAST) return ONLINE_ROMS_BN5;
 	if (id >= ONLINE_BN4_CHIP_FIRST) return ONLINE_ROMS_BN4;
 	return id > ONLINE_BN6_CHIP_LAST || BN6_CHIP_BLANK(id) ? ONLINE_ROMS_BN5 : 0;
 }

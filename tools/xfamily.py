@@ -65,7 +65,7 @@ import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 ROOT = X.ROOT
 WORK = os.path.join(ROOT, '.build', 'xfamily')
-SHA1 = {'bn6.gba': X.BN6_SHA1, 'bn5.gba': '5f472f78d8de2df01d5039e045c043cb40969a39'}
+SHA1 = {'bn6.gba': X.BN6_SHA1, 'bn5.nds': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn5.gba': '5f472f78d8de2df01d5039e045c043cb40969a39'}
 SEED = 15
 FAMILY_AI, FIRST_ID = 32, 0x200
 DISPATCH_T3 = 0xD2             # its attack's type in BN6: the second-level dispatch's of the third kind (XV_T3_DISPATCH),
@@ -98,7 +98,7 @@ def find_roms():
     want = {name: sha for name, sha in SHA1.items() if not os.path.exists(os.path.join(rom, name))}
     for name in sorted(os.listdir(X.ROM_DIR)) if want else []:
         path = os.path.join(X.ROM_DIR, name)
-        if name.lower().endswith('.gba') and os.path.isfile(path):
+        if name.lower().endswith(('.gba', '.nds')) and os.path.isfile(path):
             with open(path, 'rb') as f:
                 sha = hashlib.sha1(f.read()).hexdigest()
             for k, v in list(want.items()):

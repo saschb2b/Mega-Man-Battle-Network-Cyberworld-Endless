@@ -61,8 +61,7 @@ static const Guardian guardians[] = {
 	[31] = { "BlizzardMan", "Darkloid of the Snow", GUARDIAN_NO_MUGSHOT, -1, 112, 184, 248 },
 	[32] = { "CloudMan", "Darkloid of the Storm", GUARDIAN_NO_MUGSHOT, -1, 200, 200, 216 },
 	[33] = { "CosmoMan", "Darkloid of the Stars", GUARDIAN_NO_MUGSHOT, -1, 144, 112, 224 },
-	/* BN5's Team ProtoMan (guardians.h GUARDIAN_TEAM_*), their Team Colonel partners' second guardians: Team Colonel's ROM
-	 * keeps no overworld sprite or face of theirs (guardian_older_sprite); ProtoMan's own as DarkProto, his V2's name */
+	/* Team ProtoMan, the partners from Double Team DS. */
 	[59] = { "DarkProto", "Blade of the Old Dark", GUARDIAN_NO_MUGSHOT, -1, 152, 48, 96 },
 	[60] = { "GyroMan", "Ace of the Skies", GUARDIAN_NO_MUGSHOT, -1, 232, 200, 72 },
 	[61] = { "SearchMan", "The Silent Scope", GUARDIAN_NO_MUGSHOT, -1, 112, 152, 80 },
@@ -129,9 +128,8 @@ int guardian_sprite(int navi) {
 int guardian_older_sprite(int navi) {
 	/* (BN5's lists 6 and 8: docs/rom/navis.md, BN5's Navis) */
 	static const uint8_t numbers[GUARDIAN_OLDER_LAST - GUARDIAN_OLDER_FIRST + 1] = { 69, 75, 71, 72, 73, 74 };
-	/* (Team ProtoMan's five none: Team Colonel's lists 6 and 8 point 64-68, the five before Colonel's 69, at one
-	 * placeholder sprite of 31 animations and the black face its other empty numbers point at, as Gregar's do for
-	 * Falzar's Navis: docs/rom/bn5-battles.md, BN5's Navis as guardians) */
+	/* Double Team DS man90..94 and face90..94, in AI order from GyroMan. */
+	if (guardian_team(navi) && navi != GUARDIAN_TEAM_FIRST) return 64 + navi - GUARDIAN_TEAM_FIRST - 1;
 	/* (the Darkloids': BlizzardMan's 76 drawn on BN5's own board, mission
 	 * 1's, read in romlab; ShadeMan's, CloudMan's and CosmoMan's by their
 	 * palettes beside his, docs/rom/) */

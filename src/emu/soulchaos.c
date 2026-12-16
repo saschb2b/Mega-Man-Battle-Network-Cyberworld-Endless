@@ -348,7 +348,7 @@ static bool hooks(void) {
 bool soulchaos_install(int brk) {
 	hook_keep_slots(dues, sizeof *dues);   /* (a rollback's: docs/online/arena/) */
 	if (done) return true;
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	if (!R.data || !emu_ready() || !b5 || !expected(b5)) return false;
 	breaks = brk;
 	memcpy(phases, b5 + (BN5_CHAOS_PHASES - BUS), sizeof phases);

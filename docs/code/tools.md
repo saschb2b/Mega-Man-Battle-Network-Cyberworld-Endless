@@ -10,8 +10,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T22:11:28Z }
 
 | Path | Contents |
 | --- | --- |
-| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, parameters and music headers against the [Double Team DS map](../rom/bn5-ds.md). |
-| `tools/rom_pair.py` | Builds the C loader for both edition checks. Tests both orders, a false digest and one slot per game. |
+| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, parameters, music headers, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
+| `tools/rom_pair.py` | Builds the C loader for both edition checks. Tests edition selection, rejected GBA versions for BN5, a false digest and one slot per game. |
 | `tools/bn4_blue.py` | Checks the real [Blue Moon loader](../rom/bn4.md#blue-moon) against both local cartridges, including battle recipes, encounters, chips and drops. |
 | `tools/house_tv.py` | Packs a local video for the [living room TV](../world/home/town-remembers.md#the-living-room-tv) |
 | `tools/romlab/` | libmgba research harness (dev only, needs your ROM): scripted input, peeks and pokes, states, recordings, probes on the code and watches on stores ([tools/romlab](../devtools/romlab.md)) |

@@ -6,7 +6,11 @@
 #ifndef CW_BN5_MUSIC_H
 #define CW_BN5_MUSIC_H
 
-/* What starts a song (r0 the song, its number in the song table 0x08155BF4) */
+/* Only the differential boots the original GBA guest. The playable view
+ * uses BN5_DS_SONGS (docs/rom/bn5-ds.md). */
+#define BN5_GUEST_SONGS       0x08155BF4u
+
+/* What starts a song (r0 the song, its number in the song table) */
 #define BN5_PLAY_MUSIC        0x080005A0u /* PlayMusic: the game state's BGM byte (+0x0F) set and the song begun, unless it is the one playing; 0x63 stops them all */
 #define BN5_PLAY_MUSIC_AGAIN  0x080005BEu /* ... begun even where it is the one playing */
 #define BN5_PLAY_MUSIC_FADE   0x0800062Au /* ... faded in: r1 the fade's speed, r2 the player; the BGM byte set for songs up to 0x23 */

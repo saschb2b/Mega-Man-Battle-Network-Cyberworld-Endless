@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn5-navis.md, docs/multirom/navis.md, docs/game/team-p
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5
-  必要なROM: エグゼ6と、北米版エグゼ5（Team Colonel）
+  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
   カード: Master of the Odds
   守るエリア: [[End_Area]]（[[Seaside_Area]]の代わり）
   幕: 1、2。深い幕のプール

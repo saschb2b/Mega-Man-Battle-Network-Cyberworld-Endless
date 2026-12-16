@@ -173,7 +173,7 @@ static HookAct element(HookRegs *r, void *user) {
 	int soul = soul_on(r->r[5]);
 	if (!soul || r->r[0] != BN6_FORM_PROXY) return HOOK_CONTINUE;
 	int k = soulbn4_k(soul);
-	r->r[0] = (breaks & SOULPOWER_BREAK_ELEMENT) ? 0 : k >= 0 ? bn4s[k].element : XR[XROM_BN5_COLONEL_US].data[BN5_SOUL_ELEMENTS - BUS + (uint32_t)soul];
+	r->r[0] = (breaks & SOULPOWER_BREAK_ELEMENT) ? 0 : k >= 0 ? bn4s[k].element : XR[XROM_BN5_DS_US].data[BN5_SOUL_ELEMENTS - BUS + (uint32_t)soul];
 	r->r[12] = (uint32_t)(uintptr_t)user | 1;
 	return HOOK_JUMP;
 }
@@ -193,7 +193,7 @@ static HookAct none_for_soul(HookRegs *r, void *user) {
 
 /* ---- the tables ---- */
 
-static uint32_t rom5(uint32_t a) { return get32(XR[XROM_BN5_COLONEL_US].data + (a - BUS)); }
+static uint32_t rom5(uint32_t a) { return get32(XR[XROM_BN5_DS_US].data + (a - BUS)); }
 
 /* Team ProtoMan's Chaos Unison's power attacks, a stub each at SOULS_TEAM_CHAOS as BN5's (0x0800FA72: push {lr}; movs r0,
  * #DarkChip; bl the chip writer's second entry; pop {pc}), the DarkChip in BN6's ids by the registry: where Team Colonel's are
@@ -235,7 +235,7 @@ static const uint8_t *bn4_charge_of(int i, int id5) {
 
 /* the grown power attacks' and charge times' entries past BN6's own, n in all; false where one has no routine */
 static bool grown(int n, uint8_t powers[4 * 0x100], uint8_t charges[BN6_CHARGE_ROW * 0x100]) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	memcpy(powers, R.data + (BN6_POWER_ATTACKS - BUS), 4 * BN6_POWER_ATTACK_COUNT);
 	memcpy(charges, R.data + (BN6_CHARGE_TIMES - BUS), BN6_CHARGE_ROW * BN6_POWER_ATTACK_COUNT);
 	for (int i = 0; i < n - BN6_POWER_ATTACK_COUNT; ++i) {
@@ -257,7 +257,7 @@ static bool grown(int n, uint8_t powers[4 * 0x100], uint8_t charges[BN6_CHARGE_R
 /* BN5's empty power whose charge times are a BN4 Soul's chip charge's (BN4's empty routines, their charge times alone serving),
  * its index in empty_powers, -1 none */
 static int bn5_empty_of(const SoulBn4 *s) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	for (size_t i = 0; s->chip != NONE && i < sizeof empty_powers; ++i)
 		if (!memcmp(b5 + (BN5_CHARGE_TIMES - BUS) + BN6_CHARGE_ROW * (uint32_t)empty_powers[i], s->chip_charge, BN6_CHARGE_ROW))
 			return (int)i;
@@ -279,7 +279,7 @@ static int bn4_chip_power(int k) {
 _Static_assert(SOULS_LOADOUTS + BN6_FORM_LOADOUT_SIZE * (SOULS + SOULS_HELD_BN4_ALL) <= SOULS_LOADOUTS_END,
 	"the Souls' loadouts' room holds BN5's six and BN4's twelve (soul_room.h)");
 static bool rows_make(uint8_t rows[BN6_FORM_LOADOUT_SIZE * (SOULS + SOULS_BN4)]) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	/* (each Soul's loadout: BN5's row in BN6's ids, BN5's plain shot BN6's own 1, the same charge times) */
 	memset(rows, NONE, BN6_FORM_LOADOUT_SIZE * (SOULS + SOULS_BN4));
 	for (int k = 0; k < SOULS; ++k) {
@@ -313,7 +313,7 @@ static bool rows_make(uint8_t rows[BN6_FORM_LOADOUT_SIZE * (SOULS + SOULS_BN4)])
 /* Team ProtoMan's Souls whose charged shot is moved: their rows as Team Colonel's, their chaos where its stub is written;
  * each Soul's whole or not at all, the ones that stand in team_on */
 static void team_rows(uint8_t team[BN6_FORM_LOADOUT_SIZE * SOULS_TEAM]) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	memset(team, NONE, BN6_FORM_LOADOUT_SIZE * SOULS_TEAM);
 	team_on = 0;
 	for (int k = 0; nteam && k < SOULS_TEAM; ++k) {
@@ -368,11 +368,11 @@ static bool tables(void) {
 static bool sounds(void) {
 	for (int i = 0; i < soulcode_bn5.nsongs; ++i) {
 		const SoulSong *s = &soulcode_bn5.songs[i];
-		if (xsong_install_at(XROM_BN5_COLONEL_US, s->from, s->to) != s->to) return false;
+		if (xsong_install_at(XROM_BN5_DS_US, s->from, s->to) != s->to) return false;
 	}
 	/* (Team ProtoMan's played by the Souls' own hooks and Thumb: soulteam_chips.c's propeller, soulcapsule.c's A on a grey capsule) */
-	return !nteam || (xsong_install_at(XROM_BN5_COLONEL_US, SOUL_TEAM_PROPELLER_SONG, SOUL_TEAM_PROPELLER_SLOT) == SOUL_TEAM_PROPELLER_SLOT &&
-		xsong_install_at(XROM_BN5_COLONEL_US, SOUL_TEAM_GREY_SONG, SOUL_TEAM_GREY_SLOT) == SOUL_TEAM_GREY_SLOT);
+	return !nteam || (xsong_install_at(XROM_BN5_DS_US, SOUL_TEAM_PROPELLER_SONG, SOUL_TEAM_PROPELLER_SLOT) == SOUL_TEAM_PROPELLER_SLOT &&
+		xsong_install_at(XROM_BN5_DS_US, SOUL_TEAM_GREY_SONG, SOUL_TEAM_GREY_SLOT) == SOUL_TEAM_GREY_SLOT);
 }
 
 /* every byte the abilities stand on, as Gregar and BN5 have them */
@@ -400,7 +400,7 @@ bool soulpower_chip_charge(int id) {
 bool soulpower_install(int brk) {
 	static bool done;
 	if (done) return true;
-	if (!R.data || !emu_ready() || !XR[XROM_BN5_COLONEL_US].data || !expected()) return false;
+	if (!R.data || !emu_ready() || !XR[XROM_BN5_DS_US].data || !expected()) return false;
 	breaks = brk;
 	claims_begin(SOULPOWER_CLAIMS);
 	bool ok = tables() && sounds() && emu_hook(BN6_FORM_LOADOUT_READ, loadout, NULL) &&

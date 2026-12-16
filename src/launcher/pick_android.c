@@ -60,7 +60,7 @@ static bool call_bool_string(const char *name, const char *arg) {
 static bool busy;
 
 /* The other games' ROMs offered, told to RomLook by their game codes
- * ("BRKE B4WE") */
+ * ("A5TE B4WE") */
 static void offer(void) {
 	char codes[64] = "";
 	for (int i = 0; i < XROM_COUNT; ++i) {

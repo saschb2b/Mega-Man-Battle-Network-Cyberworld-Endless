@@ -33,11 +33,11 @@ enum { GIGA_BIGHOOK = 302, GIGA_CROSSDIV = 308, GIGA_HOLYDREM = 314, GIGA_BLAKBA
 
 static const Legend legends[] = {
 	/* (BN5's Bass in BN5's Undernet, where its net's records hold his SP: V2 2000, V3 3000, SP 3500) */
-	{ LEGEND_BN5_BASS, LEGEND_UNDERNET_ACT, XROM_BN5_COLONEL_US, { 1, 2, 3 }, { GIGA_CROSSDIV, GIGA_BIGHOOK } },
+	{ LEGEND_BN5_BASS, LEGEND_UNDERNET_ACT, XROM_BN5_DS_US, { 1, 2, 3 }, { GIGA_CROSSDIV, GIGA_BIGHOOK } },
 	/* (BN4's in BN4's Undernet, group 0x94, his records' one place: Bass 2000, BassSP 3000, BassXX 4000) */
 	{ LEGEND_BN4_BASS, LEGEND_UNDERNET_ACT, XROM_BN4_RED_SUN_US, { 0, 1, 2 }, { GIGA_BLAKBARR, GIGA_BUGCURSE } },
 	/* (BN5's last boss in its Nebula Area: V2 2500, V3 3000, SP 4000) */
-	{ LEGEND_NEBULA_GREY, LEGEND_GRAVEYARD_ACT, XROM_BN5_COLONEL_US, { 1, 2, 3 }, { GIGA_HOLYDREM, GIGA_BIGHOOK } },
+	{ LEGEND_NEBULA_GREY, LEGEND_GRAVEYARD_ACT, XROM_BN5_DS_US, { 1, 2, 3 }, { GIGA_HOLYDREM, GIGA_BIGHOOK } },
 	/* (BN4's last foe at the run's last act, where no Nebula Area stands: V2 2500, V3 3000, SP 3500) */
 	{ LEGEND_DUO, LEGEND_GRAVEYARD_ACT, XROM_BN4_RED_SUN_US, { 1, 2, 3 }, { GIGA_REDSUN, GIGA_BUGCURSE } },
 };

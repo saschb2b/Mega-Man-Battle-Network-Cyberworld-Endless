@@ -88,7 +88,7 @@ static int unwrap(int v, int near) {
 }
 
 static Sprite *bn5_sprite(int index) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	return x->data ? sprite_get_rom(x->data, x->layout->sprite_lists, BN5_LIB_SPRITE_LIST, index) : NULL;
 }
 
@@ -108,7 +108,7 @@ static void see_outline(void) {
 /* The items' icons over their freed panels: each kind's own sprite (its
  * index BN5_LIB_ITEM_KINDS' +5) */
 static void see_pops(void) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	for (int i = 0; i < LIB_POPS; ++i) {
 		bool on = S.look && x->data && i < LB.npops;
 		if (on) {

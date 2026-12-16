@@ -36,7 +36,7 @@ static const struct {
 	{ 0xBC, BN4_PLATE_COLDMAN, BN4_OW_COLDMAN, 6, BN4_OW_VIEWS, { "ColdMan", "The Biting Frost", GUARDIAN_NO_MUGSHOT, -1, 136, 208, 248 } },   /* tests/xdiff/coldman_v1.json */
 	{ 0xA0, BN4_PLATE_METALMAN, BN4_OW_METALMAN, 9, BN4_OW_VIEWS, { "MetalMan", "The Grinding Gears", GUARDIAN_NO_MUGSHOT, -1, 224, 72, 72 } },   /* tests/xdiff/metalman_v1.json */
 	/* (LaserMan: no plate on BN4's bracket, no overworld sprite or mugshot in Red Sun's lists 6 and 8 (docs/rom/bn4.md, Sprite
-	 * lists): met in the deep alone, in a HeelNavi's body, as Nebula's two and Team ProtoMan's five; xguardian_bn4_deep) */
+	 * lists): met in the deep alone, in a HeelNavi's body, as Nebula's two; xguardian_bn4_deep) */
 	{ 0xD0, NO_PLATE, 0, 4, BN4_OW_VIEWS, { "LaserMan", "The Piercing Beam", GUARDIAN_NO_MUGSHOT, -1, 232, 72, 88 } },   /* tests/xdiff/laserman_v1.json */
 	/* (Duo: no plate of BN4's bracket, NO_PLATE; JudgeMan's chip his stand-in, BN4 having no Duo chip: no element, a judge
 	 * of mankind by his kind) */

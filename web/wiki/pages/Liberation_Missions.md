@@ -10,7 +10,7 @@ infobox:
   Kind: A layer of its own, the dark layer
   Comes: An act's second layer, behind one way at the fork in [[Lan's_HP]]
   How often: Two forks in three from act 2: acts 2 and 3 of the short net, 2 to 4 of the [[Endless_Net|endless net]]
-  Needs: [[Battle_Network_5|Battle Network 5: Team Colonel]] (USA)
+  Needs: [[Battle_Network_5|Battle Network 5: Double Team DS]] (USA)
   Costs: The second layer's Net Dealer, heal, data and duel
   Pays: The Darkloid's chip by the par, or zenny; a special route
   Since: {{v|0.15.0}}
@@ -88,7 +88,7 @@ A teammate's battle is MegaMan's, in that Navi's Soul or Cross from the first tu
 | EraseMan | PanelSearch | EraseCross |
 | ChargeMan | BombLiberation | ChargeCross |
 
-The commands are BN5's. The Cross Navis borrow those of [[Team_ProtoMan]], each by his element. ProtoMan stands on the board in BN6's own body, Team ProtoMan's other five in a HeelNavi's, as they do as [[Guardians|guardians]].
+The commands are BN5's. The Cross Navis borrow those of [[Team_ProtoMan]], each by his element. ProtoMan stands on the board in BN6's own body, and his five teammates use the same Double Team DS sprites as they do as [[Guardians|guardians]].
 
 ## The Darkloid
 

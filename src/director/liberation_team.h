@@ -16,25 +16,22 @@
 
 /* The Navis the run holds for a board (MegaMan not among them), in their
  * order: the BN5 Souls whose bodies stand in BN6 (BN5's ROM read, the
- * Souls in BN6's engine: Team Colonel's, then Team ProtoMan's, whose
- * ProtoMan alone has a body, BN6's own), then Gregar's Cross Navis (the Cross brought,
+ * Souls in BN6's engine: Team Colonel's, then Team ProtoMan's), then Gregar's Cross Navis (the Cross brought,
  * else those found as an earlier act's guardian's: the run's state alone,
  * which a checkpoint's rebuild reads as the layer was made); into navi,
  * how many */
 int lib_team_held(uint8_t navi[LIB_HELD]);
-/* A held Navi (MATE_*): his name; his HP on a board of act `act` (a Soul's
- * BN5's for that stage, BN5_LIB_NAVI_HP; a Cross Navi's the median of
- * BN5's six there); the form his battles are fought in ("ColonelSoul",
+/* A held Navi (MATE_*): his name; his HP on a board of act `act` (Team
+ * Colonel's for that stage, the median for Cross Navis and Team ProtoMan);
+ * the form his battles are fought in ("ColonelSoul",
  * "HeatCross") and the element it is weak to (NULL none) */
 const char *lib_navi_name(int navi);
 int lib_navi_hp(int navi, int act);
 const char *lib_navi_form(int navi);
 const char *lib_navi_weakness(int navi);
-/* ... the guardian whose body he stands in on the board and whose face he
- * speaks with (guardians.h: a Cross Navi's 1-5, the real ProtoMan's for
- * ProtoSoul, Team ProtoMan's other five's navis 59-64, a HeelNavi's body
- * and no face), 0 another (MegaMan, Team Colonel's copied from BN5's ROM) */
+/* Native guardian, or the number in Double Team DS lists 6 and 8. */
 int lib_navi_guardian(int navi);
+int lib_navi_sprite(int navi);
 /* The team a dark layer of act `act` (0-based) is made for: MegaMan and
  * the Navis the run holds, as many as BN5's team of that stage holds, the
  * layer's seed choosing where more are held (the player picks on arrival:

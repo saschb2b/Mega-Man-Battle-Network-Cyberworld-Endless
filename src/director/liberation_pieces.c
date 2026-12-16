@@ -33,7 +33,7 @@
 
 /* BN5's bytes at bus address `a`, `n` of them; NULL where its ROM is not there */
 static const uint8_t *bn5(uint32_t a, uint32_t n) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	uint32_t o = a - 0x08000000u;
 	return x->data && a >= 0x08000000u && o + n <= ROM_SIZE ? x->data + o : NULL;
 }
@@ -403,7 +403,7 @@ void lib_piece_clear_banner(int t) { banner(success, (int)(sizeof success / size
 static void tally_text(const uint8_t *s, size_t n, char *out, size_t size) {
 	uint8_t codes[96];
 	char words[96];
-	rom_text_bytes(codes, xrom_text_bn6(XROM_BN5_COLONEL_US, s, n, codes, sizeof codes), words, sizeof words);
+	rom_text_bytes(codes, xrom_text_bn6(XROM_BN5_DS_US, s, n, codes, sizeof codes), words, sizeof words);
 	size_t k = strlen(out);
 	snprintf(out + k, size - k, "%s", words);
 }

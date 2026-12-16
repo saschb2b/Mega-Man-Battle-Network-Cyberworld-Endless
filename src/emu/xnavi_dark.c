@@ -103,7 +103,7 @@ _Static_assert(XN_MORE >= FREE_NAVI_ART && XN_MORE_END <= XN_DARK_RECORDS, "the 
  * 512 where their tables are grown, xchips_install.h, else BN6's 411 and the rest zero), each chip of BN5's (the
  * registry's rows) with BN5's four bytes; NULL, or what is not as expected */
 static const char *records_make(uint8_t *out) {
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	if (!rom5) return "BN5's ROM";
 	uint32_t base = emu_read32(BN6_CHIP_TABLE_REF);
 	uint32_t n = base == CHIPS_RECORDS ? DARK_IDS : base == get32(R.data + (BN6_CHIP_TABLE_REF - BUS)) ? CHIPS_BN6_RECORDS : 0;

@@ -66,7 +66,7 @@ static void add(int net, int family) {
 static void make(void) {
 	const VisitorKin *kin;
 	P.rom6 = R.data;
-	P.rom5 = XR[XROM_BN5_COLONEL_US].data;
+	P.rom5 = XR[XROM_BN5_DS_US].data;
 	P.rom4 = XR[XROM_BN4_RED_SUN_US].data;
 	for (int net = 0; net < GROUP_NETS; ++net) P.kin[net] = visitor_kin(net, &kin);
 	P.made = true;
@@ -77,7 +77,7 @@ static void make(void) {
 	for (int ai = 1; ai <= 29; ++ai)
 		if (enemy_id(0, ai, 0) >= 0) add(VISIT_BN6, ai);
 	for (int ai = 1; P.rom5 && ai < 64; ++ai) {
-		const XVirusFamily *f = xvirus_installed(XROM_BN5_COLONEL_US, ai);
+		const XVirusFamily *f = xvirus_installed(XROM_BN5_DS_US, ai);
 		if (f && !f->summoned) add(VISIT_BN5, f->ai);
 	}
 	for (int i = 0; P.rom4 && i < xvirus_bn4_count; ++i) {
@@ -90,7 +90,7 @@ static void make(void) {
  * nets' kin, which visitor_families.c makes again then, counts them) */
 static void ready(void) {
 	const VisitorKin *kin;
-	bool same = P.made && P.rom6 == R.data && P.rom5 == XR[XROM_BN5_COLONEL_US].data && P.rom4 == XR[XROM_BN4_RED_SUN_US].data;
+	bool same = P.made && P.rom6 == R.data && P.rom5 == XR[XROM_BN5_DS_US].data && P.rom4 == XR[XROM_BN4_RED_SUN_US].data;
 	for (int net = 0; net < GROUP_NETS && same; ++net) same = P.kin[net] == visitor_kin(net, &kin);
 	if (!same) make();
 }

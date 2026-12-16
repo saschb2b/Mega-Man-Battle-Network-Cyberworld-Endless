@@ -143,7 +143,7 @@ static Sprite *culprit_mugshot(int navi) {
 	if (face >= 0) return sprite_get(SPR_MUGSHOT, face);
 	int older = guardian_older_sprite(navi);
 	if (older > 0) {
-		const XRom *x = &XR[XROM_BN5_COLONEL_US];
+		const XRom *x = &XR[XROM_BN5_DS_US];
 		if (x->data && x->layout && x->layout->sprite_lists)
 			return sprite_get_rom(x->data, x->layout->sprite_lists, SPR_MUGSHOT, older);
 	}

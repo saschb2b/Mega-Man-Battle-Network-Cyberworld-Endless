@@ -45,7 +45,7 @@ import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, '.build', 'heap3ds')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
-SHA1 = {'bn6.gba': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn5.gba': '5f472f78d8de2df01d5039e045c043cb40969a39',
+SHA1 = {'bn6.gba': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn5.nds': '251ac54ed93e680a64b2fc51f2b806d6b768acfc',
         'bn4.gba': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 MB = 1 << 20
 CAP = 96 * MB              # the heap (src/core/start_3ds.c: OS_HEAP_AREA's 96 MB)
@@ -70,7 +70,7 @@ def find_roms(names):
     want = {k: v for k, v in SHA1.items() if k[:-4] in names and not os.path.exists(os.path.join(rom, k))}
     for name in sorted(os.listdir(ROM_DIR)) if want else []:
         path = os.path.join(ROM_DIR, name)
-        if name.lower().endswith('.gba') and os.path.isfile(path):
+        if name.lower().endswith(('.gba', '.nds')) and os.path.isfile(path):
             with open(path, 'rb') as f:
                 sha = hashlib.sha1(f.read()).hexdigest()
             for k, v in list(want.items()):
@@ -78,7 +78,7 @@ def find_roms(names):
                     shutil.copy(path, os.path.join(rom, k))
                     del want[k]
     if want:
-        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar, BN5 Team Colonel and BN4 Red Sun or Blue Moon, USA)')
+        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon, USA)')
     return rom
 
 
@@ -116,7 +116,7 @@ def one(bp, rom, case, seed, frames, cap, refuse='', shots=0, more_dev=''):
     shutil.rmtree(data, ignore_errors=True)
     os.makedirs(data)
     mounts = [(os.path.join(rom, 'bn6.gba'), '/rom/bn6.gba:ro')]
-    mounts += [(os.path.join(rom, f'{x}.gba'), f'/rom/{x}.gba:ro') for x in extras]
+    mounts += [(os.path.join(rom, k), f'/rom/{k}:ro') for k in SHA1 if k[:-4] in extras]
     dev = 'god,onehit' + (',' + more_dev if more_dev else '')
     env = [('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
            ('HEAP3DS_KEEP', CORE_COPY), ('CYBERWORLD_AUTOPILOT', '1')] + ([('HEAP3DS_REFUSE', refuse)] if refuse else [])

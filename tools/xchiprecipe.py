@@ -327,6 +327,7 @@ DATA_SIZES = {
 # The muzzle flash's numbers a call makes otherwise than by one instruction (the number its r4's low byte), each read from
 # the code: BN5's call site: (the numbers, how)
 FLASH_NUMBERS = {
+    0x080C1A1C: ((3,), "ProtoMan's slash. All five words at 0x080C1A84 have low byte 3."),
     0x080EBC7E: ((0x23, 0x2B, 0x33), "the buster arm's (0x080EBBA6, SideBub's, SpShake's, Pulsar's, WoodNos's, CactBal's): 0x23 "
                                      "by default, 0x2B or 0x33 by his form (AI data +0/+1) and NaviStats +0x2C/+0x4C"),
     0x080EF602: ((0x2F,), "DrilArm's: r4 0x12F, 0x0100012F where its AttackVars +3 is 1: the low byte 0x2F"),
@@ -443,6 +444,12 @@ UNITS = (
     ('navi', 0x17, 'WildBird'),
     ('navi', 0x18, 'Football'),
     ('support', 0x2F, 'PileDrvr'),
+    ('navi', 0x06, 'GyroMan'),
+    ('navi', 0x07, 'NapalmMan'),
+    ('navi', 0x02, 'SearchMan'),
+    ('navi', 0x08, 'MagnetMan'),
+    ('navi', 0x09, 'Meddy'),
+    ('navi', 0x03, 'ProtoMan'),
 )
 # The next units, derived for the report alone (--report) until what each needs is in: its decisions there, and the
 # chips' differential's finding where a spec ran it (docs/multirom/chips-code.md: what remains)
@@ -1080,6 +1087,7 @@ def chip_actions(u, d):
 # sounds' slots 0x40-0x62, the fixed ones the plan's and its amendments', the chips' others from 0x52 down, each in the
 # report): src/audio/xsong.c's xsong_install_at copies the song there as the units install, the immediates name the slot
 SOUND_SLOTS = {
+    0x104: 0x44, 0x100: 0x47,   # GyroMan and MagnetMan, the same slots as their Navis (xsong.c)
     0xBC: 0x55, 0xB7: 0x61, 0x6F: 0x54, 0xE4: 0x53, 0x70: 0x5F, 0xBA: 0x60, 0xC0: 0x62,   # (the plan's)
     0x105: 0x59, 0x115: 0x5A, 0x117: 0x5E, 0x119: 0x4D, 0x8E: 0x4C,                        # (its second amendment's)
     0xA6: 0x51, 0xC6: 0x50, 0xBD: 0x4F, 0x10E: 0x4E, 0x12E: 0x52,                          # (the chips' own, down)
@@ -1715,6 +1723,8 @@ def chip_effect_calls(u):
 # Effect ids made by an immediate added, through a register, to a value shifted past its byte (BN5's call site: (the
 # immediate's site, the id, why)): the id given BN6's at its immediate
 EFFECT_IMMS = {
+    0x080D0EF2: (0x080D0EE2, 7, "SearchMan's hit. OR the random variant shifted 8 into r4."),
+    0x080C1A68: (0x080C1A64, 0x33, "ProtoMan's slash. OR r0 into the side shifted 8."),
     0x080D9526: (0x080D951C, 0x5F, "the Program Advance Football's ball's burst: r4 = the side << 8 (lsls r4,r0,#8 at 0x080D951A) plus "
                                    "0x5F through r0 (movs r0,#0x5f; adds r4,r4,r0), handed to 0x080DFFD2"),
 }
@@ -1749,7 +1759,7 @@ NAVI_SPRITE_FIRST = 0x20
 # ... and the Darkloids whose Navis are moved (ShadeMan 13, BlizzardMan 14, CosmoMan 16) and Nebula's (LarkMan 17, GridMan 18):
 # each Navi's seat (src/emu/xnavi_recipe.h, XN_SEAT: the six 0-5, the Dark Soul 6, the Darkloids 7 on, Nebula's 17-18) numbers
 # its sprite (0x20 + seat) and its bit in a unit's `navis`, its AI index in BN6 XN_AI_OF's (tools/xnavirecipe.py, ai_of)
-NAVI_MOVED = tuple(NAVI_SIX) + (13, 14, 16, 17, 18)
+NAVI_MOVED = tuple(range(1, 7)) + tuple(NAVI_SIX) + (13, 14, 16, 17, 18)
 
 
 def navi_seat(n):
@@ -1963,7 +1973,7 @@ def c_unit(u, slot):
     fields = [f'.{a} = {n}_{a}, .n{a} = {count(a)}' for a, have in (('blocks', True), ('data', u.data), ('calls', True), ('words', u.words),
                                                                    ('imms', u.imms), ('numbers', u.numbers), ('sprites', u.sprites),
                                                                    ('effects', u.effects), ('types', u.types), ('bytes', u.bytes)) if have]
-    L += ['', f'#define {n.upper()}_CODE {{ .name = "{u.label} (BN5\'s)", .game = XROM_BN5_COLONEL_US, \\']
+    L += ['', f'#define {n.upper()}_CODE {{ .name = "{u.label} (BN5\'s)", .game = XROM_BN5_DS_US, \\']
     L += [f'\t{f}, \\' for f in fields[:-1]] + [f'\t{fields[-1]} }}']
     songs = f'{n}_songs, {count("songs")}' if u.songs else 'NULL, 0'
     navis = sum(1 << navi_seat(v) for v in u.navis)

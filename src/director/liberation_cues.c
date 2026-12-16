@@ -24,7 +24,7 @@ static struct {
 } resume;
 
 void lib_cue_battle(bool counted) {
-	int slot = counted && lib_look_on() ? xsong_install(XROM_BN5_COLONEL_US, BN5_SONG_ONE_TURN_WIN, -1) : -1;
+	int slot = counted && lib_look_on() ? xsong_install(XROM_BN5_DS_US, BN5_SONG_ONE_TURN_WIN, -1) : -1;
 	win_song_one_turn(slot);
 	if (emu_debug_on() && slot >= 0) fprintf(stderr, "liberation: a first turn's win plays BN5's song 0x%02X as BN6's 0x%02X\n", BN5_SONG_ONE_TURN_WIN, slot);
 }

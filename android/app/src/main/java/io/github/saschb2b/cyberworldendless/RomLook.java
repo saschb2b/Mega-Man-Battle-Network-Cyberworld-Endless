@@ -29,7 +29,7 @@ import java.util.Set;
  * The ROMs from the folder the player chose in the launcher (src/launcher/),
  * or the files picked there. Each ROM is told by its header's game code;
  * Mega Man Battle Network 6: Cybeast Gregar (USA)'s and each other game's
- * the game offers (5: Team Colonel (USA)'s; 4: either USA edition,
+ * the game offers (5: Double Team DS (USA)'s; 4: either USA edition,
  * src/core/rom.c's xrom_offered, told by romsOffer) are checked by their
  * SHA-1 and those alone copied into the app's own ROM folder, where the
  * game reads them; every other ROM is named with why it was refused. The folder is kept (its access persisted, read
@@ -58,13 +58,11 @@ final class RomLook {
      *  each, the launcher's cartridges' bits) */
     static final Rom[] ROMS = {
         new Rom("BR5E", "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "bn6g.gba", "Mega Man Battle Network 6: Cybeast Gregar (USA)", "BN6 Cybeast Gregar (USA)", "BN6 Gregar"),
-        new Rom("BRKE", "5f472f78d8de2df01d5039e045c043cb40969a39", "bn5c.gba", "Mega Man Battle Network 5: Team Colonel (USA)", "BN5 Team Colonel (USA)", "BN5 Team Colonel"),
+        new Rom("A5TE", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "bn5ds.nds", "Mega Man Battle Network 5: Double Team DS (USA)", "BN5 Double Team DS (USA)", "BN5 Double Team DS"),
         new Rom("B4WE", "a97e96a7da03abd70f7953328e511b9fa29179f1", "bn4rs.gba", "Mega Man Battle Network 4: Red Sun (USA)", "BN4 Red Sun (USA)", "BN4 Red Sun"),
     };
     static final int BN6 = 0, BN5 = 1, BN4 = 2;
     static final long DS_SIZE = 32L * 1024 * 1024;
-    static final Rom DOUBLE_TEAM = new Rom("A5TE", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "bn5ds.nds",
-            "Mega Man Battle Network 5: Double Team DS (USA)", "BN5 Double Team DS (USA)", "BN5 Double Team DS");
     static final Rom BLUE_MOON = new Rom("B4BE", "5e017c803ddc768efb8010314b46bc17e9757f71", "bn4bm.gba",
             "Mega Man Battle Network 4: Blue Moon (USA)", "BN4 Blue Moon (USA)", "BN4 Blue Moon");
     /** The other games' codes the game offers (romsOffer, src/launcher/pick_android.c):
@@ -81,11 +79,12 @@ final class RomLook {
         { "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)", "BR5E" },
         { "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version", "BR5E" },
         { "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version", "BR5E" },
-        { "BRBE", "BN5 Team ProtoMan, not Team Colonel", "BRKE" },
-        { "BRBP", "BN5 Team ProtoMan (Europe), not Team Colonel (USA)", "BRKE" },
-        { "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)", "BRKE" },
-        { "BRKP", "BN5 Team Colonel (Europe), not the USA version", "BRKE" },
-        { "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version", "BRKE" },
+        { "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)", "A5TE" },
+        { "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)", "A5TE" },
+        { "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)", "A5TE" },
+        { "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)", "A5TE" },
+        { "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)", "A5TE" },
+        { "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)", "A5TE" },
         { "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version", "B4WE" },
         { "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version", "B4WE" },
     };
@@ -98,10 +97,10 @@ final class RomLook {
         return s.toString();
     }
 
-    /** "not BN6 Gregar or BN5 Team Colonel": the games taken */
+    /** "not BN6 Gregar or BN5 Double Team DS": the games taken */
     static String otherGame() {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : i == BN5 ? "BN5 Team Colonel or Double Team DS" : ROMS[i].named);
+        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : ROMS[i].named);
         return "not " + listed(names, "or");
     }
 
@@ -125,7 +124,7 @@ final class RomLook {
     static File dataDir(Context c) { return new File(c.getFilesDir(), "data"); }
     static File rom(Context c, int i) { return new File(romDir(c), ROMS[i].file); }
     static boolean kept(Context c, int i) {
-        return rom(c, i).length() == ROM_SIZE || (i == BN5 && new File(romDir(c), DOUBLE_TEAM.file).length() == DS_SIZE) || (i == BN4 && new File(romDir(c), BLUE_MOON.file).length() == ROM_SIZE);
+        return rom(c, i).length() == (i == BN5 ? DS_SIZE : ROM_SIZE) || (i == BN4 && new File(romDir(c), BLUE_MOON.file).length() == ROM_SIZE);
     }
 
     private final Context ctx;
@@ -318,12 +317,12 @@ final class RomLook {
         if (got < 0) { l.refuse(name, "could not be read", false); return false; }
         if (got < head.length) { l.refuse(name, "not a GBA or DS ROM", false); return true; }
         String ds = new String(head, 0x0C, 4, StandardCharsets.US_ASCII);
-        String code = DOUBLE_TEAM.code.equals(ds) ? ds : new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
+        String code = ROMS[BN5].code.equals(ds) ? ds : new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
         for (int i = 0; i < ROMS.length; ++i) {
-            Rom edition = i == BN5 && DOUBLE_TEAM.code.equals(code) ? DOUBLE_TEAM : i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
+            Rom edition = i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
             if (!taken(i) || !edition.code.equals(code)) continue;
             if (kept(ctx, i)) { l.had[i] = true; return true; }
-            String why = size >= 0 && size != (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE) ? edition.changed() : copy(uri, edition);
+            String why = size >= 0 && size != (edition == ROMS[BN5] ? DS_SIZE : ROM_SIZE) ? edition.changed() : copy(uri, edition);
             if (why == null) l.kept[i] = true;
             else l.refuse(name, why, true);
             return true;
@@ -362,11 +361,11 @@ final class RomLook {
                 out.write(buf, 0, k);
                 sha1.update(buf, 0, k);
                 n += k;
-                if (n > (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE)) break;
+                if (n > (edition == ROMS[BN5] ? DS_SIZE : ROM_SIZE)) break;
             }
             StringBuilder hex = new StringBuilder();
             for (byte b : sha1.digest()) hex.append(String.format("%02x", b));
-            if (n != (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE) || !edition.sha1.equals(hex.toString())) {
+            if (n != (edition == ROMS[BN5] ? DS_SIZE : ROM_SIZE) || !edition.sha1.equals(hex.toString())) {
                 part.delete();
                 return edition.changed();
             }

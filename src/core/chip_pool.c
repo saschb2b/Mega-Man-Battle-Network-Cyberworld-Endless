@@ -189,7 +189,7 @@ int chip_pool_list(int net, short *out, int most) {
 	return n;
 }
 
-int chip_pool_net_of(int xrom) { return xrom == XROM_BN5_COLONEL_US ? CHIP_NET_BN5 : xrom == XROM_BN4_RED_SUN_US ? CHIP_NET_BN4 : -1; }
+int chip_pool_net_of(int xrom) { return xrom == XROM_BN5_DS_US ? CHIP_NET_BN5 : xrom == XROM_BN4_RED_SUN_US ? CHIP_NET_BN4 : -1; }
 
 bool chip_pool_net_read(int net) {
 	return net == CHIP_NET_BN6 ? R.data != NULL : ((net == CHIP_NET_BN5 || net == CHIP_NET_OLDER) && chips_from_bn5()) ||

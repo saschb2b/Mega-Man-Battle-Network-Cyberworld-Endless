@@ -43,7 +43,7 @@ static struct {
  * buttons') */
 static CloudState shown;
 
-static bool bn5(void) { return XR[XROM_BN5_COLONEL_US].data != NULL; }
+static bool bn5(void) { return XR[XROM_BN5_DS_US].data != NULL; }
 
 /* (home's CLOUD page, its cursor on its first line, as the link stands now) */
 static void focus_first(void) {

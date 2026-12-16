@@ -27,7 +27,7 @@ Each ROM adds songs to the pool. Removing a ROM hides its recordings until it re
 | Game | Songs | Needs |
 | --- | ---: | --- |
 | BN6 | 37 | The BN6 ROM, which the game needs anyway |
-| BN5 | 35 | [[Battle_Network_5|Battle Network 5: Team Colonel]] (USA) beside it |
+| BN5 | 35 | [[Battle_Network_5|Battle Network 5: Double Team DS]] (USA) beside it |
 | BN4 | 34 | [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] (USA) beside it |
 
 Each song is played from the player's ROM as the cartridge plays it, by BN6's own sound engine: no music is in the download.

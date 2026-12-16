@@ -228,7 +228,6 @@ body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: 
 .cart .shell { display: none; background-image: url(../assets/ui/cart-bn6.png); }
 #cart-bn5 .shell { background-image: url(../assets/ui/cart-bn5.png); }
 #cart-bn4 .shell { background-image: url(../assets/ui/cart-bn4.png); }
-#cart-bn5.double-team .shell { background-image: url(../assets/ui/cart-bn5-ds.png); }
 #cart-bn4.blue-moon .shell { background-image: url(../assets/ui/cart-bn4-blue.png); }
 .cart.in .spot { display: none; }
 .cart.in .shell { display: block; }

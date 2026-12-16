@@ -100,7 +100,7 @@ static bool arms_grown(void) {
 
 /* BN5's Navi n's battle sprite as its struct1 names it: its list and number there */
 static bool struct1_of(int n, int *list, int *index) {
-	const uint8_t *rom = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom = XR[XROM_BN5_DS_US].data;
 	uint32_t table = BN5_NAVI_TABLES + 2u * BN5_NAVI_TABLE_STEP + 4u * (uint32_t)n;
 	if (n < 0 || n >= BN5_NAVIS) return false;
 	uint32_t s1 = get32(rom + (table - BUS));
@@ -113,7 +113,7 @@ static bool struct1_of(int n, int *list, int *index) {
 /* its arm points' record: BN5's 30 points for its list and number, then
  * BN6's four more as BN6 has them for MegaMan (no Navi of BN5's has them) */
 static bool record_of(int list, int index, uint8_t out[BN6_ARM_RECORD]) {
-	const uint8_t *rom = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom = XR[XROM_BN5_DS_US].data;
 	uint32_t table = get32(rom + (BN5_ARM_LISTS - BUS) + 4u * (uint32_t)list), at = table + (uint32_t)index * BN5_ARM_RECORD;
 	if (!in_rom(at, BN5_ARM_RECORD)) return false;
 	memcpy(out, rom + (at - BUS), BN5_ARM_RECORD);
@@ -123,7 +123,7 @@ static bool record_of(int list, int index, uint8_t out[BN6_ARM_RECORD]) {
 
 /* the sprite copied and its record written, every byte checked first */
 static bool place_in(int i, int list, int index) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	uint32_t len = 0, entry = xvirus_list_entry(BN6_SPRITES_NAVIS, PLACES[i].number);
 	uint8_t rec[BN6_ARM_RECORD];
 	uint8_t *d = xnavi_sprite_bytes(x->data, x->layout->sprite_lists, list, index, &len);
@@ -178,7 +178,7 @@ bool xnavi_sprite_install(int n) {
 	int i = place_of(n), list, index;
 	if (i < 0) return false;
 	if (done[i]) return true;
-	if (!R.data || !R.layout || !XR[XROM_BN5_COLONEL_US].data || !XR[XROM_BN5_COLONEL_US].layout || !emu_ready() || !xg_grow()) return false;
+	if (!R.data || !R.layout || !XR[XROM_BN5_DS_US].data || !XR[XROM_BN5_DS_US].layout || !emu_ready() || !xg_grow()) return false;
 	if (!struct1_of(n, &list, &index)) {
 		fprintf(stderr, "xnavi: BN5's Navi %d has no battle sprite in its struct1\n", n);
 		return false;

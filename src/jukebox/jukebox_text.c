@@ -47,7 +47,7 @@ const JukeSong jukebox_songs[] = {
 	{ 0, 0x1A, JUKE_SCREENS, "Defeat" },
 	{ 0, 0x1B, JUKE_SCREENS, "Game Over" },
 	{ 0, 0x1D, JUKE_SCREENS, "Credits" },
-	/* Battle Network 5 Team Colonel */
+	/* Battle Network 5 Double Team DS */
 	{ 1, 0x03, JUKE_TOWNS, "ACDC Town" },
 	{ 1, 0x04, JUKE_TOWNS, "Indoors" },
 	{ 1, 0x05, JUKE_TOWNS, "SciLab" },

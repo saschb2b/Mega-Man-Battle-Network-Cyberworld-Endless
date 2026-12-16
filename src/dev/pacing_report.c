@@ -551,7 +551,7 @@ int pacing_report_run(const char *path) {
 	 * engine's objects they run before them, installed as it starts, where
 	 * their ROM is read: the territories' records fought in BN6's engine,
 	 * issue #82) */
-	if (XR[XROM_BN5_COLONEL_US].data || XR[XROM_BN4_RED_SUN_US].data) {
+	if (XR[XROM_BN5_DS_US].data || XR[XROM_BN4_RED_SUN_US].data) {
 		if (!emu_init(R.data, ROM_SIZE)) return 1;
 		xinstall_core(XVIRUS_FAMILIES, XNAVI_BN5);
 	}

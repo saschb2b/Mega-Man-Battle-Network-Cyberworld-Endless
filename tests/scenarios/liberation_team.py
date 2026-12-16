@@ -138,13 +138,13 @@ c.insert(c.index(('do', 'board dark; wait 4')), ('expect', 'body=59'))
 scene('command/protoman', """A held Team ProtoMan Soul brings its own Navi: ProtoMan on the board in BN6's own body, his own WideSwrd
       by a battle fought as MegaMan in ProtoSoul on his HP.""", soul(64, ',god', 1), c)
 
-# (Team ProtoMan's other five: a HeelNavi's body, list 6's 0x43, no face of theirs in Team Colonel's ROM)
+# The first imported teammate gets his own body at list 6 slot 7.
 c = commanded('GyroMan', 'BombLiberation', 'over', 'dark', None, ('moved', 'freed', 1), ('moved', 'orderpoints', -1))
-c.insert(c.index(('do', 'board over; wait 4')), ('expect', 'body=67'))
-scene('command/gyroman', """GyroSoul held: GyroMan on the board in a HeelNavi's body, his own BombLiberation freeing the dark panel he
+c.insert(c.index(('do', 'board over; wait 4')), ('expect', 'body=7'))
+scene('command/gyroman', """GyroSoul held: GyroMan on the board in his DS body, his own BombLiberation freeing the dark panel he
       flies over with no battle.""", soul(128, ',god', 6), c)
 c = commanded('NapalmMan', 'Napalm', 'dark', 'dark', 'soul=4')
-c.insert(c.index(('do', 'board dark; wait 4')), ('expect', 'body=67'))
+c.insert(c.index(('do', 'board dark; wait 4')), ('expect', 'body=7'))
 scene('command/napalmman', """NapalmSoul held: NapalmMan's own Napalm by a battle fought as MegaMan in NapalmSoul on his HP.""",
       soul(512, ',god'), c)
 c = Course(('expect', 'mate1~Meddy'), *in_play('Meddy'))

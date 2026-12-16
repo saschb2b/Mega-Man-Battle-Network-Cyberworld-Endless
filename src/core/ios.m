@@ -38,7 +38,7 @@ typedef struct { const char *code, *sha1, *file; char tag[64], named[48]; } Know
 static Known edition(const XRomLayout *x) {
 	Known k = { "BR5E", "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "bn6g.gba", "BN6 Cybeast Gregar (USA)", "BN6 Gregar" };
 	if (!x) return k;
-	/* ("Mega Man Battle Network 5: Team Colonel (USA)" as "BN5 Team Colonel (USA)" and "BN5 Team Colonel") */
+	/* ("Mega Man Battle Network 5: Double Team DS (USA)" as "BN5 Double Team DS (USA)" and "BN5 Double Team DS") */
 	const char *game = strchr(x->name, ':');
 	game = game ? game + 2 : x->name;
 	const char *region = strstr(game, " (");
@@ -50,10 +50,6 @@ static Known edition(const XRomLayout *x) {
 }
 static Known known_rom(int i) {
 	Known k = edition(xrom_layout(i - 1));
-	if (i == 1 + XROM_BN5_COLONEL_US) {
-		snprintf(k.tag, sizeof k.tag, "BN5");
-		snprintf(k.named, sizeof k.named, "BN5 Team Colonel or Double Team DS");
-	}
 	if (i == 1 + XROM_BN4_RED_SUN_US) {
 		snprintf(k.tag, sizeof k.tag, "BN4");
 		snprintf(k.named, sizeof k.named, "BN4 Red Sun or Blue Moon");
@@ -70,16 +66,17 @@ static const struct { int of; const char *code, *why; } others[] = {
 	{ 0, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
 	{ 0, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
 	{ 0, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ 1 + XROM_BN5_COLONEL_US, "BRBE", "BN5 Team ProtoMan, not Team Colonel" },
-	{ 1 + XROM_BN5_COLONEL_US, "BRBP", "BN5 Team ProtoMan (Europe), not Team Colonel (USA)" },
-	{ 1 + XROM_BN5_COLONEL_US, "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)" },
-	{ 1 + XROM_BN5_COLONEL_US, "BRKP", "BN5 Team Colonel (Europe), not the USA version" },
-	{ 1 + XROM_BN5_COLONEL_US, "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version" },
+	{ 1 + XROM_BN5_DS_US, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
+	{ 1 + XROM_BN5_DS_US, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
+	{ 1 + XROM_BN5_DS_US, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ 1 + XROM_BN5_DS_US, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ 1 + XROM_BN5_DS_US, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ 1 + XROM_BN5_DS_US, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
 	{ 1 + XROM_BN4_RED_SUN_US, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
 	{ 1 + XROM_BN4_RED_SUN_US, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
 };
 
-/* "not BN6 Gregar or BN5 Team Colonel": the games taken */
+/* "not BN6 Gregar or BN5 Double Team DS": the games taken */
 static NSString *other_game(void) {
 	NSMutableArray<NSString *> *names = [NSMutableArray new];
 	for (int i = 0; i < KNOWN; ++i)
@@ -89,7 +86,7 @@ static NSString *other_game(void) {
 	return names.count ? [NSString stringWithFormat:@"not %@ or %@", [names componentsJoinedByString:@", "], last] : [NSString stringWithFormat:@"not %@", last];
 }
 
-/* The ROMs in `bits` by their tags: "BN6 Cybeast Gregar (USA) and BN5 Team Colonel (USA)" */
+/* The ROMs in `bits` by their tags: "BN6 Cybeast Gregar (USA) and BN5 Double Team DS (USA)" */
 static NSString *tags_of(unsigned bits) {
 	NSMutableArray<NSString *> *names = [NSMutableArray new];
 	for (int i = 0; i < KNOWN; ++i)
@@ -142,7 +139,7 @@ static NSString *changed(Known k) {
 	return [NSString stringWithFormat:@"%s, but changed: patched, trimmed or a bad dump", k.tag];
 }
 
-/* A copy kept in dir already (bn6g.gba, bn5c.gba, 8 MB) */
+/* A copy kept in dir already (bn6g.gba, bn5ds.nds) */
 static BOOL kept_file(NSString *dir, const char *file) {
 	NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(file)] error:nil];
 	return a && a.fileSize == (unsigned long long)(!strcmp(file, "bn5ds.nds") ? BN5_DS_SIZE : ROM_SIZE);
@@ -217,7 +214,6 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 		if (!taken(i) || (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4))) continue;
 		Known k = edition(i ? xrom_edition(code) : NULL);
 		if (!(want & (1u << i)) || kept_file(dir, known_rom(i).file) ||
-		    (i == 1 + XROM_BN5_COLONEL_US && kept_file(dir, xrom_edition("A5TE")->file)) ||
 		    (i == 1 + XROM_BN4_RED_SUN_US && kept_file(dir, xrom_edition("B4BE")->file))) { l.had |= 1u << i; return YES; }
 		NSString *why = h.size >= 0 && h.size != (ds ? BN5_DS_SIZE : ROM_SIZE) ? changed(k) : copy_in(url, k, dir);
 		if (why) [l refuse:name why:why battleNetwork:YES];

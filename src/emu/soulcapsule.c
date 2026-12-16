@@ -233,7 +233,7 @@ static bool setup_code(uint8_t out[SETUP_SIZE], uint32_t moved) {
 /* BN5's two tables in BN6's entries (code 27, the capsules' BN6 ids), BN5's bits and the ids; false where BN5's ROM names
  * other than its five capsules */
 static bool tables(uint8_t out[CAPSULE_SETUP - CAPSULE_TABLES]) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	if (!b5) return false;
 	for (uint32_t i = 0; i < 2u * TABLE_ENTRIES; ++i) {
 		uint16_t e = get16(b5 + (BN5_CAPSULES_HEALTHY - BUS) + 2 * i);

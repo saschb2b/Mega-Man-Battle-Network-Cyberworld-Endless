@@ -319,7 +319,7 @@ static bool shims_ok(const XVirusFamily *f, char *why, size_t n) {
 	if (!effect_calls_ok(f, why, n)) return false;
 	/* (BN5's a port of its dispatcher's case; BN4's its own code) */
 	if (f->prestep && (f->game == XROM_BN4_RED_SUN_US ? !xvirus_is_code(f, f->prestep) :
-		f->game != XROM_BN5_COLONEL_US || (f->prestep != BN5_PRESTEP_APPLEY && f->prestep != BN5_PRESTEP_DOMINERD)))
+		f->game != XROM_BN5_DS_US || (f->prestep != BN5_PRESTEP_APPLEY && f->prestep != BN5_PRESTEP_DOMINERD)))
 		return no(why, n, "a pre-step %08x no port makes", (unsigned)f->prestep);
 	if (!present_ok(f)) return no(why, n, "an after-state %08x none of its code", (unsigned)f->present);
 	uint32_t room = xvirus_shims_room(f);

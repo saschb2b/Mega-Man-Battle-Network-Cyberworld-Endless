@@ -165,6 +165,22 @@ const XChipMoved xchips_moved[] = {
 	{ 526, 0x1B, 0x30 },   /* Django{9f} */
 	{ 603, 0x1B, 0x35 },   /* Football */
 	{ 604, 0x15, 0x59 },   /* PileDrvr */
+	{ 748, 0x1B, 0x23 },   /* GyroMan */
+	{ 749, 0x1B, 0x23 },   /* GyroMan{9e} */
+	{ 750, 0x1B, 0x23 },   /* GyroMan{9f} */
+	{ 751, 0x1B, 0x24 },   /* NapalmMn */
+	{ 752, 0x1B, 0x24 },   /* NaplmMn{9e} */
+	{ 753, 0x1B, 0x24 },   /* NaplmMn{9f} */
+	{ 754, 0x1B, 0x1F },   /* SerchMan */
+	{ 755, 0x1B, 0x1F },   /* SerchMn{9e} */
+	{ 756, 0x1B, 0x1F },   /* SerchMn{9f} */
+	{ 757, 0x1B, 0x25 },   /* MagnetMn */
+	{ 758, 0x1B, 0x25 },   /* MagntMn{9e} */
+	{ 759, 0x1B, 0x25 },   /* MagntMn{9f} */
+	{ 760, 0x1B, 0x26 },   /* Meddy */
+	{ 761, 0x1B, 0x26 },   /* Meddy{9e} */
+	{ 762, 0x1B, 0x26 },   /* Meddy{9f} */
+	{ 763, 0x1B, 0x20 },   /* ProtoMn{9f} */
 };
 const int xchips_moved_count = (int)(sizeof xchips_moved / sizeof *xchips_moved);
 
@@ -175,6 +191,12 @@ const XChipMoved *xchips_moved_of(int bn6) {
 }
 
 const XChipPower xchips_powers[] = {
+	{ 2, 0x82 },   /* PowerSP: BN5 0800E8D6 */
+	{ 3, 0x83 },   /* PowerSP: BN5 0800E8D6 */
+	{ 4, 0x84 },   /* PowerSP: BN5 0800E8D6 */
+	{ 5, 0x85 },   /* PowerSP: BN5 0800E8D6 */
+	{ 6, 0x86 },   /* PowerSP: BN5 0800E8D6 */
+	{ 7, 0x87 },   /* PowerSP: BN5 0800E8D6 */
 	{ 8, 0x88 },   /* PowerSP: BN5 0800E8D6 */
 	{ 9, 0x89 },   /* PowerSP: BN5 0800E8D6 */
 	{ 10, 0x8A },   /* PowerSP: BN5 0800E8D6 */
@@ -188,6 +210,12 @@ const XChipPower xchips_powers[] = {
 	{ 18, 0x92 },   /* PowerSP: BN5 0800E8D6 */
 	{ 19, 0x93 },   /* PowerSP: BN5 0800E8D6 */
 	{ 22, 0x96 },   /* PowerDjangoSP: BN5 0800E982 */
+	{ 24, 0x98 },   /* PowerDS: BN5 0800E9A8 */
+	{ 25, 0x99 },   /* PowerDS: BN5 0800E9A8 */
+	{ 26, 0x9A },   /* PowerDS: BN5 0800E9A8 */
+	{ 27, 0x9B },   /* PowerDS: BN5 0800E9A8 */
+	{ 28, 0x9C },   /* PowerDS: BN5 0800E9A8 */
+	{ 29, 0x9D },   /* PowerDS: BN5 0800E9A8 */
 	{ 30, 0x9E },   /* PowerDS: BN5 0800E9A8 */
 	{ 31, 0x9F },   /* PowerDS: BN5 0800E9A8 */
 	{ 32, 0xA0 },   /* PowerDS: BN5 0800E9A8 */

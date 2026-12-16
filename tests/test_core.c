@@ -1670,8 +1670,8 @@ static void test_xprograms(void) {
 	/* the draft with BN5's ROM read and a made-up BN6 ROM of no records: nothing of BN6's fits, so the draft is what SoulT+1's rule adds */
 	static RomLayout layout;
 	layout.navicust_programs = 0x13B22C;
-	uint8_t *was5 = XR[XROM_BN5_COLONEL_US].data;
-	XR[XROM_BN5_COLONEL_US].data = rom5;
+	uint8_t *was5 = XR[XROM_BN5_DS_US].data;
+	XR[XROM_BN5_DS_US].data = rom5;
 	R.data = rom6;
 	R.layout = &layout;
 	NaviProgram p[NAVICUST_DRAFT];
@@ -1689,7 +1689,7 @@ static void test_xprograms(void) {
 	navicust_set_soul(false, false);
 	R.data = NULL;
 	R.layout = NULL;
-	XR[XROM_BN5_COLONEL_US].data = was5;
+	XR[XROM_BN5_DS_US].data = was5;
 	CHECK(!xprogram_soult(), "program 48: gone with BN5's ROM");
 	free(rom5);
 	free(rom6);
@@ -4787,7 +4787,7 @@ static void test_xvirus_cangard(void) {
 	char why[160] = "";
 	const XVirusFamily *c = &xvirus_cangard;
 	CHECK(xvirus_recipe_ok(c, why, sizeof why), "xvirus: CanGard's recipe refused: %s", why);
-	CHECK(c->game == XROM_BN5_COLONEL_US && c->src_ai == 14 && c->ai == 32 && c->first_id == XV_FIRST_ID && c->nstates == 12 &&
+	CHECK(c->game == XROM_BN5_DS_US && c->src_ai == 14 && c->ai == 32 && c->first_id == XV_FIRST_ID && c->nstates == 12 &&
 		c->ncalls == 39 && c->nimms == 5 && c->nsprites == 3 && c->traits.laid && c->traits.shadow && !c->traits.element,
 		"xvirus: CanGard is AI %d from id %#x, %d states, %d calls", c->ai, c->first_id, c->nstates, c->ncalls);
 	int code[2] = { 0, 0 };
@@ -4993,7 +4993,7 @@ static void test_xvirus_static(void) {
 	CHECK(xvirus_bn5_count == 25 && xvirus_bn5[0]->src_ai == 14 && xvirus_bn5[1]->src_ai == 4, "xvirus: BN5's families listed (%d)", xvirus_bn5_count);
 	for (int i = 0; i < xvirus_bn5_count; ++i) {
 		const XVirusFamily *f = xvirus_bn5[i];
-		CHECK(xvirus_recipe_ok(f, why, sizeof why) && f->game == XROM_BN5_COLONEL_US, "xvirus: %s refused: %s", f->name, why);
+		CHECK(xvirus_recipe_ok(f, why, sizeof why) && f->game == XROM_BN5_DS_US, "xvirus: %s refused: %s", f->name, why);
 		CHECK(f->ai == BN6_FAMILIES + i && f->first_id == XV_FIRST_ID + XV_VERSIONS * i && f->home == XV_HOMES + XV_HOME_SIZE * (uint32_t)i,
 			"xvirus: %s off its slot %d", f->name, i);
 		CHECK(shared_moved_before(f, TRACK_FAMILIES, i), "xvirus: %s shares a type no recipe before it moved", f->name);
@@ -5139,7 +5139,7 @@ static void test_xnavi_static(void) {
 	for (int i = 0; i < xnavi_bn5_count; ++i) {
 		const XNavi *n = xnavi_bn5[i];
 		const XVirusFamily *f = &n->code;
-		CHECK(xnavi_recipe_ok(n, why, sizeof why) && f->game == XROM_BN5_COLONEL_US, "xnavi: %s refused: %s", f->name, why);
+		CHECK(xnavi_recipe_ok(n, why, sizeof why) && f->game == XROM_BN5_DS_US, "xnavi: %s refused: %s", f->name, why);
 		CHECK(f->ai == XN_AI_OF(f->src_ai) && f->first_id == XN_ID_OF(f->src_ai), "xnavi: %s off its fixed numbers", f->name);
 		for (int e = 0; e < f->neffects; ++e)
 			CHECK(f->effects[e].to >= 0xA0 && f->effects[e].to <= 0xBF, "xnavi: %s's effect %#x past the Navis' 0xA0-0xBF", f->name, f->effects[e].to);
@@ -5431,8 +5431,8 @@ static void test_free_space(void) {
 		{ "the hooks' Thumb", SOULS_THUMB, SOULS_THUMB_END },
 		{ "the arm's rows by number", SOULS_ARM_OF, SOULS_ARM_OF_END },
 		{ "the power attacks", SOULS_POWERS, SOULS_POWERS_END },
-		{ "the loadouts", SOULS_LOADOUTS, SOULS_LOADOUTS_END }, { "the faces", SOULS_FACES, SOULS_FACES_END },
-		{ "the faces' palettes", SOULS_FACE_PALS, SOULS_FACE_PALS_END }, { "Chaos Unison's Thumb", SOULS_CHAOS, SOULS_CHAOS_END },
+		{ "the faces", SOULS_FACES, SOULS_FACES_END }, { "the faces' palettes", SOULS_FACE_PALS, SOULS_FACE_PALS_END },
+		{ "the loadouts", SOULS_LOADOUTS, SOULS_LOADOUTS_END }, { "Chaos Unison's Thumb", SOULS_CHAOS, SOULS_CHAOS_END },
 		{ "the songs", SOULS_SONGS, SOULS_SONGS_END },
 		{ "the code", SOULS_CODE, SOULS_CODE_END }, { "the attacks' sprites", SOULS_ART, SOULS_FACE_TILES },
 		{ "the faces' tiles and digits", SOULS_FACE_TILES, SOULS_DIGITS_END }, { "list 0", SOULS_LIST0, SOULS_LIST0_END },
@@ -5444,6 +5444,7 @@ static void test_free_space(void) {
 	const Region team_souls[] = {
 		{ "their code", SOULS_TEAM_CODE, SOULS_TEAM_CODE_END }, { "their attacks' sprites", SOULS_TEAM_ART, SOULS_TEAM_ART_END },
 		{ "MegaMan in each of their Souls", SOULS_TEAM_SPRITES, SOULS_TEAM_SPRITES_END },
+		{ "their six faces", SOULS_TEAM_FACES, SOULS_TEAM_FACES_END },
 		{ "the arm's rows", SOULS_ARM_ROWS, SOULS_ARM_ROWS_END },
 		{ "their loadouts", SOULS_TEAM_LOADOUTS, SOULS_TEAM_LOADOUTS_END },
 		{ "the charge times", SOULS_CHARGES, SOULS_CHARGES_END }, { "their chaos power attacks", SOULS_TEAM_CHAOS, SOULS_TEAM_CHAOS_END },
@@ -5476,7 +5477,7 @@ static void test_free_space(void) {
 	CHECK(SOULS_LIST0 + 4u * SOULS_LIST0_ENTRIES <= SOULS_LIST0_END && SOUL_LIST0_FIRST + 6 <= SOUL_LIST0_ART_FIRST &&
 		SOULS_ARM_ROWS + 0x44u * (3 + 6) <= SOULS_ARM_ROWS_END && SOULS_POWERS + 4u * (SOUL_POWER_FIRST + 11) <= SOULS_POWERS_END &&
 		SOULS_CHARGES + 10u * (SOUL_POWER_FIRST + 11) <= SOULS_CHARGES_END && SOULS_LOADOUTS + 6u * 6 <= SOULS_LOADOUTS_END &&
-		SOULS_FACES + 4u * (SOUL_FACE_FIRST + 6) <= SOULS_FACES_END && SOULS_FACE_PALS + 0x20u * (SOUL_FACE_FIRST + 6) <= SOULS_FACE_PALS_END &&
+		SOULS_FACES + 4u * (SOUL_FACE_FIRST + 13) <= SOULS_FACES_END && SOULS_FACE_PALS + 0x20u * (SOUL_FACE_FIRST + 13) <= SOULS_FACE_PALS_END &&
 		SOULS_FACE_TILES + 6u * 0x100 <= SOULS_DIGITS && SOULS_DIGITS + 11u * 0x80 <= SOULS_DIGITS_END && SOULS_DIGITS_END <= SOULS_ART_END &&
 		SOUL_EFFECT_FIRST == 0xC0 && SOUL_EFFECT_LAST == 0xCF,
 		"the Souls' room: a grown table's entries past its room");
@@ -5610,12 +5611,12 @@ static void test_xvirus_dispatch(void) {
 	};
 	for (int i = 0; i < 7; ++i) {
 		int kind = 0;
-		uint32_t bn6 = 0, to = xvirus_dispatch_spawner(XROM_BN5_COLONEL_US, spawners[i].bn5);
+		uint32_t bn6 = 0, to = xvirus_dispatch_spawner(XROM_BN5_DS_US, spawners[i].bn5);
 		CHECK(to == spawners[i].to && xvirus_dispatch_is_spawner(to, &kind, &bn6) && kind == spawners[i].kind && bn6 == spawners[i].bn6,
 			"dispatch: BN5's spawner %08x to %08x (kind %d, BN6's %08x)", (unsigned)spawners[i].bn5, (unsigned)to, kind, (unsigned)bn6);
 	}
-	CHECK(!xvirus_dispatch_spawner(XV_GAME_BN6, BN6_SPAWN_3) && !xvirus_dispatch_spawner(XROM_BN5_COLONEL_US, BN6_SPAWN_3) &&
-		!xvirus_dispatch_spawner(XROM_BN5_COLONEL_US, 0x08016C42), "dispatch: a spawner for BN6's own, or a routine of no spawn");
+	CHECK(!xvirus_dispatch_spawner(XV_GAME_BN6, BN6_SPAWN_3) && !xvirus_dispatch_spawner(XROM_BN5_DS_US, BN6_SPAWN_3) &&
+		!xvirus_dispatch_spawner(XROM_BN5_DS_US, 0x08016C42), "dispatch: a spawner for BN6's own, or a routine of no spawn");
 	CHECK(!xvirus_dispatch_is_spawner(XV_SPAWN_1 + 2, NULL, NULL) && !xvirus_dispatch_is_spawner(XV_STUB_NONE, NULL, NULL) &&
 		!xvirus_dispatch_is_spawner(XV_SPAWN_1 + XV_SPAWNERS * XV_SPAWN_STEP, NULL, NULL), "dispatch: an address of no spawner taken for one");
 	CHECK(xvirus_dispatch_type(1) == XV_T1_DISPATCH && xvirus_dispatch_type(3) == XV_T3_DISPATCH && xvirus_dispatch_type(4) == XV_T4_DISPATCH &&
@@ -6393,8 +6394,8 @@ static void test_xchips(void) {
 	static const uint8_t mcannon5[] = { 0x17, 0x93, 0x0D, 0x26, 0x33, 0x33, 0x34, 0x33, 0xE6 }, rollds5[] = { 0x1C, 0x34, 0x31, 0x31, 0x9F, 0xE6 };
 	static char names5[3][XCHIP_NAME];
 	uint8_t bn6[32];
-	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_COLONEL_US, mcannon5, sizeof mcannon5, bn6, sizeof bn6), names5[1], XCHIP_NAME);
-	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_COLONEL_US, rollds5, sizeof rollds5, bn6, sizeof bn6), names5[2], XCHIP_NAME);
+	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_DS_US, mcannon5, sizeof mcannon5, bn6, sizeof bn6), names5[1], XCHIP_NAME);
+	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_DS_US, rollds5, sizeof rollds5, bn6, sizeof bn6), names5[2], XCHIP_NAME);
 	static const char names6b[3][XCHIP_NAME] = { "", "M-Cannon", "Roll" };
 	uint16_t to5[3], from5[3];
 	CHECK(xchips_pair(names6b, 3, (const char (*)[XCHIP_NAME])names5, 3, to5, from5) == 1 && to5[1] == 1 && !to5[2] && !from5[2],
@@ -6448,18 +6449,18 @@ static void test_xtext(void) {
 	for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
 		uint8_t bn6[16];
 		char ascii[24];
-		size_t n = xrom_text_bn6(XROM_BN5_COLONEL_US, cases[i].in, (size_t)cases[i].n, bn6, sizeof bn6);
+		size_t n = xrom_text_bn6(XROM_BN5_DS_US, cases[i].in, (size_t)cases[i].n, bn6, sizeof bn6);
 		rom_text_bytes(bn6, n, ascii, sizeof ascii);
 		CHECK(!strcmp(ascii, cases[i].ascii), "xtext: BN5's case %d reads %s, not %s", (int)i, ascii, cases[i].ascii);
 	}
 	const uint8_t kana[] = { 0x40, 0x92, 0x94, 0xA0, 0xAD };
 	uint8_t out[8];
-	CHECK(xrom_text_bn6(XROM_BN5_COLONEL_US, kana, sizeof kana, out, sizeof out) == 5 && out[0] == 0x45 && out[1] == 0x97 && out[2] == 0x99 &&
+	CHECK(xrom_text_bn6(XROM_BN5_DS_US, kana, sizeof kana, out, sizeof out) == 5 && out[0] == 0x45 && out[1] == 0x97 && out[2] == 0x99 &&
 		out[3] == 0xA3 && out[4] == 0xB0, "xtext: BN5's codes past BN6's marks, five and three on (%02X %02X %02X %02X %02X)", out[0], out[1],
 		out[2], out[3], out[4]);
 	/* (its room kept: the DS mark's two letters at its end, one of them) */
 	const uint8_t ds[] = { 0x0B, 0x9F };
-	CHECK(xrom_text_bn6(XROM_BN5_COLONEL_US, ds, sizeof ds, out, 2) == 2 && out[1] == 0x0E, "xtext: the room for its text kept");
+	CHECK(xrom_text_bn6(XROM_BN5_DS_US, ds, sizeof ds, out, 2) == 2 && out[1] == 0x0E, "xtext: the room for its text kept");
 	/* (BN6's own text, and another game's that spells as BN6's: as it is) */
 	CHECK(xrom_text_bn6(XROM_COUNT, kana, sizeof kana, out, sizeof out) == 5 && out[0] == 0x40, "xtext: text of no game BN6's numbers differ from");
 }
@@ -6522,8 +6523,8 @@ static void test_name_cells(void) {
 	int rows5 = cells_rows("src/core/xchips_registry.c", 5, &past5), rows4 = cells_rows("src/core/xchips_registry_bn4.c", 4, &past4);
 	CHECK(rows5 == xreg_count && rows4 == xreg4_count, "names' cells: %d and %d rows read, the registries hold %d and %d", rows5, rows4,
 		xreg_count, xreg4_count);
-	/* (BN5's twelve DS Navi chips, DjangoDS eight as it is; none of BN4's) */
-	CHECK(past5 == 12 && past4 == 0, "names' cells: %d of BN5's names and %d of BN4's past eight cells, 12 and 0 known", past5, past4);
+	/* (BN5's longer DS Navi chip names, DjangoDS eight as it is; none of BN4's) */
+	CHECK(past5 == 17 && past4 == 0, "names' cells: %d of BN5's names and %d of BN4's past eight cells, 17 and 0 known", past5, past4);
 	/* (the fallback: the last small vowel past the first letter, then the last small letter, then the end; commands kept) */
 	char ascii[32];
 	uint8_t b[32];
@@ -6782,7 +6783,7 @@ static void test_chip_registry(void) {
 		pas += xreg_rows[i].how == XREG_PA;
 		high += xreg_own(&xreg_rows[i]) && xreg_rows[i].bn6 >= 320 && xreg_rows[i].how != XREG_CAPSULE;
 	}
-	CHECK(xreg_count == 285 && own == 166 && plays >= 8 && dark == 7 && pas == 20, "registry: 285 chips, 166 of ids of their own, "
+	CHECK(xreg_count == 303 && own == 182 && plays >= 8 && dark == 7 && pas == 20, "registry: 303 chips, 182 of ids of their own, "
 		"no fewer than 8 playing, 7 DarkChips, 20 Program Advances (%d %d %d %d %d)", xreg_count, own, plays, dark, pas);
 	/* (MeddySoul's two capsules BN6 has no chip of the name of, past BN4's last id: no pack entry, never a run's find; BN6's
 	 * own three keep their ids, docs/multirom/souls.md, MeddySoul's capsules) */
@@ -6793,7 +6794,7 @@ static void test_chip_registry(void) {
 		"registry: YelCapsl at 734, BlkCapsl at 735, never a find (their pack entries, the cart's save RAM's, never given); WhiCapsl BN6's own");
 	static const XChipReg stray[] = { { 380, 600, XREG_CAPSULE, 0, 0xFF, { 0x00, 0x01, 0x02, 0x1A }, 3, 5 } };
 	CHECK(xreg_check(stray, 1, why, sizeof why) == 1, "registry: a capsule outside the capsules' ids refused");
-	CHECK(high == 20 + 100 + 15, "registry: the Program Advances and 115 chips past 319, in the pack's extension (%d)", high);
+	CHECK(high == 20 + 100 + 15 + 16, "registry: the Program Advances and 131 chips past 319, in the pack's extension (%d)", high);
 	/* (BN5's last Program Advances: three in the spare ids below BN6's per-battle bits' end, two past nine bits, whose bit
 	 * is the engine's, xchips_wide.c) */
 	const XChipReg *noise = xreg_of_bn5(346), *pile = xreg_of_bn5(349);
@@ -7153,7 +7154,7 @@ static void test_chips_image(void) {
 	CHECK(!chips_record(1), "chips: none without a ROM");
 	static const uint8_t script[] = { 0xE8, 0x06, 0x01, 0x01, 0xF1, 0x00, 0x00, 0x17, 0x93, 0x0D, 0xE9, 0x0B, 0x9E, 0xE7, 0x01, 0xE6, 0xE8, 0x07 };
 	uint8_t out[32];
-	size_t n = xrom_script_bn6(XROM_BN5_COLONEL_US, script, sizeof script, out, sizeof out);
+	size_t n = xrom_script_bn6(XROM_BN5_DS_US, script, sizeof script, out, sizeof out);
 	static const uint8_t want[] = { 0xE8, 0x06, 0x01, 0x01, 0xF1, 0x00, 0x00, 0x17, 0x98, 0x0D, 0xE9, 0x0B, 0x43, 0xE7, 0x01, 0xE6 };
 	CHECK(n == sizeof want && !memcmp(out, want, sizeof want), "chips: a BN5 description's script in BN6's codes, its commands kept, to its end (%d)", (int)n);
 	/* (BN4's text in BN6's codes: its punctuation, 0x40 to 0x57, BN6's 0x58 on) */
@@ -7531,7 +7532,7 @@ static void test_library_pages(void) {
 		++per[s->cls < LIB_CLASSES ? s->cls : 0];
 		shared += r && !xreg_own(r);
 	}
-	CHECK(per[LIB_STD] == 180 && per[LIB_MEGA] == 57 && per[LIB_GIGA] == 4 && shared == 104, "library: BN5's page holds %d, %d and %d slots, %d of them BN6's by name",
+	CHECK(per[LIB_STD] == 180 && per[LIB_MEGA] == 75 && per[LIB_GIGA] == 4 && shared == 106, "library: BN5's page holds %d, %d and %d slots, %d of them BN6's by name",
 		per[LIB_STD], per[LIB_MEGA], per[LIB_GIGA], shared);
 	/* (every folder chip of the registry's own has its slot: none of BN5's that plays is left off its page) */
 	for (int i = 0; i < xreg_count; ++i) {
@@ -7577,7 +7578,7 @@ static void test_library_pages(void) {
 	CHECK(of == 95 && !library_whole(LIB_BN5, LIB_STD, meta_library_has), "library: BN5's own standard chips, %d slots", of);
 	meta_library_add(411);
 	library_count(LIB_BN5, -1, meta_library_has, &held, &of);
-	CHECK(held == 1 && of == 95 + 41 + 1, "library: %d of %d of BN5's own held", held, of);
+	CHECK(held == 1 && of == 95 + 57 + 1, "library: %d of %d of BN5's own held", held, of);
 	for (int i = 0; i < library_bn5_count; ++i) meta_library_add(library_bn5_rows[i].chip);
 	CHECK(library_whole(LIB_BN5, LIB_STD, meta_library_has) && library_whole(LIB_BN5, LIB_GIGA, meta_library_has) && !library_whole(LIB_BN6, LIB_STD, meta_library_has) && !library_entry_read(LIB_BN4), "library: a class whole once each slot is filled, none without slots");
 	profile = kept;
@@ -7957,9 +7958,11 @@ static void test_launcher(void) {
 		refuse_why("BR6E", -1, false, three), said, sizeof said);
 	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
 	CHECK(refuse_slot("B4BJ", two) < 0 && refuse_slot("B4BJ", three) == SLOT_BN4, "launcher: only show offered near misses");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: another game refused as before");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Team Colonel or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
-	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: Blue Moon not named while BN4 is not shown");
+	CHECK(xrom_of_code("A5TE") == XROM_BN5_DS_US && !xrom_edition("BRKE") && !xrom_edition("BRBE"), "only Double Team DS fills BN5");
+	CHECK(refuse_slot("BRKE", two) == SLOT_BN5 && strstr(refuse_why("BRKE", -1, false, two), "Double Team DS"), "guide GBA players to DS");
+	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: another game refused as before");
+	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
+	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: Blue Moon not named while BN4 is not shown");
 	CHECK(refuse_slot("B4BE", three) < 0 && strstr(refuse_why("B4BE", SLOT_BN4, true, three), "Blue Moon"), "launcher: damaged Blue Moon named");
 	CHECK(xrom_of_code("B4BE") == XROM_BN4_RED_SUN_US && xrom_of_code("B4WE") == XROM_BN4_RED_SUN_US &&
 		!xrom_edition("B4BJ") && !xrom_edition("B4WJ"), "launcher: either US BN4 in one slot");

@@ -60,7 +60,7 @@ uint32_t xvirus_dispatch_routine(int kind) {
 }
 
 uint32_t xvirus_dispatch_spawner(int game, uint32_t from) {
-	if (game != XROM_BN5_COLONEL_US && game != XROM_BN4_RED_SUN_US) return 0;
+	if (game != XROM_BN5_DS_US && game != XROM_BN4_RED_SUN_US) return 0;
 	for (int i = 0; i < XV_SPAWNERS; ++i) {
 		const uint32_t *its = game == XROM_BN4_RED_SUN_US ? SPAWNERS[i].bn4 : SPAWNERS[i].bn5;
 		if (from == its[0] || (its[1] && from == its[1])) return XV_SPAWN_1 + XV_SPAWN_STEP * (uint32_t)i;

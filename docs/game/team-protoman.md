@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Team ProtoMan: foes and Souls"
-description: "Team ProtoMan's six from BN5 Team Colonel's ROM as foes whose defeat gives their Souls, designed with the game-design skill, its room built (seats, ids, free space, rivals.sav, Soul bits) and NapalmMan, GyroMan, SearchMan, Meddy and MagnetMan moved: the five as their partners' second guardian where BN5's own net records place them, their versions by act, their Souls' kinds beside Team Colonel's, ProtoSoul from the rival's netbattle rather than a second ProtoMan, the build order by the ROM's code and the owner's questions."
+description: "Team ProtoMan's six from Double Team DS as foes whose defeat gives their Souls, designed with the game-design skill, its room built (seats, ids, free space, rivals.sav, Soul bits) and NapalmMan, GyroMan, SearchMan, Meddy and MagnetMan moved: the five as their partners' second guardian where BN5's own net records place them, their versions by act, their Souls' kinds beside Team Colonel's, ProtoSoul from the rival or DarkProto, the build order by the ROM's code and the owner's questions."
 tags: [game, design, bosses, bn5, souls]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T15:45:00Z }
 sources:
@@ -12,6 +12,9 @@ sources:
   - id: bn5-rom
     resource: "Mega Man Battle Network 5: Team Colonel (USA), SHA-1 5f472f78d8de2df01d5039e045c043cb40969a39, read through tools/xrecipe.py's readers by scratch scripts and tools/xnavirecipe.py's derive (nothing written to the tree)"
     title: "The owner's BN5 Team Colonel ROM"
+  - id: ds
+    resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
+    title: "Both teams' sprites, portraits, chip records and Liberation HP"
   - id: mmkb-souls
     resource: "https://megaman.miraheze.org/wiki/Double_Soul"
     title: "MMKB, Double Soul: each Soul's chip type, charged shot and abilities"
@@ -25,16 +28,11 @@ sources:
 
 # Team ProtoMan: foes and Souls
 
-The owner's call of 9 November 2026, for the content filler after
-0.20.0: Team ProtoMan's six Navis (ProtoMan, GyroMan, SearchMan,
-NapalmMan, MagnetMan, Meddy), whose battle code Team Colonel's ROM holds,
-come into runs as foes, and beating one gives his Soul, beyond what Team
-Colonel's MegaMan ever gets. This is the design, reasoned with the
-game-design skill and checked against [the core loop](core-loop.md);
-its first unit, the room, is built, and five of the six Navis are moved
-(The build, below). Every number below was read from the owner's BN5
-ROM (its rows in [BN5's battles, records and rewards](../rom/bn5-battles.md), Team ProtoMan's six)
-unless it says otherwise.
+The owner asked on 9 November 2026 for Team ProtoMan's six Navis as
+foes and their Souls as rewards. This page records the design checked
+against [the core loop](core-loop.md), the original GBA reference
+[measurements](../rom/bn5-battles.md) and what the playable [Double
+Team DS cartridge](../rom/bn5-ds.md) supplies.
 
 **Where it stands:** all six are in BN6's battle engine, each proved
 against BN5's own battle frame by frame (DarkProto, BN5's ProtoMan, the
@@ -44,12 +42,11 @@ in the Undernet, and stands in the deep's pool, his Guardian Data giving
 his Soul (unit 7, below). All six Souls unite (units 8 and 9), MeddySoul's
 capsules on BN6's own Custom screen. A held Soul brings its Navi onto a
 dark board with his own command (unit 10, On a dark board; Meddy's
-TwinLiberation waits). Team Colonel's ROM draws none of the five
-on the net (its lists 6 and 8 hold a placeholder at their numbers,
-[BN5's battles, records and rewards](../rom/bn5-battles.md)), so each
-stands on his arena in a HeelNavi's body and speaks without a face, as
-Nebula's two do.
-Their copies cost the New 3DS no headroom: its heap modelled with them
+TwinLiberation waits). [Double Team DS](../rom/bn5-ds.md) supplies
+the five partners' own field sprites and speaking portraits, every
+Soul's emotion portrait and both teams' Navi chips.
+
+**Earlier GBA memory measurement.** Their copies cost the New 3DS no headroom: its heap modelled with them
 installed peaks at 77.8 MB with BN5's ROM beside BN6's and 85.9 of 96
 with BN4's too, nothing refused and no crash in 24 runs
 (`tools/heap3ds.py --cases bn5,all`, seeds 1 to 12, 12 November 2026).
@@ -92,10 +89,8 @@ versions each, beside Team Colonel's six (AI 7-12) that already guard runs
   for 1-6 are 0xFF, which this version never sets: Team Colonel's
   MegaMan never unites with them (verified in the ROM; the Final Weapon
   guide lists no Team ProtoMan Navi among Team Colonel's bosses either).
-- **Their Navi chips are there too**, V1, EX and SP of each, BN5 ids
-  0xE0-0xF1, not in the chip registry ([The chip registry](../multirom/chip-registry.md):
-  "not Team ProtoMan's version chips"), and the registry has about ten
-  free ids left (the gap audit).
+- **Their Navi chips** are V1, SP and DS for each member, BN5 ids
+  0xE0–0xF1. All eighteen are in [the registry](../multirom/chip-registry.md).
 - **ProtoMan's V2 is named DarkProt** in BN5's names archive, as
   Colonel's V2 is DarkCol; no story record of the 0x69 names it (a byte
   scan of their enemy lists, approximate), and what Team Colonel's story
@@ -226,7 +221,7 @@ What BN5's own code gives each, read from it (2026-11-22; the table above is MMK
 (0x08010902: ProtoSoul Sword, NapalmSoul Fire, MagnetSoul Elec), doubled for ProtoSoul, NapalmSoul and MagnetSoul
 (0x080103C8); NapalmSoul +40 to a Fire attack chip used uncharged (0x0800D0CE) and, on lava, 10 more to the hand's next
 attack chip with the panel made plain (0x080125FA), his charged chip the Napalm Bomb (0x0801043A); GyroSoul's Wind chip
-sets his propeller for the next (0x080102CA). Team Colonel's ROM holds no emotion-window face of theirs.
+sets his propeller for the next (0x080102CA). Double Team DS supplies all six emotion-window faces.
 
 | Soul | Charged shot | Its abilities | What BN6's engine has for it |
 | --- | --- | --- | --- |
@@ -254,12 +249,11 @@ and give his Soul from a copy while the real ProtoMan is out there
 keeping score. A player who knows both games knows these are one Navi:
 the ProtoMan of BN5 is the ProtoMan of BN6, older.
 
-So, settled for the fiction:
+The owner chose DarkProto as Colonel's alternate in the Undernet
+(unit 11). He is a copy from the older net and gives ProtoSoul in
+Guardian Data. The rival remains the real ProtoMan.
 
-- **No older ProtoMan guards anything.** BN5's ProtoMan is not moved in
-  this version; his code is the dearest of the six (8648 bytes, 16
-  states, 119 decisions) and has no place a player would believe.
-- **ProtoSoul is earned from the real one.** In a run where BN5's ROM is
+- **ProtoSoul is also earned- **ProtoSoul is earned from the real one.** In a run where BN5's ROM is
   read, the rival's netbattle won (the third rung, and each later
   netbattle) gives ProtoMan's Soul for the rest of the run. Soul Unison
   is BN5's bond of trust between Navis; beating Chaud's ProtoMan in a
@@ -296,24 +290,13 @@ the pick lists both. The fiction holds: the board's ProtoMan is the one
 whose Soul MegaMan won in the netbattle, on this net in person, and his
 line as he joins says Chaud sent him.
 
-**The other five in a HeelNavi's body** (23 November 2026). Team
-Colonel's ROM holds no overworld sprite or face of GyroMan, SearchMan,
-NapalmMan, MagnetMan or Meddy: its lists 6 and 8 point 0x40-0x44, the five
-numbers before Colonel's 0x45, at one placeholder each ([BN5's Liberation
-Missions](../rom/liberation.md), Team ProtoMan's bodies). They join the
-board anyway, by the precedent the run already keeps for a Navi whose
-sprite is not read: Nebula's LarkMan and GridMan stand on their arenas in
-a HeelNavi's body and speak without a face ([BN5's Navis](bosses/bn5-navis.md),
-Nebula's two), and unit 7 stands these five as guardians the same way. So
-each held Soul's Navi stands and walks the board in a HeelNavi's body,
-speaks his own lines with no face, and brings his own command: GyroMan's
-BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm, MagnetMan's
-MagnetBarrier. A Cross Navi of the same element keeps the one he was lent
-and the pick chooses. The body follows the guardians' table (navis 59-64),
-so a face or sprite read later for unit 7 reaches the board too. The
-owner's earlier ask, guardians in their own shape rather than a
-HeelNavi's ("the copies that didn't come out right", `guardians.c`), was
-for Navis whose sprites BN6 has; these five have none to show.
+**The other five on the board.** GyroMan, SearchMan, NapalmMan,
+MagnetMan and Meddy use their own DS sprites and animated portraits,
+as they do on their guardian arenas. The first four bring BombLiberation,
+PanelSearch, Napalm and MagnetBarrier respectively. A Cross Navi keeps
+the command he was lent. By the owner's decision all six members of
+Team ProtoMan keep the stage's median HP. The [nine original values per
+Navi](../rom/bn5-ds.md#liberation-hp-reference) are for comparison only.
 
 **Meddy has no command yet.** Her TwinLiberation is traced (BN5's
 Liberation Missions, TwinLiberation) and is a two-Navi command: her battle
@@ -340,21 +323,17 @@ and own states); each Navi is M, as each of Team Colonel's was:
 | 4. SearchMan (built) | His recipe and `bn5_searchman_v1`, `_v1_keys`, `_sp`: PASS; five mutations FAIL ([Transplanted Navis](../multirom/navis.md), SearchMan). His seven types recorded as moved, his sprites in list 2's spill and the second and third rooms | M |
 | 5. Meddy (built) | Her recipe and `meddy_v1`, `_v1_keys`, `_sp`: PASS; five mutations FAIL ([Transplanted Navis](../multirom/navis.md), Meddy). Her seven types recorded as moved; the raw pointers were her effect's id beside a parameter (`movs r4,#0; orrs r4,rX`), read by the generator now; her sound 0xE0 at BN6's slot 0x46 | M |
 | 6. MagnetMan (built) | His recipe and `magnetman_v1`, `_v1_keys`, `_sp`: PASS; five mutations FAIL ([Transplanted Navis](../multirom/navis.md), MagnetMan). His magnet panels are BN5's panel type 5 in BN6's engine as its 15 ([One net](../multirom/one-net.md), The magnet panel in BN6's engine): its flags, its push, BN5's pull in BN6's movement step on a magnet panel, its look; his child at his place moved; his sound 0x100 at BN6's slot 0x47; MagnetSoul's exemption waits for unit 8 | M |
-| 7. Guardians (built) | The partner coin in `xguardian.c` (`xguardian_partnered`: from act 2, even odds by a coin of the seed for each area, no tournament's entrant (a bracket's final is its act's guardian, a partner where he guards it); the partners' table one row an area, Colonel's DarkProto's since unit 11), the deep's pool of eleven and Nebula's two (`run.c`'s `deep_xguardian`), their versions by the six's rule (`build.py pacing`: every one in his band, as the table above has them), Guardian Data his Soul and one of BN6's chips of his Soul's kind (`kind_chip`), their lines in `guardian_lines.c` through [the voice rules](../voice/rules.md); no body or face of theirs in Team Colonel's ROM, so a HeelNavi's and none, as Nebula's two; `tests/scenarios/xrom_guardians.py`'s `bn5/gyroman` to `bn5/meddy` and `xrom_partner.py` | S-M |
+| 7. Guardians (built) | The partner coin in `xguardian.c` (`xguardian_partnered`: from act 2, even odds by a coin of the seed for each area, no tournament's entrant (a bracket's final is its act's guardian, a partner where he guards it); the partners' table one row an area, Colonel's DarkProto's since unit 11), the deep's pool of eleven and Nebula's two (`run.c`'s `deep_xguardian`), their versions by the six's rule (`build.py pacing`: every one in his band, as the table above has them), Guardian Data his Soul and his own Navi chip, their lines in `guardian_lines.c` through [the voice rules](../voice/rules.md); their DS bodies and faces; `tests/scenarios/xrom_guardians.py`'s `bn5/gyroman` to `bn5/meddy` and `xrom_partner.py` | S-M |
 | 8. Their Souls (NapalmSoul, GyroSoul, MagnetSoul, and SearchSoul's and MeddySoul's battle built) | `tools/xsoul.py` over forms 2-6, a Soul at a time with its specs as S2-S5 held the six: NapalmSoul (built: UNITE, look, element, charged shot, chip charge and Napalm Bomb, lava, +40 to Fire chips, Chaos Unison's power attack; `soul_napalm`, `_shot`, `_charge`, `_lava` PASS, their mutations FAIL; [Transplanted Souls](../multirom/souls.md), Team ProtoMan's Souls), GyroSoul (built: UNITE, look, propeller and its rule, Air and Float shoes, tornado; `soul_gyro`, `_shot`, `_propeller`, `_double` PASS), MagnetSoul (built: UNITE, look, element, charged shot, B+Left, chip charge doubled, the magnet panel's push spared; `soul_magnet`, `_shot`, `_left`, `_charge`, `_double`, `_panel` PASS), SearchSoul (his battle built: UNITE, look, the scope gun, his ready's object; `soul_search`, `_shot` PASS; his SHUFFLE BN6's own button, kept from BN5's: `soul_search_button`, `soul_search_shuffle` PASS), MeddySoul (built: UNITE, look, the capsule bomb, and his capsules on BN6's own elements 6 and 7, BN5's set-up, lit rule, A, mode 0x3C, bits, heal and hit decode, YelCapsl and BlkCapsl the registry's 734 and 735; `soul_meddy`, `_shot`, `_capsules`, `_capsule_used`) and the capsules made his on BN6's screen (the trace in [Transplanted Souls](../multirom/souls.md), Team ProtoMan's Souls) | L |
 | 9. ProtoSoul | Form 1 by the same walk (built: UNITE, look, his WideSword, Reflect on B and back by the chips' Guard family, the Sword chip charge doubled and stepped two panels in; `soul_proto`, `_shot`, `_left`, `_charge` PASS, their mutations FAIL; [Transplanted Souls](../multirom/souls.md), Team ProtoMan's Souls), given at the rival's netbattle won with BN5's ROM read, Chaud's box (the giving: run-forms') | M |
-| 10. The board (built) | A held Soul's Navi with his own command: ProtoMan for ProtoSoul, in BN6's own body, his WideSwrd, his battles in ProtoSoul, picked beside SlashMan (`liberation-team/command/protoman`, `pick/protoman`); the other five in a HeelNavi's body with no face, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm, MagnetMan's MagnetBarrier (`command/gyroman`, `command/napalmman`); Meddy with none, her TwinLiberation traced and left (`command/meddy`; On a dark board) | S |
+| 10. The board (built) | A held Soul's Navi with his own command: ProtoMan for ProtoSoul, in BN6's own body, his WideSwrd, his battles in ProtoSoul, picked beside SlashMan (`liberation-team/command/protoman`, `pick/protoman`); the other five in their own DS sprites and faces, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm, MagnetMan's MagnetBarrier (`command/gyroman`, `command/napalmman`); Meddy with none, her TwinLiberation traced and left (`command/meddy`; On a dark board) | S |
 | 11. DarkProto (built) | BN5's ProtoMan as DarkProto, his V2's name (the owner's answer below): his recipe in seat 11 (Navi AI 26, ids 0x1F0-0x1F3), installed after BN5's chips' code, his shield and blade the chips' copies and his afterimage LarkMan's; `darkproto_v1`, `_v1_keys`, `_sp` PASS against BN5's battle; five mutations FAIL ([Transplanted Navis](../multirom/navis.md), DarkProto). His art, once counted at some 290 KB that fit no room, was the shield's kinds table misread: his own is his battle sprite (38,370 bytes, the last place in `FREE_TEAM_SPRITES`) and his slash's sprite (12,211 bytes, the shared art's fifth room past it), both in the team's own region, no new span. Fightable by id (`foes 1F0@52`) and Colonel's partner in the Undernet (navi 59, unit 7's table), his Guardian Data ProtoSoul | M |
 
-Their own Navi chips (BN5 ids 0xE0-0xF1, eighteen) wait for the registry
-to have room; until then his Guardian Data gives a chip of his Soul's
-kind in their place, as Team Colonel's gave before theirs were
-registered.
-
-A `Run` change (held Souls) bumps `RUN_MAGIC`; the guardian's pick is the
-run's seed's and makes no layer, so `LAYER_MAKE` stays, but a held Soul
-leans a layer's finds, so runs holding the new Souls make other stock:
-`LAYER_MAKE` by judgement once unit 8 lands.
+**Both teams' chips (17 December 2026).** Guardian Data gives V1 in
+acts 1–3 and SP from act 4, with the same letter choice and legend
+exception as Team Colonel. The DS variants use the same rules as their
+partners. The [Library](meta/library.md) gained eighteen MegaChips.
+`LAYER_MAKE` counts the new chip pool. The save structure is unchanged.
 
 ## The checks
 
@@ -393,8 +372,8 @@ Each with the recommendation the data gives:
    from that copy.
 2. **The partner coin.** Recommended: even odds between Team Colonel's
    Navi and his partner, from act 2 only.
-3. **Their Navi chips.** Recommended: a chip of his Soul's kind until the
-   registry has room for eighteen more ids, the Darkloids' first.
+3. **Their Navi chips.** The owner chose the same reward and Library
+   rules for both teams and kept median HP for Team ProtoMan on the board.
 4. **SearchSoul and MeddySoul**, whose abilities reach into BN6's Custom
    screen. Recommended: built last, after a trace of their Custom-screen
    code, and left out of this version if BN6's screen cannot host them

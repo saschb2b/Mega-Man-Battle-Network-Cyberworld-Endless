@@ -9,13 +9,13 @@ image: shots/team-darkproto-card.png
 caption: DarkProto's card in the Undernet
 infobox:
   Kind: Guardians
-  Game: Battle Network 5 (Team Colonel's ROM)
+  Game: Battle Network 5 (Double Team DS's ROM)
   Navis: MagnetMan, GyroMan, SearchMan, NapalmMan, Meddy, DarkProto
   Met: From act 2, in their partners' areas; in acts 5 and 6's pool
-  Leave: Their Soul, and a chip of its kind
+  Leave: Their Soul and their Navi chip
   Since: {{v|0.24.0}}
 ---
-**Team ProtoMan** is the team of Battle Network 5's other version, and in a [[Run|run]] its six Navis are [[Guardians|guardians]]. The run asks for *Team Colonel*'s ROM ([[Battle_Network_5]]), which still holds the six's battle code; moved into BN6's engine, each can stand in his Team Colonel partner's place and gives a [[Souls|Soul]] that Team Colonel's MegaMan never had.
+**Team ProtoMan** is the team of Battle Network 5's other version, and in a [[Run|run]] its six Navis are [[Guardians|guardians]]. The [[Battle_Network_5|Double Team DS]] cartridge supplies both teams. Each partner can guard an area and give a [[Souls|Soul]].
 
 ## Where they stand
 
@@ -34,7 +34,7 @@ BN5's own net pairs each of Team Colonel's Navis with one of Team ProtoMan's on 
 - **In acts 5 and 6**, the Undernet's and the Graveyard's, the six join the one pool those acts draw from, none who already guarded an act of the run.
 - **Not in the [[Tournament|tournament]]'s rounds.** A bracket holds no act's guardian either: a partner who guards the act waits in his arena.
 
-Team Colonel's ROM draws none of MagnetMan, GyroMan, SearchMan, NapalmMan and Meddy on the net. So on the arena each stands in a HeelNavi's body and speaks without a face; in battle they are themselves.
+The five partners have their own DS field sprites and portraits.
 
 ## Their versions
 
@@ -54,7 +54,7 @@ DarkProto is BN5's ProtoMan under his V2's name, at every version.
 
 ![MegaMan in ProtoSoul](shots/soul-proto.png)
 
-In a SOUL BN5 run a beaten partner's Guardian Data gives his Soul for every battle of the run, as Team Colonel's do, with the five HPMemory, the heal and the NaviCust's draft. Where the others leave their Navi chip, he leaves one of BN6's chips of his Soul's kind, since his own Navi chip is not in BN6's tables yet.
+In a SOUL BN5 run a beaten partner's Guardian Data gives his Soul for every battle of the run, as Team Colonel's do, with the five HPMemory, the heal and the NaviCust's draft. Both teams leave their own Navi chips, V1 for acts 1–3 and SP from act 4.
 
 With Team Colonel's six that makes twelve Souls of twelve kinds, so no chip lights two of them.
 
@@ -69,7 +69,7 @@ With Team Colonel's six that makes twelve Souls of twelve kinds, so no chip ligh
 
 ## On a dark board
 
-A held Soul's Navi joins the team of a [[Liberation_Missions|Liberation Mission]] with his own command: ProtoMan's WideSwrd, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm and MagnetMan's MagnetBarrier. Meddy has none of her own yet. The board's ProtoMan stands in BN6's own body, the other five in a HeelNavi's.
+A held Soul's Navi joins the team of a [[Liberation_Missions|Liberation Mission]] with his own command: ProtoMan's WideSwrd, GyroMan's BombLiberation, SearchMan's PanelSearch, NapalmMan's Napalm and MagnetMan's MagnetBarrier. Meddy has none of her own yet. The board's ProtoMan stands in BN6's own body, the other five in their own Double Team DS sprites.
 
 ## History
 

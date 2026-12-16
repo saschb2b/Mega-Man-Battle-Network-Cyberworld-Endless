@@ -15,20 +15,19 @@ sources:
 
 # Double Team DS and the BN5 slot
 
-Either **Team Colonel (USA)** or **Double Team DS (USA)** fills the
-[BN5 slot](../multirom/status.md). The first verified file wins. Both
-editions supply the same areas, encounters, chips, Navis, Souls and
-Liberation Missions. The owner asked for the whole set, with room for
-differences in presentation. The DS cartridge supplies its own music and
-one different chip illustration. Sound effects use Gregar. No additional
-slot, save format, stamp or balance rule is involved.
+**Double Team DS (USA)** is the only cartridge that fills the
+[BN5 slot](../multirom/status.md). The launcher identifies the 32 MiB
+`A5TE` image by SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`.
+One cartridge supplies both teams. The GBA Team Colonel image is a
+development reference for the battle comparisons and the addresses
+used in the rest of the BN5 map.
 
 ## Repeating the comparison
 
 Run `python3 tools/bn5_ds.py DOUBLE.nds COLONEL.gba` with both original
 files and a C compiler. Only this comparison needs both. The tool builds
-the real loader, refuses a false header with a bad digest, tries the two
-orders and compares the prepared records, map resources, art and battle
+the real loader, refuses a false header with a bad digest, rejects both GBA codes
+and a duplicate and compares the prepared records, map resources, art and battle
 ranges with the GBA reference. Nothing from either game is written out.
 
 ## Direct matches
@@ -39,7 +38,7 @@ ranges with the GBA reference. Nothing from either game is written out.
 | DS files | 4,053 named files and 4,478 allocation entries. | Read the little-endian header fields in `src/emu/bn5_ds.h`. The filename table pointer at `0x40` gives `0x2C1E00`. Walk the eight-byte directory records from id `0xF000`. The allocation table's offset and size at `0x48` and `0x4C` give `0x2D0200` and `0x8BF0`. Each file id selects an eight-byte start and exclusive end pair. |
 | Net maps | All 60 component reads match across 15 maps, counting shared resources once per use. | Follow group `0x90` of [Team Colonel's map and coordinate tables](bn5-world.md). Compare each complete DS file under `data/rom/a/st` with the GBA bytes at the corresponding pointer. DS stage numbers 90 through 94 have 2, 2, 3, 3 and 5 maps respectively. The tool pairs their tile sets, palettes, tile maps and coordinates with GBA slots 0 through 14. |
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
-| Battle routines | Only 5 of 432 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
+| Battle routines | Only 5 of 447 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
 | Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. The [music installer](../multirom/music.md) reads MP2K tracks, voices and samples. The conversion and playback checks are below. |
 
 ## Preparing the BN5 input
@@ -51,7 +50,7 @@ data, under 4 MiB beyond the 8 MiB view. A ZIP needs another 32 MiB to
 inflate. Prefer the loose file on handhelds. The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`1a6f600c47a5db4be8831ffa5dc0e6263a6d062d` before exposing it. The
+`a3b04a7c25c2a468123db0b4ff3771683f4f6815` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 The addresses below are file offsets unless marked as positions in the
@@ -67,31 +66,78 @@ digest. A new ROM revision needs its own checks.
 | --- | --- | --- |
 | `rom_ds_spans.inc` | `ds_span` rows are DS file offset, view offset, byte count, ordered by source. Matches came from complete resource reads and runs of matching instructions between relocations. | Follow both ends in the verified images. The loader splits spans at chunk boundaries. Test the final view through the consumers below. |
 | `rom_ds_links.inc` | `ds_call` names a Thumb BL site and destination. `ds_pointer` gives a view offset and a pointer in the engine's address space. | Compare branch targets after undoing the PC displacement and follow the pointers from the existing BN5 tables. |
-| `rom_ds_fields.inc` | Each row starts with a view offset. The table name identifies the operand, register, field, size or record to rebase. Matched Thumb control flow exposed DS BLX calls, the division helper, literal loads and the toolkit register. `calls`, `operands` and `records` in `rom_ds.c` express the GBA equivalents. | Check 432 distinct recipe ranges, seven more in `xnavi_darkmega.c` and 15 with CRCs in `bn5.h` and `bn5_chips.h`. All 454 match byte for byte. The original 5/432 measures the unconverted input only. |
+| `rom_ds_fields.inc` | Each row starts with a view offset. The table name identifies the operand, register, field, size or record to rebase. Matched Thumb control flow exposed DS BLX calls, the division helper, literal loads and the toolkit register. `calls`, `operands` and `records` in `rom_ds.c` express the GBA equivalents. | Check 447 distinct recipe ranges, seven more in `xnavi_darkmega.c` and 15 with CRCs in `bn5.h` and `bn5_chips.h`. All 469 match byte for byte. The original 5/447 measures the unconverted input only. |
 | `BN5_DS_CHIPS`, `BN5_DS_CHIP_SIZE`, `BN5_DS_VIEW_CHIP_SIZE` | The 424-record run at `0x429E8` was located by matching codes, damage and icon pointers at a 40-byte stride. Expand to 44 bytes. The field at +15 moves to +23. | Compare the first 32 bytes of every record, then every icon, picture and ROM palette. The two RAM palettes are outside that comparison. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
 | Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. The browser reads Colonel's `face95.bin` at `0x46FE00` and the game follows its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face through the launcher and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
 | `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (36). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. |
 | `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 36 headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 36 produced samples and reached a loop or ended within 9,000 frames. |
+| `BN5_DS_VIEW_LISTS` | View `0x03272C`, lists 6 and 8, slots `0x40–0x44`. Match the filenames in `data/rom/b/` by adding `0x50` to each slot. | Follow both pointer lists after preparing the view. Compare the five bodies byte for byte and the faces by frame as below. |
+| `BN5_DS_SOUL_FACES`, `BN5_DS_VIEW_FACES` | `kokoro_pix.bin` + `0x900` at `0x4A6300` maps to view `0x7411FC`. | Compare twelve consecutive 256-byte emotion portraits. The six before Colonel now have art. |
+| `BN5_DS_SOUL_PALS`, `BN5_DS_VIEW_PALS` | `kokoro_clt.bin` + `0xC0` at `0x4A2AC0` maps to view `0x742ADC`. | Compare twelve consecutive 32-byte palettes in the same order. |
+| `BN5_DS_LIB_NAVI_HP` | ARM9 at file offset `0xF1DB8`, twelve rows of ten little-endian halfwords. | Locate the six Team Colonel rows by matching GBA offset `0x4F968` at DS `0xF1E30`. The preceding six have ids lower by six and all nine mission values in common with their partners. |
+| `BN5_GUEST_SONGS` | GBA bus address `0x08155BF4` in the differential guest only. | Follow the original song player's table pointer and step by eight bytes per song. The DS view uses `BN5_DS_SONGS` instead. |
+
+## Bodies and dialogue
+
+The allocation entries for the five extra field sprites and portraits
+give the following file offsets. The last two columns locate the
+resources through the prepared lists, in bytes from the start of the view.
+
+| Navi | Files (hex suffix) | man | face | Body in view | Face in view |
+| --- | --- | --- | --- | --- | --- |
+| GyroMan | 90 | 0xABB200 | 0xA9F800 | 0x3A0000 | 0x3D57A0 |
+| SearchMan | 91 | 0xAC9E00 | 0xAA0E00 | 0x3AEA18 | 0x3D6C28 |
+| NapalmMan | 92 | 0xAD3C00 | 0xAA2000 | 0x3B864C | 0x3D7C78 |
+| MagnetMan | 93 | 0xADD000 | 0xAA3200 | 0x3C1984 | 0x3D8CD0 |
+| Meddy | 94 | 0xAE9400 | 0xAA4C00 | 0x3CDCB4 | 0x3DA51C |
+
+GyroMan's dialogue showed stray tiles across the board and text. DS
+portraits store rest, blinking and speech as separate animations. BN6
+expects three subanimations on a single frame with one tile bank.
+`face_pack` collects each object's tile run, reuses identical runs and
+writes the three scripts in memory. The source cartridge stays untouched.
+`tools/bn5_ds.py` walks both layouts independently, comparing palette,
+object order, coordinates, shape, size, tile bytes, delay and end flags.
+All 291 frames of the 16 portraits at slots 60, 62 and 64–77 matched.
+In a dark board at depth 5, seed 6, `--dev dark,souls=128,god`, select
+GyroMan and open his command to see the speaking portrait.
+
+## Chips and battle code
+
+Following the new Navi records through their dispatch tables adds
+15 distinct recipe ranges to the earlier 432. The new view dispatch
+pointers are entries 12, 13, 14, 18, 49 and 60 of kind 1 at `0x3958`,
+87 and 103 of kind 3 at `0x3B80`, and 67 of kind 4 at `0x3F60`.
+Follow the paired SP and DS power references at `0xE728 + 4 * index`
+for indices 2–7 and 24–29. ProtoMan's effect 0x33 uses four bytes at
+DS `0x28BA80` in view `0xDFE48`. Check the generator's destinations
+against the GBA tables and run the `chip_team_*` battle comparisons.
+The sixteen attacks with separate records matched for 300 fight frames
+each. ProtoMan and ProtoMan SP share Gregar's records. The three
+VideoMan checks also passed after moving BN4's overlapping dispatch slots.
+
+## Liberation HP reference
+
+The rows occur in the order below and then again with id + 6. These
+are reference values only. By the owner's decision Team ProtoMan keeps
+the [board's median HP](../game/liberation/building/cross-navis-team.md).
+
+| Id | Navi | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ProtoMan | 200 | 300 | 350 | 400 | 450 | 500 | 600 | 700 | 800 |
+| 5 | MagnetMan | 400 | 400 | 500 | 550 | 600 | 650 | 700 | 800 | 900 |
+| 2 | GyroMan | 250 | 250 | 250 | 300 | 350 | 400 | 500 | 600 | 700 |
+| 4 | NapalmMan | 300 | 300 | 300 | 300 | 350 | 400 | 500 | 600 | 700 |
+| 3 | SearchMan | 300 | 300 | 300 | 300 | 300 | 350 | 450 | 550 | 650 |
+| 6 | Meddy | 300 | 300 | 300 | 300 | 300 | 300 | 400 | 500 | 600 |
 
 ## In play
 
-Point `CYBERWORLD_ROM_DIR` at a directory containing Gregar, the DS
-cartridge and one supported BN4 cartridge. Leave Team Colonel outside it.
-Run `python3 build.py scenarios --jobs 6`. All 991 scenarios passed. The focused
-run of 251 BN5 and launcher cases also passed, including Liberation Missions, Souls, battles,
-the Jukebox and the Library. In a separate check, changing the BN5
-cartridge on the restart in `xrom-continue/bn5` preserved End Area, the
-layer, acts, HP and zenny in both directions.
-
-For mixed play, give the two peers of `online-arena/netbattle` and
-`online-week/crew-battle-named` separate folders differing only in BN5.
-Confirm their loaded editions in each log. Both passed against the local
-server, including a second run with Blue Moon on the DS side and Red Sun
-on the GBA side. The [Arena record](../online/arena/what-runs.md) matched in both
-run boundaries and bytes, with and without BN4. The Android emulator accepted all three games from
-one folder and loaded them again after a restart. The browser refused a
-bad digest and retained the two alternate cartridges on reload. A server
-needs the new code and digest pair before a DS player can join it. These checks cover
-the content Cyberworld Endless uses. They make no claim of identical DS
-and GBA audio, or of running the original DS game.
+Point `CYBERWORLD_ROM_DIR` at Gregar, Double Team DS and one supported
+BN4 cartridge. Run `python3 build.py scenarios --jobs 6`. The loader
+test separately checks both rejected GBA codes, the digest and duplicate
+handling. Check a guardian, each teammate's dialogue, the Library and
+the Jukebox in the game. The DS soundtrack is adapted to at most eight
+tracks per cue with reduced sample rates. Gregar supplies sound effects.
+The checks cover the portions of BN5 that Cyberworld Endless uses.

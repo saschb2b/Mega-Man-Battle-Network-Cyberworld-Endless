@@ -14,7 +14,7 @@ infobox:
   Turns: 3; 4 with SoulT+1; 1 in Chaos Unison
   In a run: BN5's twelve or BN4's twelve, by its form
 ---
-**Souls** are BN5's Soul Unison (Double Soul in its US version) brought into BN6's battles. With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, a run can play SOUL BN5 as its [[Forms|form]]: each [[Guardians|guardian]] then gives [[MegaMan]] a Soul, a Navi of BN5's his own, and from then on it serves every battle of the run, in BN6's areas and BN5's alike. SOUL BN4 does the same with BN4's twelve.
+**Souls** are BN5's Soul Unison (Double Soul in its US version) brought into BN6's battles. With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, a run can play SOUL BN5 as its [[Forms|form]]: each [[Guardians|guardian]] then gives [[MegaMan]] a Soul, a Navi of BN5's his own, and from then on it serves every battle of the run, in BN6's areas and BN5's alike. SOUL BN4 does the same with BN4's twelve.
 
 ## Obtaining
 

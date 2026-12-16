@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-17",
+  "name": "Both teams through the DS loader and the battle differential",
+  "result": "Five more field sprites, twelve Soul portraits and palettes, and every visible object across 291 dialogue frames matched the DS files. All 16 new attacks passed 300 fight frames each. Each of six HP pairs agreed across all nine missions.",
+  "meaning": "Dialogue requires three scripts sharing one tile bank. The DS cartridge supplies both teams. The owner kept median board HP and gave both teams the same chip rules.",
+  "link": "../rom/bn5-ds.md"
+}

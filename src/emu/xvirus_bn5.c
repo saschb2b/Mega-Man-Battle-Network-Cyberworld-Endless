@@ -109,7 +109,7 @@ static const XvType cangard_types[] = { { 3, 0x25, XV_TYPE_MOVED } };
 
 static const XVirusFamily bn5_cangard = {
 	.name = "CanGard (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 14,
 	.ai = 32,
 	.first_id = XV_FIRST_ID + 0x0,
@@ -184,7 +184,7 @@ static const XvSprite handi_sprites[] = {
 
 static const XVirusFamily bn5_handi = {
 	.name = "Handi (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 4,
 	.ai = 33,
 	.first_id = XV_FIRST_ID + 0x6,
@@ -318,7 +318,7 @@ static const uint16_t powie_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_powie = {
 	.name = "Powie (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 2,
 	.ai = 34,
 	.first_id = XV_FIRST_ID + 0xC,
@@ -413,7 +413,7 @@ static const uint16_t bugtank_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_bugtank = {
 	.name = "Bugtank (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 3,
 	.ai = 35,
 	.first_id = XV_FIRST_ID + 0x12,
@@ -533,7 +533,7 @@ static const XvSprite dominerd_sprites[] = {
 
 static const XVirusFamily bn5_dominerd = {
 	.name = "Dominerd (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 5,
 	.ai = 36,
 	.first_id = XV_FIRST_ID + 0x18,
@@ -639,7 +639,7 @@ static const uint16_t metfire_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_metfire = {
 	.name = "MetFire (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 6,
 	.ai = 37,
 	.first_id = XV_FIRST_ID + 0x1E,
@@ -739,7 +739,7 @@ static const XvSprite shakey_sprites[] = {
 
 static const XVirusFamily bn5_shakey = {
 	.name = "Shakey (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 7,
 	.ai = 38,
 	.first_id = XV_FIRST_ID + 0x24,
@@ -845,7 +845,7 @@ static const XvId ninjoy_effects[] = { { 0x4E, 0x6F } };
 
 static const XVirusFamily bn5_ninjoy = {
 	.name = "NinJoy (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 9,
 	.ai = 39,
 	.first_id = XV_FIRST_ID + 0x2A,
@@ -948,7 +948,7 @@ static const uint16_t lark_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_lark = {
 	.name = "Lark (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 11,
 	.ai = 40,
 	.first_id = XV_FIRST_ID + 0x30,
@@ -1065,7 +1065,7 @@ static const XvType bomboy_types[] = { { 3, 0x3E, XV_TYPE_SHARED } };
 
 static const XVirusFamily bn5_bomboy = {
 	.name = "BomBoy (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 12,
 	.ai = 41,
 	.first_id = XV_FIRST_ID + 0x36,
@@ -1184,7 +1184,7 @@ static const uint16_t zomon_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_zomon = {
 	.name = "Zomon (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 13,
 	.ai = 42,
 	.first_id = XV_FIRST_ID + 0x3C,
@@ -1316,7 +1316,7 @@ static const XvType drixol_types[] = { { 4, 0x78, XV_TYPE_MOVED } };
 
 static const XVirusFamily bn5_drixol = {
 	.name = "Drixol (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 16,
 	.ai = 43,
 	.first_id = XV_FIRST_ID + 0x42,
@@ -1411,7 +1411,7 @@ static const XvType batty_types[] = { { 3, 0x6A, XV_TYPE_SHARED } };
 
 static const XVirusFamily bn5_batty = {
 	.name = "Batty (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 17,
 	.ai = 44,
 	.first_id = XV_FIRST_ID + 0x48,
@@ -1561,7 +1561,7 @@ static const uint16_t skarab_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_skarab = {
 	.name = "Skarab (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 18,
 	.ai = 45,
 	.first_id = XV_FIRST_ID + 0x4E,
@@ -1697,7 +1697,7 @@ static const uint16_t draggin_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_draggin = {
 	.name = "Draggin (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 20,
 	.ai = 46,
 	.first_id = XV_FIRST_ID + 0x54,
@@ -1842,7 +1842,7 @@ static const uint16_t whirly_held[XV_VERSIONS * 16] = {
 
 static const XVirusFamily bn5_whirly = {
 	.name = "Whirly (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 21,
 	.ai = 47,
 	.first_id = XV_FIRST_ID + 0x5A,
@@ -1938,7 +1938,7 @@ static const XvType marina_types[] = { { 3, 0x8F, XV_TYPE_SHARED } };
 
 static const XVirusFamily bn5_marina = {
 	.name = "Marina (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 22,
 	.ai = 48,
 	.first_id = XV_FIRST_ID + 0x60,
@@ -2090,7 +2090,7 @@ static const XvType flashy_types[] = { { 3, 0x6F, XV_TYPE_MOVED } };
 
 static const XVirusFamily bn5_flashy = {
 	.name = "Flashy (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 23,
 	.ai = 49,
 	.first_id = XV_FIRST_ID + 0x66,
@@ -2196,7 +2196,7 @@ static const XvType eleogre_types[] = { { 3, 0x6F, XV_TYPE_SHARED } };
 
 static const XVirusFamily bn5_eleogre = {
 	.name = "Eleogre (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 24,
 	.ai = 50,
 	.first_id = XV_FIRST_ID + 0x6C,
@@ -2341,7 +2341,7 @@ static const XvType cactikil_types[] = { { 1, 0x11, XV_TYPE_MOVED } };
 
 static const XVirusFamily bn5_cactikil = {
 	.name = "Cactikil (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 25,
 	.ai = 51,
 	.first_id = XV_FIRST_ID + 0x72,
@@ -2511,7 +2511,7 @@ static const XvType wunote_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 1, 0x16, X
 
 static const XVirusFamily bn5_wunote = {
 	.name = "WuNote (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 26,
 	.ai = 52,
 	.first_id = XV_FIRST_ID + 0x78,
@@ -2683,7 +2683,7 @@ static const XvType appley_types[] = { { 1, 0x2F, XV_TYPE_MOVED }, { 3, 0xAC, XV
 
 static const XVirusFamily bn5_appley = {
 	.name = "Appley (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 27,
 	.ai = 53,
 	.first_id = XV_FIRST_ID + 0x7E,
@@ -2805,7 +2805,7 @@ static const XvType bigbrute_types[] = { { 3, 0x61, XV_TYPE_MOVED } };
 
 static const XVirusFamily bn5_bigbrute = {
 	.name = "BigBrute (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 28,
 	.ai = 54,
 	.first_id = XV_FIRST_ID + 0x84,
@@ -2933,7 +2933,7 @@ static const XvId tinhawk_effects[] = { { 0x62, 0x76 } };
 
 static const XVirusFamily bn5_tinhawk = {
 	.name = "TinHawk (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 29,
 	.ai = 55,
 	.first_id = XV_FIRST_ID + 0x8A,
@@ -3043,7 +3043,7 @@ static const XvId bladia_effects[] = { { 0x60, 0x77 } };
 
 static const XVirusFamily bn5_bladia = {
 	.name = "Bladia (BN5's)",
-	.game = XROM_BN5_COLONEL_US,
+	.game = XROM_BN5_DS_US,
 	.src_ai = 30,
 	.ai = 56,
 	.first_id = XV_FIRST_ID + 0x90,

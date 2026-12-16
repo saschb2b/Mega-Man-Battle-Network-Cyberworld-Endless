@@ -364,7 +364,7 @@ static void power_put(uint8_t *fresh, uint32_t i, uint32_t to) {
 
 /* BN5's computed powers: the routines the helpers moved at their entries of the chips' (xchips_powers: XC_POWER_FIRST + BN5's) */
 static void powers_stage(void) {
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	uint8_t *p = powers_table_stage();
 	for (int k = 0; k < xchips_powers_count && !xv_failed(); ++k) {
 		const XChipPower *w = &xchips_powers[k];
@@ -462,7 +462,7 @@ static void commit(void) {
  * step, which they are not written in): false where one is not there */
 static bool navi_sprites(void) {
 	for (int i = 0; i < xchips_bn5_count; ++i)
-		for (int n = BN5_NAVI_COLONEL; n <= BN5_NAVI_GRIDMAN; ++n)
+		for (int n = BN5_NAVI_PROTOMAN; n <= BN5_NAVI_GRIDMAN; ++n)
 			if ((xchips_bn5[i].navis >> XN_SEAT(n) & 1) &&
 				(xnavi_sprite_number(n) != XNAVI_SPRITE_FIRST + XN_SEAT(n) || !xnavi_sprite_install(n))) {
 				fprintf(stderr, "xchips_code: BN5's chips' code not installed (%s): BN5's Navi %d's battle sprite\n", xchips_bn5[i].code.name, n);
@@ -473,7 +473,7 @@ static bool navi_sprites(void) {
 
 bool xchips_code_install(void) {
 	if (installed) return true;
-	if (!XR[XROM_BN5_COLONEL_US].data || !emu_ready() || !R.data) return false;
+	if (!XR[XROM_BN5_DS_US].data || !emu_ready() || !R.data) return false;
 	claims_begin(XV_CLAIMS);
 	bool grown = xg_grow();
 	claims_end();

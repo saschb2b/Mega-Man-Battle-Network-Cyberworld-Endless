@@ -291,7 +291,7 @@ bool area_src_gfx(int rom, int group, int number, uint8_t **ts_out, size_t *nts,
 	memcpy(p, src.data + pal - 4, 4 + psize);
 	/* (a Liberation map in its board's colours, as BN5's board loads them
 	 * over the map's: its grey frames, the looks' banks 8-12) */
-	uint32_t board_pal = group == BN5_LIB_MAP_GROUP && rom == 1 + XROM_BN5_COLONEL_US ? board_colours(number) : 0;
+	uint32_t board_pal = group == BN5_LIB_MAP_GROUP && rom == 1 + XROM_BN5_DS_US ? board_colours(number) : 0;
 	if (board_pal && psize >= BN5_LIB_BOARD_PAL_FIRST * 0x20u + BN5_LIB_BOARD_PAL_SIZE)
 		memcpy(p + 4 + BN5_LIB_BOARD_PAL_FIRST * 0x20u, src.data + board_pal, BN5_LIB_BOARD_PAL_SIZE);
 	*ts_out = t;
@@ -482,7 +482,7 @@ static void board_read(int group, int number) {
 	board.number = number;
 	board.board = false;
 	memset(board.on, 0, sizeof board.on);
-	if (group != BN5_LIB_MAP_GROUP || src.data != XR[XROM_BN5_COLONEL_US].data || !src.data) return;
+	if (group != BN5_LIB_MAP_GROUP || src.data != XR[XROM_BN5_DS_US].data || !src.data) return;
 	for (uint32_t m = 0; m < BN5_LIB_MISSION_COUNT; ++m) {
 		uint32_t rec = BN5_LIB_MISSIONS - 0x08000000u + m * BN5_LIB_MISSION_SIZE;
 		if (src.data[rec] != group || src.data[rec + 1] != number) continue;

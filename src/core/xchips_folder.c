@@ -57,14 +57,14 @@ static uint16_t u16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint32_t u32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 
 bool xfolder_start(int game, uint16_t out[XFOLDER_ENTRIES], int *swapped) {
-	if (game != XROM_BN5_COLONEL_US && game != XROM_BN4_RED_SUN_US) return false;
+	if (game != XROM_BN5_DS_US && game != XROM_BN4_RED_SUN_US) return false;
 	const uint8_t *d = XR[game].data;
 	if (!d) return false;
 	/* (BN5's GiveFolder takes folder 0's address from its table, BN4's
 	 * finds its twelve in a row, folder 0 first) */
-	uint32_t at = game == XROM_BN5_COLONEL_US ? u32(d + (BN5_FOLDER_TABLE - BUS)) : BN4_FOLDERS;
+	uint32_t at = game == XROM_BN5_DS_US ? u32(d + (BN5_FOLDER_TABLE - BUS)) : BN4_FOLDERS;
 	if (at < BUS || at - BUS > ROM_SPAN - 2 * XFOLDER_ENTRIES) return false;
 	uint16_t in[XFOLDER_ENTRIES];
 	for (int i = 0; i < XFOLDER_ENTRIES; ++i) in[i] = u16(d + (at - BUS) + 2u * (uint32_t)i);
-	return xfolder_as_run(in, game == XROM_BN5_COLONEL_US ? xchips_run_chip : xchips_bn4_paid, run_codes, out, swapped);
+	return xfolder_as_run(in, game == XROM_BN5_DS_US ? xchips_run_chip : xchips_bn4_paid, run_codes, out, swapped);
 }

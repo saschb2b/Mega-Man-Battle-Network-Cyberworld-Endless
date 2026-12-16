@@ -29,7 +29,7 @@ int xfolder_code(const uint8_t codes[4], int code);
 bool xfolder_as_run(const uint16_t in[XFOLDER_ENTRIES], int (*run_of)(int), void (*codes_of)(int, uint8_t[4]),
 	uint16_t out[XFOLDER_ENTRIES], int *swapped);
 
-/* The NEW GAME folder of game `game` (XROM_BN5_COLONEL_US or
+/* The NEW GAME folder of game `game` (XROM_BN5_DS_US or
  * XROM_BN4_RED_SUN_US, rom.h) as the run's into `out`, how many entries
  * changed their code into `swapped` (NULL to skip); false for another
  * game, where its ROM is not read, or where a chip of it has no run chip

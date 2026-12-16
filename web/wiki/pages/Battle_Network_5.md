@@ -1,6 +1,6 @@
 ---
 title: Battle Network 5
-summary: What the ROM of Mega Man Battle Network 5 Team Colonel or Double Team DS (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
+summary: What the ROM of Mega Man Battle Network 5 Double Team DS (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,8 +8,8 @@ hatnote: This page is about the optional ROM and what it brings. For the ROM the
 image: shots/bn5-oran.png
 caption: Oran Area in a run, in BN5's own tiles
 infobox:
-  Game: *Mega Man Battle Network 5: Team Colonel or Double Team DS* (USA)
-  Game code: BRKE / A5TE
+  Game: *Mega Man Battle Network 5: Double Team DS* (USA)
+  Game code: A5TE
   SHA-1: [[ROMs|ROM table]]
   Needed: No. BN6's ROM alone plays
   Areas: 6
@@ -20,11 +20,11 @@ infobox:
   Not read on: [[PSP]]
   Since: {{v|0.6.0}}
 ---
-**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Team Colonel or Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works. The game needs none of it: without the ROM a run is BN6's alone.
+**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works. The game needs none of it: without the ROM a run is BN6's alone.
 
 ## The ROM
 
-Either US cartridge fills the slot. The [[ROMs]] table lists the SHA-1 for Team Colonel (`.gba`) and Double Team DS (`.nds`). Both add the same areas, battles and chips. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Team ProtoMan for GBA remains unsupported.
+The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its SHA-1. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Neither GBA edition fills the BN5 slot.
 
 | System | Where the ROM goes |
 | --- | --- |
@@ -62,7 +62,7 @@ Each [[Acts|act]] of a run is about one virus family, named on the act's card, a
 
 ## Chips
 
-BN5 has 283 chips. 116 of them BN6 has under the same name, and those stay BN6's. The rest have ids of their own in BN6's chip tables, which the game grows for them: 137 chips BN6 lacks, 7 DarkChips and 20 Program Advances.
+The registry includes 121 chips paired with Gregar and 153 playable BN5 chips with their own IDs, plus DarkChips, Program Advances and MeddySoul’s capsules.
 
 Half the chips a layer of BN5's areas hands out, in its Mystery Data and its shops, are BN5's, and in the Undernet's and the Graveyard's acts half come from the other games read. The [[Library]] lists them on BN5's page. [[Chips]] has what is found where.
 
@@ -89,9 +89,9 @@ In about half the runs a Navi of Team Colonel's guards the BN5 area he belongs t
 | ToadMan | Meddy |
 | Colonel | DarkProto, BN5's ProtoMan |
 
-Team Colonel's ROM draws none of the first five partners on the net, so they stand there in a HeelNavi's body; their battles are their own. The Undernet's and the Graveyard's acts draw their [[Guardians|guardians]] from both games' Navis, all twelve of these among them, and there alone Nebula's LarkMan and GridMan.
+The first five partners use their own DS sprites and portraits on the net. The Undernet's and the Graveyard's acts draw their [[Guardians|guardians]] from both games' Navis, all twelve of these among them, and there alone Nebula's LarkMan and GridMan.
 
-A Team Colonel Navi leaves his Navi chip in his Guardian Data, a partner a chip of his Soul's kind, and LarkMan and GridMan their Navi chips. BN5's five Darkloids, BlizzardMan, ShadeMan, CloudMan, DarkMegaMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
+Both teams, LarkMan and GridMan leave their Navi chips in Guardian Data. The [[Library]] counts all eighteen of Team ProtoMan’s Navi chips, including ProtoMan and ProtoMan SP shared with BN6. BN5's five Darkloids, BlizzardMan, ShadeMan, CloudMan, DarkMegaMan and CosmoMan, hold the dark layers of [[Liberation_Missions]].
 
 ## Souls
 
@@ -110,9 +110,7 @@ Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle
 ## Not moved yet
 
 - BN5's towns, its comps and homepages, and their music.
-- Team ProtoMan's own ROM, which is refused; its six Navis and Souls come from Team Colonel's.
-- Team ProtoMan's Navi chips, and six of BN5's Program Advances that never form.
-- Bass and Nebula Grey, and the DS version's Navis.
+- Six of BN5's Program Advances that never form.
 - Most of BN5's NaviCust programs; SoulT+1 is in.
 
 ## History

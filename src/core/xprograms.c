@@ -95,7 +95,7 @@ static size_t lines_of(const uint8_t *s, size_t n, uint8_t *out, size_t max) {
 		if (s[i] >= 0xE5) return 0;
 		size_t run = i;
 		while (run < len - FRAME && s[run] < 0xE5) ++run;
-		k += xrom_text_bn6(XROM_BN5_COLONEL_US, s + i, run - i, out + k, max - k);
+		k += xrom_text_bn6(XROM_BN5_DS_US, s + i, run - i, out + k, max - k);
 		i = run;
 	}
 	return k;
@@ -130,7 +130,7 @@ static bool words_read(const uint8_t *rom5, int program5, XProgram *out) {
 	size_t nn = 0;
 	while (nn < sizeof out->name && name[nn] != TEXT_END) ++nn;
 	if (!nn || nn == sizeof out->name) return false;
-	out->name_len = (uint8_t)xrom_text_bn6(XROM_BN5_COLONEL_US, name, nn, out->name, sizeof out->name);
+	out->name_len = (uint8_t)xrom_text_bn6(XROM_BN5_DS_US, name, nn, out->name, sizeof out->name);
 	/* (the descriptions' archive four bytes into its block) */
 	size_t dn = 0;
 	uint8_t *descs = lz77_decompress(rom5 + (BN5_NCP_DESCS - BUS), ROM_SIZE - (BN5_NCP_DESCS - BUS), &dn);
@@ -151,7 +151,7 @@ const XProgram *xprogram_soult(void) {
 	static XProgram soult;
 	static const uint8_t *read_from;
 	static bool ok;
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	if (!rom5) return NULL;
 	if (read_from != rom5) {
 		read_from = rom5;
