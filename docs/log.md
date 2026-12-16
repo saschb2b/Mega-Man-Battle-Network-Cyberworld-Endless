@@ -1,6 +1,9 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: game/progression/structure.md (how the portraits distinguish the copied voices), code/director.md (the speaker cue), voice/README.md (the other MegaMan's mark), code/tests.md (the speaker changes), devtools/scenarios.md (echoface).
+* **Update**: game/progression/structure.md (the voice the core kept), game/bosses/sequence.md (the empty arena, both bodies, HP and the release), engine/saves.md (the old maximum and the visitor at the crystal), code/director.md (the ambush), code/tests.md (the two battles and CONTINUE), devtools/scenarios.md (lastmax, ambush and ambushbody).
+* **Update**: game/progression/structure.md (the two warnings, the split in the Net and the rescue at the last loss), game/progression/encounter-groups.md (what saving the data changes), engine/saves.md (the loss and the loan), code/director.md (the rescue and the break between the speakers), code/tests.md (the return with and without growth), devtools/scenarios.md (the rescue's state).
 * **Update**: game/progression/structure.md (the Net plays the call from home back and keeps Lan's promise), code/director.md (the projection follows the chat), devtools/scenarios.md (the voice and the path under the cursor), code/tests.md (the Last Command through the third voice).
 * **Update**: game/progression/structure.md (the other MegaMan after a Nest and the call that changes the next battle), game/progression/encounter-groups.md (the two pairs and their limits), engine/saves.md (what the walk and the call keep), devtools/scenarios.md (the echo in the state and a quit after taking Guardian Data), code/core.md (the rebuilt arc), code/dev.md (the pacing report), code/director.md (the projection and the call), code/tests.md (their course through a rebuild).
 * **Update**: engine/stereo.md (the charge and crowded battles in both eyes, held screens at screen depth and a capture after the engine draws, issues #1216, #1217 and #1218).

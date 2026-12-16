@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-16T14:51:22Z
-* **Update**: game/progression/structure.md (the two warnings, the split in the Net and the rescue at the last loss), game/progression/encounter-groups.md (what saving the data changes), engine/saves.md (the loss and the loan), code/director.md (the rescue and the break between the speakers), code/tests.md (the return with and without growth), devtools/scenarios.md (the rescue's state).

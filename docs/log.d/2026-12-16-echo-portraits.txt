@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-16T14:24:51Z
-* **Update**: game/progression/structure.md (how the portraits distinguish the copied voices), code/director.md (the speaker cue), voice/README.md (the other MegaMan's mark), code/tests.md (the speaker changes), devtools/scenarios.md (echoface).

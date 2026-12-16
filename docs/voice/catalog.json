@@ -544,24 +544,36 @@
    "comment": "Chaud's words on a duel's end (duel_verdict), with both times as the results screen shows them, into `out` (`size` bytes)",
    "line": 90
   },
+  "echo_words:ambush_title": {
+   "line": 93
+  },
+  "echo_words:ambush_words": {
+   "line": 99
+  },
   "echo_words:both": {
-   "line": 9
+   "line": 12
   },
   "echo_words:echo_arrival": {
-   "comment": "Return the part heard over the other line. Everything after it is live, including anything the area adds to the end of the call.",
-   "line": 20
+   "comment": "Return the recorded part of the call. The rest happens here.",
+   "line": 22
   },
   "echo_words:echo_core_call": {
-   "line": 11
+   "line": 14
   },
   "echo_words:echo_lost": {
-   "line": 52
-  },
-  "echo_words:echo_question": {
-   "line": 50
+   "line": 62
   },
   "echo_words:echo_received": {
-   "line": 40
+   "line": 46
+  },
+  "echo_words:rescue_offer": {
+   "line": 64
+  },
+  "echo_words:rescue_question": {
+   "line": 77
+  },
+  "echo_words:rescue_response": {
+   "line": 83
   },
   "emote_strip_text:strip_text_aim": {
    "header": "whom it goes to: \"AT name\" aimed, \"TO EVERYONE\" not",
@@ -3089,7 +3101,7 @@
    "comment": "The other end of the line after a rebuild.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 16,
+   "lines": 32,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "echo_words"
@@ -3817,7 +3829,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3270,
+  "boxes": 3315,
   "domains": {
    "Arena": {
     "files": [
@@ -4007,9 +4019,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 74,
-    "lines": 831,
-    "speech": 803
+    "flagged": 78,
+    "lines": 847,
+    "speech": 817
    },
    "Powers": {
     "files": [
@@ -4131,7 +4143,7 @@
     "speech": 13
    }
   },
-  "flagged": 185,
+  "flagged": 189,
   "flags": {
    "beats": 5,
    "box-words": 13,
@@ -4139,7 +4151,7 @@
    "colon": 66,
    "comma-space": 17,
    "line-long": 18,
-   "long-speech": 55,
+   "long-speech": 59,
    "meta": 14,
    "pages": 34,
    "paren": 2,
@@ -4172,10 +4184,10 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 54,
+    "boxes": 53,
     "dots_per_box": 0.06,
     "end_ask": 0.06,
-    "end_bang": 0.31,
+    "end_bang": 0.3,
     "end_dots": 0.04,
     "openers": [
      "Lan",
@@ -4189,12 +4201,12 @@
     "words_per_box": 7.0
    },
    "Lan": {
-    "bangs_per_box": 0.06,
+    "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 122,
+    "boxes": 123,
     "dots_per_box": 0.17,
-    "end_ask": 0.21,
-    "end_bang": 0.65,
+    "end_ask": 0.2,
+    "end_bang": 0.66,
     "end_dots": 0.06,
     "openers": [
      "Then",
@@ -4204,16 +4216,16 @@
      "Battle",
      "Both"
     ],
-    "stutters": "1 box in 41",
+    "stutters": "1 box in 62",
     "words_per_box": 5.3
    },
    "MegaMan": {
-    "bangs_per_box": 0.01,
+    "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1205,
+    "boxes": 1247,
     "dots_per_box": 0.22,
     "end_ask": 0.05,
-    "end_bang": 0.48,
+    "end_bang": 0.49,
     "end_dots": 0.09,
     "openers": [
      "Lan",
@@ -4223,8 +4235,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 172",
-    "words_per_box": 5.5
+    "stutters": "1 box in 178",
+    "words_per_box": 5.4
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4265,7 +4277,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2905,
+  "lines": 2921,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4364,10 +4376,10 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 54,
+    "boxes": 53,
     "dots_per_box": 0.06,
     "end_ask": 0.06,
-    "end_bang": 0.31,
+    "end_bang": 0.3,
     "end_dots": 0.04,
     "openers": [
      "Lan",
@@ -4508,12 +4520,12 @@
     "words_per_box": 4.8
    },
    "Lan": {
-    "bangs_per_box": 0.06,
+    "bangs_per_box": 0.05,
     "bn6": "Lan",
-    "boxes": 122,
+    "boxes": 123,
     "dots_per_box": 0.17,
-    "end_ask": 0.21,
-    "end_bang": 0.65,
+    "end_ask": 0.2,
+    "end_bang": 0.66,
     "end_dots": 0.06,
     "openers": [
      "Then",
@@ -4523,7 +4535,7 @@
      "Battle",
      "Both"
     ],
-    "stutters": "1 box in 41",
+    "stutters": "1 box in 62",
     "words_per_box": 5.3
    },
    "MagnetMan": {
@@ -4565,12 +4577,12 @@
     "words_per_box": 4.0
    },
    "MegaMan": {
-    "bangs_per_box": 0.01,
+    "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1205,
+    "boxes": 1247,
     "dots_per_box": 0.22,
     "end_ask": 0.05,
-    "end_bang": 0.48,
+    "end_bang": 0.49,
     "end_dots": 0.09,
     "openers": [
      "Lan",
@@ -4580,8 +4592,8 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 172",
-    "words_per_box": 5.5
+    "stutters": "1 box in 178",
+    "words_per_box": 5.4
    },
    "Mr.Prog": {
     "bangs_per_box": 0.02,
@@ -4835,7 +4847,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2133
+  "speech": 2147
  },
  "version": 1,
  "conversations": [
@@ -5468,12 +5480,16 @@
   {"container":"dive_words:dive_mark_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_mark_words","line":99,"lines":["dive_words:dive_mark_words:0","dive_words:dive_mark_words:1","dive_words:dive_mark_words:2","dive_words:dive_mark_words:3"],"speakers":["MegaMan"],"title":"A deletion mark's boxes","when":"A deletion mark's boxes (talk_start's, MegaMan's): who fell, to what (`cause` its name, \"\" unknown; `navi` a Navi's); `won` a mark of the net cleared."},
   {"container":"dive_words:dive_phrase_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_phrase_words","line":107,"lines":["dive_words:dive_phrase_words:0","dive_words:dive_phrase_words:1","dive_words:dive_phrase_words:2","dive_words:dive_phrase_words:3"],"speakers":["MegaMan"],"title":"A phrase left on a panel","when":"A phrase left on a panel: its boxes (who left it, the phrase, how many waved), MegaMan's wave after them where `wave`."},
   {"container":"dive_words:dive_down_crew_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_down_crew_words","line":114,"lines":["dive_words:dive_down_crew_words:0","dive_words:dive_down_crew_words:1"],"speakers":["MegaMan"],"title":"The band's while MegaMan is down in a crew's battle and the rest fight on","when":"The band's while MegaMan is down in a crew's battle and the rest fight on (issue #780): a win pulls him back (crew_pull.h), or, `spent`, it does not"},
-  {"container":"echo_words:both","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:both","line":9,"lines":["echo_words:both:0"],"speakers":["MegaMan","Lan"],"title":"Both","when":""},
-  {"container":"echo_words:echo_core_call","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_core_call","line":13,"lines":["echo_words:echo_core_call:0"],"speakers":["Dad","Lan","MegaMan"],"title":"Echo core call","when":""},
-  {"container":"echo_words:echo_arrival","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_arrival","line":24,"lines":["echo_words:echo_arrival:0","echo_words:echo_arrival:1","echo_words:echo_arrival:2","echo_words:echo_arrival:3","echo_words:echo_arrival:4","echo_words:echo_arrival:5","echo_words:echo_arrival:6","echo_words:echo_arrival:7","echo_words:echo_arrival:8"],"speakers":["MegaMan","Dad","Lan"],"title":"Return the part heard over the other line","when":"Return the part heard over the other line. Everything after it is live, including anything the area adds to the end of the call."},
-  {"container":"echo_words:echo_received","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_received","line":43,"lines":["echo_words:echo_received:0","echo_words:echo_received:1","echo_words:echo_received:2"],"speakers":["MegaMan","Lan"],"title":"Echo received","when":""},
-  {"container":"echo_words:echo_question","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_question","line":50,"lines":["echo_words:echo_question:0"],"speakers":["MegaMan"],"title":"Echo question","when":""},
-  {"container":"echo_words:echo_lost","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_lost","line":52,"lines":["echo_words:echo_lost:0"],"speakers":["MegaMan","Lan"],"title":"Echo lost","when":""},
+  {"container":"echo_words:both","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:both","line":12,"lines":["echo_words:both:0"],"speakers":["MegaMan","Lan"],"title":"Both","when":""},
+  {"container":"echo_words:echo_core_call","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_core_call","line":16,"lines":["echo_words:echo_core_call:0"],"speakers":["Dad","Lan","MegaMan"],"title":"Echo core call","when":""},
+  {"container":"echo_words:echo_arrival","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_arrival","line":26,"lines":["echo_words:echo_arrival:0","echo_words:echo_arrival:1","echo_words:echo_arrival:2","echo_words:echo_arrival:3","echo_words:echo_arrival:4","echo_words:echo_arrival:5","echo_words:echo_arrival:6","echo_words:echo_arrival:7","echo_words:echo_arrival:8","echo_words:echo_arrival:9"],"speakers":["MegaMan","Lan"],"title":"Return the recorded part of the call","when":"Return the recorded part of the call. The rest happens here."},
+  {"container":"echo_words:echo_received","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_received","line":49,"lines":["echo_words:echo_received:0","echo_words:echo_received:1","echo_words:echo_received:2","echo_words:echo_received:3"],"speakers":["MegaMan","Lan"],"title":"Echo received","when":""},
+  {"container":"echo_words:echo_lost","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_lost","line":62,"lines":["echo_words:echo_lost:0"],"speakers":["MegaMan"],"title":"Echo lost","when":""},
+  {"container":"echo_words:rescue_offer","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:rescue_offer","line":67,"lines":["echo_words:rescue_offer:0","echo_words:rescue_offer:1","echo_words:rescue_offer:2","echo_words:rescue_offer:3"],"speakers":["MegaMan","Lan"],"title":"Rescue offer","when":""},
+  {"container":"echo_words:rescue_question","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:rescue_question","line":79,"lines":["echo_words:rescue_question:0"],"speakers":["MegaMan"],"title":"Rescue question","when":""},
+  {"container":"echo_words:rescue_response","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:rescue_response","line":85,"lines":["echo_words:rescue_response:0","echo_words:rescue_response:1","echo_words:rescue_response:2","echo_words:rescue_response:3"],"speakers":["MegaMan","Lan"],"title":"Rescue response","when":""},
+  {"container":"echo_words:ambush_title","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:ambush_title","line":95,"lines":["echo_words:ambush_title:0","echo_words:ambush_title:1"],"speakers":["MegaMan"],"title":"Ambush title","when":""},
+  {"container":"echo_words:ambush_words","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:ambush_words","line":100,"lines":["echo_words:ambush_words:0","echo_words:ambush_words:1","echo_words:ambush_words:2","echo_words:ambush_words:3"],"speakers":["MegaMan","Lan"],"title":"Ambush words","when":""},
   {"container":"emote_strip_text:strip_text_favourites","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_favourites","line":7,"lines":["emote_strip_text:strip_text_favourites:0"],"speakers":["MegaMan"],"title":"The keys' hints","when":"the keys' hints: the favourites' box's, the palette's"},
   {"container":"emote_strip_text:strip_text_keep","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_keep","line":8,"lines":["emote_strip_text:strip_text_keep:0"],"speakers":["Mr.Prog"],"title":"Strip text keep","when":""},
   {"container":"emote_strip_text:strip_text_tap","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_tap","line":9,"lines":["emote_strip_text:strip_text_tap:0"],"speakers":["Mr.Prog"],"title":"Strip text tap","when":""},
@@ -6296,22 +6312,38 @@
   {"boxes":[{"pages":[["Yes!! See ya,Chaud!"]],"speaker":"Chaud","text":"Yes!! See ya,Chaud!"}],"container":"verdict_words","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:7","kind":"speech","line":110,"note":"(Lan answers a win too: a playtester's first, after five losses, met silence where every loss had had his \"Next time, Chaud!\")","speaker":"Chaud","speakers":["Chaud"],"text":"Yes!! See ya,Chaud!","text_hash":"7656067d453b"},
   {"boxes":[{"pages":[["Lan! The official","gate here opens for","us now!"]],"speaker":"MegaMan","text":"Lan! The official gate here opens for us now!"}],"container":"verdict_words","continues":true,"domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:8","kind":"speech","line":112,"note":"(the gate beside the duel, opened to its winner)","speaker":"MegaMan","speakers":["MegaMan"],"text":"|@M Lan! The official gate here opens for us now!","text_hash":"4998850088f5"},
   {"boxes":[{"pages":[["Grr... Next","time,Chaud!"]],"speaker":"Lan","text":"Grr... Next time,Chaud!"}],"container":"verdict_words","continues":true,"domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:9","kind":"speech","line":114,"note":"(Lan answers a loss, as he took the duel: Chaud had the last word)","speaker":"Lan","speakers":["Lan"],"text":"|@L Grr... Next time,Chaud!","text_hash":"b95698bbb0aa"},
-  {"boxes":[{"pages":[["...Both of us?"]],"speaker":"MegaMan","text":"...Both of us?"},{"pages":[["Both of you!!"]],"speaker":"Lan","text":"Both of you!!"}],"container":"both","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:both:0","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M ...Both of us?|@L Both of you!!","text_hash":"2ab5e6b9893f"},
-  {"boxes":[{"pages":[["Lan! A signal from","the core!"]],"speaker":"Dad","text":"Lan! A signal from the core!"},{"pages":[["Ready,MegaMan?"]],"speaker":"Lan","text":"Ready,MegaMan?"},{"pages":[["Ready,Lan!"]],"speaker":"MegaMan","text":"Ready,Lan!"},{"pages":[["...Ready,Lan!"]],"speaker":"MegaMan","text":"...Ready,Lan!"},{"pages":[["Let's go home!"]],"speaker":"Lan","text":"Let's go home!"},{"pages":[["{both}"]],"speaker":"MegaMan","text":"{both}"}],"container":"echo_core_call","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_core_call:0","kind":"speech","line":13,"placeholders":[{"name":"both","spec":"%s"}],"speaker":"Dad","speakers":["Dad","Lan","MegaMan"],"text":"@D Lan! A signal from the core!|@L Ready,MegaMan?|@M Ready,Lan!|@M ...Ready,Lan!|@L Let's go home!|{both}","text_hash":"95415bd0968e"},
-  {"boxes":[{"pages":[["{again}"]],"speaker":"MegaMan","text":"{again}"},{"pages":[["He's after {ground}!","That leaves you","{front}!"]],"speaker":"Dad","text":"He's after {ground}! That leaves you {front}!"},{"pages":[["{again}"]],"speaker":"MegaMan","text":"{again}"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:0","kind":"speech","line":24,"placeholders":[{"name":"again","spec":"%s"},{"name":"ground","spec":"%s"},{"name":"front","spec":"%s"},{"name":"again","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"{again}|@D He's after {ground}! That leaves you {front}!|{again}","text_hash":"09da4d6ec255"},
-  {"boxes":[{"pages":[["...Which two,Lan?"]],"speaker":"MegaMan","text":"...Which two,Lan?"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:1","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M ...Which two,Lan?","text_hash":"4b084b7cfcc3"},
-  {"boxes":[{"pages":[["...I didn't say","that."]],"speaker":"Lan","text":"...I didn't say that."},{"pages":[["...Me neither."]],"speaker":"MegaMan","text":"...Me neither."},{"pages":[["That was us back","home!"]],"speaker":"Lan","text":"That was us back home!"},{"pages":[["W-Wait! Another","MegaMan!?"]],"speaker":"Lan","text":"W-Wait! Another MegaMan!?"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:2","kind":"speech","line":25,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L ...I didn't say that.|@M ...Me neither.|@L That was us back home!|@L W-Wait! Another MegaMan!?","text_hash":"fdef937234c2"},
-  {"boxes":[{"pages":[["I'll try the Mystery","Data again!"]],"speaker":"Lan","text":"I'll try the Mystery Data again!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:3","kind":"speech","line":26,"speaker":"Lan","speakers":["Lan"],"text":"@L I'll try the Mystery Data again!","text_hash":"f278d7635e68"},
-  {"boxes":[{"pages":[["Lan! Your voice is","in that green","Mystery Data!"]],"speaker":"MegaMan","text":"Lan! Your voice is in that green Mystery Data!"},{"pages":[["Don't let it break!"]],"speaker":"Lan","text":"Don't let it break!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:4","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan! Your voice is in that green Mystery Data!|@L Don't let it break!","text_hash":"8b0624b94918"},
-  {"boxes":[{"pages":[["He heard us!!"]],"speaker":"Lan","text":"He heard us!!"},{"pages":[["Here comes {ground}!"]],"speaker":"MegaMan","text":"Here comes {ground}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:5","kind":"speech","line":31,"placeholders":[{"name":"ground","spec":"%s"}],"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L He heard us!!|@M Here comes {ground}!","text_hash":"e2939a4d0f98"},
-  {"boxes":[{"pages":[["Lan,here comes","{front}!"]],"speaker":"MegaMan","text":"Lan,here comes {front}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:6","kind":"speech","line":32,"placeholders":[{"name":"front","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,here comes {front}!","text_hash":"786169c4645a"},
-  {"boxes":[{"pages":[["...Yeah."]],"speaker":"Lan","text":"...Yeah."},{"pages":[["I'll come get you. I","promise."]],"speaker":"Lan","text":"I'll come get you. I promise."}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:7","kind":"speech","line":34,"speaker":"Lan","speakers":["Lan"],"text":"@L ...Yeah.|@L I'll come get you. I promise.","text_hash":"d9baed5b2ccb"},
-  {"boxes":[{"pages":[["...Lan?"]],"speaker":"MegaMan","text":"...Lan?"},{"pages":[["Yeah?"]],"speaker":"Lan","text":"Yeah?"},{"pages":[["When you jack out..."]],"speaker":"MegaMan","text":"When you jack out..."},{"pages":[["Can I go home,too?"]],"speaker":"MegaMan","text":"Can I go home,too?"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:8","kind":"speech","line":35,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M ...Lan?|@L Yeah?|@M When you jack out...|@M Can I go home,too?","text_hash":"47a49f61b476"},
-  {"boxes":[{"pages":[["Ready,Lan!"]],"speaker":"MegaMan","text":"Ready,Lan!"},{"pages":[["How long have you","been waiting!?"]],"speaker":"Lan","text":"How long have you been waiting!?"},{"pages":[["...Since you went","home."]],"speaker":"MegaMan","text":"...Since you went home."}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:0","kind":"speech","line":43,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Ready,Lan!|@L How long have you been waiting!?|@M ...Since you went home.","text_hash":"2fdd6bc454c2"},
-  {"boxes":[{"pages":[["I hear you,Lan!"]],"speaker":"MegaMan","text":"I hear you,Lan!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:1","kind":"speech","line":44,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M I hear you,Lan!","text_hash":"ec06999d796f"},
-  {"boxes":[{"pages":[["{reply}"]],"speaker":"MegaMan","text":"{reply}"},{"pages":[["We've got","{front},Lan!"]],"speaker":"MegaMan","text":"We've got {front},Lan!"},{"pages":[["Switch,and we'll","face {ground}!"]],"speaker":"MegaMan","text":"Switch,and we'll face {ground}!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:2","kind":"speech","line":45,"placeholders":[{"name":"reply","spec":"%s"},{"name":"front","spec":"%s"},{"name":"ground","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{reply}|@M We've got {front},Lan!|@M Switch,and we'll face {ground}!","text_hash":"795659e7989f"},
-  {"boxes":[{"pages":[["Ask him to switch?"]],"speaker":"MegaMan","text":"Ask him to switch?\n"}],"container":"echo_question","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_question:0","kind":"speech","line":50,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Ask him to switch?\n","text_hash":"1aca8ff03791"},
-  {"boxes":[{"pages":[["...Ready,La..."]],"speaker":"MegaMan","text":"...Ready,La..."},{"pages":[["MegaMan!?"]],"speaker":"Lan","text":"MegaMan!?"},{"pages":[["I'm here,Lan..."]],"speaker":"MegaMan","text":"I'm here,Lan..."}],"container":"echo_lost","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_lost:0","kind":"speech","line":52,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M ...Ready,La...|@L MegaMan!?|@M I'm here,Lan...","text_hash":"38cdbf39edfa"},
+  {"boxes":[{"pages":[["...Both of us?"]],"speaker":"MegaMan","text":"...Both of us?"},{"pages":[["Both of you!!"]],"speaker":"Lan","text":"Both of you!!"}],"container":"both","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:both:0","kind":"speech","line":12,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@E ...Both of us?|@L Both of you!!","text_hash":"18c10e2976c7"},
+  {"boxes":[{"pages":[["Lan! A signal from","the core!"]],"speaker":"Dad","text":"Lan! A signal from the core!"},{"pages":[["Ready,MegaMan?"]],"speaker":"Lan","text":"Ready,MegaMan?"},{"pages":[["Ready,Lan!"]],"speaker":"MegaMan","text":"Ready,Lan!"},{"pages":[["...Ready,Lan!"]],"speaker":"MegaMan","text":"...Ready,Lan!"},{"pages":[["Let's go home!"]],"speaker":"Lan","text":"Let's go home!"},{"pages":[["{both}"]],"speaker":"MegaMan","text":"{both}"}],"container":"echo_core_call","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_core_call:0","kind":"speech","line":16,"placeholders":[{"name":"both","spec":"%s"}],"speaker":"Dad","speakers":["Dad","Lan","MegaMan"],"text":"@D Lan! A signal from the core!|@L Ready,MegaMan?|@M Ready,Lan!|@E ...Ready,Lan!|@L Let's go home!|{both}","text_hash":"c538f66ee141"},
+  {"boxes":[{"pages":[["{again}"]],"speaker":"MegaMan","text":"{again}"},{"pages":[["He's heading right","for {ground}!"]],"speaker":"MegaMan","text":"He's heading right for {ground}!"},{"pages":[["Hey! Watch out!!"]],"speaker":"MegaMan","text":"Hey! Watch out!!"},{"pages":[["{again}"]],"speaker":"MegaMan","text":"{again}"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":["long-speech"],"id":"echo_words:echo_arrival:0","kind":"speech","line":26,"placeholders":[{"name":"again","spec":"%s"},{"name":"ground","spec":"%s"},{"name":"again","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{again}|@M He's heading right for {ground}!|@M Hey! Watch out!!|{again}","text_hash":"21fd9d8fa4a3"},
+  {"boxes":[{"pages":[["...Which two,Lan?"]],"speaker":"MegaMan","text":"...Which two,Lan?"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:1","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...Which two,Lan?","text_hash":"353da3d80119"},
+  {"boxes":[{"pages":[["...I didn't say","that."]],"speaker":"Lan","text":"...I didn't say that."},{"pages":[["...Me neither."]],"speaker":"MegaMan","text":"...Me neither."},{"pages":[["That was us back","home!"]],"speaker":"Lan","text":"That was us back home!"},{"pages":[["Lan,that Navi...","It's me!"]],"speaker":"MegaMan","text":"Lan,that Navi... It's me!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:2","kind":"speech","line":28,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L ...I didn't say that.|@M ...Me neither.|@L That was us back home!|@M Lan,that Navi... It's me!","text_hash":"61ddc955f37b"},
+  {"boxes":[{"pages":[["I'll try the Mystery","Data again!"]],"speaker":"Lan","text":"I'll try the Mystery Data again!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:3","kind":"speech","line":29,"speaker":"Lan","speakers":["Lan"],"text":"@L I'll try the Mystery Data again!","text_hash":"f278d7635e68"},
+  {"boxes":[{"pages":[["He can't hear us!"]],"speaker":"Lan","text":"He can't hear us!"},{"pages":[["My signal's in that","green Mystery Data!"]],"speaker":"Lan","text":"My signal's in that green Mystery Data!"},{"pages":[["Hang on! I'll","protect it!"]],"speaker":"MegaMan","text":"Hang on! I'll protect it!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:4","kind":"speech","line":30,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L He can't hear us!|@L My signal's in that green Mystery Data!|@M Hang on! I'll protect it!","text_hash":"49b28dc79fc9"},
+  {"boxes":[{"pages":[["Leave {front} to","me!"]],"speaker":"MegaMan","text":"Leave {front} to me!"},{"pages":[["OK! I've got","{ground}!"]],"speaker":"MegaMan","text":"OK! I've got {ground}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:5","kind":"speech","line":35,"placeholders":[{"name":"front","spec":"%s"},{"name":"ground","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E Leave {front} to me!|@M OK! I've got {ground}!","text_hash":"f05aee8f3a1d"},
+  {"boxes":[{"pages":[["{front}!?"]],"speaker":"MegaMan","text":"{front}!?"},{"pages":[["That's what he was","trying to tell me!"]],"speaker":"MegaMan","text":"That's what he was trying to tell me!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:6","kind":"speech","line":37,"placeholders":[{"name":"front","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M {front}!?|@M That's what he was trying to tell me!","text_hash":"f92f4843f9f8"},
+  {"boxes":[{"pages":[["Lan,here comes","{front}!"]],"speaker":"MegaMan","text":"Lan,here comes {front}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:7","kind":"speech","line":38,"placeholders":[{"name":"front","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,here comes {front}!","text_hash":"786169c4645a"},
+  {"boxes":[{"pages":[["...Yeah."]],"speaker":"Lan","text":"...Yeah."},{"pages":[["I'll come get you. I","promise."]],"speaker":"Lan","text":"I'll come get you. I promise."}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:8","kind":"speech","line":40,"speaker":"Lan","speakers":["Lan"],"text":"@L ...Yeah.|@L I'll come get you. I promise.","text_hash":"d9baed5b2ccb"},
+  {"boxes":[{"pages":[["...Lan?"]],"speaker":"MegaMan","text":"...Lan?"},{"pages":[["Yeah?"]],"speaker":"Lan","text":"Yeah?"},{"pages":[["When you jack out..."]],"speaker":"MegaMan","text":"When you jack out..."},{"pages":[["Can I go home,too?"]],"speaker":"MegaMan","text":"Can I go home,too?"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:9","kind":"speech","line":41,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@E ...Lan?|@L Yeah?|@E When you jack out...|@E Can I go home,too?","text_hash":"e65a2c7ea59d"},
+  {"boxes":[{"pages":[["I hear you,Lan! I'll","get {front}!"]],"speaker":"MegaMan","text":"I hear you,Lan! I'll get {front}!"},{"pages":[["Then {ground} is","mine!"]],"speaker":"MegaMan","text":"Then {ground} is mine!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:0","kind":"speech","line":49,"placeholders":[{"name":"front","spec":"%s"},{"name":"ground","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E I hear you,Lan! I'll get {front}!|@M Then {ground} is mine!","text_hash":"05e8904abd03"},
+  {"boxes":[{"pages":[["...It's you!"]],"speaker":"MegaMan","text":"...It's you!"},{"pages":[["You're the one who","sent me that HP!"]],"speaker":"MegaMan","text":"You're the one who sent me that HP!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:1","kind":"speech","line":52,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...It's you!|@E You're the one who sent me that HP!","text_hash":"f8facdc250a1"},
+  {"boxes":[{"pages":[["Ready,Lan!"]],"speaker":"MegaMan","text":"Ready,Lan!"},{"pages":[["How long have you","been waiting!?"]],"speaker":"Lan","text":"How long have you been waiting!?"},{"pages":[["...Since you went","home."]],"speaker":"MegaMan","text":"...Since you went home."}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:2","kind":"speech","line":53,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@E Ready,Lan!|@L How long have you been waiting!?|@E ...Since you went home.","text_hash":"d5b38cb8c220"},
+  {"boxes":[{"pages":[["{reply}"]],"speaker":"MegaMan","text":"{reply}"},{"pages":[["Watch out!!"]],"speaker":"MegaMan","text":"Watch out!!"},{"pages":[["Watch out!!"]],"speaker":"MegaMan","text":"Watch out!!"},{"pages":[["...You're copying","me!"]],"speaker":"MegaMan","text":"...You're copying me!"},{"pages":[["No! I can see","{front} on YOUR","path!"]],"speaker":"MegaMan","text":"No! I can see {front} on YOUR path!"},{"pages":[["...You were warning","me?"]],"speaker":"MegaMan","text":"...You were warning me?"},{"pages":[["Well,you warned me!"]],"speaker":"MegaMan","text":"Well,you warned me!"},{"pages":[["...Heh. Let's split","up!"]],"speaker":"MegaMan","text":"...Heh. Let's split up!"},{"pages":[["I'll stop {ground}","for you!"]],"speaker":"MegaMan","text":"I'll stop {ground} for you!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":["long-speech"],"id":"echo_words:echo_received:3","kind":"speech","line":55,"placeholders":[{"name":"reply","spec":"%s"},{"name":"front","spec":"%s"},{"name":"ground","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{reply}|@M Watch out!!|@E Watch out!!|@M ...You're copying me!|@E No! I can see {front} on YOUR path!|@M ...You were warning me?|@E Well,you warned me!|@M ...Heh. Let's split up!|@M I'll stop {ground} for you!","text_hash":"b8ac98d02cb4"},
+  {"boxes":[{"pages":[["...Watch ou..."]],"speaker":"MegaMan","text":"...Watch ou..."},{"pages":[["Huh...?"]],"speaker":"MegaMan","text":"Huh...?"},{"pages":[["What'd he see,Lan?"]],"speaker":"MegaMan","text":"What'd he see,Lan?"}],"container":"echo_lost","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_lost:0","kind":"speech","line":62,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...Watch ou...|@M Huh...?|@M What'd he see,Lan?","text_hash":"eb2355003fc0"},
+  {"boxes":[{"pages":[["Lan! I've only got","{hp} HP left!"]],"speaker":"MegaMan","text":"Lan! I've only got {hp} HP left!"}],"container":"rescue_offer","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_offer:0","kind":"speech","line":67,"placeholders":[{"name":"hp","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E Lan! I've only got {hp} HP left!","text_hash":"7fdd29876aa9"},
+  {"boxes":[{"pages":[["Lan! I can't take","another hit!"]],"speaker":"MegaMan","text":"Lan! I can't take another hit!"}],"container":"rescue_offer","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_offer:1","kind":"speech","line":68,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E Lan! I can't take another hit!","text_hash":"d0b792b3014d"},
+  {"boxes":[{"pages":[["{foe}{foe}{foe}{warning}"]],"speaker":"MegaMan","text":"{foe}{foe}{foe}{warning}"},{"pages":[["...Lan,I remember","this battle."]],"speaker":"MegaMan","text":"...Lan,I remember this battle."},{"pages":[["This is where we","lost."]],"speaker":"MegaMan","text":"This is where we lost."},{"pages":[["The Net copied that","battle!?"]],"speaker":"Lan","text":"The Net copied that battle!?"},{"pages":[["Wait! He hasn't","taken that last hit","yet!"]],"speaker":"MegaMan","text":"Wait! He hasn't taken that last hit yet!"},{"pages":[["Quick! Send him some","of my HP!"]],"speaker":"MegaMan","text":"Quick! Send him some of my HP!"}],"container":"rescue_offer","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_offer:2","kind":"speech","line":70,"placeholders":[{"name":"foe","spec":"%s"},{"name":"foe","spec":"%s"},{"name":"foe","spec":"%s"},{"name":"warning","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"{foe}{foe}{foe}{warning}|@M ...Lan,I remember this battle.|@M This is where we lost.|@L The Net copied that battle!?|@M Wait! He hasn't taken that last hit yet!|@M Quick! Send him some of my HP!","text_hash":"bab56553e401"},
+  {"boxes":[{"pages":[["Here comes"]],"speaker":"MegaMan","text":"Here comes "}],"container":"rescue_offer","domain":"Other","file":"src/director/echo_words.c","flags":[],"fragment":true,"id":"echo_words:rescue_offer:3","kind":"speech","line":73,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E Here comes ","text_hash":"8b35b8124f37"},
+  {"boxes":[{"pages":[["Send him {amount} HP?","{hp} HP to {amount} HP"]],"speaker":"MegaMan","text":"Send him {amount} HP?\n{hp} HP to {amount} HP\n"}],"container":"rescue_question","domain":"Other","file":"src/director/echo_words.c","flags":[],"fragment":true,"id":"echo_words:rescue_question:0","kind":"speech","line":79,"placeholders":[{"name":"amount","spec":"%d"},{"name":"hp","spec":"%d"},{"name":"amount","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Send him {amount} HP?\n{hp} HP to {amount} HP\n","text_hash":"5f243eb2c5b2"},
+  {"boxes":[{"pages":[["...Lan? Can you hear","me?"]],"speaker":"MegaMan","text":"...Lan? Can you hear me?"},{"pages":[["...No!!"]],"speaker":"MegaMan","text":"...No!!"},{"pages":[["His data's breaking","up!"]],"speaker":"Lan","text":"His data's breaking up!"},{"pages":[["The core's pulling","him in!"]],"speaker":"MegaMan","text":"The core's pulling him in!"}],"container":"rescue_response","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_response:0","kind":"speech","line":85,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@E ...Lan? Can you hear me?|@M ...No!!|@L His data's breaking up!|@M The core's pulling him in!","text_hash":"cfa00dd24e94"},
+  {"boxes":[{"pages":[["...Huh? I'm still","here!"]],"speaker":"MegaMan","text":"...Huh? I'm still here!"},{"pages":[["Lan! We did it!!"]],"speaker":"MegaMan","text":"Lan! We did it!!"},{"pages":[["...Go on! Keep","going!"]],"speaker":"MegaMan","text":"...Go on! Keep going!"}],"container":"rescue_response","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_response:1","kind":"speech","line":86,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...Huh? I'm still here!|@E Lan! We did it!!|@M ...Go on! Keep going!","text_hash":"6a9f0f408266"},
+  {"boxes":[{"pages":[["Lan! There's more","Net up ahead!"]],"speaker":"MegaMan","text":"Lan! There's more Net up ahead!"},{"pages":[["...He made it!"]],"speaker":"MegaMan","text":"...He made it!"}],"container":"rescue_response","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:rescue_response:2","kind":"speech","line":87,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E Lan! There's more Net up ahead!|@M ...He made it!","text_hash":"de302c5ab216"},
+  {"boxes":[{"pages":[["...My turn!"]],"speaker":"MegaMan","text":"...My turn!"},{"pages":[["{gift} HP!? I only sent","you {loan}!"]],"speaker":"MegaMan","text":"{gift} HP!? I only sent you {loan}!"},{"pages":[["Heh! I've gotten","stronger,too!"]],"speaker":"MegaMan","text":"Heh! I've gotten stronger,too!"},{"pages":[["...You got me this","far."]],"speaker":"MegaMan","text":"...You got me this far."}],"container":"rescue_response","domain":"Other","file":"src/director/echo_words.c","flags":["long-speech"],"id":"echo_words:rescue_response:3","kind":"speech","line":88,"placeholders":[{"name":"gift","spec":"%d"},{"name":"loan","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...My turn!|@M {gift} HP!? I only sent you {loan}!|@E Heh! I've gotten stronger,too!|@E ...You got me this far.","text_hash":"14a9d7680594"},
+  {"boxes":[{"pages":[["Signal from Layer","{depth}"]],"speaker":"MegaMan","text":"Signal from Layer {depth}"}],"container":"ambush_title","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:ambush_title:0","kind":"screen","line":95,"placeholders":[{"name":"depth","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Signal from Layer {depth}","text_hash":"ddfc32227425"},
+  {"boxes":[{"pages":[["Taken by the core"]],"speaker":"MegaMan","text":"Taken by the core"}],"container":"ambush_title","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:ambush_title:1","kind":"screen","line":96,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Taken by the core","text_hash":"e5f842a245e1"},
+  {"boxes":[{"pages":[["...Lan?"]],"speaker":"MegaMan","text":"...Lan?"},{"pages":[["I'm right","here,MegaMan!"]],"speaker":"Lan","text":"I'm right here,MegaMan!"},{"pages":[["...You heard me this","time."]],"speaker":"MegaMan","text":"...You heard me this time."}],"container":"ambush_words","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:ambush_words:0","kind":"speech","line":100,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@E ...Lan?|@L I'm right here,MegaMan!|@E ...You heard me this time.","text_hash":"4f6a164b7974"},
+  {"boxes":[{"pages":[["...Lan? Can you hear","me?"]],"speaker":"MegaMan","text":"...Lan? Can you hear me?"},{"pages":[["You...! I saw you","get deleted!"]],"speaker":"MegaMan","text":"You...! I saw you get deleted!"},{"pages":[["The core kept what","was left of me."]],"speaker":"MegaMan","text":"The core kept what was left of me."},{"pages":[["...It sent you back?"]],"speaker":"MegaMan","text":"...It sent you back?"},{"pages":[["{host}{host}{host}It's","my turn to go home."]],"speaker":"MegaMan","text":"{host}{host}{host}It's my turn to go home."}],"container":"ambush_words","domain":"Other","file":"src/director/echo_words.c","flags":["long-speech"],"id":"echo_words:ambush_words:1","kind":"speech","line":103,"placeholders":[{"name":"host","spec":"%s"},{"name":"host","spec":"%s"},{"name":"host","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E ...Lan? Can you hear me?|@M You...! I saw you get deleted!|@E The core kept what was left of me.|@M ...It sent you back?|{host}{host}{host}@E It's my turn to go home.","text_hash":"72d9b5a9559e"},
+  {"boxes":[{"pages":[["It gave me"]],"speaker":"MegaMan","text":"It gave me "}],"container":"ambush_words","domain":"Other","file":"src/director/echo_words.c","flags":[],"fragment":true,"id":"echo_words:ambush_words:2","kind":"speech","line":106,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@E It gave me ","text_hash":"93dea7e3c3c7"},
+  {"boxes":[{"pages":[["'s body,too!"]],"speaker":"MegaMan","text":"'s body,too!"}],"container":"ambush_words","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:ambush_words:3","kind":"speech","line":106,"speaker":"MegaMan","speakers":["MegaMan"],"text":"'s body,too!|","text_hash":"0aa285cb3530"},
   {"boxes":[{"pages":[["GO BACK"]],"speaker":"MegaMan","text":"GO BACK"}],"container":"fork_text_title","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_title:0","kind":"screen","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"GO BACK","text_hash":"502bbc908652"},
   {"boxes":[{"pages":[["3 tangled signals"]],"speaker":"MegaMan","text":"3 tangled signals"}],"container":"fork_text_air","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_air:0","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"3 tangled signals","text_hash":"2ccfc730ce0f"},
   {"boxes":[{"pages":[["Strong Navi signal"]],"speaker":"MegaMan","text":"Strong Navi signal"}],"container":"call.calls","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:call.calls:0.call","kind":"speech","line":32,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Strong Navi signal","text_hash":"742740ae8b6c"},

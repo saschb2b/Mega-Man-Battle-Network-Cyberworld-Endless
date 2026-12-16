@@ -3,7 +3,7 @@ type: Process
 title: "The voice review"
 description: "The voice review (issue #135): `tools/voice_catalog.py` reads every line of the words files into `docs/voice/catalog.json`, the owner judges them on the review dashboard, whose db keeps verdicts and directions, and a voice pass applies them."
 tags: [voice]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-11T16:40:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T14:24:51Z }
 ---
 # The voice review
 
