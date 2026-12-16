@@ -113,12 +113,12 @@ moment chosen) is the trailer's own.
 | 6. End card | 2-3 bars, held | Logo, "0.16.0 · out now", where to play it (the systems by name or our own drawn icons), the site's address, and the ROM line (your own BN6 ROM; unofficial, not affiliated with Capcom). Still, readable, the cut's last frame. |
 
 The labels hold one grammar through the whole cut:
-- **The section label** stays in one fixed corner, the same on
-  every shot of its segment (Cyberpunk's "EDGERUNNERS II SIDE QUEST" top
-  left).
+- **The chapter heading** gets one bar beside a live take. Clear the
+  heading when play moves to 4x. Leave the sides free of menus and gauges.
 - **The feature caption** is one line in one fixed band, concrete and
   where possible counted ("5 BATTLERS, 33 ROUNDS", Cyberpunk's "40+ NEW
-  VARIANTS OF CYBERWARE"), at most about 40 characters.
+  VARIANTS OF CYBERWARE"), at most about 40 characters. Leave it empty
+  for a sequence that reads on its own.
 - **Never two words change at once.** A caption stays at least 1.5
   seconds (about three words a second), its change on a beat.
 - **One type family and one place for each kind of word.** Nothing moves
@@ -310,8 +310,8 @@ only: `build.py 3ds` renders the banner with it.
   drawing borrows BN's screens and the site's PET frames, never a world
   outside the net.
 - The game's picture stays whole and sharp: 4x nearest (960x640) in the
-  1280x720 frame, or 2x for a mosaic of four. The 160-pixel margins are
-  free for the cut's own readouts.
+  1280x720 frame during play, 3x beside the chapter heading and 2x in
+  the recap. A grid can mix whole frames at 1x and 2x.
 - Draw everything else in the cut (PIL), never from the ROM: the project's
   logo (`linux/steam/logo.png`) is the one picture taken in.
 - Keep a timeline of `Shot`s and `Words` in bars and beats (`F(bar,

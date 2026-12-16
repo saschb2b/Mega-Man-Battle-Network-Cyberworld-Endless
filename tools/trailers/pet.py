@@ -39,12 +39,6 @@ def stripes(d, x, y):
         d.polygon([(a, y + 14), (a + 11, y - 14), (a + 20, y - 14), (a + 9, y + 14)], ink)
 
 
-def badge(d, x, y, version):
-    d.rounded_rectangle((x, y - 23, x + 174, y + 23), radius=5, fill='#00412e', outline=art.GREEN, width=3)
-    d.rectangle((x + 16, y - 5, x + 26, y + 5), art.GREEN_HI)
-    line(d, x + 99, y, 'v' + version, 30, LIME, 700, 'mm')
-
-
 @lru_cache(None)
 def pixel(size, weight):
     font = ImageFont.truetype(h.PIXEL, size)
@@ -67,15 +61,6 @@ def logo(n):
     # The Steam mark's original 142 by 32 pixels, including its keyline.
     mark, _ = art.logo()
     return enlarge(mark, n)
-
-
-@lru_cache(None)
-def emblem():
-    mask = art.infinity_mask(.44)
-    w, hgt = art.size(mask)
-    im = Image.new('RGBA', (w + 4, hgt + 4))
-    art.stamp(im, mask, 2, 2, art.INF_FILL, art.RINGS)
-    return enlarge(im, 2)
 
 
 @lru_cache(None)
@@ -143,10 +128,39 @@ def qr():
 
 
 @lru_cache(None)
-def landing():
-    im = Image.new('RGBA', (136, 56))
-    art.net(im, 68, 20, [(0, 0, 4, 4), (1, 4, 7, 'v'), (4, 1, 7, 'u')], 0, specks=False)
-    return enlarge(im, 3)
+def stage(chapter):
+    """The homepage Net behind chapter headings, a quiet field in play."""
+    base = enlarge(title_background(), 6) if chapter else enlarge(sky(), 3)
+    dark = Image.new('RGB', (h.W, h.H), (3, 16, 34))
+    return Image.blend(dark, base.crop((0, 0, h.W, h.H)), 0.42 if chapter else 0.58)
+
+
+class Chapter(h.Segment):
+    """A one-bar introduction beside a live take. Break the heading
+    and the note at the words that belong together."""
+    def __init__(self, heading, note, take, shots):
+        super().__init__(heading.replace('\n', ' '), shots)
+        self.heading, self.note, self.take = heading.splitlines(), note.splitlines(), take
+        if not (1 <= len(self.heading) <= 2 and 1 <= len(self.note) <= 2):
+            raise ValueError(f'{self.label}: use one or two lines per heading and note')
+
+
+def caption(d, label, words):
+    """One line, always below the last pixel of the 4x frame."""
+    size = 40
+    while True:
+        a = pixel(size, 700).getlength(label)
+        b = pixel(size, 500).getlength(words)
+        if a + b + 51 <= h.W - 2 * h.SAFE_X:
+            break
+        if size == 28:
+            raise ValueError(f'Caption too long: {label} / {words}')
+        size -= 1
+    x = round((h.W - a - b - 51) / 2)
+    d.rectangle((0, 640, h.W - 1, h.H - 1), '#04152b')
+    line(d, x, 677, label, size, LIME, 700)
+    d.rectangle((x + round(a) + 22, 674, x + round(a) + 28, 680), ICE)
+    line(d, x + round(a) + 51, 677, words, size, h.WHITE)
 
 
 class Trailer(h.Trailer):
@@ -193,70 +207,26 @@ class Trailer(h.Trailer):
     def play_poster(self, label):
         return self.draw_title(self.poster, play=label)
 
-    def heading(self, im, label, number, share):
-        d = ImageDraw.Draw(im)
-        d.rectangle((0, 0, h.W, 81), fill='#04233a')
-        d.rectangle((0, 80, h.W, 83), fill=art.GREEN)
-        stripes(d, 62, 47)
-        line(d, 130, 46, number, 38, self.accent, 700)
-        line(d, 198, 46, label, fit(label, 42, 700, 405), h.WHITE, 700)
-        # Custom gauge. The last beat lights the whole bar.
-        d.rectangle((623, 36, 962, 57), fill=INK, outline=EDGE, width=2)
-        for i in range(24):
-            x = 627 + 14 * i
-            ink = ICE if share >= 1 else self.accent if i / 24 < share else OCEAN
-            d.rectangle((x, 40, x + 10, 53), ink)
-        place(im, emblem(), 1011, 46)
-        badge(d, 1054, 46, self.version)
-
-    def chapter_icon(self, seg):
-        return h.icon(seg.icon or 'icon-layers', 7)
-
-    def preview(self, shot):
-        return shot.sample(shot.start + self.beat, self.beat)
-
-    def menu(self, im, seg, shot, fr):
-        d = ImageDraw.Draw(im)
-        place(im, landing(), 250, 178)
-        k = fr - seg.card
-        dy = round(32 * (1 - h.ease((k + 1) / 10))) + (0, -3, -6, -3)[k // 6 % 4]
-        place(im, self.chapter_icon(seg), 250, 153 + dy)
-        for i, entry in enumerate(seg.shots):
-            active = entry == shot
-            y = 279 + (77 if len(seg.shots) == 3 else 69) * i
-            x = 51 - round(54 * (1 - h.ease((k + 1 - i * 2) / 6)))
-            if k < i * 2:
-                continue
-            if active:
-                d.rounded_rectangle((x, y - 31, x + 408, y + 31), 6, '#007947', '#42eb8c', width=3)
-                progress = (fr + 1 - shot.start) / (shot.bars * self.bar)
-                d.rectangle((x + 4, y + 27, x + 4 + round(400 * progress), y + 30), GOLD)
-                d.polygon([(x + 377, y - 11), (x + 392, y), (x + 377, y + 11)], GOLD)
-            else:
-                d.rounded_rectangle((x, y - 31, x + 408, y + 31), 6, NAVY)
-            preview = h.pic(*self.preview(entry)).resize((72, 48), Image.Resampling.BOX)
-            im.paste(preview, (x + 13, y - 24))
-            size = fit(entry.tag, 32, 600, 260)
-            line(d, x + 104, y - 1, entry.tag, size, h.WHITE if active else LIGHT, 600)
-        if shot:
-            self.detail(d, shot, fr)
-
-    def detail(self, d, shot, fr):
-        """Chapters of three shots have room under their tabs for two lines."""
-
-    def caption(self, d, words, count=''):
-        d.rectangle((0, 611, h.W, h.H), fill='#04233a')
-        d.rectangle((0, 611, h.W, 614), fill=EDGE)
-        if count:
-            words = f'{count} {words}'
-        size = fit(words, 46, 700, 1140)
-        line(d, 640, 656, words, size, h.WHITE, 700, 'mm')
-
     def opener(self, seg, fr):
-        """An opening bar on the chapter's motif, or a take of its own."""
-        frame = field(fr)
-        place(frame, self.chapter_icon(seg), 120, 80)
-        return enlarge(frame.crop((0, 0, 240, 160)), 3), seg.label
+        im = stage(True).copy()
+        d = ImageDraw.Draw(im)
+        scene, first, rate = seg.take
+        frame = h.pic(scene, first + int((fr - seg.card) * rate))
+        im.paste(enlarge(frame, 3), (504, 120))
+        stripes(d, 64, 220)
+        line(d, 135, 220, seg.number, 38, LIME, 600)
+        for lines, x, y, pitch, size, weight, ink in (
+                (seg.heading, 58, 309, 84, 81, 700, h.WHITE),
+                (seg.note, 65, 493, 42, 37, 500, LIGHT)):
+            size = min(fit(text, size, weight, 425) for text in lines)
+            for i, text in enumerate(lines):
+                line(d, x, y + pitch * i, text, size, ink, weight)
+        return im
+
+    def labels(self, shot, fr):
+        """Leave the caption empty to give the entire shot to the game."""
+        if shot.caption:
+            return shot.tag, shot.caption
 
     def picture(self, seg, shot, fr):
         frame = h.pic(*shot.sample(fr, self.beat))
@@ -266,46 +236,41 @@ class Trailer(h.Trailer):
             small = self.base(fr)
             self.arrive(small, old, frame, fr, shot, seg)
             frame = small.crop((*h.PIC, h.PIC[0] + 240, h.PIC[1] + 160))
-        return enlarge(frame, 3)
+        return enlarge(frame, 4)
 
     def draw_segment(self, fr):
         seg, shot = self.where(fr)
-        im = self.backdrop(fr)
-        d = ImageDraw.Draw(im)
-        self.heading(im, seg.label, seg.number, (fr - seg.card) / (seg.bars * self.bar - self.beat))
-        self.menu(im, seg, shot, fr)
-        x, y = (v * h.S for v in h.PIC)
-        screen(d, x, y, 3, self.accent)
-        if shot:
-            frame = self.picture(seg, shot, fr)
-            self.caption(d, shot.caption, shot.count)
-        else:
-            frame, caption = self.opener(seg, fr)
-            self.caption(d, caption)
-        im.paste(frame, (x, y))
+        if shot is None:
+            return self.opener(seg, fr)
+        im = stage(False).copy()
+        frame = self.picture(seg, shot, fr)
+        labels = self.labels(shot, fr)
+        height = 640 if labels else h.H
+        xy = ((h.W - frame.width) // 2, (height - frame.height) // 2)
+        im.paste(frame, xy, frame if frame.mode == 'RGBA' else None)
+        if labels:
+            caption(ImageDraw.Draw(im), *labels)
         return im
 
     def draw_recap(self, fr):
-        start, end = self.slots['recap']
-        im = self.backdrop(fr)
+        im = stage(False).copy()
         d = ImageDraw.Draw(im)
-        k = fr - start
-        self.heading(im, 'Also in this update', f'{len(self.segments) + 1:02d}', k / (end - start - self.beat))
+        k = fr - self.slots['recap'][0]
+        words, count = self.recap_caption
+        line(d, 640, 86, f'{count} {words}'.strip(), 48, h.WHITE, 700, 'mm')
         pair = 2 * (k // self.bar)
         for j, tile in enumerate(self.recap[pair:pair + 2]):
             elapsed = k % self.bar - j * 2 * self.beat
             # Hold the second picture in shadow until beat three, then
             # let it play at the original rate from its first sample.
             x = 113 + j * 574
-            screen(d, x, 127, 2, self.accent)
             frame = tile.frame(max(elapsed, 0))
             if elapsed < 0:
                 frame = Image.blend(Image.new('RGB', frame.size, NAVY), frame, 0.45)
-            im.paste(enlarge(frame, 2), (x, 127))
+            im.paste(enlarge(frame, 2), (x, 172))
             if elapsed >= 0:
-                line(d, x + 240, 508, tile.lines[0], 38, h.WHITE, 700, 'mm')
-                line(d, x + 240, 553, tile.lines[1], 32, LIME, 600, 'mm')
-        self.caption(d, *self.recap_caption)
+                line(d, x + 240, 550, tile.lines[0], 38, h.WHITE, 700, 'mm')
+                line(d, x + 240, 599, tile.lines[1], 32, LIME, 600, 'mm')
         return im
 
     @lru_cache(None)

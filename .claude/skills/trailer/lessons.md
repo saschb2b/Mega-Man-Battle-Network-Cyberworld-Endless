@@ -909,3 +909,10 @@ progress line and stills to the homepage tour. At 1:05.6 Dad has signed
 off and the homepage letter comes from Saschb2b. Keep the link and QR
 fixed when the credits arrive at 1:07.2. The silence and the split keep
 their original timing.
+
+The owner compared the same 27 seconds with the tour menu and with
+the game at 4x, and chose the latter (“4x looks awesome. approved.”).
+Give the chapter one bar of its own beside the live game. Once it
+starts, let the viewer watch the action. Keep the captions under the
+picture, change V1 to V2 on the reveal and leave the guardian entrances
+wordless. The larger picture uses the same takes on the same beats.
