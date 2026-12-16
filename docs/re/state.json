@@ -223,12 +223,12 @@
     },
     {
       "name": "Double Team DS as a BN5 source",
-      "state": "blocked",
-      "now": "All 60 component reads across 15 net maps match. Only five of 432 Team Colonel recipe ranges match directly. The DS sound archive is SDAT.",
-      "left": "Full parity required before the BN5 slot opens. Verify the DS battle routines, chip records and art, songs and effects, saves and cross-edition online play.",
+      "state": "works",
+      "now": "The verified US DS cartridge fills the BN5 slot. All 454 CRC-checked sources, 424 chip parameter records and 60 net map reads match. Mixed saves, NetBattles and weekly crew battles passed.",
+      "left": "The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
       "updated": "2026-12-16",
       "link": "../rom/bn5-ds.md",
-      "state_text": "Blocked"
+      "state_text": "Works"
     }
   ],
   "decisions": [],
@@ -236,6 +236,10 @@
     {
       "date": "2026-12-16",
       "what": "Both US BN4 editions can supply a run. The two-ROM comparison checks the shared battle recipes, tables and edition-specific bracket."
+    },
+    {
+      "date": "2026-12-16",
+      "what": "Enabled Double Team DS in the BN5 slot after comparing the prepared inputs, saves and mixed online battles."
     },
     {
       "date": "2026-12-16",
@@ -254,6 +258,14 @@
       "result": "Both US ROMs through tools/bn4_blue.py. All 656 recipe blocks verified, three bracket CRCs specific to Blue Moon. The 4,663 encounter entries and all 253 enemy and adapted reward rows agree. A seeded ACDC Area frame matched and all four brackets opened without Red Sun. A mixed-edition NetBattle stopped on 55 differing bytes. Normalizing the WindSoul call, drum kit key zero and four icon stripes made all 3,951,439 installed bytes match. The mixed match finished.",
       "meaning": "One BN4 slot accepts either edition. Tournament art and six native Soul portraits follow the cartridge.",
       "link": "../rom/bn4.md#blue-moon"
+    },
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-16",
+      "name": "Double Team DS through the BN5 installers",
+      "result": "The compiled loader matched 454 CRC-checked ranges, 60 map reads and 424 chip records. All 36 music cues sounded. A mixed NetBattle and crew battle completed, and End Area resumed both ways.",
+      "meaning": "One slot can accept either verified US cartridge. Shared Arena audio rows preserve identical install bytes. Local DS presentation differs.",
+      "link": "../rom/bn5-ds.md"
     },
     {
       "feature": "Double Team DS as a BN5 source",

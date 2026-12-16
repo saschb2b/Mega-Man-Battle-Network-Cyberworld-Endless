@@ -3,7 +3,7 @@ type: Feature
 title: "Zipped ROMs"
 description: "How the engine reads the first .gba or .nds from a ZIP, which systems accept it, how the browser checks it and when a player needs to extract it first."
 tags: [engine, rom, launcher, platforms]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
 ---
 
 # Zipped ROMs
