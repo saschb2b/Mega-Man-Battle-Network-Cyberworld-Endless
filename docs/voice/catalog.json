@@ -544,6 +544,18 @@
    "comment": "Chaud's words on a duel's end (duel_verdict), with both times as the results screen shows them, into `out` (`size` bytes)",
    "line": 90
   },
+  "echo_words:echo_arrival": {
+   "line": 8
+  },
+  "echo_words:echo_lost": {
+   "line": 37
+  },
+  "echo_words:echo_question": {
+   "line": 35
+  },
+  "echo_words:echo_received": {
+   "line": 28
+  },
   "emote_strip_text:strip_text_aim": {
    "header": "whom it goes to: \"AT name\" aimed, \"TO EVERYONE\" not",
    "line": 12
@@ -2467,7 +2479,7 @@
    "line": 53
   },
   "story_words:area_card": {
-   "line": 232
+   "line": 235
   },
   "story_words:arrival_words": {
    "comment": "What MegaMan and Lan (and Dad) say on arriving somewhere new: the first layer, a new cycle, the Undernet, the Graveyard, the Nest, the side layers; where a super boss waits, what MegaMan senses of him. Empty for the rest.",
@@ -2477,23 +2489,23 @@
    "line": 119
   },
   "story_words:bracket_round_label.labels": {
-   "line": 228
+   "line": 231
   },
   "story_words:card_motto": {
    "comment": "The act card's line under the area's name, its motto, and its colour; an act whose way holds a dark layer says so in the motto's place, in Nebula's purple (docs/game/liberation/), and an act a special route led to says that, in a liberated panel's green",
-   "line": 202
+   "line": 205
   },
   "story_words:clear_card": {
    "comment": "Leaving an area past its beaten guardian.",
-   "line": 273
+   "line": 276
   },
   "story_words:den_call_words": {
    "comment": "Dad's call once the Cybeast's data is taken: it is deleted, and the Net rebuilds itself (docs/game/bosses/super-bosses.md); where its fall gave the run BeastOut, the CybeastButton unlocked (powers_den_text, issue #109)",
-   "line": 323
+   "line": 326
   },
   "story_words:final_words": {
    "comment": "The short net won and its exit open: its end said on the map, before the pad (the win went from the pad straight to the title's summary), the arrival's growl answered, Dad's voice, and the endless net's hook (a playtester's first win ended on two lines).",
-   "line": 286
+   "line": 289
   },
   "story_words:first_dive": {
    "comment": "The first layer's words, `area` its area's name: the first dive's once a profile, as they play (a run's end had counted them, and a profile's second run, its first not yet counted, heard them again, session 77); where an older net's copy is the profile's first, MegaMan does not know the place before he finds it old (\"It looks just like End Area!\" came before \"This Net's a copy of an older one!\", session 77)",
@@ -2501,7 +2513,7 @@
   },
   "story_words:mail_words": {
    "comment": "Dad's mail with guardian `navi`'s battle data, said once the arrival's card and words are done, or a guardian's data taken: one box, E-Mail BN6's own",
-   "line": 298
+   "line": 301
   },
   "story_words:nest_arrival": {
    "comment": "Arriving in the Nest where no super boss waits: the short net's (on threat 10 its first of two, said before it, and the second below it, docs/game/meta/), the endless net's by a special route (its second guardian, not the Cybeast), or the Nest's own words",
@@ -2509,11 +2521,11 @@
   },
   "story_words:nets_card": {
    "comment": "What the act's card says beside its number: the act's signature family (docs/game/progression/encounter-groups.md, the design's sixth point: the one line the card gives it, where \"Nets meet\" stood); where the act has no arc, an older net's area named as one (docs/multirom/one-net.md, the telegraph)",
-   "line": 186
+   "line": 188
   },
   "story_words:secret_call_words": {
    "comment": "Chaud's call once the Secret Area's guardian is done: after ProtoMan's copy (and at its first clear, the signal that brings Bass there); after Bass, who he is (docs/game/bosses/super-bosses.md)",
-   "line": 307
+   "line": 310
   },
   "story_words:super_arrival": {
    "comment": "Arriving where super boss `navi` waits (docs/game/bosses/super-bosses.md), in his `version`: before a first battle MegaMan senses him, never names him (docs/game/meta/what-megaman-knows.md); the Cybeast a growl the beast in him answers, Bass a dark signal he has felt somewhere before",
@@ -3062,6 +3074,15 @@
    "speaker": "Chaud",
    "stem": "duel_words"
   },
+  "src/director/echo_words.c": {
+   "comment": "The other end of the line after a rebuild.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 8,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "echo_words"
+  },
   "src/director/fork_panel_text.c": {
    "comment": "fork_panel_text.h. The panel speaks as the PET's own screens do: a name on the band, a list's lines in the chat font, a fact a line and never a sentence, BN6's comma without a space (docs/voice/rules.md, the PET's text). What a way holds is its kind, never its contents: no chip, no price in zenny, no count (docs/world/level-design/fork-read.md). MegaMan's own words on a way are his reads' (fork_words.c, home_words.c, service_words.c), shown in the NAVIGATOR box. The words were small capitals at first, three lines a row; a review by players of other run-based games and the owner found them hard to read, and what a risked way gives up unsaid (docs/game/ways-on.md, The review).",
    "domain": "Other",
@@ -3237,7 +3258,7 @@
    "comment": "The run's story beats (docs/voice/rules.md): what MegaMan, Lan and Dad say on arriving somewhere new, and the cards an act begins and ends with.",
    "domain": "The story",
    "kind": "speech",
-   "lines": 50,
+   "lines": 51,
    "shows": [
     "screenshots/act-card.png",
     "screenshots/area-clear.png"
@@ -3785,7 +3806,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3231,
+  "boxes": 3261,
   "domains": {
    "Arena": {
     "files": [
@@ -3949,6 +3970,7 @@
      "src/director/archive_words.c",
      "src/director/crew_words.c",
      "src/director/den_text.c",
+     "src/director/echo_words.c",
      "src/director/fork_panel_text.c",
      "src/director/forms_words.c",
      "src/director/lab_text.c",
@@ -3975,8 +3997,8 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 74,
-    "lines": 815,
-    "speech": 787
+    "lines": 823,
+    "speech": 795
    },
    "Powers": {
     "files": [
@@ -4057,8 +4079,8 @@
      "src/director/story_words.c"
     ],
     "flagged": 3,
-    "lines": 50,
-    "speech": 32
+    "lines": 51,
+    "speech": 33
    },
    "The town": {
     "files": [
@@ -4139,47 +4161,47 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 52,
-    "dots_per_box": 0.06,
-    "end_ask": 0.06,
-    "end_bang": 0.29,
-    "end_dots": 0.04,
+    "boxes": 58,
+    "dots_per_box": 0.07,
+    "end_ask": 0.05,
+    "end_bang": 0.34,
+    "end_dots": 0.05,
     "openers": [
      "Lan",
      "MegaMan",
      "It's",
      "Its",
-     "But",
-     "Each"
+     "The",
+     "But"
     ],
     "stutters": "never",
-    "words_per_box": 7.0
+    "words_per_box": 6.9
    },
    "Lan": {
-    "bangs_per_box": 0.05,
+    "bangs_per_box": 0.06,
     "bn6": "Lan",
-    "boxes": 108,
+    "boxes": 119,
     "dots_per_box": 0.18,
-    "end_ask": 0.19,
-    "end_bang": 0.68,
-    "end_dots": 0.06,
+    "end_ask": 0.18,
+    "end_bang": 0.69,
+    "end_dots": 0.07,
     "openers": [
      "Then",
      "Alright",
      "The",
+     "I",
      "And",
-     "Battle",
-     "Dad"
+     "Battle"
     ],
-    "stutters": "1 box in 54",
-    "words_per_box": 5.5
+    "stutters": "1 box in 60",
+    "words_per_box": 5.4
    },
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1182,
+    "boxes": 1195,
     "dots_per_box": 0.21,
-    "end_ask": 0.04,
+    "end_ask": 0.05,
     "end_bang": 0.49,
     "end_dots": 0.09,
     "openers": [
@@ -4190,7 +4212,7 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 169",
+    "stutters": "1 box in 171",
     "words_per_box": 5.5
    },
    "Mr.Prog": {
@@ -4232,7 +4254,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 2889,
+  "lines": 2898,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4331,21 +4353,21 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 52,
-    "dots_per_box": 0.06,
-    "end_ask": 0.06,
-    "end_bang": 0.29,
-    "end_dots": 0.04,
+    "boxes": 58,
+    "dots_per_box": 0.07,
+    "end_ask": 0.05,
+    "end_bang": 0.34,
+    "end_dots": 0.05,
     "openers": [
      "Lan",
      "MegaMan",
      "It's",
      "Its",
-     "But",
-     "Each"
+     "The",
+     "But"
     ],
     "stutters": "never",
-    "words_per_box": 7.0
+    "words_per_box": 6.9
    },
    "ElecMan": {
     "bangs_per_box": 0.0,
@@ -4475,23 +4497,23 @@
     "words_per_box": 4.8
    },
    "Lan": {
-    "bangs_per_box": 0.05,
+    "bangs_per_box": 0.06,
     "bn6": "Lan",
-    "boxes": 108,
+    "boxes": 119,
     "dots_per_box": 0.18,
-    "end_ask": 0.19,
-    "end_bang": 0.68,
-    "end_dots": 0.06,
+    "end_ask": 0.18,
+    "end_bang": 0.69,
+    "end_dots": 0.07,
     "openers": [
      "Then",
      "Alright",
      "The",
+     "I",
      "And",
-     "Battle",
-     "Dad"
+     "Battle"
     ],
-    "stutters": "1 box in 54",
-    "words_per_box": 5.5
+    "stutters": "1 box in 60",
+    "words_per_box": 5.4
    },
    "MagnetMan": {
     "bangs_per_box": 0.0,
@@ -4534,9 +4556,9 @@
    "MegaMan": {
     "bangs_per_box": 0.01,
     "bn6": "MegaMan",
-    "boxes": 1182,
+    "boxes": 1195,
     "dots_per_box": 0.21,
-    "end_ask": 0.04,
+    "end_ask": 0.05,
     "end_bang": 0.49,
     "end_dots": 0.09,
     "openers": [
@@ -4547,7 +4569,7 @@
      "He",
      "It's"
     ],
-    "stutters": "1 box in 169",
+    "stutters": "1 box in 171",
     "words_per_box": 5.5
    },
    "Mr.Prog": {
@@ -4802,7 +4824,7 @@
     "words_per_box": 5.8
    }
   },
-  "speech": 2117
+  "speech": 2126
  },
  "version": 1,
  "conversations": [
@@ -4937,15 +4959,15 @@
   {"container":"story_words:first_dive","domain":"The story","file":"src/director/story_words.c","id":"story_words:first_dive","line":99,"lines":["story_words:first_dive:0","story_words:first_dive:1","story_words:first_dive:2","story_words:first_dive:3"],"speakers":["MegaMan","Lan"],"title":"The first layer's words, `area` its area's name","when":"The first layer's words, `area` its area's name: the first dive's once a profile, as they play (a run's end had counted them, and a profile's second run, its first not yet counted, heard them again, session 77); where an older net's copy is the profile's first, MegaMan does not know the place before he finds it old (\"It looks just like End Area!\" came before \"This Net's a copy of an older one!\", session 77)"},
   {"container":"story_words:battlefield_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:battlefield_words","line":129,"lines":["story_words:battlefield_words:0","story_words:battlefield_words:1"],"speakers":["MegaMan"],"title":"Battlefield words","when":""},
   {"container":"story_words:arrival_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:arrival_words","line":147,"lines":["story_words:arrival_words:0","story_words:arrival_words:1","story_words:arrival_words:2","story_words:arrival_words:3","story_words:arrival_words:4","story_words:arrival_words:5","story_words:arrival_words:6","story_words:arrival_words:7"],"speakers":["MegaMan","Lan","Dad"],"title":"What MegaMan and Lan","when":"What MegaMan and Lan (and Dad) say on arriving somewhere new: the first layer, a new cycle, the Undernet, the Graveyard, the Nest, the side layers; where a super boss waits, what MegaMan senses of him. Empty for the rest."},
-  {"container":"story_words:nets_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:nets_card","line":192,"lines":["story_words:nets_card:0","story_words:nets_card:1"],"speakers":["Screen"],"title":"What the act's card says beside its number","when":"What the act's card says beside its number: the act's signature family (docs/game/progression/encounter-groups.md, the design's sixth point: the one line the card gives it, where \"Nets meet\" stood); where the act has no arc, an older net's area named as one (docs/multirom/one-net.md, the telegraph)"},
-  {"container":"story_words:card_motto","domain":"The story","file":"src/director/story_words.c","id":"story_words:card_motto","line":217,"lines":["story_words:card_motto:0"],"speakers":["MegaMan"],"title":"The act card's line under the area's name, its motto, and its colour","when":"The act card's line under the area's name, its motto, and its colour; an act whose way holds a dark layer says so in the motto's place, in Nebula's purple (docs/game/liberation/), and an act a special route led to says that, in a liberated panel's green"},
-  {"container":"story_words:bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","id":"story_words:bracket_round_label.labels","line":228,"lines":["story_words:bracket_round_label.labels:0","story_words:bracket_round_label.labels:1","story_words:bracket_round_label.labels:2"],"speakers":["MegaMan"],"title":"Bracket round label: labels","when":""},
-  {"container":"story_words:area_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:area_card","line":238,"lines":["story_words:area_card:0","story_words:area_card:1","story_words:area_card:2","story_words:area_card:3","story_words:area_card:4","story_words:area_card:5","story_words:area_card:6","story_words:area_card:7","story_words:area_card:8","story_words:area_card:9"],"speakers":["Screen"],"title":"Area card","when":""},
-  {"container":"story_words:clear_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:clear_card","line":276,"lines":["story_words:clear_card:0","story_words:clear_card:1","story_words:clear_card:2"],"speakers":["Screen"],"title":"Leaving an area past its beaten guardian","when":"Leaving an area past its beaten guardian."},
-  {"container":"story_words:final_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:final_words","line":287,"lines":["story_words:final_words:0"],"speakers":["MegaMan","Dad","Lan"],"title":"The short net won and its exit open","when":"The short net won and its exit open: its end said on the map, before the pad (the win went from the pad straight to the title's summary), the arrival's growl answered, Dad's voice, and the endless net's hook (a playtester's first win ended on two lines)."},
-  {"container":"story_words:mail_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:mail_words","line":300,"lines":["story_words:mail_words:0"],"speakers":["MegaMan"],"title":"Mail words","when":"Dad's mail with guardian `navi`'s battle data, said once the arrival's card and words are done, or a guardian's data taken: one box, E-Mail BN6's own"},
-  {"container":"story_words:secret_call_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:secret_call_words","line":310,"lines":["story_words:secret_call_words:0","story_words:secret_call_words:1","story_words:secret_call_words:2","story_words:secret_call_words:3"],"speakers":["Chaud","MegaMan","Lan"],"title":"Chaud's call once the Secret Area's guardian is done","when":"Chaud's call once the Secret Area's guardian is done: after ProtoMan's copy (and at its first clear, the signal that brings Bass there); after Bass, who he is (docs/game/bosses/super-bosses.md)"},
-  {"container":"story_words:den_call_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:den_call_words","line":326,"lines":["story_words:den_call_words:0","story_words:den_call_words:1"],"speakers":["Dad","MegaMan","Lan"],"title":"Dad's call once the Cybeast's data is taken","when":"Dad's call once the Cybeast's data is taken: it is deleted, and the Net rebuilds itself (docs/game/bosses/super-bosses.md); where its fall gave the run BeastOut, the CybeastButton unlocked (powers_den_text, issue #109)"},
+  {"container":"story_words:nets_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:nets_card","line":195,"lines":["story_words:nets_card:0","story_words:nets_card:1"],"speakers":["Screen"],"title":"What the act's card says beside its number","when":"What the act's card says beside its number: the act's signature family (docs/game/progression/encounter-groups.md, the design's sixth point: the one line the card gives it, where \"Nets meet\" stood); where the act has no arc, an older net's area named as one (docs/multirom/one-net.md, the telegraph)"},
+  {"container":"story_words:card_motto","domain":"The story","file":"src/director/story_words.c","id":"story_words:card_motto","line":220,"lines":["story_words:card_motto:0"],"speakers":["MegaMan"],"title":"The act card's line under the area's name, its motto, and its colour","when":"The act card's line under the area's name, its motto, and its colour; an act whose way holds a dark layer says so in the motto's place, in Nebula's purple (docs/game/liberation/), and an act a special route led to says that, in a liberated panel's green"},
+  {"container":"story_words:bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","id":"story_words:bracket_round_label.labels","line":231,"lines":["story_words:bracket_round_label.labels:0","story_words:bracket_round_label.labels:1","story_words:bracket_round_label.labels:2"],"speakers":["MegaMan"],"title":"Bracket round label: labels","when":""},
+  {"container":"story_words:area_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:area_card","line":241,"lines":["story_words:area_card:0","story_words:area_card:1","story_words:area_card:2","story_words:area_card:3","story_words:area_card:4","story_words:area_card:5","story_words:area_card:6","story_words:area_card:7","story_words:area_card:8","story_words:area_card:9"],"speakers":["Screen"],"title":"Area card","when":""},
+  {"container":"story_words:clear_card","domain":"The story","file":"src/director/story_words.c","id":"story_words:clear_card","line":279,"lines":["story_words:clear_card:0","story_words:clear_card:1","story_words:clear_card:2"],"speakers":["Screen"],"title":"Leaving an area past its beaten guardian","when":"Leaving an area past its beaten guardian."},
+  {"container":"story_words:final_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:final_words","line":290,"lines":["story_words:final_words:0"],"speakers":["MegaMan","Dad","Lan"],"title":"The short net won and its exit open","when":"The short net won and its exit open: its end said on the map, before the pad (the win went from the pad straight to the title's summary), the arrival's growl answered, Dad's voice, and the endless net's hook (a playtester's first win ended on two lines)."},
+  {"container":"story_words:mail_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:mail_words","line":303,"lines":["story_words:mail_words:0"],"speakers":["MegaMan"],"title":"Mail words","when":"Dad's mail with guardian `navi`'s battle data, said once the arrival's card and words are done, or a guardian's data taken: one box, E-Mail BN6's own"},
+  {"container":"story_words:secret_call_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:secret_call_words","line":313,"lines":["story_words:secret_call_words:0","story_words:secret_call_words:1","story_words:secret_call_words:2","story_words:secret_call_words:3"],"speakers":["Chaud","MegaMan","Lan"],"title":"Chaud's call once the Secret Area's guardian is done","when":"Chaud's call once the Secret Area's guardian is done: after ProtoMan's copy (and at its first clear, the signal that brings Bass there); after Bass, who he is (docs/game/bosses/super-bosses.md)"},
+  {"container":"story_words:den_call_words","domain":"The story","file":"src/director/story_words.c","id":"story_words:den_call_words","line":329,"lines":["story_words:den_call_words:0","story_words:den_call_words:1","story_words:den_call_words:2"],"speakers":["Dad","MegaMan","Lan"],"title":"Dad's call once the Cybeast's data is taken","when":"Dad's call once the Cybeast's data is taken: it is deleted, and the Net rebuilds itself (docs/game/bosses/super-bosses.md); where its fall gave the run BeastOut, the CybeastButton unlocked (powers_den_text, issue #109)"},
   {"container":"layer_words:netbattle_later_words","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","id":"layer_words:netbattle_later_words","line":23,"lines":["layer_words:netbattle_later_words:0","layer_words:netbattle_later_words:1"],"speakers":["Shop Navi"],"title":"ProtoMan's words where his netbattle waits for a later act","when":"ProtoMan's words where his netbattle waits for a later act: where, as the net goes (\"the third act\" was the game's word, not his)."},
   {"container":"layer_words:dealer_word","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","id":"layer_words:dealer_word","line":45,"lines":["layer_words:dealer_word:0","layer_words:dealer_word:1","layer_words:dealer_word:2","layer_words:dealer_word:3","layer_words:dealer_word:4"],"speakers":["Shop Navi"],"title":"The Net Dealer's word on the act's guardian, `navi`, by his list","when":"The Net Dealer's word on the act's guardian, `navi`, by his list (`stock`, n of them): the element he can't stand (of either wheel: TenguMan's Sword, issue #39) and the pick of it, first on the list; for one weak to none, the hardest hit, and the viruses' weakness besides where the list has a chip of it (an element-less guardian's act is answered for its viruses). ElementMan's element changes as he fights, so none answers him for long. One tip, a seller's, in one box (his list's first row is the pick; how many he brought, the list's): how a chip lands and a Navi's armor are strategy, the BBS's (the voice sweep, docs/voice/sweep/net.md). A box for the viruses' weakness besides."},
   {"container":"layer_words:dealer_keys","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","id":"layer_words:dealer_keys","line":73,"lines":["layer_words:dealer_keys:0","layer_words:dealer_keys:1","layer_words:dealer_keys:2","layer_words:dealer_keys:3"],"speakers":["Shop Navi"],"title":"Dealer keys","when":"(the keys he stocks for a lock on this layer, said: what each opens, issues #41, #14, #47; and Rush's gap, how wide: as many RushFood as its panels call him, BN6's own rule, unsaid; a playtester would have bought one of three, session 64, and the width says how many. A key for deeper in goes unsaid: the lock says its own key at A, and R the key's use, session 76's seven boxes)"},
@@ -5434,6 +5456,10 @@
   {"container":"dive_words:dive_mark_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_mark_words","line":99,"lines":["dive_words:dive_mark_words:0","dive_words:dive_mark_words:1","dive_words:dive_mark_words:2","dive_words:dive_mark_words:3"],"speakers":["MegaMan"],"title":"A deletion mark's boxes","when":"A deletion mark's boxes (talk_start's, MegaMan's): who fell, to what (`cause` its name, \"\" unknown; `navi` a Navi's); `won` a mark of the net cleared."},
   {"container":"dive_words:dive_phrase_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_phrase_words","line":107,"lines":["dive_words:dive_phrase_words:0","dive_words:dive_phrase_words:1","dive_words:dive_phrase_words:2","dive_words:dive_phrase_words:3"],"speakers":["MegaMan"],"title":"A phrase left on a panel","when":"A phrase left on a panel: its boxes (who left it, the phrase, how many waved), MegaMan's wave after them where `wave`."},
   {"container":"dive_words:dive_down_crew_words","domain":"Other","file":"src/online/dive_words.c","id":"dive_words:dive_down_crew_words","line":114,"lines":["dive_words:dive_down_crew_words:0","dive_words:dive_down_crew_words:1"],"speakers":["MegaMan"],"title":"The band's while MegaMan is down in a crew's battle and the rest fight on","when":"The band's while MegaMan is down in a crew's battle and the rest fight on (issue #780): a win pulls him back (crew_pull.h), or, `spent`, it does not"},
+  {"container":"echo_words:echo_arrival","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_arrival","line":11,"lines":["echo_words:echo_arrival:0","echo_words:echo_arrival:1","echo_words:echo_arrival:2","echo_words:echo_arrival:3","echo_words:echo_arrival:4"],"speakers":["Lan","MegaMan","Dad"],"title":"Echo arrival","when":""},
+  {"container":"echo_words:echo_received","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_received","line":30,"lines":["echo_words:echo_received:0"],"speakers":["Lan","MegaMan"],"title":"Echo received","when":""},
+  {"container":"echo_words:echo_question","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_question","line":35,"lines":["echo_words:echo_question:0"],"speakers":["MegaMan"],"title":"Echo question","when":""},
+  {"container":"echo_words:echo_lost","domain":"Other","file":"src/director/echo_words.c","id":"echo_words:echo_lost","line":37,"lines":["echo_words:echo_lost:0"],"speakers":["Lan","MegaMan"],"title":"Echo lost","when":""},
   {"container":"emote_strip_text:strip_text_favourites","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_favourites","line":7,"lines":["emote_strip_text:strip_text_favourites:0"],"speakers":["MegaMan"],"title":"The keys' hints","when":"the keys' hints: the favourites' box's, the palette's"},
   {"container":"emote_strip_text:strip_text_keep","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_keep","line":8,"lines":["emote_strip_text:strip_text_keep:0"],"speakers":["Mr.Prog"],"title":"Strip text keep","when":""},
   {"container":"emote_strip_text:strip_text_tap","domain":"Other","file":"src/online/emote_strip_text.c","id":"emote_strip_text:strip_text_tap","line":9,"lines":["emote_strip_text:strip_text_tap:0"],"speakers":["Mr.Prog"],"title":"Strip text tap","when":""},
@@ -6256,6 +6282,14 @@
   {"boxes":[{"pages":[["Yes!! See ya,Chaud!"]],"speaker":"Chaud","text":"Yes!! See ya,Chaud!"}],"container":"verdict_words","domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:7","kind":"speech","line":110,"note":"(Lan answers a win too: a playtester's first, after five losses, met silence where every loss had had his \"Next time, Chaud!\")","speaker":"Chaud","speakers":["Chaud"],"text":"Yes!! See ya,Chaud!","text_hash":"7656067d453b"},
   {"boxes":[{"pages":[["Lan! The official","gate here opens for","us now!"]],"speaker":"MegaMan","text":"Lan! The official gate here opens for us now!"}],"container":"verdict_words","continues":true,"domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:8","kind":"speech","line":112,"note":"(the gate beside the duel, opened to its winner)","speaker":"MegaMan","speakers":["MegaMan"],"text":"|@M Lan! The official gate here opens for us now!","text_hash":"4998850088f5"},
   {"boxes":[{"pages":[["Grr... Next","time,Chaud!"]],"speaker":"Lan","text":"Grr... Next time,Chaud!"}],"container":"verdict_words","continues":true,"domain":"Chaud and ProtoMan","file":"src/director/duel_words.c","flags":[],"id":"duel_words:verdict_words:9","kind":"speech","line":114,"note":"(Lan answers a loss, as he took the duel: Chaud had the last word)","speaker":"Lan","speakers":["Lan"],"text":"|@L Grr... Next time,Chaud!","text_hash":"b95698bbb0aa"},
+  {"boxes":[{"pages":[["MegaMan!"]],"speaker":"Lan","text":"MegaMan!"},{"pages":[["Yeah,Lan?"]],"speaker":"MegaMan","text":"Yeah,Lan?"},{"pages":[["Yeah,Lan?"]],"speaker":"MegaMan","text":"Yeah,Lan?"},{"pages":[["...It's him again!"]],"speaker":"Lan","text":"...It's him again!"},{"pages":[["Net V{CYCLE_LAYERS}! He's after","{ground}! That","leaves you {front}!"]],"speaker":"Dad","text":"Net V{CYCLE_LAYERS}! He's after {ground}! That leaves you {front}!"},{"pages":[["I'll try the Mystery","Data again!"]],"speaker":"Lan","text":"I'll try the Mystery Data again!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:0","kind":"speech","line":11,"placeholders":[{"name":"CYCLE_LAYERS","spec":"%d"},{"name":"ground","spec":"%s"},{"name":"front","spec":"%s"}],"speaker":"Lan","speakers":["Lan","MegaMan","Dad"],"text":"@L MegaMan!|@M Yeah,Lan?|@M Yeah,Lan?|@L ...It's him again!|@D Net V{CYCLE_LAYERS}! He's after {ground}! That leaves you {front}!|@L I'll try the Mystery Data again!","text_hash":"68da4ce49678"},
+  {"boxes":[{"pages":[["Lan! The Net's","rebuilt itself! It's","Net V{CYCLE_LAYERS}!"]],"speaker":"Dad","text":"Lan! The Net's rebuilt itself! It's Net V{CYCLE_LAYERS}!"},{"pages":[["MegaMan!? How'd you","get over there!?"]],"speaker":"Lan","text":"MegaMan!? How'd you get over there!?"},{"pages":[["Lan,I'm right here!"]],"speaker":"MegaMan","text":"Lan,I'm right here!"},{"pages":[["I can see both","paths! He's after","{ground}!"]],"speaker":"Dad","text":"I can see both paths! He's after {ground}!"},{"pages":[["That leaves you","{front}!"]],"speaker":"Dad","text":"That leaves you {front}!"},{"pages":[["My signal's in that","Mystery Data!"]],"speaker":"Lan","text":"My signal's in that Mystery Data!"},{"pages":[["Keep it safe,Lan! We","can get through to","him!"]],"speaker":"MegaMan","text":"Keep it safe,Lan! We can get through to him!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:1","kind":"speech","line":16,"placeholders":[{"name":"CYCLE_LAYERS","spec":"%d"},{"name":"ground","spec":"%s"},{"name":"front","spec":"%s"}],"speaker":"Dad","speakers":["Dad","Lan","MegaMan"],"text":"@D Lan! The Net's rebuilt itself! It's Net V{CYCLE_LAYERS}!|@L MegaMan!? How'd you get over there!?|@M Lan,I'm right here!|@D I can see both paths! He's after {ground}!|@D That leaves you {front}!|@L My signal's in that Mystery Data!|@M Keep it safe,Lan! We can get through to him!","text_hash":"fed2c5254453"},
+  {"boxes":[{"pages":[["He heard us!!"]],"speaker":"Lan","text":"He heard us!!"},{"pages":[["Here comes {ground}!"]],"speaker":"MegaMan","text":"Here comes {ground}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:2","kind":"speech","line":21,"placeholders":[{"name":"ground","spec":"%s"}],"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L He heard us!!|@M Here comes {ground}!","text_hash":"e2939a4d0f98"},
+  {"boxes":[{"pages":[["Lan,here comes","{front}!"]],"speaker":"MegaMan","text":"Lan,here comes {front}!"}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:3","kind":"speech","line":22,"placeholders":[{"name":"front","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,here comes {front}!","text_hash":"786169c4645a"},
+  {"boxes":[{"pages":[["Lan...? Can you hear","me...?"]],"speaker":"MegaMan","text":"Lan...? Can you hear me...?"},{"pages":[["I hear you,MegaMan!"]],"speaker":"Lan","text":"I hear you,MegaMan!"},{"pages":[["...Lan,that wasn't","me."]],"speaker":"MegaMan","text":"...Lan,that wasn't me."}],"container":"echo_arrival","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_arrival:4","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan...? Can you hear me...?|@L I hear you,MegaMan!|@M ...Lan,that wasn't me.","text_hash":"f60e91b7276b"},
+  {"boxes":[{"pages":[["I got through!!"]],"speaker":"Lan","text":"I got through!!"},{"pages":[["We've got","{front},Lan!"]],"speaker":"MegaMan","text":"We've got {front},Lan!"},{"pages":[["Switch,and we'll","face {ground}!"]],"speaker":"MegaMan","text":"Switch,and we'll face {ground}!"}],"container":"echo_received","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_received:0","kind":"speech","line":30,"placeholders":[{"name":"front","spec":"%s"},{"name":"ground","spec":"%s"}],"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L I got through!!|@M We've got {front},Lan!|@M Switch,and we'll face {ground}!","text_hash":"0f3615e35e00"},
+  {"boxes":[{"pages":[["Ask him to switch?"]],"speaker":"MegaMan","text":"Ask him to switch?\n"}],"container":"echo_question","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_question:0","kind":"speech","line":35,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Ask him to switch?\n","text_hash":"1aca8ff03791"},
+  {"boxes":[{"pages":[["I lost him..."]],"speaker":"Lan","text":"I lost him..."},{"pages":[["He's still going","that way,Lan."]],"speaker":"MegaMan","text":"He's still going that way,Lan."}],"container":"echo_lost","domain":"Other","file":"src/director/echo_words.c","flags":[],"id":"echo_words:echo_lost:0","kind":"speech","line":37,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L I lost him...|@M He's still going that way,Lan.","text_hash":"7a14ca56abd3"},
   {"boxes":[{"pages":[["GO BACK"]],"speaker":"MegaMan","text":"GO BACK"}],"container":"fork_text_title","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_title:0","kind":"screen","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"GO BACK","text_hash":"502bbc908652"},
   {"boxes":[{"pages":[["3 tangled signals"]],"speaker":"MegaMan","text":"3 tangled signals"}],"container":"fork_text_air","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_air:0","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"3 tangled signals","text_hash":"2ccfc730ce0f"},
   {"boxes":[{"pages":[["Strong Navi signal"]],"speaker":"MegaMan","text":"Strong Navi signal"}],"container":"call.calls","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:call.calls:0.call","kind":"speech","line":32,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Strong Navi signal","text_hash":"742740ae8b6c"},
@@ -6783,36 +6817,37 @@
   {"boxes":[{"pages":[["Lan... Everything","here just flickered."]],"speaker":"MegaMan","text":"Lan... Everything here just flickered."},{"pages":[["Huh? It looks normal","to me..."]],"speaker":"Lan","text":"Huh? It looks normal to me..."},{"pages":[["Let's look around.","Carefully."]],"speaker":"Lan","text":"Let's look around. Carefully."}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:2","kind":"speech","line":153,"note":"(the run's Glitch layer: docs/game/glitch-layer.md)","speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan... Everything here just flickered.|@L Huh? It looks normal to me...|@L Let's look around. Carefully.","text_hash":"1b0e3a2e934c"},
   {"boxes":[{"pages":[["Whoa... So this is","the Secret Area."]],"speaker":"MegaMan","text":"Whoa... So this is the Secret Area."},{"pages":[["Something strong is","in here. I can feel","it..."]],"speaker":"MegaMan","text":"Something strong is in here. I can feel it..."},{"pages":[["*gulp* Let's","go,MegaMan!"]],"speaker":"Lan","text":"*gulp* Let's go,MegaMan!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:3","kind":"speech","line":155,"note":"(the run's Glitch layer: docs/game/glitch-layer.md)","speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Whoa... So this is the Secret Area.|@M Something strong is in here. I can feel it...|@L *gulp* Let's go,MegaMan!","text_hash":"f88d5d5c8e96"},
   {"boxes":[{"pages":[["We're back in","{area},Lan!"]],"speaker":"MegaMan","text":"We're back in {area},Lan!"},{"pages":[["It feels easier","now..."]],"speaker":"MegaMan","text":"It feels easier now..."},{"pages":[["'Cause we got","stronger! Let's","stock up!"]],"speaker":"Lan","text":"'Cause we got stronger! Let's stock up!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:4","kind":"speech","line":158,"note":"(a trip back from home, docs/world/home/: an area already won)","placeholders":[{"name":"area","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M We're back in {area},Lan!|@M It feels easier now...|@L 'Cause we got stronger! Let's stock up!","text_hash":"a08f6bcf9e49"},
-  {"boxes":[{"pages":[["Lan,it's Dad! The","Endless Net just","rebuilt itself!"]],"speaker":"Dad","text":"Lan,it's Dad! The Endless Net just rebuilt itself!"},{"pages":[["Same areas,but","stronger data. It's","Net V{net_version} now."]],"speaker":"Dad","text":"Same areas,but stronger data. It's Net V{net_version} now."},{"pages":[["Stronger,huh? Bring","it on!"]],"speaker":"Lan","text":"Stronger,huh? Bring it on!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:5","kind":"speech","line":166,"placeholders":[{"name":"net_version","spec":"%d"}],"speaker":"Dad","speakers":["Dad","Lan"],"text":"@D Lan,it's Dad! The Endless Net just rebuilt itself!|@D Same areas,but stronger data. It's Net V{net_version} now.|@L Stronger,huh? Bring it on!","text_hash":"0a8d1f143b3b"},
-  {"boxes":[{"pages":[["Even the Undernet","got copied..."]],"speaker":"MegaMan","text":"Even the Undernet got copied..."},{"pages":[["Then stay","sharp,MegaMan!"]],"speaker":"Lan","text":"Then stay sharp,MegaMan!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:6","kind":"speech","line":171,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Even the Undernet got copied...|@L Then stay sharp,MegaMan!","text_hash":"9676f2d94e5e"},
-  {"boxes":[{"pages":[["So much deleted","data..."]],"speaker":"MegaMan","text":"So much deleted data..."},{"pages":[["Creepy... Is the","bottom close?"]],"speaker":"Lan","text":"Creepy... Is the bottom close?"},{"pages":[["I think so,Lan."]],"speaker":"MegaMan","text":"I think so,Lan."}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:7","kind":"speech","line":173,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M So much deleted data...|@L Creepy... Is the bottom close?|@M I think so,Lan.","text_hash":"4c9cc22e816e"},
-  {"boxes":[{"pages":[["- {name} signal"]],"speaker":"Screen","text":" - {name} signal"}],"container":"nets_card","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:nets_card:0","kind":"screen","line":192,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" - {name} signal","text_hash":"1ef0c4914614"},
-  {"boxes":[{"pages":[["- Older Net"]],"speaker":"Screen","text":" - Older Net"}],"container":"nets_card","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:nets_card:1","kind":"screen","line":195,"speaker":"Screen","speakers":["Screen"],"text":" - Older Net","text_hash":"bcf87120ecd2"},
-  {"boxes":[{"pages":[["By the route found","in the dark"]],"speaker":"MegaMan","text":"By the route found in the dark"}],"container":"card_motto","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:card_motto:0","kind":"speech","line":217,"speaker":"MegaMan","speakers":["MegaMan"],"text":"By the route found in the dark","text_hash":"a6eae26f4b7a"},
-  {"boxes":[{"pages":[["Round 1"]],"speaker":"MegaMan","text":"Round 1"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:0","kind":"screen","line":228,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round 1","text_hash":"f7648d383499"},
-  {"boxes":[{"pages":[["Round 2"]],"speaker":"MegaMan","text":"Round 2"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:1","kind":"screen","line":228,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round 2","text_hash":"fa2b87ffe2ac"},
-  {"boxes":[{"pages":[["The final"]],"speaker":"MegaMan","text":"The final"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:2","kind":"screen","line":228,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The final","text_hash":"3e4d137c3a02"},
-  {"boxes":[{"pages":[["Beyond the sealed","gate"]],"speaker":"Screen","text":"Beyond the sealed gate"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:0","kind":"screen","line":238,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"Beyond the sealed gate","text_hash":"fea8eef8bf64"},
-  {"boxes":[{"pages":[["A trip back"]],"speaker":"Screen","text":"A trip back"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:1","kind":"screen","line":239,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"A trip back","text_hash":"d4339db2dd56"},
-  {"boxes":[{"pages":[["Below the Nest"]],"speaker":"Screen","text":"Below the Nest"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:2","kind":"screen","line":240,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"Below the Nest","text_hash":"cb6fd09aa28f"},
-  {"boxes":[{"pages":[["The bottom of Net","V{net_version}"]],"speaker":"Screen","text":"The bottom of Net V{net_version}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:3","kind":"screen","line":241,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","placeholders":[{"name":"net_version","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The bottom of Net V{net_version}","text_hash":"c51dc8275b43"},
-  {"boxes":[{"pages":[["The bottom of the","Net"]],"speaker":"Screen","text":"The bottom of the Net"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:4","kind":"screen","line":242,"speaker":"Screen","speakers":["Screen"],"text":"The bottom of the Net","text_hash":"79f7d3921abf"},
-  {"boxes":[{"pages":[["Net V{net_version} - Act {act_no}"]],"speaker":"Screen","text":"Net V{net_version} - Act {act_no}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:5","kind":"screen","line":243,"placeholders":[{"name":"net_version","spec":"%d"},{"name":"act_no","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Net V{net_version} - Act {act_no}","text_hash":"935639bcf06a"},
-  {"boxes":[{"pages":[["Act {act_no}"]],"speaker":"Screen","text":"Act {act_no}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:6","kind":"screen","line":244,"placeholders":[{"name":"act_no","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Act {act_no}","text_hash":"f271afe29498"},
-  {"boxes":[{"pages":[["Guardian:","{name}{heard}"]],"speaker":"Screen","text":"Guardian: {name}{heard}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:7","kind":"screen","line":257,"placeholders":[{"name":"name","spec":"%s"},{"name":"heard","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"Guardian: {name}{heard}","text_hash":"a06c4c61e0fa"},
-  {"boxes":[{"pages":[["{name} deleted"]],"speaker":"Screen","text":"{name} deleted"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:8","kind":"screen","line":261,"note":"(a CONTINUE by a guardian already deleted: it said he waited)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{name} deleted","text_hash":"6879a37e8214"},
-  {"boxes":[{"pages":[["The Net's clock: {clock}"]],"speaker":"Screen","text":"The Net's clock: {clock}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:9","kind":"screen","line":263,"note":"(a trip back: what it has cost, docs/world/home/)","placeholders":[{"name":"clock","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The Net's clock: {clock}","text_hash":"9c1532153da8"},
-  {"boxes":[{"pages":[["{act_guardian} deleted"]],"speaker":"Screen","text":"{act_guardian} deleted"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:0","kind":"screen","line":276,"placeholders":[{"name":"act_guardian","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{act_guardian} deleted","text_hash":"17f4d55f29a9"},
-  {"boxes":[{"pages":[["Viruses {act_viruses} Time","{secs}:{secs}"]],"speaker":"Screen","text":"Viruses {act_viruses}   Time {secs}:{secs}"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:1","kind":"screen","line":277,"placeholders":[{"name":"act_viruses","spec":"%d"},{"name":"secs","spec":"%d"},{"name":"secs","spec":"%02d"}],"speaker":"Screen","speakers":["Screen"],"text":"Viruses {act_viruses}   Time {secs}:{secs}","text_hash":"4d2de3d61122"},
-  {"boxes":[{"pages":[["AREA CLEAR"]],"speaker":"Screen","text":"AREA CLEAR"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:2","kind":"screen","line":279,"note":"(an act continued from a checkpoint has no whole count)","speaker":"Screen","speakers":["Screen"],"text":"AREA CLEAR","text_hash":"1a3ec9471fd2"},
-  {"boxes":[{"pages":[["That was the Nest's","last guardian,Lan..."]],"speaker":"MegaMan","text":"That was the Nest's last guardian,Lan..."},{"pages":[["The whole Net's gone","quiet."]],"speaker":"MegaMan","text":"The whole Net's gone quiet."},{"pages":[["Grrrr......"]],"speaker":"MegaMan","text":"Grrrr......"},{"pages":[["...Almost. Something","deeper down is still","awake."]],"speaker":"MegaMan","text":"...Almost. Something deeper down is still awake."},{"pages":[["The Nest was only","its den..."]],"speaker":"MegaMan","text":"The Nest was only its den..."},{"flags":[{"at":"3 sentences","code":"beats"}],"pages":[["Lan,MegaMan,it's","Dad! I watched it","all. You did it!"]],"speaker":"Dad","text":"Lan,MegaMan,it's Dad! I watched it all. You did it!"},{"pages":[["Whatever's growling","down there,we'll be","ready."]],"speaker":"Dad","text":"Whatever's growling down there,we'll be ready."},{"pages":[["Now jack out and","come home,you two."]],"speaker":"Dad","text":"Now jack out and come home,you two."},{"pages":[["We did it!! The","exit's open. Let's","jack out!"]],"speaker":"Lan","text":"We did it!! The exit's open. Let's jack out!"}],"container":"final_words","domain":"The story","file":"src/director/story_words.c","flags":["beats","long-speech"],"id":"story_words:final_words:0","kind":"speech","line":287,"speaker":"MegaMan","speakers":["MegaMan","Dad","Lan"],"text":"@M That was the Nest's last guardian,Lan...|@M The whole Net's gone quiet.|@B Grrrr......|@M ...Almost. Something deeper down is still awake.|@M The Nest was only its den...|@D Lan,MegaMan,it's Dad! I watched it all. You did it!|@D Whatever's growling down there,we'll be ready.|@D Now jack out and come home,you two.|@L We did it!! The exit's open. Let's jack out!","text_hash":"c3f48b61a1a9"},
-  {"boxes":[{"pages":[["Lan,mail from Dad!","Our battle data on","{name}!"]],"speaker":"MegaMan","text":"Lan,mail from Dad! Our battle data on {name}!"}],"container":"mail_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:mail_words:0","kind":"speech","line":300,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,mail from Dad! Our battle data on {name}!","text_hash":"af13d0a9dd04"},
-  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That was Bass. The","real one."]],"speaker":"Chaud","text":"That was Bass. The real one."},{"pages":[["Officials have","chased him for","years."]],"speaker":"Chaud","text":"Officials have chased him for years."},{"pages":[["He's hunting the","Net's strongest","copies..."]],"speaker":"MegaMan","text":"He's hunting the Net's strongest copies..."},{"pages":[["Then we'll be the","ones to stop him!"]],"speaker":"Lan","text":"Then we'll be the ones to stop him!"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:0","kind":"speech","line":310,"speaker":"Chaud","speakers":["Chaud","MegaMan","Lan"],"text":"@C Lan,it's Chaud.|@C That was Bass. The real one.|@C Officials have chased him for years.|@M He's hunting the Net's strongest copies...|@L Then we'll be the ones to stop him!","text_hash":"5b324d908870"},
-  {"boxes":[{"pages":[["Bass again,Lan?"]],"speaker":"Chaud","text":"Bass again,Lan?"},{"pages":[["...Hmph. Not bad."]],"speaker":"Chaud","text":"...Hmph. Not bad."},{"pages":[["Stay on your guard."]],"speaker":"Chaud","text":"Stay on your guard."}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:1","kind":"speech","line":312,"speaker":"Chaud","speakers":["Chaud"],"text":"@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.","text_hash":"65eb58b1319b"},
-  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That wasn't","ProtoMan. He's been","in my PET all day."]],"speaker":"Chaud","text":"That wasn't ProtoMan. He's been in my PET all day."},{"pages":[["You beat a copy.","Watch yourself."]],"speaker":"Chaud","text":"You beat a copy. Watch yourself."},{"pages":[["The Nest can even","copy ProtoMan..."]],"speaker":"MegaMan","text":"The Nest can even copy ProtoMan..."},{"pages":[["Then we'd better","stay on guard!"]],"speaker":"Lan","text":"Then we'd better stay on guard!"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:2","kind":"speech","line":314,"speaker":"Chaud","speakers":["Chaud","MegaMan","Lan"],"text":"@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|@M The Nest can even copy ProtoMan...|@L Then we'd better stay on guard!","text_hash":"0444fa616a7e"},
-  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That wasn't","ProtoMan. He's been","in my PET all day."]],"speaker":"Chaud","text":"That wasn't ProtoMan. He's been in my PET all day."},{"pages":[["You beat a copy.","Watch yourself."]],"speaker":"Chaud","text":"You beat a copy. Watch yourself."},{"pages":[["And Lan... Officials","picked up another","signal down there."]],"speaker":"Chaud","text":"And Lan... Officials picked up another signal down there."},{"pages":[["Not a copy's.","Something real."]],"speaker":"Chaud","text":"Not a copy's. Something real."},{"pages":[["Something... real?"]],"speaker":"MegaMan","text":"Something... real?"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":["long-speech"],"id":"story_words:secret_call_words:3","kind":"speech","line":316,"speaker":"Chaud","speakers":["Chaud","MegaMan"],"text":"@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|@C And Lan... Officials picked up another signal down there.|@C Not a copy's. Something real.|@M Something... real?","text_hash":"b623c2d1bd81"},
-  {"boxes":[{"pages":[["Lan,MegaMan! You did","it!"]],"speaker":"Dad","text":"Lan,MegaMan! You did it!"},{"pages":[["It's deleted... But","the Net!"]],"speaker":"Dad","text":"It's deleted... But the Net!"},{"pages":[["It's rebuilding","itself!"]],"speaker":"Dad","text":"It's rebuilding itself!"},{"pages":[["It copied our battle","too,Lan."]],"speaker":"MegaMan","text":"It copied our battle too,Lan."},{"pages":[["Next time,it'll be","stronger."]],"speaker":"MegaMan","text":"Next time,it'll be stronger."},{"pages":[["Then so will we!"]],"speaker":"Lan","text":"Then so will we!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:0","kind":"speech","line":326,"speaker":"Dad","speakers":["Dad","MegaMan","Lan"],"text":"@D Lan,MegaMan! You did it!|@D It's deleted... But the Net!|@D It's rebuilding itself!|@M It copied our battle too,Lan.|@M Next time,it'll be stronger.|@L Then so will we!","text_hash":"83445136b25c"},
-  {"boxes":[{"pages":[["Well done,you two!"]],"speaker":"Dad","text":"Well done,you two!"},{"pages":[["The Net's rebuilding","again..."]],"speaker":"Dad","text":"The Net's rebuilding again..."},{"pages":[["We'll be ready for","it!"]],"speaker":"Lan","text":"We'll be ready for it!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:1","kind":"speech","line":328,"speaker":"Dad","speakers":["Dad","Lan"],"text":"@D Well done,you two!|@D The Net's rebuilding again...|@L We'll be ready for it!","text_hash":"35d4a99f19ef"},
+  {"boxes":[{"pages":[["Lan,it's Dad! The","Endless Net just","rebuilt itself!"]],"speaker":"Dad","text":"Lan,it's Dad! The Endless Net just rebuilt itself!"},{"pages":[["Same areas,but","stronger data. It's","Net V{net_version} now."]],"speaker":"Dad","text":"Same areas,but stronger data. It's Net V{net_version} now."},{"pages":[["Stronger,huh? Bring","it on!"]],"speaker":"Lan","text":"Stronger,huh? Bring it on!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:5","kind":"speech","line":168,"placeholders":[{"name":"net_version","spec":"%d"}],"speaker":"Dad","speakers":["Dad","Lan"],"text":"@D Lan,it's Dad! The Endless Net just rebuilt itself!|@D Same areas,but stronger data. It's Net V{net_version} now.|@L Stronger,huh? Bring it on!","text_hash":"0a8d1f143b3b"},
+  {"boxes":[{"pages":[["Even the Undernet","got copied..."]],"speaker":"MegaMan","text":"Even the Undernet got copied..."},{"pages":[["Then stay","sharp,MegaMan!"]],"speaker":"Lan","text":"Then stay sharp,MegaMan!"}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:6","kind":"speech","line":173,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Even the Undernet got copied...|@L Then stay sharp,MegaMan!","text_hash":"9676f2d94e5e"},
+  {"boxes":[{"pages":[["So much deleted","data..."]],"speaker":"MegaMan","text":"So much deleted data..."},{"pages":[["Creepy... Is the","bottom close?"]],"speaker":"Lan","text":"Creepy... Is the bottom close?"},{"pages":[["I think so,Lan."]],"speaker":"MegaMan","text":"I think so,Lan."}],"container":"arrival_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:arrival_words:7","kind":"speech","line":175,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M So much deleted data...|@L Creepy... Is the bottom close?|@M I think so,Lan.","text_hash":"4c9cc22e816e"},
+  {"boxes":[{"pages":[["- {name} signal"]],"speaker":"Screen","text":" - {name} signal"}],"container":"nets_card","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:nets_card:0","kind":"screen","line":195,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" - {name} signal","text_hash":"1ef0c4914614"},
+  {"boxes":[{"pages":[["- Older Net"]],"speaker":"Screen","text":" - Older Net"}],"container":"nets_card","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:nets_card:1","kind":"screen","line":198,"speaker":"Screen","speakers":["Screen"],"text":" - Older Net","text_hash":"bcf87120ecd2"},
+  {"boxes":[{"pages":[["By the route found","in the dark"]],"speaker":"MegaMan","text":"By the route found in the dark"}],"container":"card_motto","domain":"The story","file":"src/director/story_words.c","flags":[],"fragment":true,"id":"story_words:card_motto:0","kind":"speech","line":220,"speaker":"MegaMan","speakers":["MegaMan"],"text":"By the route found in the dark","text_hash":"a6eae26f4b7a"},
+  {"boxes":[{"pages":[["Round 1"]],"speaker":"MegaMan","text":"Round 1"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:0","kind":"screen","line":231,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round 1","text_hash":"f7648d383499"},
+  {"boxes":[{"pages":[["Round 2"]],"speaker":"MegaMan","text":"Round 2"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:1","kind":"screen","line":231,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Round 2","text_hash":"fa2b87ffe2ac"},
+  {"boxes":[{"pages":[["The final"]],"speaker":"MegaMan","text":"The final"}],"container":"bracket_round_label.labels","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:bracket_round_label.labels:2","kind":"screen","line":231,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The final","text_hash":"3e4d137c3a02"},
+  {"boxes":[{"pages":[["Beyond the sealed","gate"]],"speaker":"Screen","text":"Beyond the sealed gate"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:0","kind":"screen","line":241,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"Beyond the sealed gate","text_hash":"fea8eef8bf64"},
+  {"boxes":[{"pages":[["A trip back"]],"speaker":"Screen","text":"A trip back"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:1","kind":"screen","line":242,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"A trip back","text_hash":"d4339db2dd56"},
+  {"boxes":[{"pages":[["Below the Nest"]],"speaker":"Screen","text":"Below the Nest"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:2","kind":"screen","line":243,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","speaker":"Screen","speakers":["Screen"],"text":"Below the Nest","text_hash":"cb6fd09aa28f"},
+  {"boxes":[{"pages":[["The bottom of Net","V{net_version}"]],"speaker":"Screen","text":"The bottom of Net V{net_version}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:3","kind":"screen","line":244,"note":"(the Undernet's layer and the Glitch layer stand in the act's second layer's place since issue #922, no warp of their own on a floor: their card is the act's, as \"Through a dark warp\" was no longer)","placeholders":[{"name":"net_version","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The bottom of Net V{net_version}","text_hash":"c51dc8275b43"},
+  {"boxes":[{"pages":[["The bottom of the","Net"]],"speaker":"Screen","text":"The bottom of the Net"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:4","kind":"screen","line":245,"speaker":"Screen","speakers":["Screen"],"text":"The bottom of the Net","text_hash":"79f7d3921abf"},
+  {"boxes":[{"pages":[["Net V{net_version} - Act {act_no}"]],"speaker":"Screen","text":"Net V{net_version} - Act {act_no}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:5","kind":"screen","line":246,"placeholders":[{"name":"net_version","spec":"%d"},{"name":"act_no","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Net V{net_version} - Act {act_no}","text_hash":"935639bcf06a"},
+  {"boxes":[{"pages":[["Act {act_no}"]],"speaker":"Screen","text":"Act {act_no}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:6","kind":"screen","line":247,"placeholders":[{"name":"act_no","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Act {act_no}","text_hash":"f271afe29498"},
+  {"boxes":[{"pages":[["Guardian:","{name}{heard}"]],"speaker":"Screen","text":"Guardian: {name}{heard}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:7","kind":"screen","line":260,"placeholders":[{"name":"name","spec":"%s"},{"name":"heard","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"Guardian: {name}{heard}","text_hash":"a06c4c61e0fa"},
+  {"boxes":[{"pages":[["{name} deleted"]],"speaker":"Screen","text":"{name} deleted"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:8","kind":"screen","line":264,"note":"(a CONTINUE by a guardian already deleted: it said he waited)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{name} deleted","text_hash":"6879a37e8214"},
+  {"boxes":[{"pages":[["The Net's clock: {clock}"]],"speaker":"Screen","text":"The Net's clock: {clock}"}],"container":"area_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:area_card:9","kind":"screen","line":266,"note":"(a trip back: what it has cost, docs/world/home/)","placeholders":[{"name":"clock","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The Net's clock: {clock}","text_hash":"9c1532153da8"},
+  {"boxes":[{"pages":[["{act_guardian} deleted"]],"speaker":"Screen","text":"{act_guardian} deleted"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:0","kind":"screen","line":279,"placeholders":[{"name":"act_guardian","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{act_guardian} deleted","text_hash":"17f4d55f29a9"},
+  {"boxes":[{"pages":[["Viruses {act_viruses} Time","{secs}:{secs}"]],"speaker":"Screen","text":"Viruses {act_viruses}   Time {secs}:{secs}"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:1","kind":"screen","line":280,"placeholders":[{"name":"act_viruses","spec":"%d"},{"name":"secs","spec":"%d"},{"name":"secs","spec":"%02d"}],"speaker":"Screen","speakers":["Screen"],"text":"Viruses {act_viruses}   Time {secs}:{secs}","text_hash":"4d2de3d61122"},
+  {"boxes":[{"pages":[["AREA CLEAR"]],"speaker":"Screen","text":"AREA CLEAR"}],"container":"clear_card","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:clear_card:2","kind":"screen","line":282,"note":"(an act continued from a checkpoint has no whole count)","speaker":"Screen","speakers":["Screen"],"text":"AREA CLEAR","text_hash":"1a3ec9471fd2"},
+  {"boxes":[{"pages":[["That was the Nest's","last guardian,Lan..."]],"speaker":"MegaMan","text":"That was the Nest's last guardian,Lan..."},{"pages":[["The whole Net's gone","quiet."]],"speaker":"MegaMan","text":"The whole Net's gone quiet."},{"pages":[["Grrrr......"]],"speaker":"MegaMan","text":"Grrrr......"},{"pages":[["...Almost. Something","deeper down is still","awake."]],"speaker":"MegaMan","text":"...Almost. Something deeper down is still awake."},{"pages":[["The Nest was only","its den..."]],"speaker":"MegaMan","text":"The Nest was only its den..."},{"flags":[{"at":"3 sentences","code":"beats"}],"pages":[["Lan,MegaMan,it's","Dad! I watched it","all. You did it!"]],"speaker":"Dad","text":"Lan,MegaMan,it's Dad! I watched it all. You did it!"},{"pages":[["Whatever's growling","down there,we'll be","ready."]],"speaker":"Dad","text":"Whatever's growling down there,we'll be ready."},{"pages":[["Now jack out and","come home,you two."]],"speaker":"Dad","text":"Now jack out and come home,you two."},{"pages":[["We did it!! The","exit's open. Let's","jack out!"]],"speaker":"Lan","text":"We did it!! The exit's open. Let's jack out!"}],"container":"final_words","domain":"The story","file":"src/director/story_words.c","flags":["beats","long-speech"],"id":"story_words:final_words:0","kind":"speech","line":290,"speaker":"MegaMan","speakers":["MegaMan","Dad","Lan"],"text":"@M That was the Nest's last guardian,Lan...|@M The whole Net's gone quiet.|@B Grrrr......|@M ...Almost. Something deeper down is still awake.|@M The Nest was only its den...|@D Lan,MegaMan,it's Dad! I watched it all. You did it!|@D Whatever's growling down there,we'll be ready.|@D Now jack out and come home,you two.|@L We did it!! The exit's open. Let's jack out!","text_hash":"c3f48b61a1a9"},
+  {"boxes":[{"pages":[["Lan,mail from Dad!","Our battle data on","{name}!"]],"speaker":"MegaMan","text":"Lan,mail from Dad! Our battle data on {name}!"}],"container":"mail_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:mail_words:0","kind":"speech","line":303,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,mail from Dad! Our battle data on {name}!","text_hash":"af13d0a9dd04"},
+  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That was Bass. The","real one."]],"speaker":"Chaud","text":"That was Bass. The real one."},{"pages":[["Officials have","chased him for","years."]],"speaker":"Chaud","text":"Officials have chased him for years."},{"pages":[["He's hunting the","Net's strongest","copies..."]],"speaker":"MegaMan","text":"He's hunting the Net's strongest copies..."},{"pages":[["Then we'll be the","ones to stop him!"]],"speaker":"Lan","text":"Then we'll be the ones to stop him!"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:0","kind":"speech","line":313,"speaker":"Chaud","speakers":["Chaud","MegaMan","Lan"],"text":"@C Lan,it's Chaud.|@C That was Bass. The real one.|@C Officials have chased him for years.|@M He's hunting the Net's strongest copies...|@L Then we'll be the ones to stop him!","text_hash":"5b324d908870"},
+  {"boxes":[{"pages":[["Bass again,Lan?"]],"speaker":"Chaud","text":"Bass again,Lan?"},{"pages":[["...Hmph. Not bad."]],"speaker":"Chaud","text":"...Hmph. Not bad."},{"pages":[["Stay on your guard."]],"speaker":"Chaud","text":"Stay on your guard."}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:1","kind":"speech","line":315,"speaker":"Chaud","speakers":["Chaud"],"text":"@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.","text_hash":"65eb58b1319b"},
+  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That wasn't","ProtoMan. He's been","in my PET all day."]],"speaker":"Chaud","text":"That wasn't ProtoMan. He's been in my PET all day."},{"pages":[["You beat a copy.","Watch yourself."]],"speaker":"Chaud","text":"You beat a copy. Watch yourself."},{"pages":[["The Nest can even","copy ProtoMan..."]],"speaker":"MegaMan","text":"The Nest can even copy ProtoMan..."},{"pages":[["Then we'd better","stay on guard!"]],"speaker":"Lan","text":"Then we'd better stay on guard!"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:secret_call_words:2","kind":"speech","line":317,"speaker":"Chaud","speakers":["Chaud","MegaMan","Lan"],"text":"@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|@M The Nest can even copy ProtoMan...|@L Then we'd better stay on guard!","text_hash":"0444fa616a7e"},
+  {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That wasn't","ProtoMan. He's been","in my PET all day."]],"speaker":"Chaud","text":"That wasn't ProtoMan. He's been in my PET all day."},{"pages":[["You beat a copy.","Watch yourself."]],"speaker":"Chaud","text":"You beat a copy. Watch yourself."},{"pages":[["And Lan... Officials","picked up another","signal down there."]],"speaker":"Chaud","text":"And Lan... Officials picked up another signal down there."},{"pages":[["Not a copy's.","Something real."]],"speaker":"Chaud","text":"Not a copy's. Something real."},{"pages":[["Something... real?"]],"speaker":"MegaMan","text":"Something... real?"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":["long-speech"],"id":"story_words:secret_call_words:3","kind":"speech","line":319,"speaker":"Chaud","speakers":["Chaud","MegaMan"],"text":"@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|@C And Lan... Officials picked up another signal down there.|@C Not a copy's. Something real.|@M Something... real?","text_hash":"b623c2d1bd81"},
+  {"boxes":[{"pages":[["Lan,MegaMan! You did","it!"]],"speaker":"Dad","text":"Lan,MegaMan! You did it!"},{"pages":[["It's deleted... But","the Net!"]],"speaker":"Dad","text":"It's deleted... But the Net!"},{"pages":[["It's rebuilding","itself!"]],"speaker":"Dad","text":"It's rebuilding itself!"},{"pages":[["It copied our battle","too,Lan."]],"speaker":"MegaMan","text":"It copied our battle too,Lan."},{"pages":[["Next time,it'll be","stronger."]],"speaker":"MegaMan","text":"Next time,it'll be stronger."},{"pages":[["Then so will we!"]],"speaker":"Lan","text":"Then so will we!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:0","kind":"speech","line":329,"speaker":"Dad","speakers":["Dad","MegaMan","Lan"],"text":"@D Lan,MegaMan! You did it!|@D It's deleted... But the Net!|@D It's rebuilding itself!|@M It copied our battle too,Lan.|@M Next time,it'll be stronger.|@L Then so will we!","text_hash":"83445136b25c"},
+  {"boxes":[{"pages":[["Well done,you two!"]],"speaker":"Dad","text":"Well done,you two!"},{"pages":[["The Net's rebuilding","again..."]],"speaker":"Dad","text":"The Net's rebuilding again..."},{"pages":[["We'll be ready for","it!"]],"speaker":"Lan","text":"We'll be ready for it!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:1","kind":"speech","line":331,"speaker":"Dad","speakers":["Dad","Lan"],"text":"@D Well done,you two!|@D The Net's rebuilding again...|@L We'll be ready for it!","text_hash":"35d4a99f19ef"},
+  {"boxes":[{"pages":[["The Net's rebuilding","again..."]],"speaker":"Dad","text":"The Net's rebuilding again..."},{"pages":[["Wait,Lan! A signal","from the core!"]],"speaker":"Dad","text":"Wait,Lan! A signal from the core!"},{"pages":[["Lan...? Are you","still there?"]],"speaker":"MegaMan","text":"Lan...? Are you still there?"},{"pages":[["I'm right here!"]],"speaker":"Lan","text":"I'm right here!"},{"pages":[["Come on,you two!","Let's go!"]],"speaker":"Lan","text":"Come on,you two! Let's go!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:2","kind":"speech","line":333,"speaker":"Dad","speakers":["Dad","MegaMan","Lan"],"text":"@D The Net's rebuilding again...|@D Wait,Lan! A signal from the core!|@M Lan...? Are you still there?|@L I'm right here!|@L Come on,you two! Let's go!","text_hash":"b4b006cc7a6e"},
   {"boxes":[{"pages":[["On the title screen"]],"speaker":"Screen","text":"On the title screen"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_TITLE.0","kind":"screen","line":18,"speaker":"Screen","speakers":["Screen"],"text":"On the title screen","text_hash":"013dbfe014e5"},
   {"boxes":[{"pages":[["Setting up a run"]],"speaker":"Screen","text":"Setting up a run"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_SETUP.0","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"Setting up a run","text_hash":"bbc69993aa44"},
   {"boxes":[{"pages":[["Won the run on layer","{layer}"]],"speaker":"Screen","text":"Won the run on layer {layer}"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_SUMMARY.0","kind":"screen","line":20,"placeholders":[{"name":"layer","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Won the run on layer {layer}","text_hash":"9ac4cbe1eae9"},

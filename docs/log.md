@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: game/progression/structure.md (the other MegaMan after a Nest and the call that changes the next battle), game/progression/encounter-groups.md (the two pairs and their limits), engine/saves.md (what the walk and the call keep), devtools/scenarios.md (the echo in the state and a quit after taking Guardian Data), code/core.md (the rebuilt arc), code/dev.md (the pacing report), code/director.md (the projection and the call), code/tests.md (their course through a rebuild).
 * **Update**: engine/stereo.md (the charge and crowded battles in both eyes, held screens at screen depth and a capture after the engine draws, issues #1216, #1217 and #1218).
 * **Update**: game/virus-partner.md (one home for each family and paths that grow with the BtlrCard), GUIDE.md (finding a new resident), code/net-and-map.md (habitats and scenery), code/director.md (neighbour visits and arrivals), code/tests.md (first and last arrivals).
 * **Update**: game/virus-partner.md (how the residents move and answer one another), research/sources.md (27 native battle traces), rom/virus-families.md (the body poses, parts and ground shadows), code/director.md (the resident clocks), code/gfx-and-audio.md (layers and cached shadows).
