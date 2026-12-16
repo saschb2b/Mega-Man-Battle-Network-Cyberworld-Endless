@@ -55,7 +55,7 @@ static const uint8_t *bytes(int slot) { return slot == SLOT_BN6 ? R.data : XR[sl
 /* Write the bytes we checked, even if a removable drive has gone away.
  * Two players' dumps are often both called game.gba. Never replace a
  * file (even a bad copy), or reuse a name without checking what is in it. */
-static bool keep_copy(int slot, const char *dir) {
+static bool write_copy(int slot, const char *dir, const uint8_t *data) {
 	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
 	char to[1200];
 	for (int i = 0; i < 100; ++i) {
@@ -72,7 +72,7 @@ static bool keep_copy(int slot, const char *dir) {
 		}
 		FILE *out = fdopen(fd, "wb");
 		if (!out) { close(fd); remove(to); return false; }
-		bool ok = fwrite(bytes(slot), 1, ROM_SIZE, out) == ROM_SIZE;
+		bool ok = fwrite(data, 1, ROM_SIZE, out) == ROM_SIZE;
 		ok = fclose(out) == 0 && ok;
 		if (!ok) remove(to);
 		return ok;
@@ -81,11 +81,34 @@ static bool keep_copy(int slot, const char *dir) {
 }
 #endif
 
+/* A second valid edition fills the same slot. Compare with the identity
+ * on disk, never with the rebased contents of Blue Moon's buffer. */
+static bool verified_bn4(const uint8_t *data) {
+	const char *code = (const char *)data + 0xAC;
+	if (xrom_of_code(code) != XROM_BN4_RED_SUN_US) return false;
+	char hex[41];
+	sha1_hex(data, ROM_SIZE, hex);
+	return !strcmp(hex, xrom_edition(code)->sha1);
+}
+
+#ifdef CW_DESKTOP
+static bool keep_copy(int slot, const char *dir) {
+	if (slot != SLOT_BN4 || !xrom_blue_moon()) return write_copy(slot, dir, bytes(slot));
+	const XRom *x = &XR[XROM_BN4_RED_SUN_US];
+	uint8_t *raw = malloc(ROM_SIZE);
+	bool ok = raw && rom_file_read(x->path, raw, ROM_SIZE) && !memcmp(raw + 0xAC, x->layout->code, 4) &&
+		verified_bn4(raw) && write_copy(slot, dir, raw);
+	free(raw);
+	return ok;
+}
+#endif
+
 /* A second copy can have a matching header but a bad dump. It must not
  * replace a live ROM or be described as valid without being checked. */
 static bool same_rom(const char *path, int slot) {
 	uint8_t *data = malloc(ROM_SIZE);
-	bool same = data && rom_file_read(path, data, ROM_SIZE) && !memcmp(data, bytes(slot), ROM_SIZE);
+	bool same = data && rom_file_read(path, data, ROM_SIZE) &&
+		(slot == SLOT_BN4 ? verified_bn4(data) : !memcmp(data, bytes(slot), ROM_SIZE));
 	free(data);
 	return same;
 }

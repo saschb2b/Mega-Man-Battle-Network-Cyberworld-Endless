@@ -99,7 +99,7 @@ class ProtocolError(Exception):
 def read_hello(data):
     """HELLO checked: its name, guest key, channel, the ROMs its game has
     (protocol.json's roms_bn5 bit where BN5 Team Colonel's identity came,
-    roms_bn4 where BN4 Red Sun's did, v17; roms_one_extra where its system
+    roms_bn4 where BN4's did, v17; roms_one_extra where its system
     reads one game's ROM beside BN6's at most, the channel's hello_one_extra
     bit, v18: pass_full)
     and whether it takes back a place held (the channel's hello_resume bit,
@@ -130,9 +130,11 @@ def read_hello(data):
     bn5 = any(rom5) or any(digest5)
     if bn5 and (rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]):
         raise ProtocolError("BN5 identity mismatch", 15)
-    # (BN4's, v17: the same, Red Sun's or none)
+    # (BN4's, v17: the same, either US edition or none)
     bn4 = any(rom4) or any(digest4)
-    if bn4 and (rom4 != SPEC["bn4_code"].encode() or digest4.hex() != SPEC["bn4_sha1"]):
+    if bn4 and (rom4, digest4.hex()) not in (
+            (SPEC["bn4_code"].encode(), SPEC["bn4_sha1"]),
+            (SPEC["bn4_blue_code"].encode(), SPEC["bn4_blue_sha1"])):
         raise ProtocolError("BN4 identity mismatch", 15)
     if not any(key):
         raise ProtocolError("A random guest key is required", 9)
@@ -159,7 +161,7 @@ def hello_version(data):
 def full_set(roms):
     """Whether a session's ROMs (HELLO's bits, as read_hello keeps them) are
     the full set: every bit of protocol.json's roms_full, BN5 Team Colonel's
-    and BN4 Red Sun's (v17; BN6's identity every session has). The Square is every game's;
+    and BN4's (v17; BN6's identity every session has). The Square is every game's;
     the Arena, Trade Central and the week's posts take the full set, and
     refuse a session without it with NOTICE notice_pass (docs/online/netpass.md,
     The NetPass)."""
@@ -330,7 +332,7 @@ def chip_bn5(chip):
 
 
 def chip_bn4(chip):
-    """A chip only a game with BN4's ROM holds (v17): BN4 Red Sun's own ids,
+    """A chip only a game with BN4's ROM holds (v17): BN4's own ids,
     from protocol.json's bn4_chip_first (src/core/xchips_registry.h's
     XREG4_PACK_FIRST); BN4's chips of a name BN6 or BN5 has are theirs."""
     return chip >= SPEC["bn4_chip_first"]

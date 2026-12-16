@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn4_blue.h"
 #include "bn6.h"
 #include "bn6_shop.h"
 #include "bytes.h"
@@ -177,11 +178,32 @@ static void free_stage(void) {
 	}
 }
 
+/* Blue Moon's bracket has its own tiles, lit lines and plate data.
+ * Keep the shared relocation recipe and check all three edition-specific
+ * blocks just as strictly as the other seven (docs/rom/bn4.md). */
+static bool bracket_stage(void) {
+	XVirusFamily f = xbracket_bn4;
+	XvBlock blocks[10];
+	if (xrom_blue_moon()) {
+		if (f.nblocks != (int)(sizeof blocks / sizeof *blocks)) return xv_fail("unexpected bracket block count");
+		memcpy(blocks, f.blocks, sizeof blocks);
+		for (int i = 0; i < f.nblocks; ++i) {
+			switch (blocks[i].start - BUS) {
+			case BN4_PLATE_DATA: blocks[i].crc = 0xBEB1AB75u; break;
+			case BN4_PLATE_LINES: blocks[i].crc = 0x75EA1EAAu; break;
+			case BN4_BRACKET_TILES - BUS: blocks[i].crc = 0xC822D2D0u; break;
+			}
+		}
+		f.blocks = blocks;
+	}
+	return xvirus_code_stage(&f, &region, XBR_VENEERS, XBR_NVENEERS);
+}
+
 bool xbracket_install(void) {
 	if (installed) return true;
 	if (!emu_ready() || !XR[XROM_BN4_RED_SUN_US].data || !R.data) return false;
 	xv_tx_begin();
-	if (xvirus_code_stage(&xbracket_bn4, &region, XBR_VENEERS, XBR_NVENEERS)) {
+	if (bracket_stage()) {
 		stubs_stage();
 		sites_stage();
 		song_stage();

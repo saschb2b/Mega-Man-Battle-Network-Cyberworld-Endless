@@ -74,11 +74,11 @@ def find_roms(names):
             with open(path, 'rb') as f:
                 sha = hashlib.sha1(f.read()).hexdigest()
             for k, v in list(want.items()):
-                if sha == v:
+                if sha == v or (k == 'bn4.gba' and sha == '5e017c803ddc768efb8010314b46bc17e9757f71'):
                     shutil.copy(path, os.path.join(rom, k))
                     del want[k]
     if want:
-        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar, BN5 Team Colonel and BN4 Red Sun, USA)')
+        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar, BN5 Team Colonel and BN4 Red Sun or Blue Moon, USA)')
     return rom
 
 

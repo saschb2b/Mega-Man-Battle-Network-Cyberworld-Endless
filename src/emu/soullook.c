@@ -409,18 +409,18 @@ static bool room4_put(int k, bool write) {
 /* whether BN4's k-th moved Soul's look fits the room (his sprite and picture there, and his companion's) */
 static bool room4_fits(int k) { return room4_put(k, false); }
 
-/* A BN4 Soul's face in Red Sun's ROM, its tiles (FACE_SIZE bytes: the count's digit is drawn under them) and its palette: his
- * own for Red Sun's six (the face his form + 4); for Blue Moon's six, whose faces Red Sun's ROM has not, MegaMan's plain face
- * (his first mood face's top FACE_SIZE bytes, its palette), the owner's call of 22 November 2026 (docs/multirom/bn4-souls.md) */
+/* Each edition carries its own six portraits, in form order. Use the
+ * plain mood face for the other six (docs/multirom/bn4-souls.md). */
 static void face4_of(int form, uint32_t *tiles, uint32_t *pal) {
-	bool own = form <= BN4_SOUL_FACE_COUNT;
-	*tiles = own ? BN4_SOUL_FACES + FACE_SIZE * (uint32_t)(form - 1) : BN4_FACES;
-	*pal = BN4_FACE_PALS + PAL_SIZE * (uint32_t)(own ? form + BN4_FACE_SOUL - 1 : 0);
+	int local = form - (xrom_blue_moon() ? BN4_SOUL_FACE_COUNT : 0);
+	bool own = local > 0 && local <= BN4_SOUL_FACE_COUNT;
+	*tiles = own ? BN4_SOUL_FACES + FACE_SIZE * (uint32_t)(local - 1) : BN4_FACES;
+	*pal = BN4_FACE_PALS + PAL_SIZE * (uint32_t)(own ? local + BN4_FACE_SOUL - 1 : 0);
 }
 
 /* The room filled with BN4's k-th moved Soul's look: his sprite (BN4's list 0 by his form), his unison's picture (his Soul Navi's
  * battle sprite, list 2 by his form: BN4_SOUL_PICTURE_NUMBER) and his companion's sprite past it (room4_put), his face's tiles and its palette (the face his form + 4,
- * BN4_FACE_GET; MegaMan's plain one for Blue Moon's six: face4_of), and his form as whose they are (SOULS4_HELD). False, the
+ * BN4_FACE_GET; MegaMan's plain one for the other edition's six: face4_of), and his form as whose they are (SOULS4_HELD). False, the
  * room's record none, where a sprite cannot be read or does not fit. */
 static bool room4_fill(int k) {
 	const XRom *x = &XR[XROM_BN4_RED_SUN_US];

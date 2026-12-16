@@ -15,15 +15,17 @@ const DATA = '/cyberworld-endless', ROM_DIR = DATA + '/rom';
 // BN5's beside BN6's (src/core/rom.c): BN6's, which a run needs, and BN5's,
 // optional, whose net areas, viruses, Navis and chips then join runs, fought in
 // BN6's engine (docs/multirom/). An extra ROM is taken where the game offers it
-// (offered: rom.c's xrom_offered): BN5's and BN4 Red Sun's, whose viruses visit
+// (offered: rom.c's xrom_offered): BN5's and either US BN4 edition's, whose viruses visit
 // a run's battles (?dev=showbn4, from before BN4 was offered, changes nothing now).
 // The names and words of Android's ROM page.
 const JA = LANG === 'ja';
 const ROMS = {
 	bn6: { code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', tag: JA ? '北米版 BN6 Cybeast Gregar' : 'BN6 Cybeast Gregar (USA)', named: 'BN6 Gregar' },
 	bn5: { code: 'BRKE', sha1: '5f472f78d8de2df01d5039e045c043cb40969a39', file: 'bn5c.gba', tag: JA ? '北米版 BN5 Team Colonel' : 'BN5 Team Colonel (USA)', named: 'BN5 Team Colonel' },
-	bn4: { code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', tag: JA ? '北米版 BN4 Red Sun' : 'BN4 Red Sun (USA)', named: 'BN4 Red Sun' },
+	bn4: { code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', tag: JA ? '北米版 BN4 Red Sun' : 'BN4 Red Sun (USA)', named: 'BN4 Red Sun or Blue Moon', version: 'Red Sun' },
 };
+const BLUE_MOON = { code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', tag: JA ? '北米版 BN4 Blue Moon' : 'BN4 Blue Moon (USA)', version: 'Blue Moon' };
+function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : [ROMS[id]]; }
 const SHOW_BN4 = new URLSearchParams(location.search).get('dev') === 'showbn4';
 // Battle Network 6's and 5's other versions, by their game code: a player
 // who has one is told which it is (on the Japanese page in Japanese, the
@@ -39,8 +41,7 @@ const OTHERS = JA ? {
 	BRBJ: '日本版『ロックマンエグゼ5 チーム オブ ブルース』です。BN5 は北米版の Team Colonel のみ',
 	BRKP: '欧州版の Team Colonel です。必要なのは北米版',
 	BRKJ: '日本版『ロックマンエグゼ5 チーム オブ カーネル』です。BN5 は北米版の Team Colonel のみ',
-	B4BE: 'BN4 Blue Moon です。必要なのは Red Sun',
-	B4BJ: '日本版『ロックマンエグゼ4 トーナメント ブルームーン』です。BN4 は北米版の Red Sun のみ',
+	B4BJ: '日本版『ロックマンエグゼ4 トーナメント ブルームーン』です。必要なのは北米版',
 	B4WJ: '日本版『ロックマンエグゼ4 トーナメント レッドサン』です。必要なのは北米版',
 } : {
 	BR6E: 'BN6 Cybeast Falzar, not Gregar',
@@ -53,8 +54,7 @@ const OTHERS = JA ? {
 	BRBJ: 'Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)',
 	BRKP: 'BN5 Team Colonel (Europe), not the USA version',
 	BRKJ: 'Rockman EXE 5 Team of Colonel (Japan), not the USA version',
-	B4BE: 'BN4 Blue Moon, not Red Sun',
-	B4BJ: 'Rockman EXE 4 Blue Moon (Japan), not BN4 Red Sun (USA)',
+	B4BJ: 'Rockman EXE 4 Blue Moon (Japan), not the USA version',
 	B4WJ: 'Rockman EXE 4 Red Sun (Japan), not the USA version',
 };
 // (each named where its game is offered: BN4's while BN4's is)
@@ -199,16 +199,16 @@ const offers = new Set(['bn6']);
 function offered(id) { return offers.has(id); }
 
 // A damaged browser copy must leave its slot open for a replacement.
-const verified = new Set();
+const verified = new Map();
 function kept(id) { return offered(id) && verified.has(id); }
 async function restoreRoms() {
 	const damaged = [];
-	for (const [id, rom] of Object.entries(ROMS)) {
-		if (!offered(id)) continue;
+	for (const id of Object.keys(ROMS).filter(offered)) for (const rom of editions(id)) {
+		if (kept(id)) break;
 		const path = ROM_DIR + '/' + rom.file;
 		try {
 			if (!Module.FS.analyzePath(path).exists) continue;
-			if (Module.FS.stat(path).size === ROM_SIZE && await sha1(Module.FS.readFile(path)) === rom.sha1) verified.add(id);
+			if (Module.FS.stat(path).size === ROM_SIZE && await sha1(Module.FS.readFile(path)) === rom.sha1) verified.set(id, rom);
 			else damaged.push(W.refused(rom.file, W.changed(rom.tag)));
 		} catch (e) { damaged.push(W.refused(rom.file, W.unreadable)); }
 	}
@@ -266,11 +266,18 @@ function showCart(id) {
 	const cart = $('cart-' + id), here = kept(id);
 	cart.hidden = !offered(id);
 	cart.classList.toggle('in', here);
-	cart.setAttribute('aria-label', ROMS[id].tag + (here ? W.cartReady : id === 'bn6' ? W.cartNeeded : W.cartOptional));
+	const rom = verified.get(id) || ROMS[id];
+	const tag = !here && id === 'bn4' ? cart.querySelector('.caption').textContent : rom.tag;
+	cart.setAttribute('aria-label', tag + (here ? W.cartReady : id === 'bn6' ? W.cartNeeded : W.cartOptional));
 	if (!here || drawn[id]) return;
 	drawn[id] = true;
+	if (id === 'bn4') {
+		cart.querySelector('.sub').textContent = rom.version;
+		cart.querySelector('.caption').textContent = rom.version + (JA ? '（北米版）' : ' (USA)');
+	}
 	try {
-		face(Module.FS.readFile(ROM_DIR + '/' + ROMS[id].file), FACES[id], cart.querySelector('canvas'));
+		const art = rom === BLUE_MOON ? { ...FACES.bn4, lists: 0x027940 } : FACES[id];
+		face(Module.FS.readFile(ROM_DIR + '/' + rom.file), art, cart.querySelector('canvas'));
 	} catch (e) { /* (a label without its face) */ }
 }
 
@@ -410,20 +417,21 @@ async function checkRom(file) {
 	const head = new Uint8Array(await file.slice(0, 0xB0).arrayBuffer());
 	if (head.length < 0xB0) return { why: W.notGba, reason: 'other-game' };
 	const code = String.fromCharCode(...head.subarray(0xAC, 0xB0));
-	const id = Object.keys(ROMS).find((k) => ROMS[k].code === code && offered(k));
+	const id = Object.keys(ROMS).find((k) => offered(k) && editions(k).some((r) => r.code === code));
 	const other = OTHERS[code] && offered(OTHER_OF(code)) ? OTHERS[code] : null;
 	if (!id) return { slot: other && OTHER_OF(code), why: other || otherGame(), reason: other ? 'version' : 'other-game' };
-	const changed = W.changed(ROMS[id].tag);
+	const rom = editions(id).find((r) => r.code === code);
+	const changed = W.changed(rom.tag);
 	if (file.size !== ROM_SIZE) return { slot: id, why: changed, reason: 'size' };
 	const bytes = new Uint8Array(await file.arrayBuffer());
-	if ((await sha1(bytes)) !== ROMS[id].sha1) return { slot: id, why: changed, reason: 'changed' };
+	if ((await sha1(bytes)) !== rom.sha1) return { slot: id, why: changed, reason: 'changed' };
 	if (kept(id)) return { id, duplicate: true };
 	// (BN6's in place of any .gba but the extra ROMs': the page kept one ROM before)
-	const FS = Module.FS, extra = (name) => Object.keys(ROMS).some((k) => k !== 'bn6' && ROMS[k].file === name);
+	const FS = Module.FS, extra = (name) => Object.keys(ROMS).some((k) => k !== 'bn6' && editions(k).some((r) => r.file === name));
 	for (const name of FS.readdir(ROM_DIR))
-		if (name === ROMS[id].file || (id === 'bn6' && /\.gba$/i.test(name) && !extra(name))) FS.unlink(ROM_DIR + '/' + name);
-	FS.writeFile(ROM_DIR + '/' + ROMS[id].file, bytes);
-	verified.add(id);
+		if (name === rom.file || (id === 'bn6' && /\.gba$/i.test(name) && !extra(name))) FS.unlink(ROM_DIR + '/' + name);
+	FS.writeFile(ROM_DIR + '/' + rom.file, bytes);
+	verified.set(id, rom);
 	return { id };
 }
 

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "pick.h"
+#include "rom.h"
 
 /* In LauncherWord order. */
 static const char *const words[] = {
@@ -46,14 +47,23 @@ static const struct { const char *shortname, *caption, *brief, *label[3], *tag, 
 	[SLOT_BN5] = { "BN5", "Team Colonel (USA)", "Colonel (USA)", { "COLONEL", "TEAM", "COLONEL" }, "BN5 Team Colonel (USA)",
 		"BN5 Team Colonel", "Adds areas, viruses, Navis and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
-		"BN4 Red Sun", "Adds areas, viruses, Navis and chips." },
+		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
 };
 
 static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT_BN6; }
 
 const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
-const char *slot_caption(int slot, bool brief) { return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption; }
-const char *slot_label(int slot, int line, bool large) { return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0]; }
+const char *slot_caption(int slot, bool brief) {
+	if (slot == SLOT_BN4) {
+		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon";
+		if (xrom_blue_moon()) return brief ? "Blue Moon" : "Blue Moon (USA)";
+	}
+	return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption;
+}
+const char *slot_label(int slot, int line, bool large) {
+	if (slot == SLOT_BN4 && xrom_blue_moon()) return large ? (line ? "MOON" : "BLUE") : "BLUE";
+	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
+}
 
 /* The cartridges in a set, in screen order. */
 static void list_of(unsigned bits, char *out, size_t n) {
@@ -70,7 +80,7 @@ static void list_of(unsigned bits, char *out, size_t n) {
 }
 
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = slots[clamp_slot(slot)].tag;
+	const char *tag = slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
 	if (!(ROMS_REQUIRED & (1u << slot)))
 		snprintf(out, n, "%s. %s", tag, slots[clamp_slot(slot)].adds);
 	else if (kind & PICK_FILES)
@@ -83,7 +93,7 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
-	snprintf(out, n, "%s verified. %s", slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
+	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
 }
 
 void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t n) {
@@ -153,8 +163,7 @@ static const struct { int slot; const char *code, *why; } others[] = {
 	{ SLOT_BN5, "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)" },
 	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe), not the USA version" },
 	{ SLOT_BN5, "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version" },
-	{ SLOT_BN4, "B4BE", "BN4 Blue Moon, not Red Sun" },
-	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not BN4 Red Sun (USA)" },
+	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
 	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
 };
 
@@ -167,7 +176,8 @@ int refuse_slot(const char code[4], unsigned shown) {
 const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsigned shown) {
 	static char s[128];
 	if (changed && slot_of_code >= 0) {
-		snprintf(s, sizeof s, "Use an unmodified copy of %s", slots[clamp_slot(slot_of_code)].tag);
+		snprintf(s, sizeof s, "Use an unmodified copy of %s",
+			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}
 	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)

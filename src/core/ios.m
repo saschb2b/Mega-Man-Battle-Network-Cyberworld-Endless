@@ -34,9 +34,8 @@ int main(int argc, char *argv[]) {
  * BN5's; BN4's once its research switch is off) */
 typedef struct { const char *code, *sha1, *file; char tag[64], named[48]; } Known;
 #define KNOWN (1 + XROM_COUNT)
-static Known known_rom(int i) {
+static Known edition(const XRomLayout *x) {
 	Known k = { "BR5E", "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "bn6g.gba", "BN6 Cybeast Gregar (USA)", "BN6 Gregar" };
-	const XRomLayout *x = i > 0 ? xrom_layout(i - 1) : NULL;
 	if (!x) return k;
 	/* ("Mega Man Battle Network 5: Team Colonel (USA)" as "BN5 Team Colonel (USA)" and "BN5 Team Colonel") */
 	const char *game = strchr(x->name, ':');
@@ -46,6 +45,14 @@ static Known known_rom(int i) {
 	k = (Known){ x->code, x->sha1, x->file, "", "" };
 	snprintf(k.tag, sizeof k.tag, "%s %s", x->tag, game);
 	snprintf(k.named, sizeof k.named, "%s %.*s", x->tag, len, game);
+	return k;
+}
+static Known known_rom(int i) {
+	Known k = edition(xrom_layout(i - 1));
+	if (i == 1 + XROM_BN4_RED_SUN_US) {
+		snprintf(k.tag, sizeof k.tag, "BN4");
+		snprintf(k.named, sizeof k.named, "BN4 Red Sun or Blue Moon");
+	}
 	return k;
 }
 static BOOL taken(int i) { return i == 0 || xrom_offered(i - 1); }
@@ -63,8 +70,7 @@ static const struct { int of; const char *code, *why; } others[] = {
 	{ 1 + XROM_BN5_COLONEL_US, "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)" },
 	{ 1 + XROM_BN5_COLONEL_US, "BRKP", "BN5 Team Colonel (Europe), not the USA version" },
 	{ 1 + XROM_BN5_COLONEL_US, "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version" },
-	{ 1 + XROM_BN4_RED_SUN_US, "B4BE", "BN4 Blue Moon, not Red Sun" },
-	{ 1 + XROM_BN4_RED_SUN_US, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not BN4 Red Sun (USA)" },
+	{ 1 + XROM_BN4_RED_SUN_US, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
 	{ 1 + XROM_BN4_RED_SUN_US, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
 };
 
@@ -127,13 +133,13 @@ static NSString *const kFolder = @"romFolder", *const kFolderName = @"romFolderN
 }
 @end
 
-static NSString *changed(int i) {
-	return [NSString stringWithFormat:@"%s, but changed: patched, trimmed or a bad dump", known_rom(i).tag];
+static NSString *changed(Known k) {
+	return [NSString stringWithFormat:@"%s, but changed: patched, trimmed or a bad dump", k.tag];
 }
 
 /* A copy kept in dir already (bn6g.gba, bn5c.gba, 8 MB) */
-static BOOL kept_in(NSString *dir, int i) {
-	NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(known_rom(i).file)] error:nil];
+static BOOL kept_file(NSString *dir, const char *file) {
+	NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(file)] error:nil];
 	return a && a.fileSize == (unsigned long long)ROM_SIZE;
 }
 
@@ -162,9 +168,8 @@ static RomHead head_of(NSURL *url) {
 
 /* ROM i copied into dir from url, its SHA-1 checked first: nil when it is
  * that ROM, unchanged, else why not */
-static NSString *copy_in(NSURL *url, int i, NSString *dir) {
+static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 	__block NSString *why = @"could not be read";
-	Known k = known_rom(i);
 	NSString *to = [dir stringByAppendingPathComponent:@(k.file)], *part = [to stringByAppendingString:@".part"];
 	[NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
 	coordinated(url, ^(NSURL *at) {
@@ -176,7 +181,7 @@ static NSString *copy_in(NSURL *url, int i, NSString *dir) {
 		if (!data) return;
 		char hex[41] = "";
 		if (n == ROM_SIZE) sha1_hex(data, n, hex);
-		if (n != ROM_SIZE || strcmp(hex, k.sha1)) why = changed(i);
+		if (n != ROM_SIZE || strcmp(hex, k.sha1)) why = changed(k);
 		else {
 			FILE *o = fopen(part.fileSystemRepresentation, "wb");
 			BOOL ok = o && fwrite(data, 1, n, o) == n;
@@ -200,10 +205,13 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 	RomHead h = head_of(url);
 	if (h.got < 0) { [l refuse:name why:@"could not be read" battleNetwork:NO]; return NO; }
 	if (h.got < (int)sizeof h.bytes) { [l refuse:name why:@"not a GBA ROM" battleNetwork:NO]; return YES; }
+	const char *code = (const char *)h.bytes + 0xAC;
 	for (int i = 0; i < KNOWN; ++i) {
-		if (!taken(i) || memcmp(h.bytes + 0xAC, known_rom(i).code, 4)) continue;
-		if (!(want & (1u << i)) || kept_in(dir, i)) { l.had |= 1u << i; return YES; }
-		NSString *why = h.size >= 0 && h.size != ROM_SIZE ? changed(i) : copy_in(url, i, dir);
+		if (!taken(i) || (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4))) continue;
+		Known k = edition(i ? xrom_edition(code) : NULL);
+		if (!(want & (1u << i)) || kept_file(dir, known_rom(i).file) ||
+		    (i == 1 + XROM_BN4_RED_SUN_US && kept_file(dir, xrom_edition("B4BE")->file))) { l.had |= 1u << i; return YES; }
+		NSString *why = h.size >= 0 && h.size != ROM_SIZE ? changed(k) : copy_in(url, k, dir);
 		if (why) [l refuse:name why:why battleNetwork:YES];
 		else l.kept |= 1u << i;
 		return YES;
