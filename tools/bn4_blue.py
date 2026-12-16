@@ -120,19 +120,22 @@ def encounters(data):
 
 
 def tables(red, blue):
-    for start, size in ((0x003A24, 95 * 4), (0x003C40, 165 * 4), (0x003F78, 130 * 4),
+    for start, size in ((0x003A24, 95 * 4), (0x003C40, 165 * 4), (0x003F78, 130 * 4), (0x00E108, 4),
                         (0x011888, 253 * 12), (0x0F5F50, 253 * 40), (0x747FF8, 0x74B180 - 0x747FF8),
                         (0x74CBE0, 0x750200 - 0x74CBE0)):
         check(red[start:start + size] == blue[start:start + size], f'table at {start:06X}')
+    check(red[0x153CD4:0x153CD8] == blue[0x153CE8:0x153CEC], 'drum kit key zero')
     for chip in range(389):
         at = 0x0197EC + 44 * chip
         row = bytearray(blue[at:at + 32])
         if 221 <= chip <= 256:
             row[0x16] ^= 1  # opposite-edition flag, cleared by xrec_from_bn4
         check(red[at:at + 32] == row, f'chip {chip}')
-        for field in (32, 36, 40):
+        for field, size in ((32, 128), (36, 1536), (40, 32)):
             a, b = (pointer(d, at + field) for d in (red, blue))
             check(b == (a - 1292 if a >= 0 else a), f'chip {chip} art pointer {field}')
+            if a >= 0:
+                check(red[a:a + size] == blue[b:b + size], f'chip {chip} art at field {field}')
     records = list(encounters(red))
     check(len(records) == 4663 and records == list(encounters(blue)), 'net encounter entities')
     print(f'{len(records)} encounter entries, 253 enemy and reward rows, 389 chips and the common tables agree')

@@ -546,7 +546,8 @@ Advance list), against the ROM:
   both dumps by [comparing the tables and recipes](../rom/bn4.md#blue-moon)
   and playing with Blue Moon alone beside Gregar. The same encounter
   lineups and battle routines are present. Reward codes and some prizes
-  differ in the originals. Each edition has six Soul faces and its own
+  differ in the originals, as do the stripes on four chip icons (all 389
+  records compared). Each edition has six Soul faces and its own
   tournament titles, read on all four brackets in the engine.
 - *BN4's element chips AquaPowr, WoodPowr and ThunPlus raise no chip's
   damage; FirePlus lays grass* (11 November 2026): **verified** in Red

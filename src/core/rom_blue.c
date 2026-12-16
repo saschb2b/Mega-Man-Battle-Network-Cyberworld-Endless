@@ -9,6 +9,7 @@
 
 #include "bn4.h"
 #include "bn4_blue.h"
+#include "bn6_chips.h"
 #include "bytes.h"
 #include "chip_entry.h"
 #include "thumb_reloc.h"
@@ -117,6 +118,24 @@ static void rewards(uint8_t *rows) {
 	}
 }
 
+static uint8_t *icon(uint8_t *d, unsigned chip) {
+	uint32_t rec = OFF(BN4_CHIP_RECORDS) + chip * BN6_CHIP_RECORD_SIZE;
+	return d + OFF(get32(d + rec + BN6_CHIP_ICON_PTR));
+}
+
+/* The Arena compares every installed byte, including the chip icons.
+ * The four edition stripes use the same pairs of tile rows as chip 180
+ * in this cartridge. Leave their pictures, palettes and pointers alone. */
+static void battle_icons(uint8_t *d) {
+	static const unsigned chips[] = { 5, 6, 42, 43 };
+	const uint8_t *from = icon(d, 180);
+	for (size_t i = 0; i < sizeof chips / sizeof *chips; ++i) {
+		uint8_t *to = icon(d, chips[i]);
+		memcpy(to + 80, from + 4, 8);
+		memcpy(to + 112, from + 100, 8);
+	}
+}
+
 void rom_blue_prepare(uint8_t *d) {
 	code(d, BN4_BATTLE_HELPERS, BN4_HELPERS_END, 0);
 	code(d, BN4_ATTACK_CALLS, BN4_ATTACK_CALLS_END, 0);
@@ -130,6 +149,10 @@ void rom_blue_prepare(uint8_t *d) {
 	table(d, BN4_T4_TYPES, BN4_TYPES_T4_COUNT, -(int)BN4_BLUE_ACTORS);
 	rewards(d + OFF(BN4_REWARD_ROWS));
 	memmove(d + OFF(BN4_REMAINDER), d + OFF(BN4_REMAINDER) + BN4_BLUE_SOUND, 6);
+	/* The MP2K copier includes key zero. Its unused kit entry starts
+	 * with a pointer, which survives in the Arena's install record. */
+	table(d, BN4_DRUM_KIT + BN4_BLUE_SOUND, 1, -(int)BN4_BLUE_SOUND);
+	battle_icons(d);
 	bracket(d);
 	uint32_t panels = OFF(BN4_PANEL_TILESET), names = OFF(BN4_CHIP_ICON_PAL), descs = OFF(BN4_CHIP_DESCS);
 	memmove(d + panels, d + panels - BN4_BLUE_ART, BN4_FACE_PALS_END - panels);
