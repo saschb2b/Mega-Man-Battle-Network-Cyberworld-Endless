@@ -3,7 +3,7 @@ type: Overview
 title: "Release notes"
 description: "The players' notes of every release, newest first, which the site's versions page renders and each GitHub release opens with."
 tags: [releases]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:20:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:45:43Z }
 ---
 
 # Release notes

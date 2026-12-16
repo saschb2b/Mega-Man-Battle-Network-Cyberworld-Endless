@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-16
+* **Update**: releases/unreleased.md (the approved Home Away from Home trailer opens the draft), releases/overview.md (when the draft joins the numbered releases).
+
 ## 2026-12-15
 * **Update**: rom/battle.md (the surviving find and RESULT's chip code draw), research/sources.md (Catack and Armadill freeze reproduced), devtools/scenarios.md (gemreward), code/tests.md (the battle Mystery Data scenarios).
 * **Update**: code/site-and-media.md (the Virus Pet showcase, the Den guide's captures and the release preview label).
