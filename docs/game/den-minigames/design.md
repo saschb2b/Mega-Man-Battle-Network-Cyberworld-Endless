@@ -3,7 +3,7 @@ type: Design
 title: "Designing a Virus Den minigame"
 description: "The owner's decisions on building a game around a resident, keeping the lawn quiet and separating care from mastery."
 tags: [game, design, viruses, minigames]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T16:15:17Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:54:14Z }
 sources:
   - id: direction
     resource: "Owner discussion, 15 December 2026"

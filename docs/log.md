@@ -1,6 +1,10 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: engine/stereo.md (the charge and crowded battles in both eyes, held screens at screen depth and a capture after the engine draws, issues #1216, #1217 and #1218).
+* **Update**: game/virus-partner.md (one home for each family and paths that grow with the BtlrCard), GUIDE.md (finding a new resident), code/net-and-map.md (habitats and scenery), code/director.md (neighbour visits and arrivals), code/tests.md (first and last arrivals).
+* **Update**: game/virus-partner.md (how the residents move and answer one another), research/sources.md (27 native battle traces), rom/virus-families.md (the body poses, parts and ground shadows), code/director.md (the resident clocks), code/gfx-and-audio.md (layers and cached shadows).
+* **Update**: game/den-minigames/trips.md (Tree Pinball, Lunch Rush and Buoy Hop), game/den-minigames/design.md (eight games and the scrolling camera), game/den-minigames/games.md (the next three), game/virus-partner.md (new hosts), GUIDE.md (how to play), engine/saves.md (appended records), research/sources.md (Gregar settings), rom/virus-families.md (three hosts in motion), code/director.md (the new games and their drawing), code/tests.md (den-trips), releases/unreleased.md (eight games by the pond).
 * **Update**: releases/unreleased.md (the approved Home Away from Home trailer opens the draft), releases/overview.md (when the draft joins the numbered releases).
 
 ## 2026-12-15

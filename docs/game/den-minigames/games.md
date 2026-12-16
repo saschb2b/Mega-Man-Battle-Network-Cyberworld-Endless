@@ -3,7 +3,7 @@ type: Design
 title: "Gem Dig and Pond Rally"
 description: "How Mettaur's six swings and Gunner's timed shots work, how they look and what to verify in play."
 tags: [game, design, viruses, minigames]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T15:46:25Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:54:14Z }
 sources:
   - id: direction
     resource: "Owner discussion, 15 December 2026"

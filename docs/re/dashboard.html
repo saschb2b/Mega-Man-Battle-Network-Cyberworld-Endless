@@ -81,8 +81,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-15",
-  "previous": "2026-12-13",
+  "updated": "2026-12-16",
+  "previous": "2026-12-15",
   "features": [
     {
       "name": "Net Square",
@@ -304,27 +304,19 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "decisions": [],
   "since": [
     {
-      "date": "2026-12-15",
-      "what": "Matched Gregar’s five animation groups, Duo’s body and hands and each older Bass’s body and cape to their battles. Verified the poses on the field in both directions and the battle colours of Duo SP, BassSP and BassXX (docs/rom/graphics.md, docs/rom/bn4.md, docs/rom/navis.md, docs/research/sources.md)."
-    },
-    {
-      "date": "2026-12-15",
-      "what": "Corrected the direction of Falzar's five Navis on the map. Gregar and Bass with his cloak off also face right before BN6's NPC mirror command. Verified against both approaches in the arena (docs/research/sources.md, Which way a guardian looks)."
-    },
-    {
-      "date": "2026-12-15",
-      "what": "BN6_HOUSE_TV_CHECK is the living room TV's check in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF3 in two rows. At (-44, -112) facing northwest the probe hit (-44, -120) and the original TV text opened."
-    },
-    {
-      "date": "2026-12-15",
-      "what": "Matched Nebula Grey's six parts in BN5 Team Colonel USA list 2 entry 0x14 to his moved battle. Verified their loops, banks, shared pivot and the soul's lead in both directions on the net (docs/rom/navis.md, docs/research/sources.md)."
-    },
-    {
-      "date": "2026-12-15",
-      "what": "Central Town, group 1 map 0. Verified list 7 slots 0x51 and 0x16 for the trees and the bird's flower bed by following the map objects and tinting their palettes in Gregar. Its snow uses three visible BG3 tiles in 96 positions, counted in a live frame. BN6_TOWN_TREE and BN6_TOWN_BIRD in bn6_map.h, docs/rom/net-maps.md."
+      "date": "2026-12-16",
+      "what": "Armadill, OldStov and Quaker in Gregar USA. Verified the curls, rolling loops, door, flame, smoke, lift and landing in sprite list 1 and single-foe battles. Named in bn6_families.h and timed in docs/rom/virus-families.md for the Virus Den."
     }
   ],
   "experiments": [
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-16",
+      "name": "The residents in motion",
+      "result": "Gregar USA, 600 battle frames per V1 family and a frame walk of list 1. The right side mirrors the sprite. A leap, roll or dash has its own poses. Heady, Swordy, ErthDrgn and DarkMech have separate parts. SnakeArm has a mound, a moving head and a string of links.",
+      "meaning": "Play the body and its parts on their own clocks. The meadow section in docs/rom/virus-families.md gives the native id control and frame checks. The den sets the pace between poses.",
+      "link": null
+    },
     {
       "feature": "BN4's chips in BN6's tables",
       "date": "2026-12-15",

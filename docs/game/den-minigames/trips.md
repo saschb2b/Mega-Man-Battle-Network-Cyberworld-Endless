@@ -3,7 +3,7 @@ type: Design
 title: "Tree Pinball, Lunch Rush and Buoy Hop"
 description: "How Armadill climbs the Judge Tree, OldStov cooks for Class 6-1 and Quaker bounces up the Aquarium Comp."
 tags: [game, design, viruses, minigames]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:52:34Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T09:54:14Z }
 sources:
   - id: direction
     resource: "Owner and community, 16 December 2026"
