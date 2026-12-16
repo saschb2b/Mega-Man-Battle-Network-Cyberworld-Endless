@@ -1,6 +1,6 @@
 ---
 title: ROM
-summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、あれば北米版のエグゼ5 Team Colonelとエグゼ4 Red Sun または Blue Moon）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
+summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、あれば北米版のエグゼ5 Team ColonelまたはDouble Team DSとエグゼ4 Red Sun または Blue Moon）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
 categories: Setup
 sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
@@ -9,12 +9,12 @@ image: shots/launcher-bn4-line.png
 caption: BN6とBN5はスロットに入り、BN4はまだ空き
 infobox:
   必要: 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』
-  あれば使える: 北米版エグゼ5『Team Colonel』、北米版エグゼ4『Red Sun』または『Blue Moon』
-  形式: 改造していない`.gba`ファイル、8 MB
+  あれば使える: 北米版エグゼ5『Team Colonel』または『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
+  形式: 改造していない`.gba`（8 MiB）または`.nds`（32 MiB）
   確かめ方: SHA-1
   同梱: なし。プレイヤー自身のもの
 ---
-**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。必要なのは1本、北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』の、自分のカートリッジから吸い出した改造していない`.gba`ファイル。北米版エグゼ5『Battle Network 5: Team Colonel』と北米版エグゼ4『Battle Network 4: Red Sun』または『Blue Moon』は、あれば使います。プロジェクトのダウンロードにもページにも、ROMは入っていません。
+**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。必要なのは1本、北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』の、自分のカートリッジから吸い出した改造していない`.gba`ファイル。北米版エグゼ5『Battle Network 5: Team Colonel』または『Double Team DS』と北米版エグゼ4『Battle Network 4: Red Sun』または『Blue Moon』は、あれば使います。プロジェクトのダウンロードにもページにも、ROMは入っていません。
 
 日本版の『ロックマンエグゼ6 電脳獣グレイガ』『電脳獣ファルザー』には、まだ対応していません。ゲーム内の文章は、北米版の英語のままです。
 
@@ -24,12 +24,13 @@ infobox:
 | --- | --- | --- | --- |
 | 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』 | はい | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
 | 北米版エグゼ5『Mega Man Battle Network 5: Team Colonel』 | いいえ | `BRKE` | `5f472f78d8de2df01d5039e045c043cb40969a39` |
+| 北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』 | いいえ | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
 | 北米版エグゼ4『Mega Man Battle Network 4: Red Sun』 | いいえ | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
 | 北米版エグゼ4『Mega Man Battle Network 4: Blue Moon』 | いいえ | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
-ファイル名は関係ありません。ゲームはファイルのヘッダにあるゲームコードを読み、次にファイル全体のSHA-1を計算して、両方が合うものだけを受け付けます。どのファイルも8 MBです。
+ファイル名は関係ありません。ゲームはファイルのヘッダにあるゲームコードを読み、次にファイル全体のSHA-1を計算して、両方が合うものだけを受け付けます。GBA版は8 MiB、DS版は32 MiBです。
 
-パソコン、ブラウザ、PortMaster携帯機、ゲーム機では、.gbaを1本ずつ.zipに入れたまま使えます。AndroidとiOSのアプリでは先に取り出してください。
+パソコン、ブラウザ、PortMaster携帯機、ゲーム機では、.gbaまたは.ndsを1本ずつ.zipに入れたまま使えます。AndroidとiOSのアプリでは先に取り出してください。
 
 追加の2本は、エグゼ6と同じフォルダでも別の検索先でも使えます。読み込むと、そのゲームのエリア、ウイルス、チップ、ナビが[[Run|ラン]]に加わってエグゼ6のエンジンで戦い、起動時にタイトルの右上に「BN5 found」「BN4 found」と出ます。あとから置いたROMは、次の起動で見つかります。
 
@@ -42,8 +43,8 @@ infobox:
 | もう一方のバージョン（Cybeast Falzar、Team ProtoMan） | その名前と、使えるバージョン：「BN6 Cybeast Falzar, not Gregar」 |
 | ほかの地域の版（欧州版、日本版のロックマンエグゼ） | その名前と「not the USA version」 |
 | ゲームは合っているが、パッチ済み、切り詰め、吸い出しミス | 「changed: patched, trimmed or a bad dump」 |
-| Android・iOSアプリの.zip、ブラウザで16 MiBを超える.zip、またはどの機種でも.7zや.rar | 先に.gbaを取り出してください |
-| 8 MBではない、またはGBAのROMではない | 「not an 8 MB GBA ROM」「not a GBA ROM」 |
+| Android・iOSアプリの.zip、ブラウザで40 MiBを超える.zip、またはどの機種でも.7zや.rar | 先にROMを取り出してください |
+| ファイルのサイズが違う | GBA版は8 MiB、DS版は32 MiBの未改造のROMを使います |
 | ほかのGBAのゲーム | 「not a supported ROM」とそのゲームコード |
 
 Cybeast Falzar、ほかの地域の版、アドバンスドコレクションのデータには、まだ対応していません。理由はどれも同じです。エンジンは、ひとつのゲームのひとつのバージョンで突き止めたアドレスからエグゼ6のデータを読み、コードを呼んでいて、ほかのバージョンではそれが別の場所にあります。パッチを当てたファイルも、パッチの内容にかかわらず同じ理由で動きません。

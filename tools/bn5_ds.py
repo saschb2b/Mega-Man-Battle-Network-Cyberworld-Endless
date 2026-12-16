@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measure direct data reuse between US Double Team DS and US Team Colonel.
+"""Check the engine adapter and direct data reuse between US Double Team DS and US Team Colonel.
 
 Usage: python3 tools/bn5_ds.py DOUBLE.nds [COLONEL.gba]
-Read only. A successful audit is not proof of playability. docs/rom/bn5-ds.md.
+Read only. Requires a C compiler and both cartridges. docs/rom/bn5-ds.md.
 """
 import argparse
 import hashlib
@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 import struct
 from zlib import crc32
+
+from rom_pair import load_pair
 
 ROOT = Path(__file__).resolve().parents[1]
 EMU = ROOT / 'src/emu'
@@ -68,6 +70,11 @@ def catalog(ds, h):
     return files
 
 
+def check(ok, where):
+    if not ok:
+        raise SystemExit('BN5 check failed: ' + where)
+
+
 def maps(gba, ds, files):
     desc = word(gba, MAPS + 16 * 4) - BUS
     coords = word(gba, COORDS + 16 * 4) - BUS
@@ -87,6 +94,7 @@ def maps(gba, ds, files):
                 else:
                     print(f'Mismatch in map {slot}, {part}')
             slot += 1
+    check(matches == 4 * slot == 60, 'net map reads')
     print(f'Net maps: {matches}/{4 * slot} complete component reads across {slot} maps (shared files counted per map)')
 
 
@@ -117,9 +125,9 @@ def chips(gba, ds, files, header):
             print('  No raw match for chip IDs', *ids)
 
 
-def recipes(gba, ds):
+def recipes(gba, ds, view):
     seen = set()
-    for name in RECIPES:
+    for name in (*RECIPES, 'xnavi_darkmega'):
         source = (EMU / (name + '.c')).read_text()
         # The HeatMan control is from Gregar.
         source = re.sub(r'static const XvBlock heatman_blocks\[\] = \{.*?\};', '', source, flags=re.S)
@@ -130,9 +138,54 @@ def recipes(gba, ds):
             lo, hi = int(start, 16), int(end, 16)
             if crc32(gba[lo:hi]) != int(crc, 16):
                 raise SystemExit(f'Wrong Team Colonel CRC in {name} at {start}')
+            check(view[lo:hi] == gba[lo:hi], f'{name} at {start}')
             seen.add((lo, hi))
-    sizes = [hi - lo for lo, hi in sorted(seen) if gba[lo:hi] in ds]
-    print(f'Battle recipes: {len(sizes)}/{len(seen)} distinct ranges have an exact raw match. Match lengths:', *sizes)
+        if name == RECIPES[-1]:
+            direct = set(seen)
+    sizes = [hi - lo for lo, hi in sorted(direct) if gba[lo:hi] in ds]
+    print(f'Battle recipes: {len(sizes)}/{len(direct)} distinct ranges have an exact raw match. Match lengths:', *sizes)
+
+
+    check(len(direct) >= 432 and len(seen) >= 439, 'incomplete battle coverage')
+    for header in ('bn5.h', 'bn5_chips.h'):
+        fields = constants(header, 'BN5_')
+        for k in (field[:-4] for field in fields if field.endswith('_CRC')):
+            lo = fields[k] - BUS
+            hi = fields[k + '_END'] - BUS if k + '_END' in fields else lo + fields[k + '_SIZE']
+            check(crc32(view[lo:hi]) == fields[k + '_CRC'] and view[lo:hi] == gba[lo:hi], k)
+            seen.add((lo, hi))
+    print(f'Installed source: {len(seen)} distinct CRC-checked ranges match, including DarkMegaMan and the chip helpers')
+
+
+def prepared(gba, ds, view, files, header):
+    h = constants('bn5.h', 'BN5_')
+    fields = constants('bn6_chips.h', 'BN6_CHIP_')
+    bank = files['data/rom/c/card_pix.bin'][0]
+    check(bank == header['CARD_PIX'] and files['data/rom/ds/sound_data.sdat'][0] == header['SDAT'], 'DS banks')
+    for i in range(h['CHIPS']):
+        p = h['CHIP_RECORDS'] + fields['RECORD_SIZE'] * i
+        check(view[p:p + 32] == gba[p:p + 32], f'chip {i} parameters')
+        for k, size in enumerate((128, 0x540, 32)):
+            at = p + fields['ICON_PTR'] + 4 * k
+            addr = word(gba, at) - BUS
+            if not 0 <= addr <= len(gba) - size:  # two live RAM palettes
+                continue
+            check(word(view, at) == BUS + addr, f'chip {i} art address {k}')
+            expected = gba[addr:addr + size]
+            if k == 1 and 315 <= i <= 317:
+                rec = header['CHIPS'] + header['CHIP_SIZE'] * i
+                start = bank + struct.unpack_from('<H', ds, rec + 36)[0] * 16
+                expected = ds[start:start + size]
+            check(view[addr:addr + size] == expected, f'chip {i} art {k}')
+    print(f"Chip parameters and ROM art: {h['CHIPS']} records, including the DS picture at ids 315-317")
+    for song in range(1, header['LAST_MUSIC'] + 1):
+        row = header['SONGS'] + 8 * song
+        addr = word(view, row) - BUS
+        check(header['SONGS'] < addr < header['SEQ_END'] and 1 <= view[addr] <= 8, f'song {song}')
+        for k in range(view[addr]):
+            track = word(view, addr + 8 + k * 4) - BUS
+            check(header['SONGS'] < track < addr, f'song {song}, track {k}')
+    print(f"Music: {header['LAST_MUSIC']} MP2K headers with tracks inside their sequence region")
 
 
 def main():
@@ -152,8 +205,11 @@ def main():
     print(f'Audio: {hi - lo} bytes, SDAT signature:', ds[lo:lo + 4] == b'SDAT')
     maps(gba, ds, files)
     chips(gba, ds, files, h)
-    recipes(gba, ds)
-    print('Research only. DS gameplay and mixed-cartridge parity remain unverified.')
+    _, view = load_pair(args.gba, args.nds, b'A5TE', 'xrom_double_team', check)
+    print('Engine loader: both orders, one slot, bad digest refused')
+    maps(view, ds, files)
+    recipes(gba, ds, view)
+    prepared(gba, ds, view, files, h)
 
 
 if __name__ == '__main__':

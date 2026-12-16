@@ -27,12 +27,12 @@ import java.util.Set;
 
 /**
  * The ROMs from the folder the player chose in the launcher (src/launcher/),
- * or the files picked there. Each .gba is told by its header's game code;
+ * or the files picked there. Each ROM is told by its header's game code;
  * Mega Man Battle Network 6: Cybeast Gregar (USA)'s and each other game's
  * the game offers (5: Team Colonel (USA)'s; 4: either USA edition,
  * src/core/rom.c's xrom_offered, told by romsOffer) are checked by their
  * SHA-1 and those alone copied into the app's own ROM folder, where the
- * game reads them; every other .gba is named with why it was refused. The folder is kept (its access persisted, read
+ * game reads them; every other ROM is named with why it was refused. The folder is kept (its access persisted, read
  * and write) and looked in again at each start, so BN5 put there later comes
  * in by itself; the saves' copy the game keeps in it (cyberworld-endless.cwsave,
  * src/launcher/mirror.h) is read and written here. Nothing leaves the device.
@@ -101,14 +101,14 @@ final class RomLook {
     /** "not BN6 Gregar or BN5 Team Colonel": the games taken */
     static String otherGame() {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : ROMS[i].named);
+        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : i == BN5 ? "BN5 Team Colonel or Double Team DS" : ROMS[i].named);
         return "not " + listed(names, "or");
     }
 
     /** The ROMs in `bits` by their tags, "A and B", "A, B and C" */
     static String tags(int bits) {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if ((bits & 1 << i) != 0) names.add(i == BN4 ? "BN4" : ROMS[i].tag);
+        for (int i = 0; i < ROMS.length; ++i) if ((bits & 1 << i) != 0) names.add(i == BN4 ? "BN4" : i == BN5 ? "BN5" : ROMS[i].tag);
         return listed(names, "and");
     }
 
@@ -233,7 +233,7 @@ final class RomLook {
     /**
      * A look at the folder (tree, called where): its .gba files and those of
      * the folders directly in it. A look no player asked for (a start's) is
-     * quick: only an 8 MB .gba not settled before (its document, size and
+     * quick: only a cartridge of a supported size not settled before (its document, size and
      * date) is opened. The saves' copy is the game's to read (savesGet).
      */
     Look lookFolder(Uri tree, String where, boolean pick) {
@@ -251,7 +251,7 @@ final class RomLook {
             if (seen.size() > 400) seen.clear();
             prefs.edit().putStringSet("seen", seen).apply();
         }
-        Log.i(TAG, "looked in " + where + ": " + l.gba + " .gba" + (l.bits() != 0 ? ", kept " + l.bits() : "")
+        Log.i(TAG, "looked in " + where + ": " + l.gba + " ROMs" + (l.bits() != 0 ? ", kept " + l.bits() : "")
             + (l.refused.isEmpty() ? "" : ", refused " + l.refused)
             + (l.lost != null ? ", could not open it (" + l.lost + ")" : ""));
         return l;

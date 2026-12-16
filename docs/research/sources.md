@@ -314,8 +314,14 @@ area set have matching resources. The DS image contains an SDAT sound
 archive. Only five of the 432 distinct Team Colonel battle recipe ranges
 occur byte for byte. Searching all 32 MiB found no exact copy of the
 Team Colonel image and no raw match for the picture of chips 315–317.
-This test cannot tell whether the DS game supplies equivalent routines
-or artwork in another form. Neither game was run for this comparison.
+The follow-up loaded the DS file through the engine. With relocation
+and the ARM7 calling convention applied, all 454 CRC-checked ranges,
+all 424 chip parameter records and the 60 net map component reads
+matched. The DS records for 315–317 point to their own picture at index
+157. All 36 adapted music cues produced samples. A mixed-cartridge
+NetBattle and weekly crew battle passed on the local server.
+[The method and limits](../rom/bn5-ds.md#in-play) distinguish these
+checks from an assertion of identical presentation.
 
 ## BN5's Liberation Missions have no special routes
 

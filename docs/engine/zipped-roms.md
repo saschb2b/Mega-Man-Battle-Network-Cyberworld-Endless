@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "Zipped ROMs"
-description: "How the engine reads the first .gba from a ZIP, which systems accept it, how the browser checks it and when a player needs to extract it first."
+description: "How the engine reads the first .gba or .nds from a ZIP, which systems accept it, how the browser checks it and when a player needs to extract it first."
 tags: [engine, rom, launcher, platforms]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
 ---
@@ -11,33 +11,34 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:13:07Z }
 Players keep their ROMs zipped, as No-Intro's sets and most front ends'
 folders have them, and [RecompLauncher](recomplauncher.md)'s standard asks
 a GBA game to take "the ROM, or zipped". The game reads a `.zip` wherever
-it reads a `.gba`: the ROM folder, the ROMs screen's slots and the file
+it reads a `.gba` or `.nds`: the ROM folder, the ROMs screen's slots and the file
 dropped on its window, Downloads and the front ends' folders the desktops
 search, `--rom` and `--xrom`, and the other games' ROMs found beside
 BN6's ([Other games' ROMs](../multirom/overview.md)). A `.7z` or `.rar` is
-refused with a request to extract the .gba first.
+refused with a request to extract the ROM first.
 
 ## How a zip is read
 
-`src/core/rom_file.c` is the one way to a ROM's bytes, a `.gba` or a
+`src/core/rom_file.c` is the one way to a ROM's bytes, a `.gba`, `.nds` or a
 `.zip`:
 
 - **The member.** The end of the central directory is found in the
   file's last 64 KB, the directory read, and the first entry whose name
-  ends in `.gba` (any case, in any folder) is the ROM. A Mac's
+  ends in `.gba` or `.nds` (any case, in any folder) is the ROM. A Mac's
   `__MACOSX/` entries and `._` files are passed over. Its local header
   gives where its bytes begin.
 - **What is refused.** An encrypted member, zip64, and any method but
-  stored (0) and deflated (8). The ROM is 8 MB, far below what needs
+  stored (0) and deflated (8). Each ROM is at most 32 MiB, far below what needs
   zip64, and every zip tool deflates by default.
 - **The header first.** `rom_file_head` unpacks only the first 0xB0
-  bytes, as far as the game code at 0xAC, so a folder of other games'
-  zips is passed over as quickly as their `.gba`s. A zip with no `.gba`
+  bytes, as far as the game code at 0xAC for GBA or 0x0C for DS, so a folder of other games'
+  zips is passed over as quickly as their `.gba`s. A zip with no `.gba` or `.nds`
   in it (an archive among the downloads) is no near miss: `rom_find`
   says nothing of it.
 - **The whole ROM.** `rom_file_read` unpacks the member into the ROM's
-  8 MB as it reads the file, 4 KB at a time, so a zip costs no memory
-  beyond the ROM's own. The SHA-1 that `rom.c` checks then is the
+  buffer, 4 KB at a time. [Double Team DS](../rom/bn5-ds.md) needs
+  32 MiB for that buffer in addition to the prepared data. A loose
+  `.nds` can be read in chunks and uses less memory. The SHA-1 that `rom.c` checks then is the
   unpacked ROM's, so a zip's member is held to the same dump as a `.gba`.
   The zip's CRC32 is not checked: the SHA-1 says more.
 
@@ -53,24 +54,24 @@ zlib's, a fraction of a second for a ROM on a PC, once at a start.
 The desktops (Linux, Windows, macOS), PortMaster, the Switch, the Vita, the
 PSP, the PS4 and the PS5 all find their ROM through `rom.c`, so a zip in
 their ROM folder works there. The desktops' file choosers show `.zip`
-beside `.gba` (zenity's and kdialog's filters, Windows' open dialog).
+beside `.gba` and `.nds` (zenity's and kdialog's filters, Windows' open dialog).
 
 The New 3DS checks zipped extra ROMs with the same reader as BN6 in
 `start_3ds.c`, keeping its own order for loading them.
 
 The [browser player](../GUIDE.md#in-a-browser) stages one ZIP at a time
 in temporary memory. `cw_rom_unpack` in `src/core/rom.c` reads the first
-`.gba` and the page checks it as it would a loose file. The temporary
+`.gba` or `.nds` and the page checks it as it would a loose file. The temporary
 files go away after each attempt. Only the checked ROM goes to IndexedDB.
-For archives over 16 MiB the page asks for an extracted file to limit
+For archives over 40 MiB the page asks for an extracted file to limit
 memory use. Where Web Crypto is unavailable the engine computes the SHA-1.
 
-The Android and iOS pickers still ask for extracted `.gba` files.
+The Android and iOS pickers still ask for extracted `.gba` or `.nds` files.
 `RomLook.java` and `ios.m` check a picked file before the game sees it.
 
 ## RecompLauncher
 
-`recomplauncher.json`'s three inputs take `gba` and `zip`. The launcher
+`recomplauncher.json`'s three inputs take `gba` and `zip`. The BN5 input also takes `nds`. The launcher
 reads no game code from a zipped ROM (its scanner's own rule), so a zip
 picked there is told by the game at its start, by the SHA-1, as any file.
 
@@ -81,4 +82,4 @@ raw DEFLATE's fixed, dynamic and stored blocks, a header's worth unpacked
 and no more, a stream cut short and a reserved block type refused, junk
 of every length under the sanitizers; zips made by Python's `zipfile`
 over made-up bytes, with a deflated `.gba` behind a Mac's `._` file and a
-readme, a stored one, none, and one cut short.
+readme, stored GBA and DS members, none, and one cut short.

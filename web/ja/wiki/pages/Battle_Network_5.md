@@ -1,6 +1,6 @@
 ---
 title: ロックマンエグゼ5
-summary: 北米版エグゼ5『Team Colonel』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
+summary: 北米版エグゼ5『Team Colonel または Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,9 +8,9 @@ hatnote: このページは、あれば使えるROMと、それで加わるも�
 image: shots/bn5-oran.png
 caption: ランに現れたオラン島エリア。タイルはエグゼ5のもの
 infobox:
-  ゲーム: 北米版『Mega Man Battle Network 5: Team Colonel』（ロックマンエグゼ5 チーム オブ カーネルの北米版）
-  ゲームコード: BRKE
-  SHA-1: `5f472f78d8de2df01d5039e045c043cb40969a39`
+  ゲーム: 北米版『Mega Man Battle Network 5: Team Colonel または Double Team DS』
+  ゲームコード: BRKE / A5TE
+  SHA-1: [[ROMs|対応ROM]]
   必要か: いいえ。エグゼ6のROMだけで遊べます
   エリア: 6
   ウイルス: 25種類
@@ -20,13 +20,13 @@ infobox:
   読めない機種: [[PSP]]
   追加: {{v|0.6.0}}
 ---
-**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Team Colonel』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。なくても困りません。ROMがなければ、ランはエグゼ6だけのものになります。
+**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Team Colonel または Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。なくても困りません。ROMがなければ、ランはエグゼ6だけのものになります。
 
 日本版の『チーム オブ カーネル』『チーム オブ ブルース』には対応していません。ゲーム内の文章は北米版の英語のままなので、このページのウイルスやチップの名前も、ゲームに出るとおりの英語で書きます。
 
 ## ROM
 
-ファイルは北米版Team Colonelの、改造していないROMです。ご自身のカートリッジから吸い出したものを使ってください。ゲームはファイル名ではなく中身で見分けます：大きさ、ヘッダーのゲームコード`BRKE`、そしてSHA-1 `5f472f78d8de2df01d5039e045c043cb40969a39`。Team ProtoMan（チーム オブ ブルース）、ヨーロッパ版、日本版は、それぞれの名前を出して断ります。
+北米版のTeam Colonel（`.gba`）かDouble Team DS（`.nds`）のどちらか1本を使います。[[ROMs|対応ROM]]の表でSHA-1を確認できます。どちらでも同じエリア、バトル、チップが加わります。DS版は最大8トラックで音楽を再生し、効果音にはエグゼ6のものを使います。
 
 | 機種 | ROMの置き場所 |
 | --- | --- |

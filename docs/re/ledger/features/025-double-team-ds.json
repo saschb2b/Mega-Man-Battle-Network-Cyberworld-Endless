@@ -1,8 +1,8 @@
 {
   "name": "Double Team DS as a BN5 source",
-  "state": "blocked",
-  "now": "All 60 component reads across 15 net maps match. Only five of 432 Team Colonel recipe ranges match directly. The DS sound archive is SDAT.",
-  "left": "Full parity required before the BN5 slot opens. Verify the DS battle routines, chip records and art, songs and effects, saves and cross-edition online play.",
+  "state": "works",
+  "now": "The verified US DS cartridge fills the BN5 slot. All 454 CRC-checked sources, 424 chip parameter records and 60 net map reads match. Mixed saves, NetBattles and weekly crew battles passed.",
+  "left": "The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
   "updated": "2026-12-16",
   "link": "../rom/bn5-ds.md"
 }

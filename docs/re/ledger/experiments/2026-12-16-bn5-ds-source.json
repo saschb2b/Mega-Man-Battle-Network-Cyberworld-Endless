@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-16",
+  "name": "Double Team DS through the BN5 installers",
+  "result": "The compiled loader matched 454 CRC-checked ranges, 60 map reads and 424 chip records. All 36 music cues sounded. A mixed NetBattle and crew battle completed, and End Area resumed both ways.",
+  "meaning": "One slot can accept either verified US cartridge. Shared Arena audio rows preserve identical install bytes. Local DS presentation differs.",
+  "link": "../rom/bn5-ds.md"
+}

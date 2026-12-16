@@ -8,10 +8,9 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T20:09:22Z }
 
 # Status
 
-- [ ] [Double Team DS (USA)](../rom/bn5-ds.md) remains a research target.
-  The owner requires full parity with Team Colonel. The 15 net maps
-  match, but the battle recipes, sound and cross-edition play still
-  need proof. Only Team Colonel (USA) for GBA fills the BN5 slot.
+- [x] [Double Team DS (USA)](../rom/bn5-ds.md) supplies the same BN5
+  gameplay as Team Colonel. The DS music uses up to eight tracks and
+  Gregar supplies the effects. One picture shared by three chips differs.
 - [x] Battle Network 5: Team Colonel (USA): its map and coordinate
   tables, its maps drawn through the engine's map reader (`--atlas
   DIR:x0`: ACDC Town, Lan's room, the harbour, the net areas from 0x80).

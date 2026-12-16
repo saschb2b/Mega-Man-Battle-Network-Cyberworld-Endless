@@ -158,7 +158,7 @@ static void coordinated(NSURL *url, void (^reader)(NSURL *at)) {
 
 typedef struct { uint8_t bytes[0xB0]; int got; long size; } RomHead;
 
-/* A file's header (its game code at 0xAC) and size */
+/* A file's header (its game code at 0xAC for GBA or 0x0C for DS) and size */
 static RomHead head_of(NSURL *url) {
 	__block RomHead h = { .got = -1, .size = -1 };
 	coordinated(url, ^(NSURL *at) {
@@ -252,7 +252,7 @@ static BOOL not_here(NSURL *url) {
 
 /* The folder's files, and those of the folders directly in it, offered.
  * A quick look (at a start, or the ROM screen's every three seconds) opens
- * only an 8 MB .gba not settled before. */
+ * only a ROM of a supported size not settled before. */
 static void walk(NSURL *folder, int depth, unsigned want, NSString *dir, BOOL quick, NSMutableSet<NSString *> *seen, CWLook *l) {
 	NSArray<NSURLResourceKey> *keys = @[ NSURLIsDirectoryKey, NSURLFileSizeKey, NSURLContentModificationDateKey ];
 	NSArray<NSURL *> *items = [NSFileManager.defaultManager contentsOfDirectoryAtURL:folder includingPropertiesForKeys:keys options:0 error:nil];
@@ -289,7 +289,7 @@ static CWLook *look_in(NSURL *folder, NSString *where, unsigned want, NSString *
 	NSUInteger before = seen.count;
 	coordinated(folder, ^(NSURL *at) { walk(at, 1, want, dir, quick, seen, l); });
 	if (seen.count != before) [prefs setObject:(seen.count > 400 ? @[] : seen.allObjects) forKey:kSeen];
-	NSLog(@"ROM look in %@: %d .gba, kept %u, refused %@, %lu in iCloud", where, l.gba, l.kept, l.refused, (unsigned long)l.cloud.count);
+	NSLog(@"ROM look in %@: %d ROMs, kept %u, refused %@, %lu in iCloud", where, l.gba, l.kept, l.refused, (unsigned long)l.cloud.count);
 	return l;
 }
 
@@ -306,11 +306,11 @@ static NSString *words(CWLook *l, BOOL sent) {
 		[s appendFormat:@"\n%@", r];
 		++shown;
 	}
-	if (l.refused.count > shown) [s appendFormat:@"\nand %lu more .gba files.", (unsigned long)(l.refused.count - shown)];
+	if (l.refused.count > shown) [s appendFormat:@"\nand %lu more ROM files.", (unsigned long)(l.refused.count - shown)];
 	for (NSUInteger k = 0; k < l.zipped.count && k < 2; ++k) [s appendFormat:@"\n%@ is zipped: unzip it first.", l.zipped[k]];
 	if (l.cloud.count == 1) [s appendFormat:@"\n%@ is in iCloud, not on this phone yet: %@", l.cloud[0].lastPathComponent,
 		sent ? @"downloading it. This screen looks again by itself." : @"download it in Files first."];
-	else if (l.cloud.count) [s appendFormat:@"\n%lu .gba files are in iCloud, not on this phone yet: %@", (unsigned long)l.cloud.count,
+	else if (l.cloud.count) [s appendFormat:@"\n%lu ROM files are in iCloud, not on this phone yet: %@", (unsigned long)l.cloud.count,
 		sent ? @"downloading them. This screen looks again by itself." : @"download BN6's in Files first."];
 	for (int i = 1; i < KNOWN; ++i)
 		if ((l.kept | l.had) & (1u << i)) [s appendFormat:@"\n%s is kept, for when BN6 is here.", known_rom(i).tag];
@@ -423,7 +423,7 @@ static int picked;   /* (ios_pick_result) */
 		 * cartridges. Unrelated files in a library stay quiet. */
 		BOOL mixed = l.files && l.kept && (l.refused.count || l.zipped.count);
 		if (mixed) {
-			NSString *reason = l.refused.firstObject ?: [@"Extract the .gba first. " stringByAppendingString:l.zipped.firstObject];
+			NSString *reason = l.refused.firstObject ?: [@"Extract the ROM first. " stringByAppendingString:l.zipped.firstObject];
 			to_c(reason, pick_msg, sizeof pick_msg);
 		} else {
 			to_c(l.kept & IOS_ROM_BN6 ? took_words(l) : words(l, fetching), pick_msg, sizeof pick_msg);
