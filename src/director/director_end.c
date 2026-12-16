@@ -52,6 +52,10 @@ void end_run(void) {
 	programs_from_game();
 	/* (a dive of the week's net opens nothing: its own profile's, weekly.h) */
 	bool dive = weekly_on();
+	if (!dive && !profile_run_seeded() && run.mode == RUN_ENDLESS) {
+		profile.echo_depth = run_reached() <= UINT16_MAX ? (uint16_t)run_reached() : 0;
+		profile.echo_face = D.echo.face;
+	}
 	/* (nor a typed seed's run: docs/game/meta/seeded-runs.md) */
 	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(false);
 	profile_record_run();

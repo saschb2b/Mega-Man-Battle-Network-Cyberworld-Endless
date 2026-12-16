@@ -71,8 +71,8 @@
 /* A number door of the layer was answered wrong, and sealed (issue #47). */
 #define LAYER_NUMBER_SEALED_FLAG 0x1466
 /* The layer's flame of darkness gave its DarkChip, and left (docs/game/meta/darkchips.md,
- * DarkChips). (0x1467-0x1469 free: the draft's fit flags, gone with
- * the words after its pick) */
+ * DarkChips). (0x1467-0x1469 now hold the kind of reward pick,
+ * reward_pick.h.) */
 #define LAYER_DARK_TAKEN_FLAG  0x146D
 /* The layer's Server was beaten: its talk opens its pick of three (the
  * director sets it as the battle is won), and the pick gave its chip
@@ -83,6 +83,9 @@
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
 #define LAYER_COPY_TAKEN_FLAG   0x147B
+/* A normal first layer can never also be a Glitch layer. Borrow its
+ * copy flag just while asking whether to switch escorts. */
+#define LAYER_ECHO_FLAG         LAYER_COPY_WON_FLAG
 /* A tournament on the layer (docs/game/tournament.md): entered at its
  * Mr.Prog (the checkpoint taken then keeps it: a CONTINUE comes back into
  * it, round 1 again), and over, won or lost: one try. Cleared as a layer

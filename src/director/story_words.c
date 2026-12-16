@@ -162,6 +162,8 @@ void arrival_words(void) {
 		else first_dive(area);
 		weekly_intro_mark();
 	}
+	else if (echo_signature() >= 0)
+		echo_arrival_words();
 	else if (first_of_act && (run.depth - 1) % CYCLE_LAYERS == 0)
 		snprintf(D.beat, sizeof D.beat, "@D Lan,it's Dad! The Endless Net just rebuilt itself!|@D Same areas,but stronger data. It's Net V%d now.|"
 			"@L Stronger,huh? Bring it on!", net_version());
@@ -184,7 +186,8 @@ void arrival_words(void) {
  * no arc, an older net's area named as one (docs/multirom/one-net.md, the
  * telegraph) */
 static const char *nets_card(int biome) {
-	int signature = loot_arc_signature(run.depth, biome);
+	int signature = echo_signature();
+	if (signature < 0) signature = loot_arc_signature(run.depth, biome);
 	if (signature >= 0) {
 		static char line[40];
 		char name[24];
@@ -326,6 +329,9 @@ const char *den_call_words(void) {
 		? "@D Lan,MegaMan! You did it!|@D It's deleted... But the Net!|@D It's rebuilding itself!|@M It copied our battle too,Lan.|"
 		  "@M Next time,it'll be stronger.|@L Then so will we!"
 		: "@D Well done,you two!|@D The Net's rebuilding again...|@L We'll be ready for it!";
+	if (echo_core())
+		call = "@D The Net's rebuilding again...|@D Wait,Lan! A signal from the core!|"
+			"@M Lan...? Are you still there?|@L I'm right here!|@L Come on,you two! Let's go!";
 	const char *beast = powers_den_text(run.depth);
 	snprintf(words, sizeof words, "%s%s%s", call, beast ? "|" : "", beast ? beast : "");
 	return words;

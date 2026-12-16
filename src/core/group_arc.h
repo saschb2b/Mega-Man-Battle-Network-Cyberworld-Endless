@@ -69,4 +69,16 @@ int group_arc_depth(int depth);
  * family can be a signature. */
 bool group_arc_make(const GroupFam *pool, int n, const ArcRules *r, uint32_t roll, GroupArc *out);
 
+/* The first act of a rebuilt Net. Both pairs keep the very same rear
+ * attacker. Only the escort changes. Indices into the current pool are
+ * transient, never part of a checkpoint. */
+typedef struct {
+	GroupFill alone, pair[2], last;
+} Rebuild;
+
+/* Prefer a family actually met on the last descent. The whole fork is
+ * chosen before the opening battle. False leaves the usual arc intact. */
+bool group_rebuild(const GroupFam *pool, int n, int depth, unsigned nets, uint32_t seed, FamilyMask met, Rebuild *out);
+int group_rebuild_band(int depth);
+
 #endif

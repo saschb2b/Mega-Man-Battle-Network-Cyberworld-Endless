@@ -387,6 +387,7 @@ static void overlays_draw(void) {
 	TIMED("duel", director_draw_duel());
 	TIMED("opbattle", director_draw_op_battle());
 	TIMED("board", director_draw_board());
+	TIMED("echo", director_draw_echo());
 	TIMED("tent", director_draw_tent());
 	TIMED("dev tools", devtools_draw());
 	TIMED("visit", online_visit_draw());

@@ -220,6 +220,7 @@ void roll_encounter(void) {
 	glitch_battle(&depth, &mixed);
 	loot_groups_always = dev.group > 0 ? 1 + dev.group : dev.groups || mixed;
 	Encounter e = loot_random_battle(depth, run.biome, encounter_kind(D.battles), run.layer_seed, D.battles);
+	echo_encounter(&e);
 	if (dev.gem) loot_add_gem(&e);
 	if (e.arc_beat && emu_debug_on()) {
 		static int said = -1;
@@ -466,6 +467,7 @@ static bool build_layer(void) {
 	crosstalk_begin();
 
 	D.battles = 0;
+	echo_begin();
 	roll_encounter();
 	D.start_x = D.objs.start_x;
 	D.start_y = D.objs.start_y;
@@ -534,6 +536,7 @@ bool new_layer(bool leaving) {
 void forget_heard(void) { D.heard_act = D.dealer_act = 0; D.mail_quiet = false; D.mail_due = 0; }
 
 bool director_start_run(void) {
+	D.echo = (EchoNote){ 0 };
 	director_start_seen();
 	drop_events();
 	dark_new_run(run.seed);
@@ -578,6 +581,7 @@ bool director_start_run(void) {
 }
 
 bool director_start_layer(void) {
+	if (run.depth == 1) D.echo = (EchoNote){ 0 };
 	director_start_seen();
 	drop_events();
 	off_board_forget();

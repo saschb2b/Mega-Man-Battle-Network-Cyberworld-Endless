@@ -397,6 +397,7 @@ quit found the run in, told from the state as a player sees it:
 | **box**: a chat box, a shop, the PET, a reward's pick open | the run as it stood on the last frame MegaMan was free before it opened (the held set) | each line as it was at some moment between the map and the quit: what the box gave may be given again, nothing older is lost |
 | **battle**: a battle under way, to its RESULT | nothing new | the last checkpoint saved, on this layer: the battle is not kept, and neither is what was won since that checkpoint |
 | **guardian**: his staging, his fight and his end, to his Guardian Data | nothing new | the last checkpoint saved: the arena's door, or the Guardian Data once it stands |
+| **guardian** during [the opening pan](../game/bosses/sequence.md), `quit here` with `data taken` (7/4) | the pick already taken | The same layer, HP, funds and ScrtData as at the quit. The same guardian is done, the data taken and the exit pad open. |
 | **home**: in the town | nothing new | the last checkpoint saved: Lan's HP's or the PET's Save's; before the HP's, the layer left, at its Guardian Data |
 
 and after every CONTINUE the game goes on: MegaMan is free within 900
@@ -620,6 +621,7 @@ there are:
 
 | The state says | Where | Written by |
 | --- | --- | --- |
+| `echo` (none, trace, near, together, stop, step or core), `echosteps` (samples kept), `echosignal` (none, broken, ask, lost, front or ground), `echoescorts` (the two possible escorts) | [The last command](../game/progression/structure.md#the-last-command) on the main path | `director_echo.c` through `extras_describe.c` |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchsignal N` (the strength by stage and distance from the copy, 0-100, zero once settled), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
 | `bracket none` (no tournament on this layer), `waiting` (its Mr.Prog stands, not entered), `asking` (his question open), `study` (its projector checked: BN4's bracket shown, nothing entered), `entered` (the Yes, the run being saved), `screen` (BN4's, off the map), `round` (one under way: its card, its battle), `won` or `lost`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `rank N` (0 The Den Battle Tournament to 3 the Free Tournament), `tourneyswon N` (the run's), in a round's battle `roundhp N`; a battle's `battle tourney` | a layer | `tourney_describe`, `tourney.c`; `battle_state.c` |

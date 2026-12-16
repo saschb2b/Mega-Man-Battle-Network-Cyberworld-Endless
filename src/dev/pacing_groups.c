@@ -11,6 +11,7 @@
 #include "groups.h"
 #include "guardians.h"
 #include "loot.h"
+#include "net.h"
 #include "pacing.h"
 #include "game.h"
 #include "rom.h"
@@ -321,6 +322,53 @@ static int arcs_apart_report(FILE *out) {
 	return apart;
 }
 
+/* Check the encounters the player will actually face on either answer,
+ * including the field, the single shared prize and the easy opening. */
+static int rebuild_over(const Rebuild *p, int beat, bool swap) {
+	Encounter e = { .biome = run.biome };
+	group_rebuild_battle(p, swap, beat, &e);
+	int d = beat ? group_rebuild_band(run.depth) : run.depth;
+	GroupLimits l = group_limits_kind(d, 2, group_nets(), beat ? GROUP_PLAIN : GROUP_EASED);
+	int hp, hit, pressure, cost;
+	measure(&e, &hp, &hit, &pressure, &cost);
+	if (!beat && (e.nobj != 1 || (e.obj[0].kind >> 4) != FIELD_GEM)) return 1;
+	if (beat == ARC_PAIR && e.nfoes != 2) return 1;
+	return (beat && hp < l.band.lo) || hp > l.band.hi || hit > l.band.cap || pressure < 0 || pressure > l.pressure || cost > l.cost ||
+		misplaced(&e) || !e.signature;
+}
+
+static int rebuilds(FILE *out, int first) {
+	Run saved = run;
+	const GroupFam *pool;
+	int n = group_pool(&pool), made = 0, over = 0, hp[ARCS], other[ARCS];
+	for (int k = 0; k < ARCS; ++k) {
+		run.seed = 0xA7C5u + (uint32_t)k * 2654435761u;
+		run.biome = BIOME_CENTRAL;
+		Rebuild p;
+		FamilyMask met = FAMILY_MASK_NONE;
+		GroupArc old;
+		if (group_arc_at(run.seed, first - 3, BIOME_GRAVEYARD, &old)) {
+			family_mask_add(&met, pool[old.signature].family);
+			family_mask_add(&met, pool[old.partner].family);
+		}
+		if (!group_rebuild(pool, n, first, group_nets(), run.seed, met, &p)) continue;
+		hp[made] = p.pair[0].hp;
+		other[made++] = p.pair[1].hp;
+		for (int beat = 0; beat < ARC_BEATS; ++beat) {
+			run.depth = first + beat;
+			run.layer_seed = run_layer_seed(run.depth, LAYER_NORMAL);
+			over += rebuild_over(&p, beat, false);
+			if (beat == ARC_PAIR) over += rebuild_over(&p, beat, true);
+		}
+	}
+	run = saved;
+	qsort(hp, made, sizeof *hp, cmp_int);
+	qsort(other, made, sizeof *other, cmp_int);
+	fprintf(out, "  rebuilt Net at %d: %d of %d forks, median pair HP %d / %d, %d over limits%s\n", first, made, ARCS,
+		made ? hp[made / 2] : 0, made ? other[made / 2] : 0, over, over || !made ? "  OVER" : "");
+	return over + !made;
+}
+
 int pacing_arcs_report(FILE *out) {
 	int flagged = 0;
 	fprintf(out, "\nThe acts' arcs (group_arc.h; every run's, --dev noarc without): %d runs' arcs an act's area, by their seeds. How\n"
@@ -334,5 +382,7 @@ int pacing_arcs_report(FILE *out) {
 	}
 	flagged += arcs(out, 0, 1, BIOME_CENTRAL) + arcs(out, 3, 1, BIOME_SKY);
 	flagged += arcs_apart_report(out);
+	flagged += rebuilds(out, CYCLE_LAYERS + 1);
+	flagged += rebuilds(out, 2 * CYCLE_LAYERS + 1);
 	return flagged;
 }

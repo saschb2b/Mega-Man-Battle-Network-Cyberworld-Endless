@@ -125,6 +125,7 @@ _Static_assert(offsetof(Profile, look_find_run) == 1144 && offsetof(Profile, loo
 	offsetof(Profile, looks_mailed) == 1151, "Profile.look_find_run save layout changed");
 _Static_assert(offsetof(Profile, last_seed) == 1664 && offsetof(Profile, seeded_run) == 1668 && offsetof(Profile, seeded_on) == 1672,
 	"Profile.last_seed save layout changed");
+_Static_assert(offsetof(Profile, echo_face) == 1673 && offsetof(Profile, echo_depth) == 1674, "Profile echo save offsets changed");
 _Static_assert(offsetof(Profile, looks_unseen) == 1676, "Profile.looks_unseen save offset changed");
 _Static_assert(offsetof(Profile, lab_realop_on) == 1680 && offsetof(Profile, realop_open) == 1681 && offsetof(Profile, realop_wins) == 1682 &&
 	offsetof(Profile, realop_best) == 1683, "Profile.lab_realop_on save layout changed");

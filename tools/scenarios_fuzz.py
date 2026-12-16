@@ -27,7 +27,8 @@ start the search from):
   box       a chat box, a shop or the PET open: the run as it stood before
             it opened, each line as it was at some moment since the map
   battle    a battle under way: the last checkpoint saved, on this layer
-  guardian  a guardian's fight and his end: the last checkpoint saved
+  guardian  a guardian's fight and his end: the last checkpoint saved,
+            or the earned pick and open exit during the opening pan
   home      in the town: the last checkpoint saved
 
 and after every CONTINUE the game goes on: MegaMan free within FREE
@@ -155,6 +156,13 @@ def judge(kind, kept, found, saved, before):
     the state at the quit in situation `kind`, `found` the state after the
     CONTINUE, `saved` the states around the last checkpoint, `before` those
     since the map."""
+    # A quit during the opening pan keeps the pick. boss_resume skips
+    # the rest of the pan, even if the barrier was still down (7/4).
+    if kind == 'guardian' and kept.get('quit') == 'here' and kept.get('staging') == 'opening' and kept.get('data') == 'taken':
+        name = kept['guardian'].rsplit(' ', 1)[0]
+        want = dict(kept, guardian=name + ' done', exitpad='open')
+        return [f'{w} {want.get(w)} expected after the opening, {found.get(w)} found'
+                for w in WORDS + ('where', 'data', 'exitpad') if want.get(w) != found.get(w)]
     out = []
     # (the last checkpoint of a guardian's end or the town may be the layer's, or the town's)
     wheres = [s.get('where') for s in saved] if kind in ('guardian', 'home') else [kept.get('where')]

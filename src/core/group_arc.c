@@ -132,3 +132,60 @@ bool group_arc_make(const GroupFam *pool, int n, const ArcRules *r, uint32_t rol
 	}
 	return true;
 }
+
+/* A rebuilt Net's first pair takes the Undernet's limits, then the
+ * Graveyard's from the next rebuild on. A higher floor can empty the
+ * two-family pool, especially with just one ROM. */
+int group_rebuild_band(int depth) { return pacing_loop(depth) == 1 ? 14 : 17; }
+
+typedef struct {
+	const GroupFam *pool;
+	int n;
+	GroupLimits easy, full;
+	FamilyMask met;
+	uint32_t roll, best;
+	int score;
+	GroupFill wall, alone;
+	Rebuild *plan;
+} Match;
+
+/* "Held ground" and "wall and artillery" both put their rear family
+ * second. Keep its exact version and prefer two comparably costly fights.
+ * Break ties by seed without advancing the run's random stream. */
+static void match_ground(const GroupFill *g, void *ctx) {
+	Match *m = ctx;
+	const GroupFill *w = &m->wall;
+	if (g->fam[1] != w->fam[1] || g->ver[1] != w->ver[1] || g->fam[0] == w->fam[0]) return;
+	int score = family_mask_has(m->met, m->pool[g->fam[1]].family) ? 4 : 0;
+	if (family_mask_has(m->met, m->pool[w->fam[0]].family) || family_mask_has(m->met, m->pool[g->fam[0]].family)) score += 2;
+	int diff = w->cost - g->cost;
+	if (diff >= -100 && diff <= 100) ++score;
+	uint32_t h = mix(m->roll ^ (uint32_t)w->fam[0] << 16 ^ (uint32_t)g->fam[0] << 8 ^ (uint32_t)g->fam[1]);
+	if (score < m->score || (score == m->score && h <= m->best)) return;
+	m->score = score;
+	m->best = h;
+	m->plan->alone = m->alone;
+	m->plan->pair[0] = *w;
+	m->plan->pair[1] = *g;
+}
+
+static void match_wall(const GroupFill *g, void *ctx) {
+	Match *m = ctx;
+	if (!alone(m->pool, g->fam[1], &m->easy, &m->alone)) return;
+	m->wall = *g;
+	group_fillings_with(m->pool, m->n, &m->full, GROUP_HELD_GROUND, g->fam[1], match_ground, m);
+}
+
+bool group_rebuild(const GroupFam *pool, int n, int depth, unsigned nets, uint32_t seed, FamilyMask met, Rebuild *out) {
+	int loop = pacing_loop(depth);
+	if (loop < 1 || pacing_act(depth) != 0 || n <= 0 || n > GROUP_POOL_MAX) return false;
+	Match m = { .pool = pool, .n = n, .met = met, .score = -1, .plan = out, .roll = mix(seed ^ (uint32_t)loop * 0x52454344u) };
+	m.full = group_limits(group_rebuild_band(depth), 2, nets);
+	m.easy = group_limits_kind(group_arc_depth(depth), 2, nets, GROUP_EASED);
+	group_fillings(pool, n, &m.full, GROUP_WALL, match_wall, &m);
+	if (m.score < 0) return false;
+	int sig = out->alone.fam[0];
+	Seek last = { 3, sig, -1, -1, 0, false, 0, { 0 } };
+	if (!seek_one(pool, n, &m.full, last, m.roll, &out->last)) out->last = out->pair[0];
+	return true;
+}
