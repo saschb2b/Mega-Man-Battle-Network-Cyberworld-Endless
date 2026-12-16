@@ -759,7 +759,10 @@ family, falling back to the original pair. With no match, the usual arc
 stands. No promise of a particular returning virus depends on an
 encounter the player might have skipped.
 
-`build.py pacing` checks both choices, the lone attacker with its data
+Protecting the data lets the other MegaMan take the wall and leaves
+the held ground pair here. A broken signal leaves the wall here.
+
+`build.py pacing` checks both pairs, the lone attacker with its data
 and the third formation across 200 seeds for each of the first two
 rebuilds. It reads HP, hardest hit, pressure, cost and starting panels
 back from the battles it makes.

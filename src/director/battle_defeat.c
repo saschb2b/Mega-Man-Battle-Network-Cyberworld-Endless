@@ -179,6 +179,7 @@ void defeat_record(bool won) {
 	if (!navi && D.lost_duel) navi = PROTOMAN_NAVI;
 	title_end.kind = W.kind ? W.kind : current_kind(navi);
 	title_end.navi = navi;
+	title_end.foe_id = W.name_id;
 	if (W.name_id > 0) enemy_name(W.name_id, title_end.foe_name, sizeof title_end.foe_name);
 	if (!title_end.foe_name[0] && navi) snprintf(title_end.foe_name, sizeof title_end.foe_name, "%s", guardian(navi)->name);
 	title_end.foe_hp = W.foe_hp;

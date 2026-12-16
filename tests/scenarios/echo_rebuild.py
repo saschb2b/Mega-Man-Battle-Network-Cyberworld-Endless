@@ -1,7 +1,6 @@
-"""On the first rebuilt Net a real green Mystery Data carries Lan's
-call. Its fate determines whether we can switch escorts. The same
-back-row attacker comes either way. Quitting with the question open
-keeps it due, quitting after the answer keeps the choice."""
+"""Protect the signal and the two MegaMen cover each other. A separate
+call at the depth of a real deletion can change the copied battle.
+A loan belongs to this run alone, even across a quit on either side."""
 
 START = '--scene emu --seed 3 --run-depth 20 --dev quiet,god'
 ARRIVE = [('do', 'wait 130; mash A 560; wait 30'), ('repeat', 'mash A 60; wait 30', 'chat=closed'),
@@ -10,8 +9,6 @@ OPEN = [*ARRIVE, ('expect', 'echo=trace'), ('do', 'battle'), ('until', 'phase=cu
         ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>5', 600)]
 WIN = [('do', 'hold SELECT 4; hold SELECT+R 4; wait 6; ' + 'press DOWN; ' * 4 + 'press A; wait 60'),
        ('until', 'phase=results', 600)]
-ASK = [('repeat', 'press A; wait 14', 'choice=2/2', 80), ('expect', 'echosignal=ask'),
-       ('expect', 'echopath=right'), ('expect', 'echoface=normal')]
 CONTINUE = [
     ('restart', '--scene title --dev quiet,god'),
     ('repeat', 'press START; wait 40', 'title=menu'),
@@ -32,6 +29,25 @@ def pair(signal, escort):
     ]
 
 
+LOSS = '--scene emu --seed 1 --run-depth 2 --dev fragile'
+DELETED = [
+    *ARRIVE, ('expect', 'echo=none'), ('do', 'foes 01@52 01@41 01@63'),
+    ('until', 'phase=custom', 1200),
+    ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+    ('until', 'doing=gameover|scene=title', 3000),
+    ('repeat', 'press A; wait 60', 'scene=title', 30), ('expect', 'ended=deleted'),
+]
+OFFER = [('repeat', 'press A; wait 14', 'choice=2/2', 100),
+         ('expect', 'lastloss=2'), ('expect', 'rescue=offer'), ('expect', 'hp=100/100')]
+MEMORY = [*DELETED, ('restart', '--scene emu --seed 3 --run-depth 2 --dev quiet'), *OFFER]
+RESUME = [('restart', '--scene title --dev quiet'), *CONTINUE[1:]]
+GIVE = [('do', 'press LEFT; press A; wait 80'), ('until', 'rescue=saved', 900),
+        ('expect', 'loan=25'), ('expect', 'hp=75/100')]
+NEXT = [('do', 'by exit; wait 60'), ('until', 'layer=3', 900), *ARRIVE]
+HIT = [('do', 'foes 01@52'), ('until', 'phase=custom', 1200),
+       ('do', 'wait 90; press START; wait 10; press A'), ('until', 'phase=fight', 900)]
+
+
 # Clear the other battles for the long walk. The escort checks above
 # leave their actual HP intact, so the two tests use separate runs.
 MANY = {
@@ -40,7 +56,7 @@ MANY = {
         ('expect', 'echovoice=recorded'), ('expect', 'chat=open'), ('expect', 'echoface=copy'),
         ('do', 'press A; wait 90'), ('expect', 'echoface=copy'),  # Lan on the recording
         ('repeat', 'press A; wait 14', 'echovoice=live', 20),
-        ('expect', 'echoface=normal'), ('expect', 'echopath=none'), *ARRIVE, ('expect', 'echovoice=none'),
+        ('expect', 'echoface=normal'), *ARRIVE, ('expect', 'echovoice=none'),
     ]),
     'promise': dict(START=START.replace('depth 20', 'depth 22'), STEPS=[
         ('until', 'echovoice=recorded', 1200), ('expect', 'echo=together'),
@@ -56,15 +72,39 @@ MANY = {
         ('repeat', 'press A; wait 14', 'echoface=normal', 12), ('expect', 'chat=open'), *ARRIVE,
         ('expect', 'echovoice=none'),
     ]),
-    'memory': dict(START='--scene emu --seed 1 --run-depth 2 --dev fragile', STEPS=[
-        *ARRIVE, ('expect', 'echo=none'), ('do', 'foes 01@52 01@41 01@63'),
-        ('until', 'phase=custom', 1200),
-        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
-        ('until', 'doing=gameover|scene=title', 3000),
-        ('repeat', 'press A; wait 60', 'scene=title', 30), ('expect', 'ended=deleted'),
-        ('restart', '--scene emu --seed 3 --run-depth 2 --dev quiet'), *ARRIVE,
-        ('expect', 'echo=stop'), ('expect', 'echosteps=0'), ('expect', 'echosignal=none'),
-        ('do', 'by exit; wait 60'), ('until', 'layer=3', 900), ('expect', 'echo=step'),
+    'memory': dict(START=LOSS, STEPS=[
+        *MEMORY, *RESUME, *OFFER, *GIVE, *RESUME, *ARRIVE,
+        ('expect', 'rescue=saved'), ('expect', 'loan=25'), ('expect', 'hp=75/100'),
+        *NEXT, ('expect', 'echo=step'), ('expect', 'rescue=beyond'), ('expect', 'loan=25'),
+        # Losing ten leaves room for 35, short of the entire 38.
+        *HIT, ('until', 'hp<75', 900), *WIN, *ARRIVE,
+        ('expect', 'hp=65/100'), ('expect', 'rescue=beyond'), ('expect', 'loan=25'),
+        *HIT, ('until', 'hp<65', 900), ('do', 'wipe'), *WIN[1:], ('repeat', 'press A; wait 12', 'rescue=returned', 100),
+        ('expect', 'hp=93/100'), ('expect', 'loan=0'), *RESUME, *ARRIVE,
+        ('expect', 'rescue=returned'), ('expect', 'hp=93/100'), ('expect', 'loan=0'),
+    ]),
+    'growth': dict(START=LOSS, STEPS=[
+        *MEMORY, *GIVE, *ARRIVE, *NEXT,
+        # Keep the loan and raise the maximum before we need help.
+        ('restart', '--scene title --dev quiet,hp=200/75'), *CONTINUE[1:], *ARRIVE,
+        ('expect', 'hp=75/200'), ('expect', 'rescue=beyond'), ('expect', 'loan=25'),
+        *HIT, ('until', 'hp<75', 900), *WIN, *ARRIVE,
+        ('expect', 'hp=115/200'), ('expect', 'rescue=returned'), ('expect', 'loan=0'),
+    ]),
+    'nest-loss': dict(START=LOSS.replace('depth 2', 'depth 19'), STEPS=[
+        *DELETED,
+        ('restart', '--scene emu --seed 3 --run-depth 18 --dev quiet'), *ARRIVE,
+        ('expect', 'lastloss=19'), ('expect', 'rescue=none'), ('expect', 'echo=none'),
+        ('restart', '--scene emu --seed 3 --run-depth 19 --dev quiet'),
+        ('repeat', 'press A; wait 14', 'choice=2/2', 120), ('expect', 'lastloss=19'),
+        ('expect', 'rescue=offer'), ('expect', 'navis=0'),
+        ('do', 'press B; mash A 360; wait 30'), ('expect', 'rescue=closed'),
+        ('expect', 'hp=100/100'), ('expect', 'loan=0'),
+    ]),
+    'decline': dict(START=LOSS, STEPS=[
+        *MEMORY, ('do', 'press A; mash A 250; wait 30'), ('expect', 'rescue=closed'),
+        ('expect', 'loan=0'), ('expect', 'hp=100/100'), *NEXT,
+        ('expect', 'rescue=closed'), ('expect', 'echo=none'),
     ]),
     'gentle': dict(START=START + ' --setup endless,0,0,4', STEPS=[
         *ARRIVE, ('expect', 'echo=none'), ('expect', 'echosignal=none'),
@@ -76,19 +116,13 @@ MANY = {
                          ('expect', 'echosteps=24'), ('expect', 'echo=trace'),
                          ('until', 'layer=21', 9000), ('expect', 'echo=near'),
                          ('until', 'layer=22', 9000), ('expect', 'echo=together')]),
-    'stay': dict(START=START, STEPS=[
+    'cover': dict(START=START, STEPS=[
         *OPEN, *WIN, ('repeat', 'press A; wait 14', 'echoface=copy', 80),
-        ('repeat', 'press A; wait 14', 'echoface=normal', 12),  # Lan asks how long
-        ('repeat', 'press A; wait 14', 'echoface=copy', 12),    # the copy replies
-        ('repeat', 'press A; wait 14', 'echoface=normal', 12),  # MegaMan, same face
-        ('expect', 'echopath=none'), *ASK, ('do', 'press A; wait 60'), *pair('front', 'PlsBulb3'),
-    ]),
-    'switch': dict(START=START, STEPS=[
-        *OPEN, *WIN, *ASK, *CONTINUE, *ASK,
-        ('do', 'press LEFT; wait 15'), ('expect', 'echopath=left'), ('expect', 'echosignal=ask'),
-        ('do', 'press RIGHT; wait 15'), ('expect', 'echopath=right'), ('expect', 'echosignal=ask'),
-        ('do', 'press LEFT; press A; wait 60'), ('until', 'held=none', 600),
-        ('expect', 'echopath=none'), ('expect', 'echosignal=ground'),
+        ('expect', 'echosignal=ground'),
+        ('repeat', 'press A; wait 14', 'echoface=normal', 12),
+        ('repeat', 'press A; wait 14', 'echoface=copy', 12),
+        ('repeat', 'press A; wait 14', 'echoface=normal', 12),
+        ('do', 'mash A 500; wait 45'), ('expect', 'chat=closed'),
         *CONTINUE, *pair('ground', 'Cateen'),
     ]),
     'break': dict(START=START, STEPS=[

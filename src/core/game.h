@@ -113,6 +113,7 @@ enum {
 typedef struct {
 	int kind;                  /* END_* */
 	int navi;                  /* guardian/boss/duel navi index (guardians.h), 0 none */
+	int foe_id;                /* the battle name's ID, 0 if unknown */
 	char foe_name[24];         /* primary culprit's battle name ("Bass", "HeatManEX", "Piranha2") */
 	char area[32];             /* clean area name ("Undernet", "Robot Control Comp") */
 	int foe_hp, foe_max_hp;    /* culprit's HP left and max HP at deletion, 0 unknown */

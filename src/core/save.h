@@ -230,7 +230,7 @@ typedef struct {
 	uint32_t seeded_run;
 	uint8_t seeded_on;
 	/* In the three bytes previously reserved here. The last personal
-	 * Endless loss leaves a facing and a depth for its silent echo. */
+	 * Endless loss leaves a facing and a depth for its echo. */
 	uint8_t echo_face;
 	uint16_t echo_depth;
 	/* the palettes owned not yet seen on the colours screen (issue #998,
@@ -259,6 +259,9 @@ typedef struct {
 	uint16_t snow_year;             /* last December Lan remarked on his shorts, formerly game_pad */
 	uint16_t story_best[3], story_round[3];  /* manor, castle and school, in that order */
 	uint16_t trip_best[3], trip_round[3];    /* pinball, lunch and bounce, appended for old profiles */
+	/* The last personal Endless loss, from the same observation as the
+	 * defeat summary. No picture or name stored. Older records read 0. */
+	uint16_t echo_foe, echo_hp;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

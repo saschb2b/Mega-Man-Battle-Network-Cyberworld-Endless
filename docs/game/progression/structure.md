@@ -484,19 +484,22 @@ and can never block the walk.
   [Lan's HP](../../world/home/lans-hp.md), down to Lan asking if MegaMan
   is ready. The projection replays the player's turns and pauses on a
   piece of the pink pad. At the page turn the image splits. Neither of
-  them spoke. A green glint hangs between them. Dad reads the two paths.
+  them spoke. MegaMan sees a virus in the other one's path and calls
+  out. He can't get through. The signal is in the green Mystery Data.
 - **The reply.** The first ordinary fight puts a lone attacker on plain
   panels with one piece of green [Mystery Data](../../rom/battle.md).
   Win with the data intact and the other MegaMan can finally answer
-  Lan's question. The line joins up. When Lan can ask him to switch, the
-  copy turns with the cursor, a step ahead of the decision. Only the
-  answer sends him off. No keeps the original path. Losing the data or
-  fleeing cuts the reply short and leaves the same fight ahead as No,
-  with no question. The data pays its usual bonus. The call adds none.
-- **Layer 21.** The first ordinary battle pairs a stronger version of
-  that family with a guard. Switch, and the same attacker has an escort
-  that changes panels instead. The projection follows the player's walk
-  24 frames behind. A side route keeps its own battles.
+  Lan's question. Both MegaMen shout the same warning. MegaMan thinks
+  the Net is repeating his words again until the other one names a
+  different virus, the one on *his* path. They cover each other.
+  Losing the data or fleeing cuts the warning short. The data pays its
+  usual bonus. The call adds none.
+- **Layer 21.** A stronger version of that attacker has a guard.
+  When the two heard each other, the other MegaMan takes the guard and
+  we face the one that changes panels. If the line broke, we meet the
+  guard and MegaMan finally understands the warning. The projection
+  follows the player's walk 24 frames behind. Side routes keep their
+  own battles.
 - **Layer 22.** The delay falls to six frames. The other MegaMan asks if
   he can come home too. He turns to hear Lan's promise, even if the data
   broke or the player got here without a virus fight. A first ordinary
@@ -511,8 +514,8 @@ and can never block the walk.
 The two conversations share their lines with the places the Net copied.
 The game's chat script marks the pages on the other line and clears the
 mark on the page turn. The projection follows that mark however long
-the player takes to read. The mark is free again when the question
-opens. Only the answer goes into the checkpoint.
+the player takes to read. Saving the data is the decision. There is
+no second question about which fight to take.
 
 The portrait tells who is speaking. The Net plays both sides of a
 recording in cool colours with faint scanlines. In a live conversation
@@ -521,11 +524,47 @@ the first face has its usual colours and the second carries the lines.
 The game still animates the face. The effect stays inside its 40 by 48
 pixels, before [screen colour and blending](../../engine/lcd.md).
 
+The break in the map runs between the two figures. Bands of the same
+map slip sideways on the far side. Fragments travel in opposite
+directions along the edges. The green glint in the break is the data
+they need to save. As HP crosses, the edges turn green and the pulse
+breaks into small pluses over the one it reaches. The picture changes
+only above the dialogue and clear of the HP plate. Both figures keep
+their positions and the map beneath them stays playable.
+
 The [encounter rules](encounter-groups.md#the-pair-after-a-rebuild) apply
 to the first act after each Nest on the main path of a personal Endless
 run. The short Net, the week's dive, typed seeds and Gentle keep their
-fights. The last personal Endless loss can also leave a silent figure by
-the exit at the depth reached, then one step on the next layer. The
-current walk takes precedence where both would appear. Only the depth
-and facing pass between runs. The [checkpoint](../../engine/saves.md)
-keeps the rest within the run.
+fights.
+
+### The fight he lost
+
+The Net copied a moment before deletion, too. The owner's call is to
+let two personal Endless runs touch at the exact depth of the last loss.
+Without a loss, the first rebuild introduces the other MegaMan. An early
+loss can send a distress call before then. If the depths coincide, the
+two finish their first exchange before the distress call. A dark layer
+waits until its mission ends.
+
+- The signal breaks up in the other MegaMan's last pose. Where the
+  record has them, he names the foe from the defeat screen and calls
+  out his last HP. MegaMan recognizes the fight. The last hit has yet
+  to land on the other side. The copy can live past it without changing
+  the player's record. This is a scene built from the loss, with no
+  second battle running.
+- Keep the HP for the next fight or send him a quarter of current HP,
+  rounded down. The question shows the cost and both HP values and
+  opens on No. Below 4 HP it waits for a recovery on this layer. Decline
+  and the line breaks. Accept and a pulse travels from MegaMan to the
+  other side. The copy survives. At the first rebuild he can recognize
+  the voice of the one who saved him.
+- On the next main layer he takes the step he never got to take. Only
+  then can he help. After a later ordinary victory that leaves MegaMan
+  down HP from the start of that fight, the pulse can travel back once.
+  His growth follows ours. He sends a quarter of current **maximum** HP
+  rounded down, or one and a half times the loan rounded up, whichever
+  is greater. Wait for a fight that leaves room for it all. A loan of
+  25 brings back 38 at 100 maximum, 50 at 200. It cannot revive MegaMan.
+- Only the memory of the loss crosses runs. The [checkpoint](../../engine/saves.md)
+  keeps the loan and where the two left off. A quit in the question asks
+  again. A quit in either reply cannot spend or receive the HP twice.

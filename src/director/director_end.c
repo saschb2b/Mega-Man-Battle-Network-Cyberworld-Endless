@@ -55,6 +55,8 @@ void end_run(void) {
 	if (!dive && !profile_run_seeded() && run.mode == RUN_ENDLESS) {
 		profile.echo_depth = run_reached() <= UINT16_MAX ? (uint16_t)run_reached() : 0;
 		profile.echo_face = D.echo.face;
+		profile.echo_foe = (uint16_t)title_end.foe_id;
+		profile.echo_hp = (uint16_t)title_end.mm_hp;
 	}
 	/* (nor a typed seed's run: docs/game/meta/seeded-runs.md) */
 	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(false);
