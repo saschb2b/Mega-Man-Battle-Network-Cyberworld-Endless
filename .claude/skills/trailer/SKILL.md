@@ -1,6 +1,6 @@
 ---
 name: trailer
-description: Make Cyberworld Endless's trailer for a release on the series' blueprint - the house look and band (0.17.0's frame and music, tools/trailers/house.py and house_music.py), Dad as the narrator in BN6's own chat box, and the release's own half (its accent, field, cut, tune, segments and shots), footage from scripted runs, built in tools/trailers/, reviewed frame by frame and by numbers, its YouTube thumbnails drawn, then shown everywhere the project shows its face (the site's hero, every page's preview, the README, the notes, the 3DS banner's sound). Use when asked for a trailer, a release video or a new cut, when a minor release (0.N.0) is being prepared, or when the trailer's music, look, narrator, blueprint or placement is to change.
+description: Make Cyberworld Endless's trailer for a release on the series' blueprint - the house look and band (the homepage frame in tools/trailers/pet.py, the slots and band in house.py and house_music.py), Dad as the narrator in BN6's own chat box, and the release's own half (its accent, field, cut, tune, segments and shots), footage from scripted runs, built in tools/trailers/, reviewed frame by frame and by numbers, its YouTube thumbnails drawn, then shown everywhere the project shows its face (the site's hero, every page's preview, the README, the notes, the 3DS banner's sound). Use when asked for a trailer, a release video or a new cut, when a minor release (0.N.0) is being prepared, or when the trailer's music, look, narrator, blueprint or placement is to change.
 ---
 
 # The trailer
@@ -90,7 +90,8 @@ time waits, it is not cut short. Each came from a cut the owner refused.
 ## The structure (every trailer)
 
 (`blueprint.md`, The slots, is this structure as it now stands: the
-narrator's hello after the title card and his thanks before the stinger,
+narrator's hello after the title card, his thanks before the stinger,
+the homepage's note from Saschb2b across the stinger and end card,
 the bars each slot takes, 45 to 75 seconds. What follows is where it came
 from and its label grammar, which the house frame keeps.)
 
@@ -112,7 +113,7 @@ moment chosen) is the trailer's own.
 | 6. End card | 2-3 bars, held | Logo, "0.16.0 · out now", where to play it (the systems by name or our own drawn icons), the site's address, and the ROM line (your own BN6 ROM; unofficial, not affiliated with Capcom). Still, readable, the cut's last frame. |
 
 The labels hold one grammar through the whole cut:
-- **The section label** is small capitals in one fixed corner, the same on
+- **The section label** stays in one fixed corner, the same on
   every shot of its segment (Cyberpunk's "EDGERUNNERS II SIDE QUEST" top
   left).
 - **The feature caption** is one line in one fixed band, concrete and
@@ -137,8 +138,8 @@ as a candidate.
 
 | Part | Where |
 | --- | --- |
-| The blueprint's fixed half: the house look (the frame, the slots' pictures, `Trailer`, `Segment`, `Shot`, `Tile`, `Narration`) and the house band (`form`, `arrangement`, `sketch`) | `tools/trailers/house.py`, `tools/trailers/house_music.py` |
-| A cut: footage, look, `VERSION`, `POSTER`, `PLAY_LABEL`, `scenes()`, `compose(only)`; on the blueprint a `house.Trailer` and the release's half, with `THUMBNAILS` and `YOUTUBE_HOOK` for YouTube | `tools/trailers/vX_Y_Z.py` |
+| The blueprint's fixed half: the house look (the frame, the slots' pictures, `Trailer`, `Segment`, `Shot`, `Tile`, `Narration`) and the house band (`form`, `arrangement`, `sketch`) | `tools/trailers/pet.py`, `tools/trailers/house.py`, `tools/trailers/house_music.py` |
+| A cut: footage, look, `VERSION`, `POSTER`, `PLAY_LABEL`, `scenes()`, `compose(only)`; on the blueprint a `pet.Trailer` with `PLAY_POSTER = T.play_poster` and the release's half, with `THUMBNAILS` and `YOUTUBE_HOOK` for YouTube | `tools/trailers/vX_Y_Z.py` |
 | Its footage's runs: `SCENES`, and `MARKS`, what each sample shows | `tools/trailers/vX_Y_Z_footage.py` |
 | The narrator's talk: Dad saying `CYBERWORLD_NARRATE`'s boxes in BN6's own chat box | `--talk narrate:FRAME` (`src/director/director_dev.c`) |
 | Its YouTube thumbnails, an SVG each drawn by Chrome | `tools/trailer_thumbnail.py`; the youtube-publish skill's `thumbnail.md` |
@@ -332,6 +333,8 @@ only: `build.py 3ds` renders the banner with it.
   (every 12 frames) and look at all of it: overflowing text, a shot
   frozen or caught on a banner, words over the subject, a cut that reads
   as a glitch, a dead stretch.
+- Check the maker's note against the homepage. Scan the QR in both
+  encoded formats and check that the address stays legible at phone size.
 - `ffprobe` the MP4 (`--entrypoint ffprobe` on the ffmpeg image): 1280x720,
   AAC, the length the plan says.
 - **The gate report** goes with anything the owner is sent, a sketch or a
