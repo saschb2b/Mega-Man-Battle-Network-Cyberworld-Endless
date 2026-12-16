@@ -5,6 +5,9 @@ description: "The encounter rework, approved 11 November 2026: one pool of virus
 tags: [game, progression, multirom]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T14:51:22Z }
 sources:
+  - id: rebuilt
+    resource: "Owner's calls of 16 December 2026 on ordinary Endless encounters after Gregar, src/core/group_endless.c, src/core/group_pool.c and src/director/director_echo.c"
+    title: "Native stats, a single easier fight and rotating formations"
   - id: owner
     resource: "The owner's calls of 11 November 2026, given in the project's sessions and written down here"
     title: "The owner's calls"
@@ -746,17 +749,19 @@ ordinary encounter on each of the rebuilt Net's first three layers.
 The first fight still meets the signature alone under the eased limits.
 For the next two, start with the Undernet's limits on Net V2 and the
 Graveyard's from Net V3. Both escorts must fit before the call can be
-offered. The other battles, Server challenges and guardians keep their
-own rolls.
+offered. The other ordinary battles follow the [deep rotation](#after-gregar).
+Server challenges and guardians keep their own rolls.
 
 `group_rebuild` matches a wall and artillery pair to a held ground pair
 with the same rear family at the same version and two different front
-families. Prefer a rear family from the actual pair before the Nest,
+families. Prefer a rear family from the first ordinary battle two layers
+before the Nest, including the third family if it was a trio,
 then a familiar escort, then two fights within 100 of each other in
 measured cost. The run seed and cycle settle ties without drawing from
-the run's random stream. The third battle uses a pincer with the rear
-family, falling back to the original pair. With no match, the usual arc
-stands. No promise of a particular returning virus depends on an
+the run's random stream. On Net V2 the third battle uses a pincer with
+the rear family, falling back to the original pair. From Net V3 the
+named pair can have support and the third fight rotates around the
+rear family. With no match, the usual arc supplies the starting record. No promise of a particular returning virus depends on an
 encounter the player might have skipped.
 
 Protecting the data lets the other MegaMan take the wall and leaves
@@ -766,6 +771,54 @@ the held ground pair here. A broken signal leaves the wall here.
 and the third formation across 200 seeds for each of the first two
 rebuilds. It reads HP, hardest hit, pressure, cost and starting panels
 back from the battles it makes.
+
+## After Gregar
+
+The owner's call on 16 December 2026 was to change formations throughout
+a personal Endless dive. Keep one easier fight per rebuild, native HP
+and damage, and the same rewards. The first Net, Gentle, shared and
+typed runs, side trips, missions, Servers and guardians keep their own
+rules. The memory of a trio belongs to the run that fought it.
+
+A hard minimum for HP had a surprising effect. By layer 200 the target
+for the fourth act was 980 HP. No legal pair in the base pool could
+reach it, so even the opening fight fell back to the area's own records.
+In `src/core/group_endless.c`, the HP target can no longer disqualify a
+pair. Keep the ceiling, the cap on a hit and the limits on pressure and
+cost. Use the previous Net's Undernet limits on the first return, its
+Graveyard limits on later returns, until the current act has a higher
+ceiling.
+
+- The run seed starts a rotation of wall and artillery, panel war,
+  clashing answers, held ground and one element. Older Nets also offer
+  summoners and mixed pairs. Each layer advances one place. Another
+  battle on that layer advances half the list, rounded down. Skip a
+  combination the pool cannot supply. Prefer families absent from the
+  last two battles, avoiding the most recent first. Only a fight that
+  started changes that memory.
+- Keep the signature where the act has one. The second layer after
+  the call keeps both named opponents at their promised versions.
+  On the first return, try a third role at the end of each act, on the
+  next return also in the middle, then from entry. Try it on repeat
+  fights too. Use three distinct families on separate rows. Avoid
+  doubling up on the same trick, including panel breaking or summoning.
+- The first return draws one candidate for the pair and one for the spare
+  row. Each doubling of completed Nets adds another candidate at each
+  choice. Take the highest sum of HP, predicted pressure and predicted
+  cost in each sample. Pressure estimates what a standing target takes,
+  cost what the test autopilot loses. Both include the measured excess
+  for each pair. The sample changes with the layer and battle number.
+  The pool is finite and these estimates cannot predict a player's losses.
+- A local rare keeps its exact version. Choose the two partners together,
+  comparing the product of the two sample sizes in one pass, within
+  the pool's storage limit. Where no group can keep
+  that roll within the limits, leave the original encounter intact.
+  A piece of Mystery Data keeps its reward row on a free plain panel.
+  The signature still gets first claim on the chip drop where it did
+  before. An ordinary roll without one still lets the game pick among
+  the enemies fought. The draw takes no numbers from the reward stream.
+
+[Measuring it](measuring.md) describes the checks at depth.
 
 ## The five calls, decided
 

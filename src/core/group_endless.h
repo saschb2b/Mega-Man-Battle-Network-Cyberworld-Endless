@@ -11,6 +11,7 @@ typedef struct {
 	unsigned nets;
 	FamilyMask last, before;    /* most recent two fights, in that order */
 	const GroupFill *promised;    /* both opponents of the signal's pair, if any */
+	const Foe *rare;             /* an area's native rare roll, if any */
 } EndlessFight;
 
 GroupLimits group_endless_limits(int depth, unsigned nets);

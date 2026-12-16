@@ -139,6 +139,7 @@
 #include "moved_facing.h"
 #include "chip_targets.h"
 #include "group_arc.h"
+#include "group_endless.h"
 #include "groups.h"
 #include "xpanels_look.h"
 #include "xsea.h"
@@ -9845,6 +9846,55 @@ static void test_group_rebuild(void) {
 	CHECK(!group_rebuild(pool, 4, 20, 1, 3, met, &b), "rebuild: a wall cannot be both choices");
 }
 
+/* This pool has one tactical choice, a wall and its artillery, with
+ * two different fronts. The fifth family was never measured. */
+static void test_group_endless(void) {
+	const GroupVer none = { -1, 0, 0, 0 };
+	GroupFam pool[] = {
+		{ 101, 0, GROUP_FRONT, 0, 0, 10, { { 1, 100, 20, 0 }, none, none, none, none, none } },
+		{ 102, 0, GROUP_FRONT, 0, 0, 10, { { 2, 120, 25, 0 }, none, none, none, none, none } },
+		{ 103, 0, GROUP_BACK, 0, 0, 10, { { 3, 125, 30, 0 }, none, none, none, none, none } },
+		{ 104, 0, GROUP_FREE, 0, 0, 10, { { 4, 105, 30, 0 }, none, none, none, { 5, 95, 10, 0 }, none } },
+		{ 105, 0, GROUP_FREE, 0, 0, -1, { { 6, 200, 30, 0 }, none, none, none, none, none } },
+	};
+	EndlessFight f = { .seed = 3, .depth = 17, .nets = 1, .signature = -1 };
+	GroupFill g = { 0 }, again = { 0 };
+	CHECK(!group_endless_pick(pool, 5, &f, &g), "Endless: leave the first Net alone");
+	f.depth = 20;
+	CHECK(!group_endless_pick(pool, 5, &f, &g), "Endless: the first fight of a rebuild stays easy");
+	f.index = 1;
+	CHECK(group_endless_pick(pool, 5, &f, &g) && g.n == 3, "Endless: the second fight on the same layer has partners");
+	f.index = 0;
+	f.depth = 24;
+	family_mask_add(&f.last, 102);
+	CHECK(group_endless_pick(pool, 5, &f, &g) && g.n == 2 && g.fam[0] == 0 && g.fam[1] == 2, "Endless: a fresh front");
+	f.promised = &g;
+	f.depth = 40;
+	CHECK(group_endless_pick(pool, 5, &f, &again) && again.n == 3 && again.fam[0] == 0 && again.fam[1] == 2 && again.fam[2] == 3,
+		"Endless: the pair on the signal survives a reinforcement");
+	f.promised = NULL;
+	uint32_t state = rng_state();
+	const int depths[] = { 200, 390, 941 };
+	for (int k = 0; k < 3; ++k) {
+		f.depth = depths[k];
+		CHECK(group_endless_pick(pool, 5, &f, &g) && g.n == 3 && g.hp == 330 && g.ver[2] == 0,
+			"Endless: native versions even past the last reachable HP target at %d", f.depth);
+		CHECK(group_endless_pick(pool, 5, &f, &again) && !memcmp(g.fam, again.fam, sizeof g.fam) && !memcmp(g.ver, again.ver, sizeof g.ver),
+			"Endless: the same fight on a reroll");
+	}
+	CHECK(state == rng_state(), "Endless: leave reward rolls alone");
+	Foe rare = { .family = 104, .version = 4, .id = 5 };
+	f.rare = &rare;
+	CHECK(group_endless_pick(pool, 5, &f, &g) && g.n == 3 && g.ver[2] == 4 && g.hp == 320, "Endless: keep a rolled rare");
+	pool[3].ver[4].hit = 30000;
+	CHECK(!group_endless_pick(pool, 5, &f, &g), "Endless: never raise the hit cap to add a partner");
+	f.rare = NULL;
+	f.signature = 3;
+	CHECK(group_endless_pick(pool, 5, &f, &g) && g.fam[2] == 3 && g.n == 3, "Endless: a signature with no pair still has its place");
+	pool[0].tricks = pool[1].tricks = pool[2].tricks = GROUP_TOUGH;
+	CHECK(!group_endless_pick(pool, 5, &f, &g), "Endless: no stacked walls even where strength would favour them");
+}
+
 /* An act's arc (group_arc.h): the signature by the share of the area's
  * own, its three beats and the Server's challenge, on the made-up pool */
 static void test_group_arc(void) {
@@ -10098,6 +10148,7 @@ int main(int argc, char **argv) {
 	test_carriers();
 	test_group_arc();
 	test_group_rebuild();
+	test_group_endless();
 	test_relay();
 	/* AreaGrab's search (grab_search.h): BN6 walks against the grabber's facing first, then with it; lost where it leaves
 	 * the field walking with it, whichever side grabs and whichever way it is turned (a Surrounded field's L and R) */

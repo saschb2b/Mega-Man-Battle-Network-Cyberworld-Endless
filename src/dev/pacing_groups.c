@@ -7,6 +7,7 @@
 
 #include "chip_entry.h"
 #include "data.h"
+#include "group_endless.h"
 #include "group_pool.h"
 #include "groups.h"
 #include "guardians.h"
@@ -369,6 +370,50 @@ static int rebuilds(FILE *out, int first) {
 	return over + !made;
 }
 
+/* Check the actual enemies, including the version a local record rolled
+ * as a rare. All partners on legal panels and inside the carried limits. */
+static bool endless_over(const Encounter *e, const GroupFill *g, const GroupLimits *l) {
+	int hp, hit, pressure, cost;
+	measure(e, &hp, &hit, &pressure, &cost);
+	if (e->nfoes < 2 || e->nfoes != g->n || misplaced(e)) return true;
+	for (int i = 0; i < e->nfoes; ++i)
+		for (int j = 0; j < i; ++j)
+			if (e->foes[i].family == e->foes[j].family) return true;
+	return hp != g->hp || hp > l->band.hi || hit > l->band.cap || pressure < 0 || pressure > l->pressure ||
+		cost < 0 || cost > l->cost || pressure != g->pressure || cost != g->cost;
+}
+
+static int endless_at(FILE *out, int depth) {
+	Run saved = run;
+	uint32_t state = rng_state();
+	int bad = 0, triples = 0, hp[ARCS * 2], score[ARCS * 2], count = 0;
+	GroupLimits l = group_endless_limits(depth, group_nets());
+	run.depth = depth;
+	run.biome = BIOME_SKY;
+	for (int k = 0; k < ARCS; ++k) {
+		run.seed = 0xA7C5u + (uint32_t)k * 2654435761u;
+		run.layer_seed = run_layer_seed(depth, LAYER_NORMAL);
+		EndlessRoll roll = { 0 };
+		for (int i = 0; i < 2; ++i) {
+			rng_seed(run.layer_seed);
+			Encounter e = make_encounter(depth, run.biome, ENC_NORMAL);
+			uint32_t before = rng_state();
+			group_endless_battle(i, NULL, &roll, &e);
+			bad += before != rng_state() || endless_over(&e, &roll.fill, &l);
+			triples += e.nfoes == 3;
+			hp[count] = roll.fill.hp;
+			score[count++] = roll.fill.pressure + roll.fill.cost;
+		}
+	}
+	run = saved;
+	rng_restore(state);
+	qsort(hp, count, sizeof *hp, cmp_int);
+	qsort(score, count, sizeof *score, cmp_int);
+	fprintf(out, "  rebuilt Net at %d: %d of %d trios, median HP %d, median pressure + cost %d, %d over limits%s\n",
+		depth, triples, count, hp[count / 2], score[count / 2], bad, bad ? "  OVER" : "");
+	return bad;
+}
+
 int pacing_arcs_report(FILE *out) {
 	int flagged = 0;
 	fprintf(out, "\nThe acts' arcs (group_arc.h; every run's, --dev noarc without): %d runs' arcs an act's area, by their seeds. How\n"
@@ -384,5 +429,7 @@ int pacing_arcs_report(FILE *out) {
 	flagged += arcs_apart_report(out);
 	flagged += rebuilds(out, CYCLE_LAYERS + 1);
 	flagged += rebuilds(out, 2 * CYCLE_LAYERS + 1);
+	static const int deep[] = { 200, 390, 941 };
+	for (unsigned i = 0; i < sizeof deep / sizeof *deep; ++i) flagged += endless_at(out, deep[i]);
 	return flagged;
 }

@@ -153,6 +153,25 @@ MANY = {
     'gentle': dict(START=START + ' --setup endless,0,0,4', STEPS=[
         *ARRIVE, ('expect', 'echo=none'), ('expect', 'echosignal=none'),
     ]),
+    # Use the actual record in battle and keep all three families from
+    # the first fight, even after another fight and a CONTINUE.
+    'trio': dict(START=START.replace('depth 20', 'depth 207') + ',hp=1000', STEPS=[
+        *ARRIVE, ('expect', 'formationcount=3'), ('do', 'battle'), ('until', 'phase=custom', 1200),
+        ('expect', 'enemyhp>500'), ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+        ('do', 'wipe'), *WIN[1:], *ARRIVE, ('expect', 'remembered!~+0'), ('expect', 'formationcount=3'),
+        ('do', 'battle'), ('until', 'phase=custom', 1200),
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'), ('do', 'wipe'), *WIN[1:], *ARRIVE,
+        *CONTINUE, *ARRIVE, ('expect', 'remembered!~+0'), ('expect', 'battles=2'),
+    ]),
+    'deep': dict(START=START.replace('depth 20', 'depth 200'), STEPS=[
+        *ARRIVE, ('expect', 'formationcount=3'), *CONTINUE, *ARRIVE,
+        ('expect', 'formationcount=3'), ('do', 'battle'), ('until', 'phase=custom', 1200),
+        ('expect', 'enemyhp>400'),
+    ]),
+    'deep-gentle': dict(START=START.replace('depth 20', 'depth 200') + ' --setup endless,0,0,4', STEPS=[
+        *ARRIVE, ('do', 'battle'), ('until', 'phase=custom', 1200),
+        ('expect', 'enemyhp=340'), ('expect', 'enemynames~Kettle'),
+    ]),
     'second-nest': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 38 --dev quiet,god,wipe,hp=1000',
                         STEPS=[('until', 'guardian~beaten', 15000), ('until', 'echo=core', 8000)]),
     'trace': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 17 --dev god,wipe,hp=1000',

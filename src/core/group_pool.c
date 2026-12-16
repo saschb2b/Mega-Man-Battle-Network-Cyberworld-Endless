@@ -303,6 +303,16 @@ void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e
 	} else group_snowed_in(e, run.layer_seed, 0);
 }
 
+/* A rare roll belongs to the battle. Only the local pool uses versions
+ * past SP this way. An older Net's fifth or sixth version is ordinary. */
+static const Foe *rare_foe(const Encounter *e) {
+	for (int i = 0; i < e->nfoes; ++i) {
+		const Foe *f = &e->foes[i];
+		if (f->kind == FOE_VIRUS && f->version > 3 && visitor_net(f->family) == VISIT_BN6) return f;
+	}
+	return NULL;
+}
+
 /* The act card's family keeps its role in the reward pick. An ordinary
  * battle that had no signature still lets the game pick among the foes.
  * A local battle's Mystery Data keeps its row on an unoccupied panel. */
@@ -311,14 +321,16 @@ void group_endless_battle(int index, const GroupFill *promised, EndlessRoll *rol
 	int n = group_pool(&pool);
 	int family = e->signature ? e->foes[e->signature - 1].family : 0;
 	int escort = promised ? promised->fam[0] : -1;
+	const Foe *rare = rare_foe(e);
+	int id = rare ? rare->id : -1;
 	LootMemory m;
 	loot_memory(&m);
-	if (!roll->fill.n || roll->index != index || roll->signature != family || roll->escort != escort ||
+	if (!roll->fill.n || roll->index != index || roll->signature != family || roll->escort != escort || roll->rare != id ||
 		memcmp(&roll->last, &m.families, sizeof m.families) || memcmp(&roll->before, &m.families_before, sizeof m.families_before)) {
-		EndlessFight fight = { run.seed, run.depth, index, -1, group_nets(), m.families, m.families_before, promised };
+		EndlessFight fight = { run.seed, run.depth, index, -1, group_nets(), m.families, m.families_before, promised, rare };
 		for (int i = 0; i < n; ++i)
 			if (pool[i].family == family) fight.signature = i;
-		*roll = (EndlessRoll){ .index = index, .signature = family, .escort = escort,
+		*roll = (EndlessRoll){ .index = index, .signature = family, .escort = escort, .rare = id,
 			.last = m.families, .before = m.families_before };
 		if (!group_endless_pick(pool, n, &fight, &roll->fill)) return;
 	}

@@ -38,14 +38,13 @@ typedef struct {
 	const GroupFam *pool;
 	uint32_t roll;
 	FamilyMask last, before;
+	const GroupLimits *limits;
+	int fixed, version;     /* the family's pool index and optional rare version */
 	int draws, count, repeats;
-	GroupFill picks[32];   /* one per significant bit of the cycle number */
+	GroupFill picks[GROUP_POOL_MAX];
 } Draw;
 
-static void consider(const GroupFill *g, void *ctx) {
-	Draw *d = ctx;
-	const GroupFam *a = &d->pool[g->fam[0]], *b = &d->pool[g->fam[1]];
-	if (g->n == 2 && (a->tricks & b->tricks)) return;
+static void consider(Draw *d, const GroupFill *g) {
 	/* Prefer new faces within the card, especially over a repeat of
 	 * the last fight. The signature itself can be compulsory. */
 	int repeats = 0;
@@ -75,18 +74,34 @@ static GroupFill strongest(const Draw *d) {
 	return d->picks[best];
 }
 
-/* Rotate the problem, not just who fills it. A stride across the deck
+static bool support(const Draw *d, const GroupFill *g, int i, GroupFill *out) {
+	const GroupFam *a = &d->pool[g->fam[0]], *b = &d->pool[g->fam[1]], *c = &d->pool[i];
+	if (c->tricks & (a->tricks | b->tricks)) return false;
+	if (a->lean == b->lean && c->lean == a->lean) return false;
+	if (d->fixed < 0 && (c->lean == a->lean || c->lean == b->lean) && !c->tricks) return false;
+	return group_support(d->pool, d->limits, g, i, d->version, out);
+}
+
+static void partners(const GroupFill *g, void *ctx) {
+	Draw *d = ctx;
+	if (d->pool[g->fam[0]].tricks & d->pool[g->fam[1]].tricks) return;
+	GroupFill trio;
+	if (d->fixed < 0) consider(d, g);
+	else if (support(d, g, d->fixed, &trio)) consider(d, &trio);
+}
+
+/* Rotate the problem across the available templates. A stride across the deck
  * on a second battle separates it from the next layer's first. A card
  * that has no legal answer with this signature gives way to the next. */
-static bool pair(Draw *d, int n, const EndlessFight *f, const GroupLimits *l, GroupFill *out) {
+static bool pair(Draw *d, int n, const EndlessFight *f, int signature, GroupFill *out) {
 	static const int deck[] = { GROUP_WALL, GROUP_PANEL_WAR, GROUP_CLASH, GROUP_HELD_GROUND,
 		GROUP_ONE_ELEMENT, GROUP_SUMMONER, GROUP_NETS_MEET };
-	unsigned len = sizeof deck / sizeof *deck;
+	/* Summoners and mixed Nets require an older Net in the pool. */
+	unsigned len = (f->nets & (f->nets - 1)) ? sizeof deck / sizeof *deck : 5;
 	unsigned at = mix(f->seed) + (unsigned)f->depth + (unsigned)f->index * (len / 2);
 	for (unsigned i = 0; i < len; ++i) {
 		int t = deck[(at + i) % len];
-		if (t == GROUP_NETS_MEET && !(f->nets & (f->nets - 1))) continue;
-		group_fillings_with(d->pool, n, l, t, f->signature, consider, d);
+		group_fillings_with(d->pool, n, d->limits, t, signature, partners, d);
 		if (d->count) { *out = strongest(d); return true; }
 	}
 	return false;
@@ -94,16 +109,11 @@ static bool pair(Draw *d, int n, const EndlessFight *f, const GroupLimits *l, Gr
 
 /* Bring in a different role on the free row. A third virus that does
  * the same job as one of its partners just doubles the same demand. */
-static void reinforce(Draw *d, int n, const GroupLimits *l, GroupFill *g) {
-	const GroupFam *a = &d->pool[g->fam[0]], *b = &d->pool[g->fam[1]];
+static void reinforce(Draw *d, int n, GroupFill *g) {
 	d->count = 0;
 	for (int i = 0; i < n; ++i) {
-		const GroupFam *c = &d->pool[i];
-		if (c->tricks & (a->tricks | b->tricks)) continue;
-		if (a->lean == b->lean && c->lean == a->lean) continue;
-		if ((c->lean == a->lean || c->lean == b->lean) && !c->tricks) continue;
 		GroupFill trio;
-		if (group_support(d->pool, l, g, i, &trio)) consider(&trio, d);
+		if (support(d, g, i, &trio)) consider(d, &trio);
 	}
 	if (d->count) *g = strongest(d);
 }
@@ -113,14 +123,28 @@ bool group_endless_pick(const GroupFam *pool, int n, const EndlessFight *f, Grou
 	int loop = pacing_loop(f->depth), pos = (f->depth - 1) % CYCLE_LAYERS;
 	if (!pos && !f->index) return false;   /* the sole reprieve */
 	GroupLimits l = group_endless_limits(f->depth, f->nets);
-	Draw d = { .pool = pool, .last = f->last, .before = f->before,
+	Draw d = { .pool = pool, .last = f->last, .before = f->before, .limits = &l, .fixed = -1, .version = -1,
 		.roll = mix(f->seed ^ (uint32_t)f->depth * 0x524F4C45u ^ (uint32_t)f->index * 0x9E3779B9u) };
 	for (int k = loop; k; k >>= 1) ++d.draws;
+	if (f->rare) {
+		/* With the rare fixed, both partners are chosen together.
+		 * Compare the product of the two slot draws in one pass. */
+		d.draws *= d.draws;
+		if (d.draws > GROUP_POOL_MAX) d.draws = GROUP_POOL_MAX;
+		for (int i = 0; i < n; ++i)
+			if (pool[i].family == f->rare->family) d.fixed = i;
+		d.version = f->rare->version;
+		return d.fixed >= 0 && pair(&d, n, f, -1, out);
+	}
 	if (f->promised) *out = *f->promised;
-	else if (!pair(&d, n, f, &l, out)) return false;
+	else if (!pair(&d, n, f, f->signature, out)) {
+		/* If the signature fits no pair, put it on the spare row. */
+		d.fixed = f->signature;
+		return d.fixed >= 0 && d.fixed < n && pair(&d, n, f, -1, out);
+	}
 	/* On the first return the last layer of an act brings the third
 	 * role. Then the middle layer does too. From the third rebuild it
 	 * can already be there at entry. Later fights get the same test. */
-	if (loop + pos % 3 >= 3 || f->index) reinforce(&d, n, &l, out);
+	if (loop + pos % 3 >= 3 || f->index) reinforce(&d, n, out);
 	return true;
 }
