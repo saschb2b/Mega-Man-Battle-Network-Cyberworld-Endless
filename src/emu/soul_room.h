@@ -48,14 +48,13 @@
 /* (FREE_SOULS + 0x1D80-0x2100: list 0's arm rows grown, Team Colonel's alone, kept free since they are SOULS_ARM_ROWS, below) */
 #define SOULS_POWERS       (FREE_SOULS + 0x002100u)   /* BN6's power attacks grown (bn6_attacks.h): 148 entries, then the Souls', to: */
 #define SOULS_POWERS_END   (FREE_SOULS + 0x002500u)
-/* (FREE_SOULS + 0x2500-0x2C00: BN6's charge times grown to 179, kept free since they are SOULS_CHARGES, below) */
-#define SOULS_LOADOUTS     (FREE_SOULS + 0x002C00u)   /* the Souls' loadouts, 6 bytes each: BN5's by number 7-12, then BN4's twelve, in BN6's
-                                                          ids, to: */
+/* Gregar's 23 faces, both DS teams and one BN4 Soul. */
+#define SOULS_FACES        (FREE_SOULS + 0x002500u)
+#define SOULS_FACES_END    (FREE_SOULS + 0x002590u)
+#define SOULS_FACE_PALS    (FREE_SOULS + 0x002590u)
+#define SOULS_FACE_PALS_END (FREE_SOULS + 0x002A10u)
+#define SOULS_LOADOUTS     (FREE_SOULS + 0x002C00u)
 #define SOULS_LOADOUTS_END (FREE_SOULS + 0x002C80u)
-#define SOULS_FACES        (FREE_SOULS + 0x002C80u)   /* the emotion window's faces grown: BN6's table of tiles' words, then the Souls', to: */
-#define SOULS_FACES_END    (FREE_SOULS + 0x002D00u)
-#define SOULS_FACE_PALS    (FREE_SOULS + 0x002D00u)   /* ... its palettes, BN6's 0x20 each by face, then the Souls', to: */
-#define SOULS_FACE_PALS_END (FREE_SOULS + 0x003100u)
 #define SOULS_CHAOS        (FREE_SOULS + 0x003100u)   /* Chaos Unison's Thumb (soulchaos.c: its power attacks, the requests' ends, the failure's
                                                           family), to: */
 #define SOULS_CHAOS_END    (FREE_SOULS + 0x003800u)
@@ -89,8 +88,7 @@
                                             power of its times or that runs an attack of his, then a plain shot or a B-left), to 0xF8,
                                             past Team ProtoMan's (soulpower.c) */
 #define SOUL_FACE_FIRST    0x17          /* BN6's emotion window face of the first Soul's, past BN6's 23 (0x0801CD08) */
-#define SOUL_FACE_BN4      0x1D          /* ... of BN4's united Soul's, past BN5's six (SOULS_FACES and SOULS_FACE_PALS hold 32; Team ProtoMan's
-                                            Souls show MegaMan's own, BN6's 0: Team Colonel's ROM holds no face of theirs, soullook.c) */
+#define SOUL_FACE_BN4      (SOUL_FACE_FIRST + 12)
 #define SOUL_LIST0_TEAM    0x60          /* list 0's number of Team ProtoMan's first Soul's sprite (ProtoSoul's): 0x60-0x65, */
 #define SOUL_LIST0_TEAM_ART 0x66         /* ... of the first sprite their code draws BN6 has none of, to the list's end (tools/xsoul.py's TEAM_ART_FIRST) */
 #define SOULS_FACE_TILES   (SOULS_ART + 0xE000u)   /* the Souls' faces, 0x100 bytes each (BN5's 0x087417FC on), past the attacks' sprites */
@@ -113,6 +111,8 @@
 #define SOULS_TEAM_ART_END (FREE_TEAM_SOULS + 0x20000u)
 #define SOULS_TEAM_SPRITES (FREE_TEAM_SOULS + 0x20000u)   /* MegaMan in each of their Souls, BN5's sprite list 0 1-6, to: */
 #define SOULS_TEAM_SPRITES_END (FREE_TEAM_SOULS + 0x50000u)
+#define SOULS_TEAM_FACES   SOULS_TEAM_SPRITES_END /* Team ProtoMan's six emotion window faces */
+#define SOULS_TEAM_FACES_END (SOULS_TEAM_FACES + 0x600u)
 #define SOULS_ARM_ROWS     (FREE_TEAM_SOULS + 0x50F00u)   /* list 0's arm rows grown: BN6's three, Team Colonel's six, Team ProtoMan's six (BN5's points), to: */
 #define SOULS_ARM_ROWS_END (FREE_TEAM_SOULS + 0x51400u)
 #define SOULS_TEAM_LOADOUTS (FREE_TEAM_SOULS + 0x51400u)  /* their loadouts, 6 bytes each by BN5's number 1-6, in BN6's ids, to: */

@@ -20,7 +20,7 @@
 
 static int picking;   /* the picker open: SAVES_EXPORT, SAVES_IMPORT, SAVES_FOLDER */
 
-static bool bn5(void) { return XR[XROM_BN5_COLONEL_US].data != NULL; }
+static bool bn5(void) { return XR[XROM_BN5_DS_US].data != NULL; }
 
 int saves_actions(int *out) {
 	int n = 0;

@@ -247,7 +247,7 @@ static int bn4_code(uint8_t c) { return c >= 0x40 && c <= 0x57 ? c + 0x58 : c; }
 size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max) {
 	size_t k = 0;
 	for (size_t i = 0; i < n && src[i] < 0xE5; ++i) {
-		int c = xrom == XROM_BN5_COLONEL_US ? bn5_code(src[i]) : xrom == XROM_BN4_RED_SUN_US ? bn4_code(src[i]) : src[i];
+		int c = xrom == XROM_BN5_DS_US ? bn5_code(src[i]) : xrom == XROM_BN4_RED_SUN_US ? bn4_code(src[i]) : src[i];
 		/* (the DS mark spelt as BN6 can: D and S) */
 		const uint8_t ds[2] = { 0x0B + 'D' - 'A', 0x0B + 'S' - 'A' }, one[1] = { (uint8_t)c };
 		const uint8_t *put = c == XTEXT_DS ? ds : one;
@@ -260,7 +260,7 @@ size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_
 void xrom_text(int xrom, uint32_t archive, int index, char *out, size_t outlen) {
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) { if (outlen) out[0] = 0; return; }
 	size_t n;
-	if (xrom == XROM_BN5_COLONEL_US) archive = xrom_bn5_archive(archive);
+	if (xrom == XROM_BN5_DS_US && archive == BN5_CHIP_NAMES_HIGH) archive = BN5_DS_UPPER_NAMES;
 	const uint8_t *s = entry_of(XR[xrom].data, archive, index, &n);
 	uint8_t bn6[96];
 	rom_text_bytes(bn6, xrom_text_bn6(xrom, s, n, bn6, sizeof bn6), out, outlen);
@@ -497,32 +497,32 @@ bool rom_find_close;
  * have them roam (xguard: docs/game/bosses/bn5-navis.md); Nebula Area's and
  * the Undernet's acts draw from both nets' Navis by band (run.h). */
 static const NetAreaDef bn5_areas[] = {
-	{ 0x90, 0, 0x110040, 0x0030, false, 0x13, 0, 0, 0, { { 0x90, 1 } }, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x90, 0 }, .like = 0, .narrows = 2,
+	{ 0x90, 0, 0x110040, 0x0030, false, 0x13, 0, 0, 0, { { 0x90, 1 } }, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x90, 0 }, .like = 0, .narrows = 2,
 		.leads = 1, .lay = 31, .name = "ACDC Area", .short_name = "ACDC Area", .motto = "The net of Lan's old hometown", .xsong = 0x13, .xnavi = 60, .xnavi2 = 62, .xbg = 8, .xlooks = XLOOK_CUBE,
 		.xbattles = { { 0x90, 0 }, { 0x90, 1 }, { 0x86, 0 } }, .xguard = { BN5_NAVI_KNIGHTMAN } },   /* ACDC Area 1: cyan platforms framed by rims, green walkways and their pale joins; ACDC Area 2 in the same tiles and colours */
 	{ 0x90, 5, 0x8000, 0x8000, false, 0x13, 0, 0, 0, { { 0x90, 4 }, { 0x90, 6 } }, .plate_layout = true, .pad_rooms = 64, .apart = NET_APART_PLATFORMS, .skip_styles = 0x2006, .narrows = 2,
-		.xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x94, 1 }, .like = 2,
+		.xrom = 1 + XROM_BN5_DS_US, .over = { 0x94, 1 }, .like = 2,
 		.leads = 3, .lay = 64, .name = "SciLab Area", .short_name = "SciLab", .motto = "The net Dad's lab once ran", .xsong = 0x13, .xnavi = 60, .xnavi2 = 62, .xbg = 10, .xlooks = XLOOK_CUBE,
 		.xbattles = { { 0x92, 0 }, { 0x92, 1 }, { 0x86, 2 } }, .xguard = { BN5_NAVI_TOMAHAWKMAN } },   /* SciLab 2, 1 and 4: green circuits in cyan lips and pale octagon hubs, ears at their corners, told by shape (TILES_BY_SHAPE: its paths' panels turn green and cyan by turns); its maps hold no platform bigger than a 3x3 hub, so every room up to 64 panels and the arena are drawn as its hubs (pad_rooms), their rims and ears framing them; its orange exit paths left out off the hubs (SKIP_OFF_PADS | hue buckets 1-2) */
-	{ 0x90, 7, 0x1001002, 0, false, 0x13, 0, 0, 0, { { 0x90, 8 }, { 0x90, 9 } }, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x91, 1 }, .like = 1,
+	{ 0x90, 7, 0x1001002, 0, false, 0x13, 0, 0, 0, { { 0x90, 8 }, { 0x90, 9 } }, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x91, 1 }, .like = 1,
 		.leads = 3, .sides = 16, .name = "End Area", .short_name = "End Area", .motto = "Highways to the old net's end", .xsong = 0x13, .xnavi = 60, .xnavi2 = 62, .xbg = 15, .xlooks = XLOOK_CUBE,
 		.xbattles = { { 0x93, 0 }, { 0x86, 3 }, { 0x93, 1 } }, .xguard = { BN5_NAVI_NUMBERMAN, BN5_NAVI_TOADMAN } },   /* End Area 1-3: one-wide yellow roads in grey, rings round posts and grey pads; no floor two wide but the pads, so every room is drawn as one and the way kept one wide (TILES_ONE_WIDE, issue #164) */
-	{ 0x90, 13, 0xC980, 0x8440, false, 0x13, 0, 0, 0, { { 0x90, 14 } }, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x92, 0 }, .like = 4, .narrows = 4, .plate_layout = true,
+	{ 0x90, 13, 0xC980, 0x8440, false, 0x13, 0, 0, 0, { { 0x90, 14 } }, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x92, 0 }, .like = 4, .narrows = 4, .plate_layout = true,
 		.leads = 1, .lay = 31 | 64, .name = "Nebula Area", .short_name = "Nebula", .motto = "Where Nebula once ruled", .xsong = 0x14, .xnavi = 60, .xbg = 25, .xlooks = XLOOK_DARK_WALL | XLOOK_DARK_HOLE,
 		.xbattles = { { 0x86, 6 }, { 0x94, 3 }, { 0x86, 7 } } },   /* Nebula Area 2 and 4: small purple platforms with an emblem, on long cobbled paths whose stones turn purple and teal by turns: told by shape among its hues (purple, teal, magenta), not its pale arrows; its plates purple to their rims, stones at their corners, as plain platform floor (TILES_NO_PAD_LOOK: in its pads' look every room wider than a plate was its paths' cobbles round a plate), its floor picked tile by tile round panels laid whole (lay 31 | 64; docs/world/level-design/nebula-tiles.md) */
 	{ 0x90, 3, 0x20008000, 0x8000, false, 0x13, 0, 0, 0, { { 0x90, 2 } }, .plate_layout = true, .pad_rooms = 64, .lay = 11, .skip_styles = 0x21C1, .recolour = 0x524231,
-		.xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x92, 1 }, .like = 3,
+		.xrom = 1 + XROM_BN5_DS_US, .over = { 0x92, 1 }, .like = 3,
 		.name = "Oran Area", .short_name = "Oran Area", .motto = "The net of Oran Isle's mines", .xsong = 0x13, .xnavi = 60, .xbg = 9,
 		.xbattles = { { 0x91, 0 }, { 0x91, 1 }, { 0x86, 1 } }, .xguard = { BN5_NAVI_SHADOWMAN } },   /* Oran Area 2 and 1: olive circuits in grey lips and orange octagon hubs, ears at their corners, told by shape; Oran Area 1's raised cream platforms and green walkways in its hubs' and circuits' shades (banks 3 and 4 as 1 and 2, its mint ones as 2: recolour); every room up to 64 panels and the arena drawn as its hubs (pad_rooms); off the hubs, its brown planks and its blue and purple arrow panels left out (SKIP_OFF_PADS | hue buckets 0, 6-8): one walkway look; its maps' panels laid whole (TILES_WHOLE): its circuits ran in pieces of other paths tile by tile; its hubs one floor with the circuits that meet them, not drawn apart (BN5 joins a circuit to a hub's side in one piece of art: drawn apart, every join was a jumble of docks), and a panel taken up laid again, an end's panels lending no other panel art (lay 11: its circuits' straight runs whole; docs/world/level-design/oran-tiles.md) */
 	{ 0x90, 11, 0x20008000, 0x8000, false, 0x14, 0, 0, 0, { { 0x90, 12 } }, .apart = NET_APART_PLATFORMS, .looks = 1u << LOOK_STATUE | 1u << LOOK_BRAZIER, .emblem = 0x7D37,
-		.recolour = 0x21, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x92, 0 }, .like = 5,
+		.recolour = 0x21, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x92, 0 }, .like = 5,
 		.lay = 15 | 32 | 128, .name = "Undernet", .short_name = "Undernet", .motto = "The old depths, still burning", .xsong = 0x14, .xnavi = 60, .xbg = 24,
 		.xbattles = { { 0x94, 0 }, { 0x94, 1 }, { 0x86, 5 } }, .xguard = { BN5_NAVI_COLONEL } },   /* Undernet 2 and 3: mauve stone plates with a radial seam and lava at their corners, on cobbled paths, told by shape; their raised courts' pale stone and purple slime in the plates' shades (bank 2 as bank 1: recolour); its plates' purple cross its emblem; BN6's statue and braziers, which its number doors count (docs/world/level-design/); its maps' panels laid whole (TILES_WHOLE): its plates' corners with their lava whole */
 	/* (the Liberation Missions' nine maps, group 0x86, mission n's 0x86:n-1: a
 	 * dark layer's board drawn in its mission's framed panels, backdrop and
 	 * colours, BN5's own panel looks over them, docs/game/liberation/building/mission-look.md, Each
 	 * mission's own look; never a run's dressing, its battles BN6's) */
-#define LIB_MAP(n) { 0x86, n, 0xC000, 0x8000, false, 0x13, 0, 0, 0, { { 0 } }, .xrom = 1 + XROM_BN5_COLONEL_US, .over = { 0x90, 0 }, .like = 0, \
+#define LIB_MAP(n) { 0x86, n, 0xC000, 0x8000, false, 0x13, 0, 0, 0, { { 0 } }, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x90, 0 }, .like = 0, \
 		.name = "Dark area", .short_name = "Dark area", .motto = "", .xsong = 0x13, .xnavi = 60, .held = true, .sides = 64 }
 	LIB_MAP(0), LIB_MAP(1), LIB_MAP(2), LIB_MAP(3), LIB_MAP(4), LIB_MAP(5), LIB_MAP(6), LIB_MAP(7), LIB_MAP(8),
 #undef LIB_MAP
@@ -559,9 +559,9 @@ static const NetAreaDef bn4_areas[] = {
 
 static const XRomLayout xlayouts[XROM_COUNT] = {
 	/* (tables found by their structure beside BN6's own, docs/rom/) */
-	[XROM_BN5_COLONEL_US] = { "Mega Man Battle Network 5: Team Colonel (USA)", "5f472f78d8de2df01d5039e045c043cb40969a39", "BRKE",
-		0x0331B4u, 0x0331CCu, 0x033FACu, 0x033FC4u, 6, 21, bn5_areas, (int)(sizeof bn5_areas / sizeof *bn5_areas), 0x155BF4u,
-		0x03272Cu, { 0x15, 0x16 }, 0x08C5E8u, 0x08C9DCu, 0x08C39Cu, 0x031414u, 0x031468u, "BN5", 0x45, 0x1C, .file = "bn5c.gba",
+	[XROM_BN5_DS_US] = { "Mega Man Battle Network 5: Double Team DS (USA)", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "A5TE",
+		0x0331B4u, 0x0331CCu, 0x033FACu, 0x033FC4u, 6, 21, bn5_areas, (int)(sizeof bn5_areas / sizeof *bn5_areas), BN5_DS_SONGS,
+		0x03272Cu, { 0x15, 0x16 }, 0x08C5E8u, 0x08C9DCu, 0x08C39Cu, 0x031414u, 0x031468u, "BN5", 0x45, 0x1C, .file = "bn5ds.nds", .kit_keys_played = true,
 		.win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE } },
 	/* (its tables as docs/rom/bn4.md found them; its battle backgrounds and
 	 * map routines named in bn4.h, as their records are 9 words to BN5's 7) */
@@ -593,28 +593,7 @@ static const XRomLayout blue_moon = {
 
 XRom XR[XROM_COUNT];
 
-static XRomLayout double_team;
-
-static const XRomLayout *ds_edition(void) {
-	if (!double_team.code) {
-		double_team = xlayouts[XROM_BN5_COLONEL_US];
-		double_team.name = "Mega Man Battle Network 5: Double Team DS (USA)";
-		double_team.code = "A5TE";
-		double_team.sha1 = "251ac54ed93e680a64b2fc51f2b806d6b768acfc";
-		double_team.kit_keys_played = true;
-		double_team.song_table = BN5_DS_SONGS;
-		double_team.file = "bn5ds.nds";
-	}
-	return &double_team;
-}
-
-bool xrom_double_team(void) { return XR[XROM_BN5_COLONEL_US].layout == &double_team; }
-
-uint32_t xrom_bn5_archive(uint32_t archive) {
-	return archive == BN5_CHIP_NAMES_HIGH && xrom_double_team() ? BN5_DS_UPPER_NAMES : archive;
-}
-
-bool xrom_ds_effect(int song) { return xrom_double_team() && song > BN5_DS_LAST_MUSIC; }
+bool xrom_ds_effect(int song) { return song > BN5_DS_LAST_MUSIC; }
 
 int xrom_ds_song(int song) {
 	/* Empty slots in Gregar's sound table. */
@@ -735,7 +714,7 @@ static bool ds_read(const char *path, uint8_t *view, DsSource *src, char hex[41]
 	if (f) fclose(f);
 	free(buf);
 	sha1_end(hash, NULL, BN5_DS_SIZE, 0, hex);
-	return ok && !strcmp(hex, double_team.sha1);
+	return ok && !strcmp(hex, xlayouts[XROM_BN5_DS_US].sha1);
 }
 
 static bool ds_load(const char *path, uint8_t *view) {
@@ -746,7 +725,7 @@ static bool ds_load(const char *path, uint8_t *view) {
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "1a6f600c47a5db4be8831ffa5dc0e6263a6d062d");
+	return !strcmp(hex, "a3b04a7c25c2a468123db0b4ff3771683f4f6815");
 }
 
 bool xrom_load(const char *path) {
@@ -757,7 +736,7 @@ bool xrom_load(const char *path) {
 	int id = xrom_of_code(code);
 	if (!xrom_offered(id) || XR[id].data) return false;
 	const XRomLayout *layout = xrom_edition(code);
-	bool ds = layout == &double_team;
+	bool ds = id == XROM_BN5_DS_US;
 	if (ds != (size == BN5_DS_SIZE)) return false;
 	uint8_t *data = ds ? calloc(ROM_SIZE, 1) : malloc(ROM_SIZE);
 	char hex[41] = "";
@@ -771,13 +750,11 @@ bool xrom_load(const char *path) {
 }
 
 const XRomLayout *xrom_edition(const char *code) {
-	if (!memcmp(code, "A5TE", 4)) return ds_edition();
 	if (!memcmp(code, blue_moon.code, 4)) return &blue_moon;
 	return xrom_layout(xrom_of_code(code));
 }
 
 int xrom_of_code(const char *code) {
-	if (!memcmp(code, "A5TE", 4)) return XROM_BN5_COLONEL_US;
 	if (!memcmp(code, blue_moon.code, 4)) return XROM_BN4_RED_SUN_US;
 	for (int i = 0; i < XROM_COUNT; ++i)
 		if (!memcmp(code, xlayouts[i].code, 4)) return i;

@@ -31,7 +31,7 @@ static void bn4_frame(void) {
 void xinstall_core(int families, int navis) {
 	/* (written down for the Arena's cores as they are made: xinstall_log.h) */
 	xlog_begin();
-	bool bn5 = emu_ready() && XR[XROM_BN5_COLONEL_US].data;
+	bool bn5 = emu_ready() && XR[XROM_BN5_DS_US].data;
 	/* (BN5's engine objects moved once, before any install whose code runs one: the Navis', the chips' muzzle flashes, WuNote's
 	 * image) */
 	if (bn5 && (families == XVIRUS_FAMILIES || navis == XNAVI_BN5)) xnavi_objects_install();

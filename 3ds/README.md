@@ -28,7 +28,7 @@ GBA core alone takes longer than a frame there.
   `sdmc:/3ds/cyberworld-endless/rom/`, or stays where 3DS players keep GBA
   games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file name works:
   the game reads the header and checks the contents.
-- Mega Man Battle Network 5: Team Colonel (USA), if you have it, goes
+- Mega Man Battle Network 5: Double Team DS (USA), if you have it, goes
   beside BN6's ROM, or in any of those folders. Its net joins the runs as
   on every other system (docs/GUIDE.md, What you need): BN5's areas, their
   viruses, Navis, chips, Souls and DarkChips. The start then takes a few
@@ -215,7 +215,7 @@ What differs from the other builds:
   budget and the margin rule).
 - **BN5 on the 3DS**, on a New 3DS with both ROMs (BN5's beside BN6's):
   `log.txt` says "mGBA's ROM buffer given back to the heap, 16384 KB",
-  "BN5 found: Mega Man Battle Network 5: Team Colonel (USA)", "BN5 read
+  "BN5 found: Mega Man Battle Network 5: Double Team DS (USA)", "BN5 read
   and checked in N ms" with the heap, and after NEW GAME "the core
   started, the installs done" with the heap, beside the installs' own
   lines (BN5's Navis, chips' code, families); the title's "BN5 found" note

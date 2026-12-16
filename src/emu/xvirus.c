@@ -63,7 +63,7 @@ static bool game_of(int game, Game *g) {
 			{ BN6_TYPES_T1_COUNT, BN6_TYPES_T3_COUNT, BN6_TYPES_T4_COUNT }, BN6_DROP_ROWS, false, false };
 		return true;
 	}
-	if (game == XROM_BN5_COLONEL_US && XR[game].data && XR[game].layout) {
+	if (game == XROM_BN5_DS_US && XR[game].data && XR[game].layout) {
 		/* (BN5 freezes no virus: no ice blocks' sizes) */
 		*g = (Game){ XR[game].data, BN5_FAMILY_TABLES, BN5_FAMILIES, BN5_FAMILY_STEP, BN5_ENEMY_NAMES - BUS, 0, 0,
 			XR[game].layout->sprite_lists, BN5_EFFECTS, BN5_EFFECT_COUNT, { BN5_T1_TYPES, BN5_T3_TYPES, BN5_T4_TYPES },
@@ -389,7 +389,7 @@ static void prestep_set(Ctx *c) {
 		else xv_word(XV_PRESTEP + 4u * (uint32_t)f->ai, 0, at | 1);
 		return;
 	}
-	if (f->game != XROM_BN5_COLONEL_US || xvirus_crc32(c->rom + (BN5_VIRUS_DISPATCH - BUS), BN5_VIRUS_DISPATCH_END - BN5_VIRUS_DISPATCH) != BN5_VIRUS_DISPATCH_CRC ||
+	if (f->game != XROM_BN5_DS_US || xvirus_crc32(c->rom + (BN5_VIRUS_DISPATCH - BUS), BN5_VIRUS_DISPATCH_END - BN5_VIRUS_DISPATCH) != BN5_VIRUS_DISPATCH_CRC ||
 		xvirus_crc32(c->rom + (BN5_PRESTEP_TAKE - BUS), BN5_PRESTEP_TAKE_END - BN5_PRESTEP_TAKE) != BN5_PRESTEP_TAKE_CRC) {
 		xv_fail("its pre-step's source in its game is not the one ported");
 		return;
@@ -974,7 +974,7 @@ void xvirus_install(int which) {
 	/* (BN5's families and battlefields where its ROM is read, BN4's where
 	 * its is: none latched before one is, so a ROM put in on the ROMs
 	 * screen within a session comes in as the next run's core starts) */
-	bool bn5 = XR[XROM_BN5_COLONEL_US].data, bn4 = XR[XROM_BN4_RED_SUN_US].data;
+	bool bn5 = XR[XROM_BN5_DS_US].data, bn4 = XR[XROM_BN4_RED_SUN_US].data;
 	if (which == XVIRUS_FAMILIES && !bn5 && !bn4) return;
 	done = true;
 	/* (the families' room and the families claim what they write; the
@@ -987,7 +987,7 @@ void xvirus_install(int which) {
 		bool placed = bn5 && xg_grow() && xattack_grow() && xattack_set(XV_SUPPORT_FAMILY, XV_SUPPORT | 1u);
 		if (bn5 && !placed) fprintf(stderr, "xvirus: BN5's support family's timing not placed: no family installed\n");
 		for (int i = 0; placed && i < xvirus_bn5_count; ++i) xvirus_install_family(xvirus_bn5[i]);
-		xfields_install(XROM_BN5_COLONEL_US);
+		xfields_install(XROM_BN5_DS_US);
 		/* (BN4 Red Sun's, where its ROM is read, after BN5's: the visitors, docs/multirom/bn4.md) */
 		if (bn4 && xvirus_bn4_copy_install())
 			for (int i = 0; i < xvirus_bn4_count; ++i) xvirus_install_family(xvirus_bn4[i]);

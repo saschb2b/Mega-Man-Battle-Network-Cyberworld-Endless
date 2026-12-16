@@ -33,7 +33,7 @@ int soulkinds_bn5(int bn6_kind) {
 }
 
 bool soulkinds_make(void) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	if (made) return true;
 	if (!R.data || !x->data) return false;
 	static char names5[BN5_CHIPS][XCHIP_NAME];
@@ -44,7 +44,7 @@ bool soulkinds_make(void) {
 		snprintf(names6[id], sizeof names6[id], "%s", ci.name);
 	}
 	for (int i = 1; i < BN5_CHIPS; ++i)
-		xrom_text(XROM_BN5_COLONEL_US, i < 256 ? BN5_CHIP_NAMES_LOW : BN5_CHIP_NAMES_HIGH, i < 256 ? i : i - 256, names5[i], sizeof names5[i]);
+		xrom_text(XROM_BN5_DS_US, i < 256 ? BN5_CHIP_NAMES_LOW : BN5_CHIP_NAMES_HIGH, i < 256 ? i : i - 256, names5[i], sizeof names5[i]);
 	int paired = xchips_pair((const char (*)[XCHIP_NAME])names6, CHIPS, (const char (*)[XCHIP_NAME])names5, BN5_CHIPS, to5, from5);
 	for (int id = 0; id < CHIPS; ++id) {
 		/* (a chip's record as the game reads it, chips.h: the registry's of BN5's go by their BN5 namesake, themselves) */

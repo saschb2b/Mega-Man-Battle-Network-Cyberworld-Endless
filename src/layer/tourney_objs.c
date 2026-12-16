@@ -35,7 +35,7 @@ static int hologram(int *anim) {
 	*anim = facing();
 	if (navi <= 0) return -1;
 	if (guardian_bn4(navi)) return xguardian_bn4_ow(navi) ? xnavi_hologram(XROM_BN4_RED_SUN_US, LIST_NAVIS, xguardian_bn4_ow(navi)) : -1;
-	if (guardian_moved(navi)) return guardian_older_sprite(navi) ? xnavi_hologram(XROM_BN5_COLONEL_US, LIST_NAVIS, guardian_older_sprite(navi)) : -1;
+	if (guardian_moved(navi)) return guardian_older_sprite(navi) ? xnavi_hologram(XROM_BN5_DS_US, LIST_NAVIS, guardian_older_sprite(navi)) : -1;
 	NpcBody body = guardian_body(navi, facing());
 	*anim = body.anim;
 	return xnavi_hologram(-1, body.list, body.index);

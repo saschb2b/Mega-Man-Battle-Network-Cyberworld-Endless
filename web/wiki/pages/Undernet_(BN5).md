@@ -1,6 +1,6 @@
 ---
 title: Undernet (BN5)
-summary: BN5's Undernet stands in for BN6's Undernet in about half the runs that come there, with Team Colonel's ROM beside BN6's: stone plates with lava at their corners, BN5's Undernet theme, and Colonel among its guardians.
+summary: BN5's Undernet stands in for BN6's Undernet in about half the runs that come there, with Double Team DS's ROM beside BN6's: stone plates with lava at their corners, BN5's Undernet theme, and Colonel among its guardians.
 categories: Areas, BN5_areas
 sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 5's Undernet. For BN6's, see [[Undernet]]; for Battle Network 4's, [[Undernet_(BN4)]].
@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 5
   Acts: 5 of the [[Endless_Net|endless net]]; 3 by the short net's dark way; side layers
   Stands in for: [[Undernet]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Web, Catwalks, Crosses (the Undernet's)
   Set pieces: Purple Mystery Data, Rush's gaps, number and skull doors, arrow lanes, invisible paths
   Guardians' pool: Colonel, DarkProto; else the Undernet's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and as the risked layer at an act's first exit pad.
+The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and as the risked layer at an act's first exit pad.
 
 ## In a run
 

@@ -247,7 +247,7 @@ static void captions(const LauncherLayout *lay) {
 		SDL_Color ink = have || L.focus == s ? PET_WHITE : PET_CYAN_HI;
 		char lines[3][96];
 		const char *caption = slot_caption(s, lay->brief);
-		if (s == SLOT_BN5 && xrom_double_team() && !lay->rows && pixfont_width(caption, 1) > c.w) caption = "DS (USA)";
+		if (s == SLOT_BN5 && !lay->rows && pixfont_width(caption, 1) > c.w) caption = "DS (USA)";
 		int n = pixfont_wrap(caption, c.w, 1, lines, lay->rows ? 3 : 1);
 		int y = lay->rows ? c.y + (c.h - n * LINE) / 2 : c.y + 1;
 		for (int i = 0; i < n; ++i)

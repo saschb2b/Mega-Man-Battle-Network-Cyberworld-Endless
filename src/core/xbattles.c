@@ -19,7 +19,7 @@
 #define BUS 0x08000000u
 #define POOL_MAX 192   /* a territory's records a battle is picked from, at most */
 
-static const uint8_t *rom_of(int xrom) { return xrom == XROM_BN5_COLONEL_US ? XR[xrom].data : NULL; }
+static const uint8_t *rom_of(int xrom) { return xrom == XROM_BN5_DS_US ? XR[xrom].data : NULL; }
 
 static uint32_t rd32(const uint8_t *d, uint32_t a) {
 	if (a < BUS || a - BUS + 4 > ROM_SIZE) return 0;

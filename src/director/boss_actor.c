@@ -59,12 +59,12 @@ static void prepare(int navi, int version) {
 		anim_play(&N.part[1], N.sprite, BN4_DUO_HANDS);
 	} else if (navi == GUARDIAN_BN4_BASS || guardian_bn5_bass(navi)) {
 		bool four = navi == GUARDIAN_BN4_BASS;
-		N.sprite = four ? older(XROM_BN4_RED_SUN_US, BN4_BASS_SPRITE) : older(XROM_BN5_COLONEL_US, BN5_BASS_SPRITE);
+		N.sprite = four ? older(XROM_BN4_RED_SUN_US, BN4_BASS_SPRITE) : older(XROM_BN5_DS_US, BN5_BASS_SPRITE);
 		N.count = 2;
 		anim_play(&N.part[0], N.sprite, 0);
 		anim_play(&N.part[1], N.sprite, four ? BN4_BASS_CAPE : BN5_BASS_CAPE);
 	} else {
-		N.sprite = older(XROM_BN5_COLONEL_US, BN5_GREY_SPRITE);
+		N.sprite = older(XROM_BN5_DS_US, BN5_GREY_SPRITE);
 		N.count = PARTS;
 		for (int i = 0; i < PARTS; ++i) anim_play(&N.part[i], N.sprite, idle[i]);
 	}

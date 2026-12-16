@@ -71,15 +71,15 @@ typedef struct {
 enum { KIND_LAVA, KIND_SEA, KIND_MAGNET, KIND_HOLE, KINDS };
 
 static Kind kinds[KINDS] = {
-	{ XROM_BN5_COLONEL_US, BN5_PANEL_LAVA, XPANEL_LAVA, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 2, 6 }, 6, 7, 5,
+	{ XROM_BN5_DS_US, BN5_PANEL_LAVA, XPANEL_LAVA, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 2, 6 }, 6, 7, 5,
 		BN6_PANEL_VOLCANO, BN6_PANEL_VOLCANO, 90, { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
 		0, 0, { 0 }, { { { 0 } } }, 0, false },
-	{ XROM_BN5_COLONEL_US, BN5_PANEL_SEA, XPANEL_SEA, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 3, 7 }, 11, 12, 4,
+	{ XROM_BN5_DS_US, BN5_PANEL_SEA, XPANEL_SEA, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 3, 7 }, 11, 12, 4,
 		BN6_PANEL_CONVEYOR, BN6_PANEL_CONVEYOR_END, 90, { 0, 1, 2, 3, 4, 5, 0xFF, 7, 8, 9, 0xFF, 12, 13, 14, 15, 0xFF },
 		0, 0, { 0 }, { { { 0 } } }, 0, false },
 	/* (the magnet panel, MagnetMan's, in its holy's palettes 4 and 8 as in BN5, its own colours 10-13 at BN6's 10-13: BN6's
 	 * holy draws 1-10, 14 and 15 of them, BN5's magnet 1-5 and 10-13, so its four over BN6's where no holy panel is shown) */
-	{ XROM_BN5_COLONEL_US, BN5_PANEL_MAGNET, XPANEL_MAGNET, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 4, 8 }, 10, 10, 4,
+	{ XROM_BN5_DS_US, BN5_PANEL_MAGNET, XPANEL_MAGNET, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 4, 8 }, 10, 10, 4,
 		BN6_PANEL_HOLY, BN6_PANEL_HOLY, 54, { 0, 1, 2, 3, 4, 5, 0xFF, 0xFF, 0xFF, 0xFF, 10, 11, 12, 13, 0xFF, 0xFF },
 		0, 0, { 0 }, { { { 0 } } }, 0, false },
 	/* (BN4's 1-5 its plain panel's rim, BN6's 1-5; its 6-10 the face, BN6's 7-11; its 13-15 the hole's dark) */
@@ -162,7 +162,7 @@ static bool tiles_stage(int game, const uint8_t *rom) {
 		if (kinds[i].game == game) set_at = kinds[i].set, set_n = kinds[i].set_n;
 	size_t n = 0;
 	uint8_t *set = lz77_decompress(rom + (set_at - BUS), ROM_SIZE - (set_at - BUS), &n);
-	if (set && game == XROM_BN5_COLONEL_US && xrom_double_team() && n == (size_t)set_n * TILE + 4) {
+	if (set && game == XROM_BN5_DS_US && n == (size_t)set_n * TILE + 4) {
 		n -= 4;
 		memmove(set, set + 4, n);
 	}

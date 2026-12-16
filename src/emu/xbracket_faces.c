@@ -177,9 +177,9 @@ static void halve(const uint8_t px[MUG_H * MUG_W], const uint16_t pal[16], uint8
 /* face `k` from its game's ROM: false where the ROM gives none (BN5's not read, a black mugshot, a sprite not as read) */
 static bool face_of(int k, uint8_t win[WIN_H][WIN_W], uint16_t pal[16]) {
 	const Source *src = &sources[k];
-	const uint8_t *rom = src->bn5 ? XR[XROM_BN5_COLONEL_US].data : R.data;
-	if (!rom || (src->bn5 ? !XR[XROM_BN5_COLONEL_US].layout : !R.layout)) return false;
-	uint32_t lists = src->bn5 ? XR[XROM_BN5_COLONEL_US].layout->sprite_lists : R.layout->sprite_lists;
+	const uint8_t *rom = src->bn5 ? XR[XROM_BN5_DS_US].data : R.data;
+	if (!rom || (src->bn5 ? !XR[XROM_BN5_DS_US].layout : !R.layout)) return false;
+	uint32_t lists = src->bn5 ? XR[XROM_BN5_DS_US].layout->sprite_lists : R.layout->sprite_lists;
 	Spr s, black;
 	Frame fr;
 	bool ok = false;

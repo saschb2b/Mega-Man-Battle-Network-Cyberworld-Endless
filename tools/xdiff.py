@@ -118,7 +118,7 @@ import in_docker  # noqa: E402  (docker run's user: tools/in_docker.py)
 
 SPECS = os.path.join(ROOT, 'tests', 'xdiff')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
-SHA1 = {'bn6.gba': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn5.gba': '5f472f78d8de2df01d5039e045c043cb40969a39'}
+SHA1 = {'bn5.nds': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn6.gba': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn5.gba': '5f472f78d8de2df01d5039e045c043cb40969a39'}
 SHA1_BN4 = {'bn4.gba': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}   # (BN4 Red Sun, USA: its specs' alone, xdiff_bn4.py; tools/bn4_lab.py's)
 ROM_BASE = ROM_RANGE[0]
 
@@ -132,7 +132,7 @@ def find_roms():
     maybe = {k: v for k, v in SHA1_BN4.items() if not os.path.exists(os.path.join(rom, k))}   # (copied where found, asked by no spec but BN4's)
     for name in sorted(os.listdir(ROM_DIR)) if want or maybe else []:
         path = os.path.join(ROM_DIR, name)
-        if name.lower().endswith('.gba') and os.path.isfile(path):
+        if name.lower().endswith(('.gba', '.nds')) and os.path.isfile(path):
             with open(path, 'rb') as f:
                 sha = hashlib.sha1(f.read()).hexdigest()
             for wanted in (want, maybe):
@@ -141,7 +141,7 @@ def find_roms():
                         shutil.copy(path, os.path.join(rom, k))
                         del wanted[k]
     if want:
-        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar and BN5 Team Colonel, USA)')
+        sys.exit(f'no {" or ".join(want)} in {ROM_DIR} (BN6 Gregar, BN5 Double Team DS and the Team Colonel reference, USA)')
     return rom
 
 

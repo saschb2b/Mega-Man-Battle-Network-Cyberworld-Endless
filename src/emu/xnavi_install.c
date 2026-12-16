@@ -59,7 +59,7 @@ static bool game_of(int game, Game *g) {
 		for (int k = 0; k < BN6_NAVI_TABLE_COUNT; ++k) g->of[k] = -1;
 		return true;
 	}
-	if (game != XROM_BN5_COLONEL_US || !XR[game].data) return false;
+	if (game != XROM_BN5_DS_US || !XR[game].data) return false;
 	static const int of5[BN6_NAVI_TABLE_COUNT] = { 0, 1, -1, 2, 3, 4, 5, 6, 7, -1, -1, 8, 9 };
 	*g = (Game){ XR[game].data, BN5_NAVI_TABLES, BN5_NAVI_TABLE_STEP, BN5_NAVIS, { 0 }, BN5_NAVI_NAMES, BN5_REWARD_ROWS, true,
 		XR[game].layout ? XR[game].layout->sprite_lists : 0 };
@@ -260,7 +260,7 @@ static uint32_t name_bn6(const Game *g, const uint8_t *s, uint32_t n, uint8_t *o
 		} else {
 			uint32_t run = i;
 			while (run < n && s[run] != 0xAE && s[run] != 0xAF && s[run] != 0xE4) ++run;
-			k += (uint32_t)xrom_text_bn6(XROM_BN5_COLONEL_US, s + i, run - i, out + k, max - k);
+			k += (uint32_t)xrom_text_bn6(XROM_BN5_DS_US, s + i, run - i, out + k, max - k);
 			i = run;
 		}
 	}
@@ -521,7 +521,7 @@ bool xnavi_install_player(const XNavi *n, uint8_t kind, void (*tables)(const XNa
 
 int xnavi_bn6_id(int id) {
 	for (int i = 0; i < ninstalled; ++i)
-		for (int v = 0; installed[i]->code.game == XROM_BN5_COLONEL_US && v < installed[i]->versions; ++v)
+		for (int v = 0; installed[i]->code.game == XROM_BN5_DS_US && v < installed[i]->versions; ++v)
 			if (installed[i]->code.names[v] == id) return installed[i]->code.first_id + v;
 	return -1;
 }
@@ -531,7 +531,7 @@ static bool bn5_in;   /* (BN5's Navis put in by xnavi_install_all: the ones afte
 void xnavi_install_all(int which) {
 	static bool done;
 	if (done || !emu_ready() || which == XNAVI_NONE) return;
-	if (which == XNAVI_BN5 && !XR[XROM_BN5_COLONEL_US].data) return;
+	if (which == XNAVI_BN5 && !XR[XROM_BN5_DS_US].data) return;
 	done = true;
 	if (which == XNAVI_CONTROL) xnavi_install(&xnavi_control);
 	else {

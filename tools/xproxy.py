@@ -88,7 +88,7 @@ import xcontrol as X  # noqa: E402  (its trace reader, the image's places and th
 
 ROOT = X.ROOT
 WORK = os.path.join(ROOT, '.build', 'xproxy')
-BN5_SHA1 = '5f472f78d8de2df01d5039e045c043cb40969a39'   # Team Colonel (USA), as tools/xdiff.py finds it
+BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), as tools/xdiff.py finds it
 SOULS_SEED = 15                                          # --souls: a seed whose layer of --net-biome 0 BN5 does not dress
 SOULS_LINE = "soulunite: UNITE on the Custom screen, the Souls' life on the proxy form"
 
@@ -456,14 +456,14 @@ SOULS = False
 
 
 def find_bn5():
-    """BN5 Team Colonel's ROM beside BN6's (by its SHA-1), for --souls"""
+    """BN5 Double Team DS's ROM beside BN6's (by its SHA-1), for --souls"""
     for name in sorted(os.listdir(X.ROM_DIR)):
         path = os.path.join(X.ROM_DIR, name)
-        if name.lower().endswith('.gba') and os.path.isfile(path):
+        if name.lower().endswith('.nds') and os.path.isfile(path):
             with open(path, 'rb') as f:
                 if hashlib.sha1(f.read()).hexdigest() == BN5_SHA1:
                     return path
-    sys.exit(f'no BN5 Team Colonel ROM in {X.ROM_DIR} (--souls needs it)')
+    sys.exit(f'no BN5 Double Team DS ROM in {X.ROM_DIR} (--souls needs it)')
 
 
 def main():
@@ -485,7 +485,7 @@ def main():
     rom = os.path.join(WORK, 'rom', 'bn6.gba')
     if not os.path.exists(rom):
         shutil.copy(X.find_rom(), rom)
-    rom5 = os.path.join(WORK, 'rom', 'bn5.gba')
+    rom5 = os.path.join(WORK, 'rom', 'bn5.nds')
     if a.souls and not os.path.exists(rom5):
         shutil.copy(find_bn5(), rom5)
     if not a.no_run:

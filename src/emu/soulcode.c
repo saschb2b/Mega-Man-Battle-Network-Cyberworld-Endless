@@ -298,7 +298,7 @@ static void overlays_set(const SoulCode *c) {
 	uint32_t masks_at = SOULS_TEAM_OVERLAYS;
 	for (int i = 0; i < c->noverlays && !xv_failed(); ++i) {
 		const SoulOverlay *o = &c->overlays[i];
-		const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+		const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 		if (masks_at + o->masks_len > SOULS_TEAM_OVERLAYS_END || xvirus_crc32(rom5 + (o->masks - BUS), o->masks_len) != o->crc) {
 			xv_fail("its overlay's masks at %08x are not the ones expected", (unsigned)o->masks);
 			break;
@@ -390,7 +390,7 @@ static const char *room_writer(uint32_t at) {
 
 bool soulcode_install(const SoulCode *c) {
 	if (code) return code == c;
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	if (!R.data || !emu_ready() || !x->data || !x->layout || !xattack_grow() || !xg_grow() || (c->noverlays && !xn_grow())) return false;
 	static Mover m;
 	memset(&m, 0, sizeof m);

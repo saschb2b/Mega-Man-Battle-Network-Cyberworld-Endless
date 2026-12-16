@@ -11,7 +11,7 @@ infobox:
   Reached: **KeyItem** in the PET; **R** on the PET's menu in the [[Net_Square]]; shown at the gate
   Stamps: Square, Arena, Trade, DeepNet
   Square stamp needs: BN6's [[ROMs|ROM]], which every game has
-  The other three need: BN6's, [[Battle_Network_5|BN5 Team Colonel's]] and [[Battle_Network_4|BN4's (Red Sun or Blue Moon)]] (USA)
+  The other three need: BN6's, [[Battle_Network_5|BN5 Double Team DS's]] and [[Battle_Network_4|BN4's (Red Sun or Blue Moon)]] (USA)
   Since: {{v|0.13.0}}
 ---
 **NetPass** is a key item in Lan's PET that shows what a player's games open online, as four stamps. The [[Net_Square]] itself is open to everyone; [[NetBattles]], [[Trade_Central|trades]] and the week's [[DeepNet]] need the full set of [[ROMs]].
@@ -31,7 +31,7 @@ A pass holds one stamp of four or all four: the three that need the set come tog
 
 ## The full set
 
-The full set is every game this version supports online: *Mega Man Battle Network 6: Cybeast Gregar* (USA), *Battle Network 5: Team Colonel* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). Put BN5's and BN4's ROMs beside BN6's and all four stamps are yours.
+The full set is every game this version supports online: *Mega Man Battle Network 6: Cybeast Gregar* (USA), *Battle Network 5: Double Team DS* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). Put BN5's and BN4's ROMs beside BN6's and all four stamps are yours.
 
 The rule is the same for everyone so that no two players ever meet with different chips to trade or fight with. What touches a collection (a chip traded, a folder fought with, a dive's depth posted) happens only where every collection is whole, and the Square stays one crowd for every game.
 

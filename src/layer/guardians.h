@@ -110,9 +110,7 @@ static inline int guardian_bn5_ai(int navi) {
 		: guardian_nebula_grey(navi) ? BN5_NAVI_NEBULA_GREY : -1;
 }
 /* His overworld sprite and mugshot in his game's lists 6 and 8 (the same
- * number), 0 for none: BN5's six and its Darkloids (Team ProtoMan's, whom
- * Team Colonel's ROM draws none of, none: they stand in a HeelNavi's body
- * and speak without a face, as Nebula's two) */
+ * number), 0 for none. Both BN5 teams use Double Team DS. */
 int guardian_older_sprite(int navi);
 /* ElementMan, whose element changes as he fights: none of his answers his
  * every form (bn6f: no element in his stats or traits) */

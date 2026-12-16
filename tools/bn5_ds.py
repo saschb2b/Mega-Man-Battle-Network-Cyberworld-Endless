@@ -12,7 +12,7 @@ import re
 import struct
 from zlib import crc32
 
-from rom_pair import load_pair
+from rom_pair import load_ds
 
 ROOT = Path(__file__).resolve().parents[1]
 EMU = ROOT / 'src/emu'
@@ -145,8 +145,7 @@ def recipes(gba, ds, view):
     sizes = [hi - lo for lo, hi in sorted(direct) if gba[lo:hi] in ds]
     print(f'Battle recipes: {len(sizes)}/{len(direct)} distinct ranges have an exact raw match. Match lengths:', *sizes)
 
-
-    check(len(direct) >= 432 and len(seen) >= 439, 'incomplete battle coverage')
+    check(len(direct) >= 447 and len(seen) >= 454, 'incomplete battle coverage')
     for header in ('bn5.h', 'bn5_chips.h'):
         fields = constants(header, 'BN5_')
         for k in (field[:-4] for field in fields if field.endswith('_CRC')):
@@ -188,6 +187,72 @@ def prepared(gba, ds, view, files, header):
     print(f"Music: {header['LAST_MUSIC']} MP2K headers with tracks inside their sequence region")
 
 
+def portrait(src, dst, name):
+    """Compare every visible object in all three sequences, including its palette, timing and tile bytes."""
+    def objects(sprite, frame, index):
+        tiles, pal, _, table = struct.unpack_from('<4I', sprite, frame)
+        pos = table + word(sprite, table + index * 4)
+        parts = []
+        while sprite[pos:pos + 2] != b'\xff\xff':
+            tile, x, y, size, shape = sprite[pos:pos + 5]
+            count = ((1, 4, 16, 64), (2, 4, 8, 32), (2, 4, 8, 32))[shape & 3][size & 3]
+            check(tile + count <= word(sprite, tiles) // 32, name + ' tiles')
+            start = tiles + 4 + 32 * tile
+            parts.append((x, y, size, shape, sprite[start:start + count * 32]))
+            pos += 5
+        return sprite[pal + 4:pal + 36], parts
+
+    src, dst = src[4:], dst[4:]
+    sub = word(dst, 12)
+    check(word(src, 0) == 12 and word(dst, 0) == 4 and word(dst, sub) == 12, name + ' animation tables')
+    count = 0
+    for i in range(3):
+        frame = word(src, 4 * i)
+        step = sub + word(dst, sub + 4 * i)
+        while True:
+            index, delay, flags = dst[step:step + 3]
+            check((delay, flags) == (src[frame + 16], src[frame + 18]), name + ' timing')
+            check(objects(src, frame, 0) == objects(dst, 4, index), name + ' frame')
+            count += 1
+            step += 3
+            if flags & 0x80:
+                check(dst[step:step + 3] == b'\xff' * 3, name + ' terminator')
+                break
+            frame += 20
+    return count
+
+
+def teams(gba, ds, view, files, h):
+    # The original nine mission values are evidence only. Keep the run's HP rule separate.
+    hp = h['LIB_NAVI_HP']
+    row = struct.Struct('<10H')
+    rows = dict((n, values) for n, *values in row.iter_unpack(ds[hp:hp + 12 * row.size]))
+    ref = constants('bn5_liberation.h', 'BN5_LIB_')['NAVI_HP'] - BUS
+    check(ds[hp + 6 * row.size:hp + 12 * row.size] == gba[ref:ref + 6 * row.size], 'Colonel HP rows')
+    check(sorted(rows) == list(range(1, 13)), 'Liberation roster')
+    for n in range(1, 7):
+        check(rows[n] == rows[n + 6], f'Liberation HP pair {n}')
+    bodies = word(view, h['VIEW_LISTS'] + 6 * 4) - BUS
+    faces = word(view, h['VIEW_LISTS'] + 8 * 4) - BUS
+    frames = 0
+    for i in (60, 62, *range(64, 78)):
+        folder = 'b' if 64 <= i <= 68 else 'k' if i in (70, 72, 73, 74) else 'a'
+        if folder == 'b':
+            name = f'data/rom/b/man{i + 0x50:x}.bin'
+            lo, hi = files[name]
+            dest = word(view, bodies + i * 4) - BUS
+            check(view[dest:dest + hi - lo] == ds[lo:hi], name)
+        name = f'data/rom/{folder}/face{i + 0x50:x}.bin'
+        lo, hi = files[name]
+        dest = word(view, faces + i * 4) - BUS
+        frames += portrait(ds[lo:hi], view[dest:dest + hi - lo], name)
+    print(f'Portraits: {frames} frames across 16 DS portraits, including blink and speech')
+    for field, stride in (('FACES', 256), ('PALS', 32)):
+        src, dest = h['SOUL_' + field], h['VIEW_' + field]
+        check(ds[src:src + 12 * stride] == view[dest:dest + 12 * stride], field)
+    print('Both teams: 108 original HP values, five field sprites and portraits, twelve Soul faces and palettes')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('nds', type=Path)
@@ -205,11 +270,12 @@ def main():
     print(f'Audio: {hi - lo} bytes, SDAT signature:', ds[lo:lo + 4] == b'SDAT')
     maps(gba, ds, files)
     chips(gba, ds, files, h)
-    _, view = load_pair(args.gba, args.nds, b'A5TE', 'xrom_double_team', check)
-    print('Engine loader: both orders, one slot, bad digest refused')
+    view = load_ds(args.nds, args.gba, check)
+    print('Engine loader: DS alone, GBA editions, duplicate and bad digest refused')
     maps(view, ds, files)
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
+    teams(gba, ds, view, files, h)
 
 
 if __name__ == '__main__':

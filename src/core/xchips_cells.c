@@ -16,6 +16,11 @@
  * "Mn" (BN5's NumbrMn[SP], ShadoMn[SP]), "Mn" as "M" before the mark (BN4's ProtoMDS), a vowel of Colonel. Their cells
  * are the name's, counted from 0 (docs/multirom/chip-registry.md, A name in eight cells, lists them all) */
 static const struct { uint8_t game; uint16_t index; uint8_t cut; } cuts[] = {
+	{ 5, 226, 5 },   /* GyroManDS: GyroMnDS */
+	{ 5, 229, 6 },   /* NaplmMnDS: NaplmMDS */
+	{ 5, 232, 1 },   /* SerchMnDS: SrchMnDS */
+	{ 5, 235, 6 },   /* MagntMnDS: MagntMDS */
+	{ 5, 241, 6 },   /* ProtoMnDS: ProtoMDS */
 	{ 5, 244, 4 },   /* NumbrMnDS: NumbMnDS, BN4's 244 */
 	{ 5, 247, 5 },   /* ColonelDS: ColonlDS */
 	{ 5, 250, 6 },   /* ShadoMnDS: ShadoMDS, as BN4's ProtoMDS (its 241) */

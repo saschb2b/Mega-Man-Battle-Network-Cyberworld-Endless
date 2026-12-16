@@ -36,14 +36,12 @@ statistics, troubleshooting and building the game yourself.
   file, dumped from your own cartridge. Its SHA-1 is
   `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. Cybeast Falzar, other regions
   and the Legacy Collection version do not work yet.
-- For BN5, choose **one unmodified US cartridge**. **Team Colonel**
-  uses an 8 MiB `.gba` (SHA-1 `5f472f78d8de2df01d5039e045c043cb40969a39`).
-  **Double Team DS** uses a 32 MiB `.nds`
-  (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). They unlock the same
-  content. The DS version plays arrangements of its own music with up to
-  eight tracks and uses Gregar's sound effects. Its illustration for three
-  chips also differs. The [cartridge comparison](rom/bn5-ds.md) covers
-  these differences. BN5's net areas then turn up
+- For BN5, use **Double Team DS (USA)**, an unmodified 32 MiB `.nds`
+  (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). The one cartridge
+  supplies both teams. If you used Team Colonel before, add the DS file
+  to bring BN5 back into your runs. Keep your saves. The [DS music](rom/bn5-ds.md)
+  uses up to eight tracks and Gregar provides sound effects.
+  BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
   half the runs that come there, in BN5's own tiles, music and
@@ -54,8 +52,10 @@ statistics, troubleshooting and building the game yourself.
   puts his Team ProtoMan partner in his place: MagnetMan for KnightMan,
   GyroMan for ShadowMan, SearchMan for NumberMan, NapalmMan for
   TomahawkMan, Meddy for ToadMan, and DarkProto, BN5's ProtoMan, for
-  Colonel in the Undernet. Team Colonel's ROM draws none of those first
-  five on the net, so they stand in a HeelNavi's body. The Undernet's and
+  Colonel in the Undernet. The five partners appear in their own bodies and
+  speak with their own portraits. Both teams leave their Navi chips,
+  V1 in acts 1 to 3 and SP from act 4.
+  The Undernet's and
   the Graveyard's acts draw their guardians from both games' Navis, all
   twelve of these and BN5's LarkMan and GridMan among them there. Beaten
   in a SOUL BN5 run ([MegaMan's form](#what-carries-over)), one of the
@@ -158,13 +158,12 @@ is the first that looks: install it by hand once, as before.
 ### The ROMs screen
 
 You can add all three ROMs at once, in any order. **BN6 Cybeast Gregar
-(USA)** is the only one you need to play. **BN5 Team Colonel or Double Team DS (USA)** and
+(USA)** is the only one you need to play. **BN5 Double Team DS (USA)** and
 **BN4 Red Sun or Blue Moon (USA)** are optional. Each extra slot takes the first
-verified cartridge for that game. The BN5 label is blue for Team Colonel
-and purple for Double Team DS. BN4 is red for Red Sun and blue for Blue Moon.
+verified cartridge for that game. Double Team DS has a purple label. BN4 is red for Red Sun and blue for Blue Moon.
 A check mark means the file passed its SHA-1 check. File names do not matter.
 
-![Blue Moon in the BN4 slot beside Gregar and Team Colonel](screenshots/launcher-desktop.png)
+![Blue Moon in the BN4 slot beside Gregar and Double Team DS](screenshots/launcher-desktop.png)
 
 - **PC or Mac.** Select **CHOOSE FILES**, click an empty slot, or drop
   files on the window. Selecting one supported game also finds the others
@@ -421,7 +420,7 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
 
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
-name works. Either US BN5 cartridge goes beside it, or in any of those folders,
+name works. Double Team DS (USA) goes beside it, or in any of those folders,
 and BN4's the same way: the 3DS reads both (one of them, BN5's
 first, until 0.24.0).
 The first NEW GAME boots BN6 once, about 15 seconds of black
@@ -496,7 +495,7 @@ package. The game gets its tile on the home screen.
 
 Put your ROM in `/data/cyberworld-endless/rom/` on the internal drive
 (GoldHEN's FTP reaches it), or leave it on a USB drive (`roms/gba/`,
-`gba/` or the drive's top): any file name works. BN5 Team Colonel's and
+`gba/` or the drive's top): any file name works. BN5 Double Team DS's and
 BN4's go beside it, or in any of those folders. Cross is the GBA's
 A and Circle its B. Online is as everywhere; this build sends no statistics and never
 asks. [ps4/README.md](../ps4/README.md) has the rest.
@@ -1015,8 +1014,7 @@ says "Dark layer", and MegaMan says so too): a Liberation Mission of
 BN5's, its board of dark panels, DarkHoles and their guardians, and a
 Darkloid at the far end: one of BN5's where its ROM is beside BN6's
 (DarkMegaMan among them from act 5), one of BN6's Navis without it.
-Gregar's Cross Navis whose Crosses you hold come along, and with BN5 Team
-Colonel's ROM the Navis whose Souls you hold, as many as BN5's team of that stage has
+Gregar's Cross Navis whose Crosses you hold come along, and with Double Team DS the Navis whose Souls you hold, as many as BN5's team of that stage has
 room for (two at act 2, up to five later); where you hold more, you pick
 the team as you arrive. Each takes his turn every PLAYER PHASE: walk him
 beside a dark panel and press A for Liberation, his own command or Pass
@@ -1481,7 +1479,7 @@ copy on or off; elsewhere it starts off and goes to Downloads (a PC or a
 Mac) or the data folder (a PortMaster handheld, the 3DS).
 
 A file from a newer version of the game, a damaged one, or a run that
-needs BN5 where **BN5 Team Colonel or Double Team DS (USA)** is missing (always on the 3DS)
+needs BN5 where **BN5 Double Team DS (USA)** is missing (always on the 3DS)
 is refused, and your saves stay as they were.
 
 ### Online: the Net Square
@@ -1587,7 +1585,7 @@ The NetPass says what your games open online, as four stamps:
 | **DeepNet** | The week's DeepNet dive | The full set |
 
 The full set is every game this version supports online: BN6 Cybeast
-Gregar (USA), BN5 Team Colonel or Double Team DS (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
+Gregar (USA), BN5 Double Team DS (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
 and BN4's ROMs beside BN6's, all four stamps are yours, and the greeter
 Mr.Prog stamps them on your next visit. With fewer you hold the Square
 stamp: the whole Square but NetBattles, trades and the dive. If a later

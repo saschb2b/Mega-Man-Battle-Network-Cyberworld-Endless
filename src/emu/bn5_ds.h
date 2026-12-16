@@ -17,6 +17,14 @@
 #define BN5_DS_CHIP_SIZE      40
 #define BN5_DS_VIEW_CHIP_SIZE 44
 #define BN5_DS_UPPER_NAMES    0x540000u
+/* The verification tool checks these against the FAT and the prepared view.
+ * The two teams' original HP rows are reference material only. */
+#define BN5_DS_LIB_NAVI_HP    0xF1DB8u
+#define BN5_DS_SOUL_FACES     0x4A6300u
+#define BN5_DS_SOUL_PALS      0x4A2AC0u
+#define BN5_DS_VIEW_FACES     0x7411FCu
+#define BN5_DS_VIEW_PALS      0x742ADCu
+#define BN5_DS_VIEW_LISTS     0x03272Cu
 #define BN5_DS_CODE          0x0Cu
 #define BN5_DS_ARM9          0x20u
 #define BN5_DS_ARM9_SIZE     0x2Cu

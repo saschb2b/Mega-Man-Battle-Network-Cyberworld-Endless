@@ -1110,7 +1110,7 @@ def c_recipe(r):
         for row in r.held_chips:
             L.append('\t' + ', '.join(f'0x{c:04X}' for c in row) + ',')
         L.append('};')
-    L += ['', f'static const XVirusFamily bn5_{n} = {{', f'\t.name = "{r.label} (BN5\'s)",', '\t.game = XROM_BN5_COLONEL_US,',
+    L += ['', f'static const XVirusFamily bn5_{n} = {{', f'\t.name = "{r.label} (BN5\'s)",', '\t.game = XROM_BN5_DS_US,',
           f'\t.src_ai = {r.ai5},', f'\t.ai = {r.ai},', f'\t.first_id = XV_FIRST_ID + 0x{r.first_id - XV_FIRST_ID:X},',
           f'\t.home = XV_HOMES + 0x{r.home - XV_HOMES:X},']
     count = lambda a: f'(int)(sizeof {n}_{a} / sizeof *{n}_{a})'

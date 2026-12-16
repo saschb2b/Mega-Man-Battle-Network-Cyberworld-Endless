@@ -160,7 +160,7 @@ def pages(r):
                     reg5[j][1] not in ('SAME', 'ALIAS', 'PA')), 0)
         if by6:
             paid[x] = (by6, 'bn6')
-        elif by5:
+        elif by5 and x not in reg4:
             paid[x] = (reg5[by5][0], 'bn5')
     # (one chip under two spellings, the registry's xreg4_alias: BN6's)
     with open(os.path.join(ROOT, 'src', 'core', 'xchips_registry_bn4.c')) as f:

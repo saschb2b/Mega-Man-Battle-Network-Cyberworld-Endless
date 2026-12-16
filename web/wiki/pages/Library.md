@@ -53,7 +53,7 @@ As measured for {{v|0.21.0}}; the BN5 and BN4 pages have grown since as their ch
 | Page | StdChip | MegaChip | GigaChip | All |
 | --- | ---: | ---: | ---: | ---: |
 | BN6 | 200 | 39 | 10 | 249 |
-| BN5 (Team Colonel) | 180 of its 180 | 57 of its 60 | 4 of its 7 | 241 |
+| BN5 (Double Team DS) | 180 | 75 | 4 | 259 |
 | BN4 (either US edition) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 |
 
 ### The numbers

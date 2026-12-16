@@ -1,6 +1,6 @@
 ---
 title: ロックマンエグゼ5
-summary: 北米版エグゼ5『Team Colonel または Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
+summary: 北米版エグゼ5『Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,8 +8,8 @@ hatnote: このページは、あれば使えるROMと、それで加わるも�
 image: shots/bn5-oran.png
 caption: ランに現れたオラン島エリア。タイルはエグゼ5のもの
 infobox:
-  ゲーム: 北米版『Mega Man Battle Network 5: Team Colonel または Double Team DS』
-  ゲームコード: BRKE / A5TE
+  ゲーム: 北米版『Mega Man Battle Network 5: Double Team DS』
+  ゲームコード: A5TE
   SHA-1: [[ROMs|対応ROM]]
   必要か: いいえ。エグゼ6のROMだけで遊べます
   エリア: 6
@@ -20,13 +20,13 @@ infobox:
   読めない機種: [[PSP]]
   追加: {{v|0.6.0}}
 ---
-**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Team Colonel または Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。なくても困りません。ROMがなければ、ランはエグゼ6だけのものになります。
+**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。なくても困りません。ROMがなければ、ランはエグゼ6だけのものになります。
 
 日本版の『チーム オブ カーネル』『チーム オブ ブルース』には対応していません。ゲーム内の文章は北米版の英語のままなので、このページのウイルスやチップの名前も、ゲームに出るとおりの英語で書きます。
 
 ## ROM
 
-北米版のTeam Colonel（`.gba`）かDouble Team DS（`.nds`）のどちらか1本を使います。[[ROMs|対応ROM]]の表でSHA-1を確認できます。どちらでも同じエリア、バトル、チップが加わります。DS版は最大8トラックで音楽を再生し、効果音にはエグゼ6のものを使います。
+北米版のDouble Team DS（`.nds`）を使います。[[ROMs|対応ROM]]の表でSHA-1を確認できます。両チームのナビとチップが加わります。DS版は最大8トラックで音楽を再生し、効果音にはエグゼ6のものを使います。
 
 | 機種 | ROMの置き場所 |
 | --- | --- |
@@ -64,7 +64,7 @@ infobox:
 
 ## チップ
 
-エグゼ5のチップは283種類。そのうち116種類は、同じ名前のチップがエグゼ6にあるので、エグゼ6のチップのままです。残りは、このゲームが広げたエグゼ6のチップのテーブルに、自分の番号で入ります：エグゼ6にないチップ137種類、ダークチップ7種類、プログラムアドバンス20種類。
+エグゼ6のチップと共通の121種類とエグゼ5独自の153種類に加え、ダークチップ、プログラムアドバンス、メディソウルのカプセルがあります。
 
 エグゼ5のエリアのレイヤーで手に入るチップ（ミステリーデータとショップ）の半分はエグゼ5のもので、ウラインターネットとグレイブヤードの幕では、半分がほかのゲームのものになります。[[Library|ライブラリ]]では、エグゼ5のページに並びます。どこで何が手に入るかは[[Chips|バトルチップ]]へ。
 
@@ -91,9 +91,9 @@ infobox:
 | トードマン | メディ |
 | カーネル | DarkProto（エグゼ5のブルース） |
 
-Team ColonelのROMには、はじめの5人のネットでの姿がないので、ネットではヒールナビの姿で立っています。バトルは本人のものです。ウラインターネットとグレイブヤードの幕では、両方のゲームのナビから[[Guardians|ガーディアン]]が選ばれ、この12人も、そしてそこだけはネビュラのLarkMan（スワローマン）とGridMan（フットマン）も加わります。
+最初の5人はネットでもDS版の本人の姿と顔で登場します。ウラインターネットとグレイブヤードの幕では、両方のゲームのナビから[[Guardians|ガーディアン]]が選ばれ、この12人も、そしてそこだけはネビュラのLarkMan（スワローマン）とGridMan（フットマン）も加わります。
 
-チーム オブ カーネルのナビはガーディアンデータに自分のナビチップを、パートナーは自分のソウルの系統のチップを、LarkManとGridManは自分のナビチップを残します。エグゼ5のダークロイド5人（ブリザードマン、シェードマン、クラウドマン、ダークロックマン、コスモマン）は、[[Liberation_Missions|リベレートミッション]]の闇のレイヤーを守っています。
+両チームのナビとLarkMan、GridManはガーディアンデータに自分のナビチップを残します。エグゼ5のダークロイド5人（ブリザードマン、シェードマン、クラウドマン、ダークロックマン、コスモマン）は、[[Liberation_Missions|リベレートミッション]]の闇のレイヤーを守っています。
 
 ## ソウル
 
@@ -112,7 +112,7 @@ Team ColonelのROMには、はじめの5人のネットでの姿がないので�
 ## まだ移していないもの
 
 - エグゼ5の町、電脳とホームページ、それらの曲。
-- Team ProtoMan（チーム オブ ブルース）のROM。断られます。その6人のナビとソウルは、Team ColonelのROMから出しています。
+- GBA版のROM。両チームのナビとソウル、ナビチップはDouble Team DSから読みます。
 - チーム オブ ブルースのナビチップと、成立しないエグゼ5のプログラムアドバンス6種類。
 - フォルテとネビュラグレイ、DS版のナビ。
 - エグゼ5のナビカスのプログラムのほとんど。SoulT+1は入っています。

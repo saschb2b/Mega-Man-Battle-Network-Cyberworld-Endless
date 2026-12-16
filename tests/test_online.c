@@ -30,8 +30,6 @@
 char g_data_dir[512];
 /* (the extra ROMs read: none until the NetPass's test puts one in, rom.c's) */
 XRom XR[XROM_COUNT];
-static bool double_team;
-bool xrom_double_team(void) { return double_team; }
 int xroms_most = XROMS_MOST;
 static unsigned persists;
 void platform_persist(void) { ++persists; }
@@ -421,15 +419,12 @@ static void netpass(void) {
 	assert(netpass_has(STAMP_SQUARE) && !netpass_has(STAMP_ARENA) && !netpass_has(STAMP_TRADE) && !netpass_has(STAMP_DEEPNET));
 	/* (BN5's beside it, v16's full set: the Square's stamp alone now, BN4's slot open; then BN4's too: every stamp) */
 	static uint8_t bn5, bn4;
-	XR[XROM_BN5_COLONEL_US].data = &bn5;
+	XR[XROM_BN5_DS_US].data = &bn5;
 	assert(!netpass_full() && !netpass_has(STAMP_ARENA) && netpass_game_in(1) && !netpass_game_in(2));
-	double_team = true;
 	assert(!strcmp(netpass_game(1)->name, "Double Team DS") && netpass_game(1)->bit == ONLINE_ROMS_BN5);
-	double_team = false;
-	assert(!strcmp(netpass_game(1)->name, "Team Colonel"));
 	XR[XROM_BN4_RED_SUN_US].data = &bn4;
 	assert(netpass_full() && netpass_has(STAMP_ARENA) && netpass_has(STAMP_TRADE) && netpass_has(STAMP_DEEPNET));
-	XR[XROM_BN5_COLONEL_US].data = NULL;
+	XR[XROM_BN5_DS_US].data = NULL;
 	assert(!netpass_full() && !netpass_has(STAMP_TRADE));
 	XR[XROM_BN4_RED_SUN_US].data = NULL;
 	assert(!netpass_one_extra() && netpass_stamps() == 1 && netpass_game_fits(1) && netpass_game_fits(2));
@@ -445,9 +440,9 @@ static void netpass(void) {
 		XR[x].data = NULL;
 	}
 	/* (... and were it to read both after all, every stamp) */
-	XR[XROM_BN5_COLONEL_US].data = &bn5; XR[XROM_BN4_RED_SUN_US].data = &bn4;
+	XR[XROM_BN5_DS_US].data = &bn5; XR[XROM_BN4_RED_SUN_US].data = &bn4;
 	assert(netpass_full() && netpass_stamps() == STAMP_COUNT);
-	XR[XROM_BN5_COLONEL_US].data = XR[XROM_BN4_RED_SUN_US].data = NULL;
+	XR[XROM_BN5_DS_US].data = XR[XROM_BN4_RED_SUN_US].data = NULL;
 	xroms_most = XROMS_MOST;
 	/* (another game's pass, by the bits every full set needs: protocol.json's roms_full) */
 	assert(!netpass_peer_full(0) && !netpass_peer_full(ONLINE_ROMS_BN5) && !netpass_peer_full(ONLINE_ROMS_BN4) && netpass_peer_full(ONLINE_ROMS_FULL));
@@ -463,6 +458,8 @@ static void netpass(void) {
 	assert(netpass_peer_holds(ONLINE_ROMS_BN5, ONLINE_BN4_CHIP_FIRST - 1) && !netpass_peer_holds(ONLINE_ROMS_BN4, ONLINE_BN4_CHIP_FIRST - 1));
 	assert(netpass_peer_holds(ONLINE_ROMS_BN4, ONLINE_BN4_CHIP_FIRST) && !netpass_peer_holds(ONLINE_ROMS_BN5, ONLINE_BN4_CHIP_FIRST));
 	assert(netpass_peer_holds(0, 5) && netpass_peer_holds(one5, 5) && netpass_peer_holds(one5, 411) && !netpass_peer_holds(one5, 700));
+	for (unsigned id = 748; id <= 763; ++id)
+		assert(netpass_peer_holds(one5, id) && !netpass_peer_holds(one4, id));
 	assert(netpass_peer_holds(one4, 700) && !netpass_peer_holds(one4, 411) && !netpass_peer_holds(0, 411) && netpass_peer_holds(ONLINE_ROMS_FULL, 700));
 	assert(!strcmp(netpass_missing_either_words(netpass_game(1)->name, netpass_game(2)->name), "BN5's or BN4's ROM stamps Trade"));
 	assert(strstr(netpass_complete_one_extra, "this PET") && !strstr(netpass_complete_one_extra, "3DS"));

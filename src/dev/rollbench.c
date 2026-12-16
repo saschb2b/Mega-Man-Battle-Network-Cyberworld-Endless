@@ -298,7 +298,7 @@ static void pair_close(void) {
 /* the pair by full rules, every NetBattle's: BN5's installs made on the game's core first, as a run's start makes
  * them (the record the pair's cores take), then its way in begun; false where they could not be */
 static bool pair_begin(void) {
-	if (!XR[XROM_BN5_COLONEL_US].data) {
+	if (!XR[XROM_BN5_DS_US].data) {
 		say("NEEDS BN5'S ROM", "a NetBattle's pair needs BN5's ROM beside BN6's: the game's core alone");
 		return false;
 	}

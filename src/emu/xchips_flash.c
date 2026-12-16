@@ -79,7 +79,7 @@ static bool expected(const uint8_t *rom5) {
 bool xchips_flash_install(void) {
 	static bool done;
 	if (done) return true;
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	if (!rom5 || !R.data || !emu_ready()) return false;
 	uint32_t at = moved(BN5_FLASH_STORE), gate = moved(BN5_FLASH_STORE_GATE);
 	if (!expected(rom5) || !at || !gate) {

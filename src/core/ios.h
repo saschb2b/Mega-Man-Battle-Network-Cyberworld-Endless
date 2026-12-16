@@ -21,7 +21,7 @@ enum { IOS_PICK_FOLDER, IOS_PICK_FILES };
 /* Opens the Files picker over the game. What is picked is looked over:
  * only .gba files are opened, and BN6's and the extra ROMs offered,
  * checked by their SHA-1, alone are copied into `dir` (as bn6g.gba,
- * bn5c.gba). Returns at once: ios_pick_result says how it went. */
+ * bn5ds.nds). Returns at once: ios_pick_result says how it went. */
 void ios_pick_roms(void *window, const char *dir, int what);
 /* 1 once a pick has been looked over, 2 for mixed files, -1 when it was
  * cancelled or failed (then 0 again), 0 otherwise. `msg` gets what the

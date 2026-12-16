@@ -69,7 +69,7 @@ def free_port():
 def roms():
     """BN6's and BN5's ROMs in the developer's ROM folder, told by their SHA-1."""
     found = {}
-    for path in sorted(glob.glob(os.path.join(build.default_rom_dir(), '*.gba'))):
+    for path in sorted(path for ext in ('*.gba', '*.nds') for path in glob.glob(os.path.join(build.default_rom_dir(), ext))):
         with open(path, 'rb') as f:
             digest = hashlib.sha1(f.read()).hexdigest()
         for game, sha1 in (('bn6', build.BN6_SHA1), ('bn5', build.BN5_SHA1)):

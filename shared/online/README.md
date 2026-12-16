@@ -1,4 +1,4 @@
-# Net Square protocol v32
+# Net Square protocol v35
 
 `protocol.json` is the server's packaged contract. `protocol.h` exposes
 the same constants to the C client; server tests check they agree with
@@ -11,10 +11,10 @@ side is behind, rather than a refused upgrade (v10).
 
 | Message | Direction | Payload after the one-byte type |
 | --- | --- | --- |
-| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (US Team Colonel or Double Team DS, each paired with its own digest), then the loaded BN4 edition's (US Red Sun or Blue Moon, each code paired with its own SHA-1, v17; each all zeros where the game has not its ROM), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v18: bit 14, `hello_one_extra` 16384, the game's system reads one extra ROM beside BN6's at most; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
+| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (US Double Team DS, A5TE and its digest), then the loaded BN4 edition's (US Red Sun or Blue Moon, each code paired with its own SHA-1, v17; each all zeros where the game has not its ROM), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v18: bit 14, `hello_one_extra` 16384, the game's system reads one extra ROM beside BN6's at most; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
 | WELCOME (2) | server → client | u32 world seed, u32 session player ID, u16 tick Hz, u8 room capacity, u16 channel, 16-byte public identity, u16 channel count, u32 the week's seed (never 0), u16 the week's number (weeks since Monday 5 January 1970, `week_epoch`) |
 | STATE (3) | client → server | i32 x, i32 y, i32 z in whole world units, u8 facing (0..7) |
-| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 ROMs and more (bit 0, `roms_bn5`: his game has BN5 Team Colonel's ROM; v17: bit 5, `roms_bn4`, either US BN4 edition's; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; v18: bit 6, `roms_one_extra`, his system reads one extra ROM at most; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's; every bit has its meaning), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
+| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 ROMs and more (bit 0, `roms_bn5`: his game has BN5 Double Team DS's ROM; v17: bit 5, `roms_bn4`, either US BN4 edition's; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; v18: bit 6, `roms_one_extra`, his system reads one extra ROM at most; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's; every bit has its meaning), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
 | ERROR (5) | server → client | u16 reason code, at most 96 printable ASCII bytes |
 | PING (6) / PONG (7) | client → server / server → client | u32 client clock value, echoed unchanged (PONG: 5 bytes); since v13 PING is `ping_bytes` (7): the clock, then u16 the sender's round trip in ms as it measures it (0 unknown; a game on the server's own machine says 1), for its link's bars in the others' SNAPSHOT. A 5-byte PING is still answered, its round trip unknown |
 | PROFILE (8) | client → server | 69-byte public profile, described below |
@@ -146,6 +146,12 @@ was retired with them; v18 gives the number to `notice_ground`, a
 trade's chip outside its pair's common ground (below). NOTICE 29 (`notice_team`, v12) refuses a
 challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
+
+Protocol v35 keeps the HELLO layout. The only BN5 identity is Double
+Team DS (USA). BN5 also owns chip IDs 748–763, between `bn5_team_first`
+and `bn5_team_last`, even though they are above `bn4_chip_first`. Check
+this exception first. A v34 client could advertise the same cartridge
+but has no records for those trades and installs different battle code.
 
 Protocol v34 (docs/online/weekly-net.md, The start's fingerprint): **a
 dive's start.** WEEK_POST (18 to 34 bytes) and DIVE end (15 to 31) end
@@ -339,7 +345,7 @@ take the full set (`protocol.full_set`, every bit of `roms_full`): two
 games of a NetBattle build the same installs, and what a seed makes of a
 dive goes by the ROMs read. Two full passes need not hold the same games
 now, so **the server checks a trade's chips against the pair**: a chip
-is BN4's from `bn4_chip_first`, else BN5's past `bn6_chip_last` or on
+is BN5's at 748–763, BN4's otherwise from `bn4_chip_first`, else BN5's past `bn6_chip_last` or on
 `bn6_blank`, else BN6's and every game's (`protocol.chip_game`); a
 proposal's chip, an answer's, a take's two and a post's that a game of
 the pair lacks the ROM of (a post's: its own game) is answered NOTICE 19
@@ -357,7 +363,7 @@ Sun joins the full set.** HELLO grows by BN4's game code and SHA-1 after
 BN5's (`hello_bytes` 100), the session's ROMs gain `roms_bn4` (32, bit 5
 of SNAPSHOT's byte, past the busy and link bits) and `roms_full` is both
 games' bits, so a game without BN4's ROM is answered NOTICE 28 where one
-without BN5's was. A chip of BN4's own is one from `bn4_chip_first`
+without BN5's was. Apart from the v35 BN5 range, a chip of BN4's own is one from `bn4_chip_first`
 (527, `XREG4_PACK_FIRST`); an offer of one is left out of the BOARD of a
 game without BN4's ROM. Which chips a game lets into a NetBattle or a
 trade is its own (docs/online/netpass.md, On the wire); the server still

@@ -6,14 +6,14 @@ sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/code/screens.md, docs/eng
 redirects: Launcher
 hatnote: For the files themselves and their checksums, see [[ROMs]].
 image: shots/launcher-desktop.png
-caption: Blue Moon in the BN4 slot beside Gregar and Team Colonel
+caption: Blue Moon in the BN4 slot beside Gregar and Double Team DS
 infobox:
   Opens: First start, then Options → Game → ROMs or R at the title
   Systems: [[Windows]], [[macOS]], [[Linux]], [[Steam_Deck]], [[Android]], [[iPhone_and_iPad]]
   Slots: BN6 (needed), BN5, BN4
   Since: {{v|0.11.0}}
 ---
-The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available as soon as the BN6 Cybeast Gregar cartridge is in. BN5 and BN4 are optional. The BN5 slot takes Team Colonel (blue) or Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
+The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available as soon as the BN6 Cybeast Gregar cartridge is in. BN5 and BN4 are optional. The BN5 slot takes Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
 
 ## Putting a ROM in
 

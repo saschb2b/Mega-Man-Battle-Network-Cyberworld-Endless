@@ -21,7 +21,7 @@ static uint32_t rom32(const uint8_t *d, uint32_t a) {
 
 /* the first record of net map (group, number), 0 for none */
 static uint32_t records_at(int xrom, int group, int number) {
-	if (xrom != XROM_BN5_COLONEL_US || !XR[xrom].data || group < 0x80 || number < 0 || number > 0xFF) return 0;
+	if (xrom != XROM_BN5_DS_US || !XR[xrom].data || group < 0x80 || number < 0 || number > 0xFF) return 0;
 	const uint8_t *d = XR[xrom].data;
 	uint32_t groups = rom32(d, BN5_BATTLE_TABLES + 4), maps = groups ? rom32(d, groups + 4u * (uint32_t)(group - 0x80)) : 0;
 	return maps ? rom32(d, maps + 4u * (uint32_t)number) : 0;
@@ -52,12 +52,12 @@ static int family_id(const uint8_t *d, int ai, int v) {
 }
 
 const uint8_t *xrecords_triple(int xrom, int id) {
-	if (xrom != XROM_BN5_COLONEL_US || !XR[xrom].data || id <= 0 || id >= 0x200) return NULL;
+	if (xrom != XROM_BN5_DS_US || !XR[xrom].data || id <= 0 || id >= 0x200) return NULL;
 	return XR[xrom].data + (BN5_ENEMY_IDS - 0x08000000u) + 3u * (uint32_t)id;
 }
 
 int xrecords_family_id(int xrom, int ai, int v) {
-	return xrom == XROM_BN5_COLONEL_US && XR[xrom].data ? family_id(XR[xrom].data, ai, v) : 0;
+	return xrom == XROM_BN5_DS_US && XR[xrom].data ? family_id(XR[xrom].data, ai, v) : 0;
 }
 
 int xrecords_version_up(const uint8_t *d, int id, XScale sc) {
@@ -70,7 +70,7 @@ int xrecords_version_up(const uint8_t *d, int id, XScale sc) {
 }
 
 int xrecords_foes_scaled(int xrom, uint32_t record, XScale sc, int *ids, int max) {
-	if (xrom != XROM_BN5_COLONEL_US || !XR[xrom].data || record < 0x08000000u || record - 0x08000000u + 16 > ROM_SIZE) return 0;
+	if (xrom != XROM_BN5_DS_US || !XR[xrom].data || record < 0x08000000u || record - 0x08000000u + 16 > ROM_SIZE) return 0;
 	const uint8_t *d = XR[xrom].data;
 	int n = 0;
 	for (uint32_t a = rom32(d, record + 12), k = 0; a && k < 16 && a - 0x08000000u + 4 <= ROM_SIZE && d[a - 0x08000000u] != 0xF0; a += 4, ++k) {
@@ -207,7 +207,7 @@ uint32_t xrecords_navi_stats(const uint8_t *d, int ai, int v) {
 
 int xrecords_navi_hp(int xrom, int ai, int version, int *element) {
 	if (element) *element = 0;
-	const uint8_t *d = xrom == XROM_BN5_COLONEL_US ? XR[xrom].data : NULL;
+	const uint8_t *d = xrom == XROM_BN5_DS_US ? XR[xrom].data : NULL;
 	uint32_t at = d ? xrecords_navi_stats(d, ai, version) : 0;
 	if (!at) return -1;
 	int w = d[at] | d[at + 1] << 8;
@@ -216,7 +216,7 @@ int xrecords_navi_hp(int xrom, int ai, int version, int *element) {
 }
 
 int xrecords_soul_kind(int xrom, int ai) {
-	if (xrom != XROM_BN5_COLONEL_US || !XR[xrom].data || ai < 1 || ai > 12) return -1;
+	if (xrom != XROM_BN5_DS_US || !XR[xrom].data || ai < 1 || ai > 12) return -1;
 	return XR[xrom].data[BN5_SOUL_KINDS - 0x08000000u + (uint32_t)(ai - 1)];
 }
 

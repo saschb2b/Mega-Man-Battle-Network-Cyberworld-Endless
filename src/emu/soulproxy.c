@@ -115,7 +115,7 @@ static HookAct summon(HookRegs *r, void *user) {
 }
 
 /* whether BN5's ROM, the Souls' own, is read beside BN6's */
-static bool soulproxy_bn5_read(void) { return XR[XROM_BN5_COLONEL_US].data != NULL; }
+static bool soulproxy_bn5_read(void) { return XR[XROM_BN5_DS_US].data != NULL; }
 
 bool soulproxy_installed(void) { return done; }
 

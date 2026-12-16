@@ -19,12 +19,12 @@
 
 int lib_board_song(int song) {
 	if (!lib_look_on()) return song;
-	return xsong_install(XROM_BN5_COLONEL_US, BN5_SONG_LIBERATION, song);
+	return xsong_install(XROM_BN5_DS_US, BN5_SONG_LIBERATION, song);
 }
 
 void lib_song(int bn5_song) {
 	if (!lib_look_on()) return;
-	int slot = xsong_install(XROM_BN5_COLONEL_US, bn5_song, -1);
+	int slot = xsong_install(XROM_BN5_DS_US, bn5_song, -1);
 	if (slot >= 0) game_call_then_update(BN6_PLAY_MUSIC, (uint32_t)slot, 0);
 	/* (the BGM's player read back: its song's header the slot's) */
 	if (emu_debug_on() && slot >= 0)
@@ -35,7 +35,7 @@ void lib_song(int bn5_song) {
 void lib_sound(int bn5_sound) {
 	if (!lib_look_on()) return;
 	/* (one of BN5's that BN6 has under its number is BN6's own; the rest copied to their slots) */
-	int id = xsong_sound_slot(XROM_BN5_COLONEL_US, bn5_sound) >= 0 ? xsong_install_sound(XROM_BN5_COLONEL_US, bn5_sound, -1) : bn5_sound;
+	int id = xsong_sound_slot(XROM_BN5_DS_US, bn5_sound) >= 0 ? xsong_install_sound(XROM_BN5_DS_US, bn5_sound, -1) : bn5_sound;
 	if (id >= 0) game_call_then_update(BN6_PLAY_SOUND, (uint32_t)id, 0);
 }
 

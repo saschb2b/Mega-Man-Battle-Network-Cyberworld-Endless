@@ -44,8 +44,8 @@ const char *launcher_word(LauncherWord w) { return (unsigned)w < W_COUNT ? words
 static const struct { const char *shortname, *caption, *brief, *label[3], *tag, *named, *adds; } slots[SLOTS] = {
 	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
 		"BN6 Gregar", "" },
-	[SLOT_BN5] = { "BN5", "Team Colonel (USA)", "Colonel (USA)", { "COLONEL", "TEAM", "COLONEL" }, "BN5 Team Colonel (USA)",
-		"BN5 Team Colonel or Double Team DS", "Adds areas, viruses, Navis and chips." },
+	[SLOT_BN5] = { "BN5", "Double Team DS (USA)", "Double Team DS", { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)",
+		"BN5 Double Team DS", "Adds both teams, areas, viruses and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
 		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
 };
@@ -54,10 +54,6 @@ static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT
 
 const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
 const char *slot_caption(int slot, bool brief) {
-	if (slot == SLOT_BN5) {
-		if (!XR[XROM_BN5_COLONEL_US].data) return brief ? "GBA or DS" : "Team Colonel or DS";
-		if (xrom_double_team()) return brief ? "Double Team DS" : "Double Team DS (USA)";
-	}
 	if (slot == SLOT_BN4) {
 		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon";
 		if (xrom_blue_moon()) return brief ? "Blue Moon" : "Blue Moon (USA)";
@@ -65,7 +61,6 @@ const char *slot_caption(int slot, bool brief) {
 	return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption;
 }
 const char *slot_label(int slot, int line, bool large) {
-	if (slot == SLOT_BN5 && xrom_double_team()) return large ? (line ? "TEAM DS" : "DOUBLE") : "DS";
 	if (slot == SLOT_BN4 && xrom_blue_moon()) return large ? (line ? "MOON" : "BLUE") : "BLUE";
 	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
 }
@@ -85,7 +80,7 @@ static void list_of(unsigned bits, char *out, size_t n) {
 }
 
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = slot == SLOT_BN5 ? "BN5 Team Colonel or Double Team DS (USA)" : slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
+	const char *tag = slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
 	if (!(ROMS_REQUIRED & (1u << slot)))
 		snprintf(out, n, "%s. %s", tag, slots[clamp_slot(slot)].adds);
 	else if (kind & PICK_FILES)
@@ -98,10 +93,6 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
-	if (s == SLOT_BN5 && xrom_double_team()) {
-		snprintf(out, n, "BN5 Double Team DS verified. DS music, BN6 sound effects.");
-		return;
-	}
 	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
 }
 
@@ -167,11 +158,12 @@ static const struct { int slot; const char *code, *why; } others[] = {
 	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
 	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
 	{ SLOT_BN6, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan, not Team Colonel" },
-	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe), not Team Colonel (USA)" },
-	{ SLOT_BN5, "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)" },
-	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe), not the USA version" },
-	{ SLOT_BN5, "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version" },
+	{ SLOT_BN5, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
 	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
 	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
 };
@@ -186,13 +178,12 @@ const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsig
 	static char s[128];
 	if (changed && slot_of_code >= 0) {
 		snprintf(s, sizeof s, "Use an unmodified copy of %s",
-			slot_of_code == SLOT_BN5 && !memcmp(code, "A5TE", 4) ? "BN5 Double Team DS (USA)" :
 			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}
 	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
 		if ((shown >> others[i].slot & 1) && !memcmp(code, others[i].code, 4)) return others[i].why;
-	/* ("not BN6 Gregar or BN5 Team Colonel") */
+	/* ("not BN6 Gregar or BN5 Double Team DS") */
 	int count = 0, done = 0;
 	for (int k = 0; k < SLOTS; ++k) count += (shown >> k) & 1;
 	snprintf(s, sizeof s, "not ");

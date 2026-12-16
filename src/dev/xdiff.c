@@ -98,7 +98,6 @@ typedef struct {
 	void (*frame)(uint32_t);
 } View;
 
-static uint32_t rom32(const uint8_t *rom, uint32_t a) { return get32(rom + (a - 0x08000000u)); }
 static uint8_t sub_of(const View *v) { return v->sub ? v->sub() : v->rd8(v->gamestate); }
 static bool in_ewram(uint32_t a) { return a >= BN6_EWRAM && a < BN6_EWRAM_END; }
 
@@ -168,7 +167,7 @@ static int in_play(const View *v, uint32_t base, uint32_t size, int count, uint8
 
 static void players_init(Side *g) {
 	for (uint32_t i = 0; i < BN6_MPLAY_COUNT; ++i) {
-		uint32_t info = rom32(g->v.rom, g->v.mplays + 12 * i);
+		uint32_t info = g->v.rd32(g->v.mplays + 12 * i);
 		g->players[i] = (Player){ in_ewram(info) ? info : 0, 0, 0 };
 	}
 	g->nbegun = 0;
@@ -178,7 +177,7 @@ static void players_init(Side *g) {
  * family's or Navi's, is the core's, not the ROM file's) */
 static int song_of(const View *v, uint32_t header) {
 	for (uint32_t n = 0; n < SONGS; ++n)
-		if (get32(v->rom + v->songs + 8 * n) == header) return (int)n;
+		if ((v->rom ? get32(v->rom + v->songs + 8 * n) : v->rd32(v->songs + 8 * n)) == header) return (int)n;
 	/* (a copy of another game's song in one of BN6's slots, xsong.h: by the slot's own number there) */
 	/* (... in BN6's live table, grown or not, its new slots among them: song_table.h) */
 	int n = v->game == 6 ? xd_song_slot(header) : -1;
@@ -671,7 +670,7 @@ static bool subject(Side *g, const Spec *s) {
 	e.player = s->mm;
 	e.sides = s->sides;
 	/* (BN5's field as BN6's: xfields.h, or the spec's own number for it) */
-	e.field = s->field6 >= 0 ? s->field6 : s->field ? xfield_bn6(XROM_BN5_COLONEL_US, s->field) : 0;
+	e.field = s->field6 >= 0 ? s->field6 : s->field ? xfield_bn6(XROM_BN5_DS_US, s->field) : 0;
 	if (e.field < 0) {
 		fprintf(stderr, "xdiff: BN5's field %#x is none of BN6's\n", s->field);
 		return false;
@@ -724,8 +723,8 @@ static void reference_setup(const Spec *s) {
 
 /* BN5's own battle on the guest core, as BN5 has it (guest_dev_battle) */
 static bool reference(Side *g, const Spec *s) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
-	if (!x->data || !guest_start(XROM_BN5_COLONEL_US)) return false;
+	const XRom *x = &XR[XROM_BN5_DS_US];
+	if (!x->data || !guest_start(XROM_BN5_DS_US)) return false;
 	/* (BN5's random battles' record: its field, music, background the map's, side, options; MegaMan, then the foes) */
 	uint8_t rec[0x80] = { (uint8_t)s->field, 0x14, 0x15, 0x00, 0xFF, 0x00, (uint8_t)(s->sides ? s->sides : 0x38), 0x00, 0xE2, 0x49, 0x00, 0x00 };
 	uint32_t len = 0x10;
@@ -756,7 +755,7 @@ static bool reference(Side *g, const Spec *s) {
 		.coll_size = BN5_COLL_SIZE, .mplays = BN5_MPLAYS, .navi = BN5_BATTLE_NAVI, .navi_size = BN5_BATTLE_NAVI_SIZE, .used = BN5_SOULS_USED,
 		.pending = BN5_SOUL_PENDING, .side = BN5_BATTLE_SIDE, .souls = 0, .unite = BN5_CUSTOM_UNITE, .deck = BN5_BATTLE_DECK,
 		.paralysis = BN5_COLL_PARALYSIS, .coll_flags = BN6_COLL_FLAGS, .coll_struck = BN6_COLL_STRUCK, .coll_flash = BN5_COLL_FLASH,
-		.rom = x->data, .songs = x->layout->song_table, .rd8 = guest_read8, .rd32 = guest_read32, .wr32 = guest_write32,
+		.songs = BN5_GUEST_SONGS, .rd8 = guest_read8, .rd32 = guest_read32, .wr32 = guest_write32,
 		.wr16 = guest_write16, .frame = bn5_frame };
 	return open_out(g, s, "bn5");
 }
@@ -877,8 +876,8 @@ int xdiff_run(const char *text) {
 		return 2;
 	}
 	if (s.bn4 == XD_BN4_ALONE) return xdiff_bn4_run(&s);
-	if (!s.bn4 && !XR[XROM_BN5_COLONEL_US].data) {
-		fprintf(stderr, "xdiff: BN5 Team Colonel's ROM is not beside BN6's\n");
+	if (!s.bn4 && !XR[XROM_BN5_DS_US].data) {
+		fprintf(stderr, "xdiff: BN5 Double Team DS's ROM is not beside BN6's\n");
 		return 2;
 	}
 	xd_log_units(s.folder[1], s.nfolder[1]);

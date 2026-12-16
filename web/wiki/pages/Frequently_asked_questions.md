@@ -14,7 +14,7 @@ hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game t
 
 ## Can Battle Network 5 join in?
 
-Yes, if you have it. Put *Mega Man Battle Network 5: Team Colonel* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. The title says **BN5 found** as the game starts. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
+Yes, if you have it. Put *Mega Man Battle Network 5: Double Team DS* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. The title says **BN5 found** as the game starts. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
 
 ## Can Battle Network 4 join in?
 

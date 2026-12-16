@@ -229,7 +229,7 @@ def c_file(r):
     L.append('};')
     count = lambda a: f'(int)(sizeof {n}_{a} / sizeof *{n}_{a})'
     L += ['', 'const XnPlayer xnavi_darkmega = {', '\t.navi = {', '\t\t.code = {', '\t\t\t.name = "DarkMegaMan (BN5\'s)",',
-          '\t\t\t.game = XROM_BN5_COLONEL_US,', f'\t\t\t.src_ai = {AI},', '\t\t\t.ai = XN_PLAYER_AI,', '\t\t\t.first_id = XN_PLAYER_FIRST_ID,',
+          '\t\t\t.game = XROM_BN5_DS_US,', f'\t\t\t.src_ai = {AI},', '\t\t\t.ai = XN_PLAYER_AI,', '\t\t\t.first_id = XN_PLAYER_FIRST_ID,',
           '\t\t\t.home = XN_PLAYER_HOME,']
     for field, have in (('blocks', True), ('data', True), ('calls', True), ('words', r.words), ('imms', r.imms), ('numbers', r.numbers),
                         ('states', True)):

@@ -24,7 +24,7 @@
 #include "xnavi_player.h"
 #include "xrecords.h"
 
-#define XROM XROM_BN5_COLONEL_US
+#define XROM XROM_BN5_DS_US
 
 /* (his BN6 enemy id at `version`, 0 V1 .. 3 SP; -1 none) */
 static int xguardian_id(int navi, int version) {
@@ -158,17 +158,16 @@ int xguardian_partnered(int navi, int act, int area) {
 	return h >> (8 + area % 24) & 1 ? p : navi;
 }
 
-/* BN5's V1 Navi chip of each of Team Colonel's six, by AI index from
- * Colonel (BN5's chip ids: its SP the next, its DS the one after; the
- * registry's rows of these names, xchips_registry.c) */
-static const uint16_t navi_chips[6] = { 245, 248, 242, 251, 254, 257 };
-/* ... and of Nebula's two, LarkMan's and GridMan's (guardians.h GUARDIAN_NEBULA_*): their Navi chips their only pay, no Soul */
-static const uint16_t nebula_chips[2] = { 272, 275 };
+/* Both teams in BN5 AI order, then LarkMan and GridMan. Each
+ * triplet is V1, SP, DS (docs/rom/chips.md). */
+static const uint16_t navi_chips[] = {
+	239, 224, 230, 227, 233, 236, 245, 248, 242, 251, 254, 257, 272, 275,
+};
 
-/* (BN5's id of his Navi chip `v`, 0 none) */
 static int bn5_chip_of(int navi, int v) {
-	return guardian_older(navi) ? navi_chips[guardian_older_ai(navi) - BN5_NAVI_COLONEL] + v
-		: guardian_nebula(navi) ? nebula_chips[navi - GUARDIAN_NEBULA_FIRST] + v : 0;
+	if (guardian_nebula(navi)) return navi_chips[12 + navi - GUARDIAN_NEBULA_FIRST] + v;
+	if (guardian_team(navi) || guardian_older(navi)) return navi_chips[guardian_bn5_ai(navi) - BN5_NAVI_PROTOMAN] + v;
+	return 0;
 }
 
 /* BN6's id of his Navi chip `v` (0 V1, 1 SP) where the registry has it and
@@ -201,31 +200,10 @@ static int chip_at(int navi, int depth) {
 	return id ? id : navi_chip_of(navi, 0);
 }
 
-/* (BN6's chip `id`'s rarity, 0-4) */
-static int rarity(int id) {
-	const uint8_t *rec = chips_record(id);
-	return rec ? rec[BN6_CHIP_RARITY] : 4;
-}
-
-/* (Team ProtoMan's, who have no Navi chip registered yet: one of BN6's chips of his Soul's kind in its place, as Team
- * Colonel's gave before theirs were registered, its rarest only where there is nothing else (a deep find, not an act's
- * key), picked by the run's seed, the same at every meeting; 0 none) */
-static int kind_chip(int navi) {
-	uint16_t ids[64];
-	int n = xchips_kind(xguardian_kind(navi), ids, 64), common = 0;
-	for (int i = 0; i < n; ++i) common += rarity(ids[i]) < 4;
-	if (!n) return 0;
-	uint32_t h = ((run.seed ^ 0x4B494E44u) + (uint32_t)navi * 0x9E3779B9u) * 2654435761u;   /* "KIND" */
-	int pick = (int)((h >> 8) % (uint32_t)(common ? common : n));
-	for (int i = 0, k = 0; i < n; ++i)
-		if ((!common || rarity(ids[i]) < 4) && k++ == pick) return ids[i];
-	return 0;
-}
-
 int xguardian_chip(int navi, int depth, int *code) {
 	*code = 26;
 	/* (a legend's GigaChip, in place of his Navi chip: legend.h) */
-	int id = run_legend_is(navi) ? legend_chip(navi) : guardian_team(navi) ? kind_chip(navi) : chip_at(navi, depth);
+	int id = run_legend_is(navi) ? legend_chip(navi) : chip_at(navi, depth);
 	if (id <= 0) return 0;
 	/* (its letter where the folder holds it, else its *, else its first: a
 	 * guardian's Navi chip comes so, guardian_objs.c) */
@@ -240,9 +218,9 @@ int xguardian_chip(int navi, int depth, int *code) {
 }
 
 bool xguardian_navi_chip(int chip) {
-	for (int k = 0; chip > 0 && k < 8; ++k)
+	for (size_t k = 0; chip > 0 && k < sizeof navi_chips / sizeof *navi_chips; ++k)
 		for (int v = 0; v < 3; ++v) {
-			const XChipReg *r = xreg_of_bn5((k < 6 ? navi_chips[k] : nebula_chips[k - 6]) + v);
+			const XChipReg *r = xreg_of_bn5(navi_chips[k] + v);
 			if (r && r->bn6 == chip) return true;
 		}
 	/* (BN4's of the Navis a run meets: BN4_NAVI_CHIPS' three a seat) */

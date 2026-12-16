@@ -1,6 +1,6 @@
 ---
 title: End Area
-summary: BN5's End Area stands in for Seaside Area in about half the runs that come there, with Team Colonel's ROM beside BN6's: yellow highways one panel wide, its pagoda, and NumberMan or ToadMan as its guardian in half of those.
+summary: BN5's End Area stands in for Seaside Area in about half the runs that come there, with Double Team DS's ROM beside BN6's: yellow highways one panel wide, its pagoda, and NumberMan or ToadMan as its guardian in half of those.
 categories: Areas, BN5_areas
 sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-end-pagoda.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 1 and 2
   Stands in for: [[Seaside_Area]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Field, Route (Seaside Area's)
   Set pieces: Arrow lanes, purple Mystery Data, Rush's gaps, Link Navi obstacles, toll barriers, invisible paths
   Guardians' pool: NumberMan, ToadMan, SearchMan, Meddy; else Seaside Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**End Area** of Battle Network 5 stands in for [[Seaside_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Seaside Area's stand-in it is an opening area: act 1 or act 2.
+**End Area** of Battle Network 5 stands in for [[Seaside_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Seaside Area's stand-in it is an opening area: act 1 or act 2.
 
 ## In a run
 

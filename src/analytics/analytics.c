@@ -304,7 +304,7 @@ void analytics_run_start(void) {
 	Json j;
 	payload_begin(&j, out, sizeof out, A.path, "run-start");
 	setup_json(&j);
-	json_bool(&j, "bn5", XR[XROM_BN5_COLONEL_US].data != NULL);
+	json_bool(&j, "bn5", XR[XROM_BN5_DS_US].data != NULL);
 	json_int(&j, "runs", profile.runs);
 	payload_send(&j, true, false);
 }

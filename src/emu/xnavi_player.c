@@ -122,7 +122,7 @@ static HookAct form_name(HookRegs *r, void *user) {
  * DeterminePowerAttackChargeTime (0x08010654) reads it for him: his AI data +5 or +7 its row, his side's buster's Charge
  * (NaviStats +3) its column; 0xFF where the row is none */
 static HookAct charge_time(HookRegs *r, void *user) {
-	const uint8_t *d = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *d = XR[XROM_BN5_DS_US].data;
 	if (!player_is(r->r[5]) || !d) return HOOK_CONTINUE;
 	uint32_t ai = hook_read32(r->r[5] + BN6_T1_AI_DATA), side = hook_read8(r->r[5] + BN6_T1_ALLIANCE) & 1u;
 	uint32_t row = hook_read8(ai + (r->r[0] == 1 ? 5u : 7u)), level = hook_read8(BN6_BATTLE_NAVI + side * BN6_BATTLE_NAVI_SIZE + 3u);
@@ -153,7 +153,7 @@ bool xnavi_player_engine_copy(uint32_t from) {
 
 bool xnavi_player_install(int which) {
 	static bool hooked;
-	if (which != XNAVI_BN5 || !XR[XROM_BN5_COLONEL_US].data) return false;
+	if (which != XNAVI_BN5 || !XR[XROM_BN5_DS_US].data) return false;
 	if (!xnavi_install_player(&xnavi_darkmega.navi, XN_PLAYER_KIND, tables)) return false;
 	if (!hooked) {
 		claims_begin(XN_CLAIMS);
@@ -172,7 +172,7 @@ bool xnavi_player_install(int which) {
 }
 
 int xnavi_player_hp(int version) {
-	const uint8_t *d = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *d = XR[XROM_BN5_DS_US].data;
 	if (!d || version < 0 || version >= XN_PLAYER_VERSIONS) return -1;
 	return d[BN5_DARKMEGA_HP - BUS + (uint32_t)version] * BN5_DARKMEGA_HP_STEP;
 }

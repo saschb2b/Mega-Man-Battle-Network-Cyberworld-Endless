@@ -62,7 +62,7 @@ bool online_transport_datagram(const uint8_t *body, size_t size);
  * was never started */
 bool online_transport_again(void);
 /* The ROMs this game has besides BN6's, as HELLO tells the server
- * (ONLINE_ROMS_BN5 where BN5 Team Colonel's is read, ONLINE_ROMS_BN4
+ * (ONLINE_ROMS_BN5 where BN5 Double Team DS's is read, ONLINE_ROMS_BN4
  * where BN4 Red Sun's is): the NetPass's set against each peer's roms */
 uint8_t online_transport_roms(void);
 /* A test's dropped link (the dev step `reconnect cut N`, docs/online/arena/dropped-link.md):

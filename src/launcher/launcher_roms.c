@@ -30,7 +30,7 @@
 #define HEAD 0xB0         /* a GBA ROM's header, its game code at 0xAC */
 #define BN6_CODE "BR5E"   /* (rom.c's layout's) */
 
-_Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_COLONEL_US && SLOT_BN4 == 1 + XROM_BN4_RED_SUN_US,
+_Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_DS_US && SLOT_BN4 == 1 + XROM_BN4_RED_SUN_US,
 	"a cartridge an extra ROM, in XRomId's order");
 
 bool roms_have(int slot) { return slot == SLOT_BN6 ? R.data != NULL : slot > 0 && slot < SLOTS && XR[slot - 1].data != NULL; }
@@ -94,7 +94,7 @@ static bool verified_extra(const uint8_t *data, size_t size, int slot) {
 
 #ifdef CW_DESKTOP
 static bool keep_copy(int slot, const char *dir) {
-	bool ds = slot == SLOT_BN5 && xrom_double_team();
+	bool ds = slot == SLOT_BN5;
 	if (!ds && (slot != SLOT_BN4 || !xrom_blue_moon())) return write_copy(slot, dir, bytes(slot), ROM_SIZE);
 	const XRom *x = &XR[slot - 1];
 	size_t size = ds ? BN5_DS_SIZE : ROM_SIZE;
@@ -146,7 +146,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool have = roms_have(slot);
 	if (have && !picked) return slot;
 	char msg[512];
-	bool ok = (size == ROM_SIZE || (size == BN5_DS_SIZE && slot == SLOT_BN5)) && (have ? same_rom(path, slot, (size_t)size) :
+	bool ok = size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
 		refused(scan, slot, file, refuse_why(code, slot, true, roms_shown_set(false)), picked);

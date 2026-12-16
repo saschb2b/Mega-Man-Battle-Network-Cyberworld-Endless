@@ -27,7 +27,7 @@ infobox:
 
 ## ROMとセーブ
 
-ROMはUSBドライブに置いたままでもかまいません：`roms/gba/`、`gba/`、またはドライブのいちばん上（`/mnt/usb0/`）。ファイル名も何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Team Colonel）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]のROMは、その横か、同じどれかのフォルダへ。
+ROMはUSBドライブに置いたままでもかまいません：`roms/gba/`、`gba/`、またはドライブのいちばん上（`/mnt/usb0/`）。ファイル名も何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Double Team DS）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]のROMは、その横か、同じどれかのフォルダへ。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`/data/cyberworld-endless/`にあります。
 

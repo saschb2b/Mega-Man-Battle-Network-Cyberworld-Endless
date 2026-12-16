@@ -117,7 +117,7 @@ purple data an Unlocker opens, security cubes and their P-Codes, arrow lanes, te
 </table>
 
 <p align="center">
-Put <i>Team Colonel (USA)</i> or <i>Double Team DS (USA)</i> beside your BN6 ROM, and BN5's areas, viruses, chips and Navis join the runs,
+Put <i>Double Team DS (USA)</i> beside your BN6 ROM, and BN5's areas, viruses, chips and Navis join the runs,
 in its own tiles, music and bystanders, fought in BN6's engine. In a SOUL BN5 run, beat one of its Navis
 for his Soul, and UNITE with it in every battle after.
 </p>
@@ -172,7 +172,7 @@ the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworl
 
 > [!IMPORTANT]
 > **You need your own ROM:** *Mega Man Battle Network 6: Cybeast Gregar (USA)*, unmodified.
-> *Battle Network 5: Team Colonel or Double Team DS (USA)* and *Battle Network 4: Red Sun or Blue Moon (USA)* beside it are optional: their
+> *Battle Network 5: Double Team DS (USA)* and *Battle Network 4: Red Sun or Blue Moon (USA)* beside it are optional: their
 > areas and viruses join the runs, BN4's tournament too, and online the two fill the NetPass (NetBattles, trades, the week's DeepNet). No download and no page contains Capcom data; without the ROM there is
 > no game. [What the game checks](docs/GUIDE.md#what-you-need).
 

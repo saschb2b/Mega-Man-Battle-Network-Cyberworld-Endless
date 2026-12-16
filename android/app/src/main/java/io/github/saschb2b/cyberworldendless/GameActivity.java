@@ -175,7 +175,7 @@ public class GameActivity extends SDLActivity {
     }
 
     /** The other games' ROMs the game offers, by their header's game codes
-     *  ("BRKE", "BRKE B4WE"): the looks take those alone beside BN6's
+     *  ("A5TE", "A5TE B4WE"): the looks take those alone beside BN6's
      *  (src/core/rom.c's xrom_offered, told before each pick and look). */
     public boolean romsOffer(String codes) {
         RomLook.offered = codes == null ? "" : codes;

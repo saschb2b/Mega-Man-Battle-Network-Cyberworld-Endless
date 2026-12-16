@@ -228,7 +228,7 @@ const uint16_t *meta_folder_chips(int folder) {
 
 const uint16_t *meta_start_chips(int folder, int form) {
 	static uint16_t own[XFOLDER_ENTRIES];
-	int game = folder != FOLDER_STANDARD ? -1 : form == RUN_FORM_SOUL_BN5 ? XROM_BN5_COLONEL_US : form == RUN_FORM_SOUL_BN4 ? XROM_BN4_RED_SUN_US : -1;
+	int game = folder != FOLDER_STANDARD ? -1 : form == RUN_FORM_SOUL_BN5 ? XROM_BN5_DS_US : form == RUN_FORM_SOUL_BN4 ? XROM_BN4_RED_SUN_US : -1;
 	if (game < 0) return meta_folder_chips(folder);
 	return xfolder_start(game, own, NULL) ? own : NULL;
 }

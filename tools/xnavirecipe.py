@@ -1868,7 +1868,7 @@ def c_recipe(r, label):
     if getattr(r, 'families', None):
         L.append(f'static const XnFamily {n}_families[] = {{ ' + ', '.join(f'{{ 0x{b5:02X}, 0x{b6:02X}, OWN(0x{a:08X}) }}' for b5, b6, a in r.families) +
                  ' };   /* BN5\'s attack families it runs, moved with it (XN_FAMILY_OF) */')
-    game = 'XV_GAME_BN6' if r.control else 'XROM_BN5_COLONEL_US'
+    game = 'XV_GAME_BN6' if r.control else 'XROM_BN5_DS_US'
     L += ['', f'{"const" if r.control else "static const"} XNavi {"xnavi_control" if r.control else "bn5_" + n} = {{', '\t.code = {',
           f'\t\t.name = "{label} ({who})",', f'\t\t.game = {game},', f'\t\t.src_ai = {r.ai5},', f'\t\t.ai = {r.ai},',
           (f'\t\t.first_id = XN_FIRST_ID + 0x{r.first_id - XN_FIRST_ID:X},' if r.first_id < XN_MORE_IDS else
@@ -1916,7 +1916,7 @@ def c_objects(r):
          '']
     L += c_code(r, n, XN_OBJECTS, 'XN_OBJECTS')
     L += c_art(r, n)
-    L += ['', 'const XVirusFamily xnavi_objects_bn5 = {', '\t.name = "BN5\'s moved objects",', '\t.game = XROM_BN5_COLONEL_US,',
+    L += ['', 'const XVirusFamily xnavi_objects_bn5 = {', '\t.name = "BN5\'s moved objects",', '\t.game = XROM_BN5_DS_US,',
           '\t.src_ai = -1,', '\t.ai = -1,', f'\t.home = XN_HOMES + 0x{XN_OBJECTS_HOME - FREE_NAVI_HOMES:X},']
     L += [x[1:] for x in c_fields(r, n, (('blocks', True), ('data', True), ('calls', True), ('words', r.words), ('imms', r.imms),
                                           ('numbers', r.numbers), ('bytes', r.bytes), ('sprites', r.sprites), ('effects', r.effects),

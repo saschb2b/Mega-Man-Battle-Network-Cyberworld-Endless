@@ -108,8 +108,7 @@ KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'kee
          'restart': (1, 1), 'server': (1, 1), 'link': (1, 1), 'sleep': (1, 1),
          'damage': (1, 1), 'untouched': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
-ROMS = {'bn5': '5f472f78d8de2df01d5039e045c043cb40969a39', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
-BN5_DS = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'
+ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
 BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
 # (files that are no ROM of the games', made here: a .gba whose header names another game, an archive)
@@ -207,7 +206,7 @@ def have_roms():
         with open(path, 'rb') as f:
             sha = hashlib.sha1(f.read()).hexdigest()
         for name, want in {'bn6': BN6, **ROMS}.items():
-            if want == sha or (name == 'bn5' and sha == BN5_DS) or (name == 'bn4' and sha == BN4_BLUE):
+            if want == sha or (name == 'bn4' and sha == BN4_BLUE):
                 have.setdefault(name, path)
     return have
 
@@ -221,7 +220,7 @@ def rom_folder(roms, needs):
     d = os.path.join(WORK, '.roms', '+'.join(names))
     os.makedirs(d, exist_ok=True)
     for name in names:
-        link = os.path.join(d, name + '.gba')
+        link = os.path.join(d, name + ('.nds' if name == 'bn5' else '.gba'))
         if os.path.realpath(link) != os.path.realpath(roms[name]):
             if os.path.lexists(link):
                 os.remove(link)
@@ -233,7 +232,7 @@ def each_file(name):
     """Where a file a scenario may name stands ({bn6}, {wrong}): a folder of
     its own, so that a ROM dropped on the ROMs screen comes alone (one with
     another game's beside it brings that along)."""
-    return os.path.join(EACH, name, MADE[name][0] if name in MADE else name + '.gba')
+    return os.path.join(EACH, name, MADE[name][0] if name in MADE else name + ('.nds' if name == 'bn5' else '.gba'))
 
 
 def each_rom(roms):

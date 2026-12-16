@@ -8,7 +8,7 @@ caption: トードマンのタイトルカード
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5
-  必要なROM: エグゼ6と、北米版エグゼ5（Team Colonel）
+  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
   カード: Maestro of the Marsh
   守るエリア: [[End_Area]]（[[Seaside_Area]]の代わり）
   幕: 1、2。深い幕のプール

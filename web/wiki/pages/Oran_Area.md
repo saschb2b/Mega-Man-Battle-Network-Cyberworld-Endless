@@ -1,6 +1,6 @@
 ---
 title: Oran Area
-summary: BN5's Oran Area stands in for Green Area in about half the runs that come there, with Team Colonel's ROM beside BN6's: olive circuits and orange hubs, and ShadowMan as its guardian in half of those.
+summary: BN5's Oran Area stands in for Green Area in about half the runs that come there, with Double Team DS's ROM beside BN6's: olive circuits and orange hubs, and ShadowMan as its guardian in half of those.
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-oran.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 2 and 3
   Stands in for: [[Green_Area]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Ladder, Route (Green Area's)
   Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: ShadowMan, GyroMan; else Green Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-**Oran Area** of Battle Network 5 stands in for [[Green_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Green Area's stand-in it is a middle area: act 2 or act 3.
+**Oran Area** of Battle Network 5 stands in for [[Green_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Green Area's stand-in it is a middle area: act 2 or act 3.
 
 ## In a run
 

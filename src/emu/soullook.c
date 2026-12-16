@@ -44,9 +44,6 @@
 #define PALETTE_CHAOS 2      /* ... in Chaos Unison */
 #define BN5_LIST_SOULS 0     /* BN5's list of MegaMan's sprites: a Soul's at its number (0x0800DA32's table 0x0800DA50) */
 #define SOUL_TOMAHAWK 10
-#define FACE_MEGAMAN 0       /* BN6's face of MegaMan himself (0x0801E6F4's first): Team ProtoMan's Souls' in the emotion window, as Team
-                                Colonel's ROM holds no face of theirs (its faces' table 0x087417FC holds Team Colonel's six by the Soul - 7; the
-                                0x600 bytes before it, drawn, are no faces), and its own battle shows one of MegaMan's, the Soul - 2 */
 #define TOMAHAWK_SHAKE_STRENGTH 2    /* TomahawkSoul's landing as he unites (BN5's phase 2, 0x08012128: camera_initShakeEffect(2, 0x1E)) */
 #define TOMAHAWK_SHAKE_FRAMES   0x1E
 
@@ -182,7 +179,7 @@ static HookAct face(HookRegs *r, void *user) {
 	uint32_t owner = hook_read32(r->r[5] + BN6_FACE_OWNER);
 	int side = owner ? side_of(owner) : megaman_side(), soul = owner ? soul_of_obj(owner) : soul_of(side);
 	if (r->r[4] != BN6_FORM_PROXY || !looked(soul)) return HOOK_CONTINUE;
-	r->r[6] = a_soul4(soul) ? SOUL_FACE_BN4 : soulteam_is(soul) ? FACE_MEGAMAN : (uint32_t)(SOUL_FACE_FIRST + soul - SOUL_FIRST);
+	r->r[6] = a_soul4(soul) ? SOUL_FACE_BN4 : (uint32_t)(SOUL_FACE_FIRST + soul - SOUL_TEAM_FIRST);
 	r->r[3] = hook_read8(owner ? soul_field_of(owner, BN6_SOUL_TURNS) : soul_field(side, BN6_SOUL_TURNS));
 	r->r[12] = (uint32_t)(uintptr_t)user | 1;
 	return HOOK_JUMP;
@@ -247,7 +244,7 @@ bool soullook_flash(uint32_t obj, int *kind, int *frame) {
 
 /* ---- the install ---- */
 
-static uint32_t rom5(uint32_t a) { return get32(XR[XROM_BN5_COLONEL_US].data + (a - BUS)); }
+static uint32_t rom5(uint32_t a) { return get32(XR[XROM_BN5_DS_US].data + (a - BUS)); }
 static bool in5(uint32_t a, uint32_t n) { return a >= BUS && a - BUS + n <= ROM_SIZE; }
 
 /* every instruction and word the look stands on, as Gregar and BN5 have them */
@@ -267,7 +264,7 @@ static bool expected(void) {
 	bool words = rom_u32(BN6_FACES_REF - BUS) == BN6_FACES && rom_u32(BN6_FACE_PALS_REF - BUS) == BN6_FACE_PALS &&
 		rom_u32(BN6_ARM_ROW_OF_REF - BUS) == BN6_ARM_ROW_OF && rom_u32(BN6_ARM_LISTS - BUS) == BN6_ARM_ROWS0 &&
 		rom_u32(BN6_CROSSING_PHASES_TABLE - BUS) == (BN6_CROSSING_PHASE0 | 1);
-	bool words5 = in5(rom5(BN5_SOUL_FACES_REF), SOULS * FACE_SIZE) && in5(rom5(BN5_FACE_PALS_REF), (BN5_FACE_SOUL + SOULS) * PAL_SIZE) &&
+	bool words5 = in5(rom5(BN5_SOUL_FACES_REF) - SOULS_TEAM * FACE_SIZE, (SOULS_TEAM + SOULS) * FACE_SIZE) && in5(rom5(BN5_FACE_PALS_REF), (BN5_FACE_SOUL + SOULS) * PAL_SIZE) &&
 		in5(rom5(BN5_ARM_LISTS), BN5_ARM_ROW_SIZE * (SOUL_FIRST + SOULS)) &&
 		in5(rom5(BN5_FACE_DIGITS_REF), DIGITS * DIGIT_SIZE);
 	return words && words5;
@@ -281,7 +278,7 @@ _Static_assert(SOUL_LIST0_FIRST == BN6_SPRITES_THROUGH && SOUL_LIST0_FIRST + SOU
  * through it (BN6_SPRITES_THROUGH: lists 1 and 2's tables after list 0's 14 entries, which a Falzar Navi on the map reads
  * it for), so every number under the Souls' names what it named; then what their code draws (soulcode.c copied it) */
 static bool sprites_copy(void) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	/* (list 0 grown by the Souls' code's install, its own sprites listed there: soulcode.c's list0_set) */
 	uint32_t list_word = BUS + R.layout->sprite_lists + 4u * BN6_SPRITES_MEGAMAN;
 	if (emu_read32(list_word) != SOULS_LIST0) {
@@ -331,7 +328,7 @@ static bool sprites_copy(void) {
  * numbers rows of their own) and its rows grown with BN5's of the Souls (BN5's row by the Soul's number, its points
  * BN6's first; BN6's rows hold more, the rest MegaMan's own in BN6), the two words pointed at the copies */
 static void arm_points(void) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	uint8_t of[SOULS_ARM_OF_END - SOULS_ARM_OF], rows[BN6_ARM_ROW_SIZE * (BN6_ARM_ROWS0_COUNT + SOULS + SOULS_TEAM)];
 	memcpy(of, R.data + (BN6_ARM_ROW_OF - BUS), sizeof of);
 	memcpy(rows, R.data + (BN6_ARM_ROWS0 - BUS), BN6_ARM_ROW_SIZE * BN6_ARM_ROWS0_COUNT);
@@ -356,16 +353,19 @@ static void arm_points(void) {
 
 /* BN5's Souls' faces, their palettes and its digits; BN6's faces' table and palettes grown with them */
 static void faces_copy(void) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
+	emu_write(SOULS_TEAM_FACES, b5 + (rom5(BN5_SOUL_FACES_REF) - BUS - SOULS_TEAM * FACE_SIZE), SOULS_TEAM * FACE_SIZE);
 	emu_write(SOULS_FACE_TILES, b5 + (rom5(BN5_SOUL_FACES_REF) - BUS), SOULS * FACE_SIZE);
 	emu_write(SOULS_DIGITS, b5 + (rom5(BN5_FACE_DIGITS_REF) - BUS), DIGITS * DIGIT_SIZE);
-	uint8_t faces[4 * (SOUL_FACE_FIRST + SOULS)], pals[PAL_SIZE * (SOUL_FACE_FIRST + SOULS)];
+	uint8_t faces[4 * SOUL_FACE_BN4], pals[PAL_SIZE * SOUL_FACE_BN4];
 	for (uint32_t i = 0; i < SOUL_FACE_FIRST; ++i) put32(faces + 4 * i, rom_u32(BN6_FACES - BUS + 4 * i));
 	memcpy(pals, R.data + (BN6_FACE_PALS - BUS), PAL_SIZE * SOUL_FACE_FIRST);
-	for (uint32_t k = 0; k < SOULS; ++k) {
-		put32(faces + 4 * (SOUL_FACE_FIRST + k), SOULS_FACE_TILES + k * FACE_SIZE);
-		memcpy(pals + PAL_SIZE * (SOUL_FACE_FIRST + k), b5 + (rom5(BN5_FACE_PALS_REF) - BUS) + PAL_SIZE * (BN5_FACE_SOUL + k), PAL_SIZE);
+	for (uint32_t k = 0; k < SOULS_TEAM + SOULS; ++k) {
+		uint32_t tile = k < SOULS_TEAM ? SOULS_TEAM_FACES + k * FACE_SIZE : SOULS_FACE_TILES + (k - SOULS_TEAM) * FACE_SIZE;
+		put32(faces + 4 * (SOUL_FACE_FIRST + k), tile);
 	}
+	uint32_t pal = rom5(BN5_FACE_PALS_REF) - BUS + BN5_FACE_SOUL * PAL_SIZE - SOULS_TEAM * PAL_SIZE;
+	memcpy(pals + PAL_SIZE * SOUL_FACE_FIRST, b5 + pal, (SOULS_TEAM + SOULS) * PAL_SIZE);
 	emu_write(SOULS_FACES, faces, sizeof faces);
 	emu_write(SOULS_FACE_PALS, pals, sizeof pals);
 	emu_write32(BN6_FACES_REF, SOULS_FACES);
@@ -507,7 +507,7 @@ static void look4_install(void) {
 	done4 = true;
 }
 _Static_assert(SOULS4_END <= FREE_BN4_SOUL_LOOK_END && SOUL_LIST0_BN4 < SOULS_LIST0_ENTRIES && SOUL_LIST0_BN4_PICTURE < SOULS_LIST0_ENTRIES &&
-	SOUL_LIST0_BN4_COMPANION < SOULS_LIST0_ENTRIES && SOUL_FACE_BN4 == SOUL_FACE_FIRST + SOULS &&
+	SOUL_LIST0_BN4_COMPANION < SOULS_LIST0_ENTRIES && SOUL_FACE_BN4 == SOUL_FACE_FIRST + SOULS + SOULS_TEAM &&
 	4u * (SOUL_FACE_BN4 + 1) <= SOULS_FACES_END - SOULS_FACES && PAL_SIZE * (SOUL_FACE_BN4 + 1) <= SOULS_FACE_PALS_END - SOULS_FACE_PALS,
 	"BN4's Soul's look past its room or the Souls' grown tables (soul_room.h)");
 
@@ -540,7 +540,7 @@ static bool hooks_set(void) {
 
 bool soullook_install(int brk) {
 	if (done) return true;
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	uint32_t p1 = soulcode_moved(BN5_UNITE_IMAGE_PHASE);
 	flash_spawner = soulcode_moved(BN5_FLASH_SPAWN | 1);
 	if (!R.data || !R.layout || !emu_ready() || !x->data || !x->layout || !p1 || !flash_spawner || !expected()) return false;

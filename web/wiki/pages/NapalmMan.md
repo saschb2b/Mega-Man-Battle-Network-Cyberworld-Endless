@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn5-navis.md, docs/multirom/navis.md, docs/game/team-p
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Team Colonel (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
   Card: The Walking Arsenal
   Guards: [[SciLab_Area]], for [[Sky_Area]]
   Acts: From 2, in his partner's area; the deep acts' pool
@@ -18,10 +18,10 @@ infobox:
   Act 6: 1600 (V3)
   Later cycles: 2000 (SP)
   Soul: NapalmSoul
-  Navi chip: A Fire chip of BN6's
+  Navi chip: NapalmMan or NapalmMan SP
   Since: {{v|0.24.0}}
 ---
-**NapalmMan** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Team Colonel's ROM]] he can stand as a [[Guardians|guardian]] in the place of his Team Colonel partner, [[TomahawkMan_(BN5)|TomahawkMan]], at the end of an act that [[SciLab_Area]] dresses. His title card calls him "The Walking Arsenal", and beaten he gives NapalmSoul, a Soul that Team Colonel's MegaMan never had.
+**NapalmMan** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Double Team DS's ROM]] he can stand as a [[Guardians|guardian]] in the place of his Team Colonel partner, [[TomahawkMan_(BN5)|TomahawkMan]], at the end of an act that [[SciLab_Area]] dresses. His title card calls him "The Walking Arsenal", and beaten he gives NapalmSoul, a Soul that Team Colonel's MegaMan never had.
 
 ## Where he guards
 
@@ -41,7 +41,7 @@ He is taken as every Navi of another game is: the lowest of V1 to V3 whose HP re
 ## Behavior
 
 - **The battle.** He fights in BN6's battle engine: his BN5 battle code moved over and held against BN5's own battle frame by frame. So every Cross, Soul, Beast Out and DarkChip of the run comes into it, under the area's boss theme. His attacks and their damage are BN5's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them; in battle he carries BN5's own name for the version.
-- **On the net.** Team Colonel's ROM draws nothing of him on the net, so on the arena he stands in a HeelNavi's body and speaks without a face. In battle he is himself.
+- **On the net.** The field sprite and portrait come from Double Team DS.
 - **His words.** BN5's text is never copied: he speaks lines written for this game, chosen by his record with MegaMan. At a first meeting: "Fire in the hole! I'll blast you off the map!"
 - **The net's rumor.** Before a first battle, a bystander on the act's first layer passes on his name and one line: "he's a walking arsenal!"
 
@@ -58,7 +58,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
-| A chip | A Fire chip of BN6's, as his own Navi chip is not in BN6's tables yet; the same at every meeting of the run |
+| A chip | NapalmMan in acts 1–3, NapalmMan SP from act 4 |
 | NapalmSoul | Unites with a Fire chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |

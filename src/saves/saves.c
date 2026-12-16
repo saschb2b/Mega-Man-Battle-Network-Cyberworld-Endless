@@ -137,7 +137,7 @@ void saves_compare(uint8_t *bytes, size_t n, bool from_place) {
 	SV.from_place = from_place;
 	saves_refresh();
 	memset(&SV.file, 0, sizeof SV.file);
-	SV.status = bytes && backup_info(bytes, n, &SV.file) ? backup_check(&SV.file, XR[XROM_BN5_COLONEL_US].data != NULL) : BACKUP_DAMAGED;
+	SV.status = bytes && backup_info(bytes, n, &SV.file) ? backup_check(&SV.file, XR[XROM_BN5_DS_US].data != NULL) : BACKUP_DAMAGED;
 	/* (one that opened by itself, the cloud's or the copy's place's, waits
 	 * half a second: a START mashed through the title answers nothing) */
 	SV.guard_input = from_place || SV.from_cloud ? 30 : 1;

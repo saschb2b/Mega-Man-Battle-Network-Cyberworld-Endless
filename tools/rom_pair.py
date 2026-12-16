@@ -1,4 +1,5 @@
 """Load two player-supplied editions through the engine, reading only in memory."""
+from contextlib import contextmanager
 import ctypes
 import os
 from pathlib import Path
@@ -23,8 +24,9 @@ void unload(int id) {
 '''
 
 
-def load_pair(original, alternate, code, edition, check):
-    """Check both orders, a bad digest, and the original's untouched bytes."""
+@contextmanager
+def engine_loader(rom, code, check):
+    """Build the same reader for either slot and reject an empty image with a real header."""
     with tempfile.TemporaryDirectory() as work:
         lib = Path(work) / 'loader.so'
         includes = ['-I' + str(d) for d in (ROOT / 'src').iterdir() if d.is_dir()]
@@ -35,8 +37,6 @@ def load_pair(original, alternate, code, edition, check):
         loader = ctypes.CDLL(str(lib))
         loader.load.argtypes = [ctypes.c_char_p, ctypes.c_int]
         loader.load.restype = ctypes.c_void_p
-        variant = getattr(loader, edition)
-        variant.restype = ctypes.c_bool
         loader.unload.restype = None
         slot = loader.xrom_of_code(code)
         check(slot >= 0, 'unknown edition')
@@ -44,8 +44,30 @@ def load_pair(original, alternate, code, edition, check):
         with bad.open('wb') as f:
             f.seek(12 if code == b'A5TE' else 0xAC)
             f.write(code)
-            f.truncate(alternate.stat().st_size)
+            f.truncate(rom.stat().st_size)
         check(not loader.load(os.fsencode(bad), slot), 'bad checksum accepted')
+        yield loader, slot
+
+
+def load_ds(rom, reference, check):
+    """Only Double Team DS may fill this slot. The GBA reference stays on the test side."""
+    with engine_loader(rom, b'A5TE', check) as (loader, slot):
+        for code in (b'BRKE', b'BRBE'):
+            check(loader.xrom_of_code(code) < 0, 'GBA edition offered')
+        check(not loader.load(os.fsencode(reference), slot), 'GBA reference accepted')
+        addr = loader.load(os.fsencode(rom), slot)
+        check(addr, 'DS not loaded')
+        check(not loader.load(os.fsencode(rom), slot), 'DS loaded twice')
+        view = ctypes.string_at(addr, SIZE)
+        loader.unload(slot)
+        return view
+
+
+def load_pair(original, alternate, code, edition, check):
+    """Check both orders, a bad digest, and the original's untouched bytes."""
+    with engine_loader(alternate, code, check) as (loader, slot):
+        variant = getattr(loader, edition)
+        variant.restype = ctypes.c_bool
         views = []
         for first, second, alt in ((original, alternate, False), (alternate, original, True)):
             addr = loader.load(os.fsencode(first), slot)

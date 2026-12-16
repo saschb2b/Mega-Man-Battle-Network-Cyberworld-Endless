@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "bn4.h"
+#include "bn5_ds.h"
 #include "bn5.h"
 #include "bn6.h"
 #include "bytes.h"
@@ -199,30 +200,16 @@ static bool archive_write(const Entries *e, uint32_t off, uint32_t room) {
 }
 
 /* an own chip's name (`desc` false) or description in BN6's text codes */
-/* Restore the three abbreviations in the DS descriptions to the spelling
- * in the shared battle archives. These bytes also reach the link cores. */
-static uint32_t ds_spelling(unsigned id, uint8_t *b, uint32_t n) {
-	const char *letters = id == 68 ? "h" : id == 192 ? " " : id == 218 ? "ir" : NULL;
-	uint32_t at = id == 68 ? 30 : 11;
-	if (!letters || n < at || n + 2 > ENTRY_MAX) return n;
-	uint8_t extra[2];
-	uint32_t add = (uint32_t)ta_encode(letters, extra, 2);
-	memmove(b + at + add, b + at, n - at);
-	memcpy(b + at, extra, add);
-	return n + add;
-}
-
 static void own_text(const XChipReg *r, bool desc, Entries *e) {
 	uint8_t b[ENTRY_MAX];
 	uint32_t n = 0;
 	if (M.rom5) {
-		uint32_t arch = desc ? (r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH) : (r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_CHIP_NAMES_HIGH);
+		uint32_t arch = desc ? (r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH) : (r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_DS_UPPER_NAMES);
 		const uint8_t *s;
-		uint32_t len = entry_at(M.rom5, xrom_bn5_archive(arch), r->bn5 & 0xFFu, &s);
-		n = (uint32_t)(desc ? xrom_script_bn6(XROM_BN5_COLONEL_US, s, len, b, sizeof b) : xrom_text_bn6(XROM_BN5_COLONEL_US, s, len, b, sizeof b));
+		uint32_t len = entry_at(M.rom5, arch, r->bn5 & 0xFFu, &s);
+		n = (uint32_t)(desc ? xrom_script_bn6(XROM_BN5_DS_US, s, len, b, sizeof b) : xrom_text_bn6(XROM_BN5_DS_US, s, len, b, sizeof b));
 		/* (a name in BN6's eight cells: BN5's DS mark is two letters here, xchips_cells.h) */
 		if (!desc) n = (uint32_t)xchips_cells_fit(5, r->bn5, b, n);
-		else if (xrom_double_team()) n = ds_spelling(r->bn5, b, n);
 	} else if (!desc) {
 		char name[16];
 		xchips_text_name(r->bn5, name, sizeof name);
@@ -551,7 +538,7 @@ static bool make(void) {
 }
 
 static bool ready(void) {
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data, *rom4 = XR[XROM_BN4_RED_SUN_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data, *rom4 = XR[XROM_BN4_RED_SUN_US].data;
 	if (!R.data || !R.layout || !R.layout->chip_data) return false;
 	if (M.made && M.rom6 == R.data && M.rom5 == rom5 && M.rom4 == rom4) return M.img != NULL;
 	M.rom6 = R.data;

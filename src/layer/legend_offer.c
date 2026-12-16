@@ -22,7 +22,7 @@ int legend_offered(int act) {
 	/* (the area's own game first; the Graveyard's Duo where its dress is not BN5's, BN4 dressing no Graveyard) */
 	for (int k = 0; legend_at(k); ++k) {
 		int navi = legend_at(k), game = legend_game(navi);
-		bool here = game == by || (navi == LEGEND_DUO && by != XROM_BN5_COLONEL_US);
+		bool here = game == by || (navi == LEGEND_DUO && by != XROM_BN5_DS_US);
 		if (legend_act(navi) == act && here && XR[game].data && xguardian_fightable(navi)) return navi;
 	}
 	return 0;

@@ -1,8 +1,7 @@
-/* The chip registry (xchips_registry.h): Team Colonel's chips a run can
+/* The chip registry (xchips_registry.h): Double Team DS chips a run can
  * meet (docs/multirom/one-net.md, the finer calls: its standard chips, Megas and
- * DarkChips, Team Colonel's Gigas, the Navi chips of the six Navis who
- * guard runs, V1, SP and DS, and its Program Advances whose parts are
- * registered; not Team ProtoMan's version chips, BugCharg, Phoenix or
+ * DarkChips, Team Colonel's Gigas, both teams' Navi chips, V1, SP and DS, and its Program Advances whose parts are
+ * registered; excluding Team ProtoMan's Gigas, BugCharg, Phoenix or
  * DethPhnx), in BN5's order; the Darkloids' and Nebula's Navi chips,
  * ShadeMan's to Django's (docs/multirom/bn4-chips.md, Past 511).
  *
@@ -245,6 +244,24 @@ const XChipReg xreg_rows[] = {
 	{ 217,  83, XREG_SAME },   /* NeoVari */
 	{ 218, 294, XREG_MOVED,     0, 0xFF, { 0x19, 0xFF, 0xFF, 0xFF }, 1, 80 },   /* Z Saver */
 	{ 220,   8, XREG_SAME },   /* SuprVulc */
+	{ 224, 748, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 32 },   /* GyroMan */
+	{ 225, 749, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* GyroMan[SP] */
+	{ 226, 750, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* GyroManDS */
+	{ 227, 751, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 38 },   /* NapalmMn */
+	{ 228, 752, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* NaplmMn[SP] */
+	{ 229, 753, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* NaplmMnDS */
+	{ 230, 754, XREG_MOVED,     0, 0xFF, { 0x12, 0xFF, 0xFF, 0xFF }, 1, 42 },   /* SerchMan */
+	{ 231, 755, XREG_MOVED,     0, 0xFF, { 0x12, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* SerchMn[SP] */
+	{ 232, 756, XREG_MOVED,     0, 0xFF, { 0x12, 0xFF, 0xFF, 0xFF }, 1, 72 },   /* SerchMnDS */
+	{ 233, 757, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 25 },   /* MagnetMn */
+	{ 234, 758, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 75 },   /* MagntMn[SP] */
+	{ 235, 759, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 75 },   /* MagntMnDS */
+	{ 236, 760, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 36 },   /* Meddy */
+	{ 237, 761, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 63 },   /* Meddy[SP] */
+	{ 238, 762, XREG_MOVED,     0, 0xFF, { 0x0C, 0xFF, 0xFF, 0xFF }, 1, 63 },   /* MeddyDS */
+	{ 239, 224, XREG_SAME },   /* ProtoMan */
+	{ 240, 226, XREG_SAME },   /* ProtoMn[SP] */
+	{ 241, 763, XREG_MOVED,     0, 0xFF, { 0x01, 0xFF, 0xFF, 0xFF }, 1, 79 },   /* ProtoMnDS */
 	{ 242, 489, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 33 },   /* NumbrMan */
 	{ 243, 490, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* NumbrMn[SP] */
 	{ 244, 491, XREG_MOVED,     0, 0xFF, { 0x0D, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* NumbrMnDS */

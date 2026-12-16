@@ -197,7 +197,7 @@ def default_rom_dir():
 
 
 BN6_SHA1 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
-BN5_SHA1 = '5f472f78d8de2df01d5039e045c043cb40969a39'   # Team Colonel (USA), optional beside it (docs/multirom/)
+BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), optional beside it (docs/multirom/)
 BN4_SHA1 = 'a97e96a7da03abd70f7953328e511b9fa29179f1'   # Red Sun (USA)
 BN4_BLUE_SHA1 = '5e017c803ddc768efb8010314b46bc17e9757f71'   # Blue Moon (USA)
 
@@ -223,11 +223,11 @@ def rom_mounts_no_bn4():
     import glob
     import hashlib
     out = []
-    for path in sorted(glob.glob(os.path.join(default_rom_dir(), '*.gba'))):
+    for path in sorted(path for ext in ('*.gba', '*.nds') for path in glob.glob(os.path.join(default_rom_dir(), ext))):
         with open(path, 'rb') as f:
             sha1 = hashlib.sha1(f.read()).hexdigest()
         if sha1 in (BN6_SHA1, BN5_SHA1):
-            out.append((path, '/rom/bn6.gba:ro' if sha1 == BN6_SHA1 else '/rom/bn5.gba:ro'))
+            out.append((path, '/rom/bn6.gba:ro' if sha1 == BN6_SHA1 else '/rom/bn5.nds:ro'))
     return out
 
 
@@ -968,7 +968,7 @@ def site(analytics=True):
 
 def serve(port=8080):
     """The site on http://localhost:PORT; the developer's ROMs also there for tests in a local browser,
-    told by their SHA-1: BN6's at /.dev/rom.gba, BN5's at /.dev/bn5.gba, either US BN4 at /.dev/bn4.gba (the
+    told by their SHA-1: BN6's at /.dev/rom.gba, BN5's at /.dev/bn5.nds, either US BN4 at /.dev/bn4.gba (the
     page itself takes only the files a player chooses)."""
     import glob
     import hashlib
@@ -976,10 +976,10 @@ def serve(port=8080):
     import functools
     out = site()
     roms = {}
-    for path in sorted(glob.glob(os.path.join(default_rom_dir(), '*.gba'))):
+    for path in sorted(path for ext in ('*.gba', '*.nds') for path in glob.glob(os.path.join(default_rom_dir(), ext))):
         with open(path, 'rb') as f:
             digest = hashlib.sha1(f.read()).hexdigest()
-        for url, sha1 in (('/.dev/rom.gba', BN6_SHA1), ('/.dev/bn5.gba', BN5_SHA1), ('/.dev/bn4.gba', BN4_SHA1),
+        for url, sha1 in (('/.dev/rom.gba', BN6_SHA1), ('/.dev/bn5.nds', BN5_SHA1), ('/.dev/bn4.gba', BN4_SHA1),
                           ('/.dev/bn4.gba', BN4_BLUE_SHA1)):
             if digest == sha1:
                 roms.setdefault(url, path)

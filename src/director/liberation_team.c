@@ -62,7 +62,7 @@ static int clamp_act(int act) { return act < 0 ? 0 : act > 5 ? 5 : act; }
 /* A teammate's HP in BN5's mission `mission` (BN5_LIB_NAVI_HP: u16 his id,
  * then one a mission), 0 where it is not there */
 static int bn5_hp(int navi, int mission) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	if (!x->data) return 0;
 	const uint8_t *t = x->data + (BN5_LIB_NAVI_HP - 0x08000000u);
 	for (int i = 0; i < BN5_LIB_NAVI_HP_ROWS; ++i, t += 20)
@@ -70,29 +70,28 @@ static int bn5_hp(int navi, int mission) {
 	return 0;
 }
 
-/* A Navi who stands on the board as a guardian of ours stands on layers,
- * in that guardian's body and with his face: his guardian index (a Cross
- * Navi's 1-5, BN6's own; the real ProtoMan's for ProtoSoul, the rival's;
- * Team ProtoMan's other five's, navis 59-64, whom Team Colonel's ROM gives
- * no overworld sprite or face (its lists 6 and 8 at 0x40-0x44 the one
- * placeholder each, docs/rom/liberation.md): a HeelNavi's body and no face,
- * as Nebula's LarkMan and GridMan stand on their arenas till theirs are
- * read, docs/game/team-protoman.md, On a dark board), 0 another */
+/* A native BN6 body. Both BN5 teams otherwise use the DS map sprites. */
 int lib_navi_guardian(int navi) {
 	int c = lib_mate_cross(navi);
 	if (c) return c;
 	if (navi == MATE_PROTOMAN) return PROTOMAN_NAVI;
-	return lib_mate_team(navi) ? GUARDIAN_TEAM_FIRST + navi - MATE_PROTOMAN : 0;
+	return 0;
+}
+
+int lib_navi_sprite(int navi) {
+	if (navi >= MATE_GYROMAN && navi <= MATE_MEDDY) return guardian_older_sprite(GUARDIAN_TEAM_FIRST + navi - MATE_PROTOMAN);
+	if (navi >= MATE_COLONEL && navi <= MATE_TOADMAN) return guardian_older_sprite(GUARDIAN_OLDER_FIRST + navi - MATE_COLONEL);
+	return 0;
 }
 
 int lib_team_held(uint8_t navi[LIB_HELD]) {
 	int n = 0;
-	if (XR[XROM_BN5_COLONEL_US].data && soulunite_ready())
+	if (XR[XROM_BN5_DS_US].data && soulunite_ready())
 		for (int k = 0; k < SOULS; ++k)
 			if (souls_held() >> k & 1) navi[n++] = (uint8_t)(MATE_COLONEL + k);
 	/* (a held Team ProtoMan Soul brings its Navi, where the Soul stands in
 	 * BN6's engine) */
-	if (XR[XROM_BN5_COLONEL_US].data)
+	if (XR[XROM_BN5_DS_US].data)
 		for (int s = MATE_PROTOMAN; s <= MATE_MEDDY; ++s)
 			if ((souls_held_bn5() >> (s - 1) & 1) && soulunite_has_bn5(s)) navi[n++] = (uint8_t)s;
 	for (int c = 1; c <= MATE_CHARGEMAN - MATE_HEATMAN + 1; ++c)
@@ -105,6 +104,7 @@ static bool soul_navi(int navi) { return navi >= MATE_COLONEL && navi <= MATE_TO
 const char *lib_navi_name(int navi) {
 	int g = lib_navi_guardian(navi);
 	if (g) return guardian(g)->name;
+	if (lib_mate_team(navi)) return guardian(GUARDIAN_TEAM_FIRST + navi - MATE_PROTOMAN)->name;
 	return soul_navi(navi) ? guardian(GUARDIAN_OLDER_FIRST + navi - MATE_COLONEL)->name : "MegaMan";
 }
 
@@ -133,16 +133,12 @@ const char *lib_navi_weakness(int navi) {
 	}
 }
 
-/* Navi `navi`'s body as place k of the team stands on the board: a Cross
- * Navi's or ProtoMan's BN6's own overworld sprite (as BN6's guardians
- * stand on layers), Team ProtoMan's other five's a HeelNavi's, a Team
- * Colonel Soul Navi's BN5's copied into the teammates' k-th list-6 number;
- * -1 none */
+/* Each imported teammate has a separate body and portrait slot. */
 static int body_of(int navi, int k) {
 	int g = lib_navi_guardian(navi);
 	if (g) return guardian_sprite(g);
-	if (!soul_navi(navi)) return -1;
-	return xnavi_mate(k - 1, guardian_older_sprite(GUARDIAN_OLDER_FIRST + navi - MATE_COLONEL));
+	int sprite = lib_navi_sprite(navi);
+	return sprite ? xnavi_mate(k - 1, sprite) : -1;
 }
 
 /* Navi `navi` into the team's next place, his body and HP; false where he
@@ -247,9 +243,7 @@ int lib_in_play(void) { return LB.in_play; }
 
 const char *lib_mate_name(int k) { return lib_navi_name(k > 0 && k < LB.b.team.n ? LB.b.team.navi[k] : MATE_MEGAMAN); }
 
-/* (a Team Colonel Soul Navi's mugshot is at his list-6 number, as
- * BN6_OW_MEGAMAN is MegaMan's face too; a guardian's of ours his face,
- * none for Team ProtoMan's other five: a HeelNavi's is the bystanders') */
+/* A DS teammate's portrait uses the same slot as his body. */
 int lib_mate_face(int k) {
 	int navi = k > 0 && k < LB.b.team.n ? LB.b.team.navi[k] : MATE_MEGAMAN, g = lib_navi_guardian(navi);
 	return g ? guardian_face(g) : navi != MATE_MEGAMAN ? LB.mate[k].sprite : BN6_OW_MEGAMAN;

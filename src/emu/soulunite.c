@@ -281,7 +281,7 @@ static HookAct emblem_commit(HookRegs *r, void *user) {
 /* ---- the install ---- */
 
 static uint32_t rom6(uint32_t a) { return rom_u32(a - BUS); }
-static uint32_t rom5(uint32_t a) { const uint8_t *p = XR[XROM_BN5_COLONEL_US].data + (a - BUS); return (uint32_t)p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+static uint32_t rom5(uint32_t a) { const uint8_t *p = XR[XROM_BN5_DS_US].data + (a - BUS); return (uint32_t)p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static bool in5(uint32_t a, uint32_t n) { return a >= BUS && a - BUS + n <= 0x800000u; }
 
 /* the calls out of BN5's A on UNITE: its PlaySoundEffect, BN6's through a veneer */
@@ -367,7 +367,7 @@ static void tables_read(const uint8_t *b5) {
 }
 
 bool soulunite_install(int brk, int soulbreak) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	if (done) return true;
 	if (!R.data || !emu_ready() || !b5 || !soulkinds_make()) return false;
 	if (!expected(b5)) {

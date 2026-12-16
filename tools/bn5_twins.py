@@ -354,6 +354,15 @@ PRESTEP = {
 # (kind, BN5's type): (decision, BN6's type or None, the track whose copy runs, why)
 NO_TWIN = 'no BN6 type runs the same code (tools/xrecipe_family.py, type_twin: each type of the kind\'s table compared deep)'
 TYPES = {
+    (1, 0x0C): ('moved', None, 'chips', "GyroMan's Navi chip: " + NO_TWIN),
+    (1, 0x0D): ('moved', None, 'chips', "MagnetMan's Navi chip: " + NO_TWIN),
+    (1, 0x0E): ('moved', None, 'chips', "NapalmMan's Navi chip: " + NO_TWIN),
+    (1, 0x12): ('moved', None, 'chips', "Meddy's Navi chip: " + NO_TWIN),
+    (1, 0x31): ('moved', None, 'chips', "SearchMan's Navi chip: " + NO_TWIN),
+    (1, 0x3C): ('moved', None, 'chips', "ProtoMan's Navi chip: " + NO_TWIN),
+    (3, 0x57): ('moved', None, 'chips', "SearchMan's Navi chip: " + NO_TWIN),
+    (3, 0x67): ('moved', None, 'chips', "MagnetMan's Navi chip: " + NO_TWIN),
+    (4, 0x43): ('moved', None, 'chips', "SearchMan's Navi chip: " + NO_TWIN),
     # (the Navis')
     (3, 0x25): ('moved', None, 'families', "CanGard's reticle: BN6's 0x25 another object's code"),
     (1, 0x04): ('moved', None, 'navis', "ShadowMan's: " + NO_TWIN),

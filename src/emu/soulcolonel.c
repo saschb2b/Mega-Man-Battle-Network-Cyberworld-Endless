@@ -247,7 +247,7 @@ static void undo_code(uint8_t out[0x40]) {
 /* BN5's art for the button into SOULS_COLONEL_ART (soul_room.h), read through the words its routines load it by; false where one
  * names no place in BN5's ROM */
 static bool art_copy(void) {
-	const uint8_t *b5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *b5 = XR[XROM_BN5_DS_US].data;
 	if (!b5) return false;
 	uint32_t w[4];
 	static const uint32_t words[4] = { BN5_COLONEL_ART, BN5_COLONEL_INFO_ART, BN5_COLONEL_INFO_PAL, BN5_COLONEL_NAME_PAL };

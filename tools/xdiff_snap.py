@@ -636,7 +636,7 @@ ICON_BN5_TO_BN6 = (0, 1, 2, 3, 10, 4, 5, 10, 6, 7, 8, 9, 10, 11)
 
 def own_id(v):
     """an id the registry gives a chip of BN5's own (src/core/xchips_registry.c, xreg_free_id): BN6's blank records and 411 on"""
-    return 203 <= v <= 220 or 291 <= v <= 300 or v == 314 or 350 <= v <= 367 or 411 <= v < 512
+    return 203 <= v <= 220 or 291 <= v <= 300 or v == 314 or 350 <= v <= 367 or 411 <= v <= 526 or 748 <= v <= 763
 
 
 def icon_flag(canon, chip6):
@@ -1857,7 +1857,12 @@ def frame_diffs(fa, fb):
     # each game plays on another player, asked for in both, begun or not as its own player there is free: maps, sound; a
     # family's sound BN6 has under another number by that number, canon.snd)
     apart = requested(fa) & requested(fb) & fa.canon.players_apart
-    sa = sorted(fa.canon.snd(fa.game, s) for _, s in fa.fr['sounds'] if s not in apart)
+    # DS uses Gregar's sound bank. Only the sound that actually began
+    # changes when its slot is empty (xrom_ds_song). Still check every
+    # PlaySoundEffect call against the original request, including its time.
+    begun = {0xE0: 0xE1, 0x104: 0x105, 0x117: 0x119, 0x148: 0x147,
+             0x150: 0x147, 0x167: 0x146, 0x16B: 0x146} if fa.game == 5 and fb.game == 6 else {}
+    sa = sorted(fa.canon.snd(fa.game, begun.get(s, s)) for _, s in fa.fr['sounds'] if s not in apart)
     sb = sorted(fb.canon.snd(fb.game, s) for _, s in fb.fr['sounds'] if s not in apart)
     if sa != sb:
         out.append(Diff(t, 'battle', 'sounds', 0, sa, sb))

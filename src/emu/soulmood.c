@@ -163,7 +163,7 @@ static HookAct keep_dark(HookRegs *r, void *user) {
 static int bn5_dark_id(int chip) {
 	const XChipReg *row = chip > 0 ? xreg_at(chip) : NULL;
 	if (row) return row->how == XREG_DARK ? row->bn5 : 0;
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	row = chip > 0 && rom5 && xchips_moved_of(chip) ? xreg_named(chip) : NULL;
 	return row && (rom5[BN5_CHIP_RECORDS + (uint32_t)row->bn5 * BN6_CHIP_RECORD_SIZE + BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_DARK_CLASS) ? row->bn5 : 0;
 }
@@ -256,7 +256,7 @@ bool soulmood_chip_refused(uint32_t me, uint32_t attack, int chip, uint32_t *rec
 }
 
 static void gates_make(void) {
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	memset(gates, 0, sizeof gates);
 	for (int i = 0; rom5 && i < xreg_count; ++i)
 		if (xreg_own(&xreg_rows[i]))
@@ -353,7 +353,7 @@ static bool expected(void) {
 		{ BN6_MOOD_CALM_WRITE, 0x7381 }, { BN6_COMPACT, 0xB5D0 }, { BN6_MOOD_FROM_CHIP, 0xF003 }, { BN6_MOOD_FROM_ANGER, 0xF001 },
 		{ BN6_MOOD_FROM_SCRIPT, 0xF7EE }, { BN6_CALM_FROM_CHIP, 0xF001 }, { BN6_CALM_FROM_ANGER, 0xF000 }, { BN6_COMPACT_CALL, 0xF002 },
 	};
-	const uint8_t *rom5 = XR[XROM_BN5_COLONEL_US].data;
+	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
 	if (!rom5 || xvirus_crc32(rom5 + (BN5_DARK_AFTER - BUS), BN5_DARK_AFTER_END - BN5_DARK_AFTER) != BN5_DARK_AFTER_CRC) {
 		fprintf(stderr, "soulmood: BN5's DarkChips' after-effects are not the ones expected\n");
 		return false;

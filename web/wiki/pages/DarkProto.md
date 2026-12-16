@@ -9,7 +9,7 @@ caption: DarkProto's card in the Undernet
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Team Colonel (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
   Card: Blade of the Old Dark
   Guards: [[Undernet_(BN5)]]
   Acts: 5, and the deep acts' pool
@@ -18,10 +18,10 @@ infobox:
   Act 6: 1600 (V3)
   Later cycles: 1800 (SP)
   Soul: ProtoSoul
-  Navi chip: A Sword chip of BN6's
+  Navi chip: ProtoMan or ProtoMan SP
   Since: {{v|0.24.0}}
 ---
-**DarkProto** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Team Colonel's ROM]] he can stand as a [[Guardians|guardian]] in the place of his Team Colonel partner, [[Colonel_(BN5)|Colonel]], at the end of an act that [[Undernet_(BN5)]] dresses. His title card calls him "Blade of the Old Dark", and beaten he gives ProtoSoul, a Soul that Team Colonel's MegaMan never had.
+**DarkProto** is a Navi of [[Team_ProtoMan|Team ProtoMan]], Battle Network 5's other version. In a run with [[Battle_Network_5|Double Team DS's ROM]] he can stand as a [[Guardians|guardian]] in the place of his Team Colonel partner, [[Colonel_(BN5)|Colonel]], at the end of an act that [[Undernet_(BN5)]] dresses. His title card calls him "Blade of the Old Dark", and beaten he gives ProtoSoul, a Soul that Team Colonel's MegaMan never had.
 
 ## Where he guards
 
@@ -54,7 +54,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
-| A chip | A Sword chip of BN6's, as his own Navi chip is not in BN6's tables yet; the same at every meeting of the run |
+| A chip | ProtoMan in acts 1–3, ProtoMan SP from act 4 |
 | ProtoSoul | Unites with a Sword chip; in a SOUL BN5 run, for every battle of the rest of the run ([[Souls]]). In another form, the Cross or Soul of the same kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |

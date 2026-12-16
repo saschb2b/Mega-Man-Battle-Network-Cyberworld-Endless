@@ -19,7 +19,7 @@
 
 /* BN5's bytes at bus address `a`, `n` of them; NULL where its ROM is not there */
 static const uint8_t *bn5(uint32_t a, uint32_t n) {
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	uint32_t o = a - 0x08000000u;
 	return x->data && a >= 0x08000000u && o + n <= ROM_SIZE ? x->data + o : NULL;
 }
@@ -31,7 +31,7 @@ static uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | 
 static const uint8_t *sprite_bytes(int index) {
 	static uint8_t *unpacked;
 	static uint32_t unpacked_from;
-	const XRom *x = &XR[XROM_BN5_COLONEL_US];
+	const XRom *x = &XR[XROM_BN5_DS_US];
 	const uint8_t *list = x->data ? bn5(x->layout->sprite_lists + 0x08000000u + 4u * BN5_LIB_BONUS_ICON_LIST, 4) : NULL;
 	const uint8_t *at = list ? bn5(le32(list) + 4u * (uint32_t)index, 4) : NULL;
 	if (!at) return NULL;

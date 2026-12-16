@@ -54,7 +54,7 @@ ROM_DATA = 'docs/rom'      # its tables, one per subsystem (docs/rom/*.md with a
 GAMES = (
     dict(key='bn6', stem='bn6-gregar-us', header='src/emu/bn6.h', layout=('RomLayout', 'layouts', 'ROM_BN6_GREGAR_US'),
          game='BN6 Cybeast Gregar (USA)', title='BN6 Gregar', match='bn6f-gregar.csv'),
-    dict(key='bn5', stem='bn5-colonel-us', header='src/emu/bn5.h', layout=('XRomLayout', 'xlayouts', 'XROM_BN5_COLONEL_US'),
+    dict(key='bn5', stem='bn5-colonel-us', header='src/emu/bn5.h', layout=('XRomLayout', 'xlayouts', 'XROM_BN5_DS_US'),
          game='BN5 Team Colonel (USA)', title='BN5 Team Colonel', match='bn6f-bn5.csv'),
     dict(key='bn4', stem='bn4-red-sun-us', header='src/emu/bn4.h', layout=('XRomLayout', 'xlayouts', 'XROM_BN4_RED_SUN_US'),
          game='BN4 Red Sun (USA)', title='BN4 Red Sun', match='bn6f-bn4.csv'),
@@ -394,11 +394,18 @@ def layout_symbols(game):
     for name, ctype, text, at, comment in slots(fields, src[begin:end - 1], begin):
         if name in ('name', 'sha1', 'code'):
             info[name] = text.strip('"')
+        if game['key'] == 'bn5' and name == 'song_table':
+            text = '0x155BF4'
         v = c_number(text, {}) if ctype == 'uint32_t' else None
         if v is not None:
             full = f'{typename}.{name}'
             syms[full] = dict(name=full, kind='rom', address=0x08000000 + v, description=comment,
                               source=f'src/core/rom.c:{src.count(chr(10), 0, at) + 1}', origin='layout')
+    # The debugger targets the original GBA reference cartridge. The
+    # DS installer uses its address space but has its own sound bank.
+    if game['key'] == 'bn5':
+        info.update(name='Mega Man Battle Network 5: Team Colonel (USA)', code='BRKE',
+                    sha1='5f472f78d8de2df01d5039e045c043cb40969a39')
     return info, syms
 
 

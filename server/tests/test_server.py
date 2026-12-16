@@ -129,8 +129,10 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                                (dict(square_make=protocol.SPEC["square_make"] + 1), 17), (dict(square_make=0), 3),
                                (dict(square_hash=protocol.SPEC["square_hash"] ^ 1), 3), (dict(rom_code="BAD!"), 4),
                                (dict(rom_sha1="00" * 20), 4), (dict(bn5=True, bn5_code="BRKP"), 15),
-                               (dict(bn5=True, bn5_code="A5TE"), 15),
-                               (dict(bn5=True, bn5_sha1=protocol.SPEC["bn5_ds_sha1"]), 15),
+                               (dict(bn5=True, bn5_code="BRKE"), 15),
+                               (dict(bn5=True, bn5_code="BRBE"), 15),
+                               (dict(bn5=True, bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
+                               (dict(bn5=True, bn5_code="BRKE", bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
                                (dict(bn5=True, bn5_sha1="00" * 20), 15), (dict(bn5=True, bn4_code="B4BE"), 15),
                                (dict(bn4=True, bn4_sha1=protocol.SPEC["bn4_blue_sha1"]), 15),
                                (dict(bn5=True, bn4_sha1="00" * 20), 15)):
@@ -236,7 +238,7 @@ class ContractTests(unittest.TestCase):
                      "social", "event", "channel", "notice", "identity_bytes", "board_cells", "phrase_count",
                      "emote_count", "profile_bytes", "peer_bytes", "welcome_bytes", "trade", "trade_state", "arena",
                      "arena_state", "arena_loadout", "arena_input", "arena_hash", "chip_last", "code_last", "trade_bytes",
-                     "trade_state_bytes", "arena_bytes", "arena_state_bytes", "arena_loadout_max", "arena_input_max", "bn6_chip_last", "hello_bytes", "roms_bn5", "roms_bn4", "roms_full", "roms_one_extra", "hello_one_extra", "notice_ground", "bn4_chip_first", "notice_pass",
+                     "trade_state_bytes", "arena_bytes", "arena_state_bytes", "arena_loadout_max", "arena_input_max", "bn6_chip_last", "hello_bytes", "roms_bn5", "roms_bn4", "roms_full", "roms_one_extra", "hello_one_extra", "notice_ground", "bn4_chip_first", "bn5_team_first", "bn5_team_last", "notice_pass",
                      "stands", "arena_status", "watch", "watch_state", "watch_relay", "watch_keys", "stands_entry_bytes",
                      "stands_max", "arena_status_bytes", "watch_bytes", "watch_state_bytes", "watch_keys_head", "watch_keys_max",
                      "watch_most", "bye", "hello_resume", "error_maintenance", "error_server_older", "maintenance_bytes",
@@ -342,6 +344,8 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(protocol.read_offer(protocol.OFFER.pack(protocol.SPEC["offer"], 600, 2, 0)), ((600, 2), 0))
         self.assertTrue(protocol.chip_bn5(600))
         # (v17: BN4's own ids, from bn4_chip_first; BN5's below it)
+        for chip in range(748, 764):
+            self.assertEqual(protocol.chip_game(chip), protocol.SPEC["roms_bn5"])
         self.assertTrue(protocol.chip_bn4(700) and protocol.chip_bn4(protocol.SPEC["bn4_chip_first"]))
         self.assertFalse(protocol.chip_bn4(protocol.SPEC["bn4_chip_first"] - 1) or protocol.chip_bn4(411) or protocol.chip_bn4(5))
         for bad in (protocol.TRADE.pack(protocol.SPEC["trade"], 3, 7, 1024, 0, 1, 0), protocol.OFFER.pack(protocol.SPEC["offer"], 1024, 0, 0)):
@@ -359,11 +363,7 @@ class ContractTests(unittest.TestCase):
         for kw, roms in ((dict(), 0), (dict(bn5=True), bn5 | bn4), (dict(bn5=True, bn4=False), bn5), (dict(bn4=True), bn4)):
             self.assertEqual(protocol.read_hello(protocol.hello("Lan", **kw))[3], roms)
         blue = dict(bn4=True, bn4_code=protocol.SPEC["bn4_blue_code"], bn4_sha1=protocol.SPEC["bn4_blue_sha1"])
-        ds = dict(bn5=True, bn5_code=protocol.SPEC["bn5_ds_code"], bn5_sha1=protocol.SPEC["bn5_ds_sha1"])
-        for have4 in (False, True):
-            hello = protocol.hello("Lan", **ds, bn4=have4)
-            self.assertEqual(protocol.read_hello(hello)[3], bn5 | (bn4 if have4 else 0))
-        self.assertEqual(protocol.read_hello(protocol.hello("Lan", **ds, **blue))[3], bn5 | bn4)
+        self.assertEqual(protocol.SPEC["bn5_code"], "A5TE")
         for have5 in (False, True):
             hello = protocol.hello("Lan", bn5=have5, **blue)
             self.assertEqual(protocol.read_hello(hello)[3], bn4 | (bn5 if have5 else 0))

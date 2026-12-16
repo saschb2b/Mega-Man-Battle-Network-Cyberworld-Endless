@@ -1,6 +1,6 @@
 ---
 title: ACDC Area (BN5)
-summary: BN5's ACDC Area stands in for Central Area in about half the runs that come there, with Team Colonel's ROM beside BN6's: BN5's tiles, music, bystanders and battles, and KnightMan as its guardian in half of those.
+summary: BN5's ACDC Area stands in for Central Area in about half the runs that come there, with Double Team DS's ROM beside BN6's: BN5's tiles, music, bystanders and battles, and KnightMan as its guardian in half of those.
 categories: Areas, BN5_areas
 sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 5's ACDC Area. For Battle Network 4's, see [[ACDC_Area_(BN4)]].
@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 5
   Acts: 1 and 2
   Stands in for: [[Central_Area]]
-  Needs: The BN6 ROM and BN5 Team Colonel (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS (USA)
   Layouts: Trail, Field, Comb (Central Area's)
   Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: KnightMan, MagnetMan; else Central Area's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**ACDC Area** of Battle Network 5 stands in for [[Central_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Team Colonel* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). The layers keep Central Area's layouts and take BN5's tiles, music, bystanders and battles.
+**ACDC Area** of Battle Network 5 stands in for [[Central_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). The layers keep Central Area's layouts and take BN5's tiles, music, bystanders and battles.
 
 ## In a run
 

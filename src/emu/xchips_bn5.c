@@ -28,7 +28,7 @@ static const XvPair busterarm_calls[] = {
 };
 static const XvType busterarm_types[] = { { 1, 0x05, XV_TYPE_SHARED } };
 
-#define BUSTERARM_CODE { .name = "BusterArm (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BUSTERARM_CODE { .name = "BusterArm (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = busterarm_blocks, .nblocks = (int)(sizeof busterarm_blocks / sizeof *busterarm_blocks), \
 	.data = busterarm_data, .ndata = (int)(sizeof busterarm_data / sizeof *busterarm_data), \
 	.calls = busterarm_calls, .ncalls = (int)(sizeof busterarm_calls / sizeof *busterarm_calls), \
@@ -92,7 +92,7 @@ static const XvSprite shake_sprites[] = {
 };
 static const XvType shake_types[] = { { 3, 0x68, XV_TYPE_MOVED } };
 
-#define SHAKE_CODE { .name = "Shake (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SHAKE_CODE { .name = "Shake (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = shake_blocks, .nblocks = (int)(sizeof shake_blocks / sizeof *shake_blocks), \
 	.data = shake_data, .ndata = (int)(sizeof shake_data / sizeof *shake_data), \
 	.calls = shake_calls, .ncalls = (int)(sizeof shake_calls / sizeof *shake_calls), \
@@ -117,7 +117,7 @@ static const XvPair powercustswrd_calls[] = {
 	{ 0x0801A8D0, 0x0801DFE4 },   /* map:calls+bytes, SAME */
 };
 
-#define POWERCUSTSWRD_CODE { .name = "PowerCustSwrd (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POWERCUSTSWRD_CODE { .name = "PowerCustSwrd (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = powercustswrd_blocks, .nblocks = (int)(sizeof powercustswrd_blocks / sizeof *powercustswrd_blocks), \
 	.data = powercustswrd_data, .ndata = (int)(sizeof powercustswrd_data / sizeof *powercustswrd_data), \
 	.calls = powercustswrd_calls, .ncalls = (int)(sizeof powercustswrd_calls / sizeof *powercustswrd_calls) }
@@ -132,7 +132,7 @@ static const XvPair powercusvolt_calls[] = {
 	{ 0x0801A8D0, 0x0801DFE4 },   /* map:calls+bytes, SAME */
 };
 
-#define POWERCUSVOLT_CODE { .name = "PowerCusVolt (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POWERCUSVOLT_CODE { .name = "PowerCusVolt (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = powercusvolt_blocks, .nblocks = (int)(sizeof powercusvolt_blocks / sizeof *powercusvolt_blocks), \
 	.calls = powercusvolt_calls, .ncalls = (int)(sizeof powercusvolt_calls / sizeof *powercusvolt_calls) }
 /* ---- PowerSP: BN5's 0800E8D7, a helper (installed once, before the units) ---- */
@@ -165,7 +165,7 @@ static const XvNumber powersp_numbers[] = {
 	{ 0x0800EC2C, 0x000003E9, 0x00000469 },
 };
 
-#define POWERSP_CODE { .name = "PowerSP (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POWERSP_CODE { .name = "PowerSP (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = powersp_blocks, .nblocks = (int)(sizeof powersp_blocks / sizeof *powersp_blocks), \
 	.data = powersp_data, .ndata = (int)(sizeof powersp_data / sizeof *powersp_data), \
 	.calls = powersp_calls, .ncalls = (int)(sizeof powersp_calls / sizeof *powersp_calls), \
@@ -198,7 +198,7 @@ static const XvNumber powerds_numbers[] = {
 	{ 0x0800EC3C, 0x000003FF, 0x0000047F },
 };
 
-#define POWERDS_CODE { .name = "PowerDS (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POWERDS_CODE { .name = "PowerDS (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = powerds_blocks, .nblocks = (int)(sizeof powerds_blocks / sizeof *powerds_blocks), \
 	.data = powerds_data, .ndata = (int)(sizeof powerds_data / sizeof *powerds_data), \
 	.calls = powerds_calls, .ncalls = (int)(sizeof powerds_calls / sizeof *powerds_calls), \
@@ -223,7 +223,7 @@ static const XvPair powerdjangosp_calls[] = {
 	{ 0x08009016, 0x0800A84E },   /* map:bytes, SAME */
 };
 
-#define POWERDJANGOSP_CODE { .name = "PowerDjangoSP (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POWERDJANGOSP_CODE { .name = "PowerDjangoSP (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = powerdjangosp_blocks, .nblocks = (int)(sizeof powerdjangosp_blocks / sizeof *powerdjangosp_blocks), \
 	.data = powerdjangosp_data, .ndata = (int)(sizeof powerdjangosp_data / sizeof *powerdjangosp_data), \
 	.calls = powerdjangosp_calls, .ncalls = (int)(sizeof powerdjangosp_calls / sizeof *powerdjangosp_calls) }
@@ -278,7 +278,7 @@ static const XvSprite crakout_sprites[] = {
 };
 static const XvType crakout_types[] = { { 3, 0x18, XV_TYPE_MOVED } };
 
-#define CRAKOUT_CODE { .name = "CrakOut (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CRAKOUT_CODE { .name = "CrakOut (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = crakout_blocks, .nblocks = (int)(sizeof crakout_blocks / sizeof *crakout_blocks), \
 	.data = crakout_data, .ndata = (int)(sizeof crakout_data / sizeof *crakout_data), \
 	.calls = crakout_calls, .ncalls = (int)(sizeof crakout_calls / sizeof *crakout_calls), \
@@ -351,7 +351,7 @@ static const XvSprite hotbody_sprites[] = {
 };
 static const XvType hotbody_types[] = { { 3, 0x9D, XV_TYPE_MOVED }, { 4, 0x57, XV_TYPE_MOVED } };
 
-#define HOTBODY_CODE { .name = "HotBody (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define HOTBODY_CODE { .name = "HotBody (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = hotbody_blocks, .nblocks = (int)(sizeof hotbody_blocks / sizeof *hotbody_blocks), \
 	.data = hotbody_data, .ndata = (int)(sizeof hotbody_data / sizeof *hotbody_data), \
 	.calls = hotbody_calls, .ncalls = (int)(sizeof hotbody_calls / sizeof *hotbody_calls), \
@@ -370,7 +370,7 @@ static const XvPair jealousy_calls[] = {
 };
 static const XvType jealousy_types[] = { { 4, 0x36, 0x36 } };
 
-#define JEALOUSY_CODE { .name = "Jealousy (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define JEALOUSY_CODE { .name = "Jealousy (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = jealousy_blocks, .nblocks = (int)(sizeof jealousy_blocks / sizeof *jealousy_blocks), \
 	.calls = jealousy_calls, .ncalls = (int)(sizeof jealousy_calls / sizeof *jealousy_calls), \
 	.types = jealousy_types, .ntypes = (int)(sizeof jealousy_types / sizeof *jealousy_types) }
@@ -432,7 +432,7 @@ static const XvPair nrthwind_words[] = {
 };
 static const XvType nrthwind_types[] = { { 3, 0x5A, XV_TYPE_MOVED }, { 4, 0x39, XV_TYPE_MOVED }, { 4, 0x3A, XV_TYPE_MOVED } };
 
-#define NRTHWIND_CODE { .name = "NrthWind (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define NRTHWIND_CODE { .name = "NrthWind (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = nrthwind_blocks, .nblocks = (int)(sizeof nrthwind_blocks / sizeof *nrthwind_blocks), \
 	.data = nrthwind_data, .ndata = (int)(sizeof nrthwind_data / sizeof *nrthwind_data), \
 	.calls = nrthwind_calls, .ncalls = (int)(sizeof nrthwind_calls / sizeof *nrthwind_calls), \
@@ -497,7 +497,7 @@ static const XvSprite metagel_sprites[] = {
 static const XvType metagel_types[] = { { 3, 0x45, XV_TYPE_MOVED }, { 4, 0x21, XV_TYPE_MOVED } };
 static const XcSong metagel_songs[] = { { 0x105, 0x59 } };
 
-#define METAGEL_CODE { .name = "MetaGel (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define METAGEL_CODE { .name = "MetaGel (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = metagel_blocks, .nblocks = (int)(sizeof metagel_blocks / sizeof *metagel_blocks), \
 	.data = metagel_data, .ndata = (int)(sizeof metagel_data / sizeof *metagel_data), \
 	.calls = metagel_calls, .ncalls = (int)(sizeof metagel_calls / sizeof *metagel_calls), \
@@ -564,7 +564,7 @@ static const XvNumber blinder_numbers[] = {
 static const XvType blinder_types[] = { { 4, 0x0A, XV_TYPE_MOVED }, { 4, 0x23, XV_TYPE_MOVED } };
 static const XcSong blinder_songs[] = { { 0xBC, 0x55 } };
 
-#define BLINDER_CODE { .name = "Blinder (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BLINDER_CODE { .name = "Blinder (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = blinder_blocks, .nblocks = (int)(sizeof blinder_blocks / sizeof *blinder_blocks), \
 	.data = blinder_data, .ndata = (int)(sizeof blinder_data / sizeof *blinder_data), \
 	.calls = blinder_calls, .ncalls = (int)(sizeof blinder_calls / sizeof *blinder_calls), \
@@ -627,7 +627,7 @@ static const XvSprite skully_sprites[] = {
 static const XvType skully_types[] = { { 3, 0x88, XV_TYPE_MOVED } };
 static const XcSong skully_songs[] = { { 0xB7, 0x61 } };
 
-#define SKULLY_CODE { .name = "Skully (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SKULLY_CODE { .name = "Skully (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = skully_blocks, .nblocks = (int)(sizeof skully_blocks / sizeof *skully_blocks), \
 	.data = skully_data, .ndata = (int)(sizeof skully_data / sizeof *skully_data), \
 	.calls = skully_calls, .ncalls = (int)(sizeof skully_calls / sizeof *skully_calls), \
@@ -682,7 +682,7 @@ static const XvImm drilarm_imms[] = {
 };
 static const XvType drilarm_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x71, XV_TYPE_MOVED } };
 
-#define DRILARM_CODE { .name = "DrilArm (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define DRILARM_CODE { .name = "DrilArm (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = drilarm_blocks, .nblocks = (int)(sizeof drilarm_blocks / sizeof *drilarm_blocks), \
 	.data = drilarm_data, .ndata = (int)(sizeof drilarm_data / sizeof *drilarm_data), \
 	.calls = drilarm_calls, .ncalls = (int)(sizeof drilarm_calls / sizeof *drilarm_calls), \
@@ -753,7 +753,7 @@ static const XvSprite rainyday_sprites[] = {
 static const XvId rainyday_effects[] = { { 0x61, 0xFF } };
 static const XvType rainyday_types[] = { { 3, 0x97, XV_TYPE_MOVED }, { 4, 0x75, XV_TYPE_MOVED } };
 
-#define RAINYDAY_CODE { .name = "RainyDay (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define RAINYDAY_CODE { .name = "RainyDay (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = rainyday_blocks, .nblocks = (int)(sizeof rainyday_blocks / sizeof *rainyday_blocks), \
 	.data = rainyday_data, .ndata = (int)(sizeof rainyday_data / sizeof *rainyday_data), \
 	.calls = rainyday_calls, .ncalls = (int)(sizeof rainyday_calls / sizeof *rainyday_calls), \
@@ -832,7 +832,7 @@ static const XvSprite woodnos_sprites[] = {
 };
 static const XvType woodnos_types[] = { { 3, 0xA6, XV_TYPE_MOVED }, { 3, 0xA7, XV_TYPE_MOVED } };
 
-#define WOODNOS_CODE { .name = "WoodNos (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define WOODNOS_CODE { .name = "WoodNos (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = woodnos_blocks, .nblocks = (int)(sizeof woodnos_blocks / sizeof *woodnos_blocks), \
 	.data = woodnos_data, .ndata = (int)(sizeof woodnos_data / sizeof *woodnos_data), \
 	.calls = woodnos_calls, .ncalls = (int)(sizeof woodnos_calls / sizeof *woodnos_calls), \
@@ -902,7 +902,7 @@ static const XvSprite cactbal_sprites[] = {
 };
 static const XvType cactbal_types[] = { { 3, 0x5E, XV_TYPE_MOVED } };
 
-#define CACTBAL_CODE { .name = "CactBal (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CACTBAL_CODE { .name = "CactBal (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = cactbal_blocks, .nblocks = (int)(sizeof cactbal_blocks / sizeof *cactbal_blocks), \
 	.data = cactbal_data, .ndata = (int)(sizeof cactbal_data / sizeof *cactbal_data), \
 	.calls = cactbal_calls, .ncalls = (int)(sizeof cactbal_calls / sizeof *cactbal_calls), \
@@ -930,7 +930,7 @@ static const XvPair spshake_calls[] = {
 	{ 0x0800F29E, 0x08011714 },   /* project:cangard, DIFF (audited) */
 };
 
-#define SPSHAKE_CODE { .name = "SpShake (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SPSHAKE_CODE { .name = "SpShake (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = spshake_blocks, .nblocks = (int)(sizeof spshake_blocks / sizeof *spshake_blocks), \
 	.data = spshake_data, .ndata = (int)(sizeof spshake_data / sizeof *spshake_data), \
 	.calls = spshake_calls, .ncalls = (int)(sizeof spshake_calls / sizeof *spshake_calls) }
@@ -1007,7 +1007,7 @@ static const XvSprite pulsar_sprites[] = {
 static const XvId pulsar_effects[] = { { 0x56, 0xFE } };
 static const XvType pulsar_types[] = { { 3, 0x6A, XV_TYPE_MOVED } };
 
-#define PULSAR_CODE { .name = "Pulsar (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define PULSAR_CODE { .name = "Pulsar (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = pulsar_blocks, .nblocks = (int)(sizeof pulsar_blocks / sizeof *pulsar_blocks), \
 	.data = pulsar_data, .ndata = (int)(sizeof pulsar_data / sizeof *pulsar_data), \
 	.calls = pulsar_calls, .ncalls = (int)(sizeof pulsar_calls / sizeof *pulsar_calls), \
@@ -1080,7 +1080,7 @@ static const XvSprite mrkcan_sprites[] = {
 static const XvType mrkcan_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 4, 0x44, XV_TYPE_MOVED } };
 static const XcSong mrkcan_songs[] = { { 0xBD, 0x4F } };
 
-#define MRKCAN_CODE { .name = "MrkCan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define MRKCAN_CODE { .name = "MrkCan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = mrkcan_blocks, .nblocks = (int)(sizeof mrkcan_blocks / sizeof *mrkcan_blocks), \
 	.data = mrkcan_data, .ndata = (int)(sizeof mrkcan_data / sizeof *mrkcan_data), \
 	.calls = mrkcan_calls, .ncalls = (int)(sizeof mrkcan_calls / sizeof *mrkcan_calls), \
@@ -1158,7 +1158,7 @@ static const XvImm sidebub_imms[] = {
 };
 static const XvType sidebub_types[] = { { 3, 0x8F, XV_TYPE_MOVED } };
 
-#define SIDEBUB_CODE { .name = "SideBub (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SIDEBUB_CODE { .name = "SideBub (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = sidebub_blocks, .nblocks = (int)(sizeof sidebub_blocks / sizeof *sidebub_blocks), \
 	.data = sidebub_data, .ndata = (int)(sizeof sidebub_data / sizeof *sidebub_data), \
 	.calls = sidebub_calls, .ncalls = (int)(sizeof sidebub_calls / sizeof *sidebub_calls), \
@@ -1283,7 +1283,7 @@ static const XvSprite aqwhirl_sprites[] = {
 static const XvType aqwhirl_types[] = { { 3, 0x5D, XV_TYPE_MOVED }, { 3, 0x9B, XV_TYPE_MOVED }, { 3, 0xC0, XV_TYPE_MOVED } };
 static const XcSong aqwhirl_songs[] = { { 0x70, 0x5F } };
 
-#define AQWHIRL_CODE { .name = "AqWhirl (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define AQWHIRL_CODE { .name = "AqWhirl (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = aqwhirl_blocks, .nblocks = (int)(sizeof aqwhirl_blocks / sizeof *aqwhirl_blocks), \
 	.data = aqwhirl_data, .ndata = (int)(sizeof aqwhirl_data / sizeof *aqwhirl_data), \
 	.calls = aqwhirl_calls, .ncalls = (int)(sizeof aqwhirl_calls / sizeof *aqwhirl_calls), \
@@ -1395,7 +1395,7 @@ static const XvImm zsaver_imms[] = {
 static const XvSprite zsaver_sprites[] = {
 	{ 3, 0x14, 3, 0xFA, XC_ART + 0xF800, 0x2800 },
 };
-static const XvId zsaver_effects[] = { { 0x39, 0xFD }, { 0x3A, 0xFC }, { 0x3B, 0xFB } };
+static const XvId zsaver_effects[] = { { 0x39, 0xFD }, { 0x3A, 0xFC }, { 0x3B, 0xFB }, { 0x33, 0xED } };
 static const XvByte zsaver_bytes[] = {
 	{ 0x080EE3D8, 0x39, 0xFD },   /* 080EE3D8's row 0: its effect 0x39 in BN5, 0xfd in BN6 */
 	{ 0x080EE3D9, 0x3A, 0xFC },   /* 080EE3D8's row 1: its effect 0x3a in BN5, 0xfc in BN6 */
@@ -1403,7 +1403,7 @@ static const XvByte zsaver_bytes[] = {
 };
 static const XvType zsaver_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x58, XV_TYPE_MOVED }, { 4, 0x28, XV_TYPE_SHARED } };
 
-#define ZSAVER_CODE { .name = "ZSaver (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define ZSAVER_CODE { .name = "ZSaver (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = zsaver_blocks, .nblocks = (int)(sizeof zsaver_blocks / sizeof *zsaver_blocks), \
 	.data = zsaver_data, .ndata = (int)(sizeof zsaver_data / sizeof *zsaver_data), \
 	.calls = zsaver_calls, .ncalls = (int)(sizeof zsaver_calls / sizeof *zsaver_calls), \
@@ -1484,7 +1484,7 @@ static const XvImm katana_imms[] = {
 };
 static const XvType katana_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 4, 0x28, XV_TYPE_SHARED } };
 
-#define KATANA_CODE { .name = "Katana (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define KATANA_CODE { .name = "Katana (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = katana_blocks, .nblocks = (int)(sizeof katana_blocks / sizeof *katana_blocks), \
 	.data = katana_data, .ndata = (int)(sizeof katana_data / sizeof *katana_data), \
 	.calls = katana_calls, .ncalls = (int)(sizeof katana_calls / sizeof *katana_calls), \
@@ -1565,7 +1565,7 @@ static const XvByte elcreel_bytes[] = {
 static const XvType elcreel_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0xA4, XV_TYPE_MOVED } };
 static const XcSong elcreel_songs[] = { { 0xBA, 0x60 } };
 
-#define ELCREEL_CODE { .name = "ElcReel (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define ELCREEL_CODE { .name = "ElcReel (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = elcreel_blocks, .nblocks = (int)(sizeof elcreel_blocks / sizeof *elcreel_blocks), \
 	.data = elcreel_data, .ndata = (int)(sizeof elcreel_data / sizeof *elcreel_data), \
 	.calls = elcreel_calls, .ncalls = (int)(sizeof elcreel_calls / sizeof *elcreel_calls), \
@@ -1637,7 +1637,7 @@ static const XvSprite boybomb_sprites[] = {
 };
 static const XvType boybomb_types[] = { { 3, 0x3E, XV_TYPE_MOVED }, { 4, 0x67, XV_TYPE_MOVED } };
 
-#define BOYBOMB_CODE { .name = "BoyBomb (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BOYBOMB_CODE { .name = "BoyBomb (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = boybomb_blocks, .nblocks = (int)(sizeof boybomb_blocks / sizeof *boybomb_blocks), \
 	.data = boybomb_data, .ndata = (int)(sizeof boybomb_data / sizeof *boybomb_data), \
 	.calls = boybomb_calls, .ncalls = (int)(sizeof boybomb_calls / sizeof *boybomb_calls), \
@@ -1773,7 +1773,7 @@ static const XvByte guard_bytes[] = {
 static const XvType guard_types[] = { { 3, 0x00, XV_TYPE_SHARED }, { 3, 0x16, XV_TYPE_MOVED }, { 3, 0x2B, XV_TYPE_MOVED }, { 3, 0xA8, XV_TYPE_MOVED } };
 static const XcSong guard_songs[] = { { 0xA6, 0x51 } };
 
-#define GUARD_CODE { .name = "Guard (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define GUARD_CODE { .name = "Guard (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = guard_blocks, .nblocks = (int)(sizeof guard_blocks / sizeof *guard_blocks), \
 	.data = guard_data, .ndata = (int)(sizeof guard_data / sizeof *guard_data), \
 	.calls = guard_calls, .ncalls = (int)(sizeof guard_calls / sizeof *guard_calls), \
@@ -1873,7 +1873,7 @@ static const XvSprite moonbld_sprites[] = {
 };
 static const XvType moonbld_types[] = { { 3, 0x69, XV_TYPE_MOVED }, { 4, 0x28, XV_TYPE_SHARED } };
 
-#define MOONBLD_CODE { .name = "MoonBld (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define MOONBLD_CODE { .name = "MoonBld (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = moonbld_blocks, .nblocks = (int)(sizeof moonbld_blocks / sizeof *moonbld_blocks), \
 	.data = moonbld_data, .ndata = (int)(sizeof moonbld_data / sizeof *moonbld_data), \
 	.calls = moonbld_calls, .ncalls = (int)(sizeof moonbld_calls / sizeof *moonbld_calls), \
@@ -1941,7 +1941,7 @@ static const XvSprite cusvolt_sprites[] = {
 static const XvType cusvolt_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0xB8, XV_TYPE_MOVED } };
 static const XcSong cusvolt_songs[] = { { 0xC6, 0x50 } };
 
-#define CUSVOLT_CODE { .name = "CusVolt (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CUSVOLT_CODE { .name = "CusVolt (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = cusvolt_blocks, .nblocks = (int)(sizeof cusvolt_blocks / sizeof *cusvolt_blocks), \
 	.data = cusvolt_data, .ndata = (int)(sizeof cusvolt_data / sizeof *cusvolt_data), \
 	.calls = cusvolt_calls, .ncalls = (int)(sizeof cusvolt_calls / sizeof *cusvolt_calls), \
@@ -2036,7 +2036,7 @@ static const XvByte custswrd_bytes[] = {
 };
 static const XvType custswrd_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 4, 0x28, XV_TYPE_SHARED } };
 
-#define CUSTSWRD_CODE { .name = "CustSwrd (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CUSTSWRD_CODE { .name = "CustSwrd (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = custswrd_blocks, .nblocks = (int)(sizeof custswrd_blocks / sizeof *custswrd_blocks), \
 	.data = custswrd_data, .ndata = (int)(sizeof custswrd_data / sizeof *custswrd_data), \
 	.calls = custswrd_calls, .ncalls = (int)(sizeof custswrd_calls / sizeof *custswrd_calls), \
@@ -2141,7 +2141,7 @@ static const XvByte anti_bytes[] = {
 static const XvType anti_types[] = { { 3, 0x4D, XV_TYPE_MOVED }, { 4, 0x24, 0x24 }, { 4, 0x2A, XV_TYPE_MOVED }, { 4, 0x2B, XV_TYPE_MOVED } };
 static const XcSong anti_songs[] = { { 0x12E, 0x52 } };
 
-#define ANTI_CODE { .name = "Anti (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define ANTI_CODE { .name = "Anti (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = anti_blocks, .nblocks = (int)(sizeof anti_blocks / sizeof *anti_blocks), \
 	.data = anti_data, .ndata = (int)(sizeof anti_data / sizeof *anti_data), \
 	.calls = anti_calls, .ncalls = (int)(sizeof anti_calls / sizeof *anti_calls), \
@@ -2204,7 +2204,7 @@ static const XvImm reaction49_imms[] = {
 static const XvType reaction49_types[] = { { 1, 0x0A, XV_TYPE_MOVED } };
 static const XcSong reaction49_songs[] = { { 0x8E, 0x4C } };
 
-#define REACTION49_CODE { .name = "Reaction49 (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define REACTION49_CODE { .name = "Reaction49 (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = reaction49_blocks, .nblocks = (int)(sizeof reaction49_blocks / sizeof *reaction49_blocks), \
 	.data = reaction49_data, .ndata = (int)(sizeof reaction49_data / sizeof *reaction49_data), \
 	.calls = reaction49_calls, .ncalls = (int)(sizeof reaction49_calls / sizeof *reaction49_calls), \
@@ -2254,7 +2254,7 @@ static const XvNumber slasher_numbers[] = {
 };
 static const XvType slasher_types[] = { { 1, 0x05, XV_TYPE_SHARED } };
 
-#define SLASHER_CODE { .name = "Slasher (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SLASHER_CODE { .name = "Slasher (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = slasher_blocks, .nblocks = (int)(sizeof slasher_blocks / sizeof *slasher_blocks), \
 	.data = slasher_data, .ndata = (int)(sizeof slasher_data / sizeof *slasher_data), \
 	.calls = slasher_calls, .ncalls = (int)(sizeof slasher_calls / sizeof *slasher_calls), \
@@ -2353,7 +2353,7 @@ static const XvByte elemrage_bytes[] = {
 };
 static const XvType elemrage_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x98, XV_TYPE_MOVED }, { 4, 0x1F, XV_TYPE_MOVED } };
 
-#define ELEMRAGE_CODE { .name = "ElemRage (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define ELEMRAGE_CODE { .name = "ElemRage (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = elemrage_blocks, .nblocks = (int)(sizeof elemrage_blocks / sizeof *elemrage_blocks), \
 	.data = elemrage_data, .ndata = (int)(sizeof elemrage_data / sizeof *elemrage_data), \
 	.calls = elemrage_calls, .ncalls = (int)(sizeof elemrage_calls / sizeof *elemrage_calls), \
@@ -2560,7 +2560,7 @@ static const XvByte bombs_bytes[] = {
 static const XvType bombs_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x24, XV_TYPE_MOVED }, { 3, 0x35, XV_TYPE_MOVED }, { 3, 0x42, XV_TYPE_MOVED }, { 3, 0x43, XV_TYPE_MOVED }, { 3, 0x4A, XV_TYPE_MOVED }, { 3, 0x51, XV_TYPE_MOVED } };
 static const XcSong bombs_songs[] = { { 0x70, 0x5F }, { 0xC0, 0x62 }, { 0xE1, 0x5B }, { 0x70, 0x5F } };
 
-#define BOMBS_CODE { .name = "Bombs (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BOMBS_CODE { .name = "Bombs (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = bombs_blocks, .nblocks = (int)(sizeof bombs_blocks / sizeof *bombs_blocks), \
 	.data = bombs_data, .ndata = (int)(sizeof bombs_data / sizeof *bombs_data), \
 	.calls = bombs_calls, .ncalls = (int)(sizeof bombs_calls / sizeof *bombs_calls), \
@@ -2836,7 +2836,7 @@ static const XvByte misc_bytes[] = {
 static const XvType misc_types[] = { { 3, 0x56, XV_TYPE_MOVED }, { 3, 0x5B, XV_TYPE_MOVED }, { 3, 0x8D, XV_TYPE_MOVED }, { 3, 0x90, XV_TYPE_MOVED }, { 3, 0x92, XV_TYPE_MOVED }, { 3, 0xA5, XV_TYPE_MOVED }, { 3, 0xB1, XV_TYPE_MOVED }, { 4, 0x14, XV_TYPE_MOVED }, { 4, 0x46, XV_TYPE_MOVED }, { 4, 0x64, XV_TYPE_MOVED }, { 4, 0x65, XV_TYPE_MOVED }, { 4, 0x66, XV_TYPE_MOVED } };
 static const XcSong misc_songs[] = { { 0x70, 0x5F }, { 0xBA, 0x60 }, { 0x105, 0x59 } };
 
-#define MISC_CODE { .name = "Misc (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define MISC_CODE { .name = "Misc (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = misc_blocks, .nblocks = (int)(sizeof misc_blocks / sizeof *misc_blocks), \
 	.data = misc_data, .ndata = (int)(sizeof misc_data / sizeof *misc_data), \
 	.calls = misc_calls, .ncalls = (int)(sizeof misc_calls / sizeof *misc_calls), \
@@ -2924,7 +2924,7 @@ static const XvByte vulcan_bytes[] = {
 };
 static const XvType vulcan_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x12, XV_TYPE_MOVED } };
 
-#define VULCAN_CODE { .name = "Vulcan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define VULCAN_CODE { .name = "Vulcan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = vulcan_blocks, .nblocks = (int)(sizeof vulcan_blocks / sizeof *vulcan_blocks), \
 	.data = vulcan_data, .ndata = (int)(sizeof vulcan_data / sizeof *vulcan_data), \
 	.calls = vulcan_calls, .ncalls = (int)(sizeof vulcan_calls / sizeof *vulcan_calls), \
@@ -3010,7 +3010,7 @@ static const XvSprite spreads_sprites[] = {
 };
 static const XvType spreads_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x3B, XV_TYPE_MOVED }, { 4, 0x28, XV_TYPE_SHARED } };
 
-#define SPREADS_CODE { .name = "Spreads (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SPREADS_CODE { .name = "Spreads (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = spreads_blocks, .nblocks = (int)(sizeof spreads_blocks / sizeof *spreads_blocks), \
 	.data = spreads_data, .ndata = (int)(sizeof spreads_data / sizeof *spreads_data), \
 	.calls = spreads_calls, .ncalls = (int)(sizeof spreads_calls / sizeof *spreads_calls), \
@@ -3094,7 +3094,7 @@ static const XvSprite darkcirc_sprites[] = {
 static const XvType darkcirc_types[] = { { 3, 0x89, XV_TYPE_MOVED }, { 3, 0x8A, XV_TYPE_MOVED }, { 4, 0x5E, XV_TYPE_MOVED } };
 static const XcSong darkcirc_songs[] = { { 0xBD, 0x4F }, { 0x10E, 0x4E } };
 
-#define DARKCIRC_CODE { .name = "DarkCirc (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define DARKCIRC_CODE { .name = "DarkCirc (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = darkcirc_blocks, .nblocks = (int)(sizeof darkcirc_blocks / sizeof *darkcirc_blocks), \
 	.data = darkcirc_data, .ndata = (int)(sizeof darkcirc_data / sizeof *darkcirc_data), \
 	.calls = darkcirc_calls, .ncalls = (int)(sizeof darkcirc_calls / sizeof *darkcirc_calls), \
@@ -3215,7 +3215,7 @@ static const XvSprite drksonic_sprites[] = {
 static const XvType drksonic_types[] = { { 3, 0x78, XV_TYPE_MOVED }, { 4, 0x4A, XV_TYPE_MOVED } };
 static const XcSong drksonic_songs[] = { { 0x70, 0x5F } };
 
-#define DRKSONIC_CODE { .name = "DrkSonic (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define DRKSONIC_CODE { .name = "DrkSonic (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = drksonic_blocks, .nblocks = (int)(sizeof drksonic_blocks / sizeof *drksonic_blocks), \
 	.data = drksonic_data, .ndata = (int)(sizeof drksonic_data / sizeof *drksonic_data), \
 	.calls = drksonic_calls, .ncalls = (int)(sizeof drksonic_calls / sizeof *drksonic_calls), \
@@ -3296,7 +3296,7 @@ static const XvByte numbrman_bytes[] = {
 };
 static const XvType numbrman_types[] = { { 1, 0x0F, XV_TYPE_MOVED }, { 1, 0x5C, XV_TYPE_MOVED }, { 3, 0x05, XV_TYPE_SHARED } };
 
-#define NUMBRMAN_CODE { .name = "NumbrMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define NUMBRMAN_CODE { .name = "NumbrMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = numbrman_blocks, .nblocks = (int)(sizeof numbrman_blocks / sizeof *numbrman_blocks), \
 	.data = numbrman_data, .ndata = (int)(sizeof numbrman_data / sizeof *numbrman_data), \
 	.calls = numbrman_calls, .ncalls = (int)(sizeof numbrman_calls / sizeof *numbrman_calls), \
@@ -3362,7 +3362,7 @@ static const XvImm knightman_imms[] = {
 static const XvType knightman_types[] = { { 1, 0x06, XV_TYPE_MOVED }, { 3, 0x17, XV_TYPE_SHARED } };
 static const XcSong knightman_songs[] = { { 0xC0, 0x62 } };
 
-#define KNIGHTMAN_CODE { .name = "KnightMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define KNIGHTMAN_CODE { .name = "KnightMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = knightman_blocks, .nblocks = (int)(sizeof knightman_blocks / sizeof *knightman_blocks), \
 	.data = knightman_data, .ndata = (int)(sizeof knightman_data / sizeof *knightman_data), \
 	.calls = knightman_calls, .ncalls = (int)(sizeof knightman_calls / sizeof *knightman_calls), \
@@ -3449,7 +3449,7 @@ static const XvNumber colonel_numbers[] = {
 };
 static const XvType colonel_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 1, 0x08, XV_TYPE_MOVED }, { 4, 0x0A, XV_TYPE_MOVED } };
 
-#define COLONEL_CODE { .name = "Colonel (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define COLONEL_CODE { .name = "Colonel (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = colonel_blocks, .nblocks = (int)(sizeof colonel_blocks / sizeof *colonel_blocks), \
 	.data = colonel_data, .ndata = (int)(sizeof colonel_data / sizeof *colonel_data), \
 	.calls = colonel_calls, .ncalls = (int)(sizeof colonel_calls / sizeof *colonel_calls), \
@@ -3530,7 +3530,7 @@ static const XvImm shadowman_imms[] = {
 static const XvType shadowman_types[] = { { 1, 0x07, XV_TYPE_MOVED }, { 3, 0x5C, XV_TYPE_MOVED } };
 static const XcSong shadowman_songs[] = { { 0xB7, 0x61 } };
 
-#define SHADOWMAN_CODE { .name = "ShadowMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SHADOWMAN_CODE { .name = "ShadowMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = shadowman_blocks, .nblocks = (int)(sizeof shadowman_blocks / sizeof *shadowman_blocks), \
 	.data = shadowman_data, .ndata = (int)(sizeof shadowman_data / sizeof *shadowman_data), \
 	.calls = shadowman_calls, .ncalls = (int)(sizeof shadowman_calls / sizeof *shadowman_calls), \
@@ -3581,7 +3581,7 @@ static const XvNumber tomahawkman_numbers[] = {
 };
 static const XvType tomahawkman_types[] = { { 1, 0x13, XV_TYPE_MOVED } };
 
-#define TOMAHAWKMAN_CODE { .name = "TomahawkMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define TOMAHAWKMAN_CODE { .name = "TomahawkMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = tomahawkman_blocks, .nblocks = (int)(sizeof tomahawkman_blocks / sizeof *tomahawkman_blocks), \
 	.data = tomahawkman_data, .ndata = (int)(sizeof tomahawkman_data / sizeof *tomahawkman_data), \
 	.calls = tomahawkman_calls, .ncalls = (int)(sizeof tomahawkman_calls / sizeof *tomahawkman_calls), \
@@ -3634,7 +3634,7 @@ static const XvImm toadman_imms[] = {
 static const XvType toadman_types[] = { { 1, 0x17, XV_TYPE_MOVED } };
 static const XcSong toadman_songs[] = { { 0x117, 0x5E } };
 
-#define TOADMAN_CODE { .name = "ToadMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define TOADMAN_CODE { .name = "ToadMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = toadman_blocks, .nblocks = (int)(sizeof toadman_blocks / sizeof *toadman_blocks), \
 	.data = toadman_data, .ndata = (int)(sizeof toadman_data / sizeof *toadman_data), \
 	.calls = toadman_calls, .ncalls = (int)(sizeof toadman_calls / sizeof *toadman_calls), \
@@ -3734,7 +3734,7 @@ static const XvSprite blakwing_sprites[] = {
 };
 static const XvType blakwing_types[] = { { 3, 0x7E, XV_TYPE_MOVED }, { 3, 0x7F, XV_TYPE_MOVED }, { 4, 0x54, XV_TYPE_MOVED }, { 4, 0x55, XV_TYPE_MOVED } };
 
-#define BLAKWING_CODE { .name = "BlakWing (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BLAKWING_CODE { .name = "BlakWing (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = blakwing_blocks, .nblocks = (int)(sizeof blakwing_blocks / sizeof *blakwing_blocks), \
 	.data = blakwing_data, .ndata = (int)(sizeof blakwing_data / sizeof *blakwing_data), \
 	.calls = blakwing_calls, .ncalls = (int)(sizeof blakwing_calls / sizeof *blakwing_calls), \
@@ -3813,7 +3813,7 @@ static const XvImm tornado_imms[] = {
 };
 static const XvType tornado_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 3, 0x31, XV_TYPE_MOVED } };
 
-#define TORNADO_CODE { .name = "Tornado (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define TORNADO_CODE { .name = "Tornado (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = tornado_blocks, .nblocks = (int)(sizeof tornado_blocks / sizeof *tornado_blocks), \
 	.data = tornado_data, .ndata = (int)(sizeof tornado_data / sizeof *tornado_data), \
 	.calls = tornado_calls, .ncalls = (int)(sizeof tornado_calls / sizeof *tornado_calls), \
@@ -3922,7 +3922,7 @@ static const XvSprite holydrem_sprites[] = {
 };
 static const XvType holydrem_types[] = { { 1, 0x1C, XV_TYPE_MOVED }, { 3, 0x83, XV_TYPE_MOVED }, { 4, 0x59, XV_TYPE_MOVED } };
 
-#define HOLYDREM_CODE { .name = "HolyDrem (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define HOLYDREM_CODE { .name = "HolyDrem (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = holydrem_blocks, .nblocks = (int)(sizeof holydrem_blocks / sizeof *holydrem_blocks), \
 	.data = holydrem_data, .ndata = (int)(sizeof holydrem_data / sizeof *holydrem_data), \
 	.calls = holydrem_calls, .ncalls = (int)(sizeof holydrem_calls / sizeof *holydrem_calls), \
@@ -4004,7 +4004,7 @@ static const XvPair poltrgst_words[] = {
 };
 static const XvType poltrgst_types[] = { { 1, 0x58, XV_TYPE_MOVED }, { 4, 0x72, XV_TYPE_MOVED }, { 4, 0x73, XV_TYPE_MOVED } };
 
-#define POLTRGST_CODE { .name = "Poltrgst (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define POLTRGST_CODE { .name = "Poltrgst (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = poltrgst_blocks, .nblocks = (int)(sizeof poltrgst_blocks / sizeof *poltrgst_blocks), \
 	.data = poltrgst_data, .ndata = (int)(sizeof poltrgst_data / sizeof *poltrgst_data), \
 	.calls = poltrgst_calls, .ncalls = (int)(sizeof poltrgst_calls / sizeof *poltrgst_calls), \
@@ -4080,7 +4080,7 @@ static const XvPair darkinvs_words[] = {
 };
 static const XvType darkinvs_types[] = { { 1, 0x09, XV_TYPE_MOVED }, { 4, 0x18, XV_TYPE_MOVED } };
 
-#define DARKINVS_CODE { .name = "DarkInvs (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define DARKINVS_CODE { .name = "DarkInvs (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = darkinvs_blocks, .nblocks = (int)(sizeof darkinvs_blocks / sizeof *darkinvs_blocks), \
 	.data = darkinvs_data, .ndata = (int)(sizeof darkinvs_data / sizeof *darkinvs_data), \
 	.calls = darkinvs_calls, .ncalls = (int)(sizeof darkinvs_calls / sizeof *darkinvs_calls), \
@@ -4146,7 +4146,7 @@ static const XvImm shademan_imms[] = {
 };
 static const XvType shademan_types[] = { { 1, 0x19, XV_TYPE_MOVED }, { 3, 0x34, XV_TYPE_MOVED } };
 
-#define SHADEMAN_CODE { .name = "ShadeMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define SHADEMAN_CODE { .name = "ShadeMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = shademan_blocks, .nblocks = (int)(sizeof shademan_blocks / sizeof *shademan_blocks), \
 	.data = shademan_data, .ndata = (int)(sizeof shademan_data / sizeof *shademan_data), \
 	.calls = shademan_calls, .ncalls = (int)(sizeof shademan_calls / sizeof *shademan_calls), \
@@ -4238,7 +4238,7 @@ static const XvImm blizzardman_imms[] = {
 };
 static const XvType blizzardman_types[] = { { 1, 0x14, XV_TYPE_MOVED }, { 3, 0xB2, XV_TYPE_MOVED }, { 3, 0xB7, XV_TYPE_MOVED } };
 
-#define BLIZZARDMAN_CODE { .name = "BlizzardMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BLIZZARDMAN_CODE { .name = "BlizzardMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = blizzardman_blocks, .nblocks = (int)(sizeof blizzardman_blocks / sizeof *blizzardman_blocks), \
 	.data = blizzardman_data, .ndata = (int)(sizeof blizzardman_data / sizeof *blizzardman_data), \
 	.calls = blizzardman_calls, .ncalls = (int)(sizeof blizzardman_calls / sizeof *blizzardman_calls), \
@@ -4305,7 +4305,7 @@ static const XvImm gridman_imms[] = {
 static const XvType gridman_types[] = { { 1, 0x1F, XV_TYPE_MOVED }, { 4, 0x58, XV_TYPE_SHARED } };
 static const XcSong gridman_songs[] = { { 0x70, 0x5F }, { 0xE4, 0x53 } };
 
-#define GRIDMAN_CODE { .name = "GridMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define GRIDMAN_CODE { .name = "GridMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = gridman_blocks, .nblocks = (int)(sizeof gridman_blocks / sizeof *gridman_blocks), \
 	.data = gridman_data, .ndata = (int)(sizeof gridman_data / sizeof *gridman_data), \
 	.calls = gridman_calls, .ncalls = (int)(sizeof gridman_calls / sizeof *gridman_calls), \
@@ -4376,7 +4376,7 @@ static const XvSprite cloudman_sprites[] = {
 static const XvType cloudman_types[] = { { 1, 0x15, XV_TYPE_MOVED }, { 3, 0xB3, XV_TYPE_MOVED } };
 static const XcSong cloudman_songs[] = { { 0xBA, 0x60 } };
 
-#define CLOUDMAN_CODE { .name = "CloudMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CLOUDMAN_CODE { .name = "CloudMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = cloudman_blocks, .nblocks = (int)(sizeof cloudman_blocks / sizeof *cloudman_blocks), \
 	.data = cloudman_data, .ndata = (int)(sizeof cloudman_data / sizeof *cloudman_data), \
 	.calls = cloudman_calls, .ncalls = (int)(sizeof cloudman_calls / sizeof *cloudman_calls), \
@@ -4427,7 +4427,7 @@ static const XvImm larkman_imms[] = {
 };
 static const XvType larkman_types[] = { { 1, 0x1E, XV_TYPE_MOVED }, { 3, 0xBA, XV_TYPE_SHARED } };
 
-#define LARKMAN_CODE { .name = "LarkMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define LARKMAN_CODE { .name = "LarkMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = larkman_blocks, .nblocks = (int)(sizeof larkman_blocks / sizeof *larkman_blocks), \
 	.data = larkman_data, .ndata = (int)(sizeof larkman_data / sizeof *larkman_data), \
 	.calls = larkman_calls, .ncalls = (int)(sizeof larkman_calls / sizeof *larkman_calls), \
@@ -4531,7 +4531,7 @@ static const XvSprite django_sprites[] = {
 };
 static const XvType django_types[] = { { 1, 0x24, XV_TYPE_MOVED }, { 3, 0xBC, XV_TYPE_MOVED }, { 4, 0x7B, XV_TYPE_MOVED }, { 4, 0x7D, XV_TYPE_MOVED }, { 4, 0x84, XV_TYPE_MOVED } };
 
-#define DJANGO_CODE { .name = "Django (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define DJANGO_CODE { .name = "Django (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = django_blocks, .nblocks = (int)(sizeof django_blocks / sizeof *django_blocks), \
 	.data = django_data, .ndata = (int)(sizeof django_data / sizeof *django_data), \
 	.calls = django_calls, .ncalls = (int)(sizeof django_calls / sizeof *django_calls), \
@@ -4629,7 +4629,7 @@ static const XvNumber cosmoman_numbers[] = {
 static const XvType cosmoman_types[] = { { 1, 0x1D, XV_TYPE_MOVED }, { 3, 0xBF, XV_TYPE_MOVED }, { 4, 0x86, XV_TYPE_MOVED } };
 static const XcSong cosmoman_songs[] = { { 0x70, 0x5F } };
 
-#define COSMOMAN_CODE { .name = "CosmoMan (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define COSMOMAN_CODE { .name = "CosmoMan (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = cosmoman_blocks, .nblocks = (int)(sizeof cosmoman_blocks / sizeof *cosmoman_blocks), \
 	.data = cosmoman_data, .ndata = (int)(sizeof cosmoman_data / sizeof *cosmoman_data), \
 	.calls = cosmoman_calls, .ncalls = (int)(sizeof cosmoman_calls / sizeof *cosmoman_calls), \
@@ -4700,7 +4700,7 @@ static const XvNumber bignoise_numbers[] = {
 };
 static const XvType bignoise_types[] = { { 1, 0x1B, XV_TYPE_MOVED }, { 3, 0x04, XV_TYPE_MOVED } };
 
-#define BIGNOISE_CODE { .name = "BigNoise (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define BIGNOISE_CODE { .name = "BigNoise (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = bignoise_blocks, .nblocks = (int)(sizeof bignoise_blocks / sizeof *bignoise_blocks), \
 	.data = bignoise_data, .ndata = (int)(sizeof bignoise_data / sizeof *bignoise_data), \
 	.calls = bignoise_calls, .ncalls = (int)(sizeof bignoise_calls / sizeof *bignoise_calls), \
@@ -4751,7 +4751,7 @@ static const XvImm csmopris_imms[] = {
 };
 static const XvType csmopris_types[] = { { 1, 0x26, XV_TYPE_MOVED }, { 3, 0x74, XV_TYPE_SHARED } };
 
-#define CSMOPRIS_CODE { .name = "CsmoPris (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define CSMOPRIS_CODE { .name = "CsmoPris (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = csmopris_blocks, .nblocks = (int)(sizeof csmopris_blocks / sizeof *csmopris_blocks), \
 	.data = csmopris_data, .ndata = (int)(sizeof csmopris_data / sizeof *csmopris_data), \
 	.calls = csmopris_calls, .ncalls = (int)(sizeof csmopris_calls / sizeof *csmopris_calls), \
@@ -4768,7 +4768,7 @@ static const XvPair wildbird_calls[] = {
 };
 static const XvType wildbird_types[] = { { 1, 0x1E, XV_TYPE_SHARED } };
 
-#define WILDBIRD_CODE { .name = "WildBird (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define WILDBIRD_CODE { .name = "WildBird (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = wildbird_blocks, .nblocks = (int)(sizeof wildbird_blocks / sizeof *wildbird_blocks), \
 	.calls = wildbird_calls, .ncalls = (int)(sizeof wildbird_calls / sizeof *wildbird_calls), \
 	.types = wildbird_types, .ntypes = (int)(sizeof wildbird_types / sizeof *wildbird_types) }
@@ -4812,7 +4812,7 @@ static const XvImm football_imms[] = {
 };
 static const XvType football_types[] = { { 1, 0x25, XV_TYPE_MOVED }, { 3, 0x95, XV_TYPE_SHARED } };
 
-#define FOOTBALL_CODE { .name = "Football (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define FOOTBALL_CODE { .name = "Football (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = football_blocks, .nblocks = (int)(sizeof football_blocks / sizeof *football_blocks), \
 	.data = football_data, .ndata = (int)(sizeof football_data / sizeof *football_data), \
 	.calls = football_calls, .ncalls = (int)(sizeof football_calls / sizeof *football_calls), \
@@ -4886,7 +4886,7 @@ static const XvSprite piledrvr_sprites[] = {
 static const XvType piledrvr_types[] = { { 3, 0x99, XV_TYPE_MOVED }, { 3, 0x9A, XV_TYPE_MOVED }, { 4, 0x6F, XV_TYPE_MOVED } };
 static const XcSong piledrvr_songs[] = { { 0x148, 0x4B } };
 
-#define PILEDRVR_CODE { .name = "PileDrvr (BN5's)", .game = XROM_BN5_COLONEL_US, \
+#define PILEDRVR_CODE { .name = "PileDrvr (BN5's)", .game = XROM_BN5_DS_US, \
 	.blocks = piledrvr_blocks, .nblocks = (int)(sizeof piledrvr_blocks / sizeof *piledrvr_blocks), \
 	.data = piledrvr_data, .ndata = (int)(sizeof piledrvr_data / sizeof *piledrvr_data), \
 	.calls = piledrvr_calls, .ncalls = (int)(sizeof piledrvr_calls / sizeof *piledrvr_calls), \
@@ -4894,6 +4894,453 @@ static const XcSong piledrvr_songs[] = { { 0x148, 0x4B } };
 	.imms = piledrvr_imms, .nimms = (int)(sizeof piledrvr_imms / sizeof *piledrvr_imms), \
 	.sprites = piledrvr_sprites, .nsprites = (int)(sizeof piledrvr_sprites / sizeof *piledrvr_sprites), \
 	.types = piledrvr_types, .ntypes = (int)(sizeof piledrvr_types / sizeof *piledrvr_types) }
+/* ---- GyroMan: BN5's navi 0x6 (080BAF49) as BN6's 0x23 ---- */
+
+static const XvBlock gyroman_blocks[] = {
+	{ 0x080BAB68, 0x080BB014, XC_CODE + 0xEF90, 0x7BBCC3B3u },
+	{ 0x080C7F5A, 0x080C7F86, XC_CODE + 0xF442, 0x62814D44u },
+};
+static const XvData gyroman_data[] = {
+	{ 0x080BAB7A, 0x080BAB7C, XV_RAW },
+	{ 0x080BAB7C, 0x080BAB80, XV_POOL },
+	{ 0x080BAB80, 0x080BAB8C, XV_TABLE },
+	{ 0x080BAC18, 0x080BAC1C, XV_POOL },
+	{ 0x080BAC1C, 0x080BAC38, XV_TABLE },
+	{ 0x080BADCE, 0x080BADD0, XV_RAW },
+	{ 0x080BADD0, 0x080BADD4, XV_POOL },
+	{ 0x080BADD4, 0x080BADDC, XV_RAW },
+	{ 0x080BADEA, 0x080BADEC, XV_RAW },
+	{ 0x080BADEC, 0x080BADF0, XV_POOL },
+	{ 0x080BADF0, 0x080BADFC, XV_TABLE },
+	{ 0x080BAE56, 0x080BAE58, XV_RAW },
+	{ 0x080BAE58, 0x080BAE5C, XV_POOL },
+	{ 0x080BAE5C, 0x080BAE64, XV_RAW },
+	{ 0x080BAFC6, 0x080BAFC8, XV_RAW },
+	{ 0x080BAFC8, 0x080BAFCC, XV_POOL },
+	{ 0x080BAFCC, 0x080BAFDC, XV_RAW },
+	{ 0x080BB008, 0x080BB014, XV_POOL },
+};
+static const XvPair gyroman_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x0800ED06, 0x08010DF6 },   /* map:bytes, SAME */
+	{ 0x08008A78, 0x0800A098 },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x0800CB20, 0x0800E708 },   /* map:bytes, SAME */
+	{ 0x0800AFB0, 0x0800C8F8 },   /* map:calls, LAYOUT */
+	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
+	{ 0x0800EEB6, 0x08011044 },   /* map:bytes, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+};
+static const XvPair gyroman_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm gyroman_imms[] = {
+	{ 0x080BAB98, THUMB_MOVS, 2, 0, 0x2, 0x2C },   /* BN5's Navi 2's battle sprite: list 2 0x2 in BN5, 0x2c in BN6 (the Navis') */
+	{ 0x080BABCA, THUMB_MOVS, 1, 0, 0x2, 0x1B },   /* a Navi's companion begun by its AI (the triple 0x0800ED1C's second table, BN6's twin 0x08010DF6 reading BN6_NAVI_COMPANION_REF's, grown by the Navis: KnightMan's overlay, its kind BN6's 23): BN5's AI index 0x2, BN6's 0x1b */
+	{ 0x080BAD3E, THUMB_MOVS, 0, 0, 0x5, 0x44 },   /* its sound 0x104: BN5's copied to BN6's slot 0x44 */
+	{ 0x080BAD40, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x104: BN5's copied to BN6's slot 0x44 (its high part) */
+	{ 0x080BAD50, THUMB_MOVS, 0, 0, 0x5, 0x44 },   /* its sound 0x104: BN5's copied to BN6's slot 0x44 */
+	{ 0x080BAD52, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x104: BN5's copied to BN6's slot 0x44 (its high part) */
+	{ 0x080BADA6, THUMB_MOVS, 0, 0, 0x6, 0x59 },   /* its sound 0x105: BN5's copied to BN6's slot 0x59 */
+	{ 0x080BADA8, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x105: BN5's copied to BN6's slot 0x59 (its high part) */
+	{ 0x080BAE8A, THUMB_MOVS, 0, 0, 0x6, 0x59 },   /* its sound 0x105: BN5's copied to BN6's slot 0x59 */
+	{ 0x080BAE8C, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x105: BN5's copied to BN6's slot 0x59 (its high part) */
+	{ 0x080BAF20, THUMB_MOVS, 1, 0, 0x2, 0x1B },   /* a Navi's companion ended by its AI (the triple 0x0800EECC's second table, BN6's twin 0x08011044 reading BN6_NAVI_COMPANION_END_REF's, grown by the Navis): BN5's AI index 0x2, BN6's 0x1b */
+};
+static const XvType gyroman_types[] = { { 1, 0x0C, XV_TYPE_MOVED }, { 3, 0x1B, XV_TYPE_SHARED } };
+static const XcSong gyroman_songs[] = { { 0x104, 0x44 }, { 0x105, 0x59 } };
+
+#define GYROMAN_CODE { .name = "GyroMan (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = gyroman_blocks, .nblocks = (int)(sizeof gyroman_blocks / sizeof *gyroman_blocks), \
+	.data = gyroman_data, .ndata = (int)(sizeof gyroman_data / sizeof *gyroman_data), \
+	.calls = gyroman_calls, .ncalls = (int)(sizeof gyroman_calls / sizeof *gyroman_calls), \
+	.words = gyroman_words, .nwords = (int)(sizeof gyroman_words / sizeof *gyroman_words), \
+	.imms = gyroman_imms, .nimms = (int)(sizeof gyroman_imms / sizeof *gyroman_imms), \
+	.types = gyroman_types, .ntypes = (int)(sizeof gyroman_types / sizeof *gyroman_types) }
+/* ---- NapalmMan: BN5's navi 0x7 (080BB40D) as BN6's 0x24 ---- */
+
+static const XvBlock napalmman_blocks[] = {
+	{ 0x080BB1F4, 0x080BB432, XC_CODE + 0xF470, 0x6EB8DA29u },
+	{ 0x080CC7E6, 0x080CC844, XC_CODE + 0xF6B2, 0xE98DAB50u },
+};
+static const XvData napalmman_data[] = {
+	{ 0x080BB206, 0x080BB208, XV_RAW },
+	{ 0x080BB208, 0x080BB20C, XV_POOL },
+	{ 0x080BB20C, 0x080BB218, XV_TABLE },
+	{ 0x080BB280, 0x080BB284, XV_POOL },
+	{ 0x080BB284, 0x080BB290, XV_TABLE },
+	{ 0x080BB30A, 0x080BB30C, XV_RAW },
+	{ 0x080BB30C, 0x080BB310, XV_POOL },
+	{ 0x080BB310, 0x080BB31C, XV_TABLE },
+};
+static const XvPair napalmman_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x0800ED06, 0x08010DF6 },   /* map:bytes, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800B368, 0x0800CCA6 },   /* map:calls+bytes, SAME */
+	{ 0x0800EEB6, 0x08011044 },   /* map:bytes, SAME */
+	{ 0x0800D1D2, 0x0800F2B6 },   /* map:bytes, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x080F625A, 0x0800D3FE },   /* map:bytes, SAME */
+	{ 0x08000BC6, 0x08000CA6 },   /* project:navis, SAME */
+};
+static const XvPair napalmman_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm napalmman_imms[] = {
+	{ 0x080BB21C, THUMB_MOVS, 2, 0, 0x4, 0x2E },   /* BN5's Navi 4's battle sprite: list 2 0x4 in BN5, 0x2e in BN6 (the Navis') */
+	{ 0x080BB256, THUMB_MOVS, 1, 0, 0x4, 0x1D },   /* a Navi's companion begun by its AI (the triple 0x0800ED1C's second table, BN6's twin 0x08010DF6 reading BN6_NAVI_COMPANION_REF's, grown by the Navis: KnightMan's overlay, its kind BN6's 23): BN5's AI index 0x4, BN6's 0x1d */
+	{ 0x080BB2EE, THUMB_MOVS, 1, 0, 0x4, 0x1D },   /* a Navi's companion ended by its AI (the triple 0x0800EECC's second table, BN6's twin 0x08011044 reading BN6_NAVI_COMPANION_END_REF's, grown by the Navis): BN5's AI index 0x4, BN6's 0x1d */
+	{ 0x080BB3FE, THUMB_MOVS, 1, 0, 0x4, 0x1D },   /* a Navi's companion ended by its AI (the triple 0x0800EECC's second table, BN6's twin 0x08011044 reading BN6_NAVI_COMPANION_END_REF's, grown by the Navis): BN5's AI index 0x4, BN6's 0x1d */
+};
+static const XvType napalmman_types[] = { { 1, 0x0E, XV_TYPE_MOVED }, { 3, 0x3A, XV_TYPE_SHARED } };
+
+#define NAPALMMAN_CODE { .name = "NapalmMan (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = napalmman_blocks, .nblocks = (int)(sizeof napalmman_blocks / sizeof *napalmman_blocks), \
+	.data = napalmman_data, .ndata = (int)(sizeof napalmman_data / sizeof *napalmman_data), \
+	.calls = napalmman_calls, .ncalls = (int)(sizeof napalmman_calls / sizeof *napalmman_calls), \
+	.words = napalmman_words, .nwords = (int)(sizeof napalmman_words / sizeof *napalmman_words), \
+	.imms = napalmman_imms, .nimms = (int)(sizeof napalmman_imms / sizeof *napalmman_imms), \
+	.types = napalmman_types, .ntypes = (int)(sizeof napalmman_types / sizeof *napalmman_types) }
+/* ---- SearchMan: BN5's navi 0x2 (080C1541) as BN6's 0x1f ---- */
+
+static const XvBlock searchman_blocks[] = {
+	{ 0x080C12C0, 0x080C1566, XC_CODE + 0xF710, 0x87E3CD25u },
+	{ 0x080D0E60, 0x080D0F2A, XC_CODE + 0xF9C0, 0x5502574Du },
+	{ 0x080E52F0, 0x080E557E, XC_CODE + 0xFA90, 0xF1BC92D2u },
+};
+static const XvData searchman_data[] = {
+	{ 0x080C12CE, 0x080C12D0, XV_RAW },
+	{ 0x080C12D0, 0x080C12DC, XV_TABLE },
+	{ 0x080C12DC, 0x080C12E0, XV_POOL },
+	{ 0x080C1334, 0x080C1338, XV_POOL },
+	{ 0x080C134E, 0x080C1350, XV_RAW },
+	{ 0x080C1350, 0x080C135C, XV_TABLE },
+	{ 0x080C135C, 0x080C1360, XV_POOL },
+	{ 0x080C136E, 0x080C1370, XV_RAW },
+	{ 0x080C1370, 0x080C1374, XV_POOL },
+	{ 0x080C1374, 0x080C137C, XV_TABLE },
+	{ 0x080C1414, 0x080C1418, XV_POOL },
+	{ 0x080C1418, 0x080C1424, XV_TABLE },
+	{ 0x080D0E6E, 0x080D0E70, XV_RAW },
+	{ 0x080D0E70, 0x080D0E74, XV_POOL },
+	{ 0x080D0E74, 0x080D0E80, XV_TABLE },
+	{ 0x080E52FE, 0x080E5300, XV_RAW },
+	{ 0x080E5300, 0x080E5304, XV_POOL },
+	{ 0x080E5304, 0x080E5310, XV_TABLE },
+	{ 0x080E537A, 0x080E537C, XV_RAW },
+	{ 0x080E537C, 0x080E5380, XV_POOL },
+	{ 0x080E539C, 0x080E53A0, XV_POOL },
+	{ 0x080E53A0, 0x080E53AC, XV_TABLE },
+	{ 0x080E542A, 0x080E542C, XV_RAW },
+};
+static const XvPair searchman_calls[] = {
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x08002D34, 0x08002ED0 },   /* map:bytes, SAME */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ 0x0800325C, 0x08003458 },   /* project:cangard, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x0800B328, 0x0800CC66 },   /* project:cangard, SAME */
+	{ 0x08016126, 0x08019892 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016760, 0x08019FB4 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C34, 0x0801A140 },   /* project:cangard, SAME */
+	{ 0x08016B1A, 0x0801A018 },   /* project:cangard, DIFF (audited) */
+	{ 0x080167B0, 0x0801A00E },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C04, 0x0801A0D4 },   /* project:cangard, DIFF (audited) */
+	{ 0x080014A6, 0x08001532 },   /* project:handi, SAME */
+	{ 0x080188DA, 0x0801BDDE },   /* map:bytes, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ 0x08016B88, 0x0801A074 },   /* project:cangard, SAME */
+	{ 0x08016162, 0x080198CE },   /* map:calls, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08002DF4, 0x08002F90 },   /* project:cangard, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800BB4C, 0x0800D5F0 },   /* map:bytes, SAME */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+};
+static const XvPair searchman_words[] = {
+	{ 0x0800325D, 0x08003459 },
+	{ 0x080138EB, 0x08016C8B },
+};
+static const XvImm searchman_imms[] = {
+	{ 0x080C12E6, THUMB_MOVS, 2, 0, 0x3, 0x2D },   /* BN5's Navi 3's battle sprite: list 2 0x3 in BN5, 0x2d in BN6 (the Navis') */
+	{ 0x080D0ED2, THUMB_LDR, 0, 7, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+	{ 0x080E531C, THUMB_MOVS, 2, 0, 0x22, 0xF2 },   /* its sprite: list 4 0x22 in BN5, 0xf2 in BN6 (BN5's copied there) */
+	{ 0x080E53BC, THUMB_MOVS, 0, 0, 0xF, 0x4E },   /* its sound 0x10e: BN5's copied to BN6's slot 0x4e */
+	{ 0x080E53BE, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x10e: BN5's copied to BN6's slot 0x4e (its high part) */
+	{ 0x080E548C, THUMB_MOVS, 0, 0, 0xBD, 0x4F },   /* its sound 0xbd: BN5's copied to BN6's slot 0x4f */
+};
+static const XvType searchman_types[] = { { 1, 0x31, XV_TYPE_MOVED }, { 3, 0x57, XV_TYPE_MOVED }, { 4, 0x43, XV_TYPE_MOVED } };
+static const XcSong searchman_songs[] = { { 0xBD, 0x4F }, { 0x10E, 0x4E } };
+
+#define SEARCHMAN_CODE { .name = "SearchMan (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = searchman_blocks, .nblocks = (int)(sizeof searchman_blocks / sizeof *searchman_blocks), \
+	.data = searchman_data, .ndata = (int)(sizeof searchman_data / sizeof *searchman_data), \
+	.calls = searchman_calls, .ncalls = (int)(sizeof searchman_calls / sizeof *searchman_calls), \
+	.words = searchman_words, .nwords = (int)(sizeof searchman_words / sizeof *searchman_words), \
+	.imms = searchman_imms, .nimms = (int)(sizeof searchman_imms / sizeof *searchman_imms), \
+	.types = searchman_types, .ntypes = (int)(sizeof searchman_types / sizeof *searchman_types) }
+/* ---- MagnetMan: BN5's navi 0x8 (080BB1A3) as BN6's 0x25 ---- */
+
+static const XvBlock magnetman_blocks[] = {
+	{ 0x080BB014, 0x080BB1F4, XC_CODE + 0xFD20, 0x6A327B1Bu },
+	{ 0x080D2DA2, 0x080D30E0, XC_CODE + 0xFF02, 0x5830A59Bu },
+};
+static const XvData magnetman_data[] = {
+	{ 0x080BB026, 0x080BB028, XV_RAW },
+	{ 0x080BB028, 0x080BB02C, XV_POOL },
+	{ 0x080BB02C, 0x080BB038, XV_TABLE },
+	{ 0x080BB09E, 0x080BB0A0, XV_RAW },
+	{ 0x080BB0A0, 0x080BB0A8, XV_POOL },
+	{ 0x080BB0B6, 0x080BB0B8, XV_RAW },
+	{ 0x080BB0B8, 0x080BB0BC, XV_POOL },
+	{ 0x080BB0BC, 0x080BB0CC, XV_TABLE },
+	{ 0x080BB1E4, 0x080BB1E8, XV_POOL },
+	{ 0x080BB1E8, 0x080BB1F0, XV_RAW },
+	{ 0x080BB1F0, 0x080BB1F4, XV_POOL },
+	{ 0x080D2DD2, 0x080D2DD4, XV_RAW },
+	{ 0x080D2DF8, 0x080D2DFC, XV_POOL },
+	{ 0x080D2DFC, 0x080D2E08, XV_TABLE },
+	{ 0x080D2EC4, 0x080D2EC8, XV_POOL },
+	{ 0x080D2EC8, 0x080D2ED0, XV_RAW },
+	{ 0x080D2ED0, 0x080D2ED4, XV_POOL },
+	{ 0x080D2ED4, 0x080D2EDC, XV_RAW },
+	{ 0x080D2F1C, 0x080D2F20, XV_POOL },
+	{ 0x080D2F20, 0x080D2F30, XV_TABLE },
+	{ 0x080D2F30, 0x080D2F34, XV_POOL },
+	{ 0x080D302A, 0x080D302C, XV_RAW },
+	{ 0x080D302C, 0x080D3030, XV_POOL },
+	{ 0x080D30D2, 0x080D30D4, XV_RAW },
+	{ 0x080D30D4, 0x080D30E0, XV_POOL },
+};
+static const XvPair magnetman_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x0800B334, 0x0800CC72 },   /* map:bytes, SAME */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ 0x080C4E72, 0x080C6BDA },   /* map:bytes, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800B6BE, 0x0800D0BC },   /* map:bytes, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08008A78, 0x0800A098 },   /* project:cangard, SAME */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x08016126, 0x08019892 },   /* project:cangard, DIFF (audited) */
+	{ 0x0800325C, 0x08003458 },   /* project:cangard, SAME */
+	{ 0x08016760, 0x08019FB4 },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C34, 0x0801A140 },   /* project:cangard, SAME */
+	{ 0x08017054, 0x0801A258 },   /* map:bytes, SAME */
+	{ 0x08016B88, 0x0801A074 },   /* project:cangard, SAME */
+	{ 0x08016B1A, 0x0801A018 },   /* project:cangard, DIFF (audited) */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x080167B0, 0x0801A00E },   /* project:cangard, DIFF (audited) */
+	{ 0x08016C04, 0x0801A0D4 },   /* project:cangard, DIFF (audited) */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x08016B90, 0x0801A07C },   /* project:cangard, SAME */
+	{ 0x0800CB20, 0x0800E708 },   /* map:bytes, SAME */
+	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
+	{ 0x08016B60, 0x0801A04C },   /* project:cangard, SAME */
+	{ 0x0800B328, 0x0800CC66 },   /* project:cangard, SAME */
+	{ 0x080138EA, 0x08016C8A },   /* project:cangard, DIFF (audited) */
+};
+static const XvPair magnetman_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm magnetman_imms[] = {
+	{ 0x080D2E18, THUMB_MOVS, 2, 0, 0x5, 0x2F },   /* BN5's Navi 5's battle sprite: list 2 0x5 in BN5, 0x2f in BN6 (the Navis') */
+	{ 0x080D2EE8, THUMB_LDR, 0, 1, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+	{ 0x080D2FB0, THUMB_LDR, 0, 4, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+	{ 0x080D303C, THUMB_MOVS, 0, 0, 0x1, 0x47 },   /* its sound 0x100: BN5's copied to BN6's slot 0x47 */
+	{ 0x080D303E, THUMB_ADDS, 0, 0, 0xFF, 0x0 },   /* its sound 0x100: BN5's copied to BN6's slot 0x47 (its high part) */
+};
+static const XvNumber magnetman_numbers[] = {
+	{ 0x080BB0A0, 0x0405FF01, 0x0405FF01 },
+	{ 0x080D2F30, 0x0C000000, 0x0C000000 },
+	{ 0x080D302C, 0x0C000000, 0x0C000000 },
+};
+static const XvType magnetman_types[] = { { 1, 0x0D, XV_TYPE_MOVED }, { 3, 0x66, XV_TYPE_SHARED }, { 3, 0x67, XV_TYPE_MOVED } };
+static const XcSong magnetman_songs[] = { { 0x100, 0x47 } };
+
+#define MAGNETMAN_CODE { .name = "MagnetMan (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = magnetman_blocks, .nblocks = (int)(sizeof magnetman_blocks / sizeof *magnetman_blocks), \
+	.data = magnetman_data, .ndata = (int)(sizeof magnetman_data / sizeof *magnetman_data), \
+	.calls = magnetman_calls, .ncalls = (int)(sizeof magnetman_calls / sizeof *magnetman_calls), \
+	.words = magnetman_words, .nwords = (int)(sizeof magnetman_words / sizeof *magnetman_words), \
+	.imms = magnetman_imms, .nimms = (int)(sizeof magnetman_imms / sizeof *magnetman_imms), \
+	.numbers = magnetman_numbers, .nnumbers = (int)(sizeof magnetman_numbers / sizeof *magnetman_numbers), \
+	.types = magnetman_types, .ntypes = (int)(sizeof magnetman_types / sizeof *magnetman_types) }
+/* ---- Meddy: BN5's navi 0x9 (080BBD45) as BN6's 0x26 ---- */
+
+static const XvBlock meddy_blocks[] = {
+	{ 0x080BBB88, 0x080BBFB8, XC_CODE + 0x10240, 0x8ACF35AEu },
+	{ 0x080C63C0, 0x080C63EE, XC_CODE + 0x10670, 0x71B35F27u },
+};
+static const XvData meddy_data[] = {
+	{ 0x080BBB9A, 0x080BBB9C, XV_RAW },
+	{ 0x080BBB9C, 0x080BBBA0, XV_POOL },
+	{ 0x080BBBA0, 0x080BBBAC, XV_TABLE },
+	{ 0x080BBC0E, 0x080BBC10, XV_RAW },
+	{ 0x080BBC10, 0x080BBC14, XV_POOL },
+	{ 0x080BBC14, 0x080BBC24, XV_TABLE },
+	{ 0x080BBF56, 0x080BBF58, XV_RAW },
+	{ 0x080BBF58, 0x080BBF5C, XV_POOL },
+	{ 0x080BBF5C, 0x080BBF6C, XV_RAW },
+	{ 0x080BBF6C, 0x080BBF70, XV_POOL },
+	{ 0x080BBF70, 0x080BBF80, XV_RAW },
+	{ 0x080BBF80, 0x080BBF84, XV_POOL },
+	{ 0x080BBF84, 0x080BBF94, XV_RAW },
+	{ 0x080BBF94, 0x080BBF98, XV_POOL },
+	{ 0x080BBF98, 0x080BBFA0, XV_RAW },
+	{ 0x080BBFA0, 0x080BBFA4, XV_POOL },
+	{ 0x080BBFA4, 0x080BBFB4, XV_RAW },
+	{ 0x080BBFB4, 0x080BBFB8, XV_POOL },
+};
+static const XvPair meddy_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x08018654, 0x0801BB1C },   /* map:calls, DIFF (audited) */
+	{ 0x0800B494, 0x0800CE64 },   /* map:bytes, SAME */
+	{ 0x08000B92, 0x08000C72 },   /* map:calls+bytes, SAME */
+	{ 0x080014A6, 0x08001532 },   /* project:handi, SAME */
+	{ 0x08018676, 0x0801BB46 },   /* map:calls, LAYOUT */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+};
+static const XvPair meddy_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm meddy_imms[] = {
+	{ 0x080BBBC6, THUMB_MOVS, 2, 0, 0x6, 0x30 },   /* BN5's Navi 6's battle sprite: list 2 0x6 in BN5, 0x30 in BN6 (the Navis') */
+};
+static const XvType meddy_types[] = { { 1, 0x12, XV_TYPE_MOVED }, { 3, 0x0C, XV_TYPE_SHARED } };
+
+#define MEDDY_CODE { .name = "Meddy (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = meddy_blocks, .nblocks = (int)(sizeof meddy_blocks / sizeof *meddy_blocks), \
+	.data = meddy_data, .ndata = (int)(sizeof meddy_data / sizeof *meddy_data), \
+	.calls = meddy_calls, .ncalls = (int)(sizeof meddy_calls / sizeof *meddy_calls), \
+	.words = meddy_words, .nwords = (int)(sizeof meddy_words / sizeof *meddy_words), \
+	.imms = meddy_imms, .nimms = (int)(sizeof meddy_imms / sizeof *meddy_imms), \
+	.types = meddy_types, .ntypes = (int)(sizeof meddy_types / sizeof *meddy_types) }
+/* ---- ProtoMan: BN5's navi 0x3 (080C1AE9) as BN6's 0x20 ---- */
+
+static const XvBlock protoman_blocks[] = {
+	{ 0x080C1780, 0x080C182C, XC_CODE + 0x106A0, 0x6C915B43u },
+	{ 0x080C18E8, 0x080C190C, XC_CODE + 0x10750, 0x43FEFE25u },
+	{ 0x080C1A00, 0x080C1A98, XC_CODE + 0x10780, 0x3051AF7Au },
+	{ 0x080C1AE8, 0x080C1B0E, XC_CODE + 0x10820, 0x9BECF67Eu },
+};
+static const XvData protoman_data[] = {
+	{ 0x080C178E, 0x080C1790, XV_RAW },
+	{ 0x080C1790, 0x080C179C, XV_TABLE },
+	{ 0x080C179C, 0x080C17A0, XV_POOL },
+	{ 0x080C17F4, 0x080C17FC, XV_POOL },
+	{ 0x080C17FC, 0x080C1804, XV_RAW },
+	{ 0x080C181A, 0x080C181C, XV_RAW },
+	{ 0x080C181C, 0x080C1828, XV_TABLE },
+	{ 0x080C1828, 0x080C182C, XV_POOL },
+	{ 0x080C18F6, 0x080C18F8, XV_RAW },
+	{ 0x080C18F8, 0x080C18FC, XV_POOL },
+	{ 0x080C18FC, 0x080C190C, XV_TABLE },
+	{ 0x080C1A7A, 0x080C1A7C, XV_RAW },
+	{ 0x080C1A7C, 0x080C1A84, XV_POOL },
+	{ 0x080C1A84, 0x080C1A98, XV_RAW },
+};
+static const XvPair protoman_calls[] = {
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x08002D34, 0x08002ED0 },   /* map:bytes, SAME */
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x080C1AD6, 0x080C42AA },   /* search, by place, SAME */
+	{ 0x080B9CAE, XN_OBJECTS + 0x252 },   /* the moved objects, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x080C4EAE, 0x080C6C16 },   /* map:calls+bytes, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+};
+static const XvPair protoman_words[] = {
+	{ 0x080C182D, 0x080C4009 },
+	{ 0x080C190D, 0x080C40E9 },
+	{ 0x080C19A1, 0x080C417D },
+	{ 0x080C19C9, 0x080C41A5 },
+	{ 0x080C1A99, 0x080C426D },
+	{ 0x080C1AC9, 0x080C429D },
+};
+static const XvImm protoman_imms[] = {
+	{ 0x080C17A6, THUMB_MOVS, 2, 0, 0x1, 0x2B },   /* BN5's Navi 1's battle sprite: list 2 0x1 in BN5, 0x2b in BN6 (the Navis') */
+	{ 0x080C1A64, THUMB_MOVS, 0, 0, 0x33, 0xED },   /* its effect: 0x33 in BN5, 0xed in BN6 */
+};
+static const XvNumber protoman_numbers[] = {
+	{ 0x080C1A7C, 0x0705FF04, 0x0705FF04 },
+};
+static const XvType protoman_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 1, 0x3C, XV_TYPE_MOVED } };
+
+#define PROTOMAN_CODE { .name = "ProtoMan (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = protoman_blocks, .nblocks = (int)(sizeof protoman_blocks / sizeof *protoman_blocks), \
+	.data = protoman_data, .ndata = (int)(sizeof protoman_data / sizeof *protoman_data), \
+	.calls = protoman_calls, .ncalls = (int)(sizeof protoman_calls / sizeof *protoman_calls), \
+	.words = protoman_words, .nwords = (int)(sizeof protoman_words / sizeof *protoman_words), \
+	.imms = protoman_imms, .nimms = (int)(sizeof protoman_imms / sizeof *protoman_imms), \
+	.numbers = protoman_numbers, .nnumbers = (int)(sizeof protoman_numbers / sizeof *protoman_numbers), \
+	.types = protoman_types, .ntypes = (int)(sizeof protoman_types / sizeof *protoman_types) }
 const XChipUnit xchips_bn5[] = {
 	{ XCHIP_HELPER, 0x00, 0x00, 0x080EBB97, XC_HOMES + 0x0, BUSTERARM_CODE, NULL, 0, 0x00 },
 	{ XCHIP_HELPER, 0x00, 0x00, 0x080D3287, XC_HOMES + 0x400, SHAKE_CODE, NULL, 0, 0x00 },
@@ -4959,5 +5406,11 @@ const XChipUnit xchips_bn5[] = {
 	{ XCHIP_NAVI, 0x17, 0x34, 0x080BDEB3, XC_HOMES + 0xF400, WILDBIRD_CODE, NULL, 0, 0x00 },
 	{ XCHIP_NAVI, 0x18, 0x35, 0x080BF8D5, XC_HOMES + 0xF800, FOOTBALL_CODE, NULL, 0, 0x40000 },
 	{ XCHIP_SUPPORT, 0x2F, 0x59, 0x080E8995, XC_HOMES + 0xFC00, PILEDRVR_CODE, piledrvr_songs, (int)(sizeof piledrvr_songs / sizeof *piledrvr_songs), 0x00 },
+	{ XCHIP_NAVI, 0x06, 0x23, 0x080BAF49, XC_HOMES + 0x10000, GYROMAN_CODE, gyroman_songs, (int)(sizeof gyroman_songs / sizeof *gyroman_songs), 0x1000 },
+	{ XCHIP_NAVI, 0x07, 0x24, 0x080BB40D, XC_HOMES + 0x10400, NAPALMMAN_CODE, NULL, 0, 0x4000 },
+	{ XCHIP_NAVI, 0x02, 0x1F, 0x080C1541, XC_HOMES + 0x10800, SEARCHMAN_CODE, searchman_songs, (int)(sizeof searchman_songs / sizeof *searchman_songs), 0x2000 },
+	{ XCHIP_NAVI, 0x08, 0x25, 0x080BB1A3, XC_HOMES + 0x10C00, MAGNETMAN_CODE, magnetman_songs, (int)(sizeof magnetman_songs / sizeof *magnetman_songs), 0x8000 },
+	{ XCHIP_NAVI, 0x09, 0x26, 0x080BBD45, XC_HOMES + 0x11000, MEDDY_CODE, NULL, 0, 0x10000 },
+	{ XCHIP_NAVI, 0x03, 0x20, 0x080C1AE9, XC_HOMES + 0x11400, PROTOMAN_CODE, NULL, 0, 0x800 },
 };
 const int xchips_bn5_count = (int)(sizeof xchips_bn5 / sizeof *xchips_bn5);

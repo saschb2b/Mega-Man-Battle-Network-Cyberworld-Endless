@@ -242,6 +242,24 @@ const LibSlot library_bn5_rows[] = {
 	{ 278,  524,  58, 1 },   /* Django */
 	{ 279,  525,  59, 1 },   /* DjangoSP */
 	{ 280,  526,  60, 1 },   /* DjangoDS */
+	{ 239,  224,  61, 1 },   /* ProtoMan */
+	{ 240,  226,  62, 1 },   /* ProtoMnSP */
+	{ 241,  763,  63, 1 },   /* ProtoMnDS */
+	{ 224,  748,  64, 1 },   /* GyroMan */
+	{ 225,  749,  65, 1 },   /* GyroManSP */
+	{ 226,  750,  66, 1 },   /* GyroManDS */
+	{ 230,  754,  67, 1 },   /* SerchMan */
+	{ 231,  755,  68, 1 },   /* SerchMnSP */
+	{ 232,  756,  69, 1 },   /* SerchMnDS */
+	{ 227,  751,  70, 1 },   /* NapalmMn */
+	{ 228,  752,  71, 1 },   /* NaplmMnSP */
+	{ 229,  753,  72, 1 },   /* NaplmMnDS */
+	{ 233,  757,  73, 1 },   /* MagnetMn */
+	{ 234,  758,  74, 1 },   /* MagntMnSP */
+	{ 235,  759,  75, 1 },   /* MagntMnDS */
+	{ 236,  760,  76, 1 },   /* Meddy */
+	{ 237,  761,  77, 1 },   /* MeddySP */
+	{ 238,  762,  78, 1 },   /* MeddyDS */
 	{ 308,  302,   1, 2 },   /* BigHook */
 	{ 307,  314,   2, 2 },   /* HolyDrem */
 	{ 309,  308,   4, 2 },   /* CrossDiv */

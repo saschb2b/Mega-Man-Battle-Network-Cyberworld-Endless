@@ -2,7 +2,7 @@
  * game's ROMs open online, as stamps. The Net Square is every game's; the
  * Arena, Trade Central and the week's DeepNet dive need the full set, every
  * game this build supports for online play: netpass.c's table, BN6's,
- * BN5 Team Colonel's and BN4 Red Sun's (v17), a future game one entry more. The server holds
+ * BN5 Double Team DS's and BN4 Red Sun's (v17), a future game one entry more. The server holds
  * the same rule (protocol.json's `roms_full`, NOTICE `notice_pass`). A
  * system that cannot read the whole set (v18: the New 3DS, one extra ROM)
  * holds a full pass with the games it can read, which trades on the

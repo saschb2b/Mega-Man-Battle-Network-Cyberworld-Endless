@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: [[Endless_Net|エンドレスネット]]の6つ目の幕
   代わりになるエリア: [[Graveyard|グレイブヤード]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Team Colonel）
+  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
   組み方: スラブ、ウェブ（グレイブヤードのもの）
   仕掛け: 紫のミステリーデータ、リンクナビの障害物
   ガーディアン: 深い幕のナビたち。またはグレイブヤードのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.6.0}}
 ---
 
-エグゼ5の**ネビュラホールエリア**は、北米版エグゼ5『Mega Man Battle Network 5: Team Colonel』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Endless_Net|エンドレスネット]]の約半分で[[Graveyard|グレイブヤード]]の代わりに現れます。6つ目の幕、電脳獣のすみかの前の最後の幕です。
+エグゼ5の**ネビュラホールエリア**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Endless_Net|エンドレスネット]]の約半分で[[Graveyard|グレイブヤード]]の代わりに現れます。6つ目の幕、電脳獣のすみかの前の最後の幕です。
 
 ## ランでの出番
 
