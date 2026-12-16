@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-16
+* **Update**: game/progression/structure.md (one breather per rebuild and all three families remembered), game/progression/encounter-groups.md (rotate ordinary partners through each later Net and preserve rare rolls), game/progression/measuring.md (formation checks through layer 941), engine/saves.md (third family in the act note and recent opponents), code/core.md (group_endless), code/director.md (the stored trio and ordinary encounters), code/dev.md (the deep sample), code/tests.md (CONTINUE in the deep).
 * **Update**: GUIDE.md (add the ROMs together or in stages), multirom/how-it-is-built.md (discovery across folders and verified copies), engine/zipped-roms.md (browser and New 3DS archives), code/core.md (dropped paths), code/screens.md (the ROMs screen), code/site-and-media.md (the browser picker).
 * **Update**: releases/unreleased.md (the trailer now runs 75 seconds), code/tools.md (the wordless ending and its score).
 * **Update**: game/progression/structure.md (how the portraits distinguish the copied voices), code/director.md (the speaker cue), voice/README.md (the other MegaMan's mark), code/tests.md (the speaker changes), devtools/scenarios.md (echoface).
