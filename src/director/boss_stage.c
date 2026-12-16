@@ -23,6 +23,7 @@ enum { SEAL_HUSH = 24, SEAL_LOCK = 36, SEAL_LOGIN = 66, SEAL_LAND = 78, SEAL_TIT
 /* The music falls away as MegaMan walks. The barrier comes into view.
  * The beam has its own sound, the prelude lands on his pose. */
 bool boss_stage_enter(int t, bool there) {
+	if (ambush_active()) return ambush_enter(t, there);
 	const GuardianStage *g = &D.objs.guardian;
 	if (t == SEAL_HUSH) game_call(BN6_CHAT_RUN_SCRIPT, D.objs.archive, (uint32_t)g->hush);
 	if (t == SEAL_LOCK) {
@@ -97,6 +98,7 @@ static void frame_arena(const GuardianStage *g, int path, int t) {
 /* Track the barrier to the login beam, the stone before it cracks,
  * or the centre of the Nest well before the beast rises. */
 void boss_stage_frame(int phase, int t) {
+	ambush_stage(phase, t);
 	if (phase == ARENA_OFF && !S.phase) return;
 	S.phase = phase;
 	const GuardianStage *g = &D.objs.guardian;
@@ -152,6 +154,7 @@ static void shade(SDL_Point p, int radius) {
 }
 
 void boss_stage_draw(int chat_top, int bar) {
+	ambush_draw(chat_top, bar);
 	if ((!S.shadow && !boss_actor_visible()) || !D.active || D.town || D.warping || D.map_shown) return;
 	const GuardianStage *g = &D.objs.guardian;
 	SDL_Point p = cinema_point(g->x, g->y, g->z);

@@ -494,6 +494,7 @@ static void battle_update(void) {
 		tally_battle_start();
 		defeat_battle_start();
 		home_jobs_battle_start();
+		echo_battle_start();
 	}
 	D.in_battle = true;
 	if (sub == BN6_SUB_BATTLE) {
@@ -665,7 +666,9 @@ static void talks_due(void) {
 	 * in it went back to the layer's start, session 78; what else runs
 	 * here runs each frame as before) */
 	bool refused = talk_refused();
-	if (!talk_due_now() || boss_cinematic()) talk_refuse(true);
+	/* Keep this line open between a warning or HP transfer and its
+	 * reply. A waiting call from Chaud otherwise gets there first. */
+	if (!talk_due_now() || boss_cinematic() || echo_pending()) talk_refuse(true);
 	/* (as a talk, MegaMan held: run straight off, the A paging its first
 	 * box talked to the Server he faced, whose own words took the box, and
 	 * the prize was never named) */

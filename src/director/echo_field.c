@@ -8,6 +8,7 @@
 #include "audio.h"
 #include "bn6_expression.h"
 #include "bn6_fields.h"
+#include "boss_stage.h"
 #include "director.h"
 #include "director_state.h"
 #include "gba_tiles.h"
@@ -22,28 +23,23 @@ static struct {
 	int scene, frame, sample, history, moved, pulse;
 	Point prev, past[DELAY];
 	int x, y, px, py, pose, alpha;
-	int voice, signal, age, path;
-	bool ready, moving, later, asking;
+	int voice, signal, age, call;
+	bool ready, moving, later, connected;
 } F;
 
 void echo_field_begin(void) { memset(&F, 0, sizeof F); }
-int echo_field_path(void) { return F.path; }
 
-/* The cursor only previews a turn. Closing the question still leaves
- * the actual answer to the script. Keep the two clocks apart. */
-static void cue(int voice, bool asking) {
-	F.path = 0;
-	if (asking && emu_read8(BN6_CHATBOX) && emu_read8(BN6_CHATBOX_OPTIONS) >= 2)
-		F.path = emu_read8(BN6_CHATBOX_CURSOR) == 0 ? -1 : 1;
-	int signal = F.scene == ECHO_TRACE ? D.echo.signal : ECHO_NONE;
-	if (F.voice != voice || F.signal != signal || asking != F.asking) {
+static void cue(int voice, int call) {
+	int signal = F.scene == ECHO_TRACE && !call ? D.echo.signal : ECHO_NONE;
+	if (F.voice != voice || F.signal != signal || call != F.call) {
 		F.age = 0;
-		if (voice == ECHO_REPLAY) audio_sfx(SFX_DESC_OPEN);
-		if (voice == ECHO_LIVE || signal == ECHO_LOST) audio_sfx(SFX_DESC_CLOSE);
-		if (asking) audio_sfx(SFX_MATERIALIZE);
+		if (voice == ECHO_REPLAY || call == CALL_OFFER) audio_sfx(SFX_DESC_OPEN);
+		if (voice == ECHO_LIVE || call == CALL_BREAK || signal == ECHO_LOST) audio_sfx(SFX_DESC_CLOSE);
+		if (call == CALL_SEND || call == CALL_RETURN) audio_sfx(SFX_RECOVER);
+		if (signal == ECHO_GROUND && F.signal == ECHO_HEARD) audio_sfx(SFX_MATERIALIZE);
 		F.voice = voice;
 		F.signal = signal;
-		F.asking = asking;
+		F.call = call;
 	} else if (F.age < 120) ++F.age;
 	F.later = run.depth > 2 * CYCLE_LAYERS;
 }
@@ -104,27 +100,33 @@ static Point follow(Point p, int delay) {
 	return q;
 }
 
+/* A distress signal holds the other end at the last pose of that run.
+ * Once the hit passes, he turns, then walks past it on the next layer. */
+static Point crossing(Point p) {
+	int d = F.call == CALL_STEP ? (F.age < 32 ? F.age : 32) : 0;
+	F.moving = d && d < 32;
+	int face = F.call == CALL_OFFER ? profile.echo_face & 7 : d ? 1 : 5;
+	return (Point){ p.x + 46 + d, p.y - 14 - d / 2, face };
+}
+
+/* When the signal gets through, he turns to the player. He takes
+ * the other path once the call ends. */
+static Point parting(Point p) {
+	int dir = D.echo.signal == ECHO_GROUND ? -1 : 1;
+	int d = D.echo.signal < ECHO_FRONT || F.frame < 24 ? 0 : F.frame - 24;
+	F.moving = d > 0;
+	return (Point){ p.x + 46 + dir * d, p.y - 14 - d / 2, !d ? 5 : dir > 0 ? 1 : 7 };
+}
+
 static Point place(int scene, Point p) {
-	int t = F.frame;
 	int x = D.start_x, y = D.start_y;
 	Point q = { x + y, (y - x) / 2, profile.echo_face & 7 };
 	F.moving = false;
-	if (scene == ECHO_TRACE && D.echo.signal >= ECHO_ASK) {
-		/* A surviving line turns him towards the player. He leaves on
-		 * the chosen side once the question has closed. */
-		int dir = D.echo.signal == ECHO_GROUND ? -1 : 1;
-		int d = D.echo.signal < ECHO_FRONT || t < 24 ? 0 : t - 24;
-		int turn = d ? dir : F.path;
-		q = (Point){ p.x + 46 + dir * d, p.y - 14 - d / 2, turn ? (turn > 0 ? 1 : 7) : 5 };
-		F.moving = d > 0;
-	} else if (scene == ECHO_STOP) {
+	if (F.call) return crossing(p);
+	if (scene == ECHO_TRACE && D.echo.signal >= ECHO_HEARD) return parting(p);
+	if (scene == ECHO_STOP) {
 		q.x = D.objs.exit_x + D.objs.exit_y + 24;
 		q.y = (D.objs.exit_y - D.objs.exit_x) / 2 - 12;
-	} else if (scene == ECHO_STEP) {
-		int d = t < 30 ? 0 : t < 46 ? t - 30 : 16;
-		q.x += 50 + d;
-		q.y -= 9 + d / 2;
-		F.moving = t >= 30 && t < 46;
 	} else if (scene == ECHO_TRACE) {
 		Point d = trace();
 		/* Keep the island clear of the walkway out of the first room. */
@@ -145,29 +147,21 @@ static int camera(unsigned scroll, int point) {
 /* The greeting holds the last pose. At the second Nest the same
  * clock waits for the player's first step, however long that takes. */
 static bool showing(int scene, bool chat) {
+	F.pulse = (F.pulse + 1) % 64;
+	if (F.call) {
+		F.frame = F.age + 18;
+		return F.call != CALL_BREAK || F.age < 96;
+	}
+	if (scene == ECHO_STEP || (scene == ECHO_STOP && D.echo.rescue.stage != RESCUE_NONE)) return false;
 	if (scene == ECHO_TRACE && (F.signal == ECHO_BROKEN || (F.signal == ECHO_LOST && F.age >= 40))) return false;
 	bool hold = chat || (scene == ECHO_CORE && !F.moved);
-	if (D.echo.ticks < (hold ? 150 : 300)) ++D.echo.ticks;
+	int limit = F.connected ? 18 : hold ? 150 : 300;
+	if (D.echo.ticks < limit) ++D.echo.ticks;
 	F.frame = D.echo.ticks;
-	F.pulse = (F.pulse + 1) % 64;
 	return scene == ECHO_STOP || F.frame < 300;
 }
 
-void echo_field_update(int scene, int voice, bool asking) {
-	F.ready = false;
-	D.echo.face = emu_read8(BN6_PLAYER_FACING) & 7;
-	bool recording = (run.depth - 1) % CYCLE_LAYERS == 16 && D.echo.count < ECHO_STEPS;
-	if (!scene && !recording) return;
-	if (emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING)) return;
-	if (F.scene != scene) { echo_field_begin(); F.scene = scene; }
-	bool chat = talk_busy() || emu_read8(BN6_CHATBOX);
-	int x = bn6_player_x(), y = bn6_player_y();
-	Point p = { x + y, (y - x) / 2 - bn6_player_z(), D.echo.face };
-	if (recording && !chat) record(p);
-	if (!scene) return;
-	cue(voice, asking);
-	if (!showing(scene, chat)) return;
-	Point q = place(scene, p);
+static void locate(Point p, Point q) {
 	uint8_t io[32];
 	emu_read_bytes(0x04000000u, io, sizeof io);
 	GbaBg bg = gba_bg(io, 1);
@@ -176,8 +170,81 @@ void echo_field_update(int scene, int voice, bool asking) {
 	F.x = F.px + q.x - p.x;
 	F.y = F.py + q.y - p.y;
 	F.pose = q.face + (F.moving ? 8 : 0);
-	F.alpha = F.frame < 18 ? F.frame * 12 : F.frame > 276 && scene != ECHO_STOP ? (300 - F.frame) * 9 : 216;
+	F.alpha = F.frame < 18 ? F.frame * 12 : F.frame > 276 && F.scene != ECHO_STOP ? (300 - F.frame) * 9 : 216;
 	F.ready = F.x > 10 && F.x < 230 && F.y >= 36 && F.y < 142 && (abs(p.x - q.x) > 22 || abs(p.y - q.y) > 30);
+}
+
+void echo_field_update(int scene, int voice, int call) {
+	F.ready = false;
+	D.echo.face = emu_read8(BN6_PLAYER_FACING) & 7;
+	bool recording = (run.depth - 1) % CYCLE_LAYERS == 16 && D.echo.count < ECHO_STEPS;
+	if (!scene && !recording && !call) return;
+	if (emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING)) return;
+	if (F.scene != scene) { echo_field_begin(); F.scene = scene; }
+	bool chat = talk_busy() || emu_read8(BN6_CHATBOX);
+	int x = bn6_player_x(), y = bn6_player_y();
+	Point p = { x + y, (y - x) / 2 - bn6_player_z(), D.echo.face };
+	if (recording && !chat) record(p);
+	if (!call && D.echo.rescue.stage == RESCUE_TAKEN) return;
+	if (!scene && !call) return;
+	cue(voice, call);
+	F.connected = chat && F.signal == ECHO_GROUND && D.echo.ticks <= 18;
+	if (!showing(scene, chat)) return;
+	locate(p, place(scene, p));
+}
+
+/* Source is the game's own animated face in the completed chat box,
+ * before LCD correction. Keep the high byte (the core's layer flags).
+ * The faint dark rows distinguish the signal even without colour. */
+static uint32_t signal_ink(uint32_t c, bool line, bool dark) {
+	unsigned r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
+	unsigned light = (r + 2 * g + b) / 4;
+	r = (2 * r + light) / 4;
+	g = 32 + (g + light) * 7 / 16;
+	b = 64 + (b + 3 * light) * 3 / 16;
+	if (dark) { r = 28 + (3 * r + light) / 5; g = g * 5 / 8; }
+	if (line) { r = r * 7 / 8; g = g * 7 / 8; b = b * 7 / 8; }
+	return (c & 0xFF000000u) | r | g << 8 | b << 16;
+}
+
+static bool severed(void) { return F.signal == ECHO_LOST || F.call == CALL_BREAK; }
+
+static int remaining(void) {
+	int end = F.call == CALL_BREAK ? 96 : 40;
+	if (F.call == CALL_BREAK && F.age < 62) return 256;
+	return (end - F.age) * 256 / (F.call == CALL_BREAK ? 34 : 40);
+}
+
+static bool linked(void) {
+	return F.ready && F.y < 96 && talk_busy() && (F.voice || F.call || F.connected || severed());
+}
+
+static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN; }
+
+void director_echo_frame(uint32_t *pixels) {
+	ambush_picture(pixels);
+	if (!F.ready && !echo_copied_face()) return;
+	if (D.town || D.warping || D.area_card || director_cover() != COVER_CHAT) return;
+	if (!ambush_active() && linked()) {
+		int strength = F.age < 12 ? F.age * 20 : 256;
+		if (F.voice == ECHO_LIVE || transfer()) strength = 256;
+		if (severed()) strength = remaining();
+		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
+	}
+	if (!echo_copied_face()) return;
+	/* The frame opens from the middle. Wait for the one-pixel margin
+	 * above and below the face, so no colour lands on the map. */
+	enum { X = 5, Y = 104, W = 40, H = 48 };
+	uint32_t *face = pixels + Y * EMU_W + X;
+	uint32_t paper = face[-EMU_W];
+	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
+	bool dark = ambush_corrupt();
+	for (int y = 0; y < H; ++y) {
+		uint32_t *row = face + y * EMU_W;
+		for (int x = 0; x < W; ++x) {
+			if (row[x] != paper) row[x] = signal_ink(row[x], y % 4 == 3, dark);
+		}
+	}
 }
 
 /* Broken cyan and violet edges distinguish the projection from a real
@@ -227,45 +294,37 @@ static void glint(int x, int y, int a) {
 	fill_rect(x - 2, y - 5 - (k + 4) % 8, 2, 1, rgba(142, 255, 72, a));
 }
 
-/* The line hangs in the air between their hands. A packet crosses it
- * only when a reply has got through. */
-static void thread(int x, int y, int a, bool whole) {
+/* The green glint holds in the breach until the signal gets through.
+ * A single wave of HP crosses, then breaks into rising pluses on the
+ * receiving side. Its direction is the only difference on the way back. */
+static void through(int x, int y, int a) {
 	int sx = P.core_x + F.px, sy = P.core_y + F.py;
-	SDL_Rect light[32], shade[32];
-	int n = 0;
-	for (int i = 6; i < 27; ++i) {
-		if (!whole && i > 11 && i < 21) continue;
-		int dx = sx + (x - sx) * i / 32;
-		int dy = sy + (y - sy) * i / 32 - 12 + i * (32 - i) / 40;
-		shade[n] = (SDL_Rect){ dx - 1, dy - 1, 4, 3 };
-		light[n++] = (SDL_Rect){ dx, dy, 2, 1 };
+	if (!transfer()) {
+		if (F.scene == ECHO_TRACE && F.voice) glint((sx + x) / 2, (sy + y) / 2 - 12, a);
+		return;
 	}
-	fill_rects(shade, n, rgba(16, 54, 105, a / 2));
-	fill_rects(light, n, rgba(87, 255, 219, a));
-	int k = whole ? 6 + (F.pulse / 3) : 16;
-	int u = sx + (x - sx) * k / 32, v = sy + (y - sy) * k / 32 - 12 + k * (32 - k) / 40;
-	if (whole) {
-		fill_rect(u - 1, v - 1, 3, 3, rgba(116, 255, 166, a));
-		fill_rect(u, v, 1, 1, rgba(255, 255, 255, a));
-	} else glint(u, v, a);
-}
-
-/* Two possible futures. Only the chosen one carries a current. */
-static void branch(int x, int y, int dir) {
-	SDL_Rect steps[16], glow[16];
-	bool lit = dir == F.path;
-	for (int i = 0; i < 16; ++i) {
-		int d = 8 + i + i / 4;
-		int u = x + dir * 2 * d, v = y - d;
-		glow[i] = (SDL_Rect){ u - 2, v - 2, 5, 5 };
-		steps[i] = (SDL_Rect){ u - 1, v, 3, 1 };
+	if (F.call == CALL_RETURN) {
+		int u = sx, v = sy;
+		sx = x; sy = y; x = u; y = v;
 	}
-	fill_rects(glow, 16, rgba(25, 27, 105, lit ? 100 : 60));
-	fill_rects(steps, 16, lit ? rgba(85, 255, 229, 255) : rgba(206, 166, 255, 166));
-	if (lit) {
-		int k = F.pulse / 4;
-		fill_rects(glow + k, 1, rgba(83, 255, 165, 160));
-		fill_rects(steps + k, 1, WHITE);
+	for (int i = 0; i < 6; ++i) {
+		int t = F.age - 7 - i * 4;
+		if (t < 0 || t > 48) continue;
+		int k = t * 2 / 3;
+		int u = sx + (x - sx) * k / 32, v = sy + (y - sy) * k / 32 - 12 - k * (32 - k) / 32;
+		if (!i) glint(u, v, a);
+		else fill_rect(u - 1, v - 1, 3, 3, rgba(89, 255, 164, a * (6 - i) / 6));
+	}
+	for (int i = 0; i < 7; ++i) {
+		int k = F.age - 49 - i * 4;
+		if (k < 0 || k >= 32) continue;
+		int u = x + (i * 13 + 4) % 31 - 15, v = y - 9 - k;
+		int alpha = (32 - k) * a / 32;
+		fill_rect(u - 1, v - 3, 3, 7, rgba(0, 105, 78, alpha));
+		fill_rect(u - 3, v - 1, 7, 3, rgba(0, 105, 78, alpha));
+		SDL_Color green = rgba(166, 255, 170, alpha);
+		fill_rect(u - 2, v, 5, 1, green);
+		fill_rect(u, v - 2, 1, 5, green);
 	}
 }
 
@@ -285,11 +344,7 @@ static void split_image(Sprite *s, int frame, int x, int y, int spread, const SD
 static void image_of(Sprite *s, int x, int y, int a, int spread, const SDL_Rect *clip) {
 	int n = sprite_frame_count(s, F.pose), frame = n ? F.frame / 5 % n : 0;
 	int old = gfx_obj_alpha;
-	if (F.path) {
-		/* The next copy takes the step before the player commits. */
-		gfx_obj_alpha = a / 2;
-		split_image(s, frame, x + F.path * 52, y - 26, F.pulse < 10 ? 3 : 1, clip);
-	} else if (F.later && F.scene == ECHO_TRACE && F.voice == ECHO_LIVE) {
+	if (F.later && F.scene == ECHO_TRACE && F.voice == ECHO_LIVE) {
 		/* A third answer. Leave a second, incomplete figure behind him. */
 		gfx_obj_alpha = a * 3 / 4;
 		split_image(s, frame, x + (F.x < F.px ? 22 : -22), y - 5, F.age < 18 ? 3 : 1, clip);
@@ -307,22 +362,32 @@ static void image_of(Sprite *s, int x, int y, int a, int spread, const SDL_Rect 
 	}
 }
 
-static void call(int x, int y, int a) {
-	bool lost = F.signal == ECHO_LOST;
-	int shade = lost ? 40 - F.age : F.age < 12 ? F.age * 3 : 36;
-	if (F.voice == ECHO_LIVE) shade = 36;
-	/* Leave the HP plate and the whole chat box at full brightness. */
-	SDL_Rect field[2] = { { P.core_x + 46, P.core_y, 194, 16 }, { P.core_x, P.core_y + 16, 240, 80 } };
-	fill_rects(field, 2, rgba(13, 9, 70, shade * 2));
-	if (F.path) {
-		branch(x, y, -1);
-		branch(x, y, 1);
+static int distortion(bool lost) {
+	if (lost) return F.age / 3;
+	if (F.call == CALL_OFFER) return F.pulse < 10 ? 3 : 1;
+	if (F.voice == ECHO_LIVE && F.scene == ECHO_TRACE && F.age < 24) return (24 - F.age) / 3;
+	return F.voice == ECHO_REPLAY && F.pulse < 8 ? 2 : 0;
+}
+
+/* His data falls through the split, one strip of the figure at a
+ * time. Its reverse after the fight is the last thing we see of him. */
+static void absorbed(Sprite *s, int x, int y, const SDL_Rect *clip) {
+	int mid = P.core_x + (F.x + F.px) / 2;
+	for (int i = 0; i < 8; ++i) {
+		int t = F.age - 5 * (7 - i);
+		if (t < 0) t = 0;
+		int u = x + (mid - x) * (t > 32 ? 32 : t) / 32;
+		int v = y + t * t / 44;
+		SDL_Rect band = { clip->x, v - 32 + 4 * i, clip->w, 4 };
+		if (!SDL_IntersectRect(&band, clip, &band)) continue;
+		gfx_clip(&band);
+		if (t < 32) sprite_draw_frame(s, F.pose, 0, u, v, false, t < 7 ? 0 : SPRITE_WHITE, FX_NO_SHADOW);
+		else fill_rect(u - 3, band.y, 6, 3, rgba(237, 130, 255, 242));
 	}
-	thread(x, y, a, F.asking || F.scene == ECHO_TOGETHER);
 }
 
 void director_draw_echo(void) {
-	if (!F.ready || D.town || D.warping || D.area_card) return;
+	if (ambush_active() || !F.ready || D.town || D.warping || D.area_card) return;
 	int cover = director_cover();
 	if (cover != COVER_NONE && !(cover == COVER_CHAT && F.y < 96 && talk_busy())) return;
 	Sprite *s = sprite_get(SPR_NPC, BN6_OW_MEGAMAN);
@@ -330,16 +395,16 @@ void director_draw_echo(void) {
 	int x = P.core_x + F.x, y = P.core_y + F.y, a = F.alpha;
 	SDL_Rect clip = { P.core_x, P.core_y, 240, cover == COVER_CHAT ? 96 : 160 };
 	gfx_clip(&clip);
-	bool lost = F.signal == ECHO_LOST;
-	bool cut = F.voice == ECHO_LIVE && F.scene == ECHO_TRACE;
-	if (lost) a = a * (40 - F.age) / 40;
-	if (cover == COVER_CHAT && (F.voice || F.asking || lost)) call(x, y, a);
-	int spread = 0;
-	if (lost) spread = F.age / 3;
-	else if (cut && F.age < 24) spread = (24 - F.age) / 3;
-	else if (F.voice == ECHO_REPLAY && F.pulse < 8) spread = 2;
+	bool lost = severed();
+	if (F.call == CALL_BREAK) {
+		absorbed(s, x, y, &clip);
+		gfx_clip(NULL);
+		return;
+	}
+	if (lost) a = a * remaining() / 256;
+	if (cover == COVER_CHAT && linked()) through(x, y, a);
 	projection(x, y, a);
 	if (F.scene == ECHO_TRACE && F.voice) remnant(x, y, a);
-	image_of(s, x, y, a, spread, &clip);
+	image_of(s, x, y, a, distortion(lost), &clip);
 	gfx_clip(NULL);
 }

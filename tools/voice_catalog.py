@@ -174,7 +174,7 @@ PLAIN = {'Narration', 'Screen'}
 
 # A box's mark (src/layer/text.c, speaker()): its speaker.
 MARKS = {'L': 'Lan', 'M': 'MegaMan', 'D': 'Dad', 'P': 'Mr.Prog', 'B': 'MegaMan', 'C': 'Chaud',
-         'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration'}
+         'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan'}
 # A call's face (src/layer/text.h): its speaker. FACE_NE and the like are
 # facings, not faces, and are not here.
 FACES = {'FACE_NONE': 'Narration', 'FACE_LAN': 'Lan', 'FACE_MAYL': 'Mayl', 'FACE_CHAUD': 'Chaud',

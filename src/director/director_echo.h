@@ -1,5 +1,5 @@
-/* The first act after a Nest. A checkpoint keeps the short trace and
- * the player's answer. The seed and ROM pool rebuild the encounters. */
+/* The first act after a Nest and the last loss. A checkpoint keeps
+ * the short trace, the signal and any HP lent on the other line. */
 #ifndef CW_DIRECTOR_ECHO_H
 #define CW_DIRECTOR_ECHO_H
 
@@ -11,36 +11,53 @@
 
 #define ECHO_STEPS 24
 typedef struct { int8_t x, y; uint8_t face; } EchoStep;
+typedef struct { uint16_t stage, hp; } EchoRescue;
 typedef struct {
 	int32_t depth;
 	uint16_t ticks;
 	uint8_t signal, count;
-	uint8_t met[2], face, reserved;
+	uint8_t met[2], face, defeated;   /* the visitor at the last crystal, formerly spare */
 	EchoStep step[ECHO_STEPS];
+	EchoRescue rescue;    /* appended to old notes, independent of the next recording */
 } EchoNote;
 
-enum { ECHO_NONE, ECHO_BROKEN, ECHO_ASK, ECHO_LOST, ECHO_FRONT, ECHO_GROUND };
+enum { ECHO_NONE, ECHO_BROKEN, ECHO_HEARD, ECHO_LOST, ECHO_FRONT, ECHO_GROUND };
 enum { ECHO_HIDDEN, ECHO_TRACE, ECHO_CLOSE, ECHO_TOGETHER, ECHO_STOP, ECHO_STEP, ECHO_CORE };
 
 enum { ECHO_QUIET, ECHO_REPLAY, ECHO_LIVE };
+/* The loan belongs to the current run. A second visit, a return from
+ * a side trip or CONTINUE must never pay either end twice. */
+enum { RESCUE_NONE, RESCUE_MISSED, RESCUE_TAKEN, RESCUE_SENT, RESCUE_SAVED, RESCUE_BEYOND, RESCUE_DUE, RESCUE_RETURNED, RESCUE_FREED };
+enum { CALL_NONE, CALL_OFFER, CALL_BREAK, CALL_SEND, CALL_STEP, CALL_RETURN };
 
 void echo_begin(void);
 void echo_encounter(Encounter *e);
+void echo_battle_start(void);
 void echo_battle_end(bool won);
 void echo_update(void);
 bool echo_pending(void);
 bool echo_core(void);
+bool echo_copied_face(void);
 int echo_signature(void);
 void echo_describe(FILE *f);
 void echo_field_begin(void);
-void echo_field_update(int scene, int voice, bool asking);
-int echo_field_path(void);
+void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, bool bright, int height);
+void echo_field_update(int scene, int voice, int call);
 bool echo_start_arrival(void);
 void echo_arrival_words(void);
 const char *echo_core_call(void);
 const char *echo_arrival(int beat, const char *front, const char *ground);
 const char *echo_received(const char *front, const char *ground);
-const char *echo_question(void);
 const char *echo_lost(void);
+
+bool rescue_saved(void);
+void rescue_begin(void);
+void rescue_battle_end(bool won);
+bool rescue_pending(void);
+int rescue_update(bool wait);
+void rescue_describe(FILE *f);
+const char *rescue_offer(const char *foe, int hp);
+const char *rescue_question(int hp, int amount);
+const char *rescue_response(int call, int loan, int gift);
 
 #endif

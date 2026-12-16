@@ -181,6 +181,6 @@ void director_describe(FILE *f) {
 		fprintf(f, "guardian %s %s\n",
 			guardian_met(D.objs.guardian.navi) || guardian_heard() || boss_cinematic() || boss_fighting() || boss_beaten() || boss_done() ||
 					getenv("CYBERWORLD_STATE_POS")
-				? guardian(D.objs.guardian.navi)->name : "???",
+				? guardian(boss_foe())->name : "???",
 			boss_done() ? "done" : boss_beaten() ? "beaten" : boss_fighting() ? "fighting" : "waiting");
 }

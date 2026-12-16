@@ -134,6 +134,7 @@ void emu_picture_draw(int x, int y) {
 	else if (!online_visit_away()) {
 		director_house_tv(px);
 		director_snow_steps(px, EMU_W, v);
+		director_echo_frame(px);
 	}
 	frame_part_end("picture: tint", tint_t);
 	/* (a liberation's dark panels, docs/game/liberation/) */

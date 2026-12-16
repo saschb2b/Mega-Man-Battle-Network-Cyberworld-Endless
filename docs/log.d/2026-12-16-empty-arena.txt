@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-16T15:12:54Z
+* **Update**: game/progression/structure.md (the voice the core kept), game/bosses/sequence.md (the empty arena, both bodies, HP and the release), engine/saves.md (the old maximum and the visitor at the crystal), code/director.md (the ambush), code/tests.md (the two battles and CONTINUE), devtools/scenarios.md (lastmax, ambush and ambushbody).

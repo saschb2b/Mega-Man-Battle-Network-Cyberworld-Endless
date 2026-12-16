@@ -83,9 +83,11 @@
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
 #define LAYER_COPY_TAKEN_FLAG   0x147B
-/* A normal layer can never also be a Glitch layer. Borrow its copy
- * flag during the recorded pages, then again for the escort question. */
+/* Only on normal layers, never on a Glitch layer. The first flag
+ * times the playback, then takes the answer. The second follows the
+ * speaker, who can change in the middle of either conversation. */
 #define LAYER_ECHO_FLAG         LAYER_COPY_WON_FLAG
+#define LAYER_ECHO_FACE_FLAG    LAYER_COPY_TAKEN_FLAG
 /* A tournament on the layer (docs/game/tournament.md): entered at its
  * Mr.Prog (the checkpoint taken then keeps it: a CONTINUE comes back into
  * it, round 1 again), and over, won or lost: one try. Cleared as a layer

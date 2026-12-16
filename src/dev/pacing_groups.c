@@ -322,7 +322,7 @@ static int arcs_apart_report(FILE *out) {
 	return apart;
 }
 
-/* Check the encounters the player will actually face on either answer,
+/* Check the encounters with the transmission intact and broken,
  * including the field, the single shared prize and the easy opening. */
 static int rebuild_over(const Rebuild *p, int beat, bool swap) {
 	Encounter e = { .biome = run.biome };

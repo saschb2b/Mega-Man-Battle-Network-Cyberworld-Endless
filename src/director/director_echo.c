@@ -4,9 +4,11 @@
 
 #include <string.h>
 
+#include "battle_floor.h"
 #include "bn6_battle_loop.h"
 #include "bn6_fields.h"
 #include "boss.h"
+#include "boss_stage.h"
 #include "cinema.h"
 #include "data.h"
 #include "director_save.h"
@@ -14,6 +16,7 @@
 #include "encounter.h"
 #include "flags.h"
 #include "group_pool.h"
+#include "liberation.h"
 #include "loot.h"
 #include "net.h"
 #include "save.h"
@@ -21,7 +24,7 @@
 #include "talk.h"
 
 static struct {
-	bool here, rebuilt, asking, playing;
+	bool here, rebuilt, playing, copied;
 	const char *opening;
 	int scene, beat, signature, voice;
 	Rebuild plan;
@@ -45,22 +48,27 @@ static bool prepare(void) {
 void echo_begin(void) {
 	memset(&E, 0, sizeof E);
 	echo_field_begin();
-	if (run.mode != RUN_ENDLESS || run.side_kind != LAYER_NORMAL || layer.dark || dive_battles() || profile_run_seeded()) return;
+	rescue_begin();
+	if (run.mode != RUN_ENDLESS || run.side_kind != LAYER_NORMAL || dive_battles() || profile_run_seeded()) return;
 	E.here = true;
 	int pos = (run.depth - 1) % CYCLE_LAYERS;
 	if (D.echo.count > ECHO_STEPS || D.echo.signal > ECHO_GROUND) D.echo = (EchoNote){ 0 };
 	if (D.echo.depth != run.depth) {
-		if (pos == 15 || pos == 16) D.echo = (EchoNote){ 0 };
+		if (pos == 15 || pos == 16) D.echo = (EchoNote){ .rescue = D.echo.rescue };
 		D.echo.ticks = 0;
+		D.echo.defeated = 0;
 		D.echo.depth = run.depth;
 		if (!pos) D.echo.signal = ECHO_NONE;
 	}
 	E.beat = pos;
-	if (pos < ARC_BEATS && run.depth > CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE))
+	/* A voice taken by the core cannot make the call home. A later
+	 * rebuild can still make another copy from a fresh walk. */
+	if (D.echo.rescue.stage == RESCUE_TAKEN && run.depth > profile.echo_depth) return;
+	if (!layer.dark && pos < ARC_BEATS && run.depth > CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE))
 		E.rebuilt = prepare();
 	if (E.rebuilt) E.scene = ECHO_TRACE + pos;
-	else if (profile.echo_depth && run.depth == profile.echo_depth) E.scene = ECHO_STOP;
-	else if (profile.echo_depth && run.depth == profile.echo_depth + 1) E.scene = ECHO_STEP;
+	else if (run.depth == profile.echo_depth) E.scene = ECHO_STOP;
+	else if (run.depth == profile.echo_depth + 1 && rescue_saved()) E.scene = ECHO_STEP;
 }
 
 int echo_signature(void) { return E.rebuilt ? E.signature : -1; }
@@ -97,69 +105,75 @@ static void transmission(void) {
 }
 
 void echo_encounter(Encounter *e) {
-	if (!E.rebuilt || D.battles || loot_groups_always || !loot_arc) return;
+	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || D.battles || loot_groups_always || !loot_arc) return;
 	group_rebuild_battle(&E.plan, D.echo.signal == ECHO_GROUND, E.beat, e);
 }
 
 /* Read the formation that started, including a battle owed at the exit,
  * before the director rolls another. A challenge can never answer it. */
 void echo_battle_end(bool won) {
-	if (!E.here || D.battles != 1) return;
+	if (!E.here || layer.dark) return;
+	rescue_battle_end(won);
+	if (D.battles != 1) return;
 	if (E.beat == 16 && D.next.nfoes == 2) {
 		for (int i = 0; i < 2; ++i) D.echo.met[i] = (uint8_t)D.next.foes[i].family;
 	}
-	if (!E.rebuilt || E.beat != ARC_ALONE || D.next.arc_beat != ARC_ALONE + 1 || !D.next.nobj) return;
+	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || E.beat != ARC_ALONE || D.next.arc_beat != ARC_ALONE + 1 || !D.next.nobj) return;
 	D.echo.ticks = 0;
-	D.echo.signal = won && emu_read16(BN6_BATTLE_FIND) ? ECHO_ASK : ECHO_BROKEN;
+	D.echo.signal = won && emu_read16(BN6_BATTLE_FIND) ? ECHO_HEARD : ECHO_BROKEN;
 }
 
-bool echo_pending(void) {
-	return E.rebuilt && E.beat == ARC_ALONE && (D.echo.signal == ECHO_ASK || D.echo.signal == ECHO_BROKEN);
+static bool call_due(void) {
+	return E.rebuilt && E.beat == ARC_ALONE && (D.echo.signal == ECHO_HEARD || D.echo.signal == ECHO_BROKEN);
 }
 
-/* The question defaults to No. Keep it due until its chat closes, so a
- * quit during it resumes before the question and asks again. */
+bool echo_pending(void) { return call_due() || (E.here && rescue_pending()); }
+
+/* The two warn each other. When the signal gets through he can cover
+ * MegaMan's side. The first fight already decided whether he heard. */
 static void answer(void) {
-	if (E.asking) {
-		if (talk_busy()) return;
-		D.echo.signal = flag_get(LAYER_ECHO_FLAG) ? ECHO_GROUND : ECHO_FRONT;
-		flag_clear(LAYER_ECHO_FLAG);
-		D.echo.ticks = 0;
-		E.asking = false;
-		return;
-	}
-	if (!echo_pending()) return;
 	if (emu_battle_forcing() || !talk_due_now()) return;
-	if (D.echo.signal == ECHO_BROKEN) {
-		if (talk_start(echo_lost(), FACE_MEGAMAN)) D.echo.signal = ECHO_LOST;
-		return;
+	bool heard = D.echo.signal == ECHO_HEARD;
+	if (talk_start(heard ? echo_received(E.front, E.ground) : echo_lost(), FACE_MEGAMAN)) {
+		D.echo.signal = heard ? ECHO_GROUND : ECHO_LOST;
+		D.echo.ticks = 0;
 	}
-	flag_clear(LAYER_ECHO_FLAG);
-	E.asking = talk_ask(echo_received(E.front, E.ground), FACE_MEGAMAN, echo_question(), LAYER_ECHO_FLAG);
 }
 
 bool echo_core(void) {
-	return E.here && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
+	return E.here && D.echo.rescue.stage != RESCUE_TAKEN && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
 }
 
+bool echo_copied_face(void) { return E.copied || ambush_face(); }
+
 void echo_update(void) {
-	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic()) return;
+	E.copied = false;
+	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic() || lib_on()) return;
 	transmission();
-	if (E.rebuilt && E.beat == ARC_ALONE) answer();
+	if (call_due()) answer();
 	if (E.scene != ECHO_CORE && echo_core() && boss_done() && !D.after_call) {
 		E.scene = ECHO_CORE;
 		D.echo.ticks = 0;
 	}
-	echo_field_update(E.scene, E.voice, E.asking);
+	/* Let the first meeting finish first. A dark layer gives the player
+	 * back after the mission. On a Nest the rescue precedes its guardian. */
+	bool wait = D.beat[0] || (D.after_call && boss_done()) || (E.scene == ECHO_TRACE && floor_owed());
+	int call = rescue_update(wait);
+	/* A recording from home plays both sides of the call. When Lan
+	 * gets through to the other MegaMan, only his replies are copies. */
+	if (talk_busy() && (E.rebuilt || E.scene == ECHO_CORE || call))
+		E.copied = (E.scene == ECHO_TRACE && E.voice == ECHO_REPLAY) || flag_get(LAYER_ECHO_FACE_FLAG);
+	echo_field_update(E.scene, E.voice, call);
 }
 
 void echo_describe(FILE *f) {
 	static const char *const scene[] = { "none", "trace", "near", "together", "stop", "step", "core" };
-	static const char *const signal[] = { "none", "broken", "ask", "lost", "front", "ground" };
+	static const char *const signal[] = { "none", "broken", "heard", "lost", "front", "ground" };
 	if (!E.here || D.town) return;
 	fprintf(f, "echo %s\nechosteps %d\nechosignal %s\n", scene[E.scene], D.echo.count, signal[D.echo.signal]);
 	static const char *const voice[] = { "none", "recorded", "live" };
-	int path = echo_field_path();
-	fprintf(f, "echovoice %s\nechopath %s\n", voice[E.voice], path < 0 ? "left" : path > 0 ? "right" : "none");
+	fprintf(f, "echovoice %s\n", voice[E.voice]);
+	rescue_describe(f);
+	fprintf(f, "echoface %s\n", E.copied ? "copy" : "normal");
 	if (E.rebuilt) fprintf(f, "echoescorts %s / %s\n", E.front, E.ground);
 }

@@ -4,6 +4,7 @@
 #define CW_BOSS_STAGE_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 
 enum {
@@ -23,5 +24,25 @@ void boss_stage_frame(int phase, int t);
 void boss_stage_draw(int chat_top, int bar);
 void boss_stage_gate(bool shut);
 void boss_stage_describe(FILE *f);
+
+/* The guardian whose place the core took. Uses the same stage, door
+ * checkpoint, battle and crystal as the area's usual guardian. */
+enum { AMBUSH_LAND = 144, AMBUSH_RELEASE = 90 };
+void ambush_reset(void);
+int ambush_resume(int navi);
+bool ambush_wait(void);
+bool ambush_active(void);
+bool ambush_dark(void);
+bool ambush_face(void);
+bool ambush_corrupt(void);
+int ambush_hp(int scheduled);
+bool ambush_enter(int t, bool there);
+bool ambush_speak(bool final);
+void ambush_stage(int phase, int t);
+void ambush_describe(FILE *f);
+void ambush_picture(uint32_t *pixels);
+void ambush_draw(int chat_top, int bar);
+void ambush_title(int depth);
+const char *ambush_words(bool final, const char *host);
 
 #endif
