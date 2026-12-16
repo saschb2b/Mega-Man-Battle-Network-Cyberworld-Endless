@@ -73,6 +73,7 @@ void den_pond_draw(int u, int v, const Anim *toy, const Anim *glint) {
 		sprite_draw_frame(sprite_get(SPR_VIRUS, CASTLE), BN6_BLADE_IDLE, den.phase / 7 % 4, x - 35, y + 9 - dy, false, 0, FX_HALF);
 	if (profile.keepsakes & 16)
 		sprite_draw_frame(sprite_get(SPR_VIRUS, SCHOOL), BN6_FISH_SIGHT, den.phase / 5 % 2, x + 27, y - 2 - dy, false, 0, FX_HALF);
+	den_trip_keepsakes(x, y, dy);
 }
 
 void den_pond_hints(int x, int y) {

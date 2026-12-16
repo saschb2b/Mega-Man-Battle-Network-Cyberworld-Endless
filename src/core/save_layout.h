@@ -29,7 +29,8 @@ _Static_assert(offsetof(Profile, growth) == 3208 && sizeof(PartnerGrowth) == 5, 
 _Static_assert(offsetof(Profile, dig_best) == 3358 && offsetof(Profile, rally_best) == 3360, "Den records moved");
 _Static_assert(offsetof(Profile, snow_year) == 3362, "Profile.snow_year save offset changed");
 _Static_assert(offsetof(Profile, story_best) == 3364 && offsetof(Profile, story_round) == 3370, "Story games moved");
-_Static_assert(sizeof(Profile) == 3376, "Profile save size changed");
+_Static_assert(offsetof(Profile, trip_best) == 3376 && offsetof(Profile, trip_round) == 3382, "Den trips moved");
+_Static_assert(sizeof(Profile) == 3388, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

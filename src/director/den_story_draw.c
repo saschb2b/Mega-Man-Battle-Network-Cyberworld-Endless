@@ -22,6 +22,8 @@ static void scenery(const DenGame *g, int x, int y) {
 	static SDL_Texture *tex;
 	static int lost;
 	int area = g->ai == MANOR ? BIOME_GRAVEYARD : g->ai == CASTLE ? BIOME_SKY : BIOME_AQUARIUM_COMP;
+	if (g->ai == PINBALL) area = BIOME_JUDGE_COMP;
+	if (g->ai == LUNCH) area = BIOME_ROBOT_COMP;
 	int id = biome_backdrop(area, 0);
 	if (b.id != id) backdrop_load(&b, id);
 	if (!tex || lost != P.textures_lost) {
@@ -341,7 +343,9 @@ void den_story_picture(const DenGame *g, int x, int y) {
 	scenery(g, x, y);
 	if (g->ai == MANOR) manor(g, x, y);
 	else if (g->ai == CASTLE) castle(g, x, y);
-	else school(g, x, y);
+	else if (g->ai == SCHOOL) school(g, x, y);
+	else if (g->ai == PINBALL) den_pin_picture(g, x, y);
+	else den_trip_picture(g, x, y);
 	if (g->finish < AGAIN) tally(g, x, y);
 	if (g->finish) award(g, x, y);
 }

@@ -31,8 +31,14 @@ static void serve(void) {
 static uint16_t *best_score(int ai) {
 	if (ai == DIG) return &profile.dig_best;
 	if (ai == RALLY) return &profile.rally_best;
-	int i = den_host_index(ai) - GARDEN_GAMES;
-	return i >= 0 ? &profile.story_best[i] : NULL;
+	int i = den_host_index(ai);
+	if (i >= TRIP_FIRST) return &profile.trip_best[i - TRIP_FIRST];
+	return i >= GARDEN_GAMES ? &profile.story_best[i - GARDEN_GAMES] : NULL;
+}
+
+static uint16_t *deal_number(int i) {
+	if (i >= TRIP_FIRST) return &profile.trip_round[i - TRIP_FIRST];
+	return &profile.story_round[i - GARDEN_GAMES];
 }
 
 int den_game_best(int ai) {
@@ -47,10 +53,10 @@ static void start(int ai, bool replay) {
 	if (ai == RALLY) serve();
 	anim_play(&G.host, sprite_get(SPR_VIRUS, ai), 0);
 	anim_play(&G.gem, sprite_get(SPR_OBJECT, 2), 0);
-	int i = den_host_index(ai) - GARDEN_GAMES;
-	if (i >= 0) {
+	int i = den_host_index(ai);
+	if (i >= GARDEN_GAMES) {
 		G.phase = replay ? 0 : -WIPE;
-		G.round = profile.story_round[i];
+		G.round = *deal_number(i);
 		den_story_start(&G);
 	}
 	audio_sfx(replay ? SFX_CONFIRM : SFX_CUSTOM_OPEN);
@@ -80,7 +86,7 @@ static void finish(void) {
 	G.record = G.points > *best;
 	if (G.record) *best = (uint16_t)G.points;
 	int index = den_host_index(G.ai);
-	if (index >= GARDEN_GAMES) ++profile.story_round[index - GARDEN_GAMES];
+	if (index >= GARDEN_GAMES) ++*deal_number(index);
 	uint8_t bit = (uint8_t)(1u << index);
 	bool fresh = !(profile.keepsakes & bit);
 	profile.keepsakes |= bit;
@@ -211,7 +217,8 @@ static void rally(uint32_t now) {
 	if (G.elapsed == RALLY_TIME && !G.shot) finish();
 }
 
-void den_game_keys(uint32_t now) {
+void den_game_keys(uint32_t keys) {
+	uint32_t now = keys & ~den.was;
 	if (G.close) {
 		if (++G.close >= WIPE) leave();
 		return;
@@ -231,7 +238,7 @@ void den_game_keys(uint32_t now) {
 	}
 	if (G.ai == DIG) dig(now);
 	else if (G.ai == RALLY) rally(now);
-	else if (!G.finish && den_story_play(&G, now)) finish();
+	else if (!G.finish && den_story_play(&G, now, keys)) finish();
 }
 
 void den_game_draw(int x, int y) { den_game_picture(&G, x, y); }

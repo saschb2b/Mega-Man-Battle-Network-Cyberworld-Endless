@@ -153,7 +153,7 @@ static void team_tick(void) {
 
 void director_den_keys(uint32_t keys) {
 	if (den.game) {
-		den_game_keys(keys & ~den.was);
+		den_game_keys(keys);
 		den.was = keys;
 		return;
 	}
