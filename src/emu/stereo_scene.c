@@ -12,8 +12,8 @@
 #include "devtools.h"
 #include "director.h"
 #include "emu.h"
-#include "gba_layers.h"
 #include "forms_screen.h"
+#include "gba_layers.h"
 #include "jukebox.h"
 #include "lcd_frame.h"
 #include "library.h"
@@ -333,8 +333,10 @@ void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags) {
  * replaces it must never inherit that mask, even on its first frame or
  * as ROUTE parts (issue #1217). Ask at draw time, without reading RAM. */
 static bool screen_over(void) {
-	return director_pick_shown() || director_fork_visible() || director_map_over() ||
-		director_den_shown() || director_spar_shown() || director_lab_shown() ||
+	int dx, dy;
+	cinema_offset(&dx, &dy);
+	return dx || dy || director_pick_shown() || director_fork_visible() || director_map_over() ||
+		director_den_shown() || director_spar_shown() || director_lab_shown() || director_lab_loading() ||
 		cinema_busy() || netpass_screen_shown() || jukebox_shown() || library_shown() ||
 		forms_screen_shown() || looks_screen_shown() || options_shown() || devtools_open() || P.quit_prompt;
 }

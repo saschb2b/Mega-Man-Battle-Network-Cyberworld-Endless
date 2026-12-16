@@ -395,14 +395,19 @@ static void battle_obj(unsigned n, unsigned x, unsigned y, unsigned size, unsign
 /* Issue #1218. Two tall enemies in one column, each assembled from
  * several sprites. A head can overlap the other one's feet and HP. */
 static void test_battle_column(void) {
-	static uint8_t mask[STEREO_N];
-	GbaVideo v = { vram, oam, io, NULL };
+	static uint8_t mask[STEREO_N], pal[0x400];
+	static uint32_t under[STEREO_W * STEREO_BATTLE_FLOOR_MAX], patch[STEREO_W * STEREO_BATTLE_PATCH_H];
+	GbaVideo v = { vram, oam, io, pal };
 	StereoFlat flat;
 	StereoBodies bodies;
-	StereoObjects objects;
+	StereoBattle b;
 	memset(vram, 0, sizeof vram);
 	memset(io, 0, sizeof io);
 	put16(io, 0, 0x1640);
+	put16(io, 0x0A, 3);
+	put16(io, 0x0C, 2);
+	put16(pal, 0x200 + 17 * 2, 0x001F);
+	CHECK(stereo_battle_read(&v, &b), "battle: stacked enemies have a stage");
 	for (unsigned n = 0; n < GBA_OBJS; ++n) put16(oam, n * 8, 0x0200);
 	memset(vram + 0x10000, 0x21, 32 * 32);
 	memset(vram + 0x10400, 0x33, 32 * 8);
@@ -414,13 +419,61 @@ static void test_battle_column(void) {
 		battle_obj(4 + 3 * i, 198, (feet - 48) | (1u << 14), 2, 1, 24);
 		battle_obj(8 + i, 203, (feet - 10) | (1u << 14), 2, 1, 32);
 	}
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &b.objects);
 	CHECK(bodies.n == 2, "battle: two tall viruses in one column (got %d)", bodies.n);
+	if (bodies.n != 2) return;
 	for (int i = 0; i < bodies.n; ++i) {
 		const StereoBox *box = &bodies.box[i];
 		CHECK(box->y0 == 75 - 24 * i && box->y1 == 139 - 24 * i && box->ground == 121 - 24 * i,
 			"battle: head to HP on its own row (%d..%d on %d)", box->y0, box->y1, box->ground);
 	}
+	stereo_battle_patch(&v, mask, &bodies, &b, patch, under);
+	/* The back enemy's plate at (210,100) masks the one in front.
+	 * Moving it must reveal the front enemy's own palette colour. */
+	CHECK(mask[100 * STEREO_W + 210] == (bodies.mark[1] | STEREO_PLATE_BIT), "battle: back HP covers the front body");
+	bool recovered = false;
+	for (int i = 0; i < b.patches; ++i) {
+		const StereoPatch *a = &b.patch[i];
+		CHECK(a->box.y1 - a->box.y0 <= STEREO_BATTLE_PATCH_H && a->left + a->box.x1 - a->box.x0 <= STEREO_W,
+			"battle: each hidden slice fits in the spare texture rows");
+		if (a->mark != bodies.mark[0] || a->box.x0 > 210 || a->box.x1 <= 210 || a->box.y0 > 100 || a->box.y1 <= 100) continue;
+		recovered = patch[(100 - a->box.y0) * STEREO_W + a->left + 210 - a->box.x0] == 0xFF0000FFu;
+	}
+	CHECK(recovered, "battle: moving the back HP reveals the covered enemy");
+	StereoBodyPlace pl[STEREO_PLACES];
+	int count;
+	stereo_battle_bodies(&bodies, &b, STEREO_BATTLE_PERSP, 10.0f, pl, &count);
+	CHECK(count == 4 + b.patches && pl[count - 1].mark == (bodies.mark[1] | STEREO_PLATE_BIT) &&
+		pl[count - 2].mark == (bodies.mark[0] | STEREO_PLATE_BIT) && pl[count - 1].scale == pl[0].scale &&
+		pl[count - 1].shift == pl[0].shift, "battle: both HP plates drawn last at their own depths");
+}
+
+/* During a shake a run of eight screen pixels can cross a tile boundary
+ * before the first obscured pixel. A flat window is no part of the floor. */
+static void test_battle_scroll(void) {
+	static uint8_t mask[STEREO_N], pal[0x400];
+	static uint32_t under[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	GbaVideo v = { vram, oam, io, pal };
+	StereoBattle b;
+	StereoFlat flat;
+	StereoBodies bodies;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	put16(io, 0, 0x0700);
+	put16(io, 0x08, 28u << 8);
+	put16(io, 0x0A, (29u << 8) | 3u);
+	put16(io, 0x0C, (30u << 8) | 2u);
+	put16(io, 0x18, 3u);
+	memset(vram + 32, 0x11, 32);
+	put16(pal, 2, 0x03E0);
+	put16(vram, 28u * 0x800u + 9 * 64 + 4, 1);
+	put16(vram, 30u * 0x800u + 9 * 64 + 2, 1);
+	CHECK(stereo_battle_read(&v, &b), "battle: horizontal shake keeps the stage");
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &b.objects);
+	CHECK(mask[72 * STEREO_W + 16] == STEREO_HUD, "battle: HUD kept off the tilted surface without any sprites");
+	mask[72 * STEREO_W + 7] = STEREO_SPRITE;
+	stereo_battle_under(&v, &b, mask, under);
+	CHECK(under[7] == 0xFF00FF00u && !under[16], "battle: scrolled surface under a sprite and a window matches BG2");
 }
 
 /* Issues #1216 and #1218. An effect enclosing a Navi, an attack passing
@@ -648,5 +701,6 @@ int test_stereo(void) {
 	test_battle_contact();
 	test_battle_overlap();
 	test_battle_column();
+	test_battle_scroll();
 	return failures;
 }

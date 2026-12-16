@@ -392,8 +392,8 @@ static int plate_at_feet(const BattleGroups *g, int n) {
 	return best;
 }
 
-/* Whether two touching groups of one palette bank are one body: always,
- * but where they end a row apart and each stands on a plate of its own
+/* For pieces without a repeated pose, separate neighbours when
+ * they end a row apart and each stands on a plate of its own
  * (two of a virus family in one column). A Navi is drawn in stacked
  * sprites of one bank, his head's ending a panel's height over his feet:
  * the old rule, two tall groups ending 16 rows apart kept apart, cut
@@ -612,14 +612,20 @@ void stereo_sprites(const GbaVideo *v, int hud_rows, const StereoFlat *flat, uin
 /* A HUD cell contains the already composited picture. It cannot
  * supply the surface of a panel that tilts out from behind it. */
 static void mask_hud(const StereoFlat *flat, uint8_t *mask) {
-	for (int y = 0; y < STEREO_H; ++y) {
-		StereoRow r;
-		stereo_row(flat, y, &r);
-		for (int i = 0; i < r.n; ++i) {
-			if (!r.flat[i]) continue;
-			int end = i + 1 < r.n ? r.x[i + 1] : STEREO_W;
-			memset(mask + y * STEREO_W + r.x[i], STEREO_HUD, (size_t)(end - r.x[i]));
+	for (int cy = 0; cy < CELLS_Y; ++cy)
+		for (int x = 0; x < CELLS_X; ) {
+			if (!flat->cell[cy][x]) { ++x; continue; }
+			int start = x;
+			while (x < CELLS_X && flat->cell[cy][x]) ++x;
+			for (int y = cy * 8; y < (cy + 1) * 8; ++y)
+				memset(mask + y * STEREO_W + start * 8, STEREO_HUD, (size_t)(x - start) * 8);
 		}
+	for (int i = 0; i < flat->nrects; ++i) {
+		int x0 = flat->rect[i].x0 < 0 ? 0 : flat->rect[i].x0;
+		int x1 = flat->rect[i].x1 > STEREO_W ? STEREO_W : flat->rect[i].x1;
+		int y0 = flat->rect[i].y0 < 0 ? 0 : flat->rect[i].y0;
+		for (int y = y0; y < flat->rect[i].y1 && y < STEREO_H; ++y)
+			memset(mask + y * STEREO_W + x0, STEREO_HUD, (size_t)(x1 - x0));
 	}
 }
 

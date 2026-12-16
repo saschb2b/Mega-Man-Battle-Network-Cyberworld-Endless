@@ -5,6 +5,15 @@ description: "Options' Display's 3D depth on the 3DS (on by default, `depth_3d` 
 tags: [engine, display, options, 3ds]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:36:11Z }
 sources:
+  - id: charge
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1216"
+    title: "pvanstra's second MegaMan behind the charging buster"
+  - id: chip-order
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1217"
+    title: "pvanstra's split CHIP ORDER heading"
+  - id: battle-overlap
+    resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1218"
+    title: "pvanstra's photographs of overlapping viruses and HP in Custom and PAUSE"
   - id: ground-contact
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1158"
     title: "pvanstra's report of ground viruses floating above their shadows on a New 3DS"
@@ -58,16 +67,22 @@ So the picture is three kinds of thing, each at a depth of its own:
 | The HUD's sprites: priority 0-1 sprites in the HP/PET corner (`0..48`, `0..36`), sprites in an open chat box's rows, priority 0-1 sprites and the priority-2 Emotion Window in a battle's top 40 rows (so jumping enemies like Quaker stay 3D bodies), and priority 0-1 sprites over flat HUD cells (the Custom screen's cursor and buttons, chat portraits) | Flat, at the screen, trimmed to their opaque pixel bounds and merged by row band; sprites already covered by flat cells add no extra rects |
 | BG0's tiles (the chat's text) and those of a BG3 in front of the map's backgrounds (a battle's Custom screen) | Flat, at the screen, each 8x8 cell of the frame with a pixel of theirs |
 
-In town and Lan's HP the background stays the map's (BG3 there may be a
-part of the room), so the map and what stands on it go back, and the
-background with them. The kinds of scene are depth lighting's
-(`voxel_scene_kind`): a net layer, another map (the town, Lan's HP) and a
-battle are in depth — including while a dialogue box or a battle's Custom
-screen is open (issues #1089, #1090); a menu, a battle beginning, a
-liberation's board, a visit to another's Square, and a screen whose HUD
-backgrounds cover two thirds of it or more (a battle's result screen) stay
-flat in both eyes. Standing sprites wholly behind flat HUD are dropped and
-partially occluded ones clip cleanly so they never lift HUD pixels into 3D.
+In town and Lan's HP the background stays with the map. A net layer,
+another map and a battle keep their depth during dialogue and chip
+selection (issues #1089 and #1090). A menu, a liberation board and a
+visit to another Square stay flat. HUD backgrounds covering two thirds
+of the picture make a map flat. A battle uses a higher threshold so
+the stage still shows around the Result window.
+
+An engine screen can hold the core on the last frame of a map. Its
+sprite mask cut through the O in CHIP ORDER while choosing from
+ProtoMan's folder (#1217). `stereo_scene_frame` checks what covers the
+picture at draw time, including the first frame of a pick, the closing
+halves of ROUTE, the Battle Lab while its field loads, the Den, the
+map panel, the PET's own screens drawn by the engine, Options and the
+quit question. Both eyes see the same canvas until the screen clears.
+A card or a jolt that moves the whole picture off its mask also draws
+flat. None of these checks reads the running core.
 
 ## Falling snow
 
@@ -111,12 +126,12 @@ pixel's part; `src/core/present_3ds.c` draws the eyes.
    last). Row bands of identical flat spans (`Present3dsBand`) are
    precomputed once whenever `flat` changes rather than rescanned on every
    frame.
-2. **Each pixel's part in its alpha.** The picture is turned into the
+2. **Each map pixel's part in its alpha.** The picture is turned into the
    3DS's texture order a pixel at a time already; in 3D each pixel's
    alpha says its part: a standing sprite's 0xFF, the moving
    background's 0x00, the map's 0x80. What the engine draws over the
    picture on the canvas lands at 0xFF.
-3. **Each eye on the GPU, in layers.** The canvas's picture is the GPU's
+3. **Each eye on the GPU on a map.** The canvas's picture is the GPU's
    texture; each eye is drawn from it with replacing blending (the
    alpha the GPU tests, not one it blends by):
    - the background (an alpha test passing at or under 0x40, `GPU_LEQUAL`,
@@ -176,37 +191,50 @@ shearing to a true 3D perspective stage:
   drawn behind everything at depth `0.78..1.00` (with `BLDCNT`/`BLDY` fade
   tints). Broken-panel holes on BG2 naturally reveal the scrolling BG1
   through the floor.
-- **The 6x3 floor** is assembled into unused rows `160..255` of the 256x256
-  top-screen texture (keeping the live frame's lying shadows and blended
-  effects, alpha `0` on BG1 holes, and clean BG2 pixels substituted under
-  standing sprites so no sprite ghost stays on the floor). The top surface
-  draws through a single projective homography (`C2D_ViewRestore`, back row
-  narrowing to `1 / (1 + 0.22 * slider)`, depth `0..0.65`) while the front
-  lip stays vertical at depth `0`.
-- **Standing bodies** (Navis, viruses, attacks) sort back-to-front by feet
-  row and project upright onto their feet's foreshortened position and scale
-  on the tilted stage; a small chip stack hovering over a taller Navi
-  inherits the Navi's ground row so it stays aligned across all three rows.
-  When the top HUD (such as the Emotion Window on the top-left tile) hides
-  the upper slice of a standing sprite on the 2D framebuffer, the occluded
-  slice is reconstructed from OAM VRAM/palette into rows `238..255` of `tex`
-  and projected seamlessly above the visible body so it is never sliced off
-  below the HUD. Battle sprites are grouped per object and tagged with row
-  parity (even rows 0/2 at alpha `0x00`, nothing to lift at `0x80`, odd
-  middle row 1 at `0xF0`, exact GBA OAM priority), so an attack crossing an
-  adjacent row never merges into or ghosts onto a Navi behind it. A group
-  is the touching sprites of one palette bank, all of them: a Navi is drawn
-  in stacked sprites of one bank, and the first rule, two tall groups whose
-  last rows lay 16 or more apart kept apart, cut CircusMan in two and drew
-  Gunner's head a row deeper than his feet (issue #1122). Two of one bank
-  are kept apart only where each stands on an HP plate of its own a row
-  apart (three Mettaurs in one column): BN6 draws an enemy's HP digits in
-  palette bank 14, a plate of at most 16 rows just below its feet
-  (OAM dumps of three battles: CircusMan, three Mettaurs, Champy and
-  Gunner; `0:dump` in [a battle on demand](../devtools/battle-on-demand.md)).
-  Then each short group joins the nearest tall body over it: an HP plate up
-  to 20 rows under its last (Champy's ended 18 below him) and a gap of 4
-  between, a chip stack touching it.
+- **The 6x3 floor** occupies rows `160..237` of the 256x256 top-screen
+  texture. It keeps shadows and blended panel effects from the live
+  picture. It uses clean BG2 pixels under bodies, banners and flat HUD,
+  with holes open to BG1. During a shake, a screen tile can straddle two
+  BG2 tiles. The decoder changes tile at the boundary even when the first
+  covered pixel comes later. The top surface draws through a single
+  projective transform (`C2D_ViewRestore`, back row narrowing to
+  `1 / (1 + 0.22 * slider)`, depth `0..0.65`). The front lip stays
+  vertical at the screen.
+- **Standing bodies** sort from back to front by their projected scale.
+  A chip stack over a Navi inherits his depth. The mask gives each
+  body a separate number. The old two numbers, shared by alternate
+  rows and reduced to one during a banner, let the transparent middle
+  of a charge draw a second MegaMan and one virus draw part of another
+  (#1216 and #1218). `gba_obj_pixels` paints back to front by sprite
+  priority, earlier OAM entries winning ties. Each box draws only its
+  own pixels. The GPU tests the exact number with a nearest sampler
+  on the same texture. Filtering between two numbers could give the
+  number of a third body.
+- **Which parts belong together.** Touching sprites of one palette bank
+  join. A rule splitting tall groups ending 16 rows apart cut CircusMan
+  in two and Gunner's head off (#1122). Separate HP plates at the feet
+  distinguish neighbours. For a repeated pose, matching tiles, bank,
+  size and column one or two panel rows apart distinguish even the
+  pieces that overlap the other enemy. With Gunners at (6, 1) and (6, 2) and
+  a Mettaur at (6, 3), Custom's OAM held nine matching pieces per
+  Gunner, 24 pixels apart, with the shadows centred at 97 and 121.
+  The digits in bank 14 sit in the right part of a plate up to 16
+  pixels high. Favour the body centred over those digits when two
+  reach the plate. Allow up to 20 rows below the body's bottom and
+  a gap of four (Champy's plate ended 18 below him). Checked against
+  the OAM of CircusMan, three Mettaurs, Champy and Gunner in
+  [a battle on demand](../devtools/battle-on-demand.md).
+- **What one eye sees behind another sprite.** An HP number can cover
+  the next virus's helmet in the flat picture. Moving the two apart
+  would leave a hole the shape of the number. `stereo_battle_patch`
+  recovers covered pixels of overlapping bodies, including under
+  banners and the top HUD, from the current sprite tiles and palette.
+  It borrows the floor buffer before BG2 is decoded. Up to twelve slices
+  fit side by side in rows `238..255`, the strip already used for a chip
+  stack behind the Emotion Window. Each slice uses its body's exact
+  transform and draws with it. If space runs out, remaining slices
+  are skipped. The HP plates draw over the bodies, each with its
+  enemy's scale and depth.
 - **Ground contact** works the same on both sides of the field, as in
   pvanstra's mockup for #1158. A body stands upright at the depth and
   scale of its shadow's centre. Using the last row of the group's box,
@@ -222,33 +250,36 @@ shearing to a true 3D perspective stage:
   appearing before the digits, a shadow in the same sprite group counts
   if its centre falls within the bottom 20 rows of the body. Without a
   match the usual projection still applies.
-- **What the engine draws over a battle** (a duel's times under the Custom
-  gauge, the Real-Op HUD) is in none of those layers: the sky is BG1's,
-  the floor rows 160+ made before the engine draws, and a body takes only
-  its own marks, so in 3D ProtoMan's race showed no time (issue #1124).
-  The engine's drawing changes a pixel's alpha (an opaque one to `0xFF`, a
-  blended one to a mix), so the canvas's upload (`canvas_upload_battle`)
-  finds each pixel whose alpha is none of the battle's three marks, marks
-  it as nothing to lift and its 8x8 cell flat, and those cells are drawn
-  flat at the screen over the stage, as the HUD's are. A fade over the
-  whole canvas makes every cell flat: the picture as BN6 draws it.
+  With MegaMan charging at (2, 2) in the same battle, the sparks
+  included four 32x32 pieces in another bank around MegaMan's
+  chest. The 64x64 group takes the shadow just below its centre, even
+  if the left edge clips the effect or the Navi blinks out.
+- **What the engine draws over a battle.** The canvas starts with
+  alpha `0x80`. Writing a timer, a Real-Op control or a fade changes it.
+  At upload, `canvas_upload_battle` gives those pixels the same mark
+  as a priority-0 banner, and the untouched ones their original mask.
+  A single flat pass draws the marked pixels over the stage. ProtoMan's
+  times (#1124) stay at the screen without taking the rest of each
+  8x8 cell with them.
 - **Custom screen and Battle Result continuity:** `stereo_battle_read`
   accepts vertical shifts up to 20 px (covering the Custom screen's `-15 px`
   `BG2VOFS` shift and slide-in/out), and battle mode only switches to
   whole-flat past 90% HUD coverage, so both the Custom screen and the
   centered Result window float flat at depth `0` over the live 3D stage.
-- **Priority-0 battle banners** (`BATTLE START!`, `ENEMY DELETED!`) carry
-  alpha `0x00` (the bodies beside them `0xF0`) and draw flat over bodies; HUD bands (HP, Custom bar, Emotion
-  window, bottom-left chip name) draw flat last with `C2D_ViewReset()` after
-  disabling alpha test to work around PICA200's 3-body-batch flat-pass drop.
+- **The flat HUD** (HP, Custom bar, Emotion Window, chip name)
+  draws with alpha test off and `C2D_ViewReset()` after the bodies.
+  The reset works around the PICA200 dropping the flat pass after
+  a batch of three bodies. The marked banner pass follows it.
 
 ## A look on a computer
 
 `CYBERWORLD_STEREO_SHOT=FRAME:PATH` saves that frame's two eyes side by
-side (the left, then the right, at 2x, the slider at its top) on any
-build, drawn as the 3DS's GPU draws them (`stereo_compose`, the same
-layers in the same order, each pixel's part from mGBA's tags and the
-standing sprites; nearest where the 3DS scales smoothly). Two eyes side
+side (left then right, at 2x, the slider at its top). The desktop
+capture reads the completed canvas, including screens drawn over the
+game. In a battle it builds the floor from the picture before the
+engine drew, and holds the changed pixels flat. The software drawing
+uses nearest sampling throughout. The 3DS can smooth the floor,
+background and HUD at its fractional scale. Two eyes side
 by side, or the pair flicked between, show the depth without a 3D
 screen ([headless captures](../devtools/headless-shot.md)). On a layer of
 2026-11-15 the pair parted the background by 10 of the frame's pixels,
@@ -272,7 +303,9 @@ maps' cells in place and marks the standing sprites' pixels (a few
 thousand), and sets each pixel's alpha as it already turns the picture
 into the texture; the GPU draws each eye's picture three times (the
 background twice, the map once) and each body's box once, with a few
-quads for the HUD's spans and the gaps beside them. A screen of BN6's
+quads for the HUD's spans and the gaps beside them. A battle adds
+the plates, any recovered slices and at most one banner pass per eye.
+A screen of BN6's
 menus drawn flat costs one quad an eye. `frame_log`'s line on the 3DS
 says whether it holds 60 frames a second ([Frame
 log](../devtools/frame-log.md)).
@@ -316,5 +349,10 @@ the rule before it). For #1158 both eyes project the point at the
 shadow's centre to the same place on the body and floor on all three
 rows, including a taller shadow. A missing shadow leaves the next row's
 alone. Both sides keep their footing with no HP digits in the picture.
-`build.py 3ds` builds it; `CYBERWORLD_STEREO_SHOT` was looked over on a
-layer and in a battle (above).
+The tests for #1216 and #1218 cover all three charging rows, the
+winning pixel at a crossing, a stacked pair of tall enemies, the colour
+behind a displaced HP number and a shaken panel. Full-depth desktop
+captures on 2026-12-16 included the five Gregar Crosses, two and three
+Gunners in a column, PAUSE and the duel clock. At seed 15, depth 2,
+`--dev quiet,duels=1 --talk official:700`, the chip order capture
+at frame 1130 showed identical eyes (#1217).

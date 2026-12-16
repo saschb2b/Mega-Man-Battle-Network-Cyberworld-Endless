@@ -131,29 +131,9 @@ void gba_obj_boxes(const GbaVideo *v, GbaBox box[GBA_OBJS]) {
 	}
 }
 
-bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out) {
-	Obj o;
-	if (!obj_read(v, n, &o)) return false;
-	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
-	int x0 = W, y0 = H, x1 = 0, y1 = 0;
-	for (int iy = 0; iy < o.bh; ++iy) {
-		int sy = o.y0 + iy;
-		if (sy < 0 || sy >= H) continue;
-		for (int ix = 0; ix < o.bw; ++ix) {
-			int sx = o.x0 + ix, tx, ty;
-			if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
-			if (sx < x0) x0 = sx;
-			if (sy < y0) y0 = sy;
-			if (sx + 1 > x1) x1 = sx + 1;
-			if (sy + 1 > y1) y1 = sy + 1;
-		}
-	}
-	if (x0 >= x1) return false;
-	*out = (GbaBox){ (int16_t)x0, (int16_t)y0, (uint8_t)(x1 - x0), (uint8_t)(y1 - y0), (uint8_t)(o.a2 >> 10 & 3u) };
-	return true;
-}
-
-GbaBox gba_obj_covered(const GbaVideo *v, int n, const uint8_t *mask, const bool covered[256], uint8_t *indices) {
+/* Bounds of opaque pixels. When recovering a hidden layer, visit
+ * only the selected pixels and keep the first colour drawn there. */
+static GbaBox obj_bounds(const GbaVideo *v, int n, const uint8_t *mask, const bool *covered, uint8_t *indices) {
 	Obj o;
 	if (!obj_read(v, n, &o)) return (GbaBox){ 0 };
 	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
@@ -163,11 +143,12 @@ GbaBox gba_obj_covered(const GbaVideo *v, int n, const uint8_t *mask, const bool
 		if (y < 0 || y >= H) continue;
 		for (int ix = 0; ix < o.bw; ++ix) {
 			int x = o.x0 + ix, tx, ty, at = y * W + x;
-			if (x < 0 || x >= W || !covered[mask[at]] || indices[at]) continue;
+			if (x < 0 || x >= W) continue;
+			if (indices && (!covered[mask[at]] || indices[at])) continue;
 			if (!obj_texel(&o, ix, iy, &tx, &ty)) continue;
 			unsigned c = obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat);
 			if (!c) continue;
-			indices[at] = (uint8_t)c;
+			if (indices) indices[at] = (uint8_t)c;
 			if (x < x0) x0 = x;
 			if (y < y0) y0 = y;
 			if (x >= x1) x1 = x + 1;
@@ -175,7 +156,18 @@ GbaBox gba_obj_covered(const GbaVideo *v, int n, const uint8_t *mask, const bool
 		}
 	}
 	if (x0 >= x1) return (GbaBox){ 0 };
-	return (GbaBox){ (int16_t)x0, (int16_t)y0, (uint8_t)(x1 - x0), (uint8_t)(y1 - y0), 0 };
+	return (GbaBox){ (int16_t)x0, (int16_t)y0, (uint8_t)(x1 - x0), (uint8_t)(y1 - y0), (uint8_t)(o.a2 >> 10 & 3u) };
+}
+
+bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out) {
+	GbaBox b = obj_bounds(v, n, NULL, NULL, NULL);
+	if (!b.w) return false;
+	*out = b;
+	return true;
+}
+
+GbaBox gba_obj_covered(const GbaVideo *v, int n, const uint8_t *mask, const bool covered[256], uint8_t *indices) {
+	return obj_bounds(v, n, mask, covered, indices);
 }
 
 /* A plain (not turned) sprite's pixels marked a tile row at a time: true
@@ -202,39 +194,40 @@ static bool plain_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, 
 	return any;
 }
 
-/* With no selection, protect every sprite, including the ones that lie
- * down and the translucent ones. Stereo selects standing bodies alone. */
-static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, uint8_t *drew) {
-	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
-	/* Back to front, the first OAM entry of the foremost priority last.
-	 * A mask value identifies a body. Its number says nothing about which
-	 * sprite the core actually showed at a crossing. */
-	for (int step = 0; step < (want ? 3 : 1) * GBA_OBJS; ++step) {
-		int n = GBA_OBJS - 1 - step % GBA_OBJS;
-		if (want && (!want[n] || ((v->oam[n * 8 + 5] >> 2) & 3) != 2 - step / GBA_OBJS)) continue;
-		Obj o;
-		uint8_t value = want ? want[n] : GBA_LAYER_OBJ;
-		if (!obj_read(v, n, &o)) continue;
-		if (want && (o.a0 >> 10 & 3u) != 0) continue;
-		if (want && obj_blob(v, &o, flat)) {
-			drew[n] = GBA_OBJ_BLOB;
-			continue;
-		}
-		if (!o.turned) {
-			if (plain_mark(v, &o, flat, value, mask) && drew) drew[n] = GBA_OBJ_DRAWN;
-			continue;
-		}
-		for (int iy = 0; iy < o.bh; ++iy) {
-			int sy = o.y0 + iy;
-			if (sy < 0 || sy >= H) continue;
-			for (int ix = 0; ix < o.bw; ++ix) {
-				int sx = o.x0 + ix, tx, ty;
-				if (sx < 0 || sx >= W || !obj_texel(&o, ix, iy, &tx, &ty) || !obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat)) continue;
-				mask[sy * W + sx] = value;
-				if (drew) drew[n] = GBA_OBJ_DRAWN;
-			}
+static bool turned_mark(const GbaVideo *v, const Obj *o, bool flat, uint8_t val, uint8_t *mask) {
+	bool any = false;
+	for (int iy = 0; iy < o->bh; ++iy) {
+		int sy = o->y0 + iy;
+		if (sy < 0 || sy >= H) continue;
+		for (int ix = 0; ix < o->bw; ++ix) {
+			int sx = o->x0 + ix, tx, ty;
+			if (sx < 0 || sx >= W || !obj_texel(o, ix, iy, &tx, &ty) || !obj_pixel(v, o->a0, o->a2, o->w, tx, ty, flat)) continue;
+			mask[sy * W + sx] = val;
+			any = true;
 		}
 	}
+	return any;
+}
+
+/* With no selection, protect every sprite in one pass. Otherwise draw
+ * back to front, the first OAM entry of the foremost priority last.
+ * A mark identifies a body, independent of which one won a crossing. */
+static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, uint8_t *drew) {
+	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
+	for (int prio = want ? 2 : 0; prio >= 0; --prio)
+		for (int n = GBA_OBJS - 1; n >= 0; --n) {
+			if (want && (!want[n] || ((v->oam[n * 8 + 5] >> 2) & 3) != prio)) continue;
+			Obj o;
+			if (!obj_read(v, n, &o)) continue;
+			if (want && (o.a0 >> 10 & 3u) != 0) continue;
+			if (want && obj_blob(v, &o, flat)) {
+				drew[n] = GBA_OBJ_BLOB;
+				continue;
+			}
+			uint8_t value = want ? want[n] : GBA_LAYER_OBJ;
+			bool any = o.turned ? turned_mark(v, &o, flat, value, mask) : plain_mark(v, &o, flat, value, mask);
+			if (any && drew) drew[n] = GBA_OBJ_DRAWN;
+		}
 }
 
 void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *mask, uint8_t drew[GBA_OBJS]) {
