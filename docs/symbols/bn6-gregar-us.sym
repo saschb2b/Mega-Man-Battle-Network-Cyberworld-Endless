@@ -330,6 +330,8 @@
 04000060 psg_registers
 04000200 IE
 04000208 IME
+080000A0 us_blue_moon.title
+080000AC us_blue_moon.code
 0800034C main_modes
 080003A0 frame_wait
 080003A6 BN6_AWAIT_FRAME_LOOP
@@ -1089,6 +1091,8 @@
 080236BC souls_code_bn6
 080236E8 souls_code_bn6_2
 080254F8 souls_code_bn6_3
+08026638 native_layout_src.enters
+0802668C native_layout_src.animations
 08026840 bn6f_sub_8026840_screen_state_cleared
 08026892 crossselect_ten_crosses.bn6f
 0802690C as_screen_0x18
@@ -1117,6 +1121,7 @@
 08027410 BN6_DUST_PHASES
 08027412 BN6_DUST_PHASES_NEXT
 0802753E meddysoul_capsules_on_5
+08027940 sprite_lists
 08027984 BN6_CROSS_PAL_PICK
 08027D10 BN6_CHIP_NAME_OF
 08027D12 ten_bit_chip.names_descriptions_archives
@@ -1134,6 +1139,8 @@
 080281D4 BN6_PICK_ICON
 08028200 BN6_UNITE_PICTURES_2
 080282E8 meddysoul_capsules_on_6
+08028308 native_layout_src
+08028320 native_layout_src.maps
 08028342 BN6_DUST_ART
 08028344 BN6_DUST_ART_NEXT
 080285FE meddysoul_capsules_on_7
@@ -1152,6 +1159,8 @@
 08028D6C BN6_EMBLEM_A
 08028E30 meddysoul_capsules_on_9
 08028E32 meddysoul_capsules_on_10
+08028F08 native_layout_src_2
+08028F20 native_layout_src.coordinates
 08028F48 BN6_UNITE_LIT
 08028F84 BN6_DUST_LIT
 08029032 BN6_CUSTOM_B
@@ -1414,6 +1423,7 @@
 08053230 asterland_cyber_academy.foyer
 08053508 academy_loader
 08053B9E bn5_darkmegaman_bn6_8
+08054180 tournament.plates
 080557E2 order_point
 08055818 needs_ends
 08055B4C with_mode_0x10
@@ -1441,6 +1451,9 @@
 08082054 RomLayout.battle_bg_refs.0
 08082058 RomLayout.battle_bgs
 080822E0 RomLayout.battle_bg_anims
+08085494 backgrounds_songs.scroll
+08085648 nine_word_backgrounds
+08085A5C backgrounds_songs.animations
 0808DC8C venues_holograms_pairings.loads
 08093629 bn6_post_game.start
 08099668 bn6_post_game
@@ -1954,6 +1967,7 @@
 081505A4 BN6_SONG_TABLE_REF_RESUME
 08150E40 BN6_M4A_TRK_VOL_PIT_SET
 08151058 BN6_M4A_CGB_SOUND
+0815600C backgrounds_songs.songs
 08159DC8 BN6_MPLAYS
 08159F48 RomLayout.song_table
 081C1F68 BN6_M4A_JUMP_TEMPLATE
@@ -2012,6 +2026,7 @@
 086ED6A0 BN6_RESULT_CODES
 086EE400 RomLayout.enemy_names.0
 086EED00 RomLayout.enemy_names.1
+0870C340 chip_icon_palette_through
 0872AED0 RomLayout.chip_icon_pal
 0872D050 BN6_FACE_PALS
 08734CB0 BN6_VB_CONFIRM_TEXT
@@ -2026,7 +2041,10 @@
 0873C978 ids_from_0x100
 0873C98C RomLayout.navicust_names
 0873CC04 BN6_NCP_DESCS
+087400F8 also_moves_back_1
+0874B180 panel_tiles_through_0x70c340_chip_icon
 0874BDBC icons_palette
+08750200 descriptions_through
 08782844 BN6_VB_TEXT_5
 0879B9B0 BN6_VB_TEXT_1
 0879D0F4 BN6_HEELNAVI_TEXT

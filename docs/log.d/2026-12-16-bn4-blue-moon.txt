@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-16T19:34:33Z
-* **Update**: GUIDE.md (one BN4 slot for either US edition, its two labels and tournament titles), rom/bn4.md (Blue Moon tables, moves and a mixed-edition NetBattle), research/sources.md (verified the cartridge and edition differences), multirom/bn4.md (either cartridge), multirom/how-it-is-built.md (native and shared reads), multirom/bn4-souls.md (the six faces per edition), multirom/status.md (Blue Moon works), engine/recomplauncher.md (the second accepted dump), online/netpass.md (two identities for one stamp), code/core.md (buffer preparation), code/emu.md (offsets), code/tools.md (two-ROM comparison), code/screens.md (the third slot), code/site-and-media.md (Blue Moon label).

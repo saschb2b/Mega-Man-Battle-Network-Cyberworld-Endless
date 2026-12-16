@@ -99,28 +99,28 @@ how to verify it.
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
 | Code (routines, hooks, instructions) | 502 | 52 | 199 |
-| ROM data (tables, text, literals) | 394 | 311 | 257 |
-| ROM, code or data not told | 828 | 827 | 415 |
+| ROM data (tables, text, literals) | 401 | 311 | 257 |
+| ROM, code or data not told | 839 | 827 | 415 |
 | RAM (variables, structures) | 159 | 67 | 43 |
 | I/O registers | 4 | 0 | 0 |
 | Fields of structures | 202 | 47 | 3 |
 | Event flags | 39 | 3 | 3 |
 | Values of fields | 121 | 16 | 3 |
 | Constants, sizes and counts | 854 | 306 | 422 |
-| All | 3103 | 1629 | 1345 |
+| All | 3121 | 1629 | 1345 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
 | PET, mail and key items | 85 | 4 | 3 |
 | Shops and traders | 54 | 0 | 0 |
 | NaviCust | 22 | 2 | 1 |
-| Chips and folders | 430 | 286 | 136 |
+| Chips and folders | 434 | 286 | 136 |
 | Battle | 705 | 485 | 380 |
 | Text and fonts | 49 | 8 | 4 |
-| Sound | 33 | 30 | 14 |
-| Maps and the overworld | 175 | 42 | 31 |
+| Sound | 37 | 30 | 14 |
+| Maps and the overworld | 179 | 42 | 31 |
 | Events and progress | 83 | 21 | 16 |
-| Engine core | 1467 | 751 | 760 |
+| Engine core | 1473 | 751 | 760 |
 
 <!-- end of what tools/symbols.py writes -->
 
