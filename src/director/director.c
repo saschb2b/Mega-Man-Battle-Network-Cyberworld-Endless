@@ -303,7 +303,7 @@ static bool follow_exit_warp(void) {
  * as the guardian's state changes and after the game enters a map (bn6f
  * EnterMap clears the map's flags, 0x1640-0x16FF: EV_MAP_ENTER). */
 static void exit_flag(bool entered) {
-	bool shut = crosstalk_shut() || !boss_exit_open() || lib_exit_shut() || floor_owed() || fork_exit_held();
+	bool shut = echo_pending() || crosstalk_shut() || !boss_exit_open() || lib_exit_shut() || floor_owed() || fork_exit_held();
 	if (!entered && shut == D.exit_shut) return;
 	D.exit_shut = shut;
 	if (shut) flag_set(BN6_FLAG_WARP_OFF + 1);
@@ -540,6 +540,7 @@ static void after_battle(void) {
 	battler_card_note();
 	if (D.battler) return;
 	bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
+	if (!D.challenge && !boss_fighting()) echo_battle_end(won);
 	partner_end_battle(won, boss_fighting());
 	runlog_battle_souls(D.souls_used);
 	runlog_battle_end(won, (int)emu_read32(BN6_BATTLE_TIMER));
@@ -769,6 +770,7 @@ void director_update(void) {
 	exit_flag(false);
 	guardian_update();
 	arrival_update();
+	echo_update();
 	lib_update();
 	crosstalk_update();
 	dev_steps();

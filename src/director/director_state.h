@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "camera.h"   /* (BN6's camera, whose it is: the state's line, the checkpoint's guard) */
+#include "director_echo.h"
 #include "layer_objs.h"
 #include "looks_due.h"   /* (MegaMan's palettes got: each frame on the map, the state's lines) */
 #include "navicust.h"
@@ -56,6 +57,7 @@ typedef struct {
 	Encounter next;        /* that battle */
 	Encounter rolled[2];   /* the battles in the two records the roll hands out (encounter.c) */
 	int battles;           /* random battles fought on this layer */
+	EchoNote echo;         /* the last climb and the line through the rebuild */
 	bool floor_fight;      /* the battle under way is the one the layer owed at its exit (battle_floor.h) */
 	uint32_t souls_used;   /* the Souls MegaMan united with in the battle under way (emu_battle_souls), for the run log */
 	bool battle_due;       /* (dev: the battle step) the next random battle, at the first free moment on the map */

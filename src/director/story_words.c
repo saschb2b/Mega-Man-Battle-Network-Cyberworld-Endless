@@ -162,6 +162,8 @@ void arrival_words(void) {
 		else first_dive(area);
 		weekly_intro_mark();
 	}
+	else if (echo_signature() >= 0)
+		echo_arrival_words();
 	else if (first_of_act && (run.depth - 1) % CYCLE_LAYERS == 0)
 		snprintf(D.beat, sizeof D.beat, "@D Lan,it's Dad! The Endless Net just rebuilt itself!|@D Same areas,but stronger data. It's Net V%d now.|"
 			"@L Stronger,huh? Bring it on!", net_version());
@@ -184,7 +186,8 @@ void arrival_words(void) {
  * no arc, an older net's area named as one (docs/multirom/one-net.md, the
  * telegraph) */
 static const char *nets_card(int biome) {
-	int signature = loot_arc_signature(run.depth, biome);
+	int signature = echo_signature();
+	if (signature < 0) signature = loot_arc_signature(run.depth, biome);
 	if (signature >= 0) {
 		static char line[40];
 		char name[24];

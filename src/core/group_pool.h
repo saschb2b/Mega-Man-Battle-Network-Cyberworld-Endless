@@ -63,5 +63,8 @@ bool group_arc_at(uint32_t run_seed, int depth, int biome, GroupArc *out);
  * which. False, `e` as it was, where the act has no arc (or no
  * challenge). */
 bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, Encounter *e);
+/* Put the chosen beat on a legal field, keeping its rear family as the
+ * paying enemy. Use a clear field for the breakable transmission. */
+void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e);
 
 #endif

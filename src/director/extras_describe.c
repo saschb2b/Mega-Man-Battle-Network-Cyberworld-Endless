@@ -33,6 +33,7 @@ static void side_describe(FILE *f) {
 void extras_describe(FILE *f) {
 	side_describe(f);
 	glitch_describe(f);
+	echo_describe(f);
 	crosstalk_describe(f);
 	tourney_describe(f);
 	relay_describe(f);

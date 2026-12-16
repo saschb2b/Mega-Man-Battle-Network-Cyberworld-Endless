@@ -464,3 +464,45 @@ versions by one, capped at SP; guardians are SP. Two rules change besides
 the numbers: rare viruses come 2% more often each cycle, and from the third
 cycle the middle layer's heal is no longer certain. The run's first layer
 always has a heal too.
+
+## The last command
+
+When the Net rebuilds, one of the things it copies is Lan's last few
+commands. The other MegaMan remembers walking the path. He can still
+call Lan. Can Lan get a new command through to him?
+
+A folder that clears the field in one go has a reason to take aim again.
+That is the [core loop's](../core-loop.md) choice between pressing on and
+holding back, made in a battle and felt on the next layer. The other
+MegaMan is a projection. He has no collision, takes no turn in the fight
+and can never block the walk.
+
+- **Before the Nest.** On layer 17, keep the first two seconds of walking
+  from the first step, sampled every five frames. Keep the two families
+  from its first ordinary pair if fought. A later Net takes a fresh record.
+- **Layer 20.** The projection replays the turns and pauses on a small
+  broken panel near the arrival. Dad reads off the two paths. The first
+  ordinary fight puts a lone attacker on plain panels with one piece of
+  green [Mystery Data](../../rom/battle.md). A win with the data intact
+  pays its usual bonus and lets Lan ask the other MegaMan to switch.
+  No keeps the original path. Losing the data or fleeing leaves the same
+  fight ahead as No, with no question. The call adds no reward of its own.
+- **Layer 21.** The first ordinary battle pairs a stronger version of
+  that family with a guard. Switch, and the same attacker has an escort
+  that changes panels instead. The projection follows the player's walk
+  24 frames behind. A side route keeps its own battles.
+- **Layer 22.** The delay falls to six frames. Lan hears the other
+  MegaMan, even if the player reaches the guardian without a virus fight.
+  A first ordinary fight here takes the family's pincer where one fits.
+  The guardian keeps its own battle.
+- **The second Nest.** On the way out the two walk in step. Then the
+  copy turns on its own.
+
+The [encounter rules](encounter-groups.md#the-pair-after-a-rebuild) apply
+to the first act after each Nest on the main path of a personal Endless
+run. The short Net, the week's dive, typed seeds and Gentle keep their
+fights. The last personal Endless loss can also leave a silent figure by
+the exit at the depth reached, then one step on the next layer. The
+current walk takes precedence where both would appear. Only the depth
+and facing pass between runs. The [checkpoint](../../engine/saves.md)
+keeps the rest within the run.

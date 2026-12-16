@@ -286,3 +286,18 @@ bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, E
 	e->signature = signature_foe(pool, &arc, e);
 	return true;
 }
+
+void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e) {
+	const GroupFam *pool;
+	group_pool(&pool);
+	const GroupFill *g = beat == ARC_ALONE ? &plan->alone : beat == ARC_PAIR ? &plan->pair[swap] : &plan->last;
+	battle_of(pool, g, run.biome, mix(run.seed ^ (uint32_t)run.depth * 0x9E3779B9u), e);
+	e->arc_beat = beat + 1;
+	int family = pool[plan->alone.fam[0]].family;
+	for (int i = 0; i < e->nfoes; ++i)
+		if (e->foes[i].family == family) { e->signature = i + 1; break; }
+	if (beat == ARC_ALONE) {
+		e->field = 0;
+		loot_add_gem(e);
+	} else group_snowed_in(e, run.layer_seed, 0);
+}

@@ -229,7 +229,10 @@ typedef struct {
 	uint32_t last_seed;
 	uint32_t seeded_run;
 	uint8_t seeded_on;
-	uint8_t seed_pad[3];
+	/* In the three bytes previously reserved here. The last personal
+	 * Endless loss leaves a facing and a depth for its silent echo. */
+	uint8_t echo_face;
+	uint16_t echo_depth;
 	/* the palettes owned not yet seen on the colours screen (issue #998,
 	 * docs/game/looks.md, The colours screen; looks_profile.c), a bit each:
 	 * set as one is granted, cleared as the screen's cursor reaches it; a

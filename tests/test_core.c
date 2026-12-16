@@ -9819,6 +9819,31 @@ static void test_groups(void) {
 		"groups: ... which the cap holds a version down for (%d)", f.g[0].pressure);
 }
 
+/* The rebuilt Net needs both escorts with the same rear enemy, and
+ * the opening version must fit the easy layer by itself. */
+static void test_group_rebuild(void) {
+	const GroupVer none = { -1, 0, 0, 0 };
+	GroupFam pool[] = {
+		{ 101, 0, GROUP_FRONT, 0, 0, 10, { { 1, 190, 20, 0 }, none, none, none, none, none } },
+		{ 102, 0, GROUP_FREE, 0, GROUP_SHAPES, 15, { { 2, 205, 30, 0 }, none, none, none, none, none } },
+		{ 103, 0, GROUP_BACK, 0, 0, 10, { { 3, 60, 10, 0 }, { 4, 220, 40, 0 }, none, none, none, none } },
+		{ 104, 0, GROUP_BACK, 0, 0, 10, { { 5, 65, 10, 0 }, { 6, 215, 50, 0 }, none, none, none, none } },
+	};
+	Rebuild a = { 0 }, b = { 0 };
+	FamilyMask met = FAMILY_MASK_NONE;
+	family_mask_add(&met, 104);
+	CHECK(!group_rebuild(pool, 4, 1, 1, 3, met, &a) && !group_rebuild(pool, 4, 23, 1, 3, met, &a), "rebuild: only the act after a Nest");
+	CHECK(group_rebuild(pool, 4, 20, 1, 3, met, &a) && a.alone.fam[0] == 3 && a.alone.hp == 65, "rebuild: the family actually met, eased");
+	CHECK(a.pair[0].fam[0] == 0 && a.pair[1].fam[0] == 1 && a.pair[0].fam[1] == 3 && a.pair[1].fam[1] == 3 &&
+		a.pair[0].ver[1] == 1 && a.pair[1].ver[1] == 1, "rebuild: only the escort changes");
+	CHECK(group_rebuild(pool, 4, 21, 1, 3, met, &b) && !memcmp(&a, &b, sizeof a), "rebuild: same fork after continuing");
+	CHECK(group_rebuild(pool, 4, 40, 1, 3, met, &b) && b.pair[0].hp >= 400, "rebuild: deeper pair");
+	pool[1].net = 1;
+	CHECK(!group_rebuild(pool, 4, 20, 1, 3, met, &b), "rebuild: no fork with a missing escort");
+	pool[0].tricks = GROUP_SHAPES;
+	CHECK(!group_rebuild(pool, 4, 20, 1, 3, met, &b), "rebuild: a wall cannot be both choices");
+}
+
 /* An act's arc (group_arc.h): the signature by the share of the area's
  * own, its three beats and the Server's challenge, on the made-up pool */
 static void test_group_arc(void) {
@@ -10071,6 +10096,7 @@ int main(int argc, char **argv) {
 	test_groups();
 	test_carriers();
 	test_group_arc();
+	test_group_rebuild();
 	test_relay();
 	/* AreaGrab's search (grab_search.h): BN6 walks against the grabber's facing first, then with it; lost where it leaves
 	 * the field walking with it, whichever side grabs and whichever way it is turned (a Surrounded field's L and R) */

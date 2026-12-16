@@ -739,6 +739,31 @@ The owner's go for step 3, 11 November 2026: "Yes, ease then on", the arc
 turned on for players once act 1's pair is eased, without waiting for
 BN4's remaining chips.
 
+## The pair after a rebuild
+
+[The last command](structure.md#the-last-command) replaces only the first
+ordinary encounter on each of the rebuilt Net's first three layers.
+The first fight still meets the signature alone under the eased limits.
+For the next two, start with the Undernet's limits on Net V2 and the
+Graveyard's from Net V3. Both escorts must fit before the call can be
+offered. The other battles, Server challenges and guardians keep their
+own rolls.
+
+`group_rebuild` matches a wall and artillery pair to a held ground pair
+with the same rear family at the same version and two different front
+families. Prefer a rear family from the actual pair before the Nest,
+then a familiar escort, then two fights within 100 of each other in
+measured cost. The run seed and cycle settle ties without drawing from
+the run's random stream. The third battle uses a pincer with the rear
+family, falling back to the original pair. With no match, the usual arc
+stands. No promise of a particular returning virus depends on an
+encounter the player might have skipped.
+
+`build.py pacing` checks both choices, the lone attacker with its data
+and the third formation across 200 seeds for each of the first two
+rebuilds. It reads HP, hardest hit, pressure, cost and starting panels
+back from the battles it makes.
+
 ## The five calls, decided
 
 The measuring phase left five calls to the owner, each with this page's
