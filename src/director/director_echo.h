@@ -19,6 +19,7 @@ typedef struct {
 	uint8_t met[2], face, defeated;   /* the visitor at the last crystal, formerly spare */
 	EchoStep step[ECHO_STEPS];
 	EchoRescue rescue;    /* appended to old notes, independent of the next recording */
+	uint8_t third;        /* the third family, zero in notes with only a pair */
 } EchoNote;
 
 enum { ECHO_NONE, ECHO_BROKEN, ECHO_HEARD, ECHO_LOST, ECHO_FRONT, ECHO_GROUND };

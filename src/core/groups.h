@@ -207,6 +207,10 @@ int group_template_roll(const int counts[GROUP_TEMPLATES], uint32_t roll);
  * False where no version does. */
 bool group_same(const GroupFam *pool, int i, int count, bool floor, const GroupLimits *l, GroupFill *out);
 
+/* Fill the spare row without changing the pair. Keep an area's rolled
+ * rare version where supplied, otherwise take the best legal one (-1). */
+bool group_support(const GroupFam *pool, const GroupLimits *l, const GroupFill *pair, int third, int rare, GroupFill *out);
+
 /* The group on the enemy's panels, as `e`'s foes (its field and the rest
  * left as they are): the front's in the first column, the back's in the
  * last, a roamer's between, on the rows 2, 1, 3; a swarm's one a column */

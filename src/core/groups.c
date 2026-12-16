@@ -411,6 +411,33 @@ GroupLimits group_limits_kind(int depth, int stage, unsigned nets, int kind) {
 	return l;
 }
 
+/* Add a third role to a legal pair. Keep the two versions (the other
+ * MegaMan may have already named them), but measure all three together,
+ * including the excess pressure and cost of every pair. */
+bool group_support(const GroupFam *pool, const GroupLimits *l, const GroupFill *pair, int third, int rare, GroupFill *out) {
+	if (pair->n != 2 || third == pair->fam[0] || third == pair->fam[1] || !group_in_pool(&pool[third], l)) return false;
+	At a = { { &pool[pair->fam[0]], &pool[pair->fam[1]], &pool[third] }, { pair->ver[0], pair->ver[1], 0 }, 3 };
+	GroupLimits allowed = *l;
+	if (rare >= 0 && rare < GROUP_VERSIONS) allowed.top[a.f[2]->net] = (int8_t)rare;
+	for (int v = GROUP_VERSIONS - 1; v >= 0; --v) {
+		if ((rare >= 0 && rare != v) || !version_fits(a.f[2], v, &allowed)) continue;
+		a.v[2] = v;
+		int hp = pair->hp + ver(&a, 2)->hp;
+		if (hp > l->band.hi || hp < l->band.lo) continue;
+		int pressure = pressure_of(&a);
+		if (pressure < 0 || pressure > l->pressure || !cost_fits(&a, l)) continue;
+		*out = *pair;
+		out->n = 3;
+		out->fam[2] = (int16_t)third;
+		out->ver[2] = (int8_t)v;
+		out->hp = hp;
+		out->pressure = pressure;
+		out->cost = cost_of(&a);
+		return true;
+	}
+	return false;
+}
+
 /* ---- on the panels ---- */
 
 void group_place(const GroupFam *pool, const GroupFill *g, Encounter *e) {

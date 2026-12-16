@@ -33,7 +33,8 @@ from act 1.
 
 ## The act
 
-Every act keeps three layers and gets a fixed rhythm:
+Each three-layer act starts with this rhythm. On the main path of a
+personal Endless run, [later cycles](#later-cycles) change its battles.
 
 | Layer | Battles | Services |
 | --- | --- | --- |
@@ -459,11 +460,18 @@ guardian, paced as a fourth act. `build.py pacing` shows them beside act
 
 ## Later cycles
 
-After the Nest the band and the damage cap rise by a quarter per cycle and
-versions by one, capped at SP; guardians are SP. Two rules change besides
-the numbers: rare viruses come 2% more often each cycle, and from the third
-cycle the middle layer's heal is no longer certain. The run's first layer
-always has a heal too.
+Each new Net adds a quarter of the original band and damage cap, and one
+virus version up to SP. Guardians are SP. The chance of a rare virus rises
+two percentage points per cycle. From the third cycle the middle layer's
+heal is no longer certain. The run's first layer always has a heal.
+
+The area comes back. Its opening difficulty lasts for the first ordinary
+fight of the rebuild. From the next fight, even on that same layer, the
+Net [changes partners](encounter-groups.md#after-gregar) around a familiar
+virus. A wall can cover a rear attacker one fight and a panel breaker
+can make it hard to keep moving the next. The deeper the dive, the more
+often a third family joins them and the stronger the combinations the
+Net can choose. Each virus keeps the HP and damage of its own version.
 
 ## The last command
 
@@ -478,8 +486,9 @@ MegaMan is a projection. He has no collision, takes no turn in the fight
 and can never block the walk.
 
 - **Before the Nest.** On layer 17, keep the first two seconds of walking
-  from the first step, sampled every five frames. Keep the two families
-  from its first ordinary pair if fought. A later Net takes a fresh record.
+  from the first step, sampled every five frames. Remember the families
+  in that layer's first ordinary fight if fought, including all three
+  in a trio. A later Net takes a fresh record.
 - **Layer 20.** The Net plays back the last two boxes from
   [Lan's HP](../../world/home/lans-hp.md), down to Lan asking if MegaMan
   is ready. The projection replays the player's turns and pauses on a

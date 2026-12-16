@@ -4,7 +4,8 @@
  * layer meets it alone (one of it, eased), the second in a pair
  * with a partner, the third in its constellation; the Server's challenge
  * is the hardest constellation the signature stands in. One group battle
- * a layer; the layer's other battles are the area's own.
+ * a layer in the first Net. After a rebuild group_endless.h carries
+ * the signature into fresh formations throughout the layer.
  *
  * A signature is one of the area's own families in a share of runs that
  * falls by act (the owner's call 1: three quarters of act 1's, half of

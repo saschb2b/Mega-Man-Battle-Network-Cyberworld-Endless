@@ -17,6 +17,13 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-10-26T17:30:00Z }
   the random battles on every layer MegaMan left: one to three on a layer
   without a guardian ([the battle floor](structure.md)), NONE marking one
   without, and six at most an act.
+- For [rebuilt Nets](encounter-groups.md#after-gregar), the same report
+  checks both escorts and the breakable data, then samples the first
+  and next formation on layers 200, 390 and 941 across 200 seeds. It
+  reads the enemies back from the pool's battles and checks placement,
+  distinct families, HP, hit, predicted pressure and cost against the
+  carried limits. It also checks that the draw leaves the run's random
+  stream alone.
 - `tests/test_core.c` checks the acts, bands, versions, area tiers, guardian
   choice and heals without a ROM.
 - `runlog.txt` in the data folder records every battle (area, foes, their

@@ -48,7 +48,7 @@
  * across two CONTINUEs (session 77).
  * (A note from before `heard` or `battles` reads it as 0.) */
 #define ACT_NOTE_MAGIC 0x41435432u   /* "ACT2" */
-/* Older notes have no cap flag, archive receipt, echo or loan. save_read_blob_upto
+/* Older notes have no cap flag, archive receipt, echo, loan or third family. save_read_blob_upto
  * leaves the missing tail zero. */
 typedef struct {
 	uint32_t seed;
@@ -56,7 +56,8 @@ typedef struct {
 	ArchiveReport archive;
 	EchoNote echo;
 } ActNote;
-_Static_assert(sizeof(ActNote) == 140 && offsetof(ActNote, echo.rescue) == 136 && offsetof(ActNote, echo) == 52 &&
+_Static_assert(sizeof(ActNote) == 144 && offsetof(ActNote, echo.third) == 140 &&
+	offsetof(ActNote, echo.rescue) == 136 && offsetof(ActNote, echo) == 52 &&
 	offsetof(ActNote, archive) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&
 	offsetof(ActNote, unknown) == 20 && offsetof(ActNote, heard) == 24 && offsetof(ActNote, where) == 28 &&

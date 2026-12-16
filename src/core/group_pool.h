@@ -67,4 +67,13 @@ bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, E
  * paying enemy. Use a clear field for the breakable transmission. */
 void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e);
 
+/* One personal Endless encounter. Reuse its roll until a fight actually
+ * starts. A promised pair must appear at the named versions. */
+typedef struct {
+	GroupFill fill;
+	int index, signature, escort, rare;
+	FamilyMask last, before;
+} EndlessRoll;
+void group_endless_battle(int index, const GroupFill *promised, EndlessRoll *roll, Encounter *e);
+
 #endif

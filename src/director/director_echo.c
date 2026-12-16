@@ -28,6 +28,7 @@ static struct {
 	const char *opening;
 	int scene, beat, signature, voice;
 	Rebuild plan;
+	EndlessRoll roll;
 	char front[24], ground[24];
 } E;
 
@@ -38,6 +39,7 @@ static bool prepare(void) {
 	int n = group_pool(&pool);
 	FamilyMask met = FAMILY_MASK_NONE;
 	for (int i = 0; i < 2; ++i) family_mask_add(&met, D.echo.met[i]);
+	family_mask_add(&met, D.echo.third);
 	if (!group_rebuild(pool, n, run.depth, group_nets(), run.seed, met, &E.plan)) return false;
 	E.signature = foe_id(pool, &E.plan.alone);
 	enemy_name(foe_id(pool, &E.plan.pair[0]), E.front, sizeof E.front);
@@ -105,8 +107,15 @@ static void transmission(void) {
 }
 
 void echo_encounter(Encounter *e) {
-	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || D.battles || loot_groups_always || !loot_arc) return;
-	group_rebuild_battle(&E.plan, D.echo.signal == ECHO_GROUND, E.beat, e);
+	if (!E.here || layer.dark || run.depth <= CYCLE_LAYERS || (run.helpers & HELP_GENTLE) || loot_groups_always || !loot_arc) return;
+	const GroupFill *promised = NULL;
+	if (E.rebuilt && D.echo.rescue.stage != RESCUE_TAKEN && !D.battles) {
+		bool swap = D.echo.signal == ECHO_GROUND;
+		group_rebuild_battle(&E.plan, swap, E.beat, e);
+		if (E.beat == ARC_ALONE || run.depth <= 2 * CYCLE_LAYERS) return;
+		if (E.beat == ARC_PAIR) promised = &E.plan.pair[swap];
+	}
+	group_endless_battle(D.battles, promised, &E.roll, e);
 }
 
 /* Read the formation that started, including a battle owed at the exit,
@@ -115,8 +124,12 @@ void echo_battle_end(bool won) {
 	if (!E.here || layer.dark) return;
 	rescue_battle_end(won);
 	if (D.battles != 1) return;
-	if (E.beat == 16 && D.next.nfoes == 2) {
-		for (int i = 0; i < 2; ++i) D.echo.met[i] = (uint8_t)D.next.foes[i].family;
+	if (E.beat == 16) {
+		uint8_t family[3] = { 0 };
+		for (int i = 0, n = 0; i < D.next.nfoes && n < 3; ++i)
+			if (D.next.foes[i].kind == FOE_VIRUS) family[n++] = (uint8_t)D.next.foes[i].family;
+		memcpy(D.echo.met, family, sizeof D.echo.met);
+		D.echo.third = family[2];
 	}
 	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || E.beat != ARC_ALONE || D.next.arc_beat != ARC_ALONE + 1 || !D.next.nobj) return;
 	D.echo.ticks = 0;
@@ -175,5 +188,7 @@ void echo_describe(FILE *f) {
 	fprintf(f, "echovoice %s\n", voice[E.voice]);
 	rescue_describe(f);
 	fprintf(f, "echoface %s\n", E.copied ? "copy" : "normal");
+	if (D.echo.met[0]) fprintf(f, "remembered %u+%u+%u\n", D.echo.met[0], D.echo.met[1], D.echo.third);
+	if (E.roll.fill.n) fprintf(f, "formation %s\nformationcount %d\n", group_template_name(E.roll.fill.template), E.roll.fill.n);
 	if (E.rebuilt) fprintf(f, "echoescorts %s / %s\n", E.front, E.ground);
 }
