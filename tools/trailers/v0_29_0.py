@@ -3,7 +3,6 @@ bars at the pond. A glimpse of the partner's wave, then the path from
 the boardwalk to that battle. A wordless glimpse after the end card.
 See docs/releases/overview.md for the players' side.
 """
-from functools import lru_cache
 import os
 import sys
 
@@ -15,7 +14,8 @@ import trailer_online as online
 from trailers import PREVIEWS, house as h, pet
 from trailers import v0_29_0_music as music
 from trailers import v0_29_0_footage as runs
-from trailers.house import Narration, Segment, Shot, Tile
+from trailers.house import Narration, Shot, Tile
+from trailers.pet import Chapter
 
 VERSION = '0.29.0'
 NAME = 'Home Away from Home'
@@ -73,50 +73,40 @@ THANKS = Narration('dad-thanks', [(0, "And that's 0.29.0!"), (4, 'Thanks for div
                                   (8, 'Take care of each other,OK?')],
                    backdrop=[(0, 'beast-fire', 86, 1), (4, 'hp-walk', 16, 1), (8, 'den-fetch', 10, 1.4)])
 
-# The chapter cards play a scene of their own. Keep the chapter heading
-# on the plate and the shot list in the same position throughout.
-OPENERS = [
-    ('hp-walk', 0, 2.5, "Welcome back to Lan's HP"),
-    ('den-fetch', 0, 2.25, 'Anyone up for fetch?'),
-    ('den-team', 20, 1.36, 'Choose a partner and a code'),
-    ('den-power', 12, 1.82, 'Call in your new Mettaur V2'),
-    ('seal', 111, 1, 'One way out. One guardian.'),
-]
-
 
 def segments():
     return [
-        Segment("Lan's HP", [
+        Chapter("Lan's\nHP", 'Welcome back to\nthe sky garden.', ('hp-walk', 0, 2.5), [
             Shot('Sky garden', 'Two stairs. One bridge.', [(0, 'hp-walk', 154, 2.32)]),
             Shot('The Den pad', 'A short hop to the Virus Den', [(0, 'hp-pad', 5, 1.3), (2, 'hp-pad', 66, 1)]),
             Shot('The meadow', 'The woods part as your Den grows', [(0, 'den-full', 101, 1.45)]),
-        ], icon='icon-layers'),
-        Segment('The Virus Den', [
-            Shot('The families', 'families in the Virus Den', [(0, 'den-cards', 0, 1)], count='27', bars=2),
+        ]),
+        Chapter('The Virus\nDen', 'Anyone up\nfor fetch?', ('den-fetch', 0, 2.25), [
+            Shot('The families', '27 virus families', [(0, 'den-cards', 0, 1)], bars=2),
             Shot('Jukebox', 'Find a song. Find its biggest fan.', [(0, 'den-song', 14, 1), (2, 'den-dance', 104, 1.6)]),
-            Shot('Play time', 'Five friends. Five different games.', [
+            Shot('Play time', '', [
                 (0, 'den-dig', 233, 1.35), (1.67, 'den-rally', 109, 1.42), (3.33, 'den-manor', 93, 1.6),
                 (5, 'den-castle', 188, 1.55), (6.5, 'den-school', 177, 1.4)], bars=2),
-        ], icon='icon-bug'),
-        Segment('Virus Pets', [
+        ]),
+        Chapter('Virus\nPets', 'Choose a partner\nand a code.', ('den-team', 20, 1.36), [
             Shot('The VP chip', 'Put your partner in your Folder', [(0, 'vp-folder', 4, 1), (2.5, 'den-hand', 52, 1)]),
-            Shot('Grow', 'Care, spare chips and a knockout', [(0, 'den-evolve', 138, 1.8)]),
-            Shot('Evolution', 'Evolve your friends across runs', evolutions(), bars=3),
-        ], icon='icon-chip'),
-        Segment('Back on the Net', [
+            Shot('Growth', 'Care, spare chips and a knockout', [(0, 'den-evolve', 138, 1.8)]),
+            Shot('Evolution', '', evolutions(), bars=3),
+        ]),
+        Chapter('Back on\nthe Net', 'Call in your new\nMettaur V2.', ('den-power', 12, 1.82), [
             Shot('Net Square', 'Follow the lights to the Arena', [(0, 'promenade-lan', 102, 1.6), (2.5, 'promenade-lan', 211, 1.4)]),
             Shot('Seaside', 'Wind along the new boardwalks', [(0, 'boardwalk', 27, 1.2)]),
             Shot('Crosstalk', 'Three signals. Which one do you cut?', [(0, 'signals', 2, 1.12)]),
             Shot('Two relays', 'Trace both signals on Wi-Fi', [(0, 'signals', 127, 1.94)]),
             Shot('Glitch', 'Other areas tear through the floor', [(0, 'fracture', 23, 1.5), (2, 'fracture', 145, 1.8)]),
-        ], icon='icon-server'),
-        Segment('The Guardians', [
-            Shot('The entrance', 'Bass sweeps in. Duo drops from above.', [(0, 'bass-cloak', 32, 1), (2, 'duo-gold', 30, 1)]),
-            Shot('The return', 'Nebula Grey and Gregar rise', [(0, 'grey-rise', 33, 1), (2, 'beast-roar', 51, 1)]),
-            Shot('Gregar', 'Three rows of fire', [(0, 'beast-fire', 89, 1)]),
-            Shot('The last hit', 'HeatMan goes up in sparks', [(0, 'burst', 19, 1)]),
-            Shot('The way out', 'Guardian data opens the barrier', [(0, 'unlock', 12, 1), (2, 'unlock', 168, 1)]),
-        ], icon='icon-star'),
+        ]),
+        Chapter('The\nGuardians', 'One way out.\nOne guardian.', ('seal', 111, 1), [
+            Shot('The entrance', '', [(0, 'bass-cloak', 32, 1), (2, 'duo-gold', 30, 1)]),
+            Shot('The return', '', [(0, 'grey-rise', 33, 1), (2, 'beast-roar', 51, 1)]),
+            Shot('Gregar', '', [(0, 'beast-fire', 89, 1)]),
+            Shot('The last hit', '', [(0, 'burst', 19, 1)]),
+            Shot('The way out', '', [(0, 'unlock', 12, 1), (2, 'unlock', 168, 1)]),
+        ]),
     ]
 
 
@@ -133,40 +123,12 @@ def evolutions():
             (8, 'den-evolve', 238, 2.85)]
 
 
-@lru_cache(None)
-def heart():
-    """The VP light on the partner's chip."""
-    rows = (
-        '  ###   ###  ',
-        ' #+++###+++# ',
-        '#+WW+++++ooo#',
-        '#+W+ooooooov#',
-        '#++oooooooov#',
-        '#ooooooooovv#',
-        ' #ooooooovv# ',
-        '  #ooooovv#  ',
-        '   #ooovv#   ',
-        '    #ovv#    ',
-        '     #v#     ',
-        '      #      ',
-    )
-    ink = {'#': pet.INK, 'W': h.WHITE, '+': (255, 192, 212), 'o': ACCENT, 'v': (210, 45, 99)}
-    im = Image.new('RGBA', (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch in ink:
-                im.putpixel((x, y), ink[ch])
-    return pet.enlarge(im, 3)
+def first_card(shot, fr):
+    # Three pages of nine. Two garden beats (32 frames) per page.
+    return (fr - shot.start) // 32 * 9
 
 
 class HomeTrailer(pet.Trailer):
-    def chapter_icon(self, seg):
-        icon = super().chapter_icon(seg)
-        if seg.icon == 'icon-chip':
-            icon = icon.copy()
-            pet.place(icon, heart(), 42, 32)
-        return icon
-
     def draw_end(self, fr):
         # Give the card its full three bars before the signal drops.
         k = fr - self.slots['end'][1]
@@ -192,21 +154,17 @@ class HomeTrailer(pet.Trailer):
         frame.paste(h.big('rift-arena', i), h.BIG)
         return Image.blend(dark, frame, min(1, (i + 1) / 7))
 
-    def detail(self, d, shot, fr):
+    def labels(self, shot, fr):
         if shot.tag == 'The families':
-            page = (fr - shot.start) // 32
-            detail = ('BtlrCard', f'{9 * (page + 1):02d} / 27')
-        elif shot.tag in ('Play time', 'Evolution'):
+            first = first_card(shot, fr)
+            return shot.caption, f'BtlrCards {first + 1:02d}–{first + 9:02d}'
+        if shot.tag in ('Play time', 'Evolution'):
             scene, sample = shot.sample(fr, self.beat)
             if shot.tag == 'Play time':
-                detail = GAMES[scene]
-            else:
-                name, reveal = FORMS[scene]
-                detail = (name, 'V2' if sample >= reveal else 'V1')
-        else:
-            return
-        pet.line(d, 251, 505, detail[0], 32, pet.ICE, 600, 'mm')
-        pet.line(d, 251, 549, detail[1], 40, pet.GOLD, 700, 'mm')
+                return GAMES[scene]
+            name, reveal = FORMS[scene]
+            return shot.tag, name + (' V2' if sample >= reveal else ' V1')
+        return super().labels(shot, fr)
 
     def arrive(self, small, old, new, fr, shot, seg):
         # A cut out of nine full frames cannot wipe from one unrelated
@@ -216,21 +174,17 @@ class HomeTrailer(pet.Trailer):
         else:
             super().arrive(small, old, new, fr, shot, seg)
 
-    def opener(self, seg, fr):
-        scene, start, rate, words = OPENERS[int(seg.number) - 1]
-        frame = h.pic(scene, start + int((fr - seg.card) * rate))
-        return pet.enlarge(frame, 3), words
-
     def picture(self, seg, shot, fr):
         if shot.tag != 'The families':
             return super().picture(seg, shot, fr)
-        # Three pages of nine. Each entire card is on screen for two
-        # garden beats. Keep identical buttons and text registered.
-        page = (fr - shot.start) // 32
-        grid = Image.new('RGB', (720, 480))
-        for i in range(9):
-            first = runs.home.FAMILY_SAMPLES[9 * page + i]
-            grid.paste(h.pic('den-cards', first), (i % 3 * 240, i // 3 * 160))
+        # One whole card at 2x in the middle and eight at native size.
+        first = first_card(shot, fr)
+        grid = Image.new('RGBA', (1008, 512))
+        places = [(264, 8), (0, 0), (768, 0), (0, 176), (768, 176),
+                  (0, 352), (256, 352), (512, 352), (768, 352)]
+        for i, xy in enumerate(places):
+            frame = h.pic('den-cards', runs.home.FAMILY_SAMPLES[first + i])
+            grid.paste(pet.enlarge(frame, 2) if i == 0 else frame, xy)
         return grid
 
 

@@ -17,7 +17,7 @@ trailers read as ten projects. From 0.22.0 a trailer has two halves:
 | --- | --- |
 | The slots and their order, the narrator's two among them | Which moments fill them: the cold open, each segment's shots, the recap's tiles |
 | 150 beats a minute, a bar 48 video frames, a shot a bar | How many segments (2 to 5) and how long each is (3 to 6 bars) |
-| The homepage's Net, version badge and chapter menu, the Custom gauge, the picture at 3x and the caption below | The accent (the gauge's fill, the numbers); the field (what moves behind the frame); the cut (how a shot arrives); a section's icon; a panel, a card or a whole segment drawn its own way |
+| The homepage Net and badge, one bar beside live footage at 3x, then the whole game at 4x | The chapter heading and note, the take beside them, the accent, the field, how a shot arrives and when the footage can speak for itself |
 | The narrator: Dad, in BN6's own chat box, hello after the title, thanks before the stinger | His lines; the footage behind his box |
 | The house band: 0.17.0's (BN5's "Virus Busting" as habits), F minor, FluidR3 GM, what it plays on each slot | The tune: the hook, its answers, the cadence, the climb, the pickup |
 | The title card, the maker's note across the stinger and end card, and the credits | The release's name; the systems' line when one joins |
@@ -39,8 +39,8 @@ heading below.
 | Cold open | 2 | The release's two most striking moments, the picture at 4x, no words | The stab alone under rising hats, then the band without its lead |
 | Title card | 2 | The logo, the release's name, `VERSION · OUT NOW` | The hook and its answer |
 | Hello | 4 | Dad: who he is, what Cyberworld Endless is in one box, "here's what VERSION brings" | Stepped back: no lead, no stab, no snare; its last bar lifts |
-| A segment, 2 to 5 of them | 3 to 6 each | A section card of a bar (its number, its name, the panel's rows arriving), then a shot a bar, one concrete thing each | Four kinds in turn (hook into the climb, hook on a new chord, the break, the climax); the last segment is the climax |
-| Recap | 2 | Four tiles at 2x, two a bar; the caption counts the fixes | The climb, to the major V |
+| A segment, 2 to 5 of them | 3 to 6 each | One bar with the chapter number, heading and note beside a live take. Then one thing to see per shot, usually a bar each. | Four kinds in turn (hook into the climb, hook on a new chord, the break, the climax); the last segment is the climax |
+| Recap | 2 | Four tiles at 2x, two a bar. A short heading ties the pairs together. | The climb, to the major V |
 | Thanks | 3 | Dad: that was it, thank you, a father's last word | As hello, a box a bar, lifting into the stinger |
 | Stinger | 1 | The logo, version and thanks. The maker’s note appears after Dad signs off. | F minor with its ninth, ringing |
 | End card | 3, held | The logo, version and note stay still. The systems, site and ROM lines take the place of the thanks. | The backing alone, the strings' last chord |
@@ -62,18 +62,21 @@ and a mixed-case `PLAY_LABEL` in the cut. Every release uses the same
 title screen, with the project wordmark on the left and the homepage
 Net on the right. Only the name, version and availability change.
 The README's play link takes the place of the status line. Leave the
-lower edge clear for the homepage player. Save the release's motif and
-accent for the footage and chapter menus.
+lower edge clear for the homepage player. Keep the release's motif in
+the footage and the field.
 
 Use the homepage's heading stripes, green version badge and Pixelify Sans.
-Keep the section number and name above the menu and the Custom gauge
-above the picture. Each menu entry previews one whole frame of its shot.
-Check those stills at phone size. Override `preview(shot)` if a flash or
-an empty frame lands there. The active row turns green and a gold line
-tracks the shot. Leave the picture at 3x, the cold open and Dad at 4x
-and the caption in the bottom band. Give each chapter an icon for its
-landing and a one-bar `opener`. Keep the tags short and the captions
-under 40 characters.
+Each `pet.Chapter(heading, note, take, shots)` opens for one bar. Break the
+heading and note into one or two lines each with `\n`. The take is a
+`(scene, first_sample, rate)` triple. The whole game plays at 3x beside
+the words. Cut to 4x on the next downbeat. The heading, number and note
+leave together. Keep the margins quiet throughout play.
+
+Show one short tag and one caption beneath the 960 × 640 picture. Keep
+the caption under 40 characters. An empty caption centres the game with
+no band, as for the guardians in 0.29.0. Hold that choice through a run
+of quick cuts so the picture stays put. Check both the opener and the
+smallest caption at phone size. The cold open and Dad also use 4x.
 
 The maker's note belongs to Saschb2b, outside the game and Dad's boxes.
 Match the homepage's wording about the Net Square's server and the tools
@@ -85,21 +88,19 @@ the decoded URL with the homepage link.
 
 What a cut gives a `pet.Trailer`:
 
-- `accent`: one colour of the PET's (the site's palette), for the
-  gauge's fill and the numbers. 0.22.0: the RUN! button's green.
+- `accent` sets the highlights on the cold open and Dad's window. Take
+  one colour from the site's PET palette.
 - `field(fr)`: the 427 x 240 picture behind the frame, the net by
   default; the release's motif lives here (0.22.0: packets climbing the
   net's lines, saves on their way up). It stays dark and quiet: the
   footage is what moves.
-- `cut`: `'open'` (0.17.0's: the shot opens out of its row), `'sweep'`
-  (drawn in from the left under a bright line), `'hard'`, or a function
-  `(small, old, new, t)` of its own, five frames long.
-- A `Segment`'s `icon` comes from `web/assets/ui/`. Use `chapter_icon`
-  for a motif of your own, `detail` for a readout below three rows
-  and `picture` for a special take such as the nine Den cards.
-- Where even that is too tight (several games on screen at once, a
-  board), a segment may take the big window for its bars; the header, the
-  plate and the type stay.
+- Use a hard cut (`'hard'`), a sweep from the left (`'sweep'`) or a
+  five-frame transition of your own, `(small, old, new, t)`. Earlier
+  trailers with menu rows also support `'open'`.
+- Override `labels(shot, fr)` to follow a change inside a shot. For
+  example, switch a pet's version on the frame that reveals its new form.
+- Override `picture(seg, shot, fr)` for a group of whole frames such as
+  the nine Den cards. Centre it within the same space above the caption.
 - `house.Mosaic(scenes, offsets, widen)`: two or four games of one take
   in the big window at once, each whole at 2x, where a feed names a scene
   (the cold open, a narrator's backdrop); with `widen` the first game
