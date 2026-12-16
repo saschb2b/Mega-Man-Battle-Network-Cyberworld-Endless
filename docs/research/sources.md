@@ -306,6 +306,17 @@ both are assumed to keep BN5's DS glyph. Those nine take the smallest cut
 in the series' manner ([The chip registry](../multirom/chip-registry.md),
 A name in eight cells).
 
+## Can Double Team DS supply the full BN5 slot?
+
+**Verified on 16 December 2026** using the two US cartridges and
+[the comparison tool](../rom/bn5-ds.md). All 15 net maps in the BN5
+area set have matching resources. The DS image contains an SDAT sound
+archive. Only five of the 432 distinct Team Colonel battle recipe ranges
+occur byte for byte. Searching all 32 MiB found no exact copy of the
+Team Colonel image and no raw match for the picture of chips 315–317.
+This test cannot tell whether the DS game supplies equivalent routines
+or artwork in another form. Neither game was run for this comparison.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s
