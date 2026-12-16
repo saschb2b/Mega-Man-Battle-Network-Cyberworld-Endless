@@ -18,9 +18,13 @@ static struct {
 	int call, offered, before;
 } contact;
 
+bool rescue_saved(void) {
+	return D.echo.rescue.stage >= RESCUE_SAVED && D.echo.rescue.stage <= RESCUE_RETURNED;
+}
+
 void rescue_begin(void) {
 	contact.call = contact.offered = contact.before = 0;
-	if (D.echo.rescue.stage > RESCUE_RETURNED) D.echo.rescue = (EchoRescue){ 0 };
+	if (D.echo.rescue.stage > RESCUE_FREED) D.echo.rescue = (EchoRescue){ 0 };
 }
 
 static int current_hp(void) { return emu_read16(BN6_NAVI_HP); }
@@ -112,7 +116,7 @@ static int due(void) {
 	case RESCUE_NONE:
 		if (run.depth == profile.echo_depth && current_hp() >= 4 && offer(current_hp())) return CALL_OFFER;
 		break;
-	case RESCUE_MISSED: return respond(CALL_BREAK, RESCUE_CLOSED);
+	case RESCUE_MISSED: return respond(CALL_BREAK, RESCUE_TAKEN);
 	case RESCUE_SENT: return respond(CALL_SEND, RESCUE_SAVED);
 	case RESCUE_SAVED:
 		if (run.depth > profile.echo_depth) return respond(CALL_STEP, RESCUE_BEYOND);
@@ -131,7 +135,7 @@ int rescue_update(bool wait) {
 }
 
 void rescue_describe(FILE *f) {
-	static const char *const stage[] = { "none", "missed", "closed", "sent", "saved", "beyond", "due", "returned" };
+	static const char *const stage[] = { "none", "missed", "taken", "sent", "saved", "beyond", "due", "returned", "freed" };
 	fprintf(f, "rescue %s\nloan %d\n", contact.call == CALL_OFFER ? "offer" : stage[D.echo.rescue.stage], D.echo.rescue.hp);
-	if (profile.echo_depth) fprintf(f, "lastloss %d\nlasthp %d\n", profile.echo_depth, profile.echo_hp);
+	if (profile.echo_depth) fprintf(f, "lastloss %d\nlasthp %d\nlastmax %d\n", profile.echo_depth, profile.echo_hp, profile.echo_max);
 }

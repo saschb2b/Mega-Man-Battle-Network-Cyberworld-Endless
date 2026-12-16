@@ -57,6 +57,7 @@ void end_run(void) {
 		profile.echo_face = D.echo.face;
 		profile.echo_foe = (uint16_t)title_end.foe_id;
 		profile.echo_hp = (uint16_t)title_end.mm_hp;
+		profile.echo_max = (uint16_t)title_end.mm_max_hp;
 	}
 	/* (nor a typed seed's run: docs/game/meta/seeded-runs.md) */
 	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(false);

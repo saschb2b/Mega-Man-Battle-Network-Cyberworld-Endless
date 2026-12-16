@@ -191,6 +191,7 @@ void boss_party_dev(int n, int hp_per, int steps) {
 }
 
 void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
+	ambush_reset();
 	boss_stage_frame(ARENA_OFF, 0);
 	B.archive = archive;
 	B.g = *g;
@@ -240,7 +241,7 @@ static bool enter_walk(int frames, int near) {
 /* The guardian waits: MegaMan steps in, the run is saved at the arena's
  * door, and the staging begins on the next frame. */
 static void wait_update(void) {
-	if (!entered()) B.door_taken = false;   /* (out of the arena: the next step in is a new approach) */
+	if (!entered()) { B.door_taken = false; ambush_reset(); }   /* (out of the arena: the next step in is a new approach) */
 	/* (a super boss's approach: the theme fading near his arena, the
 	 * floor shaking before the Cybeast) */
 	if (super_grand(B.g.navi)) {
@@ -257,6 +258,11 @@ static void wait_update(void) {
 	/* (the shared dive's party forming at the door: the staging waits on
 	 * its leader, boss_door_hold) */
 	if (boss_door_hold && boss_door_hold()) return;
+	if (ambush_wait()) return;
+	if (ambush_dark()) {
+		B.foe = GUARDIAN_DARKMEGA;
+		B.foe_version = xguardian_version(B.foe, run.depth);
+	}
 	/* the arena closes around MegaMan, who steps up to the guardian */
 	cinema_input(CINEMA_WALK);
 	cinema_letterbox(true);
@@ -302,7 +308,7 @@ static void fight_begin(void) {
 	/* (BN5's and BN4's in BN6's engine as BN6's are, his moved id at the
 	 * version his act's band takes: docs/game/bosses/bn5-navis.md,
 	 * bn4-navis.md) */
-	bool moved = guardian_moved(B.foe);
+	bool moved = guardian_moved(B.foe) || ambush_dark();
 	int version = moved ? party_version(B.foe_version, MOVED_VERSIONS) : 0;
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
 	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
@@ -319,7 +325,7 @@ static void fight_begin(void) {
 	int fought = moved ? xguardian_hp_fought(B.foe, version, run.depth) : own;
 	/* (a special route's last boss at the endless Nest: the Cybeast's HP) */
 	if (run.biome == BIOME_NEST && run.side_kind == LAYER_NORMAL) fought = run_nest_hp(run.depth, B.g.navi, fought);
-	B.fought_hp = party_hp(pacing_clock_hp(fought, run.clock));
+	B.fought_hp = ambush_hp(party_hp(pacing_clock_hp(fought, run.clock)));
 	if (emu_debug_on()) fprintf(stderr, "guardian %d: enemy id %#x, version %d, HP %d fought at %d\n", B.foe, e.foes[0].id, e.foes[0].version, own,
 		B.fought_hp);
 	B.fought = e;
@@ -327,7 +333,7 @@ static void fight_begin(void) {
 	 * party_play.c; else this one, his HP raised at his spawn: a fight after
 	 * a party's, the hook still set, had left him at his own) */
 	if (boss_party_fight && boss_party_fight(&e, own, B.fought_hp)) return;
-	emu_battle_hp(own, B.fought_hp);
+	if (!ambush_dark()) emu_battle_hp(own, B.fought_hp);
 	emu_battle_force(&e);
 }
 
@@ -356,7 +362,8 @@ static void after_update(void) {
 	}
 	cinema_letterbox(false);
 	cinema_input(CINEMA_TALK);
-	run_script(B.g.defeat);
+	if (!ambush_active()) run_script(B.g.defeat);
+	else if (!ambush_speak(true)) return;
 	to(B_LAST_WORD);
 }
 
@@ -375,7 +382,7 @@ static void last_word_done(void) {
  * quiet) */
 static void logout_update(void) {
 	bool grand = super_grand(B.g.navi);
-	if (grand ? !grand_fall(B.t) : B.t < SEAL_DATA) return;
+	if (grand ? !grand_fall(B.t) : B.t < (ambush_active() ? AMBUSH_RELEASE : SEAL_DATA)) return;
 	flag_set(LAYER_REWARD_FLAG);
 	to(B_DROP);
 }
@@ -397,7 +404,8 @@ static void title_done(void) {
 	/* the bars make way for the chat box */
 	cinema_letterbox(false);
 	cinema_input(CINEMA_TALK);
-	run_script(B.g.intro);
+	if (!ambush_active()) run_script(B.g.intro);
+	else if (!ambush_speak(false)) return;
 	to(B_TALK);
 }
 
@@ -436,7 +444,7 @@ static void stage_update(void) {
 	switch (B.state) {
 	case B_ENTER: boss_stage_frame(ARENA_SEAL, B.t); break;
 	case B_TITLE: boss_stage_frame(ARENA_TITLE, B.t); break;
-	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) ? ARENA_TITLE : ARENA_OFF, B.t); break;
+	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) || ambush_active() ? ARENA_TITLE : ARENA_OFF, B.t); break;
 	case B_AFTER: boss_stage_frame(ARENA_AFTER, B.t); break;
 	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, SEAL_SILENCE); break;
 	case B_LOGOUT: boss_stage_frame(ARENA_FALL, B.t); break;
@@ -504,6 +512,18 @@ void boss_party_set(int n) { B.party = n < 1 ? 1 : n; }
 
 bool (*boss_party_fight)(const Encounter *e, int own_hp, int fought_hp);
 
+/* DarkMegaMan is a player object. His own set-up supplies both HP
+ * fields after the normal guardian spawn (docs/multirom/navis.md,
+ * DarkMegaMan). Match only his first full object, never a later heal. */
+static bool copied_hp(uint32_t o, int hp, int max) {
+	if (B.g_max || !ambush_dark() || hp != max || max <= 0 ||
+		emu_read16(o + BN6_T1_NAME_ID) != B.fought.foes[0].id) return false;
+	uint8_t value[2] = { (uint8_t)B.fought_hp, (uint8_t)(B.fought_hp >> 8) };
+	emu_write(o + BN6_T1_MAX_HP, value, sizeof value);
+	emu_write(o + BN6_T1_HP, value, sizeof value);
+	return true;
+}
+
 void boss_battle_frame(void) {
 	if (B.state != B_FIGHT) return;
 	bool mine = false;
@@ -520,6 +540,7 @@ void boss_battle_frame(void) {
 			B.max = max;
 			if (hp > 0) B.form = emu_read8(BN6_BATTLE_FORM);
 		} else if (side == 1 && max >= B.g_max) {
+			if (copied_hp(o, hp, max)) hp = max = B.fought_hp;
 			B.g_hp = hp;
 			B.g_max = max;
 		}
@@ -598,6 +619,7 @@ void boss_resume(void) {
 		flag_set(LAYER_EXIT_OPEN_FLAG);
 		to(B_DONE);
 	} else if (flag_get(LAYER_REWARD_FLAG)) to(B_REWARD);
+	if (B.state != B_WAIT) B.foe = ambush_resume(B.foe);
 	boss_stage_gate(B.state != B_DONE);
 }
 
@@ -610,6 +632,7 @@ void boss_resume(void) {
 void boss_describe(FILE *f) {
 	if (B.state == B_NONE) return;
 	boss_stage_describe(f);
+	ambush_describe(f);
 	bool taken = B.state >= B_OPEN || flag_get(LAYER_REWARD_TAKEN_FLAG);
 	fprintf(f, "version %d\nknown %s\ndata %s\n", B.g.version, guardian_known(B.g.navi) ? "yes" : "no",
 		taken ? "taken" : B.state != B_REWARD ? "hidden" : boss_reward_fresh() ? "fresh" : "waiting");

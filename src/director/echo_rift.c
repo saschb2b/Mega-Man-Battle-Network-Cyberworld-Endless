@@ -8,8 +8,6 @@
 
 #include "emu.h"
 
-enum { HEIGHT = 96 };
-
 static uint32_t ink(unsigned r, unsigned g, unsigned b) {
 	return r | (g << 8) | (b << 16);
 }
@@ -25,6 +23,7 @@ static uint32_t tint(uint32_t c, uint32_t light, unsigned a) {
  * walkable panels in register on the player's side. */
 static int fault(int y) {
 	static const int8_t turns[] = { 27, 19, 21, 13, 5, 9, 1, -3, 3, -5, -2, -10, -18 };
+	if (y >= 96) y = 191 - y;
 	int i = y / 8;
 	return turns[i] + (turns[i + 1] - turns[i]) * (y % 8) / 8;
 }
@@ -66,11 +65,11 @@ static uint32_t shifted(const uint32_t *row, int x, int dir, int y, int pulse) {
 	return tint(c, ink(37, 13, 111), y % 4 == 0 ? 93 : 34);
 }
 
-void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, bool bright) {
+void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, bool bright, int height) {
 	int dir = copy > player ? 1 : -1, middle = (player + copy) / 2;
 	uint32_t row[EMU_W];
 	int wave = 16 - abs(pulse % 32 - 16);
-	for (int y = 0; y < HEIGHT; ++y) {
+	for (int y = 0; y < height; ++y) {
 		uint32_t *dst = pixels + y * EMU_W;
 		memcpy(row, dst, sizeof row);
 		int center = middle + dir * fault(y);

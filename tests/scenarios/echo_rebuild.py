@@ -48,6 +48,43 @@ HIT = [('do', 'foes 01@52'), ('until', 'phase=custom', 1200),
        ('do', 'wait 90; press START; wait 10; press A'), ('until', 'phase=fight', 900)]
 
 
+def ambush(dark, again=False):
+    # HeatMan V1 has 700 HP. The last run can supply either side of the maximum.
+    last, hp = (100, 875) if again else (1000, 1250)
+    retry = [] if not again else [
+        ('restart', '--scene title --guardian 1 --dev quiet'), *CONTINUE[1:],
+        ('repeat', 'press A; wait 24', 'phase=custom', 150),
+        ('expect', 'enemynames=DarkMega'), ('expect', 'enemyhp=875'), ('expect', 'navis=0'),
+    ]
+    body = 'DarkMega' if dark else 'HeatMan'
+    return dict(START=f'--scene emu --seed 1 --run-depth 4 --dev hp={last}/1',
+                NEEDS=('bn5',) if dark else (), STEPS=[
+        *DELETED, ('restart', '--scene emu --seed 3 --run-depth 4 --guardian 1 --dev quiet'),
+        ('until', 'rescue=offer', 1500), ('repeat', 'press A; wait 14', 'choice=2/2', 100),
+        ('expect', 'lastloss=4'), ('expect', f'lastmax={last}'),
+        ('do', 'press A'), *ARRIVE, ('expect', 'rescue=taken'), ('expect', 'hp=100/100'),
+        ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer=5', 65), *ARRIVE,
+        ('expect', 'echo=none'), ('expect', 'rescue=taken'),
+        ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer=6', 65), *ARRIVE,
+        ('expect', 'ambush=waiting'),
+        ('do', 'by arena; wait 60; mash A 240; wait 40; by arena; wait 5'),
+        ('repeat', 'hold AHEAD 3', 'ambush=empty', 60), ('expect', 'staging=off'),
+        ('do', 'hold AHEAD 45'), ('until', 'ambush=rift', 300), ('until', 'card=title', 600),
+        ('expect', 'ambushbody=' + body), ('until', 'chat=open', 600),
+        ('repeat', 'press A; wait 30', 'phase=custom', 60),
+        ('expect', 'enemynames=' + body), ('expect', f'guardianhp={hp}'), ('expect', f'enemyhp={hp}'), *retry,
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'), *WIN,
+        ('repeat', 'press A; wait 12', 'ambush=clear', 120),
+        ('repeat', 'press A; wait 12', 'ambush=release', 60),
+        ('until', 'rescue=freed', 300), ('until', 'data=waiting', 400),
+        ('expect', 'barrier=shut'), ('expect', 'navis=1'),
+        ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --guardian 1 --dev quiet'), *CONTINUE[1:],
+        ('expect', 'rescue=freed'), ('expect', 'guardian=' + body + ' beaten'),
+        ('until', 'exitpad=open', 3000), ('expect', 'data=taken'), ('expect', 'navis=1'),
+        ('until', 'where=town', 1200),
+    ])
+
+
 # Clear the other battles for the long walk. The escort checks above
 # leave their actual HP intact, so the two tests use separate runs.
 MANY = {
@@ -98,13 +135,20 @@ MANY = {
         ('restart', '--scene emu --seed 3 --run-depth 19 --dev quiet'),
         ('repeat', 'press A; wait 14', 'choice=2/2', 120), ('expect', 'lastloss=19'),
         ('expect', 'rescue=offer'), ('expect', 'navis=0'),
-        ('do', 'press B; mash A 360; wait 30'), ('expect', 'rescue=closed'),
+        ('do', 'press B; mash A 360; wait 30'), ('expect', 'rescue=taken'),
         ('expect', 'hp=100/100'), ('expect', 'loan=0'),
     ]),
+    'host': ambush(False),
+    'dark': ambush(True),
+    'retry': ambush(True, again=True),
     'decline': dict(START=LOSS, STEPS=[
-        *MEMORY, ('do', 'press A; mash A 250; wait 30'), ('expect', 'rescue=closed'),
+        *MEMORY, ('do', 'press A; mash A 250; wait 30'), ('expect', 'rescue=taken'),
         ('expect', 'loan=0'), ('expect', 'hp=100/100'), *NEXT,
-        ('expect', 'rescue=closed'), ('expect', 'echo=none'),
+        ('expect', 'rescue=taken'), ('expect', 'echo=none'),
+        # Layer 3 is too early. The next ordinary arena, past a trip home, is his.
+        ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --dev quiet,wipe,god'), *CONTINUE[1:],
+        ('until', 'guardian~beaten', 10000), ('expect', 'rescue=taken'),
+        ('until', 'layer=4', 10000), ('until', 'ambush=waiting', 16000), ('expect', 'layer=6'),
     ]),
     'gentle': dict(START=START + ' --setup endless,0,0,4', STEPS=[
         *ARRIVE, ('expect', 'echo=none'), ('expect', 'echosignal=none'),

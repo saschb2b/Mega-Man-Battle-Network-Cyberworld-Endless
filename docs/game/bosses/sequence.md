@@ -115,3 +115,42 @@ walks up to his place as a walker does. The state's `met beside` or
 `met astray` says where the steps left him, from the card to the
 battle; `tests/scenarios/battle_guardian_slide.py` slides in
 (`--dev sliprun`, the `by arena` step: [Scenarios](../../devtools/scenarios.md)).
+
+## The empty arena
+
+When the core has [taken the copy](../progression/structure.md#the-voice-the-core-kept),
+the first ordinary guardian on the main path at least two layers below
+the loss gives up his place. A refusal at 2 leaves 3 untouched. Even
+after the trip home, 6 is the first place the copy can cross. A Nest,
+a super boss, a legend and a side route keep their own fights.
+
+Keep the door save, the barrier and the quiet walk. Give the player
+another 32 world units inside the empty arena before taking the keys.
+After 90 frames there, begin even if he has stopped on his mark.
+The guardian's login flag stays down. A tear opens across the whole
+arena. The copy comes through, the cut closes behind him and his card
+gives the layer where he fell. His portrait has turned violet.
+
+The owner chose a single fight and the area's usual Guardian Data.
+Use the higher of the lost run's maximum HP and the scheduled guardian's
+HP with the clock, then add a quarter rounded up, within the guardian
+limit of 9,999. This one exception is decided at the door, after the
+usual encounter bands have picked the guardian and version.
+
+- With the [DarkMegaMan battle](../../multirom/navis.md) installed,
+  use that opponent and record his result. He is a player object.
+  The normal guardian HP change alone left him at 800 in the Custom
+  screen when the director requested 1,250. Apply the amount to the
+  first full enemy object with his name id, once, in the existing HP
+  and MaxHP fields. The ambush scenarios check both the requested HP
+  and the HP the game reports, at 1,250 and 875. The other Darkloid
+  battles keep their own rules.
+- With the base game, the same visitor takes the missing guardian's
+  body in front of MegaMan. The guardian's own battle and moves follow
+  with the same rule for HP.
+
+After the battle the copy has his own face again. Lan answers him.
+The strips that fell through the split now rise into light. The crystal
+comes up on the same panel and the run remembers that he is free.
+CONTINUE at the door repeats the ambush. CONTINUE at the crystal keeps
+the victory and leaves only the pick and the usual opening.

@@ -1,7 +1,10 @@
 /* The other end of the line after a rebuild. */
 #include "director_echo.h"
 
+#include "boss_stage.h"
+#include "cinema.h"
 #include "director_state.h"
+#include "gfx.h"
 #include "group_arc.h"
 #include "home_words.h"
 #include "run.h"
@@ -45,7 +48,7 @@ const char *echo_received(const char *front, const char *ground) {
 	if (run.depth > CYCLE_LAYERS + 1)
 		snprintf(words, sizeof words, "@E I hear you,Lan! I'll get %s!|@M Then %s is mine!", front, ground);
 	else {
-		const char *reply = D.echo.rescue.stage >= RESCUE_SAVED
+		const char *reply = rescue_saved()
 			? "@E ...It's you!|@E You're the one who sent me that HP!"
 			: "@E Ready,Lan!|@L How long have you been waiting!?|@E ...Since you went home.";
 		snprintf(words, sizeof words,
@@ -79,10 +82,27 @@ const char *rescue_question(int hp, int amount) {
 
 const char *rescue_response(int call, int loan, int gift) {
 	static char words[144];
-	if (call == CALL_BREAK) return "@L ...I lost the signal.|@M ...";
+	if (call == CALL_BREAK) return "@E ...Lan? Can you hear me?|@M ...No!!|@L His data's breaking up!|@M The core's pulling him in!";
 	if (call == CALL_SEND) return "@E ...Huh? I'm still here!|@E Lan! We did it!!|@M ...Go on! Keep going!";
 	if (call == CALL_STEP) return "@E Lan! There's more Net up ahead!|@M ...He made it!";
 	snprintf(words, sizeof words, "@E ...My turn!|@M %d HP!? I only sent you %d!|"
 		"@E Heh! I've gotten stronger,too!|@E ...You got me this far.", gift, loan);
+	return words;
+}
+
+void ambush_title(int depth) {
+	char top[40];
+	snprintf(top, sizeof top, "Signal from Layer %d", depth);
+	cinema_title(top, "DarkMegaMan", "Taken by the core", rgba(202, 105, 255, 255), 128, true);
+}
+
+const char *ambush_words(bool final, const char *host) {
+	if (final) return "@E ...Lan?|@L I'm right here,MegaMan!|@E ...You heard me this time.";
+	static char words[320];
+	snprintf(words, sizeof words,
+		"@E ...Lan? Can you hear me?|@M You...! I saw you get deleted!|"
+		"@E The core kept what was left of me.|@M ...It sent you back?|"
+		"%s%s%s@E It's my turn to go home.",
+		host ? "@E It gave me " : "", host ? host : "", host ? "'s body,too!|" : "");
 	return words;
 }

@@ -8,6 +8,7 @@
 #include "bn6_battle_loop.h"
 #include "bn6_fields.h"
 #include "boss.h"
+#include "boss_stage.h"
 #include "cinema.h"
 #include "data.h"
 #include "director_save.h"
@@ -55,15 +56,19 @@ void echo_begin(void) {
 	if (D.echo.depth != run.depth) {
 		if (pos == 15 || pos == 16) D.echo = (EchoNote){ .rescue = D.echo.rescue };
 		D.echo.ticks = 0;
+		D.echo.defeated = 0;
 		D.echo.depth = run.depth;
 		if (!pos) D.echo.signal = ECHO_NONE;
 	}
 	E.beat = pos;
+	/* A voice taken by the core cannot make the call home. A later
+	 * rebuild can still make another copy from a fresh walk. */
+	if (D.echo.rescue.stage == RESCUE_TAKEN && run.depth > profile.echo_depth) return;
 	if (!layer.dark && pos < ARC_BEATS && run.depth > CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE))
 		E.rebuilt = prepare();
 	if (E.rebuilt) E.scene = ECHO_TRACE + pos;
 	else if (run.depth == profile.echo_depth) E.scene = ECHO_STOP;
-	else if (run.depth == profile.echo_depth + 1 && D.echo.rescue.stage >= RESCUE_SAVED) E.scene = ECHO_STEP;
+	else if (run.depth == profile.echo_depth + 1 && rescue_saved()) E.scene = ECHO_STEP;
 }
 
 int echo_signature(void) { return E.rebuilt ? E.signature : -1; }
@@ -100,7 +105,7 @@ static void transmission(void) {
 }
 
 void echo_encounter(Encounter *e) {
-	if (!E.rebuilt || D.battles || loot_groups_always || !loot_arc) return;
+	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || D.battles || loot_groups_always || !loot_arc) return;
 	group_rebuild_battle(&E.plan, D.echo.signal == ECHO_GROUND, E.beat, e);
 }
 
@@ -113,7 +118,7 @@ void echo_battle_end(bool won) {
 	if (E.beat == 16 && D.next.nfoes == 2) {
 		for (int i = 0; i < 2; ++i) D.echo.met[i] = (uint8_t)D.next.foes[i].family;
 	}
-	if (!E.rebuilt || E.beat != ARC_ALONE || D.next.arc_beat != ARC_ALONE + 1 || !D.next.nobj) return;
+	if (!E.rebuilt || D.echo.rescue.stage == RESCUE_TAKEN || E.beat != ARC_ALONE || D.next.arc_beat != ARC_ALONE + 1 || !D.next.nobj) return;
 	D.echo.ticks = 0;
 	D.echo.signal = won && emu_read16(BN6_BATTLE_FIND) ? ECHO_HEARD : ECHO_BROKEN;
 }
@@ -136,10 +141,10 @@ static void answer(void) {
 }
 
 bool echo_core(void) {
-	return E.here && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
+	return E.here && D.echo.rescue.stage != RESCUE_TAKEN && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
 }
 
-bool echo_copied_face(void) { return E.copied; }
+bool echo_copied_face(void) { return E.copied || ambush_face(); }
 
 void echo_update(void) {
 	E.copied = false;

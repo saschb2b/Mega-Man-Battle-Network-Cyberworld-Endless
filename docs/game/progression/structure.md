@@ -568,3 +568,18 @@ waits until its mission ends.
 - Only the memory of the loss crosses runs. The [checkpoint](../../engine/saves.md)
   keeps the loan and where the two left off. A quit in the question asks
   again. A quit in either reply cannot spend or receive the HP twice.
+
+### The voice the core kept
+
+Keep your HP and the other MegaMan calls for Lan as the signal dies.
+The core takes his data. He cannot take another step or call home.
+The choice is between risking HP now to save him and facing him later.
+The lost run gives him a voice and a former maximum HP. The stronger
+opponent, like the loan, belongs only to the run that made the decision.
+
+The owner chose [the empty arena](../bosses/sequence.md#the-empty-arena)
+for his return. Leave a layer clear, then take the place of the first
+ordinary guardian. His question to Lan is word for word the last thing
+he said before he fell. When MegaMan wins, the line clears and Lan can
+finally answer. This ends the ambush. A later rebuild can make a new
+recording, but the core never sends this one twice.

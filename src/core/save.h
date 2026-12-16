@@ -261,7 +261,7 @@ typedef struct {
 	uint16_t trip_best[3], trip_round[3];    /* pinball, lunch and bounce, appended for old profiles */
 	/* The last personal Endless loss, from the same observation as the
 	 * defeat summary. No picture or name stored. Older records read 0. */
-	uint16_t echo_foe, echo_hp;
+	uint16_t echo_foe, echo_hp, echo_max;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
