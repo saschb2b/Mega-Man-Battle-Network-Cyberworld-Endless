@@ -539,10 +539,16 @@ Advance list), against the ROM:
   refusals): Japan's Tournament Red Sun `B4WJ` and Blue Moon `B4BJ`, the
   Rockman EXE Zone's Game Pak Variation page (AGB-B4WJ-JPN,
   AGB-B4BJ-JPN, <https://therockmanexezone.com/wiki/User:MidniteW/Game_Pak_Variation>,
-  a search excerpt); Red Sun (USA) `B4WE` verified in the ROM; Blue Moon
-  (USA) `B4BE` assumed by the pattern (the same page lists the USA Blue
-  Moon as B4WE, a copy of Red Sun's; no other source found); Europe's
-  not found.
+  a search excerpt). **Verified** both US codes from the cartridges at
+  file offset 0xAC, Red Sun `B4WE` and Blue Moon `B4BE` (16 December 2026).
+  The Game Pak Variation search did not settle Europe's codes.
+- *Can either US BN4 supply a run?* (16 December 2026) **Verified** on
+  both dumps by [comparing the tables and recipes](../rom/bn4.md#blue-moon)
+  and playing with Blue Moon alone beside Gregar. The same encounter
+  lineups and battle routines are present. Reward codes and some prizes
+  differ in the originals, as do the stripes on four chip icons (all 389
+  records compared). Each edition has six Soul faces and its own
+  tournament titles, read on all four brackets in the engine.
 - *BN4's element chips AquaPowr, WoodPowr and ThunPlus raise no chip's
   damage; FirePlus lays grass* (11 November 2026): **verified** in Red
   Sun (USA) `B4WE`, by experiment and by the code. BN4's own battle run

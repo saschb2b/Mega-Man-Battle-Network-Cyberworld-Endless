@@ -6,14 +6,14 @@ sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/code/screens.md, docs/eng
 redirects: Launcher
 hatnote: ファイルそのものとチェックサムは[[ROMs|ROM]]へ。
 image: shots/launcher-desktop.png
-caption: カートリッジが2本。ラベルの顔は、プレイヤー自身のROMから描かれる
+caption: Gregar、Team Colonelの隣に、青いラベルのBlue Moon
 infobox:
   開くとき: 初回起動時。以降はタイトルのOptions → Game → ROMsかR
   機種: [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]]、[[Android]]、[[iPhone_and_iPad]]
   スロット: BN6（必要）、BN5、BN4
   登場: {{v|0.11.0}}
 ---
-**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。BN6 Cybeast Gregar（必要）、BN5 Team Colonel、BN4 Red Sun（どちらも任意）。ROMが入るまでは空きで、BN6が入れば**PLAY**でゲームが始まります。
+**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。BN6 Cybeast Gregarが入れば**PLAY**でゲームが始まります。BN5 Team ColonelとBN4は任意です。BN4は最初に確認できた北米版の1本が入り、Red Sunなら赤、Blue Moonなら青のラベルになります。
 
 ## ROMを入れる
 

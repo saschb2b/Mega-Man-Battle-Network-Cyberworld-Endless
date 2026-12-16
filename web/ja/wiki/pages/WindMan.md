@@ -8,7 +8,7 @@ caption: バトルのウインドマン
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ4
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun）
+  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
   カード: Master of the Wind
   守るエリア: [[Net_countries]]（[[Sky_Area]]の代わり）
   幕: 3、4

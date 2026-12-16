@@ -220,7 +220,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T15:31:48Z }
 - [ ] Of BN4's still open: its own battle records and bystanders on its
   areas, its Souls, its dark chips in a run, and the chips and Navis not
   yet moved.
-- [ ] Team ProtoMan (the other version), BN4 Blue Moon, BN6 Falzar.
+- [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
+  Red Sun with the same content, drops and NetPass stamp.
+- [ ] Team ProtoMan (the other version), BN6 Falzar.
 
 ## BN4 Red Sun's areas
 

@@ -1,6 +1,6 @@
 ---
 title: Battle Network 4
-summary: What the ROM of Mega Man Battle Network 4 Red Sun (USA) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, guardians and legends, and a tournament of three Navis in a row on BN4's own bracket.
+summary: What the ROM of Mega Man Battle Network 4 Red Sun or Blue Moon (USA) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, guardians and legends, and a tournament of three Navis in a row on BN4's own bracket.
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
@@ -8,9 +8,9 @@ hatnote: This page is about the optional ROM and what it brings. For the ROM the
 image: shots/bn4-acdc.png
 caption: BN4's ACDC Area in a run
 infobox:
-  Game: *Mega Man Battle Network 4: Red Sun* (USA)
-  Game code: B4WE
-  SHA-1: `a97e96a7da03abd70f7953328e511b9fa29179f1`
+  Game: *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA)
+  Game code: B4WE (Red Sun) or B4BE (Blue Moon)
+  SHA-1: [[ROMs|Both checksums]]
   Needed: No. BN6's ROM alone plays
   Areas: 5
   Virus families: 9
@@ -20,11 +20,11 @@ infobox:
   Not read on: [[PSP]]
   Since: {{v|0.20.0}}
 ---
-**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, with it or without it.
+**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, with it or without it.
 
 ## The ROM
 
-The file is the US Red Sun, unmodified, dumped from the player's own cartridge. The game tells it by its size, the game code `B4WE` in its header and its SHA-1, `a97e96a7da03abd70f7953328e511b9fa29179f1`, never by its name. Blue Moon and the Japanese versions are refused, each with a line that names it.
+Use one unmodified US cartridge dump, either Red Sun (`B4WE`) or Blue Moon (`B4BE`). The game checks the size, header code and [[ROMs|SHA-1]]. Both editions unlock the same content. The Japanese releases are unsupported.
 
 It goes where BN5's ROM goes: beside the BN6 ROM on a handheld or a console, the BN4 slot of the [[ROMs_screen|ROMs screen]] (R on the title) on a PC, a Mac, a phone or a tablet, and its slot on the player's page in the [[Browser|browser]]. The title's note then says **BN4 found: its Net joins ours**, or with both, **BN5 + BN4 found: both join ours**. A [[New_3DS]] reads both extra ROMs since {{v|0.24.1}}; the [[PSP]] reads BN6's alone.
 
@@ -94,13 +94,13 @@ Eight of them leave the Navi chip of a BN6 Navi of their kind, since their own c
 
 ![BN4's bracket screen, with a run's Navis on it](shots/bn4-bracket.png)
 
-BN4's ROM also brings a [[Tournament|tournament]]. On an act's first layer, about one act in four from act 2, a Mr.Prog runs one on a ring of its own, off the way: three Navis in a row, entered once or left alone. The rounds are shown on BN4's own bracket screen, moved into BN6 with BN4's tournament song, under the names of BN4's own tournaments, and each one a run wins makes the next a bigger one: the Den Battle Tournament, the Eagle, the Red Sun, then the Free Tournament.
+BN4's ROM also brings a [[Tournament|tournament]]. On an act's first layer, about one act in four from act 2, a Mr.Prog runs one on a ring of its own, off the way: three Navis in a row, entered once or left alone. The rounds are shown on BN4's own bracket screen, moved into BN6 with BN4's tournament song, under the names of BN4's own tournaments. Each win advances the bracket. Red Sun calls the first three Den Battle, Eagle and Red Sun. Blue Moon calls them City Battle, Hawk and Blue Moon. The Free Tournament follows on either edition.
 
 The entrants are BN6's Navis, BN5's six where its ROM is read, and sixteen of BN4's: the nine guardians and BurnerMan, SparkMan, TopMan, ColdMan, MetalMan, KendoMan and VideoMan. None is the act's guardian, who waits in his arena as ever. A round lost leaves MegaMan with 1 HP and out of it, and the run goes on; only the champion is paid, in Navi chips and a full heal. **Tournament** in the run setup's EXTRAS switches it off.
 
 ## Souls
 
-BN4's twelve Souls, Red Sun's six and Blue Moon's six, which Red Sun's ROM also holds, are moved onto the same form of BN6's engine that BN5's [[Souls]] run on. A run plays them as its form: SOUL BN4 on the setup's FORM row, which opens once a Navi of BN4's has fallen as a guardian, with the BN5 ROM beside BN4's ([[Forms#The_FORM_row]]). There a Navi of BN4's gives his own Soul.
+BN4's twelve Souls, six from each version, are moved onto the same form of BN6's engine that BN5's [[Souls]] run on. A run plays them as its form: SOUL BN4 on the setup's FORM row, which opens once a Navi of BN4's has fallen as a guardian, with the BN5 ROM beside BN4's ([[Forms#The_FORM_row]]). There a Navi of BN4's gives his own Soul.
 
 ## Music
 
@@ -115,7 +115,6 @@ BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and 
 - 89 of BN4's own chips, two Program Advances and its dark chips in a run.
 - Six of BN4's eighteen new Navis.
 - BN4's own battle records and bystanders on its areas, and its towns.
-- Blue Moon's ROM, which is refused.
 
 ## History
 

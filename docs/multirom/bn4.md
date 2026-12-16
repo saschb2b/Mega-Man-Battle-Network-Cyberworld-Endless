@@ -15,7 +15,12 @@ sources:
 
 # Battle Network 4 in a run
 
-Battle Network 4: Red Sun as a third, optional ROM beside BN6's, lending a
+Either US edition of Battle Network 4 fills the optional BN4 slot.
+[Blue Moon](../rom/bn4.md#blue-moon) supplies the same content and uses
+the same save ids. Red Sun remains the reference for the measurements
+below and the differential.
+
+Battle Network 4 is a third, optional ROM beside BN6's, lending a
 run what its data holds as BN5's does ([Other games' ROMs](overview.md)).
 Researched first (3 November 2026), then built phase by phase (The plan,
 below): its tables are in [BN4 Red Sun's tables](../rom/bn4.md),

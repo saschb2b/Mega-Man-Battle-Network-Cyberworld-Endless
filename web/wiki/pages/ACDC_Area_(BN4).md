@@ -1,6 +1,6 @@
 ---
 title: ACDC Area (BN4)
-summary: BN4's ACDC Area stands in for Central Area with Red Sun's ROM beside BN6's: white walkways and framed squares, BN4's music and battle backgrounds, and GutsMan or AquaMan as its guardian in half the runs.
+summary: BN4's ACDC Area stands in for Central Area with either US BN4 ROM beside BN6's: white walkways and framed squares, BN4's music and battle backgrounds, and GutsMan or AquaMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 4's ACDC Area. For Battle Network 5's, see [[ACDC_Area_(BN5)]].
@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 4
   Acts: 1 and 2
   Stands in for: [[Central_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
   Layouts: Trail, Field, Comb (Central Area's)
   Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: GutsMan, AquaMan; else Central Area's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**ACDC Area** of Battle Network 4 stands in for [[Central_Area]], once *Mega Man Battle Network 4: Red Sun* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[ACDC_Area_(BN5)|BN5's ACDC Area]] can stand there too.
+**ACDC Area** of Battle Network 4 stands in for [[Central_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[ACDC_Area_(BN5)|BN5's ACDC Area]] can stand there too.
 
 ## In a run
 

@@ -1,6 +1,6 @@
 ---
 title: ロックマンエグゼ4
-summary: 北米版エグゼ4『Red Sun』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
+summary: 北米版エグゼ4『Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
@@ -8,9 +8,9 @@ hatnote: このページは、あれば使えるROMと、それで加わるも�
 image: shots/bn4-acdc.png
 caption: ランに現れたエグゼ4の秋原エリア
 infobox:
-  ゲーム: 北米版『Mega Man Battle Network 4: Red Sun』（ロックマンエグゼ4 トーナメント レッドサンの北米版）
-  ゲームコード: B4WE
-  SHA-1: `a97e96a7da03abd70f7953328e511b9fa29179f1`
+  ゲーム: 北米版『Mega Man Battle Network 4: Red Sun』または『Blue Moon』
+  ゲームコード: Red Sun は B4WE、Blue Moon は B4BE
+  SHA-1: [[ROMs|バージョン別の一覧]]
   必要か: いいえ。エグゼ6のROMだけで遊べます
   エリア: 5
   ウイルス: 9種類
@@ -20,11 +20,11 @@ infobox:
   読めない機種: [[PSP]]
   追加: {{v|0.20.0}}
 ---
-**ロックマンエグゼ4**は、北米版『Mega Man Battle Network 4: Red Sun』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ4のネットのエリア、ウイルス、チップ、ナビが「昔のネット」としてエンドレスネットに現れ、エグゼ6のエンジンで戦います。エグゼ4のトーナメントが、レイヤーで開かれることもあります。[[Battle_Network_5|エグゼ5]]のROMと同じところに置けて、エグゼ5があってもなくても使えます。
+**ロックマンエグゼ4**は、北米版『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ4のネットのエリア、ウイルス、チップ、ナビが「昔のネット」としてエンドレスネットに現れ、エグゼ6のエンジンで戦います。エグゼ4のトーナメントが、レイヤーで開かれることもあります。[[Battle_Network_5|エグゼ5]]のROMと同じところに置けて、エグゼ5があってもなくても使えます。
 
 ## ROM
 
-ファイルは北米版Red Sunの、改造していないROMです。ご自身のカートリッジから吸い出したものを使ってください。ゲームはファイル名ではなく、大きさ、ヘッダーのゲームコード`B4WE`、SHA-1 `a97e96a7da03abd70f7953328e511b9fa29179f1`で見分けます。Blue Moon（ブルームーン）と日本版は、それぞれの名前を出して断ります。ゲーム内の文章は北米版の英語のままなので、このページのウイルスやチップの名前も英語で書きます。
+北米版のRed Sun（`B4WE`）かBlue Moon（`B4BE`）のどちらか1本で遊べます。ご自身のカートリッジから吸い出した未改造のROMを使ってください。ゲームは大きさ、ゲームコード、[[ROMs|SHA-1]]で判別します。日本版には対応していません。ゲーム内の文章は北米版の英語のままです。
 
 置き場所はエグゼ5のROMと同じです：携帯ゲーム機やゲーム機ではBN6のROMの横。PC、Mac、スマホ、タブレットでは、タイトルでRを押して開く[[ROMs_screen|ROMの画面]]のBN4のスロット。[[Browser|ブラウザ]]ではプレイのページのスロット。見つかると、タイトル画面に**BN4 found: its Net joins ours**と出ます。両方あれば**BN5 + BN4 found: both join ours**。[[New_3DS]]は{{v|0.24.1}}から2本とも読みます。[[PSP]]が読むのはBN6のROMだけです。
 
@@ -94,13 +94,13 @@ infobox:
 
 ![エグゼ4のトーナメント表に、ランのナビが並びます](shots/bn4-bracket.png)
 
-エグゼ4のROMは[[Tournament|トーナメント]]も連れてきます。幕2から、4幕に約1回、幕の最初のレイヤーで、道から外れた専用のリングにプログラムくんがトーナメントを開いています。ナビ3人との連戦で、出場は1度きり、出なくてもかまいません。対戦はエグゼ4自身のトーナメント表の画面に出ます。エグゼ4のトーナメントの曲といっしょにエグゼ6へ移したもので、大会の名前もエグゼ4のものです。ランの中で勝つたびに、次のトーナメントが大きくなります。
+エグゼ4のROMは[[Tournament|トーナメント]]も連れてきます。幕2から、4幕に約1回、幕の最初のレイヤーで、道から外れた専用のリングにプログラムくんがトーナメントを開いています。ナビ3人との連戦で、出場は1度きり、出なくてもかまいません。対戦はエグゼ4自身のトーナメント表の画面に出ます。エグゼ4のトーナメントの曲といっしょにエグゼ6へ移したもので、大会の名前もエグゼ4のものです。ランの中で勝つたびに、次のトーナメントが大きくなります。最初の3大会はRed SunではDen Battle、Eagle、Red Sun、Blue MoonではCity Battle、Hawk、Blue Moonです。どちらも次はFree Tournamentです。
 
 出場するのは、エグゼ6のナビ、エグゼ5のROMがあればその6人、そしてエグゼ4の16人（ガーディアンの9人と、バーナーマン、スパークマン、トップマン、コールドマン、メタルマン、ケンドーマン、ビデオマン）。その幕のガーディアンは出場せず、いつもどおりアリーナで待っています。負けてもHP1で残って敗退するだけで、ランは続きます。報酬はチャンピオンだけで、ナビチップと全回復です。ランの準備のEXTRASにある**Tournament**でオフにできます。
 
 ## ソウル
 
-エグゼ4のソウル12種類（レッドサンの6種類と、レッドサンのROMにも入っているブルームーンの6種類）は、エグゼ5の[[Souls|ソウル]]と同じ、エグゼ6のエンジンのフォームの上へ移してあります。ランでは、フォームとして選んで使います。準備画面のFORMの行のSOUL BN4で、エグゼ4のナビをガーディアンとして倒すと開きます。エグゼ4のROMの横にエグゼ5のROMも必要です（[[Forms#The_FORM_row|FORMの行]]）。そのランでは、エグゼ4のナビが自分のソウルをくれます。
+エグゼ4のソウル12種類（両バージョンの各6種類）は、エグゼ5の[[Souls|ソウル]]と同じ、エグゼ6のエンジンのフォームの上へ移してあります。ランでは、フォームとして選んで使います。準備画面のFORMの行のSOUL BN4で、エグゼ4のナビをガーディアンとして倒すと開きます。エグゼ4のROMの横にエグゼ5のROMも必要です（[[Forms#The_FORM_row|FORMの行]]）。そのランでは、エグゼ4のナビが自分のソウルをくれます。
 
 ## 音楽
 
@@ -115,7 +115,6 @@ infobox:
 - エグゼ4だけのチップ89種類、プログラムアドバンス2種類、ランでのダークチップ。
 - エグゼ4の新しいナビ18人のうち6人。
 - エグゼ4のエリアでの、エグゼ4自身のバトルのデータと通りすがりの人々。エグゼ4の町。
-- Blue Moon（ブルームーン）のROM。断られます。
 
 ## 歴史
 

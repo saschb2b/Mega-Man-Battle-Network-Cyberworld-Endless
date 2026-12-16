@@ -7955,11 +7955,18 @@ static void test_launcher(void) {
 	note_refused("A long file name that would have pushed the correction out of sight.gba",
 		refuse_why("BR6E", -1, false, three), said, sizeof said);
 	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
-	CHECK(refuse_slot("B4BE", two) < 0 && refuse_slot("B4BE", three) == SLOT_BN4, "launcher: only show offered near misses");
+	CHECK(refuse_slot("B4BJ", two) < 0 && refuse_slot("B4BJ", three) == SLOT_BN4, "launcher: only show offered near misses");
 	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: another game refused as before");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Team Colonel or BN4 Red Sun"), "launcher: another game refused, BN4 shown");
+	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Team Colonel or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
 	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: Blue Moon not named while BN4 is not shown");
-	CHECK(!strcmp(refuse_why("B4BE", -1, false, three), "BN4 Blue Moon, not Red Sun"), "launcher: Blue Moon named where BN4 is shown");
+	CHECK(refuse_slot("B4BE", three) < 0 && strstr(refuse_why("B4BE", SLOT_BN4, true, three), "Blue Moon"), "launcher: damaged Blue Moon named");
+	CHECK(xrom_of_code("B4BE") == XROM_BN4_RED_SUN_US && xrom_of_code("B4WE") == XROM_BN4_RED_SUN_US &&
+		!xrom_edition("B4BJ") && !xrom_edition("B4WJ"), "launcher: either US BN4 in one slot");
+	const XRomLayout *blue = xrom_edition("B4BE"), *red = xrom_edition("B4WE");
+	CHECK(blue && red && blue->areas == red->areas && blue->nareas == red->nareas && blue->sprite_lists != red->sprite_lists &&
+		!strcmp(blue->sha1, "5e017c803ddc768efb8010314b46bc17e9757f71") && strcmp(red->sha1, blue->sha1), "BN4: two layouts and identities");
+	note_slot_empty(SLOT_BN4, 0, said, sizeof said);
+	CHECK(strstr(said, "Red Sun or Blue Moon (USA)"), "launcher: either BN4 (%s)", said);
 	/* a phone's saves' line: two lines, a long folder's name cut */
 	saves_line_phone("Mega Man Battle Network ROMs", true, false, said, sizeof said);
 	CHECK(!strcmp(said, "Saves: on this device\nA copy in Mega Man Bat..., for a reinstall"), "launcher: a long folder cut in the saves' line (%s)", said);

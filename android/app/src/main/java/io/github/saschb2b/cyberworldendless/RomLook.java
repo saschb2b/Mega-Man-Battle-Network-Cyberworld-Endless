@@ -29,7 +29,7 @@ import java.util.Set;
  * The ROMs from the folder the player chose in the launcher (src/launcher/),
  * or the files picked there. Each .gba is told by its header's game code;
  * Mega Man Battle Network 6: Cybeast Gregar (USA)'s and each other game's
- * the game offers (5: Team Colonel (USA)'s; 4: Red Sun (USA)'s once it is,
+ * the game offers (5: Team Colonel (USA)'s; 4: either USA edition,
  * src/core/rom.c's xrom_offered, told by romsOffer) are checked by their
  * SHA-1 and those alone copied into the app's own ROM folder, where the
  * game reads them; every other .gba is named with why it was refused. The folder is kept (its access persisted, read
@@ -61,7 +61,9 @@ final class RomLook {
         new Rom("BRKE", "5f472f78d8de2df01d5039e045c043cb40969a39", "bn5c.gba", "Mega Man Battle Network 5: Team Colonel (USA)", "BN5 Team Colonel (USA)", "BN5 Team Colonel"),
         new Rom("B4WE", "a97e96a7da03abd70f7953328e511b9fa29179f1", "bn4rs.gba", "Mega Man Battle Network 4: Red Sun (USA)", "BN4 Red Sun (USA)", "BN4 Red Sun"),
     };
-    static final int BN6 = 0;
+    static final int BN6 = 0, BN4 = 2;
+    static final Rom BLUE_MOON = new Rom("B4BE", "5e017c803ddc768efb8010314b46bc17e9757f71", "bn4bm.gba",
+            "Mega Man Battle Network 4: Blue Moon (USA)", "BN4 Blue Moon (USA)", "BN4 Blue Moon");
     /** The other games' codes the game offers (romsOffer, src/launcher/pick_android.c):
      *  their ROMs alone taken, BN6's always. */
     static volatile String offered = "";
@@ -81,8 +83,7 @@ final class RomLook {
         { "BRBJ", "Rockman EXE 5 Team of Blues (Japan), not BN5 Team Colonel (USA)", "BRKE" },
         { "BRKP", "BN5 Team Colonel (Europe), not the USA version", "BRKE" },
         { "BRKJ", "Rockman EXE 5 Team of Colonel (Japan), not the USA version", "BRKE" },
-        { "B4BE", "BN4 Blue Moon, not Red Sun", "B4WE" },
-        { "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not BN4 Red Sun (USA)", "B4WE" },
+        { "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version", "B4WE" },
         { "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version", "B4WE" },
     };
 
@@ -97,14 +98,14 @@ final class RomLook {
     /** "not BN6 Gregar or BN5 Team Colonel": the games taken */
     static String otherGame() {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(ROMS[i].named);
+        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : ROMS[i].named);
         return "not " + listed(names, "or");
     }
 
     /** The ROMs in `bits` by their tags, "A and B", "A, B and C" */
     static String tags(int bits) {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if ((bits & 1 << i) != 0) names.add(ROMS[i].tag);
+        for (int i = 0; i < ROMS.length; ++i) if ((bits & 1 << i) != 0) names.add(i == BN4 ? "BN4" : ROMS[i].tag);
         return listed(names, "and");
     }
 
@@ -120,7 +121,9 @@ final class RomLook {
     static File romDir(Context c) { return new File(c.getFilesDir(), "rom"); }
     static File dataDir(Context c) { return new File(c.getFilesDir(), "data"); }
     static File rom(Context c, int i) { return new File(romDir(c), ROMS[i].file); }
-    static boolean kept(Context c, int i) { return rom(c, i).length() == ROM_SIZE; }
+    static boolean kept(Context c, int i) {
+        return rom(c, i).length() == ROM_SIZE || (i == BN4 && new File(romDir(c), BLUE_MOON.file).length() == ROM_SIZE);
+    }
 
     private final Context ctx;
     private final SharedPreferences prefs;
@@ -313,9 +316,10 @@ final class RomLook {
         if (got < head.length) { l.refuse(name, "not a GBA ROM", false); return true; }
         String code = new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
         for (int i = 0; i < ROMS.length; ++i) {
-            if (!taken(i) || !ROMS[i].code.equals(code)) continue;
+            Rom edition = i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
+            if (!taken(i) || !edition.code.equals(code)) continue;
             if (kept(ctx, i)) { l.had[i] = true; return true; }
-            String why = size >= 0 && size != ROM_SIZE ? ROMS[i].changed() : copy(uri, i);
+            String why = size >= 0 && size != ROM_SIZE ? edition.changed() : copy(uri, edition);
             if (why == null) l.kept[i] = true;
             else l.refuse(name, why, true);
             return true;
@@ -342,8 +346,8 @@ final class RomLook {
     }
 
     /** Copies ROM i in from uri, its SHA-1 checked on the way; null when it is that ROM, unchanged. */
-    private String copy(Uri uri, int i) {
-        File dir = romDir(ctx), part = new File(dir, ROMS[i].file + ".part");
+    private String copy(Uri uri, Rom edition) {
+        File dir = romDir(ctx), part = new File(dir, edition.file + ".part");
         if (!dir.isDirectory() && !dir.mkdirs()) return "the app could not make its ROM folder";
         try (InputStream in = ctx.getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(part)) {
             if (in == null) return "could not be read";
@@ -358,15 +362,15 @@ final class RomLook {
             }
             StringBuilder hex = new StringBuilder();
             for (byte b : sha1.digest()) hex.append(String.format("%02x", b));
-            if (n != ROM_SIZE || !ROMS[i].sha1.equals(hex.toString())) {
+            if (n != ROM_SIZE || !edition.sha1.equals(hex.toString())) {
                 part.delete();
-                return ROMS[i].changed();
+                return edition.changed();
             }
         } catch (Exception e) {
             part.delete();
             return "could not be read: " + e.getMessage();
         }
-        if (!part.renameTo(rom(ctx, i))) {
+        if (!part.renameTo(new File(dir, edition.file))) {
             part.delete();
             return "the app could not keep it";
         }

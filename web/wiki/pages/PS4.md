@@ -27,7 +27,7 @@ The **PS4** build of Cyberworld Endless is a package for a PS4 with GoldHEN, ins
 
 ## ROMs and saves
 
-The ROM can also stay on a USB drive: in `roms/gba/`, in `gba/` or at the drive's top (`/mnt/usb0/`). Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4 Red Sun]]'s go beside it, or in any of those folders.
+The ROM can also stay on a USB drive: in `roms/gba/`, in `gba/` or at the drive's top (`/mnt/usb0/`). Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `/data/cyberworld-endless/`.
 

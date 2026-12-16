@@ -4,6 +4,7 @@
 #include "bn4.h"   /* BN4_GROUP_*, BN4_MUGSHOT_FACE */
 #include "bn5.h"   /* BN5_NAVI_* */
 #include "rom_file.h"
+#include "rom_blue.h"
 
 #include <dirent.h>
 #include <sys/stat.h>
@@ -569,7 +570,22 @@ static const XRomLayout xlayouts[XROM_COUNT] = {
 		.kit_keys_played = true },
 };
 
+/* Its own pointer trees, the same areas and slot. The remaining reads
+ * use the common view prepared in rom_blue.c (docs/rom/bn4.md). */
+static const XRomLayout blue_moon = {
+	.name = "Mega Man Battle Network 4: Blue Moon (USA)", .sha1 = "5e017c803ddc768efb8010314b46bc17e9757f71", .code = "B4BE",
+	.map_table_rw = 0x028308u, .map_table = 0x028320u, .coord_table_rw = 0x028F08u, .coord_table = 0x028F20u,
+	.rw_groups = 6, .net_groups = 21, .song_table = 0x15600Cu, .sprite_lists = 0x027940u,
+	.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS },
+	.areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas),
+	.battle_bgs = 0x085648u, .battle_bg_anims = 0x085A5Cu, .battle_bg_scroll = 0x085494u, .bg_words = 9,
+	.map_enters = 0x026638u, .map_anims = 0x02668Cu, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4bm.gba",
+	.kit_keys_played = true,
+};
+
 XRom XR[XROM_COUNT];
+
+bool xrom_blue_moon(void) { return XR[XROM_BN4_RED_SUN_US].layout == &blue_moon; }
 int xroms_most = XROMS_MOST;
 
 void xroms_dev(const char *spec) {
@@ -652,20 +668,30 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
 
 bool xrom_load(const char *path) {
 	uint8_t head[0xB0];
-	int id = -1;
-	if (rom_file_head(path, head, sizeof head) == ROM_SIZE)
-		for (int i = 0; i < XROM_COUNT; ++i)
-			if (!memcmp(head + 0xAC, xlayouts[i].code, 4) && !XR[i].data && xrom_offered(i)) id = i;
-	uint8_t *data = id < 0 ? NULL : malloc(ROM_SIZE);
-	bool ok = data && rom_file_read(path, data, ROM_SIZE);
+	if (rom_file_head(path, head, sizeof head) != ROM_SIZE) return false;
+	const char *code = (const char *)head + 0xAC;
+	int id = xrom_of_code(code);
+	if (!xrom_offered(id) || XR[id].data) return false;
+	const XRomLayout *layout = xrom_edition(code);
+	uint8_t *data = malloc(ROM_SIZE);
 	char hex[41] = "";
-	if (!ok || !rom_hash_check(path, data, ROM_SIZE, xlayouts[id].sha1, hex)) { free(data); return false; }
-	XR[id] = (XRom){ data, &xlayouts[id], "" };
+	if (!data || !rom_file_read(path, data, ROM_SIZE) || !rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex)) {
+		free(data);
+		return false;
+	}
+	if (layout == &blue_moon) rom_blue_prepare(data);
+	XR[id] = (XRom){ data, layout, "" };
 	snprintf(XR[id].path, sizeof XR[id].path, "%s", path);
 	return true;
 }
 
+const XRomLayout *xrom_edition(const char *code) {
+	if (!memcmp(code, blue_moon.code, 4)) return &blue_moon;
+	return xrom_layout(xrom_of_code(code));
+}
+
 int xrom_of_code(const char *code) {
+	if (!memcmp(code, blue_moon.code, 4)) return XROM_BN4_RED_SUN_US;
 	for (int i = 0; i < XROM_COUNT; ++i)
 		if (!memcmp(code, xlayouts[i].code, 4)) return i;
 	return -1;

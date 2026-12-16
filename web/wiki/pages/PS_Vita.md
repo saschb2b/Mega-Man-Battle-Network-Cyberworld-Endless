@@ -27,7 +27,7 @@ The **PS Vita** build of Cyberworld Endless is a `.vpk` for a PlayStation Vita o
 
 ## ROMs and saves
 
-The ROM can also stay where Vita players keep GBA games: `ux0:roms/gba/`, `ux0:roms/` or `ux0:data/gba/`. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4 Red Sun]]'s go beside it, or in any of those folders.
+The ROM can also stay where Vita players keep GBA games: `ux0:roms/gba/`, `ux0:roms/` or `ux0:data/gba/`. Any file name works. [[Battle_Network_5|BN5 Team Colonel]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `ux0:data/cyberworld-endless/`.
 

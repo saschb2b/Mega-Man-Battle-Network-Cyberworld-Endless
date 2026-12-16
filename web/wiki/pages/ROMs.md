@@ -1,6 +1,6 @@
 ---
 title: ROMs
-summary: The ROM files Cyberworld Endless takes (Battle Network 6 Cybeast Gregar, and optionally Battle Network 5 Team Colonel and Battle Network 4 Red Sun, all USA), their SHA-1s, what the game refuses and why, and why no game is included.
+summary: The ROM files Cyberworld Endless takes (Battle Network 6 Cybeast Gregar, and optionally Battle Network 5 Team Colonel and Battle Network 4 Red Sun or Blue Moon, all USA), their SHA-1s, what the game refuses and why, and why no game is included.
 categories: Setup
 sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
@@ -9,12 +9,12 @@ image: shots/launcher-bn4-line.png
 caption: BN6 and BN5 in their slots, BN4's still open
 infobox:
   Needed: *Mega Man Battle Network 6: Cybeast Gregar* (USA)
-  Optional: *Battle Network 5: Team Colonel* (USA), *Battle Network 4: Red Sun* (USA)
+  Optional: *Battle Network 5: Team Colonel* (USA), *Battle Network 4: Red Sun or Blue Moon* (USA)
   Format: An unmodified `.gba` file, 8 MB
   Checked by: SHA-1
   Included: None: the player's own
 ---
-**ROMs** are the game files Cyberworld Endless runs from. It needs one, *Mega Man Battle Network 6: Cybeast Gregar* (USA), as an unmodified `.gba` file dumped from the player's own cartridge, and takes two more if they are there: *Battle Network 5: Team Colonel* (USA) and *Battle Network 4: Red Sun* (USA). No download and no page of the project contains one.
+**ROMs** are the game files Cyberworld Endless runs from. It needs one, *Mega Man Battle Network 6: Cybeast Gregar* (USA), as an unmodified `.gba` file dumped from the player's own cartridge, and takes two more if they are there: *Battle Network 5: Team Colonel* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). No download and no page of the project contains one.
 
 ## The files
 
@@ -23,6 +23,7 @@ infobox:
 | *Mega Man Battle Network 6: Cybeast Gregar* (USA) | Yes | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
 | *Mega Man Battle Network 5: Team Colonel* (USA) | No | `BRKE` | `5f472f78d8de2df01d5039e045c043cb40969a39` |
 | *Mega Man Battle Network 4: Red Sun* (USA) | No | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
+| *Mega Man Battle Network 4: Blue Moon* (USA) | No | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
 The file's name does not matter: the game reads the game code in the file's header, then the whole file's SHA-1, and takes it only where both are right. Each file is 8 MB.
 
@@ -36,7 +37,7 @@ A file that is not one of the three is not taken, and the game says why. Nothing
 
 | The file is | The game says |
 | --- | --- |
-| The other version (Cybeast Falzar, Team ProtoMan, Blue Moon) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
+| The other version (Cybeast Falzar, Team ProtoMan) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
 | Another region's (Europe's, or Japan's ロックマンエグゼ) | Its name, and "not the USA version" |
 | The right game, but patched, trimmed or a bad dump | "changed: patched, trimmed or a bad dump" |
 | A .zip in the Android or iOS picker, a browser ZIP over 16 MiB, or a .7z or .rar anywhere | Extract the .gba first |

@@ -24,13 +24,16 @@
     },
     {
       "id": "bn4",
-      "label": "Mega Man Battle Network 4: Red Sun (USA) ROM (.gba)",
+      "label": "Mega Man Battle Network 4: Red Sun or Blue Moon (USA) ROM (.gba)",
       "help": "Optional: BN4's net areas, viruses and Navis join your runs.",
       "role": "dlc",
       "optional": true,
       "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
-      "check": { "ids": ["B4WE"] },
-      "dumps": [{ "name": "USA", "size": 8388608, "crc32": "2120695c" }]
+      "check": { "ids": ["B4WE", "B4BE"] },
+      "dumps": [
+        { "name": "Red Sun (USA)", "size": 8388608, "crc32": "2120695c" },
+        { "name": "Blue Moon (USA)", "size": 8388608, "crc32": "758a46e9" }
+      ]
     }
   ],
   "start": {

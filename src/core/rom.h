@@ -147,6 +147,8 @@ extern Rom R;
  * (docs/multirom/): found by their contents where the BN6 ROM is, read
  * and never run. Each is optional: BN6 alone is the whole game
  * (docs/multirom/; BN4 Red Sun's, docs/multirom/bn4.md). */
+/* One slot per game, shared by both US BN4 editions. The Red Sun name
+ * remains the address space of the generated recipes. */
 typedef enum { XROM_BN5_COLONEL_US, XROM_BN4_RED_SUN_US, XROM_COUNT } XRomId;
 typedef struct {
 	const char *name, *sha1, *code;
@@ -207,6 +209,9 @@ bool xrom_missing(void);
 bool xrom_load(const char *path);
 /* The extra ROM a cartridge header's game code (4 characters) names, -1 for none */
 int xrom_of_code(const char *code);
+/* The exact edition (and digest) of a four-byte game code, NULL if unknown. */
+const XRomLayout *xrom_edition(const char *code);
+bool xrom_blue_moon(void);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
 /* Set by a dev tool (the atlas, the differential's guest, --dev

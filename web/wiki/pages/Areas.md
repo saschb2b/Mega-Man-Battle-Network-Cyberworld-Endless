@@ -87,7 +87,7 @@ With *Mega Man Battle Network 5: Team Colonel* (USA) beside the BN6 ROM, six of 
 
 ## Battle Network 4
 
-With *Mega Man Battle Network 4: Red Sun* (USA) beside the BN6 ROM, BN4's five net areas stand in the same way: each in about half the runs that come there, a quarter where BN5 has an area there too. A layer takes BN4's tiles, music and battle backgrounds; its battles and bystanders are BN6's. In about half the runs one of BN4's Navis guards the area.
+With *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) beside the BN6 ROM, BN4's five net areas stand in the same way: each in about half the runs that come there, a quarter where BN5 has an area there too. A layer takes BN4's tiles, music and battle backgrounds; its battles and bystanders are BN6's. In about half the runs one of BN4's Navis guards the area.
 
 | Area | Stands in for | Acts | Its own | Music | Its game's guardians |
 | --- | --- | --- | --- | --- | --- |

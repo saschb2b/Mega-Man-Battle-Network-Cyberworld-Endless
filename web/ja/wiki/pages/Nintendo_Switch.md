@@ -28,7 +28,7 @@ infobox:
 
 ## ROMとセーブ
 
-ROMは、SwitchでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Team Colonel）]]と[[Battle_Network_4|エグゼ4（Red Sun）]]のROMは、その横か、同じどれかのフォルダへ。
+ROMは、SwitchでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Team Colonel）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]のROMは、その横か、同じどれかのフォルダへ。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`sdmc:/switch/cyberworld-endless/`にあります。
 

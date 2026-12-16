@@ -10,7 +10,7 @@ infobox:
   Kind: An optional event on a layer, off the way
   Comes: An act's first layer, from act 2
   How often: About one act in four; 4 short runs in 10 hold one
-  Needs: [[Battle_Network_4|Battle Network 4: Red Sun]] (USA)
+  Needs: [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] (USA)
   Pays: Its champion alone: Navi chips by its rank and a full heal
   A loss: 1 HP and out; the run goes on
   Since: {{v|0.20.0}}
@@ -56,11 +56,11 @@ The Yes is the tournament's one save. A quit or a crash anywhere in it comes bac
 
 A run's tournaments climb BN4's own four titles, by the tournaments it has **won**:
 
-| Rank | Title | Rounds, of the act's guardian's HP | Its champion takes |
+| Rank | Title (Red Sun / Blue Moon) | Rounds, of the act's guardian's HP | Its champion takes |
 | --- | --- | --- | --- |
-| 1 | The Den Battle Tournament | about 55%, 75%, 90% | The final's Navi chip, a full heal |
-| 2 | The Eagle Tournament | about 65%, 85%, 105% | The last two rounds' Navi chips, a full heal |
-| 3 | The Red Sun Tournament | about 75%, 95%, 110% | All three Navi chips, a full heal |
+| 1 | The Den Battle Tournament / City Battle | about 55%, 75%, 90% | The final's Navi chip, a full heal |
+| 2 | The Eagle Tournament / Hawk | about 65%, 85%, 105% | The last two rounds' Navi chips, a full heal |
+| 3 | The Red Sun Tournament / Blue Moon | about 75%, 95%, 110% | All three Navi chips, a full heal |
 | 4 | The Free Tournament | about 85%, 105%, 125% | All three, a full heal |
 
 - **Only a win moves a run up.** A tournament lost or left alone is the same title again the next time one is found. The Free Tournament repeats.
@@ -99,7 +99,7 @@ There is no cash-out between rounds: that is the [[Virus_Battler]]'s verb.
 
 ## Differences from Battle Network 4
 
-BN4 sets a scenario before each round (an opponent's trouble, an errand) and draws its brackets at random; players liked the fights and reset to steer the brackets (the project's [sources](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/blob/main/docs/research/sources.md), Battle Network 4). Here only the fights come, one after another, and the bracket is shown whole before round 1. BN4's tournaments are its story's course; here one is a find, and a lost one costs HP, not the run. Both of BN4's versions' Navis enter: Red Sun's ROM holds Blue Moon's too.
+BN4 sets a scenario before each round (an opponent's trouble, an errand) and draws its brackets at random; players liked the fights and reset to steer the brackets (the project's [sources](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/blob/main/docs/research/sources.md), Battle Network 4). Here only the fights come, one after another, and the bracket is shown whole before round 1. BN4's tournaments are its story's course; here one is a find, and a lost one costs HP, not the run. The same Navis enter with either cartridge.
 
 ## History
 

@@ -9,6 +9,7 @@
 #include "netpass_text.h"
 #include "pet_look.h"
 #include "pixfont.h"
+#include "rom.h"
 #include "second_frame.h"
 #include "square_arena.h"
 #include "text.h"
@@ -59,6 +60,8 @@ static SDL_Color label_color(int game, int part) {
 		{ { 49, 156, 222, 255 }, { 16, 99, 165, 255 }, { 107, 222, 255, 255 } },
 		{ { 222, 74, 49, 255 }, { 156, 33, 16, 255 }, { 255, 140, 99, 255 } },   /* (BN4 Red Sun's: a red) */
 	};
+	static const SDL_Color moon[3] = { { 57, 99, 239, 255 }, { 24, 41, 148, 255 }, { 132, 181, 255, 255 } };
+	if (game == 1 + XROM_BN4_RED_SUN_US && xrom_blue_moon()) return moon[part];
 	static const SDL_Color other[3] = { { 165, 140, 222, 255 }, { 107, 82, 165, 255 }, { 206, 189, 255, 255 } };
 	return game >= 0 && game < 3 ? c[game][part] : other[part];
 }

@@ -123,7 +123,7 @@ for his Soul, and UNITE with it in every battle after.
 </p>
 
 <p align="center">
-Put <i>Red Sun (USA)</i> there too, and BN4's five areas join the runs in its own tiles, music and battle
+Put <i>Red Sun or Blue Moon (USA)</i> there too, and BN4's five areas join the runs in its own tiles, music and battle
 backgrounds, with its viruses, its chips and its Navis as guardians. Now and then a layer holds
 a tournament: three Navis in a row on BN4's own bracket, bigger each time you win one.
 Deep in the endless net, the two games' last bosses wait beyond the guardian, for those who choose them.
@@ -172,7 +172,7 @@ the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworl
 
 > [!IMPORTANT]
 > **You need your own ROM:** *Mega Man Battle Network 6: Cybeast Gregar (USA)*, unmodified.
-> *Battle Network 5: Team Colonel (USA)* and *Battle Network 4: Red Sun (USA)* beside it are optional: their
+> *Battle Network 5: Team Colonel (USA)* and *Battle Network 4: Red Sun or Blue Moon (USA)* beside it are optional: their
 > areas and viruses join the runs, BN4's tournament too, and online the two fill the NetPass (NetBattles, trades, the week's DeepNet). No download and no page contains Capcom data; without the ROM there is
 > no game. [What the game checks](docs/GUIDE.md#what-you-need).
 

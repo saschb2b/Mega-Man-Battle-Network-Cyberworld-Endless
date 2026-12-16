@@ -54,11 +54,11 @@ As measured for {{v|0.21.0}}; the BN5 and BN4 pages have grown since as their ch
 | --- | ---: | ---: | ---: | ---: |
 | BN6 | 200 | 39 | 10 | 249 |
 | BN5 (Team Colonel) | 180 of its 180 | 57 of its 60 | 4 of its 7 | 241 |
-| BN4 (Red Sun) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 |
+| BN4 (either US edition) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 |
 
 ### The numbers
 
-BN6's are its chip records' Library numbers. BN5 and BN4 carry their Library order in their records, read from the player's ROM, and the standard chips' numbers were checked against the community's lists. A chip's number is its place in its class among the chips of the version read (Team Colonel, Red Sun); the other version's chips a run has follow the class's own, numbered on. That each version numbers its Megas and Gigas so is assumed, not verified in the games.
+BN6's are its chip records' Library numbers. BN5 and BN4 carry their Library order in their records, read from the player's ROM, and the standard chips' numbers were checked against the community's lists. A chip's number is its place in its class in the order of Team Colonel and Red Sun. The other version's chips follow in the same class. Blue Moon uses the same BN4 page and numbers. That each version numbers its Megas and Gigas so is assumed, not verified in the games.
 
 ## Obtaining
 

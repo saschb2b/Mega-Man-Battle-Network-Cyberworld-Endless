@@ -1,6 +1,6 @@
 ---
 title: Town Area
-summary: BN4's Town Area stands in for Seaside Area with Red Sun's ROM beside BN6's: pale cyan walkways one panel wide, yellow roads, and FireMan or Roll as its guardian in half the runs.
+summary: BN4's Town Area stands in for Seaside Area with either US BN4 ROM beside BN6's: pale cyan walkways one panel wide, yellow roads, and FireMan or Roll as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-town-exit-pad.png
@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 4
   Acts: 1 and 2
   Stands in for: [[Seaside_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
   Layouts: Field, Route (Seaside Area's)
   Set pieces: Arrow lanes, purple Mystery Data, Rush's gaps, Link Navi obstacles, toll barriers, invisible paths
   Guardians' pool: FireMan, Roll; else Seaside Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**Town Area** of Battle Network 4 stands in for [[Seaside_Area]], once *Mega Man Battle Network 4: Red Sun* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[End_Area|BN5's End Area]] can stand there too.
+**Town Area** of Battle Network 4 stands in for [[Seaside_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[End_Area|BN5's End Area]] can stand there too.
 
 ## In a run
 

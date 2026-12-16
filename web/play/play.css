@@ -189,7 +189,7 @@ body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: 
  * an open spot until the ROM is in, then the cartridge, its label in its
  * game's colours with the game's face, drawn from the ROM by app.js (never
  * a file of the site). BN6 leads, the two optional games beside it. */
-.carts { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
+.carts { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
 .cart.main { --k: max(1.5px, calc(0.88 * var(--px, 3px))); }
 .cart.extra { --k: max(1.2px, calc(0.64 * var(--px, 3px))); }
 @media (max-width: 500px) {
@@ -228,6 +228,7 @@ body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: 
 .cart .shell { display: none; background-image: url(../assets/ui/cart-bn6.png); }
 #cart-bn5 .shell { background-image: url(../assets/ui/cart-bn5.png); }
 #cart-bn4 .shell { background-image: url(../assets/ui/cart-bn4.png); }
+#cart-bn4.blue-moon .shell { background-image: url(../assets/ui/cart-bn4-blue.png); }
 .cart.in .spot { display: none; }
 .cart.in .shell { display: block; }
 .cart:focus-visible { outline: none; }

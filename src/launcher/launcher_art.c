@@ -3,7 +3,7 @@
  * label in a recess, the connector's slot below), never traced: its shell
  * and its label's colours are drawn into pixels once and kept as a
  * texture; the game's face (its mugshot, BN6's MegaMan, BN5 Team
- * Colonel's Colonel, BN4 Red Sun's Duo), the name and the cursor are
+ * Colonel's Colonel, BN4's Duo), the name and the cursor are
  * drawn over it each frame. */
 #include "launcher_art.h"
 
@@ -28,11 +28,15 @@
 #define PIN 0xFFC69628u
 #define FACE_BACK 0xFF10364Au
 
-/* a label's colours: its top and its foot, and its light stripes (BN6's
- * green, BN5's blue, BN4's red) */
-static const uint32_t label_top[SLOTS] = { 0xFF08BD73u, 0xFF319CDEu, 0xFFE74A31u };
-static const uint32_t label_foot[SLOTS] = { 0xFF008C52u, 0xFF1063A5u, 0xFFA51810u };
-static const uint32_t label_stripe[SLOTS] = { 0xFF4AE773u, 0xFF6BDEFFu, 0xFFFF8C6Bu };
+/* One texture per label and size. Blue Moon uses a deeper blue than
+ * Colonel, so the two cartridges also read apart at compact size. */
+enum { LABEL_BLUE_MOON = SLOTS, LABELS };
+static const struct { uint32_t top, foot, stripe; } labels[LABELS] = {
+	[SLOT_BN6] = { 0xFF08BD73u, 0xFF008C52u, 0xFF4AE773u },
+	[SLOT_BN5] = { 0xFF319CDEu, 0xFF1063A5u, 0xFF6BDEFFu },
+	[SLOT_BN4] = { 0xFFE74A31u, 0xFFA51810u, 0xFFFF8C6Bu },
+	[LABEL_BLUE_MOON] = { 0xFF3963EFu, 0xFF182994u, 0xFF84B5FFu },
+};
 
 int art_cart_w(int size) { return size == CART_LARGE ? CART_LARGE_W : size == CART_SMALL ? CART_W : CART_COMPACT_W; }
 int art_cart_h(int size) { return size == CART_LARGE ? CART_LARGE_H : size == CART_SMALL ? CART_H : CART_COMPACT_H; }
@@ -73,7 +77,7 @@ static uint32_t mix(uint32_t a, uint32_t b, int k, int n) {
 	return r;
 }
 
-static void shell(Img *im, int slot, int size) {
+static void shell(Img *im, int label, int size) {
 	int w = im->w, h = im->h;
 	for (int y = 0; y < h; ++y)
 		for (int x = 0; x < w; ++x) {
@@ -92,7 +96,7 @@ static void shell(Img *im, int slot, int size) {
 	box(im, l.x - 1, l.y - 1, l.w + 2, l.h + 2, RECESS);
 	for (int y = 0; y < l.h; ++y)
 		for (int x = 0; x < l.w; ++x)
-			put(im, l.x + x, l.y + y, (x + y) % 12 < 2 ? label_stripe[slot] : mix(label_top[slot], label_foot[slot], y, l.h));
+			put(im, l.x + x, l.y + y, (x + y) % 12 < 2 ? labels[label].stripe : mix(labels[label].top, labels[label].foot, y, l.h));
 	box(im, l.x + 2, l.y + 2, l.face_w, l.face_h, FACE_BACK);
 	/* the foot: a groove over it, the connector's slot with its pins, an arrow to the left */
 	int foot = h - 8;
@@ -102,7 +106,7 @@ static void shell(Img *im, int slot, int size) {
 	for (int r = 0; r < 3; ++r) box(im, 7 + r, foot + 1 + r, 5 - 2 * r, 1, METAL_LO);
 }
 
-static SDL_Texture *shells[SLOTS][CART_SIZES];
+static SDL_Texture *shells[LABELS][CART_SIZES];
 static int shells_lost;
 
 static SDL_Texture *shell_texture(int slot, int size) {
@@ -111,12 +115,13 @@ static SDL_Texture *shell_texture(int slot, int size) {
 		memset(shells, 0, sizeof shells);
 		shells_lost = P.textures_lost;
 	}
-	SDL_Texture **t = &shells[slot][size];
+	int label = slot == SLOT_BN4 && xrom_blue_moon() ? LABEL_BLUE_MOON : slot;
+	SDL_Texture **t = &shells[label][size];
 	if (*t) return *t;
 	static uint32_t px[CART_LARGE_W * CART_LARGE_H];
 	Img im = { px, art_cart_w(size), art_cart_h(size) };
 	memset(px, 0, sizeof px);
-	shell(&im, slot, size);
+	shell(&im, label, size);
 	*t = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, im.w, im.h);
 	if (!*t) return NULL;
 	SDL_UpdateTexture(*t, NULL, px, im.w * 4);
