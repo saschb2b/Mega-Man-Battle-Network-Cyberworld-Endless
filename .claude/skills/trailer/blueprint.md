@@ -17,14 +17,15 @@ trailers read as ten projects. From 0.22.0 a trailer has two halves:
 | --- | --- |
 | The slots and their order, the narrator's two among them | Which moments fill them: the cold open, each segment's shots, the recap's tiles |
 | 150 beats a minute, a bar 48 video frames, a shot a bar | How many segments (2 to 5) and how long each is (3 to 6 bars) |
-| The frame: 0.17.0's battle net, the version in the HP box, the section's label in the Custom gauge, the panel of the segment's shots, the picture at 3x, the caption on the plate; Silkscreen; the PET's colours | The accent (the gauge's fill, the numbers); the field (what moves behind the frame); the cut (how a shot arrives); a section's icon; a panel, a card or a whole segment drawn its own way |
+| The homepage's Net, version badge and chapter menu, the Custom gauge, the picture at 3x and the caption below | The accent (the gauge's fill, the numbers); the field (what moves behind the frame); the cut (how a shot arrives); a section's icon; a panel, a card or a whole segment drawn its own way |
 | The narrator: Dad, in BN6's own chat box, hello after the title, thanks before the stinger | His lines; the footage behind his box |
 | The house band: 0.17.0's (BN5's "Virus Busting" as habits), F minor, FluidR3 GM, what it plays on each slot | The tune: the hook, its answers, the cadence, the climb, the pickup |
-| The title card, the stinger, the end card and its thanks | The release's name; the systems' line when one joins |
+| The title card, the maker's note across the stinger and end card, and the credits | The release's name; the systems' line when one joins |
 | The thumbnail's layout (the youtube-publish skill's `thumbnail.md`) | Its frame, its region, its words, its pointer |
 
-The fixed half is code, so it cannot drift: `tools/trailers/house.py`
-(the look) and `tools/trailers/house_music.py` (the band and the slots).
+The series shares `tools/trailers/house.py` for the cut and narrator,
+`tools/trailers/pet.py` for the frame from 0.29.0 and
+`tools/trailers/house_music.py` for the band and the slots.
 A cut is what is left: `vX_Y_Z.py` (about 150 lines: the name, the
 accent, the field, the segments, the narrator's lines) and
 `vX_Y_Z_music.py` (the tune and the segments' bars). SKILL.md's gates
@@ -41,8 +42,8 @@ heading below.
 | A segment, 2 to 5 of them | 3 to 6 each | A section card of a bar (its number, its name, the panel's rows arriving), then a shot a bar, one concrete thing each | Four kinds in turn (hook into the climb, hook on a new chord, the break, the climax); the last segment is the climax |
 | Recap | 2 | Four tiles at 2x, two a bar; the caption counts the fixes | The climb, to the major V |
 | Thanks | 3 | Dad: that was it, thank you, a father's last word | As hello, a box a bar, lifting into the stinger |
-| Stinger | 1 | A flash, the logo, the version | F minor with its ninth, ringing |
-| End card | 3, held | The logo, THANKS FOR DIVING IN, `VERSION · OUT NOW`, the systems, the site, the ROM's lines | The backing alone, the strings' last chord |
+| Stinger | 1 | The logo, version and thanks. The maker’s note appears after Dad signs off. | F minor with its ninth, ringing |
+| End card | 3, held | The logo, version and note stay still. The systems, site and ROM lines take the place of the thanks. | The backing alone, the strings' last chord |
 
 Four segments of five bars make 36 bars, 58 seconds; 0.22.0's five
 (5, 6, 4, 4, 6) make 42, 69 seconds. A cut is 45 to 75
@@ -55,19 +56,34 @@ with the best pictures last: the climax's bars are the band's fullest.
 
 ## The frame
 
-`house.py` draws 0.17.0's frame, at 427 x 240 scaled 3x: the battle's net,
-the version in the HP box top left, the Custom gauge across the top with
-`NN · THE SECTION'S LABEL` filling through the segment and flashing full
-on its last beat, the panel on the left (a row for each shot of the
-segment, its tag of two or three words; the PET's orange cursor on the
-one shown, a green mark on those shown), the game's picture at 3x on the
-right, the caption on the plate under both (40 letters at most, a count
-in gold at its right where the CHANGELOG gives one). The cold open, the
-title, the narrator and the stinger use one big window, the picture at
-4x. SKILL.md's label grammar is this frame's: nothing moves between shots
-but the words.
+From 0.29.0 use `pet.Trailer`, a subclass of `house.Trailer`. The latter
+still draws the earlier trailers unchanged. Set `PLAY_POSTER = T.play_poster`
+and a mixed-case `PLAY_LABEL` in the cut. Every release uses the same
+title screen, with the project wordmark on the left and the homepage
+Net on the right. Only the name, version and availability change.
+The README's play link takes the place of the status line. Leave the
+lower edge clear for the homepage player. Save the release's motif and
+accent for the footage and chapter menus.
 
-What a cut gives a `house.Trailer`:
+Use the homepage's heading stripes, green version badge and Pixelify Sans.
+Keep the section number and name above the menu and the Custom gauge
+above the picture. Each menu entry previews one whole frame of its shot.
+Check those stills at phone size. Override `preview(shot)` if a flash or
+an empty frame lands there. The active row turns green and a gold line
+tracks the shot. Leave the picture at 3x, the cold open and Dad at 4x
+and the caption in the bottom band. Give each chapter an icon for its
+landing and a one-bar `opener`. Keep the tags short and the captions
+under 40 characters.
+
+The maker's note belongs to Saschb2b, outside the game and Dad's boxes.
+Match the homepage's wording about the Net Square's server and the tools
+for updates. Show the optional coffee link in full. Keep its QR still for
+all four bars (6.4 seconds) and clear both before any post-credits shot.
+If the address changes, regenerate `coffee.png` with the command in
+`pet.py`. Scan a frame of each encoded video at phone size and compare
+the decoded URL with the homepage link.
+
+What a cut gives a `pet.Trailer`:
 
 - `accent`: one colour of the PET's (the site's palette), for the
   gauge's fill and the numbers. 0.22.0: the RUN! button's green.
@@ -78,9 +94,9 @@ What a cut gives a `house.Trailer`:
 - `cut`: `'open'` (0.17.0's: the shot opens out of its row), `'sweep'`
   (drawn in from the left under a bright line), `'hard'`, or a function
   `(small, old, new, t)` of its own, five frames long.
-- A `Segment`'s `icon` (one of the site's, `web/assets/ui/`) for its
-  card, and its `draw` to replace the panel where a feature wants a
-  readout of its own (0.19.0's spinner, 0.21.0's tags would be this).
+- A `Segment`'s `icon` comes from `web/assets/ui/`. Use `chapter_icon`
+  for a motif of your own, `detail` for a readout below three rows
+  and `picture` for a special take such as the nine Den cards.
 - Where even that is too tight (several games on screen at once, a
   board), a segment may take the big window for its bars; the header, the
   plate and the type stay.
@@ -211,5 +227,5 @@ laid on the slots by `arrangement(FORM, TUNE)`.
 
 Only on the owner's word, for one trailer, said in its lessons entry: a
 release whose news cannot be shown in this frame at all. A new device
-that works (a readout, a cut, a field) goes into `house.py` as an option
+that works (a readout, a cut, a field) goes into `pet.py` as an option
 for the next cut, so the series grows instead of forking.

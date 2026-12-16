@@ -898,3 +898,14 @@ match. Keep the end card for all three bars. After a breath of black,
 let the arena split for two seconds and cut before anyone steps through.
 The celesta repeats the first two notes an octave lower. The strings
 pull apart with the two sides of the picture. Leave the ending open.
+
+The owner then asked to use the redesigned homepage as a guide and
+give support a brief place in the trailer. The owner found the first
+title too busy with coloured borders and asked for one clean title to
+reuse across versions. Keep the homepage Net and the wordmark. A name
+and one line of status suffice. Put the VP heart on the partner chip
+inside the chapter instead. Match the menu's green selection, gold
+progress line and stills to the homepage tour. At 1:05.6 Dad has signed
+off and the homepage letter comes from Saschb2b. Keep the link and QR
+fixed when the credits arrive at 1:07.2. The silence and the split keep
+their original timing.

@@ -133,7 +133,7 @@ def shot(scene, i):
 
 # ---- the video ----
 
-def encode(out, poster, label):
+def encode(out, poster, label, render_poster=None):
     """The frames and music.wav in WORK into `out`/trailer.mp4 and .webm;
     frame `poster` as trailer.png, and with a play button labelled `label`
     as trailer-play.png."""
@@ -152,13 +152,16 @@ def encode(out, poster, label):
                             '-v', f'{ROOT}:/src', build.FFMPEG_IMAGE, *args]) != 0:
             sys.exit('ffmpeg failed')
     Image.open(os.path.join(WORK, 'frames', f'{poster:05d}.png')).save(os.path.join(out, 'trailer.png'), optimize=True)
-    play_poster(out, label)
+    play_poster(out, label, render_poster)
 
 
-def play_poster(out, label):
+def play_poster(out, label, render_poster=None):
     """trailer-play.png: the poster with a play button, for the README and
     the releases' notes, which link the MP4 (GitHub plays no video from a
     repository)."""
+    if render_poster:
+        render_poster(label).save(os.path.join(out, 'trailer-play.png'), optimize=True)
+        return
     im = Image.open(os.path.join(out, 'trailer.png')).convert('RGBA')
     over = Image.new('RGBA', im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(over)
@@ -195,7 +198,7 @@ def main():
     if only is not None:
         return
     out = OUT if cut.VERSION == trailers.CURRENT else os.path.join(WORK, 'out')
-    encode(out, cut.POSTER, cut.PLAY_LABEL)
+    encode(out, cut.POSTER, cut.PLAY_LABEL, getattr(cut, 'PLAY_POSTER', None))
     print(f'wrote {os.path.relpath(out, ROOT)}/trailer.mp4, .webm, .png and -play.png')
 
 
