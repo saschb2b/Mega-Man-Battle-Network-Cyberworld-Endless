@@ -21,7 +21,7 @@
 #include "talk.h"
 
 static struct {
-	bool here, rebuilt, asking, playing;
+	bool here, rebuilt, asking, playing, copied;
 	const char *opening;
 	int scene, beat, signature, voice;
 	Rebuild plan;
@@ -142,7 +142,10 @@ bool echo_core(void) {
 	return E.here && run.depth == 2 * CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE);
 }
 
+bool echo_copied_face(void) { return E.copied; }
+
 void echo_update(void) {
+	E.copied = false;
 	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic()) return;
 	transmission();
 	if (E.rebuilt && E.beat == ARC_ALONE) answer();
@@ -150,6 +153,10 @@ void echo_update(void) {
 		E.scene = ECHO_CORE;
 		D.echo.ticks = 0;
 	}
+	/* A recording from home plays both sides of the call. When Lan
+	 * gets through to the other MegaMan, only his replies are copies. */
+	if (talk_busy() && (E.rebuilt || E.scene == ECHO_CORE))
+		E.copied = (E.scene == ECHO_TRACE && E.voice == ECHO_REPLAY) || flag_get(LAYER_ECHO_FACE_FLAG);
 	echo_field_update(E.scene, E.voice, E.asking);
 }
 
@@ -161,5 +168,6 @@ void echo_describe(FILE *f) {
 	static const char *const voice[] = { "none", "recorded", "live" };
 	int path = echo_field_path();
 	fprintf(f, "echovoice %s\nechopath %s\n", voice[E.voice], path < 0 ? "left" : path > 0 ? "right" : "none");
+	fprintf(f, "echoface %s\n", E.copied ? "copy" : "normal");
 	if (E.rebuilt) fprintf(f, "echoescorts %s / %s\n", E.front, E.ground);
 }

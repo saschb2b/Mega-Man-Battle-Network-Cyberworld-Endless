@@ -1876,7 +1876,7 @@ static void check_pages(const char *what, const char *s);
 static void check_talk(const char *what, const char *s) {
 	if (!s) return;
 	check_pages(what, s);
-	static const char marks[] = "LMDPBCYHN";
+	static const char marks[] = "LMDPBCYHNE";
 	static const char punct[] = " *-=:%?+!&,.;'\"~/()>_\n|";
 	int box = 0, word = 0;
 	for (const char *p = s; *p; ++p) {
@@ -2168,6 +2168,7 @@ static void check_pages(const char *what, const char *s) {
 	bool in_text = false;
 	for (int i = 0; i <= t.len; ++i) {
 		int b = i < t.len ? t.buf[i] : 0xE6;
+		if (b == 0xEA) { i += 3; continue; }  /* the other MegaMan's flag set and clear */
 		bool page_end = b == 0xF2 || b == 0xF5 || b == 0xE6;
 		if (b == 0xE9) { ++lines; chars = 0; continue; }
 		if (page_end || b == 0xE7 || b == 0xE8) {

@@ -7,7 +7,9 @@
 #include <string.h>
 
 #include "chips.h"
+#include "layer_objs.h"
 #include "mapslot.h"
+#include "script_kit.h"
 
 static int code_of(char c) {
 	if (c == ' ') return 0x00;
@@ -156,7 +158,7 @@ void ta_page(TextArchive *t, int face, const char *s, bool first) {
 static int speaker(const char **s, int face) {
 	static const struct { char mark; int face; } marks[] = {
 		{ 'L', FACE_LAN }, { 'M', FACE_MEGAMAN }, { 'D', FACE_DAD }, { 'P', FACE_PROG }, { 'B', FACE_BEAST },
-		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE },
+		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;
@@ -178,8 +180,13 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first) {
 		box[k] = 0;
 		k = 0;
 		const char *b = box;
+		bool echo = box[0] == '@' && box[1] == 'E';
 		int f = speaker(&b, face);
+		/* Keep the mark through wrapping and the wait, then drop it
+		 * before the next speaker, even if they have the same face. */
+		if (echo) ta_flag_set(t, LAYER_ECHO_FACE_FLAG);
 		ta_page(t, f, b, *first);
+		if (echo) ta_flag_clear(t, LAYER_ECHO_FACE_FLAG);
 		*first = false;
 		if (!*p) break;
 	}

@@ -180,6 +180,35 @@ void echo_field_update(int scene, int voice, bool asking) {
 	F.ready = F.x > 10 && F.x < 230 && F.y >= 36 && F.y < 142 && (abs(p.x - q.x) > 22 || abs(p.y - q.y) > 30);
 }
 
+/* Source is the game's own animated face in the completed chat box,
+ * before LCD correction. Keep the high byte (the core's layer flags).
+ * The faint dark rows distinguish the signal even without colour. */
+static uint32_t signal_ink(uint32_t c, bool line) {
+	unsigned r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
+	unsigned light = (r + 2 * g + b) / 4;
+	r = (2 * r + light) / 4;
+	g = 32 + (g + light) * 7 / 16;
+	b = 64 + (b + 3 * light) * 3 / 16;
+	if (line) { r = r * 7 / 8; g = g * 7 / 8; b = b * 7 / 8; }
+	return (c & 0xFF000000u) | r | g << 8 | b << 16;
+}
+
+void director_echo_frame(uint32_t *pixels) {
+	if (!echo_copied_face() || director_cover() != COVER_CHAT) return;
+	/* The frame opens from the middle. Wait for the one-pixel margin
+	 * above and below the face, so no colour lands on the map. */
+	enum { X = 5, Y = 104, W = 40, H = 48 };
+	uint32_t *face = pixels + Y * EMU_W + X;
+	uint32_t paper = face[-EMU_W];
+	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
+	for (int y = 0; y < H; ++y) {
+		uint32_t *row = face + y * EMU_W;
+		for (int x = 0; x < W; ++x) {
+			if (row[x] != paper) row[x] = signal_ink(row[x], y % 4 == 3);
+		}
+	}
+}
+
 /* Broken cyan and violet edges distinguish the projection from a real
  * walkable panel. All coordinates and animation timing come from update. */
 static void projection(int x, int y, int a) {

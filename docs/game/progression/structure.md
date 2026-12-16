@@ -514,6 +514,13 @@ mark on the page turn. The projection follows that mark however long
 the player takes to read. The mark is free again when the question
 opens. Only the answer goes into the checkpoint.
 
+The portrait tells who is speaking. The Net plays both sides of a
+recording in cool colours with faint scanlines. In a live conversation
+only the other MegaMan has them. When both answer in turn at the Nest,
+the first face has its usual colours and the second carries the lines.
+The game still animates the face. The effect stays inside its 40 by 48
+pixels, before [screen colour and blending](../../engine/lcd.md).
+
 The [encounter rules](encounter-groups.md#the-pair-after-a-rebuild) apply
 to the first act after each Nest on the main path of a personal Endless
 run. The short Net, the week's dive, typed seeds and Gentle keep their

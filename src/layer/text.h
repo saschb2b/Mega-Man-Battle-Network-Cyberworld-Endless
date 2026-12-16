@@ -59,7 +59,8 @@ void ta_wrap(TextArchive *t, const char *s);
 void ta_pages(TextArchive *t, const char *boxes, int face, bool *first);
 /* A conversation: chat boxes split by '|', each with `face` or the one its
  * speaker mark names ("@L Leave it to us!": L Lan, M MegaMan, D Dad, P Mr.
- * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face). */
+ * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face,
+ * E the other MegaMan on the rebuilt Net). */
 int ta_talk(TextArchive *t, const char *boxes, int face);
 /* The same, one box (or as many as `s` fills). */
 int ta_say(TextArchive *t, int face, const char *s);

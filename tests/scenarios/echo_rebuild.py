@@ -11,7 +11,7 @@ OPEN = [*ARRIVE, ('expect', 'echo=trace'), ('do', 'battle'), ('until', 'phase=cu
 WIN = [('do', 'hold SELECT 4; hold SELECT+R 4; wait 6; ' + 'press DOWN; ' * 4 + 'press A; wait 60'),
        ('until', 'phase=results', 600)]
 ASK = [('repeat', 'press A; wait 14', 'choice=2/2', 80), ('expect', 'echosignal=ask'),
-       ('expect', 'echopath=right')]
+       ('expect', 'echopath=right'), ('expect', 'echoface=normal')]
 CONTINUE = [
     ('restart', '--scene title --dev quiet,god'),
     ('repeat', 'press START; wait 40', 'title=menu'),
@@ -37,18 +37,23 @@ def pair(signal, escort):
 MANY = {
     'replay': dict(START=START, STEPS=[
         ('until', 'echovoice=recorded', 1200), ('do', 'wait 310'),
-        ('expect', 'echovoice=recorded'), ('expect', 'chat=open'),
+        ('expect', 'echovoice=recorded'), ('expect', 'chat=open'), ('expect', 'echoface=copy'),
+        ('do', 'press A; wait 90'), ('expect', 'echoface=copy'),  # Lan on the recording
         ('repeat', 'press A; wait 14', 'echovoice=live', 20),
-        ('expect', 'echopath=none'), *ARRIVE, ('expect', 'echovoice=none'),
+        ('expect', 'echoface=normal'), ('expect', 'echopath=none'), *ARRIVE, ('expect', 'echovoice=none'),
     ]),
     'promise': dict(START=START.replace('depth 20', 'depth 22'), STEPS=[
         ('until', 'echovoice=recorded', 1200), ('expect', 'echo=together'),
-        ('repeat', 'press A; wait 14', 'echovoice=live', 30), *ARRIVE,
+        # The voice on the line changes sides before the field projection turns.
+        ('expect', 'echoface=copy'), ('repeat', 'press A; wait 14', 'echoface=normal', 12),
+        ('expect', 'echovoice=recorded'), ('repeat', 'press A; wait 14', 'echoface=copy', 12),
+        ('repeat', 'press A; wait 14', 'echovoice=live', 30), ('expect', 'echoface=normal'), *ARRIVE,
         ('expect', 'echovoice=none'), ('expect', 'battles=0'),
     ]),
     'which-two': dict(START=START.replace('depth 20', 'depth 39'), STEPS=[
         ('until', 'echovoice=recorded', 1200), ('expect', 'echo=trace'),
-        ('repeat', 'press A; wait 14', 'echovoice=live', 20), *ARRIVE,
+        ('repeat', 'press A; wait 14', 'echovoice=live', 20), ('expect', 'echoface=copy'),
+        ('repeat', 'press A; wait 14', 'echoface=normal', 12), ('expect', 'chat=open'), *ARRIVE,
         ('expect', 'echovoice=none'),
     ]),
     'memory': dict(START='--scene emu --seed 1 --run-depth 2 --dev fragile', STEPS=[
@@ -71,7 +76,13 @@ MANY = {
                          ('expect', 'echosteps=24'), ('expect', 'echo=trace'),
                          ('until', 'layer=21', 9000), ('expect', 'echo=near'),
                          ('until', 'layer=22', 9000), ('expect', 'echo=together')]),
-    'stay': dict(START=START, STEPS=[*OPEN, *WIN, *ASK, ('do', 'press A; wait 60'), *pair('front', 'PlsBulb3')]),
+    'stay': dict(START=START, STEPS=[
+        *OPEN, *WIN, ('repeat', 'press A; wait 14', 'echoface=copy', 80),
+        ('repeat', 'press A; wait 14', 'echoface=normal', 12),  # Lan asks how long
+        ('repeat', 'press A; wait 14', 'echoface=copy', 12),    # the copy replies
+        ('repeat', 'press A; wait 14', 'echoface=normal', 12),  # MegaMan, same face
+        ('expect', 'echopath=none'), *ASK, ('do', 'press A; wait 60'), *pair('front', 'PlsBulb3'),
+    ]),
     'switch': dict(START=START, STEPS=[
         *OPEN, *WIN, *ASK, *CONTINUE, *ASK,
         ('do', 'press LEFT; wait 15'), ('expect', 'echopath=left'), ('expect', 'echosignal=ask'),
@@ -83,6 +94,7 @@ MANY = {
     'break': dict(START=START, STEPS=[
         *OPEN, ('do', 'press UP; mash B 160'), *WIN, ('expect', 'gemreward=none'),
         ('repeat', 'press A; wait 14', 'echosignal=lost', 80),
+        ('until', 'echoface=copy', 180), ('repeat', 'press A; wait 14', 'echoface=normal', 12),
         ('do', 'mash A 200; wait 30'), *pair('lost', 'PlsBulb3'),
     ]),
 }

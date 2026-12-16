@@ -134,6 +134,7 @@ bool director_radio_at(void);
 bool director_radio_action(bool cut, bool listen);
 void director_draw_radio(void);
 void director_draw_echo(void);
+void director_echo_frame(uint32_t *pixels);
 void director_radio_frame(uint32_t *pixels);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
