@@ -112,3 +112,11 @@ Follow a full four-gate run from the roots to the crown, five perfect
 plates and twelve centre landings. Check the three zeroes, a held
 input, leaving during play and the return after restarting. The
 partner, folder and place on the grass should stay the same.
+
+For the camera check, simulate each of the 65 aim values on each
+layout. Tap the nearer flipper on descent past table row 221. Stop
+at a drain, a gate or 3,500 ticks. In the 16 December check, the
+shell centre stayed between screen rows 37 and 150 over 147,504 live
+frames. On all 617 returns from the crown the lower view was back
+by table row 211, 26 pixels above the pivots. The largest movement
+of the view in one tick was seven pixels.

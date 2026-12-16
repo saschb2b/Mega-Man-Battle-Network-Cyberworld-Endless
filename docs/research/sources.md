@@ -406,8 +406,8 @@ These are our games. The associations below were checked in Gregar.
   and Quaker in Aquarium Comp. [Game8](https://game8.jp/rockman-exe6/523320)
   gives Armadill's Japanese name for the wiki.
 - [MMHP's BN6 walkthrough](https://www.mmhp.net/GameHints/MMBN6.html)
-  describes the Judge Tree's path lighting up and switches opening
-  gates, the unexpected OldStov encounter in class and the return of
+  describes the Judge Tree panels turning to grass and the buttons
+  that open the door, the surprise OldStov fight in class and the return of
   the displaced programs to the aquarium tanks. The flowering switches,
   class lunch and life rings are our choices for those locations.
 - In Gregar USA, use `foes` with `9d`, `3d` and `1f` (hex) one at a
