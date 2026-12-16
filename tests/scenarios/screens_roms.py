@@ -1,4 +1,4 @@
-"""The ROMs screen (src/launcher/, issue #97): with no ROM (PLAY locked, a
+"""The ROMs screen (src/launcher/, issue #97): with no ROM (add files, a
 wrong file and an archive refused with a reason, BN6 dropped in and
 played, its copy found by the next start), with BN6 alone, with BN5 or
 BN4 beside it or dropped in later, and brought back from the title with
@@ -67,14 +67,14 @@ MANY = {
         ('do', 'press RIGHT; wait 6; press DOWN; wait 6'),
         ('expect', 'romfocus=play'),
     ]),
-    'no-rom': dict(START=LAUNCHER, ROMS=(), STEPS=[
+    'no-rom': dict(START='GAMESCOPE_WAYLAND_DISPLAY=1 ' + LAUNCHER, ROMS=(), STEPS=[
         ('expect', 'screen=launcher'),
         ('expect', 'roms=none'),
         ('expect', 'romfocus=bn6'),               # the cursor on the cartridge that is needed
         ('do', 'press START; wait 20'),           # START plays nothing yet
         ('expect', 'screen=launcher'),
         ('repeat', 'press DOWN; wait 6; press RIGHT; wait 6', 'romfocus=play', 3),
-        ('expect', 'romnotekind=bad'),            # PLAY says what it waits for
+        ('expect', 'romnote~Downloads'),           # without a chooser, the main button scans again
         ('do', 'press A; wait 20'),
         ('expect', 'screen=launcher'),
         ('expect', 'romnotekind=bad'),
@@ -88,6 +88,7 @@ MANY = {
         ('do', 'drop {zip}; wait 20'),            # an archive: unpack it first
         ('expect', 'romnotekind=bad'),
         ('expect', 'romnote~rom.zip'),
+        ('expect', 'romnote~No .gba file'),
         ('expect', 'roms=none'),
         ('expect', 'screen=launcher'),
     ]),
@@ -116,6 +117,55 @@ MANY = {
         ('until', 'roms=bn6 bn5', 600),
         ('expect', 'romnotekind=good'),
         *PLAY,
+    ]),
+    # Any cartridge identifies the collection. A drop can be the folder itself.
+    'choose-bn4-first': dict(START=LAUNCHER, NEEDS=('bn5', 'bn4'), ROMS=(), STEPS=[
+        ('do', 'wait 20; drop {roms}/bn4.gba; wait 30'),
+        ('expect', 'roms=bn6 bn5 bn4'),
+        ('expect', 'romnotekind=good'),
+        *PLAY,
+        ('restart', TITLE),
+        ('expect', 'roms=bn6 bn5 bn4'),
+    ]),
+    'drop-a-folder': dict(START=LAUNCHER, NEEDS=('bn5', 'bn4'), ROMS=(), STEPS=[
+        ('do', 'wait 20; drop {roms}; wait 30'),
+        ('expect', 'roms=bn6 bn5 bn4'),
+        ('expect', 'romnotekind=good'),
+        *PLAY,
+    ]),
+    'extras-before-gregar': dict(START=LAUNCHER, NEEDS=('bn5', 'bn4'), ROMS=('bn4',), STEPS=[
+        ('expect', 'roms=bn4'),
+        ('do', 'wait 20; drop {bn5}; wait 20'),
+        ('expect', 'roms=bn5 bn4'),
+        ('expect', 'romfocus=bn6'),
+        ('expect', 'romnote~Gregar'),
+        ('restart', LAUNCHER),
+        ('expect', 'roms=bn5 bn4'),
+        ('do', 'wait 20; drop {bn6}; wait 20'),
+        ('expect', 'roms=bn6 bn5 bn4'),
+        *PLAY,
+    ]),
+    'several-files-together': dict(START=LAUNCHER, NEEDS=('bn5', 'bn4'), ROMS=(), STEPS=[
+        ('do', 'wait 20; drop {bn5}; drop {wrong}; drop {bn6}; drop {bn4}; wait 20'),
+        ('expect', 'roms=bn6 bn5 bn4'),
+        ('expect', 'romnote~wrong.gba'),
+        ('expect', 'romnotekind=bad'),
+        *PLAY,
+    ]),
+    'one-game-twice': dict(START=LAUNCHER, NEEDS=('bn5',), ROMS=('bn6',), STEPS=[
+        ('do', 'drop {bn5}; wait 30; drop {bn5}; wait 30'),
+        ('expect', 'roms=bn6 bn5'),
+        ('expect', 'romnote~already'),
+        *PLAY,
+    ]),
+    'drop-on-the-title': dict(START=TITLE, NEEDS=('bn4',), ROMS=('bn6',), STEPS=[
+        ('do', 'wait 40; drop {bn4}; wait 20'),
+        ('expect', 'screen=launcher'),
+        ('expect', 'roms=bn6 bn4'),
+        ('do', 'press B; wait 30'),
+        ('expect', 'screen=title'),
+        ('restart', TITLE),
+        ('expect', 'roms=bn6 bn4'),
     ]),
     'bn5-beside-bn6': beside('bn5'),
     'bn4-beside-bn6': beside('bn4'),

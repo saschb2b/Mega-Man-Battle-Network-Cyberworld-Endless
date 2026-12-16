@@ -154,7 +154,6 @@ static int safe_top(void) {
  * dropped on the window, and its own back */
 static bool own_taps, own_wide, picture_taps;
 static int tap_x = -1, tap_y = -1, point_x = -1, point_y = -1;
-static char dropped[1024];
 #ifndef __EMSCRIPTEN__
 static bool (*back_hook)(void);   /* (a browser's page keeps Escape) */
 #endif
@@ -330,7 +329,6 @@ void platform_own_taps(bool on) {
 	if (on == own_taps) return;
 	own_taps = on;
 	tap_x = tap_y = point_x = point_y = -1;
-	dropped[0] = 0;
 	/* (the touch controls away, and back as they were; the mouse's cursor
 	 * shown over it, a fullscreen game's too) */
 	touch_own_screen(on);
@@ -373,13 +371,6 @@ bool platform_pointer(int *x, int *y) {
 	*x = point_x;
 	*y = point_y;
 	return point_x >= 0;
-}
-
-bool platform_dropped(char *path, size_t n) {
-	if (!dropped[0]) return false;
-	snprintf(path, n, "%s", dropped);
-	dropped[0] = 0;
-	return true;
 }
 
 void platform_on_back(bool (*back)(void)) {
@@ -614,6 +605,7 @@ bool platform_init(int force_w, int force_h, bool headless, bool fullscreen) {
 }
 
 void platform_shutdown(void) {
+	platform_drop_clear();
 	/* (the saves as the game ends them, written and then copied before it
 	 * goes: save_queue.h, mirror.h; a statistics' request under way given
 	 * up) */
@@ -723,9 +715,8 @@ static void poll_event(const SDL_Event *e) {
 	case SDL_MOUSEMOTION:
 	case SDL_MOUSEBUTTONUP: mouse(e); break;
 	/* (a file dropped: the title and SAVES take it, as screens that own their taps do) */
-	case SDL_DROPFILE:
+	case SDL_DROPFILE: platform_drop_add(e->drop.file); break;
 	case SDL_DROPTEXT:
-		if (e->type == SDL_DROPFILE && e->drop.file) snprintf(dropped, sizeof dropped, "%s", e->drop.file);
 		SDL_free(e->drop.file);
 		break;
 	case SDL_WINDOWEVENT:
@@ -790,7 +781,7 @@ void platform_poll(void) {
 	follow_screen();
 	pads_begin();
 	nkeys_pressed = 0;
-	dropped[0] = 0;
+	platform_drop_clear();
 	SDL_Event e;
 	while (SDL_PollEvent(&e)) poll_event(&e);
 	if (touch_kept_away() && touch_away()) layout_canvas();   /* (Options' Touch controls Off) */

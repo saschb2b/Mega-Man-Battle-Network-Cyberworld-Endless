@@ -640,11 +640,17 @@ int xrom_of_code(const char *code) {
 	return -1;
 }
 
+bool xrom_missing(void) {
+	for (int i = 0; i < XROM_COUNT; ++i)
+		if (xrom_offered(i) && !XR[i].data) return true;
+	return false;
+}
+
 int xrom_find(const char *dir) {
-	DIR *d = opendir(dir);
+	DIR *d = xrom_missing() ? opendir(dir) : NULL;
 	if (d) {
 		struct dirent *e;
-		while ((e = readdir(d))) {
+		while (xrom_missing() && (e = readdir(d))) {
 			if (!rom_file_ours(e->d_name)) continue;
 			char path[1024];
 			snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
@@ -668,6 +674,7 @@ int xrom_find_beside(void) {
 }
 
 bool rom_find(const char *dir, char *msg, size_t msglen) {
+	rom_find_close = false;
 	DIR *d = opendir(dir);
 	snprintf(msg, msglen, "Put your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM in %s", dir);
 	if (!d) return false;
@@ -688,4 +695,20 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 	if (!found && last[0]) snprintf(msg, msglen, "%s", last);
 	rom_find_close = !found && last[0];
 	return found;
+}
+
+bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n) {
+	char first[512] = "", close[512] = "";
+	for (size_t i = 0; i < count; ++i) {
+		if (rom_find(places[i], msg, n)) {
+			/* rom_load_file has checked BN6's neighbours already. */
+			for (size_t k = 0; k < count && xrom_missing(); ++k)
+				if (k != i) xrom_find(places[k]);
+			return true;
+		}
+		if (!i) snprintf(first, sizeof first, "%s", msg);
+		if (rom_find_close && !close[0]) snprintf(close, sizeof close, "%s", msg);
+	}
+	snprintf(msg, n, "%s", close[0] ? close : first);
+	return false;
 }

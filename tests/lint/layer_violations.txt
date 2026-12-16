@@ -9,9 +9,7 @@ src/core/backup_info.c -> net/layer_make.h
 src/core/backup_manifest.c -> net/layer_make.h
 src/core/chips.c -> layer/text.h
 src/core/desktop.c -> core/backup.h
-src/core/desktop.c -> launcher/launcher_roms.h
 src/core/desktop_win.c -> core/backup.h
-src/core/desktop_win.c -> launcher/launcher_roms.h
 src/core/display.c -> core/options_text.h
 src/core/display.h -> gfx/lcd_frame.h
 src/core/display.h -> gfx/lcd_grid.h

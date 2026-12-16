@@ -65,21 +65,6 @@ bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	 * header check passes over the other games without reading them; the
 	 * game's own folder's too where --data-dir gave another) */
 	const char *places[] = { rom_vita, "ux0:data/cyberworld-endless/rom", "ux0:roms/gba", "ux0:roms", "ux0:data/gba" };
-	size_t count = sizeof places / sizeof *places;
-	char first[512] = "", close[512] = "";
-	bool rom_ok = false;
-	for (size_t i = 0; !rom_ok && i < count; ++i) {
-		rom_ok = rom_find(places[i], msg, n);
-		if (!i) snprintf(first, sizeof first, "%s", msg);
-		if (!rom_ok && rom_find_close && !close[0]) snprintf(close, sizeof close, "%s", msg);
-	}
-	/* (a near miss, the wrong version found, says more than where to put one) */
-	if (!rom_ok) {
-		snprintf(msg, n, "%s", close[0] ? close : first);
-		return false;
-	}
-	/* (BN5's beside BN6's is read with it, rom.c; else in the other places) */
-	for (size_t i = 0; !XR[XROM_BN5_COLONEL_US].data && i < count; ++i) xrom_find(places[i]);
-	return true;
+	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }
 #endif

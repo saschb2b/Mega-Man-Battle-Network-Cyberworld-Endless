@@ -101,8 +101,8 @@ static void desktop_data_dir(char *out, size_t n, const char *suffix) {
 /* The ROM: in the data folder's rom/, beside the binary, or in ./rom; a
  * nightly's also in the release's data folder's rom/, where a player who
  * has the release keeps it already */
-static bool desktop_rom(char *msg, size_t msglen) {
-	char dirs[4][600], exe[512];
+int desktop_rom_dirs(char dirs[4][600]) {
+	char exe[512];
 	int n = 0;
 	snprintf(dirs[n++], sizeof dirs[0], "%s/rom", g_data_dir);
 	if (CHANNEL_NIGHTLY && DESKTOP) {
@@ -115,6 +115,12 @@ static bool desktop_rom(char *msg, size_t msglen) {
 		if (slash) { *slash = 0; snprintf(dirs[n++], sizeof dirs[0], "%s/rom", exe); }
 	}
 	snprintf(dirs[n++], sizeof dirs[0], "rom");
+	return n;
+}
+
+static bool desktop_rom(char *msg, size_t msglen) {
+	char dirs[4][600];
+	int n = desktop_rom_dirs(dirs);
 	char first[512] = "";
 	for (int i = 0; i < n; ++i) {
 		if (rom_find(dirs[i], msg, msglen)) return true;
@@ -123,16 +129,6 @@ static bool desktop_rom(char *msg, size_t msglen) {
 	}
 	snprintf(msg, msglen, "%s", first);
 	return false;
-}
-#endif
-
-#ifdef CW_DESKTOP
-/* ... and, looking again, where front ends and downloads keep theirs */
-bool desktop_rom_anywhere(char *msg, size_t msglen) {
-	if (desktop_rom(msg, msglen)) return true;
-	char dir[600];
-	snprintf(dir, sizeof dir, "%s/rom", g_data_dir);
-	return desktop_rom_elsewhere(dir, msg, msglen);
 }
 #endif
 
@@ -234,6 +230,12 @@ bool start_rom(const char *rom_dir, char *msg, size_t msglen) {
 #ifdef __ANDROID__
 	if (rom_dir) return android_rom_start(rom_dir, msg, msglen);
 #endif
+	/* PortMaster knows which library this ports folder belongs to. */
+	const char *gba = getenv("CYBERWORLD_GBA_DIR");
+	if (rom_dir && gba && *gba) {
+		const char *places[] = { rom_dir, gba };
+		return rom_find_in(places, 2, msg, msglen);
+	}
 	return rom_dir || !DESKTOP ? rom_find(rom_dir ? rom_dir : "rom", msg, msglen) : desktop_rom(msg, msglen);
 }
 #endif

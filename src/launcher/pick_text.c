@@ -6,6 +6,7 @@
 
 #include "backup.h"
 
+const char *pick_text_rom_folder(void) { return "Choose a folder of Battle Network ROMs"; }
 const char *pick_text_title(int kind) {
 	static const char *const titles[] = { "Import saves", "Export saves", "Folder for the saves' copy" };
 	return titles[kind >= 0 && kind < 3 ? kind : 0];

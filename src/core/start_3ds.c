@@ -31,6 +31,7 @@
 #include "emu.h"
 #include "game.h"
 #include "rom.h"
+#include "rom_file.h"
 #include "start_console.h"
 
 /* (the main thread's stack: libctru's 32 KB is tight for the game's
@@ -154,22 +155,17 @@ void console_start(bool data_dir_given) {
  * modelled there before a 3DS reads it. */
 _Static_assert(XROM_COUNT == 2, "a third extra ROM: model the 3DS's heap with it (tools/heap3ds.py --cases all --cap 86) before it is read here");
 
-/* Extra ROM `xrom`'s .gba in `dir`, told by its header's game code before
- * it is read: the first one's path in `first` (where it is still ""),
- * and the first that reads and checks read where `load` */
+/* A cartridge in a .gba or a zip, as for BN6. Keep the first match for
+ * the log, even if none of the candidates passes the full check. */
 static bool xrom_in(const char *dir, int xrom, bool load, char *first, size_t n) {
 	DIR *d = opendir(dir);
 	struct dirent *e;
 	while (d && !XR[xrom].data && (e = readdir(d))) {
-		size_t len = strlen(e->d_name);
-		if (len < 4 || strcasecmp(e->d_name + len - 4, ".gba")) continue;
-		char path[700], code[5] = "";
+		if (!rom_file_ours(e->d_name)) continue;
+		char path[700];
+		uint8_t head[0xB0];
 		snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
-		FILE *f = fopen(path, "rb");
-		bool its = f && !fseek(f, 0, SEEK_END) && ftell(f) == ROM_SIZE && !fseek(f, 0xAC, SEEK_SET) && fread(code, 1, 4, f) == 4 &&
-			xrom_of_code(code) == xrom;
-		if (f) fclose(f);
-		if (!its) continue;
+		if (rom_file_head(path, head, sizeof head) != ROM_SIZE || xrom_of_code((const char *)head + 0xAC) != xrom) continue;
 		if (!first[0]) snprintf(first, n, "%s", path);
 		if (load) xrom_load(path);
 	}
@@ -180,7 +176,7 @@ static bool xrom_in(const char *dir, int xrom, bool load, char *first, size_t n)
 /* ... each looked for beside BN6's ROM first, then in the 3DS's other ROM
  * folders (`places`) */
 static void extras_3ds(const char *const *places, size_t count) {
-	char beside[600];
+	char beside[sizeof R.path];
 	snprintf(beside, sizeof beside, "%s", R.path);
 	char *slash = strrchr(beside, '/');
 	if (slash) *slash = 0;

@@ -482,6 +482,7 @@ static void leave_step(void) {
 
 static void update(void) {
 	++S.t;
+	if (!S.leaving && !S.summary && !S.confirm && !title_setup_shown() && launcher_title_drop()) return;
 	saves_tick();
 	if (S.leaving) {
 		leave_step();
