@@ -21,11 +21,12 @@ const DATA = '/cyberworld-endless', ROM_DIR = DATA + '/rom';
 const JA = LANG === 'ja';
 const ROMS = {
 	bn6: { code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', tag: JA ? '北米版 BN6 Cybeast Gregar' : 'BN6 Cybeast Gregar (USA)', named: 'BN6 Gregar' },
-	bn5: { code: 'BRKE', sha1: '5f472f78d8de2df01d5039e045c043cb40969a39', file: 'bn5c.gba', tag: JA ? '北米版 BN5 Team Colonel' : 'BN5 Team Colonel (USA)', named: 'BN5 Team Colonel' },
+	bn5: { code: 'BRKE', sha1: '5f472f78d8de2df01d5039e045c043cb40969a39', file: 'bn5c.gba', tag: JA ? '北米版 BN5 Team Colonel' : 'BN5 Team Colonel (USA)', named: 'BN5 Team Colonel or Double Team DS', version: 'Team Colonel' },
 	bn4: { code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', tag: JA ? '北米版 BN4 Red Sun' : 'BN4 Red Sun (USA)', named: 'BN4 Red Sun or Blue Moon', version: 'Red Sun' },
 };
+const DOUBLE_TEAM = { code: 'A5TE', size: 32 * 1024 * 1024, sha1: '251ac54ed93e680a64b2fc51f2b806d6b768acfc', file: 'bn5ds.nds', tag: JA ? '北米版 BN5 Double Team DS' : 'BN5 Double Team DS (USA)', version: 'Double Team DS' };
 const BLUE_MOON = { code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', tag: JA ? '北米版 BN4 Blue Moon' : 'BN4 Blue Moon (USA)', version: 'Blue Moon' };
-function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : [ROMS[id]]; }
+function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : id === 'bn5' ? [ROMS.bn5, DOUBLE_TEAM] : [ROMS[id]]; }
 const SHOW_BN4 = new URLSearchParams(location.search).get('dev') === 'showbn4';
 // Battle Network 6's and 5's other versions, by their game code: a player
 // who has one is told which it is (on the Japanese page in Japanese, the
@@ -36,11 +37,11 @@ const OTHERS = JA ? {
 	BR6J: '日本版『ロックマンエグゼ6 電脳獣ファルザー』です。必要なのは北米版の BN6 Cybeast Gregar',
 	BR5P: '欧州版の Cybeast Gregar です。必要なのは北米版',
 	BR5J: '日本版『ロックマンエグゼ6 電脳獣グレイガ』です。必要なのは北米版の BN6 Cybeast Gregar',
-	BRBE: 'BN5 Team ProtoMan です。必要なのは Team Colonel',
-	BRBP: '欧州版の Team ProtoMan です。必要なのは北米版の Team Colonel',
-	BRBJ: '日本版『ロックマンエグゼ5 チーム オブ ブルース』です。BN5 は北米版の Team Colonel のみ',
+	BRBE: 'BN5 Team ProtoMan です。必要なのは北米版の Team Colonel または Double Team DS',
+	BRBP: '欧州版の Team ProtoMan です。必要なのは北米版の Team Colonel または Double Team DS',
+	BRBJ: '日本版『ロックマンエグゼ5 チーム オブ ブルース』です。BN5 は北米版の Team Colonel または Double Team DS',
 	BRKP: '欧州版の Team Colonel です。必要なのは北米版',
-	BRKJ: '日本版『ロックマンエグゼ5 チーム オブ カーネル』です。BN5 は北米版の Team Colonel のみ',
+	BRKJ: '日本版『ロックマンエグゼ5 チーム オブ カーネル』です。BN5 は北米版の Team Colonel または Double Team DS',
 	B4BJ: '日本版『ロックマンエグゼ4 トーナメント ブルームーン』です。必要なのは北米版',
 	B4WJ: '日本版『ロックマンエグゼ4 トーナメント レッドサン』です。必要なのは北米版',
 } : {
@@ -80,10 +81,10 @@ const W = JA ? {
 	extraIn: (what) => what + ' が入りました。北米版 BN6 グレイガを追加してください。',
 	chooseRoms: '複数のROMをまとめて選べます。', dropRoms: 'ROMをまとめて選ぶか、ここにドロップしてください。',
 	noRoms: '対応するROMが見つかりません。フォルダとその直下のサブフォルダを確認してください。',
-	emptyZip: 'ZIP内に .gba がありません', addFiles: 'ROMを追加', pickFiles: 'ROMを選ぶ',
+	emptyZip: 'ZIP内に .gba または .nds がありません', addFiles: 'ROMを追加', pickFiles: 'ROMを選ぶ',
 	cartReady: '：準備OK', cartNeeded: '：必須、選んでください', cartOptional: '：任意、選んでください',
 	game: 'ゲーム',
-	notGba: 'GBA の ROM ではありません', changed: (tag) => tag + 'ですが、中身が違います（パッチ済み、切り詰め、または吸い出しの不良）',
+	notGba: 'GBA または DS の ROM を選んでください', changed: (tag) => tag + 'ですが、中身が違います（パッチ済み、切り詰め、または吸い出しの不良）',
 	loading: '少々お待ちください。エンジンを読み込んでいます。',
 	checking: (files) => (files.length === 1 ? files[0].name : files.length + ' 個のファイル') + 'を確認中…',
 	unreadable: '読み込めませんでした',
@@ -106,14 +107,14 @@ const W = JA ? {
 	extraIn: (what) => what + (what.includes(' and ') ? ' are' : ' is') + ' ready. Add BN6 Gregar (USA) to play.',
 	chooseRoms: 'Choose one or more ROMs together.', dropRoms: 'Choose your ROMs together or drop files or a folder here.',
 	noRoms: 'No matching ROMs. Check the USA versions in this folder or one level inside it.',
-	emptyZip: 'no .gba file in this ZIP', addFiles: 'Add ROMs', pickFiles: 'Choose ROMs',
+	emptyZip: 'no .gba or .nds file in this ZIP', addFiles: 'Add ROMs', pickFiles: 'Choose ROMs',
 	cartReady: ': ready', cartNeeded: ': needed, choose it', cartOptional: ': optional, choose it',
 	game: 'Game',
-	notGba: 'not a GBA ROM', changed: (tag) => tag + ', but changed: patched, trimmed or a bad dump',
+	notGba: 'expected a GBA or DS ROM', changed: (tag) => tag + ', but changed: patched, trimmed or a bad dump',
 	loading: 'One moment: the engine is still loading.',
 	checking: (files) => 'Checking ' + (files.length === 1 ? files[0].name : files.length + ' files') + '…',
 	unreadable: 'could not be read',
-	zipped: (name) => name + ' could not be opened. Extract the .gba file first.', refused: (name, why) => name + ': ' + why + '.',
+	zipped: (name) => name + ' could not be opened. Extract the ROM first.', refused: (name, why) => name + ': ' + why + '.',
 	more: (n) => 'and ' + n + ' more.',
 	savesNeedRom: 'Choose your BN6 ROM before opening SAVES.',
 	savesAtTitle: 'SAVES opens on the title: go there first.',
@@ -208,7 +209,7 @@ async function restoreRoms() {
 		const path = ROM_DIR + '/' + rom.file;
 		try {
 			if (!Module.FS.analyzePath(path).exists) continue;
-			if (Module.FS.stat(path).size === ROM_SIZE && await sha1(Module.FS.readFile(path)) === rom.sha1) verified.set(id, rom);
+			if (Module.FS.stat(path).size === (rom.size || ROM_SIZE) && await sha1(Module.FS.readFile(path)) === rom.sha1) verified.set(id, rom);
 			else damaged.push(W.refused(rom.file, W.changed(rom.tag)));
 		} catch (e) { damaged.push(W.refused(rom.file, W.unreadable)); }
 	}
@@ -267,17 +268,18 @@ function showCart(id) {
 	cart.hidden = !offered(id);
 	cart.classList.toggle('in', here);
 	const rom = verified.get(id) || ROMS[id];
-	const tag = !here && id === 'bn4' ? 'BN4 ' + cart.querySelector('.caption').textContent : rom.tag;
+	const tag = !here && id !== 'bn6' ? id.toUpperCase() + ' ' + cart.querySelector('.caption').textContent : rom.tag;
 	cart.setAttribute('aria-label', tag + (here ? W.cartReady : id === 'bn6' ? W.cartNeeded : W.cartOptional));
 	if (!here || drawn[id]) return;
 	drawn[id] = true;
-	if (id === 'bn4') {
+	if (id !== 'bn6') {
+		cart.classList.toggle('double-team', rom === DOUBLE_TEAM);
 		cart.classList.toggle('blue-moon', rom === BLUE_MOON);
-		cart.querySelector('.sub').textContent = rom.version;
+		cart.querySelector('.sub').textContent = rom === DOUBLE_TEAM ? 'DS' : id === 'bn5' ? 'Colonel' : rom.version;
 		cart.querySelector('.caption').textContent = rom.version + (JA ? '（北米版）' : ' (USA)');
 	}
 	try {
-		const art = rom === BLUE_MOON ? { ...FACES.bn4, lists: 0x027940 } : FACES[id];
+		const art = rom === DOUBLE_TEAM ? { offset: 0x46FE00 } : rom === BLUE_MOON ? { ...FACES.bn4, lists: 0x027940 } : FACES[id];
 		face(Module.FS.readFile(ROM_DIR + '/' + rom.file), art, cart.querySelector('canvas'));
 	} catch (e) { /* (a label without its face) */ }
 }
@@ -307,7 +309,8 @@ function lz77(d, at) {
 // its animation's first frame, its objects' tiles in their palette
 function face(rom, where, canvas) {
 	const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
-	const list = u32(rom, where.lists + 8 * 4) - 0x08000000, ptr = u32(rom, list + where.face * 4);
+	const list = where.offset ? 0 : u32(rom, where.lists + 8 * 4) - 0x08000000;
+	const ptr = where.offset ? 0x08000000 + where.offset : u32(rom, list + where.face * 4);
 	let b;
 	if (ptr & 0x80000000) {
 		const d = lz77(rom, (ptr & 0x7FFFFFFF) - 0x08000000);
@@ -393,9 +396,9 @@ async function sha1(bytes) {
 }
 
 // Limit staging to ordinary single-game archives. The engine's ZIP reader
-// extracts the first .gba into temporary memory, outside of saved data.
+// extracts the first .gba or .nds into temporary memory, outside of saved data.
 async function unpack(file) {
-	if (file.size > ROM_SIZE * 2) return null;
+	if (file.size > DOUBLE_TEAM.size + ROM_SIZE) return null;
 	const FS = Module.FS, zip = '/tmp/cw-rom.zip', gba = '/tmp/cw-rom.gba';
 	try {
 		FS.writeFile(zip, new Uint8Array(await file.arrayBuffer()));
@@ -417,13 +420,14 @@ async function checkRom(file) {
 	if (!file || /\.(7z|rar)$/i.test(file.name)) return { zipped: true, reason: 'zipped' };
 	const head = new Uint8Array(await file.slice(0, 0xB0).arrayBuffer());
 	if (head.length < 0xB0) return { why: W.notGba, reason: 'other-game' };
-	const code = String.fromCharCode(...head.subarray(0xAC, 0xB0));
+	const ds = String.fromCharCode(...head.subarray(12, 16));
+	const code = ds === DOUBLE_TEAM.code ? ds : String.fromCharCode(...head.subarray(0xAC, 0xB0));
 	const id = Object.keys(ROMS).find((k) => offered(k) && editions(k).some((r) => r.code === code));
 	const other = OTHERS[code] && offered(OTHER_OF(code)) ? OTHERS[code] : null;
 	if (!id) return { slot: other && OTHER_OF(code), why: other || otherGame(), reason: other ? 'version' : 'other-game' };
 	const rom = editions(id).find((r) => r.code === code);
 	const changed = W.changed(rom.tag);
-	if (file.size !== ROM_SIZE) return { slot: id, why: changed, reason: 'size' };
+	if (file.size !== (rom.size || ROM_SIZE)) return { slot: id, why: changed, reason: 'size' };
 	const bytes = new Uint8Array(await file.arrayBuffer());
 	if ((await sha1(bytes)) !== rom.sha1) return { slot: id, why: changed, reason: 'changed' };
 	if (kept(id)) return { id, duplicate: true };
@@ -438,7 +442,7 @@ async function checkRom(file) {
 
 // Look one level into a chosen folder. Ignore ordinary library contents,
 // but explain a wrong edition when we still need its slot.
-const candidate = (name) => /\.(gba|zip)$/i.test(name);
+const candidate = (name) => /\.(gba|nds|zip)$/i.test(name);
 let checking = false, waiting = null;
 async function takeRoms(files, library = false) {
 	if (started || checking) return;

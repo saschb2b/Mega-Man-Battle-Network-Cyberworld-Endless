@@ -18,7 +18,7 @@ static bool ends_with(const char *name, size_t n, const char *ext) {
 
 bool rom_file_zipped(const char *name) { return name && ends_with(name, strlen(name), ".zip"); }
 
-bool rom_file_ours(const char *name) { return name && (ends_with(name, strlen(name), ".gba") || rom_file_zipped(name)); }
+bool rom_file_ours(const char *name) { return name && (ends_with(name, strlen(name), ".gba") || ends_with(name, strlen(name), ".nds") || rom_file_zipped(name)); }
 
 static uint32_t le16(const uint8_t *p) { return (uint32_t)(p[0] | p[1] << 8); }
 static uint32_t le32(const uint8_t *p) { return le16(p) | le16(p + 2) << 16; }
@@ -54,7 +54,7 @@ static bool zip_end(FILE *f, uint32_t *dir_at, uint32_t *dir_len) {
 }
 
 static bool is_rom_name(const char *name, size_t n) {
-	if (!ends_with(name, n, ".gba")) return false;
+	if (!ends_with(name, n, ".gba") && !ends_with(name, n, ".nds")) return false;
 	if (n >= 9 && !memcmp(name, "__MACOSX/", 9)) return false;
 	size_t base = n;
 	while (base && name[base - 1] != '/') --base;

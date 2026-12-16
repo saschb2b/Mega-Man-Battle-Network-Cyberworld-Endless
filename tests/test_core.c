@@ -214,6 +214,7 @@ bool save_read_blob(const char *name, uint32_t magic, void *data, size_t n) {
 bool save_read_blob_upto(const char *name, uint32_t magic, void *data, size_t n) { (void)name; (void)magic; (void)data; (void)n; return false; }
 uint32_t mapslot_alloc(const void *bytes, int len) { (void)bytes; (void)len; return 0; }
 /* (another game's songs: no core to copy them into) */
+void emu_write_audio(uint32_t addr, const void *data, const void *shared, size_t len) { (void)shared; emu_write(addr, data, len); }
 void emu_write(uint32_t addr, const void *data, size_t len) { (void)addr; (void)data; (void)len; }
 /* (a made-up sprite list at FAKE_SPRITES for npc_sprite.c's reader, test_npc_sprite; nothing anywhere else) */
 #define FAKE_SPRITES 0x08F00000u

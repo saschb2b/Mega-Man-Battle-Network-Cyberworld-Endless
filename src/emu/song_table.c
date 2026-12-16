@@ -2,6 +2,7 @@
 #include "song_table.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #include "bytes.h"
 #include "claims.h"
@@ -36,6 +37,27 @@ void song_entry_empty(int slot, uint32_t out[2]) {
 	out[1] = get32(e + BN6_SONG_PLAYER);
 }
 
+/* Copies of songs from both extra cartridges share one region. Once
+ * BN5 is present all their addresses depend on its edition. Keep the
+ * actual shared entries, including the player, in the replay and hash. */
+static struct { uint8_t local[8], shared[8]; } pair[BN6_SONG_COUNT];
+
+void song_entry_write(int slot, const uint8_t *entry, const uint8_t *shared) {
+	if (slot >= 0 && slot < (int)BN6_SONG_COUNT) {
+		memcpy(pair[slot].local, entry, 8);
+		memcpy(pair[slot].shared, shared, 8);
+	}
+	emu_write_audio(song_entry_bus(slot), entry, shared, 8);
+}
+
+static void grow_row(uint32_t table, uint32_t n, const uint32_t *empty) {
+	uint8_t row[BN6_SONG_ROW];
+	for (unsigned i = 0; i < 2; ++i)
+		put32(row + i * 4, n < BN6_SONG_COUNT ? emu_read32(table + n * BN6_SONG_ROW + i * 4) : empty[i]);
+	const uint8_t *shared = n < BN6_SONG_COUNT && !memcmp(pair[n].local, row, sizeof row) ? pair[n].shared : row;
+	emu_write_audio(FREE_SONG_TABLE + n * BN6_SONG_ROW, row, shared, sizeof row);
+}
+
 bool song_table_grow(void) {
 	if (!R.data || !R.layout || !R.layout->song_table) return false;
 	if (grown()) return true;
@@ -47,11 +69,7 @@ bool song_table_grow(void) {
 		}
 	song_entry_empty((int)SONG_GROWN_FIRST, empty);
 	/* (the copy outside any claim: each entry stays its writer's, as in BN6's own table: xsong.c's, the families', the pool's) */
-	for (uint32_t n = 0; n < SONG_GROWN_END; ++n) {
-		uint32_t to = FREE_SONG_TABLE + n * BN6_SONG_ROW;
-		emu_write32(to, n < BN6_SONG_COUNT ? emu_read32(table + n * BN6_SONG_ROW) : empty[0]);
-		emu_write32(to + BN6_SONG_PLAYER, n < BN6_SONG_COUNT ? emu_read32(table + n * BN6_SONG_ROW + BN6_SONG_PLAYER) : empty[1]);
-	}
+	for (uint32_t n = 0; n < SONG_GROWN_END; ++n) grow_row(table, n, empty);
 	claims_begin(SONG_TABLE_CLAIMS);
 	for (unsigned k = 0; k < NREFS; ++k) emu_write32(refs[k], FREE_SONG_TABLE);
 	claims_end();

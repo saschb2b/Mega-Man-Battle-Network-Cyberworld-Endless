@@ -47,7 +47,7 @@ def load(blue, red):
         lib = Path(work) / 'loader.so'
         includes = ['-I' + str(d) for d in (ROOT / 'src').iterdir() if d.is_dir()]
         subprocess.run(['cc', '-shared', '-fPIC', '-std=c11', '-D_DEFAULT_SOURCE', '-O2', *includes,
-                        'src/core/rom.c', 'src/core/rom_file.c', 'src/core/inflate.c', 'src/core/rom_blue.c',
+                        'src/core/rom.c', 'src/core/rom_file.c', 'src/core/inflate.c', 'src/core/rom_blue.c', 'src/core/rom_ds.c', 'src/core/rom_ds_music.c',
                         'src/emu/thumb_reloc.c', '-x', 'c', '-', '-o', lib], cwd=ROOT, input=LOADER, text=True, check=True)
         loader = ctypes.CDLL(str(lib))
         loader.load.argtypes = [ctypes.c_char_p]

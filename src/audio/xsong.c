@@ -179,7 +179,7 @@ static uint32_t put(const uint8_t *src, uint32_t len) {
 		told = true;
 	}
 	if (!len || at + len > XSONG_END) return 0;
-	emu_write(at, src, len);
+	emu_write_audio(at, src, XR[XROM_BN5_COLONEL_US].data ? NULL : src, len);
 	X.next = (at + len + 3) & ~3u;
 	return at;
 }
@@ -363,15 +363,23 @@ static bool copy_in(int xrom, int song, bool own, int slot) {
 		return false;
 	xr = XR[xrom].data;
 	xr_id = xrom;
-	uint32_t header = copy_song(get32(xr + XR[xrom].layout->song_table + (uint32_t)song * 8));
+	bool ds = xrom == XROM_BN5_COLONEL_US && xrom_ds_effect(song);
+	const uint8_t *was = ds ? R.data + R.layout->song_table + (uint32_t)xrom_ds_song(song) * 8 :
+		xr + XR[xrom].layout->song_table + (uint32_t)song * 8;
+	uint32_t header = ds ? get32(was) : copy_song(get32(was));
 	if (!header) return false;
 	uint8_t entry[8];
-	const uint8_t *was = xr + XR[xrom].layout->song_table + (uint32_t)song * 8;
 	put32(entry, header);
 	int player = own ? sound_player(xrom, song) : 0;
 	put16(entry + 4, own ? (player ? (uint16_t)player : get16(was + 4)) : BGM_PLAYER);
 	put16(entry + 6, own ? (player ? (uint16_t)player : get16(was + 6)) : BGM_PLAYER);
-	emu_write(song_entry_bus(slot), entry, sizeof entry);
+	const uint8_t *shared = entry;
+	if (XR[XROM_BN5_COLONEL_US].data) {
+		int common = xrom_ds_song(song);
+		if (common < 0 || common >= (int)BN6_SONG_COUNT) return false;
+		shared = R.data + R.layout->song_table + (uint32_t)common * 8;
+	}
+	song_entry_write(slot, entry, shared);
 	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, header };
 	if (emu_debug_on())
 		fprintf(stderr, "xsong: song %#x of %s in slot %#x, %u bytes of songs so far\n", song, XR[xrom].layout->name, slot, X.next - XSONG_AT);
@@ -423,6 +431,8 @@ uint32_t xsong_pack(int xrom, int song, uint32_t at, uint8_t *out, uint32_t room
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout || !XR[xrom].layout->song_table || song < 0 || (at & 3) ||
 		(uint32_t)song * 8 + 8 > ROM_SIZE - XR[xrom].layout->song_table)
 		return 0;
+	if (xrom == XROM_BN5_COLONEL_US && xrom_ds_effect(song))
+		return get32(R.data + R.layout->song_table + (uint32_t)xrom_ds_song(song) * 8);
 	/* (the music's copies and what they share kept aside: a pack shares nothing with them) */
 	static __typeof__(X) kept;
 	const uint8_t *kept_xr = xr;

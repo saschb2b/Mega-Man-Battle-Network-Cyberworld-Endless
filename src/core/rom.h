@@ -212,6 +212,12 @@ int xrom_of_code(const char *code);
 /* The exact edition (and digest) of a four-byte game code, NULL if unknown. */
 const XRomLayout *xrom_edition(const char *code);
 bool xrom_blue_moon(void);
+bool xrom_double_team(void);
+/* Which of the two text banks holds this edition's upper chip names. */
+uint32_t xrom_bn5_archive(uint32_t archive);
+/* A Double Team DS track mapped to an existing Gregar track. */
+bool xrom_ds_effect(int song);
+int xrom_ds_song(int song);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
 /* Set by a dev tool (the atlas, the differential's guest, --dev

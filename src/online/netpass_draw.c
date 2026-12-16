@@ -60,6 +60,8 @@ static SDL_Color label_color(int game, int part) {
 		{ { 49, 156, 222, 255 }, { 16, 99, 165, 255 }, { 107, 222, 255, 255 } },
 		{ { 222, 74, 49, 255 }, { 156, 33, 16, 255 }, { 255, 140, 99, 255 } },   /* (BN4 Red Sun's: a red) */
 	};
+	static const SDL_Color ds[3] = { { 148, 99, 222, 255 }, { 74, 41, 156, 255 }, { 214, 189, 255, 255 } };
+	if (game == 1 + XROM_BN5_COLONEL_US && xrom_double_team()) return ds[part];
 	static const SDL_Color moon[3] = { { 57, 99, 239, 255 }, { 24, 41, 148, 255 }, { 132, 181, 255, 255 } };
 	if (game == 1 + XROM_BN4_RED_SUN_US && xrom_blue_moon()) return moon[part];
 	static const SDL_Color other[3] = { { 165, 140, 222, 255 }, { 107, 82, 165, 255 }, { 206, 189, 255, 255 } };

@@ -61,7 +61,10 @@ final class RomLook {
         new Rom("BRKE", "5f472f78d8de2df01d5039e045c043cb40969a39", "bn5c.gba", "Mega Man Battle Network 5: Team Colonel (USA)", "BN5 Team Colonel (USA)", "BN5 Team Colonel"),
         new Rom("B4WE", "a97e96a7da03abd70f7953328e511b9fa29179f1", "bn4rs.gba", "Mega Man Battle Network 4: Red Sun (USA)", "BN4 Red Sun (USA)", "BN4 Red Sun"),
     };
-    static final int BN6 = 0, BN4 = 2;
+    static final int BN6 = 0, BN5 = 1, BN4 = 2;
+    static final long DS_SIZE = 32L * 1024 * 1024;
+    static final Rom DOUBLE_TEAM = new Rom("A5TE", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "bn5ds.nds",
+            "Mega Man Battle Network 5: Double Team DS (USA)", "BN5 Double Team DS (USA)", "BN5 Double Team DS");
     static final Rom BLUE_MOON = new Rom("B4BE", "5e017c803ddc768efb8010314b46bc17e9757f71", "bn4bm.gba",
             "Mega Man Battle Network 4: Blue Moon (USA)", "BN4 Blue Moon (USA)", "BN4 Blue Moon");
     /** The other games' codes the game offers (romsOffer, src/launcher/pick_android.c):
@@ -122,7 +125,7 @@ final class RomLook {
     static File dataDir(Context c) { return new File(c.getFilesDir(), "data"); }
     static File rom(Context c, int i) { return new File(romDir(c), ROMS[i].file); }
     static boolean kept(Context c, int i) {
-        return rom(c, i).length() == ROM_SIZE || (i == BN4 && new File(romDir(c), BLUE_MOON.file).length() == ROM_SIZE);
+        return rom(c, i).length() == ROM_SIZE || (i == BN5 && new File(romDir(c), DOUBLE_TEAM.file).length() == DS_SIZE) || (i == BN4 && new File(romDir(c), BLUE_MOON.file).length() == ROM_SIZE);
     }
 
     private final Context ctx;
@@ -285,11 +288,11 @@ final class RomLook {
                     if (depth > 0) dirs.add(id);
                     continue;
                 }
-                if (name == null || zipped(name, l) || !name.toLowerCase(Locale.ROOT).endsWith(".gba")) continue;
+                if (name == null || zipped(name, l) || (!name.toLowerCase(Locale.ROOT).endsWith(".gba") && !name.toLowerCase(Locale.ROOT).endsWith(".nds"))) continue;
                 long size = c.isNull(3) ? -1 : c.getLong(3), date = c.isNull(4) ? 0 : c.getLong(4);
                 String key = id + "|" + size + "|" + date;
                 ++l.gba;
-                if (quick && (size != ROM_SIZE || seen.contains(key))) continue;
+                if (quick && ((size != ROM_SIZE && size != DS_SIZE) || seen.contains(key))) continue;
                 if (offer(DocumentsContract.buildDocumentUriUsingTree(tree, id), name, size, l)) seen.add(key);
             }
         }
@@ -313,13 +316,14 @@ final class RomLook {
         byte[] head = new byte[0xB0];
         int got = readHead(uri, head);
         if (got < 0) { l.refuse(name, "could not be read", false); return false; }
-        if (got < head.length) { l.refuse(name, "not a GBA ROM", false); return true; }
-        String code = new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
+        if (got < head.length) { l.refuse(name, "not a GBA or DS ROM", false); return true; }
+        String ds = new String(head, 0x0C, 4, StandardCharsets.US_ASCII);
+        String code = DOUBLE_TEAM.code.equals(ds) ? ds : new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
         for (int i = 0; i < ROMS.length; ++i) {
-            Rom edition = i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
+            Rom edition = i == BN5 && DOUBLE_TEAM.code.equals(code) ? DOUBLE_TEAM : i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
             if (!taken(i) || !edition.code.equals(code)) continue;
             if (kept(ctx, i)) { l.had[i] = true; return true; }
-            String why = size >= 0 && size != ROM_SIZE ? edition.changed() : copy(uri, edition);
+            String why = size >= 0 && size != (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE) ? edition.changed() : copy(uri, edition);
             if (why == null) l.kept[i] = true;
             else l.refuse(name, why, true);
             return true;
@@ -358,11 +362,11 @@ final class RomLook {
                 out.write(buf, 0, k);
                 sha1.update(buf, 0, k);
                 n += k;
-                if (n > ROM_SIZE) break;
+                if (n > (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE)) break;
             }
             StringBuilder hex = new StringBuilder();
             for (byte b : sha1.digest()) hex.append(String.format("%02x", b));
-            if (n != ROM_SIZE || !edition.sha1.equals(hex.toString())) {
+            if (n != (edition == DOUBLE_TEAM ? DS_SIZE : ROM_SIZE) || !edition.sha1.equals(hex.toString())) {
                 part.delete();
                 return edition.changed();
             }
@@ -392,7 +396,7 @@ final class RomLook {
             if (missing == 0) s.append(count > 1 ? "All the ROMs are in already." : "Both ROMs are in already.");
             else s.append("No ").append(tags(missing).replace(" and ", " or ")).append(l.where != null ? " in " + l.where : " there").append('.');
         } else if (l.where != null) {
-            s.append(l.gba == 0 ? "No .gba file in " + l.where + " or the folders in it." : "No " + ROMS[BN6].tag + " in " + l.where + ".");
+            s.append(l.gba == 0 ? "No .gba or .nds file in " + l.where + " or the folders in it." : "No " + ROMS[BN6].tag + " in " + l.where + ".");
         } else s.append(l.files == 1 ? "That is not " : "None of those is ").append(ROMS[BN6].tag).append('.');
         int shown = 0;
         for (String r : l.refused) {

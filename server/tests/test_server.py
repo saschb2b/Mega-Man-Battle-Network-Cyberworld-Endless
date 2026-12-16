@@ -129,6 +129,8 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                                (dict(square_make=protocol.SPEC["square_make"] + 1), 17), (dict(square_make=0), 3),
                                (dict(square_hash=protocol.SPEC["square_hash"] ^ 1), 3), (dict(rom_code="BAD!"), 4),
                                (dict(rom_sha1="00" * 20), 4), (dict(bn5=True, bn5_code="BRKP"), 15),
+                               (dict(bn5=True, bn5_code="A5TE"), 15),
+                               (dict(bn5=True, bn5_sha1=protocol.SPEC["bn5_ds_sha1"]), 15),
                                (dict(bn5=True, bn5_sha1="00" * 20), 15), (dict(bn5=True, bn4_code="B4BE"), 15),
                                (dict(bn4=True, bn4_sha1=protocol.SPEC["bn4_blue_sha1"]), 15),
                                (dict(bn5=True, bn4_sha1="00" * 20), 15)):
@@ -357,6 +359,11 @@ class ContractTests(unittest.TestCase):
         for kw, roms in ((dict(), 0), (dict(bn5=True), bn5 | bn4), (dict(bn5=True, bn4=False), bn5), (dict(bn4=True), bn4)):
             self.assertEqual(protocol.read_hello(protocol.hello("Lan", **kw))[3], roms)
         blue = dict(bn4=True, bn4_code=protocol.SPEC["bn4_blue_code"], bn4_sha1=protocol.SPEC["bn4_blue_sha1"])
+        ds = dict(bn5=True, bn5_code=protocol.SPEC["bn5_ds_code"], bn5_sha1=protocol.SPEC["bn5_ds_sha1"])
+        for have4 in (False, True):
+            hello = protocol.hello("Lan", **ds, bn4=have4)
+            self.assertEqual(protocol.read_hello(hello)[3], bn5 | (bn4 if have4 else 0))
+        self.assertEqual(protocol.read_hello(protocol.hello("Lan", **ds, **blue))[3], bn5 | bn4)
         for have5 in (False, True):
             hello = protocol.hello("Lan", bn5=have5, **blue)
             self.assertEqual(protocol.read_hello(hello)[3], bn4 | (bn5 if have5 else 0))

@@ -116,6 +116,10 @@ bool mp2k_init(void) {
  * are BN6's, docs/rom/) and its header, the ROM left being read */
 static Mp2kPlayer *player_of(int rom, int song, uint32_t *header) {
 	if (!M.ready || rom == MP2K_ROM_GAME || song < 0 || song >= MP2K_SONGS || !rom_data(rom)) return NULL;
+	if (rom == 1 + XROM_BN5_COLONEL_US && xrom_ds_effect(song)) {
+		song = xrom_ds_song(song);
+		rom = 0;
+	}
 	mp2k_read(rom);
 	uint32_t row = (rom ? 0x08000000 + XR[rom - 1].layout->song_table : M.song_table) + (uint32_t)song * 8;
 	unsigned p = mp2k_u8(row + 4);
@@ -155,7 +159,7 @@ void mp2k_player_start(Mp2kPlayer *pl, int rom, uint32_t header) {
 void mp2k_song_start_in(int rom, int song) {
 	uint32_t header = 0;
 	Mp2kPlayer *pl = player_of(rom, song, &header);
-	if (pl) mp2k_player_start(pl, rom, header);
+	if (pl) mp2k_player_start(pl, rom == 1 + XROM_BN5_COLONEL_US && xrom_ds_effect(song) ? 0 : rom, header);
 	mp2k_read(0);
 }
 
@@ -199,6 +203,7 @@ static const Mp2kPlayer *player_playing(int rom, int song) {
 	uint32_t header = 0;
 	const Mp2kPlayer *pl = player_of(rom, song, &header);
 	mp2k_read(0);
+	if (rom == 1 + XROM_BN5_COLONEL_US && xrom_ds_effect(song)) rom = 0;
 	return pl && pl->song == header && pl->rom == rom && player_on(pl) ? pl : NULL;
 }
 

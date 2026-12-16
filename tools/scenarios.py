@@ -109,6 +109,7 @@ KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'kee
          'damage': (1, 1), 'untouched': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '5f472f78d8de2df01d5039e045c043cb40969a39', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
+BN5_DS = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'
 BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
 BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
 # (files that are no ROM of the games', made here: a .gba whose header names another game, an archive)
@@ -202,11 +203,11 @@ def problems(name, s):
 def have_roms():
     """The ROMs in the ROM folder, {name: path} ('bn6' and the other games'), told by their SHA-1."""
     have = {}
-    for path in sorted(glob.glob(os.path.join(play.ROM_DIR, '*.gba'))):
+    for path in sorted(glob.glob(os.path.join(play.ROM_DIR, '*.gba'))) + sorted(glob.glob(os.path.join(play.ROM_DIR, '*.nds'))):
         with open(path, 'rb') as f:
             sha = hashlib.sha1(f.read()).hexdigest()
         for name, want in {'bn6': BN6, **ROMS}.items():
-            if want == sha or (name == 'bn4' and sha == BN4_BLUE):
+            if want == sha or (name == 'bn5' and sha == BN5_DS) or (name == 'bn4' and sha == BN4_BLUE):
                 have.setdefault(name, path)
     return have
 

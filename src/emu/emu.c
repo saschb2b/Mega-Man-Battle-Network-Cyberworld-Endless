@@ -546,11 +546,15 @@ static bool ram_write(uint32_t a, const uint8_t *p, size_t len) {
 }
 
 void emu_write(uint32_t a, const void *data, size_t len) {
+	emu_write_audio(a, data, data, len);
+}
+
+void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t len) {
 	const uint8_t *p = data;
 	wait_frame();
 	claims_note(a, (uint32_t)len);
 	free_space_write(a, (uint32_t)len);
-	xlog_write(a, data, len);
+	if (shared) xlog_write(a, shared, len);
 	if (cart_write(a, p, len) || ram_write(a, p, len)) return;
 	for (size_t i = 0; core && i < len; ++i) core->rawWrite8(core, a + (uint32_t)i, -1, p[i]);
 }
