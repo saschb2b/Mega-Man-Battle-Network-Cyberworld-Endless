@@ -282,8 +282,9 @@ void den_motion_draw(const DenMotion *m, int x, int y, bool left, int pal) {
 	if (m->ai == SNAKEARM && m->body.anim) {
 		int dir = left ? 1 : -1;
 		sprite_draw_frame(m->body.spr, 0, m->clock / 6 % 2, x + dir * m->lift / 2, y + m->lift, left, pal, fx);
+		const int links = 1 + (BN6_SNAKE_LINK_LAST - BN6_SNAKE_LINK);
 		for (int i = m->lift; i >= 5; i -= 4) {
-			int part = BN6_SNAKE_LINK + (i + m->clock / 3) % (BN6_SNAKE_LINK_LAST - BN6_SNAKE_LINK + 1);
+			int part = BN6_SNAKE_LINK + (i + m->clock / 3) % links;
 			sprite_draw_frame(m->body.spr, part, 0, x + dir * i / 2, y + i, left, pal, fx);
 		}
 	}

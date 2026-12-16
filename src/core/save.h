@@ -255,6 +255,7 @@ typedef struct {
 	uint16_t dig_best, rally_best;  /* metres in the clearing, points at the pond */
 	uint16_t snow_year;             /* last December Lan remarked on his shorts, formerly game_pad */
 	uint16_t story_best[3], story_round[3];  /* manor, castle and school, in that order */
+	uint16_t trip_best[3], trip_round[3];    /* pinball, lunch and bounce, appended for old profiles */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

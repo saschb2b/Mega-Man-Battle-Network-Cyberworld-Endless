@@ -15,10 +15,15 @@ static const struct { int ai; const char *name, *goal, *place; } games[] = {
 	{ MANOR, "Manor Lights", "Flip four. Light them all!", "CASTILLO" },
 	{ CASTLE, "Castle Cut", "One cut. Get more gems!", "GARGOYLE CASTLE" },
 	{ SCHOOL, "School Call", "Echo the fish in order!", "SEASIDE AQUARIUM" },
+	{ PINBALL, "Tree Pinball", "Light all 4. Shoot the gate!", "JUDGE TREE" },
+	{ LUNCH, "Lunch Rush", "Tap to keep heat in gold!", "CLASS 6-1" },
+	{ BOUNCE, "Buoy Hop", "Steer onto the floats!", "AQUARIUM COMP" },
 };
 
 _Static_assert(sizeof games / sizeof games[0] == DEN_GAMES, "Each game has a resident");
-_Static_assert(DEN_GAMES - GARDEN_GAMES == sizeof profile.story_best / sizeof profile.story_best[0], "One record per game");
+_Static_assert(TRIP_FIRST - GARDEN_GAMES == sizeof profile.story_best / sizeof profile.story_best[0], "One record per story");
+_Static_assert(DEN_GAMES - TRIP_FIRST == sizeof profile.trip_best / sizeof profile.trip_best[0], "One record per trip");
+_Static_assert(DEN_GAMES <= 8, "Each keepsake needs a bit");
 
 int den_host(int index) {
 	return index >= 0 && index < DEN_GAMES ? games[index].ai : 0;

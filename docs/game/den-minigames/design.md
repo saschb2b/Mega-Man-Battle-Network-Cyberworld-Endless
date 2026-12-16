@@ -41,9 +41,17 @@ the [ROM map](../../rom/virus-families.md). A new background, faster
 clock or different number of hits alone leaves the same game underneath.
 
 Write down these decisions with the pitch. Compare them with
-[Gem Dig and Pond Rally](games.md) and the [three story games](story-games.md)
-before choosing numbers. The five cover timing, aim, a spatial puzzle,
-a quick choice of reach and memory. This is the owner's first lineup.
+[Gem Dig and Pond Rally](games.md), the [first three story games](story-games.md)
+and [Tree Pinball, Lunch Rush and Buoy Hop](trips.md) before choosing
+numbers. The first five cover timing, aim, a spatial puzzle, a quick
+choice of reach and memory. The next three ask the player to anticipate
+a rebound, manage heat across dishes and steer a jump.
+
+A taller arena can follow the action. In Tree Pinball the ball draws
+the view up the trunk. The camera leads the descent so the flippers
+come back into view before the shell reaches them. Keep progress that
+matters off screen visible at the edge. Test the fastest return as
+well as the first launch.
 
 | Question | What the answer should tell us |
 | --- | --- |
@@ -107,6 +115,6 @@ Keep a [scenario](../../devtools/scenarios.md) for what the player did.
 Cover a held key, a successful action, an early exit, a low score,
 a record, replay and a restart. Confirm care on completion, a single
 credit for this activity and no changes to the chosen call.
-Document each new host alongside [Gem Dig and Pond Rally](games.md) or
-[the story games](story-games.md) so the next pitch has something
+Document each new host in this folder and link it from
+[the playable games](games.md) so the next pitch has something
 concrete to compare against.

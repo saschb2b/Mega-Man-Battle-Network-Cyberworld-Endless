@@ -131,11 +131,14 @@ Growth and [minigame records](../game/den-minigames/games.md) take
 the profile to 3,364 bytes. Starting at
 3,208, each of 30 indices has five bytes for care, food, feats, Rare
 finishes and the chosen form. Two 16-bit records follow at 3,358 and
-3,360 for depth and points, then two alignment bytes. The [story games](../game/den-minigames/story-games.md)
+3,360 for depth and points. The former padding at 3,362 holds the
+year of Lan's winter remark. The [story games](../game/den-minigames/story-games.md)
 append three 16-bit bests at 3,364 and three 16-bit round numbers at
 3,370, for 3,376 bytes. Each triple is in manor, castle, school order.
-The old alignment bytes stay unused. Older profiles
-read the new fields as zero. With no choice yet, a family uses the best
+[Tree Pinball, Lunch Rush and Buoy Hop](../game/den-minigames/trips.md)
+append three more bests at 3,376 and rounds at 3,382 in that order,
+for 3,388 bytes. They take bits 5, 6 and 7 of the existing keepsake
+byte. Older profiles read the appended fields as zero. With no choice yet, a family uses the best
 form already in its diary. The current trips travel
 with the run in `run.data` (516 to 1,000 bytes).
 The shorter tally still loads with the partner portion clear. The

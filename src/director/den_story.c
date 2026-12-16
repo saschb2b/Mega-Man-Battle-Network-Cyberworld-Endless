@@ -272,15 +272,17 @@ static bool school(DenGame *g, uint32_t now) {
 void den_story_start(DenGame *g) {
 	if (g->ai == MANOR) windows(g);
 	else if (g->ai == CASTLE) formation(g);
-	else chorus(g);
+	else if (g->ai == SCHOOL) chorus(g);
+	else den_trip_start(g);
 }
 
-bool den_story_play(DenGame *g, uint32_t now) {
+bool den_story_play(DenGame *g, uint32_t now, uint32_t held) {
 	if (g->phase < 0) ++g->phase;
 	if (g->phase < 0) return false;
 	if (g->ai == MANOR) return manor(g, now);
 	if (g->ai == CASTLE) return castle(g, now);
-	return school(g, now);
+	if (g->ai == SCHOOL) return school(g, now);
+	return den_trip_play(g, now, held);
 }
 
 void den_story_describe(const DenGame *g, FILE *f) {
@@ -293,8 +295,8 @@ void den_story_describe(const DenGame *g, FILE *f) {
 		const DenCastle *c = &g->castle;
 		fprintf(f, "castle %d cut %d swing %d time %d wide %d long %d streak %d\n", c->wave, c->cut, c->swing, c->tick,
 			c->gem[1] + c->gem[2], c->gem[3], g->chain);
-	} else {
+	} else if (g->ai == SCHOOL) {
 		const DenSchool *s = &g->school;
 		fprintf(f, "school %d notes %d step %d lives %d signal %d flash %d\n", s->mode, s->length, s->index, s->lives, s->last, s->flash);
-	}
+	} else den_trip_describe(g, f);
 }

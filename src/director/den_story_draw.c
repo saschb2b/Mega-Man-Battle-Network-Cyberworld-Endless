@@ -22,6 +22,8 @@ static void scenery(const DenGame *g, int x, int y) {
 	static SDL_Texture *tex;
 	static int lost;
 	int area = g->ai == MANOR ? BIOME_GRAVEYARD : g->ai == CASTLE ? BIOME_SKY : BIOME_AQUARIUM_COMP;
+	if (g->ai == PINBALL) area = BIOME_JUDGE_COMP;
+	if (g->ai == LUNCH) area = BIOME_ROBOT_COMP;
 	int id = biome_backdrop(area, 0);
 	if (b.id != id) backdrop_load(&b, id);
 	if (!tex || lost != P.textures_lost) {
@@ -35,7 +37,8 @@ static void scenery(const DenGame *g, int x, int y) {
 	int d = g->ai == MANOR ? 4 : g->ai == CASTLE ? 2 : 7;
 	uint8_t dim[160];
 	for (int v = 0; v < 160; ++v) dim[v] = (uint8_t)(d + v / 24);
-	backdrop_draw(&b, g->time / 2, 0, 0, dim, 1, px);
+	int pan = g->ai == PINBALL ? (int)g->pin.scroll / 3 : 0;
+	backdrop_draw(&b, g->time / 2, 0, pan, dim, 1, px);
 	lcd_canvas_pixels(px, 240 * 160);
 	/* A padded SDL row needs the same expansion as a packed image,
 	 * working upwards so no unread row is overwritten. */
@@ -326,6 +329,12 @@ static void award(const DenGame *g, int x, int y) {
 		u = x + 42;
 		v = y + 118;
 		caption(u, y + 31, g->hits == 16 ? "ALL LIT" : "WICK OUT", LOOK_GOLD);
+	} else if (g->ai == PINBALL || g->ai == LUNCH || g->ai == BOUNCE) {
+		if (g->ai == PINBALL) snprintf(score, sizeof score, "%d/%d GATES", g->pin.gates, PIN_COURTS);
+		else if (g->ai == LUNCH) snprintf(score, sizeof score, "%d PERFECT", g->hits);
+		else snprintf(score, sizeof score, "%d/%d HOPS", g->hits, FLOATS);
+		if (g->ai == LUNCH) { u = x + 143; v = y + 86; }
+		caption(u, v - 26, score, LOOK_PAGE);
 	} else if (g->ai == CASTLE) {
 		snprintf(score, sizeof score, "%d/%d CLEAN", g->hits, GUARDS);
 		caption(u, v - 28, score, LOOK_PAGE);
@@ -341,7 +350,9 @@ void den_story_picture(const DenGame *g, int x, int y) {
 	scenery(g, x, y);
 	if (g->ai == MANOR) manor(g, x, y);
 	else if (g->ai == CASTLE) castle(g, x, y);
-	else school(g, x, y);
+	else if (g->ai == SCHOOL) school(g, x, y);
+	else if (g->ai == PINBALL) den_pin_picture(g, x, y);
+	else den_trip_picture(g, x, y);
 	if (g->finish < AGAIN) tally(g, x, y);
 	if (g->finish) award(g, x, y);
 }

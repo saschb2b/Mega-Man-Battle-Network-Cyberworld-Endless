@@ -68,7 +68,7 @@ void den_pet_portrait(int x, int y, int size, int pal, int alpha);
 int den_near_game(void);
 const char *den_game_name(int ai);
 void den_game_open(int ai);
-void den_game_keys(uint32_t now);
+void den_game_keys(uint32_t keys);
 void den_game_draw(int x, int y);
 void den_game_describe(FILE *f);
 void den_pond_frame(int u, int v);
