@@ -124,7 +124,7 @@ typedef struct {
 } Plant;
 
 /* A mask in the map's own inks. The same pines can grow in green,
- * sunset light, or the long shadows on the east side. */
+ * bright sun, or the long shadows on the east side. */
 static const Plant pine = { 504,184,32,72, { [5] = 19,20,21,22,116,117,118 } };
 static const Plant bloom = { 496,584,56,16, { [12] = 86,90,92,93 } };
 static const Plant lilies = { 384,424,96,48, { [1] = 34,35,36,37,80,81,82,83,84,91,137 } };
@@ -228,15 +228,17 @@ static void commons(Garden *g) {
  * resident. A gap in the tree line remains a good way to find the path. */
 static void homes(Garden *g) {
 	static const struct { int ai, u, v; } trees[] = {
-		{ 4,64,232 }, { 16,-16,208 }, { 16,-48,224 },
-		{ 12,-104,240 }, { 11,-168,208 }, { 8,-200,192 },
+		{ 4,48,240 }, { 16,-16,232 }, { 16,-48,256 },
+		{ 12,-104,248 }, { 11,-168,232 }, { 8,-208,208 },
 		{ 5,344,-8 }, { 25,328,72 }, { 26,360,104 }, { 26,296,168 },
 		{ 3,264,176 }, { 29,216,208 }, { 29,176,232 },
 		{ 19,136,216 }, { 19,104,240 }
 	};
 	for (size_t i = 0; i < sizeof trees / sizeof trees[0]; ++i) {
 		int ai = trees[i].ai;
-		if (den_lives_here(ai)) stamp(g, &pine, den_native(ai), trees[i].u, trees[i].v);
+		if (!den_lives_here(ai)) continue;
+		int bank = den_native(ai) == DEN_COAL ? DEN_FRUIT : DEN_SHADE;
+		stamp(g, &pine, bank, trees[i].u, trees[i].v);
 	}
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
 		if (!den_lives_here(ai)) continue;
@@ -263,7 +265,7 @@ static bool planted(enum DenLand land) {
 static bool orchard(Garden *g) {
 	if (!planted(DEN_FRUIT) && !planted(DEN_SHADE)) return true;
 	if (!source(g, 0, 0, 58, 49)) return false;
-	if (den_lives_here(22)) stamp(g, &apple, DEN_FRUIT, -312, 8);
+	if (den_lives_here(22)) stamp(g, &apple, DEN_FRUIT, -328, 0);
 	if (den_lives_here(21)) stamp(g, &apple, DEN_FRUIT, -328, 64);
 	if (den_lives_here(20)) stamp(g, &apple, DEN_FRUIT, -296, 136);
 	for (int i = 0; den_landmark(i); ++i) {
@@ -280,8 +282,8 @@ static bool ridge(Garden *g) {
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
 		if (!den_lives_here(ai) || den_native(ai) != DEN_SKY) continue;
 		DenPoint p = den_home(ai);
-		stamp(g, &breeze, DEN_SKY, p.u - 8, p.v + 32);
-		stamp(g, &breeze, DEN_SKY, p.u - 56, p.v + 16);
+		stamp(g, &breeze, DEN_SKY, p.u - 8, p.v + (ai == 7 ? 8 : 32));
+		if (ai != 18) stamp(g, &breeze, DEN_SKY, p.u - 56, p.v + (ai == 9 ? 0 : 16));
 	}
 	return true;
 }
@@ -291,11 +293,13 @@ static bool shore_plants(Garden *g) {
 	if (!source(g, 3, 2, 92, 41)) return false;
 	for (int i = 5; i < 16; ++i) palette(g, DEN_TIDE, i, palm.index[i]);
 	for (int i = 5; i <= 10; ++i) palette(g, DEN_ROCK, i, crag.index[i]);
+	if (den_lives_here(4)) stamp(g, &stones, DEN_COAL, 16, 208);
+	if (den_lives_here(11)) stamp(g, &stones, DEN_COAL, -128, 208);
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
 		if (!den_lives_here(ai)) continue;
 		DenPoint p = den_home(ai);
-		if (den_native(ai) == DEN_TIDE) stamp(g, &palm, DEN_TIDE, p.u - 8, p.v - (ai == 14 ? 32 : 16));
-		if (den_native(ai) == DEN_ROCK) stamp(g, &crag, DEN_ROCK, p.u - (ai == 27 ? 24 : 56), p.v - (ai == 28 ? 24 : 8));
+		if (den_native(ai) == DEN_TIDE) stamp(g, &palm, DEN_TIDE, p.u - 8, p.v - (ai == 14 ? 40 : 32));
+		if (den_native(ai) == DEN_ROCK) stamp(g, &crag, DEN_ROCK, p.u - (ai == 27 ? 32 : 64), p.v - (ai == 28 ? 24 : 16));
 	}
 	for (int i = 0; den_landmark(i); ++i) {
 		const DenLandmark *m = den_landmark(i);

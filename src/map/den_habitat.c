@@ -148,8 +148,8 @@ static void open_bank(int ai) {
 	 * the outer bank to open, even when it arrives last. */
 	DenPoint near = { p.u * 4 / 5, p.v * 4 / 5 };
 	path(root, near, 48, land);
-	path(near, p, 40, land);
-	clearing(p, 48, land);
+	path(near, p, 32, land);
+	clearing(p, 40, land);
 }
 
 /* Fill the odd sliver of woods between two joined paths, including
@@ -172,7 +172,9 @@ void den_habitat_begin(uint32_t residents) {
 	memset(ground, 0, sizeof ground);
 	if (!present) return;
 	path((DenPoint){ -184, 8 }, (DenPoint){ 8, 8 }, 72, DEN_GREEN);
-	path((DenPoint){ -136, 40 }, (DenPoint){ 0, 40 }, 64, DEN_GREEN);
+	path((DenPoint){ -136, 32 }, (DenPoint){ -112, 56 }, 64, DEN_GREEN);
+	path((DenPoint){ -112, 56 }, (DenPoint){ -48, 24 }, 64, DEN_GREEN);
+	path((DenPoint){ -48, 24 }, (DenPoint){ 0, 48 }, 64, DEN_GREEN);
 	clearing((DenPoint){ -128, -16 }, 64, DEN_GREEN);
 	clearing((DenPoint){ -80, -24 }, 48, DEN_GREEN);
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai)
@@ -227,7 +229,7 @@ bool den_route(DenTrail *trail, DenPoint from, DenPoint goal) {
 	for (int i = 0; i < n && back[start] == -1; ++i) {
 		for (int d = 0; d < 4; ++d) {
 			int next = queue[i] + delta[d];
-			if (back[next] != -1) continue;
+			if ((unsigned)next >= CELLS || back[next] != -1) continue;
 			if (!open_cell(next % SIDE - MID, next / SIDE - MID)) continue;
 			back[next] = (int8_t)d;
 			queue[n++] = (uint16_t)next;
@@ -249,7 +251,7 @@ static DenPoint along(DenPoint start, DenPoint delta, int step, int length) {
 }
 
 /* Aim at the next bend. A rolled-up Armadill should travel in one
- * continuous line past a tree, not turn at every little wall cell.
+ * continuous line past a tree.
  * Test the very pixels the stride will use before skipping a corner. */
 static void bend(DenTrail *trail, DenPoint start) {
 	trail->start = start;

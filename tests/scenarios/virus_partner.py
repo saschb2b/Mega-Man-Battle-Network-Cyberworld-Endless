@@ -223,7 +223,8 @@ MANY = {
                "the resident, without the near bank's toy prompt.",
         START=HOME.replace('viruses=1', 'viruses=4'),
         STEPS=ENTER + [
-            ('expect', 'habitat=3'), ('do', 'place 64 -184 1; wait 15'),
+            ('expect', 'habitat=3'),
+            ('do', 'wait 19; hold UP+LEFT 36; hold UP 72; hold UP+RIGHT 61; wait 24'),
             ('expect', 'bay=Tide Pools'), ('expect', 'pond~bank 0'), ('expect', 'garden=near 2'),
             ('do', 'press L; wait 20'), ('expect', 'den~2 action'), ('do', 'press B; wait 18'),
         ] + BACK,

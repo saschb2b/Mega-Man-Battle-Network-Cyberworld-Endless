@@ -56,6 +56,8 @@ static int garden(uint32_t card, bool seen[CELLS]) {
 	HpVisit visit = { .spar = true, .residents = card };
 	hp_garden_begin(&visit);
 	int n = explore(seen);
+	for (int k = 0; k < CELLS; ++k)
+		CHECK(seen[k] || !open_cell(k), "unreachable ground at cell %d on card %x", k, card);
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
 		bool here = partner_family(ai) && (card & (1u << ai));
 		CHECK(den_lives_here(ai) == here, "family %d on card %x", ai, card);

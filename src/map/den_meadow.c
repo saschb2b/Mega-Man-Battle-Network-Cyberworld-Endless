@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "area_src.h"
-#include "den_habitat.h"
 
 enum { W = HP_TW * 8, H = HP_TH * 8 };
 typedef struct {
