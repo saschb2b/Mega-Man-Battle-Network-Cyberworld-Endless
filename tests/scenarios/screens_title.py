@@ -41,7 +41,7 @@ MANY = {
         ('expect', 'title=start'),
         ('expect', 'saved=0'),
         ('do', 'press START; wait 6'),
-        ('expect', 'title=opening'),              # PRESS START flickers a moment
+        ('expect', 'title=opening'),              # the prompt is lifting into NEW GAME
         ('until', 'title=menu', 120),
         ('expect', 'cursor=new'),
         ('do', 'press DOWN; wait 6'),
@@ -55,6 +55,19 @@ MANY = {
         ('do', 'press B; wait 20'),
         ('expect', 'screen=title'),
         ('expect', 'title=menu'),
+        ('expect', 'cursor=options'),
+    ]),
+    # The band is already on NEW GAME during the lift. The press that
+    # opened it cannot take that row, even if held through the last frame.
+    'start-held-through-the-lift': dict(START=FRESH + ' --pad xbox', STEPS=[
+        ('do', 'wait 30; hold PAD.start 24'),
+        ('expect', 'title=opening'),
+        ('do', 'hold PAD.start 1'),
+        ('expect', 'title=menu'),
+        ('do', 'hold PAD.start 30; wait 6'),
+        ('expect', 'title=menu'),
+        ('expect', 'cursor=new'),
+        ('do', 'press PAD.dpdown'),
         ('expect', 'cursor=options'),
     ]),
     # A starts as START does

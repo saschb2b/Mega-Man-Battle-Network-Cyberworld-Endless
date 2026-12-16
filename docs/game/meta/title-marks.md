@@ -30,5 +30,6 @@ The Library's pages per entry mark a class whole on the page itself, in
 gold ([The Library, a page per entry](library.md)); the title's three stay
 BN6's classes, so no mark needs another game's ROM.
 
-The version and the best depth moved from the top corners to a line above
-the copyright, where the marks leave room.
+The marks slide up as the menu opens. A startup notice also moves them
+clear of the top line. They return as it fades if the start prompt is still
+up. The version and best depth stay above the copyright.

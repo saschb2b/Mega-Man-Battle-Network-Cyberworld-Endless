@@ -55,6 +55,9 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   pad beyond the purple barrier. Nebula Grey rises from his flame,
   Duo drops into the beam, both older Basses sweep in with their
   cloaks and Gregar rears up. Claim Guardian Data to open the path.
+- **The start prompt stays in view.** A glint runs around the infinity
+  mark. Press Start and the blue band lifts into the menu, with your
+  saved layer beside CONTINUE.
 - **December snow settles in Central Town.** Lan leaves footprints
   that fill in behind him. On New 3DS the storm stays at screen depth.
 - **There's something on downstairs.** The TV in Lan's living room

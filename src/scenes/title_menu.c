@@ -12,6 +12,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "letters.h"
+#include "minifont.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "rom.h"
@@ -20,8 +21,10 @@
 #define T (R.layout->title)
 #define ROW_X 88          /* the rows' left, BN6's */
 #define ARROW_X 73        /* the arrow's */
-#define PILL_X 158        /* CONTINUE's compact PET pill */
-#define PROMPT_Y 120      /* PRESS START / PRESS ANY KEY vertical position */
+#define PILL_X 167        /* clear of the adjacent rows' bevels */
+#define PROMPT_Y 120      /* centre of the prompt's band */
+#define PROMPT_HALF 65
+#define ROW_HALF 53
 #define WORD_W 64         /* OPTIONS' pixels across, at most */
 #define WORD_H 16
 #define LETTERS_FILL 1    /* the title's letters' colour in their palettes */
@@ -35,8 +38,8 @@
 
 int title_menu_rows(bool has_save) { return has_save ? 3 : 2; }
 
-/* A row's top in the picture: lifted logo frees room above and below */
-static int row_top(int row, int rows) { return rows <= 2 ? 106 + 16 * row : 100 + 13 * row; }
+/* The letters sit nine pixels down in their 16-pixel objects. */
+static int row_mid(int row, int rows) { return rows == 2 ? 106 + 18 * row : 99 + 15 * row; }
 
 /* The title's text tile n (its OBJ tile n: the block's first is 1) */
 static uint32_t text_tile(int n) { return gfx_lz_ref(T.text_tiles) + 4 + (uint32_t)(n - 1) * 32; }
@@ -122,8 +125,44 @@ static int options_row(int x, int y) {
 	return w;
 }
 
-/* CONTINUE's compact PET count-style pill (FOLDER EDIT's navy pill outlined
- * in light green/cyan), drawn in BN6's own PET font */
+/* The prompt's two traces feed the ends of the band. Pulse the light
+ * along them, leaving the lettering steady even at the dimmest point. */
+static void traces(int mid, int y, int frame, bool pressed) {
+	int step = pressed ? 32 : frame % 80;
+	for (int side = -1; side <= 1; side += 2) {
+		int x = mid + side * (PROMPT_HALF + 15);
+		fill_rect(x - 20, y - 1, 41, 3, SHADOW);
+		fill_rect(x - 20, y, 41, 1, LOOK_SHADE);
+		fill_rect(x + side * 20 - 2, y - 2, 5, 5, LOOK_NAVY_LO);
+		fill_rect(x + side * 20 - 1, y - 1, 3, 3, LOOK_EDGE);
+		if (step <= 36) {
+			int dot = x + side * (20 - step);
+			fill_rect(dot - 2, y, 5, 1, LOOK_EDGE_HI);
+			fill_rect(dot - 1, y - 1, 3, 3, LOOK_GOLD);
+			fill_rect(dot, y, 1, 1, WHITE);
+		}
+	}
+}
+
+/* A dark inset in the PET's pointed pill. Its bevel lights on the press,
+ * then the same band narrows around the row that will take the next one. */
+static void band(int x, int y, int half, int h, bool lit) {
+	for (int r = -h; r <= h; ++r) {
+		int d = r < 0 ? -r : r;
+		int w = half - d;
+		SDL_Color edge = r <= 0 ? LOOK_EDGE_HI : LOOK_EDGE_LO;
+		if (lit) edge = r <= 0 ? WHITE : LOOK_GOLD;
+		fill_rect(x - w - 1, y + r + 1, 2 * w + 3, 1, SHADOW);
+		fill_rect(x - w, y + r, 2 * w + 1, 1, edge);
+		if (d == h) continue;
+		SDL_Color body = r < 0 ? rgba(16, 74, 107, 255) : rgba(8, 41, 74, 255);
+		if (lit) body = r < 0 ? LOOK_GREEN_LO : LOOK_NAVY;
+		fill_rect(x - w + 2, y + r, 2 * w - 3, 1, body);
+	}
+}
+
+/* CONTINUE's PET count pill. Leave room inside the rim for descenders.
+ * The small font fits even a ten-digit layer without moving the menu. */
 static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	if (!m->has_save || !m->saved_depth) return;
 	char buf[24];
@@ -131,7 +170,8 @@ static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	else if (m->saved_home) snprintf(buf, sizeof buf, "Home");
 	else snprintf(buf, sizeof buf, "Layer %d", m->saved_depth);
 	int tw = look_text_width(buf);
-	int pw = tw + 8, ph = 13;
+	bool small = PILL_X + tw + 8 > CORE_W - 2;
+	int pw = (small ? minifont_width(buf, 1) : tw) + 8, ph = 17;
 	SDL_Color rim = active ? rgba(173, 255, 189, 255) : LOOK_EDGE;
 	SDL_Color fg = active ? rgba(215, 255, 224, 255) : LOOK_TEXT;
 	/* 1px drop shadow, then rounded-corner navy pill with 1px rim */
@@ -142,35 +182,72 @@ static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	fill_rect(x, y + 1, 1, ph - 2, rim);
 	fill_rect(x + pw - 1, y + 1, 1, ph - 2, rim);
 	fill_rect(x + 1, y + 1, pw - 2, ph - 2, LOOK_NAVY);
-	look_text(x + 4, y + 1, buf, fg, LOOK_SHADE, TEXT_LEFT);
+	if (small) minifont_draw(x + 4, y + 6, buf, fg, 1);
+	else look_text(x + 4, y + 2, buf, fg, LOOK_SHADE, TEXT_LEFT);
 }
 
 void title_menu_draw(int x0, int y0, const TitleMenu *m) {
 	uint32_t text = text_tile(0);
 	int rows = title_menu_rows(m->has_save);
+	int mid = row_mid(m->cursor, rows);
+	int left = m->frame < 0 ? -m->frame : 0;
+	int dy = (PROMPT_Y - mid) * left * left / (TITLE_LIFT_FRAMES * TITLE_LIFT_FRAMES);
+	int extra = (PROMPT_HALF - ROW_HALF) * left / TITLE_LIFT_FRAMES;
+	y0 += dy;
+	band(x0 + CORE_W / 2, y0 + mid, ROW_HALF + extra, left > 8 ? 9 : 8, left > 10);
+	/* Open out from the chosen row. The arrow arrives on the first frame
+	 * that will accept input, also when coming straight back from SAVES. */
+	if (left) {
+		int reach = (TITLE_LIFT_FRAMES - left) * 2;
+		SDL_Rect clip = { x0, y0 + mid - reach, CORE_W, 2 * reach + 1 };
+		gfx_clip(&clip);
+	}
 	/* NEW GAME (tiles 35-54) and CONTINUE (55-74): 32x16, 32x16, 16x16 */
 	for (int i = 0; i < rows - 1; ++i) {
 		uint32_t first = i == 0 ? NEW_GAME : CONTINUE;
-		int y = y0 + row_top(i, rows);
+		int y = y0 + row_mid(i, rows) - 9;
 		rom_tiles(text + first * 32, T.menu_pal, x0 + ROW_X, y, 4, 2, 0);
 		rom_tiles(text + (first + 8) * 32, T.menu_pal, x0 + ROW_X + 32, y, 4, 2, 0);
 		rom_tiles(text + (first + 16) * 32, T.menu_pal, x0 + ROW_X + 64, y, 2, 2, 0);
 	}
-	int opt_y = y0 + row_top(rows - 1, rows);
-	int opt_w = options_row(x0 + ROW_X, opt_y);
-	if (update_version()[0]) look_new(x0 + ROW_X + opt_w + 5, opt_y + 6, "NEW");
-	continue_pill(m, x0 + PILL_X, y0 + row_top(1, rows) + 2, m->cursor == 1 && !m->asking);
+	int opt_y = y0 + row_mid(rows - 1, rows) - 9;
+	int opt_x = x0 + ROW_X + 10;
+	int opt_w = options_row(opt_x, opt_y);
+	if (update_version()[0]) look_new(opt_x + opt_w + 4, opt_y + 6, "NEW");
+	continue_pill(m, x0 + PILL_X, y0 + row_mid(1, rows) - 8, m->cursor == 1);
+	if (left) { gfx_clip(NULL); return; }
 	/* the arrow cycles three frames, 6 frames each */
 	int f = (m->frame / 6) % 3;
-	if (!m->asking) rom_tiles(T.arrow + (uint32_t)f * 4 * 32, T.arrow_pal, x0 + ARROW_X, y0 + row_top(m->cursor, rows) + 1, 2, 2, 0);
+	rom_tiles(T.arrow + (uint32_t)f * 4 * 32, T.arrow_pal, x0 + ARROW_X, y0 + mid - 8, 2, 2, 0);
 }
 
-void title_prompt_draw(int x0, int y0) {
+void title_prompt_draw(int x0, int y0, int frame, bool pressed) {
+	int mid = x0 + CORE_W / 2, y = y0 + PROMPT_Y;
+	traces(mid, y, frame, pressed);
+	band(mid, y, PROMPT_HALF, 9, pressed);
 	if (controls_keyboard_only()) {
-		text_draw(x0 + CORE_W / 2, y0 + PROMPT_Y + 2, "PRESS ANY KEY", WHITE, TEXT_CENTER);
+		text_draw(mid, y - 7, "PRESS ANY KEY", WHITE, TEXT_CENTER);
 		return;
 	}
 	uint32_t text = text_tile(0);
-	for (int i = 0; i < 4; ++i) rom_tiles(text + (uint32_t)(1 + i * 8) * 32, T.text_pal, x0 + 52 + i * 32, y0 + PROMPT_Y, 4, 2, 0);
-	rom_tiles(text + 33u * 32, T.text_pal, x0 + 180, y0 + PROMPT_Y, 1, 2, 0);
+	for (int i = 0; i < 4; ++i) rom_tiles(text + (uint32_t)(1 + i * 8) * 32, T.text_pal, x0 + 52 + i * 32, y - 8, 4, 2, 0);
+	rom_tiles(text + 33u * 32, T.text_pal, x0 + 180, y - 8, 1, 2, 0);
+}
+
+void title_note_draw(int x0, int y0, const char *s, int alpha) {
+	int w = look_title_width(s);
+	SDL_Color ink = rgba(200, 236, 255, alpha);
+	fill_rect(x0, y0, CORE_W, 9, rgba(0, 16, 40, alpha * 4 / 5));
+	fill_rect(x0, y0 + 9, CORE_W, 1, rgba(66, 198, 231, alpha * 3 / 4));
+	if (w <= CORE_W - 6) {
+		look_title(x0 + (CORE_W - w) / 2, y0 + 1, s, ink);
+		return;
+	}
+	/* Keep both ends of a notice even with a long cloud build name. */
+	char short_note[60];
+	if (minifont_width(s, 1) > CORE_W - 4) {
+		snprintf(short_note, sizeof short_note, "%.28s...%s", s, s + strlen(s) - 28);
+		s = short_note;
+	}
+	minifont_draw_centered(x0 + CORE_W / 2, y0 + 2, s, ink, 1);
 }
