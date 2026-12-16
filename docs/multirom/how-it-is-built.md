@@ -77,7 +77,18 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
    extra ROM offered, its label in its game's colours and its face from
    its own ROM (`XRomLayout.face`: BN5's Colonel, BN4's Duo), three side
    by side in a compact size where a small screen has no room for more;
-   the desktops' file dialogs name the game a cartridge wants. Phones
+   on short portrait screens the captions sit beside them.
+   `ROMS_REQUIRED` in `launcher_text.h` marks the slots needed for PLAY
+   (BN6 alone). `launcher_roms.c` gathers a selection or a scan before
+   reporting the result. An extra ROM can fill its slot before BN6.
+   The desktop checks each usual folder until all offered slots are full.
+   A file pick looks beside it and an explicit folder includes its direct
+   subfolders. A copy uses the bytes already checked, under a game-specific
+   name with a number on collision. A write failure leaves the ROM usable
+   this session and warns the player. A console with several ROM folders
+   keeps checking the others for missing games after finding BN6
+   (`rom_find_in` on Switch, Vita, PS4, PS5 and PortMaster).
+   Phones
    keep copies: Android's `RomLook` (told the codes offered by
    `pick_android.c`) and iOS's `src/core/ios.m` (its table read from the
    layouts: game code, SHA-1, the copy's name), behind the ROMs screen's
@@ -91,7 +102,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
    `rom/bn4rs.gba`), where
    `xrom_find_beside` reads it (issue #68); it asks the engine which extra
    ROMs it offers (`cw_rom_offered`) and hides the others' cartridges,
-   refusing their files as another game's. The New 3DS reads each extra
+   refusing their files as another game's. The [browser player](../GUIDE.md#in-a-browser)
+   keeps Play beside the pickers until the set is complete.
+   The New 3DS reads each extra
    ROM offered whole (one of them, BN5's first, until 0.24.0), beside
    BN6's or in the 3DS's other ROM folders (`src/core/start_3ds.c`); its
    96 MB heap has room for them: mGBA's 3DS setup had taken a 16 MB ROM buffer it never

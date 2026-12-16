@@ -17,7 +17,6 @@
 
 #include "backup.h"
 #include "compat.h"
-#include "launcher_roms.h"
 #include "platform.h"
 #include "rom.h"
 
@@ -36,8 +35,25 @@ static bool narrow(const wchar_t *w, char *out, size_t n) {
 
 bool desktop_can_choose(void) { return true; }
 
+/* Explorer gives one complete path, or a folder followed by a list of
+ * basenames. Use the same one-path-per-line result as the other desktops. */
+static bool selected_paths(const wchar_t *file, char *out, size_t n) {
+	const wchar_t *name = file + wcslen(file) + 1;
+	if (!*name) return narrow(file, out, n) && *out;
+	char dir[1024], leaf[1024];
+	if (!narrow(file, dir, sizeof dir)) return false;
+	size_t used = 0;
+	for (; *name; name += wcslen(name) + 1) {
+		if (!narrow(name, leaf, sizeof leaf)) return false;
+		int k = snprintf(out + used, n - used, "%s%s/%s", used ? "\n" : "", dir, leaf);
+		if (k < 0 || (size_t)k >= n - used) return false;
+		used += (size_t)k;
+	}
+	return used > 0;
+}
+
 bool desktop_choose_rom(int slot, char *path, size_t n) {
-	wchar_t file[MAX_PATH * 2] = L"";
+	wchar_t file[16384] = L"";
 	OPENFILENAMEW ofn;
 	memset(&ofn, 0, sizeof ofn);
 	ofn.lStructSize = sizeof ofn;
@@ -52,13 +68,13 @@ bool desktop_choose_rom(int slot, char *path, size_t n) {
 	const char *game = x ? x->name : "Mega Man Battle Network 6", *colon = strchr(game, ':');
 	char title[96];
 	wchar_t wide[96];
-	snprintf(title, sizeof title, "Choose your %.*s ROM", colon ? (int)(colon - game) : (int)strlen(game), game);
+	snprintf(title, sizeof title, "Choose %.*s and any other ROMs", colon ? (int)(colon - game) : (int)strlen(game), game);
 	for (size_t i = 0; i < sizeof wide / sizeof *wide; ++i)
 		if (!(wide[i] = (wchar_t)(unsigned char)title[i])) break;
 	ofn.lpstrTitle = wide;
-	ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
+	ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER | OFN_ALLOWMULTISELECT;
 	HRESULT com = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-	bool ok = GetOpenFileNameW(&ofn) && narrow(file, path, n) && path[0];
+	bool ok = GetOpenFileNameW(&ofn) && selected_paths(file, path, n);
 	if (SUCCEEDED(com)) CoUninitialize();
 	return ok;
 }
@@ -76,7 +92,7 @@ static HWND game_window(void) {
 	return P.window && SDL_GetWindowWMInfo(P.window, &info) && info.subsystem == SDL_SYSWM_WINDOWS ? info.info.win.window : NULL;
 }
 
-bool desktop_choose_saves(int kind, const char *title, const char *start, char *path, size_t n) {
+bool desktop_choose_path(int kind, const char *title, const char *start, char *path, size_t n) {
 	wchar_t initial[2048] = L"", file[2048] = L"", heading[128] = L"";
 	if (!MultiByteToWideChar(CP_UTF8, 0, start, -1, initial, (int)(sizeof initial / sizeof *initial)) ||
 		!MultiByteToWideChar(CP_UTF8, 0, title, -1, heading, (int)(sizeof heading / sizeof *heading))) return false;
@@ -112,7 +128,7 @@ bool desktop_choose_saves(int kind, const char *title, const char *start, char *
 
 /* ---- the ROM where downloads and front ends keep it ---- */
 
-bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
+void desktop_rom_folders(DesktopVisit visit, void *ctx) {
 	char places[6][1024];
 	int n = 0;
 	PWSTR w = NULL;
@@ -129,16 +145,8 @@ bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
 			++n;
 		}
 	}
-	char said[512], why[512];
-	snprintf(said, sizeof said, "%s", msg);
-	bool found = false;
-	for (int i = 0; !found && i < n; ++i) found = rom_find(places[i], why, sizeof why);
-	/* (another game's .gba in those folders is no news: the message stays the ROM folder's) */
-	snprintf(msg, msglen, "%s", said);
-	if (!found) return false;
-	fprintf(stderr, "found the ROM at %s\n", R.path);
-	roms_keep_copies(rom_dir);
-	return true;
+	for (int i = 0; i < n; ++i)
+		if (visit(places[i], ctx)) break;
 }
 
 /* ---- the rest of desktop.h ---- */

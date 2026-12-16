@@ -19,9 +19,11 @@ The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a
 
 ![The BN4 slot still open, its line saying what the ROM would add](shots/launcher-bn4-line.png)
 
-Choose a slot with a tap, a click or A, and pick the file in the system's own file chooser (on Linux, `zenity` or `kdialog`), or drop it on the window. On a phone or tablet, pick the folder the ROMs are in: one folder with all of them fills every slot at once. **FILES INSTEAD** there takes the files themselves, for ROMs a folder chooser cannot reach.
+On a desktop, **CHOOSE FILES** or an empty slot opens the file picker. Selecting one supported ROM finds the others beside it. **ADD FOLDER** checks a folder and its immediate subfolders. Files or folders can also be dropped on the ROMs screen or the title.
 
-A ROM the game finds by itself is in its slot already: it looks in Downloads, in EmuDeck's and RetroDECK's folders and in its own `rom` folder. Where there is no file chooser (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox), put the file in Downloads, and the screen finds it within a few seconds; **LOOK AGAIN** on an open slot looks at once.
+On a phone or tablet, **ADD FOLDER** remembers a folder. **ADD FILES** accepts multiple .gba files. BN5 and BN4 stay ready if added before BN6.
+
+A ROM the game finds by itself is in its slot already: it looks in Downloads, in EmuDeck's and RetroDECK's folders and in its own `rom` folder. Where there is no file chooser (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox), put the file in Downloads, and the screen finds it within a few seconds. **SCAN AGAIN** checks immediately.
 
 Each file is checked by its SHA-1, and one that is not right is named with the reason, such as "BN6 Cybeast Falzar, not Gregar" ([[ROMs#What_is_refused]]). A cartridge that is in shows its game's face on its label, drawn from the player's ROM as the screen opens; the cartridge around it is the project's own drawing.
 
@@ -44,6 +46,7 @@ The handhelds and the consoles have no ROMs screen: the game reads its `rom` fol
 - {{v|0.11.0}}: the ROMs screen, and a copy of the saves in the ROM folder on a phone.
 - {{v|0.20.0}}: the third slot, BN4 Red Sun.
 - {{v|0.27.0}}: Options → Game opens ROMs from the title where available. R still works. Desktop builds can read a .gba inside a .zip.
+- {{v|0.29.0}}: The screen counts ready cartridges. Desktops accept multiple files or a folder, including drops on the title.
 
 ## Gallery
 

@@ -38,8 +38,7 @@ has notarized: it refuses the source with "missing a marketplaceID"
    names every other `.gba` with why it was refused. The folder is kept (a
    bookmark) and looked in again at each start, so BN5 or BN4 put there
    later comes in by itself; R on the title opens the ROMs
-   screen again. **FILES INSTEAD** picks the files instead, more than one
-   at once. Or put the ROMs in Files, **On My iPhone › Cyberworld** (the
+   screen again. **ADD FILES** picks one or more files. Or put the ROMs in Files, **On My iPhone › Cyberworld** (the
    app's Documents folder), any file name; the app looks there, and in
    the folder chosen, every three seconds.
 

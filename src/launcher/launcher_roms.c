@@ -5,11 +5,20 @@
  * offered: one read for research alone is neither shown nor taken. */
 #include "launcher_roms.h"
 
+#include <dirent.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <sys/stat.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
+#ifdef CW_DESKTOP
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
+#include "desktop.h"
 #include "game.h"
 #include "launcher_text.h"
 #include "platform.h"
@@ -36,104 +45,179 @@ unsigned roms_shown_set(bool read) {
 
 static const char *base_name(const char *path) {
 	const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
-	if (b > a) a = b;
+	if (b && (!a || b > a)) a = b;
 	return a ? a + 1 : path;
 }
 
-static bool exists(const char *path) {
-	FILE *f = fopen(path, "rb");
-	if (f) fclose(f);
-	return f != NULL;
+static const uint8_t *bytes(int slot) { return slot == SLOT_BN6 ? R.data : XR[slot - 1].data; }
+
+#ifdef CW_DESKTOP
+/* Write the bytes we checked, even if a removable drive has gone away.
+ * Two players' dumps are often both called game.gba. Never replace a
+ * file (even a bad copy), or reuse a name without checking what is in it. */
+static bool keep_copy(int slot, const char *dir) {
+	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
+	char to[1200];
+	for (int i = 0; i < 100; ++i) {
+		if (i) snprintf(to, sizeof to, "%s/%d-%s", dir, i, name);
+		else snprintf(to, sizeof to, "%s/%s", dir, name);
+		int flags = O_CREAT | O_EXCL | O_WRONLY;
+#ifdef _WIN32
+		flags |= O_BINARY;
+#endif
+		int fd = open(to, flags, 0600);
+		if (fd < 0) {
+			if (errno == EEXIST) continue;
+			return false;
+		}
+		FILE *out = fdopen(fd, "wb");
+		if (!out) { close(fd); remove(to); return false; }
+		bool ok = fwrite(bytes(slot), 1, ROM_SIZE, out) == ROM_SIZE;
+		ok = fclose(out) == 0 && ok;
+		if (!ok) remove(to);
+		return ok;
+	}
+	return false;
+}
+#endif
+
+/* A second copy can have a matching header but a bad dump. It must not
+ * replace a live ROM or be described as valid without being checked. */
+static bool same_rom(const char *path, int slot) {
+	uint8_t *data = malloc(ROM_SIZE);
+	bool same = data && rom_file_read(path, data, ROM_SIZE) && !memcmp(data, bytes(slot), ROM_SIZE);
+	free(data);
+	return same;
 }
 
-static bool copy_file(const char *from, const char *to) {
-	FILE *in = fopen(from, "rb");
-	if (!in) return false;
-	FILE *out = fopen(to, "wb");
-	if (!out) { fclose(in); return false; }
-	static char buf[65536];
-	size_t n;
-	bool ok = true;
-	while ((n = fread(buf, 1, sizeof buf, in)) > 0) ok = ok && fwrite(buf, 1, n, out) == n;
-	fclose(in);
-	ok = fclose(out) == 0 && ok;
-	if (!ok) remove(to);
-	return ok;
+/* Explicit picks get an answer even for an unrelated file. In a library
+ * only report a close match for a slot that is still empty. */
+static void refused(RomScan *scan, int slot, const char *file, const char *why, bool picked) {
+	if (picked) {
+		if (!scan->rejected++) note_refused(file, why, scan->problem, sizeof scan->problem);
+	} else if (slot >= 0 && !scan->near_miss[slot][0]) note_refused(file, why, scan->near_miss[slot], sizeof scan->near_miss[slot]);
 }
 
-/* one ROM's copy in rom_dir, where it is not already */
-static void keep_copy(const char *path, const char *rom_dir) {
-	char to[1400];
-	snprintf(to, sizeof to, "%s/%s", rom_dir, base_name(path));
-	if (strcmp(to, path) && !exists(to) && !copy_file(path, to))
-		fprintf(stderr, "could not copy the ROM to %s; it is used from %s\n", to, path);
-}
-
-void roms_keep_copies(const char *rom_dir) {
-	if (R.data) keep_copy(R.path, rom_dir);
-	for (int i = 0; i < XROM_COUNT; ++i)
-		if (XR[i].data) keep_copy(XR[i].path, rom_dir);
-}
-
-/* (a .zip is read as it is, rom_file.c; 7-Zip's and RAR's are not) */
-static bool packed(const char *name) {
-	size_t n = strlen(name);
-	return (n > 3 && !strcasecmp(name + n - 3, ".7z")) || (n > 4 && !strcasecmp(name + n - 4, ".rar"));
-}
-
-int roms_take(const char *path, const char *rom_dir, char *note, size_t n, unsigned *beside) {
+static int read_one(const char *path, RomScan *scan, bool picked) {
 	const char *file = base_name(path);
 	uint8_t head[HEAD];
-	long got = packed(file) ? 0 : rom_file_head(path, head, HEAD);
-	unsigned shown = roms_shown_set(false);
-	*beside = 0;
-	if (got < HEAD) {
-		note_refused(file, got == ROM_FILE_BAD ? "could not be read" : refuse_not_rom(packed(file)), note, n);
+	size_t n = strlen(file);
+	bool packed = (n > 3 && !strcasecmp(file + n - 3, ".7z")) || (n > 4 && !strcasecmp(file + n - 4, ".rar"));
+	long size = packed ? 0 : rom_file_head(path, head, sizeof head);
+	if (size < HEAD) {
+		LauncherWord why = packed ? W_UNPACK : size == ROM_FILE_NONE ? W_NO_MEMBER :
+			rom_file_zipped(file) ? W_BAD_ZIP : size == ROM_FILE_BAD ? W_UNREADABLE : W_NOT_ROM;
+		refused(scan, -1, file, launcher_word(why), picked);
 		return -1;
 	}
 	const char *code = (const char *)head + 0xAC;
-	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : xrom_of_code(code) >= 0 ? 1 + xrom_of_code(code) : -1;
-	if (slot < 0 || !roms_shown(slot)) {
-		note_refused(file, refuse_why(code, -1, false, shown), note, n);
+	int x = xrom_of_code(code);
+	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : xrom_offered(x) ? 1 + x : -1;
+	if (slot < 0) {
+		unsigned shown = roms_shown_set(false);
+		int other = refuse_slot(code, shown);
+		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1, false, shown), picked);
 		return -1;
 	}
-	/* (one read already stays: the game draws from its bytes) */
-	if (roms_have(slot)) {
-		note_slot_ready(slot, NULL, note, n);
-		return slot;
-	}
-	unsigned had = roms_shown_set(true);
-	bool ok;
-	if (slot == SLOT_BN6) {
-		char msg[512];
-		ok = rom_load_file(path, msg, sizeof msg);
-	} else ok = xrom_load(path);
+	bool have = roms_have(slot);
+	if (have && !picked) return slot;
+	char msg[512];
+	bool ok = size == ROM_SIZE && (have ? same_rom(path, slot) :
+		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
-		note_refused(file, refuse_why(code, slot, true, shown), note, n);
+		refused(scan, slot, file, refuse_why(code, slot, true, roms_shown_set(false)), picked);
 		return -1;
 	}
-	if (rom_dir) roms_keep_copies(rom_dir);
-	if (slot == SLOT_BN6) *beside = roms_shown_set(true) & ~had & ~(1u << SLOT_BN6);
-	note_took(slot, file, *beside, note, n);
+	if (have) scan->already |= 1u << slot;
 	return slot;
 }
 
-void roms_reload(const char *rom_dir) {
-	char msg[512];
+/* A folder deliberately picked or dropped includes its immediate children.
+ * Never follow a tree on a background search or on a single file pick. */
+static bool scan_folder(const char *dir, RomScan *scan, bool children) {
+	DIR *d = opendir(dir);
+	if (!d) return false;
+	struct dirent *e;
+	while ((!R.data || xrom_missing()) && (e = readdir(d))) {
+		if (e->d_name[0] == '.') continue;
+		bool candidate = rom_file_ours(e->d_name);
+		if (!candidate && !children) continue;
+		char path[1024];
+		if (snprintf(path, sizeof path, "%s/%s", dir, e->d_name) >= (int)sizeof path) continue;
+		struct stat st;
+		if (stat(path, &st)) continue;
+		if (candidate && S_ISREG(st.st_mode)) read_one(path, scan, false);
+		else if (children && S_ISDIR(st.st_mode)) scan_folder(path, scan, false);
+	}
+	closedir(d);
+	return true;
+}
+
+void roms_take(const char *path, RomScan *scan) {
+	struct stat st;
+	if (!stat(path, &st) && S_ISDIR(st.st_mode)) {
+		if (!scan_folder(path, scan, true)) refused(scan, -1, base_name(path), launcher_word(W_UNREADABLE), true);
+		return;
+	}
+	int slot = read_one(path, scan, true);
+	if (slot < 0 || (R.data && !xrom_missing())) return;
+	/* rom_load_file has already looked beside a newly loaded Gregar. */
+	if (slot == SLOT_BN6 && !(scan->before & (1u << SLOT_BN6))) return;
+	char dir[1024];
+	size_t len = (size_t)(base_name(path) - path);
+	if (len > 1 && path[len - 2] != ':') --len;
+	snprintf(dir, sizeof dir, "%.*s", (int)len, path);
+	if (!len) snprintf(dir, sizeof dir, ".");
+	if (!strcmp(dir, scan->beside)) return;
+	snprintf(scan->beside, sizeof scan->beside, "%s", dir);
+	scan_folder(dir, scan, false);
+}
+
 #ifdef CW_DESKTOP
-	/* (the game's own rom/, beside the program, ./rom, then front ends' and
-	 * Downloads, as at the start) */
-	if (!R.data) desktop_rom_anywhere(msg, sizeof msg);
+static bool visit(const char *dir, void *ctx) {
+	scan_folder(dir, ctx, false);
+	return R.data && !xrom_missing();
+}
+#endif
+
+void roms_reload(const char *rom_dir, bool defaults, RomScan *scan) {
+	if (rom_dir) scan_folder(rom_dir, scan, false);
+	scan->local = roms_shown_set(true);
+#ifdef CW_DESKTOP
+	if (!defaults || (R.data && !xrom_missing())) return;
+	char dirs[4][600];
+	int n = desktop_rom_dirs(dirs);
+	for (int i = 1; i < n; ++i)
+		if (visit(dirs[i], scan)) return;
+	desktop_rom_folders(visit, scan);
 #else
-	if (!R.data && rom_dir) rom_find(rom_dir, msg, sizeof msg);
+	(void)defaults;
 #ifdef CW_IOS
-	/* (Files puts a file dropped on the app's folder at its top) */
-	if (!R.data) rom_find(g_data_dir, msg, sizeof msg);
-	if (R.data) xrom_find(g_data_dir);
+	scan_folder(g_data_dir, scan, false);
 #endif
 #endif
-	if (R.data && rom_dir) xrom_find(rom_dir);
-	if (R.data) xrom_find_beside();
+}
+
+/* The set changed only after every file in the drop has had its turn.
+ * One bad pick cannot hide the good ones, or vice versa. */
+int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
+	unsigned in = roms_shown_set(true), added = in & ~scan->before, lost = 0;
+#ifdef CW_DESKTOP
+	for (int i = 0; i < SLOTS; ++i)
+		if ((added & ~scan->local) & (1u << i))
+			if (!keep_copy(i, rom_dir)) lost |= 1u << i;
+#else
+	(void)rom_dir;
+#endif
+	const char *why = scan->problem;
+	for (int s = 0; !*why && s < SLOTS; ++s)
+		if (!roms_have(s) && scan->near_miss[s][0]) why = scan->near_miss[s];
+	scan->copy_failed = lost != 0;
+	if (lost) note_not_kept(lost, out, n);
+	else if (*why) note_problem(why, scan->rejected, added, out, n);
+	else if (added || scan->already) note_added(added, scan->already, in, out, n);
+	else out[0] = 0;
+	return lost || *why ? NOTE_BAD : added ? NOTE_GOOD : NOTE_INFO;
 }
 
 /* ---- the last start ---- */

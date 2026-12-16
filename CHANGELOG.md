@@ -60,6 +60,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **There's something on downstairs.** The TV in Lan's living room
   plays the full MegaMan NT Warrior opening, silently. Check the set
   and see who catches you watching.
+- **Add your ROMs together.** On a desktop, drop a folder on the title
+  screen or choose one game to find the others beside it. Add BN5 and
+  BN4 first if you like. You can play as soon as BN6 Gregar is ready.
+  The browser now takes folders and ZIPs too. PortMaster handhelds also
+  check the `gba` folder next to `ports`.
 - **See an update through.** Follow the download in the box or hide
   it and check the percentage in Options. A failed download tells you
   why and offers Retry. The Linux Debian package now downloads in the

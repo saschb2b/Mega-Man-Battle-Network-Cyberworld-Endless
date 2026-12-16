@@ -36,8 +36,8 @@ statistics, troubleshooting and building the game yourself.
   file, dumped from your own cartridge. Its SHA-1 is
   `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. Cybeast Falzar, other regions
   and the Legacy Collection version do not work yet.
-- Optional: **Mega Man Battle Network 5: Team Colonel (USA)**, unmodified,
-  in the same folder as your BN6 ROM (SHA-1
+- Optional: **Mega Man Battle Network 5: Team Colonel (USA)**, unmodified
+  (SHA-1
   `5f472f78d8de2df01d5039e045c043cb40969a39`). Its net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
@@ -71,13 +71,12 @@ statistics, troubleshooting and building the game yourself.
   [NetPass](#the-netpass): NetBattles, trades and the week's DeepNet. A note in
   the title's top right corner says "BN5 found" as the game starts. On
   Linux, macOS, Windows, the Steam Deck, PortMaster handhelds, Android,
-  iPhones and iPads, a New 3DS, a Switch, a PS Vita and in the browser. Added later, it
-  is found at the next start beside BN6 (on Android, an iPhone or an
-  iPad, in the folder you chose); on a PC, a Mac, a phone or a tablet, R
+  iPhones and iPads, a New 3DS, a Switch, a PS Vita and in the browser. Add it beside BN6
+  or in another folder the game checks. On a PC, Mac, phone or tablet, R
   on the title also opens the [ROMs screen](#the-roms-screen) to add it,
   and in the browser its slot on the player's screen does.
-- Optional: **Mega Man Battle Network 4: Red Sun (USA)**, unmodified, in
-  the same folder (SHA-1 `a97e96a7da03abd70f7953328e511b9fa29179f1`). Its
+- Optional: **Mega Man Battle Network 4: Red Sun (USA)**, unmodified
+  (SHA-1 `a97e96a7da03abd70f7953328e511b9fa29179f1`). Its
   five net areas then turn up in runs, in place of the BN6 areas they
   resemble (ACDC Area, Town Area, Park Area, the net of far countries and
   its Undernet), each in about half the runs that come there (a quarter
@@ -150,28 +149,37 @@ is the first that looks: install it by hand once, as before.
 
 ### The ROMs screen
 
-On a PC, a Mac, an Android device, an iPhone or an iPad the game first
-opens on its ROMs screen: three cartridge slots, BN6 Cybeast Gregar
-(needed), BN5 Team Colonel and BN4 Red Sun (both optional), each an open
-spot until its ROM is in. Choose a slot (a tap, a click, or A) and pick the file in the
-system's own file chooser (on Linux, `zenity` or `kdialog`), or drop it
-on the window; on a phone or tablet, pick the folder your ROMs are in. A
-ROM the game finds by itself (in Downloads, EmuDeck's or RetroDECK's
-folders) is in its slot already. A ROM may stay zipped (a `.zip`, not a
-`.7z` or `.rar`) on a PC, a Mac and the handhelds and consoles; a phone
-or tablet still asks for it unzipped. Each file is checked by its SHA-1, and
-one that is not right is named with the reason ("BN6 Cybeast Falzar, not
-Gregar"). Where there is no file chooser (a Steam Deck's Gaming Mode, a
-Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox),
-put the file in Downloads: the screen finds it within a few seconds. A
-cartridge in shows its game's face on its label, drawn from
-your ROM as the screen opens; the cartridge around it is the project's
-own drawing. **PLAY** starts the game as soon as BN6 is in.
+You can add all three ROMs at once, in any order. **BN6 Cybeast Gregar
+(USA)** is the only one you need to play. **BN5 Team Colonel (USA)** and
+**BN4 Red Sun (USA)** are optional. Each slot names the edition it takes.
+A check mark means the file passed its SHA-1 check. File names do not matter.
 
-Later starts go straight to the game: the screen comes back by itself
-only when BN6 is missing or BN5 or BN4 has gone. To add one later, press R on
-the title (the small line by its menu names the key) and choose it; **DONE**
-goes back to the title.
+- **PC or Mac.** Select **CHOOSE FILES**, click an empty slot, or drop
+  files on the window. Selecting one supported game also finds the others
+  beside it. **ADD FOLDER** or dropping a folder checks that folder and
+  its immediate subfolders. Use an unmodified `.gba` or one game per
+  [ZIP file](engine/zipped-roms.md). The game keeps copies of the ROMs it
+  finds outside its own folder and leaves your originals alone.
+- **Steam Deck or Linux without a file chooser.** Put your files in
+  Downloads. The screen checks again every few seconds, or use **SCAN
+  AGAIN**. The desktop builds also check their own `rom` folder and common
+  GBA folders, including EmuDeck's and RetroDECK's. The games can be in
+  different folders. On Linux the chooser uses `zenity` or `kdialog`.
+- **Android, iPhone or iPad.** Choose **ADD FOLDER** to remember a folder
+  for later starts, or **ADD FILES** to select several `.gba` files.
+  Extract ZIPs first. On Android, use **ADD FILES** for ROMs directly in
+  Download.
+
+If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
+edition or damaged file leaves the good ones in place. **PLAY** appears
+as soon as BN6 is ready. Each cartridge shows its game's face, drawn
+from your ROM.
+
+Later starts go straight to the game unless a ROM from the last start
+is missing. You can play without a missing optional ROM. To add one
+later, open **Options › Game › ROMs** or press R on the title screen.
+On a desktop you can also drop ROMs or a folder directly on the title.
+**DONE** returns you to the title.
 
 The screen also says where your saves are kept. On a PC or a Mac that is
 the data folder, which uninstalling leaves alone. On a phone or tablet,
@@ -308,7 +316,7 @@ ROMs are in, with Android's own folder picker. The app opens only the
 BN5's and BN4's in its own storage, beside your saves. It names any `.gba` it refuses,
 and why ("BN6 Cybeast Falzar, not Gregar"). Android 11 and later keep apps
 out of Download itself: put the ROMs in a folder in it, such as
-Download/ROMs, or tap **FILES INSTEAD** and pick BN6 and the others
+Download/ROMs, or tap **ADD FILES** and pick BN6 and the others
 together (hold one to select more). The folder is looked in again at each
 start, so BN5 or BN4 put there later comes in by itself; R on the title, or holding the
 app's icon and tapping **ROMs** (Android 7.1 and later), opens the ROMs
@@ -353,7 +361,7 @@ marketplaceID").
    BN4's in, and looks in the folder again at each start, so BN5 or BN4
    put there later comes in by itself. A file in iCloud Drive that is not on the phone yet is
    downloaded first (in a big folder, download BN6's in Files yourself).
-   Or tap **FILES INSTEAD** and pick the ROMs, or put them in Files, **On
+   Or tap **ADD FILES** and pick the ROMs, or put them in Files, **On
    My iPhone › Cyberworld**, where the app keeps your saves too and looks
    at every start. Deleting the app deletes that folder with it. The
    game keeps a copy of the saves, `cyberworld-endless.cwsave`, in your
@@ -380,8 +388,9 @@ Android device, take that system's download from the table above.
 2. Copy `cyberworld/` and `Cyberworld Endless.sh` into the handheld's
    `ports` folder, where PortMaster keeps its ports (on ROCKNIX:
    `/storage/roms/ports/`).
-3. Copy your ROM into `ports/cyberworld/rom/`. The file name does not matter;
-   the game checks the contents.
+3. Leave the ROMs in the `gba` folder next to `ports`, or copy them into
+   `ports/cyberworld/rom/`. The game checks both folders, starting with
+   its own. File names do not matter.
 4. Refresh the game list and start **Cyberworld Endless**.
 
 The first start records the game's boot once, which takes a few seconds.
@@ -493,14 +502,17 @@ everywhere. [ps5/README.md](../ps5/README.md) has the rest.
 
 ### In a browser
 
-Open **[the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/)**: the three cartridge slots on its screen,
-BN6, BN5 and BN4, take your ROM files (tap one to choose them, or drop them on
-the page); Battle Network 5: Team Colonel's and Battle Network 4: Red Sun's
-beside BN6's if you have them (all at once, or later in their slots). The page checks each file by
-its SHA-1, says why it refuses one, shows each game's face on its
-cartridge, and keeps them, with your saves, in the browser's own storage
-(IndexedDB); they are never uploaded. Next time **Play** starts straight
-away, the game at the largest whole scale the window holds. **Menu** over
+Open **[the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/)**. Choose one or more files, or drop them on the page.
+**Add folder** appears in browsers with folder selection. The player
+checks that folder and its immediate subfolders. A ZIP can hold one
+game. Use the extracted `.gba` for archives over 16 MiB.
+
+**Play** is available as soon as BN6 is ready. Add BN5 and BN4 now or
+when you next visit. Adding the last game starts play automatically
+unless a file needs attention. The page checks each ROM by SHA-1 and
+keeps it with your saves in this browser (IndexedDB). Nothing is uploaded.
+Next time choose **Play**. The game uses the largest whole scale the
+window holds. **Menu** over
 the screen (or F1) pauses the game and holds the rest: Fullscreen, Smooth
 motion, the controls, **Save backup** and **Load backup**, which open the
 game's **SAVES** screen over the title ([Moving saves between devices](#moving-saves-between-devices)),

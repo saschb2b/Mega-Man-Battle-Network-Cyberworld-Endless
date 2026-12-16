@@ -90,9 +90,10 @@
 				<p id="status">読み込み中…</p>
 				<div class="actions">
 					<button id="play" class="go" type="button" hidden>プレイ</button>
-					<label id="pick" class="go" hidden><input id="rom" type="file" accept=".gba,application/octet-stream" multiple><span>ROMを選ぶ</span></label>
+					<label id="pick" class="go" hidden><input id="rom" type="file" accept=".gba,.zip,application/zip,application/octet-stream" multiple><span>ROMを選ぶ</span></label>
+					<label id="pick-folder" class="go secondary" hidden><input id="folder" type="file" webkitdirectory multiple><span>フォルダを選ぶ</span></label>
 				</div>
-				<p class="fine">北米版の <code>.gba</code> ファイルはこのブラウザ内だけに保存されます。</p>
+				<p class="fine">北米版の <code>.gba</code> または1本ずつ入った <code>.zip</code> を選んでください。ROMはこのブラウザ内だけに保存されます。</p>
 			</section>
 		</div>
 		<p id="hints" class="hints" aria-hidden="true"></p>

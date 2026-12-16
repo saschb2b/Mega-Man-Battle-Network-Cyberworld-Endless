@@ -21,9 +21,9 @@ The **browser** build of Cyberworld Endless is the [player](site:play/) on the p
 ## Installing
 
 1. Open [the player](site:play/).
-2. Its screen shows three cartridge slots, BN6, BN5 and BN4. Tap one to choose the ROM files, or drop them on the page, all at once or later in their slots.
+2. Select several ROMs together or drop them on the page. Where available, **Add folder** checks a folder and its immediate subfolders. Use one game per ZIP. Extract the .gba first for archives over 16 MiB.
 3. The page checks each file by its SHA-1, says why it refuses one, and shows each game's face on its cartridge.
-4. **Play** starts the game. Next time it starts straight away.
+4. With BN6 ready, **Play** starts the game. BN5 and BN4 can be added before playing or on a later visit. Adding the last game starts play automatically unless a file needs attention.
 
 On a phone or tablet, the browser's *Add to Home screen* or *Install* makes the page open full screen like an app.
 
@@ -58,3 +58,4 @@ The page keeps the ROMs and the saves in the browser's own storage (IndexedDB). 
 - {{v|0.1.0}}: the browser build on the project's site.
 - {{v|0.3.0}}: on a phone or tablet the player fills the screen, turns with the phone and installs to the home screen.
 - {{v|0.13.0}}: the Net Square and NetBattles in the browser.
+- {{v|0.29.0}}: The player accepts folders and ZIPs. Players can finish adding ROMs after choosing BN6.

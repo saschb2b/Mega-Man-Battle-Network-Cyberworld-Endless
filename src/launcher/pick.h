@@ -10,12 +10,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* What a picker chooses: a file (a desktop's, one ROM), the folder the
- * ROMs are in, or files, several at once (a phone's) */
+/* What a picker chooses: a desktop file selection, the folder the
+ * ROMs are in, or a phone's file selection */
 enum { PICK_FILE = 1, PICK_FOLDER = 2, PICK_FILES = 4 };
 
 typedef struct {
-	int status;        /* 1 chosen, -1 cancelled or failed */
+	int status;        /* 1 chosen, 2 partial (text explains), -1 cancelled, -2 failed */
 	bool path;         /* `text` is the file chosen (a desktop's, an import's), else what a phone's look found */
 	char text[1024];
 } PickResult;
@@ -28,7 +28,7 @@ unsigned pick_kinds(void);
 bool pick_open(int kind, int slot);
 /* Whether one is open */
 bool pick_busy(void);
-/* A picker closed since the last call: true, and what it gave in `r` */
+/* A picker closed: drain all results in this frame, one per call */
 bool pick_done(PickResult *r);
 /* (phones) The folder kept looked in again for the ROMs the ROM folder
  * lacks, those found copied there: their bits (the cartridges', 1 <<

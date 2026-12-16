@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "Zipped ROMs"
-description: "A ROM kept in a .zip is read as it is, on the desktops and the consoles that share rom.c: the first .gba among the zip's members (stored or deflated) found from its central directory, its header unpacked alone to tell the game, then the whole ROM unpacked straight from the file by the engine's own DEFLATE decoder; what is refused, what the phones and the browser still ask for, and how it is tested."
+description: "How the engine reads the first .gba from a ZIP, which systems accept it, how the browser checks it and when a player needs to extract it first."
 tags: [engine, rom, launcher, platforms]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T22:52:33Z }
 ---
@@ -15,7 +15,7 @@ it reads a `.gba`: the ROM folder, the ROMs screen's slots and the file
 dropped on its window, Downloads and the front ends' folders the desktops
 search, `--rom` and `--xrom`, and the other games' ROMs found beside
 BN6's ([Other games' ROMs](../multirom/overview.md)). A `.7z` or `.rar` is
-still refused with "zipped: unzip it first".
+refused with a request to extract the .gba first.
 
 ## How a zip is read
 
@@ -55,13 +55,18 @@ PSP, the PS4 and the PS5 all find their ROM through `rom.c`, so a zip in
 their ROM folder works there. The desktops' file choosers show `.zip`
 beside `.gba` (zenity's and kdialog's filters, Windows' open dialog).
 
-Not yet:
+The New 3DS checks zipped extra ROMs with the same reader as BN6 in
+`start_3ds.c`, keeping its own order for loading them.
 
-- **The 3DS's** other games' ROMs are looked for by `start_3ds.c`'s own
-  scan, which takes `.gba` alone; BN6's ROM in a zip is read there.
-- **Android and iOS** check a picked file in `RomLook.java` and
-  `ios.m` before the game sees it, and tell a zip to be unzipped.
-- **The browser** reads the chosen files on its page, `.gba` alone.
+The [browser player](../GUIDE.md#in-a-browser) stages one ZIP at a time
+in temporary memory. `cw_rom_unpack` in `src/core/rom.c` reads the first
+`.gba` and the page checks it as it would a loose file. The temporary
+files go away after each attempt. Only the checked ROM goes to IndexedDB.
+For archives over 16 MiB the page asks for an extracted file to limit
+memory use. Where Web Crypto is unavailable the engine computes the SHA-1.
+
+The Android and iOS pickers still ask for extracted `.gba` files.
+`RomLook.java` and `ios.m` check a picked file before the game sees it.
 
 ## RecompLauncher
 

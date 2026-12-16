@@ -1,11 +1,6 @@
-/* pick.h on the desktops (Linux, macOS, Windows): the desktop's own file
- * dialog (desktop.c's zenity, kdialog or macOS's open panel, desktop_win.c's
- * Windows dialog) for one ROM, on a thread of its own, so the game's window
- * goes on drawing and answering while it is open (a window that does not
- * is marked "not responding"). No folder: BN5 beside a BN6 chosen comes
- * with it (rom.c's xrom_find_beside). Steam's big screen, where a pad
- * cannot answer a dialog, has none: the ROM is looked for where it can be
- * put (Downloads, EmuDeck's and RetroDECK's folders). */
+/* Desktop file and folder dialogs run on their own thread. The ROMs
+ * screen takes the resulting paths together, one per pick_done call.
+ * Steam's big screen has no chooser a pad can work. */
 #include "pick.h"
 
 #ifdef CW_DESKTOP
@@ -22,12 +17,17 @@
 
 static SDL_Thread *thread;
 static SDL_atomic_t state;   /* 0 open, 1 a file chosen, -1 none */
-static char chosen[1024];
-static int chosen_slot;
+static char chosen[32768], *next_path;
+static int chosen_slot, chosen_kind;
 
 static int choose(void *user) {
 	(void)user;
-	bool ok = desktop_choose_rom(chosen_slot, chosen, sizeof chosen);
+	bool ok;
+	if (chosen_kind == PICK_FOLDER) {
+		char start[1024];
+		if (!desktop_saves_default(start, sizeof start)) snprintf(start, sizeof start, "%s", g_data_dir);
+		ok = desktop_choose_path(2, pick_text_rom_folder(), start, chosen, sizeof chosen);
+	} else ok = desktop_choose_rom(chosen_slot, chosen, sizeof chosen);
 	SDL_AtomicSet(&state, ok && chosen[0] ? 1 : -1);
 	return 0;
 }
@@ -35,12 +35,13 @@ static int choose(void *user) {
 unsigned pick_kinds(void) {
 	static int can = -1;
 	if (can < 0) can = !desktop_big_screen() && desktop_can_choose();
-	return can ? PICK_FILE : 0;
+	return can ? PICK_FILE | PICK_FOLDER : 0;
 }
 
 bool pick_open(int kind, int slot) {
 	if (thread || !(kind & (int)pick_kinds())) return false;
 	chosen_slot = slot;
+	chosen_kind = kind;
 	chosen[0] = 0;
 	SDL_AtomicSet(&state, 0);
 	thread = SDL_CreateThread(choose, "rom-chooser", NULL);
@@ -50,13 +51,20 @@ bool pick_open(int kind, int slot) {
 bool pick_busy(void) { return thread != NULL; }
 
 bool pick_done(PickResult *r) {
-	if (!thread || !SDL_AtomicGet(&state)) return false;
-	SDL_WaitThread(thread, NULL);
-	thread = NULL;
+	if (thread && SDL_AtomicGet(&state)) {
+		SDL_WaitThread(thread, NULL);
+		thread = NULL;
+		next_path = chosen;
+	}
+	if (!next_path) return false;
 	memset(r, 0, sizeof *r);
 	r->status = SDL_AtomicGet(&state);
 	r->path = true;
-	snprintf(r->text, sizeof r->text, "%s", chosen);
+	char *path = next_path;
+	next_path = strchr(path, '\n');
+	if (next_path) *next_path++ = 0;
+	if (strlen(path) >= sizeof r->text) r->status = -2;
+	else memcpy(r->text, path, strlen(path) + 1);
 	return true;
 }
 
@@ -81,7 +89,7 @@ static char save_from[1024], save_start[1024], save_chosen[1024], save_title[64]
 
 static int choose_saves(void *user) {
 	(void)user;
-	int status = desktop_choose_saves(save_kind, save_title, save_start, save_chosen, sizeof save_chosen) ? 1 : -1;
+	int status = desktop_choose_path(save_kind, save_title, save_start, save_chosen, sizeof save_chosen) ? 1 : -1;
 	/* (an export's bytes copied where the player chose, read from the
 	 * data folder's file SAVES wrote) */
 	if (status == 1 && save_kind == 1) {

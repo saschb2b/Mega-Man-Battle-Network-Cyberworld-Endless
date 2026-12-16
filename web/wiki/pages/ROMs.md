@@ -26,9 +26,9 @@ infobox:
 
 The file's name does not matter: the game reads the game code in the file's header, then the whole file's SHA-1, and takes it only where both are right. Each file is 8 MB.
 
-On a PC, a Mac, PortMaster handhelds and consoles, the .gba can stay inside a .zip file. For the browser, phone or tablet, extract it first.
+A PC, a Mac, the browser, PortMaster handhelds and consoles can read one game per .zip. The Android and iOS apps need the extracted .gba.
 
-The two optional ROMs go in the same folder as BN6's. With one beside it, that game's areas, viruses, chips and Navis join the [[Run|runs]], fought in BN6's engine, and a note in the title's top right corner says "BN5 found" or "BN4 found" as the game starts. One added later is found at the next start.
+The optional ROMs can go beside BN6 or in other folders the game checks. When one is found, that game's areas, viruses, chips and Navis join the [[Run|runs]], fought in BN6's engine, and a note in the title's top right corner says "BN5 found" or "BN4 found" as the game starts. One added later is found at the next start.
 
 ## What is refused
 
@@ -39,7 +39,7 @@ A file that is not one of the three is not taken, and the game says why. Nothing
 | The other version (Cybeast Falzar, Team ProtoMan, Blue Moon) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
 | Another region's (Europe's, or Japan's ロックマンエグゼ) | Its name, and "not the USA version" |
 | The right game, but patched, trimmed or a bad dump | "changed: patched, trimmed or a bad dump" |
-| A .zip in the browser or a phone’s file picker, or a .7z or .rar anywhere | Extract the .gba first |
+| A .zip in the Android or iOS picker, a browser ZIP over 16 MiB, or a .7z or .rar anywhere | Extract the .gba first |
 | Not 8 MB, or not a GBA ROM at all | "not an 8 MB GBA ROM", "not a GBA ROM" |
 | Another GBA game | "not a supported ROM", with its game code |
 
@@ -47,7 +47,7 @@ Cybeast Falzar, other regions and the Legacy Collection's version do not work ye
 
 ## Where the file goes
 
-On a PC, a Mac, an Android device, an iPhone or an iPad the [[ROMs_screen|ROMs screen]] takes it: a file chooser, a file dropped on the window, or a folder on a phone. It also looks by itself in Downloads and in EmuDeck's and RetroDECK's folders. In the [[Browser|browser]] the player's page has the same three slots.
+On a PC, a Mac, an Android device, an iPhone or an iPad the [[ROMs_screen|ROMs screen]] takes files or folders. A desktop also accepts drops on the window. It also looks by itself in Downloads and in EmuDeck's and RetroDECK's folders. In the [[Browser|browser]] the player's page has the same three slots.
 
 On a handheld or a console the file goes into the game's own `rom` folder, or stays where GBA games are kept on the card: [[Installation]] names the folders for each system.
 
@@ -71,6 +71,7 @@ Nothing else carries a ROM away either. A save file holds none ([[Saves]]), and 
 - {{v|0.20.0}}: Battle Network 4: Red Sun (USA), optional.
 - {{v|0.24.1}}: the New 3DS reads both optional ROMs; before, one of them.
 - {{v|0.27.0}}: the desktop, PortMaster handhelds and consoles can read .gba files inside .zip archives.
+- {{v|0.29.0}}: The browser reads ZIPs. On New 3DS the extra ROMs can stay zipped too.
 
 ## See also
 

@@ -14,6 +14,7 @@
 enum { FOCUS_ALT = SLOTS, FOCUS_PLAY, FOCUSES };
 
 typedef struct {
+	bool copy_failed;         /* tell even a returning player about a copy that failed */
 	bool from_title;          /* opened from the title: the game runs, DONE goes back */
 	void (*begin)(void);      /* (from the start) the game begun, once PLAY is chosen */
 	char rom_dir[600];        /* where copies are kept and a phone's picks land */
@@ -38,6 +39,7 @@ extern Launcher L;
  * for the frame's input and its picture */
 typedef struct {
 	bool upright;            /* stacked, a phone held upright */
+	bool rows;               /* short portrait: captions beside the cartridges */
 	int size;                /* the cartridges' size (launcher_art.h's CART_*) */
 	bool brief;              /* their lines the brief ones: three side by side */
 	SDL_Rect head, body;
@@ -47,9 +49,10 @@ typedef struct {
 	int note_lines;
 	SDL_Rect saves;          /* the saves' line (h 0: no room for it) */
 	SDL_Rect alt, play;      /* the buttons (alt w 0: none) */
-	SDL_Rect hint;           /* the keys' line (h 0: none) */
 } LauncherLayout;
 
+/* Next missing required slot, or FOCUS_PLAY once ready. */
+int launcher_target(void);
 void launcher_layout(LauncherLayout *lay);
 /* The picture (launcher_draw.c) */
 void launcher_draw_all(const LauncherLayout *lay);

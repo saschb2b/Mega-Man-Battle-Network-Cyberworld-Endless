@@ -403,9 +403,17 @@ static int picked;   /* (ios_pick_result) */
 			}
 			NSLog(@"ROM look at %d files picked: kept %u, refused %@", l.files, l.kept, l.refused);
 		}
-		to_c(l.kept & IOS_ROM_BN6 ? took_words(l) : words(l, fetching), pick_msg, sizeof pick_msg);
-		leave_note(l, l.kept & IOS_ROM_BN6);
-		picked = 1;
+		/* Keep the first rejection visible alongside the newly filled
+		 * cartridges. Unrelated files in a library stay quiet. */
+		BOOL mixed = l.files && l.kept && (l.refused.count || l.zipped.count);
+		if (mixed) {
+			NSString *reason = l.refused.firstObject ?: [@"Extract the .gba first. " stringByAppendingString:l.zipped.firstObject];
+			to_c(reason, pick_msg, sizeof pick_msg);
+		} else {
+			to_c(l.kept & IOS_ROM_BN6 ? took_words(l) : words(l, fetching), pick_msg, sizeof pick_msg);
+			leave_note(l, l.kept & IOS_ROM_BN6);
+		}
+		picked = mixed ? 2 : 1;
 	}
 }
 

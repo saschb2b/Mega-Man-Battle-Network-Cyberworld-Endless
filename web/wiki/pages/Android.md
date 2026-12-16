@@ -24,7 +24,7 @@ The **Android** app of Cyberworld Endless is one APK for phones, tablets and And
 3. The app opens only the `.gba` files there and copies BN6's and, if they are there, BN5's and BN4's into its own storage. It names any `.gba` it refuses, and why ("BN6 Cybeast Falzar, not Gregar").
 4. **PLAY** starts the game.
 
-Android 11 and later keep apps out of the Download folder itself. Put the ROMs in a folder inside it, such as Download/ROMs, or tap **FILES INSTEAD** and pick BN6 and the others together (hold one to select more).
+Android 11 and later keep apps out of the Download folder itself. Put the ROMs in a folder inside it, such as Download/ROMs, or tap **ADD FILES** and pick BN6 and the others together (hold one to select more).
 
 ## ROMs and saves
 

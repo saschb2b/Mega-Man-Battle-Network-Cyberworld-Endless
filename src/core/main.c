@@ -386,10 +386,8 @@ static bool rom_at_start(const Options *o, char *msg, size_t n) {
 
 #ifdef CW_DESKTOP
 /* A desktop's start, before its window: the big screen filled, the menu
- * entry and Steam's offered, and the ROM looked for where front ends and
- * downloads keep theirs (a copy kept); where there is none, the launcher
- * asks for it in the game's own window */
-static void desktop_start(Options *o, bool *rom_ok, char *msg, size_t n) {
+ * entry and Steam's offered. The launcher checks the ROM folders. */
+static void desktop_start(Options *o) {
 	/* (RecompLauncher's: its Big Picture mode a big screen too, and the
 	 * game its to keep, no menu entry or Steam shortcut of the game's own:
 	 * docs/engine/recomplauncher.md) */
@@ -402,13 +400,6 @@ static void desktop_start(Options *o, bool *rom_ok, char *msg, size_t n) {
 	 * the game on its big screen) */
 	if (!o->headless && !big && !recomp) desktop_menu_entry(g_data_dir);
 	if (!o->headless && !big && !recomp) desktop_steam_offer(g_data_dir);
-	if (!*rom_ok && !o->headless && !o->rom_dir && !o->rom_file) {
-		char dir[600];
-		snprintf(dir, sizeof dir, "%s/rom", g_data_dir);
-		/* (where a Steam Deck keeps its ROMs: its Gaming Mode shows no file
-		 * chooser a pad can work) */
-		*rom_ok = desktop_rom_elsewhere(dir, msg, n);
-	}
 }
 #endif
 
@@ -527,8 +518,9 @@ static void game_begin(void) {
  * scene; -1 to go on, else the exit code of a tool that ran */
 static int game_start(const Options *o, bool rom_ok, const char *msg) {
 	opts = *o;
-	if (launcher_start(o->launcher, o->rom_dir, game_begin)) return -1;
-	if (!rom_ok) {
+	bool defaults = DESKTOP && !o->rom_dir && !o->rom_file && (!o->headless || o->launcher == LAUNCHER_OPEN);
+	if (launcher_start(o->launcher, o->rom_dir, defaults, game_begin)) return -1;
+	if (!rom_ok && !R.data) {
 		fprintf(stderr, "%s\n", msg);
 		error_show(msg);
 		return -1;
@@ -606,7 +598,7 @@ static int game_main(int argc, char **argv) {
 	char msg[512];
 	bool rom_ok = rom_at_start(&o, msg, sizeof msg);
 #ifdef CW_DESKTOP
-	desktop_start(&o, &rom_ok, msg, sizeof msg);
+	desktop_start(&o);
 #endif
 	o.launcher = launcher_mode(&o);
 	if (!platform_init(o.force_w, o.force_h, o.headless, o.fullscreen)) return 1;

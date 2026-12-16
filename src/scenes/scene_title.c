@@ -480,8 +480,27 @@ static void leave_step(void) {
 	scene_set(&scene_emu);
 }
 
+/* True only once the player has accepted starting over. */
+static bool confirm_new(bool ok) {
+	/* while it types, A or B shows all of it (as the game's chats) */
+	int all = (int)(strlen(ASK_FIRST) + strlen(S.ask));
+	if (S.t - S.asked < all) {
+		if (ok || btn_pressed(BTN_B)) S.asked = S.t - all;
+		return false;
+	}
+	if (btn_pressed(BTN_LEFT) || btn_pressed(BTN_RIGHT) || btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
+		S.yes = !S.yes;
+		audio_sfx(SFX_CURSOR);
+	}
+	if (btn_pressed(BTN_B) || (ok && !S.yes)) { S.confirm = false; audio_sfx(SFX_CANCEL); return false; }
+	if (!ok) return false;
+	S.confirm = false;
+	return true;
+}
+
 static void update(void) {
 	++S.t;
+	if (!S.leaving && !S.summary && !S.confirm && !title_setup_shown() && launcher_title_drop()) return;
 	saves_tick();
 	if (S.leaving) {
 		leave_step();
@@ -502,19 +521,7 @@ static void update(void) {
 	 * the one destructive choice here asks first, No chosen */
 	bool ok = btn_pressed(BTN_A) || btn_pressed(BTN_START);
 	if (S.confirm) {
-		/* while it types, A or B shows all of it (as the game's chats) */
-		int all = (int)(strlen(ASK_FIRST) + strlen(S.ask));
-		if (S.t - S.asked < all) {
-			if (ok || btn_pressed(BTN_B)) S.asked = S.t - all;
-			return;
-		}
-		if (btn_pressed(BTN_LEFT) || btn_pressed(BTN_RIGHT) || btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
-			S.yes = !S.yes;
-			audio_sfx(SFX_CURSOR);
-		}
-		if (btn_pressed(BTN_B) || (ok && !S.yes)) { S.confirm = false; audio_sfx(SFX_CANCEL); return; }
-		if (!ok) return;
-		S.confirm = false;
+		if (!confirm_new(ok)) return;
 	} else {
 		if (menu_input(ok)) return;
 		if (S.cursor == 0 && S.has_save) {

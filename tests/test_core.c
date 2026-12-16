@@ -7939,31 +7939,26 @@ static void test_launcher(void) {
 	char said[400];
 	/* its notes for the cartridges shown: BN5's as before BN4 was added, BN4's beside it */
 	unsigned two = 1u << SLOT_BN6 | 1u << SLOT_BN5, three = two | 1u << SLOT_BN4;
-	note_play(0, 1u << SLOT_BN5, false, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Play with BN6. BN5 can come later: R on the title brings this screen back."), "launcher: PLAY's note (%s)", said);
-	note_play(1u << SLOT_BN5, 0, true, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Back to the title, BN5's net in."), "launcher: DONE's note (%s)", said);
-	note_play(1u << SLOT_BN5 | 1u << SLOT_BN4, 0, true, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Back to the title, BN5's and BN4's nets in."), "launcher: DONE's note, both in (%s)", said);
-	note_play(1u << SLOT_BN4, 0, true, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Back to the title, BN4's net in."), "launcher: DONE's note, BN4 alone (%s)", said);
-	note_slot_ready(SLOT_BN4, NULL, said, sizeof said);
-	CHECK(!strcmp(said, "BN4 Red Sun (USA), checked by its SHA-1. Its net joins ours: BN4's areas, viruses, Navis and chips in runs."),
-		"launcher: what BN4 lends (%s)", said);
-	note_gone(SLOT_BN4, said, sizeof said);
-	CHECK(!strcmp(said, "BN4 Red Sun (USA) is gone from where it was: its areas stay out of runs until it is back."), "launcher: BN4 gone (%s)", said);
-	note_play(1u << SLOT_BN5, 1u << SLOT_BN4, false, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Play with BN6 and BN5. BN4 can come later: R on the title brings this screen back."), "launcher: PLAY's note, BN4 out (%s)", said);
-	note_play(1u << SLOT_BN5 | 1u << SLOT_BN4, 0, false, "R", said, sizeof said);
-	CHECK(!strcmp(said, "Play with BN6, BN5 and BN4."), "launcher: PLAY's note, all in (%s)", said);
-	note_took(SLOT_BN6, "a.gba", 1u << SLOT_BN5, said, sizeof said);
-	CHECK(!strcmp(said, "Took BN6 Cybeast Gregar (USA) from a.gba, and BN5 beside it."), "launcher: BN5 beside BN6 (%s)", said);
+	note_play(1u << SLOT_BN6, 1u << SLOT_BN5, false, said, sizeof said);
+	CHECK(strstr(said, "Play with BN6") && strstr(said, "BN5 later"), "launcher: no other game needed (%s)", said);
+	note_play(three, 0, true, said, sizeof said);
+	CHECK(strstr(said, "title") && strstr(said, "BN6, BN5 and BN4"), "launcher: all ready on return (%s)", said);
+	note_slot_ready(SLOT_BN4, said, sizeof said);
+	CHECK(strstr(said, "Red Sun (USA)") && strstr(said, "chips"), "launcher: what BN4 lends (%s)", said);
+	note_gone(three & ~ROMS_REQUIRED, said, sizeof said);
+	CHECK(strstr(said, "BN5 and BN4") && strstr(said, "play"), "launcher: two missing (%s)", said);
+	note_added(1u << SLOT_BN4, 0, 1u << SLOT_BN4, said, sizeof said);
+	CHECK(strstr(said, "BN4 ready") && strstr(said, "Gregar (USA)"), "launcher: bring BN4 first (%s)", said);
+	note_added(three, 0, three, said, sizeof said);
+	CHECK(strstr(said, "BN6, BN5 and BN4") && strstr(said, "play"), "launcher: one folder (%s)", said);
+	note_refused("A long file name that would have pushed the correction out of sight.gba",
+		refuse_why("BR6E", -1, false, three), said, sizeof said);
+	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
+	CHECK(refuse_slot("B4BE", two) < 0 && refuse_slot("B4BE", three) == SLOT_BN4, "launcher: only show offered near misses");
 	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: another game refused as before");
 	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Team Colonel or BN4 Red Sun"), "launcher: another game refused, BN4 shown");
 	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Team Colonel"), "launcher: Blue Moon not named while BN4 is not shown");
 	CHECK(!strcmp(refuse_why("B4BE", -1, false, three), "BN4 Blue Moon, not Red Sun"), "launcher: Blue Moon named where BN4 is shown");
-	note_gone(SLOT_BN5, said, sizeof said);
-	CHECK(!strcmp(said, "BN5 Team Colonel (USA) is gone from where it was: its areas stay out of runs until it is back."), "launcher: BN5 gone (%s)", said);
 	/* a phone's saves' line: two lines, a long folder's name cut */
 	saves_line_phone("Mega Man Battle Network ROMs", true, false, said, sizeof said);
 	CHECK(!strcmp(said, "Saves: on this device\nA copy in Mega Man Bat..., for a reinstall"), "launcher: a long folder cut in the saves' line (%s)", said);

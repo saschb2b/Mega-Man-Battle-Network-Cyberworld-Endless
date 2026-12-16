@@ -89,7 +89,8 @@ bool pick_done(PickResult *r) {
 	busy = false;
 	memset(r, 0, sizeof *r);
 	char *nl = strchr(s, '\n'), *nl2 = nl ? strchr(nl + 1, '\n') : NULL;
-	r->status = atoi(s) > 0 ? 1 : -1;
+	r->status = atoi(s);
+	if (!r->status) r->status = -1;
 	snprintf(r->text, sizeof r->text, "%s", nl2 ? nl2 + 1 : "");
 	return true;
 }

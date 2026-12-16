@@ -6,6 +6,7 @@
 
 #include <stddef.h>
 
+const char *pick_text_rom_folder(void);
 /* A desktop chooser's title: import (0), export (1), the folder (2) */
 const char *pick_text_title(int kind);
 /* No saves file in `where` */

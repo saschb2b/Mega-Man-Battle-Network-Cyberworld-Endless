@@ -184,7 +184,11 @@ bool platform_pointer(int *x, int *y);
 /* A file dropped on the window this frame (a desktop's): its path, once
  * (SDL's, UTF-8: the one who takes it makes it the program's own on
  * Windows, compat.h's cw_path_from_utf8). */
+const char *platform_drop_peek(void);
 bool platform_dropped(char *path, size_t n);
+/* platform_poll hands over SDL's allocated path and clears last frame's. */
+void platform_drop_add(char *path);
+void platform_drop_clear(void);
 /* Escape or Android's Back asks `back` first while it is set (true: it
  * took the press); NULL for none */
 void platform_on_back(bool (*back)(void));

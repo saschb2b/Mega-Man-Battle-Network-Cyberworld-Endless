@@ -30,9 +30,8 @@ void startup_args(int argc, char **argv);
 /* The ROMs read, said at the start */
 void say_roms(void);
 void data_dir_setup(bool given);
-/* (desktops) The ROM looked for again, and where front ends and downloads
- * keep theirs; `msg` where there is none */
-bool desktop_rom_anywhere(char *msg, size_t msglen);
+/* Local ROM folders, in search order, before looking in Downloads. */
+int desktop_rom_dirs(char dirs[4][600]);
 /* (desktops) The window the start opens over the whole screen:
  * settings.ini's fullscreen where one was kept (Options' Display, Alt+Enter),
  * else on a big screen (`big`: desktop_big_screen) */

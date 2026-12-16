@@ -17,7 +17,6 @@
 #include "backup.h"
 #include "channel.h"
 #include "compat.h"
-#include "launcher_roms.h"
 #include "platform.h"
 #include "rom.h"
 
@@ -43,9 +42,10 @@ static void exec_line(const char *const argv[]) {
 	execvp(argv[0], a.v);
 }
 
-/* Runs argv and waits; its first line of output goes to out when given. */
-static bool run(const char *const argv[], char *out, size_t outlen) {
+/* Runs argv and waits. Keep every line for a multi-selection. */
+static bool run_lines(const char *const argv[], char *out, size_t outlen) {
 	int fd[2];
+	if (out) out[0] = 0;
 	if (out && pipe(fd) != 0) return false;
 	pid_t pid = fork();
 	if (pid < 0) {
@@ -60,18 +60,30 @@ static bool run(const char *const argv[], char *out, size_t outlen) {
 		exec_line(argv);
 		_exit(127);
 	}
+	bool complete = true;
 	if (out) {
 		close(fd[1]);
 		size_t got = 0;
 		ssize_t r;
 		while (got + 1 < outlen && (r = read(fd[0], out + got, outlen - 1 - got)) > 0) got += (size_t)r;
+		if (got + 1 == outlen) {
+			char extra;
+			complete = read(fd[0], &extra, 1) == 0;
+		}
 		out[got] = 0;
-		out[strcspn(out, "\n")] = 0;
+		while (got && out[got - 1] == '\n') out[--got] = 0;
 		close(fd[0]);
 	}
 	int status;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
-	return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	while (waitpid(pid, &status, 0) < 0)
+		if (errno != EINTR) return false;
+	return complete && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
+static bool run(const char *const argv[], char *out, size_t outlen) {
+	bool ok = run_lines(argv, out, outlen);
+	if (out) out[strcspn(out, "\n")] = 0;
+	return ok;
 }
 
 /* Runs argv and waits; its exit status, or -1. */
@@ -231,32 +243,35 @@ bool desktop_choose_rom(int slot, char *path, size_t n) {
 	const XRomLayout *x = slot > 0 ? xrom_layout(slot - 1) : NULL;
 	const char *game = x ? x->name : "Mega Man Battle Network 6", *colon = strchr(game, ':');
 	char title[96];
-	snprintf(title, sizeof title, "Choose your %.*s ROM", colon ? (int)(colon - game) : (int)strlen(game), game);
+	snprintf(title, sizeof title, "Choose %.*s and any other ROMs", colon ? (int)(colon - game) : (int)strlen(game), game);
 	path[0] = 0;
 #ifdef __APPLE__
 	/* (macOS: its own open panel, through AppleScript) */
-	char script[200];
-	snprintf(script, sizeof script, "POSIX path of (choose file with prompt \"%s\")", title);
-	const char *argv[] = { "osascript", "-e", script, NULL };
-	return run(argv, path, n) && path[0];
+	const char *script =
+		"on run argv\n"
+		"set picks to choose file with prompt (item 1 of argv) with multiple selections allowed\n"
+		"set paths to {}\nrepeat with f in picks\nset end of paths to POSIX path of f\nend repeat\n"
+		"set AppleScript's text item delimiters to linefeed\nreturn paths as text\nend run";
+	const char *argv[] = { "osascript", "-e", script, title, NULL };
+	return run_lines(argv, path, n) && path[0];
 #else
 	char titlearg[120];
 	snprintf(titlearg, sizeof titlearg, "--title=%s", title);
 	if (on_path("zenity")) {
-		const char *argv[] = { "zenity", "--file-selection", titlearg, "--file-filter=GBA ROM | *.gba *.GBA *.zip *.ZIP",
+		const char *argv[] = { "zenity", "--file-selection", "--multiple", "--separator=\n", titlearg, "--file-filter=GBA ROM | *.gba *.GBA *.zip *.ZIP",
 			"--file-filter=All files | *", NULL };
-		return run(argv, path, n) && path[0];
+		return run_lines(argv, path, n) && path[0];
 	}
 	if (on_path("kdialog")) {
 		const char *home = getenv("HOME");
-		const char *argv[] = { "kdialog", "--title", title, "--getopenfilename", home ? home : "/", "*.gba *.GBA *.zip *.ZIP|GBA ROM", NULL };
-		return run(argv, path, n) && path[0];
+		const char *argv[] = { "kdialog", "--title", title, "--multiple", "--separate-output", "--getopenfilename", home ? home : "/", "*.gba *.GBA *.zip *.ZIP|GBA ROM", NULL };
+		return run_lines(argv, path, n) && path[0];
 	}
 	return false;
 #endif
 }
 
-bool desktop_choose_saves(int kind, const char *title, const char *start, char *path, size_t n) {
+bool desktop_choose_path(int kind, const char *title, const char *start, char *path, size_t n) {
 	path[0] = 0;
 #ifdef __APPLE__
 	char script[400];
@@ -317,9 +332,9 @@ bool desktop_saves_default(char *path, size_t n) {
 	return true;
 }
 
-bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
+void desktop_rom_folders(DesktopVisit visit, void *ctx) {
 	const char *home = getenv("HOME");
-	if (!home || !*home) return false;
+	if (!home || !*home) return;
 	/* EmuDeck's folder, on the Deck or its SD card (/run/media/mmcblk0p1 or
 	 * /run/media/deck/LABEL), RetroDECK's, a ROMs folder, the downloads */
 	static const char *const places[] = {
@@ -327,8 +342,7 @@ bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
 		"~/retrodeck/roms/gba", "/run/media/*/retrodeck/roms/gba", "/run/media/*/*/retrodeck/roms/gba",
 		"~/ROMs/gba", "~/ROMs/GBA", "~/roms/gba", "~/ROMs", "~/roms", NULL,
 	};
-	char said[512], pattern[1100], dl[1024], why[512];
-	snprintf(said, sizeof said, "%s", msg);
+	char pattern[1100], dl[1024];
 	downloads_dir(home, dl, sizeof dl);
 	bool found = false;
 	for (int i = 0; !found && i <= (int)(sizeof places / sizeof *places) - 1; ++i) {
@@ -336,16 +350,9 @@ bool desktop_rom_elsewhere(const char *rom_dir, char *msg, size_t msglen) {
 		else snprintf(pattern, sizeof pattern, "%s", dl);
 		glob_t g;
 		if (glob(pattern, GLOB_ONLYDIR, NULL, &g) != 0) continue;
-		for (size_t k = 0; !found && k < g.gl_pathc; ++k) found = rom_find(g.gl_pathv[k], why, sizeof why);
+		for (size_t k = 0; !found && k < g.gl_pathc; ++k) found = visit(g.gl_pathv[k], ctx);
 		globfree(&g);
 	}
-	/* (another game's .gba in those folders is no news: the message stays the ROM folder's) */
-	snprintf(msg, msglen, "%s", said);
-	if (!found) return false;
-	fprintf(stderr, "found the ROM at %s\n", R.path);
-	/* (a copy where the next start looks first: the SD card may be out then) */
-	roms_keep_copies(rom_dir);
-	return true;
 }
 
 /* ---- Steam's big screen ---- */

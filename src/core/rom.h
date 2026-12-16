@@ -138,7 +138,7 @@ typedef struct {
 	uint8_t *data;
 	RomVersion version;
 	const RomLayout *layout;
-	char path[512];
+	char path[1024];
 } Rom;
 
 extern Rom R;
@@ -200,6 +200,8 @@ void xroms_dev(const char *spec);
 static inline bool xroms_short(void) { return xroms_most < XROM_COUNT; }
 /* Reads the extra ROMs in dir (any *.gba of theirs); how many are read now. */
 int xrom_find(const char *dir);
+/* True until every extra game offered has been read. */
+bool xrom_missing(void);
 /* ... the one in `path`, where it is one of them, unchanged, and not read
  * yet: true once it is read */
 bool xrom_load(const char *path);
@@ -240,6 +242,8 @@ void xarea_review(int area);
 
 /* Looks for a supported ROM in dir (any *.gba). On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
+/* A handheld's folders in order. BN6 and each extra may be in different ones. */
+bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n);
 /* Directory where verified ROM SHA-1 hashes are cached beside the saves so
  * unchanged files skip re-hashing 8 MB per ROM on later starts. */
 void rom_set_cache_dir(const char *dir);

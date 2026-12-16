@@ -159,14 +159,14 @@ public class GameActivity extends SDLActivity {
             try {
                 startActivityForResult(i, kind == 1 ? PICK_FILES : PICK_FOLDER);
             } catch (ActivityNotFoundException e) {
-                done(0, kind == 1 ? "This device has no file picker." : "This device has no folder picker: choose the files instead.");
+                done(0, kind == 1 ? "This device has no file picker." : "No folder picker here. Use ADD FILES.");
             }
         });
         return true;
     }
 
     /** A picker's end, once: "status\nsaves\nwhat its look found" (status 1
-     *  looked, 0 nothing chosen; saves always 0, as the game reads the saves
+     *  looked, 2 mixed files, 0 cancelled; saves always 0, as the game reads the saves
      *  folder itself: savesGet), null while it is open. */
     public String romsResult() {
         String r = picked;
@@ -306,7 +306,7 @@ public class GameActivity extends SDLActivity {
         if (request != PICK_FOLDER && request != PICK_FILES) return;
         if (result != RESULT_OK || data == null) {
             done(0, request == PICK_FOLDER && Build.VERSION.SDK_INT >= 30
-                ? "No folder chosen. If your ROMs are in Download itself, choose the files instead." : "");
+                ? "No folder chosen. For ROMs in Download, use ADD FILES." : "");
             return;
         }
         RomLook r = roms();
@@ -328,7 +328,9 @@ public class GameActivity extends SDLActivity {
         else if (data.getData() != null) files.add(data.getData());
         new Thread(() -> {
             RomLook.Look l = r.lookFiles(files);
-            done(1, r.words(l));
+            if (l.bits() != 0 && !l.refused.isEmpty()) done(2, l.refused.get(0));
+            else if (l.bits() != 0 && !l.zipped.isEmpty()) done(2, "Extract the .gba first. " + l.zipped.get(0));
+            else done(1, r.words(l));
         }).start();
     }
 
