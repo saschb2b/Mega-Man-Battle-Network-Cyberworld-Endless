@@ -20,7 +20,7 @@
 #define STEREO_BATTLE_BOT        143
 #define STEREO_BATTLE_LIP        149
 #define STEREO_BATTLE_FLOOR_MAX  78   /* rows 160..237 of the 256x256 3DS texture */
-#define STEREO_BATTLE_PATCH_Y    238  /* rows 238..255: top-HUD-occluded standing sprite patch */
+#define STEREO_BATTLE_PATCH_Y    238  /* rows 238..255: hidden sprite pixels */
 #define STEREO_BATTLE_PATCH_H    18
 #define STEREO_BATTLE_BG_SIDE    256
 
@@ -31,15 +31,24 @@
 #define STEREO_BATTLE_SKY_NEAR   0.78f
 #define STEREO_BATTLE_SKY_FAR    1.00f
 
+/* The spare 18 rows hold only the slices hidden in the flat picture.
+ * Each has a column in that strip and the mark of the body it fills. */
+#define STEREO_PATCHES 12
+#define STEREO_PLACES (STEREO_BODIES + STEREO_PLATES + STEREO_PATCHES)
+typedef struct {
+	StereoBox box;
+	uint8_t mark, left;
+} StereoPatch;
+
 /* A battle frame's geometry and BG1 state */
 typedef struct {
 	bool on;
 	int16_t y_top, y_bot, y_lip;   /* screen rows of floor top, front hinge, lip bottom */
 	uint16_t bg_hofs, bg_vofs;     /* BG1 scroll (0..255) */
 	uint8_t bg_fade, bg_evy;       /* BLDCNT fade on BG1: 0 none, 2 white, 3 black; BLDY 0..16 */
-	StereoBodies banners;          /* priority-0 battle overlay banners (BATTLE START!, etc.) */
-	bool patch_on;                 /* true when a top-HUD-occluded standing sprite slice was decoded */
-	StereoBox patch_box;           /* source screen rect [x0,y0..x1,y1) of that slice (y1-y0 <= 18) */
+	StereoObjects objects;
+	int patches, patch_w;
+	StereoPatch patch[STEREO_PATCHES];
 } StereoBattle;
 
 /* Inspect a battle frame's video registers: true when the standard 6x3 BG2
@@ -70,7 +79,7 @@ enum { STEREO_FMT_ABGR8888, STEREO_FMT_RGBA8888 };
 typedef struct {
 	const uint32_t *picture;     /* live frame in 0xXXBBGGRR (LCD-corrected) */
 	const uint32_t *tags;        /* mGBA tagged pixels (emu_video) */
-	const uint8_t *sprite_mask;  /* stereo_analyze's mask (0 none, 1 body, 2 banner) */
+	const uint8_t *sprite_mask;  /* stereo_analyze's mask (0 none, otherwise covered) */
 	const uint32_t *under;       /* stereo_battle_under's BG2 pixels */
 	const uint32_t *patch;       /* optional stereo_battle_patch's ABGR8888 slice */
 	uint32_t *out;               /* destination rows (at least y_lip - y_top rows) */
@@ -80,11 +89,9 @@ typedef struct {
 } StereoFloorSrc;
 void stereo_battle_floor(const StereoBattle *b, const StereoFloorSrc *src);
 
-/* Reconstruct standing sprite pixels occluded by the top HUD (y < 36, e.g.,
- * MegaMan's chip stack behind the Emotion Window on the top-left tile) into
- * `patch_abgr` (STEREO_W x STEREO_BATTLE_PATCH_H, packed at row 0..ph-1, col
- * 0..pw-1, 0 transparent). Sets b->patch_on and b->patch_box when non-empty. */
-void stereo_battle_patch(const GbaVideo *v, const StereoFlat *flat, const StereoBodies *bodies, int hud_rows, StereoBattle *b, uint32_t *patch_abgr);
+/* Before stereo_battle_under, borrow its buffer to recover the
+ * pixels hidden by other bodies, HP digits, banners and the top HUD. */
+void stereo_battle_patch(const GbaVideo *v, const uint8_t *mask, const StereoBodies *bodies, StereoBattle *b, uint32_t *patch, uint32_t *under);
 
 /* A standing body projected upright onto its feet's row on the tilted 3D
  * battlefield: drawn from box [x0,y0..x1,y1) to (dst_x + eye * shift, dst_y)
@@ -92,10 +99,10 @@ void stereo_battle_patch(const GbaVideo *v, const StereoFlat *flat, const Stereo
 typedef struct {
 	int16_t x0, y0, x1, y1;
 	float dst_x, dst_y, scale, shift;
-	uint8_t parity;
+	uint8_t mark;
 } StereoBodyPlace;
 StereoBodyPlace stereo_battle_project(const StereoBodies *in, const StereoBox *box, const StereoBattle *b, float k, float sep);
-void stereo_battle_bodies(const StereoBodies *in, const StereoBattle *b, float k, float sep, StereoBodyPlace *out, int *out_n);
+void stereo_battle_bodies(const StereoBodies *in, const StereoBattle *b, float k, float sep, StereoBodyPlace out[STEREO_PLACES], int *out_n);
 
 /* Sky depth in battle perspective mode (from STEREO_BATTLE_SKY_NEAR at row 159
  * to STEREO_BATTLE_SKY_FAR at row 0) */

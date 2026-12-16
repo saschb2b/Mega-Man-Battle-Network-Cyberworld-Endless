@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-16T09:52:58Z
+* **Update**: engine/stereo.md (the charge and crowded battles in both eyes, held screens at screen depth and a capture after the engine draws, issues #1216, #1217 and #1218).

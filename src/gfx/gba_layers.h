@@ -51,9 +51,13 @@ void gba_obj_boxes(const GbaVideo *v, GbaBox box[GBA_OBJS]);
 /* A sprite's tight box on the screen over its opaque pixels (clipped to
  * 240x160); false where none show. */
 bool gba_obj_tight(const GbaVideo *v, int n, GbaBox *out);
+/* Recover the sprite pixels behind selected mask values, front to
+ * back into a cleared 240x160 buffer of palette indices. Returns the
+ * bounds of the new pixels, clipped to the picture, or a zero width. */
+GbaBox gba_obj_covered(const GbaVideo *v, int n, const uint8_t *mask, const bool covered[256], uint8_t *indices);
 enum { GBA_OBJ_DRAWN = 1, GBA_OBJ_BLOB };
 /* The pixels of the sprites that stand, of those `want` names (non-zero
- * value written into `mask`, higher winning on overlap; 240x160, cleared
+ * value written into `mask`, by priority then OAM order; 240x160, cleared
  * first), `drew` GBA_OBJ_DRAWN for each that showed any, GBA_OBJ_BLOB
  * for a one-colour shadow, 0 otherwise. One that lies on the floor
  * (priority 3, or a blob) and a blended one (a shadow, a light) are left

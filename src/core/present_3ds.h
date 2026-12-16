@@ -37,7 +37,7 @@ void present3ds_bottom_show(bool on);
  * to x[i + 1] (the last to the canvas's edge). The shifts are the right
  * eye's, in the canvas's pixels (the left's the other way). */
 #define PRESENT3DS_SPANS 8
-#define PRESENT3DS_BODIES 48
+#define PRESENT3DS_BODIES 68
 #define PRESENT3DS_FLAKES 96
 typedef struct {
 	uint8_t n;
@@ -71,20 +71,15 @@ typedef struct {
 	uint16_t bg_hofs, bg_vofs;
 	uint8_t bg_fade, bg_evy;
 	float box_dst_x[PRESENT3DS_BODIES], box_dst_y[PRESENT3DS_BODIES], box_scale[PRESENT3DS_BODIES];
-	uint8_t box_parity[PRESENT3DS_BODIES];
-	int nbanners;
-	int16_t banner[PRESENT3DS_BODIES][4];
+	uint8_t box_mark[PRESENT3DS_BODIES];
+	const uint8_t *owners;   /* one byte per canvas pixel, borrowed until upload */
 	bool patch_on;
-	int16_t patch_w, patch_h;
-	float patch_dst_x, patch_dst_y, patch_scale, patch_shift;
 } Present3dsStereo;
-/* A battle in 3D marks its canvas otherwise: alpha 0 an even row's body (or
- * a banner), 0x80 nothing to lift, PRESENT3DS_BATTLE_BODY an odd row's body
- * (or any body beside a banner); a pixel of any other alpha is one the
- * engine drew over the game (a duel's times, the Real-Op HUD: issue #1124),
- * which no layer of the battle's draws, and its 8x8 cell is drawn flat.
- * Short of 0xFF, so a pixel drawn over a body is told by its alpha too. */
-#define PRESENT3DS_BATTLE_BODY 0xF0u
+/* The battle canvas starts at one alpha so any drawing over it can
+ * be detected independently of the body's mark. On upload the GPU gets
+ * the owner, or the same flat mark for a banner and an engine overlay. */
+#define PRESENT3DS_BATTLE_BASE 0x80u
+#define PRESENT3DS_BATTLE_FLAT 2u
 /* What says each frame's spans, false where the frame is to be flat in both eyes */
 void present3ds_stereo_from(bool (*make)(Present3dsStereo *out));
 /* The 3D slider, 0 to 1 (0 where the screen is not in 3D: Options' 3D depth off) */

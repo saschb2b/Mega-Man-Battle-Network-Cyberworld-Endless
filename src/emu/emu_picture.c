@@ -68,7 +68,7 @@ void emu_picture_prepare(void) {
 #ifdef __3DS__
 /* ABGR8888 (`src`) to ARGB8888 (`dst`), setting each pixel's 3D alpha where
  * `standing` is present; split by mode so the hot 2D path runs branch-free */
-static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t *standing, int sky_bg, int battle, uint32_t *dst) {
+static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t *standing, int sky_bg, bool battle, uint32_t *dst) {
 	if (!standing) {
 		for (int i = 0; i < EMU_W * EMU_H; i += 4) {
 			uint32_t c0 = src[i], c1 = src[i + 1], c2 = src[i + 2], c3 = src[i + 3];
@@ -79,17 +79,12 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 		}
 		return;
 	}
-	if (battle == 1) {
+	if (battle) {
+		/* Mark the untouched canvas. The upload applies each body's
+		 * mask after the engine has drawn the timers and controls. */
 		for (int i = 0; i < EMU_W * EMU_H; ++i) {
-			uint32_t c = src[i], a = standing[i] == 1 ? 0x00u : standing[i] == 3 ? PRESENT3DS_BATTLE_BODY : 0x80u;
-			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
-		}
-		return;
-	}
-	if (battle == 2) {
-		for (int i = 0; i < EMU_W * EMU_H; ++i) {
-			uint32_t c = src[i], a = standing[i] == 2 ? 0x00u : standing[i] ? PRESENT3DS_BATTLE_BODY : 0x80u;
-			dst[i] = a << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
+			uint32_t c = src[i];
+			dst[i] = PRESENT3DS_BATTLE_BASE << 24 | (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 		}
 		return;
 	}
@@ -156,10 +151,10 @@ void emu_picture_draw(int x, int y) {
 	seen = made;
 #ifdef __3DS__
 	uint32_t *out = x == 0 && y == 0 ? present3ds_canvas() : NULL;
-	int battle_3d = stereo_scene_battle();
-	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
-	if (battle_3d) stereo_scene_battle_floor(px, v);
 	PART("picture: 3d", stereo_scene_frame(px));
+	bool battle_3d = stereo_scene_battle();
+	if (battle_3d) stereo_scene_battle_floor(px, v);
+	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
 	if (out) return;
 #else
 	static uint8_t hud[EMU_W * EMU_H];

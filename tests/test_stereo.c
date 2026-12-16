@@ -150,6 +150,36 @@ static void test_sprites(void) {
 		"stereo: two touching sprites one body: %d, (%d, %d)-(%d, %d)", bodies.n, bodies.box[0].x0, bodies.box[0].y0, bodies.box[0].x1, bodies.box[0].y1);
 }
 
+/* A 256-colour sprite on the last 32-byte slot. The fast mask and
+ * the pixels recovered behind another body must agree across the edge. */
+static void test_sprite_wrap(void) {
+	static uint8_t mask[STEREO_N], indices[STEREO_N];
+	uint8_t want[GBA_OBJS] = { 7 }, drew[GBA_OBJS];
+	bool covered[256] = { [7] = true };
+	video_make();
+	GbaVideo v = { vram, oam, io, NULL };
+	put16(oam, 0, 60 | 0x2000);
+	put16(oam, 2, 100);
+	put16(oam, 4, 1023);
+	vram[0x17FFF] = 3;
+	vram[0x10000] = 5;
+	int at = 60 * STEREO_W + 100;
+	gba_obj_pixels(&v, want, mask, drew);
+	memset(indices, 0, sizeof indices);
+	GbaBox b = gba_obj_covered(&v, 0, mask, covered, indices);
+	CHECK(b.y == 63 && b.h == 2 && indices[at + 3 * STEREO_W + 7] == 3 && indices[at + 4 * STEREO_W] == 5,
+		"stereo: the lower half of an odd 8-bit tile wraps to the start of sprite memory");
+	/* 2D aligns the first tile to 1022, with tile 992 to its right. */
+	put16(io, 0, 0x1300);
+	put16(oam, 2, 100 | (1 << 14));
+	vram[0x10000 + 992 * 32] = 9;
+	gba_obj_pixels(&v, want, mask, drew);
+	memset(indices, 0, sizeof indices);
+	b = gba_obj_covered(&v, 0, mask, covered, indices);
+	CHECK(b.x == 107 && b.w == 2 && b.h == 9 && indices[at + 8] == 9 && indices[at + 7 * STEREO_W + 7] == 3 && indices[at + 8 * STEREO_W + 8] == 5,
+		"stereo: 2D sprite columns and rows wrap independently");
+}
+
 /* Dialogue box (240 BG0 cells) and battle Custom screen (328 BG0/BG3 cells)
  * stay in 3D, while a full-screen result overlay (>= 400 cells) stays flat;
  * HUD sprites over flat cells stay flat, hidden bodies behind them drop out,
@@ -323,7 +353,8 @@ static void test_battle_contact(void) {
 	static uint8_t mask[STEREO_N];
 	GbaVideo v = { vram, oam, io, NULL };
 	StereoFlat flat;
-	StereoBodies bodies, banners;
+	StereoBodies bodies;
+	StereoObjects objects;
 	StereoBattle b;
 	memset(vram, 0, sizeof vram);
 	memset(io, 0, sizeof io);
@@ -348,7 +379,7 @@ static void test_battle_contact(void) {
 		put16(oam, 52 + i * 8, (1u << 12) | (2u << 10) | 16u);
 	}
 	CHECK(stereo_battle_read(&v, &b), "battle: contact test has a tilted floor");
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(bodies.n == 3 && !mask[82 * STEREO_W + 163], "battle: shadows stay on the floor, three bodies above");
 	for (int i = 0; i < bodies.n; ++i) {
 		const StereoBox *box = &bodies.box[i];
@@ -365,7 +396,7 @@ static void test_battle_contact(void) {
 	}
 	/* Without a matching shadow, retain the original projection. */
 	put16(oam, 48, 0x0200);
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(bodies.n == 3 && !bodies.box[0].ground, "battle: no shadow borrowed from the next row");
 
 	/* MegaMan on the left and a virus appearing on the right, before
@@ -380,9 +411,151 @@ static void test_battle_contact(void) {
 		put16(oam, at + 10, x | (1u << 14));
 		put16(oam, at + 12, (side << 12) | (2u << 10) | 16u);
 	}
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(bodies.n == 2 && bodies.box[0].ground == 108 && bodies.box[1].ground == 108,
 		"battle: both sides anchored at their shadows without HP digits");
+}
+
+static void battle_obj(unsigned n, unsigned x, unsigned y, unsigned size, unsigned bank, unsigned tile) {
+	put16(oam, n * 8, y);
+	put16(oam, n * 8 + 2, x | (size << 14));
+	put16(oam, n * 8 + 4, (bank << 12) | (2u << 10) | tile);
+}
+
+/* Issue #1218. Two tall enemies in one column, each assembled from
+ * several sprites. A head can overlap the other one's feet and HP. */
+static void test_battle_column(void) {
+	static uint8_t mask[STEREO_N], pal[0x400];
+	static uint32_t under[STEREO_W * STEREO_BATTLE_FLOOR_MAX], patch[STEREO_W * STEREO_BATTLE_PATCH_H];
+	GbaVideo v = { vram, oam, io, pal };
+	StereoFlat flat;
+	StereoBodies bodies;
+	StereoBattle b;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	put16(io, 0, 0x1640);
+	put16(io, 0x0A, 3);
+	put16(io, 0x0C, 2);
+	put16(pal, 0x200 + 17 * 2, 0x001F);
+	CHECK(stereo_battle_read(&v, &b), "battle: stacked enemies have a stage");
+	for (unsigned n = 0; n < GBA_OBJS; ++n) put16(oam, n * 8, 0x0200);
+	memset(vram + 0x10000, 0x21, 32 * 32);
+	memset(vram + 0x10400, 0x33, 32 * 8);
+	for (unsigned i = 0; i < 2; ++i) {
+		unsigned feet = 123 - 24 * i;
+		battle_obj(i, 196, feet | (1u << 14), 2, 14, 0);
+		battle_obj(2 + 3 * i, 204, (feet - 11) | (1u << 14), 2, 1, 0);
+		battle_obj(3 + 3 * i, 204, feet - 43, 2, 1, 8);
+		battle_obj(4 + 3 * i, 198, (feet - 48) | (1u << 14), 2, 1, 24);
+		battle_obj(8 + i, 203, (feet - 10) | (1u << 14), 2, 1, 32);
+	}
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &b.objects);
+	CHECK(bodies.n == 2, "battle: two tall viruses in one column (got %d)", bodies.n);
+	if (bodies.n != 2) return;
+	for (int i = 0; i < bodies.n; ++i) {
+		const StereoBox *box = &bodies.box[i];
+		CHECK(box->y0 == 75 - 24 * i && box->y1 == 139 - 24 * i && box->ground == 121 - 24 * i,
+			"battle: head to HP on its own row (%d..%d on %d)", box->y0, box->y1, box->ground);
+	}
+	stereo_battle_patch(&v, mask, &bodies, &b, patch, under);
+	/* The back enemy's plate at (210,100) masks the one in front.
+	 * Moving it must reveal the front enemy's own palette colour. */
+	CHECK(mask[100 * STEREO_W + 210] == (bodies.mark[1] | STEREO_PLATE_BIT), "battle: back HP covers the front body");
+	bool recovered = false;
+	for (int i = 0; i < b.patches; ++i) {
+		const StereoPatch *a = &b.patch[i];
+		CHECK(a->box.y1 - a->box.y0 <= STEREO_BATTLE_PATCH_H && a->left + a->box.x1 - a->box.x0 <= STEREO_W,
+			"battle: each hidden slice fits in the spare texture rows");
+		if (a->mark != bodies.mark[0] || a->box.x0 > 210 || a->box.x1 <= 210 || a->box.y0 > 100 || a->box.y1 <= 100) continue;
+		recovered = patch[(100 - a->box.y0) * STEREO_W + a->left + 210 - a->box.x0] == 0xFF0000FFu;
+	}
+	CHECK(recovered, "battle: moving the back HP reveals the covered enemy");
+	StereoBodyPlace pl[STEREO_PLACES];
+	int count;
+	stereo_battle_bodies(&bodies, &b, STEREO_BATTLE_PERSP, 10.0f, pl, &count);
+	CHECK(count == 4 + b.patches && pl[count - 1].mark == (bodies.mark[1] | STEREO_PLATE_BIT) &&
+		pl[count - 2].mark == (bodies.mark[0] | STEREO_PLATE_BIT) && pl[count - 1].scale == pl[0].scale &&
+		pl[count - 1].shift == pl[0].shift, "battle: both HP plates drawn last at their own depths");
+}
+
+/* During a shake a run of eight screen pixels can cross a tile boundary
+ * before the first obscured pixel. A flat window is no part of the floor. */
+static void test_battle_scroll(void) {
+	static uint8_t mask[STEREO_N], pal[0x400];
+	static uint32_t under[STEREO_W * STEREO_BATTLE_FLOOR_MAX];
+	GbaVideo v = { vram, oam, io, pal };
+	StereoBattle b;
+	StereoFlat flat;
+	StereoBodies bodies;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	put16(io, 0, 0x0700);
+	put16(io, 0x08, 28u << 8);
+	put16(io, 0x0A, (29u << 8) | 3u);
+	put16(io, 0x0C, (30u << 8) | 2u);
+	put16(io, 0x18, 3u);
+	memset(vram + 32, 0x11, 32);
+	put16(pal, 2, 0x03E0);
+	put16(vram, 28u * 0x800u + 9 * 64 + 4, 1);
+	put16(vram, 30u * 0x800u + 9 * 64 + 2, 1);
+	CHECK(stereo_battle_read(&v, &b), "battle: horizontal shake keeps the stage");
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &b.objects);
+	CHECK(mask[72 * STEREO_W + 16] == STEREO_HUD, "battle: HUD kept off the tilted surface without any sprites");
+	mask[72 * STEREO_W + 7] = STEREO_SPRITE;
+	stereo_battle_under(&v, &b, mask, under);
+	CHECK(under[7] == 0xFF00FF00u && !under[16], "battle: scrolled surface under a sprite and a window matches BG2");
+}
+
+/* Issues #1216 and #1218. An effect enclosing a Navi, an attack passing
+ * across him and a banner can all be in the same source rectangle. */
+static void test_battle_overlap(void) {
+	static uint8_t mask[STEREO_N];
+	GbaVideo v = { vram, oam, io, NULL };
+	StereoFlat flat;
+	StereoBodies bodies;
+	StereoObjects objects;
+	StereoBattle b;
+	memset(vram, 0, sizeof vram);
+	memset(io, 0, sizeof io);
+	put16(io, 0, 0x1640);
+	put16(io, 0x0A, 3);
+	put16(io, 0x0C, 2);
+	for (unsigned n = 0; n < GBA_OBJS; ++n) put16(oam, n * 8, 0x0200);
+	CHECK(stereo_battle_read(&v, &b), "battle: overlapping sprites on the stage");
+	memset(vram + 0x10000, 0x21, 32 * 16);
+	memset(vram + 0x10200, 0x33, 32 * 4);
+	/* One opaque tile in each quarter of the charge. The transparent
+	 * centres must not pick up a second copy of the Navi. */
+	memset(vram + 0x10400, 0x43, 32);
+	for (unsigned row = 0; row < 3; ++row) {
+		unsigned feet = 84 + 24 * row;
+		for (unsigned q = 0; q < 4; ++q)
+			battle_obj(q, 32 + 32 * (q & 1), feet - 50 + 32 * (q >> 1), 2, 4, 32);
+		battle_obj(4, 44, feet - 28, 2, 0, 0);
+		battle_obj(5, 44, feet - 4 + (1u << 14), 1, 0, 16);
+		stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
+		CHECK(bodies.n == 2, "battle: separate masks for charge and Navi on row %u", row);
+		if (bodies.n != 2) continue;
+		StereoBodyPlace a = stereo_battle_project(&bodies, &bodies.box[0], &b, STEREO_BATTLE_PERSP, 10.0f);
+		StereoBodyPlace m = stereo_battle_project(&bodies, &bodies.box[1], &b, STEREO_BATTLE_PERSP, 10.0f);
+		CHECK(a.shift == m.shift && a.scale == m.scale && bodies.box[1].ground == (int)feet,
+			"battle: charge shares the Navi's footing on row %u", row);
+		CHECK(mask[(feet - 18) * STEREO_W + 64] != mask[(feet - 18) * STEREO_W + 60],
+			"battle: only one owner of a charged pixel on row %u", row);
+	}
+	/* The back and front rows used to share one mark, and a banner
+	 * collapsed every row onto a single mark on the 3DS. */
+	for (unsigned n = 0; n < 6; ++n) put16(oam, n * 8, 0x0200);
+	battle_obj(0, 144, 72, 1, 3, 0);
+	battle_obj(1, 152, 64, 2, 2, 0);
+	battle_obj(2, 156, 80, 3, 1, 0);
+	put16(oam, 4, 0);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
+	CHECK(objects.banner && bodies.n == 2 && mask[82 * STEREO_W + 158] == STEREO_BANNER,
+		"battle: a banner wins over both enemies");
+	CHECK(mask[82 * STEREO_W + 164] == mask[70 * STEREO_W + 164] &&
+		mask[82 * STEREO_W + 164] != mask[82 * STEREO_W + 190],
+		"battle: OAM order wins on overlap, back and front have distinct masks");
 }
 
 /* Battle floor perspective: register read, BG1 cache (ignoring unused palette
@@ -431,17 +604,18 @@ static void test_battle_perspective(void) {
 	memset(vram + 0x10000 + 32, 0x43, 32 * 16);
 	put16(oam, 0, 64); put16(oam, 2, 100 | (1u << 14)); put16(oam, 4, 1u);
 	put16(oam, 8, 88); put16(oam, 10, 40 | (1u << 14)); put16(oam, 12, 1u | (2u << 10));
-	StereoBodies bodies, banners;
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
-	CHECK(banners.n == 1 && bodies.n == 1 && mask[66 * STEREO_W + 104] == 2 && mask[92 * STEREO_W + 44] == 1,
-		"battle: separates priority-0 banner (mask 2) from standing body (mask 1)");
+	StereoBodies bodies;
+	StereoObjects objects;
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
+	CHECK(objects.banner && bodies.n == 1 && mask[66 * STEREO_W + 104] == STEREO_BANNER && mask[92 * STEREO_W + 44] == bodies.mark[0],
+		"battle: separates priority-0 banner from standing body");
 	stereo_battle_under(&v, &b, mask, under);
 	for (int i = 0; i < STEREO_N; ++i) {
 		int x = i % STEREO_W, y = i / STEREO_W;
 		bool hole = (y >= 96 && y < 104 && x >= 120 && x < 128);
 		tags[i] = (y < STEREO_BATTLE_TOP || y >= STEREO_BATTLE_LIP || hole) ? 0xD8000000u : 0xA8000000u;
 		pic[i] = mask[i] ? 0xFF00FFFFu : (hole ? 0xFF00FF00u : 0xFF0000CCu);
-		part[i] = mask[i] == 2 ? STEREO_BANNER : mask[i] == 1 ? STEREO_SPRITE : STEREO_MAP;
+		part[i] = mask[i];
 	}
 	StereoFloorSrc fs = { pic, tags, mask, under, NULL, floor_px, NULL, STEREO_W, STEREO_FMT_ABGR8888 };
 	stereo_battle_floor(&b, &fs);
@@ -450,7 +624,7 @@ static void test_battle_perspective(void) {
 	CHECK(floor_px[(92 - b.y_top) * STEREO_W + 80] == 0xFF0000CCu, "battle: unmasked panel keeps live frame pixel");
 	/* Body projection: back-row Navi, front-row Navi + hovering chip stack directly above it */
 	StereoBodies tb = { 3, { { 40, 56, 72, 92 }, { 40, 100, 72, 138 }, { 48, 82, 64, 98 } } };
-	StereoBodyPlace pl[STEREO_BODIES];
+	StereoBodyPlace pl[STEREO_PLACES];
 	int nb = 0;
 	stereo_battle_bodies(&tb, &b, STEREO_BATTLE_PERSP, 10.0f, pl, &nb);
 	CHECK(nb == 3 && pl[0].y1 == 92 && pl[0].scale < pl[1].scale, "battle: bodies sorted back-to-front with foreshortened scale");
@@ -475,42 +649,46 @@ static void test_battle_perspective(void) {
 	put16(oam, 0, 18 | (1u << 14)); put16(oam, 2, 0 | (2u << 14)); put16(oam, 4, 1u | (2u << 10));   /* Emotion (0..32, 18..34) */
 	put16(oam, 8, 28); put16(oam, 10, 19 | (1u << 14)); put16(oam, 12, 1u | (2u << 10));             /* Chip (19..35, 28..44) */
 	put16(oam, 16, 46); put16(oam, 18, 9 | (2u << 14)); put16(oam, 20, 1u | (2u << 10));             /* MegaMan (9..41, 46..78) */
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
-	stereo_battle_patch(&v, &flat, &bodies, -40, &b, patch_abgr);
-	CHECK(b.patch_on && b.patch_box.x0 == 19 && b.patch_box.y0 == 28 && b.patch_box.y1 == 34 && patch_abgr[0] == 0xFF00FFFFu,
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
+	b.objects = objects;
+	stereo_battle_patch(&v, mask, &bodies, &b, patch_abgr, under);
+	CHECK(b.patches == 1 && b.patch[0].box.x0 == 19 && b.patch[0].box.y0 == 28 && b.patch[0].box.y1 == 34 && patch_abgr[0] == 0xFF00FFFFu,
 		"battle: occluded top half of top-left chip stack reconstructed cleanly");
-	StereoBodyPlace p_patch = stereo_battle_project(&bodies, &b.patch_box, &b, STEREO_BATTLE_PERSP, 10.0f);
+	stereo_battle_bodies(&bodies, &b, STEREO_BATTLE_PERSP, 10.0f, pl, &nb);
+	StereoBodyPlace p_patch = { 0 };
+	for (int i = 0; i < nb; ++i)
+		if (pl[i].y0 == STEREO_BATTLE_PATCH_Y) p_patch = pl[i];
 	StereoBodyPlace p_chip = stereo_battle_project(&bodies, &bodies.box[0], &b, STEREO_BATTLE_PERSP, 10.0f);
 	CHECK(fabsf(p_patch.scale - p_chip.scale) < 0.001f && fabsf(p_patch.shift - p_chip.shift) < 0.001f,
 		"battle: reconstructed chip top shares exact projection with visible bottom");
 	/* Battle Result window (~436/600 BG3 cells) keeps 3D stage active behind it */
 	for (unsigned cy = 3; cy < 20; ++cy)
 		for (unsigned cx = 3; cx < 27; ++cx) put16(vram, 31u * 0x800u + (cy * 32u + cx) * 2u, 1u);
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(!flat.whole, "battle: Result window (408/600 cells) keeps 3D stage active around it");
-	/* Row 1 Shockwave crossing under Row 0 MegaMan stays separate by palette & parity */
+	/* Row 1 Shockwave crossing under Row 0 MegaMan stays separate by object */
 	for (unsigned i = 0; i < 1024; ++i) put16(vram, 31u * 0x800u + i * 2u, 0u);
 	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
-	/* OAM 0: Shockwave (12..44, 72..120, pal 2, middle row 1 -> parity 1, mask 3) */
+	/* OAM 0: Shockwave (12..44, 72..120, pal 2, middle row) */
 	put16(oam, 0, 72); put16(oam, 2, 12 | (2u << 14)); put16(oam, 4, 1u | (2u << 10) | (2u << 12));
 	put16(oam, 8, 104 | (1u << 14)); put16(oam, 10, 12 | (2u << 14)); put16(oam, 12, 1u | (2u << 10) | (2u << 12));
-	/* OAM 2: MegaMan (9..41, 46..94, pal 0, back row 0 -> parity 0, mask 1) */
+	/* OAM 2: MegaMan (9..41, 46..94, pal 0, back row) */
 	put16(oam, 16, 46); put16(oam, 18, 9 | (2u << 14)); put16(oam, 20, 1u | (2u << 10));
 	put16(oam, 24, 78); put16(oam, 26, 9 | (1u << 14)); put16(oam, 28, 1u | (2u << 10));
 	/* OAM 4: Mettaur (134..150, 88..120, pal 1) + OAM 5: HP "40" (116..148, 108..124, pal 14) */
 	put16(oam, 32, 88 | (2u << 14)); put16(oam, 34, 134 | (2u << 14)); put16(oam, 36, 1u | (2u << 10) | (1u << 12));
 	put16(oam, 40, 108 | (1u << 14)); put16(oam, 42, 116 | (2u << 14)); put16(oam, 44, 1u | (2u << 10) | (14u << 12));
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(bodies.n == 3, "battle: Shockwave, MegaMan, and Mettaur+HP form 3 separate bodies (got %d)", bodies.n);
-	CHECK(mask[80 * STEREO_W + 20] == 3 && mask[56 * STEREO_W + 20] == 1,
-		"battle: overlapping Shockwave gets odd-row mask 3, MegaMan keeps even-row mask 1");
+	CHECK(mask[80 * STEREO_W + 20] != mask[56 * STEREO_W + 20],
+		"battle: overlapping Shockwave and MegaMan have separate masks");
 	int sw_i = -1, mm_i = -1;
 	for (int i = 0; i < bodies.n; ++i) {
 		if (bodies.box[i].y1 == 120 && bodies.box[i].x0 == 12) sw_i = i;
 		if (bodies.box[i].y1 == 94 && bodies.box[i].x0 == 9) mm_i = i;
 	}
-	CHECK(sw_i >= 0 && mm_i >= 0 && bodies.parity[sw_i] == 1 && bodies.parity[mm_i] == 0,
-		"battle: Shockwave (y1=120) parity 1 and MegaMan (y1=94) parity 0 never merge");
+	CHECK(sw_i >= 0 && mm_i >= 0 && bodies.mark[sw_i] == mask[80 * STEREO_W + 20] && bodies.mark[mm_i] == mask[56 * STEREO_W + 20],
+		"battle: foreground Shockwave (y1=120) wins where it crosses MegaMan (y1=94)");
 	/* A Navi in stacked sprites of one bank stays one body, his HP plate at
 	 * his feet; three of a virus family in one column, each on its plate,
 	 * stay three (issue #1122: CircusMan cut in two, as his battle's OAM had
@@ -520,7 +698,7 @@ static void test_battle_perspective(void) {
 	put16(oam, 8, 68); put16(oam, 10, 147 | (2u << 14)); put16(oam, 12, 1u | (2u << 10) | (1u << 12));  /* body (147..179, 68..100) */
 	put16(oam, 16, 80); put16(oam, 18, 182 | (2u << 14)); put16(oam, 20, 1u | (2u << 10) | (1u << 12)); /* legs (182..214, 80..112) */
 	put16(oam, 24, 108 | (1u << 14)); put16(oam, 26, 164 | (2u << 14)); put16(oam, 28, 1u | (2u << 10) | (14u << 12));   /* HP plate (164..196, 108..124) */
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	CHECK(bodies.n == 1 && bodies.box[0].y0 == 46 && bodies.box[0].y1 == 124,
 		"battle: a Navi's stacked sprites and his HP plate are one body (got %d)", bodies.n);
 	for (unsigned n = 0; n < 128; ++n) put16(oam, n * 8, 0x0200);
@@ -529,13 +707,13 @@ static void test_battle_perspective(void) {
 		put16(oam, k * 16u, y); put16(oam, k * 16u + 2u, 118 | (2u << 14)); put16(oam, k * 16u + 4u, 1u | (2u << 10) | (2u << 12));
 		put16(oam, k * 16u + 8u, (y + 20u) | (1u << 14)); put16(oam, k * 16u + 10u, 116 | (2u << 14)); put16(oam, k * 16u + 12u, 1u | (2u << 10) | (14u << 12));
 	}
-	stereo_analyze(&v, -40, &flat, mask, &bodies, &banners);
+	stereo_analyze(&v, -40, &flat, mask, &bodies, &objects);
 	int rows[3] = { 0, 0, 0 };
 	for (int i = 0; i < bodies.n; ++i)
 		for (int k = 0; k < 3; ++k)
-			if (bodies.box[i].y0 == 64 + 24 * k && bodies.box[i].y1 == 100 + 24 * k) rows[k] = 1 + bodies.parity[i];
-	CHECK(bodies.n == 3 && rows[0] == 1 && rows[1] == 2 && rows[2] == 1,
-		"battle: three viruses of a family in one column, each on its plate, are three bodies, rows 0 and 2 even, 1 odd (got %d)", bodies.n);
+			if (bodies.box[i].y0 == 64 + 24 * k && bodies.box[i].y1 == 100 + 24 * k) rows[k] = bodies.mark[i];
+	CHECK(bodies.n == 3 && rows[0] && rows[1] && rows[2] && rows[0] != rows[1] && rows[1] != rows[2] && rows[0] != rows[2],
+		"battle: three viruses of a family in one column, each on its plate, have three distinct masks (got %d)", bodies.n);
 }
 
 int test_stereo(void) {
@@ -545,11 +723,15 @@ int test_stereo(void) {
 	test_rows();
 	test_depth();
 	test_sprites();
+	test_sprite_wrap();
 	test_overlays();
 	test_hp_corner();
 	test_battle_sky_and_jumper();
 	test_compose();
 	test_battle_perspective();
 	test_battle_contact();
+	test_battle_overlap();
+	test_battle_column();
+	test_battle_scroll();
 	return failures;
 }

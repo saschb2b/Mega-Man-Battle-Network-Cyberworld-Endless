@@ -83,6 +83,7 @@ static void keys_sound(uint32_t now, int was, int page) {
 }
 
 bool director_fork_shown(void) { return FK.up; }
+bool director_fork_visible(void) { return FK.up || FK.closing > 0; }
 
 int director_fork_page(void) { return FK.page; }
 
