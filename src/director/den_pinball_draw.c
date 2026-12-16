@@ -67,7 +67,7 @@ static void branch(int x, int y, int dir, int t) {
 
 static void bat(const DenPinball *p, int x, int y, int side, bool play) {
 	int lift = p->flip[side];
-	DenPoint tip = den_pin_tip(side, lift);
+	DenPinPoint tip = den_pin_tip(side, lift);
 	int a = side ? 240 - PIN_HINGE : PIN_HINGE;
 	int dx = (int)tip.x - a, dy = (int)tip.y - PIN_AXIS;
 	int u = x + a, v = y + PIN_AXIS;
@@ -178,7 +178,7 @@ static void score_posts(const DenGame *g, int x, int y) {
 }
 
 static void spring(const DenPinball *p, int x, int y, int side) {
-	DenPoint pos = den_pin_post(side);
+	DenPinPoint pos = den_pin_post(side);
 	int u = x + (int)pos.x, v = y + (int)pos.y;
 	int kick = p->kick[side], r = PIN_POST + kick / 6;
 	jewel(u, v + 2, r + 1, PINE);
@@ -205,7 +205,7 @@ static void roots(const DenGame *g, int x, int y) {
 		strip(u + 3 * d, y + PIN_AXIS - 21, d * 22, 16, 3, trunk);
 		strip(u + 3 * d, y + PIN_AXIS - 22, d * 22, 16, 0, gloss);
 		for (int n = i; n < PETALS; n += 2) {
-			DenPoint pt = den_pin_flower(g, n);
+			DenPinPoint pt = den_pin_flower(g, n);
 			int v = y + (int)pt.y;
 			SDL_Color light = p->lit & (1 << n) ? rgba(98, 155, 70, 255) : gloss;
 			strip(u, v + 16, d * 21, -16, 3, trunk);
@@ -277,7 +277,7 @@ static void field(const DenGame *g, int x, int y) {
 	}
 	gate(p, x, y, g->time);
 	for (int i = 0; i < PETALS; ++i) {
-		DenPoint pt = den_pin_flower(g, i);
+		DenPinPoint pt = den_pin_flower(g, i);
 		blossom(x + (int)pt.x, y + (int)pt.y, p->lit & (1 << i), p->flash[i], g->time + i * 12);
 	}
 }

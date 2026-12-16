@@ -46,9 +46,9 @@ enum {
 	PIN_FLIP = 5, PIN_LOST = 42, PIN_BLOOM = 60
 };
 enum { PIN_SERVE, PIN_CURL, PIN_FREE, PIN_DRAIN, PIN_GATE };
-typedef struct { float x, y; } DenPoint;
+typedef struct { float x, y; } DenPinPoint;
 typedef struct {
-	DenPoint pos, speed, anchor, trail[5];
+	DenPinPoint pos, speed, anchor, trail[5];
 	float scroll;
 	int mode, tick, balls, lit, gates, still, aim, flip[2], flash[PETALS], kick[2];
 	bool returned;
@@ -93,9 +93,9 @@ void den_story_start(DenGame *g);
 bool den_story_play(DenGame *g, uint32_t now, uint32_t held);
 void den_pin_start(DenGame *g);
 bool den_pin_play(DenGame *g, uint32_t now, uint32_t held);
-DenPoint den_pin_tip(int side, int lift);
-DenPoint den_pin_post(int side);
-DenPoint den_pin_flower(const DenGame *g, int index);
+DenPinPoint den_pin_tip(int side, int lift);
+DenPinPoint den_pin_post(int side);
+DenPinPoint den_pin_flower(const DenGame *g, int index);
 void den_pin_picture(const DenGame *g, int x, int y);
 void den_trip_start(DenGame *g);
 bool den_trip_play(DenGame *g, uint32_t now, uint32_t held);
