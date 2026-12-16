@@ -9,7 +9,10 @@ sources:
     resource: "CHANGELOG.md, Unreleased"
     title: "Changes since 0.28.0"
 ---
-<!-- On promotion, replace this line with the approved trailer poster and link. -->
+<p align="center">
+<a href="../clips/trailer.mp4"><img src="../clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 74-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
+</p>
+
 <h2 align="center">Home Away from Home.</h2>
 
 <p align="center">That Mettaur you played fetch with just landed the last hit on a guardian. Follow the new boardwalk through Lan's HP, bring 27 virus families home and pick a partner for your folder. Five friends have games to play by the pond. And when the rings of light clear, see who's coming on your next dive.</p>
