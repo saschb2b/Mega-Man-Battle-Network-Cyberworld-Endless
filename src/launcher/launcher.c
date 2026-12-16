@@ -5,7 +5,7 @@
  * its ROM is in, then the cartridge with its label; PLAY the moment BN6
  * is in. A start shows it where it is wanted (no BN6, the first start, an
  * extra ROM gone since the last; --launcher open, Android's ROMs
- * shortcut); the title's R brings it back over the game, to add BN5. The
+ * shortcut); the title's R brings it back over the game, to add ROMs. The
  * ROMs come from the system's own chooser (pick.h), a file dropped on the
  * window, or the places the game looks; on a phone the folder chosen may
  * hold the saves a reinstall left there (mirror.h), which SAVES compares
@@ -123,13 +123,17 @@ static void report(RomScan *scan, bool automatic) {
 
 /* A phone's picker copies files before returning. Read them even if the
  * player brought only BN4 or BN5. Keep the provider's recovery advice. */
-static void reload(bool automatic, const char *reply) {
+static void reload(bool automatic, const PickResult *reply) {
 	RomScan scan = { .before = roms_shown_set(true) };
 	char msg[512] = "";
 	if (!reply && (L.kinds & PICK_FILES) && L.folder[0]) pick_look(msg, sizeof msg);
 	roms_reload(L.rom_dir, use_defaults, &scan);
 	L.looked_at = L.t;
-	const char *said = reply ? reply : msg;
+	const char *said = reply ? reply->text : msg;
+	if (reply && reply->status == 2) {
+		scan.rejected = 1;
+		snprintf(scan.problem, sizeof scan.problem, "%.*s", (int)sizeof scan.problem - 1, said);
+	}
 	if (*said && scan.before == roms_shown_set(true)) {
 		if (!automatic || !L.note[0]) say(said, NOTE_BAD);
 	} else report(&scan, automatic);
@@ -155,7 +159,7 @@ static void picked(void) {
 		report(&scan, false);
 		return;
 	}
-	reload(false, r.text);
+	reload(false, &r);
 	/* A folder newly chosen may hold a previous installation's saves. */
 	char was[sizeof L.folder];
 	snprintf(was, sizeof was, "%s", L.folder);
@@ -380,13 +384,16 @@ static void clear(void) {
 	snprintf(L.rom_dir, sizeof L.rom_dir, "%s", start_rom_dir);
 }
 
-bool launcher_start(int mode, const char *rom_dir, void (*begin)(void)) {
+bool launcher_start(int mode, const char *rom_dir, bool defaults, void (*begin)(void)) {
 	if (rom_dir) snprintf(start_rom_dir, sizeof start_rom_dir, "%s", rom_dir);
 	else snprintf(start_rom_dir, sizeof start_rom_dir, "%s/rom", g_data_dir);
-	use_defaults = rom_dir == NULL;
-	if (mode == LAUNCHER_OFF) return false;
+	use_defaults = defaults;
+	/* Turning off the chooser still allows desktop discovery. Explicit
+	 * ROM arguments and ordinary headless runs keep their own sources. */
+	if (mode == LAUNCHER_OFF && !defaults) return false;
 	clear();
 	reload(true, NULL);
+	if (mode == LAUNCHER_OFF) return false;
 	RomRecord now = roms_record_now(), last = roms_record_read();
 	unsigned gone = 0;
 	bool changed = false;

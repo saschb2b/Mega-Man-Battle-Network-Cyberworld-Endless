@@ -15,7 +15,7 @@
 enum { PICK_FILE = 1, PICK_FOLDER = 2, PICK_FILES = 4 };
 
 typedef struct {
-	int status;        /* 1 chosen, -1 cancelled or failed */
+	int status;        /* 1 chosen, 2 partial (text explains), -1 cancelled, -2 failed */
 	bool path;         /* `text` is the file chosen (a desktop's, an import's), else what a phone's look found */
 	char text[1024];
 } PickResult;

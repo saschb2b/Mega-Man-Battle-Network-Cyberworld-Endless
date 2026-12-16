@@ -518,7 +518,8 @@ static void game_begin(void) {
  * scene; -1 to go on, else the exit code of a tool that ran */
 static int game_start(const Options *o, bool rom_ok, const char *msg) {
 	opts = *o;
-	if (launcher_start(o->launcher, o->rom_dir, game_begin)) return -1;
+	bool defaults = DESKTOP && !o->rom_dir && !o->rom_file && (!o->headless || o->launcher == LAUNCHER_OPEN);
+	if (launcher_start(o->launcher, o->rom_dir, defaults, game_begin)) return -1;
 	if (!rom_ok && !R.data) {
 		fprintf(stderr, "%s\n", msg);
 		error_show(msg);

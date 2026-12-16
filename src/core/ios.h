@@ -23,7 +23,7 @@ enum { IOS_PICK_FOLDER, IOS_PICK_FILES };
  * checked by their SHA-1, alone are copied into `dir` (as bn6g.gba,
  * bn5c.gba). Returns at once: ios_pick_result says how it went. */
 void ios_pick_roms(void *window, const char *dir, int what);
-/* 1 once a pick has been looked over (then 0 again), -1 when it was
+/* 1 once a pick has been looked over, 2 for mixed files, -1 when it was
  * cancelled or failed (then 0 again), 0 otherwise. `msg` gets what the
  * pick found, and why each .gba was refused; "" when it has nothing to say. */
 int ios_pick_result(char *msg, size_t msglen);

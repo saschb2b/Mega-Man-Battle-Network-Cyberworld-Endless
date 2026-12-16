@@ -29,7 +29,7 @@ Not AltStore PAL, the EU's App Marketplace edition: it installs only apps Apple 
 
 ## ROMs and saves
 
-The app opens only the `.gba` files of the folder picked (and of the folders directly in it), copies BN6's and, if they are there, BN5's and BN4's in, each checked by its SHA-1, and names every other `.gba` with why it was refused. It looks in the folder again at each start, so BN5 or BN4 put there later comes in by itself. A file in iCloud Drive that is not on the phone yet is downloaded first; in a big folder, download BN6's in Files beforehand. **FILES INSTEAD** picks the files themselves, several at once. Or put the ROMs in Files, **On My iPhone › Cyberworld**, under any file name.
+The app opens only the `.gba` files of the folder picked (and of the folders directly in it), copies BN6's and, if they are there, BN5's and BN4's in, each checked by its SHA-1, and names every other `.gba` with why it was refused. It looks in the folder again at each start, so BN5 or BN4 put there later comes in by itself. A file in iCloud Drive that is not on the phone yet is downloaded first; in a big folder, download BN6's in Files beforehand. **ADD FILES** picks the files themselves, several at once. Or put the ROMs in Files, **On My iPhone › Cyberworld**, under any file name.
 
 **On My iPhone › Cyberworld** is the app's own folder: it holds the ROMs' copies, the saves, `settings.ini`, `keys.ini` and `touch.ini`, and the saves can be copied off there. Deleting the app deletes it. So the game keeps a copy of the saves, `cyberworld-endless.cwsave`, in the ROM folder or in a folder chosen with **SAVES › FILE › Folder**. After a reinstall, choose that folder again and the game offers the copy back ([[Saves]]).
 

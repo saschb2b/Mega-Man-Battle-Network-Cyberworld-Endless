@@ -9,9 +9,10 @@ Thanks to Capcom for Mega Man Battle Network, to endrift and the mGBA
 contributors for the core, and to the [bn6f disassembly](https://github.com/dism-exe/bn6f)
 for its map of the game's data.
 
-Copy your own **Mega Man Battle Network 6: Cybeast Gregar (USA)** `.gba`
-into `ports/cyberworld/rom/`. The file name does not matter; the game
-checks the contents. Nothing from the game is included in this port.
+Keep your own **Mega Man Battle Network 6: Cybeast Gregar (USA)** in
+the `gba` folder beside `ports`, or copy it to `ports/cyberworld/rom/`.
+The game checks both for BN6 and the optional BN5 Team Colonel and BN4
+Red Sun (USA). Use a `.gba` or one game per ZIP. File names do not matter. Nothing from the game is included in this port.
 
 Saves go to `ports/cyberworld/savedata/`.
 

@@ -9,7 +9,7 @@ infobox:
   Kind: Handheld
   File: `cyberworld-endless-portmaster.zip`
   Needs: A firmware that runs PortMaster: AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and others
-  ROMs: `ports/cyberworld/rom/`
+  ROMs: `ports/cyberworld/rom/` or `gba/`
   Saves: `ports/cyberworld/savedata/`
   Online: All of it
   Updates: Installs them itself
@@ -21,14 +21,14 @@ The **PortMaster** port of Cyberworld Endless is for a handheld whose firmware r
 
 1. Download `cyberworld-endless-portmaster.zip` from the [download page](site:download/) and unpack it.
 2. Copy `cyberworld/` and `Cyberworld Endless.sh` into the handheld's `ports` folder, where PortMaster keeps its ports (on ROCKNIX, for one: `/storage/roms/ports/`).
-3. Copy the ROM into `ports/cyberworld/rom/`. The file name does not matter; the game checks the contents. BN5's and BN4's go beside it.
+3. Leave the ROMs in the `gba` folder beside `ports` or copy them into `ports/cyberworld/rom/`. The game checks both folders, starting with its own. File names do not matter.
 4. Refresh the game list and start **Cyberworld Endless**.
 
 The first start records the game's boot once, which takes a few seconds. After that the game starts straight away.
 
 ## ROMs and saves
 
-There is no [[ROMs_screen|ROMs screen]] here: the ROMs are the files in `ports/cyberworld/rom/`. The [[Saves|saves]] go to `ports/cyberworld/savedata/`, `settings.ini` is in `ports/cyberworld/`, and the last start's output is in `ports/cyberworld/log.txt`.
+There is no [[ROMs_screen|ROMs screen]] here. The game looks for ROMs at startup. The [[Saves|saves]] go to `ports/cyberworld/savedata/`, `settings.ini` is in `ports/cyberworld/`, and the last start's output is in `ports/cyberworld/log.txt`.
 
 ## Differences
 
@@ -50,3 +50,4 @@ The [[Anonymous_statistics|anonymous statistics]] are asked for only where the f
 - {{v|0.5.0}}: built for an older glibc than ArkOS, AmberELEC, muOS or Knulli have, where it had needed ROCKNIX's, and laid out as PortMaster's own ports are.
 - {{v|0.7.0}}: named for every firmware that runs PortMaster; the file is `cyberworld-endless-portmaster.zip`.
 - {{v|0.22.0}}: the port updates itself.
+- {{v|0.29.0}}: The port also checks the `gba` folder next to `ports`.

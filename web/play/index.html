@@ -91,9 +91,10 @@
 				<p id="status">Loading…</p>
 				<div class="actions">
 					<button id="play" class="go" type="button" hidden>Play</button>
-					<label id="pick" class="go" hidden><input id="rom" type="file" accept=".gba,application/octet-stream" multiple><span>Choose ROMs</span></label>
+					<label id="pick" class="go" hidden><input id="rom" type="file" accept=".gba,.zip,application/zip,application/octet-stream" multiple><span>Choose ROMs</span></label>
+					<label id="pick-folder" class="go secondary" hidden><input id="folder" type="file" webkitdirectory multiple><span>Add folder</span></label>
 				</div>
-				<p class="fine">Your <code>.gba</code> files stay in this browser.</p>
+				<p class="fine">Choose <code>.gba</code> files or one game per <code>.zip</code>. Your ROMs stay in this browser.</p>
 			</section>
 		</div>
 		<p id="hints" class="hints" aria-hidden="true"></p>

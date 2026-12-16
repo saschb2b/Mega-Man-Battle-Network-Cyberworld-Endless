@@ -31,7 +31,7 @@ hatnote: ROMのファイルそのものについては[[ROMs]]へ。ソースか
 | 機種 | ファイル | ROM | ちがい |
 | --- | --- | --- | --- |
 | [[Steam_Deck]] | `cyberworld-endless.flatpak` | EmuDeck・RetroDECKのフォルダ、またはダウンロードフォルダ | コマンド1行でSteamに追加。ゲームモードでは5倍 |
-| [[PortMaster]]対応の携帯ゲーム機（AmberELEC、ArkOS、Knulli、muOS、ROCKNIXなど） | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` | 全画面。自分でアップデート |
+| [[PortMaster]]対応の携帯ゲーム機（AmberELEC、ArkOS、Knulli、muOS、ROCKNIXなど） | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` または `gba/` | 全画面。自分でアップデート |
 | [[New_3DS]]、New 3DS LL、New 2DS LL（Luma3DS） | `cyberworld-endless.cia`（FBIでQRコードから入れるHOMEメニューのタイトル）か、Homebrew Launcher用の`cyberworld-endless.3dsx` | `sdmc:/3ds/cyberworld-endless/rom/` | 下画面がPET。立体視。[[NetBattles|ネットバトル]]なし |
 | [[Nintendo_Switch]]（Atmosphère） | `cyberworld-endless.nro` | `sdmc:/switch/cyberworld-endless/rom/` | ゲームの上で開いたHomebrew Menuから起動 |
 | [[PS_Vita]]、PS TV（HENkakuかh-encore） | `cyberworld-endless.vpk` | `ux0:data/cyberworld-endless/rom/` | 閉じるとその場で終了 |

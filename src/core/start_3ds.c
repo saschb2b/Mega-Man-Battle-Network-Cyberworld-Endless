@@ -157,20 +157,19 @@ _Static_assert(XROM_COUNT == 2, "a third extra ROM: model the 3DS's heap with it
 
 /* A cartridge in a .gba or a zip, as for BN6. Keep the first match for
  * the log, even if none of the candidates passes the full check. */
-static bool xrom_in(const char *dir, int xrom, bool load, char *first, size_t n) {
+static void xrom_in(const char *dir, int xrom, char *first, size_t n) {
 	DIR *d = opendir(dir);
 	struct dirent *e;
 	while (d && !XR[xrom].data && (e = readdir(d))) {
 		if (!rom_file_ours(e->d_name)) continue;
-		char path[700];
+		char path[sizeof R.path];
 		uint8_t head[0xB0];
-		snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
+		if (snprintf(path, sizeof path, "%s/%s", dir, e->d_name) >= (int)sizeof path) continue;
 		if (rom_file_head(path, head, sizeof head) != ROM_SIZE || xrom_of_code((const char *)head + 0xAC) != xrom) continue;
 		if (!first[0]) snprintf(first, n, "%s", path);
-		if (load) xrom_load(path);
+		xrom_load(path);
 	}
 	if (d) closedir(d);
-	return first[0] != 0;
 }
 
 /* ... each looked for beside BN6's ROM first, then in the 3DS's other ROM
@@ -183,12 +182,12 @@ static void extras_3ds(const char *const *places, size_t count) {
 	for (int x = 0; x < XROM_COUNT; ++x) {
 		if (!xrom_offered(x)) continue;
 		const char *tag = xrom_layout(x)->tag;
-		char first[700] = "";
+		char first[sizeof R.path] = "";
 		u64 t0 = osGetTime();
 		for (size_t i = 0; i <= count && !XR[x].data; ++i) {
 			const char *dir = i ? places[i - 1] : beside;
 			if (i && !strcmp(dir, beside)) continue;
-			xrom_in(dir, x, true, first, sizeof first);
+			xrom_in(dir, x, first, sizeof first);
 		}
 		char heap[120];
 		start_3ds_heap(heap, sizeof heap);

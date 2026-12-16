@@ -198,10 +198,11 @@ static void frame(const LauncherLayout *lay) {
 }
 
 /* the drop of a cartridge just in: from above, slowing; and its label's flash */
-static int drop(int slot, int *flash) {
+static int drop(int slot, int room, int *flash) {
 	int k = L.filled_at[slot] < 0 ? 99 : L.t - L.filled_at[slot];
 	*flash = k < 12 ? 200 - k * 16 : 0;
-	return k < 10 ? -(10 - k) * (10 - k) / 5 : 0;
+	int height = room < 20 ? room : 20;
+	return k < 10 && height > 0 ? -(10 - k) * (10 - k) * height / 100 : 0;
 }
 
 static void cartridge_or_spot(const LauncherLayout *lay, int slot) {
@@ -209,7 +210,10 @@ static void cartridge_or_spot(const LauncherLayout *lay, int slot) {
 	bool lit = L.focus == slot;
 	if (!r.w) return;
 	if (roms_have(slot)) {
-		int flash, dy = drop(slot, &flash);
+		/* The label stays inside its row, clear of the header and the
+		 * preceding cartridge's caption even in the smallest layout. */
+		int room = lay->upright && slot ? (lay->rows ? 2 : GAP) : r.y - lay->body.y - 1;
+		int flash, dy = drop(slot, room, &flash);
 		SDL_Rect at = { r.x, r.y + dy, r.w, r.h };
 		if (lit) art_cursor(r, L.t);
 		art_cartridge(slot, at, lay->size, flash);

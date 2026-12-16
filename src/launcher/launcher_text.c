@@ -8,21 +8,32 @@
 
 #include "pick.h"
 
+/* In LauncherWord order. */
 static const char *const words[] = {
-	[W_TITLE] = "ROMS", [W_NEEDED] = "NEEDED", [W_OPTIONAL] = "OPTIONAL", [W_READY] = "READY",
-	[W_CHOOSE_FILES] = "CHOOSE FILES", [W_FOLDER] = "ADD FOLDER", [W_FILES] = "ADD FILES",
-	[W_LOOK_AGAIN] = "SCAN AGAIN", [W_WAITING] = "WAITING",
-	[W_PLAY] = "PLAY", [W_DONE] = "DONE", [W_ADD] = "ADD", [W_BACK] = "BACK", [W_SCAN] = "SCAN",
-	[W_NO_MATCH] = "No new ROMs found. Check the USA versions above.",
-	[W_NO_FILES] = "No matching ROMs. Check the USA versions and use .gba or .zip files.",
-	[W_RESCAN] = "No new ROMs. Put .gba or .zip files in Downloads and scan again.",
-	[W_CANCELLED] = "Nothing selected. Your ROMs are unchanged.",
-	[W_FAILED] = "Could not open that selection. Try again.",
-	[W_UNPACK] = "Extract the .gba file first",
-	[W_NO_MEMBER] = "No .gba file in this zip",
-	[W_BAD_ZIP] = "Cannot open this zip. Extract the .gba first",
-	[W_UNREADABLE] = "Cannot read this file or folder",
-	[W_NOT_ROM] = "Choose a GBA ROM",
+	"ROMS",   /* W_TITLE */
+	"NEEDED",   /* W_NEEDED */
+	"OPTIONAL",   /* W_OPTIONAL */
+	"READY",   /* W_READY */
+	"CHOOSE FILES",   /* W_CHOOSE_FILES */
+	"ADD FOLDER",   /* W_FOLDER */
+	"ADD FILES",   /* W_FILES */
+	"SCAN AGAIN",   /* W_LOOK_AGAIN */
+	"WAITING",   /* W_WAITING */
+	"PLAY",   /* W_PLAY */
+	"DONE",   /* W_DONE */
+	"ADD",   /* W_ADD */
+	"BACK",   /* W_BACK */
+	"SCAN",   /* W_SCAN */
+	"No new ROMs found. Check the USA versions above.",   /* W_NO_MATCH */
+	"No matching ROMs. Check the USA versions and use .gba or .zip files.",   /* W_NO_FILES */
+	"No new ROMs. Put .gba or .zip files in Downloads and scan again.",   /* W_RESCAN */
+	"Nothing selected. Your ROMs are unchanged.",   /* W_CANCELLED */
+	"Could not open that selection. Try again.",   /* W_FAILED */
+	"Extract the .gba file first",   /* W_UNPACK */
+	"No .gba file in this zip",   /* W_NO_MEMBER */
+	"Cannot open this zip. Extract the .gba first",   /* W_BAD_ZIP */
+	"Cannot read this file or folder",   /* W_UNREADABLE */
+	"Choose a GBA ROM",   /* W_NOT_ROM */
 };
 _Static_assert(sizeof words / sizeof *words == W_COUNT, "a word for each LauncherWord");
 
@@ -81,7 +92,7 @@ void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t
 	list_of(missing, later, sizeof later);
 	if (from_title) snprintf(out, n, "Return to the title with %s.", with);
 	else if (!missing) snprintf(out, n, "All ROMs ready. Play with %s.", with);
-	else snprintf(out, n, "Play with %s. Add %s later in Options under ROMs.", with, later);
+	else snprintf(out, n, "Play with %s. Add %s later from the title under Options > Game > ROMs.", with, later);
 }
 
 void note_alt(unsigned kind, char *out, size_t n) {
@@ -111,6 +122,7 @@ void note_not_kept(unsigned lost, char *out, size_t n) {
 void note_refused(const char *file, const char *why, char *out, size_t n) {
 	/* The reason must fit even when the file has a long name. */
 	snprintf(out, n, "%s. %s", why, file);
+	if (n && *out >= 'a' && *out <= 'z') *out -= 'a' - 'A';
 }
 
 void note_problem(const char *why, int rejected, unsigned added, char *out, size_t n) {

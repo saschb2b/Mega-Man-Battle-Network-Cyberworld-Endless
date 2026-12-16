@@ -32,21 +32,22 @@ extern const Scene scene_title;
 extern const Scene scene_intro;   /* the start: the boot screen and the GitHub notice, then the title */
 extern const Scene scene_gallery;
 extern const Scene scene_emu;     /* the game itself, on the embedded core */
-extern const Scene scene_launcher; /* the ROMs before the game: two cartridges, PLAY (src/launcher/) */
+extern const Scene scene_launcher; /* the ROMs before the game: the cartridges and PLAY (src/launcher/) */
 extern const Scene scene_saves;    /* SAVES: export, import, Undo (src/saves/) */
 extern const Scene scene_rollbench; /* --dev rollbench: what a rollback would cost here (src/dev/rollbench.h) */
 extern const Scene scene_arena;    /* --dev arena: a Practice NetBattle on two linked cores (src/online/arena.h) */
 
 /* The launcher: at a start, shown where it is wanted (LAUNCHER_AUTO: no
- * BN6, the first start, BN5 gone since the last), always (LAUNCHER_OPEN) or
+ * BN6, the first start, a cartridge gone since the last), always (LAUNCHER_OPEN) or
  * never; true when it shows, `begin` starting the game at its PLAY.
- * `rom_dir` where copies are kept (NULL: the data folder's rom/) */
+ * `rom_dir` where copies are kept (NULL: the data folder's rom/),
+ * `defaults` also look in the desktop's usual library folders */
 enum { LAUNCHER_OFF, LAUNCHER_AUTO, LAUNCHER_OPEN };
-bool launcher_start(int mode, const char *rom_dir, void (*begin)(void));
+bool launcher_start(int mode, const char *rom_dir, bool defaults, void (*begin)(void));
 /* ... whether this build has it: the desktops and the phones, not the 3DS,
  * a PortMaster handheld or the browser (whose page chooses the ROMs) */
 bool launcher_here(void);
-/* ... over the title, to add BN5 or see the ROMs (its R); false where there is none */
+/* ... over the title, to add or see the ROMs (its R); false where there is none */
 bool launcher_open(void);
 /* A drop on the title brings up the ROMs screen with the files already checked. */
 bool launcher_title_drop(void);

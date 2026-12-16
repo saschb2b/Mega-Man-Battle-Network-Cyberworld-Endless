@@ -617,6 +617,37 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_offered(const char *code) { return code && strle
 /* ... and with ?dev=showbn4, the research ROMs offered for review, as --dev showbn4 */
 void cw_rom_research(void);
 EMSCRIPTEN_KEEPALIVE void cw_rom_research(void) { xrom_research = true; }
+
+/* A local HTTP server on the player's LAN may lack Web Crypto. */
+const char *cw_rom_digest(void);
+EMSCRIPTEN_KEEPALIVE const char *cw_rom_digest(void) {
+	static char hex[41];
+	uint8_t *data = malloc(ROM_SIZE);
+	hex[0] = 0;
+	if (data && rom_file_read("/tmp/cw-rom.gba", data, ROM_SIZE)) sha1_hex(data, ROM_SIZE, hex);
+	free(data);
+	return hex;
+}
+
+/* The page stages one archive in MEMFS. Only the verified .gba ever
+ * reaches IndexedDB. Use the same ZIP reader as a desktop selection. */
+int cw_rom_unpack(void);
+EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
+	const char *zip = "/tmp/cw-rom.zip";
+	uint8_t head[0xB0];
+	long size = rom_file_head(zip, head, sizeof head);
+	if (size == ROM_FILE_NONE) return 0;
+	if (size != ROM_SIZE) return -1;
+	uint8_t *data = malloc(ROM_SIZE);
+	bool ok = data && rom_file_read(zip, data, ROM_SIZE);
+	if (ok) {
+		FILE *out = fopen("/tmp/cw-rom.gba", "wb");
+		ok = out && fwrite(data, 1, ROM_SIZE, out) == ROM_SIZE;
+		if (out) ok = fclose(out) == 0 && ok;
+	}
+	free(data);
+	return ok ? 1 : -1;
+}
 #endif
 
 bool xrom_load(const char *path) {
@@ -687,9 +718,12 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 		snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
 		/* (a zip that holds no ROM, an archive among the downloads, is no near miss) */
 		char why[512];
-		uint8_t none[1];
+		uint8_t head[0xB0];
 		found = rom_load_file(path, why, sizeof why);
-		if (!found && rom_file_head(path, none, 0) != ROM_FILE_NONE) snprintf(last, sizeof last, "%s", why);
+		if (found) break;
+		long size = rom_file_head(path, head, sizeof head);
+		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code((const char *)head + 0xAC)))) continue;
+		snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);
 	if (!found && last[0]) snprintf(msg, msglen, "%s", last);

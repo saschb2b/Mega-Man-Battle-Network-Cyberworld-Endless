@@ -45,6 +45,7 @@ static void exec_line(const char *const argv[]) {
 /* Runs argv and waits. Keep every line for a multi-selection. */
 static bool run_lines(const char *const argv[], char *out, size_t outlen) {
 	int fd[2];
+	if (out) out[0] = 0;
 	if (out && pipe(fd) != 0) return false;
 	pid_t pid = fork();
 	if (pid < 0) {
@@ -59,18 +60,24 @@ static bool run_lines(const char *const argv[], char *out, size_t outlen) {
 		exec_line(argv);
 		_exit(127);
 	}
+	bool complete = true;
 	if (out) {
 		close(fd[1]);
 		size_t got = 0;
 		ssize_t r;
 		while (got + 1 < outlen && (r = read(fd[0], out + got, outlen - 1 - got)) > 0) got += (size_t)r;
+		if (got + 1 == outlen) {
+			char extra;
+			complete = read(fd[0], &extra, 1) == 0;
+		}
 		out[got] = 0;
 		while (got && out[got - 1] == '\n') out[--got] = 0;
 		close(fd[0]);
 	}
 	int status;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
-	return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	while (waitpid(pid, &status, 0) < 0)
+		if (errno != EINTR) return false;
+	return complete && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
 static bool run(const char *const argv[], char *out, size_t outlen) {
