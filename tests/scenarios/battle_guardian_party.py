@@ -22,4 +22,16 @@ MANY = {
         ('expect', 'guardianfought~version 0'),      # the solo's version, not two up
         ('expect', 'guardianhp=1600'),
     ]),
+    # (issue #1160: BN6 areas with two battle backdrops rolled one from each client's own RNG, so seats that reached
+    # the guardian door across different REROLL_FRAMES boundaries built different PartyCore hashes and split at PP_READY)
+    'backdrop-same': dict(
+        START='--data-dir {dir}/a --scene emu --seed 2 --net-biome 0 --run-depth 3 --dev quiet,partycore=2,partybot=1', STEPS=[
+            ('do', 'wait 150; mash A 300; by arena; wait 60; mash A 120; by arena; wait 5; hold AHEAD 90; wait 30; mash A 300'),
+            ('until', 'partyfield=2 seat 0', 4000),
+            ('keep', 'partyready'),
+            ('restart', '--data-dir {dir}/b --scene emu --seed 2 --net-biome 0 --run-depth 3 --dev quiet,partycore=2,partybot=1'),
+            ('do', 'wait 150; mash A 300; wait 300; by arena; wait 60; mash A 120; by arena; wait 5; hold AHEAD 90; wait 30; mash A 300'),
+            ('until', 'partyfield=2 seat 0', 4000),
+            ('same', 'partyready'),
+        ]),
 }

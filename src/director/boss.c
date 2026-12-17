@@ -328,6 +328,13 @@ static void fight_begin(void) {
 	B.fought_hp = ambush_hp(party_hp(pacing_clock_hp(fought, run.clock)));
 	if (emu_debug_on()) fprintf(stderr, "guardian %d: enemy id %#x, version %d, HP %d fought at %d\n", B.foe, e.foes[0].id, e.foes[0].version, own,
 		B.fought_hp);
+	/* (a shared dive's party on one field: pin the battle backdrop to the
+	 * layer's seed, as director_crew.c pins a crew's battle, so every seat
+	 * builds the same field regardless of its own RNG state, issue #1160) */
+	if (boss_party_fight && !e.backdrop_set && !e.map_backdrop) {
+		e.backdrop = biome_backdrop(e.biome, (int)(run.layer_seed & 1u));
+		e.backdrop_set = true;
+	}
 	B.fought = e;
 	/* (the shared dive's party on one field: its own core fights him,
 	 * party_play.c; else this one, his HP raised at his spawn: a fight after
