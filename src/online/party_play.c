@@ -816,6 +816,7 @@ void party_play_describe(FILE *f) {
 	}
 	if (!PP.core || PP.stage != PP_FIGHT) return;
 	fprintf(f, "partyfield %u seat %u\n", PP.b.n, viewer());
+	if (PP.mine_ready) fprintf(f, "partyready %016llx\n", (unsigned long long)PP.mine_ready);
 	party_core_looks_describe(PP.core, f);
 	party_core_hand_describe(PP.core, f);
 	custom_describe(f);
