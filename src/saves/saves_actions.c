@@ -148,7 +148,12 @@ static void import_file(void) {
 }
 
 static void continue_run(void) {
-	if (!load_run()) {
+	if (SV.here.checkpoints > 1) {
+		title_runs = true;
+		scene_set(&scene_title);
+		return;
+	}
+	if (!personal_resume(SV.here.run_slot)) {
 		saves_result(saves_no_continue());
 		return;
 	}

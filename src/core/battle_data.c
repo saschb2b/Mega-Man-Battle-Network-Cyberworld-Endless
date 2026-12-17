@@ -51,13 +51,18 @@ void battle_data_save(void) {
 	save_write_blob("run.data", DATA_MAGIC, &T, sizeof T);
 }
 
-void battle_data_begin(uint32_t seed) {
+bool battle_data_abandon(void) {
 	DataTally left;
-	if (read_tally(&left) && left.seed && left.seed != seed) {
-		fold(&left);
-		partner_record(&left.partner, PET_LEFT);
-		profile_save();
-	}
+	if (!read_tally(&left) || !left.seed) return false;
+	fold(&left);
+	partner_record(&left.partner, PET_LEFT);
+	return true;
+}
+
+void battle_data_begin(uint32_t seed) {
+	/* Only an unfinished start without a checkpoint can be left in the
+	 * free destination. Two different runs may use the very same seed. */
+	if (battle_data_abandon()) profile_save();
 	memset(&T, 0, sizeof T);
 	T.seed = seed;
 	partner_choose(profile.last_partner, profile.partner_code);

@@ -51,7 +51,7 @@ typedef enum {
 	OW_RUN, OW_HOLD_B, OW_ALWAYS, OW_RUN_HOLD_NOTE, OW_RUN_ALWAYS_NOTE,   /* ... its Run line (field_buttons.h) */
 	OW_REACH, OW_BN6, OW_WIDE, OW_REACH_BN6_NOTE, OW_REACH_WIDE_NOTE,   /* ... its A's reach line (field_buttons.h) */
 	OW_OP_HUD, OW_DETAILED, OW_OP_HUD_DETAILED_NOTE, OW_OP_HUD_SIMPLE_NOTE,   /* ... its Real-Op HUD line (field_buttons.h) */
-	OW_SAVES, OW_SAVES_NOTE, OW_ROMS, OW_ROMS_NOTE,   /* ... its Saves and ROMs lines on the title */
+	OW_RUNS, OW_RUNS_NOTE, OW_SAVES, OW_SAVES_NOTE, OW_ROMS, OW_ROMS_NOTE,   /* ... its Saves and ROMs lines on the title */
 	OW_COUNT
 } OptionsWord;
 const char *options_word(OptionsWord w);

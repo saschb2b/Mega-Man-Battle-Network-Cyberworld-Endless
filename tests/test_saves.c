@@ -38,7 +38,7 @@ Platform P;
 Rom R;
 XRom XR[XROM_COUNT];
 char g_data_dir[512];
-bool emu_resume_requested, title_menu;
+bool emu_resume_requested, title_menu, title_runs;
 const Scene scene_title = { .name = "title" };
 const Scene scene_intro = { .name = "intro" };
 const Scene scene_emu = { .name = "emu" };
@@ -73,7 +73,7 @@ void touch_release(void) { }
 void save_init(void) { }
 void rivals_load(void) { }
 void audio_sfx(Sfx effect) { (void)effect; }
-bool load_run(void) { return load_ok; }
+bool personal_resume(int slot) { return load_ok; }
 const NetAreaDef *net_area_def(int area) {
 	static const NetAreaDef def = { .name = "ACDC Area" };
 	(void)area;

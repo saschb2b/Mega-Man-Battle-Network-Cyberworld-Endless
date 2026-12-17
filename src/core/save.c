@@ -12,6 +12,7 @@
 #include "battle_data.h"
 #include "game.h"
 #include "loot.h"
+#include "meta.h"
 #include "platform.h"
 #include "run.h"
 #include "save_blob.h"
@@ -40,8 +41,11 @@ void save_slot(bool weekly) {
 bool save_slot_weekly(void) { return slot_weekly; }
 
 void save_path(char *out, size_t n, const char *name) {
-	bool own = slot_weekly && strncmp(name, "weekly", 6) != 0;
-	snprintf(out, n, "%s/savedata/%s%s", g_data_dir, own ? "weekly-" : "", name);
+	const char *prefix = "";
+	if (slot_weekly) {
+		if (strncmp(name, "weekly", 6)) prefix = "weekly-";
+	} else if (run_file(name)) prefix = run_prefix(profile.personal);
+	snprintf(out, n, "%s/savedata/%s%s", g_data_dir, prefix, name);
 }
 
 static uint32_t checksum(const void *p, size_t n) {
@@ -118,11 +122,13 @@ void profile_load(void) {
 	/* (the shelf's bytes held the virus families battled before: nothing
 	 * heard, the floor's count not begun) */
 	if (profile.shelf.kept != SHELF_KEPT) profile.shelf = (FolderShelf){ .kept = SHELF_KEPT };
+	if (profile.personal >= PERSONAL_RUNS) profile.personal = 0;
 	looks_profile_loaded();
 }
 
 void save_init(void) {
 	backup_recover(g_data_dir);
+	profile.personal = 0;
 	legacy_move_state();
 	profile_load();
 	if (!profile.music_volume) profile.music_volume = 9;
@@ -144,15 +150,6 @@ static bool read_run(Run *out) {
 	out->dark_taken = !run.side_kind && p < 18 && p % 3 <= 1 && run_dark_area(p / 3) == run.biome_order[p / 3];
 	run = keep;
 	return true;
-}
-
-bool save_exists(void) {
-	Run tmp;
-	if (read_run(&tmp)) return true;
-	Run keep = run;
-	bool old = legacy_load_run();
-	run = keep;
-	return old;
 }
 
 #define BATTLE_MAGIC 0x43574234u   /* "CWB4": the last two battles, loot.h (their families 128 bits a battle: BN4's from 64, the
@@ -207,6 +204,171 @@ bool load_run(void) {
 	load_battle();
 	battle_data_load(run.seed);
 	return true;
+}
+
+/* One personal profile. The fields the game reads still describe the
+ * selected run. Park just those fields on a switch, never a copy of the
+ * Library or of another shared unlock. */
+static RunNotes current_notes(void) {
+	return (RunNotes){
+		.library_run = profile.library_run, .library_new = (uint16_t)meta_library_new(),
+		.spin_run = profile.spin_run, .spin_colour = profile.spin_colour,
+		.duel_run = profile.duel_run, .duel_depth = profile.duel_depth, .duel_beat = profile.duel_beat,
+		.played_run = profile.played_run, .played_frames = profile.played_frames,
+		.recov_run = profile.recov_run, .recov_act = profile.recov_act,
+		.look_find_run = profile.look_find_run, .look_find = profile.look_find,
+		.seeded_run = profile.seeded_run, .seeded_on = profile.seeded_on, .run_open = profile.run_open
+	};
+}
+
+static void select_personal(int slot, bool fresh) {
+	int old = profile.personal;
+	if (slot == old && !fresh) return;
+	if (slot != old) profile.parked[old] = current_notes();
+	RunNotes n = fresh ? (RunNotes){ 0 } : profile.parked[slot];
+	int total = meta_library_count(-1);
+	profile.personal = (uint8_t)slot;
+	profile.library_run = n.library_run;
+	profile.library_start = (uint16_t)(total >= n.library_new ? total - n.library_new : 0);
+	profile.spin_run = n.spin_run;
+	profile.spin_colour = n.spin_colour;
+	profile.duel_run = n.duel_run;
+	profile.duel_depth = n.duel_depth;
+	profile.duel_beat = n.duel_beat;
+	profile.played_run = n.played_run;
+	profile.played_frames = n.played_frames;
+	profile.recov_run = n.recov_run;
+	profile.recov_act = n.recov_act;
+	profile.look_find_run = n.look_find_run;
+	profile.look_find = n.look_find;
+	profile.seeded_run = n.seeded_run;
+	profile.seeded_on = n.seeded_on;
+	profile.run_open = n.run_open;
+}
+
+static bool present(const char *name) {
+	char path[600];
+	save_path(path, sizeof path, name);
+	FILE *f = fopen(path, "rb");
+	if (!f) return errno != ENOENT;
+	fclose(f);
+	return true;
+}
+
+static bool occupied(void) { return present("run.sav") || present("run.state"); }
+
+/* A slot is reserved even if only half its checkpoint is readable.
+ * Inspect it at the title without loading its battle or partner data. */
+void personal_list(SavedRun slots[PERSONAL_RUNS]) {
+	save_queue_wait();
+	int old = profile.personal;
+	for (int k = 0; k < PERSONAL_RUNS; ++k) {
+		profile.personal = (uint8_t)k;
+		SavedRun *s = &slots[k];
+		*s = (SavedRun){ .occupied = occupied(), .recent = profile.recent[k] };
+		if (!s->occupied || (profile.removing & (1u << k)) || !peek_run(&s->run)) continue;
+		Run *r = &s->run;
+		if (r->depth <= 0 || r->biome < 0 || r->biome >= MAX_BIOMES || r->folder >= FOLDER_COUNT) continue;
+		RunNotes n = k == old ? current_notes() : profile.parked[k];
+		s->frames = n.played_run == r->seed ? n.played_frames : 0;
+		s->typed = n.seeded_on && n.seeded_run == r->seed;
+		s->place = emu_saved_place(r->seed, r->depth, &s->home, &s->area);
+		s->readable = present("run.state");
+	}
+	profile.personal = (uint8_t)old;
+}
+
+static void most_recent(void) {
+	uint32_t last = 0;
+	for (int k = 0; k < PERSONAL_RUNS; ++k)
+		if (profile.recent[k] > last) last = profile.recent[k];
+	profile.recent[profile.personal] = last + 1;
+}
+
+void personal_resumed(void) {
+	if (slot_weekly) return;
+	most_recent();
+	profile_save();
+}
+
+static bool can_select(int slot) {
+	save_queue_wait();
+	return !slot_weekly && slot >= 0 && slot < PERSONAL_RUNS && !backup_blocked();
+}
+
+bool personal_resume(int slot) {
+	if (!can_select(slot) || (profile.removing & (1u << slot))) return false;
+	int old = profile.personal;
+	profile.personal = (uint8_t)slot;
+	bool ok = load_run();
+	profile.personal = (uint8_t)old;
+	if (ok) select_personal(slot, false);
+	return ok;
+}
+
+static bool remove_file(const char *name) {
+	char file[600];
+	save_path(file, sizeof file, name);
+	return !remove(file) || errno == ENOENT;
+}
+
+/* Reusing a seed must not pick up an earlier trip's board, act note or
+ * pending online edits. Only the free destination's files are touched. */
+static bool clear_personal(bool abandon) {
+	for (int i = 0; i < SAVE_PROGRESS_NAMES; ++i) {
+		const char *file = save_progress_names[i];
+		if (!run_file(file)) continue;
+		if (!strcmp(file, "run.sav") || !strcmp(file, "run.state") || !strcmp(file, "run.data")) continue;
+		if (!remove_file(file)) return false;
+	}
+	if (!remove_file("run.pet")) return false;
+	return !abandon || (remove_file("run.data") && remove_file("run.state") && remove_file("run.sav"));
+}
+
+bool personal_start(int slot) {
+	if (!can_select(slot)) return false;
+	int old = profile.personal;
+	profile.personal = (uint8_t)slot;
+	bool ok = !occupied() && clear_personal(false);
+	profile.personal = (uint8_t)old;
+	if (!ok) return false;
+	if (slot == old && profile.run_open == RUN_OPEN) profile.gave_up = 1;
+	select_personal(slot, true);
+	profile.removing &= (uint8_t)~(1u << slot);
+	most_recent();
+	return true;
+}
+
+bool personal_abandon(int slot) {
+	if (!can_select(slot)) return false;
+	Profile previous = profile;
+	profile.personal = (uint8_t)slot;
+	bool found = occupied();
+	if (found && !(profile.removing & (1u << slot))) {
+		battle_data_abandon();
+		profile.removing |= (uint8_t)(1u << slot);
+		profile.gave_up = 1;
+		profile.recent[slot] = 0;
+		profile.parked[slot] = (RunNotes){ 0 };
+	}
+	profile.personal = previous.personal;
+	if (!found) return false;
+	if (slot == profile.personal) select_personal(slot, true);
+	/* A failed write leaves every file in place. If removal itself fails,
+	 * the marker makes a retry safe even across a restart. */
+	unsigned failures = save_write_failures();
+	bool saved = save_write_blob("profile.sav", PROFILE_MAGIC, &profile, sizeof profile);
+	save_queue_wait();
+	if (!saved || save_write_failures() != failures) { profile = previous; return false; }
+	profile.personal = (uint8_t)slot;
+	bool ok = clear_personal(true);
+	profile.personal = previous.personal;
+	if (ok) {
+		profile.removing &= (uint8_t)~(1u << slot);
+		profile_save();
+	}
+	platform_persist();
+	return ok;
 }
 
 void save_delete(void) {

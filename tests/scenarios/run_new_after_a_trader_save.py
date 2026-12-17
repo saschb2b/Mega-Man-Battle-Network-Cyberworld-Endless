@@ -40,8 +40,8 @@ STEPS = ARRIVE + [
     ('restart', '--scene title --dev bootplayed'),
     ('repeat', 'press START; wait 40', 'title=menu', 12),
     ('repeat', 'press UP; wait 10', 'cursor=new', 4),
-    ('repeat', 'press A; wait 40', 'title=confirm', 6),      # NEW GAME over the saved run asks
-    ('repeat', 'press LEFT; wait 10; press A; wait 40', 'scene=emu', 6),   # Yes
+    ('repeat', 'press A; wait 40', 'title=setup', 6),
+    ('repeat', 'press START; wait 60', 'scene=emu'),
     ('until', "place=Lan's Room", 2000),
     ('do', 'wait 40; mash A 460; wait 30'),                  # Dad's call paged
     FREE,

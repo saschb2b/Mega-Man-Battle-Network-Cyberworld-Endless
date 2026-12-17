@@ -121,6 +121,8 @@ static const char *const words[] = {
 	"Detailed",   /* OW_DETAILED */
 	"Real-Op chips show class, element, power and gauge cost",   /* OW_OP_HUD_DETAILED_NOTE */
 	"Clean Real-Op chip tabs with class colour, name, code and power",   /* OW_OP_HUD_SIMPLE_NOTE */
+	"Runs",   /* OW_RUNS */
+	"Resume a saved run or make room for a new one",   /* OW_RUNS_NOTE */
 	"Saves",   /* OW_SAVES */
 	"Export, import, or sync your saves across devices",   /* OW_SAVES_NOTE */
 	"ROMs",   /* OW_ROMS */

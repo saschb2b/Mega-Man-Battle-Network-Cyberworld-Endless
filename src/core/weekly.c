@@ -75,6 +75,9 @@ static uint32_t weekly_hash(uint32_t seed, int depth, int act, bool won, unsigne
  * Area's master follows the title's marks, run_new). */
 static void standard_profile(void) {
 	Profile p = profile;
+	p.personal = p.removing = p.gave_up = p.run_open = p.seeded_on = 0;
+	memset(p.recent, 0, sizeof p.recent);
+	memset(p.parked, 0, sizeof p.parked);
 	p.runs = p.best_depth = p.last_depth = p.bosses = p.viruses = p.secret_clears = p.nest_clears = 0;
 	p.first_guardian = p.first_area = p.area_before = p.guardian_before = 0;
 	p.threat_open = 0;
@@ -228,11 +231,6 @@ void weekly_leave(void) {
 	profile.sfx_volume = sfx;
 	audio_set_volume(music - 1, sfx - 1);
 	rivals_load();
-}
-
-bool weekly_normal_saved(void) {
-	weekly_leave();
-	return save_exists();
 }
 
 void weekly_started(const WeeklyStart *s) {

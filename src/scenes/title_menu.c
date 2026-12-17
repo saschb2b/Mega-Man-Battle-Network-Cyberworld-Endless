@@ -164,9 +164,11 @@ static void band(int x, int y, int half, int h, bool lit) {
 /* CONTINUE's PET count pill. Leave room inside the rim for descenders.
  * The small font fits even a ten-digit layer without moving the menu. */
 static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
-	if (!m->has_save || !m->saved_depth) return;
+	if (!m->has_save) return;
 	char buf[24];
 	if (m->dive) snprintf(buf, sizeof buf, "Dive L%d", m->saved_depth);
+	else if (m->count > 1) snprintf(buf, sizeof buf, "%d runs", m->count);
+	else if (!m->saved_depth) snprintf(buf, sizeof buf, "Runs");
 	else if (m->saved_home) snprintf(buf, sizeof buf, "Home");
 	else snprintf(buf, sizeof buf, "Layer %d", m->saved_depth);
 	int tw = look_text_width(buf);

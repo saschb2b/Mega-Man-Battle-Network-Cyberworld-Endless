@@ -542,8 +542,7 @@ bool director_start_run(void) {
 	dark_new_run(run.seed);
 	souls_new_run(run.seed);
 	runlog_tally_begin(run.seed);
-	/* a new run leaves the last one behind: CONTINUE is for runs that
-	 * have reached the net (one left so is no deletion to speak of) */
+	/* Only this run's board and dialogue state start over. */
 	off_board_forget();
 	forget_heard();
 	if (emu_debug_on()) {
@@ -567,8 +566,7 @@ bool director_start_run(void) {
 	director_start_noted();
 	/* (or one begun and quit before any save: no run to continue, and no
 	 * deletion either, session 74) */
-	bool abandoned = save_exists() || meta_run_was_open();
-	save_delete();
+	bool abandoned = meta_run_was_open();
 	/* the first layer, behind Lan's HP's portal, which the town's port
 	 * reaches (director_home.c) */
 	if (!new_layer(false)) return false;

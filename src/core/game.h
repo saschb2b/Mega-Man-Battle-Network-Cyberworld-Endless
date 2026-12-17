@@ -76,13 +76,14 @@ extern bool emu_start_at_home;    /* ... or at home before its first layer's act
 /* The saved run (peek_run's seed and depth) was saved at home, between
  * acts: the title's CONTINUE says "Home" (scene_emu.c, by the director's
  * act note). */
-bool emu_saved_home(uint32_t seed, int depth);
+const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
 extern bool title_summary;          /* the title opens on the finished run's summary */
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
+extern bool title_runs;             /* ... or the personal runs, from Options or an import */
 extern bool title_menu;             /* ... or on its menu (back from SAVES) */
 extern bool title_unloaded;         /* ... on its menu, saying CONTINUE's checkpoint did not load (issue #1000) */
 /* ... the title in a headless run's state, a fact a line: its step (start,
- * opening, menu, confirm, setup, summary, leaving), its menu's row (new,
+ * opening, menu, runs, setup, summary, leaving), its menu's row (new,
  * continue, options), the saved run's layer, the profile's runs, best and
  * marks, and the setup's lines where it is up: scene_title.c */
 void title_describe(FILE *f);

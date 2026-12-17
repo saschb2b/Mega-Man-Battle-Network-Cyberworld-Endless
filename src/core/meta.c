@@ -498,7 +498,8 @@ static bool was_open;
 bool meta_run_was_open(void) { return was_open; }
 
 void meta_run_begun(void) {
-	was_open = profile.run_open == RUN_OPEN;
+	was_open = profile.gave_up || profile.run_open == RUN_OPEN;
+	profile.gave_up = 0;
 	profile.run_open = RUN_OPEN;
 	battle_data_begin(run.seed);
 	/* (the Battle Lab, by a run left without its end: sent with no word but Dad's mail) */

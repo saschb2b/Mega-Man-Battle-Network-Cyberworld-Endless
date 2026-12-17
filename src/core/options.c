@@ -61,9 +61,10 @@ int options_lines(int kinds[LINES_MAX]) {
 		if (analytics_ask_here()) kinds[n++] = LINE_STATS;
 		if (update_here()) kinds[n++] = LINE_UPDATES;
 		if (discord_here()) kinds[n++] = LINE_DISCORD;
-		/* (in a run: the way to the title; on the title: Saves and ROMs) */
+		/* (in a run: the way to the title; on the title: Runs, Saves and ROMs) */
 		if (emu_title_offered()) kinds[n++] = LINE_TITLE;
 		else {
+			kinds[n++] = LINE_RUNS;
 			kinds[n++] = LINE_SAVES;
 #ifndef __3DS__
 			if (launcher_here()) kinds[n++] = LINE_ROMS;
@@ -379,6 +380,7 @@ static void leave_into(void) {
 static void choose(void) {
 	switch (options_line_kind()) {
 	case LINE_TITLE: ask(true); break;
+	case LINE_RUNS: title_runs = true; leave_into(); break;
 	case LINE_SAVES: if (saves_open()) leave_into(); break;
 	case LINE_ROMS: if (launcher_open()) leave_into(); break;
 	case LINE_CONTROLS: controls_open(); audio_sfx(SFX_SELECT); break;

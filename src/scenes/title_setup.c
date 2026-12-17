@@ -68,7 +68,7 @@ typedef struct {
 } SetupChoice;
 
 static struct {
-	bool shown;
+	bool shown, keeping;
 	int tab;
 	int at[TABS];    /* each page's cursor: a row's place, or the rows' count on the foot's button */
 	int top[TABS];   /* ... and its first row in sight */
@@ -174,7 +174,8 @@ static void show_partner(void) {
 	if (S.c.partner) anim_play(&S.pet, sprite_get(SPR_VIRUS, S.c.partner), 0);
 }
 
-void title_setup_open(void) {
+void title_setup_open(bool keeping) {
+	S.keeping = keeping;
 	S.shown = true;
 	S.t = 0;
 	meta_unlocks_unsaid();
@@ -444,6 +445,7 @@ static const char *run_note(int row, char *buf, size_t n, char shut[][SHUT_MAX],
 static const char *row_note(char *buf, size_t n, char shut[][SHUT_MAX], int *nshut) {
 	static const SetupWord feet[TABS] = { SW_NEXT_HELP_NOTE, SW_NEXT_EXTRAS_NOTE, SW_GO_NOTE };
 	int row = row_at();
+	if (row < 0 && S.keeping && S.tab == TAB_RUN) return setup_word(SW_KEEP_NOTE);
 	if (row < 0) return setup_word(feet[S.tab]);
 	if (S.tab == TAB_RUN) return run_note(row, buf, n, shut, nshut);
 	/* (and what else it changes: All *'s Program Advances; an extra's

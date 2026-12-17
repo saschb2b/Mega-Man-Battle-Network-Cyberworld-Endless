@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "channel.h"
+#include "run_files.h"
 
 /* Its name in a ROM folder, and a download's (a nightly's its own, so it
  * never writes over a release's copy: channel.h) */
@@ -33,7 +34,8 @@ typedef struct {
 	uint64_t stamp;      /* last progress write, seconds since 1970 (0: unknown) */
 	int files;
 	int runs, best;      /* the profile's runs and deepest layer (0, 0: none in it) */
-	int run_depth;       /* the layer of a run saved in it, 0 for none */
+	int run_depth;       /* the deepest personal checkpoint, 0 for none */
+	int checkpoints, run_slot, depths[PERSONAL_RUNS];   /* derived from the files, never trusted to the manifest */
 	uint32_t hash;       /* its files' (names and bytes): two with the same hold the same saves */
 	int format, run_area, run_act;
 	bool needs_bn5, has_profile, has_run, has_state;

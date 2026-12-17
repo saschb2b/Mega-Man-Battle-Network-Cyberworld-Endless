@@ -1,0 +1,131 @@
+/* The PET's RUNS page. One glance compares the checkpoints. The selected
+ * row's details and the guarded removal share the information page. */
+#include "title_runs.h"
+
+#include "controls_prompt.h"
+#include "guardians.h"
+#include "meta.h"
+#include "pet_panel.h"
+#include "pixfont.h"
+#include "rom.h"
+
+#define LEFT 7
+#define WIDTH (CORE_W - 2 * LEFT)
+#define RIGHT 222
+
+static void label(int x, int y, const char *s, SDL_Color c) {
+	pixfont_draw(x, y, s, c, LOOK_NAVY_LO, PIXFONT_LEFT, 1);
+}
+
+static void right(int x, int y, const char *s, SDL_Color c) {
+	pixfont_draw(x + RIGHT, y, s, c, LOOK_NAVY_LO, PIXFONT_RIGHT, 1);
+}
+
+static void highlight(int x, int y, int h) {
+	fill_rect(x + 12, y, WIDTH - 10, h, rgba(16, 110, 134, 255));
+	fill_rect(x + 12, y, WIDTH - 10, 1, LOOK_EDGE);
+	fill_rect(x + 12, y + h - 1, WIDTH - 10, 1, LOOK_EDGE);
+	look_cursor(x + 14, y + h / 2 - 4);
+}
+
+static const char *mode(const SavedRun *s) { return s->run.mode == RUN_SHORT ? "Short" : "Endless"; }
+
+static void identity(int x, int y, const SavedRun *s, int slot, bool on) {
+	char text[32];
+	snprintf(text, sizeof text, "%02d", slot + 1);
+	label(x + 26, y, text, on ? PET_GOLD : LOOK_EDGE_HI);
+	if (!s->readable) {
+		label(x + 44, y, "Unavailable", PET_GOLD);
+		return;
+	}
+	label(x + 44, y, mode(s), LOOK_TEXT);
+	label(x + 97, y, meta_folder(s->run.folder)->name, LOOK_TEXT);
+	snprintf(text, sizeof text, "Layer %d", s->run.depth);
+	if (pixfont_width(text, 1) > 66) snprintf(text, sizeof text, "L%d", s->run.depth);
+	right(x, y, text, LOOK_TEXT);
+}
+
+static void rows(const TitleRuns *l, int x, int y) {
+	char text[32];
+	fill_rect(x + 12, y + 23, WIDTH - 10, 14, LOOK_NAVY_LO);
+	label(x + 26, y + 26, "#", LOOK_EDGE_HI);
+	label(x + 44, y + 26, "NET", LOOK_EDGE_HI);
+	label(x + 97, y + 26, "START FOLDER", LOOK_EDGE_HI);
+	snprintf(text, sizeof text, "%d/%d SAVED", l->count, PERSONAL_RUNS);
+	right(x, y + 26, text, LOOK_GREEN_HI);
+	int n = l->count + (l->free_slot >= 0);
+	for (int i = 0; i < n; ++i) {
+		int top = y + RUNS_ROW_Y + i * RUNS_ROW_H;
+		if (i == l->at) highlight(x, top, RUNS_ROW_H);
+		else if (i & 1) fill_rect(x + 12, top, WIDTH - 10, RUNS_ROW_H, rgba(12, 73, 97, 255));
+		if (i == l->count) {
+			label(x + 28, top + 6, "+", PET_GOLD);
+			label(x + 44, top + 6, "New run", LOOK_GREEN_HI);
+			snprintf(text, sizeof text, "%d free", PERSONAL_RUNS - l->count);
+			right(x, top + 6, text, LOOK_EDGE_HI);
+		} else identity(x, top + 6, &l->slots[l->order[i]], l->order[i], i == l->at);
+	}
+}
+
+static void actions(const TitleRuns *l, int x, int y, const SavedRun *s) {
+	fill_rect(x + 12, y + 23, WIDTH - 10, 14, LOOK_NAVY_LO);
+	identity(x, y + 26, s, l->order[l->at], true);
+	highlight(x, y + RUNS_ROW_Y + l->action * 26 + 2, 22);
+	label(x + 28, y + RUNS_ROW_Y + 9, "Back to runs", LOOK_TEXT);
+	label(x + 28, y + RUNS_ROW_Y + 35, s->readable ? "Abandon run" : "Remove unreadable run", PET_GOLD);
+}
+
+static void ask(const TitleRuns *l, const SavedRun *s, int x, int y) {
+	char text[80];
+	if (s->readable) snprintf(text, sizeof text, "Abandon %s at Layer %d?", mode(s), s->run.depth);
+	else snprintf(text, sizeof text, "Remove unreadable run %02d?", l->order[l->at] + 1);
+	pixfont_draw(x + 20, y + 117, text, LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	pixfont_draw(x + 20, y + 128, "This permanently erases the run.", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	pixfont_draw(x + 83, y + RUNS_ANSWER_Y, "Yes", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	pixfont_draw(x + 148, y + RUNS_ANSWER_Y, "No", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	look_choice(x + (l->yes ? 70 : 135), y + RUNS_ANSWER_Y - 2);
+}
+
+static const char *note(const TitleRuns *l, const SavedRun *s) {
+	if (l->page == RUNS_MANAGE) return l->action ? "Permanently remove this run.|Other runs and unlocks stay saved." : "Keep this run and return to the list.";
+	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage and try again.";
+	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run or open Manage.|Your runs are still saved.";
+	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your other runs and unlocks are safe.";
+	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears here at its first save.";
+	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|You can still play your other runs.";
+	return NULL;
+}
+
+static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
+	int x = page.x + 6, y = page.y + 2;
+	const char *message = note(l, s);
+	if (message) {
+		control_info(message, x, y - 1, page.w - 12, 3);
+		return;
+	}
+	const NetAreaDef *a = net_area_def(s->area);
+	const char *area = s->home ? "Home" : a && a->short_name ? a->short_name : guardian_area_original_short(s->run.biome);
+	unsigned minutes = s->frames / 3600u;
+	char text[80];
+	snprintf(text, sizeof text, "%s    /    Threat %d    /    %u:%02u", area, s->run.threat, minutes / 60, minutes % 60);
+	pixfont_draw(x, y, text, LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	pixfont_draw(x, y + 12, s->place ? s->place : "From the last save", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+	if (s->typed) snprintf(text, sizeof text, "Seed %08X    No records", (unsigned)s->run.seed);
+	else snprintf(text, sizeof text, "%s", l->order[l->at] == l->latest ? "Last played" : "Resume this run");
+	pixfont_draw(x, y + 24, text, LOOK_GREEN_LO, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+}
+
+void title_runs_draw(const TitleRuns *l, int x, int y) {
+	const SavedRun *s = &l->slots[l->order[l->at]];
+	pet_panel_draw(x, y, l->page == RUNS_LIST ? "RUNS" : "MANAGE RUN");
+	if (l->page == RUNS_LIST && s->occupied)
+		control_hint(x + 230 - control_hint_width(BTN_START, "MANAGE"), y + 1, BTN_START, "MANAGE");
+	look_window(x + LEFT, y + 18, WIDTH, 84, 0, false);
+	if (l->page == RUNS_LIST) rows(l, x, y);
+	else actions(l, x, y, s);
+	SDL_Rect page = look_info(x + LEFT, y + 105, WIDTH, 49, l->page == RUNS_ASK ? "CONFIRM" : "INFORMATION");
+	fill_rect(page.x + 1, page.y + 1, page.w - 2, page.h - 1, LOOK_PAGE);
+	if (l->page == RUNS_ASK) ask(l, s, x, y);
+	else details(l, s, page);
+	look_fade_in(x, y, CORE_W, CORE_H, l->frame);
+}

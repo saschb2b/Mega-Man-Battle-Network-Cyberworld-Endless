@@ -18,7 +18,7 @@
 void title_setup_reset(void);
 /* Opens it on the last run's choices, the cursor on what the last run
  * opened, else on JACK IN! */
-void title_setup_open(void);
+void title_setup_open(bool keeping);
 bool title_setup_shown(void);
 /* A frame of its keys: true when it jacks in (the choices kept in the
  * profile, the setup closed); B closes it */

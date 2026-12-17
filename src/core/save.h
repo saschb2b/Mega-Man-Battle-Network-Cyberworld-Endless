@@ -9,6 +9,7 @@
 #include "looks.h"
 #include "partner.h"
 #include "run.h"
+#include "run_files.h"
 
 /* What the profile has heard of the starting folders still locked
  * (meta_shelf.c): a bit each (1 << FOLDER_*), heard from a bystander or
@@ -28,6 +29,17 @@ typedef struct {
 /* The chip archive's bytes: a nibble for each of the Library's 1024 chip
  * ids (archive.h) */
 #define ARCHIVE_BYTES 512
+
+/* While another personal run is in play, keep just the current-run
+ * fields here. The old fields below stay live, including for a profile
+ * from before slots. Library additions are counted before switching. */
+typedef struct {
+	uint32_t library_run, spin_run, duel_run, played_run, played_frames;
+	uint32_t recov_run, look_find_run, seeded_run;
+	uint16_t library_new, duel_depth;
+	uint8_t run_open, spin_colour, duel_beat, recov_act, look_find, seeded_on;
+	uint8_t pad[2];
+} RunNotes;
 
 typedef struct {
 	int runs;
@@ -262,6 +274,12 @@ typedef struct {
 	/* The last personal Endless loss, from the same observation as the
 	 * defeat summary. No picture or name stored. Older records read 0. */
 	uint16_t echo_foe, echo_hp, echo_max;
+	/* Slot zero keeps the original unprefixed files. A confirmed removal
+	 * is recorded with its credit before deleting any checkpoint files. */
+	uint16_t echo_pad;
+	uint8_t personal, removing, gave_up, slots_pad;
+	uint32_t recent[PERSONAL_RUNS];
+	RunNotes parked[PERSONAL_RUNS];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
@@ -300,7 +318,19 @@ void save_slot(bool weekly);
 bool save_slot_weekly(void);
 /* The slot's profile read into `profile` (zero where there is none). */
 void profile_load(void);
-bool save_exists(void);
+typedef struct {
+	Run run;
+	uint32_t recent, frames;
+	const char *place;
+	int area;
+	bool occupied, readable, home, typed;
+} SavedRun;
+/* Title only. Reading the list never changes the run in play. */
+void personal_list(SavedRun slots[PERSONAL_RUNS]);
+bool personal_start(int slot);
+bool personal_resume(int slot);
+bool personal_abandon(int slot);
+void personal_resumed(void);
 bool save_run(void);
 bool load_run(void);
 /* The run load_run read was saved with nine-bit folders where this build's

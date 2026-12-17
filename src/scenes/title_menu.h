@@ -15,6 +15,7 @@ typedef struct {
 	int cursor;        /* the row the arrow is on */
 	int frame;         /* negative during the lift, 0 when input opens */
 	bool dive;         /* CONTINUE's run an unfinished dive (issue #759) */
+	int count;         /* personal checkpoints, including unavailable slots */
 } TitleMenu;
 
 /* Its rows: NEW GAME, CONTINUE where a run is saved, OPTIONS the last. */

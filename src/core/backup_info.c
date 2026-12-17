@@ -38,19 +38,48 @@ static bool run_format(uint32_t magic, uint32_t size) {
 	return sizes[format] && size == sizes[format];
 }
 
-typedef struct { BackupInfo info, manifest; int area; bool ok, have_manifest, have_area; } Read;
+typedef struct {
+	uint32_t magic, make;
+	int depth, biome, area;
+	bool state, have_area;
+} Checkpoint;
 
-static void read_run(Read *r, const uint8_t *data, uint32_t size) {
+typedef struct {
+	BackupInfo info, manifest;
+	Checkpoint slots[PERSONAL_RUNS];
+	bool ok, have_manifest;
+} Read;
+
+static void read_run(Read *r, Checkpoint *c, const uint8_t *data, uint32_t size) {
+	c->magic = backup_get32(data);
+	if (!run_format(c->magic, size - 12)) { r->info.status = BACKUP_INCOMPATIBLE_RUN; return; }
+	if (!data[12]) return;
+	size_t offset = (c->magic & 255u) == '1' ? 172 : 8;
+	c->depth = (int)backup_get32(data + 12 + offset);
+	c->biome = (int)backup_get32(data + 12 + offset + 4);
+	if (c->depth <= 0 || c->depth > 100000 || c->biome < 0 || c->biome >= MAX_BIOMES) r->ok = false;
+}
+
+/* Each state belongs to exactly one checkpoint. A later slot may need
+ * another ROM or a newer layer maker even when it isn't the deepest. */
+static bool checkpoints(Read *r) {
 	BackupInfo *i = &r->info;
-	i->run_magic = backup_get32(data);
-	if (!run_format(i->run_magic, size - 12)) { i->status = BACKUP_INCOMPATIBLE_RUN; return; }
-	i->has_run = data[12] != 0;
-	if (!i->has_run) return;
-	size_t offset = (i->run_magic & 255u) == '1' ? 172 : 8;
-	i->run_depth = (int)backup_get32(data + 12 + offset);
-	i->run_area = (int)backup_get32(data + 12 + offset + 4);
-	i->run_act = i->run_depth > 0 ? (i->run_depth - 1) / 3 + 1 : 0;
-	if (i->run_depth <= 0 || i->run_depth > 100000 || i->run_area < 0 || i->run_area >= MAX_BIOMES) r->ok = false;
+	for (int k = 0; k < PERSONAL_RUNS; ++k) {
+		const Checkpoint *c = &r->slots[k];
+		if (c->make > i->layer_make) i->layer_make = c->make;
+		if (!c->depth) continue;
+		/* CWE1 predates the emulator. */
+		if (!c->state && c->magic != 0x43574531u) return false;
+		if (c->have_area && c->area >= NET_AREAS) i->needs_bn5 = true;
+		if (c->depth <= i->run_depth) continue;
+		i->has_run = true;
+		i->has_state = c->state;
+		i->run_depth = c->depth;
+		i->run_magic = c->magic;
+		i->run_area = c->have_area ? c->area : c->biome;
+		i->run_act = (c->depth - 1) / 3 + 1;
+	}
+	return true;
 }
 
 static void read_summary(Read *r, const char *name, const uint8_t *data, uint32_t size) {
@@ -62,11 +91,15 @@ static void read_summary(Read *r, const char *name, const uint8_t *data, uint32_
 		i->runs = (int)backup_get32(data + 12);
 		i->best = (int)backup_get32(data + 16);
 		if (i->runs < 0 || i->best < 0) r->ok = false;
-	} else if (!strcmp(name, "savedata/run.sav")) read_run(r, data, size);
-	else if (!strcmp(name, "savedata/run.make") && size == 16) i->layer_make = backup_get32(data + 12);
-	else if (!strcmp(name, "savedata/run.area") && size == 16) {
-		r->area = (int)backup_get32(data + 12);
-		r->have_area = true;
+		return;
+	}
+	const char *file = name + 9;
+	Checkpoint *c = &r->slots[run_file_slot(&file)];
+	if (!strcmp(file, "run.sav")) read_run(r, c, data, size);
+	else if (!strcmp(file, "run.make") && size == 16) c->make = backup_get32(data + 12);
+	else if (!strcmp(file, "run.area") && size == 16) {
+		c->area = (int)backup_get32(data + 12);
+		c->have_area = true;
 	}
 }
 
@@ -79,10 +112,12 @@ static void read_file(const char *name, const uint8_t *data, uint32_t size, void
 	}
 	if (!backup_progress_name(name)) return;
 	++r->info.files;
-	if (!strcmp(name, "savedata/run.state")) { r->info.has_state = size > 0; if (!size) r->ok = false; }
-	/* (the week's net's checkpoint, weekly.h: no part of the summary, which
-	 * is the normal run's) */
-	else if (!strcmp(name, "savedata/weekly-run.state")) { if (!size) r->ok = false; }
+	const char *file = name + 9;
+	int slot = run_file_slot(&file);
+	if (!strcmp(file, "run.state")) {
+		r->slots[slot].state = size > 0;
+		if (!size) r->ok = false;
+	} else if (!strcmp(file, "weekly-run.state")) { if (!size) r->ok = false; }
 	else {
 		if (!good_blob(data, size)) { r->ok = false; return; }
 		read_summary(r, name, data, size);
@@ -112,12 +147,7 @@ bool backup_info(const uint8_t *bytes, size_t n, BackupInfo *info) {
 	memset(info, 0, sizeof *info);
 	info->status = BACKUP_DAMAGED;
 	if (!backup_walk(bytes, n, NULL, NULL) || !backup_walk(bytes, n, read_file, &r) || !r.ok || !r.info.has_profile) return false;
-	/* CWE1 predates the emulator: CONTINUE rebuilds its layer fresh. */
-	if (r.info.has_run && !r.info.has_state && r.info.run_magic != 0x43574531u) return false;
-	if (r.info.has_run && r.have_area) {
-		r.info.run_area = r.area;
-		r.info.needs_bn5 = r.area >= NET_AREAS;
-	}
+	if (!checkpoints(&r)) return false;
 	for (int i = 0; i < 8; ++i) r.info.stamp |= (uint64_t)bytes[8 + i] << (8 * i);
 	if (r.have_manifest) {
 		if (!same_summary(&r.info, &r.manifest) || r.info.stamp != r.manifest.stamp) return false;
@@ -128,6 +158,12 @@ bool backup_info(const uint8_t *bytes, size_t n, BackupInfo *info) {
 		r.info.has_run = run_present;
 		r.info.has_state = state_present;
 		r.info.status = status;
+	}
+	for (int k = 0; k < PERSONAL_RUNS; ++k) {
+		r.info.depths[k] = r.slots[k].depth;
+		if (!r.info.depths[k]) continue;
+		if (r.info.depths[k] == r.info.run_depth) r.info.run_slot = k;
+		++r.info.checkpoints;
 	}
 	*info = r.info;
 	info->status = backup_check(info, true);
