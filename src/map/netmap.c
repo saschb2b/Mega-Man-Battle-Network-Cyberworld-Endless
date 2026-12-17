@@ -494,7 +494,7 @@ bool netmap_whole_forced;
 unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
 
 static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
-	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def, may), nled = 0;
+	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def->leads, may), nled = 0;
 	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
 	for (int pass = 0; pass < 2; ++pass)
 		for (int k = 0; k < L->nbooks; ++k)

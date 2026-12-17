@@ -100,7 +100,7 @@ static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, L
 	int count[256] = { 0 }, first = L->nbooks;
 	for (int i = 0; src->hz && i < src->hw * src->hh; ++i) count[src->hz[i]]++;
 	const NetAreaDef *na = net_area_def(area);
-	if (na->plate_layout) {
+	if (na->plate_layout || na->shape_leads) {
 		uint8_t *grid = tiles_src_panels(src, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
 		if (grid) {
 			layer_measure_plates(&L->plates[map], grid, TILES_SRC_SPAN);
@@ -327,7 +327,7 @@ static void learn_decor(const AreaSrc *m, const NetAreaDef *na, Learned *L) {
 
 /* (debug output) what area `area` learned */
 static void learn_report(int area, const Learned *L) {
-	for (int m = 0; L->def->plate_layout && m <= NET_MORE_MAPS; ++m) {
+	for (int m = 0; (L->def->plate_layout || L->def->shape_leads) && m <= NET_MORE_MAPS; ++m) {
 		const PlateProfile *p = &L->plates[m];
 		if (p->street) fprintf(stderr, "streets area %d map %d: %u panels\n", area, m, p->street);
 		if (p->centres) fprintf(stderr, "plates area %d map %d: %u of %u centres, runs %u %u %u\n",
@@ -496,11 +496,11 @@ void nm_kit_stairs(const Learned *L, LayerKit *kit) {
 	kit->terraced = L->def->apart == NET_APART_PLATFORMS && kit->stair_narrow;
 }
 
-int nm_leads(const NetAreaDef *na, int *may) {
+int nm_leads(unsigned mask, int *may) {
 	int n = 0;
 	may[n++] = 0;
 	for (int m = 1; m <= NET_MORE_MAPS; ++m)
-		if (na->leads >> (m - 1) & 1) may[n++] = m;
+		if (mask >> (m - 1) & 1) may[n++] = m;
 	return n;
 }
 
@@ -509,10 +509,10 @@ int nm_leads(const NetAreaDef *na, int *may) {
  * proportion there, keeping each lead's own lengths for the side paths. */
 void nm_kit_profiles(const Learned *L, LayerKit *kit) {
 	_Static_assert(LAYER_LEADS == 1 + NET_MORE_MAPS, "one profile per possible lead");
-	if (!L->def->plate_layout) return;
+	if (!L->def->plate_layout && !L->def->shape_leads) return;
 	int may[LAYER_LEADS];
 	uint16_t street = 0;
-	kit->nleads = nm_leads(L->def, may);
+	kit->nleads = nm_leads(L->def->leads | L->def->shape_leads, may);
 	for (int k = 0; k < kit->nleads; ++k) {
 		const PlateProfile *p = &L->plates[may[k]];
 		if (p->street > street) street = p->street;

@@ -29,17 +29,48 @@ def grid_floor(path, source):
             for x, c in enumerate(row if source else row.lower()) if c not in '.*'}
 
 
-def hub_counts(path, source):
-    """Whole squares, links, occupied sides and one-panel dead ends."""
+def square_graph(path, source):
     floor = grid_floor(path, source)
     inside = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
     outside = [(i, j) for i in (-2, -1, 1, 2) for j in (-2, -1, 1, 2) if abs(i) + abs(j) == 3]
     squares = {(x, y) for x, y in floor
                if all((x+i, y+j) in floor for i, j in inside)
                and all((x+i, y+j) not in floor for i, j in outside)}
-    # Count each link from its left or upper square. Its two flanks are in outside.
-    links = sum((x+4*i, y+4*j) in squares and (x+2*i, y+2*j) in floor
-                for x, y in squares for i, j in ((1, 0), (0, 1)))
+    graph = {point: set() for point in squares}
+    for x, y in squares:
+        for i, j in ((1, 0), (0, 1)):
+            other = x + 4*i, y + 4*j
+            if other in squares and (x + 2*i, y + 2*j) in floor:
+                graph[x, y].add(other)
+                graph[other].add((x, y))
+    return floor, graph
+
+
+def square_strings(graph):
+    """Sizes of connected groups of linked squares, including turns and forks."""
+    unseen = set(graph)
+    sizes = []
+    while unseen:
+        pending = [unseen.pop()]
+        size = 0
+        while pending:
+            size += 1
+            new = graph[pending.pop()] & unseen
+            unseen.difference_update(new)
+            pending.extend(new)
+        if size > 1:
+            sizes.append(size)
+    return sorted(sizes, reverse=True)
+
+
+def hub_counts(path, source):
+    """Whole squares, links, occupied sides and one-panel dead ends."""
+    floor, squares = square_graph(path, source)
+    return count_sides(floor, squares)
+
+
+def count_sides(floor, squares):
+    links = sum(map(len, squares.values())) // 2
     occupied = docks = 0
     for x, y in squares:
         for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1)):
@@ -74,11 +105,13 @@ def street_spans(floor):
 
 
 def square_label(path, source):
-    squares, links, occupied, docks = hub_counts(path, source)
-    spans = street_spans(grid_floor(path, source))
+    floor, graph = square_graph(path, source)
+    squares, links, occupied, docks = count_sides(floor, graph)
+    strings = ', '.join(map(str, square_strings(graph))) or 'none'
+    spans = street_spans(floor)
     streets = ', '.join(map(str, spans)) or 'none'
     return (f'3×3 squares · {squares} · single-panel links · {links} · '
-            f'occupied sides · {occupied} · of which one-panel docks · {docks} · parallel street spans · {streets}')
+            f'string sizes · {strings} · occupied sides · {occupied} · of which one-panel docks · {docks} · parallel street spans · {streets}')
 
 
 def neighbourhoods(path, source, outline=False):
@@ -310,7 +343,8 @@ anywhere across the area’s sample. The unused tiles link shows them in red.</p
 All comparisons accept mirror images. Outlines and square counts include third surfaces.
 A 3×3 square can have exits at the middle of its sides.
 Occupied sides count floor at those exits, including one-panel dead ends (docks). A single-panel link joins two
-such squares across one panel of floor. These counts use the base grid of each original.
+such squares across one panel of floor. String sizes count the squares in each connected group of two
+or more, including bends, forks and loops. These counts use the base grid of each original.
 Parallel street spans count consecutive panels along two rows separated by one panel.
 The gap must alternate crossings and openings over at least five panels.
 Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']

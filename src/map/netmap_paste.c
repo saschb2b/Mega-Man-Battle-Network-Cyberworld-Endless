@@ -266,6 +266,23 @@ static bool drawn_flat(int mx, int my) {
 	return true;
 }
 
+/* The arc fits a single-panel path. Where a link has widened to
+ * two panels or a narrow path meets a full-width join, continue
+ * the white platform through the crossing. */
+static bool wide_mouth(const Room *m) {
+	bool narrow = false, broad = false;
+	for (int d = 0; d < 4; ++d) {
+		int dx = dir_dx[d], dy = dir_dy[d];
+		int x = m->x + 1 + 2 * dx, y = m->y + 1 + 2 * dy;
+		if (!layer_floor(x, y)) continue;
+		int flanks = layer_floor(x + dy, y + dx) + layer_floor(x - dy, y - dx);
+		if (flanks == 1) return true;
+		if (flanks) broad = true;
+		else narrow = true;
+	}
+	return broad && narrow;
+}
+
 /* The 3 x 3 pads the stamp goes on: every pad at ground level away from
  * the stairs, and the Net Square's gems' pads; how many (at most max). */
 static int pads_stamped(const Learned *L, PadAt *at, int max) {
@@ -276,6 +293,7 @@ static int pads_stamped(const Learned *L, PadAt *at, int max) {
 		/* (a tournament's ring is no pad to look at: the stamp reads as a warp's, the owner's "u used a portal. no.") */
 		if (i == layer.ring) continue;
 		if (m->w != 3 || m->h != 3 || !(m->kind == ROOM_PAD || (nm_cur->pad && nm_cur->pad[m->y * nm_cur->gw + m->x] && m->kind == ROOM_PLATFORM))) continue;
+		if (L->def->pad_arcs && wide_mouth(m)) continue;
 		bool flat = true;
 		for (int y = m->y; y < m->y + 3; ++y)
 			for (int x = m->x; x < m->x + 3; ++x) flat &= layer.cell[y][x] == C_PATH && !layer.level[y][x];

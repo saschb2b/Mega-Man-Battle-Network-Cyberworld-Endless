@@ -40,6 +40,12 @@ guides the shape of the platforms and their links before tiles are picked.
 The atlas's `CYBERWORLD_LEAD` override still changes the drawing alone,
 so two looks can be compared on the same floor.
 
+Robot Control lets the two other maps lead the
+[shape of its strings](generator.md) alone (`NetAreaDef.shape_leads`).
+In order of the layer seed modulo three, the sources are `80:1`,
+`80:0` and `85:3`. All three still draw with `80:1` first because
+the other two increased breaks when they led the tile picks.
+
 What it changes to the eye, by the area: Sky's walkways are its glass
 catwalks under one map and its framed squares under the other; the
 Cybeast's Nest loses its claw marks; Mr. Weather Comp's field is lit or

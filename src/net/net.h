@@ -223,6 +223,7 @@ static inline const NetBlock *layer_block(int slot) {
 #define PLATE_RUNS 3
 typedef struct {
 	uint16_t centres, plates, runs[PLATE_RUNS];
+	uint16_t linked, straight;   /* squares with a neighbour, and with two opposite neighbours */
 	uint16_t street;   /* longest pair of streets with alternating links */
 	uint8_t rings;   /* consecutive paths around a hub, one opening apiece */
 	uint16_t spokes;   /* one bit per direction per ring, innermost first */

@@ -203,6 +203,19 @@ static void hub_rings(PlateProfile *out, const uint8_t *grid, int span, int x, i
 	}
 }
 
+/* A link must land on another whole square across one panel. */
+static unsigned neighbours(const uint8_t *grid, int span, int x, int y) {
+	unsigned mask = 0;
+	for (int d = 0; d < 4; ++d) {
+		int i = x + 4 * dir_dx[d], j = y + 4 * dir_dy[d];
+		if (i < 2 || j < 2 || i >= span - 2 || j >= span - 2) continue;
+		const uint8_t *p = grid + j * span + i;
+		if (p[-2 * (dir_dx[d] + span * dir_dy[d])] && filled_square(p, span) && centred_exits(p, span))
+			mask |= 1u << d;
+	}
+	return mask;
+}
+
 void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 	*out = (PlateProfile){ 0 };
 	for (int y = 2; y < span - 2; ++y)
@@ -212,6 +225,9 @@ void layer_measure_plates(PlateProfile *out, const uint8_t *grid, int span) {
 			out->centres++;
 			if (!centred_exits(p, span)) continue;
 			out->plates++;
+			unsigned links = neighbours(grid, span, x, y);
+			if (links) ++out->linked;
+			if (links & (links >> 2)) ++out->straight;
 			hub_rings(out, grid, span, x, y);
 			for (int d = 0; d < 4; ++d) {
 				int length = clear_run(grid, span, x, y, d);
@@ -274,19 +290,74 @@ void hub_docks(const PlateProfile *p) {
 	}
 }
 
-int pad_spur(int x, int y, int d, int len) {
+static bool spur_fits(int x, int y, int d, int len) {
 	int sx = dir_dx[(d + 1) % 4], sy = dir_dy[(d + 1) % 4];   /* across */
-	int px = x + dir_dx[d] * (len + 2), py = y + dir_dy[d] * (len + 2);   /* the pad's middle */
 	/* the bridge (past its first cell) and the pad, a cell clear around */
 	for (int k = 2; k <= len + 4; ++k)
 		for (int s = -2; s <= 2; ++s) {
 			int i = x + dir_dx[d] * k + sx * s, j = y + dir_dy[d] * k + sy * s;
 			bool pad = k >= len + 1 && k <= len + 3 && abs(s) <= 1;
-			if (floor_at(i, j) || ((pad || s == 0) && k <= len + 3 && !win_in(i, j))) return -1;
+			if (floor_at(i, j) || ((pad || s == 0) && k <= len + 3 && !win_in(i, j))) return false;
 		}
+	return true;
+}
+
+int pad_spur(int x, int y, int d, int len) {
+	if (!spur_fits(x, y, d, len)) return -1;
+	int px = x + dir_dx[d] * (len + 2), py = y + dir_dy[d] * (len + 2);   /* the pad's middle */
 	bridge_line(x, y, d, len);
 	carve_shape(SHAPE_RECT, px - 1, py - 1, 3, 3);
 	return add_room(px - 1, py - 1, 3, 3, ROOM_PAD);
+}
+
+/* Continue straight where possible, then try the free sides of the
+ * last square. Every new square spends one ordinary spur. */
+int pad_string(int room, int first, int want) {
+	int made = 0;
+	while (made < want && layer.nrooms < MAX_ROOMS) {
+		const Room *r = &layer.rooms[room];
+		int next = -1;
+		for (int k = 0; k < 4; ++k) {
+			int d = (first + k) % 4;
+			int x = r->ax + dir_dx[d], y = r->ay + dir_dy[d];
+			if (floor_at(x + dir_dx[d], y + dir_dy[d])) continue;
+			next = pad_spur(x, y, d, 1);
+			if (next >= 0) { first = d; break; }
+		}
+		if (next < 0) break;
+		++made;
+		room = next;
+	}
+	return made;
+}
+
+/* A lattice plus is a 3 by 3 with four broad arms. Keep its links
+ * to other nodes, narrowing the arms to their centre panels. Only
+ * change it if both pads fit in line, clear of the rest of the tree. */
+bool cross_string(void) {
+	if (layer.nrooms + 2 > MAX_ROOMS) return false;
+	for (int i = 1; i < layer.nrooms; ++i) {
+		Room *r = &layer.rooms[i];
+		if (r->kind != ROOM_PLATFORM || r->w != 5 || r->h != 5) continue;
+		for (int d = 0; d < 2; ++d) {
+			int dx = dir_dx[d], dy = dir_dy[d];
+			if (!spur_fits(r->ax + dx, r->ay + dy, d, 1) ||
+				!spur_fits(r->ax - dx, r->ay - dy, d + 2, 1)) continue;
+			for (int a = 0; a < 4; ++a) {
+				int u = dir_dx[a], v = dir_dy[a];
+				for (int t = -1; t <= 1; ++t)
+					if (t || !floor_at(r->ax + 3 * u, r->ay + 3 * v)) clear(r->ax + 2 * u + t * v, r->ay + 2 * v + t * u);
+			}
+			++r->x;
+			++r->y;
+			r->w = r->h = 3;
+			r->kind = ROOM_PAD;
+			pad_spur(r->ax + dx, r->ay + dy, d, 1);
+			pad_spur(r->ax - dx, r->ay - dy, d + 2, 1);
+			return true;
+		}
+	}
+	return false;
 }
 
 void teeth(int x, int y, int d, int len, int side) {

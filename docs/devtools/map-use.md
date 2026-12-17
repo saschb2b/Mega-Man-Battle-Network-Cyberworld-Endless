@@ -89,7 +89,10 @@ originals and counts each matching position once.
   the middle of a side. Two such squares four panels apart centre to
   centre with floor in the gap have one **single-panel link**. Count
   each link once, in either axis. A row of three squares can have two
-  links. **Occupied sides** count exits onto floor, including both ends
+  links. **String sizes** count squares in each connected group of two
+  or more, largest first. Two links can give one string of three or
+  two separate pairs. Count a square once even on a loop or at a fork.
+  **Occupied sides** count exits onto floor, including both ends
   of such a link. A **one-panel dock** ends immediately beyond a side.
   A corner or fork one panel farther on rules it out. These are counts
   of floor shapes, independent of the art on them. The counts under
@@ -270,6 +273,35 @@ count went from 261 lineups and 16 junctions to 259 and four. No floor
 holes were left. The wider sample includes the first 30 layers tried.
 Distinct tile pictures matched on each source rose from 468 to 500
 on `80:0`, 518 to 547 on `80:1` and 524 to 556 on `85:3`.
+
+### Robot Control strings, 17 December 2026
+
+On the same base grids, `80:0` has strings of 11, 3, 2 and 2 squares,
+`80:1` has two pairs and `85:3` has a string of 7. The number of
+squares with opposite neighbours is 5, 0 and 2 respectively.
+
+On `atlas 11 30` against fe42069eb, group both samples by the
+[shape lead](../world/level-design/lead-map.md) the layer seed selects
+now. Include depth 3 in the layout actually built. Each cell gives
+whole squares / links / strings of at least three. Every such string
+in the generated sample was a straight triple.
+
+| Source | Layout | Layers | Before | After |
+| --- | --- | ---: | ---: | ---: |
+| 80:0 | route | 17 | 40 / 8 / 0 | 42 / 18 / 6 |
+| 80:0 | crosses | 13 | 23 / 5 / 0 | 31 / 9 / 4 |
+| 80:1 | route | 20 | 36 / 3 / 0 | 36 / 3 / 0 |
+| 80:1 | crosses | 10 | 20 / 5 / 0 | 20 / 5 / 0 |
+| 85:3 | route | 14 | 34 / 7 / 1 | 29 / 9 / 3 |
+| 85:3 | crosses | 16 | 27 / 7 / 0 | 31 / 7 / 1 |
+| All | Both | 90 | 180 / 35 / 1 | 189 / 51 / 14 |
+
+Of the 30 forced routes, four had a triple. Five of the 30 forced
+crosses and five of the 30 guardian layers had one. Layers without a
+link fell from 56 to 53. Required lineups fell from 259 to 239 with
+four junctions in each sample. The [generator](../world/level-design/generator.md)
+keeps the same number of spurs. The [tile test](tile-test.md) checks
+the rims where the way across widens a link.
 
 ## What the six-seed run found in November
 

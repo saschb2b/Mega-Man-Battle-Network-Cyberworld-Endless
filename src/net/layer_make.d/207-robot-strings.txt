@@ -1,0 +1,1 @@
+Robot Control Comp draws strings of squares from the lead map within its existing spur budget.

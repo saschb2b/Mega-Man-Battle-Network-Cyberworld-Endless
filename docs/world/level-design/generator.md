@@ -314,16 +314,22 @@ arenas are separate platforms.
 | Previous generator | 68.3% | 10.5% |
 | Waterfront | 78.2% | 12.9% |
 
-Robot Control's routes and crosses use some of their pad spurs to
-join small squares. A route starts with a 3×3 pad. Try its free sides
-for a second pad, centre to centre across one panel of path. Then try
-the same from a new spur if another pad is due, continuing straight
-where there is room. Each partner takes the place of one of the layout's
-ordinary spurs. Where none fits, the remaining spurs grow as usual.
-The way across still widens a link when it needs to. The [map
-comparison](../../devtools/map-use.md) counts the pairs that stay
-separate and the [tile test](../../devtools/tile-test.md) checks the
-white arcs at their mouths.
+Robot Control keeps its long white slabs and spends its usual pad
+spurs on strings of 3×3 squares. The [lead map](lead-map.md) supplies
+two counts. How many whole squares have a neighbour across one panel?
+Does any have two opposite neighbours? Only a map with a straight run
+can ask for a longer string, with a chance equal to the fraction of
+squares with neighbours. Read the current random value so the choice
+leaves the remaining rolls alone where the string cannot fit.
+
+A route extends its first square, continuing straight where possible
+and trying the other sides in turn. On crosses, try both sides of a
+plus before changing it. Keep the 3×3 middle and the centre of each
+connected arm, with a pad at either end of the new row. The guardian's
+crosses keep their lattice for the arena approach. Spare spurs still
+grow as before. The way across can still widen a link. The
+[map comparison](../../devtools/map-use.md) counts the strings that
+survive and the [tile test](../../devtools/tile-test.md) checks their rims.
 
 An area can borrow proportions from the [lead map](lead-map.md) as well
 as tiles. [Nebula Area](nebula-tiles.md) keeps the Graveyard's chain and
