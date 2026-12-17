@@ -5,8 +5,8 @@
  * the plate's. Behind it the battle backgrounds of the areas a run passes
  * through take turns, scrolling and animated as in battle. PRESS START,
  * NEW GAME / CONTINUE, the cursor and the copyright line are the game's,
- * OPTIONS under them set from its letters (title_menu.h), and NEW GAME
- * over a saved run asks in the game's chat box. */
+ * RUNS and OPTIONS set from the same lettering (title_menu.h). RUNS
+ * opens the PET's list (title_runs.h). */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +15,7 @@
 #include "audio.h"
 #include "options.h"
 #include "backdrop.h"
-#include "chatbox.h"
+#include "title_runs.h"
 #include "game.h"
 #include "gfx.h"
 #include "platform.h"
@@ -36,13 +36,11 @@
 #define T (R.layout->title)
 #define LIFT_START 8     /* the prompt lights up first */
 #define MENU_AFTER (LIFT_START + TITLE_LIFT_FRAMES)
-#define LIFT_PX 14       /* room for the notice above and three rows below */
+#define LIFT_PX 14       /* room for the notice above the name */
 #define LEAVE_WHITE 24   /* jacking in: the net rushes by into white... */
 #define LEAVE_FRAMES 40  /* ...which fades to black */
 #define SHOW_FRAMES 600  /* each backdrop's turn */
 #define SWAP_FRAMES 12   /* mosaic out and in between them */
-#define ASK_FIRST "Start over? We'd lose"   /* the question's first line */
-
 #define LOGO_UP 6        /* the logo's resting lift on PRESS START */
 #define LOGO_BOTTOM 95   /* below: the CYBEAST GREGAR plate */
 #define LOGO_END 0x50    /* banks 0-4 draw the logo, 5-6 the blue, 7-13 the Cybeast */
@@ -55,6 +53,7 @@ static const uint8_t cycle[] = { 0x09, 0x0B, 0x04, 0x0D, 0x14, 0x0F, 0x13, 0x15 
 bool title_summary;
 bool title_setup;
 bool title_menu;
+bool title_runs;
 bool title_unloaded;
 uint32_t title_seed;
 char title_cause[48];
@@ -66,9 +65,8 @@ TitleEnd title_end;
 
 static struct {
 	int t, pressed, menu, leaving, cursor, choice;
-	bool has_save;
-	int saved_depth;      /* the saved run's layer, 0 when unknown */
-	bool saved_home;      /* ... saved at home, between acts */
+	TitleRuns list;
+	int slot;             /* personal destination, -1 for a weekly CONTINUE */
 	int dive;             /* an unfinished dive's layer, CONTINUE's before the normal run's (issue #759); 0 none */
 	bool summary;         /* the finished run's summary (title_summary.c), its area's picture after it */
 	int next;             /* the cycle's next backdrop */
@@ -76,9 +74,6 @@ static struct {
 	bool first;           /* the first backdrop fades in instead */
 	int jack_v, jack_y;   /* jacking in: the backdrop's speed and offset, 1/16 pixel */
 	int lift;             /* the backdrop's own darkening: a bright one more (the Sky's pale clouds took the logo's white) */
-	bool confirm, yes;    /* NEW GAME over a saved run asks first; Yes chosen */
-	int asked;            /* the frame it asked: its text types out from there */
-	char ask[32];         /* its second line, the saved run's layer */
 	uint16_t new_marks;   /* marks the run just over earned: they blink in after its summary */
 	bool unloaded;        /* back from a CONTINUE whose checkpoint did not load: the note says so */
 	SDL_Texture *tex;
@@ -308,12 +303,13 @@ static void enter(void) {
 	S.tex = tex;
 	++entries;
 	if (!logo_ready) logo_ready = build_logo();
-	S.has_save = weekly_normal_saved();   /* (the normal run's slot after a dive, weekly.h) */
-	Run saved = { 0 };
-	if (S.has_save && peek_run(&saved)) S.saved_depth = saved.depth;
-	S.saved_home = S.saved_depth && emu_saved_home(saved.seed, saved.depth);
+	bool failed_personal = title_unloaded && !save_slot_weekly();
+	weekly_leave();
+	title_runs_read(&S.list);
+	S.slot = S.list.free_slot;
+	if (failed_personal) S.list.slots[profile.personal].readable = false;
 	S.dive = weekly_unfinished();
-	S.cursor = S.has_save || S.dive ? 1 : 0; /* CONTINUE when there is one */
+	S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW; /* CONTINUE when there is one */
 	S.summary = title_summary;
 	title_summary = false;
 	S.first = true;
@@ -325,7 +321,7 @@ static void enter(void) {
 		title_summary_open();
 		show_area(run.biome);
 	}
-	else if (S.saved_depth) show_area(saved.biome);
+	else if (S.list.slots[S.list.latest].readable) show_area(S.list.slots[S.list.latest].run.biome);
 	else show_next();
 	/* (a won run's summary to BN6's staff roll theme, the title's after:
 	 * the Nest's fall went from the exit pad to the title's own tune; a
@@ -333,13 +329,14 @@ static void enter(void) {
 	audio_music(!S.summary ? MUS_TITLE : title_won ? MUS_CREDITS : MUS_SORROW);
 	if (title_setup) {
 		title_setup = false;
-		S.menu = 1;
-		title_setup_open();
+		S.pressed = S.menu = 1;
+		if (S.slot >= 0) title_setup_open(S.list.count != 0);
+		else title_runs_open(&S.list, RUNS_FULL);
 	}
 	/* (back from SAVES: the menu it was opened from; back from a CONTINUE
 	 * that did not load, the menu, its note over it) */
 	S.unloaded = title_unloaded;
-	if (title_menu || title_unloaded) S.pressed = S.menu = 1;
+	if (title_menu || title_runs || title_unloaded) S.pressed = S.menu = 1;
 	title_menu = title_unloaded = false;
 	/* (the anonymous statistics' question, once: the first start where the
 	 * build can send, after the start's screens, issue #104) */
@@ -376,7 +373,13 @@ static bool select_pressed(void) {
  * left to `ok`. */
 static bool menu_input(bool ok) {
 	if (select_pressed()) return true;
-	int rows = title_menu_rows(S.has_save || S.dive);
+	if (btn_pressed(BTN_B)) {
+		S.pressed = S.menu = 0;
+		S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW;
+		audio_sfx(SFX_CANCEL);
+		return true;
+	}
+	int rows = title_menu_rows(S.list.count || S.dive);
 	if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
 		S.cursor = (S.cursor + (btn_repeat(BTN_UP) ? rows - 1 : 1)) % rows;
 		audio_sfx(SFX_CURSOR);
@@ -416,7 +419,7 @@ static void press_start(void) {
 /* (a first run starts as the net comes: nothing to choose yet. A run
  * given up for a NEW GAME counts as none, but what it opened is there: a
  * first run deleted ElecMan, and the setup with his Cross never came) */
-static bool setup_wanted(void) { return profile.runs > 0 || meta_setup_has_choice(); }
+static bool setup_wanted(void) { return S.list.count || profile.runs > 0 || meta_setup_has_choice(); }
 
 /* ---- the title's marks (docs/game/meta/): BN6's own sprites, where its title
  * draws them, loaded with the copyright line (tiles from OBJ tile 0x180,
@@ -477,8 +480,16 @@ static void leave_step(void) {
 	if (S.leaving <= LEAVE_FRAMES) return;
 	/* (an unfinished dive first, straight back in at its checkpoint, its link taken up as it starts: the owner's call
 	 * of 22 November 2026, issue #759; the normal run's CONTINUE again once it ends) */
-	if (S.choice == 1 && S.dive && weekly_continue()) return;
-	if (S.choice == 1 && load_run()) emu_resume_requested = true;
+	if (S.choice == 1 && S.slot < 0 && weekly_continue()) return;
+	bool ready = S.choice ? personal_resume(S.slot) : personal_start(S.slot);
+	if (!ready) {
+		S.leaving = S.jack_v = S.jack_y = 0;
+		audio_music(MUS_TITLE);
+		title_runs_read(&S.list);
+		title_runs_open(&S.list, RUNS_ERROR);
+		return;
+	}
+	if (S.choice) emu_resume_requested = true;
 	else {
 		/* (a seed typed on the setup: the run made on it as it is, never
 		 * varied by this profile's last runs, so that anyone's is the same;
@@ -495,35 +506,59 @@ static void leave_step(void) {
 	scene_set(&scene_emu);
 }
 
-/* True only once the player has accepted starting over. */
-static bool confirm_new(bool ok) {
-	/* while it types, A or B shows all of it (as the game's chats) */
-	int all = (int)(strlen(ASK_FIRST) + strlen(S.ask));
-	if (S.t - S.asked < all) {
-		if (ok || btn_pressed(BTN_B)) S.asked = S.t - all;
-		return false;
+static void begin_new(void) {
+	S.choice = 0;
+	S.slot = S.list.free_slot;
+	if (S.slot < 0) {
+		title_runs_open(&S.list, RUNS_FULL);
+		audio_sfx(SFX_SELECT);
+		return;
 	}
-	if (btn_pressed(BTN_LEFT) || btn_pressed(BTN_RIGHT) || btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
-		S.yes = !S.yes;
-		audio_sfx(SFX_CURSOR);
+	title_setup_reset();
+	if (setup_wanted()) {
+		title_setup_open(S.list.count != 0);
+		audio_sfx(SFX_SELECT);
+	} else jack_in();
+}
+
+static void runs_input(void) {
+	int result = title_runs_update(&S.list);
+	if (result == RUNS_BACK) {
+		if (!S.list.count && !S.dive) S.cursor = TITLE_NEW_ROW;
+	} else if (result == RUNS_NEW) {
+		S.cursor = TITLE_RUNS_ROW;
+		begin_new();
+	} else if (result == RUNS_RESUME) {
+		S.choice = 1;
+		S.cursor = TITLE_CONTINUE_ROW;
+		S.slot = S.list.order[S.list.at];
+		jack_in();
 	}
-	if (btn_pressed(BTN_B) || (ok && !S.yes)) { S.confirm = false; audio_sfx(SFX_CANCEL); return false; }
-	if (!ok) return false;
-	S.confirm = false;
-	return true;
 }
 
 static void update(void) {
 	++S.t;
-	if (!S.leaving && !S.summary && !S.confirm && !title_setup_shown() && launcher_title_drop()) return;
+	if (!S.leaving && !S.summary && !S.list.open && !title_setup_shown() && launcher_title_drop()) return;
 	saves_tick();
 	if (S.leaving) {
 		leave_step();
 		return;
 	}
-	if (title_setup_shown()) { if (title_setup_update()) jack_in(); return; }
+	if (title_setup_shown()) {
+		if (title_setup_update()) jack_in();
+		else if (!title_setup_shown() && S.cursor == TITLE_RUNS_ROW) title_runs_open(&S.list, RUNS_INFO);
+		return;
+	}
 	if (!S.summary && S.t - S.shown_at >= SHOW_FRAMES) { S.first = false; show_next(); }
 	if (S.summary) { summary_update(); return; }
+	if (title_runs && !saves_cloud_settling()) {
+		title_runs = false;
+		S.cursor = TITLE_RUNS_ROW;
+		S.pressed = S.menu = 1;
+		title_runs_open(&S.list, RUNS_INFO);
+		return;
+	}
+	if (S.list.open) { runs_input(); return; }
 	if (!S.pressed) { press_start(); return; }
 	if (!S.menu) {
 		if (S.t - S.pressed >= MENU_AFTER) S.menu = S.t;
@@ -532,44 +567,33 @@ static void update(void) {
 	/* (the cloud's pull as the game starts: the saves CONTINUE takes may be
 	 * another system's, saves_cloud.h; a few seconds at most) */
 	if (saves_cloud_settling()) return;
-	/* NEW GAME over a saved run: the run ends at its next checkpoint, so
-	 * the one destructive choice here asks first, No chosen */
-	bool ok = btn_pressed(BTN_A) || btn_pressed(BTN_START);
-	if (S.confirm) {
-		if (!confirm_new(ok)) return;
-	} else {
-		if (menu_input(ok)) return;
-		if (S.cursor == 0 && S.has_save) {
-			S.confirm = true;
-			S.yes = false;
-			S.asked = S.t;
-			if (S.saved_depth) snprintf(S.ask, sizeof S.ask, "our Layer %d run!", S.saved_depth);
-			else snprintf(S.ask, sizeof S.ask, "our saved run!");
-			audio_sfx(SFX_SELECT);
-			return;
-		}
-	}
-	S.choice = S.cursor;
-	title_setup_reset();
-	if (S.choice == 0 && setup_wanted()) {
-		title_setup_open();
+	if (menu_input(btn_pressed(BTN_A) || btn_pressed(BTN_START))) return;
+	if (!S.cursor) { begin_new(); return; }
+	if (S.cursor == TITLE_RUNS_ROW || (!S.dive && !S.list.slots[S.list.latest].readable)) {
+		title_runs_open(&S.list, RUNS_INFO);
 		audio_sfx(SFX_SELECT);
 		return;
 	}
+	S.choice = 1;
+	S.slot = S.dive ? -1 : S.list.latest;
 	jack_in();
 }
 
 /* The title in the state's words (capture.c), a fact a line: the step it
  * is on, the row its menu's cursor is on, the saved run CONTINUE takes
- * (its layer, 0 none), NEW GAME's question's answer under the cursor, what
+ * (its layer, 0 none), the list's selection, what
  * the profile holds (its runs, best layer and marks), and the setup's own
  * lines (the summary's are title_summary_describe's). Reads only. */
 void title_describe(FILE *f) {
 	const char *step = S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
-		: !S.menu ? "opening" : S.confirm ? "confirm" : "menu";
-	const char *cursor = S.cursor == 0 ? "new" : S.cursor == 1 && (S.has_save || S.dive) ? "continue" : "options";
-	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, S.has_save ? (S.saved_depth ? S.saved_depth : -1) : 0, S.dive);
-	if (S.confirm) fprintf(f, "asks %s\n", S.t - S.asked < (int)(strlen(ASK_FIRST) + strlen(S.ask)) ? "typing" : S.yes ? "yes" : "no");
+		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
+	const char *cursor = "options";
+	if (S.cursor == TITLE_NEW_ROW) cursor = "new";
+	else if (S.cursor == TITLE_RUNS_ROW) cursor = "runs";
+	else if (S.cursor == TITLE_CONTINUE_ROW && (S.list.count || S.dive)) cursor = "continue";
+	const SavedRun *top = &S.list.slots[S.list.latest];
+	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.dive);
+	title_runs_describe(&S.list, f);
 	fprintf(f, "runs %d\nbest %d\nmarks %03x\n", profile.runs, profile.best_depth, profile.marks);
 	title_setup_describe(f);
 }
@@ -739,9 +763,24 @@ static void top_draw(int x0, int y0) {
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */
 static TitleMenu menu_now(void) {
 	int frame = S.menu ? S.t - S.menu : S.t - S.pressed - MENU_AFTER;
-	TitleMenu m = { S.has_save || S.dive, S.saved_depth, S.saved_home, S.cursor, frame, S.dive != 0 };
+	const SavedRun *s = &S.list.slots[S.list.latest];
+	TitleMenu m = { S.list.count || S.dive, s->readable ? s->run.depth : 0, s->home, S.cursor, frame, S.dive != 0, S.list.count };
 	if (S.dive) { m.saved_depth = S.dive; m.saved_home = false; }
 	return m;
+}
+
+/* The four choices use the footer's space. As the logo lifts, slide
+ * the build, record and copyright down together, clipped to the GBA
+ * picture even on a taller display. B brings back the start prompt. */
+static void footer_draw(int x, int y) {
+	int slide = S.list.count || S.dive ? 2 * logo_lift_px() : 0;
+	if (slide == 2 * LIFT_PX) return;
+	SDL_Rect clip = { x, y, CORE_W, CORE_H };
+	if (slide) gfx_clip(&clip);
+	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
+	for (int i = 0; i < 8; ++i) rom_tiles(copy + (uint32_t)i * 16 * 32, T.copy_pal, x + i * 32, y + 126 + slide, 4, 4, 0);
+	title_version_draw(x, y + slide, S.list.deepest, S.menu);
+	if (slide) gfx_clip(NULL);
 }
 
 static void draw(void) {
@@ -754,6 +793,7 @@ static void draw(void) {
 		return;
 	}
 	/* (the setup over the title as Options is, BN6's PET screen over it all) */
+	if (S.list.open) { title_runs_draw(&S.list, x0, y0); return; }
 	if (title_setup_shown()) { title_setup_draw(x0, y0); return; }
 	/* (and the run's summary, the title's picture after it) */
 	if (S.summary) { title_summary_draw(x0, y0); return; }
@@ -761,41 +801,14 @@ static void draw(void) {
 	SDL_Rect dst = { x0, y0, 240, 160 };
 	SDL_RenderCopy(P.renderer, S.tex, NULL, &dst);
 
-	/* the copyright line: 8 OBJs of 32x32 along the bottom */
-	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
-	if (!S.confirm)   /* (the question takes its place a moment) */
-		for (int i = 0; i < 8; ++i) rom_tiles(copy + (uint32_t)i * 16 * 32, T.copy_pal, x0 + i * 32, y0 + 126, 4, 4, 0);
+	footer_draw(x0, y0);
 	top_draw(x0, y0);
-
-	/* a line above the copyright, the marks holding the top: the build
-	 * (version_words), and the best depth, a saved run deeper than the
-	 * record counting too (the question's box covers both) */
-	if (!S.confirm) title_version_draw(x0, y0, S.saved_depth, S.menu);
 
 	if (!S.menu && (!S.pressed || S.t - S.pressed < LIFT_START)) {
 		title_prompt_draw(x0, y0, S.t, S.pressed != 0);
-	} else if (!S.confirm) {
+	} else {
 		TitleMenu m = menu_now();
 		title_menu_draw(x0, y0, &m);
-	}
-	if (S.confirm) {
-		/* over the menu, MegaMan asks as in the game's chats: two lines,
-		 * typed a character a frame, then Yes and No with the cursor (the
-		 * places are the game's, from its own Yes/No) */
-		chatbox_frame(x0 + CHATBOX_X, y0 + CHATBOX_Y, CHATBOX_W, CHATBOX_H);
-		Sprite *face = sprite_get(SPR_MUGSHOT, FACE_MEGAMAN);
-		if (face) sprite_draw_frame(face, 0, 0, x0 + CHATBOX_FACE_X, y0 + CHATBOX_FACE_Y, false, 0, 0);
-		int typed = S.t - S.asked, first = (int)strlen(ASK_FIRST);
-		int tx = x0 + CHATBOX_TEXT_X, ty = y0 + CHATBOX_TEXT_Y;
-		chatbox_text(tx, ty, ASK_FIRST, typed);
-		if (typed > first) chatbox_text(tx, ty + CHATBOX_LINE, S.ask, typed - first);
-		if (typed >= first + (int)strlen(S.ask)) {
-			int oy = ty + 2 * CHATBOX_LINE;
-			chatbox_text(x0 + 91, oy, "Yes", -1);
-			chatbox_text(x0 + 138, oy, "No", -1);
-			int f = (S.t / 6) % 3;
-			rom_tiles(T.arrow + (uint32_t)f * 4 * 32, T.arrow_pal, x0 + (S.yes ? 68 : 115), oy - 1, 2, 2, 0);
-		}
 	}
 	if (S.first && S.t < 16 && !S.summary) { P.fx_fade = 16 - S.t; P.fx_fade_color = BLACK; }
 	if (S.leaving) fill_rect(x0, y0, CORE_W, CORE_H, rgba(255, 255, 255, S.leaving * 255 / LEAVE_WHITE));
@@ -806,7 +819,7 @@ static void draw(void) {
 static void tick(void) {
 	platform_second_screen_draw();
 	update();
-	title_version_tick(S.menu && !S.confirm);
+	title_version_tick(S.menu && !S.list.open);
 }
 
 const Scene scene_title = { "title", enter, tick, draw, NULL, NULL };

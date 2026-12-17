@@ -31,7 +31,7 @@ const char *saves_label(int action) {
 	case SAVES_KEEP: return "KEEP THESE";
 	/* (the comparison's other side, whatever brought it: THE FILE, THE CODE, THE CLOUD) */
 	case SAVES_TAKE: return SV.have || SV.unreadable ? "USE THOSE" : "BRING BACK";
-	case SAVES_CONTINUE: return "CONTINUE";
+	case SAVES_CONTINUE: return SV.here.checkpoints > 1 ? "RUNS" : "CONTINUE";
 	default: return "DONE";
 	}
 }
@@ -66,7 +66,16 @@ int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][6
 		return 1;
 	}
 	int k = 0, best = info->best > info->run_depth ? info->best : info->run_depth;
-	if (info->run_depth > 0) {
+	if (info->checkpoints > 1) {
+		snprintf(rows[k++], 64, "%d saved runs", info->checkpoints);
+		char layers[64] = "";
+		for (int i = 0; i < PERSONAL_RUNS; ++i) {
+			if (!info->depths[i]) continue;
+			size_t at = strlen(layers);
+			snprintf(layers + at, sizeof layers - at, "%sL%d", at ? "  " : "", info->depths[i]);
+		}
+		snprintf(rows[k++], 64, "%s", layers);
+	} else if (info->run_depth > 0) {
 		snprintf(rows[k++], 64, "Layer %d, Act %d", info->run_depth, info->run_act);
 		const char *area = area_name(info);
 		if (area && *area) snprintf(rows[k++], 64, "%s", area);
@@ -104,7 +113,8 @@ void saves_status_line(const MirrorStatus *m, bool blocked, bool can_choose, cha
 
 static void phrase(const BackupInfo *info, char *out, size_t n) {
 	int best = info->best > info->run_depth ? info->best : info->run_depth;
-	if (info->run_depth > 0) snprintf(out, n, "a run on Layer %d", info->run_depth);
+	if (info->checkpoints > 1) snprintf(out, n, "%d saved runs", info->checkpoints);
+	else if (info->run_depth > 0) snprintf(out, n, "a run on Layer %d", info->run_depth);
 	else if (info->runs > 0) snprintf(out, n, "%d run%s, best Layer %d", info->runs, info->runs == 1 ? "" : "s", best);
 	else snprintf(out, n, "no runs yet");
 }
@@ -113,6 +123,7 @@ void saves_compare_note(const BackupInfo *here, bool have, bool unreadable, cons
 	int used;
 	if (unreadable) used = snprintf(out, n, "This device's saves cannot be read. UNDO IMPORT brings them back.");
 	else if (!have) used = snprintf(out, n, "This device has no saves yet.");
+	else if (here->checkpoints > 1) used = snprintf(out, n, "USE THOSE replaces all %d saved runs. UNDO IMPORT brings them back.", here->checkpoints);
 	else if (here->run_depth > 0) used = snprintf(out, n, "USE THOSE replaces your Layer %d run. UNDO IMPORT brings it back.", here->run_depth);
 	else used = snprintf(out, n, "USE THOSE replaces your saves. UNDO IMPORT brings them back.");
 	if (place && have && used > 0 && (size_t)used < n)
@@ -139,7 +150,7 @@ void saves_refusal(BackupStatus status, const BackupInfo *file, char *out, size_
 void saves_imported(const BackupInfo *now, const BackupInfo *before, bool had, char *out, size_t n) {
 	char got[64];
 	phrase(now, got, sizeof got);
-	if (had && before->run_depth > 0) snprintf(out, n, "Saves imported: %s. UNDO IMPORT brings back your Layer %d run.", got, before->run_depth);
+	if (had && before->checkpoints <= 1 && before->run_depth > 0) snprintf(out, n, "Saves imported: %s. UNDO IMPORT brings back your Layer %d run.", got, before->run_depth);
 	else if (had) snprintf(out, n, "Saves imported: %s. UNDO IMPORT brings back your saves.", got);
 	else snprintf(out, n, "Saves imported: %s. UNDO IMPORT takes them out again.", got);
 }
@@ -229,7 +240,7 @@ void saves_code_words(const TransferState *s, bool receiving, bool expired, char
 void saves_cloud_compare_note(const BackupInfo *here, bool have, bool unreadable, char *out, size_t n) {
 	if (unreadable) snprintf(out, n, "This device's saves cannot be read. UNDO IMPORT brings them back.");
 	else if (!have) snprintf(out, n, "This device has no saves yet.");
-	else if (here->run_depth > 0) snprintf(out, n, "USE THOSE replaces your Layer %d run. UNDO IMPORT brings it back.\nKEEP THESE sends this device's saves to the cloud. Your other device asks at its next start.", here->run_depth);
+	else if (here->checkpoints <= 1 && here->run_depth > 0) snprintf(out, n, "USE THOSE replaces your Layer %d run. UNDO IMPORT brings it back.\nKEEP THESE sends this device's saves to the cloud. Your other device asks at its next start.", here->run_depth);
 	else snprintf(out, n, "USE THOSE replaces your saves. UNDO IMPORT brings them back.\nKEEP THESE sends this device's saves to the cloud. Your other device asks at its next start.");
 }
 
@@ -243,7 +254,8 @@ void saves_cloud_refused(BackupStatus status, const BackupInfo *cloud, char *out
 void saves_cloud_from(const BackupInfo *cloud, char *out, size_t n) {
 	char date[32], what[32];
 	when(cloud->stamp, date, sizeof date);
-	if (cloud->run_depth > 0) snprintf(what, sizeof what, "Layer %d", cloud->run_depth);
+	if (cloud->checkpoints > 1) snprintf(what, sizeof what, "%d saved runs", cloud->checkpoints);
+	else if (cloud->run_depth > 0) snprintf(what, sizeof what, "Layer %d", cloud->run_depth);
 	else snprintf(what, sizeof what, "Saves");
 	snprintf(out, n, "Cloud: %s from %s%s%s", what, cloud->system[0] ? cloud->system : "another device", date[0] ? ", " : "", date);
 }
@@ -359,7 +371,7 @@ void saves_ask_words(int action, char *out, size_t n) {
 	BackupInfo before;
 	switch (action) {
 	case SAVES_UNDO:
-		if (backup_undo_info(g_data_dir, &before) && before.run_depth > 0) snprintf(out, n, "Bring back your Layer %d run from before the import?", before.run_depth);
+		if (backup_undo_info(g_data_dir, &before) && before.checkpoints <= 1 && before.run_depth > 0) snprintf(out, n, "Bring back your Layer %d run from before the import?", before.run_depth);
 		else snprintf(out, n, "Bring back the saves from before the import?");
 		break;
 	case SAVES_TURN_ON: snprintf(out, n, "Turn on cloud saves? These saves go up now."); break;

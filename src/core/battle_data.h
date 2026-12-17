@@ -28,6 +28,8 @@ typedef struct {
 /* A new run: its tally begun. A tally another run left on disk without
  * its end (a run abandoned) joins the profile first. */
 void battle_data_begin(uint32_t seed);
+/* Credit the selected slot once, without disturbing another run's tally. */
+bool battle_data_abandon(void);
 /* A virus of `family` (its AI index) in `version` deleted in the run's own
  * battle */
 void battle_data_deleted(int family, int version);

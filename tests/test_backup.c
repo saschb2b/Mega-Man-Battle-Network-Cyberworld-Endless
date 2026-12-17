@@ -217,6 +217,52 @@ static void test_weekly_slot(void) {
 	CHECK(backup_progress_name("savedata/weekly-run.dark") && backup_progress_name("savedata/weekly.sav"), "weekly: the slot's names carried");
 }
 
+/* Fill every permitted slot. No real save, ROM or state involved.
+ * The weekly state must never fill a hole in a personal checkpoint. */
+static void test_personal_runs(void) {
+	char dir[80], path[192];
+	snprintf(dir, sizeof dir, "build/host/test-personal-%d", (int)getpid());
+	remove_tree(dir);
+	mkdir(dir, 0755);
+	snprintf(path, sizeof path, "%s/savedata", dir);
+	mkdir(path, 0755);
+	Profile p = { .personal = 2, .runs = 9 };
+	WeeklyRecord weekly = { .running = 1, .week = 2034, .seed = 123 };
+	snprintf(path, sizeof path, "%s/savedata/weekly.sav", dir);
+	blob_file(path, WEEKLY_MAGIC, &weekly, sizeof weekly);
+	static const char *const prefixes[] = { "", "2-", "3-", "weekly-" };
+	static const int depths[] = { 2, 82, 6, 9 };
+	for (int k = 0; k < 4; ++k) {
+		Run checkpoint = { .active = true, .depth = depths[k], .seed = 123 };
+		for (int i = 0; i < SAVE_PROGRESS_NAMES; ++i) {
+			const char *file = save_progress_names[i];
+			if ((k == 1 || k == 2) && !run_file(file)) continue;
+			snprintf(path, sizeof path, "%s/savedata/%s%s", dir, prefixes[k], file);
+			int data = k == 2 && !strcmp(file, "run.area") ? NET_AREAS : 0;
+			if (!strcmp(file, "profile.sav")) blob_file(path, PROFILE_MAGIC, &p, sizeof p);
+			else if (!strcmp(file, "run.sav")) blob_file(path, RUN_MAGIC, &checkpoint, sizeof checkpoint);
+			else if (!strcmp(file, "run.state")) CHECK(backup_write_file(path, (const uint8_t *)"state", 5), "slot state written");
+			else blob_file(path, 42, &data, sizeof data);
+		}
+	}
+	size_t n = 0;
+	uint8_t *b = backup_pack(dir, 1700000000u, &n);
+	BackupInfo info;
+	CHECK(b && backup_info(b, n, &info) && info.files == 61 && info.checkpoints == 3 && info.run_slot == 1 &&
+		info.run_depth == 82 && !memcmp(info.depths, depths, sizeof info.depths) && backup_check(&info, false) == BACKUP_NEEDS_BN5,
+		"three runs and a dive: all carried, deepest shown, shorter run's ROM required");
+	free(b);
+	snprintf(path, sizeof path, "%s/savedata/3-run.state", dir);
+	remove(path);
+	b = backup_pack(dir, 1700000001u, &n);
+	CHECK(!b, "slot 3 cannot borrow a different checkpoint's state");
+	free(b);
+	CHECK(!backup_progress_name("savedata/2-profile.sav") && !backup_progress_name("savedata/3-rivals.sav") &&
+		!backup_progress_name("savedata/weekly-2-run.sav") && !backup_progress_name("savedata/4-run.sav") &&
+		!backup_progress_name("savedata/2-run.pet"), "only the numbered checkpoint files travel");
+	remove_tree(dir);
+}
+
 /* Find a member in the synthetic carriers without using the writer. */
 static uint8_t *member(uint8_t *b, size_t n, const char *name) {
 	size_t at = BACKUP_HEAD;
@@ -783,5 +829,6 @@ int test_backup(void) {
 	test_local_read_only();
 	test_pending();
 	test_weekly_slot();
+	test_personal_runs();
 	return failures;
 }

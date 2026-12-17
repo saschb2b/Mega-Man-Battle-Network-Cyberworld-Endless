@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-17T14:29:06Z
+* **Update**: GUIDE.md (switching and abandoning runs), engine/saves.md (three personal checkpoints on one profile), engine/saves-screens.md (game precedents), game/fidelity.md (title lettering), game/meta/title-marks.md (the footer), game/meta/decisions.md (setup with a parked run), code/core.md (slot paths), code/screens.md (the Runs list).

@@ -5,6 +5,12 @@ imported over another run, which UNDO IMPORT brings back byte for byte
 nothing; the same saves said to be the same; a .cwsave dropped on the
 title; and the automatic copy's switch kept."""
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from screens_title import RUNS, TWO  # noqa: E402
+
 # (a device of its own: HOME the game's folder, so its Downloads is its
 # own, and a big screen's way, Steam's, where no dialog can be answered:
 # the file is written to Downloads and read from there at once)
@@ -71,6 +77,21 @@ OVER_B = [   # run B saved on the other device, then A's file imported over it
 ]
 
 MANY = {
+    'two-runs-together': dict(START=RUN_A, STEPS=[
+        *TWO, ('restart', SAVES), *file_line('export'), ('do', 'press A; wait 10'),
+        ('until', 'savesview=result', 300), ('expect', 'savesnote~Exported to'),
+        ('restart', SAVES + OTHER), *IMPORT, ('expect', 'savesfocus=take'),
+        ('do', 'press A; wait 10'), ('until', 'savesview=result', 300),
+        ('expect', 'savesnote~2 saved runs'), ('expect', 'savesfocus=continue'),
+        ('do', 'press A; wait 20'), ('expect', 'title=runs'), ('expect', 'slots=2'),
+        ('expect', 'slot=2'), ('expect', 'slotdepth=1'),
+        ('do', 'press UP; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
+        ('same', 'layer area zenny'),
+        ('restart', TITLE + OTHER), ('repeat', 'press START; wait 40', 'title=menu'),
+        *RUNS, ('expect', 'slot=1'), ('expect', 'slots=2'),
+        ('do', 'press DOWN; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
+        ('expect', 'layer=1'),
+    ]),
     'export-import-continue': dict(START=RUN_A, STEPS=[
         *EXPORT,
         ('restart', SAVES + OTHER),               # a device with no saves

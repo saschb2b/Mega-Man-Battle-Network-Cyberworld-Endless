@@ -42,7 +42,7 @@ int ambush_resume(int navi) {
 
 static bool waiting(void) {
 	int navi = D.objs.guardian.navi;
-	return D.echo.rescue.stage == RESCUE_TAKEN && run.depth >= profile.echo_depth + 2 &&
+	return D.echo.rescue.stage == RESCUE_TAKEN && run.depth >= profile_loss().depth + 2 &&
 		run.mode == RUN_ENDLESS && run.side_kind == LAYER_NORMAL && !layer.dark &&
 		run.biome != BIOME_NEST && navi && !super_grand(navi) && !guardian_legend(navi);
 }
@@ -77,7 +77,7 @@ int ambush_hp(int scheduled) {
 		int hp = guardian_moved(g->navi) ? xguardian_hp_fought(g->navi, g->version, run.depth) : navi_hp(g->navi, g->version);
 		scheduled = pacing_clock_hp(hp, run.clock);
 	}
-	int base = profile.echo_max > scheduled ? profile.echo_max : scheduled;
+	int base = profile_loss().max > scheduled ? profile_loss().max : scheduled;
 	int hp = base + (base + 3) / 4;
 	return hp > PARTY_HP_MOST ? PARTY_HP_MOST : hp;
 }
@@ -96,7 +96,7 @@ bool ambush_enter(int t, bool there) {
 		audio_sfx(SFX_MATERIALIZE);
 	}
 	if (t < AMBUSH_LAND || !there) return false;
-	ambush_title(profile.echo_depth);
+	ambush_title(profile_loss().depth);
 	return true;
 }
 

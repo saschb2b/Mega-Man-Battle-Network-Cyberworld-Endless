@@ -38,7 +38,7 @@ Platform P;
 Rom R;
 XRom XR[XROM_COUNT];
 char g_data_dir[512];
-bool emu_resume_requested, title_menu;
+bool emu_resume_requested, title_menu, title_runs;
 const Scene scene_title = { .name = "title" };
 const Scene scene_intro = { .name = "intro" };
 const Scene scene_emu = { .name = "emu" };
@@ -73,7 +73,7 @@ void touch_release(void) { }
 void save_init(void) { }
 void rivals_load(void) { }
 void audio_sfx(Sfx effect) { (void)effect; }
-bool load_run(void) { return load_ok; }
+bool personal_resume(int slot) { return load_ok; }
 const NetAreaDef *net_area_def(int area) {
 	static const NetAreaDef def = { .name = "ACDC Area" };
 	(void)area;
@@ -306,6 +306,12 @@ static void test_rows(void) {
 	BackupInfo none = { 0 };
 	CHECK(saves_rows(&none, false, false, rows) == 1 && !strcmp(rows[0], "No runs yet"), "saves: no runs yet");
 	CHECK(saves_rows(&i, true, true, rows) == 1 && !strcmp(rows[0], "Damaged"), "saves: a damaged file's column says only so");
+	BackupInfo many = { .runs = 1, .best = 3, .run_depth = 82, .checkpoints = 2, .depths = { 82, 0, 7 } };
+	CHECK(saves_rows(&many, false, false, rows) == 3 && !strcmp(rows[0], "2 saved runs") && !strcmp(rows[1], "L82  L7"),
+		"saves: two active layers with a gap in the middle");
+	char note[180];
+	saves_compare_note(&many, true, false, NULL, note, sizeof note);
+	CHECK(strstr(note, "all 2 saved runs") && strstr(note, "UNDO IMPORT"), "saves: replacement is for the whole set");
 	BackupInfo one = { .runs = 1, .best = 3 };
 	saves_rows(&one, false, false, rows);
 	CHECK(!strcmp(rows[0], "1 run, best Layer 3"), "saves: one run, not '1 runs' (%s)", rows[0]);

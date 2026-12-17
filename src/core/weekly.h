@@ -103,8 +103,6 @@ void weekly_ended(bool won);
 /* Back to the normal slot, its profile read again (the title's: its
  * CONTINUE is the normal run's); the record read again. */
 void weekly_leave(void);
-/* ... and whether that slot holds a run (save_exists): the title's CONTINUE */
-bool weekly_normal_saved(void);
 /* The dive's MegaMan deleted in a crew's battle and pulled back by the
  * crew: its one pull-back spent, kept at once (a CONTINUE from an earlier
  * checkpoint finds it spent) and its end marked for the Board. */

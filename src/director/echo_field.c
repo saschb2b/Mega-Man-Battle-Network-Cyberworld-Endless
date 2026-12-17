@@ -105,7 +105,7 @@ static Point follow(Point p, int delay) {
 static Point crossing(Point p) {
 	int d = F.call == CALL_STEP ? (F.age < 32 ? F.age : 32) : 0;
 	F.moving = d && d < 32;
-	int face = F.call == CALL_OFFER ? profile.echo_face & 7 : d ? 1 : 5;
+	int face = F.call == CALL_OFFER ? profile_loss().face & 7 : d ? 1 : 5;
 	return (Point){ p.x + 46 + d, p.y - 14 - d / 2, face };
 }
 
@@ -120,7 +120,7 @@ static Point parting(Point p) {
 
 static Point place(int scene, Point p) {
 	int x = D.start_x, y = D.start_y;
-	Point q = { x + y, (y - x) / 2, profile.echo_face & 7 };
+	Point q = { x + y, (y - x) / 2, profile_loss().face & 7 };
 	F.moving = false;
 	if (F.call) return crossing(p);
 	if (scene == ECHO_TRACE && D.echo.signal >= ECHO_HEARD) return parting(p);

@@ -217,12 +217,16 @@ async function restoreRoms() {
 	return damaged;
 }
 
-// When `path` was last written, as Nintendo's apps date a save: today's by
-// its hour, an older one by its day; null where there is none
-function writtenAt(path) {
-	let t;
-	try { t = Module.FS.stat(path).mtime; } catch (e) { return null; }
-	return when(t instanceof Date ? t : new Date(t));
+// Last write across all personal checkpoints, including a set with a gap.
+function lastRun() {
+	let latest = 0;
+	for (const prefix of ['', '2-', '3-']) {
+		try {
+			const time = Module.FS.stat(DATA + '/savedata/' + prefix + 'run.sav').mtime;
+			latest = Math.max(latest, Number(time));
+		} catch (e) { /* free slot */ }
+	}
+	return latest ? when(new Date(latest)) : null;
 }
 function when(d) {
 	if (!d || isNaN(d)) return null;
@@ -232,7 +236,7 @@ function when(d) {
 
 // What is kept, in words
 function keptWords() {
-	const run = writtenAt(DATA + '/savedata/run.sav');
+	const run = lastRun();
 	const extras = Object.keys(ROMS).filter((id) => id !== 'bn6' && offered(id)), missing = extras.filter((id) => !kept(id));
 	if (kept('bn6')) return (run ? W.runSaved(run) : W.ready) + (missing.length ? W.extraCan(tags(missing)) : '');
 	if (missing.length < extras.length) return W.extraIn(tags(extras.filter(kept)));
@@ -662,7 +666,7 @@ function showKept() {
 		$('kept-' + id).textContent = kept(id) ? W.keptIn : W.keptOptional;
 		$('kept-' + id).hidden = $('kept-' + id).previousElementSibling.hidden = !offered(id);
 	}
-	$('kept-run').textContent = writtenAt(DATA + '/savedata/run.sav') || W.keptNone;
+	$('kept-run').textContent = lastRun() || W.keptNone;
 	let at = null;
 	try { at = localStorage.getItem('cw-backup-at'); } catch (e) { /* not kept */ }
 	$('kept-backup').textContent = at ? when(new Date(Number(at))) : W.never;

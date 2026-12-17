@@ -1,0 +1,133 @@
+#include "title_runs.h"
+
+#include "audio.h"
+#include "platform.h"
+
+/* Stable numbers even when a run ends in the middle. One New run entry
+ * stands for all free slots. Only the cursor follows the last session. */
+void title_runs_read(TitleRuns *l) {
+	*l = (TitleRuns){ .free_slot = -1 };
+	personal_list(l->slots);
+	for (int k = 0; k < PERSONAL_RUNS; ++k) {
+		SavedRun *s = &l->slots[k];
+		if (!s->occupied) {
+			if (l->free_slot < 0 || k == profile.personal) l->free_slot = k;
+			continue;
+		}
+		if (s->readable && s->run.depth > l->deepest) l->deepest = s->run.depth;
+		const SavedRun *last = &l->slots[l->latest];
+		if (!l->count || (s->readable != last->readable ? s->readable : s->recent > last->recent)) {
+			l->latest = k;
+			l->at = l->count;
+		}
+		l->order[l->count++] = k;
+	}
+	if (l->free_slot >= 0) l->order[l->count] = l->free_slot;
+}
+
+void title_runs_open(TitleRuns *l, int notice) {
+	l->open = true;
+	l->page = RUNS_LIST;
+	l->notice = notice;
+	l->frame = 0;
+	platform_picture_taps(true);
+}
+
+static int leave(TitleRuns *l, int result) {
+	l->open = false;
+	platform_picture_taps(false);
+	if (result == RUNS_BACK) audio_sfx(SFX_CANCEL);
+	return result;
+}
+
+static int tap_row(int start, int h, int rows) {
+	int x, y;
+	if (!platform_tap(&x, &y)) return -1;
+	x -= P.core_x;
+	y -= P.core_y;
+	if (x < 7 || x >= 233) return -1;
+	if (y < 16 && y >= 0 && x > 150) return PERSONAL_RUNS;
+	if (y < start || y >= start + h * rows) return -1;
+	return (y - start) / h;
+}
+
+static void answer(TitleRuns *l) {
+	int x, y;
+	bool ok = btn_pressed(BTN_A);
+	if (platform_tap(&x, &y)) {
+		x -= P.core_x;
+		y -= P.core_y;
+		if (y >= RUNS_ANSWER_Y - 3 && y < RUNS_ANSWER_Y + 12 && x >= 58 && x < 182) {
+			bool yes = x < 120;
+			ok = l->yes == yes;
+			l->yes = yes;
+		}
+	}
+	if (btn_pressed(BTN_LEFT) || btn_pressed(BTN_RIGHT) || btn_pressed(BTN_UP) || btn_pressed(BTN_DOWN)) {
+		l->yes = !l->yes;
+		audio_sfx(SFX_CURSOR);
+		return;
+	}
+	if (!ok && !btn_pressed(BTN_B)) return;
+	int notice = RUNS_INFO;
+	if (ok && l->yes && !btn_pressed(BTN_B)) {
+		notice = personal_abandon(l->order[l->at]) ? RUNS_REMOVED : RUNS_ERROR;
+		title_runs_read(l);
+	}
+	title_runs_open(l, notice);
+	audio_sfx(notice == RUNS_REMOVED ? SFX_SELECT : SFX_CANCEL);
+}
+
+static bool choose(int *at, int n, int tap) {
+	int d = btn_repeat(BTN_UP) ? -1 : btn_repeat(BTN_DOWN) ? 1 : 0;
+	if (d || (tap >= 0 && tap < n && tap != *at)) {
+		*at = d ? (*at + n + d) % n : tap;
+		audio_sfx(SFX_CURSOR);
+		return false;
+	}
+	return tap == *at || btn_pressed(BTN_A);
+}
+
+static void manage(TitleRuns *l) {
+	bool ok = choose(&l->action, 2, tap_row(RUNS_ROW_Y, 26, 2));
+	if (btn_pressed(BTN_B) || (ok && !l->action)) {
+		l->page = RUNS_LIST;
+		audio_sfx(SFX_CANCEL);
+	} else if (ok) {
+		l->page = RUNS_ASK;
+		l->yes = false;
+		audio_sfx(SFX_SELECT);
+	}
+}
+
+int title_runs_update(TitleRuns *l) {
+	++l->frame;
+	if (l->page == RUNS_ASK) { answer(l); return RUNS_WAIT; }
+	if (l->page == RUNS_MANAGE) { manage(l); return RUNS_WAIT; }
+	if (btn_pressed(BTN_B)) return leave(l, RUNS_BACK);
+	int rows = l->count + (l->free_slot >= 0);
+	int tap = tap_row(RUNS_ROW_Y, RUNS_ROW_H, rows);
+	int old = l->at;
+	bool ok = choose(&l->at, rows, tap);
+	if (old != l->at) l->notice = RUNS_INFO;
+	if (l->at == l->count) return ok ? leave(l, RUNS_NEW) : RUNS_WAIT;
+	if (btn_pressed(BTN_START) || tap == PERSONAL_RUNS) {
+		l->page = RUNS_MANAGE;
+		l->notice = RUNS_INFO;
+		l->action = 0;
+		audio_sfx(SFX_SELECT);
+	} else if (ok) {
+		if (l->slots[l->order[l->at]].readable) return leave(l, RUNS_RESUME);
+		audio_sfx(SFX_CANCEL);
+	}
+	return RUNS_WAIT;
+}
+
+void title_runs_describe(const TitleRuns *l, FILE *f) {
+	fprintf(f, "slots %d\n", l->count);
+	if (!l->open) return;
+	const SavedRun *s = &l->slots[l->order[l->at]];
+	fprintf(f, "slot %d\nslotdepth %d\nslotseeded %s\nslotframes %u\n", l->order[l->at] + 1,
+		s->readable ? s->run.depth : s->occupied ? -1 : 0, s->typed ? "yes" : "no", (unsigned)s->frames);
+	if (l->page == RUNS_ASK) fprintf(f, "asks %s\n", l->yes ? "yes" : "no");
+}

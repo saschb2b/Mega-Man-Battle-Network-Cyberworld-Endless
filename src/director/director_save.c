@@ -83,10 +83,18 @@ static bool home_note(ActNote *an, uint32_t seed, int depth) {
 		(an->where == SAVED_HOME || an->where == SAVED_HOME_HERE);
 }
 
-/* on CONTINUE, before the layer is built: its dealer's greeting reads it */
-bool director_saved_home(uint32_t seed, int depth) {
+static const char *const from[] = { NULL, "From the layer's start", "From where you saved", "From the Guardian Data", "From where you left off",
+	"From the arena's door", "From Lan's HP", "From where you saved", "From before that talk", "From before the PET" };
+
+/* The title reads the same checkpoint note as CONTINUE, without changing
+ * the director's copy. Old saves may predate the note. */
+const char *director_saved_place(uint32_t seed, int depth, bool *home, int *area) {
 	ActNote an;
-	return home_note(&an, seed, depth);
+	if (!save_read_blob("run.area", LAYER_AREA_MAGIC, area, sizeof *area)) *area = -1;
+	if (!save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &an, sizeof an) ||
+		an.seed != seed || an.act != (depth - 1) / 3) return NULL;
+	*home = an.where == SAVED_HOME || an.where == SAVED_HOME_HERE;
+	return an.where >= SAVED_START && an.where <= SAVED_PET ? from[an.where] : NULL;
 }
 
 /* Quitting at home can go back to the arrival checkpoint. Keep the
@@ -113,8 +121,6 @@ static void act_note_read(void) {
  * bought after the layer's checkpoint, were gone with no word why
  * (session 63) */
 static void resume_note(bool restarted) {
-	static const char *const from[] = { NULL, "From the layer's start", "From where you saved", "From the Guardian Data", "From where you left off",
-		"From the arena's door", "From Lan's HP", "From where you saved", "From before that talk", "From before the PET" };
 	/* (a layer made otherwise, by this build or without the ROM that drew
 	 * it, starts again: "From where you left off" over the layer's start
 	 * misled a playtester, session 67) */
@@ -235,6 +241,8 @@ void save_checkpoint(void) {
 	programs_from_game();
 	/* (a newer save than any held back) */
 	held_forget();
+	/* Persist the personal clock even on a layer with no new finds. */
+	if (!save_slot_weekly()) profile_save();
 	checkpoint_files();
 	++saves;
 }
@@ -339,6 +347,7 @@ bool director_suspend(void) {
 	if (!director_can_suspend()) {
 		/* (with a talk open: the run as it stood before it) */
 		if (!held_stands()) return false;
+		if (!save_slot_weekly()) profile_save();
 		save_held_write();
 		held_kind = 0;
 		return true;
@@ -416,7 +425,7 @@ static bool resume_home(void) {
 	spins_sync();
 	run.fragments = key_item(SCRIPTS_SECRET_DATA);
 	own_folder_chips();
-	own_library_chips();
+	library_to_game();
 	star_folder_pack();
 	official_sync(true);
 	home_resume();
@@ -452,6 +461,7 @@ bool director_resume(void) {
 	save_state_path(path, sizeof path);
 	bool same = same_layer();
 	if (emu_load_state(path)) {
+		personal_resumed();
 		lock_run();
 		partner_equip();
 		/* (chips or Souls of BN5's, BN5's ROM not read: they wait for it,
@@ -473,7 +483,7 @@ bool director_resume(void) {
 		/* (the ScrtData the state holds, as the game counts them) */
 		run.fragments = key_item(SCRIPTS_SECRET_DATA);
 		own_folder_chips();   /* (a run saved with the folder's chips unmarked) */
-		own_library_chips();   /* (... and its Library's: the PET drew it broken) */
+		library_to_game();   /* (including discoveries made while this run was parked) */
 		star_folder_pack();
 		official_sync(true);
 		/* L starts over, its first words and then the rest at a second L:

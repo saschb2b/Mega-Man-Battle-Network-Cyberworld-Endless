@@ -65,12 +65,12 @@ void echo_begin(void) {
 	E.beat = pos;
 	/* A voice taken by the core cannot make the call home. A later
 	 * rebuild can still make another copy from a fresh walk. */
-	if (D.echo.rescue.stage == RESCUE_TAKEN && run.depth > profile.echo_depth) return;
+	if (D.echo.rescue.stage == RESCUE_TAKEN && run.depth > profile_loss().depth) return;
 	if (!layer.dark && pos < ARC_BEATS && run.depth > CYCLE_LAYERS && loot_arc && !(run.helpers & HELP_GENTLE))
 		E.rebuilt = prepare();
 	if (E.rebuilt) E.scene = ECHO_TRACE + pos;
-	else if (run.depth == profile.echo_depth) E.scene = ECHO_STOP;
-	else if (run.depth == profile.echo_depth + 1 && rescue_saved()) E.scene = ECHO_STEP;
+	else if (run.depth == profile_loss().depth) E.scene = ECHO_STOP;
+	else if (run.depth == profile_loss().depth + 1 && rescue_saved()) E.scene = ECHO_STEP;
 }
 
 int echo_signature(void) { return E.rebuilt ? E.signature : -1; }

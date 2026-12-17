@@ -8,7 +8,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
 
 # Portable saves
 
-How a player's progress and the run's checkpoint move from one system to
+How a player's progress and checkpoints move from one system to
 another (issue #114). SAVES on the title writes them to one file,
 `cyberworld-endless.cwsave`, and reads one in on any other system, the
 browser included. On Android and iOS, where uninstalling deletes the
@@ -42,6 +42,48 @@ the title's menu, whose rows are drawn from the ROM. A run's way there
 is Options' Return to title
 ([Settings screens elsewhere](settings-screens.md#return-to-title)),
 which keeps the run as a quit does and shows the title's menu.
+
+## Personal runs
+
+One profile holds three personal runs. The weekly dive has a separate
+slot. A player can try a new folder while keeping
+a long Endless run. The [menu precedents](saves-screens.md#choosing-a-run)
+explain the list. [Saving and losing](../GUIDE.md#saving-and-losing)
+covers the controls.
+
+- With a save, the title opens on CONTINUE. It shows where the player
+  will resume and loads the most recent playable run immediately. An
+  unfinished weekly dive keeps priority. One step down, RUNS always
+  opens the personal list. SAVES still handles transfers.
+- `title_runs.c` keeps slot order fixed and selects the most recently
+  played. A new game uses a free slot only when the player jacks in.
+  A slot appears with its first checkpoint. Backing out of setup or
+  quitting in the opening town cannot erase another run. A full list
+  offers no new slot.
+- A on a run resumes it. START opens Manage on Back to runs. Abandon
+  identifies the slot, net, starting folder and layer, then asks with No
+  selected. Only confirmation credits the abandoned tally and partner
+  trip. A removal bit goes into the same profile write before any file
+  is removed, so a failed removal can be retried without a second credit.
+  Abandonment gives no win, loss or summary.
+- `src/core/save.c` waits for queued writes before switching. The
+  unprefixed checkpoint stays in slot 01. Slots 02 and 03 prefix
+  `battle.sav` and every `run.*` file with `2-` and `3-` respectively.
+  This includes the local pending `run.pet` record. The transfer list
+  below still excludes that record. A missing or unreadable half of a
+  checkpoint reserves the slot. Neither browsing nor a failed load
+  creates a replacement.
+
+The shared profile keeps the Library, Archive, Virus Den, records and
+setup unlocks. Its original live fields still describe the selected run.
+`RunNotes` parks the others' play time, open and typed-seed flags, duel,
+Recovery use, Spin, look find and Library additions. It also keeps the
+loss behind [an Endless rescue](../game/progression/structure.md#the-fight-he-lost)
+so a loss in another run cannot move the loan. On switching back,
+the current Library total minus that run's own additions becomes its
+baseline. Two runs may use [the same seed](../game/meta/seeded-runs.md).
+Slot selection and fresh counters keep them distinct. The checkpoint
+keeps the run's equipment, world, battle tally and partner trip.
 
 ## The views
 
@@ -104,7 +146,7 @@ saves already here goes straight to the result, which says so.
 
 **Result.** What the import put in and what Undo brings back ("Saves
 imported: a run on Layer 2. UNDO IMPORT brings back your Layer 5 run."),
-with CONTINUE where that run can go on, else DONE. The result's UNDO
+with CONTINUE for one playable run, RUNS for several or DONE otherwise. The result's UNDO
 IMPORT swaps at once (the import's outcome is on the screen); its result
 offers UNDO again, which swaps them back. An export's result says where
 the file went.
@@ -119,7 +161,8 @@ The file holds only the progress files under `savedata/`:
 | `rivals.sav`, `battle.sav` | The rival and guardian records, and the last two fights' virus families for [encounter rotation](../game/progression/encounter-groups.md#after-gregar) |
 | `run.sav`, `run.state` | The current run and its emulator checkpoint |
 | `run.make`, `run.area`, `run.seen`, `run.folder`, `run.act`, `run.dark`, `run.souls`, `run.board`, `run.lib`, `run.tally`, `run.data` | The checkpoint's generation version, area and the rest of the run's data (`run.act`: what the director knows of the act, where the checkpoint was saved and the random battles fought on its layer, so a CONTINUE goes on with the layer's next battle, [Encounter groups](../game/progression/encounter-groups.md). At home bytes 40–51 hold the [archive report](../game/meta/archive.md) until read. Bytes 52–135 hold the short walk, the first two families met and the call's progress for [the rebuilt Net](../game/progression/structure.md#the-last-command). Bytes 136–139 hold the [rescue](../game/progression/structure.md#the-fight-he-lost) stage and HP lent. Byte 140 keeps the third family of a trio, zero in an older note. The note takes 144 bytes with padding. A spare byte of the walk records the [ambush](../game/bosses/sequence.md#the-empty-arena) visitor at his crystal until the next layer. The two replies start from the checkpoint after the debit and the one before the credit. Older notes read with their missing tail zeroed. The profile keeps the facing and depth of the last personal Endless loss in three previously reserved bytes at 1673–1675. `run.lib`: a dark layer's liberation board as it stood, [Liberation Missions](../game/liberation/overview.md); `run.tally`: its economy's counts, [Economy](../game/economy/overview.md); `run.data`: the viruses it deleted by family, which join the profile's battle data as it ends, [the Battle Lab](../game/battle-lab.md)) |
-| `weekly.sav`, and each of the above after `weekly-` | The week's net's slot (below): the dive in it and a dive's end waiting for the Board, its own profile, run and checkpoint |
+| `2-` or `3-` before `battle.sav` and the listed `run.*` files | The two additional personal checkpoints |
+| `weekly.sav`, and each unprefixed file above after `weekly-` | The week's net's slot (below): the dive in it and a dive's end waiting for the Board, its own profile, run and checkpoint |
 | `transfer.manifest` | Its format, where it was made and a summary of its progress |
 
 The [Virus Den](../game/virus-partner.md) appends its family histories
@@ -139,8 +182,10 @@ append three 16-bit bests at 3,364 and three 16-bit round numbers at
 append three more bests at 3,376 and rounds at 3,382 in that order,
 for 3,388 bytes. They take bits 5, 6 and 7 of the existing keepsake
 byte. The foe id, last positive HP and maximum HP from the last personal
-Endless loss follow at 3,388, 3,390 and 3,392. With alignment the profile
-is 3,396 bytes. Older profiles read the
+Endless loss follow at 3,388, 3,390 and 3,392. The old 3,396-byte profile
+ends here. Four bytes for slot selection, removal, abandonment and
+padding, three play-order counters at 3,400 and three 52-byte
+`RunNotes` at 3,412 bring it to 3,568 bytes. Older profiles read the
 appended fields as zero. With no choice yet, a family uses the best
 form already in its diary. The current trips travel
 with the run in `run.data` (516 to 1,000 bytes).
@@ -190,8 +235,8 @@ receiving device's: a change of volume is not a change of the saves.
 ### The weekly slot
 
 A dive of the Net Square's week ([The week's net](../online/weekly-net.md); issue
-#127) is a run of its own beside the normal one, and the owner's rule is
-that it never touches the run in progress. It is a second save slot in
+#127) is a run of its own beside the personal ones, and the owner's rule is
+that it never touches the run in progress. It has its own slot in
 the same folder: while a dive is played, `save_path` (`src/core/save.c`)
 puts every progress file after `weekly-` (`weekly-profile.sav`,
 `weekly-run.sav`, `weekly-run.state` and the rest of the list above),
@@ -206,8 +251,9 @@ bytes) reads with the new bytes zero, its dive's start none read.
 The normal slot's files are not written while a dive is played: a
 playtest hashed all twelve before a dive began and after it ended, the
 game closed mid-dive and continued in between, and each came back the
-same. The title always goes back to the normal slot (its CONTINUE is the
-normal run's); a dive goes on from the Square's greeter.
+same. The title reads the personal profile again. An unfinished dive
+keeps direct CONTINUE until it ends, as decided for
+[the shared dive](../online/shared-dive.md) in issue #759.
 
 A flat prefix rather than a folder `savedata/weekly/`: the carrier, its
 staged install, Undo and recovery all move one flat `savedata/` whole,
@@ -215,15 +261,30 @@ so a prefix keeps every one of them as it was. `RUN_MAGIC` and the
 profile's size are the same in both slots; the slot's profile is a
 `Profile` like the other.
 
-The carrier takes the slot's files by their names (`backup_progress_name`:
-`weekly.sav`, and `weekly-` before one of the normal slot's names, no
-other), so an export holds both slots and an import puts both back, Undo
-and recovery as before. The summary and the manifest are the normal
-slot's alone: runs, best and the run's layer are the normal run's, and
-the dive's checkpoint is no part of `has_state`. `tests/test_backup.c`
-(`test_weekly_slot`) packs a folder with both slots, unpacks it into a
-fresh one and finds every file the same, and refuses a name like
-`weekly-evil.sav`.
+The carrier, automatic copy, Undo and recovery move the whole set.
+`backup_progress_name` admits only the listed names. At capacity that is
+42 personal files, two shared records, 16 weekly files, the weekly record
+and the manifest, 62 of 64 entries. `backup_info.c` checks each personal
+run against its own state. The deepest personal checkpoint supplies the
+manifest's layer, act and area. The newest layer maker and any need for
+BN5 apply across slots. The list of depths is read from the files. A
+weekly state can never satisfy a personal run's check.
+
+### Why three personal runs
+
+The limit is a storage and screen choice. On 17 December 2026 a host
+round trip with four mGBA checkpoints (two copies each of Layer 82 and
+Layer 1), full-size synthetic guardian records and a weekly record took
+1,789,661 bytes in the carrier and 1,789,705 after `transfer_seal`. It
+reopened and restored with the same progress hash. Both code and cloud
+allow 2,097,152 bytes including the seal (`shared/online/protocol.h`).
+State sizes can differ by core.
+
+One more personal run at the measured 444,432 bytes would exceed that
+budget and bring the entry count to 76. Growing the list calls for
+revisiting both limits, as well as navigation beyond three visible rows.
+The [game comparisons](saves-screens.md#choosing-a-run) informed the
+interaction. They establish no ideal slot count.
 
 ## Carrier and manifest
 

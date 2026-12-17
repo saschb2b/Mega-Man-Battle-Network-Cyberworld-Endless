@@ -32,4 +32,6 @@ BN6's classes, so no mark needs another game's ROM.
 
 The marks slide up as the menu opens. A startup notice also moves them
 clear of the top line. They return as it fades if the start prompt is still
-up. The version and best depth stay above the copyright.
+up. The version and best depth sit above the copyright. With a saved run
+the three slide down together to make room for the four menu choices.
+B on the menu returns to the start prompt and shows them again.

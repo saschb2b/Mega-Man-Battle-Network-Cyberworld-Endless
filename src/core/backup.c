@@ -64,6 +64,7 @@ bool backup_progress_name(const char *name) {
 	const char *file = name + 9;
 	if (!strcmp(file, "weekly.sav")) return true;
 	if (!strncmp(file, "weekly-", 7)) file += 7;
+	else if (run_file_slot(&file) && !run_file(file)) return false;
 	for (size_t i = 0; i < SAVE_PROGRESS_NAMES; ++i)
 		if (!strcmp(file, save_progress_names[i])) return true;
 	return false;

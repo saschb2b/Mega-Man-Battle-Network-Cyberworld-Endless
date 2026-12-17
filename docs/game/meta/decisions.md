@@ -43,8 +43,10 @@ sources:
 Built as planned, with these particulars:
 
 - The setup screen is skipped on a profile's very first run, and remembers
-  the last run's choices. A run given up for a NEW GAME counts no run and
-  has no summary, but what it opened opens the setup, marked NEW: a first
+  the last run's choices. With a [saved run](../../engine/saves.md#personal-runs)
+  the setup opens even before a first win or loss. Only an explicit
+  abandonment gives up a saved run. It counts no run and has no summary,
+  but what it opened opens the setup, marked NEW. A first
   run that deleted ElecMan, given up, had jacked in with no setup, so
   neither his Cross nor the Blade folder could be chosen.
 - The two folders to unlock are Blade, once any guardian falls, and

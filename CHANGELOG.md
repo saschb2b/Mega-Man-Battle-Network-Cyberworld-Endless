@@ -5,6 +5,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+- **Keep three runs at once.** Leave an Endless run on Layer 82 and
+  try a fresh folder in a short net. **CONTINUE** takes you straight
+  back. Pick **RUNS** just below it to switch. Your Library and unlocks
+  stay with you. The week's dive still has its own slot.
+
 - **Lan's HP has a new boardwalk.** Go straight from the blue pad to
   the pink one, or climb either staircase to the Sky Garden. A bridge
   joins the Battle Lab and Virus Battler practice. A flower opens along

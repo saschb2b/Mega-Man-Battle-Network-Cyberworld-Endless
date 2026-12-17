@@ -1,8 +1,7 @@
 """The title (src/scenes/scene_title.c): PRESS START, the rows of its menu
 with and without a saved run (CONTINUE only with one, the cursor on it),
-OPTIONS by its row and by SELECT, and NEW GAME over a saved run, which asks
-first: No (the cursor's answer) and B keep the run, Yes ends it for a new
-one."""
+RUNS just below CONTINUE, OPTIONS by its row and by SELECT, and NEW GAME into free space.
+"""
 
 FRESH = '--scene title'
 # (a run saved on its second layer: its arrival's words paged, then the quit's save)
@@ -15,24 +14,36 @@ SAVE = [
     ('restart', FRESH),
 ]
 MENU = ('repeat', 'press START; wait 40', 'title=menu')
-ASK = [   # NEW GAME over the saved run: the question typed out, No under the cursor
-    MENU,
-    ('expect', 'cursor=continue'),
-    ('do', 'press UP; wait 6'),
-    ('expect', 'cursor=new'),
-    ('do', 'press A; wait 6'),
-    ('expect', 'title=confirm'),
-    ('until', 'asks=no', 120),
+RUNS = [('do', 'press DOWN; wait 6'), ('expect', 'cursor=runs'),
+        ('do', 'press A; wait 20'), ('expect', 'title=runs')]
+NEW = [MENU, ('do', 'press UP; wait 6; press A; wait 6'), ('expect', 'title=setup')]
+JACK_IN = [
+    ('repeat', 'press START; wait 60', 'scene=emu'),
+    ('until', 'where=town', 1200),
+    ('do', 'wait 40; mash A 460; wait 30'),
+    ('repeat', 'mash A 60; wait 30', 'chat=closed'),
 ]
-KEPT = [   # the run is still CONTINUE's, on its layer
-    ('expect', 'title=menu'),
-    ('expect', 'saved=2'),
-    ('do', 'press DOWN; wait 6'),
-    ('expect', 'cursor=continue'),
+CHECKPOINT = [
+    ('do', 'place -40 -8 7; wait 10; press R; wait 500'),
+    ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+    ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'),
+    ('until', 'where=layer', 1200),
+    ('do', 'wait 150'),
+    ('repeat', 'press A; wait 30', 'screen=reward-pick', 40),
+    ('repeat', 'wait 30', 'pickready=yes'),
+    ('do', 'press A; wait 30'),
+    ('repeat', 'press A; wait 30', 'chat=closed', 20),
+    ('until', 'screen=map', 600),
+    ('restart', FRESH),
+]
+TWO = [*SAVE, *NEW, *JACK_IN, *CHECKPOINT, MENU, ('expect', 'slots=2')]
+RESUME = [
     ('repeat', 'press A; wait 40', 'scene=emu'),
     ('until', 'screen=map', 1200),
     ('same', 'layer area zenny'),
 ]
+
+CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 
 MANY = {
     # no saved run: PRESS START, then NEW GAME and OPTIONS, round; no CONTINUE
@@ -88,13 +99,14 @@ MANY = {
         ('expect', 'title=menu'),
         ('expect', 'cursor=new'),
     ]),
-    # a saved run: CONTINUE between NEW GAME and OPTIONS, the cursor on it, its layer known
+    # a saved run: CONTINUE between NEW GAME and RUNS, the cursor on it, its layer known
     'rows-with-a-save': dict(START=SAVED, STEPS=[
         *SAVE,
         ('do', 'wait 30'),
         ('expect', 'saved=2'),
         MENU,
-        ('expect', 'cursor=continue'),
+        ('expect', 'cursor=continue'), *RUNS, ('expect', 'slot=1'),
+        ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),
@@ -105,43 +117,94 @@ MANY = {
         ('until', 'screen=map', 1200),
         ('same', 'layer area zenny'),
     ]),
-    'new-game-asks-and-no-keeps-the-run': dict(START=SAVED, STEPS=[
-        *SAVE, *ASK,
-        ('do', 'press A; wait 6'),                # No, where the cursor stands
-        *KEPT,
+    'back-to-start': dict(START=SAVED, STEPS=[
+        *SAVE, MENU, *RUNS, ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
+        ('do', 'press B; wait 20'), ('expect', 'title=start'), ('expect', 'slots=1'),
+        MENU, *CONTINUE,
     ]),
-    'new-game-asks-and-b-keeps-the-run': dict(START=SAVED, STEPS=[
-        *SAVE, *ASK,
-        ('do', 'press LEFT; wait 6'),
-        ('expect', 'asks=yes'),
-        ('do', 'press B; wait 6'),                # B, even with Yes under the cursor
-        *KEPT,
+    'cancel-setup-keeps-checkpoint': dict(START=SAVED, STEPS=[
+        *SAVE, *NEW, ('do', 'press B; wait 6'), ('expect', 'title=menu'),
+        ('do', 'press DOWN; wait 6'), *CONTINUE,
     ]),
-    # a press while the question types shows all of it and answers nothing
-    'new-game-asks-and-a-press-while-it-types-answers-nothing': dict(START=SAVED, STEPS=[
-        *SAVE,
-        MENU,
-        ('do', 'press UP; wait 6; press A; wait 2'),
-        ('expect', 'asks=typing'),
+    'quit-before-checkpoint-keeps-run': dict(START=SAVED, STEPS=[
+        *SAVE, *NEW, *JACK_IN, ('restart', FRESH), MENU, ('expect', 'saved=2'), *CONTINUE,
+    ]),
+    'switch-back-to-parked-run': dict(START=SAVED, STEPS=[
+        *TWO, *RUNS, ('expect', 'slot=2'),
+        ('do', 'press UP; wait 6'), ('expect', 'slot=1'), *RESUME,
+        ('restart', FRESH), MENU, *RUNS, ('expect', 'slot=1'),
+        ('do', 'press DOWN; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
+        ('expect', 'layer=1'),
+    ]),
+    'continue-last-of-two': dict(START=SAVED, STEPS=[
+        *TWO, ('expect', 'cursor=continue'), ('do', 'press A; wait 60'),
+        ('until', 'screen=map', 1200), ('expect', 'layer=1'),
+    ]),
+    'full-list-and-guarded-abandon': dict(START=SAVED, STEPS=[
+        *TWO, *RUNS, ('do', 'press DOWN; wait 6; press A; wait 6'), ('expect', 'title=setup'),
+        ('do', 'press B; wait 6'), ('expect', 'title=runs'), ('expect', 'slot=3'),
         ('do', 'press A; wait 6'),
-        ('expect', 'title=confirm'),
-        ('expect', 'asks=no'),
-        ('do', 'press B; wait 6'),
-        *KEPT,
+        ('expect', 'title=setup'), *JACK_IN, *CHECKPOINT, MENU, ('expect', 'slots=3'),
+        ('do', 'press UP; wait 6; press A; wait 6'), ('expect', 'title=runs'), ('expect', 'slot=3'),
+        ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6'), ('expect', 'asks=no'),
+        ('do', 'press A; wait 6'), ('expect', 'slots=3'),
+        ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6; press LEFT; wait 6'),
+        ('expect', 'asks=yes'), ('do', 'press B; wait 6'), ('expect', 'slots=3'),
+        ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6; press LEFT; wait 6; press A; wait 6'),
+        ('expect', 'slots=2'), ('expect', 'runs=0'),
+        ('restart', FRESH), MENU, ('expect', 'slots=2'),
     ]),
-    # Yes: a new run from Lan's room, and the old one gone: no CONTINUE brings its layer back
-    'new-game-asks-and-yes-ends-the-run': dict(START=SAVED, STEPS=[
-        *SAVE, *ASK,
-        ('do', 'press RIGHT; wait 6'),
-        ('expect', 'asks=yes'),
-        ('do', 'press A; wait 6'),
-        ('repeat', 'press START; wait 60', 'scene=emu'),          # (the setup's START where it shows)
-        ('until', 'where=town', 600),
-        ('do', 'wait 40; mash A 460; wait 30'),                   # Dad's call paged: Lan free in his room
-        ('restart', FRESH),
-        MENU,
-        ('expect', 'saved=0'),                                    # the old run is no CONTINUE's any more,
-        ('expect', 'cursor=new'),                                 # ... and Lan's room, before a checkpoint, none yet
+    'switch-via-return-to-title': dict(START=SAVED, STEPS=[
+        *TWO, *RUNS, ('do', 'press UP; wait 6'), *RESUME,
+        ('do', 'wait 60; press START; wait 40' + '; press DOWN' * 8 + '; press A; wait 60'),
+        ('expect', 'screen=options-display'), ('do', 'press L; wait 20; press UP; wait 12'),
+        ('expect', 'line=title'), ('do', 'press A; wait 12; press LEFT; wait 6; press A; wait 60'),
+        ('expect', 'title=menu'), ('expect', 'cursor=continue'), ('expect', 'slots=2'),
+        *RUNS, ('expect', 'slot=1'),
+        ('do', 'press DOWN; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
+        ('expect', 'layer=1'),
+    ]),
+    'defeat-closes-only-that-run': dict(START=SAVED, STEPS=[
+        *TWO, ('restart', FRESH + ' --dev onehit,fragile'), MENU,
+        ('do', 'press A; wait 60'), ('until', 'screen=map', 1200),
+        ('expect', 'layer=1'), ('do', 'foes 01@52 01@41 01@63'),
+        ('until', 'phase=custom', 1200),
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+        ('repeat', 'mash B 30', 'down>=1'),
+        ('until', 'doing=gameover|scene=title', 3000),
+        ('repeat', 'press A; wait 60', 'scene=title', 30),
+        ('expect', 'title=summary'), ('expect', 'ended=deleted'),
+        ('repeat', 'press A; wait 40', 'title=start'),
+        ('expect', 'runs=1'), ('expect', 'slots=1'), ('expect', 'saved=2'), MENU, *CONTINUE,
+    ]),
+    'one-run-from-title': dict(START=SAVED, STEPS=[
+        *SAVE, MENU, *RUNS, ('expect', 'slot=1'),
+        ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6'),
+        ('expect', 'asks=no'), ('do', 'press LEFT; wait 6; press A; wait 6'),
+        ('expect', 'slots=0'), ('do', 'press B; wait 6'), ('expect', 'cursor=new'),
+        ('restart', FRESH), MENU, ('expect', 'saved=0'), ('expect', 'runs=0'),
+    ]),
+    'unreadable-slot-stays-reserved': dict(START=SAVED, STEPS=[
+        *SAVE, ('damage', 'run.sav'), ('restart', FRESH), MENU,
+        ('do', 'press A; wait 20'), ('expect', 'title=runs'), ('expect', 'slotdepth=-1'),
+        ('do', 'press A; wait 30'), ('expect', 'title=runs'),
+        ('do', 'press DOWN; wait 6; press A; wait 6'), *JACK_IN, *CHECKPOINT, MENU,
+        ('expect', 'slots=2'), ('untouched', 'run.sav'),
+        *RUNS, ('expect', 'slot=2'), ('expect', 'slotdepth=1'),
+    ]),
+    'same-seed-separate-runs': dict(START=SAVED, STEPS=[
+        *SAVE, *NEW,
+        ('do', 'press UP; wait 6; press A; wait 6;' + ' press RIGHT; wait 4;' * 7 +
+               ' press UP; wait 4; press UP; wait 4; press UP; wait 4; press A; wait 6'),
+        ('expect', 'seed=00000003'), *JACK_IN, *CHECKPOINT, MENU,
+        *RUNS, ('expect', 'slotseeded=yes'), ('keep', 'slotframes'),
+        ('do', 'press UP; wait 6'), ('expect', 'slotseeded=no'), *RESUME,
+        ('restart', FRESH), MENU, *RUNS, ('do', 'press DOWN; wait 6'),
+        ('expect', 'slotseeded=yes'), ('same', 'slotframes'),
+        ('do', 'press UP; wait 6; press START; wait 6; press DOWN; wait 6; press A; wait 6'),
+        ('do', 'press LEFT; wait 6; press A; wait 6'), ('expect', 'slots=1'),
+        ('restart', FRESH), MENU, ('expect', 'saved=1'),
+        ('do', 'press A; wait 60'), ('until', 'screen=map', 1200), ('expect', 'layer=1'),
     ]),
     # Saves and ROMs open from Options' Game page on the title
     'options-opens-saves-and-roms': dict(START=FRESH, STEPS=[

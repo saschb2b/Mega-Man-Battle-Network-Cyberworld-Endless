@@ -40,7 +40,7 @@ bool emu_resume_requested;
 bool emu_start_in_town;
 bool emu_start_at_home;
 
-bool emu_saved_home(uint32_t seed, int depth) { return director_saved_home(seed, depth); }
+const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area) { return director_saved_place(seed, depth, home, area); }
 
 static uint32_t keys_from_buttons(void) {
 	static const struct { int btn; uint32_t key; } map[] = {
