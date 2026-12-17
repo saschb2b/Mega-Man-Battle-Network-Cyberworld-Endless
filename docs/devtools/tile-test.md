@@ -888,6 +888,28 @@ layouts gained breaks, though the 40 together fell from 11,364 to
 and 4,567 after, no layer worse for breaks and no holes. Each set
 kept all 40 coordinate hashes.
 
+### Replaying Town’s two depth-five fields (#1161)
+
+On `fe42069eb`, `tiles 2` picks 52116 and 226334 for Town’s stairs.
+Both have zero off-near tiles. To check the original fields, run
+`atlas a16 2` on `4ca45fa7c` and again with just the Town drawing
+changes from #1163 and #1241. Keep the old generator for both runs.
+
+| Seed | Panels | Coordinates | Unseen | Pixels | Breaks |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 622284 | 209 | `6a99b323` | 94 → 0 | 76 → 0 | 487 → 285 |
+| 1057829 | 187 | `ec368ba3` | 77 → 0 | 60 → 0 | 413 → 262 |
+
+Both coordinate hashes held and neither floor had holes left.
+Trace seed 622284 with `CYBERWORLD_TILE_AT='86,42;87,42;84,43;85,43'`.
+All four tiles sat on the same pair of adjacent centres (mask `012`).
+Town 3’s squares have only one centre apiece. At (688, 336) and
+(696, 336) no source pair showed the required neighbourhood within
+three pixels. At (672, 344) and (680, 344) an empty pair matched
+the visible neighbourhood but missed all 64 required pixels.
+Check the diamond lines across the whole field in the plain view
+and the coloured outlines over it in the seams view.
+
 ## Where two floors cross in the picture
 
 Seaside 1 puts most of its raised yellow boardwalk on the front plane.

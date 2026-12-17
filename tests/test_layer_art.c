@@ -289,16 +289,37 @@ static void inset(void) {
 	for (int i = 0; i < PANEL_TILES; ++i) p.slot[i * 4] = (int8_t)i;
 	side[0].shape = PANEL_SHAPE(0x08, 0x10, 0x18);
 	side[1].shape = PANEL_SHAPE(0x20, 0x10, 0x30);
-	assert(panels_inset(&p, 0x28, on, index));
+	assert(panels_inset(&p, 0x1FF, 0x28, on, index));
 	for (int i = 0; i < PANEL_TILES; ++i) assert(index[i] == (i >= PANEL_TILES / 2));
 	side[1].tile[15] = PANEL_NO_TILE;
-	assert(!panels_inset(&p, 0x28, on, index));
+	assert(!panels_inset(&p, 0x1FF, 0x28, on, index));
 	side[1].tile[15] = 0;
 	tile.e1 = 2;
-	assert(!panels_inset(&p, 0x28, on, index));
+	assert(!panels_inset(&p, 0x1FF, 0x28, on, index));
 	tile.e1 = 0;
 	tile.mask ^= 1;
-	assert(!panels_inset(&p, 0x28, on, index));
+	assert(!panels_inset(&p, 0x1FF, 0x28, on, index));
+}
+
+/* Town 3 has one centre per square. Losing a diagonal at a step
+ * leaves that centre intact. Only two open sides take the arrow. */
+static void town_frame(void) {
+	TilePanel source[] = {
+		{ .shape = PANEL_SHAPE(0x100, 0x0B0, 0x1B0) },
+		{ .shape = PANEL_SHAPE(0x080, 0x178, 0x1F8) },
+		{ .shape = PANEL_SHAPE(0x010, 0x1EF, 0x1FF) },
+	};
+	TilePanels p = { .panel = source, .n = 3 };
+	uint16_t on[PANEL_TILES] = { 0 }, index[PANEL_TILES];
+	const unsigned pads[] = { 0x0B0, 0x0B8, 0x1FE };
+	for (int i = 0; i < 3; ++i) {
+		assert(panels_inset(&p, pads[i], i == 2 ? 0x10 : 0x80, on, index));
+		for (int j = 0; j < PANEL_TILES; ++j) assert(index[j] == i);
+	}
+	/* The two adjacent centres at (688, 336) in #1161. */
+	assert(panels_inset(&p, 0x1FF, 0x12, on, index));
+	for (int j = 0; j < PANEL_TILES; ++j) assert(index[j] == 2);
+	assert(!panels_inset(&p, 0x10, 0x10, on, index));
 }
 
 /* A lone diamond centred at (160,128), left and right corners at 128
@@ -587,6 +608,7 @@ int main(void) {
 	assert(tl_visible(&grid, 24, 10, 0x1FF) == 0x10);
 	assert(tl_visible(&grid, 24, 10, 0) & 0x20);
 	inset();
+	town_frame();
 	pad_sides();
 	test_rim_runs();
 	crossing();
