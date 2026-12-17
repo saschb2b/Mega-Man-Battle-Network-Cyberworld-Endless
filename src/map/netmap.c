@@ -502,9 +502,9 @@ static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
 	return nled;
 }
 
-/* Oran alone lays whole panels on large hubs without square frames. */
-static bool whole_hub_rims(const NetAreaDef *area) {
-	return area->pad_rooms >= 25 && (area->styles & TILES_WHOLE) && !(area->styles & TILES_SQUARE_PADS);
+/* The end pieces use the base grid of BN5 Oran Area 2. */
+static bool oran_hubs(const NetAreaDef *area) {
+	return area->xrom == 1 + XROM_BN5_DS_US && area->group == 0x90 && area->number == 3;
 }
 
 /* Both tile planes, tw x th, in L's tiles. Stamp whole pieces over the
@@ -557,8 +557,9 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	picking = true;   /* (the safety net: a hole in the floor's top filled, voids.h; a road's panels as the pick tells them) */
 	int voids_left;
 	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number) };
+	if (oran_hubs(L->def)) rim_ends(map, &grid, floor_cb, nm_last.pasted, &L->book[0].panels);
 	voids_mend(&voids, map, &voids_left);
-	if (whole_hub_rims(L->def)) rim_runs_continue(map, &grid, floor_cb, NULL, nm_last.pasted);
+	if (oran_hubs(L->def)) rim_runs_continue(map, &grid, floor_cb, NULL, nm_last.pasted);
 	picking = false;
 	/* how the classes' picks went, where they are drawn: not under what
 	 * was set whole over them */

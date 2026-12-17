@@ -11,6 +11,9 @@ sources:
   - id: bn5-walls
     resource: "BN5's coordinate data for 0x90:3, each panel read with area_src_walled_floor"
     title: "Which of Oran Area 2's panels are floor MegaMan stands on"
+  - id: fitted-ends
+    resource: "BN5 Double Team DS USA, Oran Area 2, atlas a4:10 compared with d76cbd704 on 17 December 2026"
+    title: "Bare sides and dead ends on the 30 generated layers"
   - id: playtest
     resource: "a persona playtest of dev at e2005dac6, 15 November 2026 (seed 8808, layer 7)"
     title: "The orange octagon's left edge jagged, as if tiles were cut"
@@ -157,14 +160,35 @@ in `tests/atlas_baseline.txt` were written again. The layouts are as they
 were: the cells and the coordinate data's hash are the same for every
 layer, and no seed makes anything else.
 
+## Where the floor ends
+
+A bare side of a three-panel-wide hub used to show fragments of a
+dock or circuit (#1187). The lower edge now repeats the two sloping
+tiles that flank the join. The upper edge uses a half-panel of frame,
+leaving room for a nearby path's shadow. A pale dock belongs only on
+an existing one-panel spur in the middle of a hub side.
+
+A longer circuit ends in the outside halves of two bends from Oran
+Area 2 (#1176). They meet on the last walkable panel. Only the lip
+hangs over the void. The right-facing bends supply the left ends by
+reflection. `rim_ends` in `src/map/rim_runs.c` keeps tiles shared with
+another path or the branch behind the tip, and leaves pasted objects
+alone. The [floor coverage check](floor-holes.md) runs afterwards.
+
+Check both ends of the ladder on depth two, layout 2, seed 10932.
+At (560, 536) the hub and the circuit above share a gap. Clearing
+the whole gap for the hub clips the circuit. Depth three, seed 837855
+in `a4:10`, shows the same short end beside a hub at (336, 520).
+Run seed 1 at depth three shows the lower rim after the arrival chat.
+
+Across 30 layers, breaks fell from 9,477 to 9,126. Six layers had
+more breaks. The short joins introduce more [nicks](../../devtools/tile-test.md),
+from 2,865 to 4,035. The six standard atlas rows for Oran record this
+tradeoff. All 30 cell grids and coordinate hashes matched. Both runs repaired
+the same four tiles on seed 26770. No holes remained.
+
 ## Not mended
 
-- **Bare sides.** The slivers stay where no circuit meets a hub. The one
-  drawing that mends them is BN5's own: a dock at every bare side. Tried
-  with the hubs drawn apart, it took the pads from 497 breaks to 298 and
-  the area to 270 per 100 panels, and looked like BN5's hubs. But BN5's
-  docks are floor MegaMan steps onto, and here a dock would be drawn over
-  void he cannot step onto. That is the owner's call, and it is not done.
 - **Orange blobs** where two hubs nearly touch: told by shape, a hub's
   rim with floor closing round it reads as the hub's middle. Keeping
   each pad room's own rim as rim was tried (270.1 before the rule above,
