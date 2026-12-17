@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-17
+* **Update**: world/level-design/side-pieces.md (SciLab's straight runs carry the fork and rim together), code/net-and-map.md (where the strips are learned and fitted).
 * **Update**: world/level-design/oran-tiles.md (bare hub sides, circuit ends and the 30-layer comparison), code/net-and-map.md (Oran edge fitting).
 * **Update**: world/level-design/generator.md (Town field entrances and route bridges around the open street tips, #1165 and #1167).
 * **Update**: GUIDE.md (switching and abandoning runs), engine/saves.md (three personal checkpoints on one profile), engine/saves-screens.md (game precedents), game/fidelity.md (title lettering), game/meta/title-marks.md (the footer), game/meta/decisions.md (setup with a parked run), code/core.md (slot paths), code/screens.md (the Runs list).
