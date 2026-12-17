@@ -3,7 +3,7 @@ type: Feature
 title: "Oran Area's tiles"
 description: "BN5's Oran Area drawn on generated layers: what its maps draw (octagon hubs, never a bare side), the kinds of breaks its layers showed, the drawing taken (hubs one floor with their circuits, lay 11, hub cells worn to circuits drawn as circuits: 332 to 241 breaks per 100 panels) and what is left."
 tags: [world, level-design, tiles, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T23:01:57Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T16:34:46Z }
 sources:
   - id: bn5-maps
     resource: "BN5 Team Colonel (USA), Oran Area 2 (0x90:3) and Oran Area 1 (0x90:2), drawn by `--atlas DIR:a4:2`"
