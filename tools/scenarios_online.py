@@ -37,6 +37,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -182,14 +183,21 @@ class Server:
         """Started (again, on the same port and state), waited for until it listens."""
         if self.proc and self.proc.poll() is None:
             return
-        self.log = open(os.path.join(self.folder, 'server.log'), 'a')
-        if STOPPING:
-            raise SystemExit('the run is ending')
-        LIVE.append(self)
-        self.proc = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server', 'main.py'), '--config', self.ini,
-                                      '--event-log', os.path.join(self.folder, 'events.jsonl')],
-                                     stdout=self.log, stderr=subprocess.STDOUT, cwd=self.folder)
+        with SPAWN_LOCK:
+            if STOPPING:
+                raise SystemExit('the run is ending')
+            self.log = open(os.path.join(self.folder, 'server.log'), 'a')
+            self.proc = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server', 'main.py'), '--config', self.ini,
+                                          '--event-log', os.path.join(self.folder, 'events.jsonl')],
+                                         stdout=self.log, stderr=subprocess.STDOUT, cwd=self.folder,
+                                         start_new_session=(os.name != 'nt'))
+            with open(os.path.join(self.folder, 'pid'), 'w') as f:
+                f.write(str(self.proc.pid))
+            LIVE.append(self)
         for _ in range(200):
+            if STOPPING:
+                self.stop()
+                raise SystemExit('the run is ending')
             if self.proc.poll() is not None:
                 break
             try:
@@ -201,11 +209,28 @@ class Server:
 
     def stop(self):
         """Gone at once, as a server that fell over (no goodbye to its games)."""
-        if self.proc and self.proc.poll() is None:
-            self.proc.kill()
-            self.proc.wait(10)
+        proc = self.proc
+        if proc and proc.poll() is None:
+            if os.name != 'nt':
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except OSError:
+                    proc.kill()
+            else:
+                proc.kill()
+            try:
+                proc.wait(10)
+            except subprocess.SubprocessError:
+                pass
+        try:
+            os.remove(os.path.join(self.folder, 'pid'))
+        except OSError:
+            pass
         if self.log:
-            self.log.close()
+            try:
+                self.log.close()
+            except OSError:
+                pass
             self.log = None
 
     def end(self):
@@ -383,12 +408,13 @@ class Faults:
 
 LIVE = []   # the servers started
 STOPPING = []   # (set once the run is ending: no server starts after it)
+SPAWN_LOCK = threading.Lock()   # held only across Popen + pid-file write
 
 
 def stop_all():
     """Every server this run started, gone (tools/scenarios.py's stop_all)."""
     STOPPING.append(True)
-    for server in LIVE:
+    for server in list(LIVE):
         try:
             server.stop()
         except (OSError, subprocess.SubprocessError):

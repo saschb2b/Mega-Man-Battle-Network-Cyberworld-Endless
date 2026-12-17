@@ -259,10 +259,12 @@ def start_options(rest):
     return seed, '--fresh' in rest, extra
 
 
-def launch(h, seed=0, fresh=False, extra=(), env=None, binary=None, keep_bin=True):
+def launch(h, seed=0, fresh=False, extra=(), env=None, binary=None, keep_bin=True, stopping=None, spawn_lock=None):
     """A headless game in folder h, waiting for batches; its seed. (env:
     variables for it, kept in the history for a replay; binary: another
     build; keep_bin False runs it where it is, for a game of one batch)"""
+    if stopping and stopping():
+        raise SystemExit('the run is ending')
     if os.path.exists(os.path.join(h, 'pid')):
         stop(h)
     data = os.path.join(h, 'data')
@@ -304,15 +306,19 @@ def launch(h, seed=0, fresh=False, extra=(), env=None, binary=None, keep_bin=Tru
     run = os.path.join(bin_dir, 'cyberworld') if keep_bin else binary
     args = [run, '--headless', '--size', '256x192', '--remote', h, '--rom-dir', ROM_DIR,
             '--data-dir', data, '--seed', str(seed), *extra]
-    log = open(os.path.join(h, 'log.txt'), 'w')
-    p = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, cwd=ROOT,
-                         env={**os.environ, **(env or {})})
-    open(os.path.join(h, 'pid'), 'w').write(str(p.pid))
+    with (spawn_lock if spawn_lock is not None else contextlib.nullcontext()):
+        if stopping and stopping():
+            raise SystemExit('the run is ending')
+        log = open(os.path.join(h, 'log.txt'), 'w')
+        p = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, cwd=ROOT,
+                             env={**os.environ, **(env or {})})
+        with open(os.path.join(h, 'pid'), 'w') as f:
+            f.write(str(p.pid))
     with open(os.path.join(h, 'history.txt'), 'w') as f:
         f.write(f'# seed {seed}\n# args {" ".join(extra)}\n')
         for k, v in (env or {}).items():
             f.write(f'# env {k}={v}\n')
-    wait_pipes(h, p)
+    wait_pipes(h, p, stopping=stopping)
     return seed
 
 
@@ -323,7 +329,7 @@ def launch(h, seed=0, fresh=False, extra=(), env=None, binary=None, keep_bin=Tru
 START_WAIT = float(os.environ.get('CYBERWORLD_PLAY_START_WAIT', '180'))
 
 
-def wait_pipes(h, proc, limit=None):
+def wait_pipes(h, proc, limit=None, stopping=None):
     """Waits for the game `proc` (a Popen) to open remote play's pipes in
     folder h, its sign that it has started and reads batches; exits saying
     what it waited for where the game ended first or `limit` seconds
@@ -333,6 +339,9 @@ def wait_pipes(h, proc, limit=None):
     pipes = [os.path.join(h, f) for f in ('in', 'out')]
     t = time.time()
     while True:
+        if stopping and stopping():
+            stop(h)
+            raise SystemExit('the run is ending')
         try:
             if all(stat.S_ISFIFO(os.stat(f).st_mode) for f in pipes):
                 return
@@ -515,28 +524,46 @@ def gone(pid):
         return False
 
 
+def stop_many(folders):
+    """Stop every game/process recorded by a pid file in `folders` in parallel."""
+    pids = []
+    for h in folders:
+        path = os.path.join(h, 'pid')
+        try:
+            pid = int(open(path).read())
+            os.killpg(pid, signal.SIGTERM)
+            pids.append(pid)
+        except (OSError, ValueError):
+            pass
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    pending = list(pids)
+    for _ in range(50 if pending else 0):
+        pending = [pid for pid in pending if not gone(pid)]
+        if not pending:
+            return
+        time.sleep(0.02)
+    for pid in pending:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    for _ in range(25 if pending else 0):
+        pending = [pid for pid in pending if not gone(pid)]
+        if not pending:
+            return
+        time.sleep(0.02)
+
+
 def stop(h):
     """The game in folder h ended: asked to quit, and killed where it has
     not within a second. A quit signalled between two batches is not heard
     (the headless game's wait for its next batch is a read the signal must
     interrupt: docs/devtools/scenarios.md, A quit at any frame), and such a
     game played on for good."""
-    try:
-        pid = int(open(os.path.join(h, 'pid')).read())
-        os.killpg(pid, signal.SIGTERM)
-    except (OSError, ValueError):
-        pid = 0
-    if os.path.exists(os.path.join(h, 'pid')):
-        os.remove(os.path.join(h, 'pid'))
-    for _ in range(50 if pid else 0):
-        if gone(pid):
-            return
-        time.sleep(0.02)
-    if pid:
-        try:
-            os.killpg(pid, signal.SIGKILL)
-        except OSError:
-            pass
+    stop_many([h])
 
 
 def cmd_stop(name):

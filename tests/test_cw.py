@@ -583,8 +583,75 @@ def helps():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def scenario_interrupt():
+    """Interrupting outer build.py / verify.py during a multiplayer scenario stops all its games and servers
+    and leaves unrelated runs in other folders untouched (issue #1156)."""
+    if os.name == 'nt' or not os.path.exists(cw.BIN) or 'bn6' not in scenarios.have_roms():
+        print("agents' tools: scenario_interrupt skipped (needs POSIX, host build and BN6 ROM)")
+        return
+    import glob
+    import shutil
+    import signal
+    import tempfile
+    import time
+
+    def alive(pid):
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+
+    # A mock process in another folder (representing another worktree's run) must stay alive.
+    other_dir = tempfile.mkdtemp(prefix='other-wt-')
+    other = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], start_new_session=True)
+    with open(os.path.join(other_dir, 'pid'), 'w') as f:
+        f.write(str(other.pid))
+    try:
+        for label, cmd in (
+            ('build.py', [sys.executable, os.path.join(ROOT, 'build.py'), 'scenarios', '--jobs', '2', 'online-square/walk']),
+            ('verify.py', [sys.executable, os.path.join(ROOT, 'tools', 'verify.py'), 'scenarios', '--jobs', '2', 'online-square/walk']),
+        ):
+            proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            pids = []
+            try:
+                for _ in range(200):
+                    if proc.poll() is not None:
+                        break
+                    files = glob.glob(os.path.join(ROOT, '.build', 'scenarios', 'online-square--walk*', 'pid'))
+                    if len(files) >= 3:
+                        pids = []
+                        for path in files:
+                            try:
+                                pids.append(int(open(path).read()))
+                            except (OSError, ValueError):
+                                pass
+                        if len(pids) >= 3:
+                            break
+                    time.sleep(0.1)
+                check(len(pids) >= 3, f'{label}: started both games and server before SIGTERM (got {len(pids)})')
+                proc.send_signal(signal.SIGTERM)
+                rc = proc.wait(timeout=20)
+                check(rc == 128 + signal.SIGTERM, f'{label}: exited with SIGTERM status ({rc})')
+                left = [pid for pid in pids if alive(pid)]
+                check(not left, f'{label}: all games and server exited after SIGTERM (still alive: {left})')
+                check(other.poll() is None and alive(other.pid), f'{label}: concurrent process in another folder untouched')
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                scenarios.stop_left()
+    finally:
+        try:
+            os.killpg(other.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        other.wait(timeout=5)
+        shutil.rmtree(other_dir, ignore_errors=True)
+
+
 def main():
-    for part in (routes, starts, states, compact, verification, agent_context, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps, input_limit):
+    for part in (routes, starts, states, compact, verification, agent_context, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, scenario_interrupt, helps, input_limit):
         if part is pictures and not pics.Image:
             print('agents\' tools: the pictures skipped (no Pillow here)')
             continue
