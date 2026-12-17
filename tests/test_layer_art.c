@@ -17,6 +17,50 @@
 #include "tiles_learn.h"
 #include "tiles_parts.h"
 
+#define RIM_T 160
+
+/* A circuit stops one panel short of an octagon. Its face reaches into
+ * the gap from above, where the octagon used to cut it off (#1176).
+ * The other three sides are bare (#1187). */
+static int stop_floor(int A, int B, const void *ctx) {
+	if (abs(A + 6) <= 1 && abs(B) <= 1) return TILE_A | TILE_PAD;
+	if ((!B && abs(A) <= 2) || (A == 6 && abs(B) <= 2)) return TILE_B;
+	return TILE_VOID;
+}
+
+static int stop_tile(int A, int B, int u, int v) {
+	int x = RIM_T * 4 + 80 + 32 * (A + B) + u;
+	int y = RIM_T * 4 + 4 + 16 * (B - A) + v;
+	return y / 8 * RIM_T + x / 8;
+}
+
+static void test_stops(void) {
+	enum { N = RIM_T * RIM_T };
+	static uint16_t map[2 * N], index[32 * 32];
+	static uint8_t keep[N];
+	TileGrid g = { .tw = RIM_T, .th = RIM_T, .ex = 20, .ey = 28 };
+	/* Every source slot lends the same distinguishable pair. */
+	TilePanel panel = { 0 };
+	PanelTile tile = { .e0 = 11, .e1 = 12 };
+	TilePanels p = { .n = 1, .panel = &panel, .tile = &tile, .grid = index,
+		.grid_a0 = -16, .grid_b0 = -16, .grid_w = 32, .grid_h = 32 };
+	for (int i = 0; i < 2 * N; ++i) map[i] = 77;
+	int saved = stop_tile(2, 0, -4, 0);
+	keep[saved] = 1;
+	rim_ends(map, &g, stop_floor, keep, &p);
+	assert(map[saved] == 77 && map[N + saved] == 77);
+	assert(map[stop_tile(0, 0, 4, 0)] == 77);
+	assert(map[stop_tile(2, 0, 4, 0)] == 11);
+	assert(map[stop_tile(6, 2, 4, 0)] == 11);
+	assert(map[stop_tile(6, -2, -4, 0)] == (11 ^ 0x400));
+	int lip = stop_tile(-2, 0, -36, 8);
+	assert(map[lip] == (11 ^ 0x400) && map[N + lip] == (12 ^ 0x400));
+	assert(map[stop_tile(-6, 2, -28, 0)] == 11);
+	assert(map[stop_tile(-8, 0, 28, 0)] == (11 ^ 0x400));
+	assert(map[stop_tile(-6, 2, 4, 0)] == 0);
+	assert(map[stop_tile(-6, 0, 4, 0)] == 77);
+}
+
 /* Oran's large rooms' straight lower rims (issue #1173): the void panels
  * under a side four panels long or more take the tiles of the middle half
  * of the one under its last panel before the bottom corner, half a
@@ -32,7 +76,6 @@ static int rim_floor(int A, int B, const void *ctx) {
 	if (w->by && A == -3 && B >= 3) return TILE_B;                        /* a walkway passing two panels below its corner */
 	return TILE_VOID;
 }
-#define RIM_T 160
 static const TileGrid rim_grid = { .tw = RIM_T, .th = RIM_T };
 static void rim_panel(int tx, int ty, int *A, int *B, int *along) {
 	int phase;
@@ -611,6 +654,7 @@ int main(void) {
 	town_frame();
 	pad_sides();
 	test_rim_runs();
+	test_stops();
 	crossing();
 	judge_tree();
 	ramp(false, false);

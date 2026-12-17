@@ -18,4 +18,7 @@
  * changed. */
 int rim_runs_continue(uint16_t *map, const TileGrid *g, TileFloor floor, const void *ctx, const uint8_t *keep);
 
+/* Oran Area 2 only. Fit its hub edges and one-wide dead ends from
+ * the original, unmirrored base grid before the floor coverage check. */
+void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p);
 #endif

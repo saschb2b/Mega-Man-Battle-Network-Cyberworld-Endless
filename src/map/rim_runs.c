@@ -14,6 +14,9 @@
 #include "rim_runs.h"
 
 #include <stddef.h>
+#include <stdlib.h>
+
+#include "panels.h"
 
 #define RUN_MAX 16     /* panels along a side, at most */
 #define CLEAN_FROM 8   /* the lending panel's middle half along the side, in pixels: */
@@ -112,4 +115,135 @@ int rim_runs_continue(uint16_t *map, const TileGrid *g, TileFloor floor, const v
 			changed += take(&w, &sides[0], tx, ty, A, B, phase) || take(&w, &sides[1], tx, ty, A, B, phase);
 		}
 	return changed;
+}
+
+/* Oran Area 2 has no bare hub sides and no stops on straight circuits.
+ * Work in world pixels from the last panel's centre (for a bare side,
+ * the missing dock's centre). Reflect the two right-facing ends for
+ * the other two directions. See docs/world/level-design/oran-tiles.md. */
+typedef struct { int a, b; } Point;
+typedef enum { BARE, DOCK, CIRCUIT } Finish;
+typedef struct { Point dir; Finish kind; bool lower, flip; } End;
+
+/* A tile in the original panel or its overhang. A missing tile leaves
+ * the pick intact. An explicitly empty tile removes a stray fragment. */
+static const PanelTile blank;
+static const PanelTile *sample(const TilePanels *p, Point centre, int x, int y) {
+	x += 16;
+	y += 16;
+	int i = panels_at(p, centre.a + tl_floordiv(x, 32), centre.b + tl_floordiv(y, 32));
+	int slot = p->slot[(x & 31) / 4 * 8 + (y & 31) / 4];
+	if (i < 0 || slot < 0) return NULL;
+	unsigned t = p->panel[i].tile[slot];
+	return t == PANEL_NO_TILE ? NULL : p->tile + t;
+}
+
+/* Source panel coordinates on the base grid, not the generated layout.
+ * The two halves of the cap are the outsides of two circuit bends.
+ * The second right turn supplies the lower lip missing beside the first. */
+static const Point upper_dock = { 12, -4 }, lower_dock = { -9, -2 };
+static const PanelTile *circuit(const TilePanels *p, bool lower, int out, int along) {
+	static const Point top = { 3, -4 }, bottom = { -6, 12 }, right = { 3, 0 }, lip = { 7, 4 };
+	int x = lower ? along : out, y = lower ? out : along;
+	if (along > 0) {
+		if (x + y > 36) return &blank;
+		return sample(p, y > 22 ? lip : right, x, y);
+	}
+	if (!lower && out > 22) return &blank;
+	return sample(p, lower ? bottom : top, x, y);
+}
+
+/* The hub ends 16 pixels before the dock centre. Repeat the two
+ * sloping tiles either side of the join every half panel. Leave room
+ * for the shadow of a path passing one panel above the upper side. */
+static const PanelTile *bare_side(const TilePanels *p, bool lower, int out, int along, bool facing) {
+	if (lower) {
+		if (abs(along) > 22 || out < -16 || out > 10) return NULL;
+		if (out > -8) return &blank;
+		return sample(p, lower_dock, out == -14 ? 18 : -26, out);
+	}
+	if (abs(along) > 18 || out > 10 || (facing && out >= -2)) return NULL;
+	if (out >= -16) return &blank;
+	return sample(p, upper_dock, out, ((along + 24) & 15) - 24);
+}
+
+static bool end_at(const Rims *w, int A, int B, End *e) {
+	int a = e->dir.a, b = e->dir.b, x = A - a, y = B - b;
+	if (empty(w, x, y) || room(w, A, B) || !empty(w, A + b, B + a) || !empty(w, A - b, B - a)) return false;
+	bool bare = empty(w, A, B);
+	if (!bare && !empty(w, A + a, B + b)) return false;
+	if (room(w, x, y)) {
+		if (!room(w, x + b, y + a) || !room(w, x - b, y - a) ||
+			room(w, x + 2 * b, y + 2 * a) || room(w, x - 2 * b, y - 2 * a)) return false;
+		e->kind = bare ? BARE : DOCK;
+	} else {
+		if (bare) return false;
+		e->kind = CIRCUIT;
+	}
+	e->lower = b > a;
+	e->flip = a + b < 0;
+	return true;
+}
+
+static const PanelTile *end_tile(const TilePanels *p, End e, int out, int along, bool facing) {
+	if (e.kind == BARE) return bare_side(p, e.lower, out, along, facing);
+	if (out < -16) return NULL;
+	if (e.kind == CIRCUIT) return circuit(p, e.lower, out, along);
+	if (abs(along) > 30 || out > 30) return NULL;
+	return e.lower ? sample(p, lower_dock, along, out) : sample(p, upper_dock, out, along);
+}
+
+/* A tile centred over void can still cover the next lane or a fork
+ * behind the tip. Keep the existing join wherever another panel shows. */
+static bool shared_tile(const Rims *w, int tx, int ty, int A, int B, Point dir) {
+	int phase, a, b;
+	tile_class(w->g, tx, ty, &phase, &a, &b);
+	unsigned on = tl_tile_panels(w->g, tx, ty, 0, 0, 0);
+	for (int k = 0; k < 9; ++k) {
+		if (!(on & (1u << k))) continue;
+		int x = a + k % 3 - 1, y = b + k / 3 - 1;
+		if ((x == A && y == B) || (x == A - dir.a && y == B - dir.b)) continue;
+		if (!empty(w, x, y)) return true;
+	}
+	return false;
+}
+
+static void fit_end(const Rims *w, const TilePanels *p, int A, int B, End e) {
+	const TileGrid *g = w->g;
+	int cx = g->tw * 4 + g->ex + g->ey + 32 * (A + B + 1);
+	int cy = g->th * 4 + (g->ey - g->ex) / 2 + 16 * (B - A);
+	bool facing = !empty(w, A + e.dir.a, B + e.dir.b);
+	for (int ty = cy / 8 - 3; ty <= cy / 8 + 3; ++ty)
+		for (int tx = cx / 8 - 6; tx < cx / 8 + 6; ++tx) {
+			if (tx < 0 || ty < 0 || tx >= g->tw || ty >= g->th) continue;
+			int u = (tx * 8 + 4 - cx) * (e.flip ? -1 : 1), v = ty * 8 + 4 - cy;
+			int out = u / 2 + (e.lower ? v : -v), along = u - out;
+			if (out < -24 || out > 34 || abs(along) > 34) continue;
+			size_t i = (size_t)ty * g->tw + tx;
+			if (w->keep && w->keep[i]) continue;
+			int phase, a, b;
+			tile_class(g, tx, ty, &phase, &a, &b);
+			if ((a != A || b != B) && !empty(w, a, b) && !(e.kind == BARE && out < -16)) continue;
+			const PanelTile *t = end_tile(p, e, out, along, facing);
+			if (!t || (e.kind == CIRCUIT && shared_tile(w, tx, ty, A, B, e.dir))) continue;
+			int mirror = e.flip ? 0x400 : 0;
+			w->map[i] = t->e0 ? t->e0 ^ mirror : 0;
+			w->map[i + (size_t)g->tw * g->th] = t->e1 ? t->e1 ^ mirror : 0;
+		}
+}
+
+void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p) {
+	Rims w = { map, g, floor, NULL, keep };
+	static const Point sides[] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	if (!p->n) return;
+	for (int ty = 0; ty < g->th; ++ty)
+		for (int tx = 0; tx < g->tw; ++tx) {
+			int phase, A, B;
+			tile_class(g, tx, ty, &phase, &A, &B);
+			if (phase != 4 * 8 + 4) continue;   /* once per panel, the tile just right of centre */
+			for (int k = 0; k < 4; ++k) {
+				End e = { .dir = sides[k] };
+				if (end_at(&w, A, B, &e)) fit_end(&w, p, A, B, e);
+			}
+		}
 }
