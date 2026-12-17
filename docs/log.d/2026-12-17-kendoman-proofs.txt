@@ -1,3 +1,0 @@
-by: antigravity/gemini-4-neon
-at: 2026-12-17T14:48:00Z
-* **Update**: multirom/bn4-navis.md (KendoMan built: proved state 9 chip-in-use guard, state 11 close-range slash, and SP palette with `kendoman_guard`, `kendoman_slash`, `kendoman_sp` and five caught mutations).
