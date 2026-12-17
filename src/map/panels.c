@@ -360,6 +360,23 @@ void panels_drop_pads(TilePanels *p) {
 	free(drop);
 }
 
+/* The book's panel at (A, B), -1 none: read from its grid where it has
+ * one (panels.c), else found by halving the book */
+int panels_at(const TilePanels *p, int A, int B) {
+	if (p->grid) {
+		unsigned a = (unsigned)(A - p->grid_a0), b = (unsigned)(B - p->grid_b0);
+		int i = a < (unsigned)p->grid_w && b < (unsigned)p->grid_h ? p->grid[b * (unsigned)p->grid_w + a] : NO_TILE;
+		return i == NO_TILE ? -1 : i;
+	}
+	int lo = 0, hi = p->n + p->npart;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		const TilePanel *t = &p->panel[p->at[mid]];
+		if (t->B < B || (t->B == B && t->A < A)) lo = mid + 1; else hi = mid;
+	}
+	return lo < p->n + p->npart && p->panel[p->at[lo]].A == A && p->panel[p->at[lo]].B == B ? p->at[lo] : -1;
+}
+
 /* A wider Town square needs the pale panel between two centres, without
  * the frame along its outer edge. Take the inward side of a source
  * panel in the same slot. Prefer the centre the tile sits on, then
@@ -381,7 +398,25 @@ static int inward(const TilePanels *p, int phase, unsigned centres, unsigned on)
 	return best;
 }
 
-bool panels_inset(const TilePanels *p, unsigned centres, const uint16_t *on, uint16_t *index) {
+/* Town's arrows belong to exposed corners. Match the panel and its
+ * four sides, ignoring the diagonal past a step and the colours behind
+ * a straight rim. A missing diagonal alone still leaves a centre. */
+#define PAD_SIDES 0xBA
+static int frame(const TilePanels *p, unsigned pads) {
+	for (int i = 0; i < p->n; ++i) {
+		const TilePanel *t = &p->panel[i];
+		if (!t->rare && (t->shape & PAD_SIDES) == (pads & PAD_SIDES)) return i;
+	}
+	return -1;
+}
+
+bool panels_inset(const TilePanels *p, unsigned pads, unsigned centres, const uint16_t *on, uint16_t *index) {
+	if ((pads & PAD_SIDES) != PAD_SIDES || (centres & 0x10) || !(centres & 0xAA)) {
+		int i = frame(p, pads);
+		if (i < 0) return false;
+		for (int j = 0; j < PANEL_TILES; ++j) index[j] = (uint16_t)i;
+		return true;
+	}
 	unsigned filled = 0;
 	for (int phase = 0; phase < 64; ++phase) {
 		int slot = p->slot[phase];

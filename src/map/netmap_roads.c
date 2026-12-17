@@ -99,6 +99,14 @@ static void cut_unseen_bends(const struct TileBook *books, int nbooks, const int
 	}
 }
 
+/* The outer boardwalk can meet a side path outside any marked pad. */
+static bool town_crossing(int x, int y) {
+	if (nm_cur->pad && nm_cur->pad[y * nm_cur->gw + x]) return true;
+	int sides = 0;
+	for (int k = 0; k < 4; ++k) sides += !!nm_kind(x + d4[k][0], y + d4[k][1]);
+	return sides > 2;
+}
+
 /* Short bends in Town end in a square notch against a platform.
  * Leave a straight approach on each side or use the cyan corner. */
 static void town_roads(const int16_t *path, int n) {
@@ -106,7 +114,7 @@ static void town_roads(const int16_t *path, int n) {
 		int c = path[i], x = c % MAP_W, y = c / MAP_W;
 		/* Leave the crossing and its immediate approach to the
 		 * walkway. Its curved corners extend past the last panel. */
-		if (nm_cur->pad && nm_cur->pad[y * nm_cur->gw + x] && road_cell(c)) {
+		if (road_cell(c) && town_crossing(x, y)) {
 			road[y][x] = 0;
 			for (int k = i - 1; k <= i + 1; k += 2) road[path[k] / MAP_W][path[k] % MAP_W] = 0;
 		}

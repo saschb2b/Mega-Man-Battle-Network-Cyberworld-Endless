@@ -12,23 +12,6 @@
 #define NO_TILE PANEL_NO_TILE
 #define WALL_BAND 8   /* pixels over a floor's upper edge a wall on it may stand (tiles_learn.c) */
 
-/* The book's panel at (A, B), -1 none: read from its grid where it has
- * one (panels.c), else found by halving the book */
-static int panel_at(const TilePanels *p, int A, int B) {
-	if (p->grid) {
-		unsigned a = (unsigned)(A - p->grid_a0), b = (unsigned)(B - p->grid_b0);
-		int i = a < (unsigned)p->grid_w && b < (unsigned)p->grid_h ? p->grid[b * (unsigned)p->grid_w + a] : NO_TILE;
-		return i == NO_TILE ? -1 : i;
-	}
-	int lo = 0, hi = p->n + p->npart;
-	while (lo < hi) {
-		int mid = (lo + hi) / 2;
-		const TilePanel *t = &p->panel[p->at[mid]];
-		if (t->B < B || (t->B == B && t->A < A)) lo = mid + 1; else hi = mid;
-	}
-	return lo < p->n + p->npart && p->panel[p->at[lo]].A == A && p->panel[p->at[lo]].B == B ? p->at[lo] : -1;
-}
-
 /* Its first whole panel of `shape` (they lie together), p->n none. */
 static int first_of(const TilePanels *p, uint32_t shape) {
 	int lo = 0, hi = p->n;
@@ -142,7 +125,7 @@ static int suits(const Laid *d, int k, int c, int A, int B, bool corners, int *a
 		if (nA < d->A0 || nB < d->B0 || nA >= d->A0 + d->w || nB >= d->B0 + d->h) continue;
 		size_t ni = (size_t)(nB - d->B0) * d->w + nA - d->A0;
 		if (d->book[ni] < 0) continue;
-		int beside = panel_at(p, t->A + round8[s][0], t->B + round8[s][1]);
+		int beside = panels_at(p, t->A + round8[s][0], t->B + round8[s][1]);
 		if (beside < 0) continue;
 		if (d->book[ni] == k && beside == d->index[ni]) score += s < 4 ? BESIDE : BESIDE / 2;
 		else if (d->book[ni] == k && !memcmp(p->panel[beside].tile, p->panel[d->index[ni]].tile, sizeof t->tile)) score += s < 4 ? ALIKE : ALIKE / 2;
@@ -153,7 +136,7 @@ static int suits(const Laid *d, int k, int c, int A, int B, bool corners, int *a
 	*alike = 0;
 	for (int j = 0; j < 9; ++j) {
 		if (j == 4) continue;
-		int beside = panel_at(p, t->A + j % 3 - 1, t->B + j / 3 - 1);
+		int beside = panels_at(p, t->A + j % 3 - 1, t->B + j / 3 - 1);
 		uint32_t want = shape_at(d, A + j % 3 - 1, B + j / 3 - 1);
 		*alike += beside >= 0 ? p->panel[beside].shape == want : !want;
 	}
@@ -322,7 +305,7 @@ static bool is_end(uint32_t shape) {
 /* Whether the book's panel c is an end or lies beside one in its map. */
 static bool ends_near(const TilePanels *p, int c) {
 	for (int k = 0; k < 9; ++k) {
-		int n = k == 4 ? c : panel_at(p, p->panel[c].A + k % 3 - 1, p->panel[c].B + k / 3 - 1);
+		int n = k == 4 ? c : panels_at(p, p->panel[c].A + k % 3 - 1, p->panel[c].B + k / 3 - 1);
 		if (n >= 0 && is_end(p->panel[n].shape)) return true;
 	}
 	return false;
@@ -631,7 +614,7 @@ static bool in_run(const Laid *d, size_t i) {
  * then show nothing but its rim). */
 static bool in_the_open(const TilePanels *p, int c) {
 	for (int k = 0; k < 9; ++k) {
-		int n = k == 4 ? c : panel_at(p, p->panel[c].A + k % 3 - 1, p->panel[c].B + k / 3 - 1);
+		int n = k == 4 ? c : panels_at(p, p->panel[c].A + k % 3 - 1, p->panel[c].B + k / 3 - 1);
 		if (n < 0 || p->panel[n].no || p->panel[n].has != 0xFFFF) return false;
 	}
 	return true;
@@ -747,7 +730,7 @@ static const PanelTile *goes_on(const Laid *d, int tx, int ty, int k, uint32_t f
 	int s = d->slot[phase];
 	const TilePanels *p = &d->books[from >> 16].panels;
 	const TilePanel *sp = &p->panel[from & 0xFFFF];
-	int c = A == An && B == Bn ? (int)(from & 0xFFFF) : panel_at(p, sp->A + A - An, sp->B + B - Bn);
+	int c = A == An && B == Bn ? (int)(from & 0xFFFF) : panels_at(p, sp->A + A - An, sp->B + B - Bn);
 	if (c < 0 || p->panel[c].tile[s] == NO_TILE || !(p->panel[c].edge >> s & 1)) return NULL;
 	const PanelTile *u = &p->tile[p->panel[c].tile[s]];
 	*to = (from & 0xFFFF0000u) | (uint32_t)c;
@@ -866,7 +849,7 @@ static void keep_slot(Laid *d, size_t i, int s) {
 		size_t j = (size_t)ny * d->w + nx;
 		if (d->book[j] < 0 || d->pieced[j] >= 0) continue;
 		const TilePanels *p = &d->books[d->book[j]].panels;
-		int c = panel_at(p, p->panel[d->index[j]].A - (k % 3 - 1), p->panel[d->index[j]].B - (k / 3 - 1));
+		int c = panels_at(p, p->panel[d->index[j]].A - (k % 3 - 1), p->panel[d->index[j]].B - (k / 3 - 1));
 		if (c < 0) pc->book[s] = NOTHING;
 		else if (p->panel[c].has >> s & 1) { pc->book[s] = d->book[j]; pc->index[s] = (uint16_t)c; }
 	}
@@ -907,13 +890,29 @@ static void lay_thin(const TileBook *books, int nbooks, const TileSeams *seams, 
 		if (!((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) && d->shape[i] >> 9) lay_pieces(books, nbooks, g, d, i, true);
 }
 
-/* Replace only a fully surrounded light pad panel, all slots together. */
+/* A plain strip three panels wide has just one row of centres.
+ * Keep its straight sides. A step has an extra (or missing) diagonal. */
+static bool narrow_side(const Laid *d, size_t i, unsigned pads) {
+	int A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w);
+	switch (pads) {
+	case 0x03F: B -= 2; break;
+	case 0x1F8: B += 2; break;
+	case 0x0DB: A -= 2; break;
+	case 0x1B6: A += 2; break;
+	default: return false;
+	}
+	return (shape_at(d, A, B) & 0x1FF) != 0x1FF;
+}
+
+/* Keep exact squares. Replace a pieced frame or a light interior as a unit. */
 static void inset(Laid *d, size_t i, int nbooks, const uint16_t *on) {
 	unsigned a = d->shape[i] >> 18;
-	if ((d->shape[i] & 0x1FF) != 0x1FF || (a & 0x10) || !(a & 0xAA)) return;
+	unsigned pads = d->shape[i] & 0x1FF;
+	if (!(pads & 0x10) || (d->pieced[i] < 0 && (pads != 0x1FF || (a & 0x10)))) return;
+	if (!(a & 0xAA) && narrow_side(d, i, pads)) return;
 	uint16_t index[PANEL_TILES];
 	for (int k = 0; k < nbooks; ++k) {
-		if (!d->lend[k] || !panels_inset(&d->books[k].panels, a, on, index)) continue;
+		if (!d->lend[k] || !panels_inset(&d->books[k].panels, pads, a, on, index)) continue;
 		int at = d->pieced[i] >= 0 ? d->pieced[i] : pieced_new(d);
 		if (at < 0) return;
 		d->pieced[i] = (int16_t)at;
