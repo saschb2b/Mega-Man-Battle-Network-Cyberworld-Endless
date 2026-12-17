@@ -372,7 +372,12 @@ static void decode_heights(AreaSrc *a) {
 	if (!(a->hz = calloc((size_t)a->hw * a->hh, 1))) { a->hw = a->hh = 0; return; }
 	for (int i = 0; i < a->nsec[1]; ++i) {
 		const CoordCell *c = &a->sec[1][i];
-		uint8_t z = c->type == 0x11 ? (uint8_t)(c->z < 0 ? 0 : c->z) : c->type == 0x13 || c->type == 0x14 ? HEIGHT_UNEVEN : 0;
+		/* Nebula 4's deck spans 32..64. Its step spans 0..64.
+		 * Both meet the ramp at the top of the interval (#1149). */
+		int top = c->z + (a->stacked ? c->height : 0);
+		uint8_t z = 0;
+		if (c->type == 0x11 && top > 0) z = (uint8_t)top;
+		if (c->type == 0x13 || c->type == 0x14) z = HEIGHT_UNEVEN;
 		a->hz[(size_t)(cell_of(c->y) - y0) * a->hw + cell_of(c->x) - x0] = z;
 	}
 }
@@ -438,8 +443,20 @@ static void decode_rings(AreaSrc *a) {
 		a->rw = a->rh = 0;
 		return;
 	}
-	for (int i = 0; i < a->nsec[0]; ++i)
-		wall[(size_t)(cell_of(a->sec[0][i].y) - a->ry0) * a->rw + cell_of(a->sec[0][i].x) - a->rx0] = 1;
+	/* The ground rings stop at the feet of the ramps. Including the
+	 * bridge walls cuts holes through paths underneath. Keep the actual
+	 * collision records intact for the stairs. */
+	for (int i = 0; i < a->nsec[0]; ++i) {
+		const CoordCell *c = &a->sec[0][i];
+		if (a->stacked && c->z) continue;
+		wall[(size_t)(cell_of(c->y) - a->ry0) * a->rw + cell_of(c->x) - a->rx0] = 1;
+	}
+	for (int i = 0; a->stacked && i < a->nsec[1]; ++i) {
+		const CoordCell *c = &a->sec[1][i];
+		if (c->height != 4 || (c->type != 0x13 && c->type != 0x14)) continue;
+		int x = cell_of(c->x) - a->rx0, y = cell_of(c->y) - a->ry0;
+		if (x >= 0 && x < a->rw && y >= 0 && y < a->rh) wall[y * a->rw + x] = 1;
+	}
 	memset(a->rings, 255, n);
 	flood_rings(a, wall, cur, next, stack);
 	free(cur);
@@ -513,37 +530,39 @@ static int div_floor(int a, int b) { return a / b - (a % b < 0); }
 /* The map's arrow lanes' panels (AreaSrc.arrow): from each start cell's
  * panel, the one its middle lies in or on the edge before, along its way to
  * the panel an end cell of that way closes, 12 panels at most. */
-static bool arrow_ends(const AreaSrc *a, int d, int X, int Y) {
+static bool arrow_ends(const AreaSrc *a, int d, int X, int Y, int z) {
 	static const int8_t ux[4] = { 1, 0, -1, 0 }, uy[4] = { 0, 1, 0, -1 };
 	for (int i = 0; i < a->nsec[3]; ++i) {
 		const CoordCell *c = &a->sec[3][i];
+		if (a->stacked && c->z != z) continue;
 		if (c->value == 0x4C + d && abs(c->x + 4 - 16 * ux[d] - X) <= 16 && abs(c->y + 4 - 16 * uy[d] - Y) <= 16) return true;
 	}
 	return false;
 }
 
-static void arrow_add(AreaSrc *a, int X, int Y) {
+static void arrow_add(AreaSrc *a, int X, int Y, int z) {
 	for (int k = 0; k < a->narrows; ++k)
-		if (a->arrow[k][0] == X && a->arrow[k][1] == Y) return;
+		if (a->arrow[k][0] == X && a->arrow[k][1] == Y && a->arrow[k][2] == z) return;
 	if (a->narrows == AREA_ARROWS) return;
+	a->arrow[a->narrows][2] = (int16_t)z;
 	a->arrow[a->narrows][0] = (int16_t)X;
 	a->arrow[a->narrows++][1] = (int16_t)Y;
 }
 
-static bool arrow_listed(const AreaSrc *a, int X, int Y) {
+static bool arrow_listed(const AreaSrc *a, int z, int X, int Y) {
 	for (int k = 0; k < a->narrows; ++k)
-		if (a->arrow[k][0] == X && a->arrow[k][1] == Y) return true;
+		if (a->arrow[k][0] == X && a->arrow[k][1] == Y && a->arrow[k][2] == z) return true;
 	return false;
 }
 
 /* Whether arrow panel (X, Y) lies in a 2 x 2 block of them: a field of
  * currents (Seaside Area 2's and 3's, 150 and 250 panels), a floor of its
  * own, not a lane. */
-static bool arrow_field(const AreaSrc *a, int X, int Y) {
+static bool arrow_field(const AreaSrc *a, int z, int X, int Y) {
 	for (int dy = -32; dy <= 0; dy += 32)
 		for (int dx = -32; dx <= 0; dx += 32)
-			if (arrow_listed(a, X + dx, Y + dy) && arrow_listed(a, X + dx + 32, Y + dy) && arrow_listed(a, X + dx, Y + dy + 32) &&
-				arrow_listed(a, X + dx + 32, Y + dy + 32)) return true;
+			if (arrow_listed(a, z, X + dx, Y + dy) && arrow_listed(a, z, X + dx + 32, Y + dy) && arrow_listed(a, z, X + dx, Y + dy + 32) &&
+				arrow_listed(a, z, X + dx + 32, Y + dy + 32)) return true;
 	return false;
 }
 
@@ -557,29 +576,34 @@ static void find_arrows(AreaSrc *a) {
 		/* (the panel's middle: a cell on the edge before it counts to it) */
 		int X = a->ex + 16 + 32 * div_floor(c->x + 4 + 8 * ux[d] - a->ex, 32), Y = a->ey + 16 + 32 * div_floor(c->y + 4 + 8 * uy[d] - a->ey, 32);
 		int len = 0;
-		while (len < 12 && !arrow_ends(a, d, X + 32 * ux[d] * len, Y + 32 * uy[d] * len)) ++len;
+		while (len < 12 && !arrow_ends(a, d, X + 32 * ux[d] * len, Y + 32 * uy[d] * len, c->z)) ++len;
 		if (len == 12) continue;
-		for (int k = 0; k <= len; ++k) arrow_add(a, X + 32 * ux[d] * k, Y + 32 * uy[d] * k);
+		for (int k = 0; k <= len; ++k) arrow_add(a, X + 32 * ux[d] * k, Y + 32 * uy[d] * k, a->stacked ? c->z : 0);
 	}
 	/* (the lanes alone: a field's panels marked, then dropped) */
 	bool field[AREA_ARROWS];
-	for (int k = 0; k < a->narrows; ++k) field[k] = arrow_field(a, a->arrow[k][0], a->arrow[k][1]);
+	for (int k = 0; k < a->narrows; ++k) field[k] = arrow_field(a, a->arrow[k][2], a->arrow[k][0], a->arrow[k][1]);
 	int n = 0;
 	for (int k = 0; k < a->narrows; ++k)
-		if (!field[k]) { a->arrow[n][0] = a->arrow[k][0]; a->arrow[n++][1] = a->arrow[k][1]; }
+		if (!field[k]) {
+			if (n != k) memcpy(a->arrow[n], a->arrow[k], sizeof a->arrow[n]);
+			++n;
+		}
 	a->narrows = n;
 }
 
 bool area_src_arrow_at(const AreaSrc *a, int X, int Y) {
 	for (int k = 0; k < a->narrows; ++k)
-		if (abs(X - a->arrow[k][0]) <= 16 && abs(Y - a->arrow[k][1]) <= 16) return true;
+		if ((!a->stacked || a->arrow[k][2] == a->level) && abs(X - a->arrow[k][0]) <= 16 && abs(Y - a->arrow[k][1]) <= 16) return true;
 	return false;
 }
 
-static bool load(int group, int number, AreaSrc *a) {
+static bool load(int rom, int group, int number, AreaSrc *a) {
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
+	a->rom = (int8_t)rom;
+	a->stacked = rom == 1 + XROM_BN5_DS_US && group == 0x90 && number == 14;
 	if (!decode_tiles(a, true)) { area_src_free(a); return false; }
 	decode_coords(a);
 	decode_edges(a);
@@ -603,15 +627,13 @@ bool area_src_tiles(int group, int number, AreaSrc *a) {
 
 bool area_src_load(int group, int number, AreaSrc *a) {
 	use_rom(-1);
-	return load(group, number, a);
+	return load(0, group, number, a);
 }
 
 bool area_src_load_x(int xrom, int group, int number, AreaSrc *a) {
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) return false;
 	use_rom(xrom);
-	bool ok = load(group, number, a);
-	a->rom = (int8_t)(xrom + 1);
-	return ok;
+	return load(xrom + 1, group, number, a);
 }
 
 /* Map a's tiles in one palette bank read as another's, the map drawn again

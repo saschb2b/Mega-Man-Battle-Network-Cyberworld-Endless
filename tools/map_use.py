@@ -174,10 +174,18 @@ def read_atlas(directory):
     layers = defaultdict(list)
     for line in (directory / 'lent.txt').read_text().splitlines():
         key, counts = line.split(': ', 1)
-        _, area, _, name = key.split()
+        kind, area, _, name = key.split()
         if not re.fullmatch(r'[0-9a-f]{2}:\d+', name):
             raise ValueError(f'invalid source map {key}')
-        sources[int(area)][name] = counts
+        maps = sources[int(area)]
+        if kind == 'planes':
+            ground, bridge = counts.split(', ')
+            stem = f'src_b{int(area):02d}_{name.replace(":", "_")}'
+            view, = directory.glob(f'{stem}_z*.txt')
+            maps[name] = f'{ground} tiles used. Both planes combined · {maps[name]}'
+            maps[name + view.stem[len(stem):]] = f'{bridge} tiles used'
+        else:
+            maps[name] = counts
     for line in (directory / 'report.txt').read_text().splitlines():
         if not line.startswith('biome '):
             continue
@@ -221,17 +229,26 @@ def compare(directory, area, sources, layers):
     for name in sources:
         stem = f'b{area:02d}_{name.replace(":", "_")}'
         art[name], shapes[name], outlines[name] = set(), set(), set()
-        for view in [directory / f'src_{stem}.txt', *directory.glob(f'src_{stem}_z*.txt')]:
+        # A map with separate plane counts gets a column for each surface.
+        # The composite preview would credit the deck to the ground again.
+        split = any(key.startswith(name + '_z') for key in sources)
+        views = [directory / f'src_{stem}.txt']
+        if not split:
+            views.extend(directory.glob(f'src_{stem}_z*.txt'))
+        for view in views:
             shapes[name].update(neighbourhoods(view, True))
             outline = neighbourhoods(view, True, outline=True)
             if view.stem == f'src_{stem}':
                 originals[name] = outline
             outlines[name].update(outline)
-            for picture in (view.with_suffix('.png'), directory / view.name.replace('src_', 'src1_').replace('.txt', '.bmp')):
+            pictures = [directory / view.name.replace('src_', 'src1_').replace('.txt', '.bmp')]
+            if not split:
+                pictures.append(view.with_suffix('.png'))
+            for picture in pictures:
                 for flip in (False, True):
                     art[name].update(patches(picture, ids, flip))
         for road in directory.glob(f'roads_{stem}*.txt'):
-            if road.stem == 'roads_' + stem or road.stem.startswith('roads_' + stem + '_z'):
+            if road.stem == 'roads_' + stem or (not split and road.stem.startswith('roads_' + stem + '_z')):
                 shapes[name].update(neighbourhoods(road, True))
                 outlines[name].update(neighbourhoods(road, True, outline=True))
     owners = Counter(group for groups in art.values() for group in groups)
@@ -344,7 +361,7 @@ All comparisons accept mirror images. Outlines and square counts include third s
 A 3×3 square can have exits at the middle of its sides.
 Occupied sides count floor at those exits, including one-panel dead ends (docks). A single-panel link joins two
 such squares across one panel of floor. String sizes count the squares in each connected group of two
-or more, including bends, forks and loops. These counts use the base grid of each original.
+or more, including bends, forks and loops. A separate height column uses only that surface. Its unused tiles link shows the full map.
 Parallel street spans count consecutive panels along two rows separated by one panel.
 The gap must alternate crossings and openings over at least five panels.
 Object markers can obscure tile matches. A local match says nothing about the length of a route.</p>''']
@@ -361,8 +378,9 @@ Object markers can obscure tile matches. A local match says nothing about the le
                            f'this map {original:.1f}% · median generated layer {generated:.1f}%</p>')
             grid = directory / f'src_{stem}.txt'
             frequency = scarce(neighbourhoods(grid, True), used)
+            base = stem.split('_z')[0]
             out.append(f'<figure><a href="src_{stem}.png"><img loading="lazy" src="src_{stem}.png" alt="Map {key}"></a>'
-                       f'<figcaption>{key} · <a href="lent_{stem}.bmp">Unused tiles</a> · {escape(counts)}</figcaption>'
+                       f'<figcaption>{key} · <a href="lent_{base}.bmp">Unused tiles</a> · {escape(counts)}</figcaption>'
                        f'<p>{square_label(grid, True)}</p>'
                        + control + frequency + missing(key, shapes[key], used) + '</figure>')
         out.append('</section><table><tr><th>Layer</th>' + ''.join(f'<th>{k}</th>' for k in [*maps, 'Any']) + '</tr>')

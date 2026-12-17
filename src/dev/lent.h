@@ -23,7 +23,7 @@ enum { LENT_OWN, LENT_PAD, LENT_OTHER, LENT_RAISED, LENT_RAMP, LENT_BY_OWN, LENT
 /* A map's tiles that draw something (each layer's counted), those whose
  * picture a layer drew, and the same over its different pictures; of the
  * different pictures no layer drew, how many lie where (`left`). */
-typedef struct { int drawn, used, kinds, kinds_used, left[LENT_PLACES]; } Lent;
+typedef struct { int drawn, used, kinds, kinds_used, left[LENT_PLACES], plane[2], plane_used[2]; } Lent;
 
 /* Forgets the layers seen. */
 void lent_begin(void);
