@@ -3,7 +3,7 @@ type: Feature
 title: "Roads on the way"
 description: "Roads: in an area whose map has a second look of walkway, found as it is learned (BN4's Park Area's orange roads, its ACDC Area's cyan, its Town Area's yellow), the walkways of a layer's way from its arrival to its exit are drawn in it, the side paths in the area's walkways; a look alone, no rule of play (`nm_mark_roads`, `TILE_ROAD`, `learn_roads`)."
 tags: [world, level-design, tiles]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T20:29:29Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T14:08:50Z }
 sources:
   - id: owner-call
     resource: "the owner's answer in the session, 13 November 2026"
