@@ -29,9 +29,12 @@ by its rules. Each was reproduced by hand, by a play scripted for the fix
 and thrown away after it. A scenario is that play, kept.
 
 It needs the ROM, so it is local, not CI's, like the captures and the
-autopilot runs: the Engine code row of `AGENTS.md` runs it. The 27 that
-BN6's ROM alone plays take six seconds here, six games at a time; a game
-runs headless at about a thousand frames a second.
+autopilot runs. See the [engine checks](../project/agent-guide.md#checks).
+Use `tools/verify.py scenarios NAME` and `tools/verify.py -` during a fix.
+The [verification batch](agents-tools.md#repeating-a-check) keeps every
+result and summarizes skips by missing ROM. State checks skip automatic
+end-of-batch BMPs. Explicit pictures, failure evidence and the captures
+requested with `CW_SCENARIO_SHOTS` still run.
 
 A run stops every game and server it started as it ends, and at the
 signal that ends it early (a terminal closed, a tool's time up): the

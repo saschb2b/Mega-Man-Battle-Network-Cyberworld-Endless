@@ -5,7 +5,8 @@ server (tools/cw_mcp.py, the repository's .mcp.json) serves these as its
 tools; the same from a shell:
 
   tools/cw.py shot [START] [--do CMDS] [--every N] [--until COND] [--ref REF]
-                   [--scale S] [--full] [--no-picture] [--state full|none]
+                   [--scale S] [--full] [--no-picture] [--state full|none|KEY,...]
+                   [--expect COND] [--strict]
       a game of one batch: START (a route: tools/cw_routes.py, or the
       game's options, or both: "jukebox --seed 4"; VAR=VALUE first sets
       an environment variable), then CMDS (tools/play.py's commands), its
@@ -22,16 +23,17 @@ tools; the same from a shell:
 --until COND runs on (a batch of 60 frames at a time) until the state
 says so, at most --limit frames (20000): COND is a state line's first word,
 an operator and a value, "layer>=2", "screen=battle", "doing!=walking";
-several apart by | are any of them. Every start builds the host binary
+several apart by | are any of them. --expect tests the final state and fails
+on a miss. --strict also fails a missed route (without input) or until.
+--state hp,layer shows just those lines with the frame and screen.
+Every start builds the host binary
 first where a source is newer than it, quietly.
 
 The game runs from build/host/cyberworld on this machine (CYBERWORLD_CW_BIN
 another), the ROMs read from ~/.cache/mmbn-ref/roms; nothing here keeps
 state but the files in .build/: the server can restart at any time.
 """
-import contextlib
 import glob
-import io
 import os
 import re
 import shlex
@@ -229,10 +231,29 @@ def condition(spec):
     return holds
 
 
-def batch(h, commands, every=0, record=True):
+def describe(reply, mode, state, before=''):
+    """Filter the reply only. History, predicates and the next delta use the whole state."""
+    if mode == 'changes':
+        reply.lines += changes(before, state)
+    elif mode != 'none':
+        fields = None if mode == 'full' else set(mode.split(','))
+        reply.lines += [line for line in state_lines(state) if key(line) not in ('frame', 'screen')
+                        and (fields is None or key(line) in fields)]
+
+
+def expect_state(reply, spec, state):
+    if spec is None or condition(spec)(state):
+        return
+    words = {CONDITION.match(part)[1] for part in spec.split('|')}
+    found = [line for line in state_lines(state) if key(line) in words]
+    reply.say(f'FAIL expected {spec}, got ' + (' / '.join(found) or 'no such line'))
+    reply.error = True
+
+
+def batch(h, commands, every=0, record=True, picture=True):
     """Runs play.py's commands in game h: (its answer's frame, frames run,
     [(frame, picture path)], second screen paths, state)."""
-    seq, every = play.prepare(commands, every)
+    seq, every = play.prepare(commands, every if picture else 0, picture)
     line = commands + (f'  # every {every}' if every else '')
     answer, shots, seconds, state = play.send(h, seq, line if record else None)
     if not answer.startswith('ok'):
@@ -248,11 +269,9 @@ def run_until(h, test, limit, every):
     shots, ran, end, state = [], 0, 0, ''
     passed = False
     while ran < limit:
-        end, n, got, _, state = batch(h, f'wait {min(CHUNK, limit - ran)}', every, record=False)
+        end, n, got, _, state = batch(h, f'wait {min(CHUNK, limit - ran)}', every, record=False, picture=bool(every))
         ran += n
-        shots += got if every else []
-        for _, p in got if not every else ():
-            os.remove(p)
+        shots += got
         if test(state):
             passed = True
             break
@@ -290,14 +309,19 @@ def pictures(reply, shots, seconds, out, scale=None, full=False, picture=True):
             os.remove(p)
 
 
-def turn(h, do, until=None, limit=LIMIT, every=0, picture=True, state='changes', scale=None, full=False, before=''):
+def turn(h, do, until=None, limit=LIMIT, every=0, picture=True, state='changes', scale=None, full=False,
+         before='', expect=None, strict=False):
     """One call's input in game h: the commands, then the until's run, the
     state (its changes, or whole) and the pictures."""
     reply = Reply()
     shots, seconds, ran, passed = [], [], 0, None
     end, now = 0, before
+    if not picture:
+        every = 0
     if do:
-        end, ran, shots, seconds, now = batch(h, do, every)
+        end, ran, shots, seconds, now = batch(h, do, every, picture=picture)
+    elif not until:
+        end, _, shots, _, now = batch(h, '', record=False, picture=picture)
     if until:
         end, n, more, now, passed = run_until(h, condition(until), limit, every)
         ran += n
@@ -310,18 +334,14 @@ def turn(h, do, until=None, limit=LIMIT, every=0, picture=True, state='changes',
     reply.say(headline(now, ran))
     if until:
         reply.say(f'until {until}: ' + ('reached' if passed else f'not reached in {limit} frames'))
-    if state == 'changes':
-        reply.lines += changes(before, now)
-    elif state == 'full':
-        reply.lines += [line for line in state_lines(now) if key(line) not in ('frame', 'screen')]
+        reply.error = strict and not passed
+    describe(reply, state, now, before)
+    expect_state(reply, expect, now)
     with open(os.path.join(h, 'cw_state.txt'), 'w') as f:
         f.write(now)
-    n = len(glob.glob(os.path.join(h, 'shots', '*.png')))
-    pictures(reply, shots if picture else [], seconds, os.path.join(h, 'shots', f'{n:04d}.png'), scale, full, picture)
-    if not picture:
-        for _, p in shots:
-            if os.path.exists(p):
-                os.remove(p)
+    if shots or seconds:
+        n = len(glob.glob(os.path.join(h, 'shots', '*.png')))
+        pictures(reply, shots, seconds, os.path.join(h, 'shots', f'{n:04d}.png'), scale, full, picture)
     return reply
 
 
@@ -329,16 +349,19 @@ def begin(h, spec, fresh=False, seed=0, binary=None, keep_bin=True):
     """Game h started from START: (its route's commands, the screen it should reach)."""
     commands, args, env, screen = parse_start(spec)
     seed, args = take_seed(args, seed)
-    with contextlib.redirect_stdout(io.StringIO()):
-        play.launch(h, seed, fresh, args, env, binary or BIN, keep_bin)
-    batch(h, 'wait 1')   # (as play.py's start: its replay skips it)
+    # Both sides of a comparison launch concurrently. play.launch is silent.
+    # Redirecting process-wide stdout in these threads can swallow the reply.
+    play.launch(h, seed, fresh, args, env, binary or BIN, keep_bin)
+    batch(h, 'wait 1', picture=False)   # (as play.py's start: its replay skips it)
     return commands, screen
 
 
-def arrived(reply, screen, state):
+def arrived(reply, screen, state, strict=False):
     """A route's screen against the state's: a line where it missed."""
     words = dict(line.split(' ', 1) for line in state_lines(state) if ' ' in line)
-    if screen and words.get('screen') not in (None, screen):
+    if screen and words.get('screen') != screen and (strict or 'screen' in words):
+        if strict:
+            reply.error = True
         reply.say(f'(the route meant to reach {screen}: input may have been lost to a fade)')
 
 
@@ -346,6 +369,9 @@ def guarded(fn):
     """A call's SystemExit (play.py's words for a bad command) as an error reply."""
     def call(*a, **k):
         try:
+            # Reject a malformed assertion before sending input or starting a game.
+            if k.get('expect') is not None:
+                condition(k['expect'])
             return fn(*a, **k)
         except SystemExit as e:
             return Reply(str(e.code), error=True)
@@ -356,7 +382,7 @@ def guarded(fn):
 
 @guarded
 def play_game(name, do='', start=None, fresh=False, until=None, limit=LIMIT, every=0, picture=True, state='changes',
-              scale=None, full=False):
+              scale=None, full=False, expect=None, strict=False):
     """tools/play.py's game NAME: started where START says (or as it runs),
     the commands, then what changed and a picture."""
     h = play.home(name)
@@ -366,29 +392,30 @@ def play_game(name, do='', start=None, fresh=False, until=None, limit=LIMIT, eve
     reply = Reply()
     route, screen, before = '', None, ''
     if start is not None or fresh or not os.path.exists(os.path.join(h, 'pid')):
-        if not ready(reply):
+        pin = os.path.join(h, 'bin', 'cyberworld')
+        pinned = os.path.isfile(os.path.join(h, 'bin.pin')) and os.path.isfile(pin)
+        if not pinned and not ready(reply):
             return reply
-        route, screen = begin(h, start or 'title', fresh)
+        route, screen = begin(h, start or 'title', fresh, binary=pin if pinned else None)
         reply.say(f'started {name} from {start or "the title"}' + (' (fresh)' if fresh else ''))
     elif os.path.exists(os.path.join(h, 'cw_state.txt')):
         before = open(os.path.join(h, 'cw_state.txt')).read()
     if route and do:
         # (the route a batch of its own: a sheet is the input's frames)
-        _, _, shots, _, _ = batch(h, route)
-        for _, p in shots:
-            os.remove(p)
-    r = turn(h, do or route, until, limit, every, picture, state, scale, full, before)
+        batch(h, route, picture=False)
+    r = turn(h, do or route, until, limit, every, picture, state, scale, full, before, expect, strict)
+    reply.error = r.error
     reply.lines += r.lines
     reply.images += r.images
     if screen and not do and not until:
-        arrived(reply, screen, open(os.path.join(h, 'state.txt')).read())
+        arrived(reply, screen, open(os.path.join(h, 'state.txt')).read(), strict)
     return reply
 
 
 SHOTS = [0]
 
 
-def one_shot(spec, do, until, limit, every, binary, seed):
+def one_shot(spec, do, until, limit, every, binary, seed, picture=True):
     """A game of one batch in a folder of its own, stopped after: a dict of
     its folder, frame, frames run, pictures, second screens, state, the
     route's screen and whether the until was reached."""
@@ -401,10 +428,10 @@ def one_shot(spec, do, until, limit, every, binary, seed):
         ran = 0
         if route and do:
             # (the route a batch of its own: a sheet is the input's frames)
-            _, ran, shots, _, _ = batch(h, route, record=False)
-            for _, p in shots:
-                os.remove(p)
-        end, n, shots, seconds, state = batch(h, (do or route) or 'wait 1', every, record=False)
+            _, ran, _, _, _ = batch(h, route, record=False, picture=False)
+        if not picture:
+            every = 0
+        end, n, shots, seconds, state = batch(h, (do or route) or 'wait 1', every, record=False, picture=picture)
         ran += n
         passed = None
         if until:
@@ -412,7 +439,7 @@ def one_shot(spec, do, until, limit, every, binary, seed):
             ran += n
             if every:
                 shots += more
-            else:
+            elif picture:
                 for _, p in shots:
                     os.remove(p)
                 _, _, shots, _, state = batch(h, 'shot', record=False)
@@ -423,26 +450,29 @@ def one_shot(spec, do, until, limit, every, binary, seed):
 
 @guarded
 def shot(start='title', do='', until=None, limit=LIMIT, every=0, picture=True, state='full', scale=None, full=False,
-         ref=None):
+         ref=None, expect=None, strict=False):
     """A game of one batch from START: its state and picture (a sheet with
     every); with ref, REF's build beside this one's."""
     reply = Reply()
     if not ready(reply):
         return reply
-    commands, args, env, _ = parse_start(start)
+    _, args, _, _ = parse_start(start)
     seed, _ = take_seed(args, 1)
     if ref:
-        return compare(reply, start, do, until, limit, every, scale, full, ref, seed)
-    g = one_shot(start, do, until, limit, every, BIN, seed)
+        return compare(reply, start, do, until, limit, every, scale, full, ref, seed,
+                       picture=picture, expect=expect, strict=strict, state=state)
+    g = one_shot(start, do, until, limit, every, BIN, seed, picture)
     reply.say(headline(g['state'], g['ran']))
     if until:
         reply.say(f'until {until}: ' + ('reached' if g['passed'] else f'not reached in {limit} frames'))
-    if state == 'full':
-        reply.lines += [line for line in state_lines(g['state']) if key(line) not in ('frame', 'screen')]
+        reply.error = strict and not g['passed']
+    describe(reply, state, g['state'])
     if not do and not until:
-        arrived(reply, g['screen'], g['state'])
-    n = len(glob.glob(os.path.join(WORK, 'pictures', '*.png')))
-    pictures(reply, g['shots'], g['seconds'], os.path.join(WORK, 'pictures', f'{n:04d}-shot.png'), scale, full, picture)
+        arrived(reply, g['screen'], g['state'], strict)
+    expect_state(reply, expect, g['state'])
+    if picture:
+        n = len(glob.glob(os.path.join(WORK, 'pictures', '*.png')))
+        pictures(reply, g['shots'], g['seconds'], os.path.join(WORK, 'pictures', f'{n:04d}-shot.png'), scale, full)
     shutil.rmtree(g['h'], ignore_errors=True)
     return reply
 
@@ -470,7 +500,8 @@ def ref_binary(ref):
     return binary, sha
 
 
-def compare(reply, start, do, until, limit, every, scale, full, ref, seed):
+def compare(reply, start, do, until, limit, every, scale, full, ref, seed, *,
+            picture=True, expect=None, strict=False, state='full'):
     old_bin, sha = ref_binary(ref)
     results = {}
 
@@ -491,15 +522,29 @@ def compare(reply, start, do, until, limit, every, scale, full, ref, seed):
             return reply
     old, new = results['old'], results['new']
     reply.say(f'{ref} ({sha}) beside this build: ' + headline(new['state'], new['ran']))
+    if until:
+        for name, run in ((ref, old), ('this build', new)):
+            if not run['passed']:
+                reply.say(f'until {until}: {name} did not reach it in {limit} frames')
+        reply.error = strict and not new['passed']
+    if not do and not until:
+        arrived(reply, new['screen'], new['state'], strict)
+    expect_state(reply, expect, new['state'])
+    if [f for f, _ in old['shots']] != [f for f, _ in new['shots']]:
+        reply.say(f'frames differ: {len(old["shots"])} ending at {old["end"]} vs {len(new["shots"])} ending at {new["end"]}')
     pairs, labels = [], []
-    for (fa, pa), (fb, pb) in zip(old['shots'], new['shots']):
+    for (_, pa), (fb, pb) in zip(old['shots'], new['shots']):
         a, b = pics.game(pics.load(pa), full), pics.game(pics.load(pb), full)
         n, box = pics.difference(a, b)
         reply.say(f'frame {fb}: ' + (f'{n} pixels differ in x {box[0]}-{box[2] - 1}, y {box[1]}-{box[3] - 1}' if n else 'the same'))
-        pairs.append((a, b))
-        labels.append(fb)
-    for line in changes(old['state'], new['state']):
-        reply.say(f'state: {line}')
+        if picture:
+            pairs.append((a, b))
+            labels.append(fb)
+    if state != 'none':
+        fields = None if state in ('full', 'changes') else set(state.split(','))
+        for line in changes(old['state'], new['state']):
+            if fields is None or key(line) in fields:
+                reply.say(f'state: {line}')
     if pairs:
         n = len(glob.glob(os.path.join(WORK, 'pictures', '*.png')))
         reply.picture(pics.side_by_side(pairs, labels, scale or (2 if len(pairs) == 1 else 1)),
@@ -532,6 +577,10 @@ def options(rest, flags, values):
         if a in flags:
             got[flags[a]] = True
         elif a in values:
+            if i + 1 >= len(rest):
+                sys.exit(f'{a} needs a value')
+            if a == '--expect' and values[a] in got:
+                sys.exit('one --expect per call, use a scenario for multiple checks')
             got[values[a]] = rest[i + 1]
             i += 1
         else:
@@ -553,8 +602,8 @@ def in_docker_call(op, rest):
         return 1
     if op == 'shot':
         return in_docker.run(__file__, sys.argv[1:])
-    pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh'},
-                       {k: k for k in ('--do', '--until', '--limit', '--every', '--scale', '--state', '--ref', '--start')})
+    pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh', '--strict': 'strict'},
+                       {k: k for k in ('--do', '--until', '--limit', '--every', '--scale', '--state', '--ref', '--start', '--expect')})
     if not pos or pos[0].startswith('-'):
         sys.exit('play NAME (a name does not start with a dash)')
     return in_docker.run(__file__, sys.argv[1:], session=pos[0], stop=got.get('--do', '').strip() == 'stop')
@@ -570,9 +619,10 @@ def main():
     if in_docker.wanted() and op in ('shot', 'play'):
         sys.exit(in_docker_call(op, rest))
     common = {'--do': 'do', '--until': 'until', '--limit': 'limit', '--every': 'every', '--scale': 'scale',
-              '--state': 'state', '--ref': 'ref', '--start': 'start'}
-    pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh'}, common)
-    k = dict(do=got.get('do', ''), until=got.get('until'), limit=int(got.get('limit', LIMIT)), every=int(got.get('every', 0)),
+              '--state': 'state', '--ref': 'ref', '--start': 'start', '--expect': 'expect'}
+    pos, got = options(rest, {'--full': 'full', '--no-picture': 'nopic', '--fresh': 'fresh', '--strict': 'strict'}, common)
+    k = dict(expect=got.get('expect'), strict=bool(got.get('strict')),
+             do=got.get('do', ''), until=got.get('until'), limit=int(got.get('limit', LIMIT)), every=int(got.get('every', 0)),
              picture=not got.get('nopic'), scale=int(got['scale']) if 'scale' in got else None, full=bool(got.get('full')))
     if op == 'shot':
         reply = shot(' '.join(pos) or 'title', state=got.get('state', 'full'), ref=got.get('ref'), **k)

@@ -1,13 +1,13 @@
 ---
 name: release
-description: Cut a Cyberworld Endless release - the CHANGELOG and players' notes with every entry pictured, the trailer for a minor version, the version and PS5 contentVersion, dev brought to main and tagged, the release checked, then itch.io and the PS5 catalog in step. Use when asked to publish, release or ship a version, or to prepare one (notes, media, the candidate's checks).
+description: Prepare, check or publish a Cyberworld Endless release, from notes, media and versioning through the tag, itch.io and PS5 catalog.
 ---
 
 # A release
 
 A release is the owner's call to publish (ask for the go-ahead unless he
 gave it), but everything before the tag is prepared without waiting on him.
-AGENTS.md's Release row lists the checks; this is the order that works.
+`tools/guide.py release public` lists the checks and wording rules.
 Releases since 0.5.0 are betas, published as GitHub's latest (the label
 comes from `.github/workflows/release.yml` and `src/scenes/scene_title.c`).
 [lessons.md](lessons.md) holds what bit past releases on the way: read it

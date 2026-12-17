@@ -409,9 +409,7 @@ def start(h, spec, fresh, roms):
     seed, args = cw.take_seed(args, 1)
     # (every game a scenario or the fuzz starts goes online on this machine alone: tools/scenarios_online.py)
     play.launch(h, seed, fresh, args + ['--rom-dir', roms], {**online.ENV, **env}, cw.BIN, keep_bin=False)
-    _, ran, shots, _, state = cw.batch(h, 'wait 1' + (f'; {commands}' if commands else ''))
-    for _, p in shots:
-        os.remove(p)
+    _, ran, _, _, state = cw.batch(h, 'wait 1' + (f'; {commands}' if commands else ''), picture=False)
     return state, ran
 
 
@@ -460,7 +458,7 @@ def step_run(h, step, state, kept, roms=None):
     if kind in ('do', 'repeat'):
         step = (kind, placed(h, step[1]), *step[2:])
     if kind == 'do':
-        _, ran, shots, _, state = cw.batch(h, step[1])
+        _, ran, shots, _, state = cw.batch(h, step[1], picture=bool(os.environ.get('CW_SCENARIO_SHOTS')))
         for _, p in shots:
             kept_shot(h, p)
             os.remove(p)
@@ -480,7 +478,7 @@ def step_run(h, step, state, kept, roms=None):
             if test(state):
                 return state, ran
             began = time.time()
-            _, n, shots, _, state = cw.batch(h, step[1])
+            _, n, shots, _, state = cw.batch(h, step[1], picture=False)
             ran += n
             for _, p in shots:
                 os.remove(p)

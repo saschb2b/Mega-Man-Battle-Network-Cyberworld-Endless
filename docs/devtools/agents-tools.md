@@ -50,7 +50,7 @@ missed its screen, and by `build.py scenarios routes`, which fails there
 | Route | Arrives at |
 | --- | --- |
 | `title`, `options` (its Display page), `controls`, `options/display`, `options/audio`, `options/game`, `setup`, `saves`, `launcher` | the title and the engine's own screens over it |
-| `room`, `pet`, `pet/folder`, `pet/subchip`, `pet/library`, `pet/megaman`, `pet/mail`, `pet/keyitem`, `pet/options`, `jukebox` | a new run in Lan's room (seed 2), Dad's call paged, and the PET's screens |
+| `room`, `pet`, `pet/folder`, `pet/subchip`, `pet/library`, `pet/megaman`, `pet/forms`, `pet/looks`, `pet/mail`, `pet/keyitem`, `pet/options`, `jukebox` | a new run in Lan's room (seed 2), Dad's call paged, and the PET's screens |
 | `layer`, `battle` | a run's first layer, its arrival's words paged and the run's opening gift picked, its first offer (`--dev quiet`); its first battle's Custom screen |
 | `darkloid/shademan`, `darkloid/blizzardman`, `darkloid/cloudman`, `darkloid/cosmoman` | BN5's Darkloid at V1 in BN6's engine, the Custom screen of his battle (the `foes` step, [A battle on demand](battle-on-demand.md); BN5's ROM beside BN6's) |
 | `hp` | Lan's HP after act 2 (seed 3), its words paged |
@@ -144,7 +144,65 @@ Nothing in the server keeps state: the games are `play.py`'s folders in
 and opens no connection: the server can be restarted, or two run, at any
 time.
 
+## Repeating a check
+
+Use the worktree's `tools/verify.py` to keep the inputs of a check across
+edits. Run `tools/guide.py` for the keys of the [task instructions](../project/agent-guide.md).
+Use the same route, seed and input as you change the code.
+
+```sh
+tools/verify.py scenarios routes + probe 'CYBERWORLD_AUTOPILOT=1 layer --seed 3' --until 'layer>=2'
+tools/verify.py -                  # run that whole batch again
+tools/verify.py --show             # inspect the arguments
+tools/verify.py shot options/audio --ref HEAD
+tools/verify.py probe layer --state hp,layer --expect layer=1
+```
+
+A standalone `+` separates checks. The first failing process ends the batch
+with its exit status. `-` reuses arguments from `.build/verify/args.json`
+and runs the checks again with current sources, environment and git refs.
+Use an explicit seed, commit and fuzz seed where those must stay fixed.
+The runner accepts only the project checks in its help. Use one batch at
+a time per worktree. On Windows prefix the scripts with `python3`.
+
+Read the summary first. The runner groups skipped scenarios by missing ROM
+and keeps the first and last diagnostics. Check `.build/verify/last.log`
+for omitted details and `previous.log` for the preceding run. A skipped
+case has no pass result. Inspect the pictures for visual changes and the
+reports for checks that need judgment. Use [scenarios](scenarios.md) for
+lasting regression tests.
+
+`shot` and `probe` both call `cw.py shot --strict`. A timeout or a route
+missing its screen fails the check. The route's screen is checked only
+when no subsequent input or wait was requested. Use `--expect COND` for
+the final state after input. In a comparison this tests the current build.
+`probe` adds `--no-picture`. With a ref it still counts changed pixels.
+Without one it avoids automatic frame captures.
+
+Direct `cw.py shot` and `play` also accept `--strict`, `--expect` and
+`--state hp,layer` (MCP `strict`, `expect`, `state`). A failed expectation
+returns an error and the actual line even with `--state none`. Field
+selection only changes the reply. The game, subsequent deltas and
+predicates use the full state. Direct exploratory calls retain their
+usual defaults. A pinned playtest uses its own binary even if the host
+build is stale.
+
 ## What it saves
+
+On 17 December 2026 three paired runs of the first batch above and its
+original commands at `50257fabc` used the same Linux host binary. Each
+passed 24 routes, skipped four needing BN5 and reached layer 2 with
+identical state. Median wall time was 7.53 seconds before and 7.47 after.
+To reproduce the original run, use the following command.
+
+```sh
+python3 build.py scenarios routes && python3 tools/cw.py shot 'CYBERWORLD_AUTOPILOT=1 layer --seed 3' --until 'layer>=2' --no-picture
+```
+
+With `o200k_base`, the original shell input took 40 tokens, the first
+batch 31 and its repeat 5. The text returned fell from 1,199 tokens to 74.
+These counts cover the command and its text, excluding tool envelopes,
+reasoning and images. They measure this example only.
 
 `tools/cw_bench.py` runs five tasks both ways, each step as an agent's
 call, and counts what comes back (2026-10-23; a token a picture's 750

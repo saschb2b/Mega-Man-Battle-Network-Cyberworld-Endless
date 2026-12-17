@@ -49,7 +49,7 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T23:50:00Z }
    written in the run log's last line; [The player's guide](../../GUIDE.md)'s table says so. Real runs' first acts can then be set beside the
    report's act 1 (9.5 chips, 2.2 good, 11.6 Mystery Data, 2,630 zenny,
    every one of them opened and won).
-5. **AGENTS.md's checks table** has a row for drops, prices, Mystery Data
+5. The [agent check table](../../project/agent-guide.md#checks) has a row for drops, prices, Mystery Data
    and the economy's curves: `build.py economy` with 0 outside the bands,
    `build.py test`, `build.py pacing` where battles' rewards change, and
    the game-design skill first.

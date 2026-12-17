@@ -10,11 +10,11 @@ With --alert it exits 1 when something wants a look (a battle past 15 minutes
 or 40 calls, the call budget spent, 20 minutes without a note while playing,
 no call for 10 minutes while the game runs, under 50 frames a call over the
 last ten, or past 80 calls more than 45% of them on the map), and 0
-otherwise; the loop to run while a persona plays:
-
-  until python3 .claude/skills/playtest-loop/scripts/watch_session.py kai --alert; do sleep 300; done
-
-(and restart it after looking)."""
+otherwise. --watch takes a snapshot every five minutes and returns only
+the last one, on an alert, a stopped game or after fifteen minutes.
+Run it in the background and restart it after looking."""
+import contextlib
+import io
 import glob
 import os
 import re
@@ -32,11 +32,11 @@ def read(path):
         return ''
 
 
-def main():
+def snapshot():
     args = sys.argv[1:]
     if not args or args[0].startswith('-'):
         sys.exit(__doc__)
-    name, budget, alert = args[0], 260, '--alert' in args
+    name, budget = args[0], 260
     if '--budget' in args:
         budget = int(args[args.index('--budget') + 1])
     h = os.path.join(ROOT, '.build', 'play', name)
@@ -115,7 +115,21 @@ def main():
         print(f'  latest picture: {shots[-1]}')
     if want:
         print('  look: ' + ', '.join(want))
-    sys.exit(1 if alert and want else 0)
+    return alive, bool(want)
+
+
+def main():
+    if '--watch' not in sys.argv[1:]:
+        _, want = snapshot()
+    else:
+        for _ in range(3):
+            time.sleep(300)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                alive, want = snapshot()
+            if want or not alive:
+                break
+        print(out.getvalue(), end='')
+    sys.exit(1 if '--alert' in sys.argv[1:] and want else 0)
 
 
 if __name__ == '__main__':

@@ -23,7 +23,7 @@ checkpoint held the engine's patch of BN6's hit gate in IWRAM with
 0x40 bytes, and a run continued across the update stood still at the
 first hit of any attack ([Hooks](../engine/emulation/hooks.md), RAM kept
 patched). No test had ever loaded another build's state. This one does,
-before a tag: it is the Release row's check in `AGENTS.md`. It needs the
+before a tag: see the [release checks](../project/agent-guide.md#checks). It needs the
 ROMs and Docker (the releases' builds), so it is local, not CI's.
 
 ## What it does

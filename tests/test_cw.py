@@ -76,6 +76,120 @@ def states():
         pass
 
 
+def compact():
+    """State filtering doesn't narrow the actual checks or the next delta."""
+    from unittest.mock import patch
+    import tempfile
+    from pathlib import Path
+
+    state = 'frame 40\nscreen map\nhp 80/100\nlayer 2\nnear navi\nnear prog'
+    got = cw.Reply()
+    cw.describe(got, 'near,hp', state)
+    check(got.text == 'hp 80/100\nnear navi\nnear prog', 'named fields include every matching line')
+    cw.expect_state(got, 'layer>=2', state)
+    check(not got.error, 'expect tests the whole state')
+    cw.expect_state(got, 'layer=1', state)
+    check(got.error and 'got layer 2' in got.text, 'a failed predicate shows its actual value')
+    check(play.prepare('wait 10', picture=False)[0] == [(10, '')], 'no implicit screenshot in state-only batches')
+    check(play.prepare('shot; second; wait 10', picture=False)[0] == ['shot', ('second',), (10, '')], 'explicit captures remain')
+    check(play.prepare('wait 10')[0][-1] == 'shot', 'regular play still takes a picture')
+
+    # Comparison runs two begins in threads. Redirecting stdout there can
+    # swallow the final reply even when both games and the comparison pass.
+    out = sys.stdout
+
+    def launch(*args):
+        check(sys.stdout is out, 'concurrent launches leave process stdout alone')
+    with patch.object(play, 'launch', side_effect=launch), patch.object(cw, 'batch'):
+        cw.begin('unused', 'title')
+    with patch.object(cw, 'ready', side_effect=AssertionError('started an invalid check')):
+        check(cw.shot(expect='no operator').error, 'validate predicates before launch')
+    with tempfile.TemporaryDirectory() as h:
+        with patch.object(play, 'send', return_value=('ok 40', [], [], state)) as send:
+            r = cw.turn(h, 'wait 10', until='layer=3', limit=30, picture=False, state='hp', strict=True)
+            check(r.error and 'not reached' in r.text and 'hp 80/100' in r.text, 'a strict timeout fails with evidence')
+            check(all('shot' not in call[0][1] for call in send.call_args_list), 'no pictures while waiting')
+            check((Path(h) / 'cw_state.txt').read_text() == state, 'a filtered turn records full state')
+            check(not cw.turn(h, '', until='layer=3', limit=30, picture=False).error, 'ordinary exploratory waits stay nonfatal')
+        g = dict(h=os.path.join(h, 'shot'), ran=40, state=state, passed=None, screen='title', shots=[], seconds=[])
+        with patch.object(cw, 'ready', return_value=True), patch.object(cw, 'one_shot', return_value=g):
+            r = cw_mcp.call('shot', {'picture': False, 'state': 'layer', 'expect': 'hp>90'})
+            check(r.error and 'got hp 80/100' in r.text and 'layer 2' in r.text and 'near' not in r.text, 'MCP predicate and selection')
+            check(cw.shot(picture=False, strict=True).error, 'a strict route miss fails')
+
+
+def verification():
+    """Replay the arguments, rerun the process and keep the full evidence for each exit."""
+    import contextlib
+    import io
+    from pathlib import Path
+    import tempfile
+    from unittest.mock import patch
+    import verify
+
+    done = []
+
+    def result(argv, cwd, stdout, stderr):
+        done.append(argv[1:])
+        if argv[-1] == 'routes':
+            stdout.write(b'PASS  routes/layer\n' * 1000 + b'SKIP  routes/a  needs bn5 in roms\n1000 passed, 1 skipped\n')
+            return subprocess.CompletedProcess(argv, 0)
+        stdout.write(b'FAIL expected layer=3, got layer 2\nmisleading success\n')
+        return subprocess.CompletedProcess(argv, 7)
+
+    with tempfile.TemporaryDirectory() as d, patch.object(verify.subprocess, 'run', side_effect=result):
+        work = Path(d)
+        args = ['scenarios', 'routes', '+', 'probe', 'layer --seed 3', '--expect', 'layer=3', '+', 'tiles']
+        for command in (args, ['-']):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = verify.run(command, work)
+            check(code == 7 and 'FAIL expected' in out.getvalue(), 'child error preserved even with a misleading tail')
+            check('SKIP' in out.getvalue() and '1000 passed' in out.getvalue() and len(out.getvalue()) < 400, 'compact evidence')
+        check(len(done) == 4 and done[:2] == done[2:] and done[1] == [
+            'tools/cw.py', 'shot', '--strict', '--no-picture', 'layer --seed 3', '--expect', 'layer=3'],
+            'replay preserves argument boundaries, stops at failure and never reuses a verdict')
+        for log in ('last.log', 'previous.log'):
+            check((work / log).read_bytes().count(b'PASS  routes/layer') == 1000, 'full log kept')
+        for bad in (['lint', '--update'], ['scenarios', '+'], ['probe', 'layer', '+', 'unknown']):
+            try:
+                verify.run(bad, work)
+                check(False, 'bad verification accepted')
+            except SystemExit:
+                pass
+        check(len(done) == 4, 'invalid batch refused before any step')
+
+
+def agent_context():
+    import guide
+    from pathlib import Path
+    import tempfile
+
+    sections, rows = guide.topics()
+    check({'code', 'merge', 'docs', 'shared', 'claims', 'design', 'rom', 'device'} <= set(sections), 'task rules reachable')
+    check(len(rows) >= 30 and 'scenarios' in rows['engine'] and 'scenarios --fuzz' in rows['checkpoint'] and
+          '171 -5' in rows['town'] and 'old_checkpoint' in rows['release'], 'check table includes specialist steps')
+    check(any('devtools/play.md' in name for name in guide.find(['game kept'])), 'index search finds the playtest')
+    check((Path(ROOT) / 'AGENTS.md').stat().st_size < 8192, 'keep root instructions short, place details in the guide')
+    scripts = Path(ROOT) / '.claude/skills/playtest-loop/scripts'
+
+    def script(name, *args):
+        return subprocess.check_output([sys.executable, str(scripts / name), *args], text=True, timeout=30)
+    recent = script('persona_prompt.py', '--recent')
+    check(recent.count('## Session ') == 3 and '## Lessons so far' not in recent, 'bounded playtest history')
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / 'input'
+        path.write_text('patch')
+        for flags in ([], ['--running']):
+            prompt = script('persona_prompt.py', '78', str(path), str(path), str(path), 'kai3', *flags)
+            check('{{' not in prompt and 'play kai3' in prompt and 'play/kai3/' in prompt and 'notes-s78' in prompt,
+                  'persona name and session substituted')
+            check(('notes-s77' in prompt) == (not flags) and ('already running' in prompt) == bool(flags), 'first call fits the profile')
+        dest = Path(d) / 'report'
+        path.write_text(json.dumps({'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': 'Session 78\nShort report'}]}}))
+        script('save_report.py', str(path), str(dest))
+        check(dest.read_text() == 'Session 78\nShort report\n', 'save even a short report verbatim')
+
+
 def pictures():
     Image = pics.Image
     canvas = Image.new('RGB', (256, 192), (0, 0, 0))
@@ -113,7 +227,7 @@ def server():
     check(init['result']['protocolVersion'] == '2025-03-26' and 'tools' in init['result']['capabilities'], 'initialize')
     tools = cw_mcp.answer({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'})['result']['tools']
     check([t['name'] for t in tools] == ['shot', 'play', 'build'], 'the tools')
-    check(len(json.dumps(tools)) < 6000, 'the tools\' descriptions stay short (every session reads them)')
+    check(len(json.dumps(tools)) + len(cw_mcp.INSTRUCTIONS) < 4000, 'the tools\' descriptions stay short (every session reads them)')
     check(cw_mcp.answer({'jsonrpc': '2.0', 'method': 'notifications/initialized'}) is None, 'no answer to a notification')
     check(cw_mcp.answer({'jsonrpc': '2.0', 'id': 3, 'method': 'nothing'})['error']['code'] == -32601, 'an unknown method')
     bad = cw_mcp.answer({'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call', 'params': {'name': 'build', 'arguments': {'what': 'nothing'}}})
@@ -470,7 +584,7 @@ def helps():
 
 
 def main():
-    for part in (routes, starts, states, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps, input_limit):
+    for part in (routes, starts, states, compact, verification, agent_context, pictures, builds, server, old_checkpoints, scenario_files, quit_fuzz, scenario_cast, helps, input_limit):
         if part is pictures and not pics.Image:
             print('agents\' tools: the pictures skipped (no Pillow here)')
             continue

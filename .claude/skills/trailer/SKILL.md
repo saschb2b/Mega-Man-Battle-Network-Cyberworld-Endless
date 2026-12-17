@@ -1,12 +1,12 @@
 ---
 name: trailer
-description: Make Cyberworld Endless's trailer for a release on the series' blueprint - the house look and band (the homepage frame in tools/trailers/pet.py, the slots and band in house.py and house_music.py), Dad as the narrator in BN6's own chat box, and the release's own half (its accent, field, cut, tune, segments and shots), footage from scripted runs, built in tools/trailers/, reviewed frame by frame and by numbers, its YouTube thumbnails drawn, then shown everywhere the project shows its face (the site's hero, every page's preview, the README, the notes, the 3DS banner's sound). Use when asked for a trailer, a release video or a new cut, when a minor release (0.N.0) is being prepared, or when the trailer's music, look, narrator, blueprint or placement is to change.
+description: Create or revise the Cyberworld Endless release trailer, music, art, blueprint, shots, thumbnails and placement. Use for release videos and minor releases that change how the game looks or plays.
 ---
 
 # The trailer
 
 A release that changes how the game looks or plays gets a trailer of its
-own, and it replaces the last one everywhere (AGENTS.md, Trailers). The
+own, and it replaces the last one everywhere (`tools/guide.py trailers`). The
 project's face changes with the game instead of piling up. Read
 `blueprint.md` first, then `lessons.md` (the trailers made so far and
 what the owner said of each) and `music_rules.md` before writing a note.

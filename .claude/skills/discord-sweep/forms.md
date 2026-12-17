@@ -37,7 +37,7 @@ the seed, whether it happens again after CONTINUE.
 
 ## Checks for the fix
 
-The row of AGENTS.md's table the change falls under, and what of it applies.
+Use `tools/guide.py` to select the checks that apply.
 ```
 
 The fields follow `.github/ISSUE_TEMPLATE/bug.yml` (which build, a release
@@ -80,7 +80,7 @@ The version; the seed; whether the pad still works; whether other comps' pads lo
 
 ## Checks for the fix
 
-Layer generation or maps' row of AGENTS.md's table: `build.py tiles` no worse than the baseline, captures of a pad in every area.
+From `tools/guide.py maps`, `build.py tiles` no worse than the baseline, captures of a pad in every area.
 ```
 
 ## An idea

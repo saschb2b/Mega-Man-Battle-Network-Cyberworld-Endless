@@ -1,14 +1,13 @@
 ---
 name: orchestrate
-description: Run several sessions or subagents at once on Cyberworld Endless without waste - when to fan out and how far, what every brief carries (claims, time box, the machine's caps, when to merge), starting sessions from the right branch, keeping their PRs moving with a sweep of stale ones, checking what each reports, and cleaning up. Use whenever more than one session or agent is to work at a time - a bug hunt, a batch of features, playtesters, a release's media and trailer agents, a wiki or docs fan-out - or when asked to spawn, split off, parallelize, or check on and merge other sessions' PRs.
+description: Coordinate concurrent Cyberworld Endless agents, sessions or playtesters. Use for parallel work, delegation, claims, resource limits, checking or merging other sessions' PRs and cleanup.
 ---
 
 # Orchestrating sessions and agents
 
 The owner pays for every token and waits on the slowest agent. You are the
 organizer: the work is split so the pieces never touch, each runs inside a
-time box, and their PRs merge when ready. AGENTS.md's Claims and
-Merging sections are the rules this applies; this is how it is run.
+time box, and their PRs merge when ready. Read `tools/guide.py claims shared merge multi` for the rules.
 
 ## 1. How far to fan out
 
@@ -31,7 +30,7 @@ Merging sections are the rules this applies; this is how it is run.
   (a sub-session's note, a CI event or a task's end cannot start one).
   Start every session the plan needs in the turn he says go, or put up a
   card for him.
-- Write the claims first (AGENTS.md, Claims): one small PR for the batch,
+- Write the claims first (`tools/guide.py claims`): one small PR for the batch,
   each branch's file named in its brief.
 - **A session's worktree is cut from `main`** unless `source_branch` says
   otherwise, and `main` is far behind `dev`. Pass `source_branch`, or have
@@ -46,12 +45,12 @@ Merging sections are the rules this applies; this is how it is run.
 - The goal, the files, what done looks like, and what is out of scope.
 - **A time box**: about an hour of work, what is core and what is cut,
   and "past the box, commit what works and report what is left".
-- The machine's caps (AGENTS.md, One machine, many sessions): `flock
+- The machine's caps (`tools/guide.py shared`): `flock
   /tmp/cw-heavy.lock nice -n 10` on every heavy command, `xdiff -j 2`,
   named containers.
 - **Push first** (AGENTS.md): no local `build.py test` or `lint` before a
   push; locally only what needs the ROM.
-- **Merge when ready.** Follow AGENTS.md's Merging section. CI on
+- **Merge when ready.** Follow `tools/guide.py merge`. CI on
   `dev` and PRs is advisory. Leave the platform checks to Release unless
   the owner asks for a full build or the work needs one.
 - Where the owner's words started it, his words quoted, not your reading
@@ -70,7 +69,7 @@ Merging sections are the rules this applies; this is how it is run.
   linked sessions. Skip drafts, sessions working right now and those
   waiting on the owner. Merge a ready PR of a session you started once
   that session is idle. Leave other sessions' PRs to their authors.
-- Several PRs ready together merge in AGENTS.md's Merging order, all
+- Several PRs ready together merge in the order in `tools/guide.py multi`, all
   merged locally first.
 
 ## 5. What comes back

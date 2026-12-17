@@ -1,6 +1,6 @@
 ---
 name: course-check
-description: Step back and check Cyberworld Endless's course - whether the core loop is still the direction, what it lacks, what has bloated - the way the October 2026 review did it. You manage a time-boxed team (two reference-game analysts, a build analyst, an audience researcher, a systems auditor, an evidence analyst), read the players' own statistics first, draft a verdict, have a devil's advocate break it, ask the owner what reverses their calls, and write the result into docs/game/core-loop.md. Use when asked to step back, reevaluate the core loop or the game's direction, look for bloat or feature creep, run a course check or a whole-game design review, steer the project back on course, or every few minor releases. For one mechanic or screen, use the game-design skill alone.
+description: Review Cyberworld Endless's direction, core loop, feature creep or bloat every few minor releases or when asked to step back. For one mechanic or screen use game-design.
 ---
 
 # The course check
