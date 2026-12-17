@@ -370,7 +370,10 @@ def to_the_door(game=''):
                      ('expect', 'layer=3'), ('do', 'by arena; wait 10'), ('repeat', 'press A; wait 15', 'chat=closed', 20))
 
 
-MANY['crew-drawn-with-little-room'] = dict(CAST, START=ROOM2, GAMES={name: ROOM2 for name in CREW4}, STEPS=online.course(
+# A fixed week_seed whose layer 3 leaves at least two of BN6's sixteen NPC slots (13/16 own NPCs), so diveroom=2 always
+# builds both crewmate puppets rather than intermittently landing on a 15-16 NPC guardian layer (issue #1157).
+WEEK_ROOM2 = dict(settings=dict(week_seed=0x6CA7F95B))
+MANY['crew-drawn-with-little-room'] = dict(CAST, SERVER=WEEK_ROOM2, START=ROOM2, GAMES={name: ROOM2 for name in CREW4}, STEPS=online.course(
     online.into_square(),
     dive(),
     *[part for name in CREW4 for part in online.course(online.into_square(name), dive(name))],

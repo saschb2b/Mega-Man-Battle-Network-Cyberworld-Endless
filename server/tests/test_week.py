@@ -83,6 +83,10 @@ class WeekTests(unittest.IsolatedAsyncioTestCase):
         # (another server's secret, another week's net)
         with tempfile.TemporaryDirectory() as other:
             self.assertNotEqual(Server(state_dir=other).weeks.seed(2963), seed)
+            self.assertEqual(Server(state_dir=other, week_seed=0x6CA7F95B).weeks.seed(2963), 0x6CA7F95B)
+            self.assertEqual(Server(state_dir=other, week_seed=0x6CA7F95B).weeks.seed(2964), 0x6CA7F95B)
+        with self.assertRaises(ValueError):
+            Server(week_seed=-1)
         number, place, mine, top, last = await self.board(a)
         self.assertEqual((number, place, mine[1], top, last), (2963, 0, 0, [], []))
 
