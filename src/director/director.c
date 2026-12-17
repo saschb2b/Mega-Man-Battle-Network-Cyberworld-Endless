@@ -668,7 +668,7 @@ static void talks_due(void) {
 	bool refused = talk_refused();
 	/* Keep this line open between a warning or HP transfer and its
 	 * reply. A waiting call from Chaud otherwise gets there first. */
-	if (!talk_due_now() || boss_cinematic() || echo_pending()) talk_refuse(true);
+	if (!talk_due_now() || boss_cinematic() || boss_fighting() || echo_pending()) talk_refuse(true);
 	/* (as a talk, MegaMan held: run straight off, the A paging its first
 	 * box talked to the Server he faced, whose own words took the box, and
 	 * the prize was never named) */
