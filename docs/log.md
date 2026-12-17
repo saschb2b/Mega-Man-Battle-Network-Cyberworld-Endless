@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-17
+* **Update**: world/level-design/generator.md (Robot Control strings within the existing spur budget), world/level-design/lead-map.md (shape leads), devtools/map-use.md (connected groups by source and layout), devtools/tile-test.md (wide crossings and pad rims).
+* **Update**: devtools/tile-test.md (replay both Town fields from #1161 and trace the two kinds of mismatch), code/tests.md (Town frame selection at steps).
 * **Update**: multirom/bn4-navis.md (KendoMan built: proved state 9 chip-in-use guard, state 11 close-range slash, and SP palette with `kendoman_guard`, `kendoman_slash`, `kendoman_sp` and five caught mutations).
 * **Update**: devtools/tile-test.md (Town frame fitting and the two sets of 40 layers), world/level-design/roads.md (Town side junctions outside the street grid).
 * **Update**: project/agent-guide.md (task rules and check rows from AGENTS.md, selected by key), devtools/agents-tools.md (repeatable checks, state selection, failures and measured cost), devtools/scenarios.md (state-only steps and compact reports), devtools/old-checkpoint.md (release checks link), game/economy/guard.md (checks link), code/tools.md (guide, verification and playtest tools), code/tests.md (agent tests).
