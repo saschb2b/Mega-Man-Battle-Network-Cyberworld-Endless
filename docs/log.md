@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-17
+* **Update**: project/agent-guide.md (task rules and check rows from AGENTS.md, selected by key), devtools/agents-tools.md (repeatable checks, state selection, failures and measured cost), devtools/scenarios.md (state-only steps and compact reports), devtools/old-checkpoint.md (release checks link), game/economy/guard.md (checks link), code/tools.md (guide, verification and playtest tools), code/tests.md (agent tests).
 * **Update**: rom/bn5-ds.md (both teams, portrait conversion, HP reference and battle checks), research/sources.md (DS verification), multirom/status.md (one BN5 cartridge), multirom/chip-registry.md (sixteen new attacks and two shared chips), game/team-protoman.md (the owner's chip and HP decisions), game/bosses/bn5-navis.md (guardian art and rewards), game/liberation/building/cross-navis-team.md (talking portraits and median HP), game/meta/library.md (eighteen more MegaChips), online/netpass.md (v35 cartridge and chip checks), code/tools.md (loader checks), code/tests.md (new chip comparisons), engine/recomplauncher.md (DS cartridge), GUIDE.md (player setup).
 
 ## 2026-12-16

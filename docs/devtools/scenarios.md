@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T15:12:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T01:33:31Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
