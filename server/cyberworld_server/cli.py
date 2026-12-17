@@ -94,7 +94,8 @@ async def run(args):
                         transfers=settings.getboolean("transfers", True), sync=settings.getboolean("sync", True),
                         cloud_slots=settings.getint("cloud_slots", sync.MOST),
                         cloud_megabytes=settings.getint("cloud_megabytes", sync.MEGABYTES),
-                        udp=settings.getboolean("udp", True), udp_port=settings.getint("udp_port", fallback=None))
+                        udp=settings.getboolean("udp", True), udp_port=settings.getint("udp_port", fallback=None),
+                        week_seed=int(settings.get("week_seed", "0"), 0))
         port = await server.start(host, port, tls)
         await announce(server, host, port, tls is not None, state_dir, config_path(args))
         stop = asyncio.Event()

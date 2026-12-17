@@ -59,9 +59,11 @@ class Server:
                  player_cap=64, state_dir=None, name="Cyberworld Endless", motd="Welcome to the Net Square", whitelist=(),
                  pending_cap=16, handshake_timeout=5.0, trading=False, arena=False, policy=None, clock=time.time,
                  maintenance="", hold=None, transfers=True, sync=True, cloud_slots=None, cloud_megabytes=None,
-                 udp=True, udp_port=None):
+                 udp=True, udp_port=None, week_seed=0):
         if not 0 <= seed <= 0xffffffff or not 1 <= capacity <= protocol.SPEC["max_players"]:
             raise ValueError("seed must be uint32; capacity must be 1..8")
+        if not 0 <= week_seed <= 0xffffffff:
+            raise ValueError("week_seed must be uint32")
         if not 1 <= tick_hz <= 30:
             raise ValueError("tick_hz must be 1..30")
         if not capacity <= player_cap <= 256:
@@ -98,7 +100,7 @@ class Server:
         # (the Arena's keys over UDP beside the WebSocket, v32: udp.py; its port the listener's unless set)
         self.udp, self.udp_port = (Udp(self) if udp else None), udp_port
         self.trades, self.arena = Trades(self), Arena(self)
-        self.weeks = Weeks(self, clock)
+        self.weeks = Weeks(self, clock, fixed_seed=week_seed)
         self.stands = Stands(self)
         self.social_rules = Social(self)
         self.teams = Teams(self)

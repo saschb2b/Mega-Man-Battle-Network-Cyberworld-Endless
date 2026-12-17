@@ -196,9 +196,10 @@ def compact_flagged(directory, first_week, forget=None):
 
 
 class Weeks:
-    def __init__(self, server, clock=time.time):
+    def __init__(self, server, clock=time.time, fixed_seed=0):
         self.server = server
         self.clock = clock
+        self.fixed_seed = fixed_seed
         self.best = {}          # (week, identity hex) -> entry
         self.load()
 
@@ -216,6 +217,8 @@ class Weeks:
 
     def seed(self, week):
         """The week's seed: this server's own, never 0 (a game's "none")."""
+        if self.fixed_seed:
+            return self.fixed_seed
         digest = hmac.new(self.server.store.secret, b"week" + struct.pack("!I", week), hashlib.sha256).digest()
         return struct.unpack("!I", digest[:4])[0] or 1
 
