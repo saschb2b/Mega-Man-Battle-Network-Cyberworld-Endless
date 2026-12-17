@@ -1,0 +1,1 @@
+SciLab Area draws its straight circuits with the green rim, connected wires and cyan joins from room 5, with the same floor and collision coordinates

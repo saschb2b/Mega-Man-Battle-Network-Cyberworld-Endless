@@ -73,6 +73,7 @@ static void forget(Learned *L) {
 	breaks_add(&L->breaks, NULL);
 	decor_free(&L->decor);
 	free(L->judge);
+	free(L->circuit);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -520,6 +521,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	 * its maps: TILE_JOINS) */
 	grid.plain_ends = !joints;
 	grid.undernet = L->book[0].undernet;
+	grid.circuit = L->circuit;
 	grid.square_pads = L->def->styles & TILES_SQUARE_PADS;
 	grid.rules = netmap_rules_forced | (L->def->lay & (LAY_RULES | LAY_RIM_OWN | LAY_PADS_WHOLE | LAY_ROOMS_OVER));
 	grid.roads = L->road; grid.nroads = L->nroads;

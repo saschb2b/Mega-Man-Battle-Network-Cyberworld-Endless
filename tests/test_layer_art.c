@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "aquarium.h"
+#include "circuit.h"
 #include "decor.h"
 #include "debug.h"
 #include "judge_tree.h"
@@ -12,6 +13,7 @@
 #include "panels.h"
 #include "props.h"
 #include "rim_runs.h"
+#include "rom.h"
 #include "stairs.h"
 #include "tilemap.h"
 #include "tiles_learn.h"
@@ -620,7 +622,47 @@ static void robot_row(void) {
 	decor_free(&b);
 }
 
+static int wire_floor(int a, int b, const void *ctx) {
+	bool flip = *(const bool *)ctx;
+	int along = flip ? -b : a;
+	return !(flip ? a : b) && along >= -1 && along <= 3 ? TILE_B : TILE_VOID;
+}
+
+/* A three-panel straight between two ends. A tile already behind the
+ * rim belongs to the circuit above. The whole run must then stay put. */
+static void test_wire(bool flip) {
+	enum { W = 144, H = 88, N = W * H };
+	static uint16_t source[N], map[2 * N];
+	static uint8_t pixels[64 * N];
+	static TilePick pick[N];
+	AreaSrc a = { .rom = 1 + XROM_BN5_DS_US, .group = 0x90, .number = 5, .tw = W, .th = H,
+		.ex = 20, .ey = 12, .tile = { source }, .idx0 = pixels };
+	a.colors[1] = 0xFFFFFFFFu;
+	memset(pixels, 1, sizeof pixels);
+	for (int k = 0; k < 4; ++k) source[27 * W + 83 + k] = source[51 * W + 83 + k] = 0x14 + k;
+	Circuit *c = circuit_learn(&a);
+	assert(c);
+	TileGrid g = { .tw = W, .th = H, .ex = 20, .ey = 12, .circuit = c };
+	int d = flip ? -1 : 1, wire = (H / 2 - 5) * W + W / 2 + 8 + (flip ? -4 : 3);
+	memset(pick, 0, sizeof pick);
+	for (int i = 0; i < 2 * N; ++i) map[i] = 99;
+	pick[wire].mask = 1;
+	circuit_fit(&g, wire_floor, &flip, pick, map);
+	for (int i = 0; i < 2 * N; ++i) assert(map[i] == 99);
+	pick[wire].mask = 0;
+	circuit_fit(&g, wire_floor, &flip, pick, map);
+	for (int k = 0; k < 3; ++k) {
+		assert(map[wire + k * d] == (flip ? 0x414 : 0x14) + k);
+		assert(!map[wire + k * d + N]);
+	}
+	free(c);
+	source[27 * W + 84] = 0;
+	assert(!circuit_learn(&a));
+}
+
 int main(void) {
+	test_wire(false);
+	test_wire(true);
 	undernet();
 	springs();
 	blocked_spring();

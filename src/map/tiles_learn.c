@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "circuit.h"
 #include "panels.h"
 #include "tiles_art.h"
 #include "tiles_parts.h"
@@ -446,6 +447,9 @@ static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
 		return false;
 	}
 	if (filler) { panels_lacks(L->whole, A, B); return false; }
+	/* Keep the original inset at the wire in the class used by
+	 * voids.c. A pick on its own still has to pass the layer's pixel test. */
+	if (circuit_socket(a, tx, ty)) must = never = 0;
 	if (!tl_read_tile(a, L->style, tx, ty, must, never, t) ||
 		(only && tl_popcount64(t->mask & ~tl_art_of(L->src, L->g, tx, ty)) > SLACK)) {
 		to_panel(L, at, tx, ty, must, never);
