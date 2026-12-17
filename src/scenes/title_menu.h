@@ -27,6 +27,6 @@ void title_menu_draw(int x0, int y0, const TitleMenu *m);
  * or PRESS ANY KEY in BN6's bold battle font on keyboard-only. */
 void title_prompt_draw(int x0, int y0, int frame, bool pressed);
 /* One line clear of the emblem, even with the menu open. */
-void title_note_draw(int x0, int y0, const char *s, int alpha, bool raised);
+void title_note_draw(int x0, int y0, const char *s, int alpha);
 
 #endif

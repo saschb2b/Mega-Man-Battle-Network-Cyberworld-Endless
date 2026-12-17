@@ -36,8 +36,7 @@
 #define T (R.layout->title)
 #define LIFT_START 8     /* the prompt lights up first */
 #define MENU_AFTER (LIFT_START + TITLE_LIFT_FRAMES)
-#define LIFT_PX 14       /* the first game's two rows */
-#define SAVED_LIFT_PX 22 /* room for CONTINUE and RUNS below the logo */
+#define LIFT_PX 14       /* room for the notice above the name */
 #define LEAVE_WHITE 24   /* jacking in: the net rushes by into white... */
 #define LEAVE_FRAMES 40  /* ...which fades to black */
 #define SHOW_FRAMES 600  /* each backdrop's turn */
@@ -374,6 +373,12 @@ static bool select_pressed(void) {
  * left to `ok`. */
 static bool menu_input(bool ok) {
 	if (select_pressed()) return true;
+	if (btn_pressed(BTN_B)) {
+		S.pressed = S.menu = 0;
+		S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW;
+		audio_sfx(SFX_CANCEL);
+		return true;
+	}
 	int rows = title_menu_rows(S.list.count || S.dive);
 	if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
 		S.cursor = (S.cursor + (btn_repeat(BTN_UP) ? rows - 1 : 1)) % rows;
@@ -430,23 +435,20 @@ static const struct { int bit, x, y, tile, w, h, bank; } mark_parts[] = {
 
 #define MARK_ARRIVE 96   /* frames a new mark blinks, 4 on and 4 off */
 
-static int menu_lift(void) { return S.list.count || S.dive ? SAVED_LIFT_PX : LIFT_PX; }
-
-/* Smooth ease-out lift as the title opens into its menu */
+/* Smooth ease-out lift (0..LIFT_PX) as the title opens into its menu */
 static int logo_lift_px(void) {
-	int lift = menu_lift();
-	if (S.menu) return lift;
+	if (S.menu) return LIFT_PX;
 	if (!S.pressed) return 0;
 	int u = S.t - S.pressed - LIFT_START;
 	int span = MENU_AFTER - LIFT_START;
 	if (u <= 0) return 0;
-	if (u >= span) return lift;
-	return (lift * u * (2 * span - u) + span * span / 2) / (span * span);
+	if (u >= span) return LIFT_PX;
+	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
 }
 
 static void marks_draw(int x0, int y0, int notice) {
 	/* Slide the marks clear as the menu opens or a notice fades in. */
-	int rise = logo_lift_px() * 48 / menu_lift();
+	int rise = logo_lift_px() * 48 / LIFT_PX;
 	if (notice * 48 / 255 > rise) rise = notice * 48 / 255;
 	if (rise >= 48) return;
 	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
@@ -654,7 +656,6 @@ static uint32_t shade_pixel(uint32_t a, uint32_t inv, uint32_t brb, uint32_t bg)
  * midnight blue under the small type, even on the brightest backgrounds. */
 static void compose(uint32_t *px, int lift) {
 	int beat = S.t % 300, up = LOGO_UP + lift;
-	if (lift > LIFT_PX) lift = LIFT_PX;   /* keep the same contrast under the lettering */
 	bool glint = beat <= GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2;
 	const uint32_t sh_rb = (0x06102Au & 0xFF00FFu) * 220u, sh_g = (0x06102Au & 0xFF00u) * 220u;
 	for (int y = 0; y < CORE_H; ++y) {
@@ -756,8 +757,7 @@ static void top_draw(int x0, int y0) {
 	if (top_note(s, sizeof s, &t, &len))
 		alpha = t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
 	marks_draw(x0, y0, alpha);
-	/* With four rows the emblem reaches the left end of the notice. */
-	if (alpha > 0) title_note_draw(x0, y0, s, alpha, logo_lift_px() > LIFT_PX);
+	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
 }
 
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */
@@ -767,6 +767,20 @@ static TitleMenu menu_now(void) {
 	TitleMenu m = { S.list.count || S.dive, s->readable ? s->run.depth : 0, s->home, S.cursor, frame, S.dive != 0, S.list.count };
 	if (S.dive) { m.saved_depth = S.dive; m.saved_home = false; }
 	return m;
+}
+
+/* The four choices use the footer's space. As the logo lifts, slide
+ * the build, record and copyright down together, clipped to the GBA
+ * picture even on a taller display. B brings back the start prompt. */
+static void footer_draw(int x, int y) {
+	int slide = S.list.count || S.dive ? 2 * logo_lift_px() : 0;
+	if (slide == 2 * LIFT_PX) return;
+	SDL_Rect clip = { x, y, CORE_W, CORE_H };
+	if (slide) gfx_clip(&clip);
+	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
+	for (int i = 0; i < 8; ++i) rom_tiles(copy + (uint32_t)i * 16 * 32, T.copy_pal, x + i * 32, y + 126 + slide, 4, 4, 0);
+	title_version_draw(x, y + slide, S.list.deepest, S.menu);
+	if (slide) gfx_clip(NULL);
 }
 
 static void draw(void) {
@@ -787,15 +801,8 @@ static void draw(void) {
 	SDL_Rect dst = { x0, y0, 240, 160 };
 	SDL_RenderCopy(P.renderer, S.tex, NULL, &dst);
 
-	/* the copyright line: 8 OBJs of 32x32 along the bottom */
-	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
-	for (int i = 0; i < 8; ++i) rom_tiles(copy + (uint32_t)i * 16 * 32, T.copy_pal, x0 + i * 32, y0 + 126, 4, 4, 0);
+	footer_draw(x0, y0);
 	top_draw(x0, y0);
-
-	/* a line above the copyright, the marks holding the top: the build
-	 * (version_words), and the best depth, a saved run deeper than the
-	 * record counting too */
-	title_version_draw(x0, y0, S.list.deepest, S.menu);
 
 	if (!S.menu && (!S.pressed || S.t - S.pressed < LIFT_START)) {
 		title_prompt_draw(x0, y0, S.t, S.pressed != 0);

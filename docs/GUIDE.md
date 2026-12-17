@@ -554,7 +554,8 @@ code for a phone's camera. Any button skips them.
 On the title screen, press Start. **NEW GAME** starts a fresh run.
 With a save, the cursor starts on **CONTINUE**. It shows where you
 left off and takes you straight back. One step down, **RUNS** opens
-[your saved runs](#saving-and-losing). The corner shows your best depth.
+[your saved runs](#saving-and-losing). Press B on the menu to see the
+opening screen again, with your best depth and the game's version.
 
 In the net, the buttons are the Game Boy Advance's and BN6 plays as it always
 has. On a keyboard the layout is the one Capcom's PC version (the Legacy

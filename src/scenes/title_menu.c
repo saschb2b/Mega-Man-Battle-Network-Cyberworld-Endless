@@ -41,7 +41,7 @@
 int title_menu_rows(bool has_save) { return has_save ? 4 : 2; }
 
 /* The letters sit nine pixels down in their 16-pixel objects. */
-static int row_mid(int row, int rows) { return rows == 2 ? 106 + 18 * row : 90 + 13 * row; }
+static int row_mid(int row, int rows) { return rows == 2 ? 106 + 18 * row : 101 + 15 * row; }
 
 /* The title's text tile n (its OBJ tile n: the block's first is 1) */
 static uint32_t text_tile(int n) { return gfx_lz_ref(T.text_tiles) + 4 + (uint32_t)(n - 1) * 32; }
@@ -203,7 +203,7 @@ void title_menu_draw(int x0, int y0, const TitleMenu *m) {
 	int dy = (PROMPT_Y - mid) * left * left / (TITLE_LIFT_FRAMES * TITLE_LIFT_FRAMES);
 	int extra = (PROMPT_HALF - ROW_HALF) * left / TITLE_LIFT_FRAMES;
 	y0 += dy;
-	band(x0 + CORE_W / 2, y0 + mid, ROW_HALF + extra, left > 8 ? 9 : m->has_save ? 7 : 8, left > 10);
+	band(x0 + CORE_W / 2, y0 + mid, ROW_HALF + extra, left > 8 ? 9 : 8, left > 10);
 	/* Open out from the chosen row. The arrow arrives on the first frame
 	 * that will accept input, also when coming straight back from SAVES. */
 	if (left) {
@@ -252,24 +252,20 @@ void title_prompt_draw(int x0, int y0, int frame, bool pressed) {
 	rom_tiles(text + 33u * 32, T.text_pal, x0 + 180, y - 8, 1, 2, 0);
 }
 
-void title_note_draw(int x0, int y0, const char *s, int alpha, bool raised) {
-	int inset = raised ? 56 : 0;
-	int width = CORE_W - inset;
-	x0 += inset;
+void title_note_draw(int x0, int y0, const char *s, int alpha) {
 	int w = look_title_width(s);
 	SDL_Color ink = rgba(200, 236, 255, alpha);
-	fill_rect(x0, y0, width, 9, rgba(0, 16, 40, alpha * 4 / 5));
-	fill_rect(x0, y0 + 9, width, 1, rgba(66, 198, 231, alpha * 3 / 4));
-	if (w <= width - 6) {
-		look_title(x0 + (width - w) / 2, y0 + 1, s, ink);
+	fill_rect(x0, y0, CORE_W, 9, rgba(0, 16, 40, alpha * 4 / 5));
+	fill_rect(x0, y0 + 9, CORE_W, 1, rgba(66, 198, 231, alpha * 3 / 4));
+	if (w <= CORE_W - 6) {
+		look_title(x0 + (CORE_W - w) / 2, y0 + 1, s, ink);
 		return;
 	}
 	/* Keep both ends of a notice even with a long cloud build name. */
 	char short_note[60];
-	if (minifont_width(s, 1) > width - 4) {
-		int end = ((width - 4) / 4 - 3) / 2;
-		snprintf(short_note, sizeof short_note, "%.*s...%s", end, s, s + strlen(s) - end);
+	if (minifont_width(s, 1) > CORE_W - 4) {
+		snprintf(short_note, sizeof short_note, "%.28s...%s", s, s + strlen(s) - 28);
 		s = short_note;
 	}
-	minifont_draw_centered(x0 + width / 2, y0 + 2, s, ink, 1);
+	minifont_draw_centered(x0 + CORE_W / 2, y0 + 2, s, ink, 1);
 }

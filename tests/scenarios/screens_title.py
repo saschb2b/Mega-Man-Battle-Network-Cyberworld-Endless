@@ -117,6 +117,11 @@ MANY = {
         ('until', 'screen=map', 1200),
         ('same', 'layer area zenny'),
     ]),
+    'back-to-start': dict(START=SAVED, STEPS=[
+        *SAVE, MENU, *RUNS, ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
+        ('do', 'press B; wait 20'), ('expect', 'title=start'), ('expect', 'slots=1'),
+        MENU, *CONTINUE,
+    ]),
     'cancel-setup-keeps-checkpoint': dict(START=SAVED, STEPS=[
         *SAVE, *NEW, ('do', 'press B; wait 6'), ('expect', 'title=menu'),
         ('do', 'press DOWN; wait 6'), *CONTINUE,

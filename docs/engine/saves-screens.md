@@ -5,6 +5,12 @@ description: "How consoles, launchers, emulator frontends and games lay out save
 tags: [engine, ui, saves, research]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T01:30:00Z }
 sources:
+  - id: golden-sun
+    resource: "https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_GoldenSunTheLostAge_EN_DE_FR_ES_IT.pdf#page=5"
+    title: "Golden Sun The Lost Age, Beginning Your Quest, page 8, read 2026-12-17"
+  - id: fusion
+    resource: "https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_MetroidFusion_EN_DE_FR_ES_IT.pdf#page=6"
+    title: "Metroid Fusion, Starting the Game, page 11, read 2026-12-17"
   - id: nightreign
     resource: "https://en.bandainamcoent.eu/elden-ring/news/elden-ring-nightreign-starter-manual-xbox-series-xs"
     title: "Elden Ring Nightreign, How to Start the Game, read 2026-12-17"
@@ -101,6 +107,16 @@ beside RUNS. An earlier design made CONTINUE open the list only for
 multiple personal runs. With a single run or a weekly dive, managing
 a run then meant finding it in Options. Keeping RUNS on the title
 gives it one place whenever there is a save.
+
+On the same 240×160 display, Golden Sun The Lost Age [golden-sun]
+leaves a smaller logo above a row of icons after Start. Metroid Fusion
+[fusion] goes from the title to a separate file screen. We compared
+three layouts using the same two saves. A horizontal strip showed only
+the selected action's details. Four rows above the footer left little
+space above the logo. Sliding the footer down as the name rises keeps
+the logo at native size, the menu rows 15 pixels apart and both the
+destination and count in view. B returns to the prompt, version,
+best depth and [marks](../game/meta/title-marks.md).
 
 The list keeps the most recently played run under the cursor and puts
 time, threat, the checkpoint's location and a typed seed in INFORMATION.
