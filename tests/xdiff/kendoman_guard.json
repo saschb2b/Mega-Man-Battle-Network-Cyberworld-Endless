@@ -1,0 +1,81 @@
+{
+  "about": "BN4 Red Sun's KendoMan V1 (BN4's enemy 0xD4) at (5,2) against MegaMan at (2,2) with 2000 HP using BN4's Invis * (BN4 chip 133 / BN6 registry 558) at t106 while KendoMan is in state 9 on row 2 (t96-t119), reaching his chip-in-use guard (0x080C2124: BN4 0x0800C1D6 paired with BN6 0x08010300 testing bit 0x40 of MegaMan's AI flags, sound 0xBE at pool slot 0xD0, counter-dash and slash): BN4's own battle on the guest core against BN6's engine with KendoMan moved, BN6's draws replayed from BN4's",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "D4@52",
+  "mm": "22",
+  "hp": 2000,
+  "frames": 240,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1,
+  "folder4": [
+    "3485"
+  ],
+  "folder6": [
+    "22E:1A"
+  ],
+  "cust4": {
+    "1": [
+      [
+        "",
+        10
+      ],
+      [
+        "A",
+        2
+      ],
+      [
+        "",
+        18
+      ],
+      [
+        "START",
+        2
+      ],
+      [
+        "",
+        18
+      ],
+      [
+        "A",
+        2
+      ]
+    ]
+  },
+  "cust6": {
+    "1": [
+      [
+        "A",
+        4
+      ],
+      [
+        "",
+        8
+      ],
+      [
+        "START",
+        4
+      ],
+      [
+        "",
+        8
+      ],
+      [
+        "A",
+        4
+      ]
+    ]
+  },
+  "keys": [
+    [
+      106,
+      "A",
+      2
+    ]
+  ],
+  "subject": "megaman"
+}

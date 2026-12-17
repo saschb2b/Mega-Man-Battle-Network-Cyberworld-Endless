@@ -2224,10 +2224,17 @@ banner attack's stop and statues, his sounds. Five mutations break his
 port and each is caught: his decision's CurAction off by one (t1), his
 afterimage's sprite at BN4's number (t11), his statue's at BN4's (t72),
 his sound 0x88 at the pool's second slot (t73) and his banner attack's
-wait left at BN4's count (t797). Not reached by `kendoman_v1`, MegaMan
-idle: his guard against a chip in use (state 9's test answers 0
-throughout), his slash of state 11 (its sound 0x8E and its effect), and his
-SP's palette (3).
+wait left at BN4's count (t797). Three follow-up specs prove the paths
+`kendoman_v1` did not reach, each with mutations caught:
+**`kendoman_guard` PASSes** (240 frames, MegaMan using Invis `*` at t106
+while KendoMan is in state 9 on row 2: his chip-in-use guard, sound 0xBE
+at pool slot 0xD0, counter-dash and slash; wrong AI flag bit 0x80 caught
+at t108, sound 0xBE at slot 0x32 caught at t109), **`kendoman_slash`
+PASSes** (300 frames, MegaMan at (3,2) in front of his step to (4,2): his
+state 11 close-range slash twice; effect 0x17 left at BN4's number caught
+at t70, sound 0x8E at slot 0x32 caught at t71), and **`kendoman_sp`
+PASSes** (1200 frames, BN4's 0xD7 against BN6's 0x3D7, 2000 HP, palette 3;
+SP's palette byte at 0x08F2A96F zeroed to 0 caught at t1).
 
 ## VideoMan built
 

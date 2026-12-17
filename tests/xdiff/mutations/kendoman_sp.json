@@ -1,0 +1,10 @@
+[
+ {
+  "name": "KendoMan SP's palette left at V1's",
+  "spec": "kendoman_sp",
+  "poke6": [
+   "08F2A96F:00:1"
+  ],
+  "what": "his spawn-end shim's palettes word (0x08F2A96C: 0x03000000, XNavi.palettes in src/emu/xnavi_bn4.c, emitted by xnavi_init.c) SP's byte 0x03 at 0x08F2A96F zeroed to 0x00: SP drawn with V1's palette 0 where BN4 sets palette 3"
+ }
+]

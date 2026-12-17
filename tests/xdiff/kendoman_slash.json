@@ -1,0 +1,15 @@
+{
+  "about": "BN4 Red Sun's KendoMan V1 (BN4's enemy 0xD4) at (5,2) against MegaMan idle at (3,2) with 2000 HP, reaching his state 11 close-range slash at t62 (0x080C22DE: sound 0x8E at pool slot 0x33, effect 0x17 moved to 0xE3, collision region 0x0405FF04) when KendoMan steps to (4,2) directly across from MegaMan: BN4's own battle on the guest core against BN6's engine with KendoMan moved (BN6's 0x3D4, Navi AI 69; src/emu/xnavi_bn4.c), BN6's draws replayed from BN4's",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "D4@52",
+  "mm": "32",
+  "hp": 2000,
+  "frames": 300,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1
+}
