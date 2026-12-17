@@ -3533,7 +3533,7 @@ static void test_street_layouts(void) {
 	LayerKit town = flat;
 	town.one_wide = true;
 	town.nleads = 2;
-	town.plates[0] = (PlateProfile){ 2, 2, { 1, 1, 1 }, 9 };
+	town.plates[0] = (PlateProfile){ .centres = 2, .plates = 2, .runs = { 1, 1, 1 }, .street = 9 };
 	town.plates[1] = (PlateProfile){ .centres = 2, .plates = 2, .street = 9 };
 	for (int l = LAYOUT_ROUTE; l <= LAYOUT_FIELD; ++l) {
 		layout_forced = l;
