@@ -128,6 +128,7 @@ typedef struct {
 	const struct TileBook *walks; int nwalks;   /* walkway books when distinct from the pads (TILES_PADS_ALONE) */
 	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
 	bool undernet;     /* the pixel test allows clamps above platform rims and pins beside their corners */
+	const struct Circuit *circuit;   /* SciLab Area only, its straight runs before stacking */
 } TileGrid;
 
 /* TileGrid.rules: an end's panels lend a panel that is no end nothing; a

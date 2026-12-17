@@ -81,7 +81,7 @@ Taken per area as looked at, as every laying rule is
 | BN4's countries | nothing; its one thing off the floor, two sockets on platforms' rims joined by a cable through the void, is a set piece no cut takes (below) | no |
 | The Undernet (Undernet 1-3) | its fire bowls beside floors and bridges, alone, in twos and threes: 9 looks, and Undernet Zero's 4; behind upper edges on the second layer, gripping none, a row of five along a walkway, a bowl each, and two alone by its exits: 7 looks (below); the two in a raised ring's holes stand behind no edge and fit no layer (below) | yes, both |
 | Undernet Zero | its fire bowls in threes, 4 looks, and the Undernet's 9; the rest round its floors is drawn into its rims and its bridges' faces, which no cut separates: its rims' clamps and corner pins, and the long spikes under its bridges, kept by the tile pick in both Undernets (below) | the bowls and the floor's own details |
-| BN5's SciLab Area | nothing; its wire tufts behind its circuits' upper edges are drawn into a rim no layer draws (below) | no |
+| BN5's SciLab Area | wire tufts on straight green rims, laid with the floor (below) | by the circuit, outside the side-piece rule |
 | BN5's ACDC Area | nothing; its wire tufts behind its blue walkways' upper edges are drawn into a rim no layer draws, its layers laying no blue walkway (below) | no |
 | The Nest (Underground 1-2) | its crystals and their rubble beside its rims, on the second layer: behind upper edges and under lower ones (below), 17 looks; its lone spires fit no layer | yes |
 | Central Area | on its second layer the Net Dealer's capsule counter, which means a shop; behind its floors one look, the overpass's shadow on a field; nothing else of these kinds (below) | no |
@@ -880,42 +880,38 @@ arrows, the pink warp hub, the arrow conveyors, the stairway's steps,
 the cyan joints where a walkway meets a platform's rim, and the rims'
 pieces at walkways' turns (floor art; issue #505's kinds 3 to 5).
 
-## What SciLab Area sets round its floors (none set; measured on the maps and the atlas)
+## What SciLab Area sets round its floors (wire tufts in the rim)
 
-BN5's SciLab Area (its maps 0x90:5, 0x90:4 and 0x90:6, the atlas's `a1`)
-sets one thing of these kinds round its floors: wire tufts, a cyan fork of
-a few pixels standing behind a green circuit's upper edge, 18, 16 and 20 in
-its three maps. They lie on the first tile layer, and a tuft is three tiles
-in a row: one of its own (tile 0x014, mirrored 0x414), and one or two of
-the circuit's rim with the fork drawn into them (0x015 and 0x016, whose
-plain rims are 0x002 and 0x001: the same pixels but the fork's). None can
-reach a layer:
+BN5's SciLab Area draws each fork across three tiles in one row on the
+first plane. At (664, 216) in the atlas's `src_b20_90_5.png` the outer
+prongs (0x014) lead into the two tiles of green rim beside them (0x015
+and 0x016). Counting the outer tile and its reflection on the 8-pixel grid
+gives 18, 19 and 20 in rooms 4, 5 and 6. This counts the locator alone,
+including places where the adjoining rim differs.
 
-- The cut behind a floor takes nothing in SciLab. A tuft's own tile is one
-  tile where the cut takes 4 at least, and the area's circuits run a panel
-  or two apart, so another floor stands within the cut's 48 pixels above
-  most of them.
-- Cut whole with its rim's tiles, each kept with the plain rim it goes over
-  and set only where a layer draws that rim (tried: 17 looks from the three
-  maps), it fit nowhere on the atlas's layers. In 42 tries over its three
-  layouts the layer drew a cyan lip there (tile 0x03C in 28, 0x019, 0x0D1
-  and 0x0AB in the rest), never the green edge: a layer's circuits are
-  wide, edged in its hubs' lip, and none of the six layers of two seeds
-  draws the green edge's tiles 0x001 and 0x002 at all, which the maps draw
-  along every long circuit's upper side. They are among the tiles beside the floor that
-  [what the layers take](../../devtools/map-use.md) counts as never drawn.
-- Set over the lip anyway, a tuft's rim tile would cut the lip off; set
-  alone, its own tile is the fork's two smallest prongs.
+The ordinary cut behind a floor needs at least four loose tiles and
+48 pixels of clearance. The fork has one loose tile and the next circuit
+often runs close above. An earlier trial with 17 cuts including the rim
+found a cyan lip in all 42 positions. Laying just the outer tile left
+two stray prongs. Laying the whole fork on cyan cut through the lip.
 
-So the tufts come with the green edge: where a layer draws its circuits'
-upper sides as the maps do, a cut of the tuft with its rim's tiles can set
-them. That edge is floor art, the tiles' matter, not a piece's.
+`circuit.c` reads the straight run in room 5 (0x90:5) for all three
+[leads](lead-map.md). On the source panel grid the green entry at
+(-9, 3) follows cyan. (0, 3) and (-1, 3) alternate along the run.
+(2, 3) and (5, -3) end the two phases against cyan. Cutting eight world
+pixels before a panel boundary keeps the fork with its rim. The gap
+between the wire and the rail belongs to the source tile. Keeping that
+sample in its class lets the [floor check](floor-holes.md) recognise it.
 
-The rest of what its layers never draw is no side piece: the green edges
-and the rounded rims where its circuits cross (floor art); its orange exit
-roads, their dark faces and the arrows at their ends; the warp discs on two
-of its hubs; and the orange-striped blocks standing on 0x90:6's circuits,
-on the floor alone (issue #505's kinds 3 to 5).
+A run needs at least two straight panels with walkway at both ends and
+void on both sides. The pick keeps the corners, junctions and dock panels.
+The strip and its reflection fit before stacking, only if the whole run
+fits and the space behind each fork is clear. No coordinate changes.
+In `a1:2`, layout 3 at depth 2 with seed 18458, all three leads now
+show seven complete forks. The default lead went from 174 seams and
+279 picture breaks to 164 and 154 with the same 137 panels and no holes.
+Check run seed 3 with `--net-biome x1` for the two circuits passing
+behind one another (issues #1169 and #1175).
 
 ## What Central Area sets round its floors (none set; measured on the maps and the atlas)
 

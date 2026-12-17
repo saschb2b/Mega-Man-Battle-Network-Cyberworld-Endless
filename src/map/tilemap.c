@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "panels.h"
+#include "circuit.h"
 #include "tiles_parts.h"   /* tiles_gap */
 
 #define PASSES 3
@@ -366,6 +367,7 @@ static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, 
 	}
 	gaps_apart(&p);
 	refine(&p);
+	if (g->circuit) circuit_fit(g, floor, ctx, p.pick, map);
 	tiles_stats = first;
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {
