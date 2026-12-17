@@ -862,9 +862,31 @@ breaks fell from 2,916 to 2,314 and off-near tiles from 713 to 64.
 All eight passed the previous limits before their rows were refreshed.
 
 The [map comparison](map-use.md) counted the same distinct pictures
-from each original. The short cuts at stepped rims still need attention
-(#1162). Sixteen layers gained nicks. Route seed 28342 gained one break
+from each original. Short cuts remained at stepped rims (#1162).
+Sixteen layers gained nicks. Route seed 28342 gained one break
 and two layers kept the same count. The other 37 lost breaks.
+
+### Town's stepped frames and crossings, 17 December 2026
+
+At a step, a missing diagonal could bring an arrow into the middle.
+For a frame assembled in pieces, `panels_inset` matches the four sides
+of a whole source panel. Two exposed sides meet at a corner, one
+exposed side takes a straight rim, and four neighbours leave the
+diamond floor inside. Keep the existing fit along a three-wide strip
+where the light panel behind the rim has no second row of centres.
+The [road test](../world/level-design/roads.md) checks side paths separately.
+
+The street layout changed after reports #1162 and #1164. To see the
+reported shapes, compare the renderer on the floors from `0f0de2047`
+with that revision's own pictures. Use run seed 8 on layer 1 at
+(46, 30) with `--net-biome x16` for the step. In `atlas a16 10`, check
+the two turns on field seed 12504 at depth 2 and the strips from
+(400, 488) on route seed 28342. Breaks on that route fell from 257
+to 246. Depth 3 seed 942596 went from 203 nicks to 161. Some old
+layouts gained breaks, though the 40 together fell from 11,364 to
+10,822. The same command against `06d29587e` gave 4,633 breaks before
+and 4,567 after, no layer worse for breaks and no holes. Each set
+kept all 40 coordinate hashes.
 
 ## Where two floors cross in the picture
 

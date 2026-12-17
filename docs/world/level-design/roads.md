@@ -87,13 +87,18 @@ panel wide. Where the way was widened to two panels (the generator's cap
 on one-wide walkways, [the generator](generator.md), Navigation) it is
 platform floor and no road. A pad is no road either.
 
-In Town, leave a crossing inside a room and the panel on either
-approach in pale cyan. The curves reach past the crossing, so a yellow
+In Town, leave crossings and the panel on either approach in pale
+cyan. Inside a room the pad mask marks the street grid. On the outer
+boardwalk, count the four neighbours of each walkway panel on the
+route. Three or four neighbours mean a side path meets it there.
+The curves reach past the crossing, so a yellow
 road ending there cuts the blue rim. At a bend, look two panels along
 each arm. If either falls off the walkway, use cyan for the turn.
 Trim short runs after those cuts.
 The [street grid](generator.md) needs the same edges at every junction.
-Some outside approaches still have a step in the rim (#1164).
+For #1164 check the [original field](../../devtools/tile-test.md)
+below the round end and at the right bend. Both short yellow runs
+become cyan after trimming.
 
 ## How
 
