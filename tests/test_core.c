@@ -3505,6 +3505,29 @@ static void test_streets(void) {
 	run.seed = saved;
 }
 
+/* A bridge can arrive between crossings on either side, or run down a
+ * whole column of holes (#1167). Both mouths must still reach the grid. */
+static void test_street_entrances(void) {
+	uint32_t saved = rng_state();
+	for (int side = 0; side < 2; ++side) {
+		memset(&layer, 0, sizeof layer);
+		int lo = WIN_C - 4, dx = side ? 1 : -1;
+		CHECK(sig_streets(SIG_FIELD, lo, lo, 9, 10, 9) == 0, "streets: missing grid");
+		int edge = WIN_C + dx * 4, y = layer.street_y, step = layer.street_step;
+		int from = edge + dx * 3, end = y + 6 * step;
+		bridge_l(from, y + 3 * step, edge, y, true);
+		bridge_l(WIN_C, end, WIN_C, y, false);
+		street_open();
+		uint8_t seen[MAP_H][MAP_W];
+		reachable_cells(from, y + 3 * step, seen);
+		CHECK(seen[end][WIN_C] && seen[y][WIN_C], "streets: disconnected bridge");
+		for (int j = 1; j < 6; j += 2)
+			for (int i = 0; i < 9; i += 2)
+				CHECK(!floor_at(lo + i, y + j * step), "streets: opening filled at %d,%d", i, j);
+	}
+	rng_restore(saved);
+}
+
 static void test_street_layouts(void) {
 	uint32_t saved = run.seed;
 	LayerKit town = flat;
@@ -3528,6 +3551,9 @@ static void test_street_layouts(void) {
 			gaps_bridge(true);
 			reachable_cells((int)layer.obj[0].x, (int)layer.obj[0].y, seen);
 			gaps_bridge(false);
+			for (int i = 0; i < layer.nobj; ++i)
+				if (layer.obj[i].type == OBJ_SHOP)
+					CHECK(seen[(int)layer.obj[i].y][(int)layer.obj[i].x], "streets %d seed %u: dealer cut off", l, seed);
 			CHECK(seen[layer.rooms[layer.exit_room].ay][layer.rooms[layer.exit_room].ax], "streets %d seed %u: exit cut off", l, seed);
 			layer_generate(seed, depth, BIOME_SEASIDE, LAYER_NORMAL, &town);
 			CHECK(!memcmp(cells, layer.cell, sizeof cells), "streets %d seed %u: different on reload", l, seed);
@@ -10092,6 +10118,7 @@ int main(int argc, char **argv) {
 	test_plate_measure();
 	test_robot_strings();
 	test_streets();
+	test_street_entrances();
 	test_street_layouts();
 	test_seaside();
 	test_plate_ring();

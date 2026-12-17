@@ -353,6 +353,20 @@ room for arrival and exit choice. Keep its openings as well as its
 floor during tile fitting, with the [yellow road](roads.md) stopping
 short of the crossing.
 
+On a field with no boardwalk across the open street tips, line up
+the first side rungs with the street beside the squares. Extend that
+street to outer pads where they fit before placing the other branches
+(#1165). Lagoons keep their two ways around the opening.
+
+A route bridge can turn along the grid edge or cross a column of
+gaps (#1167). Once the branches are in place, `street_open` moves
+those entrances outside the grid and clears the gaps before arrival
+and exit selection. For a bridge near an open tip, turn around the
+end where there is room. Check the finished floor with
+`python3 build.py atlas a16 10`. The alternating links should span
+nine panels on both the depth-two route with seed 44180 and the
+depth-five stair route with seed 2039785.
+
 [Oran](oran-tiles.md) and SciLab use the same ground-floor counts on
 routes and at the ends of ladders or spokes. A chain of small hubs gets
 two more side branches so it can still reach the floor minimum with

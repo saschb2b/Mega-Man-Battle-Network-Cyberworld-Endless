@@ -169,6 +169,7 @@ typedef struct {
 	bool boss_layer;
 	bool waterfront;      /* Seaside's flat field and boardwalks */
 	bool streets;         /* signature has parallel walkways with alternating links */
+	int street_y, street_step, street_rows;   /* first street beside the squares, direction and depth of the grid */
 	int boss_navi;
 	int exit_room;
 	int arena;                     /* the guardian's arena room, -1 for none */
