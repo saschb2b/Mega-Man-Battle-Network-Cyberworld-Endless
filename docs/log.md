@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-17
+* **New**: releases/v0.28.1.md (0.28.1 hotfix release notes for post-guardian talk lockup). **Update**: releases/index.md (v0.28.1 line), releases/overview.md (v0.28.1 line), code/layers.md (v0.28.1 row).
+
 ## 2026-12-14
 * **New**: releases/v0.28.0.md (the net's set pieces release notes, with before/afters of the scenery, the Battle Lab and the fixes). **Update**: releases/index.md (v0.28.0 line), releases/overview.md (v0.28.0 line), code/layers.md (v0.28.0 row).
 * **Update**: online/weekly-net.md (The start's fingerprint: protocol v34's START at the end of WEEK_POST and DIVE end, the server's start_off and flagged.jsonl, the owner's call of 14 December 2026 over keeping saves on the server, the deepnet-start and boot-remade statistics), online/index.md (its line), code/director.md (dive_start.c), engine/saves.md (weekly.sav's 76 bytes, the start kept).

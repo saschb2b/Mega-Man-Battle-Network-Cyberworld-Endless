@@ -406,7 +406,7 @@ static bool heal_to_name(const NetObj *o, int hp, int max) {
 #define ARENA_AHEAD 8
 
 void last_stop(int cx, int cy) {
-	if (D.last_stop_told || layer.ante < 0 || !D.objs.guardian.navi || boss_beaten() || boss_fighting()) return;
+	if (D.last_stop_told || layer.ante < 0 || !D.objs.guardian.navi || boss_beaten() || boss_fighting() || boss_cinematic()) return;
 	if (emu_read8(BN6_CHATBOX) || talk_busy() || cinema_busy() || D.warping || D.map_shown) return;
 	int walk = arena_walk(cx, cy);
 	if (walk < 0 || walk > ARENA_AHEAD) return;

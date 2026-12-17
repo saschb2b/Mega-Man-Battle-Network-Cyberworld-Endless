@@ -97,6 +97,8 @@ static void resume_note(bool restarted) {
 	 * misled a playtester, session 67) */
 	if (restarted) cinema_note(from[SAVED_START], 240);
 	else if (act_note_ok && act_note.where >= SAVED_START && act_note.where <= SAVED_PET) cinema_note(from[act_note.where], 240);
+	/* (already at the arena's door: MegaMan said his "just ahead" line before the save) */
+	if (!restarted && act_note_ok && act_note.where == SAVED_DOOR) D.last_stop_told = true;
 }
 
 /* ... and after it, where building it began the act afresh */

@@ -3,7 +3,7 @@ type: Overview
 title: "Release notes"
 description: "The players' notes of every release, newest first, which the site's versions page renders and each GitHub release opens with."
 tags: [releases]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T19:00:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-17T18:20:00Z }
 ---
 
 # Release notes
@@ -22,6 +22,7 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## The releases
 
+- [Cyberworld Endless 0.28.1](v0.28.1.md): Free to move after every guardian.
 - [Cyberworld Endless 0.28.0](v0.28.0.md): The net's set pieces, back where they belong.
 - [Cyberworld Endless 0.27.0](v0.27.0.md): Real Operation.
 - [Cyberworld Endless 0.26.0](v0.26.0.md): Legends of the older Net.
