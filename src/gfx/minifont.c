@@ -81,12 +81,18 @@ int minifont_width(const char *s, int scale) {
 }
 
 void minifont_draw(int x, int y, const char *s, SDL_Color c, int scale) {
+	SDL_Rect px[256];
+	int n = 0;
 	for (; *s; ++s, x += 4 * scale) {
 		unsigned short g = minifont_glyph(*s);
+		if (!g) continue;
+		if (n > 240) { fill_rects(px, n, c); n = 0; }
 		for (int row = 0; row < 5; ++row)
 			for (int col = 0; col < 3; ++col)
-				if (g >> ((4 - row) * 3 + (2 - col)) & 1) fill_rect(x + col * scale, y + row * scale, scale, scale, c);
+				if (g >> ((4 - row) * 3 + (2 - col)) & 1)
+					px[n++] = (SDL_Rect){ x + col * scale, y + row * scale, scale, scale };
 	}
+	fill_rects(px, n, c);
 }
 
 void minifont_draw_centered(int x, int y, const char *s, SDL_Color c, int scale) {

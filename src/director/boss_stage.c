@@ -137,20 +137,23 @@ void boss_stage_describe(FILE *f) {
 }
 
 /* A wide, soft edge around the flame. Nothing covers the actor. */
-static void shade(SDL_Point p, int radius) {
+static void shade(SDL_Point p, int radius, int alpha) {
 	SDL_Rect side[2 * CORE_H];
 	int n = 0;
 	for (int k = 0; k < CORE_H; ++k) {
 		int y = P.core_y + k, dy = abs(y - p.y + 16);
 		int r = dy < radius ? radius - dy * dy / radius : 0;
-		if (r <= 0) side[n++] = (SDL_Rect){ P.core_x, y, CORE_W, 1 };
-		else {
+		if (r <= 0) {
+			if (n > 0 && side[n - 1].x == P.core_x && side[n - 1].w == CORE_W && side[n - 1].y + side[n - 1].h == y)
+				++side[n - 1].h;
+			else side[n++] = (SDL_Rect){ P.core_x, y, CORE_W, 1 };
+		} else {
 			int left = p.x - P.core_x - r, right = P.core_x + CORE_W - p.x - r;
 			if (left > 0) side[n++] = (SDL_Rect){ P.core_x, y, left > CORE_W ? CORE_W : left, 1 };
 			if (right > 0) side[n++] = (SDL_Rect){ right > CORE_W ? P.core_x : p.x + r, y, right > CORE_W ? CORE_W : right, 1 };
 		}
 	}
-	fill_rects(side, n, rgba(16, 4, 36, S.shadow));
+	fill_rects(side, n, rgba(16, 4, 36, alpha));
 }
 
 void boss_stage_draw(int chat_top, int bar) {
@@ -158,7 +161,15 @@ void boss_stage_draw(int chat_top, int bar) {
 	if ((!S.shadow && !boss_actor_visible()) || !D.active || D.town || D.warping || D.map_shown) return;
 	const GuardianStage *g = &D.objs.guardian;
 	SDL_Point p = cinema_point(g->x, g->y, g->z);
-	if (S.shadow && !seen.chat)
-		for (int i = 0; i < 5; ++i) shade(p, 96 - S.shadow + 15 * i);
+	if (S.shadow && !seen.chat) {
+#if defined(__3DS__) || defined(__PSP__)
+		int a = S.shadow * 2;
+		if (a > 220) a = 220;
+		shade(p, 96 - S.shadow, a);
+		shade(p, 96 - S.shadow + 36, a);
+#else
+		for (int i = 0; i < 5; ++i) shade(p, 96 - S.shadow + 15 * i, S.shadow);
+#endif
+	}
 	boss_actor_draw(p, g->stand_x < g->x, bar, seen.chat ? chat_top : CORE_H - bar);
 }

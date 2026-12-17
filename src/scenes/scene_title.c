@@ -200,32 +200,39 @@ static uint8_t arc[LOOP_H][LOOP_W];   /* 0 outside the gold, 1 at the left turn 
  * the 6's size it stood over them and outweighed the name). */
 static void build_infinity(void) {
 	enum { W = LOOP_W, H = LOOP_H, N = 360 };
-	const double A = 23.8, B = 40.8, RAD = 3.6, SLANT = 0.42;
-	static double seg[2][N + 1][2];
+	const float A = 23.8f, B = 40.8f, RAD = 3.6f, SLANT = 0.42f;
+	const float rad2 = RAD * RAD, near2 = (RAD + 1.2f) * (RAD + 1.2f);
+	static float seg[2][N + 1][2];
 	for (int s = 0; s < 2; ++s)
 		for (int i = 0; i <= N; ++i) {
-			double t = M_PI * (s + (double)i / N), k = 1 + sin(t) * sin(t);
-			seg[s][i][0] = A * cos(t) / k;
-			seg[s][i][1] = B * sin(t) * cos(t) / k;
+			float t = (float)M_PI * (s + (float)i / N), sn = sinf(t), cs = cosf(t), k = 1.0f + sn * sn;
+			seg[s][i][0] = A * cs / k;
+			seg[s][i][1] = B * sn * cs / k;
 		}
 	static uint8_t m[H][W];
 	memset(m, 0, sizeof m);
-	for (int r = 0; r < H; ++r)
+	for (int r = 0; r < H; ++r) {
+		float py = (float)(r - H / 2);
 		for (int c = 0; c < W; ++c) {
-			double py = r - H / 2, px = c - W / 2 + py * SLANT, d[2] = { 1e9, 1e9 };
+			float px = (float)(c - W / 2) + py * SLANT;
+			if (fabsf(px) > A + RAD + 2.0f) continue;
+			float d[2] = { near2 + 1.0f, rad2 + 1.0f };
 			int nearest[2] = { 0 };
 			for (int s = 0; s < 2; ++s)
 				for (int i = 0; i <= N; ++i) {
-					double dx = px - seg[s][i][0], dy = py - seg[s][i][1], q = dx * dx + dy * dy;
+					float dx = px - seg[s][i][0], dx2 = dx * dx;
+					if (dx2 >= d[s]) continue;
+					float dy = py - seg[s][i][1], q = dx2 + dy * dy;
 					if (q < d[s]) { d[s] = q; nearest[s] = i; }
 				}
-			if (d[0] <= RAD * RAD) m[r][c] = 1;
-			else if (d[1] <= RAD * RAD) m[r][c] = d[0] <= (RAD + 1.2) * (RAD + 1.2) && fabs(px) < 2 * RAD + 2 ? 2 : 1;
+			if (d[0] <= rad2) m[r][c] = 1;
+			else if (d[1] <= rad2) m[r][c] = d[0] <= near2 && fabsf(px) < 2 * RAD + 2 ? 2 : 1;
 			if (m[r][c] == 1) {
-				int i = d[0] <= RAD * RAD ? N + nearest[0] : nearest[1];
+				int i = d[0] <= rad2 ? N + nearest[0] : nearest[1];
 				arc[r][c] = (uint8_t)(1 + i * LOOP_STEPS / (2 * N));
 			}
 		}
+	}
 	/* rows of the 6's colours from top to bottom (palette indices) */
 	static const uint8_t fill[] = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
 	                                0x44, 0x44, 0x39, 0x33, 0x31, 0x30, 0x30, 0x2F, 0x2F, 0x2E };
@@ -595,7 +602,7 @@ static uint32_t logo_pixel(int x, int y, int beat) {
 		if (pos) {
 			int age = (beat - GLINT_START) * 2 - pos;
 			if (age < 0 || age > GLINT_TRAIL) return c;
-			return mix(c, 0xFFFFFF, (uint32_t)(GLINT_TRAIL - age) * 240 / GLINT_TRAIL);
+			return mix(c, 0xFFFFFF, (uint32_t)(GLINT_TRAIL - age) * (240u / GLINT_TRAIL));
 		}
 	}
 	int d = abs(x + y / 2 - (beat - 10) * 6);
@@ -615,22 +622,33 @@ static void sparkle(uint32_t *px, int up, int beat) {
 	}
 }
 
+static uint32_t shade_pixel(uint32_t a, uint32_t inv, uint32_t brb, uint32_t bg) {
+	uint32_t rb = (a & 0xFF00FFu) * inv + brb;
+	uint32_t g = (a & 0xFF00u) * inv + bg;
+	return 0xFF000000u | ((rb >> 8) & 0xFF00FFu) | ((g >> 8) & 0xFF00u);
+}
+
 /* Keep the motion and colour behind the name. Fade the field into
  * midnight blue under the small type, even on the brightest backgrounds. */
 static void compose(uint32_t *px, int lift) {
 	int beat = S.t % 300, up = LOGO_UP + lift;
+	bool glint = beat <= GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2;
+	const uint32_t sh_rb = (0x06102Au & 0xFF00FFu) * 220u, sh_g = (0x06102Au & 0xFF00u) * 220u;
 	for (int y = 0; y < CORE_H; ++y) {
 		int ly = y + up;
-		int shade = 48 + y / 2 + lift * 2;
-		if (y > 116) shade += (y - 116) * 2;
+		uint32_t shade = (uint32_t)(48 + y / 2 + lift * 2 + (y > 116 ? (y - 116) * 2 : 0));
+		uint32_t inv = 256u - shade, brb = (0x06102Au & 0xFF00FFu) * shade, bg = (0x06102Au & 0xFF00u) * shade;
 		uint32_t *row = px + y * CORE_W;
+		if (ly - 2 >= CORE_H) {
+			for (int x = 0; x < CORE_W; ++x) row[x] = shade_pixel(row[x], inv, brb, bg);
+			continue;
+		}
+		const uint8_t *lrow = ly < CORE_H ? logo[ly] : NULL;
+		const uint8_t *srow = logo[ly - 2];
 		for (int x = 0; x < CORE_W; ++x) {
-			if (ly < CORE_H && logo[ly][x]) {
-				row[x] = logo_pixel(x, ly, beat);
-				continue;
-			}
-			bool shadow = ly - 2 < CORE_H && logo[ly - 2][x];
-			row[x] = mix(row[x], 0x06102A, shadow ? 220u : (uint32_t)shade);
+			if (lrow && lrow[x]) row[x] = glint ? logo_pixel(x, ly, beat) : logo_col[lrow[x]];
+			else if (srow[x]) row[x] = shade_pixel(row[x], 36u, sh_rb, sh_g);
+			else row[x] = shade_pixel(row[x], inv, brb, bg);
 		}
 	}
 	sparkle(px, up, beat);
@@ -727,8 +745,8 @@ static TitleMenu menu_now(void) {
 }
 
 static void draw(void) {
-	fill_rect(0, 0, P.w, P.h, BLACK);
 	int x0 = P.core_x, y0 = P.core_y;
+	if (P.w != CORE_W || P.h != CORE_H || S.leaving > LEAVE_WHITE) fill_rect(0, 0, P.w, P.h, BLACK);
 	if (S.leaving > LEAVE_WHITE) {
 		/* into the net: the white fades to black */
 		int a = 255 - (S.leaving - LEAVE_WHITE) * 255 / (LEAVE_FRAMES - LEAVE_WHITE);

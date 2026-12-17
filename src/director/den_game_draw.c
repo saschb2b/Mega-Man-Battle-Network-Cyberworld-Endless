@@ -51,12 +51,19 @@ static void field(const DenGame *g, int x, int y) {
 	int bump = !night && d >= 0 && d < 6 && !g->finish ? (d % 2 ? -1 : 1) * (6 - d) / 2 : 0;
 	SDL_Rect src = { 8, 8 + bump, 240, 160 }, dst = { x, y, 240, 160 };
 	den_garden_view(src, dst, night);
-	for (int i = 0; i < 21; ++i) {
+#if defined(__3DS__) || defined(__PSP__)
+	const int fstep = 2;
+#else
+	const int fstep = 1;
+#endif
+	for (int i = 0; i < 21; i += fstep) {
 		int t = (g->time + 39 * i) % 192;
 		int u = x + (37 * i + t / 4) % 237;
 		int v = y + 23 + (i * 41 + (night ? 192 - t : t) / 4) % 108;
 		int a = 96 - abs(t - 96);
+#if !defined(__3DS__) && !defined(__PSP__)
 		if (night) fill_rect(u - 1, v - 1, 4, 4, rgba(43, 252, 206, a / 2));
+#endif
 		fill_rect(u, v, 2, night ? 2 : 1, rgba(255, 255, 159, a * 2));
 	}
 }
@@ -100,19 +107,22 @@ static void vein(const DenGame *g, int x, int y) {
 	int depth = (g->points - left) * 3;
 	const SDL_Color clay[] = { rgba(184, 116, 56, 255), rgba(138, 72, 47, 255),
 		rgba(92, 56, 66, 255), rgba(62, 40, 84, 255), rgba(40, 28, 72, 255) };
+	SDL_Rect specks[55], ticks[11];
+	int ns = 0;
 	for (int i = 0; i < 5; ++i) {
 		int v = y + 8 + i * 24;
 		fill_rect(x + 5, v, 32, 24, clay[i]);
-		for (int j = 0; j < 11; ++j) {
-			int u = x + 5 + (j * 17 + 3 * i) % 29;
-			fill_rect(u, v + (i + j * 7) % 22, 3, 2, rgba(10, 17, 47, 49));
-		}
-		if (i != 3) sprite_draw_frame(rock, 1, 0, x + 24, v + 13, i % 2, 0, FX_HALF);
+		for (int j = 0; j < 11; ++j)
+			specks[ns++] = (SDL_Rect){ x + 5 + (j * 17 + 3 * i) % 29, v + (i + j * 7) % 22, 3, 2 };
 	}
+	fill_rects(specks, ns, rgba(10, 17, 47, 49));
+	for (int i = 0; i < 5; ++i)
+		if (i != 3) sprite_draw_frame(rock, 1, 0, x + 24, y + 8 + i * 24 + 13, i % 2, 0, FX_HALF);
 	fill_rect(x + 5, y + 5, 32, 3, LOOK_GREEN);
 	fill_rect(x + 8, y + 8, 4, 121, LOOK_NAVY_LO);
 	fill_rect(x + 9, y + 8, 2, depth, LOOK_GOLD);
-	for (int i = 0; i <= 40; i += 4) fill_rect(x + 12, y + 8 + 3 * i, i % 8 ? 2 : 4, 1, LOOK_METAL_HI);
+	for (int i = 0; i <= 40; i += 4) ticks[i / 4] = (SDL_Rect){ x + 12, y + 8 + 3 * i, i % 8 ? 2 : 4, 1 };
+	fill_rects(ticks, 11, LOOK_METAL_HI);
 	int v = y + 8 + RARE_DEPTH * 3;
 	if (depth < RARE_DEPTH * 3) {
 		gem(g, x + 25, v + 12);
@@ -187,13 +197,17 @@ static void ripple(int x, int y, int t) {
 	if (t < 0 || t >= 22) return;
 	int w = 3 + t, h = 1 + t / 4;
 	SDL_Color c = rgba(128, 233, 255, 220 - 10 * t);
-	fill_rect(x - w / 2, y - h, w, 1, c);
-	fill_rect(x - w / 2, y + h, w, 1, c);
-	for (int i = -1; i <= 1; i += 2) {
-		fill_rect(x + i * w - 1, y - 1, 2, 3, c);
-		fill_rect(x + i * w * 3 / 4 - 2, y - h + 1, 5, 1, c);
-		fill_rect(x + i * w * 3 / 4 - 2, y + h - 1, 5, 1, c);
-	}
+	SDL_Rect r[8] = {
+		{ x - w / 2, y - h, w, 1 },
+		{ x - w / 2, y + h, w, 1 },
+		{ x - w - 1, y - 1, 2, 3 },
+		{ x - w * 3 / 4 - 2, y - h + 1, 5, 1 },
+		{ x - w * 3 / 4 - 2, y + h - 1, 5, 1 },
+		{ x + w - 1, y - 1, 2, 3 },
+		{ x + w * 3 / 4 - 2, y - h + 1, 5, 1 },
+		{ x + w * 3 / 4 - 2, y + h - 1, 5, 1 },
+	};
+	fill_rects(r, 8, c);
 }
 
 static void shots(const DenGame *g, int x, int v, int tx, int ty) {
@@ -236,12 +250,27 @@ static void crystal(const DenGame *g, int lane, int x, int v) {
 /* Moonlight through the trees. The reflection breaks into shorter
  * strokes towards the near bank, well behind the live track. */
 static void reflections(int x, int y, int time) {
+#if defined(__3DS__) || defined(__PSP__)
+	SDL_Rect lo[32], hi[32];
+	int nlo = 0, nhi = 0;
+	for (int i = 0; i < 80; i += 3) {
+		int d = time / 2 + i * 31, v = 31 + (i * 13 + time / 9) % 87;
+		int w = 3 + abs(d % 24 - 12);
+		int u = 67 + (i * 37 % 31 - 15) * v / 64 + abs(d % 38 - 19);
+		SDL_Rect r = { x + u, y + v, w, 1 };
+		if (w < 9) lo[nlo++] = r;
+		else hi[nhi++] = r;
+	}
+	fill_rects(lo, nlo, rgba(102, 207, 255, 42));
+	fill_rects(hi, nhi, rgba(102, 207, 255, 68));
+#else
 	for (int i = 0; i < 80; ++i) {
 		int d = time / 2 + i * 31, v = 31 + (i * 13 + time / 9) % 87;
 		int w = 3 + abs(d % 24 - 12);
 		int u = 67 + (i * 37 % 31 - 15) * v / 64 + abs(d % 38 - 19);
 		fill_rect(x + u, y + v, w, 1, rgba(102, 207, 255, 17 + w * 4));
 	}
+#endif
 	for (int k = 0; k < 3; ++k) {
 		int t = (time + 27 * k) % 80;
 		ripple(x + 36 + k * 48, y + 30 + k * 34, t / 2);
@@ -254,10 +283,12 @@ static void pool(const DenGame *g, int x, int y) {
 		int v = y + 55 + i * LANE;
 		bool live = g->row[i].travel && !g->row[i].splash && !g->finish;
 		if (live) fill_rect(x + 8, v - 19, 162, 26, rgba(28, 228, 246, 40));
+		SDL_Rect shim[17];
 		for (int j = 0; j < 17; ++j) {
 			int u = (j * 10 + g->time / 3) % 165;
-			fill_rect(x + 6 + u, v + 6, live ? 7 : 4, 1, rgba(107, 227, 255, live ? 222 : 86));
+			shim[j] = (SDL_Rect){ x + 6 + u, v + 6, live ? 7 : 4, 1 };
 		}
+		fill_rects(shim, 17, rgba(107, 227, 255, live ? 222 : 86));
 		if (live) look_pointer(x + 3, v - 12, 6, false, LOOK_GOLD);
 		crystal(g, i, x, v);
 		oval(x + 198, v + 10, 23, i == g->lane ? LOOK_EDGE : rgba(16, 44, 99, 231));

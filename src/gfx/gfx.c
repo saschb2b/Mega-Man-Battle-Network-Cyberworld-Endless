@@ -207,10 +207,11 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int banks = (int)(pal_len / 32);
 	if (banks < 1) banks = 1;
 	int k = 0;
+	bool no_shadow = part == SHADOWLESS_PART || (part <= VARIANT_BASE && VARIANT_NO_SHADOW(part));
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		if ((o[4] & 3) > 2 || (part > 0 && k != part - 1)) continue;
 		const uint8_t *dim = obj_dims[o[4] & 3][o[3] & 3];
-		if (part == SHADOWLESS_PART && k < 2 && virus_shadow(o, tiles, tiles_len, dim[0], dim[1])) continue;
+		if (no_shadow && k < 2 && virus_shadow(o, tiles, tiles_len, dim[0], dim[1])) continue;
 		const uint8_t *pl = frame_palette(s, pals, banks, o[4] >> 4, pal);
 		blit_obj(px, W, o, (int8_t)o[1] - minx, (int8_t)o[2] - miny, tiles, tiles_len, pl);
 	}
@@ -223,10 +224,13 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 		return cf;
 	}
 	lcd_canvas_pixels(px, W * H);
-	SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(px, W, H, 32, W * 4, SDL_PIXELFORMAT_ARGB8888);
-	cf->tex = SDL_CreateTextureFromSurface(P.renderer, surf);
-	SDL_SetTextureBlendMode(cf->tex, SDL_BLENDMODE_BLEND);
-	SDL_FreeSurface(surf);
+	if (part <= VARIANT_BASE) cf->tex = sprite_variant_texture(px, W, H, VARIANT_HALF(part), VARIANT_FLIP(part));
+	else {
+		SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(px, W, H, 32, W * 4, SDL_PIXELFORMAT_ARGB8888);
+		cf->tex = SDL_CreateTextureFromSurface(P.renderer, surf);
+		SDL_SetTextureBlendMode(cf->tex, SDL_BLENDMODE_BLEND);
+		SDL_FreeSurface(surf);
+	}
 	free(px);
 	return cf;
 }
@@ -274,23 +278,6 @@ void anim_update(Anim *a) {
 int gfx_obj_mosaic;
 int gfx_obj_alpha = 255;
 
-/* OBJ mosaic: n x n blocks aligned to the 240x160 view, each showing the
- * sprite pixel at its top-left corner (transparent when that is outside). */
-static void draw_mosaic(CachedFrame *c, SDL_Rect dst, bool flip, int n) {
-	int x0 = dst.x - ((dst.x - P.core_x) % n + n) % n;
-	int y0 = dst.y - ((dst.y - P.core_y) % n + n) % n;
-	for (int by = y0; by < dst.y + dst.h; by += n) {
-		int sy = by - dst.y;
-		if (sy < 0) continue;
-		for (int bx = x0; bx < dst.x + dst.w; bx += n) {
-			int sx = bx - dst.x;
-			if (sx < 0) continue;
-			SDL_Rect src = { flip ? c->w - 1 - sx : sx, sy, 1, 1 }, d = { bx, by, n, n };
-			SDL_RenderCopy(P.renderer, c->tex, &src, &d);
-		}
-	}
-}
-
 static void draw_cached(CachedFrame *c, int x, int y, bool flip, int fx) {
 	if (!c || !c->tex) return;
 	SDL_Rect dst = { flip ? x - c->ox - c->w : x + c->ox, y + c->oy, c->w, c->h };
@@ -305,18 +292,24 @@ static void draw_cached(CachedFrame *c, int x, int y, bool flip, int fx) {
 	if (fx & FX_DARK) SDL_SetTextureColorMod(c->tex, 90, 90, 120);
 	else SDL_SetTextureColorMod(c->tex, 255, 255, 255);
 	SDL_SetTextureBlendMode(c->tex, SDL_BLENDMODE_BLEND);
-	if (gfx_obj_mosaic > 1) { draw_mosaic(c, dst, flip, gfx_obj_mosaic); return; }
-	SDL_RenderCopyEx(P.renderer, c->tex, NULL, &dst, 0, NULL, flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	if (gfx_obj_mosaic > 1) { sprite_draw_mosaic(c->tex, c->w, dst, flip, gfx_obj_mosaic); return; }
+	bool baked = c->part <= VARIANT_BASE;
+	if (!flip || baked) SDL_RenderCopy(P.renderer, c->tex, NULL, &dst);
+	else SDL_RenderCopyEx(P.renderer, c->tex, NULL, &dst, 0, NULL, SDL_FLIP_HORIZONTAL);
 	if (fx & FX_FLASH) {
 		SDL_SetTextureBlendMode(c->tex, SDL_BLENDMODE_ADD);
-		SDL_RenderCopyEx(P.renderer, c->tex, NULL, &dst, 0, NULL, flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-		SDL_RenderCopyEx(P.renderer, c->tex, NULL, &dst, 0, NULL, flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+		for (int i = 0; i < 2; ++i)
+			if (!flip || baked) SDL_RenderCopy(P.renderer, c->tex, NULL, &dst);
+			else SDL_RenderCopyEx(P.renderer, c->tex, NULL, &dst, 0, NULL, SDL_FLIP_HORIZONTAL);
 		SDL_SetTextureBlendMode(c->tex, SDL_BLENDMODE_BLEND);
 	}
 }
 
 void sprite_draw_frame(Sprite *s, int anim, int frame, int x, int y, bool flip, int pal, int fx) {
 	int part = fx & FX_NO_SHADOW ? SHADOWLESS_PART : 0;
+#ifdef __3DS__
+	if (gfx_obj_mosaic <= 1 && (flip || (fx & FX_HALF))) part = VARIANT_PART(fx & FX_NO_SHADOW, fx & FX_HALF, flip);
+#endif
 	draw_cached(gfx_frame_part(s, anim, frame, pal, part), x, y, flip, fx);
 }
 
@@ -799,7 +792,7 @@ static void raw_text(int x, int y, const char *s, SDL_Color c, int scale);
  * same colour and alpha: the same pixels, each blended once, as the
  * glyphs' texels never overlap (a glyph's advance is its texels' width).
  * One that changes each frame (a timer) stays glyph by glyph. */
-#define TEXT_LINES 12
+#define TEXT_LINES 24
 #define LINE_CHARS 64
 typedef struct { char s[LINE_CHARS]; int scale, w; uint64_t frame; SDL_Texture *tex; } Line;
 static Line lines[TEXT_LINES], seen_lines[TEXT_LINES];   /* (drawn whole; and met once, waiting for a second draw) */

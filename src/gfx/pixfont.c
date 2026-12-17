@@ -9,8 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "lcd_canvas.h"
-#include "platform.h"
+#include "gfx.h"
 
 typedef struct {
 	char ch;
@@ -115,50 +114,47 @@ static const Glyph glyphs[] = {
 #define CELL_W 8
 #define CHARS 128
 #define SPACE_W 2
+#define PIX_RUNS 1536
 
-static SDL_Texture *atlas;
-static int atlas_lost;          /* (P.textures_lost when it was made) */
+typedef struct { uint8_t x, y, len; } PixRun;
+static PixRun pix_runs[PIX_RUNS];
+static uint16_t pix_first[CHARS + 1];
 static uint8_t widths[CHARS];
+static bool runs_built;
 
-static void build(void) {
-	static uint32_t px[CELL_W * CHARS * PIXFONT_H];
-	memset(px, 0, sizeof px);
+static void build_runs(void) {
+	runs_built = true;
 	memset(widths, 0, sizeof widths);
-	for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g) {
-		unsigned ch = (unsigned char)glyphs[g].ch;
+	const Glyph *by_ch[CHARS] = { 0 };
+	for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g)
+		by_ch[(unsigned char)glyphs[g].ch] = &glyphs[g];
+	int n = 0;
+	for (int ch = 0; ch < CHARS; ++ch) {
+		pix_first[ch] = (uint16_t)n;
+		const Glyph *g = by_ch[ch];
+		if (!g) continue;
 		int w = 0;
-		for (int r = 0; r < PIXFONT_H && glyphs[g].rows[r]; ++r) {
-			const char *row = glyphs[g].rows[r];
-			int n = (int)strlen(row);
-			if (n > w) w = n;
-			for (int c = 0; c < n && c < CELL_W; ++c)
-				if (row[c] == '#') px[r * CELL_W * CHARS + ch * CELL_W + c] = 0xFFFFFFFFu;
+		for (int r = 0; r < PIXFONT_H && g->rows[r]; ++r) {
+			const char *row = g->rows[r];
+			int len = (int)strlen(row);
+			if (len > w) w = len;
+			for (int c = 0; c < len && c < CELL_W;) {
+				if (row[c] != '#') { ++c; continue; }
+				int k = c + 1;
+				while (k < len && k < CELL_W && row[k] == '#') ++k;
+				if (n < PIX_RUNS) pix_runs[n++] = (PixRun){ (uint8_t)c, (uint8_t)r, (uint8_t)(k - c) };
+				c = k;
+			}
 		}
 		widths[ch] = (uint8_t)(w < CELL_W ? w : CELL_W);
 	}
+	pix_first[CHARS] = (uint16_t)n;
 	widths[' '] = SPACE_W;
-	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(px, CELL_W * CHARS, PIXFONT_H, 32, CELL_W * CHARS * 4, SDL_PIXELFORMAT_ARGB8888);
-	if (!s) return;
-	atlas = SDL_CreateTextureFromSurface(P.renderer, s);
-	SDL_FreeSurface(s);
-	if (atlas) SDL_SetTextureBlendMode(atlas, SDL_BLENDMODE_BLEND);
-	atlas_lost = P.textures_lost;
 }
 
 /* the letter `ch` stands for: a character the font lacks is a space */
 static unsigned glyph_of(unsigned char ch) {
-	if (!widths['A']) {
-		/* (the widths without the texture: a layout before the first draw) */
-		for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g) {
-			int w = 0;
-			for (int r = 0; r < PIXFONT_H && glyphs[g].rows[r]; ++r) {
-				int n = (int)strlen(glyphs[g].rows[r]);
-				if (n > w) w = n;
-			}
-			widths[(unsigned char)glyphs[g].ch] = (uint8_t)w;
-		}
-		widths[' '] = SPACE_W;
-	}
+	if (!runs_built) build_runs();
 	return ch < CHARS && widths[ch] ? ch : ' ';
 }
 
@@ -176,30 +172,30 @@ int pixfont_width(const char *s, int scale) {
 	return n ? (w - 1) * scale : 0;
 }
 
-void pixfont_draw(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int align, int scale) {
-	if (atlas && atlas_lost != P.textures_lost) {
-		SDL_DestroyTexture(atlas);
-		atlas = NULL;
+static void draw_pass(int x, int y, const char *s, SDL_Color c, int scale) {
+	SDL_Rect rects[256];
+	int n = 0;
+	for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+		unsigned ch = glyph_of(*p);
+		if (ch != ' ') {
+			for (int k = pix_first[ch]; k < pix_first[ch + 1]; ++k) {
+				const PixRun *u = &pix_runs[k];
+				if (n == 256) { fill_rects(rects, n, c); n = 0; }
+				rects[n++] = (SDL_Rect){ x + u->x * scale, y + u->y * scale, u->len * scale, scale };
+			}
+		}
+		x += (widths[ch] + 1) * scale;
 	}
-	if (!atlas) build();
-	if (!atlas || !s || !*s) return;
+	fill_rects(rects, n, c);
+}
+
+void pixfont_draw(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int align, int scale) {
+	if (!s || !*s) return;
+	if (!runs_built) build_runs();
 	if (align == PIXFONT_CENTER) x -= pixfont_width(s, scale) / 2;
 	else if (align == PIXFONT_RIGHT) x -= pixfont_width(s, scale);
-	for (int pass = shade.a ? 0 : 1; pass < 2; ++pass) {
-		SDL_Color k = lcd_canvas_colour(pass ? c : shade);
-		int o = pass ? 0 : scale, cx = x;
-		SDL_SetTextureColorMod(atlas, k.r, k.g, k.b);
-		SDL_SetTextureAlphaMod(atlas, k.a);
-		for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
-			unsigned ch = glyph_of(*p);
-			int w = widths[ch];
-			if (ch != ' ') {
-				SDL_Rect src = { (int)ch * CELL_W, 0, w, PIXFONT_H }, dst = { cx + o, y + o, w * scale, PIXFONT_H * scale };
-				SDL_RenderCopy(P.renderer, atlas, &src, &dst);
-			}
-			cx += (w + 1) * scale;
-		}
-	}
+	if (shade.a) draw_pass(x + scale, y + scale, s, shade, scale);
+	draw_pass(x, y, s, c, scale);
 }
 
 int pixfont_wrap(const char *text, int w, int scale, char lines[][96], int most) {

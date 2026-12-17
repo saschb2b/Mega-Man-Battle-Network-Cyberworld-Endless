@@ -36,34 +36,43 @@ static void rail(int x, int y0, int h, bool right) {
 /* the band's ends: the rails seven wide, their tops rounded */
 static void band_ends(int x, int y, int w) {
 	int rx = x + w - 1;
+	SDL_Rect m[40], hi[40], lo[40];
+	int nm = 0, nhi = 0, nlo = 0;
 	for (int r = 0; r < LOOK_BAND_H; ++r) {
 		int in = r < 4 ? 3 - r : 0;
-		span(x + in, x + 5, y + r, LOOK_METAL);
-		fill_rect(x + 6, y + r, 1, 1, LOOK_METAL_LO);
-		span(x + w - 7, rx - in, y + r, LOOK_METAL);
-		fill_rect(x + w - 7, y + r, 1, 1, LOOK_METAL_HI);
+		m[nm++] = (SDL_Rect){ x + in, y + r, 6 - in, 1 };
+		m[nm++] = (SDL_Rect){ x + w - 7, y + r, 7 - in, 1 };
+		lo[nlo++] = (SDL_Rect){ x + 6, y + r, 1, 1 };
+		hi[nhi++] = (SDL_Rect){ x + w - 7, y + r, 1, 1 };
 		if (r == 0) {
-			span(x + 3, x + 5, y, LOOK_METAL_HI);
-			span(x + w - 7, rx - 3, y, LOOK_METAL_HI);
+			hi[nhi++] = (SDL_Rect){ x + 3, y, 3, 1 };
+			hi[nhi++] = (SDL_Rect){ x + w - 7, y, 4, 1 };
 		} else if (r < 4) {
-			span(x + in, x + in + 1, y + r, LOOK_METAL_HI);
-			span(rx - in - 1, rx - in, y + r, LOOK_METAL_HI);
+			hi[nhi++] = (SDL_Rect){ x + in, y + r, 2, 1 };
+			hi[nhi++] = (SDL_Rect){ rx - in - 1, y + r, 2, 1 };
 		} else {
-			fill_rect(x, y + r, 1, 1, LOOK_METAL_HI);
-			fill_rect(rx, y + r, 1, 1, r == 4 ? LOOK_METAL_HI : LOOK_METAL_LO);
+			hi[nhi++] = (SDL_Rect){ x, y + r, 1, 1 };
+			if (r == 4) hi[nhi++] = (SDL_Rect){ rx, y + r, 1, 1 };
+			else lo[nlo++] = (SDL_Rect){ rx, y + r, 1, 1 };
 		}
 	}
-	span(x, x + 6, y + LOOK_BAND_H, LOOK_METAL_LO);
-	span(x + w - 7, rx, y + LOOK_BAND_H, LOOK_METAL_LO);
+	lo[nlo++] = (SDL_Rect){ x, y + LOOK_BAND_H, 7, 1 };
+	lo[nlo++] = (SDL_Rect){ x + w - 7, y + LOOK_BAND_H, 7, 1 };
+	fill_rects(m, nm, LOOK_METAL);
+	fill_rects(hi, nhi, LOOK_METAL_HI);
+	fill_rects(lo, nlo, LOOK_METAL_LO);
 }
 
 void look_stripes(int sx, int y, int right, int h) {
-	span(sx, right, y + 6, LOOK_GREEN);
-	span(sx - 1, right, y + 7, LOOK_GREEN);
-	for (int r = 8; r < h; ++r) span(sx + 6 - r, sx + 8 - r, y + r, LOOK_GREEN);
-	span(sx + 2, right, y + 10, LOOK_GREEN);
-	span(sx + 1, right, y + 11, LOOK_GREEN);
-	for (int r = 12; r < h; ++r) span(sx + 12 - r, sx + 13 - r, y + r, LOOK_GREEN);
+	SDL_Rect r[32];
+	int n = 0;
+	if (right >= sx) r[n++] = (SDL_Rect){ sx, y + 6, right - sx + 1, 1 };
+	if (right >= sx - 1) r[n++] = (SDL_Rect){ sx - 1, y + 7, right - sx + 2, 1 };
+	for (int k = 8; k < h && n < 30; ++k) r[n++] = (SDL_Rect){ sx + 6 - k, y + k, 3, 1 };
+	if (right >= sx + 2) r[n++] = (SDL_Rect){ sx + 2, y + 10, right - sx - 1, 1 };
+	if (right >= sx + 1) r[n++] = (SDL_Rect){ sx + 1, y + 11, right - sx, 1 };
+	for (int k = 12; k < h && n < 32; ++k) r[n++] = (SDL_Rect){ sx + 12 - k, y + k, 2, 1 };
+	fill_rects(r, n, LOOK_GREEN);
 }
 
 /* the foot: a rail across, a groove along its middle */
@@ -212,11 +221,22 @@ SDL_Rect look_card(int x, int y, int w, int h) {
 	static const SDL_Color dark = { 173, 132, 57, 255 }, top = { 198, 181, 115, 255 }, gold = { 231, 222, 115, 255 };
 	span(x, x + w - 1, fy, line);
 	span(x, x + w - 1, y + h - 1, line);
-	for (int r = 1; r < LOOK_CARD_FOOT - 1; ++r)
-		for (int cx = x + 1; cx < x + w - 1; cx += 4) {
-			fill_rect(cx, fy + r, cx + 2 <= x + w - 1 ? 2 : 1, 1, dark);
-			if (cx + 2 < x + w - 1) fill_rect(cx + 2, fy + r, cx + 4 <= x + w - 1 ? 2 : 1, 1, r == 1 ? top : r >= 6 ? rim : gold);
+	SDL_Rect rd[64], rt[64], rg[64], rr[64];
+	int nd = 0, nt = 0, ng = 0, nr = 0;
+	int foot_h = LOOK_CARD_FOOT - 2, gold_h = (LOOK_CARD_FOOT - 1 < 6 ? LOOK_CARD_FOOT - 1 : 6) - 2, rim_h = LOOK_CARD_FOOT - 1 - 6;
+	for (int cx = x + 1; cx < x + w - 1 && nd < 64; cx += 4) {
+		rd[nd++] = (SDL_Rect){ cx, fy + 1, cx + 2 <= x + w - 1 ? 2 : 1, foot_h };
+		if (cx + 2 < x + w - 1) {
+			int cw = cx + 4 <= x + w - 1 ? 2 : 1;
+			rt[nt++] = (SDL_Rect){ cx + 2, fy + 1, cw, 1 };
+			if (gold_h > 0) rg[ng++] = (SDL_Rect){ cx + 2, fy + 2, cw, gold_h };
+			if (rim_h > 0) rr[nr++] = (SDL_Rect){ cx + 2, fy + 6, cw, rim_h };
 		}
+	}
+	fill_rects(rd, nd, dark);
+	fill_rects(rt, nt, top);
+	fill_rects(rg, ng, gold);
+	fill_rects(rr, nr, rim);
 	return (SDL_Rect){ x + 2, y + 2, w - 4, fy - y - 2 };
 }
 
@@ -226,17 +246,28 @@ void look_pill(int x, int y, int w) {
 	 * body's shade under it and its right end) */
 	static const SDL_Color body = { 66, 198, 231, 255 }, light = { 107, 222, 255, 255 }, blue = { 16, 140, 239, 255 };
 	const int half = 7, rx = x + w - 1;
-	span(x + half - 1, rx - half + 1, y, light);
+	SDL_Rect rb[16], rl[20], ru[20], rs[12];
+	int nb = 0, nl = 0, nu = 0, ns = 0;
+	rl[nl++] = (SDL_Rect){ x + half - 1, y, rx - x - 2 * half + 3, 1 };
 	for (int r = 1; r < LOOK_PILL_H - 1; ++r) {
 		int in = r <= half ? half - r : r - half - 1;
-		SDL_Color edge = r <= half ? light : blue;
-		span(x + in + 2, rx - in - 2, y + r, body);
-		span(x + in, x + in + 1, y + r, edge);
-		span(rx - in - 1, rx - in, y + r, edge);
-		if (r > half) fill_rect(rx - in + 1, y + r, 1, 1, LOOK_GREEN_LO);
+		int bw = rx - x - 2 * in - 3;
+		if (bw > 0) rb[nb++] = (SDL_Rect){ x + in + 2, y + r, bw, 1 };
+		if (r <= half) {
+			rl[nl++] = (SDL_Rect){ x + in, y + r, 2, 1 };
+			rl[nl++] = (SDL_Rect){ rx - in - 1, y + r, 2, 1 };
+		} else {
+			ru[nu++] = (SDL_Rect){ x + in, y + r, 2, 1 };
+			ru[nu++] = (SDL_Rect){ rx - in - 1, y + r, 2, 1 };
+			rs[ns++] = (SDL_Rect){ rx - in + 1, y + r, 1, 1 };
+		}
 	}
-	span(x + half - 1, rx - half + 1, y + LOOK_PILL_H - 1, blue);
-	span(x + half, rx - half + 2, y + LOOK_PILL_H, LOOK_GREEN_LO);
+	ru[nu++] = (SDL_Rect){ x + half - 1, y + LOOK_PILL_H - 1, rx - x - 2 * half + 3, 1 };
+	rs[ns++] = (SDL_Rect){ x + half, y + LOOK_PILL_H, rx - x - 2 * half + 3, 1 };
+	fill_rects(rb, nb, body);
+	fill_rects(rl, nl, light);
+	fill_rects(ru, nu, blue);
+	fill_rects(rs, ns, LOOK_GREEN_LO);
 }
 
 void look_button(int x, int y, int w, int h) {
@@ -273,14 +304,20 @@ void look_corners(int x, int y, int w, int h) {
 	/* (the EQUIP corners: an L at each, three wide, its dark outline round the orange, lit along its top) */
 	static const SDL_Color line = { 214, 107, 0, 255 }, orange = { 255, 173, 16, 255 }, lit = { 255, 206, 24, 255 };
 	const int arm = 7;
+	SDL_Rect rl[8], ro[6], rt[2];
+	int nl = 0, no = 0, nt = 0;
 	for (int k = 0; k < 4; ++k) {
 		bool right = k & 1, low = k & 2;
 		int cx = right ? x + w - arm : x, cy = low ? y + h - 3 : y, vx = right ? x + w - 3 : x, vy = low ? y + h - arm : y;
-		fill_rect(cx, cy, arm, 3, line);
-		fill_rect(vx, vy, 3, arm, line);
-		fill_rect(cx + 1, cy + 1, arm - 2, 1, low ? orange : lit);
-		fill_rect(vx + 1, vy + 1, 1, arm - 2, orange);
+		rl[nl++] = (SDL_Rect){ cx, cy, arm, 3 };
+		rl[nl++] = (SDL_Rect){ vx, vy, 3, arm };
+		if (low) ro[no++] = (SDL_Rect){ cx + 1, cy + 1, arm - 2, 1 };
+		else rt[nt++] = (SDL_Rect){ cx + 1, cy + 1, arm - 2, 1 };
+		ro[no++] = (SDL_Rect){ vx + 1, vy + 1, 1, arm - 2 };
 	}
+	fill_rects(rl, nl, line);
+	fill_rects(ro, no, orange);
+	fill_rects(rt, nt, lit);
 }
 
 SDL_Rect look_info(int x, int y, int w, int h, const char *label) {
@@ -334,13 +371,24 @@ void look_cursor_scaled(int x, int y, int k, uint8_t alpha) {
 	SDL_Color hi = { 255, 247, 115, alpha }, body = { 255, 173, 16, alpha }, lo = { 214, 107, 0, alpha }, under = { 16, 82, 82, alpha },
 		gold = LOOK_GOLD;
 	gold.a = alpha;
+	SDL_Rect ru[5], rb[7], rhi[9], rlo[7], rg[4];
+	int nu = 0, nb = 0, nhi = 0, nlo = 0, ng = 0;
 	for (int r = 0; r < 9; ++r) {
 		int len = 4 + (r <= 4 ? r : 8 - r);
-		if (r >= 4) fill_rect(x + k, y + (r + 1) * k, len * k, k, under);
-		fill_rect(x, y + r * k, len * k, k, r == 0 ? hi : r == 8 ? lo : body);
-		fill_rect(x, y + r * k, k, k, r == 8 ? lo : hi);
-		fill_rect(x + (len - 1) * k, y + r * k, k, k, r < 4 ? gold : lo);
+		if (r >= 4) ru[nu++] = (SDL_Rect){ x + k, y + (r + 1) * k, len * k, k };
+		if (r == 0) rhi[nhi++] = (SDL_Rect){ x, y, len * k, k };
+		else if (r == 8) rlo[nlo++] = (SDL_Rect){ x, y + 8 * k, len * k, k };
+		else rb[nb++] = (SDL_Rect){ x, y + r * k, len * k, k };
+		if (r == 8) rlo[nlo++] = (SDL_Rect){ x, y + 8 * k, k, k };
+		else rhi[nhi++] = (SDL_Rect){ x, y + r * k, k, k };
+		if (r < 4) rg[ng++] = (SDL_Rect){ x + (len - 1) * k, y + r * k, k, k };
+		else rlo[nlo++] = (SDL_Rect){ x + (len - 1) * k, y + r * k, k, k };
 	}
+	fill_rects(ru, nu, under);
+	fill_rects(rb, nb, body);
+	fill_rects(rhi, nhi, hi);
+	fill_rects(rg, ng, gold);
+	fill_rects(rlo, nlo, lo);
 }
 
 void look_fade_in(int x, int y, int w, int h, int t) {
@@ -351,16 +399,19 @@ void look_fade_in(int x, int y, int w, int h, int t) {
 }
 
 /* `rows` of a small picture from (x, y), mirrored when `flip`: each letter
- * a colour of `pal` ('a' its first), '.' nothing */
+ * a colour of `pal` ('a' its first, at most 5), '.' nothing */
 static void picture(int x, int y, const char *const *rows, int n, const SDL_Color *pal, bool flip, bool vertical) {
+	SDL_Rect by[5][96];
+	int count[5] = { 0 };
 	for (int r = 0; r < n; ++r) {
-		int w = (int)strlen(rows[r]);
-		for (int i = 0; i < w; ++i) {
+		for (int i = 0; rows[r][i]; ++i) {
 			if (rows[r][i] == '.') continue;
-			int k = flip ? 7 - i : i;
-			fill_rect(x + (vertical ? r : k), y + (vertical ? k : r), 1, 1, pal[rows[r][i] - 'a']);
+			int ci = rows[r][i] - 'a', k = flip ? 7 - i : i;
+			if ((unsigned)ci < 5u && count[ci] < 96)
+				by[ci][count[ci]++] = (SDL_Rect){ x + (vertical ? r : k), y + (vertical ? k : r), 1, 1 };
 		}
 	}
+	for (int ci = 0; ci < 5; ++ci) fill_rects(by[ci], count[ci], pal[ci]);
 }
 
 void look_choice(int x, int y) {
@@ -396,7 +447,10 @@ void look_tabs(int x, int y, int w, int count, int shown, const char *const *nam
 }
 
 void look_pointer(int x, int y, int size, bool left, SDL_Color c) {
-	for (int i = 0; i < size; ++i) fill_rect(left ? x - i : x + i, y + 2 + i, 1, 2 * size - 2 * i, c);
+	SDL_Rect r[16];
+	int n = size < 16 ? size : 16;
+	for (int i = 0; i < n; ++i) r[i] = (SDL_Rect){ left ? x - i : x + i, y + 2 + i, 1, 2 * size - 2 * i };
+	fill_rects(r, n, c);
 }
 
 /* ---- the capitals ---- */

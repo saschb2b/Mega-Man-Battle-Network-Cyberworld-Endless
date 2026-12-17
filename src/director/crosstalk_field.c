@@ -11,6 +11,7 @@
 #include "gba_tiles.h"
 #include "net_crosstalk.h"
 #include "netmap.h"
+#include "platform.h"
 
 #define RGB(r,g,b) (0xff000000u | (uint32_t)(b) << 16 | (uint32_t)(g) << 8 | (uint32_t)(r))
 #define ICE RGB(79,248,255)
@@ -22,7 +23,9 @@ static struct {
 	int x, y, len, tick;
 	bool visible;
 	uint8_t mask[EMU_W * EMU_H];
-} scene;
+	int sky_phase;
+	uint32_t sky_tile[64][128];
+} scene = { .sky_phase = -1 };
 
 void radio_field_reset(void) { scene.visible = false; }
 
@@ -36,8 +39,10 @@ void radio_field_update(void) {
 	scene.visible = tiles != NULL;
 	if (!scene.visible) return;
 	emu_read_bytes(0x04000000u, io, sizeof io);
-	emu_read_bytes(0x07000000u, objects, sizeof objects);
-	gba_field_mask(&(GbaVideo){ tiles, objects, io, NULL }, scene.mask);
+	if (!P.skip_present || P.blend) {
+		emu_read_bytes(0x07000000u, objects, sizeof objects);
+		gba_field_mask(&(GbaVideo){ tiles, objects, io, NULL }, scene.mask);
+	}
 	int wx, wy, px = bn6_player_x(), py = bn6_player_y();
 	netmap_world(layer.rooms[CT_BANK].ax, layer.rooms[CT_BANK].y, &wx, &wy);
 	GbaBg bg = gba_bg(io, 1);
@@ -61,9 +66,8 @@ void radio_field_update(void) {
 
 /* Staggered repeat like the moving net backdrops. A pair of columns
  * fills a 128 by 64 repeat. Each packet lights the three arcs in turn. */
-static uint32_t sky(int x, int y) {
-	int u = (x - scene.tick / 2) & 127;
-	int v = (y + scene.tick / 4 - (u / 64) * 32) & 63;
+static uint32_t sky_texel(int u, int ty, int phase) {
+	int v = (ty - (u >> 6) * 32) & 63;
 	int dx = abs((u & 63) - 32), dy = abs(v - 32);
 	int r = dx * dx + dy * dy;
 	uint32_t dark = RGB(13, 14, 69);
@@ -83,8 +87,16 @@ static uint32_t sky(int x, int y) {
 	int rr = up * up + dx * dx;
 	int arc = rr >= 25 && rr < 56 ? 1 : rr >= 81 && rr < 144 ? 2 : rr >= 196 && rr < 272 ? 3 : 0;
 	if (!arc) return inside;
-	int step = (scene.tick / 12 + u / 64 * 2) % 6;
+	int step = (phase + (u >> 6) * 2) % 6;
 	return arc <= step ? RGB(72, 131, 244) : RGB(49, 56, 170);
+}
+
+static void sky_cache_update(void) {
+	int phase = (scene.tick / 12) % 6;
+	if (phase == scene.sky_phase) return;
+	scene.sky_phase = phase;
+	for (int ty = 0; ty < 64; ++ty)
+		for (int u = 0; u < 128; ++u) scene.sky_tile[ty][u] = sky_texel(u, ty, phase);
 }
 
 /* Rings of light in the three floor panels. The field mask keeps the
@@ -92,7 +104,8 @@ static uint32_t sky(int x, int y) {
 static uint32_t pad(int i, int a, int b, uint32_t base) {
 	int radius = a * a + b * b;
 	if (radius > 210) return base;
-	int lane = CT.cursor < 0 ? 0 : (i + 3 - CT.cursor) % 3;
+	int lane = CT.cursor < 0 ? 0 : i - CT.cursor;
+	if (lane < 0) lane += 3;
 	uint32_t hi = lane == 1 ? ICE : lane == 2 ? ROSE : GOLD;
 	if (radius > 168) return RGB(40, 50, 105);
 	if (radius > 104) return ((a + b + scene.tick / 2) & 31) < 6 ? LIGHT : hi;
@@ -108,8 +121,14 @@ static uint32_t line_ink(int line, int u, int v, int d, uint32_t base) {
 	}
 	if (d == 3) return RGB(63, 81, 153);
 	if (d == 2 || CT.chosen < 0 || (line == CT_GOLD && CT.relays != 3)) return RGB(29, 48, 101);
-	int t = u - v + scene.tick * 2 * ((1 << line) & CT.relays ? -1 : 1);
-	if ((t + 6144) % 48 < 8) return LIGHT;
+	int t = u - v + scene.tick * 2 * ((1 << line) & CT.relays ? -1 : 1) + 6144;
+	if (t >= 0) {
+		unsigned n = (unsigned)t;
+		if ((n & 15u) < 8u) {
+			unsigned q = n >> 4;
+			if (q == ((q * 43691u) >> 17) * 3u) return LIGHT;
+		}
+	} else if (t % 48 < 8) return LIGHT;
 	return line == CT_CYAN ? RGB(0, 232, 255) : line == CT_PINK ? RGB(255, 92, 175) : GOLD;
 }
 
@@ -146,13 +165,18 @@ static uint32_t deck(int u, int v) {
 	return (u / 16 & 1) ? RGB(115, 64, 78) : RGB(94, 55, 81);
 }
 
+static unsigned mod96(unsigned n) {
+	unsigned q = n >> 5;
+	return (q - ((q * 43691u) >> 17) * 3u) * 32u + (n & 31u);
+}
+
 static uint32_t signals(int u, int v, uint32_t back) {
 	int left = scene.len - u;
-	int d = abs(v) - (left < 32 ? 22 * left / 32 : 22);
+	int d = abs(v) - (left < 32 ? (22 * left) >> 5 : 22);
 	if (abs(d) > 5) return back;
 	uint32_t color = v < 0 ? ICE : ROSE;
-	int pos = (2 * scene.tick - (v < 0 ? 0 : 28 * (left < 32 ? left : 32) / 32) + 384) % 96;
-	int dist = (pos - u + 384) % 96;
+	int pos = (int)mod96((unsigned)(2 * scene.tick - (v < 0 ? 0 : (28 * (left < 32 ? left : 32)) >> 5) + 384));
+	int dist = (pos - u + 384) >= 0 ? (int)mod96((unsigned)(pos - u + 384)) : (pos - u + 384) % 96;
 	if (dist < 18 && abs(d) <= (18 - dist) / 4) return dist < 6 ? LIGHT : color;
 	if (abs(d) == 1) return v < 0 ? RGB(26, 105, 149) : RGB(125, 62, 153);
 	if (d == 0) return color;
@@ -177,12 +201,12 @@ static uint32_t bridge(int u, int v, uint32_t back) {
 	return signals(u, v, back);
 }
 
-static uint32_t surface(int x, int y, bool space, uint32_t base) {
-	int dx = x - scene.x, dy = y - scene.y;
+static uint32_t surface(int x, int dy, const uint32_t *sky_row, int u_off, bool space, uint32_t base) {
+	int dx = x - scene.x;
 	int u = (dx - 2 * dy + 1024) / 2 - 512, v = dx - u;
 	bool span = u >= 0 && u < scene.len;
 	if (!space && !(span && v >= -18 && v <= 27)) return trace(u, v, base);
-	uint32_t back = sky(x, y);
+	uint32_t back = sky_row[(x + u_off) & 127];
 	return span && abs(v) < 29 ? bridge(u, v, back) : back;
 }
 
@@ -190,11 +214,16 @@ void director_radio_frame(uint32_t *pixels) {
 	if (!scene.visible || !CT.here) return;
 	int cover = director_cover();
 	if (cover != COVER_NONE && cover != COVER_CHAT && cover != COVER_CARD) return;
+	sky_cache_update();
+	int u_off = -(scene.tick >> 1), v_off = scene.tick >> 2;
 	for (int y = 0; y < EMU_H; ++y) {
+		const uint32_t *sky_row = scene.sky_tile[(y + v_off) & 63];
+		int dy = y - scene.y, base_k = y * EMU_W;
+		const uint8_t *mrow = scene.mask + base_k;
+		uint32_t *prow = pixels + base_k;
 		for (int x = 0; x < EMU_W; ++x) {
-			int k = y * EMU_W + x;
-			int m = scene.mask[k];
-			if (m == 1 || m == 3) pixels[k] = surface(x, y, m == 3, pixels[k]);
+			int m = mrow[x];
+			if (m == 1 || m == 3) prow[x] = surface(x, dy, sky_row, u_off, m == 3, prow[x]);
 		}
 	}
 }

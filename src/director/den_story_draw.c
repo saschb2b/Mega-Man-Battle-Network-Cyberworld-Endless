@@ -20,7 +20,8 @@
 static void scenery(const DenGame *g, int x, int y) {
 	static Backdrop b = { .id = -1 };
 	static SDL_Texture *tex;
-	static int lost;
+	static int lost, last_id = -1, last_step = -1, last_pan = -1, last_d = -1;
+	static unsigned last_gen;
 	int area = g->ai == MANOR ? BIOME_GRAVEYARD : g->ai == CASTLE ? BIOME_SKY : BIOME_AQUARIUM_COMP;
 	if (g->ai == PINBALL) area = BIOME_JUDGE_COMP;
 	if (g->ai == LUNCH) area = BIOME_ROBOT_COMP;
@@ -29,25 +30,35 @@ static void scenery(const DenGame *g, int x, int y) {
 	if (!tex || lost != P.textures_lost) {
 		lost = P.textures_lost;
 		tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
+		last_id = -1;
 	}
-	void *px;
-	int pitch;
-	fill_rect(x, y, 240, 160, INK);
-	if (!tex || b.id < 0 || SDL_LockTexture(tex, NULL, &px, &pitch)) return;
+	if (!tex || b.id < 0) { fill_rect(x, y, 240, 160, INK); return; }
 	int d = g->ai == MANOR ? 4 : g->ai == CASTLE ? 2 : 7;
-	uint8_t dim[160];
-	for (int v = 0; v < 160; ++v) dim[v] = (uint8_t)(d + v / 24);
 	int pan = g->ai == PINBALL ? (int)g->pin.scroll / 3 : 0;
-	backdrop_draw(&b, g->time / 2, 0, pan, dim, 1, px);
-	lcd_canvas_pixels(px, 240 * 160);
-	/* A padded SDL row needs the same expansion as a packed image,
-	 * working upwards so no unread row is overwritten. */
-	int row = 240 * (int)sizeof(uint32_t);
-	if (pitch != row) {
-		uint8_t *p = px;
-		for (int v = 159; v > 0; --v) SDL_memmove(p + pitch * v, p + row * v, row);
+#if defined(__3DS__) || defined(__PSP__)
+	int step = (g->time / 4) * 2;
+#else
+	int step = g->time / 2;
+#endif
+	unsigned gen = lcd_canvas_gen();
+	if (id != last_id || step != last_step || pan != last_pan || d != last_d || gen != last_gen) {
+		void *px;
+		int pitch;
+		if (SDL_LockTexture(tex, NULL, &px, &pitch)) { fill_rect(x, y, 240, 160, INK); return; }
+		uint8_t dim[160];
+		for (int v = 0; v < 160; ++v) dim[v] = (uint8_t)(d + v / 24);
+		backdrop_draw(&b, step, 0, pan, dim, 1, px);
+		lcd_canvas_pixels(px, 240 * 160);
+		/* A padded SDL row needs the same expansion as a packed image,
+		 * working upwards so no unread row is overwritten. */
+		int row = 240 * (int)sizeof(uint32_t);
+		if (pitch != row) {
+			uint8_t *p = px;
+			for (int v = 159; v > 0; --v) SDL_memmove(p + pitch * v, p + row * v, row);
+		}
+		SDL_UnlockTexture(tex);
+		last_id = id; last_step = step; last_pan = pan; last_d = d; last_gen = gen;
 	}
-	SDL_UnlockTexture(tex);
 	SDL_Rect dst = { x, y, 240, 160 };
 	SDL_RenderCopy(P.renderer, tex, NULL, &dst);
 }
@@ -147,25 +158,31 @@ static void gate(const DenGame *g, int x, int y) {
 	/* Roll the clouds through sunset. */
 	for (int i = 0; i < 16; ++i)
 		fill_rect(x, y + 14 + i * 8, 240, 8, rgba(143 + 7 * i, 34 + 6 * i, 18, 192 - 5 * i));
+	SDL_Rect c1[15], c2[15];
 	for (int k = 0; k < 15; ++k) {
 		int u = x + (g->time / 2 + k * 83) % 238, t = g->time / 3 + k * 17;
 		int v = y + 27 + (t + abs(t % 18 - 9)) % 113;
-		fill_rect(u, v, 3, 1, rgba(255, 207, 183, 162));
-		fill_rect(u + t / 7 % 2, v + 1, 2, 1, rgba(255, 154, 148, 159));
+		c1[k] = (SDL_Rect){ u, v, 3, 1 };
+		c2[k] = (SDL_Rect){ u + t / 7 % 2, v + 1, 2, 1 };
 	}
+	fill_rects(c1, 15, rgba(255, 207, 183, 162));
+	fill_rects(c2, 15, rgba(255, 154, 148, 159));
+	SDL_Rect brass[36];
+	int nb = 0;
 	for (int i = 0; i < 2; ++i) {
 		int u = x + (i ? 224 : 7);
 		fill_rect(u - 2, y + 20, 12, 123, INK);
 		fill_rect(u, y + 20, 8, 120, rgba(182, 38, 33, 255));
 		fill_rect(u, y + 20, 2, 120, rgba(255, 103, 47, 255));
-		for (int j = 0; j < 3; ++j) fill_rect(u - 1, y + 33 + 45 * j, 10, 3, BRASS);
+		for (int j = 0; j < 3; ++j) brass[nb++] = (SDL_Rect){ u - 1, y + 33 + 45 * j, 10, 3 };
 	}
 	fill_rect(x, y + 17, 240, 12, INK);
 	fill_rect(x, y + 20, 240, 7, rgba(169, 31, 33, 255));
 	fill_rect(x, y + 21, 240, 1, LOOK_ORANGE);
-	for (int k = 0; k < 17; ++k) fill_rect(x + k * 15, y + 26, 5, 4, BRASS);
+	for (int k = 0; k < 17; ++k) brass[nb++] = (SDL_Rect){ x + k * 15, y + 26, 5, 4 };
 	fill_rect(x, y + 142, 240, 18, INK);
-	for (int i = 0; i < 13; ++i) fill_rect(x + i * 20, y + 143, 19, 3, BRASS);
+	for (int i = 0; i < 13; ++i) brass[nb++] = (SDL_Rect){ x + i * 20, y + 143, 19, 3 };
+	fill_rects(brass, nb, BRASS);
 	fill_rect(x + 16, y + 150, 208, 5, rgba(83, 56, 83, 255));
 	const DenCastle *c = &g->castle;
 	int left = c->limit - c->tick;
@@ -236,16 +253,26 @@ static void castle(const DenGame *g, int x, int y) {
 
 static void water(int x, int y, int time) {
 	fill_rect(x, y + 14, 240, 146, rgba(6, 68, 127, 114));
+	SDL_Rect shafts[210], b1[37], b2[16];
+	int ns = 0, n1 = 0, n2 = 0;
+#if defined(__3DS__) || defined(__PSP__)
+	const int jstep = 2, sh = 8, bstep = 2;
+#else
+	const int jstep = 1, sh = 4, bstep = 1;
+#endif
 	for (int i = 0; i < 6; ++i) {
 		int u = x + i * 51 - 10 + abs((time / 4 + 19 * i) % 68 - 34);
-		for (int j = 0; j < 35; ++j) fill_rect(u - j, y + 16 + j * 4, 9 + j / 3, 4, rgba(176, 255, 255, 22));
+		for (int j = 0; j < 35; j += jstep) shafts[ns++] = (SDL_Rect){ u - j, y + 16 + j * 4, 9 + j / 3, sh };
 	}
-	for (int i = 0; i < 37; ++i) {
+	fill_rects(shafts, ns, rgba(176, 255, 255, 22));
+	for (int i = 0; i < 37; i += bstep) {
 		int a = (i * 41 + time / (2 + i % 4)) % 150;
 		int u = x + (13 + i * 59 + abs(a % 34 - 17) / 3) % 237, v = y + 162 - a;
-		fill_rect(u, v, 2, 2, rgba(184, 255, 244, 138));
-		if (i % 3 == 2) fill_rect(u + 1, v + 1, 3, 3, rgba(161, 244, 255, 98));
+		b1[n1++] = (SDL_Rect){ u, v, 2, 2 };
+		if (i % 3 == 2) b2[n2++] = (SDL_Rect){ u + 1, v + 1, 3, 3 };
 	}
+	fill_rects(b1, n1, rgba(184, 255, 244, 138));
+	fill_rects(b2, n2, rgba(161, 244, 255, 98));
 }
 
 static void shoal_target(const DenGame *g, int x, int y, int dx, int dy) {
