@@ -365,9 +365,9 @@ def cmd_start(name, rest):
     cmd_do(name, ['wait 1'])
 
 
-def prepare(commands, every=0):
+def prepare(commands, every=0, picture=True):
     """A batch's steps: the commands, with a picture every `every` frames
-    (at most MAX_SHOTS: a longer batch spaces them out) and one at the end."""
+    (at most MAX_SHOTS: a longer batch spaces them out) and one at the end unless picture=False. Explicit shots stay."""
     seq = steps(commands)
     if every:
         frames = sum(s[0] for s in seq if s != 'shot' and s[0] not in DEV_STEPS)
@@ -375,7 +375,7 @@ def prepare(commands, every=0):
         seq = split_every(seq, every)
     while sum(1 for s in seq if s == 'shot') > MAX_SHOTS:
         seq.remove('shot')
-    if not seq or seq[-1] != 'shot':
+    if picture and (not seq or seq[-1] != 'shot'):
         seq.append('shot')
     return seq, every
 
@@ -391,7 +391,7 @@ def send(h, seq, record=None):
     into the batch, path), the second screen's paths, the state in words).
     record: the history's line for it (None: no line)."""
     shots, items, seconds, at = [], [], [], 0
-    n = len(os.listdir(os.path.join(h, 'shots')))
+    n = len(os.listdir(os.path.join(h, 'shots'))) if 'shot' in seq or ('second',) in seq else 0
     for s in seq:
         if s == 'shot':
             path = os.path.join(h, 'shots', f'_{n}_{len(shots)}.bmp')

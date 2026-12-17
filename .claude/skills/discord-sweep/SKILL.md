@@ -1,6 +1,6 @@
 ---
 name: discord-sweep
-description: Sweep Cyberworld Endless's Discord server into GitHub issues through the owner's signed-in Chrome - read the channels where players report (runs-and-folders, general, the help-and-bugs forum) and the ideas forum, save their pictures to pr-media, file one issue a fault and one an idea with leads from the code and docs and the right labels, post each idea's ticket link in its thread and set the forum's On GitHub tag, and answer each bug report with its issue's link, nothing more. Use whenever the owner says there are new bug reports, new ideas or feedback on Discord, asks to check, sweep or triage Discord, the ideas channel or the help forum, pastes a Discord message or screenshot and wants a ticket for it, or asks to turn players' reports or suggestions into issues, even when he only says "got new bugreports" or "some ideas came in".
+description: Triage Cyberworld Endless player feedback, bug reports and ideas from Discord into GitHub issues. Use for sweeps and individual messages, screenshots and ticket requests, including issue links back to Discord.
 ---
 
 # The Discord sweep
@@ -130,8 +130,7 @@ it shows. Discord's own links expire, so the pictures go to `pr-media`.
    `https://raw.githubusercontent.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/COMMIT/issues/discord-DATE/NAME.png`.
 
 A player's screenshot of the game is a whole frame and may go there. A
-save, a ROM, a state or a crop that isolates a sprite may not (AGENTS.md,
-Project and scope): name it in the issue as "attached on Discord" and
+save, a ROM, a state or a crop that isolates a sprite may not (`tools/guide.py project`): name it in the issue as "attached on Discord" and
 leave the file where it is.
 
 ## 4. Sort each message
@@ -176,7 +175,7 @@ What makes an issue one another agent can start from:
 - **The owner's standing calls that touch it** (AGENTS.md's Rules, the
   design docs' decisions): an idea that runs against one says so, as a
   question for him, and still gets its ticket.
-- **Checks for the fix** from AGENTS.md's table, by the change's row.
+- **Checks for the fix** from `tools/guide.py` with the applicable keys.
 
 Labels:
 

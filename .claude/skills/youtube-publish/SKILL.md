@@ -1,6 +1,6 @@
 ---
 name: youtube-publish
-description: Publish Cyberworld Endless's trailers on YouTube (the owner's channel, @Saschb2b) - a 4K master per trailer from tools/trailer_youtube.py and its thumbnails from tools/trailer_thumbnail.py (the series' layout, a hook of two lines over a frame of the game, up to three for Studio's Test & compare; thumbnail.md), uploaded through the owner's signed-in Chrome in 9 MB pieces the Studio page joins and hash-checks, then each video's title (the news first), description, thumbnail, playlist, audience, AI answer, date and copyright check filled in Studio's wizard and published oldest first, and its id written into docs/project/youtube.md. Use when a release's new trailer is to go on YouTube, when a trailer is to be uploaded again or its details, thumbnail or playlist changed, when a thumbnail or a title is to be designed or judged, or when asked to publish, upload or manage the project's videos.
+description: Publish, upload or manage Cyberworld Endless videos and playlists on YouTube. Use for trailer uploads and changes, designing or judging titles and thumbnails, and updating metadata.
 ---
 
 # Publishing the trailers on YouTube

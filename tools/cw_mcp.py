@@ -23,62 +23,56 @@ import cw  # noqa: E402
 import cw_pictures as pics  # noqa: E402
 import cw_routes  # noqa: E402
 
-COMMANDS = ('play.py\'s, apart by ";": press BTN [N] (N frames, 6; then 6 let go), hold BTN N, wait N, '
-            'mash BTN N (a press every 10 frames), shot (a picture now), second (the second screen); '
-            'BTN A B L R START SELECT UP DOWN LEFT RIGHT, or several: UP+RIGHT; 60 frames a second. '
-            'Dev steps: place X Y FACING, flags FROM TO 1|0, battle, foes 200@52/01@43, chip ID CODE [N], '
-            'status KIND [FRAMES], xrecord ADDR, sig (docs/devtools/)')
-START = ('Where the game starts: a route, the game\'s options, or both ("jukebox --seed 4", '
-         '"--scene emu --seed 7 --net-biome 3"); VAR=VALUE first sets an environment variable '
-         '("CYBERWORLD_AUTOPILOT=1 layer"). Routes: ' + ', '.join(cw_routes.ROUTES))
-UNTIL = ('Run on, 60 frames at a time, until the state says so: WORD OP VALUE with OP = != > >= < <= ~ '
-         '("layer>=2", "screen=battle", "doing~battle"); several apart by | are any')
+INSTRUCTIONS = (
+    'Headless Cyberworld. Start with [VAR=value] [route] [game flags], e.g. "layer --seed 3". Routes: '
+    + ', '.join(cw_routes.ROUTES) + '. Input at 60 fps: press A [frames] (6 then release 6), hold UP+RIGHT 30, '
+    'wait 60, mash A 80, shot, second or play.py dev steps. Conditions test a state line: '
+    'key OP value (= != > >= < <= ~ contains !~ lacks), | means OR. See docs/devtools/agents-tools.md.')
+
+
+def string(help_text):
+    return {'type': 'string', 'description': help_text}
+
+
 COMMON = {
-    'do': {'type': 'string', 'description': 'Input after the start: ' + COMMANDS},
-    'until': {'type': 'string', 'description': UNTIL},
-    'limit': {'type': 'integer', 'description': 'An until\'s most frames (20000)'},
-    'every': {'type': 'integer', 'description': 'A picture every N frames, on one labelled sheet (at most 24)'},
-    'picture': {'type': 'boolean', 'description': 'A picture at the end (true); false when the state in words is enough'},
-    'scale': {'type': 'integer', 'description': '1-4: one picture 2x, a sheet 1x by default'},
-    'full': {'type': 'boolean', 'description': 'The whole 256x192 canvas, not the game\'s 240x160'},
+    'start': string('Route or options, e.g. jukebox --seed 4'),
+    'do': string('play.py input, e.g. press A; wait 60'),
+    'until': string('Advance in 60-frame batches, e.g. layer>=2'),
+    'expect': string('Fail unless true at end, e.g. screen=map'),
+    'strict': {'type': 'boolean', 'description': 'Fail missed until or route'},
+    'limit': {'type': 'integer', 'default': cw.LIMIT},
+    'every': {'type': 'integer', 'description': 'Sheet every N frames, max 24'},
+    'picture': {'type': 'boolean', 'description': 'False for state only', 'default': True},
+    'scale': {'type': 'integer', 'minimum': 1, 'maximum': 4, 'description': 'Default 2, sheets 1'},
+    'full': {'type': 'boolean', 'description': 'Whole canvas'},
 }
 TOOLS = [
     {'name': 'shot',
-     'description': 'A fresh headless game of one batch (seed 1 unless given): START, then the input; its state in '
-                    'words (frame, screen, scene, and in a run where, doing, hp...) and the game\'s picture. '
-                    'With ref, the same by that commit\'s build beside this one\'s, what differs framed and counted. '
-                    'The host build is rebuilt first where a source is newer.',
+     'description': 'Fresh game from title or start (seed 1). Rebuild if stale. Return state and picture.',
      'inputSchema': {'type': 'object', 'properties': {
-         'start': {'type': 'string', 'description': START},
          **COMMON,
-         'state': {'type': 'string', 'enum': ['full', 'none'], 'description': 'The state in words (full)'},
-         'ref': {'type': 'string', 'description': 'A git ref (v0.13.0, dev, HEAD~1) to compare with; its build is cached'},
+         'state': string('full (default), none or keys like hp,layer'),
+         'ref': string('Compare pixels and state with this git ref'),
      }}},
     {'name': 'play',
-     'description': 'A game kept between calls (tools/play.py\'s NAME in .build/play): started with start (or at the '
-                    'title when none runs), then the input, what changed in its state and a picture. do "stop" '
-                    'ends it. The same folders as play.py: its replay and the playtest scripts read them.',
+     'description': 'Keep game between calls. start restarts it. Return changes and picture. do "stop" ends it.',
      'inputSchema': {'type': 'object', 'required': ['name'], 'properties': {
-         'name': {'type': 'string', 'description': 'The game\'s name'},
-         'start': {'type': 'string', 'description': '(Re)start it: ' + START},
-         'fresh': {'type': 'boolean', 'description': 'Its data folder emptied first: a first-time player'},
+         'name': {'type': 'string'},
+         'fresh': {'type': 'boolean', 'description': 'Reset profile first'},
          **COMMON,
-         'state': {'type': 'string', 'enum': ['changes', 'full', 'none'], 'description': 'The state: what changed (default), whole, or none'},
+         'state': string('changes (default), full, none or keys like hp,layer'),
      }}},
     {'name': 'build',
-     'description': 'build.py host (default), linux, test or lint, answered in a line, or its errors alone.',
+     'description': 'Quiet build.py with diagnostics.',
      'inputSchema': {'type': 'object', 'properties': {
-         'what': {'type': 'string', 'enum': ['host', 'linux', 'test', 'lint']},
+         'what': {'type': 'string', 'enum': ['host', 'linux', 'test', 'lint'], 'default': 'host'},
      }}},
 ]
-INSTRUCTIONS = ('Cyberworld Endless headless: shot looks from a fresh start, play keeps a game between calls, '
-                'build builds or checks quietly. Pictures are the game\'s 240x160 at 2x; ask for none (picture '
-                'false) when the state\'s screen and doing lines answer the question.')
 
 
 def call(name, args):
     """A tool's reply (cw.Reply) for its arguments."""
-    pick = {k: args[k] for k in ('do', 'until', 'limit', 'every', 'picture', 'scale', 'full', 'state') if k in args}
+    pick = {k: args[k] for k in ('do', 'until', 'limit', 'every', 'picture', 'scale', 'full', 'state', 'expect', 'strict') if k in args}
     if name == 'shot':
         return cw.shot(args.get('start') or 'title', ref=args.get('ref'), **pick)
     if name == 'play':

@@ -204,9 +204,7 @@ def known(kind, kept):
 
 def step(h, frames):
     """Game h run on `frames`: its state."""
-    _, _, shots, _, state = cw.batch(h, f'wait {frames}', record=False)
-    for _, p in shots:
-        os.remove(p)
+    _, _, _, _, state = cw.batch(h, f'wait {frames}', record=False, picture=False)
     return state
 
 

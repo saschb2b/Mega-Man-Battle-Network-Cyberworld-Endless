@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Cyberworld Endless: the knowledge base
 
-What the project knows, for the agents and people who change it: an Open Knowledge Format (OKF v0.2) bundle. Each folder's `index.md` lists its concepts with one line each; open only the ones the task needs. Every concept opens with frontmatter: its `type`, a one-sentence `description`, `tags`, who wrote it and when (`generated`) and what it rests on (`sources`, where given). How the bundle is kept is AGENTS.md's Knowledge base section; `build.py lint` validates it.
+What the project knows, for the agents and people who change it: an Open Knowledge Format (OKF v0.2) bundle. Each folder's `index.md` lists its concepts with one line each; open only the ones the task needs. Every concept opens with frontmatter: its `type`, a one-sentence `description`, `tags`, who wrote it and when (`generated`) and what it rests on (`sources`, where given). Run `tools/guide.py docs` for the rules on keeping the bundle. `build.py lint` validates it.
 
 # Sections
 
