@@ -73,13 +73,11 @@ const char *emu_title_where(void);
 void emu_to_title(void);
 extern bool emu_start_in_town;    /* scene_emu starts the run in the town (NEW GAME) */
 extern bool emu_start_at_home;    /* ... or at home before its first layer's act (--scene home) */
-/* The saved run (peek_run's seed and depth) was saved at home, between
- * acts: the title's CONTINUE says "Home" (scene_emu.c, by the director's
- * act note). */
+/* Read the checkpoint's location and the area that drew it. */
 const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
 extern bool title_summary;          /* the title opens on the finished run's summary */
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
-extern bool title_runs;             /* ... or the personal runs, from Options or an import */
+extern bool title_runs;             /* ... or the personal runs after an import */
 extern bool title_menu;             /* ... or on its menu (back from SAVES) */
 extern bool title_unloaded;         /* ... on its menu, saying CONTINUE's checkpoint did not load (issue #1000) */
 /* ... the title in a headless run's state, a fact a line: its step (start,

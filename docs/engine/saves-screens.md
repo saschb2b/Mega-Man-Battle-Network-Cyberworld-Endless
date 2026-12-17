@@ -5,6 +5,30 @@ description: "How consoles, launchers, emulator frontends and games lay out save
 tags: [engine, ui, saves, research]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T01:30:00Z }
 sources:
+  - id: nightreign
+    resource: "https://en.bandainamcoent.eu/elden-ring/news/elden-ring-nightreign-starter-manual-xbox-series-xs"
+    title: "Elden Ring Nightreign, How to Start the Game, read 2026-12-17"
+  - id: resident-evil
+    resource: "https://game.capcom.com/manual/re4/en/ps5/page/1/1"
+    title: "Resident Evil 4, Main Menu, read 2026-12-17"
+  - id: pixel-list
+    resource: "https://github.com/00-Evan/shattered-pixel-dungeon/blob/master/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/StartScene.java#L85-L146"
+    title: "Shattered Pixel Dungeon, StartScene, read 2026-12-17"
+  - id: pixel-erase
+    resource: "https://github.com/00-Evan/shattered-pixel-dungeon/blob/master/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndGameInProgress.java#L110-L151"
+    title: "Shattered Pixel Dungeon, WndGameInProgress, read 2026-12-17"
+  - id: brotato
+    resource: "https://store.steampowered.com/news/app/1942280/view/505091568004235625"
+    title: "Brotato, New Dawn, read 2026-12-17"
+  - id: atlas
+    resource: "https://www.nomanssky.com/2017/10/atlas-rises-patch-1-38/"
+    title: "No Man's Sky, Atlas Rises 1.38, read 2026-12-17"
+  - id: cycle
+    resource: "https://blog.playstation.com/2021/10/26/returnal-2-0-update-brings-suspend-cycle-and-photo-mode/"
+    title: "Returnal, Suspend Cycle, read 2026-12-17"
+  - id: survival
+    resource: "https://www.thelongdark.com/news/dev-diary-october-2022/"
+    title: "The Long Dark, October 2022 dev diary, read 2026-12-17"
   - id: ps5
     resource: "https://www.playstation.com/en-us/support/subscriptions/ps5-ps-plus-cloud-storage/"
     title: "PS5 cloud storage for saved data (Saved Data and Game/App Settings), read on 2026-11-15"
@@ -55,6 +79,31 @@ owner found they "blur into each other" (15 November 2026). This page is
 what the screens of others do with that many actions, read on that day,
 and what SAVES can take from them, as [Settings screens
 elsewhere](settings-screens.md) was for Options.
+
+## Choosing a run
+
+The owner's December 2026 example is a long Endless run and a quick
+experiment on the same device. The [personal runs](saves.md#personal-runs)
+list answers which one to play. SAVES still answers which device's
+whole set to keep.
+
+| Game | What the player can do | Choice for the handheld |
+| --- | --- | --- |
+| Elden Ring Nightreign [nightreign] and Resident Evil 4 [resident-evil] | Continue resumes the last session. Load Game opens a choice. New Game is a separate action. | Keep NEW GAME. Start on CONTINUE with the destination beside it. One step down, RUNS opens the list, even during a dive. |
+| Shattered Pixel Dungeon [pixel-list] [pixel-erase] | Recognize a hero by class and depth, start another while space remains and erase through a separate question. | Stable numbers, net, starting folder and layer. One New run row. Keep Abandon behind Manage with No selected. |
+| Brotato [brotato] | Keep an Endless game while trying another profile, with progress copied at the split. | Share one player's future discoveries between three runs. |
+| No Man's Sky [atlas] | Bring an existing game into the slots automatically and skip selection for a first game. | Read the existing files in place. Keep first play and a lone Continue direct. |
+| Returnal [cycle] | Suspend a cycle between sessions while living with its outcome. | Each run has one current checkpoint. Keep it through a failed load. End only that run on defeat. |
+| The Long Dark [survival] | Keep Feats and achievements through a change that left older Survival saves incompatible. | Check an older deep run itself, including its return point and equipment. |
+
+Three runs fit the PET without scrolling. The title keeps the count
+beside RUNS. An earlier design made CONTINUE open the list only for
+multiple personal runs. With a single run or a weekly dive, managing
+a run then meant finding it in Options. Keeping RUNS on the title
+gives it one place whenever there is a save.
+
+The list keeps the most recently played run under the cursor and puts
+time, threat, the checkpoint's location and a typed seed in INFORMATION.
 
 ## What they group by
 

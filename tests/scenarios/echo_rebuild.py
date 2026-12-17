@@ -88,6 +88,17 @@ def ambush(dark, again=False):
 # Clear the other battles for the long walk. The escort checks above
 # leave their actual HP intact, so the two tests use separate runs.
 MANY = {
+    # Give the loan on Layer 2. Lose a different Endless run on Layer 4.
+    # The personal record changes, but the first run's rescue stays on 2.
+    'parked-loan': dict(START=LOSS, STEPS=[
+        *MEMORY, *GIVE, *ARRIVE,
+        ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+        ('do', 'press UP; wait 8; press A; wait 15'), ('expect', 'title=setup'),
+        ('repeat', 'press START; wait 60', 'scene=emu'), ('until', 'where=town', 1200),
+        ('restart', '--scene emu --seed 1 --run-depth 4 --dev fragile'), *DELETED,
+        ('expect', 'slots=1'), *RESUME, ('expect', 'lastloss=2'), ('expect', 'loan=25'),
+        *NEXT, ('expect', 'rescue=beyond'),
+    ]),
     'replay': dict(START=START, STEPS=[
         ('until', 'echovoice=recorded', 1200), ('do', 'wait 310'),
         ('expect', 'echovoice=recorded'), ('expect', 'chat=open'), ('expect', 'echoface=copy'),

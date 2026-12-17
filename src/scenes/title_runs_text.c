@@ -87,12 +87,12 @@ static void ask(const TitleRuns *l, const SavedRun *s, int x, int y) {
 }
 
 static const char *note(const TitleRuns *l, const SavedRun *s) {
-	if (l->page == RUNS_MANAGE) return l->action ? "Permanently remove this run.|Other runs and unlocks stay saved." : "Keep this run and return to the list.";
-	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage and try again.";
-	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run or open Manage.|Your runs are still saved.";
-	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your other runs and unlocks are safe.";
-	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears here at its first save.";
-	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|You can still play your other runs.";
+	if (l->page == RUNS_MANAGE) return l->action ? "Erase just this run.|Keep other runs and unlocks." : "Keep this run.|Return to the list.";
+	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage.|Then try again.";
+	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run, or use Manage|to free a slot.";
+	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your unlocks stay with you.";
+	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears at the first save.";
+	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|Other runs are still playable.";
 	return NULL;
 }
 
@@ -107,7 +107,11 @@ static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
 	const char *area = s->home ? "Home" : a && a->short_name ? a->short_name : guardian_area_original_short(s->run.biome);
 	unsigned minutes = s->frames / 3600u;
 	char text[80];
-	snprintf(text, sizeof text, "%s    /    Threat %d    /    %u:%02u", area, s->run.threat, minutes / 60, minutes % 60);
+	char time[24];
+	if (!s->frames) snprintf(time, sizeof time, "--:--");
+	else if (minutes) snprintf(time, sizeof time, "%u:%02u", minutes / 60, minutes % 60);
+	else snprintf(time, sizeof time, "%u sec", (unsigned)((s->frames + 59) / 60));
+	snprintf(text, sizeof text, "%s    /    Threat %d    /    %s", area, s->run.threat, time);
 	pixfont_draw(x, y, text, LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 	pixfont_draw(x, y + 12, s->place ? s->place : "From the last save", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 	if (s->typed) snprintf(text, sizeof text, "Seed %08X    No records", (unsigned)s->run.seed);

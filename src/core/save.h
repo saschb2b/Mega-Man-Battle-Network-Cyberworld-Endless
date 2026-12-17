@@ -30,6 +30,13 @@ typedef struct {
  * ids (archive.h) */
 #define ARCHIVE_BYTES 512
 
+/* The loss behind an Endless rescue. A different run ending while
+ * this one is parked must not move its loan to another layer. */
+typedef struct {
+	uint16_t depth, foe, hp, max;
+	uint8_t face, kept;
+} RunLoss;
+
 /* While another personal run is in play, keep just the current-run
  * fields here. The old fields below stay live, including for a profile
  * from before slots. Library additions are counted before switching. */
@@ -38,7 +45,7 @@ typedef struct {
 	uint32_t recov_run, look_find_run, seeded_run;
 	uint16_t library_new, duel_depth;
 	uint8_t run_open, spin_colour, duel_beat, recov_act, look_find, seeded_on;
-	uint8_t pad[2];
+	RunLoss loss;
 } RunNotes;
 
 typedef struct {
@@ -297,6 +304,14 @@ enum { BEAST_OPEN = 1, BEAST_TAUGHT = 2, BEAST_OLD_TOLD = 4 /* (unused since the
 enum { MARK_SERVER = 1, MARK_WARP = 2, MARK_GATE = 4, MARK_NAVI_GATE = 8, MARK_VAULT = 16, MARK_COUNTS = 32 /* the Mystery Data counters */ };
 
 extern Profile profile;
+
+/* The profile still remembers the latest loss for the next new run.
+ * Older checkpoints and a run never yet parked see that record directly. */
+static inline RunLoss profile_loss(void) {
+	RunLoss saved = profile.parked[profile.personal].loss;
+	if (saved.kept) return saved;
+	return (RunLoss){ profile.echo_depth, profile.echo_foe, profile.echo_hp, profile.echo_max, profile.echo_face, 1 };
+}
 
 /* Chaud's clearance (docs/game/rival.md): 1 after a first duel won, 2 once
  * ProtoMan himself has been beaten (the third rung, a third win). */

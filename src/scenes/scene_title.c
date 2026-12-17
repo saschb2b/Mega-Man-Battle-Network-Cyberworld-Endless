@@ -5,8 +5,8 @@
  * the plate's. Behind it the battle backgrounds of the areas a run passes
  * through take turns, scrolling and animated as in battle. PRESS START,
  * NEW GAME / CONTINUE, the cursor and the copyright line are the game's,
- * OPTIONS under them set from its letters (title_menu.h). Several
- * checkpoints share CONTINUE through the PET's list (title_runs.h). */
+ * RUNS and OPTIONS set from the same lettering (title_menu.h). RUNS
+ * opens the PET's list (title_runs.h). */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +36,8 @@
 #define T (R.layout->title)
 #define LIFT_START 8     /* the prompt lights up first */
 #define MENU_AFTER (LIFT_START + TITLE_LIFT_FRAMES)
-#define LIFT_PX 14       /* room for the notice above and three rows below */
+#define LIFT_PX 14       /* the first game's two rows */
+#define SAVED_LIFT_PX 22 /* room for CONTINUE and RUNS below the logo */
 #define LEAVE_WHITE 24   /* jacking in: the net rushes by into white... */
 #define LEAVE_FRAMES 40  /* ...which fades to black */
 #define SHOW_FRAMES 600  /* each backdrop's turn */
@@ -303,12 +304,13 @@ static void enter(void) {
 	S.tex = tex;
 	++entries;
 	if (!logo_ready) logo_ready = build_logo();
+	bool failed_personal = title_unloaded && !save_slot_weekly();
 	weekly_leave();
 	title_runs_read(&S.list);
 	S.slot = S.list.free_slot;
-	if (title_unloaded && !save_slot_weekly()) S.list.slots[profile.personal].readable = false;
+	if (failed_personal) S.list.slots[profile.personal].readable = false;
 	S.dive = weekly_unfinished();
-	S.cursor = S.list.count || S.dive ? 1 : 0; /* CONTINUE when there is one */
+	S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW; /* CONTINUE when there is one */
 	S.summary = title_summary;
 	title_summary = false;
 	S.first = true;
@@ -326,10 +328,11 @@ static void enter(void) {
 	 * the Nest's fall went from the exit pad to the title's own tune; a
 	 * lost run's to BN6's Sorrow, its sad scenes' theme) */
 	audio_music(!S.summary ? MUS_TITLE : title_won ? MUS_CREDITS : MUS_SORROW);
-	if (title_setup && S.slot >= 0) {
+	if (title_setup) {
 		title_setup = false;
-		S.menu = 1;
-		title_setup_open(S.list.count != 0);
+		S.pressed = S.menu = 1;
+		if (S.slot >= 0) title_setup_open(S.list.count != 0);
+		else title_runs_open(&S.list, RUNS_FULL);
 	}
 	/* (back from SAVES: the menu it was opened from; back from a CONTINUE
 	 * that did not load, the menu, its note over it) */
@@ -427,20 +430,23 @@ static const struct { int bit, x, y, tile, w, h, bank; } mark_parts[] = {
 
 #define MARK_ARRIVE 96   /* frames a new mark blinks, 4 on and 4 off */
 
-/* Smooth ease-out lift (0..LIFT_PX) as the title opens into its menu */
+static int menu_lift(void) { return S.list.count || S.dive ? SAVED_LIFT_PX : LIFT_PX; }
+
+/* Smooth ease-out lift as the title opens into its menu */
 static int logo_lift_px(void) {
-	if (S.menu) return LIFT_PX;
+	int lift = menu_lift();
+	if (S.menu) return lift;
 	if (!S.pressed) return 0;
 	int u = S.t - S.pressed - LIFT_START;
 	int span = MENU_AFTER - LIFT_START;
 	if (u <= 0) return 0;
-	if (u >= span) return LIFT_PX;
-	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
+	if (u >= span) return lift;
+	return (lift * u * (2 * span - u) + span * span / 2) / (span * span);
 }
 
 static void marks_draw(int x0, int y0, int notice) {
 	/* Slide the marks clear as the menu opens or a notice fades in. */
-	int rise = logo_lift_px() * 48 / LIFT_PX;
+	int rise = logo_lift_px() * 48 / menu_lift();
 	if (notice * 48 / 255 > rise) rise = notice * 48 / 255;
 	if (rise >= 48) return;
 	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
@@ -515,11 +521,14 @@ static void begin_new(void) {
 
 static void runs_input(void) {
 	int result = title_runs_update(&S.list);
-	if (result == RUNS_BACK) S.cursor = S.list.count || S.dive ? 1 : 0;
-	else if (result == RUNS_NEW) begin_new();
-	else if (result == RUNS_RESUME) {
+	if (result == RUNS_BACK) {
+		if (!S.list.count && !S.dive) S.cursor = TITLE_NEW_ROW;
+	} else if (result == RUNS_NEW) {
+		S.cursor = TITLE_RUNS_ROW;
+		begin_new();
+	} else if (result == RUNS_RESUME) {
 		S.choice = 1;
-		S.cursor = 1;
+		S.cursor = TITLE_CONTINUE_ROW;
 		S.slot = S.list.order[S.list.at];
 		jack_in();
 	}
@@ -533,13 +542,17 @@ static void update(void) {
 		leave_step();
 		return;
 	}
-	if (title_setup_shown()) { if (title_setup_update()) jack_in(); return; }
+	if (title_setup_shown()) {
+		if (title_setup_update()) jack_in();
+		else if (!title_setup_shown() && S.cursor == TITLE_RUNS_ROW) title_runs_open(&S.list, RUNS_INFO);
+		return;
+	}
 	if (!S.summary && S.t - S.shown_at >= SHOW_FRAMES) { S.first = false; show_next(); }
 	if (S.summary) { summary_update(); return; }
 	if (title_runs && !saves_cloud_settling()) {
 		title_runs = false;
+		S.cursor = TITLE_RUNS_ROW;
 		S.pressed = S.menu = 1;
-		title_runs_read(&S.list);
 		title_runs_open(&S.list, RUNS_INFO);
 		return;
 	}
@@ -554,7 +567,7 @@ static void update(void) {
 	if (saves_cloud_settling()) return;
 	if (menu_input(btn_pressed(BTN_A) || btn_pressed(BTN_START))) return;
 	if (!S.cursor) { begin_new(); return; }
-	if (!S.dive && (S.list.count > 1 || !S.list.slots[S.list.latest].readable)) {
+	if (S.cursor == TITLE_RUNS_ROW || (!S.dive && !S.list.slots[S.list.latest].readable)) {
 		title_runs_open(&S.list, RUNS_INFO);
 		audio_sfx(SFX_SELECT);
 		return;
@@ -572,7 +585,10 @@ static void update(void) {
 void title_describe(FILE *f) {
 	const char *step = S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
-	const char *cursor = S.cursor == 0 ? "new" : S.cursor == 1 && (S.list.count || S.dive) ? "continue" : "options";
+	const char *cursor = "options";
+	if (S.cursor == TITLE_NEW_ROW) cursor = "new";
+	else if (S.cursor == TITLE_RUNS_ROW) cursor = "runs";
+	else if (S.cursor == TITLE_CONTINUE_ROW && (S.list.count || S.dive)) cursor = "continue";
 	const SavedRun *top = &S.list.slots[S.list.latest];
 	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.dive);
 	title_runs_describe(&S.list, f);
@@ -638,6 +654,7 @@ static uint32_t shade_pixel(uint32_t a, uint32_t inv, uint32_t brb, uint32_t bg)
  * midnight blue under the small type, even on the brightest backgrounds. */
 static void compose(uint32_t *px, int lift) {
 	int beat = S.t % 300, up = LOGO_UP + lift;
+	if (lift > LIFT_PX) lift = LIFT_PX;   /* keep the same contrast under the lettering */
 	bool glint = beat <= GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2;
 	const uint32_t sh_rb = (0x06102Au & 0xFF00FFu) * 220u, sh_g = (0x06102Au & 0xFF00u) * 220u;
 	for (int y = 0; y < CORE_H; ++y) {
@@ -739,7 +756,8 @@ static void top_draw(int x0, int y0) {
 	if (top_note(s, sizeof s, &t, &len))
 		alpha = t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
 	marks_draw(x0, y0, alpha);
-	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
+	/* With four rows the emblem reaches the left end of the notice. */
+	if (alpha > 0) title_note_draw(x0, y0, s, alpha, logo_lift_px() > LIFT_PX);
 }
 
 /* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */

@@ -241,6 +241,8 @@ void save_checkpoint(void) {
 	programs_from_game();
 	/* (a newer save than any held back) */
 	held_forget();
+	/* Persist the personal clock even on a layer with no new finds. */
+	if (!save_slot_weekly()) profile_save();
 	checkpoint_files();
 	++saves;
 }
@@ -345,6 +347,7 @@ bool director_suspend(void) {
 	if (!director_can_suspend()) {
 		/* (with a talk open: the run as it stood before it) */
 		if (!held_stands()) return false;
+		if (!save_slot_weekly()) profile_save();
 		save_held_write();
 		held_kind = 0;
 		return true;
@@ -422,7 +425,7 @@ static bool resume_home(void) {
 	spins_sync();
 	run.fragments = key_item(SCRIPTS_SECRET_DATA);
 	own_folder_chips();
-	own_library_chips();
+	library_to_game();
 	star_folder_pack();
 	official_sync(true);
 	home_resume();
@@ -480,7 +483,7 @@ bool director_resume(void) {
 		/* (the ScrtData the state holds, as the game counts them) */
 		run.fragments = key_item(SCRIPTS_SECRET_DATA);
 		own_folder_chips();   /* (a run saved with the folder's chips unmarked) */
-		own_library_chips();   /* (... and its Library's: the PET drew it broken) */
+		library_to_game();   /* (including discoveries made while this run was parked) */
 		star_folder_pack();
 		official_sync(true);
 		/* L starts over, its first words and then the rest at a second L:

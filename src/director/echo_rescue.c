@@ -65,11 +65,11 @@ bool rescue_pending(void) {
 static bool offer(int hp) {
 	static TextArchive t;
 	char foe[24] = "";
-	if (profile.echo_foe) enemy_name(profile.echo_foe, foe, sizeof foe);
+	if (profile_loss().foe) enemy_name(profile_loss().foe, foe, sizeof foe);
 	bool first = true;
 	ta_begin(&t);
 	int no = ta_closing(&t), i = ta_script(&t);
-	ta_pages(&t, rescue_offer(foe, profile.echo_hp), FACE_MEGAMAN, &first);
+	ta_pages(&t, rescue_offer(foe, profile_loss().hp), FACE_MEGAMAN, &first);
 	ta_ask_costly(&t, FACE_LAN, rescue_question(hp, hp / 4), no);
 	ta_flag_set(&t, LAYER_ECHO_FLAG);
 	ta_end(&t);
@@ -114,12 +114,12 @@ static int due(void) {
 	EchoRescue *r = &D.echo.rescue;
 	switch (r->stage) {
 	case RESCUE_NONE:
-		if (run.depth == profile.echo_depth && current_hp() >= 4 && offer(current_hp())) return CALL_OFFER;
+		if (run.depth == profile_loss().depth && current_hp() >= 4 && offer(current_hp())) return CALL_OFFER;
 		break;
 	case RESCUE_MISSED: return respond(CALL_BREAK, RESCUE_TAKEN);
 	case RESCUE_SENT: return respond(CALL_SEND, RESCUE_SAVED);
 	case RESCUE_SAVED:
-		if (run.depth > profile.echo_depth) return respond(CALL_STEP, RESCUE_BEYOND);
+		if (run.depth > profile_loss().depth) return respond(CALL_STEP, RESCUE_BEYOND);
 		break;
 	case RESCUE_DUE: return respond(CALL_RETURN, RESCUE_RETURNED);
 	}
@@ -130,12 +130,12 @@ int rescue_update(bool wait) {
 	if (talk_busy()) return contact.call;
 	if (contact.call == CALL_OFFER) settle();
 	contact.call = CALL_NONE;
-	if (!wait && profile.echo_depth && !emu_battle_forcing() && talk_due_now()) contact.call = due();
+	if (!wait && profile_loss().depth && !emu_battle_forcing() && talk_due_now()) contact.call = due();
 	return contact.call;
 }
 
 void rescue_describe(FILE *f) {
 	static const char *const stage[] = { "none", "missed", "taken", "sent", "saved", "beyond", "due", "returned", "freed" };
 	fprintf(f, "rescue %s\nloan %d\n", contact.call == CALL_OFFER ? "offer" : stage[D.echo.rescue.stage], D.echo.rescue.hp);
-	if (profile.echo_depth) fprintf(f, "lastloss %d\nlasthp %d\nlastmax %d\n", profile.echo_depth, profile.echo_hp, profile.echo_max);
+	if (profile_loss().depth) fprintf(f, "lastloss %d\nlasthp %d\nlastmax %d\n", profile_loss().depth, profile_loss().hp, profile_loss().max);
 }

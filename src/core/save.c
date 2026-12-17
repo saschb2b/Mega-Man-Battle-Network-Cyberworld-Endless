@@ -217,7 +217,8 @@ static RunNotes current_notes(void) {
 		.played_run = profile.played_run, .played_frames = profile.played_frames,
 		.recov_run = profile.recov_run, .recov_act = profile.recov_act,
 		.look_find_run = profile.look_find_run, .look_find = profile.look_find,
-		.seeded_run = profile.seeded_run, .seeded_on = profile.seeded_on, .run_open = profile.run_open
+		.seeded_run = profile.seeded_run, .seeded_on = profile.seeded_on, .run_open = profile.run_open,
+		.loss = profile_loss()
 	};
 }
 
@@ -225,7 +226,8 @@ static void select_personal(int slot, bool fresh) {
 	int old = profile.personal;
 	if (slot == old && !fresh) return;
 	if (slot != old) profile.parked[old] = current_notes();
-	RunNotes n = fresh ? (RunNotes){ 0 } : profile.parked[slot];
+	if (fresh) profile.parked[slot] = (RunNotes){ 0 };
+	RunNotes n = profile.parked[slot];
 	int total = meta_library_count(-1);
 	profile.personal = (uint8_t)slot;
 	profile.library_run = n.library_run;
@@ -268,7 +270,7 @@ void personal_list(SavedRun slots[PERSONAL_RUNS]) {
 		*s = (SavedRun){ .occupied = occupied(), .recent = profile.recent[k] };
 		if (!s->occupied || (profile.removing & (1u << k)) || !peek_run(&s->run)) continue;
 		Run *r = &s->run;
-		if (r->depth <= 0 || r->biome < 0 || r->biome >= MAX_BIOMES || r->folder >= FOLDER_COUNT) continue;
+		if (r->depth <= 0 || r->biome < 0 || r->biome >= MAX_BIOMES || !meta_folder_exists(r->folder)) continue;
 		RunNotes n = k == old ? current_notes() : profile.parked[k];
 		s->frames = n.played_run == r->seed ? n.played_frames : 0;
 		s->typed = n.seeded_on && n.seeded_run == r->seed;
@@ -287,6 +289,11 @@ static void most_recent(void) {
 
 void personal_resumed(void) {
 	if (slot_weekly) return;
+	/* A lone Continue should not make a new cloud revision. */
+	bool changed = false;
+	for (int k = 0; k < PERSONAL_RUNS; ++k)
+		if (profile.recent[k] > profile.recent[profile.personal]) changed = true;
+	if (!changed) return;
 	most_recent();
 	profile_save();
 }
@@ -437,6 +444,7 @@ void profile_seed_begun(bool typed) {
 
 void profile_record_run(void) {
 	profile.runs++;
+	profile.parked[profile.personal] = (RunNotes){ 0 };
 	profile.run_open = 0;
 	/* (a run ended on a trip back reached its own layer: docs/world/home/) */
 	profile.last_depth = run_reached();

@@ -15,7 +15,8 @@ void title_runs_read(TitleRuns *l) {
 			continue;
 		}
 		if (s->readable && s->run.depth > l->deepest) l->deepest = s->run.depth;
-		if (!l->count || s->recent > l->slots[l->latest].recent) {
+		const SavedRun *last = &l->slots[l->latest];
+		if (!l->count || (s->readable != last->readable ? s->readable : s->recent > last->recent)) {
 			l->latest = k;
 			l->at = l->count;
 		}

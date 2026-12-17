@@ -31,7 +31,7 @@ const char *saves_label(int action) {
 	case SAVES_KEEP: return "KEEP THESE";
 	/* (the comparison's other side, whatever brought it: THE FILE, THE CODE, THE CLOUD) */
 	case SAVES_TAKE: return SV.have || SV.unreadable ? "USE THOSE" : "BRING BACK";
-	case SAVES_CONTINUE: return "CONTINUE";
+	case SAVES_CONTINUE: return SV.here.checkpoints > 1 ? "RUNS" : "CONTINUE";
 	default: return "DONE";
 	}
 }

@@ -551,8 +551,10 @@ Each start opens with the developer's boot screen and a note from MegaMan
 on where to report bugs and ideas: the project's GitHub page, with a QR
 code for a phone's camera. Any button skips them.
 
-On the title screen, press Start and choose **NEW GAME** or **CONTINUE**.
-CONTINUE shows how deep your saved run is; the corner shows your best depth.
+On the title screen, press Start. **NEW GAME** starts a fresh run.
+With a save, the cursor starts on **CONTINUE**. It shows where you
+left off and takes you straight back. One step down, **RUNS** opens
+[your saved runs](#saving-and-losing). The corner shows your best depth.
 
 In the net, the buttons are the Game Boy Advance's and BN6 plays as it always
 has. On a keyboard the layout is the one Capcom's PC version (the Legacy
@@ -582,8 +584,8 @@ one alone is a small one held sideways.
 **Back to the title:** in a run, Options' Game page ends with **Return to
 title**. It asks first and says where the run is saved (where MegaMan
 stands when he is free to move, as a quit saves it), then shows the
-title's menu: **CONTINUE** takes the run up there, and SAVES and the ROMs
-screen are a button away. The Net Square has its own Leave instead.
+title's menu. Pick **CONTINUE** to go straight back or **RUNS** to switch.
+SAVES and the ROMs screen are a button away. The Net Square has its own Leave instead.
 
 **Soft reset:** **A+B+Select+Start** together, as mapped, returns to the
 title too, in a battle as well, and saves nothing: **CONTINUE** takes the
@@ -600,7 +602,7 @@ across, and on to EXIT. Forms holds the run's Crosses and Souls
 stays BN6's own.
 
 **Options** holds the game's settings, a press away wherever you are: the
-title's menu has an **OPTIONS** line under NEW GAME and CONTINUE (Select
+title's menu ends with **OPTIONS** (Select
 there opens it too), and in a run the PET's menu (START on the map) has
 **Options** in the place BN6 gives Comm, which a run never used; the game
 waits under it, and B brings you back to the PET where you were. On a
@@ -1409,6 +1411,26 @@ screen.
 
 ### Saving and losing
 
+**NEW GAME** uses a free slot. Keep up to three runs, in any mix of
+short and Endless nets. Your existing run becomes 01. A new run appears
+when it first saves. Quitting before that first save or
+canceling setup leaves every saved run in place.
+
+To switch while playing, choose **Options → Game → Return to title**.
+Pick **RUNS** and press A on a run. The list shows its starting
+folder, layer, time played and where you'll resume. Each run keeps its
+own folder, pack, HP, zenny and partner trip. Runs share your Library,
+unlocks, records, Archive and Virus Den. A win or a deletion ends just
+that run.
+
+An unfinished weekly dive has its own slot. **CONTINUE** goes back to
+the dive until it ends. **RUNS** still opens your personal runs.
+
+To free a personal slot, highlight that run,
+press Start for **Manage**, choose **Abandon run** and confirm **Yes**.
+This is permanent. A full list never replaces a run for you. If a run
+cannot load, its slot stays reserved until you remove it.
+
 The run is saved each time you arrive on a layer and as a guardian's
 Guardian Data appears ("Run saved" shows in the corner), and again when
 you quit while MegaMan is free to move on a layer (not in a battle, a
@@ -1427,9 +1449,8 @@ PortMaster handheld, `~/.local/share/cyberworld-endless/` on Linux
 on Windows and `~/Library/Application Support/cyberworld-endless/` on a
 Mac, where uninstalling leaves them. A phone or tablet keeps a copy in its
 ROM folder or a folder you choose, and **SAVES** on the title exports one
-file on every system ([Moving saves between devices](#moving-saves-between-devices)). To
-give up a run without playing it out, delete `savedata/run.sav`; your
-best depth is kept in `profile.sav`.
+file on every system ([Moving saves between devices](#moving-saves-between-devices)).
+Import and Undo swap the whole set of runs, the dive and the profile together.
 
 ### Moving saves between devices
 
