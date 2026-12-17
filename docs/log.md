@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-17
+* **Update**: GUIDE.md (switching and abandoning runs), engine/saves.md (three personal checkpoints on one profile), engine/saves-screens.md (game precedents), game/fidelity.md (title lettering), game/meta/title-marks.md (the footer), game/meta/decisions.md (setup with a parked run), code/core.md (slot paths), code/screens.md (the Runs list).
 * **Update**: world/level-design/generator.md (Robot Control strings within the existing spur budget), world/level-design/lead-map.md (shape leads), devtools/map-use.md (connected groups by source and layout), devtools/tile-test.md (wide crossings and pad rims).
 * **Update**: devtools/tile-test.md (replay both Town fields from #1161 and trace the two kinds of mismatch), code/tests.md (Town frame selection at steps).
 * **Update**: multirom/bn4-navis.md (KendoMan built: proved state 9 chip-in-use guard, state 11 close-range slash, and SP palette with `kendoman_guard`, `kendoman_slash`, `kendoman_sp` and five caught mutations).
