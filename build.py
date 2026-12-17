@@ -127,6 +127,7 @@ import argparse
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -141,6 +142,41 @@ def keep_pil_nearest():
         import pil_nearest  # noqa: F401
     finally:
         sys.path.pop(0)
+def run_forwarded(cmd):
+    """Run child `cmd`, forwarding termination signals and waiting for cleanup."""
+    proc = subprocess.Popen(cmd)
+    got = []
+    sigs = [s for s in (signal.SIGTERM, getattr(signal, 'SIGHUP', None), signal.SIGINT) if s is not None]
+    prev = {}
+
+    def forward(sig, _frame):
+        if got:
+            return
+        got.append(sig)
+        if proc.poll() is None:
+            try:
+                proc.send_signal(sig)
+            except OSError:
+                pass
+
+    for s in sigs:
+        prev[s] = signal.signal(s, forward)
+    try:
+        while True:
+            try:
+                code = proc.wait(timeout=15 if got else None)
+                return 128 + got[0] if got else code
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+                return 128 + got[0]
+            except KeyboardInterrupt:
+                forward(signal.SIGINT, None)
+    finally:
+        for s, old in prev.items():
+            signal.signal(s, old)
+
+
 IMAGE = 'cyberworld-build'
 LINUX_IMAGE = 'cyberworld-linux'   # docker/Dockerfile.linux
 WEB_IMAGE = 'cyberworld-web'       # docker/Dockerfile.web
@@ -4818,13 +4854,13 @@ def main():
         sys.exit(code or online_pictures(a.action, a.rest))
     if a.action == 'xdiff':
         # (local only: both ROMs; the tool builds the host binary and runs it once a spec)
-        sys.exit(subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'xdiff.py'), *a.rest]))
+        sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'xdiff.py'), *a.rest]))
     if a.action == 'scenarios':
         # (local only: the ROM; the game played through scripted courses, its state checked on the way, tests/scenarios)
-        sys.exit(subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'scenarios.py'), *a.rest]))
+        sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'scenarios.py'), *a.rest]))
     if a.action == 'xrecords':
         # (local only: both ROMs; BN5's records in BN6's engine, each fightable or why not)
-        sys.exit(subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'xrecords.py'), *a.rest]))
+        sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'xrecords.py'), *a.rest]))
     if a.action == 'pacing':
         build('host')
         rom_dir = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))

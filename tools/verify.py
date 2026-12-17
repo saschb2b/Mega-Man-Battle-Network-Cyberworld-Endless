@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -82,6 +83,46 @@ def report(group, lines, code):
     return [line[:240] + ('…' if len(line) > 240 else '') for line in detail]
 
 
+_SUBPROCESS_RUN = subprocess.run
+
+
+def run_child(cmd, stdout):
+    """Run child command forwarding termination signals and waiting for cleanup."""
+    if subprocess.run is not _SUBPROCESS_RUN:
+        return subprocess.run(cmd, cwd=ROOT, stdout=stdout, stderr=subprocess.STDOUT).returncode
+    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=stdout, stderr=subprocess.STDOUT)
+    sigs = [s for s in (signal.SIGTERM, getattr(signal, 'SIGHUP', None), signal.SIGINT) if s is not None]
+    prev = {}
+    got = []
+
+    def forward(sig, _frame):
+        if got:
+            return
+        got.append(sig)
+        if proc.poll() is None:
+            try:
+                proc.send_signal(sig)
+            except OSError:
+                pass
+
+    for s in sigs:
+        prev[s] = signal.signal(s, forward)
+    try:
+        while True:
+            try:
+                code = proc.wait(timeout=15 if got else None)
+                return 128 + got[0] if got else code
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+                return 128 + got[0]
+            except KeyboardInterrupt:
+                forward(signal.SIGINT, None)
+    finally:
+        for s, old in prev.items():
+            signal.signal(s, old)
+
+
 def run(args, work=WORK):
     if not args or '--help' in args or '-h' in args:
         print(__doc__, 'Checks:', *SPECIAL, *BUILD, *TOOLS)
@@ -108,8 +149,7 @@ def run(args, work=WORK):
             start = log.tell()
             log.flush()
             began = time.monotonic()
-            result = subprocess.run([sys.executable, *call], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-            code = result.returncode
+            code = run_child([sys.executable, *call], log)
             elapsed = time.monotonic() - began
             log.seek(start)
             lines = (line.decode(errors='replace').rstrip() for line in log)

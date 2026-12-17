@@ -366,6 +366,7 @@ def moved(step, state, kept):
 
 LIVE = set()   # the folders of the games this run started
 STOPPING = []  # (set once the run is ending: no game starts after it)
+IN_STOP = []   # re-entrancy guard when a second signal arrives mid-cleanup
 
 
 def stop_all(*signalled):
@@ -375,10 +376,17 @@ def stop_all(*signalled):
     at the signals that end it; `--stop` does the same for the games an
     earlier run left (their pid files in .build/scenarios)."""
     STOPPING.append(True)
-    # (twice: a scenario's thread may have been starting its game as the first pass ran)
+    online.STOPPING.append(True)
+    if signalled and IN_STOP:
+        return
+    IN_STOP.append(True)
+    # Wait briefly for any worker mid-Popen to finish writing its pid file;
+    # once STOPPING is set no worker may spawn another process.
+    got_lock = online.SPAWN_LOCK.acquire(timeout=2.0)
+    if got_lock:
+        online.SPAWN_LOCK.release()
     for _ in range(2):
-        for h in list(LIVE):
-            play.stop(h)
+        play.stop_many(list(LIVE))
         online.stop_all()
     if signalled:
         os._exit(128 + signalled[0])
@@ -391,10 +399,9 @@ def guard():
 
 
 def stop_left():
-    """The games earlier runs left under .build/scenarios, stopped: how many."""
+    """The games and servers earlier runs left under .build/scenarios, stopped: how many."""
     left = [os.path.dirname(p) for p in glob.glob(os.path.join(WORK, '*', 'pid')) + glob.glob(os.path.join(WORK, '*', '*', 'pid'))]
-    for h in left:
-        play.stop(h)
+    play.stop_many(left)
     return len(left)
 
 
@@ -408,7 +415,8 @@ def start(h, spec, fresh, roms):
     commands, args, env, _ = cw.parse_start(placed(h, spec))
     seed, args = cw.take_seed(args, 1)
     # (every game a scenario or the fuzz starts goes online on this machine alone: tools/scenarios_online.py)
-    play.launch(h, seed, fresh, args + ['--rom-dir', roms], {**online.ENV, **env}, cw.BIN, keep_bin=False)
+    play.launch(h, seed, fresh, args + ['--rom-dir', roms], {**online.ENV, **env}, cw.BIN, keep_bin=False,
+                stopping=lambda: bool(STOPPING), spawn_lock=online.SPAWN_LOCK)
     _, ran, _, _, state = cw.batch(h, 'wait 1' + (f'; {commands}' if commands else ''), picture=False)
     return state, ran
 
