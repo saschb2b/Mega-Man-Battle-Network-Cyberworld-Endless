@@ -271,7 +271,9 @@ void item_given(int item) {
 }
 
 void spin_watch(void) {
-	if (D.spin_due && talk_script(D.objs.archive, D.objs.spin_found)) D.spin_due = false;
+	if (D.spin_due && !boss_cinematic() && !boss_fighting() && cinema_input_mode() == CINEMA_FREE &&
+		talk_script(D.objs.archive, D.objs.spin_found))
+		D.spin_due = false;
 	/* (and MegaMan's palettes got: docs/game/looks-earning.md, Earning) */
 	if (!D.spin_due) looks_due_frame();
 }
@@ -407,14 +409,17 @@ void draft_skip_watch(void) {
 	if (frags > 0 && emu_read32(BN6_BUGFRAGS) >= before + (uint32_t)frags) runlog_choice(CHOICE_DRAFT_SKIP);
 }
 
-/* MegaMan free to speak of the NaviCust: no talk, staging or chat box, and
- * the game not holding him for lines of its own. A Chip Trader's lines go
+/* MegaMan free to speak of the NaviCust: no talk, staging, fade or chat box,
+ * and the game not holding him for lines of its own. A Chip Trader's lines go
  * on on the map after its trade screen: a talk begun in between took their
  * box, held the D-pad so that "Try again?" never reached No, and A traded
- * again (issue #25). */
+ * again (issue #25). Nor during a guardian's staging, whose own scripts
+ * (defeat, fall, theme) overwrite BN6's chat slot and leave talk's player
+ * lock held with no box open. */
 static bool free_to_speak(void) {
-	return !talk_busy() && !cinema_busy() && !emu_read8(BN6_CHATBOX) && !emu_read8(BN6_DIALOGUE_LOCK) &&
-		flag_get(BN6_FLAG_PLAYER_CAN_MOVE);
+	return !talk_busy() && !cinema_busy() && !boss_cinematic() && !boss_fighting() &&
+		cinema_input_mode() == CINEMA_FREE && !emu_read8(BN6_CHATBOX) && !emu_read8(BN6_DIALOGUE_LOCK) &&
+		emu_read8(BN6_FADE_ACTIVE) != 1 && flag_get(BN6_FLAG_PLAYER_CAN_MOVE);
 }
 
 /* The board as the player sets it in the NaviCust: each slot's program,
