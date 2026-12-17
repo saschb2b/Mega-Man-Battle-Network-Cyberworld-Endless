@@ -3,7 +3,7 @@ type: Feature
 title: "Nebula Area's tiles"
 description: "BN5's Nebula Area drawn on generated layers: its maps' purple plates on one-wide cobbled paths, the breaks its layers showed (rooms wider than a plate drawn as cobbles round a plate), the drawing taken (plates as plain platform floor, lay 31 | 64: 273 to 211 breaks per 100 panels) and what is left."
 tags: [world, level-design, tiles, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T17:26:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T16:33:08Z }
 sources:
   - id: bn5-maps
     resource: "BN5 Team Colonel (USA), Nebula Area 2 (0x90:13) and Nebula Area 4 (0x90:14), drawn by `--atlas DIR:a3:2`"
