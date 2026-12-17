@@ -125,10 +125,11 @@ ROM_BASE = ROM_RANGE[0]
 
 # ---- a spec ----
 
-def find_roms():
+def find_roms(need_bn5=True):
     rom = os.path.join(WORK, 'rom')
     os.makedirs(rom, exist_ok=True)
-    want = {k: v for k, v in SHA1.items() if not os.path.exists(os.path.join(rom, k))}
+    base = SHA1 if need_bn5 else {'bn6.gba': SHA1['bn6.gba']}
+    want = {k: v for k, v in base.items() if not os.path.exists(os.path.join(rom, k))}
     maybe = {k: v for k, v in SHA1_BN4.items() if not os.path.exists(os.path.join(rom, k))}   # (copied where found, asked by no spec but BN4's)
     for name in sorted(os.listdir(ROM_DIR)) if want or maybe else []:
         path = os.path.join(ROM_DIR, name)
@@ -805,7 +806,10 @@ def main():
     legit = shards.load('legit')   # (tests/xdiff/legit/, a file an entry, read as the one legit.json it was)
     canon = Canon(legit)
     if not a.no_run:
-        find_roms()
+        picked = a.specs or [n[:-5] for n in os.listdir(SPECS) if n.endswith('.json') and n != 'families.json']
+        need_bn5 = any(json.load(open(os.path.join(SPECS, f'{n}.json'))).get('game') != 'bn4' for n in picked
+                       if os.path.exists(os.path.join(SPECS, f'{n}.json')))
+        find_roms(need_bn5=need_bn5)
         subprocess.run([sys.executable, os.path.join(ROOT, 'build.py'), 'host'], cwd=ROOT, check=True, capture_output=True)
     if a.mutations:
         muts = shards.load('mutations')['mutations']   # (tests/xdiff/mutations/, a file a spec; numbered in the files' order)
