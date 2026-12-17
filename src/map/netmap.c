@@ -482,25 +482,36 @@ static bool install_gfx(const Learned *L) {
 	return ok;
 }
 
-/* The layer's lead: one of the area's maps, by the layer's seed, whose
- * books come before the others', so its looks win where two maps' tiles
- * fit alike (the first book's panel, the first book's pair at the same
- * distance: panels_lay.c, tiles_pick.c). An area's own map led every
- * layer, and its layers all took the one look; now its own or one of those
- * its definition allows (NetAreaDef.leads: the maps that as the lead drew
- * its layers no worse, docs/world/level-design/lead-map.md). The books in
- * that order into `led`; how many. */
-int netmap_lead_forced = -1;
-bool netmap_whole_forced;
-unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
+/* Pick Nebula's pink bridge separately from the purple ground.
+ * layer_raise_rooms keeps their projections apart. */
+static int one_floor_cb(int A, int B, const void *ctx) {
+	int x, y;
+	if (!floor_cell(A, B, &x, &y) || (nm_kind(x, y) == K_RAISED) != *(const bool *)ctx) return TILE_VOID;
+	return floor_cb(A, B, NULL);
+}
 
-static int lead_books(const Learned *L, TileBook led[MAX_BOOKS]) {
-	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def->leads, may), nled = 0;
-	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
-	for (int pass = 0; pass < 2; ++pass)
-		for (int k = 0; k < L->nbooks; ++k)
-			if ((L->book_map[k] == lead) == !pass) led[nled++] = L->book[k];
-	return nled;
+static void pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
+	if (!ndeck || !nm_cur->nstairs || level_look) {
+		tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
+		return;
+	}
+	size_t cells = (size_t)grid->tw * grid->th;
+	uint16_t *upper = calloc(2 * cells, sizeof *upper);
+	uint8_t *marks = calloc(cells, 1);
+	if (upper && marks) {
+		bool raised = false;
+		tilemap_pick(led, nled, &L->seams, grid, one_floor_cb, &raised, map, nm_last.seams);
+		raised = true;
+		tilemap_pick(led + nled, ndeck, &L->seams, grid, one_floor_cb, &raised, upper, marks);
+		for (size_t i = 0; i < cells; ++i) {
+			if (!((upper[i] | upper[i + cells]) & 0x3FF)) continue;
+			map[i] = upper[i];
+			map[i + cells] = upper[i + cells];
+			nm_last.seams[i] = marks[i];
+		}
+	} else tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
+	free(upper);
+	free(marks);
 }
 
 /* The end pieces use the base grid of BN5 Oran Area 2. */
@@ -541,8 +552,8 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	if (floor_memo) memset(floor_memo, 0xFF, (size_t)memo_w * memo_h * sizeof *floor_memo);
 	picking = true;
 	static TileBook led[MAX_BOOKS];
-	int nled = lead_books(L, led);
-	tilemap_pick(led, nled, &L->seams, &grid, floor_cb, NULL, map, nm_last.seams);
+	int ndeck, nled = nm_lead_books(L, led, &ndeck);
+	pick_floors(L, &grid, led, nled, ndeck, map);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	picking = false;
 	free(floor_memo);

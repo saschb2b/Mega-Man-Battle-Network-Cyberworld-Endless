@@ -78,8 +78,24 @@ static int panel_at(const uint8_t *panels, int A, int B) {
 	return A < -H || B < -H || A >= H || B >= H ? 0 : panels[(B + H) * TILES_SRC_SPAN + A + H];
 }
 
+/* Nebula 4's front plane belongs to the bridge, even over drawn
+ * ground. Locate a tread by its projected cell, not a ray through
+ * every height, which also catches the floor below the ramp. */
+static int bridge_place(const AreaSrc *a, int i) {
+	int x = i % a->tw * 8 + 4, y = i / a->tw * 8 + 4;
+	for (int k = 0; k < a->nsec[1]; ++k) {
+		const CoordCell *c = &a->sec[1][k];
+		if (c->type != 0x13 && c->type != 0x14) continue;
+		int px = area_px(a->tw, c->x + 4, c->y + 4);
+		int py = area_py(a->th, c->x, c->y) - c->z - c->height + 2;
+		if (abs(x - px) <= 8 && abs(y - py) <= 6) return LENT_RAMP;
+	}
+	return LENT_RAISED;
+}
+
 /* Where tile i of map a lies (LENT_*). */
-static int place(const AreaSrc *a, const uint8_t *panels, int i) {
+static int place(const AreaSrc *a, const uint8_t *panels, int i, int layer) {
+	if (a->stacked && layer) return bridge_place(a, i);
 	TileGrid g = { .tw = a->tw, .th = a->th, .ex = a->ex, .ey = a->ey };
 	int phase, A, B, own = 0, other = 0;
 	tile_class(&g, i % a->tw, i / a->tw, &phase, &A, &B);
@@ -88,7 +104,7 @@ static int place(const AreaSrc *a, const uint8_t *panels, int i) {
 	/* (floor at height z is drawn z pixels up: the tile's middle that much
 	 * lower on the ground) */
 	bool ramp = false;
-	for (int z = 0; z <= HIGHEST; z += 8) {
+	for (int z = 0; !a->stacked && z <= HIGHEST; z += 8) {
 		int u = i % a->tw * 8 + 4 - a->tw * 4, v = 2 * (i / a->tw * 8 + 4 + z - a->th * 4), X = (u - v) / 2, Y = (u + v) / 2;
 		if (area_src_walled_floor(a, X, Y) != 1) continue;
 		int h = area_src_height(a, X, Y);
@@ -119,11 +135,13 @@ uint32_t *lent_map(const AreaSrc *a, const uint8_t *panels, Lent *n) {
 			uint64_t key = picture(px, a->tw, i % a->tw, i / a->tw, false);
 			if (!key) continue;
 			bool used = held(seen, key, false), known = held(kinds, key, true);
+			n->plane[l]++;
+			n->plane_used[l] += used;
 			n->drawn++;
 			n->used += used;
 			n->kinds += !known;
 			n->kinds_used += !known && used;
-			if (panels && !known && !used) n->left[place(a, panels, i)]++;
+			if (panels && !known && !used) n->left[place(a, panels, i, l)]++;
 			/* (the tile's own pixels of this layer, where they show) */
 			for (int k = 0; !used && k < 64; ++k) {
 				size_t at = (size_t)(i / a->tw * 8 + k / 8) * a->tw * 8 + (size_t)(i % a->tw) * 8 + k % 8;

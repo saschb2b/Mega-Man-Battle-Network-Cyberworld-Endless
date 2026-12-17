@@ -1113,6 +1113,38 @@ def nightly_port(port, game):
     os.rename(game, os.path.join(port, 'cyberworld-nightly'))
 
 
+def nebula_crossing(out):
+    """#1149. Check each plane at its own coordinates, including both ramp mouths."""
+    from pathlib import Path
+    base = Path(out) / 'src_b22_90_14.txt'
+    if not base.exists():
+        return True
+
+    def panels(path):
+        *rows, origin = path.read_text().splitlines()
+        a, b, x, y = map(int, re.findall(r'-?\d+', origin))
+        return {(x + 16 + 32*(a-i), y + 16 + 32*(b+j))
+                for i, row in enumerate(rows) for j, c in enumerate(row) if c != '.'}
+
+    upper = base.with_name(base.stem + '_z64.txt')
+    if not upper.exists():
+        return False
+    ground, deck = panels(base), panels(upper)
+    if not {(244, -212), (52, 332)} <= ground or not {(404, -212), (52, 172)} <= deck:
+        return False
+    if not all((x, -52) in ground for x in range(-76, 213, 32)):
+        return False
+    todo, seen = [(404, -212)], set()
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in deck and (x, y) not in seen:
+            seen.add((x, y))
+            todo.extend(((x-32, y), (x+32, y), (x, y-32), (x, y+32)))
+    plates = {(x, y) for x, y in deck
+              if all((x+i, y+j) in deck for i in (-32, 0, 32) for j in (-32, 0, 32))}
+    return len(seen) == len(deck) == 59 and plates == {(404, -52), (-172, -276)} and not plates & ground
+
+
 def atlas(biomes='all', seeds='1', baseline=False):
     """Every area's generated layers, drawn headless, one PNG sheet per area."""
     out = os.path.join(ROOT, '.build', 'atlas')
@@ -1192,6 +1224,9 @@ def atlas(biomes='all', seeds='1', baseline=False):
           f'{len(over)} with a backdrop over their tiles')
     for l in flagged + mouths + over:
         print('  !', l)
+    if not nebula_crossing(out):
+        print("Nebula Area 4: check the z64 crossing, both plates, ramp mouths and lower path")
+        return 1
     return compare_baseline(report, write=baseline) or (1 if mouths or over else 0)
 
 

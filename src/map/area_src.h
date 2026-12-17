@@ -42,14 +42,15 @@ typedef struct {
 	uint8_t *hz;           /* HEIGHT_UNEVEN on ramps */
 	int hx0, hy0, hw, hh;  /* the cells hz covers */
 	int level;
+	bool stacked;          /* independent ground and bridge at the same world coordinates */
 	/* inside how many rings of walls each wall cell lies, odd on floor */
 	uint8_t *rings;
 	int rx0, ry0, rw, rh;
 	void *held;            /* a view made in place: what it moved aside (area_src_raise_in) */
-	/* its arrow lanes' panels, their middles in world units: from section
+	/* its arrow lanes' panels, their middles (X, Y, z on stacked maps): from section
 	 * 3's start cells (0x48 + d) along their way to the end cells (0x4C +
 	 * d) that close them (docs/rom/net-maps.md, Arrow panels) */
-	int16_t arrow[AREA_ARROWS][2];
+	int16_t arrow[AREA_ARROWS][3];
 	int narrows;
 } AreaSrc;
 

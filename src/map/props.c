@@ -622,6 +622,7 @@ bool props_learn_arrow(const AreaSrc *a, int d, PropStamp *out) {
 	for (int i = 0; a->sec[3] && i < a->nsec[3]; ++i) {
 		const CoordCell *c = &a->sec[3][i];
 		int A, B;
+		if (a->stacked && c->z != a->level) continue;
 		if (c->value != 0x4C + d || !arrow_panel(a, d, c, &A, &B)) continue;
 		/* the tiles whose middle lies on its diamond, at its floor's
 		 * height, drawn 4 below its edges: both layers */
@@ -635,7 +636,7 @@ bool props_learn_arrow(const AreaSrc *a, int d, PropStamp *out) {
 				if (tx < 0 || ty < 0 || tx >= a->tw || ty >= a->th || abs(mx) * 16 + abs(my) * 32 > 32 * 16 || out->ntiles >= 64) continue;
 				size_t t = (size_t)ty * a->tw + tx;
 				out->tiles[out->ntiles++] = (StairTile){ .px = (int16_t)(tx * 8 - ax), .py = (int16_t)(ty * 8 - ay),
-					.e0 = a->tile[0][t], .e1 = a->layers > 1 ? a->tile[1][t] : 0 };
+					.e0 = a->tile[0][t], .e1 = !a->stacked && a->layers > 1 ? a->tile[1][t] : 0 };
 			}
 		out->len = 1;
 		out->ok = out->ntiles > 0;

@@ -107,6 +107,25 @@ class MapUse(unittest.TestCase):
         self.assertFalse(map_use.scarce({}, sample))
         self.assertFalse(map_use.scarce(original, {k: v * 3 for k, v in original.items()}))
 
+    def test_bridge_does_not_count_as_ground(self):
+        atlas = self.directory
+        (atlas / 'report.txt').write_text('biome 0 layout -1 (test) depth 3 seed 8: signature plaza, coordinates 42\n')
+        (atlas / 'lent.txt').write_text('lent 0 map 90:1: both\nplanes 0 map 90:1: 0/4 ground, 4/4 bridge and ramps\n')
+        name = 'b00_l-1_d3_s8'
+        (atlas / f'cells_{name}.txt').write_text(' 10 ab\n')
+        front = Image.new('RGB', (16, 16), 'red')
+        front.save(atlas / f'{name}.png')
+        for tag in ('', '_z64'):
+            stem = 'b00_90_1' + tag
+            (atlas / f'src_{stem}.txt').write_text('ab\n' if tag else 'a\n')
+            front.save(atlas / f'src_{stem}.png')
+            (front if tag else Image.new('RGB', (16, 16), 'blue')).save(atlas / f'src1_{stem}.bmp')
+        sources, layers = map_use.read_atlas(atlas)
+        rows, _, _, _ = map_use.compare(atlas, 0, sources[0], layers[0])
+        matches = rows[0][3]
+        self.assertEqual(matches['90:1'][:2], ('0.0%', '0.0%'))
+        self.assertEqual(matches['90:1_z64'][:2], ('100.0%', '100.0%'))
+
     def test_compare_two_originals_with_one_layer(self):
         atlas = self.directory
         (atlas / 'report.txt').write_text(

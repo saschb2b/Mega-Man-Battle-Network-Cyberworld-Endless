@@ -55,7 +55,8 @@ static void learn_book(const AreaSrc *a, const TileStyle *style, bool split, Lea
 	if (split && a->layers == 2 && a->front && a->tile[1]) {
 		AreaSrc plane;
 		tl_plane_begin(a, &plane);
-		tiles_learn(&plane, a, style, book);
+		tiles_learn(&plane, a->stacked ? &plane : a, style, book);
+		book->deck = a->stacked && a->level;
 		seams_add(&L->seams, &plane, true);
 		tl_plane_end(a);
 	} else tiles_learn(a, a, style, book);
@@ -73,7 +74,7 @@ static void learn_view(AreaSrc *src, const AreaSrc *grid_of, int area, bool own,
 	/* (its own map's pads alone, TILES_PADS_ALONE: its other maps lend all) */
 	uint32_t styles = (own ? na->styles : na->styles & ~TILES_PADS_ALONE) | (netmap_whole_forced || (na->lay | netmap_rules_forced) & (LAY_WHOLE | LAY_PADS_WHOLE) ? TILES_WHOLE : 0);
 	TileStyle style = { styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, na->glass_edges };
-	bool split = own && na->split_floors;
+	bool split = src->stacked || (own && na->split_floors);
 	if (L->nbooks < MAX_BOOKS && aligned(grid_of, src)) learn_book(src, &style, split, L);
 	AreaSrc m;
 	if (!area_src_mirror_in(src, &m)) return;
@@ -101,7 +102,9 @@ static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, L
 	for (int i = 0; src->hz && i < src->hw * src->hh; ++i) count[src->hz[i]]++;
 	const NetAreaDef *na = net_area_def(area);
 	if (na->plate_layout || na->shape_leads) {
-		uint8_t *grid = tiles_src_panels(src, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
+		AreaSrc floor = *src;
+		if (src->stacked) floor.idx = src->idx0;
+		uint8_t *grid = tiles_src_panels(&floor, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
 		if (grid) {
 			layer_measure_plates(&L->plates[map], grid, TILES_SRC_SPAN);
 			if ((na->styles & TILES_BRANCHES) == TILES_BRANCHES)
@@ -471,7 +474,8 @@ bool nm_learn(int area, Learned *L) {
 	 * fields are green; an Undernet map's raised grey court), which fit some
 	 * joins and dead ends better than the area's own tiles and stand out
 	 * there, unless the area takes those colours too */
-	for (int k = own; k < L->nbooks; ++k) tiles_other_colours(&L->book[k], seen, !(na->styles & TILES_MORE_COLOURS));
+	for (int k = own; k < L->nbooks; ++k)
+		if (!L->book[k].deck) tiles_other_colours(&L->book[k], seen, !(na->styles & TILES_MORE_COLOURS));
 	settle(L);
 	if (emu_debug_on()) learn_report(area, L);
 	return true;
@@ -495,6 +499,30 @@ void nm_kit_stairs(const Learned *L, LayerKit *kit) {
 			kit->rise = t->rise;
 		}
 	kit->terraced = L->def->apart == NET_APART_PLATFORMS && kit->stair_narrow;
+}
+
+/* The layer's lead: one of the area's maps, by the layer's seed, whose
+ * books come before the others', so its looks win where two maps' tiles
+ * fit alike (the first book's panel, the first book's pair at the same
+ * distance: panels_lay.c, tiles_pick.c). An area's own map led every
+ * layer, and its layers all took the one look; now its own or one of those
+ * its definition allows (NetAreaDef.leads: the maps that as the lead drew
+ * its layers no worse, docs/world/level-design/lead-map.md). The books in
+ * that order into `led`, with the bridge books last. Return the ground count. */
+int netmap_lead_forced = -1;
+bool netmap_whole_forced;
+unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
+
+int nm_lead_books(const Learned *L, TileBook led[MAX_BOOKS], int *ndeck) {
+	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def->leads, may), nled = 0;
+	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
+	for (int pass = 0; pass < 2; ++pass)
+		for (int k = 0; k < L->nbooks; ++k)
+			if (!L->book[k].deck && (L->book_map[k] == lead) == !pass) led[nled++] = L->book[k];
+	*ndeck = 0;
+	for (int k = 0; k < L->nbooks; ++k)
+		if (L->book[k].deck) led[nled + (*ndeck)++] = L->book[k];
+	return nled;
 }
 
 int nm_leads(unsigned mask, int *may) {

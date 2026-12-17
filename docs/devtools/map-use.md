@@ -48,6 +48,16 @@ line in `lent.txt` gives two shares:
 - **different, used:** of the map's different tile pictures, how many a
   layer draws. This is the share of the map's art that reaches a run.
 
+For [Nebula Area 4](../world/level-design/nebula-tiles.md) the `planes`
+line gives the used and drawn tile counts for the ground and for the
+bridge with its ramps. The report compares the rear plane and ground
+grid in one column and the front plane and grid at 64 in another.
+The full map remains the preview. The unused tile overlay and distinct
+picture total cover the entire map. A repeated picture counts once in
+that total. The front plane’s unused tiles are classified by the
+projected treads before counting the rest as raised, even where a
+ground panel shares the screen position.
+
 ## Each generated layer beside its originals
 
 Run the [tile test](tile-test.md) and then compare its finished atlas.

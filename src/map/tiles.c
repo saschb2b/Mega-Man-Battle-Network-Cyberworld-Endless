@@ -133,6 +133,21 @@ static bool under_crossing(const Src *s, int A, int B) {
 	return ((s->styles | s->walk_styles) & 0x1FFFu) >> tl_style_at(a, px, py) & 1;
 }
 
+static bool on_surface(const Src *s, int X, int Y) {
+	const AreaSrc *a = s->a;
+	/* floor of another height is drawn elsewhere: learned in its own view */
+	int height = area_src_height(a, X, Y);
+	if (a->stacked && !a->level) {
+		if (height == HEIGHT_UNEVEN) return 0;
+	} else if (height != a->level) return 0;
+	/* nor is a hole in it, however much of the faces around hangs over it
+	 * (but for what the walls keep MegaMan off, on floor drawn whole) */
+	int rings = a->stacked && a->level ? 1 : area_src_rings(a, X, Y);
+	if (rings >= 0 && !(rings & 1) && !(s->inner_walls && rings >= 2)) return 0;
+	if (rings > 1 && s->styles & TILES_OUTER_FLOOR) return 0;
+	return true;
+}
+
 /* Whether panel (A, B) is floor of this view at all. */
 static bool panel_drawn(const Src *s, int A, int B) {
 	const AreaSrc *a = s->a;
@@ -141,13 +156,7 @@ static bool panel_drawn(const Src *s, int A, int B) {
 	/* (a Liberation map's board: its panels, area_src_board) */
 	int board = area_src_board(a, X, Y);
 	if (board >= 0) return board;
-	/* floor of another height is drawn elsewhere: learned in its own view */
-	if (a->hz && area_src_height(a, X, Y) != a->level) return 0;
-	/* nor is a hole in it, however much of the faces around hangs over it
-	 * (but for what the walls keep MegaMan off, on floor drawn whole) */
-	int rings = area_src_rings(a, X, Y);
-	if (rings >= 0 && !(rings & 1) && !(s->inner_walls && rings >= 2)) return 0;
-	if (rings > 1 && s->styles & TILES_OUTER_FLOOR) return 0;
+	if (!on_surface(s, X, Y)) return 0;
 	int px = area_px(a->tw, X, Y), py = area_py(a->th, X, Y);
 	int W = a->tw * 8, H = a->th * 8;
 	/* its middle and four points around it drawn: a panel, not the legs a
@@ -156,8 +165,12 @@ static bool panel_drawn(const Src *s, int A, int B) {
 	static const int probe[5][2] = { { 0, 0 }, { -12, 0 }, { 12, 0 }, { 0, -6 }, { 0, 6 } };
 	for (int k = 0; k < 5; ++k) {
 		int x = px + probe[k][0], y = py + probe[k][1];
-		if (x < 0 || y < 0 || x >= W || y >= H || !a->idx[(size_t)y * W + x]) return 0;
-		if (s->bg_in_map && !a->idx0[(size_t)y * W + x]) return 0;
+		if (x < 0 || y < 0 || x >= W || y >= H) return 0;
+		size_t i = (size_t)y * W + x;
+		/* The foot of a ramp can complete an outer probe on its own
+		 * plane. The landing's centre must still be on the ground. */
+		if (!a->idx[i] && !(k && a->stacked && !a->level && a->front[i])) return 0;
+		if (s->bg_in_map && !a->idx0[i]) return 0;
 	}
 	return 1;
 }
@@ -185,7 +198,9 @@ static int measure_panel(const Src *s, int A, int B) {
 		/* (where the area names hues, a panel of another is neither:
 		 * Nebula Area's pale arrows on its paths) */
 		unsigned hues = (s->styles | s->walk_styles) & 0x1FFFu;
-		if (hues) {
+		/* The bridge has its own palette, including pale stones. Arrow
+		 * panels are excluded by their triggers in learn_tile. */
+		if (hues && !(s->a->stacked && s->a->level)) {
 			const AreaSrc *a = s->a;
 			int X = a->ex + 16 + 32 * A, Y = a->ey + 16 + 32 * B;
 			int st = tl_style_at(a, area_px(a->tw, X, Y), area_py(a->th, X, Y));

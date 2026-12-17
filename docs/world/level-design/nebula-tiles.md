@@ -29,6 +29,34 @@ Looked at by eye beside the atlas's six layers:
   joined to a plate at the middle of its side.
 - No floor wider than a path but the plates.
 
+## Nebula Area 4’s crossing (#1149)
+
+The [height records](../../rom/net-maps.md) give the pink crossing a
+surface at 64. Reading its lower bound as the surface sampled the map
+32 pixels too low. The old grid at 32 showed 13 panels. The grid at 64
+has 59 connected panels, including both 3 × 3 plates. The plate at
+(404, −52) leads onto the conveyor. The one at (−172, −276) is on
+the branch beyond the junction. The two ramps rise from (244, −212)
+and (52, 332) to landings at (404, −212) and (52, 172).
+
+The lower path and bridge share world coordinates, including (52, −52).
+The ground flood uses the low walls and closes each ramp mouth for the
+flood alone. The bridge follows the height cells. Each view reads its
+own tile plane. A landing can have its outer corner on the ramp plane.
+Arrow triggers exclude conveyor tiles on their own level. Only the
+ground contributes to the plate survey below.
+
+The bridge has its own tile choices, including the pale stones and
+white corners that the ground palette would discard. A generated
+[raised room or terrace](heights.md) already leaves room for its
+projection. The picker draws it separately and places the stair over
+the join. The generated layout still decides where paths and rooms go.
+
+Run `python3 build.py atlas a3 2` for the two grids and their
+[coverage](../../devtools/map-use.md). The `nebula-bridge` scenario
+climbs the first ramp on seed 3 at depth 3, crosses the pink path past
+the Mystery Data and takes the second ramp back to ground level.
+
 ## The breaks it showed
 
 Its plates were learned in their pads' look, so a room of the layout that is

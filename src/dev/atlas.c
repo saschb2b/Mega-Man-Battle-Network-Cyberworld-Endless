@@ -27,7 +27,7 @@
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
-#include "tiles.h"
+#include "tiles_learn.h"
 #include "voids.h"
 #include "xbackdrop.h"
 
@@ -343,9 +343,11 @@ static void source_view(const char *dir, const NetAreaDef *na, int biome, int gr
 	char path[600], tag[16] = "";
 	if (v->level) snprintf(tag, sizeof tag, "_z%d", v->level);
 	snprintf(path, sizeof path, "%s/src_b%02d_%02x_%d%s.txt", dir, biome, group, number, tag);
+	AreaSrc plane;
+	if (v->stacked) tl_plane_begin(v, &plane);
 	FILE *f = fopen(path, "w");
 	if (f) {
-		tiles_src_text(v, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, f);
+		tiles_src_text(v->stacked ? &plane : v, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map, f);
 		fclose(f);
 	}
 	/* (... and as its roads are learned, netmap_learn.c) */
@@ -360,13 +362,15 @@ static void source_view(const char *dir, const NetAreaDef *na, int biome, int gr
 	}
 	int W = v->tw * 8, H = v->th * 8;
 	uint32_t *pic = malloc((size_t)W * H * sizeof *pic);
+	if (v->stacked) tl_plane_end(v);
 	if (!pic) return;
-	for (int i = 0; i < W * H; ++i) pic[i] = v->idx[i] ? area_src_px(v, (size_t)i) : VOID_ARGB;
+	for (int i = 0; i < W * H; ++i) pic[i] = v->idx[i] && (!v->stacked || !v->level || v->front[i]) ? area_src_px(v, (size_t)i) : VOID_ARGB;
 	snprintf(path, sizeof path, "%s/src_b%02d_%02x_%d%s.bmp", dir, biome, group, number, tag);
 	save_bmp(path, pic, W, H);
 	/* (and its first layer alone: what the tiles are learned from where the
 	 * second sets something over the floor) */
-	for (int i = 0; i < W * H; ++i) pic[i] = v->idx0[i] ? area_src_px0(v, (size_t)i) : VOID_ARGB;
+	if (!v->stacked || !v->level)
+		for (int i = 0; i < W * H; ++i) pic[i] = v->idx0[i] ? area_src_px0(v, (size_t)i) : VOID_ARGB;
 	snprintf(path, sizeof path, "%s/src1_b%02d_%02x_%d%s.bmp", dir, biome, group, number, tag);
 	save_bmp(path, pic, W, H);
 	free(pic);
@@ -559,7 +563,9 @@ static void lent_maps(const char *dir, int area) {
 		AreaSrc a;
 		Lent n;
 		if (!area_src_load_as(na->xrom, group, number, na->recolour, &a)) continue;
-		uint8_t *panels = tiles_src_panels(&a, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
+		AreaSrc floor = a;
+		if (a.stacked) floor.idx = a.idx0;
+		uint8_t *panels = tiles_src_panels(&floor, na->styles, na->walk_styles, na->skip_styles, na->joint_hues, na->bg_in_map);
 		uint32_t *px = lent_map(&a, panels, &n);
 		free(panels);
 		char path[600];
@@ -569,6 +575,8 @@ static void lent_maps(const char *dir, int area) {
 		fprintf(report, "lent %2d map %02x:%d: %d tiles drawn, %d as a layer draws one (%.1f%%); %d different, %d of them used (%.1f%%); left on its floor %d, on its pads %d, on other floor %d, on raised floor %d, on ramps %d, beside its floor %d, beside other floor %d, away %d\n",
 			area, group, number, n.drawn, n.used, 100.0 * n.used / (n.drawn ? n.drawn : 1), n.kinds, n.kinds_used, 100.0 * n.kinds_used / (n.kinds ? n.kinds : 1),
 			n.left[LENT_OWN], n.left[LENT_PAD], n.left[LENT_OTHER], n.left[LENT_RAISED], n.left[LENT_RAMP], n.left[LENT_BY_OWN], n.left[LENT_BY_OTHER], n.left[LENT_AWAY]);
+		if (a.stacked) fprintf(report, "planes %2d map %02x:%d: %d/%d ground, %d/%d bridge and ramps\n",
+			area, group, number, n.plane_used[0], n.plane[0], n.plane_used[1], n.plane[1]);
 		free(px);
 		area_src_free(&a);
 	}

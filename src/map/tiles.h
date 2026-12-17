@@ -104,11 +104,11 @@ typedef struct TileBook {
 	int pa, pb;
 	/* ... where it has no period: per phase, its pairs whose look keeps to
 	 * the plain one's along the tile's edges (a light or a crack inside the
-	 * tile), with how often the original draws each, to scatter as it
-	 * does (Mr. Weather Comp's solar panels' lights) */
+	 * tile), weighted by frequency (Mr. Weather Comp's solar lights) */
 	TileCand *vary;
 	uint32_t *vary_weight;
 	int vary_first[65];
+	bool deck;                          /* lends only to raised floor */
 	TilePanels panels;                  /* its panels whole */
 } TileBook;
 
