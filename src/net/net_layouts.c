@@ -391,6 +391,7 @@ static void route(int biome, int size, bool slabs, int sig, const PlateProfile *
 	if (want) spurs(want, 1, 3, plates);
 	if (hubs) hub_docks(plates);
 	else stubs(slabs ? 2 : 3 + 2 * size, plates != NULL);
+	if (layer.streets) street_open();
 }
 
 /* A rung enters a street at a crossing or a square at its centre.
@@ -430,6 +431,10 @@ static void field(int biome, int size, int sig, const PlateProfile *town) {
 	}
 	/* boardwalks two cells off some sides, their teeth pointing out */
 	int first = rng_range(0, 3), sides = slab ? 0 : 2 + rng_range(0, 1);
+	/* Where no boardwalk joins the open tips, continue the street beside
+	 * the squares straight across the side boardwalks to its own pads. */
+	int tips = layer.street_step > 0 ? DIR_S : DIR_N;
+	bool through = made >= 0 && sig == SIG_FIELD && (tips + 4 - first) % 4 >= sides;
 	for (int k = 0; k < sides; ++k) {
 		int d = (first + k) % 4;   /* the side's outward direction */
 		int along = (d == DIR_E || d == DIR_W) ? DIR_S : DIR_E;
@@ -446,13 +451,18 @@ static void field(int biome, int size, int sig, const PlateProfile *town) {
 		 * MegaMan over the lane) */
 		for (int r = 0; r < 2; ++r) {
 			int t = rng_range(2, len - 3), back = (d + 2) % 4, s = 1;
-			if (made >= 0) { street_rung(sx, sy, back, along, len, t); continue; }
+			if (made >= 0) {
+				if (through && !r && along == DIR_S) t = layer.street_y - sy;
+				street_rung(sx, sy, back, along, len, t);
+				continue;
+			}
 			int rx = sx + dir_dx[along] * t, ry = sy + dir_dy[along] * t;
 			for (; s <= 3 && !floor_at(rx + dir_dx[back] * s, ry + dir_dy[back] * s); ++s) put(rx + dir_dx[back] * s, ry + dir_dy[back] * s);
 			for (int e = -1; e <= 1 && s <= 3; e += 2) put(rx + dir_dx[back] * s + dir_dx[along] * e, ry + dir_dy[back] * s + dir_dy[along] * e);
 		}
 	}
-	spurs(5 + size, 2, 4, town);
+	int pads = through ? street_pads(4) : 0;
+	spurs(5 + size - pads, 2, 4, town);
 	stubs(2, false);
 }
 

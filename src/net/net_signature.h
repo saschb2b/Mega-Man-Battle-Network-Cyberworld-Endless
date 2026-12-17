@@ -43,6 +43,10 @@ int sig_carve(int sig, int biome, int x, int y, int w, int h);
 
 /* Parallel streets beside two three-by-three squares. */
 int sig_streets(int sig, int x, int y, int w, int h, int span);
+/* Extend a field street to pads where they fit. Return the number placed. */
+int street_pads(int len);
+/* Restore the gaps after the route has joined its rooms. */
+void street_open(void);
 
 /* Its seven- or eleven-wide ring built of plates on one-panel links. */
 int sig_plate_ring(int x, int y, int side);

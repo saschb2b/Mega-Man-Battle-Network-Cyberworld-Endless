@@ -187,13 +187,57 @@ int sig_streets(int sig, int x, int y, int w, int h, int span) {
 	if (both && !(h & 1)) --h;
 	if (both || !flip) street_end(x, y + 1, width, 1, lagoon);
 	if (both || flip) street_end(x, y + h - 2, width, -1, lagoon);
-	int rows = h - (both ? 8 : 4);
-	for (int j = 0; j < rows; ++j)
+	layer.street_y = y + (flip ? h - 5 : 4);
+	layer.street_step = flip ? -1 : 1;
+	layer.street_rows = h - (both ? 8 : 4);
+	for (int j = 0; j < layer.street_rows; ++j)
 		for (int i = 0; i < width; ++i)
-			if (!(j & 1) || (i & 1)) put(x + i, y + (flip ? h - 5 - j : j + 4));
+			if (!(j & 1) || (i & 1)) put(x + i, layer.street_y + j * layer.street_step);
 	layer.sig_room = add_room(x, y, width, h, ROOM_FIELD);
 	layer.streets = layer.sig_room >= 0;
 	return layer.sig_room;
+}
+
+/* Run one street straight through the boardwalks to the outer pads. */
+int street_pads(int len) {
+	const Room *r = &layer.rooms[layer.sig_room];
+	int n = 0, y = layer.street_y;
+	for (int side = 0; side < 2; ++side) {
+		int d = side ? DIR_E : DIR_W, dx = dir_dx[d];
+		int x = side ? r->x + r->w - 1 : r->x;
+		while (floor_at(x + dx, y)) x += dx;
+		if (pad_spur(x, y, d, len) >= 0) ++n;
+	}
+	return n;
+}
+
+/* Around an open end a bridge can line up with the outermost lane
+ * without forcing a turn in the middle of a crossing. */
+static void street_turn(int x, int y, int dx, int j) {
+	if (!floor_at(x, y)) return;
+	int dy = layer.street_step;
+	if (j + 3 == layer.street_rows && floor_at(x + dx, y) && !floor_at(x, y - 1) && !floor_at(x, y + 1) &&
+		box_free(x + dx, y + (dy > 0 ? 1 : -3), 1, 3, 0) && box_free(x - (dx > 0 ? 2 : 0), y + 3 * dy, 3, 1, 0)) {
+		carve_void(x, y, 1, 1);
+		bridge_l(x + dx, y, x - 2 * dx, y + 3 * dy, false);
+	} else put(x, y - dy);
+}
+
+/* A route can bend along the edge or between two parallel streets.
+ * After the branches are in place, reopen the gaps. Move each bridge
+ * that came in at a gap one panel over on the outside of the room. */
+void street_open(void) {
+	const Room *r = &layer.rooms[layer.sig_room];
+	for (int j = 1; j < layer.street_rows; j += 2)
+		for (int i = 0; i < r->w; i += 2) {
+			int x = r->x + i, y = layer.street_y + j * layer.street_step;
+			if (!floor_at(x, y)) continue;
+			if (!i) street_turn(x - 1, y, -1, j);
+			if (i == r->w - 1) street_turn(x + 1, y, 1, j);
+			if (y == r->y && floor_at(x, y - 1)) put(x + (i ? -1 : 1), y - 1);
+			if (y == r->y + r->h - 1 && floor_at(x, y + 1)) put(x + (i ? -1 : 1), y + 1);
+			carve_void(x, y, 1, 1);
+		}
 }
 
 int sig_carve(int sig, int biome, int x, int y, int w, int h) {
