@@ -3440,6 +3440,40 @@ static void test_plate_measure(void) {
 	CHECK(p.centres == 1 && !p.plates && !p.runs[0] && !p.runs[1], "plate: a corner filled in");
 }
 
+/* A lead with a row of three, then the same lead with the last
+ * link broken. Check the layouts before the way widens any links. */
+static void test_robot_strings(void) {
+	uint8_t g[17][17] = { { 0 } };
+	for (int x = 3; x <= 13; ++x) {
+		g[8][x] = 1;
+		if (x != 6 && x != 10) g[7][x] = g[9][x] = 1;
+	}
+	PlateProfile row, pair;
+	layer_measure_plates(&row, g[0], 17);
+	g[8][10] = 0;
+	layer_measure_plates(&pair, g[0], 17);
+	CHECK(row.linked == 3 && row.straight == 1 && pair.linked == 2 && !pair.straight, "robot: broken row");
+	for (int l = 0; l < LAYOUT_COUNT; ++l) {
+		if (!layout_weight(BIOME_ROBOT_COMP, l)) continue;
+		int lines[2] = { 0 };
+		for (int k = 0; k < 2; ++k)
+			for (uint32_t seed = 1; seed <= 20; ++seed) {
+				memset(&layer, 0, sizeof layer);
+				layer.biome = BIOME_ROBOT_COMP;
+				rng_seed(seed);
+				layout_build(l, BIOME_ROBOT_COMP, 0, SIG_NONE, k ? &row : &pair);
+				PlateProfile p;
+				layer_measure_plates(&p, layer.cell[0], MAP_W);
+				lines[k] += p.straight > 0;
+				uint8_t seen[MAP_H][MAP_W];
+				reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, seen);
+				for (int i = 0; i < layer.nrooms; ++i)
+					CHECK(seen[layer.rooms[i].ay][layer.rooms[i].ax], "robot: lost room in %s", layout_names[l]);
+			}
+		CHECK(lines[1] > lines[0], "robot: lead lost its rows in %s", layout_names[l]);
+	}
+}
+
 /* Original panels are stored with B running down the array. Count
  * only complete pairs, with a crossing every other panel. */
 static void test_streets(void) {
@@ -10056,6 +10090,7 @@ int main(int argc, char **argv) {
 	test_bracket_draw();
 	test_layouts_build();
 	test_plate_measure();
+	test_robot_strings();
 	test_streets();
 	test_street_layouts();
 	test_seaside();

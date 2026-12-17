@@ -81,6 +81,14 @@ class MapUse(unittest.TestCase):
         path.write_text('aaabaaa\naaabaaa\naaa.aaa\n')
         self.assertEqual(map_use.square_links(path, True), (0, 0))
 
+    def test_square_strings(self):
+        path = self.directory / 'strings.txt'
+        pair = ['aaa.aaa', 'aaabaaa', 'aaa.aaa']
+        path.write_text('\n'.join(row + '...' + row for row in pair))
+        self.assertEqual(map_use.square_strings(map_use.square_graph(path, True)[1]), [2, 2])
+        path.write_text('\n'.join(pair + ['.b...b.'] + pair))
+        self.assertEqual(map_use.square_strings(map_use.square_graph(path, True)[1]), [4])
+
     def test_hub_sides(self):
         path = self.directory / 'sides.txt'
         path.write_text('.PPP.PPP.\nbPPPbPPPb\n.PPP.PPP.\n......b..\n.....bb..\n')

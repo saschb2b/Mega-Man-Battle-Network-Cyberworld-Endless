@@ -46,6 +46,10 @@ void hub_docks(const PlateProfile *p);
 /* A bridge of `len` from (x, y) in direction d, ending in a 3x3 pad (a
  * room of kind ROOM_PAD); the pad's index or -1 when there is no room. */
 int pad_spur(int x, int y, int d, int len);
+/* Spend up to want spurs extending an existing square. */
+int pad_string(int room, int first, int want);
+/* Use a lattice platform and both its layout's spurs for a row. */
+bool cross_string(void);
 /* Teeth: 1-cell stubs off a straight run, every other cell. */
 void teeth(int x, int y, int d, int len, int side);
 

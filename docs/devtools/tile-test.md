@@ -956,6 +956,21 @@ more nicks. Route seed 9360 gained 18 breaks and 29 nicks, route
 17279 gained 15 nicks and crosses 17279 gained eight seams. No
 other area changed its coordinates or counts.
 
+### Robot Control strings, 17 December 2026
+
+A single-panel link meets a white arc. At a two-panel crossing, or
+where a narrow path meets a full-width join on the same square, leave
+the underlying white platform visible. A closed teal rim across the
+crossing made it look blocked. Run 7 at depth 2 with `--net-biome 11`
+shows both arcs on the middle square at panel (21, 24). Check the
+[connected groups](map-use.md) on the atlas and compare route 48955
+and crosses 72712 with their seam views. Crosses 17279 shows a wide join.
+
+Against fe42069eb over `atlas 11 30`, breaks fell from 10,028 to
+9,190, nicks from 7,668 to 7,265 and seams from 5,030 to 5,025.
+No floor holes remained. The six baseline layers stayed within
+tolerance without changing their reference counts.
+
 ## The seams, and what was tried against them
 
 The seams are counted only where a tile is partly drawn: two whole tiles
