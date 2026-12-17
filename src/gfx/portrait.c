@@ -1,6 +1,8 @@
 /* Full-colour, scaled portraits with a stable centre across poses. */
 #include "gfx.h"
 
+#include <stdlib.h>
+
 #include "bn6_families.h"
 #include "data.h"
 #include "platform.h"
@@ -67,9 +69,47 @@ static SDL_Rect ink_bounds(const CachedFrame *c) {
 	return (SDL_Rect){ c->ox + l, c->oy + t, r - l + 1, b - t + 1 };
 }
 
+SDL_Texture *sprite_variant_texture(const uint32_t *px, int w, int h, bool half, bool flip) {
+	int dw = half ? w / 2 : w, dh = half ? h / 2 : h;
+	if (dw < 1 || dh < 1) return NULL;
+	uint32_t *out = malloc((size_t)dw * (size_t)dh * 4);
+	if (!out) return NULL;
+	for (int y = 0; y < dh; ++y) {
+		const uint32_t *src = px + (half ? y * 2 : y) * w;
+		uint32_t *dst = out + y * dw;
+		for (int x = 0; x < dw; ++x) {
+			int sx = half ? x * 2 : x;
+			dst[flip ? dw - 1 - x : x] = src[sx];
+		}
+	}
+	SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(out, dw, dh, 32, dw * 4, SDL_PIXELFORMAT_ARGB8888);
+	SDL_Texture *tex = surf ? SDL_CreateTextureFromSurface(P.renderer, surf) : NULL;
+	if (tex) SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+	if (surf) SDL_FreeSurface(surf);
+	free(out);
+	return tex;
+}
+
+void sprite_draw_mosaic(SDL_Texture *tex, int w, SDL_Rect dst, bool flip, int n) {
+	int x0 = dst.x - ((dst.x - P.core_x) % n + n) % n;
+	int y0 = dst.y - ((dst.y - P.core_y) % n + n) % n;
+	for (int by = y0; by < dst.y + dst.h; by += n) {
+		int sy = by - dst.y;
+		if (sy < 0) continue;
+		for (int bx = x0; bx < dst.x + dst.w; bx += n) {
+			int sx = bx - dst.x;
+			if (sx < 0) continue;
+			SDL_Rect src = { flip ? w - 1 - sx : sx, sy, 1, 1 }, d = { bx, by, n, n };
+			SDL_RenderCopy(P.renderer, tex, &src, &d);
+		}
+	}
+}
+
 static SDL_Rect bounds(Sprite *spr, int pose) {
 	CachedFrame *c = gfx_frame_part(spr, pose, 0, 0, RAW_PART);
-	return c && c->raw ? ink_bounds(c) : (SDL_Rect){ 0 };
+	if (!c || !c->raw) return (SDL_Rect){ 0 };
+	if (!c->has_ink) { c->ink = ink_bounds(c); c->has_ink = true; }
+	return c->ink;
 }
 
 static void paint(const Anim *a, SDL_Rect box, SDL_Point at, int size, int pal, int alpha, int part) {

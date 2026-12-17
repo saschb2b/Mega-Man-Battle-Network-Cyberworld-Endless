@@ -44,15 +44,15 @@ static int map_y(const MapView *m, int x, int y) {
 
 /* where the ray from MegaMan to (sx, sy) leaves the frame, pad pixels in */
 static bool map_edge(const MapView *m, int sx, int sy, int pad, int *ex, int *ey) {
-	double sx0 = map_x(m, m->mx, m->my), sy0 = map_y(m, m->mx, m->my);
-	double dx = sx - sx0, dy = sy - sy0, t = 1e9, hx = m->bw / 2.0 - pad, hy = m->bh / 2.0 - pad;
-	if (dx > 0) t = fmin(t, (m->ox + hx - sx0) / dx);
-	if (dx < 0) t = fmin(t, (m->ox - hx - sx0) / dx);
-	if (dy > 0) t = fmin(t, (m->oy + hy - sy0) / dy);
-	if (dy < 0) t = fmin(t, (m->oy - hy - sy0) / dy);
-	if (!(t > 0 && t < 1e8)) return false;
-	*ex = (int)lround(sx0 + dx * t);
-	*ey = (int)lround(sy0 + dy * t);
+	float sx0 = (float)map_x(m, m->mx, m->my), sy0 = (float)map_y(m, m->mx, m->my);
+	float dx = (float)sx - sx0, dy = (float)sy - sy0, t = 1e9f, hx = m->bw * 0.5f - (float)pad, hy = m->bh * 0.5f - (float)pad;
+	if (dx > 0) t = fminf(t, ((float)m->ox + hx - sx0) / dx);
+	if (dx < 0) t = fminf(t, ((float)m->ox - hx - sx0) / dx);
+	if (dy > 0) t = fminf(t, ((float)m->oy + hy - sy0) / dy);
+	if (dy < 0) t = fminf(t, ((float)m->oy - hy - sy0) / dy);
+	if (!(t > 0 && t < 1e8f)) return false;
+	*ex = (int)lroundf(sx0 + dx * t);
+	*ey = (int)lroundf(sy0 + dy * t);
 	return true;
 }
 

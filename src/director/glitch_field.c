@@ -165,8 +165,12 @@ static uint32_t pulse(const GlitchField *f, uint32_t c, int x, int y) {
 		if (r < 47 && (arc & 31) < 22) return mix(c, PINK, 16);
 		if (r > 49 && (arc & 31) < 5) return mix(c, ICE, 16);
 	}
+#if HEART_REACH != 448
+#error update pulse/echo reciprocal constants for HEART_REACH
+#endif
+
 	if (t < 44) {
-		unsigned w = (44 - t) * (unsigned)(HEART_REACH - r) / (44 * HEART_REACH / 16);
+		unsigned w = ((44u - t) * (unsigned)(HEART_REACH - r) * 6809u) >> 23;
 		c = mix(c, t < 4 ? ICE : t < 14 ? CYAN : PINK, w);
 	}
 	return c;
@@ -187,7 +191,7 @@ static uint32_t echo(const GlitchField *f, uint32_t c, int x, int y) {
 	int r = abs(x) + 2 * abs(y);
 	unsigned t = (f->tick * 2 - (unsigned)r) & 255;
 	if (r > HEART_REACH || t >= 26 || ((x + y) & 31) < 8) return c;
-	unsigned w = (26 - t) * (unsigned)(HEART_REACH - r) / (26 * HEART_REACH / 8);
+	unsigned w = ((26u - t) * (unsigned)(HEART_REACH - r) * 11523u) >> 24;
 	return mix(c, t < 3 ? CYAN : BLUE, w);
 }
 
@@ -225,6 +229,7 @@ static void draw_span(const Line *line, const Cut *cut, int x0, int x1) {
 	int dy = line->y - f->sy, v = line->y + f->y;
 	const uint32_t *colours = !line->lut && f->colours && cut->look >= 0 ? f->colours + 256 * cut->look : NULL;
 	int aligned = f->x + line->x0 + (f->n ? 4 * f->looks->tw : 0);
+	unsigned floor_dark = (unsigned)f->strength / 17u;
 	for (int x = x0; x < x1;) {
 		int at = (aligned + x) & 7, stop = x + 8 - at;
 		if (stop > x1) stop = x1;
@@ -242,7 +247,7 @@ static void draw_span(const Line *line, const Cut *cut, int x0, int x1) {
 				uint32_t *p = line->sky ? line->sky + x : line->map + x;
 				*p = stream(f, echo(f, sky(&line->trail, *p, dx), dx, dy), dx, dy);
 			} else if (part == 1) {
-				uint32_t c = mix(line->map[x], INK, (unsigned)f->strength / 17);
+				uint32_t c = mix(line->map[x], INK, floor_dark);
 				if (dx >= cut->left && dx <= cut->right) c = through(c, paint[at], v, f->turn && (dy & 8));
 				c = pulse(f, seam(c, cut, dx, dy), dx, dy);
 				line->map[x] = stream(f, c, dx, dy);

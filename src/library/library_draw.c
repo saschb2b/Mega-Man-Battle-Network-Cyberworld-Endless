@@ -114,13 +114,25 @@ static void card_contacts(int x, int y) {
 	fill_rect(x + 7, y + 123, 66, 1, card_line);
 	fill_rect(x + 6, y + 124, 1, 9, card_line);
 	fill_rect(x + 73, y + 124, 1, 8, card_lit);
-	for (int r = 0; r < 9; ++r)
-		for (int c = 0; c < 66; ++c) {
-			bool light = c % 4 < 2;
-			SDL_Color px = !light ? dark : r == 0 || c == 0 ? first : r >= 6 || (r == 5 && c % 4 == 0) ? card_lit : gold;
-			if (c == 1 && r >= 1 && r <= 5) px = gold;
-			fill_rect(x + 7 + c, y + 124 + r, 1, 1, px);
+	SDL_Rect rd[20], rf[36], rg[36], rl[36];
+	int nd = 0, nf = 0, ng = 0, nl = 0;
+	for (int c = 0; c < 66; ++c) {
+		int cx = x + 7 + c;
+		if ((c & 3) >= 2) {
+			if ((c & 3) == 2) rd[nd++] = (SDL_Rect){ cx, y + 124, c + 1 < 66 ? 2 : 1, 9 };
+		} else if (c == 0) {
+			rf[nf++] = (SDL_Rect){ cx, y + 124, 1, 9 };
+		} else {
+			int gh = (c & 3) == 0 ? 4 : 5;
+			rf[nf++] = (SDL_Rect){ cx, y + 124, 1, 1 };
+			rg[ng++] = (SDL_Rect){ cx, y + 125, 1, gh };
+			rl[nl++] = (SDL_Rect){ cx, y + 125 + gh, 1, 8 - gh };
 		}
+	}
+	fill_rects(rd, nd, dark);
+	fill_rects(rf, nf, first);
+	fill_rects(rg, ng, gold);
+	fill_rects(rl, nl, card_lit);
 }
 
 /* the dark block at its head: the picture's frame, and under the picture the element's icon and the power (chip 0: the frame alone) */
@@ -220,11 +232,18 @@ SDL_Rect library_row_rect(int i) { return (SDL_Rect){ FIELD_X, ROW_Y - 1 + i * R
 
 SDL_Rect library_turn_rect(int right) { return (SDL_Rect){ right ? W - 20 : CARD_X + CARD_W, 16, 20, 16 }; }
 
-/* a picture of `n` rows from (x, y): each letter of a row a colour of `pal` ('a' its first), '.' none */
-static void marks(int x, int y, const char *const *rows, int n, const SDL_Color *pal) {
+/* a picture of `n` rows from (x, y): each letter of a row a colour of `pal` ('a' its first, at most 5), '.' none */
+static void marks(int x, int y, const char *const *rows, int n, const SDL_Color *pal, int colours) {
+	SDL_Rect by[5][64];
+	int count[5] = { 0 };
 	for (int r = 0; r < n; ++r)
 		for (int c = 0; rows[r][c]; ++c)
-			if (rows[r][c] != '.') fill_rect(x + c, y + r, 1, 1, pal[rows[r][c] - 'a']);
+			if (rows[r][c] != '.') {
+				int ci = rows[r][c] - 'a';
+				if ((unsigned)ci < (unsigned)colours && count[ci] < 64)
+					by[ci][count[ci]++] = (SDL_Rect){ x + c, y + r, 1, 1 };
+			}
+	for (int ci = 0; ci < colours; ++ci) fill_rects(by[ci], count[ci], pal[ci]);
 }
 
 /* a chip's rarity as BN6's list shows it, from (x, y): its stars, four pixels apart with their shadows under them, the
@@ -234,11 +253,15 @@ static void stars(int x, int y, int rarity) {
 	static const SDL_Color pal[3] = { { 247, 255, 247, 255 }, { 255, 239, 115, 255 }, { 247, 198, 41, 255 } };
 	static const SDL_Color shadow = { 24, 66, 82, 255 }, dot = { 148, 231, 222, 255 };
 	static const SDL_Rect dark[5] = { { 4, 2, 2, 1 }, { 4, 3, 1, 1 }, { 2, 4, 1, 1 }, { 1, 5, 2, 1 }, { 4, 5, 2, 1 } };
+	SDL_Rect dots[5], sh[25];
+	int nd = 0, ns = 0;
 	for (int s = 0; s < 5; ++s)
-		if (s > rarity) fill_rect(x + s * 4 + 2, y + 2, 2, 2, dot);
-		else for (int k = 0; k < 5; ++k) fill_rect(x + s * 4 + dark[k].x, y + dark[k].y, dark[k].w, dark[k].h, shadow);
+		if (s > rarity) dots[nd++] = (SDL_Rect){ x + s * 4 + 2, y + 2, 2, 2 };
+		else for (int k = 0; k < 5; ++k) sh[ns++] = (SDL_Rect){ x + s * 4 + dark[k].x, y + dark[k].y, dark[k].w, dark[k].h };
+	fill_rects(dots, nd, dot);
+	fill_rects(sh, ns, shadow);
 	/* (the stars over the shadows, the left one last, as BN6 lays them) */
-	for (int s = rarity < 4 ? rarity : 4; s >= 0; --s) marks(x + s * 4, y, star, 5, pal);
+	for (int s = rarity < 4 ? rarity : 4; s >= 0; --s) marks(x + s * 4, y, star, 5, pal, 3);
 }
 
 /* BN6's Library's cursor from (x, y): the PET's orange arrow with its tail, stepping as KeyItem's (one pixel right,
@@ -247,7 +270,7 @@ static void cursor(int x, int y, int t) {
 	static const char *const rows[11] = { "aaaab", "accccb", "acccccb", "accccccb", "cdddccccb", "cdddccccde", "abbbcccdee", "acccccdee", "accccdee", "dddddee", "..eeee" };
 	static const SDL_Color pal[5] = { { 255, 247, 115, 255 }, { 255, 206, 24, 255 }, { 255, 173, 16, 255 }, { 214, 107, 0, 255 }, { 16, 82, 82, 255 } };
 	static const int step[3] = { 0, 1, 2 };
-	marks(x + step[t / 6 % 3], y, rows, 11, pal);
+	marks(x + step[t / 6 % 3], y, rows, 11, pal, 5);
 }
 
 /* a row from the picture's left at y: the cursor's arrow on the window's edge, the number, the chip's icon and name, its stars */
@@ -328,9 +351,15 @@ static void scroll_bar(int x, int y, int first, int shown, int n) {
 static void page_arrow(int x, int y, bool right) {
 	static const char *const rows[8] = { "abbbb", "accccb", "acccccb", "accccccd", "acccccde", "accccde", "cdddde", ".eeee" };
 	static const SDL_Color pal[5] = { { 247, 247, 247, 255 }, { 214, 255, 148, 255 }, { 156, 255, 57, 255 }, { 82, 222, 16, 255 }, { 16, 82, 82, 255 } };
+	SDL_Rect by[5][32];
+	int count[5] = { 0 };
 	for (int r = 0; r < 8; ++r)
 		for (int c = 0; rows[r][c]; ++c)
-			if (rows[r][c] != '.') fill_rect(right ? x + c : x + 7 - c, y + r, 1, 1, pal[rows[r][c] - 'a']);
+			if (rows[r][c] != '.') {
+				int ci = rows[r][c] - 'a';
+				by[ci][count[ci]++] = (SDL_Rect){ right ? x + c : x + 7 - c, y + r, 1, 1 };
+			}
+	for (int ci = 0; ci < 5; ++ci) fill_rects(by[ci], count[ci], pal[ci]);
 }
 
 static void list_panel(int x, int y, const LibraryView *v) {

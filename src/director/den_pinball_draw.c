@@ -35,11 +35,14 @@ static void wood(int x, int y, int dx, int dy) {
 }
 
 static void leaf(int x, int y, int dir, SDL_Color hi) {
+	SDL_Rect m[4], h[4];
 	for (int i = 0; i < 4; ++i) {
 		int u = x + dir * 2 * i;
-		fill_rect(u, y - i * 2, 3, 5, MOSS);
-		fill_rect(u, y - i * 2, 3, 2, hi);
+		m[i] = (SDL_Rect){ u, y - i * 2, 3, 5 };
+		h[i] = (SDL_Rect){ u + (i < 3 && dir < 0 ? 1 : 0), y - i * 2, i < 3 ? 2 : 3, 2 };
 	}
+	fill_rects(m, 4, MOSS);
+	fill_rects(h, 4, hi);
 }
 
 static void branch(int x, int y, int dir, int t) {
@@ -221,10 +224,12 @@ static void roots(const DenGame *g, int x, int y) {
 		strip(u + 3, v, 0, 32, 1, gloss);
 		if (open) look_vertical_arrow(u - 4, v + 17 - g->time / 3 % 16, false);
 	}
+	SDL_Rect sparks[11];
 	for (int j = 0; j < 11; ++j) {
 		int a = (g->time + j * 17) % 187;
-		fill_rect(u + abs(a % 20 - 10) - 5, y + PIN_AXIS - 24 - a, 2, 2, open ? SUN : LIME);
+		sparks[j] = (SDL_Rect){ u + abs(a % 20 - 10) - 5, y + PIN_AXIS - 24 - a, 2, 2 };
 	}
+	fill_rects(sparks, 11, open ? SUN : LIME);
 }
 
 /* The scales are inlaid in the wood. Each pan fills as the two
@@ -255,26 +260,43 @@ static void scales(const DenPinball *p, int x, int y) {
 
 static void field(const DenGame *g, int x, int y) {
 	const DenPinball *p = &g->pin;
+	int top = y + (int)p->scroll, bot = top + 160;
 	/* Full height in world space. A bright canopy, cool shade at
 	 * the roots and drifting motes give the climb a direction. */
-	for (int i = 0; i < 16; ++i)
-		fill_rect(x, y + 14 + i * 17, 240, 17, rgba(20 - i, 86 - i * 4, 62, 202));
+	for (int i = 0; i < 16; ++i) {
+		int v = y + 14 + i * 17;
+		if (v + 17 <= top || v >= bot) continue;
+		fill_rect(x, v, 240, 17, rgba(20 - i, 86 - i * 4, 62, 202));
+	}
 	roots(g, x, y);
 	scales(p, x, y);
+#if defined(__3DS__) || defined(__PSP__)
+	fill_rect(x + 46, y + 35, 148, PIN_RISE + 76, rgba(48, 212, 161, 24));
+	fill_rect(x + 58, y + 47, 124, PIN_RISE + 64, rgba(48, 212, 161, 32));
+#else
 	for (int i = 0; i < 8; ++i) {
 		int h = i * 3;
 		fill_rect(x + 46 + h, y + 35 + h, 148 - 2 * h, PIN_RISE + 76 - h, rgba(48, 212, 161, 8));
 	}
+#endif
 	for (int side = 0; side < 2; ++side) {
 		fill_rect(x + side * 205, y + 14, 35, PIN_RISE + 146, rgba(7, 29, 41, 207));
 		branch(x + 120, y, side ? -1 : 1, g->time);
 		spring(p, x, y, side);
 	}
-	for (int k = 0; k < 30; ++k) {
+	SDL_Rect motes[30];
+	int nm = 0;
+#if defined(__3DS__) || defined(__PSP__)
+	const int mstep = 2;
+#else
+	const int mstep = 1;
+#endif
+	for (int k = 0; k < 30; k += mstep) {
 		int t = (g->time / 2 + 19 * k) % (120 + PIN_RISE);
 		int u = x + 45 + k * 71 % 144, v = y + 31 + t;
-		fill_rect(u + abs(t % 27 - 13), v, 2, 1, rgba(212, 255, 126, 112));
+		if (v >= top && v < bot) motes[nm++] = (SDL_Rect){ u + abs(t % 27 - 13), v, 2, 1 };
 	}
+	fill_rects(motes, nm, rgba(212, 255, 126, 112));
 	gate(p, x, y, g->time);
 	for (int i = 0; i < PETALS; ++i) {
 		DenPinPoint pt = den_pin_flower(g, i);

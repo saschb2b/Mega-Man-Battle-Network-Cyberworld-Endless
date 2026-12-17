@@ -137,15 +137,25 @@ static void heat(const DenGame *g, int x, int y) {
 	fill_rect(x + 52, v - 10, 136, 21, INK);
 	fill_rect(x + 54, v - 8, 132, 17, COPPER);
 	fill_rect(x + 57, v - 6, 126, 13, INK);
-	for (int i = 0; i < 24; ++i)
-		fill_rect(x + 60 + 5 * i, v - 3, 4, 7, i < 8 ? LOOK_EDGE : i < 16 ? LOOK_ORANGE : CHERRY);
+	SDL_Rect g0[8], g1[8], g2[8];
+	for (int i = 0; i < 8; ++i) {
+		g0[i] = (SDL_Rect){ x + 60 + 5 * i, v - 3, 4, 7 };
+		g1[i] = (SDL_Rect){ x + 100 + 5 * i, v - 3, 4, 7 };
+		g2[i] = (SDL_Rect){ x + 140 + 5 * i, v - 3, 4, 7 };
+	}
+	fill_rects(g0, 8, LOOK_EDGE);
+	fill_rects(g1, 8, LOOK_ORANGE);
+	fill_rects(g2, 8, CHERRY);
 	fill_rect(u - r, v - 6, 2 * r + 1, 13, LOOK_GOLD);
 	fill_rect(u - r + 2, v - 4, 2 * r - 3, 9, rgba(121, 67, 45, 255));
 	for (int d = -1; d <= 1; d += 2) {
 		fill_rect(u + d * r - 1, v - 8, 3, 17, CREAM);
 		fill_rect(u + d * r - 2, v - 8, 5, 2, LOOK_PAGE);
 	}
-	for (int i = -r + 3; i < r - 3; i += 4) fill_rect(u + i, v - 3, 2, 7, LOOK_ORANGE);
+	SDL_Rect ticks[16];
+	int nt = 0;
+	for (int i = -r + 3; i < r - 3 && nt < 16; i += 4) ticks[nt++] = (SDL_Rect){ u + i, v - 3, 2, 7 };
+	fill_rects(ticks, nt, LOOK_ORANGE);
 	int needle = x + 60 + l->heat;
 	fill_rect(needle - 2, v - 8, 5, 17, INK);
 	fill_rect(needle - 1, v - 8, 3, 17, LOOK_PAGE);
@@ -162,10 +172,15 @@ static void heat(const DenGame *g, int x, int y) {
 
 static void kitchen(const DenGame *g, int x, int y) {
 	fill_rect(x, y + 14, 240, 146, rgba(120, 33, 39, 121));
+	SDL_Rect tc[4], tp[4], th[8];
 	for (int i = 0; i < 8; ++i) {
-		fill_rect(x + i * 30, y + 97, 30, 63, i & 1 ? CHERRY : COPPER);
-		fill_rect(x + i * 30, y + 97, 15, 63, rgba(255, 233, 147, 50));
+		if (i & 1) tc[i >> 1] = (SDL_Rect){ x + i * 30, y + 97, 30, 63 };
+		else tp[i >> 1] = (SDL_Rect){ x + i * 30, y + 97, 30, 63 };
+		th[i] = (SDL_Rect){ x + i * 30, y + 97, 15, 63 };
 	}
+	fill_rects(tp, 4, COPPER);
+	fill_rects(tc, 4, CHERRY);
+	fill_rects(th, 8, rgba(255, 233, 147, 50));
 	fill_rect(x, y + 98, 240, 16, rgba(255, 236, 166, 145));
 	fill_rect(x, y + 114, 240, 46, rgba(66, 17, 43, 166));
 	blackboard(g, x, y);
@@ -189,33 +204,77 @@ static void ring(int x, int y, int r, bool target) {
 	}
 }
 
+#if defined(__3DS__) || defined(__PSP__)
+/* Fold two sequential constant-colour alpha blends (dst <- a, then b) into one
+ * equivalent blend so 3DS/PSP avoids three full-screen software blend passes. */
+static SDL_Color fold_tint(SDL_Color a, SDL_Color b) {
+	int ia = 255 - b.a, out_a = b.a + (a.a * ia + 127) / 255;
+	if (!out_a) return (SDL_Color){ 0, 0, 0, 0 };
+	int r = (b.r * b.a * 255 + a.r * a.a * ia) / (out_a * 255);
+	int g = (b.g * b.a * 255 + a.g * a.a * ia) / (out_a * 255);
+	int bl = (b.b * b.a * 255 + a.b * a.a * ia) / (out_a * 255);
+	return rgba(r, g, bl, out_a);
+}
+#endif
+
 static void aquarium(const DenGame *g, int x, int y) {
 	int t = g->time;
+	SDL_Rect shafts[39], rivets[18], waves[18];
+	int ns = 0;
+#if defined(__3DS__) || defined(__PSP__)
+	SDL_Color base = fold_tint(rgba(7, 35, 101, 125), rgba(41, 234, 215, 8 * g->hits));
+	fill_rect(x, y + 14, 240, 1, base);
+	fill_rect(x, y + 158, 240, 2, base);
+#else
 	fill_rect(x, y + 14, 240, 146, rgba(7, 35, 101, 125));
-	fill_rect(x, y + 14, 240, 146, rgba(41, 234, 215, 8 * g->hits));
+	if (g->hits) fill_rect(x, y + 14, 240, 146, rgba(41, 234, 215, 8 * g->hits));
+#endif
 	for (int i = 0; i < 13; ++i) {
 		int v = y + 15 + i * 11;
-		fill_rect(x, v, 240, 11, rgba(0, 216, 255, 95 - i * 7));
+		SDL_Color band = rgba(0, 216, 255, 95 - i * 7);
+#if defined(__3DS__) || defined(__PSP__)
+		fill_rect(x, v, 240, 11, fold_tint(base, band));
+#else
+		fill_rect(x, v, 240, 11, band);
+#endif
 		for (int j = 0; j < 3; ++j) {
 			int u = x + 23 + j * 82 - i * 3 + abs(t / 4 % 48 - 24);
-			if (u >= x && u < x + 216) fill_rect(u, v, 7 + i, 11, rgba(169, 255, 239, 30));
+			if (u >= x && u < x + 216) shafts[ns++] = (SDL_Rect){ u, v, 7 + i, 11 };
 		}
 	}
+	fill_rects(shafts, ns, rgba(169, 255, 239, 30));
+#if defined(__3DS__) || defined(__PSP__)
+	SDL_Rect bub[14], glint[14];
+	int nb = 0;
+	for (int i = 0; i < 28; i += 2) {
+		int age = (t / 2 + i * 33) % 126, r = 1 + i % 3;
+		int u = x + 12 + i * 89 % 201 + abs(age % 24 - 12) / 2, v = y + 145 - age;
+		bub[nb] = (SDL_Rect){ u - r, v - r, r * 2, r * 2 };
+		glint[nb++] = (SDL_Rect){ u, v - 1, 1, 1 };
+	}
+	fill_rects(bub, nb, rgba(148, 237, 255, 120));
+	fill_rects(glint, nb, FOAM);
+#else
+	SDL_Rect glint[28];
 	for (int i = 0; i < 28; ++i) {
 		int age = (t / 2 + i * 33) % 126;
 		int u = x + 12 + i * 89 % 201 + abs(age % 24 - 12) / 2, v = y + 145 - age;
 		oval(u, v, 1 + i % 3, 1 + i % 3, rgba(148, 237, 255, 90));
-		fill_rect(u, v - 1, 1, 1, FOAM);
+		glint[i] = (SDL_Rect){ u, v - 1, 1, 1 };
 	}
+	fill_rects(glint, 28, FOAM);
+#endif
 	for (int side = 0; side < 2; ++side) {
 		int u = x + side * 232;
 		fill_rect(u, y + 14, 8, 146, SEA);
 		fill_rect(u + 2, y + 14, 3, 146, LOOK_EDGE);
-		for (int i = 0; i < 9; ++i) fill_rect(u, y + 20 + i * 16, 8, 3, LOOK_METAL_HI);
+		for (int i = 0; i < 9; ++i) rivets[side * 9 + i] = (SDL_Rect){ u, y + 20 + i * 16, 8, 3 };
 	}
+	fill_rects(rivets, 18, LOOK_METAL_HI);
 	fill_rect(x, y + 143, 240, 17, rgba(9, 47, 98, 207));
 	for (int k = 0; k < 18; ++k)
-		fill_rect(x + 2 + 37 * k % 217 + abs((t / 2 + k) % 18 - 9), y + 145 + k * 7 % 14, 10, 1, LOOK_EDGE_HI);
+		waves[k] = (SDL_Rect){ x + 2 + 37 * k % 217 + abs((t / 2 + k) % 18 - 9), y + 145 + k * 7 % 14, 10, 1 };
+	fill_rects(waves, 18, LOOK_EDGE_HI);
 }
 
 static void spray(const DenBounce *b, int x, int y) {

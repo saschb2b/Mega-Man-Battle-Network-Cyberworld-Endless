@@ -118,7 +118,7 @@ void glitch_layer_begin(void) {
 		}
 	arm_ends();
 	G.field.seed = run.layer_seed;
-#ifdef CW_GPSP
+#if defined(CW_GPSP) || defined(__3DS__)
 	G.field.sparse = true;
 #endif
 	G.next = roll(gap_lo[0], gap_hi[0]);

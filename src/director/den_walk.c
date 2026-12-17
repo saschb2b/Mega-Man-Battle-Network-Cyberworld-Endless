@@ -196,6 +196,15 @@ static bool shallows(const Resident *r, Point q) {
 	return r->ai == SCHOOL && (den_water(q.u, q.v) || den_land(q.u, q.v) == DEN_LAKE);
 }
 
+static int crowd_near(const Point *near, int nn, Point q) {
+	int cost = 0;
+	for (int k = 0; k < nn; ++k) {
+		int du = abs(q.u - near[k].u), dv = abs(q.v - near[k].v);
+		if (du < 35 && dv < 32) cost += (35 - du) * (32 - dv);
+	}
+	return cost;
+}
+
 static Point footfall(const Resident *r, Point p) {
 	Point best = r->pos;
 	/* Give a chasing pet the same right of way as a fan coming
@@ -205,12 +214,23 @@ static Point footfall(const Resident *r, Point p) {
 	/* Leave a crowded bank as soon as the swim is over. Otherwise
 	 * crowd avoidance can keep the fish out in the water forever. */
 	int weight = shallows(r, r->pos) && !den_roam(r->pos) ? 0 : priority ? 1 : 32;
-	int score = dist(best, r->to) + weight * crowd(r, best, p);
+	Point near[RESIDENTS + 1];
+	int nn = 0;
+	if (weight) {
+		if (abs(best.u - p.u) < 36 && abs(best.v - p.v) < 33) near[nn++] = p;
+		for (int k = 0; k < W.n; ++k) {
+			if (&W.pet[k] == r) continue;
+			Point a = W.pet[k].pos;
+			if (abs(best.u - a.u) < 36 && abs(best.v - a.v) < 33) near[nn++] = a;
+		}
+	}
+	int score = dist(best, r->to) + weight * crowd_near(near, nn, best);
 	for (int dy = -1; dy <= 1; ++dy) {
 		for (int dx = -1; dx <= 1; ++dx) {
+			if (!dx && !dy) continue;
 			Point q = { r->pos.u + dx, r->pos.v + dy };
 			if (!den_roam(q) && !shallows(r, q)) continue;
-			int n = dist(q, r->to) + weight * crowd(r, q, p);
+			int n = dist(q, r->to) + (nn ? weight * crowd_near(near, nn, q) : 0);
 			if (n < score) { score = n; best = q; }
 		}
 	}
@@ -473,21 +493,27 @@ static void footprint(const Resident *r, int x, int y, int h) {
 		int t = r->motion.clock % 24;
 		SDL_Color water = rgba(188, 246, 254, 200 - 7 * t);
 		int w = 5 + t / 2;
-		fill_rect(x - w, y, 4, 1, water);
-		fill_rect(x + w - 4, y, 4, 1, water);
-		fill_rect(x - w / 2, y + 2 + t / 8, w, 1, water);
+		SDL_Rect rs[3] = {
+			{ x - w, y, 4, 1 },
+			{ x + w - 4, y, 4, 1 },
+			{ x - w / 2, y + 2 + t / 8, w, 1 },
+		};
+		fill_rects(rs, 3, water);
 		return;
 	}
 	int w = 9 - (h > 12 ? 3 : h / 4);
 	SDL_Color shade = rgba(24, 78, 55, 116);
-	fill_rect(x - w, y - 2, 2 * w, 4, shade);
-	fill_rect(x - w + 3, y - 3, 2 * w - 6, 1, shade);
-	fill_rect(x - w + 3, y + 2, 2 * w - 6, 1, shade);
+	SDL_Rect rs[3] = {
+		{ x - w, y - 2, 2 * w, 4 },
+		{ x - w + 3, y - 3, 2 * w - 6, 1 },
+		{ x - w + 3, y + 2, 2 * w - 6, 1 },
+	};
+	fill_rects(rs, 3, shade);
 }
 
 static void draw_pet(const Resident *r, int u, int v) {
 	int x = u + r->pos.u, y = v + r->pos.v;
-	if (abs(x - P.core_x - 120) > 170 || abs(y - P.core_y - 80) > 150) return;
+	if (abs(x - P.core_x - 120) > 155 || abs(y - P.core_y - 80) > 130) return;
 	int h = r->motion.lift;
 	if (den.concert) {
 		int t = (den.beat + 4 * (r->ai % 3)) % 28;

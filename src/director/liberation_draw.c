@@ -163,19 +163,19 @@ void lib_see(void) {
 
 /* A dark panel's colour: the floor's, sunk into Nebula's purple */
 static uint32_t recolour(uint32_t c, int kind, bool faced) {
-	int r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF;
+	unsigned r = c & 0xFFu, g = c >> 8 & 0xFFu, b = c >> 16 & 0xFFu;
 	switch (kind) {
-	case LIB_DARK: case LIB_ITEM: r = r * 3 / 10 + 40; g = g / 5 + 6; b = b * 4 / 10 + 70; break;
-	case LIB_RING: case LIB_BOSS: r = r * 3 / 10 + 92; g = g / 6 + 4; b = b * 3 / 10 + 60; break;
-	case LIB_HOLE: r = r / 6 + 18; g = g / 10; b = b / 5 + 34; break;
-	case LIB_BONUS: r = r / 2 + 120; g = g / 2 + 100; b = b / 4; break;
-	case LIB_TRAP: r = r * 3 / 10 + 120; g = g / 5 + 20; b = b * 3 / 10 + 40; break;
-	case LIB_BAR: r = r / 3 + 110; g = g / 3 + 110; b = b / 3 + 130; break;
+	case LIB_DARK: case LIB_ITEM: r = ((r * 3u * 205u) >> 11) + 40u; g = ((g * 205u) >> 10) + 6u; b = ((b * 4u * 205u) >> 11) + 70u; break;
+	case LIB_RING: case LIB_BOSS: r = ((r * 3u * 205u) >> 11) + 92u; g = ((g * 342u) >> 11) + 4u; b = ((b * 3u * 205u) >> 11) + 60u; break;
+	case LIB_HOLE: r = ((r * 342u) >> 11) + 18u; g = (g * 205u) >> 11; b = ((b * 205u) >> 10) + 34u; break;
+	case LIB_BONUS: r = (r >> 1) + 120u; g = (g >> 1) + 100u; b >>= 2; break;
+	case LIB_TRAP: r = ((r * 3u * 205u) >> 11) + 120u; g = ((g * 205u) >> 10) + 20u; b = ((b * 3u * 205u) >> 11) + 40u; break;
+	case LIB_BAR: r = ((r * 342u) >> 10) + 110u; g = ((g * 342u) >> 10) + 110u; b = ((b * 342u) >> 10) + 130u; break;
 	default: break;
 	}
-	if (faced) { r = (r + 255) / 2; g = (g + 230) / 2; b = (b + 120) / 2; }
-	if (kind < 0) { r = (r + 3 * 255) / 4; g /= 4; b /= 4; }   /* (a unit's reach, lit as BN5 lights it red) */
-	return (c & 0xFF000000u) | (uint32_t)(b > 255 ? 255 : b) << 16 | (uint32_t)(g > 255 ? 255 : g) << 8 | (uint32_t)(r > 255 ? 255 : r);
+	if (faced) { r = (r + 255u) >> 1; g = (g + 230u) >> 1; b = (b + 120u) >> 1; }
+	if (kind < 0) { r = (r + 3u * 255u) >> 2; g >>= 2; b >>= 2; }   /* (a unit's reach, lit as BN5 lights it red) */
+	return (c & 0xFF000000u) | (b > 255u ? 255u : b) << 16 | (g > 255u ? 255u : g) << 8 | (r > 255u ? 255u : r);
 }
 
 static int colour15(uint32_t c) { return (int)((c & 0xFF) >> 3 | (c >> 11 & 0x1F) << 5 | (c >> 19 & 0x1F) << 10); }

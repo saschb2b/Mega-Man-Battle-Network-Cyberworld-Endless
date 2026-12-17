@@ -78,52 +78,70 @@ static void sky(int x, int y, int t) {
 		fill_rect(x, y + 4 * k, 240, 4, rgba(6 + surge + (rare ? d : 0), 9 + d * 2 + surge,
 			55 + d * 3 + surge, 255));
 	}
+#if defined(__3DS__) || defined(__PSP__)
+	const int s_n = 32, d_n = 24;
+#else
+	const int s_n = 64, d_n = 48;
+#endif
 	SDL_Rect streak[64];
-	for (int i = 0; i < 64; ++i) {
+	for (int i = 0; i < s_n; ++i) {
 		int u = (i * 73 + i * i * 7) % 239;
 		int v = (9999 + 173 * i - t * (i % 3 + 1)) % 201;
 		streak[i] = (SDL_Rect){ x + u, y + v - 38, i % 3 + 1, 4 + i % 27 };
 	}
-	fill_rects(streak, 64, rgba(97, 227, 255, 24 + surge));
-	for (int i = 0; i < 48; ++i) {
+	fill_rects(streak, s_n, rgba(97, 227, 255, 24 + surge));
+	for (int i = 0; i < d_n; ++i) {
 		int u = (i * 37 + i * i * 3) % 237;
 		int v = (8000 + 51 * i - t * (1 + i % 4) / 3) % 160;
 		int k = (t + 13 * i) / 14 % 3 + 1;
 		streak[i] = (SDL_Rect){ x + u, y + v, k, k };
 	}
-	fill_rects(streak, 48, rgba(158, 241, 255, 130));
+	fill_rects(streak, d_n, rgba(158, 241, 255, 130));
 }
 
 /* The luminous ring is drawn in two banks to keep the curve smooth
- * on a 240-wide canvas. */
+ * on a 240-wide canvas. Exploit symmetry and reuse edge across i. */
 static void ring(int x, int y, int w, int h, int thick, SDL_Color c) {
 	SDL_Rect marks[360];
 	int n = 0, span = w > 179 ? 179 : w;
-	for (int i = -span; i <= span; ++i) {
-		int v = (int)(h * sqrtf(1.0f - (float)(i * i) / (w * w)));
-		int j = abs(i) + 1;
-		int edge = j >= w ? 0 : (int)(h * sqrtf(1.0f - (float)(j * j) / (w * w)));
+	float inv_w2 = 1.0f / (float)(w * w);
+	int v = h;
+	for (int i = 0; i <= span; ++i) {
+		int j = i + 1;
+		int edge = j >= w ? 0 : (int)(h * sqrtf(1.0f - (float)(j * j) * inv_w2));
 		int b = v - edge + thick;
+		if (n > 356) { fill_rects(marks, n, c); n = 0; }
 		marks[n++] = (SDL_Rect){ x + i, y + edge, 1, b };
 		marks[n++] = (SDL_Rect){ x + i, y - v, 1, b };
-		if (n >= 360) { fill_rects(marks, n, c); n = 0; }
+		if (i > 0) {
+			marks[n++] = (SDL_Rect){ x - i, y + edge, 1, b };
+			marks[n++] = (SDL_Rect){ x - i, y - v, 1, b };
+		}
+		v = edge;
 	}
 	fill_rects(marks, n, c);
 }
 
 static void pedestal(int x, int y, int t) {
 	int r = 62 + pulse(t, 25, 115, LAND, 29);
+#if defined(__3DS__) || defined(__PSP__)
+	fill_rect(x - 44, y - 10, 88, 21, rgba(24, 155, 248, 95));
+	fill_rect(x - 64, y - 6, 128, 13, rgba(24, 155, 248, 95));
+#else
 	for (int i = 0; i < 7; ++i) {
 		int w = 44 + i * 5;
 		fill_rect(x - w, y - 10 + i, w * 2, 21 - 2 * i, rgba(24, 155, 248, 42));
 	}
+#endif
 	ring(x, y + 4, r + 5, 13, 3, rgba(18, 176, 239, 160));
 	ring(x, y, r, 12, 2, LOOK_EDGE_HI);
 	ring(x, y, r - 9, 9, 1, WHITE);
+	SDL_Rect dots[16];
 	for (int i = 0; i < 16; ++i) {
 		float a = TURN * (i / 16.0f + t / 240.0f);
-		fill_rect(x + (int)(cosf(a) * (r + 9)) - 3, y + (int)(sinf(a) * 15), 6, 2, LOOK_GOLD);
+		dots[i] = (SDL_Rect){ x + (int)(cosf(a) * (r + 9)) - 3, y + (int)(sinf(a) * 15), 6, 2 };
 	}
+	fill_rects(dots, 16, LOOK_GOLD);
 }
 
 typedef struct { int u, v; } Point;
@@ -166,19 +184,26 @@ static void ribbon(int x, int y, int t, int side, bool front) {
 	SDL_Color base = front ? LOOK_EDGE : rgba(7, 85, 188, 255);
 	SDL_Color light = front ? WHITE : rgba(69, 189, 255, 255);
 	int count = ramp(k, 16, 63, 64);
-	for (int i = 0; i < count; ++i) {
+	float vscale = 26.0f + 12.0f * cosf(k * 0.052f);
+	float wbase = (1.0f - burst / 36.0f) * (front ? 6.4f : 4.4f);
+#if defined(__3DS__) || defined(__PSP__)
+	const int rstep = 2;
+#else
+	const int rstep = 1;
+#endif
+	for (int i = 0; i < count; i += rstep) {
 		float a = (i + side * k * 0.41f) * TURN / 64;
 		float z = sinf(a);
 		if ((z > 0) != front) continue;
-		float u = cosf(a) * radius;
-		float v = z * (26 + 12 * cosf(k * 0.052f));
+		float ca = cosf(a);
+		float u = ca * radius;
+		float v = z * vscale;
 		float fly = 1 + burst * (0.019f + 0.011f * (i % 7));
 		float cx = x + (u * cs - v * sn) * fly;
 		float cy = y + (u * sn + v * cs) * fly + burst * (i % 5 - 2);
-		float w = (1 - burst / 36.0f) * (front ? 6.4f : 4.4f);
 		float angle = roll + burst * (0.23f + i % 3 * 0.1f);
-		float dx = w * cosf(angle), dy = w * sinf(angle);
-		float tx = -sinf(a) * radius * 0.042f, ty = cosf(a) * 1.1f;
+		float dx = wbase * cosf(angle), dy = wbase * sinf(angle);
+		float tx = -z * radius * 0.042f, ty = ca * 1.1f;
 		float du = tx * cs - ty * sn, dv = tx * sn + ty * cs;
 		Point p[4];
 		for (int j = 0; j < 4; ++j) {
@@ -195,26 +220,36 @@ static void ribbon(int x, int y, int t, int side, bool front) {
 
 static void scatter(int x, int y, int t) {
 	if (t < RELEASE) return;
+	static float sc_cos[96], sc_sin[96];
+	static bool sc_ready;
+	if (!sc_ready) {
+		for (int i = 0; i < 96; ++i) { sc_cos[i] = cosf(i * 2.4f); sc_sin[i] = sinf(i * 2.4f); }
+		sc_ready = true;
+	}
 	int age = t - RELEASE;
 	SDL_Rect bits[96];
 	if (age < 26) ring(x, y, 14 + age * 6, 12 + age * 5, 3, rgba(239, 255, 255, 240 - age * 9));
 	if (age < 70) {
-		for (int i = 0; i < 96; ++i) {
-			float a = i * 2.4f;
+#if defined(__3DS__) || defined(__PSP__)
+		const int b_n = 48;
+#else
+		const int b_n = 96;
+#endif
+		int drop = age * age / 45;
+		for (int i = 0; i < b_n; ++i) {
 			float r = 27 + age * (0.5f + i % 8 * 0.53f);
 			int d = 1 + i % 3;
-			bits[i] = (SDL_Rect){ x + (int)(r * cosf(a)), y + (int)(r * sinf(a)) + age * age / 45, d, d };
+			bits[i] = (SDL_Rect){ x + (int)(r * sc_cos[i]), y + (int)(r * sc_sin[i]) + drop, d, d };
 		}
-		fill_rects(bits, 96, rgba(255, 224, 52, 255 - 3 * age));
+		fill_rects(bits, b_n, rgba(255, 224, 52, 255 - 3 * age));
 	}
 	Sprite *star = sprite_get(SPR_HIT, BN6_FX_SPARKLE);
 	int frames = sprite_frame_count(star, 8);
 	for (int i = 0; i < 18; ++i) {
 		int frame = ((age + i * 37) % 80) / 3;
 		if (frame >= frames) continue;
-		float a = i * 2.4f;
 		int d = 42 + i * 13 % 47;
-		sprite_draw_frame(star, 8, frame, x + (int)(cosf(a) * d), y + (int)(sinf(a) * d * 0.66f), false, 0, 0);
+		sprite_draw_frame(star, 8, frame, x + (int)(sc_cos[i] * d), y + (int)(sc_sin[i] * d * 0.66f), false, 0, 0);
 	}
 }
 

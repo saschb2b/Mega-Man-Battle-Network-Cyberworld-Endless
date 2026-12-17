@@ -128,6 +128,53 @@ static void anim_apply(Backdrop *b, BackdropAnim *an, int st) {
 
 static int wrap(int v) { return v & 255; }
 
+static void draw_row_plain(const Backdrop *b, const uint32_t *col, int by, int hofs, uint32_t *dst) {
+	const uint16_t *mrow = b->map + (by >> 3) * 32;
+	int ty0 = by & 7;
+	for (int x = 0; x < 240;) {
+		int bx = wrap(x + hofs), tx0 = bx & 7, span = 8 - tx0;
+		if (span > 240 - x) span = 240 - x;
+		uint16_t e = mrow[bx >> 3];
+		const uint32_t *pal = col + ((e >> 12) << 4);
+		int ty = (e & 0x800) ? 7 - ty0 : ty0;
+		const uint8_t *t = b->vram + ((e & 0x3FF) << 5) + (ty << 2);
+		uint32_t *p = dst + x;
+		if (span == 8 && !(e & 0x400)) {
+			p[0] = pal[t[0] & 15]; p[1] = pal[t[0] >> 4];
+			p[2] = pal[t[1] & 15]; p[3] = pal[t[1] >> 4];
+			p[4] = pal[t[2] & 15]; p[5] = pal[t[2] >> 4];
+			p[6] = pal[t[3] & 15]; p[7] = pal[t[3] >> 4];
+		} else if (span == 8) {
+			p[0] = pal[t[3] >> 4]; p[1] = pal[t[3] & 15];
+			p[2] = pal[t[2] >> 4]; p[3] = pal[t[2] & 15];
+			p[4] = pal[t[1] >> 4]; p[5] = pal[t[1] & 15];
+			p[6] = pal[t[0] >> 4]; p[7] = pal[t[0] & 15];
+		} else {
+			for (int k = 0; k < span; ++k) {
+				int tx = (e & 0x400) ? 7 - (tx0 + k) : tx0 + k;
+				uint8_t v = t[tx >> 1];
+				p[k] = pal[(tx & 1) ? v >> 4 : v & 15];
+			}
+		}
+		x += span;
+	}
+}
+
+static void draw_row_mosaic(const Backdrop *b, const uint32_t *col, int by, int hofs, int mosaic, uint32_t *dst) {
+	const uint16_t *mrow = b->map + (by >> 3) * 32;
+	int ty0 = by & 7;
+	for (int mx = 0; mx < 240; mx += mosaic) {
+		int bx = wrap(mx + hofs);
+		uint16_t e = mrow[bx >> 3];
+		int tx = (e & 0x400) ? 7 - (bx & 7) : (bx & 7);
+		int ty = (e & 0x800) ? 7 - ty0 : ty0;
+		uint8_t v = b->vram[((e & 0x3FF) << 5) + (ty << 2) + (tx >> 1)];
+		uint32_t c = col[((e >> 12) << 4) + ((tx & 1) ? v >> 4 : v & 15)];
+		int end = mx + mosaic < 240 ? mx + mosaic : 240;
+		for (int x = mx; x < end; ++x) dst[x] = c;
+	}
+}
+
 void backdrop_draw(Backdrop *b, int frame, int ox, int oy, const uint8_t *dim, int mosaic, uint32_t *px) {
 	if (b->id < 0) {
 		memset(px, 0, 240 * 160 * sizeof *px);
@@ -155,16 +202,7 @@ void backdrop_draw(Backdrop *b, int frame, int ox, int oy, const uint8_t *dim, i
 			}
 			dim_at = d;
 		}
-		int by = wrap(y - y % mosaic + vofs);
-		for (int x = 0; x < 240; ++x) {
-			int bx = wrap(x - x % mosaic + hofs);
-			uint16_t e = b->map[(by >> 3) * 32 + (bx >> 3)];
-			int tx = bx & 7, ty = by & 7;
-			if (e & 0x400) tx = 7 - tx;
-			if (e & 0x800) ty = 7 - ty;
-			uint8_t v = b->vram[(e & 0x3FF) * 32 + ty * 4 + tx / 2];
-			v = (tx & 1) ? v >> 4 : v & 15;
-			px[y * 240 + x] = col[(e >> 12) * 16 + v];
-		}
+		if (mosaic == 1) draw_row_plain(b, col, wrap(y + vofs), hofs, px + y * 240);
+		else draw_row_mosaic(b, col, wrap(y - y % mosaic + vofs), hofs, mosaic, px + y * 240);
 	}
 }
