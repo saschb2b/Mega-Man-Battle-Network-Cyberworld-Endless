@@ -310,6 +310,10 @@ and screens, "is this fun") goes through the game-design skill first: name
 the dialectic it serves, the loop layer it feeds and the patterns it uses,
 before the numbers. This holds mid-implementation too.
 
+For event pitches, [How an event grows](../game/event-playbook.md)
+compares ways a player's choice can matter on a later dive. Its
+examples are proposals awaiting the owner's decision.
+
 For a Virus Den minigame, read [Designing a Virus Den minigame](../game/den-minigames/design.md)
 and compare the idea with [the playable games](../game/den-minigames/games.md).
 Start from the resident's own motion. Give it a distinct arena, a
