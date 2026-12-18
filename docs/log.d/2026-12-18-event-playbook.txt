@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-18T01:20:59Z
-* **Creation**: game/event-playbook.md (how a choice on one dive can change a later one, the event rolls and a proposed test at the practice court), project/agent-guide.md (where to find the playbook for event pitches).
