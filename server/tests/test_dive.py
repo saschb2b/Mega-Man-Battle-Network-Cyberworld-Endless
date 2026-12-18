@@ -811,6 +811,16 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([arena_state(await self.until(x, SPEC["arena_state"]))["form"] for x in (a, b)],
                          [SPEC["arena_linked"], SPEC["arena_linked"]])
 
+    async def test_party_delay_uses_worst_pair_minus_rollback(self):
+        # Worst-pair one-way transit less PARTY_WINDOW rollback coverage (instead of raw max RTT).
+        self.assertEqual(party.party_delay([0, 0]), 1)
+        self.assertEqual(party.party_delay([80, 80]), 1)
+        self.assertEqual(party.party_delay([40, 60, 80, 120]), 2)
+        self.assertEqual(party.party_delay([240, 60]), 5)
+        self.assertEqual(party.party_delay([250, 250, 50, 50]), 11)
+        # Unknown RTT (0) paired with a known RTT does not halve the known side.
+        self.assertEqual(party.party_delay([120, 0]), 4)
+
     # -- the Board --
 
     async def test_week_post_carries_the_party_acts(self):

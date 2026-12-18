@@ -43,6 +43,28 @@ KEYS = struct.Struct("!I4IIB")         # battle, the four seats' firsts lacked, 
 MAC = 16
 HELLO, KEYS_KIND = 1, 2
 RATE, BURST = 150.0, 60.0              # datagrams a second a session, and the bucket's depth (keys come 60 a second)
+REPLAY_WINDOW = 64                     # sliding window for out-of-order UDP delivery (RFC 4303)
+REPLAY_MASK = (1 << REPLAY_WINDOW) - 1
+
+
+def seq_fresh(udp, sequence):
+    """Whether `sequence` is accepted by the 64-packet sliding replay window."""
+    if sequence <= 0:
+        return False
+    if sequence > udp.seen:
+        return True
+    diff = udp.seen - sequence
+    return diff < REPLAY_WINDOW and not (udp.window & (1 << diff))
+
+
+def seq_accept(udp, sequence):
+    """Record a fresh `sequence` in the sliding replay window."""
+    if sequence > udp.seen:
+        shift = sequence - udp.seen
+        udp.window = ((udp.window << shift) | 1) & REPLAY_MASK if shift < REPLAY_WINDOW else 1
+        udp.seen = sequence
+    else:
+        udp.window |= 1 << (udp.seen - sequence)
 
 
 def mac(key, data):
@@ -61,7 +83,8 @@ class Session:
     def __init__(self, key=None):
         self.key = key or os.urandom(16)
         self.address = None
-        self.seen = 0          # his last sequence taken
+        self.seen = 0          # his highest sequence taken
+        self.window = 0        # 64-bit sliding replay window ending at seen
         self.sent = 0          # mine to him
         self.tokens, self.time = BURST, time.monotonic()
         self.datagrams = 0     # his keys' datagrams taken, for the event log
@@ -94,7 +117,7 @@ class Udp(asyncio.DatagramProtocol):
         kind, session_id, sequence = HEAD_IN.unpack_from(data)
         player = self.server.players.get(session_id)
         udp = player.udp if player else None
-        if udp is None or not hmac.compare_digest(mac(udp.key, data[:-MAC]), data[-MAC:]) or sequence <= udp.seen:
+        if udp is None or not hmac.compare_digest(mac(udp.key, data[:-MAC]), data[-MAC:]) or not seq_fresh(udp, sequence):
             return
         now = time.monotonic()
         udp.tokens = min(BURST, udp.tokens + (now - udp.time) * RATE)
@@ -102,7 +125,7 @@ class Udp(asyncio.DatagramProtocol):
         if udp.tokens < 1:
             return
         udp.tokens -= 1
-        udp.seen = sequence
+        seq_accept(udp, sequence)
         body = data[HEAD_IN.size:-MAC]
         if kind == HELLO and not body:
             if udp.address != address:

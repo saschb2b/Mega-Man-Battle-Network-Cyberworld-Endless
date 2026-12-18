@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-18T01:02:00Z
+* **Update**: online/arena/keys-over-udp.md (64-packet sliding replay window, UDP-live TCP suppression and batching, non-UDP datagram compaction, and 256-slot receive ring for group battles).

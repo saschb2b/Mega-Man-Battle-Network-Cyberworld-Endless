@@ -66,6 +66,10 @@ typedef bool (*ArenaSend)(void *context, const uint8_t *data, size_t size);
 #define ARENA_NET_FLUSH   1             /* my keys a message, the outbox willing */
 #define ARENA_NET_GRACE   90            /* ticks after the peer's end that its keys already come may run */
 #define ARENA_NET_UDP_MOST ONLINE_UDP_KEYS_MAX   /* my keys a datagram at most: the newest, where the others lack more */
+#define ARENA_NET_UDP_LIVE 120          /* ticks without UDP from a seat before falling back to immediate TCP */
+#define ARENA_NET_UDP_INIT 8            /* redundant keys per datagram before any peer has ACKed over UDP */
+#define ARENA_NET_PARTY_TCP_WAIT 16     /* unacked frames before party battle falls back to TCP while UDP is live */
+#define ARENA_NET_RESEND_COOL 15        /* ticks between duplicate ARENA_NET_HAVE resends */
 
 typedef struct { uint32_t frame; uint64_t hash; } ArenaNetHash;
 
@@ -79,9 +83,13 @@ typedef struct {
 	uint64_t ready_hash, record;
 	bool lagged;                      /* a lag note come, not yet taken */
 	int16_t lag;
+	bool seat_lagged[ONLINE_SEATS];   /* multi-seat lag notes reported by this seat (indexed by target seat) */
+	int16_t seat_lag[ONLINE_SEATS];
 	bool asked;                       /* its keys asked for again (v21), at asked_at */
 	uint32_t asked_at;
 	uint32_t lacks;                   /* the first of my frames it lacks, as its last datagram said (v32) */
+	bool udp_seen;                    /* a UDP datagram has come from this seat */
+	uint32_t udp_at;                  /* ticks when its last UDP datagram arrived */
 } ArenaNetSeat;
 
 typedef struct {
@@ -96,6 +104,8 @@ typedef struct {
 	bool held;                        /* the transport's link down: nothing put in the outbox meanwhile */
 	uint32_t ticks;                   /* the link's ticks, for the asks' pace */
 	uint32_t resent, asks;            /* my frames sent again, and the asks said (the log's) */
+	bool hashes_resent, has_resent;   /* cooldowns against duplicate multi-seat ARENA_NET_HAVE bursts */
+	uint32_t hashes_sent_at, resent_at, resent_from;
 	ArenaNetSeat from[ONLINE_SEATS];  /* by seat (mine unused) */
 	ArenaNetHash mine[ARENA_NET_HASHES];   /* my hashes, said against a 2v2's three others' */
 	unsigned nmine;
@@ -157,5 +167,9 @@ void arena_link_net_hold(ArenaNetLink *l, bool down);
  * the frame after the others' last hash, theirs asked for from the first
  * I lack */
 void arena_link_net_resumed(ArenaNetLink *l);
+/* Multi-seat time sync: broadcast my least lag for each active seat (packed in ARENA_NET_LAG's 64 bits) */
+void arena_link_net_send_lags(ArenaNetLink *l, const int16_t lags[ONLINE_SEATS], unsigned valid_mask);
+/* Latest lag that `seat` reported for MY keys (false if not yet received) */
+bool arena_link_net_seat_lag(const ArenaNetLink *l, unsigned seat, int *lag);
 
 #endif

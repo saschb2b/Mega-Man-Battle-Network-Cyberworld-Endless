@@ -35,7 +35,7 @@
 	[self.task receiveMessageWithCompletionHandler:^(NSURLSessionWebSocketMessage *message, NSError *error) {
 		[self.lock lock];
 		BOOL valid = !error && message.type == NSURLSessionWebSocketMessageTypeData && message.data.length > 0 &&
-		             message.data.length <= ONLINE_MAX_MESSAGE && self.messages.count < 32;
+		             message.data.length <= ONLINE_MAX_MESSAGE && self.messages.count < 256;
 		BOOL again = self.state == 1 && valid;
 		if (again) [self.messages addObject:message.data];
 		else self.state = -1;

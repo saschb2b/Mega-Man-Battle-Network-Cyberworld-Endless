@@ -72,7 +72,7 @@ typedef int Sock;
 #define KEEP_EVERY_MS  5000     /* ... then every five: a router's mapping held */
 #define UP_MS          15000    /* an answer this recent: the way is up */
 #define WAIT_MS        200      /* the thread's wait on the socket, for its stop and its HELLOs */
-#define RING           64       /* relayed keys kept for the game's frame */
+#define RING           256      /* relayed keys kept for the game's frame (covers 3 peers x 60 Hz across hitches) */
 #define DATAGRAM       (1 + 4 + 4 + ONLINE_UDP_BODY + ONLINE_UDP_MAC)
 
 static struct {
@@ -85,7 +85,8 @@ static struct {
 	uint16_t port;
 	uint32_t session;
 	uint8_t key[ONLINE_UDP_KEY];
-	uint32_t seen;                /* (the thread's: the server's last sequence taken) */
+	uint32_t seen;                /* (the thread's: the server's highest sequence taken) */
+	uint64_t window;              /* ... 64-packet sliding replay window ending at seen */
 	struct { uint8_t data[ONLINE_UDP_BODY]; size_t size; } ring[RING];
 	unsigned head, tail;
 	bool on;
@@ -111,13 +112,27 @@ static bool send_kind(uint8_t kind, const uint8_t *body, size_t size) {
 	return sendto(U.sock, (const char *)d, n, 0, (const struct sockaddr *)&U.to, sizeof U.to) == n;
 }
 
-/* a datagram come: the server's hash and a sequence past the last, then a HELLO's answer or keys for the frame */
+/* 64-packet sliding replay window: accepts out-of-order UDP delivery while rejecting replays and ancient packets */
+static bool seq_accept(uint32_t seq) {
+	if (!seq) return false;
+	if (seq > U.seen) {
+		uint32_t shift = seq - U.seen;
+		U.window = shift < 64 ? (U.window << shift) | UINT64_C(1) : UINT64_C(1);
+		U.seen = seq;
+		return true;
+	}
+	uint32_t diff = U.seen - seq;
+	if (diff >= 64 || (U.window & (UINT64_C(1) << diff))) return false;
+	U.window |= UINT64_C(1) << diff;
+	return true;
+}
+
+/* a datagram come: the server's hash and a fresh sequence, then a HELLO's answer or keys for the frame */
 static void came(const uint8_t *d, size_t n) {
 	uint8_t h[ONLINE_UDP_MAC];
 	if (n < 5 + ONLINE_UDP_MAC || n - 5 - ONLINE_UDP_MAC > ONLINE_UDP_BODY) return;
 	mac(h, d, n - ONLINE_UDP_MAC);
-	if (crypto_verify16(h, d + n - ONLINE_UDP_MAC) || get32(d + 1) <= U.seen) return;
-	U.seen = get32(d + 1);
+	if (crypto_verify16(h, d + n - ONLINE_UDP_MAC) || !seq_accept(get32(d + 1))) return;
 	size_t size = n - 5 - ONLINE_UDP_MAC;
 	if (d[0] == ONLINE_UDP_HELLO && !size) {
 		if (!SDL_AtomicGet(&U.heard)) printf("online: keys over UDP: the server's port %u answers\n", (unsigned)U.port);
@@ -201,6 +216,7 @@ bool online_udp_offer(const uint8_t *data, size_t size, const char *url, uint32_
 	U.session = session;
 	memcpy(U.key, data + 3, sizeof U.key);
 	U.seen = 0;
+	U.window = 0;
 	U.head = U.tail = 0;
 	SDL_AtomicSet(&U.stop, 0);
 	SDL_AtomicSet(&U.sequence, 0);

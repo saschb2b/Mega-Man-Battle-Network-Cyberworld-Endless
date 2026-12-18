@@ -19,6 +19,39 @@ static unsigned my_seat(const ArenaNetLink *l) { return arena_link_seat(&l->link
 /* a battle of two (else a 2v2's four seats or a party's, each other seat's messages as ARENA_SEAT) */
 static bool pair(const ArenaNetLink *l) { return l->seats == 2 && !l->party; }
 
+static bool seat_udp_live(const ArenaNetLink *l, unsigned k) {
+	const ArenaNetSeat *s = &l->from[k];
+	return s->udp_seen && l->ticks - s->udp_at <= ARENA_NET_UDP_LIVE;
+}
+
+static bool all_udp_live(const ArenaNetLink *l) {
+	if (!l->udp) return false;
+	bool any = false;
+	for (unsigned k = 0; k < l->seats; ++k) {
+		if (k == my_seat(l) || (l->gone >> k & 1u)) continue;
+		if (!seat_udp_live(l, k)) return false;
+		any = true;
+	}
+	return any;
+}
+
+/* In party battles (no stands recording), frames already confirmed received over UDP
+ * by every active peer need not be duplicated over TCP. */
+static void skip_udp_acked(ArenaNetLink *l) {
+	if (!l->party || !all_udp_live(l)) return;
+	uint32_t min_lacks = l->sent;
+	for (unsigned k = 0; k < l->seats; ++k) {
+		if (k == my_seat(l) || (l->gone >> k & 1u)) continue;
+		if (l->from[k].lacks < min_lacks) min_lacks = l->from[k].lacks;
+	}
+	if (min_lacks > l->flushed) l->flushed = min_lacks;
+}
+
+static unsigned flush_threshold(const ArenaNetLink *l) {
+	if (!all_udp_live(l)) return ARENA_NET_FLUSH;
+	return l->party ? ARENA_NET_PARTY_TCP_WAIT : ONLINE_ARENA_INPUT_MAX;
+}
+
 /* my keys from `from` to the first not yet sent, ONLINE_ARENA_INPUT_MAX a message */
 static bool send_from(ArenaNetLink *l, uint32_t from) {
 	while (from != l->sent) {
@@ -35,31 +68,44 @@ static bool send_from(ArenaNetLink *l, uint32_t from) {
 }
 
 bool arena_link_net_flush(ArenaNetLink *l) {
+	skip_udp_acked(l);
 	return l->flushed == l->sent || (!l->held && send_from(l, l->flushed));
 }
 
 /* my keys again from `from` (an ask, a resume: v21): false where they are no longer kept */
-static bool resend(ArenaNetLink *l, uint32_t from) {
+static bool resend(ArenaNetLink *l, uint32_t from, bool force) {
 	if (from >= l->sent) return true;
 	if (from < l->link.delay) from = l->link.delay;
 	if (l->sent - from > ARENA_NET_PEER) { breaks(l, "the other player's keys came back too late"); return false; }
+	if (!force && l->has_resent && l->ticks - l->resent_at < ARENA_NET_RESEND_COOL && l->resent_from <= from) return true;
 	if (from < l->flushed) l->resent += l->flushed - from;
 	if (from < l->flushed) l->flushed = from;
-	arena_link_net_flush(l);
+	l->has_resent = true;
+	l->resent_at = l->ticks;
+	l->resent_from = from;
+	if (!l->held) send_from(l, l->flushed);
 	return true;
 }
 
-/* my keys' datagram (v32): from the first any other seat lacks, the
+/* my keys' datagram (v32): from the first any UDP-live peer lacks, the
  * newest ARENA_NET_UDP_MOST at most and the newest always, with the first
  * of each other seat's keys I lack */
 static void send_udp(ArenaNetLink *l) {
 	if (!l->udp || l->sent <= l->link.delay) return;
 	uint32_t first = l->sent - 1, lacks[ONLINE_SEATS] = { 0 };
+	bool any_live = false, any_seen = false;
 	for (unsigned k = 0; k < l->seats; ++k) {
 		if (k == my_seat(l) || (l->gone >> k & 1u)) continue;
 		lacks[k] = l->from[k].next;
-		if (l->from[k].lacks < first) first = l->from[k].lacks;
+		any_seen |= l->from[k].udp_seen;
+		if (seat_udp_live(l, k)) {
+			any_live = true;
+			if (l->from[k].lacks < first) first = l->from[k].lacks;
+		}
 	}
+	/* If no peer answers over UDP after 3 seconds, only send 1 probe/s instead of 60/s into the void. */
+	if (!any_live && l->ticks >= 180 && (l->ticks % 60) != 0) return;
+	if (!any_live && !any_seen && l->sent - first > ARENA_NET_UDP_INIT) first = l->sent - ARENA_NET_UDP_INIT;
 	if (first < l->link.delay) first = l->link.delay;
 	if (l->sent - first > ARENA_NET_UDP_MOST) first = l->sent - ARENA_NET_UDP_MOST;
 	uint16_t keys[ARENA_NET_UDP_MOST];
@@ -73,13 +119,14 @@ static void send_udp(ArenaNetLink *l) {
 static bool net_send(ArenaLink *link, uint32_t frame, uint16_t keys) {
 	ArenaNetLink *l = of(link);
 	if (frame != l->sent) return false;
+	skip_udp_acked(l);
 	/* (held back past what is kept: a link down for that long has lost them) */
 	if (l->sent - l->flushed >= ARENA_NET_PEER) { breaks(l, "my keys could not be sent"); return false; }
 	l->kept[frame & (ARENA_NET_PEER - 1)] = keys;
 	++l->sent;
-	if (l->sent - l->flushed >= ARENA_NET_FLUSH) arena_link_net_flush(l);
 	/* (and as a datagram, whatever the WebSocket's way: v32) */
 	send_udp(l);
+	if (l->sent - l->flushed >= flush_threshold(l)) arena_link_net_flush(l);
 	return true;
 }
 
@@ -193,8 +240,9 @@ static void net_tick(ArenaLink *link) {
 	ArenaNetLink *l = of(link);
 	++l->ticks;
 	if (l->ended) ++l->since_end;
-	/* (keys the outbox refused, tried again) */
-	arena_link_net_flush(l);
+	skip_udp_acked(l);
+	/* (keys the outbox refused, or buffered past threshold, tried again) */
+	if (l->sent - l->flushed >= flush_threshold(l)) arena_link_net_flush(l);
 }
 
 /* the peer's end: its keys already come are spent first, as its battle
@@ -265,20 +313,44 @@ static void ask(ArenaNetLink *l, unsigned seat, bool now) {
  * party.py); my keys he asks for, but my hashes nobody did, and a field's check of the next hash (party_play.c's
  * hash_out) waited on the lost one for the rest of the fight. Each kept once at his end (keep) */
 static void my_hashes_again(ArenaNetLink *l) {
+	if (l->hashes_resent && l->ticks - l->hashes_sent_at < ARENA_NET_ASK) return;
 	uint8_t data[ARENA_HASH_BYTES];
 	for (unsigned i = 0; i < l->nmine; ++i)
 		if (arena_wire_hash(data, l->match, l->mine[i].frame, l->mine[i].hash)) l->out(l->context, data, sizeof data);
+	l->hashes_resent = true;
+	l->hashes_sent_at = l->ticks;
 }
 
-static void keep_hash(ArenaNetLink *l, ArenaNetSeat *s, uint32_t frame, uint64_t hash) {
+static void decode_lag(ArenaNetLink *l, unsigned seat, uint64_t hash) {
+	ArenaNetSeat *s = &l->from[seat];
+	if ((hash >> 16) != 0) {
+		/* Multi-seat format: 16 bits per target seat, bit 15 = valid, low 15 bits signed lag. */
+		for (unsigned k = 0; k < ONLINE_SEATS; ++k) {
+			uint16_t lane = (uint16_t)(hash >> (16u * k));
+			if (k == seat || !(lane & 0x8000u)) continue;
+			s->seat_lag[k] = (int16_t)((lane & 0x4000u) ? (lane | 0x8000u) : (lane & 0x7FFFu));
+			s->seat_lagged[k] = true;
+		}
+		if (s->seat_lagged[my_seat(l)]) {
+			s->lag = s->seat_lag[my_seat(l)];
+			s->lagged = true;
+		}
+		return;
+	}
+	s->lagged = true;
+	s->lag = (int16_t)(uint16_t)hash;
+}
+
+static void keep_hash(ArenaNetLink *l, unsigned seat, uint32_t frame, uint64_t hash) {
+	ArenaNetSeat *s = &l->from[seat];
 	/* (an ask for my keys again, v21: a 2v2's or a party's for mine alone; my hashes with them) */
 	if (frame == ARENA_NET_HAVE) {
-		if ((hash >> 32 & 0xFu) == my_seat(l) && resend(l, (uint32_t)hash)) my_hashes_again(l);
+		if ((hash >> 32 & 0xFu) == my_seat(l) && resend(l, (uint32_t)hash, false)) my_hashes_again(l);
 		return;
 	}
 	if (frame == ARENA_NET_READY) { s->ready = true; s->ready_hash = hash; return; }
 	if (frame == ARENA_NET_RECORD) { s->recorded = true; s->record = hash; return; }
-	if (frame == ARENA_NET_LAG) { s->lagged = true; s->lag = (int16_t)(uint16_t)hash; return; }
+	if (frame == ARENA_NET_LAG) { decode_lag(l, seat, hash); return; }
 	keep(s->hashes, &s->nhashes, frame, hash);
 }
 
@@ -308,10 +380,9 @@ static bool take_from(ArenaNetLink *l, unsigned seat, const uint8_t *data, size_
 	uint16_t keys[ONLINE_ARENA_INPUT_MAX];
 	unsigned count;
 	if (seat >= l->seats || seat == my_seat(l)) return false;
-	ArenaNetSeat *s = &l->from[seat];
 	if (arena_wire_read_hash(data, size, &match, &frame, &hash)) {
 		if (match != l->match) return false;
-		keep_hash(l, s, frame, hash);
+		keep_hash(l, seat, frame, hash);
 		return true;
 	}
 	if (!arena_wire_read_input(data, size, &match, &frame, keys, &count) || match != l->match) return false;
@@ -383,9 +454,30 @@ void arena_link_net_resumed(ArenaNetLink *l) {
 	l->held = false;
 	uint32_t from = surely_had(l);
 	printf("arena: the link back: my keys again from frame %" PRIu32 " (%" PRIu32 " sent)\n", from, l->sent);
-	if (!resend(l, from)) return;
+	if (!resend(l, from, true)) return;
 	for (unsigned k = 0; k < l->seats; ++k)
 		if (k != my_seat(l) && !(l->gone >> k & 1u)) ask(l, k, true);
+}
+
+void arena_link_net_send_lags(ArenaNetLink *l, const int16_t lags[ONLINE_SEATS], unsigned valid_mask) {
+	if (!valid_mask) return;
+	uint8_t data[ARENA_HASH_BYTES];
+	uint64_t word = (uint64_t)0x8000u << (16u * my_seat(l));
+	for (unsigned k = 0; k < l->seats && k < ONLINE_SEATS; ++k) {
+		if (k == my_seat(l) || !(valid_mask >> k & 1u)) continue;
+		int v = lags[k];
+		if (v < -16384) v = -16384;
+		if (v > 16383) v = 16383;
+		uint16_t lane = (uint16_t)(((uint16_t)(int16_t)v & 0x7FFFu) | 0x8000u);
+		word |= (uint64_t)lane << (16u * k);
+	}
+	if (arena_wire_hash(data, l->match, ARENA_NET_LAG, word)) l->out(l->context, data, sizeof data);
+}
+
+bool arena_link_net_seat_lag(const ArenaNetLink *l, unsigned seat, int *lag) {
+	if (seat >= l->seats || seat == my_seat(l) || !l->from[seat].seat_lagged[my_seat(l)]) return false;
+	*lag = l->from[seat].seat_lag[my_seat(l)];
+	return true;
 }
 
 void arena_link_net_udp(ArenaNetLink *l, ArenaSend udp, void *context) {
@@ -401,9 +493,12 @@ bool arena_link_net_take_udp(ArenaNetLink *l, const uint8_t *data, size_t size) 
 	/* (a battle of two's: the peer's alone) */
 	if (seat >= l->seats || seat == my_seat(l) || (pair(l) && seat != peer_seat(l))) return false;
 	ArenaNetSeat *s = &l->from[seat];
+	s->udp_seen = true;
+	s->udp_at = l->ticks;
 	/* (what of mine it lacks: never back, never past what I sent) */
 	uint32_t lack = lacks[my_seat(l)];
 	if (lack > s->lacks && lack <= l->sent) s->lacks = lack;
+	skip_udp_acked(l);
 	take_keys(l, seat, frame, keys, count, true);
 	return true;
 }

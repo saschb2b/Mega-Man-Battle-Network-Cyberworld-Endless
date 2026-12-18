@@ -152,6 +152,25 @@ class UdpTests(unittest.IsolatedAsyncioTestCase):
         ga.send(udp.KEYS_KIND, keys(match, 11, [5]))
         self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
 
+    async def test_out_of_order_accepted_within_replay_window(self):
+        (_, ga), (_, gb), match = await self.battle()
+        # Out-of-order delivery (seq 5 before seq 3 and seq 4) must be accepted,
+        # while duplicates and sequences older than the 64-packet window are dropped.
+        ga.send(udp.KEYS_KIND, keys(match, 15, [5]), sequence=5)
+        self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
+        ga.send(udp.KEYS_KIND, keys(match, 13, [3]), sequence=3)
+        self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
+        ga.send(udp.KEYS_KIND, keys(match, 14, [4]), sequence=4)
+        self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
+        # Replaying seq 4 is rejected.
+        ga.send(udp.KEYS_KIND, keys(match, 14, [4]), sequence=4)
+        await gb.nothing()
+        # Advancing past the 64-packet window rejects ancient seq 2.
+        ga.send(udp.KEYS_KIND, keys(match, 80, [80]), sequence=70)
+        self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
+        ga.send(udp.KEYS_KIND, keys(match, 12, [2]), sequence=2)
+        await gb.nothing()
+
     async def test_no_battle_nothing_relayed(self):
         a, a_id, ga = await self.connect("Alpha")
         b, b_id, gb = await self.connect("Beta")
