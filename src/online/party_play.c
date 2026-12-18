@@ -32,10 +32,18 @@
 #define CATCH_UP     2      /* frames a tick at most */
 #define RESULTS_MOST 1800   /* the results' frames at most before the run takes over */
 #define RECORD_FOE   (0x20 + 4)   /* a record's first enemy: its list's second entry, its id in bytes 2-3 (encounter.c) */
-#define AHEAD_MOST   128    /* my keys' frames past the field's at most (the Arena's, half ARENA_RING) */
-#define BURST_MOST   8      /* my keys owed by the clock at most: past them it slides (the relay holds 150, refilled 120 a second) */
-#define WINDOW       8      /* frames run on a guess of the others' keys at most (partyroll=W another; the Arena's on a pair) */
+#define BURST_MOST   8      /* my keys owed by the clock at most: past them it slides */
+#define WINDOW_MOST  10     /* max frames run on a guess (matches ARENA_WINDOW_MOST) */
+#define WINDOW       10     /* default rollback window (video skipped on re-sim frames) */
 #define RING         ARENA_NET_PEER
+#define SOUND_LOG    64     /* per-frame audio marks and hashes kept (power of two, > WINDOW_MOST) */
+#define SYNC_WIN     60     /* arrival-lag samples per seat (1 second) */
+#define SYNC_JUDGED  30     /* minimum samples before judging lead */
+#define SYNC_EVEN    2      /* lead threshold (ticks) before holding a tick */
+#define SYNC_SETTLE  180    /* ticks after a hold before judging again */
+#define SYNC_LOUD    120    /* max ticks to wait for a quiet moment before holding anyway */
+#define SYNC_IDLE    30     /* unchanged-key ticks considered quiet */
+#define SYNC_NOTE    60     /* ticks between multi-seat lag notes */
 
 enum { PP_NONE, PP_BOOT, PP_LOADOUTS, PP_READY, PP_FIGHT, PP_RESULTS };
 
@@ -61,16 +69,19 @@ static struct {
 	uint16_t real[PARTY_MOST][RING];   /* each seat's keys by frame as they came (mine as sent), */
 	uint32_t known[PARTY_MOST];   /* ... below this frame */
 	uint16_t used[RING][PARTY_MOST];   /* the keys each frame ran with, a guess among them */
-	PartyCoreSnap *back;          /* the field before its first frame run on a guess, */
-	uint32_t back_at;             /* ... that frame, */
-	bool guessing;                /* ... while a guess stands unproved */
-	unsigned window, rollbacks, guessed;
-	uint32_t hash_at;             /* the last 60th frame run, its hash, and whether it went */
-	uint64_t hash;
-	bool hash_sent;
+	PartyCoreSnap *back[WINDOW_MOST];  /* snapshot before each speculative frame, by frame % window */
+	uint64_t sound_mark[SOUND_LOG];    /* audio ring mark before each frame, by frame % SOUND_LOG */
+	uint64_t hash_val[SOUND_LOG];      /* settled hash ring by (frame / HASH_EVERY) % SOUND_LOG */
+	uint32_t done, wrong_at;      /* settled frames; earliest mispredicted frame (UINT32_MAX none) */
+	unsigned window, rollbacks, guessed, stalls;
 	unsigned agreed, results, waited;
 	uint32_t over_at;
 	uint32_t started_ms, said_ms;   /* the fight's first frame by the wall clock; its last status line */
+	/* multi-seat pairwise time sync */
+	int16_t lag_ring[PARTY_MOST][SYNC_WIN];
+	uint8_t lag_n[PARTY_MOST], lag_at[PARTY_MOST];
+	uint32_t sync_ticks, sync_since, sync_due, sync_held, idle_ticks;
+	uint16_t last_pad;
 	bool alone;                   /* the link broken: every other seat gone */
 	uint64_t mine_ready;
 	bool crew;                    /* a crew's random battle (party_play_crew), not a guardian's */
@@ -115,7 +126,7 @@ static void stop(void) {
 	party_core_close(PP.core);
 	party_core_close(PP.twin);
 	party_core_snap_free(PP.snap);
-	party_core_snap_free(PP.back);
+	for (unsigned i = 0; i < WINDOW_MOST; ++i) party_core_snap_free(PP.back[i]);
 	free(PP.run_rom);
 	bool on = PP.on;
 	PartyDev d = PP.dev;
@@ -227,6 +238,8 @@ void party_play_start(uint32_t battle, unsigned seat, unsigned n, unsigned delay
 	PP.b.n = n < 1 ? 1 : n > PARTY_MOST ? PARTY_MOST : n;
 	PP.delay = PP.dev.delay > 0 ? (unsigned)PP.dev.delay : delay;
 	PP.window = PP.dev.roll > 0 ? (unsigned)PP.dev.roll : WINDOW;
+	if (PP.window > WINDOW_MOST) PP.window = WINDOW_MOST;
+	PP.wrong_at = UINT32_MAX;
 	arena_link_net(&PP.link, battle, 0, PP.delay, out, NULL);
 	PP.delay = PP.link.link.delay;
 	arena_link_net_party(&PP.link, PP.seat, PP.b.n);
@@ -358,7 +371,13 @@ static void open_core(void) {
 		return;
 	}
 	if (!PP.net && PP.dev.roll > 0 && (PP.snap = party_core_snap_new(PP.core)) != NULL) party_core_save(PP.core, PP.snap);
-	if (PP.net && !(PP.back = party_core_snap_new(PP.core))) { failed("no room to keep the field for a rollback"); return; }
+	if (PP.net) {
+		unsigned made = 0;
+		for (unsigned i = 0; i < PP.window; ++i, ++made)
+			if (!(PP.back[i] = party_core_snap_new(PP.core))) break;
+		if (!made) { failed("no room to keep the field for a rollback"); return; }
+		PP.window = made;
+	}
 	PP.mine_ready = party_core_hash(PP.core);
 	fprintf(stderr, "party: ready, the field's hash %016llx\n", (unsigned long long)PP.mine_ready);
 	if (PP.net) arena_link_net_ready(&PP.link, PP.mine_ready);
@@ -428,14 +447,74 @@ static void gone_frame(void) {
 
 /* ---- the frames over the link: guessed, and rolled back where a guess was wrong ---- */
 
+static void sync_record(unsigned k, int32_t lag) {
+	if (lag < INT16_MIN) lag = INT16_MIN;
+	if (lag > INT16_MAX) lag = INT16_MAX;
+	PP.lag_ring[k][PP.lag_at[k]] = (int16_t)lag;
+	PP.lag_at[k] = (uint8_t)((PP.lag_at[k] + 1u) % SYNC_WIN);
+	if (PP.lag_n[k] < SYNC_WIN) ++PP.lag_n[k];
+}
+
+static bool sync_least(unsigned k, int *out_lag) {
+	if (PP.lag_n[k] < SYNC_JUDGED) return false;
+	int least = INT16_MAX;
+	for (unsigned i = 0; i < PP.lag_n[k]; ++i)
+		if (PP.lag_ring[k][i] < least) least = PP.lag_ring[k][i];
+	*out_lag = least;
+	return true;
+}
+
+static void sync_shift_all(void) {
+	for (unsigned k = 0; k < PP.b.n; ++k)
+		for (unsigned i = 0; i < PP.lag_n[k]; ++i) --PP.lag_ring[k][i];
+	PP.sync_since = 0;
+	PP.sync_due = 0;
+}
+
+/* Broadcast my least arrival lag for each active seat once a second, and hold a tick
+ * when my clock leads any active seat by at least SYNC_EVEN ticks (RTT cancels out). */
+static bool sync_hold(bool quiet) {
+	++PP.sync_ticks;
+	++PP.sync_since;
+	if (PP.sync_ticks % SYNC_NOTE == 0) {
+		int16_t lags[ONLINE_SEATS] = { 0 };
+		unsigned mask = 0;
+		for (unsigned k = 0; k < PP.b.n; ++k) {
+			int least;
+			if (k == PP.seat || (PP.gone >> k & 1u) || !sync_least(k, &least)) continue;
+			lags[k] = (int16_t)least;
+			mask |= 1u << k;
+		}
+		arena_link_net_send_lags(&PP.link, lags, mask);
+	}
+	if (PP.sync_since < SYNC_SETTLE) { PP.sync_due = 0; return false; }
+	bool ahead = false;
+	for (unsigned k = 0; k < PP.b.n; ++k) {
+		int mine_lag, peer_lag;
+		if (k == PP.seat || (PP.gone >> k & 1u)) continue;
+		if (sync_least(k, &mine_lag) && arena_link_net_seat_lag(&PP.link, k, &peer_lag) && mine_lag - peer_lag >= SYNC_EVEN)
+			ahead = true;
+	}
+	if (!ahead) { PP.sync_due = 0; return false; }
+	if (!quiet && ++PP.sync_due < SYNC_LOUD) return false;
+	sync_shift_all();
+	++PP.sync_held;
+	return true;
+}
+
 /* the others' keys as they come, each seat's stream in order */
 static void pull(void) {
-	uint32_t most = party_core_frames(PP.core) + RING / 2;
+	uint32_t now = party_core_frames(PP.core), most = now + RING / 2;
 	for (unsigned k = 0; k < PP.b.n; ++k) {
 		uint16_t v;
 		if (k == PP.seat || (PP.gone >> k & 1u)) continue;
 		if (PP.known[k] < PP.delay) PP.known[k] = PP.delay;
-		while (PP.known[k] < most && PP.link.link.poll_player(&PP.link.link, k, PP.known[k], &v)) PP.real[k][PP.known[k]++ % RING] = v;
+		while (PP.known[k] < most && PP.link.link.poll_player(&PP.link.link, k, PP.known[k], &v)) {
+			uint32_t f = PP.known[k]++;
+			PP.real[k][f % RING] = v;
+			if (PP.tick > PP.delay) sync_record(k, (int32_t)(PP.tick - 1) - (int32_t)f);
+			if (f < now && v != PP.used[f % RING][k] && f < PP.wrong_at) PP.wrong_at = f;
+		}
 	}
 }
 
@@ -461,53 +540,53 @@ static uint16_t key_at(unsigned k, uint32_t f, bool *guess) {
 	return party_turn_guess(last);
 }
 
-/* frame f on the field, a guess where a seat's keys have not come; the
- * field kept before the first guess, and each 60th frame's hash */
-static void run_frame(uint32_t f) {
+/* frame f on the field, a guess where a seat's keys have not come; a snapshot
+ * kept before each speculative frame so rollback rewinds only to the first wrong one */
+static void run_frame(uint32_t f, bool draw) {
 	uint16_t keys[PARTY_MOST] = { 0 };
 	bool guess = false;
 	for (unsigned k = 0; k < PP.b.n; ++k) keys[k] = key_at(k, f, &guess);
-	if (guess && !PP.guessing) {
-		PP.guessing = party_core_save(PP.core, PP.back);
-		PP.back_at = f;
-	}
+	if (PP.window && f >= sure_to()) party_core_save(PP.core, PP.back[f % PP.window]);
+	PP.sound_mark[f % SOUND_LOG] = emu_audio_mark();
 	PP.guessed += guess;
 	memcpy(PP.used[f % RING], keys, sizeof keys);
+	party_core_draw(PP.core, draw);
 	party_core_frame(PP.core, keys);
-	if ((f + 1) % HASH_EVERY) return;
-	PP.hash_at = f + 1;
-	PP.hash = party_core_hash(PP.core);
-	PP.hash_sent = false;
+	party_core_sound(PP.core, true);
+	if ((f + 1) % HASH_EVERY == 0) PP.hash_val[((f + 1) / HASH_EVERY) % SOUND_LOG] = party_core_hash(PP.core);
 }
 
-/* a guess proved wrong by the keys come since: the field back to its first
- * guessed frame and run again to where it stood */
+/* a guess proved wrong by keys arrived since: rewind only to the first mismatched
+ * frame, skip video on intermediate re-sim frames, and rewind audio on the ring */
 static void settle(void) {
-	if (!PP.guessing) return;
-	uint32_t sure = sure_to(), now = party_core_frames(PP.core), upto = sure < now ? sure : now;
-	bool wrong = false, guess = false;
-	for (uint32_t f = PP.back_at; f < upto && !wrong; ++f)
-		for (unsigned k = 0; k < PP.b.n; ++k) wrong |= key_at(k, f, &guess) != PP.used[f % RING][k];
-	if (!wrong) {
-		if (sure >= now) PP.guessing = false;
-		return;
+	uint32_t now = party_core_frames(PP.core);
+	if (PP.wrong_at < now) {
+		uint32_t from = PP.wrong_at;
+		PP.wrong_at = UINT32_MAX;
+		if (!PP.window || from < PP.done || !party_core_load(PP.core, PP.back[from % PP.window])) {
+			fprintf(stderr, "party: the field kept could not be put back\n");
+			PP.apart = true;
+			return;
+		}
+		party_core_sound(PP.core, false);
+		emu_audio_rewind(PP.sound_mark[from % SOUND_LOG]);
+		++PP.rollbacks;
+		for (uint32_t f = from; f < now; ++f) run_frame(f, f + 1 == now);
 	}
-	PP.guessing = false;
-	if (!party_core_load(PP.core, PP.back)) { fprintf(stderr, "party: the field kept could not be put back\n"); PP.apart = true; return; }
-	++PP.rollbacks;
-	for (uint32_t f = PP.back_at; f < now; ++f) run_frame(f);
+	uint32_t sure = sure_to(), upto = sure < now ? sure : now;
+	while (PP.done < upto) {
+		++PP.done;
+		if (!PP.apart && PP.done % HASH_EVERY == 0)
+			PP.link.link.send_hash(&PP.link.link, PP.done, PP.hash_val[(PP.done / HASH_EVERY) % SOUND_LOG]);
+	}
 }
 
-/* the last 60th frame's hash said once every seat's keys before it have come, and the others' compared */
+/* compare the others' hashes as they arrive for frames we have settled */
 static void hash_out(void) {
 	if (PP.apart) return;
-	if (!PP.hash_sent && PP.hash_at && sure_to() >= PP.hash_at) {
-		PP.link.link.send_hash(&PP.link.link, PP.hash_at, PP.hash);
-		PP.hash_sent = true;
-	}
 	uint32_t check = (PP.agreed + 1) * HASH_EVERY;
 	uint64_t theirs, mine = 0;
-	if (check > PP.hash_at || !PP.link.link.poll_hash(&PP.link.link, check, &theirs)) return;
+	if (check > PP.done || !PP.link.link.poll_hash(&PP.link.link, check, &theirs)) return;
 	for (unsigned i = 0; i < PP.link.nmine; ++i)
 		if (PP.link.mine[i].frame == check) mine = PP.link.mine[i].hash;
 	++PP.agreed;
@@ -525,31 +604,32 @@ static void alone(const char *why) {
 	gone_frame();
 }
 
-/* my keys for the frame a delay on, as the wall clock gives a 60th of a
- * second (a game run faster than the GBA, headless, keeps to it: the
- * server's relay holds 120 a second), at most AHEAD_MOST past the field;
- * whether it went (`early` a frame early on the clock: none goes) */
-static bool send_mine(uint16_t mine, bool early) {
+/* my keys for the frame a delay on, paced by the wall clock and bounded to
+ * delay + window + 2 ahead of the field so a stall never builds input lag */
+static bool send_mine(uint16_t mine, bool early, bool held) {
 	bool sent = false;
 	uint32_t now = SDL_GetTicks();
 	if (!PP.started_ms) PP.started_ms = now ? now : 1;
+	if (held) PP.started_ms += 17u;
 	uint32_t due = PP.delay + (uint32_t)((uint64_t)(now - PP.started_ms) * 60u / 1000u) + 1u;
 	if (PP.tick < PP.delay) PP.tick = PP.delay;
-	/* (a game held back, its window dragged or a slow frame: the clock slid, never a burst of keys past the relay's bucket) */
+	/* (a game held back, its window dragged or a slow frame: the clock slid, never a burst of keys) */
 	if (due > PP.tick + BURST_MOST) {
 		PP.started_ms += (due - PP.tick - BURST_MOST) * 1000u / 60u;
 		due = PP.tick + BURST_MOST;
 	}
-	if (!early && PP.tick < due && PP.tick < party_core_frames(PP.core) + AHEAD_MOST && PP.link.link.send(&PP.link.link, PP.tick, mine)) {
+	uint32_t lead_cap = PP.delay + PP.window + 2u;
+	if (!early && !held && PP.tick < due && PP.tick < party_core_frames(PP.core) + lead_cap &&
+	    PP.link.link.send(&PP.link.link, PP.tick, mine)) {
 		PP.real[PP.seat][PP.tick++ % RING] = mine;
 		sent = true;
 	}
 	PP.link.link.tick(&PP.link.link);
-	arena_link_net_flush(&PP.link);
 	if (now - PP.said_ms >= 2000) {
 		PP.said_ms = now;
-		fprintf(stderr, "party: frame %u, my keys sent to %u (the clock's %u), every seat's come to %u; %u frames run on a guess, %u rollbacks\n",
-			(unsigned)party_core_frames(PP.core), (unsigned)PP.tick, (unsigned)due, (unsigned)sure_to(), PP.guessed, PP.rollbacks);
+		fprintf(stderr, "party: frame %u, my keys sent to %u (the clock's %u), every seat's come to %u; %u guessed, %u rollbacks, %u stalls, %u held (udp %u, ws %u)\n",
+			(unsigned)party_core_frames(PP.core), (unsigned)PP.tick, (unsigned)due, (unsigned)sure_to(), PP.guessed, PP.rollbacks,
+			PP.stalls, PP.sync_held, (unsigned)PP.link.by_udp, (unsigned)PP.link.by_socket);
 	}
 	return sent;
 }
@@ -646,19 +726,27 @@ static void fight_frame(uint32_t pad) {
 		owe(mine);
 		return;
 	}
-	gone_frame();
-	if (!send_mine(mine, early)) owe(mine);
+	uint16_t raw = (uint16_t)(pad & ARENA_KEYS_MASK);
+	PP.idle_ticks = raw == PP.last_pad ? PP.idle_ticks + 1 : 0;
+	PP.last_pad = raw;
+	bool quiet = PP.idle_ticks >= SYNC_IDLE || party_core_phase(PP.core) == BN6_PHASE_CUSTOM;
+	bool held = sync_hold(quiet);
+	if (!send_mine(mine, early, held)) owe(mine);
 	pull();
 	settle();
+	gone_frame();
 	/* (then the frames my keys have gone for, a couple a tick, on a guess of the others' as far as the window goes) */
 	for (int i = 0; i < CATCH_UP; ++i) {
-		uint32_t f = party_core_frames(PP.core);
+		uint32_t f = party_core_frames(PP.core), sure = sure_to();
 		if (f >= PP.tick) break;
-		if (f >= sure_to() && (PP.guessing ? f - PP.back_at : 0) >= PP.window) {
+		if (f >= sure + PP.window) {
+			++PP.stalls;
+			if (i == 0 && PP.started_ms) { PP.started_ms += 17u; sync_shift_all(); }
 			if (++PP.waited % 600 == 0) fprintf(stderr, "party: frame %u waits on the others' keys\n", (unsigned)f);
 			break;
 		}
-		run_frame(f);
+		bool draw = i + 1 == CATCH_UP || f + 1 >= PP.tick || f + 1 >= sure + PP.window;
+		run_frame(f, draw);
 	}
 	hash_out();
 }
@@ -753,7 +841,8 @@ void party_play_frame(uint32_t pad) {
 	case PP_RESULTS: results_frame(pad); break;
 	default: break;
 	}
-	if (PP.core) party_core_sound(PP.core, PP.stage >= PP_FIGHT);
+	/* (for net fights, run_frame feeds audio per frame so rollback rewinds stay aligned) */
+	if (PP.core && (!PP.net || PP.alone || PP.stage != PP_FIGHT)) party_core_sound(PP.core, PP.stage >= PP_FIGHT);
 	/* (the field's first Custom screen closed: what is said over the field may stand from here, issue #781) */
 	if (PP.stage == PP_FIGHT && !PP.field_at && PP.core) {
 		bool custom = party_core_phase(PP.core) == BN6_PHASE_CUSTOM;

@@ -6,6 +6,7 @@ import dataclasses
 import json
 import logging
 import math
+import socket
 import struct
 import time
 
@@ -28,6 +29,10 @@ from . import retention
 from .stats import Daily
 
 LOG = logging.getLogger("cyberworld.server")
+WRITE_LIMIT = 65536         # TCP write buffer ceiling before dropping a stalled client (4-player battle bursts)
+BATTLE_SNAPSHOT_PACE = 1024  # skip overworld snapshots for a fighting player when TCP already has queued bytes
+RELAY_BURST = 300.0         # Arena/party relay bucket depth (covers multi-seat catch-up and reconnect resends)
+RELAY_REFILL = 180.0        # ... refill per second
 
 
 @dataclasses.dataclass
@@ -52,6 +57,7 @@ class Player:
     no_arena: bool = False    # its system cannot run the Arena (HELLO's hello_no_arena, v19): a party's linked fighter (party.py)
     look: bytes = protocol.LOOK_NONE   # MegaMan's look as its LOOK said (v30), in every SNAPSHOT that shows him
     udp: object = None        # its datagram side (udp.py, v32): key, address, sequences; None before its UDP_OFFER
+    snapshot_sent: bool = False  # whether at least one SNAPSHOT went out on this connection (clears client reconnecting)
 
 
 class Server:
@@ -96,6 +102,7 @@ class Server:
         self.writes = set()         # the logs' appends in threads (trades, the Board), for shutdown
         self.write_turn = asyncio.Lock()    # one append at a time, in the order they were made
         self.listener = self.ticker = None
+        self.tick_count = 0
         self.trading, self.arena_on = trading, arena
         # (the Arena's keys over UDP beside the WebSocket, v32: udp.py; its port the listener's unless set)
         self.udp, self.udp_port = (Udp(self) if udp else None), udp_port
@@ -194,6 +201,11 @@ class Server:
         if len(self.pending) >= self.pending_cap:
             writer.close()
             return
+        # Disable Nagle on the server socket so small battle key/hash relays flush immediately.
+        sock = writer.get_extra_info("socket")
+        if sock is not None:
+            with contextlib.suppress(OSError):
+                sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self.connections.add(task)
         self.pending.add(task)
         try:
@@ -323,7 +335,7 @@ class Server:
 
     async def serve_player(self, reader, player):
         # (the Arena's keys come 60 times a second: a bucket of their own)
-        tokens, relay, previous = 40.0, 150.0, time.monotonic()
+        tokens, relay, previous = 40.0, RELAY_BURST, time.monotonic()
         moves = float(BACKLOG)
         relayed = (protocol.SPEC["arena_input"], protocol.SPEC["arena_hash"], protocol.SPEC["arena_loadout"],
                    protocol.SPEC["party_damage"], protocol.SPEC["party_hp"])
@@ -338,20 +350,20 @@ class Server:
             if opcode == 2 and data and data[0] == protocol.SPEC["state"]:
                 moves -= 1
                 tokens = min(40, tokens + elapsed * 30)
-                relay = min(150, relay + elapsed * 120)
+                relay = min(RELAY_BURST, relay + elapsed * RELAY_REFILL)
                 if moves < 0:
                     raise protocol.ProtocolError("Message rate exceeded", 8)
                 await self.message(player, data, now)
                 continue
             if opcode == 2 and data and data[0] in relayed:
-                relay = min(150, relay + elapsed * 120) - 1
+                relay = min(RELAY_BURST, relay + elapsed * RELAY_REFILL) - 1
                 tokens = min(40, tokens + elapsed * 30)
                 if relay < 0:
                     raise protocol.ProtocolError("Message rate exceeded", 8)
                 self.arena.relay(player, data)
                 continue
             tokens = min(40, tokens + elapsed * 30) - 1
-            relay = min(150, relay + elapsed * 120)
+            relay = min(RELAY_BURST, relay + elapsed * RELAY_REFILL)
             if tokens < 0:
                 raise protocol.ProtocolError("Message rate exceeded", 8)
             if opcode == 8 or (opcode == 2 and data == bytes((protocol.SPEC["bye"],))):
@@ -636,14 +648,33 @@ class Server:
             self.stands.pump(now)
             self.crews.pump(now)
             self.dive.pump(now)
-            flags, hidden = self.peer_flags(), self.crews.hidden()
+            self.tick_count += 1
+            busy_battle = protocol.SPEC["busy_battle"]
+            snapshot_kind = protocol.SPEC["snapshot"]
+            hidden = self.crews.hidden()
+            busy_by_id = {p.id: self.busy_with(p.id) for p in self.players.values()}
+            by_channel = {}
+            for p in self.players.values():
+                if p.id not in hidden:
+                    peer_flags = protocol.peer_byte(busy_by_id[p.id], p.round_trip) | self.dive.peer_bits(p.id)
+                    packed = protocol.PEER.pack(p.id, p.identity, *p.position, p.name.encode(), p.roms | peer_flags, p.look)
+                    by_channel.setdefault(p.channel, []).append((p.id, packed))
             for player in list(self.players.values()):
                 if player.writer.is_closing():
                     continue
-                if player.writer.transport.get_write_buffer_size() > 8192:
+                buffered = player.writer.transport.get_write_buffer_size()
+                if buffered > WRITE_LIMIT:
                     player.writer.close()
                     continue
-                player.writer.write(websocket.frame(protocol.snapshot(self.players, player.id, flags, hidden)))
+                # Fighting players cannot see overworld peers: pace their snapshots to half rate
+                # and drop them entirely while the TCP buffer has queued battle traffic.
+                if player.snapshot_sent and busy_by_id.get(player.id) == busy_battle:
+                    if buffered > BATTLE_SNAPSHOT_PACE or (self.tick_count & 1):
+                        continue
+                peers = [packed for pid, packed in by_channel.get(player.channel, ()) if pid != player.id]
+                payload = bytes((snapshot_kind, len(peers))) + b"".join(peers)
+                player.writer.write(websocket.frame(payload))
+                player.snapshot_sent = True
 
     def busy_with(self, player_id):
         """What a player is busy with, as the Square marks him (v13, epic

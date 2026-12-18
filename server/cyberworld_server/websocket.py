@@ -91,7 +91,9 @@ async def receive(reader):
         raise ProtocolError("WebSocket frame too large")
     mask = await reader.readexactly(4)
     payload = await reader.readexactly(length)
-    payload = bytes(byte ^ mask[i % 4] for i, byte in enumerate(payload))
+    if length:
+        repeated = mask * ((length + 3) // 4)
+        payload = (int.from_bytes(payload, "big") ^ int.from_bytes(repeated[:length], "big")).to_bytes(length, "big")
     if opcode == 8 and length == 1:
         raise ProtocolError("Malformed close frame")
     return opcode, payload

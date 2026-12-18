@@ -41,7 +41,7 @@ party battles yet."""
 import time
 
 from . import protocol, websocket
-from .arena import ENDED, LEAVE, OVER, START, delay_for
+from .arena import ENDED, LEAVE, OVER, START, asked_ms, delay_for
 
 SPEC = protocol.SPEC
 # A seat held through its diver's dropped link (issue #180): the game fights
@@ -49,6 +49,25 @@ SPEC = protocol.SPEC
 # resume within them takes the seat back; two more cover the server noticing
 # the drop late
 SEAT_HOLD = 12.0
+# Rollback coverage assumed for party battles when fitting input delay:
+# party_play.c rolls back up to 10 frames (video skipped on re-sim frames),
+# leaving margin for jitter past this coverage.
+PARTY_WINDOW = 6
+
+
+def party_delay(rtts):
+    """Input delay for a party battle from its seats' round trips (ms, 0 unknown):
+    the worst pair's one-way transit through the server (half of each round trip,
+    or the known one alone where the other is unknown), less what rollback covers."""
+    if len(rtts) < 2:
+        return delay_for(0, 0)
+    worst = 0.0
+    for i, a in enumerate(rtts):
+        for b in rtts[i + 1:]:
+            trip = (a + b) / 2 if (a and b) else (a or b)
+            if trip > worst:
+                worst = trip
+    return delay_for(max(0.0, asked_ms(worst, PARTY_WINDOW)), 0)
 
 
 class Queue:
@@ -61,13 +80,21 @@ class Queue:
 class Battle:
     def __init__(self, battle_id, seats, forms, key, guardian):
         self.id, self.seats, self.forms = battle_id, list(seats), forms
+        self.seat_index = {p: i for i, p in enumerate(self.seats)}
         self.key, self.guardian = key, guardian
         self.gone = set()       # seats left or dropped
+        self.active = list(self.seats)
+        self.udp_seats = None   # cached seat list for UDP relay (recomputed on seat_gone)
         self.away = {}          # seats held through a dropped link: player id -> monotonic deadline
         self.status = None      # seat 0's last report (ARENA_STATUS)
+        self.rebuild_udp()
+
+    def rebuild_udp(self):
+        party = SPEC["arena_party"]
+        self.udp_seats = [p if p not in self.gone and self.forms.get(p) == party else None for p in self.seats]
 
     def here(self):
-        return [p for p in self.seats if p not in self.gone]
+        return self.active
 
 
 class Parties:
@@ -187,7 +214,7 @@ class Parties:
             self.seat_of[player_id] = battle_id
             self.leave(player_id, told=False)
             self.server.crews.offers.pop(player_id, None)
-        delay = delay_for(max(players[p].round_trip for p in seats), 0)
+        delay = party_delay([players[p].round_trip for p in seats])
         sessions = tuple(seats) + (0,) * (SPEC["seats"] - len(seats))
         for seat, player_id in enumerate(seats):
             other = seats[1] if seat == 0 else seats[0]
@@ -218,8 +245,10 @@ class Parties:
 
     def seat_gone(self, battle, player_id):
         battle.gone.add(player_id)
+        battle.active = [p for p in battle.seats if p not in battle.gone]
+        battle.rebuild_udp()
         self.seat_of.pop(player_id, None)
-        seat = battle.seats.index(player_id)
+        seat = battle.seat_index[player_id]
         for other in battle.here():
             self.state(battle, other, SPEC["arena_seat_gone"], seat, player_id)
         if not battle.here():
@@ -257,10 +286,11 @@ class Parties:
     def relay(self, player, data, battle_id):
         """A party seat's ARENA_LOADOUT, ARENA_INPUT or ARENA_HASH to the other party seats, as ARENA_SEAT."""
         battle = self.battles.get(battle_id)
-        if not battle or player.id not in battle.here() or battle.forms[player.id] != SPEC["arena_party"]:
+        seat = battle.seat_index.get(player.id) if battle else None
+        if seat is None or player.id in battle.gone or battle.forms[player.id] != SPEC["arena_party"]:
             return
-        framed = websocket.frame(protocol.arena_seat(battle.seats.index(player.id), data))
-        for other in battle.here():
+        framed = websocket.frame(protocol.arena_seat(seat, data))
+        for other in battle.active:
             if other != player.id and battle.forms[other] == SPEC["arena_party"]:
                 peer = self.server.players.get(other)
                 if peer and not peer.writer.is_closing():

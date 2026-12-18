@@ -75,8 +75,10 @@ static struct {
 	SDL_atomic_t stop, bye, done;
 	SDL_atomic_t cut;              /* (a test's dropped link: online_transport_cut; its end below) */
 	SDL_atomic_t hurry_until;      /* (a battle waiting on the link back: online_transport_hurry) */
+	SDL_atomic_t state_dirty;      /* (WELCOME or DIVE enter: force an immediate STATE even if coords match) */
 	OnlineSnapshot snapshot;
-	OnlinePeer local;
+	OnlinePeer local, sent_local;
+	bool has_sent_local;
 	char url[512], name[ONLINE_NAME_BYTES + 1];
 	uint8_t hello[ONLINE_HELLO_BYTES + ONLINE_NAME_BYTES];
 	struct { uint8_t data[ONLINE_PROFILE_BYTES + 1]; size_t size; } queue[16];
@@ -211,29 +213,43 @@ static void publish(const OnlineSnapshot *snapshot) {
 }
 #endif
 
-static bool send_position(void) {
+/* Send STATE at 20 Hz while moving (or immediately after WELCOME / DIVE enter),
+ * and at 1 Hz keepalive while stationary or in battle. */
+#define STATE_IDLE_MS 1000u
+static bool send_position(uint32_t now, uint32_t last_receive, uint32_t *last_send, OnlinePeer *sent_local, bool *has_sent) {
 	OnlinePeer local;
 	if (transport.mutex) SDL_LockMutex(transport.mutex);
 	local = transport.local;
 	if (transport.mutex) SDL_UnlockMutex(transport.mutex);
+	bool dirty = SDL_AtomicCAS(&transport.state_dirty, 1, 0) || !*has_sent;
+	bool moved = dirty || local.x != sent_local->x || local.y != sent_local->y || local.z != sent_local->z || local.facing != sent_local->facing;
+	uint32_t every = moved ? send_every(now, last_receive) : STATE_IDLE_MS;
+	if (!dirty && now - *last_send < every) return true;
 	uint8_t data[14];
 	data[0] = ONLINE_STATE;
 	online_put32(data + 1, (uint32_t)local.x); online_put32(data + 5, (uint32_t)local.y); online_put32(data + 9, (uint32_t)local.z);
 	data[13] = local.facing;
-	return send_message(data, sizeof data);
+	if (!send_message(data, sizeof data)) return false;
+	*last_send = now;
+	*sent_local = local;
+	*has_sent = true;
+	return true;
 }
 
 static bool send_queued(void) {
 	uint8_t data[ONLINE_PROFILE_BYTES + 1];
-	size_t size = 0;
-	if (transport.mutex) SDL_LockMutex(transport.mutex);
-	if (transport.queue_read != transport.queue_write) {
-		unsigned slot = transport.queue_read++ % 16;
-		size = transport.queue[slot].size;
-		memcpy(data, transport.queue[slot].data, size);
+	for (;;) {
+		size_t size = 0;
+		if (transport.mutex) SDL_LockMutex(transport.mutex);
+		if (transport.queue_read != transport.queue_write) {
+			unsigned slot = transport.queue_read++ % 16;
+			size = transport.queue[slot].size;
+			memcpy(data, transport.queue[slot].data, size);
+		}
+		if (transport.mutex) SDL_UnlockMutex(transport.mutex);
+		if (!size) return true;
+		if (!send_message(data, size)) return false;
 	}
-	if (transport.mutex) SDL_UnlockMutex(transport.mutex);
-	return !size || send_message(data, size);
 }
 
 #ifndef __EMSCRIPTEN__
@@ -251,12 +267,16 @@ static bool send_mail(void) {
 #endif
 
 /* a message come in: Trade Central's and the Arena's to the inbox, the
- * rest into the snapshot (false: the connection is to end) */
-static bool take_in(const uint8_t *data, size_t size, uint32_t now, OnlineSnapshot *snapshot) {
+ * rest into the snapshot (false: the connection is to end); sets *changed
+ * whenever snapshot was modified */
+static bool take_in(const uint8_t *data, size_t size, uint32_t now, OnlineSnapshot *snapshot, bool *changed) {
 	if (!size || !mail(data[0])) {
+		*changed = true;
 		bool ok = online_wire_message(data, size, now, snapshot);
 		/* (an unreadable message, not the network: never tried again) */
 		if (!ok && !snapshot->error[0]) SDL_strlcpy(snapshot->error, "The server sent an unreadable message", sizeof snapshot->error);
+		/* (WELCOME: send our current STATE immediately so the room/channel places us) */
+		if (ok && data[0] == ONLINE_WELCOME) SDL_AtomicSet(&transport.state_dirty, 1);
 		/* (a resume's WELCOME: what came in from the last session and was not
 		 * taken yet is set aside, the server having ended it all at the drop;
 		 * the new session's own follows) */
@@ -273,13 +293,17 @@ static bool take_in(const uint8_t *data, size_t size, uint32_t now, OnlineSnapsh
 		return ok;
 	}
 	if (!snapshot->connected) {
+		*changed = true;
 		SDL_strlcpy(snapshot->error, "The server sent a message out of order", sizeof snapshot->error);
 		return false;
 	}
 	if (transport.mutex) SDL_LockMutex(transport.mutex);
 	bool room = ring_put(&transport.inbox, data, size);
 	if (transport.mutex) SDL_UnlockMutex(transport.mutex);
-	if (!room) SDL_strlcpy(snapshot->error, "The server sent more than this game could take in", sizeof snapshot->error);
+	if (!room) {
+		*changed = true;
+		SDL_strlcpy(snapshot->error, "The server sent more than this game could take in", sizeof snapshot->error);
+	}
 	return room;
 }
 
@@ -293,6 +317,9 @@ static bool enqueue(const uint8_t *data, size_t size) {
 		memcpy(transport.queue[slot].data, data, size);
 	}
 	if (transport.mutex) SDL_UnlockMutex(transport.mutex);
+#ifndef __EMSCRIPTEN__
+	if (room) online_socket_wake(ONLINE_LINK_SQUARE);
+#endif
 	return room;
 }
 
@@ -313,6 +340,8 @@ static void hush(OnlineSnapshot *snapshot, uint32_t now, uint32_t last_receive) 
  * names it, issue #925) */
 static uint32_t connected_loop(OnlineSnapshot *snapshot, char *why, size_t n) {
 	uint32_t last_send = 0, last_ping = 0, last_receive = SDL_GetTicks();
+	OnlinePeer sent_local = { 0 };
+	bool has_sent = false;
 	for (;;) {
 		uint8_t data[ONLINE_MAX_MESSAGE];
 		/* (leaving: the goodbye, so the server frees the place at once;
@@ -339,16 +368,17 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot, char *why, size_t n) {
 		if (SDL_AtomicGet(&transport.stop)) break;
 		/* (a test's dropped link: the socket gone without a word) */
 		if (SDL_AtomicCAS(&transport.cut, 1, 0)) { SDL_strlcpy(why, "cut (a test)", n); break; }
-		/* (every message come in, then the rest: not one a rest, issue #167) */
+		/* (every message come in, then the rest: not one a rest, issue #167;
+		 * publish once per batch and only when snapshot itself changed) */
 		int got;
 		uint32_t now = SDL_GetTicks();
-		bool taken = true;
+		bool taken = true, changed = false;
 		while (taken && (got = online_socket_receive(ONLINE_LINK_SQUARE, data, sizeof data)) > 0) {
 			now = SDL_GetTicks();
 			last_receive = now;
-			taken = take_in(data, (size_t)got, now, snapshot);
-			publish(snapshot);
+			taken = take_in(data, (size_t)got, now, snapshot, &changed);
 		}
+		if (changed) publish(snapshot);
 		if (!taken) break;
 		if (got == -2) SDL_strlcpy(snapshot->error, "The server broke the WebSocket protocol", sizeof snapshot->error);
 		if (got < 0) { SDL_strlcpy(why, "closed, or the read failed", n); break; }
@@ -357,10 +387,10 @@ static uint32_t connected_loop(OnlineSnapshot *snapshot, char *why, size_t n) {
 			snprintf(why, n, "silent %u ms%s", (unsigned)(now - last_receive), snapshot->connected ? "" : " before the WELCOME");
 			break;
 		}
-		if (snapshot->connected && !send_mail()) { SDL_strlcpy(why, "a message could not be sent", n); break; }
-		if (snapshot->connected && now - last_send >= send_every(now, last_receive)) {
-			last_send = now;
-			if (!send_position() || !send_queued()) { SDL_strlcpy(why, "the position could not be sent", n); break; }
+		if (snapshot->connected && (!send_mail() || !send_queued())) { SDL_strlcpy(why, "a message could not be sent", n); break; }
+		if (snapshot->connected && !send_position(now, last_receive, &last_send, &sent_local, &has_sent)) {
+			SDL_strlcpy(why, "the position could not be sent", n);
+			break;
 		}
 		if (snapshot->connected && now - last_ping >= 2000) {
 			last_ping = now;
@@ -425,7 +455,8 @@ static void browser_hitch(uint32_t now) {
 static void browser_received(const uint8_t *data, size_t size) {
 	transport.last_receive = SDL_GetTicks();
 	uint32_t latency = transport.snapshot.latency_ms;
-	if (!take_in(data, size, transport.last_receive, &transport.snapshot)) browser_closed();
+	bool changed = false;
+	if (!take_in(data, size, transport.last_receive, &transport.snapshot, &changed)) browser_closed();
 	/* (the page's one thread takes the answer in after its frame: a ping
 	 * that spanned a long one, the Square built at the arrival among them,
 	 * is left out of the round trips a NetBattle's delay is asked by) */
@@ -458,9 +489,9 @@ static void browser_poll(void) {
 		return;
 	}
 	if (!s->connected) return;
-	if (now - transport.last_send >= send_every(now, transport.last_receive)) {
-		transport.last_send = now;
-		if (!send_position() || !send_queued()) browser_closed();
+	if (!send_queued() || !send_position(now, transport.last_receive, &transport.last_send, &transport.sent_local, &transport.has_sent_local)) {
+		browser_closed();
+		return;
 	}
 	if (now - transport.last_ping >= 2000) {
 		uint8_t data[ONLINE_PING_BYTES];
@@ -666,6 +697,8 @@ bool online_transport_send(const uint8_t *data, size_t size) {
 		/* (the shared dive's, protocol v19: dive_link.c) */
 		data[0] == ONLINE_DIVE || data[0] == ONLINE_CREW || data[0] == ONLINE_QUEUE || data[0] == ONLINE_PARTY_DAMAGE || data[0] == ONLINE_PARTY_HP);
 	if (!transport.enabled || !ours) return false;
+	/* (DIVE enter moves the session to a new room: force an immediate STATE after it) */
+	if (data[0] == ONLINE_DIVE && size >= 2 && data[1] == ONLINE_DIVE_ENTER) SDL_AtomicSet(&transport.state_dirty, 1);
 	/* (a link down: nothing kept for the next session, which the server
 	 * began afresh, what was under way ended at the drop; issue #153) */
 #ifdef __EMSCRIPTEN__

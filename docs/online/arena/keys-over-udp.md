@@ -18,27 +18,34 @@ carried packets.
 
 ## What it does
 
-**Beside the WebSocket, not instead of it.** After each WELCOME a server
+**Beside the WebSocket, without duplicating it at 60 Hz.** After each WELCOME a server
 that takes them says UDP_OFFER: its datagram port (the WebSocket's
 number unless `udp_port` says another) and a key of the session's own,
 16 random bytes (a resume keeps it). The game opens a datagram socket on
-a thread of its own (`online_udp.c`), sends a HELLO there, and once the
-server answers sends every frame's keys a second time as a KEYS
+a thread of its own (`online_udp.c`, 256-slot receive ring), sends a HELLO
+there, and once the server answers sends every frame's keys as a KEYS
 datagram (`arena_link_net.c`, `send_udp`); the server relays it at once
 to the battle's other seats' bound addresses (`udp.py`) and records
-nothing of it. The WebSocket still carries every message as before (the
-stands, a resend, the hashes, the lag notes, the readies), so a game that
-cannot reach the port, the browser (no datagrams in a page), the 3DS
-and the PSP (no Arena of theirs that needs one) plays as before, and the
+nothing of it. While every active peer is live on UDP, party battles skip
+duplicating UDP-acknowledged frames over TCP (falling back to TCP if
+unacknowledged frames reach 16) and Arena battles batch TCP keys to 8
+frames per message (7.5 msg/s) so Stands recording stays complete; if any
+peer loses UDP, TCP drops back to per-frame sends immediately. The
+WebSocket still carries every control message (stands, resends, hashes,
+lag notes, readies), so a game that cannot reach the port, the browser
+(no datagrams in a page), the 3DS and the PSP plays as before, and the
 first copy of a frame to come is taken, the other skipped as any resent
 key is.
 
-**Redundant.** A KEYS datagram carries my keys from the first frame any
-other seat has not yet said it has, the newest 64 at most, and the first
-frame of each other seat's keys I lack: a lost datagram's keys come in
-the next one, a 60th of a second on, with no ask and no wait for a
-timer; a datagram's gap (more than 64 lost at once) is left to the
-WebSocket.
+**Redundant, without non-UDP bloat.** A KEYS datagram carries my keys
+from the first frame any UDP-live other seat has not yet said it has, the
+newest 64 at most, and the first frame of each other seat's keys I lack:
+a lost datagram's keys come in the next one, a 60th of a second on, with
+no ask and no wait for a timer; a datagram's gap (more than 64 lost at
+once) is left to the WebSocket. Non-UDP peers do not drag the redundant
+tail to 64 frames, initial probes before the first UDP acknowledgement
+cap at 8 frames, and if no peer responds over UDP within 3 seconds probes
+drop to once per second.
 
 **Server-relayed only**, as the owner ruled (no game learns another's
 address): a game's datagrams go to the server and back, never to another
@@ -47,13 +54,14 @@ game.
 **Guarded.** Each datagram either way ends with BLAKE2b's keyed hash of
 what it says (16 bytes; Monocypher's on the game's side, Python's
 `hashlib` on the server's) under the session's key, and carries a
-sequence that only grows: one from anyone without the key, or one sent
-again, is dropped without an answer, so the port reflects nothing at a
-forged address. KEYS are taken only from the address the last HELLO
-bound, relayed only for a battle under way that the sender plays, to
-addresses their own HELLOs bound; a session takes 150 datagrams a second
-at most. The keys go in the clear, as BN6's buttons; the WebSocket's TLS
-still carries everything else.
+sequence checked against a 64-packet sliding replay window on both client
+and server: out-of-order datagrams within the window are accepted while
+forged, replayed, or ancient packets are dropped without an answer, so
+the port reflects nothing at a forged address. KEYS are taken only from
+the address the last HELLO bound, relayed only for a battle under way
+that the sender plays, to addresses their own HELLOs bound; a session
+takes 150 datagrams a second at most. The keys go in the clear, as BN6's
+buttons; the WebSocket's TLS still carries everything else.
 
 **Through a dropped WebSocket.** The server holds a dropped player's
 place and battle ([A NetBattle through a dropped link](dropped-link.md));

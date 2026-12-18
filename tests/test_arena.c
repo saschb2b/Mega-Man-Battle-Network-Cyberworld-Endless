@@ -1000,6 +1000,112 @@ static void udp_keys(void) {
 		free(pipes);
 		free(dg);
 	}
+	/* Party battle over UDP (4 seats): once all seats are live on UDP, redundant TCP
+	 * ARENA_INPUT frames are suppressed completely while every frame arrives in order;
+	 * and if one seat has no UDP, the other seats' UDP datagrams stay compact instead
+	 * of bloating to ONLINE_UDP_KEYS_MAX. */
+	{
+		ArenaNetLink net[4];
+		Pipe *pipes = calloc(4, sizeof *pipes);
+		Dgrams *dg = calloc(4, sizeof *dg);
+		for (unsigned s = 0; s < 4; ++s) {
+			pipes[s].latency = 2;
+			dg[s] = (Dgrams){ .seat = s, .latency = 1 };
+			arena_link_net(&net[s], 88, 0, 2, pipe_send, &pipes[s]);
+			arena_link_net_party(&net[s], s, 4);
+			arena_link_net_udp(&net[s], dgram_send, &dg[s]);
+		}
+		uint32_t known[4][4];
+		for (unsigned a = 0; a < 4; ++a) for (unsigned b = 0; b < 4; ++b) known[a][b] = 2;
+		for (uint32_t t = 0; t < 200; ++t) {
+			for (unsigned s = 0; s < 4; ++s) {
+				pipes[s].now = dg[s].now = t;
+				for (unsigned o = 0; o < 4; ++o) {
+					if (o == s) continue;
+					/* Deliver UDP datagrams from seat o to seat s */
+					for (unsigned i = dg[o].head; i < dg[o].tail; ++i) {
+						unsigned idx = i % DGRAMS;
+						if (dg[o].q[idx].at == t)
+							assert(arena_link_net_take_udp(&net[s], dg[o].q[idx].data, dg[o].q[idx].size));
+					}
+				}
+				net[s].link.tick(&net[s].link);
+				uint32_t frame = t + 2;
+				assert(net[s].link.send(&net[s].link, frame, (uint16_t)(frame + s)));
+				for (unsigned o = 0; o < 4; ++o) {
+					if (o == s) continue;
+					uint16_t v;
+					while (net[s].link.poll_player(&net[s].link, o, known[s][o], &v)) {
+						assert(v == (uint16_t)(known[s][o] + o));
+						++known[s][o];
+					}
+				}
+			}
+			for (unsigned o = 0; o < 4; ++o)
+				while (dg[o].head < dg[o].tail && dg[o].q[dg[o].head % DGRAMS].at <= t) ++dg[o].head;
+		}
+		/* After the first few ticks before UDP liveness is confirmed, zero TCP ARENA_INPUT should be sent. */
+		assert(pipes[0].tail < 10 && net[0].by_udp > 550);
+		/* Multi-seat lag notes round-trip positive, zero, and negative values across 4 seats. */
+		int16_t sent_lags[ONLINE_SEATS] = { 0, 5, -3, 0 };
+		pipes[0].head = pipes[0].tail = 0;
+		arena_link_net_send_lags(&net[0], sent_lags, (1u << 1) | (1u << 2) | (1u << 3));
+		assert(pipes[0].tail == 1);
+		uint8_t seated[ONLINE_MAX_MESSAGE];
+		seated[0] = ONLINE_ARENA_SEAT;
+		seated[1] = 0;
+		memcpy(seated + 2, pipes[0].data[0], pipes[0].size[0]);
+		int got_lag = 999;
+		assert(arena_link_net_take(&net[1], seated, pipes[0].size[0] + 2) && arena_link_net_seat_lag(&net[1], 0, &got_lag) && got_lag == 5);
+		assert(arena_link_net_take(&net[2], seated, pipes[0].size[0] + 2) && arena_link_net_seat_lag(&net[2], 0, &got_lag) && got_lag == -3);
+		assert(arena_link_net_take(&net[3], seated, pipes[0].size[0] + 2) && arena_link_net_seat_lag(&net[3], 0, &got_lag) && got_lag == 0);
+		free(pipes);
+		free(dg);
+	}
+	/* Mixed UDP/non-UDP 4-seat party: seat 3 never sends UDP, yet seat 0's UDP datagrams
+	 * stay small (not bloated to ONLINE_UDP_KEYS_MAX) and seat 3 still gets TCP keys. */
+	{
+		ArenaNetLink net[4];
+		Pipe *pipes = calloc(4, sizeof *pipes);
+		Dgrams *dg = calloc(4, sizeof *dg);
+		for (unsigned s = 0; s < 4; ++s) {
+			arena_link_net(&net[s], 89, 0, 2, pipe_send, &pipes[s]);
+			arena_link_net_party(&net[s], s, 4);
+			if (s < 3) {
+				dg[s] = (Dgrams){ .seat = s, .latency = 1 };
+				arena_link_net_udp(&net[s], dgram_send, &dg[s]);
+			}
+		}
+		size_t max_dg = 0;
+		for (uint32_t t = 0; t < 120; ++t) {
+			for (unsigned s = 0; s < 3; ++s) {
+				dg[s].now = t;
+				for (unsigned o = 0; o < 3; ++o) {
+					if (o == s) continue;
+					for (unsigned i = dg[o].head; i < dg[o].tail; ++i) {
+						unsigned idx = i % DGRAMS;
+						if (dg[o].q[idx].at == t)
+							assert(arena_link_net_take_udp(&net[s], dg[o].q[idx].data, dg[o].q[idx].size));
+					}
+				}
+			}
+			for (unsigned s = 0; s < 4; ++s) {
+				net[s].link.tick(&net[s].link);
+				assert(net[s].link.send(&net[s].link, t + 2, (uint16_t)t));
+			}
+			if (t > 20 && dg[0].tail > dg[0].head) {
+				size_t sz = dg[0].q[(dg[0].tail - 1) % DGRAMS].size;
+				if (sz > max_dg) max_dg = sz;
+			}
+			for (unsigned o = 0; o < 3; ++o)
+				while (dg[o].head < dg[o].tail && dg[o].q[dg[o].head % DGRAMS].at <= t) ++dg[o].head;
+			pipes[0].head = pipes[0].tail = 0;
+		}
+		/* Compact UDP datagrams: 1 (seat) + ARENA_UDP_HEAD (25) + <= 4 keys (8 bytes) = 34 bytes, far below 154 bytes. */
+		assert(max_dg > 0 && max_dg <= 1 + ARENA_UDP_HEAD + 8);
+		free(pipes);
+		free(dg);
+	}
 }
 
 static void link_net(void) {

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include <mgba/core/core.h>
+#include <mgba/internal/gba/gba.h>
 
 #include "arena_loadout.h"
 #include "arena_pair.h"
@@ -33,6 +34,7 @@ struct PartyCore {
 	uint32_t video[PARTY_W * PARTY_H];
 	PartyField field;
 	bool forcing;            /* the encounter check not yet forced into the battle */
+	bool drawn;              /* whether the next frame renders the PPU picture (false on intermediate rollback frames) */
 	uint32_t frames;         /* since the ready */
 	uint8_t *scratch;        /* the core's raw state, for the hash */
 	size_t scratch_size;
@@ -208,6 +210,7 @@ static bool to_custom(PartyCore *pc) {
 PartyCore *party_core_open(const uint8_t *rom, size_t size, const uint8_t *run_rom, const PartyBattle *b, char *why, size_t wn) {
 	PartyCore *pc = calloc(1, sizeof *pc);
 	if (!pc) { snprintf(why, wn, "no memory for the party's core"); return NULL; }
+	pc->drawn = true;
 	if (!K.state) { fail(pc, why, wn, "the boot is not kept"); return NULL; }
 	if (b->n < 1 || b->n > PARTY_MOST) { fail(pc, why, wn, "a party of no size"); return NULL; }
 	field_set(&pc->field, b);
@@ -277,8 +280,13 @@ static void partners_frame(void *user) {
 	for (unsigned p = 0; p < TEAM_PARTNERS; ++p) pc->field.keys[p + 1] = out[p];
 }
 
+void party_core_draw(PartyCore *pc, bool draw) {
+	if (pc) pc->drawn = draw;
+}
+
 void party_core_frame(PartyCore *pc, const uint16_t keys[PARTY_MOST]) {
 	struct mCore *c = pc->core;
+	((struct GBA *)c->board)->video.frameskipCounter = pc->drawn ? 0 : 1;
 	memcpy(pc->field.keys, keys, sizeof pc->field.keys);
 	if (pc->field.own && pc->field.standing) hook_run_on(c, partners_frame, pc);
 	c->setKeys(c, keys[0]);

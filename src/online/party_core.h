@@ -61,6 +61,8 @@ void party_core_close(PartyCore *pc);
 
 /* One frame with each seat's keys (keys[0] the lead's pad) */
 void party_core_frame(PartyCore *pc, const uint16_t keys[PARTY_MOST]);
+/* Enable or skip software PPU drawing on subsequent frames (false during intermediate rollback re-sim frames) */
+void party_core_draw(PartyCore *pc, bool draw);
 /* Its frames since the ready */
 uint32_t party_core_frames(const PartyCore *pc);
 /* The core's hash (the sound's fields left out, the field's state in) */
