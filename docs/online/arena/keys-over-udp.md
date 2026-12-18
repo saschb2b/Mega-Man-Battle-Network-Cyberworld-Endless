@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Keys over UDP"
 description: "A NetBattle's keys as datagrams too (issue #180, protocol v32): each frame's keys with every key the others lack, relayed by the server to their datagram addresses, a keyed hash on each; the first copy taken, the WebSocket the fallback; a dropped WebSocket ridden out without a wait."
 tags: [online, arena, netcode]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:00:00Z }
+generated: { by: antigravity/gemini-4-neon, at: 2026-12-18T01:02:00Z }
 ---
 
 # Keys over UDP

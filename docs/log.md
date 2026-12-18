@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-18
+* **Update**: online/arena/keys-over-udp.md (64-packet sliding replay window, UDP-live TCP suppression and batching, non-UDP datagram compaction, and 256-slot receive ring for group battles).
+
 ## 2026-12-17
 * **Update**: world/level-design/nebula-tiles.md (the two paths and both landings in Nebula Area 4), rom/net-maps.md (the crossing's height interval and stacked walls), devtools/map-use.md (separate coverage for the bridge), code/tests.md (the two-ramp walk).
 * **Update**: world/level-design/side-pieces.md (SciLab's straight runs carry the fork and rim together), code/net-and-map.md (where the strips are learned and fitted).
