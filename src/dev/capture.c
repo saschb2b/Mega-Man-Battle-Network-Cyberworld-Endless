@@ -568,9 +568,12 @@ static void watch_save(void) {
 }
 
 void (*capture_drawn)(void);
+/* a 3D shot (stereo_scene.h, set by the emu layer, which dev may read) */
+extern void (*stereo_shot_drawn)(void);
 
 void capture_shots(void) {
 	if (capture_drawn) { capture_drawn(); capture_drawn = NULL; }
+	if (stereo_shot_drawn) { stereo_shot_drawn(); stereo_shot_drawn = NULL; }
 	for (int i = 0; i < shot_count; ++i)
 		if (shots[i].frame == P.frame) platform_save_canvas(shots[i].path);
 	for (int i = 0; i < screen_shot_count; ++i)

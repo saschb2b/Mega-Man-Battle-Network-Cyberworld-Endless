@@ -1,7 +1,6 @@
 # functions past CCN 25 or 120 lines of code (lizard): "file:function CCN NLOC";
 # none may join and none may grow: split one, then build.py lint --update
 src/core/loot.c:from_formations 36 55
-src/core/platform.c:platform_init 27 62
 src/core/touch.c:menu_finger 40 69
 src/core/touch_art.c:rasterize 33 61
 src/core/touch_layout.c:touch_prefs_parse 38 29
@@ -14,7 +13,7 @@ src/map/decor.c:decor_learn 46 65
 src/map/props.c:cut_tiles 29 48
 src/map/props.c:floor_emblem_on 29 46
 src/map/props.c:props_learn_counter 27 71
-src/map/tiles_pick.c:best 56 72
+src/map/tiles_pick.c:best 55 70
 src/net/net_gen.c:ng_room_spot_in 33 17
 src/net/net_layouts.c:link 34 42
 src/net/net_shapes.c:carve_shape 27 51

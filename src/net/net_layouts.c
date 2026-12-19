@@ -2,6 +2,7 @@
  * the pieces in net_shapes.c; the generator then joins anything left
  * apart, picks where MegaMan arrives and checks the size. */
 #include "net_layouts.h"
+#include "net_layouts_parts.h"
 
 #include <stdlib.h>
 
@@ -249,7 +250,7 @@ static bool spur_start(int x, int y, int d, const PlateProfile *plates) {
 
 /* Pads on spurs off the floor, where there is room: every floor cell is
  * tried, in random order. */
-static void spurs(int want, int minlen, int maxlen, const PlateProfile *plates) {
+void spurs(int want, int minlen, int maxlen, const PlateProfile *plates) {
 	bool pairs = layer.biome == BIOME_ROBOT_COMP;
 	static int16_t cx[MAP_W * MAP_H], cy[MAP_W * MAP_H];
 	int n = 0;
@@ -280,7 +281,7 @@ static void spurs(int want, int minlen, int maxlen, const PlateProfile *plates) 
 }
 
 /* Dead-end stubs of 1-3 cells off the floor, clear on both sides. */
-static void stubs(int want, bool from_platform) {
+void stubs(int want, bool from_platform) {
 	for (int tries = 0; tries < want * 60 && want > 0; ++tries) {
 		int x, y;
 		random_cell(&x, &y);
@@ -412,6 +413,35 @@ static void street_rung(int x, int y, int back, int along, int len, int start) {
 	}
 }
 
+/* One side of the field's comb: a boardwalk two cells off it, its rungs back
+ * to the field (or the street, where it runs through). `d` is the side's outward
+ * direction. */
+static void side_boardwalk(int fx, int fy, int w, int h, int d, int made, bool through) {
+	int along = (d == DIR_E || d == DIR_W) ? DIR_S : DIR_E;
+	int len = (along == DIR_E ? w : h) + 2;
+	int sx = d == DIR_E ? fx + w + 2 : d == DIR_W ? fx - 3 : fx - 2;
+	int sy = d == DIR_S ? fy + h + 2 : d == DIR_N ? fy - 3 : fy - 2;
+	if (!bridge_line(sx - dir_dx[along], sy - dir_dy[along], along, len)) return;
+	int out = (along + 1) % 4 == d ? 1 : -1;
+	teeth(sx - dir_dx[along], sy - dir_dy[along], along, len, out);
+	/* rungs back to the field, met square on: where one meets the
+	 * ragged edge beside a bite or on a bump, the panels beside it
+	 * filled (a rung into a tab was a mouth two panels wide on one side,
+	 * the floor going on past it, where the arrow's way held walked
+	 * MegaMan over the lane) */
+	for (int r = 0; r < 2; ++r) {
+		int t = rng_range(2, len - 3), back = (d + 2) % 4, s = 1;
+		if (made >= 0) {
+			if (through && !r && along == DIR_S) t = layer.street_y - sy;
+			street_rung(sx, sy, back, along, len, t);
+			continue;
+		}
+		int rx = sx + dir_dx[along] * t, ry = sy + dir_dy[along] * t;
+		for (; s <= 3 && !floor_at(rx + dir_dx[back] * s, ry + dir_dy[back] * s); ++s) put(rx + dir_dx[back] * s, ry + dir_dy[back] * s);
+		for (int e = -1; e <= 1 && s <= 3; e += 2) put(rx + dir_dx[back] * s + dir_dx[along] * e, ry + dir_dy[back] * s + dir_dy[along] * e);
+	}
+}
+
 /* One big field (ragged, or around a crater) with comb boardwalks; Mr.
  * Weather's is one plain slab, as its comp is, reached by conveyor belts
  * alone (its art has no boardwalks). The field is the layer's signature, in
@@ -435,32 +465,8 @@ static void field(int biome, int size, int sig, const PlateProfile *town) {
 	 * the squares straight across the side boardwalks to its own pads. */
 	int tips = layer.street_step > 0 ? DIR_S : DIR_N;
 	bool through = made >= 0 && sig == SIG_FIELD && (tips + 4 - first) % 4 >= sides;
-	for (int k = 0; k < sides; ++k) {
-		int d = (first + k) % 4;   /* the side's outward direction */
-		int along = (d == DIR_E || d == DIR_W) ? DIR_S : DIR_E;
-		int len = (along == DIR_E ? w : h) + 2;
-		int sx = d == DIR_E ? fx + w + 2 : d == DIR_W ? fx - 3 : fx - 2;
-		int sy = d == DIR_S ? fy + h + 2 : d == DIR_N ? fy - 3 : fy - 2;
-		if (!bridge_line(sx - dir_dx[along], sy - dir_dy[along], along, len)) continue;
-		int out = (along + 1) % 4 == d ? 1 : -1;
-		teeth(sx - dir_dx[along], sy - dir_dy[along], along, len, out);
-		/* rungs back to the field, met square on: where one meets the
-		 * ragged edge beside a bite or on a bump, the panels beside it
-		 * filled (a rung into a tab was a mouth two panels wide on one side,
-		 * the floor going on past it, where the arrow's way held walked
-		 * MegaMan over the lane) */
-		for (int r = 0; r < 2; ++r) {
-			int t = rng_range(2, len - 3), back = (d + 2) % 4, s = 1;
-			if (made >= 0) {
-				if (through && !r && along == DIR_S) t = layer.street_y - sy;
-				street_rung(sx, sy, back, along, len, t);
-				continue;
-			}
-			int rx = sx + dir_dx[along] * t, ry = sy + dir_dy[along] * t;
-			for (; s <= 3 && !floor_at(rx + dir_dx[back] * s, ry + dir_dy[back] * s); ++s) put(rx + dir_dx[back] * s, ry + dir_dy[back] * s);
-			for (int e = -1; e <= 1 && s <= 3; e += 2) put(rx + dir_dx[back] * s + dir_dx[along] * e, ry + dir_dy[back] * s + dir_dy[along] * e);
-		}
-	}
+	for (int k = 0; k < sides; ++k)
+		side_boardwalk(fx, fy, w, h, (first + k) % 4, made, through);
 	int pads = through ? street_pads(4) : 0;
 	spurs(5 + size - pads, 2, 4, town);
 	stubs(2, false);
@@ -776,76 +782,6 @@ static void comb(int biome, int size, int sig) {
 	spurs(1 + size, 1, 2, NULL);
 }
 
-/* The trail swelling into its signature: the box from (x, y), where the last
- * leg (`last`: x, y, w, h) ends in its corner, in the window and clear of
- * all but that leg and a panel round it; its side in *s. */
-static bool trail_heart(int sig, int biome, int size, int x, int y, const int last[4], int *s) {
-	int sh;
-	sig_box(sig, biome, size, s, &sh);
-	if (!win_in(x, y) || !win_in(x + *s - 1, y) || !win_in(x, y + *s - 1) || !win_in(x + *s - 1, y + *s - 1)) return false;
-	for (int j = y - 1; j <= y + *s; ++j)
-		for (int i = x - 1; i <= x + *s; ++i)
-			if (floor_at(i, j) && !(i >= last[0] - 1 && i <= last[0] + last[2] && j >= last[1] - 1 && j <= last[1] + last[3])) return false;
-	return sig_carve(sig, biome, x, y, *s, *s) >= 0;
-}
-
-/* A trail's leg from (x, y), along x or y: two or three panels wide, steered
- * back towards the middle (a leg along x carries the path right across the
- * screen, one along y left: or the window's edge cut the legs to stubs),
- * short of the window's edge, a bulge a panel wider on its outer side now
- * and then; its box into leg[4] (x, y, w, h), its length (2 or less: none
- * laid). */
-static int trail_leg(int x, int y, bool along_x, int leg[4]) {
-	int drift = (x - y) * (along_x ? 1 : -1), len = drift > 3 ? rng_range(4, 5) : drift < -3 ? rng_range(7, 8) : rng_range(5, 8);
-	int wide = rng_range(2, 3);
-	int bw = along_x ? len : wide, bh = along_x ? wide : len;
-	while (len > 2 && !(win_in(x, y) && win_in(x + bw - 1, y) && win_in(x, y + bh - 1) && win_in(x + bw - 1, y + bh - 1))) {
-		--len;
-		bw = along_x ? len : wide; bh = along_x ? wide : len;
-	}
-	if (len <= 2) return len;
-	for (int j = y; j < y + bh; ++j)
-		for (int i = x; i < x + bw; ++i) put(i, j);
-	if (len >= 5 && rng_range(0, 2) == 0) {
-		int t0 = rng_range(1, len - 3);
-		for (int t = t0; t < t0 + 2; ++t) {
-			int bx = along_x ? x + t : x - 1, by = along_x ? y - 1 : y + t;
-			if (win_in(bx, by)) put(bx, by);
-		}
-	}
-	leg[0] = x; leg[1] = y; leg[2] = bw; leg[3] = bh;
-	return len;
-}
-
-/* After Central Area 1: a path two or three panels wide winding down the
- * window in legs along x and y by turns (the screen's two diagonals), a
- * bulge a panel wider here and there, and pads hung off its sides on short
- * catwalks. Two or three legs in, it swells into the signature, entered at
- * one corner and left from the one across. */
-static void trail(int biome, int size, int sig) {
-	int x = WIN_C - 10 + rng_range(-1, 1), y = WIN_C - 10 + rng_range(-1, 1);
-	int sig_leg = sig ? 2 + rng_range(0, 1) : -1, last[4] = { x, y, 0, 0 }, s;
-	bool along_x = rng_range(0, 1);
-	for (int l = 0; l < 7 + size; ++l) {
-		if (l == sig_leg && l + 3 < 7 + size && trail_heart(sig, biome, size, x, y, last, &s)) {
-			/* (on from the corner across, along the other way) */
-			if (along_x) { x += s - 2; y += s - 3; } else { y += s - 2; x += s - 3; }
-			along_x = !along_x;
-			continue;
-		}
-		if (l == sig_leg) ++sig_leg;
-		int len = trail_leg(x, y, along_x, last);
-		if (len <= 2) break;
-		/* (a room of every second leg: the legs overlap at their turns) */
-		if (!(l & 1)) add_room(last[0], last[1], last[2], last[3], ROOM_LEG);
-		/* the next leg turns at this one's end, overlapping its corner */
-		if (along_x) x += len - 2; else y += len - 2;
-		along_x = !along_x;
-	}
-	spurs(3 + size, 1, 2, NULL);
-	stubs(2, false);
-}
-
 /* A maze of catwalks over a lattice of nodes `step` apart, n a side, from
  * (ox, oy); `comp` the comps' whose every layer is one. */
 enum { NMAX = 8 };
@@ -994,7 +930,7 @@ void layout_build(int layout, int biome, int size, int sig, const PlateProfile *
 	case LAYOUT_CROSSES: crosses(biome, size, sig, plates); break;
 	case LAYOUT_CATWALKS: catwalks(biome, size, sig); break;
 	case LAYOUT_COMB: comb(biome, size, sig); break;
-	case LAYOUT_TRAIL: trail(biome, size, sig); break;
+	case LAYOUT_TRAIL: layout_trail(biome, size, sig); break;
 	default: route(biome, size, false, sig, biome == BIOME_GREEN || biome == BIOME_SKY || biome == BIOME_ROBOT_COMP ? plates : town); break;
 	}
 }

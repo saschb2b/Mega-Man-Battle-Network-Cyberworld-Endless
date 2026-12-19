@@ -15,6 +15,11 @@
 void stereo_scene_frame(const uint32_t *picture);
 /* Before the frame, leave the storm out of the picture that will tilt. */
 void stereo_scene_weather(void);
+/* The dev menu's open test, which holds the 3D off the held picture: the
+ * core registers it at start (main.c), the emu layer never includes dev. */
+void stereo_scene_devtools_query(bool (*open)(void));
+/* A 3D shot's picture, run by capture.c once the frame is drawn, then NULL. */
+extern void (*stereo_shot_drawn)(void);
 #ifdef __3DS__
 /* Where the frame drawn is in 3D, the standing sprites' pixels (one
  * mark per battle body, NULL where not in 3D), and the moving

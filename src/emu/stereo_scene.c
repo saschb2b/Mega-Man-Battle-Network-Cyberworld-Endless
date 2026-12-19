@@ -7,9 +7,7 @@
 #include <SDL.h>
 
 #include "bn6_fields.h"
-#include "capture.h"
 #include "cinema.h"
-#include "devtools.h"
 #include "director.h"
 #include "emu.h"
 #include "forms_screen.h"
@@ -329,6 +327,12 @@ void stereo_scene_battle_floor(const uint32_t *px, const uint32_t *tags) {
 }
 #endif
 
+static bool (*devtools_open_query)(void);
+
+void stereo_scene_devtools_query(bool (*open)(void)) { devtools_open_query = open; }
+
+void (*stereo_shot_drawn)(void);
+
 /* The held map still has a perfectly good depth mask. A screen that
  * replaces it must never inherit that mask, even on its first frame or
  * as ROUTE parts (issue #1217). Ask at draw time, without reading RAM. */
@@ -338,7 +342,7 @@ static bool screen_over(void) {
 	return dx || dy || director_pick_shown() || director_fork_visible() || director_map_over() ||
 		director_den_shown() || director_spar_shown() || director_lab_shown() || director_lab_loading() ||
 		cinema_busy() || netpass_screen_shown() || jukebox_shown() || library_shown() ||
-		forms_screen_shown() || looks_screen_shown() || options_shown() || devtools_open() || P.quit_prompt;
+		forms_screen_shown() || looks_screen_shown() || options_shown() || (devtools_open_query && devtools_open_query()) || P.quit_prompt;
 }
 
 /* A shot includes the screens drawn over the core picture. */
@@ -368,7 +372,7 @@ void stereo_scene_frame(const uint32_t *picture) {
 	}
 	if ((long)P.frame == shot_at) {
 		shot_base = picture;
-		capture_drawn = shot_drawn;
+		stereo_shot_drawn = shot_drawn;
 	}
 	st->live = st->kept && !st->flat.whole && !screen_over() ? P.frame + 1 : 0;
 }

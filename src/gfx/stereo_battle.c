@@ -372,7 +372,7 @@ void stereo_battle_bodies(const StereoBodies *in, const StereoBattle *b, float k
 	int n = in->n < STEREO_BODIES ? in->n : STEREO_BODIES;
 	/* Back to front by the actual point of contact, including the
 	 * inherited depth of chip stacks. */
-	StereoBodyPlace body[STEREO_BODIES];
+	StereoBodyPlace body[STEREO_BODIES] = { 0 };
 	for (int i = 0; i < n; ++i) {
 		StereoBodyPlace p = stereo_battle_project(in, &in->box[i], b, k, sep);
 		p.mark = in->mark[i];

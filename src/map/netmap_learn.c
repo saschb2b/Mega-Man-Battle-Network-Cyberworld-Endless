@@ -420,6 +420,20 @@ static void settle(Learned *L) {
 		for (int i = 0; i < L->book[k].n && !L->pads_seen; ++i) L->pads_seen = L->book[k].cand[i].pad;
 }
 
+/* The props on the area's floors: the pads' centrepieces (BN6's tiles), the
+ * emblem, the pads, the arrows, the rebanked tiles and Green's bushes. */
+static void learn_props(AreaSrc *a, const NetAreaDef *na, Learned *L) {
+	for (int k = 0; k < 3 && !na->xrom; ++k) props_learn_ornament(a, nm_ornament_tile[k], &L->ornament[k]);
+	if (na->emblem) props_learn_floor_emblem(a, na->emblem, &L->emblem);
+	if (na->pad_hues) props_learn_pad(a, na->pad_hues, pad_deep(L), na->pad_arcs, &L->pad);
+	learn_arrows(a, L);
+	L->rebank[0] = na->rebank[0];
+	L->rebank[1] = na->rebank[1];
+	rebank_seen(a, na->rebank[1], L);
+	if (na->looks & (1u << LOOK_TREE) && na->looks & (1u << LOOK_GIANT_TREE))   /* (Green's) */
+		for (int k = 0; k < 2; ++k) props_learn_void_art(a, k ? 0x361 : 0x292, &L->bush[k]);
+}
+
 bool nm_learn(int area, Learned *L) {
 	const NetAreaDef *na = net_area_def(area);
 	AreaSrc a;
@@ -442,17 +456,8 @@ bool nm_learn(int area, Learned *L) {
 	if (!na->xrom && na->group == 0x82 && na->number == 2) L->judge = judge_tree_learn(&a);
 	stairs_learn(&a, a.ex, a.ey, L->stairs, emu_debug_on());
 	learn_counter(na->counter, &a, L);
-	/* (the pads' centrepieces are BN6's tiles) */
-	for (int k = 0; k < 3 && !na->xrom; ++k) props_learn_ornament(&a, nm_ornament_tile[k], &L->ornament[k]);
-	if (na->emblem) props_learn_floor_emblem(&a, na->emblem, &L->emblem);
-	if (na->pad_hues) props_learn_pad(&a, na->pad_hues, pad_deep(L), na->pad_arcs, &L->pad);
-	learn_arrows(&a, L);
-	L->rebank[0] = na->rebank[0];
-	L->rebank[1] = na->rebank[1];
-	rebank_seen(&a, na->rebank[1], L);
+	learn_props(&a, na, L);
 	if (emu_debug_on()) fprintf(stderr, "emblem area %d ok %d tiles %d\n", area, L->emblem.ok, L->emblem.ntiles);
-	if (na->looks & (1u << LOOK_TREE) && na->looks & (1u << LOOK_GIANT_TREE))   /* (Green's) */
-		for (int k = 0; k < 2; ++k) props_learn_void_art(&a, k ? 0x361 : 0x292, &L->bush[k]);
 	/* the colours its floors show (an area's maps share its palette) */
 	static uint8_t seen[TILE_COLOURS];
 	memset(seen, 0, sizeof seen);
@@ -513,6 +518,14 @@ int netmap_lead_forced = -1;
 bool netmap_whole_forced;
 unsigned netmap_rules_forced;   /* (dev) every layer led by this map, whatever is allowed */
 
+static int nm_leads(unsigned mask, int *may) {
+	int n = 0;
+	may[n++] = 0;
+	for (int m = 1; m <= NET_MORE_MAPS; ++m)
+		if (mask >> (m - 1) & 1) may[n++] = m;
+	return n;
+}
+
 int nm_lead_books(const Learned *L, TileBook led[MAX_BOOKS], int *ndeck) {
 	int may[1 + NET_MORE_MAPS], n = nm_leads(L->def->leads, may), nled = 0;
 	int lead = netmap_lead_forced >= 0 ? netmap_lead_forced : may[nm_cur->seed % (uint32_t)n];
@@ -523,14 +536,6 @@ int nm_lead_books(const Learned *L, TileBook led[MAX_BOOKS], int *ndeck) {
 	for (int k = 0; k < L->nbooks; ++k)
 		if (L->book[k].deck) led[nled + (*ndeck)++] = L->book[k];
 	return nled;
-}
-
-int nm_leads(unsigned mask, int *may) {
-	int n = 0;
-	may[n++] = 0;
-	for (int m = 1; m <= NET_MORE_MAPS; ++m)
-		if (mask >> (m - 1) & 1) may[n++] = m;
-	return n;
 }
 
 /* Town borrows streets and squares from different maps. A map with
