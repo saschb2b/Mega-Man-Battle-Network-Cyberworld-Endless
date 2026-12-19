@@ -23,10 +23,10 @@
 #include "options.h"
 #include "platform.h"
 #include "rom.h"
-#include "run.h"
 #include "save.h"
 #include "start_console.h"
 #include "startup.h"
+#include "stereo_scene.h"
 #include "tools.h"
 #include "touch.h"
 #include "tour.h"
@@ -609,6 +609,7 @@ static int game_main(int argc, char **argv) {
 }
 
 int main(int argc, char **argv) {
+	stereo_scene_devtools_query(devtools_open);
 #ifdef __PSP__
 	console_args(&argc, &argv);
 #endif

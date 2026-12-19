@@ -6,7 +6,7 @@
 #   nesting: a function indented past 5 levels: give the inner part a function of its own
 #   duplicate: blocks of 10 lines or more repeated between two files (or in one): one function for both
 # fix one, then build.py lint --update
-duplicate src/gfx/gfx.c src/layer/text.c 21
+duplicate src/gfx/gfx.c src/layer/text.c 17
 includes src/director/director.c 34
 includes src/director/director_layer.c 33
 includes src/layer/layer_objs.c 24
@@ -14,7 +14,6 @@ nesting src/core/touch_art.c:rasterize 6
 nesting src/map/area_src.c:draw_layers 6
 nesting src/map/decor.c:decor_learn 6
 nesting src/map/legal.c:pieces 6
-nesting src/map/tilemap.c:pick_all 6
 nesting src/map/tiles_pick.c:best 6
 nesting src/net/net_set_pieces.c:teleport_island_site 6
 nesting src/world/townsrc.c:townsrc_synth 6

@@ -137,4 +137,3 @@ src/online/square_bout.c -> dev/devtools.h
 src/online/square_pet.c -> dev/devtools.h
 src/saves/saves_draw.c -> second/second_frame.h
 src/saves/saves_text.c -> layer/guardians.h
-src/second/second_home.c -> core/start_3ds.h

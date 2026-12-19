@@ -327,6 +327,36 @@ static void refine(Picked *p) {
 		}
 }
 
+/* One pass over the dirty tiles: each re-picks the neighbours it meets badly.
+ * Returns how many neighbours changed their look. */
+static int relax_pass(Picked *p, int tw, int th) {
+	static const int d[5][2] = { { 0, 0 }, { -1, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 } };
+	int changed = 0;
+	for (int ty = 0; ty < th; ++ty)
+		for (int tx = 0; tx < tw; ++tx) {
+			size_t i = (size_t)ty * tw + tx;
+			if (!p->dirty[i] || !p->on[i]) continue;
+			p->dirty[i] = 0;
+			unsigned sides = trouble(p, tx, ty, false);
+			/* the tile, then the neighbours it meets badly */
+			for (int k = 0; sides && k < 5; ++k) {
+				if (k && !(sides >> (k - 1) & 1)) continue;
+				int x = tx + d[k][0], y = ty + d[k][1];
+				size_t j = (size_t)y * tw + x;
+				if (x < 0 || y < 0 || x >= tw || y >= th || !p->on[j]) continue;
+				uint32_t was = p->pick[j].look;
+				pick_one(p, x, y);
+				if (p->pick[j].look == was) continue;
+				++changed;
+				for (int m = 1; m < 5; ++m) {
+					int u = x + d[m][0], v = y + d[m][1];
+					if (u >= 0 && v >= 0 && u < tw && v < th) p->dirty[(size_t)v * tw + u] = 1;
+				}
+			}
+		}
+	return changed;
+}
+
 static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g,
 	TileFloor floor, const void *ctx, uint16_t *map, uint8_t *left) {
 	int tw = g->tw, th = g->th;
@@ -338,33 +368,8 @@ static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, 
 	tiles_keep_begin(g, floor, ctx);
 	lay_whole(&p);
 	TileStats first = tiles_stats;   /* (the passes below would count twice) */
-	static const int d[5][2] = { { 0, 0 }, { -1, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 } };
-	for (int pass = 0; pass < PASSES; ++pass) {
-		int changed = 0;
-		for (int ty = 0; ty < th; ++ty)
-			for (int tx = 0; tx < tw; ++tx) {
-				size_t i = (size_t)ty * tw + tx;
-				if (!p.dirty[i] || !p.on[i]) continue;
-				p.dirty[i] = 0;
-				unsigned sides = trouble(&p, tx, ty, false);
-				/* the tile, then the neighbours it meets badly */
-				for (int k = 0; sides && k < 5; ++k) {
-					if (k && !(sides >> (k - 1) & 1)) continue;
-					int x = tx + d[k][0], y = ty + d[k][1];
-					size_t j = (size_t)y * tw + x;
-					if (x < 0 || y < 0 || x >= tw || y >= th || !p.on[j]) continue;
-					uint32_t was = p.pick[j].look;
-					pick_one(&p, x, y);
-					if (p.pick[j].look == was) continue;
-					++changed;
-					for (int m = 1; m < 5; ++m) {
-						int u = x + d[m][0], v = y + d[m][1];
-						if (u >= 0 && v >= 0 && u < tw && v < th) p.dirty[(size_t)v * tw + u] = 1;
-					}
-				}
-			}
-		if (!changed) break;
-	}
+	for (int pass = 0; pass < PASSES; ++pass)
+		if (!relax_pass(&p, tw, th)) break;
 	gaps_apart(&p);
 	refine(&p);
 	if (g->circuit) circuit_fit(g, floor, ctx, p.pick, map);

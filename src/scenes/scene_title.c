@@ -536,6 +536,25 @@ static void runs_input(void) {
 	}
 }
 
+/* The setup's screens: its own input, then the runs list where its row asks. */
+static void setup_step(void) {
+	if (title_setup_update()) jack_in();
+	else if (!title_setup_shown() && S.cursor == TITLE_RUNS_ROW) title_runs_open(&S.list, RUNS_INFO);
+}
+
+/* The menu's pick: a new run, the runs list, or CONTINUE the latest run. */
+static void menu_choice(void) {
+	if (!S.cursor) { begin_new(); return; }
+	if (S.cursor == TITLE_RUNS_ROW || (!S.dive && !S.list.slots[S.list.latest].readable)) {
+		title_runs_open(&S.list, RUNS_INFO);
+		audio_sfx(SFX_SELECT);
+		return;
+	}
+	S.choice = 1;
+	S.slot = S.dive ? -1 : S.list.latest;
+	jack_in();
+}
+
 static void update(void) {
 	++S.t;
 	if (!S.leaving && !S.summary && !S.list.open && !title_setup_shown() && launcher_title_drop()) return;
@@ -544,11 +563,7 @@ static void update(void) {
 		leave_step();
 		return;
 	}
-	if (title_setup_shown()) {
-		if (title_setup_update()) jack_in();
-		else if (!title_setup_shown() && S.cursor == TITLE_RUNS_ROW) title_runs_open(&S.list, RUNS_INFO);
-		return;
-	}
+	if (title_setup_shown()) { setup_step(); return; }
 	if (!S.summary && S.t - S.shown_at >= SHOW_FRAMES) { S.first = false; show_next(); }
 	if (S.summary) { summary_update(); return; }
 	if (title_runs && !saves_cloud_settling()) {
@@ -568,15 +583,7 @@ static void update(void) {
 	 * another system's, saves_cloud.h; a few seconds at most) */
 	if (saves_cloud_settling()) return;
 	if (menu_input(btn_pressed(BTN_A) || btn_pressed(BTN_START))) return;
-	if (!S.cursor) { begin_new(); return; }
-	if (S.cursor == TITLE_RUNS_ROW || (!S.dive && !S.list.slots[S.list.latest].readable)) {
-		title_runs_open(&S.list, RUNS_INFO);
-		audio_sfx(SFX_SELECT);
-		return;
-	}
-	S.choice = 1;
-	S.slot = S.dive ? -1 : S.list.latest;
-	jack_in();
+	menu_choice();
 }
 
 /* The title in the state's words (capture.c), a fact a line: the step it
