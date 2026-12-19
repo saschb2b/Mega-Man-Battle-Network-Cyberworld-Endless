@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-19
+* **Update**: code/net-and-map.md (netmap_sides.c and net_trails.c: the lint's CCN and file-size splits of netmap_paste.c and net_layouts.c).
+
 ## 2026-12-18
 * **Creation**: game/event-playbook.md (how a choice on one dive can change a later one, the event rolls and a proposed test at the practice court), project/agent-guide.md (where to find the playbook for event pitches).
 * **Update**: online/arena/keys-over-udp.md (64-packet sliding replay window, UDP-live TCP suppression and batching, non-UDP datagram compaction, and 256-slot receive ring for group battles).
