@@ -146,7 +146,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool have = roms_have(slot);
 	if (have && !picked) return slot;
 	char msg[512];
-	bool ok = size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
+	bool ok = (size_t)size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
 		refused(scan, slot, file, refuse_why(code, slot, true, roms_shown_set(false)), picked);
