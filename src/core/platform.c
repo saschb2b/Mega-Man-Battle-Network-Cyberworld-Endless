@@ -232,6 +232,7 @@ static void layout_canvas(void) {
 	if (own_taps) menu_canvas();
 	else game_canvas();
 	touch_relayout();
+	platform_detail_reset();
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
 	blend_reset();
@@ -619,6 +620,7 @@ void platform_shutdown(void) {
 	analytics_net_quit();
 	feel_close();
 	pads_close();
+	platform_detail_reset();
 	blend_reset();
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
@@ -733,7 +735,7 @@ static void poll_event(const SDL_Event *e) {
 	case SDL_APP_WILLENTERBACKGROUND: let_go(); mirror_flush(); break;
 	case SDL_APP_DIDENTERFOREGROUND: mirror_rescan(); break;   /* (another device's saves may have come) */
 	/* (the renderer's textures lost: the controls' art is made again) */
-	case SDL_RENDER_DEVICE_RESET: touch_reset_art(); ++P.textures_lost; break;
+	case SDL_RENDER_DEVICE_RESET: platform_detail_reset(); touch_reset_art(); ++P.textures_lost; break;
 	default:
 		/* a controller's: one coming or going, a button (a press puts the
 		 * touch controls away) */
@@ -805,6 +807,8 @@ void platform_poll(void) {
 }
 
 void platform_begin_frame(void) {
+	P.detail = NULL;
+	P.density = 0;
 	SDL_SetRenderTarget(P.renderer, P.canvas);
 	SDL_SetRenderDrawColor(P.renderer, 0, 0, 0, 255);
 	SDL_RenderClear(P.renderer);
@@ -817,11 +821,13 @@ void platform_grab_canvas(void) {
 #ifdef __3DS__
 	if (!P.canvas) { SDL_UpdateTexture(P.fx_copy, NULL, present3ds_canvas(), P.w * 4); return; }
 #endif
+	SDL_Texture *source = P.detail ? P.detail : P.canvas;
 	SDL_SetRenderTarget(P.renderer, P.fx_copy);
-	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_NONE);
-	SDL_RenderCopy(P.renderer, P.canvas, NULL, NULL);
-	SDL_SetTextureBlendMode(P.canvas, SDL_BLENDMODE_BLEND);
-	SDL_SetRenderTarget(P.renderer, P.canvas);
+	SDL_SetTextureBlendMode(source, SDL_BLENDMODE_NONE);
+	SDL_RenderCopy(P.renderer, source, NULL, NULL);
+	SDL_SetTextureBlendMode(source, SDL_BLENDMODE_BLEND);
+	SDL_SetRenderTarget(P.renderer, source);
+	if (P.detail) SDL_RenderSetScale(P.renderer, (float)P.density, (float)P.density);
 }
 
 void platform_apply_effects(void) {
@@ -896,8 +902,9 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
  * soft, no pixel drawn wider than the next). */
 static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_Rect dst = canvas_rect();
-	if (platform_window_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_window_copy(); newer = NULL; }
-	if (P.fill > 0 && P.sharp) {
+	if (P.detail) older = P.detail;
+	else if (platform_window_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_window_copy(); newer = NULL; }
+	if (P.fill > 0 && P.sharp && P.sharp != older) {
 		SDL_SetRenderTarget(P.renderer, P.sharp);
 		copy_frames(older, newer, alpha, NULL, false);
 	}
@@ -956,7 +963,12 @@ static void present_canvas(void) {
 }
 
 void platform_present_now(void) { if (!P.headless) present_canvas(); }
-void platform_draw_over(void) { SDL_SetRenderTarget(P.renderer, P.canvas); }
+void platform_draw_over(void) {
+	platform_detail_snapshot();
+	P.detail = NULL;
+	P.density = 0;
+	SDL_SetRenderTarget(P.renderer, P.canvas);
+}
 
 void platform_end_frame(void) {
 	mirror_tick();
@@ -978,6 +990,7 @@ void platform_persist(void) {
 }
 
 bool platform_save_canvas(const char *path) {
+	platform_detail_snapshot();
 	SDL_SetRenderTarget(P.renderer, P.canvas);
 	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, P.w, P.h, 32, SDL_PIXELFORMAT_ARGB8888);
 	if (!s) return false;

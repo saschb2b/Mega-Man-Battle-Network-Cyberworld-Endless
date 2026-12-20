@@ -124,6 +124,7 @@ void profile_load(void) {
 	if (profile.shelf.kept != SHELF_KEPT) profile.shelf = (FolderShelf){ .kept = SHELF_KEPT };
 	if (profile.personal >= PERSONAL_RUNS) profile.personal = 0;
 	looks_profile_loaded();
+	achievements_refresh(true);
 }
 
 void save_init(void) {
@@ -389,7 +390,10 @@ void save_delete(void) {
 	remove(file);
 }
 
-void profile_save(void) { save_write_blob("profile.sav", PROFILE_MAGIC, &profile, sizeof profile); }
+void profile_save(void) {
+	achievements_refresh(false);
+	save_write_blob("profile.sav", PROFILE_MAGIC, &profile, sizeof profile);
+}
 
 void profile_played_frame(void) {
 	if (!run.active) return;

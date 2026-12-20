@@ -17,7 +17,7 @@ static const char *const words[] = {
 	"ROM CHECK",   /* W_CHECK */
 	"QUIT",   /* W_QUIT */
 	"Add the missing US ROMs, then restart.",   /* W_RESTART */
-	"Use original US ROMs, then restart.",   /* W_REPLACE */
+	"Use US ROMs and restart.",   /* W_REPLACE */
 	"CHOOSE FILES",   /* W_CHOOSE_FILES */
 	"ADD FOLDER",   /* W_FOLDER */
 	"ADD FILES",   /* W_FILES */

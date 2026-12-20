@@ -3,7 +3,7 @@ type: Style Guide
 title: "The PET's screens: Battle Network's rules"
 description: "BN6's PET screens' rules measured from Gregar (band, windows, information box, cursor, motion, keys, letters, colours) and what the engine's own screens (the Jukebox, Options and its pages and scene, Trade Central) take from them through `pet_look.c`."
 tags: [engine, ui]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 ---
 
 # The PET's screens: Battle Network's rules
@@ -74,6 +74,82 @@ kind, each with its own look:
 | A screen that waits for a press says so in words | RESULT's `PRESS (A) BUTTON` |
 | Yes and No are asked in the chat box: both words in the chat font, the green triangle before the one chosen, neither coloured | A Chip Trader's "Insert 3 BtlChips?"; "Quit the Navi Customizer?" |
 
+### Clear title stripes
+
+The owner asked on 20 December 2026 to keep the diagonal stripes clear.
+The measurements above describe the original screens. For our own PET
+screens, keep the heading for identity. Place a count beside the title
+only if it ends before the stripes. A live score reserves its width
+with `look_band_space`.
+
+The cursor selects a request. Mr.Prog describes that row, then asks
+Yes or No in the same space. The Navi Log's page arrows belong by
+the page name. PIN or CHAT belongs with the Navigator's goal. Both
+screens use the usual confirm and cancel inputs without a legend.
+
+A shortcut a player has little reason to guess stays visible. Put
+Manage by the selected run's details, Jack In beside setup information,
+Navi Log by the run record and Go Home below the reconnect timer.
+`control_tag` uses the last device's current binding in a compact tag.
+Its action and touch target travel together. The Den's replay choices
+appear at the foot of the result when they become available.
+
+[Xbox's navigation examples](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112)
+show Sea of Thieves keeping confirm, back and page changes consistent
+and putting prompts on the active window.
+[SpecialEffect's action examples](https://specialeffectdevkit.info/gameplay/5_information/5_2_action_information/)
+show how a control reminder follows a change of binding. At 240 by 160
+the existing information strip has room for a shortcut without taking
+a line away from the description.
+
+### Device glyphs
+
+Use the shape of the current binding. A keyboard A sits on a square
+key. A controller A sits on a disc. A PlayStation cross and the letter
+X have different marks. The controller preset, swaps and the last input
+device all feed the same lookup as Controls. Controls itself previews
+the mapping being edited, including the second slot, before applying it.
+Unknown bindings, stick directions and numbered joystick buttons keep
+their names. No glyph changes which input the player must press.
+
+[Kenney's Input Prompts](https://kenney.nl/assets/input-prompts) supplied
+the silhouettes and symbols. The [art sources](../code/third-party.md)
+include only the selected vectors. The game draws the adapted pixels
+directly, using the PET font for letters. The full face uses eleven
+pixels inside a dark edge. A live timing cue lifts and turns gold.
+The small cut occupies seven lines beside an action in the existing
+information strip. The result offers Save video here, and Records uses
+the same position for Navi Log. During export the strip gives progress
+and Cancel.
+
+### Display density
+
+The field still fits the whole 240 by 160 picture. The owner asked for
+extra precision in the engine's own screens on 20 December 2026.
+A PET panel or a mapped glyph can start a finer drawing grid partway
+through a frame. Draw the field once, copy it across at whole scale,
+then continue in order. A later window, fade or cursor still covers
+what came before. A frame without these elements skips the extra pass.
+
+Keep layout and taps in the same logical coordinates.
+[SDL's drawing scale](https://wiki.libsdl.org/SDL2/SDL_RenderSetScale)
+lets the panel use those coordinates. Inside a label or button the
+renderer positions strokes in individual texels. The small labels
+use seven rows of letter design in the old five-row space. Body text
+joins diagonal strokes from the player's chat font. Word wrapping
+keeps the original advances. The courier uses thin row dividers.
+A counted emblem fills its underline in proportion to the goal.
+
+At least two output pixels per game pixel on both axes are needed.
+Use a whole density from two to four, preferring a divisor of the
+display scale. Reuse the sharp-fill target where it fits. The density
+budget limits the page to one megapixel. On PSP and 3DS, during smooth
+motion blending, on a software display or when the target is unavailable,
+keep the native page. The second screen keeps its own drawing surface.
+Headless display checks can use a software renderer to exercise the
+larger grids. Compare whole `--screen-shot` frames at the actual display
+sizes. A `--shot` capture measures the logical canvas.
+
 ### Keys in play
 
 The owner's call on 15 December 2026 applies to new screens and to
@@ -90,7 +166,7 @@ already looking. Keep the playfield clear of instruction boxes.
   under the pick, the key lifts and lights during the scoring window and
   clears on the first tap or when the window closes. A colour change alone is easy to miss.
 - **Hotkeys.** A compact key face belongs beside the action in a menu
-  or in the existing header for Quit and Again. Use `controls_prompt.h`
+  or at the target in play. Use `controls_prompt.h`
   and measure the result. Take the live Controls binding for the last
   device, including remaps. A bare A in a sentence can be a chip code.
   On a PET page with an existing description, `control_info` reads
@@ -142,7 +218,7 @@ new mail, a chip's code in yellow.
 ## Ours
 
 What the engine's screens take from these rules (pet_look.c draws the
-parts: `look_band_hint`, `look_arrow`, `look_choice`, `look_cursor`, and
+parts: `control_tag`, `look_arrow`, `look_choice`, `look_cursor`, and
 the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
 `look_panel`, `look_slot`, `look_corners`, `look_info`):
 
@@ -208,9 +284,8 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   cursor's way in the cursor's gold and EQUIP's orange corners round the
   guardian it leads to), and beside it the NAVIGATOR box with MegaMan's
   read of that row, his HP on its tag as KeyItem's box carries KEYITEM. In Lan's HP its second page takes
-  the band over with its own name, GO BACK, and the band's hint names
-  the keys that turn there, `L/R:GO BACK`, on the body's green, clear of
-  the band's stripes. A and B unnamed. Its first build set a row's facts
+  the band over with its own name, GO BACK. Beside the title a green
+  arrow leads to the other page's name. A and B unnamed. Its first build set a row's facts
   in the small capitals, three lines and a pill: the capitals are BN6's
   for labels, and a row of them was hard to read (the owner, and three
   rounds of review by players of other run-based games).
@@ -232,13 +307,11 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   chosen as NaviCust's quit opens.
 - No A or B hints: the Jukebox, Options, the statistics question, Trade
   Central's two screens and the emote strip show none.
-- BN6's own PET menu in the Net Square carries the one hint of ours on a
-  screen of BN6's: `R:NETPASS` at its band's right end, which BN6 leaves
-  empty, R a key BN6 does not use there (`square_pet.c`,
-  [The PET in the Square](../online/square/pet.md)).
+- In the Net Square the PET shows the NetPass shortcut by the status strip.
+  See [The PET in the Square](../online/square/pet.md).
 - In a run the PET's start menu is ours ([The PET's start menu](../game/pet-menu.md)):
   BN6's own menu laid out again as one grid of two columns over the field
-  darkened as BN6 darkens it, every piece BN6's (its buttons from its label
+  darkened as BN6 darkens it, with a gold circuit icon (the buttons from its label
   tiles, its icons, EXIT the grid's last place, its panel cut into one strip,
   PLACE's name on the band's stripe), the cursor lit and EXIT pulsed by BN6
   itself, its cursor set to ours.
@@ -265,9 +338,8 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   frame the colour worn, as STATUS frames its slot; a locked palette
   dimmed with LOCKED in PLAIN's place; ChipFolder's SELECT pop-up for a
   look's copy (SELECT on its band, its rows in capitals), its question in the INFORMATION box with Yes and No behind
-  the green triangle, No chosen; `L/R:PALETTE` on the band.
-- Options' `START:DEFAULT` (a page's lines back) and the reconnect wait's
-  `B:GO HOME` (leaving the Square) each take the band's one hint.
+  the green triangle, No chosen. The green arrows flank the palette.
+- Options shows DEFAULT with the information for the page it resets.
 - The [Jukebox](../game/pet.md#the-jukebox) leaves the band to its title.
   The owner found the count and mode hard to read across its stripes.
   The left panel shows collection totals while browsing, then the current
@@ -294,13 +366,13 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   lines in the cyan window, a value between Options' orange arrows, the
   arrow on the line under the cursor; KeyItem's information box under
   them, what the line does and how its page stands; `START:UNDO IMPORT`
-  on the band as START:DEFAULT, its question and Turn on's, Unlink's and
+  by the information box like START:DEFAULT, its question and Turn on's, Unlink's and
   Delete's in the box, Yes and No behind the green triangle, No chosen.
   Its comparison and result keep their pills. Drawn in the engine's
   pixel font, as it opens before a ROM is read.
 - The JACK-IN SETUP is Options' kin (the owner's call, 5 November 2026):
   its pages RUN, HELP and EXTRAS as Options' tabs (`look_tabs` draws
-  both), L and R between them, START:JACK IN on the band; each page's
+  both), L and R between them, START:JACK IN on the information box; each page's
   rows and their values in the window, three in sight and the rest
   scrolled, the helpers and the extras each On or Off as Options' lines;
   the row under the cursor in the information box (in three lines at

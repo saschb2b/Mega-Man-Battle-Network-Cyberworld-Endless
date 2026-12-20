@@ -7,6 +7,7 @@
 #include "audio.h"
 #include "buttons.h"
 #include "compat.h"
+#include "controls_prompt.h"
 #include "game.h"
 #include "netpass.h"
 #include "netpass_draw.h"
@@ -178,7 +179,7 @@ void netpass_screen_draw(void) {
 }
 
 void netpass_screen_key_hint(void) {
-	look_hint(P.core_x + NETPASS_W - 20 - look_hint_width("R", netpass_key_hint), P.core_y + 4, "R", netpass_key_hint);
+	control_tag(P.core_x + NETPASS_W - 16, P.core_y + 101, BTN_R, netpass_key_hint);
 }
 
 void netpass_screen_strip(void) {

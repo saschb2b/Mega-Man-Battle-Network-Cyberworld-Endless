@@ -19,7 +19,7 @@ void error_roms(const char *folder) {
 		size_t len = strlen(folder), first = len > 48 ? len - 48 : 0;
 		do {
 			snprintf(note[0], sizeof note[0], "Folder  %s%s", first ? "..." : "", folder + first);
-			if (pixfont_width(note[0], 1) <= CORE_W - 32) break;
+			if (pixfont_width(note[0], 1) <= CORE_W - 100) break;
 		} while (++first < len);
 	}
 	scene_set(&scene_error);

@@ -452,11 +452,10 @@ static SDL_Texture *tile_texture(uint32_t tile, uint32_t pal, int flip) {
 }
 
 static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip);
-static bool raw_tile_on(void);
 
 /* One 8x8 ROM tile with a ROM palette. flip: bit 0 horizontal, bit 1 vertical. */
 static void rom_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
-	if (raw_tile_on()) {
+	if (gfx_in_memory()) {
 		raw_tile(tile, pal, x, y, flip);
 		return;
 	}
@@ -481,7 +480,7 @@ void rom_tiles_scaled(uint32_t first, uint32_t pal, int x, int y, int w, int h, 
 		for (int tx = 0; tx < w; ++tx) {
 			uint32_t tile = first + (uint32_t)(ty * w + tx) * 32;
 			int dx = x + tx * 8 * scale, dy = y + ty * 8 * scale;
-			if (raw_tile_on()) {
+			if (gfx_in_memory()) {
 				raw_tile_scaled(tile, pal, dx, dy, scale);
 				continue;
 			}
@@ -569,7 +568,6 @@ static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
 		}
 }
 
-static bool raw_tile_on(void) { return raw.px != NULL; }
 
 void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
 	CachedFrame *c = raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
@@ -591,6 +589,8 @@ void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int
 		}
 	}
 }
+
+bool gfx_in_memory(void) { return raw.px != NULL; }
 
 void gfx_draw_into(uint32_t *px, int w, int h, int pitch) {
 	raw.px = px;

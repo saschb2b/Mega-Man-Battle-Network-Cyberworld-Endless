@@ -577,6 +577,7 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 uint32_t director_keys(uint32_t keys) {
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
+	keys = director_requests_after(keys);
 	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */

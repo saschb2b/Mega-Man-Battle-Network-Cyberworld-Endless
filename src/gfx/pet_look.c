@@ -15,6 +15,7 @@
 #include "chips.h"
 #include "minifont.h"
 #include "pixfont.h"
+#include "pet_type.h"
 #include "platform.h"
 #include "rom.h"
 
@@ -85,15 +86,21 @@ static void foot(int x, int y, int w) {
 	span(x, x + w - 1, y + 4, LOOK_METAL_LO);
 }
 
-void look_band(int x, int y, int w, const char *title) {
+void look_band_space(int x, int y, int w, const char *title, int end) {
 	fill_rect(x + 7, y, w - 14, LOOK_BAND_H, LOOK_BAND);
 	band_ends(x, y, w);
 	look_title(x + 16, y + 4, title, LOOK_PAGE);
 	int sx = x + w - 97, after = x + 16 + look_title_width(title) + 12;
-	look_stripes(sx > after ? sx : after, y, x + w - 8, LOOK_BAND_H);
+	if (after < x + end + 10) after = x + end + 10;
+	if (after < x + w - 8) look_stripes(sx > after ? sx : after, y, x + w - 8, LOOK_BAND_H);
+}
+
+void look_band(int x, int y, int w, const char *title) {
+	look_band_space(x, y, w, title, 0);
 }
 
 SDL_Rect look_screen(int x, int y, int w, int h, const char *title) {
+	if (!gfx_in_memory()) platform_detail_begin();
 	look_band(x, y, w, title);
 	fill_rect(x + 7, y + LOOK_BAND_H, w - 14, 1, LOOK_GREEN);
 	int top = y + LOOK_BAND_H + 1, foot_y = y + h - LOOK_RAIL;
@@ -107,12 +114,6 @@ SDL_Rect look_screen(int x, int y, int w, int h, const char *title) {
 
 void look_band_note(int x, int y, int w, const char *s, SDL_Color c) {
 	look_caps(x + w - 10 - look_caps_width(s), y + 12, s, c, LOOK_GREEN_LO);
-}
-
-SDL_Rect look_band_hint(int x, int y, int w, const char *key, const char *what) {
-	int ww = look_hint_width(key, what), hx = x + w - 10 - ww;
-	look_hint(hx, y + 12, key, what);
-	return (SDL_Rect){ hx - 2, y + 9, ww + 4, 11 };
 }
 
 int look_hint_width(const char *key, const char *what) { return look_caps_width(key) + 6 + look_caps_width(what) + 1; }
@@ -474,7 +475,16 @@ static void caps_pass(int x, int y, const char *s, SDL_Color c) {
 	fill_rects(px, n, c);
 }
 
+void look_rule(int x, int y, int w, SDL_Color ink) {
+	int k = P.density;
+	if (!k || gfx_in_memory()) { fill_rect(x, y, w, 1, ink); return; }
+	SDL_RenderSetScale(P.renderer, 1, 1);
+	fill_rect(x * k, y * k + k / 2, w * k, 1, ink);
+	SDL_RenderSetScale(P.renderer, (float)k, (float)k);
+}
+
 void look_caps(int x, int y, const char *s, SDL_Color c, SDL_Color shade) {
+	if (P.density && pet_type_caps(x, y, s, c, shade)) return;
 	if (shade.a) caps_pass(x + 1, y + 1, s, shade);
 	caps_pass(x, y, s, c);
 }
@@ -548,6 +558,7 @@ static void build_runs(void) {
 				int k = x + 1;
 				if (v == 1 || v == 3) {
 					while (k < run_w[ch] && ((k & 1 ? g[y * 8 + k / 2] >> 4 : g[y * 8 + k / 2] & 15) == v)) ++k;
+					if (v == 1) pet_type_row(ch, y, x, k - x);
 					if (n < RUNS) runs[n++] = (Run){ (uint8_t)x, (uint8_t)y, (uint8_t)(k - x), v == 3 };
 				}
 				x = k;
@@ -571,6 +582,7 @@ int look_text_width(const char *s) {
 static void chat_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) {
 	if (!have_font()) { minifont_draw(x, y + 4, s, c, 1); return; }
 	if (!runs_built) build_runs();
+	if (P.density && pet_type_text(x, y, s, c, shade, run_w, cell, 0)) return;
 	SDL_Rect r[2][384];
 	int n[2] = { 0, 0 };
 	for (; *s; ++s) {
@@ -594,6 +606,11 @@ void look_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int al
 
 void look_text_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) { chat_text(x, y, s, c, shade, cell); }
 
+static void line_draw(int x, int y, const char *s, int width, SDL_Color c, SDL_Color shade) {
+	if (P.density && have_font() && pet_type_text(x, y, s, c, shade, run_w, 0, width - look_text_width(s))) return;
+	look_text(x, y, s, c, shade, TEXT_LEFT);
+}
+
 /* the lines of `s` no wider than `at`'s width, up to its line `most`,
  * those from its line `skip` drawn where `draw`: how many */
 static int wrap(const char *s, const LookLines *at, bool draw) {
@@ -608,14 +625,14 @@ static int wrap(const char *s, const LookLines *at, bool draw) {
 		char next[192];
 		snprintf(next, sizeof next, "%s%s%.*s", cur, *cur && k ? " " : "", (int)(k < 95 ? k : 95), p);
 		if (*cur && k && look_text_width(next) > w) {
-			if (draw && n >= skip) look_text(x, y + n * line, cur, c, shade, TEXT_LEFT);
+			if (draw && n >= skip) line_draw(x, y + n * line, cur, w, c, shade);
 			++n;
 			snprintf(cur, sizeof cur, "%.*s", (int)(k < 95 ? k : 95), p);
 		} else snprintf(cur, sizeof cur, "%.95s", next);
 		p += k;
 		if (*p == '|' || !*p) {
 			if ((*cur || *p == '|') && n < most) {
-				if (draw && n >= skip) look_text(x, y + n * line, cur, c, shade, TEXT_LEFT);
+				if (draw && n >= skip) line_draw(x, y + n * line, cur, w, c, shade);
 				++n;
 			}
 			*cur = 0;

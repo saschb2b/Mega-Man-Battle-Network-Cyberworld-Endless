@@ -122,13 +122,13 @@ static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
 void title_runs_draw(const TitleRuns *l, int x, int y) {
 	const SavedRun *s = &l->slots[l->order[l->at]];
 	pet_panel_draw(x, y, l->page == RUNS_LIST ? "RUNS" : "MANAGE RUN");
-	if (l->page == RUNS_LIST && s->occupied)
-		control_hint(x + 230 - control_hint_width(BTN_START, "MANAGE"), y + 1, BTN_START, "MANAGE");
 	look_window(x + LEFT, y + 18, WIDTH, 84, 0, false);
 	if (l->page == RUNS_LIST) rows(l, x, y);
 	else actions(l, x, y, s);
-	SDL_Rect page = look_info(x + LEFT, y + 105, WIDTH, 49, l->page == RUNS_ASK ? "CONFIRM" : "INFORMATION");
+	SDL_Rect page = look_info(x + LEFT, y + RUNS_INFO_Y, WIDTH, 49, l->page == RUNS_ASK ? "CONFIRM" : "INFORMATION");
 	fill_rect(page.x + 1, page.y + 1, page.w - 2, page.h - 1, LOOK_PAGE);
+	if (l->page == RUNS_LIST && s->occupied)
+		control_tag(x + LEFT + WIDTH - 3, y + RUNS_INFO_Y + 1, BTN_START, "MANAGE");
 	if (l->page == RUNS_ASK) ask(l, s, x, y);
 	else details(l, s, page);
 	look_fade_in(x, y, CORE_W, CORE_H, l->frame);

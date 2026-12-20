@@ -3,7 +3,7 @@ type: Code Map
 title: "Others' code"
 description: "What `third_party/` holds: libraries kept as their authors released them (Monocypher for saves sent by a code and minih264 for battle videos), how each is built apart from the game's warnings and lint, and how one is checked and updated."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 ---
 
 # Others' code
@@ -26,3 +26,12 @@ hashes compared, the files copied over unchanged, the row's version and
 hash set, and the tests that pin what it makes run (for Monocypher,
 `tests/test_transfer_code.c`'s pinned key: a change there breaks every
 transfer between builds before it and after).
+
+## Input artwork
+
+`third_party/kenney-input/` holds 17 selected SVG sources from
+[Kenney Input Prompts](https://kenney.nl/assets/input-prompts) 1.5A
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The owner
+provided the pack. The key, shoulder and face button drawings guide
+the two pixel sizes in `src/core/controls_glyph.c`. See
+[device glyphs](../engine/ui.md#device-glyphs) for where each appears.

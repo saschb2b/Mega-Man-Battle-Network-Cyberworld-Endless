@@ -3,7 +3,6 @@
 #include "den.h"
 
 #include "chips.h"
-#include "controls_prompt.h"
 #include "data.h"
 #include "pet_look.h"
 #include "save.h"
@@ -111,14 +110,9 @@ static void pack(int x, int y) {
 void den_grow_draw(int x, int y) {
 	char line[128];
 	bool bag = den.page != DEN_GOALS;
-	look_screen(x, y, 240, 160, bag ? "FEED" : "GROWTH");
-	if (bag) {
-		look_caps(x + 229 - look_caps_width("SPARE CHIPS"), y + 5, "SPARE CHIPS", LOOK_TEXT, LOOK_BAND);
-		pack(x + 7, y + 17);
-	} else {
-		if (partner_target(den.ai, PET_V3)) control_shoulders(x + 230, y + 1, "FORM");
-		goals(x + 7, y + 17);
-	}
+	look_screen(x, y, 240, 160, bag ? "FEED SPARE CHIPS" : "GROWTH");
+	if (bag) pack(x + 7, y + 17);
+	else goals(x + 7, y + 17);
 	const char *tag = den_goal_note(line, sizeof line);
 	den_info(x + 7, y + 108, tag, line);
 }

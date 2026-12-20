@@ -1,5 +1,5 @@
 /* The Link Navi obstacles on a layer (issue #42): BN6's own map objects
- * (handler 3), which the run's Crosses clear as Gregar's Link Navis do. */
+ * (handler 3), which the run's Crosses clear as BN6's Link Navis do. */
 #ifndef CW_BLOCKERS_H
 #define CW_BLOCKERS_H
 
@@ -28,11 +28,9 @@ bool blocker_is_cube(int b);
 /* Obstacle b's sprite (list category, index), which the map must load. */
 void blocker_sprite(int b, int *category, int *index);
 
-/* Each obstacle's talk, MegaMan's and its Link Navi's, in `t`; and the
- * map's checks taking them (the layer's archive, compressed, the map's own:
- * call once `t` is whole). */
-void blockers_talks(TextArchive *t, int scripts[2]);
-void blockers_checks(int group, int number, const TextArchive *t, const int scripts[2]);
+/* Build the map checks in their own compressed archive. Reuse the text
+ * buffer once the NPCs' archive has been committed. */
+void blockers_checks(int group, int number, TextArchive *scratch);
 
 /* A P-Code cube's code (four digits from the layer's seed). */
 const char *blockers_pcode(void);

@@ -398,7 +398,6 @@ static void clock_report(FILE *out) {
  * act, beside the act's guardian's zenny and the Net Dealer's HPMemory
  * price (shop.c), the prices they are measured by */
 static void jobs_report(FILE *out) {
-	static const char *const kinds[JOB_KINDS] = { "", "clean wins", "quick wins", "every Mystery Data", "a chip handed over", "a vow" };
 	fprintf(out, "\nRequests at home: what each kind asks and pays by act; the act's guardian's zenny and HPMemory price beside.\n");
 	for (int act = 0; act < 7; ++act) {
 		fprintf(out, "act %d:", act + 1);
@@ -406,8 +405,8 @@ static void jobs_report(FILE *out) {
 			Job j;
 			memset(&j, 0, sizeof j);
 			jobs_dev(&j, 1, act * 3 + 1, false, kind, 0);
-			if (kind <= JOB_QUICK) fprintf(out, " %s x%d", kinds[kind], j.need);
-			else fprintf(out, " %s%s", kinds[kind], kind == JOB_VOW && act == 0 ? " (not at a run's first visit)" : "");
+			if (kind != JOB_BRING && j.need > 1) fprintf(out, " %s x%d", jobs_name(kind), j.need);
+			else fprintf(out, " %s%s", jobs_name(kind), kind == JOB_VOW && act == 0 ? " (not at a run's first visit)" : "");
 			if (j.pay_kind == PAY_ZENNY) fprintf(out, " -> %u zenny;", j.pay);
 			else if (j.pay_kind == PAY_BUGFRAGS) fprintf(out, " -> %u BugFrags;", j.pay);
 			else if (j.pay_kind == PAY_CHIP) fprintf(out, " -> a chip a tier up;");

@@ -42,16 +42,14 @@
 SDL_Rect look_screen(int x, int y, int w, int h, const char *title);
 /* ... its band alone, w wide (the rails' ends in it), LOOK_BAND_H + 1 tall */
 void look_band(int x, int y, int w, const char *title);
+/* A live score occupies the first end pixels including the title. */
+void look_band_space(int x, int y, int w, const char *title, int end);
 /* ... its stripes from (sx, y + 6) to x `right`, running down-left to the
  * band's foot `h` rows down */
 void look_stripes(int sx, int y, int right, int h);
-/* ... a note at its right end where a hint goes, small capitals in `c` */
+/* ... a status below the stripes, in small capitals */
 void look_band_note(int x, int y, int w, const char *s, SDL_Color c);
-/* A key's hint at the band's right end (E-Mail's "START:SORT"): `key`
- * and a colon in white, `what` in orange, small capitals with their
- * shade: where it lies (a tap's place) */
-SDL_Rect look_band_hint(int x, int y, int w, const char *key, const char *what);
-/* ... such a hint anywhere on the body, from (x, y), and its width */
+/* A shortcut belongs with the action in the body. Keep the title stripes clear. */
 void look_hint(int x, int y, const char *key, const char *what);
 int look_hint_width(const char *key, const char *what);
 
@@ -157,6 +155,8 @@ void look_pointer(int x, int y, int size, bool left, SDL_Color c);
  * a pixel right and below (alpha 0: none) */
 #define LOOK_CAPS_H 5
 int look_caps_width(const char *s);
+/* A one-texel rule, centred within a logical row. */
+void look_rule(int x, int y, int w, SDL_Color ink);
 void look_caps(int x, int y, const char *s, SDL_Color c, SDL_Color shade);
 /* minifont's small letters on the body, `c` with the body's dark shade under them */
 void look_note(int x, int y, const char *s, SDL_Color c);

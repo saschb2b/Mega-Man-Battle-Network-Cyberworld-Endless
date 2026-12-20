@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "achievements.h"
 #include "analytics.h"
 #include "bn6.h"
 #include "chip_pool.h"
@@ -193,6 +194,15 @@ void runlog_md_opened(uint32_t find) {
 void runlog_choice(int choice) {
 	bool act1;
 	analytics_count_choice(tally(&act1), choice);
+	/* Local choices are observed even with anonymous statistics off. */
+	switch (choice) {
+	case CHOICE_ORDER: achievement_earn(AC_ORDER); break;
+	case CHOICE_DUEL_WON: achievement_earn(AC_DUEL); break;
+	case CHOICE_NETBATTLE_WON: achievement_earn(AC_PROTO); break;
+	case CHOICE_BATTLER_CASH: achievement_earn(AC_POT); break;
+	case CHOICE_LAB: achievement_earn(AC_LAB); break;
+	case CHOICE_TOURNEY_WON: achievement_earn(AC_CUP); break;
+	}
 }
 
 void runlog_walked(void) {
@@ -217,6 +227,12 @@ void runlog_layer_entered(uint32_t key, bool dark, int side) {
 	AnalyticsEconomy *e = tally(&act1);
 	if (e->entered == key) return;
 	e->entered = key;
+	if (side == LAYER_UNDERNET) achievement_earn(AC_UNDER);
+	if (side == LAYER_GLITCH) achievement_earn(AC_GLITCH);
+	if (run.mode == RUN_ENDLESS && !run.home_depth) {
+		if (run.depth >= 13) achievement_earn(AC_DEEP);
+		if (run.depth > CYCLE_LAYERS) achievement_earn(AC_CYCLE);
+	}
 	if (dark) analytics_count_choice(e, CHOICE_DARK_LAYER);
 	if (side == LAYER_UNDERNET) analytics_count_choice(e, CHOICE_UNDERNET);
 	if (side == LAYER_GLITCH) analytics_count_choice(e, CHOICE_GLITCH);

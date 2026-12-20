@@ -3630,6 +3630,35 @@ static void test_seaside(void) {
 	run.seed = saved;
 }
 
+/* Branches and circuit gaps can move. A small Oran ladder or
+ * SciLab circuit still has a direct walk between its outer hubs. */
+static bool crosses_hubs(int length) {
+	for (int i = 0; i < layer.nrooms; ++i)
+		for (int j = i + 1; j < layer.nrooms; ++j) {
+			const Room *a = &layer.rooms[i], *b = &layer.rooms[j];
+			int dx = b->ax - a->ax, dy = b->ay - a->ay;
+			if ((dx && dy) || abs(dx) + abs(dy) != length) continue;
+			int k = 0;
+			while (k <= length && floor_at(a->ax + k * (dx / length), a->ay + k * (dy / length))) ++k;
+			if (k > length) return true;
+		}
+	return false;
+}
+
+static void test_hub_crossings(void) {
+	for (int ring = 0; ring < 2; ++ring) {
+		PlateProfile p = { .centres = 1, .plates = 1, .runs = { 25, 11, 1 }, .rings = ring ? 3 : 0, .spokes = 0x7FD };
+		for (uint32_t seed = 1; seed <= 48; ++seed) {
+			memset(&layer, 0, sizeof layer);
+			layer.arrive_side = seed % SIDE_COUNT;
+			rng_seed(seed);
+			layout_build(ring ? LAYOUT_HUB : LAYOUT_LADDER, ring ? BIOME_SKY : BIOME_GREEN, 0, SIG_NONE, &p);
+			CHECK(crosses_hubs(ring ? 20 : 23), "hub crossing %d seed %u: through walk lost", ring, seed);
+			CHECK(layer.nrooms == 6, "hub crossing %d seed %u: %d hubs", ring, seed, layer.nrooms);
+		}
+	}
+}
+
 /* The three nested paths can put their gaps in different places.
  * Read them back from the actual layout, then break the innermost. */
 static void test_hub_rings(void) {
@@ -7291,7 +7320,8 @@ bool soulunite_ready(void) { return true; }
 static bool forms_napalm;
 bool soulunite_has_bn5(int soul) { return (soul >= 7 && soul <= 12) || (forms_napalm && soul == 4); }
 bool soulpower_bn4(int k) { return k == 0; }   /* (ThunSoul's power attack placed) */
-bool save_slot_weekly(void) { return false; }   /* (save.c's: the normal slot, as these tests' runs are) */
+static bool test_weekly;
+bool save_slot_weekly(void) { return test_weekly; }
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
@@ -7300,6 +7330,39 @@ bool soulbn4_read(int k, SoulBn4 *out) {
 	memset(out, 0, sizeof *out);
 	out->form = 6;   /* (ThunSoul, the first moved) */
 	return true;
+}
+
+/* Each Cross has two uses. A layer remembers the ones held on arrival,
+ * including the spares, even when rebuilt after a guardian's reward. */
+static void test_obstacle_crosses(void) {
+	static const int kinds[RUN_CROSS_NAVIS][2] = {
+		{ BLOCK_TREE, BLOCK_FLAMES }, { BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_TREE, BLOCK_CYCLONE },
+		{ BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_WATER, BLOCK_FLAMES },
+		{ BLOCK_TREE, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_TREE, BLOCK_WATER }, { BLOCK_CYCLONE, BLOCK_CLOUD },
+	};
+	for (int n = 0; n < RUN_CROSS_NAVIS; ++n)
+		for (int k = 0; k < BLOCK_KINDS; ++k)
+			CHECK(!!(block_openers(k) & (1u << (n + 1))) == (k == kinds[n][0] || k == kinds[n][1]), "Cross %d at obstacle %d", n + 1, k);
+
+	memset(&run, 0, sizeof run);
+	run.form = RUN_FORM_CROSS;
+	run.seed = 15;
+	run.cross = 1;
+	run.cross_layer = run.cross_held = run.cross_active = 1;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "HeatCross draws flames in the Nest");
+	run.cross_held |= 1u << 9;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "DustCross won here leaves the flames in place");
+	run.cross_layer = run.cross_held;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_CLOUD, "DustCross in reserve opens the Nest's cloud");
+	run.cross = 0;
+	test_weekly = true;
+	CHECK(!layer_crosses(2), "the week's layer is independent of one diver's Crosses");
+	test_weekly = false;
+	run.form = RUN_FORM_SOUL_BN5;
+	CHECK(!layer_crosses(2), "a Soul run plans no Crosses");
+	run.form = RUN_FORM_MIX;
+	run.cross = 3;
+	CHECK(layer_crosses(2) == 1u << 3, "a pre-Forms run keeps its starting Cross alone");
 }
 
 static void test_forms_pay(void) {
@@ -8355,7 +8418,6 @@ static void test_economy(void) {
  * kind each asker posts and none twice, the same at a CONTINUE; pay by
  * the act; each kind's course, and when one is due. */
 static void test_jobs(void) {
-	static const int posts[JOB_ASKERS][2] = { { JOB_BRING, JOB_VOW }, { JOB_QUICK, JOB_CLEAN }, { JOB_EXPLORE, JOB_CLEAN } };
 	for (uint32_t seed = 1; seed <= 300; ++seed)
 		for (int depth = 1; depth <= 19; depth += 3) {
 			Job a[JOB_ASKERS], b[JOB_ASKERS];
@@ -8365,7 +8427,7 @@ static void test_jobs(void) {
 			jobs_offers(seed, depth, b);
 			CHECK(!memcmp(a, b, sizeof a), "seed %u depth %d: the same offers twice", seed, depth);
 			for (int k = 0; k < JOB_ASKERS; ++k) {
-				CHECK(a[k].asker == k && (a[k].kind == posts[k][0] || a[k].kind == posts[k][1]), "seed %u: asker %d posts kind %d", seed, k, a[k].kind);
+				CHECK(a[k].asker == k && jobs_asker(a[k].kind) == k, "seed %u: asker %d posts kind %d", seed, k, a[k].kind);
 				for (int i = 0; i < k; ++i) CHECK(a[i].kind != a[k].kind, "seed %u depth %d: kind %d twice", seed, depth, a[k].kind);
 				CHECK(a[k].state == 0 && a[k].act == jobs_act(depth), "an offer, for its act");
 			}
@@ -8386,29 +8448,131 @@ static void test_jobs(void) {
 	CHECK(jobs_vow_holds(&j, 1) && jobs_vow_holds(&j, 3) && !jobs_vow_holds(&j, 4), "a vow holds through its act, not past it");
 	/* their course */
 	jobs_dev(&j, 7, 1, false, JOB_CLEAN, 0);
-	CHECK(!jobs_battle(&j, true, 10, 100) && j.got == 0, "a win that cost HP is no clean win");
-	CHECK(!jobs_battle(&j, false, 0, 100) && j.got == 0, "a battle left is none");
-	CHECK(!jobs_battle(&j, true, 0, 900) && j.got == 1, "a clean win counts, however long");
-	CHECK(jobs_battle(&j, true, 0, 900) && j.state == JOB_DONE, "the second: done");
-	CHECK(!jobs_battle(&j, true, 0, 900) && j.got == 2, "done, it counts no more");
+	CHECK(!jobs_battle(&j, true, 10, 100, 0) && j.got == 0, "a win that cost HP is no clean win");
+	CHECK(!jobs_battle(&j, false, 0, 100, 0) && j.got == 0, "a battle left is none");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 1, "a clean win counts, however long");
+	CHECK(jobs_battle(&j, true, 0, 900, 0) && j.state == JOB_DONE, "the second: done");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 2, "done, it counts no more");
 	jobs_dev(&j, 7, 1, false, JOB_QUICK, 0);
-	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1) && j.got == 0, "a win past ten seconds is no quick win");
-	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES);
+	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1, 0) && j.got == 0, "a win past ten seconds is no quick win");
+	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES, 0);
 	CHECK(j.got == 1, "ten seconds to the frame counts");
 	jobs_dev(&j, 7, 1, false, JOB_EXPLORE, 0);
 	CHECK(!jobs_layer_left(&j, 2, 2) && j.state == JOB_TAKEN, "a layer of two Mystery Data is too few");
 	CHECK(!jobs_layer_left(&j, 4, 3) && j.state == JOB_TAKEN, "one left unopened");
 	CHECK(jobs_layer_left(&j, 4, 4) && j.state == JOB_DONE, "every one of four opened: done");
 	jobs_dev(&j, 7, 1, false, JOB_VOW, 0);
-	CHECK(jobs_heal(&j) && j.state == JOB_FAILED && !jobs_guardian(&j), "a patch breaks the vow, and the guardian's fall then pays nothing");
+	CHECK(jobs_heal(&j) && j.state == JOB_FAILED && !jobs_guardian(&j, 90, 100, 600), "a patch breaks the vow, and the guardian's fall then pays nothing");
 	CHECK(!jobs_vow_holds(&j, 1), "a broken vow holds no more");
 	jobs_dev(&j, 7, 1, false, JOB_VOW, 0);
-	CHECK(jobs_guardian(&j) && j.state == JOB_DONE && !jobs_heal(&j), "the guardian fallen first: done, and a patch after costs nothing");
+	CHECK(jobs_guardian(&j, 90, 100, 600) && j.state == JOB_DONE && !jobs_heal(&j), "the guardian fallen first: done, and a patch after costs nothing");
 	/* due at the visit after its act, not before */
 	jobs_dev(&j, 7, 1, false, JOB_EXPLORE, 0);
 	CHECK(!jobs_due(&j, 1) && !jobs_due(&j, 3) && jobs_due(&j, 4), "taken before layer 1: due before layer 4");
 	jobs_dev(&j, 7, 4, true, JOB_EXPLORE, JOB_DONE);
 	CHECK(j.act == jobs_act(1) && jobs_due(&j, 4) && j.state == JOB_DONE, "--dev at home: one from the act just played, done");
+}
+
+static void test_new_jobs(void) {
+	for (unsigned seed = 1; seed <= 300; ++seed) {
+		unsigned offered = 0;
+		for (int depth = 1; depth <= 13; depth += 3) {
+			Job hand[JOB_ASKERS];
+			jobs_offers(seed, depth, hand);
+			for (int i = 0; i < JOB_ASKERS; ++i) offered |= 1u << hand[i].kind;
+		}
+		CHECK(offered == (1u << JOB_KINDS) - 2, "seed %u visits all requests in five hands", seed);
+	}
+	Job j;
+	jobs_dev(&j, 1, 4, false, JOB_RANK, 0);
+	CHECK(!jobs_battle(&j, true, 0, 100, 8) && !j.got, "a rank 8 falls short");
+	CHECK(!jobs_battle(&j, true, 10, 100, 9) && jobs_battle(&j, true, 0, 100, 11), "rank 9 then S");
+	jobs_dev(&j, 1, 4, false, JOB_STREAK, 0);
+	jobs_battle(&j, true, 0, 500, 7);
+	CHECK(!jobs_battle(&j, true, 1, 500, 7) && !j.got, "taking damage interrupts the streak");
+	CHECK(!jobs_battle(&j, true, 0, 500, 7) && jobs_battle(&j, true, 0, 500, 7), "two clean wins together");
+	jobs_dev(&j, 1, 4, false, JOB_FLASH, 0);
+	CHECK(!jobs_battle(&j, true, 1, 300, 11) && !jobs_battle(&j, true, 0, 301, 11), "speed and HP both matter");
+	CHECK(jobs_battle(&j, true, 0, 300, 9), "five seconds exactly");
+	jobs_dev(&j, 1, 4, false, JOB_DRY, 0);
+	jobs_recovery(&j);
+	CHECK(j.state == JOB_FAILED && !jobs_guardian(&j, 100, 100, 900), "a Recovery chip ends the job");
+	jobs_dev(&j, 1, 4, false, JOB_DRY, 0);
+	CHECK(jobs_guardian(&j, 10, 100, 900) && j.state == JOB_DONE, "no Recovery used");
+	for (int t = 0; t <= 1801; t += t ? 1 : 1800) {
+		jobs_dev(&j, 1, 4, false, JOB_RACE, 0);
+		CHECK(jobs_guardian(&j, 10, 100, t) && (j.state == JOB_DONE) == (t == 1800), "guardian timer %d", t);
+	}
+	for (int hp = 50; hp <= 51; ++hp) {
+		jobs_dev(&j, 1, 4, false, JOB_RESERVE, 0);
+		CHECK(jobs_guardian(&j, hp, 100, 90) && (j.state == JOB_DONE) == (hp > 50), "strictly over half HP");
+	}
+	jobs_dev(&j, 1, 4, false, JOB_FIELD, 0);
+	jobs_battle(&j, true, 0, 900, 0);
+	CHECK(!jobs_layer_left(&j, 3, 1) && !jobs_layer_left(&j, 3, 2), "clean win and two finds must share a layer");
+	jobs_battle(&j, true, 0, 900, 0);
+	CHECK(jobs_layer_left(&j, 3, 2), "both conditions together");
+	jobs_dev(&j, 1, 4, false, JOB_PICK, 0);
+	CHECK(!jobs_layer_left(&j, 3, 2) && !j.got && !jobs_layer_left(&j, 3, 1) && jobs_layer_left(&j, 3, 1), "one apiece");
+	jobs_dev(&j, 1, 4, false, JOB_PAIR, 0);
+	CHECK(!jobs_layer_left(&j, 3, 1) && !j.got && !jobs_layer_left(&j, 3, 3) && jobs_layer_left(&j, 3, 2), "two or more apiece");
+	jobs_dev(&j, 1, 7, false, JOB_SURVEY, 0);
+	CHECK(!jobs_layer_left(&j, 4, 4) && jobs_layer_left(&j, 4, 3) && j.got == 5, "survey adds finds up to its target");
+}
+
+static void test_achievements(void) {
+	Profile keep = profile;
+	Profile old = { .best_depth = 15, .short_wins = 1, .spins = 63 };
+	memset(&profile, 0, sizeof profile);
+	memcpy(&profile, &old, 3568);
+	achievements_refresh(true);
+	CHECK(achievement_row(0, 2).earned && !achievement_row(0, 3).earned && achievement_row(4, 2).earned, "old records credited");
+	int page, at;
+	CHECK(!achievement_won_with(FOLDER_STANDARD) && !achievement_notice(&page, &at), "don't guess a starting folder or flood the map");
+	memset(&profile, 0, sizeof profile);
+	achievement_pin(1, 0);
+	CHECK(achievement_target() && achievement_row(1, 0).pinned, "pin a goal");
+	profile.personal = 1;
+	achievement_battle(1, 301, 11, 4);
+	CHECK(!achievement_target() && achievement_count(true) == 1, "an S on another slot clears the pin");
+	achievement_read(1, 0);
+	achievement_battle(1, 301, 11, 4);
+	CHECK(!achievement_count(true) && achievement_count(false) == 1, "replay doesn't grant or announce twice");
+	achievement_battle(0, 300, 10, 3);
+	CHECK(achievement_count(true) == 2, "one victory may meet several goals");
+	CHECK(achievement_notice(&page, &at) == 2 && achievement_row(page, at).id == AC_FLASH, "one notice, both emblems");
+	CHECK(!achievement_notice(&page, &at) && achievement_count(true) == 2, "no repeat or automatic read");
+	achievement_earn(AC_POT);
+	CHECK(achievement_notice(&page, &at) == 1 && achievement_row(page, at).id == AC_POT, "skip older unread emblems");
+	achievement_guardian(100, 100, 900);
+	CHECK(achievement_row(1, 6).earned && !achievement_row(1, 5).earned, "full HP and fifteen seconds together");
+	achievement_guardian(10, 100, 0);
+	CHECK(achievement_row(1, 5).earned, "ten percent is enough");
+	achievement_paid(JOB_BRING);
+	achievement_paid(JOB_BRING);
+	achievements_refresh(false);
+	CHECK(achievement_row(3, 7).value == 1 && achievement_row(3, 1).earned, "distinct jobs, not number of payments");
+	for (int k = 1; k < JOB_KINDS; ++k) achievement_paid(k);
+	achievements_refresh(false);
+	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request emblem %d", i);
+	achievement_win(FOLDER_STANDARD);
+	achievement_win(FOLDER_STANDARD);
+	achievement_win(FOLDER_BLADE);
+	achievement_win(FOLDER_EMBER);
+	achievement_win(FOLDER_TIDE);
+	CHECK(achievement_row(6, 5).value == 4, "four different folders");
+	achievement_win(FOLDER_BREAKER);
+	achievements_refresh(false);
+	CHECK(achievement_won_with(FOLDER_BREAKER) && achievement_row(6, 5).earned, "five folders, including late starts");
+	test_weekly = true;
+	achievement_earn(AC_CUP);
+	test_weekly = false;
+	profile.seeded_on = 1;
+	profile.seeded_run = run.seed;
+	achievement_earn(AC_CUP);
+	CHECK(!achievement_row(2, 7).earned, "weekly and typed runs do not claim a personal win");
+	profile = keep;
+	achievements_refresh(true);
 }
 
 /* ---- the anonymous statistics (issue #104): the answer, the events'
@@ -10076,6 +10240,13 @@ static void test_relay(void) {
 }
 
 int main(int argc, char **argv) {
+	if (argc == 2 && !strcmp(argv[1], "--requests")) {
+		test_jobs();
+		test_new_jobs();
+		test_achievements();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 2 && !strcmp(argv[1], "--layer-make-hash")) {   /* (tools/layer_make.py: the record dev's workflow writes) */
 		printf("%d 0x%08x\n", LAYER_MAKE, layer_make_hash());
 		return 0;
@@ -10106,10 +10277,13 @@ int main(int argc, char **argv) {
 	test_liberation_floor();
 	test_liberation_heal();
 	test_jobs();
+	test_new_jobs();
+	test_achievements();
 	test_economy();
 	test_home_words();
 	test_lz77();
 	test_pad_art();
+	test_obstacle_crosses();
 	test_generation();
 	test_guardian_arenas();
 	test_mouths();
@@ -10131,6 +10305,7 @@ int main(int argc, char **argv) {
 	test_seaside();
 	test_plate_ring();
 	test_hub_rings();
+	test_hub_crossings();
 	test_plate_layouts();
 	test_identity();
 	test_arrivals();

@@ -112,7 +112,7 @@ const char *home_status(void) {
 		 * heard which way it was, just out of it, session 73) */
 		int ax, ay;
 		bool aster = home_places_aster_front(&ax, &ay) && abs(ax - bn6_player_x()) + abs(ay - bn6_player_y()) > ASTER_NEAR;
-		words = home_errands_words(words, run.job.kind == JOB_NONE, home_order_open(), aster ? lies_at(ax, ay) : NULL);
+		words = home_errands_words(words, run.job.kind == JOB_NONE && !run_short_nest(run.depth), home_order_open(), aster ? lies_at(ax, ay) : NULL);
 	}
 	return home_jobs_status(words);
 }

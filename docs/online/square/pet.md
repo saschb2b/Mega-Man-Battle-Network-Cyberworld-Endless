@@ -3,7 +3,7 @@ type: Feature
 title: "The PET in the Square"
 description: "BN6's PET in the Net Square (`square_pet.c`): START opens it there as everywhere, what each of its screens writes, the record that carries those bytes home onto the gate's checkpoint (`pet_carry.c`, `run.pet`), Save's note, R:NETPASS on its menu, and what a folder made there means for a NetBattle and a trade."
 tags: [online, pet]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-11T17:01:24Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 ---
 
 # The PET in the Square
@@ -90,10 +90,9 @@ checkpoint taken in the Square would save the Square's map as the run's.
 Outside the Square the pass opens from KeyItem, and it does in the
 Square too. START was its one-press key there; R on the PET's menu is
 now, two presses from the map. BN6 leaves L, R and SELECT unused on that
-menu (pressed on it, nothing happens; START and B leave), and its band's
-right end is empty. The hint stands there as E-Mail names its one
-unguessed key, `R:NETPASS`, the key white and the action orange
-(`look_hint`, [The PET's screens](../../engine/ui.md), Keys).
+menu. START and B leave. The NetPass shortcut stands by the status
+strip with the current binding (`control_tag`,
+[The PET's screens](../../engine/ui.md#clear-title-stripes)).
 
 The lens (the game-design skill, interface): the PET is where BN6's
 players look for their folder, so START does there what it does

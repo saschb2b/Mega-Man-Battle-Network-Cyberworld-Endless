@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "navi_log.h"
+
 /* Once, on the core's ROM copy (pet_install): the label made from the
  * labels' letters, the grey lifted; false where the ROM's labels are not
  * the ones read, which leaves Comm as BN6 has it. */
@@ -32,6 +34,8 @@ const uint8_t *pet_options_forms_tile(int n);
 void pet_options_describe(FILE *f);
 /* Each game frame: Options taken from the menu opens. */
 void pet_options_update(void);
+void pet_navi_log_open(const EmblemNotice *notice);
+bool pet_navi_log_map(uint16_t out[2 * 9]);
 /* The player's keys: those held as Options closes kept from the game
  * until let go (the A or B that closed it, else the menu's again). */
 uint32_t pet_options_keys(uint32_t keys);

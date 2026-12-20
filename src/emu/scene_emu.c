@@ -19,6 +19,7 @@
 #include "platform.h"
 #include "rom.h"
 #include "second.h"
+#include "emblem_popup.h"
 #include "tour.h"
 #include "xinstall.h"
 #ifdef __3DS__
@@ -114,12 +115,14 @@ static void enter(void) {
 }
 
 static void leave(void) {
+	emblem_popup_close();
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();
+	director_requests_shut();
 	director_spar_shut();
 	director_den_shut();
 	online_visit_shutdown();
@@ -135,7 +138,7 @@ static uint32_t frame_keys(void) {
 	/* (BN6's save holding the RAM masked: the player's keys as they are,
 	 * none of ours read from it, save_mask.h) */
 	if (save_masked()) return autopilot_on() ? 0 : keys_from_buttons();
-	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
+	uint32_t keys = autopilot_on() ? autopilot_keys() : emblem_popup_keys(keys_from_buttons());
 	/* (in the Net Square the run's own keys rest: docs/online/) */
 	if (online_visit_away()) return field_run(online_visit_keys(keys));
 	/* (the Battle Lab's folder in BN6's own editor, docs/game/battle-lab.md: its keys alone, no screen of ours over it) */
@@ -293,6 +296,7 @@ static void fast_step(bool dev_fast) {
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its
  * keys the player's, or the autopilot's, which takes a row of each */
 static bool choice_screen(void) {
+	if (director_requests_shown()) { director_requests_keys(keys_from_buttons()); return true; }
 	bool pick = director_pick_shown();
 	if (!pick && !director_fork_shown()) return false;
 	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
@@ -340,6 +344,7 @@ static void update(void) {
 		}
 		return;
 	}
+	if (!autopilot_on() && !devtools_open() && emblem_popup_input()) { held(); return; }
 	/* (the second screen first, from what the last update saw: the GBA's
 	 * frame runs on beside it, where the reads below would wait for it) */
 	TIMED("second screen", platform_second_screen_draw());
@@ -381,6 +386,8 @@ static void update(void) {
 /* The engine's own drawing over the game's picture, each part timed */
 static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
+	TIMED("request clear", director_draw_request_clear());
+	TIMED("emblem", emblem_popup_draw());
 	TIMED("map", director_draw_map());
 	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
@@ -396,11 +403,12 @@ static void overlays_draw(void) {
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());
+	TIMED("requests", director_draw_requests());
 	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("den", director_draw_den());
-	battle_clip_draw(P.core_x, P.core_y, false);
+	battle_clip_draw(P.core_x, P.core_y + CORE_H - 8, false);
 }
 
 static void draw(void) {

@@ -98,6 +98,7 @@ static void ring_learn_both(AreaSrc *r, SideBook *out) {
  * as the mirror is). */
 static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, Learned *L) {
 	bool own = !map;
+	rim_learn(&L->rim, src);
 	int count[256] = { 0 }, first = L->nbooks;
 	for (int i = 0; src->hz && i < src->hw * src->hh; ++i) count[src->hz[i]]++;
 	const NetAreaDef *na = net_area_def(area);

@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
 ---
 
 # Sources
@@ -77,6 +77,19 @@ article; nothing was done, and its facts below come from search excerpts.
   romlab or a headless capture.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
+
+## Which Link Navis clear each obstacle
+
+**Verified in Gregar USA and bn6f** (20 December 2026). In bn6f's
+`data/textscript/compressed/`, read the four branches of
+`ts_check_navi_all` in `CompText875F038` script 7 (geyser),
+`CompText87601FC` script 3 (cyclone), `CompText87605E0` script 2
+(flames) and `CompText8760910` scripts 4 and 5 (cloud and tree).
+The replies give the actions and `ts_sound_play00` tracks. Gregar's
+[map archives](../rom/net-maps.md) keep both games' branches with the
+same tracks. SpoutMan calms a geyser without a separate sound.
+The original checks use the Navi in the PET. Endless lets MegaMan
+call the same helpers through [their Crosses](../world/level-design/link-navi-obstacles.md).
 
 ## Which way a guardian looks
 
@@ -642,6 +655,25 @@ Whether a generated hub may show a side with nothing beside it, as
   data read at every panel with `area_src_walled_floor`, which puts each
   dock panel inside the walls' rings, as the circuits'). In play: assumed
   MegaMan steps onto them, not seen.
+
+## Oran's two flights (20 December 2026)
+
+Which [Oran ramp](../world/level-design/heights.md#oran-areas-ground-flight)
+has an approach and a landing on the heights a layer uses?
+
+- **Team Colonel USA, group 0x90 room 2.** Decoded the [coordinate
+  lists](../rom/bn5-world.md) by section. At Y 376 through 408 in
+  steps of eight, type 0x13 runs from X −208 to −88. Each row has
+  sixteen cells rising four units each. The rails are at Y 368 and
+  416. The approach is clear at ground level. At X −80 through −56
+  each lane has type 0x11 at Z 0 with height 64. The next flight
+  starts at 64. Room 3 has one component of seven cells starting at
+  16 and another of 89 whose box includes a second slope.
+- **Double Team DS USA.** Run the debug atlas with `a4:2` and inspect
+  `stair map 90`. Only room 2's lower 80-cell flight passes the
+  source and grid checks. In mGBA on run 249, layer 5, walking from
+  X 124 to 293 and back at Y −180, −164 and −148 reached the upper
+  floor and returned to ground on all three walks.
 
 ## BN4's Navis face four ways, not eight (15 November 2026)
 

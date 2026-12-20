@@ -46,7 +46,7 @@ static int tap_row(int start, int h, int rows) {
 	x -= P.core_x;
 	y -= P.core_y;
 	if (x < 7 || x >= 233) return -1;
-	if (y < 16 && y >= 0 && x > 150) return PERSONAL_RUNS;
+	if (y >= RUNS_INFO_Y - 2 && y < RUNS_INFO_Y + 12 && x >= 120) return PERSONAL_RUNS;
 	if (y < start || y >= start + h * rows) return -1;
 	return (y - start) / h;
 }

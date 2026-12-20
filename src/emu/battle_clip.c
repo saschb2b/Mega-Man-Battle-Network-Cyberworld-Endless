@@ -24,7 +24,7 @@
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
-	bool loss, summary, share_failed;
+	bool loss, summary, share_failed, plain_audio;
 	ArenaCoreSnap *snap;
 	unsigned frames, at, blanks, result_frames;
 	struct mCore *player;
@@ -109,7 +109,7 @@ static bool open_file(void) {
 	for (unsigned i = 0; i < 1000; ++i) {
 		snprintf(C.path, sizeof C.path, "%s/%s-%s-%03u.mov", dir, C.loss ? "loss" : "win", when, i);
 		C.file = fopen(C.path, "wbx");
-		if (C.file) return (C.video = clip_video_open(C.file, C.player)) != NULL;
+		if (C.file) return (C.video = clip_video_open(C.file, C.player, !C.plain_audio)) != NULL;
 		if (errno != EEXIST) break;
 	}
 	return false;
@@ -170,6 +170,9 @@ bool battle_clip_update(bool summary) {
 				forget();
 			} else C.state = RETRY;
 		}
+		/* If the phone's encoder failed mid-export, Retry save can
+		 * still deliver the movie with uncompressed sound. */
+		if (C.state == RETRY) C.plain_audio = true;
 		return true;
 	}
 	if (!btn_pressed(BTN_SELECT) || btn_held(BTN_START)) return false;
@@ -192,8 +195,8 @@ bool battle_clip_update(bool summary) {
 	return true;
 }
 
-void battle_clip_draw(int x, int y, bool summary) {
-	if (!offered(summary)) return;
+int battle_clip_draw(int x, int y, bool summary) {
+	if (!offered(summary)) return 0;
 	const char *action = C.state == RETRY ? "Retry save" : "Save video";
 	const char *note = C.state == SAVED ? "Saved to replays" : C.state == UNAVAILABLE ? "No replay" : NULL;
 #ifdef __ANDROID__
@@ -207,21 +210,16 @@ void battle_clip_draw(int x, int y, bool summary) {
 		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * C.at / C.frames));
 		note = progress;
 	}
-	int width = note ? look_caps_width(note) : control_hint_width(BTN_SELECT, action);
-	int left = x + EMU_W - width - 7;
-	int top = y + 1;
-	fill_rect(left - 4, top - 1, width + 8, 14, LOOK_NAVY_LO);
-	if (note) look_caps(left, top + 3, note, LOOK_GOLD, LOOK_SHADE);
-	else control_hint(left, top, BTN_SELECT, action);
-	if (C.state == SAVING) {
-		int w = control_hint_width(BTN_B, "Cancel");
-		fill_rect(left - w - 13, top - 1, w + 9, 14, LOOK_NAVY_LO);
-		control_hint(left - w - 8, top, BTN_B, "Cancel");
-	} else if (C.state == SAVED && !note) {
-		int w = look_caps_width("Saved");
-		fill_rect(left - w - 13, top - 1, w + 9, 14, LOOK_NAVY_LO);
-		look_caps(left - w - 8, top + 3, "Saved", LOOK_PAGE, LOOK_SHADE);
-	}
+	int w = note ? look_caps_width(note) + 8 : control_tag_width(BTN_SELECT, action);
+	int cancel = C.state == SAVING ? control_tag_width(BTN_B, "Cancel") + 4 : 0;
+	int saved = C.state == SAVED && !note ? look_caps_width("Saved") + 12 : 0;
+	int total = w + cancel + saved;
+	int left = summary ? x : x + (EMU_W - total) / 2;
+	if (saved) look_tag(left, y, saved - 4, 7, "Saved", LOOK_BAND);
+	if (note) look_tag(left, y, w, 7, note, LOOK_BAND);
+	else control_tag(left + saved + w, y, BTN_SELECT, action);
+	if (cancel) control_tag(left + w + cancel, y, BTN_B, "Cancel");
+	return total;
 }
 
 void battle_clip_describe(FILE *f) {
@@ -233,6 +231,6 @@ void battle_clip_describe(FILE *f) {
 void battle_clip_close(void) {}
 void battle_clip_watch(bool active, bool deleted) {}
 bool battle_clip_update(bool summary) { return false; }
-void battle_clip_draw(int x, int y, bool summary) {}
+int battle_clip_draw(int x, int y, bool summary) { return 0; }
 void battle_clip_describe(FILE *f) {}
 #endif

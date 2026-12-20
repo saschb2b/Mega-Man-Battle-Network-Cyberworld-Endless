@@ -134,7 +134,6 @@ void director_draw_den(void) {
 	const PartnerTrip *t = &shown;
 	const PartnerHistory *h = &profile.den[den.ai];
 	look_screen(x, y, CORE_W, CORE_H, "VIRUS DEN");
-	control_shoulders(x + 230, y + 1, "FAMILY");
 	card(x + 7, y + 17, t, h);
 	actions(x + 165, y + 17);
 	char line[128];

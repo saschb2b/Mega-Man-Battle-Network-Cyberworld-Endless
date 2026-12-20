@@ -3,7 +3,7 @@ type: Research
 title: "Settings screens elsewhere: what Options can take"
 description: "How well-regarded games, the accessibility guidelines, emulator frontends and retro collections show a setting's effect while it is chosen (live preview, a still frame behind the menu, a picture per setting, a one-press look), describe, confirm, reset and lay out their settings, researched on 2 November 2026 for Options' Display, what of it fits a PET panel at 240x160, and what Options was rebuilt with: pages on L and R, START's defaults, and BN6's own battle looping beside Display's lines."
 tags: [engine, ui, options, research]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-16T13:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 sources:
   - id: xag
     resource: "https://learn.microsoft.com/en-us/gaming/accessibility/guidelines"
@@ -264,7 +264,7 @@ shows its impact. Built so ([The PET's screens](ui.md), Ours):
   a moving sky.
   On the 3DS, whose heap holds no second core, the paused game shows
   there.
-- START:DEFAULT on the band puts the page's lines back after BN6's Yes or
+- START:DEFAULT beside the page information puts the page's lines back after BN6's Yes or
   No, Fullscreen, Controls and Statistics kept as set, as Lyra's reset
   leaves what it marks.
 - The note and the scene in one information box, KeyItem's: the scene

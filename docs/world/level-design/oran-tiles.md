@@ -3,7 +3,7 @@ type: Feature
 title: "Oran Area's tiles"
 description: "BN5's Oran Area drawn on generated layers: what its maps draw (octagon hubs, never a bare side), the kinds of breaks its layers showed, the drawing taken (hubs one floor with their circuits, lay 11, hub cells worn to circuits drawn as circuits: 332 to 241 breaks per 100 panels) and what is left."
 tags: [world, level-design, tiles, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T16:34:46Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
 sources:
   - id: bn5-maps
     resource: "BN5 Team Colonel (USA), Oran Area 2 (0x90:3) and Oran Area 1 (0x90:2), drawn by `--atlas DIR:a4:2`"
@@ -11,6 +11,9 @@ sources:
   - id: bn5-walls
     resource: "BN5's coordinate data for 0x90:3, each panel read with area_src_walled_floor"
     title: "Which of Oran Area 2's panels are floor MegaMan stands on"
+  - id: long-rims
+    resource: "Double Team DS USA, 0x90 rooms 2 and 5, atlas a4:10 and a1:10 and mGBA runs 33, 3668270933 and 3668440099, 20 December 2026"
+    title: "Long rims on guardian layers and SciLab's cut corners"
   - id: fitted-ends
     resource: "BN5 Double Team DS USA, Oran Area 2, atlas a4:10 compared with d76cbd704 on 17 December 2026"
     title: "Bare sides and dead ends on the 30 generated layers"
@@ -66,22 +69,39 @@ On the route in #1147 (area 23, depth 2, seed 10932), the change from
 78ea0e5 takes two whole squares to five and one occupied side to
 fourteen, including eight docks. The [five-by-five floor match](../../devtools/map-use.md)
 rises from 6.2% to 23.8%. The walks to the exit and dealers still have two lineups,
-over 82 panels instead of 35. The player can walk on the docks. The same [stair
-checks](heights.md) still exclude the off-grid ramps.
+over 82 panels instead of 35. The player can walk on the docks. Area 1 lends its
+[ground flight](heights.md#oran-areas-ground-flight) when both landings fit.
 
-Oran's three-by-three hubs have a dock or a connection in the
-middle of each side. Repeating that part on the longer sides of an
-arena left fragments hanging below the orange stripe (#1173). The
-renderer now extends a clean half-panel of the lower face beside the
-bottom corner, in steps of two tiles across and one down. This repeats
-the supports along the stripe. It leaves the floor and compact hubs
-alone. Both the source and destination need two panels of clearance
-from walkways to avoid repeating walkway art (seed 837855).
+## Long sides and cut corners
 
-In the Team Colonel atlas (`a4:10`), eight of ten guardian layers
-had fewer breaks. The other two and all twenty depth-two layers
-were pixel-identical. SciLab keeps its own drawing because the same
-extension increased breaks on all ten of its guardian layers.
+The middle of a compact hub side carries a dock or walkway. Repeating
+it across a longer side left pieces hanging below the stripe (#1173).
+Extending the face from beside the bottom corner helped eight of ten
+Oran guardian layers. On seed 837855 a nearby path occupied that spot.
+The same approach increased breaks on all ten SciLab guardian layers.
+
+Use clean strips from Oran Area 1's front plane and SciLab Area 2's
+back plane. One step along a strip moves two tiles across and one up
+or down. The renderer reads the final room outline. A square guardian
+arena keeps its corner caps. At each missing corner of a SciLab pod
+the rim turns inward along both short edges, leaving the V open.
+Keep the plain middle, the walkway mouths and the face of any nearby
+path. Three-by-three hubs still use their original sides.[^long-rims]
+
+On Oran seed 104752, scan columns 232 through 327 from row
+`413 + floor((x - 232) / 2)` down 50 pixels. The face never resumes
+below a gap. The same check on seed 837855 starts at (264, 141).
+The small triangles inside the orange stripe belong to the original.
+
+The [tile test](../../devtools/tile-test.md) counts joins the original
+maps never use. The continuous sides add such joins. On SciLab seed
+209478 the count went from 265 to 542 on the same 191 panels.
+All three leads kept the five rooms with cut corners and the square
+arena without a floor hole. The 128 off-near tiles still locate
+the same plain interiors. On ten Oran guardian layers the total
+went from 2,794 to 2,738 breaks. The baseline records the changed
+rooms, the [new crossings](generator.md#walks-through-the-compact-hubs)
+and the two stair samples separately.[^long-rims]
 
 ## The breaks it showed
 

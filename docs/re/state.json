@@ -2,8 +2,8 @@
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-17",
-  "previous": "2026-12-16",
+  "updated": "2026-12-20",
+  "previous": "2026-12-17",
   "features": [
     {
       "name": "Net Square",
@@ -232,13 +232,16 @@
     }
   ],
   "decisions": [],
-  "since": [
-    {
-      "date": "2026-12-17",
-      "what": "Made Double Team DS the only BN5 cartridge, converted talking portraits and added both teams' sprites, Soul faces and Navi chips."
-    }
-  ],
+  "since": [],
   "experiments": [
+    {
+      "feature": "The net maps' own pieces on generated layers",
+      "date": "2026-12-20",
+      "name": "Both pairs of helpers survive in Gregar's obstacle checks",
+      "result": "Read the four targets of EF 2F and the FD 00 sounds of their replies in Gregar USA's Internet archives. All five kinds match bn6f's ts_check_navi_all branches, including SpoutMan's silent reply at a geyser. All twenty Cross and obstacle pairs opened in play.",
+      "meaning": "Use the same four helpers for placement and the check at A. The five appearances keep their meanings when a Falzar Cross is held.",
+      "link": null
+    },
     {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-17",

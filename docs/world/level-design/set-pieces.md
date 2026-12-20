@@ -3,7 +3,7 @@ type: Design
 title: "Set pieces"
 description: "Set pieces and detours (issue #49): blue Mystery Data at the detours' ends (`net_detours.c`), long detours never left empty, the layer's RegUp, and the act's plan of which pieces a layer holds (`layer_pieces` in `net_pieces.c`)."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T15:31:48Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:00:06Z }
 ---
 
 # Set pieces
@@ -83,8 +83,9 @@ grows by, so a skipped spur is a planned opener left behind
 ## The act's plan (built)
 
 `layer_pieces` in `net_pieces.c` decides which set pieces a layer holds,
-from the run's seed and the depth alone, so a Net Dealer earlier in the act
-knows which keys to stock (`layer_pieces_ahead`):
+using the seed, depth and the [Crosses on entry](link-navi-obstacles.md).
+A Net Dealer earlier in the act looks ahead with the same plan to decide
+which keys to stock (`layer_pieces_ahead`).
 
 - **Budget by the act's rhythm.** None on the run's first layer or in the
   Secret Area; one on an act's first layer (half of them), two on its
