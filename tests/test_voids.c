@@ -66,6 +66,15 @@ int main(void) {
 	TileBook book = { .cand = cand, .n = 2 };
 	floor.books = &book;
 	floor.nbooks = 1;
+	/* A tower grate lets the backdrop through inside the original's
+	 * walls. Only that part of its tile may stay open, flipped too.
+	 * A missing tile still has to be found. */
+	static uint64_t openwork[VOID_TILES];
+	openwork[2] = LOWER;
+	floor.openwork = openwork;
+	mended = voids_mend(&floor, map, &left);
+	assert(mended == 0 && left == 1 && map[h] == 2 && map[f] == (2 | 0x800));
+	openwork[2] >>= 8;
 	mended = voids_mend(&floor, map, &left);
 	assert(mended == 1 && left == 1);
 	/* behind the tile's own, the tile of its neighbourhood: drawn whole */
@@ -80,6 +89,7 @@ int main(void) {
 	assert(marks[h] == (VOID_FOUND | VOID_MENDED) && marks[o] == VOID_FOUND && !marks[f] && !marks[0]);
 
 	/* off (the atlas's before): found, left as they are */
+	floor.openwork = NULL;
 	voids_on = false;
 	map[h] = 2;
 	map[cells + h] = 0;

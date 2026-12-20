@@ -7,6 +7,7 @@
 
 #include "breaks.h"
 #include "circuit.h"
+#include "comp.h"
 #include "decor.h"
 #include "judge_tree.h"
 #include "sides.h"
@@ -33,6 +34,7 @@ typedef struct {
 	DecorBook decor;          /* the scenery of the area's maps */
 	JudgeTree *judge;          /* the whole tree and console from Judge Tree Comp 3 */
 	Circuit *circuit;          /* green runs with their cyan joins and wire tufts */
+	CompArt *comp;             /* BN4's Comp panels, path sections and rims */
 	SideBook sides;           /* what they hang on their floors' sides (sides.h) */
 	SidePiece hole;           /* what one of them sets in a walled hole in its floor, its layers' landmark (hole_learn; ntiles 0: none) */
 	uint32_t desc, coord_slot;   /* the map its layers take over (net_area.host) */

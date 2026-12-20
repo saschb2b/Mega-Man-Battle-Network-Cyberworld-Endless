@@ -68,6 +68,7 @@ static void forget(Learned *L) {
 	decor_free(&L->decor);
 	free(L->judge);
 	free(L->circuit);
+	free(L->comp);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -555,7 +556,8 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	picking = true;
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
-	pick_floors(L, &grid, led, nled, ndeck, map);
+	bool comp = comp_draw(L->comp, &grid, map);
+	if (!comp) pick_floors(L, &grid, led, nled, ndeck, map);
 	if (nled) nm_paste_arena(L, &grid, led, map);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	picking = false;
@@ -572,6 +574,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	picking = true;   /* (the safety net: a hole in the floor's top filled, voids.h; a road's panels as the pick tells them) */
 	int voids_left;
 	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number) };
+	if (comp) voids.openwork = comp_openwork(L->comp);
 	const TilePanels *ends = oran_hubs(L->def) ? &L->book[0].panels : NULL;
 	if (ends || L->rim.top[0]) rim_ends(map, &grid, floor_cb, nm_last.pasted, ends, &L->rim);
 	voids_mend(&voids, map, &voids_left);
