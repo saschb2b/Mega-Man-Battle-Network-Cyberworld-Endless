@@ -73,24 +73,27 @@ ATTACK_NUMBERS = {0x1E: 0xD0, 0x22: 0xD1, 0x34: 0xD3, 0x26: 0xD6, 0x59: 0xD5, 0x
                   0x14: 0xDD,   # (MetlSoul's charged shot)
                   0x28: 0xDE,   # (WoodSoul's charged shot)
                   0x25: 0xDF,   # (ProtSoul's shield, his B and left)
+                  0x0B: 0xE4,   # DrkCanon (only subfamily 3)
                   0x1B: 0xE0,   # (RollSoul's charged shot)
                   # (the dark chips' units from the top down, 0xFE on, so the lines climbing from 0xD0 never meet them; never
                   # 0xFF, which a registry row's subfamily reads as none, src/core/xchips_registry.c moved4_ok)
-                  0x60: 0xFE, 0x1F: 0xFD, (0x09, 'DarkBomb'): 0xFC, 0x27: 0xFB}
+                  0x60: 0xFE, 0x1F: 0xFD, (0x09, 'DarkBomb'): 0xFC, 0x27: 0xFB, 0x33: 0xFA, (0x09, 'BinderBall'): 0xF7, 0x58: 0xF9}
 # An attack family whose state throws by its subfamily through a jump table of spawners (the bombs', BN4's family 9, ten
 # subfamilies and the chips of three lines of work): a unit of it moves the state and the entries of the subfamilies it
 # names, each the spawner of a third-kind type moved with it, and takes those subfamilies' chips alone; an entry no chip of
 # the unit names returns (BN6's null routine). Another subfamily's unit copies the state again, at a number of its own
 # (ATTACK_NUMBERS by the family and the unit's name): 288 bytes, and no unit's table is another's to write.
 # The unit's name -> (the state's table, its entries, the subfamilies)
-ATTACK_SUBS = {'SeekBom': (0x080EB4C4, 10, (9,)), 'DarkBomb': (0x080EB4C4, 10, (2,))}
+ATTACK_SUBS = {'SeekBom': (0x080EB4C4, 10, (9,)), 'DarkBomb': (0x080EB4C4, 10, (2,)),
+               'BinderBall': (0x080EB4C4, 10, (3, 4))}
 # A third-kind type several units spawn, moved once, by the first of them in UNITS: MegaMan's arm (BN4_T3_ARM, the
 # third kind's 0x02, with its kinds' table, TABLES), every attack unit's; ShotStar's star (BN4_T3_STAR), Meteors'. A unit
 # after its owner copies the type's spawner alone (a routine of
 # 0x26 bytes in the type's code, a block of its own), its spawn given the owner's number of the dispatch and listed as
 # shared (XV_TYPE_SHARED: the dispatch runs the owner's copy for it too); the kinds it spawns are rows of the owner's copy
 # of the table (TABLES' kinds: every unit's): BN4's type -> (its spawner, why)
-SHARED3 = {0x02: (0x080CD6E0, "MegaMan's arm's spawner (BN4_ARM_SPAWN): the arm itself, the third kind's 0x02, is the first attack "
+SHARED3 = {0x00: (0x080CD45A, "the cannon shot's spawner: ProtSoul moved the shot for Guard, DrkCanon fires its kind 1"),
+           0x02: (0x080CD6E0, "MegaMan's arm's spawner (BN4_ARM_SPAWN): the arm itself, the third kind's 0x02, is the first attack "
                               "unit's copy, shared"),
            0x12: (0x080CF596, "the spread shot's spawner (r0 0x12 to BN4's spawn, then its side, panel and power handed on): "
                               "Spreads moved the shot; DrkVulcn's vulcan state spawns it (bl at 0x080EC912)"),
@@ -100,10 +103,53 @@ SHARED3 = {0x02: (0x080CD6E0, "MegaMan's arm's spawner (BN4_ARM_SPAWN): the arm 
                               "throws three (0x080E9A24)"),
            0x09: (0x080CE49C, "the flame's spawner (r0 9 to BN4's spawn, then its panel, element and power handed on): Elem's unit "
                               "moved the flame; FireSoul's charged shot spawns it (bl at 0x080EC49C)")}
-# A chip of a written unit that still sits out (its row XREG_PENDING), by BN4's id, each its reason
+# A chip of a written unit checked only in BN4 (its row XREG_EXCLUDED), by BN4's id, each its reason
 # A call of a unit's code aimed by hand, at a stub of the chips' (XC_STUBS, src/emu/xchips_code.h): BN4's routine has no twin
 # and the unit needs none of what it gives
+# The temporary body copies the user and leaves the original in place, hidden. Its sprite and companion
+# depend on the native form. Follow BN6's equivalent setup and teardown at 0x080C26BA and 0x080C2790.
+BODIES = {'PopUp': 0x080CD14E, 'FinalGun': 0x080CCC66, 'BlakWeap': 0x080CCA9C}
+BODY_AIMS = {
+    0x0800B90A: (0x0800FC9E, "the native sprite's list and index from Navi and form as in BN6's 0x080C26BA"),
+    0x0800BFFE: (0x0801002C, "its player's palette as in BN6's 0x080C26E6"),
+    0x080E2D56: (0x080E268E, "hide the original player (BN6's 0x080C276C)"),
+    0x080E2DCC: (0x080E2718, "restore the original player (BN6's 0x080C27AC)"),
+    0x0800B812: ('XC4_BODY_ADD', "add the decoration for the native form, its address to the word at r7"),
+    0x0800B5DA: ('XC4_BODY_REMOVE', "remove that decoration by the player's kind and number"),
+}
 UNIT_AIMS = {
+    'SignlRed': {0x080019A8: (0x08001382, "BN4_APPEAR_BITS_SET, BN6_APPEAR_BITS_SET: the side's bits 4 and 8, "
+                                          "read alike at 0x08007C20 and 0x0800A754"),
+                 0x080019B4: (0x0800138E, "the matching clear: bics r2,r0 in both, their battle states' +0x64 and +0x5C"),
+                 0x080406A4: ('XC_STUBS', "flag 0x1187 before clearing a BN4 mode flag, clear as in MetalMan's chip"),
+                 0x08015B9E: ('XC_STUBS', "only if 0x1187 is set, clears bit 17 at 0x020363F0+0x4C, unused on Gregar")},
+    'BugChain': {0x0800D742: ('BN6_NAVI_STATS_ADDR', "r0 a side, r0 its battle NaviStats. The whole transfer is hooked "
+                                                     "to use Gregar's bug layout and levels (xchips_support.c)")},
+    'MetlGer': {0x0801427A: ('XN_BN4_OBSTACLE_RUN', "MetalMan's gear uses the same obstacles' runner as his Navi, "
+                                                      "ending on an alliance hit with its HP kept (src/emu/xnavi_init.c)")},
+    'PopUp': BODY_AIMS,
+    'BlakWeap': {**BODY_AIMS,
+                 0x0800B990: (0x0800FD44, "the Navi's alternate palette. Both use a table by Navi, 1 for MegaMan"),
+                 0x0800D7AA: ('XC4_BODY_STAT_SET', "the user's battle stats by object. Skip only the automatic attack byte")},
+    'JunkManChip': {0x0800B2C2: (0x0800F6AC, "the obstacle thrown towards r2,r3, its power r6. Both games set +0x1C, "
+                                  "+0x1D and +0x2C and the side's struck bit (0x400 or 0x800). BN6 keeps the delay in "
+                                  "r4 (30 to 170 frames) at +0x1E as a byte where BN4 uses a halfword at +0x28")},
+    'SearchManChip': {0x080406A4: ('XC_STUBS', "flag 0x1187 before his aim input at 0x080E6C96 and 0x080E6CF6, "
+                                               "clear as in MetalMan's chip")},
+    'FireManChip': {0x080406A4: ('XC_STUBS', "flag 0x1187 before his command at 0x080B9346 and 0x080B93A6, "
+                                             "clear as in MetalMan's chip"),
+                    0x0800BFF4: ('XC4_AI_OF_SIDE', "his user's keys by side, read as in LaserMan's chip (IMMS)")},
+    'AquaManChip': {0x0800BFF4: ('XC4_AI_OF_SIDE', "his user's keys by side at 0x080D359A, as in LaserMan's chip (IMMS)")},
+    # These sprite cache loads discard r0 immediately (movs r0,#0x80). BN6 draws the sprite from the moved
+    # Navi's seat, filled by XChipUnit.navis as for ColdMan.
+    'TopManChip': {0x08002BA6: ('XC_STUBS', "TopMan's sprite unpacked (r0 0xB0 at 0x080B8566), handled by the chip's seat")},
+    'BurnManChip': {0x08002BA6: ('XC_STUBS', "BurnerMan's sprite unpacked (r0 0xB8 at 0x080BE1AE), handled by the chip's seat")},
+    'SparkManChip': {0x08002BA6: ('XC_STUBS', "SparkMan's sprite unpacked (r0 0xC0 at 0x080B8A06), handled by the chip's seat")},
+    'FinalGun': {**BODY_AIMS, 0x0800C456: ('XC4_FIRST_ACTOR', "the other side's first actor, a virus too, as BugCurse's"),
+                 0x0800B812: ('XC_STUBS', "the copy's form companion at +0x68. BN6's MegaMan carries his own art (the "
+                                           "clone at 0x080BA2AC calls 0x08010DF6 for him, whose entry 0x08010F68 returns "
+                                           "immediately). Keep the object's zero at +0x68"),
+                 0x0800B5DA: ('XC_STUBS', "the companion ended if set. MegaMan's copy carries none in BN6")},
     # (RollSoul's charged shot's lag, MegaMan's state 0x1B's 4 (0x080EC5F6): BN6's buster's state 4 the same steps (0x080EEAE2),
     # its calls BN6's by its work, BN4 laying out a step by its panel and BN6 by its direction; docs/multirom/bn4-souls.md)
     'RollSoul': {0x0800B6DC: ('BN6_SHOT_LAG', "the lag's frames by the free panels before him (BN4_SHOT_LAG, r2 0): BN6's twin "
@@ -130,7 +176,7 @@ UNIT_AIMS = {
                                                   "finds none against viruses, so the curse would not be cast: the project's own routine, "
                                                   "a side's first of its four in BN6's battle state (+0xD0 + side x 0x10)")},
     'NaviPowers': {0x080406A4: ('XC_STUBS', "flag 0x1187 tested (BN4_FLAG_1187_TEST): set, an SP's column is 5 whatever the "
-                                            "time. A run never sets it, so the call is the stub that returns 0 (movs r0,#0: "
+                                            "time and RedSun and BlueMoon give 300 and 400. A run never sets it, so use the stub (movs r0,#0: "
                                             "its Z set, as BN4's clear flag leaves it for the bne after it)")},
     'MetalManChip': {0x080406A4: ('XC_STUBS', "flag 0x1187 tested (BN4_FLAG_1187_TEST) before his fist is aimed: set, "
                                               "he keeps still. A run never sets it, so the call is the stub that returns 0 (as "
@@ -158,15 +204,10 @@ UNIT_AIMS = {
                                           "which BN6 has none of), so the call is the stub that returns 0 and the four stores go "
                                           "to 0x3C-0x42, the BIOS's addresses, which take no store: the timers are not kept")},
 }
-ROWS_WAIT = {286: 'ThunPlus, left out by the owner\'s call 12 (docs/multirom/bn4-chips.md): no chip\'s damage changes, a HUD icon alone',
+ROWS_EXCLUDED = {286: 'ThunPlus, left out by the owner\'s call 12 (docs/multirom/bn4-chips.md): no chip\'s damage changes, a HUD icon alone',
              287: 'AquaPowr, left out by the owner\'s call 12',
              288: 'WoodPowr, left out by the owner\'s call 12',
-             47: 'SandRing, the generator line\'s (its records\' kinds, the ring\'s rows 1-3 of table 080DAFB0 and its spec): the family '
-                 'is moved for ThunSoul\'s charged shot, whose ring is kind 0 (the attack\'s +0xC, which its power attack zeroes)',
-             215: 'GodHammr, BigHamr\'s unit\'s Mega chip: its hit strikes its own hammer (an actor of 100 HP) and MegaMan too, and '
-                  'BN4\'s actor runner (0x08013F3E) finds the hammer\'s final damage (collision data +0x28) and plays its hurt '
-                  'sound 0xC8 where BN6\'s (0x0801B394) finds its +0x80 zero, both deleting it by the hit\'s flag 0x08000000 '
-                  '(bn4_chip_godhammr t57, BN6\'s hit flags with 0x80000000 more): BN6\'s hit pass on the struck actor to read'}
+}
 # A Soul's power attack (BN4_POWER_ATTACKS by its id, BN4_FORM_LOADOUTS' charged shot) that sets the attack's variables and
 # returns an attack unit's family, as BN6's power attacks do (r7 the variables, r0 the family back): copied with the unit, a
 # block of its own, its return given the unit's number (POWER_RETURN); the Souls' engine runs it from BN6's grown power
@@ -209,6 +250,12 @@ POWER4_ROUTINES = {
                                "is set (0x080406A4)"),
     0x08019518: (range(23, 45), "a Navi chip DS's power (1023-1044): his row of BN4_DS_POWERS (power - 1023), its column 10 less "
                                 "the Hole panels on both sides (0x08009F40 with type 0xB, side 0 and 1), at most 10"),
+    0x080195AE: ((46,), "DrkCanon's power (1046): the player's missing HP (0x0800C456, +0x26 less +0x24), at most 999, "
+                         "or 0 if absent"),
+    0x0801963E: ((49,), "NumbrBl's power (1049): the last two digits of the player's current HP (0x0800C456, +0x24, "
+                         "remainder by 100) or 0 if absent"),
+    0x080195CE: ((47,), "RedSun's power (1047), 100 and its side's bonus"),
+    0x08019606: ((48,), "BlueMoon's power (1048), 200 and its side's bonus"),
 }
 # The bases a power's routine subtracts from its chip's record's power, each a word of its pool: BN4's 1000 + i is BN6's
 # 1000 + POWER4_FIRST + i in a moved record, so the base is that much further (BN4's literal: why)
@@ -219,7 +266,10 @@ POWER4_BASES = {
 # A literal of a unit's code naming RAM BN6 keeps elsewhere or not at all (as bn4_twins.DATA_TWINS, for the unit alone): the
 # unit's name -> BN4's address -> (BN6's, why)
 UNIT_DATA = {
-    'NaviPowers': {0x02037C80: (XC_SP_TIMES, "BN4's best deletion times of its Navis (the save's rows, 0x2C a side, a u16 a "
+    'NaviPowers': {0x0203BE70: (XC_SP_TIMES, "RedSun and BlueMoon read a signed count at +2 and +10. In BN4's guest "
+                                             "the count is below ten. No BN4 save is loaded, so use the same empty record "
+                                             "as the SP powers, signed -1, below the first bonus in both routines."),
+                   0x02037C80: (XC_SP_TIMES, "BN4's best deletion times of its Navis (the save's rows, 0x2C a side, a u16 a "
                                              "Navi), which BN6 keeps none of: XC_SP_TIMES, 0xFFFF each (none), past every "
                                              "limit, so an SP's power is his row's last column, as BN5's SPs' are")},
 }
@@ -232,10 +282,15 @@ SHAPE6 = 0x080E8886
 # The unit's number in BN6's grown support routines (XC_SUPPORT, 256): BN6's own 0-0x29, BN5's at 0x2A + its subfamily (to
 # 0x7B), BN4's at NUMBER0 + its subfamily
 NUMBER0 = 0x80
+# BN4's fourth-kind 0x0C and BN6's third-kind 0x2D hide or restore a chip's user.
+# The two spawners differ in r0. BN4 asks for the side, BN6 for the user.
+VANISH4, VANISH6 = 0x080E2D26, 0x080E266E
 # The generic states of a support chip's object (the chip's name shown and the time freeze's turn taken, then its own, then
 # its end), which every such type's tables name: BN6's of the same place in its own types' tables (Invisibl's 0x5D:
 # 0x080E8828, 0x080E8848), each pair read in both ROMs (AUDITS)
 TWINS = {
+    0x0801466A: (0x0801BE28, 'chips'),  # paused actor, audited by xnavirecipe_bn4_objects.py
+    VANISH4: (VANISH6, 'chips'),
     0x08008BD8: (0x0800B916, 'chips'),   # its state 0 (+8): its turn asked for
     0x08008EEE: (0x0800BD34, 'chips'),   # its state 8 (+8): its turn given back, the object freed
     0x08008BF8: (0x0800B94C, 'chips'),   # its step 0 (+9): the other side's turn waited out (the same body)
@@ -246,6 +301,8 @@ TWINS = {
     0x08009E38: (0x0800CC52, 'chips'),   # a panel drawn as another type and side this frame (the panel changer's blink)
     0x0800D772: (0x080136CC, 'chips'),   # a side's battle NaviStats' byte (BN4 0x0800D742's, BN6 0x08013682's: ldrb r0,[r0,r6]), BugCurse's
     # ... and what an attack state of MegaMan's calls (the 'attack' units):
+    0x0800BFD0: (0x0800FFFE, 'chips'),   # the player's requests (AI +0x44), as read by GunDelSol (0x080EEE2C)
+    0x0800C780: (0x080EEE36, 'chips'),   # GunDelSol's tail that takes the request
     0x0800BA66: (0x0800FDB6, 'chips'),   # his counter window opened as his attack begins
     0x0800C9FC: (0x08011714, 'chips'),   # a chip's attack ended (BN4_CHIP_ATTACK_END, BN6_CHIP_ATTACK_END)
     0x0800D7CA: (0x08013774, 'chips'),   # a battle NaviStats byte of the object in r5 (BN4_NAVI_BYTE; BN6_NAVI_BY_OBJECT's get)
@@ -282,6 +339,13 @@ TWINS = {
 ACTOR_RUN4 = 0x08013F3E
 HOME_STATES = 0x380   # (XC4_HOME_STATES)
 AUDITS = {
+    (VANISH4, VANISH6): ('ok', "BN4's fourth-kind 0x0C (0x080E2C24) and BN6's third-kind 0x2D (0x080C2674) hide the user's body and "
+                              "companions as r1 is 1, restore them as it is 0, with animations 4 and 3 of his own form. "
+                              "Each game uses its own player object layout, sprite and palette. user_vanish passes the user in r0."),
+    (0x0800C780, 0x080EEE36): ('ok', "GunSol takes a request of 0x200 or 0x400 at the end of the frame (0x080EDE28). "
+                                     "BN6's GunDelSol does the same at 0x080EEE36: its own arguments for 0x0801056A "
+                                     "(r0 the requests, r1 and r2 zero). Both states save r7 and lr on entry, so the "
+                                     "tail's pop {r7,pc} returns directly to the caller of the state."),
     (0x08009C4C, 0x0800CA8C): ('ok', "a panel (r0, r1) of a floor (0x10) broken (type 1, its flags' low bits 1) where none of its "
                                      "occupants' flags is set, else cracked (type 3, flags + 0x40), 1 back either way, the crack's "
                                      "sound: BN6's the same at its offsets (flags +0x14, type +2 and its drawn type +6) and its own "
@@ -455,6 +519,32 @@ UNITS = (
     ('navi', 0x3C, 'MetalManChip'),
     ('navi', 0x37, 'KendoManChip'),
     ('navi', 0x34, 'VideoManChip'),
+    ('attack', 0x33, 'Breath'),
+    ('attack', 0x09, 'BinderBall'),
+    ('support', 0x33, 'CircGun'),
+    ('navi', 0x39, 'HawkCut'),
+    ('navi', 0x3A, 'NumbrBl'),
+    ('navi', 0x23, 'ThunderManChip'),
+    ('support', 0x22, 'MetlGer'),
+    ('support', 0x1F, 'BugChain'),
+    ('support', 0x2B, 'SignlRed'),
+    ('attack', 0x0B, 'DrkCanon'),
+    ('attack', 0x58, 'GunSol'),
+    ('navi', 0x3F, 'WoodManChip'),
+    ('navi', 0x01, 'TopManChip'),
+    ('navi', 0x08, 'BurnManChip'),
+    ('navi', 0x03, 'SparkManChip'),
+    ('navi', 0x07, 'AquaManChip'),
+    ('navi', 0x20, 'SearchManChip'),
+    ('navi', 0x04, 'FireManChip'),
+    ('navi', 0x21, 'WindManChip'),
+    ('navi', 0x40, 'JunkManChip'),
+    ('support', 0x3E, 'PDriver'),
+    ('support', 0x1E, 'PopUp'),
+    ('support', 0x4B, 'BlakWeap'),
+    ('support', 0x2D, 'RedSun'),
+    ('support', 0x2E, 'BlueMoon'),
+    ('support', 0x4D, 'FinalGun'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table
@@ -484,17 +574,34 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0x90: 0x206,                 # (the bombs' state's throw)
                0xA4: 0x207,                 # (GutPnch's fist's punch)
                0x132: 0x208,                # (RollAro's arrow)
+               0xA0: 0x209,                 # (TopMan, BurnerMan, AquaMan, MetlGer, SignlRed and the two Gigas)
+               0xB6: 0x20A,                 # (TopMan)
+               0xBA: 0x20B,                 # (SparkMan)
+               0xA1: 0x20C,                 # (AquaMan)
+               0x128: 0x20D,                 # (SearchMan and CircGun)
+               0x12F: 0x20E,                 # (SearchMan and CircGun)
+               0x109: 0x20F,                 # (PopUp)
+               0x15C: 0x260,                 # (PopUp and SignlRed)
                # (the sweep's third line, units-c's, its slots from 0x240 up)
                0x120: 0x240, 0x13E: 0x241,  # (AquaUp's geyser, GreenWd's tower: the rows of 0x080DF674)
+               0x6F: 0x245, 0x149: 0x247,  # MetlGer
+               0x15D: 0x248,                # BugChain
                0x143: 0x242,                # (Ligtnin's bolt)
                0xA2: 0x243, 0x122: 0x244,   # (BigHamr's swing and its quake)
                # (the dark chips' from 0x283 up, after the panel changer's 0x280-0x282: docs/project/claims/bn4-dark-units.json)
+               0x6A: 0x2C1,                 # FinalGun
+               0x8C: 0x2C0,                 # DrkCanon (SparkMan uses the per-Navi pool)
                0xBB: 0x283,                 # (DrkVulcn's shots)
                0xA8: 0x285, 0x14C: 0x329,   # (the Elem chips' shot, one call by the subfamily: SOUND_ADDS)
                0xA9: 0x286, 0xBD: 0x287,    # (DarkBomb's bomb)
                0x141: 0x288,                # (BugCurse's curse)
                # (the air line's from 0x289: docs/project/claims/bn4-air-units.json)
                0xC0: 0x289, 0xCC: 0x28A,    # (AirHoc's puck)
+               0xC3: 0x28E,                 # (Binder)
+               0xD5: 0x292, 0x160: 0x293,   # (GunSol)
+               0x19E: 0x296, 0x19F: 0x297, 0x1A0: 0x298,  # (RedSun and BlueMoon)
+               0x161: 0x294, 0x162: 0x295,  # (P.Driver)
+               0xE5: 0x28B, 0xE6: 0x28C, 0x11F: 0x28D,   # (the breaths: their trail's two, the breath)
                # (the Souls' line's from 0x300 up, a block of its own: ThunSoul's ring, SandRing's too)
                0x91: 0x300,
                0xA7: 0x301,                 # (GutsSoul's rapid buster's shots)
@@ -554,10 +661,15 @@ TABLES = {
     0x08018B48: dict(size=20 * 0x16, entry=0x16, kinds=(), sprite=(None, 0), list=3, loads=set(),
                      why="the Navi chips' SP and DS powers (BN4_DS_POWERS: 20 rows of 11 u16s, a Navi's row, RollSP/DS to VideMnSP/DS, numbers alone), "
                          "the SP's column by his time, the DS's by the Holes"),
+    0x080DDDE8: dict(size=6, entry=6, kinds=(0,), sprite=(None, 0), list=3, loads={0x080DDE28},
+                     why="RedSun's meteor (0x080DDE0C), list 3 sprite and animation at offsets 0 and 1 of its one row"),
     0x080D8580: dict(size=42, entry=6, kinds=(1, 6), sprite=(None, 0), list=3, loads={0x080D85E4},
                      why="the star's kinds (the third kind's 0x56: 6 bytes each, its sprite's number in list 3, its animation, its "
                          "collision's two arguments), read by its init (0x080D85D2, by +4); ShotStar's object spawns kind 1 "
                          "(0x080E5D3E: movs r4,#1), Meteors' controller kind 6 (0x080EAE56: movs r4,#6; SHARED3)"),
+    0x080D3DF4: dict(size=4, entry=1, kinds=(), sprite=(None, 0), list=3, loads=set(),
+                     bytes={0: {8: 13, 7: 7, 6: 6, 3: 3}}, bytes_why="the four panels of the breaths, including XPANEL_LAVA",
+                     why="the breath's trail by its kind. BN4's type 8 is lava, XPANEL_LAVA in the grown panel table"),
     0x080E423C: dict(size=14 * 0x14, entry=0x14, kinds=(), sprite=(None, 0), list=3, loads=set(),
                      bytes={0: {2: 2, 4: 4, 6: 6, 7: 7, 9: 5, 0xB: 16}},
                      bytes_why="+0 a row's panel type: BN4's plain 2, poison 4, grass 6 and ice 7 BN6's numbers too, its holy 9 "
@@ -585,16 +697,19 @@ TABLES = {
                          "copied with the unit, three rows"),
     # (the arm, BN4_T3_02_KINDS: tools/bn4_twins.py TABLES has it with Roll's kind; here the kinds the chips' states spawn,
     # each state's own bytes of them by subfamily read by hand, a row's sprite its list's offset and its number)
-    0x080CD524: dict(size=0xD4, entry=4, kinds=(0x0A, 0x06, 0x0E, 0x32, 0x0C, 0x23, 0x24, 0x25, 0x2F, 0x2C, 0x31, 0x11, 0x1D, 0x05, 0x0F), sprite=(0, 1), list=None, loads={0x080CD628},
+    0x080CD524: dict(size=0xD4, entry=4, kinds=(0x0A, 0x06, 0x0E, 0x32, 0x0C, 0x23, 0x24, 0x25, 0x2F, 0x2C, 0x31, 0x11, 0x1D, 0x05, 0x0F, 0x18, 0x19, 0x1A, 0x1B, 0x04, 0x2A, 0x1F, 0x20, 0x21, 0x22, 0x30, 0x10), sprite=(0, 1), list=None, loads={0x080CD628},
                      why="the arm's kinds (the third kind's 0x02: 53 of 4 bytes, its sprite's list offset and number, its "
                          "palette, its +0xC), read by its init (0x080CD61E, by +4); the spread state spawns 0x0A, 0x06, 0x0E "
                          "and 0x32 by subfamily (its bytes at 0x080EC814), FlmLine's 0x0C (0x080ECAF6), MagBolt's 0x23 + its "
                          "subfamily, 0x23 again for MagShok's 3 (0x080EE05E-0x080EE068), the Elem chips' 0x2C (0x080EE35A: movs r4,#0x2c, "
                          "its high byte from NaviStats +0x23), DrkVulcn's 0x31 (0x080EC88E: movs r1,#0x31 for its subfamily 4), DarkBomb's 0x11 (the bombs' state's table "
-                         "by subfamily, 0x080EB4EC, its subfamily 2's), SandRing's state's 0x1D (0x080EDCAC: movs r4,#0x1d, its high "
+                         "by subfamily, 0x080EB4EC, subfamily 2), Binder's 0x04 and Ball's 0x2A (subfamilies 3 and 4), SandRing's state's 0x1D (0x080EDCAC: movs r4,#0x1d, its high "
                          "byte from NaviStats +0x23; ThunSoul's charged shot, his buster's flash where the attack's +0xC is not 3), GutsSoul's punch's 0x05 (0x080EBF9A: "
                          "movs r4,#5, family 0x12's first frame), and WoodSoul's tornado's 0x0F (0x080ECF86: movs r2,#0xf, its high "
-                         "byte twice NaviStats +0x23; 0x26 for the state's subfamily 2, Static's, which no row plays)"),
+                         "byte twice NaviStats +0x23; 0x26 for the state's subfamily 2, Static's, which no row plays); the breaths' kinds 0x18-0x1B are 0x17 plus the element at 0x080ED44E. "
+                         "GunSol's 0x080EDE6E adds the subfamily to 0x1F. DrkCanon uses 0x30 (0x080EB9B4, entry 3)"),
+    0x080E7130: dict(size=4, entry=2, kinds=(0, 1), sprite=(0, 1), list=None, loads={0x080E7164},
+                     why="GunSol's beam. Its fourth-kind 0x48 reads its sprite list and number by +4 (0 regular, 1 EX)"),
     0x080DF674: dict(size=0x18, entry=12, kinds=(0, 1), sprite=(0, 1), list=3, loads={0x080DF6C4}, sound=(0x0A, {0x080DF762}),
                      why="the geyser's and the tower's rows (the third kind's 0x92, AquaUp's and GreenWd's strike: 12 bytes each, its "
                          "sprite's list's offset and number, three animations with their frames, its collision's argument, and at "
@@ -633,25 +748,23 @@ ROW_TABLES = {
                          "0x12 spawns it where the attack's +3 is not 0 (0x080EBFD2-0x080EBFEA): no chip record names the family, "
                          "and GutsSoul's power attack 0x24 writes +3 0 (0x0800CF68), so his charged shot strikes through the "
                          "generic hit (0x080CD7E2) and never spawns it: every row left BN4's"),
-    0x080DAFB0: dict(size=12, entry=3, kinds=(0,), effect=None, sound=2, effect_sites=set(), sound_sites={0x080DB05C}, queue=True,
+    0x080DAFB0: dict(size=12, entry=3, kinds=(0, 3), effect=None, sound=2, effect_sites=set(), sound_sites={0x080DB05C}, queue=True,
                      why="the ring's kinds (the third kind's 0x6D: 4 of 3 bytes, its speed, a flag, its sound), read by its init "
                          "(0x080DB01A, by +4), the state passing the attack's +0xC (0x080EDCE2): ThunSoul's charged shot kind 0 "
-                         "(its power attack 0x58 zeroes +0xC; seen in both traces); the rest SandRing's (ROWS_WAIT)"),
+                         "(its power attack 0x58 zeroes +0xC; seen in both traces); kind 3 is SandRing"),
 }
 for _v, _t in ROW_TABLES.items():
     TABLES[_v] = dict(size=_t['size'], entry=_t['entry'], kinds=(), sprite=(None, 0), list=3, loads=set(), why=_t['why'])
 
 # The numbers the chips' copies take, each from the top of its range down (the late families' way, tools/xrecipe_bn4.py):
-# effect ids 0xCF-0xB2 (below BN5's chips' 0xD0 on, above BN4's Navis' from 0xA0 up), list 5's 0xEF-0xC0, list 4's 0x9F-0x80,
-# list 3's from 0x70 up to 0xDF (past BN6's own 105, below BN5's chips' 0xE4 on), and list 1's 0x7F-0x40 (past BN5's
-# families' 0x20-0x36, below BN4's families' 0xC0 on and BN5's chips' from 0xFF down). The bottoms of three of them are
-# BN4's Navis' track's since 11 November 2026 (its own ranges spent at MetalMan; tools/xrecipe_bn4.py EFFECT_MORE,
-# LIST5_MORE, LIST4_MORE): effect id 0xB1 (with 0xE0-0xEC, which no recipe named; 0xB0 is BN5's Meddy's, xnavi_bn5.c), list 5's
-# 0xB0-0xBF, list 4's 0x70-0x7F
-CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, CHIP_LIST3, CHIP_LIST1 = (0xCF, 0xB2), (0xEF, 0xC0), (0x9F, 0x80), (0x70, 0xE0), (0x7F, 0x40)
-# ... the effect ids inside CHIP_EFFECTS that BN5's Souls' moved code takes in the same grown table (src/emu/soulcode_bn5.c's
-# effects, written by tools/xsoul.py: 0xC0 and 0xC1), passed over: GutsSoul's rapid buster's effect, the first id the count
-# reached there, would have refused the Souls' install (its entry taken)
+# effect ids 0xCF-0xBC, then 0x8D-0x78 (CHIP_EFFECT_SKIP passes over both games' Navis and BN4's families, whose late
+# effects are 0x8F and 0x8E, tools/xrecipe_bn4.py LATE_EFFECTS). BN5's Navis reach 0xBB with Bass. BN5's families end
+# at 0x77. Pass over the Souls' ids as well (soul_effects reads the recipe, currently 0xC0 and 0xD0).
+# List 5's 0xEF-0xC0 and list 4's 0x9F-0x80 are above the Navis' LIST5_MORE and LIST4_MORE. List 3's 0x70 up to
+# 0xDF are past BN6's own 105, below BN5's chips' 0xE4 on. List 1's 0x7F-0x40 lie between BN5's families' 0x20-0x36
+# and BN4's families' 0xC0 on.
+CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, CHIP_LIST3, CHIP_LIST1 = (0xCF, 0x78), (0xEF, 0xC0), (0x9F, 0x80), (0x70, 0xE0), (0x7F, 0x40)
+CHIP_EFFECT_SKIP = tuple(range(X4.LATE_EFFECTS[1], 0xBC))
 SOULCODE = os.path.join(EMU, 'soulcode_bn5.c')
 
 
@@ -664,6 +777,34 @@ ROOM_SPRITE = 0x100
 # An immediate of a unit's code that names a place of BN4's engine BN6 keeps elsewhere, read by hand in both games' code:
 # BN4's address -> (the instruction's form, its register, BN4's number, BN6's, why)
 IMMS = {
+    0x080CC96A: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="BlakWeap's user's Navi (BN6_NAVI_SIDE_NAVI)"),
+    0x080CC972: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x24, now=0x2C, why="BlakWeap's user's form (BN6_NAVI_FORM)"),
+    0x080CCA60: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x0E, now=0x18, why="the HP bug period (BN4_AI_HP_BUG, BN6_AI_HP_BUG)"),
+    0x080CCA62: dict(form='THUMB_MOVS', rd=2, rn=0, was=6, now=8, why="six frames, entry 8 of XC4_HP_BUG_PERIODS"),
+    0x080CCA70: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x07, now=0x03, why="Charge (BN4's 0x0800BD04, BN6_NS_CHARGE)"),
+    0x080CCA78: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x06, now=0x02, why="Speed (BN4's 0x0800B5B0, BN6_NS_SPEED)"),
+    0x080CCF8E: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="PopUp's user's Navi (BN6_NAVI_SIDE_NAVI)"),
+    0x080CCF96: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x24, now=0x2C, why="PopUp's user's form (BN6_NAVI_FORM)"),
+    0x080B9306: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x08, now=0xD9,
+                     why="FireMan's companion at 0x080B930E, sprite list 4 number 8 (r4 0x010810). "
+                         "The moved FireMan's sprite 4:0xD9 in the chips' room, src/emu/xnavi_bn4.c fireman_sprites"),
+    0x080EA162: dict(form='THUMB_ADDS', rd=0, rn=0, was=0x68, now=0xA0,
+                     why="JunkMan's obstacles by side, BN4_BATTLE_OBSTACLES to BN6_BATTLE_OBSTACLES"),
+    0x0800B3EE: dict(form='THUMB_ADDS', rd=1, rn=0, was=0x68, now=0xA0,
+                     why="JunkMan's check for remaining obstacles uses the same battle-state slots"),
+    0x080E6BA4: dict(form='THUMB_MOVS', rd=2, rn=0, was=0x26, now=0x2C,
+                     why="SearchMan's sight keeps the address of the user's key presses (0x080E6D18), as MetalMan's +0x26"),
+    0x080B9352: dict(form='THUMB_LDRH', rd=1, rn=0, was=0x24, now=0x2A,
+                     why="FireMan's command while appearing, the user's held keys as in MetalMan's chip"),
+    0x080B93B2: dict(form='THUMB_LDRH', rd=1, rn=0, was=0x24, now=0x2A,
+                     why="FireMan's command during the attack, the same held keys"),
+    0x080D359E: dict(form='THUMB_LDRH', rd=0, rn=0, was=0x26, now=0x2C,
+                     why="AquaMan's button presses at +0x26, as in MetalMan's chip"),
+    0x080CCAFA: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="FinalGun's copy: the user's Navi number"),
+    0x080CCB02: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x24, now=0x2C, why="FinalGun's copy: the user's form"),
+    0x080CCBF6: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="FinalGun's arm: the user's Navi number"),
+    0x080CCB2A: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x0A, now=0x10, why="FinalGun's copy: MegaMan's animation (2,1,1,2)"),
+    0x080CCBB4: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x12, now=0x0E, why="FinalGun's copy: MegaMan's animation (1,2,2,3)"),
     0x080C8012: dict(form='THUMB_LDRH', rd=0, rn=3, was=0x24, now=0x2A,
                      why="MetalMan's Navi chip: his user's keys held (BN4_AI_KEYS' second set at his AI data's +0x24, its bit 0 "
                          "whether he aims), BN6's twin's at +0x2A (0x08012DFC writes BN4's +0x1C to +0x2B at BN6's +0x22 to +0x31, "
@@ -690,6 +831,8 @@ IMMS = {
     0x0800D63C: dict(form='THUMB_ADDS', rd=7, rn=0, was=0x70, now=0xA0,
                      why="FireSoul's attack for a chip he charged: his attack's variables, BN4's AI +0x70 (BN4_AI_ATTACK_VARS), "
                          "BN6's +0xA0 (BN6_AI_ATTACK_VARS)"),
+    0x080E67CA: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
+                     why="BugChain's mark over its Navi, as BugCurse's (BN4_NAVI_NAVI to BN6_NAVI_SIDE_NAVI)"),
     0x080DD4D4: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
                      why="BugCurse's curse placed by the other side's battle NaviStats' Navi (its offsets by Navi at 0x080DD4FC): "
                          "BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 (BN6_NAVI_SIDE_NAVI), 0 for a virus side in both"),
@@ -708,6 +851,12 @@ IMMS = {
                      why="a side's players in the battle state: BN4 a word a side's first from +0x44, BN6 0x10 bytes a side from +0xD0"),
     0x080CFE28: dict(form='THUMB_ADDS', rd=0, rn=0, was=0x44, now=0xD0,
                      why="a side's players in the battle state: BN4 +0x44, BN6 +0xD0"),
+    0x080EB87C: dict(form='THUMB_MOVS', rd=0, rn=0, was=9, now=8,
+                     why="MegaMan's animation as he fires DrkCanon, matching the frame times of both games' list 0 entry 0"),
+    0x080EB9D0: dict(form='THUMB_MOVS', rd=0, rn=0, was=8, now=7,
+                     why="MegaMan's animation as he lowers the cannon, four frames of one tick in both"),
+    0x080EB88A: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
+                     why="the cannon arm's NaviStats Navi, BN4 +0x23, BN6 +0x29"),
     # The spread family's state (0x1E): whose arm (the battle NaviStats' Navi, 0 MegaMan) and MegaMan's animation
     0x080EC796: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
                      why="the battle NaviStats' Navi, 0 MegaMan (his arm's animation by it): BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 "
@@ -729,6 +878,29 @@ IMMS = {
     # PropBom's state (0x62): whose bomb's height (its table by the Navi), and MegaMan's animation (Thunder's throw)
     0x080EE58A: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
                      why="the battle NaviStats' Navi, 0 MegaMan (the bomb's height by it): BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 "
+                         "(BN6_NAVI_SIDE_NAVI)"),
+    # GunSol, family 0x58. BN6's native GunDelSol is family 0x37.
+    0x080EDE54: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x0D, now=0x0A,
+                     why="MegaMan's ready animation, as in GunDelSol at 0x080EEE64"),
+    0x080EDE62: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="whose arm (BN4_NAVI_NAVI, BN6_NAVI_SIDE_NAVI)"),
+    0x080EDEA8: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x29, now=0x22, why="GunDelSol's beam kind at 0x080EEEAE"),
+    0x080EDF2A: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x29, now=0x22, why="GunDelSol's damage at 0x080EEF20"),
+    0x080EDF0C: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x24, now=0x2C, why="the user's form, BN4_NAVI_FORM and BN6_NAVI_FORM"),
+    0x080EDF18: dict(form='THUMB_LDRH', rd=0, rn=0, was=0x1C, now=0x22, why="his held keys, BN4_AI_KEYS and BN6's by 0x08012DFC"),
+    0x080EDF74: dict(form='THUMB_LDRB', rd=3, rn=2, was=0, now=2, why="the panel's type in the first column"),
+    0x080EDF76: dict(form='THUMB_CMP', rd=3, rn=0, was=0xB, now=16, why="the Hole cleared in the first column (XPANEL_HOLE)"),
+    0x080EDFAA: dict(form='THUMB_LDRB', rd=3, rn=2, was=0, now=2, why="the panel's type in EX's second column"),
+    0x080EDFAC: dict(form='THUMB_CMP', rd=3, rn=0, was=0xB, now=16, why="the Hole cleared in EX's second column (XPANEL_HOLE)"),
+    0x080DB088: dict(form='THUMB_MOVS', rd=2, rn=0, was=0x0A, now=17, why="SandRing's holding panel (XPANEL_HOLDING)"),
+    # Ball plays the panel break's sound again. Keep one song number so the engine coalesces the calls.
+    0x080D39E6: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x95, now=0x97,
+                     why="the break's sound at 0x08009C4C and 0x080D39E8, both 0x95. BN6's 0x0800CA8C uses 0x97"),
+    # the breaths' state (0x33): MegaMan's animation (BN4's 0x0D, BN6's 0x0A) and whose arm
+    0x080ED438: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x0D, now=0x0A,
+                     why="MegaMan's animation as he readies a breath: BN4's 0x0D, BN6's 0x0A of its own sprite of him (FlmLine's ready "
+                         "pose, one frame of 2 in each art)"),
+    0x080ED442: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
+                     why="the battle NaviStats' Navi, 0 MegaMan (his arm's sprite by it): BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 "
                          "(BN6_NAVI_SIDE_NAVI)"),
     # AirHoc's state (0x27): MegaMan's animation as he strikes the puck (BN4's 0x10, BN6's 0x0C)
     0x080ECED4: dict(form='THUMB_MOVS', rd=0, rn=0, was=0x10, now=0x0C,
@@ -826,6 +998,14 @@ UNIT_CALLS_IN = {
 # A routine of BN4's engine a unit copies where the project pairs it with BN6's (as tools/bn4_twins.py COPIED, for the unit
 # alone): the unit's name -> BN4's routine -> why
 UNIT_COPIED = {
+    'PopUp': {0x08014446: "step the temporary body's sprite, as Ligtnin's"},
+    'JunkManChip': {
+        0x0800B3E8: "wait for obstacles to finish. The same exclusions as the list built at 0x080EA15C, "
+                    "both walks moved to BN6's battle-state +0xA0",
+        0x080DEF1A: "the SP and DS target selection, SeekBom's nearest foe ahead by the panel flags",
+    },
+    'SearchManChip': {0x0800C09A: "his sight's AI data by side (0x080E6B9E), copied as for MetalMan's chip. "
+                                  "He keeps a pointer into it at the player's new key presses (IMMS)"},
     'MetalManChip': {0x0800C09A: "his init's taking of his side's AI data (BN4_AI_TAKE: ldrb r0,[r5,#0x16]; bl 0x0800BFF4; str r0,"
                                  "[r5,#0x58]), whose keys his Navi reads as the player aims his fist: no BN6 routine of its body "
                                  "(BN6's Navis take one from a pool); copied, its call paired (0x08010022, BN6's a side's AI data)"},
@@ -843,6 +1023,7 @@ UNIT_COPIED = {
                             "in the frame its animation is set up, a frame ahead of BN4's (AquaUp's geyser's count at its +0x91, "
                             "bn4_chip_aquaup1 at t44); copied, as BN4's Navis copy it (tools/xnavirecipe_bn4.py), its pause test "
                             "BN6's"},
+    'SignlRed': {0x0801447A: "the third-kind sprite update gated by the pause and time stop tests, as Ligtnin's"},
     'BugCurse': {0x08014446: "a third-kind object's sprite each frame (BN4_T3_SPRITE_STEP), as Ligtnin's and the Elem chips': the "
                              "curse's object (the third kind's 0x80) steps its sprite by it; BN6's nearest a frame ahead; copied, its "
                              "pause test BN6's"},
@@ -852,6 +1033,9 @@ UNIT_COPIED = {
                              "chosen; BN6's nearest (0x08016054-0x08016157, its table at 0x08016158) reads a side flip from "
                              "its stack (eors r2,r3) and keeps a column past his where BN4's keeps his own (bgt for bge): "
                              "copied"},
+    'PDriver': {0x08014446: "the third-kind object's sprite step (BN4_T3_SPRITE_STEP), copied as CircGun's with BN6's pause test"},
+    'CircGun': {0x08014446: "the third-kind object's sprite step (BN4_T3_SPRITE_STEP) as Ligtnin's: copied with BN6's pause test "
+                            "so a change of animation waits one frame for the first update"},
     'NumSoul': {0x08014446: "a third-kind object's sprite each frame (BN4_T3_SPRITE_STEP), as Ligtnin's and the Elem chips': "
                             "NumSoul's charged shot's object (the third kind's 0x05) steps its sprite by it; BN6's nearest a frame "
                             "ahead; copied, its pause test BN6's"},
@@ -866,6 +1050,9 @@ UNIT_COPIED = {
 # The data a routine a unit copies reads from the bytes after its code, copied with it as raw bytes (bn4_twins.COPIED_DATA's
 # way, for the unit alone; else zeroed as a copied routine's neighbours): the unit's name -> the routine -> (lo, hi, why)
 UNIT_COPIED_DATA = {
+    'JunkManChip': {
+        0x080DEF1A: (0x080DEFE0, 0x080DEFE8, "SeekBom's two panel flag masks used by JunkMan's target search"),
+    },
     'ProtSoul': {
         0x0800E146: (0x0800E168, 0x0800E170, "JunkSoul's region's spawn words by his side (BN4_JUNK_ENTER: 0x1705FF85, 0x1705FF84), "
                                              "read by his side's index from the pool's word; numbers alone, the same layout as "
@@ -902,6 +1089,10 @@ def misc_wait(b4, sub):
 # depth by the differential or by hand before the pair is trusted (the census's lesson: docs/multirom/bn4-chips.md, The six
 # "on BN6's code" are not): BN4's routine -> why BN6's twin serves. One not here is a decision
 TYPE_TWINS = {
+    0x080E2B38: "SparkMan's screen flash (0x080B8B28, r4 0x00011400). Fourth kind 0x0A in both games: state 0 "
+                "(0x080E2A34 in BN4, 0x080E23FC in BN6) counts +5 down from 20 and toggles on bit 2 of +0x20, "
+                "clearing on underflow. BN6's extra +6 bit 1 is clear, bit 0 set as in BN4, +7 chooses its first "
+                "colour (0x7FFF at 0x080E2478, BN4's constant), and its blend uses BN6's channel 0x14",
     0x080E621C: "the ice cube's break's shards (ColdMan's Navi chip's cube, the third kind's 0xA3, 0x080E1566 and 0x080E1572, after "
                 "the place of each drawn by 0x08014620): BN6's own third-kind 0xA3 (0x080DB0BC-0x080DB2C0) is the same cube, "
                 "instruction for instruction but its look, its sounds, an effect and the mask of the hits that set it going, "
@@ -937,6 +1128,7 @@ class Alloc(X4.Alloc):
 
 # A literal of a unit's code that is a number, not an address, kept (as tools/bn4_twins.py NUMBERS, read by hand)
 NUMBERS = {
+    0x06050501: "FinalGun's hit word at 0x080CCC20, a number as PropBom's",
     0x06050601: "MetlSoul's charged shot's hit word (BN4 0x0800CE48, its power attack 0x13's literal, the attack's +0xC): its bits, "
                 "its reach and its frames, bytes of a number as PropBom's",
     0x04000000: "a panel's flag, the thunder's search for its target by its side (BN4 0x080D21E8 after its panel's flags, "
@@ -1026,7 +1218,13 @@ def type_number(f, alloc, kind, ty=None):
     if kind == 4 and ty in TYPES4_SOULS:
         return TYPES4_SOULS[ty]   # (a Soul's object's: its own number, the count left as it is)
     n = alloc.types[kind]
-    alloc.types[kind] += 1
+    if kind == 4:
+        # Keep the fixed dispatch numbers of TYPES4_SOULS free as new units join the count.
+        if 0xA4 <= n < 0xA8:
+            n = 0xA8
+        if 0xB6 <= n < 0xC0:
+            n = 0xC0
+    alloc.types[kind] = n + 1
     if kind != 4 or n >= TYPES4[1]:
         f.decide('type', f'the chips\' dispatch numbers of the {kind} kind are spent ({n:#x} wanted)')
         return 0
@@ -1080,6 +1278,17 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
         f.regions, f.roots = [(f.lo, f.hi, 'state')], [f.entry]
         f.notes.append(f'MegaMan\'s state {sub:#x} ({f.lo:08X}-{f.hi:08X}), the family of its chips\' records: moved')
         f.unreached = {}
+        if name == 'DrkCanon':
+            # At age 8 the Cannon family branches over the extra arms of the Program Advances (subfamily >= 4).
+            # Only DrkCanon enters this copy. Guard the load, test, destination, arm and shot before pruning that path.
+            f.chips = [(i, r) for i, r in f.chips if r[0xC] == 3]
+            test = [T.decode(b4, a).text for a in (0x080EB8B8, 0x080EB8BA, 0x080EB8BC)]
+            if [i for i, _ in f.chips] != [187] or test != ['ldrb r0, [r7, #0x3]', 'cmp r0, #0x4', 'blt #0x80eb962'] or \
+                    (b4.u8(0x080EB9B4 + 3), b4.u8(0x080EB9BB + 3)) != (0x30, 1):
+                f.decide('unit', "the DrkCanon subfamily, Program Advance branch or kinds changed")
+            else:
+                f.taken = (0x080EB8BC,)
+                f.notes.append("subfamily 3: 0x080EB8BC always branches to 0x080EB962, arm 0x30 and shot 1")
         if name in ATTACK_SUBS:
             table, n, mine = ATTACK_SUBS[name]
             entries = [b4.u32(table + 4 * x) & ~1 for x in range(n)]
@@ -1133,6 +1342,15 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
             f.roots += [e, lo]
             f.moved4[ty] = dict(lo=lo, hi=hi, routine=lo)
             f.notes.append(f'its fourth-kind {ty:#x} ({lo:08X}-{hi:08X}), which its routine ({e:08X}) spawns: moved')
+        if name in BODIES:
+            spawn = BODIES[name]
+            t1, lo1, hi1 = NV.t1_of(b4, spawn)
+            if name == 'FinalGun' and (t1 != 0x5B or T.decode(b4, 0x080EADB8).target != spawn):
+                f.decide('unit', "FinalGun's spawner changed")
+            f.moved1 = {t1: dict(lo=lo1, hi=hi1, routine=lo1)}
+            f.regions.append((lo1, hi1, ('1', t1)))
+            f.roots += [lo1, spawn]
+            f.notes.append(f"the user's temporary body (first kind {t1:#x}, {lo1:08X}-{hi1:08X}) at {spawn:08X}")
     elif kind == 'power':
         # (BN4's computed powers' routines, each copied, a block of its own: no dispatch entry, XC_POWERS names them)
         f.entries = sorted(POWER4_ROUTINES)
@@ -1239,9 +1457,10 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
     bn4_twins.TABLES.update(TABLES)
     saved_data4 = dict(bn4_twins.COPIED_DATA)
     bn4_twins.COPIED_DATA.update(UNIT_COPIED_DATA.get(name, {}))
-    X4.LATE_EFFECTS, X4.LATE_LIST5, X4.LATE_LIST4, X4.LATE_SKIP = CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, soul_effects()
+    X4.LATE_EFFECTS, X4.LATE_LIST5, X4.LATE_LIST4, X4.LATE_SKIP = CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, soul_effects() + CHIP_EFFECT_SKIP
     try:
         X4.blocks_of(b4, f, alloc)
+        user_vanish(b4, f)
         saved_data = dict(getattr(bn4_twins, 'DATA_TWINS', {}))
         bn4_twins.DATA_TWINS = {**saved_data, **UNIT_DATA.get(name, {})}
         try:
@@ -1254,14 +1473,28 @@ def derive(b4, b6, pairs, kind, sub, name, alloc, slot):
             f.decisions = [d for d in f.decisions if not (d[0] == 'table' and d[1].startswith(f'{e | 1:08X} '))]
             f.words.append((e | 1, X4.NULLSUB6, f'its subfamily {x:#x}\'s entry, which no chip of the unit names: BN6\'s null routine'))
         sprites_of(b4, b6, f, alloc)
+        if name == 'PopUp':
+            # SearchMan's moved hide step owns the marker. It can appear with any battle Navi or
+            # none, so let the chips' sprite loader supply that exact row on demand as well.
+            with open(NV.NAVIS_C, encoding='utf-8') as fh:
+                markers = set(re.findall(r'\{ 3, 0x2D, 4, 0x([0-9A-F]{2}), XN_BN4_ART', fh.read()))
+            if len(markers) != 1:
+                f.decide('sprite', "SearchMan's hide marker needs one destination")
+            else:
+                index = int(markers.pop(), 16)
+                p, raw = X4.sprite(b4, X4.BN4['sprites'], 3, 0x2D)
+                f.attack_sprites.append(dict(list=3, index=0x2D, to_list=4, to_index=index,
+                                             room=X4.rounded(len(raw), ROOM_SPRITE), lz=bool(p & 0x80000000)))
+                f.notes.append(f"SearchMan's hide marker 3:0x2d loaded at 4:{index:#x} even with a different battle Navi")
         table_sprites(b4, b6, f, alloc)
         table_bytes(b4, f)
         f.sounds = []
         row_tables(b4, b6, f, alloc)
         X4.effects_of(b4, b6, f, alloc)
         C.orred_effects(b4, b6, f, alloc)   # (an id added to a word its side and flags were ORed into: KendoMan's chip's slash)
-        pattern_effects(f)
+        pattern_effects(b4, b6, f, alloc)
         effect_calls(b4, b6, f, alloc)
+        helper_effects(b4, b6, f, alloc)
         # (an effect by a row's byte of a kinds' table: the row's byte is BN6's id, row_tables)
         by_row = [f'spawned at {s:08X} ' for t in ROW_TABLES.values() for s in t['effect_sites']]
         f.decisions = [d for d in f.decisions if not (d[0] == 'effect' and any(x in d[1] for x in by_row))]
@@ -1369,11 +1602,31 @@ def power_bases(f):
     f.numbers.sort()
 
 
+def user_vanish(b4, f):
+    """A support object's user (its spawn saves r5 to +0x4C) instead of the side, before each call of VANISH6."""
+    if VANISH4 not in f.calls:
+        return
+    if f.kind != 'support' or any(b4.u16(e + 0x16) != 0x64C5 for e in f.entries):   # str r5,[r0,#0x4C]
+        f.decide('user', "the chip's spawner does not store its user at +0x4C")
+        return
+    for site in sorted(f.calls[VANISH4]):
+        at = site - 4
+        if b4.u16(at) != 0x7DA8 or b4.u16(at + 2) not in (0x2100, 0x2101):
+            f.decide('user', f'{site:08X}: expected the support object to load its side before hiding or showing its user')
+            continue
+        # A fixed halfword, with no fields for the relocator. Treat the whole halfword as raw since the opcode
+        # changes too, ldrb r0,[r5,#0x16] -> ldr r0,[r5,#0x4C]. Both bytes checked again by the installer.
+        f.data.append((at, at + 2, 'RAW'))
+        for j in (0, 1):
+            f.bytes.append((at + j, b4.u8(at + j), (0x6CE8 >> (8 * j)) & 0xFF, "the user's object for BN6's third-kind 0x2D"))
+    f.data.sort()
+
+
 def site_imms(f):
     """the immediates of its code IMMS names, each checked against the instruction there"""
     forms = {'THUMB_ADDS': ('adds8', lambda i: (i.f[0], i.f[0], i.f[1])), 'THUMB_MOVS': ('movs', lambda i: (i.f[0], 0, i.f[1])),
              'THUMB_LSLS': ('lsls', lambda i: (i.f[0], i.f[1], i.f[2])), 'THUMB_LDRB': ('ldrb', lambda i: (i.f[0], i.f[1], i.f[2])),
-             'THUMB_LDRH': ('ldrh', lambda i: (i.f[0], i.f[1], i.f[2])),
+             'THUMB_CMP': ('cmp', lambda i: (i.f[0], 0, i.f[1])), 'THUMB_LDRH': ('ldrh', lambda i: (i.f[0], i.f[1], i.f[2])),
              'THUMB_STRB': ('strb', lambda i: (i.f[0], i.f[1], i.f[2]))}
     for e, w in sorted(f.walks.items()):
         for a, i in sorted(w.insns.items()):
@@ -1430,6 +1683,8 @@ def sounds_of(b4, b6, f):
     ids, added = {}, set()
     for e, w in f.walks.items():
         for site, t in w.bls.items():
+            if t == X4.BN4['sound'] and site == 0x080D39E8:   # (Ball repeats the break's sound, IMMS)
+                continue
             if t == X4.BN4['sound'] and site in SOUND_ADDS:
                 added.add(site)
             elif t == X4.BN4['sound'] and not any(site in x.get('sound', (0, ()))[1] for x in TABLES.values()):
@@ -1538,6 +1793,12 @@ def rows_check(b4, f):
     dark = {int(x) for x in re.findall(r'\d+', m.group(1))} if m else set()
     f.rows = []
     for i, r in f.chips:
+        if f.name == 'FinalGun' and i == 386:
+            if rows.get(290) != (729, 'OP', NUMBER0 + r[0xC]):
+                f.decide('row', "FinalGun's operator card 290 must fire hidden chip 386 as 729")
+            f.rows.append((290, 729))
+            f.notes.append("the operator gives card 290, the Navi fires hidden chip 386 after charging")
+            continue
         if (r[0x15] == 2 or r[9] & 0x20) and i in rows:
             if rows[i][0] in dark:
                 f.notes.append(f'its chip {i} is a dark chip of BN4\'s (row {rows[i][0]}): a battle it is used in costs 20 max HP')
@@ -1547,10 +1808,10 @@ def rows_check(b4, f):
             f.notes.append(f'its chip {i} has no row of the registry (the run\'s by name, or none)')
             continue
         bn6, how, sub = rows[i]
-        if i in ROWS_WAIT:
-            if how != 'PENDING':
-                f.decide('row', f'its chip {i} waits (ROWS_WAIT) but its row (id {bn6}) is XREG_{how}')
-            f.notes.append(f'its chip {i} (id {bn6}) sits out: {ROWS_WAIT[i]}')
+        if i in ROWS_EXCLUDED:
+            if how != 'EXCLUDED':
+                f.decide('row', f'its chip {i} is excluded (ROWS_EXCLUDED) but its row (id {bn6}) is XREG_{how}')
+            f.notes.append(f'its chip {i} (id {bn6}) sits out: {ROWS_EXCLUDED[i]}')
             continue
         f.rows.append((i, bn6))
         want = NUMBER0 + r[0xC]   # (its own subfamily's routine: the unit's, or one of the rows that share its code)
@@ -1560,10 +1821,10 @@ def rows_check(b4, f):
             continue
         if f.kind == 'attack':
             # (an attack family's chips: the unit's number, its family; a Program Advance of it is formed, never dealt, its
-            # row XREG_PA until BN4's recipes are listed; a chip of it another session moves waits, ROWS_WAIT)
+            # row XREG_PA until BN4's recipes are listed; a chip of it another session moves waits, ROWS_EXCLUDED)
             want = f.number
-            if (how == 'PA' and sub == 0xFF) or i in ROWS_WAIT:
-                f.notes.append(f'its chip {i} (id {bn6}) sits out: ' + ('a Program Advance, unformed until BN4\'s recipes are listed' if how == 'PA' else ROWS_WAIT[i]))
+            if (how == 'PA' and sub == 0xFF) or i in ROWS_EXCLUDED:
+                f.notes.append(f'its chip {i} (id {bn6}) sits out: ' + ('a Program Advance, unformed until BN4\'s recipes are listed' if how == 'PA' else ROWS_EXCLUDED[i]))
                 f.rows.pop()
                 continue
         if how == 'PA' and sub == want:
@@ -1590,6 +1851,9 @@ def sprites_of(b4, b6, f, alloc):
     for e, w in sorted(f.walks.items()):
         for site, t in sorted(w.bls.items()):
             if t != X4.BN4['sprite_load'] or any(site in x['loads'] for x in TABLES.values()):
+                continue
+            if f.name in BODIES and site in (0x080CCFA6, 0x080CC982, 0x080CCB12) and w.bls.get(site - 6) == 0x0800B90A:
+                f.notes.append(f"{site:08X} loads the user's body by the native sprite lookup (BODY_AIMS)")
                 continue
             if site in SPAWN_WORD_SPRITES:
                 spawn_word_sprites(b4, f, alloc, site)
@@ -1709,12 +1973,9 @@ def table_sprites(b4, b6, f, alloc):
 EFFECT_PATTERN4 = 0x0801457E   # (bn4_navis.h BN4_EFFECT_PATTERN: an effect over a pattern of panels, r2 its id; BN6_EFFECT_PATTERN)
 
 
-def pattern_effects(f):
-    """the effects its code spawns over a pattern of panels (BN4_EFFECT_PATTERN, r2 the id, a movs: PropBom's blast): BN6's
-    twin spawns the id it is handed, so the movs is given the id the unit's own spawn of that effect was given (effects_of's
-    rows); an id the unit spawns nowhere itself is a decision, one read from a kinds' row is that table's (row_tables)"""
-    given = {x['was']: x['now'] for x in f.imms if x['why'].startswith('its effect: ')}
-    seen = {int(m.group(1), 16) for n in f.notes for m in [re.match(r'its effect (0x[0-9a-f]+): ', n)] if m}
+def pattern_effects(b4, b6, f, alloc):
+    """A pattern's immediate effect (BN4_EFFECT_PATTERN, r2): use its twin or move it, whether the unit spawns it
+    directly too (PropBom) or only by the pattern (Ball). Table reads are handled by row_tables."""
     for w in f.walks.values():
         for site, t in sorted(w.bls.items()):
             if t != EFFECT_PATTERN4:
@@ -1722,11 +1983,58 @@ def pattern_effects(f):
             v, chain = T.back_value(w, site, 2)
             if v is None or len(chain) != 1 or chain[0][1] != 'movs':
                 continue   # (an id by a row's byte of a kinds' table: BN6's already, row_tables; the spread shot's burst)
-            if v not in seen:
-                f.decide('effect', f'an effect over a pattern at {site:08X}: its id {v:#x} is none the unit spawns itself')
-            elif v in given:
-                f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=2, rn=0, was=v, now=given[v],
-                                   why=f'its effect over a pattern of panels: {v:#x} in BN4, {given[v]:#x} in BN6 (as its own spawn of it)'))
+            got = (alloc.effects[v], 'as its own spawn of it') if v in alloc.effects else C.effect_of(b4, b6, f, alloc, v)
+            if got is None:
+                f.decide('effect', f'no effect for the pattern at {site:08X} (id {v:#x})')
+            elif got[0] != v:
+                f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=2, rn=0, was=v, now=got[0],
+                                   why=f'its effect over a pattern of panels: {v:#x} in BN4, {got[0]:#x} in BN6 ({got[1]})'))
+
+
+# A routine of a unit's own that spawns the effect its callers make in r4 (BN4_SPAWN_EFFECT inside it, r4 untouched): its
+# address -> the tables of ids its callers read a byte of (a table's address, its entries); a caller's r4 made by an
+# immediate (movs r4,#1; lsls r4,r4,#8; adds r4,#id) is read where it is made (helper_effects)
+EFFECT_HELPERS = {
+    # (the breaths' spawner of their trail's effects, family 0x33: by the kind (+4) from 0x080D3BF8 at 0x080D3B92 and from
+    # 0x080D3DEC at 0x080D3DC6, by adds r4,#0x3b and #0x3d at 0x080D3CDA and 0x080D3D58)
+    0x080D3EDC: {0x080D3BF8: 4, 0x080D3DEC: 4},
+}
+
+
+def helper_effects(b4, b6, f, alloc):
+    """the effects an EFFECT_HELPERS routine spawns: each id its callers make, by an immediate or a byte of its tables, as
+    BN6's (of the same look, else moved: xnavirecipe_bn4_objects.effect_of), the adds or the table's byte given BN6's id;
+    the helper's own spawn's decision answered"""
+    for helper, tables in EFFECT_HELPERS.items():
+        if not any(lo <= helper < hi for lo, hi in f.spans):
+            continue
+        made = {}
+        for v, n in tables.items():
+            for k in range(n):
+                made.setdefault(b4.u8(v + k), []).append((v + k, None))
+        for w in f.walks.values():
+            for site, t in sorted(w.bls.items()):
+                if t != helper:
+                    continue
+                v, chain = T.back_value(w, site, 4)
+                if v is not None and len(chain) >= 2 and chain[0][1] == 'adds8' and chain[1][1:] == ('lsls', 8):
+                    made.setdefault(chain[0][2], []).append((chain[0][0], 'THUMB_ADDS'))
+        for e4, at in sorted(made.items()):
+            got = C.effect_of(b4, b6, f, alloc, e4)
+            if got is None:
+                f.decide('effect', f'{helper:08X}: its effect {e4:#x} is none of BN6\'s, nor moved')
+                continue
+            e6, how = got
+            for a, form in at:
+                if e6 == e4:
+                    continue
+                if form:
+                    f.imms.append(dict(at=a, form=form, rd=4, rn=0, was=e4, now=e6, why=f'its effect (by {helper:08X}): {e4:#x} in BN4, {e6:#x} in BN6 ({how})'))
+                else:
+                    f.bytes.append((a, e4, e6, f'its effect\'s id by a table of {helper:08X}\'s callers: {e4:#x} in BN4, {e6:#x} in BN6 ({how})'))
+            f.notes.append(f'its effect {e4:#x} (by {helper:08X}): BN6\'s {e6:#x} ({how})')
+        f.decisions = [d for d in f.decisions if not (d[0] == 'effect' and d[1].startswith('an effect spawned at ') and
+                                                       any(f'at {s:08X} ' in d[1] for s in range(helper, helper + 8, 2)))]
 
 
 EFFECT_PAIRS = 4   # (src/emu/xvirus_recipe.h XV_EFFECT_PAIRS: the pairs an effect call's shim holds)
@@ -1838,14 +2146,14 @@ def row_sound(b4, b6, f, v, t, k):
     if not s4 or X4.song_sig(b4, X4.BN4['songs'], s4) == X4.song_sig(b6, X4.SONGS6, s4):
         return
     slot = SOUND_SLOTS.get(s4)
-    if slot is None or not t.get('queue') or any(b4.u8(v + t['entry'] * x + t['sound']) != s4 for x in t['kinds']):
-        f.decide('sound', f'its table {v:08X}\'s kind {k:#x}\'s sound {s4:#x}: no slot of the grown table, or its kinds\' sounds differ')
+    if slot is None or not t.get('queue'):
+        f.decide('sound', f'its table {v:08X}\'s kind {k:#x}\'s sound {s4:#x}: no slot of the grown table or no queue call')
         return
     if (s4, slot) not in f.sounds:
         f.sounds.append((s4, slot))
     for site in sorted(t['sound_sites']):
-        if not any(x['at'] == site for x in f.queue_calls):
-            f.queue_calls.append(dict(at=site, slot=slot, why=f'its table {v:08X}\'s kind {k:#x}\'s sound {s4:#x}: BN4\'s song at the grown '
+        if not any(x['at'] == site and x.get('when') == s4 for x in f.queue_calls):
+            f.queue_calls.append(dict(at=site, slot=slot, when=s4, why=f'its table {v:08X}\'s kind {k:#x}\'s sound {s4:#x}: BN4\'s song at the grown '
                                                                 f'table\'s slot {slot:#x}'))
     f.notes.append(f'its sound {s4:#x} (its table {v:08X}\'s kind {k:#x}): BN4\'s song at the grown table\'s slot {slot:#x}, played '
                    f'through the unit\'s shim')
@@ -1930,9 +2238,11 @@ HEADER = '''/* xchips_bn4.c: BN4's chips' code as units for BN6's battle engine,
 
 #include "bn4.h"
 #include "bn6.h"
+#include "bn6_link.h"
 #include "rom.h"
 #include "xchips_bn4_art.h"
 #include "xchips_code.h"
+#include "xnavi_recipe.h"
 #include "xnavi_recipe.h"
 '''
 ROWS = [0]        # (the next row of the art's room, counted over the units as their rows are written: c_file)
@@ -2040,7 +2350,7 @@ def c_unit(f):
             f'{n.upper()}_CODE, {songs}, {getattr(f, "seat", -1) + 1}, 0' + (f', 0x{f.wait:02X}' if f.wait or step_in or side or waits or in_now else '') +
             (f', 0x{step_in:X}' if step_in or side or waits or in_now else '') + (f', {side or 0}' if side or waits or in_now else '') +
             (' , {{ {} }}'.replace(' ,', ',').format(', '.join(f'0x{w:02X}' for w in waits)) if waits else (', { 0x00, 0x00 }' if in_now else '')) +
-            (', 1' if in_now else '') + ' },']
+            (', 1' if in_now else '') + (f', .sprite = {f.sprite}' if getattr(f, 'sprite', 0) else '') + ' },']
     # (its other subfamilies: their routines in its block, each a row that shares its code, a home of its own unused)
     for k, x in enumerate(f.subs[1:], 1):
         rows.append(f'\t{{ {KIND_C[f.kind]}, 0x{x:02X}, 0x{NUMBER0 + x:02X}, 0x{f.entries[k] | 1:08X}, '
@@ -2085,7 +2395,7 @@ def actors(b4, f, pairs):
     X4.scan runs on a family's own region alone)"""
     f.states = []
     for e, w in sorted(f.walks.items()):
-        for site in sorted(s for s, t in w.bls.items() if t == ACTOR_RUN4):
+        for site in sorted(s for s, t in w.bls.items() if t in C.ACTOR_RUNS4):
             reg = X4.own_region(f, e)
             tab, chain = T.back_value(w, site, 0)
             if f.states or reg is None or reg[2] is None or tab is None or len(chain) != 1 or chain[0][1] != 'ldr_lit' or tab not in f.tables:
@@ -2134,12 +2444,18 @@ def numbers_reserved():
 
 
 def numbers_clear(units):
-    """no other recipe names a dispatch number the chips' moved types take (an XvType row of its kind)"""
+    """No other recipe may claim the same dispatch number or the same effect slot."""
+    ours = {e6: f.name for f in units for _, e6 in f.effects}
     for n in sorted(os.listdir(EMU)):
         if not n.endswith('.c') or n == os.path.basename(OUT_C):
             continue
         with open(os.path.join(EMU, n), encoding='utf-8') as fh:
             text = fh.read()
+        for rows in re.findall(r'static const XvId \w+_effects\[\] = \{(.*?)\};', text, re.S):
+            for value in re.findall(r'\{ 0x[0-9A-F]+, 0x([0-9A-F]+) \}', rows):
+                e = int(value, 16)
+                if e in ours:
+                    sys.exit(f'xchiprecipe_bn4: {n} already owns effect {e:#x} allocated to {ours[e]}')
         for f in units:
             for k, a, t in f.types:
                 if k != 3 and re.search(rf'\{{ {k}, 0x{a:02X}, ', text, re.I):

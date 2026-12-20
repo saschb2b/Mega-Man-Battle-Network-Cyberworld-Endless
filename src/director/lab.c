@@ -354,7 +354,7 @@ static void folder_edit(void) {
 	if (!profile.lab_folder_on) return;
 	set_keep();
 	lab_battle_leave();
-	if (!lab_folder_edit()) { show(); return; }
+	if (!lab_folder_edit(lab_realop_open() && profile.lab_realop_on)) { show(); return; }
 	LS.up = false;
 	LS.editing = true;
 }

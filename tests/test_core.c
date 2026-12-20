@@ -5384,8 +5384,10 @@ static void test_free_space(void) {
 			if (xreg4_rows[k].how == XREG_MOVED && xreg4_rows[k].twin && xreg4_rows[k].sub == u->number) row = &xreg4_rows[k];
 		bool seat = false;
 		for (int k = 0; k < xnavi_bn4_count; ++k) seat = seat || xnavi_bn4[k]->code.first_id == (int)(XN_BN4_FIRST_ID + 4u * (unsigned)(u->navis - 1));
-		navi4 += row && seat && u->navis && u->number == XC4_FIRST_SUPPORT + u->bn5 && !u->share;
-		CHECK(row && seat, "chips: BN4's Navi chip unit %s has a row that takes its number and an installed Navi at its seat", u->code.name);
+		/* (or a sprite alone, a Navi no battle moved: the seat no moved Navi's, its number BN4's list 2's of the sprite) */
+		bool lone = u->sprite && !seat && u->sprite == u->navis;
+		navi4 += row && (seat || lone) && u->navis && u->number == XC4_FIRST_SUPPORT + u->bn5 && !u->share;
+		CHECK(row && (seat || lone) && (!u->sprite || lone), "chips: BN4's Navi chip unit %s has a row that takes its number and an installed Navi at its seat, or a sprite alone at a seat no moved Navi has", u->code.name);
 	}
 	CHECK(navi4 >= 1, "chips: BN4's Navi chips' units, each with its row and its Navi (%d)", navi4);
 	/* (a unit whose object sounds as it steps MegaMan in, XChipUnit.step_in: a Navi chip's alone, no wrapper's place taken
@@ -5405,7 +5407,8 @@ static void test_free_space(void) {
 	int waits = 0;
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
-		if (!u->waits[0] && !u->waits[1]) continue;
+		if (!u->waits[0] && !u->waits[1] && !u->waits[2]) continue;
+		CHECK(!u->waits[2] || (u->waits[0] == 0x1E && u->waits[2] == 0x1E), "chips: a third wait keeps BN6's outer counts");
 		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->code.nstates && u->waits[0] >= 2 && u->waits[1] >= 3;
 		waits += ok;
 		CHECK(ok, "chips: %s's waits are a Navi chip's unit's, its home's states' place its own", u->code.name);
@@ -5475,10 +5478,10 @@ static void test_free_space(void) {
 		{ "the panels' flags", XP_FLAGS, XP_FLAGS + XPANEL_TYPES * 4 }, { "the lava's cooling", XP_STUB, XP_TILES },
 		{ "the tile table", XP_TILES, XP_TILES + XP_TILES_SIZE }, { "the magnet's pull", XP_PULL, XP_PULL + 0x100 },
 	};
-	/* (BN6's 13 types, lava 13, sea 14, the magnet panel 15, BN4's Hole 16; a type past 31 would reach the flags' side bits,
+	/* (BN6's 13 types, lava 13, sea 14, the magnet panel 15, BN4's Hole 16 and holding panel 17; a type past 31 would reach the flags' side bits,
 	 * docs/rom/battle.md, BN6's panel types and who holds each) */
 	CHECK(XP_AT == FREE_PANELS && XPANEL_LAVA == 13 && XPANEL_SEA == 14 && XPANEL_MAGNET == 15 && XPANEL_HOLE == 16 &&
-		XPANEL_TYPES == XPANEL_HOLE + 1 && XPANEL_TYPES <= 32 && XP_TILES_SIZE == XPANEL_TYPES * 6 * 32,
+		XPANEL_HOLDING == 17 && XPANEL_TYPES == XPANEL_HOLDING + 1 && XPANEL_TYPES <= 32 && XP_TILES_SIZE == XPANEL_TYPES * 6 * 32,
 		"free space: the panels at %08x, %d types", (unsigned)XP_AT, XPANEL_TYPES);
 	regions_apart("the lava and sea", panels, (int)(sizeof panels / sizeof *panels), FREE_PANELS, FREE_PANELS_END);
 	/* (the Navis' room's battle sprites first, one copy for every track: the Navis' track's xnavi_sprites.c) */
@@ -6529,8 +6532,16 @@ static void test_xchips(void) {
 		"xchips: BN6's SP by its mark, its EX and V1 not");
 	CHECK(!xchips_bn4_paid(205) && xchips_reward_bn4(205 | 18 << 9) == (0x4000 | XCHIPS_STAND_IN), "xchips: no BN4 chip paired without the ROMs, the stand-in");
 	/* (a dark chip of BN4's never a reward, though it plays: BN4's row 114 names ElemDark; FlmLine1, GutsMan and Cannon not kept out) */
-	CHECK(xchips_kept_out(0) && xchips_kept_out(697) && xchips_kept_out(601) && xchips_kept_out(527) && xchips_kept_out(730) &&
-		!xchips_kept_out(595) && !xchips_kept_out(535) && !xchips_kept_out(1), "xchips: BN4's dark chips kept out of rewards, the rest not");
+	const XChipReg4 *chain = xreg4_of(211);
+	CHECK(chain && chain->bn6 == XREG_BUGCHAIN && chain->codes[1] == CHIP_CODE_STAR && chain->how == XREG_MOVED,
+		"xchips: the Square lends BugChain *");
+	const int excluded[] = { 281, 286, 287, 288 };
+	for (unsigned i = 0; i < sizeof excluded / sizeof excluded[0]; ++i) {
+		const XChipReg4 *row = xreg4_of(excluded[i]);
+		CHECK(row && row->how == XREG_EXCLUDED && !library_plays(row->bn6), "xchips: source-only BN4 chips stay out");
+	}
+	CHECK(xchips_kept_out(0) && xchips_kept_out(697) && xchips_kept_out(601) && xchips_kept_out(527) && xchips_kept_out(730) && xchips_kept_out(XREG_BUGCHAIN) &&
+		!xchips_kept_out(595) && !xchips_kept_out(535) && !xchips_kept_out(1), "xchips: BN4's dark chips and BugChain kept out of solo rewards");
 	/* (a reward entry of BN5's as BN6's: no chip paired without the ROMs,
 	 * the stand-in's zenny; zenny, BugFrags and none as they are) */
 	CHECK(xchips_reward_bn6(0x0001) == (0x4000 | XCHIPS_STAND_IN) && xchips_reward_bn6(0x43E8) == 0x43E8 && xchips_reward_bn6(0xC003) == 0xC003 &&
@@ -7505,6 +7516,17 @@ static void test_darkchips(void) {
 	int k8 = dark_flame_of(99, 8, 0, true, six);
 	CHECK(k8 >= 0 && k8 != k, "dark: the next act's flame another kind (%d, %d)", k8, k);
 	CHECK(dark_flame_of(99, 8, 0, false, five) >= 0, "dark: BN5's flame on that layer picked anew, not BN6's kept");
+	for (int j = 0; j < DARK_FOUR; ++j) {
+		int depth = 11 + 3 * j;
+		int offer = dark_flame_four(99, depth, 0);
+		CHECK(offer >= DARK_KINDS && offer < DARK_TOTAL && !dark_count(offer), "dark: BN4 offers a fresh kind");
+		const XChipReg4 *row = xreg4_at(dark_chip_id(offer));
+		CHECK(row && xreg4_dark(row->bn6) && memchr(row->codes, dark_flame_code(offer), sizeof row->codes),
+			"dark: a BN4 offer has its own dark row and valid code");
+		dark_give(offer);
+		CHECK(dark_count(offer) && dark_flame_four(99, depth, 0) == offer, "dark: kept on its layer");
+	}
+	CHECK(dark_flame_four(99, 50, 0) < 0, "dark: all BN4 flame chips taken");
 	dark_new_run(99);
 	int v[3];
 	dark_price_hp(100, 120, 50, v);
@@ -7686,7 +7708,7 @@ static void test_library_pages(void) {
 		const XChipReg *r = xreg_at(s->chip);
 		const XChipReg4 *own = xreg4_of(s->own);
 		/* (its own row's id where it has one, sitting out until its code plays, on BN6's or moved; else the run's chip of its name: BN6's or BN5's) */
-		if (own) CHECK(own->bn6 == s->chip && own->how != XREG_PA && library_plays(s->chip) == ((own->how == XREG_RECORD || own->how == XREG_MOVED) && !xreg4_dark(s->chip)),
+		if (own) CHECK(own->bn6 == s->chip && own->how != XREG_PA && library_plays(s->chip) == ((own->how == XREG_RECORD || own->how == XREG_MOVED) && (!xchips_kept_out(s->chip) || (own->bn4 >= 223 && own->bn4 <= 280 && (own->bn4 - 223) % 3 == 0) || own->mb == XREG4_DARKCHIP_MB)),
 			"library: BN4's chip %d fills its slot with its own row's id, hidden until it plays and while it is dark", s->own);
 		else CHECK(r ? r->how != XREG_PA : s->chip < XCHIPS_BN6, "library: BN4's chip %d fills its slot with chip %d, none of BN6's folder chips nor the registry's", s->own, s->chip);
 		hidden4 += own != NULL;
@@ -7708,6 +7730,8 @@ static void test_library_pages(void) {
 		"library: a number out of order, a chip twice, a fourth class and no chip refused");
 	/* (what plays: the registry's own over BN6's code or moved, no DarkChip, no Program Advance; BN6's by its pool, none without its ROM) */
 	/* (a dark chip of BN4's that plays, unlisted while nothing hands one out: Hole, DrkLine, ElemDark, BugCurse; FlmLine1 listed) */
+	CHECK(library_plays(534) && library_plays(726) && !library_plays(XREG_BUGCHAIN) && !library_plays(XREG4_FINAL_GUN),
+		"library: DS chips can be earned. A loan or command is not a permanent acquisition");
 	CHECK(!library_plays(527) && !library_plays(528) && !library_plays(697) && !library_plays(730) && library_plays(595),
 		"library: BN4's dark chips that play are not listed, FlmLine1 is");
 	CHECK(library_plays(411) && !library_plays(214) && !library_plays(350) && !library_plays(1) && !library_plays(603), "library: MrkCan1 plays, a DarkChip, a Program Advance and an id of no chip do not");   /* (603: between BN4's pack ids and its Program Advances, XREG4_PACK_FIRST on) */

@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Red Sun's VideoMan SP with power 1",
+  "spec": "bn4_chip_videoman_sp",
+  "poke": [
+   "08018CFE:0001"
+  ],
+  "what": "The moved BN4_DS_POWERS row 19, column 10 gives 1 instead of 30 per hit. The Mettaur keeps more HP."
+ }
+]

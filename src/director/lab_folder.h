@@ -13,7 +13,7 @@
 
 /* The editor asked for, from the builder (no battle of its own held: left
  * first): false where the game's state could not be kept */
-bool lab_folder_edit(void);
+bool lab_folder_edit(bool real_op);
 /* Whether it is under way, and still on its way to BN6's editor (its
  * frames run through at once, as a set's field coming up) */
 bool lab_folder_on(void);
@@ -24,10 +24,8 @@ bool lab_folder_frame(void);
 /* The keys BN6 gets in it: the way into the editor pressed for the player,
  * then the player's own, none as it leaves */
 uint32_t lab_folder_keys(uint32_t keys);
-/* Whether the Lab has a folder of its own to fight with (the profile's
- * switch on and a folder made), and that folder written into the game's
- * first, its chips owned: a test battle's, inside its snapshot */
-bool lab_folder_used(void);
-void lab_folder_into_game(void);
+/* Install the Lab's saved folder when enabled. Real Operation may use a
+ * private copy from this visit. Both stay inside the Lab snapshot. */
+void lab_folder_into_game(bool real_op);
 
 #endif

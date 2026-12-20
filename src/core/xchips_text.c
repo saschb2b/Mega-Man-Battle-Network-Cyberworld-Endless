@@ -4,6 +4,17 @@
 #include <stdio.h>
 
 #include "xchips_partner.h"
+#include "xchips_registry.h"
+
+/* The three operator orders have empty descriptions on Red Sun's cards. */
+const char *const *xchips_text_order(int id) {
+	static const char *const lines[3][3] = {
+		{ "Fire the", "Cannon", "for 8 sec" },
+		{ "Swing the", "LongSwrd", "for 8 sec" },
+		{ "Charge 2s", "then fire", "12 shots" },
+	};
+	return lines[id == XREG4_CANN_MODE ? 0 : id == XREG4_SWRD_MODE ? 1 : 2];
+}
 
 void xchips_text_name(int game, int chip, char *out, size_t n) { snprintf(out, n, "BN%d-%d", game, chip); }
 

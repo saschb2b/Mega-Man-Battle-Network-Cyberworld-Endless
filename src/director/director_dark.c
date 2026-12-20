@@ -8,6 +8,7 @@
 
 #include <stdio.h>
 
+#include "chips.h"
 #include "cinema.h"
 #include "dark_words.h"
 #include "darkbn6.h"
@@ -19,6 +20,7 @@
 #include "emu.h"
 #include "encounter.h"
 #include "gamecall.h"
+#include "rom.h"
 #include "soulunite.h"
 #include "save.h"
 #include "talk.h"
@@ -39,6 +41,7 @@ static bool dark_bn6_rule(int k) { return dark_bn6_id(k) && !darkbn6_bn5_code(da
  * mood is in (BN5's own seven, and BN6's record of a name BN5's code
  * plays: DarkPlus only so, darkchips.h) */
 static bool dark_kind_plays(int k) {
+	if (k >= DARK_KINDS) return k < DARK_TOTAL && !chips_sits_out(dark_chip_id(k));
 	int id = dark_chip_id(k);
 	if (dark_bn6_rule(k)) return true;
 	return id && (k != DARK_PLUS_KIND || darkbn6_bn5_code(id)) && dark_bn5_plays();
@@ -80,10 +83,13 @@ void dark_flame_setup(void) {
 	D.dark_kind = -1;
 	D.dark_given = false;
 	if (run.side_kind != LAYER_NORMAL || layer_in_act(run.depth) != 1 || !run_extra(EXTRA_DARKCHIPS)) return;
-	bool five = D.layer_tiles >= NET_AREAS && dark_bn5_plays();
+	const NetAreaDef *area = D.layer_tiles >= NET_AREAS ? net_area_def(D.layer_tiles) : NULL;
+	bool four = area && area->xrom == 1 + XROM_BN4_RED_SUN_US;
+	bool five = area && area->xrom == 1 + XROM_BN5_DS_US && dark_bn5_plays();
 	/* (DarkPlus by BN5's flame alone, where BN5's code plays it: the
 	 * owner's call of 13 October 2026; BN6's US DarkPlus does nothing) */
-	D.dark_kind = dark_flame_of(run.seed, run.depth, run.side_kind, !five, dark_kinds_offered(five, five && dark_kind_plays(DARK_PLUS_KIND)));
+	D.dark_kind = four ? dark_flame_four(run.seed, run.depth, run.side_kind) :
+	              dark_flame_of(run.seed, run.depth, run.side_kind, !five, dark_kinds_offered(five, five && dark_kind_plays(DARK_PLUS_KIND)));
 	if (D.dark_kind < 0) return;
 	int flame = five ? xnavi_object(XOBJ_DARK_FLAME) : xnavi_bn6_flame();
 	if (dark_bn6_rule(D.dark_kind)) { dark6_flame_setup(D.dark_kind, flame); return; }
@@ -95,7 +101,10 @@ void dark_flame_setup(void) {
 	layer_objs_dark_flame = flame;
 	snprintf(chip, sizeof chip, "%s", ci.name);
 	layer_objs_dark_chip = chip;
-	layer_objs_dark_first = !profile.dark_taught;
+	/* BN4's chips have the same price. Only BN5's rule waits for a
+	 * worried MegaMan, so keep its first explanation for that flame. */
+	layer_objs_dark_first = !four && !profile.dark_taught;
+	if (four) return;
 	/* (what DarkPlus does, by its record's power: BN5's +50 to the next
 	 * attack chip; DarkInvs, BN5's where its ROM is read: its 600 frames
 	 * under the darkness, unseen) */
@@ -114,7 +123,7 @@ void dark_flame_watch(void) {
 	dark_give(D.dark_kind);
 	D.dark_pack_due = true;
 	if (layer_objs_dark6) profile.dark6_taught |= DARK6_FLAME_TAUGHT;
-	else profile.dark_taught = 1;
+	else if (D.dark_kind < DARK_KINDS) profile.dark_taught = 1;
 	profile_save();
 }
 
@@ -173,11 +182,11 @@ void dark_after_battle(void) {
 void dark_pack(void) {
 	if (!D.dark_pack_due || talk_busy() || emu_read8(BN6_CHATBOX) || cinema_busy()) return;
 	D.dark_pack_due = false;
-	for (int k = 0; k < DARK_KINDS; ++k) {
+	for (int k = 0; k < DARK_TOTAL; ++k) {
 		int id = dark_chip_id(k);
 		if (!id || !dark_kind_plays(k) || !dark_count(k) || chip_copies(id) != 0) continue;
 		uint32_t out[2];
-		game_call_ret(BN6_GIVE_CHIPS, (uint32_t)id, CHIP_CODE_STAR, 1, out);
+		game_call_ret(BN6_GIVE_CHIPS, (uint32_t)id, (uint32_t)dark_flame_code(k), 1, out);
 		if (emu_debug_on()) fprintf(stderr, "dark: DarkChip %d (kind %d) to the Pack\n", id, k);
 	}
 }
@@ -192,9 +201,9 @@ void dark_pack(void) {
 void dark_describe(FILE *f) {
 	bool stands = layer_objs_dark_flame >= 0 && D.dark_kind >= 0;
 	fprintf(f, "flame %s\n", !stands ? "none" : flag_get(LAYER_DARK_TAKEN_FLAG) ? "taken" : "burning");
-	if (stands) fprintf(f, "flamechip %s\nflamenet %s\n", layer_objs_dark_chip, layer_objs_dark6 ? "bn6" : "bn5");
+	if (stands) fprintf(f, "flamechip %s\nflamenet %s\n", layer_objs_dark_chip, D.dark_kind >= DARK_KINDS ? "bn4" : layer_objs_dark6 ? "bn6" : "bn5");
 	int kinds = 0, chips = 0;
-	for (int k = 0; k < DARK_KINDS; ++k) {
+	for (int k = 0; k < DARK_TOTAL; ++k) {
 		int id = dark_chip_id(k), held = dark_count(k) && id ? chip_copies(id) : 0;
 		kinds += dark_count(k) != 0;
 		chips += held > 0 ? held : 0;

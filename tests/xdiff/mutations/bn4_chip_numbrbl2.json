@@ -1,0 +1,10 @@
+[
+ {
+  "name": "NumbrBl2 with reduced power",
+  "spec": "bn4_chip_numbrbl2",
+  "poke": [
+   "08C075AA:000A:2"
+  ],
+  "what": "Record 684's power changed from 1049 to 10 in the grown chip table, at +0x1A. Replaces BN4's computed power with a fixed one."
+ }
+]

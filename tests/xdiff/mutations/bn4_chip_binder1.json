@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no binding sound",
+  "spec": "bn4_chip_binder1",
+  "poke": [
+   "080D26EE:46C0:2",
+   "080D26F0:46C0:2"
+  ],
+  "what": "Remove the call at 0x080D26EE in the moved object. Check its binding sound."
+ }
+]

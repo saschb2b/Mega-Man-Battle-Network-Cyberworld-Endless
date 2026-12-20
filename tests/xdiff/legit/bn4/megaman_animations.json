@@ -66,6 +66,30 @@
    "bn4": "0x10",
    "bn6": "0x0C",
    "what": "AirHoc's strike: BN4's state 0x27 stores 0x10 (0x080ECED4-0x080ECED6); BN6 has no twin family, so the number is the art's: BN4's animation 0x10 of his sprite (0x08214000) is frames of 2, 2, 2 and 10, BN6's 0x0C of his (0x081D8000) the same (the arts' numbers apart by the same shift as FlmLine's fire, BN4's 0x11 BN6's 0x0D)"
+  },
+  {
+   "family": "0xFA",
+   "bn4": "0x0D",
+   "bn6": "0x0A",
+   "what": "the breaths' ready: BN4's state 0x33 stores 0x0D (0x080ED438-0x080ED43A); BN6 has no twin family, so the number is the art's: FlmLine's ready pose, one frame of 2 in each art"
+  },
+  {
+   "family": "0xF9",
+   "bn4": "0x0D",
+   "bn6": "0x0A",
+   "what": "GunSol's ready animation at 0x080EDE54. BN6's GunDelSol uses 0x0A at 0x080EEE64."
+  },
+  {
+   "family": "0xE4",
+   "bn4": "0x09",
+   "bn6": "0x08",
+   "what": "DrkCanon raised at 0x080EB87C. MegaMan's two sprites, each list 0's entry 0, have the same frame times for this action."
+  },
+  {
+   "family": "0xE4",
+   "bn4": "0x08",
+   "bn6": "0x07",
+   "what": "DrkCanon lowered at 0x080EB9D0. Both sprites return to idle in four one-tick frames."
   }
  ]
 }

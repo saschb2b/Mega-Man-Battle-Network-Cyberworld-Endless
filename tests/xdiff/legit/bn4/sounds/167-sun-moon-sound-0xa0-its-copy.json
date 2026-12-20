@@ -1,0 +1,11 @@
+{
+ "bn4": "0xa0",
+ "bn6": "0x209",
+ "clock": "state",
+ "chips": [
+  "0x130",
+  "0x135"
+ ],
+ "what": "RedSun and BlueMoon sound 0xa0, its copy",
+ "why": "The calls at 0x080DDB8E and 0x080DE076 use BN4's 0xa0. The moved units direct both calls to the same song in BN6's slot 0x209."
+}

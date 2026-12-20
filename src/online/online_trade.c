@@ -8,6 +8,7 @@
 #include "bn6.h"
 #include "chips.h"
 #include "compat.h"
+#include "data.h"
 #include "emu.h"
 #include "game.h"
 #include "gamecall.h"
@@ -17,6 +18,8 @@
 #include "trade_list.h"
 #include "trade_words.h"
 #include "square_arena.h"
+#include "square_pet.h"
+#include "xchips_registry.h"
 
 #define PENDING "trade.pending"
 
@@ -45,7 +48,7 @@ static bool send(int action, uint32_t ref, TradeChip give, TradeChip get);
  * a pending one stays out); in a code of its record's, where the core has
  * them */
 static bool chip_ok(TradeChip c) {
-	if (c.code > ONLINE_CODE_LAST || !online_chip_plays(c.id)) return false;
+	if (c.id == XREG_BUGCHAIN || c.code > ONLINE_CODE_LAST || !online_chip_plays(c.id)) return false;
 	const uint8_t *rec = chips_record(c.id);
 	for (unsigned s = 0; rec && s < 4; ++s)
 		if (rec[BN6_CHIP_CODES + s] == c.code) return true;
@@ -121,7 +124,11 @@ bool online_trade_cancel(void) {
 
 /* ---- the Pack (pack_spares.h) ---- */
 
-static int in_folders(TradeChip c) { return pack_in_folders(c.id, c.code); }
+static int in_folders(TradeChip c) {
+	int net = pack_in_folders(c.id, c.code);
+	int solo = square_pet_reserved(c.id, c.code);
+	return net > solo ? net : solo;
+}
 
 int online_trade_spares(TradeChip *out, uint8_t *count, int cap) {
 	int n = 0;
@@ -260,6 +267,7 @@ void online_trade_describe(FILE *f, bool visiting) {
 	static TradeChip chips[TRADE_LIST_MOST];
 	static uint8_t count[TRADE_LIST_MOST];
 	int n = online_trade_spares(chips, count, TRADE_LIST_MOST);
+	fprintf(f, "bugchain %d\n", pack_held(XREG_BUGCHAIN, CHIP_CODE_STAR));
 	fprintf(f, "spares %d:", n);
 	for (int i = 0; i < n; ++i) {
 		fprintf(f, " %u%c", chips[i].id, online_trade_code(chips[i].code));

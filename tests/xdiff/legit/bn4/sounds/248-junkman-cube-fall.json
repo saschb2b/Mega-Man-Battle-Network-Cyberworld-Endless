@@ -1,0 +1,12 @@
+{
+ "bn4": "0x146",
+ "bn6": "0x10C",
+ "clock": "state",
+ "chips": [
+  "0xF8",
+  "0xF9",
+  "0xFA"
+ ],
+ "what": "RockCube's fall during JunkMan's throw",
+ "why": "The cube itself runs each engine's own throw state (RockCube in the folder, bn4_chip_junkman). Sound call return 0x08011695 in BN4, 0x080180E7 in BN6. Both play it 83 frames after JunkMan appears. Paired by their callers as for placing RockCube. Only during these chips' probes."
+}

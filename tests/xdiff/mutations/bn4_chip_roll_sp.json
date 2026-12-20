@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Red Sun's Roll SP with power 1",
+  "spec": "bn4_chip_roll_sp",
+  "poke": [
+   "08018B5C:0001"
+  ],
+  "what": "The moved BN4_DS_POWERS row 0, column 10 gives 1 instead of 30 per hit. The Mettaur keeps more HP."
+ }
+]

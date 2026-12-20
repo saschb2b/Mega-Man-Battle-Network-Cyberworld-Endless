@@ -96,6 +96,8 @@ void lab_stage_words(char *out, size_t n, const char *tag, const char *name, boo
 	else snprintf(out, n, "%s", name);
 }
 
+void lab_info_op_folder(char *out, size_t n) { snprintf(out, n, "Edits last|one visit."); }
+
 void lab_info_folder(char *out, size_t n, bool labs) { snprintf(out, n, labs ? "The Lab's.|A edits it." : "MegaMan's own."); }
 
 void lab_info_realop(char *out, size_t n, bool on) {

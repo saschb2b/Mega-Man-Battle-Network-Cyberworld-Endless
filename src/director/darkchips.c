@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 
+#include "data.h"
 #include "save_blob.h"
 #include "xchips_registry.h"
 
@@ -17,12 +18,14 @@ typedef struct {
 	uint16_t flame_depth;        /* the layer whose flame is kept, 0 none */
 	uint8_t flame_side;          /* ... its side kind */
 	uint8_t flame_kind;          /* ... the kind it holds + 1 (0: none there), DARK_FLAME_BN6 where it is BN6's */
+	uint8_t four[DARK_FOUR];   /* appended in December 2026, old saves zero-fill the new tail */
 } DarkSave;
 static DarkSave dark;
-_Static_assert(sizeof(DarkSave) == 20 && offsetof(DarkSave, seed) == 0 && offsetof(DarkSave, count) == 4 &&
+_Static_assert(offsetof(DarkSave, four) == 20 && offsetof(DarkSave, seed) == 0 && offsetof(DarkSave, count) == 4 &&
 	offsetof(DarkSave, flame_depth) == 16 && offsetof(DarkSave, flame_side) == 18 && offsetof(DarkSave, flame_kind) == 19,
 	"DarkChip save layout changed");
 #define DARK_FLAME_BN6 0x80
+#define DARK_FLAME_BN4 0x40
 uint16_t dark_dev_mask;
 
 void dark_new_run(uint32_t seed) {
@@ -41,10 +44,14 @@ void dark_load(uint32_t seed) {
 	if (!save_read_blob_upto("run.dark", DARK_MAGIC, &dark, sizeof dark) || dark.seed != seed) dark_new_run(seed);
 }
 
-int dark_count(int k) { return k >= 0 && k < DARK_KINDS ? dark.count[k] : 0; }
+int dark_count(int k) {
+	if (k < 0 || k >= DARK_TOTAL) return 0;
+	return k < DARK_KINDS ? dark.count[k] : dark.four[k - DARK_KINDS];
+}
 
 void dark_give(int k) {
-	if (k >= 0 && k < DARK_KINDS) dark.count[k] = 1;   /* (one of each, as BN5's folder takes them) */
+	if (k >= DARK_KINDS && k < DARK_TOTAL) dark.four[k - DARK_KINDS] = 1;
+	else if (k >= 0 && k < DARK_KINDS) dark.count[k] = 1;   /* (one of each, as BN5's folder takes them) */
 }
 
 /* BN6's five by DarkChipID, as BN5's kinds (DrkSword 188, DarkThnd 193,
@@ -59,7 +66,22 @@ int dark_bn6_id(int k) {
 	return 0;
 }
 
+static const XChipReg4 *flame_row(int k) {
+	static const uint16_t source[DARK_FOUR] = { 187, 189, 190, 192, 193 };
+	return k >= DARK_KINDS && k < DARK_TOTAL ? xreg4_of(source[k - DARK_KINDS]) : NULL;
+}
+
+int dark_flame_code(int k) {
+	const XChipReg4 *r = flame_row(k);
+	if (!r) return CHIP_CODE_STAR;
+	for (unsigned i = 0; i < sizeof r->codes; ++i)
+		if (r->codes[i] == CHIP_CODE_STAR) return CHIP_CODE_STAR;
+	return r->codes[0];
+}
+
 int dark_chip_id(int k) {
+	const XChipReg4 *four = flame_row(k);
+	if (four) return four->bn6;
 	const XChipReg *r = k >= 0 && k < DARK_KINDS ? xreg_of_bn5(DARK_FIRST_BN5_ID + k) : NULL;
 	return r ? r->bn6 : 0;
 }
@@ -91,13 +113,33 @@ int dark_flame_pick(uint32_t seed, int depth, bool bn6, const uint8_t held[DARK_
 
 int dark_flame_of(uint32_t seed, int depth, int side, bool bn6, unsigned offered) {
 	uint8_t net = bn6 ? DARK_FLAME_BN6 : 0;
-	if (dark.flame_depth == depth && dark.flame_side == side && dark.flame_kind && (dark.flame_kind & DARK_FLAME_BN6) == net)
+	if (dark.flame_depth == depth && dark.flame_side == side && dark.flame_kind && (dark.flame_kind & (DARK_FLAME_BN6 | DARK_FLAME_BN4)) == net)
 		return (dark.flame_kind & ~DARK_FLAME_BN6) - 1;
 	int k = dark_flame_pick(seed, depth, bn6, dark.count, offered);
 	dark.flame_depth = (uint16_t)depth;
 	dark.flame_side = (uint8_t)side;
 	dark.flame_kind = (uint8_t)(k >= 0 ? (k + 1) | net : 0);
 	return k;
+}
+
+/* A BN4 flame draws without replacement. The saved offer stays on its
+ * layer after taking it, as the BN5 and BN6 flames do. */
+int dark_flame_four(uint32_t seed, int depth, int side) {
+	if (dark.flame_depth == depth && dark.flame_side == side && (dark.flame_kind & DARK_FLAME_BN4)) {
+		int offer = dark.flame_kind - DARK_FLAME_BN4 - 1;
+		if (offer >= 0 && offer < DARK_FOUR) return DARK_KINDS + offer;
+	}
+	uint32_t h = seed ^ (uint32_t)depth * 2654435761u;
+	int start = (int)(((h * 2246822519u) >> 16) % DARK_FOUR);
+	for (int j = 0; j < DARK_FOUR; ++j) {
+		int i = (start + j) % DARK_FOUR;
+		if (dark.four[i]) continue;
+		dark.flame_depth = (uint16_t)depth;
+		dark.flame_side = (uint8_t)side;
+		dark.flame_kind = (uint8_t)(DARK_FLAME_BN4 | (i + 1));
+		return DARK_KINDS + i;
+	}
+	return -1;
 }
 
 void dark_price_hp(int base, int max, int hp, int out[3]) {

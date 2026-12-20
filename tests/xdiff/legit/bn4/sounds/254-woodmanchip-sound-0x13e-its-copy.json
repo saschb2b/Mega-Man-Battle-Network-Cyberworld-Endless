@@ -1,0 +1,12 @@
+{
+ "bn4": "0x13E",
+ "bn6": "0xD0",
+ "clock": "state",
+ "chips": [
+  "0xFE",
+  "0xFF",
+  "0x100"
+ ],
+ "what": "WoodManChip's summoned object's sound 0x13E, its copy",
+ "why": "The WoodManChip chip calls the moved Navi's own object, whose sound 0x13E at 0x080CDFF8 is copied to slot 0xD0 (src/emu/xnavi_bn4.c). The chip holds that Navi's song pool while it runs (src/emu/xnavi_bn4_chip.c). Only for this unit's chips."
+}

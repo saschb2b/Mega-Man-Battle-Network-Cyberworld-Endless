@@ -4,14 +4,17 @@
 #include <stdio.h>
 
 #include "bn6.h"
+#include "chip_entry.h"
 #include "debug.h"
 #include "devtools.h"
 #include "director.h"
+#include "director_folder.h"
 #include "director_home.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
 #include "lab_state.h"
+#include "op_battle_state.h"
 #include "lab_words.h"
 #include "lanhp.h"
 #include "save.h"
@@ -60,6 +63,15 @@ void home_lab_frame(void) {
 }
 
 void home_lab_describe(FILE *f) {
+	if (LS.fighting && op_battle_active()) {
+		fprintf(f, "opbattle active\nophand %u %u %u\nopmode %d\noptimer %d\n",
+			chip_entry_id(OP.slot[0]), chip_entry_id(OP.slot[1]), chip_entry_id(OP.slot[2]), OP.mode, OP.mode_ticks);
+	}
+	if (LS.editing) {
+		const XChipReg4 *chain = xreg4_of(211);
+		fprintf(f, "laborders %d %d %d\nlabchain %d\n", chip_copies(XREG4_CANN_MODE), chip_copies(XREG4_SWRD_MODE),
+			chip_copies(XREG4_FINAL_GUN), chain ? chip_copies(chain->bn6) : 0);
+	}
 	static const char *const pages[LAB_PAGES] = { "foes", "field", "stage", "sets" }, *const ends[] = { "none", "won", "deleted", "left" };
 	if (LS.fighting || LS.editing) fprintf(f, "lab %s\n", LS.fighting ? "fighting" : "editing");
 	else if (LS.up) {

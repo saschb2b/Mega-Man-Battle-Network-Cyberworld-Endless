@@ -1,0 +1,10 @@
+{
+ "bn4": "0x6A",
+ "bn6": "0x2C1",
+ "clock": "state",
+ "chips": [
+  "0x182"
+ ],
+ "what": "FinalGun's shot 0x6A, its copy",
+ "why": "The clone calls PlaySoundEffect at 0x080CCBCC, loading 0x6A at 0x080CCBCA, once per shot. The moved unit plays the same song at 0x2C1."
+}

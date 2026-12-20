@@ -138,9 +138,10 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]) {
 	uint8_t fx = in->bn4[BN6_CHIP_EFFECT_FLAGS] & (uint8_t)~BN6_CHIP_IN_LIBRARY;
 	int power = get16(in->bn4 + BN6_CHIP_ATTACK_POWER);
 	if (power >= 1000) {
-		/* (BN4's computed power, an entry of BN4's own table: a moved chip's at BN6's grown entry of it, XREG4_POWER_FIRST on,
+		/* (BN4's computed power, an entry of BN4's own table: a playing chip's at BN6's grown entry of it, XREG4_POWER_FIRST on,
 		 * whose routine BN4's power unit moved, src/emu/xchips_code.c powers4_stage; any other's none) */
-		int to = in->reg->how == XREG_MOVED && power - 1000 < XREG4_POWERS ? 1000 + XREG4_POWER_FIRST + (power - 1000) : 0;
+		bool live = in->reg->how == XREG_MOVED || in->reg->how == XREG_RECORD;
+		int to = live && power - 1000 < XREG4_POWERS ? 1000 + XREG4_POWER_FIRST + (power - 1000) : 0;
 		put16(out + BN6_CHIP_ATTACK_POWER, (uint16_t)to);
 		if (!to) fx &= (uint8_t)~(BN6_CHIP_COMPUTED_POWER | BN6_CHIP_SHOWS_POWER);
 	}
@@ -150,7 +151,10 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]) {
 		out[BN6_CHIP_SUBFAMILY] = in->reg->sub != 0xFF ? in->reg->sub : in->twin[BN6_CHIP_SUBFAMILY];
 		out[BN6_CHIP_LOCK_ON] = in->twin[BN6_CHIP_LOCK_ON];
 		out[BN6_CHIP_LOCK_ON_TYPE] = in->twin[BN6_CHIP_LOCK_ON_TYPE];
-	} else if (in->reg->how == XREG_MOVED || (in->reg->how == XREG_PA && in->reg->sub != 0xFF)) {
+		/* (... and its first parameter where BN6's routine reads it otherwise, xreg4_params) */
+		for (int k = 0; k < xreg4_params_count; ++k)
+			if (xreg4_params[k][0] == in->reg->bn4) out[BN6_CHIP_PARAMS] = (uint8_t)xreg4_params[k][1];
+	} else if (in->reg->how == XREG_MOVED || ((in->reg->how == XREG_PA || in->reg->how == XREG_OP) && in->reg->sub != 0xFF)) {
 		/* (its code moved, src/emu/xchips_bn4.h: BN6's support family, or its misc family for a chip of BN4's, the unit's routine its subfamily; its parameters,
 		 * lock-out and power BN4's own, no lock-on of BN6's; a Program Advance whose row names its unit the same way) */
 		if (in->reg->sub >= XREG4_FIRST_ATTACK) {

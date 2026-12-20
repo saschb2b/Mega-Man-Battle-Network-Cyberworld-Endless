@@ -375,6 +375,8 @@ NUMBERS = {
     0x0A05FF01: "a collision region's spawn word (VideoMan's third kind 0x11's: its ldr r4 at 0x080CF38A, then bl 0x080CD7E2, "
                 "object_spawnCollisionRegion, BN6's twin 0x080C6BDA), the form of 0x0405FF01; BN6's own attacks pass the same "
                 "(BigHamr's, 0x080C7DE0 and four more pools)",
+    0x0705FF02: "a collision region's spawn word (HawkCut's Navi's second slash: its ldr r4 at 0x080C8C10, then bl 0x080CD81E), "
+                "which BN6's own attacks pass the same (four of its pools: 0x080ECD60)",
     0x0705FF04: "a collision region's spawn word (VideoMan's third kind 0x88's: its ldr r4 at 0x080DE474, then bl 0x080CD7E2, "
                 "object_spawnCollisionRegion, BN6's twin 0x080C6BDA), the form of 0x0405FF08; BN6's own attacks pass the same "
                 "(0x080C3118 and five more pools)",
@@ -403,10 +405,9 @@ GET_PANEL = 0x08009ABC   # BN4's getPanel (BN6's 0x0800C90A): back r0 the panel,
 # BN4's panel types as BN6's, where a copied routine compares one (bn4.h BN4_PANEL_*; docs/rom/bn4.md, Panel types): a
 # number BN6's, or None where BN6 has no type of its meaning (the compare never holds in BN6, as in BN6's own routine)
 PANEL4TO6 = {
-    # BN4's 0xA, the holding panel (BN4_PANEL_HOLDING: a non-floating object's move stopped as it arrives, 0x0801033E; its
-    # can-move refused while it stands there, 0x0800AD42): no type of BN6's holds, and BN6's can-move (0x0800E5E2, the same
-    # flags test, 0x5040) has no panel test at all; its flags word 0x10210 BN6's conveyors' (9-12), which push instead
-    0xA: None,
+    # BN4's holding panel: the grown table's type 17 (xpanels.h XPANEL_HOLDING). Copied can-move checks
+    # compare the same type as the native can-move and slide hooks (xpanels.c).
+    0xA: 17,
     # BN4's cracked (3) and grass (6): BN6's numbers and flags words (src/emu/bn4.h, Its panel types: 1 hole, 2 plain, 3
     # cracked, 4 poison, 6 grass and 7 ice are BN6's, by the word each gives in BN4_PANEL_FLAGS_OF and BN6_PANEL_FLAGS_OF),
     # compared by AquaUp's and GreenWd's sweep (0x080DF8B0, 0x080DF914: tools/xchiprecipe_bn4.py's Ligtnin)

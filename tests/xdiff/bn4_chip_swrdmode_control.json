@@ -1,0 +1,68 @@
+{
+ "about": "Red Sun's SwrdMode (284) as a control, played at frame 30 against a 250 HP Mettaur. Attempt to charge through a hit, then fire the buster. Observe ordinary combat for longer than the 480-frame order timer.",
+ "game": "bn4",
+ "kind": "control",
+ "foes": "06@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 556,
+ "seed": "12345678:9ABCDEF0",
+ "folder4": [
+  "011C"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ],
+  [
+   60,
+   "B",
+   138
+  ],
+  [
+   202,
+   "B",
+   2
+  ],
+  [
+   269,
+   "B",
+   2
+  ],
+  [
+   501,
+   "B",
+   3
+  ]
+ ]
+}

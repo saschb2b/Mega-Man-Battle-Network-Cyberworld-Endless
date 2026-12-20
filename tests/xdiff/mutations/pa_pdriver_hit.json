@@ -1,0 +1,22 @@
+[
+ {
+  "name": "no hit sound",
+  "spec": "pa_pdriver_hit",
+  "poke": [
+   "080E054C:46C0:2",
+   "080E054E:46C0:2"
+  ],
+  "what": "Remove the call at 0x080E054C in the moved object. Check its hit sound."
+ },
+ {
+  "name": "no P.Driver rays",
+  "spec": "pa_pdriver_hit",
+  "poke": [
+   "080E9C9C:46C0:2",
+   "080E9C9E:46C0:2",
+   "080E9CB8:46C0:2",
+   "080E9CBA:46C0:2"
+  ],
+  "what": "Remove the two calls that place the attacks. The target must still be alive."
+ }
+]

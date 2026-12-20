@@ -14,6 +14,8 @@
 /* A visit begins, the gate's checkpoint just saved and the run still in
  * place: nothing carried yet, and no record kept from a visit before */
 void square_pet_begin(void);
+/* Copies in the folders that will go home while BugChain is on loan. */
+int square_pet_reserved(unsigned id, unsigned code);
 /* BN6's PET up over the Square: its menu, or a screen of it */
 bool square_pet_open(void);
 /* Each frame of the game in the Square. True the frame the PET has closed

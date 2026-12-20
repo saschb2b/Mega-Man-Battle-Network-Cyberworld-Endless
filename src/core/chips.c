@@ -77,6 +77,16 @@ static bool art_row(const XChipReg *r, int pass) {
  * bytes, 0 without BN5's ROM */
 static const uint8_t *bn4_record(int bn4) { return M.rom4 + (BN4_CHIP_RECORDS - BUS) + XREC_SIZE * (uint32_t)bn4; }
 
+/* Each operator card has a blank picture in Red Sun. Use the actual attack's
+ * picture, palette and icon from Red Sun instead. */
+static const uint8_t *bn4_picture(const XChipReg4 *row) {
+	int id = row->bn6;
+	if (id == XREG4_CANN_MODE) return bn4_record(1);
+	if (id == XREG4_SWRD_MODE) return bn4_record(50);
+	if (id == XREG4_FINAL_GUN) return bn4_record(386);
+	return bn4_record(row->bn4);
+}
+
 /* the shared pictures and palettes planned so far: where each is from (a game's address, BN4's told from BN5's of the
  * same number by bit 31) and its place */
 static struct { uint32_t from[XREG_IDS * 4], to[XREG_IDS * 4]; int n; } shared;
@@ -129,7 +139,7 @@ static uint32_t art_plan(const uint32_t blank[3]) {
 	for (int n = 0; n < xreg4_count; ++n) {
 		const XChipReg4 *r = &xreg4_rows[n];
 		memcpy(M.art[r->bn6], blank, sizeof M.art[0]);
-		if (M.rom4) at = art_take(M.art[r->bn6], bn4_record(r->bn4), 0x80000000u, at);
+		if (M.rom4) at = art_take(M.art[r->bn6], bn4_picture(r), 0x80000000u, at);
 	}
 	return at - CHIPS_ART;
 }
@@ -140,7 +150,7 @@ static void art_copy(void) {
 	uint8_t map[16];
 	if (M.rom4) xrec_icon_colours(M.rom4 + (BN4_CHIP_ICON_PAL - BUS), R.data + R.layout->chip_icon_pal, map);
 	for (int n = 0; M.rom4 && n < xreg4_count; ++n) {
-		const uint8_t *rec = bn4_record(xreg4_rows[n].bn4);
+		const uint8_t *rec = bn4_picture(&xreg4_rows[n]);
 		for (int k = 0; k < 3; ++k) {
 			uint32_t to = M.art[xreg4_rows[n].bn6][k];
 			if (to < CHIPS_ART || to - CHIPS_FREE + size[k] > M.len) continue;
@@ -259,6 +269,10 @@ static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
 			r->bn4 & 0xFFu, BN4_TEXT_END, &s);
 	if (!desc) {
 		n = (uint32_t)xchips_cells_fit(4, r->bn4, b, xrom_text_bn6(XROM_BN4_RED_SUN_US, s, got, b, sizeof b));
+	} else if (r->how == XREG_OP) {
+		const char *const *text = xchips_text_order(r->bn6);
+		for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(text[l], line[l], (int)sizeof line[l]);
+		n = box_make(b, sizeof b, lines, len, 3);
 	} else {
 		/* (past its box's five bytes, to the command that closes it) */
 		for (uint32_t i = 5, from = 5; got > 5 && i <= got && nlines < 3; ++i)
@@ -403,10 +417,23 @@ static void abc_make(void) {
 /* BN4's row `r4`'s record made from BN4's (BN6's chip table `table` for its twin) at chip `id`'s place */
 static void record4_make(int id, const XChipReg4 *r4, const uint8_t *table, uint8_t *out) {
 	XRecordFrom4 in = { bn4_record(r4->bn4), r4->how == XREG_RECORD && r4->twin ? table + XREC_SIZE * r4->twin : NULL, r4, 0, { 0 }, 0 };
+	/* The operator's card is 290. His Navi fires chip 386 after charging. Keep the card's class,
+	 * codes, MB and element but run the shot's own record. */
+	if (id == XREG4_FINAL_GUN) in.bn4 = bn4_picture(r4);
 	memcpy(in.art, M.art[id], sizeof in.art);
 	/* (a moved row that names a twin takes its family alone: a Navi chip's, BN6's Navi family) */
 	if (r4->how == XREG_MOVED && r4->twin) in.family = table[XREC_SIZE * r4->twin + BN6_CHIP_FAMILY];
 	xrec_from_bn4(&in, out);
+	if (id == XREG4_FINAL_GUN) {
+		memcpy(out + BN6_CHIP_CODES, r4->codes, sizeof r4->codes);
+		out[BN6_CHIP_LIBRARY_TYPE] = r4->type;
+		out[BN6_CHIP_MB] = r4->mb;
+		out[BN6_CHIP_ELEMENT] = (uint8_t)xrec_icon_element(bn4_record(r4->bn4)[BN4_CHIP_KIND]);
+	} else if (id == XREG4_CANN_MODE || id == XREG4_SWRD_MODE) {
+		/* BN4's operator attacks take their damage from Cannon and LongSwrd, not the command. */
+		const uint8_t *shot = bn4_picture(r4);
+		memcpy(out + BN6_CHIP_ATTACK_POWER, shot + BN6_CHIP_ATTACK_POWER, 2);
+	}
 }
 
 /* BN6's own chip `id`'s record (BN6's chip table `table`; past its records, its blank's) at its place */

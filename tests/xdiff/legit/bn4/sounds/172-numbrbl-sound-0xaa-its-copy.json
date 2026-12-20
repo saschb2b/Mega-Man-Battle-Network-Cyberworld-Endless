@@ -1,0 +1,12 @@
+{
+ "bn4": "0xAA",
+ "bn6": "0x310",
+ "clock": "state",
+ "chips": [
+  "0xAC",
+  "0xAD",
+  "0xAE"
+ ],
+ "what": "NumbrBl's sound 0xAA, its copy",
+ "why": "The NumbrBl unit calls PlaySoundEffect at 080DF5CA in BN4. Its moved code calls the shim for the same song in BN6's grown table, slot 0x310 (tools/xchiprecipe_bn4.py SOUND_SLOTS and src/audio/xsong.c XSOUNDS). Only for this unit's chips."
+}

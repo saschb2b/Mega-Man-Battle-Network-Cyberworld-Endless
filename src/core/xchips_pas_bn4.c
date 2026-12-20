@@ -6,6 +6,7 @@
 
 const XChipPa xchips_pas4[] = {
 	{ 0x080211D8, 3, 4, 606, { 588, 589, 590, 0 } },   /* HeatSprd: HeatShot + Heat-V + HeatSide */
+	{ 0x080211E2, 3, 4, 623, { 639, 640, 641, 0 } },   /* P.Driver: GunSol1 + GunSol2 + GunSol3 */
 	{ 0x08021200, 3, 0, 606, { 588, 0, 0, 0 } },   /* HeatSprd: 3 HeatShot of codes in a row */
 	{ 0x08021206, 3, 0, 607, { 591, 0, 0, 0 } },   /* BubSprd: 3 Bubbler of codes in a row */
 	{ 0x0802120C, 3, 0, 606, { 589, 0, 0, 0 } },   /* HeatSprd: 3 Heat-V of codes in a row */

@@ -19,6 +19,7 @@
 #include "netmap.h"
 #include "rom.h"
 #include "xbackdrop.h"
+#include "xchips_code.h"
 #include "xinstall.h"
 #include "xnavi_bn4.h"
 #include "xnavi_bn5.h"
@@ -40,13 +41,13 @@ static bool registry(FILE *out, int slot) {
 		if (how == XREG_PENDING) {
 			fprintf(out, " %d", ds ? xreg_rows[i].bn5 : xreg4_rows[i].bn4);
 			++pending;
-		} else if (how == XREG_PA || how == XREG_DARK || how == XREG_CAPSULE) ++special;
+		} else if (how == XREG_PA || how == XREG_DARK || how == XREG_CAPSULE || how == XREG_EXCLUDED || how == XREG_OP) ++special;
 		else if (!chips_sits_out(id)) ++active;
 		else ++missing;
 	}
 	fprintf(out, "\n%s registry %d, shared rows %d, active record/code %d, special %d, pending %d, missing %d\n",
 		game[slot], rows, shared, active, special, pending, missing);
-	return !missing;
+	return !missing && !pending;
 }
 
 static bool enemies(FILE *out, int slot) {
@@ -157,7 +158,7 @@ static bool areas(FILE *out) {
 }
 
 int rom_content_run(const char *path) {
-	if (roms_missing() || !emu_init(R.data, ROM_SIZE) || !xinstall_bn5()) return 1;
+	if (roms_missing() || !emu_init(R.data, ROM_SIZE) || !xinstall_bn5() || !xchips_code_ready()) return 1;
 	FILE *out = !strcmp(path, "-") ? stdout : fopen(path, "w");
 	if (!out) return 1;
 	bool ok = true;

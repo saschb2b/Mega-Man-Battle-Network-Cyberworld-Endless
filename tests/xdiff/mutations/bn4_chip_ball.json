@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no impact effect",
+  "spec": "bn4_chip_ball",
+  "poke": [
+   "080D39E2:46C0:2",
+   "080D39E4:46C0:2"
+  ],
+  "what": "Remove the call at 0x080D39E2 in the moved object. Check its impact effect."
+ }
+]

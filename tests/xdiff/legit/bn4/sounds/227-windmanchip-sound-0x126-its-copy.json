@@ -1,0 +1,12 @@
+{
+ "bn4": "0x126",
+ "bn6": "0x303",
+ "clock": "state",
+ "chips": [
+  "0xE3",
+  "0xE4",
+  "0xE5"
+ ],
+ "what": "WindManChip's sound 0x126, its copy",
+ "why": "The WindManChip unit calls PlaySoundEffect at 080DACEC in BN4. Its moved code calls the shim for the same song in BN6's grown table, slot 0x303 (tools/xchiprecipe_bn4.py SOUND_SLOTS and src/audio/xsong.c XSOUNDS). Only for this unit's chips."
+}

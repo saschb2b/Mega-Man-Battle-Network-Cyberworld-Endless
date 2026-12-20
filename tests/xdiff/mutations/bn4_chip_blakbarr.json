@@ -1,0 +1,10 @@
+[
+ {
+  "name": "blakbarr with a changed chip record",
+  "spec": "bn4_chip_blakbarr",
+  "poke": [
+   "08C05B54:0006"
+  ],
+  "what": "Remove the recharge tag. The barrier should fail to return at t269."
+ }
+]

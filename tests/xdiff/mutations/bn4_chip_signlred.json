@@ -1,0 +1,10 @@
+[
+ {
+  "name": "SignlRed loses its record",
+  "spec": "bn4_chip_signlred",
+  "poke": [
+   "08C07DDA:0000"
+  ],
+  "what": "Remove the attack family from the deployed signal."
+ }
+]

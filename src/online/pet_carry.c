@@ -3,6 +3,10 @@
 
 #include <string.h>
 
+#include "bytes.h"
+#include "chip_entry.h"
+#include "xchips_registry.h"
+
 const PetCarryRegion pet_carry_regions[PET_CARRY_REGIONS] = {
 	{ BN6_EVENT_FLAGS, PET_CARRY_MAIN },
 	{ BN6_NAVICUST_LINE, BN6_NAVICUST_LINE_BYTES },
@@ -64,4 +68,38 @@ bool pet_carry_sound(const PetCarry *c) {
 	for (unsigned k = c->bits; k < PET_CARRY_BYTES; ++k)
 		if (c->mask[k] && c->mask[k] != 0xFF) return false;
 	return true;
+}
+
+/* The Pack counts include folder copies. No counts change as a chip
+ * moves into a folder. Protect those copies from a trade until the
+ * loan is put back, even if they look spare in the Square. */
+int pet_folders_reserved(const PetFolders *solo, unsigned id, unsigned code) {
+	if (!solo->active) return 0;
+	int count = 0;
+	for (unsigned i = 0; i < sizeof solo->folders; i += 2)
+		count += get16(solo->folders + i) == chip_entry(id, code);
+	return count;
+}
+
+void pet_folders_project(PetFolders *solo, uint8_t *image, uint32_t offset) {
+	if (!offset || offset > PET_CARRY_MAIN - sizeof solo->folders) return;
+	/* The Pack uses a wide entry for the loan. Its counts and check
+	 * bytes stay in the Square even if the PET has sorted the Pack. */
+	unsigned entry = PET_CARRY_MAIN + BN6_NAVICUST_LINE_BYTES + (XREG_BUGCHAIN - BN6_PACK_WIDE_FIRST) * BN6_PACK_ENTRY;
+	memset(image + entry, 0, BN6_PACK_ENTRY);
+	uint8_t *folders = image + offset;
+	uint8_t *regular = image + (BN6_NAVI_FOLDER1_REG - BN6_EVENT_FLAGS);
+	uint8_t *tags = image + (BN6_NAVI_FOLDER1_TAG - BN6_EVENT_FLAGS);
+	solo->active = false;
+	for (unsigned i = 0; i < sizeof solo->folders; i += 2)
+		if (chip_entry_id(get16(folders + i)) == XREG_BUGCHAIN) solo->active = true;
+	if (solo->active) {
+		memcpy(folders, solo->folders, sizeof solo->folders);
+		memcpy(regular, solo->regular, sizeof solo->regular);
+		memcpy(tags, solo->tags, sizeof solo->tags);
+	} else {
+		memcpy(solo->folders, folders, sizeof solo->folders);
+		memcpy(solo->regular, regular, sizeof solo->regular);
+		memcpy(solo->tags, tags, sizeof solo->tags);
+	}
 }

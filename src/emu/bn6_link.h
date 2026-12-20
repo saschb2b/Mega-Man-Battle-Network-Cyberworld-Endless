@@ -54,6 +54,17 @@
                                              read or write a field r1 bytes in: set a byte, set a halfword, get a byte, the same again, get
                                              a halfword (bn6f's *_AllianceFromBattleObject), to: */
 #define BN6_NAVI_BY_OBJECT_END 0x0801379Eu /* ... the last one's end */
+/* The bug setters at 0x0813EACC through 0x0813EC78 and the repairs at
+ * 0x080E5D08. Only live battle stats, never the player's board. */
+#define BN6_NS_PROCESS_BUG    0x31
+#define BN6_NS_PANEL_BUG      0x13
+#define BN6_NS_PANEL_CHANGE   0x12
+#define BN6_NS_BUSTER_BUG     0x14
+#define BN6_NS_BUSTER_LEVEL   0x15
+#define BN6_NS_HP_BUG         0x18
+#define BN6_NS_CUST_HP_BUG    0x19
+#define BN6_NS_CUST_DELAY     0x63
+#define BN6_NS_EMOTION_BUG    0x24
 #define BN6_NS_ATTACK         0x01        /* u8, a NaviStats' buster: Attack, Speed and Charge, levels less one (bn6.h's BN6_NAVI_ATTACK's, */
 #define BN6_NS_SPEED          0x02        /* ... the menu's NaviStats laid out alike; a battle reads its copy's: a shot's damage Attack + 1, */
 #define BN6_NS_CHARGE         0x03        /* ... bn6f sub_801265A) */

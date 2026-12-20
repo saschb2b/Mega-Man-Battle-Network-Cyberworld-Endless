@@ -222,6 +222,9 @@
 #define BN4_MOOD_SET      0x0800F4DEu /* a side's mood set (r0 the side, r1 the mood; its battle NaviStats +0, 0x99 at the start): never
                                        * where it is 0, BN4's dark emotion (BN4_EMOTION's 5), so nothing lifts it again in a battle (BN5's
                                        * 0x080127CE the same; BN6's BN6_MOOD_SET has no such test) */
+#define BN4_NAVI_CHARGED   0x0A        /* the battle NaviStats' charged power, copied into BN4_AI_POWER_CHARGE at 0x0800D8CE */
+#define BN4_CHARGED_PLAIN  0x01        /* plain MegaMan's charged shot (BN4_POWER_ATTACKS, family 0x24) */
+#define BN4_CHARGED_BUG    0x21        /* DrkCanon's bug (family 0x2A, 0x0800CFEC) */
 #define BN4_NAVI_BUG      0x0D        /* the battle NaviStats' NaviCust bug of type 1, u8 (written by its level's routine, 0x08042BDC-
                                        * 0x08042C2E: 0xFF level 1, 0x10 level 2, 0x20 level 3; 0xFF read at the fight's start, 0x0800D8B0,
                                        * as 0x2D0 frames of confusion): set once an attack DarkChip is chosen (0xFF after DrkVulcn, 0x20
@@ -267,5 +270,27 @@
                                        * BN6_STEP_ASK_PANEL together, BN4's NaviStats +0x26 and +0xD besides) */
 #define BN4_STEP_ASK_STYLE  0x0800C208u /* ... his step's style by his NaviStats +0x23 and +0x25 (0xA his plain step; BN6_STEP_ASK_STYLE) */
 #define BN4_STEP_ASK_START   0x0800C9BAu /* ... the step's state begun, r0, r1 its panel, r2 its style (BN6_STEP_ASK_START by the step) */
+
+/* The BattleChip Gate orders, guarded by Operation Battle's flag (docs/rom/bn4.md). */
+#define BN4_OP_SIDE_INIT  0x08022D0Eu /* BN4_FLAG_1187_TEST enables BN4_SIDE_RECORD byte 0 */
+#define BN4_OP_FLAG_SET   0x08040858u /* the Operation Battle menu sets flag 0x1187 */
+#define BN4_OP_ORDER      0x08022F1Cu /* misc 0x0E writes mode at side +0x0B, frames at +0x2E */
+#define BN4_OP_DISPATCH   0x080EB0F0u /* the control selector, 2 takes the Operation table */
+#define BN4_OP_NAVI       0x080EED7Cu /* every row at 0x080EB1A0 */
+#define BN4_OP_ROUTINES   0x080EEE30u /* mode + 3 for a live order */
+#define BN4_OP_CANN_MODE  0x08024C7Cu /* same row, Cannon (chip 1) */
+#define BN4_OP_SWRD_MODE  0x08024E48u /* same row, front of own side, LongSwrd (50) */
+#define BN4_OP_FINAL_GUN  0x08024F28u /* 120-frame charge, then 386 at power 50 */
+#define BN4_FINAL_SPAWN   0x080EADD2u /* support 0x4D spawns the fourth kind's 0x80 */
+#define BN4_FINAL_CLONE   0x080CCC66u /* spawns the first kind's 0x5B */
+#define BN4_FINAL_BODY    0x080CCACCu /* the copy's states */
+#define BN4_FINAL_SHOTS   0x080CCBA2u /* 12 at +0x22 */
+#define BN4_FINAL_FIRE    0x080CCBACu /* its shot and sound, then the wait at 0x080CCC24 */
+#define BN4_COPY_SPRITE   0x0800B90Au /* a Navi's sprite by form */
+#define BN4_COPY_PALETTE  0x0800BFFEu /* the owner's palette */
+#define BN4_COPY_HIDE     0x080E2D56u /* hide the user under his copy */
+#define BN4_COPY_REVEAL   0x080E2DCCu /* reveal the user */
+#define BN4_COPY_FORM     0x0800B812u /* optional form overlay */
+#define BN4_COPY_END_FORM 0x0800B5DAu /* release the optional overlay */
 
 #endif

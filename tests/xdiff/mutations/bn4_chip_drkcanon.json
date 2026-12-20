@@ -1,0 +1,10 @@
+[
+ {
+  "name": "drkcanon",
+  "spec": "bn4_chip_drkcanon",
+  "poke": [
+   "080EB964:280D"
+  ],
+  "what": "Fire at age 13 instead of 15 in the moved state. The shot and its sound should arrive two frames early."
+ }
+]

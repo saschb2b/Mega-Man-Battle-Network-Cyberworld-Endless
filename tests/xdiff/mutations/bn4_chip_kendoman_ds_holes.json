@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Red Sun's KendoMan DS with power 1",
+  "spec": "bn4_chip_kendoman_ds_holes",
+  "poke": [
+   "08018CE4:0001"
+  ],
+  "what": "The moved BN4_DS_POWERS row 18, column 8 gives 1 instead of 90 per hit. The Elmperor keeps more HP."
+ }
+]

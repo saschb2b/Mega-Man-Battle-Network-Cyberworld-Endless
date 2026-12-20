@@ -273,7 +273,23 @@ static void draw_gold_boost(int right_x, int y, int val) {
 
 /* Top-right deck counter in BN6's exact HP box (mirroring MegaMan's top-left HP),
  * plus a fixed-width stance frame mirroring the Emotion Window, and armed gold +boost. */
+/* A mode stays active after its cartridge has been spent. Show time remaining
+ * for repeating shots, charge gained for FinalGun. */
+static void draw_order(int x, int y) {
+	char name[20];
+	chips_name(OP.mode, name, sizeof name);
+	bool charge = OP.mode == XREG4_FINAL_GUN;
+	int width = charge ? 46 * (OP_FINAL_CHARGE - OP.mode_ticks) / OP_FINAL_CHARGE : 46 * OP.mode_ticks / OP_MODE_TIME;
+	fill_rect(x, y, 65, 16, HUD_OUTLINE);
+	fill_rect(x + 1, y + 1, 63, 14, HUD_SLATE_D);
+	draw_chip_icon(OP.mode, x + 1, y);
+	pixfont_draw(x + 17, y + 2, name, WHITE, HUD_SHADE, PIXFONT_LEFT, 1);
+	fill_rect(x + 17, y + 12, 46, 2, HUD_OUTLINE);
+	if (width) fill_rect(x + 17, y + 12, width, 2, charge ? LOOK_GOLD : LOOK_EDGE_HI);
+}
+
 static void draw_top_status(int x0, int y0) {
+	if (OP.mode) draw_order(x0 + 122, y0 + 17);
 	int rem = OP.deck_len - OP.deck_pos;
 	if (rem < 0) rem = 0;
 	if (rem > 99) rem = 99;
@@ -459,7 +475,7 @@ static bool format_power(int id, char *out, size_t n, bool *boosted) {
 	ChipInfo ci;
 	chip_info(id, &ci);
 	if (!(flags & BN6_CHIP_SHOWS_POWER) || ci.power <= 0 || ci.power > 1000) return false;
-	int add = OP.boost_atk;
+	int add = xreg4_operator(id) ? 0 : OP.boost_atk;
 	if (flags & BN6_CHIP_NAVI_FLAG) add += OP.boost_navi;
 	*boosted = add > 0;
 	snprintf(out, n, "%d", ci.power + add);

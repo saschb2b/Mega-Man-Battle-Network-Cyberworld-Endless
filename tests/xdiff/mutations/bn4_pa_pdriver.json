@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no P.Driver launch sound",
+  "spec": "bn4_pa_pdriver",
+  "poke": [
+   "080E03BC:46C0:2",
+   "080E03BE:46C0:2"
+  ],
+  "what": "Remove the sound played as P.Driver forms even on a miss."
+ }
+]

@@ -34,9 +34,14 @@
 
 /* A barrier or aura set on an object, BN6_BARRIER_SET's twin (r0 its kind; its collision data's +4 the kind, and from
  * BN4_BARRIER_KINDS' row +0x20 its HP, +0x22 its aura and +0x24 its frames): BN4's kinds are numbered otherwise, its 6
- * (1, 200, 3000) BN6's 9, LifeAura and LifeAur one chip by their rows; its 7 (1, 300, 3000), BlakBarr's, no kind of BN6's */
+ * (1, 200, 3000) BN6's 9, LifeAura and LifeAur one chip by their rows; its 4 is BlakBarr, its 7 (1, 300, 3000) has no twin */
 #define BN4_BARRIER_SET       0x08012DCEu
-#define BN4_BARRIER_KINDS     0x080185E0u /* three u16 a kind, as BN6_BARRIER_KINDS: 1 Barrier's 10, 2 100, 3 200, 4 150, 6 LifeAura's, 7 BlakBarr's */
+#define BN4_BARRIER_KINDS     0x080185E0u /* three u16 a kind, as BN6_BARRIER_KINDS: 1 Barrier's 10, 2 100, 3 200, 4 BlakBarr 150, 6 LifeAura's */
+
+#define BN4_SIGNAL_FIRST_STEP 0x080DD57Cu /* SignlRed after the first frame is loaded */
+#define BN4_BUGCHAIN_GATE     0x080E6634u /* compare the battle kind with 0x46 before marking both sides */
+#define BN4_BUGCHAIN_TRANSFER 0x080E668Eu /* r0 the side, r1 the other side. Their battle NaviStats through 0x0800D742 */
+#define BN4_BARRIER_RESTORE   0x08012E50u /* after the time stop test, count 180 frames to restore 150 HP */
 #define BN4_COLL_BARRIER_KIND  0x04        /* collision data: u8 its barrier's kind (BN6's +6) */
 #define BN4_COLL_BARRIER_HP    0x20        /* ... u16 its HP (BN6's +0x16, a u8) */
 #define BN4_COLL_BARRIER_AURA  0x22        /* ... u16 the damage that breaks an aura (BN6's +0x17, a u8) */
@@ -339,6 +344,16 @@
 #define BN4_T4_HAMMER         0x26        /* ... its support object, the fourth kind's (0x080E4B88 to 0x080E4C3C), which the chip's routine
                                            * spawns and which sets the hammer down */
 
+/* The cannon state and Roll's heal (docs/rom/bn4.md). */
+#define BN4_DRKCANON_CHIP 187
+#define BN4_CANNON_STATE  0x080EB854u /* BN4_PLAYER_STATES 0x0B, DrkCanon's subfamily 3 */
+#define BN4_CANNON_PA     0x080EB8BCu /* blt past the extra arms for subfamilies 4 and up */
+#define BN4_CANNON_ARMS   0x080EB9B4u /* subfamily to BN4_T3_02_KINDS index */
+#define BN4_CANNON_SHOTS  0x080EB9BBu /* subfamily to third-kind 0's kind */
+#define BN4_CANNON_SPAWN  0x080CD45Au /* the third kind's type 0, DrkCanon fires kind 1 */
+#define BN4_ROLL_CHIP_HEAL 0x080C1988u /* the last step of Roll's attack, heal for three hits */
+#define BN4_ROLL_HEAL_SPAWN 0x080D73A4u /* the third kind's 0x4E, the HP to restore in r6 */
+
 /* ---- the computed powers (docs/rom/bn4.md, Computed powers) ---- */
 #define BN4_CHIP_POWER    0x08019348u /* a chip's power (r0 its id, r1 the side): 1000 and up the routine of BN4_CHIP_POWERS by power less
                                        * 1000, through mov lr,pc; bx (BN6_CHIP_POWERS' reader 0x080109A4 instruction for instruction) */
@@ -348,6 +363,8 @@
 #define BN4_SP_POWER      0x0801949Eu /* a Navi chip SP's power: his row of BN4_DS_POWERS (power less 1001, its pool 0x080197C4), its column
                                        * the first of ten BCD limits (0x080194F0, 0x1000-0x2800) his best deletion time does not pass, 5
                                        * where BN4_FLAG_1187_TEST is set */
+#define BN4_DRKCANON_POWER 0x080195AEu /* DrkCanon (1046): BN4_FIND_PLAYER's max HP less current HP, capped at 999, 0 without a player */
+#define BN4_NUMBRBL_POWER  0x0801963Eu /* NumbrBl1-3 (1049): BN4_FIND_PLAYER's HP modulo 100, 0 without a player */
 #define BN4_SP_TIMES      0x02037C80u /* ... the best deletion times it reads (u16 frames by power less 1001, 0x2C a side) */
 #define BN4_BCD_TIME      0x08000BBCu /* frames (r0) as a BCD time, hours to hundredths: six digits by the frames in ten hours to a second
                                        * (0x08000C00), the rest x 0x1AAAA >> 16 by 0x08000A38 (BN6's 0x08000C00); 0x99595999 from

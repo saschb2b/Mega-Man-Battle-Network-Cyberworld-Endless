@@ -109,13 +109,13 @@ TYPE_MORE = {3: (0xCC, TYPE_0)}
 # eight's: theirs from the top of a range down, so the Navis' (from the first eight's last, up) stay what they were: the third
 # kind's dispatch numbers from 0xDF down (the Navis' from 0xCC up, TYPE_MORE, to below the lowest a late family took), list
 # 4's from 0xBF down to 0xBB (below the first eight's 0xC0, past BN5's Navis' 0xA0-0xBA, tools/xnavirecipe.py
-# NAVI_LIST_NUMBERS); their effects' ids from 0x8F down to 0x78 (the families' effects' range 0x6C-0x9F, tools/xnavirecipe.py:
-# below BN4's 0x90-0x9F, which its Navis continue, above BN5's families' 0x6C-0x77) and their list 5 numbers from 0x97 down to
+# NAVI_LIST_NUMBERS); their effects' ids 0x8F and 0x8E (the families' effects' range 0x6C-0x9F, tools/xnavirecipe.py:
+# below BN4's 0x90-0x9F, above the chips' 0x78-0x8D and BN5's families' 0x6C-0x77) and their list 5 numbers from 0x97 down to
 # 0x83 (below BN4's 0x98-0x9F, above BN5's families' 0x80-0x82; bn5_ranges_clear checks both): kind or list -> (the first
 # taken, the last)
 LATE_FROM = 8
 LATE_TYPES, LATE_LIST4 = {3: (0xDF, TYPE_MORE[3][0])}, (0xBF, 0xBB)
-LATE_EFFECTS, LATE_LIST5 = (0x8F, 0x78), (0x97, 0x83)
+LATE_EFFECTS, LATE_LIST5 = (0x8F, 0x8E), (0x97, 0x83)
 LATE_SKIP = ()   # (ids inside a late range another installer takes, passed over: the chips' run sets the Souls', tools/xchiprecipe_bn4.py)
 # ... and their art in a room of their own, the families' second room holding its sounds' copies to its end (ART0): the
 # free space plan's (src/emu/free_space.plan FREE_LATE_FAMILIES, src/emu/xvirus_recipe.h XV_LATE_ART) past BN5's lava and
@@ -168,7 +168,7 @@ SONG_ART_END, SONG_STEP = ART0, 0x40
 # a list BN6 has not grown for them (3) listed in list 4, as BN5's are (tools/xrecipe.py, BN6_EFFECT_LIST)
 EFFECT0, EFFECT_END, LIST5_0, LIST5_END, ROOM_EFFECT, EFFECT_LIST = 0x90, 0xA0, 0x98, 0xA0, 0x100, 4
 # ... and once 0x90-0x9F are spent (at SparkMan, the eleventh BN4 Navi), BN4's Navis' effects in the ids the chips' generator
-# leaves them (split on 11 November 2026, tools/xchiprecipe_bn4.py CHIP_EFFECTS 0xCF down to 0xB2): 0xE0-0xEC, which no
+# leaves them (split on 11 November 2026, tools/xchiprecipe_bn4.py CHIP_EFFECTS 0xCF down to 0xBC, then 0x8D down to 0x78): 0xE0-0xEC, which no
 # recipe names, in that order; then, past them at Duo (7 December 2026), 0xDF down to 0xD0, the bottom of BN5's chips'
 # descending range (tools/xchiprecipe.py CHIP_EFFECT_BOTTOM; theirs reach 0xEE), which no recipe names. (0xB1, once their
 # last, is BN5's Navis' since they grew past 0xB0, xnavi_bn5.c; no BN4 Navi reached it)
@@ -500,7 +500,7 @@ def walk_code(b4, f, roots, skip, pairs):
         if e in f.walks:
             continue
         reg = own_region(f, e)
-        w = T.walk(b4, e, region=reg[:2] if reg else None)
+        w = T.walk(b4, e, region=reg[:2] if reg else None, taken=getattr(f, 'taken', ()))
         f.walks[e] = w
         for site, t in w.bls.items():
             # (a routine of the engine's that lies in its region, a call out all the same: ENGINE_IN_REGION)
@@ -1058,10 +1058,11 @@ def effects_of(b4, b6, f, alloc):
                     ids.setdefault(chain[0][2], []).append((chain[0][0], 'THUMB_ADDS'))
                     continue
                 # (... or a parameter of another register's shifted to the third byte, lsls r4,rN,#16 then adds #id: Kilby's
-                # version, 0x080BC8BA)
+                # version, 0x080BC8BA; or to the second, lsls r4,r0,#8: a side's flip a call returned, HawkCut's slashes',
+                # 0x080C8BAA)
                 sh = w.insns.get(chain[1][0]) if len(chain) == 2 else None
                 if v is None and sh is not None and chain[0][1] == 'adds8' and sh.form == 'lsls' and sh.f[0] == 4 and \
-                        sh.f[2] in (16, 24) and chain[0][2] < BN4['neffects']:
+                        sh.f[2] in (8, 16, 24) and chain[0][2] < BN4['neffects']:
                     ids.setdefault(chain[0][2], []).append((chain[0][0], 'THUMB_ADDS'))
                     continue
                 if v is None or len(chain) != 1 or chain[0][1] != 'movs' or v >= BN4['neffects']:

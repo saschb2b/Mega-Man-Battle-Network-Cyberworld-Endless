@@ -1,4 +1,4 @@
-/* xpanels.h: BN5's lava and sea, and BN4's Hole, as BN6's engine runs them. Each of BN5's
+/* xpanels.h: BN5's and BN4's extra panels as BN6's engine runs them. Each of BN5's
  * routines for them (bn5.h: BN5_LAVA_STEP, BN5_PANEL_STEP, BN5_PANEL_HIT,
  * BN5_PANEL_UPDATE, BN5_SET_PANEL_TYPE) has a twin in BN6 that knows
  * neither: the twins are hooked where BN5's test or call for them, BN5's
@@ -15,6 +15,7 @@
 #include "bn5.h"
 #include "bn5_team_protoman.h"
 #include "bn6.h"
+#include "bn6_holding.h"
 #include "bytes.h"
 #include "claims.h"
 #include "debug.h"
@@ -51,7 +52,7 @@ static bool hole_in;   /* BN4's Hole is in too */
 
 bool xpanels_ready(void) { return ready; }
 
-bool xpanels_has(int type) { return type == XPANEL_HOLE ? hole_in : type >= XPANEL_LAVA && type <= XPANEL_MAGNET && ready; }
+bool xpanels_has(int type) { return type == XPANEL_HOLE || type == XPANEL_HOLDING ? hole_in : type >= XPANEL_LAVA && type <= XPANEL_MAGNET && ready; }
 
 static uint32_t rom32(uint32_t a) { return get32(R.data + (a - BUS)); }
 static uint16_t rom16(uint32_t a) { return get16(R.data + (a - BUS)); }
@@ -204,21 +205,55 @@ static HookAct sea_step(HookRegs *r, void *user) {
  * count from 0x3C0 never meets: a timer still at it is BN6's, made 0x3C0
  * as the count begins ---- */
 
+static uint16_t panel_frames(uint32_t type) {
+	if (type == XPANEL_HOLDING) return BN4_PANEL_HOLD_FRAMES;
+	return type == XPANEL_LAVA || type == XPANEL_SEA ? MADE_FRAMES : 0;
+}
+
 static HookAct panel_ages(HookRegs *r, void *user) {
 	(void)user;
 	/* (r0 the panel's type, r7 the panel: the conveyors' count reads the type again from it) */
-	if (r->r[0] != XPANEL_LAVA && r->r[0] != XPANEL_SEA) return HOOK_CONTINUE;
-	if (hook_read16(r->r[7] + BN6_PANEL_TIMER) == BN6_PANEL_TIMER_IDLE) hook_write16(r->r[7] + BN6_PANEL_TIMER, MADE_FRAMES);
+	uint16_t frames = panel_frames(r->r[0]);
+	if (!frames) return HOOK_CONTINUE;
+	if (hook_read16(r->r[7] + BN6_PANEL_TIMER) == BN6_PANEL_TIMER_IDLE) hook_write16(r->r[7] + BN6_PANEL_TIMER, frames);
 	r->r[0] = BN6_PANEL_CONVEYOR;
 	return HOOK_CONTINUE;
 }
 
-/* ... made by a chip with BN5's frames (BN5_SET_PANEL_TYPE): r0 the column, r1 the row, r2 the type */
+/* ... made by a chip with its game's frames (BN5_SET_PANEL_TYPE, BN4_SET_PANEL_TYPE): r0 the column, r1 the row, r2 the type */
 static HookAct panel_made(HookRegs *r, void *user) {
 	(void)user;
-	if (r->r[2] != XPANEL_LAVA && r->r[2] != XPANEL_SEA) return HOOK_CONTINUE;
+	uint16_t frames = panel_frames(r->r[2]);
+	if (!frames) return HOOK_CONTINUE;
 	uint32_t p = panel_at(r->r[0], r->r[1]);
-	if (p && hook_read8(p + BN6_PANEL_TYPE)) hook_write16(p + BN6_PANEL_TIMER, MADE_FRAMES);
+	if (p && hook_read8(p + BN6_PANEL_TYPE)) hook_write16(p + BN6_PANEL_TIMER, frames);
+	return HOOK_CONTINUE;
+}
+
+/* BN4_PANEL_STEP counts a holding panel straight to zero without a conveyor's blink. */
+static HookAct panel_blink(HookRegs *r, void *user) {
+	(void)user;
+	if (hook_read8(r->r[7] + BN6_PANEL_TYPE) != XPANEL_HOLDING) return HOOK_CONTINUE;
+	r->r[2] = XPANEL_HOLDING;
+	r->r[12] = BN6_PANEL_COUNT_DRAW | 1;
+	return HOOK_JUMP;
+}
+
+/* BN4_CAN_MOVE and its second form: the same flags test as BN6's, with a second
+ * test of the current panel unless floating. Both restore r4 after the test. */
+static HookAct panel_move(HookRegs *r, void *user) {
+	(void)user;
+	uint32_t obj = r->r[5], p = panel_at(hook_read8(obj + BN6_T1_PANEL_X), hook_read8(obj + BN6_T1_PANEL_Y));
+	if (p && hook_read8(p + BN6_PANEL_TYPE) == XPANEL_HOLDING && !(r->r[4] & BN6_OBJ_FLOATS)) r->r[4] |= r->r[1];
+	return HOOK_CONTINUE;
+}
+
+/* BN4 stops a slide on arrival (0x0801033E) before counting it down. */
+static HookAct panel_slide(HookRegs *r, void *user) {
+	(void)user;
+	if (r->r[4] != XPANEL_HOLDING) return HOOK_CONTINUE;
+	uint32_t obj = r->r[5], coll = hook_read32(obj + BN6_T1_COLLISION);
+	if (!(hook_read32(coll + BN6_COLL_FLAGS) & BN6_OBJ_FLOATS)) hook_write8(obj + BN6_SLIDE_LEFT, 0);
 	return HOOK_CONTINUE;
 }
 
@@ -434,6 +469,10 @@ static const Site sites[] = {
 	{ BN6_STEP_OBSTACLE_D, 0, 0x0801AE56u, lava_site },
 	{ BN6_STEP_OBJECT, 0, 0x0800E3BEu, lava_site },
 	{ BN6_PANEL_STEP_POISON, 0x2804, 0, sea_step },        /* cmp r0,#4 */
+	{ BN6_PANEL_COUNT_BLINK, 0x78BA, 0, panel_blink },     /* ldrb r2,[r7,#2] */
+	{ BN6_CAN_MOVE_TEST, 0x420C, 0, panel_move },            /* tst r4,r1 */
+	{ BN6_CAN_MOVE_TEST2, 0x420C, 0, panel_move },
+	{ BN6_SLIDE_TYPE, 0x2C09, 0, panel_slide },            /* cmp r4,#9 */
 	{ BN6_PANEL_UPDATE_CONVEYOR, 0x2809, 0, panel_ages },  /* cmp r0,#9 */
 	{ BN6_SET_PANEL_TYPE, 0xB570, 0, panel_made },         /* push {r4,r5,r6,lr} */
 	{ BN6_STEP_KIND_READ, 0x7BE8, 0, step_pull },          /* ldrb r0,[r5,#0xf] */
@@ -496,6 +535,7 @@ static bool flags_bn4(void) {
 	if (hole != get32(bn4 + (BN4_PANEL_FLAGS_OF - BUS) + 4 * BN6_PANEL_PLAIN) || hole != rom32(BN6_PANEL_FLAGS_OF + 4u * BN6_PANEL_PLAIN)) return false;
 	flags_base();
 	put32(flags + 4 * XPANEL_HOLE, hole);
+	put32(flags + 4 * XPANEL_HOLDING, get32(bn4 + (BN4_PANEL_FLAGS_OF - BUS) + 4 * BN4_PANEL_HOLDING));
 	return true;
 }
 
@@ -571,7 +611,7 @@ static void install_bn5(void) {
 		XPANEL_SEA, XPANEL_MAGNET);
 }
 
-/* BN4's Hole: its flags and its look, nothing it does (xpanels.h) */
+/* BN4's Hole and holding panel. The shared panel hooks handle the latter. */
 static void install_bn4(void) {
 	const char *why = !flags_ref_ok() ? "the flags' literal" : !flags_bn4() ? "its flags" : !tables_free() ? "its free space" : !xpanels_look_stage(XROM_BN4_RED_SUN_US) ? "its look" : NULL;
 	if (why) {
@@ -582,7 +622,7 @@ static void install_bn4(void) {
 	tables_write();
 	hole_in = xpanels_look_hook();
 	claims_end();
-	printf("xpanels: BN4's Hole %s BN6's engine, as its panel type %d\n", hole_in ? "in" : "NOT in", XPANEL_HOLE);
+	printf("xpanels: BN4's Hole and holding panel %s BN6's engine, as types %d and %d\n", hole_in ? "in" : "NOT in", XPANEL_HOLE, XPANEL_HOLDING);
 }
 
 void xpanels_install(int xrom) {

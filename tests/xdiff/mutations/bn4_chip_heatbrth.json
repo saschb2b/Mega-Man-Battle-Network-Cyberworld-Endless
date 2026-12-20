@@ -1,0 +1,10 @@
+[
+ {
+  "name": "HeatBrth leaves a volcano",
+  "spec": "bn4_chip_heatbrth",
+  "poke": [
+   "080D3DF4:08:1"
+  ],
+  "what": "The Fire entry of the breath object's panel table restored to 8, BN6's volcano in place of lava."
+ }
+]

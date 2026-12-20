@@ -41,7 +41,7 @@
                                                      pool word names (a number row of its code) */
 #define XC4_HOME_IN_NOW XC4_HOME_STATES   /* ... and, where its object steps MegaMan in at once (XChipUnit.in_now), its state 8's stub
                                               there (no actor's states and no waits' stubs in such a unit) */
-#define XC4_UNITS     96                   /* ... this many units (BN4's 48 of its chips and 18 of its Navi chips) */
+#define XC4_UNITS     96                   /* ... maximum combined chip and Navi units */
 #define XC4_CODE      (XC4_HOMES + XC4_HOME_SIZE * XC4_UNITS)   /* the units' code, block by block, to: */
 #define XC4_ART       (FREE_BN4_CHIPS + 0x30000u)                /* the room what they draw is put into as an object loads it
                                                                    * (xchips_bn4_art.h; the code's room 96 KB), to: */
@@ -77,6 +77,10 @@
 #define XC4_BUSTER_DAMAGE 0x0801265Au   /* r5 MegaMan: his plain buster's damage as BN6's own plain shot makes it (its power attack 0's,
                                        * 0x08011A44: NaviStats +1 and more), where BN4's adds 1 to its NaviStats +5 (0x0800CC34), a field
                                        * BN6 keeps otherwise: MetlSoul's plain shot (tools/xchiprecipe_bn4.py UNIT_AIMS) */
+#define XC4_HP_BUG_PERIODS (FREE_BN4_CHIP_STUBS + 0x120u) /* the eight periods in BN6_HP_BUG_PERIODS, then BlakWeap's */
+#define XC4_BODY_STAT_SET (FREE_BN4_CHIP_STUBS + 0x110u) /* BlakWeap's writes to battle NaviStats */
+#define XC4_BODY_ADD (FREE_BN4_CHIP_STUBS + 0xC0u)  /* r5 the temporary body, r7 the address of its decoration word */
+#define XC4_BODY_REMOVE (XC4_BODY_ADD + 0x24u)      /* ... release its decoration by the player at the body's +0x4C */
 #define XC4_AI_OF_SIDE (FREE_BN4_CHIP_STUBS + 0xA0u) /* r0 a side: its player's AI data (his object's +0x58, the side's first actor as
                                        * XC4_FIRST_ACTOR finds him), else 0: BN4_AI_OF_SIDE's place, its one AI data a side (0x02035B20 +
                                        * 0xC0 a side) where BN6 keeps a pool. LaserMan's Navi chip reads his user's held keys there
@@ -89,6 +93,9 @@
  * ATTACK_NUMBERS), `bn5` BN4's family. Its chips' records take that number as their family and keep BN4's subfamily; a
  * registry row names it in `sub` (XC4_FIRST_ATTACK on: past every support and misc routine's number) */
 #define XC4_FIRST_ATTACK XATTACK_BN4
+
+bool xchips_barrier_install(void);
+bool xchips_support_install(void);
 
 /* The units (XChipUnit, xchips_bn5.h: `bn5` BN4's subfamily, `navis` 0) */
 extern const XChipUnit xchips_bn4[];

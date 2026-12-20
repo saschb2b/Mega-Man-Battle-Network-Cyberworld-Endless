@@ -181,7 +181,10 @@ void older_describe(FILE *f) {
 	 * xrom_claims) */
 	fprintf(f, "claims %d\n", claims_overlaps());
 	run_lines(f);
-	if (D.town) return;
+	if (D.town) {
+		if (D.lab && emu_read8(BN6_GAMESTATE) == BN6_SUB_BATTLE) foes_lines(f);
+		return;
+	}
 	layer_lines(f);
 	if (emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) return;
 	foes_lines(f);

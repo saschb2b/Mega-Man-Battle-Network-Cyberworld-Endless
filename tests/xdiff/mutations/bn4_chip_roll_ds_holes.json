@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Red Sun's Roll DS with power 1",
+  "spec": "bn4_chip_roll_ds_holes",
+  "poke": [
+   "08018B58:0001"
+  ],
+  "what": "The moved BN4_DS_POWERS row 0, column 8 gives 1 instead of 40 per hit. The Mettaur keeps more HP."
+ }
+]

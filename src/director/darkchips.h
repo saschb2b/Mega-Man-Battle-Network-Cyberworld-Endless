@@ -20,6 +20,8 @@
 #include <stdint.h>
 
 #define DARK_KINDS 12              /* BN5's DarkChips, ids 187 (DarkCirc) to 198 (DrkSonic) */
+#define DARK_FOUR 5                /* BN4's distinct DarkChips at the flame */
+#define DARK_TOTAL (DARK_KINDS + DARK_FOUR)
 #define DARK_FIRST_BN5_ID 187
 #define DARK_PRICE 20              /* max HP a battle with one used costs: one HPMemory (the owner's) */
 #define DARK_BN6_FIRST 286         /* BN6's DrkSword, DarkThnd, DrkRecov, DarkInvs, DarkPlus: ids 286-290, DarkChipID 0-4 */
@@ -52,6 +54,9 @@ int dark_bn6_id(int k);
  * the registry's 214-220), 0 none; and chip `id`'s kind, -1 for no
  * DarkChip */
 int dark_chip_id(int k);
+/* The BN4 flames use the registry's own codes, including the star. */
+int dark_flame_four(uint32_t seed, int depth, int side);
+int dark_flame_code(int k);
 int dark_chip_kind(int id);
 /* The kinds a flame offers, a bit each: BN6's own (`bn5` false) its four,
  * never DarkPlus; BN5's every kind (BN6's four among them; BN5's own seven

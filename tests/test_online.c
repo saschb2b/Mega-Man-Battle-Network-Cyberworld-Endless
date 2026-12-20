@@ -17,6 +17,10 @@
 #include "online_wire.h"
 #include "square_looks_pick.h"
 #include "pet_carry.h"
+#include "bytes.h"
+#include "chip_entry.h"
+#include "xchips_bugs.h"
+#include "xchips_registry.h"
 #include "platform.h"
 #include "rom.h"
 #include "square_life_words.h"
@@ -748,6 +752,65 @@ static void dive_heard_crews_and_parties(void) {
 	assert(!dive_wire_splits(m, ONLINE_WEEK_SPLITS_BYTES - 1, &w));
 }
 
+/* The loan can occupy a Regular slot or a tag in the online folder.
+ * Carry a separate edit, preserve the displaced chip, then allow an
+ * ordinary folder edit once the loan is back in the Square's Pack. */
+static void pet_loan(void) {
+	static uint8_t before[PET_CARRY_BYTES], edit[PET_CARRY_BYTES], home[PET_CARRY_BYTES];
+	static PetCarry changes;
+	PetFolders solo = { 0 };
+	unsigned folder = 256, tag = BN6_NAVI_FOLDER1_TAG - BN6_EVENT_FLAGS;
+	unsigned reg = BN6_NAVI_FOLDER1_REG - BN6_EVENT_FLAGS;
+	unsigned loan = PET_CARRY_MAIN + BN6_NAVICUST_LINE_BYTES + (XREG_BUGCHAIN - BN6_PACK_WIDE_FIRST) * BN6_PACK_ENTRY;
+	pet_carry_clear(&changes, 1, 0, folder);
+	put16(home + folder, chip_entry(1, 2));
+	put16(home + folder + BN6_FOLDER_ENTRIES * 2, chip_entry(1, 2));
+	memcpy(before, home, sizeof before);
+	pet_folders_project(&solo, before, folder);
+	memcpy(edit, before, sizeof edit);
+	put16(edit + folder, chip_entry(XREG_BUGCHAIN, 26));
+	edit[reg] = 3;
+	edit[tag] = 7;
+	edit[loan] = 1;
+	edit[1] = 1;
+	pet_folders_project(&solo, edit, folder);
+	assert(pet_folders_reserved(&solo, 1, 2) == 2 && !pet_folders_reserved(&solo, 1, 3));
+	assert(pet_carry_note(&changes, before, edit) == 1 && pet_carry_fits(&changes, home));
+	pet_carry_apply(&changes, home);
+	assert(get16(home + folder) == chip_entry(1, 2) && !home[reg] && !home[tag] && !home[loan] && home[1]);
+	memcpy(before, edit, sizeof before);
+	put16(edit + folder, chip_entry(7, 2));
+	pet_folders_project(&solo, edit, folder);
+	assert(!pet_folders_reserved(&solo, 1, 2));
+	pet_carry_note(&changes, before, edit);
+	pet_carry_apply(&changes, home);
+	assert(get16(home + folder) == chip_entry(7, 2));
+}
+
+static void bugchain(void) {
+	uint8_t a[BN6_BATTLE_NAVI_SIZE] = { 0 }, b[BN6_BATTLE_NAVI_SIZE] = { 0 };
+	a[BN6_NS_PROCESS_BUG] = a[BN6_NS_EMOTION_BUG] = a[BN6_NS_CUST_HP_BUG] = 1;
+	a[BN6_NS_HP_BUG] = 3;
+	a[BN6_NS_PANEL_BUG] = 2;
+	a[BN6_NS_PANEL_CHANGE] = 3;
+	a[BN6_NS_BUSTER_BUG] = 1;
+	a[BN6_NS_BUSTER_LEVEL] = 4;
+	a[BN6_NS_CUST_DELAY] = 10;
+	b[BN6_NS_BUSTER_BUG] = 2;
+	b[BN6_NS_BUSTER_LEVEL] = 5;
+	b[BN6_NS_CUST_DELAY] = 15;
+	b[0] = 42;
+	xchips_bugchain(b, a);
+	assert(b[0] == 42 && b[BN6_NS_BUSTER_BUG] == 2 && b[BN6_NS_BUSTER_LEVEL] == 5);
+	assert(b[BN6_NS_PANEL_BUG] == 2 && b[BN6_NS_PANEL_CHANGE] == 3 && b[BN6_NS_HP_BUG] == 3);
+	assert(b[BN6_NS_CUST_DELAY] == 10 && b[BN6_NS_PROCESS_BUG] && b[BN6_NS_EMOTION_BUG] && b[BN6_NS_CUST_HP_BUG]);
+	memset(a, 0, sizeof a);
+	xchips_bugchain(a, b);
+	assert(!a[0] && a[BN6_NS_BUSTER_BUG] == 2 && a[BN6_NS_BUSTER_LEVEL] == 5 && a[BN6_NS_CUST_DELAY] == 10);
+	xchips_bugchain(b, a);
+	assert(!memcmp(a + 1, b + 1, sizeof a - 1));
+}
+
 /* What BN6's PET changed in the Square, carried home (pet_carry.h): a folder's bytes whole and only where home
  * stands as the PET found it; a flag a bit at a time, the Square's own bits in its byte left alone; a change
  * changed back is none; a later session's bytes over an earlier one's; a record that lies refused */
@@ -901,7 +964,7 @@ int main(void) {
 	peer_looks();
 	char directory[] = "/tmp/cyberworld-people-XXXXXX";
 	assert(mkdtemp(directory)); snprintf(g_data_dir, sizeof g_data_dir, "%s", directory);
-	online_people_load(); positions(); cards_and_events(); motion(); fuzz(); square(); referee(); week(); netpass(); spares_list(); pet_carried();
+	online_people_load(); positions(); cards_and_events(); motion(); fuzz(); square(); referee(); week(); netpass(); spares_list(); pet_carried(); pet_loan(); bugchain();
 	dive_sent(); dive_heard_traces(); dive_heard_rooms_and_feed(); dive_heard_crews_and_parties(); crew_pulled(); dive_seated();
 	char path[600]; snprintf(path, sizeof path, "%s/network-people.ini", directory); unlink(path); rmdir(directory);
 	puts("Online protocol, malformed messages, motion, local moderation, the Square's plan, the referee, the week's net, the NetPass, Trade Central's spares list, the PET's changes carried home and the shared dive's wire passed");

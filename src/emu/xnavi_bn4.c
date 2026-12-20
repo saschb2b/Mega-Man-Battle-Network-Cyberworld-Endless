@@ -196,7 +196,7 @@ static const XvPair gutsman_calls[] = {
 static const XvImm gutsman_imms[] = {
 	{ 0x0800A27A, THUMB_LDRB, 1, 0, 0x1, 0x3 },   /* a panel's side: BN4 +0x1, BN6 +0x3 */
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080B7488, THUMB_MOVS, 6, 0, 0x64, 0x80 },   /* its AI data's +0x64 in BN4, +0x80 in BN6 (AI_BLOCKS) */
@@ -480,9 +480,9 @@ static const XvPair thunderman_calls[] = {
 };
 static const XvImm thunderman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AD6A, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080C3914, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 set (BN4_SET_ACTION's r0) */
@@ -758,7 +758,7 @@ static const XvPair windman_calls[] = {
 };
 static const XvImm windman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080C335C, THUMB_MOVS, 6, 0, 0x64, 0x80 },   /* its AI data's +0x64 in BN4, +0x80 in BN6 (AI_BLOCKS) */
@@ -1110,7 +1110,7 @@ static const XvPair fireman_calls[] = {
 };
 static const XvImm fireman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA06, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA1E, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
@@ -1457,9 +1457,9 @@ static const XvPair searchman_calls[] = {
 };
 static const XvImm searchman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AD6A, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C0BC, THUMB_LDR, 0, 4, 0x7C, 0x50 },   /* collision data +0x7c in BN4, +0x50 in BN6 */
 	{ 0x0800C0C6, THUMB_STR, 0, 4, 0x7C, 0x50 },   /* collision data +0x7c in BN4, +0x50 in BN6 */
 	{ 0x0800C0CA, THUMB_LDR, 0, 4, 0x7C, 0x50 },   /* collision data +0x7c in BN4, +0x50 in BN6 */
@@ -1827,7 +1827,7 @@ static const XvPair aquaman_calls[] = {
 };
 static const XvImm aquaman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080B82D8, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
@@ -1874,7 +1874,7 @@ static const XvImm aquaman_imms[] = {
 	{ 0x080D1C08, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080F4438, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x080F4512, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
-	{ 0x080F45A0, THUMB_ADDS, 4, 0, 0x23, 0x9E },   /* its effect (its side in r4's second byte): 0x23 in BN4, 0x9e in BN6 (moved) */
+	{ 0x080F45A0, THUMB_ADDS, 4, 0, 0x23, 0x9E },   /* its effect: 0x23 in BN4, 0x9e in BN6 (moved) */
 	{ 0x080F45F0, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x080F462A, THUMB_MOVS, 0, 0, 0x90, 0x32 },   /* its sound 0x90: BN4's copied into BN6's empty slot 0x32, on its player 8 */
 	{ 0x080F46A4, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
@@ -1906,7 +1906,7 @@ static const XvSprite aquaman_sprites[] = {
 	{ 4, 0x10, 4, 0xE3, XN_BN4_ART + 0x1000, 0x3800 },
 	{ 5, 0x00, 5, 0x9D, XN_BN4_ART + 0x5800, 0x1C00 },
 };
-static const XvId aquaman_effects[] = { { 0x00, 0x9C }, { 0x15, 0x90 }, { 0x25, 0x95 }, { 0x23, 0x9E } };
+static const XvId aquaman_effects[] = { { 0x00, 0x9C }, { 0x15, 0x90 }, { 0x23, 0x9E }, { 0x25, 0x95 } };
 static const XvSong aquaman_songs[] = {
 	{ 0x90, 0x32, XN_BN4_ART + 0x7400, 0x40 },   /* its sound 0x90, BN4's song copied */
 	{ 0x9E, 0x33, XN_BN4_ART + 0x7440, 0x40 },   /* its sound 0x9e, BN4's song copied */
@@ -2129,7 +2129,7 @@ static const XvPair roll_calls[] = {
 static const XvImm roll_imms[] = {
 	{ 0x0800A27A, THUMB_LDRB, 1, 0, 0x1, 0x3 },   /* a panel's side: BN4 +0x1, BN6 +0x3 */
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080BC1C4, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
@@ -2426,7 +2426,7 @@ static const XvPair woodman_calls[] = {
 };
 static const XvImm woodman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA06, THUMB_MOVS, 7, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA1E, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
@@ -2712,9 +2712,9 @@ static const XvPair junkman_calls[] = {
 };
 static const XvImm junkman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AD6A, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD6C, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080C9280, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
@@ -2965,7 +2965,7 @@ static const XvPair topman_calls[] = {
 };
 static const XvImm topman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080B69C2, THUMB_LDRH, 1, 3, 0x1E, 0x2E },   /* collision data +0x1e in BN4, +0x2e in BN6 */
 	{ 0x080B69C8, THUMB_STRH, 0, 3, 0x1E, 0x2E },   /* collision data +0x1e in BN4, +0x2e in BN6 */
 	{ 0x080B69CC, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
@@ -3228,7 +3228,7 @@ static const XvPair sparkman_calls[] = {
 };
 static const XvImm sparkman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080B7828, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080B784A, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 kept at its +0x60, its CurAction later */
 	{ 0x080B7860, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 kept at its +0x60, its CurAction later */
@@ -3520,7 +3520,7 @@ static const XvPair burnerman_calls[] = {
 };
 static const XvImm burnerman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080BDB5E, THUMB_LDRH, 1, 3, 0x1E, 0x2E },   /* collision data +0x1e in BN4, +0x2e in BN6 */
 	{ 0x080BDB64, THUMB_STRH, 0, 3, 0x1E, 0x2E },   /* collision data +0x1e in BN4, +0x2e in BN6 */
 	{ 0x080BDB68, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
@@ -3826,7 +3826,7 @@ static const XvPair coldman_calls[] = {
 };
 static const XvImm coldman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080C9C10, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
 	{ 0x080C9C6E, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 written */
 	{ 0x080C9C88, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 written */
@@ -4198,7 +4198,7 @@ static const XvPair metalman_calls[] = {
 };
 static const XvImm metalman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800C9B4, THUMB_ADDS, 1, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
 	{ 0x0800CA40, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080C78E4, THUMB_MOVS, 0, 0, 0x70, 0xA0 },   /* its AI data's +0x70 in BN4, +0xa0 in BN6 (AI_BLOCKS) */
@@ -4563,7 +4563,7 @@ static const XvPair laserman_calls[] = {
 };
 static const XvImm laserman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080BFBFE, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080BFC32, THUMB_MOVS, 0, 0, 0xB, 0x10 },   /* BN4's panel type 0xb for 08009F40: BN6's 0x10 (PANEL_ARG_TYPES) */
 	{ 0x080BFC3C, THUMB_MOVS, 0, 0, 0xB, 0x10 },   /* BN4's panel type 0xb for 08009F40: BN6's 0x10 (PANEL_ARG_TYPES) */
@@ -4952,7 +4952,7 @@ static const XvPair duo_calls[] = {
 };
 static const XvImm duo_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080C055E, THUMB_MOVS, 0, 0, 0xF, 0x11 },   /* CurAction 15 written */
 	{ 0x080C05E8, THUMB_MOVS, 0, 0, 0xA, 0xC },   /* CurAction 10 written */
 	{ 0x080C05F2, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
@@ -5367,7 +5367,7 @@ static const XvPair bass_calls[] = {
 };
 static const XvImm bass_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080C482A, THUMB_MOVS, 0, 0, 0xC, 0xE },   /* CurAction 12 written */
 	{ 0x080C484A, THUMB_MOVS, 0, 0, 0xB, 0xD },   /* CurAction 11 written */
 	{ 0x080C4894, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
@@ -5697,7 +5697,7 @@ static const XvPair kendoman_calls[] = {
 };
 static const XvImm kendoman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080C1C94, THUMB_LDRB, 1, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
 	{ 0x080C1C9A, THUMB_STRB, 0, 3, 0x5, 0x7 },   /* collision data +0x5 in BN4, +0x7 in BN6 */
 	{ 0x080C1CAE, THUMB_MOVS, 0, 0, 0xD, 0xF },   /* CurAction 13 written */
@@ -6073,7 +6073,7 @@ static const XvPair videoman_calls[] = {
 };
 static const XvImm videoman_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080C2C2E, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
 	{ 0x080C2C74, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
 	{ 0x080C2C9A, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
@@ -6117,10 +6117,10 @@ static const XvImm videoman_imms[] = {
 	{ 0x080D3010, THUMB_MOVS, 1, 0, 0xC, 0x10 },   /* its object's sprite's list: 3 in BN4, copied into 4 (LIST_MOVES) */
 	{ 0x080D3012, THUMB_MOVS, 2, 0, 0x17, 0x77 },   /* its object's sprite: list 3 0x17 in BN4, list 4 0x77 in BN6 (copied) */
 	{ 0x080D305A, THUMB_LDRB, 0, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x080D305C, THUMB_CMP, 0, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x080D305C, THUMB_CMP, 0, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080D30BC, THUMB_LDR, 0, 7, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080D3110, THUMB_LDRB, 0, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x080D3112, THUMB_CMP, 0, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x080D3112, THUMB_CMP, 0, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080D3134, THUMB_MOVS, 0, 0, 0x31, 0x76 },   /* its object's type 0x31: moved, the dispatch's 0x76 */
 	{ 0x080D3140, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080D8D3A, THUMB_MOVS, 2, 0, 0x17, 0x56 },   /* its object's sprite: his own battle sprite, list 2 0x17 in BN4, 0x56 in BN6 (XNAVI_SPRITE_BN4) */

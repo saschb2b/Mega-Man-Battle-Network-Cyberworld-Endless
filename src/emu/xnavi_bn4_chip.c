@@ -25,27 +25,20 @@
 #define NONE 0xFF
 #define SHIFT (XN_BN4_CHIP_ART - XN_BN4_ART)   /* (a place of the battle's art room as the chips' room has it) */
 
-/* a unit's seat by its number in BN6's grown Navi routines, -1 none of BN4's Navi chips' */
-static int chip_seat(int number) {
-	for (int i = 0; i < xchips_bn4_count; ++i)
-		if (xchips_bn4[i].kind == XCHIP_NAVI && xchips_bn4[i].number == number && xchips_bn4[i].navis) return xchips_bn4[i].navis - 1;
-	return -1;
-}
-
-/* the seat of the BN4 Navi chip whose Navi object (BN6's, the fourth kind's BN6_T4_CHIP_NAVI) is past its turn's wait, in its
- * own states or done: -1 none. One at a time: a second side's object waits in its step 0 for the first's end */
-static int running(void) {
+/* One Navi chip at a time. A second side's object waits in step zero. */
+static const XChipUnit *running(void) {
 	uint8_t mode = emu_read8(BN6_GAMESTATE);
-	if (mode != BN6_SUB_BATTLE && mode != BN6_SUB_BATTLE_INIT) return -1;
+	if (mode != BN6_SUB_BATTLE && mode != BN6_SUB_BATTLE_INIT) return NULL;
 	for (uint32_t k = 0; k < BN6_T4_COUNT; ++k) {
 		uint32_t o = BN6_T4_OBJECTS + k * BN6_T4_SIZE;
 		if (!(emu_read8(o) & 1) || emu_read8(o + BN6_T1_TYPE) != BN6_T4_CHIP_NAVI || emu_read8(o + BN6_T1_ACTION) < BN6_CHIP_NAVI_OWN) continue;
 		/* (its subfamily from +0x3C, the spawn's word, which +0x19 is copied from: ColdMan's Navi sets his word at +0x18 as a u32,
 		 * clearing +0x19, docs/multirom/bn4-chips.md, The Navi chips) */
-		int seat = chip_seat(emu_read8(o + BN6_CHIP_NAVI_SUB_WORD));
-		if (seat >= 0) return seat;
+		int number = emu_read8(o + BN6_CHIP_NAVI_SUB_WORD);
+		for (int i = 0; i < xchips_bn4_count; ++i)
+			if (xchips_bn4[i].kind == XCHIP_NAVI && xchips_bn4[i].number == number) return &xchips_bn4[i];
 	}
-	return -1;
+	return NULL;
 }
 
 /* whether the battle's Navi `foe` (NULL none) lists the sprite number `s` does: the battle's room holds it then, at his place */
@@ -106,14 +99,11 @@ static bool songs_in(const XVirusFamily *f, bool write, uint32_t headers[XNAVI_B
 	return ok;
 }
 
-/* the chips' rooms made Navi `n`'s (seat `seat`), the battle's rooms holding seat `foe`'s (NONE: nobody's): his battle
+/* the chips' rooms made Navi `f`'s (seat `seat`), the battle's rooms holding seat `foe`'s (NONE: nobody's): his battle
  * sprite, each sprite of his art the battle's Navi does not list, his pool's songs; `headers` their headers there; his
  * entries pointed at them */
-static bool fill(const XNavi *n, int seat, int foe, uint32_t headers[XNAVI_BN4_POOL_SLOTS]) {
-	const XRom *x = &XR[XROM_BN4_RED_SUN_US];
-	const XVirusFamily *f = &n->code;
+static bool fill(const XVirusFamily *f, int seat, int foe, uint32_t headers[XNAVI_BN4_POOL_SLOTS]) {
 	const XNavi *other = foe == NONE ? NULL : xnavi_bn4_seat(foe);
-	if (!x->data || !x->layout || !x->layout->sprite_lists || !f->nsprites) return false;
 	bool held = emu_read8(XN_BN4_HELD + XN_BN4_HELD_CHIP) == seat && emu_read8(XN_BN4_HELD + XN_BN4_HELD_WITH) == foe;
 	claims_begin(XN_BN4_CHIP_CLAIMS);
 	bool ok = held || (sprite_at(f->sprites[0].list, f->sprites[0].index, XN_BN4_CHIP_SPRITE, XN_BN4_CHIP_SPRITE_SIZE) && art_in(f, other));
@@ -139,26 +129,31 @@ void xnavi_bn4_chip_frame(void) {
 	 * record of its rooms agrees, a frame of his chip's run does nothing more) */
 	static int pointed = -1, beside = -1;
 	if (!emu_ready() || !XR[XROM_BN4_RED_SUN_US].data) return;
-	int seat = running();
-	if (seat < 0) {
+	const XChipUnit *unit = running();
+	if (!unit) {
 		if (pointed >= 0) xnavi_bn4_sounds_chip(-1, NULL);
 		pointed = -1;
 		return;
 	}
+	int seat = unit->navis - 1, foe = emu_read8(XN_BN4_HELD + XN_BN4_HELD_BATTLE);
 	const XNavi *n = xnavi_bn4_seat(seat);
-	if (!n || !n->code.nsprites) return;
-	int foe = emu_read8(XN_BN4_HELD + XN_BN4_HELD_BATTLE);
-	uint32_t entry = xvirus_list_entry(n->code.sprites[0].to_list, n->code.sprites[0].to_index);
+	/* HawkCut's ProtoMan and NumbrBl's NumberMan only need their battle sprite.
+	 * Their units carry all the other art and sounds. */
+	const XvSprite sprite = { BN6_SPRITES_NAVIS, unit->sprite, BN6_SPRITES_NAVIS, XNAVI_SPRITE_BN4 + seat };
+	const XVirusFamily lone = { .name = unit->code.name, .sprites = &sprite, .nsprites = 1 };
+	const XVirusFamily *f = n ? &n->code : &lone;
+	if (!f->nsprites || (!n && !unit->sprite)) return;
+	uint32_t entry = xvirus_list_entry(f->sprites[0].to_list, f->sprites[0].to_index);
 	bool rooms = foe == seat ? emu_read32(entry) == XN_BN4_SPRITE :
 		emu_read32(entry) == XN_BN4_CHIP_SPRITE && emu_read8(XN_BN4_HELD + XN_BN4_HELD_CHIP) == seat && emu_read8(XN_BN4_HELD + XN_BN4_HELD_WITH) == foe;
 	if (pointed == seat && beside == foe && rooms) return;
-	if (foe == seat) {
+	if (n && foe == seat) {
 		/* (the battle's rooms hold him, his entries theirs since its fill: his songs there) */
 		xnavi_bn4_sounds_chip(n->code.first_id, NULL);
 	} else {
 		uint32_t headers[XNAVI_BN4_POOL_SLOTS] = { 0 };
-		if (!fill(n, seat, foe, headers)) return;
-		xnavi_bn4_sounds_chip(n->code.first_id, headers);
+		if (!fill(f, seat, foe, headers)) return;
+		xnavi_bn4_sounds_chip(n ? f->first_id : -1, n ? headers : NULL);
 	}
 	pointed = seat;
 	beside = foe;

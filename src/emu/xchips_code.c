@@ -27,6 +27,8 @@
 #define BUS 0x08000000u
 
 static bool installed, installed4, installed4n;
+bool xchips_code_ready(void) { return installed && installed4 && installed4n; }
+
 static bool tables_grown;   /* (the stubs and BN6's two routines' tables grown: by whichever game's units install first) */
 static bool powers_grown;   /* (BN6's computed powers grown, XC_POWERS: likewise) */
 
@@ -252,6 +254,8 @@ static void in_now_stage(const XChipUnit *u) {
  * +0x3C (BN6_CHIP_NAVI_SUB_WORD: its Navi's word, a u32 at +0x18, clears +0x19): for it, states 0 and 8 are BN6's but their
  * count, set on their first frame, is BN4's less 2 and less 3 (so the routine is called and MegaMan stepped in on BN4's
  * frames), and state 0xC steps MegaMan in and ends the object at once; for every other chip each is what the word named:
+ * WindMan's three waits keep BN6's states 0 and 0xC intact. Only state 8 is redirected. Its timer has
+ * counted down once when the stub sets it, so it takes the second wait less one.
  *   00 ldr r2,=out  02 ldr r3,=state 0  04 b 0C  06 ldr r2,=after  08 ldr r3,=state 8  0A b 0C
  *   0C ldr r0,[r5,#0x3c]  0E cmp r0,#number  10 bne 24  12 ldrb r0,[r5,#0xb]  14 push {r0,r2,lr}  16 mov lr,pc  18 bx r3
  *   1A pop {r0,r2}  1C cmp r0,#0  1E bne 22  20 strh r2,[r5,#0x20]  22 pop {pc}  24 bx r3
@@ -270,7 +274,9 @@ static void waits_stage(const XChipUnit *u) {
 	static const uint8_t at_stub[3] = { 0x00, 0x06, 0x26 };
 	_Static_assert(XC4_HOME_STATES + XC4_WAITS_SIZE <= XC4_HOME_R3, "the waits' stubs' room, before the r3 wrapper's");
 	uint32_t at = u->home + XC4_HOME_STATES, before[3];
-	bool bad = u->kind != XCHIP_NAVI || u->wait || u->step_in || u->code.nstates || u->waits[0] < 2 || u->waits[1] < 3 ||
+	bool middle = u->waits[2] != 0;
+	bool bad = (middle && (u->waits[0] != 0x1E || u->waits[2] != 0x1E)) ||
+		u->kind != XCHIP_NAVI || u->wait || u->step_in || u->code.nstates || u->waits[0] < 2 || u->waits[1] < 3 ||
 		XC4_HOME_VENEERS + xvirus_shims_room(&u->code) > XC4_HOME_STATES;
 	for (int k = 0; k < 3; ++k) {
 		before[k] = xv_read32(refs[k]);
@@ -287,11 +293,12 @@ static void waits_stage(const XChipUnit *u) {
 	for (int i = 0; i < 36; ++i) put16(p + 2 * i, (i == 7 || i == 20) ? (uint32_t)(thumb[i] | u->number) : thumb[i]);
 	put32(p + 0x48, u->waits[0] - 2u);
 	put32(p + 0x4C, before[0]);
-	put32(p + 0x50, u->waits[1] - 3u);
+	put32(p + 0x50, u->waits[1] - (middle ? 1u : 3u));
 	put32(p + 0x54, before[1]);
 	put32(p + 0x58, BN6_CHIP_NAVI_STEP | 1u);
 	put32(p + 0x5C, before[2]);
-	for (int k = 0; k < 3; ++k) xv_word(refs[k], emu_read32(refs[k]), (at + at_stub[k]) | 1u);
+	for (int k = 0; k < 3; ++k)
+		if (!middle || k == 1) xv_word(refs[k], emu_read32(refs[k]), (at + at_stub[k]) | 1u);
 }
 
 /* its entry in its table: the grown attack families' (its family), or the grown routines' (its subfamily), each holding
@@ -552,13 +559,22 @@ static const XvRegion region4 = XC4_REGION;
 
 /* BN4's unit `i` staged: its home and number checked, its sounds copied, its code moved and its entry put; or, for a row
  * that shares an earlier unit's code (XChipUnit.share), its entry alone */
+/* A summon borrows an installed Navi's seat, or supplies its own
+ * sprite in an otherwise vacant seat. */
+static bool unit4_navi(const XChipUnit *u) {
+	if (u->share || !u->navis) return false;
+	bool occupied = xnavi_bn4_seat(u->navis - 1) != NULL;
+	return u->sprite ? !occupied && u->sprite == u->navis : occupied;
+}
+
 static void unit4_stage(int i, bool fresh) {
 	const XChipUnit *u = &xchips_bn4[i];
 	if (u->home < XC4_HOMES || u->home + XC4_HOME_SIZE > XC4_CODE || (u->home - XC4_HOMES) % XC4_HOME_SIZE) xv_fail("its home %08x", (unsigned)u->home);
 	else if (u->kind == XCHIP_ATTACK ? u->number < XATTACK_BN4 || u->share
 	         : u->kind == XCHIP_HELPER ? u->number || u->share
 	         : (u->kind != XCHIP_SUPPORT && u->kind != XCHIP_MISC && u->kind != XCHIP_NAVI) || u->number != XC4_FIRST_SUPPORT + u->bn5) xv_fail("its kind %d or its number %#x", u->kind, u->number);
-	else if (u->kind == XCHIP_NAVI && (u->share || !u->navis || !xnavi_bn4_seat(u->navis - 1))) xv_fail("its Navi's seat %d, no installed BN4 Navi's", u->navis - 1);
+	else if (u->kind == XCHIP_NAVI && !unit4_navi(u))
+		xv_fail("its Navi's seat %d, no installed BN4 Navi's (or a sprite alone at a moved Navi's seat)", u->navis - 1);
 	else if (u->share) {
 		/* (a routine of an earlier unit's block: its entry alone) */
 		if (u->share > i || xchips_bn4[u->share - 1].share || u->code.nblocks) xv_fail("its code's unit %d", u->share - 1);
@@ -716,13 +732,58 @@ static void ai_of_side_stage(void) {
 		0x6D80,   /* 1C ldr r0, [r0, #0x58]: BN6_T1_AI_DATA */
 		0x46F7,   /* 1E mov pc, lr */
 	};
-	_Static_assert(XC4_AI_OF_SIDE >= XC4_STEP_START + 0x30u && XC4_AI_OF_SIDE + sizeof code <= FREE_BN4_CHIP_STUBS_END, "the AI data's room");
+	_Static_assert(XC4_AI_OF_SIDE >= XC4_STEP_START + 0x30u && XC4_AI_OF_SIDE + sizeof code <= XC4_BODY_ADD, "the AI data's room");
 	stub_put(XC4_AI_OF_SIDE, code, sizeof code / sizeof *code, NULL, 0);
+}
+
+/* PopUp and BlakWeap leave the actual player hidden while a temporary body plays an animation. Look up
+ * BN6's Navi and form as its own body does at 0x080C26FA, and release the decoration as at 0x080C2790.
+ * The project's Thumb. r5 the body, r7 the address where BN4's code tests for the decoration afterward. */
+static void body_stage(void) {
+	static const uint16_t code[] = {
+		0xB580, 0x212C, 0x4B0E,   /* 00 push {r7, lr}, r1 form, r3 BN6_BODY_STAT */
+		0xF000, 0xF81A,           /* 06 bl 0x3e */
+		0xB401, 0x2129, 0x4B0C,   /* 0A push {r0}, r1 Navi, r3 BN6_BODY_STAT */
+		0xF000, 0xF815,           /* 10 bl 0x3e */
+		0xBC02, 0x2201, 0x4B0A,   /* 14 pop {r1}, r2 1, r3 BN6_BODY_ADD */
+		0xF000, 0xF810,           /* 1A bl 0x3e */
+		0x6D28, 0x6038, 0xBD80,   /* 1E ldr r0, [r5, #0x50], str r0, [r7], pop {r7, pc} */
+		0xB500, 0x6CE8, 0x8D00,   /* 24 push {lr}, ldr r0, [r5, #0x4C], ldrh r0, [r0, #0x28] */
+		0x4B07, 0xF000, 0xF807,   /* 2A r3 BN6_BODY_IDENTIFY, bl 0x3e */
+		0x2201, 0x4B06,           /* 30 r2 1, r3 BN6_BODY_REMOVE */
+		0xF000, 0xF803, 0xBD00,   /* 34 bl 0x3e, pop {pc} */
+		0x46C0, 0x46C0, 0x4718,   /* 3A nop, nop, bx r3 */
+	};
+	static const uint32_t words[] = { BN6_BODY_STAT | 1, BN6_BODY_ADD | 1, BN6_BODY_IDENTIFY | 1, BN6_BODY_REMOVE | 1 };
+	_Static_assert(XC4_BODY_ADD + sizeof code + sizeof words <= XC4_BODY_STAT_SET, "the body's room");
+	stub_put(XC4_BODY_ADD, code, sizeof code / sizeof *code, words, sizeof words / sizeof *words);
+}
+
+/* The three battle stats have BN6 offsets in the recipe. BN4's fourth write, +0x2B, is read only
+ * by its automatic attack chooser 0x080222B4. Leave the unrelated BN6 byte alone. */
+static void body_stat_stage(void) {
+	static const uint16_t code[] = {
+		0x292B, 0xD001,         /* 00 cmp r1, #0x2B, beq 0x08 */
+		0x4B01, 0x4718,         /* 04 ldr r3, [pc, #4], bx r3 */
+		0x4770, 0x46C0,         /* 08 bx lr, nop */
+	};
+	static const uint32_t words[] = { BN6_NAVI_BY_OBJECT | 1 };
+	_Static_assert(XC4_BODY_STAT_SET + sizeof code + sizeof words <= XC4_HP_BUG_PERIODS, "the stat setter's room");
+	stub_put(XC4_BODY_STAT_SET, code, sizeof code / sizeof *code, words, sizeof words / sizeof *words);
+	/* BN4 writes the frame count directly. BN6 indexes the eight periods of BN6_HP_BUG_PERIODS. */
+	_Static_assert(XC4_HP_BUG_PERIODS + 9 <= FREE_BN4_CHIP_STUBS_END, "the HP bug periods' room");
+	uint8_t *periods = xv_put(XC4_HP_BUG_PERIODS, 9, true);
+	if (!periods) return;
+	memcpy(periods, R.data + (BN6_HP_BUG_PERIODS - BUS), 8);
+	periods[8] = 6;
+	xv_word(BN6_HP_BUG_PERIODS_REF, BN6_HP_BUG_PERIODS, XC4_HP_BUG_PERIODS);
 }
 
 /* the chips' own routines (FREE_BN4_CHIP_STUBS) staged */
 static void stubs4_stage(void) {
 	if (!xv_failed()) ai_of_side_stage();
+	if (!xv_failed()) body_stage();
+	if (!xv_failed()) body_stat_stage();
 	first_actor_stage();
 	if (!xv_failed()) coll_panel_word_stage();
 	if (!xv_failed()) souls_side_stage();
@@ -759,7 +820,7 @@ int xchips_bn4_sound(int song) {
 
 bool xchips_bn4_code_install(void) {
 	if (installed4) return true;
-	installed4 = units4_install(false);
+	installed4 = units4_install(false) && xchips_barrier_install() && xchips_support_install();
 	return installed4;
 }
 

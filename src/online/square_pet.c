@@ -10,6 +10,7 @@
 #include "debug.h"
 #include "devtools.h"
 #include "emu.h"
+#include "gamecall.h"
 #include "jukebox.h"
 #include "library.h"
 #include "netpass_screen.h"
@@ -22,6 +23,8 @@
 #include "save_blob.h"
 #include "save_queue.h"
 #include "trade_central.h"
+
+#include "xchips_registry.h"
 
 #define RECORD "run.pet"   /* beside the checkpoint, the slot's own (save_path) */
 /* BN6's state flags (EVENT_17xx: the player can move, the PET is off, no encounters, a request held), the map's
@@ -38,6 +41,7 @@
 typedef struct {
 	uint8_t was[PET_CARRY_BYTES], is[PET_CARRY_BYTES];
 	PetCarry carry;
+	PetFolders solo;
 } Work;
 
 static struct {
@@ -104,6 +108,18 @@ void square_pet_begin(void) {
 	if (!work()) return;
 	S.known = true;
 	pet_carry_clear(&S.w->carry, run.seed, run.depth, flag_bytes());
+	/* The gate has already saved the solo checkpoint. Give one copy
+	 * from BugChain's own code list before any PET session is noted. */
+	const XChipReg4 *chain = xreg4_of(211);
+	if (chain && chain->how == XREG_MOVED && chain->bn6 == XREG_BUGCHAIN && S.w->carry.bits) {
+		regions_read(S.w->was);
+		pet_folders_project(&S.w->solo, S.w->was, S.w->carry.bits);
+		game_call_ret(BN6_GIVE_CHIPS, chain->bn6, chain->codes[1], 1, NULL);
+	}
+}
+
+int square_pet_reserved(unsigned id, unsigned code) {
+	return S.known && S.w ? pet_folders_reserved(&S.w->solo, id, code) : 0;
 }
 
 bool square_pet_open(void) {
@@ -118,13 +134,16 @@ static bool on_menu(void) {
 }
 
 void square_pet_noting(void) {
-	if (S.known && S.w) regions_read(S.w->was);
+	if (!S.known || !S.w) return;
+	regions_read(S.w->was);
+	pet_folders_project(&S.w->solo, S.w->was, S.w->carry.bits);
 }
 
 bool square_pet_noted(bool trade) {
 	if (!S.known || !S.w || !S.w->carry.bits) return false;
 	Work *w = S.w;
 	regions_read(w->is);
+	pet_folders_project(&w->solo, w->is, w->carry.bits);
 	/* (BN6's own flags of the moment are no change to carry: EnterMap clears the no-encounters bit as the PET closes) */
 	memcpy(w->is + STATE_FLAGS / 8, w->was + STATE_FLAGS / 8, (STATE_FLAGS_END - STATE_FLAGS) / 8);
 	unsigned n = pet_carry_note(&w->carry, w->was, w->is);

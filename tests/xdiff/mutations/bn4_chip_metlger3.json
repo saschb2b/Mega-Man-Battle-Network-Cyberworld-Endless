@@ -1,0 +1,10 @@
+[
+ {
+  "name": "metlger3 with a changed chip record",
+  "spec": "bn4_chip_metlger3",
+  "poke": [
+   "08C0765A:0014"
+  ],
+  "what": "Reduce the gear damage. The Mettaur keeps more HP."
+ }
+]

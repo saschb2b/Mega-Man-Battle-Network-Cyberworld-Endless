@@ -170,7 +170,7 @@ static const XvPair billy_calls[] = {
 };
 static const XvImm billy_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080B9600, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080B9650, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
 	{ 0x080B967A, THUMB_CMP, 2, 0, 0x9, 0xB },   /* another of its family's (its NameID range's) CurAction 9 compared */
@@ -324,7 +324,7 @@ static const XvPair spikey_calls[] = {
 };
 static const XvImm spikey_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080BA53A, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
 	{ 0x080BA5A4, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
 	{ 0x080BA62E, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
@@ -499,7 +499,7 @@ static const XvPair shrimpy_calls[] = {
 };
 static const XvImm shrimpy_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080BA24C, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080BA25A, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
 	{ 0x080BA29A, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
@@ -978,7 +978,7 @@ static const XvPair cirkill_calls[] = {
 };
 static const XvImm cirkill_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AFB8, THUMB_STRB, 0, 1, 0xA, 0xC },   /* collision data +0xa in BN4, +0xc in BN6 */
 	{ 0x080BD1FE, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080BD2A6, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
@@ -1192,7 +1192,7 @@ static const XvPair mettaur_calls[] = {
 };
 static const XvImm mettaur_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080100A0, THUMB_ADDS, 4, 0, 0x2E, 0x9A },   /* its effect: 0x2e in BN4, 0x9a in BN6 (moved) */
 	{ 0x080100D8, THUMB_ADDS, 4, 0, 0x2E, 0x9A },   /* its effect: 0x2e in BN4, 0x9a in BN6 (moved) */
 	{ 0x080B3688, THUMB_CMP, 0, 0, 0x6, 0x8 },   /* its CurAction 6 compared */
@@ -1405,7 +1405,7 @@ static const XvPair melody_calls[] = {
 };
 static const XvImm melody_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080100A0, THUMB_ADDS, 4, 0, 0x2E, 0x9A },   /* its effect: 0x2e in BN4, 0x9a in BN6 (moved) */
 	{ 0x080100D8, THUMB_ADDS, 4, 0, 0x2E, 0x9A },   /* its effect: 0x2e in BN4, 0x9a in BN6 (moved) */
 	{ 0x080B8C4A, THUMB_LDR, 0, 3, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
@@ -1593,7 +1593,7 @@ static const XvPair volgear_calls[] = {
 };
 static const XvImm volgear_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080B6314, THUMB_CMP, 2, 0, 0x9, 0xB },   /* another of its family's (its NameID range's) CurAction 9 compared */
 	{ 0x080B6318, THUMB_CMP, 2, 0, 0xA, 0xC },   /* another of its family's (its NameID range's) CurAction 10 compared */
 	{ 0x080B6342, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */
@@ -1758,7 +1758,7 @@ static const XvPair kilby_calls[] = {
 };
 static const XvImm kilby_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AFB8, THUMB_STRB, 0, 1, 0xA, 0xC },   /* collision data +0xa in BN4, +0xc in BN6 */
 	{ 0x080BC51C, THUMB_CMP, 2, 0, 0x9, 0xB },   /* another of its family's (its NameID range's) CurAction 9 compared */
 	{ 0x080BC532, THUMB_MOVS, 0, 0, 0x9, 0xB },   /* CurAction 9 written */
@@ -1901,9 +1901,9 @@ static const XvPair magtect_calls[] = {
 };
 static const XvImm magtect_imms[] = {
 	{ 0x0800AD40, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD42, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x0800AD94, THUMB_LDRB, 1, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
-	{ 0x0800AD96, THUMB_CMP, 1, 0, 0xA, 0xFF },   /* BN4's panel type 0xa, none in BN6: compared with no type of BN6's */
+	{ 0x0800AD96, THUMB_CMP, 1, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080BEC7A, THUMB_CMP, 1, 0, 0x9, 0xB },   /* another of its family's (its NameID range's) CurAction 9 compared */
 	{ 0x080BECA8, THUMB_MOVS, 0, 0, 0x7, 0x9 },   /* CurAction 7 written */
 	{ 0x080BECBC, THUMB_MOVS, 0, 0, 0x8, 0xA },   /* CurAction 8 written */

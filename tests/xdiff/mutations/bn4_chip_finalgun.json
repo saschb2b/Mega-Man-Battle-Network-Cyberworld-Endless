@@ -1,0 +1,10 @@
+[
+ {
+  "name": "finalgun",
+  "spec": "bn4_chip_finalgun",
+  "poke": [
+   "080CCBA2:2004"
+  ],
+  "what": "Give the clone four shots in place of twelve. GutsMan keeps 1100 HP, the Mettaur 50."
+ }
+]

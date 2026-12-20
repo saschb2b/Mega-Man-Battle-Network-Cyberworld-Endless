@@ -28,12 +28,16 @@ ARRIVE = online.course(
     online.paged(),
     ('do', 'chip 20 F 1; chip 1 A 1; wait 10'),
     ('expect', BEFORE),
+    ('expect', 'bugchain=0'),
     online.paged('beta'),
     ('@beta', 'do', 'chip 411 M 1; chip 1 A 1; wait 10'),
     ('@beta', 'expect', BEFORE_BETA),
     online.into_square(),
     online.into_square('beta'),
     soon('peers~Beta'),
+    ('expect', 'bugchain=1'),
+    ('expect', BEFORE),                       # a loan is never a spare
+    ('@beta', 'expect', 'bugchain=1'),
 )
 # (Alpha at the desk: the clerk's hello paged to his options, "Offer a chip", then Beta, then FireBrn1 F on the spares list)
 OFFER = online.course(
@@ -99,6 +103,7 @@ MANY = {
         ('repeat', 'press A; wait 10', 'tradescreen=none', 6),
         page(),                                    # "Deal! ... is ours once we're home!"
         online.home_again(),
+        ('expect', 'bugchain=0'),
         ('expect', AFTER),                         # home has it, and nothing is left to settle
         ('expect', 'pending=none'),
     )),

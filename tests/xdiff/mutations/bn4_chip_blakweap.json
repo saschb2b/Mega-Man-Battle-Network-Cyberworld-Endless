@@ -1,0 +1,10 @@
+[
+ {
+  "name": "BlakWeap with lower HP bug level",
+  "spec": "bn4_chip_blakweap",
+  "poke": [
+   "080CCA62:2207:2"
+  ],
+  "what": "The moved body's HP bug level changed to 7, ten frames instead of six."
+ }
+]

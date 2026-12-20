@@ -16,6 +16,7 @@
 
 #include "bn6.h"
 #include "bn6_bbs.h"
+#include "bn6_chips.h"
 #include "bn6_navicust.h"
 
 /* The kept data a PET screen writes, one after another in the record: the
@@ -29,6 +30,17 @@ typedef struct { uint32_t at, bytes; } PetCarryRegion;
 #define PET_CARRY_EXT   ((BN6_PACK_EXT_IDS - BN6_PACK_IDS) * BN6_PACK_ENTRY)
 #define PET_CARRY_BYTES (PET_CARRY_MAIN + BN6_NAVICUST_LINE_BYTES + PET_CARRY_EXT + BN6_PACK_SAVE_BYTES)
 extern const PetCarryRegion pet_carry_regions[PET_CARRY_REGIONS];
+
+/* When a NetBattle loan is in a folder, the set of folders that can go
+ * home is the last one without it. This projection is visit-local. */
+typedef struct {
+	uint8_t folders[2 * BN6_FOLDERS * BN6_FOLDER_ENTRIES];
+	uint8_t regular[2], tags[4];
+	bool active;
+} PetFolders;
+
+void pet_folders_project(PetFolders *solo, uint8_t *image, uint32_t offset);
+int pet_folders_reserved(const PetFolders *solo, unsigned id, unsigned code);
 
 #define PET_CARRY_MAGIC 0x54455043u   /* "CPET" */
 

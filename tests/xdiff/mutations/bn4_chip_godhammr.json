@@ -1,0 +1,10 @@
+[
+ {
+  "name": "godhammr with a changed chip record",
+  "spec": "bn4_chip_godhammr",
+  "poke": [
+   "08C07812:0064"
+  ],
+  "what": "Reduce the swing from 250 to 100. Both targets must take the full hit."
+ }
+]

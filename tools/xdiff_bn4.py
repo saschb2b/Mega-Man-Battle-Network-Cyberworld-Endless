@@ -26,7 +26,10 @@ import json
 import os
 import re
 
+from functools import lru_cache
+
 import shards
+from xdiff_bn4_effects import compare_hp
 from xdiff_bn4_opening import CompanionClock, Opening
 from xdiff_bn4_souls import Souls4
 from xdiff_masks import CACHE, NO_PALETTE, NO_PLACE, places
@@ -332,6 +335,9 @@ def moved_families():
             MOVED_FAMILIES.setdefault(int(a, 16), []).append(int(b, 16))
     out = {}
     for fam, numbers in MOVED_FAMILIES.items():
+        # DrkCanon alone moved. Cannon and its upgrades still run BN6's family 0x14.
+        if fam == 0x0B and not chip_units().intersection(numbers):
+            continue
         mine = [n for n in numbers if n in chip_units()] if len(numbers) > 1 else numbers
         out[fam] = (mine or numbers)[0]
     return out
@@ -375,12 +381,15 @@ def bn4_as_bn6(rec, fams, navi_family=None):
 CHIP_RECORDS, CHIP_RECORD_SIZE, CHIP_SUBFAMILY, BN6_CHIPS = {4: 0x197EC, 6: 0x21DA8}, 0x2C, 0x0C, 411
 XREG4_ROW = re.compile(r'\{\s*(\d+),\s*(\d+),\s*XREG_\w+,')
 XREG4_TWIN = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_RECORD,\s*(\d+),\s*0x([0-9A-Fa-f]{2}),')
-XREG4_MOVED = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_(?:MOVED|PA),\s*\d+,\s*0x([0-9A-Fa-f]{2}),')   # (a Program Advance's row too, once it names its unit)
+XREG4_MOVED = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_(?:MOVED|PA|OP),\s*\d+,\s*0x([0-9A-Fa-f]{2}),')   # (a Program Advance's row too, once it names its unit)
 XREG4_MOVED_TWIN = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_MOVED,\s*([1-9]\d*),')
 SUPPORT_STATE4, CHIP_FAMILY = 0x0C, 0x0B   # (BN4's support state, its Navi chips' too: bn4_chips.h; a record's family, +0xB)
 MOVED_FAMILY = {}   # (the run's id of a moved row that names a twin for its family, a Navi chip's: the twin, chip_ids)
 
 TWINS = {}   # (the run's id of a registry row on BN6's code: its twin and subfamily, chip_ids)
+ROW_PARAMS = {}   # (BN4's id of a row on BN6's code whose first parameter the row gives: xreg4_params, chip_ids)
+XREG4_PARAMS = re.compile(r'xreg4_params\[\]\[2\] = \{(.*?)\};', re.S)
+CHIP_PARAM0 = 0x10   # (a record's first parameter: bn6_chips.h BN6_CHIP_PARAMS, BN4's the same place)
 OBJ_ELEMENT4, OBJ_ELEMENT6 = 0x17, 0x0E   # (a fourth-kind object's element: bn4.h BN4_T1_ELEMENT, BN6's BN6_T1_ELEMENT)
 XC4_FIRST_SUPPORT = 0x80   # (src/emu/xchips_bn4.h: a moved BN4 unit's number in BN6's grown support routines, less BN4's subfamily)
 XC4_FIRST_ATTACK = 0xD0    # (... and XC4_FIRST_ATTACK: a moved row's `sub` from here its family's number in BN6's grown attack families)
@@ -389,7 +398,7 @@ XC4_FIRST_ATTACK = 0xD0    # (... and XC4_FIRST_ATTACK: a moved row's `sub` from
 def chip_ids(spec):
     """{BN4's chip id: the run's}: the registry's rows (legit.json's bn4 chip_id, registry), then each pair the spec's folders
     name in the same place (folder4[i], folder6[i]), a chip both games name being BN6's own"""
-    rule = shards.load('legit').get('bn4', {}).get('chip_id')
+    rule = bn4_rules().get('chip_id')
     if not rule:
         return {}
     rows = open(os.path.join(ROOT, rule['registry'])).read()
@@ -406,6 +415,10 @@ def chip_ids(spec):
     # (... and one that names a twin for its family alone: a Navi chip's row, BN6's Navi family: legit.json's bn4 navi_chips)
     MOVED_FAMILY.clear()
     MOVED_FAMILY.update({int(to): int(twin) for to, twin in XREG4_MOVED_TWIN.findall(rows)})
+    # (... and a row on BN6's code whose first parameter is the row's own, where BN6's routine reads it otherwise than BN4's)
+    ROW_PARAMS.clear()
+    m = XREG4_PARAMS.search(rows)
+    ROW_PARAMS.update({int(x): int(v) for x, v in re.findall(r'\{\s*(\d+),\s*(\d+)\s*\}', m.group(1))} if m else {})
     for e4, e6 in zip(spec.get('folder4', []), spec.get('folder6', [])):
         ids[int(e4, 16) & 0x1FF] = int(e6.split(':')[0], 16) if ':' in e6 else int(e6, 16) & 0x1FF
     # (... and the chips a Soul shoots by name, no folder's, its "chips": BN4's id and the run's, WindSoul's WindRack)
@@ -421,7 +434,7 @@ OBJ_SPAWN_R2, BN4_CHIP_KIND4, ELEMENT_FLAGS6 = 0x38, 0x07, 0x080129E0   # (the s
 
 
 def navi_object_types(canon):
-    """{BN4's fourth-kind type: the unit's number} of the objects BN4's moved Navi chips' routines spawn (each routine of
+    """{BN4's fourth-kind type: its units by subfamily} of the objects BN4's moved Navi chips' routines spawn (each routine of
     BN4's support table the common spawner, support_spawners: the type its movs names), read from BN4's ROM once"""
     if canon.navi_types is None:
         table = SUPPORT_TABLES[4][0]
@@ -431,7 +444,7 @@ def navi_object_types(canon):
             a = (w32(table + 4 * sub) & ~1) - 0x08000000
             kind = canon.roms[4][a + 4]   # (push {lr}; push {r0,r1,r2,r5}; movs r0, #kind)
             if sub in support_spawners_all(canon.roms, 4, kind):
-                canon.navi_types[kind] = number
+                canon.navi_types.setdefault(kind, {})[sub] = number
     return canon.navi_types
 
 
@@ -454,7 +467,16 @@ def navi_object_as_bn6(rec, canon):
     """a BN4 Navi chip's object's record (its type one of navi_object_types) as BN6's Navi chip object holds it: its type,
     its element at BN6's place, the spawn's r3 the unit's number where BN4's is its routine's own address (bx r3), and that
     number's copy at BN6's +0x19 (legit.json's bn4 navi_chips)"""
-    number = navi_object_types(canon).get(rec[NODE + OBJ_TYPE])
+    # Type 0x42 and its spawner are shared by six chips' Navis. Select the unit by the chip's own
+    # subfamily before checking r3. Choosing the last registered unit loses the other five.
+    units = navi_object_types(canon).get(rec[NODE + OBJ_TYPE])
+    if not units:
+        return
+    chip4 = rec[NODE + OBJ_SPAWN_CHIP] | rec[NODE + OBJ_SPAWN_CHIP + 1] << 8
+    if chip4 >= 0x200:
+        return
+    sub = canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + CHIP_SUBFAMILY]
+    number = units.get(sub)
     if number is None:
         return
     rec[NODE + OBJ_TYPE] = NAVI_OBJECT6
@@ -464,8 +486,7 @@ def navi_object_as_bn6(rec, canon):
     # into AttackVars +2 (0x0800D50C), BN6's ORs in a flag by its icon element (0x0801271E-0x08012728, its table 0x080129E4:
     # Sword 0x80, Cursor 0x40, Wind 0x20, Break 0x10), its record's icon element BN4's kind's (src/core/xchips_record.c
     # xrec_from_bn4); MetalMan's, a Break chip, 0x10 in BN6. No code of his chip's reads it: his spawner drops r2)
-    chip4 = rec[NODE + OBJ_SPAWN_CHIP] | rec[NODE + OBJ_SPAWN_CHIP + 1] << 8
-    if chip4 < 0x200 and canon.roms.get(4) and canon.roms.get(6):
+    if canon.roms.get(6):
         kind = canon.roms[4][CHIP_RECORDS[4] + chip4 * CHIP_RECORD_SIZE + BN4_CHIP_KIND4]
         icon = 10 if kind == 8 else (0, 1, 2, 3, 10, 4, 5, 10, 6, 7, 8, 9, 10, 11)[kind] if kind < 14 else 10
         table = int.from_bytes(canon.roms[6][ELEMENT_FLAGS6 - 0x08000000:ELEMENT_FLAGS6 - 0x08000000 + 4], 'little')
@@ -476,13 +497,12 @@ def navi_object_as_bn6(rec, canon):
     r3 = int.from_bytes(rec[NODE + OBJ_SPAWN_R3:NODE + OBJ_SPAWN_R3 + 4], 'little')
     table = SUPPORT_TABLES[4][0]
     w32 = lambda a: int.from_bytes(canon.roms[4][a - 0x08000000:a - 0x08000000 + 4], 'little')
-    if any(w32(table + 4 * sub) == r3 for sub, n in canon.navi_units.items() if n == number):
+    if w32(table + 4 * sub) == r3:
         rec[NODE + OBJ_SPAWN_R3:NODE + OBJ_SPAWN_R3 + 4] = number.to_bytes(4, 'little')
         if rec[NODE + OBJ_NAVI_SUB6] == 0:
             rec[NODE + OBJ_NAVI_SUB6] = number
-    chip = rec[NODE + OBJ_SPAWN_CHIP] | rec[NODE + OBJ_SPAWN_CHIP + 1] << 8
-    if chip in canon.chips and canon.chips[chip] in MOVED_FAMILY:
-        rec[NODE + OBJ_SPAWN_CHIP:NODE + OBJ_SPAWN_CHIP + 2] = canon.chips[chip].to_bytes(2, 'little')
+    if chip4 in canon.chips and canon.chips[chip4] in MOVED_FAMILY:
+        rec[NODE + OBJ_SPAWN_CHIP:NODE + OBJ_SPAWN_CHIP + 2] = canon.chips[chip4].to_bytes(2, 'little')
 
 
 def navi_family(o, canon):
@@ -529,13 +549,18 @@ def megaman_chip_as_bn6(ai, canon):
         for aat, rat, n in rule.get('record', ()) if to < BN6_CHIPS else ():
             if ai[aat:aat + n] == roms[4][r4 + rat:r4 + rat + n]:
                 ai[aat:aat + n] = roms[6][r6 + rat:r6 + rat + n]
+        # (a row on BN6's code whose first parameter the registry gives, xreg4_params: BlakBarr's barrier's kind, BN4's 3
+        # through its own table and BN6's 6 read as it is. Only that byte, only where BN4's copy is its record's own)
+        for aat, rat, n in rule.get('record', ()) if chip in ROW_PARAMS and to >= BN6_CHIPS else ():
+            if rat == CHIP_PARAM0 and ai[aat] == roms[4][r4 + rat]:
+                ai[aat] = ROW_PARAMS[chip]
         ai[at:at + 2] = to.to_bytes(2, 'little')
     return ai
 
 
 # A support chip's object read in BN6's terms (legit.json's bn4 support_objects): what its spawn copies of the caller's
 # registers, each checked in both ROMs before it is read so (support_spawners), never assumed
-SUPPORT_TABLES = {4: (0x080220E0, 0x4D, 0x08003344, 0x08003F78), 6: (0x0802CCB4, 0x27, 0x080033AC, 0x080042C8)}
+SUPPORT_TABLES = {4: (0x080220E0, 0x4E, 0x08003344, 0x08003F78), 6: (0x0802CCB4, 0x27, 0x080033AC, 0x080042C8)}
 SUPPORT_SPAWNERS = {}
 OBJ_SPAWN_R4, OBJ_SPAWN_R6, OBJ_SPAWN_CHIP, OBJ_SPAWN_R3 = 0x04, 0x2C, 0x30, 0x3C
 
@@ -611,6 +636,10 @@ def support_object_as_bn6(rec, canon):
     for at, rat, n in ((OBJ_SPAWN_R4, 0x10, 4), (OBJ_SPAWN_R6, 0x1A, 2), (OBJ_SPAWN_R6 + 2, 0x0A, 1)) if to < BN6_CHIPS else ():
         if rec[NODE + at:NODE + at + n] == roms[4][r4 + rat:r4 + rat + n]:
             rec[NODE + at:NODE + at + n] = roms[6][r6 + rat:r6 + rat + n]
+    # (a row on BN6's code whose first parameter the registry gives, xreg4_params: the spawn's copy of it, +4's first byte,
+    # only where BN4's is its record's own)
+    if chip in ROW_PARAMS and to >= BN6_CHIPS and rec[NODE + OBJ_SPAWN_R4] == roms[4][r4 + CHIP_PARAM0]:
+        rec[NODE + OBJ_SPAWN_R4] = ROW_PARAMS[chip]
 
 
 ELEMENT_OBJECTS = {}
@@ -677,8 +706,14 @@ def navi_spawn_word_sprite_as_bn6(rec, canon):
         rec[NODE + 5] = copies[0][1]
 
 
+@lru_cache(maxsize=1)
+def bn4_rules():
+    """Deserialize the read-only rules once, even when comparing every sound on every frame."""
+    return shards.load('legit').get('bn4', {})
+
+
 def bn4_rule(name):
-    return shards.load('legit').get('bn4', {}).get(name) or {}
+    return bn4_rules().get(name) or {}
 
 
 WAIT_UNIT = re.compile(r'\{ XCHIP_MISC, 0x[0-9A-Fa-f]{2}, 0x([0-9A-Fa-f]{2}), .*, 0, 0, 0x[0-9A-Fa-f]{2} \},')
@@ -813,7 +848,7 @@ BN4_TIMERS_IDLE, BN6_TIMERS_IDLE = (0x3C0, 0x80BE), (0, 0x708)
 # holds BN6's numbers for them (tools/xchiprecipe_bn4.py TABLES' bytes). And BN4's set type's timer: BN4_SET_PANEL_TYPE gives
 # +0x12 0xBE, which BN4's panel step (BN4_PANEL_STEP) counts on a holding panel (0xA) alone, as it counts 0x80BE nowhere: on
 # any other type both are BN4's idle, BN6's 0x708 (BN6_PANEL_TIMER, written every frame on most types)
-PANEL_TYPES4 = {9: 5, 0xB: 16, 8: 0xD}
+PANEL_TYPES4 = {9: 5, 0xB: 16, 8: 0xD, 0xA: 17}
 # ... and BN4's lava, 8 (0x11010's word, BN5's lava's), the engine's XPANEL_LAVA 0xD (BN5's lava as src/emu/xpanels.c runs it):
 # BN4 counts its 960 frames at its +0xE (the trace's +0x10, BN4_PANEL_STEP), BN6's engine at +0x12 (BN6_PANEL_TIMER, xpanels.c
 # MADE_FRAMES), its +0x10 0
@@ -851,10 +886,18 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
             out[PANEL_FLAGS] = out[PANEL_FLAGS] & 0xF0 | PANEL_TYPES4[t]
     out[PANEL_BLINK_TYPE] = PANEL_TYPES4.get(out[PANEL_BLINK_TYPE], out[PANEL_BLINK_TYPE])
     timers = u16(out, PANEL_SIDE_TIMER), u16(out, PANEL_TIMER)
-    if t == BN4_PANEL_LAVA and timers[1] == BN4_TIMERS_IDLE[1]:
+    # Holding panels count down the timer at +0x12 in both engines. The unused lava timer stays idle.
+    if t == BN4_PANEL_HOLDING and timers[0] == BN4_TIMERS_IDLE[0]:
+        out[PANEL_SIDE_TIMER:PANEL_SIDE_TIMER + 2] = BN6_TIMERS_IDLE[0].to_bytes(2, 'little')
+        return out
+    if t == BN4_PANEL_LAVA and timers[1] in (BN4_TIMERS_IDLE[1], BN4_SET_TIMER):
         out[PANEL_SIDE_TIMER:PANEL_SIDE_TIMER + 2] = (0).to_bytes(2, 'little')
         out[PANEL_TIMER:PANEL_TIMER + 2] = timers[0].to_bytes(2, 'little')
         return out
+    # At zero the holding panel turns plain (0x08009834). BN4 leaves the spent timer at zero on plain
+    # panels. BN6 restores its idle timer as it changes the type (0x0800C472).
+    if t == 2 and timers == (BN4_TIMERS_IDLE[0], 0):
+        timers = BN4_TIMERS_IDLE
     if timers == (BN4_TIMERS_IDLE[0], BN4_SET_TIMER) and t != BN4_PANEL_HOLDING:
         timers = BN4_TIMERS_IDLE
     if timers == BN4_TIMERS_IDLE:
@@ -1174,7 +1217,7 @@ def bn4_sounds():
     a BN4 sound not there is compared as its own number, by the state's clock. A row naming "foes" (a moved Navi's copy of
     a number another row pairs otherwise: ThunderMan's 0xAD, the thunder's launch's in BN4's own code) holds only in a battle
     of one of them, over the other"""
-    rows = [r for r in shards.load('legit').get('bn4', {}).get('sounds', []) if 'bn4' in r]
+    rows = [r for r in bn4_rules().get('sounds', []) if 'bn4' in r]
     # (... and a row naming "chips", BN4's ids: a chip unit's copy of a number another row pairs otherwise, Thunder's ball's
     # 0xAD, in the specs whose folder holds one of them alone, over the others)
     # (a row naming "navi_chips", a moved Navi chip's own Navi's sound: in a spec whose folder plays such a chip, over the rest)
@@ -1193,7 +1236,7 @@ def bn4_sounds_called():
     events give them): {(BN4's sound, a caller): (BN6's, its clock)}, held over bn4_sounds' where one of those calls played it
     (ColdMan's ice cube's break's 0x95, a copy in the pool, where BN4's panel crack plays the same number as BN6's own 0x97),
     a row with "foes" in a battle of one of them alone"""
-    rows = [r for r in shards.load('legit').get('bn4', {}).get('sounds', []) if 'bn4' in r and 'callers' in r]
+    rows = [r for r in bn4_rules().get('sounds', []) if 'bn4' in r and 'callers' in r]
     return {(int(r['bn4'], 0), int(c, 0)): (int(r['bn6'], 0), r.get('clock', 'state')) for r in rows for c in r['callers']
             if 'foes' not in r or SPEC_FOES & {int(x, 0) for x in r['foes']}}
 
@@ -1201,7 +1244,7 @@ def bn4_sounds_called():
 def bn6_sounds_alone():
     """legit.json's bn4 sounds, the rows of BN6's alone (no "bn4"): a sound BN6's engine plays where BN4's twin routine plays
     none, each for the specs of its subject alone ("subject": "megaman", a chip's spec: SPEC_SUBJECT)"""
-    rows = shards.load('legit').get('bn4', {}).get('sounds', [])
+    rows = bn4_rules().get('sounds', [])
     return {int(r['bn6'], 0) for r in rows if 'bn4' not in r and r.get('subject') in SPEC_SUBJECT}
 
 
@@ -1224,6 +1267,15 @@ def sounds_diff(fa, fb, fbt, t):
     timer_a = sorted(b for b, c in pairs if c == 'timer')
     alone = bn6_sounds_alone()
     state_b = sorted(s for _, s in fb.fr['sounds'] if s not in timer6 and s not in alone)
+    # GodHammr strikes Billy and its user one frame apart. The obstacle
+    # hit runs in both engines, but Gregar's sound 0x85 (priority 128)
+    # shares player 21 with the preceding 0x6D (160). Compare the call
+    # only on this exact overlap, including both callers and the player.
+    if (0xD7 in SPEC_CHIPS and 0x85 in state_a and 0x85 not in state_b and
+            fa.fr['sound_callers'].get(0xC8) == [0x08013F5B] and
+            fb.fr['sound_callers'].get(0x85) == [0x0801B3B3] and
+            fbt and (21, 0x6D) in fbt.fr['sounds']):
+        state_b = sorted(state_b + [0x85])
     timer_b = sorted(s for _, s in (fbt.fr['sounds'] if fbt else ()) if s in timer6)
     return None if (state_a, timer_a) == (state_b, timer_b) else (state_a + timer_a, state_b + timer_b)
 
@@ -1690,6 +1742,42 @@ def synchro_aura(d, fa, fb):
     return AURA_LEFTOVER[0] <= d.off <= AURA_LEFTOVER[1] or SPRITE['T1'] <= d.off < SIZE['T1'] - NODE
 
 
+def blind_mark_as_bn6(rec, a, fa, b, fb):
+    """BN4's native blindness icon as BN6 draws it. Require reciprocal host pointers, a live timer
+    on the same actor and the native graphics in each game. Keep the timer and animation compared."""
+    if a.o8(4) != 1 or b.o8(4) != 1:
+        return
+    rule = bn4_rule('blind_mark')
+    if not rule:
+        return
+    hosts = []
+    for mark, frame, offset in ((a, fa, 0x70), (b, fb, 0x4C)):
+        # The BN4 trace already puts the blindness count at BN6_COLL_BLIND and the mark at +0x4C.
+        host = next((o for o in frame.fr['objs'] if o.kind == 'T1' and o.coll and
+                     u32(o.coll, 0x4C) == mark.addr and o.o32(0x54) + offset == mark.o32(0x64)), None)
+        if host is None or not u16(host.coll, 0x20):
+            return
+        hosts.append(host)
+        native = rule[f'bn{frame.game}']
+        if mark.o32(0x60) != int(native['table'], 0) or mark.o32(0x98) != int(native['sprite'], 0):
+            return
+    if hosts[0].role != hosts[1].role or a.o16(0x12) or b.o16(0x12) != hosts[1].o16(0x12):
+        return
+    # BN4 keeps the height separately. BN6 includes it in the sprite position.
+    rec[NODE + 0x12:NODE + 0x14] = b.o16(0x12).to_bytes(2, 'little')
+    rec[NODE + 0x8E:NODE + 0x90] = ((a.o16(0x8E) + a.o16(0x3E)) & 0xFFFF).to_bytes(2, 'little')
+    rec[NODE + 0x3E:NODE + 0x40] = bytes(2)
+    for off in (0x60, 0x64):
+        rec[NODE + off:NODE + off + 4] = b.o32(off).to_bytes(4, 'little')
+    for off in (0x98, 0x9C, 0xA0, 0xA4):
+        # The frame data at +0xA0 follows another 0x40 bytes in BN6. Compare every frame offset.
+        pointer = b.o32(0x98) + a.o32(off) - a.o32(0x98) + (0x40 if off == 0xA0 else 0)
+        rec[NODE + off:NODE + off + 4] = (pointer & 0xFFFFFFFF).to_bytes(4, 'little')
+    # Both records now hold BN6 addresses. Compare them byte for byte instead of interpreting them
+    # a second time, under BN4's memory layout on the left.
+    return tuple(NODE + off for off in (0x60, 0x64, 0x98, 0x9C, 0xA0, 0xA4))
+
+
 def frame_diffs(fa, fb, fbt=None):
     """each difference of one frame: the objects by role, the RNG words, the songs, the run order, the panels"""
     t, out = fa.fr['t'], []
@@ -1703,6 +1791,9 @@ def frame_diffs(fa, fb, fbt=None):
         fams = getattr(fa.canon, 'fams', None) if fb.game == 6 else None
         na = named(fa.canon, fa.game, oa, fams, fa.fr.get('reserved', ()), fa.fr.get('blinked', ()))
         nb = named(fb.canon, fb.game, ob)
+        mark = ()
+        if fb.game == 6 and oa.kind == ob.kind == 'T4' and oa.o8(OBJ_TYPE) == ob.o8(OBJ_TYPE) == 6:
+            mark = blind_mark_as_bn6(na, oa, fa, ob, fb) or ()
         found = []
         # (a sprite state that is the slot's last occupant's in either game, its object spawned and no sprite set up since:
         # no state of the object's, compared from its sprite's set-up on, as xdiff_snap.obj_cells reads BN5's: leftovers)
@@ -1713,7 +1804,7 @@ def frame_diffs(fa, fb, fbt=None):
             na, nb = na[:SPRITE[oa.kind] + NODE], nb[:SPRITE[oa.kind] + NODE]
         # (its +8 word read as bytes: its state, CurAction and two sub-states, never a pointer, which KendoMan's 04 0D 10 08 looks
         # like, an address in a block BN4's ROM moved: kendoman_v1 at t998)
-        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8, (NODE + 8,))
+        found += [(p, off - NODE, a, b) for p, off, a, b in cells(fa, fb, 'obj', na, nb, 8, (NODE + 8, *mark))
                   # (a support object's +0x3C read as BN6's spawner's address, support_object_as_bn6: the same number)
                   if not (off - NODE == OBJ_SPAWN_R3 and oa.kind == 'T4' and isinstance(a, tuple) and isinstance(b, tuple)
                           and a[1:] == b[1:] and a[1] in getattr(fa.canon, 'spawner_read', ()))]
@@ -1931,7 +2022,7 @@ def alignments(spec):
     into BN6's copy before the spec's own pokes (so a mutation's of the same place is the one that stands). BN6's opening a
     frame longer is its first blink step's (BN6_APPEAR_BLINK_FIRST), the appear queue's first object's: the queue blinks its
     objects one after another, so a spec of more than one foe is refused rather than aligned wrong"""
-    rows = shards.load('legit').get('bn4', {}).get('align', [])
+    rows = bn4_rules().get('align', [])
     if not rows:
         return []
     foes = [x for x in spec.get('foes', '').split(',') if x]
@@ -1952,7 +2043,7 @@ def alignments(spec):
 
 def bn4_allowed():
     """legit.json's bn4 allowed differences (each with its reason and both games' code)"""
-    return shards.load('legit').get('bn4', {}).get('allowed', [])
+    return bn4_rules().get('allowed', [])
 
 
 def allowed_bit(d, fam):
@@ -2284,6 +2375,8 @@ def compare(spec, ta, tb, canon, show=6):
         sounds_played(tb)
     # (allowed_lag: BN6's whole battle, every record of it, against BN4's of `lag` fight frames before)
     lag = allowed_lag(spec) if against else 0
+    if against and "effect_hp" in spec:
+        return compare_hp(spec, ta, tb, lag, MEGAMAN_ID)
     SPEC_SUBJECT.clear()
     SPEC_SUBJECT.update({spec['subject']} if spec.get('subject') else ())
     SPEC_NAVI_CHIPS.clear()
@@ -2322,13 +2415,21 @@ def compare(spec, ta, tb, canon, show=6):
                 if o.role in his:
                     own = copy.copy(his[o.role])
                     own.coll = o.coll
+                    hp_bug = frb.get('player') and frb['player'][0x18]   # BN6's battle NaviStats, HP drain active
                     # (his keys, AI data +0x22 to +0x31: the key update's of the battle's frame, BN4 0x0800BA78 and BN6
                     # 0x08012DFC, run whatever his state; the input stopped at the battle's end, the last foe's deletion, on
                     # that frame: bn4_chip_bighamr3 t55, BN6_KEYS_VALID cleared)
                     if own.ai is not None and o.ai is not None:
                         own.ai = own.ai[:AI_KEYS[0]] + o.ai[AI_KEYS[0]:AI_KEYS[1]] + own.ai[AI_KEYS[1]:]
+                        # BN6_AI_HP_BUG counts every unpaused frame in BN6's 0x08010230 as BN4's 0x0800C164
+                        # does, even while the support routine holds his own state for an extra frame.
+                        if hp_bug:
+                            own.ai = own.ai[:9] + o.ai[9:10] + own.ai[10:]
                     # (his visible bit, the blink's: the status routines' by the collision data's timer, the battle's frame's)
                     own.rec = bytearray(own.rec)
+                    # Current HP is changed on that same frame by the HP bug, BN6_T1_HP.
+                    if hp_bug:
+                        own.rec[NODE + 0x24:NODE + 0x26] = o.rec[NODE + 0x24:NODE + 0x26]
                     own.rec[NODE] = (own.rec[NODE] & ~OBJ_VISIBLE) | (o.rec[NODE] & OBJ_VISIBLE)
                     # (his sprite's screen place, the camera's offset over his place: the battle's frame's while his place
                     # is the same in both frames, the camera's shake the battle's clock; a move of his own still his clock's)
@@ -2447,7 +2548,7 @@ def compare(spec, ta, tb, canon, show=6):
 def rng_twins():
     """legit.json's bn4 rng twins as the spec's twin= items (src/dev/xdiff_spec.c): each BN6's and BN4's bytes the same over
     its length but where both hold a BL (each to its own game's routine), checked against both ROMs (.build/xdiff/rom)"""
-    rows = shards.load('legit').get('bn4', {}).get('rng_twins', [])
+    rows = bn4_rules().get('rng_twins', [])
     roms = {g: open(os.path.join(ROOT, '.build', 'xdiff', 'rom', f'bn{g}.gba'), 'rb').read() for g in (4, 6)} if rows else {}
     items = []
     for t in rows:
@@ -2565,7 +2666,7 @@ def opening_skips(ta, tb):
     opening_draws): KEY:N, BN4's first N of the key with no twin of BN6's, N exactly BN4's draws of it in the two frames BN6's
     opening has no twin of (twinless_draws); [] none, the rule not in legit.json, or a key whose gap is not those draws (a
     draw of BN6's dropped or added: the spec runs as it is and fails where the family's state parts)"""
-    if not shards.load('legit').get('bn4', {}).get('opening_draws'):
+    if not bn4_rules().get('opening_draws'):
         return []
     out = []
     for k, (n4, n6) in sorted((opening_draws(ta, tb) or {}).items()):
@@ -2632,7 +2733,7 @@ def one(name, spec, a, canon, run_xdiff, work):
         canon.roms = {4: rom4b, 6: rom6b}
         canon.chips = chip_ids(spec)   # (legit.json's bn4 chip_id: megaman_chip_as_bn6)
         canon.spawner_read = set()
-        canon.chip_rule = shards.load('legit').get('bn4', {}).get('chip_id')
+        canon.chip_rule = bn4_rules().get('chip_id')
         if canon.chip_rule:
             rule = canon.chip_rule
             canon.chip_rule = dict({k: [int(x, 0) for x in rule[k]] for k in ('places', 'subfamily')},

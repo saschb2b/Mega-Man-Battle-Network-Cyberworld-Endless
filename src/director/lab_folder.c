@@ -16,6 +16,9 @@
 #include "emu.h"
 #include "flags.h"
 #include "lab_battle.h"
+#include "lab_state.h"
+#include "library_pages.h"
+#include "xchips_registry.h"
 #include "meta.h"
 #include "save.h"
 
@@ -27,6 +30,7 @@
 
 static struct {
 	ArchiveFolder *arena;
+	bool real_op;        /* edits go to the Lab visit only */
 	bool on, seen;       /* under way; BN6's editor has been up */
 	int t, since, held;  /* frames since it began, since the last key pressed for the player, and that key's frames left */
 	uint32_t key;        /* ... the key */
@@ -50,15 +54,15 @@ static uint32_t folder_at(void) {
 	return data >= BN6_EWRAM && data < BN6_EWRAM_END ? data : 0;
 }
 
-bool lab_folder_used(void) { return profile.lab_folder_on && profile.lab_folder[0]; }
-
-void lab_folder_into_game(void) {
+void lab_folder_into_game(bool real_op) {
+	const uint16_t *folder = real_op && LS.operator_folder[0] ? LS.operator_folder : profile.lab_folder;
+	if (!profile.lab_folder_on || !folder[0]) return;
 	uint32_t data = folder_at();
-	if (!data || !profile.lab_folder[0]) return;
+	if (!data) return;
 	int other = 0;
 	for (uint32_t i = 0; i < BN6_FOLDER_ENTRIES; ++i) {
-		const uint8_t b[2] = { (uint8_t)profile.lab_folder[i], (uint8_t)(profile.lab_folder[i] >> 8) };
-		other += emu_read16(data + 2 * i) != profile.lab_folder[i];
+		const uint8_t b[2] = { (uint8_t)folder[i], (uint8_t)(folder[i] >> 8) };
+		other += emu_read16(data + 2 * i) != folder[i];
 		emu_write(data + 2 * i, b, sizeof b);
 	}
 	own_folder_chips();
@@ -71,20 +75,27 @@ static void pack_fill(void) {
 	uint32_t marks = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIP_MARKS);
 	for (int id = 1; id < PACK_CHIPS; ++id) {
 		bool held = meta_library_has(id) || (id < BN6_FLAG_LIBRARY_IDS && flag_get(BN6_FLAG_LIBRARY + id));
-		const uint8_t *rec = held ? chips_record(id) : NULL;
-		uint32_t at = rec && pack_listed(id) ? pack_entry(id) : 0;
+		/* Allow permanent acquisitions in the Lab. The three operator
+		 * orders are available only in the Real-Op editor. */
+		const XChipReg4 *row = xreg4_at(id);
+		if (row && row->how == XREG_OP) held = F.real_op;
+		else if (row && !library_plays(id)) held = false;
+		const uint8_t *rec = held && (row || pack_listed(id)) ? chips_record(id) : NULL;
+		uint32_t at = rec ? pack_entry(id) : 0;
 		if (!at) continue;
 		for (uint32_t k = 0; k < 4; ++k)
 			if (rec[BN6_CHIP_CODES + k] != 0xFF && emu_read8(at + k) < SPARES) emu_write8(at + k, SPARES);
-		if (marks >= BN6_EWRAM && marks < BN6_EWRAM_END) emu_write8(marks + (uint32_t)id, (uint8_t)(emu_read8(BN6_CHIP_KEYS + (uint32_t)id) ^ BN6_CHIP_KEY_XOR));
+		/* Both marks and keys stop at 511. The wider pack uses neither. */
+		if (id < BN6_PACK_EXT_IDS && marks >= BN6_EWRAM && marks < BN6_EWRAM_END)
+			emu_write8(marks + (uint32_t)id, (uint8_t)(emu_read8(BN6_CHIP_KEYS + (uint32_t)id) ^ BN6_CHIP_KEY_XOR));
 	}
 }
 
-bool lab_folder_edit(void) {
+bool lab_folder_edit(bool real_op) {
 	if (F.on || !lab_battle_keep()) return false;
-	F = (__typeof__(F)){ .on = true, .since = KEY_GAP };
+	F = (__typeof__(F)){ .real_op = real_op, .on = true, .since = KEY_GAP };
 	/* (the Lab's folder where one is made; else the one MegaMan holds, the Lab's to begin from) */
-	lab_folder_into_game();
+	lab_folder_into_game(real_op);
 	pack_fill();
 	return true;
 }
@@ -106,8 +117,9 @@ static void end(bool kept) {
 		star_records(chips_all_star());
 		F.arena = NULL;
 	} else if (kept && data) {
-		for (uint32_t i = 0; i < BN6_FOLDER_ENTRIES; ++i) profile.lab_folder[i] = emu_read16(data + 2 * i);
-		profile_save();
+		uint16_t *folder = F.real_op ? LS.operator_folder : profile.lab_folder;
+		for (uint32_t i = 0; i < BN6_FOLDER_ENTRIES; ++i) folder[i] = emu_read16(data + 2 * i);
+		if (!F.real_op) profile_save();
 	}
 	F.on = false;
 	lab_battle_put(kept ? "the Lab's folder kept" : "BN6's folder editor not reached, nothing kept");

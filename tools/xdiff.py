@@ -128,7 +128,9 @@ ROM_BASE = ROM_RANGE[0]
 def find_roms(need_bn5=True):
     rom = os.path.join(WORK, 'rom')
     os.makedirs(rom, exist_ok=True)
-    base = SHA1 if need_bn5 else {'bn6.gba': SHA1['bn6.gba']}
+    # A BN4 comparison still runs Gregar with the DS units installed.
+    # Only the separate Team Colonel reference is optional in this case.
+    base = SHA1 if need_bn5 else {k: v for k, v in SHA1.items() if k != 'bn5.gba'}
     want = {k: v for k, v in base.items() if not os.path.exists(os.path.join(rom, k))}
     maybe = {k: v for k, v in SHA1_BN4.items() if not os.path.exists(os.path.join(rom, k))}   # (copied where found, asked by no spec but BN4's)
     for name in sorted(os.listdir(ROM_DIR)) if want or maybe else []:
@@ -362,6 +364,8 @@ def story(trace, canon, upto=None):
 MEGAMAN_READS = {
     'action': lambda o, ai, p: o.o8(OBJ_ACTION),
     'hp': lambda o, ai, p: o.o16(0x24),
+    'speed': lambda o, ai, p: p[PLAYER_NAVI + 2] if p else None,   # BN6_NS_SPEED
+    'charge': lambda o, ai, p: p[PLAYER_NAVI + 3] if p else None,   # BN6_NS_CHARGE
     'chip': lambda o, ai, p: o.o16(OBJ_CHIP),   # (the chip he uses next: a Program Advance's id once formed)
     'form': lambda o, ai, p: p[PLAYER_NAVI + NAVI_FORM] if p else None,
     'mood': lambda o, ai, p: p[PLAYER_NAVI + 0x0E] if p else None,

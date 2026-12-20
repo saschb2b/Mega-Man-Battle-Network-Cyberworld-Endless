@@ -124,7 +124,7 @@ static bool keep(void) {
 }
 
 /* The battle begun: the game and the director kept first */
-static bool begin(void) {
+static bool begin(bool real_op) {
 	if (!keep()) return false;
 	/* (a Virus Battler's round: BN6's record as it stands, the profile's card in the game for its VIRUS LIST; MegaMan
 	 * off the field, his place the first virus placed, so no blow is watched and the record pays nothing of its own) */
@@ -134,7 +134,7 @@ static bool begin(void) {
 		return true;
 	}
 	/* (with the Lab's own folder where the profile has it so: lab_folder.h) */
-	if (lab_folder_used()) lab_folder_into_game();
+	lab_folder_into_game(real_op);
 	encounter_backdrop = L.ask_backdrop;
 	if (L.painted) {
 		for (uint32_t k = 0; k < BN6_FIELD_SIZE; ++k) L.was[k] = emu_read8(LAB_FIELD_AT + k);
@@ -242,7 +242,7 @@ void lab_battle_show(const Encounter *e, int backdrop, bool bare) {
 	L.show = L.post = true;
 	L.bare = bare;
 	L.due = false;
-	if (!begin()) L.show = false;
+	if (!begin(false)) L.show = false;
 }
 
 void lab_battle_go(bool real_op) {
@@ -255,7 +255,7 @@ void lab_battle_go(bool real_op) {
 		put_back(&a, &b);
 		L.held = L.show = L.due = false;
 		op_battle_arm(true, false, true);
-		if (!begin()) op_battle_arm(false, false, false);
+		if (!begin(true)) op_battle_arm(false, false, false);
 		if (emu_debug_on()) fprintf(stderr, "lab: Real-Op test battle launched, background %d\n", encounter_backdrop);
 		return;
 	}
@@ -303,7 +303,7 @@ bool lab_battle_frame(void) {
 	if (lab_folder_frame()) return true;
 	if (L.due) {
 		L.due = false;
-		if (!D.lab && begin()) return true;
+		if (!D.lab && begin(false)) return true;
 	}
 	if (!D.lab) return false;
 	if (L.held) return true;

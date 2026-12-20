@@ -1,0 +1,10 @@
+{
+ "bn4": "0xa0",
+ "bn6": "0x209",
+ "clock": "state",
+ "chips": [
+  "0x131"
+ ],
+ "what": "SignlRed sound 0xa0",
+ "why": "Played at 080DD636. The song is copied into Gregar's slot 0x209 when installing the unit."
+}
