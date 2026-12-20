@@ -11,6 +11,7 @@ sources:
   - { id: android, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/GameActivity.java", title: "Android chooser launched by shareReplay" }
   - { id: provider, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/ReplayProvider.java", title: "Single movie read grant and attachment metadata" }
   - { id: manifest, resource: "android/app/src/main/AndroidManifest.xml", title: "Private provider and per-build authority" }
+  - { id: aac, resource: "src/emu/clip_aac.c", title: "Android MediaCodec, stereo packets and encoder delay" }
   - { id: mov, resource: "src/emu/clip_mov.c", title: "QuickTime tracks and their shared clock" }
 ---
 
@@ -67,11 +68,22 @@ to the sound, even when its picture is skipped. The playback core runs
 at the GBA's pace. Its two channels go straight to the movie at 32 kHz,
 independent of the device volume and the live audio buffer. [^video]
 
-The QuickTime file pairs each H.264 picture with its 16-bit stereo PCM
-samples. Their count sets the picture's duration, so rounding the GBA's
-frame rate cannot accumulate drift. The writer streams both tracks and
-keeps only the index in memory until the file closes. The handheld needs
-no separate encoder. [^mov]
+The number of stereo samples from the core sets each H.264 picture's
+duration, so rounding the GBA's frame rate cannot accumulate drift. The
+QuickTime writer streams both tracks and keeps their indexes in memory
+until the file closes. PortMaster and desktop builds store 16-bit stereo
+PCM beside each picture. [^mov]
+
+On Android, MediaCodec encodes the sound as stereo AAC-LC at 96 kb/s
+during export. The writer indexes each packet of 1,024 samples separately.
+It pads the last packet with silence and uses a QuickTime edit list to
+play just the original interval. It uses the encoder's reported delay
+when available. Android's software encoder can omit it, so the default
+is the two packets measured on Android 14. [^aac] [^mov]
+
+If the encoder cannot start, the same export uses PCM. If an export fails
+while rendering, **Retry save** uses PCM for that battle. Cancelling a
+save leaves compression available on the next attempt. [^aac] [^clip]
 
 ## Sharing a saved movie on Android
 
