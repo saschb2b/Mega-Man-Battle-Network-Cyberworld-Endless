@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-20
+* **Update**: project/youtube.md (0.29.0's trailer made unlisted ahead of its release, its row and note).
 * **Update**: GUIDE.md (describe New 3DS crew battles and leading at a guardian), online/shared-dive.md (keep PSP offline and explain when the whole party fights on separate fields).
 * **Update**: engine/ui.md (the area name between the route traces, the signal of an unidentified guardian and the corner save confirmation).
 * **Create**: world/level-design/comp-floors.md (ElecTower, Meteor, Panel and Dracky drawn with their own panels and joins), code/net-and-map.md (the Comp floor reader and drawing).
