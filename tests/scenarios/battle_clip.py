@@ -17,28 +17,38 @@ FIGHT = [
 SAVE = [
     ('expect', 'clip=ready'),
     ('expect', 'clipframes>=1'),
-    ('do', 'shot; press SELECT'),
+    ('clip', 'none'),
+    ('do', 'shot; hold SELECT 1'),
     ('expect', 'clip=saving'),
-    ('do', 'wait 4; shot; press B'),
+    ('do', 'wait 3; shot; press B'),
     ('expect', 'clip=ready'),
+    ('clip', 'none'),
     ('do', 'press SELECT'),
     ('until', 'clip=saved|clip=retry', 1800),
     ('expect', 'clip=saved'),
     ('do', 'shot; press SELECT'),
     ('expect', 'clip=saved'),
 ]
-WIN = ARRIVE + [('do', 'foes 01@52')] + FIGHT + [
+WON = ARRIVE + [('do', 'foes 01@52')] + FIGHT + [
     ('until', 'phase=results', 1200),
     ('do', 'wait 100'),
     ('expect', 'result=won'),
     ('keep', 'viruses battles reward'),
-] + SAVE + [
+]
+BACK = [
     ('same', 'viruses battles reward'),
     ('repeat', 'press A; wait 20', 'lastbattle=won', 40),
     ('expect', 'clip=none'),
     ('expect', 'viruses=1'),
     ('expect', 'battles=1'),
 ]
+WIN = WON + SAVE + [('clip', 'win')] + BACK
+NO_FOLDER = WON + [
+    ('do', 'press SELECT'),
+    ('expect', 'clip=retry'),
+    ('do', 'press SELECT'),
+    ('expect', 'clip=retry'),
+] + BACK
 LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
     ('until', 'doing=gameover|scene=title', 3000),
     ('repeat', 'press A; wait 60', 'scene=title', 30),
@@ -46,6 +56,7 @@ LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
     ('expect', 'page=result'),
     ('expect', 'ended=deleted'),
 ] + SAVE + [
+    ('clip', 'loss'),
     ('expect', 'page=result'),
     ('expect', 'ended=deleted'),
     ('repeat', 'press A; wait 40', 'page=records'),
@@ -55,4 +66,9 @@ LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
 MANY = {
     'win': dict(START=START, STEPS=WIN),
     'loss': dict(START=START, STEPS=LOSS),
+    'blocked': dict(START=START, FILES={'replays': 'in the way'}, STEPS=NO_FOLDER),
+    'threaded': dict(START='CYBERWORLD_EMU_THREAD=1 ' + START, NEEDS=['bn5', 'bn4'], STEPS=WIN),
+    'guardian': dict(START='CYBERWORLD_AUTOPILOT=1 --pad xbox --scene emu --seed 3 --run-depth 3 --guardian 1 --dev fragile,quiet',
+                     STEPS=[('until', 'scene=title', 12000), ('expect', 'ended=deleted'),
+                            ('do', 'wait 35; press PAD.dpup')] + SAVE + [('clip', 'loss')]),
 }

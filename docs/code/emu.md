@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
 
 | Path | Contents |
 | --- | --- |
+| `src/emu/battle_clip.c`, `battle_tape.c`, `battle_tape.h`, `clip_gif.c`, `clip_gif.h` | [Save a battle clip](../engine/emulation/battle-clips.md) from the result. The opening snapshot, keys and hook effects stay in memory. A spare core renders the GIF on request. |
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |

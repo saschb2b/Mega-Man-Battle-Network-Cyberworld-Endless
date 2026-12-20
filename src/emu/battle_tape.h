@@ -19,8 +19,8 @@ struct mCore *tape_source(void);
 void tape_begin(struct mCore *core);
 unsigned tape_finish(void);
 void tape_drop(void);
-/* After restoring the opening snapshot on a private core, start over
- * from the first input. A mismatch fails the export. */
+/* Restore the cartridge before loading the opening snapshot on a
+ * private core. Run a frame for each input. A mismatch fails the export. */
 bool tape_rewind(struct mCore *other);
 bool tape_step(void);
 

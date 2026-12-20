@@ -47,6 +47,7 @@ its course, a tuple each:
   ('link', MODE)                  the link to it broken a way of
                                   scenarios_online.LINKS's (refused, closed
                                   as made, the upgrade cut, a message cut)
+  ('clip', KIND)                  no clip (none), or one decodable win or loss GIF
   ('damage', FILE)                the saves' FILE cut to half its bytes
   ('untouched', FILE)             ... and still those bytes: no game wrote it
 
@@ -106,7 +107,7 @@ UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
 KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
          'restart': (1, 1), 'server': (1, 1), 'link': (1, 1), 'sleep': (1, 1),
-         'damage': (1, 1), 'untouched': (1, 1)}
+         'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
@@ -180,6 +181,8 @@ def problems(name, s):
                 cw.condition(step[2])
         except SystemExit as e:
             out.append(f'{name}: step {i} {step!r}: {e.code}')
+        if kind == 'clip' and step[1] not in ('none', 'win', 'loss'):
+            out.append(f'{name}: step {i}: clip expects none, win or loss')
         if kind == 'until' and len(step) == 3 and not isinstance(step[2], int):
             out.append(f'{name}: step {i} {step!r}: its last is a number')
         if kind == 'repeat' and (len(step) > 3 and not isinstance(step[3], int) or len(step) > 4 and not isinstance(step[4], (int, float))):
@@ -516,9 +519,32 @@ def step_run(h, step, state, kept, roms=None):
     elif kind == 'restart':
         quit_game(h)
         return start(h, step[1], False, roms)
+    elif kind == 'clip':
+        check_clip(h, step[1], state)
     elif kind in ('damage', 'untouched'):
         damage(h, step, state, kept)
     return state, 0
+
+
+def check_clip(h, kind, state):
+    """Check the actual export, including cancellation and the final frame."""
+    folder = os.path.join(h, 'data', 'replays')
+    files = os.listdir(folder) if os.path.isdir(folder) else []
+    if kind == 'none' and not files:
+        return
+    if kind == 'none' or len(files) != 1 or not files[0].startswith(kind + '-') or not files[0].endswith('.gif'):
+        raise Failed(f'expected clip {kind}, found {files}', state)
+    frames = int(words(state, ['clipframes'])['clipframes'].split()[1])
+    expected = (frames + 2) // 3 + (kind == 'win')
+    with pics.Image.open(os.path.join(folder, files[0])) as gif:
+        if gif.format != 'GIF' or gif.size != (240, 160) or gif.n_frames != expected:
+            raise Failed(f'expected {expected} frames of 240x160 GIF, got {gif.n_frames} of {gif.size}', state)
+        for i in range(expected):
+            gif.seek(i)
+            gif.load()
+        gif.seek(0)
+        if gif.convert('RGB').getcolors(1):
+            raise Failed('battle clip begins with a blank picture', state)
 
 
 def damage(h, step, state, kept):

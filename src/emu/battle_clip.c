@@ -25,7 +25,7 @@ static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
 	bool loss, summary;
 	ArenaCoreSnap *snap;
-	unsigned frames, at;
+	unsigned frames, at, blanks;
 	struct mCore *player;
 	uint32_t *pixels;
 	ClipGif *gif;
@@ -78,7 +78,7 @@ static void finish(bool lost) {
 }
 
 void battle_clip_watch(bool active, bool deleted) {
-	if (deleted) {
+	if (deleted && C.state != EMPTY) {
 		if (C.state == PLAYING) finish(true);
 		C.summary = true;
 		return;
@@ -87,8 +87,9 @@ void battle_clip_watch(bool active, bool deleted) {
 		if (!C.summary) battle_clip_close();
 		return;
 	}
+	if (emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) return;
 	if (C.state == EMPTY) begin();
-	if (emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE || emu_read8(BN6_BATTLE_PHASE) != BN6_PHASE_RESULTS) return;
+	if (emu_read8(BN6_BATTLE_PHASE) != BN6_PHASE_RESULTS) return;
 	int result = emu_read8(BN6_BATTLE_RESULT);
 	if (C.state == PLAYING && (result == BN6_RESULT_WON || result == BN6_RESULT_LOST)) finish(result == BN6_RESULT_LOST);
 }
@@ -111,11 +112,19 @@ static bool open_file(void) {
 
 static bool start_export(void) {
 	emu_sync();
-	C.at = 0;
+	C.at = C.blanks = 0;
 	C.pixels = calloc(EMU_W * EMU_H, sizeof *C.pixels);
 	if (!C.pixels) return false;
 	C.player = arena_core_new(R.data, ROM_SIZE, C.pixels, false);
 	return C.player && tape_rewind(C.player) && arena_core_snap_load(C.player, C.snap) && open_file();
+}
+
+/* The fade into battle can hold a solid white screen for over a second.
+ * Skip only a blank lead-in, keeping flashes during the fight. */
+static bool blank(void) {
+	for (int i = 1; i < EMU_W * EMU_H; ++i)
+		if (C.pixels[i] != C.pixels[0]) return false;
+	return true;
 }
 
 /* One GIF frame per three GBA frames. Leave time to draw progress and
@@ -126,10 +135,15 @@ static bool export_step(void) {
 		if (!tape_step()) return false;
 		++C.at;
 		if (C.at % 3 == 0 || C.at == C.frames) {
-			if (!clip_gif_frame(C.gif, C.pixels, C.at == C.frames ? 55 : 5)) return false;
+			if (C.at == C.blanks + 3 && blank()) C.blanks += 3;
+			else if (!clip_gif_frame(C.gif, C.pixels, 5)) return false;
 		}
 	} while (C.at < C.frames && SDL_GetPerformanceCounter() < end);
-	return true;
+	/* Finish a win on the time, rank and reward visible at Save. On a
+	 * loss the live picture is already gone, replaced by the summary. */
+	if (C.at < C.frames) return true;
+	if (C.blanks == C.frames) return false;
+	return C.loss || clip_gif_frame(C.gif, emu_video(), 150);
 }
 
 static bool offered(bool summary) {
@@ -159,7 +173,7 @@ bool battle_clip_update(bool summary) {
 void battle_clip_draw(int x, int y, bool summary) {
 	if (!offered(summary)) return;
 	const char *action = C.state == RETRY ? "Retry save" : "Save GIF";
-	const char *note = C.state == SAVED ? "GIF in replays" : C.state == UNAVAILABLE ? "No replay" : NULL;
+	const char *note = C.state == SAVED ? "Saved to replays" : C.state == UNAVAILABLE ? "No replay" : NULL;
 	char progress[32];
 	if (C.state == SAVING) {
 		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * C.at / C.frames));
@@ -167,7 +181,7 @@ void battle_clip_draw(int x, int y, bool summary) {
 	}
 	int width = note ? look_caps_width(note) : control_hint_width(BTN_SELECT, action);
 	int left = x + EMU_W - width - 7;
-	int top = y + (summary ? 1 : 145);
+	int top = y + 1;
 	fill_rect(left - 4, top - 1, width + 8, 14, LOOK_NAVY_LO);
 	if (note) look_caps(left, top + 3, note, LOOK_GOLD, LOOK_SHADE);
 	else control_hint(left, top, BTN_SELECT, action);
@@ -180,7 +194,7 @@ void battle_clip_draw(int x, int y, bool summary) {
 
 void battle_clip_describe(FILE *f) {
 	static const char *const names[] = { "none", "playing", "ready", "saving", "saved", "retry", "unavailable" };
-	fprintf(f, "clip %s\nclipframes %u\n", names[C.state], C.frames);
+	fprintf(f, "clip %s\nclipframes %u\n", names[C.state], C.frames - C.blanks);
 }
 
 #else
