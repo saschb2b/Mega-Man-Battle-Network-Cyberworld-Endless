@@ -12,6 +12,7 @@
  * obstacle stands; cleared, it opens and stays open (docs/rom/).
  * The arena gate follows the two pockets. */
 #define BLOCK_PRESENT_FLAG 0x1458
+#define SECURITY_CUBE_SPRITE 0x01
 #define CYBERBARRIER_SPRITE 0x03
 
 /* Readies the layer's obstacles: their records (once a core) and their

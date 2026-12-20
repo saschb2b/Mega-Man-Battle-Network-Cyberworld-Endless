@@ -3,7 +3,7 @@ type: Design
 title: "Phase two, reasoned"
 description: "Meta phase two: rewards leaned to the folder's codes, Cross starts, the Library, programs found joining later runs; and phase three begun: route choices in Lan's HP and Navi gates sealed with a guardian's code."
 tags: [game, meta]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T15:26:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
 ---
 
 # Phase two, reasoned (29 September 2026)
@@ -126,9 +126,10 @@ want.
 
 Then vaults, keyed by the collection rather than a milestone (the Library,
 5): from act 2, on one normal layer in five before the guardian's, where
-no other gate or dark warp stands, a collector's vault says how many chips
-its lock wants and how many the Library holds ("It opens for a Library of
-30 chips, and ours holds 27."): 30 in act 2, 60 in act 3, 90 later. Open,
+no other gate or dark warp stands, the glass capsule of a collector's vault
+shows the Library count on arrival against the number needed for
+[access](../reward-pick.md#capsule-access). It takes 30 kinds of chips
+in act 2, 60 in act 3 and 90 later. Open,
 it holds three rare chips (rolled as a Server's prize is, two layers
 deeper, in the folder's codes where they come in them), and MegaMan takes
 one; B leaves them for later. The Library feeds the vault and the vault

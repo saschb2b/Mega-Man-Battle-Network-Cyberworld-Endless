@@ -14,7 +14,7 @@ static const char *came(int p) {
 	switch (p) {
 	case LOOK_UNDERNET: return "Lan,the Undernet... I kept its colors!";
 	case LOOK_GREGAR: return "We beat the beast,Lan! I kept its colors!";
-	case LOOK_PROTOMAN: return "ProtoMan's colors! Chaud won't like this! Hehe.";
+	case LOOK_PROTOMAN: return "ProtoMan's colors! Think Chaud'll notice,Lan?";
 	case LOOK_NEBULA: return "A Darkloid's colors... Spooky,huh,Lan?";
 	case LOOK_TOURNAMENT: return "Champion colors,Lan! We won it all!";
 	case LOOK_HAZARD: return "We made it through the worst,Lan! Look!";

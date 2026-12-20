@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T13:39:19Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:30:03Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves
@@ -11,6 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T13:39:19Z }
 | Path | Contents |
 | --- | --- |
 | `src/core/achievements.c`, `achievements.h`, `achievement_view.h` | [Personal achievements](../game/meta/achievements.md), permanent IDs, record tests and progress for each page. |
+| `src/core/duel_record.h` | [ProtoMan](../game/rival.md) finish IDs, stored clocks and the shared score read by the Navi Log. |
 | `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem notice, the gold circuit and each Emblem's Library illustration. `emblem_text.c` pairs its chip ID and Navigator memory under its permanent save ID. |
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |

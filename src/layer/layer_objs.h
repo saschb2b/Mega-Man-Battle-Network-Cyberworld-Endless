@@ -78,6 +78,10 @@
  * (docs/game/core-loop.md, Phase 2). */
 #define LAYER_SERVER_WON_FLAG   0x147E
 #define LAYER_SERVER_TAKEN_FLAG 0x147F
+/* net_services.c excludes Servers on duel layers. Their two layer-local
+ * flags record the rival's entrance, towards the left or the right. */
+#define LAYER_RIVAL_LEFT_FLAG   LAYER_SERVER_WON_FLAG
+#define LAYER_RIVAL_RIGHT_FLAG  LAYER_SERVER_TAKEN_FLAG
 /* A Glitch layer's copy was deleted: its talk opens its pick of three,
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
@@ -127,6 +131,8 @@ typedef struct {
 	int spin_colour;           /* its colour (1-6), 0 for none on this layer */
 	int look_palette;          /* the run's rare find of colours in a Mystery Data here (looks_routes.h), -1 none */
 	int script_of[OBJ_KINDS];   /* each kind's first talker's script, -1 none (for --talk) */
+	int rival_x, rival_y, rival_z;  /* the duel platform, at its own height */
+	int vault_count;              /* the collector's Library count as the layer opened */
 	int gate_navi, gate_reward;    /* the Navi gate's Navi and the script his SP chip is given by, -1 none */
 	int trader_kind;           /* the layer's trader's script in the game's trader archive (TraderKind), -1 none (for --talk) */
 	int dark_flame;            /* the flame of darkness's script, -1 none (for --talk) */
@@ -212,7 +218,7 @@ extern bool layer_objs_dealer_again;
 extern bool layer_objs_dealer_named;
 /* Set before layer_objs_install on a duel's layer (docs/game/rival.md): ProtoMan's
  * time to beat, in frames, the rivalry's rung (0 his time, 1 his time
- * without a hit, 2 a netbattle with him), and whether the netbattle waits
+ * without a hit, 2 a netbattle with him), his virus count and whether it waits
  * for a later act (ProtoMan then names it, and asks nothing). */
 extern int layer_objs_duel_frames, layer_objs_duel_rung, layer_objs_duel_foes;
 /* The bystanders' Navi, its list-6 sprite and mugshot: BN6's HeelNavi,

@@ -23,6 +23,7 @@
 #include "gfx.h"
 #include "net_shapes.h"
 #include "platform.h"
+#include "reward_pick.h"
 #include "talk.h"
 
 Seen seen;
@@ -133,6 +134,12 @@ bool lock_shut(int k) { return D.active && !D.town && k < layer.nblocks && flag_
 
 static void see_locks(void) {
 	seen.locks = 0;
+	seen.vault_taken = seen.official_taken = seen.vault_locked = false;
+	if (D.active && !D.town) {
+		seen.vault_taken = flag_get(LAYER_VAULT_FLAG);
+		seen.official_taken = flag_get(LAYER_OFFICIAL_FLAG);
+		seen.vault_locked = vault_locked(layer_objs_official_level ? PICK_OFFICIAL : PICK_VAULT);
+	}
 	for (int k = 0; k < layer.nblocks && k < 8; ++k)
 		if (lock_shut(k)) seen.locks |= (uint8_t)(1u << k);
 	seen.flame = D.active && !D.town && flame_here();
@@ -197,7 +204,10 @@ void director_see(void) {
 	seen.face = emu_read8(BN6_PLAYER_FACING);
 	seen.on_map = on_map();
 	seen.battle = emu_read8(BN6_GAMESTATE) == BN6_SUB_BATTLE;
+	uint32_t last = seen.timer;
 	seen.timer = emu_read32(BN6_BATTLE_TIMER);
+	if (!seen.battle || !D.duel || seen.timer != last) seen.duel_still = 0;
+	else if (seen.duel_still < 3) ++seen.duel_still;
 	seen.custom = seen.battle && emu_read8(BN6_CUSTOM_WINDOW);
 	seen.fade = emu_read8(BN6_FADE_ACTIVE) == 1 || emu_read8(BN6_WARP_PENDING) != 0;
 	seen.chat = emu_read8(BN6_CHATBOX) != 0;
@@ -232,30 +242,4 @@ void director_draw_tent(void) {
 	fill_rect(x, y + 22, 40, 2, c);
 	fill_rect(x, y + 2, 2, 20, c);
 	fill_rect(x + 38, y + 2, 2, 20, c);
-}
-
-/* The duel's clock (docs/game/rival.md): while its battle runs, the time so far
- * against ProtoMan's, as BN6's results screen counts them, in the picture's
- * top right, under the Custom gauge; on the second rung whether MegaMan has
- * been hit. Hidden while the clock holds (BATTLE START!, the Custom screen,
- * the pause): a playtester raced a time he could not see. */
-void director_draw_duel(void) {
-	if (!D.active || !D.duel || layer_objs_duel_rung == 2 || seen.on_map || !seen.battle) return;
-	static uint32_t last;
-	static int still;
-	uint32_t t = seen.timer;
-	still = t == last ? still + 1 : 0;
-	last = t;
-	if (still > 2 || !t) return;
-	int his = layer_objs_duel_frames;
-	char mine[16], theirs[16];
-	snprintf(mine, sizeof mine, "%u:%02u.%02u", t / 3600, t / 60 % 60, t % 60 * 100 / 60);
-	snprintf(theirs, sizeof theirs, "%d:%02d.%02d", his / 3600, his / 60 % 60, his % 60 * 100 / 60);
-	char vs[32];
-	snprintf(vs, sizeof vs, "ProtoMan %s", theirs);
-	int lines = layer_objs_duel_rung == 1 ? 3 : 2, x = P.core_x + 236, y = P.core_y + 19, w = text_width(vs) + 6;
-	fill_rect(x - w + 2, y - 2, w, lines * 10 + 3, rgba(0, 16, 40, 170));
-	text_drawf(x, y, (int)t < his ? WHITE : rgba(255, 120, 120, 255), TEXT_RIGHT, "%s", mine);
-	text_draw(x, y + 10, vs, rgba(170, 200, 255, 255), TEXT_RIGHT);
-	if (lines == 3) text_draw(x, y + 20, D.duel_hit ? "Hit!" : "No hits", D.duel_hit ? rgba(255, 120, 120, 255) : rgba(140, 255, 170, 255), TEXT_RIGHT);
 }

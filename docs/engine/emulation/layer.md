@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
 ---
 
 # A layer
@@ -139,7 +139,12 @@ that the layer's collector's vault gave its chip; `0x1454` that the super
 boss strikes his pose out of the white (it was the Guardian Data's dark
 way into the Undernet); `0x1455` that the
 layer's official gate gave its chip, `0x1456` that Chaud's clearance
-opens it, `0x1457` that Chaud's call on a duel layer was made,
+opens it, `0x1457` that Chaud's call on a duel layer was made.
+On a duel layer the two Server flags `0x147E` and `0x147F` instead
+record that ProtoMan logged in towards the left or the right. The layer
+plan in `net_services.c` excludes Servers on those layers. The two
+flags clear with the layer and a return to the map skips his entrance.
+
 `0x14DF` that MegaMan's HPMemory is at BN6's cap (`0x14DD` is the sparring HeelNavi's in Lan's HP, the two met at one number as #980 and #981 merged), which the director keeps each frame and a Guardian Data's script reads to give its heal alone (issue 967, [Max HP](../../game/progression/structure.md)); `0x14E0` that the layer's tournament was entered, `0x14E1` that it was won and its prize given, `0x14E2` that it was lost; and, kept through the whole run and cleared by no layer, `0x14EB`-`0x14EC` the tournaments the run has won (0 to 3) and `0x14ED`-`0x14F3` the Navi the last one ended on ([the tournament](../../game/tournament.md), A rare event on a layer); `0x14D1`-`0x14D8` that choice 0-7's words were said and `0x14D9` the
 flame of darkness's, so a later talk is a box and the question (session
 78; past the Net Square's own, cleared as a layer begins and by a

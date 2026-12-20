@@ -123,6 +123,7 @@ static void leave(void) {
 	director_pick_shut();
 	director_fork_shut();
 	director_requests_shut();
+	director_duel_shut();
 	director_spar_shut();
 	director_den_shut();
 	online_visit_shutdown();
@@ -276,7 +277,10 @@ void emu_to_title(void) {
 static int frames_speed(void) { return director_lab_loading() ? LAB_LOAD_SPEED : dev.speed; }
 /* whether the i-th of the game's frames to the one shown runs: a speed's count of them (the Lab's ending as its field
  * is up), or fast forward's */
-static bool frame_goes_on(int i, int speed) { return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i); }
+static bool frame_goes_on(int i, int speed) {
+	if (i && director_duel_shown()) return false;
+	return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i);
+}
 
 /* the game held under a screen of the engine's this frame, and the scene's
  * own Options and the touch controls' menu (main.c): its music carried on
@@ -299,6 +303,7 @@ static void fast_step(bool dev_fast) {
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its
  * keys the player's, or the autopilot's, which takes a row of each */
 static bool choice_screen(void) {
+	if (director_duel_shown()) { director_duel_keys(autopilot_on() ? KEY_B : keys_from_buttons()); return true; }
 	if (director_requests_shown()) { director_requests_keys(keys_from_buttons()); return true; }
 	bool pick = director_pick_shown();
 	if (!pick && !director_fork_shown()) return false;

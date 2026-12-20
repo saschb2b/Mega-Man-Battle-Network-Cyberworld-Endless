@@ -3,7 +3,7 @@ type: Design
 title: "The reward pick's screen"
 description: "How the PET shows a reward, opens the first dive gift, offers one reroll and gives the selected item through the layer's script."
 tags: [game, ui, navicust, rewards]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
 ---
 
 # The reward pick's screen
@@ -21,8 +21,8 @@ what is built.
 | Pick | Its choices | B | Screen's name |
 | --- | --- | --- | --- |
 | A guardian's Guardian Data ([the NaviCust](navicust.md), 2) | up to three programs, then the BugFrags of none | to the BugFrags' row | PROGRAM DATA |
-| A collector's vault ([phase two](meta/phase-two.md)) | three chips | leaves, the vault keeps | VAULT |
-| An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), OFFICIAL VAULT (level 2) |
+| A collector's vault ([phase two](meta/phase-two.md)) | three chips | leaves, the vault keeps | CHIP VAULT |
+| An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), MEGACHIP VAULT (level 2) |
 | A won Server's pick | three chips | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
 | Mr.Prog's gift on the first layer | HPMemory, a fitting attack with [archive extras](meta/archive.md) or a NaviCust program | cancels a reroll review, otherwise waits for a pick | DIVE GIFT |
@@ -53,6 +53,30 @@ uses the PET's own pieces and draws a module for each HPMemory.
   moves; the words before the pick that said it (Mr.Prog's two boxes on
   the gift's chip and program, a vault chip's description and a "Take
   TrplShot J? We only get one!" before each take) are gone.
+
+## Capsule access
+
+The collector's vault, Chip Order and MegaChip vault share the glass
+capsule from the Battle Lab. A travel pad stays flat. The capsule stands
+upright. On the map an X becomes a chip when the prize is available.
+Once the native receipt is through, the capsule and its mark go together.
+L leaves it out of the directions.
+
+Checking a capsule opens the PET directly. A Security Cube guards the
+chip data. The PET checks the Library count fixed on layer entry or
+the official clearance after this layer's duel. While sealed, it shows
+one condition and gives no hint of the rolls.
+
+The lock status and any count share the PET information strip. Its
+white page holds one instruction, inset twelve pixels with space above
+and below. With access, the cube clears and the PET scans in the choices
+during the time A already rests.
+
+The same Library card, list, codes, ITEMS counts and chip descriptions
+as the other picks are inside. The tag says how many to take. B leaves
+all three in place without another conversation. The native receipt
+gives one chip and sets the taken flag. A tap selects a row and a tap
+on the selected row works like A.
 
 ## Dive gift
 
@@ -148,8 +172,8 @@ makes). Without it a first A pressed at the screen in its second and a
 half, the choice seen, did nothing, three picks of three, and read as a
 frozen screen (session 78); the press that took the gift unseen came at
 the same time after the screen opened, so the time alone cannot tell
-them apart, and the arrow tells the player instead. The hold is A's
-alone, for every kind: Up and Down move once the fade is done, and B
+them apart, and the arrow tells the player instead. Up and Down move once
+the fade and the capsule scan have finished. B
 takes nothing (it leaves a pick that keeps, or goes to the draft's
 skip row). No confirmation follows A: the
 screen is the look a question gave before.
@@ -177,8 +201,8 @@ screen is the look a question gave before.
   the screen's.
 - A choice closes it and starts the script that gives it through
   `talk_script`, in BN6's own "MegaMan got:" box; the taken flag is set
-  there as before, so a guardian's exit opens and a vault stands empty
-  as they did.
+  there as before. A guardian's exit opens. A claimed vault leaves
+  the field.
 - The autopilot presses A with rests on it, taking the first row, as it
   took the chat box's first option.
 - The state's `screen` line says `reward-pick` while it is up.

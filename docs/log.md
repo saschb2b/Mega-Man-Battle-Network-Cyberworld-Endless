@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-20
+* **Update**: game/rival.md (entrance and camera), game/reward-pick.md (Security Cube and chip selection), game/meta/phase-two.md (collector lock), engine/emulation/layer.md (entrance flags), code/director.md (vault screen).
+* **Update**: game/rival.md (ProtoMan's invitation, result and rematches), game/meta/achievements.md (the two Emblems), engine/saves.md (last duel in the profile), voice/rules.md (what a speaker can know), code/core.md (duel record), code/director.md (challenge screen).
 * **Update**: game/meta/archive.md (opening attack and compatible extras), game/meta/design.md (archive pool), game/reward-pick.md (one reroll and its odds), game/progression/structure.md (opening choice), game/meta/index.md and game/index.md (summaries), engine/ui.md (Dive Support), engine/saves.md and engine/emulation/layer.md (spent reroll on CONTINUE), GUIDE.md (how to take a gift).
 * **Update**: multirom/status.md (cartridge census and 512 seeded cycles), world/level-design/generator.md (centering at the map buffer limit), rom/graphics.md (real-world animation lists), rom/bn5-ds.md (sound archive coverage and the credits), rom/sound.md (the tournament song and a moved effect assignment), code/dev.md (the director trace), code/tools.md (the census tools), code/net-and-map.md (map bounds), code/tests.md (map regression, catalogue joins and DS ranges).
 * **Update**: code/core.md (Emblem chips and memories), code/director.md (scripted controls), code/net-and-map.md (depth and act queries), code/gfx-and-audio.md (map labels shared with the archive), code/online.md (map label location).

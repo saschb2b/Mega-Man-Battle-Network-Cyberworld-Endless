@@ -37,7 +37,7 @@ typedef struct {
 } MapPalette;
 
 /* Marker kinds shown on the map and in its legend. */
-enum { MAP_YOU, MAP_CREW, MAP_DIVER, MAP_EXIT, MAP_HEAL, MAP_SHOP, MAP_TRADER, MAP_BOSS, MAP_EVENT, MAP_RIVAL, MAP_KEYS };
+enum { MAP_YOU, MAP_CREW, MAP_DIVER, MAP_EXIT, MAP_HEAL, MAP_SHOP, MAP_TRADER, MAP_BOSS, MAP_EVENT, MAP_RIVAL, MAP_VAULT, MAP_SEALED, MAP_KEYS };
 
 const MapPalette *map_art_palette(int biome, int side_kind, bool dark);
 void map_art_backdrop(const MapView *m, const MapPalette *pal, int frame, bool glitch, bool has_md);

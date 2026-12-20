@@ -27,7 +27,7 @@
 /* A script under construction, with jumps to labels resolved once its
  * address is known. */
 typedef struct {
-	uint8_t b[160];
+	uint8_t b[192];
 	int n;
 	int label[8];
 	struct { int at, label; } fix[12];
@@ -65,6 +65,53 @@ static uint32_t commit(Script *s) {
 }
 
 enum { L_SHOW, L_IDLE, L_LEAVE, L_POSE, L_END, L_STAY };
+
+/* The beam rises, then the Navi logs in and steps towards the player.
+ * One leg of npc_walker's path (one step spans eight world units),
+ * wholly within the same panel. */
+static void enter(Script *s, const NpcTalk *t, const NpcBody *b, int walk) {
+	coords(s, t->x + (b->anim == 5 ? 8 : 0), t->y - (b->anim == 3 ? 8 : 0), t->z);
+	OP(s, 0x25, BEAM_SPRITE, 7 * 4, 0x16, 0, 0x08);
+	sound(s, SOUND_BEAM);
+	OP(s, 0x10, BEAM_RISE);
+	OP(s, 0x25, (uint8_t)b->index, (uint8_t)(b->list * 4));
+	if (npc_sprite_has(b->list, b->index, b->log_in)) OP(s, 0x2E, (uint8_t)b->log_in, 0x2A, 0xC0);
+	OP(s, 0x38, (uint8_t)b->anim, 6, 1);
+	addr(s, walk);
+	mark(s, walk);
+	OP(s, 0x16, (uint8_t)(b->anim + 8), 0x39, 0);
+}
+
+/* One NPC slot throughout, even on a crowded layer. A reload after the
+ * entrance starts with the normal, turnable talker. */
+uint32_t npc_rival(const NpcTalk *t, const NpcBody *left, const NpcBody *right, int from_left, int from_right) {
+	enum { WALK_LEFT = 6, WALK_RIGHT };
+	Script s = { 0 };
+	uint32_t a = t->archive;
+	OP(&s, 0x09, 0x0E, 0x1F);
+	jump_if(&s, from_left, L_STAY);
+	jump_if(&s, from_right, L_STAY);
+	mark(&s, L_IDLE);
+	jump_if(&s, t->gone_flag, L_END);
+	jump_if(&s, from_left, L_SHOW);
+	jump_if(&s, from_right, L_POSE);
+	OP(&s, 0x10, 1);
+	jump(&s, L_IDLE);
+	mark(&s, L_SHOW);
+	enter(&s, t, left, WALK_LEFT);
+	jump(&s, L_STAY);
+	mark(&s, L_POSE);
+	enter(&s, t, right, WALK_RIGHT);
+	mark(&s, L_STAY);
+	coords(&s, t->x, t->y, t->z);
+	OP(&s, 0x25, (uint8_t)t->index, (uint8_t)(t->category * 4), 0x16, 4, 0x08);
+	OP(&s, 0x44, (uint8_t)t->script, (uint8_t)a, (uint8_t)(a >> 8), (uint8_t)(a >> 16), (uint8_t)(a >> 24));
+	OP(&s, 0x0A, NPC_TALK_RADIUS, 0x0D, 0x20);
+	wait_flag(&s, t->gone_flag, L_END);
+	mark(&s, L_END);
+	OP(&s, 0x03);
+	return commit(&s);
+}
 
 uint32_t npc_guardian(const NpcBody *b, int x, int y, int z, const StageFlags *f) {
 	Script s = { .n = 0 };

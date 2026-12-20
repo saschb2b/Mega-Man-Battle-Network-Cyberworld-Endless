@@ -11,7 +11,7 @@
 
 const char *reward_pick_title(int kind) {
 	static const char *const titles[PICK_KINDS] = {
-		"PROGRAM DATA", "VAULT", "CHIP ORDER", "OFFICIAL VAULT", "SERVER DATA", "GLITCH DATA", "DIVE GIFT", "SYNCHRO DATA",
+		"PROGRAM DATA", "CHIP VAULT", "CHIP ORDER", "MEGACHIP VAULT", "SERVER DATA", "GLITCH DATA", "DIVE GIFT", "SYNCHRO DATA",
 	};
 	return kind >= 0 && kind < PICK_KINDS ? titles[kind] : "";
 }

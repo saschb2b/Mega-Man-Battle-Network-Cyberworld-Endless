@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:30:03Z }
 ---
 
 # Portable saves
@@ -51,6 +51,14 @@ tail zeroed and the log credits established records on load. The earned
 and read bits, paid request types and pin stay in place when changing
 personal slots. A checkpoint keeps the active job in its existing Run
 fields. A save import replaces the profile along with its log.
+
+The [last duel with ProtoMan](../game/rival.md#the-duel) travels with
+the score across personal slots. The 3,660-byte profile grew to 3,672.
+Two frame counts at 3,660 and 3,664 record a completed race. The result
+at 3,668 and three padding bytes follow. Zero means no recorded finish.
+An older save keeps its score. The weekly start clears the result with
+the score. Each personal checkpoint still has its own layer, seed and
+gate result in `RunNotes`.
 
 One profile holds three personal runs. The weekly dive has a separate
 slot. A player can try a new folder while keeping
