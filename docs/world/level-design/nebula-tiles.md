@@ -183,11 +183,24 @@ the raised plate. The long two-wide link has broken edges, with 225
 breaks across the floor, up from 177. The second sample now uses seed
 58332. Both floors are in the [tile test](../../devtools/tile-test.md).
 
+## White emblems on wide rooms
+
+Nebula Area 2's twelve pale emblems each occupy their own centre.
+Neither ground map has a pair on adjacent panels. A generated platform
+wider than three can have several interior panels that each look like a
+centre to the tile picker. Chain seed 50396 had a band of fourteen
+adjoining emblems even after the slab change.
+
+`nm_paste_stars` uses Area 4's plain centre where two ground centres
+share a side. Only opaque tiles in the middle of the plate are replaced.
+An isolated plate keeps the lead map's centre, the raised crossing keeps
+its own tiles and the guardian's floor has its own pass.
+
 ## The guardian's floor (#1155)
 
 The protected five-wide and seven-wide floors used to repeat the middle
 of a plate across nine panels. Setting four centres apart left pieces of
-the emblem at the joins. Instead, `nm_paste_arena` keeps the fitted floor
+the emblem at the joins. Instead, `nm_paste_stars` keeps the fitted floor
 and sets one star over its middle before the floor coverage check.
 `rim_star` takes the centre from the lead map, including the emblem on
 Area 2. Area 4 supplies the plain ground and the lines between that
