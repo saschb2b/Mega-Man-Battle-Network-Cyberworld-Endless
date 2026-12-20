@@ -39,7 +39,6 @@
 #include "gamecall.h"
 #include "guardians.h"
 #include "loot.h"
-#include "looks_due.h"
 #include "nets_words.h"
 #include "netmap.h"
 #include "pet_text.h"
