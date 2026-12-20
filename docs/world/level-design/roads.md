@@ -213,16 +213,30 @@ With Red Sun USA, `--atlas DIR:a21:50` drew 200 maps, including
 outside either end of any side. All 2,239 ordinary rooms passed. The
 [tile test](../../devtools/tile-test.md) found no floor holes and no
 objects at mouths. On the first 14 seeds of each layout and 14 guardian
-seeds shared with the previous build, the changed layouts have more
-unfamiliar tile edges (9,265 breaks and 6,041 nicks, up from 8,440 and
-5,482). The separate ramps, track edges and framed stations take
-priority over that count. The direct placement bypasses the generic
+seeds shared with the previous build, the number of breaks fell from
+8,440 to 6,065 and nicks from 5,482 to 4,516. The layouts changed too,
+from 7,234 panels to 6,006. Direct placement bypasses the generic
 picker, so its counts of whole panels and seams are not comparable.
 
 Check the live walk at `--seed 3960276311 --run-depth 7`. From frame
 376 run down-right for 52 frames, then up-right for 112. On this seed
 12 of 12 rooms have clear rims, up from 3 of 10. Its breaks fell from
-246 to 157 and its nicks from 163 to 107.
+246 to 114 and its nicks from 163 to 83.
+
+### Check the rails
+
+A sawtooth along the gold rail came from clipping the last three
+pixels of the lower face every 16 pixels. On a slope, both edges need
+the corners of one more row of tiles every eight pixels. The straight
+pink paths also need a continuous face between their rounded ends.
+
+Compare the finished map with the [originals](../../rom/bn4.md).
+On layer 7, check the long straight out of the second station, the bend
+at (480, 368) and the upper pink path. On layout 6, depth 2, layer seed
+21078, check the other straight and both slopes. Six samples spanning
+17,110 pixels matched the originals, including the edges. For the live
+climb, use `--net-biome x21 --seed 811 --run-depth 5`. After the arrival,
+place the player at (−44, 60) and run up-left to the next station.
 
 ## Not mended
 

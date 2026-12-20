@@ -1,3 +1,3 @@
 by: codex/gpt-6.3-astra
-at: 2026-12-20T16:38:45Z
-* **Update**: world/level-design/roads.md (ToyRobo's track, free-standing stations and checks), world/level-design/identity.md (three leads), rom/bn4.md (the track and landings on two planes), research/sources.md (the owner's observation checked on all three maps), code/net-and-map.md (station drawing), code/tests.md (clear rims, paths and approaches).
+at: 2026-12-20T16:52:02Z
+* **Update**: world/level-design/roads.md (ToyRobo's track, free-standing stations and rail comparisons), world/level-design/identity.md (three leads), rom/bn4.md (the track and landings on two planes), research/sources.md (the owner's observation checked on all three maps), code/net-and-map.md (station drawing), code/tests.md (clear rims, paths and approaches).

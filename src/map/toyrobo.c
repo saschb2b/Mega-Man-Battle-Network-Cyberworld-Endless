@@ -15,7 +15,7 @@ typedef struct { uint16_t e[10][16]; } Rail;
 typedef struct { uint16_t e[16][13]; } Station;
 typedef struct { uint16_t e[3][4]; } Join;
 struct ToyRobo {
-	Join edge[PINKS][2], pair[PINKS][PINKS];
+	Join edge[PINKS][2], pair[PINKS][PINKS], through[PINKS];
 	Rail rail[16];
 	Station blue, red, green, upper, lower, ribs;
 	bool second, ready;
@@ -57,6 +57,7 @@ void toyrobo_learn(ToyRobo **kit, const AreaSrc *a) {
 		if (!t) return;
 		join(&t->edge[PLAIN][0], a, 408, 144, false);
 		join(&t->edge[PLAIN][1], a, 184, 368, true);
+		join(&t->through[PLAIN], a, 408, 192, false);
 		join(&t->edge[BUTTON][0], a, 312, 96, false);
 		join(&t->edge[BUTTON][1], a, 312, 112, true);
 		join(&t->edge[RIB][0], a, 344, 112, false);
@@ -77,6 +78,7 @@ void toyrobo_learn(ToyRobo **kit, const AreaSrc *a) {
 	} else if (a->number == 1 && *kit && a->tw == 152 && a->th == 108) {
 		ToyRobo *t = *kit;
 		join(&t->pair[BUTTON][PLAIN], a, 208, 384, false);
+		join(&t->through[BUTTON], a, 176, 464, true);
 		join(&t->pair[PLAIN][BUTTON], a, 144, 448, false);
 		rail(&t->rail[DR | UR], a, 1, 368, 208, false);
 		rail(&t->rail[DL | UL], a, 1, 368, 208, true);
@@ -144,6 +146,13 @@ static int pink(int x, int y) {
 	return odd ? RIB : PLAIN;
 }
 
+/* A rounded cap belongs at a tip. The exposed face of a path
+ * continuing past it must line up with the next panel. */
+static const Join *outer(const ToyRobo *t, int kind, int x, int y, int dir) {
+	if (dir < 2 && kind != RIB && nm_kind(x + dx[3 - dir], y + dy[3 - dir])) return &t->through[kind];
+	return &t->edge[kind][dir < 2];
+}
+
 static void pink_piece(const Floor *f, int x, int y, int dir) {
 	int nx = x + dx[dir], ny = y + dy[dir], kind = f->path[y][x];
 	bool down = dir < 2, flip = dir == 1 || dir == 2;
@@ -152,7 +161,7 @@ static void pink_piece(const Floor *f, int x, int y, int dir) {
 	bool next = near && (f->flat || (near == K_RAISED) == (nm_kind(x, y) == K_RAISED));
 	if (!down && next) return;
 	if ((f->pad[y][x] || f->track[y][x]) && (!next || f->pad[ny][nx] || f->track[ny][nx])) return;
-	const Join *p = next ? &f->kit->pair[kind][f->path[ny][nx]] : &f->kit->edge[kind][down];
+	const Join *p = next ? &f->kit->pair[kind][f->path[ny][nx]] : outer(f->kit, kind, x, y, dir);
 	Point c = centre(f, x, y);
 	for (int j = 0; j < (next || !down ? 2 : 3); ++j)
 		for (int i = 0; i < 4; ++i) {
@@ -198,7 +207,8 @@ static bool short_link(const Floor *f, int x, int y, int s) {
 }
 
 /* Project tile centres onto both panel axes. At a join stop at
- * the midline (8), otherwise include the rim above and face below. */
+ * the midline (8). The last three pixels of the lower face fall
+ * in tiles centred at 17, beyond the main band of the rail. */
 static void draw_track(const Floor *f, int x, int y) {
 	int s = f->track[y][x];
 	if (!s || f->pad[y][x] || short_link(f, x, y, s) || (!f->flat && nm_kind(x, y) == K_STAIR)) return;
@@ -209,7 +219,7 @@ static void draw_track(const Floor *f, int x, int y) {
 			int u = 2 * i + 1, v = 4 * j + 2;
 			int a = u + v, b = v - u;
 			if ((s & DR && a >= 8) || (s & DL && b >= 8) || (s & UL && a < -8) || (s & UR && b < -8)) continue;
-			if (a > 15 || b > 15 || a < -11 || b < -11) continue;
+			if (a > 17 || b > 17 || a < -11 || b < -11) continue;
 			int part = rail_part(s, i < 0);
 			put(f, c.u + i, c.v + j, f->kit->rail[part].e[j + 4][i + 8], true);
 		}
@@ -232,7 +242,9 @@ enum { RIM, RIBS, BRIDGE, SHORT_BRIDGE };
 
 /* Each face runs along a diagonal. The lower two carry the legs of
  * the station. At a mouth use the matching part of its original ramp
- * instead, stopping halfway across a single panel between stations. */
+ * instead, stopping halfway across a single panel between stations.
+ * At the far corners of an upper entrance (along >= 15, across >= 7)
+ * leave the rail underneath intact. */
 static void face(const Floor *f, Point c, const Station *pad, int d, int kind) {
 	bool down = d < 2, left = d == 1 || d == 2;
 	const Station *entry = down ? &f->kit->lower : &f->kit->upper;
@@ -244,7 +256,7 @@ static void face(const Floor *f, Point c, const Station *pad, int d, int kind) {
 			if (kind != RIM && across <= 9) {
 				if (kind == RIBS) {
 					if (along >= 10) part = &f->kit->ribs;
-				} else if (along <= reach) part = entry;
+				} else if (along <= reach && (down || across < 7 || along < 15)) part = entry;
 				else if (down) continue;
 			}
 			if (part != entry && along > (down ? 17 : 11)) continue;

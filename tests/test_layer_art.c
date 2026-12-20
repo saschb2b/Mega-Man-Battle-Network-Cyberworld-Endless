@@ -262,7 +262,7 @@ static void crossing(void) {
 	assert(!tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
 }
 
-static void ramp(bool up_x, bool split) {
+static void ramp(bool up_x, bool split, bool toy) {
 	static uint8_t front[256 * 256], pixels[256 * 256];
 	static uint16_t back[32 * 32], top[32 * 32];
 	CoordCell cells[24];
@@ -280,19 +280,26 @@ static void ramp(bool up_x, bool split) {
 	int x0 = up_x ? 27 : 16;
 	top[y0 / 8 * 32 + x0] = 3;
 	top[(y0 / 8 + 4) * 32 + x0] = 4;
+	/* The outer corners on ToyRobo's two rails. */
+	top[(y0 / 8 + 2) * 32 + x0] = 5;
+	top[y0 / 8 * 32 + x0 + (up_x ? -7 : 7)] = 6;
+	if (toy) { a.rom = 1 + XROM_BN4_RED_SUN_US; a.group = BN4_GROUP_TOY; }
 	if (split) front[(y0 + 4) * 256 + (up_x ? 196 : 156)] = 0;
 	StairKit kit = { 0 };
 	stairs_learn(&a, 0, 0, kit, false);
 	const StairTemplate *t = &kit[up_x ? STAIR_UP_NY : STAIR_UP_NX][STAIR_NARROW];
 	assert(t->ok && t->front == !split);
-	bool corner = false;
+	bool corner = false, near_rail = false, far_rail = false;
 	for (int i = 0; i < t->ntiles; ++i) {
 		const StairTile *tile = &t->tiles[i];
 		assert(tile->e0 == (split ? 1 : 0));
 		if (!split) assert(tile->e1 != 4);
 		if (tile->e1 == 3) corner = true;
+		if (tile->e1 == 5) near_rail = true;
+		if (tile->e1 == 6) far_rail = true;
 	}
 	assert(corner);
+	if (!split) assert(near_rail == toy && far_rail == toy);
 	stairs_free(kit);
 }
 
@@ -399,6 +406,8 @@ static void test_toyrobo(void) {
 			back[j] = 11 + i * 10;
 			front[j] = 12 + i * 10;
 		}
+		/* Distinguish the straight pink face from the rounded end. */
+		if (!i) back[192 / 8 * a.tw + 408 / 8] = 15;
 		assert(!toyrobo_draw(kit, map, W, W, false));
 		toyrobo_learn(&kit, &a);
 	}
@@ -406,8 +415,11 @@ static void test_toyrobo(void) {
 	assert((map[N + toy_centre(W, 2, 2) - W] & 0x3FF) == 12);   /* through station */
 	assert((map[N + toy_centre(W, 2, 2)] & 0x3FF) == 22);   /* lower ramp */
 	assert((map[N + toy_centre(W, 5, 2)] & 0x3FF) == 12);   /* track */
+	/* The thin lower lip crosses a tile one diagonal farther out. */
+	int lip = N + toy_centre(W, 5, 2) + 2 * W - 4;
+	assert((map[lip] & 0x3FF) == 12 && !map[lip - 1]);
 	assert((map[N + toy_centre(W, 6, 6)] & 0x3FF) == 11);   /* side station */
-	assert((map[toy_centre(W, 6, 4)] & 0x3FF) == 11 && !map[N + toy_centre(W, 6, 4)]);
+	assert((map[toy_centre(W, 6, 4)] & 0x3FF) == 15 && !map[N + toy_centre(W, 6, 4)]);
 	/* A wide approach or a larger room cannot leave a framed
 	 * square in the middle of a second floor. */
 	cell[5 * G + 4] = 1;
@@ -879,9 +891,11 @@ int main(void) {
 	crossing();
 	judge_tree();
 	test_toyrobo();
-	ramp(false, false);
-	ramp(true, false);
-	ramp(false, true);
+	ramp(false, false, false);
+	ramp(true, false, false);
+	ramp(false, true, false);
+	ramp(false, false, true);
+	ramp(true, false, true);
 	test_inset_stair();
 	join(false, false);
 	join(true, false);
