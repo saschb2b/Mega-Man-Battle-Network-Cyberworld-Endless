@@ -7320,7 +7320,8 @@ bool soulunite_ready(void) { return true; }
 static bool forms_napalm;
 bool soulunite_has_bn5(int soul) { return (soul >= 7 && soul <= 12) || (forms_napalm && soul == 4); }
 bool soulpower_bn4(int k) { return k == 0; }   /* (ThunSoul's power attack placed) */
-bool save_slot_weekly(void) { return false; }   /* (save.c's: the normal slot, as these tests' runs are) */
+static bool forms_weekly;
+bool save_slot_weekly(void) { return forms_weekly; }
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
@@ -7329,6 +7330,39 @@ bool soulbn4_read(int k, SoulBn4 *out) {
 	memset(out, 0, sizeof *out);
 	out->form = 6;   /* (ThunSoul, the first moved) */
 	return true;
+}
+
+/* Each Cross has two uses. A layer remembers the ones held on arrival,
+ * including the spares, even when rebuilt after a guardian's reward. */
+static void test_obstacle_crosses(void) {
+	static const int kinds[RUN_CROSS_NAVIS][2] = {
+		{ BLOCK_TREE, BLOCK_FLAMES }, { BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_TREE, BLOCK_CYCLONE },
+		{ BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_WATER, BLOCK_FLAMES },
+		{ BLOCK_TREE, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_TREE, BLOCK_WATER }, { BLOCK_CYCLONE, BLOCK_CLOUD },
+	};
+	for (int n = 0; n < RUN_CROSS_NAVIS; ++n)
+		for (int k = 0; k < BLOCK_KINDS; ++k)
+			CHECK(!!(block_openers(k) & (1u << (n + 1))) == (k == kinds[n][0] || k == kinds[n][1]), "Cross %d at obstacle %d", n + 1, k);
+
+	memset(&run, 0, sizeof run);
+	run.form = RUN_FORM_CROSS;
+	run.seed = 15;
+	run.cross = 1;
+	run.cross_layer = run.cross_held = run.cross_active = 1;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "HeatCross draws flames in the Nest");
+	run.cross_held |= 1u << 9;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "DustCross won here leaves the flames in place");
+	run.cross_layer = run.cross_held;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_CLOUD, "DustCross in reserve opens the Nest's cloud");
+	run.cross = 0;
+	forms_weekly = true;
+	CHECK(!layer_crosses(2), "the week's layer is independent of one diver's Crosses");
+	forms_weekly = false;
+	run.form = RUN_FORM_SOUL_BN5;
+	CHECK(!layer_crosses(2), "a Soul run plans no Crosses");
+	run.form = RUN_FORM_MIX;
+	run.cross = 3;
+	CHECK(layer_crosses(2) == 1u << 3, "a pre-Forms run keeps its starting Cross alone");
 }
 
 static void test_forms_pay(void) {
@@ -10131,6 +10165,7 @@ int main(int argc, char **argv) {
 	test_home_words();
 	test_lz77();
 	test_pad_art();
+	test_obstacle_crosses();
 	test_generation();
 	test_guardian_arenas();
 	test_mouths();

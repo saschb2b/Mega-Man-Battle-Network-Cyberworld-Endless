@@ -324,19 +324,6 @@ static void blocker_sprites(NpcList *npcs) {
 	}
 }
 
-/* The layer's text, whole: the obstacles' talks added, the archive the
- * talkers read, and the obstacles readied with the map's checks taking
- * their talks from a copy of it; the archive's address, 0 none. */
-static uint32_t commit_text(TextArchive *text, int group, int number) {
-	int block_talk[2];
-	blockers_talks(text, block_talk);
-	uint32_t archive = text->n ? ta_commit(text) : 0;
-	if (emu_debug_on()) fprintf(stderr, "layer text hash %08x\n", ta_hash(text));
-	blockers_install();
-	blockers_checks(group, number, text, block_talk);
-	return archive;
-}
-
 static bool skull_here(void) {
 	for (int k = 0; k < layer.nblocks; ++k)
 		if (layer.block[k].kind == BLOCK_SKULL) return true;
@@ -980,10 +967,13 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	/* (what a ScrtData is for, said as it is picked up: layer_words.c) */
 	if (in.plan.fragment_placed) out->fragment_found = ta_say(&text, FACE_MEGAMAN, fragment_words(run.fragments));
 	if (out->spin_colour) out->spin_found = spin_words(&text, out->spin_colour, in.spin_first);
-	uint32_t archive = commit_text(&text, group, number);
+	uint32_t archive = text.n ? ta_commit(&text) : 0;
+	if (emu_debug_on()) fprintf(stderr, "layer text hash %08x\n", ta_hash(&text));
 	out->archive = archive;
 	if (layer.kind == LAYER_CROSSTALK) crosstalk_terminals(npcs, out);
 	layer_heal_place(out, archive, text.n, &in.heal);
+	blockers_install();
+	blockers_checks(group, number, &text);
 	if (out->guardian.navi) guardian_actors(npcs, archive, &out->guardian);
 	for (int i = 0; i < in.ntalk && npcs->n < 32; ++i) {
 		const Talker *t = &in.talkers[i];

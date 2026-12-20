@@ -1,11 +1,12 @@
 /* Set pieces: which of BN6's own interactables a layer holds (epic #49,
  * docs/world/level-design/set-pieces.md). Each area repeats the few its
  * originals hold; a layer takes one or two by its place in the act, from
- * the run's seed and the depth alone, so a Net Dealer earlier in the act
+ * the seed, depth and Crosses on entry, so a Net Dealer earlier in the act
  * knows which keys to stock. Where each stands is net_gen.c's. */
 #include "net.h"
 #include "pacing.h"
 #include "run.h"
+#include "save.h"
 
 /* What each area's original maps hold, as weights (BN6's own placements:
  * the epic's Research 1): purple data in every area but the Secret Area,
@@ -207,28 +208,40 @@ int layer_regup(int depth, int kind) {
 	return 0;
 }
 
-/* (as powers.c gives them: the Cross brought keeps alone, else each
- * guardian of navis 1-5 deleted before `depth` gives his) */
+/* A CROSS run keeps its starting Cross and the others it brought onto
+ * this layer. Use the snapshot, so winning another here never moves a
+ * pocket on CONTINUE. The week's net needs the same map for every diver:
+ * use the seed's prior guardians there, as for a pre-Forms run. */
 unsigned layer_crosses(int depth) {
-	if (run.cross) return 1u << run.cross;
-	/* (a trip back holds what the run holds by now, docs/world/home/) */
+	if (!run_form_crosses()) return 0;
+	unsigned start = run.cross ? 1u << run.cross : 0;
+	if (run.form == RUN_FORM_CROSS && !save_slot_weekly()) return start | (unsigned)run.cross_layer << 1;
+	if (start) return start;
 	if (run.side_kind == LAYER_BACK && run.home_depth) depth = run.home_depth;
 	unsigned held = 0;
 	for (int d = 1; d < depth; ++d)
 		if (is_boss_depth(d)) {
 			int navi = run_guardian(biome_for_depth(d));
-			if (navi >= 1 && navi <= 5) held |= 1u << navi;
+			if (navi >= 1 && navi <= RUN_CROSS_NAVIS) held |= 1u << navi;
 		}
 	return held;
 }
 
-/* Gregar's pairs: the cyberwater and the cloud ElecMan or EraseMan, the
- * cybertree HeatMan or SlashMan, the flames HeatMan or ChargeMan, the
- * cyclone SlashMan or ChargeMan (navis 1 Heat, 2 Elec, 3 Slash, 4 Erase,
- * 5 Charge) */
+/* BN6's checks in Link Navi order, Gregar's pair then Falzar's.
+ * Placement and the map's talk both use these rows (docs/rom/net-maps.md). */
+const uint8_t block_helpers[BLOCK_KINDS][BLOCK_HELPERS] = {
+	[BLOCK_WATER]   = { 2, 4, 6, 9 },    /* Elec, Erase, Spout, Ground */
+	[BLOCK_TREE]    = { 1, 3, 7, 9 },    /* Heat, Slash, Tomahawk, Ground */
+	[BLOCK_FLAMES]  = { 1, 5, 6, 8 },    /* Heat, Charge, Spout, Tengu */
+	[BLOCK_CYCLONE] = { 3, 5, 8, 10 },   /* Slash, Charge, Tengu, Dust */
+	[BLOCK_CLOUD]   = { 2, 4, 7, 10 },   /* Elec, Erase, Tomahawk, Dust */
+};
+
 unsigned block_openers(int kind) {
-	static const uint8_t openers[BLOCK_KINDS] = { 1 << 2 | 1 << 4, 1 << 1 | 1 << 3, 1 << 1 | 1 << 5, 1 << 3 | 1 << 5, 1 << 2 | 1 << 4 };
-	return kind >= 0 && kind < BLOCK_KINDS ? openers[kind] : 0;
+	if (kind < 0 || kind >= BLOCK_KINDS) return 0;
+	unsigned mask = 0;
+	for (int i = 0; i < BLOCK_HELPERS; ++i) mask |= 1u << block_helpers[kind][i];
+	return mask;
 }
 
 /* The pick of n kinds among `set`, by r. */

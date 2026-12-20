@@ -127,7 +127,7 @@ typedef struct { int x, y, dir, len; bool island; } NetGap;
 #define MAX_GAPS 2
 
 /* A Link Navi obstacle in a walkway's mouth (issue #42): BN6's own, which
- * the run's Crosses clear as Gregar's Link Navis do, closing a pocket off
+ * the run's Crosses clear as BN6's Link Navis do, closing a pocket off
  * the way that holds one thing. (x, y) the walkway's first panel, dir the
  * DIR_* from the room into it, (rx, ry) its reward's panel. */
 enum { BLOCK_WATER, BLOCK_TREE, BLOCK_FLAMES, BLOCK_CYCLONE, BLOCK_CLOUD, BLOCK_KINDS,
@@ -367,10 +367,12 @@ bool layer_tourney(int depth, int kind);
 bool layer_relay(int depth, int kind);
 /* (dev: --dev battler=K) Battler K on every normal layer but a guardian's, the first too */
 extern int layer_battler_forced;
-/* The Crosses MegaMan holds as layer `depth` begins (a bit per navi 1-5),
+/* The Crosses planned for layer `depth` (a bit per navi 1-10),
  * which of them clear obstacle `kind` (BLOCK_*), and the obstacle a
  * layer's pocket takes (BLOCK_*, -1 none): the area's own kinds, mostly
  * one the run can clear. */
+#define BLOCK_HELPERS 4
+extern const uint8_t block_helpers[BLOCK_KINDS][BLOCK_HELPERS];
 unsigned layer_crosses(int depth);
 unsigned block_openers(int kind);
 int layer_block_kind(int depth, int biome);

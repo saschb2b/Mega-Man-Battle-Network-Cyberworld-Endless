@@ -1,11 +1,15 @@
 /* The set pieces' locks' chats (docs/voice/rules.md): a security cube's P-Code
- * or toll, a skull door, a number door, and the navi who tells the
+ * or toll, a skull door, a number door, Link Navi obstacles and the Navi who tells the
  * P-Code. */
 
 #include "lock_words.h"
 
 #include <stdio.h>
 
+#include "bn6.h"
+#include "guardians.h"
+#include "net.h"
+#include "portrait.h"
 #include "script_kit.h"
 
 /* The cube's present flag cleared and half a second for it to go, the box
@@ -135,21 +139,83 @@ int ta_pcode_teller(TextArchive *t, int face, const char *code, int told) {
 	return i;
 }
 
-/* MegaMan at a Link Navi's obstacle (issue #42), `what`: the two whose
- * Cross could clear it, which the run lacks (the hint for the next run's
- * Cross, said as it is) */
-const char *obstacle_stuck_words(const char *what, const char *a, const char *b) {
+/* The four helpers in the order of the obstacle's check. */
+static const char *obstacle_stuck_words(const char *what, const char *const who[]) {
 	static char s[240];
-	snprintf(s, sizeof s, "%s blocks the way,Lan.|%s's or %s's Cross could clear it...|But we don't have either.", what, a, b);
+	snprintf(s, sizeof s, "%s blocks the way,Lan.|We need a Cross from %s or %s...|%s or %s could help,too!", what, who[0], who[1], who[2], who[3]);
 	return s;
 }
 
-/* ... and with `cross`'s Cross data, who is asked to `deed` it */
-const char *obstacle_cross_words(const char *what, const char *cross, const char *deed) {
+/* HeatMan takes a fire in, where he burns a tree (session 64). */
+static const char *obstacle_deed(int navi, int kind) {
+	switch (navi) {
+	case 1: return kind == BLOCK_FLAMES ? "swallow the flames" : "burn it";
+	case 2: return "short it out";
+	case 3: return "cut it";
+	case 4: return "erase it";
+	case 5: return "ram it";
+	case 6: return kind == BLOCK_WATER ? "calm it" : "put it out";
+	case 7: return kind == BLOCK_TREE ? "chop it down" : "blow it away";
+	case 8: return kind == BLOCK_FLAMES ? "blow it out" : "disperse it";
+	case 9: return kind == BLOCK_WATER ? "plug it" : "uproot it";
+	case 10: return "vacuum it up";
+	default: return "clear it";
+	}
+}
+
+static const char *obstacle_cross_words(const char *what, const char *cross, int navi, int kind) {
 	static char s[240];
-	snprintf(s, sizeof s, "%s blocks the way!|We've got %s's Cross data!|Let's ask him to %s it!", what, cross, deed);
+	snprintf(s, sizeof s, "%s blocks the way!|We've got %s's Cross data!|Let's ask him to %s!", what, cross, obstacle_deed(navi, kind));
 	return s;
 }
 
 /* ... and his answer */
-const char *obstacle_answer_words(void) { return "Leave it to me!"; }
+static const char *obstacle_answer_words(void) { return "Leave it to me!"; }
+
+/* BN6's ts_sound_play00 by Link Navi. SlashMan has a second sound
+ * for a cyclone. SpoutMan calms a geyser without a sound of his own. */
+static void helper_sound(TextArchive *t, int navi, int kind) {
+	static const uint16_t sounds[] = { 0, 0xF7, 0xC6, 0xFA, 0xC7, 0xE4, 0x189, 0x10A, 0x11F, 0x1BF, 0xAD };
+	if (navi == 6 && kind == BLOCK_WATER) return;
+	int sound = navi == 3 && kind == BLOCK_CYCLONE ? 0x164 : sounds[navi];
+	uint8_t play[] = { 0xFD, 0x00, (uint8_t)sound, (uint8_t)(sound >> 8) };
+	ta_bytes(t, play, sizeof play);
+}
+
+static int helper_talk(TextArchive *t, int present, const char *what, int kind, int navi) {
+	const Guardian *g = guardian(navi);
+	int face = g->mugshot == GUARDIAN_NO_MUGSHOT ? portrait_face(navi) : g->mugshot;
+	int i = ta_script(t);
+	bool first = true;
+	ta_pages(t, obstacle_cross_words(what, g->name, navi, kind), FACE_MEGAMAN, &first);
+	ta_page(t, face, obstacle_answer_words(), false);
+	helper_sound(t, navi, kind);
+	/* The obstacle plays its opening while the box is still up. */
+	static const uint8_t pause[] = { 0xEE, 0x00, 30, 0 };
+	ta_bytes(t, pause, sizeof pause);
+	ta_flag_clear(t, present);
+	ta_wait(t);
+	ta_end(t);
+	return i;
+}
+
+int ta_obstacle(TextArchive *t, int present, const char *what, int kind) {
+	/* At A, check the same ownership flags as Forms, including spares
+	 * and Crosses won since the map was made. */
+	const uint8_t *navis = block_helpers[kind];
+	int answer[BLOCK_HELPERS];
+	const char *who[BLOCK_HELPERS];
+	for (int h = 0; h < BLOCK_HELPERS; ++h) {
+		answer[h] = helper_talk(t, present, what, kind, navis[h]);
+		who[h] = guardian(navis[h])->name;
+	}
+	int i = ta_script(t);
+	for (int h = 0; h < BLOCK_HELPERS; ++h) {
+		int row = navis[h] - 1;
+		ta_if_flag(t, row < BN6_CROSS_ROWS ? BN6_FLAG_HEAT_CROSS + row : BN6_FLAG_SPOUT_CROSS + row - BN6_CROSS_ROWS, answer[h]);
+	}
+	bool first = true;
+	ta_pages(t, obstacle_stuck_words(what, who), FACE_MEGAMAN, &first);
+	ta_end(t);
+	return i;
+}
