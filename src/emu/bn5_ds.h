@@ -34,6 +34,7 @@
 #define BN5_DS_SLOT_BATTLE    0x926F6u
 /* The verification tool checks these against the FAT and the prepared view.
  * The two teams' original HP rows are reference material only. */
+#define BN5_DS_LIB_MISSIONS   0xF179Cu   /* one opening mission, then two records per board */
 #define BN5_DS_LIB_NAVI_HP    0xF1DB8u
 #define BN5_DS_SOUL_FACES     0x4A6300u
 #define BN5_DS_SOUL_PALS      0x4A2AC0u

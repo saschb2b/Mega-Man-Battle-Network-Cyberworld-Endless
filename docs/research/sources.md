@@ -388,6 +388,12 @@ the selector and the sequence include it. The sound archive also holds
 reached all 286 voice waves through those calls and played the one stereo
 stream. The counts distinguish these from the 289 battle effects.
 
+**Verified on 20 December 2026** using both US cartridges and the
+[board comparison](../rom/bn5-ds.md#direct-matches). The 17 DS mission
+records give the same nine map numbers, origins and panel lists as Team
+Colonel. The prepared DS view now matches all 1,862 records and nine
+terminators. The two teams share each board after the first mission.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s

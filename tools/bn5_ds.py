@@ -98,6 +98,32 @@ def maps(gba, ds, files):
     print(f'Net maps: {matches}/{4 * slot} complete component reads across {slot} maps (shared files counted per map)')
 
 
+def boards(gba, ds, view, h):
+    """Follow both teams' pointers independently of the prepared span table."""
+    lib = constants('bn5_liberation.h', 'BN5_LIB_')
+    offset = 12 + 4 * lib['PTR_PANELS']
+    delta = word(ds, h['ARM9']) - word(ds, h['ARM9_RAM'])
+    pos = h['LIB_MISSIONS']
+    panels = 0
+    for i in range(lib['MISSION_COUNT']):
+        rec = lib['MISSIONS'] - BUS + i * lib['MISSION_SIZE']
+        start = word(gba, rec + offset) - BUS
+        end = start
+        while gba[end] != 255:
+            end += 4
+            panels += 1
+        end += 1
+        label = f'Liberation board {i + 1}'
+        for _ in range(2 if i else 1):
+            for k in (0, 6):
+                check(ds[pos+k:pos+k+2] == gba[rec+k:rec+k+2] == view[rec+k:rec+k+2], label + ' map and origin')
+            src = word(ds, pos + offset) + delta
+            check(ds[src:src+end-start] == gba[start:end], label + ' DS panel list')
+            pos += lib['MISSION_SIZE']
+        check(word(view, rec + offset) == BUS + start and view[start:end] == gba[start:end], label + ' prepared panel list')
+    print(f'Liberation boards: {lib["MISSION_COUNT"]} maps, {panels} panels and all list terminators')
+
+
 def chips(gba, ds, files, header):
     h = constants('bn5.h', 'BN5_')
     fields = constants('bn6_chips.h', 'BN6_CHIP_')
@@ -362,6 +388,7 @@ def main():
     view = load_ds(args.nds, args.gba, check)
     print('Engine loader: DS alone, GBA editions, duplicate and bad digest refused')
     maps(view, ds, files)
+    boards(gba, ds, view, h)
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
     sounds(gba, ds, view, h)

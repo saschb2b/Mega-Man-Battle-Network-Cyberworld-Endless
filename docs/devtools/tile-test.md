@@ -732,6 +732,61 @@ losing a cloud fragment and the notch under the last step. Sky seed
 already read 68 off near on the comparison build (40 in the older
 baseline) and stayed at 68, with 20 fewer breaks and 20 fewer nicks.
 
+## Comparing the 61 areas, 20 December 2026
+
+Use the US Gregar, Double Team DS and Red Sun cartridges together.
+Compare the two-seed atlas with d1e4e107a, starting at x41 and working
+back to x0, then 18 down to 0. Check the original sheet beside the
+whole layer and its busiest joins. For the live view try layer 1 of
+seed 1 on x20, x22 and x14, and seed 2 on x26.
+
+- On [ElecTower and Dracky](../world/level-design/comp-floors.md)
+  look along the underside of a platform above another corner. The
+  posts should reach the bottom of the face. The four ElecTower layers
+  lost 78 triangular gaps along the steel. The two Meteor looks lost
+  26 orange switch fragments.
+- On the eight homepages opposite tips share a tile. Check both planes
+  together. Aqua keeps its pool highlight, Pink its bears' faces and
+  Amber a single head on each duck. All nine Gold welcome signs match
+  the band in the original. Breaks fell from 8,030 to 7,436 on the
+  64 layers with all coordinate hashes unchanged.
+- Check [Town's stair feet](../world/level-design/heights.md) in both
+  directions and the straight green connector on 93/1, seed 15255.
+  Only the right half of the source joint at (512, 616) carries the
+  zigzag. The left includes a spur from a different branch.
+- On the nine [Liberation boards](../rom/bn5-ds.md#direct-matches)
+  breaks fell from 20,100 to 10,201. All 72 layers match their previous
+  baseline exactly. Board 8 gained breaks on four layers relative to
+  the incomplete DS view.
+- Count four-way components of floor in each `cells_b*.txt`, ignoring
+  dots and asterisks. Before locking the cells beside raised paths,
+  eleven layers had twelve isolated pieces smaller than nine panels,
+  27 panels altogether. None remained. See x38 at depth 5, seeds
+  1084468 and 466786, and Secret at depth 3, seed 209464. This size
+  helps locate the examples. The generator has no such minimum.
+
+Over 470 layers and 92,595 panels, breaks fell from 83,819 to 72,404,
+nicks from 38,371 to 37,220 and seams from 61,142 to 58,896. Six
+layers gained breaks and 33 gained nicks. Keeping posts visible raised
+the nick count on all ten ElecTower and Dracky layers. The repair pass
+mended 73 tiles, down from 76, with no holes left in either run.
+
+Of the 300 layers with saved counts, five exceeded the old allowance
+for inexact panels near raised floor. On Countries hub seed 12766 a
+small green projection gave way to a stepped gold rim. Seams rose
+from 29 to 33 and nicks from 45 to 54. After checking those pictures
+the baseline gained the 170 missing rows for areas 39–60 and new
+counts for the 14 changed older rows. Seven older samples outside the
+two-seed run are still on file. The atlas reports missing comparisons
+and fails on an unbuilt layer or a hole left with repair enabled.
+
+**Edges to revisit.** Look for small green marks inside the gold Panel
+rim (x34, seed 104782 at depth 3) and broken ends on single red tracks
+in Undernet 4 (x39, web seed 15517). The rounded ends at (288, 736)
+and (128, 336) on 94/3 cut into nearby tracks when transplanted.
+The narrower trial still raised repairs from 16 to 56 over ten layers.
+CopyBot's stepped rims remain conspicuous on web seed 17803.
+
 ## Red Sun's Net plates and rings
 
 Compare the maps in Red Sun (USA) with the layers made by

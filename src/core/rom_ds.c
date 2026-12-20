@@ -91,7 +91,6 @@ static void records(uint8_t *d, const uint8_t *chips) {
 	EACH(ds_end) put32(d + r[0], UINT32_MAX);
 	EACH(ds_end2) put32(d + r[0], UINT32_MAX - 253);
 	EACH(ds_entityEnd) put32(d + r[0], 0xf0);
-	EACH(ds_step) HALF(0xec04);
 	EACH(ds_params) HALF(r[1] | r[2] << 8);
 	EACH(ds_offset) HALF(r[1]);
 	EACH(ds_length) HALF(r[1]);

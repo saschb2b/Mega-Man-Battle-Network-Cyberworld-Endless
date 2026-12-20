@@ -323,6 +323,8 @@ static void joins(const Paint *p, int a, int b, int dx, int dy, int pos) {
 		if (k < 0 || !p->art->joint[k].tile[4][6]) continue;
 		int u = dx + dy - 32 * (da + db), v = (dy - dx) / 2 + 16 * (da - db);
 		if (mirror) u = -u;
+		/* The left shoulder of the green seam includes another branch. */
+		if (p->art->kind == GREEN_COUNTRY && k == STRAIGHT && u < 0) continue;
 		if (!in_joint(k, u, v, !p->art->side[8])) continue;
 		uint16_t e = p->art->joint[k].tile[(v + 32) / 8][(u + 48) / 8];
 		p->map[pos] = mirror && e ? e ^ 0x400 : e;

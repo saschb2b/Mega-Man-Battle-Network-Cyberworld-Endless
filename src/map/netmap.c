@@ -871,6 +871,12 @@ static void lock(uint8_t locked[MAP_H][MAP_W], int x, int y, int w, int h, int m
  * (widened, MegaMan walked round the cube: issue #45; the corners left to
  * the tiles). */
 static void lock_pieces(uint8_t locked[MAP_H][MAP_W]) {
+	/* An edit next to a raised path adds a ground-level panel. It
+	 * touches the path in plan but floats apart after projection. */
+	if (layer.nstairs)
+		for (int y = 0; y < MAP_H; ++y)
+			for (int x = 0; x < MAP_W; ++x)
+				if (layer.level[y][x]) lock(locked, x, y, 1, 1, 1);
 	for (int k = 0; k < 2 && layer.nteleports; ++k) lock(locked, layer.teleport_x[k] - 1, layer.teleport_y[k] - 1, 3, 3, 0);
 	/* (an arrow lane, its ends and the void beside it as generated) */
 	for (int i = 0; i < layer.nlanes; ++i)

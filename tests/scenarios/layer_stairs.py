@@ -6,10 +6,10 @@ START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 8 --net-biome 14 --run-depth 
 STEPS = [
     ('do', 'wait 150; mash A 300; wait 400'),
     ('expect', 'held=none'),
-    ('do', 'place -28 -48 7; wait 20; hold UP+LEFT 95; wait 6'),
-    ('expect', 'pos~-28 -205 64 '),
+    ('do', 'place -60 -48 7; wait 20; hold UP+LEFT 95; wait 6'),
+    ('expect', 'pos~-60 -205 64 '),
     ('expect', 'fieldpriority=2'),
     ('do', 'hold DOWN+RIGHT 84; wait 6'),
-    ('expect', 'pos~-28 -59 0 '),
+    ('expect', 'pos~-60 -59 0 '),
     ('expect', 'fieldpriority=2'),
 ]

@@ -86,6 +86,14 @@ ramps and the atlas. Mr. Weather Comp has cloud in the crest tiles.
 Its next identical tread, 16 pixels down and across, fits under the new
 upper rim without the cloud.
 
+Town 4 borrows Park 3's narrow four-panel flights (92/2). The last
+panel has treads on both planes. Read the front through the first
+three panels, then fill missing entries on the last one from behind.
+Taking the whole back plane brings a crossing halfway up the stair.
+For either slope include the two bottom tiles at x + 2y = 396 with
+x greater than y. The third belongs to the landing. Check the two
+flights on x40 at depth 5, seeds 15665 and 379939.
+
 A generated map also sheds its slot's [bridge priority rectangles](../../rom/graphics.md).
 Those follow world positions on the original map. They could hide
 MegaMan behind the last step as soon as he reached z 0. The new

@@ -33,13 +33,16 @@ to use the art on a generated layer.
   the grating with unrelated bits of plate. The tower now records which
   pixels each sample leaves transparent inside the original walls. Only
   those pixels in that tile, reflected with it, may show the backdrop.
-  A missing tile still goes to repair.
+  This holds on either plane when a truss overlaps a wall. A missing
+  tile still goes to repair. Use solid steel on shared edges. A rim
+  facing space has clear corners that leave triangles between plates.
 * **Meteor, x22 and x41.** The two colours of the same sheet use 82:0's
   three-by-three checker at (1, 9). Count to the next recessed diamond
   or room in both directions. The short connector comes from (-8, 2).
   Longer runs take a leading strip at (0, 4), the paired spines at
-  (0, 5) and (0, 6) and the tip that fits the remaining length. The
-  planets keep their places in the space beside the floor.
+  (0, 5) and (0, 6) and the end at (0, 7). The other long end
+  at (-2, -7) carries an orange sliver of a switch below the path.
+  The planets keep their places in the space beside the floor.
 * **Panel, x27, x28 and x34.** The three groups share the big gold field
   and its inset. On 8C:7 a green circuit connects gold pads with
   individual red and blue lamps. Give x27 a green inset with red lamps
@@ -59,4 +62,7 @@ the broadest keeps a long thin run from cutting through a platform.
 Dracky's two-wide paths take pale panels between the frames.
 The four quarters of a panel meet along 8-pixel tile boundaries.
 Neighbours share the tiles along a diagonal. A side facing open space
-also takes the outer half of the join and the wall below it.
+also takes the outer half of the join and the wall below it. On Dracky
+and ElecTower, a corner can reach into the wall of the platform behind
+it. Draw the corner on the front plane there so the feet and hanging
+posts remain visible through its clear pixels.
