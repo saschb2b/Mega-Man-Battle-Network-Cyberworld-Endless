@@ -3,7 +3,7 @@ type: Feature
 title: "BN4 Comp floors"
 description: "How ElecTower, Meteor, Panel and Dracky dress a generated floor with the original maps’ trusses, sockets, lamps and framed pads."
 tags: [world, level-design, tiles, bn4]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:35:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T18:57:28Z }
 sources:
   - id: bn4-comp
     resource: "Mega Man Battle Network 4 Red Sun (USA), 80:0–1, 82:0–4, 8C:0 and 7, 8D:0, 8E:0 and 81:3"

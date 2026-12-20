@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-20
+* **Update**: devtools/tile-test.md (61 areas compared, new baseline coverage and remaining edges), world/level-design/comp-floors.md (shared steel edges, hanging posts and Meteor ends), world/level-design/heights.md (Park stair feet in Town), world/level-design/generator.md (protect ground beside raised paths), rom/bn5-ds.md (nine complete board lists), research/sources.md (verified panel records), engine/emulation/psp-and-ds.md (74 spare pages).
 * **Update**: project/youtube.md (0.29.0's trailer made unlisted ahead of its release, its row and note).
 * **Update**: GUIDE.md (describe New 3DS crew battles and leading at a guardian), online/shared-dive.md (keep PSP offline and explain when the whole party fights on separate fields).
 * **Update**: engine/ui.md (the area name between the route traces, the signal of an unidentified guardian and the corner save confirmation).

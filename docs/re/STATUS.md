@@ -52,6 +52,7 @@ Updated 20 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 - 20 Dec 2026: Matched 12 BN4 summons to BN6’s Navi chip object. Verified 36 chips including HawkCut, NumbrBl and ten Navi sets, their powers, WindMan’s return wait, SparkMan’s blindness and JunkMan’s throws. All 36 reduced-power controls diverged.
 - 20 Dec 2026: Extend the attack, panel and Navi generators with Holding, the Giga powers, P.Driver and DarkNeo. Keep BugChain in NetBattles and exclude it from the Relay reward.
 - 20 Dec 2026: Spidy, Boomer, Dharma, Weather, Moloko and Gaia entered the BN4 family generator and the measured encounter pool. All six versions per family are installed under AI 75 through 80.
+- 20 Dec 2026: Matched both teams’ Liberation board origins and panel lists to Team Colonel and verified all nine through the DS loader.
 - 20 Dec 2026: Mapped the Slot-2 music selector, SSAR and effects bank. Converted all 289 DS effects and added the five alternate battle themes to the Jukebox.
 
 ## Experiments
