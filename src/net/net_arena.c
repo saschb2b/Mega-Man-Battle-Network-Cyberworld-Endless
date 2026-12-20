@@ -58,7 +58,7 @@ static bool gate_lined(int16_t dist[MAP_H][MAP_W], int x, int y, int d) {
 static bool gate_start(int16_t dist[MAP_H][MAP_W], int r, int d, int *ex, int *ey, bool *lined) {
 	if (!room_edge(r, d, ex, ey) || dist[*ey][*ex] < 0) return false;
 	*lined = gate_lined(dist, *ex, *ey, d);
-	if (*lined) return true;
+	if (*lined || layer.stations) return true;   /* keep the bridge on the middle of a station */
 	const Room *m = &layer.rooms[r];
 	int best = 1 << 30;
 	for (int j = m->y; j < m->y + m->h; ++j)

@@ -68,6 +68,7 @@ static void forget(Learned *L) {
 	decor_free(&L->decor);
 	free(L->judge);
 	free(L->circuit);
+	free(L->toy);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -493,6 +494,7 @@ static int one_floor_cb(int A, int B, const void *ctx) {
 }
 
 static void pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
+	if (L->toy && toyrobo_draw(L->toy, map, grid->tw, grid->th, level_look)) return;
 	if (!ndeck || !nm_cur->nstairs || level_look) {
 		tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
 		return;

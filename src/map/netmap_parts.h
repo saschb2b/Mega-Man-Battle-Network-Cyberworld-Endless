@@ -15,6 +15,7 @@
 #include "rom.h"
 #include "rim_runs.h"
 #include "tiles.h"
+#include "toyrobo.h"
 
 #define MAX_BOOKS (4 * (1 + NET_MORE_MAPS))   /* maps, their mirrors, two heights each */
 
@@ -32,6 +33,7 @@ typedef struct {
 	Breaks *breaks;           /* (the tile test) the strips they show at their tiles' edges; NULL in a game */
 	DecorBook decor;          /* the scenery of the area's maps */
 	JudgeTree *judge;          /* the whole tree and console from Judge Tree Comp 3 */
+	ToyRobo *toy;             /* ToyRobo Comp's track, pink paths and landings */
 	Circuit *circuit;          /* green runs with their cyan joins and wire tufts */
 	SideBook sides;           /* what they hang on their floors' sides (sides.h) */
 	SidePiece hole;           /* what one of them sets in a walled hole in its floor, its layers' landmark (hole_learn; ntiles 0: none) */

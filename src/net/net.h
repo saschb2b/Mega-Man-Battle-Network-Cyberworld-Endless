@@ -164,9 +164,9 @@ typedef struct {
 	int nrooms;
 	NetObj obj[MAX_OBJS];
 	int nobj;
-	int biome;
-	int kind;
+	int biome, kind;
 	bool boss_layer;
+	bool stations;       /* paths out of a square leave the middle of its side */
 	bool waterfront;      /* Seaside's flat field and boardwalks */
 	bool streets;         /* signature has parallel walkways with alternating links */
 	int street_y, street_step, street_rows;   /* first street beside the squares, direction and depth of the grid */
@@ -229,6 +229,7 @@ typedef struct {
 	uint8_t rings;   /* consecutive paths around a hub, one opening apiece */
 	uint16_t spokes;   /* one bit per direction per ring, innermost first */
 	uint16_t docks, bare;   /* one-panel dead ends and sides with no floor */
+	bool stations;   /* ToyRobo Comp: separate squares with a single lane into the middle of a side */
 } PlateProfile;
 
 /* A square grid of span by span panels, zero void, every other

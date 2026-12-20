@@ -47,6 +47,10 @@ static bool gap_fits(int x, int y, int d, int len) {
 
 static bool stand_ok(int x, int y, int d) {
 	int bx = x - dir_dx[d], by = y - dir_dy[d];
+	/* A pocket may leave a station through the centre, or extend
+	 * a lane. A corner has floor to just one side of the opening. */
+	int sx = dir_dy[d], sy = dir_dx[d];
+	if (layer.stations && ng_floor_cell(x + sx, y + sy) != ng_floor_cell(x - sx, y - sy)) return false;
 	return ng_floor_cell(x, y) && ng_floor_cell(bx, by) && !layer.level[y][x] && !layer.level[by][bx] && !layer_on_way(x, y) &&
 		!ng_in_arena(x, y) && ng_detour[y][x] >= 1 && ng_cell_free(x, y) && ng_cell_free(bx, by) && !ng_navi_near(x, y);
 }
