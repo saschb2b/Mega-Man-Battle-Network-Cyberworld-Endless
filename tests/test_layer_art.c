@@ -49,7 +49,7 @@ static void test_stops(void) {
 	for (int i = 0; i < 2 * N; ++i) map[i] = 77;
 	int saved = stop_tile(2, 0, -4, 0);
 	keep[saved] = 1;
-	rim_ends(map, &g, stop_floor, keep, &p);
+	rim_ends(map, &g, stop_floor, keep, &p, NULL);
 	assert(map[saved] == 77 && map[N + saved] == 77);
 	assert(map[stop_tile(0, 0, 4, 0)] == 77);
 	assert(map[stop_tile(2, 0, 4, 0)] == 11);
@@ -61,6 +61,36 @@ static void test_stops(void) {
 	assert(map[stop_tile(-8, 0, 28, 0)] == (11 ^ 0x400));
 	assert(map[stop_tile(-6, 2, 4, 0)] == 0);
 	assert(map[stop_tile(-6, 0, 4, 0)] == 77);
+}
+
+/* A cut-corner pod with an east entrance, and a compact neighbour.
+ * The two faces meet a panel short of the bounding square's tip. */
+static int hub_floor(int a, int b, const void *ctx) {
+	if (abs(a) <= 2 && abs(b) <= 2 && abs(a) + abs(b) <= 3) return TILE_A | TILE_PAD;
+	if (abs(a + 6) <= 1 && abs(b) <= 1) return TILE_A | TILE_PAD;
+	return a == 3 && !b ? TILE_B : TILE_VOID;
+}
+
+static void test_hub_rim(void) {
+	enum { N = RIM_T * RIM_T };
+	static uint16_t map[2 * N];
+	static uint8_t keep[N];
+	TileGrid g = { .tw = RIM_T, .th = RIM_T, .ex = 20, .ey = 28 };
+	HubRim rim = { { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, { 11, 12, 13, 14, 15, 16, 17 } };
+	for (int i = 0; i < 2 * N; ++i) map[i] = 77;
+	int saved = stop_tile(0, 0, -60, 48);
+	keep[saved] = 1;
+	rim_ends(map, &g, hub_floor, keep, NULL, &rim);
+	assert(map[saved] == 77 && map[N + saved] == 77);
+	assert(map[stop_tile(0, 0, -76, 40)] == 14);
+	assert(map[stop_tile(0, 0, 76, 40)] == (14 ^ 0x400));
+	assert(map[stop_tile(0, 0, -76, -40)] == 1);
+	assert(map[stop_tile(0, 0, 76, -40)] == 77);   /* mouth */
+	assert(map[stop_tile(0, 0, 4, 0)] == 77);
+	assert(map[stop_tile(-6, 0, -44, 24)] == 77);
+	assert(map[stop_tile(0, 0, 4, 48)] == 14);
+	int tip = stop_tile(0, 0, 4, 64);
+	assert(!map[tip] && !map[N + tip]);
 }
 
 /* Oran's large rooms' straight lower rims (issue #1173): the void panels
@@ -261,6 +291,53 @@ static void ramp(bool up_x, bool split) {
 	}
 	assert(corner);
 	stairs_free(kit);
+}
+
+/* A 48-unit flight between two rails fits the two-panel way only
+ * centred. The landing, every tread and the two rails must agree. */
+static void test_inset_stair(void) {
+	static uint16_t back[64 * 64], top[64 * 64];
+	CoordCell cells[101], walls[32];
+	AreaSrc a = { .rom = 1 + XROM_BN5_DS_US, .group = 0x90, .number = 2,
+		.ex = 4, .ey = 4, .tw = 64, .th = 64, .layers = 2,
+		.tile = { back, top }, .sec = { walls, cells }, .nsec = { 32, 100 } };
+	for (int i = 0; i < 64 * 64; ++i) back[i] = 1;
+	for (int i = 0; i < 16; ++i) {
+		for (int j = 0; j < 5; ++j)
+			cells[i * 5 + j] = (CoordCell){ i * 8, 8 + j * 8, 0, 1, (i + 1) * 4, 0x13 };
+		walls[2 * i] = (CoordCell){ i * 8, 0, 0, 0, 144, 4 };
+		walls[2 * i + 1] = (CoordCell){ i * 8, 48, 0, 0, 144, 3 };
+	}
+	for (int i = 16; i < 20; ++i)
+		for (int j = 0; j < 5; ++j) cells[i * 5 + j] = (CoordCell){ i * 8, 8 + j * 8, 0, 0, 64, 0x11 };
+	StairKit kit = { 0 };
+	StairTemplate *t = &kit[STAIR_UP_NY][STAIR_WIDE];
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(t->ok && t->rise == 64 && t->nramp == 80 && t->nwalls == 32 && t->ntiles);
+	assert(t->walls[0].y == 4 && t->walls[1].y == 52 && t->ramp[0].y == 12);
+	for (int i = 0; i < t->ntiles; ++i) assert(!(t->tiles[i].px & 7) && !((t->tiles[i].py + 4) & 7));
+	stairs_free(kit);
+	stairs_learn(&a, 4, 4, kit, false);   /* other tile phase */
+	assert(!t->ok);
+	cells[100] = (CoordCell){ -8, 16, 0, 0, 16, 0x11 };
+	++a.nsec[1];
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(!t->ok);
+	a.nsec[1] = 99;
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(!t->ok);
+	++a.nsec[1];
+	cells[10].height = 8;
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(!t->ok);
+	cells[10].height = 12;
+	walls[0] = walls[2];   /* right count, one rail interrupted */
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(!t->ok);
+	walls[0].x = 0;
+	memset(back, 0, sizeof back);
+	stairs_learn(&a, 4, 12, kit, false);
+	assert(!t->ok);
 }
 
 static int platform(int a, int b, const void *ctx) { return TILE_A; }
@@ -725,12 +802,14 @@ int main(void) {
 	pad_sides();
 	test_rim_runs();
 	test_stops();
+	test_hub_rim();
 	test_arena_star();
 	crossing();
 	judge_tree();
 	ramp(false, false);
 	ramp(true, false);
 	ramp(false, true);
+	test_inset_stair();
 	join(false, false);
 	join(true, false);
 	join(false, true);

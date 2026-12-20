@@ -9,8 +9,8 @@
  * last panel before the bottom corner, half a panel's step at a time.
  * Where anything but void or the room lies within two panels of a void
  * panel (a mouth, a walkway passing by, whose art its tiles may hold), it
- * neither lends nor takes. The floor, the corners and every 3 x 3 hub
- * are drawn as before. */
+ * neither lends nor takes. Where the source has uninterrupted strips
+ * of its own, fit those to both the upper and lower sides instead. */
 #include "rim_runs.h"
 
 #include <stddef.h>
@@ -18,6 +18,7 @@
 
 #include "netmap.h"
 #include "panels.h"
+#include "rom.h"
 
 #define RUN_MAX 16     /* panels along a side, at most */
 #define CLEAN_FROM 8   /* the lending panel's middle half along the side, in pixels: */
@@ -233,15 +234,134 @@ static void fit_end(const Rims *w, const TilePanels *p, int A, int B, End e) {
 		}
 }
 
-void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p) {
+/* Each entry along a horizontal row moves four units across a sloping
+ * edge. Oran Area 1 has a long clean run on the front plane above its
+ * circuits. SciLab Area 2 has short matching stretches either side of
+ * the top left join. Both have a plain middle. Keep the two strips
+ * facing left so each can also dress the opposite side by reflection. */
+void rim_learn(HubRim *rim, const AreaSrc *a) {
+	if (a->rom != 1 + XROM_BN5_DS_US || a->group != 0x90) return;
+	bool lab = a->number == 5;
+	if (!lab && a->number != 2) return;
+	if (a->tw < 107 || a->th <= 25 || a->layers < 2) return;
+	const uint16_t *plane = a->tile[lab ? 0 : 1];
+	if (!plane) return;
+	const uint16_t *upper = plane + (lab ? 11 : 19) * a->tw + (lab ? 68 : 92);
+	const uint16_t *lower = plane + (lab ? 16 : 25) * a->tw + (lab ? 73 : 100);
+	HubRim r = { 0 };
+	for (int i = 0; i < 9; ++i) {
+		int row = lab ? (i < 2 ? -1 : i >= 7 ? 1 : 0) : 0;
+		r.top[i] = upper[i + row * (a->tw - 2)];
+		if (!(r.top[i] & 0x3FF)) return;
+	}
+	for (int i = 0; i < 7; ++i) {
+		uint16_t e = lower[lab ? -i : i];
+		/* One tile down the side clears the nearby walkway. */
+		if (lab && i == 5) e = lower[a->tw - 3];
+		if (!(e & 0x3FF)) return;
+		r.face[i] = lab ? e : e ^ 0x400;
+	}
+	*rim = r;
+}
+
+typedef struct { int a, b, r, cut; } Hub;
+
+/* Read the outline back from the final floor. The guardian has all
+ * four corners. Octagonal rooms lack one panel at each corner on a
+ * five-wide floor, a triangle of three on a seven-wide one. */
+static bool hub_at(const Rims *w, Hub *h) {
+	int n = h->r + 1;
+	if (room(w, h->a - n, h->b) || room(w, h->a + n, h->b) || room(w, h->a, h->b - n) || room(w, h->a, h->b + n)) return false;
+	h->cut = room(w, h->a - h->r, h->b - h->r) ? 0 : h->r - 1;
+	for (int b = -h->r; b <= h->r; ++b)
+		for (int a = -h->r; a <= h->r; ++a) {
+			bool inside = abs(a) + abs(b) <= 2 * h->r - h->cut;
+			if (room(w, h->a + a, h->b + b) != inside) return false;
+			if (!inside && !empty(w, h->a + a, h->b + b)) return false;
+		}
+	return true;
+}
+
+/* Signed distances from the two nearest sides. An octagon is the
+ * union of overlapping rectangles. At a missing corner follow the
+ * nearer of their two inset edges. The top of the rim sits four
+ * pixels above the side face. */
+static bool hub_edge(Hub h, int x, int y, Point *dir, int *out) {
+	int edge = 32 * h.r + 16, a = abs(x) - edge, b = abs(y) - edge;
+	int da = x > 0 ? 1 : -1, db = y > 0 ? 1 : -1;
+	int delta = a + 4 * da - (b - 4 * db);
+	bool side_a = delta > 0;
+	int inset = h.cut * 32;
+	if (abs(delta) < inset) {
+		if (inset == 64 && abs(delta) < 32) inset = 32;
+		else side_a = !side_a;
+	} else inset = 0;
+	*out = (side_a ? a : b) + inset;
+	/* Keep the square's corner cap, clearing only the detached
+	 * sliver of face underneath the last regular tile. */
+	int other = side_a ? b : a;
+	if (!h.cut && other > -32 && (*out < 10 || other > -26)) return false;
+	*dir = side_a ? (Point){ da, 0 } : (Point){ 0, db };
+	return *out >= -30 && *out <= (dir->b > dir->a ? 26 : 2);
+}
+
+/* Leave the width of the mouth and its lip intact. A raised face
+ * can also hang over the upper edge across one empty panel. */
+static bool hub_join(const Rims *w, Hub h, Point d, int along, int tx, int ty, int out) {
+	int ca = h.a + d.a * (h.r + 1), cb = h.b + d.b * (h.r + 1);
+	for (int i = -h.r; i <= h.r; ++i)
+		if (abs(along - 32 * i) <= 26 && !empty(w, ca + (d.a ? 0 : i), cb + (d.a ? i : 0))) return true;
+	int phase, a, b;
+	tile_class(w->g, tx, ty, &phase, &a, &b);
+	if ((abs(a - h.a) > h.r || abs(b - h.b) > h.r) && !empty(w, a, b)) return true;
+	if (d.b > d.a || out < -6) return false;
+	return (a + 2 > h.a + h.r && !empty(w, a + 2, b)) || (b - 2 < h.b - h.r && !empty(w, a, b - 2));
+}
+
+static void fit_hub_tile(const Rims *w, const HubRim *rim, Hub h, int tx, int ty, int x, int y) {
+	Point d;
+	int out;
+	if (!hub_edge(h, x, y, &d, &out)) return;
+	size_t at = (size_t)ty * w->g->tw + tx;
+	if (w->keep && w->keep[at]) return;
+	if (hub_join(w, h, d, d.a ? y : x, tx, ty, out)) return;
+	uint16_t e = rim->top[8];   /* plain floor */
+	if (d.b < d.a) e = out > 0 ? 0 : rim->top[(-out - 2) / 4];
+	else if (out > -16) e = out > 10 ? 0 : rim->face[(out + 14) / 4];
+	if (e && d.a + d.b > 0) e ^= 0x400;
+	w->map[at] = e;
+	w->map[at + (size_t)w->g->tw * w->g->th] = 0;
+}
+
+static void fit_hub(const Rims *w, const HubRim *p, Hub h) {
+	if (!hub_at(w, &h)) return;
+	const TileGrid *g = w->g;
+	int cx = g->tw * 4 + g->ex + g->ey + 32 * (h.a + h.b + 1);
+	int cy = g->th * 4 + (g->ey - g->ex) / 2 + 16 * (h.b - h.a);
+	int span = h.r * 4 + 5;
+	for (int ty = cy / 8 - span; ty <= cy / 8 + span; ++ty)
+		for (int tx = cx / 8 - 2 * span; tx < cx / 8 + 2 * span; ++tx) {
+			if (tx < 0 || ty < 0 || tx >= g->tw || ty >= g->th) continue;
+			int u = tx * 8 + 4 - cx, v = ty * 8 + 4 - cy;
+			fit_hub_tile(w, p, h, tx, ty, u / 2 - v, u / 2 + v);
+		}
+}
+
+void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p, const HubRim *rim) {
 	Rims w = { map, g, floor, NULL, keep };
 	static const Point sides[] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-	if (!p->n) return;
+	if (p && !p->n) p = NULL;
+	if (p && rim && !rim->top[0]) rim_runs_continue(map, g, floor, NULL, keep);
 	for (int ty = 0; ty < g->th; ++ty)
 		for (int tx = 0; tx < g->tw; ++tx) {
 			int phase, A, B;
 			tile_class(g, tx, ty, &phase, &A, &B);
 			if (phase != 4 * 8 + 4) continue;   /* once per panel, the tile just right of centre */
+			if (rim && rim->top[0] && room(&w, A, B) && room(&w, A + 2, B) && room(&w, A - 2, B)) {
+				fit_hub(&w, rim, (Hub){ A, B, 2 });
+				fit_hub(&w, rim, (Hub){ A, B, 3 });
+			}
+			if (!p) continue;
 			for (int k = 0; k < 4; ++k) {
 				End e = { .dir = sides[k] };
 				if (end_at(&w, A, B, &e)) fit_end(&w, p, A, B, e);

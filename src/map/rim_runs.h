@@ -18,9 +18,13 @@
  * changed. */
 int rim_runs_continue(uint16_t *map, const TileGrid *g, TileFloor floor, const void *ctx, const uint8_t *keep);
 
-/* Oran Area 2 only. Fit its hub edges and one-wide dead ends from
- * the original, unmirrored base grid before the floor coverage check. */
-void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p);
+typedef struct { uint16_t top[9], face[7]; } HubRim;
+void rim_learn(HubRim *rim, const AreaSrc *a);
+
+/* Fit long edges to the final floor before the coverage check. Oran
+ * also supplies p, the original base grid for its compact hubs and
+ * one-wide dead ends. SciLab keeps its own circuit ends. */
+void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p, const HubRim *rim);
 
 /* Nebula's guardian floor, centred at panel (a,b), radius 2 or 3.
  * Mark only the opaque tiles set whole over the floor picks. */

@@ -13,6 +13,7 @@
 #include "netmap.h"
 #include "props.h"
 #include "rom.h"
+#include "rim_runs.h"
 #include "tiles.h"
 
 #define MAX_BOOKS (4 * (1 + NET_MORE_MAPS))   /* maps, their mirrors, two heights each */
@@ -49,6 +50,7 @@ typedef struct {
 	uint8_t rebank[2];        /* RomLayout.net_area[].rebank */
 	uint8_t rebank_to[128];   /* the first-layer tiles its maps draw in rebank[1] (a bit each) */
 	bool pads_seen;           /* its maps have pads, whose look its layers' pads take */
+	HubRim rim;
 } Learned;
 
 extern const int nm_ornament_tile[3];

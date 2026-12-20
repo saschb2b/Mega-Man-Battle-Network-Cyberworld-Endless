@@ -3630,6 +3630,35 @@ static void test_seaside(void) {
 	run.seed = saved;
 }
 
+/* Branches and circuit gaps can move. A small Oran ladder or
+ * SciLab circuit still has a direct walk between its outer hubs. */
+static bool crosses_hubs(int length) {
+	for (int i = 0; i < layer.nrooms; ++i)
+		for (int j = i + 1; j < layer.nrooms; ++j) {
+			const Room *a = &layer.rooms[i], *b = &layer.rooms[j];
+			int dx = b->ax - a->ax, dy = b->ay - a->ay;
+			if ((dx && dy) || abs(dx) + abs(dy) != length) continue;
+			int k = 0;
+			while (k <= length && floor_at(a->ax + k * (dx / length), a->ay + k * (dy / length))) ++k;
+			if (k > length) return true;
+		}
+	return false;
+}
+
+static void test_hub_crossings(void) {
+	for (int ring = 0; ring < 2; ++ring) {
+		PlateProfile p = { .centres = 1, .plates = 1, .runs = { 25, 11, 1 }, .rings = ring ? 3 : 0, .spokes = 0x7FD };
+		for (uint32_t seed = 1; seed <= 48; ++seed) {
+			memset(&layer, 0, sizeof layer);
+			layer.arrive_side = seed % SIDE_COUNT;
+			rng_seed(seed);
+			layout_build(ring ? LAYOUT_HUB : LAYOUT_LADDER, ring ? BIOME_SKY : BIOME_GREEN, 0, SIG_NONE, &p);
+			CHECK(crosses_hubs(ring ? 20 : 23), "hub crossing %d seed %u: through walk lost", ring, seed);
+			CHECK(layer.nrooms == 6, "hub crossing %d seed %u: %d hubs", ring, seed, layer.nrooms);
+		}
+	}
+}
+
 /* The three nested paths can put their gaps in different places.
  * Read them back from the actual layout, then break the innermost. */
 static void test_hub_rings(void) {
@@ -10123,6 +10152,7 @@ int main(int argc, char **argv) {
 	test_seaside();
 	test_plate_ring();
 	test_hub_rings();
+	test_hub_crossings();
 	test_plate_layouts();
 	test_identity();
 	test_arrivals();
