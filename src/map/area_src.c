@@ -29,19 +29,22 @@
  * (docs/multirom/), whose maps are in the same formats. */
 static struct { const uint8_t *data; uint32_t map_rw, map_net, coord_rw, coord_net; int rw_groups, net_groups; } src;
 
-static void use_rom(int xrom) {
-	if (xrom >= 0 && xrom < XROM_COUNT && XR[xrom].data) {
+static bool use_rom(int slot) {
+	if (slot != SLOT_BN6) {
+		if (slot < 0 || !xrom_loaded(slot - 1)) return false;
+		int xrom = slot - 1;
 		const XRomLayout *x = XR[xrom].layout;
 		src.data = XR[xrom].data;
 		src.map_rw = x->map_table_rw; src.map_net = x->map_table;
 		src.coord_rw = x->coord_table_rw; src.coord_net = x->coord_table;
 		src.rw_groups = x->rw_groups; src.net_groups = x->net_groups;
-		return;
+		return true;
 	}
 	src.data = R.data;
 	src.map_rw = MAP_TABLE_RW; src.map_net = MAP_TABLE;
 	src.coord_rw = COORD_TABLE_RW; src.coord_net = COORD_TABLE;
 	src.rw_groups = RW_GROUPS; src.net_groups = 0x80;   /* (BN6's own maps: no bound kept) */
+	return src.data != NULL;
 }
 
 static uint32_t su32(uint32_t off) {
@@ -123,7 +126,7 @@ static bool map_desc(int group, int number, uint32_t *desc, uint32_t *ts, uint32
 }
 
 bool area_src_slots(int group, int number, uint32_t *desc, uint32_t *coord_slot) {
-	use_rom(-1);   /* (the slots a layer takes over are BN6's) */
+	if (!use_rom(SLOT_BN6)) return false;   /* (the slots a layer takes over are BN6's) */
 	uint32_t ts, pal, tm, list = su32(group_slot(src.coord_rw, src.coord_net, group));
 	if (!map_desc(group, number, desc, &ts, &pal, &tm) || !rom_is_ptr(list)) return false;
 	*coord_slot = rom_off(list) + (uint32_t)number * 4;
@@ -199,8 +202,7 @@ static bool decode_tiles(AreaSrc *a, bool draw) {
 }
 
 uint32_t *area_src_render(int rom, int group, int number, const uint16_t *tiles, int tw, int th) {
-	if (rom && (rom > XROM_COUNT || !XR[rom - 1].data)) return NULL;
-	use_rom(rom - 1);
+	if (!use_rom(rom)) return NULL;
 	uint32_t desc, ts, pal, tm, colors[256];
 	if (!map_desc(group, number, &desc, &ts, &pal, &tm)) return NULL;
 	uint8_t *vram = map_gfx(ts, pal, colors);
@@ -217,8 +219,7 @@ uint32_t *area_src_render(int rom, int group, int number, const uint16_t *tiles,
 }
 
 bool area_src_opaque(int rom, int group, int number, uint64_t out[1024]) {
-	if (rom < 0 || rom > XROM_COUNT || (rom && !XR[rom - 1].data)) return false;
-	use_rom(rom - 1);
+	if (!use_rom(rom)) return false;
 	uint32_t desc, ts, pal, tm, colors[256];
 	if (!map_desc(group, number, &desc, &ts, &pal, &tm)) return false;
 	uint8_t *vram = map_gfx(ts, pal, colors);
@@ -237,8 +238,7 @@ bool area_src_opaque(int rom, int group, int number, uint64_t out[1024]) {
 }
 
 bool area_src_bpp8(int rom, int group, int number) {
-	if (rom < 0 || rom > XROM_COUNT || (rom && !XR[rom - 1].data)) return false;
-	use_rom(rom - 1);
+	if (!use_rom(rom)) return false;
 	uint32_t desc, ts, pal, tm;
 	return map_desc(group, number, &desc, &ts, &pal, &tm) && map_bpp8(group, tm);
 }
@@ -266,8 +266,7 @@ static uint32_t board_colours(int number) {
 static bool gfx_blocks(int rom, int group, int number, uint8_t *raw[2], size_t rn[2], uint32_t wc[2], uint32_t vo[2], uint32_t *pal, uint32_t *psize) {
 	raw[0] = raw[1] = NULL;
 	rn[0] = rn[1] = 0;
-	if (rom < 0 || rom > XROM_COUNT || (rom && !XR[rom - 1].data)) return false;
-	use_rom(rom - 1);
+	if (!use_rom(rom)) return false;
 	uint32_t desc, ts, tm;
 	if (!map_desc(group, number, &desc, &ts, pal, &tm)) return false;
 	/* the palette as it is: its size, then the colours */
@@ -629,8 +628,7 @@ bool area_src_arrow_at(const AreaSrc *a, int X, int Y) {
 }
 
 static bool load(int rom, int group, int number, AreaSrc *a) {
-	if (rom && !xrom_loaded(rom - 1)) return false;
-	use_rom(rom - 1);
+	if (!use_rom(rom)) return false;
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
@@ -648,7 +646,7 @@ static bool load(int rom, int group, int number, AreaSrc *a) {
 }
 
 bool area_src_tiles(int group, int number, AreaSrc *a) {
-	use_rom(-1);
+	if (!use_rom(SLOT_BN6)) return false;
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
@@ -675,7 +673,7 @@ static bool recolour(AreaSrc *a, uint32_t pairs) {
 	size_t cells = (size_t)a->tw * a->th;
 	for (int l = 0; l < a->layers; ++l)
 		for (size_t i = 0; i < cells; ++i) a->tile[l][i] = (uint16_t)((a->tile[l][i] & 0x0FFF) | to[a->tile[l][i] >> 12] << 12);
-	use_rom(a->rom - 1);
+	if (!use_rom(a->rom)) return false;
 	uint32_t desc, ts, pal, tm;
 	if (!map_desc(a->group, a->number, &desc, &ts, &pal, &tm)) return false;
 	memset(a->idx, 0, cells * 64);

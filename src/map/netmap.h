@@ -103,8 +103,8 @@ const uint8_t *netmap_last_breaks(void);
  * (TILES_CROSSING), 'p' a pad; upper case (a void panel '*') where a tile
  * centred on the panel was seen with other floors where it shows them. */
 void netmap_last_cells(char out[MAP_H][MAP_W + 1]);
-/* What area `area`'s layers can draw: its stairs and counters (net.h). */
-void netmap_kit(int area, LayerKit *kit);
+/* What area `area`'s layers can draw (net.h). False if learning the source map failed. */
+bool netmap_kit(int area, LayerKit *kit);
 /* Where the navi of the last layer's prop `i` stands (world units), and its
  * talk centre from there; false for a prop not drawn. */
 bool netmap_prop_navi(int i, int *wx, int *wy, int *tx, int *ty);

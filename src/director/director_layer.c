@@ -346,7 +346,7 @@ static void layer_host(int tiles, int *group, int *number) {
 	layer_objs_bystander = a->xrom > 0 && a->xnavi ? xnavi_slot(a->xrom - 1, a->xnavi, LAYER_BYSTANDER) : LAYER_BYSTANDER;
 	layer_objs_bystander2 = a->xrom > 0 && a->xnavi2 ? xnavi_slot(a->xrom - 1, a->xnavi2, layer_objs_bystander) : layer_objs_bystander;
 	layer_objs_xlooks = a->xrom > 0 ? a->xlooks : 0;
-	encounter_backdrop = a->xrom > 0 && a->xbg ? xbackdrop_install(a->xrom - 1, a->xbg, -1) : -1;
+	encounter_backdrop = xbackdrop_install(tiles);
 	xbackdrop_map(tiles);
 	/* (and its battles: its game's records for the map fought in BN6's
 	 * engine where every one of them can be, the deep's both nets', the

@@ -4,7 +4,7 @@
 * [Saving a battle clip](battle-clips.md) - How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary.
 * [The browser's memory](browser-memory.md) - The browser build's WebAssembly memory, from 64 MB at the title to about 133 MB in a run with BN5's ROM, measured in headless Chrome; some 27 MB less since the guest core left runs.
 * [The core's time](time.md) - Where the GBA core's time goes, measured (issue #35): the picture, BN6's busy wait for VBlank halted by the idle hook (`src/emu/idle.c`, about 30% less), and why no routine is done in C.
-* [The PSP and the DS, measured](psp-and-ds.md) - How gpSP runs the game on PSP, what changed to fit three ROMs and all 35 areas, and why a Nintendo DS has too little memory.
+* [The PSP and the DS, measured](psp-and-ds.md) - How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory.
 * [The core on its own thread](thread.md) - The GBA core on its own thread on the New 3DS (`emu_threaded`, `CYBERWORLD_EMU_THREAD=1`): `emu_frame` starts a frame and returns, every other access waits for it, and mGBA's threaded video draws alongside.
 * [Testing](testing.md) - Testing the engine against the game: the autopilot (`CYBERWORLD_AUTOPILOT`, weak), debug output, battle traces for `tools/xcontrol.py`'s byte-by-byte control family, `tools/xfamily.py`'s CanGard checks and `tools/xdiff.py`'s differential.
 * [Why an emulator](why-an-emulator.md) - Why BN6 runs on mGBA rather than as a native port like Ship of Harkinian or Zelda64Recomp: no C decompilation, no display list, no shipping Capcom's code, other ROMs as data, free save states.

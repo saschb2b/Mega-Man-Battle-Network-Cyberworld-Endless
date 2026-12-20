@@ -588,7 +588,7 @@ static void install_bn4(void) {
 void xpanels_install(int xrom) {
 	hook_keep_slots(backs, sizeof *backs);   /* (a rollback's: docs/online/arena/) */
 	static bool done[XROM_COUNT];
-	if (xrom < 0 || xrom >= XROM_COUNT || done[xrom] || !XR[xrom].data || !R.data || !emu_ready()) return;
+	if (done[xrom]) return;
 	done[xrom] = true;
 	if (xrom == XROM_BN5_DS_US) install_bn5();
 	else if (xrom == XROM_BN4_RED_SUN_US) install_bn4();

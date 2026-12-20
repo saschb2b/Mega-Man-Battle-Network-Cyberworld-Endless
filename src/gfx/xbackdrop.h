@@ -13,12 +13,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Background `bg` (its number in extra ROM `xrom`'s own tables) in BN6:
- * the number a battle's record gives it, or `fallback` where it cannot be.
- * The first call copies in every background the other games' areas bring
- * (NetAreaDef.xbg), in their order; again where the core's ROM copy was
- * made anew. */
-int xbackdrop_install(int xrom, int bg, int fallback);
+/* The battle background for this net area. The first call copies all
+ * imported battle backgrounds into the core. -1 leaves the battle's own
+ * choice in place for a native area, an unassigned look or a copy error. */
+int xbackdrop_install(int area);
 
 /* The map net area `area`'s layers take over (net_area_def) set to move as
  * the area's own: for another game's area, its learned map's backdrop

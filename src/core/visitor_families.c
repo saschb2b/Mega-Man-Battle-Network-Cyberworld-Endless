@@ -31,8 +31,8 @@ typedef struct {
 } Tally;
 
 static struct {
-	const uint8_t *rom6, *rom5, *rom4;
-	bool made;
+	const uint8_t *rom6;
+	int installed;
 	int n[VISIT_NETS];
 	VisitorKin kin[VISIT_NETS][VISITOR_KIN_MAX];
 	int16_t first_id[VISITOR_KIN_MAX];   /* (BN5's and BN4's moved families') their V1's id, by family */
@@ -199,17 +199,16 @@ static void moved(const XVirusFamily *f, int net) {
 	if (net == VISIT_BN4 && f->src_ai > 0 && f->src_ai < 256) K.type_ai[f->src_ai] = (uint8_t)f->ai;
 }
 
-/* (net `net`'s families in BN6's engine, BN5's or BN4's, each where its
- * ROM is read, how many) */
+/* Count and index the families the core actually installed. */
 static int installed(int net) {
 	int n = 0;
 	if (net == VISIT_BN5)
-		for (int ai = 1; XR[XROM].data && ai < 64; ++ai) {
+		for (int ai = 1; ai < 64; ++ai) {
 			const XVirusFamily *f = xvirus_installed(XROM, ai);
 			if (f && f->ai < VISITOR_KIN_MAX) { moved(f, net); ++n; }
 		}
 	else
-		for (int i = 0; XR[XROM4].data && i < xvirus_bn4_count; ++i) {
+		for (int i = 0; i < xvirus_bn4_count; ++i) {
 			const XVirusFamily *f = xvirus_installed(XROM4, xvirus_bn4[i]->src_ai);
 			/* (a family moved for a summon alone, BN6's by name: no kin of the net's, docs/multirom/bn4.md) */
 			if (f && !f->summoned && f->ai < VISITOR_KIN_MAX) { moved(f, net); ++n; }
@@ -219,9 +218,7 @@ static int installed(int net) {
 
 static void make(void) {
 	K.rom6 = R.data;
-	K.rom5 = XR[XROM].data;
-	K.rom4 = XR[XROM4].data;
-	K.made = true;
+	K.installed = xvirus_count();
 	memset(K.n, 0, sizeof K.n);
 	memset(K.first_id, 0, sizeof K.first_id);
 	memset(K.net, 0, sizeof K.net);
@@ -230,7 +227,6 @@ static void make(void) {
 	if (!R.data) return;
 	int bn5 = installed(VISIT_BN5), bn4 = installed(VISIT_BN4);
 	static Tally t;
-	/* (BN6's with BN6's ROM alone too: the encounter groups' pool takes its families' places from it, group_pool.h) */
 	for (int net = 0; net < VISIT_NETS; ++net) {
 		if ((net == VISIT_BN5 && !bn5) || (net == VISIT_BN4 && !bn4)) continue;
 		memset(&t, 0, sizeof t);
@@ -242,11 +238,8 @@ static void make(void) {
 	}
 }
 
-/* (made again where the ROMs changed, or the families came in since) */
 static void ready(void) {
-	if (!K.made || K.rom6 != R.data || K.rom5 != XR[XROM].data || K.rom4 != XR[XROM4].data ||
-		(!K.n[VISIT_BN5] && K.rom5 && installed(VISIT_BN5)) || (!K.n[VISIT_BN4] && K.rom4 && installed(VISIT_BN4)))
-		make();
+	if (K.rom6 != R.data || K.installed != xvirus_count()) make();
 }
 
 int visitor_kin(int net, const VisitorKin **out) {

@@ -838,11 +838,11 @@ void netmap_look_free(NetmapLook *l) {
 	memset(l, 0, sizeof *l);
 }
 
-void netmap_kit(int area, LayerKit *kit) {
+bool netmap_kit(int area, LayerKit *kit) {
 	memset(kit, 0, sizeof *kit);
 	const NetAreaDef *na = net_area_def(area);
 	const Learned *L = na ? learn_area(area) : NULL;
-	if (!L || !L->ok) return;
+	if (!L || !L->ok) return false;
 	nm_kit_stairs(L, kit);
 	for (int f = 0; f < 2; ++f) kit->counter_len[f] = L->counter[f].ok ? L->counter[f].len : 0;
 	nm_kit_profiles(L, kit);
@@ -858,6 +858,7 @@ void netmap_kit(int area, LayerKit *kit) {
 	 * world +Y, grid y world -X) */
 	for (int g = 0; g < 4; ++g) kit->arrows |= (unsigned)L->arrow[(g + 1) & 3].ok << g;
 	nm_kit_hole(L, kit);
+	return true;
 }
 
 /* Locks the w x h cells from (x, y) and `margin` around them. */

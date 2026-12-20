@@ -1,7 +1,7 @@
 ---
 type: Measurement
 title: "The PSP and the DS, measured"
-description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 35 areas, and why a Nintendo DS has too little memory."
+description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-14T14:23:41Z }
 ---
@@ -223,6 +223,16 @@ their contents are zero. Every other page must be entirely zero to be
 available. A host check on the verified US DS view walked all 75 pages
 (2,400 KiB) and checked each byte against the reserved ranges and all
 previous pages. No file on the memory stick is modified by this reuse.
+
+A second probe ran gpSP under PPSSPP with the PSP application's 52 MiB
+budget on 20 December 2026. All 39 area fingerprints and a second visit
+to area 22 matched the host. The instrumented run peaked at 33,635 KiB
+live, with a largest arena of 34,983 KiB and no failed allocation.
+The last three BN4 battle backgrounds ran in separate two-layer tests.
+Skipping writes of unchanged bytes also kept gpSP from discarding its
+translated code each frame. Of 508 samples, 19 fell below 50 fps
+including loads and none below 21. These are emulator measurements.
+Hardware timing still needs checking.
 
 ## The DS
 

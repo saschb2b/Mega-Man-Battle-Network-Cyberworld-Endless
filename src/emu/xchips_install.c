@@ -236,7 +236,7 @@ static bool install(void) {
 	xncp_install();   /* (BN5's NaviCust program SoulT+1 as BN6's program 48, from Double Team DS) */
 	xnavi_dark_records_remake();   /* (the chip AI's records from the grown tables: the moved chips' among them, xnavi_dark.h) */
 	chips_installed(true);
-	if (emu_debug_on()) fprintf(stderr, "chips: 512 records, names and art in the core's copy (%u bytes)\n", (unsigned)len);
+	if (emu_debug_on()) fprintf(stderr, "chips: %d slots, names and art in the core's copy (%u bytes)\n", CHIPS_IDS, (unsigned)len);
 	return true;
 }
 

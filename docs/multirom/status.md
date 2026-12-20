@@ -8,6 +8,25 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
 
 # Status
 
+## Checking a complete set
+
+Run `--headless --launcher off --rom-dir DIR --rom-content -` on a
+developer build. With Gregar, Double Team DS and Red Sun on 20 December
+2026 the check learned 39 tile sets (19, 15 and 5, including nine held
+for Liberation), read 20 imported maps' backdrops and animations and
+installed 11 distinct imported battle backgrounds. The three beyond
+the former limit of eight are Park, Net Countries and Undernet.
+All 25 registered BN5 and 11 BN4 virus families loaded, including
+two BN4 summon families. The Navi installers covered 22 and 19 entries.
+
+All 106 Jukebox entries produced sound (37, 35 and 34). The same
+playback check covered 361 Gregar and 357 Red Sun effects. BN5 effects
+use Gregar's sound table. These counts measure the registered content.
+The report lists each pending chip by source id so changes to the
+[chip registry](chip-registry.md) can be checked in a running build.
+
+## Checklist
+
 - [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.
   Both teams contribute guardians, Souls, portraits and Navi chips.
   The DS music uses up to eight tracks and Gregar supplies the effects.
@@ -19,13 +38,9 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
   cyan platforms and green walkways learned, its tile set and palette in
   BN6's free space, taking over Central Area 1 and laid out as Central
   Area (`--net-biome x0`; `--atlas DIR:a0:SEEDS` draws its layers).
-- [x] Its ACDC Area in runs: it dresses Central Area in half the runs where
-  Double Team DS sits beside BN6's ROM (`run_dress`, from the run's seed and
-  the ROMs there: no save changes, and a run continued without it goes on
-  in Central Area's tiles), named on the act's card, in MegaMan's words,
-  L's and the PET's. Read where BN6's ROM is, on every build (the
-  browser's from the files its page took, issue #68; the 3DS's where its
-  heap has room, Platforms above).
+- [x] Its ACDC Area in runs. With Older nets enabled, the seed chooses
+  its dress for Central Area. The act card, MegaMan, L and the PET use
+  the chosen name. All three cartridges are checked before a run starts.
 - [x] End Area (7-9, dressing Seaside Area) and Nebula Area (13-14, the
   Graveyard, under Green Area's map: the Graveyard's group sets its own
   palette), each tuned over the atlas's layers (`--atlas DIR:aN:3`);
@@ -78,11 +93,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
   (`stairs_learn` takes no other), so its areas have no raised rooms until
   the generator lays a ramp of that shape; the gem is BN6's tile and BN5's
   warp lists were not read for a teleport, nor its maps for a counter, so
-  none of those yet. A run saved with BN5's ROM beside BN6's and
-  continued without it builds its layer afresh, not the same. Such a
-  CONTINUE starts that layer again from its arrival (the checkpoint keeps
-  the area it was drawn in, `run.area`, and stops the saved song, which
-  can be a copy of BN5's); the owner's call, 4 October 2026.
+  none of those yet.
 - [x] Its areas' themes, from its own map-music lists: ACDC Area, Oran
   Area, SciLab and End Area its net theme (song 0x13), its Undernet and
   Nebula Area its Undernet's (0x14). Its lists name no other song for any
@@ -140,8 +151,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
   it. A dark hole, the purple vortex BN5's Nebula Area and Undernet stand
   past a platform's edge, stands past the back rim of a Nebula Area
   layer's best room, where the Graveyard's monument would (about half of
-  its layers have such a room), as scenery the layer was made without:
-  a run continued without BN5 has the same layer. Each is copied into
+  its layers have such a room), as scenery added after layout. Each is copied into
   BN6's free space and listed at a list-7 number Gregar leaves empty, as
   the flame of darkness is; the dark hole stands as one of handler 3's
   objects that never opens (`blockers.c`), as BN6's map-object table has
@@ -185,21 +195,14 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
 - [x] Its DarkChips in runs: all twelve kinds one chip each, BN5's flame
   on its acts, one price in either net (One net, the last round).
 - [x] Its chips in BN6's own chip tables ([The chip registry](chip-registry.md)):
-  257 of them registered by id, those BN6 has by name BN6's, 138 with
-  ids of their own and BN5's records, names, descriptions and art in
-  BN6's tables grown to 512, placeholders where its ROM is not read.
-  AirHoc, WideSht1-3, Spreader and Geddon1-3 play in BN6's battles by
-  BN6's code, those of The chips' code by BN5's own code moved; the rest
-  sit out until theirs is. Those that play come into runs (One net: D1);
-  a chip that sits out never enters a pool.
+  303 source rows, 121 shared with BN6, 153 with active records or code
+  and 29 with special handling. Only eligible chips enter the pools.
 - [x] Its chips judged against BN5's own ([The chips' code](chips-code.md)): each
   used in both games and compared frame by frame; BN6's own and eight of
   C1's twelve the same as BN5's, DrilArm1-3 and Z Saver BN5's own code
   since (decided).
-- [ ] Its chips' code in BN6's engine: the chips of The chips' code
-  moved and proven (Moved); the rest wait, each for what The chips' code
-  names (a found difference to trace, the mood port), with its Program
-  Advances and DarkChips.
+- [x] No BN5 registry row awaits a move. See [the chips' code](chips-code.md)
+  for what each family uses and how its effects were tested.
 - [x] Its Navis in BN6's own engine ([Transplanted Navis](navis.md)): Team
   Colonel's six and the Dark Soul moved, each proved against BN5's
   battle frame by frame (ToadMan's SP with BN5's sea's submerge, made
@@ -207,12 +210,9 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
   empty in BN6 for want of BN5's record of the chips MegaMan uses);
   fought where a battle names their ids, and as the run's guardians
   since the last round.
-- [x] On the New 3DS too (Platforms, above): BN5's ROM read whole beside
-  BN6's where the heap has room, in the 16 MB mGBA's 3DS setup had held
-  unused; its layers' learned maps kept for the layer's own area alone
-  there ([The 3DS's memory](../engine/emulation/3ds-memory.md); `tools/heap3ds.py`). Built
-  and modelled on a computer; a New 3DS's own run with both ROMs is
-  3ds/README.md's checklist.
+- [x] On the New 3DS and PSP the game keeps one area's learned map
+  at a time. See [the 3DS heap](../engine/emulation/3ds-memory.md)
+  and [the PSP measurements](../engine/emulation/psp-and-ds.md).
 - [x] Battle Network 4: Red Sun: offered to players on every platform
   since 5 November 2026 ([Battle Network 4 in a run](bn4.md), Turned on,
   whole; [How it is built](how-it-is-built.md), Platforms). In 0.21.0:

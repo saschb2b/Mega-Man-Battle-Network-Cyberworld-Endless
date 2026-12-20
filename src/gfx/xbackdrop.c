@@ -29,7 +29,6 @@
 #define XMAP_END FREE_MAP_BACKDROPS_END
 #define BUS      0x08000000u
 #define BN6_BGS  22                      /* BN6's own, 0x00-0x15 */
-#define XBGS_MAX 8                       /* room after them in the tables' copies */
 #define SCRIPTS_MAX 12                   /* (a battle background's lists hold 2 at most, a net map's 10) */
 #define FRAMES_MAX  64
 #define SHAPE_MAX   64
@@ -49,7 +48,7 @@ static struct {
 	Space sp;
 	uint32_t tables[3];   /* the copies: BGAnimData pointers, animation lists, scroll entries */
 	int n;
-	struct { int rom, bg, id; } bg[XBGS_MAX];
+	struct { int rom, bg, id; } bg[XAREAS_MAX];
 } X;
 
 static const uint8_t *xr;   /* the ROM a background comes from */
@@ -199,15 +198,18 @@ static uint32_t copy_script_new(uint32_t s, uint32_t pal_move) {
 	return put(out, len);
 }
 
-/* A list of animation scripts copied, ending 0xFFFFFFFF as the game's
- * do; the scripts that cannot be left out. */
+/* Only publish a complete list. Its end marker follows the last script. */
 static uint32_t copy_anims(uint32_t list, uint32_t pal_move) {
 	uint8_t out[4 * (SCRIPTS_MAX + 1)];
 	int n = 0;
-	for (uint32_t a = list; xptr(a, 4) && get32(xr + (a - BUS)) != 0xFFFFFFFFu && n < SCRIPTS_MAX; a += 4) {
-		uint32_t s = copy_script(get32(xr + (a - BUS)), pal_move);
-		if (s) put32(out + 4 * n++, s);
+	while (xptr(list, 4) && get32(xr + (list - BUS)) != 0xFFFFFFFFu) {
+		if (n == SCRIPTS_MAX) return 0;
+		uint32_t s = copy_script(get32(xr + (list - BUS)), pal_move);
+		if (!s) return 0;
+		put32(out + 4 * n++, s);
+		list += 4;
 	}
+	if (!xptr(list, 4)) return 0;
 	put32(out + 4 * n++, 0xFFFFFFFFu);
 	return put(out, 4u * (uint32_t)n);
 }
@@ -280,26 +282,23 @@ static int scroll_like(const uint8_t *e) {
 	return 2;
 }
 
-/* Every background the other games' areas bring, then BN6's tables with
+/* Each area names at most one battle background. Size all three tables
+ * for that upper bound so the last game's entries always have a slot.
+ * Every background the other games' areas bring, then BN6's tables with
  * room for them, then the game's loader pointed at those. */
 static void copy_all(void) {
-	static uint8_t bgs[4 * (BN6_BGS + XBGS_MAX)], anims[4 * (BN6_BGS + XBGS_MAX)], scroll[16 * (BN6_BGS + XBGS_MAX)];
+	static uint8_t bgs[4 * (BN6_BGS + XAREAS_MAX)], anims[4 * (BN6_BGS + XAREAS_MAX)], scroll[16 * (BN6_BGS + XAREAS_MAX)];
 	memcpy(bgs, R.data + R.layout->battle_bgs, 4 * BN6_BGS);
 	memcpy(anims, R.data + R.layout->battle_bg_anims, 4 * BN6_BGS);
 	memcpy(scroll, R.data + R.layout->battle_bg_scroll, 16 * BN6_BGS);
 	const uint8_t *own = R.data + (get32(bgs) - BUS);   /* (BN6's first record: the map offset and palette RAM its records name) */
-	int left = 0;   /* (areas whose background found no slot past XBGS_MAX: told, never silent) */
 	for (int k = 0; k < XAREAS_MAX; ++k) {
 		const NetAreaDef *a = net_area_def(NET_AREAS + k);
-		int xi = a ? a->xrom - 1 : -1;
-		if (xi < 0 || xi >= XROM_COUNT || !a->xbg || !XR[xi].data || !XR[xi].layout->battle_bgs) continue;
+		if (!a || !a->xbg) continue;
+		int xi = a->xrom - 1;
 		bool have = false;
 		for (int i = 0; i < X.n; ++i) have |= X.bg[i].rom == xi && X.bg[i].bg == a->xbg;
 		if (have) continue;
-		if (X.n >= XBGS_MAX) {
-			++left;
-			continue;
-		}
 		from_rom(xi);
 		const XRomLayout *l = XR[xi].layout;
 		uint32_t rec = get32(xr + l->battle_bgs + 4u * a->xbg), list = get32(xr + l->battle_bg_anims + 4u * a->xbg);
@@ -316,8 +315,6 @@ static void copy_all(void) {
 		X.bg[X.n++] = (__typeof__(X.bg[0])){ xi, a->xbg, id };
 		if (emu_debug_on()) fprintf(stderr, "xbackdrop: background %d of %s as %#x, %u bytes so far\n", a->xbg, l->name, id, X.sp.next - XBG_AT);
 	}
-	if (left) fprintf(stderr, "xbackdrop: %d more areas' backgrounds past the %d slots (XBGS_MAX): their battles take BN6's\n", left, XBGS_MAX);
-	if (!X.n) return;
 	uint32_t n = BN6_BGS + (uint32_t)X.n;
 	X.tables[0] = put(bgs, 4 * n);
 	X.tables[1] = put(anims, 4 * n);
@@ -330,8 +327,9 @@ static void copy_all(void) {
 	for (int t = 0; t < 3; ++t) emu_write32(BUS + R.layout->battle_bg_refs[t], X.tables[t]);
 }
 
-int xbackdrop_install(int xrom, int bg, int fallback) {
-	if (!R.data || !R.layout || !R.layout->battle_bg_scroll) return fallback;
+int xbackdrop_install(int area) {
+	const NetAreaDef *a = net_area_def(area);
+	if (!a || !a->xrom || !a->xbg) return -1;
 	/* (the core's ROM copy made anew: the backgrounds went with the old) */
 	if (X.n && emu_read32(BUS + R.layout->battle_bg_refs[0]) != X.tables[0]) memset(&X, 0, sizeof X);
 	if (!X.ready) {
@@ -341,8 +339,8 @@ int xbackdrop_install(int xrom, int bg, int fallback) {
 		copy_all();
 	}
 	for (int i = 0; i < X.n; ++i)
-		if (X.bg[i].rom == xrom && X.bg[i].bg == bg) return X.bg[i].id;
-	return fallback;
+		if (X.bg[i].rom == a->xrom - 1 && X.bg[i].bg == a->xbg) return X.bg[i].id;
+	return -1;
 }
 
 /* ---- Net maps ----
@@ -533,7 +531,7 @@ void xbackdrop_map(int area) {
 		nmade = 0;
 		for (int k = 0; k < XAREAS_MAX; ++k) {
 			const NetAreaDef *a = net_area_def(NET_AREAS + k);
-			if (a && a->xrom > 0 && a->xrom <= XROM_COUNT && XR[a->xrom - 1].data) copy_map(k, a);
+			if (a) copy_map(k, a);
 		}
 		M.check = emu_read32(XMAP_AT);
 	}
@@ -551,14 +549,20 @@ void xbackdrop_home(int group, int number, int other) {
 	emu_write(t.scroll + 16 * n, R.data + (t.scroll - BUS) + 16 * k, 16);
 }
 
+/* The core's map pointers can also refer to the installed copies past
+ * the cartridge. Keep source reads restricted to the cartridge itself. */
+static bool map_ptr(uint32_t ptr, uint32_t len) {
+	return xptr(ptr, len) || (ptr >= XMAP_AT && ptr <= M.sp.next && len <= M.sp.next - ptr);
+}
+
 bool xbackdrop_map_vram(int group, int number, uint32_t *lo, uint32_t *hi) {
 	MapTables own;
 	if (!R.data || !R.layout || !R.layout->map_anims || number < 0
 		|| !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, group, &own)) return false;
 	/* (the record as the core's ROM copy has it: another game's copy or
 	 * BN6's own; its tiles a word count, then their LZ77's offset) */
-	uint32_t rec = emu_read32(own.records + 4u * (uint32_t)number), gfx = xptr(rec, 28) ? emu_read32(rec) : 0;
-	if (!xptr(gfx, 8)) return false;
+	uint32_t rec = emu_read32(own.records + 4u * (uint32_t)number), gfx = map_ptr(rec, 28) ? emu_read32(rec) : 0;
+	if (!map_ptr(gfx, 8)) return false;
 	*lo = 0x06000000u | emu_read32(rec + 4);
 	*hi = *lo + 4 * emu_read32(gfx);
 	return true;
@@ -569,7 +573,7 @@ uint32_t xbackdrop_map_record(int group, int number) {
 	if (!R.data || !R.layout || !R.layout->map_anims || number < 0
 		|| !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, group, &own)) return 0;
 	uint32_t rec = emu_read32(own.records + 4u * (uint32_t)number);
-	return xptr(rec, 28) ? rec : 0;
+	return map_ptr(rec, 28) ? rec : 0;
 }
 
 uint32_t xbackdrop_area_record(int area) {
@@ -582,12 +586,12 @@ uint32_t xbackdrop_area_record(int area) {
 	MapTables own;
 	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->group, &own)) return 0;
 	uint32_t rec = entry_at(R.data, own.records, (uint32_t)a->number);
-	return xptr(rec, 28) ? rec : 0;
+	return map_ptr(rec, 28) ? rec : 0;
 }
 
 int xbackdrop_palette_first(int area, uint8_t *pal, size_t npal) {
 	const NetAreaDef *a = net_area_def(area);
-	if (!a || !a->xrom || a->xrom > XROM_COUNT || !XR[a->xrom - 1].data || a->group < 0x80) return 0;
+	if (!a || !a->xrom || a->group < 0x80) return 0;
 	const XRomLayout *l = XR[a->xrom - 1].layout;
 	from_rom(a->xrom - 1);
 	MapTables theirs;

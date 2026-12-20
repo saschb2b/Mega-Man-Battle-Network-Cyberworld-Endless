@@ -131,6 +131,9 @@ static uint8_t raw_read8(uint32_t a) {
 
 static void raw_write8(uint32_t a, uint8_t v) {
 	if (is_rom(a)) {
+		/* The director can refresh a byte every frame. Rewriting the
+		 * same value needs neither a private page nor a JIT flush. */
+		if (raw_read8(a) == v) return;
 		uint8_t *p = rom_write_at(a);
 		if (p) *p = v;
 		return;

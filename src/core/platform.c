@@ -32,11 +32,9 @@
 #endif
 
 Platform P;
+static uint32_t upload[CORE_W * CORE_H];
 
-uint32_t *platform_pixels(void) {
-	static uint32_t px[CORE_W * CORE_H];
-	return px;
-}
+uint32_t *platform_pixels(void) { return upload; }
 
 /* The canvas's pixels, the order the textures drawn on it have: on the
  * 3DS one copy a frame turns them into the GPU's (a canvas in the GPU's

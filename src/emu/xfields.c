@@ -64,7 +64,7 @@ void xfields_install(int xrom) {
 		xpanels_install(xrom);
 		return;
 	}
-	if (done || xrom != XROM_BN5_DS_US || !XR[xrom].data || !R.data || !emu_ready()) return;
+	if (done) return;
 	done = true;
 	claims_begin("the battlefields (xfields.c)");
 	xpanels_install(xrom);   /* (lava and sea first: the fields with them want them) */

@@ -28,16 +28,18 @@ int tools_run(void) { return -1; }
 #include "pacing_report.h"
 #include "pick_fit.h"
 #include "rom.h"
+#include "rom_content.h"
 #include "sheets.h"
 #include "xdiff.h"
 #include "xrecords_report.h"
 #include "xsong.h"
 
 static const char *atlas_spec, *pacing_spec, *economy_spec, *render_spec, *sheet_spec, *xdiff_spec, *xrecords_spec, *mp2k_spec,
-	*pack_spec, *fit_spec, *tags_spec, *texts_spec, *anims_spec;
+	*pack_spec, *fit_spec, *tags_spec, *texts_spec, *anims_spec, *content_spec;
 
 bool tools_option(const char *a, const char *v) {
 	if (!strcmp(a, "--render-song")) render_spec = v;
+	else if (!strcmp(a, "--rom-content")) content_spec = v;
 	else if (!strcmp(a, "--xsong-pack")) pack_spec = v;
 	else if (!strcmp(a, "--sheet")) sheet_spec = v;
 	else if (!strcmp(a, "--atlas")) atlas_spec = v;
@@ -90,6 +92,7 @@ static int pack_run(const char *spec) {
 }
 
 int tools_run(void) {
+	if (content_spec) return rom_content_run(content_spec);
 	if (atlas_spec) return atlas_run(atlas_spec);
 	if (pacing_spec) return pacing_report_run(pacing_spec);
 	if (economy_spec) return economy_report_run(economy_spec);

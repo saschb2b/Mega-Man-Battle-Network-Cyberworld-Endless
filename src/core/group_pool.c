@@ -17,9 +17,8 @@
 #include "xvirus_bn4.h"
 
 static struct {
-	const uint8_t *rom6, *rom5, *rom4;
-	int kin[GROUP_NETS];
-	bool made;
+	const uint8_t *rom6;
+	int installed;
 	int made_n;      /* how many times it was made: what was counted from it holds for one */
 	int n;
 	unsigned nets;
@@ -64,35 +63,28 @@ static void add(int net, int family) {
 }
 
 static void make(void) {
-	const VisitorKin *kin;
 	P.rom6 = R.data;
-	P.rom5 = XR[XROM_BN5_DS_US].data;
-	P.rom4 = XR[XROM_BN4_RED_SUN_US].data;
-	for (int net = 0; net < GROUP_NETS; ++net) P.kin[net] = visitor_kin(net, &kin);
-	P.made = true;
+	P.installed = xvirus_count();
 	++P.made_n;
 	P.n = 0;
 	P.nets = 0;
 	if (!R.data) return;
 	for (int ai = 1; ai <= 29; ++ai)
 		if (enemy_id(0, ai, 0) >= 0) add(VISIT_BN6, ai);
-	for (int ai = 1; P.rom5 && ai < 64; ++ai) {
+	for (int ai = 1; ai < 64; ++ai) {
 		const XVirusFamily *f = xvirus_installed(XROM_BN5_DS_US, ai);
 		if (f && !f->summoned) add(VISIT_BN5, f->ai);
 	}
-	for (int i = 0; P.rom4 && i < xvirus_bn4_count; ++i) {
+	for (int i = 0; i < xvirus_bn4_count; ++i) {
 		const XVirusFamily *f = xvirus_installed(XROM_BN4_RED_SUN_US, xvirus_bn4[i]->src_ai);
 		if (f && !f->summoned) add(VISIT_BN4, f->ai);
 	}
 }
 
-/* (made again where the ROMs changed, or the families came in since: the
- * nets' kin, which visitor_families.c makes again then, counts them) */
+/* A tool can ask before the core installs the families. After that
+ * the cartridge set is fixed for the lifetime of the core. */
 static void ready(void) {
-	const VisitorKin *kin;
-	bool same = P.made && P.rom6 == R.data && P.rom5 == XR[XROM_BN5_DS_US].data && P.rom4 == XR[XROM_BN4_RED_SUN_US].data;
-	for (int net = 0; net < GROUP_NETS && same; ++net) same = P.kin[net] == visitor_kin(net, &kin);
-	if (!same) make();
+	if (P.rom6 != R.data || P.installed != xvirus_count()) make();
 }
 
 int group_pool(const GroupFam **out) {
