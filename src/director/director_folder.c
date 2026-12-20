@@ -456,7 +456,7 @@ void bugfrag_trade(void) {
 
 /* (a run's battles only: the title's and the town's none) */
 void folder_milestone_chip(int id) {
-	if (D.active) meta_chip_used(id);
+	if (D.active) meta_chip_used(id, !D.town && !D.lab && !D.battler);
 }
 
 void folder_milestone_guardian(void) {

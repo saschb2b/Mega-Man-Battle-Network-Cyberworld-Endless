@@ -68,9 +68,10 @@ void meta_shelf_run_over(void);
 /* The milestones the Z-Canon, Busting and Navi folders open with, in any
  * run (Profile.folder_feats): chip `id` used by MegaMan in a battle (a
  * Program Advance, a Recovery chip, a Navi chip; meta_chip_watched says
- * which are worth the call), and an act's guardian deleted. */
+ * which are worth the call), and an act's guardian deleted. Only calls
+ * from the Net (field) can count for a request or a live Emblem. */
 bool meta_chip_watched(int id);
-void meta_chip_used(int id);
+void meta_chip_used(int id, bool field);
 void meta_guardian_deleted(void);
 /* A battle won with `ground` of the enemies' panels left standing (theirs,
  * not holes, as the battle's last frame had them): three or fewer open

@@ -15,6 +15,7 @@
 #include "job_words.h"
 #include "pet_panel.h"
 #include "run.h"
+#include "second_art.h"
 
 static struct {
 	int client[JOB_ASKERS], count, at;
@@ -115,6 +116,10 @@ static void row(int x, int y, int at) {
 	if (achievement_filed(j->kind)) look_caps(x + 94, y + 2, "FILED", PET_GOLD, LOOK_NAVY_LO);
 	look_text(x + 16, y + 8, job_bbs_title(j), lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	const char *pay = job_payment(j);
+	if (j->pay_kind == PAY_CHIP) {
+		int icon = x + 191 - look_text_width(pay);
+		if (icon >= x + 20 + look_text_width(job_bbs_title(j))) second_chip_icon(j->pay, icon, y + 3);
+	}
 	look_caps(x + 193, y + 2, "PAY", LOOK_GREEN_HI, LOOK_NAVY_LO);
 	look_text(x + 211, y + 8, pay, lit ? PET_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
 }

@@ -9,16 +9,16 @@
 #include "loot.h"
 #include "pacing.h"
 
-int jobs_act(int depth) { return pacing_act(depth) + 7 * pacing_loop(depth); }
+int jobs_act(int depth) { return pacing_act(depth) + PACING_ACTS * pacing_loop(depth); }
 
 /* Disjoint hands make all three offers different. Deal each once before
  * repeating. The first hand eases in with a trade, a battle style and
  * a field trip. Keep the one-layer Nest free of multi-layer errands. */
-enum { HAND = 5 };
+enum { HAND = PACING_ACTS };
 static const uint8_t kinds_of[JOB_ASKERS][HAND] = {
-	[JOB_BOARD] = { JOB_BRING, JOB_VOW, JOB_DRY, JOB_RACE, JOB_RESERVE },
-	[JOB_CLUB] = { JOB_QUICK, JOB_CLEAN, JOB_STREAK, JOB_FLASH, JOB_RANK },
-	[JOB_LAB] = { JOB_EXPLORE, JOB_SURVEY, JOB_PAIR, JOB_PICK, JOB_FIELD },
+	[JOB_BOARD] = { JOB_BRING, JOB_VOW, JOB_DRY, JOB_RESERVE, JOB_SOLO, JOB_RACE, JOB_EDGE },
+	[JOB_CLUB] = { JOB_QUICK, JOB_CLEAN, JOB_STREAK, JOB_RANK, JOB_FLASH, JOB_LOCK, JOB_RALLY },
+	[JOB_LAB] = { JOB_EXPLORE, JOB_SURVEY, JOB_PAIR, JOB_PICK, JOB_LINK, JOB_FIELD, JOB_QUIET },
 };
 
 int jobs_asker(int kind) {
@@ -30,7 +30,8 @@ int jobs_asker(int kind) {
 
 const char *jobs_name(int kind) {
 	static const char *const names[JOB_KINDS] = { "none", "clean", "quick", "explore", "bring", "vow",
-		"dry", "race", "reserve", "streak", "flash", "rank", "survey", "pair", "pick", "field" };
+		"dry", "race", "reserve", "streak", "flash", "rank", "survey", "pair", "pick", "field",
+		"solo", "edge", "lock", "rally", "quiet", "link" };
 	return names[kind >= 0 && kind < JOB_KINDS ? kind : 0];
 }
 
@@ -38,8 +39,13 @@ static uint8_t deal(uint32_t seed, int a, int k) {
 	uint8_t hand[HAND];
 	memcpy(hand, kinds_of[k], sizeof hand);
 	rng_seed(seed ^ 0x4A4F4253u ^ (uint32_t)(a / HAND + 1) * 0x9E3779B9u ^ (uint32_t)k * 0x85EBCA6Bu);
-	for (int i = 0; i < HAND - 1; ++i) {
-		int last = i == 0 && a < HAND ? (k == JOB_BOARD ? 0 : 1) : HAND - 1;
+	/* Deal the Nest first from the last three cards (two for the lab).
+	 * They can be finished in one layer. Never overwrite another draw. */
+	int nest = rng_range(HAND - (k == JOB_LAB ? 2 : 3), HAND - 1);
+	hand[HAND - 1] = hand[nest];
+	hand[nest] = kinds_of[k][HAND - 1];
+	for (int i = 0; i < HAND - 2; ++i) {
+		int last = i == 0 && a < HAND ? (k == JOB_BOARD ? 0 : 1) : HAND - 2;
 		int pick = rng_range(i, last);
 		uint8_t tmp = hand[i];
 		hand[i] = hand[pick];
@@ -48,33 +54,50 @@ static uint8_t deal(uint32_t seed, int a, int k) {
 	return hand[a % HAND];
 }
 
-static uint8_t post(uint32_t seed, int a, int k) {
-	uint8_t kind = deal(seed, a, k);
-	if (a % PACING_ACTS == 6) {
-		if (k == JOB_LAB) return JOB_FIELD;
-		if (k == JOB_CLUB) return JOB_FLASH;
-	}
-	return kind;
+/* Fixed BN6 prizes. Prefer a wildcard, then one of the folder's codes.
+ * Store the actual code now so a later edit can't change the promise. */
+static const uint16_t prize[JOB_KINDS] = {
+	[JOB_DRY] = 180,     /* Barr200 */
+	[JOB_RACE] = 174,    /* FullCust */
+	[JOB_RESERVE] = 177, /* Invisibl */
+	[JOB_SOLO] = 8,      /* SuprVulc */
+	[JOB_EDGE] = 182,    /* LifeAur */
+	[JOB_FLASH] = 195,   /* Atk+30 */
+	[JOB_LOCK] = 163,    /* AreaGrab */
+	[JOB_RALLY] = 161,   /* Recov300 */
+	[JOB_FIELD] = 187,   /* AntiDmg */
+	[JOB_LINK] = 193,    /* Navi+20 */
+};
+
+static void chip_pay(Job *j, int id, char code) {
+	j->pay_kind = PAY_CHIP;
+	j->pay = (uint16_t)id;
+	j->code = (uint8_t)(code == '*' ? 26 : code - 'A');
 }
 
 /* what `j` asks and pays, for act `a` beginning on layer `depth` */
 static void terms(Job *j, int a, int depth) {
+	int id = prize[j->kind];
+	if (id) {
+		ChipInfo ci;
+		chip_info(id, &ci);
+		char code = strchr(ci.codes, '*') ? '*' : loot_fit_code(id, ci.ncodes ? ci.codes[0] : '*', true);
+		chip_pay(j, id, code);
+		j->need = (uint8_t)(j->kind == JOB_LINK ? 2 : 1);
+		return;
+	}
 	switch (j->kind) {
-	case JOB_DRY:
-	case JOB_RACE:
+	case JOB_QUIET:
 	case JOB_STREAK:
 	case JOB_RANK:
-	case JOB_FIELD:
-		j->need = (uint8_t)(j->kind == JOB_STREAK || j->kind == JOB_RANK ? 2 : 1);
+		j->need = (uint8_t)(j->kind == JOB_QUIET ? 1 : 2);
 		j->pay_kind = PAY_BUGFRAGS;
 		j->pay = (uint16_t)(5 + 2 * a);
 		break;
 	case JOB_SURVEY:
 	case JOB_PAIR:
 	case JOB_PICK:
-	case JOB_RESERVE:
-	case JOB_FLASH:
-		j->need = (uint8_t)(j->kind == JOB_SURVEY ? 4 + (a >= 2) : j->kind == JOB_PAIR || j->kind == JOB_PICK ? 2 : 1);
+		j->need = (uint8_t)(j->kind == JOB_SURVEY ? 4 + (a >= 2) : 2);
 		j->pay_kind = PAY_ZENNY;
 		j->pay = (uint16_t)(500 + 250 * a);
 		break;
@@ -96,11 +119,8 @@ static void terms(Job *j, int a, int depth) {
 		static const uint8_t elements[4] = { ELEM_FIRE, ELEM_AQUA, ELEM_ELEC, ELEM_WOOD };
 		j->need = elements[rng_range(0, 3)];
 		char code;
-		int id = roll_chip(depth, 1, &code);
-		code = loot_fit_code(id, code, true);
-		j->pay_kind = PAY_CHIP;
-		j->pay = (uint16_t)id;
-		j->code = (uint8_t)(code == '*' ? 26 : code - 'A');
+		id = roll_chip(depth, 1, &code);
+		chip_pay(j, id, loot_fit_code(id, code, true));
 		break;
 	}
 	case JOB_VOW:
@@ -126,7 +146,7 @@ void jobs_offers(uint32_t seed, int depth, Job out[JOB_ASKERS]) {
 	for (int k = 0; k < JOB_ASKERS; ++k) {
 		Job *j = &out[k];
 		j->asker = (uint8_t)k;
-		j->kind = post(seed, a, k);
+		j->kind = deal(seed, a, k);
 		/* Separate the price roll from the deal. */
 		if (j->kind == JOB_BRING) {
 			rng_seed(seed ^ 0x4A4F4253u ^ (uint32_t)depth * 0x9E3779B9u);
@@ -153,12 +173,15 @@ static bool add(Job *j, int count) {
 	return true;
 }
 
-bool jobs_battle(Job *j, bool won, int hp_lost, int frames, int rank) {
+bool jobs_battle(Job *j, bool won, int hp_lost, int frames, int rank, int ground) {
 	if (j->state != JOB_TAKEN) return false;
 	bool clean = won && hp_lost <= 0;
 	if (j->kind == JOB_STREAK && !clean) j->got = 0;
 	if (!won) return false;
 	switch (j->kind) {
+	case JOB_LOCK: return add(j, ground >= 0 && ground <= 3);
+	case JOB_RALLY: return add(j, hp_lost < 0);
+	case JOB_QUIET: j->got = 1; return false;
 	case JOB_FIELD: if (clean) j->got = 1; return false;
 	case JOB_CLEAN:
 	case JOB_STREAK: return add(j, clean);
@@ -175,9 +198,11 @@ bool jobs_layer_left(Job *j, int nmd, int opened) {
 	case JOB_SURVEY: return add(j, opened);
 	case JOB_PAIR: return add(j, opened >= 2);
 	case JOB_PICK: return add(j, opened == 1);
+	case JOB_QUIET:
 	case JOB_FIELD:
-		if (!j->got || opened < 2) { j->got = 0; return false; }
-		break;
+		if (j->got && (j->kind == JOB_QUIET ? nmd > 0 && !opened : opened >= 2)) break;
+		j->got = 0;
+		return false;
 	case JOB_EXPLORE:
 		if (nmd < JOB_EXPLORE_LEAST || opened < nmd) return false;
 		break;
@@ -191,6 +216,12 @@ void jobs_recovery(Job *j) {
 	if (j->state == JOB_TAKEN && j->kind == JOB_DRY) j->state = JOB_FAILED;
 }
 
+void jobs_combo(Job *j, bool advance, bool navi) {
+	if (j->state != JOB_TAKEN) return;
+	if (j->kind == JOB_SOLO && navi) j->state = JOB_FAILED;
+	if (j->kind == JOB_LINK) add(j, advance ? j->need : navi);
+}
+
 bool jobs_heal(Job *j) {
 	if (j->state != JOB_TAKEN || j->kind != JOB_VOW) return false;
 	j->state = JOB_FAILED;
@@ -202,8 +233,10 @@ bool jobs_guardian(Job *j, int hp, int max_hp, int frames) {
 	bool met;
 	switch (j->kind) {
 	case JOB_VOW:
+	case JOB_SOLO:
 	case JOB_DRY: met = true; break;
 	case JOB_RACE: met = frames > 0 && frames <= JOB_RACE_FRAMES; break;
+	case JOB_EDGE: met = hp > 0 && hp * 4 <= max_hp; break;
 	case JOB_RESERVE: met = max_hp > 0 && hp * 2 > max_hp; break;
 	default: return false;
 	}
@@ -214,10 +247,7 @@ bool jobs_guardian(Job *j, int hp, int max_hp, int frames) {
 void jobs_dev(Job *j, uint32_t seed, int depth, bool home, int kind, int state) {
 	if (kind <= JOB_NONE || kind >= JOB_KINDS) return;
 	int at = home && depth > 3 ? depth - 3 : depth, asker = jobs_asker(kind);
-	Job offers[JOB_ASKERS];
-	jobs_offers(seed, at, offers);
-	*j = offers[asker];
-	j->kind = (uint8_t)kind;
+	*j = (Job){ .asker = (uint8_t)asker, .kind = (uint8_t)kind, .depth = (uint16_t)at, .act = (uint8_t)jobs_act(at) };
 	uint32_t was = rng_state();
 	terms(j, j->act, at);
 	rng_restore(was);

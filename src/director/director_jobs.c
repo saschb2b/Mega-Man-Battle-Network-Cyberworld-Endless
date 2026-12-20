@@ -32,7 +32,7 @@ static struct {
 	Job next;             /* fresh post behind the one being settled */
 	int hp_before;        /* MegaMan's HP as the battle began */
 	int frames;           /* how long it has run */
-	bool dry;             /* the no-Recovery dare held as the fight began */
+	bool watch_chip;      /* chip use can settle this job during battle */
 	bool healed;          /* the layer’s patch, as last seen */
 	const char *words;    /* MegaMan's word to say, NULL none */
 	bool vow_told;        /* the vow's reminder said, this act */
@@ -103,7 +103,7 @@ void home_jobs_visit(void) {
 	 * where more than one kind fits: bring_choice.h) */
 	bring_choice_arm(bring_need);
 	if (run.depth <= 1 && profile.last_job) { profile.last_job = 0; profile_save(); }
-	J.vow_told = J.dry = J.healed = false;
+	J.vow_told = J.watch_chip = J.healed = false;
 	J.words = NULL;
 	for (int c = 0; emu_debug_on() && c < job_talk[JOB_BOARD].nbring; ++c) {
 		uint32_t pack = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_PACK);
@@ -192,7 +192,7 @@ static bool live(void) {
 }
 
 void home_jobs_battle_start(void) {
-	J.dry = live() && run.job.kind == JOB_DRY;
+	J.watch_chip = live() && (run.job.kind == JOB_DRY || run.job.kind == JOB_SOLO || run.job.kind == JOB_LINK);
 	J.hp_before = emu_read16(BN6_NAVI_HP);
 	J.frames = 0;
 }
@@ -205,7 +205,7 @@ void home_jobs_battle_frame(void) {
 void home_jobs_battle_end(bool won, int hp, int frames) {
 	if (frames < 0) frames = J.frames;
 	if (won && !D.town && !D.lab) achievement_battle(J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground);
-	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING))) J.words = job_done_words(&run.job);
+	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground)) J.words = job_done_words(&run.job);
 	if (emu_debug_on() && run.job.state)
 		fprintf(stderr, "jobs: battle %s, %d HP lost, %d frames: %d of %d\n", won ? "won" : "left", J.hp_before - hp, frames, run.job.got, run.job.need);
 }
@@ -232,8 +232,8 @@ void home_jobs_guardian(int hp, int max_hp) {
 }
 
 void home_jobs_watch(void) {
-	if (J.dry && run.job.kind == JOB_DRY && run.job.state == JOB_FAILED) {
-		J.dry = false;
+	if (J.watch_chip && (run.job.state == JOB_FAILED || run.job.state == JOB_DONE)) {
+		J.watch_chip = false;
 		J.words = job_done_words(&run.job);
 	}
 	if (!live()) return;

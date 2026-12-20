@@ -1,10 +1,16 @@
 ---
 type: Feature
 title: "The Navi Log"
-description: "The 52 achievements shared across personal runs, their seven illustrated pages, how to pin a goal, which records carry over and the game comparisons behind the requests and emblems."
+description: "The 59 Emblems shared across personal runs, their eight pages and three challenge grades, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
 tags: [game, meta, achievements, requests]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 sources:
+  - id: orderspay
+    resource: "https://eremitegames.com/time-is-money-update/"
+    title: "Eremite Games, Time is Money Update"
+  - id: ordersbalance
+    resource: "https://eremitegames.com/achievements-update/"
+    title: "Eremite Games, Achievements Update"
   - id: ps5
     resource: "https://www.playstation.com/en-us/support/account/manage-notifications-ps5/"
     title: "PlayStation, How to check or delete notifications on PS5 consoles"
@@ -38,6 +44,24 @@ sources:
   - id: persistence
     resource: "https://partner.steamgames.com/doc/features/achievements"
     title: "Steamworks, Stats and Achievements"
+  - id: psgrades
+    resource: "https://www.playstation.com/en-us/support/games/how-to-earn-trophies-on-playstation--consoles/"
+    title: "PlayStation, How to earn trophies on PlayStation consoles"
+  - id: xbox
+    resource: "https://learn.microsoft.com/en-us/xbox/gdk/docs/store/policies/console/certification-requirements?view=gdk-2604"
+    title: "Microsoft, Certification Tested Xbox Requirements, XR-055"
+  - id: hadesps
+    resource: "https://www.truetrophies.com/game/Hades/trophies"
+    title: "TrueTrophies, Hades trophies"
+  - id: hadesxb
+    resource: "https://www.xboxachievements.com/game/hades/achievements/"
+    title: "XboxAchievements, Hades achievements"
+  - id: spireps
+    resource: "https://www.playstationtrophies.org/game/slay-the-spire/trophies/"
+    title: "PlayStationTrophies, Slay the Spire trophies"
+  - id: spirexb
+    resource: "https://www.xboxachievements.com/game/slay-the-spire/achievements/"
+    title: "XboxAchievements, Slay the Spire achievements"
 ---
 
 # The Navi Log
@@ -67,7 +91,7 @@ to turn down a request if the route or the folder wants something else.
 
 Open **NAVI LOG** on the title even with no checkpoint, or go right from
 ChipFolder in the [PET](../pet-menu.md) during a run. SELECT on the
-personal run's Records page opens the same log. L and R turn the seven
+personal run's Records page opens the same log. L and R turn the eight
 pages. The direction pad moves between the sockets. On touch, tap a
 space, tap again to act, or tap the top band to close.
 
@@ -100,8 +124,8 @@ says TAP. B returns to the field. Leaving the notice alone keeps the
 emblem unread.
 
 The lower left of the field leaves the HP display and the area name
-clear. The matching socket slides in with **EMBLEM GET!** and a single
-chime. The notice lasts three seconds. It waits through a battle, speech and
+clear. The socket slides in with the grade and name. One chime
+sounds. The notice lasts three seconds. It waits through a battle, speech and
 [Request Clear](../../world/home/jobs.md). Multiple emblems earned
 together share one chime and a count. The name and picture belong
 to the first of that group in log order. The shortcut takes you to
@@ -109,7 +133,7 @@ that exact space even with older emblems unread. At the end of a run,
 RECORDS uses its information box and SELECT for the same shortcut.
 Continuing a save never replays old chimes.
 
-### Seven pages
+### Eight pages
 
 | Page | What changes across runs |
 | --- | --- |
@@ -119,6 +143,7 @@ Continuing a save never replays old chimes.
 | Requests | A first payment, a chip trade, the patch vow, all three clients, three different jobs per client and twelve types overall. |
 | Collection | Chip Library, Spins, NaviCust programs and codes, jukebox recordings, chip archive and palettes. Existing collections count. |
 | Folders I and II | A short win starting with each of eleven folders and an emblem for any five different starts. Changing the folder later is fine. WON marks a successful start at setup. |
+| Trials | Use a Program Advance, gain HP in a ten-second field win, earn S with at most three enemy panels, settle two named bets, win after two trips back, win at threat 6 or higher starting with Standard, or reach layer 39. |
 
 The long tail comes from different decisions. A guardian finish at
 full HP and one on the last sliver take different victories. Revisiting
@@ -128,10 +153,50 @@ goals while skipping choices they dislike. A clock, a daily login or a
 streak of successful runs would put pressure on an unfinished dive.
 There is no deadline. Time to completion needs player data across runs.
 
+### Reading the challenge grade
+
+The owner chose Standard, Mega and Giga, with no completion trophy.
+The Navigator names the grade. One, two or three contacts show it on
+every socket, even before earning it. A single unlock notice names
+the grade too. Grade describes the challenge. The picture identifies
+its subject and the gold rim shows whether the player earned it.
+
+| Grade | Count | Design test |
+| --- | ---: | --- |
+| Standard | 18 | Try a system or achieve a first success, such as firing a Program Advance. |
+| Mega | 34 | Shape a route, build or collection. Overtime asks for two trips back, which give the guardians ahead [more HP](../../world/home/going-back.md). |
+| Giga | 7 | Combine hard conditions or show sustained mastery. Gridlock needs S and three enemy panels or fewer in the same win. Second lap requires two complete Endless cycles. |
+
+The seven Giga goals cover threat 10, Perfect tempo, twelve kinds of
+paid jobs, five winning starts, Gridlock, Factory spec and Second lap.
+Factory spec checks the starting folder and threat together. Grade
+never changes an older Emblem's earned, read or pinned state.
+
 ## What other games do
+
+[PlayStation](https://www.playstation.com/en-us/support/games/how-to-earn-trophies-on-playstation--consoles/) distinguishes a trophy's grade from the
+share of players who earned it. The PET can communicate difficulty
+offline without collecting player statistics. [Xbox XR-055](https://learn.microsoft.com/en-us/xbox/gdk/docs/store/policies/console/certification-requirements?view=gdk-2604)
+specifies 10 to 100 base achievements worth 1,000G in total and
+requires achievable goals that explore the game. Here the useful check
+is whether each condition can be earned and verified. Points would
+add another scale to read on a handheld.
+
+| Comparison | PlayStation breakdown | Xbox comparison | Decision here |
+| --- | --- | --- | --- |
+| Hades | [40 Bronze, 7 Silver, 2 Gold, 1 Platinum](https://www.truetrophies.com/game/Hades/trophies) | [49 achievements](https://www.xboxachievements.com/game/hades/achievements/) include a successful escape, a hidden weapon aspect and Skelly's prizes. | Separate a first win from different starting builds and harder repeat victories. |
+| Slay the Spire | [25 Bronze, 18 Silver, 2 Gold, 1 Platinum](https://www.playstationtrophies.org/game/slay-the-spire/trophies/) | [46 achievements](https://www.xboxachievements.com/game/slay-the-spire/achievements/) include a win with at most five cards and Ascension 20. | Pair a high-threat finish with a chosen constraint. Let a player pursue a different kind of mastery in one encounter. |
+
+The two games give very different shares to the middle grade. Our
+largest group is Mega because the log offers several approaches to a
+win. A player can plan around the next folder, client or route. These
+are design estimates. Repeat play will tell us which goals players
+actually pursue and where difficulty differs from the grade.
+
 
 | Reference | What the player sees or does | Decision here |
 | --- | --- | --- |
+| [Against the Storm](https://eremitegames.com/time-is-money-update/) | Its optional orders trade greater risk for better rewards. The team later [revisited unpopular and difficult orders](https://eremitegames.com/achievements-update/). | Show the exact prize and the risk together. Time a single fight. Keep the rest of the session free of deadlines. |
 | [Stardew Valley](https://stardewvalleywiki.com/Special_Orders) | Villagers post competing orders on a shared board. Some require gathering after acceptance. | Keep identifiable clients. A chip already in the Pack can answer a trade. Field work begins with the chosen job. Refresh when the party comes home, independent of the calendar. |
 | [Darkest Dungeon II](https://darkestdungeon.wiki.gg/wiki/Region_Goals) | A regional objective and its reward influence which locations are worth visiting or avoiding. | Preview the price and the task before committing. Two data per layer and exactly one per layer give the same branch different value. |
 | [Hades](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | The Fated List flags relevant choices in the boon and upgrade menus. | Mark previously paid kinds FILED beside the courier's choices, a win beside the starting folder and the player's pinned goal on L. |
@@ -164,7 +229,7 @@ has its own isolated state. A [typed seed](seeded-runs.md) grants no
 performance or payment emblems. A collection the profile itself keeps
 remains visible.
 
-When adding an emblem, reserve an unused ID, choose its Library subject and write its memory, name the exact
+When adding an emblem, reserve an unused ID, choose its grade and Library subject, write its memory, name the exact
 event or durable fact, and place it on a page. Keep existing IDs stable
 and expand the storage before the 65th emblem. For request conditions
 and settlement see [Jobs](../../world/home/jobs.md).

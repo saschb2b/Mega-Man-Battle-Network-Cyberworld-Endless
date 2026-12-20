@@ -58,6 +58,13 @@ const char *emblem_memory(int id) {
 		[AC_TIDE] = "That folder made|quite a splash!",
 		[AC_BREAKER] = "Watch your step!|We cracked a few!",
 		[AC_VARIETY] = "Five starts,all wins!|Pick another one,Lan!",
+		[AC_ADVANCE] = "All in one attack!|Did you see that,Lan!?",
+		[AC_SURGE] = "Hey! I feel better|than when we went in!",
+		[AC_GRIDLOCK] = "One more step and|they'd be off the Net!",
+		[AC_DARES] = "That's twice he's lost|a bet to us,Lan!",
+		[AC_CLOCK] = "We went back twice...|They sure got tough!",
+		[AC_STOCK] = "Remember our first|folder? It held up!",
+		[AC_TWICE] = "Lan! We're back here|a THIRD time!?",
 	};
 	return memories[id];
 }

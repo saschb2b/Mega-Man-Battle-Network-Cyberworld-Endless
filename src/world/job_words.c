@@ -64,7 +64,13 @@ static const struct { const char *title, *hook, *task; } posts[JOB_KINDS] = {
 	[JOB_SURVEY] = { "Wide Search", "Our last sample was too small.", NULL },
 	[JOB_PAIR] = { "Double Check", "I want to compare two layers.", "Open 2 or more Mystery Data on each of 2 layers" },
 	[JOB_PICK] = { "Tiny Samples", "Too much data jammed the reader!", "Open just 1 Mystery Data on each of 2 layers" },
-	[JOB_FIELD] = { "Field Test", "I need a clean reading,Lan.", "On one layer, win with no HP loss and open 2 Mystery Data" },
+	[JOB_FIELD] = { "Field Test", "I need a clean reading,Lan.", "Win without HP loss and open 2 data on one layer" },
+	[JOB_SOLO] = { "Solo Act", "Just you and your Navi,kid!", "Use no Navi chips till the guardian falls" },
+	[JOB_EDGE] = { "On The Edge", "I won with my HP in the red!", "Beat the guardian with 25% HP or less" },
+	[JOB_LOCK] = { "Box Them In", "We ran out of room to dodge!", "Win with 3 enemy panels or fewer left" },
+	[JOB_RALLY] = { "Second Wind", "We keep limping home,Lan!", "Win with more HP than you started with" },
+	[JOB_QUIET] = { "Hands Off", "I need an untouched sample.", "Win and leave all Mystery Data sealed on one layer" },
+	[JOB_LINK] = { "Link Test", "Two signals...or one big one?", "Use a Program Advance or 2 Navi chips this act" },
 };
 
 static const char *task(const Job *j) {
@@ -84,6 +90,8 @@ static const char *task(const Job *j) {
 const char *job_progress(const Job *j) {
 	static char w[128];
 	const char *what = task(j);
+	if (j->kind == JOB_QUIET && j->got) return "Battle won! Leave all Mystery Data sealed here";
+	if (j->kind == JOB_LINK && j->got == 1) return "Use 1 more Navi chip or a Program Advance";
 	if (j->kind == JOB_FIELD && j->got) return "Clean win! Open 2 Mystery Data here";
 	if (j->kind != JOB_BRING && j->need > 1) snprintf(w, sizeof w, "%s (%u/%u)", what, j->got, j->need);
 	else return what;
@@ -138,6 +146,15 @@ static const char *const says[JOB_ASKERS][SAYS] = {
 };
 
 static const char *done_words(const Job *j) {
+	switch (j->kind) {
+	case JOB_SOLO: return "All that without calling in help!?|Try this one next time,kid!";
+	case JOB_EDGE: return "Whew! You scared me there,kid!|Here,take some protection!";
+	case JOB_LOCK: return "Where'd all their panels go!?|Teach us that one,Lan!";
+	case JOB_RALLY: return "You came back stronger!?|We're putting you in charge of drills!";
+	case JOB_QUIET: return "All the data's still in place!|Now I can run the test again.";
+	case JOB_LINK: return "There! See that spike,Lan?|That's what I was looking for!";
+	default: break;
+	}
 	if (j->asker == JOB_BOARD && j->kind != JOB_BRING && j->kind != JOB_VOW) return "No kidding!?|You beat me fair and square,kid!";
 	switch (j->asker) {
 	case JOB_BOARD: return j->kind == JOB_VOW ? "You actually did it!?|Not one patch-up... Respect!|Here. You earned it." : "That's the one! Thanks,kid!|A deal's a deal. Here!";
@@ -155,6 +172,8 @@ static const char *failed_words(const Job *j) {
 }
 
 const char *job_done_words(const Job *j) {
+	if (j->state == JOB_FAILED && j->kind == JOB_SOLO) return "@M We used a Navi chip,Lan...|@M There goes our bet!";
+	if (j->state == JOB_FAILED && j->kind == JOB_DRY) return "@M Oops! That was a Recovery chip!|@M There goes our bet,Lan!";
 	if (j->state == JOB_FAILED) return "@M We missed the dare,Lan...|@M But we got through!";
 	if (j->asker == JOB_BOARD && j->kind != JOB_VOW) return "@M We won the bet,Lan!";
 	switch (j->asker) {

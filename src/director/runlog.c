@@ -232,6 +232,7 @@ void runlog_layer_entered(uint32_t key, bool dark, int side) {
 	if (run.mode == RUN_ENDLESS && !run.home_depth) {
 		if (run.depth >= 13) achievement_earn(AC_DEEP);
 		if (run.depth > CYCLE_LAYERS) achievement_earn(AC_CYCLE);
+		if (run.depth > 2 * CYCLE_LAYERS) achievement_earn(AC_TWICE);
 	}
 	if (dark) analytics_count_choice(e, CHOICE_DARK_LAYER);
 	if (side == LAYER_UNDERNET) analytics_count_choice(e, CHOICE_UNDERNET);

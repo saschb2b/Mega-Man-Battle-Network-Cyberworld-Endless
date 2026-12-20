@@ -13,14 +13,17 @@ enum {
 	AC_PAID = 24, AC_TRADE, AC_VOW, AC_TOWN, AC_BOARD, AC_CLUB, AC_LAB_JOBS, AC_DOZEN,
 	AC_SHELF = 32, AC_LIBRARY, AC_SPINS, AC_PROGRAMS, AC_CODES, AC_SONGS, AC_ARCHIVE, AC_COLORS,
 	AC_STANDARD = 40, AC_BLADE, AC_STORM, AC_ZCANON, AC_BUSTING, AC_LEAN, AC_STEADY, AC_NAVI,
-	AC_EMBER = 48, AC_TIDE, AC_BREAKER, AC_VARIETY, AC_COUNT
+	AC_EMBER = 48, AC_TIDE, AC_BREAKER, AC_VARIETY,
+	AC_ADVANCE = 52, AC_SURGE, AC_GRIDLOCK, AC_DARES, AC_CLOCK, AC_STOCK, AC_TWICE, AC_COUNT
 };
+
+enum { EMBLEM_STANDARD = 1, EMBLEM_MEGA, EMBLEM_GIGA };
 
 typedef struct {
 	const char *name, *goal;
 	int value, target;
 	bool earned, fresh, pinned;
-	int id;
+	int id, grade;
 } AchievementRow;
 
 bool achievements_available(void);
@@ -29,6 +32,7 @@ int achievement_pages(void);
 void achievement_pin(int page, int row);
 const char *achievement_target(void);
 bool achievement_won_with(int folder);
+const char *achievement_grade(int grade);
 const char *achievement_page(int page);
 int achievement_rows(int page);
 AchievementRow achievement_row(int page, int row);

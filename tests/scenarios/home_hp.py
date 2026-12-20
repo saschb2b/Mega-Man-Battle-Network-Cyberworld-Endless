@@ -81,7 +81,7 @@ MANY = {
             ('do', 'place -134 -128 7; wait 10; press A; wait 36'),
             ('expect', 'bay=Requests'),
             ('expect', 'chat=open'), ('repeat', 'press A; wait 30', 'screen=requests', 15),
-            ('expect', 'post=1/3 vow'), ('expect', 'accept=browse'),
+            ('expect', 'post=1/3 edge'), ('expect', 'pay=LifeAur U'), ('expect', 'accept=browse'),
             ('do', 'press B; wait 40'), FREE, ('expect', 'courier=heard'),
             ('expect', 'request=none held 0 settled 0'),
         ]),

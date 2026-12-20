@@ -256,13 +256,18 @@ static bool navi_chip_id(int id) { return (id >= 221 && id <= 280) || chip_famil
 
 bool meta_chip_watched(int id) { return recovery(id) || program_advance(id) || navi_chip_id(id); }
 
-void meta_chip_used(int id) {
-	if (recovery(id) && !run.home_depth && !jobs_due(&run.job, run.depth)) jobs_recovery(&run.job);
-	if (program_advance(id) && !(profile.folder_feats & FEAT_PA)) {
+void meta_chip_used(int id, bool field) {
+	bool advance = program_advance(id), navi = navi_chip_id(id);
+	if (field && !run.home_depth && !jobs_due(&run.job, run.depth)) {
+		if (recovery(id)) jobs_recovery(&run.job);
+		jobs_combo(&run.job, advance, navi);
+	}
+	if (field && advance) achievement_earn(AC_ADVANCE);
+	if (advance && !(profile.folder_feats & FEAT_PA)) {
 		profile.folder_feats |= FEAT_PA;
 		profile_save();
 	}
-	if (navi_chip_id(id) && !(profile.folder_feats & FEAT_NAVI)) {
+	if (navi && !(profile.folder_feats & FEAT_NAVI)) {
 		profile.folder_feats |= FEAT_NAVI;
 		profile_save();
 	}
@@ -623,7 +628,7 @@ void meta_run_over(bool won) {
 	if (won && run.mode == RUN_SHORT && !meta_endless_open()) { say("%s", "the endless net"); profile.setup_new |= SETUP_NEW_NET; }
 	if (won && run.mode == RUN_SHORT) {
 		++profile.short_wins;
-		achievement_win(run.folder);
+		achievement_win(run.folder, run.clock, run.threat);
 	}
 	/* the next threat rung, once the Nest falls on this one */
 	/* (the best rung won with the run's form, the setup's FORM row's record) */

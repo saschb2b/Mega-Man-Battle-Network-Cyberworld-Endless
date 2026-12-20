@@ -15,7 +15,8 @@ static struct {
 } A;
 
 bool navi_log_shown(void) { return A.open; }
-static int columns(void) { return achievement_rows(A.page) / 2; }
+static int columns(void) { return (achievement_rows(A.page) + 1) / 2; }
+static int row_size(int line) { return line ? achievement_rows(A.page) - columns() : columns(); }
 static AchievementRow selected(void) { return achievement_row(A.page, A.at); }
 
 static void focus(int page, int at) {
@@ -80,13 +81,15 @@ void navi_log_update(void) {
 	if (A.tick < 60) ++A.tick;
 	if (btn_pressed(BTN_B)) { navi_log_close(); return; }
 	if (!achievements_available()) return;
-	int n = columns(), base = A.at / n * n;
+	int line = A.at / columns(), base = line * columns(), n = row_size(line), col = A.at - base;
 	if (btn_pressed(BTN_L)) move_to(-1, 0);
 	else if (btn_pressed(BTN_R)) move_to(1, 0);
-	else if (btn_repeat(BTN_LEFT)) move_to(0, base + (A.at + n - 1) % n);
-	else if (btn_repeat(BTN_RIGHT)) move_to(0, base + (A.at + 1) % n);
-	else if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) move_to(0, (A.at + n) % (2 * n));
-	else if (btn_pressed(BTN_A)) choose();
+	else if (btn_repeat(BTN_LEFT)) move_to(0, base + (col + n - 1) % n);
+	else if (btn_repeat(BTN_RIGHT)) move_to(0, base + (col + 1) % n);
+	else if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
+		int other = 1 - line;
+		move_to(0, other * columns() + SDL_min(col, row_size(other) - 1));
+	} else if (btn_pressed(BTN_A)) choose();
 }
 
 void navi_log_tap(int x, int y) {
@@ -94,7 +97,8 @@ void navi_log_tap(int x, int y) {
 	if (y < 16 || !achievements_available()) navi_log_close();
 	else if (y < GRID_Y && x >= GRID_X) move_to(x < GRID_X + GRID_W / 2 ? -1 : 1, 0);
 	else if (y < GRID_Y + 2 * STEP && x >= GRID_X && x < GRID_X + GRID_W) {
-		int at = (y - GRID_Y) / STEP * columns() + (x - GRID_X) * columns() / GRID_W;
+		int line = (y - GRID_Y) / STEP;
+		int at = line * columns() + (x - GRID_X) * row_size(line) / GRID_W;
 		if (at == A.at) choose();
 		else move_to(0, at);
 	} else choose();
@@ -112,6 +116,7 @@ void navi_log_describe(FILE *f) {
 				++overflow;
 			}
 		}
+	fprintf(f, "grade %s\n", achievement_grade(r.grade));
 	fprintf(f, "clippedgoals %d\nmemory %s\n", overflow, A.memory ? "yes" : "no");
 	fprintf(f, "awards %d/%d new %d\ncategory %s\naward %s\nprogress %d/%d\npinned %s\n", achievement_count(false),
 		achievement_total(), achievement_count(true), achievement_page(A.page), r.name, r.value, r.target, r.pinned ? "yes" : "no");
@@ -131,13 +136,13 @@ static void sheet(int x, int y) {
 	look_arrow(x + 80, y + 20, false);
 	look_arrow(x + 220, y + 20, true);
 	look_title(x + 94, y + 21, achievement_page(A.page), LOOK_PAGE);
-	for (int i = 0; i < 2 * n; ++i) {
+	for (int i = 0; i < achievement_rows(A.page); ++i) {
 		AchievementRow r = achievement_row(A.page, i);
-		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * n);
+		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * row_size(i / n));
 		emblem_slot(x + cx - 10, y + GRID_Y + 2 + STEP * (i / n), r, i == A.at, A.tick);
 		have += r.earned;
 	}
-	counter(x + 215, y + 19, have, 2 * n);
+	counter(x + 215, y + 19, have, achievement_rows(A.page));
 }
 
 static void navigator(int x, int y, AchievementRow r) {
@@ -150,8 +155,10 @@ static void navigator(int x, int y, AchievementRow r) {
 	if (P.density && r.target > 1 && r.value > 0)
 		look_rule(box.x + 3, box.y + 15, (box.w - 6) * r.value / r.target, LOOK_GREEN_LO);
 	look_tag(x + 229 - look_caps_width(action) - 8, y + 97, look_caps_width(action) + 8, 7, action, LOOK_BAND);
-	if (r.fresh) look_new(x + 80, y + 98, "NEW");
-	else if (r.pinned) look_new(x + 80, y + 98, "PINNED");
+	const char *grade = achievement_grade(r.grade);
+	look_tag(x + 80, y + 97, look_caps_width(grade) + 8, 7, grade, LOOK_NAVY_LO);
+	if (r.fresh) look_new(x + 140, y + 98, "NEW");
+	else if (r.pinned) look_new(x + 140, y + 98, "PINNED");
 	if (r.target > 1) {
 		char progress[24];
 		snprintf(progress, sizeof progress, "%d/%d", r.value, r.target);
