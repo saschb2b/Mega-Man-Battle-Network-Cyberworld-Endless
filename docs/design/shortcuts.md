@@ -6,7 +6,10 @@ tags: [design, pet, ui]
 group: Components
 symbols: ["control_key", "control_key_width", "control_hint", "control_hint_width", "control_tag", "control_tag_width", "control_info", "look_hint", "look_hint_width"]
 stories: ["keys", "pad", "chip", "chip-pad", "reroll", "emblem", "hold"]
-site: {"story": "chip-pad", "label": ["Controller", "コントローラー"]}
+roles: ["LOOK_ORANGE", "LOOK_PAGE", "LOOK_INK", "LOOK_CAPS_H"]
+ja_rules: {"Usage": "分かりにくい操作は対象のそばに示します。この例ではコントローラーとキーボードを切り替えると引き直しがRBからEに変わります。", "Avoid": "MachGun3のBはチップコードです。機器を変えたときに変えるのは引き直しのキーだけです。", "Accessibility": "長いキー名を割り当ててパッドに切り替え、操作名が読めるか確認します。タッチでは表示範囲の両端を押します。", "Behaviour": "直前に使った機器と現在の割り当てに従い、キー、丸いボタン、記号を描き分けます。決定と取消は通常省きます。タップ範囲は操作に合わせ、時間制限のある表示は有効な間だけ出します。", "Review": "同じ報酬をキーボードとパッドで比べます。長い名前、長押し、確認を閉じた直後を試し、押したまま次の項目が決まらないか確認します。"}
+states: [[["Keyboard", "キーボード"], ["Show the bound key in a keycap. The example uses E.", "割り当てたキーを表示します。例ではEです。"]], [["Controller", "パッド"], ["Use the matching button shape. Here it reads RB.", "対応するボタンの形を使います。例ではRBです。"]], [["Remap", "変更"], ["Measure the new binding before placing the action.", "変更したキー名の幅を測ってから操作名を置きます。"]]]
+site: {"story": "chip-pad", "label": ["Dive Gift · controller", "ギフト・パッド"]}
 ja: ["操作の表示", "実際に割り当てたキーやボタンを、使う場所に表示します。", "操作のすぐそばにキーの形や短いラベルを置きます。機器によって幅が変わるので、表示する文字を測って配置します。チップコードは常にアルファベットです。"]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
 sources:
@@ -20,13 +23,25 @@ sources:
 
 Put the player’s current binding where the action happens and keep it legible across devices.
 
+## Usage
+
+Name a less obvious action next to its target. Switch between Controller and Keyboard here to see Reroll change from RB to E.
+
 ## Structure
 
 Use a key face at a target, a hint beside its action or a small tag in a strip. Measure with the matching width function. The low-level text hint is for an already resolved key. A chip code stays a letter.
 
+## Avoid
+
+Treating the B beside MachGun3 as a button confuses the chip code with a binding. Only the Reroll key changes with the device.
+
 ## Behaviour
 
 Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Move the touch target with its action. Show the timed input at the target only while meaningful.
+
+## Accessibility
+
+Try the longest remapped key with a keyboard, then switch to a pad. Confirm the label still describes the action. On touch, tap both edges of its visible target.
 
 ## Review
 
