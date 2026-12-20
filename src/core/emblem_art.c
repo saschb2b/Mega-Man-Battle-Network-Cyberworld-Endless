@@ -1,10 +1,10 @@
-#include "stamp_art.h"
+#include "emblem_art.h"
 
 #include "pet_panel.h"
 #include "second_art.h"
 
-/* The subjects on the stamps are chip records, independent of ownership or
- * the run's active pools. Use a different print for every space on a page.
+/* The subjects on the emblems are chip records, independent of ownership or
+ * the run's active pools. Use a different icon for every space on a page.
  * E.g. AreaGrab for panels, a recovery for the last sliver, a signature
  * chip from each starting folder. */
 static const int subjects[AC_COUNT] = {
@@ -29,29 +29,57 @@ static void glint(int x, int y, int size) {
 	fill_rect(x - 1, y - 1, 3, 3, PET_GOLD);
 }
 
-/* The foil impression snaps onto the lower corner. Its short glint ends
- * before the next page turn. The number and the print always stay legible. */
-static void seal(int x, int y, int tick) {
-	const SDL_Color red = rgba(189, 33, 41, 255);
-	if (tick < 9) y -= (9 - tick) * (9 - tick) / 4;
-	for (int i = 0; i < 13; ++i) {
-		int d = i < 6 ? 6 - i : i - 6, cut = d < 4 ? 0 : d - 3;
-		fill_rect(x + cut, y + i, 31 - 2 * cut, 1, LOOK_CARD_DARK);
-		if (i && i < 12) fill_rect(x + cut + 1, y + i, 29 - 2 * cut, 1, PET_GOLD);
-		if (i > 1 && i < 11) fill_rect(x + cut + 2, y + i, 27 - 2 * cut, 1, red);
+const char emblem_mark[16][17] = {
+	"     ######     ",
+	"   ##wwwwyy##   ",
+	"  #wwwyyyyyyg#  ",
+	" #wwy######yyg# ",
+	" #wy##  ww ##g# ",
+	"#wy##  wyy ##yg#",
+	"#wy#  wyy   #yg#",
+	"#wy# wyyyyy #yg#",
+	"#yy# yyyygg #yg#",
+	"#yy#    yg  #yg#",
+	"#yy##  yg  ##yg#",
+	" #yy## g  ##yg# ",
+	" #gyy######ygg# ",
+	"  #gyyyyyyygg#  ",
+	"   ##gggggg##   ",
+	"     ######     ",
+};
+
+/* A scan line runs up the card. The same gold circuit that opens
+ * the log powers up in its bottom contact. */
+static void power_up(int x, int y, int tick) {
+	if (tick < 14) {
+		int line = y + 52 - tick * 4;
+		fill_rect(x, line + 1, 56, 2, rgba(33, 247, 247, 125));
+		fill_rect(x, line, 56, 1, LOOK_TEXT);
 	}
-	look_caps(x + 4, y + 4, "GET!", LOOK_PAGE, LOOK_NEW_SHADE);
-	if (tick >= 9 && tick < 32) glint(x + 28, y + 2, 6 - (tick - 9) / 5);
+	int bx = x + 40, by = y + 42;
+	for (int i = 0; i < 20; ++i) {
+		int d = SDL_abs(i - 10), cut = d > 5 ? d - 5 : 0;
+		fill_rect(bx - 2 + cut, by - 2 + i, 20 - 2 * cut, 1, LOOK_CARD_DARK);
+		if (i && i < 19) fill_rect(bx - 1 + cut, by - 2 + i, 18 - 2 * cut, 1, LOOK_NAVY_LO);
+	}
+	for (int i = 0; i < 16; ++i)
+		for (int j = 0; j < 16; ++j) {
+			char c = emblem_mark[i][j];
+			if (c == ' ') continue;
+			SDL_Color ink = c == '#' ? LOOK_CARD_DARK : c == 'g' ? LOOK_ORANGE : c == 'w' ? LOOK_PAGE : PET_GOLD;
+			fill_rect(bx + j, by + i, 1, 1, tick < 6 && c != '#' ? LOOK_EDGE : ink);
+		}
+	if (tick >= 8 && tick < 32) glint(bx + 13, by + 2, 6 - (tick - 8) / 5);
 }
 
-void stamp_card(int x, int y, AchievementRow r, int tick) {
+void emblem_card(int x, int y, AchievementRow r, int tick) {
 	look_card(x, y, 68, 78);
 	fill_rect(x + 4, y + 3, 60, 64, LOOK_CARD_DARK);
 	second_chip_art(subjects[r.id], x + 6, y + 5, 1);
 	char id[24];
 	snprintf(id, sizeof id, "NO.%02d", r.id + 1);
 	look_caps(x + 7, y + 58, id, LOOK_PAGE, LOOK_CARD_INK);
-	if (r.earned) seal(x + 36, y + 46, tick);
+	if (r.earned) power_up(x + 6, y + 5, tick);
 	else if (r.pinned) look_new(x + 42, y + 58, "PIN");
 	else {
 		for (int i = 0; i < 3; ++i)
@@ -60,8 +88,8 @@ void stamp_card(int x, int y, AchievementRow r, int tick) {
 }
 
 /* Unfilled sockets show the Library icon under blue glass. Gold contacts,
- * a white rim and the full-color icon mark a stamp already in the PET. */
-void stamp_slot(int x, int y, AchievementRow r, bool focus, int tick) {
+ * a white rim and the full-color icon mark an emblem already in the PET. */
+void emblem_slot(int x, int y, AchievementRow r, bool focus, int tick) {
 	SDL_Color rim = r.earned ? PET_GOLD : LOOK_SHADE;
 	fill_rect(x + 1, y + 1, 23, 22, LOOK_NAVY_LO);
 	fill_rect(x, y + 2, 23, 20, rim);

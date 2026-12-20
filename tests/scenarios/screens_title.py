@@ -45,29 +45,29 @@ RESUME = [
 
 CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 
-ALBUM = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=stamps')]
+NAVI_LOG = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log')]
 
 MANY = {
-    'stamps-density': dict(START=FRESH + ' --size 720x480', STEPS=[
-        *ALBUM, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
+    'navi-log-density': dict(START=FRESH + ' --size 720x480', STEPS=[
+        *NAVI_LOG, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press A; wait 10'), ('expect', 'pinned=yes'),
         ('do', 'press B; wait 10'), ('expect', 'uidensity=1'),
-        ('restart', FRESH + ' --size 240x160'), *ALBUM,
+        ('restart', FRESH + ' --size 240x160'), *NAVI_LOG,
         ('expect', 'uidensity=1'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
-        ('restart', FRESH + ' --size 640x480'), *ALBUM,
+        ('restart', FRESH + ' --size 640x480'), *NAVI_LOG,
         ('expect', 'uidensity=3'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
     ]),
-    'stamps-pin': dict(START=FRESH, STEPS=[
-        *ALBUM, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
+    'navi-log-pin': dict(START=FRESH, STEPS=[
+        *NAVI_LOG, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),
         ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
-        ('do', 'press B; wait 10'), ('expect', 'cursor=stamps'),
-        ('restart', FRESH), *ALBUM, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
+        ('restart', FRESH), *NAVI_LOG, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
         ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
         ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
         ('expect', 'award=Brush fire'),
     ]),
-    # no saved run: PRESS START, then NEW GAME, STAMPS and OPTIONS, round; no CONTINUE
+    # no saved run: PRESS START, then NEW GAME, NAVI LOG and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[
         ('do', 'wait 30'),
         ('expect', 'title=start'),
@@ -77,7 +77,7 @@ MANY = {
         ('until', 'title=menu', 120),
         ('expect', 'cursor=new'),
         ('do', 'press DOWN; wait 6'),
-        ('expect', 'cursor=stamps'),
+        ('expect', 'cursor=navi-log'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),
@@ -102,7 +102,7 @@ MANY = {
         ('expect', 'title=menu'),
         ('expect', 'cursor=new'),
         ('do', 'press PAD.dpdown'),
-        ('expect', 'cursor=stamps'),
+        ('expect', 'cursor=navi-log'),
     ]),
     # A starts as START does
     'a-is-start': dict(START=FRESH, STEPS=[
@@ -131,7 +131,7 @@ MANY = {
         ('expect', 'cursor=continue'), *RUNS, ('expect', 'slot=1'),
         ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
         ('do', 'press DOWN; wait 6'),
-        ('expect', 'cursor=stamps'),
+        ('expect', 'cursor=navi-log'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),

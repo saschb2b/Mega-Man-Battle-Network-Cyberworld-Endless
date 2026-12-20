@@ -13,7 +13,7 @@
 
 #include "audio.h"
 #include "controls_prompt.h"
-#include "stamps.h"
+#include "navi_log.h"
 #include "extras.h"
 #include "game.h"
 #include "gfx.h"
@@ -78,6 +78,7 @@
 static struct {
 	bool up;
 	bool records;
+	EmblemNotice emblem;
 	int t;
 	SDL_Texture *snap_tex;
 	bool snap_ready;
@@ -109,7 +110,14 @@ bool title_summary_update(void) {
 	if (!U.records && battle_clip_update(true)) return false;
 	++U.t;
 	if (U.t > TAB_MIN) {
-		if (U.records && !title_dive && btn_pressed(BTN_SELECT)) { stamps_open(FACE_MEGAMAN); return false; }
+		if (U.records && !title_dive) {
+			emblem_notice_tick(&U.emblem);
+			if (btn_pressed(BTN_SELECT)) {
+				navi_log_open_notice(FACE_MEGAMAN, &U.emblem);
+				U.emblem.count = 0;
+				return false;
+			}
+		}
 		if (btn_pressed(BTN_L) || btn_pressed(BTN_LEFT)) { switch_tab(false, SFX_CURSOR); return false; }
 		if (btn_pressed(BTN_R) || btn_pressed(BTN_RIGHT)) { switch_tab(true, SFX_CURSOR); return false; }
 		if (U.records && btn_pressed(BTN_B)) { switch_tab(false, SFX_CANCEL); return false; }
@@ -410,11 +418,16 @@ static void records_note_draw(int x0, int y0) {
 		summary_seed(s, sizeof s, setup_seed_code(code, sizeof code, run.seed));
 		int tw = look_caps_width(s) + 8;
 		look_tag(bx + BOX_W - tw - 3, by + 1, tw, 7, s, LOOK_BAND);
-		const char *label = achievement_count(true) ? "NEW STAMPS" : "STAMPS";
-		if (control_tag_width(BTN_SELECT, label) + tw + 10 > BOX_W) label = "STAMPS";
+		const char *label = achievement_count(true) ? "NEW EMBLEMS" : "NAVI LOG";
+		if (control_tag_width(BTN_SELECT, label) + tw + 10 > BOX_W) label = "NAVI LOG";
 		control_tag(bx + 3 + control_tag_width(BTN_SELECT, label), by + 1, BTN_SELECT, label);
 	}
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
+	if (U.emblem.count) {
+		emblem_notice_draw(&U.emblem, r.x + (r.w - emblem_notice_width(&U.emblem, false)) / 2,
+			r.y + (r.h - EMBLEM_NOTICE_H) / 2, -1);
+		return;
+	}
 	const char *next = title_dive ? summary_dive_words(true) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
 	if (next) look_wrapped(next, r.x + 5, r.y + 1, r.w - 10, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
 }
@@ -440,6 +453,7 @@ void title_summary_draw(int x0, int y0) {
  * culprit, kind, remaining HP and snapshot flag. Reads alone. */
 void title_summary_describe(FILE *f) {
 	if (!U.up) return;
+	if (U.records) fprintf(f, "emblemnotice %s\n", U.emblem.count ? achievement_row(U.emblem.page, U.emblem.row).name : "off");
 	const char *open[OPENED_ROWS];
 	int n = meta_unlocked(open, OPENED_ROWS);
 	fprintf(f, "page %s\nended %s\ncause %s\nreached %d\nviruses %d\nnavis %d\nlearned %s\nnewbest %s\nopened", U.records ? "records" : "result",

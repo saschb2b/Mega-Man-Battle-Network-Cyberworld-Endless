@@ -1319,18 +1319,24 @@ endless net's Nest, the S for the Secret Area, the green disc for a win on
 the top threat rung, STD, MEGA and GIGA COMP for a class of the Library
 complete.
 
-### The Stamp Book
+### The Navi Log
 
-Choose **STAMPS** on the title screen, go right from ChipFolder in the
-PET or press **SELECT** on RECORDS after a personal run. **L** and **R**
-turn the pages. Move over a picture to see its goal. Press **A** to pin
-one for MegaMan to remember on **L** in the Net. Press **A** again to
-unpin it. The book opens on new stamps first. Press **A** on a filled
-space to hear what MegaMan remembers about it.
+Choose **NAVI LOG** on the title screen, go right from ChipFolder in
+the PET or press **SELECT** on RECORDS after a personal run. **L** and
+**R** switch categories. Move over an Emblem to see its goal. Press
+**A** to pin the goal for MegaMan to remember on **L** in the Net.
+Press **A** again to unpin it. When a socket lights up, press **A**
+to hear what MegaMan remembers about that moment.
 
-All three personal runs share the book offline. Each of the 52 stamps
-records a goal once. Clients pay for requests during a run. Stamps give
-no rewards. Losing or abandoning a run leaves your book intact.
+Listen for a chime and watch for **EMBLEM GET!**. Hold **START** while
+the notice shows or tap it on a touchscreen. The log opens on that
+Emblem. **B** takes you straight back to the field. A quick press of
+**START** still opens the PET. If the run ends as you earn an Emblem,
+look for it on RECORDS and press **SELECT**.
+
+All three personal runs share the Navi Log offline. Each of the 52
+Emblems records a goal once. Clients pay for requests during a run.
+Emblems give no rewards. Losing or abandoning a run leaves the log intact.
 Try a five-second clean win, a
 guardian finish with a scrap of HP or a new starting folder. Look for
 **WON** when choosing a folder you've already taken through the short
@@ -1493,7 +1499,7 @@ Import and Undo swap the whole set of runs, the dive and the profile together.
 On a run battle's **RESULT**, press **SELECT** for **Save video**. If the
 battle ended your run, wait for **RESULT** after GAME OVER. You can still
 switch back from **RECORDS** before leaving the summary. On **RECORDS**,
-the same button opens **STAMPS**. Close the book to return to the record.
+the same button opens **NAVI LOG**. Close the log to return to the record.
 
 The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is

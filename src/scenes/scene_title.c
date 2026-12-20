@@ -26,7 +26,7 @@
 #include "saves_cloud.h"
 #include "second.h"
 #include "title_menu.h"
-#include "stamps.h"
+#include "navi_log.h"
 #include "title_setup.h"
 #include "text.h"
 #include "title_summary.h"
@@ -386,7 +386,7 @@ static bool menu_input(bool ok) {
 		audio_sfx(SFX_CURSOR);
 	}
 	if (!ok) return true;
-	if (S.cursor == rows - 2) { stamps_open(FACE_MEGAMAN); return true; }
+	if (S.cursor == rows - 2) { navi_log_open(FACE_MEGAMAN); return true; }
 	if (S.cursor != rows - 1) return false;
 	options_open();
 	audio_sfx(SFX_SELECT);
@@ -598,7 +598,7 @@ void title_describe(FILE *f) {
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
 	const char *cursor = "options";
 	if (S.cursor == TITLE_NEW_ROW) cursor = "new";
-	else if (S.cursor == title_menu_rows(S.list.count || S.dive) - 2) cursor = "stamps";
+	else if (S.cursor == title_menu_rows(S.list.count || S.dive) - 2) cursor = "navi-log";
 	else if (S.cursor == TITLE_RUNS_ROW && (S.list.count || S.dive)) cursor = "runs";
 	else if (S.cursor == TITLE_CONTINUE_ROW && (S.list.count || S.dive)) cursor = "continue";
 	const SavedRun *top = &S.list.slots[S.list.latest];

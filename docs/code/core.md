@@ -11,7 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T14:29:06Z }
 | Path | Contents |
 | --- | --- |
 | `src/core/achievements.c`, `achievements.h`, `achievement_view.h` | [Personal achievements](../game/meta/achievements.md), permanent IDs, record tests and progress for each page. |
-| `src/core/stamps.c`, `stamps.h`, `stamp_art.c`, `stamp_art.h`, `stamp_text.c`, `stamp_text.h` | Stamp Book navigation, Library illustrations, the seal and a Navigator memory for each stamp. |
+| `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem notice, Library illustrations, the gold circuit and a Navigator memory for each Emblem. |
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |

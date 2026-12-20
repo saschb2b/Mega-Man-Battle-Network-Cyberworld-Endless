@@ -1,10 +1,10 @@
-/* A stamped card has a back. A on the picture recalls the moment in
+/* A on the picture recalls the moment in
  * MegaMan's words, A again brings back the exact condition. */
-#include "stamp_text.h"
+#include "emblem_text.h"
 
 #include "achievement_view.h"
 
-const char *stamp_memory(int id) {
+const char *emblem_memory(int id) {
 	static const char *const memories[AC_COUNT] = {
 		[AC_GUARD] = "The gate lit up!|We made it,Lan!",
 		[AC_SHORT] = "That last jack-out...|Home sure felt good.",

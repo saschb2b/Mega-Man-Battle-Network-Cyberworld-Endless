@@ -1,12 +1,12 @@
-/* An album of impressions. Focus and read marks belong to input. The large
- * proof shows the design even before the small space has been filled. */
-#include "stamps.h"
+/* The Navi Log. Focus and read marks belong to input. The large card
+ * shows the subject even before its socket lights up. */
+#include "navi_log.h"
 
 #include "achievement_view.h"
 #include "audio.h"
 #include "pet_panel.h"
-#include "stamp_art.h"
-#include "stamp_text.h"
+#include "emblem_art.h"
+#include "emblem_text.h"
 
 enum { GRID_X = 80, GRID_Y = 35, GRID_W = 148, STEP = 27, WORD_W = 175 };
 static struct {
@@ -14,7 +14,7 @@ static struct {
 	int page, at, tick, navigator;
 } A;
 
-bool stamps_shown(void) { return A.open; }
+bool navi_log_shown(void) { return A.open; }
 static int columns(void) { return achievement_rows(A.page) / 2; }
 static AchievementRow selected(void) { return achievement_row(A.page, A.at); }
 
@@ -35,15 +35,22 @@ static bool find_new(void) {
 	return false;
 }
 
-void stamps_open(int navigator) {
+void navi_log_open(int navigator) { navi_log_open_notice(navigator, NULL); }
+
+void navi_log_open_notice(int navigator, const EmblemNotice *notice) {
 	A.navigator = navigator;
 	A.open = true;
+	if (notice && notice->count && achievements_available()) {
+		focus(notice->page, notice->row);
+		audio_sfx(SFX_SELECT);
+		return;
+	}
 	focus(0, 0);
 	bool fresh = achievements_available() && find_new();
 	audio_sfx(fresh ? SFX_GOT : SFX_SELECT);
 }
 
-void stamps_close(void) {
+void navi_log_close(void) {
 	if (achievements_available()) achievement_read(A.page, A.at);
 	A.open = false;
 	audio_sfx(SFX_CANCEL);
@@ -69,9 +76,9 @@ static void choose(void) {
 	audio_sfx(A.memory ? SFX_DESC_OPEN : SFX_DESC_CLOSE);
 }
 
-void stamps_update(void) {
+void navi_log_update(void) {
 	if (A.tick < 60) ++A.tick;
-	if (btn_pressed(BTN_B)) { stamps_close(); return; }
+	if (btn_pressed(BTN_B)) { navi_log_close(); return; }
 	if (!achievements_available()) return;
 	int n = columns(), base = A.at / n * n;
 	if (btn_pressed(BTN_L)) move_to(-1, 0);
@@ -82,9 +89,9 @@ void stamps_update(void) {
 	else if (btn_pressed(BTN_A)) choose();
 }
 
-void stamps_tap(int x, int y) {
+void navi_log_tap(int x, int y) {
 	if (x < 0 || x >= CORE_W || y < 0 || y >= CORE_H) return;
-	if (y < 16 || !achievements_available()) stamps_close();
+	if (y < 16 || !achievements_available()) navi_log_close();
 	else if (y < GRID_Y && x >= GRID_X) move_to(x < GRID_X + GRID_W / 2 ? -1 : 1, 0);
 	else if (y < GRID_Y + 2 * STEP && x >= GRID_X && x < GRID_X + GRID_W) {
 		int at = (y - GRID_Y) / STEP * columns() + (x - GRID_X) * columns() / GRID_W;
@@ -93,15 +100,15 @@ void stamps_tap(int x, int y) {
 	} else choose();
 }
 
-void stamps_describe(FILE *f) {
+void navi_log_describe(FILE *f) {
 	AchievementRow r = selected();
 	int overflow = 0;
 	for (int p = 0; p < achievement_pages(); ++p)
 		for (int i = 0; i < achievement_rows(p); ++i) {
 			AchievementRow item = achievement_row(p, i);
-			if (look_wrapped_lines(item.goal, WORD_W) > 2 || !stamp_memory(item.id) ||
-				look_wrapped_lines(stamp_memory(item.id), WORD_W) > 2) {
-				fprintf(f, "clippedstamp %d %s\n", item.id, item.name);
+			if (look_wrapped_lines(item.goal, WORD_W) > 2 || !emblem_memory(item.id) ||
+				look_wrapped_lines(emblem_memory(item.id), WORD_W) > 2) {
+				fprintf(f, "clippedemblem %d %s\n", item.id, item.name);
 				++overflow;
 			}
 		}
@@ -127,7 +134,7 @@ static void sheet(int x, int y) {
 	for (int i = 0; i < 2 * n; ++i) {
 		AchievementRow r = achievement_row(A.page, i);
 		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * n);
-		stamp_slot(x + cx - 10, y + GRID_Y + 2 + STEP * (i / n), r, i == A.at, A.tick);
+		emblem_slot(x + cx - 10, y + GRID_Y + 2 + STEP * (i / n), r, i == A.at, A.tick);
 		have += r.earned;
 	}
 	counter(x + 215, y + 19, have, 2 * n);
@@ -137,7 +144,7 @@ static void navigator(int x, int y, AchievementRow r) {
 	SDL_Rect box = look_navigator(x + 6, y + 96, 228, "NAVIGATOR", A.navigator);
 	const char *action = r.pinned ? "UNPIN" : "PIN";
 	if (r.earned) action = !A.memory ? "CHAT" : achievement_count(true) ? "NEXT" : "GOAL";
-	const char *words = A.memory ? stamp_memory(r.id) : r.goal;
+	const char *words = A.memory ? emblem_memory(r.id) : r.goal;
 	look_title(box.x + 4, box.y + 5, r.name, LOOK_NAVY);
 	look_rule(box.x + 3, box.y + 15, box.w - 6, LOOK_INK_SHADE);
 	if (P.density && r.target > 1 && r.value > 0)
@@ -153,15 +160,15 @@ static void navigator(int x, int y, AchievementRow r) {
 	look_wrapped(words, box.x + 3, box.y + 18, WORD_W, 2, LOOK_INK, LOOK_INK_SHADE);
 }
 
-void stamps_draw(void) {
+void navi_log_draw(void) {
 	int x = P.core_x, y = P.core_y;
-	pet_panel_draw(x, y, "Stamps");
+	pet_panel_draw(x, y, "Navi Log");
 	if (!achievements_available()) {
-		look_text(x + 16, y + 64, "Stamps stay with personal runs.", LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		look_text(x + 16, y + 64, "Emblems stay with personal runs.", LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 		return;
 	}
 	counter(x + 108, y + 1, achievement_count(false), achievement_total());
-	stamp_card(x + 7, y + 16, selected(), A.tick);
+	emblem_card(x + 7, y + 16, selected(), A.tick);
 	sheet(x, y);
 	navigator(x, y, selected());
 }

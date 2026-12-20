@@ -45,12 +45,12 @@ which keeps the run as a quit does and shows the title's menu.
 
 ## Personal runs
 
-The [Stamp Book](../game/meta/achievements.md) travels with the common
+The [Navi Log](../game/meta/achievements.md) travels with the common
 profile. Its 24 bytes begin at byte 3568. Older profiles load with that
-tail zeroed and the book credits established records on load. The earned
+tail zeroed and the log credits established records on load. The earned
 and read bits, paid request types and pin stay in place when changing
 personal slots. A checkpoint keeps the active job in its existing Run
-fields. A save import replaces the profile along with its book.
+fields. A save import replaces the profile along with its log.
 
 One profile holds three personal runs. The weekly dive has a separate
 slot. A player can try a new folder while keeping

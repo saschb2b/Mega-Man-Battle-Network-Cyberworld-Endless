@@ -18,6 +18,7 @@
  * drawing then stands behind the GBA where it ran beside it: every frame of
  * the game, the menu up or not (issue #897). */
 #include "pet_menu.h"
+#include "emblem_art.h"
 
 #include <string.h>
 
@@ -185,28 +186,9 @@ static void read_icons(const uint8_t *oam) {
 	seen.icons[BN6_PET_ICON_STATUS].dy = seen.icons[pet_menu_bn6_row(PM_MEGAMAN)].dy;
 }
 
-/* A rubber stamp, drawn for this row. Its handle catches the same light
- * as the folder, with the PET's pressed gold and a dark strip of ink.
- * It steps out and bobs with the row the game is lighting. */
-static void stamp_icon(uint32_t *px, bool lit, int dx, int dy) {
-	static const char die[16][17] = {
-		"      ####      ",
-		"    ##wwww##    ",
-		"    #wwyyyy#    ",
-		"    #wyyyyg#    ",
-		"    #yygygg#    ",
-		"     #yggg#     ",
-		"      #yg#      ",
-		"      #yg#      ",
-		"   ###wyyg###   ",
-		"  #wwwwwwwwww#  ",
-		" #wyyyyyyyyyyg# ",
-		" #yyyyyyyyyygg# ",
-		" #gggggggggggg# ",
-		"  ############  ",
-		"   #gggggggg#   ",
-		"    ########    ",
-	};
+/* A gold circuit with a pulse through the centre. It lifts and
+ * bobs with the row the game is lighting. */
+static void emblem_icon(uint32_t *px, bool lit, int dx, int dy) {
 	static const uint32_t ink[2][4] = {
 		{ 0xff084a84, 0xff188cc6, 0xff29cef7, 0xff8cefff },
 		{ 0xff0863ad, 0xff189ce7, 0xff39deff, 0xffefffff },
@@ -214,7 +196,7 @@ static void stamp_icon(uint32_t *px, bool lit, int dx, int dy) {
 	int x = dx + (lit ? ICON_POP : 0), y = dy + seen.icons[pet_menu_bn6_row(PM_MEGAMAN)].dy;
 	for (int j = 0; j < 16; ++j)
 		for (int i = 0; i < 16; ++i) {
-			char c = die[j][i];
+			char c = emblem_mark[j][i];
 			if (c != ' ') put(px, x + i, y + j, ink[lit][c == '#' ? 0 : c == 'g' ? 1 : c == 'y' ? 2 : 3]);
 		}
 }
@@ -238,7 +220,7 @@ static void read_kit(void) {
 	for (int e = 0; e < PM_ENTRIES; ++e) {
 		int k = pet_menu_bn6_row(e);
 		if (k >= 0) memcpy(seen.map[e], maps[k], sizeof seen.map[e]);
-		seen.has[e] = k >= 0 || (e == PM_STAMPS ? pet_stamps_map(seen.map[e]) : e == PM_LOOKS ? pet_options_looks_map(seen.map[e]) : pet_options_forms_map(seen.map[e]));
+		seen.has[e] = k >= 0 || (e == PM_NAVI_LOG ? pet_navi_log_map(seen.map[e]) : e == PM_LOOKS ? pet_options_looks_map(seen.map[e]) : pet_options_forms_map(seen.map[e]));
 		for (int i = 0; seen.has[e] && i < 2 * 9; ++i) {
 			int n = seen.map[e][i] & 0x3FF;
 			const uint8_t *own = pet_options_forms_tile(n);   /* (Forms' word's: the engine's, not BN6's) */
@@ -262,7 +244,7 @@ static void rows(uint32_t *px) {
 		int dx = COL_X + col * COL_STEP, dy = ROWS_Y + row * ROW_PITCH;
 		if (seen.has[e]) button(px, e, k >= 0 ? BN6_PET_LABEL_INK + k : BN6_PET_LABEL_INK_NEXT, lit ? lit_ink : dim_ink, dx + BUTTON_X, dy + 1);
 		/* (Forms' icon BN6's Status icon; Colours' MegaMan's own, his colours being what it opens) */
-		if (e == PM_STAMPS) { stamp_icon(px, lit, dx + ICON_X, dy); continue; }
+		if (e == PM_NAVI_LOG) { emblem_icon(px, lit, dx + ICON_X, dy); continue; }
 		int ic = k >= 0 ? k : e == PM_FORMS && seen.icons[BN6_PET_ICON_STATUS].found ? BN6_PET_ICON_STATUS : pet_menu_bn6_row(PM_MEGAMAN);
 		icon(px, ic, lit, dx + ICON_X, dy);
 	}

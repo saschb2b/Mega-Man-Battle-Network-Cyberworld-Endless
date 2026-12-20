@@ -1,5 +1,5 @@
 /* title_menu.h. BN6's title has NEW GAME and CONTINUE and nothing more:
- * RUNS, STAMPS and OPTIONS are set from their letters and PRESS START's (letters.h), read
+ * RUNS, NAVI LOG and OPTIONS are set from their letters and PRESS START's (letters.h), read
  * from the player's ROM the first time the menu is drawn. Saves and ROMs
  * live in Options' Game page (with L and R still working as shortcuts),
  * keeping the title screen free of corner key clutter. */
@@ -87,7 +87,14 @@ static int menu_word(const char *label, uint32_t argb[WORD_H][WORD_W]) {
 	int x = 0;
 	for (; *label && x >= 0; ++label) {
 		const char *letter = strchr(cont_letters, *label);
-		if (*label == 'M') x = letters_put(&game, 5, &w, x, 0, from_cont);
+		/* The title strips lack V and L. Set these two strokes at
+		 * CONTINUE's height with its fill and drop shadow. */
+		static const uint8_t v[] = { 99, 99, 99, 99, 99, 54, 54, 28, 28 };
+		static const uint8_t l[] = { 48, 48, 48, 48, 48, 48, 48, 63, 63 };
+		if (*label == ' ') x += 3;
+		else if (*label == 'V' || *label == 'L')
+			x = letters_shape(&w, x, letters_top(&c), *label == 'V' ? v : l, *label == 'V' ? 7 : 6, 9, LETTERS_FILL, MENU_SHADE);
+		else if (*label == 'G') x = letters_put(&game, 3, &w, x, 0, from_cont);
 		else if (letter) x = letters_put(&c, (int)(letter - cont_letters), &w, x, 0, from_cont);
 		else {
 			letter = strchr(press_letters, *label);
@@ -223,7 +230,7 @@ void title_menu_draw(int x0, int y0, const TitleMenu *m) {
 		rom_tiles(text + (first + 8) * 32, T.menu_pal, x0 + ROW_X + 32, y, 4, 2, 0);
 		rom_tiles(text + (first + 16) * 32, T.menu_pal, x0 + ROW_X + 64, y, 2, 2, 0);
 	}
-	static MenuWord runs, stamps, options;
+	static MenuWord runs, navi_log, options;
 	if (m->has_save) {
 		int y = y0 + row_mid(TITLE_RUNS_ROW, rows);
 		word_row(&runs, "RUNS", x0 + ROW_X + 6, y - 9);
@@ -232,9 +239,9 @@ void title_menu_draw(int x0, int y0, const TitleMenu *m) {
 		pixfont_draw(x0 + ROW_X + 39, y - 4, used, m->cursor == TITLE_RUNS_ROW ? LOOK_GREEN_HI : LOOK_EDGE_HI,
 			LOOK_NAVY_LO, PIXFONT_LEFT, 1);
 	}
-	int stamp_y = y0 + row_mid(rows - 2, rows) - 9;
-	int stamp_w = word_row(&stamps, "STAMPS", x0 + ROW_X + 10, stamp_y);
-	if (achievement_count(true)) look_new(x0 + ROW_X + 14 + stamp_w, stamp_y + 6, "NEW");
+	int emblem_y = y0 + row_mid(rows - 2, rows) - 9;
+	int emblem_w = word_row(&navi_log, "NAVI LOG", x0 + ROW_X + 7, emblem_y);
+	if (achievement_count(true)) look_new(x0 + ROW_X + 11 + emblem_w, emblem_y + 6, "NEW");
 	int opt_y = y0 + row_mid(rows - 1, rows) - 9;
 	int opt_x = x0 + ROW_X + 10;
 	int opt_w = word_row(&options, "OPTIONS", opt_x, opt_y);

@@ -24,6 +24,7 @@ typedef struct {
 } AchievementRow;
 
 bool achievements_available(void);
+int achievement_notice(int *page, int *row);
 int achievement_pages(void);
 void achievement_pin(int page, int row);
 const char *achievement_target(void);

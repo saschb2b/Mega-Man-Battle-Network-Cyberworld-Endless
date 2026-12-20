@@ -69,15 +69,15 @@ MANY = {
             ('do', 'press LEFT; wait 10; press A; wait 40'),
             FREE, ('expect', 'request~taken'), ('expect', 'request~held 1'), ('expect', 'zenny=1000'),
         ]),
-    'stamp-after-pay': dict(
-        GUARDS="The client pays once. Reading the stamp and abandoning the only run leave the profile's stamp intact.",
+    'emblem-after-pay': dict(
+        GUARDS="The client pays once. Reading the emblem and abandoning the only run leave the profile's emblem intact.",
         START=home(7, 10, 'job=3,jobstate=2'),
         STEPS=ARRIVED + COURIER + [
             PAGED, FREE, ('expect', 'zenny=1000'),
             ('restart', '--scene title'),
             ('repeat', 'press START; wait 40', 'title=menu'),
-            ('repeat', 'press DOWN; wait 6', 'cursor=stamps', 5),
-            ('do', 'press A; wait 20'), ('expect', 'screen=stamps'),
+            ('repeat', 'press DOWN; wait 6', 'cursor=navi-log', 5),
+            ('do', 'press A; wait 20'), ('expect', 'screen=navi-log'),
             ('expect', 'award=First request'), ('expect', 'awards~new 1'),
             ('do', 'press A; wait 10'), ('expect', 'memory=yes'), ('expect', 'awards~new 0'),
             ('do', 'press A; wait 10'), ('expect', 'memory=no'),
@@ -86,7 +86,7 @@ MANY = {
             ('expect', 'slots=1'), ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'title=runs'),
             ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6; press LEFT; wait 6; press A; wait 6'),
             ('expect', 'slots=0'), ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
-            ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=stamps'),
+            ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log'),
             ('repeat', 'press R; wait 6', 'category=Requests', 7),
             ('expect', 'award=First request'), ('expect', 'progress=1/1'), ('expect', 'awards~new 0'),
         ]),
@@ -189,6 +189,26 @@ MANY = {
             ('expect', 'bugfrags>0'),
             ('expect', 'request~settled 1'),
         ]),
+    'emblem-shortcut': dict(
+        GUARDS="The notice waits for Request Clear. Hold Start to inspect this emblem and return directly to the field.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), ('expect', 'emblemnotice=off'),
+            ('until', 'emblemnotice=First request', 180), ('expect', 'requestfx=off'),
+            ('do', 'hold START 12'), ('expect', 'emblemhold=12'), ('expect', 'screen=town'),
+            ('do', 'hold START 15'), ('expect', 'screen=navi-log'), ('expect', 'award=First request'),
+            ('expect', 'category=Requests'), ('expect', 'awards~new 1'),
+            ('do', 'press B; wait 40'), ('expect', 'emblemnotice=off'), ('expect', 'screen=town'),
+            ('expect', 'zenny=1000'), ('do', 'press START; wait 40'), ('expect', 'screen=pet'),
+        ]),
+    'emblem-tap-start': dict(
+        GUARDS="Tapping Start during the notice still opens the usual PET, and the notice stays dismissed.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('until', 'emblemnotice=First request', 240), ('do', 'press START; wait 40'),
+            ('expect', 'screen=pet'), ('expect', 'petmenu~at ChipFolder'),
+            ('do', 'press B; wait 60'), ('expect', 'emblemnotice=off'), ('expect', 'screen=town'),
+        ]),
     'clear-ribbon': dict(
         GUARDS="The paid post gets a single clear ribbon. It leaves on its own with no input, extra pay or replay on reload.",
         START=home(7, 10, 'job=3,jobstate=2'),
@@ -197,9 +217,10 @@ MANY = {
             ('expect', 'clearedpost=Data Readings'), ('expect', 'zenny=1000'),
             ('repeat', 'wait 4', 'requestfx=out', 30), ('until', 'requestfx=off', 30),
             ('expect', 'zenny=1000'), ('expect', 'request=none held 0 settled 1'),
+            ('until', 'emblemnotice=First request', 60), ('until', 'emblemnotice=off', 200),
             ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
             ('do', 'press A; wait 60'), ('until', 'where=town', 1200),
-            ('do', 'wait 60'), ('expect', 'requestfx=off'),
+            ('do', 'wait 60'), ('expect', 'requestfx=off'), ('expect', 'emblemnotice=off'),
         ]),
     'paid-once': dict(
         GUARDS="Issue #122: a finished request is settled by its asker at the next visit, its zenny paid; after a jack-in at Lan's PC and a jack-out he pays nothing more.",

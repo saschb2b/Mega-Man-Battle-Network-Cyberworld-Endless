@@ -19,6 +19,5 @@ void achievement_paid(int kind);
 bool achievement_filed(int kind);
 void achievement_battle(int lost, int frames, int rank, int ground);
 void achievement_guardian(int hp, int max_hp, int frames);
-const char *achievement_notice(void);
 
 #endif

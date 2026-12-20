@@ -19,6 +19,7 @@
 #include "platform.h"
 #include "rom.h"
 #include "second.h"
+#include "emblem_popup.h"
 #include "tour.h"
 #include "xinstall.h"
 #ifdef __3DS__
@@ -114,6 +115,7 @@ static void enter(void) {
 }
 
 static void leave(void) {
+	emblem_popup_close();
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
@@ -136,7 +138,7 @@ static uint32_t frame_keys(void) {
 	/* (BN6's save holding the RAM masked: the player's keys as they are,
 	 * none of ours read from it, save_mask.h) */
 	if (save_masked()) return autopilot_on() ? 0 : keys_from_buttons();
-	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
+	uint32_t keys = autopilot_on() ? autopilot_keys() : emblem_popup_keys(keys_from_buttons());
 	/* (in the Net Square the run's own keys rest: docs/online/) */
 	if (online_visit_away()) return field_run(online_visit_keys(keys));
 	/* (the Battle Lab's folder in BN6's own editor, docs/game/battle-lab.md: its keys alone, no screen of ours over it) */
@@ -342,6 +344,7 @@ static void update(void) {
 		}
 		return;
 	}
+	if (!autopilot_on() && !devtools_open() && emblem_popup_input()) { held(); return; }
 	/* (the second screen first, from what the last update saw: the GBA's
 	 * frame runs on beside it, where the reads below would wait for it) */
 	TIMED("second screen", platform_second_screen_draw());
@@ -384,6 +387,7 @@ static void update(void) {
 static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
 	TIMED("request clear", director_draw_request_clear());
+	TIMED("emblem", emblem_popup_draw());
 	TIMED("map", director_draw_map());
 	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());

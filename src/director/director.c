@@ -9,6 +9,7 @@
  * This file is the frame's course (director_update) and its state (D,
  * director_state.h); its parts are director_*.c, what they say *_words.c. */
 #include "director.h"
+#include "emblem_popup.h"
 
 #include <stdio.h>
 
@@ -730,16 +731,11 @@ static bool astray_update(void) {
 	return false;
 }
 
-static void stamp_notice(void) {
+static void emblem_notice(void) {
 	bool field = on_map() && !D.warping && !D.in_battle && (D.town || !D.area_card) && !cinema_busy() &&
 		!cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX);
-	if (D.town && home_job_clear_frame(field)) return;
-	if (!field) return;
-	const char *award = achievement_notice();
-	if (!award) return;
-	char note[48];
-	snprintf(note, sizeof note, "Stamp: %s", award);
-	cinema_note(note, 150);
+	if (D.town && home_job_clear_frame(field)) field = false;
+	emblem_popup_frame(field);
 }
 
 void director_update(void) {
@@ -761,7 +757,7 @@ void director_update(void) {
 	held_watch();
 	if (!D.active) return;
 	netmap_colours();
-	stamp_notice();
+	emblem_notice();
 	home_den_frame();
 	if (D.town) { home_update(); return; }
 	++D.frame;

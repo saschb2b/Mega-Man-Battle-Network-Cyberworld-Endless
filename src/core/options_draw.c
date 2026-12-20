@@ -182,7 +182,7 @@ void options_describe(FILE *f) {
 	analytics_ask_describe(f);
 	news_box_describe(f);
 	controls_describe(f);
-	if (stamps_shown()) { stamps_describe(f); return; }
+	if (navi_log_shown()) { navi_log_describe(f); return; }
 	if (!O.open) return;
 	int kind = options_line_kind();
 	const char *value = options_line_turns(kind) ? value_word(kind) : kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) : "-";
@@ -363,6 +363,6 @@ void options_draw(void) {
 	if (analytics_ask_shown()) analytics_ask_draw();
 	else if (news_box_shown()) news_box_draw();
 	else if (controls_shown()) controls_draw();
-	else if (stamps_shown()) stamps_draw();
+	else if (navi_log_shown()) navi_log_draw();
 	else if (O.open) options_panel_draw();
 }

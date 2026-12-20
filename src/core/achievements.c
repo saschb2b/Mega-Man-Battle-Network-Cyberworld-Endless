@@ -6,7 +6,7 @@
 #include "meta.h"
 #include "save.h"
 
-#define BOOK profile.achievements
+#define EMBLEMS profile.achievements
 _Static_assert(AC_COUNT <= 64 && JOB_KINDS <= 32, "extend the profile record before adding more goals");
 
 /* Five folders may all prove the same point. Keep the actual starts so a
@@ -16,7 +16,7 @@ static const int starts[] = {
 	FOLDER_STEADY, FOLDER_NAVI, FOLDER_EMBER, FOLDER_TIDE, FOLDER_BREAKER
 };
 
-_Static_assert(sizeof starts / sizeof starts[0] == AC_VARIETY - AC_STANDARD, "every starting folder has a stamp");
+_Static_assert(sizeof starts / sizeof starts[0] == AC_VARIETY - AC_STANDARD, "every starting folder has an emblem");
 
 static const struct { const char *name; int first, count; } pages[] = {
 	{ "The Net", AC_GUARD, 8 }, { "Battle", AC_S, 8 }, { "Side trips", AC_ORDER, 8 },
@@ -78,19 +78,19 @@ static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
 	[AC_VARIETY] = { "Change of plan", "Win the short Net with 5 different folders.", 5 },
 };
 
-static int pending = -1;
+static uint64_t pending;   /* earned together, before the next free moment */
 static unsigned bit(int id) { return 1u << (id % 32); }
-static bool earned(int id) { return (BOOK.earned[id / 32] & bit(id)) != 0; }
-static bool fresh(int id) { return earned(id) && !(BOOK.seen[id / 32] & bit(id)); }
+static bool earned(int id) { return (EMBLEMS.earned[id / 32] & bit(id)) != 0; }
+static bool fresh(int id) { return earned(id) && !(EMBLEMS.seen[id / 32] & bit(id)); }
 
 bool achievements_available(void) { return !save_slot_weekly(); }
 static bool eligible(void) { return achievements_available() && !profile_run_seeded(); }
 
 static bool award(int id) {
 	if (earned(id)) return false;
-	BOOK.earned[id / 32] |= bit(id);
-	if (BOOK.pinned == (unsigned)id + 1) BOOK.pinned = 0;
-	if (pending < 0) pending = id;
+	EMBLEMS.earned[id / 32] |= bit(id);
+	if (EMBLEMS.pinned == (unsigned)id + 1) EMBLEMS.pinned = 0;
+	pending |= UINT64_C(1) << id;
 	return true;
 }
 
@@ -98,10 +98,21 @@ void achievement_earn(int id) {
 	if (eligible() && id >= 0 && id < AC_COUNT && award(id)) profile_save();
 }
 
-const char *achievement_notice(void) {
-	int id = pending;
-	pending = -1;
-	return id >= 0 && eligible() && fresh(id) ? goals[id].name : NULL;
+/* Only this batch. There may be older unread emblems on earlier pages.
+ * Taking the notice never marks the emblems read. */
+int achievement_notice(int *page, int *row) {
+	uint64_t batch = pending;
+	pending = 0;
+	if (!batch || !eligible()) return 0;
+	int count = 0;
+	for (int p = 0; p < achievement_pages(); ++p)
+		for (int i = 0; i < pages[p].count; ++i) {
+			int id = pages[p].first + i;
+			if (!(batch & (UINT64_C(1) << id)) || !fresh(id)) continue;
+			if (!count) { *page = p; *row = i; }
+			++count;
+		}
+	return count;
 }
 
 bool achievement_won_with(int folder) {
@@ -116,12 +127,12 @@ void achievement_win(int folder) {
 }
 
 bool achievement_filed(int kind) {
-	return kind > JOB_NONE && kind < JOB_KINDS && (BOOK.jobs & bit(kind));
+	return kind > JOB_NONE && kind < JOB_KINDS && (EMBLEMS.jobs & bit(kind));
 }
 
 void achievement_paid(int kind) {
 	if (!eligible() || kind <= JOB_NONE || kind >= JOB_KINDS || achievement_filed(kind)) return;
-	BOOK.jobs |= bit(kind);
+	EMBLEMS.jobs |= bit(kind);
 	profile_save();
 }
 
@@ -187,7 +198,7 @@ static int paid(int id) {
 	if (id == AC_VOW) return achievement_filed(JOB_VOW);
 	if (id == AC_TOWN) return !!n[0] + !!n[1] + !!n[2];
 	if (id >= AC_BOARD && id <= AC_LAB_JOBS) return n[id - AC_BOARD];
-	return bits(BOOK.jobs);
+	return bits(EMBLEMS.jobs);
 }
 
 static int value(int id) {
@@ -223,7 +234,7 @@ void achievements_refresh(bool loading) {
 	if (achievements_available())
 		for (int i = 0; i < AC_COUNT; ++i)
 			if (!earned(i) && value(i) >= goals[i].target) award(i);
-	if (loading) pending = -1;
+	if (loading) pending = 0;
 }
 
 int achievement_pages(void) { return (int)(sizeof pages / sizeof pages[0]); }
@@ -239,23 +250,23 @@ int achievement_count(bool unread) {
 
 AchievementRow achievement_row(int page, int row) {
 	int id = pages[page].first + row;
-	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id), BOOK.pinned == (unsigned)id + 1, id };
+	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id), EMBLEMS.pinned == (unsigned)id + 1, id };
 }
 
 void achievement_read(int page, int row) {
 	int id = pages[page].first + row;
 	if (!fresh(id)) return;
-	BOOK.seen[id / 32] |= bit(id);
+	EMBLEMS.seen[id / 32] |= bit(id);
 	profile_save();
 }
 
 void achievement_pin(int page, int row) {
 	int id = pages[page].first + row;
 	if (earned(id) || !achievements_available()) return;
-	BOOK.pinned = BOOK.pinned == (unsigned)id + 1 ? 0 : (unsigned)id + 1;
+	EMBLEMS.pinned = EMBLEMS.pinned == (unsigned)id + 1 ? 0 : (unsigned)id + 1;
 	profile_save();
 }
 
 const char *achievement_target(void) {
-	return BOOK.pinned && BOOK.pinned <= AC_COUNT && eligible() ? goals[BOOK.pinned - 1].goal : NULL;
+	return EMBLEMS.pinned && EMBLEMS.pinned <= AC_COUNT && eligible() ? goals[EMBLEMS.pinned - 1].goal : NULL;
 }

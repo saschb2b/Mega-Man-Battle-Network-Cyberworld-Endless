@@ -8457,7 +8457,8 @@ static void test_achievements(void) {
 	memcpy(&profile, &old, 3568);
 	achievements_refresh(true);
 	CHECK(achievement_row(0, 2).earned && !achievement_row(0, 3).earned && achievement_row(4, 2).earned, "old records credited");
-	CHECK(!achievement_won_with(FOLDER_STANDARD) && !achievement_notice(), "don't guess a starting folder or flood the map");
+	int page, at;
+	CHECK(!achievement_won_with(FOLDER_STANDARD) && !achievement_notice(&page, &at), "don't guess a starting folder or flood the map");
 	memset(&profile, 0, sizeof profile);
 	achievement_pin(1, 0);
 	CHECK(achievement_target() && achievement_row(1, 0).pinned, "pin a goal");
@@ -8469,6 +8470,10 @@ static void test_achievements(void) {
 	CHECK(!achievement_count(true) && achievement_count(false) == 1, "replay doesn't grant or announce twice");
 	achievement_battle(0, 300, 10, 3);
 	CHECK(achievement_count(true) == 2, "one victory may meet several goals");
+	CHECK(achievement_notice(&page, &at) == 2 && achievement_row(page, at).id == AC_FLASH, "one notice, both emblems");
+	CHECK(!achievement_notice(&page, &at) && achievement_count(true) == 2, "no repeat or automatic read");
+	achievement_earn(AC_POT);
+	CHECK(achievement_notice(&page, &at) == 1 && achievement_row(page, at).id == AC_POT, "skip older unread emblems");
 	achievement_guardian(100, 100, 900);
 	CHECK(achievement_row(1, 6).earned && !achievement_row(1, 5).earned, "full HP and fifteen seconds together");
 	achievement_guardian(10, 100, 0);
@@ -8479,7 +8484,7 @@ static void test_achievements(void) {
 	CHECK(achievement_row(3, 7).value == 1 && achievement_row(3, 1).earned, "distinct jobs, not number of payments");
 	for (int k = 1; k < JOB_KINDS; ++k) achievement_paid(k);
 	achievements_refresh(false);
-	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request stamp %d", i);
+	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request emblem %d", i);
 	achievement_win(FOLDER_STANDARD);
 	achievement_win(FOLDER_STANDARD);
 	achievement_win(FOLDER_BLADE);

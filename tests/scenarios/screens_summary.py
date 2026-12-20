@@ -57,7 +57,7 @@ MANY = {
         ('expect', 'opened~threat 1'),
         ('repeat', 'press A; wait 30', 'page=records', 6),
         ('do', 'wait 60; press SELECT; wait 20'),
-        ('expect', 'screen=stamps'),
+        ('expect', 'screen=navi-log'),
         ('do', 'press B; wait 20'),
         ('expect', 'page=records'),
         ('repeat', 'press A; wait 30', 'title=start', 6),

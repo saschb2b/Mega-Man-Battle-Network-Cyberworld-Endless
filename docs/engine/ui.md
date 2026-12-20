@@ -83,13 +83,13 @@ only if it ends before the stripes. A live score reserves its width
 with `look_band_space`.
 
 The cursor selects a request. Mr.Prog describes that row, then asks
-Yes or No in the same space. The Stamp Book's page arrows belong by
+Yes or No in the same space. The Navi Log's page arrows belong by
 the page name. PIN or CHAT belongs with the Navigator's goal. Both
 screens use the usual confirm and cancel inputs without a legend.
 
 A shortcut a player has little reason to guess stays visible. Put
 Manage by the selected run's details, Jack In beside setup information,
-Stamps by the run record and Go Home below the reconnect timer.
+Navi Log by the run record and Go Home below the reconnect timer.
 `control_tag` uses the last device's current binding in a compact tag.
 Its action and touch target travel together. The Den's replay choices
 appear at the foot of the result when they become available.
@@ -119,7 +119,7 @@ directly, using the PET font for letters. The full face uses eleven
 pixels inside a dark edge. A live timing cue lifts and turns gold.
 The small cut occupies seven lines beside an action in the existing
 information strip. The result offers Save video here, and Records uses
-the same position for Stamps. During export the strip gives progress
+the same position for Navi Log. During export the strip gives progress
 and Cancel.
 
 ### Display density
@@ -138,7 +138,7 @@ renderer positions strokes in individual texels. The small labels
 use seven rows of letter design in the old five-row space. Body text
 joins diagonal strokes from the player's chat font. Word wrapping
 keeps the original advances. The courier uses thin row dividers.
-A counted stamp fills its underline in proportion to the goal.
+A counted emblem fills its underline in proportion to the goal.
 
 At least two output pixels per game pixel on both axes are needed.
 Use a whole density from two to four, preferring a divisor of the
@@ -311,7 +311,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   See [The PET in the Square](../online/square/pet.md).
 - In a run the PET's start menu is ours ([The PET's start menu](../game/pet-menu.md)):
   BN6's own menu laid out again as one grid of two columns over the field
-  darkened as BN6 darkens it, with a new stamp icon (the buttons from its label
+  darkened as BN6 darkens it, with a gold circuit icon (the buttons from its label
   tiles, its icons, EXIT the grid's last place, its panel cut into one strip,
   PLACE's name on the band's stripe), the cursor lit and EXIT pulsed by BN6
   itself, its cursor set to ours.

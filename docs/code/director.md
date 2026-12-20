@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
 
 | Path | Contents |
 | --- | --- |
+| `src/director/emblem_popup.c`, `emblem_popup.h` | [New Emblem](../game/meta/achievements.md) on the free field, its touch target and the short hold of START that opens the matching page. |
 | `src/director/request_clear.c` | The [Request Clear](../world/home/jobs.md) animation after a handoff in town or Lan's HP. |
 | `src/director/house_tv.c`, `src/director/nt-warrior.ctv` | The [living room TV](../world/home/town-remembers.md#the-living-room-tv), the bundled opening, local overrides and its position as Lan walks |
 | `src/director/den_motion.c`, `den_motion.h` | Each [resident's gait and greetings](../game/virus-partner.md#how-the-residents-move), its own clock for the body and parts, and the height above its feet. |

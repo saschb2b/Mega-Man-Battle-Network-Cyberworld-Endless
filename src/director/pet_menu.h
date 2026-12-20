@@ -17,7 +17,7 @@
 /* The entries in the folded list's order: the left column down, then the
  * right; new ones go after Forms, before E-Mail, so BN6's counts from
  * ChipFolder hold at both ends */
-typedef enum { PM_FOLDER, PM_SUBCHIP, PM_LIBRARY, PM_MEGAMAN, PM_FORMS, PM_LOOKS, PM_STAMPS, PM_MAIL, PM_KEYITEM, PM_OPTIONS, PM_SAVE, PM_ENTRIES } PetEntry;
+typedef enum { PM_FOLDER, PM_SUBCHIP, PM_LIBRARY, PM_MEGAMAN, PM_FORMS, PM_LOOKS, PM_NAVI_LOG, PM_MAIL, PM_KEYITEM, PM_OPTIONS, PM_SAVE, PM_ENTRIES } PetEntry;
 #define PM_EXIT PM_ENTRIES      /* the cursor on EXIT: the grid's last place, under the right column */
 #define PM_ROWS ((PM_ENTRIES + 2) / 2)   /* a column's rows: the entries and EXIT in two full columns */
 #define PM_LEFT PM_ROWS         /* the left column's entries, ChipFolder to Colours */
@@ -31,7 +31,7 @@ bool pet_menu_install(void);
 bool pet_menu_up(void);
 /* The cursor: an entry, or PM_EXIT */
 int pet_menu_cursor(void);
-/* The entry's BN6 row (its button, its icon, its BN6_PET_CURSOR), -1 for Forms, Colours and Stamps */
+/* The entry's BN6 row (its button, its icon, its BN6_PET_CURSOR), -1 for Forms, Colours and Navi Log */
 int pet_menu_bn6_row(int entry);
 /* The entry's place, or EXIT's: column 0 or 1, row 0 to PM_ROWS - 1 */
 void pet_menu_place(int entry, int *col, int *row);

@@ -31,7 +31,7 @@ dare. Data count on leaving a layer, so a player who opens a second
 item can still change the result of Tiny Samples. L repeats the terms
 and progress. Either the client or the courier can settle the job next
 visit. The courier then offers the full set again, including the client
-who just paid. A failed job earns no stamp. A chip held back is still
+who just paid. A failed job earns no emblem. A chip held back is still
 due until Lan hands it over or gives up.
 
 Each client shuffles a hand of five from the run seed. The first hand
@@ -41,7 +41,7 @@ Nest gets In A Flash and Field Test in place of multi-layer assignments.
 The last visit before the short Nest has no later payday and offers no
 new jobs. Taking, skipping and continuing leave the deal alone. Pay
 stays in this run, using the existing act prices for zenny and BugFrags,
-the trade chip or two HPMemory for the patch vow. The [Stamp Book](../../game/meta/achievements.md)
+the trade chip or two HPMemory for the patch vow. The [Navi Log](../../game/meta/achievements.md)
 keeps the distinct kinds paid, so another run can fill in what was missed.
 
 ## Closing a post
@@ -58,7 +58,7 @@ Here a successful handoff sends the named post across the field.
 A gold check lands in a PET socket, the chime sounds and a light
 runs along the rule below REQUEST CLEAR! The whole beat lasts about
 a second and two thirds. The player can walk immediately or open
-another screen. There is no extra button press. A new stamp waits
+another screen. There is no extra button press. A new emblem waits
 its turn. It grants no reward.
 
 The same successful settlement starts the effect in town and in

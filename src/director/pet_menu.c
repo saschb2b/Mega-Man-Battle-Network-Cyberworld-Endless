@@ -1,5 +1,5 @@
 /* pet_menu.h. BN6's cursor follows ours, set to the entry's own row each
- * frame the menu takes input (Forms, Colours and Stamps hold MegaMan's, EXIT 8), so BN6 lights
+ * frame the menu takes input (Forms, Colours and Navi Log hold MegaMan's, EXIT 8), so BN6 lights
  * that row and pulses EXIT itself; where BN6 moves its cursor (the menu
  * opened on ChipFolder, a screen left on its row) ours follows it. */
 #include "pet_menu.h"
@@ -150,8 +150,8 @@ uint32_t pet_menu_keys(uint32_t keys) {
 		pet_forms_open();
 		return keys & ~(uint32_t)(DPAD | KEY_A);
 	}
-	if (cur == PM_STAMPS && (keys & KEY_A) && btn_pressed(BTN_A)) {
-		pet_stamps_open();
+	if (cur == PM_NAVI_LOG && (keys & KEY_A) && btn_pressed(BTN_A)) {
+		pet_navi_log_open(NULL);
 		return keys & ~(uint32_t)(DPAD | KEY_A);
 	}
 	/* (A on Colours: ours too) */
@@ -163,7 +163,7 @@ uint32_t pet_menu_keys(uint32_t keys) {
 }
 
 void pet_menu_describe(FILE *f) {
-	static const char *const names[PM_ENTRIES + 1] = { "ChipFolder", "SubChip", "Library", "MegaMan", "Forms", "Colours", "Stamps", "E-Mail", "KeyItem", "Options", "Save", "EXIT" };
+	static const char *const names[PM_ENTRIES + 1] = { "ChipFolder", "SubChip", "Library", "MegaMan", "Forms", "Colours", "Navi Log", "E-Mail", "KeyItem", "Options", "Save", "EXIT" };
 	/* (BG0, BN6's chat box's and the map label's layer, as the renderer draws it: off only while START on the map
 	 * may open the PET, pet_menu_label, issue #1017) */
 	fprintf(f, "bg0 %s\n", emu_video_layer_shown(0) ? "shown" : "hidden");
