@@ -796,8 +796,11 @@ simple-point test, and for the 2x2 blocks a count of the floor's and
 void's pieces), nor touch objects and the eight panels around each (a cell
 changed beside a service could make it a walkway's mouth, where the
 generator had kept it off one), rooms' anchors, pads, the arena, stairs
-and raised floors; straight walkways keep their width. The originals'
-neighbourhoods are recorded while their tiles are learned. It removes about
+and raised floors. Lock the eight neighbours of each raised panel too.
+An extra panel there touches the raised path in plan but stays on the
+ground when drawn. This left strips of floor suspended in the void.
+Straight walkways keep their width. The originals' neighbourhoods are
+recorded while their tiles are learned. The fit removes about
 a third of the approximated tiles; mazes of 1-wide walkways (Central's
 catwalks, the Undernet's webs) have shapes no original has and stay
 approximate.

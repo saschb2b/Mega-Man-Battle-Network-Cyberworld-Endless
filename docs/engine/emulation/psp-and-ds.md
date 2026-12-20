@@ -221,8 +221,9 @@ pages in the prepared view for its private copies of written pages.
 Source spans, chip records and the audio regions are reserved even when
 their contents are zero. Every other page must be entirely zero to be
 available. A host check on the verified US DS view with all nine
-[Liberation boards](../../rom/bn5-ds.md) walked all 74 pages (2,368 KiB) and checked each byte against the reserved ranges and all
-previous pages. No file on the memory stick is modified by this reuse.
+[Liberation boards](../../rom/bn5-ds.md) walked all 74 pages (2,368 KiB)
+and checked each byte against the reserved ranges and all previous
+pages. No file on the memory stick is modified by this reuse.
 
 A second probe ran gpSP under PPSSPP with the PSP application's 52 MiB
 budget on 20 December 2026. All 39 area fingerprints and a second visit

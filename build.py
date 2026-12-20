@@ -1236,6 +1236,14 @@ def atlas(biomes='all', seeds='1', baseline=False):
     if not nebula_crossing(out):
         print("Nebula Area 4: check the z64 crossing, both plates, ramp mouths and lower path")
         return 1
+    holes = [line for line in report.splitlines() if re.search(r'holes left [1-9]', line)]
+    if holes and os.environ.get('CYBERWORLD_VOIDS') != '0':
+        print('atlas: holes left in the walkable floor')
+        for line in holes:
+            print('  !', line)
+        return 1
+    if 'NOT BUILT' in report:
+        return 1
     return compare_baseline(report, write=baseline) or (1 if mouths or over else 0)
 
 
@@ -1247,7 +1255,11 @@ AREAS = ['Central', 'Seaside', 'Sky', 'Green', 'Graveyard', 'Undernet', 'Secret'
          # (then another game's areas, where its ROM is beside BN6's: src/core/rom.c's bn5_areas, its Liberation
          # Missions' maps and bn4_areas, held out of runs; docs/multirom/)
          'BN5 ACDC', 'BN5 SciLab', 'BN5 End', 'BN5 Nebula', 'BN5 Oran', 'BN5 Undernet'] + [f'BN5 dark {n}' for n in range(1, 10)] + [
-         'BN4 ACDC', 'BN4 Town', 'BN4 Park', 'BN4 Countries', 'BN4 Undernet']
+         'BN4 ACDC', 'BN4 Town', 'BN4 Park', 'BN4 Countries', 'BN4 Undernet',
+         'BN4 ElecTower', 'BN4 ToyRobo', 'BN4 Meteor', 'BN4 Aqua HP', 'BN4 Pink HP', 'BN4 Lime HP', 'BN4 Amber HP',
+         'BN4 Panel red', 'BN4 Panel blue', 'BN4 Black Earth', 'BN4 Gold HP', 'BN4 Arrow HP', 'BN4 Grid HP', 'BN4 Ring HP',
+         'BN4 Panel gold', 'BN4 Dracky', 'BN4 Country 1', 'BN4 Country 2', 'BN4 Country 4', 'BN4 Undernet 4',
+         'BN4 Town 4', 'BN4 Meteor 5']
 
 
 def tiles(seeds='2', baseline=False):
@@ -1457,6 +1469,8 @@ def compare_baseline(report, write=False):
                 worse.append(f'biome {k[0]} layout {k[1]} depth {k[2]} seed {k[3]}: {name} {b[name]:g} -> {v[name]:g}')
     compared = sum(1 for k in now if k in base)
     print(f'baseline: {compared} layers compared, {len(worse)} worse')
+    if compared < len(now):
+        print(f'  {len(now) - compared} layers have no baseline')
     for w in worse:
         print('  worse:', w)
     return 1 if worse else 0
