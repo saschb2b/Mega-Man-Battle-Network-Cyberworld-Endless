@@ -30,9 +30,9 @@
 #define BN6_OTENKO_BOOST     0x080DCA50u
 #define BN6_OTENKO_SPRITE    0x080DCB60u /* struct1, Gregar points at list 3's placeholder */
 #define BN6_OTENKO_LIFE      0x080DCB68u /* its timer, 1,800 ticks */
-#define BN6_GUNDEL_INIT      0x080EEE54u
-#define BN6_GUNDEL_SHOTS     0x080EEEF8u
-#define BN6_GUNDEL_TIMES     0x080EEF08u
+#define BN6_GUNDEL_INIT      0x080EEE54u /* GunDelEX startup, family 0x37 */
+#define BN6_GUNDEL_SHOTS     0x080EEEF8u /* GunDelEX shot table, followed by its four durations */
+#define BN6_GUNDEL_TIMES     0x080EEF08u /* GunDelEX durations, one byte each */
 
 #define BN6_BODY_ADD          0x08011420u /* r0 the Navi, r1 the form, r2 1. Adds its decoration at +0x50 */
 #define BN6_BODY_IDENTIFY     0x0800F29Cu /* the type and number by the player's +0x28 for BN6_BODY_REMOVE */

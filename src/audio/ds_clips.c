@@ -71,8 +71,9 @@ typedef struct {
 
 typedef struct {
 	const uint8_t *block;
-	unsigned rate, channels, blocks, bytes, samples, last_bytes, last_samples;
+	unsigned rate, blocks, bytes, samples, last_bytes, last_samples;
 	unsigned nibble, phase;
+	bool stereo;
 	Channel side[2];
 	int previous[2];
 } Wave;
@@ -91,7 +92,7 @@ static bool stream(Wave *w) {
 	unsigned n = window.span.end - window.span.start;
 	if (n < 104 || memcmp(s, "STRM", 4) || get32(s + 8) != n || memcmp(s + 16, "HEAD", 4) ||
 		s[24] != 2 || s[25] || s[26] != 2 || get32(s + 40) != 104 || memcmp(s + 96, "DATA", 4)) return false;
-	*w = (Wave){ .block = s + 104, .channels = 2, .rate = get16(s + 28),
+	*w = (Wave){ .block = s + 104, .stereo = true, .rate = get16(s + 28),
 		.blocks = get32(s + 44), .bytes = get32(s + 48), .samples = get32(s + 52),
 		.last_bytes = get32(s + 56), .last_samples = get32(s + 60) };
 	if (!w->rate || w->rate > OUTPUT_HZ || !w->blocks || w->bytes < 5 || w->bytes > n ||
@@ -106,9 +107,11 @@ static void next_note(void) {
 	const DsNote *note = &clip.call->notes[clip.note++];
 	clip.wait = note->gate * TICK_FRAMES;
 	clip.wave = (Wave){ .block = window.data + (note->offset - window.span.start),
-		.channels = 1, .rate = note->rate, .blocks = 1,
+		.rate = note->rate, .blocks = 1,
 		.last_bytes = note->bytes, .last_samples = (note->bytes - 4u) * 2 };
 }
+
+static unsigned channels(const Wave *w) { return w->stereo ? 2u : 1u; }
 
 static void block_start(Wave *w) {
 	if (w->blocks == 1) {
@@ -116,7 +119,7 @@ static void block_start(Wave *w) {
 		w->samples = w->last_samples;
 	}
 	w->nibble = 0;
-	for (unsigned k = 0; k < w->channels; ++k) {
+	for (unsigned k = 0; k < channels(w); ++k) {
 		const uint8_t *p = w->block + k * w->bytes;
 		w->side[k] = (Channel){ p + 4, p[2], (int16_t)get16(p) };
 		if (p[2] > 88) { clip.playing = false; return; }
@@ -126,7 +129,7 @@ static void block_start(Wave *w) {
 /* Interpolate on the device clock. Preserve the fractional position at
  * STRM block boundaries, including the shorter, odd-length last pair. */
 static void step(Wave *w) {
-	for (unsigned k = 0; k < w->channels; ++k) {
+	for (unsigned k = 0; k < channels(w); ++k) {
 		Channel *c = &w->side[k];
 		unsigned code = c->data[w->nibble / 2] >> ((w->nibble & 1) * 4);
 		w->previous[k] = c->sample;
@@ -141,15 +144,15 @@ static void pcm(Wave *w, int frame[2]) {
 		if (!clip.playing) return;
 		step(w);
 	}
-	for (unsigned k = 0; k < w->channels; ++k)
+	for (unsigned k = 0; k < channels(w); ++k)
 		frame[k] = (w->previous[k] * (int)(OUTPUT_HZ - w->phase) + w->side[k].sample * (int)w->phase) / (int)OUTPUT_HZ;
-	if (w->channels == 1) frame[1] = frame[0];
+	if (!w->stereo) frame[1] = frame[0];
 	w->phase += w->rate;
 	if (w->phase < OUTPUT_HZ) return;
 	w->phase -= OUTPUT_HZ;
 	if (w->nibble < w->samples) step(w);
 	else if (--w->blocks) {
-		w->block += w->bytes * w->channels;
+		w->block += w->bytes * channels(w);
 		w->nibble = 0;
 	}
 }
