@@ -3,7 +3,7 @@ type: Feature
 title: "9. The second screen at home"
 description: "The second screen's home panel (issues #79, #91) in town and Lan's HP: the visit's hour, the request held, each way as MegaMan reads it, the Net's clock and the run's setup."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T01:42:31Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # 9. The second screen at home

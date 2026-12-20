@@ -3,7 +3,7 @@ type: Feature
 title: "A hub and its parts"
 description: "The Net Square's shared promenade, weekly dock and three gem warps, how each part shows its activity, and why all four parts share one map (`SQUARE_MAKE` 5)."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # A hub and its parts

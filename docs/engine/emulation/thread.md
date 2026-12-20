@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The core on its own thread"
 description: "The GBA core on its own thread on the New 3DS (`emu_threaded`, `CYBERWORLD_EMU_THREAD=1`): `emu_frame` starts a frame and returns, every other access waits for it, and mGBA's threaded video draws alongside."
 tags: [engine, emulation]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:25:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # The core on its own thread
