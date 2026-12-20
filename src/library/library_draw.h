@@ -39,6 +39,9 @@ void library_card(int x, int y, int chip, int cls);
 void library_card_blank(int x, int y, int cls);
 /* ... its head alone, chip `chip`'s picture, element and power over the blank card */
 void library_card_face(int x, int y, int chip, int cls);
+/* Short card (68 x 78) for a screen with the description below the
+ * list. Its code fits left of the element. */
+void library_card_compact(int x, int y, int chip);
 /* ... up to three lines (apart by newlines) where the card's description stands */
 void library_card_lines(int x, int y, const char *lines);
 

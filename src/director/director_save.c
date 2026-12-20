@@ -48,15 +48,16 @@
  * across two CONTINUEs (session 77).
  * (A note from before `heard` or `battles` reads it as 0.) */
 #define ACT_NOTE_MAGIC 0x41435432u   /* "ACT2" */
-/* Older notes have no cap flag, archive receipt, echo, loan or third family. save_read_blob_upto
+/* Older notes have no cap flag, archive receipt, echo, loan, third family or gift reroll. save_read_blob_upto
  * leaves the missing tail zero. */
 typedef struct {
 	uint32_t seed;
 	int32_t act, viruses, frames, dealer, unknown, heard, where, battles, capped;
 	ArchiveReport archive;
 	EchoNote echo;
+	uint32_t gift_rerolled;
 } ActNote;
-_Static_assert(sizeof(ActNote) == 144 && offsetof(ActNote, echo.third) == 140 &&
+_Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144 && offsetof(ActNote, echo.third) == 140 &&
 	offsetof(ActNote, echo.rescue) == 136 && offsetof(ActNote, echo) == 52 &&
 	offsetof(ActNote, archive) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&
@@ -66,15 +67,16 @@ _Static_assert(sizeof(int) == 4 && sizeof D.layer_tiles == 4 && sizeof D.seen ==
 enum { SAVED_START = 1, SAVED_HERE, SAVED_DATA, SAVED_LEFT, SAVED_DOOR, SAVED_HOME, SAVED_HOME_HERE, SAVED_TALK, SAVED_PET };   /* the checkpoint's place (ActNote's where; 0 a note from before) */
 static bool suspending;   /* the checkpoint being saved is a quit's, where MegaMan stands */
 static int before;        /* ... or the set held back before a talk or the PET opened: its place (SAVED_TALK, SAVED_PET) */
-static ActNote act_note;
+static ActNote act_note, held_note;
 static bool act_note_ok;
 
 static void act_note_save(void) {
 	/* (an act already continued without one has no whole count to keep) */
 	ActNote an = { run.seed, (run.depth - 1) / 3, D.act_viruses, D.act_frames, D.dealer_act, D.act_resumed, D.heard_act,
 		before ? before : suspending ? SAVED_LEFT : D.town ? (D.checkpoint_here ? SAVED_HOME_HERE : SAVED_HOME) : D.checkpoint_door ? SAVED_DOOR : D.checkpoint_here ? SAVED_HERE :
-		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped, { 0 }, D.echo };
+		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped, { 0 }, D.echo, D.gift_rerolled };
 	if (D.town && D.home) an.archive = home_archive_report();
+	if (before) held_note = an;
 	save_write_blob("run.act", ACT_NOTE_MAGIC, &an, sizeof an);
 }
 
@@ -109,6 +111,7 @@ void home_archive_read(void) {
 static void act_note_read(void) {
 	act_note_ok = save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &act_note, sizeof act_note) && act_note.seed == run.seed &&
 		act_note.act == (run.depth - 1) / 3;
+	D.gift_rerolled = act_note_ok && act_note.gift_rerolled;
 	D.echo = act_note_ok ? act_note.echo : (EchoNote){ 0 };
 	if (act_note_ok) {
 		D.dealer_act = act_note.dealer;
@@ -227,6 +230,20 @@ static bool in_battle(void) {
 /* whether the held set may stand for the run now */
 static bool held_stands(void) {
 	return held_kind && D.active && !D.town && !D.gameover && !D.warping && boss_idle() && !D.challenge && !D.battler_series && !in_battle();
+}
+
+/* Keep the safe point before Mr.Prog spoke. The reroll is the only
+ * change to its note. Never save a state with a gift script open. */
+void keep_gift_reroll(void) {
+	D.gift_rerolled = true;
+	ActNote an;
+	if (held_stands()) {
+		an = held_note;
+		save_queue_release();
+		held_kind = 0;
+	} else if (!save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &an, sizeof an) || an.seed != run.seed || an.act != 0) return;
+	an.gift_rerolled = 1;
+	save_write_blob("run.act", ACT_NOTE_MAGIC, &an, sizeof an);
 }
 
 void held_watch(void) {

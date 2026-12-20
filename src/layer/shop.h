@@ -62,9 +62,8 @@ int shop_dealer_answer(int depth, int counter, char *code);
 int shop_program_stock(int depth, ShopItem out[SHOP_MAX_ITEMS]);
 /* Whether MegaMan has had `program` in any run (profile.programs_found). */
 bool shop_program_found(int program);
-/* One of the programs the start gift offers, and what it does (in Mr.
- * Prog's capitals; NULL when it had to take any program). */
-const char *shop_pick_gift_program(ShopItem *out);
+/* A start gift program. On a reroll exclude the first ShopItem id. */
+void shop_pick_gift_program(ShopItem *out, int exclude);
 
 /* Home's SubChip seller's stock at the visit before layer `depth`: the
  * keys the act ahead's locks want, then the useful SubChips. */

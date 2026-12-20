@@ -393,20 +393,17 @@ int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX
  * (the names' index is the program; a playtester offered MegFldr1 on
  * layer 1, room for a Mega chip beside a starting folder, took it only to
  * see the PET) */
-static const struct { uint8_t program; const char *about; } gifts[] = {
-	{ 1, "THE PROGRAM'S SUPERARMOR! NO FLINCHING WHEN HIT!" },
-	{ 2, "THE PROGRAM'S CUSTOM1! ONE MORE CHIP EACH TURN!" },
-	{ 35, "THE PROGRAM'S ATTACK+1! A STRONGER BUSTER!" },
-	{ 37, "THE PROGRAM'S CHARGE+1! A QUICKER CHARGE SHOT!" },
-};
-
-const char *shop_pick_gift_program(ShopItem *out) {
-	int k = rng_range(0, (int)(sizeof gifts / sizeof *gifts) - 1);
-	/* in one of its colours as the ROM's program records have them */
-	int color = navicust_color(gifts[k].program);
-	if (!color) { pick(3, 0, out); return NULL; }
-	*out = (ShopItem){ 3, 1, (uint16_t)(gifts[k].program * 4), (uint8_t)color, 0 };
-	return gifts[k].about;
+void shop_pick_gift_program(ShopItem *out, int exclude) {
+	/* SuperArmor, Custom1, Attack+1 and Charge+1. A reroll changes
+	 * the program itself even if another colour is available. */
+	static const int gifts[] = { 1, 2, 35, 37 };
+	int n = 0, pool[sizeof gifts / sizeof *gifts];
+	for (int i = 0; i < (int)(sizeof gifts / sizeof *gifts); ++i)
+		if (gifts[i] * 4 != exclude) pool[n++] = gifts[i];
+	int program = pool[rng_range(0, n - 1)];
+	int color = navicust_color(program);
+	if (!color) { pick(3, 0, out); return; }
+	*out = (ShopItem){ 3, 1, (uint16_t)(program * 4), (uint8_t)color, 0 };
 }
 
 #define PROGRAM_HP_200 0xAC   /* its id in the game's shops (4200 zenny there) */

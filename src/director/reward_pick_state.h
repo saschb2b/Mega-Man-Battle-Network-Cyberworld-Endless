@@ -25,11 +25,14 @@
 /* a chip's codes (BN6's records hold four), a program's colour variants */
 #define PICK_VARIANTS 4
 
+enum { ROLL_OFF, ROLL_READY, ROLL_NO, ROLL_YES, ROLL_USED };
+
 typedef struct {
 	bool up;
 	int kind;            /* PICK_* */
 	PickOffer o;         /* what it offers */
 	int cursor;          /* a choice's row, or o.n for the skip's */
+	int roll;            /* ROLL_*, No or Yes while reviewing a reroll */
 	int t;               /* frames since it opened */
 	int moved;           /* ... at the cursor's last move: the information's scroll starts over */
 	uint32_t was;        /* the keys of the frame before */
@@ -41,10 +44,12 @@ typedef struct {
 	uint8_t nvar[PICK_MOST];
 	uint8_t var[PICK_MOST][PICK_VARIANTS];        /* a chip's codes (0-25, 26 '*'), a program's colours (1-6) */
 	uint8_t var_held[PICK_MOST][PICK_VARIANTS];   /* ... how many he holds in each */
-	int max_hp;
+	int max_hp, hp_gain, hp_room;
 } PickState;
 
 extern PickState RP;
+
+static inline bool roll_asking(void) { return RP.roll == ROLL_NO || RP.roll == ROLL_YES; }
 
 /* The rows: the choices, and the skip's where it has one */
 int reward_pick_rows(void);
