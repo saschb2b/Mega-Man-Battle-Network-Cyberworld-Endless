@@ -76,11 +76,14 @@ MANY = {
     'upper-walk': garden(False),
     'upper-walk-reverse': garden(True),
     'request-board': dict(
-        GUARDS="The bulletin board beside the courier opens his request talk and clears the burst when heard.",
+        GUARDS="The board beside the courier opens the same three posts. Leaving clears the burst without taking a job.",
         START=HOME, STEPS=ARRIVED + [
             ('do', 'place -134 -128 7; wait 10; press A; wait 36'),
             ('expect', 'bay=Requests'),
-            ('expect', 'chat=open'), PAGED, FREE, ('expect', 'courier=heard'),
+            ('expect', 'chat=open'), ('repeat', 'press A; wait 30', 'screen=requests', 15),
+            ('expect', 'post=1/3 vow'), ('expect', 'accept=browse'),
+            ('do', 'press B; wait 40'), FREE, ('expect', 'courier=heard'),
+            ('expect', 'request=none held 0 settled 0'),
         ]),
     'archive-slot': dict(
         GUARDS="A walk from the blue pad through the first turn reaches the archive terminal without crossing a portal.",

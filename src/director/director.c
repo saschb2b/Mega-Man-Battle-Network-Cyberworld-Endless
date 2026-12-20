@@ -731,8 +731,10 @@ static bool astray_update(void) {
 }
 
 static void stamp_notice(void) {
-	if (!on_map() || D.warping || D.in_battle || D.area_card || cinema_busy() ||
-		cinema_note_height() || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	bool field = on_map() && !D.warping && !D.in_battle && (D.town || !D.area_card) && !cinema_busy() &&
+		!cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX);
+	if (D.town && home_job_clear_frame(field)) return;
+	if (!field) return;
 	const char *award = achievement_notice();
 	if (!award) return;
 	char note[48];

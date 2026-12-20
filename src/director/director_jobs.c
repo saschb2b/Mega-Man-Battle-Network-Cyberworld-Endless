@@ -77,6 +77,7 @@ static void bring_watch(void) {
 }
 
 void home_jobs_visit(void) {
+	home_job_clear(NULL);
 	Job offers[JOB_ASKERS];
 	jobs_offers(run.seed, run.depth, offers);
 	bool due = jobs_due(&run.job, run.depth);
@@ -144,6 +145,7 @@ void home_jobs_flag(int flag) {
 		if (run.job.kind == JOB_BRING ? flag_get(JOB_TAKE_FLAG + JOB_BOARD) : run.job.state == JOB_DONE) {
 			runlog_choice(CHOICE_JOB_KEPT);
 			achievement_paid(run.job.kind);
+			home_job_clear(&run.job);
 		}
 		/* Reveal the third post. The in-person script still has its
 		 * thanks, and the Bring inspector keeps its Pack filter. */
@@ -283,6 +285,7 @@ static void bring_pack(FILE *f) {
 void home_jobs_describe(FILE *f) {
 	static const char *const states[] = { "offered", "taken", "done", "failed" };
 	const Job *j = &run.job;
+	if (D.town) home_job_clear_describe(f);
 	if (bring_need && D.town) bring_pack(f);
 	if (!j->kind && !D.town) return;
 	fprintf(f, "request %s", jobs_name(j->kind));

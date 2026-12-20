@@ -44,6 +44,29 @@ stays in this run, using the existing act prices for zenny and BugFrags,
 the trade chip or two HPMemory for the patch vow. The [Stamp Book](../../game/meta/achievements.md)
 keeps the distinct kinds paid, so another run can fill in what was missed.
 
+## Closing a post
+
+[Monster Hunter](https://news.capcomusa.com/2015/05/14/graduates-tip-hats-to-monster-hunter/)
+pairs its quest completion music with a seal.
+[Final Fantasy XIV](https://www.youtube.com/watch?v=782ixXwQ6F8)
+gives accepting and completing a quest different sounds. In
+[Fallout 4](https://www.reddit.com/r/FalloutMods/comments/110t934)
+even a corner animation can get in the way on repeat jobs, as one
+player's request to turn it off illustrates.
+
+Here a successful handoff sends the named post across the field.
+A gold check lands in a PET socket, the chime sounds and a light
+runs along the rule below REQUEST CLEAR! The whole beat lasts about
+a second and two thirds. The player can walk immediately or open
+another screen. There is no extra button press. A new stamp waits
+its turn. It grants no reward.
+
+The same successful settlement starts the effect in town and in
+Lan's HP, even for a request type the player has turned in before.
+Failure and giving up stay quiet. Loading a checkpoint cannot replay
+the effect. The client handles all payment before the animation.
+Nothing in the drawing can change a job or a balance.
+
 ## Original design and first implementation
 
 At each visit up to three townsfolk have a job for the next act, and Lan

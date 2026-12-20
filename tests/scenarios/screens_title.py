@@ -181,7 +181,7 @@ MANY = {
     ]),
     'switch-via-return-to-title': dict(START=SAVED, STEPS=[
         *TWO, *RUNS, ('do', 'press UP; wait 6'), *RESUME,
-        ('do', 'wait 60; press START; wait 40' + '; press DOWN' * 8 + '; press A; wait 60'),
+        ('do', 'wait 60; press START; wait 40; press UP; press UP; press A; wait 60'),
         ('expect', 'screen=options-display'), ('do', 'press L; wait 20; press UP; wait 12'),
         ('expect', 'line=title'), ('do', 'press A; wait 12; press LEFT; wait 6; press A; wait 60'),
         ('expect', 'title=menu'), ('expect', 'cursor=continue'), ('expect', 'slots=2'),
@@ -234,7 +234,7 @@ MANY = {
     # Saves and ROMs open from Options' Game page on the title
     'options-opens-saves-and-roms': dict(START=FRESH, STEPS=[
         MENU,
-        ('do', 'press DOWN; wait 6; press A; wait 20'),
+        ('do', 'press DOWN; wait 6; press DOWN; wait 6; press A; wait 20'),
         ('expect', 'screen=options-display'),
         ('repeat', 'press L; wait 20', 'screen=options-game', 3),
         ('repeat', 'press UP; wait 6', 'line=roms', 4),

@@ -16,6 +16,10 @@ void home_jobs_flags(void);
 /* One of the jobs' flags set at home (EV_JOB): a request taken, the held
  * one settled. */
 void home_jobs_flag(int flag);
+/* Only the successful settlement starts this transient effect. */
+void home_job_clear(const Job *job);
+bool home_job_clear_frame(bool free_field);
+void home_job_clear_describe(FILE *f);
 /* Each frame at home: the asker on after BN6's Chip Trader's screen
  * chose a Bring request's chip, or was left (bring_choice.h). */
 void home_jobs_bring(void);

@@ -35,6 +35,7 @@ void home_requests_open(unsigned posted) {
 bool director_requests_shown(void) { return board.count > 0; }
 
 void director_requests_shut(void) {
+	home_job_clear(NULL);
 	board.count = 0;
 	board.hush = 0;
 }

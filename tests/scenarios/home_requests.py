@@ -189,6 +189,18 @@ MANY = {
             ('expect', 'bugfrags>0'),
             ('expect', 'request~settled 1'),
         ]),
+    'clear-ribbon': dict(
+        GUARDS="The paid post gets a single clear ribbon. It leaves on its own with no input, extra pay or replay on reload.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), ('expect', 'held=none'),
+            ('expect', 'clearedpost=Data Readings'), ('expect', 'zenny=1000'),
+            ('repeat', 'wait 4', 'requestfx=out', 30), ('until', 'requestfx=off', 30),
+            ('expect', 'zenny=1000'), ('expect', 'request=none held 0 settled 1'),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('do', 'press A; wait 60'), ('until', 'where=town', 1200),
+            ('do', 'wait 60'), ('expect', 'requestfx=off'),
+        ]),
     'paid-once': dict(
         GUARDS="Issue #122: a finished request is settled by its asker at the next visit, its zenny paid; after a jack-in at Lan's PC and a jack-out he pays nothing more.",
         START=home(7, 10, 'job=3,jobstate=2'),
@@ -198,7 +210,7 @@ MANY = {
             ('expect', 'courier=waiting'),
             ('expect', 'zenny=0'),
         ] + JACK_OUT + OUT + LAB_MAN + [
-            PAGED, FREE,
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), FREE,
             ('expect', 'zenny=1000'),
             ('expect', 'request~settled 1'),
         ] + JACK_IN + JACK_OUT + OUT + LAB_MAN + [
@@ -213,7 +225,7 @@ MANY = {
         ] + JACK_OUT + OUT + LAB_MAN + [
             PAGED, FREE,
             ('expect', 'zenny=0'),
-            ('expect', 'request~settled 1'),
+            ('expect', 'requestfx=off'), ('expect', 'request~settled 1'),
         ]),
     'courier-pays': dict(
         GUARDS="Issue #841: a finished request's pay is taken in Lan's HP from the courier, in its asker's name; the board opens again, and the asker in town pays nothing more.",

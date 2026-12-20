@@ -120,6 +120,7 @@ void director_requests_keys(uint32_t keys);
 void director_requests_shut(void);
 uint32_t director_requests_after(uint32_t keys);
 void director_draw_requests(void);
+void director_draw_request_clear(void);
 void director_requests_describe(FILE *f);
 /* The ROUTE panel (fork_panel.h; docs/game/ways-on.md): up while the run's
  * ways on are chosen at a pink pad, the game held under it; a frame of its

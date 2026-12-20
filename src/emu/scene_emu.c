@@ -383,6 +383,7 @@ static void update(void) {
 /* The engine's own drawing over the game's picture, each part timed */
 static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
+	TIMED("request clear", director_draw_request_clear());
 	TIMED("map", director_draw_map());
 	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
