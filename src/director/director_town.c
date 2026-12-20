@@ -147,8 +147,9 @@ static void hp_greeting(void) {
 	if (D.home ? D.intro_said : D.hp_said) return;
 	bool introduce = !D.home && !save_slot_weekly() && !(profile.heard & HEARD_ARCHIVE);
 	bool teach = !D.home && !profile.hp_taught;
-	const char *words = D.home ? arrival_words() : home_hp_words(profile.hp_taught, introduce, profile.archive_manual);
-	if (!talk_start(words, FACE_MEGAMAN)) return;
+	if (introduce) {
+		if (!home_archive_greet(profile.hp_taught)) return;
+	} else if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
 	if (D.home) D.intro_said = true;
 	else D.hp_said = true;
 	if (introduce) profile.heard |= HEARD_ARCHIVE;

@@ -25,7 +25,9 @@ is the idea refined through the game-design skill and built.
 
 - **Meeting the keeper.** The archive Mr.Prog stands by the terminal
   on the gold landing across from Requests. He takes one of the three
-  existing pages at the first personal jack-in. The profile remembers
+  existing pages at the first personal jack-in. The camera moves to the
+  desk before he speaks, waits there while the player reads and returns
+  to MegaMan for the last page. The profile remembers
   the meeting, including an introduction heard at the older desk.
 - **Coming home.** At the end of the greeting after a Guardian he files
   one spare per missing code across the Pack. All three folders keep

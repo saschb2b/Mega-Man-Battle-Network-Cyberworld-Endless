@@ -53,7 +53,10 @@ The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed
 when home is built. The [archive Mr.Prog](../../game/meta/archive.md)
-introduces himself during the first jack-in. After a Guardian he files
+introduces himself during the first jack-in. After MegaMan spots him,
+the camera follows the boardwalk to his gold landing. The keeper
+speaks beside his terminal. The camera returns to MegaMan before he
+asks Lan if he's ready. After a Guardian the keeper files
 spares if Auto is on. The tag over the keeper shows how many codes he
 filed or how many spares he can take. Choose a chip to follow and the
 same tag shows its progress until you check the completed set. The week's net has no archive. The flowers and planters

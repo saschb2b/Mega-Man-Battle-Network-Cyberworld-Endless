@@ -26,8 +26,6 @@
 #include "script_kit.h"
 #include "talk.h"
 
-/* Either the terminal or its keeper opens the same screen. */
-#define ARCHIVE_HEARD_FLAG 0x14EA
 #define RELIST_EVERY 120
 
 static struct {
@@ -57,6 +55,7 @@ static void terminal(void) {
 }
 
 void home_archive_visit(void) {
+	home_archive_end_pan();
 	memset(&A, 0, sizeof A);
 	flag_clear(ARCHIVE_HEARD_FLAG);
 	if (!there()) { flag_set(LANHP_ARCHIVE_GONE_FLAG); return; }
@@ -81,6 +80,7 @@ void home_archive_resume(ArchiveReport report) {
 }
 
 void home_archive_frame(void) {
+	if (home_archive_pan()) return;
 	if (!home_in_hp() || !there() || talk_busy() || emu_read8(BN6_CHATBOX) || !on_map()) return;
 	if (flag_get(ARCHIVE_HEARD_FLAG)) {
 		flag_clear(ARCHIVE_HEARD_FLAG);

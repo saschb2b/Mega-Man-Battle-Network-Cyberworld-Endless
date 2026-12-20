@@ -94,13 +94,15 @@ MANY['browse'] = dict(
     ] + READ)
 
 MANY['meet'] = dict(
-    GUARDS="Mr.Prog shares the original three-page greeting at the first personal jack-in. "
+    GUARDS="The camera follows the first jack-in greeting to Mr.Prog, stays while he talks and returns to MegaMan. "
            "A later jack-in has the familiar single greeting.",
     START='room',
     STEPS=[
         ('do', 'place -40 -8 7; wait 10; press R; wait 665'),
-        ('expect', 'filehint=heard track 0'),
-        ('do', 'press A; wait 140; press A; wait 140'),
+        ('expect', 'filehint=heard track 0'), ('expect', 'camera=megaman'),
+        ('do', 'press A; wait 140'), ('expect', 'camera=archive'), ('expect', 'chat=open'),
+        ('do', 'wait 185'), ('expect', 'camera=archive'),
+        ('do', 'press A; wait 140'), ('expect', 'camera=megaman'),
         ('expect', 'chat=open'), ('do', 'press A; wait 50'), ('expect', 'chat=closed'),
         ('restart', 'room'),
         ('do', 'place -40 -8 7; wait 10; press R; wait 665'),
