@@ -8,9 +8,6 @@
 
 #include <stdbool.h>
 
-/* The NetPass's key item (docs/game/pet.md): one of the ids BN6 leaves
- * nameless; A on it opens the pass (pet.h) */
-#define PET_ITEM_NETPASS 0x4A
 /* The Jukebox's (docs/game/pet.md, The Jukebox): A on it opens it (pet.h) */
 #define PET_ITEM_JUKEBOX 0x4B
 
@@ -19,11 +16,11 @@
 void pet_text_install(void);
 /* The descriptions that count (the codes, the Library) made again and the
  * profile's key items given (the NaviCodes, the DarkPass, the LibCard, the
- * NetPass, the Jukebox): on a layer as part of pet_text_refresh, at home
+ * Jukebox): on a layer as part of pet_text_refresh, at home
  * wherever the game's state lacks them (pet.c), where a NEW GAME's PET held
  * only the PET until the first layer (session 74). */
 void pet_text_items(void);
-/* Whether the game's state holds them (the NetPass's and the Jukebox's counts). */
+/* Whether the key items are current, including after a checkpoint load. */
 bool pet_text_items_held(void);
 /* On a layer: pet_text_items, and a mail delivered for each
  * guardian MegaMan has battle data on and the list lacks. Returns the navi

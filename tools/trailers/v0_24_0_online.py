@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from trailers.v0_22_0_footage import (  # noqa: E402
-    HOME, HOST, SERVER_INI, SERVER_KEY, SERVER_TIME, STAMPED, frames)
+    HOME, HOST, SERVER_INI, SERVER_KEY, SERVER_TIME, frames)
 
 WORK = '.build/trailer-0.24.0'
 
@@ -31,7 +31,7 @@ def online_game(work, scene, g, url, binary=HOST, logs=False):
     data = os.path.join(work, f'data-{scene}-{g["name"]}')
     shutil.rmtree(data, ignore_errors=True)
     os.makedirs(data)
-    for fname, text in g.get('files', STAMPED).items():
+    for fname, text in g.get('files', {}).items():
         with open(os.path.join(data, fname), 'w', encoding='utf-8') as f:
             f.write(text)
     rel = os.path.relpath(work, build.ROOT)

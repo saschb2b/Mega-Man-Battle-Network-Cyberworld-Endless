@@ -77,7 +77,7 @@ He relays the town's posts and the shop's stock, never the net ahead. Once heard
 
 The lower path at the middle crossing leads to the white teleporter between two WELCOME signs. A Mr.Prog looks after the gate to the Net Square.
 
-Stepping on the gate asks first. The first time a server is used, the keeper says plainly what that server sees (the PET's address, the player's name and MegaMan as he is) and asks "SO! GO ONLINE?"; with no name chosen yet, he asks for one before that. After that it is MegaMan who asks, "To the Net Square,Lan?", each time. While he asks, a strip over the screen shows the [[NetPass]]'s four stamps, so the player sees what this visit opens before answering.
+Stepping on the gate asks first. The first time a server is used, the keeper says plainly what that server sees (the PET's address, the player's name and MegaMan as he is) and asks "SO! GO ONLINE?"; with no name chosen yet, he asks for one before that. After that it is MegaMan who asks, "To the Net Square,Lan?", each time.
 
 Yes saves the run where MegaMan stands, and he is warped to the Square once the server answers; B calls it off while it does. Coming back, he stands on the gate again with the run as he left it, and the gate asks anew only once he has stepped off it and on. A chip traded there is the run's.
 

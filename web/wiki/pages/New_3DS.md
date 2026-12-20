@@ -47,7 +47,7 @@ The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/3ds/
 
 **Controls.** The 3DS's buttons are the GBA's, with the D-Pad or the Circle Pad. HOME pauses as for any game.
 
-**Online.** The [[Net_Square]], trades and the week's [[DeepNet]] work as everywhere, by the [[NetPass]]'s rule. NetBattles are not offered: running a NetBattle's two GBAs takes about 26 ms a frame there, half again what a frame has. The referee still calls the channel's battles to it.
+**Online.** The [[Net_Square]], trades and the week's [[DeepNet]] work as everywhere. Fighting and watching NetBattles are unavailable: running a NetBattle's two GBAs takes about 26 ms a frame there, half again what a frame has. The referee still calls the channel's battles to it.
 
 ## Notes
 

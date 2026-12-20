@@ -12,7 +12,7 @@ A scenario asks for them so:
 
   SERVER = True                   a server (or a dict: seed=, weeks=, settings=)
   GAMES = {'beta': START}         other games, started after the first
-  FILES = {'netpass.ini': '...'}  into every game's data folder
+  FILES = {'network.ini': '...'}  into every game's data folder
   ('@beta', 'do', 'press A')      a step in game beta (no name: the first)
   ('server', 'stop')              the server gone; ('server', 'start') back,
                                   on the same port with the same state
@@ -601,10 +601,7 @@ class Cast:
 
 # ---- the courses' common steps ----
 
-# a game's netpass.ini with its stamps seen before, so the greeter's stamp
-# moment does not hold MegaMan as he arrives: BN6's ROM alone, and the set
-SEEN_SQUARE = 'stamps=1\n'
-SEEN_FULL = 'stamps=4\ngames=3\n'
+NEEDS = ('bn5', 'bn4')  # Every Square client starts with all three games.
 # Lan's HP after act 2, the gate pointed at the scenario's server by --dev
 # online (no question asked: a step onto the gate goes)
 HOME = '--scene home --run-depth 7 --seed 3 --dev quiet,online={server},onlinename={name}'

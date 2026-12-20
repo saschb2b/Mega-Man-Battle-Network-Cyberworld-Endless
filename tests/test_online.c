@@ -5,8 +5,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "netpass.h"
-#include "netpass_text.h"
 #include "crew_pull.h"
 #include "dive_seats.h"
 #include "dive_wire.h"
@@ -32,8 +30,6 @@
 #include "trade_words.h"
 
 char g_data_dir[512];
-/* (the extra ROMs read: none until the NetPass's test puts one in, rom.c's) */
-XRom XR[XROM_COUNT];
 static unsigned persists;
 void platform_persist(void) { ++persists; }
 /* (the week's post, online_week.c: what would go to the server) */
@@ -69,21 +65,16 @@ static void positions(void) {
 	bytes[34] = 7; memcpy(bytes + 35, "Player-2", 8);
 	assert(online_wire_message(bytes, ONE, 100, &out));
 	assert(out.peer_count == 1 && out.peers[0].x == -500 && out.peers[0].y == 400 && out.peers[0].identity[0] == 42);
-	assert(out.peers[0].roms == 0);
-	/* (his ROMs besides BN6's: BN5's bit, and no other) */
-	bytes[51] = ONLINE_ROMS_BN5; assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].roms == ONLINE_ROMS_BN5);
-	/* (v13: beside them what he is busy with and his link's bars; no bit past those) */
-	bytes[51] = (uint8_t)(ONLINE_ROMS_BN5 | ONLINE_BUSY_WATCH << ONLINE_BUSY_SHIFT | 2 << ONLINE_LINK_SHIFT);
-	assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].roms == ONLINE_ROMS_BN5 && out.peers[0].busy == ONLINE_BUSY_WATCH &&
-		out.peers[0].link == 2);
-	/* (v17: BN4's bit, 0x20, beside BN5's; no bit past it) */
-	bytes[51] = (uint8_t)(ONLINE_ROMS_BN4 | ONLINE_ROMS_BN5 | 1 << ONLINE_LINK_SHIFT);
-	assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].roms == ONLINE_ROMS_FULL && out.peers[0].link == 1);
-	/* (v18: bit 6, his system reads one extra ROM at most, beside the game it has; no bit past it) */
-	bytes[51] = (uint8_t)(ONLINE_ROMS_ONE_EXTRA | ONLINE_ROMS_BN5 | ONLINE_BUSY_TRADE << ONLINE_BUSY_SHIFT);
-	assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].roms == (ONLINE_ROMS_ONE_EXTRA | ONLINE_ROMS_BN5) && out.peers[0].busy == ONLINE_BUSY_TRADE);
-	/* (v19: bit 7, he dives, the last bit free; a Square's peers never have it, a dive room's all do) */
-	bytes[51] = ONLINE_PEER_DIVING; assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].diving && !out.peers[0].roms);
+	assert(!out.peers[0].no_arena);
+	bytes[51] = ONLINE_PEER_NO_ARENA | ONLINE_BUSY_TRADE << ONLINE_BUSY_SHIFT | 2 << ONLINE_LINK_SHIFT;
+	assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].no_arena &&
+		out.peers[0].busy == ONLINE_BUSY_TRADE && out.peers[0].link == 2);
+	for (int bit = 5; bit <= 6; ++bit) {
+		bytes[51] = (uint8_t)(1u << bit);
+		assert(!online_wire_message(bytes, ONE, 100, &out));
+	}
+	bytes[51] = ONLINE_PEER_DIVING;
+	assert(online_wire_message(bytes, ONE, 100, &out) && out.peers[0].diving && !out.peers[0].no_arena);
 	bytes[51] = 0; assert(online_wire_message(bytes, ONE, 100, &out) && !out.peers[0].diving);
 	/* (v30: his look's six bytes after them, three palettes then three colours: a channel BN6's own, or in range) */
 	static const uint8_t look[6] = { 3, ONLINE_LOOK_NONE, 11, 15, ONLINE_LOOK_NONE, 0 };
@@ -379,10 +370,6 @@ static void referee(void) {
 	memset(&f, 0, sizeof f);
 	f.arena = true;
 	f.navis = 1;
-	/* (no Arena stamp on this game's NetPass, issue #131: the stamp named, never a ROM, no tip) */
-	const char *closed = square_referee_words(&f);
-	assert(strstr(closed, "NO ARENA STAMP ON\nYOUR NETPASS!") && !strstr(closed, "PICK") && !strstr(closed, "BN5"));
-	f.stamp = true;
 	assert(strstr(square_referee_words(&f), "WHO'S FIRST?") && strstr(square_referee_words(&f), "PICK"));
 	/* (another pair's NetBattle on in the channel: no "none yet", and no last bout of this game's) */
 	f.battle_on = true;
@@ -408,65 +395,8 @@ static void referee(void) {
 	f.result = 4;
 	s = square_referee_words(&f);
 	assert(strstr(s, "Alpha BROKE OFF!") && strstr(s, "2 TO 2! ALL EVEN"));
-	/* (the Arena not built here, the stamp held: the PET's word) */
 	f.arena = false;
 	assert(strstr(square_referee_words(&f), "NO NETBATTLES\nFROM THIS PET!"));
-}
-
-/* the NetPass (issue #131): the set, the stamps by the ROMs read, a peer's
- * by its SNAPSHOT bits; the words that name a game are the pass's alone,
- * the characters' name stamps */
-static void netpass(void) {
-	assert(netpass_games() == 3 && !strcmp(netpass_game(0)->label, "BN6") && !strcmp(netpass_game(1)->label, "BN5") &&
-		!strcmp(netpass_game(2)->label, "BN4"));
-	assert(netpass_game(1)->bit == ONLINE_ROMS_BN5 && netpass_game(2)->bit == ONLINE_ROMS_BN4 && !netpass_game(3));
-	assert((ONLINE_ROMS_BN5 | ONLINE_ROMS_BN4) == ONLINE_ROMS_FULL);
-	/* (BN6's ROM alone: the Square's stamp) */
-	assert(netpass_game_in(0) && !netpass_game_in(1) && !netpass_full());
-	assert(netpass_has(STAMP_SQUARE) && !netpass_has(STAMP_ARENA) && !netpass_has(STAMP_TRADE) && !netpass_has(STAMP_DEEPNET));
-	/* (BN5's beside it, v16's full set: the Square's stamp alone now, BN4's slot open; then BN4's too: every stamp) */
-	static uint8_t bn5, bn4;
-	XR[XROM_BN5_DS_US].data = &bn5;
-	assert(!netpass_full() && !netpass_has(STAMP_ARENA) && netpass_game_in(1) && !netpass_game_in(2));
-	assert(!strcmp(netpass_game(1)->name, "Double Team DS") && netpass_game(1)->bit == ONLINE_ROMS_BN5);
-	XR[XROM_BN4_RED_SUN_US].data = &bn4;
-	assert(netpass_full() && netpass_has(STAMP_ARENA) && netpass_has(STAMP_TRADE) && netpass_has(STAMP_DEEPNET));
-	XR[XROM_BN5_DS_US].data = NULL;
-	assert(!netpass_full() && !netpass_has(STAMP_TRADE));
-	XR[XROM_BN4_RED_SUN_US].data = NULL;
-	assert(netpass_stamps() == 1);
-	/* (another game's pass, by the bits every full set needs: protocol.json's roms_full) */
-	assert(!netpass_peer_full(0) && !netpass_peer_full(ONLINE_ROMS_BN5) && !netpass_peer_full(ONLINE_ROMS_BN4) && netpass_peer_full(ONLINE_ROMS_FULL));
-	/* (... or, his system reading one extra ROM at most, one game beside BN6's: he trades, and neither battles nor is watched with) */
-	const uint8_t one5 = ONLINE_ROMS_ONE_EXTRA | ONLINE_ROMS_BN5, one4 = ONLINE_ROMS_ONE_EXTRA | ONLINE_ROMS_BN4;
-	assert(!netpass_peer_full(ONLINE_ROMS_ONE_EXTRA) && netpass_peer_full(one5) && netpass_peer_full(one4));
-	assert(netpass_peer_has(one5, STAMP_TRADE) && netpass_peer_has(one4, STAMP_TRADE) && !netpass_peer_has(one5, STAMP_ARENA) && !netpass_peer_has(one4, STAMP_DEEPNET));
-	assert(!netpass_peer_has(ONLINE_ROMS_BN5, STAMP_TRADE) && !netpass_peer_has(ONLINE_ROMS_ONE_EXTRA, STAMP_TRADE) && netpass_peer_has(0, STAMP_SQUARE));
-	assert(netpass_peer_has(ONLINE_ROMS_FULL, STAMP_ARENA) && netpass_peer_has(ONLINE_ROMS_FULL, STAMP_TRADE) && netpass_peer_has(ONLINE_ROMS_FULL, STAMP_DEEPNET));
-	/* (whose game a chip is by the wire's numbers, as the server counts it, and a trade's common ground: BN6's own
-	 * every game holds, BN5's a game with BN5's ROM, BN4's own, from 527, one with BN4's) */
-	assert(netpass_peer_holds(0, ONLINE_BN6_CHIP_LAST) && !netpass_peer_holds(0, 210) && netpass_peer_holds(ONLINE_ROMS_BN5, 210));
-	assert(netpass_peer_holds(ONLINE_ROMS_BN5, ONLINE_BN4_CHIP_FIRST - 1) && !netpass_peer_holds(ONLINE_ROMS_BN4, ONLINE_BN4_CHIP_FIRST - 1));
-	assert(netpass_peer_holds(ONLINE_ROMS_BN4, ONLINE_BN4_CHIP_FIRST) && !netpass_peer_holds(ONLINE_ROMS_BN5, ONLINE_BN4_CHIP_FIRST));
-	assert(netpass_peer_holds(0, 5) && netpass_peer_holds(one5, 5) && netpass_peer_holds(one5, 411) && !netpass_peer_holds(one5, 700));
-	for (unsigned id = 748; id <= 763; ++id)
-		assert(netpass_peer_holds(one5, id) && !netpass_peer_holds(one4, id));
-	assert(netpass_peer_holds(one4, 700) && !netpass_peer_holds(one4, 411) && !netpass_peer_holds(0, 411) && netpass_peer_holds(ONLINE_ROMS_FULL, 700));
-	assert(!strcmp(netpass_missing_words(netpass_game(1)->name), "Double Team DS's ROM stamps Arena, Trade and DeepNet"));
-	assert(!strcmp(netpass_missing_words(netpass_game(2)->name), "BN4's ROM stamps Arena, Trade and DeepNet"));
-	/* (characters: stamps, never a game) */
-	const char *said[] = { trade_no_stamp(), trade_none_stamped(), square_greeter_stamp_words(true), square_greeter_grew_words(false),
-		square_greeter_stamp_words(false), square_greeter_grew_words(true), trade_none_shared("Alpha"),
-		square_peer_words("Alpha", NULL, false, false), square_week_post(WEEK_OFFER_STAMP, 2965, 0, true) };
-	for (size_t i = 0; i < sizeof said / sizeof *said; ++i) assert(!strstr(said[i], "BN5") && !strstr(said[i], "BN6") && !strstr(said[i], "BN4") &&
-		!strstr(said[i], "ROM") && !strstr(said[i], "Red Sun"));
-	assert(strstr(trade_no_stamp(), "NO TRADE\nSTAMP") && strstr(square_week_post(WEEK_OFFER_STAMP, 2965, 0, true), "NO DEEPNET\nSTAMP"));
-	OnlineProfile card = { .hp = 80, .max_hp = 100, .act = 1, .depth = 2 };
-	assert(!strstr(square_peer_words("Alpha", &card, true, true), "NetPass") && strstr(square_peer_words("Alpha", &card, false, false), "just the Square"));
-	/* (a full pass without the Arena stamp, a PET of one extra ROM: why Battle is not offered with him) */
-	assert(strstr(square_peer_words("Alpha", &card, true, false), "no Arena stamp") && !strstr(square_peer_words("Alpha", &card, true, false), "just the Square"));
-	assert(strstr(square_greeter_stamp_words(false), "TRADE STAMP") && strstr(square_greeter_grew_words(true), "TRADE STAMP\nSTAYS"));
-	/* (the pass's level: the Square's, Trade's on a system of one extra ROM, the full pass's with every stamp) */
 }
 
 /* a made-up want for the spares list's filter: 1 the even ids, 2 code A */
@@ -964,9 +894,9 @@ int main(void) {
 	peer_looks();
 	char directory[] = "/tmp/cyberworld-people-XXXXXX";
 	assert(mkdtemp(directory)); snprintf(g_data_dir, sizeof g_data_dir, "%s", directory);
-	online_people_load(); positions(); cards_and_events(); motion(); fuzz(); square(); referee(); week(); netpass(); spares_list(); pet_carried(); pet_loan(); bugchain();
+	online_people_load(); positions(); cards_and_events(); motion(); fuzz(); square(); referee(); week(); spares_list(); pet_carried(); pet_loan(); bugchain();
 	dive_sent(); dive_heard_traces(); dive_heard_rooms_and_feed(); dive_heard_crews_and_parties(); crew_pulled(); dive_seated();
 	char path[600]; snprintf(path, sizeof path, "%s/network-people.ini", directory); unlink(path); rmdir(directory);
-	puts("Online protocol, malformed messages, motion, local moderation, the Square's plan, the referee, the week's net, the NetPass, Trade Central's spares list, the PET's changes carried home and the shared dive's wire passed");
+	puts("Online protocol, malformed messages, motion, local moderation, the Square's plan, the referee, the week's net, Trade Central's spares list, the PET's changes carried home and the shared dive's wire passed");
 	return 0;
 }

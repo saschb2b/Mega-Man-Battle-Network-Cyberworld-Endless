@@ -23,15 +23,12 @@
 #include "emu.h"
 #include "flags.h"
 #include "game.h"
-#include "netpass.h"
-#include "netpass_screen.h"
 #include "online_chat.h"
 #include "padmap.h"
 #include "pads.h"
 #include "platform.h"
 #include "screen_name.h"
 #include "soulproxy.h"
-#include "square_words.h"
 #include "swap_dev.h"
 #include "talk.h"
 #include "xbracket.h"
@@ -39,7 +36,7 @@
 /* ---- scripted input and captures for headless tests ---- */
 /* A step holds buttons for some frames; one of no frames takes a picture
  * or writes the state instead (remote play). */
-typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, netpass, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
+typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
 /* (the steps taken from the heap by the first script, as only headless
  * tests and remote play have one: a megabyte no game holds otherwise) */
 #define SCRIPT_MAX 1024
@@ -125,12 +122,6 @@ static bool text_step(const char *tok, InputStep *s) {
 	else if (!strncmp(tok, "look ", 5)) snprintf(s->look, sizeof s->look, "%s", tok + 5);
 	else if (!strncmp(tok, "cross ", 6)) s->cross = (int)strtol(tok + 6, NULL, 0);
 	else if (!strncmp(tok, "folder ", 7)) s->folder = (int)strtol(tok + 7, NULL, 0);
-	/* (the NetPass opened over the game, or its stamp moment: netpass_screen.h) */
-	else if (!strcmp(tok, "netpass")) s->netpass = 1;
-	else if (!strcmp(tok, "netpass stamp")) s->netpass = 2;
-	/* (the set grown: the greeter's word, then the pass as it stands: netpass_grew_begin) */
-	else if (!strcmp(tok, "netpass grew")) s->netpass = 3;
-	else if (!strcmp(tok, "netpass grown")) s->netpass = 4;
 	/* (Trade Central's screens in a run: trade_preview.h) */
 	else if (!strncmp(tok, "trade ", 6)) snprintf(s->trade, sizeof s->trade, "%s", tok + 6);
 	/* (the wait for a dropped link over the game: reconnect_preview.c) */
@@ -155,7 +146,7 @@ static bool named_step(const InputStep *s) {
 /* whether a step is one of the dev steps (no buttons, no frames of its own) */
 static bool dev_step(const InputStep *s) {
 	return s->placed || s->flagged || s->battle || s->home || s->cross || s->folder || s->sig || s->held ||
-		s->onehit || s->netpass || s->emote || s->stap[2] || named_step(s);
+		s->onehit || s->emote || s->stap[2] || named_step(s);
 }
 
 /* "30:,2:A,10:,2:RIGHT" -> steps of (frames, buttons). */
@@ -311,10 +302,6 @@ static void emu_steps(const InputStep *s) {
 	if (s->onehit == 1) devtools_parse("onehit");
 	/* (every enemy's HP 0 from now on: each deleted, the battle won, whatever stands where) */
 	if (s->onehit == 2) devtools_parse("wipe");
-	if (s->netpass == 1) netpass_screen_open();
-	if (s->netpass == 2) netpass_stamp_begin();
-	if (s->netpass == 3) talk_start(square_greeter_grew_words(netpass_full()), FACE_PROG);
-	if (s->netpass == 4) netpass_grew_begin();
 	if (s->trade[0]) trade_preview(s->trade);
 	if (s->reconnect[0]) reconnect_preview(s->reconnect);
 	if (s->emote) online_chat_emote(s->emote - 1);

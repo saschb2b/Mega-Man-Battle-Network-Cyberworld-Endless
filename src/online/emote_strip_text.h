@@ -5,9 +5,8 @@
 #ifndef CW_EMOTE_STRIP_TEXT_H
 #define CW_EMOTE_STRIP_TEXT_H
 
-/* the two pages, L and R between them, and the palette's tab beside them */
+/* the two pages, L and R between them */
 extern const char *const strip_text_pages[2];
-extern const char strip_text_netpass[];
 /* the keys' hints: the favourites' box's, the palette's */
 extern const char strip_text_favourites[];
 extern const char strip_text_keep[];

@@ -23,7 +23,6 @@
 #include "emu.h"
 #include "flags.h"
 #include "gfx.h"
-#include "netpass.h"
 #include "online_mail.h"
 #include "online_square.h"
 #include "online_stands.h"
@@ -94,14 +93,13 @@ static const StandsEntry *entry(bool on) {
 
 static bool mine(const StandsEntry *e) { return e->side[0] == W.s.player_id || e->side[1] == W.s.player_id; }
 
-/* this game can watch it: the Arena built here, the NetPass's Arena stamp, not its own battle */
+/* this game can watch it: the Arena built here, not its own battle */
 static bool can_watch(const StandsEntry *e) {
-	return CW_ARENA && e && !mine(e) && e->match != W.refused && W.stage == W_IDLE && netpass_has(STAMP_ARENA);
+	return CW_ARENA && e && !mine(e) && e->match != W.refused && W.stage == W_IDLE;
 }
 
-/* a chip's name where this game can name it (a BN5 chip only with BN5's ROM, a BN4 chip's own with BN4's), else NULL */
 static const char *chip_name(unsigned id, char *out, size_t n) {
-	if (!id || !netpass_peer_holds(online_transport_roms(), id)) return NULL;
+	if (!id) return NULL;
 	chips_name((int)id, out, n);
 	return out[0] ? out : NULL;
 }
@@ -186,7 +184,7 @@ void square_watch_update(const OnlineSnapshot *s) {
 }
 
 bool square_watch_team(uint32_t match) {
-	if (!CW_ARENA || W.stage != W_IDLE || !netpass_has(STAMP_ARENA) || match == W.refused) return false;
+	if (!CW_ARENA || W.stage != W_IDLE || match == W.refused) return false;
 	W.match = match;
 	W.name[0][0] = W.name[1][0] = 0;
 	W.stage = W_ASKED;

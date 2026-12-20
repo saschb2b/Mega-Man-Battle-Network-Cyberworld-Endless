@@ -1,7 +1,7 @@
 /* second_palette.h. As the DS games kept their PET on the touch screen,
  * the second screen keeps every emote and phrase a tap away: the emotes
  * in two rows of six (MegaMan's pose from the player's ROM, drawn as the
- * panel is drawn, its name under it), the phrases in two rows of four,
+ * panel is drawn, its name under it), the phrases in four rows of two,
  * each in a PET panel of Gregar's colours (second_frame.h). */
 #include "second_palette.h"
 
@@ -12,7 +12,6 @@
 #include "emote_strip_text.h"
 #include "minifont.h"
 #include "pet_look.h"
-#include "netpass_draw.h"
 #include "online_text.h"
 #include "second_frame.h"
 #include "square_emote.h"
@@ -41,22 +40,11 @@ static void name(int cx, int y, bool letters, const char *s, SDL_Color c) {
 	else minifont_draw_centered(cx, y + 6, s, c, 1);
 }
 
-void second_palette_tabs(int w, int h, const PaletteView *v) {
-	const char *names[2] = { strip_text_pages[0], strip_text_netpass };
-	for (int t = 0; t < 2; ++t) {
-		SDL_Rect r = emote_palette_tab(w, h, t);
-		bool on = v->tab == t;
-		netpass_panel(r.x, r.y, r.w, r.h, on ? PET_SLOT : PET_EXIT, on ? PET_CYAN_HI : PET_SLOT_EDGE);
-		text_draw(r.x + r.w / 2, r.y + 1, names[t], on ? PET_WHITE : LOOK_DIM, TEXT_CENTER);
-	}
-}
-
-/* a button: its panel, lit where just tapped (dim where the burst was spent), its way of L in its corner */
 static SDL_Rect button(int w, int h, int item, const PaletteView *v) {
 	SDL_Rect r = emote_palette_item(w, h, item);
 	bool lit = v->flash == item;
 	SDL_Color fill = lit ? (v->spent ? PET_SLOT_EDGE : PET_GOLD) : FACE_BACK, edge = lit ? PET_WHITE : PET_CYAN;
-	netpass_panel(r.x, r.y, r.w, r.h, fill, edge);
+	strip_panel(r.x, r.y, r.w, r.h, fill, edge);
 	fill_rect(r.x + 2, r.y + 1, r.w - 4, 1, lit ? PET_WHITE : PET_NAVY);
 	int way = way_of(v, item);
 	if (way >= 0) {
@@ -88,12 +76,8 @@ static void phrase(int w, int h, int i, const PaletteView *v) {
 }
 
 void second_palette_draw(int w, int h, const PaletteView *v) {
-	SDL_Rect b = second_frame_rest(w, h, strip_text_pages[0], "NET SQUARE");
-	netpass_ground(b.x, b.y, b.w, b.h);
-	second_palette_tabs(w, h, v);
-	/* (whom Wave, Cheer and Bow go to, at the tabs' right) */
-	const char *aim = strip_text_aim(v->aim);
-	look_note(b.x + b.w - 5 - minifont_width(aim, 1), b.y + 6, aim, v->aim[0] ? PET_GOLD : LOOK_PAGE);
+	SDL_Rect b = second_frame_rest(w, h, strip_text_pages[0], strip_text_aim(v->aim));
+	fill_rect(b.x, b.y, b.w, b.h, LOOK_GREEN);
 	bool letters = letters_fit(emote_palette_item(w, h, 0).w);
 	for (int e = 0; e < ONLINE_EMOTE_COUNT; ++e) emote(w, h, e, letters, v);
 	for (int i = 0; i < ONLINE_PHRASE_COUNT; ++i) phrase(w, h, i, v);

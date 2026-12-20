@@ -10,21 +10,12 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T20:30:00Z }
 
 A Mr.Prog at a desk in the part warped to up-left of the plaza (-x) trades one
 spare chip (a copy past those in the run's three folders) for another
-player's (`trade_central.c`, words in `trade_words.c`). Both games hold
-the NetPass's Trade stamp (above), so every chip of either game's
-registry trades, BN5's too: its ids are the registry's, fixed in
-`src/core/xchips_registry.c`, so they name the same chip on every game
-with BN5's ROM. Since protocol v18 two games with the stamp need not
-hold the same ROMs (a New 3DS's pass is full with one game beside
-BN6's), so the spares list for a Navi shows the chips his game holds
-too and the server refuses any other (NOTICE 19):
-[A system with room for one game](netpass.md#a-system-with-room-for-one-game). To a game without the stamp the clerk says it has none,
-and the trade board's offers still read; the server refuses that game a
-trade, a post and an answer (NOTICE 28).
+player's (`trade_central.c`, words in `trade_words.c`). Every game
+loads the same chip registry from the three required ROMs. The server
+sends the same offers to the entire channel.
 
-1. MegaMan picks a Navi in the channel whose pass holds the Trade stamp
-   (the clerk lists no other) and the chip he offers, on the **spares
-   list** (below).
+1. MegaMan picks a Navi in the channel and the chip he offers from
+   the **spares list** (below).
 2. The other player's MegaMan hears the offer, goes to the desk and picks
    a chip back on the same list (its note says what the offer is), or
    says no.
@@ -67,9 +58,9 @@ first's file: its partner got the chip, this game never gave it.
 the owner's model the Mega Man Battle Network Legacy Collection's trade
 screens: the trade was told in chat boxes, and the exchange itself, one
 that can't be undone, was never shown. Two PET screens of our own now
-show it, drawn by the engine over the game's picture as the NetPass is
+show it, drawn by the engine over the game's picture
 (`trade_screen.c` their course, `trade_screen_draw.c` their picture in
-the NetPass's colours and parts, `trade_screen_text.c` their PET text,
+the PET's colours, `trade_screen_text.c` their PET text,
 `trade_list.c` the list's rows, sorts and filter; the game held under
 them, no key reaching the core, their closing A or B kept from BN6 till
 it is let go). The clerk's chat boxes stay for the talk around them
@@ -100,8 +91,7 @@ it is let go). The clerk's chat boxes stay for the talk around them
   the cards hold, MegaMan says "Hmm... Beta's still thinking." and the
   arrows pulse, B calling it off; when the server commits, "Here it
   comes!", the cards cross (MegaMan's over the top, the other's under it,
-  40 frames) and land with BN6's jingle (`SFX_GOT`, as the NetPass's full
-  pass lands), "Yeah! We got MrkCan1 M!", the card come in the ChipFolder's
+  40 frames) and land with BN6's jingle (`SFX_GOT`). "Yeah! We got MrkCan1 M!", the card come in the ChipFolder's
   EQUIP corners, and A closes it; MegaMan then says "Deal! FireBrn1 F is ours once we're home!" as
   before. Called off by the other player or the server meanwhile, it
   closes and MegaMan says the trade's off. MegaMan's own answer or take
@@ -142,10 +132,6 @@ server while its poster is in the channel: taken down, a channel
 changed, the server left or a trade done, it goes, and no offer is
 kept on disk (`trade.py`; `online_board.c` holds the board as last
 said, `trade_central.c` the clerk's chats, `trade_words.c` the words).
-Posting and answering take the Trade stamp; reading does not. A game
-without it reads the clerk's list and the Board's, and the server refuses
-its post or answer (NOTICE 28). It is never sent an offer whose chip is
-BN5's, which it could not name, and reads the rest.
 
 The design (the game-design skill): the dialectic is the Square's, **the
 run's integrity against the community's generosity**, and the board

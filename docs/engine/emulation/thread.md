@@ -94,17 +94,12 @@ Three things hold it now:
 
 The same New 3DS showed 25 frames a second in the Net Square with 20 ms of
 every frame in the update, in one step: `online_chat_update`
-(`log.txt`'s `sq: chat`, 25 November 2026). It asked each frame whether a
-stamp was due, and both askings (`netpass_stamp_due`, `netpass_grew_due`)
-opened and read `netpass.ini`; with a full pass the week's portal's words
-asked for the pending trade's file as well (`square_week_offer`,
-`online_trade_pending`). On a computer a file read again is the system's
-memory, microseconds; on the 3DS each is a call to the SD card,
-milliseconds on the thread the frames are paced on. Both answers are kept
-in memory now, forgotten where their file is written or removed and as a
-visit begins (`netpass_seen_forget`, `online_trade_reset`). What a frame
-asks every frame comes from memory; a file is read where something
-changes it.
+(`log.txt`'s `sq: chat`, 25 November 2026). At the time, the chat
+read two files on every frame, including the pending trade
+(`square_week_offer`, `online_trade_pending`). Each read cost an SD
+card call on the 3DS. The trade cache now lives in memory until a
+change or the next visit (`online_trade_reset`). The second file, the
+old stamp history, is no longer used.
 
 The frame log names the Square's steps for this (`online`, `second`,
 `square`, and `sq: ...` under them, [Frame log](../../devtools/frame-log.md)).

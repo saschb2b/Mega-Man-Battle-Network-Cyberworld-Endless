@@ -1,7 +1,7 @@
 ---
 type: Status
 title: "Not yet"
-description: "What online play has not yet done or tried: emotes, the strip and palette, a dropped link, the week's net, the NetPass, Trade Central's screens, the Arena on the New 3DS, rollback, the stands, hardware."
+description: "What online play has not yet done or tried: emotes, the strip and palette, a dropped link, the week's net, Trade Central's screens, the Arena on the New 3DS, rollback, the stands, hardware."
 tags: [online]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T03:00:00Z }
 ---
@@ -50,17 +50,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T03:00:00Z }
   end here; the 3DS's and the browser's dives are untried.
   A diver's game calls off an offer made to it, but the other game
   hears only "The trade's off": the snapshot does not say who is diving.
-- **The NetPass, what is left:** seen headless on the host and Linux
-  builds only (the KeyItem's A in a run, R on the PET's menu in the Square, the gate's
-  strip, the second screen's panel, the stamp moment, the referee, the
-  clerk, the greeter); on the 3DS, Android, iOS, the browser and the
-  handhelds it is built, untried. A pass's stamp moment plays on the
-  next visit after BN5's ROM is added, but a game that loses BN5's ROM
-  and gets it back does not see it again (`netpass.ini` keeps the most
-  stamps seen). Touch has no button of its own on the pass (the touch
-  controls' A and B close it). A trade's settling at home and a
-  WEEK_POST refused for the stamp were not played again here (the
-  server's tests hold the refusal).
 - **Trade Central's screens, what is left** (issue #145): seen headless
   on the host and Linux builds, keys from `tools/play.py`, and on a
   phone's screen headless the touch controls' D-pad and A picking a chip,
@@ -69,8 +58,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T03:00:00Z }
   no touch of its own on its rows. A trade called off by
   the other player while the list is up for an answer is found only when
   the answer is sent (the server's NOTICE, and MegaMan's "The trade's
-  off"). The second screen shows the NETPASS panel meanwhile, not the
-  chips.
+  off").
 - **The Arena on the New 3DS:** measured, not offered
   ([The New 3DS](arena/rollback/new-3ds.md)): a pair frame 25.8 ms
   with its picture, 20.7 without, two GBAs on one ARM11 core. What is

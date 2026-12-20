@@ -258,7 +258,7 @@ def docs_rom_mounts(bn5=False):
 
 
 def rom_mounts_no_bn4():
-    """BN6's and BN5's ROMs alone, for a picture of the NetPass with BN4's
+    """BN6's and BN5's ROMs alone, for the launcher with BN4's
     slot open (the ROM folder's files by their hashes)."""
     import glob
     import hashlib
@@ -1603,9 +1603,9 @@ TRADE_SPARES = ('250:,' + ''.join(f'0:chip {c} 1,' for c in ('1 A', '20 F', '72 
                 '0:trade list,50:,' + '4:DOWN,36:,' * 4 + '4:START,56:,' * 2 + '4:DOWN,46:,' + '4:DOWN,30:,' * 5 + '4:START,60:')
 # The Jukebox (docs/game/pet.md). The screen can show all recordings
 # for a picture without writing any to the headless profile. KeyItem
-# follows Looks and E-Mail. All four shots use this same route.
+# follows Navi Log and E-Mail. All four shots use this same route.
 JUKEBOX_SHOT = ['--scene', 'town', '--seed', '2', '--dev', 'recordings', '--input']
-JUKEBOX_OPEN = HOME_PAGED + '6:START,40:,' + '6:DOWN,6:,' * 7 + '6:A,60:,6:DOWN,6:,6:RIGHT,14:,6:A,40:,'
+JUKEBOX_OPEN = HOME_PAGED + '6:START,40:,' + '6:DOWN,6:,' * 8 + '6:A,60:,6:DOWN,14:,6:A,40:,'
 # Central Town, then BN5's Undernet. Offline audio advances the meters
 # and clock with the game even in a headless capture.
 JUKEBOX = JUKEBOX_OPEN + '6:A,330:,' + '6:R,6:,' * 6 + '6:DOWN,6:,6:DOWN,6:,6:A,330:'
@@ -1759,9 +1759,6 @@ BN4_HOME = ['--scene', 'home', '--run-depth', '4', '--seed', '6', '--input', HP_
 # guardian's Guardian Data on seed 1's layer 6, its draft of programs)
 PICK_GIFT = ['--scene', 'emu', '--seed', '15', '--dev', 'quiet', '--input', '150:,' + '4:A,6:,' * 30 + '100:,6:DOWN,60:,6:DOWN,60:,6:UP,60:']
 PICK_DRAFT = ['--scene', 'emu', '--run-depth', '6', '--seed', '1', '--dev', 'quiet', '--talk', 'reward:300', '--input', '400:,' + '6:A,81:,' * 4 + '400:']
-# (the NetPass, docs/online/netpass.md: Central Area's first layer paged,
-# then the greeter's word on the set grown and the pass as it then opens)
-NETPASS_GREW = LAB + ['--input', LAYER_15 + '0:netpass grew,120:,6:B,100:,6:B,100:,6:B,100:,0:netpass grown,200:']
 # (ProtoMan's netbattle, the rivalry's top rung (duels=2), on seed 7's
 # layer 8: his terms opened, paged, Yes, the Custom screen, BATTLE START!)
 SHOWDOWN = ['--scene', 'emu', '--run-depth', '8', '--seed', '7', '--net-biome', '11', '--dev', 'quiet,duels=2', '--talk', 'duel:900',
@@ -1770,7 +1767,7 @@ SHOWDOWN = ['--scene', 'emu', '--run-depth', '8', '--seed', '7', '--net-biome', 
 # without BN5 or BN4 in their name: whole_rom_folder)
 WHOLE_ROMS_A = ('lab-build', 'lab-won', 'library-pages', 'library')
 # (and those that see BN6's and BN5's ROMs without BN4's: rom_mounts_no_bn4)
-NO_BN4_A = ('netpass-slot',)
+NO_BN4_A = ('launcher-bn4-line',)
 # 0.25.0's notes (media a), issue #922: the ROUTE screen and the tournament off the way (docs/game/ways-on.md,
 # docs/game/tournament.md). (a layer's arrival paged, MegaMan free at frame 580; Lan's HP's arrival paged and the pink
 # pad walked onto, the ROUTE screen up from frame 1235; the short net's act 3 with a tournament on its first layer
@@ -2426,10 +2423,6 @@ SCREENSHOTS = [
     # guardian's draft)
     ('pick-gift', PICK_GIFT, [(480, 'pick-gift'), (600, 'pick-gift-chip'), (660, 'pick-gift-program')], {}),
     ('pick-draft', PICK_DRAFT, [(640, 'pick-draft')], {}),
-    # (the NetPass: with BN6's and BN5's ROMs alone, the greeter's word on
-    # the new slot and the pass with BN4's slot open; with BN4's too, full)
-    ('netpass-slot', NETPASS_GREW, [(750, 'netpass-slot-greeter'), (930, 'netpass-slot-shut'), (1155, 'netpass-slot')], {}),
-    ('netpass-bn4', LAB + ['--input', LAYER_15 + '0:netpass,200:'], [(760, 'netpass-bn4')], {}),
     # (Showdown and Sorrow, heard, not seen: ProtoMan's netbattle as it
     # starts, and a lost run's summary)
     ('showdown', SHOWDOWN, [(2060, 'showdown-custom'), (2180, 'showdown-netbattle')], {}),
@@ -2921,8 +2914,6 @@ SCREENSHOT_PREP.update({
                  {'CYBERWORLD_AUTOPILOT': '1'}, 1101),
     'heal-continue': (['--scene', 'emu', '--run-depth', '2', '--seed', '5', '--dev', 'quiet,hp=140/60', '--input', '150:,' + '6:A,14:,' * 60], {}, 1500),
 })
-# (the ROMs screen with BN4's slot open, its line on what BN4 brings)
-NO_BN4_A += ('launcher-bn4-line',)
 SCREENSHOTS += [
     # (Shorter stops on the way: a Net Dealer's one box before his list; L's
     # first press, ProtoMan first of the two things worth a detour)
@@ -3112,13 +3103,13 @@ README_GIFS = {'guardian': (None, 15), 'sky': (4, 12), 'weather': (4, 12), 'acdc
                'bass-arrival': (None, 12), 'cybeast-arrival': (None, 12), 'guardian-logout': (None, 15),
                'soft-reset': (None, 15), 'bn5-one-net': (None, 15), 'bn5-darkinvs': (None, 12), 'home-sort': (None, 12),
                'online-square': (None, 15), 'online-trade': (None, 15), 'online-battle': (None, 12),
-               'online-netpass': (None, 15), 'trade-spares': (None, 15), 'bn5-lib-battle': (None, 15),
+               'trade-spares': (None, 15), 'bn5-lib-battle': (None, 15),
                'bn5-lib-darkloid': (None, 15), 'vb-fight': (None, 15), 'bn5-lib-bomb': (None, 15), 'courier-offers': (None, 15),
                'floor-pad': (None, 15), 'options-live': (None, 15), 'gba-blend': (None, 15),
                'bn4-tourney': (None, 15), 'bn4-roll-summon': (None, 15), 'acdc-bn4': (4, 12), 'glitch-warp': (None, 15),
                'glitch-layer': (None, 10), 'glitch-copy': (None, 15),
                # 0.21.0 (A)
-               'lab-won': (None, 12), 'groups-constellation': (None, 12), 'online-pet': (None, 12), 'online-netpass-bn4': (None, 15)}
+               'lab-won': (None, 12), 'groups-constellation': (None, 12), 'online-pet': (None, 12)}
 # 0.21.0 (B)
 README_GIFS.update({'bn4-heatsprd': (None, 15), 'bn4-meteors': (None, 15), 'bn4-topman-top': (None, 15)})
 # 0.21.1: the floors before and after, two pictures side by side (tools/before_after.py --clips)
@@ -3526,8 +3517,8 @@ SCREENSHOTS += N242_SHOTS
 WHOLE_ROMS_A += ('3ds-both-roms',)
 # (the shared dive's pictures, docs/screenshots/dive-*.png and docs/clips/dive-crew.gif, are no entries here: two or
 # three games on a local server at the clock's pace, tests/scenarios/online_week.py's and online_crew_view.py's
-# courses played by tools/scenarios_online.py's cast (alpha, beta and gamma from Lan's HP, seed 120's Square, the
-# full NetPass), a picture taken at the moment wanted, as tools/online_pictures.py's dive takes are; a retake
+# courses played by tools/scenarios_online.py's cast (alpha, beta and gamma from Lan's HP, seed 120's Square),
+# a picture taken at the moment wanted, as tools/online_pictures.py's dive takes are; a retake
 # draws another net. The crew's battles, dive-crew-battle*.png, are the last `shot` of each game in
 # tests/scenarios/online_party_marks.py's crew-of-two (Beta's: dive-crew-battle, Alpha's: -lead) and crew-of-three
 # (Alpha's: -three), kept by CW_SCENARIO_SHOTS=DIR build.py scenarios online-party-marks/crew-of at 2x, halved)

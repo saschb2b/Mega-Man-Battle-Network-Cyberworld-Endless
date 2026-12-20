@@ -32,7 +32,7 @@ A frame in the colours of BN6's PET screens holds the place, HP, Zenny and BugFr
 | In E-Mail | The mail's sender by face and name, its subject and how many mails are new |
 | On the status screen | MegaMan's face and the run's record: the layer, the guardians beaten, the viruses deleted, his max HP and the programs on his board |
 | In a [[Shops|shop]] or at a trader | The entry under the cursor as a card, and how many the folder and the Pack hold |
-| In the [[Net_Square]] | Every [[Emotes|emote and phrase]] as a button, one tap each, with the [[NetPass]] on a tab beside them |
+| In the [[Net_Square]] | Every [[Emotes|emote and phrase]] as a button, one tap each |
 | On a dive of the week's [[DeepNet]] | The crew over the layer's map, a row a crewmate |
 
 Nothing BN6 keeps from the player shows there: not the folder's draw, not an enemy's next move. Every picture is drawn from the player's ROM as the game runs.

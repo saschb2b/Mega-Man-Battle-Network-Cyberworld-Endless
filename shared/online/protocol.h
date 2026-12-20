@@ -3,7 +3,7 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 36
+#define ONLINE_PROTOCOL_VERSION 37
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
@@ -41,9 +41,6 @@
 #define ONLINE_BOARD 23
 #define ONLINE_CHIP_LAST 1023
 #define ONLINE_BN6_CHIP_LAST 319
-#define ONLINE_BN4_CHIP_FIRST 527
-#define ONLINE_BN5_TEAM_FIRST 748
-#define ONLINE_BN5_TEAM_LAST 763
 #define ONLINE_CODE_LAST 26
 #define ONLINE_TRADE_BYTES 12
 #define ONLINE_TRADE_STATE_BYTES 32
@@ -57,13 +54,6 @@
 #define ONLINE_ARENA_LOADOUT_MAX 400
 #define ONLINE_ARENA_INPUT_MAX 8
 #define ONLINE_HELLO_BYTES 100
-#define ONLINE_ROMS_BN5 1
-#define ONLINE_ROMS_BN4 32
-#define ONLINE_ROMS_FULL 33
-#define ONLINE_ROMS_ONE_EXTRA 64
-#define ONLINE_HELLO_ONE_EXTRA 16384
-#define ONLINE_NOTICE_GROUND 19
-#define ONLINE_NOTICE_PASS 28
 #define ONLINE_OFFER_BYTES 5
 #define ONLINE_BOARD_ENTRY_BYTES 8
 #define ONLINE_WANT_LAST 9
@@ -151,6 +141,7 @@
 #define ONLINE_WEEK_PARTY 2           /* WEEK_BOARD's entry flags: a guardian of the dive fought in a party */
 #define ONLINE_WEEK_PULLED 4          /* (v22) WEEK_POST's flags and WEEK_BOARD's entry flags: the dive's MegaMan pulled back once by his crew (issue #718) */
 #define ONLINE_HELLO_NO_ARENA 8192    /* HELLO's channel word: the game's system cannot run the Arena (a linked fighter) */
+#define ONLINE_PEER_NO_ARENA 1
 #define ONLINE_PEER_DIVING 128        /* SNAPSHOT's per-peer byte, bit 7: he dives (a dive room's peers) */
 #define ONLINE_DIVE 41                /* client -> server: u8 action, then that action's fields */
 #define ONLINE_DIVE_ROOM 42           /* server -> client: the room entered */

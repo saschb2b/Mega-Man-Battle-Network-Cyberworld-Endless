@@ -1,7 +1,7 @@
 /* The stands in the Net Square (issue #128, docs/online/arena-in-brief.md, The stands):
  * the referee Mr.Prog by the ring calls the channel's NetBattle from the
  * server's report (STANDS) on every game, and where this game can watch it
- * (the Arena built here, and BN5's ROM for a battle by full rules) asks
+ * (a system that can run both linked cores) asks
  * "WANNA WATCH?". Yes asks the server, and the screen turns to the
  * battle's pair, built and run here from both players' keys
  * (arena_watch.h), the Square's core held as it is in a battle of this

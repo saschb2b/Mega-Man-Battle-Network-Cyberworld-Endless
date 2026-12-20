@@ -100,7 +100,6 @@ DOMAINS = {
     'square_life_words': ('Net Square', 'Bystander', 'speech'),
     'square_week_words': ('Net Square', 'MegaMan', 'speech'),
     'online_text': ('Net Square', 'Screen', 'screen'),
-    'netpass_text': ('The NetPass', 'Screen', 'screen'),
     'liberation_pick_text': ('Other', 'Screen', 'screen'),
     'reward_pick_text': ('Layers: rewards', 'Screen', 'screen'),
     'trade_words': ('Trade Central', 'MegaMan', 'speech'),

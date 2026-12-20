@@ -242,7 +242,7 @@ from Dad!"), and a Mr.Prog of the lab stands in Lan's HP beside a
 terminal. Who knows what: Dad knows what the PET sent him; the Mr.Prog
 knows the lab's data and nothing of the Net ahead; MegaMan says only
 what he can sense in his own HP, that the copies are data and cannot
-delete him. A key item (LabPass, beside NetPass and DarkPass) says what
+delete him. A key item (LabPass, beside DarkPass) says what
 the lab holds. First meeting three or four boxes, each later talk one
 line and the screen, as a shop's.
 

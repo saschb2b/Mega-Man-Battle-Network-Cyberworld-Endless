@@ -315,7 +315,6 @@ a new name. The map itself:
 | `#bn5` (Can Battle Network 5 join in?) | `wiki/Battle_Network_5/` |
 | `#bn4` (Can Battle Network 4 join in?) | `wiki/Battle_Network_4/` |
 | `#online` (How do I play online?) | `wiki/Net_Square/` |
-| `#netpass` (What is the NetPass?) | `wiki/NetPass/` |
 | `#netbattle` (How do NetBattles work?) | `wiki/NetBattles/` |
 | `#deepnet` (What is the week's DeepNet?) | `wiki/DeepNet/` |
 | `#server` (What does a server keep?) | `wiki/Servers/#What_a_server_keeps` |

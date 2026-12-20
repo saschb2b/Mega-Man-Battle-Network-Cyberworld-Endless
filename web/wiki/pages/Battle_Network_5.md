@@ -102,7 +102,7 @@ A BN5 area plays BN5's net or Undernet theme, its battles BN5's battle and boss 
 
 ## Online
 
-Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle_Network_4|BN4's]]: the Arena, Trade and DeepNet stamps need all three. In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder and his Souls.
+In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder and his Souls.
 
 ## Not moved yet
 
@@ -114,7 +114,6 @@ Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle
 
 - {{v|0.6.0}}: Battle Network 5 joins the runs.
 - {{v|0.20.0}}: [[Battle_Network_4]] joins beside it.
-- {{v|0.21.0}}: the NetPass's full set becomes three games.
 - {{v|0.25.0}}: SOUL BN5 became a form for the whole run.
 - {{v|0.26.0}}: DarkMegaMan joined the dark layers. Bass and Nebula Grey can appear on the crowned route.
 

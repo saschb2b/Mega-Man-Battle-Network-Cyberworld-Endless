@@ -8,11 +8,9 @@
 #include "den.h"
 #include "director.h"
 #include "director_folder.h"
-#include "director_see.h"
 #include "emu.h"
 #include "jukebox.h"
 #include "library.h"
-#include "netpass_screen.h"
 #include "online_visit.h"
 #include "pet_menu.h"
 #include "pet_options.h"
@@ -79,8 +77,7 @@ void pet_update(void) {
 	pet_menu_see();
 	/* at home, where a layer's refresh (director.c) never runs: the
 	 * profile's key items wherever the game's state lacks them (a NEW
-	 * GAME's, the week's dive's), so KeyItem holds the NetPass before the
-	 * first layer (session 74) */
+	 * GAME's, the week's dive's or an older checkpoint's). */
 	if ((director_in_town() || director_in_hp()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME && !pet_text_items_held())
 		pet_text_items();
 	pet_options_update();
@@ -142,10 +139,6 @@ void pet_leave(void) {
 
 void pet_draw(void) {
 	uint64_t t = frame_part_begin();
-	if (seen.gate_strip) netpass_screen_strip();
-	netpass_screen_draw();
-	frame_part_end("netpass", t);
-	t = frame_part_begin();
 	jukebox_draw();
 	frame_part_end("jukebox", t);
 	t = frame_part_begin();
@@ -162,13 +155,6 @@ uint32_t pet_keys(uint32_t keys) {
 	keys = pet_options_keys(keys);
 	/* (the PET's menu: ours over BN6's, but in the Net Square, where the menu is BN6's own) */
 	if (!online_visit_away()) keys = pet_menu_keys(keys);
-	/* (the NetPass up: the game held under it) */
-	if (netpass_screen_update()) return 0;
-	/* (A on the NetPass, newly pressed and come to the game: the pass opens over the KeyItem screen) */
-	if (!saving && (keys & KEY_A) && btn_pressed(BTN_A) && !netpass_screen_shown() && pet_key_item() == PET_ITEM_NETPASS) {
-		netpass_screen_open();
-		return keys & ~(uint32_t)KEY_A;
-	}
 	/* (A on the Jukebox: it opens over the KeyItem screen, the game held under it, scene_emu.c) */
 	if (!saving && (keys & KEY_A) && btn_pressed(BTN_A) && !jukebox_shown() && pet_key_item() == PET_ITEM_JUKEBOX) {
 		den_music_open(false);

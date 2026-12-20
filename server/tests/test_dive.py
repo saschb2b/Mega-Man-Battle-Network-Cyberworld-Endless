@@ -98,10 +98,10 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         await self.server.close()
         await self.start()
 
-    async def connect(self, label, full=True, **identity):
+    async def connect(self, label, **identity):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, label, key=label.encode().ljust(16, b"k"), bn5=full, **identity)
+        welcome = await client.open(self.port, label, key=label.encode().ljust(16, b"k"), **identity)
         client.id = struct.unpack("!I", welcome[5:9])[0]
         client.identity = welcome[14:30]
         return client
@@ -178,9 +178,7 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.enter(await self.connect("Late"), 4), (1, 8))
 
     async def test_who_may_dive_and_into_which_net(self):
-        stamp = await self.connect("Stampless", full=False)
-        await stamp.send(protocol.dive(ENTER, self.week, self.seed, 1, 0, 0))
-        self.assertEqual(await self.notice(stamp), SPEC["notice_pass"])
+        visitor = await self.connect("Visitor")
         a = await self.connect("Alpha")
         await a.send(protocol.dive(ENTER, self.week - 2, self.server.weeks.seed(self.week - 2), 1, 0, 0))
         self.assertEqual(await self.notice(a), 23)
@@ -190,11 +188,11 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         await a.send(protocol.dive(ENTER, self.week - 1, self.server.weeks.seed(self.week - 1), 1, 0, 0))
         self.assertEqual(protocol.DIVE_ROOM.unpack(await a.message(SPEC["dive_room"]))[1], self.week - 1)
         for message in (protocol.dive(FOUND, 1), protocol.crew(SPEC["crew_battle"], 0, 2), protocol.queue(SPEC["queue_leave"])):
-            await stamp.send(message)
-            self.assertEqual(await self.notice(stamp), SPEC["notice_dive_out"])
+            await visitor.send(message)
+            self.assertEqual(await self.notice(visitor), SPEC["notice_dive_out"])
         # (a diver trades, teams up and watches nothing)
-        for message in (protocol.OFFER.pack(SPEC["offer"], 5, 1, 0), protocol.TEAM.pack(SPEC["team"], 1, stamp.id, 0),
-                        protocol.ARENA.pack(SPEC["arena"], 1, stamp.id, 20, 0, 1)):
+        for message in (protocol.OFFER.pack(SPEC["offer"], 5, 1, 0), protocol.TEAM.pack(SPEC["team"], 1, visitor.id, 0),
+                        protocol.ARENA.pack(SPEC["arena"], 1, visitor.id, 20, 0, 1)):
             await a.send(message)
             self.assertEqual(await self.notice(a), SPEC["notice_dive_in"])
 

@@ -122,7 +122,6 @@ def stories():
         Story('jukebox', 'Jukebox · empty', 'jukebox', 'screen=jukebox'),
         Story('recording', 'Jukebox · playing', jukebox['START'], 'jukebox~playing bn4:10',
               through(jukebox, 'jukebox~playing bn4:10'), 10, 4),
-        Story('pass', 'NetPass', 'hp', 'screen=netpass', ['netpass; wait 35']),
         Story('spares', 'Trade · spare chips', 'hp', 'screen=town', ['chip 20 F 1; chip 1 A 1; wait 8; trade list; wait 35']),
         Story('trade', 'Trade offer', 'hp', 'screen=town', ['trade deal 20 5 411 12; wait 35']),
         Story('link', 'Reconnect', 'hp', 'screen=town', ['reconnect 12; wait 45']),

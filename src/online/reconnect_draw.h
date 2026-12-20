@@ -1,6 +1,5 @@
 /* The wait for a dropped link drawn (issue #153, docs/online/square/dropped-link.md, A dropped
- * link): a PET panel over the Square held still, in the NetPass's colours
- * and parts (netpass_draw.h): the link's state with a searching signal, what
+ * link): a PET panel over the Square held still, the link's state with a searching signal, what
  * the wait keeps, the time left to try (past a few seconds) and B to go
  * home; then, the link back, the heading alone for a moment. Drawing only:
  * it reads the view it is given and changes nothing. */

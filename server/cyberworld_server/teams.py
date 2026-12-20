@@ -127,10 +127,8 @@ class Teams:
         if action == SPLIT:
             self.split(player.id)
             return
-        if not self.server.arena_on:
-            await self.server.notice(player, 18, "The Arena is closed on this server")
-            return
-        if await self.server.without_pass(player):
+        if not self.server.arena_on or player.no_arena:
+            await self.server.notice(player, 18, "The Arena is unavailable")
             return
         if action == PROPOSE:
             await self.propose(player, ref)
@@ -149,7 +147,8 @@ class Teams:
         if not target or target.id == player.id or target.channel != player.channel:
             await self.server.notice(player, 17, "That Navi is no longer here")
             return
-        if await self.server.without_pass(player, target):
+        if target.no_arena:
+            await self.server.notice(player, 18, "That Navi cannot enter the Arena")
             return
         if player.id in self.of or target.id in self.of:
             await self.server.notice(player, protocol.SPEC["notice_team"], "One of you is on a team already")

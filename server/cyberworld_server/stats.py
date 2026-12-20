@@ -9,7 +9,7 @@ week's dives posted; the saves sent by a code that were held and those
 taken (transfer.py); the saves kept in step pulled and pushed, and the
 slots kept as the day ends (sync.py); the HELLOs by the protocol version they carry (a game
 of another version is refused, so the older and newer games that tried
-show here); and the joins by the NetPass, the full set's or the Square's.
+show here).
 HELLO names no system, so there is no count by one.
 
 Each day is written once, a line of `stats.jsonl` in the state directory,
@@ -38,7 +38,7 @@ def day_of(now):
 
 
 def fresh(day):
-    return dict({"day": day, "identities": 0, "versions": {}, "passes": {}}, **{field: 0 for field in COUNTS + KEPT})
+    return dict({"day": day, "identities": 0, "versions": {}}, **{field: 0 for field in COUNTS + KEPT})
 
 
 def checked(entry):
@@ -49,10 +49,10 @@ def checked(entry):
     for field in COUNTS + KEPT + ("identities",):
         value = entry.get(field, 0)
         out[field] = value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
-    for table in ("versions", "passes"):
-        found = entry.get(table, {})
-        out[table] = {str(key): value for key, value in found.items()
-                      if isinstance(value, int) and not isinstance(value, bool) and value >= 0} if isinstance(found, dict) else {}
+    found = entry.get("versions", {})
+    if isinstance(found, dict):
+        out["versions"] = {str(key): value for key, value in found.items()
+                           if isinstance(value, int) and not isinstance(value, bool) and value >= 0}
     return out
 
 
@@ -109,13 +109,10 @@ class Daily:
         key = str(version) if str(version) in table or len(table) < VERSIONS else "other"
         table[key] = table.get(key, 0) + 1
 
-    def join(self, identity, players, full):
+    def join(self, identity, players):
         self.today["joins"] += 1
         self.seen.add(bytes(identity))
         self.today["peak"] = max(self.today["peak"], players)
-        passes = self.today["passes"]
-        key = "full" if full else "square"
-        passes[key] = passes.get(key, 0) + 1
 
     def count(self, field):
         if field not in COUNTS or field in ("joins", "peak"):
@@ -124,7 +121,7 @@ class Daily:
 
     def snapshot(self):
         """Today so far: its totals, the identities as a number."""
-        day = dict(self.today, versions=dict(self.today["versions"]), passes=dict(self.today["passes"]))
+        day = dict(self.today, versions=dict(self.today["versions"]))
         day["identities"] = self.before + len(self.seen)
         day["sync_slots"] = self.kept()
         return day

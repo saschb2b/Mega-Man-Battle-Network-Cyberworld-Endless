@@ -220,7 +220,7 @@ it nowhere.
 | The dive's traces, `dives.jsonl` | what you left on a layer of the week's net (protocol v19): where your dive ended and what deleted MegaMan, the phrase you left and its Waves, the Mystery Data you opened first, your quickest bust of each battle; with your public identity and name | every diver of that week sees them on the layer | 2 weeks |
 | Moderation, `moderation.json` | public identity, when, and the moderator's note, for each ban, mute, kick and hidden Board entry | the server enforces them | a ban or a mute until lifted, a kick until it ends, a hidden entry while its week is kept |
 | The server's console log | when the server started, session numbers coming and going, trades' and battles' numbers, refusals: no names, public identities or IPs | running the server | 3 files of 5 MB, the oldest written over |
-| The daily totals, `stats.jsonl` | a line a UTC day: joins, how many different players (a count: the day's public identities are held in memory and dropped at its end), the most online at once, trades, NetBattles started and finished, battles watched, dives posted and those kept off the Board, saves sent by a code held and taken, saves kept in step pulled and pushed and the slots kept, joins by game version and by NetPass; no names, public identities or IPs. Anyone can read today's and the last 30 days' at `/stats` | how many play and when, so the server and the game are sized and tuned for them | 365 days |
+| The daily totals, `stats.jsonl` | a line a UTC day: joins, how many different players (a count: the day's public identities are held in memory and dropped at its end), the most online at once, trades, NetBattles started and finished, battles watched, dives posted and those kept off the Board, saves sent by a code held and taken, saves kept in step pulled and pushed and the slots kept, joins by game version; no names, public identities or IPs. Anyone can read today's and the last 30 days' at `/stats` | how many play and when, so the server and the game are sized and tuned for them | 365 days |
 | Backups | the server's secret, moderation and the Board; never the saves kept in step | to bring the server back after a fault | 14 days |
 | Saves sent by a code, in memory alone | a save your game sealed before sending, and the lookup it is held under, both made by your game. The code you read off one system and type on the other is never sent, and the server can neither open the save nor work out the code. Never in a file, a log or a backup | to hand the save to your other system | 15 minutes, or until your other system takes it; a server restart drops it |
 | Saves kept in step, `cloud/` | for each slot: its id and the SHA-256 of its key, both made by your game and meaning nothing else; your saves as your game sealed them, which the server cannot open; how many times they were replaced (the generation), their size, and the days the slot was made and last used. Never in a backup | to keep your linked systems' saves in step | until your game drops the slot, a moderator forgets it, or 180 days after its last use |
@@ -290,7 +290,7 @@ server wants. Port 0 chooses a free port and reports it in the
 
 Copy `server.example.ini` to `server.ini` for local settings (the latter
 is ignored by Git). The client URL is `ws://HOST:PORT/presence`.
-The subprotocol is `cyberworld.presence.v30`; incompatible clients receive
+The subprotocol is `cyberworld.presence.v32`; incompatible clients receive
 an explicit refusal rather than being admitted to a different world. A
 game offering another version's `cyberworld.presence.vN` is let through
 the upgrade so its HELLO can be answered with which side is behind (ERROR
@@ -354,31 +354,18 @@ and setting it refuses startup.
 
 ## Trade Central and the Arena
 
-The Net Square is open to every game: walking, phrases and emotes,
-Inspect cards, the trade board's offers, the Arena's stands and the
-week's Board. Trading, posting an offer, NetBattles, watching one and
-posting a week's dive need the full set: every game the build supports
-for online play, BN6, BN5 Team Colonel and either US BN4 edition (protocol v17), as each HELLO's ROM
-identities say (`roms_full` in `shared/online/protocol.json`). The
-server refuses those to a game without the full set, and a challenge or
-a trade aimed at one, with NOTICE 28 before anything changes; the game
-tells its player through its NetPass (docs/online/netpass.md).
-Between two games of the full set there are no per-pair rules: every
-chip trades and every battle is by full rules.
+Protocol v37 checks all three US game identities at sign-in. Every
+player needs BN6 Cybeast Gregar, BN5 Double Team DS and either BN4
+Red Sun or Blue Moon. The server checks each game code and digest
+against [the protocol](../shared/online/README.md). It never needs a
+ROM file. Upgrade the game and server together.
 
-One kind of system cannot name the full set: a New 3DS reads one game's
-ROM beside BN6's at most. Its HELLO says so (protocol v18), and with one
-game named its pass is full for Trade Central: it trades, posts and
-answers offers, with any game whose pass is full. Its trades stay on the
-pair's common ground: a chip of a game either side lacks the ROM of is
-refused with NOTICE 19, and left out of the BOARD sent to the game that
-lacks it. NetBattles, watching and the week's posts stay with the full
-set, so such a session is refused those with NOTICE 28 as before. An
-ordinary system with one game beside BN6's is refused all of them, as
-before.
+The New 3DS identifies itself with `hello_no_arena`. It can trade,
+post offers and dive, but cannot fight or watch NetBattles. Everyone
+in the channel sees the same offers and hears the referee's calls.
 
 A trade is one chip for one chip between two players of a channel (ids 1
-to 511, codes A to Z and \*, BN5's among them); one proposes with a
+to 1023, codes A to Z and \*, BN5's among them); one proposes with a
 chip, the other answers with one, and the server commits only once both
 have accepted the very pair they were shown. It writes each commit as a
 line of `trades.jsonl` in the state directory (both public identities
@@ -394,9 +381,7 @@ The trade board: each player may keep one offer up in his channel, a
 chip he has and a number for the kind he wants (the games' fixed list;
 the server never reads a chip), at most one post a second. It lasts
 while he is in the channel and until he trades; the server tells the
-channel's players its offers as they change, leaving a BN5 chip's offer
-(past id 319, or on BN6's blank records) out for a game without BN5's
-ROM, which could not name it, and keeps no offer on disk. Taking an
+channel's players its offers as they change and keeps no offer on disk. Taking an
 offer starts a trade with both chips named, the poster's as posted.
 
 The Arena never sees a battle: each game runs both players' linked BN6
@@ -446,7 +431,7 @@ The stands (`stands.py`, issue #128): every started battle's loadouts,
 ready, the cable's first's hashes and both players' keys from the first
 frame are kept in memory while it runs (20 minutes of keys at most,
 about 290 KB a battle) and a minute after it, for its spectators. A
-player of the channel with the full set who asks to watch is sent all of
+player on a supported device who asks to watch is sent all of
 it, at most 2 KB a tick and only while his output is under 4 KB, so a
 spectator who came late catches up without the players' relay ever
 waiting on him; six watch a battle at most. Each channel, every game in
@@ -653,7 +638,7 @@ The week's net: every Monday 00:00 UTC the server begins a week (its
 number counts weeks from Monday 5 January 1970) whose seed is derived
 from `identity.key` and the week's number, so each server has its own
 week, the same across restarts. Its Board keeps one entry per profile and
-week, the best a game with the full set reported, appended to `weeks.jsonl` in the state
+week, the best a player reported, appended to `weeks.jsonl` in the state
 directory (public identities, names, layers, minutes; no keys) and read
 back at the start, pruned to `board_weeks` weeks. It is in the backups,
 or a restored server's Board would start the week empty.
@@ -722,7 +707,6 @@ Each UTC day the server counts, with no personal data (`stats.py`):
 | `sync_pulls`, `sync_pushes` | saves kept in step: the pulls a slot answered (its saves sent, or the game's the same already), and the pushes it stored |
 | `sync_slots` | the slots kept as the day ended (today so far: now), a count |
 | `versions` | HELLOs by the protocol version they carry, those of another version refused (16 versions apart, the rest as `other`) |
-| `passes` | joins by the NetPass: `full` (the full set: BN6's, BN5's and BN4's ROMs) or `square` (any less; a New 3DS's full pass with one game counts here, as it neither battles nor dives) |
 
 HELLO names no system, so the server counts none by system; the game's
 own statistics do, where the player said yes ([Anonymous

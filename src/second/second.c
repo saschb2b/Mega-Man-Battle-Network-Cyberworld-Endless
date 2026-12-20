@@ -3,7 +3,7 @@
  * for it in the PET's frame (issue #72): the map on a layer, as Operate
  * Shooting Star keeps it up, the folder, the battle, the NaviCustomizer,
  * MegaMan's status, the Library, a mail's sender, the PET at home in the
- * town and on the PET's other screens, and the NetPass in the Net Square;
+ * town and on the PET's other screens, and the emote palette in the Net Square;
  * second_read.c reads each one's facts. */
 #include "second.h"
 
@@ -13,7 +13,6 @@
 #include "director.h"
 #include "emu.h"
 #include "guardians.h"
-#include "netpass_draw.h"
 #include "online_visit.h"
 #include "platform.h"
 #include "run.h"
@@ -34,7 +33,7 @@ SecondState S2;
 
 /* What the second screen draws: a panel, which several screens may share */
 typedef enum { PANEL_DARK, PANEL_MAP, PANEL_FOLDER, PANEL_BATTLE, PANEL_NAVICUST, PANEL_HOME, PANEL_STATUS, PANEL_LIBRARY, PANEL_MAIL, PANEL_SHOP, PANEL_TRADER,
-	PANEL_NETPASS, PANEL_FORMS } Panel;
+	PANEL_PALETTE, PANEL_FORMS } Panel;
 static Panel panel;
 static int panel_since;
 
@@ -93,7 +92,7 @@ static Panel panel_for(SecondContext c) {
 	case SECOND_PET: case SECOND_KEYITEM: case SECOND_SUBCHIP: case SECOND_COMM: case SECOND_SAVE: return PANEL_HOME;
 	case SECOND_DARK: return PANEL_DARK;
 	case SECOND_BATTLE: return PANEL_BATTLE;
-	case SECOND_SQUARE: return PANEL_NETPASS;
+	case SECOND_SQUARE: return PANEL_PALETTE;
 	default: break;
 	}
 	return S2.town ? PANEL_HOME : PANEL_MAP;
@@ -121,7 +120,7 @@ void second_update(void) {
 	if (p == PANEL_MAIL) second_read_mail();
 	if (p == PANEL_SHOP) second_read_shop();
 	if (p == PANEL_TRADER) second_read_trader();
-	if (p == PANEL_NETPASS) emote_palette_view(&S2.palette);
+	if (p == PANEL_PALETTE) emote_palette_view(&S2.palette);
 	if (p == PANEL_MAP) second_read_crew();
 	else S2.ncrew = 0;
 	if (p != panel) panel_since = 0;
@@ -197,19 +196,8 @@ bool second_draw(int w, int h) {
 	drawn_panel = panel;
 	drawn = S2;
 	if (panel == PANEL_DARK) return false;
-	if (panel == PANEL_NETPASS && !S2.palette.tab) {
+	if (panel == PANEL_PALETTE) {
 		second_palette_draw(w, h, &S2.palette);
-		return true;
-	}
-	if (panel == PANEL_NETPASS) {
-		/* (the frame without the run's strip, the pass in its body as the PET's KeyItem shows it, the palette's tab over it) */
-		SDL_Rect r = second_frame_rest(w, h, "NETPASS", "NET SQUARE");
-		fill_rect(r.x, r.y, r.w, r.h, PET_EXIT);
-		NetPassView v;
-		netpass_view_now(&v);
-		v.into = true;
-		netpass_draw(r.x + (r.w - NETPASS_W) / 2, r.y + (r.h > NETPASS_H + 18 ? (r.h - NETPASS_H) / 2 : 18), &v);
-		second_palette_tabs(w, h, &S2.palette);
 		return true;
 	}
 	SDL_Rect body = frame(w, h);

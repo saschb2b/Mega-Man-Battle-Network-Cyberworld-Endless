@@ -7,8 +7,7 @@ fought by both unasked (issue #715) and through a dropped link (issue
 #180), a crew formed again after one diver's link came back (#180) and
 however long it was away (#751), the Board's posts of the week,
 a dive left by a quit (CONTINUE is the normal run's, as it was, and the
-portal offers the dive again), a game without the DeepNet stamp, which
-the portal offers nothing, and the server gone on a dive, which goes on
+portal offers the dive again), and the server gone on a dive, which goes on
 alone and links again once it is back (#751).
 
 The week's net is the server's own (its seed from its key and the calendar
@@ -17,8 +16,7 @@ of its layout but that both divers arrive on the same spot."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
-CAST = dict(START=online.HOME, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
+CAST = dict(START=online.HOME, NEEDS=online.NEEDS, SERVER=True)
 PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 
 
@@ -73,16 +71,6 @@ MANY = {
         soon('weekboard~Mira:7*'),
         ('expect', 'weekboard~Dex:4 '),
         ('expect', 'weekboard~*:pulled back once by the crew.'),
-    )),
-    'no-stamp-no-dive': dict(START=online.HOME, SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE}, NEEDS=(), STEPS=online.course(
-        online.into_square(),
-        ('expect', 'netpass=square'),
-        ('expect', 'weekoffer=stamp'),
-        ('do', PORTAL),
-        ('repeat', 'press A; wait 10', 'chat=open', 6),
-        ('repeat', 'press A; wait 10', 'chat=closed', 20),   # its words, and no question
-        ('expect', 'dive=none'),
-        ('expect', 'visit=square'),
     )),
     # (the link down: the dive goes on at once, and after twenty seconds of the clock is left solo, its link let go;
     # a layer runs faster than the clock headless, so the wait is counted in looks, not frames)

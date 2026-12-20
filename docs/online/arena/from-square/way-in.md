@@ -18,8 +18,7 @@ nothing at stake: staying is made cheap, leaving clean.
 chat box, never the corner's notice: the target busy (NOTICE 16: in a
 NetBattle, watching one, at Trade Central, his place held) "Huh? NAME's
 busy right now...", no longer here (17) "Huh? NAME isn't here
-anymore...", the Arena closed on the server (18), a NetPass without the
-Arena's stamp (28) (`square_arena_notice` keeps the notice out of the
+anymore...", the Arena unavailable (18) (`square_arena_notice` keeps the notice out of the
 corner, `refused`). A refusal that comes while the Square is held (a
 rematch's challenge sent from the card) shows on the card, and never in
 the corner afterwards.

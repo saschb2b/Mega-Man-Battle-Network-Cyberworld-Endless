@@ -53,12 +53,9 @@ class Game:
         self.dir = dir_
         data = os.path.join(dir_, 'data')
         os.makedirs(data)
-        with open(os.path.join(data, 'netpass.ini'), 'w') as f:
-            # (stamped with the set's three games, BN4 among them: no stamp moment holds Kei on arrival)
-            f.write('stamps=4\ngames=3\n')
         self.log = os.path.join(dir_, 'log.txt')
         env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', CYBERWORLD_EMU_DEBUG='1')
-        args = [online.BINARY, '--headless', '--remote', dir_, '--rom-dir', roms[0], '--data-dir', data, *online.HOME,
+        args = [online.BINARY, '--headless', '--remote', dir_, '--rom-dir', roms, '--data-dir', data, *online.HOME,
                 '--dev', ','.join(['quiet', f'online={url}', f'onlinename={name}'])]
         self.proc = subprocess.Popen(args, stdout=open(self.log, 'w'), stderr=subprocess.STDOUT, env=env, cwd=ROOT)
         play.wait_pipes(dir_, self.proc)   # (its whole start first: tools/play.py's wait)
@@ -290,7 +287,7 @@ def main(argv):
     if not os.path.exists(online.BINARY) or not os.path.exists(online.SERVER):
         sys.exit('the tour needs build/linux/cyberworld and build/server: python3 build.py linux && python3 build.py server')
     os.makedirs(WORK, exist_ok=True)
-    roms = online.rom_dirs(WORK)
+    roms = online.build.default_rom_dir()
     for seed in [int(a) for a in argv] or [120, 121, 122]:
         tour(seed, roms)
 

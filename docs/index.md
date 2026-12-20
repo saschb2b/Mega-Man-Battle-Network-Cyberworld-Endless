@@ -13,7 +13,7 @@ What the project knows, for the agents and people who change it: an Open Knowled
 * [PET Design System](design/) - Foundations, components, patterns, motion and screens, with real frames and renderer references in the UI Atlas.
 * [Running BN6](engine/) - The emulator and the memory it writes, hooks, sound, saves and the screens drawn in BN6's look
 * [Other games' ROMs](multirom/) - BN5's battles, Navis, chips and Souls in BN6's engine
-* [Online](online/) - The Net Square, the NetPass, Trade Central, the week's net, the Arena and the link cable
+* [Online](online/) - The Net Square, Trade Central, the week's net, the Arena and the link cable
 * [The ROM map](rom/) - Where ROM data lives and how each address was found, and the symbol files
 * [Research](research/) - What the original games have, do and lack, and the sources it was verified in
 * [Reverse engineering](re/) - Where the reverse-engineering work stands (the ledger, written out)

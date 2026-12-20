@@ -1,4 +1,4 @@
-# Net Square protocol v36
+# Net Square protocol v37
 
 `protocol.json` is the server's packaged contract. `protocol.h` exposes
 the same constants to the C client; server tests check they agree with
@@ -11,10 +11,10 @@ side is behind, rather than a refused upgrade (v10).
 
 | Message | Direction | Payload after the one-byte type |
 | --- | --- | --- |
-| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (US Double Team DS, A5TE and its digest), then the loaded BN4 edition's (US Red Sun or Blue Moon, each code paired with its own SHA-1, v17; each all zeros where the game has not its ROM), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v18: bit 14, `hello_one_extra` 16384, the game's system reads one extra ROM beside BN6's at most; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
+| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (US Double Team DS, A5TE and its digest), then the loaded BN4 edition's (US Red Sun or Blue Moon, each code paired with its own SHA-1, v17), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
 | WELCOME (2) | server → client | u32 world seed, u32 session player ID, u16 tick Hz, u8 room capacity, u16 channel, 16-byte public identity, u16 channel count, u32 the week's seed (never 0), u16 the week's number (weeks since Monday 5 January 1970, `week_epoch`) |
 | STATE (3) | client → server | i32 x, i32 y, i32 z in whole world units, u8 facing (0..7) |
-| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 ROMs and more (bit 0, `roms_bn5`: his game has BN5 Double Team DS's ROM; v17: bit 5, `roms_bn4`, either US BN4 edition's; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; v18: bit 6, `roms_one_extra`, his system reads one extra ROM at most; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's; every bit has its meaning), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
+| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 peer flags (bit 0, `peer_no_arena`, the device cannot fight or watch; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; bits 5-6 reserved and zero; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
 | ERROR (5) | server → client | u16 reason code, at most 96 printable ASCII bytes |
 | PING (6) / PONG (7) | client → server / server → client | u32 client clock value, echoed unchanged (PONG: 5 bytes); since v13 PING is `ping_bytes` (7): the clock, then u16 the sender's round trip in ms as it measures it (0 unknown; a game on the server's own machine says 1), for its link's bars in the others' SNAPSHOT. A 5-byte PING is still answered, its round trip unknown |
 | PROFILE (8) | client → server | 69-byte public profile, described below |
@@ -111,52 +111,38 @@ WELCOME's capacity is 1..8; at most seven peers are visible in a channel.
 The total player cap is configured separately, up to 256. Local block and
 mute refer to public identities rather than reusable session IDs.
 
-HELLO names verified ROM identities, never supplies a ROM: BN6's must
-be `protocol.json`'s `rom_code` and `rom_sha1` (ERROR 4), BN5's either
-all zeros or `bn5_code` and `bn5_sha1` (ERROR 15), BN4's all zeros or
-`bn4_code` and `bn4_sha1` (ERROR 15, v17). The server keeps each
-session's ROMs as bits (`roms_bn5`, `roms_bn4`; `roms_one_extra` where
-HELLO said its system reads one at most and it named one game or none,
-v18) and tells the others in SNAPSHOT. No
-Capcom graphics, audio, text, code or save bytes cross the protocol.
-Compatibility metadata is not anti-cheat attestation: a modified client
-can forge it.
+Protocol v37 requires all three ROM identities at HELLO. Update client and
+server together. The WebSocket subprotocol stays `cyberworld.presence.v32`
+so peers can report a binary version mismatch. HELLO contains no ROM
+or save data. The fields must match `protocol.json` as follows.
 
-The Net Square is every game's; the Arena, Trade Central and the week's
-posts need the full set (protocol v9; docs/online/netpass.md; from v18
-Trade Central a full pass, which a system of one extra ROM holds with
-one game: Protocol v18, below).
-Walking, phrases and emotes, Inspect, channels, STANDS, BOARD and
-WEEK_BOARD go to every session. A challenge or an answer (ARENA 1 and
-2), a WATCH, a proposal, an answer or a take (TRADE 1, 2 and 5), an
-OFFER post and a WEEK_POST need the full set: every bit of `roms_full`
-in the session's ROMs, the games this build supports for online play
-(`roms_full` is 33 from v17, BN5's bit and BN4's; BN6's identity every
-session has).
-A session without it is answered NOTICE 28 (`notice_pass`), and so is
-one whose challenge, proposal or take aims at such a session; the server
-refuses before anything changes. A leave or an over (ARENA 3 and 4), a
-trade's accept or cancel, a WATCH stop and an OFFER take-down are never
-refused. Two games of the full set have the same chips and the same
-rules, so the server keeps no rules per battle and checks no chip
-against a pair. A game added to the set brings its identity to HELLO and
-its bit to `roms_full`, in a new protocol version. NOTICE 19 (a BN5 chip
-or full rules outside a mixed pair's common ground, protocols v4 to v8)
-was retired with them; v18 gives the number to `notice_ground`, a
-trade's chip outside its pair's common ground (below). NOTICE 29 (`notice_team`, v12) refuses a
-challenge between a team and a lone Navi, or within one team, and an ask
+- Gregar USA requires `rom_code` and `rom_sha1` (ERROR 4).
+- Double Team DS USA requires `bn5_code` and `bn5_sha1` (ERROR 15).
+- Red Sun USA requires `bn4_code` and `bn4_sha1`, or Blue Moon USA
+  requires `bn4_blue_code` and `bn4_blue_sha1` (ERROR 15).
+
+Zero fields, mixed code/digest pairs and the former one-extra flag are
+invalid. A modified client can forge metadata. Every admitted session
+shares the same chip registry and sees every offer in its channel.
+The server keeps no per-player ROM mask. Notices 19 and 28 are retired.
+
+The New 3DS sets `hello_no_arena`. Peers see `peer_no_arena` in SNAPSHOT
+and omit Battle and Team up. The server refuses those actions and WATCH
+with NOTICE 18 on unsupported systems. Trades and weekly dives remain
+available, including the linked role in a party. NOTICE 29 (`notice_team`)
+refuses a challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
+
+### Earlier protocol versions
 
 Protocol v36 adds a solo Archive Battle to the challenge format byte.
 The server echoes 4 to both players through START and refuses it for
 teams. Each game checks the shared stats and folder in ARENA_LOADOUT.
 The Library and filed codes stay local. Run Battles keep format 0.
 
-Protocol v35 keeps the HELLO layout. The only BN5 identity is Double
-Team DS (USA). BN5 also owns chip IDs 748–763, between `bn5_team_first`
-and `bn5_team_last`, even though they are above `bn4_chip_first`. Check
-this exception first. A v34 client could advertise the same cartridge
-but has no records for those trades and installs different battle code.
+Protocol v35 kept the HELLO layout, limited BN5 to Double Team DS
+(USA) and assigned chip IDs 748–763 to BN5. A v34 client could advertise
+the same cartridge but lacked those trades and battle installs.
 
 Protocol v34 (docs/online/weekly-net.md, The start's fingerprint): **a
 dive's start.** WEEK_POST (18 to 34 bytes) and DIVE end (15 to 31) end
@@ -335,44 +321,14 @@ answer, split and way (1-4) and CREW_STATE's asked and waiting (1-2)
 are gone, and their way bytes are zeros; a v19 game is told which side
 is behind, as ever.
 
-Protocol v18 (docs/online/netpass.md, A system with room for one game):
-**a full pass is every game the system can read.** A system that reads
-one extra ROM beside BN6's at most (the New 3DS) could never name both
-games of v17's full set, and says so: HELLO's channel word carries
-`hello_one_extra` (16384, beside the resume bit and clear of every
-channel), kept with the session's ROMs as `roms_one_extra` (64, bit 6 of
-SNAPSHOT's byte, which tells the others) unless the HELLO names both
-games after all. Such a session with one game's bit holds a full pass
-(`protocol.pass_full`), and **Trade Central takes a full pass** where it
-took the full set: TRADE 1, 2 and 5 and an OFFER post from it, and a
-proposal or a take aimed at it. The Arena, WATCH and WEEK_POST still
-take the full set (`protocol.full_set`, every bit of `roms_full`): two
-games of a NetBattle build the same installs, and what a seed makes of a
-dive goes by the ROMs read. Two full passes need not hold the same games
-now, so **the server checks a trade's chips against the pair**: a chip
-is BN5's at 748–763, BN4's otherwise from `bn4_chip_first`, else BN5's past `bn6_chip_last` or on
-`bn6_blank`, else BN6's and every game's (`protocol.chip_game`); a
-proposal's chip, an answer's, a take's two and a post's that a game of
-the pair lacks the ROM of (a post's: its own game) is answered NOTICE 19
-(`notice_ground`), nothing begun, an answer's ending the trade for both
-(TRADE_STATE cancelled). The BOARD sent to a game leaves out the offers
-of a chip it does not hold, by the same count (a game with BN4's ROM
-alone reads BN4's offers, which `chip_bn5`'s count of every id past
-BN6's kept from it). No message changed its size. A v17 game refuses a
-SNAPSHOT with bit 6 and a v17 server a HELLO with bit 14 (a channel it
-has not: ERROR 7), hence the version: client and server go out
-together, and either one older says so (ERROR 2 or 17).
+Protocol v18 let systems with room for one additional ROM trade the
+chips both parties could use. HELLO used channel bit 14 and SNAPSHOT
+used bit 6 to signal the limit. Protocol v37 retires both flags and the
+per-offer filtering.
 
-Protocol v17 (docs/online/netpass.md, A game joins the set): **BN4 Red
-Sun joins the full set.** HELLO grows by BN4's game code and SHA-1 after
-BN5's (`hello_bytes` 100), the session's ROMs gain `roms_bn4` (32, bit 5
-of SNAPSHOT's byte, past the busy and link bits) and `roms_full` is both
-games' bits, so a game without BN4's ROM is answered NOTICE 28 where one
-without BN5's was. Apart from the v35 BN5 range, a chip of BN4's own is one from `bn4_chip_first`
-(527, `XREG4_PACK_FIRST`); an offer of one is left out of the BOARD of a
-game without BN4's ROM. Which chips a game lets into a NetBattle or a
-trade is its own (docs/online/netpass.md, On the wire); the server still
-checks no chip against a pair.
+Protocol v17 added Red Sun's game code and SHA-1 after the BN5 fields
+in HELLO, bringing the fixed part to 100 bytes. The old SNAPSHOT flag
+for BN4 (bit 5) is reserved as of v37.
 
 Protocol v16 (docs/multirom/bn4-chips.md, Past 511): **chip ids to
 1023** (`chip_last`), for ten-bit chip ids, BN4's chips and BN5's yet
@@ -502,8 +458,7 @@ local files when they change. `/health` reports configuration and occupancy with
 player names, public identities, private keys or IPs.
 
 Trade Central's trades are one chip for one chip between two players
-of a channel, both with a full pass (NOTICE 28 otherwise), each chip one
-both games hold (NOTICE 19 otherwise, v18), neither busy
+of a channel, neither busy
 in another trade or a battle. The proposer names the chip given, the
 other answers with his, and the server commits only when both accepted
 the same pair as their TRADE_STATE showed it, sends done to both and
@@ -521,20 +476,13 @@ The trade board: each player may have one offer up, a chip he has and
 the kind of chip he wants for it, a number the games name (anything, an
 element, a Mega); the server never reads a chip's element and checks
 only the number's range. A post replaces the last, at most one a second
-(NOTICE 22 otherwise), and only a game with the full set posts (NOTICE
-28). The offer stays while its poster is in the channel: it goes when
+(NOTICE 22 otherwise). The offer stays while its poster is in the channel. It goes when
 he takes it down, leaves the server or the channel, or trades. The
 server sends each player of the channel a BOARD whenever its offers
-change, and one after every WELCOME, a game without the full set among
-them. A chip is BN5's where its id is past `bn6_chip_last` (319) or on
-one of `bn6_blank`'s ranges (BN6's blank records, where a game with
-BN5's ROM installs BN5's chips); an offer whose chip is BN5's is left
-out of the BOARD of a player whose game lacks BN5's ROM, which could
-not name it; from v17 an offer whose chip is BN4's own (from
-`bn4_chip_first`) is left out of the BOARD of a player without BN4's ROM.
+change, and one after every WELCOME.
 TRADE 5 takes an offer: the reference is the poster, the
 chip taken the one on the board (else NOTICE 20, that offer is gone),
-the pass and business as a proposal's; the trade begins answered, both
+with the same availability checks as a proposal. The trade begins answered, both
 chips named, and goes on as any (both accept, the server commits). The
 poster's game checks that the chip meets his want and cancels it
 otherwise.
@@ -564,9 +512,9 @@ sends ARENA's over (the cable's first, as the battle ends on its cores);
 a leave, a decline or a dropped connection ends it for both, ARENA_STATE
 ended telling each. The relayed messages have a bucket of their own,
 150 deep and refilled at 120 a second. NOTICE codes 16 (that Navi is
-busy), 17 (no longer here, or the battle is over), 18 (the Arena is
-closed on this server) and 28 (a challenge from or to a game without the
-full set, or an answer from one) answer an ARENA that cannot be done.
+busy), 17 (no longer here, or the battle is over) and 18 (the Arena
+closed on this server or unavailable on either device) answer an ARENA
+that cannot be done.
 Every battle is by full rules, BN5's chips and Souls among them
 (docs/online/arena/): v9's ARENA, ARENA_STATE, STANDS and WATCH_STATE
 carry no rules byte.
@@ -618,11 +566,10 @@ behind first) and the hashes once both sides' keys are past them, at
 most 2 KB a tick (20 a second) and only while the spectator's output is
 under 4 KB; where the battle is over and all is sent, WATCH_STATE over.
 NOTICE 17 (that battle is over), 16 (a player of it, or busy in a
-battle), 18 (the Arena closed), 28 (a spectator without the full set)
+battle), 18 (the Arena closed or unavailable on this device)
 and 27 (the stands are full: `watch_most`, 6) answer a WATCH that cannot
 be done. A spectator is busy: a challenge to him is answered NOTICE 16.
-STANDS goes to every player of a channel, a game without the full set
-among them, as a battle begins or ends, and at most once a second as
+STANDS goes to every player of a channel as a battle begins or ends, and at most once a second as
 watchers, cheers or the report change, and after every WELCOME; the two players of a battle
 under way are told once it is over. A phrase or emote of the channel's
 (SOCIAL) while a battle is on counts as a cheer for it, and its EVENT is
@@ -636,8 +583,7 @@ the wire ahead of the game's. The week's net is dived with everyone
 diving it at the same time; this version carries it.
 
 **Rooms by layer.** DIVE enter names a layer of this week's or the
-last's net (its seed that week's: NOTICE 23 and 24, as WEEK_POST's) and
-takes the NetPass's DeepNet stamp, the full set (NOTICE 28). The
+last's net (its seed that week's, NOTICE 23 and 24 as for WEEK_POST). The
 session leaves its Square channel as CHANNEL does (its trade, battle,
 team and watching end) and stands in a room of that layer, keyed by
 (week, seed, depth, side, way): an instance of at most the server's

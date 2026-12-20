@@ -7,10 +7,8 @@ that does not answer, one under maintenance, a full Square."""
 import scenarios_online as online
 
 # (the keeper's first questions answered, as a player's network.ini has them: the gate asks "To the Net Square,Lan?")
-ASKED = {'network.ini': 'identity={identity}\nname={name}\nnamed=1\nselected=0\nconsent=1\nserver={server}\n',
-         'netpass.ini': 'stamps=1\n'}
-NOWHERE = {'network.ini': 'identity={identity}\nname={name}\nnamed=1\nselected=0\nconsent=1\nserver={nowhere}\n',
-           'netpass.ini': 'stamps=1\n'}
+ASKED = {'network.ini': 'identity={identity}\nname={name}\nnamed=1\nselected=0\nconsent=1\nserver={server}\n'}
+NOWHERE = {'network.ini': 'identity={identity}\nname={name}\nnamed=1\nselected=0\nconsent=1\nserver={nowhere}\n'}
 HOME = '--scene home --run-depth 7 --seed 3 --dev quiet'
 # (Lan's HP's arrival words paged, then onto the gate: its question)
 ARRIVE = [
@@ -22,7 +20,7 @@ ARRIVE = [
 ]
 
 MANY = {
-    'yes-and-home': dict(START=HOME, SERVER=True, FILES=ASKED, STEPS=ARRIVE + [
+    'yes-and-home': dict(NEEDS=online.NEEDS, START=HOME, SERVER=True, FILES=ASKED, STEPS=ARRIVE + [
         ('expect', 'visit=home'),
         *online.yes(),
         *online.soon('visit=square', '', 900),
@@ -37,14 +35,14 @@ MANY = {
         ('expect', 'visits=1'),
         ('same', 'hp zenny bugfrags spares place'),
     ]),
-    'no-stays-home': dict(START=HOME, SERVER=True, FILES=ASKED, STEPS=ARRIVE + [
+    'no-stays-home': dict(NEEDS=online.NEEDS, START=HOME, SERVER=True, FILES=ASKED, STEPS=ARRIVE + [
         ('repeat', 'press A; wait 10', 'chat=closed'),   # No
         ('do', 'wait 120'),
         ('expect', 'visit=home'),
         ('expect', 'visits=0'),
         ('same', 'hp zenny bugfrags spares place'),
     ]),
-    'no-server': dict(START=HOME, FILES=NOWHERE, STEPS=ARRIVE + [
+    'no-server': dict(NEEDS=online.NEEDS, START=HOME, FILES=NOWHERE, STEPS=ARRIVE + [
         *online.yes(),
         ('until', 'visitended=unreachable', 1800),
         ('expect', 'visit=home'),
@@ -53,7 +51,7 @@ MANY = {
         ('repeat', 'mash A 60; wait 30', 'chat=closed'),
         ('same', 'hp zenny bugfrags spares place'),
     ]),
-    'maintenance': dict(START=HOME, SERVER=dict(settings=dict(maintenance='until 14:00 UTC')), FILES=ASKED, STEPS=ARRIVE + [
+    'maintenance': dict(NEEDS=online.NEEDS, START=HOME, SERVER=dict(settings=dict(maintenance='until 14:00 UTC')), FILES=ASKED, STEPS=ARRIVE + [
         *online.yes(),
         ('until', 'visitended=maintenance', 1800),
         ('expect', 'visit=home'),
@@ -62,8 +60,8 @@ MANY = {
         ('same', 'hp zenny bugfrags spares place'),
     ]),
     # (a Square of one place: the second player is turned away)
-    'square-full': dict(START=online.HOME, SERVER=dict(settings=dict(capacity=1, player_cap=1)), GAMES={'beta': online.HOME},
-                        FILES={'netpass.ini': online.SEEN_SQUARE}, STEPS=online.course(
+    'square-full': dict(NEEDS=online.NEEDS, START=online.HOME, SERVER=dict(settings=dict(capacity=1, player_cap=1)), GAMES={'beta': online.HOME},
+                        STEPS=online.course(
         online.into_square(),
         online.paged('beta'),
         ('@beta', 'keep', 'hp zenny bugfrags spares place'),

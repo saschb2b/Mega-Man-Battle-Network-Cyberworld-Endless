@@ -41,8 +41,7 @@ typedef struct {
  * battle's id), my latency in ms (clamped: since v31 the round trip with
  * its jitter, the window apart), a team challenge's format (v15; 0 else),
  * my rollback window (v31, clamped); its size, 0 where refused. Every
- * battle is by full rules (protocol v9: no rules byte); the server refuses
- * a game without the NetPass's Arena stamp, NOTICE 28 */
+ * battle is by full rules (protocol v9: no rules byte). */
 size_t arena_wire_action(uint8_t out[ONLINE_ARENA_BYTES], unsigned action, uint32_t ref, uint32_t latency_ms, unsigned form,
 	unsigned window);
 bool arena_wire_state(const uint8_t *data, size_t size, ArenaWireState *out);

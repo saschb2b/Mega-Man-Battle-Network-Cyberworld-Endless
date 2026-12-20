@@ -24,17 +24,13 @@ Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) besid
 
 Through the gate in Lan's HP, where every run begins and where MegaMan comes home after each act. Step on it and say yes: the run is saved right there, and MegaMan logs in to a plaza on a server where up to eight players a channel meet. They talk in emotes and phrases from fixed lists (there is no free text), trade spare chips, fight NetBattles and dive the week's DeepNet. R, or the pad you came by, takes you home to the gate with the run as you left it. Nothing there makes a run stronger: the one thing that comes home is a chip you traded. [[Net_Square]] goes through the plaza.
 
-## What is the NetPass?
-
-What your games open online, as four stamps. **Square** is everyone's: walking, phrases and emotes, cards, the board and reading the trade offers. **Arena**, **Trade** and **DeepNet** need every game this version supports online: BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon, all USA. It is a key item in the PET, and it shows at the gate before you go. [[NetPass]] says what each stamp opens.
-
 ## How do NetBattles work?
 
-**Battle** on another player's card asks him for a practice NetBattle where both passes hold the Arena stamp. You fight with your MegaMen as they are, nothing is won or lost, and anyone else with the stamp can watch from the stands. It runs with rollback: each game plays on at once, guessing the other player's buttons, and rewinds the frames it guessed wrong. Two players who team up can fight another team, one by one or side by side. The New 3DS has no NetBattles, and the PSP no online play. [[NetBattles]] has the rules and the team battles.
+**Battle** on another player's card asks him for a practice NetBattle when both devices support it. You fight with your MegaMen as they are, nothing is won or lost, and others on supported devices can watch from the stands. It runs with rollback: each game plays on at once, guessing the other player's buttons, and rewinds the frames it guessed wrong. Two players who team up can fight another team, one by one or side by side. The New 3DS has no NetBattles, and the PSP no online play. [[NetBattles]] has the rules and the team battles.
 
 ## What is the week's DeepNet?
 
-A net for the week, the same for everyone on a server: every Monday at 00:00 UTC each server opens a new one. The portal in the welcome plaza takes a pass with the DeepNet stamp straight onto its first layer, from the same start for all: the short net, the Standard folder, threat 0, no helpers and nothing your runs unlocked. Divers who stand near each other fight as a crew of up to four. Your own run waits in its save, your best depth goes on the board, and a dive unlocks nothing. [[DeepNet]] has the rest.
+A net for the week, the same for everyone on a server: every Monday at 00:00 UTC each server opens a new one. The portal in the welcome plaza takes you straight onto its first layer, from the same start for all: the short net, the Standard folder, threat 0, no helpers and nothing your runs unlocked. Divers who stand near each other fight as a crew of up to four. Your own run waits in its save, your best depth goes on the board, and a dive unlocks nothing. [[DeepNet]] has the rest.
 
 ## What does a server keep?
 

@@ -7,6 +7,6 @@ page: Net_Square
 Places | 場所
   Net_Square, Trade_Central
 Play | 遊び
-  NetPass, NetBattles, DeepNet, Emotes
+  NetBattles, DeepNet, Emotes
 Servers | サーバー
   Servers, Hosting_a_server

@@ -329,14 +329,6 @@ All of it: [The NaviCust](../game/navicust.md).
 | --- | --- |
 | Online: the Net Square (`#online-the-net-square`) | [Online: the Net Square](../online/overview.md) |
 | The design (`#the-design`) | [Online: the Net Square](../online/overview.md#the-design) |
-| The NetPass (`#the-netpass`) | [The NetPass](../online/netpass.md) |
-| Why (`#why`) | [The NetPass](../online/netpass.md#why) |
-| The stamps (`#the-stamps`) | [The NetPass](../online/netpass.md#the-stamps) |
-| The pass (`#the-pass`) | [The NetPass](../online/netpass.md#the-pass) |
-| What characters say (`#what-characters-say`) | [The NetPass](../online/netpass.md#what-characters-say) |
-| The stamp moment (`#the-stamp-moment`) | [The NetPass](../online/netpass.md#the-stamp-moment) |
-| Every system, and the New 3DS (`#every-system-and-the-new-3ds`) | [The NetPass](../online/netpass.md#every-system-and-the-new-3ds) |
-| On the wire (`#on-the-wire`) | [The NetPass](../online/netpass.md#on-the-wire) |
 | Where things are (`#where-things-are`) | [Where things are](../online/where-things-are.md) |
 | A visit (`#a-visit`) | [A visit](../online/square/overview.md) |
 | A dropped link (`#a-dropped-link`) | [A dropped link](../online/square/dropped-link.md) |
@@ -683,7 +675,7 @@ Its table, a row each, split by subsystem; its opening into [ROM data](../rom/ov
 | The second screen's contexts | [The PET and the second screen](../rom/pet-and-second-screen.md) |
 | The second screen's Library | [The PET and the second screen](../rom/pet-and-second-screen.md) |
 | The second screen's E-Mail | [The PET and the second screen](../rom/pet-and-second-screen.md) |
-| The KeyItem screen's cursor, for the NetPass | [The PET and the second screen](../rom/pet-and-second-screen.md) |
+| The KeyItem screen's cursor | [The PET and the second screen](../rom/pet-and-second-screen.md) |
 | Dev tools | [The game's structures, boot and events](../rom/game-state.md) |
 | The super bosses | [BN6's battles](../rom/battle.md) |
 | Net Square name tags | [Online: the Square, the Arena and the link battle](../rom/online.md) |

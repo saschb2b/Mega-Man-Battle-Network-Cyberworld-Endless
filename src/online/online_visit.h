@@ -26,7 +26,7 @@ typedef enum {
 	VISIT_END_CANCELLED,     /* B while connecting */
 	VISIT_END_UNREACHABLE,   /* no connection to the server */
 	VISIT_END_VERSION,       /* the server runs another version of the game */
-	VISIT_END_ROM,           /* ... or wants another BN6 */
+	VISIT_END_ROM,           /* ... or expects different game data */
 	VISIT_END_NAME,          /* the server refused the name */
 	VISIT_END_FULL,          /* every channel full */
 	VISIT_END_BARRED,        /* banned, or not on the server's allowlist */
@@ -110,7 +110,7 @@ const OnlineLoadout *online_visit_loadout(void);
  * trade has changed him (square_pet.h): the next NetBattle's MegaMan, and
  * his card to the others */
 void online_visit_carried_again(void);
-/* In the Square on its own map and screens: away, and BN6's PET not up there (the second screen's pass) */
+/* In the Square on its own map and screens: away, and BN6's PET not up there (the second screen shows emotes) */
 bool online_visit_square(void);
 /* The name this game goes by in the Square (the visit's) */
 const char *online_visit_name(void);

@@ -50,7 +50,6 @@ class Player:
     social_time: float = dataclasses.field(default_factory=time.monotonic)
     profile_time: float = 0
     offer_time: float = -1e9  # the board's last post, monotonic
-    roms: int = 0             # protocol.json's roms_bn5 and roms_bn4 bits: the ROMs the game has besides BN6's (protocol.full_set); roms_one_extra where its system reads one at most (v18, protocol.pass_full)
     round_trip: int = 0       # its round trip to here in ms as its PING says it (v13), 0 unknown: its link's bars
     refused: bool = False     # sent away (a refusal, a moderator, replaced): no place held (holds.py)
     resumed: bool = False     # a place held taken back by this session (holds.py)
@@ -274,7 +273,7 @@ class Server:
                 finally:
                     self.connections.discard(task)
 
-    def join(self, writer, name, key, requested, roms=0, resume=False, no_arena=False):
+    def join(self, writer, name, key, requested, resume=False, no_arena=False):
         if self.maintenance:
             raise protocol.ProtocolError(self.maintenance, protocol.SPEC["error_maintenance"])
         identity = self.store.identity(key)
@@ -297,7 +296,7 @@ class Server:
         channel = prior if old and resume and prior else self.choose_channel(requested or prior, old.id if old else 0)
         if not channel or len(self.players) - bool(old) >= self.player_cap:
             raise protocol.ProtocolError("Square or channel is full", 7)
-        player = Player(self.next_id, name, writer, identity, channel, roms=roms, resumed=bool(old and resume),
+        player = Player(self.next_id, name, writer, identity, channel, resumed=bool(old and resume),
                         no_arena=no_arena)
         if not player.resumed:
             self.next_id = self.next_id % 0xffffffff + 1
@@ -320,8 +319,8 @@ class Server:
         # (a place taken back is the same visit: its "resume", holds.py, neither
         # a join nor one of the day's joins)
         if not player.resumed:
-            self.daily.join(identity, len(self.players), protocol.full_set(roms))
-            self.event("join", id=player.id, identity=identity.hex(), name=name, channel=channel, roms=roms, players=len(self.players))
+            self.daily.join(identity, len(self.players))
+            self.event("join", id=player.id, identity=identity.hex(), name=name, channel=channel, players=len(self.players))
         return player
 
     def drop(self, player, exc, close_code=1008):
@@ -459,26 +458,6 @@ class Server:
 
     async def notice(self, player, code, text):
         await websocket.send(player.writer, struct.pack("!BH", protocol.SPEC["notice"], code) + text.encode("ascii")[:96])
-
-    async def without_pass(self, player, *others, rule=protocol.full_set):
-        """Whether the asker or a player his message aims at lacks the pass
-        `rule` asks, the asker told with NOTICE notice_pass: the Arena, the
-        stands and the week's posts need the full set (protocol.full_set),
-        Trade Central a full pass (protocol.pass_full, v18: on a system of
-        one extra ROM at most, one game beside BN6's), the Square neither."""
-        if all(rule(p.roms) for p in (player, *others)):
-            return False
-        await self.notice(player, protocol.SPEC["notice_pass"], "That needs the full NetPass")
-        return True
-
-    async def off_ground(self, player, other, *chips):
-        """Whether a chip of a trade is outside the common ground of its two
-        games (v18: one of a game either lacks the ROM of, protocol.holds),
-        the asker told with NOTICE notice_ground."""
-        if all(protocol.holds(p.roms, chip[0]) for p in (player, other) for chip in chips):
-            return False
-        await self.notice(player, protocol.SPEC["notice_ground"], "Not a chip both PETs hold")
-        return True
 
     async def switch_channel(self, player, requested):
         if player.id in self.dive.of:
@@ -656,8 +635,8 @@ class Server:
             by_channel = {}
             for p in self.players.values():
                 if p.id not in hidden:
-                    peer_flags = protocol.peer_byte(busy_by_id[p.id], p.round_trip) | self.dive.peer_bits(p.id)
-                    packed = protocol.PEER.pack(p.id, p.identity, *p.position, p.name.encode(), p.roms | peer_flags, p.look)
+                    flags = protocol.peer_byte(p, busy_by_id[p.id]) | self.dive.peer_bits(p.id)
+                    packed = protocol.PEER.pack(p.id, p.identity, *p.position, p.name.encode(), flags, p.look)
                     by_channel.setdefault(p.channel, []).append((p.id, packed))
             for player in list(self.players.values()):
                 if player.writer.is_closing():
@@ -689,8 +668,3 @@ class Server:
         if self.teams.busy(player_id) or self.parties.fighting(player_id):
             return spec["busy_battle"]
         return spec["busy_trade"] if player_id in self.trades.of else 0
-
-    def peer_flags(self):
-        """Each player's SNAPSHOT bits beside his ROMs: busy and his link's bars"""
-        return {p.id: protocol.peer_byte(self.busy_with(p.id), p.round_trip) | self.dive.peer_bits(p.id)
-                for p in self.players.values()}

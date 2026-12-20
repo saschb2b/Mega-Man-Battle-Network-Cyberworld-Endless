@@ -37,11 +37,9 @@ virus families come as the acts' signatures and their partners
 ([Encounter groups](../game/progression/encounter-groups.md)); nine of
 its Navis guard its areas in half the runs
 ([BN4's Navis as guardians](../game/bosses/bn4-navis.md)) and twelve enter
-[the tournament](../game/tournament.md); 84 of its chips play and 17 of
-its 19 Program Advances form, 101 of the registry's 193 rows
-([BN4's chips in a run](bn4-chips.md)), while its dark chips reach no
-run; the Jukebox plays its 34 songs (Its music); and it is in the
-NetPass's full set ([The NetPass](../online/netpass.md), protocol v17).
+[the tournament](../game/tournament.md). Its chips and Program Advances
+are listed in [BN4's chips in a run](bn4-chips.md). The Jukebox plays
+its 34 songs. Either US edition satisfies the required BN4 slot.
 Still BN6's on its areas: the random battles' records and the
 bystanders. Its Souls are mapped and not given
 ([BN4's Souls on BN6's proxy form](bn4-souls.md)).

@@ -6,6 +6,7 @@
 
 #include <SDL.h>
 
+#include "arena_pair.h"
 #include "online_browser.h"
 #include "online_socket.h"
 #include "online_udp.h"
@@ -113,17 +114,9 @@ static uint32_t retry_wait(unsigned tries) {
 	return wait < RETRY_MOST_MS ? wait : RETRY_MOST_MS;
 }
 
-/* HELLO as a resume: the channel MegaMan stood in, the resume bit set, so
- * the server gives back the place it held (protocol v10) */
-/* (no_arena: a dive's party fights on one field, the party's core, where
- * the system runs one beside its own (party_core.h); the New 3DS, whose
- * Arena's cores do not fit a frame, and the PSP, whose core is gpSP's,
- * fight linked: docs/online/shared-dive.md) */
-#if defined(__3DS__) || defined(__PSP__)
-#define HELLO_ARENA ONLINE_HELLO_NO_ARENA
-#else
-#define HELLO_ARENA 0
-#endif
+/* Report the same device limit used by the Battle and Watch menus,
+ * including when taking back a place after a dropped connection. */
+#define HELLO_ARENA (CW_ARENA ? 0 : ONLINE_HELLO_NO_ARENA)
 
 static void hello_resume(uint16_t channel) {
 	online_put16(transport.hello + HELLO_CHANNEL, (uint16_t)(channel | ONLINE_HELLO_RESUME | HELLO_ARENA));
@@ -149,10 +142,6 @@ static void sha1_bytes(const char *hex, uint8_t *out) {
 	}
 }
 
-uint8_t online_transport_roms(void) {
-	return (uint8_t)((XR[XROM_BN5_DS_US].data ? ONLINE_ROMS_BN5 : 0) | (XR[XROM_BN4_RED_SUN_US].data ? ONLINE_ROMS_BN4 : 0));
-}
-
 /* PING: the clock the server echoes, and (v13) the round trip measured so
  * far, for the Square's link bars over this MegaMan on the others' screens */
 static void ping(uint8_t out[ONLINE_PING_BYTES], uint32_t now, uint32_t round_trip) {
@@ -162,11 +151,11 @@ static void ping(uint8_t out[ONLINE_PING_BYTES], uint32_t now, uint32_t round_tr
 	online_put16(out + 5, (uint16_t)(round_trip < 1u ? 1u : round_trip < 0xFFFFu ? round_trip : 0xFFFFu));
 }
 
-/* HELLO (shared/online/README.md): BN6's identity, and BN5's and BN4's
- * where their ROMs are read (zeros where not; BN4's from v17), the
- * server's to check and to tell the others */
+/* Send the actual edition of all three validated cartridges on every connection. */
 static bool build_hello(const char *name, const uint8_t identity[ONLINE_IDENTITY_BYTES]) {
-	if (!R.layout || !R.layout->code || !R.layout->sha1 || !online_wire_name(name)) return false;
+	if (roms_missing() || !online_wire_name(name)) return false;
+	const XRom *bn5 = &XR[XROM_BN5_DS_US], *bn4 = &XR[XROM_BN4_RED_SUN_US];
+	if (!R.layout || !bn5->layout || !bn4->layout) return false;
 	uint8_t *out = transport.hello;
 	memset(out, 0, sizeof transport.hello);
 	out[0] = ONLINE_HELLO;
@@ -175,15 +164,10 @@ static bool build_hello(const char *name, const uint8_t identity[ONLINE_IDENTITY
 	online_put32(out + 5, SQUARE_HASH);
 	memcpy(out + 9, R.layout->code, 4);
 	sha1_bytes(R.layout->sha1, out + 13);
-	const XRom *bn5 = &XR[XROM_BN5_DS_US], *bn4 = &XR[XROM_BN4_RED_SUN_US];
-	if (online_transport_roms() & ONLINE_ROMS_BN5) {
-		memcpy(out + 33, bn5->layout->code, 4);
-		sha1_bytes(bn5->layout->sha1, out + 37);
-	}
-	if (online_transport_roms() & ONLINE_ROMS_BN4) {
-		memcpy(out + 57, bn4->layout->code, 4);
-		sha1_bytes(bn4->layout->sha1, out + 61);
-	}
+	memcpy(out + 33, bn5->layout->code, 4);
+	sha1_bytes(bn5->layout->sha1, out + 37);
+	memcpy(out + 57, bn4->layout->code, 4);
+	sha1_bytes(bn4->layout->sha1, out + 61);
 	size_t length = strlen(name);
 	memcpy(out + HELLO_KEY, identity, ONLINE_IDENTITY_BYTES);
 	online_put16(out + HELLO_CHANNEL, HELLO_ARENA);

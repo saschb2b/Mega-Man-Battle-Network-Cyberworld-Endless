@@ -44,7 +44,6 @@ BN6_ONLY = ()
 
 # ---- the footage: games in a Square of their own, at once ----
 
-STAMPED = {'netpass.ini': 'stamps=4\n'}
 
 
 # its video on YouTube (docs/project/youtube.md): the news its title leads with, and its thumbnail in the
@@ -102,7 +101,7 @@ def square_game(i):
     v.at(34 + 0.12 * i, '0:emote 5,')         # (... and bow in step)
     v.at(39)
     first = v.frame(2.5) if name in ('kei', 'mira') else v.frame(27) if name in ('dex', 'nova') else None
-    return dict(name=name, operator=name.capitalize(), delay=0.5 * i, script=v.s, files=STAMPED,
+    return dict(name=name, operator=name.capitalize(), delay=0.5 * i, script=v.s,
                 first=first, last=v.t, frames=v.t + 1)
 
 

@@ -231,7 +231,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   the spares list, the controls screen's keys, SAVES' saves. Its chip as
   the Library's card (the spares list, the chip trade, the chip come
   marked by EQUIP's corners); the song playing, the statistics' words,
-  the reconnect wait and the NetPass's card, stamps and tray in
+  and the reconnect wait in
   SubChip's flat panel; Trade's Deal and No deal, SAVES' comparison's and
   result's and the gate's buttons as pills, the one under the cursor as RUN!; the gate's
   field a slot. The second screen's body stays one window: it is that
@@ -312,8 +312,6 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   chosen as NaviCust's quit opens.
 - No A or B hints: the Jukebox, Options, the statistics question, Trade
   Central's two screens and the emote strip show none.
-- In the Net Square the PET shows the NetPass shortcut by the status strip.
-  See [The PET in the Square](../online/square/pet.md).
 - In a run the PET's start menu is ours ([The PET's start menu](../game/pet-menu.md)):
   BN6's own menu laid out again as one grid of two columns over the field
   darkened as BN6 darkens it, with a gold circuit icon (the buttons from its label
@@ -438,7 +436,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   setting's effect where it is chosen).
 - Each screen fades up from black as it opens (`look_fade_in`), and the
   arrow steps as KeyItem's (`look_cursor`): the Jukebox, Options and its
-  pages, the statistics question, Trade Central, the NetPass. They
+  pages, the statistics question, Trade Central. They
   close at once; BN6's fade out is not done yet.
 - START opens Trade Central's SORT pop-up, as the folder editor's: the
   keys in a small window, A sorts, B leaves it.

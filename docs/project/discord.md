@@ -198,7 +198,7 @@ time Discord shows each reader in his own), last week's top three "as
 reported" with layer and minutes as the mark to beat, this week's Board
 as open to take ("the board is open -> nobody has posted yet, first dive
 leads"), the way there (the gate in Lan's HP, the portal by the Board,
-the full NetPass a dive needs) and an invitation to show a dive's picture
+the same layers for everyone) and an invitation to show a dive's picture
 in the post's thread. It is plain text in the owner's voice, lowercase,
 with "->", no embed and no picture. With two entries it says "top two",
 with one "last week's best", and with none it says nothing of last week:

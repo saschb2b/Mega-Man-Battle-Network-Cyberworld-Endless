@@ -1,7 +1,7 @@
 ---
 type: Overview
 title: "Online: the Net Square"
-description: "The online folder (epic #120): the Net Square on a server, reached from a gate in Lan's HP, giving variety never power, with the NetPass, Trade Central, the week's net, the Arena and the wire."
+description: "The online folder (epic #120): the Net Square on a server, reached from a gate in Lan's HP, giving variety never power, with Trade Central, the week's net, the Arena and the wire."
 tags: [online]
 generated: { by: claude-code/unrecorded, at: 2026-10-20T21:21:53Z }
 ---
@@ -12,8 +12,7 @@ generated: { by: claude-code/unrecorded, at: 2026-10-20T21:21:53Z }
 puts other players' MegaMen beside the run: a **Net Square** of its own on
 a server, reached from a gate in Lan's HP, where MegaMen meet, say a
 phrase, read each other's cards, trade a spare chip at Trade Central and
-fight a Practice NetBattle of BN6's own (those two with the NetPass's
-full set of ROMs, below). The players' side is in
+fight a Practice NetBattle on supported devices. The players' side is in
 [Online: the Net Square](../GUIDE.md#online-the-net-square), the gate's piece of the home
 in [11. The Net Square's gate](../world/home/square-gate.md); this page is how it is
 built and what has been shown of it. The Arena has its own,
@@ -45,7 +44,6 @@ Warframe's Orbiter, with BN6's own chat boxes for every question.
 
 ## Contents
 
-- [The NetPass](netpass.md)
 - [Where things are](where-things-are.md)
 - [A visit](square/overview.md)
 - [Trade Central](trade-central.md)

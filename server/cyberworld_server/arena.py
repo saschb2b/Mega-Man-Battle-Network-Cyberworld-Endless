@@ -4,11 +4,7 @@ Each game runs both players' linked BN6 cores itself; the server pairs
 the two, chooses which is the cable's first side and the input delay from
 their latencies, and relays their loadouts, keys by frame and state hashes
 to each other. It never sees a battle: the games compare their hashes.
-Every battle is by full rules, between two games with the full set
-(protocol v9, protocol.full_set): a challenge from or to a game without
-it, or an answer from one, is refused with NOTICE notice_pass; a system of
-one extra ROM (v18, protocol.pass_full) among them, whose game builds
-other installs than a full set's.
+All NetBattles use the same rules. Both systems must support the Arena.
 
 A Team NetBattle (protocol v12, teams.py) is a relay of these battles: a
 challenge between players of two teams is a team challenge, whose Yes
@@ -246,11 +242,8 @@ class Arena:
         if player.id in self.server.dive.of:
             await self.server.notice(player, protocol.SPEC["notice_dive_in"], "Not on a dive")
             return
-        if not self.server.arena_on:
-            await self.server.notice(player, 18, "The Arena is closed on this server")
-            return
-        # (a leave or an over only ends a battle: never refused)
-        if action in (CHALLENGE, ACCEPT) and await self.server.without_pass(player):
+        if not self.server.arena_on or (player.no_arena and action in (CHALLENGE, ACCEPT)):
+            await self.server.notice(player, 18, "The Arena is unavailable")
             return
         if action == CHALLENGE:
             await self.challenge(player, ref, latency, form, window)
@@ -301,7 +294,8 @@ class Arena:
         if not target or target.id == player.id or target.channel != player.channel:
             await self.server.notice(player, 17, "That Navi is no longer here")
             return
-        if await self.server.without_pass(player, target):
+        if target.no_arena:
+            await self.server.notice(player, 18, "That Navi cannot enter the Arena")
             return
         teams = self.server.teams
         teamed = teams.challenge(player.id, target.id)

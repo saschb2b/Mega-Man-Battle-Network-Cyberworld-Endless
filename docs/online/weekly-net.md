@@ -16,18 +16,10 @@ they say they got. The owner approved the proposal on 19 October 2026
 likes, depths posted as "reported") and decided one thing while it was
 built: **a dive keeps a save slot of its own**, so the run in progress
 is never touched, and the player goes back to it when the dive ends.
-Diving takes the NetPass's DeepNet stamp (above); the Board's ranking
-reads on every game. Every diver has every game of the set, BN5's ROM
-and BN4's, so what a seed makes by the ROMs read (the areas `run_dress`
-dresses in BN5's and BN4's, their guardians, the encounter groups'
-families, the chips found) is the same on every dive. That is why a
-system that reads one extra ROM at most (the New 3DS until 0.24.0) holds
-no DeepNet stamp though its pass is full and trades
-([A system with room for one game](netpass.md#a-system-with-room-for-one-game)); a 3DS that reads both dives as everyone does, a linked fighter in a party's battles ([The shared dive](shared-dive.md)).
+Every diver loads all three ROMs. A shared seed draws from the same
+areas, guardians, encounters and chips. A New 3DS can dive and join a
+party as a linked fighter ([The shared dive](shared-dive.md)).
 
-A proposal to dive it together, every diver on the seed seen live and the
-guardians fought by parties of up to four, is [The shared dive](shared-dive.md)
-(15 November 2026, unbuilt).
 
 ## Its design
 
@@ -188,9 +180,8 @@ either, since a layer is still a claim.
   its CONTINUE is an unfinished dive's, else the normal run's.
 - **The portal** (`src/online/square_week.c`, words in
   `square_week_words.c`; the greeter Mr.Prog's place and words until 15
-  November 2026, [The shared dive](shared-dive.md)): BN5's dark hole, or
-  BN6's exit pad where BN5's ROM is not read, spoken to as the greeter
-  was, with no mugshot. To a pass with the DeepNet stamp it says the
+  November 2026, [The shared dive](shared-dive.md)) uses BN5's dark
+  hole. Its question has no mugshot. It gives the
   week's post: the net shifted, this week's deep net open, its dates, every Navi
   dives the same net, and "DIVE IN NOW?" (Yes/No, the cursor on No). With
   an unfinished dive of this week, "YOUR DIVE INTO THE DEEP NET ISN'T
@@ -201,8 +192,6 @@ either, since a layer is still a claim.
   home's `0x1493` beside it for Start over); the visit ends
   (`VISIT_END_DIVE`) without the gate's resume, and the dive begins or
   goes on. The normal run's gate checkpoint stays as the gate wrote it.
-  A game without the stamp is offered no dive, and the server refuses its
-  WEEK_POST (NOTICE 28).
 - **The post**: a dive's end (`weekly_ended`, after the run's records
   and saves are done in its slot) keeps its layer, act, won, minutes and
   hash, the better of two of the same week. The next visit sends it as

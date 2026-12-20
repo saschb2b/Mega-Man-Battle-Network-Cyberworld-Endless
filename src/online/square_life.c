@@ -13,7 +13,6 @@
 #include "dive_pack.h"
 #include "emu.h"
 #include "netmap.h"
-#include "netpass.h"
 #include "npc.h"
 #include "online_board.h"
 #include "online_stands.h"
@@ -445,7 +444,6 @@ static void facts(SquareFacts *f) {
 	f->won = b->won;
 	f->lost = b->lost;
 	f->arena = square_arena_offered();
-	f->stamp = netpass_has(STAMP_ARENA);
 	f->parade = L.parading;
 	f->battle_on = square_watch_live();
 	f->turn = L.turn;

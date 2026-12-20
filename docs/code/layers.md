@@ -238,7 +238,7 @@ each around, and the count what it would take off the list.
 | The run asking the emulator what is installed: `xvirus.h` (3), `xvirus_bn4.h` (2), `soulkinds.h`, `xfields.h` | 7 | A table in `core.data` the installers fill, as the chip registry already is |
 | The installers using `audio`'s song installer: `xsong.h` in seven of `emu`'s files | 7 | `xsong.*` writes the game's song table: it is the emulator's, and moves there |
 | The emulator's installers reading `layer`'s `xnavi.h` | 7 | The other games' Navis' table is data: its header to `core.data` |
-| The director opening the Square: `online_visit.h` (3), `netpass_screen.h`, `network_prefs.h`, `online_field.h`, `square_pet.h` | 7 | The one that is genuinely upward: `online` registers its gate and screens with a small table the director owns |
+| The director opening the Square: `online_visit.h` (3), `network_prefs.h`, `online_field.h`, `square_pet.h` | 6 | The one that is genuinely upward: `online` registers its gate and screens with a small table the director owns |
 | `layer` reading the director's numbers and names: `powers.h` (2), `darkchips.h`, `liberation_board.h`, `reward_pick.h`, `souls.h` | 6 | Names and prices are the run's: the crosses' names and `DARK_PRICE` to `core`, the reward's kinds to `layer` |
 | The run reading `layer`: `guardians.h` (2), `xguardian.h` (2); `text.h` in `chips.c` | 5 | The guardians' table is the run's data; the game's text encoding is a format |
 | The statistics looking up: `guardians.h`, `powers.h`, `online_visit.h`, `pet_panel.h`; the run calling it (`meta.c`) | 5 | Names handed in with the event; the run's start reported by the director, which starts it |
