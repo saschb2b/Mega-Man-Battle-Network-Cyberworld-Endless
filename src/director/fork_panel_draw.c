@@ -199,11 +199,12 @@ static void here(int x, int y) {
  * heavy and red, one down a dark way Nebula's purple and breaking up. The
  * wave describes the signal without giving away a name. */
 #define BEAST_INK rgba(255, 90, 66, 255)
-static void wave_row(int x, int y, int kind, int phase, int amp) {
+static void wave_row(int x, int y, int kind, int phase, int amp, int alpha) {
 	static const int8_t quick[16] = { 0, 2, 5, 3, -1, -5, -3, 0, 1, 4, 2, -2, -4, -1, 0, 0 };
 	static const int8_t heavy[16] = { 0, 0, 1, 3, 6, 7, 6, 3, 0, -3, -6, -7, -6, -3, -1, 0 };
 	const int8_t *w = kind == SIGNAL_BEAST ? heavy : quick;
 	SDL_Color c = kind == SIGNAL_BEAST ? BEAST_INK : kind == SIGNAL_DARK ? MARK : PLATE_HI;
+	c.a = (Uint8)alpha;
 	int prev = w[phase & 15] * amp / 7;
 	for (int i = 0; i < 14; ++i) {
 		int v = w[(phase + i + 1) & 15] * amp / 7, lo = v < prev ? v : prev, hi = v < prev ? prev : v;
@@ -213,16 +214,18 @@ static void wave_row(int x, int y, int kind, int phase, int amp) {
 	}
 }
 
-void fork_panel_wave(int x, int y, int phase, int amp) {
-	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
-	wave_row(x, y, SIGNAL_NAVI, phase, amp);
+void fork_panel_wave(int x, int y, int phase, int amp, int alpha) {
+	SDL_Color base = LOOK_NAVY_LO;
+	base.a = (Uint8)alpha;
+	fill_rect(x - 7, y, 14, 1, base);
+	wave_row(x, y, SIGNAL_NAVI, phase, amp, alpha);
 }
 
 static void signal_wave(int x, int y, int kind, int offset) {
 	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
 	/* (the Cybeast's swells and sinks, a breath) */
 	int breath = FK.t / 10 % 8;
-	wave_row(x, y, kind, offset + FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6);
+	wave_row(x, y, kind, offset + FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6, 255);
 }
 
 /* the guardian's place, 18 x 18 round (x, y): STATUS's slot with his Navi
