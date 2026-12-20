@@ -271,24 +271,15 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   turns, codes orange 239, 148, 0, a count in a navy cell under each),
   on the card where the Library's words stand. A and B unnamed; the
   orange arrow on the window's edge.
-- The ROUTE screen ([the ways on](../game/ways-on.md)) is where the run
-  forks at a pink pad, BN6's own choice of a destination being its chat
-  box's names alone ("Where to?"): the ways in the window across the
-  screen, a row each in a list's letters and laid out alike (the orange
-  arrow, the kind's shape, the name; at the row's right end its price in
-  the cursor's gold, gold nowhere else; under the name what it holds or
-  pays), the arrow still and faded while an A would take nothing; at the
-  foot STATUS's slot with the route as BN4 draws a bracket (plates in
-  STATUS's pill colours joined by square traces, a kind's shape on each,
-  the guardian in a slot of his own, his Navi chip's icon or "?", the
-  cursor's way in the cursor's gold and EQUIP's orange corners round the
-  guardian it leads to), and beside it the NAVIGATOR box with MegaMan's
-  read of that row, his HP on its tag as KeyItem's box carries KEYITEM. In Lan's HP its second page takes
-  the band over with its own name, GO BACK. Beside the title a green
-  arrow leads to the other page's name. A and B unnamed. Its first build set a row's facts
-  in the small capitals, three lines and a pill: the capitals are BN6's
-  for labels, and a row of them was hard to read (the owner, and three
-  rounds of review by players of other run-based games).
+- The [ROUTE screen](../game/ways-on.md) holds a row per way on the
+  pink pad. Its title stays clear. NEXT ACT and REVISIT AREAS appear
+  when there is a second page. The inactive tab shows its mapped key.
+  The dark selection, gold plate and orange arrow move together. The
+  name and price share a line, with the stops below where they fit.
+  STATUS's slot at the foot shows the bracket. Its gold trace follows
+  the selected way to the guardian or a revisit. EQUIP's corners
+  mark its destination. The NAVIGATOR strip carries the page marks
+  and HP above MegaMan's read. A and B go unnamed.
 - The Battle Lab's builder ([the Battle Lab](../game/battle-lab.md), The
   builder's screen) is Options' kin laid over BN6's own battle, held
   still with its field up: the field, the foes and MegaMan are the

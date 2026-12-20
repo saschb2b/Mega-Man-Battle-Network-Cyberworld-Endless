@@ -4,8 +4,8 @@
  * laid out alike in a list's letters: its kind's shape and its name, at
  * the row's right end its price in the cursor's gold or its guardian (NEW
  * for one not met, as E-Mail marks a mail), and under the name what it
- * holds or pays; at the foot STATUS's slot with the route from HERE to
- * the guardian, each way's kind its shape, the way under the cursor
+ * holds or pays; at the foot STATUS's slot with the act's layers to the
+ * guardian's diamond, each way's kind its shape, the way under the cursor
  * in the cursor's orange and thicker (an alternative beside the layer it
  * stands in for, a way back a loop home), and beside it the NAVIGATOR box
  * with MegaMan's read of that row, a box of his words at a time, his HP
@@ -82,9 +82,9 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 		fill_rect(x - 3, y - 1, 7, 3, c);
 		break;
 	case WAY_BACK:
-		/* (a way back: an arrow to the left) */
-		for (int r = 0; r < 4; ++r) fill_rect(x - 3 + r, y - r, 1, 2 * r + 1, c);
-		fill_rect(x, y - 1, 4, 3, c);
+		/* (a way back: an arrowhead to the left) */
+		for (int r = 0; r < 4; ++r) { fill_rect(x - 3 + r, y - r, 2, 1, c); fill_rect(x - 3 + r, y + r, 2, 1, c); }
+		fill_rect(x - 2, y - 1, 6, 3, c);
 		break;
 	case WAY_MISSED:
 		/* (not found: a frame's corners, nothing between them) */
@@ -148,56 +148,26 @@ static void trace_in(int x0, int y0, int x1, int y1, const Ink *k, int gap) {
 	}
 }
 
-/* Draw the selected path last, gold and one pixel wider. */
+/* a way's ink: the cursor's gold and a pixel wider under the cursor, else its kind's */
 static Ink way_ink(int kind, bool on) {
 	if (on) return (Ink){ TRACE_ON, TRACE_ON_LO, 3 };
-	if (FK.go || WAY_SHUT(kind)) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
+	/* (a way taken: the others go dim) */
+	if (FK.go) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
 	if (kind == WAY_SPECIAL) return (Ink){ ROUTE_INK, ROUTE_INK_LO, 2 };
+	if (WAY_SHUT(kind)) return (Ink){ SHUT_INK, LOOK_NAVY_LO, 2 };
 	return (Ink){ TRACE_OFF, TRACE_OFF_LO, 2 };
 }
 
-/* A path belongs to this drawing only. Its points also drive the
- * light on confirmation, so it always follows the displayed bends. */
-typedef struct { SDL_Point pt[6]; int n; } Path;
-
-/* the point `d` pixels along the lit line, its end past it */
-static SDL_Point along(const Path *p, int d) {
-	const SDL_Point *lit = p->pt;
-	for (int i = 0; i + 1 < p->n; ++i) {
-		int dx = lit[i + 1].x - lit[i].x, dy = lit[i + 1].y - lit[i].y, len = abs(dx) + abs(dy);
-		if (d <= len && len) return (SDL_Point){ lit[i].x + dx * d / len, lit[i].y + dy * d / len };
-		d -= len;
-	}
-	return lit[p->n - 1];
-}
-
-static int path_length(const Path *p) {
-	int total = 0;
-	for (int i = 1; i < p->n; ++i)
-		total += abs(p->pt[i].x - p->pt[i - 1].x) + abs(p->pt[i].y - p->pt[i - 1].y);
-	return total;
-}
-
-/* Let a small glint run along the selected trace at rest. The
- * larger light and the arrival flash belong to confirmation alone. */
-static void glint(const Path *p) {
-	int tick = (FK.t - FK.moved) % 100;
-	if (FK.go || tick >= 64) return;
-	int total = path_length(p);
-	for (int i = 0; i < 4; ++i) {
-		int d = tick * total / 64 - i;
-		if (d < 0) break;
-		SDL_Point pos = along(p, d);
-		fill_rect(pos.x, pos.y, 1, 1, i < 2 ? WHITE : rgba(255, 239, 140, 255));
-	}
-}
-
-static void way_line(const Path *path, Ink k, int gap, bool preview) {
-	for (int i = 1; i < path->n; ++i) {
-		SDL_Point a = path->pt[i - 1], b = path->pt[i];
-		trace_in(a.x, a.y, b.x, b.y, &k, gap);
-	}
-	if (preview) glint(path);
+/* A way's line through its corners, `n` of them. The cursor's is kept:
+ * once it is taken a light runs it (pulse, below). */
+#define WAY_CORNERS 8
+static SDL_Point lit[WAY_CORNERS];
+static int nlit;
+static void way_line(const SDL_Point *pt, int n, const Ink *k, int gap, bool on) {
+	for (int i = 0; i + 1 < n; ++i) trace_in(pt[i].x, pt[i].y, pt[i + 1].x, pt[i + 1].y, k, gap);
+	if (!on) return;
+	nlit = n;
+	memcpy(lit, pt, (size_t)n * sizeof *pt);
 }
 
 /* a layer's plate, 13 x 11 round (x, y): a pill's light top and dark foot, its kind's shape in ink */
@@ -210,20 +180,17 @@ static void signal_plate(int x, int y, int kind, int tear, Ink k, SDL_Color hi) 
 	shape(x, y, kind, PLATE_INK, tear);
 }
 
-static void plate(int x, int y, int kind, bool on) {
-	Ink k = way_ink(kind, on);
-	int tear = kind == WAY_GLITCH && FK.t / 20 % 3 == 0;
-	SDL_Color hi = on ? rgba(255, 239, 140, 255) : kind == WAY_SPECIAL || FK.go ? k.c : PLATE_HI;
-	signal_plate(x, y, kind, tear, k, hi);
+static void plate(int x, int y, int kind, bool on, int tear) {
+	Ink k = on ? (Ink){ TRACE_ON, TRACE_ON_LO, 3 } : (Ink){ TRACE_OFF, TRACE_OFF_LO, 2 };
+	signal_plate(x, y, kind, tear, k, on ? rgba(255, 239, 140, 255) : PLATE_HI);
 }
 
-/* The starting point has its own shape and label. It can't be mistaken
- * for one more layer or one of the guardian slots. */
+/* where MegaMan stands: a white plate, his place marked as the PET marks its own */
 static void here(int x, int y) {
-	const char *label = fork_text_here();
-	int w = look_caps_width(label);
-	look_box(x - w / 2 - 3, y - 5, w + 6, 11, LOOK_GREEN_LO);
-	look_caps(x - w / 2, y - 2, label, LOOK_TEXT, LOOK_PANEL_SHADE);
+	fill_rect(x - 5, y - 5, 11, 11, PLATE_INK);
+	fill_rect(x - 4, y - 4, 9, 9, WHITE);
+	fill_rect(x - 2, y - 2, 5, 5, LOOK_BAND);
+	fill_rect(x - 1, y - 1, 3, 3, LOOK_GREEN_HI);
 }
 
 /* A signal MegaMan cannot name, a wave across the guardian's place as a
@@ -250,22 +217,23 @@ void fork_panel_wave(int x, int y, int phase, int amp) {
 	wave_row(x, y, SIGNAL_NAVI, phase, amp);
 }
 
-static void signal_wave(int x, int y, int kind, int phase) {
-	fill_rect(x - 7, y, 14, 1, LOOK_NAVY);
+static void signal_wave(int x, int y, int kind) {
+	fill_rect(x - 7, y, 14, 1, LOOK_NAVY_LO);
 	/* (the Cybeast's swells and sinks, a breath) */
 	int breath = FK.t / 10 % 8;
-	wave_row(x, y, kind, phase + FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6);
+	wave_row(x, y, kind, FK.t / (kind == SIGNAL_BEAST ? 7 : 3), kind == SIGNAL_BEAST ? 4 + (breath < 4 ? breath : 7 - breath) : 6);
 }
 
-/* Keep the 16-pixel chip whole even with three endpoints. Only the
- * selected one carries the bright frame. Draw its corners last. */
+/* the guardian's place, 18 x 18 round (x, y): STATUS's slot with his Navi
+ * chip's icon where MegaMan knows him, his signal where he does not;
+ * EQUIP's corners round the one the cursor's way leads to */
 static void guardian_slot(int x, int y, const ForkWay *w, bool on) {
-	fill_rect(x - 9, y - 9, 18, 18, on ? LOOK_PAGE : LOOK_SHADE);
-	fill_rect(x - 8, y - 8, 16, 16, LOOK_NAVY_LO);
+	fill_rect(x - 9, y - 9, 18, 18, WHITE);
+	fill_rect(x - 8, y - 8, 16, 16, LOOK_SLOT);
 	if (w->known && w->boss_chip) second_chip_icon(w->boss_chip, x - 8, y - 8);
-	else if (!w->known || w->signal == SIGNAL_BEAST) signal_wave(x, y, w->signal, (x - P.core_x) / 5);
-	else for (int r = -4; r <= 4; ++r) fill_rect(x - 4 + abs(r), y + r, 9 - 2 * abs(r), 1, WHITE);
-	if (FK.go && !on) fill_rect(x - 9, y - 9, 18, 18, rgba(8, 49, 82, 170));
+	else if (!w->known || w->signal == SIGNAL_BEAST) signal_wave(x, y, w->signal);
+	else { for (int r = 0; r <= 4; ++r) { fill_rect(x - r, y - 4 + r, 2 * r + 1, 1, WHITE); fill_rect(x - r, y + 4 - r, 2 * r + 1, 1, WHITE); } }
+	if (on) look_corners(x - 11, y - 11, 22, 22);
 }
 
 /* the slot's note, a line or two: a way back's price in the price's gold */
@@ -287,20 +255,18 @@ static int across(int cx, int i, int n, int step) {
 	return n == 2 ? cx + (i ? step : -step) : cx + (i - 1) * 18;
 }
 
-/* A revisit is a round trip. Leave by the outside of its plate and
- * turn back down the middle, ending at HERE even with one trip left. */
-static Path slot_back(SDL_Rect s, int n, int on, int cx, int foot) {
-	int py = s.y + 31, top = n == 1 ? py : s.y + 19;
-	Path lit = { 0 };
-	for (int j = 1; j <= n; ++j) {
-		int i = (on + j) % n, px = across(cx, i, n, 18);
-		int out = n == 1 ? cx + 19 : px, back = n == 1 ? cx - 19 : cx;
-		Path p = { { { cx, foot }, { out, foot }, { out, top }, { back, top }, { back, foot }, { cx, foot } }, 6 };
-		way_line(&p, way_ink(WAY_BACK, i == on), 0, i == on);
-		plate(px, py, WAY_BACK, i == on);
-		if (i == on) lit = p;
-	}
-	return lit;
+/* the ways back: a plate each, out from where he stands */
+static void slot_back(SDL_Rect s, int n, int on, int cx, int foot) {
+	int py = s.y + 30, bus = s.y + 39;
+	for (int pass = 0; pass < 2; ++pass)
+		for (int i = 0; i < n; ++i) {
+			if ((i == on) != (pass == 1)) continue;
+			int px = across(cx, i, n, 14);
+			Ink k = way_ink(WAY_LINE, i == on);
+			SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, py + 6 } };
+			way_line(pt, 4, &k, 0, i == on);
+			plate(px, py, WAY_BACK, i == on, 0);
+		}
 }
 
 /* The Glitch layer's way slips sideways and breaks into dashes now and
@@ -311,72 +277,60 @@ static int slip(int kind) {
 	return (FK.t / 3 % 3 - 1) * 2;
 }
 
-/* One choice of middle layer. Both branches arrive at the very
- * same signal. The bracket arms leave room for the Glitch plate to slip. */
-static Path slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
-	int gy = s.y + 11, top = s.y + 23, py = s.y + 32, bus = s.y + 41;
-	Path lit = { 0 };
-	for (int j = 1; j <= 2; ++j) {
-		int i = (on + j) % 2, kind = FK.o.w[at[i]].kind, shift = slip(kind);
-		int px = across(cx, i, 2, 17) + shift;
-		Path p = { { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, top }, { cx, top }, { cx, gy + 9 } }, 6 };
-		way_line(&p, way_ink(kind, i == on), shift ? 4 : 0, i == on);
-		plate(px, py, kind, i == on);
-		if (i == on) lit = p;
-	}
-	guardian_slot(cx, gy, &FK.o.w[at[on]], true);
-	look_corners(cx - 11, gy - 11, 22, 22);
-	return lit;
-}
-
-/* A place a row can point to without being able to take it. The
- * sealed way stops at its bar. A missed one fades out in dots. */
-static void off_map(int x, int y, int kind, Ink k) {
-	if (kind == WAY_SEALED) {
-		trace_in(x, y - 4, x, y - 16, &k, 4);
-		shape(x, y - 20, kind, k.c, 0);
-	} else {
-		for (int d = 4, step = 3; d < 24; d += step, ++step)
-			fill_rect(x - 1, y - d, 2, 2, k.c);
-	}
-}
-
-/* At home each column is a different destination, in list order.
- * First comes the row's plate, then one small stop for the middle
- * layer. The Nest goes straight to its guardian. */
-static Path slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot) {
-	/* The legend replaces the guardian alone. The two ways share
-	 * their first two layers, so the split belongs at the very top. */
-	bool legend = n == 2 && FK.o.w[at[1]].kind == WAY_LEGEND;
-	int gy = s.y + 11, bus = s.y + (legend ? 24 : 41);
-	Path lit = { 0 };
-	for (int j = 1; j <= n; ++j) {
-		int i = (on + j) % n, x = across(cx, i, n, 15);
+/* an act's fork: its second layer and the layer in its place, side by side, both on to the one guardian */
+static void slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
+	int gy = s.y + 11, top = s.y + 24, py = s.y + 32, bus = s.y + 41;
+	for (int pass = 0; pass < 2; ++pass)
+		for (int i = 0; i < 2; ++i) {
+			if ((i == on) != (pass == 1)) continue;
+			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, 2, 15) + j;
+			Ink k = way_ink(WAY_LINE, i == on);
+			SDL_Point pt[6] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, top }, { cx, top }, { cx, gy + 9 } };
+			way_line(pt, 6, &k, j ? 4 : 0, i == on);
+		}
+	for (int i = 0; i < 2; ++i) {
 		const ForkWay *w = &FK.o.w[at[i]];
-		Ink k = way_ink(w->kind, i == on);
-		Path p = { { { cx, foot - 5 }, { cx, bus }, { x, bus }, { x, gy + 9 } }, 4 };
-		if (WAY_SHUT(w->kind)) {
-			p.n = 3;
-			way_line(&p, k, 0, false);
-			off_map(x, bus, w->kind, k);
-			continue;
-		}
-		way_line(&p, k, 0, i == on);
-		if (w->steps > 1 && (!legend || i == on)) {
-			int px = legend ? cx : x, py = s.y + (legend ? 35 : 33);
-			plate(px, py, w->kind, i == on);
-			fill_rect(px - 3, py - 12, 7, 5, PLATE_INK);
-			fill_rect(px - 2, py - 11, 5, 3, k.c);
-		}
-		if (w->kind == WAY_SPECIAL) trace_in(x + 2, bus, s.x + s.w - 1, bus, &k, 4);
-		guardian_slot(x, gy, w, i == on);
-		if (i == on) {
-			int r = n == 3 ? 10 : 11;
-			look_corners(x - r, gy - r, 2 * r, 2 * r);
-			lit = p;
-		}
+		plate(across(cx, i, 2, 15) + slip(w->kind), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
 	}
-	return lit;
+	guardian_slot(cx, gy, &FK.o.w[at[0]], on >= 0);
+}
+
+/* A way no A takes leaves the map: no guardian's place stands at its end.
+ * It turns off the stem under the others' and runs to the slot's edge:
+ * the sealed dark way in dashes, barred there; a route left unfound in
+ * dots that thin out and end in nothing. */
+static void off_map(int cx, int y, int edge, int kind, bool on) {
+	Ink k = way_ink(kind, on);
+	if (kind == WAY_SEALED) {
+		trace_in(cx + 3, y, edge - 9, y, &k, 4);
+		shape(edge - 4, y, WAY_SEALED, k.c, 0);
+		return;
+	}
+	for (int x = cx + 4, step = 3; x < edge - 3; x += step, ++step) fill_rect(x, y - 1, 2, 2, k.c);
+}
+
+/* an act's ways: a guardian each, side by side over where he stands; a
+ * route found in the dark comes in from off the map, its own green */
+static void slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot) {
+	int gy = s.y + 13, bus = s.y + 33, edge = s.x + s.w - 1, open = n;
+	while (open > 0 && WAY_SHUT(FK.o.w[at[open - 1]].kind)) --open;
+	for (int pass = 0; pass < 2; ++pass)
+		for (int i = 0; i < n; ++i) {
+			if ((i == on) != (pass == 1)) continue;
+			int kind = FK.o.w[at[i]].kind, gx = across(cx, i, open, 14);
+			Ink k = way_ink(kind, i == on);
+			SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { gx, bus }, { gx, gy + 9 } };
+			if (i >= open) {
+				/* (the stem under a shut way's cursor, and where it leaves the map) */
+				if (i == on) way_line(pt, 2, &k, 0, false);
+				off_map(cx, bus + 6, edge, kind, i == on);
+				continue;
+			}
+			way_line(pt, 4, &k, 0, i == on);
+			/* (found in the dark: it comes in where a shut way leaves, from off the map) */
+			if (kind == WAY_SPECIAL) trace_in(cx + 3, bus + 6, edge - 2, bus + 6, &k, 4);
+		}
+	for (int i = 0; i < open; ++i) guardian_slot(across(cx, i, open, 14), gy, &FK.o.w[at[i]], i == on);
 }
 
 /* ---- the way taken (docs/game/ways-on.md, The way taken) ----
@@ -387,50 +341,59 @@ static Path slot_ways(SDL_Rect s, const int *at, int n, int on, int cx, int foot
  * its own manner: a dark layer's in Nebula's purple, the Glitch layer's
  * stuttering back a step, a way back's out to its plate and home again. */
 
-/* arrived: a square opens round (x, y), twice */
-static void arrived(int x, int y, int age, SDL_Color c, SDL_Rect s) {
-	int r = 5 + 2 * (age % 6);
-	SDL_Rect edges[] = { { x - r, y - r, 2 * r + 1, 1 }, { x - r, y + r, 2 * r + 1, 1 },
-		{ x - r, y - r, 1, 2 * r + 1 }, { x + r, y - r, 1, 2 * r + 1 } };
-	for (int i = 0; i < 4; ++i) {
-		SDL_Rect f;
-		if (SDL_IntersectRect(&s, &edges[i], &f)) fill_rect(f.x, f.y, f.w, f.h, c);
+/* the point `d` pixels along the lit line, its end past it */
+static SDL_Point along(int d) {
+	for (int i = 0; i + 1 < nlit; ++i) {
+		int dx = lit[i + 1].x - lit[i].x, dy = lit[i + 1].y - lit[i].y, len = abs(dx) + abs(dy);
+		if (d <= len && len) return (SDL_Point){ lit[i].x + dx * d / len, lit[i].y + dy * d / len };
+		d -= len;
 	}
+	return lit[nlit ? nlit - 1 : 0];
 }
 
-static void pulse(int kind, const Path *p, SDL_Rect s) {
-	int frames = fork_panel_go_frames() - 12, g = FK.go - 6;
-	if (p->n < 2 || g < 0) return;
-	int total = path_length(p);
-	int d = g * total / frames;
+/* arrived: a square opens round (x, y), twice */
+static void arrived(int x, int y, int age, SDL_Color c) {
+	int r = 5 + 2 * (age % 6);
+	fill_rect(x - r, y - r, 2 * r + 1, 1, c);
+	fill_rect(x - r, y + r, 2 * r + 1, 1, c);
+	fill_rect(x - r, y - r, 1, 2 * r + 1, c);
+	fill_rect(x + r, y - r, 1, 2 * r + 1, c);
+}
+
+static void pulse(int kind) {
+	int total = 0, frames = fork_panel_go_frames() - 12, g = FK.go - 6;
+	if (!FK.go || nlit < 2 || g < 0) return;
+	for (int i = 0; i + 1 < nlit; ++i) total += abs(lit[i + 1].x - lit[i].x) + abs(lit[i + 1].y - lit[i].y);
+	/* (a way back's: there and home, the line twice) */
+	int reach = kind == WAY_BACK ? 2 * total : total, d = g * reach / frames;
 	/* (the Glitch layer's: it falls back a step now and then, under three times a second) */
 	if (kind == WAY_GLITCH && g / 8 % 2) d -= 7;
 	SDL_Color head = kind == WAY_DARK ? rgba(222, 173, 255, 255) : WHITE;
-	if (d >= total) {
-		SDL_Point end = along(p, total);
-		arrived(end.x, kind == WAY_BACK ? end.y : end.y - 9, g - frames, head, s);
+	if (d >= reach) {
+		SDL_Point end = along(kind == WAY_BACK ? 0 : total);
+		arrived(end.x, kind == WAY_BACK ? end.y + 5 : end.y - 9, g - frames, head);
 		return;
 	}
 	for (int tail = 3; tail >= 0; --tail) {
 		int at = d - tail * 3, r = tail ? 1 : 2;
 		if (at < 0) continue;
-		SDL_Point q = along(p, at);
+		SDL_Point q = along(at > total ? 2 * total - at : at);
 		fill_rect(q.x - r, q.y - r, 2 * r + 1, 2 * r + 1, tail ? rgba(255, 239, 140, 255) : head);
 	}
 }
 
 static void slot(int x, int y) {
 	SDL_Rect s = look_slot(x, y, SLOT_W, NAV_H);
-	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), cx = s.x + s.w / 2, on = -1, foot = s.y + s.h - 7;
+	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), cx = s.x + s.w / 2, on = -1, foot = s.y + s.h - 8;
 	for (int i = 0; i < n; ++i) if (at[i] == FK.cursor) on = i;
-	if (on < 0) return;
 	slot_note(s, FK.o.note[FK.page]);
-	Path lit;
-	if (FK.page == FORK_PAGE_BACK) lit = slot_back(s, n, on, cx, foot);
-	else if (n == 2 && FK.o.w[at[1]].alt) lit = slot_fork(s, at, on, cx, foot);
-	else lit = slot_ways(s, at, n, on, cx, foot);
+	nlit = 0;
+	if (!n) return;
+	if (FK.o.w[at[0]].kind == WAY_BACK) slot_back(s, n, on, cx, foot);
+	else if (n == 2 && FK.o.w[at[1]].alt) slot_fork(s, at, on, cx, foot);
+	else slot_ways(s, at, n, on, cx, foot);
 	here(cx, foot);
-	pulse(FK.o.w[FK.cursor].kind, &lit, s);
+	if (on >= 0) pulse(FK.o.w[at[on]].kind);
 }
 
 /* ---- the ways ---- */
@@ -473,7 +436,7 @@ static void row_mark(int x, int cy, const ForkWay *w, bool focus) {
 	}
 	int cx = x + LOOK_CURSOR_W + 10;
 	if (WAY_SHUT(w->kind)) shape(cx, cy, w->kind, SEALED_INK, 0);
-	else plate(cx, cy, w->kind, focus);
+	else plate(cx, cy, w->kind, focus, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
 }
 
 /* Line up the guardian or cost with the place it belongs to. One
@@ -549,15 +512,15 @@ static void navigator(int x, int y, int w) {
  * the chip it carries. On A the two pulses leave together. */
 void fork_panel_radio(int x, int y, const int chips[2], int age, int go) {
 	SDL_Rect s = look_slot(x + SLOT_X, y + CORE_H - LOOK_RAIL - LOOK_NAV_H, SLOT_W, LOOK_NAV_H);
-	int cx = s.x + s.w / 2, foot = s.y + s.h - 7, bus = s.y + 40, gy = s.y + 12;
+	int cx = s.x + s.w / 2, foot = s.y + s.h - 8, bus = s.y + 41, gy = s.y + 12;
 	for (int i = 0; i < 2; ++i) {
-		int px = across(cx, i, 2, 16);
+		int px = across(cx, i, 2, 14);
 		Ink k = i ? (Ink){ rgba(255, 140, 206, 255), rgba(189, 74, 148, 255), 3 } : (Ink){ TRACE_OFF, TRACE_OFF_LO, 3 };
-		Path path = { { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, gy + 9 } }, 4 };
-		way_line(&path, k, 0, false);
+		SDL_Point pt[4] = { { cx, foot - 5 }, { cx, bus }, { px, bus }, { px, gy + 9 } };
+		way_line(pt, 4, &k, 0, true);
 		int t = go ? (24 - go) * 2 : (age / 2 + i * 18) % 46;
 		if (t <= 36) {
-			SDL_Point p = along(&path, t);
+			SDL_Point p = along(t);
 			fill_rect(p.x - 1, p.y - 1, 3, 3, WHITE);
 		}
 		signal_plate(px, s.y + 31, WAY_CROSSTALK, 0, k, i ? rgba(255, 214, 231, 255) : PLATE_HI);

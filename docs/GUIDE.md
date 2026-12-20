@@ -899,18 +899,20 @@ branches and switch between forms you've learned. Progress carries
 over, and your chosen form starts the next run at full strength. In
 the Net Square your best form joins you at full HP.
 
-Where the run forks, stepping on the pink pad opens the ROUTE
-screen: a row for each way into the next act, its area and its guardian
-(NEW for one never met), the route drawn at its foot, and MegaMan's
-read of the row under the cursor with his HP beside it. He has not been
-through a way yet, so he only says what he reads through it, the data's
-feel and a strong Navi's signal. A takes the row, B closes the screen.
-L or R on the screen turns to its second page, GO BACK, with the
-last two areas already won: a layer of an old area to stock up in, each
-once a visit, its price in gold on the row. But while MegaMan goes back,
-the Net keeps copying: every trip moves the Net's clock a notch, and each
-guardian after it has a tenth more HP. R there asks to jack out, back to
-Lan's PC; down the stairs and out of the front door is Central Town,
+Step onto the pink pad to open **ROUTE** where the run forks.
+**NEXT ACT** lists the areas and their guardians. NEW marks a guardian
+MegaMan hasn't fought. Move up or down and follow the gold line
+at the lower left to see which guardian each choice leads to. MegaMan tells you what he senses.
+A takes the highlighted route. B closes the screen.
+
+Press Left, Right, L or R to switch to **REVISIT AREAS** when it's
+available. You can stock up in each of the last two areas you cleared
+once per visit. The exit pad brings you home. Each trip advances
+the Net's clock and gives later guardians another 10% HP. The gold
+number shows the total after the trip.
+
+With ROUTE closed, R in Lan's HP asks to jack out to Lan's PC. Head
+down the stairs and out of the front door to reach Central Town,
 Capcom's own, home between the acts. The day goes on with the run:
 morning as it begins, afternoon after the first act, evening after the
 second, night before the Nest. The town remembers: the plaza's Mr.Prog
@@ -1008,12 +1010,13 @@ sealed.
 
 From the second act, every act forks once more inside it, at its first
 layer's exit pad. The ROUTE screen opens there too: the act's second
-layer as it is, with its Net Dealer, heal and NaviCust vendor, or a
-risked layer in its place, whose price stands in gold on its row: no
-shop and no heal. The risked layer is the
+layer with its Net Dealer, NaviCust vendor and usually a heal, or a
+risked layer in its place. Check the gold warning. "No shop" leaves a
+heal on that route. "No shop/heal" gives up both. Follow either line
+up to the same guardian. The risked layer can be the
 Undernet's (tougher viruses, richer data), a dark layer where the act
 offers one, or the run's Glitch layer ("???", and the exit pad itself
-glitches where one waits). Either way the next layer is the guardian's.
+glitches where one waits).
 The cursor never starts on the risked row.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
@@ -1103,7 +1106,7 @@ hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
 Bass, each his game's last boss or the superboss past its ending. In Lan's
 HP before the Undernet's act, where BN4 or BN5 dresses it, or the
 Graveyard's, the ROUTE screen may list the same area twice: the act's own
-way, and a second row with a crown, "Beyond any guardian" in gold, and
+way, and a second row with a crown, "Stronger than a guardian" in gold, and
 MegaMan's warning of what he senses. Take it and the legend waits in the
 guardian's place, at his own HP, never held to the act's: stronger once
 MegaMan has beaten him, stronger still on every Net after the first. His

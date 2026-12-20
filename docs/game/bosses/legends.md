@@ -122,19 +122,18 @@ first five are their own pull requests', kept: each lies in its band.
 Undernet) and act 6 (the Graveyard): the ROUTE panel
 ([A layer's ways on](../ways-on.md)) holds the act's own way and, where
 the area's dress is a legend's game's, a second row: the same area, a
-crown its shape, "Beyond any guardian" under its name in the price's
+crown its shape, "Stronger than a guardian" under its name in the price's
 gold, the guardian's diamond beside it hollow and NEW until they have met.
 Not the short net, whose acts end before the deep; not the Secret Area
 (BN6's Bass) or the Nest (the Cybeast), which keep their own masters. A
 run meets two legends at most, one a fork, and on every Net after the
 first the forks offer them again.
 
-**The warning** is MegaMan's read of the row, what he senses and never a
-name before they have met ([What MegaMan knows](../meta/what-megaman-knows.md)):
-a dark signal stronger than any guardian down the Undernet's; the dark
-itself, old and huge, down the Graveyard's where Nebula Grey waits;
-something not from this Net where Duo does. Once met, his name and
-"Stronger than any guardian". The cursor starts on the act's own way, as
+**The warning** stays on the row in gold. MegaMan senses
+the darkness, the size of what waits or a signal he can't place. He
+recognizes the name only after a battle
+([What MegaMan knows](../meta/what-megaman-knows.md)).
+The cursor starts on the act's own way, as
 on every fork (extra risk is a choice that pays).
 
 **Taken**, the act is the same area and layers, and the legend waits in

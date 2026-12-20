@@ -18,7 +18,6 @@
 
 const char *fork_text_title(void) { return "ROUTE"; }
 
-const char *fork_text_here(void) { return "HERE"; }
 const char *fork_text_navigator(void) { return "NAVIGATOR"; }
 
 const char *fork_text_radio(void) { return "Crosstalk"; }

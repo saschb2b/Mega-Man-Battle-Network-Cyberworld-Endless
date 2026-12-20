@@ -8,13 +8,13 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 
 # 3. Going back, and the Net's clock
 
-Since 29 November 2026 a way back is a row on the pink pad's ROUTE
-screen, its second page, GO BACK
-([A layer's ways on, chosen at the pad](../../game/ways-on.md)): the area
-by name, what the trip holds under it, and its price in gold beside it,
-how much every guardian ahead grows. Its A is the trip; the link squares
-that were the older portals are lit no more, and no question is asked
-after the row. The trip, its layer and the clock are as below.
+On the pink pad's [ROUTE screen](../../game/ways-on.md), Left, Right,
+L or R switches between NEXT ACT and REVISIT AREAS. Each revisit lists
+an area already won and the cost in gold. Both rows share a line for
+the stops when they match. In later cycles one trip may have a heal
+and the other may lack it. The number above the bracket shows the
+guardians' total HP increase after this trip. A takes
+the trip immediately. B closes the screen.
 
 An older portal goes back to an area the run has won: a layer of it at
 its act's band, its battles, dealers and data of its tier. Each trip back
@@ -48,9 +48,9 @@ As built (issue #95):
   3).
 - **A trip.** One layer of that area, of a kind of its own
   (`LAYER_BACK`), at the depth of its act's middle layer: its band, its
-  battles, its Mystery Data and its stock of that tier, the Net Dealer and
-  a Recovery Mr.Prog as an act's middle layer has them, the NaviCust
-  vendor's chance, traders and Servers as rolled, its set pieces; no
+  battles, its Mystery Data and its stock of that tier, the Net Dealer,
+  NaviCust vendor, a Recovery Mr.Prog where the roll or the act
+  supplies one, traders and Servers as rolled, its set pieces; no
   guardian, duel, gate, dark warp, ScrtData, HPMemory or RegUp (what the
   run's own layers hold stays there, `run.home_depth` the layer it comes
   home to). Its layout is new each trip (the clock is in its seed), dressed
@@ -73,11 +73,11 @@ As built (issue #95):
   act of a guardian's HP. Random battles are left as they are: a version
   up brings BN6's better drops, which would pay the price back, and the
   guardian is the fight a trip prepares for.
-- **Where it is said.** Beside an older portal MegaMan names the area (he
-  has been there) and the price, all of it the first time ("But the Net's
-  clock keeps running...|Each trip back,the guardians ahead get
-  tougher!"), then a line; L in Lan's HP says in words how far it has run;
-  on a guardian's layer L adds "The Net kept copying while we went
+- **Where it is said.** On the revisit tab MegaMan remembers the area.
+  The first time he warns that the guardians will get stronger while
+  he and Lan are away. Later he reminds Lan about the clock.
+  L in Lan's HP says how far it has run. On a guardian's layer
+  L adds "The Net kept copying while we went
   back..."; the second screen's home panel shows the Net's clock ("2
   notches: guardians' HP +20%"), and Dad's report in the PET's Comm the
   trips and the percent.

@@ -25,8 +25,8 @@ the PET's battle data on a copy exists once they have fought it.
   Aqua guardian is all but SpoutMan by name. The act's card says
   "Guardian: ???", L "A strong Navi's signal waits at its end. I don't
   recognize it.", the arena's approach "The guardian's arena is just
-  ahead", a portal in Lan's HP its data and "And a strong Navi's
-  signal...", and the briefing on his layer
+  ahead", a read on ROUTE
+  "A Navi! What a strong signal!", and the briefing on his layer
   that they have no battle data on it: watch the yellow panels, the
   net's own telegraph for every attack. The arena's card is the reveal:
   from that meeting on, in any run, the act's card and the PET name him

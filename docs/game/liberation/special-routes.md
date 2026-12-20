@@ -52,19 +52,17 @@ row waits for a board that does; it is built so that no route is ever
 wasted: a fork with no room for a third way (the short net's act 3 with
 its dark way open) passes the route on to the Nest's.
 
-**How it is told:** at home the fork's words name it where it comes out
-("And the link on the right! The route we found in the dark!"; at the
-Nest "It comes out at the link up top. Way down,too!"), checked or stepped
-on its portal MegaMan knows it ("Lan,look! Our route from the dark!")
-before what he reads through it, as for any way (its data, a guardian's
-signal, named only where he has battled him), and the act's card says
+**How it is told.** At home MegaMan recognizes the link they found
+in the dark. On ROUTE its plate bears a plus. A green trace runs in
+from the edge and turns gold under the cursor. He recognizes the
+guardian's signal only after a battle. The act's card says
 "By the route found in the dark" in a liberated panel's green, in the
 motto's place, as a dark layer's says its own in Nebula's purple; at the
 endless Nest by the route MegaMan feels the signal is not the beast's.
 
 A route left unfound is told too, since 30 November 2026: Lan's HP after
 that act shows it on the ROUTE screen as a faded row no A takes, "???",
-"Left in the dark", with MegaMan wondering what the dark spot hid
+"Signal lost", with MegaMan wondering what the barrier hid
 ([the ways on](../ways-on.md), The teases). The board itself says nothing
 more than it did.
 

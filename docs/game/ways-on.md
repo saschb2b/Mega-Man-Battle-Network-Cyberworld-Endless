@@ -187,19 +187,18 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   than one way: a layer's exit, Lan's HP's. The game holds still under
   it; it fades up as BN6's screens do. The pad's own warp is off while
   the choice is not made.
-- **The band**: ROUTE; in Lan's HP its second page GO BACK, and at the
-  band's right end the keys that turn to the other page (`L/R:GO BACK`),
-  the one key's hint a band may carry.
-- **The window**, across the screen: a row a way, two or three, every
-  one laid out alike in a list's letters, the chat font. The orange
-  arrow, then **the kind's shape**, then the name as the PET names
-  places. At the row's right end **its price in the cursor's gold**
-  ("No shop/heal", a way back's "+10%" behind a small diamond, the
-  guardians'), gold nowhere else; an act's way has its guardian there,
-  behind the same diamond, hollow and NEW for one not met, filled with
-  his name for one known. Under the name, where two rows share the
-  window, **what it holds or pays** in a list's light green ("Shop,heal
-  and programs", "Tough viruses,richer data").
+- **The band** always says ROUTE. When a return trip is available,
+  **NEXT ACT** and **REVISIT AREAS** sit above the list. The open tab
+  joins the list. The other shows the bound shoulder key that opens it.
+  The title and its stripes stay clear.
+- **The window** keeps the choices together. Each row has a plate, the
+  area's name and its guardian or price. The orange cursor, dark row
+  and gold plate move together. The diamond beside a guardian is hollow
+  with NEW until MegaMan knows the signal. Then it fills in and the PET
+  names the guardian. A long name can use the PET's short area name.
+  Where there is room, the line below tells what the way offers. The
+  first layer's call drops out when all the ways share it. Two trips
+  back with the same stops share one line below the rows.
 - **The shapes**, each a silhouette of its own and never a colour alone:
   a layer a square, the Undernet's a wedge down, a dark layer's a frame
   round a core, the Glitch layer's a square torn in two, a special
@@ -223,26 +222,18 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   price in words, "GUARDIANS +10% HP". Its first drawing, squares on
   slanted lines after the layer's map, the owner called amateur and not
   BN's, and the layer's map no reference either.
-- **The NAVIGATOR box**, beside it: MegaMan's read of the row under the
-  cursor, a box of his words at a time (the lines `fork_words.c`,
-  `home_words.c`, `service_words.c` and `glitch_words.c` held already),
-  whole: three lines a page as BN6's information box holds them
-  ([BN6's screens](../engine/ui.md)), and a box longer than that turns to
-  a second page as BN6's chat box does, its lines shared evenly ("It
-  keeps / changing! Like", then "it can't / decide..."; `fork_read.c`). The
-  box once cut a read at its third line, an area's sense among them
-  ("Friendly data... Someone's" and no "homepage?"); `tests/test_core.c`
-  lays out every read the screen can show at the box's width. On its
-  tag is his HP, which the screen covers on the field and a risk is
-  weighed against. He senses and never names; the names are the
-  PET's, on the rows. He says it straight: "Where this pad leads..."
-  and "Out there..." opened his reads before, and the owner cut them
-  at the first build ("that is so ai speak. no way that is how megaman
-  would talk", [the voice rules](../voice/rules.md), Directions from
-  the owner).
+- **The NAVIGATOR box** gives MegaMan's impression of the selected
+  way. His HP stays in a fixed place and notches show which part of
+  his read is playing. Each thought fits one page of three lines in
+  the chat font. `tests/test_core.c` checks this at the box's width.
+  He hears a splash, picks up a signal or remembers a barrier.
+  He can recognize an earlier opponent. The PET supplies the name
+  of an unseen place, the stops and the cost. The owner cut the
+  openers "Where this pad leads..." and "Out there..." at the first
+  build ([the voice rules](../voice/rules.md), Directions from the owner).
 - **Keys**: A takes the row and BN6's warp plays; B closes it, and the
-  pad asks again when MegaMan has left it and stepped on anew; L or R
-  turns the page in Lan's HP. No hint names A or B, and there is no
+  pad asks again when MegaMan has left it and stepped on anew. In
+  Lan's HP, Left, Right, L or R switches tabs. There is no
   second question: the screen is the question. An A takes a way only
   once it has been up 50 frames and A was let go, the arrow still and
   faded until then, as [the reward pick's](reward-pick.md); an A held
@@ -252,17 +243,17 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 
 | A way | Its shape | Beside its name | Under its name |
 | --- | --- | --- | --- |
-| An act's second layer as it is | square | nothing | Shop,heal and programs (its strongest call) |
-| The Undernet's layer in its place | wedge | No shop/heal, gold | Tough viruses,richer data |
-| A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation,speed pays |
-| The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal, gold | It keeps changing |
-| [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 tangled signals |
+| An act's second layer as it is | square | nothing | Shop + Heal + NaviCust, using the stops rolled |
+| The Undernet's layer in its place | wedge | No shop/heal or No shop, gold | Tough viruses,better data |
+| A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation / Par bonus |
+| The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal or No shop, gold | Unstable signal |
+| [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 crossed signals |
 | An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
-| A dark layer's route left unfound ("???") | a frame's corners | Left in the dark | no A takes it |
-| A way back | arrowhead | The diamond and "+10%", gold | More data,a shop,a heal |
-| The older Net's legend's way, the deep forks' ([legends](bosses/legends.md)) | crown | The guardian's diamond and his name, or NEW | Beyond any guardian, gold |
+| A dark layer's route left unfound ("???") | a frame's corners | Signal lost | no A takes it |
+| A way back | arrow | The diamond and "+10%", gold on the first trip | Shop + Heal + Data, omitting Heal when absent |
+| The older Net's legend's way, the deep forks' ([legends](bosses/legends.md)) | crown | The guardian's diamond and his name, or NEW | Stronger than a guardian, gold |
 
 ## The teases
 
@@ -280,10 +271,9 @@ system:
   holds his signal now, a wave as a scope draws one, moving: a Navi's
   quick and even; the Cybeast's slow, heavy and red, swelling and
   sinking, whether he has met it or not; one down the dark way Nebula's
-  purple and breaking up. It is the picture of what his read says in
-  words ("And a strong Navi's signal...", "Something's growling down
-  there..."), so picture and words agree. (Its first build drew three
-  waves where an act's arena offered [the tournament](tournament.md),
+  purple and breaking up. MegaMan hears the difference too. "A Navi!
+  What a strong signal!" or "That growl... Like the beast in me!"
+  (Its first build drew three waves where an act's arena offered [the tournament](tournament.md),
   for his "Three strong signals!"; the tournament left the arena the
   same day, his line with it, and the three waves went too.) A
   guardian he knows keeps his Navi chip's icon.
@@ -303,11 +293,10 @@ system:
   ([special routes](liberation/special-routes.md)). Left unfound, it
   cost nothing and said nothing: a player who never opened the barrier
   never learned a board could change the run's next fork. Now Lan's HP
-  after that act shows a third row, faded: "???", "Left in the dark",
-  its trace dots that thin out and end in nothing. No A takes it.
-  MegaMan saw the dark spot the barrier kept and not what it held: "Lan...
-  That dark spot,back there." "What was it hiding?" It stands at that
-  one fork and is gone once the fork is passed.
+  after that act shows a third row, faded, with "???" and "Signal lost".
+  Its trace thins to dots and stops. A cannot take it. MegaMan recalls
+  only the barrier. "Lan,remember that barrier?" "What was behind it...?"
+  It disappears once the fork is passed.
 
 **By the lens.** The dialectic is the screen's, press on or get ready,
 restated a run ahead: the row is the price of having pressed on past
@@ -371,8 +360,8 @@ Four beats:
    warp is BN6's own, untouched. B closes the screen the same way.
 4. **The card answers the row.** The Undernet's layer and the Glitch
    layer open on the act's card with the row's own words under the
-   area's name, in a list's light green: "Tough viruses,richer data",
-   "It keeps changing". Their cards said "Through a dark warp" and
+   area's name, in a list's light green: "Tough viruses,better data",
+   "Unstable signal". Their cards said "Through a dark warp" and
    "Through a glitching warp", warps that left the floor with issue
    #922; they say the act now, as the layer stands in the act's second
    layer's place. A dark layer has no card: Lan's briefing is its
@@ -427,7 +416,7 @@ one question:
   layer is no longer behind one of its ways.
 - **Inside every act from the second, at its first layer's exit pad:
   get ready, or press on.** The act's second layer as it is, with its
-  certain Net Dealer, heal and NaviCust vendor; or a risked layer in
+  Net Dealer, NaviCust vendor and usual heal, or a risked layer in
   its place, one an act: the run's Glitch layer where this is its act,
   else a dark layer where the act offers one (the acts the seed gave
   one, two in three of those with a fork), else the Undernet's. Either
@@ -461,14 +450,14 @@ cuts words on the main path and takes walking out of Lan's HP.
   and what the dealer would have sold; the act's fork by the guardian
   the folder answers. Watch one: a risked layer always taken or never
   shows in the counts as a take rate near all or none.
-- **No opportunity cost.** Gone: the risked layer costs the second
-  layer's dealer and heal, an act's way forecloses the other, a trip
-  back its notch on the clock.
+- **No opportunity cost.** A risked layer gives up the
+  dealer and can also cost a heal. A choice of area rules out the
+  others. Each trip back advances the clock.
 - **Lying telegraph.** The rows are the rolls themselves (`layer_holds`,
   `run_ways`, `run_glitch_at`, `run_dark_act`), before any layer is
   built.
-- **Complexity over depth.** One screen, one row grammar, seven shapes.
-  No new rule: every way existed.
+- **Complexity over depth.** One screen, one row layout, a shape for each kind.
+  Every way existed.
 - **Ethics.** Nothing timed, nothing sold.
 
 ## The review
@@ -588,6 +577,10 @@ leaves the layer ([the shared dive](../online/shared-dive.md)).
    four proposed, "Build all four" (The teases).
 10. **A transition from the choice to the arrival** (30 November 2026):
     of four beats proposed, "Build all four" (The way taken).
+
+20 December 2026. The owner preferred tabs to a GO BACK prompt in
+the title, asked for MegaMan to speak from what he can know and preferred
+the previous bracket to one with extra stops and a labelled start.
 
 Mine, made by eye within the rules: the layout, the shapes, the rows'
 words, the cursor's start on a plain way.

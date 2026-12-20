@@ -8,7 +8,6 @@
 
 /* The band names the panel on either page. */
 const char *fork_text_title(void);
-const char *fork_text_here(void);
 const char *fork_text_navigator(void);
 /* The two tabs in Lan's HP, where an earlier area can be revisited. */
 const char *fork_text_page(int page);

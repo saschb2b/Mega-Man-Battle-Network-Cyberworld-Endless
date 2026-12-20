@@ -92,7 +92,6 @@ void fork_offer_open(int side) {
 	/* (the act's guardian past either: known where MegaMan has met him) */
 	int g = run_layer_guardian();
 	o.w[0].known = o.w[1].known = g && guardian_known(g);
-	if (guardian_legend(g)) o.w[0].signal = o.w[1].signal = SIGNAL_DARK;
 	o.w[0].boss_chip = o.w[1].boss_chip = (uint16_t)(g && !guardian_moved(g) && navi_chip(g, 0) > 0 ? navi_chip(g, 0) : 0);
 	fork_panel_open(&o);
 	if (emu_debug_on()) fprintf(stderr, "fork: the exit pad's panel, %s or %s\n", o.w[0].name, o.w[1].name);
