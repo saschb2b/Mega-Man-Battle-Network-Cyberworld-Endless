@@ -130,7 +130,7 @@ running game.
   chip's slot on both pages. Otenko, GunDelEX, LeaderR, ChaosL and
   OmegaRkt have DS reward ids of their own.
 - **BN4.** `library_bn4_rows` has 275 rows, including 80 Megas.
-  BugChain, Mega 7, is a [Net Square](../../online/index.md) loan for
+  BugChain, Mega 7, is a [Net Square](../../online/square/pet.md) loan for
   NetBattles. Omitting its row from the count leaves 79 Megas and
   274 attainable slots. ProtoMan DS fills Mega 63 with the DS game's
   id 763. The ten flame offers include five numbered chips (Hole,

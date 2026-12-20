@@ -184,7 +184,7 @@ and need no Pack entry. The 389 ids from 635 through 1023 have
 twelve bytes each in the emulated cartridge's save RAM, including
 DS reward ids 764–767 and 942. [The Pack in save RAM](../rom/chips-code.md)
 records the range. `ONLINE_PACK_IDS` is the 512-entry snapshot size.
-The [Net Square](../online/index.md) manages the BugChain loan separately.
+The [Net Square](../online/square/pet.md) manages the BugChain loan separately.
 
 ## A name in eight cells
 

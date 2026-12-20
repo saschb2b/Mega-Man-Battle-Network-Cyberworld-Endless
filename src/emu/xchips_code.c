@@ -510,6 +510,23 @@ static void otenko_stage(void) {
 	xv_word(BN6_OTENKO_LIFE, 1800, BN5_OTENKO_TICKS);
 }
 
+static void unit5_stage(const XChipUnit *u, int i, bool fresh) {
+	if (u->home < XC_HOMES || u->home > XC_CODE - XC_HOME_SIZE || (u->home - XC_HOMES) % XC_HOME_SIZE) {
+		xv_fail("its home %08x", (unsigned)u->home);
+		return;
+	}
+	bool helper = u->kind == XCHIP_HELPER;
+	helper_calls_check(u, i);
+	if (!helper) songs_in(u);
+	if (xv_failed() || !xvirus_code_stage(&u->code, helper ? &helpers : &region, u->home, (int)(XC_HOME_SIZE / 12))) return;
+	if (helper) return;
+	if (u->entry == (BN5_CHAOSL_START | 1u)) {
+		chaosl_busy(&u->code, BN5_CHAOSL_BUSY, 0x6039);
+		chaosl_busy(&u->code, BN5_CHAOSL_DONE, 0x6008);
+	}
+	entry_stage(u, &u->code, fresh);
+}
+
 static bool units5_install(bool bosses) {
 	xv_tx_begin();
 	bool fresh = !bosses && tables_stage();
@@ -520,20 +537,7 @@ static bool units5_install(bool bosses) {
 		if (boss_chip(u) != bosses) continue;
 		++count;
 		at = u->code.name;
-		if (u->home < XC_HOMES || u->home + XC_HOME_SIZE > XC_CODE || (u->home - XC_HOMES) % XC_HOME_SIZE) xv_fail("its home %08x", (unsigned)u->home);
-		else if (u->kind == XCHIP_HELPER) {
-			helper_calls_check(u, i);
-			if (!xv_failed()) xvirus_code_stage(&u->code, &helpers, u->home, (int)(XC_HOME_SIZE / 12));
-		} else {
-			helper_calls_check(u, i);
-			songs_in(u);
-			if (xv_failed() || !xvirus_code_stage(&u->code, &region, u->home, (int)(XC_HOME_SIZE / 12))) continue;
-			if (u->entry == (BN5_CHAOSL_START | 1u)) {
-				chaosl_busy(&u->code, BN5_CHAOSL_BUSY, 0x6039);
-				chaosl_busy(&u->code, BN5_CHAOSL_DONE, 0x6008);
-			}
-			entry_stage(u, &u->code, fresh);
-		}
+		unit5_stage(u, i, fresh);
 	}
 	if (!bosses && !xv_failed()) {
 		at = "Otenko";
