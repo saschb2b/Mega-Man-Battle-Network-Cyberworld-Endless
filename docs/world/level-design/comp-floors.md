@@ -35,13 +35,18 @@ to use the art on a generated layer.
   those pixels in that tile, reflected with it, may show the backdrop.
   A missing tile still goes to repair.
 * **Meteor, x22 and x41.** The two colours of the same sheet use 82:0's
-  three-by-three checker at (1, 9), the plain connector at (0, -5)
-  and paired spines at (0, 5) and (0, 6). Keep the recessed diamond at
-  turns and forks. Leave the planets off the floor.
+  three-by-three checker at (1, 9). Count to the next recessed diamond
+  or room in both directions. The short connector comes from (-8, 2).
+  Longer runs take a leading strip at (0, 4), the paired spines at
+  (0, 5) and (0, 6) and the tip that fits the remaining length. The
+  planets keep their places in the space beside the floor.
 * **Panel, x27, x28 and x34.** The three groups share the big gold field
   and its inset. On 8C:7 a green circuit connects gold pads with
-  individual red and blue lamps. Carry its green over a narrow path,
-  with the gold rim belonging to the room. Keep each lamp on one panel.
+  individual red and blue lamps. Give x27 a green inset with red lamps
+  on the small pads and x28 a loop with blue ones. Both have green
+  paths. On x34 keep the continuous gold sheet the picker fits to the
+  outline and set the big field’s green cross inside. The coloured
+  panel supplies both halves of a join where it meets gold.
 * **Dracky, x35.** On 81:3 the rose pads stand on the ground and the
   turquoise ones on the upper plane. Read the latter 64 pixels higher
   and give their colour to complete three-by-three pads. For wider
@@ -49,6 +54,9 @@ to use the art on a generated layer.
   The pale ribs and square joints connect them. Leave the lava off
   ordinary paths.
 
+A frame fits a complete rectangle of walkable cells. Starting with
+the broadest keeps a long thin run from cutting through a platform.
+Dracky's two-wide paths take pale panels between the frames.
 The four quarters of a panel meet along 8-pixel tile boundaries.
 Neighbours share the tiles along a diagonal. A side facing open space
 also takes the outer half of the join and the wall below it.

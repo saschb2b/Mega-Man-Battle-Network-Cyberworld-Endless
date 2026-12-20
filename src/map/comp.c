@@ -15,7 +15,7 @@ enum { NW, NE, SW, SE };
 static const int dx[] = { -1, 0, 0, 1 }, dy[] = { 0, -1, 1, 0 };
 
 enum {
-	PLAIN, DASH, RIB, LIGHT, HUB, RED, BLUE, GOLD, GREEN, CAP, TURN, INSET,
+	PLAIN = 1, DASH, RIB, LIGHT, HUB, RED, BLUE, GOLD, GREEN, CAP, TURN, INSET, SPINE_START, SPINE_END, SPINE_SHORT,
 	FRAME, CYAN = FRAME + 9, COUNT = CYAN + 9
 };
 
@@ -78,15 +78,20 @@ static void frame(CompArt *art, const AreaSrc *a, int key, int A, int B, int len
 static void meteor(CompArt *art, const AreaSrc *a) {
 	frame(art, a, FRAME, 1, 9, 3);
 	cut(art, FRAME + 3, a, 5, 2);
-	/* A ribbed pair between plain connectors. */
-	cut(art, PLAIN, a, 0, -5);
+	/* A socket to either side. The end of a run has the last
+	 * half of a spine and the tongue that slides under a socket. */
+	cut(art, PLAIN, a, -8, 2);
+	cut(art, SPINE_SHORT, a, -8, 5);
+	cut(art, SPINE_START, a, 0, 4);
+	cut(art, SPINE_END, a, 0, 7);
+	cut(art, CAP, a, -2, -7);
 	cut(art, RIB, a, 0, 5);
 	cut(art, DASH, a, 0, 6);
 }
 
 static void tower(CompArt *art, const AreaSrc *a) {
 	frame(art, a, FRAME, -8, -3, 5);
-	/* Take two clean side runs from the plate beside the console. */
+	/* Take the clean stretches of rim from the two lower plates. */
 	cut(art, FRAME + 1, a, -9, 3);
 	cut(art, FRAME + 3, a, -10, -3);
 	cut(art, FRAME + 5, a, -10, -1);
@@ -114,7 +119,7 @@ static void free_centre(Sample *pad) {
 			for (int j = 0; j < 8; ++j) {
 				uint16_t *e = &pad[i].tile[r][j];
 				int id = *e & 0x3FF;
-				if (id >= first && id <= last) *e = centre->tile[0][2];
+				if (id >= first && id <= last) *e = centre->tile[1][0];
 			}
 	}
 }
@@ -128,9 +133,13 @@ static void dracky(CompArt *art, const AreaSrc *a) {
 	for (int i = 0; i < 7; ++i)
 		for (int j = 0; j < 8; ++j)
 			art->piece[CYAN + 1].tile[i][j] = art->piece[CYAN + 3].tile[i][7 - j] ^ 0x400;
+	/* A single tile of the corner diamond reaches into each side. */
+	art->piece[FRAME + 3].tile[4][3] = art->piece[FRAME + 4].tile[1][0];
+	art->piece[FRAME + 7].tile[1][3] = art->piece[FRAME + 4].tile[1][0];
 	free_centre(art->piece + FRAME);
 	free_centre(art->piece + CYAN);
 	cut(art, CAP, a, 0, -16);
+	cut(art, HUB, a, 8, -7);
 	cut(art, PLAIN, a, 5, -12);
 	cut(art, RIB, a, 5, -13);
 	cut(art, DASH, a, 5, -11);
@@ -140,7 +149,10 @@ static void panel(CompArt *art, const AreaSrc *a) {
 	cut(art, GOLD, a, 3, -4);
 	cut(art, FRAME, a, 4, -6);
 	cut(art, FRAME + 8, a, -5, 3);
+	cut(art, FRAME + 6, a, -5, -6);
 	cut(art, GREEN, a, 0, -2);
+	/* Both left edges of this green panel meet gold. */
+	cut(art, INSET, a, -2, -3);
 }
 
 /* Both Meteor palettes use the same strips. The Panel groups share
@@ -185,39 +197,96 @@ static bool on(int x, int y) {
 	return x >= 0 && y >= 0 && x < nm_cur->gw && y < nm_cur->gh && nm_cur->cell[y * nm_cur->gw + x];
 }
 
-static bool room(int x, int y) { return on(x, y) && !nm_walkway(x, y); }
+typedef struct { int x, y, w, h; } Block;
 
-static int span(int x, int y, int dir) {
-	int n = 0;
-	while (room(x += dx[dir], y += dy[dir])) ++n;
-	return n;
+typedef struct {
+	uint8_t role;
+	uint8_t w, h;   /* at the top corner alone */
+} Mark;
+
+static bool available(const Mark *plan, int x, int y) {
+	return on(x, y) && !plan[y * nm_cur->gw + x].role;
 }
 
-typedef struct { int l, r, u, d; } Reach;
-
-static Reach reach(int x, int y) {
-	return (Reach){ span(x, y, NW), span(x, y, SE), span(x, y, NE), span(x, y, SW) };
+/* Find the biggest unframed rectangle. Give the broadest platform
+ * first choice so a long strip through it cannot cut it in half. */
+static Block largest(const Mark *plan, int min) {
+	Block best = {0};
+	int score = 0;
+	for (int y = 0; y <= nm_cur->gh - min; ++y)
+		for (int x = 0; x <= nm_cur->gw - min; ++x) {
+			if (!available(plan, x, y)) continue;
+			int w = nm_cur->gw - x;
+			for (int h = 1; h <= nm_cur->gh - y && w >= min; ++h) {
+				int i = 0;
+				while (i < w && available(plan, x + i, y + h - 1)) ++i;
+				w = i;
+				if (w < min || h < min) continue;
+				int size = w * h + (w < h ? w : h) * nm_cur->gw * nm_cur->gh;
+				if (size <= score) continue;
+				score = size;
+				best = (Block){ x, y, w, h };
+			}
+		}
+	return best;
 }
 
-static int band(int left, int right) { return !left ? 0 : !right ? 2 : 1; }
+static int band(int i, int n) { return !i ? 0 : i == n - 1 ? 2 : 1; }
 
-/* An isolated 3 by 3. Check all four sides so an L or a notch
- * doesn't turn just part of a magenta floor cyan. */
-static bool small_pad(int x, int y, Reach p) {
-	if (p.l + p.r != 2 || p.u + p.d != 2) return false;
-	x -= p.l; y -= p.u;
-	for (int i = 0; i < 3; ++i) {
-		if (room(x - 1, y + i) || room(x + 3, y + i) || room(x + i, y - 1) || room(x + i, y + 3)) return false;
-		for (int j = 0; j < 3; ++j)
-			if (!room(x + i, y + j)) return false;
+static int button(int group, int w, int h, int i, int j) {
+	if (!i || !j || i == w - 1 || j == h - 1) return GOLD;
+	if (w == 3 && h == 3) return group == BN4_GROUP_COMP + 1 ? BLUE : RED;
+	if (group == BN4_GROUP_COMP) return GREEN;
+	if (group == BN4_GROUP_COMP + 2) {
+		/* The long green cross on the big gold field. */
+		bool across = abs(2 * j + 1 - h) <= 1;
+		bool along = abs(2 * i + 1 - w) <= 1;
+		return across || along ? GREEN : GOLD;
 	}
-	return true;
+	return i == 1 || j == 1 || i == w - 2 || j == h - 2 ? GREEN : GOLD;
+}
+
+static void platforms(const CompArt *art, Mark *plan) {
+	if (art->group == BN4_GROUP_METEOR) return;
+	for (;;) {
+		Block b = largest(plan, art->group == BN4_GROUP_TOY ? 3 : 2);
+		if (!b.w) break;
+		Mark *top = &plan[b.y * nm_cur->gw + b.x];
+		top->w = b.w;
+		top->h = b.h;
+		int first = art->group == BN4_GROUP_TOY && b.w == 3 && b.h == 3 ? CYAN : FRAME;
+		for (int j = 0; j < b.h; ++j)
+			for (int i = 0; i < b.w; ++i)
+				top[j * nm_cur->gw + i].role = art->group >= BN4_GROUP_COMP ? button(art->group, b.w, b.h, i, j)
+					: first + band(i, b.w) + 3 * band(j, b.h);
+	}
 }
 
 typedef struct {
 	int role;
 	bool flip;
 } Face;
+
+/* Number of straight panels from here to the next joint or room. */
+static int run_length(int x, int y, int dir) {
+	int n = 0;
+	for (;;) {
+		x += dx[dir];
+		y += dy[dir];
+		if (!on(x, y) || !on(x + dx[dir], y + dy[dir])) break;
+		if (on(x + dy[dir], y + dx[dir]) || on(x - dy[dir], y - dx[dir])) break;
+		++n;
+	}
+	return n;
+}
+
+static int spine(int x, int y, bool flip) {
+	int i = run_length(x, y, flip ? NE : NW);
+	int tail = run_length(x, y, flip ? SW : SE);
+	if (!i) return tail ? SPINE_START : PLAIN;
+	if (!tail) return i == 1 ? SPINE_SHORT : i % 2 ? SPINE_END : CAP;
+	return tail % 2 ? DASH : RIB;
+}
 
 /* On these maps a single narrow run has its own direction. Bends,
  * branches and blind ends have a flat socket instead. */
@@ -229,74 +298,105 @@ static Face path(const CompArt *art, int x, int y) {
 		bool live = nm_cur->way && nm_cur->way[at];
 		return (Face){ straight ? (live ? RED : PLAIN) : (live ? DASH : HUB), b && c };
 	}
-	if (art->group == BN4_GROUP_METEOR) {
-		int n = 0;
-		if (straight) {
-			while (a ? on(--x, y) : on(x, --y)) ++n;
-		}
-		return (Face){ !straight ? HUB : n % 4 < 2 ? PLAIN : n % 4 == 2 ? RIB : DASH, b && c };
-	}
-	if (art->group == BN4_GROUP_TOY)
+	if (art->group == BN4_GROUP_METEOR) return (Face){ straight ? spine(x, y, b) : HUB, b };
+	if (art->group == BN4_GROUP_TOY) {
+		if (!nm_walkway(x, y)) return (Face){ HUB };
 		return (Face){ !straight ? DASH : (x + y) % 2 ? PLAIN : RIB, b && c };
-	return (Face){ PLAIN, b && c };
+	}
+	return (Face){ comp_inlays(art) ? GOLD : GREEN };
 }
 
-static int button(int group, Reach p) {
-	if (!p.l || !p.r || !p.u || !p.d) return GOLD;
-	if (p.l == p.r && p.u == p.d) return group == BN4_GROUP_COMP + 1 ? BLUE : RED;
-	if (group == BN4_GROUP_COMP || p.l == 1 || p.r == 1 || p.u == 1 || p.d == 1) return GREEN;
-	return GOLD;
-}
-
-static Face floor_at(const CompArt *art, int x, int y) {
-	if (!room(x, y)) return path(art, x, y);
-	if (art->group == BN4_GROUP_METEOR) return (Face){ (x + y) % 2 ? LIGHT : HUB };
-	Reach p = reach(x, y);
-	if (art->group >= BN4_GROUP_COMP) return (Face){ button(art->group, p) };
-	int role = FRAME + 3 * band(p.u, p.d) + band(p.l, p.r);
-	if (art->group == BN4_GROUP_TOY && small_pad(x, y, p)) role += CYAN - FRAME;
+static Face floor_at(const CompArt *art, const Mark *plan, int x, int y) {
+	if (art->group == BN4_GROUP_METEOR && !nm_walkway(x, y)) return (Face){ (x + y) % 2 ? LIGHT : HUB };
+	int role = plan[y * nm_cur->gw + x].role;
+	if (!role) return path(art, x, y);
 	if (art->group == BN4_GROUP_TOWER && role == FRAME + 2) return (Face){ FRAME + 6, true };
+	if (art->group == BN4_GROUP_TOY && role == FRAME + 1) return (Face){ FRAME + 3, true };
+	if (art->group == BN4_GROUP_TOY && role == FRAME + 5) return (Face){ FRAME + 7, true };
+	if (role == CYAN + 2) return (Face){ CYAN + 6, true };
 	return (Face){ role };
 }
 
+static Face dracky_edge(Face f, int dir, bool open) {
+	if (f.role == CYAN && dir == NE) f.flip = true;
+	if (f.role == DASH && open && dir < 2) return (Face){ CAP };
+	if (f.role == HUB) return open ? (Face){ PLAIN, dir == NW || dir == SE } : (Face){ HUB, dir == NE || dir == SW };
+	return f;
+}
+
 static Face edge_of(const CompArt *art, Face f, int dir, bool open) {
+	if (art->group == BN4_GROUP_TOY) return dracky_edge(f, dir, open);
 	if (art->group == BN4_GROUP_TOWER && open) {
 		if (f.role == HUB && dir < 2) return (Face){ TURN, dir == NE };
 		if (f.role == DASH && dir >= 2) return (Face){ CAP, dir == SE };
 	}
 	if (art->group >= BN4_GROUP_COMP) {
 		if (f.role == GOLD && open) return (Face){ dir < 2 ? FRAME : FRAME + 8 };
-		if (f.role == PLAIN) return open ? (Face){ PLAIN, dir == NW || dir == SE } : (Face){ GREEN };
+		if (f.role == GREEN && open) return (Face){ PLAIN, dir == NW || dir == SE };
 	} else if (art->group == BN4_GROUP_METEOR) {
 		static const int light[] = { 3, 1, 7, 5 };
 		if (f.role == LIGHT) return (Face){ FRAME + light[open ? dir : 3 - dir] };
 		if (f.role == HUB) return (Face){ FRAME + (open ? (dir < 2 ? 0 : 8) : 4) };
-	} else if (art->group == BN4_GROUP_TOY && f.role == DASH && open && dir < 2) return (Face){ CAP };
+	}
 	return f;
 }
 
 static int lip_of(const CompArt *art, int role, int dir) {
 	int lip = dir < 2 ? 0 : 1;
-	if (art->group == BN4_GROUP_METEOR) return lip + (role == RIB || role == DASH);
+	if (art->group == BN4_GROUP_METEOR) return lip + (role == RIB || role == DASH || role == SPINE_END || role == SPINE_SHORT || role == CAP);
 	return art->group >= BN4_GROUP_COMP || role >= FRAME ? 2 * lip : lip;
+}
+
+enum { SHARED, OUTSIDE, WHOLE, INSIDE };
+
+/* Where two frames touch, keep the back pad's lower rim whole. */
+static int dracky_join(int here, int next, int dir) {
+	if (here < FRAME) return next >= FRAME ? WHOLE : SHARED;
+	if (next < FRAME) return INSIDE;
+	int band_next = (next - FRAME) % 9;
+	int pos = (dir == NW || dir == SE) ? band_next % 3 : band_next / 3;
+	if (dir < 2 && pos == 2) return INSIDE;
+	if (dir >= 2 && pos == 0) return WHOLE;
+	return SHARED;
+}
+
+/* At a change of colour the two halves of the diagonal must come
+ * from the same join. Take them both with the coloured panel. */
+static int join(const CompArt *art, const Mark *plan, Face *f, int dir, int x, int y) {
+	if (!on(x, y)) {
+		int other = dir ^ 2;
+		if (art->group >= BN4_GROUP_COMP && f->role == GOLD && !on(x - dx[dir] + dx[other], y - dy[dir] + dy[other]))
+			*f = (Face){ FRAME + 6, dir == NE || dir == SE };
+		return OUTSIDE;
+	}
+	if (art->group == BN4_GROUP_TOY) return dracky_join(f->role, plan[y * nm_cur->gw + x].role, dir);
+	if (art->group < BN4_GROUP_COMP) return SHARED;
+	int next = floor_at(art, plan, x, y).role;
+	if (next == f->role) return SHARED;
+	if (f->role == GREEN && next == GOLD) {
+		*f = (Face){ INSET, dir == NE || dir == SE };
+		return WHOLE;
+	}
+	return f->role == BLUE || f->role == RED ? WHOLE : INSIDE;
 }
 
 /* Half of a diagonal boundary is on either of the panels it joins.
  * With open space beyond it take the whole edge, including its lip. */
-static void wedge(const CompArt *art, uint16_t *dst, int w, Face f, int dir, bool open) {
+static void wedge(const CompArt *art, uint16_t *dst, int w, Face f, int dir, int side) {
 	int sx = (dir & 1) ? 1 : -1, sy = dir < 2 ? -1 : 1;
 	int rx = sx > 0 ? 0 : -1, ry = sy > 0 ? 0 : -1;
 	int lip = lip_of(art, f.role, dir);
+	bool open = side == OUTSIDE;
 	f = edge_of(art, f, dir, open);
 	const Sample *s = &art->piece[f.role];
 	for (int col = 0; col < 4; ++col) {
 		int edge = col < 2 ? 1 : 0;
 		int x = rx + col * sx, source = f.flip ? 3 - x : 4 + x;
-		int end = open ? edge + lip : edge - (col & 1);
+		int end = open ? edge + lip : edge - (side == SHARED ? (col & 1) : side == INSIDE);
 		for (int row = 0; row <= end; ++row) {
 			int y = ry + row * sy;
 			uint16_t e = s->tile[3 + y][source];
-			if (art->group == BN4_GROUP_TOY && (f.role == FRAME + 4 || f.role == CYAN + 4)) e = s->tile[0][2];
+			if (art->group == BN4_GROUP_TOY && (f.role == FRAME + 4 || f.role == CYAN + 4)) e = s->tile[1][0];
 			if (e & 0x3FF) dst[y * w + x] = e ^ (f.flip ? 0x400 : 0);
 		}
 	}
@@ -311,40 +411,52 @@ static uint16_t *centre(const TileGrid *g, uint16_t *map, int x, int y) {
 	return map + ty * g->tw + tx;
 }
 
-static void jewels(const CompArt *art, const TileGrid *g, uint16_t *map) {
-	for (int y = 0; y < nm_cur->gh; ++y)
-		for (int x = 0; x < nm_cur->gw; ++x) {
-			if (!room(x, y)) continue;
-			Reach p = reach(x, y);
-			if (!p.l || !p.u || p.l != (p.l + p.r) / 2 || p.u != (p.u + p.d) / 2) continue;
-			uint16_t *dst = centre(g, map, x, y);
-			if (!dst || !room(x + p.r - p.l, y + p.d - p.u)) continue;
-			dst += (p.r - p.l - p.d + p.u) * 2 + (p.r - p.l + p.d - p.u) * g->tw;
-			bool truss = art->group == BN4_GROUP_TOWER;
-			if (truss && (p.l + p.r < 3 || p.u + p.d < 3)) continue;
-			const Sample *s = &art->piece[truss ? INSET : small_pad(x, y, p) ? CYAN + 4 : FRAME + 4];
-			for (int i = 1; i <= 4; ++i) {
-				int half = i == 1 || i == 4 ? 2 : 4;
-				for (int j = -half; j < half; ++j)
-					dst[(i - 3) * g->tw + j] = s->tile[i][j + 4];
-			}
-		}
+/* Keep one complete centre even when the meeting point falls
+ * halfway between panels. */
+static void jewel(const CompArt *art, const TileGrid *g, uint16_t *map, int x, int y, Mark m) {
+	bool truss = art->group == BN4_GROUP_TOWER;
+	if (truss && (m.w < 4 || m.h < 4)) return;
+	uint16_t *dst = centre(g, map, x + (m.w - 1) / 2, y + (m.h - 1) / 2);
+	if (!dst) return;
+	int right = !(m.w % 2), left = !(m.h % 2);
+	dst += (right - left) * 2 + (right + left) * g->tw;
+	const Sample *s = &art->piece[truss ? INSET : m.role + 4];
+	for (int i = 1; i <= 4; ++i) {
+		int half = i == 1 || i == 4 ? 2 : 4;
+		for (int j = -half; j < half; ++j)
+			dst[(i - 3) * g->tw + j] = s->tile[i][j + 4];
+	}
+}
+
+bool comp_inlays(const CompArt *art) {
+	return art && art->group == BN4_GROUP_COMP + 2;
 }
 
 bool comp_draw(const CompArt *art, const TileGrid *g, uint16_t *map) {
 	if (!art || art->invalid || !art->ready || nm_cur->rise || nm_cur->nstairs) return false;
+	Mark *plan = calloc((size_t)nm_cur->gw * nm_cur->gh, sizeof *plan);
+	if (!plan) return false;
+	platforms(art, plan);
 	for (int y = 0; y < nm_cur->gh; ++y)
 		for (int x = 0; x < nm_cur->gw; ++x) {
 			if (!on(x, y)) continue;
 			uint16_t *dst = centre(g, map, x, y);
 			if (!dst) {
-				memset(map, 0, (size_t)g->tw * g->th * sizeof *map);
+				free(plan);
+				if (!comp_inlays(art)) memset(map, 0, (size_t)g->tw * g->th * sizeof *map);
 				return false;
 			}
-			Face face = floor_at(art, x, y);
-			for (int dir = 0; dir < 4; ++dir)
-				wedge(art, dst, g->tw, face, dir, !on(x + dx[dir], y + dy[dir]));
+			Face face = floor_at(art, plan, x, y);
+			for (int dir = 0; dir < 4; ++dir) {
+				Face piece = face;
+				int side = join(art, plan, &piece, dir, x + dx[dir], y + dy[dir]);
+				if (side == OUTSIDE && comp_inlays(art)) continue;
+				wedge(art, dst, g->tw, piece, dir, side);
+			}
 		}
-	if (art->group == BN4_GROUP_TOY || art->group == BN4_GROUP_TOWER) jewels(art, g, map);
+	if (art->group == BN4_GROUP_TOY || art->group == BN4_GROUP_TOWER)
+		for (int i = 0; i < nm_cur->gw * nm_cur->gh; ++i)
+			if (plan[i].w) jewel(art, g, map, i % nm_cur->gw, i / nm_cur->gw, plan[i]);
+	free(plan);
 	return true;
 }
