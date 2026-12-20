@@ -235,15 +235,11 @@ graphic, branch of a script or undocumented data block has been found.
   Nebula Area 6 until its flames of darkness' Navis are beaten, stands
   for the pillar of flames on Nebula Area's layers, across the walkway
   either way, and burns out when HeatMan's or ChargeMan's Cross clears
-  it. A dark hole, the purple vortex BN5's Nebula Area and Undernet stand
-  past a platform's edge, stands past the back rim of a Nebula Area
-  layer's best room, where the Graveyard's monument would (about half of
-  its layers have such a room), as scenery added after layout. Each is copied into
-  BN6's free space and listed at a list-7 number Gregar leaves empty, as
-  the flame of darkness is; the dark hole stands as one of handler 3's
-  objects that never opens (`blockers.c`), as BN6's map-object table has
-  no room for an id of the engine's. Its net maps hold few map objects besides: the barrier with
-  a skull is BN6's cyberbarrier's own sprite.
+  it. The purple vortex at the [shared dive](../online/shared-dive.md)
+  entrance comes from the same game. Its [door flags](../research/sources.md)
+  explain why generated floors leave it off their edges. The Security
+  Cube, wall and vortex each have a list-7 number Gregar leaves empty.
+  The barrier with a skull is BN6's cyberbarrier's own sprite.
 - [ ] Its towns. Its real world is groups 0x00-0x05: ACDC Town (0x00:0,
   132 x 72 tiles of 256 colours: Lan's, Mayl's and Dex's houses,
   Higsby's shop, the park with the squirrel statue, the school), Oran
