@@ -542,6 +542,7 @@ TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,decor.c legal.c st
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
 TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c
+TEST_LAYER_ART += src/map/toyrobo.c src/map/voids.c
 build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \

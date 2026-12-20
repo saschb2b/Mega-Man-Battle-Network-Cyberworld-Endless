@@ -179,6 +179,51 @@ become cyan after trimming.
   - Nothing is picked alone off the road's floor or on a corner's tip
     (`tilemap.c`, `on_floor`).
 
+## ToyRobo Comp
+
+The three [Red Sun maps](../../rom/bn4.md) show a turquoise track,
+pink paths and free-standing square platforms. You can see the backdrop
+around each platform, right up to the narrow bridge in the middle of a
+side. The owner's layer 7 had the opposite problem. Several squares
+stood on larger floors. Fitting the frame more carefully still left a
+skirt of walkable floor round it.
+
+ToyRobo now keeps the winding route and crossing lattice of
+[Robot Control](identity.md), with 3 by 3 stations in place of its long
+slabs and broad crosses. The lead map supplies the mix of spur lengths.
+A loop between two stations follows the same line if they already share
+a bridge. The guardian's approach and paths out to pockets keep to the
+middle too. The generator and the map keep the same nine panels, their
+corners clear and the links one panel wide. The guardian keeps the full
+arena, drawn as a continuous pink floor with blue insets.
+
+The track follows the marked way. Green landings open towards it and
+the side stations have blue centres. Each face can take its own rim,
+steps or ramp. A single panel between stations fits two half ramps.
+The track and the ribbed paths use pieces of both tile planes from
+all three maps, read when the area is learned. The balloons and
+fireworks remain visible through the gaps. The colours and route are
+our wayfinding choice. They imply no new movement rule.
+
+### Check the spacing
+
+With Red Sun USA, `--atlas DIR:a21:50` drew 200 maps, including
+50 guardian arenas and 50 stair cases selected by the atlas. Count the
+3 by 3 squares of `p` in `cells_b40_*.txt` with no floor immediately
+outside either end of any side. All 2,239 ordinary rooms passed. The
+[tile test](../../devtools/tile-test.md) found no floor holes and no
+objects at mouths. On the first 14 seeds of each layout and 14 guardian
+seeds shared with the previous build, the changed layouts have more
+unfamiliar tile edges (9,265 breaks and 6,041 nicks, up from 8,440 and
+5,482). The separate ramps, track edges and framed stations take
+priority over that count. The direct placement bypasses the generic
+picker, so its counts of whole panels and seams are not comparable.
+
+Check the live walk at `--seed 3960276311 --run-depth 7`. From frame
+376 run down-right for 52 frames, then up-right for 112. On this seed
+12 of 12 rooms have clear rims, up from 3 of 10. Its breaks fell from
+246 to 157 and its nicks from 163 to 107.
+
 ## Not mended
 
 - **Bends.** Park's map has each kind of bend once or twice, some only

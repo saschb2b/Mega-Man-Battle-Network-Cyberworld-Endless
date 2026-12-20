@@ -1,0 +1,7 @@
+{
+  "feature": "The net maps' own pieces on generated layers",
+  "date": "2026-12-20",
+  "name": "The two planes and free-standing stations of ToyRobo Comp",
+  "result": "Verified Red Sun USA maps 0 through 2 of group 0x81 against the two planes in the atlas. Upper and lower pieces together supply the track straights and all its bends, the pink branches, two blue station centres and green stations with two ramp directions. On the owner's layer 7 the new walk passed two stations, the track and its next landing against the animated background. All 2,239 ordinary rooms in 200 atlas layers kept their corners clear.",
+  "meaning": "Use centred single lanes in both layouts and attach the frame only to a whole square. See docs/rom/bn4.md and docs/world/level-design/roads.md. Blue Moon was not measured."
+}
