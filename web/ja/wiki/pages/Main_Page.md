@@ -38,7 +38,7 @@ toc: no
 
 **Cyberworld Endless**は、北米版ロックマンエグゼ6『Mega Man Battle Network 6: Cybeast Gregar』のローグライクです。バトル、チップ、PET、ショップ、音楽はエグゼ6そのもので、プレイヤー自身のROMから動きます。ゲームはそのまわりに、ランのたびに新しいネットを1レイヤーずつ作ります。[[Run|ラン]]は3つの[[Acts|幕]]を下って[[Nest|電脳獣の巣]]へ。幕の終わりには[[Guardians|ガーディアン]]のアリーナが待ち、幕のあいだは[[Central_Town|セントラルタウン]]の[[Home|家]]に帰ります。
 
-[[PSP]]以外では、[[Battle_Network_5|エグゼ5]]のDouble Team DSと[[Battle_Network_4|エグゼ4]]のRed SunかBlue Moonも必要です。そのエリア、ウイルス、チップ、ナビもランに加わります。[[Lan's_HP|熱斗のHP]]のゲートからは[[Net_Square|ネットスクエア]]へ。ほかのプレイヤーと出会い、[[Trade_Central|チップをトレード]]し、[[NetBattles|ネットバトル]]ができます。
+[[Battle_Network_5|エグゼ5]]のDouble Team DSと[[Battle_Network_4|エグゼ4]]のRed SunかBlue Moonも必要です。そのエリア、ウイルス、チップ、ナビもランに加わります。[[Lan's_HP|熱斗のHP]]のゲートからは[[Net_Square|ネットスクエア]]へ。ほかのプレイヤーと出会い、[[Trade_Central|チップをトレード]]し、[[NetBattles|ネットバトル]]ができます。
 
 [[Virus_Den|ウイルスの庭]]で仲間を育てられます。ほかに何を引き継げるかは[[Unlocks|開くもの]]へ。
 

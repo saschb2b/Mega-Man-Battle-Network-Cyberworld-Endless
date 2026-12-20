@@ -10,11 +10,11 @@ hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game t
 
 ## Which ROM do I need?
 
-Only [[PSP]] runs on Gregar alone. Other systems require the US versions of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. Use *Mega Man Battle Network 6: Cybeast Gregar* (USA), unmodified, as the `.gba` file dumped from your own cartridge. Its SHA-1 is `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. The file's name does not matter: the game checks what is in it. Cybeast Falzar, other regions and the Legacy Collection's version do not work yet. [[ROMs]] has the files the game takes and what it says when it refuses one.
+All systems require the US versions of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. Use *Mega Man Battle Network 6: Cybeast Gregar* (USA), unmodified, as the `.gba` file dumped from your own cartridge. Its SHA-1 is `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. The file's name does not matter: the game checks what is in it. Cybeast Falzar, other regions and the Legacy Collection's version do not work yet. [[ROMs]] has the files the game takes and what it says when it refuses one.
 
 ## Can Battle Network 5 join in?
 
-Yes, on every system except PSP. Put *Mega Man Battle Network 5: Double Team DS* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
+Yes, every system requires Double Team DS. Put *Mega Man Battle Network 5: Double Team DS* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
 
 ## Can Battle Network 4 join in?
 

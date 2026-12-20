@@ -11,13 +11,12 @@ infobox:
   ゲーム: 北米版『Mega Man Battle Network 5: Double Team DS』
   ゲームコード: A5TE
   SHA-1: [[ROMs|対応ROM]]
-  必要か: PSP以外で必要
+  必要か: 必要
   エリア: 6
   ウイルス: 25種類
   ガーディアン: 14人
   ソウル: 12種類
   ジュークボックスの曲: 35曲
-  読めない機種: [[PSP]]
   追加: {{v|0.6.0}}
 ---
 **ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。
@@ -30,12 +29,11 @@ infobox:
 
 | 機種 | ROMの置き場所 |
 | --- | --- |
-| [[PortMaster]]対応の携帯ゲーム機、[[New_3DS]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PS4]]、[[PS5]] | BN6のROMと同じフォルダ |
+| [[PortMaster]]対応の携帯ゲーム機、[[New_3DS]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PSP]]、[[PS4]]、[[PS5]] | BN6のROMと同じフォルダ |
 | [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]] | BN6のROMの横。または、タイトルでRを押して開く[[ROMs_screen|ROMの画面]]のBN5のスロット |
 | [[Android]]、[[iPhone_and_iPad]] | ROM用に選んだフォルダ。またはROMの画面のスロット |
 | [[Browser]] | プレイのページのBN5のスロット |
 
-[[PSP]]が読むのはBN6のROMだけです。
 
 ランの準備のEXTRASにある**Older nets**で、ほかのゲームのエリア、ナビ、ウイルスをまとめて切ったり入れたりできます。この行は、ほかのゲームのROMを読んだときに出ます。
 

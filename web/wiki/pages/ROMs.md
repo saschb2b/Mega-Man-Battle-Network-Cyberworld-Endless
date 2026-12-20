@@ -9,21 +9,21 @@ image: shots/launcher-bn4-line.png
 caption: BN6 and BN5 in their slots, BN4's still open
 infobox:
   Needed: *Mega Man Battle Network 6: Cybeast Gregar* (USA)
-  Required except on PSP: *Battle Network 5: Double Team DS* (USA), *Battle Network 4: Red Sun or Blue Moon* (USA)
+  Also required: *Battle Network 5: Double Team DS* (USA), *Battle Network 4: Red Sun or Blue Moon* (USA)
   Format: Unmodified `.gba` (8 MiB) or `.nds` (32 MiB)
   Checked by: SHA-1
   Included: None: the player's own
 ---
-**ROMs** are the game files Cyberworld Endless runs from. Bring unmodified US dumps of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. Only the [[PSP]] runs on Gregar alone. No download or page includes ROMs.
+**ROMs** are the game files Cyberworld Endless runs from. Bring unmodified US dumps of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. No download or page includes ROMs.
 
 ## The files
 
 | Game | Needed | Game code | SHA-1 |
 | --- | --- | --- | --- |
 | *Mega Man Battle Network 6: Cybeast Gregar* (USA) | Yes | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
-| *Mega Man Battle Network 5: Double Team DS* (USA) | Except on PSP | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
-| *Mega Man Battle Network 4: Red Sun* (USA) | Either edition except on PSP | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
-| *Mega Man Battle Network 4: Blue Moon* (USA) | Either edition except on PSP | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
+| *Mega Man Battle Network 5: Double Team DS* (USA) | Required | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
+| *Mega Man Battle Network 4: Red Sun* (USA) | Either edition | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
+| *Mega Man Battle Network 4: Blue Moon* (USA) | Either edition | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
 The file's name does not matter: the game reads the game code in the file's header, then the whole file's SHA-1, and takes it only where both are right. Each GBA file is 8 MiB. Double Team DS is 32 MiB.
 

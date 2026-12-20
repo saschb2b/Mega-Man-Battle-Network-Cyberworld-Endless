@@ -11,13 +11,12 @@ infobox:
   Game: *Mega Man Battle Network 5: Double Team DS* (USA)
   Game code: A5TE
   SHA-1: [[ROMs|ROM table]]
-  Needed: Yes, except on PSP
+  Needed: Yes
   Areas: 6
   Virus families: 25
   Guardians: 14
   Souls: 12
   Songs in the Jukebox: 35
-  Not read on: [[PSP]]
   Since: {{v|0.6.0}}
 ---
 **Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works.
@@ -28,14 +27,12 @@ The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its 
 
 | System | Where the ROM goes |
 | --- | --- |
-| [[PortMaster]] handhelds, [[New_3DS]], [[Nintendo_Switch]], [[PS_Vita]], [[PS4]], [[PS5]] | Beside the BN6 ROM, in the same folder |
+| [[PortMaster]] handhelds, [[New_3DS]], [[Nintendo_Switch]], [[PS_Vita]], [[PSP]], [[PS4]], [[PS5]] | Beside the BN6 ROM, in the same folder |
 | [[Windows]], [[macOS]], [[Linux]], [[Steam_Deck]] | Beside the BN6 ROM, or R on the title for the [[ROMs_screen|ROMs screen]], whose BN5 slot takes it |
 | [[Android]], [[iPhone_and_iPad]] | In the folder chosen for the ROMs, or the ROMs screen's slot |
 | [[Browser]] | The BN5 slot on the player's page |
 
-The [[PSP]] has room for Gregar alone.
-
-**Older nets** in the run setup's EXTRAS switches the other games' areas, Navis and viruses off and on on every platform except PSP.
+**Older nets** in the run setup's EXTRAS switches the other games' areas, Navis and viruses off and on on every platform.
 
 ## Areas
 

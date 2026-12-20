@@ -64,7 +64,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
    none for in half). The [Older nets switch](../game/meta/extras.md)
    is a run choice. It leaves the file requirements in place.
 6. **Platforms**. `ROMS_REQUIRED` in `src/core/rom.h` names the slots to
-   fill. PSP needs only Gregar. Everywhere else the launcher, phone
+   fill. The launcher, phone
    pickers, PLAY, saved-game Continue and the last check before game
    setup all use the same three bits. A player can supply the files in
    any order. If one goes missing the launcher reopens. On systems with

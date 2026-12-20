@@ -9,12 +9,12 @@ image: shots/launcher-bn4-line.png
 caption: BN6とBN5はスロットに入り、BN4はまだ空き
 infobox:
   必要: 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』
-  PSP以外で必要: 北米版エグゼ5『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
+  ほかに必要: 北米版エグゼ5『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
   形式: 改造していない`.gba`（8 MiB）または`.nds`（32 MiB）
   確かめ方: SHA-1
   同梱: なし。プレイヤー自身のもの
 ---
-**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。北米版のBN6 Cybeast Gregar、BN5 Double Team DS、BN4 Red SunまたはBlue Moonの3本が必要です。[[PSP]]はBN6のみです。自分のカートリッジから吸い出した未改造のROMを使ってください。ダウンロードにもページにもROMは入っていません。
+**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。北米版のBN6 Cybeast Gregar、BN5 Double Team DS、BN4 Red SunまたはBlue Moonの3本が必要です。自分のカートリッジから吸い出した未改造のROMを使ってください。ダウンロードにもページにもROMは入っていません。
 
 日本版の『ロックマンエグゼ6 電脳獣グレイガ』『電脳獣ファルザー』には、まだ対応していません。ゲーム内の文章は、北米版の英語のままです。
 
@@ -23,9 +23,9 @@ infobox:
 | ゲーム | 必要 | ゲームコード | SHA-1 |
 | --- | --- | --- | --- |
 | 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』 | はい | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
-| 北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』 | PSP以外で必要 | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
-| 北米版エグゼ4『Mega Man Battle Network 4: Red Sun』 | PSP以外でどちらか1本 | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
-| 北米版エグゼ4『Mega Man Battle Network 4: Blue Moon』 | PSP以外でどちらか1本 | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
+| 北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』 | 必要 | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
+| 北米版エグゼ4『Mega Man Battle Network 4: Red Sun』 | どちらか1本 | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
+| 北米版エグゼ4『Mega Man Battle Network 4: Blue Moon』 | どちらか1本 | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
 ファイル名は関係ありません。ゲームはファイルのヘッダにあるゲームコードを読み、次にファイル全体のSHA-1を計算して、両方が合うものだけを受け付けます。GBA版は8 MiB、DS版は32 MiBです。
 

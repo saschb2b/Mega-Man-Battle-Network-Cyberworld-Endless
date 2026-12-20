@@ -11,13 +11,12 @@ infobox:
   Game: *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA)
   Game code: B4WE (Red Sun) or B4BE (Blue Moon)
   SHA-1: [[ROMs|Both checksums]]
-  Needed: Yes, except on PSP
+  Needed: Yes
   Areas: 5
   Virus families: 9
   Guardians: 9 area Navis, plus LaserMan and the seasonal ColdMan
   Chips that play: 77, and 17 Program Advances
   Songs in the Jukebox: 34
-  Not read on: [[PSP]]
   Since: {{v|0.20.0}}
 ---
 **Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, alongside it.
@@ -26,7 +25,7 @@ infobox:
 
 Use one unmodified US cartridge dump, either Red Sun (`B4WE`) or Blue Moon (`B4BE`). The game checks the size, header code and [[ROMs|SHA-1]]. Both editions unlock the same content. The Japanese releases are unsupported.
 
-It goes where BN5's ROM goes: beside the BN6 ROM on a handheld or a console, the BN4 slot of the [[ROMs_screen|ROMs screen]] (R on the title) on a PC, a Mac, a phone or a tablet, and its slot on the player's page in the [[Browser|browser]]. A [[New_3DS]] reads both extra ROMs since {{v|0.24.1}}; the [[PSP]] reads BN6's alone.
+It goes where BN5's ROM goes: beside the BN6 ROM on a handheld or a console, the BN4 slot of the [[ROMs_screen|ROMs screen]] (R on the title) on a PC, a Mac, a phone or a tablet, and its slot on the player's page in the [[Browser|browser]]. A [[New_3DS]] reads both extra ROMs since {{v|0.24.1}}.
 
 **Older nets** in the run setup's EXTRAS switches the other games' areas, Navis and viruses off and on.
 

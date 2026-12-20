@@ -23,8 +23,7 @@ statistics, troubleshooting and building the game yourself.
 
 Bring **three unmodified US ROMs** from your own cartridges. You need
 **BN6 Cybeast Gregar** (`.gba`), **BN5 Double Team DS** (`.nds`) and
-either **BN4 Red Sun** or **Blue Moon** (`.gba`). **PSP is the only
-exception.** Its smaller memory fits Gregar alone.
+either **BN4 Red Sun** or **Blue Moon** (`.gba`).
 
 - A handheld with PortMaster installed (AmberELEC, ArkOS, Knulli, muOS,
   ROCKNIX and others), a Steam Deck, an
@@ -155,6 +154,11 @@ is the first that looks: install it by hand once, as before.
 Add the three ROMs together or one at a time, in any order. Each slot takes the first
 verified cartridge for that game. Double Team DS has a purple label. BN4 is red for Red Sun and blue for Blue Moon.
 A check mark means the file passed its SHA-1 check. File names do not matter.
+
+On systems without a file picker, **ROM CHECK** shows which cartridges
+are **READY** and which are **NEEDED**. Quit, copy the missing games into
+the indicated folder and start again. If it names a different edition,
+replace that file with the US edition shown in the slot.
 
 ![Blue Moon in the BN4 slot beside Gregar and Double Team DS](screenshots/launcher-desktop.png)
 
@@ -481,10 +485,10 @@ PRO or ARK-4), unpack `cyberworld-endless-psp.zip` onto the memory stick
 `PSP/GAME/cyberworld-endless/` and shows on the XMB under Game, Memory
 Stick. A PSP-1000 has too little memory for it.
 
-Put your ROM in `PSP/GAME/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`ms0:/ROMS/GBA`, `ms0:/ROMS`, `ms0:/PSP/GAME/gpSP`): any
-file name works. A PSP holds BN6's net alone, with no room for BN5's or
-BN4's ROM beside it, and plays offline: no Net Square, NetBattles, trades
+Put your three unmodified US ROMs (two `.gba` files and one `.nds`) in
+`PSP/GAME/cyberworld-endless/rom/`. The game also checks `ms0:/ROMS/GBA`,
+`ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. Any file names work.
+PSP plays offline, with no Net Square, NetBattles, trades
 or cloud saves. Cross is the GBA's A and Circle its B. HOME's Exit Game
 ends it at once, so a run goes on from its last checkpoint. A new
 version is the new zip unpacked over the old folder; your saves stay
@@ -1528,9 +1532,8 @@ left there, and asks once which saves to keep. **Auto-copy** turns the
 copy on or off; elsewhere it starts off and goes to Downloads (a PC or a
 Mac) or the data folder (a PortMaster handheld, the 3DS).
 
-A file from a newer version of the game, a damaged one, or a run that
-needs BN5 where **BN5 Double Team DS (USA)** is missing (including on PSP)
-is refused, and your saves stay as they were.
+The game refuses damaged files and files from a newer version. Your
+current saves stay as they were.
 
 ### Online: the Net Square
 

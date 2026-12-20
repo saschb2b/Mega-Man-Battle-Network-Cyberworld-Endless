@@ -974,7 +974,7 @@ plays), its name and description from BN4's archives in BN6's codes
 (BN4's punctuation, 0x40 to 0x57, is BN6's 0x58 on, measured over the 64
 descriptions it shares word for word with a chip of the run; its box's
 lines set in BN6's), its icon in BN6's icons' palette, its picture and
-palette copied, 123 KB of art in all. A saved chip on PSP keeps its codes,
+palette copied, 123 KB of art in all. In isolated tests without BN4 a saved chip keeps its codes,
 class and MB in the [shared placeholder](chip-registry.md) ("BN4-82",
 "Unusable on this system"). Seen: BN4's GutsMan and Hole in BN6's folder editor
 with BN4's pictures, descriptions and codes (the chip step, `chip 535 G
